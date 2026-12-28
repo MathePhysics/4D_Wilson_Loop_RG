@@ -18,9 +18,9 @@ in the norms of `eq:unit-norms`.  This is the first step of the proof of `lem:ke
 `T` is the union `𝒵` of all treated components, and `d` is the weighted distance of the new
 sequence, for all three fields.
 
-The Core uses this bound twice: in `lem:kept-anchors`(i) for the sources `eq:chain-sources` of the
-chain far from `𝒵`, and here also for the data of the links of the body on their outer bonds, in the
-number `ω'_T` of `prop:lumped-real` (`MinimiserConstants.exists_bondDeviation_outerData_le`).
+The Core uses this bound in `lem:kept-anchors`(i) for the sources `eq:chain-sources` of the
+chain far from `𝒵`. It will be used also for the data of the links of the body on their outer
+bonds, in the number `ω'_T` of `prop:lumped-real`.
 
 ## The rate
 
@@ -147,25 +147,6 @@ theorem IsSmallSource.c₁₂_nonneg (h : E.IsSmallSource Yc σ s Φ a 𝔧 𝔟
     (retainedTripleSetLayerNorm_nonneg _ _ (fun _ ↦ zero_le_one) _)
     (landauFieldNorm_nonneg _ _ (fun _ ↦ zero_le_one) _))).trans h.le
 
-/-- Data which are small with the room `a` on the rows of `Z` can be cut off to these rows: the new
-data have the size `c₁₂ e^{-112κ}/a` in the units on all rows, and they do not vanish only where the
-given ones do not. -/
-private theorem exists_rowsOf_eq {Z : Set (Tor (ellT T.L T.mT))} (ha : 0 < a)
-    (h : a * Real.exp (112 * κ) * retainedTripleSetLayerNorm Z (fun _ ↦ 1) (rowsOf Z 𝔟) ≤ r) :
-    ∃ 𝔟' : LBond T → Matrix (Fin N) (Fin N) ℂ, rowsOf Z 𝔟' = rowsOf Z 𝔟 ∧
-      (∀ c, 𝔟' c ≠ 0 → 𝔟 c ≠ 0) ∧ 0 ≤ r / (a * Real.exp (112 * κ)) ∧
-        ∀ c, c.ac * ‖𝔟' c‖ ≤ r / (a * Real.exp (112 * κ)) := by
-  classical
-  have hle := (le_div_iff₀' (mul_pos ha (Real.exp_pos (112 * κ)))).2 h
-  have hr := (retainedTripleSetLayerNorm_nonneg Z _ (fun _ ↦ zero_le_one) _).trans hle
-  refine ⟨fun c ↦ if c.1.2.1 ∈ Z then 𝔟 c else 0, funext fun c ↦ ite_eq_left c.prop,
-    fun c hc h₀ ↦ hc (by simp [h₀]), hr, fun c ↦ ?_⟩
-  dsimp only
-  split_ifs with hc
-  · simpa [retainedAverageLayerWeight, rowsOf] using
-      (retainedTripleSetLayerNorm_le _ _ _ hr).1 hle ⟨c, hc⟩
-  · simpa using hr
-
 /-- **The function `𝓗°(s; 𝔟)` far from its data, for data which are small with the room `a`** (Core
 `prop:parameter-field`(iii), (v), with `eq:summation`): `yNorm_field_le` with the size
 `c₁₂ e^{-112κ}/a` of the data on the rows of the function. -/
@@ -173,22 +154,8 @@ theorem yNorm_field_le_of_isSmallData (h : E.IsDefinedAt Yc σ s Φ) (ha : 1 ≤
     (h𝔟 : E.IsSmallData Yc σ a 𝔟)
     (hd : ∀ c, c.1.2.1 ∈ region T m n Yc σ → 𝔟 c ≠ 0 → d ≤ dB T (layerInitialCenter c) y) :
     yNorm Φ.U E.β (E.field Yc σ s Φ 𝔟) y ≤ E.C₁₉ *
-      (8 * summationC1 T.L (1 / 2) (E.θ / 2) * (E.c₁₂ / a) * Real.exp (-(E.θ / 4 * d))) := by
-  have ha₀ : 0 < a := zero_lt_one.trans_le ha
-  have hκ := Real.exp_pos (112 * κ)
-  have hnorm := retainedTripleSetLayerNorm_nonneg (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
-    (fun _ ↦ zero_le_one) (rowsOf _ 𝔟)
-  obtain ⟨𝔟', hrows, h₀, hr, h𝔟'⟩ := exists_rowsOf_eq ha₀ h𝔟.le
-  have hfield : E.field Yc σ s Φ 𝔟' = E.field Yc σ s Φ 𝔟 := by
-    simp only [field, solution, sourceSolution, hrows]
-  rw [← hfield]
-  refine (yNorm_field_le h ⟨fun c hc ↦ ?_, ?_⟩ hr (fun c _ ↦ h𝔟' c)
-    fun c hc hc₀ ↦ hd c hc (h₀ c hc₀)).trans_eq (by field_simp)
-  · rw [show 𝔟' c = 𝔟 c from congrFun hrows ⟨c, hc⟩]
-    exact h𝔟.mem c hc
-  · rw [hrows]
-    refine le_trans ?_ h𝔟.le
-    gcongr
+      (8 * summationC1 T.L (1 / 2) (E.θ / 2) * (E.c₁₂ / a) * Real.exp (-(E.θ / 4 * d))) :=
+  yNorm_field_le_of_rowNorm_le h ha h𝔟 h𝔟.le hd
 
 /-- **The function `𝓗_𝔧(s; 𝔟)` far from its data and its source, for data which are small with the
 room `a`** (Core `prop:parameter-field`(vii), with `eq:summation`): `yNorm_sourceSolution_le` with
@@ -202,24 +169,11 @@ theorem yNorm_sourceSolution_le_of_isSmallSource (h : E.IsDefinedAt Yc σ s Φ) 
     yNorm Φ.U E.β (E.sourceSolution Yc σ s Φ 𝔧 𝔟).val y ≤ E.C₁₉ *
       (8 * summationC1 T.L (1 / 2) (E.θ / 2) * (E.c₁₂ / a) * Real.exp (-(E.θ / 4 * d)) +
         Real.exp (112 * κ) * ρ * Real.exp (-(E.θ / 2 * D y))) := by
-  have ha₀ : 0 < a := zero_lt_one.trans_le ha
-  have hκ := Real.exp_pos (112 * κ)
-  have hnorm := retainedTripleSetLayerNorm_nonneg (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
-    (fun _ ↦ zero_le_one) (rowsOf _ 𝔟)
   have hsrc := landauFieldNorm_nonneg Φ.U (fun _ ↦ 1) (fun _ ↦ zero_le_one)
     (E.force Yc σ s Φ 𝔧).val
-  obtain ⟨𝔟', hrows, h₀, hr, h𝔟'⟩ := exists_rowsOf_eq ha₀
-    ((mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hsrc) (by positivity)).trans h𝔟.le)
-  have hfield : E.sourceSolution Yc σ s Φ 𝔧 𝔟' = E.sourceSolution Yc σ s Φ 𝔧 𝔟 := by
-    simp only [sourceSolution, hrows]
-  rw [← hfield]
-  refine (yNorm_sourceSolution_le h ⟨fun c hc ↦ ?_, ?_⟩ hr (fun c _ ↦ h𝔟' c)
-    (fun c hc hc₀ ↦ hd c hc (h₀ c hc₀)) hρ hD h𝔧).trans_eq (by field_simp)
-  · rw [show 𝔟' c = 𝔟 c from congrFun hrows ⟨c, hc⟩]
-    exact h𝔟.mem c hc
-  · rw [hrows]
-    refine le_trans ?_ h𝔟.le
-    gcongr
+  exact yNorm_sourceSolution_le_of_rowNorm_le h ha h𝔟
+    ((mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hsrc)
+      (mul_nonneg (zero_le_one.trans ha) (Real.exp_pos _).le)).trans h𝔟.le) hd hρ hD h𝔧
 
 end ParameterFamilies
 
@@ -239,16 +193,6 @@ theorem DecaysFrom.mono {U : Config N (SequenceAverages.N0 D.toSeqDom)} {β δ :
     {f : Form1 N (SequenceAverages.N0 D.toSeqDom)} (h : D.DecaysFrom T U β δ ρ f) (hT : T ⊆ T') :
     D.DecaysFrom T' U β δ ρ f := fun y t ht ↦ h y t fun v hv ↦ ht v (hT hv)
 
-omit [NeZero N] in
-/-- The weighted distance of a point of the determining set from the first end of a bond of the
-layers. -/
-private theorem dB_layerInitialCenter (hR : 12 * C.L ≤ R) (c : LBond D.toSeqDom)
-    (y : Bp D.toSeqDom) : dB D.toSeqDom (layerInitialCenter c) y = D.toSeqDom.dF y.1
-      (((C.cells c.scale c.2.1).centre (D.lbondSite c)).cast D.size_eq_N0) := by
-  have hRM : C.L ≤ R * C.L ^ e := by nlinarith [Nat.pow_pos (n := e) C.L_pos]
-  rw [dB, (layerInitialCenter_val _ hRM c).trans (D.initialFine_eq_cast_levelEmbedding c)]
-  exact D.toSeqDom.dF_comm _ _
-
 /-- **The field `𝓗°(s; 𝔟)` on the cubes decays from its constraint field** (Core, the proof of
 `lem:kept-anchors`(i), from `eq:parameter-decay` and `eq:summation`), in the norms of the blocks and
 in the frame of the pair.  Let `𝔟` be zero on the bonds of the cubes of the field which do not begin
@@ -263,12 +207,7 @@ theorem decaysFrom_paramCubeField (h : D.IsCubeFieldDefined E A₀ s F B) (ha : 
       (E.C₁₉ * (8 * summationC1 C.L (1 / 2) (E.θ / 2) * (E.c₁₂ / a)))
       (AdF1 (F.toGauge D)⁻¹ (Form1.cast D.size_eq_N0 (D.paramCubeField E A₀ s F 𝔟))) := by
   intro y t ht
-  rw [paramCubeField, Form1.cast_cast, Form1.cast_rfl, ParameterFamilies.framedField,
-    ParameterFamilies.AdF1_inv_AdF1]
-  refine (ParameterFamilies.yNorm_field_le_of_isSmallData (d := t) h.isDefinedAt ha h𝔟
-    fun c hc h₀ ↦ ?_).trans_eq (by rw [mul_assoc E.C₁₉]; rfl)
-  rw [dB_layerInitialCenter (R := R) (show 12 * C.L ≤ R from E.hR)]
-  exact ht _ (hT c (centre_mem_of_mem_region hc) (ParameterFamilies.ne_zero_of_gaugeRow_ne_zero h₀))
+  exact decaysFrom_paramCubeField_of_le h ha h𝔟 h𝔟.le fun c hc h₀ ↦ ht _ (hT c hc h₀)
 
 /-- **The function `𝓗_𝔧(s; 𝔟)` on the cubes decays from its constraint field and its source** (Core,
 the proof of `lem:kept-anchors`(i), from `eq:parameter-source-decay` and `eq:summation`): as
@@ -288,31 +227,15 @@ theorem decaysFrom_paramCubeSourceField (h : D.IsCubeFieldDefined E A₀ s F B) 
       (AdF1 (F.toGauge D)⁻¹
         (Form1.cast D.size_eq_N0 (D.paramCubeSourceField E A₀ s F 𝔧 𝔟))) := by
   intro y t ht
-  have hθ := E.hθ
-  have hC := E.hC
-  have hself : dB D.toSeqDom y y = 0 := D.toSeqDom.dF_self _
-  -- the distances are nonnegative, so that we may take `t ≥ 0`
-  set t' := max t 0
-  have ht' : ∀ v ∈ T, t' ≤ D.toSeqDom.dF y.1 (v.cast D.size_eq_N0) := fun v hv ↦
-    max_le (ht v hv) (D.toSeqDom.dF_nonneg _ _)
-  rw [paramCubeSourceField, Form1.cast_cast, Form1.cast_rfl, ParameterFamilies.framedSourceSolution,
-    ParameterFamilies.AdF1_inv_AdF1]
-  refine (ParameterFamilies.yNorm_sourceSolution_le_of_isSmallSource (d := t)
-    (D := fun y' ↦ t' - dB D.toSeqDom y' y) h.isDefinedAt ha h𝔟 (fun c hc h₀ ↦ ?_) hρ
-    (fun y' ↦ by rw [hself]; linarith) fun y' ↦ h𝔧 y' _ fun v hv ↦ ?_).trans ?_
-  · rw [dB_layerInitialCenter (R := R) (show 12 * C.L ≤ R from E.hR)]
-    exact ht _
-      (hT c (centre_mem_of_mem_region hc) (ParameterFamilies.ne_zero_of_gaugeRow_ne_zero h₀))
-  · have h₁ := D.toSeqDom.dF_triangle y.1 y'.1 (v.cast D.size_eq_N0)
-    have h₂ : dB D.toSeqDom y' y = D.toSeqDom.dF y.1 y'.1 := D.toSeqDom.dF_comm _ _
-    linarith [ht' v hv]
-  · have h₁ : Real.exp (-(E.θ / 2 * (t' - dB D.toSeqDom y y))) ≤ Real.exp (-(E.θ / 4 * t)) := by
-      refine Real.exp_le_exp.2 (neg_le_neg ?_)
-      rw [hself]
-      nlinarith [le_max_left t 0, le_max_right t 0]
-    rw [mul_assoc E.C₁₉, add_mul]
-    exact mul_le_mul_of_nonneg_left (add_le_add le_rfl
-      (mul_le_mul_of_nonneg_left h₁ (by positivity))) hC
+  have hsrc := landauFieldNorm_nonneg (F.toQuad D).U (fun _ ↦ 1) (fun _ ↦ zero_le_one)
+    (D.cubeForce E A₀ s F 𝔧)
+  have hr : a * Real.exp (112 * κ) * D.cubeRowNorm E A₀ s F 𝔟 ≤ E.c₁₂ :=
+    (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hsrc)
+      (mul_nonneg (zero_le_one.trans ha) (Real.exp_pos _).le)).trans h𝔟.le
+  have hq (v) (hv : v ∈ T) : (t + 0) / 2 ≤ D.toSeqDom.dF y.1 (v.cast D.size_eq_N0) := by
+    linarith [ht v hv, D.toSeqDom.dF_nonneg y.1 (v.cast D.size_eq_N0)]
+  simpa only [mul_zero, neg_zero, Real.exp_zero, mul_one] using
+    decaysFrom_paramCubeSourceField_of_le h ha h𝔟 hr (fun c hc h₀ ↦ ht _ (hT c hc h₀)) hρ h𝔧 hq
 
 end DomainSeq
 
@@ -405,9 +328,7 @@ theorem unitDecaysFrom_of_decaysFrom (h𝔖 : 𝔖.D = D) (hD₁ : ∀ i, D.Ω i
     (b := Real.exp (δ * (8 * C.L + 2)) * b * Real.exp (-(δ * t))) (by positivity)
     fun x hx ↦ ?_).trans_eq (by ring)
   refine (h _ (t - (8 * C.L + 2)) fun v hv ↦ ?_).trans_eq ?_
-  · have h₁ : D.toSeqDom.dF (blkPt (x.cast D.size_eq_N0)).1 (v.cast D.size_eq_N0) =
-        D.siteDist (SmallFieldBlocks.bc D.toDomSeq x) v :=
-      congrArg (D.toSeqDom.dF · (v.cast D.size_eq_N0)) (D.bc_toSeqDom_cast x)
+  · rw [D.dF_blkPt_cast]
     have h₂ : D.siteDist z x ≤ 4 * (2 : ℕ) * C.L := by
       refine D.siteDist_le_of_dinf_le (hR.trans (Nat.le_mul_of_pos_right _
         (Nat.pow_pos C.L_pos))) (hx.trans ?_)
@@ -418,7 +339,6 @@ theorem unitDecaysFrom_of_decaysFrom (h𝔖 : 𝔖.D = D) (hD₁ : ∀ i, D.Ω i
     have h₄ := D.siteDist_triangle z x v
     have h₅ := D.siteDist_triangle x (SmallFieldBlocks.bc D.toDomSeq x) v
     have h₆ := (ht v hv).trans (DomainSeq.siteDist_le_of_Ω_subset hD₁ z v)
-    rw [h₁]
     linarith
   · rw [mul_right_comm, ← Real.exp_add, mul_comm b]
     ring_nf
