@@ -36,8 +36,8 @@ off the box `Λ_X` only, so they do not vanish at the new field either.
 * `exists_boxDensity_le`: so the density is bounded in the regime of `prop:box-denominator`; the
   common bound of several boxes there is `MinimiserConstants.eventually_hasBoxDensityThresholds`
   (`Core/BoxDensityThreshold.lean`).
-* `Label.RChoice.TreatsSmallOld.isBoxTested`: the tests do not vanish at a field if they do not at
-  fields which agree with it off the boxes.
+* `Label.IsSmallOld.isBoxTested_of_regionTest`, `Label.RChoice.TreatsSmallOld.isBoxTested`: the
+  tests do not vanish at a field if they do not at fields which agree with it off the boxes.
 * `CoreTerm.boxTestFactorAt_ne_zero_of_operationGaugeFactor_ne_zero`: `χ_{n,Λ}` does not vanish at
   the field `V^{(N)}_n` of the last stage where `Π^Θ_X` does not.
 
@@ -130,6 +130,24 @@ def HasBoxDensityBound (ℓ : Label C n) (P : ROperationParams) (𝔫 : StageNum
 
 variable {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
 
+/-- **The tests of `prop:box-denominator` do not vanish at a field `V`** (Core, `lem:box-tests`,
+`prop:box-background`) for a small and old component `X`, if `χ_{n,Λ}` does not vanish at a field
+`V₁` which agrees with `V` on the bonds in `X` with no end in `Λ_X`, and the test function of the
+cubes of `𝗌_n` in `X \ W_{n-1}^{∼4}` does not vanish at `V`. -/
+theorem IsSmallOld.isBoxTested_of_regionTest (hX : ℓ.IsSmallOld P.toOperationParams X)
+    {𝔫 : StageNumbers C G} {V V₁ : GField G (C.cellNum n)}
+    (h₁ : ∀ b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X),
+      b ∉ ℓ.treatedBoxBonds P X → V₁ b.1 b.2 = V b.1 b.2)
+    (hbox : ℓ.boxTestFactorAt P X 𝔫 V₁ ≠ 0)
+    (htest : 𝔫.toHistoryTests.regionTest n ℓ.ord_le
+      ((C.pi n ℓ.ord_le).unionSites X \ ℓ.oldNbhd X (n - 1) 4) V ≠ 0) :
+    ℓ.IsBoxTested P X 𝔫 V where
+  boxTestFactorAt_ne_zero := boxTestFactorAt_congr_of_notMem (𝔫 := 𝔫) hX h₁ ▸ hbox
+  testProduct_ne_zero := by
+    rw [← 𝔫.toHistoryTests.regionTest_of_ne_zero (Nat.ne_zero_of_lt hX.oldOrder_lt)]
+    exact 𝔫.toHistoryTests.regionTest_ne_zero_of_inner_subset
+      (inner_mono hX.inter_enlargeIter_Ω_subset) (fun _ _ ↦ .refl _ _) htest
+
 /-- **The tests of `prop:box-denominator` read the field off the boxes only** (Core,
 `lem:box-tests`: "the fields which these factors read are not changed by the operation"), for a
 treated component `X` of a choice which treats small and old components.  They do not vanish at a
@@ -146,17 +164,12 @@ theorem RChoice.TreatsSmallOld.isBoxTested {ρ : ℓ.RChoice}
       V₂ b.1 b.2 = V b.1 b.2)
     (htest : 𝔫.toHistoryTests.regionTest n ℓ.ord_le
       ((C.pi n ℓ.ord_le).unionSites X \ ℓ.oldNbhd X (n - 1) 4) V₂ ≠ 0) :
-    ℓ.IsBoxTested P X 𝔫 V where
-  boxTestFactorAt_ne_zero := boxTestFactorAt_congr_of_notMem (𝔫 := 𝔫) (hρ X hXρ) h₁ ▸ hbox
-  testProduct_ne_zero := by
-    have hX := hρ X hXρ
-    rw [← 𝔫.toHistoryTests.regionTest_of_ne_zero (Nat.ne_zero_of_lt hX.oldOrder_lt)]
-    refine 𝔫.toHistoryTests.regionTest_ne_zero_of_inner_subset
-      (inner_mono hX.inter_enlargeIter_Ω_subset) (fun c hc ↦ RChoice.eqOnBondsIn_cubeSupport
-        (ρ := ρ) (P := P.toOperationParams) (fun b hb ↦ h₂ b fun Y hY hbY ↦
-          hb (Scales.bondsMeeting_mono (subset_biUnion_of_mem _ hY) hbY))
-        (hρ.disjoint_cubeSupport_treatedBox_of_mem_sdiff hX
-          (inner_mono hX.inter_enlargeIter_Ω_subset hc))) htest
+    ℓ.IsBoxTested P X 𝔫 V :=
+  (hρ X hXρ).isBoxTested_of_regionTest h₁ hbox <|
+    𝔫.toHistoryTests.regionTest_ne_zero_of_inner_subset subset_rfl (fun _ hc ↦
+      RChoice.eqOnBondsIn_cubeSupport (ρ := ρ) (P := P.toOperationParams) (fun b hb ↦ h₂ b
+        fun _ hY hbY ↦ hb (Scales.bondsMeeting_mono (subset_biUnion_of_mem _ hY) hbY))
+        (hρ.disjoint_cubeSupport_treatedBox_of_mem_sdiff (hρ X hXρ) hc)) htest
 
 end Label
 
@@ -178,8 +191,8 @@ theorem operationProduct_ne_zero_of_operationFactor_ne_zero {hL : 28 ≤ C.L}
     (h : t.operationFactor P hL 𝔫 F X R s x ≠ 0) :
     hX.operationProduct hL 𝔫 (F X hX) R s (t.data x) (t.outerVariables x) ≠ 0 := by
   rw [t.operationFactor_of_isSmallOld P hL 𝔫 _ hX, labelFunction] at h
-  have h' := apply_ne_of_measurableOrConst_ne h
-  exact h'
+  -- elaborated before the goal, so that the function is read off `h`
+  exact (apply_ne_of_measurableOrConst_ne h :)
 
 /-- **`Π^Θ_X ≠ 0` at the data and the outer variables of a term** (Core, `eq:operation-factors`)
 where the function `Π^Θ_X` of its fields does not vanish. -/

@@ -185,7 +185,8 @@ namespace ForallWLConstantsBeyond
 variable {R R' : ZeroCouplingSetting G L → TermConstants → PreCouplingConstants L → ℕ →
   OldTestsConstants → HistoryPlaquetteConstants → DensityConstructionConstants → Prop}
 
-/-- A property of all constants with the conditions of [WL] holds beyond every threshold. -/
+/-- A property of all constants with the conditions of [WL] holds beyond a threshold: any
+threshold serves, and the proof takes the default one. -/
 theorem of_forall (h : ∀ P T C eMc O Hc K, WLConstantConditions T C eMc O K → R P T C eMc O Hc K) :
     ForallWLConstantsBeyond G L R :=
   ⟨default, Filter.Eventually.of_forall fun P T C _ eMc O Hc K hc _ ↦ h P T C eMc O Hc K hc⟩

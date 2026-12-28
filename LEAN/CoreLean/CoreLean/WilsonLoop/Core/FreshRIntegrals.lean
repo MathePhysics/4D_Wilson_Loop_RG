@@ -33,8 +33,6 @@ invariance under the groups of the stages (`lem:stage-invariance`(ii)) and `prop
 
 * `Label.IsBoxWeightMeasurable.isBoxMeasurable`: the factors of the box are Borel functions of the
   data where its weight is, in the setting of `thm:minimiser` (ledger #629).
-* `Label.IsSmallOld.isBoxTested_of_regionTest`: the tests of `prop:box-denominator` from `χ_{n,Λ}`
-  at a field which agrees off the box and the tests of `X \ W_{n-1}^{∼4}`.
 * `CoreTerm.isBoxTested_toBlock`: they do not vanish at the block field of a term of a fresh density
   where the integrand and `Π_X` do not.
 * `CoreTerm.IsIntegratedOutSetting.isRIntegralsSetting`,
@@ -88,24 +86,6 @@ theorem IsBoxWeightMeasurable.isBoxMeasurable [NeZero N] {r : ℝ} {L : ℕ}
             h.measurable_boxBackground)
         measurable_boxMinimiser := (H.measurable_freeMinimiser 𝔫.𝔱).comp
           h.measurable_boxBackground } }
-
-/-- **The tests of `prop:box-denominator` do not vanish at a field `V`** (Core, `lem:box-tests`,
-`prop:box-background`) for a small and old component `X`, if `χ_{n,Λ}` does not vanish at a field
-`V₁` which agrees with `V` on the bonds in `X` with no end in `Λ_X`, and the test function of the
-cubes of `𝗌_n` in `X \ W_{n-1}^{∼4}` does not vanish at `V`. -/
-theorem IsSmallOld.isBoxTested_of_regionTest (hX : ℓ.IsSmallOld P.toOperationParams X)
-    {V V₁ : GField G (C.cellNum n)}
-    (h₁ : ∀ b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X),
-      b ∉ ℓ.treatedBoxBonds P X → V₁ b.1 b.2 = V b.1 b.2)
-    (hbox : ℓ.boxTestFactorAt P X 𝔫 V₁ ≠ 0)
-    (htest : 𝔫.toHistoryTests.regionTest n ℓ.ord_le
-      ((C.pi n ℓ.ord_le).unionSites X \ ℓ.oldNbhd X (n - 1) 4) V ≠ 0) :
-    ℓ.IsBoxTested P X 𝔫 V where
-  boxTestFactorAt_ne_zero := boxTestFactorAt_congr_of_notMem (𝔫 := 𝔫) hX h₁ ▸ hbox
-  testProduct_ne_zero := by
-    rw [← 𝔫.toHistoryTests.regionTest_of_ne_zero (Nat.ne_zero_of_lt hX.oldOrder_lt)]
-    exact 𝔫.toHistoryTests.regionTest_ne_zero_of_inner_subset
-      (inner_mono hX.inter_enlargeIter_Ω_subset) (fun _ _ ↦ .refl _ _) htest
 
 end Label
 

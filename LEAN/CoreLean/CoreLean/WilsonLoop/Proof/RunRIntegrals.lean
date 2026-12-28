@@ -59,28 +59,19 @@ variable {L : ℕ} {PC : ParameterConstants L} {S : PC.TubeSetting} {𝔇 : RunD
   {β : ℕ → (ℕ → ℝ) → ℝ} {x : ℕ → ℝ}
 
 /-- **The terms of `F_{n+1} T ϱ^h_n` are invariant under the groups of their stages** (Core
-`lem:stage-invariance`(ii)), in every set of components: the terms of the run have actions of the
-groups of their labels with which they are invariant (`exists_isRunInvariant_historyForm`), the step
-keeps them (`Density.exists_isRunInvariant_stepOptComponentForm`), and the groups of the stages act
-through that of the label (`GaugeAction.IsRunInvariant.isStagesGaugeInvariant`).
-
-This is `isStagesGaugeInvariant_fresh_numeratorDensity` without the observable `W`. -/
+`lem:stage-invariance`(ii)), in every set of components: they have actions of the groups of their
+labels with which they are invariant (`exists_isRunInvariant_freshForm_historyDensity`, with the
+observable `1`), and the groups of the stages act through that of the label
+(`GaugeAction.IsRunInvariant.isStagesGaugeInvariant`). -/
 theorem isStagesGaugeInvariant_fresh_historyDensity (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n < S.k)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (p : (𝔇.fresh (S.historyForm 𝔇 β x n hn.le) hn (historyCoeff β x n)).Index) (X) :
     ((𝔇.fresh (S.historyForm 𝔇 β x n hn.le) hn (historyCoeff β x n)).term p).IsStagesGaugeInvariant
-      (𝔇.op (n + 1)) X := by
-  have hℓ := S.isSpaced_label_historyDensity 𝔇 β x n hn.le
-  obtain ⟨_, ha⟩ := Density.exists_isRunInvariant_stepOptComponentForm
-    (S.exists_isRunInvariant_historyForm 𝔇 β x (fun _ ↦ 1) measurable_const hR hop hx hn.le
-      (fun j hj ↦ hnum j hj.le) ⟨1, fun _ ↦ norm_one.le⟩ fun _ _ ↦ rfl)
-    (S.measurable_carriedLoop 𝔇 β x _ measurable_const n hn.le)
-    (S.stateLocal_historyForm 𝔇 β x n hn.le) (fun i ↦ (hℓ i).separated)
-    (hnum n le_rfl).minimiserSetting (historyCoeff β x n)
-    (S.stepData_factorHyp_historyDensity 𝔇 β x hR hop hx hn hnum)
-    (fun _ hσ ↦ 𝔇.componentForm_eq_of_mem_stepData hσ) p
-  exact ha.isStagesGaugeInvariant (Density.isSpaced_label_stepOpt hℓ _ p).isolatedRelics _ X
+      (𝔇.op (n + 1)) X :=
+  (S.exists_isRunInvariant_freshForm_historyDensity 𝔇 β x (fun _ ↦ 1) measurable_const hR hop hx hn
+    hnum ⟨1, fun _ ↦ norm_one.le⟩ (fun _ _ ↦ rfl) p).choose_spec.isStagesGaugeInvariant
+      (S.isolatedRelics_label_fresh_historyDensity 𝔇 β x hn p) _ X
 
 /-- **The terms of the run of a history satisfy the hypotheses of `lem:r-integrals`** (Core,
 `lem:r-integrals`, `thm:inductive`(i); [WL] `sec:two-integrals`: the `𝐑`-operation preserves the
