@@ -69,7 +69,7 @@ variable {N : ℕ} {C : CubeSystem} {R : EvaluationRadii} {l m j g : ℕ}
 parameter `β` and blocking factor `L`. Growth is required through scale `k` only. At
 `k = ⊤` this is unrestricted growth. The bounds on `θ` and `C_J` belong to `EvaluationRadii`. -/
 structure EvaluationRadii.IsValidForBaseCurrent (R : EvaluationRadii) (β : ℝ) (L : ℕ)
-    (k : ℕ∞ := ⊤) : Prop where
+    (k : ℕ∞) : Prop where
   /-- Upper bound for the parameter of the layer factors. -/
   β_le : β ≤ 1 / 4
   /-- Lower bound for the blocking factor. -/
@@ -81,6 +81,11 @@ structure EvaluationRadii.IsValidForBaseCurrent (R : EvaluationRadii) (β : ℝ)
 theorem EvaluationRadii.IsValidForBaseCurrent.mono {β : ℝ} {L : ℕ} {k k' : ℕ∞}
     (h : R.IsValidForBaseCurrent β L k) (hk : k' ≤ k) : R.IsValidForBaseCurrent β L k' :=
   ⟨h.β_le, h.eleven_le_L, fun i g hig hg ↦ h.growth₀ i g hig (hg.trans hk)⟩
+
+/-- At `k = ⊤`, the growth condition of Core `lem:base-current` holds at every scale. -/
+theorem EvaluationRadii.IsValidForBaseCurrent.radiusGrowth {β : ℝ} {L : ℕ}
+    (h : R.IsValidForBaseCurrent β L ⊤) : RadiusGrowth R.ρ₀ :=
+  fun i g hig ↦ h.growth₀ i g hig le_top
 
 /-- The square-root estimate of Core `lem:factor-field`(i) through scale `k` gives the
 growth needed for `lem:base-current`. -/
