@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.StepChangeMeasurability
 public import CoreLean.WilsonLoop.Core.StepTermDensity
 public import CoreLean.WilsonLoop.Core.StepTermIntegrand
+public import CoreLean.WilsonLoop.Core.StepTermMeasurable
 public import CoreLean.WilsonLoop.Core.StepTermPointwise
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.Constructions
 
