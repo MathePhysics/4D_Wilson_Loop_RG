@@ -16,7 +16,15 @@ The numbers: `F`, `m`, `c_A`, `C_A` depend on `L`, `G`, `β_d` only; the operato
 the background is admissible by `step_bg` with the constant `c_loc ≥ B₃ε₁`, where `Mc_loc ≤ a₉ min{1, γ}` for large `M`, and
 the coordinates at the background are those of the identity of `prop:localised-action`(i), with the bonds of the blocks
 of `𝖼(𝒪)` added.
-* `exists_fluctStep`. -/
+
+The block size `M'(κ)` is the maximum of numbers chosen before `κ` and of a threshold `M₂(κ)` of the two conditions
+`2¹⁷ (4κ + 1) ≤ δ_I M` and `C_A e^{32 (4κ + 1)} e^{-c_A M} ≤ c_A M⁻⁴` (in BALABAN_CORE.tex, the least power of `L` with
+them). `fluctStepsExist_of_blockThr` takes the threshold `M₂` as an argument and states the block size as the function
+`Θ κ γ = max M_f (M₂ κ)`, so that a bound of `M₂` (such as `M₂(κ) ≤ K (1 + κ)`) gives the same bound of `M'(κ)`.
+* `FluctStepsExist`: the conclusion of the theorem, with the block size as a function `Θ` of `κ` and `γ`.
+* `FluctStepsExist.mono`, `FluctStepsExist.imp`: change the property of the threshold function.
+* `fluctStepsExist_of_blockThr`: the theorem, for every threshold `M₂` of the two conditions.
+* `fluctStepsExist`, `exists_fluctStep`: the theorem, with the threshold of `exists_blockThr`. -/
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology
@@ -31,37 +39,83 @@ open Lattices SeqDom SequenceAverages SequenceIndex WalkBridge WalkLocal Multisc
 
 variable {N : ℕ} [NeZero N]
 
-/-- **The settings of `thm:fluctuation-integral` exist** (see the module documentation). -/
-theorem exists_fluctStep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+/-- **The settings of `thm:fluctuation-integral` exist, with a threshold `Θ(κ, γ)` of the block size**: the conclusion
+of `exists_fluctStep`, in which the block size `M'` after `κ` and `γ` is the value `Θ κ γ` of a function `Θ` chosen with
+`q`, of which the property `Φ` holds, and the bound `γ₀` of the numbers `γ` is at most `1`. With `Φ = fun _ => True` it
+holds by `fluctStepsExist`; `fluctStepsExist_of_blockThr` gives it with `Θ κ γ = max M_f (M₂ κ)` for every threshold
+`M₂` of the two conditions of `exists_blockThr`, so that a property such as "`Θ κ γ ≤ K (1 + κ)`" records how the block
+size grows with `κ` (BALABAN_CORE.tex, the proof of `thm:fluctuation-integral`: `M'(κ)` is the least power of `L` with
+three conditions, of which two depend on `κ`). -/
+def FluctStepsExist (G : GaugeGroup N) (hG : G.LieInput) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L)
+    (ρ : RefNumbers) (βd cJ : ℝ) (Φ : (ℝ → ℝ → ℝ) → Prop) : Prop :=
+  ∃ (F : ActNums) (mF : ℕ) (cA CA Cr rM : ℝ) (a₆ C₂₀ δ₆ C₁₈ bnp aV0 aV1 B₃ εBF : ℝ) (RW₀ : ℕ),
+    ActConst F N (Module.finrank ℝ (HS hG)) cA CA Cr ∧ 0 < F.cGam' ∧ F.cGam ≤ cJ ∧
+    0 < a₆ ∧ 0 < C₂₀ ∧ 0 < δ₆ ∧ 0 < C₁₈ ∧ 0 < bnp ∧ 1 ≤ B₃ ∧ 0 < aV1 ∧ 0 < εBF ∧
+    StepDataExist hG R₀.L aV0 aV1 B₃ εBF ∧ 0 < rM ∧ (∃ r, G.IsLogRadius r ∧ rM ≤ r / (16 * Lr (hS R₀))) ∧
+  ∀ RW : ℕ, RW₀ ≤ RW → ∃ mw₀ : ℕ, ∀ mw : ℕ, mw₀ ≤ mw →
+  ∃ δ₁ crl cΓ cloc' γ₀ : ℝ, 0 < δ₁ ∧ 0 < crl ∧ 0 < cΓ ∧ 0 < cloc' ∧ 0 < γ₀ ∧ γ₀ ≤ 1 ∧
+  ∀ ν : SettingNumbers, ν.βd = βd → ν.block.L = R₀.L → ν.RW = RW → ν.mw = mw → ν.block.rates.δM ≤ δ₁ →
+    P₀.ϱ ≤ ν.layer.ϱb →
+  ∃ (q : ℕ) (Θ : ℝ → ℝ → ℝ), Φ Θ ∧
+  ∀ κ : ℝ, kappaL ≤ κ → ∀ γ : ℝ, 0 < γ → γ ≤ γ₀ → γ ≤ crl * Real.exp (-128 * (2 ^ (10 : ℕ) * κ)) →
+  ∀ mm : ℝ, 0 < mm → mm ≤ a₆ → ∃ C₁₀ : ℝ, 0 < C₁₀ ∧
+  ∀ mM : ℕ, Θ κ γ ≤ (R₀.L : ℝ) ^ mM → ν.block.Mloc C₂₀ δ₆ κ mm ≤ R₀.L ^ mM →
+    2 * (27 + R₀.L) * R₀.L ^ ν.mc ≤ R₀.L ^ mM ∧
+  ∀ cloc : ℝ, cloc = cloc' * min mm (min γ cΓ) / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ) →
+  ∃ εf₀ : ℝ, 0 < εf₀ ∧ ∀ εf : ℝ, 0 < εf → εf ≤ εf₀ →
+  ∀ (α₀ α₁ E₀ : ℝ), 0 < α₀ → 0 < α₁ → min α₀ α₁ = mm → C₁₈ * α₁ ≤ bnp → 1 ≤ E₀ → ∀ k n : ℕ,
+  ∃ 𝔫 : FluctNums, (𝔫.F = F ∧ 𝔫.mw = mF ∧ 𝔫.cA = cA ∧ 𝔫.CA = CA ∧ 𝔫.Cr = Cr ∧ 𝔫.rM = rM ∧ 𝔫.γ = γ ∧ 𝔫.εf = εf ∧
+      𝔫.C₁₀ = C₁₀ ∧ 𝔫.C₁₈ = C₁₈ ∧ 𝔫.q = q ∧ 𝔫.csp = cloc' * min γ cΓ / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ)) ∧
+    Nonempty (LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀) ∧
+    ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀),
+      IsInner 𝒢.S n 𝒢.Λ → 𝒢.bs = bStarΛ 𝒢.S n 𝒢.Λ → ∀ cut : StepCut (Bd 𝒢.S n) 𝔫.εf,
+      c11n cA E₀ κ R₀.L ((R₀.L : ℝ) ^ mM) C₁₀ q * εf ≤ PolymerGrid.c7 * Real.exp (-3 * (11 / 10 * κ)) →
+      Real.exp (-(εf / 𝒞.g) ^ (2 : ℕ) / c11n cA E₀ κ R₀.L ((R₀.L : ℝ) ^ mM) C₁₀ q) ≤ εf →
+      ∃ X : FluctStep 𝔫 𝒢 𝒞, X.cut = cut
+
+/-- **`FluctStepsExist` for a larger threshold**: if every threshold function `Θ` with the property `Φ` lies below a
+threshold function `Θ'` with the property `Ψ` at the arguments `κ ≥ κ_l`, `γ > 0` which `FluctStepsExist` reads, the
+settings for `Φ` give the settings for `Ψ` (the conditions on the block size only get stronger). -/
+theorem FluctStepsExist.mono {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L}
+    {ρ : RefNumbers} {βd cJ : ℝ} {Φ Ψ : (ℝ → ℝ → ℝ) → Prop}
+    (h : ∀ Θ, Φ Θ → ∃ Θ' : ℝ → ℝ → ℝ, Ψ Θ' ∧ ∀ κ, kappaL ≤ κ → ∀ γ, 0 < γ → Θ κ γ ≤ Θ' κ γ)
+    (hF : FluctStepsExist G hG R₀ P₀ ρ βd cJ Φ) : FluctStepsExist G hG R₀ P₀ ρ βd cJ Ψ := by
+  obtain ⟨F, mF, cA, CA, Cr, rM, a₆, C₂₀, δ₆, C₁₈, bnp, aV0, aV1, B₃, εBF, RW₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀,
+    h₁₁, h₁₂, h₁₃, h₁₄, H⟩ := hF
+  refine ⟨F, mF, cA, CA, Cr, rM, a₆, C₂₀, δ₆, C₁₈, bnp, aV0, aV1, B₃, εBF, RW₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀,
+    h₁₁, h₁₂, h₁₃, h₁₄, fun RW hRW => ?_⟩
+  obtain ⟨mw₀, H⟩ := H RW hRW
+  refine ⟨mw₀, fun mw hmw => ?_⟩
+  obtain ⟨δ₁, crl, cΓ, cloc', γ₀, d₁, d₂, d₃, d₄, d₅, d₆, H⟩ := H mw hmw
+  refine ⟨δ₁, crl, cΓ, cloc', γ₀, d₁, d₂, d₃, d₄, d₅, d₆, fun ν n₁ n₂ n₃ n₄ hδM hϱ => ?_⟩
+  obtain ⟨q, Θ, hΘ, H⟩ := H ν n₁ n₂ n₃ n₄ hδM hϱ
+  obtain ⟨Θ', hΘ', hle⟩ := h Θ hΘ
+  refine ⟨q, Θ', hΘ', fun κ hκ γ hγ hγ₀ hγl mm hmm hmm6 => ?_⟩
+  obtain ⟨C₁₀, hC₁₀, H⟩ := H κ hκ γ hγ hγ₀ hγl mm hmm hmm6
+  exact ⟨C₁₀, hC₁₀, fun mM hM => H mM ((hle κ hκ γ hγ).trans hM)⟩
+
+/-- **`FluctStepsExist` for a weaker property of the threshold function.** -/
+theorem FluctStepsExist.imp {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L}
+    {ρ : RefNumbers} {βd cJ : ℝ} {Φ Ψ : (ℝ → ℝ → ℝ) → Prop} (h : ∀ Θ, Φ Θ → Ψ Θ)
+    (hF : FluctStepsExist G hG R₀ P₀ ρ βd cJ Φ) : FluctStepsExist G hG R₀ P₀ ρ βd cJ Ψ :=
+  hF.mono fun Θ hΘ => ⟨Θ, h Θ hΘ, fun _ _ _ _ => le_rfl⟩
+
+/-- **The settings of `thm:fluctuation-integral` exist above a threshold of the two conditions on the block size**:
+for every function `M₂ (c_A, δ, C_A, κ)` above which `2¹⁷ (4κ + 1) ≤ δ M` and `C_A e^{32 (4κ + 1)} e^{-c_A M} ≤ c_A M⁻⁴`
+hold, the settings exist with the threshold `Θ κ γ = max M_f (M₂ (c_A, δ_I, C_A, κ))` of the block size, where `M_f`
+is chosen before `κ` (see the module documentation). -/
+theorem fluctStepsExist_of_blockThr (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hsimple : SimpleLie hG) (R₀ : SeqDom)
     (h49 : 49 ≤ R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (hh : 1 ≤ hS R₀)
     (hPG : GridGood G hG hGc hconn (hS R₀) hh P₀) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a₆) (hρC : 0 < ρ.C₂₀)
     (hρδ : 0 < ρ.δ₆) (hρt : 0 < ρ.Ct) (hρs : 1 ≤ ρ.Cs)
     (hPol : Cover.PolarisationProperty G hG R₀ P₀ ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct)
-    (βd : ℝ) (hβ0 : 0 < βd) (hβb : βd ≤ P₀.βb) (cJ : ℝ) (hcJ : 0 < cJ) :
-    ∃ (F : ActNums) (mF : ℕ) (cA CA Cr rM : ℝ) (a₆ C₂₀ δ₆ C₁₈ bnp aV0 aV1 B₃ εBF : ℝ) (RW₀ : ℕ),
-      ActConst F N (Module.finrank ℝ (HS hG)) cA CA Cr ∧ 0 < F.cGam' ∧ F.cGam ≤ cJ ∧
-      0 < a₆ ∧ 0 < C₂₀ ∧ 0 < δ₆ ∧ 0 < C₁₈ ∧ 0 < bnp ∧ 1 ≤ B₃ ∧ 0 < aV1 ∧ 0 < εBF ∧
-      StepDataExist hG R₀.L aV0 aV1 B₃ εBF ∧ 0 < rM ∧ (∃ r, G.IsLogRadius r ∧ rM ≤ r / (16 * Lr (hS R₀))) ∧
-    ∀ RW : ℕ, RW₀ ≤ RW → ∃ mw₀ : ℕ, ∀ mw : ℕ, mw₀ ≤ mw →
-    ∃ δ₁ crl cΓ cloc' γ₀ : ℝ, 0 < δ₁ ∧ 0 < crl ∧ 0 < cΓ ∧ 0 < cloc' ∧ 0 < γ₀ ∧
-    ∀ ν : SettingNumbers, ν.βd = βd → ν.block.L = R₀.L → ν.RW = RW → ν.mw = mw → ν.block.rates.δM ≤ δ₁ →
-      P₀.ϱ ≤ ν.layer.ϱb →
-    ∃ q : ℕ, ∀ κ : ℝ, kappaL ≤ κ → ∀ γ : ℝ, 0 < γ → γ ≤ γ₀ → γ ≤ crl * Real.exp (-128 * (2 ^ (10 : ℕ) * κ)) →
-    ∃ M' : ℝ, ∀ mm : ℝ, 0 < mm → mm ≤ a₆ → ∃ C₁₀ : ℝ, 0 < C₁₀ ∧
-    ∀ mM : ℕ, M' ≤ (R₀.L : ℝ) ^ mM → ν.block.Mloc C₂₀ δ₆ κ mm ≤ R₀.L ^ mM →
-      2 * (27 + R₀.L) * R₀.L ^ ν.mc ≤ R₀.L ^ mM ∧
-    ∀ cloc : ℝ, cloc = cloc' * min mm (min γ cΓ) / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ) →
-    ∃ εf₀ : ℝ, 0 < εf₀ ∧ ∀ εf : ℝ, 0 < εf → εf ≤ εf₀ →
-    ∀ (α₀ α₁ E₀ : ℝ), 0 < α₀ → 0 < α₁ → min α₀ α₁ = mm → C₁₈ * α₁ ≤ bnp → 1 ≤ E₀ → ∀ k n : ℕ,
-    ∃ 𝔫 : FluctNums, (𝔫.F = F ∧ 𝔫.mw = mF ∧ 𝔫.cA = cA ∧ 𝔫.CA = CA ∧ 𝔫.Cr = Cr ∧ 𝔫.rM = rM ∧ 𝔫.γ = γ ∧ 𝔫.εf = εf ∧
-        𝔫.C₁₀ = C₁₀ ∧ 𝔫.C₁₈ = C₁₈ ∧ 𝔫.q = q ∧ 𝔫.csp = cloc' * min γ cΓ / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ)) ∧
-      Nonempty (LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀) ∧
-      ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀),
-        IsInner 𝒢.S n 𝒢.Λ → 𝒢.bs = bStarΛ 𝒢.S n 𝒢.Λ → ∀ cut : StepCut (Bd 𝒢.S n) 𝔫.εf,
-        c11n cA E₀ κ R₀.L ((R₀.L : ℝ) ^ mM) C₁₀ q * εf ≤ PolymerGrid.c7 * Real.exp (-3 * (11 / 10 * κ)) →
-        Real.exp (-(εf / 𝒞.g) ^ (2 : ℕ) / c11n cA E₀ κ R₀.L ((R₀.L : ℝ) ^ mM) C₁₀ q) ≤ εf →
-        ∃ X : FluctStep 𝔫 𝒢 𝒞, X.cut = cut := by
+    (βd : ℝ) (hβ0 : 0 < βd) (hβb : βd ≤ P₀.βb) (cJ : ℝ) (hcJ : 0 < cJ) (M₂ : ℝ → ℝ → ℝ → ℝ → ℝ)
+    (hM₂ : ∀ ⦃cA δ : ℝ⦄, 0 < cA → 0 < δ → ∀ (CA : ℝ) ⦃κ : ℝ⦄, kappaL ≤ κ → ∀ ⦃M : ℝ⦄, M₂ cA δ CA κ ≤ M →
+      2 ^ 17 * (4 * κ + 1) ≤ δ * M ∧
+        CA * Real.exp (32 * (4 * κ + 1)) * Real.exp (-cA * M) ≤ cA * (M ^ (4 : ℕ))⁻¹) :
+    FluctStepsExist G hG R₀ P₀ ρ βd cJ fun Θ =>
+      ∃ Mf cA δ CA : ℝ, 0 < cA ∧ 0 < δ ∧ Θ = fun κ _ => max Mf (M₂ cA δ CA κ) := by
   have hN : 1 ≤ N := Nat.one_le_iff_ne_zero.2 (NeZero.ne N)
   have h28 : 28 ≤ R₀.L := by omega
   have hL1 : (1 : ℝ) ≤ R₀.L := by exact_mod_cast R₀.Lpos
@@ -98,23 +152,25 @@ theorem exists_fluctStep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
   obtain ⟨mw₀, HL⟩ := HL RW hRW₀
   refine ⟨mw₀, fun mw hmw => ?_⟩
   obtain ⟨δ₁, crl, cΓ₀, cloc', cloc'', d1, d2, d3, d4, -, HL⟩ := HL mw hmw
-  refine ⟨δ₁, crl, min cΓ₀ F.cGam', cloc', min γU 1, d1, d2, lt_min d3 hF1, d4, lt_min hγU one_pos, ?_⟩
+  refine ⟨δ₁, crl, min cΓ₀ F.cGam', cloc', min γU 1, d1, d2, lt_min d3 hF1, d4, lt_min hγU one_pos,
+    min_le_right _ _, ?_⟩
   intro ν n1 n2 n3 n4 hδM hϱ
   obtain ⟨q, HL⟩ := HL ν n1 n2 n3 n4 hδM hϱ
-  refine ⟨q, fun κ hκ γ hγ hγ0 hγl => ?_⟩
-  obtain ⟨CD, HA⟩ := HA γ hγ (hγ0.trans (min_le_left _ _))
-  obtain ⟨M₂, -, HM⟩ := exists_blockThr hact.1 F.δI_pos CA κ
-  have hγ1 : γ ≤ 1 := hγ0.trans (min_le_right _ _)
-  obtain ⟨M', hM'e⟩ : ∃ M' : ℝ, M' = max (max M₀ M₁) (max (max M₂ (cloc' / a₉))
+  -- the block size `M'(κ)`: the numbers chosen before `κ`, and the threshold `M₂` of the two conditions
+  obtain ⟨Mf, hMfe⟩ : ∃ Mf : ℝ, Mf = max (max M₀ M₁) (max (cloc' / a₉)
     (max ((R₀.L : ℝ) ^ (max mA mB)) (2 * (27 + R₀.L) * (R₀.L : ℝ) ^ ν.mc))) := ⟨_, rfl⟩
-  refine ⟨M', fun mm hmm hmm6 => ?_⟩
+  refine ⟨q, fun κ _ => max Mf (M₂ cA F.δI CA κ), ⟨Mf, cA, F.δI, CA, hact.1, F.δI_pos, rfl⟩,
+    fun κ hκ γ hγ hγ0 hγl => ?_⟩
+  obtain ⟨CD, HA⟩ := HA γ hγ (hγ0.trans (min_le_left _ _))
+  have hγ1 : γ ≤ 1 := hγ0.trans (min_le_right _ _)
+  intro mm hmm hmm6
   obtain ⟨C₁₀, hC₁₀, HL⟩ := HL κ hκ mm hmm hmm6
   refine ⟨C₁₀, hC₁₀, fun mM hM hMloc => ?_⟩
-  rw [hM'e] at hM
-  obtain ⟨hMa, hMb⟩ := max_le_iff.1 hM
+  obtain ⟨hMf, hM₂'⟩ := max_le_iff.1 hM
+  rw [hMfe] at hMf
+  obtain ⟨hMa, hMb⟩ := max_le_iff.1 hMf
   obtain ⟨hM₀, hM₁⟩ := max_le_iff.1 hMa
-  obtain ⟨hMc, hMd⟩ := max_le_iff.1 hMb
-  obtain ⟨hM₂, hM₃⟩ := max_le_iff.1 hMc
+  obtain ⟨hM₃, hMd⟩ := max_le_iff.1 hMb
   obtain ⟨hM₄, hM₅⟩ := max_le_iff.1 hMd
   have hmF : max mA mB ≤ mM := (Nat.pow_le_pow_iff_right hL2).1 (by exact_mod_cast hM₄)
   refine ⟨by exact_mod_cast hM₅, fun cloc hcloc => ?_⟩
@@ -170,7 +226,7 @@ theorem exists_fluctStep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     hE := zero_le_one.trans hE
     C₁₀_pos := hC₁₀
     εf_pos := hεf
-    block := HM _ (hLM.symm ▸ hM₂)
+    block := hM₂ hact.1 F.δI_pos CA hκ (hLM.symm ▸ hM₂')
     thr₁ := by rw [hLM, hSL]; exact ht₁
     thr₂ := by rw [hLM, hSL]; exact ht₂
     inner := hin
@@ -185,6 +241,67 @@ theorem exists_fluctStep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
       zero_lt_one.trans_le hγr⟩
     dom := ⟨hF1, hF2, hF3, hF4, hF5.trans (by norm_num), hγ, hFβ.symm ▸ hβ0, by rw [hFβ, n1], by rw [n1]; exact hβ1⟩
     lieC := AverageHolo.carrier_le_complexified G hGc hconn }, rfl⟩
+
+/-- **The settings of `thm:fluctuation-integral` exist, with a threshold function of the block size**:
+`fluctStepsExist_of_blockThr` for the threshold of `exists_blockThr`. -/
+theorem fluctStepsExist (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hsimple : SimpleLie hG) (R₀ : SeqDom)
+    (h49 : 49 ≤ R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (hh : 1 ≤ hS R₀)
+    (hPG : GridGood G hG hGc hconn (hS R₀) hh P₀) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a₆) (hρC : 0 < ρ.C₂₀)
+    (hρδ : 0 < ρ.δ₆) (hρt : 0 < ρ.Ct) (hρs : 1 ≤ ρ.Cs)
+    (hPol : Cover.PolarisationProperty G hG R₀ P₀ ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct)
+    (βd : ℝ) (hβ0 : 0 < βd) (hβb : βd ≤ P₀.βb) (cJ : ℝ) (hcJ : 0 < cJ) :
+    FluctStepsExist G hG R₀ P₀ ρ βd cJ fun _ => True :=
+  (fluctStepsExist_of_blockThr G hG hGc hconn hsimple R₀ h49 P₀ hP₀ hh hPG ρ hρ₆ hρC hρδ hρt hρs hPol βd hβ0 hβb cJ
+    hcJ (fun cA δ CA κ => if h : 0 < cA ∧ 0 < δ then (exists_blockThr h.1 h.2 CA κ).choose else 0)
+    fun cA δ hcA hδ CA κ _ M hM => by
+      have h : 0 < cA ∧ 0 < δ := ⟨hcA, hδ⟩
+      simp only [h] at hM
+      exact (exists_blockThr hcA hδ CA κ).choose_spec.2 M hM).imp fun _ _ => trivial
+
+/-- **The settings of `thm:fluctuation-integral` exist** (see the module documentation): `fluctStepsExist`, with
+`M' = Θ κ γ`. -/
+theorem exists_fluctStep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hsimple : SimpleLie hG) (R₀ : SeqDom)
+    (h49 : 49 ≤ R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (hh : 1 ≤ hS R₀)
+    (hPG : GridGood G hG hGc hconn (hS R₀) hh P₀) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a₆) (hρC : 0 < ρ.C₂₀)
+    (hρδ : 0 < ρ.δ₆) (hρt : 0 < ρ.Ct) (hρs : 1 ≤ ρ.Cs)
+    (hPol : Cover.PolarisationProperty G hG R₀ P₀ ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct)
+    (βd : ℝ) (hβ0 : 0 < βd) (hβb : βd ≤ P₀.βb) (cJ : ℝ) (hcJ : 0 < cJ) :
+    ∃ (F : ActNums) (mF : ℕ) (cA CA Cr rM : ℝ) (a₆ C₂₀ δ₆ C₁₈ bnp aV0 aV1 B₃ εBF : ℝ) (RW₀ : ℕ),
+      ActConst F N (Module.finrank ℝ (HS hG)) cA CA Cr ∧ 0 < F.cGam' ∧ F.cGam ≤ cJ ∧
+      0 < a₆ ∧ 0 < C₂₀ ∧ 0 < δ₆ ∧ 0 < C₁₈ ∧ 0 < bnp ∧ 1 ≤ B₃ ∧ 0 < aV1 ∧ 0 < εBF ∧
+      StepDataExist hG R₀.L aV0 aV1 B₃ εBF ∧ 0 < rM ∧ (∃ r, G.IsLogRadius r ∧ rM ≤ r / (16 * Lr (hS R₀))) ∧
+    ∀ RW : ℕ, RW₀ ≤ RW → ∃ mw₀ : ℕ, ∀ mw : ℕ, mw₀ ≤ mw →
+    ∃ δ₁ crl cΓ cloc' γ₀ : ℝ, 0 < δ₁ ∧ 0 < crl ∧ 0 < cΓ ∧ 0 < cloc' ∧ 0 < γ₀ ∧
+    ∀ ν : SettingNumbers, ν.βd = βd → ν.block.L = R₀.L → ν.RW = RW → ν.mw = mw → ν.block.rates.δM ≤ δ₁ →
+      P₀.ϱ ≤ ν.layer.ϱb →
+    ∃ q : ℕ, ∀ κ : ℝ, kappaL ≤ κ → ∀ γ : ℝ, 0 < γ → γ ≤ γ₀ → γ ≤ crl * Real.exp (-128 * (2 ^ (10 : ℕ) * κ)) →
+    ∃ M' : ℝ, ∀ mm : ℝ, 0 < mm → mm ≤ a₆ → ∃ C₁₀ : ℝ, 0 < C₁₀ ∧
+    ∀ mM : ℕ, M' ≤ (R₀.L : ℝ) ^ mM → ν.block.Mloc C₂₀ δ₆ κ mm ≤ R₀.L ^ mM →
+      2 * (27 + R₀.L) * R₀.L ^ ν.mc ≤ R₀.L ^ mM ∧
+    ∀ cloc : ℝ, cloc = cloc' * min mm (min γ cΓ) / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ) →
+    ∃ εf₀ : ℝ, 0 < εf₀ ∧ ∀ εf : ℝ, 0 < εf → εf ≤ εf₀ →
+    ∀ (α₀ α₁ E₀ : ℝ), 0 < α₀ → 0 < α₁ → min α₀ α₁ = mm → C₁₈ * α₁ ≤ bnp → 1 ≤ E₀ → ∀ k n : ℕ,
+    ∃ 𝔫 : FluctNums, (𝔫.F = F ∧ 𝔫.mw = mF ∧ 𝔫.cA = cA ∧ 𝔫.CA = CA ∧ 𝔫.Cr = Cr ∧ 𝔫.rM = rM ∧ 𝔫.γ = γ ∧ 𝔫.εf = εf ∧
+        𝔫.C₁₀ = C₁₀ ∧ 𝔫.C₁₈ = C₁₈ ∧ 𝔫.q = q ∧ 𝔫.csp = cloc' * min γ cΓ / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ)) ∧
+      Nonempty (LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀) ∧
+      ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀),
+        IsInner 𝒢.S n 𝒢.Λ → 𝒢.bs = bStarΛ 𝒢.S n 𝒢.Λ → ∀ cut : StepCut (Bd 𝒢.S n) 𝔫.εf,
+        c11n cA E₀ κ R₀.L ((R₀.L : ℝ) ^ mM) C₁₀ q * εf ≤ PolymerGrid.c7 * Real.exp (-3 * (11 / 10 * κ)) →
+        Real.exp (-(εf / 𝒞.g) ^ (2 : ℕ) / c11n cA E₀ κ R₀.L ((R₀.L : ℝ) ^ mM) C₁₀ q) ≤ εf →
+        ∃ X : FluctStep 𝔫 𝒢 𝒞, X.cut = cut := by
+  obtain ⟨F, mF, cA, CA, Cr, rM, a₆, C₂₀, δ₆, C₁₈, bnp, aV0, aV1, B₃, εBF, RW₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀,
+    h₁₁, h₁₂, h₁₃, h₁₄, H⟩ := fluctStepsExist G hG hGc hconn hsimple R₀ h49 P₀ hP₀ hh hPG ρ hρ₆ hρC hρδ hρt hρs hPol βd
+    hβ0 hβb cJ hcJ
+  refine ⟨F, mF, cA, CA, Cr, rM, a₆, C₂₀, δ₆, C₁₈, bnp, aV0, aV1, B₃, εBF, RW₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀,
+    h₁₁, h₁₂, h₁₃, h₁₄, fun RW hRW => ?_⟩
+  obtain ⟨mw₀, H⟩ := H RW hRW
+  refine ⟨mw₀, fun mw hmw => ?_⟩
+  obtain ⟨δ₁, crl, cΓ, cloc', γ₀, d₁, d₂, d₃, d₄, d₅, -, H⟩ := H mw hmw
+  refine ⟨δ₁, crl, cΓ, cloc', γ₀, d₁, d₂, d₃, d₄, d₅, fun ν n₁ n₂ n₃ n₄ hδM hϱ => ?_⟩
+  obtain ⟨q, Θ, -, H⟩ := H ν n₁ n₂ n₃ n₄ hδM hϱ
+  exact ⟨q, fun κ hκ γ hγ hγ₀ hγl => ⟨Θ κ γ, H κ hκ γ hγ hγ₀ hγl⟩⟩
 
 end WalkFamilies
 end CoreLean
