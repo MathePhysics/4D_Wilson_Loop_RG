@@ -4,7 +4,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Summable
 public import Mathlib.Analysis.Normed.Group.Indicator
 
 /-!
-# Sums of products over the finite subsets: `∑_s ∏_{i ∈ s} f i ≤ exp (∑ f)`
+# Sums of products over the finite subsets and the exponential of a sum
 
 For a summable family `f ≥ 0` of real numbers, the products `∏_{i ∈ s} f i` over the finite
 subsets `s` of the index type are summable (Mathlib's `summable_finsetProd_of_summable_nonneg`),
@@ -23,6 +23,12 @@ the objects.
   of vectors indexed by the finite subsets with `‖g s‖ ≤ ∏_{i ∈ s} f i`.
 * `norm_tsum_le_exp_tsum_of_norm_le_prod`, `norm_tsum_nonempty_le_of_norm_le_prod`: the bounds
   by `exp (∑' i, f i)` and, over the nonempty subsets, `exp (∑' i, f i) - 1` for such a family.
+* `Complex.summable_norm_exp_sub_one`: `∑_i ‖exp a_i - 1‖` converges if `∑_i ‖a_i‖` does.
+* `Complex.hasSum_prod_exp_sub_one`: for an absolutely summable complex family,
+  `∑_s ∏_{i ∈ s} (exp a_i - 1) = exp (∑_i a_i)`, the sum over the finite subsets converging
+  unconditionally; [WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`) expands
+  the soft interactions of the marked polymers this way (`eq:link-expansion`,
+  `eq:vacuum-occurrences`).
 
 Mathlib candidates, for `Mathlib/Analysis/SpecialFunctions/Log/Summable.lean`.
 -/
@@ -98,3 +104,30 @@ theorem norm_tsum_nonempty_le_of_norm_le_prod (hf0 : ∀ i, 0 ≤ f i) (hf : Sum
   exact Set.indicator_le_indicator (hg s)
 
 end Normed
+
+namespace Complex
+
+variable {f : ι → ℂ}
+
+/-- **`∑_i ‖exp a_i - 1‖` converges if `∑_i ‖a_i‖` does**: `‖exp a - 1‖ ≤ 2 ‖a‖` for `‖a‖ ≤ 1`,
+which holds for all but finitely many `i`. -/
+theorem summable_norm_exp_sub_one (hf : Summable fun i ↦ ‖f i‖) :
+    Summable fun i ↦ ‖cexp (f i) - 1‖ := by
+  refine Summable.of_norm_bounded_eventually (hf.mul_left 2) ?_
+  filter_upwards [hf.tendsto_cofinite_zero.eventually (ge_mem_nhds one_pos)] with i hi
+  rw [norm_norm]
+  exact norm_exp_sub_one_le hi
+
+/-- **The exponential of an absolutely convergent series as a sum over the finite subsets**:
+`∑_s ∏_{i ∈ s} (exp a_i - 1) = exp (∑_i a_i)`, the sum converging unconditionally
+(`exp (∑_i a_i) = ∏_i (1 + (exp a_i - 1))`, expanded by `hasProd_one_add_of_hasSum_prod`). -/
+theorem hasSum_prod_exp_sub_one (hf : Summable fun i ↦ ‖f i‖) :
+    HasSum (fun s : Finset ι ↦ ∏ i ∈ s, (cexp (f i) - 1)) (cexp (∑' i, f i)) := by
+  have hs := summable_finsetProd_of_summable_norm (summable_norm_exp_sub_one hf)
+  have h₁ := hasProd_one_add_of_hasSum_prod hs.hasSum
+  have h₂ : HasProd (fun i ↦ 1 + (cexp (f i) - 1)) (cexp (∑' i, f i)) := by
+    simpa [Function.comp_def] using hf.of_norm.hasSum.cexp
+  rw [← h₁.unique h₂]
+  exact hs.hasSum
+
+end Complex

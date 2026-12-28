@@ -423,9 +423,8 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- terms the sum over these sets converges to it (`hasSum_regrouping_of_summable_norm`,
   -- `hasSum_regrouping_mul_of_summable_norm`).  Still to do: the word of a term as the word
   -- `w_{k+1}(𝔉)` of the insertions `Y_𝒢` of its groups (`eq:regrouped`), the sum over the terms as
-  -- `⟨F⟩` of `eq:pre-grouping` under the convergence (the expansions `eq:link-expansion`,
-  -- `eq:vacuum-occurrences` with the weights of the vacuum clusters), and the convergence itself
-  -- (`thm:size-bound`).
+  -- `⟨F⟩` of `eq:pre-grouping` under the convergence (inserting the expansions below, with the
+  -- choices of the carriers), and the convergence itself (`thm:size-bound`).
   have _ := @TermConstituent.isLocalValidity_isTerm.{0}
   have _ := @PreGroupingTerm.groupsEquiv.{0}
   -- The groups of a marked polymer of a valid term, computed within it, are [WL]'s groups
@@ -447,6 +446,16 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   have _ := @DressedLoopForm.termFactor_clusterNumber.{0}
   have _ := @PreGroupingTerm.IsValid.termFactor_toConstituents.{0, 0}
   have _ := @PreGroupingTerm.hasSum_regrouping_termFactor_mul_of_summable_norm.{0, 0}
+  -- The expansions of the soft interaction of the marked polymers (`eq:link-expansion`,
+  -- `eq:vacuum-occurrences`), for upstream's `Ψ`, `Q` of the vacuum polymers with
+  -- vacuum-bounded activities: `Π_M e^{-Ψ(M)} Q(𝔐) = Π_M e^{-Ψ_∘(M)} Q_∘(𝔐) Σ_𝓛 Π_λ u_λ` and
+  -- `Q_∘(𝔐) = Σ_𝒪 Π_𝒞 v_𝒞`, with the weights of the clusters as multisets of unions of cubes
+  -- (`Cubes.clusterWeight`, `eq:vacuum-cluster-weight`); the clusters `Cubes.IsCluster P` are the
+  -- predicate `IsVac`.
+  have _ := @CubeGrid.IsVacuumBounded.hasSum_linkExpansion
+  have _ := @CubeGrid.IsVacuumBounded.hasSum_vacuumOccurrences
+  have _ := @Cubes.isCluster_map_val_iff
+  have _ := @Cubes.clusterWeight_eq_zero_of_not_isCluster
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
   -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step
   -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite.

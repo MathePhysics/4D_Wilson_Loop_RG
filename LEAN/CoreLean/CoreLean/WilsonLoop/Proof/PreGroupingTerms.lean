@@ -19,7 +19,8 @@ groups of the step `k + 1` (`PreGroupingTerm.groupsEquiv`), and under the conver
 over the terms the sum over these sets converges to it (`PreGroupingTerm.hasSum_regrouping`).  The
 clusters of the old occurrences, of the links and of the vacuum occurrences are clusters for
 predicates `IsOld`, `IsVac` fixed at the instantiation (the clusters of the reference gas of the
-step `k`, and the clusters of vacuum polymers), so that the valid terms are [WL]'s.
+step `k`, `DressedLoopForm.IsReferenceCluster`, and the clusters of vacuum polymers,
+`Cubes.IsCluster`), so that the valid terms are [WL]'s.
 
 ## Main definitions
 
@@ -187,7 +188,7 @@ variable (Inc R : TermGroup C γ hk → TermGroup C γ hk → Prop)
 incompatibility `Inc` and the compatibility `R` of the groups of the step `k`, the clusters
 `IsOld` of the old occurrences (at the instantiation, the clusters of the reference gas of the step
 `k`, `DressedLoopForm.IsReferenceCluster`) and the clusters `IsVac` of the links and the vacuum
-occurrences (the clusters of vacuum polymers):
+occurrences (the clusters of vacuum polymers, `Cubes.IsCluster`):
 * `𝔅` is a family of the step `k` (its members pairwise `R`);
 * the old occurrences are a graph of multiplicities of clusters `IsOld` incompatible with a member
   of `𝔅` (`eq:old-occurrences`);
