@@ -1,12 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ChainMembers
-public import CoreLean.WilsonLoop.Core.HistoryBackgroundLayers
-public import CoreLean.WilsonLoop.Core.JoinPlaquettes
-public import CoreLean.WilsonLoop.Core.JoinSequenceData
-public import CoreLean.WilsonLoop.Core.JoinSequenceSupport
-public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
-public import CoreLean.WilsonLoop.Core.TwoMinimisersComparison
+public import CoreLean.WilsonLoop.Core.JoinPlaquettesBlock
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 
 /-!
@@ -28,7 +22,7 @@ the start of a block of operations reads.
 * `MinimiserConstants.eventually_operationLayerBound`: `A_l(U) ≤ B₃ δ̄_n` after an operation of the
   order `n` (`thm:minimiser`(i)).
 * `MinimiserConstants.eventually_exists_blockLayerIncrement`: the increment of the layers
-  `l < h(n)` (`lem:join-plaquettes`; `sorry`: statement only).
+  `l < h(n)` (`lem:join-plaquettes`).
 
 ## References
 
@@ -148,29 +142,15 @@ most
 
 (`HistoryNumbers.BlockLayerIncrement`), with `K_b = 3 B₃ + 5 C₃₄ + 5`.
 
-`sorry`: statement only.  The Core's proof: `C₃₅ = 2 C_p C_c C_s`, with the numbers `Q` of
-`lem:two-minimisers` (`eventually_exists_twoMinimisersComparison`, whose rate `δ₂` is fixed before
-`M_c`), and `c_h` so small that `eq:join-smallness` holds with `α = K_b ε̄_n`,
-`σ = (K_b + B₃) ε̄_n` and `ε' = δ̄_n ≤ ε̄_n ≤ c_h`, and `K_b c_h ≤ c_p`.  `lem:join-plaquettes`
-applies, in its particular case, to the sequence of the label at the start of the block of
-operations and to that of the new label, with `i₀ = n`, `D = M R_n ≥ L² M_c` (`M ≥ L² M_c`,
-`DensityConstants.eMc_add_two_le`), the union `𝒵` of the regions of the operations of the block
-and `𝖸` the closure of the complement of `𝒵^{∼-1}`: the plaquettes of the layers `j < h(n) ≤ n - 1`
-have their corners off `𝒵`, which lies in the layer `n` of the new label; such a plaquette of
-the new `W⁺` is a plaquette of the old `W⁺` with the same layers, where the bound `β` of the start
-of the block holds (`Label.RChoice.TreatsSmallOld.plaqCorners_rLabel`, a step the Core leaves
-implicit; for a block, once per operation).  On the union of the regions of a block see the note in
-`MinimiserConstants.eventually_exists_isHistoryBlockIncrement` (ledger #3442, tentative).  The
-comparison of the lemma for a lower bound of the weighted distance is
-`TwoMinimisersComparison.joinPlaquettes_of_le_siteDist`, and that bound, through the layers and
-across the collar of `𝖸`, is `wdist_ge_layers_add_collar` on the torus and
-`DomainSeq.layers_add_collar_le_siteDist` between fine sites.  The two backgrounds are compared
-on the sequence `Ω^𝖸_i = Ω_i ∩ Ω_{min{i, n}}(𝖸)` of the proof of the lemma, `DomainSeq.joinSeq`;
-the bonds `S₂` of its layers on which the data differ from those of the given sequences lie near
-the complement of `𝖸`, `DomainSeq.mem_bondsWithin_siteNbhd_of_notMem_layerBonds_joinSeq`, where the
-averages of the two configurations are within `C_s σ`,
-`DomainSeq.exists_bondDeviation_averages_joinSeq_le`; elsewhere they agree,
-`DomainSeq.averages_eq_of_mem_layerBonds`. -/
+The rate of `eventually_exists_twoMinimisersComparison` is fixed before `M_c`. Apply
+`lem:join-plaquettes` once to the union of the regions of the block, with `i₀ = n`, `D = M R_n`.
+`Label.Formation.exists_join_region` gives the old data, the collar in the old top layer and
+agreement on the common region (the block argument of ledger #3442). A corner in a layer
+`j < h(n)` puts all corners below `n`, hence in the old support with the same layers.
+
+Both data are regular by part (i), so `TwoMinimisersComparison.exists_joinPlaquettes` can use
+`σ = 2 B₃ δ̄_n ≤ (K_b + B₃) ε̄_n`. The old layer bound supplies the sharper value `β_j` for the
+plaquette itself, at most `K_b c_h ≤ c_p`. -/
 theorem MinimiserConstants.eventually_exists_blockLayerIncrement [ConnectedSpace G.carrier]
     {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
     ∀ᶠ K in orbitRegime L hr hG, ∃ δ₂ : ℝ, 0 < δ₂ ∧ ∀ᶠ eMc in Filter.atTop,
@@ -186,34 +166,83 @@ theorem MinimiserConstants.eventually_exists_blockLayerIncrement [ConnectedSpace
                     Real.exp (-(δ₂ * S.cubeSystem.M * S.cubeSystem.R n) / 4) *
                     oldLayerDecay L n j *
                     PC.admissibleConstants.cascadeBackgroundThreshold L S.ref n) := by
-  -- the sequence of the new label of an operation is a sequence of domains (lem:chain-sequences(i))
-  have _ := @Label.AreSmallOld.rLabel_toDomainSeq_eq_chainNewSeq
-  -- the plaquettes of the new `W⁺` with a corner in a layer `j < n - N(n)` (`N(n) ≥ 1`) are
-  -- those of the old `W⁺`, with the same layers, where the old bound holds
-  have _ := @Label.RChoice.TreatsSmallOld.plaqCorners_rLabel
-  -- lem:join-plaquettes rests on lem:two-minimisers(ii) (the maintainers' area)
-  have _ := @MinimiserConstants.eventually_exists_twoMinimisersComparison
-  -- the comparison of lem:join-plaquettes for a lower bound of the weighted distance, and that
-  -- bound through the layers and across the collar of `𝖸`
-  have _ := @MinimiserConstants.TwoMinimisersComparison.joinPlaquettes_of_le_siteDist
-  have _ := @wdist_ge_layers_add_collar
-  have _ := @DomainSeq.layers_add_collar_le_siteDist
-  -- the sequence `Ω^𝖸_i = Ω_i ∩ Ω_{min{i, n}}(𝖸)` on which the two backgrounds are compared
-  have _ := @DomainSeq.joinSeq
-  have _ := @DomainSeq.joinCollar_of_collarIn
-  have _ := @DomainSeq.cutSeq_empty_eq_joinSeq
-  -- its domains lie in those of both given sequences, and `𝖸 ∩ W` is a support of it
-  have _ := @DomainSeq.joinSeq_Ω_subset_of_inter_eq
-  have _ := @DomainSeq.Support.joinInter
-  -- the data of its layers are those of the given sequence, except on the bonds `S₂`, which lie
-  -- near the complement of `𝖸`
-  have _ := @DomainSeq.mem_joinSeq_layerBonds_iff
-  have _ := @DomainSeq.mem_bondsWithin_siteNbhd_of_notMem_layerBonds_joinSeq
-  -- the averages of the two configurations agree off `S₂`, and are within `C_s σ` on `S₂`
-  -- (cor:axial-straight on the collar of `𝖸`)
-  have _ := @DomainSeq.averages_eq_of_mem_layerBonds
-  have _ := @DomainSeq.exists_bondDeviation_averages_joinSeq_le
-  sorry
+  filter_upwards [eventually_isMinimalOrbit, eventually_exists_twoMinimisersComparison hr hG]
+    with K hK ⟨Kd, δ₂, h₂⟩
+  have hδ₂ : 0 < δ₂ := by
+    obtain ⟨-, Q, hQ, -⟩ := h₂.exists
+    exact hQ ▸ Q.δ₂_pos
+  refine ⟨δ₂, hδ₂, ?_⟩
+  have hrate : ∀ᶠ eMc : ℕ in Filter.atTop, 32 * Real.log L ≤ 27 * δ₂ * (L : ℝ) ^ eMc :=
+    ((tendsto_pow_atTop_atTop_of_one_lt (by exact_mod_cast (by omega : 1 < L))).const_mul_atTop
+      (by positivity)).eventually_ge_atTop _
+  filter_upwards [h₂, hrate] with eMc hQ hrate O _
+  obtain ⟨Q, hQδ, hrQ, -, hQ⟩ := hQ
+  rw [← hQδ] at hrate
+  obtain ⟨C₃₅, hC₃₅, hjoin⟩ := hQ.exists_joinPlaquettes hL hrQ hrate
+  refine ⟨C₃₅, hC₃₅, fun C₃₄ hC₃₄ ↦ ?_⟩
+  let Kb := 3 * K.B₃ + 5 * C₃₄ + 5
+  have hB := K.B₃_pos
+  have hKb : K.B₃ ≤ Kb := by unfold Kb; linarith
+  filter_upwards [hjoin, eventually_const_mul_le_nhdsGT_zero Kb (twoMinimisersThreshold_pos
+    (N := N))] with ch hjoin hcp hch Hr hHr
+  intro PC S 𝔇 hK' he hO hR hn n ℓ f ρ hLR β hβ hstart V hV hχ j hj x μ ν hμν hx hjz hjmin
+  subst he hO
+  have hjn : j + 1 < n := by
+    have := (𝔇.c.historyNumbers.op n).one_le_depth
+    omega
+  have hn₀ : 1 ≤ n := by omega
+  have hk : 0 < S.k := hn₀.trans ℓ.ord_le
+  have hK𝔇 : 𝔇.c.minimiser.IsMinimalOrbit 𝔇.c.hr 𝔇.c.hG :=
+    of_sigma_eq (p := fun _ hr K ↦ K.IsMinimalOrbit hr hG) hK' hK _
+  have hS : 𝔇.c.historyTests.MinimiserSetting K hr hG 𝔇.c.eMc :=
+    of_sigma_eq (p := fun _ hr K ↦ 𝔇.c.historyTests.MinimiserSetting K hr hG 𝔇.c.eMc)
+      hK'.symm (𝔇.c.minimiserSetting hK𝔇 (hn.oldTestsNumbers 0 hk).eMc_le_eM₂) hr
+  -- Recover the datum at the start, and use part (i) at both ends of the block.
+  let ℓ₀ := f.blockStart.1
+  let ℓ' := ℓ.rLabel ρ hLR
+  obtain ⟨W, Y, -, hW, hχW, hY, hcol, hΩ, hs, hWV, hlow⟩ :=
+    (f.operation ρ hLR).exists_join_region hV hχ
+  have hreg := hHr S 𝔇 hK' rfl rfl hR hn.toIsHistoryRegularNumbers
+  have hδn (i) (hi : i ≤ n) := hn.δ_le hR hi
+  have hregW := hreg.isRegularData hn₀ hδn f.blockStart.2 hW hχW
+  have hregV := hreg.isRegularData hn₀ hδn (f.operation ρ hLR) hV hχ
+  -- The corners have the same two possible layers at the start of the block.
+  obtain ⟨y, hy, hyj⟩ := hjmin
+  have hupper (z) (hz : z ∈ plaqCorners x μ ν) : ℓ'.toDomainSeq.toDomSeq.sc z ≤ j + 1 := by
+    rw [← hyj]
+    exact ℓ'.toDomainSeq.toDomSeq.sc_le_succ_of_mem_plaqCorners ℓ'.one_le_toDomSeq_RM hμν hy hz
+  have hx₀ : plaqCorners x μ ν ⊆ Y ∩ ℓ₀.supportPlus :=
+    fun z hz ↦ hlow z (hx hz) ((hupper z hz).trans_lt hjn)
+  have heq (z) (hz : z ∈ plaqCorners x μ ν) :
+      ℓ₀.toDomainSeq.toDomSeq.sc z = ℓ'.toDomainSeq.toDomSeq.sc z := by
+    refine ℓ₀.sc_eq_of_forall_mem_Ω_iff (ℓ'.sc_le z) fun i _ ↦ ?_
+    have hzY := (Finset.mem_inter.1 (hx₀ hz)).1
+    simpa only [Finset.mem_inter, hzY, and_true, Label.Formation.blockStart_operation, ℓ', ℓ₀]
+      using (congrArg (z ∈ ·) (hΩ i)).to_iff
+  have hj₀ (z) (hz : z ∈ plaqCorners x μ ν) : j ≤ ℓ₀.toDomainSeq.toDomSeq.sc z :=
+    (hjz z hz).trans_eq (heq z hz).symm
+  have hold := hstart hn₀ W hW hχW j (by omega) x μ ν hμν
+    (hx₀.trans Finset.inter_subset_right) hj₀ ⟨y, hy, (heq y hy).trans hyj⟩
+  have hp := hold.trans ((hβ j (by omega)).trans
+    ((mul_le_mul_of_nonneg_left (hn.join_room_one n ℓ.ord_le) (hB.le.trans hKb)).trans hcp))
+  have hcmp := hjoin hS hn.usesMeanTransports.usesAxialOrMeanTransports ℓ₀ ℓ' hn₀
+    hY hcol hΩ hs (hR.δ_pos n).le (hn.δ_le_ch hR ℓ.ord_le) hregW hregV hWV hx₀
+    (fun z hz ↦ ⟨hj₀ z hz, (heq z hz).trans_le (hupper z hz),
+      (heq z hz).trans_lt ((hupper z hz).trans_lt hjn)⟩) hp
+  -- σ = 2 B₃ δ̄_n ≤ (K_b + B₃) ε̄_n.
+  have hδ : 𝔇.δ n ≤ PC.admissibleConstants.cascadeBackgroundThreshold L S.ref n := by
+    rw [hR.δ_eq]
+    exact AdmissibleConstants.cascadeThreshold_le_cascadeBackgroundThreshold PC.odd_L.pos
+      (S.ref_pos n) (one_le_two.trans (S.two_le_log_ref n))
+  have hσ := add_le_add (mul_le_mul hKb hδ (hR.δ_pos n).le (hB.le.trans hKb))
+    (mul_le_mul_of_nonneg_left hδ hB.le)
+  rw [← add_mul Kb] at hσ
+  refine hcmp.trans (add_le_add hold ?_)
+  rw [hQδ, S.cubeSystem_L]
+  refine (mul_le_mul_of_nonneg_left hσ
+    (mul_nonneg (mul_nonneg hC₃₅ (Real.exp_pos _).le) (oldLayerDecay_nonneg _ _ _))).trans_eq ?_
+  unfold Kb
+  ring
 
 end WilsonLoop
 
