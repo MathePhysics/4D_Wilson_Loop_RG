@@ -28,6 +28,14 @@ bounds of the terms of [WL] §8.
 * `StoppingTerms.termBound_smulMeasure_iff`, `StoppingTerms.largeFieldWeight_smulMeasure_iff`,
   `StoppingTerms.leadingWordBound_smulMeasure_iff`: the bounds of [WL] §8 do not change.
 
+## Implementation notes
+
+`StoppingTerms.smulMeasure` is reducible (an `abbrev`, as is `TermExpansion.smulMeasure`): the
+indices, the components and the labels of the scaled terms are those of the terms, and statements
+about the scaled runs (`Matching.smulMeasure`, `largeFieldWeight_smulMeasure_iff`) use the
+indices and components of `T` in their place, which instances and `simp` see only through reducible
+wrappers.
+
 ## References
 
 * [WL] `sec:cauchy-proof`, `thm:lf-comparison`, `eq:stopping-identity`.
@@ -52,8 +60,7 @@ variable {W : ℂ} {L K' : ℕ} (T : StoppingTerms W L K') (c : ℝ≥0) (hc : c
 /-- **The labelled terms with the measures of all the terms multiplied by `c ≠ 0`**
 (`TermExpansion.smulMeasure`): the same labels, dressed loops and data, and the same number `W`,
 since the weights and the term expectations do not change. -/
-@[reducible]
-def smulMeasure : StoppingTerms W L K' where
+abbrev smulMeasure : StoppingTerms W L K' where
   Space := T.Space
   expansion := T.expansion.smulMeasure c
   trivialTerm := T.trivialTerm
@@ -118,50 +125,40 @@ theorem leadingWordBound_smulMeasure_iff {y : ℝ} :
     (T.smulMeasure c hc).LeadingWordBound y ↔ T.LeadingWordBound y :=
   Iff.rfl
 
+variable {T} in
+/-- **The weight of the large-field terms of the run divided by `c ≠ 0`**
+(`prop:large-field-weight`): both sides of `eq:large-field-weight` are multiplied by `c`. -/
+theorem LargeFieldWeight.smulMeasure {Bh δ : ℝ} (h : T.LargeFieldWeight Bh δ) :
+    (T.smulMeasure c hc).LargeFieldWeight Bh δ := by
+  have hc' : (0 : ℝ) < c := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hc)
+  refine ⟨?_, fun ω h1 h2 ↦ ?_⟩
+  · rw [TermExpansion.mass_smulMeasure]
+    exact mul_ne_zero (ENNReal.coe_ne_zero.2 hc) h.mass_trivialTerm_ne_zero
+  obtain ⟨hs, hle⟩ := h.summable_and_tsum_le ω h1 h2
+  simp_rw [T.mass_smulMeasure c hc, mul_assoc]
+  refine ⟨hs.mul_left _, ?_⟩
+  rw [tsum_congr fun ℓ ↦ indicator_mul_right _ (fun _ ↦ (c : ℝ)) _, tsum_mul_left,
+    mul_left_comm]
+  exact mul_le_mul_of_nonneg_left hle hc'.le
+
 /-- **The weight of the large-field terms** (`prop:large-field-weight`) does not change when all
-the masses are multiplied by `c ≠ 0`: both sides of `eq:large-field-weight` are. -/
+the masses are multiplied by `c ≠ 0` (`LargeFieldWeight.smulMeasure`, for `c` and for `c⁻¹`). -/
 @[simp]
 theorem largeFieldWeight_smulMeasure_iff {Bh δ : ℝ} :
     (T.smulMeasure c hc).LargeFieldWeight Bh δ ↔ T.LargeFieldWeight Bh δ := by
-  have hc' : (0 : ℝ) < c := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hc)
-  -- the two sides of `eq:large-field-weight` for the scaled terms, written on the terms of `T`
-  have hf (ω : ∀ ℓ, T.Component ℓ → ℝ) :
-      (fun ℓ : T.expansion.Index ↦ ((T.expansion.smulMeasure c).mass ℓ).toReal * ∏ X, ω ℓ X) =
-        fun ℓ ↦ (c : ℝ) * (T.mass ℓ * ∏ X, ω ℓ X) :=
-    funext fun ℓ ↦ by
-      rw [TermExpansion.mass_smulMeasure, ENNReal.toReal_mul, ENNReal.coe_toReal, mul_assoc]
-  have hS (ω : ∀ ℓ, T.Component ℓ → ℝ) :
-      ∑' ℓ, ({T.trivialTerm}ᶜ : Set T.expansion.Index).indicator
-          (fun ℓ ↦ ((T.expansion.smulMeasure c).mass ℓ).toReal * ∏ X, ω ℓ X) ℓ =
-        c * ∑' ℓ, ({T.trivialTerm}ᶜ : Set T.expansion.Index).indicator
-          (fun ℓ ↦ T.mass ℓ * ∏ X, ω ℓ X) ℓ := by
-    rw [hf ω, ← tsum_mul_left]
-    exact tsum_congr fun ℓ ↦ indicator_mul_right _ (fun _ ↦ (c : ℝ)) _
-  have h0 : (T.expansion.smulMeasure c).mass T.trivialTerm ≠ 0 ↔
-      T.expansion.mass T.trivialTerm ≠ 0 := by
-    rw [TermExpansion.mass_smulMeasure, mul_ne_zero_iff, and_iff_right (ENNReal.coe_ne_zero.2 hc)]
-  have hm : ((T.expansion.smulMeasure c).mass T.trivialTerm).toReal = c * T.mass T.trivialTerm := by
-    rw [TermExpansion.mass_smulMeasure, ENNReal.toReal_mul, ENNReal.coe_toReal]
-  refine ⟨fun ⟨h0', h⟩ ↦ ⟨h0.1 h0', fun ω h1 h2 ↦ ?_⟩,
-    fun ⟨h0', h⟩ ↦ ⟨h0.2 h0', fun ω h1 h2 ↦ ?_⟩⟩
-  · obtain ⟨hs, hle⟩ := h ω h1 h2
-    change Summable (fun ℓ : T.expansion.Index ↦
-      ((T.expansion.smulMeasure c).mass ℓ).toReal * ∏ X, ω ℓ X) at hs
-    change ∑' ℓ, ({T.trivialTerm}ᶜ : Set T.expansion.Index).indicator
-        (fun ℓ ↦ ((T.expansion.smulMeasure c).mass ℓ).toReal * ∏ X, ω ℓ X) ℓ ≤
-      δ * ((T.expansion.smulMeasure c).mass T.trivialTerm).toReal at hle
-    rw [hf ω] at hs
-    rw [hS ω, hm, mul_left_comm] at hle
-    exact ⟨(summable_mul_left_iff hc'.ne').1 hs, le_of_mul_le_mul_left hle hc'⟩
-  · obtain ⟨hs, hle⟩ := h ω h1 h2
-    have key : Summable (fun ℓ : T.expansion.Index ↦
-        ((T.expansion.smulMeasure c).mass ℓ).toReal * ∏ X : T.Component ℓ, ω ℓ X) ∧
-        ∑' ℓ, ({T.trivialTerm}ᶜ : Set T.expansion.Index).indicator
-          (fun ℓ ↦ ((T.expansion.smulMeasure c).mass ℓ).toReal * ∏ X : T.Component ℓ, ω ℓ X) ℓ ≤
-        δ * ((T.expansion.smulMeasure c).mass T.trivialTerm).toReal := by
-      rw [hS ω, hf ω, hm, mul_left_comm]
-      exact ⟨hs.mul_left _, mul_le_mul_of_nonneg_left hle hc'.le⟩
-    exact key
+  refine ⟨fun h ↦ ?_, fun h ↦ h.smulMeasure c hc⟩
+  have h' := h.smulMeasure c⁻¹ (inv_ne_zero hc)
+  have hm (ℓ : T.expansion.Index) :
+      ((T.smulMeasure c hc).smulMeasure c⁻¹ (inv_ne_zero hc)).mass ℓ = T.mass ℓ := by
+    rw [mass_smulMeasure, mass_smulMeasure, ← mul_assoc, NNReal.coe_inv,
+      inv_mul_cancel₀ (NNReal.coe_ne_zero.2 hc), one_mul]
+  refine ⟨?_, fun ω h1 h2 ↦ ?_⟩
+  · have h0 := h.mass_trivialTerm_ne_zero
+    rw [TermExpansion.mass_smulMeasure] at h0
+    exact right_ne_zero_of_mul h0
+  have h3 := h'.summable_and_tsum_le ω h1 h2
+  simp only [hm] at h3
+  exact h3
 
 variable {T c hc}
 

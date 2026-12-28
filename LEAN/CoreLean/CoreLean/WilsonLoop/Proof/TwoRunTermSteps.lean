@@ -40,7 +40,7 @@ each, so that the dependency graph shows it until the steps that use it are stat
 
 * **Why the matching and the pair bounds are apart.**  There is at most one matching of the terms
   of the two runs (`StoppingTerms.Matching.subsingleton_of_injective_label`, with
-  `ZeroCouplingSetting.WLConstruction.injective_label_stoppingTermsSucc`: the terms of a density
+  `ZeroCouplingSetting.WLConstruction.label_stoppingTermsSucc_injective`: the terms of a density
   are indexed by their labels), so the bounds of the young pairs for every matching say what [WL]
   says of the matching of the choices.  The all-small-field pair and the other young pairs share
   the exponents of the comparison (`ComparisonScales`: the depth `m = ⌊H/2⌋` and the rate `a_K`),
@@ -149,7 +149,7 @@ theorem exists_eventually_hasPairBounds_of_hasDensities (G : GaugeGroup N)
   -- There is at most one matching of the two runs, so the bound of the young pairs for every
   -- matching is that of the matching of the choices.
   have _ := @StoppingTerms.Matching.subsingleton_of_injective_label
-  have _ := @ZeroCouplingSetting.WLConstruction.injective_label_stoppingTermsSucc
+  have _ := @ZeroCouplingSetting.WLConstruction.label_stoppingTermsSucc_injective
   -- The young pairs of the two runs agree (eq:young-old, for both terms of a pair).
   have _ := @TwoRunTerms.isYoung_iff
   -- For the young pairs, split the integrands by [WL] eq:three-piece and bound the shells of the

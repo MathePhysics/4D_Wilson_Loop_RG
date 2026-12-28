@@ -31,6 +31,10 @@ The fields, the map to the block field and the integrand of a term do not change
 term has the same type of fields as the term, definitionally, and statements about functions of
 the fields of a term (dressed loops, their bounds on the support of the integrand) transfer as
 they are.
+
+`TermExpansion.smulMeasure` is reducible (an `abbrev`): its index type is that of the expansion,
+and the data indexed by it (the labels and the dressed loops of `StoppingTerms.smulMeasure`) are
+those of the expansion, which unification sees only through the reducible wrapper.
 -/
 
 @[expose] public section
@@ -106,8 +110,7 @@ variable {V : Type v} [MeasurableSpace V] (c : ℝ≥0) (𝔈 : TermExpansion.{u
 
 /-- **The expansion with the measures of all its terms multiplied by `c`**
 (`ExpansionTerm.smulMeasure`), with the same index type. -/
-@[reducible]
-def smulMeasure : TermExpansion.{u, v, w} V where
+abbrev smulMeasure : TermExpansion.{u, v, w} V where
   Index := 𝔈.Index
   term ℓ := (𝔈.term ℓ).smulMeasure c
 

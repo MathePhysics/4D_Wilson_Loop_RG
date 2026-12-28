@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LabelNoLargeFieldsAt
 public import CoreLean.WilsonLoop.Proof.StoppingTerms
 public import CoreLean.WilsonLoop.Proof.SharedScales
 public import CoreLean.WilsonLoop.Proof.PhysicalQuotient
@@ -309,47 +310,34 @@ theorem youngPairBound_castNumber_iff {W₁ W₂ : ℂ} (hA : W = W₁) (hB : W'
     {r : ℝ} : (M.castNumber hA hB).YoungPairBound m r ↔ M.YoungPairBound m r :=
   Iff.rfl
 
-/-- A label of run B with no large field at the extra step has, at the scales `0` and `1`, no
-large field, no small-field region left and the whole torus as its domain: at the scale `1`,
-`Λ_1 = Z_1ᶜ` is everything, hence so is `Ω_1 ⊇ Λ_1`, and `S_1` is disjoint from `Λ_1`. -/
-theorem _root_.CoreLean.WilsonLoop.Label.domains_of_Z_one_eq_empty {C : CubeSystem} {k : ℕ}
-    {c : Label C k} (hc : c.Z 1 = ∅) {j : ℕ} (hj : j ≤ 1) :
-    c.Ω j = Finset.univ ∧ c.Λ j = Finset.univ ∧ c.S j = ∅ := by
-  have h1 : c.Λ 1 = Finset.univ := by
-    rw [Label.Z, Finset.compl_eq_empty_iff] at hc
-    exact hc
-  interval_cases j
-  · exact ⟨c.Ω_zero, c.Λ_zero, c.S_zero⟩
-  · refine ⟨Finset.eq_univ_of_forall fun x ↦ c.Λ_subset_Ω 1 (h1 ▸ Finset.mem_univ x), h1, ?_⟩
-    have := c.disjoint_S_Λ 1
-    rw [h1] at this
-    exact Finset.disjoint_self_iff_empty _ |>.1 (this.mono_right (Finset.subset_univ _))
-
 /-- **The label of a matched term of run B is fixed by the label of its term of run A** ([WL]
 `lem:matched-decomposition`, Supplement `S-lem:matched-terms`): at the scales `0` and `1` because
-it has no large field at the extra step (`Label.domains_of_Z_one_eq_empty`), at the scales
+it has no large field at the extra step (`Label.Ω_eq_univ_of_Z_eq_empty`), at the scales
 `j + 1 ≥ 2` and on the relic regions by the agreement with the label of run A
 (`Label.AgreeShifted`). -/
 theorem label_eq (M M' : A.Matching B) (ℓ : A.expansion.Index) :
     B.label (M ℓ) = B.label (M' ℓ) := by
   have h := M.label_agree ℓ
   have h' := M'.label_agree ℓ
-  have ka := fun j (hj : j ≤ 1) ↦ Label.domains_of_Z_one_eq_empty (M.Z_one_eq_empty ℓ) hj
-  have kb := fun j (hj : j ≤ 1) ↦ Label.domains_of_Z_one_eq_empty (M'.Z_one_eq_empty ℓ) hj
+  have h1 := M.Z_one_eq_empty ℓ
+  have h1' := M'.Z_one_eq_empty ℓ
   apply Label.ext
   · funext j
     rcases Nat.lt_or_ge j 2 with hj | hj
-    · rw [(ka j (by omega)).1, (kb j (by omega)).1]
+    · rw [Label.Ω_eq_univ_of_Z_eq_empty h1 (by omega),
+        Label.Ω_eq_univ_of_Z_eq_empty h1' (by omega)]
     · obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
       rw [h.Ω_succ i (by omega), h'.Ω_succ i (by omega)]
   · funext j
     rcases Nat.lt_or_ge j 2 with hj | hj
-    · rw [(ka j (by omega)).2.1, (kb j (by omega)).2.1]
+    · rw [Label.Λ_eq_univ_of_Z_eq_empty h1 (by omega),
+        Label.Λ_eq_univ_of_Z_eq_empty h1' (by omega)]
     · obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
       rw [h.Λ_succ i (by omega), h'.Λ_succ i (by omega)]
   · funext j
     rcases Nat.lt_or_ge j 2 with hj | hj
-    · rw [(ka j (by omega)).2.2, (kb j (by omega)).2.2]
+    · rw [Label.S_eq_empty_of_Z_eq_empty h1 (by omega),
+        Label.S_eq_empty_of_Z_eq_empty h1' (by omega)]
     · obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
       rw [h.S_succ i (by omega), h'.S_succ i (by omega)]
   · rw [h.relics_eq, h'.relics_eq]

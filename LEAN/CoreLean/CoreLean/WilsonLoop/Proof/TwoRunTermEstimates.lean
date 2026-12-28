@@ -29,8 +29,8 @@ and proves that with the three parts of the estimates at the stopping step
 
 * `ZeroCouplingSetting.WLConstruction.cubeSystem_isShift_stoppingTermsSucc`: the grids of run B
   at the shared scales are those of run A ([WL] `lem:shared-parameters`(i)).
-* `ZeroCouplingSetting.WLConstruction.injective_label_stoppingTerms`,
-  `ZeroCouplingSetting.WLConstruction.injective_label_stoppingTermsSucc`: the labels of the runs
+* `ZeroCouplingSetting.WLConstruction.label_stoppingTerms_injective`,
+  `ZeroCouplingSetting.WLConstruction.label_stoppingTermsSucc_injective`: the labels of the runs
   determine their terms, so that there is at most one matching of the two runs.
 * `ZeroCouplingSetting.WLConstruction.HasStoppingValue.hasTwoRunTermBounds`: the value of the
   identity, the bounds of the terms and the weight of the large-field terms at the stopping step,
@@ -59,7 +59,7 @@ and proves that with the three parts of the estimates at the stopping step
   masses and the dressed loops of the terms, which are those of the densities of the runs, and not
   the supplied data of the form of the loop on `ℓ₀`; they are stated for all supplied data.  The
   labelled terms of a density are indexed by their labels (`Density.labelledTerms`,
-  `injective_label_stoppingTerms`), and the labels of run A with the trivial choices at the extra
+  `label_stoppingTerms_injective`), and the labels of run A with the trivial choices at the extra
   step fix those of run B (`StoppingTerms.Matching.label_eq`), so there is at most one matching
   (`StoppingTerms.Matching.subsingleton_of_injective_label`): the pair bounds are stated for every
   matching.
@@ -127,18 +127,18 @@ theorem cubeSystem_isShift_stoppingTermsSucc {mT q K : ℕ} (hmq : 1 ≤ mT + q)
 
 /-- **The labels of the run of the target at the stopping step determine its terms**: the labelled
 terms of a density are indexed by their labels (`Density.labelledTerms`). -/
-theorem injective_label_stoppingTerms {mT q K : ℕ} (hmq : 1 ≤ mT + q)
+theorem label_stoppingTerms_injective {mT q K : ℕ} (hmq : 1 ≤ mT + q)
     (hK : w.rg.stoppingIndex gbar q ≤ K) (E : Ensemble (2 * L ^ (mT + q)) G)
     (D : w.StoppingTermsData hg hle hK E) :
     Function.Injective (w.stoppingTerms hg hle hmq hK E D).label :=
   Subtype.val_injective
 
-/-- **The labels of run B determine its terms** (`injective_label_stoppingTerms`). -/
-theorem injective_label_stoppingTermsSucc {mT q K : ℕ} (hmq : 1 ≤ mT + q)
+/-- **The labels of run B determine its terms** (`label_stoppingTerms_injective`). -/
+theorem label_stoppingTermsSucc_injective {mT q K : ℕ} (hmq : 1 ≤ mT + q)
     (hK : w.rg.stoppingIndex gbar q ≤ K) (E : Ensemble (2 * L ^ (mT + q)) G)
     (D : w.StoppingTermsData hg hle (hK.trans K.le_succ) E) :
     Function.Injective (w.stoppingTermsSucc hg hle hmq hK E D).label :=
-  (StoppingTerms.injective_label_castStep_iff _).2 (injective_label_stoppingTerms hmq _ E D)
+  (StoppingTerms.injective_label_castStep_iff _).2 (label_stoppingTerms_injective hmq _ E D)
 
 /-- **There is at most one matching of the terms of the two runs**
 (`StoppingTerms.Matching.subsingleton_of_injective_label`). -/
@@ -148,7 +148,7 @@ instance {mT q K : ℕ} {hmq : 1 ≤ mT + q} {hK : w.rg.stoppingIndex gbar q ≤
     Subsingleton ((w.stoppingTerms hg hle hmq hK E DA).Matching
       (w.stoppingTermsSucc hg hle hmq hK E DB)) :=
   StoppingTerms.Matching.subsingleton_of_injective_label
-    (injective_label_stoppingTermsSucc hmq hK E DB)
+    (label_stoppingTermsSucc_injective hmq hK E DB)
 
 variable (w) in
 /-- **The terms of the two runs are matched** ([WL] `lem:matched-decomposition`, Supplement
@@ -182,7 +182,7 @@ x^W_K)` (`ComparisonScales.cauchyRate`, [WL] `eq:cauchy-sequence`), the labelled
 
 * the bound of the all-small-field pair, `|Z^B_{ℓ₀} - Z^A_{ℓ₀}| + |N^B_{ℓ₀} - N^A_{ℓ₀}| ≤
   a_K (Z_A + Z_B)` (`StoppingTerms.TrivialPairBound`);
-* for every matching (there is at most one, `injective_label_stoppingTermsSucc`), the bound of the
+* for every matching (there is at most one, `label_stoppingTermsSucc_injective`), the bound of the
   other young pairs at the depth `m = ⌊H/2⌋` (`eq:young-old`) by `a_K (Z_A + Z_B)`
   (`StoppingTerms.Matching.YoungPairBound`).
 
@@ -196,8 +196,12 @@ on `ℓ₀`.
 **Tentative**, with `StoppingTerms.Matching.mem_range_of_Z_one_eq_empty`: a term of run B whose
 extra step was not trivial but whose region born there was treated by a later operation (Core
 `lem:relic-reach`(i)) has `Z^B_1 = ∅`.  The labelled terms are indexed by their labels, so when its
-label is that of a matched term it is merged into that term, and its mass enters a young or an old
-pair instead of the unmatched terms; `lem:old-component` does not control it there. -/
+label is that of a matched term it is merged into that term, as in the source, where the operation
+sums the treated histories into the exponent of the term in which they are regions of small fields
+(Core `lem:operation-seeds`).  Its mass then enters a young or an old pair instead of the unmatched
+terms, and `lem:old-component` does not control it there; the Supplement's comparison of the
+operations of the two runs (`S-prop:two-run-density-operation`) does not mention histories born at
+the extra step. -/
 def HasPairBounds (Λstar : ℝ) : Prop :=
   ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
     (E : Ensemble (2 * L ^ (mT + q)) G), E.Admissible Λstar →
