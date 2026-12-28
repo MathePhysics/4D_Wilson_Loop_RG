@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.RAF8
-public import CoreLean.WilsonLoop.Core.StepLocalisationRows
+public import CoreLean.WilsonLoop.Core.OldSeqConstraints
 
 /-!
 # The real constraint rows on a full sequence
@@ -9,7 +8,9 @@ public import CoreLean.WilsonLoop.Core.StepLocalisationRows
 ## Main statements
 
 * `SeqDom.IsFull.constraints_of_move` identifies the principal constraints of
-  data moved on a set of layer bonds with the rows of the localisation field.
+  data moved on a set of layer bonds with the rows of the localisation field: the case of a full
+  sequence of `Lattices.SeqDom.constraints_of_move`, on which every bond of the layers has the
+  scale `n` and its first end in `Ω_n = 𝕋`.
 
 ## References
 
@@ -41,37 +42,25 @@ theorem constraints_of_move (hf : T.IsFull n) (hG : G.LieInput)
       V c = expU (Complex.I • (if b ∈ E then B b.1 b.2 else 0)) * layerData T U c) :
     RetainedNearbyConstraintDefined T V (layerData T U) ∧
       principalConstraintField T V (layerData T U) = T.localisationRows hG hl E B := by
-  have ht : ∃ Q : SeqDom, T = oldSeq Q n := by
-    refine ⟨T, ?_⟩
-    have hΩ : T.Ω = fun j ↦ if j ≤ n then T.Ω j else ∅ := by
-      funext j
-      simp [hf j]
-    cases T
-    unfold oldSeq
-    congr 1
-  obtain ⟨Q, rfl⟩ := ht
-  let A : Form1 N (nn (hS Q) Q.mT Q.k n) :=
-    fun μ x ↦ if (μ, x.cast hl) ∈ E then B μ (x.cast hl) else 0
-  have ha : ∀ μ x, ‖A μ x‖ < Real.log 2 := by
-    intro μ x
+  classical
+  let A : Form1 N l := fun μ x ↦ if (μ, x) ∈ E then B μ x else 0
+  have hA : ∀ μ x, A μ x ∈ G.lie := fun μ x ↦ by
     unfold A
     split
-    · exact ((norm_le_pi_norm _ _).trans (norm_le_pi_norm _ _)).trans_lt hb
-    · rw [norm_zero]; exact (norm_nonneg _).trans_lt hb
-  have he : V = oldData Q n (layerData Q U) (AverageHolo.moveC (averaged Q U n) A) := by
-    funext c
-    have hc := (hf.scale_eq c).not_lt
-    rw [hm, layerData_oldSeq Q n U, oldData_scale_n Q n _ _ c hc, oldData_scale_n Q n _ _ c hc]
-    rfl
-  rw [he]
-  refine ⟨constraintDefined_moved Q U A ha, ?_⟩
-  funext c
-  rw [principalConstraintField_moved Q hf.le_k U A ha, ite_eq_left (hf.scale_eq c),
-    hf.localisationRows_apply _ _ _ _ (fun μ x ↦ G.lie_subset_lieC (hB μ x)), hf.ac_eq]
-  change _ • (if ((hf.lbondEquiv c).1, (hf.lbondEquiv c).2.cast hl) ∈ E then
-    B (hf.lbondEquiv c).1 ((hf.lbondEquiv c).2.cast hl) else 0) = _
-  split
-  · rfl
-  · exact smul_zero _
+    · exact hB _ _
+    · exact G.zero_mem_lie
+  have hAb : ‖A‖ < Real.log 2 := by
+    refine lt_of_le_of_lt ((pi_norm_le_iff_of_nonneg (norm_nonneg B)).2 fun μ ↦
+      (pi_norm_le_iff_of_nonneg (norm_nonneg B)).2 fun x ↦ ?_) hb
+    unfold A
+    split
+    · exact (norm_le_pi_norm _ _).trans (norm_le_pi_norm _ _)
+    · simp
+  rw [show T.localisationRows hG hl E B = T.localisationRows hG hl E A from
+    localisationRows_congr fun b hb ↦ (ite_eq_left hb).symm]
+  refine SeqDom.constraints_of_move (fun j hj ↦ ?_) hf.le_k hG hl E hA hAb
+    (fun c _ hr ↦ ite_eq_right fun hc ↦ hr ((hf.isLevelRow_iff hl E c).2 hc))
+    (fun c hc ↦ absurd (hf.scale_eq c) hc.ne) (fun c _ ↦ hm c)
+  rw [hf j, ite_eq_right (by omega)]
 
 end CoreLean.Lattices.SeqDom.IsFull

@@ -1681,6 +1681,7 @@ public import CoreLean.WilsonLoop.Core.OldRegionStageLayers
 public import CoreLean.WilsonLoop.Core.OldRegionStages
 public import CoreLean.WilsonLoop.Core.OldRegionStepA
 public import CoreLean.WilsonLoop.Core.OldRegionWeight
+public import CoreLean.WilsonLoop.Core.OldSeqConstraints
 public import CoreLean.WilsonLoop.Core.OldTermData
 public import CoreLean.WilsonLoop.Core.OldTermSum
 public import CoreLean.WilsonLoop.Core.OldTests
@@ -2180,6 +2181,7 @@ public import CoreLean.WilsonLoop.Core.StepCoordinatePoint
 public import CoreLean.WilsonLoop.Core.StepCoordinatePointDefs
 public import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 public import CoreLean.WilsonLoop.Core.StepCriticalBall
+public import CoreLean.WilsonLoop.Core.StepCriticalMoveField
 public import CoreLean.WilsonLoop.Core.StepCriticalScale
 public import CoreLean.WilsonLoop.Core.StepData
 public import CoreLean.WilsonLoop.Core.StepDataBridge
@@ -2837,6 +2839,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ImplicitFunction
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.InvariantSubspace
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.IsolatedZeros
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Lipschitz
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ParametricIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.QuadraticFormFamily
