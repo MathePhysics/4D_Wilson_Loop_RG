@@ -2,11 +2,10 @@ module
 
 public import CoreLean.WilsonLoop.GaugeGroup.RepConstCharacter
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
-public import CoreLean.WilsonLoop.Proof.LeadingWordStopping
+public import CoreLean.WilsonLoop.Proof.DressedAtStoppingConstants
 public import CoreLean.WilsonLoop.Proof.RGExistence
-public import CoreLean.WilsonLoop.Proof.RemainderSum
-public import CoreLean.WilsonLoop.Proof.StoppingTermsDataDressed
 public import CoreLean.WilsonLoop.Proof.StoppingTermSplit
+public import CoreLean.WilsonLoop.Proof.TrivialTermBounds
 
 /-!
 # The bounds of the terms at the stopping step: the term `ℓ₀` and the terms with large fields
@@ -19,13 +18,15 @@ from them.
 
 ## Main statements
 
-The two statements are not yet proved.  Their proofs record the proved infrastructure built for
-them, so that the dependency graph shows it until the steps that use it are stated.
-
 * `eventually_hasTrivialTermBounds_of_hasDensities`: the bounds on `ℓ₀` with the quantities of
-  `eq:nonvanishing-quantities`, and the bound of the leading words of `prop:nonvanishing`.
+  `eq:nonvanishing-quantities`, and the bound of the leading words of `prop:nonvanishing`, proved in
+  `Proof/TrivialTermBounds.lean` from `cor:dressed-every-step`.  It rests on one
+  statement which is not yet proved, `thm:inductive-step` term by term
+  (`ParameterConstants.TubeSetting.exists_isEnsembleDressedNext_recoveredStepFactor`).
 * `exists_eventually_hasLargeFieldTermBounds_of_hasDensities`: `eq:term-bound` on the terms
-  `ℓ ≠ ℓ₀`, with a constant `C_w` of the attached weights.
+  `ℓ ≠ ℓ₀`, with a constant `C_w` of the attached weights.  It is not yet proved; its proof records
+  the proved infrastructure built for the terms at the stopping step, so that the dependency graph
+  shows it until the steps that use it are stated.
 
 ## Implementation notes
 
@@ -57,6 +58,30 @@ namespace WilsonLoop
 
 variable {N : ℕ}
 
+/-- **[WL] `lem:term-bound` on the term `ℓ₀` for every construction** with given constants of
+stage 0, a small bound `γ_♯` and a small `γ`, for `Λ_* ≥ 2` and `L ≥ L₀(Λ_*)`
+(`ZeroCouplingSetting.WLConstruction.HasTrivialTermBounds`).
+
+No property of the densities is assumed.  What the bounds rest on is that the loops of the terms of
+the stopping step are dressed loops of the class ([WL] `cor:dressed-every-step`), which is the
+field `isEnsembleDressedAt` of `ZeroCouplingSetting.WLConstruction.IsDressedAtStopping`.  Every
+construction with these constants has it by `forallWLConstructionsBelow_isDressedAtStopping`, which
+rests on `thm:inductive-step`, whose statement term by term is not yet proved
+(`ParameterConstants.TubeSetting.exists_isEnsembleDressedNext_recoveredStepFactor`). -/
+theorem ZeroCouplingSetting.forallWLConstructionsBelow_hasTrivialTermBounds {G : GaugeGroup N}
+    [NeZero N] [CompactSpace G.carrier] {L : ℕ} [NeZero L] (P : ZeroCouplingSetting G L)
+    (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
+    (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
+    (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
+    P.ForallWLConstructionsBelow T C eMc O Hc (fun _ ↦ True) (·.HasTrivialTermBounds Λstar) := by
+  obtain ⟨γs, hγs⟩ := forallWLConstructionsBelow_isDressedAtStopping P T C hC eMc O Hc hΛ hL
+  refine ⟨γs, hγs.mono fun γ h w hw hwγ _ ↦ ?_⟩
+  obtain ⟨c, hmono, hc⟩ := h w hw hwγ trivial
+  refine hc.hasTrivialTermBounds ?_ (zero_lt_two.trans_le hΛ) hmono
+  obtain ⟨hγ, hPC⟩ := hw.exists_PC_eq
+  rw [hPC]
+  exact hC
+
 /-- **[WL] `lem:term-bound` on the term `ℓ₀`, with the quantities of `eq:nonvanishing-quantities`
 and the bound of the leading words, for every construction with the densities of the Core.** For a
 simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the constants such
@@ -67,18 +92,53 @@ nonempty families at most `e^{I} - 1`, and, for loops of small diameter with `h_
 m_G`, the leading words within `∑ᵢ c_{πᵢ} h_y(ḡ) P_q(Cᵢ)²` of one.
 
 The number `I` is `I_*(𝒞) + 2 B_E(𝒞)` where [WL] has `I_*(𝒞)`, because several terms of the density
-can carry the label of `ℓ₀`, each with a constant of its own (`HasTrivialTermBounds`). -/
+can carry the label of `ℓ₀`, each with a constant of its own (`HasTrivialTermBounds`).
+
+The proof does not use the densities, nor that `L` is odd and `G` connected, which [WL] assumes
+throughout: `ZeroCouplingSetting.forallWLConstructionsBelow_hasTrivialTermBounds` is the statement
+without them.  What it rests on is that the loops of the terms are dressed loops at the stopping
+step (`ZeroCouplingSetting.WLConstruction.IsDressedAtStopping`, from `cor:dressed-every-step`). -/
 theorem eventually_hasTrivialTermBounds_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
-    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (_hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
       P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
         (·.HasTrivialTermBounds Λstar) := by
-  -- Proved infrastructure built for this statement, recorded here so that the dependency graph
-  -- shows it until the steps that use it are stated (the items refer to the target proof tree of
-  -- `Proof/Construction.lean`).
+  have := hsimple.neZero
+  exact ⟨fun _ ↦ default, .of_forall fun P T C hC eMc O Hc K _ _ ↦
+    (P.forallWLConstructionsBelow_hasTrivialTermBounds T C hC eMc O Hc hΛ hL).mono_left
+      fun _ _ ↦ trivial⟩
+
+/-- **[WL] `lem:term-bound` on the terms with large fields, for every construction with the
+densities of the Core** (`eq:term-bound` for `ℓ ≠ ℓ₀`, with the weights of `eq:attached-weight`).
+For a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the
+constants such that for all constants with the conditions of [WL] beyond it there is a constant `C_w
+≥ 1` such that every construction of [WL] with these constants, a small bound `γ_♯`, a small `γ` and
+the densities of the Core has `|Ŵ_ℓ| ≤ e^{B_E(𝒞) + I_*(𝒞)} ∏_{X ∈ Z(ℓ)} e^{C_w P(X)}` on the support
+of every term `ℓ ≠ ℓ₀` at the stopping step
+(`ZeroCouplingSetting.WLConstruction.HasLargeFieldTermBounds`).
+
+In [WL], `C_w = C_fam + 1`. The sum over the compatible attached families is at most `e^{C_fam ∑_X
+P(X)}` (`eq:carry-product`), and the local terms of the exponent cost at most `∑_X P(X)`
+(`eq:attached-condition`), which is the `1`. `C_fam` is the constant `C_*` of Supplement
+`S-eq:carry-bound`, built from the constants of the class; `c_𝒞` enters only through the smallness
+of `γ_q`, so that `C_w` is chosen before `γ_♯(c_𝒞)` and is the same for all ensembles (module
+docstring). The class of the dressed loops (`IsDressedLoop`) does not contain the bound
+`eq:carry-product` yet; a proof has to supply it. -/
+theorem exists_eventually_hasLargeFieldTermBounds_of_hasDensities (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
+    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∃ Cw : ℝ, 1 ≤ Cw ∧
+      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
+        (·.HasLargeFieldTermBounds Λstar Cw) := by
+  have := hsimple.neZero
+  -- Proved infrastructure built for the terms at the stopping step, recorded here so that the
+  -- dependency graph shows it until the steps that use it are stated (the items refer to the target
+  -- proof tree of `Proof/Construction.lean`).
   -- Item 4: the expansion of the words of the dressed loop at the step ([WL] `lem:word-expansion`,
   -- with covariant insertions analytic along the moved pairs) and the locality of the field
   -- `B'(A)` of a fluctuation ([WL] `sec:localisation-expansion`), inputs of `thm:inductive-step`.
@@ -87,7 +147,6 @@ theorem eventually_hasTrivialTermBounds_of_hasDensities (G : GaugeGroup N)
   -- Choose the analytic numbers before the minimiser constants. With O fixed as in
   -- the choice of the run, small γ puts the whole fluctuation domain inside both
   -- radii. Intersect this eventual statement with the other conditions of app:constants.
-  have := hsimple.neZero
   have _ := fun (Z : ZeroCouplingSetting G L) (C : PreCouplingConstants L)
       (O : OldTestsConstants) (κ₁ : ℝ) ↦
     let h := exists_stepLocalisationField Z.isLogRadius G.lieInput_of_compactSpace
@@ -95,70 +154,23 @@ theorem eventually_hasTrivialTermBounds_of_hasDensities (G : GaugeGroup N)
     LocalisationNumbers.Holds.eventually_word_oldBackground_fibreStep_eq_sum.{0, 0}
       h.choose_spec C O Z.K κ₁
   have _ := @HistoryTests.stepMoveField_apply_congr
-  -- (D) The dressed loops of [WL] (`def:dressed-loop`, `IsDressedLoop`) along the run:
-  -- `cor:dressed-every-step` (`exists_isEnsembleDressedAt`, structural part) is proved by
-  -- induction from the step `0` and `thm:inductive-step` (`exists_isEnsembleDressedAt_succ`,
-  -- sorried), with the normalisation of the step factors of the construction and the scalar
-  -- bounds of `eq:step-remainder`, and the bound `|Q_k(𝔅)| ≤ Π e^{θ(W)}` of the interactions
-  -- (clause (i)).  On the run of the target `(K, ḡ)` on the torus of the theorem at a level `q`
-  -- (`WLConstruction.levelChainRunSetting`, a chain run of the construction with its `M_c` and `O`,
-  -- whose torus admits the steps up to `K - j_q` by `TubeSetting.admits_of_add_stoppingIndex_le`,
-  -- [WL] `lem:infinite-volume`), with the constants `C`, `M_c` and `O` which `ExistsWLConstruction`
-  -- chooses before `γ` (as `PreCouplingConstants.eventually_exists_isWLRun` does).
-  have _ := @ZeroCouplingSetting.WLConstruction.exists_isEnsembleDressedAt_levelChainRunSetting
-  -- For the tube of the target, its hypothesis `γ_q ≤ γ_♯(c_𝒞)` holds at every level
-  -- `q ≥ q_♯(c_𝒞, ḡ)` (`eq:level-threshold-consequence`), with the `b`, `C_W` of the statement,
-  -- when the bound `γ_♯` of the construction (`WLConstruction.γsharp`, chosen after `C` and before
-  -- `γ` in `ExistsWLConstruction`) is the one given there.
-  have _ := @ConstructionConstants.zpow_γsharp_le_stoppingCouplingInvSq_tube
-  have _ := @DressedLoopForm.IsDressed.norm_interaction_le.{0}
   -- Item 1: the bound of the corner coefficient of a gas, from which `ζ` is formed ([WL]
   -- `lem:coefficients`(ii)).
   have _ := @ClusterGas.norm_cornerCoeff_le.{0, 0, 0, 0}
   -- Item 6: the labelled terms of `ϱ_{K'}` form an expansion of a measure into terms, whose
   -- weights sum to one and whose expectation is the convex combination of the term expectations
-  -- ([WL] `thm:stopping-identity`).  The labelled terms at the stopping step of the run of a
-  -- history are defined (`TubeSetting.stoppingTerms`: the terms of `ϱ^h_{K'}` regrouped by their
-  -- labels, the carried loops over `κ`), and `stoppingTermsOfRun` supplies their finite mass and
-  -- bounded loop from the run; those of the construction are `WLConstruction.stoppingTerms`, the
-  -- terms of `HasStoppingTermBounds` (the graph tools do not see them through the definition).
-  have _ := @ZeroCouplingSetting.WLConstruction.stoppingTerms
+  -- ([WL] `thm:stopping-identity`).
   have _ := @TermExpansion.hasSum_weight_smul_expect.{0, 0, 0, 0}
-  have _ := @ParameterConstants.TubeSetting.stoppingTermsOfRun
-  -- The form of the loop on `ℓ₀` (`TubeSetting.StoppingTermsData`) from the dressed loops of the
-  -- terms with the label of `ℓ₀`: one constant `E_const`, and a sum over the families at most
-  -- `e^{I_* + 2 B_E} - 1`.
-  have _ := @ParameterConstants.TubeSetting.exists_stoppingTermsData_of_isDressed.{0}
-  -- `cor:remainder-sum`: the bound `B_E(𝒞)` of these constants tends to zero with `ḡ`, on the runs
-  -- of the construction (`WLConstruction.levelChainRunSetting`)
+  -- the background of the terms at the stopping step is a coarse average ([WL]
+  -- `cor:background-stopping`)
+  have _ := @Ensemble.norm_castObservable_sub_observable_averagePow_le
+  -- `cor:remainder-sum` in the linear form, and the conditions of `lem:cross-total` for all classes
+  -- with the same rates; on `ℓ₀` the forms with one rate are used
   have _ := @ParameterConstants.TubeSetting.exists_constBound_runBounds_le
-  have _ := @ParameterConstants.TubeSetting.exists_constBound_runBounds_le_sq_mul_log
-  -- `eq:nonvanishing-quantities` for `I_*(𝒞)`: the sum over the families on `ℓ₀` is at most
-  -- `e^{F(c) B ḡ² (1 + log ḡ⁻²)^{m'} P_q(𝒞)} - 1`, for `γ_q` at most a number which depends on
-  -- the rates only
-  have _ := @ParameterConstants.ChainRunSetting.exists_norm_familySum_stoppingIndex_le
-  -- Item 9: the leading words on `ℓ₀` (`StoppingTerms.LeadingWordBound`): by the character of the
-  -- holonomy of a nearly flat field ([WL] `lem:flat-holonomy`) they are within
-  -- `∑ᵢ c_{πᵢ} B ḡ (1 + log ḡ⁻²)^m P_q(Cᵢ)²` of `1` for loops of small diameter
-  -- (`eq:flat-loop-constant`)
-  have _ := @ParameterConstants.ChainRunSetting.exists_norm_leadingWord_sub_one_stoppingIndex_le
-  have _ := @Ensemble.norm_castObservable_sub_observable_averagePow_le -- cor:background-stopping
-  -- lem:cross-total, under the conditions `ν_× a_{K'}/M ≥ 1`, `ν a_{K'}/(2 u_⋆ M) ≥ 1` on the scale
-  -- of the stopping step, which hold for `γ_q` small; `A^×(𝒞)` at the least distance `a_{K'}`
-  have _ := @DressedLoopForm.IsDressed.tsum_cross_le_crossTotal_runBounds_of_one_le_scale.{0}
   have _ := @ParameterConstants.TubeSetting.exists_one_le_mul_pow_stoppingIndex_sub
-  have _ := @ParameterConstants.TubeSetting.crossTotal_le_of_one_le
   -- lem:cross-total for a dressed loop of the class with bounds of the form of eq:cross-bound
   have _ := @DressedLoopForm.IsDressed.tsum_cross_le_of_crossBound_le.{0}
-  -- eq:family-sum, the first inequality: |∏f + Σ Q w| ≤ ∏_W (1 + e^{θ(W)} ‖Y_W‖)
-  have _ := @DressedLoopForm.IsDressed.norm_leadingWord_add_familySum_le_tprod.{0}
-  -- lem:term-bound: the regular groups of every term are summed over the traversals of the step
-  -- (eq:family-sum, eq:insertion-bound); on ℓ₀ the sum over the families is at most
-  -- `e^{I_*(𝒞)} - 1` (eq:insertion-total), on a chain run with the bound `K_b ε̄_n` of the
-  -- plaquettes of the background where [WL] has `2 c_σ (1 + 2κ_s) B₃ ε_n`
-  have _ := @DressedLoopForm.IsDressed.summable_and_tsum_regular_le.{0}
-  have _ :=
-    @ParameterConstants.ChainRunSetting.TermField.norm_familySum_le_exp_insertionTotal_sub_one
+  -- lem:term-bound: the value of a dressed loop without attached groups
   have _ := @DressedLoopForm.IsDressed.norm_value_le_exp_insertionTotal
   -- the densities `ϱ^h_n` and the numerator `N_n` ([WL] `def:construction`, `sec:two-integrals`),
   -- for the labelled terms of `StoppingTerms`: the step data exist along the run, the factor
@@ -194,34 +206,6 @@ theorem eventually_hasTrivialTermBounds_of_hasDensities (G : GaugeGroup N)
   have _ := @WLConstantConditions.pow_mul_ᾱ₁_le
   have _ := @WLConstantConditions.pow_mul_ᾱ₀_le
   have _ := @WLConstantConditions.sixty_six_mul_le_E₀
-  -- The bounds depend on the ensemble through its data only: `c_π` is a function of `χ_π`.
-  have _ := @Irrep.repConst_eq_of_character_eq
-  sorry
-
-/-- **[WL] `lem:term-bound` on the terms with large fields, for every construction with the
-densities of the Core** (`eq:term-bound` for `ℓ ≠ ℓ₀`, with the weights of `eq:attached-weight`).
-For a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the
-constants such that for all constants with the conditions of [WL] beyond it there is a constant `C_w
-≥ 1` such that every construction of [WL] with these constants, a small bound `γ_♯`, a small `γ` and
-the densities of the Core has `|Ŵ_ℓ| ≤ e^{B_E(𝒞) + I_*(𝒞)} ∏_{X ∈ Z(ℓ)} e^{C_w P(X)}` on the support
-of every term `ℓ ≠ ℓ₀` at the stopping step
-(`ZeroCouplingSetting.WLConstruction.HasLargeFieldTermBounds`).
-
-In [WL], `C_w = C_fam + 1`. The sum over the compatible attached families is at most `e^{C_fam ∑_X
-P(X)}` (`eq:carry-product`), and the local terms of the exponent cost at most `∑_X P(X)`
-(`eq:attached-condition`), which is the `1`. `C_fam` is the constant `C_*` of Supplement
-`S-eq:carry-bound`, built from the constants of the class; `c_𝒞` enters only through the smallness
-of `γ_q`, so that `C_w` is chosen before `γ_♯(c_𝒞)` and is the same for all ensembles (module
-docstring). The class of the dressed loops (`IsDressedLoop`) does not contain the bound
-`eq:carry-product` yet; a proof has to supply it. -/
-theorem exists_eventually_hasLargeFieldTermBounds_of_hasDensities (G : GaugeGroup N)
-    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
-    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L) :
-    haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∃ Cw : ℝ, 1 ≤ Cw ∧
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
-        (·.HasLargeFieldTermBounds Λstar Cw) := by
   -- The loop of every term is the value of a dressed loop of the class, of which the regular groups
   -- are summed as on `ℓ₀` (eq:family-sum, eq:insertion-bound), with the cross species.
   have _ := @ZeroCouplingSetting.WLConstruction.exists_isEnsembleDressedAt_levelChainRunSetting
