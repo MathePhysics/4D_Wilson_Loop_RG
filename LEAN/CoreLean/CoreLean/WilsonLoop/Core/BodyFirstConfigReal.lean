@@ -216,6 +216,26 @@ theorem Label.AreSmallOld.IsRealFirstArgument.mono {C : CubeSystem} {n : ℕ} {�
       bound_mul_radius_le := h.numbers.bound_mul_radius_le.trans ha
       bound_mul_radius_reference_le := h.numbers.bound_mul_radius_reference_le.trans ha } }
 
+/-- The number `ς` of the hypotheses on the pair is not negative: it is at least the sum of the
+sizes. -/
+theorem Label.AreSmallOld.IsRealFirstArgument.nonneg {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
+    {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+    {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
+    {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {ν : FlowNumbers}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
+    {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G}
+    {Zr : MinimiserCentre G C.toScales} {hr : G.IsLogRadius r}
+    {c₉ B₈ C₂₄ ρ B₆ a ϑ₁ C₃ t ε ς : ℝ} {V : Config N C.size} {H₃ : Form1 N C.size}
+    (h : h𝒳.IsRealFirstArgument hL 𝔫 R ν X 𝒵 f Zr hr c₉ B₈ C₂₄ ρ B₆ a ϑ₁ C₃ t ε ς V H₃)
+    (hX : X ∈ 𝒳) (hC₂₄ : 0 ≤ C₂₄) (hB₈ : 0 ≤ B₈) (hε : 0 ≤ ε) : 0 ≤ ς := by
+  obtain ⟨β, tΛ, τ₀, m, B, 𝔄, A', htΛ, -, hA, -, -, hm, hle⟩ := h.exists_argument
+  have hne := (h𝒳.areConfigDomains_bodyCubes hX).first.isConn.nonempty
+  have ht₀ := h.centre.nonneg hne
+  have hτ₀ := hA.nonneg hne
+  have hm₀ := hm.nonneg hne
+  have he : 0 ≤ (C₂₄ + 32000 * B₈) * (C.M : ℝ) ^ 7 * ε := by positivity
+  linarith
+
 /-- **The hypotheses on the pair can be met** (Core, `prop:first-configuration`): they hold at the
 trivial configuration and the form `𝐇₃ = 0`, for the trivial centre of the chain, under the
 hypotheses of `exists_isFirstCentre_isFirstArgument_one` and for all numbers `ν` of the size `a`. -/
@@ -439,12 +459,9 @@ theorem MinimiserConstants.exists_isRealMinimiser_and_isFirstConfigNearBoxes (hr
   have hM₁ : 𝔫.cubeTest.M₁ ≤ C.L ^ 𝔫.toBoundaryParams.eMc :=
     h𝔫.M₁_le (K.eM₁_le_of_mul_le hMc)
   -- the numbers are nonnegative
-  obtain ⟨x₀, hx₀⟩ := CubeGrid.unionSites_nonempty.2 hD.first.isConn.nonempty
-  have ht₀ : 0 ≤ t := (hZ.isReferenceField.unitGauge x₀ hx₀).nonneg
-  have hτ₀ : 0 ≤ τ₀ := (unitNorm_nonneg (DomainSeq.spacingAt_pos _ _).le).trans
-    (hA₁.isFlowBase.isBaseRep.unitNorm_le x₀ hx₀)
-  have hm₀ : 0 ≤ m := (add_nonneg LocalisedSetting.weightedUnitNorm_nonneg
-    LocalisedSetting.unitNormOn_nonneg).trans (hm x₀ hx₀)
+  have ht₀ := hZ.nonneg hD.first.isConn.nonempty
+  have hτ₀ := hA₁.nonneg hD.first.isConn.nonempty
+  have hm₀ := hm.nonneg hD.first.isConn.nonempty
   have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
   have he₁ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε := by positivity
   have he₂ : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity

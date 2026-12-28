@@ -399,8 +399,7 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     have := C.eM_le_mT
     omega
   have hn1 : 1 ≤ n := by omega
-  obtain ⟨x₀, hx₀⟩ := CubeGrid.unionSites_nonempty.2 hD.first.isConn.nonempty
-  have ht₀ : 0 ≤ t := (hZ.isReferenceField.unitGauge x₀ hx₀).nonneg
+  have ht₀ := hZ.nonneg hD.first.isConn.nonempty
   have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
   have hB₈ := hc.one_le
   have hM7 : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
@@ -438,10 +437,8 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
               (y₁ (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜₁ E₁ B 𝔄 A.form₃))
               (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜₁ E₁ υ₁ g₁ B 𝔄 A.form₃) := by
     obtain ⟨m₃, m₂, hm₃, hm₂₀, -, hle⟩ := hA₂.exists_le
-    have hτ₀ : 0 ≤ τ₀ := (unitNorm_nonneg (DomainSeq.spacingAt_pos _ _).le).trans
-      (hA.isFlowBase.isBaseRep.unitNorm_le x₀ hx₀)
-    have hm₀ : 0 ≤ m₃ := (add_nonneg LocalisedSetting.weightedUnitNorm_nonneg
-      LocalisedSetting.unitNormOn_nonneg).trans (hm₃ x₀ hx₀)
+    have hτ₀ := hA.nonneg hD.first.isConn.nonempty
+    have hm₀ := hm₃.nonneg hD.first.isConn.nonempty
     have hς₀ : 0 ≤ ς := by linarith
     have hςM : ς ≤ C.M * ς := le_mul_of_one_le_left hς₀ hM
     exact ⟨hτ₀, hς₀, hςM, by linarith, H₁ τ₀ ς B 𝔄 A' A (hA.mono le_rfl hle₁) hA₂.cutReference_eq m₃

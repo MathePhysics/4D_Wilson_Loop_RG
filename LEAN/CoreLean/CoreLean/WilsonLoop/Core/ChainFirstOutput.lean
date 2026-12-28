@@ -195,12 +195,9 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
   refine ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, hol.mono fun _ _ _ h ↦
     h.mono (le_max_left C₃ C₃') (min_le_left _ _), fun τ₀ ς B 𝔄 A' A hA hcut m hm hς hςϑ p hp ↦ ?_⟩
   simp only [le_min_iff] at hςϑ
-  obtain ⟨x₀, hx₀⟩ := CubeGrid.unionSites_nonempty.2 hYc.nonempty
-  have ht₀ : 0 ≤ t := (hZ.isReferenceField.unitGauge x₀ hx₀).nonneg
-  have hτ₀ : 0 ≤ τ₀ := (unitNorm_nonneg (DomainSeq.spacingAt_pos _ _).le).trans
-    (hA.isFlowBase.isBaseRep.unitNorm_le x₀ hx₀)
-  have hm₀ : 0 ≤ m := (add_nonneg LocalisedSetting.weightedUnitNorm_nonneg
-    LocalisedSetting.unitNormOn_nonneg).trans (hm x₀ hx₀)
+  have ht₀ := hZ.nonneg hYc.nonempty
+  have hτ₀ := hA.nonneg hYc.nonempty
+  have hm₀ := hm.nonneg hYc.nonempty
   have hM7 : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
   have hς₀ : 0 ≤ ς := by linarith
   have hA₁ := hA.mono (le_max_left C₃ C₃') (min_le_left _ _)

@@ -177,6 +177,29 @@ structure _root_.CoreLean.WilsonLoop.Label.IsFirstBoxes (U : Config N C.size) (e
 
 variable {h𝒳 hL 𝔫 R s ν Y z Zr Z}
 
+/-- The constant `t` of the reference field is not negative. -/
+theorem IsFirstCentre.nonneg {t : ℝ} (h : h𝒳.IsFirstCentre hL 𝔫 R s ν Y z Zr Z t)
+    (hY : Y.Nonempty) : 0 ≤ t :=
+  have ⟨x, hx⟩ := CubeGrid.unionSites_nonempty.2 hY
+  (h.isReferenceField.unitGauge x hx).nonneg
+
+/-- The constant `τ₀` of the base of the first configuration is not negative. -/
+theorem IsFirstArgument.nonneg {r : ℝ} {hr : G.IsLogRadius r} {c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ : ℝ}
+    {B : FlowBase N C.toScales} {𝔄 A' : Form1 N C.size} {A : ℓ.ChainArguments N}
+    (h : h𝒳.IsFirstArgument hL 𝔫 R s ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A' A)
+    (hY : Y.Nonempty) : 0 ≤ τ₀ :=
+  have ⟨x, hx⟩ := CubeGrid.unionSites_nonempty.2 hY
+  (unitNorm_nonneg (DomainSeq.spacingAt_pos _ _).le).trans
+    (h.isFlowBase.isBaseRep.unitNorm_le x hx)
+
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- A bound of the sizes of `𝔄` and `𝐇₃` is not negative. -/
+theorem IsSourceBound.nonneg {𝔄 H : Form1 N C.size} {m : ℝ}
+    (h : h𝒳.IsSourceBound hL 𝔫 ν Y Z 𝔄 H m) (hY : Y.Nonempty) : 0 ≤ m :=
+  have ⟨x, hx⟩ := CubeGrid.unionSites_nonempty.2 hY
+  (add_nonneg LocalisedSetting.weightedUnitNorm_nonneg
+    LocalisedSetting.unitNormOn_nonneg).trans (h x hx)
+
 /-- The transformation `k₃` of the first configuration has its values in `G^c` for a connected `G`
 (Core, `prop:first-configuration`). -/
 theorem IsFirstConfig.gauge_mem_complexified [ConnectedSpace G.carrier] {Wp : Finset (Site C.size)}
@@ -490,13 +513,10 @@ theorem IsFreeDataConstants.exists_isFirstConfig {c₉ B₈ : ℝ}
   replace hbox := fun X hX hXY ↦ hbox X hX hXY (hA.isBoxArgument.plaq X hX hXY)
   obtain ⟨m, hm, hle⟩ := hA.exists_le
   simp only [le_min_iff] at hle
-  obtain ⟨x₀, hx₀⟩ := CubeGrid.unionSites_nonempty.2 hYc.nonempty
   have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
-  have ht₀ : 0 ≤ t := (hZ.isReferenceField.unitGauge x₀ hx₀).nonneg
-  have hτ₀ : 0 ≤ τ₀ := (unitNorm_nonneg (DomainSeq.spacingAt_pos _ _).le).trans
-    (hA.isFlowBase.isBaseRep.unitNorm_le x₀ hx₀)
-  have hm₀ : 0 ≤ m := (add_nonneg LocalisedSetting.weightedUnitNorm_nonneg
-    LocalisedSetting.unitNormOn_nonneg).trans (hm x₀ hx₀)
+  have ht₀ := hZ.nonneg hYc.nonempty
+  have hτ₀ := hA.nonneg hYc.nonempty
+  have hm₀ := hm.nonneg hYc.nonempty
   have hM7 : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
   have hMp : 6400 * B₈ * (C.M : ℝ) ^ p * ε ≤ 6400 * (B₈ * (C.M : ℝ) ^ 7 * ε) := by
     rw [mul_assoc, mul_assoc, mul_assoc B₈]

@@ -182,13 +182,10 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
   obtain ⟨hς₄, hςc, hςN⟩ := hς
   rw [le_div_iff₀ hΛ₀] at hςc hςN
   -- the numbers are nonnegative
-  obtain ⟨x₀, hx₀⟩ := CubeGrid.unionSites_nonempty.2 hD.first.isConn.nonempty
   obtain ⟨m₃, m₂, hm₃, hm₂₀, hm₂, hle⟩ := hA₂.exists_le
-  have ht₀ : 0 ≤ t := (hZ.isReferenceField.unitGauge x₀ hx₀).nonneg
-  have hτ₀ : 0 ≤ τ₀ := (unitNorm_nonneg (DomainSeq.spacingAt_pos _ _).le).trans
-    (hA₁.isFlowBase.isBaseRep.unitNorm_le x₀ hx₀)
-  have hm₃₀ : 0 ≤ m₃ := (add_nonneg LocalisedSetting.weightedUnitNorm_nonneg
-    LocalisedSetting.unitNormOn_nonneg).trans (hm₃ x₀ hx₀)
+  have ht₀ := hZ.nonneg hD.first.isConn.nonempty
+  have hτ₀ := hA₁.nonneg hD.first.isConn.nonempty
+  have hm₃₀ := hm₃.nonneg hD.first.isConn.nonempty
   have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
   have he₁ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε := by positivity
   have he₂ : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
