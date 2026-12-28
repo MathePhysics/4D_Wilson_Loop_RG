@@ -61,8 +61,7 @@ theorem exists_complexAverage_gaugedMove_real {r : ℝ} (hr : G.IsLogRadius r) (
     ∃ c K : ℝ, 0 < c ∧ 1 ≤ K ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT →
       ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
       {Y : Finset (Site S.size)}, D.IsBlockUnion Y → ∀ {U₀ : GField G S.size} {α : ℝ}, 0 ≤ α →
-      α ≤ c → (∀ i ≤ S.k, ∀ q ∈ plaquettesIn (Y ∩ D.Ω i),
-        (plaqDev U₀ q : ℝ) ≤ α * (S.spacing 0 / S.spacing i) ^ 2) →
+      α ≤ c → D.PlaqDevLE Y α U₀ →
       ∀ {c₀ : Config N S.size}, EqOnBondsIn Y c₀ U₀.toConfig →
       ∀ {H : Form1 N S.size} {t : ℝ}, 0 ≤ t → t ≤ c →
       (∀ b ∈ bondsIn Y, H b.1 b.2 ∈ G.lie ∧ D.spacingAt b.2 * ‖H b.1 b.2‖ ≤ t) →

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.DomainPlaquettes
 public import CoreLean.WilsonLoop.Core.LabelDataAtPair
 
 /-!
@@ -58,20 +59,15 @@ the plaquettes of `U` in `W ∩ Ω_j` are at most `α (a₀/a_j)²`, then those 
 lie in `Ω_{n-1}`. -/
 theorem DomainSeq.plaqLeOnBlocks_of_plaqDev_le (hRM : 2 * S.L ≤ R * S.L ^ e)
     {α : ℝ} (hα : 0 ≤ α) {U : GField G S.size}
-    (hU : ∀ j ≤ S.k, ∀ q ∈ plaquettesIn (W ∩ D.Ω j),
-      (plaqDev U q : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2)
+    (hU : D.PlaqDevLE W α U)
     {n : ℕ} (hn : n ≤ S.k) {b : Fin 4 × Site (S.cellNum n)}
     (hb : b ∈ S.bondsMeeting n hn (D.Ω n)) (hbW : S.bondCells hn b ⊆ W) :
     S.PlaqLeOnBlocks hn b U ((S.L : ℝ) ^ 2 * α) := by
-  have hL : (1 : ℝ) ≤ S.L := Nat.one_le_cast.2 S.L_pos
-  refine Scales.plaqLeOnBlocks_iff.2 fun x ν κ hx ↦
-    (plaqDev_le_of_forall_mem_plaquettesIn (by positivity) (hU _ ((Nat.sub_le n 1).trans hn))
-      (Finset.subset_inter (hx.trans hbW)
-        (hx.trans (D.bondCells_subset_Ω_pred_of_mem_bondsMeeting hRM hn hb)))).trans ?_
-  rcases n with _ | n
-  · exact mul_le_mul_of_nonneg_right (le_mul_of_one_le_left hα (one_le_pow₀ hL)) (sq_nonneg _)
-  · rw [Nat.add_sub_cancel, ← S.spacing_zero_div_succ_sq_mul n]
-    exact (by ring : α * ((S.spacing 0 / S.spacing (n + 1)) ^ 2 * (S.L : ℝ) ^ 2) = _).le
+  rw [mul_comm _ α]
+  have h := (DomainSeq.hasSmallPlaquettesOn_iff_plaqDevLE hα).2 hU
+  exact Scales.plaqLeOnBlocks_iff.2 fun _ _ _ hx ↦ h.plaqDev_le_of_subset_Ω_pred hα hn
+    (Finset.subset_inter (hx.trans hbW)
+      (hx.trans (D.bondCells_subset_Ω_pred_of_mem_bondsMeeting hRM hn hb)))
 
 /-- **The plaquettes of a regular field on the blocks of a bond** (Core, `def:regular-fields`(i),
 `lem:layer-bonds`(ii)): for `U ∈ 𝔘_W(α)` and a bond of `T^{(n)}` which meets `Ω_n` and whose blocks

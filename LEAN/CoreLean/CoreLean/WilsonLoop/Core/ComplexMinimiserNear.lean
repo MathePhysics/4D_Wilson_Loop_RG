@@ -210,8 +210,7 @@ theorem exists_gaugedMove_near_of_plaqDev_le [CompactSpace G.carrier] (hG : G.Li
     ∃ c C : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT}
       {R : ℕ} [NeZero R] (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e →
       ∀ (W : Finset (Site S.size)), D.HasCollar W → ∀ (U₀ : GField G S.size) (α : ℝ), 0 ≤ α →
-      α ≤ c → (∀ j ≤ S.k, ∀ q ∈ plaquettesIn (W ∩ D.Ω j),
-        (plaqDev U₀ q : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2) →
+      α ≤ c → D.PlaqDevLE W α U₀ →
       ∀ (A : Form1 N S.size) (t : ℝ), 0 ≤ t → t ≤ c → (∀ μ x, A μ x ∈ G.lieC) →
       (∀ μ x, vectorBlockSpacing D.toSeqDom (x.cast D.size_eq_N0) * ‖A μ x‖ ≤ t) →
       (∀ x, D.moveGauge A U₀.toConfig x ∈ G.complexified ∧

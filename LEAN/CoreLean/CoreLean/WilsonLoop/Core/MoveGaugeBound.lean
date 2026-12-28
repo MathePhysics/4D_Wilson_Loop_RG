@@ -384,8 +384,7 @@ theorem determiningBlockPlaquetteChart_of_plaqDev_le [CompactSpace G.carrier] {S
     {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
     (hRM : 2 * S.L ≤ R * S.L ^ e) {W : Finset (Site S.size)} (hW : D.HasCollar W)
     {U : GField G S.size} {α : ℝ} (hα : 0 ≤ α)
-    (hU : ∀ j ≤ S.k, ∀ q ∈ plaquettesIn (W ∩ D.Ω j),
-      (plaqDev U q : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2) (p : BPt D.toSeqDom)
+    (hU : D.PlaqDevLE W α U) (p : BPt D.toSeqDom)
     (hp : 1 ≤ p.val.1) :
     DeterminingBlockPlaquetteChart D.toSeqDom p (U.toConfig.cast D.size_eq_N0) α := by
   refine determiningBlock_chart_plaquettes_local D.toSeqDom p hp (by exact_mod_cast hRM) _ hα
@@ -401,8 +400,8 @@ theorem determiningBlockPlaquetteChart_of_plaqDev_le [CompactSpace G.carrier] {S
         (W : Set (Site S.size)) ∩ D.toSeqDom.ef ⁻¹' D.toSeqDom.Ω (p.val.1 - 1)) :
         z ∈ W ∩ D.Ω (p.val.1 - 1) :=
       mem_inter.2 ⟨Site.cast_mem_image_cast.1 hz.1, by simpa using D.ef_mem_toSeqDom_Ω.1 hz.2⟩
-    have h := plaqDev_le_of_forall_mem_plaquettesIn (by positivity)
-      (hU _ ((Nat.sub_le _ 1).trans p.property.1)) (x := x) (μ := μ) (ν := ν) (by
+    have h := hU.plaqDev_le hα ((Nat.sub_le _ 1).trans p.property.1)
+      (x := x) (μ := μ) (ν := ν) (by
         simp only [plaqCorners, insert_subset_iff, singleton_subset_iff]
         obtain ⟨h₀, h₁, h₂, h₃⟩ := hx
         simp only [← Site.cast_add_unit] at h₁ h₂ h₃
@@ -436,8 +435,7 @@ theorem exists_moveGauge_chart_of_plaqDev_le (G : GaugeGroup N) [CompactSpace G.
     ∃ ρ : ℝ, 0 < ρ ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
       [NeZero R] (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e →
       ∀ (W : Finset (Site S.size)), D.HasCollar W → ∀ (U : GField G S.size) (α : ℝ), 0 ≤ α →
-      α ≤ ρ → (∀ j ≤ S.k, ∀ q ∈ plaquettesIn (W ∩ D.Ω j),
-        (plaqDev U q : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2) →
+      α ≤ ρ → D.PlaqDevLE W α U →
       ∀ A : Form1 N S.size,
       (∀ μ x, vectorBlockSpacing D.toSeqDom (x.cast D.size_eq_N0) * ‖A μ x‖ ≤ ρ) →
       (∀ p, PrincipalAdmissibleTransformationAnalyticChart D.toSeqDom .mean
@@ -503,8 +501,7 @@ theorem exists_moveGauge_mem (G : GaugeGroup N) [CompactSpace G.carrier] (L : �
     ∃ ρ : ℝ, 0 < ρ ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
       [NeZero R] {D : DomainSeq S e he R}, 2 * S.L ≤ R * S.L ^ e →
       ∀ {W : Finset (Site S.size)}, D.HasCollar W → ∀ {U : GField G S.size} {α : ℝ}, 0 ≤ α →
-      α ≤ ρ → (∀ i ≤ S.k, ∀ q ∈ plaquettesIn (W ∩ D.Ω i),
-        (plaqDev U q : ℝ) ≤ α * (S.spacing 0 / S.spacing i) ^ 2) →
+      α ≤ ρ → D.PlaqDevLE W α U →
       ∀ {A : Form1 N S.size}, (∀ μ x, A μ x ∈ G.lie) →
       (∀ μ x, vectorBlockSpacing D.toSeqDom (x.cast D.size_eq_N0) * ‖A μ x‖ ≤ ρ) →
       ∀ x, D.moveGauge A U.toConfig x ∈ G.carrier := by

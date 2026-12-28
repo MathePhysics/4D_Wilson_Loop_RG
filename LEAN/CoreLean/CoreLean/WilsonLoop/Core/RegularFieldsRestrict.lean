@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
+public import CoreLean.WilsonLoop.Core.PlaqDevLE
 
 /-!
 # The regular fields of a restriction — `def:regular-fields`, `def:support`, `eq:base-setting`
@@ -57,8 +58,7 @@ the current at the inner bonds of `W` read the field on the bonds of `W` only
 (`SupportField.plaqDev_extend_congr`, `SupportField.current_extend_congr`). -/
 theorem restrict_mem_regularFields_iff (V : GField G S.size) :
     SupportField.restrict W V ∈ regularFields D W hG α ↔
-      (∀ j ≤ S.k, ∀ p ∈ plaquettesIn (W ∩ D.Ω j),
-        (plaqDev V p : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2) ∧
+      D.PlaqDevLE W α V ∧
       (∀ j ≤ S.k, ∀ b ∈ innerBondsIn W, b ∈ bondsIn (D.Ω j) →
         ‖current (S.spacing 0 : ℂ) hG V.toConfig b.1 b.2‖ ≤ α / S.spacing j ^ 3) := by
   refine and_congr (forall₂_congr fun j _ ↦ forall₂_congr fun p hp ↦ ?_)
@@ -72,8 +72,7 @@ theorem restrict_mem_regularFields_iff (V : GField G S.size) :
 of `W` only; `restrict_mem_regularFields_iff`). -/
 theorem mem_regularFields_iff_extend (U : SupportField G W) (B : GField G S.size) :
     U ∈ regularFields D W hG α ↔
-      (∀ j ≤ S.k, ∀ p ∈ plaquettesIn (W ∩ D.Ω j),
-        (plaqDev (U.extend B) p : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2) ∧
+      D.PlaqDevLE W α (U.extend B) ∧
       (∀ j ≤ S.k, ∀ b ∈ innerBondsIn W, b ∈ bondsIn (D.Ω j) →
         ‖current (S.spacing 0 : ℂ) hG (U.extend B).toConfig b.1 b.2‖ ≤ α / S.spacing j ^ 3) := by
   rw [← restrict_mem_regularFields_iff, SupportField.restrict_extend]
@@ -86,7 +85,7 @@ theorem restrict_mem_regularFields_of_subset (hW : W' ⊆ W) {V : GField G S.siz
     (hV : SupportField.restrict W V ∈ regularFields D W hG α) :
     SupportField.restrict W' V ∈ regularFields D W' hG α := by
   rw [restrict_mem_regularFields_iff] at hV ⊢
-  exact ⟨fun j hj p hp ↦ hV.1 j hj p (plaquettesIn_mono (inter_subset_inter hW subset_rfl) hp),
+  exact ⟨hV.1.mono (fun _ ↦ subset_rfl) hW le_rfl,
     fun j hj b hb ↦ hV.2 j hj b (innerBondsIn_mono hW hb)⟩
 
 /-- **The restriction of a regular field on `W`, continued by any background, to a smaller set is
@@ -104,7 +103,7 @@ theorem regularFields_subset_of_Ω_subset {e' : ℕ} {he' : e' ≤ S.mT} {R' : �
     {D' : DomainSeq S e' he' R'} (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j) :
     regularFields D W hG α ⊆ regularFields D' W hG α :=
   fun _ hU ↦
-    ⟨fun j hj p hp ↦ hU.1 j hj p (plaquettesIn_mono (inter_subset_inter subset_rfl (hΩ j)) hp),
+    ⟨DomainSeq.PlaqDevLE.mono (D := D) (D' := D') hU.1 hΩ subset_rfl le_rfl,
     fun j hj b hb hbj ↦ hU.2 j hj b hb (bondsIn_mono (hΩ j) hbj)⟩
 
 /-! ### Upstream's bounds `eq:base-setting` -/

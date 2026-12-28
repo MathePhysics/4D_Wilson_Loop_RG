@@ -2,6 +2,7 @@ module
 
 public import CoreLean.RetainedSupportedCriticalCurrent
 public import CoreLean.WilsonLoop.Core.CriticalFields
+public import CoreLean.WilsonLoop.Core.PlaqDevLE
 
 /-!
 # The current of a critical field — `lem:critical-current` of the Core
@@ -109,8 +110,7 @@ corners in `W`, for every `j ≤ k`.  The field is continued by `1` off `W`; the
 current read only `U` (the bonds of `W`). -/
 def CriticalCurrentBound (c C : ℝ) : Prop :=
   ∀ U : SupportField G W, IsStationary D W hG U → ∀ εp : ℝ, 0 ≤ εp → εp ≤ c →
-    (∀ j ≤ S.k, ∀ p ∈ plaquettesIn (W ∩ D.Ω j),
-      (plaqDev (U.extend 1) p : ℝ) ≤ εp * (S.spacing 0 / S.spacing j) ^ 2) →
+    D.PlaqDevLE W εp (U.extend 1) →
     ∀ j ≤ S.k, ∀ b ∈ innerBondsIn W, b ∈ bondsIn (D.Ω j) →
       ‖current (S.spacing 0 : ℂ) hG (U.extend 1).toConfig b.1 b.2‖ ≤ C * εp / S.spacing j ^ 3
 
@@ -142,11 +142,9 @@ theorem CriticalCurrentBound.mono (h : CriticalCurrentBound D W hG c C) {c' C' :
 `W ∩ Ω_j` are at most `ε_p (a₀/a_j)²`, `0 ≤ ε_p ≤ c_b`, lies in `𝔘_W(max(1, C_J) ε_p)`. -/
 theorem CriticalCurrentBound.mem_regularFields (h : CriticalCurrentBound D W hG c C)
     {U : SupportField G W} (hU : IsStationary D W hG U) {εp : ℝ} (hεp : 0 ≤ εp) (hεc : εp ≤ c)
-    (hP : ∀ j ≤ S.k, ∀ p ∈ plaquettesIn (W ∩ D.Ω j),
-      (plaqDev (U.extend 1) p : ℝ) ≤ εp * (S.spacing 0 / S.spacing j) ^ 2) :
+    (hP : D.PlaqDevLE W εp (U.extend 1)) :
     U ∈ regularFields D W hG (max 1 C * εp) :=
-  ⟨fun j hj p hp ↦ (hP j hj p hp).trans
-      (mul_le_mul_of_nonneg_right (le_mul_of_one_le_left hεp (le_max_left _ _)) (sq_nonneg _)),
+  ⟨hP.mono (D' := D) (fun _ ↦ subset_rfl) subset_rfl (le_mul_of_one_le_left hεp (le_max_left _ _)),
     fun j hj b hb hbj ↦ ((h.mono le_rfl (le_max_right 1 C)) U hU εp hεp hεc hP j hj b hb hbj)⟩
 
 end Bound
@@ -226,8 +224,7 @@ theorem exists_criticalCurrent_le {G : GaugeGroup N} [CompactSpace G.carrier] [N
         S.L = L → 4 * S.L ≤ R * S.L ^ e → ∀ (W : Finset (Site S.size)) (U : SupportField G W),
         D.CriticalCurrentSupport W (U.extend 1).toConfig → IsStationary D W hG U →
         ∀ εp : ℝ, 0 ≤ εp → εp ≤ c →
-        (∀ j ≤ S.k, ∀ p ∈ plaquettesIn (W ∩ D.Ω j),
-          (plaqDev (U.extend 1) p : ℝ) ≤ εp * (S.spacing 0 / S.spacing j) ^ 2) →
+        D.PlaqDevLE W εp (U.extend 1) →
         ∀ j ≤ S.k, ∀ b ∈ bondsIn (W ∩ D.Ω j),
           ‖D.supportCurrent W hG (U.extend 1).toConfig b.1 b.2‖ ≤ C * εp / S.spacing j ^ 3 := by
   obtain ⟨cb, CJ, hcb, hb, hCJ, hup⟩ := retained_critical_current hG G.isClosed_mats L hL
