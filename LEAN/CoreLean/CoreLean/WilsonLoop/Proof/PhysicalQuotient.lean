@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.PSeries
 public import CoreLean.WilsonLoop.Proof.Reduction
 public import Mathlib.Analysis.SpecificLimits.Basic
 
-@[expose] public section
-
 /-!
 # The physical quotient: the comparison of two cutoffs from the bounds on two runs
 
@@ -36,6 +34,7 @@ and `eq:constant-swap` turn these into `|W_{K+1} - W_K| ≤ C' a_K`, and the seq
   difference of the constant exponents).
 * `CoreLean.WilsonLoop.ComparisonScales`: the exponents of Supplement `S-def:close-densities` and
   `S-eq:comparison-scales`, with the scales `H = ⌊K^α / 8⌋` (`intervalLength`),
+  `m = ⌊H/2⌋` (`youngDepth` of [WL] `eq:young-old`),
   `Λ = (1 + log (K + 2))^c` (`logFactor`), `w = Λ K^{1 - a_*}` (`comparisonRate`), the number
   `x^W_K` of `S-eq:loop-numbers` (`loopNumber`), and the sequence of `eq:cauchy-sequence`
   (`cauchyRate`).
@@ -67,7 +66,10 @@ and `eq:constant-swap` turn these into `|W_{K+1} - W_K| ≤ C' a_K`, and the seq
   with `Z_A = Z_B = 1` and `E^B - E^A = 0` exists whenever `‖W'‖, ‖W‖ ≤ C` and
   `‖W' - W‖ ≤ 2ε` (`PhysicalQuotient.of_norm_le`).  `TwoRunBounds` is therefore in effect
   `thm:cauchy` with the sequence of `eq:cauchy-sequence` together with an eventual bound of `W`.
-  It is to be restated with the terms of the two runs once they are defined.
+  The form with the matched labelled terms of the two runs is `TwoRunTerms` and
+  `TwoRunTermBounds` (`Proof/TwoRunTerms.lean`), whose presentations are
+  `TwoRunTerms.toPhysicalQuotient`; it is tied to the terms of the construction once the
+  densities are defined.
 * The geometric terms `λ_K` (`eq:leading-word-difference`) and `b^{(S)}_K` (`eq:stopping-shells`)
   of `eq:cauchy-sequence` are both constants times `L^{-κ_h K'}`, `K' = K - j_q`, with `j_q` fixed;
   `cauchyRate` has a geometric term `ρ^K` in their place, whose constant is absorbed in `C`.
@@ -89,6 +91,8 @@ and `eq:constant-swap` turn these into `|W_{K+1} - W_K| ≤ C' a_K`, and the seq
   `S-eq:loop-numbers`, `S-prop:dressed-loops-two-runs`.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open Filter
@@ -108,7 +112,8 @@ exponent of run A, and the difference `E^B_const - E^A_const` of the constant ex
 `|Z_B - Z_A| + |N_B - N_A| ≤ ε (Z_A + Z_B)` and `|E^B_const - E^A_const| ≤ η`.
 
 In [WL], `W = W_K(𝒞)`, `W' = W_{K+1}(𝒞)`, `ε = C a_K` and `η = C x^W_K`.  The presentation is
-existential data, not tied to the terms of the two runs (see the module docstring). -/
+existential data, not tied to the terms of the two runs (see the module docstring); the
+presentation from the matched labelled terms of two runs is `TwoRunTerms.toPhysicalQuotient`. -/
 structure PhysicalQuotient (W W' : E) (C ε η : ℝ) where
   /-- The mass `Z_A` of run A, relative to the constant of its trivial label. -/
   massA : ℝ
@@ -170,6 +175,16 @@ theorem norm_sub_le : ‖W' - W‖ ≤ 2 * max 1 C * ε + C * (Real.exp η - 1) 
   exact mul_le_mul (norm_inv_smul_le_of_norm_le_mul p.massB_pos p.norm_numB_le) hexp
     (norm_nonneg _) p.const_nonneg
 
+/-- A physical quotient with larger constants. -/
+def mono {C' ε' η' : ℝ} (hC : C ≤ C') (hε : ε ≤ ε') (hη : η ≤ η') :
+    PhysicalQuotient W W' C' ε' η' where
+  __ := p
+  norm_numA_le := p.norm_numA_le.trans (mul_le_mul_of_nonneg_right hC p.massA_pos.le)
+  norm_numB_le := p.norm_numB_le.trans (mul_le_mul_of_nonneg_right hC p.massB_pos.le)
+  abs_sub_add_norm_sub_le := p.abs_sub_add_norm_sub_le.trans
+    (mul_le_mul_of_nonneg_right hε (add_pos p.massA_pos p.massB_pos).le)
+  norm_constSwap_le := p.norm_constSwap_le.trans hη
+
 /-- **The presentation with one term**: two numbers `W`, `W'` with `‖W‖, ‖W'‖ ≤ C` and
 `‖W' - W‖ ≤ 2ε` are physical quotients with `Z_A = Z_B = 1` and `E^B - E^A = 0`, for every
 `η ≥ 0`.  Up to the bounds of `W` and `W'`, a `PhysicalQuotient` is thus equivalent to the
@@ -229,6 +244,12 @@ def aStar : ℝ := (S.κ₀ - 4) / 2
 [WL] `eq:young-old`). -/
 def intervalLength (K : ℕ) : ℕ := ⌊(K : ℝ) ^ S.α / 8⌋₊
 
+/-- The depth `m = ⌊H/2⌋` of [WL] `eq:young-old`. Supplement `S-def:close-densities`
+sets `H = ⌊K^α/8⌋` at the cutoff `K`, with the exponent `S.α` of `intervalLength`.
+The same cutoff enters `w` in `S-eq:comparison-scales`. The stopping step `K' = K - j_q`
+enters the birth threshold `K' - m`. -/
+def youngDepth (K : ℕ) : ℕ := S.intervalLength K / 2
+
 /-- The logarithmic factor `Λ = (1 + log (K + 2))^c` (Supplement `S-eq:comparison-scales`). -/
 def logFactor (K : ℕ) : ℝ := (1 + Real.log (K + 2)) ^ S.logPower
 
@@ -248,6 +269,13 @@ for `K` large; at `H = 0` it is `0` (`Real.zero_rpow`, `a_* ≠ 2`). -/
 def cauchyRate (c ρ : ℝ) (K : ℕ) : ℝ :=
   ρ ^ K + Real.exp (-(c * S.intervalLength K)) + (S.intervalLength K : ℝ) ^ (2 - S.aStar) +
     S.loopNumber K
+
+/-- Decreasing the decay constant in [WL] `eq:cauchy-sequence` increases the rate. -/
+theorem cauchyRate_antitone (ρ : ℝ) (K : ℕ) :
+    Antitone fun c ↦ S.cauchyRate c ρ K := by
+  intro c d h
+  dsimp only [cauchyRate]
+  gcongr
 
 /-- `a_* > 2`: it follows from `1 - a_* + 2α < -1` and `α > 0`. -/
 theorem two_lt_aStar : 2 < S.aStar := by
@@ -440,7 +468,8 @@ The fields are the inputs of the proof of `thm:cauchy` in [WL] §11.2: the two-r
 The presentations are existential (see `PhysicalQuotient`): by `PhysicalQuotient.of_norm_le`,
 `TwoRunBounds` is in effect [WL] `thm:cauchy` with the sequence `a_K` of `eq:cauchy-sequence`
 (`TwoRunBounds.exists_norm_sub_le_mul_cauchyRate`) together with a bound of `W_K` for `K` large.
-It is to be restated with the terms of the two runs once the densities are defined. -/
+The form with the matched labelled terms of the two runs is `TwoRunTermBounds`, from which it
+follows (`TwoRunTermBounds.toTwoRunBounds`). -/
 structure TwoRunBounds (W : ℕ → E) where
   /-- The exponents of the comparison. -/
   scales : ComparisonScales
@@ -523,8 +552,9 @@ on two runs (`TwoRunBounds`).
 
 Since the presentations of `TwoRunBounds` are existential, this is in effect [WL] `thm:cauchy`
 with the sequence `a_K` of `eq:cauchy-sequence` and a bound of `W_K(𝒞)` for `K` large; it implies
-`CutoffComparison` (`HasTwoRunBounds.cutoffComparison`).  It is to be restated with the terms of
-the two runs once the densities are defined. -/
+`CutoffComparison` (`HasTwoRunBounds.cutoffComparison`).  The form with the matched labelled terms
+of the two runs is `HasTwoRunTermBounds`, from which it follows
+(`HasTwoRunTermBounds.hasTwoRunBounds`, `Proof/TwoRunTerms.lean`). -/
 def HasTwoRunBounds (Λstar : ℝ) : Prop :=
   ∀ (mT : ℕ) (gbar : ℝ), 0 < gbar → gbar ≤ rg.constants.γ₀ → ∀ q : ℕ, 1 ≤ mT + q →
     ∀ E : Ensemble (2 * L ^ (mT + q)) G, E.Admissible Λstar →
