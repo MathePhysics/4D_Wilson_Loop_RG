@@ -69,7 +69,8 @@ construction with these constants has it by `forallWLConstructionsBelow_isDresse
 rests on `thm:inductive-step`, whose statement term by term is not yet proved
 (`ParameterConstants.TubeSetting.exists_isEnsembleDressedNext_recoveredStepFactor`). -/
 theorem ZeroCouplingSetting.forallWLConstructionsBelow_hasTrivialTermBounds {G : GaugeGroup N}
-    [NeZero N] [CompactSpace G.carrier] {L : ℕ} [NeZero L] (P : ZeroCouplingSetting G L)
+    [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier] {L : ℕ} [NeZero L]
+    (P : ZeroCouplingSetting G L)
     (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
@@ -94,10 +95,11 @@ m_G`, the leading words within `∑ᵢ c_{πᵢ} h_y(ḡ) P_q(Cᵢ)²` of one.
 The number `I` is `I_*(𝒞) + 2 B_E(𝒞)` where [WL] has `I_*(𝒞)`, because several terms of the density
 can carry the label of `ℓ₀`, each with a constant of its own (`HasTrivialTermBounds`).
 
-The proof does not use the densities, nor that `L` is odd and `G` connected, which [WL] assumes
-throughout: `ZeroCouplingSetting.forallWLConstructionsBelow_hasTrivialTermBounds` is the statement
-without them.  What it rests on is that the loops of the terms are dressed loops at the stopping
-step (`ZeroCouplingSetting.WLConstruction.IsDressedAtStopping`, from `cor:dressed-every-step`). -/
+The proof does not use the densities, nor that `L` is odd, which [WL] assumes throughout:
+`ZeroCouplingSetting.forallWLConstructionsBelow_hasTrivialTermBounds` is the statement without
+them (it keeps the connectedness of `G`, which the inductive step uses).  What it rests on is that
+the loops of the terms are dressed loops at the stopping step
+(`ZeroCouplingSetting.WLConstruction.IsDressedAtStopping`, from `cor:dressed-every-step`). -/
 theorem eventually_hasTrivialTermBounds_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (_hOdd : Odd L)
