@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.FixedVolumeGap.Flux
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sectors
 public import CoreLean.WilsonLoop.FixedVolumeGap.Spectrum
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InnerSubseq
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.HilbertSchmidtNorm
 
 /-!
@@ -32,15 +33,17 @@ orthogonal projections `P_m` on the limiting space, summing to the identity and 
 
 The limiting space is `ℓ²(ℕ)`, with the Hamiltonian `H_R e_i = E_i e_i` of `IsGappedLimit`
 (`FixedVolumeGapAt`); the cutoff operators are read in ordered eigenvectors `v_{i,K}` of `B_K`
-(`IsOrderedEigenvectors`), and the matrix entries `⟪v_{i,K}, P_{m,K} v_{j,K}⟫` converge along the
-extraction to those of `P_m` (`TendstoInMatrix`).  The choice of the eigenvectors inside a
-degenerate eigenspace is free, as [FV]'s "extraction of the matrices" leaves it.  The clause is
+(`ContinuousLinearMap.IsOrderedEigenvectors`), and the matrix entries `⟪v_{i,K}, P_{m,K} v_{j,K}⟫`
+converge along the extraction to those of `P_m` (`TendstoInMatrix`).  The choice of the
+eigenvectors inside a degenerate eigenspace is free, as [FV]'s "extraction of the matrices" leaves
+it.  The clause is
 stated for every universal cover, every threshold `δ ∈ (0, δ₀]` and range `D ≥ D₀` of the flux
 classes, every flux labelling, every choice of the eigenvectors and every extraction along which
 all the matrix entries converge.  None of these quantifiers is vacuous: universal covers exist
 (`GaugeGroup.exists_universalCover`, `sorry`), flux labellings exist (`FluxLabelling.nonempty`,
 `sorry`), ordered eigenvectors of the positive compact operators `B_K` exist
-(`exists_isOrderedEigenvectors`, `sorry`), and extractions exist
+(`exists_isOrderedEigenvectors_halfPeriodTransfer`, from the spectral theorem
+`IsCompactOperator.exists_isOrderedEigenvectors`, `sorry`), and extractions exist
 (`exists_strictMono_tendsto_projection`: the entries are bounded by `1`, and there are countably
 many).
 
@@ -78,7 +81,7 @@ def MagneticSectorsAt (u : ℝ) (β : ℕ → ℝ) : Prop :=
   ∀ c : G.UniversalCover, ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ, 0 < δ → δ ≤ δ₀ → ∃ D₀ : ℕ, ∀ D, D₀ ≤ D →
     ∀ (ℓ : ∀ K, FluxLabelling c δ D (spatialSides L mT K))
       (v : ∀ K, ℕ → MeasureTheory.Lp ℂ 2 (torusHaar G (spatialSides L mT K))),
-      (∀ K, IsOrderedEigenvectors (halfPeriodTransfer G L mT β K) (v K)) →
+      (∀ K, (halfPeriodTransfer G L mT β K).IsOrderedEigenvectors (v K)) →
       ∀ E : ℕ → ℝ≥0, IsGappedLimit (cutoffEnergies G L mT u β) E →
       ∀ φ : ℕ → ℕ, StrictMono φ →
         (∀ m i j, ∃ a : ℂ,

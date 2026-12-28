@@ -299,24 +299,6 @@ theorem planeSum_comp_add_unit_right (μ ν : Fin d) (y : TorusSite n) (f : Toru
   simp only [Equiv.coe_addRight, TorusSite.unit, Pi.single_add]
   abel_nf
 
-/-- **A function on the periodic lattice which is invariant under the unit translations is
-constant.** -/
-theorem _root_.CoreLean.WilsonLoop.TorusSite.apply_eq_apply_zero {β : Type*}
-    {f : TorusSite n → β} (hf : ∀ κ y, f (y + TorusSite.unit κ) = f y) (y : TorusSite n) :
-    f y = f 0 := by
-  have hk (κ : Fin d) (k : ℕ) (y : TorusSite n) : f (y + k • TorusSite.unit κ) = f y := by
-    induction k with
-    | zero => simp
-    | succ k ih => rw [succ_nsmul, ← add_assoc, hf, ih]
-  have hy : y = ∑ κ, (y κ).val • TorusSite.unit κ := by
-    conv_lhs => rw [← Finset.univ_sum_single y]
-    refine Finset.sum_congr rfl fun κ _ ↦ ?_
-    rw [TorusSite.unit, ← Pi.single_smul, nsmul_one, ZMod.natCast_zmod_val]
-  rw [hy]
-  induction (Finset.univ : Finset (Fin d)) using Finset.induction_on with
-  | empty => simp
-  | insert κ s hκ ih => rw [Finset.sum_insert hκ, add_comm, hk, ih]
-
 /-- **The periods of a `2`-cocycle do not depend on the slice** ([FV] fv:258, "parallel two-tori
 are homologous"): the sum of a `2`-cocycle `w` over the two-torus of the plane `(μ, ν)` through
 any site `y` is its period.  Translating the two-torus along `e_μ` or `e_ν` permutes its

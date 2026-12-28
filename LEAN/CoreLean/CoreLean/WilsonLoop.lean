@@ -2870,12 +2870,14 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.DrazinIn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GramDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InnerSubseq
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InverseLowerBound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelOperator
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormalEquationBound
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.OrderedEigenvectors
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseTwist
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseTwistColumn
@@ -3144,6 +3146,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiWithD
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.AEInvariantOfIntegral
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.Jacobian
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.L2Space.InfiniteDimensional
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.LpSpace.IndicatorMul
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.ContinuousOn
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.Pi
@@ -3370,6 +3373,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityDet
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityGroupLaw
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityIntegral
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityLog
+public import CoreLean.WilsonLoop.GaugeGroup.Infinite
 public import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
 public import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
 public import CoreLean.WilsonLoop.GaugeGroup.IrrepRepresentation

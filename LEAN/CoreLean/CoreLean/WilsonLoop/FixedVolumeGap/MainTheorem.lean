@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.FixedVolumeGap.FluxInvariance
 public import CoreLean.WilsonLoop.FixedVolumeGap.Statement
+public import CoreLean.WilsonLoop.GaugeGroup.Infinite
 public import CoreLean.WilsonLoop.MainTheorem
 
 /-!
@@ -294,7 +295,7 @@ theorem wlConstructionsAdmit_magneticSectors
   -- the quantifiers of the clause are not vacuous: flux labellings, ordered eigenvectors of the
   -- positive compact `B_K` and extractions exist
   have _ := @FluxLabelling.nonempty
-  have _ := @exists_isOrderedEigenvectors.{0}
+  have _ := fun mT ↦ @exists_isOrderedEigenvectors_halfPeriodTransfer _ G _ L mT _ hsimple.infinite
   have _ := @exists_strictMono_tendsto_projection
   sorry
 

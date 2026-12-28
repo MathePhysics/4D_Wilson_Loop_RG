@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.FixedVolumeGap.Transfer
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.OrderedEigenvectors
 public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import Mathlib.Data.EReal.Basic
 
@@ -22,6 +23,10 @@ per side, as in [WL] (`CoreLean.WilsonLoop.renormExpectWith`); the coupling is `
 * `F_K(t) = Tr (T_K / ‖T_K‖)^{t/h_K}` ([FV] §2, fv:83), as the sum of the powers of the singular
   values of `T_K / ‖T_K‖` (`heatTrace`).
 
+The half-period operator is compact and, for `β_K ≥ 0`, positive
+(`isCompactOperator_halfPeriodTransfer`, `halfPeriodTransfer_isPositive`), so that for an infinite
+group its ordered eigenvectors exist (`exists_isOrderedEigenvectors_halfPeriodTransfer`).
+
 ## Implementation notes
 
 * The couplings are a sequence `β : ℕ → ℝ`, `β K = β_K`; the main theorem takes the bare couplings
@@ -42,7 +47,7 @@ per side, as in [WL] (`CoreLean.WilsonLoop.renormExpectWith`); the coupling is `
 
 open MeasureTheory Filter Topology
 
-open scoped NNReal ENNReal
+open scoped NNReal ENNReal ComplexOrder
 
 noncomputable section
 
@@ -86,6 +91,30 @@ def halfPeriodTransfer (β : ℕ → ℝ) (K : ℕ) :
     Lp ℂ 2 (torusHaar G (spatialSides L mT K)) →L[ℂ] Lp ℂ 2 (torusHaar G (spatialSides L mT K)) :=
   ((Real.sqrt (partitionFunction G (2 * L ^ (mT + K)) (β K)))⁻¹ : ℂ) •
     cutoffTransfer G L mT β K ^ (L ^ (mT + K))
+
+/-- **The half-period operator is compact**, as a multiple of a positive power of the compact
+transfer operator (`isCompactOperator_transfer`). -/
+theorem isCompactOperator_halfPeriodTransfer (β : ℕ → ℝ) (K : ℕ) :
+    IsCompactOperator (halfPeriodTransfer G L mT β K) := by
+  rw [halfPeriodTransfer, FunLike.coe_smul]
+  exact ((isCompactOperator_transfer G _ (β K)).pow (pow_ne_zero _ (NeZero.ne L))).smul _
+
+/-- **The half-period operator is positive** for `β_K ≥ 0`, as a positive multiple of a power of
+the positive transfer operator (`transfer_isPositive`). -/
+theorem halfPeriodTransfer_isPositive (β : ℕ → ℝ) {K : ℕ} (hβ : 0 ≤ β K) :
+    (halfPeriodTransfer G L mT β K).IsPositive :=
+  ((transfer_isPositive G _ hβ).pow _).smul_of_nonneg <| by
+    rw [← Complex.ofReal_inv]
+    exact Complex.zero_le_real.2 (inv_nonneg.2 (Real.sqrt_nonneg _))
+
+/-- **Ordered eigenvectors of the half-period operator exist** for an infinite group and
+`β_K ≥ 0`: `B_K` is a positive compact operator on an infinite-dimensional Hilbert space
+(`IsCompactOperator.exists_isOrderedEigenvectors`).  These are the eigenvectors `v_{i,K}` of
+[FV] §4 (fv:282) in the order of the energies `E_{i,K}`. -/
+theorem exists_isOrderedEigenvectors_halfPeriodTransfer [Infinite G.carrier] (β : ℕ → ℝ) {K : ℕ}
+    (hβ : 0 ≤ β K) : ∃ v, (halfPeriodTransfer G L mT β K).IsOrderedEigenvectors v :=
+  (isCompactOperator_halfPeriodTransfer G L mT β K).exists_isOrderedEigenvectors
+    (not_finiteDimensional_torusHaar G _) (halfPeriodTransfer_isPositive G L mT β hβ)
 
 /-- **The singular values `b_{i,K} = s_i(B_K)`** in decreasing order with multiplicities, from
 `i = 0` ([FV] `eq:normalisation`, "periodic units"). -/

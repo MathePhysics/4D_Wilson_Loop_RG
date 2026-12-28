@@ -29,6 +29,8 @@ over the positive bonds, and the partition function `Z(X) = ∫ exp (-β ∑_p s
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.TorusSite.apply_eq_apply_zero`: a function of the sites invariant under the
+  unit translations is constant.
 * `CoreLean.WilsonLoop.TorusField.action_eq_re_action`: on the cube of side `m` in dimension four
   the action is the real part of `CoreLean.action`.
 * `CoreLean.WilsonLoop.torusPartitionFn_const`: on that cube the partition function is
@@ -98,6 +100,24 @@ def TorusSite.unit {d : ℕ} {n : Fin d → ℕ} (μ : Fin d) : TorusSite n :=
 theorem TorusSite.unit_const (m : ℕ) (μ : Fin 4) :
     (TorusSite.unit μ : TorusSite fun _ : Fin 4 ↦ m) = CoreLean.unit m μ :=
   rfl
+
+/-- **A function on the periodic lattice which is invariant under the unit translations is
+constant.** -/
+theorem TorusSite.apply_eq_apply_zero {d : ℕ} {n : Fin d → ℕ} [∀ μ, NeZero (n μ)] {β : Type*}
+    {f : TorusSite n → β} (hf : ∀ κ y, f (y + TorusSite.unit κ) = f y) (y : TorusSite n) :
+    f y = f 0 := by
+  have hk (κ : Fin d) (k : ℕ) (y : TorusSite n) : f (y + k • TorusSite.unit κ) = f y := by
+    induction k with
+    | zero => simp
+    | succ k ih => rw [succ_nsmul, ← add_assoc, hf, ih]
+  have hy : y = ∑ κ, (y κ).val • TorusSite.unit κ := by
+    conv_lhs => rw [← Finset.univ_sum_single y]
+    refine Finset.sum_congr rfl fun κ _ ↦ ?_
+    rw [TorusSite.unit, ← Pi.single_smul, nsmul_one, ZMod.natCast_zmod_val]
+  rw [hy]
+  induction (Finset.univ : Finset (Fin d)) using Finset.induction_on with
+  | empty => simp
+  | insert κ s hκ ih => rw [Finset.sum_insert hκ, add_comm, hk, ih]
 
 /-- A gauge field with values in `G` on the periodic lattice with sides `n`: an element of `G` for
 each positive bond `(μ, x) = ⟨x, x + e_μ⟩`. -/
@@ -211,6 +231,11 @@ def torusHaar : Measure (TorusField G n) :=
   Measure.pi fun _ ↦ Measure.pi fun _ ↦ haar G
 
 instance : IsProbabilityMeasure (torusHaar G n) := by
+  unfold torusHaar
+  infer_instance
+
+/-- The measure `dU` charges every nonempty open set of fields. -/
+instance : (torusHaar G n).IsOpenPosMeasure := by
   unfold torusHaar
   infer_instance
 

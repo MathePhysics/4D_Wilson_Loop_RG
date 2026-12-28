@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.FixedVolumeGap.Torus
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelOperator
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.SingularValues
 public import CoreLean.WilsonLoop.ForMathlib.Data.Fin.Tuple.NeZero
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.L2Space.InfiniteDimensional
 public import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
@@ -32,6 +33,8 @@ direction `0`, between the slice `U` and the next slice `U'`.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.not_finiteDimensional_torusHaar`: for an infinite group the space `L²` of
+  the fields is infinite-dimensional.
 * `CoreLean.WilsonLoop.isCompactOperator_transfer`: the transfer operator is compact.
 * `CoreLean.WilsonLoop.transfer_isPositive` (`sorry`, [FV] fv:48): it is positive for `β ≥ 0`.
 * `CoreLean.WilsonLoop.traceNorm_transfer_pow` (`sorry`, [FV] fv:48): `Tr T^k = Z(k, m)`, the
@@ -120,6 +123,13 @@ theorem transferKernel_apply (β : ℝ) (p : TorusField G m × TorusField G m) :
 ([FV] fv:48).  See the module docstring for the gauge-invariant subspace. -/
 def transfer (β : ℝ) : Lp ℂ 2 (torusHaar G m) →L[ℂ] Lp ℂ 2 (torusHaar G m) :=
   kernelOperator (torusHaar G m) (transferKernel G m β)
+
+/-- **The space of the transfer operator is infinite-dimensional** for an infinite group and a
+lattice of positive dimension: the fields form an infinite Hausdorff space, and the measure `dU`
+charges every nonempty open set (`MeasureTheory.L2.not_finiteDimensional`). -/
+theorem not_finiteDimensional_torusHaar [Infinite G.carrier] [NeZero d] :
+    ¬ FiniteDimensional ℂ (Lp ℂ 2 (torusHaar G m)) :=
+  L2.not_finiteDimensional _
 
 /-- **The transfer operator is compact**: its kernel is continuous on a compact space. -/
 theorem isCompactOperator_transfer (β : ℝ) : IsCompactOperator (transfer G m β) :=
