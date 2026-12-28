@@ -20,6 +20,10 @@ in [FV] `lem:sparse`. Only the side normal to the reflecting planes must be even
 
 The level of the lower endpoint distinguishes the two normal bonds even for a side of
 length two. Tangential plaquettes in either plane have half weight.
+
+The lower vertex identifies a unit cell with a site, so `Chessboard.Cell n` and `TorusSite n`
+are definitionally equal. Reflection through `a` acts by `2 * a - x μ` on sites and by
+`2 * a - 1 - x μ` on lower vertices of cells.
 -/
 
 @[expose] public section

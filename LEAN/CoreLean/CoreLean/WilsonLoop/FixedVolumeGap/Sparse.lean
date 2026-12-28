@@ -137,8 +137,8 @@ parity of the cell indices; some group has at least `k / (6 L⁴ 2⁴)` plaquett
 of side `L`, all with the same placement under the reflections.  The fully reflected event costs
 at most `e^{-δ β V}` in unnormalised mass (`V` cells), the empty integral is at least
 `exp (-C L⁴ V (1 + log β))` (restrict all bonds to balls of radius `β^{-1/2}` about `1`), and the
-mixed chessboard inequality of [I] (l. 1532) gives the bound.  Reflection positivity and this
-inequality are proved in `FixedVolumeGap/TorusReflection.lean`.
+mixed chessboard inequality of [I] `sec:cluster-averages` gives the bound. Reflection positivity
+and this inequality are proved in `FixedVolumeGap/TorusReflection.lean`.
 
 Since `2 j L = 2 (j L) · 1`, the case `L = 1` (every lattice with even sides) implies all the
 others, and the parameter `L` only records [FV]'s cells.  That case is not covered by [FV]'s

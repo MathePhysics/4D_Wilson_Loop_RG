@@ -3192,6 +3192,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Data.Sym.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Blocks
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.FinEquiv
+public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Neg
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbsBound
 public import CoreLean.WilsonLoop.ForMathlib.Dynamics.BirkhoffSum.TranslationMean
