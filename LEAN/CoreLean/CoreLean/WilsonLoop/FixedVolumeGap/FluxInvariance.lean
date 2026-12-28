@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.FixedVolumeGap.Flux
+public import CoreLean.WilsonLoop.FixedVolumeGap.SheetMul
 
 /-!
 # The flux classes do not depend on the lift, and are gauge invariant
@@ -71,16 +72,10 @@ variable {N : ℕ} {G : GaugeGroup N} (c : G.UniversalCover) {d : ℕ} {n : Fin 
 a class function, so it maps the connected component of `1` into itself. -/
 theorem mul_mul_inv_mem_sheet {δ : ℝ} (g : c.cover.carrier) {h : c.cover.carrier}
     (hh : h ∈ c.sheet δ) : g * h * g⁻¹ ∈ c.sheet δ := by
-  have h1 : (1 : c.cover.carrier) ∈ c.proj ⁻¹' {g | wilsonTerm g < δ} :=
-    connectedComponentIn_nonempty_iff.1 ⟨h, hh⟩
-  have hmaps : ∀ k ∈ c.proj ⁻¹' {g | wilsonTerm g < δ},
-      g * k * g⁻¹ ∈ c.proj ⁻¹' {g | wilsonTerm g < δ} := fun k hk ↦ by
-    simpa [map_mul, map_inv, wilsonTerm_mul_mul_inv] using hk
-  exact (isPreconnected_connectedComponentIn.image (fun k ↦ g * k * g⁻¹)
-    (by fun_prop)).subset_connectedComponentIn (x := 1) ⟨1, mem_connectedComponentIn h1, by simp⟩
-    (F := c.proj ⁻¹' {g | wilsonTerm g < δ})
-    (Set.image_subset_iff.2 fun k hk ↦ hmaps k (connectedComponentIn_subset _ _ hk))
-    ⟨h, hh, rfl⟩
+  refine c.subset_sheet (isPreconnected_connectedComponentIn.image (fun k ↦ g * k * g⁻¹)
+    (by fun_prop)) ⟨1, c.one_mem_sheet_of_mem hh, by simp⟩ ?_ ⟨h, hh, rfl⟩
+  rintro _ ⟨k, hk, rfl⟩
+  simpa [wilsonTerm_mul_mul_inv] using c.sheet_subset δ hk
 
 @[simp]
 theorem mul_mul_inv_mem_sheet_iff {δ : ℝ} (g : c.cover.carrier) {h : c.cover.carrier} :

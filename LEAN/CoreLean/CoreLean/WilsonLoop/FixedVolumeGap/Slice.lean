@@ -36,18 +36,20 @@ the spatial part of the periods of each four-dimensional flux cocycle.
 * `CoreLean.GaugeGroup.UniversalCover.fluxClasses_slice_subset_of_isSparse`: on the sparse event,
   every flux class of a slice is the spatial part of the periods of a four-dimensional flux
   cocycle (fv:264).
-* `CoreLean.GaugeGroup.UniversalCover.fluxClasses_nonempty_of_isSparse`,
-  `CoreLean.GaugeGroup.UniversalCover.fluxClasses_slice_nonempty_of_isSparse` (`sorry`, [FV]
-  `lem:correction`, first sentence, and `eq:face`): on the sparse event the field and its slices
-  have flux classes.
+* `CoreLean.GaugeGroup.UniversalCover.fluxClasses_nonempty_of_isSparse` ([FV] `lem:correction`,
+  first sentence, and `eq:face`): on the sparse event the field has flux classes.
+* `CoreLean.GaugeGroup.UniversalCover.fluxClasses_slice_nonempty_of_isSparse` (`sorry`, [FV]
+  `lem:correction` and `eq:face`): on the sparse event the slices have flux classes.
 * `CoreLean.WilsonLoop.FluxLabelling.apply_slice_eq_of_isSparse`: on the sparse event all the
   slices have the same flux label.
 
 ## Implementation notes
 
 The existence of flux classes is the half of `lem:correction` which needs the Bianchi identity of
-the lattice and the separation of the centres of `G̃` (fv:226); the uniqueness half
-(`UniversalCover.isBoxCocycleSum_sub_of_isSparse`) and the comparison with the slices are proved.
+the lattice and the separation of the centres of `G̃` (fv:226); for the four-dimensional field it
+is `UniversalCover.exists_isFluxCocycle_of_isSparse`.  The uniqueness half
+(`UniversalCover.isBoxCocycleSum_sub_of_isSparse`) and the comparison with the slices are proved;
+the existence for the slices is open.
 -/
 
 @[expose] public section

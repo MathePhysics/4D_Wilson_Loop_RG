@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Exponential
@@ -11,14 +10,12 @@ public import Mathlib.Analysis.SpecialFunctions.Exponential
 For a Hermitian matrix `X = U D U*` (`Matrix.IsHermitian.spectral_theorem`) and `z ∈ ℂ`, the
 exponential `e^{zX} = U e^{zD} U*` is diagonal in the same eigenbasis, so that
 `Tr e^{zX} = Σ_k e^{z λ_k}` over the eigenvalues `λ_k` of `X`
-(`Matrix.IsHermitian.trace_exp_smul`).  The eigenvalues are bounded by the operator norm,
-`|λ_k| ≤ ‖X‖` (`Matrix.IsHermitian.abs_eigenvalues_le`).
+(`Matrix.IsHermitian.trace_exp_smul`).
 
 ## Main statements
 
 * `Matrix.IsHermitian.exp_smul_eq`: `e^{zX} = U diag(e^{z λ_k}) U*`.
 * `Matrix.IsHermitian.trace_exp_smul`: `Tr e^{zX} = Σ_k e^{z λ_k}`.
-* `Matrix.IsHermitian.abs_eigenvalues_le`: `|λ_k| ≤ ‖X‖` in the operator norm.
 
 ## Implementation notes
 
@@ -74,15 +71,5 @@ theorem trace_exp_smul (z : ℂ) :
   have h₂ : star (hX.eigenvectorUnitary : Matrix n n ℂ) * hX.eigenvectorUnitary = 1 :=
     (Matrix.mem_unitaryGroup_iff').1 hX.eigenvectorUnitary.2
   rw [hX.exp_smul_eq, Matrix.trace_mul_cycle, h₂, Matrix.one_mul, trace_diagonal]
-
-open scoped Matrix.Norms.L2Operator in
-/-- **The eigenvalues of a Hermitian matrix are bounded by its operator norm**. -/
-theorem abs_eigenvalues_le (k : n) : |hX.eigenvalues k| ≤ ‖X‖ := by
-  have hU := hX.eigenvectorUnitary.2
-  have hnorm : ‖X‖ = ‖(diagonal fun k ↦ (hX.eigenvalues k : ℂ) : Matrix n n ℂ)‖ := by
-    rw [congrArg norm hX.eq_mul_diagonal_mul_star, CStarRing.norm_mul_mem_unitary _
-      (Unitary.star_mem hU), CStarRing.norm_mem_unitary_mul _ hU]
-  rw [hnorm, l2_opNorm_diagonal]
-  simpa using norm_le_pi_norm (fun k ↦ (hX.eigenvalues k : ℂ)) k
 
 end Matrix.IsHermitian

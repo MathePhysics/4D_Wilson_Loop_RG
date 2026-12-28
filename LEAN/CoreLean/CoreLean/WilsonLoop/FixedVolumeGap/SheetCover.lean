@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.FixedVolumeGap.SheetMul
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.HermitianExp
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.TracePower
 public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 public import Mathlib.Topology.Homotopy.Lifting
 
@@ -65,7 +66,7 @@ theorem re_ntr_exp_I_smul_le {X : Mat} (hX : X.IsHermitian) (hXn : ‖X‖ ≤ R
     (ntr (exp (Complex.I • X))).re ≤ (ntr (exp ((Complex.I * t) • X))).re := by
   rw [re_ntr_exp_smul hX, re_ntr_exp_smul hX]
   refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun k _ ↦ ?_) (by positivity)
-  have hk := (hX.abs_eigenvalues_le k).trans hXn
+  have hk := (hX.abs_eigenvalues_le_l2_opNorm k).trans hXn
   have e (θ : ℝ) : (Complex.exp (θ * Complex.I)).re = Real.cos θ :=
     Complex.exp_ofReal_mul_I_re θ
   rw [show Complex.I * (hX.eigenvalues k : ℂ) = ((hX.eigenvalues k : ℝ) : ℂ) * Complex.I by ring,

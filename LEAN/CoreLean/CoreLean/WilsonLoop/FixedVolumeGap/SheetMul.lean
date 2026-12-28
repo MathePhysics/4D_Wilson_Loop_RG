@@ -136,10 +136,9 @@ theorem list_prod_mem_sheet {l : List c.cover.carrier} (hl : l ≠ [])
 (`exists_injOn_sheet`), and `ι γ` lies over `1`. -/
 theorem exists_eq_zero_of_ι_mem_sheet :
     ∃ δ₀ > 0, ∀ δ ≤ δ₀, ∀ γ : c.Γ, c.ι γ ∈ c.sheet δ → γ = 0 := by
-  obtain ⟨δ₀, hδ₀, h⟩ := c.exists_injOn_sheet
-  refine ⟨δ₀, hδ₀, fun δ hδ γ hγ ↦ ?_⟩
-  have := h δ hδ hγ (c.one_mem_sheet_of_mem hγ) (by rw [proj_ι, map_one])
-  rwa [← c.ι_zero, ι_inj] at this
+  obtain ⟨δ₀, hδ₀, h⟩ := c.exists_eq_of_mem_sheet
+  exact ⟨δ₀, hδ₀, fun δ hδ γ hγ ↦ h δ hδ γ 0 (c.ι γ)
+    (by simpa using c.one_mem_sheet_of_mem hγ) (by simpa using hγ)⟩
 
 end GaugeGroup.UniversalCover
 
