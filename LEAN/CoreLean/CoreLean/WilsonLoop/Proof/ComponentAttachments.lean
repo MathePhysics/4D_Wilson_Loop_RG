@@ -656,7 +656,8 @@ theorem componentAttachments : True := by
   -- The terms of G̃ read a source through its current, prop:parameter-field(i), (viii).
   have _ := @Label.exists_chainFamilies_readsCurrent
   -- The bound of the lemma, from the forms of 𝔧' and their five numbers.
-  have _ := @DomainSeq.decaysFrom_cubeForce
+  have _ := @Label.siteNbhd_chainNbhd_two_subset_cutSourceNbhd
+  have _ := @Label.AreSmallOld.decaysFrom_cubeForce_cutSourceNbhd
   trivial
 
 end CoreLean.WilsonLoop
