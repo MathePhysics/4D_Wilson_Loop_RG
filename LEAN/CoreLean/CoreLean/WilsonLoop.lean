@@ -2959,6 +2959,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurCom
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SingularValueBounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SingularValueEstimates
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SingularValues
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.StencilAdjoint
@@ -3116,6 +3117,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbsBound
 public import CoreLean.WilsonLoop.ForMathlib.Dynamics.BirkhoffSum.TranslationMean
 public import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.Quotient
 public import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.StabilizerEqBot
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Basis.Flag
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.IsMinOn
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Projection
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties

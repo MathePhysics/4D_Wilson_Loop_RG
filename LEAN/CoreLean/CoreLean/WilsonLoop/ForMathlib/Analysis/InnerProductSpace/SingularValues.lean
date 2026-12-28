@@ -1,7 +1,8 @@
 module
 
-public import Mathlib.Analysis.InnerProductSpace.SingularValues
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.SingularValues
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SingularValueBounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SingularValueEstimates
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Basis.Flag
 
 /-!
 # Approximation numbers in finite dimension
@@ -13,7 +14,7 @@ singular values `LinearMap.singularValues` of Mathlib (the square roots of the e
 
 ## Main statements
 
-* `ContinuousLinearMap.singularValues_toLinearMap` (`sorry`): the two agree.
+* `ContinuousLinearMap.singularValues_toLinearMap` identifies the two sequences term by term.
 
 ## References
 
@@ -24,6 +25,8 @@ singular values `LinearMap.singularValues` of Mathlib (the square roots of the e
 
 @[expose] public section
 
+open scoped NNReal
+
 namespace ContinuousLinearMap
 
 variable {𝕜 : Type*} [RCLike 𝕜]
@@ -33,12 +36,34 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 /-- **The approximation numbers are the singular values in finite dimension** (Eckart–Young–Mirsky):
 for `T : E →L[𝕜] F` between finite-dimensional inner product spaces,
 `s_i(T) = inf {‖T - A‖ | rank A ≤ i}` is the `i`-th singular value of Mathlib, the `i`-th largest
-square root of an eigenvalue of `T† T` (and `0` from `i = dim E` on).  The truncation of the
-singular value decomposition to its first `i` terms has rank at most `i` and distance `σ_i` from
-`T`; conversely every `A` of rank at most `i` vanishes on a unit vector `v` of the span of the first
-`i + 1` right singular vectors, and `‖(T - A) v‖ = ‖T v‖ ≥ σ_i`.  Linear algebra. -/
+square root of an eigenvalue of `T† T` (and `0` from `i = dim E` on).
+
+For `i < rank T`, projecting onto the first `i` right singular vectors before applying `T`
+gives an approximant of rank at most `i` with error at most `σᵢ`. Conversely, every map of
+rank at most `i` vanishes on a unit vector `v` in the span of the first `i + 1` right singular
+vectors, where `‖T v‖ ≥ σᵢ`. For `rank T ≤ i`, take `T` itself as the approximant. -/
 theorem singularValues_toLinearMap (T : E →L[𝕜] F) (i : ℕ) :
     (T : E →ₗ[𝕜] F).singularValues i = T.singularValues i := by
-  sorry
+  let L := T.toLinearMap
+  rcases lt_or_ge i (Module.finrank 𝕜 L.range) with hi | hi
+  · let j : Fin (Module.finrank 𝕜 E) := ⟨i, hi.trans_le L.finrank_range_le⟩
+    let b := (L.isSymmetric_adjoint_comp_self.eigenvectorBasis rfl).toBasis
+    let σ : ℝ≥0 := ⟨L.singularValues i, L.singularValues_nonneg i⟩
+    change (σ : ℝ) = (T.singularValues i : ℝ)
+    apply NNReal.coe_inj.mpr
+    apply le_antisymm
+    · refine T.le_singularValues_of_lt_rank (S := b.flag j.succ) ?_
+        (fun _ hx ↦ L.singularValues_mul_le_norm_apply rfl j hx)
+      rw [← Module.finrank_eq_rank, b.finrank_flag, Nat.cast_lt]
+      exact Nat.lt_succ_self i
+    · refine T.singularValues_le_of_bound_orthogonal (S := b.flag j.castSucc) ?_
+        (fun _ hx ↦ L.norm_apply_le_singularValues_mul rfl j hx)
+      rw [← Module.finrank_eq_rank, b.finrank_flag]
+      exact le_rfl
+  · have hr : L.rank ≤ i := by
+      change Module.rank 𝕜 L.range ≤ i
+      rwa [← Module.finrank_eq_rank, Nat.cast_le]
+    rw [L.singularValues_eq_zero_iff_le_finrank_range.mpr hi, eq_comm, NNReal.coe_eq_zero]
+    exact le_antisymm (by simpa using T.singularValues_le_of_rank_le (A := T) hr) zero_le
 
 end ContinuousLinearMap
