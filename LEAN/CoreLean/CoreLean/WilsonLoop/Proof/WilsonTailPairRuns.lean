@@ -34,8 +34,8 @@ whose base has the gauge field `U_n`.
 * **The base of the pair.**  A pair on `Y ⊇ 𝖻_X^{∼2}` has a gauge field `U` on the bonds of `Y`, and
   the centres are formed at `U` continued by `1`.  The chain of the body is formed at the new
   background on its whole support `W⁺ ∪ 𝒵` (`Label.chainNewSupport`).  So the condition on the base
-  is that this continuation of `U` is `U_n` on the support; for a restriction of `U_n` it holds
-  where `Y` contains the support.
+  is that this continuation of `U` is `U_n` on this support; for a restriction of `U_n` it holds
+  where `Y` contains the support.  The Core's `Y = 𝖻_X^{∼3}` is not covered yet.
 * **The numbers.**  The numbers `Kd`, `ν`, `ϑ₁`, `aᵥ`, `c₉` and `B₈` are the same in the two parts.
   `aᵥ` depends on `G`, `r_G` and `L` only and comes first; `ν` and `ϑ₁` are chosen after the numbers
   of the chain, and the centres exist for all of them with a radius of at most `C_dc` and
@@ -104,9 +104,12 @@ fields of a term** (Core, `lem:component-hypotheses`(ii)), for the data `V` of t
 
 At every field `V_n` after the operation at which its tests pass, every treated component `X`, every
 `Y ⊇ 𝖻_X^{∼2}`, every gauge field `U` on `Y` which, continued by `1`, is the new background `U_n` on
-its support, and the fields `f` of the component there, there is a centre `𝒵` of the body with the
-conditions `Label.AreSmallOld.IsWilsonTailCentreAt`, with which these hypotheses hold at the real
-pairs over `U` (`Label.AreSmallOld.HasWilsonTailAtRealPairs`). -/
+the support `W⁺ ∪ 𝒵` of the chain, and the fields `f` of the component there, there is a centre `𝒵`
+of the body with the conditions `Label.AreSmallOld.IsWilsonTailCentreAt`, with which these
+hypotheses hold at the real pairs over `U` (`Label.AreSmallOld.HasWilsonTailAtRealPairs`).
+
+The Core takes the pairs on `Y = 𝖻_X^{∼3}`, over the restriction of `U_n`.  This is not covered yet:
+the condition on `U` is on the whole support `W⁺ ∪ 𝒵`, which this set need not contain. -/
 def Label.RChoice.IsWilsonTailPairTerm {r : ℝ} {L : ℕ} {S : ParameterSystem} {n : ℕ}
     {ℓ : Label S.toCubeSystem n} (c' : DensityConstants S.toCubeSystem G) {ρ : ℓ.RChoice}
     (hρ : ρ.TreatsSmallOld (c'.op n).toOperationParams) (hL : 28 ≤ S.L)
@@ -240,20 +243,21 @@ theorem MinimiserConstants.IsWilsonTailConstants.exists_eventually_hasWilsonTail
 (`MinimiserConstants.BoxConstants.HasWilsonTailCentreRuns`, which exist by
 `ZeroCouplingSetting.exists_eventually_hasWilsonTailCentreRuns`), let `ν` be numbers of the flows
 with the numbers `a^v_0`, `a^v_1` of `K`, the bound `B₆`, a radius of at most `C_dc` and
-`0 ≤ β_d < 1`, and `ϑ₁ > 0` a number with which `lem:component-hypotheses`(ii) holds
+`-1 < β_d < 1`, and `ϑ₁ > 0` a number with which `lem:component-hypotheses`(ii) holds
 (`MinimiserConstants.IsWilsonTailConstants`, by `MinimiserConstants.exists_isWilsonTailConstants`,
 whose `aᵥ` depends on `G`, `r_G` and `L` only and so can be that of the runs).  Then there is
 `a_∘ > 0`, and then constants `C` chosen before `γ`, such that for `0 < a_⋆ ≤ a_∘` there are run
 data of the construction for all small `γ`, and `c' > 0` with which the hypotheses of
-`lem:wilson-tail` hold at the terms of all run data with these numbers, at the real pairs over the
-new background (`TubeSetting.HasWilsonTailPairTerms`). -/
+`lem:wilson-tail` hold at the terms of all run data with these numbers, at the real pairs over a
+gauge field which is the new background on the support `W⁺ ∪ 𝒵` of the chain
+(`TubeSetting.HasWilsonTailPairTerms`).  The Core's pairs on `Y = 𝖻_X^{∼3}` are not covered yet. -/
 theorem MinimiserConstants.BoxConstants.HasWilsonTailCentreRuns.exists_hasWilsonTailPairRuns {r : ℝ}
     {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
     {b : K.BoxConstants hr hG eMc} {e eM₂ : ℕ} {Q : StepConstants} {Kd : BackgroundFieldNumbers}
     {Kc : CriticalExpansionNumbers} {c₀ A c a C₂₄ C₀ C₁ CR : ℝ} {BΛ : ℝ → ℝ} {aᵥ Kα : ℝ}
     (h : b.HasWilsonTailCentreRuns e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CR BΛ aᵥ Kα)
     {ν : FlowNumbers} (hν₀ : ν.a₀v = K.a₀v) (hν₁ : ν.a₁v = K.a₁v) (hνr : ν.radius ≤ Kd.Cd * c)
-    (hνb : ν.bound = Kd.B₆) (hβ : 0 ≤ ν.βd) (hβ₁ : ν.βd < 1) {C₂₄' C₃ ϑ₁ c₀' : ℝ} (hϑ₁ : 0 < ϑ₁)
+    (hνb : ν.bound = Kd.B₆) (hβ : -1 < ν.βd) (hβ₁ : ν.βd < 1) {C₂₄' C₃ ϑ₁ c₀' : ℝ} (hϑ₁ : 0 < ϑ₁)
     (hc₀' : 0 < c₀') (H : K.IsWilsonTailConstants hr hG Kd eMc ν b.c₉ b.B₈ C₂₄' C₃ ϑ₁ aᵥ c₀') :
     ∃ aCirc > 0, PreCouplingConstants.ExistsChoice (L := L) G e eM₂ eMc Q fun C ↦
       ∀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
@@ -274,7 +278,7 @@ theorem MinimiserConstants.BoxConstants.HasWilsonTailCentreRuns.exists_hasWilson
   obtain ⟨Hruns, Hcentre⟩ := h aStar haS ha'.1
   obtain ⟨c', hc', Hpair⟩ := H.exists_eventually_hasWilsonTailPairTerms haS ha'.2
   refine ⟨Hruns, c', hc', fun M₀ ↦ ?_⟩
-  filter_upwards [Hcentre M₀ hϑ₁ hν₀ hν₁ hνr hνb (neg_one_lt_zero.trans_le hβ) hβ₁, Hpair C]
+  filter_upwards [Hcentre M₀ hϑ₁ hν₀ hν₁ hνr hνb hβ hβ₁, Hpair C]
     with γ Hcentre Hpair hγ S 𝔇 B₃ Cϑ Cp Cα hR hnum hop hopn hstep hs hN hthird hreg
   exact Hpair hγ S 𝔇 hR hnum hop hs hN
     (Hcentre hγ S 𝔇 hR hnum hop hopn hstep hs hN hthird hreg)

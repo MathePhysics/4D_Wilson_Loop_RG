@@ -12,7 +12,7 @@ The hypotheses of `prop:first-configuration` and `prop:second-configuration` (Co
 background of the terms on which an operation of a run acts, with the value of the Wilson part of
 `lem:wilson-part` at the same centres.  `lem:local-reference`(i) enters through its numbers: at
 given numbers of the run it is a hypothesis, and at the settings of the construction it is
-`MinimiserConstants.exists_isLocalReferenceConstants`.
+`MinimiserConstants.eventually_exists_isLocalReferenceConstants`.
 
 ## Main definitions
 
@@ -388,11 +388,15 @@ def MinimiserConstants.BoxConstants.HasBodyCentreRuns {r : ℝ} {L : ℕ} {K : M
 theorem ZeroCouplingSetting.eventually_exists_isLocalReferenceConstants (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (L : ℕ) :
     ∀ᶠ P in wlRegime G L, ∀ eMc : ℕ, L * (P.K.R₂ + 1) * P.K.M₁ ≤ L ^ eMc →
-      ∃ cR CR : ℝ, P.K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR :=
-  eventually_of_orbitRegime (Q := fun _ _ K ↦ ∀ eMc : ℕ, L * (K.R₂ + 1) * K.M₁ ≤ L ^ eMc →
-    ∃ cR CR : ℝ, K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR) fun _ hr ↦
-    (MinimiserConstants.exists_isLocalReferenceConstants hr G.lieInput_of_compactSpace).mono
-      fun _ ⟨_, _, _, _, _, _, h⟩ eMc heMc ↦ ⟨_, _, h eMc heMc⟩
+      ∃ cR CR : ℝ, P.K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR := by
+  by_cases hL : 28 ≤ L
+  · exact eventually_of_orbitRegime (Q := fun _ _ K ↦ ∀ eMc : ℕ, L * (K.R₂ + 1) * K.M₁ ≤ L ^ eMc →
+      ∃ cR CR : ℝ, K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR) fun _ hr ↦
+      (MinimiserConstants.eventually_exists_isLocalReferenceConstants hr
+        G.lieInput_of_compactSpace hL).mono
+          fun _ ⟨_, _, _, _, _, _, h⟩ eMc heMc ↦ ⟨_, _, h eMc heMc⟩
+  · -- a setting has `L ≥ 49`
+    exact .of_forall fun P ↦ absurd P.twentyEight_le_L hL
 
 /-- **All the choices of the constants for the centres of a component can be made together** (Core,
 `sec:constants`, `prop:first-configuration`, `prop:second-configuration`, `lem:box-gauge`; [WL]
@@ -404,7 +408,7 @@ there are the runs with the centres of a component
 (`MinimiserConstants.BoxConstants.HasBodyCentreRuns`)
 
 * for some `C_R ≥ 0`, by `lem:local-reference`(i)
-  (`MinimiserConstants.exists_isLocalReferenceConstants`);
+  (`MinimiserConstants.eventually_exists_isLocalReferenceConstants`);
 * for the number `C_R` of any numbers with which `lem:local-reference`(i) holds.
 
 So the conditions `M ≥ L^{m₀}`, `R_n ≥ L` and `M B₃ε₁ ≤ c_Λ` of `lem:box-gauge` are met by the

@@ -28,7 +28,7 @@ are centres of the body with the conditions of `lem:component-hypotheses`(ii) (C
   `γ`, at given numbers.
 * `ZeroCouplingSetting.exists_eventually_hasWilsonTailCentreRuns`: at the settings of the
   construction, where `lem:local-reference`(i) is
-  `MinimiserConstants.exists_isLocalReferenceConstants`.
+  `MinimiserConstants.eventually_exists_isLocalReferenceConstants`.
 
 ## Implementation notes
 
@@ -420,7 +420,7 @@ construction there is a number `K_α`, chosen before `a_⋆` and `γ`, for which
 the centres of the Wilson tail (`MinimiserConstants.BoxConstants.HasWilsonTailCentreRuns`)
 
 * for some `C_R ≥ 0`, by `lem:local-reference`(i)
-  (`MinimiserConstants.exists_isLocalReferenceConstants`);
+  (`MinimiserConstants.eventually_exists_isLocalReferenceConstants`);
 * for the number `C_R` of any numbers with which `lem:local-reference`(i) holds. -/
 theorem ZeroCouplingSetting.exists_eventually_hasWilsonTailCentreRuns (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) :
