@@ -16,7 +16,7 @@ public import CoreLean.WilsonLoop.Proof.CellEnergy
 ## Main definitions
 
 * `CubeGrid.cellBox` and `CubeGrid.cellDomains` give the cube and the domains at a cutoff
-  independent of a label. At the cutoff `Label.cellReach` the cube is `Label.cellCube`.
+  independent of a label. At the cutoff `Label.cellReach` the cube is `Label.lowerCellCube`.
 * `RegularFamily.nearCellSum` is Δ_* of `eq:cell-smooth`.
 
 ## Main statements

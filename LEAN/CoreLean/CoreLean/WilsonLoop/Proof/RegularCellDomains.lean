@@ -59,7 +59,7 @@ theorem nearDomains_eq_cellDomains (hb : j + 2 ≤ ℓ.cellLayer hj b) {z : (C.c
   have he := mem_cellDomains (D := ℓ.cellReach hj b) (X := X) (mem_pointsIn.1 hz)
   rw [mem_nearDomains, he]
   exact ⟨fun h ↦ ⟨h.1, h.2.1, h.2.2.2⟩, fun h ↦
-    ⟨h.1, h.2.1, (unionSites_subset_cellBox (he.mpr h)).trans (cellCube_subset_Λ hb), h.2.2⟩⟩
+    ⟨h.1, h.2.1, (unionSites_subset_cellBox (he.mpr h)).trans (lowerCellCube_subset_Λ hb), h.2.2⟩⟩
 
 /-- The exponential tail at the rounded reach is bounded by a multiple of `h⁵` for
 `h = L^{-(i-j)}`. This includes the two scales with reach zero (Core `eq:theorem-two`). -/
@@ -126,12 +126,12 @@ theorem localCellSum_of_lt (hb : ℓ.cellLayer hj b < j + 2) :
 The action sees the same plaquettes in the restriction (Core `eq:cell-smooth`). -/
 theorem localCellSum_eq_nearCellSum (hb : j + 2 ≤ ℓ.cellLayer hj b)
     (u : Site C.size → G.carrier)
-    (he : ∀ X ∈ Cubes.domains (C.pi j hj).num, ∀ hX : (C.pi j hj).unionSites X ⊆ ℓ.cellCube hj b,
+    (he : ∀ X ∈ Cubes.domains (C.pi j hj).num, ∀ hX : (C.pi j hj).unionSites X ⊆ ℓ.lowerCellCube hj b,
       ∀ z ∈ (C.cells j hj).pointsIn ((C.pi j hj).unionSites X),
-        E X (((PairOn.ofCurrent a hG (ℓ.cellCube hj b) U).gauge fun x ↦ u x).interiorPart.restrict
+        E X (((PairOn.ofCurrent a hG (ℓ.lowerCellCube hj b) U).gauge fun x ↦ u x).interiorPart.restrict
           hX) z = E X (PairOn.ofCurrent a hG _ U) z) :
     E.localCellSum a hG β ℓ b U = E.nearCellSum β b (ℓ.cellReach hj b)
-      (PairOn.ofCurrent a hG (ℓ.cellCube hj b) U) u := by
+      (PairOn.ofCurrent a hG (ℓ.lowerCellCube hj b) U) u := by
   unfold localCellSum nearCellSum
   refine sum_congr rfl fun z hz ↦ ?_
   rw [ite_eq_left hb, Label.nearDomains_eq_cellDomains hb hz, ← sum_attach]
@@ -140,7 +140,7 @@ theorem localCellSum_eq_nearCellSum (hb : j + 2 ≤ ℓ.cellLayer hj b)
     exact congrArg (· - E X .trivial z) (he _ (Cubes.mem_domains.2 h.1)
       (unionSites_subset_cellBox X.property) z (mem_pointsIn.2 h.2.1)).symm
   · exact (weightedAction_congr_of_bondsIn (PairOn.toConfig_ofConfig U _)
-      fun _ hx μ ν _ ↦ Label.plaqCorners_subset_cellCube (mem_pointsIn.1 hz) hx μ ν).symm
+      fun _ hx μ ν _ ↦ Label.plaqCorners_subset_lowerCellCube (mem_pointsIn.1 hz) hx μ ν).symm
 
 variable {𝔘 : PairSets N (C.pi j hj)} {κ E₀ : ℝ}
 

@@ -378,8 +378,8 @@ def collectSites {j : ℕ} (hj : R.collectScale C j ≤ n) (X : Finset (C.pi j (
 theorem collectSites_eq_contractIter {j : ℕ} (hj : R.collectScale C j ≤ n)
     (X : Finset (C.pi j (by have := R.le_collectScale (C := C) j; have := ℓ.ord_le; omega)).Idx) :
     ℓ.collectSites R hj X = (C.pi (R.collectScale C j) (hj.trans ℓ.ord_le)).unionSites
-      (C.contractIter j (R.depth C j) (hj.trans ℓ.ord_le) X) := by
-  rw [collectSites, CubeSystem.contractIter_eq_contractTo]
+      (C.contractIter j (R.depth C j) (hj.trans ℓ.ord_le) X) :=
+  congrArg _ (CubeSystem.contractIter_eq_contractTo (hj.trans ℓ.ord_le) X).symm
 
 /-- **A domain is collected** for the label (Core, `def:collection`): `m_j ≤ n` and `X^{(D_j)}`
 meets `Ω_{m_j}`; that is, it is collected in the interior or at the boundary
