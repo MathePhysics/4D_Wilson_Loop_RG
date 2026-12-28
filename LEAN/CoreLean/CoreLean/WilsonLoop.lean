@@ -29,6 +29,7 @@ public import CoreLean.WilsonLoop.Core.ActivityVanishing
 public import CoreLean.WilsonLoop.Core.AdEquivariant
 public import CoreLean.WilsonLoop.Core.AdPositive
 public import CoreLean.WilsonLoop.Core.AdmissibleParams
+public import CoreLean.WilsonLoop.Core.AffinePartVanishing
 public import CoreLean.WilsonLoop.Core.AliasField
 public import CoreLean.WilsonLoop.Core.AliasMinimiser
 public import CoreLean.WilsonLoop.Core.AngularCoefficient
@@ -1446,6 +1447,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.AffinePart
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Curl
@@ -1657,6 +1659,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearG
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearGroup.ZariskiClosureUnitary
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.SignedPerm
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.StarDotProduct
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCongr
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPart
