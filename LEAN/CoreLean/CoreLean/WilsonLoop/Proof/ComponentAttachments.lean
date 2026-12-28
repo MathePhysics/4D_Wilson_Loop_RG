@@ -126,6 +126,10 @@ theorem componentAttachments : True := by
   have _ := @Label.IsSmallOld.outerNormSq_eq_sum_ntr
   have _ := @Label.IsSmallOld.lintegral_exp_re_treatedMeasure_le
   have _ := @Label.IsSmallOld.exists_eventually_treatedMass_le
+  -- lem:component-cost, "The stages and the box": the terms of `𝖦_X` other than the gauge action,
+  -- and the terms of `eq:box-denominator` other than the action
+  have _ := @Label.IsSmallOld.exists_eventually_norm_sum_stage_le
+  have _ := @MinimiserConstants.IsBoxDenominatorConstants.exists_abs_box_le
   have _ := @Label.ExtendsIn.symm
   have _ := @Label.regionsOfCubes_top
   -- lem:local-density-seeds: the admissible families of small and old components over a term of a

@@ -15,6 +15,8 @@ The paragraph "The mass `m_X`" of the proof of `lem:component-cost` (Core,
 
 ## Main statements
 
+* `Label.IsSmallOld.card_pointsIn_inter_Z_le`, `Label.IsSmallOld.card_bondsMeeting_le`: the numbers
+  of the points and of the bonds of `T^{(j)}` and `T^{(j+1)}` in `Z_{j+1} ∩ X`.
 * `Label.IsSmallOld.card_componentOuterBonds_le`: `#𝖡^out_{Z_{j+1} ∩ X} ≤ 8 (100 L M R_{h+1})⁴` for
   `h ≤ j < n`.
 * `Label.IsSmallOld.exists_eventually_treatedMass_le`: **`m_X ≤ exp(C ℓ_n^{4r} N)`**.
@@ -46,28 +48,49 @@ namespace CoreLean.WilsonLoop.Label.IsSmallOld
 
 open GaugeGroup
 
+section Counts
+
+variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+  {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) {j : ℕ} (hhj : P.oldOrder n ≤ j)
+  (hj : j < n)
+
+include hX hhj hj
+
+/-- **The number of the points of a stage** (Core, `lem:component-cost`): for `h ≤ j < n` and
+`i ∈ {j, j + 1}` the set `Z_{j+1} ∩ X`, which lies in a cube of the side `100 M R_{j+1} a_{j+1}`,
+has at most `(100 L M R_{h+1})⁴` points of `T^{(i)}`. -/
+theorem card_pointsIn_inter_Z_le {i : ℕ} (hi : i ≤ C.k) (hji : j ≤ i) (hij : i ≤ j + 1) :
+    (#((C.cells i hi).pointsIn (ℓ.Z (j + 1) ∩ (C.pi n ℓ.ord_le).unionSites X)) : ℝ) ≤
+      (100 * (C.L * C.M * C.R (P.oldOrder n + 1)) : ℝ) ^ 4 := by
+  have hU : (C.cells i hi).IsUnion (ℓ.Z (j + 1) ∩ (C.pi n ℓ.ord_le).unionSites X) := by
+    rw [hX.Z_inter j hhj hj]
+    exact (isUnion_oldNbhd hj 10).of_dvd ((C.cells_side_dvd_r hi).trans
+      (C.r_side_dvd_r_of_le hij _))
+  exact_mod_cast (hX.inCube_inter (j + 1) (by omega) hj).card_pointsIn_le hi hU
+    (Nat.succ_le_succ hhj) (Nat.succ_le_succ hji)
+
+/-- **The number of the bonds of a stage** (Core, `lem:component-cost`): for `h ≤ j < n` and
+`i ∈ {j, j + 1}` at most `8 (100 L M R_{h+1})⁴` bonds of `T^{(i)}` have an end in a given subset of
+`Z_{j+1} ∩ X`. -/
+theorem card_bondsMeeting_le {i : ℕ} (hi : i ≤ C.k) (hji : j ≤ i) (hij : i ≤ j + 1)
+    {A : Finset (Site C.size)} (hA : A ⊆ ℓ.Z (j + 1) ∩ (C.pi n ℓ.ord_le).unionSites X) :
+    (#(C.bondsMeeting i hi A) : ℝ) ≤
+      8 * (100 * (C.L * C.M * C.R (P.oldOrder n + 1)) : ℝ) ^ 4 := by
+  have h : #(C.bondsMeeting i hi A) ≤ 8 * #((C.cells i hi).pointsIn
+      (ℓ.Z (j + 1) ∩ (C.pi n ℓ.ord_le).unionSites X)) :=
+    (card_le_card (Scales.bondsMeeting_mono hA)).trans (Scales.card_bondsMeeting_le hi _)
+  refine le_trans (by exact_mod_cast h) (mul_le_mul_of_nonneg_left
+    (hX.card_pointsIn_inter_Z_le hhj hj hi hji hij) (by norm_num))
+
 /-- **The number of the bonds of an outer variable** (Core, `lem:component-cost`, "The mass `m_X`"):
 for `h ≤ j < n` the set `𝖡^out_{Z_{j+1} ∩ X}` has at most `8 (100 L M R_{h+1})⁴` bonds, as
 `Z_{j+1} ∩ X` lies in a cube of the side `100 M R_{j+1} a_{j+1}`. -/
-theorem card_componentOuterBonds_le {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
-    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) {j : ℕ} (hhj : P.oldOrder n ≤ j)
-    (hj : j < n) : (#(ℓ.componentOuterBonds X j hj) : ℝ) ≤
-      8 * (100 * (C.L * C.M * C.R (P.oldOrder n + 1)) : ℝ) ^ 4 := by
-  have hjk := (hj.trans_le ℓ.ord_le).le
-  have hU : (C.cells j hjk).IsUnion (ℓ.Z (j + 1) ∩ (C.pi n ℓ.ord_le).unionSites X) := by
-    rw [hX.Z_inter j hhj hj]
-    exact (isUnion_oldNbhd hj 10).of_dvd ((C.cells_side_dvd_r hjk).trans
-      (C.r_side_dvd_r_of_le (Nat.le_succ _) _))
-  have h₁ : #(ℓ.componentOuterBonds X j hj) ≤ 8 * #((C.cells j hjk).pointsIn
-      (ℓ.Z (j + 1) ∩ (C.pi n ℓ.ord_le).unionSites X)) :=
-    (card_le_card inter_subset_right).trans (Scales.card_bondsMeeting_le hjk _)
-  have h₂ := (hX.inCube_inter (j + 1) (by omega) hj).card_pointsIn_le hjk hU
-    (Nat.succ_le_succ hhj) le_rfl
-  calc (#(ℓ.componentOuterBonds X j hj) : ℝ) ≤ 8 * #((C.cells j hjk).pointsIn
-      (ℓ.Z (j + 1) ∩ (C.pi n ℓ.ord_le).unionSites X)) := by exact_mod_cast h₁
-    _ ≤ _ := by
-      gcongr
-      exact_mod_cast h₂
+theorem card_componentOuterBonds_le : (#(ℓ.componentOuterBonds X j hj) : ℝ) ≤
+    8 * (100 * (C.L * C.M * C.R (P.oldOrder n + 1)) : ℝ) ^ 4 :=
+  le_trans (by exact_mod_cast card_le_card inter_subset_right)
+    (hX.card_bondsMeeting_le hhj hj (hj.trans_le ℓ.ord_le).le le_rfl (Nat.le_succ _) Subset.rfl)
+
+end Counts
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
 
