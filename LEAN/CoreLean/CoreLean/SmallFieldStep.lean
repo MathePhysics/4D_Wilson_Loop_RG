@@ -143,50 +143,57 @@ theorem step_region {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
     exact H X X' 𝒱 hc hγ hϱ hM m hWc hBr hBrQ hR q hq q₁ hq₁ (Or.inl hσ) (Or.inl hσ)
   exact key Z' himg.symm q' hqq
 
-/-- **`thm:small-field-step`, the regular terms of a step** (see the module documentation). The numbers `ρ` of the
-reference coefficients (`IsRefCoefficient`) are any numbers for which `prop:polarisation` holds; they exist by
-`Cover.polarisation_covering`. The number `c_J` bounds `c_Γ`, so that further statements on the same step which hold for
-small `c_Γ` can be used. The other numbers are chosen in the order of the core: those which depend on `L`, `G`, and
-`β_d` (and on `ρ` and `c_J`); the numbers `R_W`, `M_w`, and `ν` of the walks; `κ ≥ 2^{15}` and `γ`; `B_r`; the power
-`M = L^{m_M}` of `L`, which is large; the numbers `ᾱ₁`, `ᾱ₀`, `E₀`, `c_loc`; and `ε^f`. The functions `𝒱` are the
-potentials of `prop:localised-action`. The numbers `𝔫` of a step are the ones chosen (its radius
-`r_M` depends on `L` and `G` only, like `c_A`), its radii `ᾱ₀`, `ᾱ₁` satisfy
-`eq:fluctuation-space-radii` (`SpaceRadii`), and the bound of its family is `E₀`. Every setting with a region in the
-interior of `𝒪`, with any cut-offs, and with the two conditions on `ε^f` is a step (`FluctStep`), and for a step on the
-torus with data with `ε₁ = 0` and cut-offs `χ₀(g‖A(b)‖)` the conclusions of the theorem hold (`StepTheorem`). -/
-theorem small_field_step (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+/-- **The conclusions of `thm:small-field-step` at the block size `M = L^{m_M}`**, as `small_field_step` states them
+after `∀ m_M ≥ m₀`, for the numbers chosen before the block size: for the radii `ᾱ₁ = ½ min {γ^f(M), a₆, b}`,
+`ᾱ₀ = ᾱ₁ / (5 max {1, C₁₈} M B_r)`, the bound `E₀` and `c_loc = c_s min {ᾱ₀, γ, c_Γ} / M²` there are numbers `C₁₀` and
+`ε^f_0` such that for every `ε^f ≤ ε^f_0` and all `k`, `n` there are numbers `𝔫` of a step and potentials `𝒱` with which
+every setting is a step (`FluctStep`) for the thresholds of the theorem, and the conclusions of the theorem hold on the
+torus (`StepTheorem`). The number `b` is the quotient `b / C₁₈` of the core. -/
+def SmallFieldStepAt {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L)
+    (ρ : RefNumbers) (ν : SettingNumbers) (F : ActNums) (rM cA CA a₆ b C₁₈ aV0 aV1 B₃ εBF cΓ cs : ℝ) (q : ℕ)
+    (κ γ Br : ℝ) (mM : ℕ) : Prop :=
+  ∀ α₀ α₁ E₀ cloc : ℝ,
+    α₁ = stepα₁ (gamF CA R₀.L ((R₀.L : ℝ) ^ mM) F.cGam' γ (cs * min γ cΓ / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ))) a₆ b →
+    α₀ = stepα₀ α₁ C₁₈ ((R₀.L : ℝ) ^ mM) Br → E₀ = stepE₀ F (Module.finrank ℝ (VR hG)) R₀.L mM κ →
+    cloc = cs * min α₀ (min γ cΓ) / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ) →
+  ∃ C₁₀ εf₀ : ℝ, 0 < C₁₀ ∧ 0 < εf₀ ∧ ∀ εf : ℝ, 0 < εf → εf ≤ εf₀ → ∀ k n : ℕ,
+  ∃ (𝔫 : FluctNums) (𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀), 𝔫.γ = γ ∧ 𝔫.εf = εf ∧
+    𝔫.F = F ∧ 𝔫.rM = rM ∧ 𝔫.cA = cA ∧ 𝔫.C₁₀ = C₁₀ ∧ 𝔫.q = q ∧
+    (∀ {𝒢 : StepGeometry hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM} {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀}
+      (X : FluctStep 𝔫 𝒢 𝒞), X.SpaceRadii Br α₀ α₁ ∧ ∀ {B : ℝ} (hB : 1 ≤ B), X.E₀new B hB = E₀) ∧
+    (∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM) (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀),
+      IsInner 𝒢.S n 𝒢.Λ → 𝒢.bs = bStarΛ 𝒢.S n 𝒢.Λ → ∀ cut : StepCut (Bd 𝒢.S n) 𝔫.εf,
+      c11n cA E₀ κ R₀.L ((R₀.L : ℝ) ^ mM) C₁₀ q * εf ≤ PolymerGrid.c7 * Real.exp (-3 * (11 / 10 * κ)) →
+      Real.exp (-(εf / 𝒞.g) ^ (2 : ℕ) / c11n cA E₀ κ R₀.L ((R₀.L : ℝ) ^ mM) C₁₀ q) ≤ εf →
+      ∃ X : FluctStep 𝔫 𝒢 𝒞, X.cut = cut) ∧
+    ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM) (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀)
+      (X : FluctStep 𝔫 𝒢 𝒞), 𝒢.IsTorus → 𝒢.Q.Br = Br → 𝒢.D.ε₁ = 0 → (∃ χ₀ : ℝ → ℝ, ∀ b, X.cut.χ b = χ₀) →
+      StepTheorem X 𝒱
+
+/-- **`thm:small-field-step` with the three conditions on the block size** (BALABAN_CORE.tex, the proof of the theorem,
+"The numbers": the number `M''(κ, B_r)`): `small_field_step` for settings of `thm:fluctuation-integral` with a threshold
+function `Θ` of the block size with a property `Φ` (`FluctStepsExist`), in which the threshold `m₀` of the block size is
+replaced by its conditions: (a) `Θ κ γ ≤ M` (the condition `M ≥ M'(κ)`); (b) `M ≥ M_*(2¹⁰ κ)` and
+`C₂₀ e^{-δ₆ M / 2} ≤ ᾱ₀` (`step_numbers`); and `m_M ≥ m₃` (`m₃ = m_c + R_c`, a condition of the Lean proof), for numbers
+`C₂₀`, `δ₆`, `m₃` chosen with the other numbers before `R_W`. The bound `γ₀` of the numbers `γ` is at most `1`. -/
+theorem small_field_step_of_fluctStepsExist (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hsimple : SimpleLie hG) (R₀ : SeqDom)
     (h49 : 49 ≤ R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (hh : 1 ≤ hS R₀)
-    (hPG : GridGood G hG hGc hconn (hS R₀) hh P₀) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a₆) (hρC : 0 < ρ.C₂₀)
-    (hρδ : 0 < ρ.δ₆) (hρt : 0 < ρ.Ct) (hρs : 1 ≤ ρ.Cs)
-    (hPol : Cover.PolarisationProperty G hG R₀ P₀ ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct)
-    (βd : ℝ) (hβ0 : 0 < βd) (hβb : βd ≤ P₀.βb) (cJ : ℝ) (hcJ : 0 < cJ) :
-    ∃ (F : ActNums) (rM cA CA : ℝ) (a₆ b C₁₈ aV0 aV1 B₃ εBF : ℝ) (RW₀ : ℕ),
+    (hPG : GridGood G hG hGc hconn (hS R₀) hh P₀) (ρ : RefNumbers) (βd : ℝ) (hβb : βd ≤ P₀.βb) (cJ : ℝ) (hcJ : 0 < cJ)
+    {Φ : (ℝ → ℝ → ℝ) → Prop} (hFS : ∀ c : ℝ, 0 < c → FluctStepsExist G hG R₀ P₀ ρ βd c Φ) :
+    ∃ (F : ActNums) (rM cA CA : ℝ) (a₆ b C₁₈ aV0 aV1 B₃ εBF C₂₀ δ₆ : ℝ) (RW₀ m₃ : ℕ),
       0 < rM ∧ 0 < F.cGam' ∧ F.cGam ≤ cJ ∧ 0 < cA ∧ 0 ≤ CA ∧ 0 < a₆ ∧ 0 < b ∧ 0 < C₁₈ ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧ 0 < εBF ∧
-      StepDataExist hG R₀.L aV0 aV1 B₃ εBF ∧
+      0 < C₂₀ ∧ 0 < δ₆ ∧ StepDataExist hG R₀.L aV0 aV1 B₃ εBF ∧
     ∀ RW : ℕ, RW₀ ≤ RW → ∃ mw₀ : ℕ, ∀ mw : ℕ, mw₀ ≤ mw →
-    ∃ δ₁ crl cΓ cs γ₀ : ℝ, 0 < δ₁ ∧ 0 < crl ∧ 0 < cΓ ∧ 0 < cs ∧ 0 < γ₀ ∧
+    ∃ δ₁ crl cΓ cs γ₀ : ℝ, 0 < δ₁ ∧ 0 < crl ∧ 0 < cΓ ∧ 0 < cs ∧ 0 < γ₀ ∧ γ₀ ≤ 1 ∧
     ∀ ν : SettingNumbers, ν.βd = βd → ν.block.L = R₀.L → ν.RW = RW → ν.mw = mw → ν.block.rates.δM ≤ δ₁ →
       P₀.ϱ ≤ ν.layer.ϱb →
-    ∃ q : ℕ, ∀ κ : ℝ, kappaL ≤ κ → ∀ γ : ℝ, 0 < γ → γ ≤ γ₀ → γ ≤ crl * Real.exp (-128 * (2 ^ (10 : ℕ) * κ)) →
-    ∀ Br : ℝ, 1 ≤ Br → ∃ m₀ : ℕ, ∀ mM : ℕ, m₀ ≤ mM →
-    ∀ α₀ α₁ E₀ cloc : ℝ,
-      α₁ = stepα₁ (gamF CA R₀.L ((R₀.L : ℝ) ^ mM) F.cGam' γ (cs * min γ cΓ / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ))) a₆ b →
-      α₀ = stepα₀ α₁ C₁₈ ((R₀.L : ℝ) ^ mM) Br → E₀ = stepE₀ F (Module.finrank ℝ (VR hG)) R₀.L mM κ →
-      cloc = cs * min α₀ (min γ cΓ) / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ) →
-    ∃ C₁₀ εf₀ : ℝ, 0 < C₁₀ ∧ 0 < εf₀ ∧ ∀ εf : ℝ, 0 < εf → εf ≤ εf₀ → ∀ k n : ℕ,
-    ∃ (𝔫 : FluctNums) (𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀), 𝔫.γ = γ ∧ 𝔫.εf = εf ∧
-      𝔫.F = F ∧ 𝔫.rM = rM ∧ 𝔫.cA = cA ∧ 𝔫.C₁₀ = C₁₀ ∧ 𝔫.q = q ∧
-      (∀ {𝒢 : StepGeometry hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM} {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀}
-        (X : FluctStep 𝔫 𝒢 𝒞), X.SpaceRadii Br α₀ α₁ ∧ ∀ {B : ℝ} (hB : 1 ≤ B), X.E₀new B hB = E₀) ∧
-      (∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM) (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀),
-        IsInner 𝒢.S n 𝒢.Λ → 𝒢.bs = bStarΛ 𝒢.S n 𝒢.Λ → ∀ cut : StepCut (Bd 𝒢.S n) 𝔫.εf,
-        c11n cA E₀ κ R₀.L ((R₀.L : ℝ) ^ mM) C₁₀ q * εf ≤ PolymerGrid.c7 * Real.exp (-3 * (11 / 10 * κ)) →
-        Real.exp (-(εf / 𝒞.g) ^ (2 : ℕ) / c11n cA E₀ κ R₀.L ((R₀.L : ℝ) ^ mM) C₁₀ q) ≤ εf →
-        ∃ X : FluctStep 𝔫 𝒢 𝒞, X.cut = cut) ∧
-      ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM) (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀)
-        (X : FluctStep 𝔫 𝒢 𝒞), 𝒢.IsTorus → 𝒢.Q.Br = Br → 𝒢.D.ε₁ = 0 → (∃ χ₀ : ℝ → ℝ, ∀ b, X.cut.χ b = χ₀) →
-        StepTheorem X 𝒱 := by
+    ∃ (q : ℕ) (Θ : ℝ → ℝ → ℝ), Φ Θ ∧
+    ∀ κ : ℝ, kappaL ≤ κ → ∀ γ : ℝ, 0 < γ → γ ≤ γ₀ → γ ≤ crl * Real.exp (-128 * (2 ^ (10 : ℕ) * κ)) →
+    ∀ Br : ℝ, 1 ≤ Br → ∀ mM : ℕ, Θ κ γ ≤ (R₀.L : ℝ) ^ mM → (ν.block.Mstar (2 ^ 10 * κ) : ℝ) ≤ (R₀.L : ℝ) ^ mM →
+      C₂₀ * Real.exp (-(δ₆ / 2) * (R₀.L : ℝ) ^ mM) ≤ stepα₀ (stepα₁ (gamF CA R₀.L ((R₀.L : ℝ) ^ mM) F.cGam' γ
+        (cs * min γ cΓ / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ))) a₆ b) C₁₈ ((R₀.L : ℝ) ^ mM) Br → m₃ ≤ mM →
+      SmallFieldStepAt hG R₀ P₀ ρ ν F rM cA CA a₆ b C₁₈ aV0 aV1 B₃ εBF cΓ cs q κ γ Br mM := by
   have hN : 1 ≤ N := Nat.one_le_iff_ne_zero.2 (NeZero.ne N)
   have h28 : 28 ≤ R₀.L := by omega
   have hL2 : 1 < R₀.L := by omega
@@ -214,36 +221,28 @@ theorem small_field_step (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     refine ⟨min g₁ (min g₂ (min g₃ (min g₄ (min g₅ (min g₆ (min g₇ (min g₈ (Real.log (1 + rl) / 3)))))))), by positivity, ?_⟩
     simp only [min_le_iff, le_refl, true_or, or_true, and_self]
   obtain ⟨F, mF, cA, CA, Cr, rM, a₆', C₂₀, δ₆, C₁₈, bnp, aV0, aV1, B₃, εBF, RW₀, hact, hFc, hFJ, ha₆', hC₂₀, hδ₆, hC₁₈, hbnp,
-    hB₃, haV1, hεBF, hData, hrM, hrMG, H⟩ := exists_fluctStep G hG hGc hconn hsimple R₀ h49 P₀ hP₀ hh hPG
-    ρ hρ₆ hρC hρδ hρt hρs hPol βd hβ0 hβb c' hc'
+    hB₃, haV1, hεBF, hData, hrM, hrMG, H⟩ := hFS c' hc'
   obtain ⟨mc, Rc, a₆c, c₀, ac, ha₆c, hc₀, hac, H₄⟩ := H₄ hB₃ hData hrM hrMG
   have hB₃0 : 0 < B₃ := zero_lt_one.trans_le hB₃
   have ha₆ : 0 < min a₆' (min a₆c a₆β) := lt_min ha₆' (lt_min ha₆c ha₆β)
   have hb : 0 < bnp / C₁₈ := div_pos hbnp hC₁₈
   have hCA : 0 ≤ CA := (by norm_num : (0 : ℝ) ≤ 2).trans hact.2.2.1
-  refine ⟨F, rM, cA, CA, min a₆' (min a₆c a₆β), bnp / C₁₈, C₁₈, aV0, aV1, B₃, εBF, RW₀, hrM, hFc, hFJ.trans j₀,
-    hact.1, hCA, ha₆, hb, hC₁₈, haV1, hB₃, hεBF, hData,
-    fun RW hRW => ?_⟩
+  refine ⟨F, rM, cA, CA, min a₆' (min a₆c a₆β), bnp / C₁₈, C₁₈, aV0, aV1, B₃, εBF, C₂₀, δ₆, RW₀, mc + Rc, hrM, hFc,
+    hFJ.trans j₀, hact.1, hCA, ha₆, hb, hC₁₈, haV1, hB₃, hεBF, hC₂₀, hδ₆, hData, fun RW hRW => ?_⟩
   obtain ⟨mw₀, H⟩ := H RW hRW
   refine ⟨mw₀, fun mw hmw => ?_⟩
-  obtain ⟨δ₁, crl, cΓ, cs, γ₀, hδ₁, hcrl, hcΓ, hcs, hγ₀, H⟩ := H mw hmw
-  refine ⟨δ₁, crl, cΓ, cs, min γ₀ gJ, hδ₁, hcrl, hcΓ, hcs, lt_min hγ₀ hgJ, fun ν n1 n2 n3 n4 hδM hϱ => ?_⟩
-  obtain ⟨q, H⟩ := H ν n1 n2 n3 n4 hδM hϱ
-  refine ⟨q, fun κ hκ γ hγ hγ0 hγl Br hBr => ?_⟩
-  obtain ⟨M', H⟩ := H κ hκ γ hγ (hγ0.trans (min_le_left _ _)) hγl
+  obtain ⟨δ₁, crl, cΓ, cs, γ₀, hδ₁, hcrl, hcΓ, hcs, hγ₀, hγ₀1, H⟩ := H mw hmw
+  refine ⟨δ₁, crl, cΓ, cs, min γ₀ gJ, hδ₁, hcrl, hcΓ, hcs, lt_min hγ₀ hgJ, (min_le_left _ _).trans hγ₀1,
+    fun ν n1 n2 n3 n4 hδM hϱ => ?_⟩
+  obtain ⟨q, Θ, hΘ, H⟩ := H ν n1 n2 n3 n4 hδM hϱ
+  refine ⟨q, Θ, hΘ, fun κ hκ γ hγ hγ0 hγl Br hBr mM hΘM hMs hm₁ hmM₃ α₀ α₁ E₀ cloc e₁ e₀ eE ecl => ?_⟩
+  have H := H κ hκ γ hγ (hγ0.trans (min_le_left _ _)) hγl
   have hγJ : γ ≤ gJ := hγ0.trans (min_le_right _ _)
   have hm1 : 0 < min γ cΓ := lt_min hγ hcΓ
-  -- the block size
-  obtain ⟨m₁, hm₁⟩ := step_numbers (L := R₀.L) (by omega) (C₁₈ := C₁₈) hCA hFc hγ (mul_pos hcs hm1) ha₆ hb hBr hC₂₀ hδ₆
-  obtain ⟨m₂, hm₂⟩ := pow_unbounded_of_one_lt (max M' (ν.block.Mstar (2 ^ 10 * κ))) hL1
-  refine ⟨max (max m₁ m₂) (mc + Rc), fun mM hmM α₀ α₁ E₀ cloc e₁ e₀ eE ecl => ?_⟩
-  have hmM₁ : m₁ ≤ mM := (le_max_left _ _).trans ((le_max_left _ _).trans hmM)
-  have hmM₂ : m₂ ≤ mM := (le_max_right _ _).trans ((le_max_left _ _).trans hmM)
-  have hmM₃ : mc + Rc ≤ mM := (le_max_right _ _).trans hmM
   have hM1 : (1 : ℝ) ≤ (R₀.L : ℝ) ^ mM := one_le_pow₀ hL1.le
   have hM0 : (0 : ℝ) < (R₀.L : ℝ) ^ mM := zero_lt_one.trans_le hM1
   have hBr0 : 0 < Br := zero_lt_one.trans_le hBr
-  have hM2 : max M' (ν.block.Mstar (2 ^ 10 * κ)) ≤ (R₀.L : ℝ) ^ mM := hm₂.le.trans (pow_le_pow_right₀ hL1.le hmM₂)
+  have hM2 : max (Θ κ γ) (ν.block.Mstar (2 ^ 10 * κ)) ≤ (R₀.L : ℝ) ^ mM := max_le hΘM hMs
   -- the radii
   have hgF : 0 < gamF CA R₀.L ((R₀.L : ℝ) ^ mM) F.cGam' γ (cs * min γ cΓ / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ)) := by
     unfold gamF
@@ -261,7 +260,8 @@ theorem small_field_step (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le h1 hM1) hBr
   have hα₀ : 0 < α₀ := by rw [e₀]; exact div_pos hα₁ (zero_lt_one.trans_le hD1)
   have hα₀₁ : α₀ ≤ α₁ := by rw [e₀]; exact div_le_self hα₁.le hD1
-  have hα₁a : α₁ ≤ min a₆' (min a₆c a₆β) := by linarith only [hα₁6, min_le_left (min a₆' (min a₆c a₆β)) (bnp / C₁₈), hα₁]
+  have hα₁a : α₁ ≤ min a₆' (min a₆c a₆β) := by
+    linarith only [hα₁6, min_le_left (min a₆' (min a₆c a₆β)) (bnp / C₁₈), hα₁]
   have hα₁b : C₁₈ * α₁ ≤ bnp := by
     have h : α₁ ≤ bnp / C₁₈ := by linarith only [hα₁6, min_le_right (min a₆' (min a₆c a₆β)) (bnp / C₁₈), hα₁]
     exact (le_div_iff₀' hC₁₈).1 h
@@ -272,7 +272,7 @@ theorem small_field_step (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
   -- the steps
   obtain ⟨C₁₀, hC₁₀, H⟩ := H α₀ hα₀ (hα₀₁.trans (hα₁a.trans (min_le_left _ _)))
   have hMloc : ν.block.Mloc C₂₀ δ₆ κ α₀ ≤ R₀.L ^ mM := by
-    have h := hm₁ mM hmM₁
+    have h := hm₁
     rw [← e₁, ← e₀] at h
     have h2 : ν.block.LocCondition C₂₀ δ₆ κ α₀ ((ν.block.L : ℝ) ^ mM) := by
       rw [n2]; exact ⟨(le_max_right _ _).trans hM2, h⟩
@@ -374,6 +374,73 @@ theorem small_field_step (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
           hw₂ z
       rate := fun hS hε Z hZ z hz w hw =>
         (H₇ X 𝒱 (hcF.trans j₇) (hγF.trans i₇) hS hE₀ hε 𝒢.Q.one_le_Br (hrad X) Z hZ (hΛ Z) z hz w hw).trans_eq (by rw [hEnew X]) }
+
+/-- **`thm:small-field-step`, the regular terms of a step** (see the module documentation). The numbers `ρ` of the
+reference coefficients (`IsRefCoefficient`) are any numbers for which `prop:polarisation` holds; they exist by
+`Cover.polarisation_covering`. The number `c_J` bounds `c_Γ`, so that further statements on the same step which hold for
+small `c_Γ` can be used. The other numbers are chosen in the order of the core: those which depend on `L`, `G`, and
+`β_d` (and on `ρ` and `c_J`); the numbers `R_W`, `M_w`, and `ν` of the walks; `κ ≥ 2^{15}` and `γ`; `B_r`; the power
+`M = L^{m_M}` of `L`, which is large; the numbers `ᾱ₁`, `ᾱ₀`, `E₀`, `c_loc`; and `ε^f`. The functions `𝒱` are the
+potentials of `prop:localised-action`. The numbers `𝔫` of a step are the ones chosen (its radius
+`r_M` depends on `L` and `G` only, like `c_A`), its radii `ᾱ₀`, `ᾱ₁` satisfy
+`eq:fluctuation-space-radii` (`SpaceRadii`), and the bound of its family is `E₀`. Every setting with a region in the
+interior of `𝒪`, with any cut-offs, and with the two conditions on `ε^f` is a step (`FluctStep`), and for a step on the
+torus with data with `ε₁ = 0` and cut-offs `χ₀(g‖A(b)‖)` the conclusions of the theorem hold (`StepTheorem`). -/
+theorem small_field_step (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hsimple : SimpleLie hG) (R₀ : SeqDom)
+    (h49 : 49 ≤ R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (hh : 1 ≤ hS R₀)
+    (hPG : GridGood G hG hGc hconn (hS R₀) hh P₀) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a₆) (hρC : 0 < ρ.C₂₀)
+    (hρδ : 0 < ρ.δ₆) (hρt : 0 < ρ.Ct) (hρs : 1 ≤ ρ.Cs)
+    (hPol : Cover.PolarisationProperty G hG R₀ P₀ ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct)
+    (βd : ℝ) (hβ0 : 0 < βd) (hβb : βd ≤ P₀.βb) (cJ : ℝ) (hcJ : 0 < cJ) :
+    ∃ (F : ActNums) (rM cA CA : ℝ) (a₆ b C₁₈ aV0 aV1 B₃ εBF : ℝ) (RW₀ : ℕ),
+      0 < rM ∧ 0 < F.cGam' ∧ F.cGam ≤ cJ ∧ 0 < cA ∧ 0 ≤ CA ∧ 0 < a₆ ∧ 0 < b ∧ 0 < C₁₈ ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧ 0 < εBF ∧
+      StepDataExist hG R₀.L aV0 aV1 B₃ εBF ∧
+    ∀ RW : ℕ, RW₀ ≤ RW → ∃ mw₀ : ℕ, ∀ mw : ℕ, mw₀ ≤ mw →
+    ∃ δ₁ crl cΓ cs γ₀ : ℝ, 0 < δ₁ ∧ 0 < crl ∧ 0 < cΓ ∧ 0 < cs ∧ 0 < γ₀ ∧
+    ∀ ν : SettingNumbers, ν.βd = βd → ν.block.L = R₀.L → ν.RW = RW → ν.mw = mw → ν.block.rates.δM ≤ δ₁ →
+      P₀.ϱ ≤ ν.layer.ϱb →
+    ∃ q : ℕ, ∀ κ : ℝ, kappaL ≤ κ → ∀ γ : ℝ, 0 < γ → γ ≤ γ₀ → γ ≤ crl * Real.exp (-128 * (2 ^ (10 : ℕ) * κ)) →
+    ∀ Br : ℝ, 1 ≤ Br → ∃ m₀ : ℕ, ∀ mM : ℕ, m₀ ≤ mM →
+    ∀ α₀ α₁ E₀ cloc : ℝ,
+      α₁ = stepα₁ (gamF CA R₀.L ((R₀.L : ℝ) ^ mM) F.cGam' γ (cs * min γ cΓ / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ))) a₆ b →
+      α₀ = stepα₀ α₁ C₁₈ ((R₀.L : ℝ) ^ mM) Br → E₀ = stepE₀ F (Module.finrank ℝ (VR hG)) R₀.L mM κ →
+      cloc = cs * min α₀ (min γ cΓ) / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ) →
+    ∃ C₁₀ εf₀ : ℝ, 0 < C₁₀ ∧ 0 < εf₀ ∧ ∀ εf : ℝ, 0 < εf → εf ≤ εf₀ → ∀ k n : ℕ,
+    ∃ (𝔫 : FluctNums) (𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀), 𝔫.γ = γ ∧ 𝔫.εf = εf ∧
+      𝔫.F = F ∧ 𝔫.rM = rM ∧ 𝔫.cA = cA ∧ 𝔫.C₁₀ = C₁₀ ∧ 𝔫.q = q ∧
+      (∀ {𝒢 : StepGeometry hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM} {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀}
+        (X : FluctStep 𝔫 𝒢 𝒞), X.SpaceRadii Br α₀ α₁ ∧ ∀ {B : ℝ} (hB : 1 ≤ B), X.E₀new B hB = E₀) ∧
+      (∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM) (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀),
+        IsInner 𝒢.S n 𝒢.Λ → 𝒢.bs = bStarΛ 𝒢.S n 𝒢.Λ → ∀ cut : StepCut (Bd 𝒢.S n) 𝔫.εf,
+        c11n cA E₀ κ R₀.L ((R₀.L : ℝ) ^ mM) C₁₀ q * εf ≤ PolymerGrid.c7 * Real.exp (-3 * (11 / 10 * κ)) →
+        Real.exp (-(εf / 𝒞.g) ^ (2 : ℕ) / c11n cA E₀ κ R₀.L ((R₀.L : ℝ) ^ mM) C₁₀ q) ≤ εf →
+        ∃ X : FluctStep 𝔫 𝒢 𝒞, X.cut = cut) ∧
+      ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM) (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀)
+        (X : FluctStep 𝔫 𝒢 𝒞), 𝒢.IsTorus → 𝒢.Q.Br = Br → 𝒢.D.ε₁ = 0 → (∃ χ₀ : ℝ → ℝ, ∀ b, X.cut.χ b = χ₀) →
+        StepTheorem X 𝒱 := by
+  obtain ⟨F, rM, cA, CA, a₆, b, C₁₈, aV0, aV1, B₃, εBF, C₂₀, δ₆, RW₀, m₃, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀, h₁₁,
+    hC₂₀, hδ₆, h₁₂, H⟩ := small_field_step_of_fluctStepsExist G hG hGc hconn hsimple R₀ h49 P₀ hP₀ hh hPG ρ βd hβb cJ
+    hcJ fun c hc => fluctStepsExist G hG hGc hconn hsimple R₀ h49 P₀ hP₀ hh hPG ρ hρ₆ hρC hρδ hρt hρs
+      hPol βd hβ0 hβb c hc
+  refine ⟨F, rM, cA, CA, a₆, b, C₁₈, aV0, aV1, B₃, εBF, RW₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀, h₁₁, h₁₂,
+    fun RW hRW => ?_⟩
+  obtain ⟨mw₀, H⟩ := H RW hRW
+  refine ⟨mw₀, fun mw hmw => ?_⟩
+  obtain ⟨δ₁, crl, cΓ, cs, γ₀, d₁, d₂, d₃, d₄, d₅, -, H⟩ := H mw hmw
+  refine ⟨δ₁, crl, cΓ, cs, γ₀, d₁, d₂, d₃, d₄, d₅, fun ν n₁ n₂ n₃ n₄ hδM hϱ => ?_⟩
+  obtain ⟨q, Θ, -, H⟩ := H ν n₁ n₂ n₃ n₄ hδM hϱ
+  refine ⟨q, fun κ hκ γ hγ hγ₀ hγl Br hBr => ?_⟩
+  -- the block size: the three conditions hold for every large `m_M`
+  have hL1 : (1 : ℝ) < R₀.L := by exact_mod_cast (show 1 < R₀.L by omega)
+  obtain ⟨m₁, hm₁⟩ := step_numbers (L := R₀.L) (by omega) (C₁₈ := C₁₈) h₅ h₂ hγ (mul_pos d₄ (lt_min hγ d₃)) h₆ h₇ hBr
+    hC₂₀ hδ₆
+  obtain ⟨m₂, hm₂⟩ := pow_unbounded_of_one_lt (max (Θ κ γ) (ν.block.Mstar (2 ^ 10 * κ))) hL1
+  refine ⟨max (max m₁ m₂) m₃, fun mM hmM => ?_⟩
+  have hM : max (Θ κ γ) (ν.block.Mstar (2 ^ 10 * κ)) ≤ (R₀.L : ℝ) ^ mM :=
+    hm₂.le.trans (pow_le_pow_right₀ hL1.le ((le_max_right _ _).trans ((le_max_left _ _).trans hmM)))
+  exact H κ hκ γ hγ hγ₀ hγl Br hBr mM ((le_max_left _ _).trans hM) ((le_max_right _ _).trans hM)
+    (hm₁ mM ((le_max_left _ _).trans ((le_max_left _ _).trans hmM))) ((le_max_right _ _).trans hmM)
 
 end WalkFamilies
 end CoreLean
