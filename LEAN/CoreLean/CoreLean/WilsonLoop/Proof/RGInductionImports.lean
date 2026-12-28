@@ -9,6 +9,7 @@ public import CoreLean.WilsonLoop.Core.BodyChainTrivial
 public import CoreLean.WilsonLoop.Core.BodyDataNear
 public import CoreLean.WilsonLoop.Core.BodyDataRegular
 public import CoreLean.WilsonLoop.Core.BodyDataSecondArgument
+public import CoreLean.WilsonLoop.Core.BodyLinkData
 public import CoreLean.WilsonLoop.Core.BodySecondConfig
 public import CoreLean.WilsonLoop.Core.BoundaryFieldDecay
 public import CoreLean.WilsonLoop.Core.BoundaryFieldFirst

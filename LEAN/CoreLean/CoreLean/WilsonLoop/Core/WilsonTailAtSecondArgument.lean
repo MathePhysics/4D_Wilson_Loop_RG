@@ -176,6 +176,7 @@ theorem MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument {r : ℝ}
   exact Htail h𝔫 h𝔱 hPa hsm₁ ((labelDataSize_antitone (min_le_left δ₁ δ₂)).trans hsize.1.1) hεs
     hεs' hY h𝒵 hF hq hbα hbτ hqF hdef (ε₂ := max (C₂₉ * (C.M * ς)) (C₂₉ * s₁))
       ((by positivity : 0 ≤ C₂₉ * s₁).trans (le_max_right _ _)) (max_le hςx hsx)
-        (Hbody hA₁ hA₂ hreal hς.2.1.2 hs₁ hs₁c.2.2.1 hH₁ havg (le_max_left _ _) (le_max_right _ _))
+        ((Hbody hA₁ hA₂ hreal hς.2.1.2).2 hs₁ hs₁c.2.2.1 hH₁ havg (le_max_left _ _)
+          (le_max_right _ _))
 
 end CoreLean.WilsonLoop

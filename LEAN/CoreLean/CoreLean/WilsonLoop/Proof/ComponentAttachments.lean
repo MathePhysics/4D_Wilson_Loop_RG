@@ -472,6 +472,9 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.firstConfig_eq_centredMinimiser
   have _ := @Label.AreSmallOld.secondConfig_eq_centredMinimiser
   have _ := @Label.AreSmallOld.exists_areBodyLinksReal_one
+  -- its first two links from the hypotheses of prop:first-configuration and
+  -- prop:second-configuration
+  have _ := @Label.AreSmallOld.exists_areBodyConfigsReal_of_isSecondArgument
   -- the condition of the chain on the full configuration, from the Wilson part and at the new
   -- background
   have _ := @Label.AreSmallOld.IsWilsonTailAt.isRegularMinimiser_full

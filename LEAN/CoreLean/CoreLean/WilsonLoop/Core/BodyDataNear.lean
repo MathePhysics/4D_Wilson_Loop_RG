@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BodyDataRegular
+public import CoreLean.WilsonLoop.Core.BodyLinkData
 public import CoreLean.WilsonLoop.Core.CentredMinimiserRegular
 public import CoreLean.WilsonLoop.Core.ChainPairDomains
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
@@ -148,11 +149,11 @@ variable [NeZero N] [CompactSpace G.carrier]
 `lem:component-hypotheses`(ii), the outer bonds): there are `c > 0` and `K₁ ≥ 1`, depending on `G`,
 `r_G` and `L` only, with the following property at numbers `𝔫` for which `thm:minimiser` holds, and
 at a regular centre of `c₂` whose numbers `a^v_0`, `ρ` and `B₆ρ` are at most `c`.  Let `c₂` be
-defined at the pair and be on its support `𝖻_X^{∼1} ∩ (𝒴 ∩ W⁺)` a gauge field `F₂` with `|F₂(∂p) -
-1| ≤ α (a₀/a_i)²` for the plaquettes `p` there in the domain `i` of `outerSeq`, the outer part of
-the cut sequence, not localised, and let `𝐇₁` have values in `𝔤` and `a_n‖𝐇₁‖ ≤ t ≤ c` on the bonds
-of `𝖻_X ∖ X^{∼-2}`.  Then the data of `c₁` are outside `X^{∼-2}` within `ε` of the averages of `F₂`,
-which are regular with `ε`, for every `ε ≥ 2L²α, K₁t`.  Here `L²α`, `2L²B₃α ≤ c`. -/
+defined at the pair and be on its support `𝖻_X^{∼1} ∩ (𝒴 ∩ W⁺)` a gauge field `F₂` with plaquettes
+of the size `α` in the units of its sequence (`DomainSeq.IsRealMinimiser`), and let `𝐇₁` have values
+in `𝔤` and `a_n‖𝐇₁‖ ≤ t ≤ c` on the bonds of `𝖻_X ∖ X^{∼-2}`.
+Then the data of `c₁` are outside `X^{∼-2}` within `ε` of the averages of `F₂`, which are regular
+with `ε`, for every `ε ≥ 2L²α, K₁t`.  Here `L²α`, `2L²B₃α ≤ c`. -/
 theorem exists_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c K₁ : ℝ, 0 < c ∧ 1 ≤ K₁ ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {𝔫 : StageNumbers C G},
       𝔫.toBoundaryParams.r = r → ∀ {K : MinimiserConstants G 𝔫.toBoundaryParams.r C.L},
@@ -168,23 +169,13 @@ theorem exists_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
           ℓ.supportPlus)) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
             (h𝒳.secondLink 𝔫.toBoundaryParams hL (𝒵.chainAt (f X))) →
       0 ≤ 𝒵.chain.bound → (𝒵.chainAt (f X)).HasSmallPolydisc 𝔫.cubeTest.a₀v c →
-      ∀ {U : Config N C.size} {H₁ H₂ H₃ : Form1 N C.size},
-      (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 1)).IsCentredMinimiserDefined
-        𝔫.cubeTest.hG (ℓ.bodyDomain X 1 ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩
-          ℓ.supportPlus)) 𝔫.cubeTest.a₀v (h𝒳.secondLink 𝔫.toBoundaryParams hL (𝒵.chainAt (f X)))
-            (outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].linkData (ℓ.pairCutData P.toOperationParams 𝒳
-              (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃).cutReference U) H₂
-                (h𝒳.firstConfig 𝔫.toBoundaryParams hL ℓ.supportPlus (ℓ.bodyDomain X 2)
-                  (𝒵.chainAt (f X)) (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃))) →
-      ∀ {F₂ : GField G C.size},
-      EqOnBondsIn (ℓ.bodyDomain X 1 ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus))
-        (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus (ℓ.bodyDomain X 1) (ℓ.bodyDomain X 2)
-          (𝒵.chainAt (f X)) (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃)) F₂.toConfig →
-      ∀ {α : ℝ}, 0 ≤ α → (C.L : ℝ) ^ 2 * α ≤ c → 2 * ((C.L : ℝ) ^ 2 * α) ≤ 𝔫.cubeTest.a₁v →
+      ∀ {U : Config N C.size} {H₁ H₂ H₃ : Form1 N C.size} {F₂ : GField G C.size} {α : ℝ},
+      (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 1)).IsRealMinimiser 𝔫.cubeTest.hG
+        (ℓ.bodyDomain X 1 ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus))
+          𝔫.cubeTest.a₀v (h𝒳.secondLink 𝔫.toBoundaryParams hL (𝒵.chainAt (f X)))
+            (h𝒳.bodySecondData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃) F₂ α →
+      0 ≤ α → (C.L : ℝ) ^ 2 * α ≤ c → 2 * ((C.L : ℝ) ^ 2 * α) ≤ 𝔫.cubeTest.a₁v →
       K.B₃ * (2 * ((C.L : ℝ) ^ 2 * α)) ≤ c →
-      (∀ i ≤ n, ∀ p ∈ plaquettesIn ((ℓ.bodyDomain X 1 ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩
-        ℓ.supportPlus)) ∩ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].Ω i),
-          (plaqDev F₂ p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2) →
       ∀ {t : ℝ}, 0 ≤ t → t ≤ c →
       (∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2),
         H₁ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₁ b.1 b.2‖ ≤ t) →
@@ -203,8 +194,8 @@ theorem exists_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     DomainSeq.IsRegularCentre.exists_regular_of_centredMinimiser_eq (N := N) hr hG L
   refine ⟨min (min c₁ c₂) (regAvgSmallConst G r L), K₁,
     lt_min (lt_min hc₁ hc₂) (regAvgSmallConst_pos G hr.pos hL₀), hK₁, ?_⟩
-  intro C hCL 𝔫 hrr K h𝔟 hK n ℓ P 𝒳 h𝒳 hL X hX R s 𝒵 f hZ hB₆ hpoly U H₁ H₂ H₃ hdef F₂ hF₂ α
-    hα hαc hαa hαB hp t ht htc hH₁ A hA ε hεα hεt
+  intro C hCL 𝔫 hrr K h𝔟 hK n ℓ P 𝒳 h𝒳 hL X hX R s 𝒵 f hZ hB₆ hpoly U H₁ H₂ H₃ F₂ α ⟨hdef, hF₂, hp⟩
+    hα hαc hαa hαB t ht htc hH₁ A hA ε hεα hεt
   subst hCL hrr
   have ha₀ := hpoly.a₀v_le
   have hρ : 𝒵.chain.radius ≤ _ := hpoly.radius_le
@@ -221,8 +212,7 @@ theorem exists_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     chainOuterSeq_Ω_succ _ _
   -- the second configuration is regular, and its averages are its data
   obtain ⟨-, hV, hreg⟩ := Hreg rfl hmT H.toMinimiserUniquenessHyp H.hasCollar ha₀.1.2 hempty hZ hB₆
-    hρ.1.2 hBρ.1.2 hdef hF₂ hα hαc.1.2 hαa fun i hi p hpi ↦ hp i hi p (plaquettesIn_mono
-      (inter_subset_inter subset_rfl (DomainSeq.localisedSeq_Ω_subset i)) hpi)
+    hρ.1.2 hBρ.1.2 hdef hF₂ hα hαc.1.2 hαa fun i hi ↦ hp i (hi.trans ℓ.ord_le)
   set T := ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2 with hT
   have hTW := h𝒳.bodyDomain_sdiff_subset_secondSupport hX (Nat.zero_le 1) (by norm_num)
   have hTΩ := (h𝒳.isBodySeq_outerSeqOn hX 𝔫.toBoundaryParams hL (k := 1)
@@ -238,9 +228,10 @@ theorem exists_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     have hbT := bondCells_subset_bodyDomain_sdiff hL 𝔫.toBoundaryParams hb hbY hbℓ
     have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds
       (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
-    exact Hout rfl hmT (D := ℓ.toDomainSeq) H.two_mul_L_le ℓ.ord_le (ℓ.Ω_of_lt _ n.lt_succ_self)
-      hempty H.hasCollar (U₀ := F₂) (mul_nonneg K.B₃_nonneg (by positivity)) hαB.1.1
-      (restrict_mem_regularFields_iff F₂ |>.1 hreg).1 hTU hTℓ hTΩ hTW
+    exact Hout rfl hmT (D := ℓ.toDomainSeq) ℓ.ord_le (ℓ.Ω_of_lt _ n.lt_succ_self) hTU hTℓ
+      (U₀ := F₂) (mul_nonneg K.B₃_nonneg (by positivity)) hαB.1.1
+      (fun p hp ↦ (restrict_mem_regularFields_iff F₂ |>.1 hreg).1 n ℓ.ord_le p
+        (plaquettesIn_mono (subset_inter hTW hTΩ) hp))
       (fun d hd ↦ hF₂ d (bondsIn_mono hTW hd)) ht htc.1.1 hH₁ hi hin hbT
   choose! g hg hgn using hout
   refine ⟨Data.averages 𝔫.cubeTest.hr F₂, fun i μ y ↦ g i (μ, y),
@@ -249,9 +240,9 @@ theorem exists_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     have H₀ := h𝔟.minimiserHyp_outerSeqOn hK h𝒳 hL
       (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0))
     exact (DomainSeq.isRegularData_averages_of_mem_Ω 𝔫.cubeTest.hr H₀.two_mul_L_le
-      (fun j ↦ DomainSeq.localisedSeq_Ω_subset j) hempty'
+      (DomainSeq.localisedSeq_Ω_mono (fun _ ↦ subset_rfl) (bodyDomain_mono (Nat.zero_le 1))) hempty
       (inter_subset_inter (bodyDomain_mono (Nat.zero_le 1)) subset_rfl) H₀.hasCollar hα hαc.2
-        hp).mono hεα
+        fun i hi ↦ hp i (hi.trans ℓ.ord_le)).mono hεα
   · -- off `X^{∼-2}` the averages of `𝐔` are data of the second configuration
     obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbY
     rw [Scales.mem_bondsMeeting, not_or] at hbI
@@ -265,7 +256,7 @@ theorem exists_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     have e : A i b.1 b.2 = Data.averages 𝔫.cubeTest.hr F₂ i b.1 b.2 := by
       refine Subtype.ext ?_
       refine Eq.trans ?_ (hV i hi b (hlayer hempty hTΩ) (Scales.bondsWithin_mono hTW hbT))
-      rw [DomainSeq.linkData_of_mem hi
+      rw [bodySecondData, DomainSeq.linkData_of_mem hi
         (hlayer hempty' (hTΩ.trans (DomainSeq.localisedSeq_Ω_subset i))),
         h𝒳.pairCutData_apply_of_mem_bodyDomain_sdiff hX (Nat.zero_le 3) hbT]
       exact (hA i hi b (hlayer h𝒳.chainNewSeq_Ω_succ (hTℓ.trans ((h𝒳.Ω_subset_chainOldΩ i).trans

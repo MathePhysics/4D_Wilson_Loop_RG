@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BodyConfigMove
 public import CoreLean.WilsonLoop.Core.BodyDataNear
 public import CoreLean.WilsonLoop.Core.WilsonBodyOuterData
 
@@ -28,10 +27,6 @@ plaquettes (`DomainSeq.IsRealMinimiser`), as `prop:first-configuration` and
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.DomainSeq.IsRealMinimiser`: the minimiser about a centre is on its support a
-  gauge field with small plaquettes.
-* `CoreLean.WilsonLoop.Label.AreSmallOld.bodyFirstData`, `bodySecondData`: the data of `c₃` and of
-  `c₂`, as `bodyData` is that of `c₁`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.AreBodyCentresRegular`, `AreBodyLinksReal`: the hypotheses
   on the centres and on the links.
 
@@ -68,22 +63,7 @@ open SupportField
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-! ### Real minimisers -/
-
-/-- **The minimiser about a centre is real** (Core, `def:chain-pair`(ii) and the remark after it):
-the minimiser of the sequence `D` about the centre `Z` is defined at the complex data `V`, and on
-its support `W` it is a gauge field `F` with values in `G` and with
-`|F(∂p) - 1| ≤ α (a₀/a_i)²` for the plaquettes `p` in `W ∩ Ω_i`. -/
-structure DomainSeq.IsRealMinimiser {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-    (D : DomainSeq S e he R) (hG : G.LieInput) (W : Finset (Site S.size)) (a₀v : ℝ)
-    (Z : MinimiserCentre G S) (V : ComplexData N S) (F : GField G S.size) (α : ℝ) : Prop where
-  /-- The data lie in the polydisc of the centre. -/
-  defined : D.IsCentredMinimiserDefined hG W a₀v Z V
-  /-- On the support the minimiser is the gauge field `F`. -/
-  eq : EqOnBondsIn W (D.centredMinimiser hG W Z V) F.toConfig
-  /-- The plaquettes of `F` are small in the units of the domains. -/
-  plaqDev_le : ∀ i ≤ S.k, ∀ p ∈ plaquettesIn (W ∩ D.Ω i),
-    (plaqDev F p : ℝ) ≤ α * (S.spacing 0 / S.spacing i) ^ 2
+/-! ### Real minimisers are regular -/
 
 namespace MinimiserConstants
 
@@ -184,7 +164,7 @@ theorem exists_isRegularMinimiser_linkData {r : ℝ} (hr : G.IsLogRadius r) (hG 
 
 end MinimiserConstants
 
-/-! ### The data of the links of the body -/
+/-! ### The hypotheses on the centres and on the links -/
 
 namespace Label.AreSmallOld
 
@@ -196,41 +176,7 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
   (X : Finset (C.pi n ℓ.ord_le).Idx) (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG)
   (f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G)
-  (U : Config N C.size) (H₁ H₂ H₃ : Form1 N C.size)
-
-/-- **The data of `c₃` at a configuration `𝐔`** (Core, `def:chain-pair`(iii)): `𝖵^Λ[𝐔]` on the inner
-bonds and the averages of `𝒢(𝐇₃; 𝐔)` on the outer ones. -/
-def bodyFirstData : ComplexData N C.toScales :=
-  (h𝒳.chainNewSeq hL).linkData (ℓ.pairBoxData P.toOperationParams 𝒳
-    (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃).boxField U) H₃ U
-
-/-- **The data of `c₂` at a configuration `𝐔`** (Core, `def:chain-pair`(iv)): `𝖵^c[𝐔]` on the inner
-bonds and the averages of `𝒢(𝐇₂; c₃)` on the outer ones. -/
-def bodySecondData : ComplexData N C.toScales :=
-  outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].linkData (ℓ.pairCutData P.toOperationParams 𝒳
-    (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃).cutReference U) H₂
-      (h𝒳.firstConfig 𝔫.toBoundaryParams hL ℓ.supportPlus (ℓ.bodyDomain X 2) (𝒵.chainAt (f X))
-        (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃))
-
-/-- `c₃` is the minimiser about its centre at its data. -/
-theorem firstConfig_eq_centredMinimiser :
-    h𝒳.firstConfig 𝔫.toBoundaryParams hL ℓ.supportPlus (ℓ.bodyDomain X 2) (𝒵.chainAt (f X))
-        (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃) =
-      (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).centredMinimiser 𝔫.cubeTest.hG
-        (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
-          (h𝒳.firstLink 𝔫.toBoundaryParams hL (𝒵.chainAt (f X)))
-            (h𝒳.bodyFirstData hL 𝔫 R s 𝒵 f U H₁ H₂ H₃) :=
-  rfl
-
-/-- `c₂` is the minimiser about its centre at its data. -/
-theorem secondConfig_eq_centredMinimiser :
-    h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus (ℓ.bodyDomain X 1) (ℓ.bodyDomain X 2)
-        (𝒵.chainAt (f X)) (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃) =
-      (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 1)).centredMinimiser 𝔫.cubeTest.hG
-        (ℓ.bodyDomain X 1 ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus))
-          (h𝒳.secondLink 𝔫.toBoundaryParams hL (𝒵.chainAt (f X)))
-            (h𝒳.bodySecondData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃) :=
-  rfl
+  (H₁ H₂ H₃ : Form1 N C.size)
 
 /-- **The centres of the four configurations of the body are regular** (Core, `def:chain-pair`(ii),
 the last sentence, `def:wilson-part`), with polydiscs which are small for the number `c`: the
@@ -261,26 +207,17 @@ structure AreBodyCentresRegular (c : ℝ) : Prop where
 `def:wilson-part`, `prop:first-configuration`, `prop:second-configuration`).  At the gauge field `F`
 of the pair and at the forms `𝐇₁`, `𝐇₂`, `𝐇₃`,
 
-* `F` has small plaquettes on `𝖻_X^{∼3}`, in the units of the new sequence;
+* `F` has small plaquettes on `𝖻_X^{∼2}`, in the units of the new sequence;
 * `c₃` and `c₂` are on their supports gauge fields `F₃` and `F₂` with small plaquettes, all with the
   constant `α`;
 * `c₁` and `c₃^full` are defined;
 * the forms have values in `𝔤` and `a_n‖𝐇_i‖ ≤ h` on the bonds of the domains off `X^{∼-2}`: `𝐇₃` on
   `𝖻_X^{∼2}`, `𝐇₂` on `𝖻_X^{∼1}` and `𝐇₁` on `𝖻_X`. -/
-structure AreBodyLinksReal (F F₃ F₂ : GField G C.size) (α h : ℝ) : Prop where
+structure AreBodyLinksReal (F F₃ F₂ : GField G C.size) (α h : ℝ) : Prop
+    extends h𝒳.AreBodyConfigsReal hL 𝔫 R s X 𝒵 f F.toConfig H₁ H₂ H₃ F₃ F₂ α where
   /-- The plaquettes of the pair. -/
-  plaqDev_le : ∀ i ≤ C.k, ∀ p ∈ plaquettesIn (ℓ.bodyDomain X 3 ∩ (h𝒳.chainNewSeq hL).Ω i),
+  plaqDev_le : ∀ i ≤ C.k, ∀ p ∈ plaquettesIn (ℓ.bodyDomain X 2 ∩ (h𝒳.chainNewSeq hL).Ω i),
     (plaqDev F p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2
-  /-- The first configuration. -/
-  first : (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).IsRealMinimiser 𝔫.cubeTest.hG
-    (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v
-      (h𝒳.firstLink 𝔫.toBoundaryParams hL (𝒵.chainAt (f X)))
-        (h𝒳.bodyFirstData hL 𝔫 R s 𝒵 f F.toConfig H₁ H₂ H₃) F₃ α
-  /-- The second configuration. -/
-  second : (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 1)).IsRealMinimiser 𝔫.cubeTest.hG
-    (ℓ.bodyDomain X 1 ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus))
-      𝔫.cubeTest.a₀v (h𝒳.secondLink 𝔫.toBoundaryParams hL (𝒵.chainAt (f X)))
-        (h𝒳.bodySecondData hL 𝔫 R s X 𝒵 f F.toConfig H₁ H₂ H₃) F₂ α
   /-- The third configuration is defined. -/
   third : h𝒳.IsBodyConfigDefined hL 𝔫 R s X 𝒵 f F.toConfig H₁ H₂ H₃
   /-- The full configuration is defined. -/
@@ -440,7 +377,7 @@ theorem MinimiserConstants.exists_isRealBodyChain {r : ℝ} (hr : G.IsLogRadius 
   -- the averages of the pair are the holomorphic ones
   have havg {k : ℕ} (i) (hi : i ≤ C.k) (b)
       (hb : b ∈ (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X k)).layerBonds i hi)
-      (hbY : C.bondCells hi b ⊆ ℓ.bodyDomain X 3) :
+      (hbY : C.bondCells hi b ⊆ ℓ.bodyDomain X 2) :
       C.complexAverages F.toConfig i b.1 b.2 = Data.averages 𝔫.cubeTest.hr F i b.1 b.2 :=
     Havg rfl E₃.two_mul_L_le (DomainSeq.localisedSeq_Ω_subset) h𝒳.chainNewSeq_Ω_succ hα
       (by rw [mul_comm]; exact hαc.2.2) (fun i hi ↦ hl.plaqDev_le i (hi.trans ℓ.ord_le))
@@ -450,7 +387,7 @@ theorem MinimiserConstants.exists_isRealBodyChain {r : ℝ} (hr : G.IsLogRadius 
     obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
     exact havg n ℓ.ord_le b (DomainSeq.mem_layerBonds_of_mem_bondsWithin_Ω hempty₃
       (Scales.bondsWithin_mono hΩ₃ hb)) ((C.bondCells_subset ℓ.ord_le (hT 2) h₁ h₂).trans
-        (sdiff_subset.trans (bodyDomain_mono (by norm_num))))
+        sdiff_subset)
   -- the first two links
   obtain ⟨V₃, m₃, t₃, l₃⟩ := Hlink rfl hmT ha₀v E₂.toMinimiserUniquenessHyp E₂.hasCollar hs₁.1.1
     ℓ.ord_le hempty₂ h𝒳.chainNewSeq_Ω_succ hZ.first hZ.bound_nonneg hs₂.1.1 hs₃.1.1 hl.first hα
@@ -483,22 +420,25 @@ theorem MinimiserConstants.exists_isRealBodyChain {r : ℝ} (hr : G.IsLogRadius 
     fun i hi hin b hb hbT ↦ ?_, fun i hi hin b hb hbT ↦ ?_, fun i hi hin b hb hbT ↦ ?_⟩⟩
   · obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbW
     exact havg i hi b hb ((E₂.containsLayerBlocks i hi b hb h₁ h₂).trans
-      (inter_subset_left.trans (bodyDomain_mono (by norm_num))))
+      inter_subset_left)
   · -- the first link starts from the pair
-    exact Hout rfl hmT E₃.two_mul_L_le ℓ.ord_le h𝒳.chainNewSeq_Ω_succ hempty₃ E₃.hasCollar hα hα₃
-      (fun i hi p hp ↦ hl.plaqDev_le i hi p (plaquettesIn_mono (inter_subset_inter inter_subset_left
-        (DomainSeq.localisedSeq_Ω_subset i)) hp)) (hT 2) hnew hΩ₃ (hWnew (by norm_num) le_rfl)
+    exact Hout rfl hmT ℓ.ord_le h𝒳.chainNewSeq_Ω_succ (hT 2) hnew hα hα₃
+      (fun p hp ↦ hl.plaqDev_le n ℓ.ord_le p
+        (plaquettesIn_mono (subset_inter sdiff_subset hnew) hp))
       (fun _ _ ↦ rfl) hh hhc.2.1 hl.form₃ hin hbT (l₃ i hi hin b hb hbT)
   · -- the second link starts from the first configuration
-    exact Hout rfl hmT E₂.two_mul_L_le ℓ.ord_le hcut' hempty₂ E₂.hasCollar hα hα₃
-      hl.first.plaqDev_le (hT 1) hcut hΩ₂ (hWnew one_le_two (by norm_num))
+    exact Hout rfl hmT ℓ.ord_le hcut' (hT 1) hcut hα hα₃
+      (fun p hp ↦ hl.first.plaqDev_le n ℓ.ord_le p
+        (plaquettesIn_mono (subset_inter (hWnew one_le_two (by norm_num)) hΩ₂) hp))
       (hl.first.eq.mono (hWnew one_le_two (by norm_num))) hh hhc.2.1 hl.form₂ hin hbT
       (l₂ i hi hin b hb hbT)
   · -- the third link starts from the second configuration
-    exact Hout rfl hmT E₁.two_mul_L_le ℓ.ord_le (ℓ.Ω_of_lt _ n.lt_succ_self) hempty₁ E₁.hasCollar hα
-      hα₃ hl.second.plaqDev_le (hT 0) ((h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)) hΩ₁
-      (hWout (Nat.zero_le 1)) (hl.second.eq.mono (hWout (Nat.zero_le 1)))
-      hh hhc.2.1 hl.form₁ hin hbT (l₁ i hi b hb hbT)
+    exact Hout rfl hmT ℓ.ord_le (ℓ.Ω_of_lt _ n.lt_succ_self) (hT 0)
+      ((h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)) hα hα₃
+      (fun p hp ↦ hl.second.plaqDev_le n ℓ.ord_le p
+        (plaquettesIn_mono (subset_inter (hWout (Nat.zero_le 1)) hΩ₁) hp))
+      (hl.second.eq.mono (hWout (Nat.zero_le 1))) hh hhc.2.1 hl.form₁ hin hbT
+      (l₁ i hi b hb hbT)
 
 /-- **The terms of the cubes outside the inner part of a component, at a real pair** (Core,
 `prop:lumped-real`, the bound of `ω'_T` in its proof): the theorem
