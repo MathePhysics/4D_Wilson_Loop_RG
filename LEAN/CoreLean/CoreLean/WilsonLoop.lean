@@ -1980,6 +1980,7 @@ public import CoreLean.WilsonLoop.Core.RetainedVariationalData
 public import CoreLean.WilsonLoop.Core.RotatedFamilies
 public import CoreLean.WilsonLoop.Core.RotatedPair
 public import CoreLean.WilsonLoop.Core.RotationTwist
+public import CoreLean.WilsonLoop.Core.RunWidths
 public import CoreLean.WilsonLoop.Core.SFCovBridge
 public import CoreLean.WilsonLoop.Core.SFOneLayerFibreAPI
 public import CoreLean.WilsonLoop.Core.ScaleSite
