@@ -29,7 +29,7 @@ difference is a parameter here.  It enters the bound linearly, without the expon
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_norm_wilsonBodyOuter_sub_le`: the difference of the
   two actions with one coupling.
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_norm_wilsonBodyOuter_le`: the bound of `ω'_T` at a
-  real pair.
+  real pair, with the count of the sites; `exists_norm_wilsonBodyOuter_le_pow` has `(500 M R_n)⁴`.
 
 ## Implementation notes
 
@@ -491,17 +491,26 @@ lie outside `X`, `Y^∼ ⊆ 𝖻_X`, and let `w` be a weight with values in `[0,
 Then
 
 `|-A(g''(·)⁻² w, c₁) + g_n⁻² A(w, c₃^full)| ≤
-  A g_n⁻² (500 M R_n)⁴ (a_⋆² e^{-δ₂MR_n/8} + a_⋆ b_out) + 3 β (500 M R_n)⁴ t₁²`,
+  A g_n⁻² 𝒩 (a_⋆² e^{-δ₂MR_n/8} + a_⋆ b_out) + 3 β 𝒩 t₁²`,
 
-`β` a bound of the last decrement of `g⁻²` and `t₁ (a₀/a_n)²` one of the plaquettes of `c₁`.
+where `𝒩 = ∑_{x ∈ Y} (a₀/a_n)⁴` counts the sites of `Y` in units of `a_n`, `β` is a bound of the
+last decrement of `g⁻²` and `t₁ (a₀/a_n)²` one of the plaquettes of `c₁`.  The Core has a bound `t`
+of these plaquettes on the whole body, so that `t₁ = t` there.  Here `t₁` is a number of its own,
+because `IsWilsonTailAt.body_plaq` bounds the plaquettes in `X^∼` only.
 
 The number `b_out` bounds the difference of the data of `c₁` and the averages of `c₃^full` on the
 outer bonds, those of the layers `i < n` of the sequence localised to `𝖻_X`.  The Core refers for
 `ω'_T` to the bracket (4) of `lem:wilson-tail` and has no term with `b_out`, but the cubes of (K4)
-are at the distance `M a_n` of these bonds only (issue #339).  That `b_out` is small is not proved
-here: it is to come from the decay of the fields `𝐇_i` of the chain away from the treated
-components, in the proof of `lem:kept-anchors`(i), and the rate of `ω'_T` in `M R_n` is then the
-smaller one of `δ₂ / 8` and that of these fields. -/
+are at the distance `M a_n` of these bonds only (issue #339).  The bound of `b_out` has two inputs:
+`lem:two-averages` on the body cut at `X^{∼-2}`, which gives a multiple of `a_⋆ e^{-δ₂MR_n/8}` and
+of the changes of the averages at the outer bonds by the links of the chain, and for these changes
+the decay `N(𝐇_i; z) ≤ K_𝐇 e^{-½δ₅ d(z,𝒵)}` of the fields of the chain away from the treated
+components, from the proof of `lem:kept-anchors`(i).  With them the rate of `ω'_T` in `M R_n` is
+`min(⅛δ₂, ½δ₅)`, where the Core has `⅛δ₂`.
+
+The threshold of `lem:two-minimisers`(ii) on `b_out` is in `IsWilsonTailNumbers`, which is taken at
+the number `b_out`.  So a proof which uses the bounds of the other terms of the Wilson tail, at the
+number `b` of `IsWilsonTailAt`, needs it at both `b` and `b_out`. -/
 theorem exists_norm_wilsonBodyOuter_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
     {L : ℕ} (K : MinimiserConstants G r L) :
     ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
@@ -528,9 +537,9 @@ theorem exists_norm_wilsonBodyOuter_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
         (plaqDev c₁ p : ℝ) ≤ t₁ * (C.spacing 0 / C.spacing n) ^ 2) →
       ‖-plaquetteAction (fun p ↦ invCouplingSq g φ n p.1 * w p) body +
           ((g n ^ 2)⁻¹ : ℝ) * plaquetteAction w full‖ ≤
-        A * ((g n ^ 2)⁻¹ * (500 * (C.M * C.R n : ℝ)) ^ 4 *
+        A * ((g n ^ 2)⁻¹ * (∑ _x ∈ Y, (C.spacing 0 / C.spacing n) ^ 4) *
           (aStar ^ 2 * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) + aStar * bOut)) +
-        3 * β * (500 * (C.M * C.R n : ℝ)) ^ 4 * t₁ ^ 2 := by
+        3 * β * (∑ _x ∈ Y, (C.spacing 0 / C.spacing n) ^ 4) * t₁ ^ 2 := by
   classical
   obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonBodyOuter_sub_le hr hG K
   refine ⟨Cs, hCs, cs, hcs, fun Q ↦ ?_⟩
@@ -552,7 +561,6 @@ theorem exists_norm_wilsonBodyOuter_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
   obtain ⟨_, ax₁⟩ := h.body_ax
   obtain ⟨_, ax₃⟩ := h.full_ax
   have hYB : Y ⊆ ℓ.bodyDomain X 0 := (CubeGrid.subset_enlargeSites _ _ _).trans hY
-  have hcount := hX.sum_spacing_pow_le_of_subset_bodyDomain hYB
   have hcorner {p : Site C.size × Fin 4 × Fin 4} (hp : p.2.1 < p.2.2) (hne : w p ≠ 0)
       {z : Site C.size} (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) :=
     mem_minimalDomain_bodyDomain_and_le_dinf 𝔟 hL hY hYX hp (hw p hp hne).1 hz
@@ -582,20 +590,63 @@ theorem exists_norm_wilsonBodyOuter_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
     ring
   rw [hsplit]
   refine (norm_sub_le _ _).trans (add_le_add ?_ ?_)
-  · refine (H 𝔟 hS.isMinimalOrbit hcomp hnum hbOut h𝒳 h.mem h.outerData.regular_left
+  · exact (H 𝔟 hS.isMinimalOrbit hcomp hnum hbOut h𝒳 h.mem h.outerData.regular_left
       h.outerData.regular_right (fun c hc ↦
         have hc := hX.mem_layerBonds_of_mem_bodyDomain_sdiff hc
         h.body_top hL c hc.1 hc.2.1 hc.2.2) m₃ m₁ ax₃ ax₁ hout (w := w) (E := Y)
       (fun p hp hne ↦ ⟨(hw p hp hne).1, (hw p hp hne).2.1, fun z hz ↦ hcorner hp hne hz⟩)
-      (g n)).trans ?_
-    gcongr
+      (g n))
   · refine (norm_plaquetteAction_coupling_le_of_forall (E := Y) (t := t₁) hβ₀ (fun x hx ↦
       (abs_invCouplingSq_sub_le_of_mem_Ω hsep hφ (hX.mem_Ω_of_mem_bodyDomain_of_notMem
         (Nat.zero_le 3) (hYB hx) (disjoint_left.1 hYX hx))).trans hβ) (fun _ ↦ n) w c₁
-      fun p hp hne ↦ ?_).trans ?_
-    · obtain ⟨h₁, ⟨h₂, h₃⟩, h₄⟩ := hw p hp hne
-      exact ⟨h₁, by rwa [abs_of_nonneg h₂], h₄⟩
-    · gcongr
+      fun p hp hne ↦ ?_).trans_eq (by ring)
+    obtain ⟨h₁, ⟨h₂, h₃⟩, h₄⟩ := hw p hp hne
+    exact ⟨h₁, by rwa [abs_of_nonneg h₂], h₄⟩
+
+/-- **The terms of the cubes outside the inner part of a component, in powers of `M R_n`** (Core,
+`prop:lumped-real`): the bound of `exists_norm_wilsonBodyOuter_le` with the count of the sites of
+the whole body, `𝒩 ≤ (500 M R_n)⁴` (`Label.IsSmallOld.sum_spacing_pow_le_of_subset_bodyDomain`). -/
+theorem exists_norm_wilsonBodyOuter_le_pow [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
+    {L : ℕ} (K : MinimiserConstants G r L) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
+    ∀ {C : CubeSystem} (𝔫 : StageNumbers C G) {eMc : ℕ} {Kd : BackgroundFieldNumbers},
+      𝔫.MinimiserSetting K hr hG eMc → K.TwoMinimisersComparison hr hG eMc Kd Q →
+    ∀ {aStar bOut : ℝ}
+      (hnum : K.IsWilsonTailNumbers Q Kd C eMc 𝔫.cubeTest.M₁ Cs cs aStar bOut), 0 ≤ bOut →
+    ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+      (h𝒳 : ℓ.AreSmallOld P 𝒳) {g : ℕ → ℝ} {β : ℝ} {φ : ℕ → Site C.size → ℝ},
+      ℓ.Separated → ℓ.AreCutoffs φ → |(g (n - 1) ^ 2)⁻¹ - (g n ^ 2)⁻¹| ≤ β →
+    ∀ {X : Finset (C.pi n ℓ.ord_le).Idx} {b t t₁ : ℝ} {F c₁ c₃ c₀ U₀ Uₙ : GField G C.size}
+      {V₁ V₀ : Data G C.toScales} {V : GField G (C.cellNum n)}
+      {body full box free : Config N C.size},
+      h𝒳.IsWilsonTailAt hnum.le_L 𝔫.toBoundaryParams X aStar b t F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V
+        body full box free →
+      (∀ i (hi : i ≤ C.k), i < n →
+        ∀ c ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).layerBonds i hi,
+        c ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2) →
+        bondDeviation (V₁ i) (Data.averages 𝔫.cubeTest.hr c₃ i) c ≤ ENNReal.ofReal bOut) →
+    ∀ {Y : Finset (Site C.size)}, (C.pi n ℓ.ord_le).enlargeSites 1 Y ⊆ ℓ.bodyDomain X 0 →
+      Disjoint Y ((C.pi n ℓ.ord_le).unionSites X) →
+    ∀ {w : Site C.size × Fin 4 × Fin 4 → ℝ},
+      (∀ p, p.2.1 < p.2.2 → w p ≠ 0 → p.1 ∈ Y ∧ w p ∈ Set.Icc (0 : ℝ) 1 ∧
+        (plaqDev c₁ p : ℝ) ≤ t₁ * (C.spacing 0 / C.spacing n) ^ 2) →
+      ‖-plaquetteAction (fun p ↦ invCouplingSq g φ n p.1 * w p) body +
+          ((g n ^ 2)⁻¹ : ℝ) * plaquetteAction w full‖ ≤
+        A * ((g n ^ 2)⁻¹ * (500 * (C.M * C.R n : ℝ)) ^ 4 *
+          (aStar ^ 2 * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) + aStar * bOut)) +
+        3 * β * (500 * (C.M * C.R n : ℝ)) ^ 4 * t₁ ^ 2 := by
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonBodyOuter_le hr hG K
+  refine ⟨Cs, hCs, cs, hcs, fun Q ↦ ?_⟩
+  obtain ⟨A, hA, H⟩ := H Q
+  refine ⟨A, hA, ?_⟩
+  intro C 𝔫 eMc Kd hS hcomp a bOut hnum hbOut n ℓ P 𝒳 h𝒳 g β φ hsep hφ hβ X b t t₁
+    F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V body full box free h hout Y hY hYX w hw
+  have ha₀ := hnum.aStar_nonneg
+  have hβ₀ := (abs_nonneg _).trans hβ
+  have hcount := (h𝒳 X h.mem).sum_spacing_pow_le_of_subset_bodyDomain
+    ((CubeGrid.subset_enlargeSites _ _ _).trans hY)
+  refine (H 𝔫 hS hcomp hnum hbOut h𝒳 hsep hφ hβ h hout hY hYX hw).trans ?_
+  gcongr
 
 end MinimiserConstants
 

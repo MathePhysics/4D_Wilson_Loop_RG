@@ -906,7 +906,7 @@ theorem coreAttachments : True := by
   have _ := @Label.IsSmallOld.exists_forall_lt_scaledSiteCount
   have _ := @Label.IsSmallOld.wilsonCount_bodyDomain_le
   -- the cubes outside the inner part of a component (def:left-behind(K4)), the number ω'_T
-  have _ := @MinimiserConstants.exists_norm_wilsonBodyOuter_le
+  have _ := @MinimiserConstants.exists_norm_wilsonBodyOuter_le_pow
   -- the averages and the minimiser in the axial gauge at unitary data (def:average,
   -- thm:background-field)
   have _ := @Scales.IsAverageDefined.mem_unitaryGroup
