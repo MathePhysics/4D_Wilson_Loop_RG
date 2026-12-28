@@ -150,6 +150,15 @@ theorem coreAttachments : True := by
   have _ := @IsConstructionPair
   have _ := @scaledConstructionPairs
   have _ := @IsConstructionPair.moveField_eq_zero
+  -- The current of the base (lem:base-current(i)–(iii)) passes to smaller layers. It gives
+  -- the additional condition of a free field or a twist, with a test at equal scales.
+  have _ := @HasLayerDivergenceConditions.restrict
+  have _ := @IsConstructionPair.hasBaseCurrentConditions
+  have _ := @IsConstructionPair.hasBaseCurrentConditions_scaled
+  have _ := @mem_scaledConstructionPairs_iff_exists_baseCurrent
+  have _ := @PairOn.IsFreeFieldOrTwist.mem_constructionPairs
+  have _ := @PairOn.IsFreeFieldOrTwist.scaled_iff
+  have _ := @PairOn.IsFreeFieldOrTwist.mem_scaledConstructionPairs
   have _ := @IsConstructionPair.restrict_of_le
   have _ := @restrict_mem_scaledConstructionPairs_of_isUnion
   -- the restrictions by the step with the zero field have the explicit conditions with the radii
@@ -968,6 +977,9 @@ theorem coreAttachments : True := by
   have _ := @IsLayerPairRep.exists_isRotationSetting
   have _ := @IsRotationSetting.isConstructionPair
   have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs
+  -- For a parent in the small set, lem:base-current(ii) supplies the base current.
+  have _ := @IsRotationSetting.isConstructionPair_of_scaled
+  have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs_of_scaled
   have _ := @IsRotationSetting.isReal_gauge
   trivial
 
