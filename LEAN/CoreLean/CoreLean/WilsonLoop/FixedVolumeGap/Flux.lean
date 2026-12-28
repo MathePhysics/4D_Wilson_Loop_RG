@@ -28,12 +28,12 @@ corrections `c` supported within `D` of the marks.  Changing the lift changes `w
 coboundary, whose periods vanish (`TorusCochain.period_coboundary`).  Two such cocycles differ near
 the marks only; [FV] (`lem:correction`, fv:244–260, fv:257) asserts that on its sparse event
 (marks in bounded clusters) their difference is a coboundary, so that the class is unique there.
-The algebraic half is proved: a difference which is a sum of cocycles supported in boxes not
-wrapping around the torus does not change the periods (`TorusCochain.periods_eq_of_sub_eq_sum`,
-by the lattice Poincaré lemma `TorusCochain.exists_coboundary_eq_of_isCocycle`); the splitting of
-the difference into such cocycles on the sparse event is
-`UniversalCover.isBoxCocycleSum_sub_of_isSparse` (`sorry`), and the uniqueness of the class there
-is `UniversalCover.fluxClasses_subsingleton_of_isSparse`.  A *flux
+This is proved: for small `δ` two flux cocycles for one lift agree away from the marks
+(`UniversalCover.exists_isFluxCocycle_eq`), so that on the sparse event their difference is a sum
+of cocycles supported in boxes not wrapping around the torus
+(`UniversalCover.isBoxCocycleSum_sub_of_isSparse`), which does not change the periods
+(`TorusCochain.IsBoxCocycleSum.periods_eq`, by the lattice Poincaré lemma); the class is unique
+there (`UniversalCover.fluxClasses_subsingleton_of_isSparse`).  A *flux
 labelling* (`FluxLabelling`) is any measurable choice of a flux class where one exists, and
 arbitrary (measurable) elsewhere ("any fixed default where the local construction fails",
 fv:276); its fibres give the magnetic projections `P_{m,K}` (`FluxLabelling.projection`), the
@@ -64,7 +64,7 @@ multiplications by the indicators of the fibres.  Flux labellings exist
 
 [FV] reads `z_p` as the element of `Γ` nearest to the lifted product in a bi-invariant metric, on
 every plaquette, and makes definite choices of the corrections (orderings of `Γ` at the vertices,
-grid faces).  According to [FV] (`lem:correction`, fv:276–277: "the periods agree for all choices
+grid faces).  According to [FV] (`lem:correction`, fv:276: "the periods agree for all choices
 on the common sparse event"), its face label agrees with the flux class here on its accepted event
 `𝓔 = 1`, whose probability tends to `1` (`lem:sparse`), so that the limiting projections are the
 same; this is [FV]'s claim, recorded in the deviation ledger, not a Lean statement.  Here no choice

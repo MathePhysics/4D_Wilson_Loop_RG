@@ -264,9 +264,8 @@ theorem wlConstructionsAdmit_magneticCommutatorsVanish
   have _ := @TorusCochain.planeSum_eq_period.{0}
   have _ := @TorusCochain.period_eq_zero_of_forall_eq_zero.{0}
   -- on the sparse event two flux cocycles differ by cocycles supported in boxes, which are
-  -- coboundaries there (the lattice Poincaré lemma), so the class is unique (`lem:correction`)
-  have _ := @TorusCochain.periods_eq_of_sub_eq_sum.{0, 0}
-  -- hence on the sparse event (`lem:sparse`) the flux class is unique
+  -- coboundaries there (the lattice Poincaré lemma), so the flux class is unique there
+  -- (`lem:correction`, `lem:sparse`)
   have _ := @GaugeGroup.UniversalCover.fluxClasses_subsingleton_of_isSparse
   -- the Hilbert–Schmidt norm of the commutator, read in a Hilbert basis, is the double integral
   -- `𝔼_{K,C_R} |𝟙{m(0) = m} - 𝟙{m(R/2) = m}|²` of fv:278

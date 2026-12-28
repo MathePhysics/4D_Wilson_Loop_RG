@@ -11,8 +11,8 @@ A `k`-cocycle of the periodic lattice with sides `n` which is supported in a box
 of the compactly supported cohomology of a cube below the top degree, and the second half of step
 (b) of [FV] §4 (upstream's `drafts/FINITE_VOLUME_MASS_GAP.tex`, `lem:correction`, fv:257:
 "each component of its dual two-cycle bounds a three-chain in a box").  In particular the periods
-of a `2`-cocycle supported in such boxes vanish, and two flux cocycles which differ by such
-cocycles have the same flux class (`TorusCochain.periods_eq_of_sub_eq_sum`).
+of a `2`-cocycle supported in such boxes vanish, and two flux cocycles which differ by a sum of
+such cocycles have the same flux class (`TorusCochain.IsBoxCocycleSum.periods_eq`).
 
 ## Main definitions
 
@@ -33,11 +33,11 @@ cocycles have the same flux class (`TorusCochain.periods_eq_of_sub_eq_sum`).
   in a box.
 * `CoreLean.WilsonLoop.TorusCochain.periods_eq_zero_of_isCocycle`: a `2`-cocycle supported in a box
   has zero periods.
-* `CoreLean.WilsonLoop.TorusCochain.periods_eq_of_sub_eq_sum`: two `2`-cochains which differ by a
-  sum of `2`-cocycles supported in boxes have the same periods.
 * `CoreLean.WilsonLoop.TorusCochain.IsBoxCocycleSum.exists_coboundary_eq`,
   `CoreLean.WilsonLoop.TorusCochain.IsBoxCocycleSum.periods_eq_zero`: a sum of box cocycles is a
   coboundary, and has zero periods.
+* `CoreLean.WilsonLoop.TorusCochain.IsBoxCocycleSum.periods_eq`: two `2`-cochains which differ by
+  a sum of box cocycles have the same periods.
 
 ## Implementation notes
 
@@ -469,26 +469,6 @@ theorem periods_eq_zero_of_isCocycle (hd : 2 < d) (hw : IsCocycle 2 w) (a : Toru
   rw [period, hc _ (Finset.card_pair p.2.ne)] at h
   rw [periods_apply, period, h, Pi.zero_apply]
 
-/-- **The flux class is unique on the sparse event** ([FV] §4, fv:257, fv:264, fv:276: "the
-periods agree for all choices on the common sparse event"): two `2`-cochains whose difference on
-the plaquettes is a finite sum of `2`-cocycles, each supported in a box which does not wrap around
-the torus, have the same periods.  On [FV]'s sparse event the difference of two flux cocycles
-`z - c_b`, `z - c_b'` is such a sum, one term for each cluster of marks (`lem:correction`). -/
-theorem periods_eq_of_sub_eq_sum (hd : 2 < d) {w w' : TorusCochain A n} {ι : Type*}
-    (s : Finset ι) (v : ι → TorusCochain A n) (hv : ∀ b ∈ s, IsCocycle 2 (v b))
-    (a : ι → TorusSite n) (D : ι → Fin d → ℕ) (hD : ∀ b ∈ s, ∀ i, D b i + 1 < n i)
-    (hbox : ∀ b ∈ s, ∀ S x, S.card = 2 → v b S x ≠ 0 → IsCellInBox (a b) (D b) S x)
-    (h : ∀ S : Finset (Fin d), S.card = 2 → w S - w' S = ∑ b ∈ s, v b S) :
-    periods w = periods w' := by
-  have hsum : periods (w - w') = periods (∑ b ∈ s, v b) := by
-    ext p
-    have hp (x : TorusSite n) := congrFun (h _ (Finset.card_pair p.2.ne)) x
-    simp only [Pi.sub_apply, Finset.sum_apply] at hp
-    simp only [periods_apply, period, Pi.sub_apply, Finset.sum_apply, hp]
-  rw [← sub_eq_zero, ← map_sub, hsum, map_sum]
-  exact Finset.sum_eq_zero fun b hb ↦
-    periods_eq_zero_of_isCocycle hd (hv b hb) (a b) (hD b hb) (hbox b hb)
-
 /-- **A sum of box cocycles** in the degree `k`: on the `k`-cells, `w` is a finite sum of
 `k`-cocycles, each supported in a box `∏_i [a_i, a_i + D_i]` with `D_i + 1 < n_i`, a box which
 does not wrap around the torus.  On [FV]'s sparse event the difference of two flux cocycles is
@@ -514,12 +494,28 @@ theorem IsBoxCocycleSum.exists_coboundary_eq (hk : k < d) (h : IsBoxCocycleSum k
   rw [map_sum, Finset.sum_apply, hw S hS]
   exact Finset.sum_congr rfl fun b _ ↦ hc b S hS
 
-/-- **A sum of `2`-dimensional box cocycles has zero periods** (`d ≥ 3`). -/
+/-- **A sum of `2`-dimensional box cocycles has zero periods** (`d ≥ 3`), each term having zero
+periods (`periods_eq_zero_of_isCocycle`). -/
 theorem IsBoxCocycleSum.periods_eq_zero (hd : 2 < d) (h : IsBoxCocycleSum 2 w) :
     periods w = 0 := by
   obtain ⟨m, v, a, D, hv, hD, hbox, hw⟩ := h
-  simpa using periods_eq_of_sub_eq_sum hd (w' := 0) Finset.univ v (fun b _ ↦ hv b) a D
-    (fun b _ ↦ hD b) (fun b _ ↦ hbox b) fun S hS ↦ by simpa using hw S hS
+  have hsum : periods w = periods (∑ b, v b) := by
+    ext p
+    have hp (x : TorusSite n) := congrFun (hw _ (Finset.card_pair p.2.ne)) x
+    simp only [Finset.sum_apply] at hp
+    simp only [periods_apply, period, Finset.sum_apply, hp]
+  rw [hsum, map_sum]
+  exact Finset.sum_eq_zero fun b _ ↦
+    periods_eq_zero_of_isCocycle hd (hv b) (a b) (hD b) (hbox b)
+
+/-- **Two `2`-cochains which differ by a sum of box cocycles have the same periods** (`d ≥ 3`;
+[FV] §4, fv:257, fv:264: "parallel two-tori are homologous", and the periods do not see the
+cocycles in boxes).  On [FV]'s sparse event two flux cocycles differ by such a sum
+(`lem:correction`). -/
+theorem IsBoxCocycleSum.periods_eq (hd : 2 < d) {w' : TorusCochain A n}
+    (h : IsBoxCocycleSum 2 (w - w')) : periods w = periods w' := by
+  rw [← sub_eq_zero, ← map_sub]
+  exact h.periods_eq_zero hd
 
 end TorusCochain
 
