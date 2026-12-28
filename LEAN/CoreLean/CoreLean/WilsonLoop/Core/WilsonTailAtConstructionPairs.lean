@@ -230,7 +230,12 @@ At every order `n` of every admissible system with `ĝ_k ≤ γ₀`, for the ope
 `Y ⊇ 𝖻_X^{∼2}` with centres of the body formed with `ε = ĝ_n^{1/2}`
 (`Label.AreSmallOld.IsWilsonTailCentreAt`).  Then the hypotheses of `lem:wilson-tail` hold at the
 real pairs over `U` which satisfy `Label.AreSmallOld.IsWilsonTailArgumentAt` with the number `c`
-(`Label.AreSmallOld.HasWilsonTailAtRealPairs`). -/
+(`Label.AreSmallOld.HasWilsonTailAtRealPairs`), with `b = 0` and `t = 2L²B₃a_⋆`.
+
+The Core prints `t = 2B₃a_⋆`.  `thm:minimiser`(i) gives this constant, in the units of the layer
+`j`, for a plaquette with all its corners in `Ω_j`.  But `lem:wilson-tail` charges a plaquette to
+the layer of its base point, and another corner can lie in the layer below; this costs the factor
+`L²` (`Label.AreSmallOld.WilsonTailRegular.isWilsonTailAt`). -/
 def MinimiserConstants.IsWilsonTailBound (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (Kd : BackgroundFieldNumbers) (eMc : ℕ) (ν : FlowNumbers)
     (c₉ B₈ C₂₄ C₃ ϑ₁ aᵥ aStar c : ℝ) (a : AdmissibleConstants) (M : ℕ) (γ₀ : ℝ) : Prop :=
@@ -254,7 +259,11 @@ def MinimiserConstants.IsWilsonTailBound (K : MinimiserConstants G r L) (hr : G.
 /-- **The hypotheses of `lem:wilson-tail` at the real pairs, for `γ` small** (Core,
 `lem:component-hypotheses`(ii)), as a property of the numbers of `IsWilsonTailBound` and `c₀`: for
 every `a_⋆ ≤ c₀/2` there is `c > 0`, and for all constants `a` of an admissible system and every `M`
-there is `γ₀ > 0` with which they hold. -/
+there is `γ₀ > 0` with which they hold.
+
+The number `c` is only known to be positive, and it is chosen before `M`.  So the condition `Mς ≤ c`
+of `Label.AreSmallOld.IsWilsonTailArgumentAt` is met for small `γ` by numbers `ς` with `Mς → 0` as
+`γ → 0` at fixed `M`; for a multiple of `a_⋆` it need not hold (see the implementation notes). -/
 def MinimiserConstants.IsWilsonTailConstants (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (Kd : BackgroundFieldNumbers) (eMc : ℕ) (ν : FlowNumbers)
     (c₉ B₈ C₂₄ C₃ ϑ₁ aᵥ c₀ : ℝ) : Prop :=
@@ -264,9 +273,9 @@ def MinimiserConstants.IsWilsonTailConstants (K : MinimiserConstants G r L) (hr 
 
 /-- **`lem:component-hypotheses`(ii) for `γ` small** (Core): there is `aᵥ > 0`, which depends on
 `G`, `r_G` and `L` only, such that for given numbers of `thm:minimiser`, of
-`lem:support-moved-minimiser`, of the box, of `thm:two-minimisers` and of the two configurations
-there are `ϑ₁ > 0`, `C₃ ≥ 1` and `c₀ > 0` with which the hypotheses of `lem:wilson-tail` hold at the
-real pairs. -/
+`lem:support-moved-minimiser`, of the box, of `lem:two-minimisers`(ii) and of the two
+configurations there are `ϑ₁ > 0`, `C₃ ≥ 1` and `c₀ > 0` with which the hypotheses of
+`lem:wilson-tail` hold at the real pairs. -/
 theorem MinimiserConstants.exists_isWilsonTailConstants (hr : G.IsLogRadius r) (hG : G.LieInput)
     (hL28 : 28 ≤ L) :
     ∃ aᵥ > (0 : ℝ), ∀ {K : MinimiserConstants G r L} {Kd Kd' : BackgroundFieldNumbers} {eMc : ℕ}
@@ -326,7 +335,8 @@ theorem MinimiserConstants.exists_isWilsonTailConstants (hr : G.IsLogRadius r) (
 `ρ_{0,i} ≤ α_{0,i}`, `ρ_{1,i} ≤ α_{1,i}`.  Every real pair `q` of this set, for the new sequence and
 `Y ⊇ 𝖻_X^{∼2}`, has the gauge field `U` of the base of a formation with the conditions of the set,
 and a gauge field `F` with the values of its first entry, such that for all centres of the body
-formed at `U` with `ε = ĝ_n^{1/2}` the hypotheses hold at `F`, where the pair satisfies
+formed at `U` with `ε = ĝ_n^{1/2}` the hypotheses hold at `F`, with `b = 0` and `t = 2L²B₃a_⋆`
+(`2B₃a_⋆` in the Core, see `MinimiserConstants.IsWilsonTailBound`), where the pair satisfies
 `Label.AreSmallOld.IsWilsonTailArgumentAt`. -/
 theorem MinimiserConstants.IsWilsonTailBound.exists_hasWilsonTailAt_of_mem
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}

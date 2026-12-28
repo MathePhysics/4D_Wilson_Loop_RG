@@ -149,10 +149,10 @@ variable [NeZero N] [CompactSpace G.carrier]
 `r_G` and `L` only, with the following property at numbers `𝔫` for which `thm:minimiser` holds, and
 at a regular centre of `c₂` whose numbers `a^v_0`, `ρ` and `B₆ρ` are at most `c`.  Let `c₂` be
 defined at the pair and be on its support `𝖻_X^{∼1} ∩ (𝒴 ∩ W⁺)` a gauge field `F₂` with `|F₂(∂p) -
-1| ≤ α (a₀/a_i)²` for the plaquettes `p` there in the domain `i` of the outer part of the cut
-sequence, and let `𝐇₁` have values in `𝔤` and `a_n‖𝐇₁‖ ≤ t ≤ c` on the bonds of `𝖻_X ∖ X^{∼-2}`.
-Then the data of `c₁` are outside `X^{∼-2}` within `ε` of the averages of `F₂`, which are regular
-with `ε`, for every `ε ≥ 2L²α, K₁t`.  Here `L²α`, `2L²B₃α ≤ c`. -/
+1| ≤ α (a₀/a_i)²` for the plaquettes `p` there in the domain `i` of `outerSeq`, the outer part of
+the cut sequence, not localised, and let `𝐇₁` have values in `𝔤` and `a_n‖𝐇₁‖ ≤ t ≤ c` on the bonds
+of `𝖻_X ∖ X^{∼-2}`.  Then the data of `c₁` are outside `X^{∼-2}` within `ε` of the averages of `F₂`,
+which are regular with `ε`, for every `ε ≥ 2L²α, K₁t`.  Here `L²α`, `2L²B₃α ≤ c`. -/
 theorem exists_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c K₁ : ℝ, 0 < c ∧ 1 ≤ K₁ ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {𝔫 : StageNumbers C G},
       𝔫.toBoundaryParams.r = r → ∀ {K : MinimiserConstants G 𝔫.toBoundaryParams.r C.L},

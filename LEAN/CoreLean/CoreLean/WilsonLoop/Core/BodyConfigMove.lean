@@ -78,7 +78,8 @@ theorem bodyConfig_eq_centredMinimiser : h𝒳.bodyConfig hL 𝔫 R s X 𝒵 U f
   rfl
 
 /-- **`c₁` is defined at `𝐔` and the forms** (Core, `def:chain-pair`(ii), the last sentence): the
-functions which enter it are defined at their arguments. -/
+functions which enter it are defined at their arguments.  At the pairs of the sets `𝔈_n` the Core
+has this from `prop:membership-operation` (`lem:component-hypotheses`(i)). -/
 def IsBodyConfigDefined : Prop :=
   (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).IsCentredMinimiserDefined 𝔫.cubeTest.hG
     (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v (bodyCentre 𝒳 𝔫 X 𝒵 f)

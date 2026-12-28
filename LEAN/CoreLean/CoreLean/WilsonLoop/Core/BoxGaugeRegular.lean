@@ -36,6 +36,13 @@ data regular with `ε₁` is `e^{ia₀A}` in a gauge, where `A` is bounded with 
   the scale `n`.  A cube which is a union of cubes of `π_n` and not the whole torus in a direction
   has this property.  The gauge on the covering space is
   `exists_isCoverGauge_of_mem_regularFields`.
+* **`lem:local-reference`(ii).**  The theorem for `𝔘(α)` is in substance part (ii) of
+  `lem:local-reference`: the gauge on a cube of side at most `104 M a_n` for a field with the bounds
+  `eq:local-reference`, where `M α` is small.  It is more general in one respect, as the points near
+  `□` lie in `Ω_n` and need not lie in the layer `n`; and its conclusion has the bound of `D*D A`
+  as well.  Besides the points above on the block size and the torus it asks for more in one
+  respect: the bounds hold on a set `W ⊇ Ω₁`, where the Core has them on the neighbourhood `N` of a
+  domain `Y'`.
 
 ## Main statements
 
@@ -44,8 +51,8 @@ data regular with `ε₁` is `e^{ia₀A}` in a gauge, where `A` is bounded with 
 
 ## References
 
-* Core, `lem:box-gauge`, `eq:box-gauge`, `eq:box-gauge-holder`, `thm:minimiser`(iv),
-  `prop:landau-variants`.
+* Core, `lem:box-gauge`, `eq:box-gauge`, `eq:box-gauge-holder`, `lem:local-reference`(ii),
+  `thm:minimiser`(iv), `prop:landau-variants`.
 -/
 
 @[expose] public section
@@ -101,7 +108,8 @@ theorem exists_isCoverGauge_of_mem_regularFields (hG : G.LieInput) {L : ℕ} (hL
               ((∑ μ : Fin 4, (((x μ - z μ).natAbs : ℕ) : ℝ)) / S.L ^ j) ^ β := by
   by_cases hodd : Odd L
   swap
-  · exact ⟨0, 1, 0, one_pos, le_rfl, fun hSL ↦ absurd (hSL ▸ Scales.odd_L _) hodd⟩
+  · -- `S.L` is always odd (`Scales.odd_L`), so that the statement is empty for an even `L`
+    exact ⟨0, 1, 0, one_pos, le_rfl, fun hSL ↦ absurd (hSL ▸ Scales.odd_L _) hodd⟩
   obtain ⟨mMin, hBox⟩ := retained_landau_box_at_least (SeqDom.torus L hodd (by omega)) G hG
     G.isClosed_mats G.isConnected_carrier
   set m₁ := max mMin 1 with hm₁
@@ -261,7 +269,11 @@ which contains `Ω₁`.  Let `□` be a cube of side `q ≤ 104 M L^n` in units 
 torus by at least `L^n`, such that every site within the distance `M a_n` of `□` lies in `W` and in
 `Ω_n`.  Then every `U ∈ 𝔘_W(α)` with `M α ≤ c` has a gauge `v` on `□` with `U^v = e^{ia₀A}`, where
 `a_n‖A‖`, `a_n‖A‖ + a_n²‖∇A‖` and `a_n³‖D*D A‖` are at most `B M α` (`eq:box-gauge`), and
-`(v, A)` is a frame with the constant `B'(β) M α` for every `β` (`eq:box-gauge-holder`). -/
+`(v, A)` is a frame with the constant `B'(β) M α` for every `β` (`eq:box-gauge-holder`).
+
+This is in substance `lem:local-reference`(ii), more general in the index of the layers near `□` and
+with the bound of `D*D A`; the Core has the bounds of `U` on the neighbourhood `N` of a domain `Y'`
+in the place of a set `W ⊇ Ω₁`. -/
 theorem exists_boxGauge_of_mem_regularFields (hG : G.LieInput) {L : ℕ} (hL : 5 ≤ L) :
     ∃ (m₀ : ℕ) (c B : ℝ) (B' : ℝ → ℝ), 0 < c ∧ 0 ≤ B ∧ (∀ β, B ≤ B' β) ∧
       ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]

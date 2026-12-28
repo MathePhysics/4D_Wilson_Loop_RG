@@ -12,7 +12,8 @@ at most `104 M a_n`, with its neighbourhood in `Ω_n`, lies in a cube `□̂` of
 `j ≥ n` whose neighbourhood lies in `Ω_{j-1} ∖ Ω_{j+1}`, as `thm:minimiser`(iii), (iv) ask.  The
 Core takes `j` as the index of a layer which meets `□`, or the next one, in four cases.  Here `j` is
 the largest index with `j = n` or `Ω_j` within the distance `ρ_j` of `□`, where `ρ_j` bounds the
-distance from `□` of the neighbourhood of `□̂`; this needs no cases for `□̂`.
+distance from `□` of the neighbourhood of `□̂`; this needs no cases for `□̂`.  Upstream has the
+arithmetic of the four cases of the Core in `CoreLean.BoxGaugeArith`, which is not used here.
 
 ## Main statements
 

@@ -210,7 +210,10 @@ local notation "𝔖₂" => AreSmallOld.secondSetting hρ (StageNumbers.toBounda
   (CubeGrid.unionSites (C.pi n ℓ.ord_le) Y₂)
 
 /-- **The hypotheses of `prop:first-configuration` on the reference field hold at the new
-background** (Core), with the constant `C_Rα` for `U_n ∈ 𝔘(α)`. -/
+background** (Core), with the constant `C_Rα` for `U_n ∈ 𝔘(α)`.  Two fields of the conclusion are
+taken as given: `isRegularCentre`, that the centre of the first link is regular (`hlink`), and
+`boxField_eq`, the values of the field of the boxes (`hbox`).  At the fields of a term both hold
+(`Label.RChoice.IsChainRegularTerm.boxesBackground_eq_boxPairBackgroundAt` for the second). -/
 theorem isFirstCentre
     (H : ρ.ChainHyp 𝔫.toBoundaryParams hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (hK : K'.IsMinimalOrbit 𝔫.toBoundaryParams.hr 𝔫.toBoundaryParams.hG)
@@ -278,8 +281,11 @@ theorem isFirstCentre
 /-! ### The second configuration -/
 
 /-- **The hypotheses of `prop:second-configuration` on the reference field hold at the new
-background** (Core), where the hypothesis (b) holds, the gauges of the boxes; with the constant
-`C_Rα` for `U_n ∈ 𝔘(α)`. -/
+background** (Core), with the constant `C_Rα` for `U_n ∈ 𝔘(α)`.  Three fields of the conclusion are
+taken as given: `isRegularCentre`, that the centre of the second link is regular (`hlink`),
+`cutReference_eq`, the reference data of the boxes (`hbox`), and `exists_isBoxFrame`, the hypothesis
+(b) on the gauges of the boxes (`hframe`).  At the fields of a term the first two hold
+(`Label.RChoice.IsChainRegularTerm.reference_eq_boxPairReferenceAt` for the second). -/
 theorem isSecondCentre
     (H : ρ.ChainHyp 𝔫.toBoundaryParams hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (hK : K'.IsMinimalOrbit 𝔫.toBoundaryParams.hr 𝔫.toBoundaryParams.hG)

@@ -153,8 +153,8 @@ The Core assumes `L ≥ 28` from `sec:small-field` on, and `prop:landau-variants
 `thm:landau-gauge` and `thm:landau-operators`.
 
 As in the Core, `C_R` does not depend on `M_c`, and the proof of (i) reads no other condition on
-`M_c`.  The Core fixes `M₁` and `R₁` with `L` and `G`; here they belong to `K`, so that the three
-numbers are chosen after `K`.
+`M_c`.  The Core fixes `M₁` and `R₁` with `L` and `G`; here `M₁`, as `R₂`, belongs to `K`, and `R₁`,
+`c'₅` and `B'₂` are chosen after `K`.
 
 `sorry`: the maintainers' area, who own the proof; stated here as the interface which the
 configurations of a component use.  The Core's proof: a cube at the scale `a_j` near `Ω_j`, with the

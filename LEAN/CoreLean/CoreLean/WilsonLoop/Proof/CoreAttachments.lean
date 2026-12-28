@@ -860,6 +860,8 @@ theorem coreAttachments : True := by
   have _ := @ZeroCouplingSetting.eventually_hasBodyCentreNumbers
   -- so the conditions hold at the terms of the runs, at the centres of lem:wilson-part
   have _ := @ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns
+  -- whose condition prop:chain-regular holds at the terms at which lem:wilson-part does
+  have _ := @ParameterConstants.TubeSetting.HasWilsonPartTerms.hasChainRegularTerms
   -- in the gauge of the boxes, at `ε = ĝ_n^{1/2}`, there are at these terms centres with all the
   -- conditions of lem:component-hypotheses(ii), for small couplings
   have _ := @HasSupportMovedMinimiser.exists_isWilsonTailCentreConstants
