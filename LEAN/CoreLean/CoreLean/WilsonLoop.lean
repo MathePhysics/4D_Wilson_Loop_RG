@@ -1751,6 +1751,7 @@ public import CoreLean.WilsonLoop.Core.PlaquetteCorners
 public import CoreLean.WilsonLoop.Core.PlaquetteSites
 public import CoreLean.WilsonLoop.Core.PlaquetteSummation
 public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
+public import CoreLean.WilsonLoop.Core.PointCutoff
 public import CoreLean.WilsonLoop.Core.PointwiseVertices
 public import CoreLean.WilsonLoop.Core.Polarisation
 public import CoreLean.WilsonLoop.Core.PolarisationComp
@@ -3238,6 +3239,7 @@ public import CoreLean.WilsonLoop.GaugeGroup
 public import CoreLean.WilsonLoop.GaugeGroup.AdExp
 public import CoreLean.WilsonLoop.GaugeGroup.AdFixedVectors
 public import CoreLean.WilsonLoop.GaugeGroup.AdSchur
+public import CoreLean.WilsonLoop.GaugeGroup.AdUnitary
 public import CoreLean.WilsonLoop.GaugeGroup.AdaptedChart
 public import CoreLean.WilsonLoop.GaugeGroup.Adjoint
 public import CoreLean.WilsonLoop.GaugeGroup.CasimirOperator
