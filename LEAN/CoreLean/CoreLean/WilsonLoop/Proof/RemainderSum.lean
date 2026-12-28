@@ -57,17 +57,6 @@ namespace CoreLean.WilsonLoop
 
 /-! ### The remainder of a step -/
 
-/-- `a e^{-y} ≤ 2 δ⁻² a⁻¹` for `y ≥ δ a`. -/
-theorem mul_exp_neg_le_inv {a y δ : ℝ} (ha : 0 < a) (hδ : 0 < δ) (h : δ * a ≤ y) :
-    a * Real.exp (-y) ≤ 2 / δ ^ 2 * a⁻¹ := by
-  have h1 : (δ * a) ^ 2 / 2 ≤ Real.exp y := by
-    have := Real.quadratic_le_exp_of_nonneg (mul_pos hδ ha).le
-    have := Real.exp_le_exp.2 h
-    nlinarith [mul_pos hδ ha]
-  rw [Real.exp_neg]
-  calc a * (Real.exp y)⁻¹ ≤ a * ((δ * a) ^ 2 / 2)⁻¹ := by gcongr
-    _ = 2 / δ ^ 2 * a⁻¹ := by field_simp
-
 /-- The first line of `eq:step-remainder`, the remainder of the flat part of a step, against the
 scale `a` of the step: `y₁`, `y₂`, `y₃` are the exponents of its corner, torus and cross terms. -/
 theorem flatRemainder_le {CEK CZ Ccr δ₁ δ₂ δ₃ L P K a y₁ y₂ y₃ : ℝ} (hCEK : 0 ≤ CEK)
@@ -79,9 +68,9 @@ theorem flatRemainder_le {CEK CZ Ccr δ₁ δ₂ δ₃ L P K a y₁ y₂ y₃ : 
       (CEK + CZ + Ccr) *
         (L * (2 * (2 / δ₁ ^ 2) + 3 * (2 / δ₂ ^ 2) + 2 / δ₃ ^ 2) * (P * a⁻¹)) := by
   have ha0 : 0 < a := by linarith
-  have e₁ := mul_exp_neg_le_inv ha0 hδ₁ h₁
-  have e₂ := mul_exp_neg_le_inv ha0 hδ₂ h₂
-  have e₃ := mul_exp_neg_le_inv ha0 hδ₃ h₃
+  have e₁ := Real.mul_exp_neg_le_inv ha0 hδ₁ h₁
+  have e₂ := Real.mul_exp_neg_le_inv ha0 hδ₂ h₂
+  have e₃ := Real.mul_exp_neg_le_inv ha0 hδ₃ h₃
   have hK : P * (L * a) + K ≤ 2 * P * (L * a) := by
     nlinarith [mul_nonneg hP (sub_nonneg.2 (one_le_mul_of_one_le_of_one_le hL ha))]
   have hq : 0 ≤ L * (P * a⁻¹) := by positivity
@@ -118,9 +107,9 @@ theorem operationRemainder_le {CER CERx δ₄ δ₅ δ₆ M R e P K a y₄ y₅ 
         ((M * (2 * (2 / δ₄ ^ 2) + 2 / δ₅ ^ 2) + 2 / δ₆ ^ 2) * (P * a⁻¹)) := by
   have ha0 : 0 < a := by linarith
   have hR0 : 0 < R := by linarith
-  have e₄ := mul_exp_neg_le_inv ha0 (div_pos hδ₄ hR0) h₄
-  have e₅ := mul_exp_neg_le_inv ha0 (div_pos hδ₅ hR0) h₅
-  have e₆ := mul_exp_neg_le_inv ha0 hδ₆ h₆
+  have e₄ := Real.mul_exp_neg_le_inv ha0 (div_pos hδ₄ hR0) h₄
+  have e₅ := Real.mul_exp_neg_le_inv ha0 (div_pos hδ₅ hR0) h₅
+  have e₆ := Real.mul_exp_neg_le_inv ha0 hδ₆ h₆
   have hR2 : ∀ δ : ℝ, 2 / (δ / R) ^ 2 = R ^ 2 * (2 / δ ^ 2) := fun δ ↦ by
     rw [div_pow, div_div_eq_mul_div]
     ring
@@ -295,27 +284,6 @@ end Ensemble
 
 /-! ### The sum over the steps -/
 
-/-- `Σ_{1 ≤ j ≤ n} L^{-(m - j)} ≤ 2` for `n ≤ m` and `L ≥ 2`. -/
-theorem sum_Icc_inv_pow_sub_le {L : ℝ} (hL : 2 ≤ L) {n m : ℕ} (hn : n ≤ m) :
-    ∑ j ∈ Icc 1 n, (L ^ (m - j))⁻¹ ≤ 2 := by
-  have hL0 : 0 < L := by linarith
-  suffices h : ∑ j ∈ Icc 1 n, (L ^ (m - j))⁻¹ ≤ 2 * (L ^ (m - n))⁻¹ by
-    refine h.trans (mul_le_of_le_one_right zero_le_two ?_)
-    exact inv_le_one_of_one_le₀ (one_le_pow₀ (by linarith))
-  induction n with
-  | zero =>
-    rw [Icc_eq_empty (by norm_num), sum_empty]
-    positivity
-  | succ n ih =>
-    rw [sum_Icc_succ_top (by omega)]
-    have h1 := ih (by omega)
-    rw [show m - n = (m - (n + 1)) + 1 by omega, pow_succ, mul_inv] at h1
-    have h2 : L⁻¹ ≤ 1 / 2 := by
-      rw [one_div]
-      exact inv_anti₀ two_pos hL
-    have h3 : 0 < (L ^ (m - (n + 1)))⁻¹ := by positivity
-    nlinarith
-
 namespace DressedRunConstants
 
 variable {Λ A₁ p₀ : ℝ}
@@ -457,7 +425,7 @@ theorem exists_constBound_runBounds_le (hPC : PC.toConstructionExponents.IsStage
     _ ≤ c.remainderFactor * (A * S.tube.gbar) * (B * E.perimeterSum * 2) := by
         have := S.tube.gbar_pos
         gcongr
-        exact sum_Icc_inv_pow_sub_le hL hnj
+        exact Real.sum_Icc_inv_pow_sub_le hL hnj
     _ = _ := by ring
 
 end ParameterConstants.TubeSetting
