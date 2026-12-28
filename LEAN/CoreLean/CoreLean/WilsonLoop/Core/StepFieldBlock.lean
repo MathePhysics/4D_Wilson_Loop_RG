@@ -168,7 +168,9 @@ open Classical in
 are points of the layer `n`, the weighted sum at a point `y` of the scale `j` is at most
 `4 c₁(½, δ₅) Bi exp(-½ δ₅ R L^{m_M})^{max(0, n - j - 1)}`.  With `R L^{m_M} = 27 M` the factor is
 `ω_M = e^{-(27/2) δ₅ M}`.  This is upstream's `WalkFamilies.step_field_sum_le` with the separation
-product kept, without the bound `27 ≤ R`, and without the sign of the data. -/
+product kept, without the bound `27 ≤ R`, and without the sign of the data; it is the general form
+of upstream's `WalkFamilies.rows_decay_le`, the same sum with `g = ‖𝔟‖` and
+`Bi = ‖𝔟‖_{∞,(-1)}`, which keeps the rate as well. -/
 theorem sum_exp_neg_dB_mul_le_of_layer (hL : 2 ≤ S.L) (hRM : S.L ≤ S.R * S.L ^ S.mM) {δ₅ : ℝ}
     (hδ : 0 < δ₅) (hr : S.toContSeq.r1 (1 / 2) δ₅ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) {ι : Type*}
     [Fintype ι] (bond : ι → SequenceIndex.LBond S) (hinj : Function.Injective bond) (n : ℕ)

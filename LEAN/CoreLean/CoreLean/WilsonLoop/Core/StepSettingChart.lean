@@ -13,8 +13,9 @@ In the setting of a step of a sequence of domains (`DomainSeq.IsStepSetting`, Co
 (`LocalisationChart`) on the grid `π_n` of side `M a_n`, over the old sequence of the step regarded
 with the block size `M_w` of the walks (`StepLocalisationGrid.ofDomainSeq`), at the quadruple
 `(U_{n+1}, 0, 0, J(U_{n+1}))` of the background of the step (Core `lem:background-admissible`).
-This is the construction of `LocalisationWalkConstants.Supplies.exists_chart` for a general
-sequence of domains, without the hypothesis that the label before the step has no large fields.
+It holds for a general sequence of domains, without the hypothesis that the label before the step
+has no large fields; the chart of a step of the tests
+(`LocalisationWalkConstants.Supplies.exists_chart`) is its case.
 
 ## Main definitions
 
@@ -25,6 +26,8 @@ sequence of domains, without the hypothesis that the label before the step has n
 
 * `LocalisationWalkConstants.Supplies.exists_localisationChart`: the chart exists, for every
   selection `E` of bonds of `T^{(n)}`.
+* `StepLocalisationGrid.exp_neg_separation_le`: on the grid of a step the decay of the field from
+  layer to layer is at most `ω_M`.
 
 ## Implementation notes
 
@@ -73,6 +76,28 @@ structure LocalisationChart.AtBackground {S : Scales} {e n : ℕ} {hn : n ≤ S.
     Quad.ofPair (U.cast X.size_eq) (current (PairConcrete.aC X.T) hG (U.cast X.size_eq))
   /-- The expansions of `H`, `H₀` and `G̃` at this quadruple. -/
   expands : X.toParameterFieldData.Expands
+
+/-- **On the grid of a step the decay of the field is at most `ω_M`** (Core
+`eq:parameter-step-field`, `def:parameter-operators`(i), `def:step-setting`): on the grid of the
+walks of the old sequence of a sequence of domains with the separation `R ≥ 27`, at the block size
+`M = L^e`, the separation product of the walk sequence is `R M ≥ 27 M`
+(`StepLocalisationGrid.ofDomainSeq_separation`), so the factor `exp(-½ δ R_w M_w)` of
+`LocalisationChart.yNorm_increment_le` is at most `ω_M = e^{-(27/2) δ M}`. -/
+theorem StepLocalisationGrid.exp_neg_separation_le {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+    [NeZero R] {D : DomainSeq S e he R} {n p w : ℕ} {hn : n ≤ S.k} {hp : p + n ≤ S.mT + S.k}
+    {hw : w ≤ e} {g : StepLocalisationGrid S p hn (S.grid (p + n) hp)}
+    (hg : g = StepLocalisationGrid.ofDomainSeq D hn hw hp) (hR : 27 ≤ R) {δ : ℝ} (hδ : 0 ≤ δ) :
+    Real.exp (-(1 / 2 * δ * ((g.T.R * g.T.L ^ g.T.mM : ℕ) : ℝ))) ≤
+      Real.exp (-(27 / 2 * δ * ((S.L ^ e : ℕ) : ℝ))) := by
+  subst hg
+  have h : (27 : ℝ) * ((S.L ^ e : ℕ) : ℝ) ≤
+      (((StepLocalisationGrid.ofDomainSeq D hn hw hp).T.R * S.L ^ w : ℕ) : ℝ) := by
+    rw [StepLocalisationGrid.ofDomainSeq_separation]
+    exact_mod_cast Nat.mul_le_mul_right _ hR
+  refine Real.exp_le_exp.2 (neg_le_neg ?_)
+  change 27 / 2 * δ * ((S.L ^ e : ℕ) : ℝ) ≤
+    1 / 2 * δ * (((StepLocalisationGrid.ofDomainSeq D hn hw hp).T.R * S.L ^ w : ℕ) : ℝ)
+  nlinarith
 
 variable [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {S : Scales} {e : ℕ}
   {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {a₀v a₁v B₃ ε₁ c : ℝ}

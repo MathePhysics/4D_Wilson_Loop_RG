@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StepLocalisationChart
-public import CoreLean.WilsonLoop.Core.StepSettingWalks
+public import CoreLean.WilsonLoop.Core.StepSettingChart
 
 /-!
 # The analytic chart on the background of a step
@@ -9,11 +9,14 @@ public import CoreLean.WilsonLoop.Core.StepSettingWalks
 ## Main definitions
 
 * `LocalisationWalkConstants.threshold` controls the regularity of the step data.
-* `StepLocalisationChart.AtBackground` identifies the grid, constants, quadruple and
-  operator expansions of the chart.
+* `StepLocalisationChart.AtBackground`: the grid of the chart, with the rate, constants,
+  quadruple and operator expansions of a chart at the step background
+  (`LocalisationChart.AtBackground`).
 
 ## Main statements
 
+* `HistoryTests.BoundaryChangeStep.IsLocalisationSetting.background_eq`: at positive order the
+  background of the step is the background `U_{n+1}` of its sequence of domains.
 * `LocalisationWalkConstants.Supplies.exists_chart` constructs the analytic chart of one step.
 * `exists_analyticLocalisationChart` chooses its numbers uniformly in the step, at every walk
   exponent above a cutoff.
@@ -21,11 +24,11 @@ public import CoreLean.WilsonLoop.Core.StepSettingWalks
 ## Implementation notes
 
 At positive order the support contains the whole first domain, so the background
-of the step is the minimiser on the torus. Apply
+of the step is the minimiser on the torus, the background of the new sequence of domains. The
+chart is then that of the setting of a step (`Supplies.exists_localisationChart`), which applies
 the admissibility lemma after reblocking the new sequence at `M/L`
-(`DomainSeq.IsStepSetting.isWalkStep_reblock`). This ensures
-the strict size inequality even on the smallest allowed torus. The parameter grid
-continues to use `M`, by `Label.localisationGrid_eq`.
+(`DomainSeq.IsStepSetting.isWalkStep_reblock`). The parameter grid continues to use `M`, by
+`StepLocalisationGrid.ofDomainSeq_reblock`.
 
 ## References
 
@@ -52,6 +55,29 @@ variable {N L : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 namespace HistoryTests.BoundaryChangeStep.IsLocalisationSetting
 
+/-- **The order `M_c = L^{e_{M_c}}` of the tests is at least `L`** (Core `def:minimal-sequence`):
+`e_{M_c} ≥ e_{M₁} ≥ 2`. -/
+theorem L_le_pow_eMc {D : RetainedSmallField.BlockSizeData}
+    (h : S.IsLocalisationSetting K hr hG eMc D c κ ε₁) : C.L ≤ C.L ^ eMc := by
+  have hm₁ := K.eM₁_le_of_mul_le (h.minimiserSetting.L_eq ▸ h.minimiserSetting.R₂_mul_M₁_le)
+  have he : 1 ≤ eMc := by have := K.two_le_eM₁; omega
+  simpa only [pow_one] using Nat.pow_le_pow_right C.L_pos he
+
+/-- **At positive order the background of the step is the background `U_{n+1}` of its sequence of
+domains** (Core `def:step-setting`(iii)): the label has no large fields, so the support of the step
+is the whole torus, and the background is `stepBackgroundField` on the torus. -/
+theorem background_eq {D : RetainedSmallField.BlockSizeData}
+    (h : S.IsLocalisationSetting K hr hG eMc D c κ ε₁) (hn : 1 ≤ n) :
+    S.background = stepBackgroundField H.cubeTest.hr (ℓ.step σ S.hLR).toDomainSeq Finset.univ
+      H.cubeTest.hG H.𝔱 H.cubeTest.a₀v H.cubeTest.a₁v
+      (Data.afterStep H.cubeTest.hr n hk S.V S.Vn) := by
+  have h1 : (ℓ.step σ S.hLR).toDomainSeq.Ω 1 = Finset.univ := by
+    rw [Label.toDomainSeq_step_Ω, Function.update_of_ne (by omega), h.noLargeFields.Ω_eq_univ hn]
+  have hW : S.W.sites = Finset.univ :=
+    Finset.eq_univ_of_forall fun x ↦ S.W.Ω_one_subset (h1 ▸ Finset.mem_univ x)
+  unfold background stepMinimiser
+  rw [hW]
+
 /-- At positive order the step has the whole torus as support. Its minimiser is
 therefore regular and critical on the new sequence, with the same bound after reblocking
 (Core `def:step-setting`, `thm:minimiser`(i)–(ii)). -/
@@ -61,20 +87,11 @@ theorem regular_critical_background {D : RetainedSmallField.BlockSizeData}
     let A := (ℓ.step σ S.hLR).toDomainSeq.reblock m hm
     RegularField A.toSeqDom hG (S.background.toConfig.cast A.size_eq_N0) (K.B₃ * ε₁) ∧
     RetainedVariational.CriticalField A.toSeqDom hG (S.background.toConfig.cast A.size_eq_N0) := by
-  have h1 : (ℓ.step σ S.hLR).toDomainSeq.Ω 1 = Finset.univ := by
-    rw [Label.toDomainSeq_step_Ω, Function.update_of_ne (by omega), h.noLargeFields.Ω_eq_univ hn]
-  have hW : S.W.sites = Finset.univ :=
-    Finset.eq_univ_of_forall fun x ↦ S.W.Ω_one_subset (h1 ▸ Finset.mem_univ x)
-  have hMc : C.L ≤ C.L ^ eMc := by
-    have hm₁ := K.eM₁_le_of_mul_le (h.minimiserSetting.L_eq ▸ h.minimiserSetting.R₂_mul_M₁_le)
-    have he : 1 ≤ eMc := by have := K.two_le_eM₁; omega
-    simpa only [pow_one] using Nat.pow_le_pow_right C.L_pos he
-  have hreg := h.isStepSetting.regularField_stepBackground hMc K.B₃_nonneg
+  have hreg := h.isStepSetting.regularField_stepBackground h.L_le_pow_eMc K.B₃_nonneg
     (h.isStepSetting.le_a₁v_of_one_le K.one_le_B₃) H.𝔱
   intro A
-  unfold background stepMinimiser
-  rw [hW]
-  exact ⟨hreg, h.isStepSetting.criticalField_stepBackground hMc
+  rw [h.background_eq hn]
+  exact ⟨hreg, h.isStepSetting.criticalField_stepBackground h.L_le_pow_eMc
     (h.isStepSetting.le_a₁v_of_one_le K.one_le_B₃) H.𝔱⟩
 
 /-- Regularity of the new background after reblocking (Core `thm:minimiser`(i)). -/
@@ -136,72 +153,49 @@ theorem regularity_le_and_exists_gamma (hc : 0 < c)
 
 end LocalisationWalkConstants
 
-/-- The grid, numbers and expansions of the analytic chart needed at parameters one.
-The identities for `H`, `H₀` and `G̃` are those of Core `prop:parameter-field`(i),
-at precisely the quadruple of Core `lem:background-admissible`. -/
+/-- **A chart of a step at its background** (Core `prop:parameter-field`(i),
+`lem:background-admissible`): the rate, the constants, the quadruple
+`(U_{n+1}, 0, 0, J(U_{n+1}))` and the expansions of `H`, `H₀` and `G̃` at the step background
+(`LocalisationChart.AtBackground`), on the grid `π_n` of the old sequence at the original block
+size `M`, with the walks at `M_w`. -/
 structure StepLocalisationChart.AtBackground {e R : ℕ} {S : H.BoundaryChangeStep e R σ}
-    (D : StepLocalisationChart S hG κ)
-    (W : LocalisationWalkConstants L) : Prop where
+    (D : StepLocalisationChart S hG κ) (W : LocalisationWalkConstants L) : Prop
+    extends D.toLocalisationChart.AtBackground W S.background.toConfig where
   /-- The grid `π_n` at the original block size `M`, with walks at `M_w`. -/
   grid : ∃ hw : W.w ≤ C.eM, D.toStepLocalisationGrid = ℓ.localisationGrid σ S.hLR le_rfl hw
-  /-- The chart rate `θ = δ/4`, so `δ₅ = θ/2`. -/
-  rate : D.θ = W.δ / 4
-  /-- The radius coefficient `c₁₂` of Core `prop:parameter-field`. -/
-  radius : D.c₁₂ = W.c₁₂
-  /-- The field bound `C₁₉` of Core `eq:parameter-field`. -/
-  bound : D.C₁₉ = W.C₁₉
-  /-- The moved quadruple is `(U_{n+1}, 0, 0, J(U_{n+1}))`. -/
-  quad : Quad.move (S := D.T) D.U D.v =
-    Quad.ofPair (S.background.toConfig.cast D.size_eq)
-      (current (PairConcrete.aC D.T) hG (S.background.toConfig.cast D.size_eq))
-  /-- The expansions of `H`, `H₀` and `G̃` at this quadruple. -/
-  expands : D.toParameterFieldData.Expands
 
 /-- **The analytic chart of a positive-order step** ([WL] `sec:localisation-expansion`,
-Core `prop:parameter-field`). Its real identification with the minimiser on the
-ball of Core `prop:action-fluctuation` is a separate assertion. -/
+Core `prop:parameter-field`): the chart of a step of a sequence of domains
+(`Supplies.exists_localisationChart`) at the new sequence of the step, whose old sequence is full
+and whose background is that of the step (`IsLocalisationSetting.background_eq`). Its real
+identification with the minimiser on the ball of Core `prop:action-fluctuation` is a separate
+assertion. -/
 theorem LocalisationWalkConstants.Supplies.exists_chart [ConnectedSpace G.carrier]
     {W : LocalisationWalkConstants L} (hf : W.Supplies hG) (ha : W.AdmitsBackground hG c)
     (hc : 0 < c) (hn : 1 ≤ n)
     (h : S.IsLocalisationSetting K hr hG eMc (W.data eMc) (W.threshold c K) κ ε₁) :
     ∃ D : StepLocalisationChart S hG κ, D.AtBackground W := by
-  let A := (ℓ.step σ S.hLR).toDomainSeq.reblock (C.eM - 1) (Nat.sub_le C.eM 1)
-  let R := A.toSeqDom
   have hL := h.minimiserSetting.L_eq
   have hblock : (W.data eMc).IsBlockSize κ (L ^ C.eM) := by
     rw [← congrArg (· ^ C.eM) hL]
     exact h.isBlockSize
-  have hs : IsWalkStep L W.w 1 W.P.size.R_sf R n :=
-    h.isStepSetting.isWalkStep_reblock hL hk (W.walkBlock_mul_le hblock)
-  have hw : W.w ≤ C.eM - 1 := hs.mw_le_mM
-  let g := ℓ.localisationGrid σ S.hLR (Nat.sub_le C.eM 1) hw
-  have hprod : g.T.R * g.T.L ^ g.T.mM = 27 * L ^ C.eM := by
-    rw [← hL]
-    exact ℓ.localisationGrid_separation σ S.hLR (Nat.sub_le C.eM 1) hw
-  have hRsf : W.P.size.R_sf ≤ g.T.R := hs.le_walkR hw (retained_base_cells hw)
-  have hest := W.estimates (T := g.T) hL rfl hRsf hprod.ge h.one_le_κ₁ hblock
-  have h10 : 10 * R.L ^ R.mM < R.L ^ R.mT :=
-    (ℓ.step σ S.hLR).toDomainSeq.ten_mul_pow_lt_reblock (hL ▸ (by have := W.hL; omega))
-      (by have := C.eM₂_add_two_le; omega)
-  have hM : 12 ≤ g.T.L ^ g.T.mM := W.twelve_le_walkSeq hs hw
-  have hR : 12 * g.T.L ≤ g.T.R := W.twelve_mul_le_walkSeq_R hs hw
-  have hD : GridDirichlet g.T hM hR Set.univ := Or.inl rfl
   obtain ⟨hb, γ, hγ, hγ₀, hγc, hγb⟩ := W.regularity_le_and_exists_gamma hc h
-  let U := S.background.toConfig.cast g.size_eq
-  have hreg := h.regularField_background hn (Nat.sub_le C.eM 1)
-  obtain ⟨hu, hadm⟩ := ha hs h10 hw hM hR hD U
-    (mul_nonneg K.B₃_nonneg h.isStepSetting.nonneg) hb hreg hγb
-  have hJ := current_lieC_of_G hG g.T G.isClosed_mats G.isConnected_carrier (U := U) hreg.1
-  obtain ⟨E, hθ, hc₁₂, hC, hΦ, hexp⟩ := hf hs hw hest g.hmn
-    (zero_le_one.trans h.one_le_κ₁) hγ hγ₀ hγc hM hR hD U _ hJ hu hadm
+  have hB : max K.B₃ 0 = K.B₃ := max_eq_left K.B₃_nonneg
+  obtain ⟨hw, X, hg, hX⟩ := hf.exists_localisationChart ha h.isStepSetting hL hk h.L_le_pow_eMc
+    H.𝔱 h.one_le_κ₁ hblock (by rwa [hB]) hγ hγ₀ hγc (by rwa [hB]) (C.stepBonds hk σ.region)
+  have hg' : X.toStepLocalisationGrid = ℓ.localisationGrid σ S.hLR le_rfl hw :=
+    hg.trans (StepLocalisationGrid.ofDomainSeq_reblock _ hk.le _ le_rfl hw).symm
+  have hU : S.background.toConfig = (ℓ.step σ S.hLR).toDomainSeq.stepBackground H.cubeTest.hr
+      H.cubeTest.hG H.𝔱 H.cubeTest.a₀v H.cubeTest.a₁v
+      (Data.afterStep H.cubeTest.hr n hk S.V S.Vn) := by
+    rw [h.background_eq hn]
+    rfl
+  rw [← hU] at hX
   let D : StepLocalisationChart S hG κ := {
-    toStepLocalisationGrid := g, toParameterFieldData := E
-    full := h.noLargeFields.isFull_oldSeq σ S.hLR (Nat.sub_le C.eM 1)
-    config := congrArg Quad.U hΦ }
-  have hwM := hw.trans (Nat.sub_le C.eM 1)
-  have hg : g = ℓ.localisationGrid σ S.hLR le_rfl hwM :=
-    ℓ.localisationGrid_eq σ S.hLR (Nat.sub_le C.eM 1) hw le_rfl hwM
-  exact ⟨D, ⟨hwM, hg⟩, hθ, hc₁₂, hC, hΦ, hexp⟩
+    toLocalisationChart := X
+    full := hg' ▸ h.noLargeFields.isFull_oldSeq σ S.hLR le_rfl
+    config := congrArg Quad.U hX.quad }
+  exact ⟨D, { hX with grid := ⟨hw, hg'⟩ }⟩
 
 /-- Choose the numbers of the analytic chart at every sufficiently large walk
 exponent, in particular at the common scale of Core `lem:nearby-critical`.

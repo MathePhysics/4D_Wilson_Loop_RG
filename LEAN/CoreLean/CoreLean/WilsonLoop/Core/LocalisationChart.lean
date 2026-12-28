@@ -48,7 +48,9 @@ constraint field `𝔟 = a_n⁻¹B'` of a selection `E` of bonds of `T^{(n)}`
 Use `PFMono` before splitting a region. The component is its own reachable set, so
 `splitBy_reach` supplies the separation hypothesis of `PFConclusions`(iv).  The bound of
 `lem:step-field`(i) at a point of the scale `j` carries the factor `ω_M^{max(0, n - j - 1)} ≤ 1`,
-`ω_M = exp(-½ δ₅ R M_w)` with the separation product `R M_w` of the old sequence (`27 M` on a step);
+`ω_M = exp(-½ δ₅ R_w M_w)` with the separation product `R_w M_w` of the old sequence at the block
+size `M_w` of the walks; on a step of a sequence of domains it is `R M ≥ 27 M`, `27 M` on the steps
+of a label (`StepLocalisationGrid.exp_neg_separation_le`);
 it is used in the units `a_j` of the layer of the point, which on a full sequence are those of the
 step (`StepLocalisationChart`).  Changing units multiplies the field by `a_n`.
 
@@ -358,9 +360,12 @@ include hradius in
 /-- **The bound `eq:step-field-block` of the field** (Core `lem:step-field`(i)): at a block
 point `y` of the scale `j`, `‖𝓗°‖_y ≤ ⅕ η ω_M^{max(0, n - j - 1)}` with
 `η = 20 C₁₉ c₁(½, δ₅) e^{112κ} √N ‖B'‖` (`‖𝔟‖_{∞,(-1)} ≤ √N ‖B'‖`) and
-`ω_M = exp(-½ δ₅ R M_w)`, `R M_w` the separation product of the old sequence; on the step it is
-`27 M` (`Label.localisationGrid_separation`), and `ω_M = exp(-(27/2) δ₅ M)` is the factor of
-`eq:parameter-step-field`.  The natural-number subtraction is the `max(0, ·)`. -/
+`ω_M = exp(-½ δ₅ R_w M_w)`, `R_w M_w` the separation product of the old sequence at the block size
+`M_w` of the walks.  On a step of a sequence of domains of separation `R ≥ 27` it is `R M ≥ 27 M`,
+so the factor is at most the `ω_M = exp(-(27/2) δ₅ M)` of `eq:parameter-step-field`
+(`StepLocalisationGrid.exp_neg_separation_le`), with equality on the steps of a label, where
+`R M = 27 M` (`Label.localisationGrid_separation`).  The natural-number subtraction is the
+`max(0, ·)`. -/
 theorem yNorm_increment_le (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε) :
     ∀ y, yNorm (Φ).U D.β ((D.solution D.cells s B).val - (D.solution D.cells s 0).val) y ≤
       1 / 5 * (20 * D.C₁₉ * D.T.toContSeq.c1 (1 / 2) (D.θ / 2) * Real.exp (112 * κ) *
