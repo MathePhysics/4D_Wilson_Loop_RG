@@ -220,6 +220,8 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.TreatedMeasureLocality
 public import CoreLean.WilsonLoop.Core.TwistInterpolation
 public import CoreLean.WilsonLoop.Core.TwistMembership
+public import CoreLean.WilsonLoop.Core.PointGauge
+public import CoreLean.WilsonLoop.Core.RotationTwist
 public import CoreLean.WilsonLoop.Core.TwoAverages
 public import CoreLean.WilsonLoop.Core.TwoGaugesOfBox
 public import CoreLean.WilsonLoop.Core.TwoMinimisersNear

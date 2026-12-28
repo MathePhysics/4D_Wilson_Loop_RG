@@ -957,6 +957,13 @@ theorem coreAttachments : True := by
   have _ := @IsLayerPairRep.twistField_spec
   have _ := @IsLayerPairRep.twist
   have _ := @IsLayerPairRep.twist_of_forall_mem
+  -- the transformation of a rotation at the anchors (prop:lumped-rotations(i))
+  have _ := @HasLayerGauges.exists_isSmallGaugeOn_pointBall
+  have _ := @_root_.CoreLean.GaugeGroup.exists_isExponentRadius
+  have _ := @Scales.expU_rotationTwist_apply_self
+  have _ := @Scales.rotationTwist_eq_zero
+  have _ := @Scales.expU_rotationTwist_mem
+  have _ := @Scales.analyticAt_expU_rotationTwist.{0}
   trivial
 
 end CoreLean.WilsonLoop
