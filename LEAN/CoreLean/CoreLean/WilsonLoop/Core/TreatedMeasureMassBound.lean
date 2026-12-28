@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BoxFreeBonds
 public import CoreLean.WilsonLoop.Core.OldRegionCollar
 public import CoreLean.WilsonLoop.Core.PreparatoryTests
-public import CoreLean.WilsonLoop.Core.RareStepsDepth
+public import CoreLean.WilsonLoop.Core.StepNumbersAdmissible
 public import CoreLean.WilsonLoop.Core.TreatedMeasureMass
 
 /-!
@@ -92,7 +92,7 @@ theorem exists_eventually_treatedMass_le (hG : G.LieInput) {L : ℕ} (hL : 1 < L
   have hb : 0 < √(8 * Real.pi / γ₀) := Real.sqrt_pos.2 (by positivity)
   refine ⟨|Real.log √(8 * Real.pi / γ₀)| * (Module.finrank ℝ (LieSpace hG) *
     (8 * (100 * (L ^ 3 * M)) ^ 4)), by positivity, fun a ↦ ?_⟩
-  filter_upwards [a.eventually_R_oldOrder_succ_le_mul hL,
+  filter_upwards [a.eventually_R_le_sq_mul_log_rpow hL,
     a.eventually_forall_log_ref (eventually_ge_atTop 1),
     a.eventually_forall_ref ((tendsto_couplingThreshold a.A₁ a.p₁).eventually
       (ge_mem_nhds one_half_pos))] with γ hR hx hδ S ĝ h hg hSL hSM hL₂₈ 𝔫 n ℓ P X hX t R h𝔫 hN hδ'
@@ -100,14 +100,10 @@ theorem exists_eventually_treatedMass_le (hG : G.LieInput) {L : ℕ} (hL : 1 < L
   have hlt (m : ℕ) (hm : m < P.depth) := hX.isActive.oldOrder_add_lt hm
   obtain ⟨x, hx'⟩ : ∃ x, x = Real.log (ĝ n ^ (-2 : ℤ)) := ⟨_, rfl⟩
   have hx₁ : 1 ≤ x := hx' ▸ hx h hg n hn
-  -- `R_{h+1} ≤ L² ℓ_n^r`
-  have hRn : (S.R n : ℝ) ≤ L * x ^ a.r := by
-    rw [hx', ← hSL]
-    exact h.R_le_mul_log_rpow hn (Real.one_le_rpow (hx h hg n hn) (by linarith [a.two_le_r]))
-  have hRh : (S.R (P.oldOrder n + 1) : ℝ) ≤ L * (L * x ^ a.r) := by
-    have h₁ := hR h hg hSL n hn (by simpa [OperationParams.oldOrder, hN] using hX.oldOrder_lt)
-    rw [← hN, hSL] at h₁
-    refine le_trans (b := (L * S.R n : ℝ)) (by exact_mod_cast h₁) (by gcongr)
+  have hRh : (S.R (P.oldOrder n + 1) : ℝ) ≤ L ^ 2 * x ^ a.r := by
+    rw [hx', OperationParams.oldOrder, hN]
+    exact hR h hg hSL n hn _ (by have := hX.oldOrder_lt; rwa [OperationParams.oldOrder, hN] at this)
+      (Nat.lt_succ_self _)
   -- the number of the bonds
   have hcard : ((∑ m : Fin P.depth, #(ℓ.componentOuterBonds X (P.oldOrder n + m)
       (hlt m m.2)) : ℕ) : ℝ) ≤ 8 * (100 * (L ^ 3 * M)) ^ 4 * x ^ (4 * a.r) * P.depth := by
@@ -120,7 +116,7 @@ theorem exists_eventually_treatedMass_le (hG : G.LieInput) {L : ℕ} (hL : 1 < L
     rw [card_univ, Fintype.card_fin, nsmul_eq_mul, hSL, hSM, mul_comm (P.depth : ℝ), hpow]
     refine mul_le_mul_of_nonneg_right ?_ (Nat.cast_nonneg _)
     calc 8 * (100 * (L * M * S.R (P.oldOrder n + 1)) : ℝ) ^ 4
-        ≤ 8 * (100 * (L * M * (L * (L * x ^ a.r)))) ^ 4 := by gcongr
+        ≤ 8 * (100 * (L * M * (L ^ 2 * x ^ a.r))) ^ 4 := by gcongr
       _ = _ := by ring
   refine (hX.treatedMass_le hL₂₈ 𝔫 t R hγ₀ (fun m hm ↦ ?_) fun m hm ↦ ?_).trans
     (ENNReal.ofReal_le_ofReal ?_)

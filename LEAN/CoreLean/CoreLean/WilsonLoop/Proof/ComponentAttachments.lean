@@ -169,6 +169,10 @@ theorem componentAttachments : True := by
   have _ := @Label.numberAt_step_last
   have _ := @Label.numberAt_rLabel
   have _ := @Label.sum_relicShare
+  -- lem:component-cost: the numbers `K'_X` of a treated component at small couplings, and the
+  -- bound of `log z(g_j, ε_j)` along an admissible system
+  have _ := @Label.IsSmallOld.exists_eventually_abs_sum_numberAt_sub_le_of_attached
+  have _ := @exists_eventually_abs_log_gaugeNormalisation_le
   have _ := @Density.HistoryIndexing.HasSmallFieldTerm.initial
   have _ := @Density.HistoryIndexing.HasSmallFieldTerm.step
   have _ := @Density.HistoryIndexing.HasSmallFieldTerm.operation

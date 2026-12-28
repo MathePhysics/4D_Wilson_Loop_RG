@@ -672,6 +672,7 @@ public import CoreLean.WilsonLoop.Core.ComponentMassBound
 public import CoreLean.WilsonLoop.Core.ComponentMassLocal
 public import CoreLean.WilsonLoop.Core.ComponentMatch
 public import CoreLean.WilsonLoop.Core.ComponentNearData
+public import CoreLean.WilsonLoop.Core.ComponentNumbers
 public import CoreLean.WilsonLoop.Core.ComponentRegion
 public import CoreLean.WilsonLoop.Core.ComponentRemainder
 public import CoreLean.WilsonLoop.Core.ComponentSites
