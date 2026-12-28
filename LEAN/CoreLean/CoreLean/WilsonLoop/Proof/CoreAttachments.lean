@@ -1014,6 +1014,7 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_areBodyLinksReal
   have _ := @Label.AreSmallOld.firstConfig_eq_centredMinimiser
   have _ := @Label.AreSmallOld.secondConfig_eq_centredMinimiser
+  have _ := @Label.AreSmallOld.exists_areBodyLinksReal_one
   -- the condition of the chain on the full configuration, from the Wilson part and at the new
   -- background
   have _ := @Label.AreSmallOld.IsWilsonTailAt.isRegularMinimiser_full

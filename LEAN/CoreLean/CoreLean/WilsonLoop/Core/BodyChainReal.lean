@@ -46,6 +46,8 @@ plaquettes (`DomainSeq.IsRealMinimiser`), as `prop:first-configuration` and
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_areBodyLinksReal`: the
   bound of `ω'_T` over the chain.
 
+The hypotheses are met at the trivial pair (`Label.AreSmallOld.exists_areBodyLinksReal_one`).
+
 ## References
 
 * Core, `def:chain-pair`(ii)–(v), `def:wilson-part`, `prop:lumped-real`, `lem:gauged-bound`,

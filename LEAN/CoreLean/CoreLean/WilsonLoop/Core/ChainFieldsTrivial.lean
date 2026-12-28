@@ -77,15 +77,22 @@ theorem realLinkData_one [NeZero N] [CompactSpace G.carrier] {r : ℝ} (hr : G.I
     D.realLinkData hr 1 1 = 1 := by
   rw [realLinkData, Data.averages_one, Data.piecewise_self]
 
+/-- **The minimiser about a centre is trivial at the data `1`** (Core `def:chain-pair`(ii)), for a
+centre with trivial data and a trivial field. -/
+theorem centredMinimiser_one [NeZero N] (hG : G.LieInput) (Y : Finset (Site S.size))
+    {Z : MinimiserCentre G S} (hd : Z.data = 1) (hf : Z.field = 1) :
+    D.centredMinimiser hG Y Z 1 = 1 := by
+  have h : (1 : Data G S).toComplex = 1 := rfl
+  rw [centredMinimiser, hd, hf, h, ComplexData.piecewise_self, ← h, ComplexData.toLayer_toComplex,
+    complexAxialMinimiser_self, GField.toConfig_one]
+
 /-- **The configuration of a link is trivial** (Core `def:chain-pair`), for the data `1`, the
 vanishing form, the configuration `1`, and a centre with trivial data and a trivial field. -/
 theorem linkMinimiser_one [NeZero N] (hG : G.LieInput) (Y : Finset (Site S.size))
     {Z : MinimiserCentre G S} (hd : Z.data = 1) (hf : Z.field = 1) :
     D.linkMinimiser D' hG Y Z 1 0 1 = 1 := by
-  have h : (1 : Data G S).toComplex = 1 := rfl
-  rw [linkMinimiser, linkData_zero, Scales.complexAverages_one, ComplexData.piecewise_self, hd, hf,
-    h, ComplexData.piecewise_self, ← h, ComplexData.toLayer_toComplex, complexAxialMinimiser_self,
-    GField.toConfig_one]
+  rw [linkMinimiser_eq_centredMinimiser, linkData_zero, Scales.complexAverages_one,
+    ComplexData.piecewise_self, centredMinimiser_one _ _ _ hd hf]
 
 end DomainSeq
 
@@ -123,6 +130,15 @@ theorem AreSmallOld.pairSource_one [NeZero N] {P : OperationParams}
   simp
 
 /-! ### The trivial objects of a body -/
+
+/-- The data of the label glued from trivial data are trivial (Core `def:chain-pair`(i)). -/
+theorem gluedLabelData_one {α : Type*} [One α] {P : OperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (Y : Finset (Site C.size)) :
+    ℓ.gluedLabelData (α := α) P 𝒳 Y 1 (fun _ ↦ 1) 1 = 1 := by
+  funext i μ y
+  rw [gluedLabelData]
+  split_ifs
+  exacts [rfl, Function.piecewiseFamily_eq (fun _ _ ↦ rfl) fun _ ↦ rfl]
 
 /-- The trivial fields of the term in a component: `F = 1`, `B' = 0`, `B_j = 0`. -/
 def ComponentFields.trivial (C : CubeSystem) (n : ℕ) (P : OperationParams) (G : GaugeGroup N) :
@@ -245,21 +261,32 @@ theorem bodyFirstField_one : h𝒳.bodyFirstField hL 𝔫 R s X 𝒵 E (.ofPair 
   rw [bodyFirstField, firstField, PairFrame.pairConfig_ofPair, firstFieldRows_one H ha hs,
     DomainSeq.paramCubeField_zero]
 
-/-- **The configuration `c₃` is trivial at the trivial pair** (Core `def:chain-pair`(iii)). -/
-theorem bodyFirstConfig_one : h𝒳.bodyFirstConfig hL 𝔫 R s X 𝒵 E (.ofPair 1 0)
-    (fun _ ↦ .trivial C n P.toOperationParams G) t = 1 := by
+omit ha hs in
+/-- The data of the centre of `c₃` are `1` (Core `def:chain-pair`(iii)). -/
+theorem firstLink_data_one : (h𝒳.firstLink 𝔫.toBoundaryParams hL 𝒵.chain).data = 1 := by
   have h : Data.ofLayer (S := C.toScales) n (1 : GField G (C.cellNum n)) = 1 :=
     Pi.mulSingle_one _
-  have h' : ComplexData.ofLayer n (1 : Config N (C.cellNum n)) = 1 := Pi.mulSingle_one _
-  rw [bodyFirstConfig, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs,
-    bodyFirstField_one H ha hs, firstConfig, pairBoxData, Scales.complexAverages_one, h',
-    ComplexData.piecewise_self]
-  refine DomainSeq.linkMinimiser_one _ _ _ _ ?_ H.field₃
   rw [firstLink, H.base, H.boxField, chainBoxData, h, Data.averages_one, Data.piecewise_self,
     DomainSeq.realLinkData_one]
 
+omit ha hs in
+/-- The data of the centre of `c₂` are `1` (Core `def:chain-pair`(iv)). -/
+theorem secondLink_data_one : (h𝒳.secondLink 𝔫.toBoundaryParams hL 𝒵.chain).data = 1 := by
+  rw [secondLink, H.base, H.cutReference, H.field₃, chainCutData, Data.averages_one,
+    Data.piecewise_self, Data.piecewise_self, DomainSeq.realLinkData_one]
+
+/-- **The configuration `c₃` is trivial at the trivial pair** (Core `def:chain-pair`(iii)). -/
+theorem bodyFirstConfig_one : h𝒳.bodyFirstConfig hL 𝔫 R s X 𝒵 E (.ofPair 1 0)
+    (fun _ ↦ .trivial C n P.toOperationParams G) t = 1 := by
+  have h : ComplexData.ofLayer n (1 : Config N (C.cellNum n)) = 1 := Pi.mulSingle_one _
+  rw [bodyFirstConfig, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs,
+    bodyFirstField_one H ha hs, firstConfig, pairBoxData, Scales.complexAverages_one, h,
+    ComplexData.piecewise_self]
+  exact DomainSeq.linkMinimiser_one _ _ _ _ (firstLink_data_one H) H.field₃
+
 omit H ha hs [NeZero N] in
-private theorem pairCutData_one :
+/-- The data `𝖵^c` are trivial at trivial data (Core `def:chain-pair`(i)). -/
+theorem pairCutData_one :
     ℓ.pairCutData P.toOperationParams 𝒳 (1 : ComplexData N _) 1 = 1 := by
   rw [pairCutData, Scales.complexAverages_one, ComplexData.piecewise_self,
     ComplexData.piecewise_self]
@@ -285,19 +312,16 @@ theorem bodySecondConfig_one : h𝒳.bodySecondConfig hL 𝔫 R s X 𝒵 E (.ofP
   rw [bodyFirstConfig, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs] at h₃
   rw [bodySecondConfig, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs,
     bodySecondField_one H ha hs, secondConfig, pairCutData_one]
-  refine (congrArg _ h₃).trans (DomainSeq.linkMinimiser_one _ _ _ _ ?_ H.field₂)
-  rw [secondLink, H.base, H.cutReference, H.field₃, chainCutData, Data.averages_one,
-    Data.piecewise_self, Data.piecewise_self, DomainSeq.realLinkData_one]
+  exact (congrArg _ h₃).trans (DomainSeq.linkMinimiser_one _ _ _ _ (secondLink_data_one H)
+    H.field₂)
 
 /-- **The data of the label on the body are trivial at the trivial pair** (Core
 `def:chain-pair`(i)). -/
 theorem bodyLabelData_one : h𝒳.bodyLabelData hL 𝔫 R s X 𝒵 (.ofPair 1 0)
     (fun _ ↦ .trivial C n P.toOperationParams G) = 1 := by
   rw [bodyLabelData, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs]
-  funext i μ y
-  rw [ChainCentre.pairLabelData, Scales.complexAverages_one, gluedLabelData]
-  split_ifs
-  exacts [rfl, Function.piecewiseFamily_eq (fun _ _ ↦ rfl) fun _ ↦ rfl]
+  rw [ChainCentre.pairLabelData, Scales.complexAverages_one]
+  exact gluedLabelData_one _
 
 /-- **The trivial frames are those of the pairs of the chain at the trivial pair** (Core
 `def:chain-fields`). -/

@@ -192,6 +192,7 @@ public import CoreLean.WilsonLoop.Core.BlocksPatches
 public import CoreLean.WilsonLoop.Core.BodyCentreReference
 public import CoreLean.WilsonLoop.Core.BodyCentres
 public import CoreLean.WilsonLoop.Core.BodyChainReal
+public import CoreLean.WilsonLoop.Core.BodyChainTrivial
 public import CoreLean.WilsonLoop.Core.BodyConfigMove
 public import CoreLean.WilsonLoop.Core.BodyConfigRows
 public import CoreLean.WilsonLoop.Core.BodyDataNear
