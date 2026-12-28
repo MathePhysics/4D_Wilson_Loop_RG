@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.RelativeAverageOrder
+public import CoreLean.WilsonLoop.Core.PlaqDevLE
 public import CoreLean.WilsonLoop.Core.ProductForm
 public import CoreLean.WilsonLoop.Core.ReferenceFieldLemmas
 public import CoreLean.WilsonLoop.Core.TrivialCoordinates
@@ -141,8 +142,7 @@ theorem IsBaseRep.exists_gField_of_eq_gauge {βd t τ₀ m : ℝ} {U : SupportFi
     (hk : ∀ x ∈ 𝔖.Y, k x ∈ G.carrier)
     (hc : EqOnBondsIn 𝔖.Y c ((expMul (S.spacing 0 : ℂ) y W).gauge k)) :
     ∃ F : GField G S.size, EqOnBondsIn 𝔖.Y c F.toConfig ∧
-      ∀ i ≤ S.k, ∀ p ∈ plaquettesIn (𝔖.Y ∩ 𝔖.D.Ω i),
-        (plaqDev F p : ℝ) ≤ (t + 20 * (τ₀ + m)) * (S.spacing 0 / S.spacing i) ^ 2 := by
+      𝔖.D.PlaqDevLE 𝔖.Y (t + 20 * (τ₀ + m)) F := by
   classical
   have hYX := 𝔖.Y_subset_X
   have hval (b) (hb : b ∈ bondsIn 𝔖.Y) :

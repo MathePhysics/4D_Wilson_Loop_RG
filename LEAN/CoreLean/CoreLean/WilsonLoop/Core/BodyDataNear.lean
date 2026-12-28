@@ -59,8 +59,9 @@ variable {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
   {X : Finset (C.pi n ℓ.ord_le).Idx} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hX : X ∈ 𝒳)
 include h𝒳 hX
 
-/-- **The body off `X^{∼-2}` lies in the support of the second configuration** (Core,
-`def:chain-pair`(iv)): it does not meet `𝒲₂`, and it lies in `Ω_n ⊂ W⁺`. -/
+/-- **For `k ≤ l ≤ 3`, the part of the `k`-fold enlargement of the body outside `X^{∼-2}`
+lies in the `l`-fold enlargement, outside `𝒲₂` and in `W⁺`** (Core, `def:chain-pair`(iv)).
+At `k = 0` and `l = 1` this puts it in the support of the second configuration. -/
 theorem bodyDomain_sdiff_subset_secondSupport {k l : ℕ} (hkl : k ≤ l) (hl : l ≤ 3) :
     ℓ.bodyDomain X k \ ℓ.componentInterior X 2 ⊆
       ℓ.bodyDomain X l ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) :=

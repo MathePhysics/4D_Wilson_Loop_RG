@@ -39,6 +39,8 @@ plaquettes (`DomainSeq.IsRealMinimiser`), as `prop:first-configuration` and
   minimiser is a regular minimiser for its averages.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.IsWilsonTailAt.isRegularMinimiser_fullConfig`: the full
   configuration of the Wilson tail is in the axial gauge of the mean transports.
+  `IsWilsonTailAt.exists_isRegularMinimiser_fullConfig_of_plaqDev_le` deduces this from the
+  plaquettes on the body.
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_isRealBodyChain`: the chain at a real pair
   satisfies `Label.AreSmallOld.IsRealBodyChain` with `η = K₁h`.
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_areBodyLinksReal`: the
@@ -220,8 +222,7 @@ of the pair and at the forms `𝐇₁`, `𝐇₂`, `𝐇₃`,
 structure AreBodyLinksReal (F F₃ F₂ : GField G C.size) (α h : ℝ) : Prop
     extends h𝒳.AreBodyConfigsReal hL 𝔫 R s X 𝒵 f F.toConfig H₁ H₂ H₃ F₃ F₂ α where
   /-- The plaquettes of the pair. -/
-  plaqDev_le : ∀ i ≤ C.k, ∀ p ∈ plaquettesIn (ℓ.bodyDomain X 2 ∩ (h𝒳.chainNewSeq hL).Ω i),
-    (plaqDev F p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2
+  plaqDev_le : (h𝒳.chainNewSeq hL).PlaqDevLE (ℓ.bodyDomain X 2) α F
   /-- The third configuration is defined. -/
   third : h𝒳.IsBodyConfigDefined hL 𝔫 R s X 𝒵 f F.toConfig H₁ H₂ H₃
   /-- The full configuration is defined. -/
@@ -314,6 +315,47 @@ theorem Label.AreSmallOld.IsWilsonTailAt.isRegularMinimiser_fullConfig {C : Cube
   rw [hmin]
   exact H.toMinimiserUniquenessHyp.isAxialGaugeOn_axialMinimiser _ hreg
 
+/-- **The full configuration is a regular minimiser from the plaquette bound alone** (Core,
+`def:chain-pair`(ii), `lem:average-domain`(ii), `def:wilson-part`). For `L²α` sufficiently
+small in terms of `G`, `r` and `L`, the bound on the twice enlarged body supplies the equality
+of holomorphic and group averages in `isRegularMinimiser_fullConfig`. -/
+theorem Label.AreSmallOld.IsWilsonTailAt.exists_isRegularMinimiser_fullConfig_of_plaqDev_le
+    {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
+    ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {𝔫 : StageNumbers C G}, 𝔫.cubeTest.r = r →
+      ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+        {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L}
+        {K : MinimiserConstants G 𝔫.toBoundaryParams.r C.L} {X : Finset (C.pi n ℓ.ord_le).Idx}
+        {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {aStar b t : ℝ}
+        {F c₁ cFull c₀ U₀ Uₙ : GField G C.size} {V₁ V₀ : Data G C.toScales}
+        {V : GField G (C.cellNum n)} {body box free : Config N C.size},
+      h𝒳.IsWilsonTailAt hL 𝔫.toBoundaryParams X aStar b t F c₁ cFull c₀ U₀ Uₙ V₁ V₀ V body
+        (h𝒳.fullConfig hL 𝔫 X 𝒵 F.toConfig) box free →
+      𝔫.toBoundaryParams.IsOfMinimiser K → K.IsMinimalOrbit 𝔫.cubeTest.hr 𝔫.cubeTest.hG →
+      (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).IsRegularCentre 𝔫.cubeTest.hr
+        𝔫.cubeTest.hG (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
+        𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v 𝒵.full →
+      (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).IsCentredMinimiserDefined
+        𝔫.cubeTest.hG (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v 𝒵.full
+          (C.complexAverages F.toConfig) →
+      ∀ {α : ℝ}, 0 ≤ α → (C.L : ℝ) ^ 2 * α ≤ c →
+      (h𝒳.chainNewSeq hL).PlaqDevLE (ℓ.bodyDomain X 2) α F →
+      2 * aStar ≤ 𝔫.cubeTest.a₁v → ∀ {a : ℝ}, aStar ≤ a →
+      K.IsRegularMinimiser 𝔫.cubeTest.hr 𝔫.cubeTest.hG
+        (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2))
+        (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) a (Data.averages 𝔫.cubeTest.hr F) cFull := by
+  obtain ⟨c, hc, hav⟩ := DomainSeq.HasSmallPlaquettesOn.exists_complexAverages_eq_averages hr L
+  refine ⟨c, hc, ?_⟩
+  intro C hCL 𝔫 hr' n ℓ P 𝒳 h𝒳 hL K X 𝒵 aStar b t F c₁ cFull c₀ U₀ Uₙ V₁ V₀ V body box free
+    h h𝔟 hK hZ hdef α hα hαc hp haStar a ha
+  subst hr'
+  have H := h𝔟.minimiserHyp_newSeqOn hK h𝒳 hL (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 2))
+  refine h.isRegularMinimiser_fullConfig h𝔟 hK hZ hdef (fun i hi b hb hbW ↦ ?_) haStar ha
+  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbW
+  have hpl := (DomainSeq.hasSmallPlaquettesOn_iff_plaqDevLE hα).2 hp
+  exact hav hCL H.two_mul_L_le hα (by rwa [mul_comm])
+    (hpl.mono DomainSeq.localisedSeq_Ω_subset subset_rfl) i hi b hb
+    ((H.containsLayerBlocks i hi b hb h₁ h₂).trans inter_subset_left)
+
 /-- **The chain of the body at a real pair** (Core, `def:chain-pair`(ii)–(v), `def:wilson-part`, the
 bound of `ω'_T` in the proof of `prop:lumped-real`): there are `c > 0` and `K₁ ≥ 1`, depending on
 `G`, `r_G` and `L` only, such that the links of the body of `X` at a real pair satisfy
@@ -353,7 +395,9 @@ theorem MinimiserConstants.exists_isRealBodyChain {r : ℝ} (hr : G.IsLogRadius 
     DomainSeq.IsRegularCentre.exists_eq_averages_of_centredMinimiser_eq (N := N) hr hG L
   obtain ⟨d₃, K₁, hd₃, hK₁, Hout⟩ := DomainSeq.exists_bondDeviation_linkData_le (N := N) hr hG L
   obtain ⟨d₄, hd₄, Havg⟩ := DomainSeq.exists_complexAverages_eq_averages_of_mem_Ω (N := N) hr L
-  refine ⟨min (min d₁ d₂) (min d₃ d₄), K₁, by positivity, hK₁, ?_⟩
+  obtain ⟨d₅, hd₅, Hfull⟩ :=
+    AreSmallOld.IsWilsonTailAt.exists_isRegularMinimiser_fullConfig_of_plaqDev_le hr L
+  refine ⟨min (min d₁ d₂) (min d₃ (min d₄ d₅)), K₁, by positivity, hK₁, ?_⟩
   intro K C 𝔫 eMc hS hMc n ℓ P 𝒳 h𝒳 hL X R s 𝒵 f hZ F F₃ F₂ H₁ H₂ H₃ α h hl hα hαc hαa hh hhc aStar
     b t c₁ cFull c₀ U₀ Uₙ V₁ V₀ V box free hW haStar₀ haStar hac a hαa' haa
   obtain rfl := hS.L_eq
@@ -411,12 +455,12 @@ theorem MinimiserConstants.exists_isRealBodyChain {r : ℝ} (hr : G.IsLogRadius 
   have hcut' : outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].Ω (n + 1) = ∅ :=
     AreSmallOld.chainOuterSeq_Ω_succ _ _
   -- the averages of the pair are the holomorphic ones
-  have havg {k : ℕ} (i) (hi : i ≤ C.k) (b)
-      (hb : b ∈ (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X k)).layerBonds i hi)
+  have havg (i) (hi : i ≤ C.k) (b)
+      (hb : b ∈ (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 3)).layerBonds i hi)
       (hbY : C.bondCells hi b ⊆ ℓ.bodyDomain X 2) :
       C.complexAverages F.toConfig i b.1 b.2 = Data.averages 𝔫.cubeTest.hr F i b.1 b.2 :=
     Havg rfl E₃.two_mul_L_le (DomainSeq.localisedSeq_Ω_subset) h𝒳.chainNewSeq_Ω_succ hα
-      (by rw [mul_comm]; exact hαc.2.2) (fun i hi ↦ hl.plaqDev_le i (hi.trans ℓ.ord_le))
+      (by rw [mul_comm]; exact hαc.2.2.1) (fun i hi ↦ hl.plaqDev_le i (hi.trans ℓ.ord_le))
         i hi b hb hbY
   have htop (b) (hb : b ∈ C.bondsWithin n ℓ.ord_le (ℓ.bodyDomain X 2 \ ℓ.componentInterior X 2)) :
       C.complexAverages F.toConfig n b.1 b.2 = Data.averages 𝔫.cubeTest.hr F n b.1 b.2 := by
@@ -459,12 +503,9 @@ theorem MinimiserConstants.exists_isRealBodyChain {r : ℝ} (hr : G.IsLogRadius 
       i hi b hb hbW).trans (congrArg Subtype.val
         ((E₀.containsLayerBlocks.averages_eqOnLayers_of_restrict_mem hW.body_min.1.2).layer
           i hi b hb h₁ h₂))
-  refine ⟨V₃, V₂, ⟨hX, hW.isRegularMinimiser_fullConfig h𝔟 hK hZ.full hl.full
-    (fun i hi b hb hbW ↦ ?_) haStar haa, m₃.mono hαa', m₂.mono hαa', t₃, t₂,
+  refine ⟨V₃, V₂, ⟨hX, Hfull rfl rfl hW h𝔟 hK hZ.full hl.full
+    hα hαc.2.2.2 hl.plaqDev_le haStar haa, m₃.mono hαa', m₂.mono hαa', t₃, t₂,
     fun i hi hin b hb hbT ↦ ?_, fun i hi hin b hb hbT ↦ ?_, fun i hi hin b hb hbT ↦ ?_⟩⟩
-  · obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbW
-    exact havg i hi b hb ((E₂.containsLayerBlocks i hi b hb h₁ h₂).trans
-      inter_subset_left)
   · -- the first link starts from the pair
     exact Hout rfl hmT ℓ.ord_le h𝒳.chainNewSeq_Ω_succ (hT' 2) ((hTT 2).trans hnew) hα hα₃
       (fun p hp ↦ hl.plaqDev_le n ℓ.ord_le p

@@ -357,9 +357,7 @@ theorem exists_current_backgroundConfig_le [NeZero L] (C : PreCouplingConstants 
     refine SupportField.extend_congr_background (fun b' hb' ↦ absurd ?_ hb') _
     rw [hW, bondsIn_univ]
     exact mem_univ b'
-  have hP : ∀ j ≤ Sc.k, ∀ q ∈ plaquettesIn (t.label.supportPlus ∩ D.Ω j),
-      (plaqDev ((t.background z.y).extend 1) q : ℝ) ≤
-        B * ε * (Sc.spacing 0 / Sc.spacing j) ^ 2 := by
+  have hP : D.PlaqDevLE t.label.supportPlus (B * ε) ((t.background z.y).extend 1) := by
     intro j _ q hq
     rcases le_or_gt j z.n with hjn | hjn
     · rw [hext, coe_plaqDev]

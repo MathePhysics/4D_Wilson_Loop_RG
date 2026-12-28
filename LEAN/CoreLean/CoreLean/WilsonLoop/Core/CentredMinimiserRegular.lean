@@ -78,8 +78,7 @@ theorem IsRegularCentre.exists_eq_averages_of_centredMinimiser_eq {r : ℝ} (hr 
       ∀ {V : ComplexData N C.toScales}, D.IsCentredMinimiserDefined hG W a₀v Z V →
       ∀ {F : GField G C.size}, EqOnBondsIn W (D.centredMinimiser hG W Z V) F.toConfig →
       ∀ {α : ℝ}, 0 ≤ α → (C.L : ℝ) ^ 2 * α ≤ c →
-      (∀ i ≤ n, ∀ p ∈ plaquettesIn (W ∩ D.Ω i),
-        (plaqDev F p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2) →
+      D.PlaqDevLE W α F n →
       ∀ i hi, ∀ b ∈ D.layerBonds i hi, b ∈ C.bondsWithin i hi W →
         V i b.1 b.2 = Data.averages hr F i b.1 b.2 := by
   obtain ⟨c₁, hc₁, hav⟩ := exists_complexAverages_minimiserAt_eq (G := G) hr hG L
@@ -112,8 +111,7 @@ theorem MinimiserUniquenessHyp.restrict_mem_regularFields_of_plaqDev_le {r : ℝ
     (hF : SupportField.restrict W F = axialMinimiser hr D W hG 𝔱 a₀v a₁v V) {n : ℕ}
     (hn : D.Ω (n + 1) = ∅) {α : ℝ} (hα : 0 ≤ α)
     (hαc : (C.L : ℝ) ^ 2 * α ≤ regAvgSmallConst G r C.L) (hαa : 2 * ((C.L : ℝ) ^ 2 * α) ≤ a₁v)
-    (hp : ∀ i ≤ n, ∀ p ∈ plaquettesIn (W ∩ D.Ω i),
-      (plaqDev F p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2) :
+    (hp : D.PlaqDevLE W α F n) :
     SupportField.restrict W F ∈ regularFields D W hG (B₃ * (2 * ((C.L : ℝ) ^ 2 * α))) := by
   have hreg := isRegularData_averages_of_mem_Ω hr H.two_mul_L_le (fun _ ↦ subset_rfl) hn
     subset_rfl hW hα hαc hp
@@ -142,8 +140,7 @@ theorem IsRegularCentre.exists_regular_of_centredMinimiser_eq {r : ℝ} (hr : G.
       ∀ {V : ComplexData N C.toScales}, D.IsCentredMinimiserDefined hG W a₀v Z V →
       ∀ {F : GField G C.size}, EqOnBondsIn W (D.centredMinimiser hG W Z V) F.toConfig →
       ∀ {α : ℝ}, 0 ≤ α → (C.L : ℝ) ^ 2 * α ≤ c → 2 * ((C.L : ℝ) ^ 2 * α) ≤ a₁v →
-      (∀ i ≤ n, ∀ p ∈ plaquettesIn (W ∩ D.Ω i),
-        (plaqDev F p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2) →
+      D.PlaqDevLE W α F n →
       IsRegularData hr D W (Data.averages hr F) (2 * ((C.L : ℝ) ^ 2 * α)) ∧
         (∀ i hi, ∀ b ∈ D.layerBonds i hi, b ∈ C.bondsWithin i hi W →
           V i b.1 b.2 = Data.averages hr F i b.1 b.2) ∧

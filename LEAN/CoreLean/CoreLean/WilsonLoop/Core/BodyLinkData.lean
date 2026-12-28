@@ -55,8 +55,7 @@ structure DomainSeq.IsRealMinimiser {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R 
   /-- On the support the minimiser is the gauge field `F`. -/
   eq : EqOnBondsIn W (D.centredMinimiser hG W Z V) F.toConfig
   /-- The plaquettes of `F` are small in the units of the domains. -/
-  plaqDev_le : ∀ i ≤ S.k, ∀ p ∈ plaquettesIn (W ∩ D.Ω i),
-    (plaqDev F p : ℝ) ≤ α * (S.spacing 0 / S.spacing i) ^ 2
+  plaqDev_le : D.PlaqDevLE W α F
 
 omit [CompactSpace G.carrier] in
 /-- A real minimiser with a larger constant. -/
@@ -65,7 +64,7 @@ theorem DomainSeq.IsRealMinimiser.mono {S : Scales} {e : ℕ} {he : e ≤ S.mT} 
     {Z : MinimiserCentre G S} {V : ComplexData N S} {F : GField G S.size} {α α' : ℝ}
     (h : D.IsRealMinimiser hG W a₀v Z V F α) (hα : α ≤ α') :
     D.IsRealMinimiser hG W a₀v Z V F α' :=
-  ⟨h.defined, h.eq, fun i hi p hp ↦ (h.plaqDev_le i hi p hp).trans (by gcongr)⟩
+  ⟨h.defined, h.eq, h.plaqDev_le.mono (fun _ ↦ subset_rfl) subset_rfl hα⟩
 
 namespace Label.AreSmallOld
 

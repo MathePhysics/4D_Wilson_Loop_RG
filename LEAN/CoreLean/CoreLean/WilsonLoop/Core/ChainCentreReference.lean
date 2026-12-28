@@ -165,8 +165,7 @@ theorem restrict_mem_regularFields_of_plaqDev_le
     (hU : restrict (ℓ.chainNewSupport ρ.treated) U =
       ρ.chainNewMember 𝔫.toBoundaryParams hL hρ V Vn)
     {α : ℝ} (hα : 0 ≤ α) (hαa : 2 * ((C.L : ℝ) ^ 2 * α) ≤ 𝔫.cubeTest.a₁v)
-    (hplaq : ∀ i ≤ n, ∀ p ∈ plaquettesIn (ℓ.chainNewSupport ρ.treated ∩ (hρ.chainNewSeq hL).Ω i),
-      (plaqDev U p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2) :
+    (hplaq : (hρ.chainNewSeq hL).PlaqDevLE (ℓ.chainNewSupport ρ.treated) α U n) :
     restrict (ℓ.chainNewSupport ρ.treated) U ∈ regularFields (hρ.chainNewSeq hL)
       (ℓ.chainNewSupport ρ.treated) 𝔫.toBoundaryParams.hG (K'.B₃ * (2 * ((C.L : ℝ) ^ 2 * α))) := by
   have HU := (H.isOfMinimiser.minimiserHyp_chainNewSeq hK hρ hL).toMinimiserUniquenessHyp

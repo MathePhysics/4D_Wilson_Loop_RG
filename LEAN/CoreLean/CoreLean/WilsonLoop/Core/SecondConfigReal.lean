@@ -123,8 +123,7 @@ theorem IsFirstConfig.exists_gField {B : FlowBase N C.toScales} {k : Site C.size
     (hy : ∀ b ∈ bondsIn (𝔖₃).X, y b.1 b.2 ∈ G.lie) (hk : ∀ x ∈ (𝔖₃).Y, k x ∈ G.carrier) :
     ∃ F : GField G C.size, EqOnBondsIn (𝔖₃).Y (h𝒳.firstConfig 𝔫.toBoundaryParams hL Wp
         ((C.pi n ℓ.ord_le).unionSites Y) Z A) F.toConfig ∧
-      ∀ i ≤ C.k, ∀ p ∈ plaquettesIn ((𝔖₃).Y ∩ (h𝒳.chainNewSeq hL).Ω i),
-        (plaqDev F p : ℝ) ≤ (t + 20 * (τ₀ + m)) * (C.spacing 0 / C.spacing i) ^ 2 :=
+      (h𝒳.chainNewSeq hL).PlaqDevLE (𝔖₃).Y (t + 20 * (τ₀ + m)) F :=
   hB.exists_gField_of_eq_gauge hU hm ht htN hτm hW hy hk h.eq_gauge
 
 /-- **The field `𝔶₂` is small** (Core, `eq:second-configuration` with `eq:second-smallness`):
@@ -191,11 +190,10 @@ theorem IsSecondConfig.exists_gField {k : Site C.size → GLN}
     (hy : ∀ b ∈ bondsIn (𝔖₂).X, y b.1 b.2 ∈ G.lie) (hk : ∀ x ∈ (𝔖₂).Y, k x ∈ G.carrier) :
     ∃ F : GField G C.size, EqOnBondsIn (𝔖₂).Y (h𝒳.secondConfig 𝔫.toBoundaryParams hL Wp
         ((C.pi n ℓ.ord_le).unionSites Y₂) ((C.pi n ℓ.ord_le).unionSites Y) Z A) F.toConfig ∧
-      ∀ i ≤ C.k, ∀ p ∈ plaquettesIn ((𝔖₂).Y ∩ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].Ω i),
-        (plaqDev F p : ℝ) ≤ (t + 20 * (τ₀ + m)) * (C.spacing 0 / C.spacing i) ^ 2 := by
+      outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].PlaqDevLE (𝔖₂).Y (t + 20 * (τ₀ + m)) F := by
   obtain ⟨F, hF, hFp⟩ := hB.exists_gField_of_eq_gauge hU hm ht htN hτm hW hy hk h.eq_gauge
-  exact ⟨F, hF, fun i hi p hp ↦ hFp i hi p (plaquettesIn_mono (inter_subset_inter subset_rfl
-    ((h𝒳.chainOuterSeq_Ω_subset_chainCutSeq_Ω _ _ _ i).trans (chainCutΩ_subset_chainOldΩ i))) hp)⟩
+  exact ⟨F, hF, hFp.mono (fun i ↦ (h𝒳.chainOuterSeq_Ω_subset_chainCutSeq_Ω _ _ _ i).trans
+    (chainCutΩ_subset_chainOldΩ i)) subset_rfl le_rfl⟩
 
 end Label.AreSmallOld
 
