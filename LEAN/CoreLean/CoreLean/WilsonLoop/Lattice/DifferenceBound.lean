@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.Differences
+public import CoreLean.CovariantDifferenceBounds
 public import CoreLean.LatticeKappa
 
 /-!
@@ -15,14 +15,16 @@ the point.
 
 ## Main statements
 
-* `CoreLean.norm_mul_norm_Dfw_le_of_norm_Ad_le`, `CoreLean.norm_mul_norm_Dbw_le_of_norm_Ad_le`: the
-  forward and the backward difference, for a transport which multiplies the norms by at most `C`.
 * `CoreLean.LatticeKappa.IsGField.norm_mul_norm_Dfw_le`, `….norm_mul_norm_Dbw_le`: the forward and
   the backward difference.
 * `CoreLean.LatticeKappa.IsGField.norm_mul_norm_D1_le`, `….norm_mul_norm_Ds2_le`,
   `….norm_mul_norm_Lap_le`: the differences `D_U A`, `D^*_U F` and the covariant Laplacian.
 
 ## Implementation notes
+
+The bounds for a transport which multiplies the norms by at most `C`
+(`CoreLean.norm_mul_norm_Dfw_le_of_norm_Ad_le`, `CoreLean.norm_mul_norm_Dbw_le_of_norm_Ad_le`) are
+upstream's, in `CoreLean/CovariantDifferenceBounds.lean`.
 
 Upstream has the case `C = 2` of the first two bounds, for a transport near the group
 (`CoreLean.norm_a_dfw_le`, `CoreLean.norm_a_dbw_le` in `CoreLean/VertexAlgebra.lean`, and
@@ -36,31 +38,6 @@ cases.
 open scoped Matrix.Norms.L2Operator
 
 namespace CoreLean
-
-section Transports
-
-variable {N n : ℕ} {U : Config N n} {a : ℂ}
-
-private theorem norm_mul_norm_inv_smul_sub_le (ha : a ≠ 0) (X Y : Matrix (Fin N) (Fin N) ℂ) :
-    ‖a‖ * ‖a⁻¹ • (X - Y)‖ ≤ ‖X‖ + ‖Y‖ := by
-  rw [norm_smul, norm_inv, mul_inv_cancel_left₀ (norm_ne_zero_iff.2 ha)]
-  exact norm_sub_le _ _
-
-/-- `|a (D_{U,μ} f)(x)| ≤ C |f(x + e_μ)| + |f(x)|` if the transport `Ad_{U_μ(x)}` multiplies the
-norms by at most `C`. -/
-theorem norm_mul_norm_Dfw_le_of_norm_Ad_le (ha : a ≠ 0) {μ : Fin 4} {x : Site n} {C : ℝ}
-    (hU : ∀ Z, ‖Ad (U μ x) Z‖ ≤ C * ‖Z‖) (f : Form0 N n) :
-    ‖a‖ * ‖Dfw a U μ f x‖ ≤ C * ‖f (x + unit n μ)‖ + ‖f x‖ :=
-  (norm_mul_norm_inv_smul_sub_le ha _ _).trans (add_le_add (hU _) le_rfl)
-
-/-- `|a (D^*_{U,μ} f)(x)| ≤ C |f(x - e_μ)| + |f(x)|` if the transport `Ad_{U(x, x - e_μ)}`
-multiplies the norms by at most `C`. -/
-theorem norm_mul_norm_Dbw_le_of_norm_Ad_le (ha : a ≠ 0) {μ : Fin 4} {x : Site n} {C : ℝ}
-    (hU : ∀ Z, ‖Ad (U.val ⟨x, μ, false⟩) Z‖ ≤ C * ‖Z‖) (f : Form0 N n) :
-    ‖a‖ * ‖Dbw a U μ f x‖ ≤ C * ‖f (x - unit n μ)‖ + ‖f x‖ :=
-  (norm_mul_norm_inv_smul_sub_le ha _ _).trans (add_le_add (hU _) le_rfl)
-
-end Transports
 
 namespace LatticeKappa.IsGField
 
