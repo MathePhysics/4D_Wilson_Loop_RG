@@ -3724,6 +3724,8 @@ public import CoreLean.WilsonLoop.Proof.StoppingQuantitiesAdd
 public import CoreLean.WilsonLoop.Proof.StoppingRun
 public import CoreLean.WilsonLoop.Proof.StoppingShells
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
+public import CoreLean.WilsonLoop.Proof.StoppingTermParts
+public import CoreLean.WilsonLoop.Proof.StoppingTermSplit
 public import CoreLean.WilsonLoop.Proof.StoppingTermSteps
 public import CoreLean.WilsonLoop.Proof.StoppingTerms
 public import CoreLean.WilsonLoop.Proof.StoppingTermsDataDressed

@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.LargeFieldLimit
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.StoppingQuantitiesAdd
+public import CoreLean.WilsonLoop.Proof.StoppingTermParts
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 
 /-!
@@ -37,11 +38,12 @@ from them, with the constants `C_P = 2`, `C_w` and `B_h = 2 C_w + 4` of [WL] `ap
 
 ## Main statements
 
-The third statement is proved from the bounds of the masses of the terms
-(`exists_eventually_hasLargeFieldMassBound_of_hasDensities`, `Proof/LargeFieldMass.lean`), which
-are not yet proved; nor are the first two.  The proofs of the open statements record the proved
-infrastructure built for each, so that the dependency graph shows it until the steps that use it
-are stated.
+The second statement is proved from its two parts, the term `ℓ₀` and the terms with large fields
+(`Proof/StoppingTermParts.lean`), and the third from the bounds of the masses of the terms
+(`exists_eventually_hasLargeFieldMassBound_of_hasDensities`, `Proof/LargeFieldMass.lean`); these
+inputs are not yet proved, nor is the first statement.  The proofs of the open statements record
+the proved infrastructure built for each, so that the dependency graph shows it until the steps
+that use it are stated.
 
 * `exists_eventually_hasStoppingValue_of_hasDensities`: [WL] `eq:two-integrals` at the stopping
   step.
@@ -149,131 +151,15 @@ theorem exists_eventually_hasStoppingTermBounds_of_hasDensities (G : GaugeGroup 
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∃ Cw : ℝ, 1 ≤ Cw ∧
       P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
         (·.HasStoppingTermBounds Λstar Cw) := by
-  -- Proved infrastructure built for this statement, recorded here so that the dependency graph
-  -- shows it until the steps that use it are stated (the items refer to the target proof tree of
-  -- `Proof/Construction.lean`).
-  -- Item 4: the expansion of the words of the dressed loop at the step ([WL] `lem:word-expansion`,
-  -- with covariant insertions analytic along the moved pairs) and the locality of the field
-  -- `B'(A)` of a fluctuation ([WL] `sec:localisation-expansion`), inputs of `thm:inductive-step`.
-  have _ :=
-    @HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong.{0, 0}
-  -- Choose the analytic numbers before the minimiser constants. With O fixed as in
-  -- the choice of the run, small γ puts the whole fluctuation domain inside both
-  -- radii. Intersect this eventual statement with the other conditions of app:constants.
+  -- [WL] proves `lem:term-bound` on `ℓ₀` and on the other terms separately; the constant `C_w` is
+  -- that of the terms with large fields.
   have := hsimple.neZero
-  have _ := fun (Z : ZeroCouplingSetting G L) (C : PreCouplingConstants L)
-      (O : OldTestsConstants) (κ₁ : ℝ) ↦
-    let h := exists_stepLocalisationField Z.isLogRadius G.lieInput_of_compactSpace
-      Z.twentyEight_le_L
-    LocalisationNumbers.Holds.eventually_word_oldBackground_fibreStep_eq_sum.{0, 0}
-      h.choose_spec C O Z.K κ₁
-  have _ := @HistoryTests.stepMoveField_apply_congr
-  -- (D) The dressed loops of [WL] (`def:dressed-loop`, `IsDressedLoop`) along the run:
-  -- `cor:dressed-every-step` (`exists_isEnsembleDressedAt`, structural part) is proved by
-  -- induction from the step `0` and `thm:inductive-step` (`exists_isEnsembleDressedAt_succ`,
-  -- sorried), with the normalisation of the step factors of the construction and the scalar
-  -- bounds of `eq:step-remainder`, and the bound `|Q_k(𝔅)| ≤ Π e^{θ(W)}` of the interactions
-  -- (clause (i)).  On the run of the target `(K, ḡ)` on the torus of the theorem at a level `q`
-  -- (`WLConstruction.levelChainRunSetting`, a chain run of the construction with its `M_c` and `O`,
-  -- whose torus admits the steps up to `K - j_q` by `TubeSetting.admits_of_add_stoppingIndex_le`,
-  -- [WL] `lem:infinite-volume`), with the constants `C`, `M_c` and `O` which `ExistsWLConstruction`
-  -- chooses before `γ` (as `PreCouplingConstants.eventually_exists_isWLRun` does).
-  have _ := @ZeroCouplingSetting.WLConstruction.exists_isEnsembleDressedAt_levelChainRunSetting
-  -- For the tube of the target, its hypothesis `γ_q ≤ γ_♯(c_𝒞)` holds at every level
-  -- `q ≥ q_♯(c_𝒞, ḡ)` (`eq:level-threshold-consequence`), with the `b`, `C_W` of the statement,
-  -- when the bound `γ_♯` of the construction (`WLConstruction.γsharp`, chosen after `C` and before
-  -- `γ` in `ExistsWLConstruction`) is the one given there.
-  have _ := @ConstructionConstants.zpow_γsharp_le_stoppingCouplingInvSq_tube
-  have _ := @DressedLoopForm.IsDressed.norm_interaction_le.{0}
-  -- Item 1: the bound of the corner coefficient of a gas, from which `ζ` is formed ([WL]
-  -- `lem:coefficients`(ii)).
-  have _ := @ClusterGas.norm_cornerCoeff_le.{0, 0, 0, 0}
-  -- Item 6: the labelled terms of `ϱ_{K'}` form an expansion of a measure into terms, whose
-  -- weights sum to one and whose expectation is the convex combination of the term expectations
-  -- ([WL] `thm:stopping-identity`).  The labelled terms at the stopping step of the run of a
-  -- history are defined (`TubeSetting.stoppingTerms`: the terms of `ϱ^h_{K'}` regrouped by their
-  -- labels, the carried loops over `κ`), and `stoppingTermsOfRun` supplies their finite mass and
-  -- bounded loop from the run; those of the construction are `WLConstruction.stoppingTerms`, the
-  -- terms of `HasStoppingTermBounds` (the graph tools do not see them through the definition).
-  have _ := @ZeroCouplingSetting.WLConstruction.stoppingTerms
-  have _ := @TermExpansion.hasSum_weight_smul_expect.{0, 0, 0, 0}
-  have _ := @ParameterConstants.TubeSetting.stoppingTermsOfRun
-  -- What remains: the form of the loop on `ℓ₀` (`TubeSetting.StoppingTermsData`): the leading words
-  -- of `sec:coarse-loop`, `E_const`, `Q` (`def:dressed-loop`, `thm:inductive-step`), and the costs
-  -- `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` of the attached weights (`eq:attached-weight`,
-  -- `eq:attached-condition`); and the bounds `TermBound` and `LeadingWordBound` for these terms.
-  -- Item 9: the character of the holonomy of a nearly flat field ([WL] `lem:flat-holonomy`), the
-  -- input of the bound of the leading words on `ℓ₀`, `StoppingTerms.LeadingWordBound`.
-  have _ := @LatticeBox.norm_character_hol_sub_one_le
-  have _ := @Ensemble.norm_castObservable_sub_observable_averagePow_le -- cor:background-stopping
-  -- lem:cross-total, under the conditions `ν_× a_{K'}/M ≥ 1`, `ν a_{K'}/(2 u_⋆ M) ≥ 1` on the scale
-  -- of the stopping step, which hold for `γ_q` small; `A^×(𝒞)` at the least distance `a_{K'}`
-  have _ := @DressedLoopForm.IsDressed.tsum_cross_le_crossTotal_runBounds_of_one_le_scale.{0}
-  have _ := @ParameterConstants.TubeSetting.exists_one_le_mul_pow_stoppingIndex_sub
-  have _ := @ParameterConstants.TubeSetting.crossTotal_le_of_one_le
-  -- lem:cross-total for a dressed loop of the class with bounds of the form of eq:cross-bound
-  have _ := @DressedLoopForm.IsDressed.tsum_cross_le_of_crossBound_le.{0}
-  -- eq:family-sum, the first inequality: |∏f + Σ Q w| ≤ ∏_W (1 + e^{θ(W)} ‖Y_W‖)
-  have _ := @DressedLoopForm.IsDressed.norm_leadingWord_add_familySum_le_tprod.{0}
-  -- lem:term-bound: the regular groups of every term are summed over the traversals of the step
-  -- (eq:family-sum, eq:insertion-bound); on ℓ₀ the sum over the families is at most
-  -- `e^{I_*(𝒞)} - 1` (eq:insertion-total), on a chain run with the bound `K_b ε̄_n` of the
-  -- plaquettes of the background where [WL] has `2 c_σ (1 + 2κ_s) B₃ ε_n`
-  have _ := @DressedLoopForm.IsDressed.summable_and_tsum_regular_le.{0}
-  have _ :=
-    @ParameterConstants.ChainRunSetting.TermField.norm_familySum_le_exp_insertionTotal_sub_one
-  have _ := @DressedLoopForm.IsDressed.norm_value_le_exp_insertionTotal
-  -- Item 7: the history volumes and the attached weights of the components are defined from the
-  -- labels of the terms, and `1 ≤ ω_A(X) ≤ e^{C_w P(X)}` follows from `C_{A,n} ≤ C_w L⁴ (M R_n)⁴`
-  -- (eq:attached-weight, the end of the proof of lem:term-bound), so that `TermBound` keeps only
-  -- the analytic bounds and this condition on the costs.
-  have _ := @StoppingTerms.one_le_attachedWeight
-  have _ := @StoppingTerms.TermBound.attachedWeight_le
-  -- For the costs `C_{A,n} = C_w L⁴ (M R_n)⁴` the attached weight is the weight `e^{C_w P(X)}` of
-  -- eq:attached-weight, so that a bound of the terms with the weights of the source is a bound with
-  -- those of `TermBound`.
-  have _ := @StoppingTerms.attachedWeight_eq_exp_mul_historyVolume
-  -- The bounds on `ℓ₀` and on the other terms are proved with quantities of their own, which are
-  -- added; both depend on the ensemble through its data only, since `c_π` is a function of `χ_π`.
-  have _ := @RGConstruction.StoppingQuantities.add
-  have _ := @StoppingTerms.TermBound.mono
-  have _ := @StoppingTerms.LeadingWordBound.mono
-  have _ := @Irrep.repConst_eq_of_character_eq
-  -- the densities `ϱ^h_n` and the numerator `N_n` ([WL] `def:construction`, `sec:two-integrals`),
-  -- for the labelled terms of `StoppingTerms`: the step data exist along the run, the factor
-  -- `F_{n+1}` reads the cut-off function of the new label, `N_{n+1} = 𝐑 F T N_n`
-  -- (`eq:carried-step`)
-  have _ := @ParameterConstants.TubeSetting.exists_isConstruction_historyDensity
-  -- The results on the terms of the densities, the `𝐑`-operation, the components and the chain
-  -- (Core `sec:step-density`, `sec:r-operation`) which no stated step uses yet are recorded in
-  -- `Proof/CoreAttachments.lean`.
-  have _ := coreAttachments
-  -- The densities of the run of the target on the torus of the theorem are densities of the Core,
-  -- with the hypotheses of the step, and the coefficients of the flow are those of their families
-  -- (`WLConstruction.HasDensities`), which is how the estimates read [WL] `thm:densities`.
-  have _ :=
-    @ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_levelTubeSetting
-  have _ := @ZeroCouplingSetting.WLConstruction.flowCoeff_eq_add
-  have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.isConstructionDensity
-  have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.historyCoeff_eq_couplingDefect
-  -- The conditions on the constants ([WL] `app:conditions`): the bounds of the rate `κ` of the
-  -- Core and of `lem:group-weight`, the conditions of the Core on a step, and `b' + C_W ≤ b̄`
-  -- on the tubes.
-  have _ := @WLConstantConditions.max_le_κ
-  have _ := @WLConstantConditions.seedLossRate_add_le
-  have _ := @WLConstantConditions.add_le_ten_ninths_mul
-  have _ := @WLConstantConditions.two_pow_nine_mul_le_κ
-  have _ := @WLConstantConditions.fitsStepConstants
-  have _ := @WLConstantConditions.A_add_δ_add_CW_le
-  have _ := @ZeroCouplingSetting.WLConstruction.HasConstants.toPreCouplingConstants_eq
-  -- The constants of the regular terms are values of Core `thm:small-field-step`
-  -- (`WLConstantConditions.exists_isSmallFieldStepValues`): the relation of the two radii, their
-  -- bounds by the block size and the lower bound of `E₀`.
-  have _ := @WLConstantConditions.five_mul_pow_mul_ᾱ₀_le
-  have _ := @WLConstantConditions.pow_mul_ᾱ₁_le
-  have _ := @WLConstantConditions.pow_mul_ᾱ₀_le
-  have _ := @WLConstantConditions.sixty_six_mul_le_E₀
-  sorry
+  refine ((eventually_hasTrivialTermBounds_of_hasDensities G hsimple Λstar L hΛ hOdd hL).and
+    (exists_eventually_hasLargeFieldTermBounds_of_hasDensities G hsimple Λstar L hΛ hOdd hL)).mono
+      ?_
+  rintro P T C eMc O Hc K - ⟨h, Cw, hCw, hLF⟩
+  exact ⟨Cw, hCw, (h.and hLF).mono fun w _ hw ↦
+    hw.1.hasStoppingTermBounds (zero_le_one.trans hCw) hw.2⟩
 
 /-- **[WL] `prop:large-field-weight` for every construction with the densities of the Core.**  For a
 simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the constants such
