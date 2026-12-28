@@ -290,8 +290,8 @@ theorem rPart_extend (hcol : T.IsCollection ℓ ρ) (hsep : ℓ.IsNested) (hw : 
         ¬ Disjoint ((C.pi (j + 1 + ρ.depth C (j + 1)) (h.trans_le hk)).unionSites
           (C.contractIter (j + 1) (ρ.depth C (j + 1)) (h.trans_le hk) X))
           ((ℓ.step σ hLR).Ω (j + 1 + ρ.depth C (j + 1))) :=
-      ⟨fun hc ↦ by have := hc.2; rwa [Label.collectSites_eq_contractIter] at this,
-        fun hc ↦ ⟨h.le, by rwa [Label.collectSites_eq_contractIter]⟩⟩
+      ⟨fun hc ↦ by have := hc.2; rwa [Label.collectSites_eq_contractIter _ _ h.le X] at this,
+        fun hc ↦ ⟨h.le, by rwa [Label.collectSites_eq_contractIter _ _ h.le X]⟩⟩
     rw [← sum_union]
     · refine sum_congr ?_ fun _ _ => rfl
       ext X
