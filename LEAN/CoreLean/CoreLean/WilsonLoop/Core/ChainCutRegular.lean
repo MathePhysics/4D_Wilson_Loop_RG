@@ -332,6 +332,19 @@ def IsCutConstant (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.
 
 variable {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
 
+/-- Apply (H3) of Core `prop:chain-regular` at the numbers of the stages.  The underlying
+`IsCutConstant` also applies to boundary parameters given independently of any stages. -/
+theorem IsCutConstant.chainCutMember_mem_regularFields {Cu a₂ : ℝ} {eMc : ℕ}
+    (h : K.IsCutConstant hr hG Cu a₂ eMc) {C : CubeSystem} {𝔫 : StageNumbers C G}
+    (h𝔫 : 𝔫.UsesMinimiserConstants K hr hG eMc)
+    {n : ℕ} {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+    (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) {V W₀ : Data G C.toScales} {a : ℝ}
+    (ha : 0 ≤ a) (ha₂ : a ≤ a₂) (hV : IsRegularData 𝔫.cubeTest.hr
+      cutSeq[h𝒳, hL, 𝔫.toBoundaryParams] ℓ.supportPlus (ℓ.chainCutData P 𝒳 V W₀) a) :
+    h𝒳.chainCutMember 𝔫.toBoundaryParams hL V W₀ ∈
+      regularFields (h𝒳.chainOldSeq hL) ℓ.supportPlus 𝔫.cubeTest.hG (Cu * a) :=
+  h h𝔫.L_eq h𝔫.eMc_le_mT 𝔫.toBoundaryParams h𝔫.cubeTest_eq h𝒳 hL ha ha₂ hV
+
 /-- **The numbers of the surface step** (Core, `prop:chain-regular`, `sec:constants`): where
 `thm:minimiser` holds at `K` and `prop:comparison` at `Q`, there are `C_s ≥ 1` and
 `0 < a₂ ≤ a^v_1` for which the bound of a minimiser with trivial data holds

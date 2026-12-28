@@ -132,7 +132,7 @@ level with `m_T + q ≥ 1` there are quantities `B_E(𝒞)`, `I_*(𝒞)` with th
 ensemble `𝒞` at a level `q ≥ q_♯(c_𝒞, ḡ)` with admissible loops and every `K > j_q`, for some data
 of the form of the loop on `ℓ₀`, the labelled terms of the run have
 `|E_const| ≤ B_E(𝒞)`, `|Ŵ_ℓ| ≤ e^{B_E + I_*} ∏_X ω_A(X)`, `|∑_{𝔅 ≠ ∅} Q w| ≤ e^{I_*} - 1` on
-`ℓ₀`, the costs `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` (`StoppingTerms.TermBound`), and, for loops of small
+`ℓ₀`, with `ω_A(X) = e^{C_w P(X)}` (`StoppingTerms.TermBound`), and, for loops of small
 diameter with `h_y(ḡ) P_q(Cᵢ)² ≤ m_G`, `|∏ᵢ f^{(i)} - 1| ≤ ∑ᵢ c_{πᵢ} h_y(ḡ) P_q(Cᵢ)²` on `ℓ₀`
 (`StoppingTerms.LeadingWordBound`, from `cor:background-stopping` and `lem:flat-holonomy`).
 

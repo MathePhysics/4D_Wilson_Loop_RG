@@ -188,10 +188,10 @@ def historyVolume (X : Finset (Site C.size)) : ℕ :=
 def attachedExponent (c : ℕ → ℝ) (X : Finset (Site C.size)) : ℝ :=
   ∑ n ∈ range (ord + 1), c n * C.rCubeCount n (ℓ.Z n ∩ X)
 
-/-- **The attached weight** `ω_A(X) = exp(∑_{n ≤ ord} C_{A,n} #_n(Z_n ∩ X))` of a set `X` of fine
-sites, for given constants `C_{A,n} = c n`: the costs of the history of a component, collected per
-cube of side `M R_n` of its regions of large fields.  [WL] `eq:attached-weight` bounds these costs
-by `e^{C_w P(X)}` (`attachedWeight_le_exp_mul_historyVolume`). -/
+/-- **The costs per cube in the proof of [WL] `eq:term-bound` for `ℓ ≠ ℓ₀`.**  For a set `X` of fine
+sites, collect the costs `C_{A,n} = c n` per cube of side `M R_n` in the large-field regions as
+`exp(∑_{n ≤ ord} C_{A,n} #_n(Z_n ∩ X))`.  The bound by `ω_A(X) = e^{C_w P(X)}` of
+`eq:attached-weight` is `attachedWeight_le_exp_mul_historyVolume`. -/
 noncomputable def attachedWeight (c : ℕ → ℝ) (X : Finset (Site C.size)) : ℝ :=
   Real.exp (ℓ.attachedExponent c X)
 
@@ -209,8 +209,8 @@ theorem historyVolume_empty : ℓ.historyVolume ∅ = 0 := by
 theorem attachedWeight_pos (c : ℕ → ℝ) (X : Finset (Site C.size)) : 0 < ℓ.attachedWeight c X :=
   Real.exp_pos _
 
-/-- `ω_A(X) ≥ 1` for nonnegative constants `C_{A,n}` ([WL], the end of the proof of
-`lem:term-bound`). -/
+/-- Nonnegative costs `C_{A,n}` give a product at least one in the proof of [WL] `eq:term-bound`
+for `ℓ ≠ ℓ₀` (`lem:term-bound`, “The other terms”). -/
 theorem one_le_attachedWeight {c : ℕ → ℝ} (hc : ∀ n, 0 ≤ c n) (X : Finset (Site C.size)) :
     1 ≤ ℓ.attachedWeight c X :=
   Real.one_le_exp (sum_nonneg fun n _ ↦ mul_nonneg (hc n) (Nat.cast_nonneg _))

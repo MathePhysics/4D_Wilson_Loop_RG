@@ -322,8 +322,9 @@ theorem exists_chainHyp_chainOldData {r : ℝ} (hr : G.IsLogRadius r) (hG : G.Li
     bondDeviation_outer_lt_one_of_mem_bondsWithin := hB₁
     norm_outerField_le_of_mem_bondsWithin := hB₁'
     isRegularData_cut := hcut.mono hε₂
-    chainCutMember_mem := regularFields_mono hN.mul_le_α₀ (hCu rfl 𝔫.cubeTest.heMc
-      𝔫.toBoundaryParams hM.eq_cubeTestParams hρ hL ha₂ hN.two_mul_aStar_le_a₂ hcut)
+    chainCutMember_mem := regularFields_mono hN.mul_le_α₀
+      (hCu.chainCutMember_mem_regularFields (𝔫 := 𝔫) ⟨rfl, 𝔫.cubeTest.heMc, hM.eq_cubeTestParams⟩
+        hρ hL ha₂ hN.two_mul_aStar_le_a₂ hcut)
     isSmall := hM.M₁_eq ▸ hN.isSmall }⟩
 
 /-- **`prop:chain-regular` at the fields of the term** (Core).  The proposition is stated at the

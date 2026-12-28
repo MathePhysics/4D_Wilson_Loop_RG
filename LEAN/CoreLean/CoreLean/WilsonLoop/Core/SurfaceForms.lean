@@ -176,6 +176,8 @@ variable {W T X : Finset (Site S.size)} {h : ℕ} {β r : ℝ} {V : Config N S.s
   {A : Form1 N S.size}
 
 omit [NeZero N] in
+/-- At the surface, the remainder `p` is the current of the moved configuration after subtracting
+the divergence of `K = D_V 𝔞` (Core, proof of `lem:cut-source-size`). -/
 theorem ofSurfaceMove_p (μ : Fin 4) (x : Site S.size) :
     (SecondEntryForms.ofSurfaceMove hG V A).p μ x =
       current (S.spacing 0 : ℂ) hG (expMul (S.spacing 0 : ℂ) A V) μ x -

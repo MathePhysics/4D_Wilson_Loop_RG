@@ -209,8 +209,9 @@ diameter with `B ḡ (1 + log ḡ⁻²)^m P_q(Cᵢ)² ≤ min (1/10, r_G)`,
 
 The number `B` depends on the constants at `γ`, the exponent `m`
 (`PreCouplingConstants.leadingWordExponent`) does not.  No condition on `γ_q` is needed. -/
-theorem exists_norm_leadingWord_sub_one_stoppingIndex_le (P : ZeroCouplingSetting G L) (eMc : ℕ)
-    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) :
+theorem exists_norm_leadingWord_sub_one_stoppingIndex_le (PC : ParameterConstants L)
+    (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTestsConstants)
+    (Hc : HistoryPlaquetteConstants) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ (Z : PC.ChainRunSetting G P eMc O Hc) {q : ℕ},
       (PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q < Z.setting.K →
       ∀ z : Z.TermField, z.n = Z.setting.K -

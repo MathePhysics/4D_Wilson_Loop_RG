@@ -39,6 +39,11 @@ variable (h : n = n') (E : Ensemble n G)
 theorem cast_rfl : E.cast rfl = E := rfl
 
 @[simp]
+theorem cast_cast {n'' : ℕ} (h' : n' = n'') : (E.cast h).cast h' = E.cast (h.trans h') := by
+  subst h h'
+  rfl
+
+@[simp]
 theorem repConst_cast : (E.cast h).repConst = E.repConst := by
   subst h
   rfl

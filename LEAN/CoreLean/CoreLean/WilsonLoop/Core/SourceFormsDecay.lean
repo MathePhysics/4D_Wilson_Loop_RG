@@ -61,8 +61,8 @@ namespace ParameterFamilies
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {T : SeqDom} {m n : ℕ} {κ : ℝ}
 
 /-- **The constant of the source term of a source with bounded forms** (Core `lem:cut-source-size`,
-"The bound"): `C₁₉ (5 + 2e^{16L²c_□}) L^{2+β}`.  Like `C₁₉` and `c_□` it depends on `L`, `G` and `β`
-only. -/
+"The bound"): `C₁₉ (5 + 2e^{16L²c_□}) L^{2+β}`.  Besides `L`, `G` and `β`, the choice
+of `c_□` also depends on the walk exponent. -/
 def sourceConst (E : ParameterFamilies T hG m n κ) : ℝ :=
   E.C₁₉ * ((5 + 2 * Real.exp (16 * (T.L : ℝ) ^ 2 * E.ccube)) * (T.L : ℝ) ^ 2 * (T.L : ℝ) ^ E.β)
 

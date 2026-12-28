@@ -461,7 +461,11 @@ the body be regular with a small polydisc, and let `c₂` be on its support a ga
 plaquettes of the size `α` in the units of its sequence, `L²α ≤ c` and `2L²α ≤ a`.  Then the gauge
 field `𝖦'`, which is `F₂` on the bonds of `𝒴` and `𝖢₂` on the others, lies on `𝖻_X^{∼1}` in the set
 `𝔘(C a)`, `C = B₃ max{1, 40 L⁸ C_c C_s}`, of the old sequence localised to `𝖻_X^{∼1}`, and so in
-that of the sequence of the label localised there. -/
+that of the sequence of the label localised there.
+
+For the Core take `a = max(a_⋆, 2L²α) ≤ a₂`.  With the same `C_s`, the first contribution
+`C a_⋆` is bounded by `α₀` (`eq:chain-constants`).  Absorbing the factor `2L²C` in the bound
+for `α` into `C₄₀` gives `t' = max{C₄₀(t + ς), α₀}` of `lem:glued-admissible`(i). -/
 theorem MinimiserConstants.exists_forall_eventually_chainGluedField_mem_regularFields {r : ℝ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {K : MinimiserConstants G r L}, K.IsMinimalOrbit hr hG →
