@@ -31,7 +31,9 @@ bounded clusters) their difference is a coboundary, so that the class is unique 
 algebraic half is proved: a difference which is a sum of cocycles supported in boxes not wrapping
 around the torus does not change the periods (`TorusCochain.periods_eq_of_sub_eq_sum`, by the
 lattice Poincaré lemma `TorusCochain.exists_coboundary_eq_of_isCocycle`); the splitting of the
-difference into such cocycles on the sparse event is not yet a Lean statement.  A *flux
+difference into such cocycles on the sparse event is
+`UniversalCover.isBoxCocycleSum_sub_of_isSparse` (`sorry`), and the uniqueness of the class there
+is `UniversalCover.fluxClasses_subsingleton_of_isSparse`.  A *flux
 labelling* (`FluxLabelling`) is any measurable choice of a flux class where one exists, and
 arbitrary (measurable) elsewhere ("any fixed default where the local construction fails",
 fv:276); its fibres give the magnetic projections `P_{m,K}` (`FluxLabelling.projection`), the
