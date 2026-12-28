@@ -567,6 +567,7 @@ public import CoreLean.WilsonLoop.Core.ComplexSecondOrderForm
 public import CoreLean.WilsonLoop.Core.ComplexStageData
 public import CoreLean.WilsonLoop.Core.ComponentBody
 public import CoreLean.WilsonLoop.Core.ComponentCredit
+public import CoreLean.WilsonLoop.Core.ComponentCreditSum
 public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.ComponentFactorIntegral
@@ -866,6 +867,7 @@ public import CoreLean.WilsonLoop.Core.FieldAverageCurve
 public import CoreLean.WilsonLoop.Core.FieldAverageDomain
 public import CoreLean.WilsonLoop.Core.FieldAverageLinear
 public import CoreLean.WilsonLoop.Core.FieldAverageLocality
+public import CoreLean.WilsonLoop.Core.FieldBallVolume
 public import CoreLean.WilsonLoop.Core.FieldComplexification
 public import CoreLean.WilsonLoop.Core.FieldSize
 public import CoreLean.WilsonLoop.Core.Filling

@@ -2,6 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.GaugeGroup.RepConstCharacter
 public import CoreLean.WilsonLoop.Proof.ConfinedHistoryVolume
+public import CoreLean.WilsonLoop.Core.ComponentCreditSum
+public import CoreLean.WilsonLoop.Core.FieldBallVolume
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.LargeFieldSum
 public import CoreLean.WilsonLoop.Proof.RGExistence
@@ -298,6 +300,10 @@ theorem exists_eventually_hasLargeFieldWeight_of_hasDensities (G : GaugeGroup N)
   have _ := @exists_eventually_hasLargeFieldMassBound_of_hasDensities
   have _ := @DensityExpansion.HasLargeFieldMassBound.tsum_indicator_le
   have _ := @StoppingTerms.largeFieldWeight_of_tsum_indicator_le
+  -- The two numbers of the sum: `s_LF` (`eq:large-field-constants`) and the Haar volume of the ball
+  -- of fields (`eq:trivial-term-lower`).
+  have _ := @CubeSystem.sum_exp_neg_componentCredit_le
+  have _ := @exists_pow_le_haarField_gaugeBall
   sorry
 
 end WilsonLoop
