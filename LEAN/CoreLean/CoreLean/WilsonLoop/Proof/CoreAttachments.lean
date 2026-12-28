@@ -710,6 +710,14 @@ theorem coreAttachments : True := by
   have _ := @ParameterSystem.IsAdmissible.exp_lt_sub_of_rare
   have _ := @AdmissibleConstants.eventually_ten_le_sub_of_rare
   have _ := @AdmissibleConstants.eventually_noConsecutiveRareFrom
+  -- Closed-box covers and the step on unions (Core def:component-sizes(ii)–(iii)).
+  have _ := @CubeSystem.IsBigComponent
+  have _ := @CubeGrid.componentStep
+  have _ := @Cubes.boxCount_empty
+  have _ := @Cubes.boxCount_singleton
+  have _ := @Cubes.card_le_mul_boxCount
+  have _ := @Cubes.IsTouchConn.isSmall_of_boxCount_le_two
+  have _ := @Cubes.IsSmall.boxCount_le
   have _ := @AdmissibleConstants.eventually_isDepthStart_depthStart
   have _ := @AdmissibleConstants.eventually_depthStart_le
   have _ := @AdmissibleConstants.depthLogCoeff_pos
