@@ -214,17 +214,18 @@ are not separate statements about dressed loops with the normalisation of the co
 **The standing hypotheses of `thm:main`.**  The statement takes none of the hypotheses
 `Odd L`, `G.IsSimple`, `[ConnectedSpace G.carrier]` and `HasDensities` of the main theorem
 separately.  `Odd L` is a field of the setting `P` of the zero coupling
-(`ZeroCouplingSetting.odd_L`, Core `def:lattices`).  The simplicity of `𝔤` enters only the flow
-of the couplings (`b₀ > 0`), which the statement receives as the history of the tube
-(`ChainRunSetting.isHistory`) and the bound on `γ_q`.  The content of `HasDensities` used by the step (the densities of the run and the
-hypotheses of Core `prop:history-regular`, `thm:r-operation` and `thm:minimiser` at the numbers of
-the run) is in the fields of the chain-run setting `Z` (`ChainRunSetting`), and the dressing at the
-step `n` is the hypothesis.  *Connectedness is tentative*: [WL] and the Core take `G` compact and
-connected throughout, and the expansion of the words at the configuration of integration attached
-below (`StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong`, through
-`movedPair_memComplexified`) assumes `[ConnectedSpace G.carrier]`; a proof of this statement either
-derives what it uses of connectedness from the setting or needs the hypothesis, which would then be
-added here and to the statements resting on this one.
+(`ZeroCouplingSetting.odd_L`, Core `def:lattices`).  The simplicity of `𝔤` enters only the
+flow of the couplings (`b₀ > 0`), which the statement receives as the history of the tube
+(`ChainRunSetting.isHistory`) and the bound on `γ_q`.  The content of `HasDensities` used by
+the step (the densities of the run and the hypotheses of Core `prop:history-regular`,
+`thm:r-operation` and `thm:minimiser` at the numbers of the run) is in the fields of the
+chain-run setting `Z` (`ChainRunSetting`), and the dressing at the step `n` is the hypothesis.
+*Connectedness is tentative*: [WL] and the Core take `G` compact and connected throughout, and
+the expansion of the words at the configuration of integration attached below
+(`StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong`, through
+`movedPair_memComplexified`) assumes `[ConnectedSpace G.carrier]`; a proof of this statement
+either derives what it uses of connectedness from the setting or needs the hypothesis, which
+would then be added here and to the statements resting on this one.
 
 **The order of `C_𝐑` and `C^𝐑_cr`.**  The cross groups which the operation makes are bounded with
 the constant `C_𝐑` of Supplement `S-prop:operation-groups`(iv), and `eq:cross-bound` bounds them by
