@@ -145,6 +145,12 @@ at fixed outer variables, so that on the support of the integrand every `A'_j` o
 a ball.  The statement asks this of a block of the run, not of every block: the rest of an
 arbitrary block may shear `A'_j` by an unbounded function of the data of the stages.
 
+The other coordinates of the rest have finite measure: the fields of the components of the second
+class carry the normalised measures `w^r_Y dU / 𝒩^r_Y` of `def:component-measure` (mass at most `1`
+in each fibre), the Haar fields carry probability measures, the variables on `G_r` carry finite
+sums of Dirac masses, and the balls of the outer variables have positive finite radii
+`a_8/(2 g_j)`, since the couplings are positive (`HistoryTests.StepIdentityHyp.g_pos`).
+
 `sorry`, a debt: the blocks of the run, with their rests, followed along the run
 (`RunData.hasLocalComponentHaarBlocks_runForm`). -/
 theorem exists_haarBlock_isRestFiniteOn_historyDensity {n : ℕ} (hn : n + 1 ≤ S.k)
@@ -217,8 +223,9 @@ theorem mem_image_stageChain_historyDensity (hR : S.IsRunData 𝔇)
 cut off to `univ ×ˢ R'`, `R'` a measurable set of rests of finite measure, the masses
 `∫ J(W, β) dν(β)` are bounded uniformly in `W`.  The domain of the composite of the stages bounds
 the stage coordinates `B_j` by the balls `stageCoordinateBall`, the averages are Haar distributed,
-and the Jacobians of the stages are bounded there (`thm:fluctuation-coordinates`), so that the mass
-is at most the bound of the Jacobians times the volume of the balls times `restMeasure R'`.
+and the Jacobians of the stages are bounded there (`thm:fluctuation-coordinates`,
+`lem:jacobian-factor`; `exists_fluctJacobian_le`), so that the mass is at most the bound of the
+Jacobians times the volume of the balls times `restMeasure R'`.
 
 `sorry`, a debt. -/
 theorem exists_mass_le_componentIntegral_historyDensity (hR : S.IsRunData 𝔇)
@@ -255,12 +262,20 @@ theorem exists_mass_le_componentIntegral_historyDensity (hR : S.IsRunData 𝔇)
     ∃ m : ℝ≥0, ∀ W, (hN.componentIntegral hc B hXo hℓ 𝔇.hL x₀ c₀
       (MeasurableSet.univ.prod hR'm)).mass W ≤ m := by
   have _ := @MinimiserConstants.IsStageNumbers.isChangeOfVariables
+  have _ := @exists_fluctJacobian_le
+  have _ := @MinimiserConstants.IsStageNumbers.mass_componentIntegral_mono
   sorry
 
 /-- **The masses of the integral of a component in the coordinates of the stages do not vanish
 where the new test function does not** (`def:density`(iv); `ROperationData.IsConstruction`, clause
-`mass_ne_zero`), with the parameters cut off to `univ ×ˢ R'`, `R'` a measurable set which contains
-the rests of the old fields at the fields where the integrand does not vanish.
+`mass_ne_zero`), with the parameters cut off to `univ ×ˢ R₀` for some measurable set `R₀` of rests
+of finite measure.  The masses are monotone in the cut-off
+(`IsStageNumbers.mass_componentIntegral_mono`), so the clause then holds for every larger cut-off.
+The cut-off is part of the conclusion: for a cut-off given in advance, such as one which contains
+only the rests of the support of the integrand, the clause fails when that support is null.  The
+expected `R₀` is the set of the rests whose outer variables lie in the Core's balls
+`g_j ‖A'(b)‖ ≤ a_8/2` (`def:step-operation`), where the density of the coordinates of the stages
+has positive mass at the fields `W` whose new test function does not vanish.
 
 Tentative: the clause is not stated in the Core (`Core/ComponentIntegral.lean`, implementation
 notes).  `sorry`, a debt. -/
@@ -293,12 +308,8 @@ theorem mass_ne_zero_componentIntegral_historyDensity (hR : S.IsRunData 𝔇)
       (historyCoeff β x n)).term i).Field)
     (c₀ : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).term i).label.stageHaarIndex (𝔇.op (n + 1)).toOperationParams X →
-      G.carrier)
-    {R' : Set B.factor.Rest} (hR'm : MeasurableSet R')
-    (hsup : ∀ y, ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-      (historyCoeff β x n)).term i).integrand y ≠ 0 →
-        (B.factor.equiv (((𝔇.freshForm (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-          (historyCoeff β x n) i).split y).2 X)).2 ∈ R') :
+      G.carrier) :
+    ∃ R₀ : Set B.factor.Rest, ∃ hR₀ : MeasurableSet R₀, B.factor.restMeasure R₀ < ⊤ ∧
       ∀ ρ : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
           (historyCoeff β x n)).term i).label.RChoice,
         ρ.TreatsSmallOld (𝔇.op (n + 1)).toOperationParams →
@@ -314,7 +325,7 @@ theorem mass_ne_zero_componentIntegral_historyDensity (hR : S.IsRunData 𝔇)
                       (historyCoeff β x n)).term i).label.rLabel ρ
                         (S.cubeSystem.lt_L_mul_R_of_le_L 𝔇.hL (n + 1))) V ≠ 0 →
                   (hN.componentIntegral hc B hXo hℓ 𝔇.hL x₀ c₀
-                    (MeasurableSet.univ.prod hR'm)).mass W ≠ 0 := by
+                    (MeasurableSet.univ.prod hR₀)).mass W ≠ 0 := by
   sorry
 
 /-- **The old fields which the integral of a component in the coordinates of the stages gives lie
@@ -391,8 +402,10 @@ component alone.
 The integral of a component is the one of the Core, in the coordinates of the stages
 (`MinimiserConstants.IsStageNumbers.componentIntegral`), on a Haar block of the data of the stages
 whose rests are bounded on the support of the integrand
-(`exists_haarBlock_isRestFiniteOn_historyDensity`), with the parameters cut off to these rests (the
-Core's balls of the outer variables).  It is a change of variables
+(`exists_haarBlock_isRestFiniteOn_historyDensity`), with the parameters cut off to these rests and
+to a set of rests of finite measure on which the masses do not vanish (the Core's balls of the outer
+variables; `mass_ne_zero_componentIntegral_historyDensity`, and the masses are monotone in the
+cut-off).  It is a change of variables
 (`IsStageNumbers.isChangeOfVariables_componentIntegral`) onto a set which carries the integrand
 times `Π^Θ_X` (`HaarBlock.IsLocalOn.nearFields_mem_stageCarrier`), by
 `mem_image_stageChain_historyDensity`.  The other clauses are
@@ -427,20 +440,24 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   have hs := 𝔇.stateLocal_freshForm _ hn (historyCoeff β x n) i
   have hcl := 𝔇.componentLocal_freshForm (S.componentLocal_historyForm 𝔇 β x n _) hn
     (historyCoeff β x n) i
-  -- The parameters are cut off to the rests of the support of the integrand.
+  -- The parameters are cut off to the rests of the support of the integrand and to a set of rests
+  -- of finite measure on which the masses do not vanish.
+  obtain ⟨R₀, hR₀m, hR₀fin, hmass⟩ := S.mass_ne_zero_componentIntegral_historyDensity 𝔇 β x hR
+    hop hx hreg hn hnum i X hS hXo B hB hc hN hℓ (Classical.arbitrary _) 1
   refine ⟨hN.componentIntegral hc B hXo hℓ 𝔇.hL (Classical.arbitrary _) 1
-      (MeasurableSet.univ.prod hR'm),
+      (MeasurableSet.univ.prod (hR'm.union hR₀m)),
     ⟨⟨_, hN.isChangeOfVariables_componentIntegral hc B hXo hℓ 𝔇.hL _ 1
-        (MeasurableSet.univ.prod hR'm),
+        (MeasurableSet.univ.prod (hR'm.union hR₀m)),
       fun y hy Rb hRb ↦ hB.nearFields_mem_stageCarrier hXo _ 1 _ hs hcl
-        ⟨Set.mem_univ _, hR'sup y hy⟩
+        ⟨Set.mem_univ _, Or.inl (hR'sup y hy)⟩
         (S.mem_image_stageChain_historyDensity 𝔇 β x hR hop hx hreg hn hnum i X hS hXo hy hRb)⟩,
       S.isOverSlab_componentIntegral_historyDensity 𝔇 β x hR hop hx hreg hn hnum i X hS hXo B hB
-        hc hN hℓ _ 1 (MeasurableSet.univ.prod hR'm),
+        hc hN hℓ _ 1 (MeasurableSet.univ.prod (hR'm.union hR₀m)),
       S.exists_mass_le_componentIntegral_historyDensity 𝔇 β x hR hop hx hreg hn hnum i X hS hXo B
-        hB hc hN hℓ _ 1 hR'm hR'fin,
-      S.mass_ne_zero_componentIntegral_historyDensity 𝔇 β x hR hop hx hreg hn hnum i X hS hXo B
-        hB hc hN hℓ _ 1 hR'm hR'sup⟩⟩
+        hB hc hN hℓ _ 1 (hR'm.union hR₀m) (measure_union_lt_top hR'fin hR₀fin),
+      fun ρ hρ hρS hρX ↦ (hmass ρ hρ hρS hρX).mono fun W hW V hV hT ↦
+        (pos_iff_ne_zero.2 (hW V hV hT) |>.trans_le <| hN.mass_componentIntegral_mono hc B hXo hℓ
+          𝔇.hL _ 1 _ _ (Set.prod_mono subset_rfl Set.subset_union_right) W).ne'⟩⟩
 
 /-- **No term of the densities of a history is dropped** by the operation (Core,
 `thm:r-operation`(i); `RunData.next`, `RunData.HasROperationData`). -/

@@ -36,7 +36,7 @@ and proves that it is a change of variables.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageNumbers.componentIntegral`: the integral of the
   component in the coordinates of the stages.
 * `CoreLean.WilsonLoop.DensityTerm.ComponentForm.HaarBlock.IsRestFiniteOn`: the rests of a block
-  are bounded on a set of fields.
+  lie in a set of finite measure on a set of fields.
 * `CoreLean.WilsonLoop.DensityTerm.ComponentForm.HaarBlock.stageCarrier`: the old fields near `X`
   which the integral reaches: parameters in `R`, data of the stages in the image of the chain.
 
@@ -169,14 +169,26 @@ variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] {n : ℕ}
   {t : CoreTerm C G n} {f : t.ComponentForm} {X : t.label.largeComponents} {κ : Type} [Fintype κ]
   {bond : κ → C.toScales.Bond}
 
-/-- **The rests of a block are bounded on a set `s` of fields** (Core, `def:step-operation`,
-`thm:r-operation`(v)): the rests of the old fields of `X` at the fields of `s` lie in a measurable
-set of finite measure.  For `s` the support of the integrand of a term of the construction, it is
-the restriction of the outer variables `A'_j`, the coordinates of the rest with an infinite
-measure, to the balls `g_j ‖A'(b)‖ ≤ a_8/2`. -/
+/-- **The rests of a block lie in a set of finite measure on a set `s` of fields** (Core,
+`def:step-operation`, `thm:r-operation`(v)): the rests of the old fields of `X` at the fields of `s`
+lie in a measurable set of finite measure.  For `s` the support of the integrand of a term of the
+construction, it is the restriction of the outer variables `A'_j`, the coordinates of the rest with
+an infinite measure, to the balls `g_j ‖A'(b)‖ ≤ a_8/2`. -/
 def IsRestFiniteOn (B : f.HaarBlock X κ bond) (s : Set t.Field) : Prop :=
   ∃ R', MeasurableSet R' ∧ B.factor.restMeasure R' < ⊤ ∧
     ∀ y ∈ s, (B.factor.equiv ((f.split y).2 X)).2 ∈ R'
+
+variable {B : f.HaarBlock X κ bond} {s s' : Set t.Field}
+
+theorem IsRestFiniteOn.mono (h : B.IsRestFiniteOn s') (hs : s ⊆ s') : B.IsRestFiniteOn s :=
+  let ⟨R', hR'm, hR', hR's⟩ := h
+  ⟨R', hR'm, hR', fun y hy ↦ hR's y (hs hy)⟩
+
+/-- The rests of a block whose rest measure is finite lie in a set of finite measure on every set
+of fields. -/
+theorem isRestFiniteOn_of_isFiniteMeasure [IsFiniteMeasure B.factor.restMeasure]
+    (s : Set t.Field) : B.IsRestFiniteOn s :=
+  ⟨Set.univ, MeasurableSet.univ, measure_lt_top _ _, fun _ _ ↦ Set.mem_univ _⟩
 
 end DensityTerm.ComponentForm.HaarBlock
 
@@ -292,6 +304,13 @@ theorem stageJacobian_ne_top (p : (t.label.offBoxBonds P X → G.carrier) ×
       exact ENNReal.zero_ne_top
   · rw [Set.indicator_of_notMem h]
     exact ENNReal.zero_ne_top
+
+/-- The density of the integral in the coordinates of the stages is monotone in the cut-off. -/
+theorem stageJacobian_mono {R R' : Set ((t.label.nearHaarBonds P X → G.carrier) × B.factor.Rest)}
+    (h : R ⊆ R') :
+    B.stageJacobian hX hℓ hL 𝔫 x₀ c₀ R ≤ B.stageJacobian hX hℓ hL 𝔫 x₀ c₀ R' :=
+  Set.indicator_le_indicator_of_subset (Set.preimage_mono (Set.prod_mono h subset_rfl))
+    fun _ ↦ zero_le
 
 /-- **The old fields near `X` which the integral in the coordinates of the stages reaches**: those
 whose parameters (the Haar field near `X` and the rest of the block) lie in `R`, and whose data of
@@ -431,6 +450,16 @@ theorem IsStageNumbers.isChangeOfVariables_componentIntegral (hR : MeasurableSet
     stageCarrier_eq_image]
   exact h2.congr_density (ae_of_all _ fun p ↦
     (ENNReal.coe_toNNReal (B.stageJacobian_ne_top hX hℓ hL 𝔫 x₀ c₀ R p)).symm)
+
+/-- **The mass of the integral in the coordinates of the stages is monotone in the cut-off**: the
+density is the indicator of the cut-off times a density which does not depend on it. -/
+theorem IsStageNumbers.mass_componentIntegral_mono {R' : Set ((t.label.nearHaarBonds P X →
+    G.carrier) × B.factor.Rest)} (hR : MeasurableSet R) (hR' : MeasurableSet R') (h : R ⊆ R')
+    (W : t.label.offBoxBonds P X → G.carrier) :
+    (hN.componentIntegral hc B hX hℓ hL x₀ c₀ hR).mass W ≤
+      (hN.componentIntegral hc B hX hℓ hL x₀ c₀ hR').mass W :=
+  lintegral_mono fun _ ↦ ENNReal.coe_le_coe.2 <| ENNReal.toNNReal_mono
+    (B.stageJacobian_ne_top hX hℓ hL 𝔫 x₀ c₀ R' _) (B.stageJacobian_mono hX hℓ hL 𝔫 x₀ c₀ h _)
 
 end MinimiserConstants
 
