@@ -60,6 +60,8 @@ public import CoreLean.WilsonLoop.Core.AxialGauge
 public import CoreLean.WilsonLoop.Core.AxialMinimiser
 public import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 public import CoreLean.WilsonLoop.Core.AxialMinimiserSymm
+public import CoreLean.WilsonLoop.Core.AxialSmallness
+public import CoreLean.WilsonLoop.Core.AxialSmallnessBetween
 public import CoreLean.WilsonLoop.Core.AxialTransport
 public import CoreLean.WilsonLoop.Core.AxialTree
 public import CoreLean.WilsonLoop.Core.BackgroundConditioning
@@ -149,6 +151,7 @@ public import CoreLean.WilsonLoop.Core.ChartPart
 public import CoreLean.WilsonLoop.Core.ClassConj
 public import CoreLean.WilsonLoop.Core.ClassNearJoined
 public import CoreLean.WilsonLoop.Core.ClassSymmetry
+public import CoreLean.WilsonLoop.Core.CloseTransports
 public import CoreLean.WilsonLoop.Core.CoarseAverage
 public import CoreLean.WilsonLoop.Core.CollectedBound
 public import CoreLean.WilsonLoop.Core.CollectedClass
@@ -857,6 +860,7 @@ public import CoreLean.WilsonLoop.Core.RetainedLayerInverse
 public import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
 public import CoreLean.WilsonLoop.Core.RetainedSupportUniv
 public import CoreLean.WilsonLoop.Core.RetainedTildeNeg
+public import CoreLean.WilsonLoop.Core.RetainedTransportRule
 public import CoreLean.WilsonLoop.Core.RetainedUnitFormTorus
 public import CoreLean.WilsonLoop.Core.RetainedVariationalData
 public import CoreLean.WilsonLoop.Core.SFCovBridge
@@ -1752,6 +1756,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.ComplexSimple
 public import CoreLean.WilsonLoop.GaugeGroup.ComplexifiedLogarithm
 public import CoreLean.WilsonLoop.GaugeGroup.Connected
 public import CoreLean.WilsonLoop.GaugeGroup.ExpChartGenerates
+public import CoreLean.WilsonLoop.GaugeGroup.ExpUnitary
 public import CoreLean.WilsonLoop.GaugeGroup.GroupMean
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityGroupLaw
