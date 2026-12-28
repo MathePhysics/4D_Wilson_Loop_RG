@@ -494,9 +494,12 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.AreRealBodyFields.spacing_mul_norm_le
   have _ := @Label.AreSmallOld.areRealBodyFields_one
   -- the first of these fields is defined at a pair with the explicit conditions, in a frame which
-  -- is constructed (prop:membership-operation), and the numbers for which it is; then the regular
-  -- arguments at which the next field and the trivial pair are of the same kind
-  have _ := @MinimiserConstants.IsFreeDataConstants.exists_isBodyFirstDefined
+  -- is constructed (prop:membership-operation, with lem:argument-admissible(ii) on cubes, reserved
+  -- for upstream), and the numbers for which it is; then the regular arguments at which the next
+  -- field and the trivial pair are of the same kind
+  have _ := @ArgumentNumbers.exists_supplies
+  have _ := @DomainSeq.IsRegularArgument.argumentQuadMix_one
+  have _ := @MinimiserConstants.exists_isBodyFirstDefined
   have _ := @ArgumentNumbers.exists_chainFamilies_admitsArguments
   have _ := @PairOn.pairConfig_frame
   have _ := @DomainSeq.IsRegularArgument.ofCurrent

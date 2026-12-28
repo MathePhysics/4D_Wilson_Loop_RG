@@ -13,12 +13,14 @@ The field `𝐇₃` of the chain of the body of a Wilson component (Core `def:wi
 `def:chain-fields`) is formed at the restriction to `𝖻_X^{∼3}` of a pair `(𝐔, 𝐉)` with the explicit
 conditions of `𝔈_n(Y; θρ)`.  This file proves for it what `prop:membership-operation` states of the
 first field: in the frame `(𝐔, K, ψ, p'')` the quadruple is admissible on the cubes of the field,
-and the constraint field is small.  The admissibility is `lem:argument-admissible`(ii), here the
-hypothesis `ArgumentNumbers.Supplies`, and the size is `lem:boundary-field-first`.
+and the constraint field is small.  The admissibility is `lem:argument-admissible`(ii)
+(`ArgumentNumbers.exists_supplies`), and the size is `lem:boundary-field-first`.
 
 ## Main definitions
 
 * `Label.bodyFieldSites`: the sites of the cubes `(𝖻_X^{∼3})⁻` which carry `𝐇₃`.
+* `MinimiserConstants.IsBodyFirstBound`: the field `𝐇₃` is defined, with small data, at the pairs
+  of the constructions, as a property of the numbers.
 
 ## Main statements
 
@@ -26,8 +28,10 @@ hypothesis `ArgumentNumbers.Supplies`, and the size is `lem:boundary-field-first
   `lem:boundary-field-first`.
 * `Label.IsBoxArgument.of_form`: the hypothesis on the boxes with another form `A'`.
 * `Label.AreSmallOld.isCubeFieldDefined_bodyFirst`: the field `𝐇₃` of the body is defined.
-* `MinimiserConstants.IsFreeDataConstants.exists_isBodyFirstDefined`: with it its constraint field
-  is small, so that the first two conditions of `Label.AreSmallOld.IsBodyDefined` hold.
+* `MinimiserConstants.exists_isBodyFirstDefined`: with it its constraint field is small, so that
+  the first two conditions of `Label.AreSmallOld.IsBodyDefined` hold; and
+  `MinimiserConstants.IsFreeDataConstants.exists_isBodyFirstDefined`, the same for given numbers of
+  `lem:argument-admissible`.
 * `ArgumentNumbers.exists_chainFamilies_admitsArguments`: the families of the chain admit small
   arguments, for a large block size of the walks.
 
@@ -39,6 +43,13 @@ hypothesis `ArgumentNumbers.Supplies`, and the size is `lem:boundary-field-first
 * **The gauge field** `U` of the pair is the restriction of a gauge field `U₀` of the torus, as for
   the centres of the body.  That it is regular on `𝖻_X^{∼3}`, with its current, is a part of
   `Label.AreSmallOld.IsFirstCentre`.
+* **The order of the constants.**  The numbers of `lem:argument-admissible` depend on `G` and `L`
+  only and are chosen first.  The families of the chain are chosen after them, since the block size
+  of the walks is large against their number `M₁`; so
+  `ArgumentNumbers.exists_chainFamilies_admitsArguments` holds for any numbers and does not use the
+  lemma.
+* **The order `n`** of the operation satisfies `n + 1 ≤ k`, by `ArgumentNumbers.IsWalkFor`.  The
+  Core has `n ≤ k`; the last order is not covered.
 
 ## References
 
@@ -176,23 +187,25 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace 
 
 /-- **The field `𝐇₃` of the chain of the body is defined, with small data, at the pairs of the
 constructions** (Core `prop:membership-operation`, its first field; `lem:boundary-field-first`): the
-first two conditions of `Label.AreSmallOld.IsBodyDefined`.
+first two conditions of `Label.AreSmallOld.IsBodyDefined`, as a property of the numbers `K` of
+`thm:minimiser`, `c₉` and `B₈` of `prop:free-data`, `A` of `lem:argument-admissible`, and of the
+numbers `c` and `C'₃`.
 
-There are `c > 0` and `C'₃ ≥ 1`, which depend on `G`, `r_G`, `L` and the numbers of
-`prop:free-data`, such that the following holds.  Let `q = (𝐔, 𝐉)` be a pair on `Y ⊇ 𝖻_X^{∼3}`
-over the restriction of a gauge field `U₀` of the torus, with the explicit conditions of
-`𝔈_n(Y; θρ)` for the new sequence, where `ρ_{0,i} ≤ γ₀`, `ρ_{1,i} ≤ α ≤ 1` and `2C'₃ρ_{1,n} ≤ ε`.
-Let `U₀` be regular on `𝖻_X^{∼3}` with the constant `t ≤ c`, and let the boxes in `𝖻_X^{∼2}` be
-those at `U₀` and `ε` (`Label.IsBoxArgument`, with any form).  Then, in the frame
-`(𝐔, K, ψ, p'')` of the restriction of the pair, with `𝐉 = D^*_U K + D_U ψ + p` the forms of the
-explicit conditions, the field `𝐇₃` is defined for all parameters which live on the cubes of
-`(𝖻_X^{∼3})⁻`, and its constraint field is small, `a e^{112κ} ‖𝔟‖ ≤ c₁₂`.
+Let `q = (𝐔, 𝐉)` be a pair on `Y ⊇ 𝖻_X^{∼3}` over the restriction of a gauge field `U₀` of the
+torus, with the explicit conditions of `𝔈_n(Y; θρ)` for the new sequence, where `ρ_{0,i} ≤ γ₀`,
+`ρ_{1,i} ≤ α ≤ 1` and `2C'₃ρ_{1,n} ≤ ε`.  Let `U₀` be regular on `𝖻_X^{∼3}` with the constant
+`t ≤ c`, and let the boxes in `𝖻_X^{∼2}` be those at `U₀` and `ε` (`Label.IsBoxArgument`, with any
+form).  Then, in the frame `(𝐔, K, ψ, p'')` of the restriction of the pair, with
+`𝐉 = D^*_U K + D_U ψ + p` the forms of the explicit conditions, the field `𝐇₃` is defined for all
+parameters which live on the cubes of `(𝖻_X^{∼3})⁻`, and its constraint field is small,
+`a e^{112κ} ‖𝔟‖ ≤ c₁₂`.
 
-The hypothesis `hA` is `lem:argument-admissible`(ii), and `hE` are its numerical hypotheses.  The
+The hypothesis `ArgumentNumbers.AdmitsArguments` has the numerical hypotheses of
+`lem:argument-admissible`(ii) and the order `n + 1 ≤ k` of that lemma; the Core has `n ≤ k`.  The
 exponent `p` is as in `MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary`. -/
-theorem MinimiserConstants.IsFreeDataConstants.exists_isBodyFirstDefined
-    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) {A : ArgumentNumbers} (hA : A.Supplies hG L) :
-    ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), ∀ {C : CubeSystem} {𝔫 : StageNumbers C G},
+def MinimiserConstants.IsBodyFirstBound (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (eMc : ℕ) (c₉ B₈ : ℝ) (A : ArgumentNumbers) (c C₃ : ℝ) : Prop :=
+  ∀ {C : CubeSystem} {𝔫 : StageNumbers C G},
       𝔫.UsesMinimiserConstants K hr hG eMc → eMc ≤ C.eM₂ →
     ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
       {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L}
@@ -229,7 +242,15 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_isBodyFirstDefined
         (ℓ.chainFieldCentre P.toOperationParams 𝒳 (ℓ.bodyCubes X 3)) s₃
           ((q.restrict hY).frame (C.spacing 0) F (ℓ.bodyFieldSites X)) a
             (h𝒳.firstFieldRows hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z E.eW_le_eM
-              ((q.restrict hY).frame (C.spacing 0) F (ℓ.bodyFieldSites X)).pairConfig) := by
+              ((q.restrict hY).frame (C.spacing 0) F (ℓ.bodyFieldSites X)).pairConfig)
+
+/-- **The field `𝐇₃` of the chain of the body is defined, with small data, at the pairs of the
+constructions**, for given numbers `A` of `lem:argument-admissible`(ii): there are `c > 0` and
+`C'₃ ≥ 1`, which depend on `G`, `r_G`, `L` and the numbers of `prop:free-data`, with the property
+`MinimiserConstants.IsBodyFirstBound`. -/
+theorem MinimiserConstants.IsFreeDataConstants.exists_isBodyFirstDefined
+    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) {A : ArgumentNumbers} (hA : A.Supplies hG L) :
+    ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), K.IsBodyFirstBound hr hG eMc c₉ B₈ A c C₃ := by
   obtain ⟨c, hc₀, C₃, hC₃, H⟩ := hc.exists_firstField_boundary
   refine ⟨c, hc₀, C₃, hC₃, ?_⟩
   intro C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL X hX κ E Ps t α γ₀ hE htc hα1 hC₁₉ hθ ε hε h16 h5 Rρ hρ₀ hρ₁ hρε
@@ -317,21 +338,39 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_isBodyFirstDefined
       rfl (hE.β_le.trans hE.βd_lt_one.le) hθ ε hε h16 h5 U₀ t α A' _ hover hE.t_nonneg htc hα1 _
         hdef R ρ B₆ z hbox' p hp (fun h X' hX' h' ↦ heq hX' h' ▸ hpR h) a ha hc₁₂).1
 
+/-- **The field `𝐇₃` of the chain of the body is defined, with small data, at the pairs of the
+constructions** (Core `prop:membership-operation`, its first field), for a compact connected `G` and
+an odd `L ≥ 28`.  There are numbers `A` of `lem:argument-admissible`(ii), which depend on `G` and
+`L` only, such that for all numbers `K`, `M_c`, `c₉`, `B₈` of `thm:minimiser` and `prop:free-data`
+there are `c > 0` and `C'₃ ≥ 1` with the property `MinimiserConstants.IsBodyFirstBound`.  For these
+`A` the numerical hypotheses on the families of the chain can be met by
+`ArgumentNumbers.exists_chainFamilies_admitsArguments`. -/
+theorem MinimiserConstants.exists_isBodyFirstDefined (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (hodd : Odd L) (hL : 28 ≤ L) :
+    ∃ A : ArgumentNumbers, A.Supplies hG L ∧
+      ∀ {K : MinimiserConstants G r L} {eMc : ℕ} {c₉ B₈ : ℝ},
+        K.IsFreeDataConstants hr hG eMc c₉ B₈ →
+        ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), K.IsBodyFirstBound hr hG eMc c₉ B₈ A c C₃ :=
+  (ArgumentNumbers.exists_supplies hG hodd hL).imp fun _ hA ↦
+    ⟨hA, fun hc ↦ hc.exists_isBodyFirstDefined hA⟩
+
 end Defined
 
 /-! ### The numerical hypotheses -/
 
 /-- **The families of the chain admit small arguments** (Core `def:parameter-operators`(i),
 `lem:argument-admissible`), for an odd scale factor `L ≥ 28`: the numerical hypotheses of
-`MinimiserConstants.IsFreeDataConstants.exists_isBodyFirstDefined` on the families and on the
-argument can be met, in the order of the constants of the Core.  For every block size `L^w` of the
-walks above a cutoff there are the numbers `W`; for the size `γ` of the second entries in the local
-domains there is `c > 0`, which depends on `L`, `W` and `γ` only; and at block sizes `M_c` and `M`
-of `def:block-size`, on a torus with `10 M a_k < ℓ_𝕋`, there are families of the chain with these
-numbers which admit all arguments over the new sequence with `t, α, γ₀ ≤ c`, and whose terms read
-the second entries only.
+`MinimiserConstants.IsBodyFirstBound` on the families and on the argument can be met, for any
+numbers `K` of `lem:argument-admissible`, in the order of the constants of the Core.  For every
+block size `L^w` of the walks above a cutoff there are the numbers `W`; for the size `γ` of the
+second entries in the local domains there is `c > 0`, which depends on `L`, `W` and `γ` only; and at
+block sizes `M_c` and `M` of `def:block-size`, on a torus with `10 M a_k < ℓ_𝕋`, there are families
+of the chain with these numbers which admit all arguments over the new sequence with
+`t, α, γ₀ ≤ c`, and whose terms read the second entries only.
 
-The condition on the torus is a part of the hypotheses of `thm:r-operation`, `20 M a_k < ℓ_𝕋`. -/
+The condition on the torus is a part of the hypotheses of `thm:r-operation`, `20 M a_k < ℓ_𝕋`.  The
+hypothesis `n < k` is that of `ArgumentNumbers.IsWalkFor`, the range of upstream's
+`argument_admissible_ii_T`; the Core has the operations of the order `n = k` too. -/
 theorem ArgumentNumbers.exists_chainFamilies_admitsArguments [NeZero N] {G : GaugeGroup N}
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (K : ArgumentNumbers)
     {L : ℕ} (hodd : Odd L) (hL₀ : 28 ≤ L) :

@@ -371,6 +371,26 @@ theorem _root_.CoreLean.WalkFamilies.mixMat_one (Y : Mat) : mixMat 1 Y = Y := by
     smul_smul]
   norm_num
 
+/-- **The configuration `𝐔 = e^{iaA'}U` of a pair, continued by `1`**, is the move of the continued
+gauge field `U` by `A'` restricted to the bonds of `X`, on any copy of the lattice. -/
+theorem PairOn.moveC_cast_eq {m : ℕ} [NeZero m] (h : n = m) {G : GaugeGroup N} {a : ℂ}
+    {q : PairOn N X} {U : SupportField G X} {A' : Form1 N n}
+    (hq : ∀ b, q.U b = expU ((Complex.I * a) • A' b.1.1 b.1.2) * (U b : GLN)) :
+    AverageHolo.moveC ((U.extend 1).toConfig.cast h)
+      (a • Form1.cast h (Form1.restrictOn (· ∈ X) A')) = q.toConfig.cast h := by
+  subst h
+  funext μ y
+  change expU (Complex.I • a • Form1.restrictOn (· ∈ X) A' μ y) * (U.extend 1).toConfig μ y =
+    q.toConfig μ y
+  simp only [GField.toConfig_apply, PairOn.toConfig]
+  by_cases hb : (μ, y) ∈ bondsIn X
+  · rw [Form1.restrictOn_apply_of_mem _ (mem_bondsIn.1 hb), SupportField.extend_of_mem 1 U hb,
+      dite_eq_left hb, hq, smul_smul]
+  · rw [Form1.restrictOn_apply_of_notMem _ fun hb' ↦ hb (mem_bondsIn.2 hb'),
+      SupportField.extend_of_notMem 1 U hb, dite_eq_right hb, smul_zero, smul_zero, expU_zero,
+      one_mul]
+    rfl
+
 /-- **`q_1 = q₁`** (Core, `lem:space-admissible`): at `t = 1` the quadruple `q_t` of a
 representative of a pair is the quadruple of the pair, `𝐔 = e^{i a₀ A'} U` on the bonds of `X`. -/
 theorem IsPairSpaceConfigRep.pairQuadMix_one {C : CubeSystem} {G : GaugeGroup N} {Br : ℝ}
@@ -379,22 +399,8 @@ theorem IsPairSpaceConfigRep.pairQuadMix_one {C : CubeSystem} {G : GaugeGroup N}
     (ha : SequenceAverages.a0 T = C.spacing 0) (hq : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A')
     (F : SecondEntryForms N C.size) :
     pairQuadMix h (U.extend 1).toConfig A' q F 1 = pairQuad h q F := by
-  have hU : AverageHolo.moveC ((U.extend 1).toConfig.cast h)
-      (((SequenceAverages.a0 T : ℝ) : ℂ) • Form1.cast h (Form1.restrictOn (· ∈ X) A')) =
-        q.toConfig.cast h := by
-    funext μ y
-    rw [← Site.cast_cast_symm h y]
-    simp only [AverageHolo.moveC, Pi.smul_apply, Form1.cast_apply_cast, Config.cast_apply_cast,
-      GField.toConfig_apply, PairOn.toConfig]
-    by_cases hb : (μ, y.cast h.symm) ∈ bondsIn X
-    · rw [Form1.restrictOn_apply_of_mem _ (mem_bondsIn.1 hb), SupportField.extend_of_mem 1 U hb,
-        dite_eq_left hb, hq.eq, ha, smul_smul]
-    · rw [Form1.restrictOn_apply_of_notMem _ fun hb' ↦ hb (mem_bondsIn.2 hb'),
-        SupportField.extend_of_notMem 1 U hb, dite_eq_right hb, smul_zero, smul_zero, expU_zero,
-        one_mul]
-      rfl
   simp only [pairQuadMix, Quad.mix, Quad.move, mixMat_one]
-  rw [hU]
+  rw [ha, PairOn.moveC_cast_eq h hq.eq]
   rfl
 
 variable {X' : Set (Tor (ellT T.L T.mT))} {h : n = SequenceAverages.N0 T}

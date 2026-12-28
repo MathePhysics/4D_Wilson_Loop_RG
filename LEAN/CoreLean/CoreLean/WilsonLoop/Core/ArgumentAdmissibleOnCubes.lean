@@ -1,6 +1,8 @@
 module
 
 public import CoreLean.GridBIW2
+public import CoreLean.LAStepFamilies
+public import CoreLean.LAVIe
 public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersAction
 public import CoreLean.WilsonLoop.Core.LayerPairSpace
@@ -17,24 +19,29 @@ The first field of the chain at a pair (Core `def:chain-fields`) is formed at th
 itself, and it is defined if the quadruple `(𝐔, K, ψ, p'')` of the pair is admissible on the cubes
 of the field.  This is `lem:argument-admissible`(ii), for `𝐔 = e^{ia₀A'}U` over a gauge field `U`
 which satisfies `eq:argument-regular`.  This file constructs the frame, derives the hypotheses of
-the lemma from the explicit conditions of `def:evaluation-pairs`, and with the lemma as a hypothesis
-obtains the conditions of `prop:parameter-field` on the pair (`DomainSeq.IsCubeFieldDefined`).
+the lemma from the explicit conditions of `def:evaluation-pairs`, states the lemma on cubes, and
+obtains from it the conditions of `prop:parameter-field` on the pair
+(`DomainSeq.IsCubeFieldDefined`).
 
 ## Main definitions
 
 * `SecondEntryForms.restrictCells`: forms continued by `0` off the plaquettes and sites of a set.
 * `PairOn.frame`: the frame `(𝐔, K, ψ, p'')` of a pair with forms, with the transformation `1`.
 * `DomainSeq.IsRegularArgument`: an argument over a regular gauge field, with its sizes.
+* `DomainSeq.argumentQuadMix`: the quadruples `q_z` of an argument, with
+  `DomainSeq.IsRegularArgument.argumentQuadMix_one`: `q_1` is that of the frame.
 * `ArgumentNumbers`: the numbers `c'₅`, `B'₂`, `M₁` of `lem:argument-admissible`, and its
   hypotheses: `ArgumentNumbers.IsSmall`, `ArgumentNumbers.IsWalkFor`, and both together for the
   families of a field, `ArgumentNumbers.AdmitsArguments`.
-* `ArgumentNumbers.Supplies`: the statement of `lem:argument-admissible`(ii), a hypothesis.
+* `ArgumentNumbers.Supplies`: the statement of `lem:argument-admissible`(ii) for given numbers.
 
 ## Main statements
 
 * `IsLayerPairRep.isRegularArgument`: the explicit conditions give a regular argument.
 * `DomainSeq.IsRegularArgument.ofCurrent`: the pair `(U, J(U))` of a regular gauge field, and
   `DomainSeq.IsRegularArgument.trivial` for the trivial pair.
+* `ArgumentNumbers.exists_supplies`: `lem:argument-admissible`(ii) on cubes.  It is reserved for
+  upstream and its proof is `sorry`.
 * `ArgumentNumbers.Supplies.isCubeFieldDefined`: the conditions of `prop:parameter-field` hold in
   the frame.
 * `ArgumentNumbers.exists_isSmall`, `ArgumentNumbers.isWalkFor`,
@@ -52,8 +59,11 @@ obtains the conditions of `prop:parameter-field` on the pair (`DomainSeq.IsCubeF
   `ArgumentNumbers.IsSmall`.
 * **The remainder `p''`** is `0` at the bonds which are not interior to the cubes `Z` of the field,
   since a frame is compared at all bonds of `Z`.  So the frame depends on `Z`.
-* **The order `n`** is less than `k` in `ArgumentNumbers.IsWalkFor`, as in upstream's
-  `argument_admissible_ii_T`.  The Core has `n ≤ k`.
+* **The order `n`** satisfies `n + 1 ≤ k` in `ArgumentNumbers.IsWalkFor`.  This is the range of the
+  Core's lemma, whose walks are those of a step (`def:step-setting`), and of upstream's
+  `argument_admissible_ii_T`.  The Core forms the fields of the chains of an operation for all
+  `n ≤ k`, so the operations of the last order `n = k` are not covered by the results which use
+  `IsWalkFor`.
 
 ## References
 
@@ -147,6 +157,18 @@ def PairOn.frame {m : ℕ} [NeZero m] {W : Finset (Site m)} (q : PairOn N W) (a 
 namespace DomainSeq
 
 variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
+
+/-- **The quadruple `q_z` of an argument** (Core `lem:argument-admissible`(ii),
+`lem:space-admissible`): `(e^{ia₀(A'_R + izA'_I)}U, K_R + izK_I, ψ_R + izψ_I, p''_R + izp''_I)`,
+with `X_R = ½(X + X^*)` and `X_I = (1/2i)(X - X^*)`, formed from `A'` on the bonds of `W` and the
+forms of the frame `(𝐔, K, ψ, p'')` of the pair (upstream's `Quad.mix`). -/
+def argumentQuadMix [NeZero R] {G : GaugeGroup N} {W : Finset (Site S.size)} (q : PairOn N W)
+    (U : SupportField G W) (A' : Form1 N S.size) (F : SecondEntryForms N S.size)
+    (X : Finset (Site S.size)) (z : ℂ) : Quad D.toSeqDom N :=
+  Quad.mix ((U.extend 1).toConfig.cast D.size_eq_N0)
+    (Form1.cast D.size_eq_N0 (Form1.restrictOn (· ∈ W) A'))
+    ((q.frame (S.spacing 0) F X).toQuad D).K ((q.frame (S.spacing 0) F X).toQuad D).ψ
+      ((q.frame (S.spacing 0) F X).toQuad D).p z
 
 /-! ### Arguments over a regular gauge field -/
 
@@ -257,6 +279,15 @@ theorem ofCurrent [NeZero R] [NeZero N] [CompactSpace G.carrier] [ConnectedSpace
 variable (h : D.IsRegularArgument hG n βd t α γ₀ Z q U A' F) (X : Finset (Site S.size))
 include h
 
+/-- **`q_1 = (𝐔, K, ψ, p'')`** (Core `lem:argument-admissible`(ii)), on the lattice of any sequence:
+at `z = 1` the quadruple `q_z` is that of the frame. -/
+theorem argumentQuadMix_one {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ} [NeZero R']
+    (D' : DomainSeq S e' he' R') :
+    D'.argumentQuadMix q U A' F X 1 = (q.frame (S.spacing 0) F X).toQuad D' := by
+  simp only [argumentQuadMix, Quad.mix, Quad.move, mixMat_one]
+  rw [D'.a0_toSeqDom, PairOn.moveC_cast_eq D'.size_eq_N0 h.eq]
+  rfl
+
 /-- The configuration of the pair has values in `Gᶜ`. -/
 theorem toConfig_mem [CompactSpace G.carrier] [ConnectedSpace G.carrier] (μ : Fin 4)
     (x : Site S.size) : q.toConfig μ x ∈ G.complexified := by
@@ -366,7 +397,8 @@ structure IsWalkFor {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : Doma
     (n RW w : ℕ) : Prop where
   /-- The block size of the walks is at most that of the sequence. -/
   w_le : w ≤ e
-  /-- The order is below the last one. -/
+  /-- The order is below the last one, `n + 1 ≤ k`, as in upstream's `argument_admissible_ii_T`.
+  This excludes the operations of the last order `n = k`. -/
   lt_k : n < S.k
   /-- The last domain is `Ω_n`. -/
   Ω_succ : D.Ω (n + 1) = ∅
@@ -380,28 +412,63 @@ structure IsWalkFor {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : Doma
 variable {G : GaugeGroup N}
 
 /-- **The statement of `lem:argument-admissible`(ii) on cubes** (Core), for the scale factor `L`, as
-a condition on the numbers `K`.  It is a hypothesis of the results which use it, and is not proved
-here.  Its source is upstream's `argument_admissible_ii_T`, the lemma on upstream's sequences and
-sets of the torus, which gives such numbers for every compact connected `G` and every `L ≥ 28`.
-Both measure the plaquettes in the Hilbert–Schmidt norm `hs`, so no factor `√N` enters the numbers.
+a condition on the numbers `K`.  `ArgumentNumbers.exists_supplies` states that there are such
+numbers.
 
-For a union `Z` of cubes of side `L^e a_n` with `Z^∼ ⊆ W`, the quadruple `(𝐔, K, ψ, p'')` of an
-argument on `W` over a regular gauge field is admissible on `Z` for the local domains `𝔔_X` of the
-walks, if the argument is small (`ArgumentNumbers.IsSmall`). -/
+* **The first sequence `D`** has the block size `L^e` and `Ω_{n+1} = ∅`.  Its units `a(x)` are those
+  of the argument on `W`, and `Z` is a union of its cubes of side `L^e a_n` with `Z^∼ ⊆ W`.
+* **The second sequence `D'`** has `Ω'_i ⊆ Ω_i` and a block size `L^{e'}` with `e' ≤ e`.  It carries
+  the walks and their local domains.
+* **The conclusion:** if the argument is small (`ArgumentNumbers.IsSmall`), the quadruple
+  `(𝐔, K, ψ, p'')` is admissible on `Z` for the local domains `𝔔_{ΓX}` of `lem:unit-second-entry`,
+  with the numbers `0 < c'_Γ ≤ c_Γ ≤ c_E ≤ c_□ ≤ 1/48` and `γ`.  These are contained in the domains
+  `𝔔_X`.  Moreover `q_z` (`DomainSeq.argumentQuadMix`) is admissible for every `z ∈ ℂ` for which the
+  smallness holds with `(1 + |z|)α` and `(1 + |z|)γ₀` in the place of `α` and `γ₀`, which is
+  `eq:argument-admissible-family`.
+
+The order `n` satisfies `n + 1 ≤ k` (`ArgumentNumbers.IsWalkFor`).  Part (i) of the lemma, for the
+domains of `cor:landau-block-inverse` and the sets `Y(σ)`, is not stated here. -/
 def Supplies [NeZero N] (hG : G.LieInput) (L : ℕ) : Prop :=
-  ∀ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R)
-    {n RW w RX : ℕ} (hS : K.IsWalkFor D n RW w), S.L = L →
-  ∀ (hM : 12 ≤ (D.reblock w hS.w_le).toSeqDom.L ^ (D.reblock w hS.w_le).toSeqDom.mM)
-    (hR : 12 * (D.reblock w hS.w_le).toSeqDom.L ≤ (D.reblock w hS.w_le).toSeqDom.R)
-    (hD : GridDirichlet (D.reblock w hS.w_le).toSeqDom hM hR Set.univ)
-    {ccube cE cΓ γ β βd t α γ₀ : ℝ}, 0 < cΓ → cΓ ≤ 1 / 48 → cΓ ≤ cE → cE ≤ ccube → 0 < γ →
-    0 < β → β ≤ βd → βd < 1 → 0 ≤ t → 0 ≤ γ₀ → K.IsSmall S.L RW w cΓ γ t α γ₀ →
+  ∀ {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R']
+    (D : DomainSeq S e he R) (D' : DomainSeq S e' he' R') {n RW w RX : ℕ}, e' ≤ e →
+    D.Ω (n + 1) = ∅ → (∀ i, D'.Ω i ⊆ D.Ω i) → ∀ (hS : K.IsWalkFor D' n RW w), S.L = L →
+  ∀ (hM : 12 ≤ (D'.reblock w hS.w_le).toSeqDom.L ^ (D'.reblock w hS.w_le).toSeqDom.mM)
+    (hR : 12 * (D'.reblock w hS.w_le).toSeqDom.L ≤ (D'.reblock w hS.w_le).toSeqDom.R)
+    (hD : GridDirichlet (D'.reblock w hS.w_le).toSeqDom hM hR Set.univ)
+    {ccube cE cΓ cΓ' γ β βd t α γ₀ : ℝ}, 0 < cΓ' → cΓ' ≤ cΓ → cΓ ≤ cE → cE ≤ ccube →
+    ccube ≤ 1 / 48 → 0 < γ → 0 < β → β ≤ βd → βd < 1 → 0 ≤ t → 0 ≤ γ₀ →
+    K.IsSmall S.L RW w cΓ' γ t α γ₀ →
   ∀ (hen : e + n ≤ S.mT + S.k) {Z W : Finset (Site S.size)}, (S.grid (e + n) hen).IsUnion Z →
     (S.grid (e + n) hen).enlargeSites 1 Z ⊆ W →
   ∀ {q : PairOn N W} {U : SupportField G W} {A' : Form1 N S.size} {F : SecondEntryForms N S.size},
     D.IsRegularArgument hG n βd t α γ₀ Z q U A' F →
-    WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) G ccube cE RX γ β)
-      {x | x.cast D.size_eq_N0.symm ∈ Z} ((q.frame (S.spacing 0) F Z).toQuad (D.reblock w hS.w_le))
+    WalkFamilies.Admissible hD RW
+        (QGamXT (hM := hM) (hR := hR) G ccube cE RX cΓ RW n cΓ' γ β)
+        {x | x.cast D'.size_eq_N0.symm ∈ Z}
+        ((q.frame (S.spacing 0) F Z).toQuad (D'.reblock w hS.w_le)) ∧
+      ∀ z : ℂ, K.IsSmall S.L RW w cΓ' γ t ((1 + ‖z‖) * α) ((1 + ‖z‖) * γ₀) →
+        WalkFamilies.Admissible hD RW
+          (QGamXT (hM := hM) (hR := hR) G ccube cE RX cΓ RW n cΓ' γ β)
+          {x | x.cast D'.size_eq_N0.symm ∈ Z}
+          ((D'.reblock w hS.w_le).argumentQuadMix q U A' F Z z)
+
+/-- **`lem:argument-admissible`(ii) on cubes** (Core): for every compact connected `G` with the
+properties `GaugeGroup.LieInput` and every odd `L ≥ 28` there are numbers `c'₅ > 0`, `B'₂` and
+`M₁ = L^{m₁}` with which the quadruple `(𝐔, K, ψ, p'')` of a small argument over a regular gauge
+field, and the quadruples `q_z` of its family, are admissible on cubes
+(`ArgumentNumbers.Supplies`).
+
+The proof is `sorry`: the lemma is reserved for upstream. Upstream's
+`WalkFamilies.argument_admissible_ii_T` is the lemma on upstream's sequences of domains and sets
+of the torus, for the same orders `n + 1 ≤ k` and the same local domains, and what remains is its
+transfer to the sequences and the unions of cubes used here. Its second sequence is the old
+sequence of the first; for any other with smaller domains the units are smaller, and the
+conditions on the argument hold in them too. Both measure the plaquettes in the Hilbert–Schmidt
+norm `hs`, so no factor `√N` enters the numbers. -/
+theorem exists_supplies [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+    (hG : G.LieInput) {L : ℕ} (hodd : Odd L) (hL : 28 ≤ L) :
+    ∃ K : ArgumentNumbers, K.Supplies hG L := by
+  sorry
 
 /-- **The smallness holds for small arguments**: after the block size of the walks and the radii
 `c_Γ`, `γ` of the local domains are fixed, it holds for all `t`, `α`, `γ₀` up to a positive
@@ -433,9 +500,9 @@ theorem exists_isSmall {L : ℕ} (hL : 0 < L) (RW w : ℕ) {cΓ γ : ℝ} (hcΓ 
   linarith
 
 /-- **The walks of a block size of `def:block-size` fit** (Core `def:parameter-operators`(i),
-`def:block-size`): for a sequence with `Ω_{n+1} = ∅`, `n < k`, on a large torus, whose block size
-`L^e` is one of `def:block-size` for the walk numbers `W`, if the block size `L^w` of the walks has
-`w ≥ m₁ + 4`. -/
+`def:block-size`): for a sequence with `Ω_{n+1} = ∅` on a large torus, whose block size `L^e` is
+one of `def:block-size` for the walk numbers `W`, if the block size `L^w` of the walks has
+`w ≥ m₁ + 4`.  The order satisfies `n + 1 ≤ k` only because of `ArgumentNumbers.IsWalkFor`. -/
 theorem isWalkFor {L : ℕ} (W : LocalisationWalkConstants L) {S : Scales} {e : ℕ} {he : e ≤ S.mT}
     {R : ℕ} {D : DomainSeq S e he R} {n eMc : ℕ} {κ : ℝ} (hL : S.L = L) (hw : K.m₁ + 4 ≤ W.w)
     (hb : (W.data eMc).IsBlockSize κ (L ^ e)) (hn : n < S.k) (hΩ : D.Ω (n + 1) = ∅)
@@ -455,7 +522,8 @@ theorem isWalkFor {L : ℕ} (W : LocalisationWalkConstants L) {S : Scales} {e : 
 /-- **The numbers and the walks of families `E` admit arguments of the sizes `t`, `α`, `γ₀`** (Core
 `lem:argument-admissible`(ii), its numerical hypotheses): the walks fit in the cubes of `D`, the
 radii of the local domains of `E` are positive, their Hölder exponent is at most that of the forms,
-and the numbers of the argument are small, with `c_Γ = min(c_E, 1/48)`. -/
+and the numbers of the argument are small, with `c_Γ = min(c_E, 1/48)`.  By the field `isWalkFor`
+the order satisfies `n + 1 ≤ k`. -/
 structure AdmitsArguments [NeZero N] {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
     (D : DomainSeq S e he R) {hG : G.LieInput} {w m n : ℕ} {hw : w ≤ e} {κ : ℝ}
     (E : ParameterFamilies (D.reblock w hw).toSeqDom hG m n κ) (βd t α γ₀ : ℝ) : Prop where
@@ -528,10 +596,15 @@ theorem Supplies.isCubeFieldDefined [NeZero N] [CompactSpace G.carrier] [Connect
     have hen : e + n ≤ C.mT + C.k := CubeSystem.le_of_le_k hn heM
     have hdvd : (C.grid (e + n) hen).side ∣ (C.pi n hn).side :=
       pow_dvd_pow C.L (Nat.add_le_add_right heM n)
-    refine GridMaps.admissible_mono (hK D hE.isWalkFor rfl E.hM E.hR E.hD
-      (lt_min hE.cE_pos (by norm_num)) (min_le_right _ _) (min_le_left _ _) hE.cE_le hE.γ_pos
-      hE.β_pos hE.β_le hE.βd_lt_one hE.t_nonneg hE.γ₀_nonneg hE.isSmall hen
-        ((CubeGrid.isUnion_unionSites B).of_dvd hdvd) ?_ h) ?_
+    -- the lemma for one sequence and `c'_Γ = c_Γ = c_E = c_□ = min(c_E, 1/48)`, whose local domains
+    -- are contained in ours
+    have hc := min_le_left E.cE (1 / 48)
+    refine GridMaps.admissible_mono (admissible_mono_dom (hc.trans hE.cE_le) hc
+      (RetainedUnit.admissible_QXT_of_QGamXT G le_rfl le_rfl
+        (hK D D le_rfl hE.isWalkFor.Ω_succ (fun _ ↦ subset_rfl) hE.isWalkFor rfl E.hM E.hR E.hD
+          (lt_min hE.cE_pos (by norm_num)) le_rfl le_rfl le_rfl (min_le_right _ _) hE.γ_pos
+            hE.β_pos hE.β_le hE.βd_lt_one hE.t_nonneg hE.γ₀_nonneg hE.isSmall hen
+              ((CubeGrid.isUnion_unionSites B).of_dvd hdvd) ?_ h).1)) ?_
     · refine (CubeGrid.enlargeSites_subset_of_dvd hdvd le_rfl _).trans ?_
       rwa [CubeGrid.enlargeSites_unionSites]
     · intro x hx
