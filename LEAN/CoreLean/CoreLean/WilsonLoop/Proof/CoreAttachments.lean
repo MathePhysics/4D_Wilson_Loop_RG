@@ -952,6 +952,11 @@ theorem coreAttachments : True := by
   have _ := @twistInterpolation_mem_lieC
   have _ := @twistInterpolation_mem_lie
   have _ := @Scales.hasTwistBoundsOn_twistInterpolation
+  -- the explicit conditions for the twisted pairs (lem:membership-twist)
+  have _ := @analyticAt_twistField.{0}
+  have _ := @IsLayerPairRep.twistField_spec
+  have _ := @IsLayerPairRep.twist
+  have _ := @IsLayerPairRep.twist_of_forall_mem
   trivial
 
 end CoreLean.WilsonLoop

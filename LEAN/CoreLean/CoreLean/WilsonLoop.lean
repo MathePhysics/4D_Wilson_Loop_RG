@@ -1181,6 +1181,7 @@ public import CoreLean.WilsonLoop.Core.LatticeTransport
 public import CoreLean.WilsonLoop.Core.LayerBondBridge
 public import CoreLean.WilsonLoop.Core.LayerBondRows
 public import CoreLean.WilsonLoop.Core.LayerBondTransport
+public import CoreLean.WilsonLoop.Core.LayerBoundsOn
 public import CoreLean.WilsonLoop.Core.LayerCongr
 public import CoreLean.WilsonLoop.Core.LayerCubes
 public import CoreLean.WilsonLoop.Core.LayerDistance
@@ -2367,6 +2368,7 @@ public import CoreLean.WilsonLoop.Core.TwistBounds
 public import CoreLean.WilsonLoop.Core.TwistField
 public import CoreLean.WilsonLoop.Core.TwistForms
 public import CoreLean.WilsonLoop.Core.TwistInterpolation
+public import CoreLean.WilsonLoop.Core.TwistMembership
 public import CoreLean.WilsonLoop.Core.TwoAverages
 public import CoreLean.WilsonLoop.Core.TwoFreeMinimisers
 public import CoreLean.WilsonLoop.Core.TwoGaugesOfBox
