@@ -159,7 +159,7 @@ def WilsonComplexPoint.ofAdmissible : WilsonComplexPoint hr hG K Kd eMc c₉ B�
     abs_invCouplingSq_sub_le := fun z hz hzW ↦ hX.abs_invCouplingSq_sub_le hsep hφ hβ' hz hzW
     invCouplingSq_le := fun j hj z hz ↦ by
       obtain ⟨-, hzj, hzj'⟩ := Label.mem_oldLayer.1 hz
-      rw [invCouplingSq_congr φ hnum.g_eq, hnum.g_eq n le_rfl]
+      rw [funext fun x ↦ invCouplingSq_congr hnum.g_eq φ x, hnum.g_eq n le_rfl]
       exact Label.invCouplingSq_le_oldCouplingBound hsep hφ hS.stepNumbers P.one_le_depth
         hX.isActive.depth_lt.le hj hzj hzj' }
 
