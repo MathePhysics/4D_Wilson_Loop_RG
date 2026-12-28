@@ -340,15 +340,30 @@ theorem IsRegular.interiorLocalOn (hG : G.LieInput) {𝔘 : PairSets N π} {E₀
 /-- **A family of regular terms is a family of regular terms on the pairs of the constructions**
 for every family of sets inside its spaces (Core, the remark after
 `def:derived-terms`: "a family of regular terms with the constants `(α₀, α₁, E'₀, κ)` is such a
-family for every `ρ̄`"), if its terms depend on the second entry at the interior bonds only. -/
+family for every `ρ̄`"), if its terms depend on the second entry at the interior bonds only, on the
+pairs of the constructions. -/
 theorem IsRegular.isRegularAlong {𝔘 : PairSets N π} {𝔒 : PairSetsOver N π} {E₀ κ : ℝ} (hE : E.IsRegular G 𝔘 E₀ κ) (h𝔒 : ∀ X, overPairs 𝔒 X ⊆ 𝔘 X)
-    (hI : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X), ∀ q ∈ 𝔘 X, ∀ q' ∈ 𝔘 X, q.EqInner q' → E X q z = E X q' z) : E.IsRegularAlong G 𝔒 E₀ κ where
+    (hI : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X), ∀ q ∈ overPairs 𝔒 X, ∀ q' ∈ overPairs 𝔒 X,
+      q.EqInner q' → E X q z = E X q' z) : E.IsRegularAlong G 𝔒 E₀ κ where
   holomorphicAlong X hX z hz U := ((hE.holomorphicNear X hX z hz).holomorphicOn.mono fun q hq => h𝔒 X ⟨U, hq⟩).holomorphicAlong
-  interior_local X hX z hz q hq q' hq' h := hI X hX z hz q (h𝔒 X hq) q' (h𝔒 X hq') h
+  interior_local := hI
   gauge_invariant X hX z hz q hq _ w hw _ := hE.gauge_invariant X hX z hz q (h𝔒 X hq) w hw
   norm_le X hX z hz q hq := hE.norm_le X hX z hz q (h𝔒 X hq)
   translationCovariant X hX hs u z hz z' hz' q U hq hq' := hE.translationCovariant X hX hs u z hz z' hz' q (h𝔒 X ⟨U, hq⟩) (h𝔒 _ ⟨_, hq'⟩)
   permutationCovariant σ X hX z hz z' hz' q U hq hr hq' := hE.permutationCovariant σ X hX z hz z' hz' q (h𝔒 X ⟨U, hq⟩) hr (h𝔒 _ ⟨_, hq'⟩)
+
+/-- **A family of regular terms on saturated spaces is a family of regular terms on the pairs of
+the constructions** inside them (Core, the remark after `def:derived-terms`), if these pairs take
+their values in `G^c` and `𝔤^c`: on spaces whose membership depends on the second entry at the
+interior bonds only, as that of the spaces `𝔘^c_j(X; α₀, α₁)` of the Core does, the terms read
+the second entry at the interior bonds only (`IsRegular.interiorLocalOn`). -/
+theorem IsRegular.isRegularAlong_of_interiorSaturated (hG : G.LieInput) {𝔘 : PairSets N π}
+    {𝔒 : PairSetsOver N π} {E₀ κ : ℝ} (hE : E.IsRegular G 𝔘 E₀ κ)
+    (h𝔘 : ∀ X ∈ Cubes.domains π.num, PairOn.InteriorSaturated G (𝔘 X))
+    (h𝔒 : ∀ X, overPairs 𝔒 X ⊆ 𝔘 X)
+    (h𝔒c : ∀ X, ∀ q ∈ overPairs 𝔒 X, q.MemComplexified G) : E.IsRegularAlong G 𝔒 E₀ κ :=
+  hE.isRegularAlong h𝔒 fun X hX _ hz q hq q' hq' h ↦
+    (hE.interiorLocalOn hG h𝔘 hX hz q (h𝔒 X hq) (h𝔒c X q hq) q' (h𝔒c X q' hq') h).symm
 
 /-- The terms are holomorphic along the families whose pairs have one gauge field. -/
 theorem IsRegularAlong.along {𝔒 : PairSetsOver N π} {E₀ κ : ℝ} (hE : E.IsRegularAlong G 𝔒 E₀ κ) {X : Finset π.Idx} (hX : X ∈ Cubes.domains π.num) {z : c.Idx}

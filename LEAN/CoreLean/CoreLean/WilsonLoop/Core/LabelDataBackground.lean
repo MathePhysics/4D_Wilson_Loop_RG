@@ -202,8 +202,8 @@ theorem IsSmallOld.cubeData_stageNext_apply {P : OperationParams}
   split_ifs with hc
   · rfl
   refine stageNext_of_notMem V fun hmem ↦ ?_
-  have h₁ := Scales.cubeOf_cellsOn hin ℓ.ord_le b.2
-  have h₂ := Scales.cubeOf_cellsOn hin ℓ.ord_le (b.2 + unit _ b.1)
+  have h₁ := Scales.cubeOf_cellsOn_eq_cubeOf_centre hin ℓ.ord_le b.2
+  have h₂ := Scales.cubeOf_cellsOn_eq_cubeOf_centre hin ℓ.ord_le (b.2 + unit _ b.1)
   have h₃ := ((C.cellsOn hin ℓ.ord_le).cubeOf_add_unit b.2 b.1).resolve_left (Ne.symm hc)
   rcases Scales.mem_bondsMeeting.1 (mem_stageCoarseBonds.1 hmem).1 with h | h
   · exact hb'.1 ((hU.mem_iff_centre _).2 (h₁ ▸ h))

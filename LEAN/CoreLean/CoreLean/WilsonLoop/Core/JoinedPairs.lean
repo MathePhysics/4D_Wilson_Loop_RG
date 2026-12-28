@@ -212,7 +212,7 @@ theorem move_real {P : PairData S N} (hP : ∀ μ x, P.Ub μ x ∈ G.carrier ∧
 /-- **The forms of a moved pair** (`explicitConditions_step`). -/
 def BaseForms.move (hG : G.LieInput) (Ub U : Config N (SequenceAverages.N0 S)) (F : BaseForms N S) (A : Form1 N (SequenceAverages.N0 S))
     (ψ' : Form0 N (SequenceAverages.N0 S)) : BaseForms N S :=
-  ⟨movedForm S A F.A, F.K + D1 (aC S) Ub A, F.ψ + ψ', pMoved S hG Ub U F.p A ψ'⟩
+  ⟨RetainedSmallField.movedForm S A F.A, F.K + D1 (aC S) Ub A, F.ψ + ψ', pMoved S hG Ub U F.p A ψ'⟩
 
 theorem Dfw_mem_lie {U : Config N (SequenceAverages.N0 S)} (hG : G.LieInput) (hU : ∀ μ x, U μ x ∈ G.carrier) {ψ : Form0 N (SequenceAverages.N0 S)}
     (hψ : ∀ x, ψ x ∈ G.lie) (μ : Fin 4) (x : Fine) : Dfw (aC S) U μ ψ x ∈ G.lie := by

@@ -54,8 +54,8 @@ theorem fieldAverage_straightExt_congr {S : Scales} {r : ℝ} {hr : G.IsLogRadiu
   unfold gridExt
   by_cases hp : (S.cellsOn hij hj).cubeOf y = (S.cellsOn hij hj).cubeOf (y + unit _ μ)
   · rw [ite_eq_left hp, ite_eq_left hp]
-  · rw [ite_eq_right hp, ite_eq_right hp, S.cubeOf_cellsOn hij hj y]
-    rw [S.cubeOf_cellsOn hij hj y, S.cubeOf_cellsOn hij hj _] at hp
+  · rw [ite_eq_right hp, ite_eq_right hp, S.cubeOf_cellsOn_eq_parent hij hj y]
+    rw [S.cubeOf_cellsOn_eq_parent hij hj y, S.cubeOf_cellsOn_eq_parent hij hj _] at hp
     exact h ((CubeGrid.parent_add_unit (Scales.cells_side_dvd_cells _ hj hij) y μ).resolve_left fun h1 => hp h1.symm)
 
 section Step

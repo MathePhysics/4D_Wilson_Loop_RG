@@ -81,7 +81,7 @@ theorem IsDensityTerm.exists_re_exponent_le (ht : t.IsDensityTerm c D S)
     (hE : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n →
       (D.E j hj).IsRegular G (S.regularPairs c j hj) c.E₀ c.κ)
     (hEc : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n →
-      (D.Ec j hj).IsRegularAlong G (S.families j hj) (S.derived j hj) (c.Ec j) c.κ) :
+      (D.Ec j hj).IsRegularAlong G (S.derivedOver j hj) (c.Ec j) c.κ) :
     ∃ M, ∀ x ∈ t.history, t.testFunction c x ≠ 0 → (t.exponent c D x).re ≤ M := by
   choose margin hB using ht.boundary
   obtain ⟨M₁, hM₁⟩ := TermAction.exists_norm_eval_le (T := t.action) (D := D)
@@ -108,7 +108,7 @@ theorem IsDensityTerm.exists_norm_expExponent_le (ht : t.IsDensityTerm c D S)
     (hE : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n →
       (D.E j hj).IsRegular G (S.regularPairs c j hj) c.E₀ c.κ)
     (hEc : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n →
-      (D.Ec j hj).IsRegularAlong G (S.families j hj) (S.derived j hj) (c.Ec j) c.κ) :
+      (D.Ec j hj).IsRegularAlong G (S.derivedOver j hj) (c.Ec j) c.κ) :
     ∃ M, ∀ x, ‖t.expExponent c D x‖ ≤ M :=
   let ⟨M, hM⟩ := ht.exists_re_exponent_le hE hEc
   let ⟨K, hK⟩ := ht.bddAbove_weight

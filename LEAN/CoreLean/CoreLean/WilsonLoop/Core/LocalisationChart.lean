@@ -343,8 +343,7 @@ private theorem stepField (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε) :
         Real.exp (-(1 / 2 * (D.θ / 2) * ((D.T.R * D.T.L ^ D.T.mM : ℕ) : ℝ))) ^
           (n - D.T.toDomSeq.sc y.1 - 1) := by
   have hL := D.hL
-  have hR := D.hR
-  have h := step_field_i hG (D.pf ∅) D.hC (by omega) (by omega) D.hθ D.hr
+  have h := step_field_i hG (D.pf ∅) D.hC (by omega) D.hθ D.hr
     D.cells D.centres.subset D.U (fun c ↦ s (D.index c)) D.v D.lie D.skew
     (D.adm.mono (Set.subset_univ _)) (fun _ ↦ (norm_le_pi_norm _ _).trans_lt hs)
     _ (fun c ↦ localisationRows_mem _ _ _ B c.val) (D.small hradius hB D.cells)

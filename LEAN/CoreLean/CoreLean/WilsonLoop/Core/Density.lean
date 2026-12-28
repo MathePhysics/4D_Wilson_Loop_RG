@@ -587,8 +587,8 @@ terms of the density, the numbers `c` and the spaces `S`:
 * (iv) the datum `V_n` on the bonds with an end in `Ω_n` is the block field; the measure of the
   term is a product over the components of the region `Z_n` of large fields, with the Haar measure
   on the bonds with an end in `Ω_n` off the relic regions of the scale `n`
-  (`DensityTerm.ComponentForm`; ledger #81), so that the term is in local form off these relic
-  regions (`IsDensityTerm.hasLocalFormOffRelics`); almost every field at which the weight and
+  (`DensityTerm.ComponentForm`; ledger #81), with densities `w_X` of the measures of the
+  components; almost every field at which the weight and
   `χ_n(Ω_n)` do not vanish lies in `t.history` (almost every field with respect to `τ`, the measure
   with the density `w`);
 * (iii) the domains of the `𝐑`-terms which carry no term of `𝐑_n` are the collected domains of
@@ -762,15 +762,8 @@ structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Pro
 
 variable {t c}
 
-/-- A term of a density is in local form off the relic regions of the scale `n`. -/
-theorem IsDensityTerm.hasLocalFormOffRelics {D : DensityCouplings N C} {S : DensitySpaces N C}
-    (ht : t.IsDensityTerm c D S) : t.HasLocalFormOffRelics :=
-  ht.componentForm.some.hasLocalFormOffRelics
-
 /-- On the history set of the term, the integrand is `w χ_n(Ω_n) exp(exponent)`, with the weight
 `w` of the term (Core, `eq:density`, `def:density`(iv)). -/
-/-- On the history set of the term, the integrand is `χ_n(Ω_n) exp(exponent)` (Core,
-`eq:density`). -/
 theorem IsDensityTerm.integrand_eq_of_mem {D : DensityCouplings N C} {S : DensitySpaces N C}
     (ht : t.IsDensityTerm c D S) {x : t.Field} (hx : x ∈ t.history) :
     t.integrand x = coreIntegrand (t.weight x * t.testFunction c x) (t.exponent c D x) := by

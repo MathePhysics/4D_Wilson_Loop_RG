@@ -1,5 +1,14 @@
 module
 
+public import CoreLean.GridGoodReal
+public import CoreLean.LAStepCut
+public import CoreLean.LAStepGridRep
+public import CoreLean.LocalisedActionStatement
+public import CoreLean.StepActDet
+public import CoreLean.StepActGridSet
+public import CoreLean.StepActRep
+public import CoreLean.StepFluct
+public import CoreLean.StepNewTermsGrid
 public import CoreLean.StepPermCov
 
 /-!
@@ -113,12 +122,15 @@ def StepCut.const {Bn : Type*} {εf : ℝ} (c : StepCut Bn εf) (b : Bn) (Bn' : 
   zero _ := c.zero b
 
 /-- **The same step for other couplings and another cut-off**: they enter only through the
-condition `e^{-(ε^f/g)²/C₁₁} ≤ ε^f` on the coupling. -/
+condition `e^{-(ε^f/g)²/C₁₁} ≤ ε^f` on the coupling and the domains of the old terms. -/
 def FluctStep.withCouplings (X : FluctStep 𝔫 𝒢 𝒞) (𝒞₁ : StepCouplings ρ 𝒢 α₀ α₁ E₀)
-    (c : StepCut (Bd 𝒢.S n) 𝔫.εf)
+    (hdom : ∀ j, (𝒞₁.T j).dom = (𝒞.T j).dom) (c : StepCut (Bd 𝒢.S n) 𝔫.εf)
     (h : Real.exp (-(𝔫.εf / 𝒞₁.g) ^ (2 : ℕ) / c11n 𝔫.cA E₀ κ 𝒢.S.L ((𝒢.S.L : ℝ) ^ 𝒢.S.mM)
       𝔫.C₁₀ 𝔫.q) ≤ 𝔫.εf) : FluctStep 𝔫 𝒢 𝒞₁ :=
-  { X with thr₂ := h, cut := c }
+  { X with
+    thr₂ := h
+    cut := c
+    bgArgs := fun j Y z hY ↦ hdom j ▸ X.bgArgs j Y z hY }
 
 /-- The averages of the configuration of a real pair of the space of `Z` are good on every set of
 sites of a part of `Z`: the hypothesis of Core `prop:activity-locality` and `lem:pair-terms`(iii) on
@@ -220,9 +232,9 @@ theorem zero_region {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
   -- the two steps without old terms, with the coupling and a cut-off of the first
   let b₀ : Bd 𝒢.S n := (0, 0)
   let Y : FluctStep 𝔫 𝒢 (𝒞.withoutTerms hsimple hCt hCs X.hE 𝒞.g_pos) :=
-    X.withCouplings _ (X.cut.const b₀ _) X.thr₂
+    X.withCouplings _ (fun _ ↦ rfl) (X.cut.const b₀ _) X.thr₂
   let Y' : FluctStep 𝔫 𝒢' (𝒞'.withoutTerms hsimple hCt hCs X.hE 𝒞.g_pos) :=
-    X'.withCouplings _ (X.cut.const b₀ _)
+    X'.withCouplings _ (fun _ ↦ rfl) (X.cut.const b₀ _)
       (by rw [StepGrid.L_same 𝒢 𝒢', StepGrid.mM_same 𝒢 𝒢']; exact X.thr₂)
   let m : StepMap Y Y' 𝒱 W :=
     { sub := hW

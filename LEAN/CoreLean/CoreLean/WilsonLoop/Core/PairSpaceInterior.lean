@@ -96,15 +96,13 @@ the remark after `def:regular-terms`): membership in `𝔘^c_j(X; ᾱ₀, ᾱ₁
 entry at the interior bonds only, the hypothesis of `RegularFamily.IsRegular.isRegularAlong`. -/
 theorem DensitySpaces.core_regularPairs_interiorSaturated [NeZero N] [CompactSpace G.carrier]
     (P : PairSpaceParams N C G) (ĝ : ℕ → ℝ)
-    (derived : (j : ℕ) → (hj : j ≤ C.k) → PairSets N (C.pi j hj))
-    (families : (j : ℕ) → (hj : j ≤ C.k) → (X : Finset (C.pi j hj).Idx) →
-      Set (PolydiscFamily (PairOn N ((C.pi j hj).unionSites X))))
+    (derivedOver : (j : ℕ) → (hj : j ≤ C.k) → PairSetsOver N (C.pi j hj))
     (relicFamilies : (m : ℕ) → (S : Finset (Site C.size)) →
       Set (PolydiscFamily (PairOn N S × (Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) ×
         (Fin m → Form1 N C.size))))
     (c : DensityConstants C G) (j : ℕ) (hj : j ≤ C.k) (X : Finset (C.pi j hj).Idx) :
     PairOn.InteriorSaturated G
-      ((DensitySpaces.core P ĝ derived families relicFamilies).regularPairs c j hj X) :=
+      ((DensitySpaces.core P ĝ derivedOver relicFamilies).regularPairs c j hj X) :=
   pairSpace_interiorSaturated P j _ _ _ _
 
 end WilsonLoop

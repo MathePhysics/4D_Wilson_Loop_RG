@@ -186,16 +186,15 @@ structure HasDensities (K : DensityConstructionConstants) : Prop where
   exists_isHistoryDensities : ∀ (gbar : ℝ) (hg : 0 < gbar) (hle : gbar ≤ w.PC.γ₀)
     (S : w.PC.TubeSetting), S.tube = tube hg hle → S.Admits →
     ∃ (Pp : PairSpaceParams N S.cubeSystem G)
-      (derived : (j : ℕ) → (hj : j ≤ S.cubeSystem.k) → PairSets N (S.cubeSystem.pi j hj))
-      (families : (j : ℕ) → (hj : j ≤ S.cubeSystem.k) → (X : Finset (S.cubeSystem.pi j hj).Idx) →
-        Set (PolydiscFamily (PairOn N ((S.cubeSystem.pi j hj).unionSites X))))
+      (derivedOver : (j : ℕ) → (hj : j ≤ S.cubeSystem.k) →
+        PairSetsOver N (S.cubeSystem.pi j hj))
       (relicFamilies : (m : ℕ) → (Y : Finset (Site S.cubeSystem.size)) →
         Set (PolydiscFamily (PairOn N Y × (Site S.cubeSystem.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) ×
           (Fin m → Form1 N S.cubeSystem.size)))),
       Pp.β = wlCascadeBeta ∧ ∀ x : ℕ → ℝ, S.tube.IsHistory S.K S.k x →
         ∃ D : DensityCouplings N S.cubeSystem,
           S.IsHistoryDensities (w.runFamily.runData S)
-            (DensitySpaces.core Pp S.ref derived families relicFamilies) K.refCoeff
+            (DensitySpaces.core Pp S.ref derivedOver relicFamilies) K.refCoeff
             (S.cubeSystem.size / 2) (P.historyStepBeta (w.PC.tubeThreshold S.tube S.K))
             (w.βc S.K S.tube.gbar) x D
 
@@ -227,7 +226,7 @@ theorem exists_isHistoryDensities_levelTubeSetting (h : w.HasDensities K) {gbar 
         ((w.levelTubeSetting hg hle K' q mT k hk).cubeSystem.size / 2)
         (P.historyStepBeta (w.PC.tubeThreshold (tube hg (w.le_γ₀ hle)) K')) (w.βc K' gbar)
         (w.rg.invSq K' gbar) D := by
-  obtain ⟨Pp, derived, families, relicFamilies, -, hx⟩ :=
+  obtain ⟨Pp, derivedOver, relicFamilies, -, hx⟩ :=
     h.exists_isHistoryDensities gbar hg (w.le_γ₀ hle) (w.levelTubeSetting hg hle K' q mT k hk) rfl
       (ParameterConstants.admits_levelTubeSetting _ hmq)
   obtain ⟨D, hD⟩ := hx _ (isHistory_levelTubeSetting hk)
@@ -251,7 +250,7 @@ theorem exists_isHistoryDensities_cover (h : w.HasDensities K) {gbar : ℝ} (hg 
       (S.cover n).IsHistoryDensities (w.runFamily.runData (S.cover n)) 𝒮 K.refCoeff
         ((S.cover n).cubeSystem.size / 2) (P.historyStepBeta (w.PC.tubeThreshold S.tube S.K))
         (w.βc S.K S.tube.gbar) x D := fun n ↦ by
-    obtain ⟨Pp, derived, families, relicFamilies, -, hD⟩ :=
+    obtain ⟨Pp, derivedOver, relicFamilies, -, hD⟩ :=
       h.exists_isHistoryDensities gbar hg hle (S.cover n) hS (hA.cover n)
     obtain ⟨D, hD⟩ := hD x hx
     exact ⟨_, D, hD⟩

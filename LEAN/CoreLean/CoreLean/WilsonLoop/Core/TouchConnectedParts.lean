@@ -63,7 +63,7 @@ theorem IsTouchConn.mem_touchComponents {U : Finset (Fin 4 → ZMod m)} (hX : Is
       induction hcd with
       | refl => exact hc
       | tail _ huv ih => exact h.mem_of_touch ih huv.2.2 huv.1
-  refine mem_touchComponents.2 ⟨c, h.subset hc, Subset.antisymm (fun d hd ↦ ?_)
+  refine Cubes.mem_touchComponents.2 ⟨c, h.subset hc, Subset.antisymm (fun d hd ↦ ?_)
     (hX.subset_touchComponent h.subset hc)⟩
   exact hmem d (mem_touchComponent.1 hd).2
 
@@ -93,9 +93,11 @@ theorem IsTouchConn.isConn_enlarge (hX : IsTouchConn X) : IsConn (enlarge X) := 
       (wallGraph (ZMod m)).ReachableIn (enlarge X : Set (Fin 4 → ZMod m)) c x := by
     intro x hx
     have hcx := (SimpleGraph.connected_induce_iff_reachableIn.1 hX).2 c hc x hx
+    clear hx
     induction hcx with
     | refl => exact .rfl
-    | tail _ huv ih => exact ih.trans (reachableIn_enlarge_of_touch huv.2.1 (touchGraph_adj.1 huv.1).2)
+    | tail _ huv ih =>
+      exact ih.trans (reachableIn_enlarge_of_touch huv.2.1 (touchGraph_adj.1 huv.1).2)
   have hall : ∀ a ∈ enlarge X,
       (wallGraph (ZMod m)).ReachableIn (enlarge X : Set (Fin 4 → ZMod m)) c a := fun a ha ↦ by
     obtain ⟨x, hx, hxa⟩ := mem_enlarge.1 ha
@@ -106,7 +108,7 @@ theorem IsTouchConn.isConn_enlarge (hX : IsTouchConn X) : IsConn (enlarge X) := 
 /-- **The enlargements of a touch-connected union by at least one layer are connected through
 walls.** -/
 theorem IsTouchConn.isConn_enlargeIter (hX : IsTouchConn X) {k : ℕ} (hk : k ≠ 0) :
-    IsConn (enlargeIter k X) := by
+    IsConn (Cubes.enlargeIter k X) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk
   rw [enlargeIter_succ]
   exact (hX.enlargeIter k).isConn_enlarge

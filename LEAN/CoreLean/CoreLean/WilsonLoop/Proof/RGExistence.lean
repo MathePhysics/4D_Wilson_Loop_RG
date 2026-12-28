@@ -118,7 +118,7 @@ by `C (1 + κ + log B_r + log γ_κ⁻¹)` (`thm:small-field-step`, the number `
 Core's as upstream's, gives it existentially (upstream issue MathePhysics#69); with that bound the
 threshold is
 `L^e ≥ C (1 + κ + log B_r + log⁺ c⁻¹)` (`ZeroCouplingSetting.exists_levelStepNumbers_threshold`,
-from `small_field_step_threshold`).
+from upstream's `WalkFamilies.small_field_step_linear`).
 
 The settings are those of `wlRegime`, not of `ZeroCouplingSetting.regime`: the construction forces
 the layer condition `L³ (R₂ + 1) M₁ ≤ M` on `P` (`RGConstruction.IsWLConstruction.layerCondition`),

@@ -521,7 +521,6 @@ theorem measurable_fibreReducedIntegrand_right (φ : f.Fields) :
   (f.measurable_fibreReducedIntegrand c).comp (f := fun V : GField G (C.cellNum n) ↦ (φ, V))
     measurable_prodMk_left
 
-variable {f c} in
 /-- The reduced integrand of a fibre is bounded if that of the term is. -/
 theorem exists_norm_fibreReducedIntegrand_le (hb : ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M)
     (φ : f.Fields) : ∃ M, ∀ V, ‖f.fibreReducedIntegrand c φ V‖ ≤ M := by

@@ -19,17 +19,17 @@ new scale; this file provides the operations on the shared data which express th
   couplings at every scale).
 * `DensityCouplings.couplingDefect`: the coefficient `c_{n+1} = g_n⁻² − g_{n+1}⁻² − β_{n+1} −
   β^c_{n+1}` of Core `eq:coupling-defect`.
-* `DensityCouplings.IsRegularUpTo`: the families of the scales `1 ≤ j ≤ n` are in their classes
-  and real at the real pairs (the first three clauses of `def:density`).
+* `DensityCouplings.IsRegularUpTo`: the families of the scales `1 ≤ j ≤ n` are in their classes,
+  their sums over the torus are invariant, and they are real at the real pairs (the clauses of
+  `def:density` on the shared data).
 
 ## Main statements
 
 * `Density.isDensity_of_isEmpty`: a density without terms is a density as soon as its families
   are in their classes.
 * `CoreTerm.IsDensityTerm.of_exponent_eq`: the shared data enter `IsDensityTerm` through the
-  exponent and the couplings (the common radii of the boundary and relic terms) only;
-  `CoreTerm.IsDensityTerm.of_exponent_eq_of_ord_zero`: at the order `0` through the exponent only;
-  `CoreTerm.exponent_congr_of_ord_zero`: at the order `0` only through `g₀`.
+  exponent only; `CoreTerm.exponent_congr_of_ord_zero`: at the order `0` the exponent reads `g₀`
+  only.
 * `CoreTerm.exponent_congr`, `Density.IsDensity.withCouplings_of_eqUpTo`: the exponent of a term
   of the order `n`, and the density predicate, read the shared data up to the scale `n` only.
 
@@ -158,17 +158,24 @@ theorem couplingDefect_eq_zero_iff (n : ℕ) :
 
 variable [CompactSpace G.carrier] [NeZero N]
 
-/-- **The families of the scales `1 ≤ j ≤ n` are in their classes** (Core, `def:density`, its first
-clauses): `𝐄^{(j)}` is a family of regular terms with the constants `(ᾱ₀, ᾱ₁, E₀, κ)`,
-`𝐄^{(j)}_c` a family of regular terms on the pairs of the constructions with the bounds `E^c_j`,
-and both are real at the real pairs. -/
+/-- **The families of the scales `1 ≤ j ≤ n` are in their classes** (Core, `def:density`, the
+clauses on the shared data): `𝐄^{(j)}` is a family of regular terms with the constants
+`(ᾱ₀, ᾱ₁, E₀, κ)`, `𝐄^{(j)}_c` a family of regular terms on the pairs of the constructions with the
+bounds `E^c_j`, the sums of both over the torus are invariant under its isometries
+(`def:regular-terms`(iv), `def:derived-terms`(iv)), and both are real at the real pairs. -/
 structure IsRegularUpTo (c : DensityConstants C G) (S : DensitySpaces N C) (n : ℕ) : Prop where
   /-- The families `𝐄^{(j)}` are families of regular terms. -/
   regular : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n →
     (D.E j hj).IsRegular G (S.regularPairs c j hj) c.E₀ c.κ
+  /-- The sums of the families `𝐄^{(j)}` over the torus are invariant. -/
+  regular_sum : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n →
+    (D.E j hj).SumCovariant c.hG hj c.a₀v (S.regularPairs c j hj)
   /-- The families `𝐄^{(j)}_c` are families of regular terms on the pairs of the constructions. -/
   regularC : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n →
-    (D.Ec j hj).IsRegularAlong G (S.families j hj) (S.derived j hj) (c.Ec j) c.κ
+    (D.Ec j hj).IsRegularAlong G (S.derivedOver j hj) (c.Ec j) c.κ
+  /-- The sums of the families `𝐄^{(j)}_c` over the torus are invariant. -/
+  regularC_sum : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n →
+    (D.Ec j hj).SumCovariant c.hG hj c.a₀v (S.derived j hj)
   /-- The families are real at the real pairs. -/
   real : D.IsRealOnReal G (S.regularPairs c) S.derived n
 
@@ -187,7 +194,9 @@ agree with them up to `n`.** -/
 theorem IsRegularUpTo.of_eqUpTo {c : DensityConstants C G} {S : DensitySpaces N C} {n : ℕ}
     (h : D.IsRegularUpTo c S n) (hD : D.EqUpTo D' n) : D'.IsRegularUpTo c S n :=
   ⟨fun j hj h1 hjn ↦ hD.E_eq j hj hjn ▸ h.regular j hj h1 hjn,
-    fun j hj h1 hjn ↦ hD.Ec_eq j hj hjn ▸ h.regularC j hj h1 hjn, h.real.of_eqUpTo hD⟩
+    fun j hj h1 hjn ↦ hD.E_eq j hj hjn ▸ h.regular_sum j hj h1 hjn,
+    fun j hj h1 hjn ↦ hD.Ec_eq j hj hjn ▸ h.regularC j hj h1 hjn,
+    fun j hj h1 hjn ↦ hD.Ec_eq j hj hjn ▸ h.regularC_sum j hj h1 hjn, h.real.of_eqUpTo hD⟩
 
 end DensityCouplings
 
@@ -198,13 +207,13 @@ variable [CompactSpace G.carrier] [NeZero N] {n : ℕ} {ϱ : Density C G n}
 
 /-- The families of a density are in their classes. -/
 theorem IsDensity.isRegularUpTo (h : ϱ.IsDensity c S) : ϱ.couplings.IsRegularUpTo c S n :=
-  ⟨h.regular, h.regularC, h.real⟩
+  ⟨h.regular, h.regular_sum, h.regularC, h.regularC_sum, h.real⟩
 
 /-- **A density without terms is a density** as soon as its families of the scales `1 ≤ j ≤ n` are
 in their classes. -/
 theorem isDensity_of_isEmpty [IsEmpty ϱ.Index] (h : ϱ.couplings.IsRegularUpTo c S n) :
     ϱ.IsDensity c S :=
-  ⟨h.regular, h.regularC, h.real, isEmptyElim⟩
+  ⟨h.regular, h.regular_sum, h.regularC, h.regularC_sum, h.real, isEmptyElim⟩
 
 end Density
 
@@ -236,28 +245,12 @@ namespace CoreTerm
 variable [CompactSpace G.carrier] [NeZero N] {n : ℕ} {t : CoreTerm C G n}
   {c : DensityConstants C G} {D D' : DensityCouplings N C} {S : DensitySpaces N C}
 
-/-- **A term of a density is a term for other shared data with the same exponent and the same
-couplings**: the shared data enter `IsDensityTerm` through the exponent and, through the common
-radii of the boundary and relic terms (`DensityConstants.boundaryRadii`), the couplings only. -/
+/-- **A term of a density is a term for other shared data with the same exponent**: the shared
+data enter `IsDensityTerm` through the exponent only (the radii of the boundary and relic terms
+are numbers of `DensityConstants`). -/
 theorem IsDensityTerm.of_exponent_eq (h : t.IsDensityTerm c D S)
-    (hexp : t.exponent c D = t.exponent c D') (hg : D.coupling = D'.coupling) :
-    t.IsDensityTerm c D' S :=
-  { h with
-    integrand_eq := hexp ▸ h.integrand_eq
-    boundary := hg ▸ h.boundary
-    relic := hg ▸ h.relic }
-
-/-- **A term of a density of the order `0` is a term for other shared data with the same
-exponent**: it has no boundary terms, and no relic terms, so the couplings enter through the
-exponent only. -/
-theorem IsDensityTerm.of_exponent_eq_of_ord_zero {t : CoreTerm C G 0}
-    (h : t.IsDensityTerm c D S) (hexp : t.exponent c D = t.exponent c D') :
-    t.IsDensityTerm c D' S :=
-  { h with
-    integrand_eq := hexp ▸ h.integrand_eq
-    boundary := fun j ↦ j.elim0
-    relic := fun r hr ↦ absurd ((t.label.relic_scale r hr).1.trans (t.label.relic_scale r hr).2)
-      (by norm_num) }
+    (hexp : t.exponent c D = t.exponent c D') : t.IsDensityTerm c D' S :=
+  { h with integrand_eq := hexp ▸ h.integrand_eq }
 
 /-- **The exponent of a term of the order `n` reads the shared data up to the scale `n` only**
 (`TermAction.eval_congr`). -/
@@ -286,8 +279,8 @@ couplings only (`CoreTerm.exponent_congr`, `DensityCouplings.IsRegularUpTo.of_eq
 theorem IsDensity.withCouplings_of_eqUpTo (h : ϱ.IsDensity c S) (hD : ϱ.couplings.EqUpTo D n) :
     (ϱ.withCouplings D).IsDensity c S :=
   have hr := h.isRegularUpTo.of_eqUpTo hD
-  ⟨hr.regular, hr.regularC, hr.real,
-    fun i ↦ (h.term i).of_exponent_eq (CoreTerm.exponent_congr _ hD) hD.coupling_eq⟩
+  ⟨hr.regular, hr.regular_sum, hr.regularC, hr.regularC_sum, hr.real,
+    fun i ↦ (h.term i).of_exponent_eq (CoreTerm.exponent_congr _ hD)⟩
 
 end Density
 

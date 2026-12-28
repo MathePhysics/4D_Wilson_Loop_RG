@@ -81,7 +81,7 @@ theorem bondDeviation_fieldAverage_straightExt_le {S : Scales} (hr : G.IsLogRadi
       fun W ↦ (hX W).trans (ite_eq_right h)
     have hyc : (S.cells j hj).cubeOf ((S.cells i (hij.trans hj)).centre (c.2 + unit _ c.1)) =
         y + unit (S.cellNum j) c.1 := by
-      have e := Scales.cubeOf_cellsOn hij hj
+      have e := Scales.cubeOf_cellsOn_eq_cubeOf_centre hij hj
       refine (e _).symm.trans ((((S.cellsOn hij hj).cubeOf_add_unit c.2 c.1).resolve_left
         fun h' ↦ h ((e _).symm.trans (h'.symm.trans (e _)))).trans ?_)
       exact congrArg (· + unit (S.cellNum j) c.1) (e _)

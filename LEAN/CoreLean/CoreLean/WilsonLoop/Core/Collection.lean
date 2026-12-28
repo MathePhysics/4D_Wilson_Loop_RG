@@ -188,6 +188,15 @@ def contractIter (j : ℕ) : (D : ℕ) → (h : j + D ≤ C.k) → Finset (C.pi 
 
 variable {C} {j : ℕ}
 
+@[simp]
+theorem contractIter_zero (h : j + 0 ≤ C.k) (X : Finset (C.pi j (by omega)).Idx) :
+    C.contractIter j 0 h X = X := rfl
+
+theorem contractIter_succ {D : ℕ} (h : j + (D + 1) ≤ C.k) (X : Finset (C.pi j (by omega)).Idx) :
+    C.contractIter j (D + 1) h X =
+      CubeGrid.meet (C.pi (j + D) (by omega)) (C.pi (j + D + 1) h)
+        (C.contractIter j D (by omega) X) := rfl
+
 /-- `X^{(D)}` indexed by the depth is `contractTo` to the scale `j + D`. -/
 theorem contractIter_eq_contractTo {D : ℕ} (h : j + D ≤ C.k)
     (X : Finset (C.pi j (by omega)).Idx) :

@@ -1087,7 +1087,6 @@ public import CoreLean.WilsonLoop.Core.FluctuationJacobianScaled
 public import CoreLean.WilsonLoop.Core.FluctuationLogCoordinate
 public import CoreLean.WilsonLoop.Core.FluctuationPlaquette
 public import CoreLean.WilsonLoop.Core.FluctuationPolymers
-public import CoreLean.WilsonLoop.Core.FluctuationStepThreshold
 public import CoreLean.WilsonLoop.Core.FormMove
 public import CoreLean.WilsonLoop.Core.FormOperatorExtendByZero
 public import CoreLean.WilsonLoop.Core.FormPullback
@@ -2417,9 +2416,9 @@ public import CoreLean.WilsonLoop.Core.SitesWithBlocksIn
 public import CoreLean.WilsonLoop.Core.SmallCouplings
 public import CoreLean.WilsonLoop.Core.SmallCubeAverages
 public import CoreLean.WilsonLoop.Core.SmallDomainAgreement
+public import CoreLean.WilsonLoop.Core.SmallFieldFromPinned
 public import CoreLean.WilsonLoop.Core.SmallFieldNormGauge
 public import CoreLean.WilsonLoop.Core.SmallFieldRegionComponents
-public import CoreLean.WilsonLoop.Core.SmallFieldStepThreshold
 public import CoreLean.WilsonLoop.Core.SmallFieldStepValues
 public import CoreLean.WilsonLoop.Core.SmallGaugeOn
 public import CoreLean.WilsonLoop.Core.SmallLiftOfFits

@@ -186,7 +186,7 @@ theorem explicitConditions_twist (hG : G.LieInput) (hComplex : G.carrier ≤ G.c
     (hq : ExplicitConditions S G βd Ω j X d ρ₀ ρ₁ CJ Ub J U A' K ψ p) {l : Form0 N (SequenceAverages.N0 S)} (hl : ∀ x, l x ∈ G.lieC)
     {m : ℕ → ℝ} (hm0 : ∀ i, 0 ≤ m i) (hm : ∀ i, m i ≤ 1 / 2048) (hsize : TwistSize X Ω j U l m) :
     ExplicitConditions S G βd Ω j X (fun _ => 1) (fun i => (1 + 2 ^ 9 * m i) * (d i * ρ₀ i)) (fun i => d i * ρ₁ i + 2 ^ 9 * m i) CJ
-      (Ub.gauge (twistGauge l)) (fun μ x => Ad (twistGauge l x) (J μ x)) U (movedForm S (twistForm Ub l) A')
+      (Ub.gauge (twistGauge l)) (fun μ x => Ad (twistGauge l x) (J μ x)) U (RetainedSmallField.movedForm S (twistForm Ub l) A')
       (fun μ ν x => Ad (twistGauge l x) (K μ ν x)) (fun x => Ad (twistGauge l x) (ψ x)) (twistRest U l J K ψ) := by
   have ha := a0_pos S
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
@@ -402,7 +402,7 @@ theorem explicitConditions_twist (hG : G.LieInput) (hComplex : G.carrier ≤ G.c
     rw [gauge_twist_eq Ub l (by linarith only [h1, h2]), hq.rep μ x hx, ← mul_assoc]
     congr 1
     refine Units.ext ?_
-    rw [Units.val_mul, expU_val, expU_val, expU_val, mul_smul, mul_smul, movedForm, smul_inv_smul₀ hcast]
+    rw [Units.val_mul, expU_val, expU_val, expU_val, mul_smul, mul_smul, RetainedSmallField.movedForm, smul_inv_smul₀ hcast]
     exact (exp_I_psi (by have := log_two_gt_eighth; linarith only [h3, h4, this])).symm
   · obtain ⟨h1, h2⟩ := hAdl hx
     obtain ⟨h3, h4⟩ := hA2 hx
@@ -475,7 +475,7 @@ theorem explicitConditions_twist (hG : G.LieInput) (hComplex : G.carrier ≤ G.c
         (g2.trans (mul_le_mul_of_nonneg_left (hdρ' i) (sq_nonneg _))) (norm_nonneg _) (by linarith only [hm0 i])
     have h7 : ‖psi Z₁ Z₂ - psi Y₁ Y₂‖ ≤ (a0 S / sp S.L S.k i) ^ 2 * (d i * ρ₁ i + 333 * m i) := by
       linarith only [h3, h4, h5, h6, g1, g2]
-    have e : Transports.gradU (aC S) U (movedForm S (twistForm Ub l) A') (μ, ν) x = (aC S)⁻¹ • ((aC S)⁻¹ • (psi Z₁ Z₂ - psi Y₁ Y₂)) := by
+    have e : Transports.gradU (aC S) U (RetainedSmallField.movedForm S (twistForm Ub l) A') (μ, ν) x = (aC S)⁻¹ • ((aC S)⁻¹ • (psi Z₁ Z₂ - psi Y₁ Y₂)) := by
       show (aC S)⁻¹ • (Ad (U μ x) ((aC S)⁻¹ • psi (aC S • twistForm Ub l ν (x + unit _ μ)) (aC S • A' ν (x + unit _ μ))) - (aC S)⁻¹ • psi Y₁ Y₂) = _
       rw [Ad_smul, Ad_psi, smul_sub (aC S)⁻¹ (psi Z₁ Z₂)]
     rw [e, hinv, hinv]

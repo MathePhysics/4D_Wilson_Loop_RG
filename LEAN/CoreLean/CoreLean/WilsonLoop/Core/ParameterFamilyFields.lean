@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.GWC5
 public import CoreLean.WilsonLoop.Core.ParameterFamilies
 
 /-!

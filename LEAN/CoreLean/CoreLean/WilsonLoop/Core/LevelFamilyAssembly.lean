@@ -92,7 +92,7 @@ theorem exists_hasNormalisationFamilyChainOn_of_hasLevelSteps [ConnectedSpace G.
       IsRefCoefficient 𝔰.ρ.a₆ 𝔰.ρ.C₂₀ 𝔰.ρ.δ₆ 𝔰.ρ.Ct 𝔰.ρ.Cs (P.levelSeqDom n (m + l) j j.is_le)
         (P.levelPairSetting 𝔰.K.A hM n (m + l) j j.is_le) hi c
         (oldRegularTerms (α₀ := α.α₀) (α₁ := α.α₁) (κ := 𝔰.K.κ) α.E₀_pos.le
-          (fun _ : Fin j ↦ .zero α.E₀_pos.le) i) ((0 : ℕ → ℝ) i / N)
+          (fun _ : Fin j ↦ .zero α.E₀_pos.le) i).toOldFamily ((0 : ℕ → ℝ) i / N)
         (32 * gridSide (P.levelSeqDom n (m + l) j j.is_le) (L ^ P.e) j) := by
     rw [oldRegularTerms_zero, Pi.zero_apply, zero_div]
     exact isRefCoefficient_zero (hsimple.simpleLie _) _ hi c 𝔰.Ct_pos.le
@@ -101,6 +101,7 @@ theorem exists_hasNormalisationFamilyChainOn_of_hasLevelSteps [ConnectedSpace G.
   choose X hχ hE hz hsp hs using fun l ↦ hX (m + l) (D l) (hDc l)
     (P.levelStepCouplings 𝔰.hasNumbers hM α.α₀_pos n (m + l) j j.is_le (D l) (hDc l) (hg.g_pos j)
       α.E₀_pos.le (fun _ ↦ .zero α.E₀_pos.le) (href l)) hg rfl
+      fun _ ↦ RegularTerms.isFull _
   have hterms (l) := (hE l (P.levelPairSetting 𝔰.K.A hM n (m + l) j j.is_le).one_le_Br) ▸
     (hz l).terms
   choose T hT using hterms
@@ -109,7 +110,7 @@ theorem exists_hasNormalisationFamilyChainOn_of_hasLevelSteps [ConnectedSpace G.
   · obtain ⟨D', hD', hDU⟩ := hD.regular (m + l) U hU
     obtain ⟨Y, -⟩ := hX (m + l) D' hD' ((P.levelStepCouplings 𝔰.hasNumbers hM α.α₀_pos n (m + l) j
       j.is_le (D l) (hDc l) (hg.g_pos j) α.E₀_pos.le (fun _ ↦ .zero α.E₀_pos.le)
-      (href l)).withD D' hD') hg rfl
+      (href l)).withD D' hD') hg rfl (fun _ ↦ RegularTerms.isFull _)
     rw [hT]
     exact (hZ j.is_le hρ.le hρ' U hU Y rfl rfl hDU _ ((hz l).identity D' hD' Y)).total
   · rw [hT, hT]
@@ -156,6 +157,7 @@ theorem eventually_hasStepFamilyChainOver_of_hasLevelSteps [ConnectedSpace G.car
   choose X hχ hE hz hsp hs using fun h l ↦ hX (m + l) (D l) (hDc l)
     (P.levelStepCouplings 𝔰.hasNumbers hM α.α₀_pos n (m + l) j j.is_le (D l) (hDc l)
       ((hg h).g_pos j) α.E₀_pos.le (fun i ↦ T h i l) (href h l)) (hg h) rfl
+      fun _ ↦ RegularTerms.isFull _
   have hs' (h l) := hs h l (hD₀ l)
   refine ⟨fun h l ↦ (hs' h l).terms.toRegularTerms, fun h l ↦ ?_, fun h l ↦ ?_, fun l ↦ ?_⟩
   · have hstep : P.IsStepFamilyOn (g h) (β h) (stepCutoff ϑ) (P.regularLevelSets ρ j (m + l))
@@ -165,7 +167,7 @@ theorem eventually_hasStepFamilyChainOver_of_hasLevelSteps [ConnectedSpace G.car
       obtain ⟨D', hD', hDU⟩ := hD.regular (m + l) U hUρ
       obtain ⟨Y, hY, -⟩ := hX (m + l) D' hD' ((P.levelStepCouplings 𝔰.hasNumbers hM α.α₀_pos n
         (m + l) j j.is_le (D l) (hDc l) ((hg h).g_pos j) α.E₀_pos.le (fun i ↦ T h i l)
-        (href h l)).withD D' hD') (hg h) rfl
+        (href h l)).withD D' hD') (hg h) rfl (fun _ ↦ RegularTerms.isFull _)
       exact ((hU (g h) (β h) (stepCutoff ϑ) ϑ (hg h).g_pos
         (fun i ↦ ⟨isStepCutoff_stepCutoff ((hg h).ϑ_pos i), ((hg h).ϑ_le i).trans hγ⟩) (hT h) l U
         hUρ (X h l) 𝒱 rfl rfl _ rfl rfl rfl

@@ -102,7 +102,7 @@ theorem norm_cubeData_sub_one_le {r d : ℝ} (hr : G.IsLogRadius r) (hd : 0 ≤ 
   let g := C.cellsOn hj hn
   have hm (x) (hx : (C.cells j (hj.trans hn)).centre x ∈ Z) :
       g.cubeOf x ∈ (C.cells n hn).pointsIn Z := by
-    rw [Scales.cubeOf_cellsOn hj hn x]
+    rw [Scales.cubeOf_cellsOn_eq_cubeOf_centre hj hn x]
     exact CubeGrid.mem_pointsIn.mpr (hZ _ hx (CubeGrid.centre_mem_sites _))
   rw [cubeData_eq_gridExt C hr hn V hj]
   by_cases he : g.cubeOf b.2 = g.cubeOf (b.2 + unit _ b.1)

@@ -66,9 +66,8 @@ def ZeroCouplingSetting.WLConstruction.HasRegularValues {G : GaugeGroup N} [NeZe
     (w : P.WLConstruction T) (K : DensityConstructionConstants) {hG : G.LieInput}
     (P₀ : DerivedConstants hG L) (βd Br : ℝ) (mc : ℕ) (E₁ : ℝ → ℝ) : Prop :=
   ∀ S : w.PC.TubeSetting, S.Admits → ∀ (Pp : PairSpaceParams N S.cubeSystem G)
-    (derived : (j : ℕ) → (hj : j ≤ S.cubeSystem.k) → PairSets N (S.cubeSystem.pi j hj))
-    (families : (j : ℕ) → (hj : j ≤ S.cubeSystem.k) → (X : Finset (S.cubeSystem.pi j hj).Idx) →
-      Set (PolydiscFamily (PairOn N ((S.cubeSystem.pi j hj).unionSites X))))
+    (derivedOver : (j : ℕ) → (hj : j ≤ S.cubeSystem.k) →
+      PairSetsOver N (S.cubeSystem.pi j hj))
     (relicFamilies : (m : ℕ) → (Y : Finset (Site S.cubeSystem.size)) →
       Set (PolydiscFamily (PairOn N Y × (Site S.cubeSystem.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) ×
         (Fin m → Form1 N S.cubeSystem.size)))),
@@ -76,7 +75,7 @@ def ZeroCouplingSetting.WLConstruction.HasRegularValues {G : GaugeGroup N} [NeZe
     ∀ (β₁ βc : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ), S.tube.IsHistory S.K S.k x →
     ∀ D : DensityCouplings N S.cubeSystem,
       S.IsHistoryDensities (w.runFamily.runData S)
-        (DensitySpaces.core Pp S.ref derived families relicFamilies) K.refCoeff
+        (DensitySpaces.core Pp S.ref derivedOver relicFamilies) K.refCoeff
         (S.cubeSystem.size / 2) β₁ βc x D →
       ∀ n (hn : n ≤ S.k) i, ∀ β' ∈ Set.Ioc 0 βd,
         ((S.historyDensity (w.runFamily.runData S) (β₁ + βc) x n hn).term i).HasRegularValues

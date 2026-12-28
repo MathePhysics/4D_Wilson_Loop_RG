@@ -45,9 +45,6 @@ theorem mem_of_touch (hX : X ∈ touchComponents Λᶜ) {c c' : Fin 4 → ZMod m
   rw [← touchComponent_eq_of_mem_touchComponents hX hc, ← touchComponent_eq (subset_of_mem_touchComponents hX hc) (mem_compl.2 hc') h]
   exact self_mem_touchComponent (mem_compl.2 hc')
 
-theorem exists_mem_touchComponents (hc : c ∉ Λ) : ∃ X ∈ touchComponents Λᶜ, c ∈ X :=
-  ⟨_, mem_touchComponents.2 ⟨c, mem_compl.2 hc, rfl⟩, self_mem_touchComponent (mem_compl.2 hc)⟩
-
 /-- For a set `S` which contains `Λ` and a cube `c` of a component `𝒳` of the complement of `Λ`, `c` lies in `(S ∪ 𝒳^c)^∼` iff it lies in `S^∼`. -/
 theorem mem_enlarge_union_compl (hΛ : Λ ⊆ S) (hX : X ∈ touchComponents Λᶜ) (hc : c ∈ X) : c ∈ enlarge (S ∪ Xᶜ) ↔ c ∈ enlarge S := by
   refine ⟨fun h => ?_, fun h => enlarge_mono subset_union_left h⟩
@@ -90,12 +87,12 @@ theorem mem_compl_keep_iff (hD : ∀ p ∈ D, Touch p.1 p.2) (hΛ : Λ ⊆ S) : 
       obtain ⟨X, hX, hpX⟩ : ∃ X ∈ touchComponents Λᶜ, p.1 ∈ X ∧ p.1 ∉ S ∨ p.2 ∈ X ∧ p.2 ∉ S := by
         by_cases h4 : p.1 ∈ S
         · have h5 : p.2 ∉ S := fun h5 => h2 ⟨h4, h5⟩
-          obtain ⟨X, hX, hpX⟩ := exists_mem_touchComponents fun h => h5 (hΛ h)
+          obtain ⟨X, hX, hpX⟩ := exists_mem_touchComponents (mem_compl.2 fun h => h5 (hΛ h))
           exact ⟨X, hX, Or.inr ⟨hpX, h5⟩⟩
-        · obtain ⟨X, hX, hpX⟩ := exists_mem_touchComponents fun h => h4 (hΛ h)
+        · obtain ⟨X, hX, hpX⟩ := exists_mem_touchComponents (mem_compl.2 fun h => h4 (hΛ h))
           exact ⟨X, hX, Or.inl ⟨hpX, h4⟩⟩
       exact ⟨X, hX, fun h4 => (mem_sdiff.1 h4).2 (mem_enlarge.2 ⟨d, mem_badPairs.2 ⟨p, hp, (badPairs_cond_iff hD hΛ hX hp).2 ⟨h1, hpX⟩, h3⟩, hdc⟩)⟩
-    · obtain ⟨X, hX, hcX⟩ := exists_mem_touchComponents fun h => hc (hΛ h)
+    · obtain ⟨X, hX, hcX⟩ := exists_mem_touchComponents (mem_compl.2 fun h => hc (hΛ h))
       exact ⟨X, hX, fun h1 => (mem_union.1 (mem_sdiff.1 h1).1).elim hc fun h2 => mem_compl.1 h2 hcX⟩
   · rintro ⟨X, hX, h⟩ h1
     exact h (mem_sdiff.2 ⟨mem_union_left _ (mem_sdiff.1 h1).1, fun h2 =>
@@ -231,7 +228,7 @@ theorem cascadeLimit_eq_iff (hD : ∀ p ∈ D, Touch p.1 p.2) : cascadeLimit w (
   · rintro ⟨hΛ, h⟩
     have h1 := key hΛ (Or.inr fun i X hX => (h X hX).symm.subset.trans (cascadeLimit_subset_cascade i)) (Fintype.card (Fin 4 → ZMod m))
     refine subset_antisymm (fun c hc => not_not.1 fun h2 => ?_) h1.1
-    obtain ⟨X, hX, hcX⟩ := exists_mem_touchComponents h2
+    obtain ⟨X, hX, hcX⟩ := exists_mem_touchComponents (mem_compl.2 h2)
     have h3 := h1.2 X hX
     rw [← cascadeLimit, ← cascadeLimit, h X hX] at h3
     exact mem_compl.1 (h3.symm ▸ mem_union_left _ hc : c ∈ Xᶜ) hcX

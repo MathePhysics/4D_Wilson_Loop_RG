@@ -120,15 +120,15 @@ cubes of the grid of the straight extensions to `T^{(j)}` (`Scales.cellsOn`). -/
 theorem isCrossing_iff (hcn : c.scale ≤ n) :
     D.IsCrossing n hn c ↔ (S.cellsOn hcn hn).cubeOf (D.lbondSite c) ≠
       (S.cellsOn hcn hn).cubeOf (D.lbondSite c + unit _ c.1.2.2) :=
-  not_congr ⟨fun h ↦ (S.cubeOf_cellsOn hcn hn _).trans (h.trans (S.cubeOf_cellsOn hcn hn _).symm),
-    fun h ↦ (S.cubeOf_cellsOn hcn hn _).symm.trans (h.trans (S.cubeOf_cellsOn hcn hn _))⟩
+  not_congr ⟨fun h ↦ (S.cubeOf_cellsOn_eq_cubeOf_centre hcn hn _).trans (h.trans (S.cubeOf_cellsOn_eq_cubeOf_centre hcn hn _).symm),
+    fun h ↦ (S.cubeOf_cellsOn_eq_cubeOf_centre hcn hn _).symm.trans (h.trans (S.cubeOf_cellsOn_eq_cubeOf_centre hcn hn _))⟩
 
 /-- The second end of a bond between two cells lies in the next cell. -/
 theorem IsCrossing.cubeOf_add_unit (h : D.IsCrossing n hn c) (hcn : c.scale ≤ n) :
     (S.cells n hn).cubeOf ((S.cells c.scale c.2.1).centre (D.lbondSite c + unit _ c.1.2.2)) =
       D.lbondCell n hn c + unit _ c.1.2.2 := by
   have h₁ := (S.cellsOn hcn hn).cubeOf_add_unit (D.lbondSite c) c.1.2.2
-  rw [Scales.cubeOf_cellsOn, Scales.cubeOf_cellsOn] at h₁
+  rw [Scales.cubeOf_cellsOn_eq_cubeOf_centre, Scales.cubeOf_cellsOn_eq_cubeOf_centre] at h₁
   exact h₁.resolve_left (Ne.symm h)
 
 /-- **A field on the bonds which meet `Ω_n` has no rows on the lower layers**: a bond of the layer
@@ -208,7 +208,7 @@ theorem toLayer_cubeData_of_isCrossing (V : GField G (C.cellNum n)) {c : LBond D
     (cubeData C hr n hn V).toLayer D c = V c.1.2.2 (D.lbondCell n hn c) :=
   congrArg Subtype.val (((congrFun (congrFun (cubeData_eq_gridExt C hr hn V hc) _) _).trans
     (gridExt_of_ne _ _ ((DomainSeq.isCrossing_iff hc).1 h))).trans
-      (congrArg (V _) (Scales.cubeOf_cellsOn hc hn _)))
+      (congrArg (V _) (Scales.cubeOf_cellsOn_eq_cubeOf_centre hc hn _)))
 
 /-- The datum of `V` at a bond inside a cell of `T^{(n)}` is `1`. -/
 theorem toLayer_cubeData_of_not_isCrossing (V : GField G (C.cellNum n)) {c : LBond D.toSeqDom}

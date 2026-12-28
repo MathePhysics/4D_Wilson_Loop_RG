@@ -57,7 +57,7 @@ coefficient from it.
   `eq:collected-coefficient`), whose sets `𝔓_j(X)` are still parameters of the densities (ledger
   #89).  That second use goes beyond the class for which `prop:polarisation` is stated and proved:
   the proof (Cauchy estimates in the complex parameters `s`, `t` of the variation) needs the
-  complex families of those parameters to lie in the classes `𝒜` of `def:derived-terms`.  It is
+  complex families of those parameters to lie in the classes of `def:derived-terms`.  It is
   the Core's own use, and it is tentative here until those classes are formalised.  The
   predicate is therefore stated for a class `𝒦 E E₀` ("`E` is a family of the class with the bound
   `E₀`"), and the classes of the Core are `IsRegular` and `IsRegularAlong` at the rate
@@ -203,19 +203,20 @@ theorem mono (h : IsPolarisationConstants a hG U 𝒦 C₉ δ₄) (h𝒦 : ∀ E
 
 /-- **Constants for the families on the pairs of the constructions are constants for the
 families of regular terms** (Core, the remark after `def:derived-terms`: "a family of regular
-terms with the constants `(α₀, α₁, E'₀, κ)` is such a family for every `ρ̄`"): if the sets `𝔓_j(X)`
-lie in the spaces `𝔘`, every family of regular terms on `𝔘` is a family on the pairs of the
-constructions with the same bound (`RegularFamily.IsRegular.isRegularAlong`), the membership in
-the spaces depending on the second entry at the interior bonds only. -/
-theorem of_isRegularAlong {𝔘 𝔓 : PairSets N π}
-    {𝒜 : (X : Finset π.Idx) → Set (PolydiscFamily (PairOn N (π.unionSites X)))} {κ : ℝ}
+terms with the constants `(α₀, α₁, E'₀, κ)` is such a family for every `ρ̄`"): if the pairs of the
+constructions `𝔒` lie in the spaces `𝔘` and take their values in `G^c` and `𝔤^c`, every family of
+regular terms on `𝔘` is a family on the pairs of the constructions with the same bound
+(`RegularFamily.IsRegular.isRegularAlong_of_interiorSaturated`), the membership in the spaces
+depending on the second entry at the interior bonds only. -/
+theorem of_isRegularAlong {𝔘 : PairSets N π} {𝔒 : PairSetsOver N π} {κ : ℝ}
     (h : IsPolarisationConstants a hG U
-      (fun (E : RegularFamily N π c) E₀ ↦ E.IsRegularAlong G 𝒜 𝔓 E₀ κ) C₉ δ₄)
+      (fun (E : RegularFamily N π c) E₀ ↦ E.IsRegularAlong G 𝔒 E₀ κ) C₉ δ₄)
     (h𝔘 : ∀ X ∈ Cubes.domains π.num, PairOn.InteriorSaturated G (𝔘 X))
-    (h𝔓 : ∀ X, 𝔓 X ⊆ 𝔘 X) :
+    (h𝔒 : ∀ X, overPairs 𝔒 X ⊆ 𝔘 X)
+    (h𝔒c : ∀ X, ∀ q ∈ overPairs 𝔒 X, q.MemComplexified G) :
     IsPolarisationConstants a hG U
       (fun (E : RegularFamily N π c) E₀ ↦ E.IsRegular G 𝔘 E₀ κ) C₉ δ₄ :=
-  h.anti fun _ _ hE ↦ hE.isRegularAlong hG h𝔘 𝒜 h𝔓
+  h.anti fun _ _ hE ↦ hE.isRegularAlong_of_interiorSaturated hG h𝔘 h𝔒 h𝔒c
 
 end IsPolarisationConstants
 

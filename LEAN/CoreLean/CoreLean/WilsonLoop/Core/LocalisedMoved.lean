@@ -85,21 +85,6 @@ structure IsMovedMinimiser {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [N
             (D.transportedMinimiser P Y n hn (fieldAverage S P.hr (n + 1) hn F') (fieldAverage S P.hr n (Nat.le_of_succ_le hn) F')).toSupported
               D'.toSeqDom D'.size_eq_N0
 
-/-- **The axial gauge of the determining blocks is the axial gauge of the mean rule**, the converse of `axialOnBlock_of_isAxialGauge_mean_of_meanChains`. -/
-theorem DomainSeq.isAxialGauge_mean_of_axialOnBlock {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {hr : G.IsLogRadius r}
-    {hG : G.LieInput} {F : GField G S.size} (hF : D.MeanChains hr F)
-    (h : ∀ p : BPt D.toSeqDom, RetainedGaugedBound.AxialOnBlock D.toSeqDom p (F.toConfig.cast D.size_eq_N0)) :
-    D.IsAxialGauge (TransportRule.mean S hr hG) hr F := by
-  intro x n hn
-  have hk := D.toDomSeq.sc_le x
-  refine Subtype.ext ((TransportRule.mean_chainStep_eq_transportFromParent D hr hG (hF x) hn).trans ?_)
-  have hp := D.determiningBlockOfFine_scale x
-  refine h (determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0)) n (hn.trans_eq hp.symm) _ ?_
-  have h1 := (D.ef_mem_Δy_determiningBlockOfFine_iff ((S.cells n (hn.le.trans hk)).centre ((S.cells n (hn.le.trans hk)).cubeOf x)) x).2
-    (Scales.cubeOf_centre_cubeOf _ hk hn.le x)
-  rw [D.ef_eq_emb, Site.cast_symm_cast] at h1
-  exact (D.levelPoint_cast (hn.le.trans hk) _).symm ▸ h1
-
 namespace MinimiserConstants
 
 /-- **The configuration of a walk at a complex configuration** (see the module documentation). -/
@@ -519,11 +504,11 @@ theorem exists_localised_moved [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
         rw [← hscv U₂, support_config_restrict, hU₂]
       exact retained_support_axial_congr (Site.cast D''.size_eq_N0 '' (Y : Set (Site S.size))) hcol'' hRM'' _ _ VZ _ rfl h2 h1
     have hblk₁ : ∀ p : BPt D''.toSeqDom, RetainedGaugedBound.AxialOnBlock D''.toSeqDom p ((X.extend 1).toConfig.cast D''.size_eq_N0) :=
-      axialOnBlock_of_isAxialGauge_mean_of_meanChains hax₂ (hch X _ hQα0.le hQg hXreg)
+      ((hch X _ hQα0.le hQg hXreg).isAxialGauge_iff_axialOnBlock).1 hax₂
     have hblk₂ : ∀ p : BPt D''.toSeqDom, RetainedGaugedBound.AxialOnBlock D''.toSeqDom p ((U₂.extend 1).toConfig.cast D''.size_eq_N0) :=
       axialOnBlock_of_inAxialGauge D''.toSeqDom _ _ hblk₁ hin
     have hax₃ : D''.IsAxialGauge (TransportRule.mean S hr' hG') hr' (U₂.extend 1) :=
-      DomainSeq.isAxialGauge_mean_of_axialOnBlock (hch U₂ _ hCQ0 (hCQ.trans hκCg) hcon.1) hblk₂
+      (hch U₂ _ hCQ0 (hCQ.trans hκCg) hcon.1).isAxialGauge_iff_axialOnBlock.2 hblk₂
     have hUax : D'.IsAxialGaugeOn Y (TransportRule.mean S hr' hG') hr' V₂ U₂ :=
       (isAxialGauge_congr (D := D'') hΩ1 fun _ hb => SupportField.extend_congr _ _ U₂ hb).1 hax₃
     have hfin := (eq_axialMinimiser_of_isCritical hRM' hWL hWO hO ha₁.le hreg₂ hUcr hUax).trans

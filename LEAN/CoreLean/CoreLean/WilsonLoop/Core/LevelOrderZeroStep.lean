@@ -59,7 +59,8 @@ namespace ZeroCouplingSetting
 /-- **The steps at a level of all the tori of the chain** (Core `thm:small-field-step`, [WL]
 `lem:zero-coupling-family`), for thresholds `ϑ`, with the numbers `𝔫` and the potentials `𝒱`, which
 are the same for all the tori `𝕋_m`: for all data with `B₃ ε₁ ≤ c_loc` and all couplings of a small
-step (`IsStepRegime γ C`) there is a step with the cut-off `stepCutoff ϑ j` at every bond for which
+step (`IsStepRegime γ C`) with full old families there is a step with the cut-off
+`stepCutoff ϑ j` at every bond for which
 * the bound of the new family is `E₀`,
 * the statement on the order zero holds (`FluctStep.ZeroOrderStep`): of [WL]
   `lem:zero-coupling-family` it has the identity with the Gaussian integral and the numbers `𝗓_c` of
@@ -76,7 +77,7 @@ def HasLevelSteps (P : ZeroCouplingSetting G L) (𝔰 : LevelStepNumbers G L)
       𝔰.aV0 𝔰.aV1 𝔰.B₃ 𝔰.εBF) (hD : 𝔰.B₃ * D.ε₁ ≤ cloc)
     (𝒞 : StepCouplings 𝔰.ρ (P.levelStepGeometry 𝔰.hasNumbers hM α.α₀_pos n m j hj D hD)
       α.α₀ α.α₁ α.E₀) {g : ℕ → ℝ}, IsStepRegime γ C ϑ g → 𝒞.g = g j →
-    ∃ X : FluctStep 𝔫 _ 𝒞, (∀ b, X.cut.χ b = stepCutoff ϑ j) ∧
+    (∀ i, (𝒞.T i).IsFull) → ∃ X : FluctStep 𝔫 _ 𝒞, (∀ b, X.cut.χ b = stepCutoff ϑ j) ∧
       (∀ {B : ℝ} (hB : 1 ≤ B), X.E₀new B hB = α.E₀) ∧ X.ZeroOrderStep ∧
       X.OldSpaceRegion ∧ (D.ε₁ = 0 → StepTheorem X 𝒱)
 
@@ -113,8 +114,8 @@ theorem exists_levelStep [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L
   filter_upwards [H c hc] with P ⟨hM, α, cloc, γ, C, hα, hP, _⟩
   refine ⟨hM, α, cloc, γ, C, hα, hP.cloc_pos, hP.γ_pos, hP.C_pos, fun {ϑ n j} hj hϑ hϑγ ↦ ?_⟩
   obtain ⟨𝔫, 𝒱, hε, hr, hF, hγ, hX⟩ := hP.exists_fluctStep hj hϑ hϑγ
-  refine ⟨𝔫, 𝒱, hε, hr, fun m D hD 𝒞 g hg hgj ↦ ?_⟩
-  obtain ⟨X, hχ, hR, hE, hthm⟩ := hX m D hD 𝒞 hg hgj
+  refine ⟨𝔫, 𝒱, hε, hr, fun m D hD 𝒞 g hg hgj hful ↦ ?_⟩
+  obtain ⟨X, hχ, hR, hE, hthm⟩ := hX m D hD 𝒞 hg hgj hful
   have hϱ := 𝔰.hasNumbers.layer_eq ▸ 𝔰.K.isAdmissible.ϱ_le
   have hmc := 𝔰.hasNumbers.mc_eq ▸ 𝔰.K.A.two_mul_pow_mc_le_blockThreshold.trans hM
   exact ⟨X, hχ, hE, hzero X 𝒱 𝔰.Ct_pos.le (zero_le_one.trans 𝔰.one_le_Cs) hF

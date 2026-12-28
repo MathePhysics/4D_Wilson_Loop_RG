@@ -88,10 +88,9 @@ theorem IsRegular.normLeOn {E₀ κ : ℝ} (h : E.IsRegular G 𝔘 E₀ κ) :
 
 /-- A family of regular terms on the pairs of the constructions (Core, `def:derived-terms`(iii))
 is bounded by `E₀ e^{-κ d_j(X)}` on its sets. -/
-theorem IsRegularAlong.normLeOn
-    {𝒜 : (X : Finset π.Idx) → Set (PolydiscFamily (PairOn N (π.unionSites X)))} {E₀ κ : ℝ}
-    (h : E.IsRegularAlong G 𝒜 𝔓 E₀ κ) :
-    E.NormLeOn 𝔓 fun X ↦ E₀ * Real.exp (-κ * π.linSize X) :=
+theorem IsRegularAlong.normLeOn {𝔒 : PairSetsOver N π} {E₀ κ : ℝ}
+    (h : E.IsRegularAlong G 𝔒 E₀ κ) :
+    E.NormLeOn (overPairs 𝔒) fun X ↦ E₀ * Real.exp (-κ * π.linSize X) :=
   h.norm_le
 
 /-- **The sum of a family of regular terms over the domains in `Λ` is bounded** (Core,

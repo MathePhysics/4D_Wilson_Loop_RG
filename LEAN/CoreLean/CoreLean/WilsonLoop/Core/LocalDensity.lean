@@ -496,31 +496,29 @@ theorem SatisfiesL.mem_rDomains_and_sameTermAt (h : I.SatisfiesL c f w)
   let ⟨_, _, h⟩ := h
   (h K t t' hK).rTerm j X hX hXK
 
-/-- **The condition (L) for the supports of the boundary terms**: the boundary terms with support in
-`K` of a term are boundary terms, with the same support, of every term whose index agrees with that
-of the first on `K^{∼w}`. -/
-theorem SatisfiesL.mem_boundaryDomains_and_support_eq (h : I.SatisfiesL c f w)
+/-- **The condition (L) for the domains of the boundary terms**: the domains of the boundary terms
+with support in `K` of a term are domains of boundary terms of every term whose index agrees with
+that of the first on `K^{∼w}`.  That the terms are the same functions, at fields which correspond
+at the components in `K`, is the clause `AgreeNear.fields`. -/
+theorem SatisfiesL.mem_boundaryDomains (h : I.SatisfiesL c f w)
     (hK : C.AgreeOn ((C.r n hn).unionSites (Cubes.enlargeIter w K)) (I.index t) (I.index t'))
     {j : Fin n} {X : Finset (C.pi ((j : ℕ) + 1) ((ϱ.term t).label.succ_le_k j)).Idx}
     (hX : X ∈ (ϱ.term t).label.boundaryDomains j)
     (hXK : ((ϱ.term t).bFamily j).support X ⊆ (C.r n hn).unionSites K) :
-    X ∈ (ϱ.term t').label.boundaryDomains j ∧
-      ((ϱ.term t').bFamily j).support X = ((ϱ.term t).bFamily j).support X :=
+    X ∈ (ϱ.term t').label.boundaryDomains j :=
   let ⟨_, _, h⟩ := h
   (h K t t' hK).boundary j X hX hXK
 
-/-- **The condition (L) for the supports of the relic terms**: the relic terms with support in `K`
-of a term are relic terms, with the same marked cube and support, of every term whose index agrees
-with that of the first on `K^{∼w}`. -/
-theorem SatisfiesL.exists_relicTerm_support_eq (h : I.SatisfiesL c f w)
+/-- **The condition (L) for the relic regions**: the relic regions of a term whose relic terms have
+their support in `K` are relic regions of every term whose index agrees with that of the first on
+`K^{∼w}`.  That the relic terms have the same marked cube and are the same functions, at fields
+which correspond at the components in `K`, is the clause `AgreeNear.fields`. -/
+theorem SatisfiesL.mem_relics (h : I.SatisfiesL c f w)
     (hK : C.AgreeOn ((C.r n hn).unionSites (Cubes.enlargeIter w K)) (I.index t) (I.index t'))
     {r : ℕ × Finset (Site C.size)} (hr : r ∈ (ϱ.term t).label.relics)
     (hrK : ((ϱ.term t).relicTerm r hr).term.support {((ϱ.term t).relicTerm r hr).cube} ⊆
       (C.r n hn).unionSites K) :
-    ∃ hr' : r ∈ (ϱ.term t').label.relics,
-      ((ϱ.term t').relicTerm r hr').cube = ((ϱ.term t).relicTerm r hr).cube ∧
-        ((ϱ.term t').relicTerm r hr').term.support {((ϱ.term t').relicTerm r hr').cube} =
-          ((ϱ.term t).relicTerm r hr).term.support {((ϱ.term t).relicTerm r hr).cube} :=
+    r ∈ (ϱ.term t').label.relics :=
   let ⟨_, _, h⟩ := h
   (h K t t' hK).relic r hr hrK
 

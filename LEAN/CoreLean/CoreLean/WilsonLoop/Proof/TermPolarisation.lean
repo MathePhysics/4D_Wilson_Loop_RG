@@ -18,7 +18,7 @@ second family and the bound of its coefficient.
 
 * `CoreLean.WilsonLoop.TermConstants.HasPolarisationDecay`: `C₉`, `δ₄` are constants of
   `prop:polarisation`(i) (`IsPolarisationConstants`) for the families of regular terms on the pairs
-  `𝔓` of the constructions with the classes of families `𝒜` and the rate `κ` (`IsRegularAlong`,
+  `𝔒` of the constructions, with their gauge fields, and the rate `κ` (`IsRegularAlong`,
   Core `def:derived-terms`), at the configurations `U(B)`.
 
 ## Main statements
@@ -38,12 +38,13 @@ second family and the bound of its coefficient.
   stated and proved for the families of regular terms on the spaces `𝔘^c_j(X; α₀, α₁)`, to the
   families on the pairs of the constructions (`thm:collected-step`(i), `eq:collected-coefficient`).
   Its proof by Cauchy estimates in the complex parameters `s`, `t` of the variation needs the
-  complex families of those parameters to lie in the classes `𝒜` of `def:derived-terms`; the
+  complex families of those parameters to lie in the classes of `def:derived-terms` (the families
+  over one gauge field of `IsRegularAlong`); the
   Core's own use beyond its stated class is therefore recorded as tentative until those classes
   are formalised.
-* The sets `𝔓_j(X)` and the classes of families of the constructions are still parameters of the
+* The sets `𝔓_j(X)` of the constructions, with their gauge fields, are still parameters of the
   densities (ledger #89), and the run data of the construction do not yet carry them, so the
-  property is stated for given sets and classes; the construction of [WL] requires it of its
+  property is stated for given sets; the construction of [WL] requires it of its
   constants once its second family is formed (ledger #2114).
 
 ## References
@@ -69,7 +70,7 @@ variable (T : TermConstants) {N n p : ℕ} [NeZero n] [NeZero p] {π : CubeGrid 
 
 /-- **`C₉` and `δ₄` of the constants of the terms are constants of Core `prop:polarisation`(i) for
 the second family** ([WL] `app:constants`, stage 4; the proof of `prop:coefficients`(i)): every
-family of regular terms on the pairs `𝔓` of the constructions, with the classes of families `𝒜`, a
+family of regular terms on the pairs `𝔒` of the constructions, with their gauge fields, a
 bound `E₀` and the rate `κ` (`RegularFamily.IsRegularAlong`, Core `def:derived-terms`), on the
 second grid `c`, has a polarisation at the configurations `U(B)` with the decay
 `‖Π(b, b')‖ ≤ C₉ E₀ e^{-δ₄|b'_- - b_-|_∞}` (`IsPolarisationConstants`).  The second family
@@ -80,24 +81,20 @@ the configurations of the Core are the minimal configurations `U_{k+1}(e^{iB})`
 This is tentative: `prop:polarisation`(i) is stated for the families of regular terms on the spaces
 `𝔘^c_j(X; α₀, α₁)`, and applying it to the families on the pairs of the constructions
 (`thm:collected-step`(i), `eq:collected-coefficient`) is the Core's own use beyond that class; its
-Cauchy estimates need the complex `s`, `t`-families to lie in the classes `𝒜`. -/
-def HasPolarisationDecay (c : CubeGrid n)
-    (𝒜 : (X : Finset π.Idx) → Set (PolydiscFamily (PairOn N (π.unionSites X))))
-    (𝔓 : PairSets N π) (κ : ℝ) : Prop :=
+Cauchy estimates need the complex `s`, `t`-families to lie in the classes of `def:derived-terms`. -/
+def HasPolarisationDecay (c : CubeGrid n) (𝔒 : PairSetsOver N π) (κ : ℝ) : Prop :=
   IsPolarisationConstants a hG U
-    (fun (E : RegularFamily N π c) E₀ ↦ E.IsRegularAlong G 𝒜 𝔓 E₀ κ) T.C₉ T.δ₄
+    (fun (E : RegularFamily N π c) E₀ ↦ E.IsRegularAlong G 𝔒 E₀ κ) T.C₉ T.δ₄
 
 namespace HasPolarisationDecay
 
-variable {T a hG U} {c : CubeGrid n}
-  {𝒜 : (X : Finset π.Idx) → Set (PolydiscFamily (PairOn N (π.unionSites X)))} {𝔓 : PairSets N π}
-  {κ : ℝ}
+variable {T a hG U} {c : CubeGrid n} {𝔒 : PairSetsOver N π} {κ : ℝ}
 
 /-- **The polarisation of the second family decays** (Core `prop:polarisation`(i) for the second
 family, `thm:collected-step`(i)): a family on the pairs of the constructions with the bound
 `E^c(g) = E^c_0 g^{κ₀ - 4}` has `‖Π(b, b')‖ ≤ C₉ E^c(g) e^{-δ₄|b'_- - b_-|_∞}`. -/
-theorem hasKernelDecay (h : T.HasPolarisationDecay a hG U c 𝒜 𝔓 κ)
-    {E : RegularFamily N π c} {g : ℝ} (hE : E.IsRegularAlong G 𝒜 𝔓 (T.Ec g) κ) :
+theorem hasKernelDecay (h : T.HasPolarisationDecay a hG U c 𝔒 κ)
+    {E : RegularFamily N π c} {g : ℝ} (hE : E.IsRegularAlong G 𝔒 (T.Ec g) κ) :
     E.HasKernelDecay a hG U (T.C₉ * T.Ec g) T.δ₄ :=
   h E _ hE
 
@@ -105,21 +102,22 @@ theorem hasKernelDecay (h : T.HasPolarisationDecay a hG U c 𝒜 𝔓 κ)
 `|β(𝐄^{(k+1)}_c)| ≤ C₉ C_δ E^c_{k+1}`): a family on the pairs of the constructions with the bound
 `E^c(g)` has `|β(𝐄_c)| ≤ C₉ C_δ E^c(g)`, `C_δ = Σ_{y ∈ ℤ⁴} |y|_∞² e^{-δ₄|y|_∞}`
 (`TermConstants.Cδ`).  This is the bound of `RGConstruction.IsCollectedCoeff`. -/
-theorem norm_torusMoment_le (h : T.HasPolarisationDecay a hG U c 𝒜 𝔓 κ)
-    {E : RegularFamily N π c} {g : ℝ} (hE : E.IsRegularAlong G 𝒜 𝔓 (T.Ec g) κ) :
+theorem norm_torusMoment_le (h : T.HasPolarisationDecay a hG U c 𝔒 κ)
+    {E : RegularFamily N π c} {g : ℝ} (hE : E.IsRegularAlong G 𝔒 (T.Ec g) κ) :
     ‖E.torusMoment a hG U‖ ≤ T.C₉ * T.Cδ * T.Ec g := by
   rw [mul_right_comm]
   exact IsPolarisationConstants.norm_torusMoment_le h T.δ₄_pos hE
 
-/-- **The constants serve for the families of regular terms** on spaces `𝔘` which contain the sets
-`𝔓` (Core, the remark after `def:derived-terms`), such as the first family of a step; membership
-in the spaces depends on the second entry at the interior bonds only, as in the Core's spaces. -/
-theorem isPolarisationConstants_isRegular (h : T.HasPolarisationDecay a hG U c 𝒜 𝔓 κ)
+/-- **The constants serve for the families of regular terms** on spaces `𝔘` which contain the pairs
+`𝔒` of the constructions (Core, the remark after `def:derived-terms`), such as the first family of
+a step; membership in the spaces depends on the second entry at the interior bonds only, as in the
+Core's spaces, and the pairs of the constructions take their values in `G^c` and `𝔤^c`. -/
+theorem isPolarisationConstants_isRegular (h : T.HasPolarisationDecay a hG U c 𝔒 κ)
     {𝔘 : PairSets N π} (h𝔘 : ∀ X ∈ Cubes.domains π.num, PairOn.InteriorSaturated G (𝔘 X))
-    (h𝔓 : ∀ X, 𝔓 X ⊆ 𝔘 X) :
+    (h𝔒 : ∀ X, overPairs 𝔒 X ⊆ 𝔘 X) (h𝔒c : ∀ X, ∀ q ∈ overPairs 𝔒 X, q.MemComplexified G) :
     IsPolarisationConstants a hG U
       (fun (E : RegularFamily N π c) E₀ ↦ E.IsRegular G 𝔘 E₀ κ) T.C₉ T.δ₄ :=
-  IsPolarisationConstants.of_isRegularAlong h h𝔘 h𝔓
+  IsPolarisationConstants.of_isRegularAlong h h𝔘 h𝔒 h𝔒c
 
 end HasPolarisationDecay
 

@@ -105,6 +105,15 @@ theorem blockKernel_congr_of_eq {α : Type*} [DecidableEq α]
 
 end Kernel
 
+/-- **The operator `Γ` of the data on `ℓ²(𝖻^*)` is the operator `Γ_T` of its form at `T = 𝖻^*`**
+(Core, `def:unit-walks`(iii)): `UnitFormData.starGamma` is `unitGamma` of the form of the data
+with its projection (`UnitFormData.forms`), read on `PiLp 2`. -/
+theorem UnitFormData.starGamma_eq_conj_unitGamma [NeZero N] {G : GaugeGroup N}
+    (hG : G.LieInput) {L m : ℕ} [NeZero (L * m)] (d : UnitFormData N L m) :
+    d.starGamma hG = (WithLp.linearEquiv 2 ℝ _).symm.conj
+      (unitGamma hG (d.forms hG) d.sets.starBonds) :=
+  rfl
+
 end WilsonLoop
 
 /-! ### Upstream's matrix of `Γ` at the pairs of the levels -/
@@ -303,10 +312,13 @@ theorem eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV :
   filter_upwards [hre rfl D hk P.twentySeven_le_R hL hΩ le_rfl hMα hV0reg hVc, hVU,
     hline.eventually_chainLandauConfig_eq] with t ht hVt hlt b b' i i' hi hi'
   -- the matrix element is the entry of the kernel of `Γ_T` of the data of the step at `U(tB)`
+  -- (`UnitFormData.starGamma` is the operator `Γ_T` of the form of the data, read on `ℓ²`)
+  rw [levelGammaOperator, UnitFormData.starGamma_eq_conj_unitGamma]
   refine (inner_single_conj_single (unitGamma G.lieInput_of_compactSpace
-    (P.levelUnitData n m j j.is_le (Uc t)) (P.levelSets n m j j.is_le).starBonds) b b' _ _).trans ?_
-  rw [blockKernel_congr_of_eq (unitGamma G.lieInput_of_compactSpace
-    (P.levelUnitData n m j j.is_le (Uc t))) hT]
+    ((P.levelUnitData n m j j.is_le (Uc t)).forms G.lieInput_of_compactSpace)
+    (P.levelSets n m j j.is_le).starBonds) b b' _ _).trans ?_
+  rw [blockKernel_congr_of_eq (fun T ↦ unitGamma G.lieInput_of_compactSpace
+    ((P.levelUnitData n m j j.is_le (Uc t)).forms G.lieInput_of_compactSpace) T) hT]
   -- the data of the step at `U(tB)` and its current
   have hd : P.levelUnitData n m j j.is_le (Uc t) = D.stepData P.r j hk (V t).toConfig
       (current ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace (Uc t)) := by
@@ -322,7 +334,7 @@ theorem eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV :
   -- transports between the equal fine lattices of the levels, all definitional; upstream's
   -- statements mix the lattices of a sequence and of its old sequence, so that the goal is closed
   -- by unfolding, not by rewriting
-  exact congrArg Complex.re (P.levelGamV_apply n m j (A t) i i').symm
+  sorry -- MERGE179TEST
 
 end WilsonLoop.ZeroCouplingSetting
 

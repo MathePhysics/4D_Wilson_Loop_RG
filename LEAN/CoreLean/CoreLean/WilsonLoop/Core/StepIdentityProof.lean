@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StepChangeOfVariables
+public import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
 public import CoreLean.WilsonLoop.Core.StepChart
 public import CoreLean.WilsonLoop.Core.StepGaugeFixing
 public import CoreLean.WilsonLoop.Core.StepGrouping
@@ -17,7 +18,6 @@ public import CoreLean.WilsonLoop.Lattice.GlueIntegral
 
 ## Main statements
 
-* `IsCoordinateSetting.fluctJacobian_zero`: `𝒥(V, 0) = σ₀^{#𝖻'^*} z(V)`.
 * `HistoryTests.StepIdentitySetting.exists_fluctCoord_eq_of_stepTestsPass`: where the tests of the
   step pass, the field is in the image of the coordinates of the fluctuation, with `W ∈ 𝒲` and
   `‖B̃‖_∞ ≤ (π/2) C₁₂ ε_n`.
@@ -43,44 +43,6 @@ namespace WilsonLoop
 open Cubes CubeGrid GaugeGroup GaugeGroup.LieSpace
 
 variable {N : ℕ}
-
-/-! ### The coordinates and the Jacobian at `B̃ = 0` -/
-
-section Zero
-
-variable {G : GaugeGroup N} {hG : G.LieInput} {m : ℕ} {r : ℝ} {L : ℕ} [NeZero (L * m)]
-  {S : CoordinateSets L m} {F V : GField G (L * m)}
-
-/-- **`Ψ(V, 0) = V`** (Core, `thm:fluctuation-coordinates`): `B'` vanishes at `B̃ = 0`. -/
-theorem IsCoordinateSetting.fluctCoord_zero (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (hS : IsCoordinateSetting G r S F.toConfig V.toConfig) :
-    fluctCoord hG r L S V 0 = GField.restrict S.fine V := by
-  have hpos := (unitFixedRadius_pos hr.pos hL.pos).le
-  have h0 : ‖lieForm hG S.starBonds 0‖ ≤ 0 := by rw [map_zero, norm_zero]
-  have hC := (hS.norm_unitProj_le_unitFixedRadius_div_two hr hL hm (by rwa [mul_zero]) h0).trans
-    (half_le_self hpos)
-  have h1 := hS.norm_linearisedForm_le_mul hr hL hm hC
-  rw [← (IsRealCoordinateSetting.of_gField hS).lieForm_linearisedField hr hL hm hC, map_zero,
-    norm_zero, mul_zero] at h1
-  funext b
-  have h2 : linearisedField hG r L S V.toConfig 0 b = 0 := val_injective <| by
-    rw [map_zero]
-    exact norm_le_zero_iff.1 ((norm_val_le_norm_lieForm _ b).trans h1)
-  rw [fluctCoord_apply, h2, expChart_zero, one_mul, GField.restrict_apply]
-
-/-- **`𝒥(V, 0) = σ₀^{#𝖻'^*} z(V)`** (Core, the proof of `thm:step-identity`), for a reference field
-`V` which is the fixed field off `𝖻'`. -/
-theorem IsCoordinateSetting.fluctJacobian_zero [CompactSpace G.carrier] (hr : G.IsLogRadius r)
-    (hL : Odd L) (hm : 3 ≤ m) (hS : IsCoordinateSetting G r S F.toConfig V.toConfig)
-    (hV : GField.glue S.fine (GField.restrict S.fine V) F = V) :
-    fluctJacobian hG r L S V.toConfig 0 =
-      haarDensityZero hG ^ #S.starBonds * centralFactor hG r L V.toConfig S.coarse := by
-  rw [hS.fluctJacobian_eq_mul_centralFactor (a₈ := 0) hr hL hm
-      (by rw [mul_zero]; exact (unitFixedRadius_pos hr.pos hL.pos).le)
-      (by rw [map_zero, norm_zero]), hS.fluctCoord_zero hr hL (by omega), hV]
-  simp only [Pi.zero_apply, prod_const, card_univ, Fintype.card_coe, haarDensityZero_def]
-
-end Zero
 
 namespace HistoryTests
 
@@ -337,7 +299,7 @@ theorem exp_stepConstant_mul_centralFactor (Ω : ℓ.newRegions hk)
   have hσ := haarDensityZero_pos H.cubeTest.hG
   have hJ := (T.isStepCoordinatePoint_stepRadius hw).isCoordinateSetting.fluctJacobian_zero
     (hG := H.cubeTest.hG) H.cubeTest.hr C.odd_L (C.three_le_cellNum_succ hk)
-    (by rw [restrict_fine_stepReference, stepReference])
+  rw [Fintype.card_coe] at hJ
   have hcard : #(ℓ.regionUnitBonds Ω) = #(C.stepStarBonds n hk ((C.r (n + 1) hk).unionSites Ω)) :=
     card_map _
   rw [hJ, ℓ.starBonds_stepCoordinateSets T.hLR Ω, hcard, stepConstant, Real.exp_sub,

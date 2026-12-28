@@ -243,7 +243,7 @@ theorem phiBox_sub_le_card_mul_of_yNorm (hRM : (S.L : ℝ) < ((S.R * S.L ^ S.mM 
           plaqUnit (S := S) x ^ 2 * ‖Dcov U Δ (a0 S) μ ν x‖ ≤ 2 * d x ∧
           plaqUnit (S := S) x ^ 2 * ‖Dcov U Δ (a0 S) ν μ x‖ ≤ 2 * d x) := by
     intro x hζx
-    refine ⟨le_max_left _ _, hα, hdpos x, by linarith [hdle x], hsm, fun μ ν hμν ↦ Or.inr ?_⟩
+    refine ⟨le_max_left _ _, hα, hdpos x, by linarith [hdle x], hsm, fun μ ν hμν ↦ ?_⟩
     obtain ⟨hU1, hU2, hU3⟩ := hU x hζx μ ν hμν
     obtain ⟨a1, a2, a3, a4, a5, a6⟩ := plaq_bonds_of_yNorm hRM hRM1 U β A₀ x μ ν
     obtain ⟨b1, b2, b3, b4, b5, b6⟩ := plaq_bonds_of_yNorm hRM hRM1 U β Δ x μ ν
@@ -256,7 +256,9 @@ theorem phiBox_sub_le_card_mul_of_yNorm (hRM : (S.L : ℝ) < ((S.R * S.L ^ S.mM 
         b5.trans (((hΔs x).trans (hcorner0 x)).trans hd2),
         b6.trans (((hΔs x).trans (hcorner0 x)).trans hd2)⟩⟩
   refine (DirectAction.phiBox_lipschitz (Nat.one_le_iff_ne_zero.2 (NeZero.ne N)) U A₀ Δ ζ
-    (fun x ↦ (hζ x).1) (a0_pos S) hρ hρs plaqUnit (fun _ ↦ α) d hx).trans ?_
+    (fun x ↦ (hζ x).1) (a0_pos S) hρ hρs plaqUnit (fun _ ↦ α) d fun x h ↦
+      ⟨(hx x h).1, (hx x h).2.1, (hx x h).2.2.1, (hx x h).2.2.2.1, (hx x h).2.2.2.2.1,
+        fun μ ν hμν ↦ Or.inr ((hx x h).2.2.2.2.2 μ ν hμν)⟩).trans ?_
   -- the sum over the support of `ζ`, each site costing at most `c`
   set c := 252 * (Real.sqrt N * α + 10 * ρ) * (η₀ / 5) * (S.L : ℝ) ^ 12 / (S.L : ℝ) ^ (4 * n)
   have hsite : ∀ x : Fine, ζ x * (6 * (42 * d x * (Real.sqrt N * α + 10 * ρ) *

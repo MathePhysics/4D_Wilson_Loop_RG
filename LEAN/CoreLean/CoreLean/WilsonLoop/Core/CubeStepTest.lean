@@ -96,11 +96,11 @@ theorem norm_cubeData_sub_le {C : CubeSystem} {hr : G.IsLogRadius r} {n : ℕ} (
   have hone : ∀ {l m : ℕ} (hlm : l ≤ m) (hm : m ≤ C.k) (W : GField G (C.cellNum m)) (y : Site (C.cellNum l)),
       parent (C.cells l (hlm.trans hm)) (C.cells m hm) y = parent (C.cells l (hlm.trans hm)) (C.cells m hm) (y + unit (C.cellNum l) ν : Site (C.cellNum l)) →
         gridExt (C.cellsOn hlm hm) W ν y = 1 := fun hlm hm W y he =>
-    ite_eq_left ((C.cubeOf_cellsOn hlm hm y).trans (he.trans (C.cubeOf_cellsOn hlm hm _).symm))
+    ite_eq_left ((C.cubeOf_cellsOn_eq_parent hlm hm y).trans (he.trans (C.cubeOf_cellsOn_eq_parent hlm hm _).symm))
   have hne : ∀ {l m : ℕ} (hlm : l ≤ m) (hm : m ≤ C.k) (W : GField G (C.cellNum m)) (y : Site (C.cellNum l)),
       parent (C.cells l (hlm.trans hm)) (C.cells m hm) y ≠ parent (C.cells l (hlm.trans hm)) (C.cells m hm) (y + unit (C.cellNum l) ν : Site (C.cellNum l)) →
         gridExt (C.cellsOn hlm hm) W ν y = W ν (parent (C.cells l (hlm.trans hm)) (C.cells m hm) y) := fun hlm hm W y he =>
-    (ite_eq_right fun h' => he ((C.cubeOf_cellsOn hlm hm y).symm.trans (h'.trans (C.cubeOf_cellsOn hlm hm _)))).trans (congrArg (W ν) (C.cubeOf_cellsOn hlm hm y))
+    (ite_eq_right fun h' => he ((C.cubeOf_cellsOn_eq_parent hlm hm y).symm.trans (h'.trans (C.cubeOf_cellsOn_eq_parent hlm hm _)))).trans (congrArg (W ν) (C.cubeOf_cellsOn_eq_parent hlm hm y))
   rw [e3] at h
   rw [e1, e2]
   by_cases hp : parent (C.cells i hik) (C.cells n hk.le) x = parent (C.cells i hik) (C.cells n hk.le) (x + unit (C.cellNum i) ν : Site (C.cellNum i))

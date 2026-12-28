@@ -136,8 +136,8 @@ theorem componentAttachments : True := by
   have _ := @Density.HistoryIndexing.IsSeedTerm.nonempty_sameOn_component
   have _ := @Density.HistoryIndexing.IsSeedTerm.nonempty_sameOn_base
   have _ := @Density.HistoryIndexing.IsSeedTerm.mem_rDomains_and_sameTermAt
-  have _ := @Density.HistoryIndexing.IsSeedTerm.mem_boundaryDomains_and_support_eq
-  have _ := @Density.HistoryIndexing.IsSeedTerm.exists_relicTerm_support_eq
+  have _ := @Density.HistoryIndexing.IsSeedTerm.mem_boundaryDomains
+  have _ := @Density.HistoryIndexing.IsSeedTerm.mem_relics
   -- lem:operation-gluing: the small and old components are decided near them, and the labels which
   -- an operation forms agree where the old ones and the treated regions do
   have _ := @Label.AgreeIn.isSmallOld_iff_of_freeCollar

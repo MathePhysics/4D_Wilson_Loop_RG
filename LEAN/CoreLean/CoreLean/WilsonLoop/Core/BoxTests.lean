@@ -211,7 +211,7 @@ theorem disjoint_cubeSupport_treatedBox_of_mem {Y : Finset (C.pi n ℓ.ord_le).I
     (hc : (C.s n ℓ.ord_le).centre c ∈ (C.pi n ℓ.ord_le).unionSites Y) :
     Disjoint (cubeSupport C n ℓ.ord_le c 4) (ℓ.treatedBox P X) :=
   hX.disjoint_cubeSupport_treatedBox_of_notMem fun h ↦ disjoint_left.1
-    (Cubes.disjoint_of_mem_components hX.mem_largeComponents hY.mem_largeComponents hXY)
+    (Cubes.disjoint_of_mem_touchComponents hX.mem_largeComponents hY.mem_largeComponents hXY)
     (mem_unionSites.1 (hX.oldNbhd_pred_subset_unionSites (by norm_num) h)) (mem_unionSites.1 hc)
 
 /-- **The plaquette test of a cube of `𝗌_n` with its centre in a small and old component `Y`
@@ -316,7 +316,7 @@ theorem mem_oldCubes_of_near {p q : (C.r (m + 1) ℓ.ord_le).Idx}
   have hDZ : D ∈ ℓ.largeCubes (m + 1) ℓ.ord_le := by
     rw [hD, ← cubeOf_centre_eq_parent hππ]
     exact ℓ.mem_largeCubes.2 ((ℓ.isUnion_Λ (m + 1) le_rfl).compl _ hcd)
-  rw [← biUnion_components (ℓ.largeCubes (m + 1) ℓ.ord_le), mem_biUnion] at hDZ
+  rw [← biUnion_touchComponents (ℓ.largeCubes (m + 1) ℓ.ord_le), mem_biUnion] at hDZ
   obtain ⟨X', hX', hDX'⟩ := hDZ
   by_contra hDX
   have hne : X' ≠ X := by rintro rfl; exact hDX hDX'

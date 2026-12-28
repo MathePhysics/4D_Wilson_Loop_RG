@@ -2,7 +2,7 @@ module
 
 public import CoreLean.SmallFieldStep
 public import CoreLean.WilsonLoop.Core.LevelStepData
-public import CoreLean.WilsonLoop.Core.SmallFieldStepThreshold
+public import CoreLean.WilsonLoop.Core.SmallFieldFromPinned
 public import CoreLean.WilsonLoop.Core.SmallFieldStepValues
 
 /-!
@@ -27,7 +27,7 @@ before the regime, and the constants in it.
 ## Main statements
 
 * `posLog_inv_levelStepGamma_le`: `log⁺ γ⁻¹ ≤ K₀ + 2¹⁷ κ + log⁺ c⁻¹` for that number.
-* `ZeroCouplingSetting.exists_isLevelStep_of_smallFieldStepAt`: the theorem at the levels of a
+* `ZeroCouplingSetting.exists_isLevelStep_of_smallFieldFrom`: the theorem at the levels of a
   setting follows from the conclusions of upstream's theorem at its block size.
 * `ZeroCouplingSetting.exists_levelStepNumbers`: there are such numbers for every rate `κ ≥ 2¹⁵`,
   and constants in the regime with `M (ᾱ₀ + ᾱ₁)` as small as one likes, which are the values of the
@@ -58,7 +58,7 @@ before the regime, and the constants in it.
   existentially, and so does upstream's `WalkFamilies.small_field_step` for the exponent of the
   block size, a number after `κ`; the bound is in the Core's proof, which defines `M''(κ, B_r)`
   (upstream issue MathePhysics#69).  `exists_levelStepNumbers` follows upstream's statement;
-  `exists_levelStepNumbers_threshold` has the bound, from `small_field_step_threshold` and
+  `exists_levelStepNumbers_threshold` has the bound, from `small_field_step_linear` and
   `BlockSizeData.Mstar_le_affine`.
 
 ## References
@@ -179,9 +179,11 @@ variable (P : ZeroCouplingSetting G L)
 /-- **Core `thm:small-field-step` at the levels of a setting**, with the numbers `𝔰`, the constants
 `α = (ᾱ₀, ᾱ₁, E₀)` and `c_loc`, for thresholds `ε^f ≤ γ` with `e^{-(ε^f/g)²/C} ≤ ε^f`.  For each
 such `ε^f` and each level `j + 1` there are numbers `𝔫` and potentials `𝒱`, the same for all the
-tori `𝕋_m`, all data and all couplings, such that every cut-off gives a step (`FluctStep`), and the
-conclusions of the theorem hold for the step (`StepTheorem`) if the data have `ε₁ = 0` and the
-cut-off is the same function at every bond. -/
+tori `𝕋_m`, all data and all couplings, such that for couplings with full old families
+(`OldFamily.IsFull`: families of regular terms, as Core `def:old-terms`(i) asks) every cut-off
+gives a step (`FluctStep`), and the conclusions of the theorem hold for the step (`StepTheorem`) if
+the data have `ε₁ = 0` and the cut-off is the same function at every bond. Every step has the radii
+`(ᾱ₀, ᾱ₁)` and the constant `E₀`. -/
 structure IsLevelStep (𝔰 : LevelStepNumbers G L) (hM : 𝔰.K.A.blockThreshold ≤ L ^ P.e)
     (α : RegularFamilyConstants) (cJ γJ cloc γ C : ℝ) : Prop where
   cloc_pos : 0 < cloc
@@ -196,25 +198,27 @@ structure IsLevelStep (𝔰 : LevelStepNumbers G L) (hM : 𝔰.K.A.blockThreshol
           𝔰.aV0 𝔰.aV1 𝔰.B₃ 𝔰.εBF) (hD : 𝔰.B₃ * D.ε₁ ≤ cloc)
         (𝒞 : StepCouplings 𝔰.ρ (P.levelStepGeometry 𝔰.hasNumbers hM α.α₀_pos n m j hj D hD)
           α.α₀ α.α₁ α.E₀),
-        (∀ cut : StepCut (Bd (P.levelSeqDom n m j hj) j) 𝔫.εf,
+        ((∀ i, (𝒞.T i).IsFull) → ∀ cut : StepCut (Bd (P.levelSeqDom n m j hj) j) 𝔫.εf,
           Real.exp (-(εf / 𝒞.g) ^ 2 / C) ≤ εf → ∃ X : FluctStep 𝔫 _ 𝒞, X.cut = cut) ∧
         ∀ X : FluctStep 𝔫 _ 𝒞,
           X.SpaceRadii 𝔰.K.A.Br α.α₀ α.α₁ ∧ (∀ {B : ℝ} (hB : 1 ≤ B), X.E₀new B hB = α.E₀) ∧
-          (D.ε₁ = 0 → (∃ χ₀ : ℝ → ℝ, ∀ b, X.cut.χ b = χ₀) → StepTheorem X 𝒱)
+          ((∀ i, (𝒞.T i).IsFull) → D.ε₁ = 0 → (∃ χ₀ : ℝ → ℝ, ∀ b, X.cut.χ b = χ₀) →
+            StepTheorem X 𝒱)
 
 /-- **The theorem at the levels of a setting from its conclusions at the block size** (Core
-`thm:small-field-step`): if the conclusions of upstream's theorem hold at the block size
-`M = L^e` of the setting (`SmallFieldStepAt`), for numbers `𝔰` and upstream's numbers with
-`c_Γ ≤ c_J`, at a number `γ ≤ min {c, 1, γ_J}` of the local domains, then the theorem holds at every
-level of the setting (`IsLevelStep`) with constants `α` for which `M (ᾱ₀ + ᾱ₁) ≤ c`, and `α` and
-`c_loc` are the values of the theorem for numbers of the Core with the number `B_r` of `𝔰`. -/
-theorem exists_isLevelStep_of_smallFieldStepAt (hsimple : G.IsSimple) {𝔰 : LevelStepNumbers G L}
-    (hM : 𝔰.K.A.blockThreshold ≤ L ^ P.e) {F : ActNums} {cA CA a₆ b C₁₈ cΓ cs : ℝ} {q : ℕ}
-    {cJ γJ γ c : ℝ} (hcΓ' : 0 < F.cGam') (hFJ : F.cGam ≤ cJ) (hCA : 0 ≤ CA) (ha₆ : 0 < a₆)
+`thm:small-field-step`): if the conclusions of upstream's theorem hold from the block size `L^{m₀}`
+on (`SmallFieldFrom`), with `m₀ ≤ e`, for numbers `𝔰` and upstream's numbers with `c_Γ ≤ c_J`, at a
+number `γ ≤ min {c, 1, γ_J}` of the local domains, then the theorem holds at every level of the
+setting (`IsLevelStep`) with constants `α` for which `M (ᾱ₀ + ᾱ₁) ≤ c`, and `α` and `c_loc` are the
+values of the theorem for numbers of the Core with the number `B_r` of `𝔰`. -/
+theorem exists_isLevelStep_of_smallFieldFrom (hsimple : G.IsSimple) {𝔰 : LevelStepNumbers G L}
+    (hM : 𝔰.K.A.blockThreshold ≤ L ^ P.e) {F : ActNums} {mF : ℕ} {cA CA a₆ b C₁₈ cΓ cs : ℝ}
+    {q : ℕ} {m₀ : ℕ} {cJ γJ γ c : ℝ} (hcΓ' : 0 < F.cGam') (hFJ : F.cGam ≤ cJ) (ha₆ : 0 < a₆)
     (hb : 0 < b) (hC₁₈ : 0 < C₁₈) (hcΓ : 0 < cΓ) (hcs : 0 < cs) (hγ : 0 < γ)
     (hγc : γ ≤ min c 1) (hγJ : γ ≤ γJ)
-    (H : SmallFieldStepAt G.lieInput_of_compactSpace (refSeqDom L P.odd_L 𝔰.K.A.three_le_L)
-      𝔰.K.P₀ 𝔰.ρ 𝔰.ν F 𝔰.rM cA CA a₆ b C₁₈ 𝔰.aV0 𝔰.aV1 𝔰.B₃ 𝔰.εBF cΓ cs q 𝔰.K.κ γ 𝔰.K.A.Br P.e) :
+    (H : WalkFamilies.SmallFieldFrom G.lieInput_of_compactSpace
+      (refSeqDom L P.odd_L 𝔰.K.A.three_le_L) 𝔰.K.P₀ F mF cA CA 𝔰.rM 𝔰.ρ a₆ b C₁₈ 𝔰.aV0 𝔰.aV1
+      𝔰.B₃ 𝔰.εBF cΓ cs 𝔰.ν q 𝔰.K.κ γ 𝔰.K.A.Br m₀) (hm₀ : m₀ ≤ P.e) :
     ∃ (α : RegularFamilyConstants) (cloc γ' C : ℝ),
       (L : ℝ) ^ P.e * (α.α₀ + α.α₁) ≤ c ∧ P.IsLevelStep 𝔰 hM α cJ γJ cloc γ' C ∧
       ∃ 𝔑 : SmallFieldStepNumbers, 𝔑.Br = 𝔰.K.A.Br ∧
@@ -227,6 +231,7 @@ theorem exists_isLevelStep_of_smallFieldStepAt (hsimple : G.IsSimple) {𝔰 : Le
     have := (hsimple.lieAlgebra_isSimple G.lieInput_of_compactSpace).nontrivial
     rw [← (GaugeGroup.LieSpace.equivLieSubmodule G.lieInput_of_compactSpace).finrank_eq]
     exact Module.finrank_pos
+  have hCA : 0 ≤ CA := zero_le_two.trans H.cA_pos_two_le_CA.2
   -- The numbers of upstream's theorem; its number `b` is the quotient `b / C₁₈` of the Core.
   let 𝔑 : SmallFieldStepNumbers :=
     { CA := CA
@@ -260,9 +265,10 @@ theorem exists_isLevelStep_of_smallFieldStepAt (hsimple : G.IsSimple) {𝔰 : Le
   let α : RegularFamilyConstants :=
     ⟨𝔑.ᾱ₀ L ((L : ℝ) ^ P.e), 𝔑.ᾱ₁ L ((L : ℝ) ^ P.e), 𝔑.E₀ L ((L : ℝ) ^ P.e) 𝔰.K.κ,
       𝔑.ᾱ₀_pos hL0 hM0, 𝔑.ᾱ₁_pos hL0 hM0, one_pos.trans_le 𝔑.one_le_E₀⟩
-  obtain ⟨C₁₀, εf₀, hC₁₀, hεf₀, H⟩ := H α.α₀ α.α₁ α.E₀ (𝔑.cloc L ((L : ℝ) ^ P.e)) hα₁ rfl
-    (𝔑.E₀_eq_stepE₀ F rfl L P.e 𝔰.K.κ) rfl
-  let C := c11n cA α.E₀ 𝔰.K.κ L ((L : ℝ) ^ P.e) C₁₀ q
+  obtain ⟨𝔫, εf₀, hεf₀, hC₁₀, h𝔫F, h𝔫r, -, -, h𝔫γ, -, H⟩ :=
+    H.exists_pinned (by omega) 𝔰.K.A.one_le_Br hm₀ α.α₁_pos hα₁ rfl
+      (𝔑.E₀_eq_stepE₀ F rfl L P.e 𝔰.K.κ) rfl
+  let C := c11n cA α.E₀ 𝔰.K.κ L ((L : ℝ) ^ P.e) 𝔫.C₁₀ q
   have hC : 0 < C := lt_max_of_lt_right (lt_max_of_lt_right (by positivity))
   refine ⟨α, _, min εf₀ (PolymerGrid.c7 * Real.exp (-3 * (11 / 10 * 𝔰.K.κ)) / C), C, ?_,
     ⟨𝔑.cloc_pos hL0 hM0, lt_min hεf₀ (div_pos (mul_pos PolymerGrid.c7_pos (Real.exp_pos _)) hC),
@@ -273,15 +279,17 @@ theorem exists_isLevelStep_of_smallFieldStepAt (hsimple : G.IsSimple) {𝔰 : Le
     change _ ≤ γ / 8 at h
     linarith
   intro εf hεf hεfγ n j hj
-  obtain ⟨𝔫, 𝒱, h𝔫γ, h𝔫ε, h𝔫F, h𝔫r, -, -, -, hrad, hstep, hthm⟩ :=
-    H εf hεf (hεfγ.trans (min_le_left _ _)) (n + 1) j
-  refine ⟨𝔫, 𝒱, h𝔫ε, h𝔫r, h𝔫F ▸ hFJ, h𝔫γ ▸ hγJ,
-    fun m D hD 𝒞 ↦ ⟨fun cut hexp ↦ ?_, fun X ↦ ⟨(hrad X).1, (hrad X).2, fun h0 hcut ↦ ?_⟩⟩⟩
+  obtain ⟨𝒱, H⟩ := H (n + 1) j
+  have h1 : εf ≤ εf₀ := hεfγ.trans (min_le_left _ _)
+  obtain ⟨hrad, hstep, hthm⟩ := H εf hεf h1
+  refine ⟨𝔫.withThreshold εf, 𝒱.pots hεf h1, rfl, h𝔫r, h𝔫F ▸ hFJ, h𝔫γ ▸ hγJ,
+    fun m D hD 𝒞 ↦ ⟨fun hful cut hexp ↦ ?_, fun X ↦ ⟨(hrad X).1, (hrad X).2,
+      fun hful h0 hcut ↦ ?_⟩⟩⟩
   · have hT := P.isTorus_levelStepGeometry 𝔰.hasNumbers hM α.α₀_pos n m j hj D hD
-    refine hstep _ 𝒞 (isInner_univ (hT.Ω _ le_rfl)) (bStarΛ_univ _ _).symm cut ?_ hexp
+    refine hstep _ 𝒞 hful (isInner_univ (hT.Ω _ le_rfl)) (bStarΛ_univ _ _).symm cut ?_ hexp
     have h := hεfγ.trans (min_le_right _ _)
     rwa [le_div_iff₀ hC, mul_comm] at h
-  · exact hthm _ 𝒞 X (P.isTorus_levelStepGeometry _ _ _ _ _ _ _ _ _) rfl h0 hcut
+  · exact hthm _ 𝒞 X hful (P.isTorus_levelStepGeometry _ _ _ _ _ _ _ _ _) rfl h0 hcut
 
 /-- **Core `thm:small-field-step` at the levels of the chain**, for a compact connected group with
 simple Lie algebra and odd `L ≥ 49`: let `P₀` be constants with the conditions of the grid maps, and
@@ -309,12 +317,14 @@ theorem exists_levelStepNumbers [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 4
           𝔑.IsValues L ((L : ℝ) ^ P.e) κ α.E₀ α.α₀ α.α₁ ∧ cloc = 𝔑.cloc L ((L : ℝ) ^ P.e) := by
   have h3 : 3 ≤ L := by omega
   obtain ⟨ρ, ha₆', hC₂₀, hδ₆, hCt, hCs, hpol, href⟩ := exists_hasRefCoefficients hL h3 hsimple hP₀
-  obtain ⟨F, rM, cA, CA, a₆, b, C₁₈, aV0, aV1, B₃, εBF, RW₀, hrM, hcΓ', hFJ, -, hCA, ha₆, hb,
-    hC₁₈, haV1, hB₃, hεBF, hData, H⟩ :=
+  obtain ⟨rM, hrM, -, H⟩ :=
     small_field_step G G.lieInput_of_compactSpace G.isClosed_mats
       G.isConnected_carrier (hsimple.simpleLie _) (refSeqDom L hL h3) h49 P₀ hP₀
       (SFBounds.one_le_hS _ (SeqDom.three_le_L _)) hgrid
-      ρ ha₆' hC₂₀ hδ₆ hCt hCs hpol P₀.βb hβb le_rfl cJ hcJ
+      ρ ha₆' hC₂₀ hδ₆ hCt hCs hpol P₀.βb hβb le_rfl
+  obtain ⟨F, cA, CA, a₆, b, C₁₈, aV0, aV1, B₃, εBF, RW₀, hF, ha₆, hb, hC₁₈, haV1, hB₃, hεBF, -,
+    hData, -, H⟩ := H cJ hcJ 1 one_pos 0
+  obtain ⟨mF, -, H⟩ := H 0
   obtain ⟨mw, H⟩ := H RW₀ le_rfl
   obtain ⟨δ₁, crl, cΓ, cs, γ₀, hδ₁, hcrl, hcΓ, hcs, hγ₀, H⟩ := H mw le_rfl
   obtain ⟨ν, ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩, hK⟩ :=
@@ -328,15 +338,15 @@ theorem exists_levelStepNumbers [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 4
   have hγ := levelStepGamma_pos K.κ hγ₀ hcrl hc hγJ
   obtain ⟨m₀, H⟩ := H K.κ hκ _ hγ (levelStepGamma_le_γ₀ _) (levelStepGamma_le_mul_exp _) K.A.Br hBr
   filter_upwards [eventually_blockThreshold_le K.A, eventually_le_pow_e G L (L ^ m₀)] with P hM hm₀
-  exact ⟨hM, P.exists_isLevelStep_of_smallFieldStepAt (𝔰 := 𝔰) hsimple hM hcΓ' hFJ hCA ha₆ hb
-    hC₁₈ hcΓ hcs hγ (levelStepGamma_le_min_one _) (levelStepGamma_le_γJ _)
-    (H P.e ((Nat.pow_le_pow_iff_right (by omega)).1 hm₀))⟩
+  exact ⟨hM, P.exists_isLevelStep_of_smallFieldFrom (𝔰 := 𝔰) hsimple hM hF.cGam'_pos
+    hF.cGam_le_bound ha₆ hb hC₁₈ hcΓ hcs hγ (levelStepGamma_le_min_one _)
+    (levelStepGamma_le_γJ _) H ((Nat.pow_le_pow_iff_right (by omega)).1 hm₀)⟩
 
 /-- **Core `thm:small-field-step` at the levels of the chain, with the threshold of the block
 size**: `exists_levelStepNumbers`, in which the settings are those whose block size satisfies
 `L^e ≥ C (1 + κ + log B_r + log⁺ c⁻¹)`, for a number `C` chosen before the rate `κ` and the number
 `B_r`.  It is the growth of the block size `M''(κ, B_r)` of the theorem and of `M_*(2¹⁰ κ)` of
-`def:block-size` (`small_field_step_threshold`, `BlockSizeData.Mstar_le_affine`), with which
+`def:block-size` (`small_field_step_linear`, `BlockSizeData.Mstar_le_affine`), with which
 [WL] (`app:conditions`, stage 3) chooses the rate after the block size. -/
 theorem exists_levelStepNumbers_threshold [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L)
     (hsimple : G.IsSimple) {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good)
@@ -354,17 +364,19 @@ theorem exists_levelStepNumbers_threshold [ConnectedSpace G.carrier] (hL : Odd L
             cloc = 𝔑.cloc L ((L : ℝ) ^ P.e) := by
   have h3 : 3 ≤ L := by omega
   obtain ⟨ρ, ha₆', hC₂₀, hδ₆, hCt, hCs, hpol, href⟩ := exists_hasRefCoefficients hL h3 hsimple hP₀
-  obtain ⟨F, rM, cA, CA, a₆, b, C₁₈, aV0, aV1, B₃, εBF, RW₀, hrM, hcΓ', hFJ, -, hCA, ha₆, hb,
-    hC₁₈, haV1, hB₃, hεBF, hData, H⟩ :=
-    small_field_step_threshold G G.lieInput_of_compactSpace G.isClosed_mats
+  obtain ⟨rM, hrM, -, H⟩ :=
+    small_field_step_linear G G.lieInput_of_compactSpace G.isClosed_mats
       G.isConnected_carrier (hsimple.simpleLie _) (refSeqDom L hL h3) h49 P₀ hP₀
       (SFBounds.one_le_hS _ (SeqDom.three_le_L _)) hgrid
-      ρ ha₆' hC₂₀ hδ₆ hCt hCs hpol P₀.βb hβb le_rfl cJ hcJ
+      ρ ha₆' hC₂₀ hδ₆ hCt hCs hpol P₀.βb hβb le_rfl
+  obtain ⟨F, cA, CA, a₆, b, C₁₈, aV0, aV1, B₃, εBF, RW₀, hF, ha₆, hb, hC₁₈, haV1, hB₃, hεBF, -,
+    hData, -, H⟩ := H cJ hcJ 1 one_pos 0
+  obtain ⟨mF, -, H⟩ := H 0
   obtain ⟨mw, H⟩ := H RW₀ le_rfl
   obtain ⟨δ₁, crl, cΓ, cs, γ₀, hδ₁, hcrl, hcΓ, hcs, hγ₀, H⟩ := H mw le_rfl
   obtain ⟨ν, ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩, hK⟩ :=
     exists_regularFamilyNumbers h3 hP₀ hβb le_rfl RW₀ mw hδ₁
-  obtain ⟨q, CM, H⟩ := H ν h₁ h₂ h₃ h₄ h₅ h₆
+  obtain ⟨q, CM, hCM0, H⟩ := H ν h₁ h₂ h₃ h₄ h₅ h₆
   -- The bound `L^e ≥ Cth X`, `X = 1 + κ + log B_r + log⁺ c⁻¹`, gives the threshold `a₀ + a₁ κ` of
   -- the pair setting (`blockThreshold_le_affine`) and upstream's threshold
   -- `CM (1 + κ + log B_r + log⁺ γ⁻¹)` at `γ = levelStepGamma γ₀ c_rl c γ_J κ`, for which
@@ -424,16 +436,24 @@ theorem exists_levelStepNumbers_threshold [ConnectedSpace G.carrier] (hL : Odd L
       _ ≤ max CM 0 * ((1 + K₀ + 2 ^ 17) * X) :=
           mul_le_mul_of_nonneg_left hYX (le_max_right _ _)
       _ ≤ _ := by rw [← mul_assoc]; exact (le_add_of_nonneg_right hAX).trans hP
-  exact ⟨hM, P.exists_isLevelStep_of_smallFieldStepAt (𝔰 := 𝔰) hsimple hM hcΓ' hFJ hCA ha₆ hb
-    hC₁₈ hcΓ hcs hγ (levelStepGamma_le_min_one _) (levelStepGamma_le_γJ _)
-    (H K.κ hκ _ hγ (levelStepGamma_le_γ₀ _) (levelStepGamma_le_mul_exp _) K.A.Br hBr P.e hCM)⟩
+  obtain ⟨m₀, hm₀, H⟩ :=
+    H K.κ hκ _ hγ (levelStepGamma_le_γ₀ _) (levelStepGamma_le_mul_exp _) K.A.Br hBr
+  -- `L^{m₀} ≤ C_M (1 + κ + log B_r + log γ⁻¹) ≤ L^e`
+  have hle : (L : ℝ) ^ m₀ ≤ (L : ℝ) ^ P.e := by
+    refine hm₀.trans (le_trans ?_ hCM)
+    refine mul_le_mul_of_nonneg_left (add_le_add_left ?_ _) hCM0.le
+    exact le_max_right _ _
+  exact ⟨hM, P.exists_isLevelStep_of_smallFieldFrom (𝔰 := 𝔰) hsimple hM hF.cGam'_pos
+    hF.cGam_le_bound ha₆ hb hC₁₈ hcΓ hcs hγ (levelStepGamma_le_min_one _)
+    (levelStepGamma_le_γJ _) H
+    ((pow_le_pow_iff_right₀ (by exact_mod_cast (by omega : 1 < L))).1 hle)⟩
 
 /-- **The step with the cut-off of the construction**: if the theorem holds at the levels of a
 setting with `γ` and `C`, then for thresholds `ϑ` and couplings `g` of a small step
 (`IsStepRegime`) and each level `j + 1` the numbers `𝔫` and potentials `𝒱` for `ε^f = ϑ_j`, which
 depend on neither the torus nor the couplings, give a step with the cut-off `stepCutoff ϑ j` at
-every bond, for all data; and for data with `ε₁ = 0` the conclusions of `thm:small-field-step`
-hold. -/
+every bond, for all data and couplings with full old families; and for data with `ε₁ = 0` the
+conclusions of `thm:small-field-step` hold. -/
 theorem IsLevelStep.exists_fluctStep {P : ZeroCouplingSetting G L} {𝔰 : LevelStepNumbers G L}
     {hM : 𝔰.K.A.blockThreshold ≤ L ^ P.e} {α : RegularFamilyConstants} {cJ γJ cloc γ C : ℝ}
     (h : P.IsLevelStep 𝔰 hM α cJ γJ cloc γ C) {ϑ : ℕ → ℝ} {n j : ℕ} (hj : j ≤ n)
@@ -446,19 +466,20 @@ theorem IsLevelStep.exists_fluctStep {P : ZeroCouplingSetting G L} {𝔰 : Level
           𝔰.aV0 𝔰.aV1 𝔰.B₃ 𝔰.εBF) (hD : 𝔰.B₃ * D.ε₁ ≤ cloc)
         (𝒞 : StepCouplings 𝔰.ρ (P.levelStepGeometry 𝔰.hasNumbers hM α.α₀_pos n m j hj D hD)
           α.α₀ α.α₁ α.E₀) {g : ℕ → ℝ}, IsStepRegime γ C ϑ g → 𝒞.g = g j →
+        (∀ i, (𝒞.T i).IsFull) →
         ∃ X : FluctStep 𝔫 _ 𝒞, (∀ b, X.cut.χ b = stepCutoff ϑ j) ∧
           X.SpaceRadii 𝔰.K.A.Br α.α₀ α.α₁ ∧ (∀ {B : ℝ} (hB : 1 ≤ B), X.E₀new B hB = α.E₀) ∧
           (D.ε₁ = 0 → StepTheorem X 𝒱) := by
   obtain ⟨𝔫, 𝒱, hε, hr, hF, hγ, H⟩ := h.exists_potentials (ϑ j) hϑ hϑγ n j hj
-  refine ⟨𝔫, 𝒱, hε, hr, hF, hγ, fun m D hD 𝒞 g hg hgj ↦ ?_⟩
+  refine ⟨𝔫, 𝒱, hε, hr, hF, hγ, fun m D hD 𝒞 g hg hgj hful ↦ ?_⟩
   obtain ⟨hex, hX⟩ := H m D hD 𝒞
   have hcutoff : IsStepCutoff (stepCutoff ϑ j) 𝔫.εf := by
     rw [hε]
     exact isStepCutoff_stepCutoff hϑ
-  obtain ⟨X, hcut⟩ := hex (hcutoff.toStepCut (stepCutoff_mem_Icc ϑ j) _)
+  obtain ⟨X, hcut⟩ := hex hful (hcutoff.toStepCut (stepCutoff_mem_Icc ϑ j) _)
     (by rw [hgj]; exact hg.exp_le j)
   have hχ (b) : X.cut.χ b = stepCutoff ϑ j := by rw [hcut]; rfl
-  exact ⟨X, hχ, (hX X).1, (hX X).2.1, fun h0 ↦ (hX X).2.2 h0 ⟨_, hχ⟩⟩
+  exact ⟨X, hχ, (hX X).1, (hX X).2.1, fun h0 ↦ (hX X).2.2 hful h0 ⟨_, hχ⟩⟩
 
 end ZeroCouplingSetting
 

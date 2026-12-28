@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.RemGaugeY
+public import CoreLean.WalkIsWide
 
 /-!
 # The gauge-fixing terms at an admissible background
@@ -131,6 +132,8 @@ theorem exists_analyticAt_gaugeYW_of_admissible (G : GaugeGroup N) (hGc : IsClos
   have hU : (Quad.move U ((0, 0, 0, J) + (0 : ℂ →L[ℂ] _) 0)).U = U := by
     rw [map_zero, add_zero, ← Quad.ofPair_eq_move]
     rfl
+  haveI : Fact (S.IsWide (Set.univ :
+      Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) := ⟨Or.inl rfl⟩
   have H := HG S rfl hn mw hmw hC hD hlev hR2 hRM hML hR8 h22 (RW' := RW) 𝔔 h𝔔 U (0, 0, 0, J)
     (W := ℂ) 0 cset bset hcO y hy (RW := RW) Set.univ (fun _ _ ↦ Set.mem_univ _) 0
     (by rwa [map_zero, add_zero, ← Quad.ofPair_eq_move]) g A₀ hx.1 hx.2.le

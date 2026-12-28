@@ -166,8 +166,8 @@ theorem exists_comparison_field [ConnectedSpace G.carrier] (hG : G.LieInput) (hr
   have haxial : InAxialGauge D''.toSeqDom .mean U₁ (supportedConfigValue D''.toSeqDom (Site.cast D''.size_eq_N0 '' (W'.sites : Set (Site S.size)))
       (U'.toSupported D''.toSeqDom D''.size_eq_N0)) := by
     rw [hX]
-    exact inAxialGauge_of_axialOnBlock _ _ _ (axialOnBlock_of_isAxialGauge_mean_of_meanChains hax₁ hch₁)
-      (axialOnBlock_of_isAxialGauge_mean_of_meanChains hax₂ hch₂)
+    exact inAxialGauge_of_axialOnBlock _ _ _ ((hch₁.isAxialGauge_iff_axialOnBlock).1 hax₁)
+      ((hch₂.isAxialGauge_iff_axialOnBlock).1 hax₂)
   have H₂ := H₁ (fun j x hx => by
       obtain ⟨w, rfl⟩ := Site.cast_surjective D.size_eq_N0 x
       have h1 : S.emb w ∈ D''.toSeqDom.Ω j := (hef w) ▸ hx

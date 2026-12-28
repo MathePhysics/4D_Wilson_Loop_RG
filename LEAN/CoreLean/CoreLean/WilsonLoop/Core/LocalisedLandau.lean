@@ -259,8 +259,8 @@ theorem exists_localised_landau [ConnectedSpace G.carrier] (hr : G.IsLogRadius r
     meanChains_of_hasSmallPlaquettes hQα0.le hQg fun i h1 hik =>
       HasSmallPlaquettes.of_mem_regularFields (D := D'') hG' hQα0.le hZ 1 hik ((D''.Ω_anti h1).trans hΩ1)
   have haxial : RetainedGauge.InAxialGauge D''.toSeqDom .mean ((U.extend 1).toConfig.cast D''.size_eq_N0) ((X.extend 1).toConfig.cast D''.size_eq_N0) :=
-    inAxialGauge_of_axialOnBlock _ _ _ (axialOnBlock_of_isAxialGauge_mean_of_meanChains hax₁ (hch U hUreg))
-      (axialOnBlock_of_isAxialGauge_mean_of_meanChains hax₂ (hch X hXreg))
+    inAxialGauge_of_axialOnBlock _ _ _ (((hch U hUreg).isAxialGauge_iff_axialOnBlock).1 hax₁)
+      (((hch X hXreg).isAxialGauge_iff_axialOnBlock).1 hax₂)
   -- the data on the layers
   obtain ⟨B, -, hBn, hBd, -⟩ := exists_layerData_exponent hr' hG' (D := D) (D' := D'') hRM'' hcol'' hsub subset_rfl hα0 (hακ.trans hκg) hFr.1 F V' hAα0
     (by linarith only [hAα, hAα0, hκr]) hdev
