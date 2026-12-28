@@ -13,15 +13,27 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 ## Main statements
 
+* `IsLocalHomeomorph.exists_isCompact_subset_image_interior` covers a compact set by the image
+  of the interior of a compact set.
+* `Subgroup.fg_of_isCompact_mul` gives finite generation of a closed discrete subgroup whose
+  translates of the interior of a compact set cover a connected group.
 * `IsCoveringMap.fg_ker` gives finite generation for a connected cover of a compact group.
 * `IsCoveringMap.exists_extension_real` extends real characters of a central kernel.
+* `CommGroup.finite_of_forall_hom_real_eq_one` proves finiteness of a finitely generated
+  abelian group with no nontrivial real character.
+* `IsCoveringMap.finite_ker_of_forall_hom_real_eq_one` deduces finiteness of the kernel
+  from the absence of nontrivial continuous real characters upstairs.
 
 ## Implementation notes
 
-Weyl's theorem on the fundamental group needs both facts before compactness upstairs is
-known. For the first, intersect the kernel with the difference set of a compact lift
-of the base. For the second, glue local equivariant functions using a partition of unity,
-then average their increments over the base.
+Weyl's theorem on the fundamental group needs finite generation and extension of characters
+before compactness upstairs is known. To obtain generators, intersect the kernel with the
+difference set of a compact lift of the base. To extend a character, glue local equivariant
+functions using a partition of unity, then average their increments over the base.
+
+## References
+
+* A. W. Knapp, *Lie Groups Beyond an Introduction*, Ch. IV, for Weyl's finiteness theorem.
 -/
 
 @[expose] public section
@@ -168,8 +180,7 @@ theorem IsCoveringMap.exists_extension_real [IsTopologicalGroup G] [CompactSpace
   have hmul (x y : E) (g : G) : c (x * y) g = c x (p y * g) + c y g := by
     obtain ⟨z, rfl⟩ := hs g
     rw [← map_mul, hcp, hcp, hcp, mul_assoc, sub_add_sub_cancel]
-  let := borel G
-  have : BorelSpace G := ⟨rfl⟩
+  borelize G
   let μ := Measure.haarMeasure (⊤ : TopologicalSpace.PositiveCompacts G)
   have : IsProbabilityMeasure μ := ⟨Measure.haarMeasure_self⟩
   let F (x : E) := ∫ g, c x g ∂μ
@@ -210,15 +221,16 @@ theorem CommGroup.finite_of_forall_hom_real_eq_one {A : Type*} [CommGroup A] [Gr
   have (i : ι) : NeZero (p i ^ e i) := ⟨pow_ne_zero _ (hp i).ne_zero⟩
   exact Finite.of_equiv _ u.symm.toEquiv
 
+open scoped IsMulCommutative in
 /-- A connected cover of a compact group with no nontrivial continuous real character
 upstairs has finite kernel. -/
 theorem IsCoveringMap.finite_ker_of_forall_hom_real_eq_one [IsTopologicalGroup G]
     [PreconnectedSpace E] [CompactSpace G] [T2Space G] (hp : IsCoveringMap p)
     (hs : Function.Surjective p) (h : ∀ F : E →* Multiplicative ℝ, Continuous F → F = 1) :
     Finite p.ker := by
-  let : CommGroup p.ker :=
-    { (inferInstance : Group p.ker) with
-      mul_comm := fun a b ↦ Subtype.ext (Subgroup.mem_center_iff.mp (hp.ker_le_center b.2) a) }
+  have : IsMulCommutative p.ker :=
+    IsMulCommutative.of_setLike_mul_comm fun a _ _ hb ↦
+      Subgroup.mem_center_iff.mp (hp.ker_le_center hb) a
   have := hp.fg_ker hs
   apply CommGroup.finite_of_forall_hom_real_eq_one
   intro φ

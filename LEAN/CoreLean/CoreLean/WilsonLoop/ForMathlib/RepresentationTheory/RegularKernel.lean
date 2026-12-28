@@ -56,9 +56,15 @@ def rightRegularL2 : Representation ℂ G (Lp ℂ 2 μ) where
     simpa only [Function.comp_def, mul_assoc] using! Lp.compMeasurePreserving_comp_apply f
       (measurePreserving_mul_right μ h) (measurePreserving_mul_right μ g)
 
+/-- Right translation on `L²` is precomposition by the measure-preserving right action. -/
+theorem rightRegularL2_apply (g : G) (f : Lp ℂ 2 μ) :
+    rightRegularL2 μ g f =
+      Lp.compMeasurePreserving (· * g) (measurePreserving_mul_right μ g) f := rfl
+
 theorem coeFn_rightRegularL2 (g : G) (f : Lp ℂ 2 μ) :
-    rightRegularL2 μ g f =ᵐ[μ] fun x ↦ f (x * g) :=
-  Lp.coeFn_compMeasurePreserving _ _
+    rightRegularL2 μ g f =ᵐ[μ] fun x ↦ f (x * g) := by
+  rw [rightRegularL2_apply]
+  exact Lp.coeFn_compMeasurePreserving _ _
 
 /-- Right invariance makes right translations unitary. -/
 theorem isUnitary_rightRegularL2 : (rightRegularL2 μ).IsUnitary :=

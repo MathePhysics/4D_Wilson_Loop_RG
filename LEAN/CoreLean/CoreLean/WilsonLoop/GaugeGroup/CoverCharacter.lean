@@ -25,7 +25,11 @@ of the product in the chart (Core `lem:product`) gives additivity by rescaling. 
 linear form is invariant under conjugation, so simplicity kills it. By Core
 `lem:logarithm`(ii) the lifted exponentials contain a neighbourhood of the identity.
 
-This proves the Lie-theoretic step of Weyl finiteness in [FV] `sec:flux`.
+## References
+
+* A. W. Knapp, *Lie Groups Beyond an Introduction*, Ch. IV, for the classical argument
+  for Weyl finiteness. Here the lifted chart gives the linear form directly.
+* [FV] `sec:flux` uses the finiteness of the central kernel of the universal cover.
 -/
 
 @[expose] public section
@@ -61,7 +65,8 @@ variable {E : Type*} [Group E] [TopologicalSpace E] [IsTopologicalGroup E]
   {p : E →* G.carrier} {L : C(LieSpace hG, E)}
 
 /-- A real character evaluated on a based lift of the exponential is homogeneous.
-Uniqueness of lifts gives the group law along each line ([FV] `sec:flux`). -/
+Uniqueness of lifts gives the group law along each line, the one-parameter subgroup
+step of the classical argument (Knapp, Ch. IV). -/
 private theorem hom_lift_expChart_smul (hp : IsCoveringMap p) (h₀ : L 0 = 1)
     (hl : ∀ X, p (L X) = expChart X) (F : E →* Multiplicative ℝ) (hF : Continuous F)
     (t : ℝ) (X : LieSpace hG) : (F (L (t • X))).toAdd = t • (F (L X)).toAdd := by
@@ -76,7 +81,8 @@ private theorem hom_lift_expChart_smul (hp : IsCoveringMap p) (h₀ : L 0 = 1)
   simpa [f] using map_real_smul f hf t 1
 
 /-- Near zero, a based lift of the exponential carries the chart product to multiplication.
-Both sides stay in one injectivity neighbourhood ([FV] `sec:flux`, Core `lem:product`). -/
+Both sides stay in one injectivity neighbourhood (the local product step of the classical
+argument, Knapp, Ch. IV, using Core `lem:product`). -/
 private theorem eventually_lift_expChart_psi (hp : IsCoveringMap p) (h₀ : L 0 = 1)
     (hl : ∀ X, p (L X) = expChart X) (X Y : LieSpace hG) :
     ∀ᶠ t : ℝ in 𝓝 0, L (psi hG (t • X) (t • Y)) = L (t • X) * L (t • Y) := by
@@ -91,7 +97,8 @@ private theorem eventually_lift_expChart_psi (hp : IsCoveringMap p) (h₀ : L 0 
   exact hi ht ht' (by rw [Function.comp_apply, map_mul, hl, hl, hl, expChart_psi h])
 
 /-- Evaluating a continuous real character on the lifted exponential gives a linear form.
-Rescaling the product by the inverse parameter gives additivity ([FV] `sec:flux`). -/
+Rescaling the product by the inverse parameter gives additivity, the infinitesimal
+character step of the classical argument (Knapp, Ch. IV). -/
 theorem exists_linearMap_lift_expChart (hp : IsCoveringMap p) (h₀ : L 0 = 1)
     (hl : ∀ X, p (L X) = expChart X) (F : E →* Multiplicative ℝ) (hF : Continuous F) :
     ∃ ℓ : LieSpace hG →ₗ[ℝ] ℝ, ∀ X, ℓ X = (F (L X)).toAdd := by
@@ -132,8 +139,8 @@ end LieSpace
 open LieSpace
 
 /-- On a connected covering group of a compact gauge group with simple Lie algebra, every
-continuous homomorphism to the additive reals is trivial ([FV] `sec:flux`). The linear form
-on the Lie algebra obtained by lifting the exponential is invariant under `Ad`. -/
+continuous homomorphism to the additive reals is trivial. In the classical proof of Weyl
+finiteness (Knapp, Ch. IV), the linear form on the Lie algebra is invariant under `Ad`. -/
 theorem IsSimple.hom_real_eq_one_of_isCoveringMap [CompactSpace G.carrier]
     {E : Type*} [Group E] [TopologicalSpace E] [IsTopologicalGroup E] [ConnectedSpace E]
     {p : E →* G.carrier} (hsimple : G.IsSimple) (hp : IsCoveringMap p)
