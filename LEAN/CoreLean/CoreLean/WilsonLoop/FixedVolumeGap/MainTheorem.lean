@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.FixedVolumeGap.FluxInvariance
 public import CoreLean.WilsonLoop.FixedVolumeGap.FluxUnique
+public import CoreLean.WilsonLoop.FixedVolumeGap.Sparse
 public import CoreLean.WilsonLoop.FixedVolumeGap.Statement
 public import CoreLean.WilsonLoop.GaugeGroup.Infinite
 public import CoreLean.WilsonLoop.MainTheorem
@@ -267,6 +268,9 @@ theorem wlConstructionsAdmit_magneticCommutatorsVanish
   -- coboundaries there (the lattice Poincaré lemma), so the flux class is unique there
   -- (`lem:correction`, `lem:sparse`)
   have _ := @GaugeGroup.UniversalCover.fluxClasses_subsingleton_of_isSparse
+  -- the sparse event has probability tending to one (`lem:sparse` and the union bound), for the
+  -- couplings `β_K ≥ ḡ⁻² + b K - C_W` of the window of [WL]
+  have _ := @exists_tendsto_torusGibbs_not_isSparse
   -- the Hilbert–Schmidt norm of the commutator, read in a Hilbert basis, is the double integral
   -- `𝔼_{K,C_R} |𝟙{m(0) = m} - 𝟙{m(R/2) = m}|²` of fv:278
   have _ := @ContinuousLinearMap.hilbertSchmidtNormSq_eq_tsum_hilbertBasis.{0, 0, 0, 0}

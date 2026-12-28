@@ -2705,12 +2705,14 @@ public import CoreLean.WilsonLoop.FixedVolumeGap.Correlation
 public import CoreLean.WilsonLoop.FixedVolumeGap.Flux
 public import CoreLean.WilsonLoop.FixedVolumeGap.FluxInvariance
 public import CoreLean.WilsonLoop.FixedVolumeGap.FluxUnique
+public import CoreLean.WilsonLoop.FixedVolumeGap.Gibbs
 public import CoreLean.WilsonLoop.FixedVolumeGap.Limit
 public import CoreLean.WilsonLoop.FixedVolumeGap.Magnetic
 public import CoreLean.WilsonLoop.FixedVolumeGap.MainTheorem
 public import CoreLean.WilsonLoop.FixedVolumeGap.Poincare
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sectors
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sheet
+public import CoreLean.WilsonLoop.FixedVolumeGap.Sparse
 public import CoreLean.WilsonLoop.FixedVolumeGap.Spectrum
 public import CoreLean.WilsonLoop.FixedVolumeGap.Statement
 public import CoreLean.WilsonLoop.FixedVolumeGap.Torus
