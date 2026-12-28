@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BodyLinkData
 public import CoreLean.WilsonLoop.Core.CentredMinimiserPolydisc
 public import CoreLean.WilsonLoop.Core.ChainCentreNumbers
+public import CoreLean.WilsonLoop.Core.WilsonTailBaseRegular
 public import CoreLean.WilsonLoop.Core.WilsonTailComplex
 public import CoreLean.WilsonLoop.Proof.WilsonTailPairRuns
 
@@ -25,10 +26,11 @@ satisfy the explicit bounds of `def:evaluation-pairs` and have a defined third c
 ## The radius of the centre
 
 The runs supply the real data and fields of the three links with a common radius `C_d ε_⋆`.
-The estimate `HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le` uses `C_d (2a_⋆)`.
-Regularity of the third data at `2a_⋆` remains a hypothesis at the base. It allows us to use
-the latter radius without identifying the two radii. On their common domain all three
-configurations, hence the tails, agree by `DomainSeq.centredMinimiser_eq_of_radius`.
+At the base, `Label.RChoice.IsChainRegularTerm.exists_isRegularData_bodyCentre` gives regularity
+of the third data with `Λa_⋆`, where `Λ ≥ 2` is fixed before `a_⋆`. The complex estimate uses the
+radius `C_d (Λa_⋆)`. On the common domain of the two radii the configurations, hence the tails,
+agree by `DomainSeq.centredMinimiser_eq_of_radius`. Definedness of all three links at both radii
+is still required for this comparison.
 -/
 
 @[expose] public section
@@ -146,19 +148,17 @@ variable {S : ParameterSystem} {n : ℕ} {ℓ : Label S.toCubeSystem n} {P : ROp
   {Y : Finset (Site S.size)} (U : SupportField G Y) (C₀ δ C₂₄ Kc β rd η : ℝ)
 
 /-- **The change of the tail over the base `U` on `Y`** (Core, `lem:wilson-tail-complex`).
-Given regularity at the base with `2a_⋆`, for all cutoffs and pairs where `c₁` is defined, with the
-explicit bounds `α₀, α₁` in layer units, the norm of the difference is at most
+For all cutoffs and pairs where `c₁` is defined, with the explicit bounds `α₀, α₁` in layer units,
+the norm of the difference is at most
 `C₀ N g_n⁻²(𝒩_𝖻 + (LMR_{h+1})⁴)(a_⋆ + b₀)² exp(-δMR_n/32) + C₀(N+1)β𝒩_𝖻(a_⋆ + b₀)b₀`,
-itself at most `η` even without regularity. Here `𝒩_𝖻` counts sites of `X^∼` outside
+itself at most `η`. Here `𝒩_𝖻` counts sites of `X^∼` outside
 `W_h` in layer units and `b₀ = K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄`. The rate and the use of `a_⋆` for `t_X`
 are those of `wilsonTailComplexBound`. Neither pair needs to be real. -/
 def HasWilsonTailAtComplexPairs : Prop :=
   wilsonTailComplexBound S.toCubeSystem P n C₀ δ C₂₄ Kc (S.coupling n) β
     (ℓ.wilsonCount P.toOperationParams X
       (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).toDomSeq.sc) rd ≤ η ∧
-  (IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-    (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) (bodyCentre 𝒳 𝔫 X 𝒵 f).data (2 * P.aStar) →
-  ∀ {φ : ℕ → Site S.size → ℝ}, ℓ.AreCutoffs φ →
+  (∀ {φ : ℕ → Site S.size → ℝ}, ℓ.AreCutoffs φ →
   ∀ {q₀ q : PairOn N Y} {H₁ H₂ H₃ H₁' H₂' H₃' : Form1 N S.size},
     h𝒳.IsWilsonPairOver hL 𝔫 R s X 𝒵 f U S.α₀ S.α₁ q₀ H₁ H₂ H₃ →
     h𝒳.IsWilsonPairOver hL 𝔫 R s X 𝒵 f U S.α₀ S.α₁ q H₁' H₂' H₃' →
@@ -177,8 +177,6 @@ bounds `α₀, α₁` in layer units, both the exponentially small term and the 
 theorem HasWilsonTailAtComplexPairs.norm_wilsonTail_sub_le {r : ℝ}
     (h : h𝒳.HasWilsonTailAtComplexPairs hL 𝔫 R s hX { 𝒵 with chain := 𝒵.chain.withRadius r }
       f U C₀ δ C₂₄ Kc β rd η)
-    (hreg : IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-      (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) (bodyCentre 𝒳 𝔫 X 𝒵 f).data (2 * P.aStar))
     {φ : ℕ → Site S.size → ℝ} (hφ : ℓ.AreCutoffs φ)
     {q₀ q : PairOn N Y} {H₁ H₂ H₃ H₁' H₂' H₃' : Form1 N S.size}
     (hq₀ : IsLayerPairOver S.toCubeSystem G (h𝒳.chainNewSeq hL).Ω n S.α₀ S.α₁ U q₀)
@@ -195,7 +193,7 @@ theorem HasWilsonTailAtComplexPairs.norm_wilsonTail_sub_le {r : ℝ}
         (ℓ.wilsonCount P.toOperationParams X
           (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).toDomSeq.sc) rd := by
   rw [h₁.wilsonTail_eq_withRadius h₁' hX, h₀.wilsonTail_eq_withRadius h₀' hX]
-  exact h.2 hreg hφ ⟨hq₀, h₀'.third⟩ ⟨hq, h₁'.third⟩
+  exact h.2 hφ ⟨hq₀, h₀'.third⟩ ⟨hq, h₁'.third⟩
 
 end Label.AreSmallOld
 
@@ -211,14 +209,15 @@ variable {r : ℝ} {L : ℕ} {S : ParameterSystem} {n : ℕ} {ℓ : Label S.toCu
   (z : Finset (S.pi n ℓ.ord_le).Idx → BoxPairCentre S.toCubeSystem n G)
   (V : Data G S.toScales) (K : MinimiserConstants G r L) (Kd : BackgroundFieldNumbers)
   (ν : FlowNumbers) (ϑ₁ aᵥ rd εs α CR : ℝ) (BΛ : ℝ → ℝ) (v : Site S.size → G.carrier)
-  (C₀ δ C₂₄ Kc b η : ℝ)
+  (Λ C₀ δ C₂₄ Kc b η : ℝ)
 
 /-- **The complex tail at the fields of a term** (Core, `lem:wilson-tail-complex`,
 `lem:component-hypotheses`(i), (ii)). At every tested field, every continuation `U₀` of the new
 background and the corresponding component fields, one centre works on all `Y ⊇ 𝖻_X^{∼2}`.
-Given regularity at `2a_⋆` of the data of `c₁` at the base, the two terms of
-`HasWilsonTailAtComplexPairs` bound the difference in layer units, with `β ≤ b` bounding the
-decrements of `g_i⁻²` for `h ≤ i ≤ n` and `r_⋄ = √ĝ_n`. -/
+At radius `C_d (Λa_⋆)` the two terms of `HasWilsonTailAtComplexPairs` bound the difference in
+layer units, with `β ≤ b` bounding the decrements of `g_i⁻²` for `h ≤ i ≤ n` and `r_⋄ = √ĝ_n`.
+The additional conclusion retains the estimate at any smaller radius `C_d d` with regular
+data at `d`, in particular the earlier case `d = 2a_⋆` when available. -/
 def IsWilsonTailComplexTerm : Prop :=
   ∀ {Vn : GField G (S.cellNum n)},
   ρ.IsTestedOperationField c' 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) V Vn →
@@ -238,10 +237,16 @@ def IsWilsonTailComplexTerm : Prop :=
     ∀ {β : ℝ}, β ≤ b → (∀ i, (c'.op n).oldOrder n ≤ i → i ≤ n →
       |(S.coupling (i - 1) ^ 2)⁻¹ - (S.coupling i ^ 2)⁻¹| ≤ β) →
     hρ.HasWilsonTailAtComplexPairs hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hX
-      { 𝒵 with chain := 𝒵.chain.withRadius (Kd.Cd * (2 * (c'.op n).aStar)) }
-      f U C₀ δ C₂₄ Kc β rd η
+      { 𝒵 with chain := 𝒵.chain.withRadius (Kd.Cd * (Λ * (c'.op n).aStar)) }
+      f U C₀ δ C₂₄ Kc β rd η ∧
+    ∀ d ∈ Set.Icc 0 (Λ * (c'.op n).aStar),
+      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
+        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport ρ.treated)
+        (AreSmallOld.bodyCentre ρ.treated 𝔫 X 𝒵 f).data d →
+      hρ.HasWilsonTailAtComplexPairs hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hX
+        { 𝒵 with chain := 𝒵.chain.withRadius (Kd.Cd * d) } f U C₀ δ C₂₄ Kc β rd η
 
-variable {c' hρ hL 𝔫 R c₉ B₈ z V K Kd ν ϑ₁ aᵥ rd εs α CR BΛ v C₀ δ C₂₄ Kc b η}
+variable {c' hρ hL 𝔫 R c₉ B₈ z V K Kd ν ϑ₁ aᵥ rd εs α CR BΛ v Λ C₀ δ C₂₄ Kc b η}
 
 /-- **On the Core's domain `𝖻_X^{∼3}`** (`lem:wilson-tail-complex`, `lem:wilson-configurations`).
 The base is the restriction of `U_n` itself. Its continuation by `1` supplies the fields and
@@ -249,7 +254,7 @@ centres. The exponential and coupling terms in layer units are as in
 `HasWilsonTailAtComplexPairs`, with the bound `β` on the inverse square decrements. -/
 theorem IsWilsonTailComplexTerm.exists_hasWilsonTailAtComplexPairs_bodyDomain
     (h : IsWilsonTailComplexTerm c' hρ hL 𝔫 R c₉ B₈ z V K Kd ν ϑ₁ aᵥ rd εs α CR BΛ v
-      C₀ δ C₂₄ Kc b η)
+      Λ C₀ δ C₂₄ Kc b η)
     {Vn : GField G (S.cellNum n)}
     (hVn : ρ.IsTestedOperationField c' 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) V Vn)
     {X : Finset (S.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated)
@@ -267,13 +272,13 @@ theorem IsWilsonTailComplexTerm.exists_hasWilsonTailAtComplexPairs_bodyDomain
       hρ.IsWilsonTailCentreAt hL 𝔫 R hX 𝒵 f K Kd ν c₉ B₈ ϑ₁ aᵥ rd εs (CR * α)
         (BΛ ((1 + ν.βd) / 2) * (S.M * α)) Zr Zr (Un.extend 1) ∧
       hρ.HasWilsonTailAtComplexPairs hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hX
-        { 𝒵 with chain := 𝒵.chain.withRadius (Kd.Cd * (2 * (c'.op n).aStar)) }
+        { 𝒵 with chain := 𝒵.chain.withRadius (Kd.Cd * (Λ * (c'.op n).aStar)) }
         f (Finset.restrict₂ (π := fun _ ↦ G.carrier)
           (bondsIn_mono (hρ.bodyDomain_subset_chainNewSupport hX le_rfl)) Un)
         C₀ δ C₂₄ Kc β rd η := by
   subst Zr
   obtain ⟨𝒵, h𝒵, H⟩ := h hVn hX ((SupportField.restrict_extend 1 Un).trans hUn) hf
-  refine ⟨𝒵, h𝒵, H (bodyDomain_mono (Nat.le_succ 2)) ?_ hβb hβ⟩
+  refine ⟨𝒵, h𝒵, (H (bodyDomain_mono (Nat.le_succ 2)) ?_ hβb hβ).1⟩
   exact hρ.restrict_bodyDomain_extend hX le_rfl Un 1
 
 end Label.RChoice
@@ -308,7 +313,7 @@ One can take `b = b^* + C_W` for tubes with the chosen window constant `C_W`
 (`abs_sub_inv_sq_coupling_le`). -/
 def HasWilsonTailComplexTerms (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
     (Kd : BackgroundFieldNumbers) (B₃ Cϑ Cp Cα C₀ c₉ B₈ : ℝ) (ν : FlowNumbers)
-    (ϑ₁ aᵥ CR : ℝ) (BΛ : ℝ → ℝ) (ε₀ Kα CT δ C₂₄ Kmove b η : ℝ) : Prop :=
+    (ϑ₁ aᵥ CR : ℝ) (BΛ : ℝ → ℝ) (ε₀ Kα Λ CT δ C₂₄ Kmove b η : ℝ) : Prop :=
   ∀ (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ), S.tube.IsHistory S.K S.k x → ∀ {n : ℕ} (hn : n < S.k),
     ∀ t ∈ Set.range (S.historyFresh 𝔇 β x hn).term,
     ∀ {ρ : t.label.RChoice} (hρ : ρ.TreatsSmallOld (𝔇.op (n + 1)).toOperationParams)
@@ -331,7 +336,7 @@ def HasWilsonTailComplexTerms (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem 
           (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R c₉ B₈ z (t.data y)
           𝔇.c.minimiser Kd ν ϑ₁ aᵥ √(S.ref (n + 1)) εs
           (Kα * PC.admissibleConstants.cascadeBackgroundThreshold L S.ref (n + 1)) CR BΛ v
-          CT δ C₂₄ Kmove b η
+          Λ CT δ C₂₄ Kmove b η
 
 end ParameterConstants.TubeSetting
 
@@ -340,8 +345,8 @@ variable {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius 
 
 open ParameterConstants.TubeSetting in
 /-- **The complex tail at all terms with the centres of the runs**, uniformly for small `γ`
-(Core, `lem:wilson-tail-complex`, `lem:component-hypotheses`, `sec:constants`). Choose the lower
-bound of `M_c`, then the box and comparison constants, then `K_⋄, C_T` and the upper bound of
+(Core, `lem:wilson-tail-complex`, `lem:component-hypotheses`, `sec:constants`). Choose `Λ ≥ 2` and
+the lower bound of `M_c`, the box and comparison constants, then `K_⋄, C_T` and the upper bound of
 `a_⋆`. For each such `a_⋆`, the admissible numbers, block size, decrement bound and tolerance
 come before `γ`. The box fields on `𝐁₀` and the forms on `D*_j` have sizes `δ'_n` and `δ'_j`,
 respectively, hence are at most `c_f`. The bound of `HasWilsonTailAtComplexPairs` on every
@@ -349,7 +354,7 @@ respectively, hence are at most `c_f`. The bound of `HasWilsonTailAtComplexPairs
 `def:admissible`. -/
 theorem HasSupportMovedMinimiser.exists_eventually_hasWilsonTailComplexTerms
     (hL : 28 ≤ L) (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) :
-    ∃ ϱ : ℝ, ∀ {eMc : ℕ} (b : K.BoxConstants hr hG eMc) {c₁₀ c₁₄ C₂₄ : ℝ},
+    ∃ Λ ϱ : ℝ, 2 ≤ Λ ∧ ∀ {eMc : ℕ} (b : K.BoxConstants hr hG eMc) {c₁₀ c₁₄ C₂₄ : ℝ},
       L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → 0 < c₁₀ → 0 < c₁₄ → 1 ≤ C₂₄ →
       K.IsBoxPairConstants hr hG Kd eMc b.c₉ b.B₈ c₁₀ c₁₄ C₂₄ →
       ∀ {Kd' : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants},
@@ -365,13 +370,19 @@ theorem HasSupportMovedMinimiser.exists_eventually_hasWilsonTailComplexTerms
         S.HasChainNumbers 𝔇 Kd Kc c₀ A c a C₁ →
         S.HasWilsonTailCentreTerms 𝔇 Kd Kc B₃ Cϑ Cp Cα C₀ α₁ b.c₉ b.B₈ ν ϑ₁ aᵥ CR BΛ c Kα →
         S.HasWilsonTailComplexTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀ b.c₉ b.B₈ ν ϑ₁ aᵥ CR BΛ c Kα
-          CT Q.δ₂ C₂₄ Kmove B η := by
+          Λ CT Q.δ₂ C₂₄ Kmove B η := by
+  obtain ⟨Λ, cb, hΛ, hcb, Hbase⟩ :=
+    Label.RChoice.IsChainRegularTerm.exists_isRegularData_bodyCentre hr hG hL K.one_le_B₃
+  have hΛ₀ : 0 < Λ := by linarith
   obtain ⟨ϱ, H⟩ := hS.exists_norm_wilsonTail_sub_le hL hK
-  refine ⟨ϱ, ?_⟩
+  refine ⟨Λ, ϱ, hΛ, ?_⟩
   intro eMc b c₁₀ c₁₄ C₂₄ hMc hϱ hc₁₀ hc₁₄ hC₂₄ hbox Kd' Q hcomp hlog
   obtain ⟨Kmove, CT, a₀, hKmove, hCT, ha₀, H⟩ := H hMc hϱ b.isFreeDataConstants
-    b.isBoxGeneralConstants hc₁₀ hc₁₄ hC₂₄ hbox hcomp hlog
-  refine ⟨Kmove, CT, a₀, hKmove, hCT, ha₀, fun aStar ha haa C B η hη ↦ ?_⟩
+    b.isBoxGeneralConstants hc₁₀ hc₁₄ hC₂₄ hbox hcomp hlog Λ hΛ
+  refine ⟨Kmove, CT, min a₀ (min cb K.a₁v / Λ), hKmove, hCT,
+    lt_min ha₀ (div_pos (lt_min hcb K.a₁v_pos) hΛ₀), fun aStar ha haa C B η hη ↦ ?_⟩
+  obtain ⟨haa, haΛ⟩ := le_min_iff.1 haa
+  rw [le_div_iff₀' hΛ₀] at haΛ
   obtain ⟨cf, hcf, H⟩ := H aStar ha haa
   by_cases hex : ∃ γ₁, C.IsSmallCoupling γ₁
   swap
@@ -389,7 +400,9 @@ theorem HasSupportMovedMinimiser.exists_eventually_hasWilsonTailComplexTerms
   obtain ⟨z, v, W₀, hreg, εs, ε', hε, -, -, hpart, hcentre⟩ := hterms β x hx hn t ht hρ hy
   refine ⟨z, v, W₀, hreg, εs, hε, ?_⟩
   intro Vn hVn X hX U₀ hUn f hf
-  obtain ⟨𝒵, h𝒵⟩ := hcentre.exists_isWilsonTailCentreAt (hs ▸ hpart 0) hVn hX hUn hf
+  rw [hs] at hpart hreg
+  obtain ⟨Z, hZ, -⟩ := hpart 0 hVn.toIsOperationField hX hUn
+  obtain ⟨𝒵, heq, h𝒵⟩ := hcentre hVn hX hZ hf
   refine ⟨𝒵, h𝒵, ?_⟩
   intro Y hY U hU βm hβb hβ
   obtain ⟨hg₁, hg₂, hg₃⟩ : S.ref S.k ≤ γ₁ ∧ S.ref S.k ≤ γ₂ ∧ S.ref S.k ≤ γ₃ := by
@@ -401,10 +414,6 @@ theorem HasSupportMovedMinimiser.exists_eventually_hasWilsonTailComplexTerms
   have haS : (𝔇.op (n + 1)).aStar = aStar := (hop _).2
   have hdep := hR.depth_eq (n + 1)
   have hβ₀ := (abs_nonneg _).trans (hβ (n + 1) (hρ X hX).oldOrder_lt.le le_rfl)
-  refine ⟨Hη hadm rfl rfl hg₃ _ haS _ hn (hρ X hX).oldOrder_lt hdep hβ₀ hβb ?_
-    ((hρ X hX).wilsonCount_bodyDomain_le 𝔇.hL _), ?_⟩
-  · unfold Label.wilsonCount
-    positivity
   have hsep : t.label.Separated := by
     obtain ⟨i, rfl⟩ := ht
     exact (Density.isSpaced_label_stepOpt (S.isSpaced_label_historyDensity 𝔇 β x n _) _ i).separated
@@ -419,24 +428,37 @@ theorem HasSupportMovedMinimiser.exists_eventually_hasWilsonTailComplexTerms
   obtain rfl := hnum.eMc_eq
   have he : 𝔇.c.minimiser = K := eq_of_heq (Sigma.mk.inj hnum.minimiser_eq).2
   subst K
-  intro hbody φ hφ q₀ q H₁ H₂ H₃ H₁' H₂' H₃' hq₀ hq
-  have hz := h𝒵.isWilsonPartCentreAt.withRadius (ε' := 2 * (𝔇.op (n + 1)).aStar) hbody
-  rw [haS] at hz hq₀ hq ⊢
+  have hbody := Hbase rfl rfl rfl hnumS.minimiserSetting.isMinimalOrbit
+    (P := 𝔇.op (n + 1)) (by rw [haS, hnumS.minimiserSetting.a₁v_eq]; exact haΛ)
+    hreg hVn.toIsOperationField h𝒵.isWilsonPartCentreAt
+    (by rw [hZ.chainAt_newBackgroundFields heq (f := f X) (by rw [hf]; rfl)]
+        exact hZ.chain.toIsNewBackgroundCentre)
+  refine (and_iff_right_of_imp ?_).mpr ?_
+  · exact fun H' ↦ H' _ ⟨mul_nonneg hΛ₀.le (𝔇.op (n + 1)).aStar_pos.le, le_rfl⟩ hbody
+  intro d hd hdreg
+  refine ⟨Hη hadm rfl rfl hg₃ _ haS _ hn (hρ X hX).oldOrder_lt hdep hβ₀ hβb ?_
+    ((hρ X hX).wilsonCount_bodyDomain_le 𝔇.hL _), ?_⟩
+  · unfold Label.wilsonCount
+    positivity
+  intro φ hφ q₀ q H₁ H₂ H₃ H₁' H₂' H₃' hq₀ hq
+  have hz := h𝒵.isWilsonPartCentreAt.withRadius hdreg
+  rw [haS] at hd
   refine H hadm rfl hg₂ hnumS.minimiserSetting hnumS.usesMeanTransports hsys haS hdep hsep hφ
-    hβb hβ hY hU hz (fun i hi u hu ↦ ?_) (fun m hm ↦ ?_) hq₀ hq
+    hβb hβ hY hU hd.1 hd.2 hz (fun i hi u hu ↦ ?_) (fun m hm ↦ ?_) hq₀ hq
   · exact (h𝒵.isRealFields.box i hi u hu).imp_right fun h ↦ h.trans (hδ' _)
   · exact (congrArg Norm.norm (congrFun₂ h𝒵.isWilsonPartCentreAt.label.coord_eq m hm)).symm.trans_le
       ((h𝒵.isRealFields.norm_coord_le m hm).trans (hδ' _))
 
 /-- **The Wilson tail at complex pairs along the runs** (Core, `lem:wilson-tail-complex`,
-`sec:constants`). Fix the comparison and box numbers and choose `K_⋄, C_T` before `a_⋆`.
+`sec:constants`). Choose `Λ ≥ 2`, then fix the comparison and box numbers and choose `K_⋄, C_T`
+before `a_⋆`.
 Use the choices of the runs with centres (`HasWilsonTailCentreRuns`), reducing the upper
 bound of `a_⋆`. For each decrement bound `B` and tolerance `η > 0`, at every term of every run
 for small `γ`, the sum of the exponential and coupling bounds in layer units on each
 `Y ⊇ 𝖻_X^{∼2}` is at most `η`, under the conditions of `IsWilsonTailComplexTerm`. -/
 theorem MinimiserConstants.BoxConstants.HasWilsonTailCentreRuns.exists_hasWilsonTailComplexRuns
     (hL : 28 ≤ L) (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) :
-    ∃ ϱ : ℝ, ∀ {eMc : ℕ} (b : K.BoxConstants hr hG eMc) {c₁₀ c₁₄ C₂₄ : ℝ},
+    ∃ Λ ϱ : ℝ, 2 ≤ Λ ∧ ∀ {eMc : ℕ} (b : K.BoxConstants hr hG eMc) {c₁₀ c₁₄ C₂₄ : ℝ},
       L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → 0 < c₁₀ → 0 < c₁₄ → 1 ≤ C₂₄ →
       K.IsBoxPairConstants hr hG Kd eMc b.c₉ b.B₈ c₁₀ c₁₄ C₂₄ →
       ∀ {Kd' : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants},
@@ -461,9 +483,9 @@ theorem MinimiserConstants.BoxConstants.HasWilsonTailCentreRuns.exists_hasWilson
           S.HasThirdLinkBounds 𝔇 Kd B₃ Cϑ Cp Cα C₀ (fun n ↦ C₁ * (𝔇.op n).aStar) →
           S.HasChainRegularTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀ →
             S.HasWilsonTailComplexTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀ b.c₉ b.B₈ ν ϑ₁ aᵥ CR BΛ c Kα
-              CT Q.δ₂ C₂₄ Kmove B η := by
-  obtain ⟨ϱ, H⟩ := hS.exists_eventually_hasWilsonTailComplexTerms hL hK
-  refine ⟨ϱ, ?_⟩
+              Λ CT Q.δ₂ C₂₄ Kmove B η := by
+  obtain ⟨Λ, ϱ, hΛ, H⟩ := hS.exists_eventually_hasWilsonTailComplexTerms hL hK
+  refine ⟨Λ, ϱ, hΛ, ?_⟩
   intro eMc b c₁₀ c₁₄ C₂₄ hMc hϱ hc₁₀ hc₁₄ hC₂₄ hbox Kd' Q hcomp hlog
   obtain ⟨Kmove, CT, a₀, hKm, hCT, ha₀, H⟩ := H b hMc hϱ hc₁₀ hc₁₄ hC₂₄ hbox hcomp hlog
   refine ⟨Kmove, CT, a₀, hKm, hCT, ha₀, ?_⟩

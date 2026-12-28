@@ -85,23 +85,23 @@ private theorem norm_sub_sub_sub_le_add {E : Type*} [SeminormedAddCommGroup E] {
     ((norm_sub_le _ _).trans (add_le_add ho ho')))
 
 /-- The bounds of the brackets and of the coupling terms at the two pairs, together. -/
-private theorem wilsonTail_sum_le {A Cm B a b w D β g E T s : ℝ} (hA : 0 ≤ A) (hCm : 1 ≤ Cm)
+private theorem wilsonTail_sum_le {Λ A Cm B a b w D β g E T s : ℝ} (hA : 0 ≤ A) (hCm : 1 ≤ Cm)
     (hB : 0 ≤ B) (ha : 0 ≤ a) (hb : 0 ≤ b) (hw : 0 ≤ w) (hD : 1 ≤ D) (hβ : 0 ≤ β) (hg : 0 ≤ g)
     (hE : 0 ≤ E) (hT : 0 ≤ T) (hs : s = B * a) :
-    A * (g * w + D * g * T) * (2 * (a + b)) ^ 2 * E +
-        A * (g * w + D * g * T) * (2 * (a + b)) ^ 2 * E +
+    A * (g * w + D * g * T) * (Λ * (a + b)) ^ 2 * E +
+        A * (g * w + D * g * T) * (Λ * (a + b)) ^ 2 * E +
       (504 * ((D + 1) * β) * w * (Cm * b * (s + 160 * (Cm * b))) +
         504 * ((D + 1) * β) * w * (Cm * b * (s + 160 * (Cm * b)))) ≤
-      max (8 * A) (1008 * Cm * (B + 160 * Cm)) * D * g * (w + T) * (a + b) ^ 2 * E +
-        max (8 * A) (1008 * Cm * (B + 160 * Cm)) * (D + 1) * β * w * (a + b) * b := by
+      max (2 * Λ ^ 2 * A) (1008 * Cm * (B + 160 * Cm)) * D * g * (w + T) * (a + b) ^ 2 * E +
+        max (2 * Λ ^ 2 * A) (1008 * Cm * (B + 160 * Cm)) * (D + 1) * β * w * (a + b) * b := by
   subst hs
   have hD₀ : 0 ≤ D := zero_le_one.trans hD
-  have h₁ : A * (g * w + D * g * T) * (2 * (a + b)) ^ 2 * E +
-      A * (g * w + D * g * T) * (2 * (a + b)) ^ 2 * E ≤
-      8 * A * D * g * (w + T) * (a + b) ^ 2 * E := by
+  have h₁ : A * (g * w + D * g * T) * (Λ * (a + b)) ^ 2 * E +
+      A * (g * w + D * g * T) * (Λ * (a + b)) ^ 2 * E ≤
+      2 * Λ ^ 2 * A * D * g * (w + T) * (a + b) ^ 2 * E := by
     have : g * w ≤ D * (g * w) := le_mul_of_one_le_left (by positivity) hD
-    calc _ = 8 * A * (g * w + D * g * T) * (a + b) ^ 2 * E := by ring
-      _ ≤ 8 * A * (D * (g * w) + D * g * T) * (a + b) ^ 2 * E := by gcongr
+    calc _ = 2 * Λ ^ 2 * A * (g * w + D * g * T) * (a + b) ^ 2 * E := by ring
+      _ ≤ 2 * Λ ^ 2 * A * (D * (g * w) + D * g * T) * (a + b) ^ 2 * E := by gcongr
       _ = _ := by ring
   have h₂ : 504 * ((D + 1) * β) * w * (Cm * b * (B * a + 160 * (Cm * b))) +
       504 * ((D + 1) * β) * w * (Cm * b * (B * a + 160 * (Cm * b))) ≤
@@ -126,8 +126,8 @@ variable {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius 
 
 The order of the constants: the numbers `K`, `Kd` of `thm:minimiser` and
 `lem:support-moved-minimiser`; a bound `ϱ` of the block size `M_c`; the numbers of `prop:free-data`,
-`prop:box-general`, `prop:box-pair` and `lem:two-minimisers`(ii) at `M_c`; then `K_⋄`, `C` (`C₀`)
-and the bound `a₀` of `a_⋆`, which therefore depend on `L` and `G` only; then `a_⋆` and the bound
+`prop:box-general`, `prop:box-pair` and `lem:two-minimisers`(ii) at `M_c`; then `Λ ≥ 2`, `K_⋄`, `C₀`
+and the bound `a₀` of `a_⋆`, which therefore may also depend on `Λ`; then `a_⋆` and the bound
 `c_f` of the fields; the constants `a` of `def:admissible`, `M` and the bound `b` of the decrements;
 and last `γ₀`.  "For `γ` small" is `ĝ_k ≤ γ₀`.
 
@@ -139,13 +139,11 @@ defined at both (`Label.AreSmallOld.IsWilsonPairOver`), and the centres are form
 and at real fields `f` of `X` of the size `c_f` with `r_⋄ = ĝ_n^{1/2}`.
 
 * **The hypotheses of `lem:wilson-tail` hold at the base** `U₀` with vanishing forms and not at
-  `P₀`: the data of `c₁` there are regular with the constant `2a_⋆` (`IsWilsonPartCentreAt`). The
+  `P₀`: the data of `c₁` there are regular with `0 ≤ ε_⋆ ≤ Λa_⋆` (`IsWilsonPartCentreAt`). The
   others follow: the data of `c^{(0)}_X` are regular with `2a_⋆` by the same structure, those of
   `c₃^full`, `U^r_0` and `U_{n,X}` for `γ` small by (E1) and `prop:box-general`, and near the
-  complement of `X` the five data agree by their definition, so that `b = 0`.  A consumer has the
-  regularity from `lem:component-hypotheses`(ii) at the pair `(U, 0)`, whose conditions follow
-  from those of `P₀` and `P`, or for which `P₀` itself is this pair.
-* The plaquettes of `c₁` at the base are at most `2L²B₃a_⋆` in the units of the layers
+  complement of `X` the five data agree by their definition, so that `b = 0`.
+* The plaquettes of `c₁` at the base are at most `L²B₃Λa_⋆` in the units of the layers
   (`thm:minimiser`).  This is the number `t_X` of the bound, with the constant in `C₀`.  The Core
   uses here that `t_X` tends to zero; the factor `b₀` suffices.
 * The rate is `δ₂/32` and the condition on `M_c` is `128 log L ≤ 27δ₂M_c`.  The brackets at complex
@@ -155,7 +153,7 @@ and at real fields `f` of `X` of the size `c_f` with `r_⋄ = ĝ_n^{1/2}`.
 
 The proof: `Label.AreSmallOld.wilsonTail_eq` splits the tail at each pair.  The five brackets are
 small at each pair by itself (`HasSupportMovedMinimiser.exists_norm_wilsonBrackets_centred_le`, with
-`ε = 2(a_⋆ + b₀)`).  The coupling term at each pair is compared with that at the centre of `c₁`,
+`ε = Λ(a_⋆ + b₀)`).  The coupling term at each pair is compared with that at the centre of `c₁`,
 which is the same for both (`HasWilsonPartMoves.norm_wilsonOuterCoupling_sub_le`).  The number `C_s`
 of `lem:two-minimisers` has a lower bound in the brackets, and can be enlarged
 (`LocalisedBackgroundConstants.withCs`). -/
@@ -168,6 +166,7 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le [ConnectedSpace G
       ∀ {Kd' : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants},
       K.TwoMinimisersComparison hr hG eMc Kd' Q →
       128 * Real.log L ≤ 27 * Q.δ₂ * (L : ℝ) ^ eMc →
+      ∀ Λ : ℝ, 2 ≤ Λ →
       ∃ Kc C₀ a₀ : ℝ, 1 ≤ Kc ∧ 0 ≤ C₀ ∧ 0 < a₀ ∧ ∀ aStar : ℝ, 0 < aStar → aStar ≤ a₀ →
       ∃ cf : ℝ, 0 < cf ∧ ∀ (a : AdmissibleConstants) (M : ℕ) (b : ℝ), ∃ γ₀ > (0 : ℝ),
       ∀ {S : ParameterSystem} {ĝ : ℕ → ℝ}, S.IsAdmissible a ĝ → S.M = M → ĝ S.k ≤ γ₀ →
@@ -186,7 +185,8 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le [ConnectedSpace G
         {f : Finset (S.pi n ℓ.ord_le).Idx →
           Label.ComponentFields S.toCubeSystem n P.toOperationParams G}
         {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG},
-      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ √(ĝ n) (2 * aStar) U₀ →
+      ∀ {εs : ℝ}, 0 ≤ εs → εs ≤ Λ * aStar →
+      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ √(ĝ n) εs U₀ →
       (∀ i (hi : i ≤ S.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
         (f X).box i b ∈ G.lie ∧ ‖(f X).box i b‖ ≤ cf) →
       (∀ m hm, ‖(f X).starForms ℓ X m hm‖ ≤ cf) →
@@ -201,7 +201,8 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le [ConnectedSpace G
   obtain ⟨c₁, C₁, ϱ₁, Bs, bs, hc₁, hC₁, -, hbs, HB⟩ := hS.exists_norm_wilsonBrackets_centred_le hK
   obtain ⟨δ, ϱ₂, hδ, HM⟩ := hS.exists_isWilsonPartNear hK hL28
   refine ⟨max ϱ₁ ϱ₂, ?_⟩
-  intro eMc c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ hMc hϱ hc hb hc₁₀' hc₁₄ hC₂₄ hbox Kd' Q hcomp hlog
+  intro eMc c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ hMc hϱ hc hb hc₁₀' hc₁₄ hC₂₄ hbox Kd' Q hcomp hlog Λ hΛ
+  have hΛ₀ : 0 < Λ := by linarith
   obtain ⟨hϱ₁, hϱ₂⟩ := max_le_iff.1 hϱ
   have hC₂₄' : 0 ≤ C₂₄ := zero_le_one.trans hC₂₄
   obtain ⟨Kc, Cm, Cτ, c₀, hKc, hCm, hCτ, hc₀, HM⟩ := HM hMc hϱ₂ hc hb hc₁₀' hc₁₄ hC₂₄ hbox
@@ -209,27 +210,32 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le [ConnectedSpace G
   obtain ⟨a₁, ha₁, HN⟩ := K.exists_isWilsonTailNumbers hr (Q.withCs Bs) Kd' eMc
     (le_max_right Q.Cs Bs) hbs
   have hB₃ := K.B₃_nonneg
-  set Bp : ℝ := √N * (2 * (L : ℝ) ^ 2 * K.B₃) with hBp
+  set Bp : ℝ := √N * ((L : ℝ) ^ 2 * K.B₃ * Λ) with hBp
   have hBp₀ : 0 ≤ Bp := by positivity
-  -- the bound of `ε = 2(a_⋆ + b₀)`
+  -- the bound of `ε = Λ(a_⋆ + b₀)`
   obtain ⟨e₁, he₁, he₁c, he₁a⟩ : ∃ e > (0 : ℝ), e ≤ c₁ ∧ C₁ * e ≤ a₁ :=
     ⟨min c₁ (a₁ / C₁), by positivity, min_le_left _ _, by
       rw [← le_div_iff₀' (by positivity)]; exact min_le_right _ _⟩
-  refine ⟨Kc, max (8 * A) (1008 * Cm * (Bp + 160 * Cm)), min (c₀ / 2) (min (e₁ / 4)
-    (1 / (512 * (Bp + 1)))), hKc, by positivity, by positivity, fun aStar ha ha₀ ↦ ?_⟩
-  obtain ⟨ha₀₁, ha₀₂, ha₀₃⟩ : aStar ≤ c₀ / 2 ∧ aStar ≤ e₁ / 4 ∧ aStar ≤ 1 / (512 * (Bp + 1)) := by
+  refine ⟨Kc, max (2 * Λ ^ 2 * A) (1008 * Cm * (Bp + 160 * Cm)),
+    min (c₀ / Λ) (min (e₁ / (2 * Λ)) (1 / (512 * (Bp + 1)))), hKc, by positivity,
+    by positivity, fun aStar ha ha₀ ↦ ?_⟩
+  obtain ⟨ha₀₁, ha₀₂, ha₀₃⟩ : aStar ≤ c₀ / Λ ∧ aStar ≤ e₁ / (2 * Λ) ∧
+      aStar ≤ 1 / (512 * (Bp + 1)) := by
     simpa only [le_min_iff] using ha₀
+  have hΛa := mul_le_mul_of_nonneg_right hΛ ha.le
+  rw [le_div_iff₀ hΛ₀] at ha₀₁
+  rw [le_div_iff₀ (by positivity)] at ha₀₂
   obtain ⟨c₁₀'', cf, h₁₀, hcf, HM⟩ := HM aStar ha (by linarith)
   refine ⟨cf, hcf, fun a M b ↦ ?_⟩
   -- the couplings
   obtain ⟨γ₁, hγ₁, Hsm⟩ := a.exists_isWilsonPartMoveSmall (L := L) (by omega) M
-    (c := min cf (min (e₁ / 4) (1 / (8193 * Cm)))) h₁₀ (by positivity) hKc hC₂₄' hδ
+    (c := min cf (min (e₁ / (2 * Λ)) (1 / (8193 * Cm)))) h₁₀ (by positivity) hKc hC₂₄' hδ
     (zero_le_one.trans Kd.one_le_Cd) c₀ Cτ a.Cα₀ a.q₀ a.Cα₁ a.q₁
   obtain ⟨γ₂, hγ₂, hαle, Hcp⟩ := (eventually_mem_nhdsWithin.and (a.eventually_α₀_le_and_α₁_le.and
     (a.eventually_wilsonTail_couplings (by omega : 1 < L) b))).exists
   refine ⟨min γ₁ γ₂, lt_min hγ₁ hγ₂, ?_⟩
   intro S ĝ hSa hSM hg hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hsys hPa hdep hsep φ hφ β hβb hβ Y hY U₀ U hU R
-    f 𝒵 h𝒵 hB hAf q₀ q H₁ H₂ H₃ H₁' H₂' H₃' hq₀ hq
+    f 𝒵 εs hεs hεsΛ h𝒵 hB hAf q₀ q H₁ H₂ H₃ H₁' H₂' H₃' hq₀ hq
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
@@ -238,33 +244,35 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le [ConnectedSpace G
   obtain ⟨hdep', hγ'⟩ := Hcp hSa hg₂ rfl n hn
   replace hαle := hαle hSa hg₂ n hn
   have hXs := h𝒳 X hX
-  have hsm := Hsm hSa rfl hSM hg₁ P.toOperationParams n hn hdep (εs := 2 * aStar) (by positivity)
-    (by linarith) (S.α₀_pos n hn).le (hSa.α₀_eq n hn).le (S.α₁_pos n hn).le (hSa.α₁_eq n hn).le
+  have hsm := Hsm hSa rfl hSM hg₁ P.toOperationParams n hn hdep hεs (by linarith)
+    (S.α₀_pos n hn).le (hSa.α₀_eq n hn).le (S.α₁_pos n hn).le (hSa.α₁_eq n hn).le
   -- the size `b₀` of the moves
   have hrd : 0 < √(ĝ n) := hsm.rc_pos
   set b₀ := labelMoveSize S.toCubeSystem P.toOperationParams Kc C₂₄ √(ĝ n)
   have hxb : (1 + C₂₄ * (S.M : ℝ) ^ 7) * √(ĝ n) ≤ b₀ := le_labelMoveSize hKc hC₂₄' hrd.le
   have hb₀ : 0 < b₀ := lt_of_lt_of_le (by positivity) hxb
-  obtain ⟨-, hb₀e, hb₀m⟩ : b₀ ≤ cf ∧ b₀ ≤ e₁ / 4 ∧ b₀ ≤ 1 / (8193 * Cm) := by
+  obtain ⟨-, hb₀e, hb₀m⟩ : b₀ ≤ cf ∧ b₀ ≤ e₁ / (2 * Λ) ∧ b₀ ≤ 1 / (8193 * Cm) := by
     simpa only [le_min_iff] using hsm.labelMoveSize_le
   -- the configurations at the two pairs
   have hsm' : IsWilsonPartMoveSmall S.toCubeSystem n P.toOperationParams c₁₀'' cf c₀ Kc C₂₄ Cτ δ
-      Kd.Cd √(ĝ n) (2 * aStar) √(ĝ n) (S.α₀ n) (S.α₁ n) :=
+      Kd.Cd √(ĝ n) εs √(ĝ n) (S.α₀ n) (S.α₁ n) :=
     { hsm.toIsWilsonMoveSmall.mono (min_le_left _ _) le_rfl, hsm with }
   have hα₀ (i) (hi : i ≤ n) := (hαle i hi).1
   have hα₁ (i) (hi : i ≤ n) := (hαle i hi).2
   replace hq₀ := hq₀.mono hα₀ hα₁
   replace hq := hq.mono hα₀ hα₁
-  obtain ⟨hreg, hm₀⟩ := HM h𝔫 h𝔱 hPa hsm' le_rfl hY hU h𝒵 hB hAf hq₀.isLayerPairOver
-  obtain ⟨-, hm⟩ := HM h𝔫 h𝔱 hPa hsm' le_rfl hY hU h𝒵 hB hAf hq.isLayerPairOver
+  obtain ⟨hreg, hm₀⟩ := HM h𝔫 h𝔱 hPa hsm' hΛa hεsΛ hY hU h𝒵 hB hAf hq₀.isLayerPairOver
+  obtain ⟨-, hm⟩ := HM h𝔫 h𝔱 hPa hsm' hΛa hεsΛ hY hU h𝒵 hB hAf hq.isLayerPairOver
   replace hm₀ := hm₀ hq₀.defined
   replace hm := hm hq.defined
   -- the numbers of the brackets
-  set ε := 2 * (aStar + b₀) with hεdef
+  rw [le_div_iff₀ (by positivity)] at hb₀e
+  set ε := Λ * (aStar + b₀) with hεdef
   have hε : 0 < ε := by positivity
   have hεe : ε ≤ e₁ := by linarith
-  have hεa : 2 * aStar ≤ ε := by linarith
-  have hεb : 2 * (C₂₄ * (S.M : ℝ) ^ 7 * √(ĝ n)) ≤ ε := by linarith
+  have hεa : Λ * aStar ≤ ε := by unfold ε; gcongr; linarith
+  have hεb : 2 * (C₂₄ * (S.M : ℝ) ^ 7 * √(ĝ n)) ≤ ε := by
+    linarith [mul_le_mul_of_nonneg_right hΛ hb₀.le, mul_pos hΛ₀ ha]
   have hnum := HN (C := S.toCubeSystem) (M₁ := K.M₁) (a := C₁ * ε) rfl hL h𝔫.R₂_mul_M₁_le
     (h𝔫.M₁_eq ▸ h𝔫.cubeTest_M₁_pos) h𝔫.eMc_le_eM₂ (by positivity)
     ((mul_le_mul_of_nonneg_left hεe (by linarith)).trans he₁a)
@@ -288,14 +296,14 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le [ConnectedSpace G
   have ht : Cm * b₀ < 1 / 8192 := by
     rw [le_div_iff₀ (by positivity)] at hb₀m
     linarith
-  have hαs : √N * (2 * (S.L : ℝ) ^ 2 * K.B₃ * aStar) ≤ 1 / 512 := by
+  have hαs : √N * ((S.L : ℝ) ^ 2 * K.B₃ * (Λ * aStar)) ≤ 1 / 512 := by
     rw [le_div_iff₀ (by positivity)] at ha₀₃
     calc _ = Bp * aStar := by rw [hBp]; ring
       _ ≤ _ := by linarith
   have hcp {U' : Config N S.size} {J₁ J₂ J₃ : Form1 N S.size}
       (h : h𝒳.HasWilsonPartMoves hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hX 𝒵 f (Cm * b₀) U' J₁ J₂ J₃) :=
     h.norm_wilsonOuterCoupling_sub_le hsep hφ hβ' (by positivity) ht (by positivity) hαs
-      fun p hp _ _ ↦ h𝒵.plaqDev_field₁_le h𝔫 hMc ha.le
+      fun p hp _ _ ↦ h𝒵.plaqDev_field₁_le h𝔫 hMc (mul_pos hΛ₀ ha).le
         (by linarith [hnum.two_mul_le_a₁v, le_mul_of_one_le_left hε.le hC₁]) hreg.body p hp
   -- the two pairs
   rw [Label.AreSmallOld.wilsonTail_eq, Label.AreSmallOld.wilsonTail_eq]

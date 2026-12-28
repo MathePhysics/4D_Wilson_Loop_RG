@@ -11,7 +11,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailAtMinimisers
 # The data of the Wilson tail at the centres of the Wilson part
 
 The lemma `lem:wilson-tail` asks that the data of its five configurations agree near the complement
-of the component `X`, and that they are regular with `2a_⋆`.  At a new background this is
+of `X`, and that they are regular with a common bound. At a new background this is
 `lem:component-hypotheses`(ii).  Here it is proved at the base of the two pairs of
 `lem:wilson-tail-complex`: for the centres of the configurations at a gauge field `U` and at real
 fields of a term (`Label.AreSmallOld.IsWilsonPartCentreAt`).
@@ -24,7 +24,7 @@ enter: in the shell between `X^{∼1}` and the second shrink every bond of the l
 
 * `CoreLean.WilsonLoop.Label.AreSmallOld.IsWilsonPartCentreAt.wilsonTailDataAgree`: the data agree.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsBoxGeneralConstants.exists_wilsonTailRegular`: they are
-  regular with `2a_⋆`.
+  regular with a common bound `d ≥ 2a_⋆`.
 
 ## References
 
@@ -127,7 +127,7 @@ variable [NeZero N] {P : ROperationParams}
   {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
   {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
 
-/-- **At the centres of the Wilson part the data of the Wilson tail agree** (Core,
+/-- **At the centres of the Wilson part the tail data agree** (Core,
 `lem:wilson-tail`, `def:wilson-part`, `def:label-data`(iii)), for every transport `R'` and every
 number `s` of the box: on the bonds of the label in `X^{∼1}` off the first shrink of `X` the data of
 `c₁` are the averages of `U`, and on those in the first shrink the data of `c^{(0)}_X`; off the
@@ -159,9 +159,9 @@ end AreSmallOld
 
 end Label
 
-/-- **At the centres of the Wilson part the data of the Wilson tail are regular with `2a_⋆`** (Core,
+/-- **At the centres of the Wilson part the tail data are regular with `d ≥ 2a_⋆`** (Core,
 `lem:wilson-tail-complex`, `lem:wilson-tail`): there is `c > 0`, which depends on `a_⋆`, such that
-the five data have this at every centre whose data of `c₁` are regular with `ε_⋆ ≤ 2a_⋆`, if the
+the five data have this at every centre whose data of `c₁` are regular with `ε_⋆ ≤ d`, if the
 averages of `U` are regular for the new sequence with `2a_⋆` and the plaquettes of `M^n(U)` in `X`
 are at most `α ≤ 2a_⋆` with `M¹⁶α ≤ 5c` and `M⁵R_nα ≤ 5c`.  The data of the label are regular by
 `lem:label-data-real`(i), and the field of the box has small plaquettes by `prop:box-general`(i).
@@ -179,21 +179,22 @@ theorem MinimiserConstants.IsBoxGeneralConstants.exists_wilsonTailRegular [NeZer
         {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
         {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G}
         {Kd : BackgroundFieldNumbers} {c₉' B₈' ε εs : ℝ} {U : GField G C.size},
-      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉' B₈' ε εs U → εs ≤ 2 * aStar →
+      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉' B₈' ε εs U →
+      ∀ {d : ℝ}, 2 * aStar ≤ d → εs ≤ d →
       IsRegularData 𝔫.cubeTest.hr (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2))
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) (Data.averages 𝔫.cubeTest.hr U) (2 * aStar) →
       ∀ {α : ℝ}, 0 < α → α ≤ 2 * aStar →
       (C.M : ℝ) ^ 16 * α ≤ 5 * c → (C.M : ℝ) ^ 5 * C.R n * α ≤ 5 * c →
       C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) α
         (Data.averages 𝔫.cubeTest.hr U n) → ∀ R' : SignedPerm (Fin 4),
-      h𝒳.WilsonTailRegular hL 𝔫.toBoundaryParams X (2 * aStar) U
+      h𝒳.WilsonTailRegular hL 𝔫.toBoundaryParams X d U
         (Label.AreSmallOld.bodyCentre 𝒳 𝔫 X 𝒵 f).data
         ((h𝒳 X hX).realLabelData hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0)
         (ℓ.boxBackgroundAt P X 𝔫 R' (c₉ * (C.M : ℝ)⁻¹ ^ 10)
           (Data.averages 𝔫.cubeTest.hr U n)) := by
   obtain ⟨c, D, hc, -, H⟩ := hb.exists_small hB₈ (by positivity : 0 < 2 * aStar)
   refine ⟨c, hc, ?_⟩
-  intro C hL 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 X hX hPa R 𝒵 f Kd c₉' B₈' ε εs U h hεs hfull α hα hαa h16 h5 hV R'
+  intro C hL 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 X hX hPa R 𝒵 f Kd c₉' B₈' ε εs U h d hd hεs hfull α hα hαa h16 h5 hV R'
   subst hPa
   have hcells := Label.isUnion_cells_unionSites ℓ X
   obtain ⟨εp, εb, α', hprop, hεp, -⟩ := H C h𝔫.L_eq h𝔫.eMc_le_mT h𝔫.eMc_le_eM₂ 𝔫.𝔱 n ℓ
@@ -202,11 +203,12 @@ theorem MinimiserConstants.IsBoxGeneralConstants.exists_wilsonTailRegular [NeZer
   rw [← h𝔫.cubeTest_eq] at hbox
   have hlabel := h.label.isRegularCentre.isRegularData 0 (h𝒳 X hX).oldOrder_lt.le
   rw [(h𝒳 X hX).stageLocalSeq_zero hL 𝔫] at hlabel
+  have hd₀ : 0 ≤ d := by linarith
   exact {
     body := h.body_isRegularData.mono hεs
-    full := hfull
-    label := hlabel
-    box := CubeTestParams.isRegularData_cubeData_freeSeq _ (hbox.mono hεp) (by positivity) hcells
-    free := CubeTestParams.isRegularData_cubeData_freeSeq _ (hV.mono hαa) (by positivity) hcells }
+    full := hfull.mono hd
+    label := hlabel.mono hd
+    box := CubeTestParams.isRegularData_cubeData_freeSeq _ (hbox.mono (hεp.trans hd)) hd₀ hcells
+    free := CubeTestParams.isRegularData_cubeData_freeSeq _ (hV.mono (hαa.trans hd)) hd₀ hcells }
 
 end CoreLean.WilsonLoop
