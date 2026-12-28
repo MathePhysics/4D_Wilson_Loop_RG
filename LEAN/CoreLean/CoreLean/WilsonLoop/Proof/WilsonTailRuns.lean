@@ -538,17 +538,17 @@ theorem ZeroCouplingSetting.exists_eventually_isWilsonTailThreshold (G : GaugeGr
   obtain ⟨c, hc, -, hN⟩ := hN.exists_isChainCentreNumbers_factor
     (lt_max_of_lt_left (one_pos.trans_le (hA ⟨P.r, P.isLogRadius⟩)) :
       0 < max (A ⟨P.r, P.isLogRadius⟩) (A₀ P.r Kd))
+  have htest := (hf' eMc ((le_max_right _ _).trans ((le_max_left _ _).trans he))).2
   obtain ⟨C₂₄, hC₂₄, C₀, -, hC₀, C₁, hC₁, a₃, ha₃, M₁, H⟩ := Hrun ⟨P.r, P.isLogRadius⟩
-    ((min_le_left _ _).trans (min_le_left _ _)) (le_max_left _ _) P rfl hN hCd hH hbox ha₂
+    ((min_le_left _ _).trans (min_le_left _ _)) (le_max_left _ _) P rfl hN hCd hH hbox htest ha₂
       (hCu eMc he₁) b
-  obtain ⟨a₄, ha₄, M₂, Htail⟩ := Htail ⟨P.r, P.isLogRadius⟩ b
-    ((hf' eMc ((le_max_right _ _).trans ((le_max_left _ _).trans he))).2 b)
+  obtain ⟨a₄, ha₄, M₂, Htail⟩ := Htail ⟨P.r, P.isLogRadius⟩ b (htest b)
   obtain ⟨a₅, ha₅, hHc⟩ := hHc eMc ((le_max_right _ _).trans he)
   refine ⟨max M₁ M₂, Kd, Kc, c, a, C₂₄, C₀, C₁, hc, hCd, hC₂₄, hC₀, hC₁, min (min a₃ a₄) a₅,
     by positivity, fun Q hQ hQδ C hC hp hκ hM aStar ha ha' ↦ ?_⟩
   obtain ⟨Hc, -, hHc⟩ := hHc Q hQ hQδ
   simp only [le_min_iff] at ha'
-  filter_upwards [(H Q hQ).2 C hC hp aStar ((le_max_left _ _).trans hM) ha ha'.1.1,
+  filter_upwards [(H Q hQ).2 C hC hp hκ aStar ((le_max_left _ _).trans hM) ha ha'.1.1,
     Htail C ((le_max_right _ _).trans hM) hp.le hκ Q.O Hc Kd Kc
       (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) (A ⟨P.r, P.isLogRadius⟩) c a
       (5 * C₂₄ * ((L ^ C.m : ℕ) : ℝ) ^ 7) (5 * b.B₈ * ((L ^ C.m : ℕ) : ℝ) ^ 6)

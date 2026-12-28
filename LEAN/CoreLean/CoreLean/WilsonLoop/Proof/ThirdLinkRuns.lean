@@ -202,13 +202,16 @@ theorem exists_eventually_exists_isWLRun_hasChainRealTerms [ConnectedSpace G.car
       15 * N ≤ Kd.Cd' →
       ∀ {eMc : ℕ}, P.K.HasHistoryRegularConstants P.isLogRadius G.lieInput_of_compactSpace eMc →
       P.K.HasBoxDensityThresholds P.isLogRadius G.lieInput_of_compactSpace eMc →
+      (∀ b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc,
+        P.K.HasOperationTestsThresholds P.isLogRadius G.lieInput_of_compactSpace eMc b.c₉) →
       ∀ {Cu a₂ : ℝ}, 0 < a₂ →
       P.K.IsCutConstant P.isLogRadius G.lieInput_of_compactSpace Cu a₂ eMc →
       ∀ b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc,
       ∃ C₂₄ : ℝ, 1 ≤ C₂₄ ∧ ∃ C₀ > 0, 2 * P.K.B₃ ≤ C₀ ∧ ∃ C₁ ≥ C₀, ∃ aCirc > 0, ∃ Mmin : ℕ,
         ∀ Q, P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q →
         P.K.IsHistoryThreshold P.isLogRadius G.lieInput_of_compactSpace eMc aCirc ∧
-          ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q → 0 < C.p₀ → ∀ aStar : ℝ,
+          ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q → 0 < C.p₀ →
+            C.κs ≤ wlCascadeBeta / 4 → ∀ aStar : ℝ,
             Mmin ≤ L ^ C.m → 0 < aStar → aStar ≤ aCirc →
               ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (T : TermConstants)
                 (R : (C.toParameterConstants γ hγ).TubeSetting → RunNumbers),
@@ -232,17 +235,17 @@ theorem exists_eventually_exists_isWLRun_hasChainRealTerms [ConnectedSpace G.car
   obtain ⟨c₂, A', hc₂, hA', Hthird⟩ :=
     ParameterConstants.TubeSetting.exists_hasThirdLinkBounds (G := G) hr L
   refine ⟨min c₁ c₂, A, lt_min hc₁ hc₂, hA, ?_⟩
-  intro c₀' A₁ hc₀' hA₁ P hP PN Kd Kc c a hN hCd eMc hH hbox Cu a₂ ha₂ hCu b
+  intro c₀' A₁ hc₀' hA₁ P hP PN Kd Kc c a hN hCd eMc hH hbox htest Cu a₂ ha₂ hCu b
   obtain ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, H⟩ :=
-    eventually_exists_isWLRun_hasChainRegularTerms P hN hH hbox ha₂ hCu b
+    eventually_exists_isWLRun_hasChainRegularTerms P hN hH hbox htest ha₂ hCu b
   obtain ⟨C₁, hC₁, hC₁'⟩ : ∃ C₁ ≥ C₀, A' * ((1 + Kd.B₆) * ((P.K.B₃ + 1) * C₀ + 1)) ≤ C₁ :=
     ⟨_, le_max_left _ _, le_max_right _ _⟩
   obtain ⟨aCirc, haC, Mmin, H⟩ := H C₁
   refine ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, C₁, hC₁, aCirc, haC, Mmin, fun Q hQ ↦
-    ⟨(H Q hQ).1, fun C hC hp aStar hM ha ha' ↦ ?_⟩⟩
+    ⟨(H Q hQ).1, fun C hC hp hκ aStar hM ha ha' ↦ ?_⟩⟩
   have hϑ : ∀ᶠ e in 𝓝 (0 : ℝ), 5 * C₂₄ * ((L ^ C.m : ℕ) : ℝ) ^ 7 * e ≤ aStar / 2 :=
     (tendsto_id.const_mul _).eventually_le_const (by simpa using ha)
-  filter_upwards [(H Q hQ).2 C hC hp aStar hM ha ha',
+  filter_upwards [(H Q hQ).2 C hC hp hκ aStar hM ha ha',
     C.eventually_sum_opThreshold_le (half_pos ha),
     (ParameterConstants.TubeSetting.eventually_couplingThreshold_ref C.A₀ C.p₀ hϑ).atConstants C]
     with γ h hsum hϑ hγ T R

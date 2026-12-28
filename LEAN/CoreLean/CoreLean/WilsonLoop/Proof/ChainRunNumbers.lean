@@ -76,7 +76,8 @@ the settings `P` of the construction
   `r_G` and `P.K`;
 * for every such `M_c` there are the numbers of the box, those of `prop:history-regular`, and the
   thresholds of the densities of the boxes, which `PreCouplingConstants.eventually_exists_isWLRun`
-  asks. -/
+  asks besides those of `lem:operation-tests`
+  (`MinimiserConstants.eventually_exists_isOperationTestsConstants`). -/
 theorem ZeroCouplingSetting.exists_eventually_chainRunConstants (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (L : ℕ) {c₀ A : ℝ → ℝ}
     (hc₀ : ∀ r, 0 < c₀ r) (hA : ∀ r, 0 < A r) (t : ℝ) :
@@ -212,7 +213,8 @@ theorem eventually_hasChainNumbers (hK : K.IsMinimalOrbit hrG hG)
 /-- **Run data of the construction exist with the numbers of the chain** ([WL] `def:construction`;
 Core, `prop:chain-real`, `prop:chain-regular`, `sec:constants`): `eventually_exists_isWLRun`, for a
 setting `P` whose numbers `P.K` are numbers of the chain
-(`ZeroCouplingSetting.exists_eventually_chainRunConstants` gives both hypotheses).  For every factor
+(`ZeroCouplingSetting.exists_eventually_chainRunConstants` gives `hH` and `hbox`, and
+`MinimiserConstants.eventually_exists_isOperationTestsConstants` gives `htest`).  For every factor
 `C₀` there is a threshold of `a_⋆` such that for all small `γ` the run data moreover have the
 numbers of the chain on every tube setting (`TubeSetting.HasChainNumbers`), at every step of every
 history: `2a_⋆ ≤ c`, `δ'_j ≤ c`, and the bounds of (H1) and (H3) for `ε₁, α₀, α₁ ≤ C₀a_⋆`. -/
@@ -222,13 +224,17 @@ theorem eventually_exists_isWLRun_hasChainNumbers [ConnectedSpace G.carrier]
     {c₀ A c a : ℝ}
     (hN : P.K.IsChainCentreNumbers P.isLogRadius G.lieInput_of_compactSpace PN Kd Kc c₀ A c a)
     {eMc : ℕ} (hH : P.K.HasHistoryRegularConstants P.isLogRadius G.lieInput_of_compactSpace eMc)
-    (hbox : P.K.HasBoxDensityThresholds P.isLogRadius G.lieInput_of_compactSpace eMc) (C₀ : ℝ) :
-    ∃ aCirc > 0, ∃ Mmin : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc → ℕ,
+    (hbox : P.K.HasBoxDensityThresholds P.isLogRadius G.lieInput_of_compactSpace eMc)
+    (htest : ∀ b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc,
+      P.K.HasOperationTestsThresholds P.isLogRadius G.lieInput_of_compactSpace eMc b.c₉) (C₀ : ℝ) :
+    ∃ aCirc > 0, ∃ (a₁ : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc → ℝ)
+      (Mmin : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc → ℕ), (∀ b, 0 < a₁ b) ∧
       ∀ Q, P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q →
       P.K.IsHistoryThreshold P.isLogRadius G.lieInput_of_compactSpace eMc aCirc ∧
         ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q → 0 < C.p₀ →
+          C.κs ≤ wlCascadeBeta / 4 →
           ∀ (b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc) (aStar : ℝ),
-            Mmin b ≤ L ^ C.m → 0 < aStar → aStar ≤ aCirc →
+            Mmin b ≤ L ^ C.m → 0 < aStar → aStar ≤ aCirc → aStar ≤ a₁ b →
               ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (T : TermConstants)
                 (R : (C.toParameterConstants γ hγ).TubeSetting → RunNumbers),
                 ∃ 𝔇 : (C.toParameterConstants γ hγ).RunFamily G, 𝔇.IsWLRun P ∧ 𝔇.HasTermBounds T ∧
@@ -238,12 +244,12 @@ theorem eventually_exists_isWLRun_hasChainNumbers [ConnectedSpace G.carrier]
                       (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ∧
                     (𝔇.runData S).s = b.smallness ((L ^ C.m : ℕ) : ℝ) ∧
                     S.HasChainNumbers (𝔇.runData S) Kd Kc c₀ A c a C₀ := by
-  obtain ⟨a₀, ha₀, Mmin, hrun⟩ := eventually_exists_isWLRun P hH hbox
+  obtain ⟨a₀, ha₀, a₂, Mmin, ha₂, hrun⟩ := eventually_exists_isWLRun P hH hbox htest
   obtain ⟨a₁, ha₁, hchain⟩ := eventually_hasChainNumbers P.isMinimalOrbit hN eMc C₀
-  refine ⟨min a₀ a₁, lt_min ha₀ ha₁, Mmin, fun Q hQ ↦ ?_⟩
+  refine ⟨min a₀ a₁, lt_min ha₀ ha₁, a₂, Mmin, ha₂, fun Q hQ ↦ ?_⟩
   obtain ⟨ht, hrun⟩ := hrun Q hQ
-  refine ⟨ht.of_le (lt_min ha₀ ha₁) (min_le_left _ _), fun C hC hp b aStar hM ha ha' ↦ ?_⟩
-  filter_upwards [hrun C hC hp b aStar hM ha (ha'.trans (min_le_left _ _)),
+  refine ⟨ht.of_le (lt_min ha₀ ha₁) (min_le_left _ _), fun C hC hp hκ b aStar hM ha ha' ha₂' ↦ ?_⟩
+  filter_upwards [hrun C hC hp hκ b aStar hM ha (ha'.trans (min_le_left _ _)) ha₂',
     hchain hC ha (ha'.trans (min_le_right _ _)) (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ))]
     with γ h h' hγ T R
   obtain ⟨𝔇, hWL, hT, hS⟩ := h hγ T R

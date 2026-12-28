@@ -180,7 +180,8 @@ theorem exists_eventually_hasChainRegularTerms (hL : 28 ≤ L) (hK : K.IsMinimal
 factor `C₁` is chosen after `C₀` and before `a_⋆`: for `C₁ ≥ C₀` the constants `ε₁ = α₀ = C₀a_⋆` of
 the terms have the bounds of the chain, and `C₁` can be so large that `C₁a_⋆` is a bound `α₁` of the
 third link (`TubeSetting.exists_hasThirdLinkBounds`).  The hypotheses on the setting `P` and on
-`M_c` are given by `ZeroCouplingSetting.exists_eventually_chainRunConstants`.
+`M_c` are given by `ZeroCouplingSetting.exists_eventually_chainRunConstants` and
+`MinimiserConstants.eventually_exists_isOperationTestsConstants`.
 
 The property is stated on the tori which admit the step `k` (`TubeSetting.Admits`), since the run
 data satisfy the hypotheses of the operation there only (`RunFamily.IsWLRun`). -/
@@ -191,6 +192,8 @@ theorem eventually_exists_isWLRun_hasChainRegularTerms [ConnectedSpace G.carrier
     (hN : P.K.IsChainCentreNumbers P.isLogRadius G.lieInput_of_compactSpace PN Kd Kc c₀ A c a)
     {eMc : ℕ} (hH : P.K.HasHistoryRegularConstants P.isLogRadius G.lieInput_of_compactSpace eMc)
     (hbox : P.K.HasBoxDensityThresholds P.isLogRadius G.lieInput_of_compactSpace eMc)
+    (htest : ∀ b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc,
+      P.K.HasOperationTestsThresholds P.isLogRadius G.lieInput_of_compactSpace eMc b.c₉)
     {Cu a₂ : ℝ} (ha₂ : 0 < a₂)
     (hCu : P.K.IsCutConstant P.isLogRadius G.lieInput_of_compactSpace Cu a₂ eMc)
     (b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc) :
@@ -198,7 +201,8 @@ theorem eventually_exists_isWLRun_hasChainRegularTerms [ConnectedSpace G.carrier
       ∃ aCirc > 0, ∃ Mmin : ℕ,
       ∀ Q, P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q →
       P.K.IsHistoryThreshold P.isLogRadius G.lieInput_of_compactSpace eMc aCirc ∧
-        ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q → 0 < C.p₀ → ∀ aStar : ℝ,
+        ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q → 0 < C.p₀ →
+          C.κs ≤ wlCascadeBeta / 4 → ∀ aStar : ℝ,
           Mmin ≤ L ^ C.m → 0 < aStar → aStar ≤ aCirc →
             ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (T : TermConstants)
               (R : (C.toParameterConstants γ hγ).TubeSetting → RunNumbers),
@@ -222,11 +226,15 @@ theorem eventually_exists_isWLRun_hasChainRegularTerms [ConnectedSpace G.carrier
     exists_eventually_hasChainRegularTerms P.twentyEight_le_L P.isMinimalOrbit
       hN.hasSupportMovedMinimiser hMc b ha₂ hCu hN.isPos
   refine ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, fun C₁ ↦ ?_⟩
-  obtain ⟨a₀, ha₀, Mmin, hrun⟩ := eventually_exists_isWLRun_hasChainNumbers P hN hH hbox C₁
-  refine ⟨min a₀ a₁, lt_min ha₀ ha₁, Mmin b, fun Q hQ ↦ ?_⟩
+  obtain ⟨a₀, ha₀, a₃, Mmin, ha₃, hrun⟩ :=
+    eventually_exists_isWLRun_hasChainNumbers P hN hH hbox htest C₁
+  refine ⟨min (min a₀ (a₃ b)) a₁, lt_min (lt_min ha₀ (ha₃ b)) ha₁, Mmin b, fun Q hQ ↦ ?_⟩
   obtain ⟨ht, hrun⟩ := hrun Q hQ
-  refine ⟨ht.of_le (lt_min ha₀ ha₁) (min_le_left _ _), fun C hC hp aStar hM ha ha' ↦ ?_⟩
-  filter_upwards [hrun C hC hp b aStar hM ha (ha'.trans (min_le_left _ _)),
+  refine ⟨ht.of_le (lt_min (lt_min ha₀ (ha₃ b)) ha₁) ((min_le_left _ _).trans (min_le_left _ _)),
+    fun C hC hp hκ aStar hM ha ha' ↦ ?_⟩
+  have ha'' := ha'.trans (min_le_left _ _)
+  filter_upwards [hrun C hC hp hκ b aStar hM ha (ha''.trans (min_le_left _ _))
+      (ha''.trans (min_le_right _ _)),
     hterms C Q.O ha (ha'.trans (min_le_right _ _)) (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ))]
     with γ h h' hγ T R
   obtain ⟨𝔇, hWL, hT, hS⟩ := h hγ T R

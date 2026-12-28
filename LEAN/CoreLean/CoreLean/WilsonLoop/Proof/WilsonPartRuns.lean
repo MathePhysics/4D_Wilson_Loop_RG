@@ -142,13 +142,16 @@ theorem exists_eventually_exists_isWLRun_hasWilsonPartTerms [ConnectedSpace G.ca
       15 * N ≤ Kd.Cd' →
       ∀ {eMc : ℕ}, P.K.HasHistoryRegularConstants P.isLogRadius G.lieInput_of_compactSpace eMc →
       P.K.HasBoxDensityThresholds P.isLogRadius G.lieInput_of_compactSpace eMc →
+      (∀ b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc,
+        P.K.HasOperationTestsThresholds P.isLogRadius G.lieInput_of_compactSpace eMc b.c₉) →
       ∀ {Cu a₂ : ℝ}, 0 < a₂ →
       P.K.IsCutConstant P.isLogRadius G.lieInput_of_compactSpace Cu a₂ eMc →
       ∀ b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc,
       ∃ C₂₄ : ℝ, 1 ≤ C₂₄ ∧ ∃ C₀ > 0, 2 * P.K.B₃ ≤ C₀ ∧ ∃ C₁ ≥ C₀, ∃ aCirc > 0, ∃ Mmin : ℕ,
         ∀ Q, P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q →
         P.K.IsHistoryThreshold P.isLogRadius G.lieInput_of_compactSpace eMc aCirc ∧
-          ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q → 0 < C.p₀ → ∀ aStar : ℝ,
+          ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q → 0 < C.p₀ →
+            C.κs ≤ wlCascadeBeta / 4 → ∀ aStar : ℝ,
             Mmin ≤ L ^ C.m → 0 < aStar → aStar ≤ aCirc →
               ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (T : TermConstants)
                 (R : (C.toParameterConstants γ hγ).TubeSetting → RunNumbers),
@@ -172,14 +175,15 @@ theorem exists_eventually_exists_isWLRun_hasWilsonPartTerms [ConnectedSpace G.ca
   obtain ⟨c₂, A₂, hc₂, hA₂, Hwilson⟩ :=
     ParameterConstants.TubeSetting.exists_hasWilsonPartTerms (G := G) hr L
   refine ⟨min c₁ c₂, max A₁ A₂, lt_min hc₁ hc₂, le_max_of_le_left hA₁, ?_⟩
-  intro c₀ A hc₀ hA P hP PN Kd Kc c a hN hCd eMc hH hbox Cu a₂ ha₂ hCu b
+  intro c₀ A hc₀ hA P hP PN Kd Kc c a hN hCd eMc hH hbox htest Cu a₂ ha₂ hCu b
   have hA₂' : 0 ≤ A₂ := zero_le_one.trans hA₂
   have hA₂'' := (le_max_right A₁ A₂).trans hA
   obtain ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, C₁, hC₁, aCirc, haC, Mmin, H⟩ :=
-    Hreal (hc₀.trans (min_le_left _ _)) ((le_max_left _ _).trans hA) P hP hN hCd hH hbox ha₂ hCu b
+    Hreal (hc₀.trans (min_le_left _ _)) ((le_max_left _ _).trans hA) P hP hN hCd hH hbox htest
+      ha₂ hCu b
   refine ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, C₁, hC₁, aCirc, haC, Mmin, fun Q hQ ↦
-    ⟨(H Q hQ).1, fun C hC hp aStar hM ha ha' ↦ ?_⟩⟩
-  filter_upwards [(H Q hQ).2 C hC hp aStar hM ha ha'] with γ h hγ T R
+    ⟨(H Q hQ).1, fun C hC hp hκ aStar hM ha ha' ↦ ?_⟩⟩
+  filter_upwards [(H Q hQ).2 C hC hp hκ aStar hM ha ha'] with γ h hγ T R
   obtain ⟨𝔇, hWL, hT, hS⟩ := h hγ T R
   refine ⟨𝔇, hWL, hT, fun S ↦ ?_⟩
   obtain ⟨hnum, hrun, hop, hs, hch, hthird, hreal⟩ := hS S
