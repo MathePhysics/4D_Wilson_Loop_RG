@@ -48,6 +48,9 @@ need.  They are hypotheses of the propositions on the configurations of the chai
 * **`𝔶` and `g` are functions of `(W₀, 𝐒₀, g₀, 𝒜, E)`**, so that the holomorphy is a statement on
   the composition with a holomorphic family, and `lem:chain-link` can refer to them.  There they
   enter through `U_{Y'}(𝖣₁)^g = e^{ia₀𝔶}W₀` only, which is what the identity `eq:link` needs.
+* **The field `𝔶` on the layer `0`.**  The Core states `𝔶 = 𝒜` on the bonds with no end in `Ω'₁`.
+  The identity there is `e^{ia₀𝔶} = e^{iE}e^{ia₀𝒜}` (`IsCollarFlow.expU_form_eq`), and `𝔶 = 𝒜` only
+  where `E` vanishes (`IsCollarFlow.form_eq`).
 * **Suprema on blocks** are written with an arbitrary upper bound `m` in their place.
 * **The function `χ` of `lem:chain-link`.**  The Core asks that it is `1` on the sites of `Y°^∼`
   within `2a_n` of the boundary layer and `0` outside `S_∂ ⊆ Y°^+`.  These two exclude each other at
@@ -357,9 +360,26 @@ structure IsCollarFlow (Cfl cg : ℝ) (Cβ : ℝ → ℝ) (U : SupportField G �
       𝔖.D.spacingAt (bc 𝔖.D'.toDomSeq x)) * m
   norm_Ad_le : ∀ x ∈ 𝔖.Y, ∀ X : Mat, ‖Ad (g x) X‖ ≤ 4 * ‖X‖ ∧ ‖Ad (g x)⁻¹ X‖ ≤ 4 * ‖X‖
   gauge_eq_one : ∀ x ∈ 𝔖.Y, x ∉ 𝔖.D'.Ω 1 → g x = 1
-  /-- `𝔶 = 𝒜` on the bonds of `Y'` with no end in `Ω'₁` and on those of `Y'^∼` not in `Y'`. -/
+  /-- `e^{ia₀𝔶} = e^{iE}e^{ia₀𝒜}` on the bonds of `Y'` with no end in `Ω'₁`.  These are the bonds of
+  the layer `0`, where the average of a configuration is the configuration, so that the datum is
+  `e^{iE}e^{ia₀𝒜}W₀`, and `g = 1` at both ends.  The Core states `𝔶 = 𝒜` on all these bonds.  With
+  that clause `eq_expMul`, `gauge_eq_one` and the averages of the minimiser
+  (`DomainSeq.exists_complexAverages_minimiserAt_eq`) would force `e^{iE} = 1`, but `E` may differ
+  from zero wherever the given sequence has the layer `0` or `1` at both ends
+  (`IsFlowSource.exponent_eq_zero`).  `lem:chain-link` itself produces such an `E`, about
+  `E° - a₀χ𝐇` on a bond of the layer `0` of both sequences with an end in `S_∂`. -/
+  expU_form_eq : ∀ b ∈ bondsIn 𝔖.Y, b.2 ∉ 𝔖.D'.Ω 1 → b.2 + unit _ b.1 ∉ 𝔖.D'.Ω 1 →
+    expU ((Complex.I * (S.spacing 0 : ℂ)) • y b.1 b.2) =
+      expU (Complex.I • I.exponent 0 b.1 (b.2.cast S.cellNum_zero.symm)) *
+        expU ((Complex.I * (S.spacing 0 : ℂ)) • I.move b.1 b.2)
+  /-- `𝔶 = 𝒜` on the bonds of `Y'` with no end in `Ω'₁` at which `E` vanishes, and on the bonds of
+  `Y'^∼` which are not bonds of `Y'`.  The first part follows from `expU_form_eq` where `a₀‖𝔶‖` and
+  `a₀‖𝒜‖` are less than `log 2`.  They are small in the proof of the lemma, but the bounds here give
+  `a₀‖𝔶‖ ≤ C_fl ϑ_col` only, and `IsCollarFlowConstants` does not say that this is small.  So the
+  clause is stated. -/
   form_eq : ∀ b ∈ bondsIn 𝔖.X,
-    (b ∈ bondsIn 𝔖.Y → b.2 ∉ 𝔖.D'.Ω 1 ∧ b.2 + unit _ b.1 ∉ 𝔖.D'.Ω 1) →
+    (b ∈ bondsIn 𝔖.Y → b.2 ∉ 𝔖.D'.Ω 1 ∧ b.2 + unit _ b.1 ∉ 𝔖.D'.Ω 1 ∧
+      I.exponent 0 b.1 (b.2.cast S.cellNum_zero.symm) = 0) →
       y b.1 b.2 = I.move b.1 b.2
   /-- (i): `e^{ia₀𝔶}W₀` is a base, `e^{ia₀𝐒}U`; the first and the third condition of `eq:base` hold
   with the constant `(1 + C_fl s)τ₀ + C_fl s`, and in the local form at each site. -/
