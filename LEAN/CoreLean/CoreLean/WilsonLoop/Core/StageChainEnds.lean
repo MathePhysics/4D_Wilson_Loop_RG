@@ -93,6 +93,13 @@ def stageHaarBond (k : ℓ.stageHaarIndex P X) : C.toScales.Bond :=
 
 variable {ℓ P X}
 
+@[simp]
+theorem stageHaarBond_mk (j : Ico (P.oldOrder n) n)
+    (b : ↥(ℓ.stageFineBonds P X j (mem_Ico.1 j.2).2 ∩
+      C.bondsMeeting j ((mem_Ico.1 j.2).2.trans_le ℓ.ord_le).le (ℓ.Ω j))) :
+    ℓ.stageHaarBond P X ⟨j, b⟩ = ⟨j, b⟩ :=
+  rfl
+
 /-- Distinct indices of `stageHaarIndex` are distinct bonds. -/
 theorem stageHaarBond_injective : Injective (ℓ.stageHaarBond P X) := by
   rintro ⟨⟨j, hj⟩, b, hb⟩ ⟨⟨j', hj'⟩, b', hb'⟩ h
@@ -187,6 +194,7 @@ def stageOldEquiv : ℓ.stageChainSpace P X hG (P.oldOrder n) ≃ᵐ (ℓ.stageH
   (MeasurableEquiv.piCongrLeft (fun i : ℓ.stageChainIndex P X (P.oldOrder n) ↦
     FieldOrCoord G hG C.toScales.Bond i.1) hX.stageHaarIndexEquiv).symm
 
+@[simp]
 theorem stageOldEquiv_apply (y : ℓ.stageChainSpace P X hG (P.oldOrder n))
     (k : ℓ.stageHaarIndex P X) : hX.stageOldEquiv hG y k = y (hX.stageHaarIndexEquiv k) :=
   rfl
@@ -194,8 +202,8 @@ theorem stageOldEquiv_apply (y : ℓ.stageChainSpace P X hG (P.oldOrder n))
 /-- **The variables of the level `h` at the data of the stages**: the inverse of `stageOldEquiv`
 puts the datum of the bond `stageHaarBond k` on the variable `k`. -/
 theorem stageOldEquiv_symm_apply (z : ℓ.stageHaarIndex P X → G.carrier)
-    (k : ℓ.stageHaarIndex P X) : (hX.stageOldEquiv hG).symm z (hX.stageHaarIndexEquiv k) = z k := by
-  exact MeasurableEquiv.piCongrLeft_apply_apply (β := fun i : ℓ.stageChainIndex P X (P.oldOrder n) ↦
+    (k : ℓ.stageHaarIndex P X) : (hX.stageOldEquiv hG).symm z (hX.stageHaarIndexEquiv k) = z k :=
+  MeasurableEquiv.piCongrLeft_apply_apply (β := fun i : ℓ.stageChainIndex P X (P.oldOrder n) ↦
     FieldOrCoord G hG C.toScales.Bond i.1) hX.stageHaarIndexEquiv z k
 
 /-- **The identification of the variables of the level `h` with the data of the stages preserves
@@ -274,9 +282,9 @@ theorem IsSmallOld.slabIndex_subset_stageChainIndex (hX : ℓ.IsSmallOld P.toOpe
 variable {G : GaugeGroup N} (hG : G.LieInput)
 
 /-- **The variables of the level `n` as the field on the slab and the others** (Core,
-`thm:r-operation`(v)): the field `V_n` on the slab, over which the integral of the component is
-taken, and the averages of `𝖼(D_j)` off the slab and the coordinates `B_j`, which are variables of
-the integral. -/
+`thm:r-operation`(v)): the field on the slab, on which the integral of the component fixes the
+field `V_n`, and the averages of `𝖼(D_j)` off the slab and the coordinates `B_j`, which are
+variables of the integral. -/
 def IsSmallOld.stageSlabEquiv (hX : ℓ.IsSmallOld P.toOperationParams X) (hℓ : ℓ.IsolatedRelics) :
     ℓ.stageChainSpace P.toOperationParams X hG
         (P.oldOrder (j + 1) + (j + 1 - P.oldOrder (j + 1))) ≃ᵐ
