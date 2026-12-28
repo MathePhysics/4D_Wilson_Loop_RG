@@ -1914,6 +1914,7 @@ public import CoreLean.WilsonLoop.Core.RIntegratedTerm
 public import CoreLean.WilsonLoop.Core.RIntegratedTop
 public import CoreLean.WilsonLoop.Core.RLabel
 public import CoreLean.WilsonLoop.Core.RLabelComponents
+public import CoreLean.WilsonLoop.Core.RLabelFirstClassTest
 public import CoreLean.WilsonLoop.Core.RLabelVariables
 public import CoreLean.WilsonLoop.Core.ROperation
 public import CoreLean.WilsonLoop.Core.ROperationDensity
@@ -2131,6 +2132,7 @@ public import CoreLean.WilsonLoop.Core.StageChainChangeOfVariables
 public import CoreLean.WilsonLoop.Core.StageChainEnds
 public import CoreLean.WilsonLoop.Core.StageChainImage
 public import CoreLean.WilsonLoop.Core.StageChainLocalData
+public import CoreLean.WilsonLoop.Core.StageChainOpenPos
 public import CoreLean.WilsonLoop.Core.StageChainStep
 public import CoreLean.WilsonLoop.Core.StageChainVariables
 public import CoreLean.WilsonLoop.Core.StageChangeOfVariables
@@ -3342,6 +3344,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.OpenPos
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Prod
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdAE
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdLeftComm
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdNull
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdProdProdComm
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Sigma
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Sum
