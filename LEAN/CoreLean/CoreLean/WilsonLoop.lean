@@ -676,6 +676,7 @@ public import CoreLean.WilsonLoop.Core.CubeProblem
 public import CoreLean.WilsonLoop.Core.CubeRadii
 public import CoreLean.WilsonLoop.Core.CubeSupportParent
 public import CoreLean.WilsonLoop.Core.CubeSystemMargins
+public import CoreLean.WilsonLoop.Core.CubeSystemNumbers
 public import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
 public import CoreLean.WilsonLoop.Core.CubeSystemSides
 public import CoreLean.WilsonLoop.Core.CubeTest

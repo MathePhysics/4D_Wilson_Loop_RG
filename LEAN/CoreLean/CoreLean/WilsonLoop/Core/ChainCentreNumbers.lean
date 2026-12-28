@@ -147,6 +147,12 @@ structure ChainCentre.HasSmallNumbers (Z : ℓ.ChainCentre G) (Zr : MinimiserCen
     (a₀v a : ℝ) : Prop extends Z.HasSmallPolydisc a₀v a where
   bound_mul_radius_reference_le : Zr.bound * Zr.radius ≤ a
 
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- The numbers of the centres with a larger bound. -/
+theorem ChainCentre.HasSmallNumbers.mono {Z : ℓ.ChainCentre G} {Zr : MinimiserCentre G C.toScales}
+    {a₀v a a' : ℝ} (h : Z.HasSmallNumbers Zr a₀v a) (ha : a ≤ a') : Z.HasSmallNumbers Zr a₀v a' :=
+  ⟨h.toHasSmallPolydisc.mono ha, h.bound_mul_radius_reference_le.trans ha⟩
+
 namespace AreSmallOld
 
 variable {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}

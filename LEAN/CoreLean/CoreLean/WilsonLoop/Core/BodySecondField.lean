@@ -181,7 +181,7 @@ theorem MinimiserConstants.exists_isBodySecondBound [ConnectedSpace G.carrier]
   obtain ⟨⟨hς₁, hς₂⟩, hς₃, hς₄⟩ := hς
   obtain ⟨hς₀, F₃, hF₃, hnear⟩ := Hconf h𝔫 hM₂ h𝔱 hX hε h16.1.1 h5.1.1
     (harg.mono (min_le_left _ _)) hς₁
-  have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
+  have hM := C.one_le_cast_M
   have hςM : ς ≤ C.M * ς := le_mul_of_one_le_left hς₀ hM
   rw [le_div_iff₀ (by positivity)] at hς₃ hς₄
   have hreg : restrict (ℓ.bodyDomain X 2) F₃ ∈ regularFields
@@ -190,9 +190,7 @@ theorem MinimiserConstants.exists_isBodySecondBound [ConnectedSpace G.carrier]
     have hLΛ : (L : ℝ) ^ 2 * (Λ * ς) ≤ C.M * ς * ((L : ℝ) ^ 2 * Λ) := by
       calc (L : ℝ) ^ 2 * (Λ * ς) = ς * ((L : ℝ) ^ 2 * Λ) := by ring
         _ ≤ _ := by gcongr
-    have hsm : (𝒵.chainAt (f X)).HasSmallPolydisc ν.a₀v a₂ :=
-      ⟨harg.numbers.a₀v_le.trans (min_le_right _ _), harg.numbers.radius_le.trans
-        (min_le_right _ _), harg.numbers.bound_mul_radius_le.trans (min_le_right _ _)⟩
+    have hsm := harg.numbers.toHasSmallPolydisc.mono (min_le_right a₁ a₂)
     refine regularFields_mono ?_ (Hreg hK hMc hν₀ hν₁ hBd h𝔫 harg.centre hsm hF₃ (by positivity)
       (hLΛ.trans hς₃) (by linarith))
     calc K.B₃ * (2 * ((L : ℝ) ^ 2 * (Λ * ς))) = K.B₃ * (2 * ((L : ℝ) ^ 2 * Λ)) * ς := by ring

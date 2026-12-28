@@ -186,7 +186,7 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
   have ht₀ := hZ.nonneg hD.first.isConn.nonempty
   have hτ₀ := hA₁.nonneg hD.first.isConn.nonempty
   have hm₃₀ := hm₃.nonneg hD.first.isConn.nonempty
-  have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
+  have hM := C.one_le_cast_M
   have he₁ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε := by positivity
   have he₂ : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
   have hς₀ : 0 ≤ ς := by linarith

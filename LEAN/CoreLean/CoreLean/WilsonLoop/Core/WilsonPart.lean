@@ -347,6 +347,15 @@ theorem AreSmallOld.firstConfig_pairArguments_congr {Z : ℓ.ChainCentre G} (hX 
     boxField_pairArguments_congr hX (hU.mono unionSites_subset_bodyDomain)
       (h𝒳.mem_treatedBoxBonds_of_mem_bodyDomain hX (by norm_num) hb hbΛ)) h₃
 
+/-- The first configuration does not read the field `F` of the label: at the centre of the chain
+with the field of the component it is that at the centre of the chain (Core, `def:chain-pair`(iii);
+the field `F` enters the second link only). -/
+theorem AreSmallOld.firstConfig_chainAt (𝔟 : BoundaryParams C G) {Wp Y₃ : Finset (Site C.size)}
+    {hG : G.LieInput} (𝒵 : ℓ.BodyCentre P.toOperationParams G hG)
+    (f : ComponentFields C n P.toOperationParams G) (A : ℓ.ChainArguments N) :
+    h𝒳.firstConfig 𝔟 hL Wp Y₃ (𝒵.chainAt f) A = h𝒳.firstConfig 𝔟 hL Wp Y₃ 𝒵.chain A :=
+  rfl
+
 /-- **The configuration `c₂` of the chain of the body reads the pair on `𝖻_X^{∼2}`, the form `𝐇₃` on
 `𝖻_X^{∼2}` and `𝐇₂` on `𝖻_X^∼`** (Core, `lem:wilson-part`, the first statement). -/
 theorem AreSmallOld.secondConfig_pairArguments_congr {Z : ℓ.ChainCentre G} (hX : X ∈ 𝒳)

@@ -197,6 +197,7 @@ theorem outerSeq_Ω_inter_enlargeSites_grid_subset {Z Y : Finset (Site C.size)}
     exact ⟨h𝒳.chainOuterSeq_Ω_subset_chainNewSeq_Ω hL 𝔟.M₁_le 𝔟.eMc_add_two_le j hxj,
       CubeSystem.mem_minimalDomain_of_le_dinf (by omega) 𝔟.M₁_le 𝔟.eMc_add_two_le ℓ.ord_le
         (fun z hz ↦ hfar hx hz) (by simp) hj⟩
+
 end Domains
 
 section Field

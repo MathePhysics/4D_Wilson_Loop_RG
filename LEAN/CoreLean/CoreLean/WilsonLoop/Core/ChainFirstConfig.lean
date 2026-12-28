@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.AverageOrderMoved
 public import CoreLean.WilsonLoop.Core.ChainFirstHolomorphic
+public import CoreLean.WilsonLoop.Core.CubeSystemNumbers
 public import CoreLean.WilsonLoop.Core.StageCellGauge
 public import CoreLean.WilsonLoop.Core.StageNumbersMinimiser
 
@@ -513,7 +514,7 @@ theorem IsFreeDataConstants.exists_isFirstConfig {c₉ B₈ : ℝ}
   replace hbox := fun X hX hXY ↦ hbox X hX hXY (hA.isBoxArgument.plaq X hX hXY)
   obtain ⟨m, hm, hle⟩ := hA.exists_le
   simp only [le_min_iff] at hle
-  have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
+  have hM := C.one_le_cast_M
   have ht₀ := hZ.nonneg hYc.nonempty
   have hτ₀ := hA.nonneg hYc.nonempty
   have hm₀ := hm.nonneg hYc.nonempty

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComplexMove
+public import CoreLean.WilsonLoop.Core.CubeSystemNumbers
 public import CoreLean.WilsonLoop.Core.DomainComplexAverages
 public import CoreLean.WilsonLoop.Core.PairExtension
 public import CoreLean.WilsonLoop.Core.PairSpaceBridge
@@ -65,12 +66,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 open AverageHolo
-
-/-- `m_𝕋 ≥ 2`, by `M ≥ L² M₂`. -/
-theorem CubeSystem.two_le_mT (C : CubeSystem) : 2 ≤ C.mT := by
-  have := C.eM₂_add_two_le
-  have := C.eM_le_mT
-  omega
 
 variable {N : ℕ} {G : GaugeGroup N}
 

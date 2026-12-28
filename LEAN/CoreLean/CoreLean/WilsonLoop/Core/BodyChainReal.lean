@@ -179,7 +179,8 @@ end MinimiserConstants
 `𝖻_X^{∼2}`, `𝐇₂` on `𝖻_X^{∼1}` and `𝐇₁` on `𝖻_X`.  There the outer bonds of the links lie, at the
 distance `M R_n a_n` from the treated components.  For the fields of the chain this comes from their
 decay (`Label.AreSmallOld.AreRealBodyFields.areBodyFormsSmall`); the forms `0` are small with
-`h = 0`. -/
+`h = 0`.  The indices are those of the Core, which counts from the last configuration: `form₃` is
+about `𝐇₃`, the form of the first link. -/
 structure Label.AreBodyFormsSmall {C : CubeSystem} {n : ℕ} (ℓ : Label C n)
     (X : Finset (C.pi n ℓ.ord_le).Idx) (H₁ H₂ H₃ : Form1 N C.size) (h : ℝ) : Prop where
   /-- The form of the first link. -/

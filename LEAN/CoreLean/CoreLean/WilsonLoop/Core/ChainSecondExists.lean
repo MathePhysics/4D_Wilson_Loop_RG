@@ -162,7 +162,7 @@ theorem exists_isLinkCentre_of_isFirstOutput {r : ℝ} (hr : G.IsLogRadius r) (h
   simp only [le_min_iff] at hς
   have hq := (le_div_iff₀ (by positivity)).1 hς.2.1
   have hq' := (le_div_iff₀ (by positivity)).1 hς.2.2
-  have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
+  have hM := C.one_le_cast_M
   have hς₀ : 0 ≤ ς := ht.trans htς
   have hςM : ς ≤ C.M * ς := le_mul_of_one_le_left hς₀ hM
   have hYY := ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans hD.enlargeSites_subset
@@ -386,21 +386,17 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   have hYc₂ := hD.second.isConn
   have hY₂ := hD.second.subset_of_nonempty_inter
   have hYY := hD.enlargeSites_subset
-  have hsm₂ : Z.HasSmallPolydisc ν.a₀v a₂ := hsm.mono ((min_le_left _ _).trans (min_le_right _ _))
-  have hsm₃ : Z.HasSmallPolydisc ν.a₀v a₃ :=
-    hsm.mono ((min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _)))
-  have hsm₇ : Z.HasSmallPolydisc ν.a₀v a₇ :=
-    hsm.mono ((min_le_right _ _).trans ((min_le_left _ _).trans (min_le_right _ _)))
-  have hsm₄ : Z.HasSmallPolydisc ν.a₀v a₄ := hsm.mono ((min_le_right _ _).trans (min_le_right _ _))
+  have hsm' := hsm.toHasSmallPolydisc
+  have hsm₂ := hsm'.mono ((min_le_left _ _).trans (min_le_right a₁ a₂))
+  have hsm₃ := hsm'.mono ((min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left a₃ a₇)))
+  have hsm₇ := hsm'.mono ((min_le_right _ _).trans ((min_le_left _ _).trans (min_le_right a₃ a₇)))
+  have hsm₄ := hsm'.mono ((min_le_right _ _).trans (min_le_right _ a₄))
   simp only [le_min_iff] at ht
   have hCL := h𝔫.L_eq
-  have hmT : 2 ≤ C.mT := by
-    have := 𝔫.eMc_add_two_le
-    have := C.eM_le_mT
-    omega
+  have hmT := C.two_le_mT
   have hn1 : 1 ≤ n := by omega
   have ht₀ := hZ.nonneg hD.first.isConn.nonempty
-  have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
+  have hM := C.one_le_cast_M
   have hB₈ := hc.one_le
   have hM7 : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
   have hϑ₀ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε := by positivity

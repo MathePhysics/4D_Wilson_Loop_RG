@@ -19,8 +19,9 @@ plaquettes, it is regular, with its current, and it is near the trivial configur
 
 ## Main definitions and statements
 
-* `Label.AreSmallOld.IsRealFirstArgument`: the hypotheses on the pair and on the centre; they can be
-  met (`Label.AreSmallOld.exists_isRealFirstArgument_one`).
+* `Label.AreSmallOld.IsRealFirstArgument`: the hypotheses on the pair and on the centre, with the
+  base and the fluctuation of `Label.AreSmallOld.IsRealFirstBase`; they can be met
+  (`Label.AreSmallOld.exists_isRealFirstArgument_one`).
 * `MinimiserConstants.exists_isRealMinimiser_and_isFirstConfigNearBoxes`: the gauge field.
 * `MinimiserConstants.exists_restrict_mem_regularFields_of_isRealMinimiser_body`: a real minimiser
   on `𝖻_X^{∼2}` with plaquettes of the size `α` lies in `𝔘(2B₃L²α)`.
@@ -157,19 +158,49 @@ section Body
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
 
+/-- **A base and a fluctuation of a real pair for `prop:first-configuration`** (Core,
+`prop:first-configuration`, `def:chain-base`, `lem:boundary-field-second`), on the domain
+`𝖻_X^{∼2}`, at a configuration `𝐔 = V` and a form `𝐇₃`: a base `W₀` of the size `τ₀`, a fluctuation
+`𝔄` and a form `A'` with the hypotheses of the proposition.  The base, its transformation, `𝔄` and
+`𝐇₃` are real; in the box of `X` the gauge field `U` of the centre has a frame with the exponent `β`
+and the constant `t_Λ` (`def:chain-base`(ii)); and `m` bounds `n_𝔄 + n^∂_{𝐇₃}`.  The number `ς` is
+`ς₃` of `lem:boundary-field-second`: it bounds the sum
+`t + τ₀ + t_Λ + m + (C₂₄ + 32000B₈)M⁷ε`. -/
+structure Label.AreSmallOld.IsRealFirstBase {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
+    {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+    (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+    (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (ν : FlowNumbers)
+    (X : Finset (C.pi n ℓ.ord_le).Idx) (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG)
+    (f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G)
+    (Zr : MinimiserCentre G C.toScales) (hr : G.IsLogRadius r)
+    (c₉ B₈ C₂₄ ρ B₆ ϑ₁ C₃ t ε ς : ℝ) (V : Config N C.size) (H₃ : Form1 N C.size)
+    (β tΛ τ₀ m : ℝ) (B : FlowBase N C.toScales) (𝔄 A' : Form1 N C.size) : Prop where
+  /-- `t_Λ ≥ 0`. -/
+  tΛ_nonneg : 0 ≤ tΛ
+  /-- The gauge field of the centre has a frame in the box of `X`. -/
+  exists_isBoxFrame : ∃ v A₀, IsBoxFrame C.toScales G n β tΛ
+    (ℓ.treatedBox P.toOperationParams X) 𝒵.chain.base.toConfig v A₀
+  /-- The hypotheses of the proposition on the base and the arguments. -/
+  isFirstArgument : h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2) 𝒵.box Zr
+    (𝒵.chainAt (f X)) hr c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A'
+      (h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 V f 0 0 H₃)
+  /-- The base, the fluctuation and `𝐇₃` are real. -/
+  real : ∀ b ∈ bondsIn (ℓ.bodyDomain X 3), B.config b.1 b.2 ∈ G.carrier ∧ 𝔄 b.1 b.2 ∈ G.lie ∧
+    H₃ b.1 b.2 ∈ G.lie
+  /-- The transformation of the base is real. -/
+  gauge_mem : ∀ x ∈ ℓ.bodyDomain X 2, B.gauge x ∈ G.carrier
+  /-- The bound of the sizes of `𝔄` and `𝐇₃`. -/
+  isSourceBound : h𝒳.IsSourceBound hL 𝔫 ν (ℓ.bodyCubes X 2) (𝒵.chainAt (f X)) 𝔄 H₃ m
+  /-- The sum of the sizes is at most `ς`. -/
+  le : t + τ₀ + tΛ + m + (C₂₄ + 32000 * B₈) * (C.M : ℝ) ^ 7 * ε ≤ ς
+
 /-- **The hypotheses of `prop:first-configuration` for the body at a real pair** (Core,
 `prop:first-configuration`, `def:chain-base`, `lem:boundary-field-second`), on the domain
 `𝖻_X^{∼2}`, at a configuration `𝐔 = V` and a form `𝐇₃`.
 
-The centre is that of the proposition with the reference constant `t`, and its numbers are at most
-`a`.  There are a base `W₀` of the size `τ₀`, a fluctuation `𝔄` and a form `A'` with the hypotheses
-of the proposition; the base, its transformation, `𝔄` and `𝐇₃` are real; and in the box of `X` the
-gauge field `U` of the centre has a frame with the constant `t_Λ` (`def:chain-base`(ii)).  The
-number `ς` is `ς₃` of `lem:boundary-field-second`: it bounds the sum
-
-`t + τ₀ + t_Λ + sup_x (n_𝔄(x) + n^∂_{𝐇₃}(x)) + (C₂₄ + 32000B₈)M⁷ε`.
-
-The hypotheses can be met (`exists_isRealFirstArgument_one`). -/
+The centre is that of the proposition with the reference constant `t`, its numbers are at most `a`,
+and the pair has a base and a fluctuation as `Label.AreSmallOld.IsRealFirstBase` asks, with the
+number `ς`.  The hypotheses can be met (`exists_isRealFirstArgument_one`). -/
 structure Label.AreSmallOld.IsRealFirstArgument {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
     {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
     (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
@@ -184,18 +215,8 @@ structure Label.AreSmallOld.IsRealFirstArgument {C : CubeSystem} {n : ℕ} {ℓ 
   /-- The numbers of the centres are small. -/
   numbers : (𝒵.chainAt (f X)).HasSmallNumbers Zr ν.a₀v a
   /-- The hypotheses on the pair, with a real base and real forms, and the sum of the sizes. -/
-  exists_argument : ∃ (β tΛ τ₀ m : ℝ) (B : FlowBase N C.toScales) (𝔄 A' : Form1 N C.size),
-    0 ≤ tΛ ∧
-    (∃ v A₀, IsBoxFrame C.toScales G n β tΛ (ℓ.treatedBox P.toOperationParams X)
-      𝒵.chain.base.toConfig v A₀) ∧
-    h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2) 𝒵.box Zr
-      (𝒵.chainAt (f X)) hr c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A'
-        (h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 V f 0 0 H₃) ∧
-    (∀ b ∈ bondsIn (ℓ.bodyDomain X 3), B.config b.1 b.2 ∈ G.carrier ∧ 𝔄 b.1 b.2 ∈ G.lie ∧
-      H₃ b.1 b.2 ∈ G.lie) ∧
-    (∀ x ∈ ℓ.bodyDomain X 2, B.gauge x ∈ G.carrier) ∧
-    h𝒳.IsSourceBound hL 𝔫 ν (ℓ.bodyCubes X 2) (𝒵.chainAt (f X)) 𝔄 H₃ m ∧
-    t + τ₀ + tΛ + m + (C₂₄ + 32000 * B₈) * (C.M : ℝ) ^ 7 * ε ≤ ς
+  exists_base : ∃ β tΛ τ₀ m B 𝔄 A', h𝒳.IsRealFirstBase hL 𝔫 R ν X 𝒵 f Zr hr c₉ B₈ C₂₄ ρ B₆ ϑ₁ C₃ t
+    ε ς V H₃ β tΛ τ₀ m B 𝔄 A'
 
 /-- The hypotheses on the pair with a larger bound of the numbers of the centres. -/
 theorem Label.AreSmallOld.IsRealFirstArgument.mono {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
@@ -209,12 +230,7 @@ theorem Label.AreSmallOld.IsRealFirstArgument.mono {C : CubeSystem} {n : ℕ} {�
     (h : h𝒳.IsRealFirstArgument hL 𝔫 R ν X 𝒵 f Zr hr c₉ B₈ C₂₄ ρ B₆ a ϑ₁ C₃ t ε ς V H₃)
     (ha : a ≤ a') :
     h𝒳.IsRealFirstArgument hL 𝔫 R ν X 𝒵 f Zr hr c₉ B₈ C₂₄ ρ B₆ a' ϑ₁ C₃ t ε ς V H₃ :=
-  { h with
-    numbers := {
-      a₀v_le := h.numbers.a₀v_le.trans ha
-      radius_le := h.numbers.radius_le.trans ha
-      bound_mul_radius_le := h.numbers.bound_mul_radius_le.trans ha
-      bound_mul_radius_reference_le := h.numbers.bound_mul_radius_reference_le.trans ha } }
+  { h with numbers := h.numbers.mono ha }
 
 /-- The number `ς` of the hypotheses on the pair is not negative: it is at least the sum of the
 sizes. -/
@@ -228,13 +244,13 @@ theorem Label.AreSmallOld.IsRealFirstArgument.nonneg {C : CubeSystem} {n : ℕ} 
     {c₉ B₈ C₂₄ ρ B₆ a ϑ₁ C₃ t ε ς : ℝ} {V : Config N C.size} {H₃ : Form1 N C.size}
     (h : h𝒳.IsRealFirstArgument hL 𝔫 R ν X 𝒵 f Zr hr c₉ B₈ C₂₄ ρ B₆ a ϑ₁ C₃ t ε ς V H₃)
     (hX : X ∈ 𝒳) (hC₂₄ : 0 ≤ C₂₄) (hB₈ : 0 ≤ B₈) (hε : 0 ≤ ε) : 0 ≤ ς := by
-  obtain ⟨β, tΛ, τ₀, m, B, 𝔄, A', htΛ, -, hA, -, -, hm, hle⟩ := h.exists_argument
+  obtain ⟨β, tΛ, τ₀, m, B, 𝔄, A', hB⟩ := h.exists_base
   have hne := (h𝒳.areConfigDomains_bodyCubes hX).first.isConn.nonempty
   have ht₀ := h.centre.nonneg hne
-  have hτ₀ := hA.nonneg hne
-  have hm₀ := hm.nonneg hne
+  have hτ₀ := hB.isFirstArgument.nonneg hne
+  have hm₀ := hB.isSourceBound.nonneg hne
   have he : 0 ≤ (C₂₄ + 32000 * B₈) * (C.M : ℝ) ^ 7 * ε := by positivity
-  linarith
+  linarith [hB.tΛ_nonneg, hB.le]
 
 /-- **The hypotheses on the pair can be met** (Core, `prop:first-configuration`): they hold at the
 trivial configuration and the form `𝐇₃ = 0`, for the trivial centre of the chain, under the
@@ -265,11 +281,17 @@ theorem Label.AreSmallOld.exists_isRealFirstArgument_one {C : CubeSystem} {n : �
   obtain ⟨z, hZ, hA⟩ := exists_isFirstCentre_isFirstArgument_one hc h𝒳 hL h𝔫 hM₂ R
     (Y := ℓ.bodyCubes X 2) hY H ha₀ ha₁ hρ₀ hbase hε h16 h5 ρ B₆ C₃ ht le_rfl (τ₀ := 0) (ϑ₁ := ϑ₁)
       (by linarith)
-  refine ⟨z, hZ, ⟨⟨ha, hρ, hB⟩, hB⟩, 1, 0, 0, 0, ⟨1, 0, 1⟩, 0, 0, le_rfl,
-    ⟨1, 0, isBoxFrame_one le_rfl _⟩, hA.pairArguments (𝒵 := { 𝒵 with box := z }) 0 0,
-      fun _ _ ↦ ⟨one_mem _, G.zero_mem_lie, G.zero_mem_lie⟩, fun _ _ ↦ one_mem _, fun x _ ↦ by
-        rw [← LocalisedSetting.unitNormOn_plusSites, LocalisedSetting.unitNormOn_zero,
-          LocalisedSetting.unitNormOn_zero, add_zero], by linarith⟩
+  refine ⟨z, hZ, ⟨⟨ha, hρ, hB⟩, hB⟩, 1, 0, 0, 0, ⟨1, 0, 1⟩, 0, 0, ?_⟩
+  exact {
+    tΛ_nonneg := le_rfl
+    exists_isBoxFrame := ⟨1, 0, isBoxFrame_one le_rfl _⟩
+    isFirstArgument := hA.pairArguments (𝒵 := { 𝒵 with box := z }) 0 0
+    real := fun _ _ ↦ ⟨one_mem _, G.zero_mem_lie, G.zero_mem_lie⟩
+    gauge_mem := fun _ _ ↦ one_mem _
+    isSourceBound := fun x _ ↦ by
+      rw [← LocalisedSetting.unitNormOn_plusSites, LocalisedSetting.unitNormOn_zero,
+        LocalisedSetting.unitNormOn_zero, add_zero]
+    le := by linarith }
 
 /-- **The first configuration of the body at a real pair is a regular field** (Core,
 `thm:minimiser`(i), `prop:first-configuration`):
@@ -304,10 +326,7 @@ theorem MinimiserConstants.exists_restrict_mem_regularFields_of_isRealMinimiser_
     DomainSeq.IsRegularCentre.exists_regular_of_centredMinimiser_eq (N := N) hr hG L
   refine ⟨a, ha, ?_⟩
   intro K eMc ν hK hMc hν₀ hν₁ hBd C 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 hL X R s t 𝒵 f Zr hZ hsm V F₃ α hF₃ hα hαa hαv
-  have hmT : 2 ≤ C.mT := by
-    have h₁ := C.eM₂_add_two_le
-    have h₂ := C.eM_le_mT
-    omega
+  have hmT := C.two_le_mT
   have hyp := hK.minimiserHyp_firstSetting h𝔫 hMc h𝒳 hL (ℓ.bodyCubes X 2)
   have hcent := hZ.isRegularCentre
   have hv := h𝔫.a₀v_eq
@@ -366,10 +385,7 @@ theorem MinimiserConstants.exists_isFirstConfigNearBoxes_body (hr : G.IsLogRadiu
   intro K eMc ν hK hMc hν₀ hBd C 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 hL X hX R s t 𝒵 f Zr hZ hsm c₉ B₈ ρ B₆ C₃ τ₀ ε ϑ₁
     Cfl Cl e ϑ ς B 𝔄 A' H₃ y V k h₀ hA₁ hF hframe hϑ hτ₀ htς hϑς hτς hς
   obtain ⟨β, tΛ, htΛ, htΛς, hframe⟩ := hframe
-  have hmT : 2 ≤ C.mT := by
-    have h₁ := C.eM₂_add_two_le
-    have h₂ := C.eM_le_mT
-    omega
+  have hmT := C.two_le_mT
   have hcol := (hK.minimiserHyp_firstSetting h𝔫 hMc h𝒳 hL (ℓ.bodyCubes X 2)).hasCollar
   have hr𝔫 := h𝔫.r_eq
   exact H h𝔫.L_eq hmT hr𝔫 (h𝒳.areConfigDomains_bodyCubes hX).subset_union_treatedRegion hcol
@@ -450,7 +466,12 @@ theorem MinimiserConstants.exists_isRealMinimiser_and_isFirstConfigNearBoxes (hr
     (min (min ϑ₁ c₂) (min (1 / (1024 * (21 + 20 * K₃))) (1 / (512 * √(N : ℝ))))), by positivity,
     C₃, hC₃, max (21 + 20 * K₃) K₂, hΛ₁.trans (le_max_left _ _), ?_⟩
   intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL X hX ε hε h16 h5 R 𝒵 f Zr t ς V H₃ harg hς
-  obtain ⟨β, tΛ, τ₀, m, B, 𝔄, A', htΛ, hframe, hA₁, hreal, hgauge, hm, hle⟩ := harg.exists_argument
+  obtain ⟨β, tΛ, τ₀, m, B, 𝔄, A', hB⟩ := harg.exists_base
+  have htΛ := hB.tΛ_nonneg
+  have hA₁ := hB.isFirstArgument
+  have hreal := hB.real
+  have hm := hB.isSourceBound
+  have hle := hB.le
   have hZ := harg.centre
   simp only [le_min_iff] at h16 h5 hς
   obtain ⟨⟨h16, h14⟩, -⟩ := h16
@@ -462,7 +483,7 @@ theorem MinimiserConstants.exists_isRealMinimiser_and_isFirstConfigNearBoxes (hr
   have ht₀ := hZ.nonneg hD.first.isConn.nonempty
   have hτ₀ := hA₁.nonneg hD.first.isConn.nonempty
   have hm₀ := hm.nonneg hD.first.isConn.nonempty
-  have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
+  have hM := C.one_le_cast_M
   have he₁ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε := by positivity
   have he₂ : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
   have hle' : t + τ₀ + tΛ + m + (C₂₄ * (C.M : ℝ) ^ 7 * ε + 32000 * (B₈ * (C.M : ℝ) ^ 7 * ε)) ≤
@@ -497,8 +518,8 @@ theorem MinimiserConstants.exists_isRealMinimiser_and_isFirstConfigNearBoxes (hr
   have hreal' : ∀ b ∈ bondsIn (h𝒳.firstSetting 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).X,
       B.config b.1 b.2 ∈ G.carrier ∧ 𝔄 b.1 b.2 ∈ G.lie ∧ H₃ b.1 b.2 ∈ G.lie := fun b hb ↦
     hreal b (h₃ ▸ hb)
-  obtain ⟨hy, hk⟩ := hmap.real B 𝔄 H₃ ⟨τ₀, A', _, rfl, hA₁⟩ (fun b hb ↦ (hreal' b hb).1) hgauge
-    fun b hb ↦ (hreal' b hb).2
+  obtain ⟨hy, hk⟩ := hmap.real B 𝔄 H₃ ⟨τ₀, A', _, rfl, hA₁⟩
+    (fun b hb ↦ (hreal' b hb).1) hB.gauge_mem fun b hb ↦ (hreal' b hb).2
   have hK₃ς : K₃ * ς ≤ K₃ * (C.M * ς) := by gcongr
   have hK₃ς₀ : 0 ≤ K₃ * ς := by positivity
   have htN : √(N : ℝ) * t ≤ √(N : ℝ) * (C.M * ς) := by
@@ -513,12 +534,11 @@ theorem MinimiserConstants.exists_isRealMinimiser_and_isFirstConfigNearBoxes (hr
     exact le_max_left _ _
   refine ⟨hς₀, F₃, hF₃.mono (by linarith), ?_⟩
   -- and it is near the trivial configuration in the boxes
-  have hsm : (𝒵.chainAt (f X)).HasSmallPolydisc ν.a₀v a₂ :=
-    ⟨harg.numbers.a₀v_le.trans (min_le_right _ _), harg.numbers.radius_le.trans (min_le_right _ _),
-      harg.numbers.bound_mul_radius_le.trans (min_le_right _ _)⟩
-  have hnear := (Hnear hK hMc hν₀ hBd h𝔫 hX hZ hsm hA₁ hF ⟨β, tΛ, htΛ, by linarith, hframe⟩
-    (by positivity) hτ₀ (by linarith) (by linarith) (by linarith) hς₂).congr
-      (Label.AreSmallOld.eqOnBondsIn_firstConfig_of_isRealMinimiser hX hF₃).symm
+  have hsm := harg.numbers.toHasSmallPolydisc.mono (min_le_right a₁ a₂)
+  have hnear := (Hnear hK hMc hν₀ hBd h𝔫 hX hZ hsm hA₁ hF
+    ⟨β, tΛ, htΛ, by linarith, hB.exists_isBoxFrame⟩ (by positivity) hτ₀ (by linarith)
+      (by linarith) (by linarith) hς₂).congr
+        (Label.AreSmallOld.eqOnBondsIn_firstConfig_of_isRealMinimiser hX hF₃).symm
   have hK₂ς : K₂ * (C.M * ς) ≤ max (21 + 20 * K₃) K₂ * (C.M * ς) := by
     gcongr
     exact le_max_right _ _
