@@ -112,14 +112,14 @@ theorem total_stepLocalWeights_eq_zero (hT : T.HasReferenceFamilies) {B : Bounda
 /-- **`Φ` of the fibre at almost every inner variable** (Core, the proof of `lem:step-term`): at a field of the support at which the old data have a history at
 almost every inner variable (`IsDensityTerm.ae_mem_history`) and the densities of the old components do not vanish. -/
 theorem IsDensityTerm.ae_fibreTermExp_eq {S : DensitySpaces N C} (ht : t.IsDensityTerm c D S) (hax : t.HasAxialBackground c c.historyTests.𝔱)
-    (hf : f.StateLocal) (hT : T.HasReferenceFamilies) {y : t.stepTermField c f T Ω R Λ} (hy : y ∈ t.stepTermSupport c f T hT Ω R Λ)
+    (hw1 : t.weight = 1) (hf : f.StateLocal) (hT : T.HasReferenceFamilies) {y : t.stepTermField c f T Ω R Λ} (hy : y ∈ t.stepTermSupport c f T hT Ω R Λ)
     (ha : f.totalWeight (stepTermFibre y) (stepTermOutField y) ≠ 0) (hH : ∀ᵐ Ain, (y, Ain) ∉ badInner f hT Ω R Λ) :
     ∀ᵐ Ain, stepInnerFluct hT y Ain ∈ fluctDomain c.historyTests.cubeTest.hG T.g (c.historyTests.stepRadius O n) →
       c.historyTests.labelTest t.label (stepOldField y (stepInnerFluct hT y Ain)) ≠ 0 →
         f.fibreTermExp c D (stepTermFibre y) (stepOldField y (stepInnerFluct hT y Ain)) =
           Complex.exp (t.exponentAt c D (f.fibrePoint (stepTermFibre y) 1) (t.label.backgroundField c.historyTests.cubeTest c.historyTests.𝔱
             (Function.update (f.fibreData (stepTermFibre y)) n (stepOldField y (stepInnerFluct hT y Ain))))) :=
-  hH.mono fun Ain h1 hA hl => ht.fibreTermExp_stepField hax hf T hT (stepTermFibre y) Ω (stepTermVout y) hy.1 (stepInnerFluct hT y Ain)
+  hH.mono fun Ain h1 hA hl => ht.fibreTermExp_stepField hax hw1 hf T hT (stepTermFibre y) Ω (stepTermVout y) hy.1 (stepInnerFluct hT y Ain)
     (fun h2 => not_not.1 fun h3 => h1 ⟨hy, hA, ha, h2, h3⟩) hl
 
 /-- **The densities of the old components are a constant factor of the integrand of the new term.** -/
@@ -157,7 +157,7 @@ theorem stepTermIntegrand_eq_zero_of_regionTest_eq_zero (hT : T.HasReferenceFami
 
 /-- **The integrand of the new term at a field of its support** (Core, `eq:step-term`): `stepTermIntegrand_eq_of_ae_inner` for `Φ` of the fibre. -/
 theorem IsDensityTerm.stepTermIntegrand_eq_mul {S : DensitySpaces N C} (ht : t.IsDensityTerm c D S) (hax : t.HasAxialBackground c c.historyTests.𝔱)
-    (hf : f.StateLocal) (hT : T.HasReferenceFamilies) {B : BoundaryChangeConstants} (hBc : K.IsBoundaryChangeConstants hr hG eMc O B)
+    (hw1 : t.weight = 1) (hf : f.StateLocal) (hT : T.HasReferenceFamilies) {B : BoundaryChangeConstants} (hBc : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.stepOuter Ω ⊆ (T.W Ω).sites)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) (t' : ℝ≥0∞) (hR : R ⊆ t.label.regionInnerCubes Ω)
     (hg : T.g ^ 2 = D.coupling n ^ 2) {y : t.stepTermField c f T Ω R Λ} (hy : y ∈ t.stepTermSupport c f T hT Ω R Λ)
@@ -175,7 +175,7 @@ theorem IsDensityTerm.stepTermIntegrand_eq_mul {S : DensitySpaces N C} (ht : t.I
               (fieldStep hT y).innerIntegral Λ (c.historyTests.ϑ n) ((fieldStep hT y).innerExponent t c D (f.fibrePoint (stepTermFibre y) 1))
                 ((fieldStep hT y).outerField Λ (stepTermAout y))) := by
   have h1 := StepIdentitySetting.stepTermIntegrand_eq_of_ae_inner (T := T.componentFibre hT f (stepTermFibre y)) hBc hN hΛn hR t' Λ hy.1 hϑ (fun _ => hΓ)
-    (t := t) (c := c) (D := D) (f.fibrePoint (stepTermFibre y) 1) hg (ht.ae_fibreTermExp_eq hax hf hT hy ha hH)
+    (t := t) (c := c) (D := D) (f.fibrePoint (stepTermFibre y) 1) hg (ht.ae_fibreTermExp_eq hax hw1 hf hT hy ha hH)
   rw [Set.indicator_of_mem hy.2.2, smul_smul] at h1
   rw [stepTermIntegrand_eq_totalWeight_smul hT t' hy]
   have e : ∀ (a χ E z : ℝ) (Z : ℂ), a • (χ * E * z) • Z = (a * (E * z * χ)) • Z := fun a χ E z Z => by
