@@ -26,6 +26,8 @@ from `Core/FamilyNearBounds.lean`).  This file proves that the two functions agr
 
 * `RegularFamily.partialPhi_toTermFamily`: the part of the sum at the configurations of the chart,
   for all fields.
+* `eventually_torusMovedMinimiser_eq_gauge_cast_zoneE`: the minimal configurations are gauge
+  transforms of those of the chart.
 * `RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi`: the part of the
   sum at the minimal configurations `U_{j+1}(e^{iB})`, for `B` near `0`.
 
@@ -184,6 +186,29 @@ theorem RegularFamily.IsRegular.sumIn_gauge {n : ℕ} [NeZero n] {π c : CubeGri
 
 /-! ### A part of the sum at the minimal configurations of the torus -/
 
+/-- **The minimal configurations of the torus are gauge transforms of those of the chart**, on the
+lattice of the cube system (`eventually_torusMovedMinimiser_eq_gauge_zoneE`): for the real fields
+`B` of `T^{(j+1)}` near `0`, `U_{j+1}(e^{iB}) = (e^{ia₀ℋ(ιB)})^w` with `w` with values in `G`. -/
+theorem eventually_torusMovedMinimiser_eq_gauge_cast_zoneE [CompactSpace G.carrier]
+    {P : PairSpaceParams N C G} {P₀ : DerivedConstants P.setting.hG C.L} (hP₀ : P₀.Good)
+    (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L)
+    {r : ℝ} {hr : G.IsLogRadius r} {L : ℕ} {K : MinimiserConstants G r L}
+    {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R] (H : K.IsMinimalOrbit hr P.setting.hG)
+    (hK : K.Fits (DomainSeq.torus C.toScales e he R (j + 1) hj)) (hR : 27 ≤ R)
+    (hLe : C.L ≤ C.L ^ e) (c : ZoneChart C.seqDom P.setting.pair univ (j + 1) hj) :
+    ∀ᶠ B in 𝓝 (0 : Fin 4 × Site (C.cellNum (j + 1)) → GaugeGroup.LieSpace P.setting.hG),
+      ∃ w : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, w x ∈ G.carrier) ∧
+        torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj B =
+          ((zoneE c (dataL P.setting.hG _ (zoneField C.seqDom P.setting.pair hj
+            (C.toScales.cellNum_eq_nn hj).symm B))).cast C.size_eq_N0.symm).gauge w := by
+  filter_upwards [eventually_torusMovedMinimiser_eq_gauge_zoneE H hK hR hLe C.seqDom rfl P₀ hP₀
+      P.setting.pair hP P.setting.layer_ϱb.ge
+      (P.setting.pair.two_mul_mul_pow_mc_le (by rw [C.seqDom_L]; omega)) c] with B hU
+  obtain ⟨w, hw, hU⟩ := hU
+  exact ⟨fun x ↦ w (x.cast C.size_eq_N0), fun x ↦ hw _,
+    (Config.cast_cast C.size_eq_N0 C.size_eq_N0.symm _).symm.trans
+      ((congrArg (Config.cast C.size_eq_N0.symm) hU).trans (Config.cast_gauge _ _ _))⟩
+
 /-- **A part of the sum of a family at the minimal configurations of the torus is that of upstream's
 terms** (Core `lem:cell-energy`, "The kernel of the cell"; `def:polarisation`): for a family of
 regular terms of the scale `j + 1` with any `α₀, α₁ > 0` and every chart `c` at the trivial pair,
@@ -214,20 +239,12 @@ theorem RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_eq_part
         ((C.pi (j + 1) hj).unionSites X) ((zoneE c (dataL P.setting.hG _ B)).cast
           C.size_eq_N0.symm) ∈ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀ :=
     eventually_all.2 fun X ↦ eventually_ofCurrent_zoneE_mem_pairSpace hP₀ hP hL hj c _ hα₀ hα₁
-  filter_upwards [eventually_torusMovedMinimiser_eq_gauge_zoneE H hK hR hLe C.seqDom rfl P₀ hP₀
-      P.setting.pair hP P.setting.layer_ϱb.ge
-      (P.setting.pair.two_mul_mul_pow_mc_le (by rw [C.seqDom_L]; omega)) c,
+  filter_upwards [eventually_torusMovedMinimiser_eq_gauge_cast_zoneE hP₀ hP hL H hK hR hLe c,
     (tendsto_zoneField P.setting.pair hj (C.toScales.cellNum_eq_nn hj).symm).eventually hmem]
     with B hU hB
   obtain ⟨w, hw, hU⟩ := hU
-  have hU' : torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj B =
-      ((zoneE c (dataL P.setting.hG _ (zoneField C.seqDom P.setting.pair hj
-        (C.toScales.cellNum_eq_nn hj).symm B))).cast C.size_eq_N0.symm).gauge
-          fun x ↦ w (x.cast C.size_eq_N0) :=
-    (Config.cast_cast C.size_eq_N0 C.size_eq_N0.symm _).symm.trans
-      ((congrArg (Config.cast C.size_eq_N0.symm) hU).trans (Config.cast_gauge _ _ _))
-  rw [E.partialPhi_toTermFamily c Λ S, hU']
-  exact Finset.sum_congr rfl fun z _ ↦ hE.sumIn_gauge _ _ hB (fun x ↦ hw _) z
+  rw [E.partialPhi_toTermFamily c Λ S, hU]
+  exact Finset.sum_congr rfl fun z _ ↦ hE.sumIn_gauge _ _ hB hw z
 
 end WilsonLoop
 

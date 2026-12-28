@@ -1019,6 +1019,7 @@ public import CoreLean.WilsonLoop.Core.FailedTestBackground
 public import CoreLean.WilsonLoop.Core.FailedTestPair
 public import CoreLean.WilsonLoop.Core.FailedTestSum
 public import CoreLean.WilsonLoop.Core.FamilyContinuity
+public import CoreLean.WilsonLoop.Core.FamilyGridCovariance
 public import CoreLean.WilsonLoop.Core.FamilyInsertions
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
 public import CoreLean.WilsonLoop.Core.FamilyPlaces
@@ -2129,6 +2130,7 @@ public import CoreLean.WilsonLoop.Core.ParameterFieldDecay
 public import CoreLean.WilsonLoop.Core.ParameterFieldOnCubes
 public import CoreLean.WilsonLoop.Core.ParameterLocalisation
 public import CoreLean.WilsonLoop.Core.ParentGrid
+public import CoreLean.WilsonLoop.Core.PartialCovariance
 public import CoreLean.WilsonLoop.Core.PartialPolarisation
 public import CoreLean.WilsonLoop.Core.PartialTotal
 public import CoreLean.WilsonLoop.Core.PartsBoundary
@@ -2999,6 +3001,7 @@ public import CoreLean.WilsonLoop.Core.SymbolBridges
 public import CoreLean.WilsonLoop.Core.SymbolForm
 public import CoreLean.WilsonLoop.Core.SymbolsAtOne
 public import CoreLean.WilsonLoop.Core.SymbolsAtOneBounds
+public import CoreLean.WilsonLoop.Core.SymmetryAboutSite
 public import CoreLean.WilsonLoop.Core.TailData
 public import CoreLean.WilsonLoop.Core.TailPotentials
 public import CoreLean.WilsonLoop.Core.TaylorFibreSymbol

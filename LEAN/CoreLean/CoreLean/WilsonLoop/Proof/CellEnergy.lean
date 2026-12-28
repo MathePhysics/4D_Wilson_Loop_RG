@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
 public import CoreLean.WilsonLoop.Core.PairSettingNumbers
 public import CoreLean.WilsonLoop.Core.PairSpaceNearTrivial
+public import CoreLean.WilsonLoop.Core.PartialCovariance
 public import CoreLean.WilsonLoop.Core.PartialPolarisation
 public import CoreLean.WilsonLoop.Core.PartialTotal
 public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
@@ -66,8 +67,9 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   in the cell and says that it is invariant under the permutations of the coordinates about the
   centre.  Clause (v) of `def:regular-terms`, which this needs, holds for the domains in less than
   half the torus only.  So the part to take is that of the domains in `Q_c`, as in `𝔈_□`: `Q_c` is
-  invariant, and its domains lie in less than half the torus.  The other domains then enter in the
-  sum over the translations of the grid, where the Core has their error anyway.
+  invariant, and its domains lie in less than half the torus; the kernel has the property (Perm)
+  without an error (`RegularFamily.IsRegular.isCellKernel_partialKernel`).  The other domains then
+  enter in the sum over the translations of the grid, where the Core has their error anyway.
   The family of the lemma has the facts of the single terms which this step uses
   (`exists_hasNearBounds_toTermFamily`, Core `prop:near-derivatives`), with constants which depend
   on `α₀`, `α₁` through `min{α₀, α₁, a}`: the lemma asks no smallness of `α₀`, `α₁`, and
@@ -192,7 +194,7 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
   have _ := @exists_hasNearBounds_toTermFamily
   have _ := @RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi
   have _ := @exists_coefficients
-  have _ := @IsDecayingCoeff.isCellKernel
+  have _ := @RegularFamily.IsRegular.isCellKernel_partialKernel
   -- the step "The moments"
   have _ := @IsCellKernel.norm_pairMoment_le (V := ℂ)
   sorry

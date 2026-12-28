@@ -43,6 +43,7 @@ restrict to roots on the subsets at the lower scales, and builds from them the r
 * `CoreLean.WilsonLoop.zoneRoots_restrict`: the roots of the first form restrict to roots on the
   subsets at the lower scales (`IsRestrictClosed`; Core, the proof of `prop:deep-membership`,
   "Minimisers"); `zoneRoots_mono`: they grow with the bound and shrink with the scale.
+* `CoreLean.WilsonLoop.cast_zoneE_eq_expMul`: the configuration of a chart is `e^{ia₀ℋ}`.
 * `CoreLean.WilsonLoop.ofCurrent_zoneE_eq_trivial_move`,
   `CoreLean.WilsonLoop.exists_eq_trivial_move_of_mem_zoneRoots`: a root of the first form is the
   move of the trivial pair by the field `ℋ = zoneForm c B` of its chart (`aC_zoneT`: the spacing
@@ -248,6 +249,21 @@ abbrev zoneForm {P : PairSpaceParams N C G} {Z : Set (Tor (ellT C.seqDom.L C.seq
     (B : LBond (zoneT C.seqDom P.setting.pair Z j hj) → Mat) : Form1 N C.size :=
   Form1.cast (size_eq_N0_zoneT P hj).symm (zoneH c B)
 
+/-- **The configuration of a chart is `e^{ia₀ℋ(B)}`**, on the lattice of the cube system
+(`aC_zoneT`: the spacing `a₀` of the minimal sequences is that of the cube system). -/
+theorem cast_zoneE_eq_expMul {P : PairSpaceParams N C G}
+    {Z : Set (Tor (ellT C.seqDom.L C.seqDom.mT))} {j : ℕ} {hj : j ≤ C.seqDom.k}
+    (c : ZoneChart C.seqDom P.setting.pair Z j hj)
+    (B : LBond (zoneT C.seqDom P.setting.pair Z j hj) → Mat) :
+    (zoneE c B).cast C.size_eq_N0.symm = expMul (C.spacing 0 : ℂ) (zoneForm c B) 1 := by
+  set H : Form1 N (SequenceAverages.N0 C.seqDom) := zoneH c B
+  have hE : (zoneE c B : Config N (SequenceAverages.N0 C.seqDom)) =
+      expMul (C.spacing 0 : ℂ) H 1 := by
+    rw [← aC_zoneT P hj]
+    exact zoneE_eq_expMul c B
+  rw [hE, expMul_cast, Config.cast_one]
+  rfl
+
 /-- **The pair of a chart is the moved trivial pair** (Core `def:evaluation-pairs`(i), the first
 representative over the trivial gauge field, `ofCurrent_zoneE_J`): the pair
 `(e^{ia₀ℋ(B)}, J(e^{ia₀ℋ(B)}))` of a chart on `X` is the move of the trivial pair by the field
@@ -259,14 +275,7 @@ theorem ofCurrent_zoneE_eq_trivial_move {P : PairSpaceParams N C G}
     (B : LBond (zoneT C.seqDom P.setting.pair Z j hj) → Mat) (X : Finset (Site C.size)) :
     PairOn.ofCurrent (C.spacing 0) P.setting.hG X ((zoneE c B).cast C.size_eq_N0.symm) =
       (PairOn.trivial : PairOn N X).move (C.spacing 0) P.setting.hG (zoneForm c B) 0 := by
-  rw [PairOn.trivial_move_eq_ofCurrent]
-  set H : Form1 N (SequenceAverages.N0 C.seqDom) := zoneH c B
-  have hE : (zoneE c B : Config N (SequenceAverages.N0 C.seqDom)) =
-      expMul (C.spacing 0 : ℂ) H 1 := by
-    rw [← aC_zoneT P hj]
-    exact zoneE_eq_expMul c B
-  rw [hE, expMul_cast, Config.cast_one]
-  rfl
+  rw [PairOn.trivial_move_eq_ofCurrent, cast_zoneE_eq_expMul]
 
 /-- The field of a chart has its values in `𝔤^c` in the polydisc of the chart. -/
 theorem zoneForm_mem_lieC {P : PairSpaceParams N C G}

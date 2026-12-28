@@ -45,8 +45,9 @@ A part of the sum is given by a finite set `D y` of domains for every point `y` 
 * `exists_coefficients`: for a simple group the coefficients `P(b, b')` of the form, with this
   decay, the symmetry and the Ward identity (`IsDecayingCoeff`); `eq_of_sum_mul_trace_eq`, their
   uniqueness.
-* `IsDecayingCoeff.isCellKernel`: if the form is invariant under the permutations of the coordinates
-  about `p` (`bondPermAbout`), the kernel is the kernel of a cell (`IsCellKernel`).
+* `IsDecayingCoeff.isCellKernel`: if the coefficients are invariant under the permutations of the
+  coordinates about `p` (`bondPermAbout`), the kernel is the kernel of a cell (`IsCellKernel`).  For
+  the cells of `lem:cell-energy` this is proved in `Core/PartialCovariance.lean`.
 
 ## Implementation notes
 
@@ -538,18 +539,14 @@ theorem bondPermAbout_zoneBond (σ : Equiv.Perm (Fin 4)) (p x : Site (nn (hS S) 
   rfl
 
 /-- **The kernel of a cell** (Core `lem:cell-energy`, the proof, "The kernel of the cell"): the
-kernel about `p` of the coefficients of a form has the properties (W), (S), (Dec) if they decay from
-`p`, and (Perm) if the form is invariant under the permutations of the coordinates about `p`. -/
+kernel about `p` of a coefficient matrix has the properties (W), (S), (Dec) if the coefficients
+decay from `p`, and (Perm) if they are invariant under the permutations of the coordinates about
+`p`.  For the coefficients of a form this is the invariance of the form (`coeff_apply_equiv`). -/
 theorem IsDecayingCoeff.isCellKernel
     {P : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ}
     {p : Site (nn (hS S) S.mT S.k j)} {C ρ : ℝ} (h : IsDecayingCoeff P p C ρ) (hC : 0 ≤ C)
-    (hρ : 0 ≤ ρ) {T : Matrix (Fin N) (Fin N) ℂ} (hT : T ∈ G.lieCSubmodule hG) (hT0 : T ≠ 0)
-    {F : (LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG) →
-      (LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG) → ℂ}
-    (hF : ∀ B₁ B₂, F B₁ B₂ = ∑ b, ∑ b', P b b' *
-      trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
-    (hperm : ∀ (σ : Equiv.Perm (Fin 4)) B₁ B₂,
-      F (B₁ ∘ bondPermAbout S Q hj σ p) (B₂ ∘ bondPermAbout S Q hj σ p) = F B₁ B₂) :
+    (hρ : 0 ≤ ρ) (hperm : ∀ (σ : Equiv.Perm (Fin 4)) b b',
+      P (bondPermAbout S Q hj σ p b) (bondPermAbout S Q hj σ p b') = P b b') :
     IsCellKernel (partialKernel P p) C ρ where
   ward ν y lam := by
     have := h.ward (fun z ↦ (lam (crd S j (S.ef z) - p) : ℂ)) (zoneBond S Q hj (y + p) ν)
@@ -562,8 +559,7 @@ theorem IsDecayingCoeff.isCellKernel
     rfl
   symm μ ν x y := h.symm _ _
   perm σ μ ν x y := by
-    have := coeff_apply_equiv hT hT0 hF (bondPermAbout S Q hj σ p) (hperm σ)
-      (zoneBond S Q hj (x + p) μ) (zoneBond S Q hj (y + p) ν)
+    have := hperm σ (zoneBond S Q hj (x + p) μ) (zoneBond S Q hj (y + p) ν)
     rwa [bondPermAbout_zoneBond, bondPermAbout_zoneBond] at this
   norm_le μ ν x y i k := by
     have hd : ∀ (x : Fin 4 → ZMod (nn (hS S) S.mT S.k j)) (μ i : Fin 4), |(nc x i : ℝ)| ≤
