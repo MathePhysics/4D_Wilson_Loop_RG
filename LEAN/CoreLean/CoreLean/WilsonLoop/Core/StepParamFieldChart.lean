@@ -156,12 +156,12 @@ theorem exists_isStepMoveField_localisationChart [ConnectedSpace G.carrier] (hG 
             (stepBackgroundField hr D univ hG (TransportRule.mean S hr hG) a₀v a₁v V)
             (c * Real.exp (-(112 * κ₁))) B₆ δ
             (fun B ↦ X.field 1 fun μ x ↦ (B (μ, x) : Matrix (Fin N) (Fin N) ℂ)) := by
-  -- on a step whose old sequence is full the field at one is the critical solution
-  -- (`StepLocalisationChart.AtBackground.field_one`), which moves the background to the minimiser
+  -- the field at one is the critical solution (`LocalisationChart.AtBackground.field_one`, for
+  -- any chart at a background with a critical ball), which moves the background to the minimiser
   -- (`realisesBlockField_of_criticalBall`); `prop:action-fluctuation` for upstream's background
   -- field (`exists_isStepMoveField`) gives the moved data and the minimiser of a general step
   have _ := @exists_stepLocalisationField
-  have _ := @StepLocalisationChart.AtBackground.field_one
+  have _ := @LocalisationChart.AtBackground.field_one
   have _ := @realisesBlockField_of_criticalBall
   have _ := @exists_isStepMoveField
   have _ := @IsStepMoveField.mono

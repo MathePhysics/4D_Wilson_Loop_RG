@@ -370,7 +370,7 @@ combine the two are `IsStepParamField.toFun_stepMoveC_congr` and
 **The route of the proof.**  On a step whose old sequence is full (no large-field regions), the
 field is that of the chart of `StepLocalisationChart` (`exists_stepLocalisationField`,
 `Core/LocalisationNumbers.lean`), with its value at `s = 1`
-(`StepLocalisationChart.AtBackground.field_one`) and its locality (`paramField_congr_reach`).  For
+(`LocalisationChart.AtBackground.field_one`) and its locality (`paramField_congr_reach`).  For
 a general sequence of domains the operators with parameters live on the layers of the old sequence.
 The constraint field `𝔟` is defined on the layer `n` of any sequence
 (`Lattices.SeqDom.localisationRows`), and the chart `LocalisationChart`, on the grid
