@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.PairSettingNumbers
+public import CoreLean.WilsonLoop.Core.PairSpaceNearTrivial
 public import CoreLean.WilsonLoop.Core.PartialPolarisation
 public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 public import CoreLean.WilsonLoop.Core.RegularValues
@@ -50,6 +51,12 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   `thm:minimiser` in `c` either: these enter through the germ of the minimal configurations at the
   trivial data only, which is the same for all of them (`eventuallyEq_torusMovedMinimiser`,
   `DensityConstants.eventuallyEq_familyTotal`).
+* **The derivative is that of the terms.**  A family is constrained on the spaces of pairs only,
+  and `𝔈_□` is a derivative along a line of pairs.  The line stays in the spaces near `s = 0`, for
+  every set of sites (`eventually_ofCurrent_expMul_mem_pairSpace`), where the terms are holomorphic
+  (`RegularFamily.IsRegular.analyticAt_cellSum_expMul`), so no free value of a term is read.  The
+  same holds for the minimal configurations near the trivial data
+  (`eventually_ofCurrent_zoneE_mem_pairSpace`).
 * **The step "The kernel of the cell"** uses the polarisation of a part of the terms
   (`Core/PartialPolarisation.lean`).  The Core takes the kernel of all the domains with a base point
   in the cell and says that it is invariant under the permutations of the coordinates about the
@@ -121,7 +128,10 @@ of elements of `𝔤` with `‖F̂_{κν}‖ ≤ f`.  Then, for `N = ℓ_𝕋/a_
 
 Here `ℓ_r` is measured in units of `a₀`, as in `DensityConstants.IsRefCoeff`, and `Q_c` is the set
 of the sites within `¼ ℓ_𝕋` of `c`: a cube of `π_{j+1}` lies in the cube of the side `½ ℓ_𝕋`
-exactly when its sites do.  Not proved.
+exactly when its sites do.  The pairs of `e^{i a₀ s L^{F̂}}` lie in the spaces of pairs for `s` near
+`0`, and the sum of the cell is holomorphic in `s` there
+(`RegularFamily.IsRegular.analyticAt_cellSum_expMul`), so that `𝔈_□(F̂)` is the derivative of the
+terms on their domains.  Not proved.
 
 *The proof of the Core.*  The unit fields `B` near `0` of the cell have a kernel `K(b, b')`, the
 second derivative at `0` of the sum of the cell at the minimal configurations.  It satisfies the
@@ -157,6 +167,9 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
             C.spacing (j + 1) ^ 4 * f ^ 2 := by
   -- the germ of the minimal configurations does not contain the numbers of `c`
   have _ := @DensityConstants.eventuallyEq_familyTotal
+  -- the pairs lie in the spaces of pairs near the trivial field, and the terms are holomorphic
+  have _ := @RegularFamily.IsRegular.analyticAt_cellSum_expMul
+  have _ := @eventually_ofCurrent_zoneE_mem_pairSpace
   -- the step "The kernel of the cell"
   have _ := @exists_hasNearBounds
   have _ := @exists_coefficients
