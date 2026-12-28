@@ -76,8 +76,8 @@ variable {C C' : CubeSystem} {ord : ℕ} {ℓA : Label C ord} {ℓB : Label C' (
 extra step of run B is trivial, `Z^B_1 = ∅`, the preimage under the blocking of a nonempty set of
 sites of run A is born one scale later in run B, at the same shared scale.  It is to be used in the
 comparison of the young pairs ([WL] `thm:lf-comparison` and `sec:cauchy-proof`,
-`TwoRunTerms.YoungPairBound`), where the history volumes and the attached weights of matched
-components are compared scale by scale. -/
+`StoppingTerms.Matching.YoungPairBound`), where the history volumes and the attached weights of
+matched components are compared scale by scale. -/
 theorem AgreeShifted.birthScale_blockPreimage (h : ℓA.AgreeShifted ℓB) (hC : C.IsShift C')
     (h1 : ℓB.Z 1 = ∅) {X : Finset (Site C.size)} (hX : X.Nonempty) :
     ℓB.birthScale (blockPreimage C.L C'.size X) = ℓA.birthScale X + 1 := by

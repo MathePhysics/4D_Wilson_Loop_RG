@@ -136,8 +136,8 @@ to the densities.  In the order of the target proof tree of `Proof/Construction.
   `cor:unmatched-old`, `lem:soft-shells`, `prop:minimiser-distance`, `cor:tested-quantities`,
   `thm:lf-comparison`, `prop:stopping-shells`, `eq:coupling-differences`,
   `eq:recursion-solution`, `sec:cauchy-proof`, and the Supplement's
-  `S-prop:dressed-loops-two-runs`: the fields of `TwoRunTerms` and its predicates
-  `TwoRunTerms.TrivialPairBound`, `TwoRunTerms.YoungPairBound`, with the bounds of
+  `S-prop:dressed-loops-two-runs`: the fields of `TwoRunTerms` and the predicates
+  `StoppingTerms.TrivialPairBound`, `StoppingTerms.Matching.YoungPairBound`, with the bounds of
   `TwoRunTermBounds` (the derivations of `lem:old-component`, `cor:unmatched-old` from the history
   volumes, the physical quotient and `thm:cauchy` from them are proved,
   `RGConstruction.HasTwoRunTermBounds.hasTwoRunBounds`,
@@ -290,18 +290,18 @@ theorem exists_eventually_hasTwoRunTermBounds_of_hasDensities (G : GaugeGroup N)
   -- system with one more step is a cube system of run B (lem:shared-parameters(i)).
   have _ := @TwoRunTerms.isYoung_iff
   have _ := @CubeSystem.isShift_succ
-  -- For TwoRunTerms.YoungPairBound, split the integrands by [WL] eq:three-piece and
+  -- For StoppingTerms.Matching.YoungPairBound, split the integrands by [WL] eq:three-piece and
   -- bound the shells of the ordinary and cascade tests by lem:soft-shells.
   have _ := @smul_sub_smul_eq_min_smul_add_posPart.{0, 0}
   have _ := @soft_shell_bound.{0}
   have _ := @cascade_softChi_shell_bounds
   have _ := @cascade_soft_shell_bound.{0}
   -- A failure in Core eq:cascade complements a whole product. Use its cost and
-  -- support as one factor of [WL] eq:soft-shell-bound for TwoRunTerms.YoungPairBound.
+  -- support as one factor of [WL] eq:soft-shell-bound for StoppingTerms.Matching.YoungPairBound.
   have _ := @Finset.posPart_mul_prod_sub_mul_prod_le.{0, 0}
   have _ := @cascade_failure_shell.{0, 0}
-  -- For TwoRunTerms.YoungPairBound and TrivialPairBound, integrate [WL] eq:lf-comparison
-  -- on each matched label (sec:cauchy-proof) and exchange the tests of ℓ₀
+  -- For StoppingTerms.Matching.YoungPairBound and StoppingTerms.TrivialPairBound, integrate
+  -- [WL] eq:lf-comparison on each matched label (sec:cauchy-proof) and exchange the tests of ℓ₀
   -- in both quotients by prop:stopping-shells.
   have _ := @min_mul_abs_exp_sub_exp_le
   have _ := @matched_label_comparison.{0, 0}
