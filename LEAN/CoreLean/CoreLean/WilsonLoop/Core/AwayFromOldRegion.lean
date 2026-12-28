@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoxAverages
 public import CoreLean.WilsonLoop.Core.CubeComparison
+public import CoreLean.WilsonLoop.Core.DomainPlaquettes
 public import CoreLean.WilsonLoop.Core.LabelDataLastStage
 public import CoreLean.WilsonLoop.Core.LabelDataRegular
 public import CoreLean.WilsonLoop.Core.LastTestsSupports
@@ -325,10 +326,11 @@ theorem isRegularData_averages_lastStage (hS : 𝔫.MinimiserSetting K hr hG eMc
       (Data.averages 𝔫.cubeTest.hr F) (2 * ((C.L : ℝ) ^ 2 * (K.B₃ * a))) := by
   have H' := hS.minimiserHyp hS.eMc_eq.ge _ (hS.boxHoleSupport hX hL)
   have hU := (localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL ha₀ ha hW).1
-  have := isRegularData_averages_extend_of_mem_regularFields 𝔫.cubeTest.hr (hX.boxHoleSeq hL 𝔫)
-    H'.two_mul_L_le H'.hasCollar _ (hX.boxHoleSeq_Ω_subset hL 𝔫) inter_subset_left
-    𝔫.cubeTest.hG (mul_nonneg K.B₃_nonneg ha₀) hα (hF ▸ hU) F
-  exact SupportField.extend_restrict (D := (C.pi n ℓ.ord_le).unionSites X) F ▸ this
+  rw [← hF] at hU
+  have hα₀ := mul_nonneg K.B₃_nonneg ha₀
+  exact (DomainSeq.HasSmallPlaquettesOn.of_restrict_mem_regularFields hα₀ hU).isRegularData_averages
+    𝔫.cubeTest.hr H'.two_mul_L_le (hX.boxHoleSeq_Ω_subset hL 𝔫) inter_subset_left
+    H'.hasCollar hα₀ hα
 
 /-- `U'' ∈ 𝔘_Y(B₃ a)` for the sequence `{Ω^Y_i}` (Core, `eq:operation-class`). -/
 theorem restrict_lastStage_mem_regularFields (hS : 𝔫.MinimiserSetting K hr hG eMc) (ha₀ : 0 ≤ a)
@@ -481,10 +483,9 @@ theorem isRegularData_averages_of_Ω_subset [NeZero N]
     (hD : ∀ i, D.Ω i ⊆ (𝔫.cubeTest.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).Ω i)
     (hα : (C.L : ℝ) ^ 2 * α ≤ regAvgSmallConst G 𝔫.cubeTest.r C.L) :
     IsRegularData 𝔫.cubeTest.hr D Y (Data.averages 𝔫.cubeTest.hr U₀)
-      (2 * ((C.L : ℝ) ^ 2 * α)) := by
-  have := isRegularData_averages_extend_of_mem_regularFields 𝔫.cubeTest.hr D hRM hY _ hD hYX
-    𝔫.cubeTest.hG h.α_nonneg hα h.mem_regularFields U₀
-  exact SupportField.extend_restrict (D := (C.pi n ℓ.ord_le).unionSites X) U₀ ▸ this
+      (2 * ((C.L : ℝ) ^ 2 * α)) :=
+  (DomainSeq.HasSmallPlaquettesOn.of_restrict_mem_regularFields h.α_nonneg h.mem_regularFields)
+    |>.isRegularData_averages 𝔫.cubeTest.hr hRM hD hYX hY h.α_nonneg hα
 
 /-- The data on `𝐁_0` are `e^{iB'}` times the averages of `U^♮_0`, with `B'` as a function on all
 bonds (`boxLieField`). -/

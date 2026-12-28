@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ChainCutRegularData
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
 public import CoreLean.WilsonLoop.Core.ChainOuterBase
+public import CoreLean.WilsonLoop.Core.DomainPlaquettes
 
 /-!
 # The data `𝖵^n` and `𝖵^Λ_𝒴` of the chain are regular
@@ -127,9 +128,10 @@ theorem AreSmallOld.isRegularData_averages_chainBoxField (h𝒳 : ℓ.AreSmallOl
   have HU := (h𝔟.minimiserHyp_chainNewSeq hK h𝒳 hL).toMinimiserUniquenessHyp
   have hU := (HU.axialMinimiser_mem_constraintSet 𝔟.𝔱 ha (h𝔟.a₁v_eq ▸ ha₁) hV).1
   rw [← HU.measurableAxialMinimiser_eq, ← AreSmallOld.chainBoxMember] at hU
-  exact isRegularData_averages_extend_of_mem_regularFields 𝔟.hr _
-    (K.two_mul_L_le_of_mul_le h𝔟.R₂_mul_M₁_le) (h𝒳.hasCollar_chainOuterInterPlus 𝔟 hL h𝔟) _
+  have hα := mul_nonneg K.B₃_nonneg ha
+  exact (DomainSeq.HasSmallPlaquettesOn.of_mem_regularFields hα hU _).isRegularData_averages
+    𝔟.hr (K.two_mul_L_le_of_mul_le h𝔟.R₂_mul_M₁_le)
     (h𝒳.chainOuterSeq_Ω_subset_chainNewSeq_Ω hL 𝔟.M₁_le 𝔟.eMc_add_two_le)
-    (inter_subset_right.trans subset_union_left) 𝔟.hG (mul_nonneg K.B₃_nonneg ha) hc hU _
+    (inter_subset_right.trans subset_union_left) (h𝒳.hasCollar_chainOuterInterPlus 𝔟 hL h𝔟) hα hc
 
 end CoreLean.WilsonLoop.Label

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ChainCentres
+public import CoreLean.WilsonLoop.Core.DomainPlaquettes
 public import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
 public import CoreLean.WilsonLoop.Core.LinkExtension
 public import CoreLean.WilsonLoop.Core.NestedMinimisers
@@ -173,12 +174,10 @@ theorem isRegularCentre_averages_of_support
   have hε₀ : 0 ≤ ε := le_trans (by positivity) hε
   have hεa := Kd.le_of_Cd'_mul_le hε₀ hCd'
   have hreg : IsRegularData 𝔟.hr D' W'.sites (Data.averages 𝔟.hr U) ε := by
-    have h := isRegularData_averages_extend_of_mem_regularFields 𝔟.hr D'
-      HY.two_mul_L_le HY.hasCollar (hρ.chainNewSeq hL) hΩ hW' 𝔟.hG hα
-      (H.isOfMinimiser.le_regAvgSmallConst_of_two_mul_le (hε.trans hεa))
-      (H.restrict_mem_regularFields_of_eq_chainNewMember hK hU) U
-    rw [extend_restrict] at h
-    exact h.mono hε
+    have h := DomainSeq.HasSmallPlaquettesOn.of_restrict_mem_regularFields hα
+      (H.restrict_mem_regularFields_of_eq_chainNewMember hK hU)
+    exact (h.isRegularData_averages 𝔟.hr HY.two_mul_L_le hΩ hW' HY.hasCollar hα
+      (H.isOfMinimiser.le_regAvgSmallConst_of_two_mul_le (hε.trans hεa))).mono hε
   have hmin := HU.restrict_eq_axialMinimiser_averages (hρ.hasCollar_chainNewSupport hL)
     HY.toMinimiserUniquenessHyp HY.hasCollar hW' hΩ (H.isRegularData_new.mono H.ε₁_le_a₁v)
     (hU.trans (by rw [RChoice.chainNewMember, HU.measurableAxialMinimiser_eq])) (hreg.mono hεa)
@@ -281,20 +280,21 @@ theorem exists_complexAverages_eq_averages {r : ℝ} (hr : G.IsLogRadius r) (L :
         b ∈ C.bondsWithin i hi (Y ∩ ℓ.chainNewSupport ρ.treated) →
           C.complexAverages U.toConfig i b.1 b.2 =
             (Data.averages 𝔟.hr U i b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
-  obtain ⟨c, hc, havg⟩ := exists_fieldAverage_extend_eq_complexAverage hr L
-  refine ⟨c, hc, fun {C} hCL {n ℓ P 𝔟} h𝔟 {hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn} H hK hεc {U}
-    hU {Y} hY i hi b hb hbY ↦ ?_⟩
+  obtain ⟨c, hc, havg⟩ := DomainSeq.HasSmallPlaquettesOn.exists_complexAverages_eq_averages hr L
+  refine ⟨c / ((L : ℝ) ^ 2 + 1), by positivity, fun {C} hCL {n ℓ P 𝔟} h𝔟
+    {hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn} H hK hεc {U} hU {Y} hY i hi b hb hbY ↦ ?_⟩
   subst h𝔟
   have HY := H.isOfMinimiser.minimiserHyp_newSeqOn hK hρ hL hY
-  have hbY' := Scales.mem_bondsWithin.1 hbY
-  rw [Scales.complexAverages_of_le _ hi, Data.averages_apply_of_le _ _ hi,
-    ← havg hCL (hρ.newSeqOn 𝔟 hL Y) HY.two_mul_L_le 𝔟.hG
-      (mul_nonneg K'.B₃_nonneg H.ε₁_pos.le) hεc
-      (restrict_mem_regularFields_of_subset inter_subset_right
-        (regularFields_subset_of_Ω_subset (fun j ↦ DomainSeq.localisedSeq_Ω_subset j)
-          (H.restrict_mem_regularFields_of_eq_chainNewMember hK hU))) rfl U hi b
-      (Scales.mem_bondsMeeting.2 ((DomainSeq.mem_layerBonds _).1 hb).1)
-      (HY.containsLayerBlocks i hi b hb hbY'.1 hbY'.2), extend_restrict]
+  have hα := mul_nonneg K'.B₃_nonneg H.ε₁_pos.le
+  have h := DomainSeq.HasSmallPlaquettesOn.of_restrict_mem_regularFields hα
+    (H.restrict_mem_regularFields_of_eq_chainNewMember hK hU)
+  obtain ⟨hx, hy⟩ := Scales.mem_bondsWithin.1 hbY
+  refine havg hCL HY.two_mul_L_le hα ?_
+    (h.mono (fun j ↦ DomainSeq.localisedSeq_Ω_subset j) inter_subset_right) i hi b hb
+    (HY.containsLayerBlocks i hi b hb hx hy)
+  rw [← hCL] at hεc
+  exact (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right zero_le_one) hα).trans
+    ((le_div_iff₀ (by positivity)).1 hεc)
 
 end Label.RChoice.ChainHyp
 

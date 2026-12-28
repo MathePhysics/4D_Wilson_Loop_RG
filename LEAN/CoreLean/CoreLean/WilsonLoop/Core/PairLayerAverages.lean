@@ -1,10 +1,9 @@
 module
 
-public import CoreLean.WilsonLoop.Core.AveragesRegularData
 public import CoreLean.WilsonLoop.Core.ComplexMove
+public import CoreLean.WilsonLoop.Core.DomainPlaquettes
 public import CoreLean.WilsonLoop.Core.PairExtension
 public import CoreLean.WilsonLoop.Core.PairSpaceBridge
-public import CoreLean.WilsonLoop.Core.ChainLink
 
 /-!
 # The averages of a pair on the layers of a sequence — `lem:real-point`, `def:evaluation-pairs`
@@ -181,27 +180,9 @@ theorem DomainSeq.plaqLeOnBlocks_of_mem_layerBonds (hRM : 2 * C.L ≤ R' * C.L ^
     (hV : ∀ i ≤ n, ∀ p ∈ plaquettesIn (X ∩ D.Ω i),
       (plaqDev V p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2) {i : ℕ} (hi : i ≤ C.k)
     {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ D'.layerBonds i hi) (hbX : C.bondCells hi b ⊆ X) :
-    C.PlaqLeOnBlocks hi b V (α * (C.L : ℝ) ^ 2) := by
-  have hcells : C.bondCells hi b ⊆ X ∩ D.Ω (i - 1) :=
-    subset_inter hbX ((D'.bondCells_subset_Ω_pred hRM hi hb).trans (hΩ _))
-  have hin : i - 1 ≤ n :=
-    D.le_of_mem_of_eq_empty (mem_inter.1 (hcells (C.centre_mem_bondCells_left hi b))).2 hn
-  have hL₁ : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
-  have hsp : C.spacing i ≤ C.L * C.spacing (i - 1) := by
-    obtain _ | m := i
-    · exact le_mul_of_one_le_left (C.spacing_pos 0).le hL₁
-    · rw [Nat.add_sub_cancel, C.spacing_succ]
-  have h₀ := C.spacing_pos 0
-  have hi₀ := C.spacing_pos i
-  have hi₁ := C.spacing_pos (i - 1)
-  refine (Scales.plaqLeOnBlocks_iff_forall_mem_plaquettesIn (by positivity)).2 fun p hp ↦ ?_
-  refine (hV (i - 1) hin p (mem_plaquettesIn.2
-    ⟨(mem_plaquettesIn.1 hp).1, (mem_plaquettesIn.1 hp).2.trans hcells⟩)).trans ?_
-  rw [mul_assoc, ← mul_pow]
-  gcongr
-  rw [mul_div_assoc', div_le_div_iff₀ hi₁ hi₀]
-  calc C.spacing 0 * C.spacing i ≤ C.spacing 0 * (C.L * C.spacing (i - 1)) := by gcongr
-    _ = _ := by ring
+    C.PlaqLeOnBlocks hi b V (α * (C.L : ℝ) ^ 2) :=
+  ((DomainSeq.HasSmallPlaquettesOn.of_mem_Ω hn hα₀ hV).mono hΩ Subset.rfl).plaqLeOnBlocks
+    hα₀ hRM hi hb hbX
 
 /-- **The averages of a gauge field with bounds of the plaquettes on the domains are regular data**
 (Core, `lem:two-minimisers`(i)), on a set `W ⊆ X` with the collar of `D'`, for a sequence `D'` with
@@ -212,12 +193,9 @@ theorem DomainSeq.isRegularData_averages_of_mem_Ω [NeZero N] [CompactSpace G.ca
     (hα₀ : 0 ≤ α) (hαc : (C.L : ℝ) ^ 2 * α ≤ regAvgSmallConst G r C.L)
     (hV : ∀ i ≤ n, ∀ p ∈ plaquettesIn (X ∩ D.Ω i),
       (plaqDev V p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2) :
-    IsRegularData hr D' W (Data.averages hr V) (2 * ((C.L : ℝ) ^ 2 * α)) := by
-  refine isRegularData_averages hr D' hRM hW hα₀ hαc fun j _ x ν ρ hx ↦ ?_
-  have hx' := hx.trans (inter_subset_inter hWX (hΩ j))
-  have hj : j ≤ n :=
-    D.le_of_mem_of_eq_empty (mem_inter.1 (hx' (mem_plaqCorners_self x ν ρ))).2 hn
-  exact plaqDev_le_of_forall_mem_plaquettesIn (by positivity) (hV j hj) hx'
+    IsRegularData hr D' W (Data.averages hr V) (2 * ((C.L : ℝ) ^ 2 * α)) :=
+  (DomainSeq.HasSmallPlaquettesOn.of_mem_Ω hn hα₀ hV).isRegularData_averages
+    hr hRM hΩ hWX hW hα₀ hαc
 
 /-- **The averages of a gauge field with bounds of the plaquettes on the domains are the holomorphic
 averages** (Core, `def:average`, `lem:average-domain`(ii)): there is `c > 0`, depending on `G`, `r`
@@ -235,15 +213,10 @@ theorem DomainSeq.exists_complexAverages_eq_averages_of_mem_Ω [NeZero N] [Compa
       ∀ i (hi : i ≤ C.k), ∀ b ∈ D'.layerBonds i hi, C.bondCells hi b ⊆ X →
         C.complexAverages V.toConfig i b.1 b.2 =
           (Data.averages hr V i b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
-  rcases Nat.eq_zero_or_pos ((L - 1) / 2) with hL | hL
-  · refine ⟨1, one_pos, fun {C} hC ↦ absurd C.three_le_L ?_⟩
-    omega
-  obtain ⟨c, hc, H⟩ := exists_fieldAverage_eq_complexAverage hr hL
+  obtain ⟨c, hc, H⟩ := DomainSeq.HasSmallPlaquettesOn.exists_complexAverages_eq_averages hr L
   refine ⟨c, hc, ?_⟩
-  rintro C rfl e e' he he' R R' D D' hRM hΩ n hn X V α hα hαc hV i hi b hb hbX
-  rw [Scales.complexAverages_of_le _ hi, Data.averages_apply_of_le _ _ hi]
-  exact (H rfl (by positivity) hαc
-    (D.plaqLeOnBlocks_of_mem_layerBonds hRM hΩ hn hα hV hi hb hbX)).symm
+  intro C hC e e' he he' R R' D D' hRM hΩ n hn X V α hα hαc hV
+  exact H hC hRM hα hαc ((DomainSeq.HasSmallPlaquettesOn.of_mem_Ω hn hα hV).mono hΩ Subset.rfl)
 
 end Domain
 

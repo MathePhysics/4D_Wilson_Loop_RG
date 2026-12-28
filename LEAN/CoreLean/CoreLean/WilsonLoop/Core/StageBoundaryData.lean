@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.DomainPlaquettes
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.StageBoundaryRegion
 
@@ -269,10 +270,11 @@ theorem StageNewBackground.isRegularData_averages_stageBoundaryRegion
       (ℓ.stageBoundaryRegion X (P.oldOrder n + m))
       (Data.averages 𝔫.cubeTest.hr (hX.stageNewField hL 𝔫 m hm W)) (2 * ((C.L : ℝ) ^ 2 * α)) :=
   have H' := hS.minimiserHyp_stageBoundarySeq ℓ X hm
-  CoreLean.WilsonLoop.isRegularData_averages 𝔫.cubeTest.hr _ H'.two_mul_L_le H'.hasCollar hα₀ hα
-    fun i hi x μ ρ hx ↦ hU.plaqDev_le i hi x μ ρ (hx.trans (inter_subset_inter
-      (hX.stageBoundaryRegion_subset_unionSites (Nat.le_add_right _ _) hm)
-      ((hX.stageBoundarySeq_Ω_subset hL 𝔫 hm i).trans (hX.stageLocalSeq_Ω_subset_succ hL 𝔫 m i))))
+  DomainSeq.HasSmallPlaquettesOn.isRegularData_averages
+    (D := hX.stageLocalSeq hL 𝔫 (m + 1)) hU.plaqDev_le 𝔫.cubeTest.hr H'.two_mul_L_le
+    (fun i ↦ (hX.stageBoundarySeq_Ω_subset hL 𝔫 hm i).trans
+      (hX.stageLocalSeq_Ω_subset_succ hL 𝔫 m i))
+    (hX.stageBoundaryRegion_subset_unionSites (Nat.le_add_right _ _) hm) H'.hasCollar hα₀ hα
 
 /-- **The data of `U_{𝖸_X}` are regular** (Core, `prop:preparatory-tests`(v)): there are `c > 0` and
 `A ≥ 1`, which depend on `G`, `r_G` and `L` only, such that under the properties
