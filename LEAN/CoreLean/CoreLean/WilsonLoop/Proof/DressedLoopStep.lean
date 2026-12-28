@@ -383,10 +383,12 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   have _ := @ArcMergeData.isMergeClosed_merging.{0, 0}
   have _ := @Finset.IsMergeFamily.disjoint_pieces_arcSet.{0, 0}
   have _ := @MarkedConstituent.occupied_subset_pieces.{0}
-  have _ := @MarkedConstituent.start_mem_and_pos_pred_len_mem_of_loopArc_eq_some.{0}
+  have _ := @MarkedConstituent.start_mem_of_loopArc_eq_some.{0}
+  have _ := @MarkedConstituent.pos_pred_len_mem_of_loopArc_eq_some.{0}
   have _ := @MarkedConstituent.len_le_of_loopArc_eq_some.{0}
   have _ := @TermConstituent.exists_mem_arcGap_of_mem_gap.{0}
   have _ := @CyclicArc.arcGap_eq_empty_or.{0}
+  have _ := @CyclicArc.pos_len_gapAfter
   have _ := @CyclicArc.card_arcGap_lt.{0}
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
   -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step

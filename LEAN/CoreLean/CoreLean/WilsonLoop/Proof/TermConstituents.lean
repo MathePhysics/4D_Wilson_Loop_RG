@@ -59,8 +59,9 @@ arcs of tied constituents on one loop (`Core/CyclicArcHull.lean`).
   applies to it.
 * The properties (a)–(c) of the pieces and the added arcs listed at `ArcMergeData`:
   (a) `MarkedConstituent.occupied_subset_pieces`: the pieces of a marked polymer contain the places
-  occupied by its groups; `MarkedConstituent.start_mem_and_pos_pred_len_mem_of_loopArc_eq_some`:
-  its arc begins and ends at occupied places ([WL] `lem:group-covering`(i));
+  occupied by its groups; `MarkedConstituent.start_mem_of_loopArc_eq_some`,
+  `MarkedConstituent.pos_pred_len_mem_of_loopArc_eq_some`: its arc begins and ends at occupied
+  places ([WL] `lem:group-covering`(i));
   (b) `TermConstituent.exists_mem_arcGap_of_mem_gap`, `CyclicArc.arcGap_eq_empty_or`: an added
   arc is the gap between an arc of each of the two constituents, from the end of the one to the
   start of the other on their common loop;
@@ -71,9 +72,11 @@ arcs of tied constituents on one loop (`Core/CyclicArcHull.lean`).
 
 * **The ties at equal lengths are broken deterministically.**  [WL] breaks them by the ends
   supplied by a cube boundary and averages the remaining choices with equal weights; here the arc
-  of least start is taken (`CyclicArc.hull`, `CyclicArc.shorterGap`).  Every statement on the rule
-  holds for this choice, and nothing later uses a lattice symmetry of the grouping (the flat
-  values, [WL] `lem:flat-values`, are compared on the densities).
+  of least start is taken (`CyclicArc.hull`, `CyclicArc.shorterGap`).  The choice depends only on
+  the two arcs of a tied pair, resp. on the places occupied by a marked polymer, so the groups of a
+  union of compatible groups are those groups ([WL] `prop:regrouping`); and the weight `1` on one
+  choice has sum one, which is all [WL] uses of the weights.  The cube-boundary preference is used
+  by no later proof.
 * **The fine bonds in a component.**  A fine bond of a loop is in a component `Y` if the cube of
   `π_k` containing the initial site of the positive bond carrying it lies in `Y`: the reading of the
   expansion of the words at the step, whose tensors act on these transports.  [WL]'s bonds "in `Y`"
@@ -318,14 +321,18 @@ theorem pieces_eq_of_loopArc_eq_some {I : Σ c, CyclicArc (γ c).length} (h : M.
     M.pieces = CyclicArc.places I :=
   CyclicArc.hullPlaces_of_loopHull_eq_some h
 
-/-- **The arc of a marked polymer begins and ends at occupied places** ([WL]
-`lem:group-covering`(i): "if `M` lies on a loop, its piece `I_i(M)` begins and ends with such
-bonds"). -/
-theorem start_mem_and_pos_pred_len_mem_of_loopArc_eq_some {I : Σ c, CyclicArc (γ c).length}
+/-- **The arc of a marked polymer begins at an occupied place** ([WL] `lem:group-covering`(i): "if
+`M` lies on a loop, its piece `I_i(M)` begins and ends with such bonds"). -/
+theorem start_mem_of_loopArc_eq_some {I : Σ c, CyclicArc (γ c).length}
+    (h : M.loopArc = some I) : (⟨I.1, I.2.start⟩ : Σ c, Fin (γ c).length) ∈ M.occupied :=
+  CyclicArc.start_mem_of_loopHull_eq_some h
+
+/-- **The arc of a marked polymer ends at an occupied place** ([WL] `lem:group-covering`(i): "if
+`M` lies on a loop, its piece `I_i(M)` begins and ends with such bonds"). -/
+theorem pos_pred_len_mem_of_loopArc_eq_some {I : Σ c, CyclicArc (γ c).length}
     (h : M.loopArc = some I) :
-    (⟨I.1, I.2.start⟩ : Σ c, Fin (γ c).length) ∈ M.occupied ∧
-      (⟨I.1, I.2.pos (I.2.len - 1)⟩ : Σ c, Fin (γ c).length) ∈ M.occupied :=
-  CyclicArc.start_mem_and_pos_pred_len_mem_of_loopHull_eq_some h
+    (⟨I.1, I.2.pos (I.2.len - 1)⟩ : Σ c, Fin (γ c).length) ∈ M.occupied :=
+  CyclicArc.pos_pred_len_mem_of_loopHull_eq_some h
 
 /-- **The arc of a marked polymer is a shortest arc around the occupied places** ([WL]
 `def:groups-of-step`: the complement of a longest run of unoccupied bonds). -/
@@ -355,10 +362,12 @@ def pieces : TermConstituent γ hk hk' → Set (Σ c, Fin (γ c).length)
         (CyclicArc.arcGap q.2.loopArc q'.2.loopArc : Set (Σ c, Fin (γ c).length))
   | .inr M => M.pieces
 
-/-- **The arcs added between the pieces of a tied pair, one direction** ([WL] `def:groups-of-step`):
-for each pair of [WL]'s constituents tied by (i)–(v) (`TermConstituent.Tie`), the shorter arc
-between their pieces if both lie on one loop and their pieces are disjoint (`CyclicArc.arcGap`);
-for an occurrence vertex, one arc for each group of its cluster which is tied. -/
+/-- **The arcs added between the pieces of a pair, one direction** ([WL] `def:groups-of-step`):
+the shorter arc between their pieces if both lie on one loop and their pieces are disjoint
+(`CyclicArc.arcGap`).  It is used on tied pairs only (`ArcMergeData.preArcSet` tests the tie), so
+for a marked polymer and a member or another marked polymer it does not test the tie; for an
+occurrence vertex the tie is per group of its cluster, so the restriction to the tied groups is made
+here: one arc for each group which is tied. -/
 def directedGap : TermConstituent γ hk hk' → TermConstituent γ hk hk' → Set (Σ c, Fin (γ c).length)
   | .inr M, .inl (.inl W) => CyclicArc.arcGap M.loopArc W.2.loopArc
   | .inr M, .inl (.inr v) => ⋃ q ∈ v.1, ⋃ (_ : M.DomainMeetsSites q.body),
@@ -425,12 +434,22 @@ def mergeData : ArcMergeData (TermConstituent γ hk hk') (Σ c, Fin (γ c).lengt
   gap := gap Inc
   fill := traversalFill ((C.pi (k + 1) hk').side / C.M)
 
-/-- **The pieces of a marked polymer contain the places occupied by its groups** (property (a) at
-`ArcMergeData`). -/
-theorem occupied_subset_pieces_inr
-    (M : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk)) :
-    M.occupied ⊆ (mergeData (hk' := hk') Inc).pieces (.inr M) :=
-  M.occupied_subset_pieces
+@[simp]
+theorem mergeData_tied : (mergeData (hk' := hk') Inc).tied = ties Inc :=
+  rfl
+
+@[simp]
+theorem mergeData_pieces : (mergeData (hk' := hk') Inc).pieces = pieces Inc :=
+  rfl
+
+@[simp]
+theorem mergeData_gap : (mergeData (hk' := hk') Inc).gap = gap Inc :=
+  rfl
+
+@[simp]
+theorem mergeData_fill :
+    (mergeData (hk' := hk') Inc).fill = traversalFill ((C.pi (k + 1) hk').side / C.M) :=
+  rfl
 
 /-- **The added arcs are gaps between arcs of the two constituents** (property (b) at
 `ArcMergeData`): an arc added between `a` and `b` is the arc `CyclicArc.arcGap I J` of an arc `I`

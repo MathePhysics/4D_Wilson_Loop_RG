@@ -1,6 +1,8 @@
 module
 
+public import CoreLean.WilsonLoop.Core.Filling
 public import CoreLean.WilsonLoop.Core.FamilyPlaces
+public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.FinEquiv
 
 /-!
 # The shortest arc around a set of positions, and the arcs between two arcs
@@ -14,9 +16,11 @@ positions (`CoreLean.WilsonLoop.CyclicArc`), and on the places `(c, p)` of sever
 
 ## Main definitions
 
-* `CyclicArc.hull S hS`: the shortest arc around a nonempty set `S` of positions: the arc from a
-  position of `S` through the last position of `S` after it, of least length (the complement of a
-  longest gap of `S`); at equal lengths the one with the least start.
+* `CyclicArc.hull S`: the shortest arc around a set `S` of positions, at equal lengths the one
+  with the least start: the arc of `ZMod P` given by `Cubes.arcLen` and `Cubes.arcStart` (the sides
+  of the hull of a set of cubes, `Core/Filling.lean`), read in `Fin P`.  For nonempty `S` it is the
+  complement of a longest gap of `S`.
+* `CyclicArc.tail a`, `CyclicArc.dropLast a`: the arc without its first, resp. last, position.
 * `CyclicArc.gapAfter a b`: the positions after the end of `a` and before the start of `b`.
 * `CyclicArc.shorterGap a b`: the shorter of `gapAfter a b` and `gapAfter b a`, at equal lengths
   the one with the least start.
@@ -30,7 +34,9 @@ positions (`CoreLean.WilsonLoop.CyclicArc`), and on the places `(c, p)` of sever
 ## Main statements
 
 * `CyclicArc.mem_positions_iff_val_sub_lt`: a position lies in an arc iff its offset from the start
-  is less than the length.
+  is less than the length; `CyclicArc.mem_positions_iff_finEquiv_mem_arc`: the positions of an arc
+  are those of the arc `Cubes.arc` of `ZMod P` with the same start and length.
+* `CyclicArc.positions_tail`, `CyclicArc.positions_dropLast`.
 * `CyclicArc.subset_positions_hull`, `CyclicArc.start_hull_mem`,
   `CyclicArc.pos_pred_len_hull_mem`, `CyclicArc.len_hull_le`: the hull contains `S`, begins and ends
   at positions of `S`, and is a shortest arc containing `S` ([WL] `lem:arcs-around-set`(ii): "the
@@ -48,17 +54,21 @@ positions (`CoreLean.WilsonLoop.CyclicArc`), and on the places `(c, p)` of sever
 
 ## Implementation notes
 
-* **The hull is defined by its start.**  An arc which contains `S` and is not the whole sequence
-  is the complement of a run inside a gap of `S`; it is shortest when it begins at a position of
-  `S` right after a longest gap, and it then ends at the last position of `S` before that gap.  So
-  the complement of a longest gap is the arc from a position `s ∈ S` of least *covering length*
-  `1 + max_{x ∈ S} (x - s mod P)`.  If `S` is all of the sequence, every position is a start of
-  covering length `P`: the hull is the whole sequence read from the least position.
+* **One shortest arc.**  The hull is not a second definition of the shortest arc around a set of
+  a circle: it is `Cubes.arcLen` and `Cubes.arcStart` on `ZMod P`, transported by
+  `ZMod.finEquiv`.  That it begins and ends at positions of `S` follows from minimality: otherwise
+  `tail` or `dropLast` would be a shorter arc containing `S`.  The arcs of `ZMod P` live in
+  `Core/Filling.lean` (with the boxes of cubes); moving them into a file of their own, imported by
+  both, is left for a change of that file, which nearly every module of the folder imports.
 * **Ties are broken by the least start.**  [WL] breaks ties at equal lengths by the ends supplied
-  by a cube boundary and gives the remaining choices equal weights.  Here both choices are
-  deterministic: the least start among the arcs of least length.  Nothing later uses a lattice
-  symmetry of the grouping: the symmetries of the flat values ([WL] `lem:flat-values`) are proved
-  on the densities, where the insertions of the nonempty families vanish at the reference data.
+  by a cube boundary and gives the remaining choices equal weights of sum one, kept in the index
+  of the term.  Here both choices are deterministic: the least start among the arcs of least
+  length.  The choice depends only on the two arcs (`shorterGap`), resp. on the places occupied
+  by a marked polymer (`hull`): it is local to the pair or the polymer, so the groups of a union
+  of compatible groups are those groups, which is what [WL] `prop:regrouping` uses; and a weight
+  `1` on one choice has sum one, which is all that [WL] uses of the weights.  Nothing later uses
+  the cube-boundary preference, nor a lattice symmetry of the grouping (the symmetries of the
+  flat values, [WL] `lem:flat-values`, are proved on the densities).
 * Positions are `Fin P`, and `x - s` is the subtraction of `Fin P`, modulo `P`.
 
 ## References
@@ -110,109 +120,153 @@ theorem mem_positions_iff_val_sub_lt {x : Fin P} :
   rwa [pos_eq_add, add_sub_cancel_left, Fin.val_natCast,
     Nat.mod_eq_of_lt (hi.trans_le a.len_le)]
 
+/-- An arc with a position has positive length. -/
 theorem len_pos_of_mem {x : Fin P} (hx : x ∈ a.positions) : 0 < a.len :=
   (Nat.zero_le _).trans_lt (mem_positions_iff_val_sub_lt.1 hx)
 
 end Offsets
 
+/-! ### The first and the last position removed -/
+
+section TailDropLast
+
+variable (a : CyclicArc P)
+
+/-- **The arc with its first position removed**: from the second position, one shorter. -/
+def tail : CyclicArc P where
+  start := a.pos 1
+  len := a.len - 1
+  len_le := (Nat.sub_le _ _).trans a.len_le
+
+/-- **The arc with its last position removed**: from the same start, one shorter. -/
+def dropLast : CyclicArc P where
+  start := a.start
+  len := a.len - 1
+  len_le := (Nat.sub_le _ _).trans a.len_le
+
+@[simp]
+theorem len_tail : a.tail.len = a.len - 1 :=
+  rfl
+
+@[simp]
+theorem len_dropLast : a.dropLast.len = a.len - 1 :=
+  rfl
+
+/-- The `i`-th position of the tail is the `(i + 1)`-th position of the arc. -/
+theorem pos_tail (i : ℕ) : a.tail.pos i = a.pos (i + 1) := by
+  ext
+  simp only [tail, pos]
+  rw [Nat.mod_add_mod, add_assoc, add_comm 1 i]
+
+@[simp]
+theorem pos_dropLast (i : ℕ) : a.dropLast.pos i = a.pos i :=
+  rfl
+
+/-- **The positions of the tail are those of the arc but the start.** -/
+theorem positions_tail : a.tail.positions = a.positions.erase a.start := by
+  ext x
+  simp only [mem_positions, mem_erase, len_tail, pos_tail]
+  constructor
+  · rintro ⟨i, hi, rfl⟩
+    refine ⟨fun h ↦ ?_, i + 1, by omega, rfl⟩
+    have := injOn_pos (a := a) (mem_range.2 (show i + 1 < a.len by omega))
+      (mem_range.2 (show 0 < a.len by omega)) (h.trans a.pos_zero.symm)
+    omega
+  · rintro ⟨hx, i, hi, rfl⟩
+    obtain _ | i := i
+    · exact absurd a.pos_zero hx
+    · exact ⟨i, by omega, rfl⟩
+
+/-- **The positions of the arc with its last position removed** are those of the arc but the
+last one. -/
+theorem positions_dropLast : a.dropLast.positions = a.positions.erase (a.pos (a.len - 1)) := by
+  ext x
+  simp only [mem_positions, mem_erase, len_dropLast, pos_dropLast]
+  constructor
+  · rintro ⟨i, hi, rfl⟩
+    refine ⟨fun h ↦ ?_, i, by omega, rfl⟩
+    have := injOn_pos (a := a) (mem_range.2 (show i < a.len by omega))
+      (mem_range.2 (show a.len - 1 < a.len by omega)) h
+    omega
+  · rintro ⟨hx, i, hi, rfl⟩
+    exact ⟨i, by grind, rfl⟩
+
+end TailDropLast
+
 /-! ### The shortest arc around a set -/
 
 section Hull
 
+variable [NeZero P]
+
+/-- **The positions of an arc are those of the arc of `ZMod P` with the same start and length**
+(`Cubes.arc`), through `ZMod.finEquiv`. -/
+theorem mem_positions_iff_finEquiv_mem_arc {a : CyclicArc P} {x : Fin P} :
+    x ∈ a.positions ↔ ZMod.finEquiv P x ∈ Cubes.arc (ZMod.finEquiv P a.start) a.len := by
+  rw [mem_positions_iff_val_sub_lt, Cubes.mem_arc, ← map_sub, ZMod.val_finEquiv]
+
 variable (S : Finset (Fin P))
 
-/-- **The covering length of `S` from `s`**: the number of positions from `s` through the last
-position of `S` after `s`, `1 + max_{x ∈ S} (x - s mod P)`. -/
-def coverLen (s : Fin P) : ℕ :=
-  S.sup (fun x ↦ ((x - s : Fin P) : ℕ)) + 1
-
-theorem coverLen_le (s : Fin P) : coverLen S s ≤ P :=
-  Nat.succ_le_of_lt <| (Finset.sup_lt_iff s.pos).2 fun x _ ↦ (x - s).isLt
-
-theorem val_sub_lt_coverLen {x : Fin P} (hx : x ∈ S) (s : Fin P) :
-    ((x - s : Fin P) : ℕ) < coverLen S s :=
-  Nat.lt_succ_of_le (le_sup (f := fun x ↦ ((x - s : Fin P) : ℕ)) hx)
-
-variable (hS : S.Nonempty)
-
-/-- The length of the shortest arc around `S`: the least covering length from a position of
-`S`. -/
-def hullLen : ℕ :=
-  S.inf' hS (coverLen S)
-
-theorem exists_coverLen_eq_hullLen : ∃ s ∈ S, coverLen S s = hullLen S hS :=
-  let ⟨s, hs, h⟩ := S.exists_mem_eq_inf' hS (coverLen S)
-  ⟨s, hs, h.symm⟩
-
-/-- The start of the shortest arc around `S`: the least position of `S` of least covering
-length. -/
-def hullStart : Fin P :=
-  (S.filter fun s ↦ coverLen S s = hullLen S hS).min' <| by
-    obtain ⟨s, hs, h⟩ := exists_coverLen_eq_hullLen S hS
-    exact ⟨s, mem_filter.2 ⟨hs, h⟩⟩
-
-theorem hullStart_mem_filter :
-    hullStart S hS ∈ S.filter fun s ↦ coverLen S s = hullLen S hS :=
-  min'_mem _ _
-
-/-- **The shortest arc around a nonempty set of positions** ([WL] the arc `I_i(M)` of a marked
-polymer, and `I(S)` of `lem:arcs-around-set`(ii)): the arc obtained by removing a longest run of
-positions not in `S`; at equal lengths the one with the least start, and the whole sequence read
-from the least position if `S` covers it. -/
+/-- **The shortest arc around a set of positions** ([WL] the arc `I_i(M)` of a marked polymer, and
+`I(S)` of `lem:arcs-around-set`(ii)): the shortest arc of `ZMod P` which contains `S`, with the
+least start among the shortest ones (`Cubes.arcLen`, `Cubes.arcStart`, the arcs of the hull of a
+set of cubes), read in `Fin P`.  For nonempty `S` it begins and ends at positions of `S`
+(`start_hull_mem`, `pos_pred_len_hull_mem`): it is the complement of a longest run of positions
+not in `S`. -/
 def hull : CyclicArc P where
-  start := hullStart S hS
-  len := hullLen S hS
-  len_le := (S.inf'_le _ hS.choose_spec).trans (coverLen_le S _)
+  start := (ZMod.finEquiv P).symm (Cubes.arcStart (S.map (ZMod.finEquiv P).toEquiv.toEmbedding))
+  len := Cubes.arcLen (S.map (ZMod.finEquiv P).toEquiv.toEmbedding)
+  len_le := Cubes.arcLen_le (a := 0) (by rw [Cubes.arc_full]; exact subset_univ _)
 
 @[simp]
-theorem start_hull : (hull S hS).start = hullStart S hS :=
+theorem len_hull : (hull S).len = Cubes.arcLen (S.map (ZMod.finEquiv P).toEquiv.toEmbedding) :=
   rfl
 
+/-- The start of the hull is that of the hull of the residues. -/
 @[simp]
-theorem len_hull : (hull S hS).len = hullLen S hS :=
-  rfl
+theorem finEquiv_start_hull :
+    ZMod.finEquiv P (hull S).start = Cubes.arcStart (S.map (ZMod.finEquiv P).toEquiv.toEmbedding) :=
+  RingEquiv.apply_symm_apply _ _
 
-theorem coverLen_hullStart : coverLen S (hullStart S hS) = hullLen S hS :=
-  (mem_filter.1 (hullStart_mem_filter S hS)).2
+/-- **The hull contains `S`.** -/
+theorem subset_positions_hull : S ⊆ (hull S).positions := fun x hx ↦
+  mem_positions_iff_finEquiv_mem_arc.2 <| by
+    rw [finEquiv_start_hull]
+    exact Cubes.subset_arc_arcStart _ (mem_map_of_mem _ hx)
 
 variable {S}
 
-/-- **The hull begins at a position of `S`.** -/
-theorem start_hull_mem : (hull S hS).start ∈ S :=
-  (mem_filter.1 (hullStart_mem_filter S hS)).1
-
-/-- **The hull contains `S`.** -/
-theorem subset_positions_hull : S ⊆ (hull S hS).positions := fun x hx ↦
-  mem_positions_iff_val_sub_lt.2 <| by
-    simpa [coverLen_hullStart] using val_sub_lt_coverLen S hx (hullStart S hS)
-
-theorem len_hull_pos : 0 < (hull S hS).len := by
-  rw [len_hull, ← coverLen_hullStart]
-  exact Nat.succ_pos _
-
-/-- **The hull ends at a position of `S`.** -/
-theorem pos_pred_len_hull_mem : (hull S hS).pos ((hull S hS).len - 1) ∈ S := by
-  obtain ⟨x, hx, hmax⟩ := S.exists_mem_eq_sup hS fun x ↦ ((x - hullStart S hS : Fin P) : ℕ)
-  have h : (hull S hS).len - 1 = ((x - (hull S hS).start : Fin P) : ℕ) := by
-    rw [len_hull, ← coverLen_hullStart, coverLen, hmax, start_hull, Nat.add_sub_cancel]
-  rw [h, pos_val_sub_start]
-  exact hx
-
 /-- **The hull is a shortest arc containing `S`** ([WL] `lem:arcs-around-set`(ii)): an arc which
-contains `S` has at least as many positions.  The arc from the first position of `S` along `a`
-contains `S` and is not longer than `a`. -/
-theorem len_hull_le {a : CyclicArc P} (hSa : S ⊆ a.positions) : (hull S hS).len ≤ a.len := by
-  have : NeZero P := ⟨a.start.pos.ne'⟩
-  obtain ⟨s, hs, hmin⟩ := S.exists_min_image (fun x ↦ ((x - a.start : Fin P) : ℕ)) hS
-  have hcov : coverLen S s ≤ a.len := by
-    have hlen := len_pos_of_mem (hSa hs)
-    refine Nat.succ_le_of_lt (lt_of_le_of_lt (Finset.sup_le fun x hx ↦ ?_)
-      (Nat.sub_lt hlen one_pos))
-    have hx' := mem_positions_iff_val_sub_lt.1 (hSa hx)
-    have hle : s - a.start ≤ x - a.start := Fin.le_iff_val_le_val.2 (hmin x hx)
-    rw [← sub_sub_sub_cancel_right x s a.start, (Fin.coe_sub_iff_le).2 hle]
-    omega
-  exact (S.inf'_le _ hs).trans hcov
+contains `S` has at least as many positions. -/
+theorem len_hull_le {a : CyclicArc P} (hSa : S ⊆ a.positions) : (hull S).len ≤ a.len :=
+  Cubes.arcLen_le (a := ZMod.finEquiv P a.start) fun z hz ↦ by
+    obtain ⟨x, hx, rfl⟩ := mem_map.1 hz
+    exact mem_positions_iff_finEquiv_mem_arc.1 (hSa hx)
+
+theorem len_hull_pos (hS : S.Nonempty) : 0 < (hull S).len :=
+  len_pos_of_mem (subset_positions_hull S hS.choose_spec)
+
+/-- **The hull of a nonempty set begins at a position of the set**: otherwise its tail would be a
+shorter arc containing the set. -/
+theorem start_hull_mem (hS : S.Nonempty) : (hull S).start ∈ S := by
+  by_contra h
+  have hle := len_hull_le (a := (hull S).tail) fun x hx ↦ by
+    rw [positions_tail]
+    exact mem_erase.2 ⟨fun e ↦ h (e ▸ hx), subset_positions_hull S hx⟩
+  have := len_hull_pos hS
+  rw [len_tail] at hle
+  omega
+
+/-- **The hull of a nonempty set ends at a position of the set**: otherwise the hull with its last
+position removed would be a shorter arc containing the set. -/
+theorem pos_pred_len_hull_mem (hS : S.Nonempty) : (hull S).pos ((hull S).len - 1) ∈ S := by
+  by_contra h
+  have hle := len_hull_le (a := (hull S).dropLast) fun x hx ↦ by
+    rw [positions_dropLast]
+    exact mem_erase.2 ⟨fun e ↦ h (e ▸ hx), subset_positions_hull S hx⟩
+  have := len_hull_pos hS
+  rw [len_dropLast] at hle
+  omega
 
 end Hull
 
@@ -348,9 +402,8 @@ nonempty and lies on one sequence `c`, the shortest arc of `c` around it (`Cycli
 otherwise `none`. -/
 def loopHull (S : Set (Σ c, Fin (P c))) : Option (Σ c, CyclicArc (P c)) :=
   if h : ∃ c, (∃ i, ⟨c, i⟩ ∈ S) ∧ ∀ p ∈ S, p.1 = c then
-    some ⟨h.choose, hull (univ.filter fun i ↦ ⟨h.choose, i⟩ ∈ S) <| by
-      obtain ⟨i, hi⟩ := h.choose_spec.1
-      exact ⟨i, by simpa using hi⟩⟩
+    haveI : NeZero (P h.choose) := ⟨h.choose_spec.1.choose.pos.ne'⟩
+    some ⟨h.choose, hull (univ.filter fun i ↦ ⟨h.choose, i⟩ ∈ S)⟩
   else none
 
 variable {S : Set (Σ c, Fin (P c))} {I : Σ c, CyclicArc (P c)}
@@ -361,43 +414,54 @@ theorem isSome_loopHull_iff :
   split_ifs with h <;> simp [h]
 
 open Classical in
-/-- The data of the arc of a set on one sequence: `S` lies on its sequence, and its positions
-there are those of `S`. -/
-theorem exists_of_loopHull_eq_some (h : loopHull S = some I) :
-    (∀ p ∈ S, p.1 = I.1) ∧ ∃ hS : (univ.filter fun i ↦ (⟨I.1, i⟩ : Σ c, Fin (P c)) ∈ S).Nonempty,
-      I.2 = hull _ hS := by
+/-- **The arc of a set on one sequence is the hull of its positions there**: `S` lies on the
+sequence of the arc, and has a position there. -/
+theorem fst_eq_and_eq_hull_of_loopHull_eq_some (h : loopHull S = some I) :
+    (∀ p ∈ S, p.1 = I.1) ∧ ∃ _ : NeZero (P I.1),
+      (univ.filter fun i ↦ (⟨I.1, i⟩ : Σ c, Fin (P c)) ∈ S).Nonempty ∧
+        I.2 = hull (univ.filter fun i ↦ (⟨I.1, i⟩ : Σ c, Fin (P c)) ∈ S) := by
   unfold loopHull at h
   split_ifs at h with hc
   obtain rfl := Option.some_injective _ h
-  exact ⟨hc.choose_spec.2, _, rfl⟩
+  obtain ⟨i, hi⟩ := hc.choose_spec.1
+  exact ⟨hc.choose_spec.2, _, ⟨i, by simpa using hi⟩, rfl⟩
 
 /-- **A set on one sequence lies in its arc.** -/
 theorem subset_places_of_loopHull_eq_some (h : loopHull S = some I) : S ⊆ CyclicArc.places I := by
   rcases I with ⟨c, a⟩
-  obtain ⟨hfst, hS, hI⟩ := exists_of_loopHull_eq_some h
-  dsimp only at hfst hS hI
+  obtain ⟨hfst, _, -, hI⟩ := fst_eq_and_eq_hull_of_loopHull_eq_some h
+  dsimp only at hfst hI
   rw [hI]
   rintro ⟨c', i⟩ hp
   obtain rfl : c' = c := hfst _ hp
-  exact mem_places_mk.2 (subset_positions_hull hS (by simpa using hp))
+  exact mem_places_mk.2 (subset_positions_hull _ (by simpa using hp))
 
-/-- **The arc of a set on one sequence begins and ends at places of the set** ([WL]
+/-- **The arc of a set on one sequence begins at a place of the set** ([WL]
 `lem:group-covering`(i): "its piece `I_i(M)` begins and ends with such bonds"). -/
-theorem start_mem_and_pos_pred_len_mem_of_loopHull_eq_some (h : loopHull S = some I) :
-    (⟨I.1, I.2.start⟩ : Σ c, Fin (P c)) ∈ S ∧
-      (⟨I.1, I.2.pos (I.2.len - 1)⟩ : Σ c, Fin (P c)) ∈ S := by
+theorem start_mem_of_loopHull_eq_some (h : loopHull S = some I) :
+    (⟨I.1, I.2.start⟩ : Σ c, Fin (P c)) ∈ S := by
   rcases I with ⟨c, a⟩
-  obtain ⟨-, hS, hI⟩ := exists_of_loopHull_eq_some h
+  obtain ⟨-, _, hS, hI⟩ := fst_eq_and_eq_hull_of_loopHull_eq_some h
   dsimp only at hS hI ⊢
   rw [hI]
-  exact ⟨by simpa using start_hull_mem hS, by simpa using pos_pred_len_hull_mem hS⟩
+  simpa using start_hull_mem hS
+
+/-- **The arc of a set on one sequence ends at a place of the set** ([WL] `lem:group-covering`(i):
+"its piece `I_i(M)` begins and ends with such bonds"). -/
+theorem pos_pred_len_mem_of_loopHull_eq_some (h : loopHull S = some I) :
+    (⟨I.1, I.2.pos (I.2.len - 1)⟩ : Σ c, Fin (P c)) ∈ S := by
+  rcases I with ⟨c, a⟩
+  obtain ⟨-, _, hS, hI⟩ := fst_eq_and_eq_hull_of_loopHull_eq_some h
+  dsimp only at hS hI ⊢
+  rw [hI]
+  simpa using pos_pred_len_hull_mem hS
 
 /-- **The arc of a set on one sequence is a shortest arc containing it.** -/
 theorem len_le_of_loopHull_eq_some (h : loopHull S = some I) {a : CyclicArc (P I.1)}
     (hSa : S ⊆ CyclicArc.places ⟨I.1, a⟩) : I.2.len ≤ a.len := by
-  obtain ⟨-, hS, hI⟩ := exists_of_loopHull_eq_some h
+  obtain ⟨-, _, -, hI⟩ := fst_eq_and_eq_hull_of_loopHull_eq_some h
   rw [hI]
-  exact len_hull_le hS fun i hi ↦ mem_places_mk.1 (hSa (by simpa using hi))
+  exact len_hull_le fun i hi ↦ mem_places_mk.1 (hSa (by simpa using hi))
 
 /-- **The pieces of a set of places** ([WL] `def:groups-of-step`, the pieces of a marked polymer):
 its arc if it lies on one sequence (`loopHull`), the set itself otherwise. -/
@@ -516,7 +580,10 @@ variable {n : ℕ} {g : CubeGrid n} {κ : Type*} {γ : κ → List (Bond n)}
 open Classical in
 /-- **The arc of a group which lies on one loop** ([WL] `sec:dressed-loops`(a): "a group whose
 intervals lie on one loop has one interval"): its interval if it has exactly one, `none`
-otherwise. -/
+otherwise.  [WL] l.1791 says a constituent lies on a loop if all its pieces are arcs of that loop,
+and that it then has a single piece "since a group which is not a cross group has one interval";
+the two readings agree unless a cross group has two intervals on one loop, which is then treated
+as not lying on a loop (no arc is added for it). -/
 def loopArc (W : InsertionGroup g γ) : Option (Σ c, CyclicArc (γ c).length) :=
   if h : W.intervals.card = 1 then some (card_eq_one.1 h).choose else none
 
