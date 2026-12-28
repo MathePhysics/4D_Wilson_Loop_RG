@@ -24,7 +24,8 @@ bounds `𝔄'` by `lem:product` "applied to the exponentials in turn".
 * `isLogMoveField_movedFormOn`: for small fields the canonical field is a field of the move.
 * `IsLogMoveField.zero_left`: a field of the move is also that of a formation over its pair by the
   zero field.  This is the restriction of a pair to a finer scale, a move by zero.
-* `IsLogMoveField.mono`, `IsLogMoveField.gauge`: smaller domains and `G`-transforms.
+* `IsLogMoveField.mono`, `IsLogMoveField.gauge`: smaller domains and `G`-transforms
+  (`AdF1_movedForm`: the form of the product is covariant).
 * `analyticAt_movedForm`, `movedForm_mem_lie`: the form of the product is holomorphic in the two
   fields, and has its values in `𝔤` if they have.
 
@@ -176,6 +177,14 @@ theorem AdF1_zero (u : Site n → GLN) : AdF1 u (0 : Form1 N n) = 0 := by
   funext μ x
   simp [AdF1, Ad]
 
+omit [NeZero n] in
+/-- The form of the product is covariant under the gauge transformations. -/
+theorem AdF1_movedForm (u : Site n → GLN) (A B : Form1 N n) :
+    AdF1 u (movedForm a A B) = movedForm a (AdF1 u A) (AdF1 u B) := by
+  have hs (c : ℂ) (w : GLN) (B : Mat) : c • Ad w B = Ad w (c • B) := by simp [Ad]
+  funext μ x
+  simp only [AdF1, movedForm_apply, hs, ← Ad_psi]
+
 namespace IsLogMoveField
 
 /-- The condition passes to smaller domains. -/
@@ -199,7 +208,7 @@ theorem gauge (h : IsLogMoveField a X A 𝔄 𝔄') (u : Site n → GLN) :
   refine ⟨fun b hb ↦ ?_, fun b hb ↦ ?_⟩
   · simp only [AdF1, hs, ← expU_conj, h.product b hb]
     group
-  · simp only [AdF1, movedForm_apply, hs, ← Ad_psi, h.eq_movedForm b hb]
+  · rw [← AdF1_movedForm, AdF1, AdF1, h.eq_movedForm b hb]
 
 end IsLogMoveField
 
