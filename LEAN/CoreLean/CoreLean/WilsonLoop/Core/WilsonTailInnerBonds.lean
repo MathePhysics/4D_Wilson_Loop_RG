@@ -133,7 +133,7 @@ theorem mem_layerBonds_labelSeqOn_bodyDomain {i : ℕ} {hi : i ≤ C.k}
     {c : Fin 4 × Site (C.cellNum i)} (hc : c ∈ (D).layerBonds i hi)
     (h : c ∈ ℓ.toDomainSeq.layerBonds i hi) : c ∈ (B).layerBonds i hi := by
   have hsub : (D).Ω i ⊆ (B).Ω i :=
-    inter_subset_inter Subset.rfl (minimalSeq_Ω_mono unionSites_subset_bodyDomain i)
+    DomainSeq.localisedSeq_Ω_mono (fun _ ↦ Subset.rfl) unionSites_subset_bodyDomain i
   obtain ⟨-, hl, hr⟩ := ℓ.toDomainSeq.mem_layerBonds.1 h
   exact (B).mem_layerBonds.2 ⟨((D).mem_layerBonds.1 hc).1.imp (@hsub _) (@hsub _),
     fun h ↦ hl (DomainSeq.localisedSeq_Ω_subset _ h),

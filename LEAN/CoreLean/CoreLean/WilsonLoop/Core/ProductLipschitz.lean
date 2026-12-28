@@ -124,15 +124,17 @@ theorem norm_psi_sub_psi_sub_sub_le (hX : ‖X‖ ≤ 1 / 8) (hY : ‖Y‖ ≤ 1
     have := norm_sub_le (psi w.1 w.2) w.1
     simp only [Φ]
     linarith
-  have k₁ := Complex.norm_sub_le_of_forall_apply_eq_zero (f := Φ) (a := 0) (b := 0) (R := 1 / 8)
-    (r := 1 / 8) (s := 1 / 4) (B := 2) (by norm_num) (by rwa [← hr]) (by rwa [← hr])
+  have k₁ := Complex.norm_sub_le_mul_norm_sub_snd_mul_norm_sub_fst
+    (f := Φ) (a := 0) (b := 0) (R := 1 / 8) (r := 1 / 8) (s := 1 / 4) (B := 2)
+    (by norm_num) (by rwa [← hr]) (by rwa [← hr])
     (fun Z hZ ↦ by
       rw [← hr, mem_ball_zero_iff] at hZ
       simp [Φ, psi_zero_right hZ])
     (mem_closedBall_zero_iff.2 hX) (mem_closedBall_zero_iff.2 hX')
     (mem_ball_zero_iff.2 (hY'.trans_lt (by norm_num)))
-  have k₂ := Complex.norm_sub_le_of_forall_apply_eq_zero (f := Φ ∘ Prod.swap) (a := 0) (b := 0)
-    (R := 1 / 8) (r := 1 / 8) (s := 1 / 4) (B := 2) (by norm_num)
+  have k₂ := Complex.norm_sub_le_mul_norm_sub_snd_mul_norm_sub_fst
+    (f := Φ ∘ Prod.swap) (a := 0) (b := 0) (R := 1 / 8)
+    (r := 1 / 8) (s := 1 / 4) (B := 2) (by norm_num)
     (by
       rw [← hr]
       exact hd.comp (differentiable_snd.prodMk differentiable_fst).differentiableOn

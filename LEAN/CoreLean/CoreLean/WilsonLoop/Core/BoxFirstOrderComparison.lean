@@ -288,13 +288,16 @@ theorem HasSupportMovedMinimiser.exists_norm_action_expMul_sub_fderiv_le
   -- the constant of the second order, and the smallness of `ε`
   set C₁ := 262162 * b ^ 2 + 4 * b * K.B₃ with hC₁
   have hC₁₀ : 0 ≤ C₁ := by positivity
-  have ev (c : ℝ) {x : ℝ} (hx : 0 < x) := eventually_const_mul_le_nhdsGT_zero c hx
   obtain ⟨ε₀, hε₀, h₁, h₂, h₄, h₅, h₆, h₇, h₈⟩ :=
     ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <|
-      (ev 1 hc₁).and <| (ev Cr ha₁).and <|
-      (ev Kd.Cd' ha₁).and <| (ev b (by norm_num : (0 : ℝ) < 1 / 1024)).and <|
-      (ev (Real.sqrt N * K.B₃) (by norm_num : (0 : ℝ) < 1 / 512)).and <|
-      (ev K.B₃ one_pos).and (ev 1 (by norm_num : (0 : ℝ) < 1 / 4))).exists
+      (eventually_const_mul_le_nhdsGT_zero 1 hc₁).and <|
+      (eventually_const_mul_le_nhdsGT_zero Cr ha₁).and <|
+      (eventually_const_mul_le_nhdsGT_zero Kd.Cd' ha₁).and <|
+      (eventually_const_mul_le_nhdsGT_zero b (by norm_num : (0 : ℝ) < 1 / 1024)).and <|
+      (eventually_const_mul_le_nhdsGT_zero (Real.sqrt N * K.B₃)
+        (by norm_num : (0 : ℝ) < 1 / 512)).and <|
+      (eventually_const_mul_le_nhdsGT_zero K.B₃ one_pos).and
+      (eventually_const_mul_le_nhdsGT_zero 1 (by norm_num : (0 : ℝ) < 1 / 4))).exists
   refine ⟨ε₀, Cr, C₁, hε₀, by linarith, hC₁₀, ?_⟩
   intro C hL 𝔫 h𝔫 n ℓ P X hX ε hε hεε₀ V U hV hU β s hs₁ hsε hβ
   have mono {c x : ℝ} (hc : 0 ≤ c) (h : c * ε₀ ≤ x) : c * ε ≤ x :=

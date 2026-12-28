@@ -21,7 +21,7 @@ field of `𝐇₂`.
 * `Label.AreSmallOld.exists_norm_mul_inv_gauge_sub_one_le`: `eq:box-first-gauge`.
 * `Label.AreSmallOld.exists_referenceData_eq_gauge_complexAverages`: the reference data are the
   transform by `u₀[𝐔]` of the averages of the first configuration.
-* `Label.AreSmallOld.exists_isFirstConfigNearBoxes_of_le`,
+* `Label.AreSmallOld.exists_isFirstConfigNearBoxes_sharp`,
   `Label.AreSmallOld.exists_isFirstConfigNearBoxes`: the first configuration of
   `prop:first-configuration` is near the trivial configuration in the boxes.
 
@@ -334,7 +334,7 @@ numbers `KMς` for the transformation `P`, `Kς` for the form `𝔞` and `ϑ` fo
 The numbers of the minimisers are those of the radius `r` of the logarithm: `𝔫.cubeTest.r = r`
 holds for stage numbers which use minimiser constants of this radius
 (`HistoryTests.UsesMinimiserConstants.r_eq`). -/
-theorem exists_isFirstConfigNearBoxes_of_le {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
+theorem exists_isFirstConfigNearBoxes_sharp {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     (L : ℕ) : ∃ a > (0 : ℝ), ∀ {K₁ : ℝ}, 1 ≤ K₁ →
     ∃ c > (0 : ℝ), ∃ K ≥ (1 : ℝ), ∀ {C : CubeSystem}, C.L = L → 2 ≤ C.mT → ∀ {n : ℕ}
       {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
@@ -448,7 +448,7 @@ theorem exists_isFirstConfigNearBoxes_of_le {r : ℝ} (hr : G.IsLogRadius r) (hG
       hXY b hb
 
 /-- **The first configuration near the boxes, with one number** `KMς` for the three bounds of
-`exists_isFirstConfigNearBoxes_of_le`, as the constraint field of the second field needs it
+`exists_isFirstConfigNearBoxes_sharp`, as the constraint field of the second field needs it
 (`eq:second-constraint`). -/
 theorem exists_isFirstConfigNearBoxes {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     (L : ℕ) : ∃ a > (0 : ℝ), ∀ {K₁ : ℝ}, 1 ≤ K₁ →
@@ -476,7 +476,7 @@ theorem exists_isFirstConfigNearBoxes {r : ℝ} (hr : G.IsLogRadius r) (hG : G.L
       h𝒳.IsFirstConfigNearBoxes hL 𝔫.toBoundaryParams Y W₀
         (h𝒳.firstConfig 𝔫.toBoundaryParams hL Wp ((C.pi n ℓ.ord_le).unionSites Y) Z A)
         ((9 / 4) ^ 2) (K * (C.M * ς)) (K * (C.M * ς)) (K * (C.M * ς)) := by
-  obtain ⟨a, ha, h⟩ := exists_isFirstConfigNearBoxes_of_le (G := G) hr hG L
+  obtain ⟨a, ha, h⟩ := exists_isFirstConfigNearBoxes_sharp (G := G) hr hG L
   refine ⟨a, ha, fun {K₁} hK₁ ↦ ?_⟩
   obtain ⟨c, hc, K, hK, h⟩ := h hK₁
   refine ⟨c, hc, K, hK, ?_⟩

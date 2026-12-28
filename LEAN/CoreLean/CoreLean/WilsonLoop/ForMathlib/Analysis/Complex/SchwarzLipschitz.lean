@@ -23,9 +23,11 @@ namespace Complex
 variable {E E' F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup E']
   [NormedSpace ℂ E'] [NormedAddCommGroup F] [NormedSpace ℂ F]
 
-/-- **A bounded holomorphic function of two variables which vanishes for `y = b`** is Lipschitz in
-the first variable on a smaller ball, with a constant which is proportional to `‖y - b‖`. -/
-theorem norm_sub_le_of_forall_apply_eq_zero {f : E × E' → F} {a : E} {b : E'} {R r s B : ℝ}
+/-- **Lipschitz bound in the first variable.** If `f` is holomorphic, bounded by `B` and vanishes
+for `y = b`, then `x ↦ f (x, y)` is Lipschitz on the smaller closed ball with constant
+`B / (r * s) * ‖y - b‖`. -/
+theorem norm_sub_le_mul_norm_sub_snd_mul_norm_sub_fst
+    {f : E × E' → F} {a : E} {b : E'} {R r s B : ℝ}
     (hr : 0 < r) (hf : DifferentiableOn ℂ f (ball a (R + r) ×ˢ ball b s))
     (hB : ∀ w ∈ ball a (R + r) ×ˢ ball b s, ‖f w‖ ≤ B)
     (h0 : ∀ x ∈ ball a (R + r), f (x, b) = 0) {x x' : E} {y : E'} (hx : x ∈ closedBall a R)

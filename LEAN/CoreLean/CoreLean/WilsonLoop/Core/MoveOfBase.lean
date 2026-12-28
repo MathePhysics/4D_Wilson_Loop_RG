@@ -78,7 +78,8 @@ omit [NeZero N] in
 /-- **The size of the form of a move of a base** (Core `lem:first-frame-admissible`(ii)):
 `N(A'; x) ≤ 5 (s + τ₀)` at the sites `x` of `Y'` with `N(𝔶; x) ≤ s`, if `s + τ₀ ≤ 1/16`.  The Core
 has the constant `16`; the constant `5 = 1 + 64/16` comes from `C_Ψ = 64` and the bound `1/16`. -/
-theorem unitNorm_movedForm_le (h : IsBaseRep 𝔖 hG βd τ₀ (V.extend 1).toConfig A W)
+theorem unitNorm_movedForm_le_five_mul
+    (h : IsBaseRep 𝔖 hG βd τ₀ (V.extend 1).toConfig A W)
     {x : Site S.size} (hx : x ∈ 𝔖.Y) (hs : s + τ₀ ≤ 1 / 16)
     (hy : unitNorm (V.extend 1).toConfig y (𝔖.D.spacingAt x) x ≤ s) :
     unitNorm (V.extend 1).toConfig (movedForm (S.spacing 0) y A) (𝔖.D.spacingAt x) x ≤
@@ -87,7 +88,7 @@ theorem unitNorm_movedForm_le (h : IsBaseRep 𝔖 hG βd τ₀ (V.extend 1).toCo
   have hA := h.unitNorm_le x hx
   have n₁ := unitNorm_nonneg (U := (V.extend 1).toConfig) (c := y) (x := x) ha
   have n₂ := unitNorm_nonneg (U := (V.extend 1).toConfig) (c := A) (x := x) ha
-  refine (unitNorm_movedForm_le_of_le (s := 1 / 16) (a := 𝔖.D.spacingAt x)
+  refine (unitNorm_movedForm_le_sharp (s := 1 / 16) (a := 𝔖.D.spacingAt x)
     (V.extend 1).isGField_toConfig (S.spacing_monotone (Nat.zero_le _)) (by norm_num) (by linarith)
       (by linarith)).trans ?_
   linarith
@@ -112,7 +113,7 @@ theorem movedForm_isMove (h : IsBaseRep 𝔖 hG βd τ₀ (V.extend 1).toConfig 
     ((hy x hx).trans (by linarith)) μ
   exact ⟨fun μ ↦ (key μ).1, fun μ ↦ (key μ).2 (hyc (μ, x)
     (mem_bondsIn.2 ⟨𝔖.Y_subset_X hx, 𝔖.add_unit_mem_X hx μ⟩)),
-      h.unitNorm_movedForm_le hx hs (hy x hx)⟩
+      h.unitNorm_movedForm_le_five_mul hx hs (hy x hx)⟩
 
 /-! ### The second entry -/
 

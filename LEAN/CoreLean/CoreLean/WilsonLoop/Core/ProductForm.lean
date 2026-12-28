@@ -27,7 +27,7 @@ most `m` at the sites `p` between `x` and `z`:
 * `norm_transport_sub_le`, `mul_norm_transport_sub_le`: a field changes by at most
   `m (|z - x|₁ a₀ / a)` along a shortest path; `norm_transport_sub_le_of_mem` asks for the bound at
   the bonds of a set `X` which contains the path.
-* `unitNorm_movedForm_le_of_le`: `N(𝔷; x) ≤ (1 + 64 s)(N(𝐀; x) + N(A'; x))` for norms at most
+* `unitNorm_movedForm_le_sharp`: `N(𝔷; x) ≤ (1 + 64 s)(N(𝐀; x) + N(A'; x))` for norms at most
   `s ≤ 1/8`; `unitNorm_movedForm_le` is the case of the norms at most `1/512`, with the constant 2.
 * `sq_mul_gradIncrement_movedForm_le`: the increments of the first differences of `𝔷` are at most 20
   times those of `𝐀` and `A'`, up to `7680 m² (|z - x|₁ a₀ / a)`.
@@ -171,7 +171,7 @@ theorem mul_norm_transport_sub_le (hU : IsGField G U) (ha : 0 < a) {γ : List (B
 
 /-- **The norm of the form of a product, up to the size `1/8`** (`lem:product` in the unit `a`):
 `N(𝔷; x) ≤ (1 + 64 s)(N(𝐀; x) + N(A'; x))` if both norms are at most `s ≤ 1/8`. -/
-theorem unitNorm_movedForm_le_of_le (hU : IsGField G U) (ha : S.spacing 0 ≤ a) {s : ℝ}
+theorem unitNorm_movedForm_le_sharp (hU : IsGField G U) (ha : S.spacing 0 ≤ a) {s : ℝ}
     (hs : s ≤ 1 / 8) (h : unitNorm U A a x ≤ s) (h' : unitNorm U A' a x ≤ s) :
     unitNorm U (movedForm (S.spacing 0) A A') a x ≤
       (1 + 64 * s) * (unitNorm U A a x + unitNorm U A' a x) := by
@@ -225,7 +225,7 @@ theorem unitNorm_movedForm_le (hU : IsGField G U) (ha : S.spacing 0 ≤ a)
     unitNorm U (movedForm (S.spacing 0) A A') a x ≤
       2 * (unitNorm U A a x + unitNorm U A' a x) := by
   have h₀ := (S.spacing_pos 0).le.trans ha
-  refine (unitNorm_movedForm_le_of_le hU ha (by norm_num) h h').trans
+  refine (unitNorm_movedForm_le_sharp hU ha (by norm_num) h h').trans
     (mul_le_mul_of_nonneg_right (by norm_num)
       (add_nonneg (unitNorm_nonneg h₀) (unitNorm_nonneg h₀)))
 

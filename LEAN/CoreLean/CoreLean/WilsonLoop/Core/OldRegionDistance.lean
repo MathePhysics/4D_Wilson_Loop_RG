@@ -15,6 +15,10 @@ distance of two points of the blocks of a bond or of a plaquette of a scale of a
 
 * `CoreLean.WilsonLoop.Label.mem_oldNbhd_succ_of_dinf_le`: the distance `M R_{j+1} a_{j+1}`.
 * `CoreLean.WilsonLoop.Label.mem_oldNbhd_succ_of_dinf_le_two_mul`: the distance `2 a_{j+1}`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.mem_oldNbhd_succ_of_dinf_le_one` gives the inclusion
+  at distance one lattice step from `W_h^{∼k}`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.mem_oldNbhd_two_of_dinf_le` gives the inclusion
+  at distance `2 a_h` from `W_h^{∼1}`.
 
 ## References
 
@@ -50,8 +54,8 @@ theorem mem_oldNbhd_succ_of_dinf_le_two_mul (hj : j < n) (hx : x ∈ ℓ.oldNbhd
 
 namespace IsSmallOld
 
-/-- A site within one lattice step of `W_h^{∼k}` lies in `W_h^{∼(k+1)}` (Core, the proof of
-`lem:old-region-configuration`). -/
+/-- **The sites within one lattice step of `W_h^{∼k}` lie in `W_h^{∼(k+1)}`**
+(Core, the proof of `lem:old-region-configuration`). -/
 theorem mem_oldNbhd_succ_of_dinf_le_one {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
     (hX : ℓ.IsSmallOld P.toOperationParams X) {k : ℕ} {x y : Site C.size}
     (hx : x ∈ ℓ.oldNbhd X (P.oldOrder n) k) (hxy : Blocks.dinf x y ≤ 1) :

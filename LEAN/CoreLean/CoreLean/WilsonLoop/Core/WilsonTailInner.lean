@@ -303,7 +303,8 @@ theorem exists_norm_wilsonInner_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (
   let D := ℓ.labelSeqOn 𝔟 W
   let B := ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)
   have hZ : W ⊆ ℓ.bodyDomain X 0 := unionSites_subset_bodyDomain
-  have hΩ (i) : D.Ω i ⊆ B.Ω i := inter_subset_inter Subset.rfl (minimalSeq_Ω_mono hZ i)
+  have hΩ (i) : D.Ω i ⊆ B.Ω i :=
+    DomainSeq.localisedSeq_Ω_mono (fun _ ↦ Subset.rfl) hZ i
   have hMc := hnum.R₂_mul_M₁_le
   have fits (E : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27) : K.Fits E :=
     K.fits_of_le rfl 𝔟.heMc hMc (by norm_num) le_rfl E

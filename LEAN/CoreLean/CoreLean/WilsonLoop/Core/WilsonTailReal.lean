@@ -190,7 +190,7 @@ theorem wilsonLayer_le (x : Site C.size) :
     unfold wilsonLayer
     split
     · exact ((B).toDomSeq.mem_iff x _).1
-        (inter_subset_inter Subset.rfl (minimalSeq_Ω_mono unionSites_subset_bodyDomain _) hd)
+        (DomainSeq.localisedSeq_Ω_mono (fun _ ↦ Subset.rfl) unionSites_subset_bodyDomain _ hd)
     · exact le_rfl
   have hn : (B).Ω (n + 1) = ∅ := DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n)
   refine ⟨hb, hb.trans (DomainSeq.le_of_mem_Ω hn
