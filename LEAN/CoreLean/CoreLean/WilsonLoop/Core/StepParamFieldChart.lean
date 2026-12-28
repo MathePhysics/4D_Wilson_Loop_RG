@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CubeAction
 public import CoreLean.WilsonLoop.Core.LayerPotentials
+public import CoreLean.WilsonLoop.Core.LieCBondForm
 public import CoreLean.WilsonLoop.Core.LieFormComplex
 public import CoreLean.WilsonLoop.Core.LocalisationChartField
 public import CoreLean.WilsonLoop.Core.LocalisationFieldSMul
@@ -232,15 +233,6 @@ theorem IsStepSetting.exists_isStepMoveField_criticalSolution [ConnectedSpace G.
   have _ := @exists_isStepMoveField
   sorry
 
-omit [NeZero N] [CompactSpace G.carrier] in
-/-- The sup norm of the matrices of a family of elements of `𝔤^c` is at most that of the
-family. -/
-theorem norm_lieCSubmodule_coe_le {hG : G.LieInput} {m : ℕ} [NeZero m]
-    (B : Fin 4 × Site m → G.lieCSubmodule hG) :
-    ‖(fun μ x ↦ (B (μ, x) : Matrix (Fin N) (Fin N) ℂ) : Form1 N m)‖ ≤ ‖B‖ :=
-  pi_norm_le_iff_of_nonneg (norm_nonneg _) |>.2 fun μ ↦
-    pi_norm_le_iff_of_nonneg (norm_nonneg _) |>.2 fun x ↦ norm_le_pi_norm B (μ, x)
-
 /-- **The field of the chart of a step at the parameters one is a field of the moves** (Balaban
 Core `prop:action-fluctuation` and the proof of `lem:remainder-local`(i): at `s = 1` the field is
 `𝓗_n(𝔟)`, `𝓗_n(0) = 0` since `U_{n+1}` is critical, `thm:critical`(iii)): for constants `W` of the
@@ -341,7 +333,7 @@ theorem exists_isStepMoveField_localisationChart [ConnectedSpace G.carrier] (hG 
     (by rw [hc]; exact (min_le_left _ _).trans (min_le_left _ _)) κ₁
   have hBa : ‖(fun μ x ↦ (B (μ, x) : Matrix (Fin N) (Fin N) ℂ) : Form1 N (S.cellNum n))‖ <
       min (c * Real.exp (-(112 * κ₁))) a :=
-    (norm_lieCSubmodule_coe_le B).trans_lt (lt_min (mem_ball_zero_iff.1 hB)
+    (norm_lieCBondForm B).le.trans_lt (lt_min (mem_ball_zero_iff.1 hB)
       ((mem_ball_zero_iff.1 hB).trans_le (hc'.trans ((min_le_left _ _).trans (min_le_right _ _)))))
   beta_reduce
   rw [hat.field_one hκ A hradius (fun μ x ↦ (B (μ, x)).2) hBa, Form1.cast_smul, smul_smul,

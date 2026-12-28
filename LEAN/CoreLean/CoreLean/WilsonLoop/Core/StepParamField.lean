@@ -272,7 +272,7 @@ end Fields
 `prop:parameter-field`, `lem:step-field`, `prop:action-fluctuation` and the proof of
 `lem:remainder-local`, "The parameters"): `exists_stepParamField` for given constants `W` of the
 walks whose block exponent carries a uniform family of critical balls (`HasCriticalBalls`), in the
-settings of a step in which, for the mean rule and every selection of bonds of `T^{(n)}`, the
+settings of a step in which, for the mean rule and the selection of all bonds of `T^{(n)}`, the
 chart of the field with parameters of `W` exists on the grid of the old sequence at the background
 `U_{n+1}` (`LocalisationChart.AtBackground`).  The chart is supplied by
 `LocalisationWalkConstants.exists_supplies_and_localisationChart`; what is left is the field `H` of
@@ -305,8 +305,8 @@ theorem exists_stepParamField_of_localisationChart [NeZero N] [ConnectedSpace G.
         {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
         D.IsStepSetting hr hG a₀v a₁v B₃ (Mstar κ₁) n V ε₁ →
         MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃ → ε₁ ≤ ε₀ →
-        (∀ E : Finset (Fin 4 × Site (S.cellNum n)), ∃ (hw : W.w ≤ e)
-          (X : LocalisationChart S e (by omega) (S.grid (e + n) (by omega)) hG κ₁ E),
+        (∃ (hw : W.w ≤ e)
+          (X : LocalisationChart S e (by omega) (S.grid (e + n) (by omega)) hG κ₁ univ),
           X.toStepLocalisationGrid =
             StepLocalisationGrid.ofDomainSeq D (by omega) hw (by omega) ∧
           X.AtBackground W (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V)) →
@@ -327,7 +327,7 @@ theorem exists_stepParamField_of_localisationChart [NeZero N] [ConnectedSpace G.
   obtain ⟨ε₂', hε₂', hphi⟩ := hphi κ₁ hκ₁ e ((le_max_right _ _).trans he)
   refine ⟨min ε₁' ε₂', lt_min hε₁' hε₂',
     fun {S} hSL {he'} {R} _ {D} {n} hn {V} {ε₁} hset hold hε hchart ↦ ?_⟩
-  obtain ⟨hw, X, hX, hat⟩ := hchart univ
+  obtain ⟨hw, X, hX, hat⟩ := hchart
   -- the field of the chart on the ball `‖B'‖_∞ < c e^{-112κ₁}`
   have hκ : 0 < κ₁ := zero_lt_one.trans_le hκ₁
   have hε0 : 0 < c * Real.exp (-(112 * κ₁)) := mul_pos hc0 (Real.exp_pos _)
@@ -386,7 +386,8 @@ the bound `ε₀` which supply them are chosen in
 that block size and the one of `exists_stepParamField_of_localisationChart`, which states what is
 left: the field of the chart, in the units of the fine lattice, as a field of the moves at one,
 its locality in the moves and the bound of the action of the cubes (the three statements of
-`Core/StepParamFieldChart.lean`, of which the locality is proved and the other two are not).
+`Core/StepParamFieldChart.lean`, of which the locality and the bound of the action are proved and
+the field at one is reduced to the critical solution of `thm:critical`).
 The setting of the localisation expansion `HistoryTests.BoundaryChangeStep.IsLocalisationSetting`
 is a setting of a step of the tests without large fields, so that the general setting of a step
 does not reduce to it. -/
@@ -421,7 +422,7 @@ theorem exists_stepParamField [NeZero N] [ConnectedSpace G.carrier] (hG : G.LieI
     fun {S} hSL {he'} {R} _ {D} {n} hn {V} {ε₁} hset hold hε ↦ ?_⟩
   exact hH hSL hn (hset.mono_blockSize (le_max_right _ _)) hold (hε.trans (min_le_right _ _))
     (hX hr hSL (by omega) (hset.mono_blockSize (le_max_left _ _)) (hε.trans (min_le_left _ _))
-      (TransportRule.mean S hr hG))
+      (TransportRule.mean S hr hG) univ)
 
 end DomainSeq
 

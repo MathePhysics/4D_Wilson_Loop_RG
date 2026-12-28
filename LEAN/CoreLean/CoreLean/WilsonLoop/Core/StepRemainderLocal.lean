@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LieFormComplex
+public import CoreLean.WilsonLoop.Core.LocalisedFamilyDomains
 public import CoreLean.WilsonLoop.Core.StepGaugeFixingLocal
 public import CoreLean.WilsonLoop.Core.StepActionChangeTaylor
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegralDependsOn
@@ -118,7 +119,7 @@ The proof assembles the terms of the cubes (`exists_stepCubeTerms`) and of the g
 (`exists_stepGaugeFixing_eq_sum`): `F_Y` is minus the sum of the localised term of `Y` of the
 cubes (`ParamExp.localisedTerm`), read at the field restricted to the bonds in `Y`, and of the term
 of `Y` of the gauge fixing.  The cubes sum to `A(e^{ia₀𝓗}U_{n+1}) - A(U_{n+1})` by
-`eq:parameter-localisation` (`ParamExp.IsLocalisedFamily.sum_localisedTerm_connected`) and
+`eq:parameter-localisation` (`ParamExp.IsLocalisedFamily.sum_localisedTerm_domains`) and
 `eq:cube-partition` (`DirectAction.phiBox_sum`).
 
 The hypothesis `0 < a^v_0` is the source's: `thm:minimiser` fixes `a^v_0 > 0`, and every later use
@@ -256,13 +257,7 @@ theorem exists_sum_eq_neg_action_expMul [ConnectedSpace G.carrier] (hG : G.LieIn
         hT.isLocalisedFamily.localisedTerm_congr hr₁ (hres_ball Y hA₁) hA₁
           fun k hk s hs ↦ hT.apply_congr k Y hk _ (hres_ball Y hA₁) _ hA₁
             (fun b hb ↦ restrictBonds_apply_of_mem hb _) s hs)]
-    -- the classical decidability of `Cubes.domains` against any instance of the lemma
-    rw [show (∑ Y ∈ Cubes.domains (S.grid (e + n) (by omega)).num,
-        ParamExp.localisedTerm (wallGraph _) Yc f Y fun b ↦ LieSpace.toLieC hG (A b)) =
-        ∑ k, f k (fun b ↦ LieSpace.toLieC hG (A b)) 1 by
-      rw [Cubes.domains]
-      convert hT.isLocalisedFamily.sum_localisedTerm_connected hr₁ hT.isConn hA₁
-      exact Iff.rfl]
+    rw [hT.isLocalisedFamily.sum_localisedTerm_domains hr₁ hT.isConn hA₁]
     simp only [hT.apply_one A (hA.trans_le hρ₁)]
     rw [DirectAction.phiBox_sum univ ζ hT.sum_weight]
     congr 1
