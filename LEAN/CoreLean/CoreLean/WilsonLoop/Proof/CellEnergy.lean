@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 public import CoreLean.WilsonLoop.Core.RegularValues
 public import CoreLean.WilsonLoop.Core.SmoothPair
 public import CoreLean.WilsonLoop.Core.TwoPointMoments
-public import CoreLean.WilsonLoop.Proof.FamilyCoefficientChain
+public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
 
 /-!
 # The energy of an affine field in a cell is exponentially small — Core `lem:cell-energy`
@@ -47,7 +47,8 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   size `M`, `α₀`, `α₁`, `κ` and the number `K₉` of the coefficients with a reference length; not on
   the torus, the scale, the family, `E₀`, `β_j` or `ℓ_r`.  They do not depend on the numbers of
   `thm:minimiser` in `c` either: these enter through the germ of the minimal configurations at the
-  trivial data only, which is the same for all of them.
+  trivial data only, which is the same for all of them (`eventuallyEq_torusMovedMinimiser`,
+  `DensityConstants.eventuallyEq_familyTotal`).
 * **The step "The moments"** of the proof is `IsCellKernel.norm_pairMoment_le`
   (`Core/TwoPointMoments.lean`).
 
@@ -146,6 +147,8 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
                 Real.exp (-δe * C.cellNum (j + 1)) +
               (C.M : ℝ) ^ 10 * Real.exp (-δe * (ℓr / C.L ^ (j + 1)))) *
             C.spacing (j + 1) ^ 4 * f ^ 2 := by
+  -- the germ of the minimal configurations does not contain the numbers of `c`
+  have _ := @DensityConstants.eventuallyEq_familyTotal
   -- the step "The moments"
   have _ := @IsCellKernel.norm_pairMoment_le (V := ℂ)
   sorry

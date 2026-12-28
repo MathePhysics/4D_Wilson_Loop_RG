@@ -2438,6 +2438,7 @@ public import CoreLean.WilsonLoop.Core.TorusLatticeVectors
 public import CoreLean.WilsonLoop.Core.TorusLatticesPatches
 public import CoreLean.WilsonLoop.Core.TorusLevelFunctionalDilation
 public import CoreLean.WilsonLoop.Core.TorusMinimiserCellGauge
+public import CoreLean.WilsonLoop.Core.TorusMinimiserSetting
 public import CoreLean.WilsonLoop.Core.TorusMoment
 public import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
 public import CoreLean.WilsonLoop.Core.TorusMovedBackground
@@ -3684,6 +3685,7 @@ public import CoreLean.WilsonLoop.Proof.EnsembleDistance
 public import CoreLean.WilsonLoop.Proof.Expectation
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientChain
 public import CoreLean.WilsonLoop.Proof.FamilySum
+public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
 public import CoreLean.WilsonLoop.Proof.FirstFamilyCoefficients
 public import CoreLean.WilsonLoop.Proof.FlatHolonomy
 public import CoreLean.WilsonLoop.Proof.FlowData
