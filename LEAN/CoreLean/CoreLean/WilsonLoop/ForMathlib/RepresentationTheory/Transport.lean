@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible
 
-@[expose] public section
-
 /-!
 # Transport of a representation along a linear equivalence
 
@@ -25,6 +23,8 @@ space, for instance from `Fin n → ℂ`, on which matrices act, to the Euclidea
   identity and along a composite.
 * `Representation.Equiv.transport_toLinearEquiv`: conversely, an equivalence `φ : ρ ≃ σ`
   transports `ρ` to `σ`.
+* `Representation.isIntertwiningMap_transport_iff`: the transported maps intertwine the transported
+  representations if and only if the maps intertwine the representations.
 * `Representation.isIrreducible_transport_iff`: the transported representation is irreducible if
   and only if `ρ` is (an instance in one direction).
 
@@ -36,6 +36,8 @@ through the ring isomorphism `LinearEquiv.conjRingEquiv` of the endomorphism rin
 `PeterWeyl` (`LEAN/Libraries/PeterWeyl`, not a dependency of `CoreLean`) has the same construction
 for linear isometry equivalences, `transportRep`.
 -/
+
+@[expose] public section
 
 namespace Representation
 
@@ -89,6 +91,18 @@ theorem Equiv.transport_toLinearEquiv {σ : Representation k G W} (φ : ρ.Equiv
     ρ.transport φ.toLinearEquiv = σ := by
   ext g : 1
   exact φ.conj_apply_self g
+
+/-- **A linear map intertwines two representations if and only if the transported map intertwines
+the transported representations.** -/
+theorem isIntertwiningMap_transport_iff {V' W' : Type*} [AddCommMonoid V'] [Module k V']
+    [AddCommMonoid W'] [Module k W'] {ρ : Representation k G V} {σ : Representation k G V'}
+    (e : V ≃ₗ[k] W) (e' : V' ≃ₗ[k] W') {f : V →ₗ[k] V'} :
+    (ρ.transport e).IsIntertwiningMap (σ.transport e') (e.arrowCongr e' f) ↔
+      ρ.IsIntertwiningMap σ f := by
+  refine ⟨fun h ↦ isIntertwiningMap_iff_comp.2 fun g ↦ LinearMap.ext fun v ↦ e'.injective ?_,
+    fun h ↦ isIntertwiningMap_iff_comp.2 fun g ↦ LinearMap.ext fun w ↦ ?_⟩
+  · simpa [transport_apply_apply] using LinearMap.congr_fun (h.comp_eq g) (e v)
+  · simpa [transport_apply_apply] using congrArg e' (LinearMap.congr_fun (h.comp_eq g) (e.symm w))
 
 section Field
 
