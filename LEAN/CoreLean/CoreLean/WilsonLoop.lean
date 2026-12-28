@@ -3392,6 +3392,7 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrictB
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CellOperatorTrace
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvolution
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CompactIntertwiner
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationBlockFormInverse
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationConj
