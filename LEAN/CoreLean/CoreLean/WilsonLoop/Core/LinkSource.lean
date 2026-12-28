@@ -27,6 +27,7 @@ the distance `a(x)`; the bound of `lem:collar-flow` is the one with `m`.  The ap
 
 ## Main statements
 
+* `LocalisedSetting.unitNorm_add_unitHolder_le_linkSource`: `N(𝒜; x) + [𝒜]_β(x) ≤ S(x)`.
 * `LocalisedSetting.weightedUnitNorm_add_dataNorm_le_linkSource`: `n_𝒜(x) + e_E(x) ≤ S(x)`.
 * `LocalisedSetting.IsCollarFlow.unitNorm_le_linkSource`: `N(𝔶; x) ≤ C_fl S(x)`.
 * `LocalisedSetting.IsCollarFlow.unitNorm_add_unitHolder_le`: `eq:link-field-holder`.
@@ -96,6 +97,17 @@ theorem dataNorm_le_dataNorm_half (hδ : 0 ≤ δ) : 𝔖.dataNorm δ E x ≤ �
 
 theorem linkSource_nonneg : 0 ≤ 𝔖.linkSource δ β U A E x :=
   add_nonneg holderUnitNorm_nonneg dataNorm_nonneg
+
+/-- **The field of the move of a link at a site is at most the sum `S(x)` of the sources**:
+`N(𝒜; x) + [𝒜]_β(x) ≤ S(x)`, the term `y = x` of the supremum. -/
+theorem unitNorm_add_unitHolder_le_linkSource (hx : x ∈ 𝔖.Y) :
+    unitNorm U A (𝔖.D.spacingAt x) x + 𝔖.unitHolder β U A x ≤ 𝔖.linkSource δ β U A E x := by
+  have hx' : x ∈ 𝔖.plusSites :=
+    mem_inter.2 ⟨𝔖.Y_subset_X hx, mem_siteNbhd.2 ⟨x, hx, by simp⟩⟩
+  refine le_trans ?_ (le_add_of_nonneg_right dataNorm_nonneg)
+  refine le_trans (le_of_eq ?_) (le_csSup ((𝔖.plusSites.finite_toSet.image _).bddAbove)
+    (Set.mem_image_of_mem _ (show x ∈ {y | y ∈ 𝔖.plusSites} from hx')))
+  rw [DomainSeq.siteDist_self, mul_zero, Real.exp_zero, one_mul]
 
 /-- **The sources of `eq:flow` are at most the sum `S(x)`** (Core, the proof of
 `prop:chain-excess`, the fact (b)): `n_𝒜(x) + e_E(x) ≤ S(x)`. -/

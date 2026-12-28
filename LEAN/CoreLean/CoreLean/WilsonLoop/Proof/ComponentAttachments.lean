@@ -621,6 +621,9 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.hs_plaq_secondFrameField_sub_one_le_spacingAt
   have _ := @Label.AreSmallOld.norm_current_secondFrameField_le_spacingAt
   have _ := @Label.AreSmallOld.unitNorm_secondFrameForm_le_of_isCollarFlow
+  -- (i): the bound of 𝔞'' next to 𝒲₂, and its bonds with 𝔞'' = 0.
+  have _ := @Label.AreSmallOld.isUnitBoundAt_secondFrameForm
+  have _ := @Label.AreSmallOld.secondFrameForm_eq_zero
   -- (iii): the forms of the second entry in the frame, their numbers, and the bound of 𝐒₀.
   have _ := @Label.AreSmallOld.isFormOf_secondFrameEntry
   have _ := @Label.AreSmallOld.isOfUnitSizeOn_secondFrameEntry_of_isCollarFlow
