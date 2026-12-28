@@ -40,7 +40,7 @@ open Lattices SeqDom SequenceAverages SequenceIndex WalkBridge WalkLocal WalkFam
 variable {N L : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
   {C : CubeSystem} {H : HistoryTests C G} {e R n : ℕ} {ℓ : Label C n}
   {hk : n < C.k} {σ : ℓ.StepChoice hk} {S : H.BoundaryChangeStep e R σ}
-  {hG : G.LieInput} {κ a₀ a : ℝ} {W : LocalisationWalkConstants L} {h : ℓ.NoLargeFields}
+  {hG : G.LieInput} {κ a₀ a : ℝ} {W : LocalisationWalkConstants L}
   {D : StepLocalisationChart S hG κ}
 
 local notation "Φ" => Quad.move (S := D.T) D.U D.v
@@ -66,7 +66,7 @@ private theorem radii_pos (D : StepLocalisationChart S hG κ) (hκ : 0 < κ) :
 
 /-- Equality of the germs in Core `lem:remainder-local`, at the quadruple
 `(U,0,0,J(U))`. The radius of this comparison may depend on the step. -/
-private theorem AtBackground.eventually_solution_one (hD : D.AtBackground W h)
+private theorem AtBackground.eventually_solution_one (hD : D.AtBackground W)
     (hκ : 0 < κ) (A : CriticalBall D.T hG (Φ).U a₀ a) :
     ∀ᶠ B : Coarse in 𝓝 0, (D.solution D.cells 1 B).val =
       retainedCriticalSolution A.d (fun c ↦ rows B c.val) := by
@@ -106,19 +106,12 @@ theorem layerNorm_rows_le
     nearbyCriticalLayerNorm D.T (rows B) ≤ ‖B‖ := by
   apply Real.sSup_le _ (norm_nonneg _)
   rintro _ ⟨c, rfl⟩
-  change c.ac * ‖rows B c‖ ≤ ‖B‖
-  rw [D.full.localisationRows_apply _ _ _ _ hb, D.full.ac_eq]
-  split
-  · have hp := Lattices.sp_pos (k := D.T.k) D.T.Lpos n
-    rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hp,
-      ← mul_assoc, mul_inv_cancel₀ hp.ne', one_mul]
-    exact (norm_le_pi_norm _ _).trans (norm_le_pi_norm _ _)
-  · simp
+  exact SeqDom.ac_mul_norm_localisationRows_le_of_mem_lieC hb c
 
 /-- **Identification on the common ball** of Core `eq:parameter-step-field` and
 `thm:critical`. At parameters one the subtraction of the value at zero disappears.
 Holomorphy along the complex line through each input extends the germ comparison. -/
-theorem AtBackground.field_one (hD : D.AtBackground W h) (hn : 1 ≤ n) (hκ : 0 < κ)
+theorem AtBackground.field_one (hD : D.AtBackground W) (hκ : 0 < κ)
     (A : CriticalBall D.T hG (Φ).U a₀ a) {ε : ℝ}
     (hr : Real.exp (112 * κ) * (Real.sqrt N * ε) ≤ D.c₁₂)
     {B : Coarse} (hb : ∀ μ x, B μ x ∈ G.lieC) (hB : ‖B‖ < min ε a) :
@@ -151,7 +144,7 @@ theorem AtBackground.field_one (hD : D.AtBackground W h) (hn : 1 ≤ n) (hκ : 0
     rfl
   have hf : AnalyticOnNhd ℂ f U := by
     refine DifferentiableOn.analyticOnNhd (fun z hz ↦ ?_) ho
-    have hd := D.differentiableAt_field (s := 1) hr hn
+    have hd := D.differentiableAt_field (s := 1) hr
       (by rw [norm_one]; exact Real.one_lt_exp_iff.mpr hκ)
       (hsmall hz).1
     have hi : DifferentiableAt ℂ (fun z ↦ ((1 : (C.pi n hk.le).Idx → ℂ), i z)) z :=
@@ -175,7 +168,7 @@ theorem AtBackground.field_one (hD : D.AtBackground W h) (hn : 1 ≤ n) (hκ : 0
     have hi : Tendsto i (𝓝 0) (𝓝 0) := by simpa using i.continuous.tendsto 0
     filter_upwards [hi.eventually he] with z hz
     rw [hg_apply]
-    dsimp only [f, field]
+    dsimp only [f, LocalisationChart.field]
     rw [hz, hzero]
     simp only [Pi.zero_apply, show (fun _ : BlockFormDirichlet.retainedLayerBonds D.T Set.univ ↦
       (0 : Matrix (Fin N) (Fin N) ℂ)) = 0 from rfl, A.zero, sub_zero]

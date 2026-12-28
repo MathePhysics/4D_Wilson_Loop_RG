@@ -1467,6 +1467,7 @@ public import CoreLean.WilsonLoop.Core.LocalReference
 public import CoreLean.WilsonLoop.Core.LocalRegularTerms
 public import CoreLean.WilsonLoop.Core.Localisation
 public import CoreLean.WilsonLoop.Core.LocalisationAdmissible
+public import CoreLean.WilsonLoop.Core.LocalisationChart
 public import CoreLean.WilsonLoop.Core.LocalisationExpansion
 public import CoreLean.WilsonLoop.Core.LocalisationFamilies
 public import CoreLean.WilsonLoop.Core.LocalisationField

@@ -288,8 +288,8 @@ theorem exists_realisesBlockField [NeZero N] {r : ℝ}
       ∀ (eMc : ℕ) {C : CubeSystem} {H : HistoryTests C G} {n : ℕ} {ℓ : Label C n}
         {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ)
         {κ ε₁ : ℝ}, 1 ≤ n →
-        ∀ h : S.IsLocalisationSetting K hr hG eMc (W.criticalData ρ eMc) c κ ε₁,
-        ∀ D : StepLocalisationChart S hG κ, D.AtBackground W h.noLargeFields →
+        S.IsLocalisationSetting K hr hG eMc (W.criticalData ρ eMc) c κ ε₁ →
+        ∀ D : StepLocalisationChart S hG κ, D.AtBackground W →
           D.RealisesBlockField (min (W.c₁₂ / Real.sqrt N * Real.exp (-(112 * κ))) a₈) := by
   obtain ⟨a, ha, ball⟩ := hs K.a₀v K.a₀v_pos
   let a₈ := min a (min (Real.log 2) (K.a₁v / 16))
@@ -310,7 +310,7 @@ theorem exists_realisesBlockField [NeZero N] {r : ℝ}
   refine realisesBlockField_of_criticalBall h hn (by linarith [(le_min_iff.mp he).2]) hb
     ((min_le_right _ _).trans (min_le_left _ _)) (min_le_left _ _) hd A ?_
   intro B hB hb'
-  refine hd.field_one hn (lt_of_lt_of_le zero_lt_one h.one_le_κ₁) A
+  refine hd.field_one (lt_of_lt_of_le zero_lt_one h.one_le_κ₁) A
     (ε := W.c₁₂ / Real.sqrt N * Real.exp (-(112 * κ))) ?_
     (fun μ x ↦ G.lie_subset_lieC (hB μ x)) (hb'.trans_le (min_le_min le_rfl (min_le_left _ _)))
   rw [hd.radius, Real.exp_neg]
@@ -398,7 +398,7 @@ theorem exists_stepLocalisationField [NeZero N] [ConnectedSpace G.carrier] {r : 
     rw [LocalisationNumbers.fieldRadius, LocalisationNumbers.forMatrices_c₁₂, ← mul_assoc,
       mul_div_cancel₀ _ (Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)).ne']
     rfl
-  refine D.exists_isLocalisationField ?_ ?_ hn (zero_lt_one.trans_le hS.one_le_κ₁) hε hmove
+  refine D.exists_isLocalisationField ?_ ?_ (zero_lt_one.trans_le hS.one_le_κ₁) hε hmove
   · rw [he, LocalisationNumbers.fieldRadius, Real.exp_neg, mul_left_comm,
       mul_inv_cancel₀ (Real.exp_pos _).ne', mul_one]
     exact hc

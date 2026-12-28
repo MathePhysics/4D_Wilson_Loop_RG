@@ -186,6 +186,19 @@ theorem ac_mul_norm_localisationRows_le [NeZero N] (B : Form1 N l) (c : LBond T)
   · rw [norm_zero, mul_zero]
     positivity
 
+/-- **On `𝔤^c`-valued forms the weight of a row cancels the change of units exactly**:
+`a_c ‖𝔟(c)‖ ≤ ‖B'‖_∞`, without the cost `√N` of the projection (Core `prop:action-fluctuation`). -/
+theorem ac_mul_norm_localisationRows_le_of_mem_lieC [NeZero N] {B : Form1 N l}
+    (hB : ∀ μ x, B μ x ∈ G.lieC) (c : LBond T) :
+    c.ac * ‖T.localisationRows hG hl E B c‖ ≤ ‖B‖ := by
+  by_cases hc : c.IsLevelRow hl E
+  · rw [localisationRows_apply_of_isLevelRow B hc, RelativeAverage.piProj_self hG (hB _ _),
+      norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos c.ac_pos,
+      ← mul_assoc, mul_inv_cancel₀ c.ac_pos.ne', one_mul]
+    exact (norm_le_pi_norm _ _).trans (norm_le_pi_norm _ _)
+  · rw [localisationRows_apply_of_not_isLevelRow B hc, norm_zero, mul_zero]
+    exact norm_nonneg _
+
 /-- **The row at `c` reads the form at the bond `levelBond c` only.** -/
 theorem localisationRows_apply_congr {B B' : Form1 N l} {c : LBond T}
     (h : c.IsLevelRow hl E →

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.StepLocalisationChart
 public import CoreLean.WilsonLoop.Core.StepSettingWalks
 
 /-!
@@ -24,7 +25,7 @@ of the step is the minimiser on the torus. Apply
 the admissibility lemma after reblocking the new sequence at `M/L`
 (`DomainSeq.IsStepSetting.isWalkStep_reblock`). This ensures
 the strict size inequality even on the smallest allowed torus. The parameter grid
-continues to use `M`, by `Label.NoLargeFields.localisationGrid_eq`.
+continues to use `M`, by `Label.localisationGrid_eq`.
 
 ## References
 
@@ -140,10 +141,9 @@ The identities for `H`, `H₀` and `G̃` are those of Core `prop:parameter-field
 at precisely the quadruple of Core `lem:background-admissible`. -/
 structure StepLocalisationChart.AtBackground {e R : ℕ} {S : H.BoundaryChangeStep e R σ}
     (D : StepLocalisationChart S hG κ)
-    (W : LocalisationWalkConstants L) (h : ℓ.NoLargeFields) : Prop where
+    (W : LocalisationWalkConstants L) : Prop where
   /-- The grid `π_n` at the original block size `M`, with walks at `M_w`. -/
-  grid : ∃ hw : W.w ≤ C.eM, D.toStepLocalisationGrid =
-    h.localisationGrid σ S.hLR le_rfl hw
+  grid : ∃ hw : W.w ≤ C.eM, D.toStepLocalisationGrid = ℓ.localisationGrid σ S.hLR le_rfl hw
   /-- The chart rate `θ = δ/4`, so `δ₅ = θ/2`. -/
   rate : D.θ = W.δ / 4
   /-- The radius coefficient `c₁₂` of Core `prop:parameter-field`. -/
@@ -164,7 +164,7 @@ theorem LocalisationWalkConstants.Supplies.exists_chart [ConnectedSpace G.carrie
     {W : LocalisationWalkConstants L} (hf : W.Supplies hG) (ha : W.AdmitsBackground hG c)
     (hc : 0 < c) (hn : 1 ≤ n)
     (h : S.IsLocalisationSetting K hr hG eMc (W.data eMc) (W.threshold c K) κ ε₁) :
-    ∃ D : StepLocalisationChart S hG κ, D.AtBackground W h.noLargeFields := by
+    ∃ D : StepLocalisationChart S hG κ, D.AtBackground W := by
   let A := (ℓ.step σ S.hLR).toDomainSeq.reblock (C.eM - 1) (Nat.sub_le C.eM 1)
   let R := A.toSeqDom
   have hL := h.minimiserSetting.L_eq
@@ -174,10 +174,10 @@ theorem LocalisationWalkConstants.Supplies.exists_chart [ConnectedSpace G.carrie
   have hs : IsWalkStep L W.w 1 W.P.size.R_sf R n :=
     h.isStepSetting.isWalkStep_reblock hL hk (W.walkBlock_mul_le hblock)
   have hw : W.w ≤ C.eM - 1 := hs.mw_le_mM
-  let g := h.noLargeFields.localisationGrid σ S.hLR (Nat.sub_le C.eM 1) hw
+  let g := ℓ.localisationGrid σ S.hLR (Nat.sub_le C.eM 1) hw
   have hprod : g.T.R * g.T.L ^ g.T.mM = 27 * L ^ C.eM := by
     rw [← hL]
-    exact h.noLargeFields.localisationGrid_separation σ S.hLR (Nat.sub_le C.eM 1) hw
+    exact ℓ.localisationGrid_separation σ S.hLR (Nat.sub_le C.eM 1) hw
   have hRsf : W.P.size.R_sf ≤ g.T.R := hs.le_walkR hw (retained_base_cells hw)
   have hest := W.estimates (T := g.T) hL rfl hRsf hprod h.one_le_κ₁ hblock
   have h10 : 10 * R.L ^ R.mM < R.L ^ R.mT :=
@@ -196,10 +196,11 @@ theorem LocalisationWalkConstants.Supplies.exists_chart [ConnectedSpace G.carrie
     (zero_le_one.trans h.one_le_κ₁) hγ hγ₀ hγc hM hR hD U _ hJ hu hadm
   let D : StepLocalisationChart S hG κ := {
     toStepLocalisationGrid := g, toParameterFieldData := E
+    full := h.noLargeFields.isFull_oldSeq σ S.hLR (Nat.sub_le C.eM 1)
     config := congrArg Quad.U hΦ }
   have hwM := hw.trans (Nat.sub_le C.eM 1)
-  have hg : g = h.noLargeFields.localisationGrid σ S.hLR le_rfl hwM :=
-    h.noLargeFields.localisationGrid_eq σ S.hLR (Nat.sub_le C.eM 1) hw le_rfl hwM
+  have hg : g = ℓ.localisationGrid σ S.hLR le_rfl hwM :=
+    ℓ.localisationGrid_eq σ S.hLR (Nat.sub_le C.eM 1) hw le_rfl hwM
   exact ⟨D, ⟨hwM, hg⟩, hθ, hc₁₂, hC, hΦ, hexp⟩
 
 /-- Choose the numbers of the analytic chart at every sufficiently large walk
@@ -212,8 +213,8 @@ theorem exists_analyticLocalisationChart [ConnectedSpace G.carrier] (hr : G.IsLo
       ∀ (K : MinimiserConstants G r R₀.L) (eMc : ℕ) {C : CubeSystem} {H : HistoryTests C G}
         {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
         (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ) {κ ε₁ : ℝ}, 1 ≤ n →
-        ∀ h : S.IsLocalisationSetting K hr hG eMc (W.data eMc) (W.threshold c K) κ ε₁,
-          ∃ D : StepLocalisationChart S hG κ, D.AtBackground W h.noLargeFields := by
+        S.IsLocalisationSetting K hr hG eMc (W.data eMc) (W.threshold c K) κ ε₁ →
+          ∃ D : StepLocalisationChart S hG κ, D.AtBackground W := by
   obtain ⟨w₁, ha⟩ := exists_admitsBackground hG R₀ hL
   obtain ⟨m, hm⟩ := exists_localisationWalkConstants_supplies hG R₀ hL
   refine ⟨max m w₁, fun w hw ↦ ?_⟩

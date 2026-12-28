@@ -91,7 +91,7 @@ theorem Label.truncate_step (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (
 /-- The sequence of the chart is the old label's sequence with the walk exponent
 (Core `def:parameter-operators`). -/
 theorem StepLocalisationChart.AtBackground.seq_eq {D : StepLocalisationChart S hG κ}
-    {h : ℓ.NoLargeFields} (hd : D.AtBackground W h) :
+    (hd : D.AtBackground W) :
     ∃ hw : W.w ≤ C.eM, D.T = (ℓ.toDomainSeq.reblock W.w hw).toSeqDom := by
   obtain ⟨hw, he⟩ := hd.grid
   refine ⟨hw, (congrArg StepLocalisationGrid.T he).trans ?_⟩
@@ -139,7 +139,7 @@ theorem StepLocalisationChart.AtBackground.criticalBall
         Nonempty (CriticalBall T hG U K.a₀v a))
     (h : S.IsLocalisationSetting K hr hG eMc (W.criticalData ρ eMc) c κ ε₁)
     (hn : 1 ≤ n) (ha : K.B₃ * ε₁ ≤ a) {D : StepLocalisationChart S hG κ}
-    (hd : D.AtBackground W h.noLargeFields) :
+    (hd : D.AtBackground W) :
     Nonempty (CriticalBall D.T hG (Quad.move (S := D.T) D.U D.v).U K.a₀v a) := by
   obtain ⟨hw, hT⟩ := hd.seq_eq
   obtain ⟨hb, hρ⟩ := LocalisationWalkConstants.criticalData_spec h.isBlockSize

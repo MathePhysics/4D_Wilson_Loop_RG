@@ -292,12 +292,15 @@ combine the two are `IsStepParamField.toFun_stepMoveC_congr` and
 field is that of the chart of `StepLocalisationChart` (`exists_stepLocalisationField`,
 `Core/LocalisationNumbers.lean`), with its value at `s = 1`
 (`StepLocalisationChart.AtBackground.field_one`) and its locality (`paramField_congr_reach`).  For
-a general sequence of domains the operators with parameters live on the layers of the old sequence,
-and the chart has to be built on them: the grid of `StepLocalisationGrid` asks the old sequence to
-be full (`StepLocalisationGrid.full`).  The constraint field `𝔟` itself is defined on the layer `n`
-of any sequence (`Lattices.SeqDom.localisationRows`).  The setting of the localisation expansion
-`HistoryTests.BoundaryChangeStep.IsLocalisationSetting` is a setting of a step of the tests without
-large fields, so that the general setting of a step does not reduce to it. -/
+a general sequence of domains the operators with parameters live on the layers of the old sequence.
+The constraint field `𝔟` is defined on the layer `n` of any sequence
+(`Lattices.SeqDom.localisationRows`), and the chart `LocalisationChart`, on the grid
+`StepLocalisationGrid.ofDomainSeq` of any old sequence, carries the field with its holomorphy, its
+bounds in the units of the layer `n` and its locality; what is left is to build the chart from
+`D.IsStepSetting` and to identify its value at one with the moves.  The setting of the
+localisation expansion `HistoryTests.BoundaryChangeStep.IsLocalisationSetting` is a setting of a
+step of the tests without large fields, so that the general setting of a step does not reduce to
+it. -/
 theorem exists_stepParamField [NeZero N] [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
     ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
@@ -316,6 +319,11 @@ theorem exists_stepParamField [NeZero N] [ConnectedSpace G.carrier] (hG : G.LieI
   -- the constraint field `𝔟 = a_n⁻¹B'` on the layer `n` of a general old sequence, whose nonzero
   -- rows satisfy the hypothesis of `lem:step-field`(i); the chart is to be built on it
   have _ := @Lattices.SeqDom.scale_eq_and_sc_eq_of_localisationRows_ne_zero
+  -- the chart of the field on the grid of any old sequence, with the bound of the field in the
+  -- units of the layer `n` and its locality in the selection of bonds
+  have _ := @StepLocalisationGrid.ofDomainSeq
+  have _ := @LocalisationChart.vectorBlockSpacing_mul_norm_field_apply_le
+  have _ := @LocalisationChart.field_eq_of_eqOn
   sorry
 
 end DomainSeq
