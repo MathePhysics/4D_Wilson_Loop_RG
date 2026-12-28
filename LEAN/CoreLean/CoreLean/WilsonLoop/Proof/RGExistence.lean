@@ -323,7 +323,9 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.hasContinuousRepresentativeOn_term_historyFresh
   have _ := @RunData.hasContinuousRepresentativeOn_term_next
   -- lem:operation-tests and prop:box-background hold along the runs for small γ, so that the sharp
-  -- tests of the operation equal one where the others do not vanish.
+  -- tests of the operation equal one where the others do not vanish.  The runs of the construction
+  -- carry these conditions.
+  have _ := @ParameterConstants.RunFamily.IsWLRun.isTestedOperationNumbers
   have _ := @PreCouplingConstants.exists_eventually_isTestedOperationNumbers
   have _ := @ParameterConstants.TubeSetting.IsTestedOperationNumbers.operationFactorsEqOne
   have _ := @ParameterConstants.TubeSetting.IsTestedOperationNumbers.exists_boxBackgroundProperty

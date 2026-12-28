@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.Observable
 public import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
 public import CoreLean.WilsonLoop.Proof.TubeSettingCover
-public import CoreLean.WilsonLoop.Proof.TrivialTermValue
+public import CoreLean.WilsonLoop.Proof.TrivialTermRepresentatives
 
 /-!
 # The conditional words of the run and the recovered step factors — [WL] `eq:recover-step`
@@ -56,7 +56,7 @@ for the run of a tube on the tori of the chain `𝔗_∞` and pins the ratios an
   `N_n / ϱ_n` at the field over `V_n = 1`.
 * `TubeSetting.exists_hasLabelValue_historyDensity_top_pos`: **[WL] `eq:flat-value-ratio`**,
   `N_n[1](1; ℓ₀)` exists and is positive (at the orders `n ≥ 1` it rests on the open
-  `exists_continuousAt_ae_eq_integrand_historyDensity_top`).
+  `hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top`).
 * `ChainRun.exists_eq`: runs exist with any coefficients and history, given run data of the tube.
 * `IsStepSetting.cover`, `IsChainTorus.pow_mul`: the covers of a torus of the chain are tori of the
   chain.
@@ -178,7 +178,7 @@ is a measure-preserving coordinate of their fields (`DensityTerm.blockEquiv`): t
 sum of the values at `V_n = 1` of representatives of their integrands continuous there
 (`Density.exists_hasLabelValue_top_pos`), which needs these integrands to be integrable
 (`integrable_historyDensity`), to have such representatives
-(`exists_continuousAt_ae_eq_integrand_historyDensity_top`, `sorry`), and one of them to be itself
+(`exists_continuousAt_ae_eq_integrand_historyDensity_top`), and one of them to be itself
 continuous at `V_n = 1` and positive there (`hasContinuousPositiveTopTerm_historyDensity`: it is
 continuous on the region `topReach` which the fluctuations reach, and the region contains
 `V_n = 1`, `one_mem_topReach`, by the null level sets
@@ -192,11 +192,14 @@ fails at the orders at which the operation is active.
 The numbers of the operation (`IsOperationNumbers`) are a hypothesis since [WL] `thm:densities`
 forms the densities "on a torus admitting the steps through `k`"; with them no term of a density of
 a history is dropped by the operation (`hasROperationData_historyDensity`), and the step data exist
-at every order (`exists_isConstruction_historyDensity`).  The group is connected, as in the source
+at every order (`exists_isConstruction_historyDensity`).  The conditions of `lem:operation-tests`
+and `prop:box-background` on the numbers (`IsTestedOperationNumbers`), which the run data of the
+construction satisfy (`RunFamily.IsWLRun.isTestedOperationNumbers`), are read by the terms all of
+whose components the operation treats.  The group is connected, as in the source
 ([WL]: `G` compact, connected and simple), for `one_mem_topReach`. -/
 theorem exists_hasLabelValue_historyDensity_top_pos [ConnectedSpace G.carrier]
     (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
-    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n ≤ S.k)
+    (hreg : S.HasRegularHistories 𝔇) (htest : S.IsTestedOperationNumbers 𝔇) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
     ∃ r : ℝ, 0 < r ∧
       (S.historyDensity 𝔇 β x n hn).HasLabelValue (Label.top S.cubeSystem n hn) 1 r := by
@@ -207,7 +210,7 @@ theorem exists_hasLabelValue_historyDensity_top_pos [ConnectedSpace G.carrier]
   exact (S.historyDensity 𝔇 β x (n + 1) hn).exists_hasLabelValue_top_pos
     (S.historyForm 𝔇 β x (n + 1) hn) (S.isPositive_historyDensity 𝔇 β x (n + 1) hn)
     (fun i _ ↦ S.integrable_historyDensity 𝔇 β x hR hop hx hn hnum i)
-    (S.exists_continuousAt_ae_eq_integrand_historyDensity_top 𝔇 β x hR hop hx hreg hn hnum)
+    (S.exists_continuousAt_ae_eq_integrand_historyDensity_top 𝔇 β x hR hop hx hreg htest hn hnum)
     (S.hasContinuousPositiveTopTerm_historyDensity 𝔇 β x hR hop hx hn hnum) h1
 
 variable {S 𝔇 β x W hW} {n : ℕ} {hn : n ≤ S.k} {i₀ : (S.historyDensity 𝔇 β x n hn).Index}

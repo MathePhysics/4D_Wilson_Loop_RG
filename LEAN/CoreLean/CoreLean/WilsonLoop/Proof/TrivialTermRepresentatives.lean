@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.TrivialTermRepresentative
+public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.TrivialTermValue
 
 /-!
@@ -11,9 +12,9 @@ the trivial field ([WL] `Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMI
 `sec:reference-gas`, `eq:flat-value-ratio`; Supplement `S-prop:flat-values`).  This is carried
 along the run `ϱ^h_{n+1} = 𝐑 F_{n+1} T ϱ^h_n` as an almost everywhere defined property
 (`ExpansionTerm.HasContinuousRepresentativeOn`) on the regions `topReach n`, which contain the
-trivial field.  This file proves the step and the operation on the terms which come from a term with
+trivial field.  The step and the operation are proved here on the terms which come from a term with
 the label of `ℓ₀`.  The terms which the operation forms by treating all the components of a term
-with large fields are not among them.
+with large fields are one statement on the operation, a `sorry`.
 
 ## Main statements
 
@@ -22,14 +23,43 @@ with large fields are not among them.
 * `TubeSetting.hasContinuousRepresentativeOn_term_historyFresh`: the step carries the
   representatives of the terms of `ϱ^h_n` with the label of `ℓ₀` from `topReach n` to
   `topReach (n + 1)`.
+* `TubeSetting.hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top`: the terms which
+  the operation forms by treating all the components of a term with large fields have
+  representatives continuous on `topReach (n + 1)` (`sorry`).
+* `TubeSetting.hasContinuousRepresentativeOn_term_historyDensity`: every term of `ϱ^h_n` with the
+  label of `ℓ₀` has a representative continuous on `topReach n`, by induction on the order.
+* `TubeSetting.exists_continuousAt_ae_eq_integrand_historyDensity_top`: the integrands of these
+  terms are almost everywhere equal to functions continuous at the trivial field.
+
+## Implementation notes
+
+* **A representative continuous at the trivial field is asked of every term.**  The source asserts
+  the value of the whole part, `exp A_j(1)` (Supplement `S-prop:flat-values`: the density of the
+  part at `V_j = 1`); that each of its terms has a density continuous at the trivial field is
+  stronger, and is the form in which the Lean value is computed (`Density.hasLabelValue_top`).  It
+  is asked of a representative, not of the integrand itself: the integrands of the terms formed by
+  the `𝐑`-operation with components in the first class read data which
+  `ROperationData.IsConstruction` determines only almost everywhere, and their values at the single
+  trivial field depend on the choice of these data.
+* **The conditions of `lem:operation-tests`.**  The weight `w^r_X(V_n)` of a treated component is
+  set to `0` where the logarithm of the data of the box or the background field `U_{n,X}(V_n)` is
+  not defined.  Its cut-off vanishes there, and the weight is continuous, only if the numbers `M₀`,
+  `ε_n` of the operation are small against the constants of the box; and the sharp tests of the
+  operation at `2 a_⋆` equal one on the support of the others only if `δ̄_n ≤ 2 a_⋆`.  The Core has
+  both from its choice of the constants (`eq:relic-data-room`, `lem:operation-tests`,
+  `prop:box-background`); here they are the hypothesis `TubeSetting.IsTestedOperationNumbers`, which
+  the run data of the construction satisfy (`RunFamily.IsWLRun.isTestedOperationNumbers`).
 
 ## References
 
 * [WL] `sec:reference-gas`, `eq:flat-value-ratio`; Supplement `S-prop:flat-values`; Core
-  `lem:step-term`, `thm:step-density`, `def:r-operation`, `thm:inductive`(i).
+  `lem:step-term`, `thm:step-density`, `def:r-operation`, `thm:r-operation`, `lem:operation-tests`,
+  `prop:preparatory`, `prop:history-regular`, `thm:inductive`(i).
 -/
 
 @[expose] public section
+
+open MeasureTheory
 
 noncomputable section
 
@@ -84,6 +114,114 @@ theorem ParameterConstants.TubeSetting.hasContinuousRepresentativeOn_term_histor
   | some σ =>
     exact Density.hasContinuousRepresentativeOn_term_mulFactor_step σ _ (hF σ hσ)
       (fun i hi φ V hV ↦ hU V hV σ hσ i hi φ) h
+
+namespace ParameterConstants.TubeSetting
+
+variable {L : ℕ} {PC : ParameterConstants L} (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
+  (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ)
+
+/-- **The terms which the operation forms by treating all the components of a term have continuous
+representatives** (Core, `thm:r-operation`, with `prop:preparatory` and `prop:history-regular`;
+Supplement `S-prop:flat-values`): a term of `ϱ^h_{n+1} = 𝐑 F_{n+1} T ϱ^h_n` with the label of `ℓ₀`
+which the operation forms from a term of `F_{n+1} T ϱ^h_n` with another label, that is, with large
+fields all of whose components it treats in the first class (`Label.rLabel`), has a representative
+continuous on `topReach (n + 1)`.
+
+`sorry`.  In each component `X` the operation integrates the old term with the factors `Π^Θ_X` over
+the old fields and the field in the box, and gives the new field in the box the density
+`w^r_X / 𝒩^r_X`; the soft test `χ_{n+1}(X^{∼-6})` stands before it, since `X` is in the first class
+(Core `def:r-operation`, `eq:r-component`; `ROperationData.rCoreTerm`).  What enters is
+
+* `prop:preparatory`: the factors which the stages remove, with the coordinates of a stage
+  (`lem:stage-coordinates`) and the slice of the box (`lem:box-slice`), in which the integral over
+  the old fields is one over a fixed domain with a Jacobian smooth in `V_{n+1}`;
+* `prop:history-regular`: the data on the support of the tests are regular in the layers, so that
+  the minimisers and logarithms which the term reads are defined and continuous there;
+* `thm:r-operation`: the operation and its integrals (`lem:r-integrals`), with
+  `lem:operation-tests` and `prop:box-background`, the hypothesis `htest`, by which the sharp tests
+  equal one on the support of the soft ones and the weight `w^r_X` is continuous.
+
+The source has no separate statement of the continuity.  It is asked on `topReach (n + 1)` only,
+which is what the step at the next order reads. -/
+theorem hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top
+    [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇)
+    (htest : S.IsTestedOperationNumbers 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
+    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (p : (𝔇.next (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (S.historyMarks 𝔇 β x n (Nat.le_of_succ_le hn)) (historyCoeff β x n)).Index)
+    (hp : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term p.1).label ≠ Label.top S.cubeSystem (n + 1) hn)
+    (h : ((S.historyDensity 𝔇 β x (n + 1) hn).term p).label =
+      Label.top S.cubeSystem (n + 1) hn) :
+    ((S.historyDensity 𝔇 β x (n + 1) hn).term p).HasContinuousRepresentativeOn
+      (S.topReach 𝔇 β x (n + 1) hn) := by
+  sorry
+
+/-- **The terms of `ϱ^h_n` with the label of `ℓ₀` have representatives continuous on the region of
+the fluctuations** ([WL] `sec:reference-gas`; Supplement `S-prop:flat-values`; Core
+`thm:inductive`(i)), by induction on the order: the term of `ϱ₀` is continuous everywhere
+(`Density.hasContinuousRepresentativeOn_term_initial`).  At the order `n + 1` the term comes by the
+operation from a term of `F_{n+1} T ϱ^h_n`.  If that term has the label of `ℓ₀`, the step gives its
+representative (`hasContinuousRepresentativeOn_term_historyFresh`) and the operation, which treats
+none of its components, keeps it (`RunData.hasContinuousRepresentativeOn_term_next`).  If not, the
+operation treats all of its components
+(`hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top`, `sorry`). -/
+theorem hasContinuousRepresentativeOn_term_historyDensity [ConnectedSpace G.carrier]
+    (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hreg : S.HasRegularHistories 𝔇) (htest : S.IsTestedOperationNumbers 𝔇) {n : ℕ} (hn : n ≤ S.k)
+    (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (i : (S.historyDensity 𝔇 β x n hn).Index)
+    (h : ((S.historyDensity 𝔇 β x n hn).term i).label = Label.top S.cubeSystem n hn) :
+    ((S.historyDensity 𝔇 β x n hn).term i).HasContinuousRepresentativeOn
+      (S.topReach 𝔇 β x n hn) := by
+  induction n with
+  | zero => exact Density.hasContinuousRepresentativeOn_term_initial _ i _
+  | succ n ih =>
+    have hnum' : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j :=
+      fun j hj ↦ hnum j (Nat.lt_succ_of_le hj)
+    by_cases hp : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+        (historyCoeff β x n)).term i.1.1).label = Label.top S.cubeSystem (n + 1) hn
+    · exact 𝔇.hasContinuousRepresentativeOn_term_next i hp
+        (S.hasContinuousRepresentativeOn_term_historyFresh 𝔇 β x hR hop hx hn hnum'
+          (ih (Nat.le_of_succ_le hn) fun j hj ↦ hnum j (Nat.lt_succ_of_lt hj)) i.1.1 hp)
+    · exact S.hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top 𝔇 β x hR hop hx hreg
+        htest hn hnum' i hp h
+
+/-- **The terms of `ϱ^h_n` with the label of `ℓ₀` have densities continuous at the trivial field**
+(Supplement `S-prop:flat-values`: `N_j[1](1; ℓ₀)` is "the density, with respect to the Haar measure
+of `V_j`, of the part of it which carries the label `ℓ₀`, at `V_j = 1`"; [WL] `sec:reference-gas`,
+the proof of `lem:flat-values`; Core `thm:inductive`(i)): the integrand of every term with the label
+of `ℓ₀`, read in its block coordinate (`historyBlockEquiv`), is almost everywhere equal to a
+function continuous at `V_n = 1`.
+
+The representative is that of `hasContinuousRepresentativeOn_term_historyDensity`, continuous on the
+region `topReach n`, which contains the trivial field (`one_mem_topReach`).
+
+This is stronger than the source, which asserts the density of the whole part at
+`V_n = 1`: it asks it of each of the Lean terms which carry the part (see the module docstring).
+It is stated through a representative, not as the continuity of the integrand itself, because the
+integrand of a term which the `𝐑`-operation forms by treating all the components of a term in the
+first class (`ROperationData.rCoreTerm`) reads the densities of the integrals of the operation
+(`HasROperationData.data`), which `ROperationData.IsConstruction` determines only almost
+everywhere.  The group is connected, as in the source ([WL]: `G` compact,
+connected and simple; the standing setting of the Core), which the regularity of the region of the
+fluctuations needs (`ae_stepField_mem_topReach`). -/
+theorem exists_continuousAt_ae_eq_integrand_historyDensity_top [ConnectedSpace G.carrier]
+    (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hreg : S.HasRegularHistories 𝔇) (htest : S.IsTestedOperationNumbers 𝔇) {n : ℕ} (hn : n ≤ S.k)
+    (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (i : (S.historyDensity 𝔇 β x n hn).Index)
+    (h : ((S.historyDensity 𝔇 β x n hn).term i).label = Label.top S.cubeSystem n hn) :
+    ∃ g : GField G (S.cubeSystem.cellNum n) → ℂ,
+      (fun V ↦ ((S.historyDensity 𝔇 β x n hn).term i).integrand
+        ((S.historyBlockEquiv 𝔇 β x hn i h).symm V)) =ᵐ[haarField G _] g ∧ ContinuousAt g 1 := by
+  obtain ⟨g, -, hae, hc⟩ := (DensityTerm.hasContinuousRepresentativeOn_iff _
+    (Label.Z_eq_empty_of_eq_top h) ⟨S.historyForm 𝔇 β x n hn i⟩ _).1
+      (S.hasContinuousRepresentativeOn_term_historyDensity 𝔇 β x hR hop hx hreg htest hn hnum i h)
+  exact ⟨g, hae, hc 1 (S.one_mem_topReach 𝔇 β x hn)⟩
+
+end ParameterConstants.TubeSetting
 
 end WilsonLoop
 
