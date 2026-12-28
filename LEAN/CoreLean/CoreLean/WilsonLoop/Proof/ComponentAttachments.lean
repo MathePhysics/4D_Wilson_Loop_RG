@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
+public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
 /-!
 # Results on the chain at a pair and on the components which wait for the step that uses them
@@ -522,6 +523,10 @@ theorem componentAttachments : True := by
   have _ := @twistInterpolation_mem_lieC
   have _ := @twistInterpolation_mem_lie
   have _ := @Scales.hasTwistBoundsOn_twistInterpolation
+  -- prop:chain-membership(i), for the backgroundIn clause of def:density(v). This uses
+  -- eventually_hasExplicitConditions_background at half radius and prop:membership-background.
+  -- The layer gauges and current and membership in the minimiser class are still inputs.
+  have _ := @ParameterConstants.ChainRunSetting.eventually_isConstructionPair_background
   -- the explicit conditions for the twisted pairs (lem:membership-twist)
   have _ := @analyticAt_twistField.{0}
   have _ := @IsLayerPairRep.twistField_spec
