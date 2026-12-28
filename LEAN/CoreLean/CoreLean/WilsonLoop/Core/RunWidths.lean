@@ -40,9 +40,13 @@ This file defines these widths for a cube system and compares them on the cube s
 * **The widths of the two runs at the first shared scales.**  Run B has one more step, from its
   order `0`, so its density of the shared scale `1` has passed one more step and operation; the
   widths of the two runs at a shared scale can differ when the step from the shared scale `0` is
-  rare (run A: `101`; run B: `312`).  An ordinary step forgets the width, and two consecutive steps
-  are not both rare for small couplings (Core `lem:component-sizes`(i),
-  `AdmissibleConstants.eventually_noConsecutiveRareFrom`), so the widths agree after the next one.
+  rare.  Then the widths of the densities (after the operation) differ at the shared scale `1`
+  (run A: `101`; run B: `312`), and the widths of the operations, those of the fresh densities,
+  which the labels read, differ at the shared scale `1` (`12` and `103`) and, for `L ≤ 31`, at the
+  shared scale `2` (`12` and `max(⌈312/L⌉, 10) + 2`).  An ordinary step forgets the width, and two
+  consecutive steps are not both rare for small couplings (Core `lem:component-sizes`(i),
+  `AdmissibleConstants.eventually_noConsecutiveRareFrom`), so the widths of the densities agree
+  from the shared scale `2` on and those of the operations from the shared scale `3` on.
 
 ## References
 

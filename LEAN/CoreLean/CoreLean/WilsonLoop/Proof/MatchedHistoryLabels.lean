@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.MatchedTerms
 public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.SharedParameters
 public import CoreLean.WilsonLoop.Proof.TwoRunTermEstimates
@@ -32,6 +33,11 @@ large cutoff.
   at a shared scale where that of run A is active are the same.
 * `ParameterConstants.RunFamily.IsSettingRun.isShiftWidths`: run data of the construction have
   this property when the first two steps of run A are not both rare.
+* `ParameterConstants.TubeSetting.IsShift.oldOrder_succ_eq_one`: where the operation of run A is
+  not active and that of run B at the same shared scale is, the latter has the old order `1`.
+* `ParameterConstants.TubeSetting.IsShift.exists_areMatched`: **Supplement `S-lem:matched-terms`**
+  for the terms, at every order: every term of `ϱ^A_n` is matched with a term of `ϱ^B_{n+1}`
+  (`Density.AreMatched`, `Core/MatchedTerms.lean`), by induction over the orders.
 * `ParameterConstants.TubeSetting.IsShift.exists_agreeShifted_of_mem_labels`: **Supplement
   `S-lem:matched-terms`** for the labels, at every order: every label of `ϱ^A_n` agrees at the
   shared scales with a label of `ϱ^B_{n+1}` without large fields at the extra step.
@@ -48,8 +54,11 @@ large cutoff.
   small and old components with the marks of the term and the choices `𝒳₁ ⊆ 𝒳`, which read the
   depth and the width of the operation (`Label.SmallOldChoice`, `OperationParams`), once no term is
   dropped (`TubeSetting.hasROperationData_historyDensity`).  So the hypotheses are those of the
-  existence of the step data and of the integrals of the operation for both runs, and
-  `RunData.IsShiftWidths`.
+  existence of the step data and of the integrals of the operation for run B, and
+  `RunData.IsShiftWidths`; nothing is asked of run A, whose terms run B repeats at the shared
+  scales.  The step and the operation of a term read, besides its label, the marks of its index
+  (the condition (iv) of Core `def:treated-components`), which the induction carries with the
+  labels (`Density.AreMatched`).
 * **The shared operations of a construction.**  The run data of a tube pin the depth
   (`TubeSetting.IsRunData`), and the depths of the two runs agree wherever the operation of run A
   is active (`TubeSetting.IsShift.depth_succ_of_isActive`, `Proof/SharedParameters.lean`).  The
@@ -60,7 +69,10 @@ large cutoff.
   are not both rare (`CubeSystem.IsShift.freshWidth_succ_of_three_le`), which holds for a large
   cutoff (`StoppingData.eventually_cubeExp_add_two_le`); and an operation is active only from the
   order `4` on.  At the shared scales `1` and `2` the widths of the two runs may differ, after a
-  rare first step, but no operation is active there.
+  rare first step, but no operation is active there.  Where the operation of run A is not active,
+  that of run B is either not active or of the old order `1`
+  (`TubeSetting.IsShift.oldOrder_succ_eq_one`), and then has no small and old component on a
+  label without large fields at the extra step; neither operation treats a component.
 * **The extra step.**  The label of run B matched to a label of run A has `Z^B_1 = ∅`: its extra
   step has the trivial choices, `Ω_1 = Λ_1 = 𝕋`, a step changes the sets of its new scale only
   (`Label.step`), and an operation enlarges the sets `Λ_j` (`Label.rLabel`).
@@ -126,8 +138,9 @@ namespace TubeSetting
 variable {S S' : PC.TubeSetting} {𝔇 : RunData S.cubeSystem G} {𝔇' : RunData S'.cubeSystem G}
 
 /-- **The operations of run B at the shared scales are those of run A where these are active**
-([WL] `lem:shared-parameters`(i) with the widths): the depth by
-`TubeSetting.IsShift.depth_succ_of_isActive`, and the width by `RunData.IsShiftWidths`. -/
+([WL] `lem:shared-parameters`(i) for the depth, the widths which the Core derives from the scale
+for the width): the depth by `TubeSetting.IsShift.depth_succ_of_isActive`, and the width by
+`RunData.IsShiftWidths`. -/
 theorem IsShift.toOperationParams_succ (h : S.IsShift S') (hR : S.IsRunData 𝔇)
     (hR' : S'.IsRunData 𝔇') (hw : 𝔇.IsShiftWidths 𝔇') {j : ℕ} (hj : j ≤ S.k)
     (ha : (𝔇.op j).IsActive S.cubeSystem j) :
@@ -142,43 +155,107 @@ theorem IsShift.toOperationParams_succ (h : S.IsShift S') (hR : S.IsRunData 𝔇
   subst hd hw
   rfl
 
+/-- **Where the operation of run A is not active and that of run B at the next order is, the latter
+has the old order `1`** (Core `def:treated-components`, `def:depth`): a start of the depth of run B
+below its depth is a start of run A (`CubeSystem.IsShift.isDepthStart_succ_iff`), so the two depths
+agree (`TubeSetting.IsShift.depth_succ`), and the operation of run A, which has this start, is not
+active only if its old order is `0`.  This is the order at which run B's operation would first read
+the extra step, `h^A = 0`, `h^B = 1`. -/
+theorem IsShift.oldOrder_succ_eq_one (h : S.IsShift S') (hR : S.IsRunData 𝔇)
+    (hR' : S'.IsRunData 𝔇') {j : ℕ} (ha : ¬(𝔇.op j).IsActive S.cubeSystem j)
+    (ha' : (𝔇'.op (j + 1)).IsActive S'.cubeSystem (j + 1)) :
+    (𝔇'.op (j + 1)).oldOrder (j + 1) = 1 := by
+  have hdB := ha'.depth_lt
+  obtain ⟨h2, hlt, -⟩ := ha'.isStartDepth
+  rcases h.cubeSystem.isDepthStart_succ_iff.1 (ha'.isStartDepth.isDepthStart hdB.le) with
+    hA | ⟨hN, -⟩
+  · have hd := h.depth_succ hR hR' (Or.inl ⟨_, hA⟩)
+    obtain ⟨-, -, hRA⟩ := hA
+    have hsA : (𝔇.op j).IsStartDepth S.cubeSystem j ((𝔇'.op (j + 1)).startDepth S'.cubeSystem
+        (j + 1)) := ⟨h2, hd ▸ hlt, by rw [← Nat.sub_add_comm (by omega)]; exact hRA⟩
+    have h0 : ¬1 ≤ (𝔇.op j).oldOrder j := fun h1 ↦ ha ⟨h1, _, hsA⟩
+    have h1 := ha'.one_le_oldOrder
+    unfold OperationParams.oldOrder at h0 h1 ⊢
+    omega
+  · omega
+
+/-- **Supplement `S-lem:matched-terms` for the terms, at every order**: for the tube settings `S`
+of run A and `S'` of run B, run data of the two tubes whose operations have the same widths at the
+shared scales where that of run A is active, under which both runs have the step data of the
+construction at every step and drop no term in the operations, and histories `x`, `x'` of the two
+tubes, every term of the density `ϱ^A_n` of run A is matched with a term of `ϱ^B_{n+1}` of run B
+(`Density.AreMatched`): their labels and their marks agree at the shared scales, and the label of
+run B has no large field at the extra step.
+
+By induction over the orders: at the order `0` the term of run B with the trivial extra step
+(`Density.exists_label_term_stepOpt_eq_top`); then the step (`Density.exists_areMatched_stepOpt`)
+and the operation (`Density.exists_areMatched_rCoreMeanOn`), whose data are the same in the two runs
+where that of run A is active (`TubeSetting.IsShift.toOperationParams_succ`), and of the old order
+`1` in run B where that of run B is active and that of run A is not
+(`TubeSetting.IsShift.oldOrder_succ_eq_one`). -/
+theorem IsShift.exists_areMatched (h : S.IsShift S') (hR : S.IsRunData 𝔇)
+    (hR' : S'.IsRunData 𝔇') (hop' : S'.IsOperationNumbers 𝔇') (hreg' : S'.HasRegularHistories 𝔇')
+    (hw : 𝔇.IsShiftWidths 𝔇') (β β' : ℕ → (ℕ → ℝ) → ℝ) {x x' : ℕ → ℝ}
+    (hx' : S'.tube.IsHistory S'.K S'.k x') :
+    ∀ {n : ℕ} (hn : n ≤ S.k), (∀ j < n + 1, 𝔇'.IsStepNumbers (S'.parameterSystem x').coupling j) →
+      ∀ t : (S.historyDensity 𝔇 β x n hn).Index, ∃ t' : (S'.historyDensity 𝔇' β' x' (n + 1)
+        ((Nat.succ_le_succ hn).trans_eq h.k_eq.symm)).Index,
+        Density.AreMatched (S.historyMarks 𝔇 β x n hn) (S'.historyMarks 𝔇' β' x' (n + 1) _) t t'
+  | 0, hn, hnum', t => by
+    have h1 : 0 + 1 ≤ S'.k := (Nat.succ_le_succ hn).trans_eq h.k_eq.symm
+    obtain ⟨σ, -, hσ⟩ := 𝔇'.exists_stepData_eq_some
+      (S'.exists_isConstruction_historyDensity 𝔇' β' x' hR' h1 (hnum' 0 (Nat.zero_lt_one)))
+    obtain ⟨i, hi⟩ := Density.exists_label_term_stepOpt_eq_top
+      (σ := 𝔇'.stepData (S'.historyForm 𝔇' β' x' 0 _) h1) (by rw [hσ]; rfl) (historyCoeff β' x' 0)
+      (((S'.historyDensity 𝔇' β' x' 0 (Nat.le_of_succ_le h1)).term
+        PUnit.unit).label.eq_top_of_ord_eq_zero)
+    obtain ⟨p, hp⟩ := Density.exists_label_term_rCoreMeanOn_eq_top (𝔇'.nextData _ h1 _ _) _ _ _
+      _ _ _ (S'.hasROperationData_historyDensity 𝔇' β' x' hR' hop' hx' hreg' h1
+        fun j hj ↦ hnum' j (by omega)) hi
+    exact ⟨p, Density.areMatched_of_ord_eq_zero _ _ t hp⟩
+  | n + 1, hn, hnum', t => by
+    have hk' : n + 1 + 1 ≤ S'.k := (Nat.succ_le_succ hn).trans_eq h.k_eq.symm
+    have ih := h.exists_areMatched hR hR' hop' hreg' hw β β' (x := x) hx' (Nat.le_of_succ_le hn)
+      fun j hj ↦ hnum' j (by omega)
+    obtain ⟨σ, -, hσ⟩ := 𝔇'.exists_stepData_eq_some
+      (S'.exists_isConstruction_historyDensity 𝔇' β' x' hR' hk' (hnum' (n + 1) (by omega)))
+    exact Density.exists_areMatched_rCoreMeanOn h.cubeSystem
+      (Density.exists_areMatched_stepOpt h.cubeSystem ih _
+        (σ' := 𝔇'.stepData (S'.historyForm 𝔇' β' x' (n + 1) _) hk') (by rw [hσ]; rfl) _ _)
+      (fun ha ↦ h.toOperationParams_succ hR hR' hw hn ha)
+      (fun ha ha' ↦ h.oldOrder_succ_eq_one hR hR' ha ha') _ (𝔇'.nextData _ hk' _ _)
+      (S'.hasROperationData_historyDensity 𝔇' β' x' hR' hop' hx' hreg' hk'
+        fun j hj ↦ hnum' j (by omega)) _ _ _ _ _ _ _ _ _ _ t
+
 /-- **Supplement `S-lem:matched-terms` for the labels, at every order** (with [WL]
 `lem:shared-parameters`): for the tube settings `S` of run A and `S'` of run B, run data of the two
 tubes whose operations have the same widths at the shared scales where that of run A is active
-(`RunData.IsShiftWidths`), under which both runs have the step data of the construction at every
-step and drop no term in the operations, and histories `x`, `x'` of the two tubes, every label of
-the density `ϱ^A_n` of run A agrees at the shared scales with a label of the density `ϱ^B_{n+1}`
-of run B which has no large field at the extra step (`Label.AgreeShifted`, `Z^B_1 = ∅`): the label
-of the term of run B with the trivial choices at the extra step and the choices of the term of
-run A at the shared scales.
+(`RunData.IsShiftWidths`), under which run B has the step data of the construction at every step
+and drops no term in the operations, and histories `x`, `x'` of the two tubes, every label of the
+density `ϱ^A_n` of run A agrees at the shared scales with a label of the density `ϱ^B_{n+1}` of run
+B which has no large field at the extra step (`Label.AgreeShifted`, `Z^B_1 = ∅`): the label of the
+term of run B with the trivial choices at the extra step and the choices of the term of run A at
+the shared scales (`TubeSetting.IsShift.exists_areMatched`), and the label without large fields of
+run B for that of run A (`Label.agreeShifted_top`).
 
-The Supplement proves it by induction over the orders: the step and the operation form the labels
-from the choices by rules which read the grids (`CubeSystem.IsShift`), the depth and the width of
-the shared scale, and the admissible choices of the two runs at the shared scales are the same.
-Where the operation of run A is active, the operations of the two runs are the same
-(`TubeSetting.IsShift.toOperationParams_succ`); where it is not, run A treats no component, and
-the term of run B is the one which treats none either. -/
+Nothing is asked of run A: a term of run A is formed by steps and operations which run B, with its
+data, can repeat at the shared scales. -/
 theorem IsShift.exists_agreeShifted_of_mem_labels (h : S.IsShift S') (hR : S.IsRunData 𝔇)
-    (hR' : S'.IsRunData 𝔇') (hop : S.IsOperationNumbers 𝔇) (hop' : S'.IsOperationNumbers 𝔇')
-    (hreg : S.HasRegularHistories 𝔇) (hreg' : S'.HasRegularHistories 𝔇')
+    (hR' : S'.IsRunData 𝔇') (hop' : S'.IsOperationNumbers 𝔇') (hreg' : S'.HasRegularHistories 𝔇')
     (hw : 𝔇.IsShiftWidths 𝔇') (β β' : ℕ → (ℕ → ℝ) → ℝ) {x x' : ℕ → ℝ}
-    (hx : S.tube.IsHistory S.K S.k x) (hx' : S'.tube.IsHistory S'.K S'.k x') {n : ℕ}
-    (hn : n ≤ S.k)
-    (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (hx' : S'.tube.IsHistory S'.K S'.k x') {n : ℕ} (hn : n ≤ S.k)
     (hnum' : ∀ j < n + 1, 𝔇'.IsStepNumbers (S'.parameterSystem x').coupling j)
     {ℓ : Label S.cubeSystem n} (hℓ : ℓ ∈ (S.historyDensity 𝔇 β x n hn).labels) :
     ∃ ℓ' ∈ (S'.historyDensity 𝔇' β' x' (n + 1)
         ((Nat.succ_le_succ hn).trans_eq h.k_eq.symm)).labels,
       ℓ.AgreeShifted ℓ' ∧ ℓ'.Z 1 = ∅ := by
-  -- The grids of the two runs at the shared scales correspond under the blocking.
-  have _ := h.cubeSystem
-  -- The operations of the two runs agree where that of run A is active; where it is not, the
-  -- term of run B is the one which treats no component.
-  have _ := fun j ↦ h.toOperationParams_succ hR hR' hw (j := j)
-  -- No term of either run is dropped by a step or an operation.
-  have _ := @exists_isConstruction_historyDensity
-  have _ := @hasROperationData_historyDensity
-  sorry
+  rcases hℓ with hℓ | ⟨t, rfl⟩
+  · refine ⟨Label.top _ (n + 1) ((Nat.succ_le_succ hn).trans_eq h.k_eq.symm),
+      Or.inl (Label.noLargeFields_iff_eq_top.2 rfl), ?_, Label.top_Z (by omega)⟩
+    rw [Label.noLargeFields_iff_eq_top.1 hℓ]
+    exact Label.agreeShifted_top
+  · obtain ⟨t', ht'⟩ := h.exists_areMatched hR hR' hop' hreg' hw β β' hx' hn hnum' t
+    exact ⟨_, Or.inr ⟨t', rfl⟩, ht'.agreeShifted, ht'.Z_one⟩
 
 end TubeSetting
 
@@ -255,11 +332,9 @@ theorem hasShiftedLabels (w : P.WLConstruction T) (Λstar : ℝ) : w.HasShiftedL
   intro ℓ
   obtain ⟨ℓB, hℓB, hagree, hZ⟩ := hS.exists_agreeShifted_of_mem_labels (w.runFamily.isRunData SA)
     (w.runFamily.isRunData SB) (isOperationNumbers_levelTubeSetting _ hmq)
-    (isOperationNumbers_levelTubeSetting _ hmq) (w.isWLConstruction.isWLRun.hasRegularHistories SA)
     (w.isWLConstruction.isWLRun.hasRegularHistories SB)
     (w.isWLConstruction.isWLRun.isShiftWidths hS hrare) (w.flowCoeff hg hle K)
-    (w.flowCoeff hg hle (K + 1)) (isHistory_levelTubeSetting _) (isHistory_levelTubeSetting _)
-    le_rfl (isStepNumbers_levelTubeSetting _)
+    (w.flowCoeff hg hle (K + 1)) (isHistory_levelTubeSetting _) le_rfl
     (fun j hj ↦ isStepNumbers_levelTubeSetting _ j (hj.trans_eq hS.k_eq.symm)) ℓ.2
   obtain ⟨ℓ'', hℓ'', rfl⟩ := SB.exists_cast_eq_of_mem_labels _ _ _
     (Nat.sub_add_comm (m := 1) hK.le) le_rfl hS.k_eq.ge hℓB

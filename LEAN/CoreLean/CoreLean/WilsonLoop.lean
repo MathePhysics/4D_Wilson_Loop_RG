@@ -1575,6 +1575,7 @@ public import CoreLean.WilsonLoop.Core.MarkedFamilies
 public import CoreLean.WilsonLoop.Core.MarkedOddFactors
 public import CoreLean.WilsonLoop.Core.MarkedOldComponents
 public import CoreLean.WilsonLoop.Core.MarkedPolymerSum
+public import CoreLean.WilsonLoop.Core.MatchedTerms
 public import CoreLean.WilsonLoop.Core.MeanActivityTerm
 public import CoreLean.WilsonLoop.Core.MeanBaseChange
 public import CoreLean.WilsonLoop.Core.MeanChainsRegular
