@@ -523,6 +523,11 @@ theorem componentAttachments : True := by
   -- at a real pair the data of all the stages are regular, and the reference data of the box are
   -- near `1` below the scale `n` (lem:label-data-real(i), prop:box-pair(iv))
   have _ := @HasSupportMovedMinimiser.exists_isRealLabelStagesAt_of_isLayerPairRep
+  -- the constraint field of the third field at a real pair (eq:third-constraint) is at most the
+  -- distance of the data of the label from the averages of this gauge field
+  -- (lem:landau-constraint(ii)); what is left is this distance
+  have _ := @Label.exists_thirdFieldRows_le
+  have _ := @Label.isNearAverages_one
   have _ := @ArgumentNumbers.exists_chainFamilies_admitsSmallArguments
   have _ := @PairFrame.ofPairGauge_one
   have _ := @ArgumentNumbers.exists_supplies
