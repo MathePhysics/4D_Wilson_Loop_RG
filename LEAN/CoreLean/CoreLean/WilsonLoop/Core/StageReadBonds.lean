@@ -107,6 +107,7 @@ def stageFixedBonds (j : ℕ) (hj : j < n) : Set C.toScales.Bond :=
 
 variable {ℓ P X} {j : ℕ} {hj : j < n}
 
+@[simp]
 theorem mk_mem_stageAverageBonds {b : Fin 4 × Site (C.cellNum (j + 1))} :
     (⟨j + 1, b⟩ : C.toScales.Bond) ∈ ℓ.stageAverageBonds P X j hj ↔
       b ∈ ℓ.stageCoarseBonds P X j hj :=

@@ -10,14 +10,14 @@ public import CoreLean.WilsonLoop.Core.StepHaarBlock
 
 The stages of the operation on a small and old component `X` (Core,
 `Continuum Limit Drafts/BALABAN_CORE.tex`, `lem:stage-coordinates`) read the data of the label on
-the bonds `𝖣_X` within `X` only (`Label.dataBonds`, `Core/StageReadBonds.lean`), and the Core fixes
+the bonds `𝖣_X` within `X` only (`Label.dataBonds`, `Core/StageLocality.lean`), and the Core fixes
 "the fields of the term other than `V^{(m)}_j` on `𝖻(D_j)`".  This file shows that these data are
 a measurable function of the old fields near `X` (`DensityTerm.ComponentForm.NearFields`): the
 Haar distributed field on the bonds which meet `X`, and the fields `φ_X` of `X`.
 
 * At a bond of a scale `j < n` the datum reads the fields of the components which the bond meets
   only (`DensityTerm.ComponentForm.ComponentLocal`), and a bond within `X` meets no other component
-  (`Label.disjoint_unionSites_of_mem_largeComponents`).
+  (`DensityTerm.ComponentForm.agreeAt_of_notMem_otherComponentBonds`).
 * At the scale `n` the datum is the block field (`DensityTerm.ComponentForm.StateLocal.data_self`):
   on a Haar distributed bond within `X` the Haar field, which is near `X` since no Haar distributed
   bond has an end in the box of `X` (`Label.IsSmallOld.disjoint_treatedBoxBonds_haarBonds`), and on
@@ -36,8 +36,9 @@ data `V₀` of the composite of the stages, as a function of its parameters.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.DensityTerm.ComponentForm.nearPoint`: the field with given old fields near
-  `X` and the other fields of a field `x₀`.
+* `CoreLean.WilsonLoop.Label.otherComponentBonds`: the bonds which meet the other components.
+* `CoreLean.WilsonLoop.DensityTerm.ComponentForm.ofNearFields`: the field with given old fields
+  near `X` and the other fields of a field `x₀`.
 * `CoreLean.WilsonLoop.DensityTerm.ComponentForm.nearData`: its data.
 * `CoreLean.WilsonLoop.DensityTerm.ComponentForm.HaarBlock.IsLocalOn`: off its bonds, the data on
   `R` do not read the coordinates of a block.
@@ -46,6 +47,8 @@ data `V₀` of the composite of the stages, as a function of its parameters.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.DensityTerm.ComponentForm.eqOn_data_of_nearFields_eq`: on `𝖣_X` the data
+  read the fields near `X` only.
 * `CoreLean.WilsonLoop.DensityTerm.ComponentForm.measurable_nearData`: `nearData` is measurable.
 * `CoreLean.WilsonLoop.DensityTerm.ComponentForm.data_eqOn_nearData`: on `𝖣_X` the data of every
   field are `nearData` of its near fields.
@@ -72,108 +75,139 @@ namespace WilsonLoop
 
 variable {N : ℕ} {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
 
+/-! ### The bonds of the other components -/
+
+/-- **The bonds of the other components** at the scale `j`: the bonds of `T^{(j)}` which meet the
+rest `Z_n ∖ X` of `Z_n`.  Off them the fields of a component `X` determine the outer variables and
+the data (Core, `def:density`(iv);
+`DensityTerm.ComponentForm.agreeAt_of_notMem_otherComponentBonds`). -/
+def Label.otherComponentBonds (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx) (j : ℕ)
+    (hj : j ≤ C.k) : Set (Fin 4 × Site (C.cellNum j)) :=
+  C.bondsMeeting j hj (ℓ.Z n \ (C.pi n ℓ.ord_le).unionSites X)
+
 namespace DensityTerm.ComponentForm
 
-variable {t : CoreTerm C G n} (f : t.ComponentForm) (P : ROperationParams)
-  (X : t.label.largeComponents)
+/-! ### The data near a component -/
 
-open Classical in
-/-- **The field with given old fields near a component** `X`: the Haar field `p.1` on the bonds
-near `X` and the fields `p.2` of `X`, and the other fields of `x₀`. -/
-def nearPoint (x₀ : t.Field) (p : f.NearFields P X) : t.Field :=
-  f.fibrePoint (Function.update (f.split x₀).2 X p.2) fun b ↦
-    if h : b.1 ∈ t.label.nearHaarBonds P X then p.1 ⟨b.1, h⟩ else (f.split x₀).1 b
+section NearFields
 
-/-- **The data of a component at given old fields near it**: the data of the label at the field
-`nearPoint`. -/
-def nearData (x₀ : t.Field) (p : f.NearFields P X) : Data G C.toScales :=
-  t.data (f.nearPoint P X x₀ p)
+variable {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationParams}
+  {X : t.label.largeComponents} {x y : t.Field}
 
-variable {f P X}
+/-- **Two fields with the same fields of `X` agree at every bond which meets no other component**
+(Core, `def:density`(iv)). -/
+theorem agreeAt_of_notMem_otherComponentBonds (h : (f.split x).2 X = (f.split y).2 X) {j : ℕ}
+    {hj : j ≤ C.k} {b : Fin 4 × Site (C.cellNum j)}
+    (hb : b ∉ t.label.otherComponentBonds X j hj) :
+    f.AgreeAt x y hj b := fun Y hbY ↦ by
+  obtain rfl | hXY := eq_or_ne Y X
+  · exact h
+  refine absurd (Scales.bondsMeeting_mono (fun z hz ↦ mem_sdiff.2
+    ⟨Label.unionSites_subset_Z_of_mem_largeComponents Y.2 hz, fun hzX ↦ ?_⟩) hbY) hb
+  exact disjoint_left.1 (Cubes.disjoint_of_mem_components Y.2 X.2 (Subtype.coe_ne_coe.2 hXY))
+    (CubeGrid.mem_unionSites.1 hz) (CubeGrid.mem_unionSites.1 hzX)
 
-theorem split_nearPoint_snd_self (x₀ : t.Field) (p : f.NearFields P X) :
-    (f.split (f.nearPoint P X x₀ p)).2 X = p.2 := by
-  rw [nearPoint, split_fibrePoint]
+/-- **The data of a term on the bonds `𝖣_X` read the fields near `X` only** (Core,
+`def:density`(iv), the remark after `def:preparatory-tests`): on the layers below `n` this is the
+locality component by component, a bond within `X` meeting no other component; on the layer `n` the
+datum is the block field, a function of the fields of `X` off the Haar distributed bonds. -/
+theorem eqOn_data_of_nearFields_eq (hf : f.StateLocal) (hf' : f.ComponentLocal)
+    (hX : t.label.IsSmallOld P.toOperationParams X) (h : f.nearFields P X x = f.nearFields P X y) :
+    Set.EqOn (t.data x).toBond (t.data y).toBond (t.label.dataBonds X) := by
+  rintro ⟨j, b⟩ hbD
+  obtain ⟨hj, hjn, hb⟩ :=
+    Scales.mem_bondsUpTo_iff_mem_bondsWithin.1 (Label.dataBonds_subset_bondsUpTo hbD)
+  have hXe : (f.split x).2 X = (f.split y).2 X := congrArg Prod.snd h
+  rcases hjn.eq_or_lt with rfl | hjn
+  · change t.data x j b.1 b.2 = t.data y j b.1 b.2
+    rw [hf.data_self, hf.data_self]
+    have hbX : b ∈ t.label.regionBonds X := Scales.bondsWithin_subset_bondsMeeting _ hb
+    by_cases hbh : b ∈ t.label.haarBonds
+    · have hbn : b ∈ t.label.nearHaarBonds P X := Label.mem_nearHaarBonds.2
+        ⟨Label.mem_offBoxBonds.2 ⟨hbX, fun hbB ↦
+          disjoint_left.1 hX.disjoint_treatedBoxBonds_haarBonds hbB hbh⟩, hbh⟩
+      rw [f.toBlock_eq, f.toBlock_eq, GField.glue_of_mem hbh, GField.glue_of_mem hbh]
+      exact congrFun (congrArg Prod.fst h) ⟨b, hbn⟩
+    · exact f.toBlock_eq_of_mem_componentBonds X hXe (Label.mem_componentBonds.2 ⟨hbX, hbh⟩)
+  · refine hf'.data_eq x y j hjn b (Label.dataBonds_subset_termDataBonds hbD)
+      (agreeAt_of_notMem_otherComponentBonds hXe fun hbZ ↦ ?_)
+    obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
+    exact (Scales.mem_bondsMeeting.1 hbZ).elim (fun h ↦ (mem_sdiff.1 h).2 h₁)
+      fun h ↦ (mem_sdiff.1 h).2 h₂
+
+variable (f P X) in
+/-- **A measurable field of the term with given fields near `X`**: the other fields are those of a
+field `x₀`. -/
+def ofNearFields (x₀ : t.Field) (φ : f.NearFields P X) : t.Field :=
+  open Classical in
+  f.fibrePoint (Function.update (f.split x₀).2 X φ.2) fun b ↦
+    if hb : b.1 ∈ t.label.nearHaarBonds P X then φ.1 ⟨b.1, hb⟩ else (f.split x₀).1 b
+
+@[simp]
+theorem nearFields_ofNearFields (x₀ : t.Field) (φ : f.NearFields P X) :
+    f.nearFields P X (f.ofNearFields P X x₀ φ) = φ := by
+  refine Prod.ext (funext fun b ↦ ?_) ?_
+  · simp [nearFields, ofNearFields]
+  · simp [nearFields, ofNearFields]
+
+@[simp]
+theorem split_ofNearFields_snd_self (x₀ : t.Field) (φ : f.NearFields P X) :
+    (f.split (f.ofNearFields P X x₀ φ)).2 X = φ.2 := by
+  rw [ofNearFields, split_fibrePoint]
   exact Function.update_self ..
 
-theorem split_nearPoint_snd_of_ne (x₀ : t.Field) (p : f.NearFields P X)
+theorem split_ofNearFields_snd_of_ne (x₀ : t.Field) (φ : f.NearFields P X)
     {Y : t.label.largeComponents} (hY : Y ≠ X) :
-    (f.split (f.nearPoint P X x₀ p)).2 Y = (f.split x₀).2 Y := by
-  rw [nearPoint, split_fibrePoint]
+    (f.split (f.ofNearFields P X x₀ φ)).2 Y = (f.split x₀).2 Y := by
+  rw [ofNearFields, split_fibrePoint]
   exact Function.update_of_ne hY ..
 
-/-- The Haar field of `nearPoint` reads the near Haar field only. -/
-theorem split_nearPoint_fst_congr (x₀ : t.Field) {p q : f.NearFields P X} (h : p.1 = q.1) :
-    (f.split (f.nearPoint P X x₀ p)).1 = (f.split (f.nearPoint P X x₀ q)).1 := by
-  simp only [nearPoint, split_fibrePoint, h]
+/-- The Haar field of `ofNearFields` reads the near Haar field only. -/
+theorem split_ofNearFields_fst_congr (x₀ : t.Field) {φ ψ : f.NearFields P X} (h : φ.1 = ψ.1) :
+    (f.split (f.ofNearFields P X x₀ φ)).1 = (f.split (f.ofNearFields P X x₀ ψ)).1 := by
+  simp only [ofNearFields, split_fibrePoint, h]
 
-theorem split_nearPoint_fst_of_mem (x₀ : t.Field) (p : f.NearFields P X) {b : t.haarBonds}
-    (hb : b.1 ∈ t.label.nearHaarBonds P X) :
-    (f.split (f.nearPoint P X x₀ p)).1 b = p.1 ⟨b.1, hb⟩ := by
-  rw [nearPoint, split_fibrePoint]
-  exact dite_eq_left hb
-
-variable (f P X)
-
-/-- The field `nearPoint` is a measurable function of the near fields. -/
 @[fun_prop]
-theorem measurable_nearPoint (x₀ : t.Field) : Measurable (f.nearPoint P X x₀) := by
-  have hm : Measurable fun p : f.NearFields P X ↦ fun b : t.haarBonds ↦
-      if h : b.1 ∈ t.label.nearHaarBonds P X then p.1 ⟨b.1, h⟩ else (f.split x₀).1 b := by
-    refine Measurable.of_eval fun b ↦ ?_
-    by_cases h : b.1 ∈ t.label.nearHaarBonds P X
-    · simp only [h, ↓reduceDIte]
-      exact (measurable_pi_apply _).comp measurable_fst
-    · simpa only [h, ↓reduceDIte] using measurable_const
-  exact f.measurable_fibrePoint.comp (((measurable_update _).comp measurable_snd).prodMk hm)
+theorem measurable_ofNearFields (x₀ : t.Field) : Measurable (f.ofNearFields P X x₀) := by
+  classical
+  have h : Measurable fun (φ : f.NearFields P X) (b : t.haarBonds) ↦
+      if hb : b.1 ∈ t.label.nearHaarBonds P X then φ.1 ⟨b.1, hb⟩ else (f.split x₀).1 b := by
+    refine measurable_pi_iff.2 fun b ↦ ?_
+    split_ifs
+    exacts [(measurable_pi_apply _).comp measurable_fst, measurable_const]
+  exact f.measurable_fibrePoint.comp (((measurable_update _).comp measurable_snd).prodMk h)
 
+variable (f P X) in
+/-- **The data of a component at given old fields near it**: the data of the label at the field
+`ofNearFields`. -/
+def nearData (x₀ : t.Field) (φ : f.NearFields P X) : Data G C.toScales :=
+  t.data (f.ofNearFields P X x₀ φ)
+
+variable (f P X) in
 /-- **The data `nearData` are a measurable function of the near fields.** -/
 @[fun_prop]
 theorem measurable_nearData (x₀ : t.Field) : Measurable (f.nearData P X x₀) :=
-  t.measurable_data.comp (f.measurable_nearPoint P X x₀)
-
-variable {f P X}
+  t.measurable_data.comp (measurable_ofNearFields x₀)
 
 /-- **On the bonds `𝖣_X` the data of the label are a function of the old fields near `X`** (Core,
 `def:density`(iv), the remark after `def:preparatory-tests`): at every field `x` they are the data
-`nearData` of the near fields of `x`, whatever the other fields `x₀`.  A bond of `𝖣_X` of a scale
-`j < n` meets no component but `X` (`ComponentLocal`); at the scale `n` the datum is the block field
-(`StateLocal`), the Haar field near `X` or a function of `φ_X`. -/
+`nearData` of the near fields of `x`, whatever the other fields `x₀`
+(`eqOn_data_of_nearFields_eq`). -/
 theorem data_eqOn_nearData (hs : f.StateLocal) (hc : f.ComponentLocal)
     (hX : t.label.IsSmallOld P.toOperationParams X) (x₀ x : t.Field) :
     Set.EqOn (t.data x).toBond (f.nearData P X x₀ (f.nearFields P X x)).toBond
-      (t.label.dataBonds X) := by
-  rintro ⟨j, c⟩ hb
-  obtain ⟨⟨hjk, hjn, hcX⟩, hterm⟩ := hb
-  have hφ := split_nearPoint_snd_self (f := f) (P := P) x₀ (f.nearFields P X x)
-  obtain ⟨hc₁, hc₂⟩ := mem_bondsIn.1 hcX
-  rw [CubeGrid.mem_pointsIn] at hc₁ hc₂
-  rcases lt_or_eq_of_le hjn with hj | rfl
-  · refine hc.data_eq x _ j hj c hterm fun Y hY ↦ ?_
-    obtain rfl : Y = X := by
-      by_contra hYX
-      have hd := t.label.disjoint_unionSites_of_mem_largeComponents Y.2 X.2
-        fun h ↦ hYX (Subtype.ext h)
-      exact (Scales.mem_bondsMeeting.1 hY).elim (fun h ↦ disjoint_left.1 hd h hc₁)
-        fun h ↦ disjoint_left.1 hd h hc₂
-    exact hφ.symm
-  change t.data x j c.1 c.2 = t.data (f.nearPoint P X x₀ (f.nearFields P X x)) j c.1 c.2
-  rw [hs.data_self, hs.data_self, f.toBlock_eq, f.toBlock_eq]
-  have hreg : c ∈ t.label.regionBonds X := Scales.mem_bondsMeeting.2 (Or.inl hc₁)
-  by_cases hh : (c.1, c.2) ∈ t.haarBonds
-  · rw [GField.glue_of_mem hh, GField.glue_of_mem hh]
-    have hnear : c ∈ t.label.nearHaarBonds P X := mem_inter.2
-      ⟨mem_sdiff.2 ⟨hreg, fun h ↦ disjoint_left.1 hX.disjoint_treatedBoxBonds_haarBonds h hh⟩, hh⟩
-    rw [split_nearPoint_fst_of_mem x₀ _ (b := ⟨(c.1, c.2), hh⟩) hnear]
-    rfl
-  · rw [GField.glue_of_notMem hh, GField.glue_of_notMem hh]
-    exact f.rest_congr X _ _ hφ.symm c (mem_sdiff.2 ⟨hreg, hh⟩)
+      (t.label.dataBonds X) :=
+  eqOn_data_of_nearFields_eq hs hc hX (nearFields_ofNearFields x₀ _).symm
+
+end NearFields
 
 /-! ### Blocks in local form -/
 
 namespace HaarBlock
 
-variable {κ : Type} [Fintype κ] {bond : κ → C.toScales.Bond} {R R' : Set C.toScales.Bond}
+variable {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationParams}
+  {X : t.label.largeComponents} {κ : Type} [Fintype κ] {bond : κ → C.toScales.Bond}
+  {R R' : Set C.toScales.Bond}
 
 /-- **A block in local form on a set `R` of bonds** (Core, `lem:stage-coordinates`; the remark after
 `def:preparatory-tests`): off the bonds of the block, the data of the label on `R` do not read the
@@ -265,7 +299,7 @@ theorem measurable_localData (B : f.HaarBlock X κ bond) (x₀ : t.Field) (c₀ 
 theorem localData_toBond (B : f.HaarBlock X κ bond) (x₀ : t.Field) (c₀ : κ → G.carrier)
     (p : (t.label.nearHaarBonds P X → G.carrier) × B.factor.Rest) (k : κ) :
     (B.localData P x₀ c₀ p).toBond (bond k) = c₀ k := by
-  rw [localData, nearData, B.data_eq, split_nearPoint_snd_self, MeasurableEquiv.apply_symm_apply]
+  rw [localData, nearData, B.data_eq, split_ofNearFields_snd_self, MeasurableEquiv.apply_symm_apply]
 
 /-- **The factorisation of the data of a component** (Core, `lem:stage-coordinates`; the remark
 after `def:preparatory-tests`): for a block in local form on `R ⊆ 𝖣_X`, the data of the label on
@@ -279,9 +313,9 @@ theorem IsLocalOn.data_eqOn_localData (hs : f.StateLocal) (hc : f.ComponentLocal
       (B.localData P x₀ c₀ ((f.nearFields P X x).1, (B.factor.equiv ((f.split x).2 X)).2)).toBond
       (R \ Set.range bond) := by
   refine ((data_eqOn_nearData hs hc hX x₀ x).mono (Set.sdiff_subset.trans hR)).trans ?_
-  refine h _ _ (split_nearPoint_fst_congr x₀ rfl) (fun Y hY ↦ ?_) ?_
-  · rw [split_nearPoint_snd_of_ne x₀ _ hY, split_nearPoint_snd_of_ne x₀ _ hY]
-  · rw [split_nearPoint_snd_self, split_nearPoint_snd_self, MeasurableEquiv.apply_symm_apply]
+  refine h _ _ (split_ofNearFields_fst_congr x₀ rfl) (fun Y hY ↦ ?_) ?_
+  · rw [split_ofNearFields_snd_of_ne x₀ _ hY, split_ofNearFields_snd_of_ne x₀ _ hY]
+  · rw [split_ofNearFields_snd_self, split_ofNearFields_snd_self, MeasurableEquiv.apply_symm_apply]
     rfl
 
 end HaarBlock

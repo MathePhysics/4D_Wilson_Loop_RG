@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ComponentIntegral
-public import CoreLean.WilsonLoop.Core.ComponentLocality
+public import CoreLean.WilsonLoop.Core.ComponentNearData
 public import CoreLean.WilsonLoop.Core.OperationLocality
 
 /-!
@@ -19,15 +18,10 @@ bonds which meet `X`.
 
 * **The data.**  `Π^Θ_X` reads the data on the bonds `𝖣_X` (`Label.dataBonds`): within `X`, and with
   no end in `Ω_{j+1}` at the scale `j` (`Core/OperationLocality.lean`).  There the data of the term
-  read the fields near `X` only (`eqOn_data_of_nearFields_eq`).
+  read the fields near `X` only (`eqOn_data_of_nearFields_eq`, `Core/ComponentNearData.lean`).
 * **The outer variables.**  The test `χ^{(j)}_cpl` reads `A'_j` on bonds which do not meet the rest
   of `Z_n` (`Label.otherComponentBonds`, `Label.IsSmallOld.stageOuterTest_congr`), where the outer
   variables of the term read the fields of `X` only.
-
-## Main definitions
-
-* `CoreLean.WilsonLoop.Label.otherComponentBonds`: the bonds of `T^{(j)}` which meet `Z_n ∖ X`, the
-  other components.
 
 ## Main statements
 
@@ -58,16 +52,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N : ℕ} {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
-
-/-! ### The bonds of the other components -/
-
-/-- **The bonds of the other components** at the scale `j`: the bonds of `T^{(j)}` which meet the
-rest `Z_n ∖ X` of `Z_n`.  Off them the fields of a component `X` determine the outer variables and
-the data (Core, `def:density`(iv);
-`DensityTerm.ComponentForm.agreeAt_of_notMem_otherComponentBonds`). -/
-def Label.otherComponentBonds (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx) (j : ℕ)
-    (hj : j ≤ C.k) : Set (Fin 4 × Site (C.cellNum j)) :=
-  C.bondsMeeting j hj (ℓ.Z n \ (C.pi n ℓ.ord_le).unionSites X)
 
 /-! ### The products of the operation in the data and the outer variables -/
 
@@ -144,81 +128,6 @@ theorem operationProduct_congr
     congrArg (_ * ·) (hFA m _ _ _ _ (hA _ (hX.isActive.oldOrder_add_lt m.2)))))
 
 end Label.IsSmallOld
-
-/-! ### The data and the outer variables of a term near a component -/
-
-namespace DensityTerm.ComponentForm
-
-variable {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationParams}
-  {X : t.label.largeComponents} {x y : t.Field}
-
-/-- **Two fields with the same fields of `X` agree at every bond which meets no other component**
-(Core, `def:density`(iv)). -/
-theorem agreeAt_of_notMem_otherComponentBonds (h : (f.split x).2 X = (f.split y).2 X) {j : ℕ}
-    {hj : j ≤ C.k} {b : Fin 4 × Site (C.cellNum j)}
-    (hb : b ∉ t.label.otherComponentBonds X j hj) :
-    f.AgreeAt x y hj b := fun Y hbY ↦ by
-  obtain rfl | hXY := eq_or_ne Y X
-  · exact h
-  refine absurd (Scales.bondsMeeting_mono (fun z hz ↦ mem_sdiff.2
-    ⟨Label.unionSites_subset_Z_of_mem_largeComponents Y.2 hz, fun hzX ↦ ?_⟩) hbY) hb
-  exact disjoint_left.1 (Cubes.disjoint_of_mem_components Y.2 X.2 (Subtype.coe_ne_coe.2 hXY))
-    (CubeGrid.mem_unionSites.1 hz) (CubeGrid.mem_unionSites.1 hzX)
-
-/-- **The data of a term on the bonds `𝖣_X` read the fields near `X` only** (Core,
-`def:density`(iv), the remark after `def:preparatory-tests`): on the layers below `n` this is the
-locality component by component, a bond within `X` meeting no other component; on the layer `n` the
-datum is the block field, a function of the fields of `X` off the Haar distributed bonds. -/
-theorem eqOn_data_of_nearFields_eq (hf : f.StateLocal) (hf' : f.ComponentLocal)
-    (hX : t.label.IsSmallOld P.toOperationParams X) (h : f.nearFields P X x = f.nearFields P X y) :
-    Set.EqOn (t.data x).toBond (t.data y).toBond (t.label.dataBonds X) := by
-  rintro ⟨j, b⟩ hbD
-  obtain ⟨hj, hjn, hb⟩ :=
-    Scales.mem_bondsUpTo_iff_mem_bondsWithin.1 (Label.dataBonds_subset_bondsUpTo hbD)
-  have hXe : (f.split x).2 X = (f.split y).2 X := congrArg Prod.snd h
-  rcases hjn.eq_or_lt with rfl | hjn
-  · change t.data x j b.1 b.2 = t.data y j b.1 b.2
-    rw [hf.data_self, hf.data_self]
-    have hbX : b ∈ t.label.regionBonds X := Scales.bondsWithin_subset_bondsMeeting _ hb
-    by_cases hbh : b ∈ t.label.haarBonds
-    · have hbn : b ∈ t.label.nearHaarBonds P X := Label.mem_nearHaarBonds.2
-        ⟨Label.mem_offBoxBonds.2 ⟨hbX, fun hbB ↦
-          disjoint_left.1 hX.disjoint_treatedBoxBonds_haarBonds hbB hbh⟩, hbh⟩
-      rw [f.toBlock_eq, f.toBlock_eq, GField.glue_of_mem hbh, GField.glue_of_mem hbh]
-      exact congrFun (congrArg Prod.fst h) ⟨b, hbn⟩
-    · exact f.toBlock_eq_of_mem_componentBonds X hXe (Label.mem_componentBonds.2 ⟨hbX, hbh⟩)
-  · refine hf'.data_eq x y j hjn b (Label.dataBonds_subset_termDataBonds hbD)
-      (agreeAt_of_notMem_otherComponentBonds hXe fun hbZ ↦ ?_)
-    obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
-    exact (Scales.mem_bondsMeeting.1 hbZ).elim (fun h ↦ (mem_sdiff.1 h).2 h₁)
-      fun h ↦ (mem_sdiff.1 h).2 h₂
-
-variable (f P X) in
-/-- **A measurable field of the term with given fields near `X`**: the other fields are those of a
-field `x₀`. -/
-def ofNearFields (x₀ : t.Field) (φ : f.NearFields P X) : t.Field :=
-  open Classical in
-  f.fibrePoint (Function.update (f.split x₀).2 X φ.2) fun b ↦
-    if hb : b.1 ∈ t.label.nearHaarBonds P X then φ.1 ⟨b.1, hb⟩ else (f.split x₀).1 b
-
-@[simp]
-theorem nearFields_ofNearFields (x₀ : t.Field) (φ : f.NearFields P X) :
-    f.nearFields P X (f.ofNearFields P X x₀ φ) = φ := by
-  refine Prod.ext (funext fun b ↦ ?_) ?_
-  · simp [nearFields, ofNearFields]
-  · simp [nearFields, ofNearFields]
-
-@[fun_prop]
-theorem measurable_ofNearFields (x₀ : t.Field) : Measurable (f.ofNearFields P X x₀) := by
-  classical
-  have h : Measurable fun (φ : f.NearFields P X) (b : t.haarBonds) ↦
-      if hb : b.1 ∈ t.label.nearHaarBonds P X then φ.1 ⟨b.1, hb⟩ else (f.split x₀).1 b := by
-    refine measurable_pi_iff.2 fun b ↦ ?_
-    split_ifs
-    exacts [(measurable_pi_apply _).comp measurable_fst, measurable_const]
-  exact f.measurable_fibrePoint.comp (((measurable_update _).comp measurable_snd).prodMk h)
-
-end DensityTerm.ComponentForm
 
 /-! ### The factor `Π^Θ_X` -/
 
