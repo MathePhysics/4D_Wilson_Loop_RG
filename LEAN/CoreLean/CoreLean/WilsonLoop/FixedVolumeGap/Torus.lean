@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Conj
 public import CoreLean.WilsonLoop.Proof.Expectation
 
 /-!
@@ -188,8 +189,8 @@ instance : IsProbabilityMeasure (torusHaar G n) := by
 `CoreLean.WilsonLoop.measurePreserving_smul` on the cube). -/
 theorem measurePreserving_gauge (u : TorusSite n → G.carrier) :
     MeasurePreserving (·.gauge u) (torusHaar G n) (torusHaar G n) :=
-  measurePreserving_pi _ _ fun _ ↦ measurePreserving_pi _ _ fun x ↦
-    (measurePreserving_mul_right (haar G) _).comp (measurePreserving_mul_left (haar G) (u x))
+  measurePreserving_pi _ _ fun μ ↦
+    measurePreserving_pi_mul_mul (haar G) u fun x ↦ (u (x + TorusSite.unit μ))⁻¹
 
 /-- **The partition function** `Z(X) = ∫ exp (-β ∑_p s(U(∂p))) dU` of the periodic lattice with
 sides `n` at the coupling `β` ([FV] `eq:measure`, fv:43). -/

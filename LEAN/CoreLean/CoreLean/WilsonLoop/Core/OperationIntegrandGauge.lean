@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.OperationGauge
 public import CoreLean.WilsonLoop.Core.OperationGaugeAction
 public import CoreLean.WilsonLoop.Core.RIntegratedFactor
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.AEInvariantOfIntegral
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Conj
 
 /-!
 # The integrand of the new term of an operation is gauge invariant (Core, `thm:r-operation`)
@@ -368,7 +369,7 @@ theorem measurePreserving_resampleAct {r : Finset (C.pi n t.label.ord_le).Idx �
           ((hρ Y hYt).treatedBoxBonds_subset_regionBonds hbY)
         exact hYf hXf
     rw [hlaw]
-    exact (measurePreserving_mul_right (haar G) _).comp (measurePreserving_mul_left (haar G) _)
+    exact measurePreserving_mul_mul (haar G) _ _
   · have h1 (y) (hy : y ∈ bondEnds b.1) : ℓ⁺.latticeGauge w.1 y = 1 :=
       Label.RChoice.gaugeGroup_rLabel_apply_eq_one (mem_sdiff.2 ⟨hX, hXf⟩)
         (Scales.centre_mem_siteNbhd_of_mem_bondsMeeting hbr hy)
