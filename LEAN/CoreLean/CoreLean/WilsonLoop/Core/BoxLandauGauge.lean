@@ -261,13 +261,14 @@ theorem backgroundFieldNorm_boxForm_le (H : P.IsLandauSetting n hn Λ F ρ B₆ 
 `t` with `B₆ t ≤ ρ'`, `ρ'` the radius of `DomainSeq.exists_moveGauge_one_mem` (`hg`). -/
 theorem moveGauge_boxForm_mem (H : P.IsLandauSetting n hn Λ F ρ B₆ B₃) (hB₆ : 0 ≤ B₆)
     {t ρ' : ℝ} (ht : 0 ≤ t) (htρ : B₆ * t ≤ ρ')
-    (hg : ∀ A : Form1 N C.size, (∀ μ x, A μ x ∈ G.lie) → (∀ μ x, vectorBlockSpacing
-        (P.freeSeq n hn Λ).toSeqDom (x.cast (P.freeSeq n hn Λ).size_eq_N0) * ‖A μ x‖ ≤ ρ') →
+    (hg : ∀ A : Form1 N C.size, (∀ μ x, A μ x ∈ G.lie) → (∀ μ x,
+        (P.freeSeq n hn Λ).spacingAt x * ‖A μ x‖ ≤ ρ') →
       ∀ x, (P.freeSeq n hn Λ).moveGauge A 1 x ∈ G.carrier)
     (h : ∀ c, ‖(P.freeSeq n hn Λ).dataRows (P.boxAverageData Λ F) 1 c‖ ≤ t) (x : Site C.size) :
     (P.freeSeq n hn Λ).moveGauge (P.boxForm n hn Λ F ρ B₆) 1 x ∈ G.carrier :=
   hg _ H.boxForm_mem_lie (fun μ y ↦ by
-    rw [← Form1.cast_apply_cast (P.freeSeq n hn Λ).size_eq_N0 (P.boxForm n hn Λ F ρ B₆)]
+    rw [DomainSeq.spacingAt_eq_vectorBlockSpacing,
+      ← Form1.cast_apply_cast (P.freeSeq n hn Λ).size_eq_N0 (P.boxForm n hn Λ F ρ B₆)]
     exact (mul_norm_le_backgroundFieldNorm (V := 1) le_rfl μ).trans
       ((H.backgroundFieldNorm_boxForm_le hB₆ ht h).trans htρ)) x
 
@@ -277,8 +278,8 @@ three quantities of `eq:box-landau` are at most `b ≥ max (ϑ, 2B₆ϑ)`, on a 
 theorem boxLandauProperty (H : P.IsLandauSetting n hn Λ F ρ B₆ B₃) (hB₆ : 0 ≤ B₆)
     {T : Finset (Site C.size)} (hT : T ⊆ (P.freeSeq n hn Λ).Ω n) {ϑ b ρ' : ℝ} (hϑ : 0 ≤ ϑ)
     (hϑr : ϑ ≤ P.r) (hϑb : ϑ ≤ b) (hb : B₆ * (2 * ϑ) ≤ b) (hρ' : B₆ * (2 * ϑ) ≤ ρ')
-    (hg : ∀ A : Form1 N C.size, (∀ μ x, A μ x ∈ G.lie) → (∀ μ x, vectorBlockSpacing
-        (P.freeSeq n hn Λ).toSeqDom (x.cast (P.freeSeq n hn Λ).size_eq_N0) * ‖A μ x‖ ≤ ρ') →
+    (hg : ∀ A : Form1 N C.size, (∀ μ x, A μ x ∈ G.lie) → (∀ μ x,
+        (P.freeSeq n hn Λ).spacingAt x * ‖A μ x‖ ≤ ρ') →
       ∀ x, (P.freeSeq n hn Λ).moveGauge A 1 x ∈ G.carrier)
     (h : ∀ (i : ℕ) (hi : i ≤ C.k), i ≤ n → ∀ c ∈ C.bondsWithin i hi Λ,
       ‖((fieldAverage C.toScales P.hr i hi F c.1 c.2 : GLN) : Mat) - 1‖ ≤ ϑ) :
@@ -358,7 +359,6 @@ theorem HasSupportMovedMinimiser.exists_boxLandauProperty {r : ℝ} {hr : G.IsLo
         (Kd.trivialRadius K.a₁v) Kd.B₆ (C' * (α + εb)) := by
   obtain ⟨Cs, hCs, cs, hcs, hav⟩ := exists_norm_fieldAverage_freeMinimiser_sub_one_le hr hG
   obtain ⟨ρ', hρ', hgauge⟩ := DomainSeq.exists_moveGauge_one_mem (N := N) hG L
-  simp only [DomainSeq.spacingAt_eq_vectorBlockSpacing] at hgauge
   have hCs₀ : 0 < Cs := zero_lt_one.trans_le hCs
   have hL₀ : (0 : ℝ) < L := by exact_mod_cast K.L_pos
   have hB₆ := Kd.B₆_nonneg

@@ -9,6 +9,9 @@ public import CoreLean.WilsonLoop.Core.Sequence
 For a sequence of domains `D` the layer of `X` which contains a site `x` (`layerOf D.Ω n X`, Core
 `def:pair-space-layers`) is that of the index `min(j(x), n)`, with `j(x)` the scale of the site.
 
+For a domain sequence, `DomainSeq.mem_layerOf_min_sc` identifies the witness whose existence
+`exists_mem_layerOf` gives for an arbitrary family of sets starting at a layer containing `x`.
+
 ## Main statements
 
 * `DomainSeq.mem_layerOf_min_sc`: a site of `X` lies in the layer `X_m`, `m = min(j(x), n)`.

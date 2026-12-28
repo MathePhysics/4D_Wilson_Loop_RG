@@ -1997,6 +1997,7 @@ public import CoreLean.WilsonLoop.Core.SequenceBlockOperatorOne
 public import CoreLean.WilsonLoop.Core.SequenceBlockSurjective
 public import CoreLean.WilsonLoop.Core.SequenceBondAverageOne
 public import CoreLean.WilsonLoop.Core.SequenceBondAverageOnto
+public import CoreLean.WilsonLoop.Core.SequenceCovariantDifference
 public import CoreLean.WilsonLoop.Core.SequenceLandauFormOne
 public import CoreLean.WilsonLoop.Core.SequenceLandauGaugeOne
 public import CoreLean.WilsonLoop.Core.SequenceLandauKernelOne
