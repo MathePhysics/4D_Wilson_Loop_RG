@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Proof.ConfinedHistoryVolume
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
@@ -219,6 +220,10 @@ theorem exists_eventually_hasStoppingTermBounds_of_hasDensities (G : GaugeGroup 
   -- the analytic bounds and this condition on the costs.
   have _ := @StoppingTerms.one_le_attachedWeight
   have _ := @StoppingTerms.TermBound.attachedWeight_le
+  -- For the costs `C_{A,n} = C_w L⁴ (M R_n)⁴` the attached weight is the weight `e^{C_w P(X)}` of
+  -- eq:attached-weight, so that a bound of the terms with the weights of the source is a bound with
+  -- those of `TermBound`.
+  have _ := @Label.ConfinedRelics.attachedWeight_eq_exp_mul_historyVolume
   -- the densities `ϱ^h_n` and the numerator `N_n` ([WL] `def:construction`, `sec:two-integrals`),
   -- for the labelled terms of `StoppingTerms`: the step data exist along the run, the factor
   -- `F_{n+1}` reads the cut-off function of the new label, `N_{n+1} = 𝐑 F T N_n`
