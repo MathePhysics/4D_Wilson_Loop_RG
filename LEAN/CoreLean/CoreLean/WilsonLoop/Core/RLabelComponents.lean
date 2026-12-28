@@ -96,7 +96,7 @@ theorem touchComponents_sdiff_biUnion (hF : F ⊆ touchComponents X) :
 
 /-- **Removing touch components keeps the others**: a cube which lies in none of the touch
 components `F` of `X` has the same touch component in `X` and in `X` without the components `F`. -/
-theorem touchComponent_sdiff_biUnion (hF : F ⊆ touchComponents X) {c : Fin 4 → ZMod m}
+theorem touchComponent_sdiff_biUnion [NeZero m] (hF : F ⊆ touchComponents X) {c : Fin 4 → ZMod m}
     (hc : c ∈ X \ F.biUnion id) : touchComponent (X \ F.biUnion id) c = touchComponent X c := by
   obtain ⟨hcX, hcF⟩ := mem_sdiff.1 hc
   have hX : touchComponent X c ∈ touchComponents X := mem_touchComponents.2 ⟨c, hcX, rfl⟩

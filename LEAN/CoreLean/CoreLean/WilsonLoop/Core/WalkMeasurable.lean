@@ -72,7 +72,7 @@ theorem continuousAt_fieldCoord (V₀ : GField G (SequenceAverages.N0 S)) : Cont
   have h1 : ContinuousAt (fun V : GField G (SequenceAverages.N0 S) => V₀.toConfig.logChart V.toConfig) V₀ :=
     (V₀.toConfig.continuousAt_logChart).comp (f := GField.toConfig) GField.continuous_toConfig.continuousAt
   have h2 : Continuous fun V : GField G (SequenceAverages.N0 S) => current (PairConcrete.aC S) hG V.toConfig :=
-    continuous_pi fun μ => continuous_pi fun x => continuous_current _ hG μ x
+    continuous_current _ hG GField.continuous_toConfig
   exact (projQC hG).continuous.continuousAt.comp
     ((h1.const_smul (((SequenceAverages.a0 S : ℝ) : ℂ))⁻¹).prodMk (continuousAt_const.prodMk (continuousAt_const.prodMk h2.continuousAt)))
 

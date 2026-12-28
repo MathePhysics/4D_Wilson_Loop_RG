@@ -298,16 +298,13 @@ theorem exp_stepConstant_mul_centralFactor (Ω : ℓ.newRegions hk)
           (H.stepReference ℓ T.hLR Ω (T.W Ω).sites T.V w (T.outField Ω Vout)).toConfig 0 := by
   have hε : 0 < (H.ε n).toReal := ENNReal.toReal_pos T.hyp.numbers.ε_pos.ne' T.hyp.numbers.ε_ne_top
   have hz := gaugeNormalisation_pos (G := G) T.g hε
-  have hσ := haarDensityZero_pos H.cubeTest.hG
   have hJ := (T.isStepCoordinatePoint_stepRadius hw).isCoordinateSetting.fluctJacobian_zero
     (hG := H.cubeTest.hG) H.cubeTest.hr C.odd_L (C.three_le_cellNum_succ hk)
   rw [Fintype.card_coe] at hJ
   have hcard : #(ℓ.regionUnitBonds Ω) = #(C.stepStarBonds n hk ((C.r (n + 1) hk).unionSites Ω)) :=
     card_map _
-  rw [hJ, ℓ.starBonds_stepCoordinateSets T.hLR Ω, hcard, stepConstant, Real.exp_sub,
-    Real.exp_nat_mul, Real.exp_add, Real.exp_nat_mul, Real.exp_log T.hyp.g_pos, Real.exp_log hσ,
-    ← Nat.cast_mul, Real.exp_nat_mul, Real.exp_log hz, mul_pow, ← pow_mul, div_eq_mul_inv,
-    mul_comm (Module.finrank ℝ _)]
+  rw [hJ, ℓ.starBonds_stepCoordinateSets T.hLR Ω, hcard,
+    exp_stepConstant _ _ _ _ T.hyp.g_pos hz]
   ring
 
 /-- **The integrand of a region after the change of variables is the sum over `𝖱` of the integrands

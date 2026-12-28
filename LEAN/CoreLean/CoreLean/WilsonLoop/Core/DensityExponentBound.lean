@@ -90,9 +90,9 @@ theorem IsDensityTerm.exists_re_exponent_le (ht : t.IsDensityTerm c D S)
     (fun j ↦ (hEc _ _ (Nat.succ_pos _) j.isLt).normLeOn)
     (fun j ↦ (ht.rTerm j).normLeOn.mono (fun _ hX ↦ (TermAction.mem_rDomains.1 hX).1)
       fun _ ↦ le_rfl)
-    (fun j ↦ (hB j).normLeOn)
+    (fun j ↦ (hB j).1.normLeOn)
   obtain ⟨M₂, hM₂⟩ := TermAction.exists_re_relicPart_le (T := t.action) (hG := c.hG)
-    (fun r hr ↦ (ht.relic r hr).bddAbove) (Complex.ofReal_im (C.spacing 0))
+    (fun r hr ↦ (ht.relic r hr).choose_spec.1.bddAbove) (Complex.ofReal_im (C.spacing 0))
   refine ⟨M₁ + M₂, fun x hx hχ ↦ ?_⟩
   have hb := ht.backgroundIn x hx hχ
   have hU := t.isGField_backgroundConfig x

@@ -70,7 +70,7 @@ to compare the whole walk data by proof irrelevance. The pair setting uses only 
 and `γ` from `FluctNums`.
 Take `D = 𝒢.D` and `h = 𝒢.small` for the original geometry. -/
 theorem zeroE_congr {𝔫' : FluctNums} {ρ' : RefNumbers} {a₀ a₁ E : ℝ}
-    {D : StepData hG 𝒢.S aV0 aV1 B₃ εBF} {h : B₃ * D.ε₁ ≤ cloc}
+    {D : StepData hG 𝒢.S aV0 aV1 B₃ εBF 𝒢.W} {h : B₃ * D.ε₁ ≤ cloc}
     {𝒞' : StepCouplings ρ' (𝒢.withD D h) a₀ a₁ E}
     (X' : FluctStep 𝔫' (𝒢.withD D h) 𝒞')
     (hrM : 𝔫'.rM = 𝔫.rM) (hCD : 𝔫'.CD = 𝔫.CD)
@@ -136,7 +136,7 @@ structure ZeroOrderStep : Prop where
   /-- [WL] `eq:zero-coupling-family` for arbitrary data, with no matching of cut-offs. The
   numbers `𝔫` are those of the step: the family is the same for others (`zeroE_congr`), but the
   radii of the space (`SpaceRadii`) are read from them. -/
-  identity : ∀ (D : StepData hG 𝒢.S aV0 aV1 B₃ εBF) (h : B₃ * D.ε₁ ≤ cloc)
+  identity : ∀ (D : StepData hG 𝒢.S aV0 aV1 B₃ εBF 𝒢.W) (h : B₃ * D.ε₁ ≤ cloc)
     {𝒞' : StepCouplings ρ (𝒢.withD D h) α₀ α₁ E₀} (X' : FluctStep 𝔫 (𝒢.withD D h) 𝒞'),
     X'.ZeroIdentity (X.zeroE 𝒢.Q.Br 𝒢.Q.one_le_Br)
 
@@ -190,7 +190,7 @@ theorem zero_order_step {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
     have hne : (X.gs W).Nonempty := by
       obtain ⟨c, hc⟩ := hWc.nonempty
       exact ⟨_, mem_iUnion₂.2 ⟨c, hc, refSite_mem_cell 𝒢.S (n + 1) c⟩⟩
-    have hrep := (𝒱.clauses 𝒢).2.2.2.2.2 (n + 1) (by omega) le_rfl (X.gs W) hd
+    have hrep := (𝒱.clauses 𝒢).2.2.2.2.2.1 (n + 1) (by omega) le_rfl (X.gs W) hd
       (hsub.trans X.inner.sub) Br hBr α₀ α₁ hmm hR.pos₁
     have hmem : 𝒢.bg (X.gs W) ∈ pairSpace₂ 𝒢.Q (n + 1) (X.gs W) α₀ α₁ := ⟨_, _, hrep⟩
     obtain ⟨-, -, d, -⟩ := H X (le_min_iff.mp hC).1 hγr hBr hR _ hsub hd hne
