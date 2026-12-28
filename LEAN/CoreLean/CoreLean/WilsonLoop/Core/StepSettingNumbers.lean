@@ -153,14 +153,14 @@ theorem exists_regularFamilyNumbers {L : ℕ} (hL : 3 ≤ L)
           K.A.HasNumbers ν κ := by
   obtain ⟨ν, h₁, h₂, h₃, h₄, h₅, h₆, h⟩ := exists_settingNumbers hL P₀
     (by have := hP₀.2.2.1; omega) βd hβd hβb RW mw δ₁ hδ₁
-  refine ⟨ν, ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩, fun {κ Br} hκ hBr ↦ ?_⟩
+  refine ⟨ν, ⟨h₁, h₂, h₃, h₄, h₅, h₆.ge⟩, fun {κ Br} hκ hBr ↦ ?_⟩
   have hκ' : 1 ≤ 2 ^ 10 * κ := by
     unfold kappaL at hκ
     linarith
   obtain ⟨A, a₁, a₂, a₃, a₄, a₅, a₆⟩ := h Br κ hBr hκ'
   exact ⟨{ P₀ := P₀
            A := A
-           isAdmissible := ⟨hP₀, by rwa [a₃], (a₁.trans h₁).trans_le hβb⟩
+           isAdmissible := ⟨hP₀, by rw [a₃, h₆], (a₁.trans h₁).trans_le hβb⟩
            κ := κ
            le_κ := polarisationKappa_le_kappaL.trans hκ }, rfl, rfl, a₂, a₁, a₃, a₄, a₅, a₆⟩
 
