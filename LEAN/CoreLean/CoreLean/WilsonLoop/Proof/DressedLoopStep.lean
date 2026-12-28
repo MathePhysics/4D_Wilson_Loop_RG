@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
-public import CoreLean.WilsonLoop.Proof.TermConstituents
+public import CoreLean.WilsonLoop.Proof.GroupCompatibility
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -394,6 +394,15 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   have _ := @CyclicArc.arcGap_eq_empty_or.{0}
   have _ := @CyclicArc.pos_len_gapAfter
   have _ := @CyclicArc.card_arcGap_lt.{0}
+  -- `prop:regrouping`, the bijection `t ↦ 𝔉`: for groups whose links, vacuum occurrences and old
+  -- occurrences are carried validly, [WL]'s compatibility of two groups is the condition between
+  -- two members of a family of compatible merge classes (not merged, admissible across), so that
+  -- the families of compatible merge classes of the constituents are [WL]'s sets of pairwise
+  -- compatible groups.  Still to do: the terms as the valid pairwise admissible sets of
+  -- constituents (`eq:link-expansion`, `eq:vacuum-occurrences`, the weights of the carriers), and
+  -- the factorisation of the word over the groups.
+  have _ := @TermConstituent.groupsCompatible_iff.{0}
+  have _ := @TermConstituent.isCompatibleMergeFamily_iff.{0}
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
   -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step
   -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite.
