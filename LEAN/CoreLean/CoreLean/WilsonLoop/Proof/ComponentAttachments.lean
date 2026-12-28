@@ -513,7 +513,7 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.isCubeFieldDefined_bodySecond
   have _ := @Label.AreSmallOld.exists_isRealFirstArgument_one
   -- with it the number ω'_T at the real points of the set `𝔈_n(Y; θρ)`, for small couplings
-  have _ := @MinimiserConstants.exists_hasWilsonBodyOuterBound_of_isWilsonTailBound
+  have _ := @MinimiserConstants.exists_hasWilsonBodyOuterBound_of_isRealThirdField
   -- the condition of the chain on the full configuration, from the Wilson part and at the new
   -- background
   have _ := @Label.AreSmallOld.IsWilsonTailAt.isRegularMinimiser_full
