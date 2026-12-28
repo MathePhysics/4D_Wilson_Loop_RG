@@ -3,7 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.LevelNormalisationStep
 public import CoreLean.WilsonLoop.Core.MovedMinimiserBridge
 public import CoreLean.WilsonLoop.Core.OldFamilyTotal
-public import CoreLean.WilsonLoop.Core.OldTermSum
 public import CoreLean.WilsonLoop.Core.StepFluctuationDensity
 
 /-!
@@ -204,7 +203,7 @@ private theorem levelFluctuationStep_of_matchesDensity
     {𝒢 : StepGeometry G.lieInput_of_compactSpace R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k j mM}
     {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞)
     (𝒱 : LAPots 𝔫 G.lieInput_of_compactSpace R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k j mM ρ α₀ α₁ E₀)
-    (eS : 𝒢.S = P.levelSeqDom n m j hj) (hΛ : 𝒢.Λ = univ)
+    (eS : 𝒢.S = P.levelSeqDom n m j hj) (hΛ : 𝒢.Λ = univ) (hΩ : 𝒢.ΩD = univ)
     (hbg : 𝒢.D.U = U.toConfig.cast ((P.size_eq_N0_levelSeqDom hj).trans
       (congrArg SequenceAverages.N0 eS.symm)))
     (Nt : ℕ) (hOD : 𝒢.OD = eS.symm ▸ P.levelOldTermData n m j hj Nt)
@@ -221,9 +220,12 @@ private theorem levelFluctuationStep_of_matchesDensity
     X.integral 𝒱 = (F : ℂ) ∧
       (X.StepIdentities 𝒱 (eS.symm ▸ Ezero) (eS.symm ▸ E) →
         P.LevelFluctuationStep n m j hj U E 𝔫.F.γr F) := by
-  obtain ⟨S, _⟩ := 𝒢
+  have hW : 𝒢.W = univ := (hΩ ▸ 𝒢.supportW).eq_univ_of_domain_eq_univ
+  obtain ⟨S, _, _, _, _, _, _, _, _, _, hwide, _, W, _⟩ := 𝒢
   change S = _ at eS
+  change W = univ at hW
   subst S
+  have := Fact.mk hwide
   have ho : ∀ z, z ∈ stepO (P.levelSeqDom n m j hj) j :=
     fun z ↦ X.inner.sub (hΛ ▸ Set.mem_univ _)
   have hb : ∀ b, b ∈ X.σ.bset ↔ b ∈ bO (P.levelSeqDom n m j hj) j :=
@@ -249,14 +251,19 @@ private theorem levelFluctuationStep_of_matchesDensity
   let V := P.chainMovedMinimiser n m j (Nat.succ_le_succ hj) 𝒞.g U A
   refine ⟨V.toConfig.cast (P.size_eq_N0_levelSeqDom hj), ?_, ?_⟩
   · rw [hbg]
-    exact hmin
+    exact supportedMinimalField_of_univ (T := oldSeq (P.levelSeqDom n m j hj) j) hW hmin
   unfold StepGeometry.dExp
   rw [hbg, hOD, hβ]
   rw [levelExponent]
   conv_rhs => rw [← add_assoc]
   rw [← hexp]
   refine congrArg₂ (· + ·) ?_ ?_
-  · rfl
+  · have hG (Z : GField G (P.chainScales n m).size) :
+        LatticeKappa.IsGField G (Z.toConfig.cast (P.size_eq_N0_levelSeqDom hj)) :=
+      (LatticeKappa.isGField_cast _).2 (GField.isGField_toConfig Z)
+    have hVa := actionOn_of_univ (T := oldSeq (P.levelSeqDom n m j hj) j) hW (hG V)
+    have hUa := actionOn_of_univ (T := oldSeq (P.levelSeqDom n m j hj) j) hW (hG U)
+    exact congrArg (· + _) (congrArg (_ * ·) (congrArg (· + _) (congrArg₂ (· - ·) hVa hUa)))
   have hold := P.finsum_oldTerm_value_eq_levelOldTotal β hj Nt
     (E := fun i ↦ (𝒞.T i).E) (E' := T) hT
   erw [← hold V.toConfig, ← hold U.toConfig]
@@ -330,7 +337,7 @@ theorem eventually_levelFluctuationStep (hL : Odd L) (h28 : 28 ≤ L)
     (F := P.levelFluctIntegral g β χ n (m + l) j j.is_le
     (fieldAverage (P.chainScales n (m + l)) P.isLogRadius (j + 1)
       (Nat.succ_le_succ j.is_le) U))
-    Y 𝒱 eS hΛ hbg Nt hOD hβ hterms (χ := χ j)
+    Y 𝒱 eS hΛ hΩ hbg Nt hOD hβ hterms (χ := χ j)
     (by rw [et]; exact (hχ j).1) (by rw [hy]; exact hcut) hnorm hU hden
   change (𝒞.withD D h).g = g j at hgj
   obtain ⟨hi, hfull⟩ := hI (by rw [hgj]; exact hfl)
