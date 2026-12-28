@@ -28,6 +28,8 @@ the block size `M`; and `γ₀` last.
   the body at the gauge field `U` of the base.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.IsWilsonTailArgumentAt`: the conditions on the pair which
   are not part of `def:evaluation-pairs`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.HasWilsonTailAtRealPairs`: the hypotheses of
+  `lem:wilson-tail` hold at the real pairs over a gauge field `U`, for given centres of the body.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsWilsonTailBound`: `lem:component-hypotheses`(ii) holds
   with given numbers for the couplings up to `γ₀`.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsWilsonTailConstants`: so with given numbers for `γ`
@@ -179,6 +181,42 @@ structure IsWilsonTailArgumentAt (hr : G.IsLogRadius r) (C₂₄ C₃ ϑ₁ c ε
 
 end Label.AreSmallOld
 
+/-! ### The hypotheses at the real pairs over a gauge field -/
+
+/-- **The hypotheses of `lem:wilson-tail` hold at the real pairs over the gauge field `U`** (Core,
+`lem:component-hypotheses`(ii)), for given centres `𝒵`, `Zr`, `Zr₂` of the body and real fields `f`
+of the component, with the number `ε` of the centres, `b = 0` and the bound `β` of the plaquettes of
+the five configurations.  This is the conclusion of `MinimiserConstants.IsWilsonTailBound`.
+
+There are the field `y₃` and the transformation `k₃` of the first configuration, such that the
+hypotheses hold at every pair over `U` with values in `G`, with the explicit conditions of
+`𝔈_n(Y; θρ)` for the new sequence and radii `ρ_{0,i} ≤ α_{0,i}`, `ρ_{1,i} ≤ α_{1,i}`, which
+satisfies `Label.AreSmallOld.IsWilsonTailArgumentAt`. -/
+def Label.AreSmallOld.HasWilsonTailAtRealPairs {S : ParameterSystem} {n : ℕ}
+    {ℓ : Label S.toCubeSystem n} {P : ROperationParams}
+    {𝒳 : Finset (Finset (S.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+    (hL : 28 ≤ S.L) (𝔫 : StageNumbers S.toCubeSystem G)
+    (R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (X : Finset (S.pi n ℓ.ord_le).Idx)
+    (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG)
+    (f : Finset (S.pi n ℓ.ord_le).Idx → ComponentFields S.toCubeSystem n P.toOperationParams G)
+    (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (Kd : BackgroundFieldNumbers)
+    (ν : FlowNumbers) (c₉ B₈ C₂₄ C₃ ϑ₁ c ε t tΛ β : ℝ) (Zr Zr₂ : MinimiserCentre G S.toScales)
+    {Y : Finset (Site S.size)} (U : SupportField G Y) : Prop :=
+  ∃ (y₃ : FlowBase N S.toScales → Form1 N S.size → Form1 N S.size → Form1 N S.size)
+    (k₃ : FlowBase N S.toScales → Form1 N S.size → Form1 N S.size → Site S.size →
+      (Matrix (Fin N) (Fin N) ℂ)ˣ),
+    h𝒳.IsFirstConfigMap hL 𝔫 (ℓ.bodyCubes X 2) (h𝒳.IsFirstAdmissible hL 𝔫 R
+      (c₉ * (S.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2) 𝒵.box Zr (𝒵.chainAt (f X)) hr c₉ B₈
+        (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t ε ϑ₁) y₃ k₃ ∧
+    ∀ {Ps : PairSpaceParams N S.toCubeSystem G} {Rρ : EvaluationRadii} {κ : ConstructionKind}
+      {q : PairOn N Y} {𝔄₀ : Form1 N S.size},
+    HasScaledConditions Ps (h𝒳.chainNewSeq hL).Ω Rρ κ n q U 𝔄₀ →
+    (∀ i ≤ n, Rρ.ρ₀ i ≤ S.α₀ i) → (∀ i ≤ n, Rρ.ρ₁ i ≤ S.α₁ i) →
+    ∀ {F : GField G S.size}, q.toConfig = F.toConfig → ∀ {H₁ H₂ H₃ : Form1 N S.size},
+    h𝒳.IsWilsonTailArgumentAt hL 𝔫 R (X := X) 𝒵 f K Kd ν c₉ B₈ hr C₂₄ C₃ ϑ₁ c ε t tΛ Zr Zr₂ k₃
+      F.toConfig H₁ H₂ H₃ →
+    h𝒳.HasWilsonTailAt hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 F f H₁ H₂ H₃ 0 β
+
 /-! ### The numbers -/
 
 /-- **The hypotheses of `lem:wilson-tail` at the real pairs for the couplings up to `γ₀`** (Core,
@@ -190,11 +228,9 @@ the block size `M` of an admissible system.
 At every order `n` of every admissible system with `ĝ_k ≤ γ₀`, for the operation with the constant
 `a_⋆` and with the depth and the thresholds `δ'_i` of `def:admissible`: let `U` be a gauge field on
 `Y ⊇ 𝖻_X^{∼2}` with centres of the body formed with `ε = ĝ_n^{1/2}`
-(`Label.AreSmallOld.IsWilsonTailCentreAt`).  Then there are the field `y₃` and the transformation
-`k₃` of the first configuration, such that at every pair over `U` with values in `G`, with the
-explicit conditions of `𝔈_n(Y; θρ)` for the new sequence and radii `ρ_{0,i} ≤ α_{0,i}`,
-`ρ_{1,i} ≤ α_{1,i}`, which satisfies `Label.AreSmallOld.IsWilsonTailArgumentAt` with the number `c`,
-the hypotheses of `lem:wilson-tail` hold. -/
+(`Label.AreSmallOld.IsWilsonTailCentreAt`).  Then the hypotheses of `lem:wilson-tail` hold at the
+real pairs over `U` which satisfy `Label.AreSmallOld.IsWilsonTailArgumentAt` with the number `c`
+(`Label.AreSmallOld.HasWilsonTailAtRealPairs`). -/
 def MinimiserConstants.IsWilsonTailBound (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (Kd : BackgroundFieldNumbers) (eMc : ℕ) (ν : FlowNumbers)
     (c₉ B₈ C₂₄ C₃ ϑ₁ aᵥ aStar c : ℝ) (a : AdmissibleConstants) (M : ℕ) (γ₀ : ℝ) : Prop :=
@@ -212,21 +248,8 @@ def MinimiserConstants.IsWilsonTailBound (K : MinimiserConstants G r L) (hr : G.
       {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {εs t tΛ : ℝ}
       {Zr Zr₂ : MinimiserCentre G S.toScales},
     h𝒳.IsWilsonTailCentreAt hL 𝔫 R hX 𝒵 f K Kd ν c₉ B₈ ϑ₁ aᵥ √(ĝ n) εs t tΛ Zr Zr₂ (U.extend 1) →
-    ∃ (y₃ : FlowBase N S.toScales → Form1 N S.size → Form1 N S.size → Form1 N S.size)
-      (k₃ : FlowBase N S.toScales → Form1 N S.size → Form1 N S.size → Site S.size →
-        (Matrix (Fin N) (Fin N) ℂ)ˣ),
-      h𝒳.IsFirstConfigMap hL 𝔫 (ℓ.bodyCubes X 2) (h𝒳.IsFirstAdmissible hL 𝔫 R
-        (c₉ * (S.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2) 𝒵.box Zr (𝒵.chainAt (f X)) hr c₉ B₈
-          (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t √(ĝ n) ϑ₁) y₃ k₃ ∧
-      ∀ {Ps : PairSpaceParams N S.toCubeSystem G} {Rρ : EvaluationRadii} {κ : ConstructionKind}
-        {q : PairOn N Y} {𝔄₀ : Form1 N S.size},
-      HasScaledConditions Ps (h𝒳.chainNewSeq hL).Ω Rρ κ n q U 𝔄₀ →
-      (∀ i ≤ n, Rρ.ρ₀ i ≤ S.α₀ i) → (∀ i ≤ n, Rρ.ρ₁ i ≤ S.α₁ i) →
-      ∀ {F : GField G S.size}, q.toConfig = F.toConfig → ∀ {H₁ H₂ H₃ : Form1 N S.size},
-      h𝒳.IsWilsonTailArgumentAt hL 𝔫 R (X := X) 𝒵 f K Kd ν c₉ B₈ hr C₂₄ C₃ ϑ₁ c √(ĝ n) t tΛ Zr Zr₂
-        k₃ F.toConfig H₁ H₂ H₃ →
-      h𝒳.HasWilsonTailAt hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 F f H₁ H₂ H₃ 0
-        (2 * (L : ℝ) ^ 2 * K.B₃ * aStar)
+    h𝒳.HasWilsonTailAtRealPairs hL 𝔫 R X 𝒵 f K hr Kd ν c₉ B₈ C₂₄ C₃ ϑ₁ c √(ĝ n) t tΛ
+      (2 * (L : ℝ) ^ 2 * K.B₃ * aStar) Zr Zr₂ U
 
 /-- **The hypotheses of `lem:wilson-tail` at the real pairs, for `γ` small** (Core,
 `lem:component-hypotheses`(ii)), as a property of the numbers of `IsWilsonTailBound` and `c₀`: for
