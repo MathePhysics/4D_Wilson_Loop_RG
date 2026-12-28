@@ -8,13 +8,13 @@ public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 `CoreLean.WilsonLoop.coreAttachments` cites proved results on the terms of the densities, the
 `𝐑`-operation, the components and the chain of configurations (Core,
 `Continuum Limit Drafts/BALABAN_CORE.tex`), for which the step of the proof that uses them is not
-stated yet.  Two of the three statements from which
-`CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window` is proved cite this
-theorem, so that the dependency graph shows them below these: the existence of the construction
-with its densities, `CoreLean.WilsonLoop.exists_isWLConstruction_hasDensities_of_window`
-(`Proof/RGExistence.lean`), and the estimates at the stopping step,
-`CoreLean.WilsonLoop.exists_eventually_hasStoppingTermEstimates_of_hasDensities`
-(`Proof/RGInduction.lean`).
+stated yet.  Two of the statements below
+`CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window` cite this theorem,
+so that the dependency graph shows them below these: the existence of the construction with its
+densities, `CoreLean.WilsonLoop.exists_isWLConstruction_hasDensities_of_window`
+(`Proof/RGExistence.lean`), and the bounds of the terms at the stopping step,
+`CoreLean.WilsonLoop.exists_eventually_hasStoppingTermBounds_of_hasDensities`
+(`Proof/StoppingTermSteps.lean`), one of the three parts of the estimates at the stopping step.
 
 The results on the chain at a pair and on the components are in a second list,
 `CoreLean.WilsonLoop.componentAttachments` (`Proof/ComponentAttachments.lean`), which this one

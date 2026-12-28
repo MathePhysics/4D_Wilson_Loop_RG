@@ -22,7 +22,8 @@ from it the construction-free form `ExistentialBoundAndLimit`.
 The construction and its estimates remain to be formalised in the three statements from which
 `CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window` is proved
 (`CoreLean.WilsonLoop.exists_isWLConstruction_hasDensities_of_window`,
-`CoreLean.WilsonLoop.exists_eventually_hasStoppingTermEstimates_of_hasDensities`,
+`CoreLean.WilsonLoop.exists_eventually_hasStoppingTermEstimates_of_hasDensities`, which is proved
+from its three parts in `Proof/StoppingTermSteps.lean`,
 `CoreLean.WilsonLoop.exists_eventually_hasTwoRunTermBounds_of_hasDensities`), and the one-loop
 window of the coefficients at zero coupling,
 `CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le`, in the two estimates of symbols from

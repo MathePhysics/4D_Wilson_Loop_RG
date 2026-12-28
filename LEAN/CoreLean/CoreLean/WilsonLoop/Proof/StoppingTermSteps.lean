@@ -96,7 +96,7 @@ theorem exists_eventually_hasStoppingValue_of_hasDensities (G : GaugeGroup N)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
-      P.ForallWLConstructionsBelow T C eMc O Hc K (·.HasStoppingValue) := by
+      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasStoppingValue) := by
   -- The number of the identity is `W_K(𝒞)` under the hypotheses of `lem:r-integrals` for the terms
   -- of the run (`HasRIntegralsSteps`, ledger #675): along the flow of the target the numerator is
   -- `∫ W_𝒞 ϱ₀` (`eq:numerator-integral`) and the total mass is `∫ ϱ₀`.
@@ -137,7 +137,8 @@ theorem exists_eventually_hasStoppingTermBounds_of_hasDensities (G : GaugeGroup 
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∃ Cw : ℝ, 1 ≤ Cw ∧
-      P.ForallWLConstructionsBelow T C eMc O Hc K (·.HasStoppingTermBounds Λstar Cw) := by
+      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
+        (·.HasStoppingTermBounds Λstar Cw) := by
   -- Proved infrastructure built for this statement, recorded here so that the dependency graph
   -- shows it until the steps that use it are stated (the items refer to the target proof tree of
   -- `Proof/Construction.lean`).
@@ -275,7 +276,8 @@ theorem exists_eventually_hasLargeFieldWeight_of_hasDensities (G : GaugeGroup N)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∀ Bh : ℝ, 2 ≤ Bh →
-      P.ForallWLConstructionsBelow T C eMc O Hc K (·.HasLargeFieldWeight Bh) := by
+      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
+        (·.HasLargeFieldWeight Bh) := by
   -- The masses and the labels of the terms are those of the densities of the run, which are
   -- densities of the Core (`HasDensities`, [WL] `thm:densities`), with the coefficients of the
   -- flow.

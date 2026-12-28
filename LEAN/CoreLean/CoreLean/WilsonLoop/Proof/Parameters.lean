@@ -15,7 +15,8 @@ running couplings and step coefficients.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.StoppingCouplingBound`: a positive nonincreasing bound `γ_♯(c)` on the
-  coupling of the stopping scale, with the pointwise order, minimum and maximum.
+  coupling of the stopping scale, with the pointwise order, minimum and maximum, and the constant
+  bounds `StoppingCouplingBound.const`.
 * `CoreLean.WilsonLoop.Parameters`: the constants `M = L^m`, `r`, `b ≤ b'`, `C_W`, `γ₀`, and
   the bound `γ_♯` on the coupling of the stopping scale.
 * `CoreLean.WilsonLoop.Parameters.constants`: the constants of Theorem 1.5.
@@ -84,6 +85,14 @@ theorem pos {c : ℝ} (hc : 0 ≤ c) : 0 < γs c :=
 /-- `γ_♯` is nonincreasing on `c ≥ 0`. -/
 theorem antitoneOn : AntitoneOn γs (Set.Ici 0) :=
   γs.antitoneOn'
+
+/-- The constant bound `γ_♯(c) = a` for a number `a > 0`. -/
+def const (a : ℝ) (ha : 0 < a) : StoppingCouplingBound :=
+  ⟨fun _ ↦ a, fun _ _ ↦ ha, antitoneOn_const⟩
+
+@[simp]
+theorem const_apply (a : ℝ) (ha : 0 < a) (c : ℝ) : const a ha c = a :=
+  rfl
 
 /-- `γ_♯(c') ≤ γ_♯(c)` for `0 ≤ c ≤ c'`. -/
 theorem anti {c c' : ℝ} (hc : 0 ≤ c) (hcc' : c ≤ c') : γs c' ≤ γs c :=

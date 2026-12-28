@@ -83,9 +83,9 @@ small `γ > 0`, every construction with these constants at `γ`, a bound `γ_♯
 densities of the Core at `K` has the estimates.  The existence is for every
 threshold and every bound `γ_♯` below one, with constants which satisfy the conditions and are
 beyond the threshold (`ZeroCouplingSetting.ExistsWLConstructionBelow`); it is applied at the
-supremum of the two thresholds (`WLThresholds.admits_sup`), and
-`ZeroCouplingSetting.ExistsWLConstructionBelow.and_of_forall` combines the three.  The thresholds
-are chosen before the setting `P`, as functions of its log radius and its numbers of
+supremum of the two thresholds (`ForallWLConstantsBeyond.and`, by `WLThresholds.admits_sup`),
+and `ZeroCouplingSetting.ExistsWLConstructionBelow.and_of_forall` combines the three.  The
+thresholds are chosen before the setting `P`, as functions of its log radius and its numbers of
 `thm:minimiser`: the exponent of the block size of the constants of a construction is the number
 `e` of `P` (`RGConstruction.IsWLConstruction.e_eq`), so a threshold of the block size chosen after
 `P` could exceed it at every rate, and no constants would be beyond it.
@@ -208,14 +208,9 @@ theorem exists_eventually_hasStoppingTermEstimates_of_hasDensities (G : GaugeGro
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ∃ Θ : (Σ r, MinimiserConstants G r L) → WLThresholds,
-      ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ (T : TermConstants) (C : PreCouplingConstants L),
-      C.toConstructionExponents.IsStageZero → ∀ (eMc : ℕ) (O : OldTestsConstants)
-        (Hc : HistoryPlaquetteConstants) (K : DensityConstructionConstants),
-        WLConstantConditions T C eMc O K → (Θ ⟨P.r, P.K⟩).Admits C eMc O K →
-        ∃ γs : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ w : P.WLConstruction T,
-          w.HasConstants C eMc O Hc γ → w.γsharp ≤ γs → w.HasDensities K →
-            w.HasStoppingTermEstimates Λstar := by
+    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
+      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
+        (·.HasStoppingTermEstimates Λstar) := by
   -- The three parts of the estimates (`Proof/StoppingTermSteps.lean`), beyond the supremum of their
   -- thresholds and below the least of their bounds `γ_♯`; the weight of the large-field terms with
   -- the coefficient `B_h = 2 C_w + 4` of the constant `C_w` of the bounds of the terms.
@@ -223,12 +218,9 @@ theorem exists_eventually_hasStoppingTermEstimates_of_hasDensities (G : GaugeGro
   have h := ((exists_eventually_hasStoppingValue_of_hasDensities G hsimple Λstar L hΛ hOdd hL).and
     (exists_eventually_hasStoppingTermBounds_of_hasDensities G hsimple Λstar L hΛ hOdd hL)).and
     (exists_eventually_hasLargeFieldWeight_of_hasDensities G hsimple Λstar L hΛ hOdd hL)
-  have h' : ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
-      P.ForallWLConstructionsBelow T C eMc O Hc K (·.HasStoppingTermEstimates Λstar) :=
-    h.mono fun P T C eMc O Hc K _ ⟨⟨hv, Cw, hCw, hB⟩, hC⟩ ↦
-      ((hv.and hB).and (hC (2 * Cw + 4) (by linarith))).mono
-        fun _ _ ⟨⟨hv, hB⟩, hC⟩ ↦ hv.hasStoppingTermEstimates (.ofWeightConstant Cw hCw) hB hC
-  exact h'
+  exact h.mono fun P T C eMc O Hc K _ ⟨⟨hv, Cw, hCw, hB⟩, hC⟩ ↦
+    ((hv.and hB).and (hC (2 * Cw + 4) (by linarith))).mono
+      fun _ _ ⟨⟨hv, hB⟩, hC⟩ ↦ hv.hasStoppingTermEstimates (.ofWeightConstant Cw hCw) hB hC
 
 /-- **A construction of [WL] with the densities of the Core has the bounds on two runs** ([WL]
 §9–§11: `thm:walk-difference`, `lem:matched-decomposition`, `cor:unmatched-old`,
@@ -275,14 +267,9 @@ theorem exists_eventually_hasTwoRunTermBounds_of_hasDensities (G : GaugeGroup N)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ∃ Θ : (Σ r, MinimiserConstants G r L) → WLThresholds,
-      ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ (T : TermConstants) (C : PreCouplingConstants L),
-      C.toConstructionExponents.IsStageZero → ∀ (eMc : ℕ) (O : OldTestsConstants)
-        (Hc : HistoryPlaquetteConstants) (K : DensityConstructionConstants),
-        WLConstantConditions T C eMc O K → (Θ ⟨P.r, P.K⟩).Admits C eMc O K →
-        ∃ γs : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ w : P.WLConstruction T,
-          w.HasConstants C eMc O Hc γ → w.γsharp ≤ γs → w.HasDensities K →
-            w.rg.HasTwoRunTermBounds Λstar := by
+    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
+      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
+        (·.rg.HasTwoRunTermBounds Λstar) := by
   have := hsimple.neZero
   -- Proved infrastructure built for this statement, recorded here so that the dependency graph
   -- shows it until the steps that use it are stated (the items refer to the target proof tree of
@@ -360,9 +347,9 @@ two runs (`RGConstruction.HasTwoRunBounds`), the matched labelled terms of the t
 Proved from the three statements of the module docstring: each family of estimates holds for
 the constants beyond a threshold; the construction exists with the densities of the Core for every
 bound `γ_♯` below a bound `γ_♯⁰`, at constants with the conditions of [WL] beyond the supremum of
-the two thresholds (`exists_isWLConstruction_hasDensities_of_window`, `WLThresholds.admits_sup`),
-and so has the two families of estimates for `γ_♯` below their bounds; the bound `γ_♯` of this
-statement is the least of the three
+the two thresholds (`exists_isWLConstruction_hasDensities_of_window`,
+`ForallWLConstantsBeyond.and`), and so has the two families of estimates for `γ_♯` below their
+bounds; the bound `γ_♯` of this statement is the least of the three
 (`ZeroCouplingSetting.ExistsWLConstructionBelow.and_of_forall`). -/
 theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
@@ -375,20 +362,18 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
       P.ExistsWLConstruction T CW fun w ↦
         w.HasStoppingTermEstimates Λstar ∧ w.rg.HasTwoRunTermBounds Λstar := by
   have := hsimple.neZero
-  -- the thresholds of the two families of estimates; the construction beyond their supremum
-  obtain ⟨Θb, hΘb⟩ :=
-    exists_eventually_hasStoppingTermEstimates_of_hasDensities G hsimple Λstar L hΛ hOdd hL
-  obtain ⟨Θc, hΘc⟩ :=
-    exists_eventually_hasTwoRunTermBounds_of_hasDensities G hsimple Λstar L hΛ hOdd hL
-  filter_upwards [exists_isWLConstruction_hasDensities_of_window G hsimple Λstar L hΛ hOdd hL
-    fun σ ↦ Θb σ ⊔ Θc σ, hΘb, hΘc] with P ⟨T, hex⟩ hstop htwo
+  -- the two families of estimates beyond one threshold; the construction beyond it
+  obtain ⟨Θ, hΘ⟩ :=
+    (exists_eventually_hasStoppingTermEstimates_of_hasDensities G hsimple Λstar L hΛ hOdd hL).and
+      (exists_eventually_hasTwoRunTermBounds_of_hasDensities G hsimple Λstar L hΛ hOdd hL)
+  filter_upwards [exists_isWLConstruction_hasDensities_of_window G hsimple Λstar L hΛ hOdd hL Θ,
+    hΘ] with P ⟨T, hex⟩ hest
   refine ⟨T, fun CW hCW hwin ↦ ?_⟩
   obtain ⟨K, hK⟩ := hex CW hCW hwin
   -- the estimates at the stopping step, then the bounds on two runs, below the least of the bounds
   have h := (hK.and_of_forall fun C hC eMc O Hc hc ↦
-    hstop T C hC eMc O Hc K hc.1 hc.2.of_sup_left).and_of_forall
-    fun C hC eMc O Hc hc ↦ (htwo T C hC eMc O Hc K hc.1 hc.2.of_sup_right).imp fun _ h ↦
-      h.mono fun _ h w hw hγs hQ ↦ h w hw hγs hQ.1
+    (hest T C hC eMc O Hc K hc.1 hc.2).1).and_of_forall fun C hC eMc O Hc hc ↦
+      (hest T C hC eMc O Hc K hc.1 hc.2).2.mono_left fun _ ↦ And.left
   exact h.existsWLConstruction.mono fun _ h ↦ ⟨h.1.2, h.2⟩
 
 end WilsonLoop

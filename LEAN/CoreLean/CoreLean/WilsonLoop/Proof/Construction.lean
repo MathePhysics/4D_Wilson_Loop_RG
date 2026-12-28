@@ -69,7 +69,9 @@ the order of [WL] `app:constants`:
   conditions beyond any given threshold;
 * `exists_eventually_hasStoppingTermEstimates_of_hasDensities` (`Proof/RGInduction.lean`): there
   is a threshold such that every construction of [WL] with the densities of the Core, at constants
-  with the conditions beyond it, has the estimates of [WL] §8 at the stopping step;
+  with the conditions beyond it, has the estimates of [WL] §8 at the stopping step; it is proved
+  from its three parts, `eq:two-integrals`, `lem:term-bound` and `prop:large-field-weight`
+  (`Proof/StoppingTermSteps.lean`);
 * `exists_eventually_hasTwoRunTermBounds_of_hasDensities` (`Proof/RGInduction.lean`): there is a
   threshold such that every such construction has the bounds of [WL] §9–§11 on two runs.
 

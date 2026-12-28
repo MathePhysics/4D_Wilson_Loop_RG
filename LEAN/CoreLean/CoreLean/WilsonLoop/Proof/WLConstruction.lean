@@ -81,9 +81,6 @@ properties.  The predicate is stated relative to
 * `RGConstruction.IsWLConstruction.layerCondition`: the construction forces the layer condition
   `L³ (R₂ + 1) M₁ ≤ M` on the setting `P`, so its settings are those of
   `ZeroCouplingSetting.wlRegime`.
-* `ZeroCouplingSetting.ExistsWLConstructionBelow.and_of_forall`: a property of every construction
-  with given constants and a small bound `γ_♯` holds for the constructions which exist for every
-  small bound.
 
 The existence of the construction (`exists_isWLConstruction_of_window`, `exists_isWLConstruction`)
 is in `Proof/RGExistence.lean`.
@@ -872,9 +869,9 @@ which the step factors are to be the recovered ones
 (`RGConstruction.IsWLConstruction.hasRunRecoveredStepFactorsAt`).  The construction exists for
 every bound below the one which its own requirements give, and the estimates of [WL] hold for
 every bound below theirs; this form lets the two be stated apart and combined
-(`ExistsWLConstructionBelow.and_of_forall`).  The condition `Φ` holds what the existence provides
-of the constants and the estimates assume ([WL] `app:conditions`): it is asserted of the constants
-before the bound `γ_♯` and `γ`. -/
+(`ExistsWLConstructionBelow.and_of_forall`, `Proof/ConstructionEstimates.lean`).  The condition
+`Φ` holds what the existence provides of the constants and the estimates assume ([WL]
+`app:conditions`): it is asserted of the constants before the bound `γ_♯` and `γ`. -/
 def ExistsWLConstructionBelow (P : ZeroCouplingSetting G L) (T : TermConstants) (CW : ℝ)
     (Φ : PreCouplingConstants L → ℕ → OldTestsConstants → HistoryPlaquetteConstants → Prop)
     (Q : P.WLConstruction T → Prop) : Prop :=
@@ -888,27 +885,6 @@ namespace ExistsWLConstructionBelow
 variable {P : ZeroCouplingSetting G L} {T : TermConstants} {CW : ℝ}
   {Φ : PreCouplingConstants L → ℕ → OldTestsConstants → HistoryPlaquetteConstants → Prop}
   {Q Q' : P.WLConstruction T → Prop}
-
-/-- **A property of every construction with given constants and a small bound `γ_♯` holds for the
-constructions which exist for every small bound.**  If, for all constants `C` with the stage 0
-inequalities and all numbers `M_c`, `O`, `Hc` which satisfy `Φ`, there is a bound `γ_♯¹` such
-that for all small `γ` every construction of [WL] at `P` with these constants at `γ`, a bound
-`γ_♯ ≤ γ_♯¹` and the property `Q` has the property `Q'`, then the constructions with `Q` for every
-small bound have `Q` and `Q'` for every small bound: below the least of the two bounds.  This is
-how the existence of the construction and the estimates of [WL] for every construction combine
-([WL] `app:constants`: `γ_♯` is chosen after the constants and before `γ`). -/
-theorem and_of_forall (h : P.ExistsWLConstructionBelow T CW Φ Q)
-    (hQ : ∀ C : PreCouplingConstants L, C.toConstructionExponents.IsStageZero →
-      ∀ (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants), Φ C eMc O Hc →
-      ∃ γs₁ : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ w : P.WLConstruction T,
-        w.HasConstants C eMc O Hc γ → w.γsharp ≤ γs₁ → Q w → Q' w) :
-    P.ExistsWLConstructionBelow T CW Φ fun w ↦ Q w ∧ Q' w := by
-  obtain ⟨C, eMc, O, Hc, γs₀, hCW, hstage, hΦ, hC⟩ := h
-  obtain ⟨γs₁, hγs₁⟩ := hQ C hstage eMc O Hc hΦ
-  refine ⟨C, eMc, O, Hc, γs₀ ⊓ γs₁, hCW, hstage, hΦ, fun γs hγs ↦ ?_⟩
-  refine (hC γs (hγs.trans inf_le_left)).and_of_eventually ?_
-  filter_upwards [hγs₁] with γ h₁ w hw hwγs hQw
-  exact h₁ w hw (hwγs.trans_le (hγs.trans inf_le_right)) hQw
 
 /-- A property of the constructions of [WL] at `P` which follows from `Q` for them. -/
 theorem mono (h : P.ExistsWLConstructionBelow T CW Φ Q) (hQ : ∀ w, Q w → Q' w) :
