@@ -63,23 +63,21 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {L : �
 `eq:stopping-identity`, `lem:term-bound` on `ℓ₀`).  Suppose that on every term of `ϱ^h_n` with the
 label of `ℓ₀` the carried loop is, on the support of the term, the value of a form of the class with
 the normalisation `κ₀ ≠ 0`, whose sum over the nonempty families is at most `e^I - 1`.  Then there
-are data of the form of the normalised loop on `ℓ₀` with the costs `C_{A,j} = w L⁴ (M R_j)⁴`, a
-constant `|E_const| ≤ B` (`B = b.constBound`, `eq:scalar-bounds`), the leading words of the terms,
-and a sum over the families at most `e^{I + 2B} - 1`.
+are data of the form of the normalised loop on `ℓ₀` with a constant `|E_const| ≤ B`
+(`B = b.constBound`, `eq:scalar-bounds`), the leading words of the terms, and a sum over the
+families at most `e^{I + 2B} - 1`.
 
 On a term whose dressed loop has the constant `E_i`, the number `familySum` of the data is the sum
 over the nonempty families plus the difference of the constants: `e^{E_i - E_const} (f + ∑ Q w) - f`
 with the leading words `f`, which is the number of `lem:term-bound` up to `2B`. -/
 theorem exists_stoppingTermsData_of_isDressed {κ₀ : ℂ} (hκ : κ₀ ≠ 0) (hb : 0 ≤ b.constBound)
-    {I w : ℝ} (hw : 0 ≤ w)
+    {I : ℝ}
     (h : ∀ i, ((S.historyDensity 𝔇 β x n hn).term i).label.NoLargeFields →
       ∃ F : DressedLoopForm ((S.historyDensity 𝔇 β x n hn).term i) γ (d := d),
         F.IsDressed π c b a hG ∧ ∀ y, ((S.historyDensity 𝔇 β x n hn).term i).integrand y ≠ 0 →
           S.carriedLoop 𝔇 β x W hW n hn i y = F.value π a hG κ₀ y ∧
             ‖F.familySum π a hG y‖ ≤ Real.exp I - 1) :
     ∃ D : S.StoppingTermsData 𝔇 β x W hW n hn κ₀,
-      (∀ j, D.attachedConst j =
-        w * (S.cubeSystem.L ^ 4 * (S.cubeSystem.M * S.cubeSystem.R j) ^ 4)) ∧
       ‖D.loopConstant‖ ≤ b.constBound ∧
       (∀ p, ((S.historyDensity 𝔇 β x n hn).labelledTerms.term
           ((S.historyDensity 𝔇 β x n hn).trivialTerm hn)).integrand p ≠ 0 →
@@ -118,15 +116,13 @@ theorem exists_stoppingTermsData_of_isDressed {κ₀ : ℂ} (hκ : κ₀ ≠ 0) 
       rw [hloop, ← mul_assoc, ← Complex.exp_add, add_sub_cancel]
     · exact ⟨0, by simpa using hb, fun p hp ↦ absurd ⟨p, hp⟩ hne⟩
   refine ⟨{
-    attachedConst j := w * (S.cubeSystem.L ^ 4 * (S.cubeSystem.M * S.cubeSystem.R j) ^ 4)
-    attachedConst_nonneg _ := by positivity
     loopConstant := E
     leadingWord p := (ϱ.term p.1.1).leadingWord π γ p.2
     familySum p := S.stoppingLoop 𝔇 β x W hW n hn κ₀ (ϱ.trivialTerm hn) p / Complex.exp E -
       (ϱ.term p.1.1).leadingWord π γ p.2
     stoppingLoop_trivialTerm p _ := by
       rw [add_sub_cancel, mul_div_cancel₀ _ (Complex.exp_ne_zero E)] },
-    fun _ ↦ rfl, hE, fun p hp ↦ ?_, fun _ ↦ rfl⟩
+    hE, fun p hp ↦ ?_, fun _ ↦ rfl⟩
   obtain ⟨z, s, hz, hs, hloop⟩ := hEi p hp
   change ‖S.stoppingLoop 𝔇 β x W hW n hn κ₀ (ϱ.trivialTerm hn) p / Complex.exp E - _‖ ≤ _
   rw [hloop, mul_div_cancel_left₀ _ (Complex.exp_ne_zero E)]

@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.ConfinedHistoryVolume
 public import CoreLean.WilsonLoop.Proof.StoppingQuantitiesAdd
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 
@@ -11,9 +10,8 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 attached groups and no local terms, and on the terms with large fields, where the families of
 attached groups and the local terms cost `e^{C_w P(X)}` per component (`eq:attached-weight`).  This
 file states the two parts for the labelled terms at the stopping step and proves that together they
-are the bounds `StoppingTerms.TermBound`, with the weights `ω_A(X)` whose costs are
-`C_{A,n} = C_w L⁴ (M R_n)⁴`.  For the terms of a construction each part comes with quantities of its
-own, and the quantities are added (`RGConstruction.StoppingQuantities.add`).
+are the bounds `StoppingTerms.TermBound`. For the terms of a construction each part comes with
+quantities of its own, and the quantities are added (`RGConstruction.StoppingQuantities.add`).
 
 ## Main definitions
 
@@ -94,25 +92,18 @@ theorem TrivialTermBound.norm_dressedLoop_le {B I : ℝ} (h : T.TrivialTermBound
   linarith [norm_add_le (T.leadingWord x) (T.familySum x), h.norm_leadingWord_le_one x hx,
     h.norm_familySum_le x hx]
 
-/-- **[WL] `lem:term-bound` from its two parts**, for the costs `C_{A,n} = C_w L⁴ (M R_n)⁴`,
-`n ≤ K'`, with which the weights `ω_A(X)` are the weights `e^{C_w P(X)}` of `eq:attached-weight`
-(`StoppingTerms.attachedWeight_eq_exp_mul_historyVolume`). -/
+/-- **[WL] `lem:term-bound` from its two parts**, for `C_w ≥ 0`. -/
 theorem TrivialTermBound.termBound {B I Cw : ℝ} (h : T.TrivialTermBound B I)
-    (hLF : T.LargeFieldTermBound B I Cw)
-    (hc : ∀ n ≤ K', T.attachedConst n =
-      Cw * (T.cubeSystem.L ^ 4 * (T.cubeSystem.M * T.cubeSystem.R n) ^ 4)) :
-    T.TermBound B I Cw where
+    (hLF : T.LargeFieldTermBound B I Cw) (hCw : 0 ≤ Cw) : T.TermBound B I Cw where
   norm_loopConstant_le := h.norm_loopConstant_le
   norm_dressedLoop_le ℓ x hx := by
     by_cases hℓ : ℓ = T.trivialTerm
     · subst hℓ
       rw [prod_attachedWeight_trivialTerm, mul_one]
       exact h.norm_dressedLoop_le hx
-    · refine (hLF ℓ hℓ x hx).trans_eq ?_
-      congr 1
-      exact Finset.prod_congr rfl fun X _ ↦ (T.attachedWeight_eq_exp_mul_historyVolume hc ℓ X).symm
+    · exact hLF ℓ hℓ x hx
   norm_familySum_le := h.norm_familySum_le
-  attachedConst_le n hn := (hc n hn).le
+  weightConstant_nonneg := hCw
 
 end StoppingTerms
 
@@ -125,13 +116,10 @@ variable {N : ℕ} {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : �
 `ℓ₀`, with the quantities of `eq:nonvanishing-quantities`, and the bound of the leading words of
 `prop:nonvanishing`): at every torus size and level with `m_T + q ≥ 1` there are quantities of the
 stopping step (`RGConstruction.StoppingQuantities`) such that for every ensemble `𝒞` at a level
-`q ≥ q_♯(c_𝒞, ḡ)` with admissible loops, every `K > j_q` and every coefficient `C ≥ 0` there are
-data of the form of the loop on `ℓ₀`, with the costs `C_{A,n} = C L⁴ (M R_n)⁴`, for which the
-labelled terms of the run have the bounds `StoppingTerms.TrivialTermBound` and, for loops of small
-diameter with `h_y(ḡ) P_q(Cᵢ)² ≤ m_G`, the bound of the leading words
+`q ≥ q_♯(c_𝒞, ḡ)` with admissible loops and every `K > j_q` there are data of the form of the loop
+on `ℓ₀` for which the labelled terms of the run have the bounds `StoppingTerms.TrivialTermBound`
+and, for loops of small diameter with `h_y(ḡ) P_q(Cᵢ)² ≤ m_G`, the bound of the leading words
 (`StoppingTerms.LeadingWordBound`).
-
-The costs do not enter the bounds; they are part of the data, and every choice of them is allowed.
 
 Several terms of the density can carry the label of `ℓ₀`, each with a constant `|E_i| ≤ B_E(𝒞)` of
 its own. The data have one constant, so that the quantity `insertionTotal` is the source's `I_*(𝒞) +
@@ -143,12 +131,8 @@ def HasTrivialTermBounds (Λstar : ℝ) : Prop :=
   ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∃ Q : w.rg.StoppingQuantities Λstar mT q,
     ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀) (E : Ensemble (2 * L ^ (mT + q)) G),
       E.Admissible Λstar → w.rg.constants.qsharp E.repConst g ≤ q →
-      ∀ (K : ℕ) (hK : w.rg.stoppingIndex g q < K) (C : ℝ), 0 ≤ C →
+      ∀ (K : ℕ) (hK : w.rg.stoppingIndex g q < K),
         ∃ D : w.StoppingTermsData hg hle hK.le E,
-          (∀ n, D.attachedConst n =
-            C * ((w.stoppingTubeSetting hg hle mT q K hK.le).cubeSystem.L ^ 4 *
-              ((w.stoppingTubeSetting hg hle mT q K hK.le).cubeSystem.M *
-                (w.stoppingTubeSetting hg hle mT q K hK.le).cubeSystem.R n) ^ 4)) ∧
           (w.stoppingTerms hg hle hmq hK.le E D).TrivialTermBound (Q.remainderSum g E.data)
             (Q.insertionTotal g E.data) ∧
           (E.SmallDiameter →
@@ -184,11 +168,11 @@ theorem HasTrivialTermBounds.hasStoppingTermBounds {Λstar Cw : ℝ} (hCw : 0 �
   obtain ⟨Q₁, h₁⟩ := h mT q hmq
   obtain ⟨Q₂, h₂⟩ := hLF mT q hmq
   refine ⟨Q₁.add Q₂, fun g hg hle E hE hq K hK ↦ ?_⟩
-  obtain ⟨D, hc, hD, hy⟩ := h₁ g hg hle E hE hq K hK Cw hCw
+  obtain ⟨D, hD, hy⟩ := h₁ g hg hle E hE hq K hK
   refine ⟨D, (hD.mono (Q₁.remainderSum_le_add_right Q₂ g _)
     (Q₁.insertionTotal_le_add_right Q₂ g _)).termBound
     ((h₂ g hg hle E hE hq K hK D).mono (Q₁.remainderSum_le_add_left Q₂ g _)
-      (Q₁.insertionTotal_le_add_left Q₂ g _)) fun n _ ↦ hc n, fun hsmall hflat ↦ ?_⟩
+      (Q₁.insertionTotal_le_add_left Q₂ g _)) hCw, fun hsmall hflat ↦ ?_⟩
   have hrate := Q₁.flatRate_le_add_right Q₂ g
   refine (hy hsmall fun p hp ↦ ?_).mono (List.sum_le_sum fun p _ ↦ ?_)
   · exact (mul_le_mul_of_nonneg_right hrate (by positivity)).trans

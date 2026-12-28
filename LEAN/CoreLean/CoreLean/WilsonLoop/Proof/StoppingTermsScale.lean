@@ -69,8 +69,6 @@ abbrev smulMeasure : StoppingTerms W L K' where
   label := T.label
   Z_eq_empty_iff := T.Z_eq_empty_iff
   confined := T.confined
-  attachedConst := T.attachedConst
-  attachedConst_nonneg := T.attachedConst_nonneg
   dressedLoop := T.dressedLoop
   measurable_dressedLoop := T.measurable_dressedLoop
   loopConstant := T.loopConstant

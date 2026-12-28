@@ -201,8 +201,8 @@ the run, until they are a clause of `HasDensities`.
 The labelled terms are those of the run: their indices, masses, labels (Core `def:label`) and
 normalised dressed loops are those of the densities of the run of the target
 (`TubeSetting.stoppingTermsOfRun`).  Existential are the objects of the form of the loop on `ℓ₀`
-which are not yet defined (`TubeSetting.StoppingTermsData`: the costs `C_{A,n}` of the attached
-weights, `E_const`, the leading words and the sum over the families).
+which are not yet defined (`TubeSetting.StoppingTermsData`: `E_const`, the leading words and the sum
+over the families).
 
 Proved from its three parts (`Proof/StoppingTermSteps.lean`), with the constants `C_P = 2`, `C_w`
 and `B_h = 2 C_w + 4` of the large-field weights (`LargeFieldConstants.ofWeightConstant`):

@@ -56,8 +56,8 @@ estimates of a construction of [WL] with the labelled terms of its run
 
 ## Main statements
 
-* `StoppingTerms.one_le_attachedWeight`, `StoppingTerms.TermBound.attachedWeight_le`:
-  `1 ≤ ω_A(X) ≤ e^{C_w P(X)}` (the proof of [WL] `lem:term-bound`).
+* `StoppingTerms.one_le_attachedWeight`, `StoppingTerms.attachedWeight_le_exp_mul`:
+  `1 ≤ ω_A(X) ≤ e^{B_h P(X)}` for `0 ≤ C_w ≤ B_h` (the statement of [WL] `lem:term-bound`).
 * `StoppingTerms.toStoppingCombination`: the terms with the bounds of `lem:term-bound` and
   `prop:large-field-weight` give a `StoppingCombination`.
 * `StoppingTerms.le_norm_value_trivialTerm`: **[WL] `eq:trivial-term-from-below`**.
@@ -74,10 +74,8 @@ estimates of a construction of [WL] with the labelled terms of its run
   instance (`TubeSetting.stoppingTerms`), and the estimates of a construction of [WL] are stated for
   them (`ZeroCouplingSetting.WLConstruction.StoppingTermEstimates`).  The labels of the terms are
   data of the structure, but the components `Z(ℓ)`, their history volumes `P(X)` and their weights
-  `ω_A(X)` are *defined* from them (`Proof/HistoryVolume.lean`), so that `P(X) ≥ L⁴ M⁴ > 0` on
-  every component and
-  `1 ≤ ω_A(X) ≤ e^{C_w P(X)}` is proved (`StoppingTerms.one_le_attachedWeight`,
-  `StoppingTerms.TermBound.attachedWeight_le`) from `0 ≤ C_{A,n} ≤ C_w L⁴ (M R_n)⁴`.
+  `ω_A(X) = e^{C_w P(X)}` are *defined* from them (`Proof/HistoryVolume.lean`), so that
+  `P(X) ≥ L⁴ M⁴ > 0` on every component.
   For an odd `L ≥ 3` a presentation by one term still exists for every number (see
   `StoppingTerms`; for other `L` there is no cube system of blocking factor `L`), so that the
   structure alone says, up to the phase of `ℓ₀`, no more than `StoppingCombination`.  What the
@@ -95,13 +93,12 @@ estimates of a construction of [WL] with the labelled terms of its run
 * **The attached weights.**  [WL] `eq:attached-weight` takes `ω_A(X) = e^{C_w P(X)}` with
   `C_w = C_fam + 1`: the attached sum costs at most `C_fam P(X)` (`eq:carry-product`), and the
   local scalar terms at most `8 C_lt Λ_* M R_n τ̂_n²` per block of side `M R_n`, which is at most
-  `L⁴ (M R_n)⁴` by `eq:attached-condition`, hence at most `P(X)` in all.  Here the costs are
-  collected per cube of side `M R_n` with constants `C_{A,n}` (`Label.attachedWeight`), and
-  `TermBound B I C_w` asks `C_{A,n} ≤ C_w L⁴ (M R_n)⁴`, so that `ω_A(X) ≤ e^{C_w P(X)}`
-  (`TermBound.attachedWeight_le`); the bound `eq:term-bound` with these weights implies the one with
-  the weights `e^{C_w P(X)}` of the source.  `prop:large-field-weight` is used with the larger
-  coefficient `B_h ≥ C_w` (`TermBound.attachedWeight_le_exp_mul`), and `lem:old-component` with
-  `C_P ≤ B_h` and `C_P + C_w ≤ B_h + 1`, which the source's `B_h - C_w ≥ C_P` implies.
+  `L⁴ (M R_n)⁴` by `eq:attached-condition`, hence at most `P(X)` in all.  This step, from costs
+  `C_{A,n} ≤ w L⁴ (M R_n)⁴` per cube of side `M R_n` to the weight `e^{w P(X)}`, is
+  `Label.attachedWeight_le_exp_mul_historyVolume`; it belongs to the proof of `eq:term-bound` for
+  `ℓ ≠ ℓ₀`.  `prop:large-field-weight` is used with the larger coefficient `B_h ≥ C_w`
+  (`StoppingTerms.attachedWeight_le_exp_mul`), and `lem:old-component` with `C_P ≤ B_h` and
+  `C_P + C_w ≤ B_h + 1`, which the source's `B_h - C_w ≥ C_P` implies.
 
 ## References
 
@@ -161,9 +158,9 @@ a number `W` (the renormalised expectation `W_K(𝒞)`): an expansion into terms
 of the block fields on the positive bonds of `𝕋_{j_q}` (the labelled terms `ℓ` of `ϱ_{K'}`,
 `eq:density-expansion`, with their integrals `Z_ℓ`, `eq:term-integral`, and expectations,
 `eq:term-expectation`), the labels of the terms at the step `K'` (Core `def:label`), the term `ℓ₀`
-without large fields, the constants `C_{A,n}` of the attached weights, and the normalised dressed
-loops `Ŵ_ℓ` (`def:dressed-loop` divided by `∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`), with the form of `Ŵ_{ℓ₀}` and
-the identity `W = ∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ` (`eq:stopping-identity`).  The components `Z(ℓ)` of the
+without large fields, and the normalised dressed loops `Ŵ_ℓ` (`def:dressed-loop` divided by
+`∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`), with the form of `Ŵ_{ℓ₀}` and the identity `W = ∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ`
+(`eq:stopping-identity`).  The components `Z(ℓ)` of the
 large-field regions (`StoppingTerms.Component`), their history volumes `P(X)`
 (`eq:history-quantities`, `StoppingTerms.historyVolume`) and their weights `ω_A(X)`
 (`eq:attached-weight`, `StoppingTerms.attachedWeight`) are defined from the labels.
@@ -205,10 +202,6 @@ structure StoppingTerms (W : ℂ) (L K' : ℕ) where
   of the construction do, since the steps and the operations keep the relic regions confined (Core
   `lem:relic-reach`(i); `Label.step_confinedRelics`, `Label.rLabel_confinedRelics`). -/
   confined : ∀ ℓ, (label ℓ).ConfinedRelics
-  /-- The constants `C_{A,n}` of the attached weights ([WL] `eq:attached-weight`). -/
-  attachedConst : ℕ → ℝ
-  /-- `C_{A,n} ≥ 0`: a sum of nonnegative constants ([WL] `eq:attached-weight`). -/
-  attachedConst_nonneg : ∀ n, 0 ≤ attachedConst n
   /-- The normalised dressed loop `Ŵ_ℓ` of the step `K'` on the term `ℓ`, a function of the
   variables of the term ([WL] `thm:stopping-identity`). -/
   dressedLoop : ∀ ℓ, (expansion.term ℓ).Field → ℂ
@@ -263,15 +256,21 @@ theorem historyVolume_nonneg (ℓ : T.expansion.Index) (X : T.Component ℓ) :
     0 ≤ T.historyVolume ℓ X :=
   Nat.cast_nonneg _
 
-/-- The weight `ω_A(X) = exp(∑_{n ≤ K'} C_{A,n} #_n(Z_n ∩ X))` of the costs of the history of a
-component ([WL] `eq:attached-weight`, `Label.attachedWeight`). -/
-def attachedWeight (ℓ : T.expansion.Index) (X : T.Component ℓ) : ℝ :=
-  (T.label ℓ).attachedWeight T.attachedConst X.sites
+/-- **The weight `ω_A(X) = e^{C_w P(X)}` of a component** ([WL] `eq:attached-weight`), for the
+constant `C_w`, which bounds the costs of its history. -/
+def attachedWeight (Cw : ℝ) (ℓ : T.expansion.Index) (X : T.Component ℓ) : ℝ :=
+  Real.exp (Cw * T.historyVolume ℓ X)
 
-/-- `ω_A(X) ≥ 1` ([WL], the end of the proof of `lem:term-bound`). -/
-theorem one_le_attachedWeight (ℓ : T.expansion.Index) (X : T.Component ℓ) :
-    1 ≤ T.attachedWeight ℓ X :=
-  Label.one_le_attachedWeight T.attachedConst_nonneg _
+/-- `ω_A(X) ≥ 1` for `C_w ≥ 0` ([WL], the end of the proof of `lem:term-bound`). -/
+theorem one_le_attachedWeight {Cw : ℝ} (hCw : 0 ≤ Cw) (ℓ : T.expansion.Index)
+    (X : T.Component ℓ) : 1 ≤ T.attachedWeight Cw ℓ X :=
+  Real.one_le_exp (mul_nonneg hCw (T.historyVolume_nonneg ℓ X))
+
+/-- `ω_A(X) ≤ e^{B_h P(X)}` for `B_h ≥ C_w`: the bound in the statement of [WL]
+`lem:term-bound`. -/
+theorem attachedWeight_le_exp_mul {Cw Bh : ℝ} (hCw : Cw ≤ Bh) (ℓ : T.expansion.Index)
+    (X : T.Component ℓ) : T.attachedWeight Cw ℓ X ≤ Real.exp (Bh * T.historyVolume ℓ X) :=
+  Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hCw (T.historyVolume_nonneg ℓ X))
 
 /-- `Z(ℓ) = ∅` if and only if `ℓ = ℓ₀` ([WL] `sec:identity`). -/
 theorem isEmpty_component_iff (ℓ : T.expansion.Index) :
@@ -305,33 +304,28 @@ abbrev mass (ℓ : T.expansion.Index) : ℝ := (T.expansion.mass ℓ).toReal
 abbrev value (ℓ : T.expansion.Index) : ℂ := (T.expansion.term ℓ).expect (T.dressedLoop ℓ)
 
 /-- **[WL] `lem:term-bound`**, with the constants `B = B_E(𝒞)`, `I = I_*(𝒞)` and the constant
-`C_w` of the attached weights (`eq:attached-weight`): on the support of every term
-`|Ŵ_ℓ| ≤ e^{B + I} ∏_{X ∈ Z(ℓ)} ω_A(X)` (`eq:term-bound`), on the support of `ℓ₀` the sum over the
-nonempty families is at most `e^{I} - 1`, and the costs `C_{A,n}` of the history per cube of side
-`M R_n` are at most `C_w L⁴ (M R_n)⁴`; and the constant of the dressed loops is at most `B`
-(`def:dressed-loop`(iv) with `cor:remainder-sum`, used in the proof).
+`C_w ≥ 0` of the attached weights `ω_A(X) = e^{C_w P(X)}` (`eq:attached-weight`): on the support of
+every term `|Ŵ_ℓ| ≤ e^{B + I} ∏_{X ∈ Z(ℓ)} ω_A(X)` (`eq:term-bound`), on the support of `ℓ₀` the sum
+over the nonempty families is at most `e^{I} - 1`; and the constant of the dressed loops is at most
+`B` (`def:dressed-loop`(iv) with `cor:remainder-sum`, used in the proof).
 
-[WL] takes `ω_A(X) = e^{C_w P(X)}` and concludes `1 ≤ ω_A(X) ≤ e^{B_h P(X)}` under
-`eq:attached-condition`, which "holds for `γ_q` small".  Here the weights are defined from the
-costs `C_{A,n}` (`StoppingTerms.attachedWeight`) and `1 ≤ ω_A(X) ≤ e^{C_w P(X)} ≤ e^{B_h P(X)}` is
-proved: `one_le_attachedWeight`, `TermBound.attachedWeight_le` and
-`TermBound.attachedWeight_le_exp_mul` (for `C_w ≤ B_h`).  [WL] `eq:attached-condition`,
-`8 C_lt Λ_* M R_n τ̂_n² ≤ L⁴ (M R_n)⁴`, bounds the part of the costs per block which comes from the
-local scalar terms; the attached sum adds `C_fam` per point (`eq:carry-product`). -/
+The conclusion `1 ≤ ω_A(X) ≤ e^{B_h P(X)}` of [WL] is `one_le_attachedWeight` and
+`attachedWeight_le_exp_mul` (for `C_w ≤ B_h`).  [WL] `eq:attached-condition`,
+`8 C_lt Λ_* M R_n τ̂_n² ≤ L⁴ (M R_n)⁴`, which "holds for `γ_q` small", is no part of this statement:
+its proof uses it on the terms `ℓ ≠ ℓ₀`, where the local scalar terms then cost at most `e^{P(X)}`
+per component.  This is the `1` in `C_w = C_fam + 1`; the attached sum gives `C_fam`
+(`eq:carry-product`). -/
 structure TermBound (B I Cw : ℝ) : Prop where
   /-- `|E_const,K'| ≤ B_E(𝒞)` ([WL] `def:dressed-loop`(iv), `cor:remainder-sum`). -/
   norm_loopConstant_le : ‖T.loopConstant‖ ≤ B
   /-- [WL] `eq:term-bound`. -/
   norm_dressedLoop_le : ∀ ℓ x, (T.expansion.term ℓ).integrand x ≠ 0 →
-    ‖T.dressedLoop ℓ x‖ ≤ Real.exp (B + I) * ∏ X, T.attachedWeight ℓ X
+    ‖T.dressedLoop ℓ x‖ ≤ Real.exp (B + I) * ∏ X, T.attachedWeight Cw ℓ X
   /-- The sum over the nonempty families on `ℓ₀` is at most `e^{I_*(𝒞)} - 1`. -/
   norm_familySum_le : ∀ x, (T.expansion.term T.trivialTerm).integrand x ≠ 0 →
     ‖T.familySum x‖ ≤ Real.exp I - 1
-  /-- The costs of the history are at most `C_w` per point: `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` for
-  `n ≤ K'` ([WL] `eq:attached-weight`; with `eq:attached-condition` in the proof of
-  `lem:term-bound`). -/
-  attachedConst_le : ∀ n ≤ K', T.attachedConst n ≤
-    Cw * (T.cubeSystem.L ^ 4 * (T.cubeSystem.M * T.cubeSystem.R n) ^ 4)
+  /-- `C_w ≥ 0` ([WL] `eq:attached-weight`: `C_w = C_fam + 1`). -/
+  weightConstant_nonneg : 0 ≤ Cw
 
 /-- **[WL] `prop:large-field-weight`**, with the constants `B_h` and `δ = δ_LF`: `Z_{ℓ₀} > 0`, and
 for every choice of numbers `1 ≤ ω(X) ≤ e^{B_h P(X)}`, one for each component of each term,
@@ -360,49 +354,25 @@ variable {T}
 theorem mass_nonneg (ℓ : T.expansion.Index) : 0 ≤ T.mass ℓ :=
   ENNReal.toReal_nonneg
 
-/-- The constant `C_w` of the attached weights is nonnegative: `0 ≤ C_{A,0} ≤ C_w L⁴ (M R_0)⁴`. -/
-theorem TermBound.weightConstant_nonneg {B I Cw : ℝ} (hT : T.TermBound B I Cw) : 0 ≤ Cw := by
-  have h := (T.attachedConst_nonneg 0).trans (hT.attachedConst_le 0 (Nat.zero_le _))
-  have hpos : (0 : ℝ) <
-      (T.cubeSystem.L : ℝ) ^ 4 * ((T.cubeSystem.M : ℝ) * (T.cubeSystem.R 0 : ℝ)) ^ 4 := by
-    have := T.cubeSystem.L_pos
-    simp only [CubeSystem.M, CubeSystem.R]
-    positivity
-  exact nonneg_of_mul_nonneg_left h hpos
-
-/-- `ω_A(X) ≤ e^{C_w P(X)}` (the end of the proof of [WL] `lem:term-bound`,
-`Label.attachedWeight_le_exp_mul_historyVolume`). -/
-theorem TermBound.attachedWeight_le {B I Cw : ℝ} (hT : T.TermBound B I Cw)
-    (ℓ : T.expansion.Index) (X : T.Component ℓ) :
-    T.attachedWeight ℓ X ≤ Real.exp (Cw * T.historyVolume ℓ X) :=
-  Label.attachedWeight_le_exp_mul_historyVolume hT.weightConstant_nonneg hT.attachedConst_le _
-
 theorem LargeFieldWeight.mass_trivialTerm_pos {Bh δ : ℝ} (h : T.LargeFieldWeight Bh δ) :
     0 < T.mass T.trivialTerm :=
   ENNReal.toReal_pos h.mass_trivialTerm_ne_zero (T.expansion.mass_ne_top T.totalMass_ne_top _)
 
-/-- `ω_A(X) ≤ e^{B_h P(X)}` for `B_h ≥ C_w`: the bound in the statement of [WL]
-`lem:term-bound`. -/
-theorem TermBound.attachedWeight_le_exp_mul {B I Cw Bh : ℝ} (hT : T.TermBound B I Cw)
-    (hCw : Cw ≤ Bh) (ℓ : T.expansion.Index) (X : T.Component ℓ) :
-    T.attachedWeight ℓ X ≤ Real.exp (Bh * T.historyVolume ℓ X) :=
-  (hT.attachedWeight_le ℓ X).trans <| Real.exp_le_exp.2 <|
-    mul_le_mul_of_nonneg_right hCw (T.historyVolume_nonneg ℓ X)
-
 /-- The product of the weights `ω_A(X)` over the components of `ℓ₀` is `1`. -/
 @[simp]
-theorem prod_attachedWeight_trivialTerm :
-    ∏ X, T.attachedWeight T.trivialTerm X = 1 := by
+theorem prod_attachedWeight_trivialTerm {Cw : ℝ} :
+    ∏ X, T.attachedWeight Cw T.trivialTerm X = 1 := by
   simp [Finset.univ_eq_empty]
 
 /-- The value bound of [WL] `lem:term-bound`: `|⟨Ŵ_ℓ⟩_ℓ| ≤ e^{B + I} ∏_X ω_A(X)`, the bound
 `eq:term-bound` integrated against the term. -/
 theorem TermBound.norm_value_le {B I Cw : ℝ} (hT : T.TermBound B I Cw)
     (ℓ : T.expansion.Index) :
-    ‖T.value ℓ‖ ≤ Real.exp (B + I) * ∏ X, T.attachedWeight ℓ X :=
+    ‖T.value ℓ‖ ≤ Real.exp (B + I) * ∏ X, T.attachedWeight Cw ℓ X :=
   (T.expansion.term ℓ).norm_expect_le (T.expansion.mass_ne_top T.totalMass_ne_top ℓ)
     (mul_nonneg (Real.exp_pos _).le
-      (zero_le_one.trans (Finset.one_le_prod₀ fun X _ ↦ T.one_le_attachedWeight ℓ X)))
+      (zero_le_one.trans (Finset.one_le_prod₀ fun X _ ↦
+        T.one_le_attachedWeight hT.weightConstant_nonneg ℓ X)))
     (ExpansionTerm.ae_weighted_of_integrand_ne_zero (hT.norm_dressedLoop_le ℓ))
 
 /-- **The convex combination of [WL] `thm:stopping-identity`** with the bounds of `lem:term-bound`
@@ -415,21 +385,24 @@ def toStoppingCombination {B I Cw Bh δ : ℝ} (hT : T.TermBound B I Cw)
     StoppingCombination W (Real.exp (B + I)) δ where
   Index := T.expansion.Index
   mass := T.mass
-  cost ℓ := ∏ X, T.attachedWeight ℓ X
+  cost ℓ := ∏ X, T.attachedWeight Cw ℓ X
   value := T.value
   trivialTerm := T.trivialTerm
   mass_nonneg := mass_nonneg
   mass_trivialTerm_pos := hLF.mass_trivialTerm_pos
-  one_le_cost ℓ := Finset.one_le_prod₀ fun X _ ↦ T.one_le_attachedWeight ℓ X
+  one_le_cost ℓ := Finset.one_le_prod₀ fun X _ ↦
+    T.one_le_attachedWeight hT.weightConstant_nonneg ℓ X
   cost_trivialTerm := prod_attachedWeight_trivialTerm
   summable_mass_mul_cost :=
-    (hLF.summable_and_tsum_le _ T.one_le_attachedWeight (hT.attachedWeight_le_exp_mul hCw)).1
+    (hLF.summable_and_tsum_le _ (T.one_le_attachedWeight hT.weightConstant_nonneg)
+      (T.attachedWeight_le_exp_mul hCw)).1
   eq_tsum := by
     refine T.eq_tsum.trans (tsum_congr fun ℓ ↦ ?_)
     rw [TermExpansion.weight, ← (T.expansion.hasSum_mass_toReal T.totalMass_ne_top).tsum_eq]
   norm_value_le ℓ _ := hT.norm_value_le ℓ
   tsum_mass_mul_cost_le :=
-    (hLF.summable_and_tsum_le _ T.one_le_attachedWeight (hT.attachedWeight_le_exp_mul hCw)).2
+    (hLF.summable_and_tsum_le _ (T.one_le_attachedWeight hT.weightConstant_nonneg)
+      (T.attachedWeight_le_exp_mul hCw)).2
 
 /-- **[WL] `eq:trivial-term-from-below`**: if the constant of the dressed loops is at most `B`,
 the sum over the nonempty families on `ℓ₀` at most `e^I - 1` (`lem:term-bound`), and the leading
@@ -534,7 +507,8 @@ convex-combination bound (`eq:uniform-bound-split`) of the identity at the stopp
 bounds of `lem:term-bound` and `prop:large-field-weight`. -/
 theorem norm_le {B I Cw Bh δ : ℝ} (hT : T.TermBound B I Cw) (hLF : T.LargeFieldWeight Bh δ)
     (hCw : Cw ≤ Bh) : ‖W‖ ≤ Real.exp (B + I) * (1 + δ) := by
-  have hω := hLF.summable_and_tsum_le _ T.one_le_attachedWeight (hT.attachedWeight_le_exp_mul hCw)
+  have hω := hLF.summable_and_tsum_le _ (T.one_le_attachedWeight hT.weightConstant_nonneg)
+    (T.attachedWeight_le_exp_mul hCw)
   rw [T.eq_tsum]
   exact T.expansion.norm_tsum_weight_smul_le
     (fun h ↦ hLF.mass_trivialTerm_ne_zero
@@ -549,8 +523,8 @@ theorem norm_le {B I Cw Bh δ : ℝ} (hT : T.TermBound B I Cw) (hLF : T.LargeFie
 theorem summable_norm_termNumerator {B I Cw Bh δ : ℝ} (hT : T.TermBound B I Cw)
     (hLF : T.LargeFieldWeight Bh δ) (hCw : Cw ≤ Bh) :
     Summable fun ℓ ↦ ‖T.termNumerator ℓ‖ := by
-  refine (((hLF.summable_and_tsum_le _ T.one_le_attachedWeight
-    (hT.attachedWeight_le_exp_mul hCw)).1).mul_left (Real.exp (B + I))).of_nonneg_of_le
+  refine (((hLF.summable_and_tsum_le _ (T.one_le_attachedWeight hT.weightConstant_nonneg)
+    (T.attachedWeight_le_exp_mul hCw)).1).mul_left (Real.exp (B + I))).of_nonneg_of_le
     (fun _ ↦ norm_nonneg _) fun ℓ ↦ ?_
   rw [termNumerator, norm_mul, Complex.norm_real, Real.norm_of_nonneg (mass_nonneg ℓ),
     mul_left_comm]
@@ -664,13 +638,12 @@ theorem summable_and_tsum_indicator_norm_le {B I Cw Bh CP δ p : ℝ} (hT : T.Te
     (fun _ _ ↦ 1) (fun _ _ ↦ le_rfl) (fun ℓ X ↦ Real.one_le_exp
       (mul_nonneg (sub_nonneg.2 hBh) (T.historyVolume_nonneg ℓ X))) hS₀ hS
   obtain ⟨h₂, h₂'⟩ := hLF.summable_and_tsum_indicator_le (sub_nonneg.2 hCP)
-    T.attachedWeight T.one_le_attachedWeight (fun ℓ X ↦ (hT.attachedWeight_le ℓ X).trans <|
-      Real.exp_le_exp.2 <| mul_le_mul_of_nonneg_right (by linarith)
-        (T.historyVolume_nonneg ℓ X)) hS₀ hS
+    (T.attachedWeight Cw) (T.one_le_attachedWeight hT.weightConstant_nonneg)
+    (T.attachedWeight_le_exp_mul (by linarith)) hS₀ hS
   simp only [Finset.prod_const_one, mul_one] at h₁ h₁'
   have hterm : ∀ ℓ, S.indicator (fun ℓ ↦ ‖T.mass ℓ‖ + ‖T.termNumerator ℓ‖) ℓ ≤
       S.indicator T.mass ℓ +
-        Real.exp (B + I) * S.indicator (fun ℓ ↦ T.mass ℓ * ∏ X, T.attachedWeight ℓ X) ℓ :=
+        Real.exp (B + I) * S.indicator (fun ℓ ↦ T.mass ℓ * ∏ X, T.attachedWeight Cw ℓ X) ℓ :=
     fun ℓ ↦ by
       by_cases h : ℓ ∈ S
       · simp only [indicator_of_mem h, termNumerator, norm_mul, Complex.norm_real,

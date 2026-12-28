@@ -73,23 +73,18 @@ variable {Λstar : ℝ} {c : ℝ → DressedRunConstants Λstar w.PC.A₁ w.PC.p
 /-- **[WL] `lem:term-bound` on `ℓ₀`** with `cor:remainder-sum` and `eq:insertion-total`: for a
 construction whose ensembles are dressed at the stopping step with the nondecreasing constants
 `c(c_𝒞)` there are numbers `B₁, B₂ ≥ 0` such that at every level `q ≥ q_♯(c_𝒞, ḡ)`, for every
-ensemble `𝒞` of admissible loops, every `K > j_q` and every coefficient `C ≥ 0` there are data of
-the form of the loop on `ℓ₀`, with the costs `C L⁴ (M R_n)⁴` and the leading words of the terms, for
-which `StoppingTerms.TrivialTermBound` holds with
+ensemble `𝒞` of admissible loops and every `K > j_q` there are data of the form of the loop on `ℓ₀`,
+with the leading words of the terms, for which `StoppingTerms.TrivialTermBound` holds with
 `B_E(𝒞) = F_E(c(c_𝒞)) B₁ ḡ² (1 + log ḡ⁻²)^{6p₀} P_q(𝒞)` and
-`I = F_I(c(c_𝒞)) B₂ ḡ² (1 + log ḡ⁻²)^{m'} P_q(𝒞) + 2 B_E(𝒞)`.  The class of the dressed loops is
-read on terms without large-field regions only, which have no attached groups. -/
+`I = F_I(c(c_𝒞)) B₂ ḡ² (1 + log ḡ⁻²)^{m'} P_q(𝒞) + 2 B_E(𝒞)`. The class of the dressed loops is read
+on terms without large-field regions only, which have no attached groups. -/
 theorem IsDressedAtStopping.exists_trivialTermBound (h : w.IsDressedAtStopping c)
     (hPC : w.PC.toConstructionExponents.IsStageZero) (hΛ : 0 < Λstar)
     (hmono : MonotoneOn c (Ici 0)) :
     ∃ B₁ B₂ : ℝ, 0 ≤ B₁ ∧ 0 ≤ B₂ ∧ ∀ {g : ℝ} (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀) {mT q K : ℕ}
       (hmq : 1 ≤ mT + q) (hK : w.rg.stoppingIndex g q < K) (E : Ensemble (2 * L ^ (mT + q)) G),
-      E.Admissible Λstar → w.rg.constants.qsharp E.repConst g ≤ q → ∀ {C : ℝ}, 0 ≤ C →
+      E.Admissible Λstar → w.rg.constants.qsharp E.repConst g ≤ q →
       ∃ D : w.StoppingTermsData hg hle hK.le E,
-        (∀ n, D.attachedConst n =
-          C * ((w.stoppingTubeSetting hg hle mT q K hK.le).cubeSystem.L ^ 4 *
-            ((w.stoppingTubeSetting hg hle mT q K hK.le).cubeSystem.M *
-              (w.stoppingTubeSetting hg hle mT q K hK.le).cubeSystem.R n) ^ 4)) ∧
         (w.stoppingTerms hg hle hmq hK.le E D).TrivialTermBound
           ((c E.repConst).remainderFactor * (B₁ * logPowerRate 2 (6 * w.PC.p₀) g) * E.perimeterSum)
           ((c E.repConst).insertionFactor * (B₂ * logPowerRate 2 w.PC.insertionExponent g) *
@@ -106,7 +101,7 @@ theorem IsDressedAtStopping.exists_trivialTermBound (h : w.IsDressedAtStopping c
   obtain ⟨B₂, hB₂, hBI⟩ :=
     ParameterConstants.ChainRunSetting.exists_norm_familySum_stoppingIndex_le hPC hΛ (c 0) P
       w.eMc w.O w.Hc
-  refine ⟨B₁, B₂, hB₁, hB₂, fun {g} hg hle {mT q K} hmq hK E hE hq {C} hC ↦ ?_⟩
+  refine ⟨B₁, B₂, hB₁, hB₂, fun {g} hg hle {mT q K} hmq hK E hE hq ↦ ?_⟩
   set E' := w.stoppingEnsemble hg hle hK.le E with hE'
   set Z := w.stoppingChainRunSetting hg hle hK.le hmq with hZ
   have hEP : E'.perimeterSum = E.perimeterSum := E.perimeterSum_cast _
@@ -122,12 +117,12 @@ theorem IsDressedAtStopping.exists_trivialTermBound (h : w.IsDressedAtStopping c
     exact hBE (c E.repConst) hc Z.setting Z.isHistory
       (sub_level_le_stoppingTubeSetting hg hle hmq hK.le) le_rfl
       (Nat.sub_le_sub_left (w.level_le_stoppingIndex hg hle q) K) E'
-  obtain ⟨D, hDA, hDc, hDs, hDw⟩ := Z.setting.exists_stoppingTermsData_of_isDressed Z.runData
+  obtain ⟨D, hDc, hDs, hDw⟩ := Z.setting.exists_stoppingTermsData_of_isDressed Z.runData
     Z.run.β Z.run.x _ (measurable_stoppingObservable hK.le E)
     (E.prod_normalisation_ne_zero w.rg K q g)
     (I := (c E.repConst).insertionFactor * (B₂ * logPowerRate 2 w.PC.insertionExponent g) *
       E.perimeterSum)
-    (Z.setting.runBounds_nonneg (c E.repConst) Z.run.x E' le_rfl).constBound hC fun i hi ↦ by
+    (Z.setting.runBounds_nonneg (c E.repConst) Z.run.x E' le_rfl).constBound fun i hi ↦ by
       obtain ⟨F, hF, hval⟩ := h.isDressedAt hg hle hmq hK E hE hq i
       refine ⟨F, hF, fun y hy ↦ ⟨hval y hy, ?_⟩⟩
       have := hBI (c E.repConst) hc Z (q := q) (by rwa [hidx])
@@ -135,7 +130,7 @@ theorem IsDressedAtStopping.exists_trivialTermBound (h : w.IsDressedAtStopping c
         (by rw [hidx]; exact h.one_le_ν hg hle hK E.repConst_nonneg hq)
         ⟨_, le_rfl, Nat.sub_pos_of_lt hK, i, y, hy⟩ (by rw [hidx]; rfl) hi Z.isHistory hF
       rwa [hu, ← hEP]
-  refine ⟨D, hDA, ⟨hDc.trans hcB, fun p _ ↦ ?_, fun p hp ↦ ?_⟩, hDw⟩
+  refine ⟨D, ⟨hDc.trans hcB, fun p _ ↦ ?_, fun p hp ↦ ?_⟩, hDw⟩
   · exact (congrArg norm (hDw p)).trans_le (CoreTerm.norm_leadingWord_le_one _ _ _ _)
   · refine (hDs p hp).trans (sub_le_sub_right (Real.exp_le_exp.2 ?_) 1)
     gcongr
@@ -194,9 +189,9 @@ theorem IsDressedAtStopping.hasTrivialTermBounds (h : w.IsDressedAtStopping c)
     one_ne_zero w.PC.leadingWordExponent_nonneg
   refine fun mT q hmq ↦ ⟨.ofRates hrE hrI hry.rate_nonneg hry.tendsto_rate
     (mG := min (1 / 10) P.r) (lt_min (by norm_num) P.isLogRadius.pos),
-    fun g hg hle E hE hq K hK C hC ↦ ?_⟩
-  obtain ⟨D, hDA, hD, hDw⟩ := hB hg hle hmq hK E hE hq hC
-  refine ⟨D, hDA, ?_, fun hsmall hflat p hp ↦ ?_⟩
+    fun g hg hle E hE hq K hK ↦ ?_⟩
+  obtain ⟨D, hD, hDw⟩ := hB hg hle hmq hK E hE hq
+  refine ⟨D, ?_, fun hsmall hflat p hp ↦ ?_⟩
   · simpa only [RGConstruction.StoppingQuantities.ofRates, E.repConst_data, E.perimeterSum_data]
       using hD
   · refine (congrArg (‖· - 1‖) (hDw p)).trans_le ?_

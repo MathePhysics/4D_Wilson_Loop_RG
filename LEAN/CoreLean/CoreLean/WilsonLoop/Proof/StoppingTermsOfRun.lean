@@ -29,7 +29,7 @@ them into the labelled terms at the stopping step (`StoppingTerms`) of the numbe
   `∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`").
 * `ParameterConstants.TubeSetting.stoppingValue`: the number `∫ N_n / (∑_ℓ Z_ℓ · κ)`.
 * `ParameterConstants.TubeSetting.StoppingTermsData`: the supplied data of the labelled terms: the
-  constants of the attached weights and the form of the loop on `ℓ₀`.
+  form of the loop on `ℓ₀`.
 * `ParameterConstants.TubeSetting.stoppingTerms`: the labelled terms at the stopping step of the run
   of a history, with these data supplied; `stoppingTermsOfRun`: the same, with
   the finiteness of the total mass and the bound of the carried loop derived from the run.
@@ -52,13 +52,11 @@ them into the labelled terms at the stopping step (`StoppingTerms`) of the numbe
   `E_const` of the exponent (`def:dressed-loop`(iv)) and the interactions `Q(𝔅)` with their weights
   `w(𝔅)`, the objects which the construction carries.  They are not yet defined in Lean, and that
   the carried loop on `ℓ₀` has this form is `thm:inductive-step`; so they and the identity are
-  arguments of `stoppingTerms`.  So are the costs `C_{A,n}` of the attached weights of
-  `StoppingTerms` (per cube of side `M R_n`; `StoppingTerms.TermBound` bounds them by
-  `C_w L⁴ (M R_n)⁴`, [WL] `eq:attached-weight`), the normalisation `κ`, which [WL] takes to be
-  `∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`, and the finiteness of the masses and the
-  bound of the carried loop, which `totalMass_historyDensity_ne_top` and `norm_carriedLoop_le`
-  supply under the hypotheses of the run (`stoppingTermsOfRun`).  The supplied objects of the
-  form of the loop are bundled as `StoppingTermsData`.
+  arguments of `stoppingTerms`.  So are the normalisation `κ`, which [WL] takes to be
+  `∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`, and the finiteness of the masses and the bound of the carried loop, which
+  `totalMass_historyDensity_ne_top` and `norm_carriedLoop_le` supply under the hypotheses of the run
+  (`stoppingTermsOfRun`).  The supplied objects of the form of the loop are bundled as
+  `StoppingTermsData`.
 * **The number.**  The identity is proved for the number `∫ N_n / (∑_ℓ Z_ℓ · κ)`.  That it is the
   renormalised expectation `W_K(𝒞)` at `n = K'` is [WL] `eq:two-integrals` with
   `eq:numerator-integral` and the conservation of the total mass along the run (the proof of
@@ -176,17 +174,13 @@ theorem hasSum_weight_smul_expect_stoppingLoop (n : ℕ) (hn : n ≤ S.k) (κ : 
       ∫ y, S.carriedLoop 𝔇 β x W hW n hn i y / κ ∂(ϱ.term i).weighted)).hasSum hint
 
 /-- **The supplied data of the labelled terms at the stopping step** ([WL] `def:dressed-loop`,
-`thm:inductive-step`, `eq:attached-weight`): the constants `C_{A,n} ≥ 0` of the attached weights,
-and the form `Ŵ_{ℓ₀} = e^{E_const} [∏ᵢ f^{(i)} + ∑_{𝔅 ≠ ∅} Q(𝔅) w(𝔅)]` of the normalised carried
-loop on the support of the term `ℓ₀` of the label `Label.top`, with `E = E_const`, `f` the product
-of the leading words and `Q` the sum over the nonempty families.  These objects are fixed by [WL]
-(the leading words `f^{(i)}_{K'} = χ_i(U_{K'}(V)(C_i))` of `sec:coarse-loop`, `E_const` of
-`def:dressed-loop`(iv), the costs of `eq:attached-weight`) but not yet defined in Lean; that the
+`thm:inductive-step`): the form `Ŵ_{ℓ₀} = e^{E_const} [∏ᵢ f^{(i)} + ∑_{𝔅 ≠ ∅} Q(𝔅) w(𝔅)]` of the
+normalised carried loop on the support of the term `ℓ₀` of the label `Label.top`, with
+`E = E_const`, `f` the product of the leading words and `Q` the sum over the nonempty families.
+These objects are fixed by [WL] (the leading words `f^{(i)}_{K'} = χ_i(U_{K'}(V)(C_i))` of
+`sec:coarse-loop`, `E_const` of `def:dressed-loop`(iv)) but not yet defined in Lean; that the
 carried loop has this form is `thm:inductive-step`. -/
 structure StoppingTermsData (n : ℕ) (hn : n ≤ S.k) (κ : ℂ) where
-  /-- The constants `C_{A,n}` of the attached weights ([WL] `eq:attached-weight`). -/
-  attachedConst : ℕ → ℝ
-  attachedConst_nonneg : ∀ j, 0 ≤ attachedConst j
   /-- The constant `E_const` of the exponent on `ℓ₀` ([WL] `def:dressed-loop`(iv)). -/
   loopConstant : ℂ
   /-- The product `∏ᵢ f^{(i)}` of the leading words on `ℓ₀` ([WL] `sec:coarse-loop`). -/
@@ -211,8 +205,8 @@ loops (`stoppingLoop`), and the identity `∫ N_n / (∑_ℓ Z_ℓ · κ) = ∑_
 `κ = ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)` (`eq:dressed-loop`, `def:step-factor`); here it is any number.
 
 Supplied as arguments: the finiteness of the total mass and a bound of the carried loop (which
-`stoppingTermsOfRun` derives from the hypotheses of the run); and the constants of the attached
-weights and the form of the loop on `ℓ₀` (`StoppingTermsData`), which are not yet defined. -/
+`stoppingTermsOfRun` derives from the hypotheses of the run); and the form of the loop on `ℓ₀`
+(`StoppingTermsData`), whose objects are not yet defined. -/
 def stoppingTerms (n : ℕ) (hn : n ≤ S.k) (κ : ℂ)
     (hfin : (S.historyDensity 𝔇 β x n hn).totalMass ≠ ∞)
     (hB : ∃ B, ∀ i y, ‖S.carriedLoop 𝔇 β x W hW n hn i y‖ ≤ B)
@@ -227,8 +221,6 @@ def stoppingTerms (n : ℕ) (hn : n ≤ S.k) (κ : ℂ)
   Z_eq_empty_iff := DensityExpansion.Z_eq_empty_iff_eq_trivialTerm hn
   confined := DensityExpansion.confinedRelics_labelledTerms fun i ↦
     (S.isSpaced_label_historyDensity 𝔇 β x n hn i).confinedRelics
-  attachedConst := D.attachedConst
-  attachedConst_nonneg := D.attachedConst_nonneg
   dressedLoop := S.stoppingLoop 𝔇 β x W hW n hn κ
   measurable_dressedLoop := S.measurable_stoppingLoop 𝔇 β x W hW n hn κ
   loopConstant := D.loopConstant

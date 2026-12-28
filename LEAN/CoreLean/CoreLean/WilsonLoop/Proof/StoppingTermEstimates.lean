@@ -43,8 +43,8 @@ whose number is `W_K(𝒞)` (`WLConstruction.stoppingValue`, [WL] `eq:two-integr
   measures and masses `Z_ℓ`, their labels (Core `def:label`), the term `ℓ₀` and the dressed loops
   `Ŵ_ℓ` (the carried loops of the numerator divided by `∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`).  Existential are
   the objects of the form of the loop on `ℓ₀` which are not yet defined in Lean
-  (`TubeSetting.StoppingTermsData`: the costs `C_{A,n}` of the attached weights, the constant
-  `E_const`, the leading words and the sum over the families), as before.
+  (`TubeSetting.StoppingTermsData`: the constant `E_const`, the leading words and the sum over the
+  families), as before.
 * **The value.**  The number of the identity of the run is `W_K(𝒞)` under the
   hypothesis `HasRIntegralsSteps` of the run
   (`WLConstruction.stoppingValue_eq_renormExpect`; the history sets of the terms are proved,
@@ -92,8 +92,8 @@ variable {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : ℕ} [NeZer
   {gbar : ℝ} (hg : 0 < gbar) (hle : gbar ≤ w.rg.constants.γ₀)
 
 /-- **The supplied data of the labelled terms of the run of the target at the stopping step**
-(`TubeSetting.StoppingTermsData`): the costs of the attached weights and the form of the normalised
-dressed loop on `ℓ₀` ([WL] `def:dressed-loop`, `eq:stopping-identity`). -/
+(`TubeSetting.StoppingTermsData`): the form of the normalised dressed loop on `ℓ₀` ([WL]
+`def:dressed-loop`, `eq:stopping-identity`). -/
 abbrev StoppingTermsData {mT q K : ℕ} (hK : w.rg.stoppingIndex gbar q ≤ K)
     (E : Ensemble (2 * L ^ (mT + q)) G) : Type :=
   (w.stoppingTubeSetting hg hle mT q K hK).StoppingTermsData

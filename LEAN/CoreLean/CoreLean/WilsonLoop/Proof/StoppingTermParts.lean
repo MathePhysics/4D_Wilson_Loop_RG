@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.GaugeGroup.RepConstCharacter
+public import CoreLean.WilsonLoop.Proof.ConfinedHistoryVolume
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.DressedAtStoppingConstants
 public import CoreLean.WilsonLoop.Proof.RGExistence
@@ -37,8 +38,7 @@ from them.
   constants of the construction and before the bound `γ_♯(c_𝒞)`.
 * Neither part asks more than `lem:term-bound` with `eq:nonvanishing-quantities`.  The bound on the
   terms with large fields follows from `HasStoppingTermBounds`, as the loops of the terms do not
-  depend on the data of the form on `ℓ₀`; the costs of the data, which are arbitrary on `ℓ₀`, do not
-  enter its bounds.
+  depend on the data of the form on `ℓ₀`.
 
 ## References
 
@@ -212,11 +212,11 @@ theorem exists_eventually_hasLargeFieldTermBounds_of_hasDensities (G : GaugeGrou
   have _ := @DressedLoopForm.IsDressed.norm_leadingWord_add_familySum_le_tprod.{0}
   have _ := @DressedLoopForm.IsDressed.summable_and_tsum_regular_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_cross_le_crossTotal_runBounds_of_one_le_scale.{0}
-  -- The history volumes and the attached weights of the components are defined from the labels of
-  -- the terms, and `1 ≤ ω_A(X) ≤ e^{C_w P(X)}` follows from `C_{A,n} ≤ C_w L⁴ (M R_n)⁴`
+  -- The local scalar terms cost `C_{A,n}` per cube of side `M R_n`; with `C_{A,n} ≤ L⁴ (M R_n)⁴`
+  -- (eq:attached-condition) they cost at most `e^{P(X)}`, the `+ 1` of `C_w = C_fam + 1`
   -- (eq:attached-weight, the end of the proof of lem:term-bound).
-  have _ := @StoppingTerms.one_le_attachedWeight
-  have _ := @StoppingTerms.TermBound.attachedWeight_le
+  have _ := @Label.attachedWeight_le_exp_mul_historyVolume
+  have _ := @Label.ConfinedRelics.attachedWeight_eq_exp_mul_historyVolume
   -- The bounds depend on the ensemble through its data only: `c_π` is a function of `χ_π`.
   have _ := @Irrep.repConst_eq_of_character_eq
   sorry

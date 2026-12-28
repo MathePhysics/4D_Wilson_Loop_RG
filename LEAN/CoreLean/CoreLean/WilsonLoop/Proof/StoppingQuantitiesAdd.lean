@@ -132,12 +132,13 @@ theorem TermBound.mono {B B' I I' Cw Cw' : ℝ} (h : T.TermBound B I Cw) (hB : B
     (hC : Cw ≤ Cw') : T.TermBound B' I' Cw' where
   norm_loopConstant_le := h.norm_loopConstant_le.trans hB
   norm_dressedLoop_le ℓ x hx := (h.norm_dressedLoop_le ℓ x hx).trans <|
-    mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (add_le_add hB hI)) <|
-      zero_le_one.trans (Finset.one_le_prod₀ fun X _ ↦ T.one_le_attachedWeight ℓ X)
+    mul_le_mul (Real.exp_le_exp.2 (add_le_add hB hI))
+      (Finset.prod_le_prod₀ (fun _ _ ↦ (Real.exp_pos _).le) fun X _ ↦
+        T.attachedWeight_le_exp_mul hC ℓ X)
+      (Finset.prod_nonneg fun _ _ ↦ (Real.exp_pos _).le) (Real.exp_pos _).le
   norm_familySum_le x hx := (h.norm_familySum_le x hx).trans
     (sub_le_sub_right (Real.exp_le_exp.2 hI) 1)
-  attachedConst_le n hn := (h.attachedConst_le n hn).trans
-    (mul_le_mul_of_nonneg_right hC (by positivity))
+  weightConstant_nonneg := h.weightConstant_nonneg.trans hC
 
 theorem LeadingWordBound.mono {y y' : ℝ} (h : T.LeadingWordBound y) (hy : y ≤ y') :
     T.LeadingWordBound y' :=

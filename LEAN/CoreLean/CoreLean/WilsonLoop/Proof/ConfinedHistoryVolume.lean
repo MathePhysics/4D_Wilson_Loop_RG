@@ -3,7 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ConnectedRefinement
 public import CoreLean.WilsonLoop.Core.LabelComponents
 public import CoreLean.WilsonLoop.Proof.HistoryVolume
-public import CoreLean.WilsonLoop.Proof.StoppingTerms
 
 /-!
 # The attached weight of a component of a confined label
@@ -14,8 +13,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingTerms
 side `M R_n`, with constants `C_{A,n}`, and `Label.attachedWeight_le_exp_mul_historyVolume` bounds
 it by `e^{w P(X)}` if `C_{A,n} ≤ w L⁴ (M R_n)⁴`.  This file proves that for the constants
 `C_{A,n} = w L⁴ (M R_n)⁴` the two weights are **equal** on the components of a label with confined
-relic regions, so that a bound with the weights `e^{C_w P(X)}` of the source is a bound with the
-weights of `StoppingTerms`.
+relic regions: the weights `e^{C_w P(X)}` of the source are the largest which such costs give.
 
 The reason is that `Z_n` is a union of cubes of `𝗋_n` (`Label.ConfinedRelics.isUnion_r_Z`), and that
 such a cube, which is a connected union of cubes of `π_n`, lies in one component of `Z_{ord}`: so
@@ -25,8 +23,7 @@ such a cube, which is a connected union of cubes of `π_n`, lies in one componen
 
 * `Label.ConfinedRelics.isUnion_r_Z_inter`: `Z_n ∩ X` is a union of cubes of `𝗋_n`.
 * `Label.ConfinedRelics.rCubeCount_mul_eq_pointCount`: `#_n(Z_n ∩ X) (M R_n)⁴ = |Z_n ∩ X|_n`.
-* `Label.ConfinedRelics.attachedWeight_eq_exp_mul_historyVolume`: `ω_A(X) = e^{w P(X)}`, and
-  `StoppingTerms.attachedWeight_eq_exp_mul_historyVolume` for the terms at the stopping step.
+* `Label.ConfinedRelics.attachedWeight_eq_exp_mul_historyVolume`: `ω_A(X) = e^{w P(X)}`.
 
 ## References
 
@@ -126,16 +123,6 @@ theorem attachedWeight_eq_exp_mul_historyVolume (h : ℓ.ConfinedRelics)
 end ConfinedRelics
 
 end Label
-
-/-- **`ω_A(X) = e^{C_w P(X)}` for the terms at the stopping step** ([WL] `eq:attached-weight`), if
-their costs are `C_{A,n} = C_w L⁴ (M R_n)⁴` for `n ≤ K'`. -/
-theorem StoppingTerms.attachedWeight_eq_exp_mul_historyVolume {W : ℂ} {L K' : ℕ}
-    (T : StoppingTerms W L K') {Cw : ℝ}
-    (hc : ∀ n ≤ K', T.attachedConst n =
-      Cw * (T.cubeSystem.L ^ 4 * (T.cubeSystem.M * T.cubeSystem.R n) ^ 4))
-    (ℓ : T.expansion.Index) (X : T.Component ℓ) :
-    T.attachedWeight ℓ X = Real.exp (Cw * T.historyVolume ℓ X) :=
-  (T.confined ℓ).attachedWeight_eq_exp_mul_historyVolume X.2 hc
 
 end WilsonLoop
 
