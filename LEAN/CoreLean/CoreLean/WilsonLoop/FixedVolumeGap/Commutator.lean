@@ -153,7 +153,7 @@ norm is the probability that the labels of the slices `0` and `R/2` of `C_R` dif
 sparse event they agree (`FluxLabelling.apply_slice_eq_of_isSparse`, [FV] `lem:correction`,
 once the sides `2 L^{m_T + K}` exceed its radius), and the sparse event has probability tending to
 one (`exists_tendsto_torusGibbs_not_isSparse`, [FV] `lem:sparse`). -/
-theorem magneticCommutatorsVanish_of_le (hL : 2 ≤ L) {β : ℕ → ℝ} {a C : ℝ} (ha : 0 < a)
+theorem magneticCommutatorsVanish_of_le [NeZero N] (hL : 2 ≤ L) {β : ℕ → ℝ} {a C : ℝ} (ha : 0 < a)
     (hβ : ∀ K, a * K - C ≤ β K) : MagneticCommutatorsVanish G L mT β := by
   intro c
   obtain ⟨δ₀, hδ₀, hlabel⟩ := FluxLabelling.apply_slice_eq_of_isSparse (G := G) (c := c) (d := 3)

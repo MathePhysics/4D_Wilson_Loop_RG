@@ -145,9 +145,10 @@ placement of the residue in the interior of the cells, which needs cells of at l
 for cells of one site the reflections are through planes of sites, under which the Wilson action
 is also reflection positive ([WL] `lem:lattice-reflection-positivity`).
 
-The statement as written also quantifies over `N = 0`.  In that case `ntr` vanishes, so every
-plaquette is marked at `δ = 1` and the bound fails even for a singleton on the two by two torus. -/
-theorem exists_torusGibbs_forall_isMarked_le {δ : ℝ} (hδ : 0 < δ) (L : ℕ) [NeZero L] :
+In [FV] the simplicity of the group implies `NeZero N` (`GaugeGroup.IsSimple.neZero`).
+At `N = 0` the trace vanishes, so even a single plaquette is marked with probability one
+at `δ = 1` on the two by two torus. -/
+theorem exists_torusGibbs_forall_isMarked_le [NeZero N] {δ : ℝ} (hδ : 0 < δ) (L : ℕ) [NeZero L] :
     ∃ c > 0, ∃ β₀ : ℝ, ∀ β, β₀ ≤ β → ∀ (n : Fin d → ℕ) [∀ μ, NeZero (n μ)],
       (∀ μ, ∃ j, n μ = 2 * j * L) → ∀ P : Finset (Fin d × Fin d × TorusSite n),
         (∀ p ∈ P, p.1 < p.2.1) →
@@ -211,7 +212,7 @@ radius `R` contains `k` marked plaquettes tends to zero.  [FV] chooses `k_*` wit
 `c β_K k_* - 4 log (R / h_K) → ∞`; here `k` is chosen with `c a k > L^d ≥ d log L`, so that the
 union bound `(2 L^{m_T + K})^d (d² (2R + 1)^d)^k e^{-c β_K k}` (`torusGibbs_not_isSparse_le`)
 decays geometrically in `K`. -/
-theorem exists_tendsto_torusGibbs_not_isSparse {δ : ℝ} (hδ : 0 < δ) (L mT : ℕ) [NeZero L]
+theorem exists_tendsto_torusGibbs_not_isSparse [NeZero N] {δ : ℝ} (hδ : 0 < δ) (L mT : ℕ) [NeZero L]
     {n : ℕ → Fin d → ℕ} [∀ K i, NeZero (n K i)] (hn : ∀ K i, n K i = 2 * L ^ (mT + K))
     {β : ℕ → ℝ} {a C : ℝ} (ha : 0 < a) (hβ : ∀ K, a * K - C ≤ β K) :
     ∃ k : ℕ, ∀ R : ℕ, Tendsto (fun K ↦ torusGibbs G (n K) (β K) {U | ¬ U.IsSparse δ R k})
