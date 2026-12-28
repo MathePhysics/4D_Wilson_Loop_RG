@@ -53,6 +53,7 @@ public import CoreLean.WilsonLoop.Core.AverageCovariance
 public import CoreLean.WilsonLoop.Core.AverageDomain
 public import CoreLean.WilsonLoop.Core.AverageLatticeSymm
 public import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
+public import CoreLean.WilsonLoop.Core.AverageOrderMoved
 public import CoreLean.WilsonLoop.Core.AveragePlaquettes
 public import CoreLean.WilsonLoop.Core.AverageTranslation
 public import CoreLean.WilsonLoop.Core.AveragesRegularData
@@ -656,6 +657,7 @@ public import CoreLean.WilsonLoop.Core.MoveExcess
 public import CoreLean.WilsonLoop.Core.MoveFamilies
 public import CoreLean.WilsonLoop.Core.MoveRead
 public import CoreLean.WilsonLoop.Core.MovedAverageBond
+public import CoreLean.WilsonLoop.Core.MovedAverageDeviation
 public import CoreLean.WilsonLoop.Core.MovedAverageLevels
 public import CoreLean.WilsonLoop.Core.MovedAverageLoops
 public import CoreLean.WilsonLoop.Core.MovedPairAnalytic
@@ -862,6 +864,7 @@ public import CoreLean.WilsonLoop.Core.RegularAveragesUniform
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
 public import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 public import CoreLean.WilsonLoop.Core.RegularFields
+public import CoreLean.WilsonLoop.Core.RegularFieldsMove
 public import CoreLean.WilsonLoop.Core.RegularRealPart
 public import CoreLean.WilsonLoop.Core.RegularStepNearOne
 public import CoreLean.WilsonLoop.Core.RegularSumCovariant
@@ -1829,9 +1832,11 @@ public import CoreLean.WilsonLoop.Lattice.ConfigCastMove
 public import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 public import CoreLean.WilsonLoop.Lattice.ConfigFamily
 public import CoreLean.WilsonLoop.Lattice.ConfigHol
+public import CoreLean.WilsonLoop.Lattice.ConfigMoveMove
 public import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 public import CoreLean.WilsonLoop.Lattice.CurrentLie
 public import CoreLean.WilsonLoop.Lattice.FieldVariation
+public import CoreLean.WilsonLoop.Lattice.Form1RestrictOnValues
 public import CoreLean.WilsonLoop.Lattice.Form1Single
 public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 public import CoreLean.WilsonLoop.Lattice.GField
