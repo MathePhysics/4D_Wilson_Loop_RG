@@ -167,28 +167,62 @@ namespace CoreTerm
 variable {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {t : CoreTerm C G n}
   {P : ROperationParams} {X : Finset (C.pi n t.label.ord_le).Idx} {𝔫 : StageNumbers C G}
 
+/-- **A product of the operation does not vanish at the data and the outer variables of a term**
+(Core, `eq:operation-factors`) where its function of the fields (`operationFactor`) does not, for a
+small and old component `X` and every family `F` of functions of the stages. -/
+theorem operationProduct_ne_zero_of_operationFactor_ne_zero {hL : 28 ≤ C.L}
+    {F : (X : Finset (C.pi n t.label.ord_le).Idx) → t.label.IsSmallOld P.toOperationParams X →
+      (m : ℕ) → P.oldOrder n + m < n → Data G C.toScales → Form1 N (C.cellNum (P.oldOrder n + m)) →
+        ℝ}
+    (hX : t.label.IsSmallOld P.toOperationParams X) {R : SignedPerm (Fin 4)} {s : ℝ} {x : t.Field}
+    (h : t.operationFactor P hL 𝔫 F X R s x ≠ 0) :
+    hX.operationProduct hL 𝔫 (F X hX) R s (t.data x) (t.outerVariables x) ≠ 0 := by
+  rw [t.operationFactor_of_isSmallOld P hL 𝔫 _ hX, labelFunction] at h
+  have h' := apply_ne_of_measurableOrConst_ne h
+  exact h'
+
 /-- **`Π^Θ_X ≠ 0` at the data and the outer variables of a term** (Core, `eq:operation-factors`)
 where the function `Π^Θ_X` of its fields does not vanish. -/
 theorem operationGaugeProduct_ne_zero_of_operationGaugeFactor_ne_zero {hL : 28 ≤ C.L}
     (hX : t.label.IsSmallOld P.toOperationParams X) {R : SignedPerm (Fin 4)} {s : ℝ} {x : t.Field}
     (h : t.operationGaugeFactor P hL 𝔫 X R s x ≠ 0) :
-    hX.operationGaugeProduct hL 𝔫 R s (t.data x) (t.outerVariables x) ≠ 0 := by
-  rw [operationGaugeFactor, t.operationFactor_of_isSmallOld P hL 𝔫 _ hX, labelFunction] at h
-  have h' := apply_ne_of_measurableOrConst_ne h
-  exact h'
+    hX.operationGaugeProduct hL 𝔫 R s (t.data x) (t.outerVariables x) ≠ 0 :=
+  operationProduct_ne_zero_of_operationFactor_ne_zero hX h
 
-/-- **`χ_{n,Λ}(V^{(N)}_n) ≠ 0` where `Π^Θ_X ≠ 0`** (Core, `eq:operation-factors`): the factor `φ_Λ`
-of the product contains `χ_{n,Λ}`, read at the field `V^{(N)}_n` of the last stage. -/
-theorem boxTestFactorAt_ne_zero_of_operationGaugeFactor_ne_zero {hL : 28 ≤ C.L}
-    {R : SignedPerm (Fin 4)} {s : ℝ} {x : t.Field}
-    (h : t.operationGaugeFactor P hL 𝔫 X R s x ≠ 0) :
+/-- **`χ_{n,Λ}(V^{(N)}_n) ≠ 0` where a product of the operation does not vanish** (Core,
+`eq:operation-factors`): the factor `φ_Λ` of the product contains `χ_{n,Λ}`, read at the field
+`V^{(N)}_n` of the last stage; the product is `0` at the sets of cubes which are not small and old.
+-/
+theorem boxTestFactorAt_ne_zero_of_operationFactor_ne_zero {hL : 28 ≤ C.L}
+    {F : (X : Finset (C.pi n t.label.ord_le).Idx) → t.label.IsSmallOld P.toOperationParams X →
+      (m : ℕ) → P.oldOrder n + m < n → Data G C.toScales → Form1 N (C.cellNum (P.oldOrder n + m)) →
+        ℝ}
+    {R : SignedPerm (Fin 4)} {s : ℝ} {x : t.Field} (h : t.operationFactor P hL 𝔫 F X R s x ≠ 0) :
     t.label.boxTestFactorAt P X 𝔫
       (t.label.stageData P.toOperationParams X 𝔫.cubeTest.hr (t.data x) P.depth n) ≠ 0 := by
   by_cases hX : t.label.IsSmallOld P.toOperationParams X
   · exact Label.IsSmallOld.boxTestFactor_ne_zero_of_boxFactor_ne_zero
       (Label.IsSmallOld.boxFactor_ne_zero_of_operationProduct_ne_zero
-        (operationGaugeProduct_ne_zero_of_operationGaugeFactor_ne_zero hX h))
+        (operationProduct_ne_zero_of_operationFactor_ne_zero hX h))
   · exact absurd (congrFun (t.operationFactor_of_not_isSmallOld P hL 𝔫 _ hX) x) h
+
+/-- **`χ_{n,Λ}(V^{(N)}_n) ≠ 0` where `Π^Θ_X ≠ 0`** (Core, `eq:operation-factors`;
+`boxTestFactorAt_ne_zero_of_operationFactor_ne_zero`). -/
+theorem boxTestFactorAt_ne_zero_of_operationGaugeFactor_ne_zero {hL : 28 ≤ C.L}
+    {R : SignedPerm (Fin 4)} {s : ℝ} {x : t.Field}
+    (h : t.operationGaugeFactor P hL 𝔫 X R s x ≠ 0) :
+    t.label.boxTestFactorAt P X 𝔫
+      (t.label.stageData P.toOperationParams X 𝔫.cubeTest.hr (t.data x) P.depth n) ≠ 0 :=
+  boxTestFactorAt_ne_zero_of_operationFactor_ne_zero h
+
+/-- **`χ_{n,Λ}(V^{(N)}_n) ≠ 0` where `Π_X ≠ 0`** (Core, `def:r-operation`(i);
+`boxTestFactorAt_ne_zero_of_operationFactor_ne_zero`). -/
+theorem boxTestFactorAt_ne_zero_of_operationTestFactor_ne_zero {hL : 28 ≤ C.L}
+    {R : SignedPerm (Fin 4)} {s : ℝ} {x : t.Field}
+    (h : t.operationTestFactor P hL 𝔫 X R s x ≠ 0) :
+    t.label.boxTestFactorAt P X 𝔫
+      (t.label.stageData P.toOperationParams X 𝔫.cubeTest.hr (t.data x) P.depth n) ≠ 0 :=
+  boxTestFactorAt_ne_zero_of_operationFactor_ne_zero h
 
 variable (t P 𝔫) in
 /-- **The field `V_n` of a term near its small and old components is that of the last stage** (Core,

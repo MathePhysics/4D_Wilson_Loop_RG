@@ -975,6 +975,7 @@ public import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity
 public import CoreLean.WilsonLoop.Core.FreeMinimiserFamily
 public import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
 public import CoreLean.WilsonLoop.Core.FreeWeightedAction
+public import CoreLean.WilsonLoop.Core.FreshRIntegrals
 public import CoreLean.WilsonLoop.Core.FullSeqAverageOne
 public import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
 public import CoreLean.WilsonLoop.Core.FullSeqBlockOperatorOf
