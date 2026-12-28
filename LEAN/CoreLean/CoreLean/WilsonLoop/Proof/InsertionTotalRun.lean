@@ -57,9 +57,9 @@ at most `I_*(𝒞)`.
   `ε̄_n` of the backgrounds of the cascade and `K_b = 3 B₃ + 5 C₃₄ + 5`, that is `e = K_b ε̄_n`.
   The definition therefore takes the number `e` with `(a_{K'}/a₀)² |∂U_{K'} - 1| ≤ e` as an
   argument, the statements for a dressed loop of the class take that bound as a hypothesis, and
-  the statement on a chain run is for `e = K_b ε̄_n`.  Whether the smallness of `I_*(𝒞)` which
-  [WL] uses (`eq:nonvanishing-quantities`) holds with `K_b ε̄_{K'}` in the place of
-  `2 c_σ (1 + 2κ_s) B₃ ε_{K'}` is not settled here.
+  the statement on a chain run is for `e = K_b ε̄_n`.  With it `I_*(𝒞)` has the bound which
+  [WL] uses (`eq:nonvanishing-quantities`, `Proof/InsertionTotalRate.lean`), since `ε̄_n` is
+  `ĝ_n` times a power of `log ĝ_n⁻²`, as `ε_n` is.
 * The period in `S_wr` is `N^{(K')}`, the number of the sites of the lattice of the step `K'` per
   side (`CubeSystem.cellNum`), for which the periods of the steps `j ≤ K'` are
   `N^{(j)} = N^{(K')} L^{K'-j}`; [WL] writes `N_q`.
@@ -396,6 +396,15 @@ variable [CompactSpace G.carrier] [NeZero N] {L : ℕ} {PC : ParameterConstants 
   {d : Fin E.loops.length → ℕ} {π : ∀ i, UnitaryRep G (d i)}
   {F : DressedLoopForm z.term (Z.setting.loopPath hj E) (d := d)} {a : ℂ} {hG : G.LieInput}
 
+/-- The bound `K_b ε̄_n` of the plaquettes of the background is nonnegative, if there is a term
+without large-field regions. -/
+theorem Kb_mul_cascadeBackgroundThreshold_nonneg (hZ : z.term.label.NoLargeFields) :
+    0 ≤ Hc.Kb Z.runData.c.minimiser.B₃ *
+      PC.admissibleConstants.cascadeBackgroundThreshold L Z.setting.ref z.n := by
+  obtain ⟨p, hp⟩ : ∃ p : Fin 4 × Fin 4, p.1 ≠ p.2 := ⟨(0, 1), by decide⟩
+  exact le_trans (mul_nonneg (by positivity) (NNReal.coe_nonneg _))
+    (z.layerPlaquettesLE.plaqDev_le_of_noLargeFields hZ 0 hp)
+
 /-- **[WL] `lem:term-bound`, the sum over the families on `ℓ₀`, on a chain run**: at a field of
 the support of a term of the step `n` without large-field regions, for a dressed loop of the class
 with the bounds of the run at the step `n` and the loops of the ensemble `𝒞`,
@@ -427,13 +436,8 @@ theorem norm_familySum_le_exp_insertionTotal_sub_one
         (Hc.Kb Z.runData.c.minimiser.B₃ *
           PC.admissibleConstants.cascadeBackgroundThreshold L Z.setting.ref z.n)
         rhobar abar SR) - 1 := by
-  have he : 0 ≤ Hc.Kb Z.runData.c.minimiser.B₃ *
-      PC.admissibleConstants.cascadeBackgroundThreshold L Z.setting.ref z.n := by
-    obtain ⟨p, hp⟩ : ∃ p : Fin 4 × Fin 4, p.1 ≠ p.2 := ⟨(0, 1), by decide⟩
-    refine le_trans (mul_nonneg (by positivity) (NNReal.coe_nonneg _))
-      (z.layerPlaquettesLE.plaqDev_le_of_noLargeFields hZ 0 hp)
   refine h.norm_familySum_le_exp_insertionTotal_sub_one hΛ z.n_le hK hL hZ z.integrand_ne_zero
-    he (fun p hp ↦ ?_) hρ habar hSR hα hα' h₁ h₂
+    (z.Kb_mul_cascadeBackgroundThreshold_nonneg hZ) (fun p hp ↦ ?_) hρ habar hSR hα hα' h₁ h₂
   exact z.layerPlaquettesLE.plaqDev_le_of_noLargeFields hZ p.1
     (mem_plaquettesMeeting.1 hp).1.ne
 
