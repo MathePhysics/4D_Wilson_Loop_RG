@@ -254,7 +254,8 @@ theorem isUnitBoundAt_secondFrameForm (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
   exact (add_le_add h₁ h₂).trans_eq (by ring)
 
 /-- **The field `𝔞''` vanishes at the surface** (Core, `lem:second-pair-frame`(i)): on the bonds of
-`Y₂ ∖ 𝒲₂` with both ends at an `ℓ^∞`-distance of at most `M₁a₀` from `𝒲₂`.
+`Y₂ ∖ 𝒲₂` with both ends at an `ℓ^∞`-distance of at most `M₁a₀` from `𝒲₂`. Only the
+four size bounds at this bond are needed when the cut-offs equal one at its first end.
 
 These bonds have no end in the first domain of the sequence of the second link, whose distance from
 `𝒲₂` is greater than `M₁a₀`, so that they are bonds of its layer `0`.  They lie in the first domain
@@ -263,6 +264,75 @@ data `E°` of the second link vanish there (`IsLinkArgument.exponent_eq_zero`: f
 the layer `0` of the old sequence does not reach `𝒲₂`), and `E₂ = E°` away from the boundary of the
 domain.  Hence `𝔶₂ = 𝒜₂` by `lem:collar-flow`, and since `θ_∂ = θ_♭ = 1` there, the product of the
 four factors of `expU_frameForm_scaleForm` is trivial. -/
+theorem secondFrameForm_eq_zero_of_mul_norm_le (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
+    (hYc : Cubes.IsConn Y₂) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
+    (hχ : (𝔖₂).IsBoundaryCutoff 𝔫.toBoundaryParams.M₁ n ((C.pi n ℓ.ord_le).unionSites Y₂) χ)
+    (harg : (𝔖₂).IsLinkArgument n ((C.pi n ℓ.ord_le).unionSites Y₂) hG ν U₂ Zr τ₀ s J)
+    (hlink : (𝔖₂).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₂) hr hG ν ϑcol ϑf ϑ Cl U₂ Zr χ τ₀ s
+      J 𝒜 E υ)
+    (hfl : (𝔖₂).IsCollarFlow hG ν Cfl cg Cβ U₂ Zr t τ₀ ⟨J.toFlowBase, 𝒜, E⟩ y g)
+    (hJ : J.inner = innerForm θ v (ℓ.secondForm P 𝒳 Y₂ v J.fluctuation J.form A))
+    {b : Fin 4 × Site C.size} (hv : v b.2 ∈ G.carrier) (hθ : θ b.2 = 1) (hθ' : θ' b.2 = 1)
+    (sy : C.spacing 0 * ‖y b.1 b.2‖ ≤ 1 / 1024)
+    (sY : C.spacing 0 * ‖J.fluctuation b.1 b.2‖ ≤ 1 / 1024)
+    (sB : C.spacing 0 * ‖J.form b.1 b.2‖ ≤ 1 / 1024)
+    (sA : C.spacing 0 * ‖A b.1 b.2‖ ≤ 1 / 1024)
+    (hb : b ∈ bondsIn (𝔖₂).Y)
+    (hb₁ : b.2 ∈ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) 𝔫.toBoundaryParams.M₁)
+    (hb₂ : b.2 + unit _ b.1 ∈
+      siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) 𝔫.toBoundaryParams.M₁) :
+    ℓ.secondFrameForm P 𝒳 Y₂ θ' v y J.form A b.1 b.2 = 0 := by
+  obtain ⟨μ, x⟩ := b
+  obtain ⟨hx, hx'⟩ := mem_bondsIn.1 hb
+  obtain ⟨X, hX, hbox⟩ :=
+    h𝒳.exists_treatedBox_of_mem_siteNbhd (p := x) hL 𝔫.toBoundaryParams.eMc_add_two_le hb₁
+  have hMc := 𝔫.toBoundaryParams.M₁_le
+  have hpos := pow_pos C.L_pos 𝔫.toBoundaryParams.eMc
+  have hM := Nat.le_mul_of_pos_right (C.L ^ 𝔫.toBoundaryParams.eMc) (pow_pos C.L_pos (P.oldOrder n))
+  have hxX := hbox x (by simp only [dinf_self]; omega)
+  have hbX : (μ, x) ∈ bondsIn (ℓ.treatedBox P.toOperationParams X) :=
+    mem_bondsIn.2 ⟨hxX.1, (hbox (x + unit _ μ) (by have := dinf_self_add_unit x μ; omega)).1⟩
+  have hXY := hY.subset_of_mem_unionSites hX ((h𝒳 X hX).treatedBox_subset_unionSites hxX.1)
+    (mem_sdiff.1 hx).1
+  -- the bond lies in the layer `0` of the sequence of the link, and not of the old sequence
+  have hΩ' {z : Site C.size}
+      (hz : z ∈ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) 𝔫.toBoundaryParams.M₁) :
+      z ∉ (𝔖₂).D'.Ω 1 := fun h ↦ by
+    rw [(isHoleRefinement_secondSetting h1 hn hYc hY).Ω_eq 1, min_eq_left h1] at h
+    obtain ⟨w, hw, hzw⟩ := mem_siteNbhd.1 hz
+    exact mem_compl.1 (mem_of_mem_minimalSeq_Ω_one_of_dinf_le (heMc := 𝔫.toBoundaryParams.heMc)
+      (hn := (P.oldOrder_le n).trans ℓ.ord_le) (mem_inter.1 h).2
+        ((dinf_comm w z).trans_le hzw)) hw
+  have hΩ : x ∈ (𝔖₂).D.Ω 1 :=
+    (𝔖₂).D.Ω_anti h1 (h𝒳.chainCollar_subset_chainOldΩ (mem_chainCollar.2
+      ⟨hxX.2, fun hx₁ ↦ (mem_sdiff.1 hx).2 (chainNbhd_mono one_le_two hx₁)⟩))
+  have hlay := DomainSeq.mem_layerBonds_zero_cast_iff.2 ⟨hΩ' hb₁, hΩ' hb₂⟩
+  have hwith : (μ, x.cast C.cellNum_zero.symm) ∈ C.bondsWithin 0 (Nat.zero_le _) (𝔖₂).Y :=
+    Scales.mem_bondsWithin.2 ⟨by convert hx; exact C.centre_cells_zero_cast x,
+      by convert hx'; exact C.centre_cells_zero_cast_add_unit x μ⟩
+  have hxY := (mem_sdiff.1 hx).1
+  have hSb {z : Site C.size} (hz : dinf x z ≤ 1) :
+      z ∉ (𝔖₂).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y₂) :=
+    h𝒳.notMem_boundarySites_of_dinf_le hY
+      (mem_treatedBoxRegion.2 ⟨X, hX, (mem_bondsIn.1 hbX).1⟩) hxY
+        (hz.trans (by have := pow_pos C.L_pos n; omega))
+  have hE : E 0 μ (x.cast C.cellNum_zero.symm) = 0 := by
+    refine (hlink.exponent_eq 0 _ _ hlay hwith fun h ↦ ?_).trans
+      (harg.exponent_eq_zero 0 _ _ hlay hwith fun h ↦
+        (DomainSeq.mem_layerBonds_zero_cast_iff.1 h).1 hΩ)
+    exact (Scales.mem_bondsMeeting_zero_cast_iff.1 h).elim (hSb (by simp))
+      (hSb (dinf_self_add_unit x μ))
+  have hy𝒜 : y μ x = 𝒜 μ x := hfl.form_eq (μ, x) (bondsIn_mono (𝔖₂).Y_subset_X hb) fun _ ↦
+    ⟨hΩ' hb₁, hΩ' hb₂, hE⟩
+  have hv' : ℓ.secondFrameGauge P 𝒳 Y₂ v x ∈ G.carrier := by
+    rw [secondFrameGauge_of_mem hX hXY hxX.1]
+    exact hv
+  exact frameForm_scaleForm_eq_zero hv' hθ hθ' sy sY sB
+    (by rwa [secondBoxForm_of_mem hX hXY hbX]) hy𝒜
+    (expU_move_of_mem_treatedBox hY hχ hlink hJ hX hXY hbX)
+
+/-- The global bounds on the first frame and the sources imply the four bond bounds
+for vanishing at the surface (Core, `lem:second-pair-frame`(i)). -/
 theorem secondFrameForm_eq_zero (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
     (hYc : Cubes.IsConn Y₂) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
     (hY₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
@@ -291,7 +361,7 @@ theorem secondFrameForm_eq_zero (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n
       siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) 𝔫.toBoundaryParams.M₁) :
     ℓ.secondFrameForm P 𝒳 Y₂ θ' v y J.form A b.1 b.2 = 0 := by
   obtain ⟨μ, x⟩ := b
-  obtain ⟨hx, hx'⟩ := mem_bondsIn.1 hb
+  have hx := (mem_bondsIn.1 hb).1
   have hM₁ : 𝔫.toBoundaryParams.M₁ ≤
       6 * C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n := by
     refine 𝔫.toBoundaryParams.M₁_le.trans ?_
@@ -299,57 +369,27 @@ theorem secondFrameForm_eq_zero (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n
       _ ≤ 6 * C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n :=
         Nat.mul_le_mul (Nat.le_mul_of_pos_left _ (by norm_num)) (pow_pos C.L_pos _)
   have hxW := siteNbhd_mono subset_rfl hM₁ hb₁
-  obtain ⟨hsc, X, hX, hXY, hin, iy, iD, iY, iB⟩ :=
+  obtain ⟨-, X, hX, hXY, hin, iy, iD, iY, iB⟩ :=
     exists_box_isUnitBoundAt hY hY₂ hfl h𝔄 hS₀ hδ hβ₀ hβ hCfl hx
       (siteNbhd_mono subset_rfl (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by norm_num)))
         hxW) hsh
-  -- the bond lies in the layer `0` of the sequence of the link, and not of the old sequence
-  have hΩ' {z : Site C.size}
-      (hz : z ∈ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) 𝔫.toBoundaryParams.M₁) :
-      z ∉ (𝔖₂).D'.Ω 1 := fun h ↦ by
-    rw [(isHoleRefinement_secondSetting h1 hn hYc hY).Ω_eq 1, min_eq_left h1] at h
-    obtain ⟨w, hw, hzw⟩ := mem_siteNbhd.1 hz
-    exact mem_compl.1 (mem_of_mem_minimalSeq_Ω_one_of_dinf_le (heMc := 𝔫.toBoundaryParams.heMc)
-      (hn := (P.oldOrder_le n).trans ℓ.ord_le) (mem_inter.1 h).2
-        ((dinf_comm w z).trans_le hzw)) hw
-  have hΩ : x ∈ (𝔖₂).D.Ω 1 :=
-    (𝔖₂).D.Ω_anti (h1.trans hsc.ge) ((𝔖₂).D.toDomSeq.mem_sc x)
-  have hlay := DomainSeq.mem_layerBonds_zero_cast_iff.2 ⟨hΩ' hb₁, hΩ' hb₂⟩
-  have hwith : (μ, x.cast C.cellNum_zero.symm) ∈ C.bondsWithin 0 (Nat.zero_le _) (𝔖₂).Y :=
-    Scales.mem_bondsWithin.2 ⟨by convert hx; exact C.centre_cells_zero_cast x,
-      by convert hx'; exact C.centre_cells_zero_cast_add_unit x μ⟩
   have hbX := (hin x (by simp [d1_self]) μ).1
-  have hxY := (mem_sdiff.1 hx).1
-  have hSb {z : Site C.size} (hz : dinf x z ≤ 1) :
-      z ∉ (𝔖₂).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y₂) :=
-    h𝒳.notMem_boundarySites_of_dinf_le hY
-      (mem_treatedBoxRegion.2 ⟨X, hX, (mem_bondsIn.1 hbX).1⟩) hxY
-        (hz.trans (by have := pow_pos C.L_pos n; omega))
-  have hE : E 0 μ (x.cast C.cellNum_zero.symm) = 0 := by
-    refine (hlink.exponent_eq 0 _ _ hlay hwith fun h ↦ ?_).trans
-      (harg.exponent_eq_zero 0 _ _ hlay hwith fun h ↦
-        (DomainSeq.mem_layerBonds_zero_cast_iff.1 h).1 hΩ)
-    exact (Scales.mem_bondsMeeting_zero_cast_iff.1 h).elim (hSb (by simp))
-      (hSb (dinf_self_add_unit x μ))
-  have hy𝒜 : y μ x = 𝒜 μ x := hfl.form_eq (μ, x) (bondsIn_mono (𝔖₂).Y_subset_X hb) fun _ ↦
-    ⟨hΩ' hb₁, hΩ' hb₂, hE⟩
-  -- the four factors
   have hxx : d1 x x ≤ C.L ^ P.oldOrder n := by simp [d1_self]
   have hU : IsGField G Z.base.toConfig := GField.isGField_toConfig _
-  have hF := hv.isBoxFrame_secondFrameGauge hX hXY
+  have hF := hv.isBoxFrame X hX hXY
   have small (j : ℕ) {M : Matrix (Fin N) (Fin N) ℂ} {ε : ℝ} (hε : ε ≤ 1 / 1024)
       (hM : C.spacing j * ‖M‖ ≤ ε) : C.spacing 0 * ‖M‖ ≤ 1 / 1024 :=
     ((mul_le_mul_of_nonneg_right (C.spacing_monotone j.zero_le) (norm_nonneg _)).trans hM).trans hε
   have := iy.nonneg
   have := iD.nonneg
   have := iY.nonneg
-  exact frameForm_scaleForm_eq_zero (secondFrameGauge_mem hv.gauge_mem x) (hθ.eq_one x hxW)
+  exact secondFrameForm_eq_zero_of_mul_norm_le h1 hn hYc hY hχ harg hlink hfl hJ
+    (b := (μ, x)) (hv.gauge_mem x) (hθ.eq_one x hxW)
     (hθ'.eq_one x (siteNbhd_mono subset_rfl hr₀ hb₁))
     (small _ (by linarith) (iy.mul_norm_le hU hxx μ).1)
     (small _ (by linarith) (iY.mul_norm_le hU hxx μ).1)
     (small _ (by linarith) (iB.mul_norm_le hU hxx μ).1)
-    (small _ (by linarith) (hF.norm_le _ hbX)) hy𝒜
-    (expU_move_of_mem_treatedBox hY hχ hlink hJ hX hXY hbX)
+    (small _ (by linarith) (hF.norm_le _ hbX)) hb hb₁ hb₂
 
 end Label.AreSmallOld
 
