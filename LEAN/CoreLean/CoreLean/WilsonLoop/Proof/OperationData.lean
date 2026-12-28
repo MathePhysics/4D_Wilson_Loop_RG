@@ -45,7 +45,9 @@ new terms needs.
   of the composite of the stages on a set of positive measure, which is reduced to the debt
   (`sorry`) `exists_nonempty_interior_stageChainDomain_historyDensity`: at almost every field at
   which the test function of the component does not vanish, the rests at which the domain has
-  interior points are not null;
+  interior points are not null.  This is the only open leaf of the file: the bound
+  `ROperationData.lintegral_relicDensity_relicBlock_le_one` behind the rests of the block is
+  proved;
   `ParameterConstants.TubeSetting.hasROperationData_historyDensity`: so the step
   `RunData.next` drops no term of the densities of a history.
 
@@ -572,7 +574,9 @@ times `Π^Θ_X` (`HaarBlock.IsLocalOn.nearFields_mem_stageCarrier`), by
 (`isOverSlab_componentIntegral_historyDensity`).  The masses are bounded, since the cut-off has
 finite measure (`IsStageNumbers.exists_mass_componentIntegral_le`).  The last clause is
 `mass_ne_zero_componentIntegral_historyDensity`, which rests on the debt (`sorry`)
-`exists_nonempty_interior_stageChainDomain_historyDensity`.  Tentative: the clause
+`exists_nonempty_interior_stageChainDomain_historyDensity`, the only open leaf of this theorem:
+the bound `ROperationData.lintegral_relicDensity_relicBlock_le_one` on which the rests of the block
+rest (`exists_haarBlock_isRestFiniteOn_historyDensity`) is proved.  Tentative: the clause
 `mass_ne_zero` of `IsConstruction` is not stated in the Core (`Core/ComponentIntegral.lean`,
 implementation notes). -/
 theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData 𝔇)
