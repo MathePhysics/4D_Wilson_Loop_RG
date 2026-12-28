@@ -3619,6 +3619,7 @@ public import CoreLean.WilsonLoop.Proof.InsertionTotal
 public import CoreLean.WilsonLoop.Proof.InsertionTotalRun
 public import CoreLean.WilsonLoop.Proof.InverseSquare
 public import CoreLean.WilsonLoop.Proof.IteratedAverage
+public import CoreLean.WilsonLoop.Proof.LargeFieldLimit
 public import CoreLean.WilsonLoop.Proof.LargeFieldMass
 public import CoreLean.WilsonLoop.Proof.LargeFieldSum
 public import CoreLean.WilsonLoop.Proof.LatticeInvariance

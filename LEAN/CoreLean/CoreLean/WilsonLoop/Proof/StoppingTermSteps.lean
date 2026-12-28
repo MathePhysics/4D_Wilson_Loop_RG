@@ -5,7 +5,7 @@ public import CoreLean.WilsonLoop.Proof.ConfinedHistoryVolume
 public import CoreLean.WilsonLoop.Core.ComponentCreditSum
 public import CoreLean.WilsonLoop.Core.FieldBallVolume
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
-public import CoreLean.WilsonLoop.Proof.LargeFieldSum
+public import CoreLean.WilsonLoop.Proof.LargeFieldLimit
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.StoppingQuantitiesAdd
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
@@ -294,17 +294,16 @@ theorem exists_eventually_hasLargeFieldWeight_of_hasDensities (G : GaugeGroup N)
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∀ Bh : ℝ, 2 ≤ Bh →
       P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
         (·.HasLargeFieldWeight Bh) := by
-  -- The bounds of the masses of the terms (`eq:term-majorant`, `eq:history-payment`,
-  -- `eq:trivial-term-lower`), the sum over the terms (`eq:pattern-sum`) and the reduction to the
-  -- weights `e^{B_h P(X)}`.
-  have _ := @exists_eventually_hasLargeFieldMassBound_of_hasDensities
-  have _ := @DensityExpansion.HasLargeFieldMassBound.tsum_indicator_le
-  have _ := @StoppingTerms.largeFieldWeight_of_tsum_indicator_le
-  -- The two numbers of the sum: `s_LF` (`eq:large-field-constants`) and the Haar volume of the ball
-  -- of fields (`eq:trivial-term-lower`).
-  have _ := @CubeSystem.sum_exp_neg_componentCredit_le
-  have _ := @exists_pow_le_haarField_gaugeBall
-  sorry
+  obtain ⟨Θ, hΘ⟩ :=
+    exists_eventually_hasLargeFieldMassBound_of_hasDensities G hsimple Λstar L hΛ hOdd hL
+  refine ⟨Θ, hΘ.mono fun P h T C hC eMc O Hc K hc hadm Bh hBh ↦ ?_⟩
+  obtain ⟨cs, hcs, cB, hcB, Cf, hCf, h⟩ := h T C hC eMc O Hc K hc hadm
+  obtain ⟨γs, hγs⟩ := h Bh hBh
+  refine ⟨γs, hγs.mono fun γ h w hw hγ hR ↦
+    haveI := hsimple.neZero
+    (h w hw hγ hR).hasLargeFieldWeight hcs hcB hCf ?_⟩
+  rw [hw.toPreCouplingConstants_eq]
+  exact hC.four_mul_r_add_one_lt
 
 end WilsonLoop
 
