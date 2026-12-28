@@ -20,10 +20,8 @@ region of large fields of the term, and sums the masses with their history facto
 
 ## Main statements
 
-* `Scales.pointCount_biUnion`, `Label.historyVolume_biUnion`: the point counts and the history
-  volume are additive over disjoint sets.
 * `Label.sum_historyVolume_largeComponents`: summed over the components of `Z_n`, the history
-  volume is that of `Z_n`.
+  volume is that of `Z_n` (by `Label.historyVolume_biUnion`, `Proof/HistoryVolume.lean`).
 * `StoppingTerms.historyWeight_eq_exp`: `∏_X e^{b P(X)} = e^{b P}`, with
   `StoppingTerms.sum_historyVolume`: `P` is the history volume of the region of large fields.
 * `StoppingTerms.LargeFieldWeight.summable_and_tsum_indicator_mass_mul_historyWeight_le`: the sum of
@@ -45,52 +43,11 @@ namespace CoreLean
 
 namespace WilsonLoop
 
-/-! ### The point counts over disjoint unions -/
-
-namespace CubeGrid
-
-variable {n : ℕ} [NeZero n] {ι : Type*}
-
-/-- The points of a lattice in a union of sets are those in one of them. -/
-theorem pointsIn_biUnion (c : CubeGrid n) (s : Finset ι) (f : ι → Finset (Site n)) :
-    c.pointsIn (s.biUnion f) = s.biUnion fun i ↦ c.pointsIn (f i) := by
-  ext z
-  simp
-
-end CubeGrid
-
-namespace Scales
-
-variable (S : Scales) {ι : Type*}
-
-/-- **`|Y|_n` is additive over disjoint sets.** -/
-theorem pointCount_biUnion (n : ℕ) {s : Finset ι} {f : ι → Finset (Site S.size)}
-    (hf : (s : Set ι).PairwiseDisjoint f) :
-    S.pointCount n (s.biUnion f) = ∑ i ∈ s, S.pointCount n (f i) := by
-  unfold pointCount
-  split_ifs with hn
-  · rw [CubeGrid.pointsIn_biUnion, card_biUnion]
-    exact fun i hi j hj hij ↦ disjoint_left.2 fun z hz hz' ↦
-      disjoint_left.1 (hf hi hj hij) (CubeGrid.mem_pointsIn.1 hz) (CubeGrid.mem_pointsIn.1 hz')
-  · simp
-
-end Scales
-
 /-! ### The history volume over the components -/
 
 namespace Label
 
 variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
-
-/-- **The history volume is additive over disjoint sets.** -/
-theorem historyVolume_biUnion {ι : Type*} {s : Finset ι}
-    {f : ι → Finset (Site C.size)} (hf : (s : Set ι).PairwiseDisjoint f) :
-    ℓ.historyVolume (s.biUnion f) = ∑ i ∈ s, ℓ.historyVolume (f i) := by
-  unfold historyVolume
-  rw [sum_comm]
-  refine sum_congr rfl fun n _ ↦ ?_
-  rw [← mul_sum, inter_biUnion, Scales.pointCount_biUnion]
-  exact hf.mono_on fun i _ ↦ inter_subset_right
 
 /-- The components of the region of large fields at the order of the label cover it. -/
 theorem biUnion_largeComponents :

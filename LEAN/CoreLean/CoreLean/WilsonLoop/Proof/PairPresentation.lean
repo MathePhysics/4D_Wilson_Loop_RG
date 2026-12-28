@@ -63,6 +63,11 @@ from.
   carry the content; the statements which ask for a presentation with estimates are therefore no
   stronger than [WL], whose physical presentation (Supplement `S-lem:matched-terms`) is the
   witness.
+* **One run at a time.**  `TrivialTermPresentation` (`Proof/StoppingShells.lean`) presents the
+  term `ℓ₀` of one run in the same way (a measure, a test, a rest and a word giving the mass and the
+  numerator), with the bounds of `prop:stopping-shells`.  A one-run `TermPresentation` shared by
+  the two, `PairPresentation` being two of them on one measure space, would let the shell bound of
+  `ℓ₀` feed `TrivialPairEstimate` directly; it is a separate redesign, not made here.
 * The tests are only asked to be nonnegative (in [WL] they take values in `[0, 1]`), and the rest
   of the integrand to be nonnegative: `eq:three-piece` needs no more.
 * **The rate `θ`.**  The estimates ask `(1 + β) D` and `d` to be at most `θ` times the history
