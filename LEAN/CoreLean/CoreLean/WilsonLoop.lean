@@ -3451,7 +3451,9 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.Unitary
 public import CoreLean.WilsonLoop.ForMathlib.Topology.ClosedGraph
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Connected.Component
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Covering.Finite
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Covering.Group
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Covering.PathCover
 public import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.Annihilates
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.ContinuousOn
@@ -3482,6 +3484,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.ExpChartGenerates
 public import CoreLean.WilsonLoop.GaugeGroup.ExpChartIdentity
 public import CoreLean.WilsonLoop.GaugeGroup.ExpUnitary
 public import CoreLean.WilsonLoop.GaugeGroup.ExponentRadius
+public import CoreLean.WilsonLoop.GaugeGroup.FiniteCover
 public import CoreLean.WilsonLoop.GaugeGroup.GroupMean
 public import CoreLean.WilsonLoop.GaugeGroup.HSDist
 public import CoreLean.WilsonLoop.GaugeGroup.HaarChartVolume
@@ -3528,6 +3531,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 public import CoreLean.WilsonLoop.GaugeGroup.LogarithmLipschitz
 public import CoreLean.WilsonLoop.GaugeGroup.NearOne
 public import CoreLean.WilsonLoop.GaugeGroup.OneParamProduct
+public import CoreLean.WilsonLoop.GaugeGroup.PathCover
 public import CoreLean.WilsonLoop.GaugeGroup.Polish
 public import CoreLean.WilsonLoop.GaugeGroup.PreservesLie
 public import CoreLean.WilsonLoop.GaugeGroup.PsiDeriv

@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.GaugeGroup
-public import CoreLean.WilsonLoop.ForMathlib.Topology.Covering.Group
-public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Covering.Finite
+public import CoreLean.WilsonLoop.GaugeGroup.FiniteCover
+public import CoreLean.WilsonLoop.GaugeGroup.PathCover
 
 /-!
 # The universal cover of a gauge group, and its central kernel `Γ`
@@ -28,18 +28,17 @@ surjective homomorphism `π : G̃ → G` which is a covering map.  Its kernel is
 
 * `CoreLean.GaugeGroup.UniversalCover.ι_mul_comm`: `Γ` is central in `G̃`.
 * `CoreLean.GaugeGroup.UniversalCover.Γ.finite`: `Γ` is finite.
-* `CoreLean.GaugeGroup.exists_universalCover` (`sorry`): a compact connected `G` with simple Lie
+* `CoreLean.GaugeGroup.exists_universalCover`: a compact connected `G` with simple Lie
   algebra has a universal cover.
 
 ## Implementation notes
 
 The cover is part of the data: [FV]'s flux sectors are stated for every universal cover
-(`CoreLean.WilsonLoop.MagneticSectorsAt`), and any two are isomorphic.  Compactness of `G̃` is
-part of the structure: for a compact group with semisimple Lie algebra the fundamental group is
-finite (Weyl), so the universal cover is compact, and a compact Lie group has a faithful unitary
-realisation (Peter–Weyl).  Neither is in Mathlib, which has covering maps (`IsCoveringMap`) and
-simply connected spaces but no Lie theory of covers; the existence is the named leaf
-`GaugeGroup.exists_universalCover`.
+(`CoreLean.WilsonLoop.MagneticSectorsAt`), and any two are isomorphic.  We construct the cover by
+paths, prove compactness from finiteness of the fundamental group and transport the covering
+map to a unitary image. The two open inputs are Weyl finiteness
+(`GaugeGroup.finite_fundamentalGroup_of_isSimple`) and Peter–Weyl point separation
+(`ContinuousMonoidHom.exists_unitary_apply_ne_one`).
 -/
 
 @[expose] public section
@@ -158,15 +157,39 @@ theorem ι_mul_comm (γ : c.Γ) (g : c.cover.carrier) : c.ι γ * g = g * c.ι �
 
 end UniversalCover
 
-/-- **A compact connected gauge group with simple Lie algebra has a universal cover** ([FV] §4,
-fv:224, and `lem:fill`, fv:1240).  The universal cover `G̃` of the compact connected Lie group `G`
-is a simply connected Lie group with a covering homomorphism onto `G`; as the Lie algebra is
-semisimple, `π₁(G)` is finite (Weyl), so `G̃` is compact, and by Peter–Weyl it has a faithful
-finite-dimensional unitary representation, whose image is a compact subgroup of some `U(N')`
-homeomorphic to `G̃`.  Lie theory; not in Mathlib. -/
+/-- A compact connected gauge group with finite fundamental group admits a universal cover
+in a faithful unitary realisation ([FV] `sec:flux`, `lem:fill`). The finite kernel makes
+the endpoint projection proper, so its domain is compact. -/
+theorem exists_universalCover_of_finite_fundamentalGroup (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] [Finite (FundamentalGroup G.carrier 1)] :
+    Nonempty G.UniversalCover := by
+  have hp := PathCover.isCoveringMap_proj_of_stronglyLocallyContractibleSpace G.carrier
+  have : PathConnectedSpace G.carrier := pathConnectedSpace_iff_connectedSpace.mpr inferInstance
+  have hs := PathCover.surjective_proj G.carrier
+  have := hp.finite_ker_of_finite_fundamentalGroup hs
+  have : CompactSpace (PathCover G.carrier) :=
+    ⟨(hp.isProperMap_of_finite_ker hs).isCompact_preimage isCompact_univ⟩
+  have := hp.t2Space
+  have := PathCover.simplyConnectedSpace hp
+  obtain ⟨n, ρ, hρ⟩ := exists_injective_unitary_of_finite_ker (PathCover.proj G.carrier)
+    hp.continuous
+  obtain ⟨H, ⟨e⟩⟩ := exists_continuousMulEquiv_of_injective_unitary ρ hρ
+  exact ⟨{
+    dim := n
+    cover := H
+    compactSpace_cover := e.toHomeomorph.compactSpace
+    simplyConnectedSpace_cover := e.symm.toHomeomorph.toHomotopyEquiv.simplyConnectedSpace
+    proj := (PathCover.proj G.carrier).comp e.symm.toMulEquiv.toMonoidHom
+    isCoveringMap_proj := hp.comp_homeomorph e.symm.toHomeomorph
+    surjective_proj := hs.comp e.symm.surjective }⟩
+
+/-- **A compact connected gauge group with simple Lie algebra has a universal cover**
+([FV] `sec:flux`, fv:224, and `lem:fill`, fv:1240). Weyl's theorem gives finiteness
+of the fundamental group. -/
 theorem exists_universalCover (G : GaugeGroup N) [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) : Nonempty G.UniversalCover := by
-  sorry
+  have := G.finite_fundamentalGroup_of_isSimple hsimple
+  exact G.exists_universalCover_of_finite_fundamentalGroup
 
 end GaugeGroup
 
