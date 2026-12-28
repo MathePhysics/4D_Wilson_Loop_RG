@@ -34,7 +34,7 @@ the steps on `𝕋'` and `𝕋` agree on the small domains (`Cover.AgreeOnSmallD
   `AgreeOnSmallDomains` are the pull-backs from `𝕋`.
 * `AgreeOnSmallDomains` speaks of the pairs `q` of the space of `pY` whose pull-back is in the space
   of `Y`.  `TermsCorr` assumes only the second, so that the first has to be proved: this is the
-  descent of the regular representatives along `p`, upstream's `old_space_map`, and the reason for
+  descent of the regular representatives along `p`, upstream's `old_rep_map`, and the reason for
   the property `OldSpaceRegion`.  It holds for small `γ`, a number which is chosen before the torus.
 
 ## References
@@ -63,6 +63,24 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDo
   {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} {𝒞' : StepCouplings ρ 𝒢' α₀ α₁ E₀}
 
 /-! ### The spaces of pairs at the old scales -/
+
+/-- **The transport of a gauge field along a grid map** (Core `def:grid-maps`): a gauge field `U`
+on the bonds of `X` has a transport `U'` on the bonds of any `X'`, if the fine sites of `X` lie in
+the domain of `τ`.  At the bonds of `X'` which are not images it is `1`. -/
+theorem GridMaps.GridMap.exists_realCorr {X₀ : Set (Site (SequenceAverages.N0 𝒢.S))}
+    (τ : GridMap 𝒢.S 𝒢'.S n X₀) {X : Set 𝒢.Tr} {X' : Set 𝒢'.Tr}
+    (hX : RetainedSmallField.fineSet 𝒢.S X ⊆ X₀)
+    (U : SupportedConfig 𝒢.S (RetainedSmallField.fineSet 𝒢.S X) N) :
+    ∃ U' : SupportedConfig 𝒢'.S (RetainedSmallField.fineSet 𝒢'.S X') N,
+      RealCorr 𝒢 𝒢' τ U U' := by
+  classical
+  refine ⟨fun b' ↦ if h : ∃ b : supportBondSet 𝒢.S (RetainedSmallField.fineSet 𝒢.S X),
+    (τ.σ b.1.1, τ.map b.1.2) = b'.1 then U h.choose else 1, fun μ x h h' ↦ ?_⟩
+  have h1 : ∃ b : supportBondSet 𝒢.S (RetainedSmallField.fineSet 𝒢.S X),
+      (τ.σ b.1.1, τ.map b.1.2) = (τ.σ μ, τ.map x) := ⟨⟨(μ, x), h⟩, rfl⟩
+  refine (dite_eq_left h1).trans (congrArg U (Subtype.ext (Prod.ext ?_ ?_)))
+  · exact τ.σ.injective (congrArg Prod.fst h1.choose_spec)
+  · exact τ.injOn (hX h1.choose.2.1) (hX h.1) (congrArg Prod.snd h1.choose_spec)
 
 namespace WalkFamilies
 
@@ -109,7 +127,8 @@ private def actGrid (X : FluctStep 𝔫 𝒢 𝒞) (X' : FluctStep 𝔫 𝒢' �
   γr_pos := X.walks.2.2.2.2
 
 /-- **The threshold for `OldSpaceRegion`** (Core `prop:activity-locality`): upstream's
-`old_space_map` for a grid map of a domain. -/
+`old_rep_map` for a grid map of a domain, with the transport of the gauge field of a
+representative (`GridMaps.GridMap.exists_realCorr`). -/
 theorem old_space_region (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom)
     (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (hh : 1 ≤ hS R₀)
@@ -120,13 +139,17 @@ theorem old_space_region (hG : G.LieInput) (hGc : IsClosed G.mats)
       {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞),
       𝔫.γ ≤ γ₀ → P₀.ϱ ≤ ν.layer.ϱb → 2 * (27 + R₀.L) * R₀.L ^ ν.mc ≤ R₀.L ^ mM →
       𝒢.Λ = univ → X.SpaceRadii 𝒢.Q.Br α₀ α₁ → X.OldSpaceRegion := by
-  obtain ⟨γ₀, hγ₀, H⟩ := old_space_map hG hGc hconn R₀ P₀ hP₀ hh hPG
+  obtain ⟨γ₀, hγ₀, H⟩ := old_rep_map hG hGc hconn R₀ P₀ hP₀ hh hPG
   refine ⟨γ₀, hγ₀, ?_⟩
   intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀ 𝔫 𝒢 𝒞 X hγ hϱ hM hΛ hR
-    𝒢' 𝒞' X' hQ Z hZ hZn τ hτ
+    𝒢' 𝒞' X' hQ Z hZ hZn τ hτ i h1 h2 Y hYZ hY Y' hY' hon q ⟨U, A', hq⟩ q' hqq
   obtain ⟨W, rfl⟩ : ∃ W : Finset (scaleGrid 𝒢.S (n + 1)).Idx, Z = X.gs W :=
     ⟨_, (gset_cubesIn 𝒢.step.lt_k hZ.isCubeUnion).symm⟩
-  exact H X X' hγ hϱ hM hQ hR (actGrid X X' (W := W) τ (hΛ ▸ subset_univ _) hτ)
+  obtain ⟨U', hU⟩ := τ.exists_realCorr (𝒢 := 𝒢) (𝒢' := 𝒢') (X' := Y')
+    (preimage_mono (f := 𝒢.S.ef) hYZ) U
+  obtain ⟨A'', h⟩ := H X X' hγ hϱ hM hQ hR (actGrid X X' (W := W) τ (hΛ ▸ subset_univ _) hτ)
+    i h1 h2 Y hYZ hY Y' hY' hon q U A' hq q' U' hqq hU
+  exact ⟨U', A'', h⟩
 
 end WalkFamilies
 
@@ -183,9 +206,9 @@ theorem termsCorr_of_agreeOnSmallDomains (hc : IsCover 𝒢.S 𝒢'.S d)
   obtain rfl : Y' = torCovT (coverMul hc) '' Y :=
     (cubeUnion_sub hmn hY'.isCubeUnion hπ.isCubeUnion hfs.subset).antisymm
       (cubeUnion_sub hmn hπ.isCubeUnion hY'.isCubeUnion hfs.ge)
-  have hq' := hsp i h1 h2 Y hYZ hY _ hY' hon q hq q' hqq
+  have hq' := hsp i h1 h2 Y hYZ hY _ hY' hon q ((𝒞'.T i).dom.set_sub Y hq) q' hqq
   obtain rfl := eq_pullPair_of_pairCorr hc τ hσ hτ hon hqq
-  have h := H (𝒢'.S.ef x) ⟨hxT, hx⟩ q' hq' hq
+  have h := H (𝒢'.S.ef x) ⟨hxT, hx⟩ q' hq' ((𝒞'.T i).dom.set_sub _ hq)
   rw [h, ef_cover hc, hτ]
 
 /-- **The covering as a grid map of a small domain onto its image** (Core `def:grid-maps`(i)):
@@ -229,10 +252,13 @@ theorem FluctStep.ZeroRegion.agreeOnSmallDomains {X : FluctStep 𝔫 𝒢 𝒞} 
 the same coupling, coefficients and cut-off function, on a torus and on one which covers it.  If
 their old families agree on the small domains at the scales `1 ≤ i ≤ n`, then so do the new families
 at the scale `n + 1`.  Of the step on the larger torus we need the conclusions of the theorem and
-that grid maps carry the spaces of pairs at the old scales to such spaces. -/
+that grid maps carry the spaces of pairs at the old scales to such spaces; the old families of the
+step on the smaller torus are given on the whole spaces (`OldFamily.IsFull`), as regular terms are
+(`RegularTerms.isFull`), which upstream's `StepTheorem.region` asks of the second setting. -/
 theorem StepTheorem.agreeOnSmallDomains {X : FluctStep 𝔫 𝒢 𝒞} {X' : FluctStep 𝔫 𝒢' 𝒞'}
     {𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀} (h : StepTheorem X' 𝒱)
-    (hsp : X'.OldSpaceRegion) (hc : IsCover 𝒢.S 𝒢'.S d) (hBr : 𝒢.Q.Br = 𝒢'.Q.Br)
+    (hsp : X'.OldSpaceRegion) (hfull : ∀ j, (𝒞.T j).IsFull) (hc : IsCover 𝒢.S 𝒢'.S d)
+    (hBr : 𝒢.Q.Br = 𝒢'.Q.Br)
     (hΛ : 𝒢.Λ = univ) (hg : 𝒞.g = 𝒞'.g) (hβ : ∀ i, 1 ≤ i → i ≤ n → 𝒞.β i = 𝒞'.β i)
     (hχ : ∀ b b', X.cut.χ b = X'.cut.χ b')
     (hag : ∀ i, 1 ≤ i → i ≤ n →
@@ -246,8 +272,8 @@ theorem StepTheorem.agreeOnSmallDomains {X : FluctStep 𝔫 𝒢 𝒞} {X' : Flu
   obtain ⟨τ, hσ, hτ, hon⟩ := exists_gridMap_mapsOnto hc hZ hsm
   have hT : TermsCorr 𝒢' 𝒢 𝒞' 𝒞 τ Z := termsCorr_of_agreeOnSmallDomains hc τ hσ hτ hsm
     (hsp X hBr Z hZ ⟨z, hz.2⟩ τ fun _ _ ↦ hΛ' univ (mem_univ _)) hag
-  have H := (h.region X hBr hg hβ (fun b b' ↦ hχ b' b) Z hZ ⟨z, hz.2⟩ τ hσ _ hZ' (hΛ' _) hon hT _
-    hq' q (pairCorr_pullPair hc τ hσ hτ Z q)).2.2 z (torCovT (coverMul hc) z)
+  have H := (h.region X hfull hBr hg hβ (fun b b' ↦ hχ b' b) Z hZ ⟨z, hz.2⟩ τ hσ _ hZ' (hΛ' _)
+    hon hT _ hq' q (pairCorr_pullPair hc τ hσ hτ Z q)).2.2 z (torCovT (coverMul hc) z)
   simp only [hBr, H]
 
 end WalkFamilies
