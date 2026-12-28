@@ -18,6 +18,8 @@ It is a twofold mean, over cubes of side `m`, of the indicator function of a nei
 
 * `siteCutoff A r m`: the twofold mean over cubes of side `m` of the indicator function of the sites
   within the distance `r + m` of the set `A` of sites.
+* `IsSiteCutoff`: a cut-off function between two radii around a set, with the bound of its first and
+  second differences in a unit `a_h`, as `θ_♭` of `lem:second-pair-frame`.
 * `IsHoleCutoff`: the properties of `θ_∂`.
 
 ## Main statements
@@ -26,7 +28,8 @@ It is a twofold mean, over cubes of side `m`, of the indicator function of a nei
   equal one within `r` of `A` and zero beyond `r + 2m`.
 * `abs_siteCutoff_add_sub_le`, `abs_siteCutoff_second_diff_le`: the differences are at most `1 / m`,
   and the second differences at most `2 / m²`.
-* `exists_isHoleCutoff`: `θ_∂` exists.
+* `exists_isSiteCutoff`: there is a cut-off between two radii which differ by at least `4a_h`.
+* `exists_isHoleCutoff`: `θ_∂` exists; `IsHoleCutoff.isSiteCutoff`: it is such a cut-off.
 * `IsHoleCutoff.abs_sub_le`, `IsHoleCutoff.abs_diff_sub_diff_le`: `θ_∂` and its differences are
   Lipschitz continuous in the unit `a_h`.
 
@@ -39,7 +42,7 @@ symmetric, without a condition on the parity of `m`.
 ## References
 
 * Core, the proof of `prop:second-configuration`, before `eq:second-objects`, and the paragraph
-  after `def:chain-entries` (the functions `χ_i`).
+  after `def:chain-entries` (the functions `χ_i`); `lem:second-pair-frame` (the function `θ_♭`).
 -/
 
 @[expose] public section
@@ -138,6 +141,68 @@ theorem abs_siteCutoff_second_diff_le (hm : m ≠ 0) (x : Site n) (μ ν : Fin 4
   rw [List.erase_append_left _ hμ]
   exact List.mem_append_right _ (List.mem_map_of_mem (List.mem_finRange ν))
 
+/-! ### Cut-off functions between two radii -/
+
+/-- **A cut-off function between the distances `r₀` and `r₁` from a set `W`, in the unit `a_h`**
+(Core, `lem:second-pair-frame`, the function `θ_♭`, with `W = 𝒲₂`, `r₀ = 9M_c a_h` and
+`r₁ = 10M_c a_h`): it has its values in `[0, 1]`, equals one within `r₀` of `W`, vanishes beyond
+`r₁`, and `a_h‖∂θ‖_∞ + a_h²‖∂∂θ‖_∞ ≤ 2`.  The last bound is stated for a first difference and a
+second difference at any two sites, which is the bound of the sum of the two suprema. -/
+structure IsSiteCutoff (S : Scales) (h r₀ r₁ : ℕ) (W : Finset (Site S.size))
+    (θ : Site S.size → ℝ) : Prop where
+  mem_Icc : ∀ x, θ x ∈ Set.Icc 0 1
+  eq_one : ∀ x ∈ siteNbhd W r₀, θ x = 1
+  eq_zero : ∀ x ∉ siteNbhd W r₁, θ x = 0
+  diff_add_second_diff_le : ∀ x μ y κ ν, (S.L : ℝ) ^ h * |θ (x + unit _ μ) - θ x| +
+    ((S.L : ℝ) ^ h) ^ 2 *
+      |(θ (y + unit _ κ + unit _ ν) - θ (y + unit _ κ)) - (θ (y + unit _ ν) - θ y)| ≤ 2
+
+/-- **Cut-off functions exist** between two radii which differ by at least `4a_h`: the twofold mean
+`siteCutoff` over cubes of half the difference. -/
+theorem exists_isSiteCutoff (S : Scales) (h : ℕ) (W : Finset (Site S.size)) {r₀ r₁ : ℕ}
+    (hr : r₀ + 4 * S.L ^ h ≤ r₁) : ∃ θ, IsSiteCutoff S h r₀ r₁ W θ := by
+  have hh : 0 < S.L ^ h := pow_pos S.L_pos _
+  set m := (r₁ - r₀) / 2 with hm
+  have hm' : 2 * S.L ^ h ≤ m := by omega
+  have hm₀ : m ≠ 0 := by omega
+  refine ⟨siteCutoff W r₀ m, siteCutoff_mem_Icc hm₀, fun x hx ↦ siteCutoff_eq_one hm₀ hx,
+    fun x hx ↦ siteCutoff_eq_zero hm₀ fun h ↦
+      hx (siteNbhd_mono subset_rfl (by omega) h),
+    fun x μ y κ ν ↦ ?_⟩
+  have hh' : (0 : ℝ) < (S.L : ℝ) ^ h := by exact_mod_cast hh
+  have hq : (S.L : ℝ) ^ h * (m : ℝ)⁻¹ ≤ 1 / 2 := by
+    rw [← div_eq_mul_inv, div_le_iff₀ (by positivity)]
+    have : (2 : ℝ) * (S.L : ℝ) ^ h ≤ m := by exact_mod_cast hm'
+    linarith
+  have hq₀ : 0 ≤ (S.L : ℝ) ^ h * (m : ℝ)⁻¹ := by positivity
+  have h₁ := mul_le_mul_of_nonneg_left (abs_siteCutoff_add_sub_le (A := W) (r := r₀) hm₀ x μ) hh'.le
+  have h₂ := mul_le_mul_of_nonneg_left
+    (abs_siteCutoff_second_diff_le (A := W) (r := r₀) hm₀ y κ ν) (sq_nonneg ((S.L : ℝ) ^ h))
+  nlinarith
+
+namespace IsSiteCutoff
+
+variable {S : Scales} {h r₀ r₁ : ℕ} {W : Finset (Site S.size)} {θ : Site S.size → ℝ}
+
+theorem abs_diff_le (H : IsSiteCutoff S h r₀ r₁ W θ) (x : Site S.size) (μ : Fin 4) :
+    (S.L : ℝ) ^ h * |θ (x + unit _ μ) - θ x| ≤ 2 :=
+  (le_add_of_nonneg_right (by positivity)).trans (H.diff_add_second_diff_le x μ x μ μ)
+
+/-- The first and the second differences have bounds whose sum is at most `2`. -/
+theorem exists_add_le (H : IsSiteCutoff S h r₀ r₁ W θ) : ∃ κ₁ κ₂ : ℝ, κ₁ + κ₂ ≤ 2 ∧
+    (∀ x μ, (S.L : ℝ) ^ h * |θ (x + unit _ μ) - θ x| ≤ κ₁) ∧
+    ∀ x μ ν, ((S.L : ℝ) ^ h) ^ 2 *
+      |(θ (x + unit _ μ + unit _ ν) - θ (x + unit _ μ)) - (θ (x + unit _ ν) - θ x)| ≤ κ₂ := by
+  obtain ⟨p, hp⟩ := Finite.exists_max fun p : Site S.size × Fin 4 ↦
+    (S.L : ℝ) ^ h * |θ (p.1 + unit _ p.2) - θ p.1|
+  obtain ⟨q, hq⟩ := Finite.exists_max fun q : Site S.size × Fin 4 × Fin 4 ↦ ((S.L : ℝ) ^ h) ^ 2 *
+    |(θ (q.1 + unit _ q.2.1 + unit _ q.2.2) - θ (q.1 + unit _ q.2.1)) -
+      (θ (q.1 + unit _ q.2.2) - θ q.1)|
+  exact ⟨_, _, H.diff_add_second_diff_le p.1 p.2 q.1 q.2.1 q.2.2, fun x μ ↦ hp (x, μ),
+    fun x μ ν ↦ hq (x, μ, ν)⟩
+
+end IsSiteCutoff
+
 /-! ### The function `θ_∂` -/
 
 /-- **The function `θ_∂` for a hole `𝒲`** (Core, `prop:second-configuration`(iv)), with the block
@@ -184,6 +249,12 @@ theorem exists_isHoleCutoff (S : Scales) (h : ℕ) (W : Finset (Site S.size)) (h
         nlinarith
 
 namespace IsHoleCutoff
+
+/-- `θ_∂` is a cut-off function between the distances `6M_c a_h` and `8M_c a_h`. -/
+theorem isSiteCutoff (H : IsHoleCutoff S eMc h W θ) :
+    IsSiteCutoff S h (6 * S.L ^ eMc * S.L ^ h) (8 * S.L ^ eMc * S.L ^ h) W θ :=
+  ⟨H.mem_Icc, H.eq_one, H.eq_zero, fun x μ y κ ν ↦
+    (add_le_add (H.diff_le x μ) (H.second_diff_le y κ ν)).trans_eq one_add_one_eq_two⟩
 
 /-- **`θ_∂` is Lipschitz continuous in the unit `a_h`**: `|θ(x) - θ(z)| ≤ |x - z|₁ / a_h`. -/
 theorem abs_sub_le (H : IsHoleCutoff S eMc h W θ) (x z : Site S.size) :

@@ -696,6 +696,7 @@ public import CoreLean.WilsonLoop.Core.CurrentOffsets
 public import CoreLean.WilsonLoop.Core.CurrentOperatorVertices
 public import CoreLean.WilsonLoop.Core.CurrentOperatorsBridge
 public import CoreLean.WilsonLoop.Core.CurrentRemainderOn
+public import CoreLean.WilsonLoop.Core.CurrentScaledForm
 public import CoreLean.WilsonLoop.Core.CurrentSplit
 public import CoreLean.WilsonLoop.Core.CurrentStepOneLoop
 public import CoreLean.WilsonLoop.Core.CurrentTaylor
@@ -2435,6 +2436,7 @@ public import CoreLean.WilsonLoop.Core.TrivialStepReach
 public import CoreLean.WilsonLoop.Core.TrivialStepTerm
 public import CoreLean.WilsonLoop.Core.TrivialStepTermContinuity
 public import CoreLean.WilsonLoop.Core.TrivialTerm
+public import CoreLean.WilsonLoop.Core.TrivialisedField
 public import CoreLean.WilsonLoop.Core.TwistBounds
 public import CoreLean.WilsonLoop.Core.TwistField
 public import CoreLean.WilsonLoop.Core.TwistForms
