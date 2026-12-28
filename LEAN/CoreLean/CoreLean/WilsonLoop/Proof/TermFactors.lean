@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.LinkExpansion
-public import CoreLean.WilsonLoop.Proof.PreGroupingTerms
+public import CoreLean.WilsonLoop.Proof.PreGroupingRegrouping
 
 /-!
 # The numerical factors of a term of the step — [WL] `def:groups-of-step`, `prop:regrouping`
