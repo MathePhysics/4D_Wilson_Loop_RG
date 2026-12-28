@@ -431,21 +431,21 @@ theorem norm_twistField_add_lt (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 
 `a₀‖𝔄‖ ≤ 1/32` on the bonds of `Y`, the logarithm of `e^{ia₀𝐀}e^{ia₀𝔄}` is a field of the move.
 The source of the bound is `eq:factor-field` (`lem:factor-field`(ii)).  The conditions of a pair of
 the constructions do not contain it. -/
-theorem isMoveFieldProduct (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r ν)
+theorem isLogMoveField_movedFormOn (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r ν)
     (hL : 7 ≤ C.L ^ n) (hρ₁ : ∀ i ≤ n, R.ρ₁ i ≤ 1 / 64) (hρ₂ : R.ρ₂ n ≤ 1) {𝔄 : Form1 N C.size}
     (h𝔄 : ∀ b ∈ bondsIn Y, C.spacing 0 * ‖𝔄 b.1 b.2‖ ≤ 1 / 32) :
-    IsMoveFieldProduct (C.spacing 0) Y
+    IsLogMoveField (C.spacing 0) Y
       (twistField (C.spacing 0) q.toConfig (C.rotationTwist n 𝒜 v g)) 𝔄
       (movedFormOn (C.spacing 0) Y
         (twistField (C.spacing 0) q.toConfig (C.rotationTwist n 𝒜 v g)) 𝔄) :=
-  isMoveFieldProduct_movedFormOn (C.spacing_pos 0) fun b hb ↦
+  WilsonLoop.isLogMoveField_movedFormOn (C.spacing_pos 0) fun b hb ↦
     (h.norm_twistField_add_lt hL hρ₁ hρ₂ h𝔄 b hb).trans (by linarith [Real.log_two_gt_d9])
 
 /-- **`P^w` is a twisted pair of `𝔈_n(Y; θρ)` over `P`** (Core `prop:lumped-rotations`(ii)), with
 the gauge field of `P`: `P` is a pair of the constructions of a kind other than (v), the current of
 its base satisfies (E4) with the radii `θρ`, `λ_σ` is an admitted twist, and `𝔄'` is the field of
-the move with `e^{ia₀𝔄'} = e^{ia₀𝐀}e^{ia₀𝔄}` (`IsRotationSetting.isMoveFieldProduct` for a small
-`𝔄`).
+the move, the logarithm of `e^{ia₀𝐀}e^{ia₀𝔄}` on the bonds of `Y`
+(`IsRotationSetting.isLogMoveField_movedFormOn` for a small `𝔄`).
 Membership in the domain of `𝖥_X` is not stated here. -/
 theorem isConstructionPair_of_baseCurrent
     (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r ν)
@@ -455,7 +455,7 @@ theorem isConstructionPair_of_baseCurrent
     (hP : IsConstructionPair P D R 𝓚 o κ Ω n Y q U 𝔄) (hκ : κ ≠ .twisted)
     (hb : HasBaseCurrentConditions P Ω (R.scaledBounds P.β n) n q U 𝔄)
     (h𝓚 : C.rotationTwist n 𝒜 v g ∈ 𝓚.twist n Y U)
-    (h𝔄 : IsMoveFieldProduct (C.spacing 0) Y
+    (h𝔄 : IsLogMoveField (C.spacing 0) Y
       (twistField (C.spacing 0) q.toConfig (C.rotationTwist n 𝒜 v g)) 𝔄 𝔄') :
     IsConstructionPair P D R 𝓚 o .twisted Ω n Y
         (q.gauge fun x ↦ expU (I • C.rotationTwist n 𝒜 v g x)) U 𝔄' ∧
@@ -463,7 +463,7 @@ theorem isConstructionPair_of_baseCurrent
         (q.gauge fun x ↦ expU (I • C.rotationTwist n 𝒜 v g x)) U 𝔄' := by
   obtain ⟨hU, hA, hs⟩ := h.twistField_spec hL hρ₁ hρ₂
   have hrep := h.isLayerPairRep hL hρ₁ hρ₂
-  have hb' := hb.of_isMoveFieldProduct hU h𝔄
+  have hb' := hb.of_isMoveFieldProduct hU h𝔄.product
   have hle := EvaluationRadii.scaledBounds_leUpTo_plusBounds (R := R) (j := n) P.β_pos.le
     P.β_lt_one.le
   have e : SupportField.restrict Y (U.extend 1) = U := SupportField.restrict_extend 1 U
@@ -489,7 +489,7 @@ theorem gauge_mem_scaledConstructionPairs_of_baseCurrent
     (hP : IsConstructionPair P D R 𝓚 o κ Ω n Y q U 𝔄) (hκ : κ ≠ .twisted)
     (hb : HasBaseCurrentConditions P Ω (R.scaledBounds P.β n) n q U 𝔄)
     (h𝓚 : C.rotationTwist n 𝒜 v g ∈ 𝓚.twist n Y U)
-    (h𝔄 : IsMoveFieldProduct (C.spacing 0) Y
+    (h𝔄 : IsLogMoveField (C.spacing 0) Y
       (twistField (C.spacing 0) q.toConfig (C.rotationTwist n 𝒜 v g)) 𝔄 𝔄') :
     q.gauge (fun x ↦ expU (I • C.rotationTwist n 𝒜 v g x)) ∈
       scaledConstructionPairs P D R 𝓚 Ω n Y :=
@@ -504,7 +504,7 @@ variable {D : ℕ → Set (Finset (Site C.size))} {𝓚 : ConstructionClasses C 
   (hp : IsConstructionPair P D R 𝓚 o κ Ω n Y q U 𝔄) (hs : HasScaledConditions P Ω R κ n q U 𝔄)
   (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L)
   (hκ : κ ≠ .twisted) (h𝓚 : C.rotationTwist n 𝒜 v g ∈ 𝓚.twist n Y U)
-  (h𝔄 : IsMoveFieldProduct (C.spacing 0) Y
+  (h𝔄 : IsLogMoveField (C.spacing 0) Y
     (twistField (C.spacing 0) q.toConfig (C.rotationTwist n 𝒜 v g)) 𝔄 𝔄')
 
 include h hL hρ₁ hρ₂ hp hs hc hR hκ h𝓚 h𝔄
@@ -532,7 +532,8 @@ end Scaled
 
 /-- **The rotated pair belongs to the small set** (Core `prop:lumped-rotations`(ii)), with the
 canonical field of the move: over a pair whose field of the move satisfies `a₀‖𝔄‖ ≤ 1/32` on the
-bonds of `Y` (`isMoveFieldProduct`), no field of the move of the rotated pair has to be given. -/
+bonds of `Y` (`isLogMoveField_movedFormOn`), no field of the move of the rotated pair has to be
+given. -/
 theorem gauge_mem_scaledConstructionPairs_of_norm_le
     (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r ν)
     (hL : 7 ≤ C.L ^ n) (hρ₁ : ∀ i ≤ n, R.ρ₁ i ≤ 1 / 64) (hρ₂ : R.ρ₂ n ≤ 1)
@@ -545,7 +546,7 @@ theorem gauge_mem_scaledConstructionPairs_of_norm_le
     q.gauge (fun x ↦ expU (I • C.rotationTwist n 𝒜 v g x)) ∈
       scaledConstructionPairs P D R 𝓚 Ω n Y :=
   h.gauge_mem_scaledConstructionPairs hL hρ₁ hρ₂ hp hs hc hR hκ h𝓚
-    (h.isMoveFieldProduct hL hρ₁ hρ₂ h𝔄)
+    (h.isLogMoveField_movedFormOn hL hρ₁ hρ₂ h𝔄)
 
 /-- **`P^w` is real if `P` is real and `g` has its values in `G`** (Core
 `prop:lumped-rotations`(ii)). -/

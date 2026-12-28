@@ -312,7 +312,8 @@ private theorem baseCurrentCases (h : IsConstructionPair P D R 𝓚 o κ Ω j X 
         have hlt := Nat.lt_succ_of_le h.le
         have hb := ih.1.restrict (.inr rfl) hR hXY hlt.le (hlt.le.trans hp.le_k) h.label
         rw [ite_eq_left hlt] at hb
-        have hs := hb.of_isMoveFieldProduct (PairOn.IsStep.moved (𝓚 := 𝓚) (κ' := κ) hm).U_eq h.field
+        have hs := hb.of_isMoveFieldProduct (PairOn.IsStep.moved (𝓚 := 𝓚) (κ' := κ) hm).U_eq
+          h.field.product
         exact ⟨hs.mono (EvaluationRadii.scaledBounds_leUpTo_plusBounds P.β_pos.le P.β_lt_one.le),
           .inr (.inr hs)⟩
   | gauge h u ih =>
@@ -378,7 +379,7 @@ variable {hXY : X ⊆ Y}
   (hp : IsConstructionPair P D R 𝓚 o κ' Ω' g Y q' U' 𝔄')
   (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L)
   (hji : j ≤ i) (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l) (hXD : X ∈ D j)
-  (h𝔄 : IsMoveFieldProduct (C.spacing 0) X A 𝔄' 𝔄)
+  (h𝔄 : IsLogMoveField (C.spacing 0) X A 𝔄' 𝔄)
 
 include hf hp hc hR hji hΩ hXD h𝔄
 
@@ -392,7 +393,7 @@ theorem isConstructionPair
   have hb := (hp.hasBaseCurrentConditions hc hR).restrict (.inr rfl)
     hR hXY hjg (hjg.trans hp.le_k) hΩ
   refine .step A ψ hp hXY hf ⟨⟨hji, hΩ, hXD, he⟩, h𝔄, fun _ ↦ ?_⟩
-  apply HasBaseCurrentConditions.of_isMoveFieldProduct _ hf.U_eq h𝔄
+  apply HasBaseCurrentConditions.of_isMoveFieldProduct _ hf.U_eq h𝔄.product
   rcases hjg.lt_or_eq with hlt | rfl
   · rw [ite_eq_left hlt] at hb
     exact hb.mono (EvaluationRadii.scaledBounds_leUpTo_plusBounds P.β_pos.le P.β_lt_one.le)
@@ -421,12 +422,12 @@ theorem scaled_iff :
         (SupportField.restrict X (U'.extend 1)) 𝔄') := by
   constructor
   · rintro ⟨_, _, hb⟩ hjg
-    have hbase := PairOn.eqOnBondsIn_base hf.U_eq h𝔄
+    have hbase := PairOn.eqOnBondsIn_base hf.U_eq h𝔄.product
     exact HasLayerDivergenceConditions.congr (P := P) (U := SupportField.restrict X (U'.extend 1))
       (hb (hf.readsBaseCurrent (hjg ▸ hji))) (hbase.symm.eqOnInterior_ofCurrent _ P.setting.hG).2
   · intro h
     refine ⟨hf.isConstructionPair hp hc hR hji hΩ hXD h𝔄 he.plusBounds_of_scaledBounds,
-      he, fun _ ↦ HasBaseCurrentConditions.of_isMoveFieldProduct ?_ hf.U_eq h𝔄⟩
+      he, fun _ ↦ HasBaseCurrentConditions.of_isMoveFieldProduct ?_ hf.U_eq h𝔄.product⟩
     rcases (hji.trans hf.le).lt_or_eq with hlt | heq
     · have hb := (hp.hasBaseCurrentConditions hc hR).restrict (.inr rfl)
         hR hXY hlt.le (hlt.le.trans hp.le_k) hΩ

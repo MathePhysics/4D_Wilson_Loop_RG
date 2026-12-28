@@ -227,7 +227,7 @@ example (hd : X ∈ D j) (hj : j ≤ C.k) :
       label := fun _ _ ↦ Subset.rfl
       dom := hd
       explicit := e.symm ▸ he
-      field := isMoveFieldProduct_zero _ _ _
+      field := isLogMoveField_zero _ _
       base := fun _ ↦ e.symm ▸ hb }
   rwa [e] at h
 
@@ -244,7 +244,7 @@ theorem IsRotationSetting.hasRealPoint {hj : j ≤ C.k} {A' 𝔄' : Form1 N C.si
     (hp : HasRealPoint P D R 𝓡 o κ Ω j X q U 𝔄 p) (hs : HasScaledConditions P Ω R κ j q U 𝔄)
     (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L)
     (hk : κ ≠ .twisted) (hl : C.rotationTwist j 𝒜 v g ∈ 𝓚.twist j X U)
-    (ha : IsMoveFieldProduct (C.spacing 0) X
+    (ha : IsLogMoveField (C.spacing 0) X
       (twistField (C.spacing 0) q.toConfig (C.rotationTwist j 𝒜 v g)) 𝔄 𝔄') :
     HasRealPoint P D R 𝓡 o .twisted Ω j X
         (q.gauge fun x ↦ expU (I • C.rotationTwist j 𝒜 v g x)) U 𝔄' p ∧

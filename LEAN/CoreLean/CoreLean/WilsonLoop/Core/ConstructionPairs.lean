@@ -418,7 +418,8 @@ structure IsFormedAt (P : PairSpaceParams N C G) (D : ℕ → Set (Finset (Site 
 
 /-- **The conditions which the kinds (iii)–(v) of Core `def:evaluation-pairs` have in common**:
 those of `IsFormedAt`; the field of the move `𝔄` of the new pair is that of the formation by `𝐀`
-over a pair with the field of the move `𝔄'`; and "a pair of the kind (iv) or (v) belongs to a set
+over a pair with the field of the move `𝔄'`, on the bonds of `X` the logarithm of
+`e^{ia₀𝐀}e^{ia₀𝔄'}` (`IsLogMoveField`); and "a pair of the kind (iv) or (v) belongs to a set
 only if the current of its base satisfies (E4)", here with the radii `ρ⁺`, which is not asked of the
 kind (iii). -/
 structure IsStage (P : PairSpaceParams N C G) (D : ℕ → Set (Finset (Site C.size)))
@@ -426,7 +427,7 @@ structure IsStage (P : PairSpaceParams N C G) (D : ℕ → Set (Finset (Site C.s
     {X : Finset (Site C.size)} (A 𝔄' 𝔄 : Form1 N C.size) (q : PairOn N X) (V : SupportField G X) :
     Prop extends IsFormedAt P D R Ω' Ω i j q V where
   /-- The field of the move. -/
-  field : IsMoveFieldProduct (C.spacing 0) X A 𝔄' 𝔄
+  field : IsLogMoveField (C.spacing 0) X A 𝔄' 𝔄
   /-- (E4) of the current of the base, for the kinds (iv) and (v). -/
   base : κ.ReadsBaseCurrent → HasBaseCurrentConditions P Ω (R.plusBounds P.β j) j q V 𝔄
 
@@ -618,6 +619,21 @@ theorem moveField_eq_zero (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U �
     rw [ih hκ]
     funext μ x
     simp [AdF1, Ad]
+
+/-- **The field of the move of a pair of the set is the logarithm of its exponential** on the bonds
+of `X`: it is a field of the move of the formation by the zero field over the pair.  So the
+restriction of a pair, which is its move by zero (`IsConstructionPair.restrict_of_le`), keeps the
+field of the move, without a bound of it. -/
+theorem isLogMoveField_zero (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄) :
+    IsLogMoveField (C.spacing 0) X 0 𝔄 𝔄 := by
+  induction h with
+  | trivial | minimiser | chain => exact WilsonLoop.isLogMoveField_zero _ _
+  | step _ _ _ _ _ h => exact h.field.zero_left
+  | gauge _ u ih =>
+    have h0 : AdF1 (fun x ↦ (u x : GLN)) (0 : Form1 N C.size) = 0 := by
+      funext μ x
+      simp [AdF1, Ad]
+    exact h0 ▸ ih.gauge fun x ↦ (u x : GLN)
 
 /-- **The sets grow with the domains, the radii and the classes** (Core `def:evaluation-pairs`):
 every condition of a formation is a bound by the radii, and the roots, configurations and twists of

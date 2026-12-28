@@ -313,7 +313,7 @@ private theorem twisted_zero (hp : IsConstructionPair P D R 𝓚 o κ Ω' g Y p'
   have key := IsConstructionPair.step (Ω := Ω) (𝔄 := 0) 0 0 hp hX
     (.twisted hk hl (fun b ↦ by rw [e]; simp) (fun _ _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie)
       (.zero (R.ρ₂_pos g).le))
-    ⟨⟨hj, hΩ, hd, e.symm ▸ he⟩, isMoveFieldProduct_zero _ _ _, fun _ ↦ e.symm ▸ hb⟩
+    ⟨⟨hj, hΩ, hd, e.symm ▸ he⟩, isLogMoveField_zero _ _, fun _ ↦ e.symm ▸ hb⟩
   rwa [e] at key
 
 private theorem Fits.scaled (h : Fits P R o Ω j p U)
@@ -361,7 +361,7 @@ private theorem formation :
       obtain ⟨ha, hb⟩ := hf'.zero.here (.inl rfl) h.explicit
       exact ⟨fun b ↦ ⟨(hr.restrict hX b).1, G.zero_mem_lie⟩,
         .step 0 0 hm hX (.freeField hk (PairOn.isFreeFieldPair_zero _ P R _ _))
-          ⟨⟨h.le, h.label, h.dom, ha⟩, isMoveFieldProduct_zero _ _ _, fun _ ↦ hb⟩, hf'.zero⟩
+          ⟨⟨h.le, h.label, h.dom, ha⟩, isLogMoveField_zero _ _, fun _ ↦ hb⟩, hf'.zero⟩
     | twisted hk hl =>
       exact ⟨hr.restrict hX, twisted_zero hm hk h.le hX h.label h.dom (hc.zero_twist hl) ha hb, hf'⟩
   | gauge _ u ih =>

@@ -133,14 +133,6 @@ theorem movedFormOn_of_notMem {n : ℕ} [NeZero n] {a : ℝ} {X : Finset (Site n
     {μ : Fin 4} {x : Site n} (hb : (μ, x) ∉ bondsIn X) : movedFormOn a X A 𝔄 μ x = 0 :=
   ite_eq_right hb
 
-/-- **The canonical field of the move is a field of the move** for small fields. -/
-theorem isMoveFieldProduct_movedFormOn {n : ℕ} [NeZero n] {a : ℝ} (ha : 0 < a)
-    {X : Finset (Site n)} {A 𝔄 : Form1 N n}
-    (h : ∀ b ∈ bondsIn X, a * ‖A b.1 b.2‖ + a * ‖𝔄 b.1 b.2‖ < Real.log 2) :
-    IsMoveFieldProduct a X A 𝔄 (movedFormOn a X A 𝔄) := fun b hb ↦ by
-  rw [movedFormOn_of_mem A 𝔄 hb]
-  exact isMoveFieldProduct_movedForm ha h b hb
-
 /-! ### The field of the move as a logarithm -/
 
 section Log

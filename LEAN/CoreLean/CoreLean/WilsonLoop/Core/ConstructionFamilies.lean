@@ -63,9 +63,11 @@ stage, together with the one real point of the family.
 * A family is not a constant family at each of its pairs: a complex pair is not real at the real
   parameters.  At a real parameter the constant family is one (`IsConstructionFamily.const`), as the
   whole formation is real there.
-* The fields of the move are real at the real parameters.  The equation `e^{ia₀𝔄'} =
-  e^{ia₀𝐀}e^{ia₀𝔄}` does not determine `𝔄'`, and the Core's `𝔄'` is given by the logarithm
-  (`lem:factor-field`).
+* **The fields of the move are holomorphic, and real at the real parameters**, by the condition
+  `h𝔄F` of a step.  On the bonds of `X` they are the logarithms of `e^{ia₀𝐀}e^{ia₀𝔄}` (`IsStage`),
+  and for small fields the condition holds for the canonical field, which is zero off these bonds
+  (`isForm1Family_movedFormOn`).  The smallness is `lem:factor-field`(ii) and not part of the
+  definition, and off the bonds of `X` the fields are free, so that `h𝔄F` is asked.
 
 ## References
 
