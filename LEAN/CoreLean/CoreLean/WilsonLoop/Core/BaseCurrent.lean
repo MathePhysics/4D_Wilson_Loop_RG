@@ -54,24 +54,13 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 /-- A site in layer `l` lies in some layer `m ≥ l` of the containing label
-(Core `lem:base-current`(i)).  We can take the greatest index containing the site. -/
+(Core `lem:base-current`(i)). -/
 theorem exists_mem_layerOf_of_subset {n : ℕ} {Ω Ω' : ℕ → Finset (Site n)}
     {X Y : Finset (Site n)} {l j g : ℕ} {x : Site n} (hXY : X ⊆ Y) (hjg : j ≤ g)
     (hΩ : ∀ i ≤ j, Ω i ⊆ Ω' i) (hl : l ≤ j) (hx : x ∈ layerOf Ω j X l) :
     ∃ m, l ≤ m ∧ m ≤ g ∧ x ∈ layerOf Ω' g Y m := by
   obtain ⟨hxX, hxΩ⟩ := mem_inter.1 (layerOf_subset_inter Ω X hl hx)
-  have hx' := hΩ l hl hxΩ
-  let m := Nat.findGreatest (fun i ↦ x ∈ Ω' i) g
-  have hm : m ≤ g := Nat.findGreatest_le _
-  have hxm : x ∈ Ω' m :=
-    Nat.findGreatest_spec (P := fun i ↦ x ∈ Ω' i) (hl.trans hjg) hx'
-  refine ⟨m, Nat.le_findGreatest (hl.trans hjg) hx', hm, ?_⟩
-  rcases hm.lt_or_eq with h | h
-  · rw [layerOf_of_lt _ _ h]
-    exact mem_inter.2 ⟨hXY hxX, mem_sdiff.2 ⟨hxm,
-      Nat.findGreatest_is_greatest (Nat.lt_succ_self m) h⟩⟩
-  · rw [h, layerOf_self]
-    exact mem_inter.2 ⟨hXY hxX, h ▸ hxm⟩
+  exact exists_mem_layerOf (hl.trans hjg) (hXY hxX) (hΩ l hl hxΩ)
 
 variable {N : ℕ} {C : CubeSystem} {R : EvaluationRadii} {l m j g : ℕ}
 

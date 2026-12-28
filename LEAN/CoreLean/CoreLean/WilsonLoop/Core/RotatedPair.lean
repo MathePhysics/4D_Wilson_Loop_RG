@@ -318,10 +318,8 @@ theorem exists_isTwistableOn (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v 
       IsTwistableOn C P.βd T i b m q U A' F (C.rotationTwist n 𝒜 v g) := by
   by_cases hx' : x ∈ C.nearPoints n Y 𝒜
   · exact ⟨_, _, _, _, hx', h.isTwistableOn_near hL (hρ₁ _ le_rfl) hρ₂⟩
-  · have := (biUnion_layerOf h.antitone n Y).symm ▸ mem_inter.2 ⟨hx, h.subset hx⟩
-    obtain ⟨i, hi, hxi⟩ := mem_biUnion.1 this
-    exact ⟨_, _, _, _, mem_singleton_self x,
-      h.isTwistableOn_far hL hρ₁ (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)) hxi hx'⟩
+  · obtain ⟨i, -, hi, hxi⟩ := exists_mem_layerOf n.zero_le hx (h.subset hx)
+    exact ⟨_, _, _, _, mem_singleton_self x, h.isTwistableOn_far hL hρ₁ hi hxi hx'⟩
 
 /-- With the factor `θ - ϖ` the bounds of the transform are those with the radii `θρ`. -/
 theorem twist_scaledBy_leAt (hν : 0 ≤ ν) (hρ₁ : R.ρ₁ n ≤ 1 / 64) :
@@ -361,7 +359,7 @@ theorem isLayerPairRep (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r ν
         (twistField (C.spacing 0) q.toConfig (C.rotationTwist n 𝒜 v g)) A')
       (F.twist (C.spacing 0 : ℂ) (U.extend 1).toConfig
         fun x ↦ expU (I • C.rotationTwist n 𝒜 v g x)) := by
-  refine h.rep.twist_of_forall_mem P.setting.hG hn P.βd_pos.le P.βd_lt_one.le h.antitone h.subset
+  refine h.rep.twist_of_forall_mem P.setting.hG hn P.βd_pos.le P.βd_lt_one.le h.subset
     (fun x _ ↦ h.rotationTwist_mem_lieC hL x) rfl fun i hi x hx ↦ ?_
   by_cases hx' : x ∈ C.nearPoints n Y 𝒜
   · obtain rfl : i = n := by

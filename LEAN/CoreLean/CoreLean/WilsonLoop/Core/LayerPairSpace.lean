@@ -36,6 +36,7 @@ Its pairs are those of the space `𝔘̃^c_j(X; α̃₀, α̃₁)` of Core `def:
 
 * `CoreLean.WilsonLoop.pairwiseDisjoint_layerOf`, `CoreLean.WilsonLoop.biUnion_layerOf`: for a
   decreasing sequence of domains the layers are disjoint and cover `X ∩ Ω_0`.
+* `CoreLean.WilsonLoop.exists_mem_layerOf` locates each site of `X ∩ Ω_i` in a layer `m ≥ i`.
 * `CoreLean.WilsonLoop.layerPairSpace_mono`: the spaces increase with the radii.
 * `CoreLean.WilsonLoop.IsLayerPairRep.isPairSpaceRep_of_subset`: on a set in `Ω_j` a representative
   of several scales is one of `def:pair-space` at the scale `j`, given the gauges on the boxes.
@@ -175,6 +176,21 @@ theorem pairwiseDisjoint_layerOf {Ω : ℕ → Finset (Site n)} (hΩ : Antitone 
   · exact key m m' h (Nat.lt_succ_iff.1 hm')
   · exact (key m' m h (Nat.lt_succ_iff.1 hm)).symm
 
+/-- **A site of `X ∩ Ω_i` lies in a layer `X_m` with `i ≤ m ≤ j`** (Core, `def:pair-space-layers`,
+`eq:layer-factor`), for any sequence of domains: `m` is the greatest index with `x ∈ Ω_m`. -/
+theorem exists_mem_layerOf {Ω : ℕ → Finset (Site n)} {X : Finset (Site n)} {i j : ℕ} (hij : i ≤ j)
+    {x : Site n} (hx : x ∈ X) (hxi : x ∈ Ω i) : ∃ m, i ≤ m ∧ m ≤ j ∧ x ∈ layerOf Ω j X m := by
+  set m := Nat.findGreatest (fun l ↦ x ∈ Ω l) j
+  have hm : m ≤ j := Nat.findGreatest_le _
+  have hxm : x ∈ Ω m := Nat.findGreatest_spec (P := fun l ↦ x ∈ Ω l) hij hxi
+  refine ⟨m, Nat.le_findGreatest hij hxi, hm, ?_⟩
+  rcases hm.lt_or_eq with h | h
+  · rw [layerOf_of_lt _ _ h]
+    exact mem_inter.2 ⟨hx, mem_sdiff.2 ⟨hxm,
+      Nat.findGreatest_is_greatest (Nat.lt_succ_self m) h⟩⟩
+  · rw [h, layerOf_self]
+    exact mem_inter.2 ⟨hx, h ▸ hxm⟩
+
 /-- **The layers of the indices `n ≤ j` cover `X ∩ Ω_0`** for a decreasing sequence of domains
 (Core, `def:pair-space-layers`; with the Core's `Ω₀ = 𝕋` they cover `X`). -/
 theorem biUnion_layerOf {Ω : ℕ → Finset (Site n)} (hΩ : Antitone Ω) (j : ℕ)
@@ -187,23 +203,8 @@ theorem biUnion_layerOf {Ω : ℕ → Finset (Site n)} (hΩ : Antitone Ω) (j : 
       (layerOf_subset_inter Ω X (Nat.lt_succ_iff.1 hm) hx)
   · intro hx
     obtain ⟨hxX, hx0⟩ := mem_inter.1 hx
-    by_cases hj : x ∈ Ω j
-    · exact ⟨j, Nat.lt_succ_self j, by simp [hxX, hj]⟩
-    · have hj0 : 0 < j := Nat.pos_of_ne_zero (by rintro rfl; exact hj hx0)
-      have hex : ∃ m, x ∉ Ω (m + 1) := ⟨j - 1, by rwa [Nat.sub_add_cancel hj0]⟩
-      classical
-      set m := Nat.find hex
-      have hmj : m < j := by
-        by_contra h
-        exact Nat.find_min hex (show j - 1 < m by omega) (by rwa [Nat.sub_add_cancel hj0])
-      have hxm : x ∈ Ω m := by
-        rcases Nat.eq_zero_or_pos m with h0 | hm0
-        · rwa [h0]
-        · have := Nat.find_min hex (show m - 1 < m by omega)
-          rwa [not_not, Nat.sub_add_cancel hm0] at this
-      exact ⟨m, by omega, by
-        rw [layerOf_of_lt Ω X hmj]
-        exact mem_inter.2 ⟨hxX, mem_sdiff.2 ⟨hxm, Nat.find_spec hex⟩⟩⟩
+    obtain ⟨m, -, hm, hxm⟩ := exists_mem_layerOf j.zero_le hxX hx0
+    exact ⟨m, Nat.lt_succ_iff.2 hm, hxm⟩
 
 /-! ### The cubes of the classes -/
 

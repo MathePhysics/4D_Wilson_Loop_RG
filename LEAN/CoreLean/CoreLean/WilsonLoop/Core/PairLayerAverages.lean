@@ -165,7 +165,7 @@ theorem DomainSeq.plaqDev_le_of_forall_mem_layerOf {β : ℕ → ℝ} (hα₀ : 
   rintro ⟨x, μ, ν⟩ hp
   obtain ⟨hlt, hp⟩ := mem_plaquettesIn.1 hp
   have hx := mem_inter.1 (hp (mem_plaqCorners_self x μ ν))
-  obtain ⟨m, him, hmn, hxm⟩ := D.exists_mem_layerOf hi hx.1 hx.2
+  obtain ⟨m, him, hmn, hxm⟩ := exists_mem_layerOf hi hx.1 hx.2
   have h₀ := C.spacing_pos 0
   have h₁ := C.spacing_pos i
   have h₂ := C.spacing_monotone him
@@ -261,7 +261,7 @@ are at most `τ`, then `a_i‖A'‖ ≤ τ` on the bonds in `X` with the first e
 theorem form_le_of_mem_Ω (h : IsLayerPairRep C G βd Br D.Ω n bd q U A' F) {τ : ℝ}
     (hτ : ∀ m ≤ n, bd.form m ≤ τ) {i : ℕ} (hi : i ≤ n) {b : Fin 4 × Site C.size}
     (hb : b ∈ bondsIn X) (hbΩ : b.2 ∈ D.Ω i) : C.spacing i * ‖A' b.1 b.2‖ ≤ τ := by
-  obtain ⟨m, him, hmn, hxm⟩ := D.exists_mem_layerOf hi (mem_bondsIn.1 hb).1 hbΩ
+  obtain ⟨m, him, hmn, hxm⟩ := exists_mem_layerOf hi (mem_bondsIn.1 hb).1 hbΩ
   exact (mul_le_mul_of_nonneg_right (C.spacing_monotone him) (norm_nonneg _)).trans
     ((h.form_le m hmn b hb hxm).trans (hτ m hmn))
 
