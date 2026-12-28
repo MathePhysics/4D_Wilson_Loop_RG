@@ -3,6 +3,7 @@ module
 public import CoreLean.SS3
 public import CoreLean.WilsonLoop.Core.BondsInEmpty
 public import CoreLean.WilsonLoop.Core.MovedPairs
+public import CoreLean.WilsonLoop.Core.ProductLipschitz
 
 /-!
 # The configuration of a moved pair — `prop:space-stability`(i), the first entry
@@ -84,24 +85,26 @@ theorem movedForm_apply (a : ℝ) (A A' : Form1 N n) (μ : Fin 4) (x : Site n) :
     movedForm a A A' μ x = (a : ℂ)⁻¹ • psi ((a : ℂ) • A μ x) ((a : ℂ) • A' μ x) :=
   rfl
 
+/-- **The quadratic error in the form of a product** (Core, `eq:product-lipschitz` at
+`(0, 0)`), with the radius `1/8` and the constant `64` of `lem:product`. -/
+theorem norm_movedForm_sub_sub_le_sharp {a : ℝ} (ha : 0 < a) (A A' : Form1 N n)
+    {μ : Fin 4} {x : Site n} (hA : a * ‖A μ x‖ ≤ 1 / 8) (hA' : a * ‖A' μ x‖ ≤ 1 / 8) :
+    ‖movedForm a A A' μ x - A' μ x - A μ x‖ ≤ 64 * a * ‖A' μ x‖ * ‖A μ x‖ := by
+  have h₀ : a * ‖(0 : Mat)‖ ≤ 1 / 8 := by simp
+  have h := norm_inv_smul_psi_sub_sub_sub_le ha h₀ h₀ hA hA'
+  rw [sub_right_comm, movedForm_apply, mul_assoc (64 * a)]
+  simpa only [smul_zero, psi_zero_left (show ‖(0 : Mat)‖ < 1 / 4 by norm_num), sub_zero,
+    norm_zero, zero_mul, add_zero] using h
+
 /-- **`lem:product` for the form of the product**: `‖𝔷' - A' - 𝐀‖ ≤ 256 a ‖A'‖‖𝐀‖` at a bond
-where `a‖𝐀‖, a‖A'‖ ≤ 1/32` (`SpaceStability.complex_part`, `eq:product-lipschitz`). -/
+where `a‖𝐀‖, a‖A'‖ ≤ 1/32` (`norm_movedForm_sub_sub_le_sharp`, `eq:product-lipschitz`). -/
 theorem norm_movedForm_sub_sub_le {a : ℝ} (ha : 0 < a) (A A' : Form1 N n) {μ : Fin 4} {x : Site n}
     (hA : a * ‖A μ x‖ ≤ 1 / 32) (hA' : a * ‖A' μ x‖ ≤ 1 / 32) :
     ‖movedForm a A A' μ x - A' μ x - A μ x‖ ≤ 256 * a * ‖A' μ x‖ * ‖A μ x‖ := by
-  have ha' : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
-  have nsm (M : Mat) : ‖(a : ℂ) • M‖ = a * ‖M‖ := by
-    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg ha.le]
-  have h := SpaceStability.complex_part (X := (a : ℂ) • A μ x) (Y := (a : ℂ) • A' μ x)
-    (by rw [nsm]; exact hA) (by rw [nsm]; exact hA')
-  have e : movedForm a A A' μ x - A' μ x - A μ x =
-      (a : ℂ)⁻¹ • (psi ((a : ℂ) • A μ x) ((a : ℂ) • A' μ x) - (a : ℂ) • A' μ x -
-        (a : ℂ) • A μ x) := by
-    rw [movedForm_apply, smul_sub, smul_sub, smul_smul, smul_smul, inv_mul_cancel₀ ha', one_smul,
-      one_smul]
-  rw [e, norm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg ha.le, inv_mul_le_iff₀ ha]
-  rw [nsm, nsm] at h
-  linarith
+  refine (norm_movedForm_sub_sub_le_sharp ha A A' (hA.trans (by norm_num))
+    (hA'.trans (by norm_num))).trans ?_
+  gcongr
+  norm_num
 
 /-- **The moved configuration at a real spacing is upstream's moved configuration**:
 `e^{ia𝐀}U` (`expMul`) is `MovedPlaquette.move U 𝐀 a` of `cor:moved-plaquette`. -/
