@@ -224,13 +224,13 @@ include hc hρS hρ
 
 /-- **The law of the old fields and of the new values on the boxes, for the integrals of the
 construction** (Core, `lem:stage-coordinates`, `thm:r-operation`(v)): over the fields of the new
-term and the coordinates, with the density of the integrals, it is the product of the laws of the
-boxes and of the measure of `τ_t` on a set `A` of old fields, off which the integrand of `eq:r-term`
-vanishes. -/
+term and the coordinates, with the density of the law of the old fields (`lawDensity`), it is the
+product of the laws of the boxes and of the measure of `τ_t` on a set `A` of old fields, off which
+the integrand of `eq:r-term` vanishes. -/
 theorem IsConstruction.exists_map_restrict_oldPoint :
     ∃ A : Set t.Field,
       (((f.rRefMeasure P hL ρ r).prod (D.coordMeasure ρ)).withDensity fun p ↦
-        (D.density (D.rBlock p.1) p.2 : ℝ≥0∞)).map
+        (D.lawDensity p.1 p.2 : ℝ≥0∞)).map
           (fun p ↦ (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2)) =
         (Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b).prod (t.measure.restrict A) ∧
       ∀ x ∉ A, t.integrand x *
@@ -261,17 +261,18 @@ theorem IsConstruction.glue_restrict_toBlock_oldPoint {y : f.RSpace P hL ρ} {β
         hb (Label.RChoice.mem_treatedBoxBonds.2 ⟨X, hX, hbX⟩))
 
 /-- The integrand of `eq:r-term` over a field of the new term and coordinates, in the new field. -/
-theorem IsConstruction.density_smul_boxIntegrand (y : f.RSpace P hL ρ) (β : D.RCoord ρ) :
-    D.density (D.rBlock y) β • t.boxIntegrand P hL 𝔫 r s ρ g
+theorem IsConstruction.lawDensity_smul_boxIntegrand (y : f.RSpace P hL ρ) (β : D.RCoord ρ) :
+    D.lawDensity y β • t.boxIntegrand P hL 𝔫 r s ρ g
         (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock y), D.oldPoint y β) =
       (t.integrand (D.oldPoint y β) *
         ((t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests (D.rBlock y) *
           t.label.rBoxDensity P 𝔫 r s ρ.treated (D.rBlock y) *
             t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated (D.oldPoint y β) *
-              D.density (D.rBlock y) β : ℝ) : ℂ)) • g (D.rBlock y) := by
-  by_cases hβ : D.density (D.rBlock y) β = 0
+              D.lawDensity y β : ℝ) : ℂ)) • g (D.rBlock y) := by
+  by_cases hβ : D.lawDensity y β = 0
   · simp [hβ]
-  simp only [CoreTerm.boxIntegrand, hc.glue_restrict_toBlock_oldPoint hρS hρ hβ]
+  simp only [CoreTerm.boxIntegrand, hc.glue_restrict_toBlock_oldPoint hρS hρ
+    (D.density_ne_zero_of_lawDensity_ne_zero hβ)]
   rw [NNReal.smul_def, ← Complex.coe_smul, smul_smul, smul_smul]
   congr 1
   push_cast
@@ -282,25 +283,25 @@ variable (hS : t.IsIntegratedOutSetting P S 𝔫 r s c)
 include hS
 
 /-- The integrand of `eq:r-term` over the fields of the new term and the coordinates, with the
-density of the integrals, is integrable. -/
-theorem IsConstruction.integrable_density_smul_boxIntegrand (hg : StronglyMeasurable g)
+density of the law of the old fields, is integrable. -/
+theorem IsConstruction.integrable_lawDensity_smul_boxIntegrand (hg : StronglyMeasurable g)
     (hgk : ∃ k, ∀ W, ‖g W‖ ≤ k) :
-    Integrable (fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.density (D.rBlock p.1) p.2 •
+    Integrable (fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.lawDensity p.1 p.2 •
         t.boxIntegrand P hL 𝔫 r s ρ g
           (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2))
       ((f.rRefMeasure P hL ρ r).prod (D.coordMeasure ρ)) := by
   obtain ⟨A, hA, -⟩ := hc.exists_map_restrict_oldPoint (r := r) hρS hρ
   have hi := hA ▸ (hS.integrable_boxIntegrand (hL := hL) hρS hρ hg hgk).mono_measure
     (Measure.prod_mono le_rfl (Measure.restrict_le_self (s := A)))
-  exact (integrable_withDensity_iff_integrable_smul (D.measurable_density_rBlock hL ρ)).1
+  exact (integrable_withDensity_iff_integrable_smul (D.measurable_lawDensity hL ρ)).1
     ((integrable_map_measure hi.1 (D.measurable_restrict_oldPoint hL ρ).aemeasurable).1 hi)
 
 /-- The integral of the integrand of `eq:r-term` over the fields of the new term and the
-coordinates, with the density of the integrals, is that over the old fields and the laws of the
-boxes. -/
-theorem IsConstruction.integral_density_smul_boxIntegrand (hg : StronglyMeasurable g)
+coordinates, with the density of the law of the old fields, is that over the old fields and the
+laws of the boxes. -/
+theorem IsConstruction.integral_lawDensity_smul_boxIntegrand (hg : StronglyMeasurable g)
     (hgk : ∃ k, ∀ W, ‖g W‖ ≤ k) :
-    ∫ p, D.density (D.rBlock p.1) p.2 • t.boxIntegrand P hL 𝔫 r s ρ g
+    ∫ p, D.lawDensity p.1 p.2 • t.boxIntegrand P hL 𝔫 r s ρ g
         (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2)
           ∂(f.rRefMeasure P hL ρ r).prod (D.coordMeasure ρ) =
       ∫ x, (t.integrand x * (t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated x : ℂ)) •
@@ -310,7 +311,7 @@ theorem IsConstruction.integral_density_smul_boxIntegrand (hg : StronglyMeasurab
   obtain ⟨A, hA, hA₀⟩ := hc.exists_map_restrict_oldPoint (r := r) hρS hρ
   have hi := (hS.integrable_boxIntegrand (hL := hL) hρS hρ hg hgk).mono_measure
     (Measure.prod_mono le_rfl (Measure.restrict_le_self (s := A)))
-  rw [← integral_withDensity_eq_integral_smul (D.measurable_density_rBlock hL ρ),
+  rw [← integral_withDensity_eq_integral_smul (D.measurable_lawDensity hL ρ),
     ← integral_map (D.measurable_restrict_oldPoint hL ρ).aemeasurable (hA ▸ hi).1, hA,
     integral_prod_symm _ hi]
   simp only [hS.integral_boxIntegrand hρS hρ hg]
@@ -320,7 +321,7 @@ theorem IsConstruction.integral_density_smul_boxIntegrand (hg : StronglyMeasurab
 integrals of the construction, if the old one is. -/
 theorem IsConstruction.integrable_rIntegrand :
     Integrable (D.rIntegrand hL 𝔫 r s t.integrand) (D.rMeasure hL 𝔫 r s ρ) := by
-  have h := (hc.integrable_density_smul_boxIntegrand (g := fun _ ↦ (1 : ℂ)) hρS hρ hS
+  have h := (hc.integrable_lawDensity_smul_boxIntegrand (g := fun _ ↦ (1 : ℂ)) hρS hρ hS
     stronglyMeasurable_const ⟨1, fun _ ↦ norm_one.le⟩).integral_prod_left
   rw [rMeasure_eq_withDensity, integrable_withDensity_iff_integrable_smul
     measurable_prod_fieldDensity]
@@ -329,7 +330,7 @@ theorem IsConstruction.integrable_rIntegrand :
     (fun Y hY ↦ hS.isBoxWeightMeasurable_of_mem hρS hρ Y (mem_sdiff.1 hY).1)
     hS.freshTest_ne_zero fun _ h ↦ h).mono fun y hy ↦ ?_)
   refine Eq.trans (integral_congr_ae (.of_forall fun β ↦ ?_)) hy.symm
-  exact (hc.density_smul_boxIntegrand hρS hρ y β).trans (mul_one _)
+  exact (hc.lawDensity_smul_boxIntegrand hρS hρ y β).trans (mul_one _)
 
 /-- **The integrals of a function of the new field `V_n` against the new term** (Core,
 `lem:r-term`, `eq:r-term`, `lem:box-slice`, `thm:r-operation`(i), (v)), for the integrals of the
@@ -344,15 +345,15 @@ theorem IsConstruction.integral_rIntegrand_smul_comp_rBlock (hg : StronglyMeasur
           ∂t.label.boxResampleKernelProd P 𝔫 r s ρ.treated ρ.first hρ (t.toBlock x)
         ∂t.measure := by
   by_cases hE : CompleteSpace E
-  · rw [← hc.integral_density_smul_boxIntegrand hρS hρ hS hg hgk,
-      integral_prod _ (hc.integrable_density_smul_boxIntegrand hρS hρ hS hg hgk),
+  · rw [← hc.integral_lawDensity_smul_boxIntegrand hρS hρ hS hg hgk,
+      integral_prod _ (hc.integrable_lawDensity_smul_boxIntegrand hρS hρ hS hg hgk),
       integral_rIntegrand_smul hS.toHistoryTests_eq hρ hS.hasStageField (hc.isOverSlab_first hρS hρ)
         (fun Y hY ↦ hS.isBoxWeightMeasurable_of_mem hρS hρ Y (mem_sdiff.1 hY).1)
         hS.freshTest_ne_zero fun _ h ↦ h]
     refine integral_congr_ae (.of_forall fun y ↦ ?_)
     dsimp only
     rw [← integral_smul_const]
-    exact integral_congr_ae (.of_forall fun β ↦ (hc.density_smul_boxIntegrand hρS hρ y β).symm)
+    exact integral_congr_ae (.of_forall fun β ↦ (hc.lawDensity_smul_boxIntegrand hρS hρ y β).symm)
   · simp [integral_of_not_completeSpace hE]
 
 /-- **The part of `𝐑` with the first class integrated out has the integrals of the part** (Core,
@@ -390,7 +391,7 @@ theorem IsConstruction.ae_integrable_mul_rWeight :
     ∀ᵐ y ∂D.rMeasure hL 𝔫 r s ρ, Integrable
       (fun β ↦ t.integrand (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ))
         (D.coordMeasure ρ) := by
-  have h := (hc.integrable_density_smul_boxIntegrand (g := fun _ ↦ (1 : ℂ)) hρS hρ hS
+  have h := (hc.integrable_lawDensity_smul_boxIntegrand (g := fun _ ↦ (1 : ℂ)) hρS hρ hS
     stronglyMeasurable_const ⟨1, fun _ ↦ norm_one.le⟩).prod_right_ae
   rw [rMeasure_eq_withDensity, ae_withDensity_iff measurable_prod_fieldDensity.coe_nnreal_ennreal]
   filter_upwards [h, ae_forall_prod_fieldDensity_mul hS.toHistoryTests_eq hρ hS.hasStageField
@@ -398,7 +399,7 @@ theorem IsConstruction.ae_integrable_mul_rWeight :
     (fun Y hY ↦ hS.isBoxWeightMeasurable_of_mem hρS hρ Y (mem_sdiff.1 hY).1)
     hS.freshTest_ne_zero fun _ h ↦ h] with y h₁ h₂ hκ
   refine (integrable_const_mul_iff (IsUnit.mk0 _ ?_) _).1 (h₁.congr (.of_forall fun β ↦
-    ((hc.density_smul_boxIntegrand hρS hρ y β).trans (mul_one _)).trans (h₂ β).symm))
+    ((hc.lawDensity_smul_boxIntegrand hρS hρ y β).trans (mul_one _)).trans (h₂ β).symm))
   exact Complex.ofReal_ne_zero.2 (NNReal.coe_ne_zero.2 (ENNReal.coe_ne_zero.1 hκ))
 
 /-- **At almost every new field the new integrand times the carried factor is the integral over the

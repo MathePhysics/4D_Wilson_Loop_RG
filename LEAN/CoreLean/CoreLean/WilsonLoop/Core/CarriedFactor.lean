@@ -118,6 +118,14 @@ theorem IsStepGaugeInvariant.mulIntegrand (hf : f.IsStepGaugeInvariant c hk)
   have h := hφ.1.comp₂ hφ.2 (· * ·)
   rwa [← funext (f.fibreReducedIntegrand_mulIntegrand W hW c φ)] at h
 
+variable (f) in
+/-- **The reduced integrand at fixed fields of the components is nonnegative** for a positive term:
+the densities of the components are, and so is `Φ` (`CoreTerm.reducedIntegrand_nonneg`). -/
+theorem fibreReducedIntegrand_nonneg (ht : t.IsPositive) (φ : f.Fields)
+    (V : GField G (C.cellNum n)) : 0 ≤ f.fibreReducedIntegrand c φ V := by
+  rw [fibreReducedIntegrand, NNReal.smul_def]
+  exact smul_nonneg NNReal.zero_le_coe (CoreTerm.reducedIntegrand_nonneg ht _)
+
 end DensityTerm.ComponentForm
 
 /-! ### The step of a term with a factor -/
@@ -154,10 +162,9 @@ theorem StepFactorHyp.norm_newStepIntegrandMul_le (h : t.StepFactorHyp c T)
       exact (integrand_newStepTerm t c f T hT Ω R t' Λ y).trans
         (ite_eq_left (h.measurable hT Ω R Λ))
     rw [e]
-    obtain ⟨M, hM⟩ := h.bounded
     exact StepIdentitySetting.norm_stepTermIntegrand_mul_le h.ϑ_le
-      (fun _ ↦ reducedIntegrand_nonneg ht _) (f.measurable_fibreReducedIntegrand_right c _)
-      ⟨M, fun _ ↦ hM _⟩ fun _ ↦ hWb _
+      (f.fibreReducedIntegrand_nonneg ht _) (f.measurable_fibreReducedIntegrand_right c _)
+      (f.exists_norm_fibreReducedIntegrand_le h.bounded _) fun _ ↦ hWb _
   · rw [norm_zero]
     exact mul_nonneg hB (norm_nonneg _)
 

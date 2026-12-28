@@ -90,13 +90,14 @@ theorem isBoxTested_rBlock (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
 (Core, `def:r-operation`, `lem:box-tests`, `thm:r-operation`(v), `def:density`(iv)), for a term
 dominated by the tests of a fresh density, a choice which treats small and old components, stages
 reading the tests of the constants, a bound `k` of the densities of the boxes of the first class at
-the fields of `prop:box-denominator`, and a bound `m` of the masses of the integrals over the first
-class. -/
+the fields of `prop:box-denominator`, and a bound `m` of the integrals of the density of the law of
+the old fields (`lawDensity`: the masses of the integrals over the first class against the measure
+of `τ_t`, `lintegral_lawDensity_le`). -/
 theorem isBigO_integrand_rCoreTerm (h : t.HasFreshTests c P.toOperationParams)
     (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hρ : ρ.TreatsSmallOld P.toOperationParams)
     (ht : t.HasStageField P 𝔫) (hD : ∀ X : ρ.first, (D.firstIntegral X.2).IsOverSlab)
     (hk : t.label.HasBoxDensityBound P 𝔫 r s ρ.first k) {m : ℝ≥0}
-    (hm : ∀ X : ρ.first, ∀ W, (D.firstIntegral X.2).mass W ≤ m) :
+    (hm : ∀ y : f.RSpace P hL ρ, ∫⁻ β, D.lawDensity y β ∂D.coordMeasure ρ ≤ m) :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).integrand =O[⊤]
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c := by
   obtain ⟨M, hM₀, hM⟩ := h.isBigO.exists_pos
@@ -104,7 +105,7 @@ theorem isBigO_integrand_rCoreTerm (h : t.HasFreshTests c P.toOperationParams)
   obtain ⟨B, hB⟩ := t.bddAbove_range_rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated
   set K := max k 0 ^ #ρ.first
   have hK : 0 ≤ K := pow_nonneg (le_max_right _ _) _
-  refine isBigO_top.2 ⟨M * B * K * m ^ #ρ.first,
+  refine isBigO_top.2 ⟨M * B * K * m,
     fun (y : f.RSpace P hL ρ) ↦ ?_⟩
   set χ := c.historyTests.labelTest (t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)) (D.rBlock y)
   have hχ : 0 ≤ χ := (c.historyTests.labelTest_mem_Icc _ _).1
@@ -113,7 +114,8 @@ theorem isBigO_integrand_rCoreTerm (h : t.HasFreshTests c P.toOperationParams)
     (hB ⟨_, rfl⟩)
   change ‖D.rIntegrand hL 𝔫 r s t.integrand y‖ ≤ _ * ‖χ‖
   rw [Real.norm_of_nonneg hχ, mul_right_comm]
-  refine D.norm_rIntegrand_le hm (fun β hβ ↦ ?_) (by positivity)
+  refine D.norm_rIntegrand_le (hm y) (fun β hβ ↦ ?_) (by positivity)
+  replace hβ := D.density_ne_zero_of_lawDensity_ne_zero hβ
   set x := D.oldPoint y β
   have hrhs : 0 ≤ M * B * K * χ := by positivity
   by_cases hΦ : t.integrand x = 0
@@ -168,15 +170,19 @@ theorem IsConstruction.exists_forall_mass_le (hc : D.IsConstruction S hL 𝔫 s)
 
 /-- **The part of `𝐑` on a term of the construction is dominated by its test function** (Core,
 `thm:r-operation`(v), `lem:box-tests`, `def:density`(iv)): `isBigO_integrand_rCoreTerm` for the
-integrals of the construction. -/
+integrals of the construction, for a term whose densities `weightAt` are bounded
+(`ComponentForm.HasBoundedWeight`, not a clause of the Core). -/
 theorem IsConstruction.isBigO_integrand_rCoreTerm (hc : D.IsConstruction S hL 𝔫 s)
     (hρS : ρ.treated ⊆ S) (h : t.HasFreshTests c P.toOperationParams)
     (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hρ : ρ.TreatsSmallOld P.toOperationParams)
-    (ht : t.HasStageField P 𝔫) (hk : t.label.HasBoxDensityBound P 𝔫 r s ρ.first k) :
+    (ht : t.HasStageField P 𝔫) (hk : t.label.HasBoxDensityBound P 𝔫 r s ρ.first k)
+    (hw : f.HasBoundedWeight) :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).integrand =O[⊤]
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c :=
   let ⟨_, hm⟩ := hc.exists_forall_mass_le hρS hρ
-  D.isBigO_integrand_rCoreTerm h h𝔫 hρ ht (hc.isOverSlab_first hρS hρ) hk hm
+  let ⟨_, hw⟩ := hw
+  D.isBigO_integrand_rCoreTerm h h𝔫 hρ ht (hc.isOverSlab_first hρS hρ) hk
+    (D.lintegral_lawDensity_le hw hm)
 
 /-- **The part of `𝐑` on a term of the construction lives on its history set, where its test
 function does not vanish**: `hasHistorySupport_rCoreTerm` for the integrals of the construction. -/
@@ -212,7 +218,7 @@ theorem IsConstruction.ae_history_rCoreTerm (hc : D.IsConstruction S hL 𝔫 s)
       (hL := hL) (r := r) hρ X.2).mono_left (D.rMeasure_absolutelyContinuous hL 𝔫 r s ρ) |>.ae
         (hc.mass_ne_zero ρ hρ hρS ⟨X, ρ.first_subset_largeComponents X.2⟩ X.2)
     filter_upwards [ae_all_iff.2 h, hw] with y hy hyw hχ
-    exact lintegral_density_mul_weightAt_ne_zero (fun X ↦ hy X _ rfl (by rwa [h𝔫])) (hyw hχ)
+    exact lintegral_lawDensity_ne_zero (fun X ↦ hy X _ rfl (by rwa [h𝔫])) (hyw hχ)
 
 end DensityTerm.ComponentForm.ROperationData
 

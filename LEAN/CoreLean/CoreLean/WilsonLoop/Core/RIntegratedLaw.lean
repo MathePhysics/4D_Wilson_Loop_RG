@@ -27,6 +27,8 @@ the integrals of `thm:r-operation`(v) add: the boxes are treated by `lem:box-sli
   a field.
 * `DensityTerm.ComponentForm.firstSplit`: the fields of `τ_t`, split into those near the components
   of the first class and the rest.
+* `DensityTerm.ComponentForm.ROperationData.lawDensity`: the density of the integrals over the
+  first class times `weightAt` at the old field, the density of the law of the old fields.
 
 ## Main statements
 
@@ -256,6 +258,16 @@ theorem weightAt_split_symm (p : (t.haarBonds → G.carrier) × f.Fields) :
     f.weightAt (f.split.symm p) = f.totalWeight p.2 (GField.glue t.haarBonds p.1 (f.rest p.2)) := by
   rw [weightAt, f.toBlock_eq, MeasurableEquiv.apply_symm_apply]
 
+variable (f) in
+/-- **One number bounds the density of the measure of a term**: `weightAt ≤ w` at every field.  This
+is not a clause of the Core, which bounds the density `w_X(V_n, φ_X)` of a component at fixed fields
+`φ_X` only (`def:density`(iv) and the remark after it, `ComponentForm.weight_bounded`); it is what
+the pointwise bound of a new integrand of `𝐑` asks of a term whose fields of the first class the
+operation integrates out, when the densities of all its components are in the integrand
+(`ROperationData.lintegral_lawDensity_le`). -/
+def HasBoundedWeight : Prop :=
+  ∃ w : ℝ≥0, ∀ x, f.weightAt x ≤ w
+
 variable (f ρ P hL) in
 /-- **The fields of `τ_t`, split along the first class**: the old fields near each component of the
 first class (`nearFields`), and the rest, the Haar distributed field on the far bonds and the fields
@@ -355,6 +367,24 @@ theorem measurable_restrict_oldPoint : Measurable fun p : f.RSpace P hL ρ × D.
   (((GField.measurable_restrict _).comp (D.measurable_rBlock hL ρ)).comp measurable_fst).prodMk
     (D.measurable_oldPoint hL ρ)
 
+/-- **The density of the law of the old fields over the fields of the new term** (Core,
+`thm:r-operation`(v), `eq:stage-jacobian`, `def:density`(iv)): the density of the integrals over the
+first class (the product of the Jacobians) at the new field `V_n` times the density `weightAt` of
+the measure of `τ_t` at the old field. -/
+def lawDensity (y : f.RSpace P hL ρ) (β : D.RCoord ρ) : ℝ≥0 :=
+  D.density (D.rBlock y) β * f.weightAt (D.oldPoint y β)
+
+variable (hL ρ) in
+@[fun_prop]
+theorem measurable_lawDensity :
+    Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.lawDensity p.1 p.2 :=
+  (D.measurable_density_rBlock hL ρ).mul (f.measurable_weightAt.comp (D.measurable_oldPoint hL ρ))
+
+/-- Where the density of the law does not vanish, neither does that of the integrals. -/
+theorem density_ne_zero_of_lawDensity_ne_zero {y : f.RSpace P hL ρ} {β : D.RCoord ρ}
+    (h : D.lawDensity y β ≠ 0) : D.density (D.rBlock y) β ≠ 0 :=
+  left_ne_zero_of_mul h
+
 /-- **The law of the old fields and of the new field on the boxes, over the fields of the new term**
 (Core, `thm:r-operation`(v), with `eq:stage-jacobian` and `def:density`(iv)), for a choice which
 treats small and old components: if the integral over the old fields of every component `X` of the
@@ -368,7 +398,7 @@ theorem map_restrict_oldPoint (hρ : ρ.TreatsSmallOld P.toOperationParams)
     {S : ∀ X : ρ.first, Set (f.NearFields P X)}
     (hS : ∀ X : ρ.first, (D.firstIntegral X.2).IsChangeOfVariables (S X)) :
     (((f.rRefMeasure P hL ρ r).prod (D.coordMeasure ρ)).withDensity fun p ↦
-        (D.density (D.rBlock p.1) p.2 : ℝ≥0∞) * f.weightAt (D.oldPoint p.1 p.2)).map
+        (D.lawDensity p.1 p.2 : ℝ≥0∞)).map
           (fun p ↦ (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2)) =
       (Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b).prod (t.measure.restrict
         {x | ∀ X : ρ.first, f.nearFields P ⟨X, ρ.first_subset_largeComponents X.2⟩ x ∈ S X}) := by
@@ -402,12 +432,13 @@ theorem map_restrict_oldPoint (hρ : ρ.TreatsSmallOld P.toOperationParams)
       hw.comp measurable_snd
     have h' := (h.withDensity (D.measurable_density_rBlock hL ρ).coe_nnreal_ennreal.aemeasurable
       he.aemeasurable).congr_density
-        (d' := fun p ↦ (D.density (D.rBlock p.1) p.2 : ℝ≥0∞) * f.weightAt (D.oldPoint p.1 p.2))
+        (d' := fun p ↦ (D.lawDensity p.1 p.2 : ℝ≥0∞))
         (.of_forall fun p ↦ ?_)
     swap
     · change _ * (f.weightAt ((f.firstSplit P hL ρ hρ).symm
         (f.firstSplit P hL ρ hρ (D.oldPoint p.1 p.2))) : ℝ≥0∞) = _
       rw [MeasurableEquiv.symm_apply_apply]
+      exact (ENNReal.coe_mul ..).symm
     refine ((MeasurableEquiv.refl _).prodCongr
       (f.firstSplit P hL ρ hρ)).map_measurableEquiv_injective ?_
     have hset : {x | ∀ X : ρ.first,
@@ -437,7 +468,7 @@ theorem map_oldPoint (hρ : ρ.TreatsSmallOld P.toOperationParams)
     {S : ∀ X : ρ.first, Set (f.NearFields P X)}
     (hS : ∀ X : ρ.first, (D.firstIntegral X.2).IsChangeOfVariables (S X)) :
     (((f.rRefMeasure P hL ρ r).prod (D.coordMeasure ρ)).withDensity fun p ↦
-        (D.density (D.rBlock p.1) p.2 : ℝ≥0∞) * f.weightAt (D.oldPoint p.1 p.2)).map
+        (D.lawDensity p.1 p.2 : ℝ≥0∞)).map
           (fun p ↦ D.oldPoint p.1 p.2) =
       t.measure.restrict
         {x | ∀ X : ρ.first, f.nearFields P ⟨X, ρ.first_subset_largeComponents X.2⟩ x ∈ S X} := by
@@ -453,21 +484,17 @@ theorem ae_ae_oldPoint (hρ : ρ.TreatsSmallOld P.toOperationParams)
     (hD : ∀ X : ρ.first, ∃ S, (D.firstIntegral X.2).IsChangeOfVariables S) {p : t.Field → Prop}
     (hp : ∀ᵐ x ∂t.measure, p x) :
     ∀ᵐ y ∂f.rRefMeasure P hL ρ r, ∀ᵐ β ∂D.coordMeasure ρ,
-      D.density (D.rBlock y) β ≠ 0 → f.weightAt (D.oldPoint y β) ≠ 0 → p (D.oldPoint y β) := by
+      D.lawDensity y β ≠ 0 → p (D.oldPoint y β) := by
   choose S hS using hD
-  have hm : Measurable fun q : f.RSpace P hL ρ × D.RCoord ρ ↦
-      (D.density (D.rBlock q.1) q.2 : ℝ≥0∞) * f.weightAt (D.oldPoint q.1 q.2) :=
-    (D.measurable_density_rBlock hL ρ).coe_nnreal_ennreal.mul
-      ((f.measurable_weightAt.comp (D.measurable_oldPoint hL ρ)).coe_nnreal_ennreal)
+  have hm := (D.measurable_lawDensity hL ρ).coe_nnreal_ennreal
   have h₁ : ∀ᵐ x ∂(((f.rRefMeasure P hL ρ r).prod (D.coordMeasure ρ)).withDensity fun q ↦
-      (D.density (D.rBlock q.1) q.2 : ℝ≥0∞) * f.weightAt (D.oldPoint q.1 q.2)).map
+      (D.lawDensity q.1 q.2 : ℝ≥0∞)).map
         (fun q ↦ D.oldPoint q.1 q.2), p x := by
     rw [D.map_oldPoint hρ hS]
     exact ae_restrict_of_ae hp
   have h₂ := Measure.ae_ae_of_ae_prod ((ae_withDensity_iff hm).1
     (ae_of_ae_map (D.measurable_oldPoint hL ρ).aemeasurable h₁))
-  refine h₂.mono fun y hy ↦ hy.mono fun β hβ hd hw ↦ hβ ?_
-  exact mul_ne_zero (ENNReal.coe_ne_zero.2 hd) (ENNReal.coe_ne_zero.2 hw)
+  exact h₂.mono fun y hy ↦ hy.mono fun β hβ hd ↦ hβ (ENNReal.coe_ne_zero.2 hd)
 
 /-- **The new field `V_n` on the bonds of a component of the first class off its box** has a law
 which is absolutely continuous with respect to the Haar measure. -/

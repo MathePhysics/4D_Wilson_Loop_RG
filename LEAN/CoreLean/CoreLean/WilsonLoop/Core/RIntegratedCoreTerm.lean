@@ -353,7 +353,7 @@ theorem hasHistorySupport_rCoreTerm (h : t.HasHistorySupport c)
         D.density (D.rBlock y) β ≠ 0 := by
     obtain ⟨h₁, h₂⟩ := mul_ne_zero_iff.1 hβ
     obtain ⟨h₂, h₃⟩ := mul_ne_zero_iff.1 (Complex.ofReal_ne_zero.1 h₂)
-    exact ⟨h₁, h₂, NNReal.coe_ne_zero.1 h₃⟩
+    exact ⟨h₁, h₂, D.density_ne_zero_of_lawDensity_ne_zero (NNReal.coe_ne_zero.1 h₃)⟩
   obtain ⟨β, hβ⟩ := nonempty_of_measure_ne_zero hm
   obtain ⟨h₁, h₂, h₃⟩ := key hβ
   have h₂' := left_ne_zero_of_mul (left_ne_zero_of_mul h₂)
@@ -385,18 +385,14 @@ omit [NeZero N] in
 the new term at which the masses of the integrals do not vanish, if the density `weightAt` of the
 measure of `τ_t` does not vanish at almost every old field over it at which the density of the
 integrals does not. -/
-theorem lintegral_density_mul_weightAt_ne_zero {y : f.RSpace P hL ρ}
+theorem lintegral_lawDensity_ne_zero {y : f.RSpace P hL ρ}
     (hm : ∀ X : ρ.first,
       (D.firstIntegral X.2).mass (GField.restrict (t.label.offBoxBonds P X) (D.rBlock y)) ≠ 0)
     (hw : ∀ᵐ β ∂D.coordMeasure ρ,
       D.density (D.rBlock y) β ≠ 0 → f.weightAt (D.oldPoint y β) ≠ 0) :
-    ∫⁻ β, D.density (D.rBlock y) β * f.weightAt (D.oldPoint y β) ∂D.coordMeasure ρ ≠ 0 := by
-  have hd : Measurable fun β : D.RCoord ρ ↦ (D.density (D.rBlock y) β : ℝ≥0∞) :=
-    (D.measurable_density ρ).comp measurable_prodMk_left |>.coe_nnreal_ennreal
-  have hdw : Measurable fun β : D.RCoord ρ ↦
-      (D.density (D.rBlock y) β : ℝ≥0∞) * f.weightAt (D.oldPoint y β) :=
-    hd.mul ((f.measurable_weightAt.comp
-      ((D.measurable_oldPoint hL ρ).comp measurable_prodMk_left)).coe_nnreal_ennreal)
+    ∫⁻ β, D.lawDensity y β ∂D.coordMeasure ρ ≠ 0 := by
+  have hdw : Measurable fun β : D.RCoord ρ ↦ (D.lawDensity y β : ℝ≥0∞) :=
+    ((D.measurable_lawDensity hL ρ).comp (measurable_prodMk_left (x := y))).coe_nnreal_ennreal
   have hpos : ∫⁻ β, D.density (D.rBlock y) β ∂D.coordMeasure ρ ≠ 0 := by
     rw [lintegral_density]
     exact prod_ne_zero_iff.2 fun X _ ↦ hm X
@@ -404,7 +400,8 @@ theorem lintegral_density_mul_weightAt_ne_zero {y : f.RSpace P hL ρ}
   refine hpos (lintegral_eq_zero_of_ae_eq_zero ?_)
   filter_upwards [(lintegral_eq_zero_iff hdw).1 h0, hw] with β hβ hβw
   by_contra hne
-  exact mul_ne_zero hne (ENNReal.coe_ne_zero.2 (hβw (ENNReal.coe_ne_zero.1 hne))) hβ
+  have hd := ENNReal.coe_ne_zero.1 hne
+  exact ENNReal.coe_ne_zero.2 (mul_ne_zero hd (hβw hd)) hβ
 
 /-- **Almost every field of the new term at which its test function does not vanish lies in its
 history set** (Core, `def:density`(iv), the last sentence, for the terms of `𝐑ϱ`), for a term `τ_t`
@@ -428,13 +425,12 @@ theorem ae_history_rCoreTerm (hρ : ρ.TreatsSmallOld P.toOperationParams)
     (hae : ∀ᵐ x ∂t.measure, t.testFunction c x ≠ 0 → x ∈ t.history)
     (hmass : ∀ᵐ y ∂(D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).measure,
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c y ≠ 0 →
-        ∫⁻ β, D.density (D.rBlock y) β * f.weightAt (D.oldPoint y β) ∂D.coordMeasure ρ ≠ 0) :
+        ∫⁻ β, D.lawDensity y β ∂D.coordMeasure ρ ≠ 0) :
     ∀ᵐ y ∂(D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).measure,
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c y ≠ 0 →
         y ∈ (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).history := by
   have hold : ∀ᵐ y ∂f.rRefMeasure P hL ρ r, ∀ᵐ β ∂D.coordMeasure ρ,
-      D.density (D.rBlock y) β ≠ 0 → f.weightAt (D.oldPoint y β) ≠ 0 →
-        t.testFunction c (D.oldPoint y β) ≠ 0 → D.oldPoint y β ∈ t.history :=
+      D.lawDensity y β ≠ 0 → t.testFunction c (D.oldPoint y β) ≠ 0 → D.oldPoint y β ∈ t.history :=
     D.ae_ae_oldPoint (p := fun x ↦ t.testFunction c x ≠ 0 → x ∈ t.history) hρ hD hae
   filter_upwards [hold.filter_mono (D.rMeasure_absolutelyContinuous hL 𝔫 r s ρ).ae_le,
     D.ae_relicIndicator_eq_one hL 𝔫 r s ρ, hmass] with (y : f.RSpace P hL ρ) hy hrelic hm hχ
@@ -443,12 +439,12 @@ theorem ae_history_rCoreTerm (hρ : ρ.TreatsSmallOld P.toOperationParams)
   have h0' : ∀ᵐ β ∂D.coordMeasure ρ, (y, β) ∉ D.rHistoryPairs hL c ρ := ae_iff.2 (by simpa using h0)
   filter_upwards [hy, h0'] with β hβ hβ0
   by_contra hne
-  obtain ⟨hd, hw⟩ := mul_ne_zero_iff.1 hne
-  replace hd : D.density (D.rBlock y) β ≠ 0 := ENNReal.coe_ne_zero.1 hd
+  have hl : D.lawDensity y β ≠ 0 := ENNReal.coe_ne_zero.1 hne
+  have hd := D.density_ne_zero_of_lawDensity_ne_zero hl
   have hχ' : t.testFunction c (D.oldPoint y β) ≠ 0 :=
     c.historyTests.labelTest_ne_zero_of_rLabel hρ _ (fun b hb ↦ (D.toBlock_oldPoint_eq hO y β hd
         fun X hX hbX ↦ hb (Scales.bondsMeeting_mono (subset_biUnion_of_mem _ hX) hbX)).symm) hχ
-  exact hβ0 ⟨⟨hβ hd (ENNReal.coe_ne_zero.1 hw) hχ', hχ'⟩, hd⟩
+  exact hβ0 ⟨⟨hβ hl hχ', hχ'⟩, hd⟩
 
 end DensityTerm.ComponentForm.ROperationData
 
