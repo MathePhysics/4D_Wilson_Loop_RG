@@ -25,6 +25,8 @@ form `H` is small in the unit `a_h` of the old order `h` (`P.oldOrder n`).
 * `Label.mem_chainCutΩ_of_notMem_chainStrip`: beyond `ρ_h` of the surface the cut sequence has the
   domains of the old one.
 * `Label.AreSmallOld.chainCutData_eq_one`: `𝖵^c = 1` on the bonds of the layers in it.
+* `Label.exists_eq_spacingMove_one_of_data_eq_one`: a minimal configuration of any sequence with the
+  block size `M_c` is small in the unit `a_h` where its data are trivial.
 * `Label.AreSmallOld.exists_chainCutMember_eq_spacingMove_one`: `eq:cut-trivial`.
 
 ## Implementation notes
@@ -187,13 +189,16 @@ theorem chainStrip_subset_chainCollar {d : ℕ} (hd : d ≤ chainWidth C n P) :
   rw [dinf_self] at this
   omega
 
+/-- `𝒲_q` is a union of cubes of every grid of a side at most `M a_{h+1}`. -/
+theorem isUnion_chainNbhd_of_le {e : ℕ} (he : e ≤ C.eM + (P.oldOrder n + 1))
+    (he' : e ≤ C.mT + C.k) (q : ℕ) : (C.grid e he').IsUnion (ℓ.chainNbhd P 𝒳 q) :=
+  CubeGrid.IsUnion.biUnion fun X hX ↦ (isUnion_oldNbhd (h𝒳 X hX).oldOrder_lt q).of_dvd
+    (Scales.grid_side_dvd _ _ (by omega))
+
 /-- `𝒲₃ \ 𝒲₁` is a union of cubes of every grid of a side at most `M a_{h+1}`. -/
 theorem isUnion_chainCollar {e : ℕ} (he : e ≤ C.eM + (P.oldOrder n + 1))
-    (he' : e ≤ C.mT + C.k) : (C.grid e he').IsUnion (ℓ.chainCollar P 𝒳) := by
-  have h : ∀ q, (C.grid e he').IsUnion (ℓ.chainNbhd P 𝒳 q) := fun q ↦
-    CubeGrid.IsUnion.biUnion fun X hX ↦ (isUnion_oldNbhd (h𝒳 X hX).oldOrder_lt q).of_dvd
-      (Scales.grid_side_dvd _ _ (by omega))
-  exact (h 3).sdiff (h 1)
+    (he' : e ≤ C.mT + C.k) : (C.grid e he').IsUnion (ℓ.chainCollar P 𝒳) :=
+  (h𝒳.isUnion_chainNbhd_of_le he he' 3).sdiff (h𝒳.isUnion_chainNbhd_of_le he he' 1)
 
 /-- **`𝒲₃ \ 𝒲₁` lies in the layer `h` of the old sequence** (Core, the proof of
 `prop:chain-regular`, "they lie in the layer `h` of the old sequence"), first half: in `Ω''_h`.  A
@@ -253,6 +258,103 @@ theorem chainCutData_eq_one (hL : 28 ≤ C.L) {N : ℕ} {G : GaugeGroup N} {V W�
 
 end AreSmallOld
 
+/-! ### A minimal configuration next to a set where its data are trivial -/
+
+section TrivialData
+
+variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {𝔟 : BoundaryParams C G}
+  {K : MinimiserConstants G 𝔟.r C.L} {Q : ComparisonConstants} {Cs a₁ a : ℝ}
+  {D : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27} {W Y : Finset (Site C.size)} {V : Data G C.toScales}
+  {U : SupportField G W} {B : ℕ → Finset (Site C.size)}
+
+/-- **A minimal configuration with trivial data in `Y` is small in the unit `a_h` far inside `Y`**
+(Core, the proof of `prop:chain-regular`, "The configuration `U_{1,2}` next to the surface"), for
+the block size `M_c` and the width `σ = M R_{h+1} a_{h+1}` of the regions `𝒲_q`.
+
+Let `U` be minimal on a support `W` of a sequence `D`, for data regular with a constant
+`0 ≤ a ≤ a₁` which are `1` on the bonds in `Y ∩ W`, the numbers `C_s`, `a₁` being those of
+`HasTrivialDataBound`.  Let `Y` be a union of cubes without points of `Ω_{h+1}`, and `B_d` sets of
+sites, the points within `d` of a surface (`hB`), which is at the distance `σ` from the complement
+of `Y` (`hBY`), such that the points of `Y` outside `B_ρ`, `ρ` the depth of the minimal sequences,
+lie in `Ω_h` (`hΩ`).  Then `U = (e^{ia₀H})^w` on the bonds in `Y ∩ W` as in `HasTrivialDataBound`,
+with the bound of `H` at the sites of `B_{σ/2}`.
+
+There are two uses: for the cut sequence and both sides of `∂𝒲₂`
+(`Label.AreSmallOld.exists_chainCutMember_eq_spacingMove_one`), and for its inner part, where `Y` is
+the complement of `𝒲₁` (`lem:inner-regular`,
+`Label.AreSmallOld.exists_chainInnerMinimiser_eq_spacingMove_one`). -/
+theorem exists_eq_spacingMove_one_of_data_eq_one (h : 𝔟.IsOfMinimiser K) (hL : 28 ≤ C.L)
+    (hn : n ≤ C.k) (hT : K.HasTrivialDataBound 𝔟.hr 𝔟.hG Q Cs a₁)
+    (hQ : Q.LayerCondition C.L 𝔟.eMc) (ha₀ : 0 ≤ a) (ha : a ≤ a₁)
+    (hW : ∃ W' : D.Support K.eM₁ h.eM₁_le K.R₂, W'.sites = W) (hV : IsRegularData 𝔟.hr D W V a)
+    (hU : IsMinimal 𝔟.hr D W 𝔟.hG K.a₀v V U)
+    (hY : ∀ e (he : e ≤ C.mT + C.k), e ≤ C.eM + (P.oldOrder n + 1) → (C.grid e he).IsUnion Y)
+    (hYn : Disjoint Y (D.Ω (P.oldOrder n + 1)))
+    (hB : ∀ {d r x y}, x ∈ B d → dinf y x ≤ r → y ∈ B (r + d))
+    (hBY : ∀ {d x z}, x ∈ B d → z ∉ Y → chainWidth C n P < dinf x z + d)
+    (hΩ : ∀ x ∈ Y, x ∉ B (C.minimalDepthBound 𝔟.eMc (P.oldOrder n)) → x ∈ D.Ω (P.oldOrder n))
+    (hdata : ∀ j (hj : j ≤ C.k), ∀ b ∈ D.layerBonds j hj, b ∈ C.bondsWithin j hj (Y ∩ W) →
+      V j b.1 b.2 = 1) :
+    ∃ (H : Form1 N C.size) (hH : ∀ μ x, H μ x ∈ G.lie) (w : Site C.size → G.carrier),
+      SupportField.restrict (Y ∩ W) (U.extend 1) =
+        SupportField.restrict (Y ∩ W) ((1 : GField G C.size).spacingMove hH w) ∧
+      (∀ x ∉ D.Ω 1, w x = 1) ∧
+      (∀ b ∈ bondsIn (Y ∩ W), b.2 ∉ D.Ω 1 → b.2 + unit _ b.1 ∉ D.Ω 1 → H b.1 b.2 = 0) ∧
+      ∀ x ∈ B (chainWidth C n P / 2),
+        comparisonFieldSize (1 : GField G C.size) H (C.spacing (P.oldOrder n)) x ≤
+          (C.L : ℝ) ^ 8 * Q.Cc C.L * (4 * Cs * K.B₃ * a) := by
+  obtain ⟨W, rfl⟩ := hW
+  have hh : P.oldOrder n ≤ C.k := (P.oldOrder_le n).trans hn
+  have hc := 𝔟.eMc_add_two_le
+  have hmT := C.eM_le_mT
+  have hhalf := minimalDepthBound_add_le_half_chainWidth (n := n) (P := P) hL hc
+  have hp : 0 < C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n :=
+    Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
+  have hph : C.L ^ P.oldOrder n ≤ C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n :=
+    Nat.le_mul_of_pos_left _ (pow_pos C.L_pos _)
+  have hring : (4 * C.L ^ 𝔟.eMc + 1) * C.L ^ P.oldOrder n =
+      4 * (C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n) + C.L ^ P.oldOrder n := by ring
+  have hmono : ∀ {d d' x}, d ≤ d' → x ∈ B d → x ∈ B d' := fun {d d' x} hd hx ↦ by
+    have := hB (r := d' - d) hx ((dinf_self x).trans_le (Nat.zero_le _))
+    rwa [Nat.sub_add_cancel hd] at this
+  obtain ⟨H, hH, w, heq, hw, hH₀, hsize⟩ := hT D
+    (K.fits_of_le rfl 𝔟.heMc h.R₂_mul_M₁_le (by norm_num) le_rfl D) W ha₀ ha hV hU
+    𝔟.heMc le_rfl le_rfl hh (hg := by omega) (by omega) (h.M₁_eq.symm ▸ K.M₁_pos) 𝔟.M₁_le
+    h.eM₁_le_eMc h.R₂_mul_M₁_le hQ (hY _ _ (by omega)) (hY _ _ (by omega)) hYn
+    (fun x hx hxY ↦ hΩ x hx fun hs ↦ by
+      obtain ⟨z, hz, hxz⟩ := mem_siteNbhd.1 hxY
+      have := hBY hs (mem_compl.1 hz)
+      omega) hdata
+  refine ⟨H, hH, w, heq, hw, hH₀, fun x hx ↦
+    hsize (B (C.L ^ P.oldOrder n + chainWidth C n P / 2)) x
+      (fun u hu v hv huv ↦ ?_) (disjoint_left.2 fun u hu hu' ↦ ?_) (hB hx ?_)⟩
+  · -- a site next to the set lies in the layer of order `h`
+    have hv' := hB hu ((dinf_comm v u).trans_le huv)
+    have hvY : v ∈ Y := by
+      by_contra hvY
+      have := hBY hv' hvY
+      rw [dinf_self] at this
+      omega
+    rw [DomainSeq.localisedSeq_Ω_of_le le_rfl, mem_inter]
+    refine ⟨hΩ v hvY fun hs ↦ hv (hmono (by omega) hs),
+      mem_minimalDomain_of_distGE (by omega) (distGE_singleton_right_iff.2 fun z hz ↦ ?_)⟩
+    have h₁ := hBY hv' (mem_compl.1 hz)
+    have h₂ := minimalDepth_le_four_mul (S := C.toScales) (by omega) 𝔟.M₁_le (P.oldOrder n)
+    rw [mul_assoc] at h₂
+    rw [dinf_comm] at h₁
+    omega
+  · -- the set has no points near the boundary of `Y`
+    obtain ⟨z, hz, huz⟩ := mem_siteNbhd.1 hu'
+    have := hBY hu (mem_compl.1 hz)
+    omega
+  · -- the centre of the block of `x` is near `x`
+    rw [dinf_comm]
+    refine (SmallFieldBlocks.dinf_bc_lt _ x).le.trans (Nat.pow_le_pow_right C.L_pos ?_)
+    exact DomainSeq.le_of_mem_Ω (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self _))
+      (mem_sdiff.1 (DomainSeq.mem_sdiff_sc _ x)).1
+
+end TrivialData
+
 /-! ### The configuration `U_{1,2}` next to the surface -/
 
 namespace AreSmallOld
@@ -287,72 +389,18 @@ theorem exists_chainCutMember_eq_spacingMove_one (h : 𝔟.IsOfMinimiser K)
         comparisonFieldSize (1 : GField G C.size) H (C.spacing (P.oldOrder n)) x ≤
           (C.L : ℝ) ^ 8 * Q.Cc C.L * (4 * Cs * K.B₃ * a) := by
   obtain ⟨W, hW⟩ := h.exists_support_toDomainSeq_eq_supportPlus ℓ
-  have hU : IsMinimal 𝔟.hr cutSeq[h𝒳, hL, 𝔟] ℓ.supportPlus 𝔟.hG K.a₀v
-      (ℓ.chainCutData P 𝒳 V W₀) (h𝒳.chainCutMember 𝔟 hL V W₀) := h.a₀v_eq ▸
-    (h.minimiserUniquenessHyp_chainCutSeq hK h𝒳 hL).isMinimal_measurableAxialMinimiser _
-      (hV.mono (h.a₁v_eq.symm ▸ ha.trans ha₁))
-  have hh : P.oldOrder n ≤ C.k := (P.oldOrder_le n).trans ℓ.ord_le
   have hc := 𝔟.eMc_add_two_le
-  have hmT := C.eM_le_mT
-  have hhalf := minimalDepthBound_add_le_half_chainWidth (n := n) (P := P) hL hc
-  have hp : 0 < C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n :=
-    Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
-  have hph : C.L ^ P.oldOrder n ≤ C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n :=
-    Nat.le_mul_of_pos_left _ (pow_pos C.L_pos _)
-  have hR₂ : K.R₂ * C.L ^ K.eM₁ ≤ C.L ^ 𝔟.eMc := h.R₂_mul_M₁_le
-  have hM₁ : 0 < 𝔟.M₁ := h.M₁_eq.symm ▸ K.M₁_pos
-  have heM₁ := h.eM₁_le_eMc
-  have hfit := K.fits_of_le rfl 𝔟.heMc h.R₂_mul_M₁_le (by norm_num) le_rfl cutSeq[h𝒳, hL, 𝔟]
-  generalize h𝒳.chainCutMember 𝔟 hL V W₀ = U at hU ⊢
-  revert U
-  rw [← hW] at hV ⊢
-  intro U hU
-  have hring : (4 * C.L ^ 𝔟.eMc + 1) * C.L ^ P.oldOrder n =
-      4 * (C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n) + C.L ^ P.oldOrder n := by ring
-  -- the points of the collar near its boundary are far from the surface
-  have hnear : ∀ x ∈ ℓ.chainCollar P 𝒳,
-      x ∈ siteNbhd (ℓ.chainCollar P 𝒳)ᶜ ((4 * C.L ^ 𝔟.eMc + 1) * C.L ^ P.oldOrder n) →
-        x ∈ ℓ.chainCutΩ P 𝒳 𝔟.eMc 𝔟.M₁ (P.oldOrder n) := fun x hx hxY ↦ by
-    refine mem_chainCutΩ_of_notMem_chainStrip 𝔟.M₁_le (by omega)
-      (h𝒳.chainCollar_subset_chainOldΩ hx) le_rfl fun hs ↦ ?_
-    obtain ⟨z, hz, hxz⟩ := mem_siteNbhd.1 hxY
-    have := h𝒳.chainWidth_lt_dinf_add hs (mem_compl.1 hz)
-    omega
-  obtain ⟨H, hH, w, heq, hw, hH₀, hsize⟩ := hT cutSeq[h𝒳, hL, 𝔟]
-    hfit
-    (h𝒳.chainCutSupport hL 𝔟.M₁_le hc W) ha₀ ha hV hU
-    𝔟.heMc le_rfl le_rfl hh (hg := by omega) (by omega) hM₁ 𝔟.M₁_le
-    heM₁ hR₂ hQ (h𝒳.isUnion_chainCollar (by omega) _)
-    (h𝒳.isUnion_chainCollar (by omega) _)
+  exact exists_eq_spacingMove_one_of_data_eq_one h hL ℓ.ord_le hT hQ ha₀ ha
+    ⟨h𝒳.chainCutSupport hL 𝔟.M₁_le hc W, hW⟩ hV
+    (h.a₀v_eq ▸ (h.minimiserUniquenessHyp_chainCutSeq hK h𝒳 hL).isMinimal_measurableAxialMinimiser _
+      (hV.mono (h.a₁v_eq.symm ▸ ha.trans ha₁)))
+    (fun _ he' he ↦ h𝒳.isUnion_chainCollar he he')
     (h𝒳.disjoint_chainCollar_chainOldΩ.mono_right (chainCutΩ_subset_chainOldΩ _))
-    hnear
-    (fun j hj b hb hbY ↦ h𝒳.chainCutData_eq_one hL hj ((DomainSeq.mem_layerBonds _).1 hb).1
-      (Scales.bondsWithin_mono inter_subset_left hbY))
-  refine ⟨H, hH, w, heq, hw, hH₀, fun x hx ↦
-    hsize (ℓ.chainStrip P 𝒳 (C.L ^ P.oldOrder n + chainWidth C n P / 2)) x
-      (fun u hu v hv huv ↦ ?_) (disjoint_left.2 fun u hu hu' ↦ ?_)
-      (mem_chainStrip_of_dinf_le hx ?_)⟩
-  · -- a site next to the strip lies in the layer of order `h`
-    have hv' := mem_chainStrip_of_dinf_le hu ((dinf_comm v u).trans_le huv)
-    have hvY := h𝒳.chainStrip_subset_chainCollar (by omega) hv'
-    rw [DomainSeq.localisedSeq_Ω_of_le le_rfl, mem_inter]
-    refine ⟨mem_chainCutΩ_of_notMem_chainStrip 𝔟.M₁_le (by omega)
-      (h𝒳.chainCollar_subset_chainOldΩ hvY) (by omega) hv,
-      mem_minimalDomain_of_distGE (by omega) (distGE_singleton_right_iff.2 fun z hz ↦ ?_)⟩
-    have h₁ := h𝒳.chainWidth_lt_dinf_add hv' (mem_compl.1 hz)
-    have h₂ := minimalDepth_le_four_mul (S := C.toScales) (by omega) 𝔟.M₁_le (P.oldOrder n)
-    rw [mul_assoc] at h₂
-    rw [dinf_comm] at h₁
-    omega
-  · -- the strip has no points near the boundary of the collar
-    obtain ⟨z, hz, huz⟩ := mem_siteNbhd.1 hu'
-    have := h𝒳.chainWidth_lt_dinf_add hu (mem_compl.1 hz)
-    omega
-  · -- the centre of the block of `x` is near `x`
-    rw [dinf_comm]
-    refine (SmallFieldBlocks.dinf_bc_lt _ x).le.trans (Nat.pow_le_pow_right C.L_pos ?_)
-    exact DomainSeq.le_of_mem_Ω (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self _))
-      (mem_sdiff.1 (DomainSeq.mem_sdiff_sc _ x)).1
+    mem_chainStrip_of_dinf_le h𝒳.chainWidth_lt_dinf_add
+    (fun x hx ↦ mem_chainCutΩ_of_notMem_chainStrip 𝔟.M₁_le (by omega)
+      (h𝒳.chainCollar_subset_chainOldΩ hx) le_rfl)
+    fun j hj b hb hbY ↦ h𝒳.chainCutData_eq_one hL hj ((DomainSeq.mem_layerBonds _).1 hb).1
+      (Scales.bondsWithin_mono inter_subset_left hbY)
 
 end AreSmallOld
 

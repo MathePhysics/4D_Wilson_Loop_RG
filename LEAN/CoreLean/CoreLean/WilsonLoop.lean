@@ -1945,6 +1945,7 @@ public import CoreLean.WilsonLoop.Core.RegularFieldFrame
 public import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 public import CoreLean.WilsonLoop.Core.RegularFields
 public import CoreLean.WilsonLoop.Core.RegularFieldsAntitone
+public import CoreLean.WilsonLoop.Core.RegularFieldsLocal
 public import CoreLean.WilsonLoop.Core.RegularFieldsMove
 public import CoreLean.WilsonLoop.Core.RegularFieldsRestrict
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameter
