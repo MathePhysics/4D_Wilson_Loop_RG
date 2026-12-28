@@ -34,8 +34,17 @@ extraction to those of `P_m` (`TendstoInMatrix`).  The choice of the eigenvector
 degenerate eigenspace is free, as [FV]'s "extraction of the matrices" leaves it.  The clause is
 stated for every universal cover, every threshold `δ ∈ (0, δ₀]` and range `D ≥ D₀` of the flux
 classes, every flux labelling, every choice of the eigenvectors and every extraction along which
-all the matrix entries converge; such extractions exist (the entries are bounded by `1`, and there
-are countably many).
+all the matrix entries converge.  None of these quantifiers is vacuous: universal covers exist
+(`GaugeGroup.exists_universalCover`, `sorry`), flux labellings exist (`FluxLabelling.nonempty`,
+`sorry`), ordered eigenvectors of the positive compact operators `B_K` exist
+(`exists_isOrderedEigenvectors`, `sorry`), and extractions exist
+(`exists_strictMono_tendsto_projection`: the entries are bounded by `1`, and there are countably
+many).
+
+## Main statements
+
+* `CoreLean.WilsonLoop.exists_strictMono_tendsto_projection`: the matrix entries of the magnetic
+  projections in orthonormal families converge along a common subsequence.
 -/
 
 @[expose] public section
@@ -74,6 +83,21 @@ def MagneticSectorsAt (u : ℝ) (β : ℕ → ℝ) : Prop :=
         ∃ P : (CoordinatePlane 3 → c.Γ) → lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ) 2,
           (∀ m, TendstoInMatrix v (fun K ↦ (ℓ K).projection m) (map φ atTop) (P m)) ∧
             IsSectorDecomposition E P ∧ HasMagneticSectors E P
+
+variable {G L mT}
+
+/-- **The extractions of the magnetic clause exist**: for orthonormal families `v_K` (such as the
+ordered eigenvectors of `B_K`) and flux labellings `ℓ_K`, all the matrix entries
+`⟪v_{i,K}, P_{m,K} v_{j,K}⟫` converge along a common subsequence ([FV] §4, fv:282), as the
+`P_{m,K}` are orthogonal projections and the classes `m ∈ Γ³` are finitely many. -/
+theorem exists_strictMono_tendsto_projection {c : G.UniversalCover} {δ : ℝ} {D : ℕ}
+    (ℓ : ∀ K, FluxLabelling c δ D (spatialSides L mT K))
+    {v : ∀ K, ℕ → MeasureTheory.Lp ℂ 2 (torusHaar G (spatialSides L mT K))}
+    (hv : ∀ K, Orthonormal ℂ (v K)) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ m i j, ∃ a : ℂ,
+      Tendsto (fun K ↦ ⟪v K i, (ℓ K).projection m (v K j)⟫_ℂ) (map φ atTop) (𝓝 a) :=
+  exists_strictMono_tendsto_inner (A := fun K m ↦ (ℓ K).projection m)
+    (fun K i ↦ ((hv K).1 i).le) fun K m ↦ ((ℓ K).isStarProjection_projection m).norm_le
 
 end WilsonLoop
 

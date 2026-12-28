@@ -1,6 +1,10 @@
 module
 
 public import CoreLean.WilsonLoop.FixedVolumeGap.Limit
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SingularValues
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Sequences.Pi
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.Normed.Operator.Compact.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 
 /-!
@@ -32,6 +36,10 @@ eigenvectors of the cutoff operators and the limit (the matrix entries
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.exists_isOrderedEigenvectors` (`sorry`): a positive compact operator on an
+  infinite-dimensional Hilbert space has ordered eigenvectors.
+* `CoreLean.WilsonLoop.exists_strictMono_tendsto_inner`: matrix entries of contractions in unit
+  vectors converge along a common subsequence (so the extractions of [FV] §4 exist).
 * `CoreLean.WilsonLoop.HasSimpleLowestLevel.ne_zero`: a sector with a lowest level survives,
   `Q ≠ 0`.
 -/
@@ -57,6 +65,25 @@ def IsOrderedEigenvectors {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
     (B : H →L[ℂ] H) (v : ℕ → H) : Prop :=
   Orthonormal ℂ v ∧ ∀ i, B (v i) = ((B.singularValues i : ℝ) : ℂ) • v i
 
+/-- **Ordered eigenvectors exist** for a positive compact operator `B` on an infinite-dimensional
+Hilbert space.  By the spectral theorem for compact self-adjoint operators
+(`ContinuousLinearMap.orthogonalComplement_iSup_eigenspaces_eq_bot`,
+`ContinuousLinearMap.finite_dimensional_eigenspace`), the positive eigenvalues, with
+multiplicities, are a decreasing sequence `λ_0 ≥ λ_1 ≥ ⋯` (finite, or tending to `0`) with an
+orthonormal family of eigenvectors, and the kernel is the orthogonal complement of their span.  The
+`i`-th approximation number is `λ_i` (and `0` past a finite list): truncating after `i` terms gives
+an operator of rank `i` at distance `λ_i`, and an operator of rank at most `i` vanishes on a unit
+vector of the span of the first `i + 1` eigenvectors, the finite-dimensional case
+`ContinuousLinearMap.singularValues_toLinearMap` (Eckart–Young–Mirsky).  If the list is finite,
+the kernel is infinite-dimensional and supplies the remaining orthonormal vectors.  Spectral theory;
+not yet proved. -/
+theorem exists_isOrderedEigenvectors {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (hH : ¬ FiniteDimensional ℂ H) {B : H →L[ℂ] H} (hB : IsCompactOperator B)
+    (hpos : B.IsPositive) : ∃ v : ℕ → H, IsOrderedEigenvectors B v := by
+  -- the identification of the approximation numbers in finite dimension
+  have _ := @ContinuousLinearMap.singularValues_toLinearMap.{0, 0, 0}
+  sorry
+
 /-- **Convergence in matrix entries** of operators `A K` on Hilbert spaces `H K`, read in the
 orthonormal families `v K`, to the operator `B` on `ℓ²(ℕ)` along the filter `l`:
 `⟪v_K i, A_K v_K j⟫ → ⟪e_i, B e_j⟫` for all `i`, `j`.  With `v_K` the ordered eigenvectors of the
@@ -66,6 +93,28 @@ def TendstoInMatrix {ι : Type*} {H : ι → Type*} [∀ K, NormedAddCommGroup (
     [∀ K, InnerProductSpace ℂ (H K)] (v : ∀ K, ℕ → H K) (A : ∀ K, H K →L[ℂ] H K)
     (l : Filter ι) (B : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ) 2) : Prop :=
   ∀ i j, Tendsto (fun K ↦ ⟪v K i, A K (v K j)⟫_ℂ) l (𝓝 ⟪lp.single 2 i 1, B (lp.single 2 j 1)⟫_ℂ)
+
+/-- **Matrix entries converge along a common subsequence**: for contractions `A K m` of Hilbert
+spaces `H K`, indexed by a countable type, and vectors `v K i` of norm at most `1`, there is a
+subsequence `φ` along which every matrix entry `⟪v K i, A K m (v K j)⟫` converges.  The entries lie
+in the closed unit disc, and there are countably many of them
+(`exists_strictMono_forall_tendsto_of_isCompact`).  This is the extraction of [FV] §4 (fv:282:
+"we may extract the finitely many matrices on each finite block simultaneously"). -/
+theorem exists_strictMono_tendsto_inner {Λ : Type*} [Countable Λ] {H : ℕ → Type*}
+    [∀ K, NormedAddCommGroup (H K)] [∀ K, InnerProductSpace ℂ (H K)] {v : ∀ K, ℕ → H K}
+    (hv : ∀ K i, ‖v K i‖ ≤ 1) {A : ∀ K, Λ → H K →L[ℂ] H K} (hA : ∀ K m, ‖A K m‖ ≤ 1) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ m i j, ∃ a : ℂ,
+      Tendsto (fun K ↦ ⟪v K i, A K m (v K j)⟫_ℂ) (map φ atTop) (𝓝 a) := by
+  obtain ⟨φ, hφ, a, -, h⟩ := exists_strictMono_forall_tendsto_of_isCompact
+    (s := fun _ : Λ × ℕ × ℕ ↦ Metric.closedBall (0 : ℂ) 1) (fun _ ↦ isCompact_closedBall _ _)
+    (x := fun K p ↦ ⟪v K p.2.1, A K p.1 (v K p.2.2)⟫_ℂ) fun K p ↦ by
+      rw [mem_closedBall_zero_iff]
+      calc ‖⟪v K p.2.1, A K p.1 (v K p.2.2)⟫_ℂ‖
+          ≤ ‖v K p.2.1‖ * (‖A K p.1‖ * ‖v K p.2.2‖) :=
+            (norm_inner_le_norm _ _).trans (by gcongr; exact (A K p.1).le_opNorm _)
+        _ ≤ 1 * (1 * 1) := by gcongr <;> simp [hv, hA]
+        _ = 1 := by norm_num
+  exact ⟨φ, hφ, fun m i j ↦ ⟨a (m, i, j), tendsto_map'_iff.2 (h (m, i, j))⟩⟩
 
 variable {Λ : Type*}
 

@@ -19,7 +19,11 @@ semisimple Lie algebra this is the finite central group `Γ = ker π ≅ π₁(G
 
 * `Subgroup.le_center_of_discreteTopology`: a discrete normal subgroup of a connected group is
   central.
-* `IsCoveringMap.discreteTopology_ker`: the kernel of a covering homomorphism is discrete.
+* `IsCoveringMap.discreteTopology_ker`, `IsCoveringMap.isDiscrete_ker`: the kernel of a covering
+  homomorphism is discrete.  Conversely, a continuous surjective homomorphism of topological groups
+  with discrete kernel is a covering map under mild hypotheses
+  (`isQuotientCoveringMap_of_isDiscrete_ker_monoidHom`, in
+  `Mathlib/Topology/Covering/Quotient.lean`).
 * `IsCoveringMap.ker_le_center`: it is central if the domain is connected.
 * `IsCoveringMap.finite_ker`: it is finite if the domain is compact.
 
@@ -60,6 +64,11 @@ theorem discreteTopology_ker (hf : IsCoveringMap f) : DiscreteTopology f.ker := 
   change DiscreteTopology (f.ker : Set E)
   exact (Homeomorph.setCongr (s := f ⁻¹' {1}) (by ext; simp)).discreteTopology
 
+/-- **The kernel of a covering homomorphism is discrete**, in the form `IsDiscrete` of Mathlib's
+covering-group API (`isQuotientCoveringMap_of_isDiscrete_ker_monoidHom`). -/
+theorem isDiscrete_ker (hf : IsCoveringMap f) : IsDiscrete (f.ker : Set E) :=
+  isDiscrete_iff_discreteTopology.2 hf.discreteTopology_ker
+
 /-- **The kernel of a covering homomorphism of a connected group is central.** -/
 theorem ker_le_center [IsTopologicalGroup E] [PreconnectedSpace E] (hf : IsCoveringMap f) :
     f.ker ≤ Subgroup.center E :=
@@ -69,10 +78,9 @@ theorem ker_le_center [IsTopologicalGroup E] [PreconnectedSpace E] (hf : IsCover
 /-- **The kernel of a covering homomorphism of a compact group is finite.** -/
 theorem finite_ker [CompactSpace E] [T1Space X] (hf : IsCoveringMap f) :
     (f.ker : Set E).Finite := by
-  have := hf.discreteTopology_ker
   have hcl : IsClosed (f.ker : Set E) := by
     rw [show (f.ker : Set E) = f ⁻¹' {1} by ext; simp]
     exact isClosed_singleton.preimage hf.continuous
-  exact hcl.isCompact.finite (isDiscrete_iff_discreteTopology.2 ‹_›)
+  exact hcl.isCompact.finite hf.isDiscrete_ker
 
 end IsCoveringMap

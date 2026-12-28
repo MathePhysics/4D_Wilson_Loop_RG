@@ -25,12 +25,14 @@ for some lift `Ũ` of `U`, every plaquette whose base point is farther than `D` 
 plaquettes has its lifted product on the sheet `w_p V_δ`, `V_δ` the connected component of `1` in
 `π⁻¹{s < δ}` (`UniversalCover.IsFluxCocycle`).  These are the periods of `z - c` for the
 corrections `c` supported within `D` of the marks.  Changing the lift changes `w` by a
-coboundary, whose periods vanish (`TorusCochain.period_coboundary`); two such cocycles differ near
-the marks only, and on the sparse event of [FV] (marks in bounded clusters) their difference is a
-coboundary, so the class is unique there.  A *flux labelling* (`FluxLabelling`) is any measurable
-choice of a flux class where one exists, and arbitrary (measurable) elsewhere ("any fixed default
-where the local construction fails", fv:276); its fibres give the magnetic projections `P_{m,K}`
-(`FluxLabelling.projection`), the multiplications by the indicators of the fibres.
+coboundary, whose periods vanish (`TorusCochain.period_coboundary`).  Two such cocycles differ near
+the marks only; [FV] (`lem:correction`, fv:265–268) asserts that on its sparse event (marks in
+bounded clusters) their difference is a coboundary, so that the class is unique there.  That is
+[FV]'s claim, not yet a Lean statement here.  A *flux labelling* (`FluxLabelling`) is any
+measurable choice of a flux class where one exists, and arbitrary (measurable) elsewhere ("any
+fixed default where the local construction fails", fv:276); its fibres give the magnetic
+projections `P_{m,K}` (`FluxLabelling.projection`), the multiplications by the indicators of the
+fibres.  Flux labellings exist (`FluxLabelling.nonempty`, `sorry`).
 
 ## Main definitions
 
@@ -47,6 +49,7 @@ where the local construction fails", fv:276); its fibres give the magnetic proje
 
 * `CoreLean.GaugeGroup.UniversalCover.zero_mem_fluxClasses_one`: the trivial field has the flux
   class `0`.
+* `CoreLean.WilsonLoop.FluxLabelling.nonempty` (`sorry`): flux labellings exist.
 * `CoreLean.WilsonLoop.FluxLabelling.isStarProjection_projection`: the magnetic projections are
   orthogonal projections.
 
@@ -54,8 +57,10 @@ where the local construction fails", fv:276); its fibres give the magnetic proje
 
 [FV] reads `z_p` as the element of `Γ` nearest to the lifted product in a bi-invariant metric, on
 every plaquette, and makes definite choices of the corrections (orderings of `Γ` at the vertices,
-grid faces); its face label agrees with the flux class here on its accepted event `𝓔 = 1`, whose
-probability tends to `1` (`lem:sparse`), so the limiting projections are the same.  Here no choice
+grid faces).  According to [FV] (`lem:correction`, fv:276–277: "the periods agree for all choices
+on the common sparse event"), its face label agrees with the flux class here on its accepted event
+`𝓔 = 1`, whose probability tends to `1` (`lem:sparse`), so that the limiting projections are the
+same; this is [FV]'s claim, recorded in the deviation ledger, not a Lean statement.  Here no choice
 is made: the statement of the main theorem holds for every flux labelling.
 -/
 
@@ -161,6 +166,17 @@ variable {c : G.UniversalCover} {δ : ℝ} {D : ℕ} {n : Fin d → ℕ} [∀ i,
 
 instance : CoeFun (FluxLabelling c δ D n) fun _ ↦ TorusField G n → CoordinatePlane d → c.Γ :=
   ⟨toFun⟩
+
+variable (c δ D n) in
+/-- **Flux labellings exist** ([FV] §4, fv:276), so that the statements quantified over them are
+not vacuous.  For a fixed cocycle `w` the set of lifts `Ũ` for which `w` is a flux cocycle is
+Borel: it is a finite intersection of the open conditions on the sheet and the closed conditions
+of nearness to a mark.  Its image under the covering `Ũ ↦ π ∘ Ũ`, finite-to-one with finitely many
+Borel sections, is Borel; so each `{U | m ∈ c.fluxClasses δ D U}` is Borel, and taking the first
+such `m` in a fixed order of the finite set `Γ^{planes}` (and `0` where there is none) gives a flux
+labelling.  Descriptive set theory of the covering; not yet proved. -/
+theorem nonempty : Nonempty (FluxLabelling c δ D n) := by
+  sorry
 
 variable [CompactSpace G.carrier]
 

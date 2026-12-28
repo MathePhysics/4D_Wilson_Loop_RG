@@ -75,7 +75,7 @@ small `γ`, every construction at `P` with these constants at every small `γ` w
 is `and_of_eventually`; for the other, if constructions with `Y` and without `X` existed at
 arbitrarily small `γ`, the property `Q` "`Y`, and not `X` if a construction with `Y` and without
 `X` exists at the same `γ`" would contradict the predicate (a construction records `C` and `γ`
-in its constants `w.PC`).  So the four leaves below assert `X`
+in its constants `w.PC`).  So the five leaves below assert `X`
 of every construction of [WL] with `Y`, and `X` depends only on the bare couplings
 `rg.bareCoupling`.  This is true if `RGConstruction.IsWLConstruction` determines the tuning of [W]
 as far as the estimates of [FV] use it (tentative: not yet checked against [FV]
@@ -204,8 +204,11 @@ theorem wlConstructionsAdmit_magneticSectors
       RGConstruction.MagneticSectors := by
   -- the flux sectors are labelled by the kernel of the universal cover
   have _ := @GaugeGroup.exists_universalCover
-  -- the flux class of a lift does not depend on the lift
-  have _ := @TorusCochain.periods_coboundary.{0}
+  -- the quantifiers of the clause are not vacuous: flux labellings, ordered eigenvectors of the
+  -- positive compact `B_K` and extractions exist
+  have _ := @FluxLabelling.nonempty
+  have _ := @exists_isOrderedEigenvectors.{0}
+  have _ := @exists_strictMono_tendsto_projection
   sorry
 
 /-- **Theorem 1.5 of [WL] and the mass gap at fixed spatial volume of [FV]** (`thm:main`, with its

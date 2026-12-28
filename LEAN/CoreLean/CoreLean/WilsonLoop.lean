@@ -3341,6 +3341,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
 public import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
 public import CoreLean.WilsonLoop.ForMathlib.Topology.SemicontinuousIte
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Sequences
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Sequences.Pi
 public import CoreLean.WilsonLoop.ForMathlib.Topology.UniformSpace.LocallyUniformConvergence
 public import CoreLean.WilsonLoop.GaugeGroup
 public import CoreLean.WilsonLoop.GaugeGroup.AdExp

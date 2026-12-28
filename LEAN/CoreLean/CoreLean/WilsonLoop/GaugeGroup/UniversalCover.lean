@@ -56,10 +56,10 @@ variable {N : ℕ}
 group `G̃ ⊂ U(N')` in a faithful unitary realisation, with a continuous surjective homomorphism
 `π : G̃ → G` which is a covering map. -/
 structure UniversalCover (G : GaugeGroup N) where
-  /-- The size `N'` of the faithful unitary realisation of the cover. -/
-  rank : ℕ
+  /-- The size `N'` of the faithful unitary realisation of the cover: `G̃ ⊂ U(N')`. -/
+  dim : ℕ
   /-- The cover `G̃ ⊂ U(N')`. -/
-  cover : GaugeGroup rank
+  cover : GaugeGroup dim
   /-- The cover is compact. -/
   compactSpace_cover : CompactSpace cover.carrier
   /-- The cover is simply connected. -/
@@ -100,10 +100,14 @@ magnetic flux sectors. -/
 def Γ : Type :=
   Additive c.kernel
 
+/-- The kernel of `π` is commutative, being central. -/
+instance : IsMulCommutative c.kernel :=
+  ⟨⟨fun a b ↦ Subtype.ext (Subgroup.mem_center_iff.1 (c.kernel_le_center b.2) a)⟩⟩
+
 instance : AddCommGroup c.Γ :=
   { (inferInstance : AddGroup (Additive c.kernel)) with
-    add_comm := fun _ b ↦ Additive.toMul.injective <| Subtype.ext
-      (Subgroup.mem_center_iff.1 (c.kernel_le_center (Additive.toMul b).2) _) }
+    add_comm := fun a b ↦ Additive.toMul.injective (IsMulCommutative.is_comm.comm
+      (Additive.toMul a) (Additive.toMul b)) }
 
 /-- `Γ` is finite. -/
 instance Γ.finite : Finite c.Γ :=

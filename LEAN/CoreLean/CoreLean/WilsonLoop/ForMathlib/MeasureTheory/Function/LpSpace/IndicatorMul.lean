@@ -8,8 +8,10 @@ public import Mathlib.MeasureTheory.Function.LpSpace.Indicator
 /-!
 # Multiplication by the indicator function of a set, on `Lp`
 
-For a measurable set `s` of a finite measure space, `f ↦ 𝟙_s f` is a continuous linear map of
+For a measurable set `s` of a measure space, `f ↦ 𝟙_s f` is a continuous linear map of
 `Lp E p μ`, the Hölder product with the element `𝟙_s` of `L^∞` (`ContinuousLinearMap.holderL`).
+No finiteness of the measure is needed: the indicator of a measurable set is in `L^∞` for every
+measure.
 On `L²` it is the orthogonal projection onto the functions vanishing off `s`.
 
 ## Main definitions
@@ -39,20 +41,27 @@ variable {α 𝕜 E : Type*} {m : MeasurableSpace α} {s : Set α}
 section NormedSpace
 
 variable [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] {p : ℝ≥0∞}
-  [Fact (1 ≤ p)] {μ : Measure α} [IsFiniteMeasure μ]
+  [Fact (1 ≤ p)] {μ : Measure α}
+
+variable (𝕜 μ) in
+/-- The indicator `𝟙_s` of a measurable set, as an element of `L^∞`. -/
+def indicatorLinfty (hs : MeasurableSet s) : Lp 𝕜 ∞ μ :=
+  ((memLp_top_const (1 : 𝕜)).indicator hs.nullMeasurableSet).toLp _
+
+theorem coeFn_indicatorLinfty (hs : MeasurableSet s) :
+    indicatorLinfty 𝕜 μ hs =ᵐ[μ] s.indicator fun _ ↦ (1 : 𝕜) :=
+  MemLp.coeFn_toLp _
 
 variable (𝕜 E p μ) in
 /-- **Multiplication by the indicator function of a measurable set** `s` on `Lp E p μ`: the Hölder
 product `f ↦ 𝟙_s • f` with the element `𝟙_s` of `L^∞` (`coeFn_indicatorL`). -/
 def indicatorL (hs : MeasurableSet s) : Lp E p μ →L[𝕜] Lp E p μ :=
-  (ContinuousLinearMap.lsmul 𝕜 𝕜).holderL μ ∞ p p
-    (indicatorConstLp ∞ hs (measure_ne_top μ s) (1 : 𝕜))
+  (ContinuousLinearMap.lsmul 𝕜 𝕜).holderL μ ∞ p p (indicatorLinfty 𝕜 μ hs)
 
 theorem coeFn_indicatorL (hs : MeasurableSet s) (f : Lp E p μ) :
     indicatorL 𝕜 E p μ hs f =ᵐ[μ] s.indicator f := by
   filter_upwards [ContinuousLinearMap.coeFn_holder (r := p) (ContinuousLinearMap.lsmul 𝕜 𝕜)
-    (indicatorConstLp ∞ hs (measure_ne_top μ s) (1 : 𝕜)) f,
-    indicatorConstLp_coeFn (p := ∞) (hs := hs) (hμs := measure_ne_top μ s) (c := (1 : 𝕜))]
+    (indicatorLinfty 𝕜 μ hs) f, coeFn_indicatorLinfty (𝕜 := 𝕜) (μ := μ) hs]
     with x hx h1
   rw [indicatorL, ContinuousLinearMap.holderL_apply_apply, hx, h1]
   by_cases hxs : x ∈ s <;> simp [hxs]
@@ -75,7 +84,6 @@ end NormedSpace
 section InnerProductSpace
 
 variable [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] {μ : Measure α}
-  [IsFiniteMeasure μ]
 
 /-- **On `L²`, multiplication by the indicator of `s` is an orthogonal projection**, onto the
 functions which vanish off `s`. -/
