@@ -3288,6 +3288,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.BorelSpace.ContinuousOn
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.Pi
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiConst
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiFactor
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiFactorRest
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiWithDensity

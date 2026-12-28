@@ -8,14 +8,22 @@ public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 /-!
 # A volume-uniform lower bound for the torus partition function
 
-[FV] `lem:sparse`, the empty integral of `eq:measure`. Restrict each positive bond to the
-operator norm ball of radius `1 / √β` about the identity. Unitarity bounds the plaquette
-weight by eight times the squared radius. The remaining cost is the volume of the product
-of the balls, estimated with [WL] `eq:trivial-term-lower`.
+The lower bound for the empty integral in [FV] `lem:sparse` applies to the measure
+of `eq:measure` on a rectangular torus.
 
-* `wilsonTerm_mul_mul_inv_mul_inv_le` bounds one plaquette.
-* `torusHaar_forall_mem_gaugeBall` computes the volume on a rectangular torus.
-* `exists_exp_le_torusPartitionFn` bounds the empty integral for every `β ≥ 1`.
+## Main statements
+
+* `wilsonTerm_mul_mul_inv_mul_inv_le` bounds the weight of one plaquette.
+* `torusHaar_forall_mem_gaugeBall` computes the volume of a ball of fields.
+* `exists_exp_le_torusPartitionFn` bounds the partition function from below for every
+  `β ≥ 1`, uniformly in the side lengths.
+
+## Implementation notes
+
+Restrict each positive bond to the operator norm ball of radius `1 / √β` about the
+identity. Unitarity bounds the plaquette weight by eight times the squared radius.
+The remaining cost is the volume of the product of the balls, estimated with
+[WL] `eq:trivial-term-lower`.
 -/
 
 @[expose] public section
@@ -27,7 +35,11 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-variable {N d : ℕ} {G : GaugeGroup N} {n : Fin d → ℕ}
+variable {N : ℕ}
+
+section
+
+variable {d : ℕ} {G : GaugeGroup N} {n : Fin d → ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
@@ -78,12 +90,7 @@ number of positive bonds ([FV] `lem:sparse`). -/
 theorem torusHaar_forall_mem_gaugeBall (r : ℝ) :
     torusHaar G n {U | ∀ i x, U i x ∈ gaugeBall G r} =
       haar G (gaugeBall G r) ^ (Fintype.card (TorusSite n) * d) := by
-  have he : {U : TorusField G n | ∀ i x, U i x ∈ gaugeBall G r} =
-      Set.univ.pi fun _ ↦ Set.univ.pi fun _ ↦ gaugeBall G r := by
-    ext
-    simp [Set.mem_pi]
-  rw [he, torusHaar, Measure.pi_pi]
-  simp only [Measure.pi_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin, pow_mul]
+  rw [torusHaar, Measure.pi_pi_setOf_forall_mem, Fintype.card_fin, Nat.mul_comm]
 
 /-- Restricting the partition function to the ball of radius `r` about the trivial field
 ([FV] `lem:sparse`). -/
@@ -94,9 +101,8 @@ theorem gaugeBallVolume_pow_mul_exp_le_torusPartitionFn [NeZero N] {β : ℝ} (h
       torusPartitionFn G n β := by
   let B := {U : TorusField G n | ∀ i x, U i x ∈ gaugeBall G r}
   have hB : MeasurableSet B := by
-    simp only [B, Set.ofPred_forall]
-    exact MeasurableSet.iInter fun i ↦ MeasurableSet.iInter fun x ↦
-      (measurableSet_gaugeBall G r).preimage ((measurable_pi_apply x).comp (measurable_pi_apply i))
+    rw [show B = _ from Set.setOf_forall_mem_eq_pi_pi (gaugeBall G r)]
+    exact MeasurableSet.univ_pi fun _ ↦ MeasurableSet.univ_pi fun _ ↦ measurableSet_gaugeBall G r
   have he : (torusHaar G n).real B = gaugeBallVolume G r ^ (Fintype.card (TorusSite n) * d) := by
     unfold B
     rw [Measure.real, torusHaar_forall_mem_gaugeBall, ENNReal.toReal_pow]
@@ -110,9 +116,12 @@ theorem gaugeBallVolume_pow_mul_exp_le_torusPartitionFn [NeZero N] {β : ℝ} (h
   exact Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left
     (TorusField.action_le_of_mem_gaugeBall hU) (neg_nonpos.mpr hβ))
 
+end
+
+variable (G : GaugeGroup N) [CompactSpace G.carrier] [NeZero N] (d : ℕ) in
 /-- **Uniform lower bound for the empty integral** ([FV] `lem:sparse`). The constant depends
 on `G` and the dimension, and works also for unequal and odd side lengths. -/
-theorem exists_exp_le_torusPartitionFn [NeZero N] (d : ℕ) :
+theorem exists_exp_le_torusPartitionFn :
     ∃ C : ℝ, 0 < C ∧ ∀ β : ℝ, 1 ≤ β → ∀ (n : Fin d → ℕ) [∀ i, NeZero (n i)],
       Real.exp (-C * Fintype.card (TorusSite n) * (1 + Real.log β)) ≤ torusPartitionFn G n β := by
   obtain ⟨c, hc, hc₁, hv⟩ := exists_mul_pow_le_haar_gaugeBall G.lieInput_of_compactSpace
