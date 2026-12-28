@@ -18,7 +18,8 @@ is `27`, the walks need `12 L`, and `L ≥ 28`.
 
 * `LocalisationWalkConstants.estimates_reblock`: the numerical conditions, from Core
   `def:block-size`.
-* `LocalisationWalkConstants.SuppliesFamilies.exists_reblock`: the families of `D.reblock w _`.
+* `LocalisationWalkConstants.SuppliesFamilies.exists_reblock`: the families of `D.reblock w _`, and
+  `LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock` with a further property.
 
 ## Implementation notes
 
@@ -98,13 +99,17 @@ where `M` is a block size of `def:block-size` for the numbers of the walks at so
 `L^m` is one at `κ`.  The size `γ` of the second entry in the local domains is that of the caller,
 as in the Core: any `γ > 0` with `γ ≤ W.γ₀` and `γe^{112κ} ≤ c₁₂`.  The pairs ask it to be large in
 comparison with the size of their second entries, which is the `γ₀` of `eq:argument-admissible`:
-`16L³γ₀ < γ`. -/
-theorem SuppliesFamilies.exists_reblock [NeZero N] (hf : W.SuppliesFamilies hG)
+`16L³γ₀ < γ`.  A further property `Q` of the supplied families is kept, for example that their
+terms read the second entry of a quadruple only (`ParameterFamilies.IsPairFunction`). -/
+theorem SuppliesFamiliesWith.exists_reblock [NeZero N]
+    {Q : ∀ {T : SeqDom} {m n : ℕ} {κ : ℝ}, ParameterFamilies T hG m n κ → Prop}
+    (hf : W.SuppliesFamiliesWith hG Q)
     (D : DomainSeq S e he 27) (hL : S.L = L) (hw : W.w ≤ e) (hΩ : D.Ω (n + 1) = ∅)
     {eMc eMc' : ℕ} (hκ' : 1 ≤ κ') (hb : (W.data eMc).IsBlockSize κ' (L ^ e)) (hem : e ≤ m)
     (hκ : 1 ≤ κ) (hm : (W.data eMc').IsBlockSize κ (L ^ m)) (hmn : m + n ≤ S.mT + S.k)
     (hγ : 0 < γ) (hγ₀ : γ ≤ W.γ₀) (hγκ : γ * Real.exp (112 * κ) ≤ W.c₁₂) :
-    ∃ E : ParameterFamilies (D.reblock W.w hw).toSeqDom hG m n κ, W.IsSupplied γ E := by
+    ∃ E : ParameterFamilies (D.reblock W.w hw).toSeqDom hG m n κ, W.IsSupplied γ E ∧
+      Q E := by
   have h28 := W.hL
   have hwM := W.walkBlock_mul_le hb
   have hwe : W.w ≤ e - 1 := W.w_le_sub_one_of_walkBlock_mul_le hwM
@@ -122,6 +127,17 @@ theorem SuppliesFamilies.exists_reblock [NeZero N] (hf : W.SuppliesFamilies hG)
     ((Nat.mul_le_mul_left _ (le_max_left _ _)).trans (W.max_le_reblock_R D hL hw hb'))
     (SeqDom.ten_mul_pow_lt_pow_mT_of_lt _ (show 10 < S.L by omega) (show W.w < S.mT by omega))
     (W.estimates_reblock D hL hw hκ' hb hem hκ hm) hmn (zero_le_one.trans hκ) hγ hγ₀ hγκ
+
+/-- **The operators with parameters of a sequence read with the block size of the walks exist**:
+`SuppliesFamiliesWith.exists_reblock` with no further property. -/
+theorem SuppliesFamilies.exists_reblock [NeZero N] (hf : W.SuppliesFamilies hG)
+    (D : DomainSeq S e he 27) (hL : S.L = L) (hw : W.w ≤ e) (hΩ : D.Ω (n + 1) = ∅)
+    {eMc eMc' : ℕ} (hκ' : 1 ≤ κ') (hb : (W.data eMc).IsBlockSize κ' (L ^ e)) (hem : e ≤ m)
+    (hκ : 1 ≤ κ) (hm : (W.data eMc').IsBlockSize κ (L ^ m)) (hmn : m + n ≤ S.mT + S.k)
+    (hγ : 0 < γ) (hγ₀ : γ ≤ W.γ₀) (hγκ : γ * Real.exp (112 * κ) ≤ W.c₁₂) :
+    ∃ E : ParameterFamilies (D.reblock W.w hw).toSeqDom hG m n κ, W.IsSupplied γ E :=
+  (SuppliesFamiliesWith.exists_reblock (suppliesFamiliesWith_true.2 hf) D hL hw hΩ hκ' hb hem hκ hm
+    hmn hγ hγ₀ hγκ).imp fun _ ↦ And.left
 
 end LocalisationWalkConstants
 

@@ -232,6 +232,18 @@ structure ChainFamilies.IsSupplied {P : OperationParams}
   /-- The families of the sequence of the label. -/
   label : W.IsSupplied γ E.label
 
+/-- **The terms of the families of the chain read the second entries of the pairs, and not their
+forms** (Core `lem:second-entry`(i)). -/
+structure ChainFamilies.IsPairFunction {P : OperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {hL : 28 ≤ C.L}
+    {𝔟 : BoundaryParams C G} {κ : ℝ} (E : ChainFamilies h𝒳 hL 𝔟 κ) : Prop where
+  /-- The families of the new sequence. -/
+  new : E.new.IsPairFunction
+  /-- The families of the outer part of the cut sequence. -/
+  outer : E.outer.IsPairFunction
+  /-- The families of the sequence of the label. -/
+  label : E.label.IsPairFunction
+
 /-- **The families of the three sequences of the chain exist** (Core `def:chain-fields`,
 `def:parameter-operators`(i), `prop:parameter-field`), for an odd scale factor `L ≥ 28`.  The block
 size `M_w = L^w` of the walks is any one above a cutoff which depends on `L` and `G` only.  For it
@@ -240,7 +252,8 @@ there are numbers `W` such that, if `M_c` is a block size of `def:block-size` fo
 treated has families for the new sequence, the outer part of the cut sequence and its own, with
 these numbers, and with any size `γ > 0` of the second entries such that `γ ≤ γ₀` and
 `γe^{112κ} ≤ c₁₂`, the condition of the lemmas on the fields near the boundary of their domains
-(`lem:boundary-field-first`). -/
+(`lem:boundary-field-first`).  Their terms read the second entries of the pairs only
+(`lem:second-entry`(i)). -/
 theorem exists_chainFamilies [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ} (hodd : Odd L)
     (hL₀ : 28 ≤ L) :
     ∃ w₀ : ℕ, ∀ w, w₀ ≤ w → ∃ W : LocalisationWalkConstants L, W.w = w ∧
@@ -250,8 +263,8 @@ theorem exists_chainFamilies [ConnectedSpace G.carrier] (hG : G.LieInput) {L : �
         (W.data 0).IsBlockSize 1 (L ^ 𝔟.eMc) →
         (W.data 𝔟.eMc).IsBlockSize κ (L ^ C.eM) →
         ∀ {γ : ℝ}, 0 < γ → γ ≤ W.γ₀ → γ * Real.exp (112 * κ) ≤ W.c₁₂ →
-        ∃ E : ChainFamilies h𝒳 hL 𝔟 κ, E.IsSupplied W γ := by
-  obtain ⟨w₀, h⟩ := exists_localisationWalkConstants_suppliesFamilies hG
+        ∃ E : ChainFamilies h𝒳 hL 𝔟 κ, E.IsSupplied W γ ∧ E.IsPairFunction := by
+  obtain ⟨w₀, h⟩ := exists_localisationWalkConstants_suppliesFamiliesWith_isPairFunction hG
     (.torus L hodd (by omega)) hL₀
   refine ⟨w₀, fun w hw ↦ ?_⟩
   obtain ⟨W, rfl, hW⟩ := h w hw
@@ -260,14 +273,14 @@ theorem exists_chainFamilies [ConnectedSpace G.carrier] (hG : G.LieInput) {L : �
     (W.w_le_sub_one_of_walkBlock_mul_le (W.walkBlock_mul_le hMc)).trans (Nat.sub_le _ 1)
   have hwe := hwc.trans 𝔟.eMc_le_eM
   have hmn : C.eM + n ≤ C.mT + C.k := CubeSystem.le_of_le_k ℓ.ord_le le_rfl
-  obtain ⟨E₃, hE₃⟩ := hW.exists_reblock (h𝒳.chainNewSeq hL) hCL hwe
-    AreSmallOld.chainNewSeq_Ω_succ hκ hM le_rfl hκ hM hmn hγ hγ₀ hγκ
-  obtain ⟨E₂, hE₂⟩ := hW.exists_reblock outerSeq[h𝒳, hL, 𝔟] hCL hwc
-    (AreSmallOld.chainOuterSeq_Ω_succ 𝔟.M₁_le 𝔟.eMc_add_two_le) le_rfl hMc 𝔟.eMc_le_eM hκ hM hmn
-    hγ hγ₀ hγκ
-  obtain ⟨E₁, hE₁⟩ := hW.exists_reblock ℓ.toDomainSeq hCL hwe
-    (ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hκ hM le_rfl hκ hM hmn hγ hγ₀ hγκ
-  exact ⟨⟨W.w, hwc, E₃, E₂, E₁⟩, rfl, hE₃, hE₂, hE₁⟩
+  obtain ⟨E₃, hE₃, hS₃⟩ := LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock hW
+    (h𝒳.chainNewSeq hL) hCL hwe AreSmallOld.chainNewSeq_Ω_succ hκ hM le_rfl hκ hM hmn hγ hγ₀ hγκ
+  obtain ⟨E₂, hE₂, hS₂⟩ := LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock hW
+    outerSeq[h𝒳, hL, 𝔟] hCL hwc (AreSmallOld.chainOuterSeq_Ω_succ 𝔟.M₁_le 𝔟.eMc_add_two_le) le_rfl
+    hMc 𝔟.eMc_le_eM hκ hM hmn hγ hγ₀ hγκ
+  obtain ⟨E₁, hE₁, hS₁⟩ := LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock hW
+    ℓ.toDomainSeq hCL hwe (ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hκ hM le_rfl hκ hM hmn hγ hγ₀ hγκ
+  exact ⟨⟨W.w, hwc, E₃, E₂, E₁⟩, ⟨rfl, hE₃, hE₂, hE₁⟩, hS₃, hS₂, hS₁⟩
 
 namespace AreSmallOld
 

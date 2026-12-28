@@ -328,7 +328,8 @@ argument can be met, in the order of the constants of the Core.  For every block
 walks above a cutoff there are the numbers `W`; for the size `γ` of the second entries in the local
 domains there is `c > 0`, which depends on `L`, `W` and `γ` only; and at block sizes `M_c` and `M`
 of `def:block-size`, on a torus with `10 M a_k < ℓ_𝕋`, there are families of the chain with these
-numbers which admit all arguments over the new sequence with `t, α, γ₀ ≤ c`.
+numbers which admit all arguments over the new sequence with `t, α, γ₀ ≤ c`, and whose terms read
+the second entries only.
 
 The condition on the torus is a part of the hypotheses of `thm:r-operation`, `20 M a_k < ℓ_𝕋`. -/
 theorem ArgumentNumbers.exists_chainFamilies_admitsArguments [NeZero N] {G : GaugeGroup N}
@@ -342,7 +343,7 @@ theorem ArgumentNumbers.exists_chainFamilies_admitsArguments [NeZero N] {G : Gau
         (W.data 0).IsBlockSize 1 (L ^ 𝔟.eMc) →
         (W.data 𝔟.eMc).IsBlockSize κ (L ^ C.eM) → γ * Real.exp (112 * κ) ≤ W.c₁₂ →
         n < C.k → 10 * C.L ^ C.eM < C.L ^ C.mT →
-        ∃ E : Label.ChainFamilies h𝒳 hL 𝔟 κ, E.IsSupplied W γ ∧
+        ∃ E : Label.ChainFamilies h𝒳 hL 𝔟 κ, E.IsSupplied W γ ∧ E.IsPairFunction ∧
           ∀ {βd t α γ₀ : ℝ}, 1 / 2 ≤ βd → βd < 1 → 0 ≤ t → t ≤ c → α ≤ c → 0 ≤ γ₀ → γ₀ ≤ c →
             K.AdmitsArguments (h𝒳.chainNewSeq hL) E.new βd t α γ₀ := by
   obtain ⟨w₀, h⟩ := Label.exists_chainFamilies hG hodd hL₀
@@ -352,8 +353,8 @@ theorem ArgumentNumbers.exists_chainFamilies_admitsArguments [NeZero N] {G : Gau
   obtain ⟨c, hc, hsm⟩ := K.exists_isSmall (L := L) (by omega) (200 * L) W.w
     (lt_min W.cE_pos (by norm_num : (0 : ℝ) < 1 / 48)) hγ
   refine ⟨c, hc, fun {C n ℓ P 𝒳} h𝒳 hL 𝔟 {κ} hCL hκ hMc hM hγκ hn hT ↦ ?_⟩
-  obtain ⟨E, hE⟩ := H h𝒳 hL 𝔟 hCL hκ hMc hM hγ hγ₀ hγκ
-  refine ⟨E, hE, fun hβ hβ₁ ht htc hα hγ₀ hγc ↦ ?_⟩
+  obtain ⟨E, hE, hS⟩ := H h𝒳 hL 𝔟 hCL hκ hMc hM hγ hγ₀ hγκ
+  refine ⟨E, hE, hS, fun hβ hβ₁ ht htc hα hγ₀ hγc ↦ ?_⟩
   refine K.admitsArguments_of_isSupplied hE.new ?_ hγ hβ hβ₁ ht hγ₀ ?_
   · rw [hE.eW_eq]
     exact K.isWalkFor W hCL ((le_max_right _ _).trans hw) hM hn
