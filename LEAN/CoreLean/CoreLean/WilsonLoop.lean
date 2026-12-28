@@ -3461,6 +3461,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Connected.Component
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Covering.Finite
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Covering.Group
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Covering.Kernel
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Covering.PathCover
 public import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.Annihilates
