@@ -324,6 +324,7 @@ protected def rCoreForm : (D.rCoreForm hL 𝔫 r s c 𝔱 ρ).GaugeAction where
       (D.rCoreForm hL 𝔫 r s c 𝔱 ρ).rest φ) b.1 b.2 =
         (ℓ⁺.latticeGauge w.1 • D.rRest hL φ) b.1 b.2 := rfl
     exact (e1.trans h).trans e2.symm
+  weight_act _ _ _ _ := rfl
 
 variable {a D hL 𝔫 r s c 𝔱 ρ}
 

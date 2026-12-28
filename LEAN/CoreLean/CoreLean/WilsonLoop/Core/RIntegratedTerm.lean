@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.RIntegratedLaw
 public import CoreLean.WilsonLoop.Core.RIntegratedMeasure
 public import CoreLean.WilsonLoop.Core.RTerm
 public import CoreLean.WilsonLoop.Core.TermQuotient
@@ -56,6 +57,14 @@ Let `D` be the integrals over the old fields of the components, for a component 
   vanishes at the fields without a history and not only at almost every one.  The integrals against
   the new term are those of the form of the term with all the factors in the integrand
   (`integral_rIntegrand_smul`, `Core/RIntegratedIntegral.lean`).
+* **The densities of the components of `τ_t`.**  The measure of `τ_t` is the product measure of its
+  component form with the density `∏_X w_X(V_n, φ_X)` (`def:density`(iv) and the remark after it,
+  `ComponentForm.weightAt`).  The integrand of the term here carries all of this density at the old
+  field (`lawDensity`, the density of the law of the old fields, `map_oldPoint`,
+  `Core/RIntegratedLaw.lean`), and its component form has the densities `1`.  In
+  `thm:r-operation`(v) only the densities of the first class are in the integrals `𝐓'_n(X)`; those
+  of the components which the new label keeps stay densities of their measures (debt: the
+  component form here differs from the Core's there).
 
 ## References
 
@@ -122,14 +131,16 @@ theorem rFactor_nonneg [NeZero N] (y : f.RSpace P hL ρ)
       (t.rDecompositionWeight_nonneg P hL 𝔫 r s ρ.treatable ρ.treated _)
 
 variable {ρ} in
-/-- **The density of the operation**: its factors times the Jacobians of the integrals. -/
+/-- **The density of the operation**: its factors times the density of the law of the old fields,
+the Jacobians of the integrals times the density `weightAt` of the measure of `τ_t` at the old field
+(`lawDensity`, Core `def:density`(iv)). -/
 def rWeight (y : f.RSpace P hL ρ) (β : D.RCoord ρ) : ℝ :=
-  D.rFactor hL 𝔫 r s y β * D.density (D.rBlock y) β
+  D.rFactor hL 𝔫 r s y β * D.lawDensity y β
 
 @[fun_prop]
 theorem measurable_rWeight :
     Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.rWeight hL 𝔫 r s p.1 p.2 :=
-  (D.measurable_rFactor hL 𝔫 r s ρ).mul (D.measurable_density_rBlock hL ρ).coe_nnreal_real
+  (D.measurable_rFactor hL 𝔫 r s ρ).mul (D.measurable_lawDensity hL ρ).coe_nnreal_real
 
 variable {ρ} in
 theorem rWeight_nonneg [NeZero N] (y : f.RSpace P hL ρ)
@@ -167,14 +178,22 @@ theorem integrand_rIntegratedTerm :
 
 /-- **The new term has a component form** (Core, `def:density`(iv), `thm:r-operation`(v)), by
 construction: its fields are the Haar distributed field `V_n` and the fields of the components of
-the new label. -/
+the new label, with the measures `fieldMeasure` and the densities `w_Y = 1`.  The factors of the
+measures of the components are in `fieldMeasure`; the densities `w_X` of the components of `τ_t`
+are in the integrand (see the implementation notes). -/
 def rComponentForm : (D.rIntegratedTerm hL 𝔫 r s ρ).ComponentForm where
   Φ Y := f.RField P ρ Y
   τ Y := D.fieldMeasure 𝔫 r s ρ Y
+  weight _ _ _ := 1
+  measurable_weight _ := measurable_const
+  weight_bounded _ _ := ⟨1, fun _ ↦ le_rfl⟩
+  weight_congr _ _ _ _ _ := rfl
+  rest := D.rRest hL
+  measurable_rest := D.measurable_rRest hL ρ
   split := MeasurableEquiv.refl _
-  measurePreserving_split := MeasurePreserving.id _
-  rest := D.rRest _
-  measurable_rest := D.measurable_rRest _ ρ
+  measurePreserving_split := by
+    simp only [Finset.prod_const_one, ENNReal.coe_one]
+    exact ⟨measurable_id, Measure.map_id.trans (withDensity_one (μ := D.rMeasure hL 𝔫 r s ρ)).symm⟩
   toBlock_eq _ := rfl
   rest_congr Y _ _ h _ hb := D.rRest_congr _ ρ Y h (mem_sdiff.1 hb).1 (mem_sdiff.1 hb).2
 
@@ -213,20 +232,52 @@ theorem integral_density_le {m : ℝ≥0} (hm : ∀ X : ρ.first, ∀ W, (D.firs
   exact ENNReal.toReal_le_of_le_ofReal (by positivity) ((D.lintegral_density_le hm V).trans_eq
     (by rw [← NNReal.coe_pow, ENNReal.ofReal_coe_nnreal]))
 
-variable {F : t.Field → ℂ} {B : ℝ} {m : ℝ≥0} {y : f.RSpace P hL ρ}
+variable {y : f.RSpace P hL ρ} {m : ℝ≥0}
 
-variable (hm : ∀ X : ρ.first, ∀ W, (D.firstIntegral X.2).mass W ≤ m)
-  (hF : ∀ β, D.density (D.rBlock y) β ≠ 0 → ‖F (D.oldPoint y β)‖ * D.rFactor hL 𝔫 r s y β ≤ B)
+/-- The density of the law of the old fields over a field is integrable if its integral is
+bounded. -/
+theorem integrable_lawDensity (hm : ∫⁻ β, D.lawDensity y β ∂D.coordMeasure ρ ≤ m) :
+    Integrable (fun β ↦ (D.lawDensity y β : ℝ)) (D.coordMeasure ρ) := by
+  refine ⟨(measurable_coe_nnreal_real.comp
+    ((D.measurable_lawDensity hL ρ).comp measurable_prodMk_left)).aestronglyMeasurable, ?_⟩
+  simp only [hasFiniteIntegral_iff_eNorm, Real.eNorm_eq_ofReal NNReal.zero_le_coe,
+    ENNReal.ofReal_coe_nnreal]
+  exact hm.trans_lt ENNReal.coe_lt_top
+
+theorem integral_lawDensity_le (hm : ∫⁻ β, D.lawDensity y β ∂D.coordMeasure ρ ≤ m) :
+    ∫ β, (D.lawDensity y β : ℝ) ∂D.coordMeasure ρ ≤ m := by
+  rw [integral_eq_lintegral_of_nonneg_ae (.of_forall fun _ ↦ NNReal.zero_le_coe)
+    (D.integrable_lawDensity hm).1]
+  simp only [ENNReal.ofReal_coe_nnreal]
+  exact ENNReal.toReal_le_of_le_ofReal m.2 (hm.trans_eq (ENNReal.ofReal_coe_nnreal).symm)
+
+/-- **The integral of the density of the law over a field** is at most `w m^{#𝒳₁}`, for a bound `w`
+of the density `weightAt` of the measure of `τ_t` and a bound `m` of the masses of the integrals
+over the components of the first class. -/
+theorem lintegral_lawDensity_le {w : ℝ≥0} (hw : ∀ x, f.weightAt x ≤ w)
+    (hm : ∀ X : ρ.first, ∀ W, (D.firstIntegral X.2).mass W ≤ m) (y : f.RSpace P hL ρ) :
+    ∫⁻ β, D.lawDensity y β ∂D.coordMeasure ρ ≤ (w * m ^ #ρ.first : ℝ≥0) := by
+  calc ∫⁻ β, D.lawDensity y β ∂D.coordMeasure ρ
+      ≤ ∫⁻ β, (w : ℝ≥0∞) * D.density (D.rBlock y) β ∂D.coordMeasure ρ := lintegral_mono fun β ↦ by
+        rw [lawDensity, ENNReal.coe_mul, mul_comm]
+        exact mul_le_mul' (ENNReal.coe_le_coe.2 (hw _)) le_rfl
+    _ ≤ (w * m ^ #ρ.first : ℝ≥0) := by
+        rw [lintegral_const_mul' _ _ ENNReal.coe_ne_top, ENNReal.coe_mul]
+        exact mul_le_mul' le_rfl (D.lintegral_density_le hm _)
+
+variable {F : t.Field → ℂ} {B : ℝ}
+
+variable (hm : ∫⁻ β, D.lawDensity y β ∂D.coordMeasure ρ ≤ m)
+  (hF : ∀ β, D.lawDensity y β ≠ 0 → ‖F (D.oldPoint y β)‖ * D.rFactor hL 𝔫 r s y β ≤ B)
 
 include hF in
 /-- The function under the integral over the first class is at most `B` times the density of the
-integrals, if `F` times the factors of the operation is at most `B` where the density does not
-vanish. -/
+law, if `F` times the factors of the operation is at most `B` where the density does not vanish. -/
 theorem norm_mul_rWeight_le [NeZero N] (β : D.RCoord ρ) :
-    ‖F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)‖ ≤ B * D.density (D.rBlock y) β := by
+    ‖F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)‖ ≤ B * D.lawDensity y β := by
   rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (D.rWeight_nonneg hL 𝔫 r s y β), rWeight,
     ← mul_assoc]
-  by_cases h : D.density (D.rBlock y) β = 0
+  by_cases h : D.lawDensity y β = 0
   · simp [h]
   · exact mul_le_mul_of_nonneg_right (hF β h) (NNReal.coe_nonneg _)
 
@@ -236,21 +287,21 @@ include hm hF
 the operation is bounded. -/
 theorem integrable_mul_rWeight [NeZero N] (hFm : Measurable F) :
     Integrable (fun β ↦ F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)) (D.coordMeasure ρ) :=
-  ((D.integrable_density hm (D.rBlock y)).const_mul B).mono'
+  ((D.integrable_lawDensity hm).const_mul B).mono'
     ((hFm.comp ((D.measurable_oldPoint _ ρ).comp measurable_prodMk_left)).mul
       (Complex.measurable_ofReal.comp ((D.measurable_rWeight hL 𝔫 r s ρ).comp
         measurable_prodMk_left))).aestronglyMeasurable
     (.of_forall fun β ↦ D.norm_mul_rWeight_le hF β)
 
 /-- **The pointwise bound of the new integrand** (Core, `thm:r-operation`(v)): a bound `B` of `F`
-times the factors of the operation at the old fields over the new field `y` gives the bound
-`B m^{#𝒳₁}` of the new integrand at `y`, `m` a bound of the masses of the integrals over the
-components of the first class. -/
+times the factors of the operation at the old fields over the new field `y` gives the bound `B m` of
+the new integrand at `y`, `m` a bound of the integral of the density of the law of the old fields
+over `y` (`lintegral_lawDensity_le`). -/
 theorem norm_rIntegrand_le [NeZero N] (hB : 0 ≤ B) :
-    ‖D.rIntegrand hL 𝔫 r s F y‖ ≤ B * m ^ #ρ.first :=
-  (norm_integral_le_of_norm_le ((D.integrable_density hm (D.rBlock y)).const_mul B)
+    ‖D.rIntegrand hL 𝔫 r s F y‖ ≤ B * m :=
+  (norm_integral_le_of_norm_le ((D.integrable_lawDensity hm).const_mul B)
     (.of_forall fun β ↦ D.norm_mul_rWeight_le hF β)).trans ((integral_const_mul B _).trans_le
-      (mul_le_mul_of_nonneg_left (D.integral_density_le hm _) hB))
+      (mul_le_mul_of_nonneg_left (D.integral_lawDensity_le hm) hB))
 
 omit hm hF
 

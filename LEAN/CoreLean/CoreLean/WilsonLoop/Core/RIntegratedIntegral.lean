@@ -123,7 +123,7 @@ theorem ae_forall_prod_fieldDensity_mul (h𝔫 : 𝔫.toHistoryTests = c.history
           ((t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests (D.rBlock y) *
             t.label.rBoxDensity P 𝔫 r s ρ.treated (D.rBlock y) *
               t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated (D.oldPoint y β) *
-                D.density (D.rBlock y) β : ℝ) : ℂ) := by
+                D.lawDensity y β : ℝ) : ℂ) := by
   have hslice (Y : ℓ⁺.largeComponents) :
       ∀ᵐ y ∂f.rRefMeasure P hL ρ r, y.2 Y ∈ f.sliceSet P ρ r Y := by
     have hq : QuasiMeasurePreserving (fun y : f.RSpace P hL ρ ↦ y.2 Y)
@@ -133,12 +133,13 @@ theorem ae_forall_prod_fieldDensity_mul (h𝔫 : 𝔫.toHistoryTests = c.history
   refine (ae_all_iff.2 hslice).mono fun y hy β ↦ ?_
   by_cases hF0 : F (D.oldPoint y β) = 0
   · simp [hF0]
-  by_cases hβ : D.density (D.rBlock y) β = 0
+  by_cases hβ : D.lawDensity y β = 0
   · simp [rWeight, hβ]
   by_cases hw : t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated (D.oldPoint y β) = 0
   · simp [rWeight, rFactor, hw]
   have hΦ := hF _ hF0
-  rw [← prod_fieldDensity_mul_rFactor hρ H hy fun Y hY ↦ (isBoxTested_rBlock h𝔫 hρ ht hD hβ hΦ
+  rw [← prod_fieldDensity_mul_rFactor hρ H hy fun Y hY ↦ (isBoxTested_rBlock h𝔫 hρ ht hD
+    (D.density_ne_zero_of_lawDensity_ne_zero hβ) hΦ
     (htest _ hΦ) hw (mem_sdiff.1 hY).1).boxTestFactorAt_ne_zero, rWeight]
   push_cast
   ring
@@ -160,7 +161,7 @@ theorem ae_prod_fieldDensity_smul_rIntegrand (h𝔫 : 𝔫.toHistoryTests = c.hi
           ((t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests (D.rBlock y) *
             t.label.rBoxDensity P 𝔫 r s ρ.treated (D.rBlock y) *
               t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated (D.oldPoint y β) *
-                D.density (D.rBlock y) β : ℝ) : ℂ) ∂D.coordMeasure ρ := by
+                D.lawDensity y β : ℝ) : ℂ) ∂D.coordMeasure ρ := by
   refine (ae_forall_prod_fieldDensity_mul h𝔫 hρ ht hD H htest hF).mono fun y hy ↦ ?_
   rw [NNReal.smul_def, ← Complex.coe_smul, smul_eq_mul, rIntegrand, ← integral_const_mul]
   exact integral_congr_ae (.of_forall hy)
@@ -187,7 +188,7 @@ theorem integral_rIntegrand_smul (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
         ((t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests (D.rBlock y) *
           t.label.rBoxDensity P 𝔫 r s ρ.treated (D.rBlock y) *
             t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated (D.oldPoint y β) *
-              D.density (D.rBlock y) β : ℝ) : ℂ) ∂D.coordMeasure ρ) • g y
+              D.lawDensity y β : ℝ) : ℂ) ∂D.coordMeasure ρ) • g y
         ∂f.rRefMeasure P hL ρ r := by
   rw [rMeasure_eq_withDensity, integral_withDensity_eq_integral_smul measurable_prod_fieldDensity]
   refine integral_congr_ae

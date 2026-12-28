@@ -146,21 +146,38 @@ theorem IsAEInvariant.isStepGaugeInvariant [NeZero N] {t : CoreTerm C G n} {f : 
       (hR.comp (a.measurable_fieldAct.comp ((hw.comp measurable_fst).prodMk
         measurable_snd))).aestronglyMeasurable
       (hR.comp measurable_snd).aestronglyMeasurable).1 (.of_forall fun u ↦ hred (w u))
-  have hs : MeasurePreserving (fun p : f.Fields × (t.haarBonds → G.carrier) ↦ f.fibrePoint p.1 p.2)
-      (f.componentMeasure.prod (Measure.pi fun _ ↦ haar G)) t.measure :=
-    f.measurePreserving_split.symm.comp Measure.measurePreserving_swap
-  filter_upwards [Measure.ae_ae_of_ae_prod (hs.quasiMeasurePreserving.ae key)] with φ hφ
+  filter_upwards [f.ae_ae_fibrePoint key] with φ hφ
   filter_upwards [hφ] with v hv
-  filter_upwards [hv] with u h'
-  rw [a.fieldAct_fibrePoint_of_eq_one fun x hx ↦
+  have hv' : ∀ᵐ u ∂(Measure.pi fun _ : C.offCentrePoints n hk (t.label.gaugePoints hk P) ↦ haar G),
+      f.totalWeight φ (GField.glue t.haarBonds v (f.rest φ)) ≠ 0 →
+        t.reducedIntegrand c (a.fieldAct (w u) (f.fibrePoint φ v)) =
+          t.reducedIntegrand c (f.fibrePoint φ v) := by
+    by_cases h0 : f.totalWeight φ (GField.glue t.haarBonds v (f.rest φ)) = 0
+    · exact .of_forall fun _ h ↦ absurd h0 h
+    · filter_upwards [hv h0] with u h' _ using h'
+  filter_upwards [hv'] with u h'
+  have hone : ∀ x ∈ siteNbhd (t.label.Z n) (C.L ^ n), (w u).1 x = 1 := fun x hx ↦
     Label.blockConst_eq_one_of_notMem_gaugeRegion (hu u)
-      (Label.notMem_gaugeRegion_of_mem_siteNbhd le_rfl hk hx)] at h'
+      (Label.notMem_gaugeRegion_of_mem_siteNbhd le_rfl hk hx)
   have e : t.label.latticeGauge (w u).1 =
       GaugeTransform.ofFun (C.extendOne n hk (t.label.gaugePoints hk P) u) :=
     t.label.latticeGauge_blockConst (G := G)
       (GaugeTransform.ofFun (C.extendOne n hk (t.label.gaugePoints hk P) u))
-  rw [fibreReducedIntegrand, fibreReducedIntegrand, fibrePoint_restrict_glue, GField.gauge_eq_smul,
-    ← h', e, GField.restrict_smul, GField.restrict_glue]
+  -- the transformation moves the field on the Haar bonds only, and not the densities
+  have hgl : GField.glue t.haarBonds (t.label.latticeGauge (w u).1 • v) (f.rest φ) =
+      t.label.latticeGauge (w u).1 • GField.glue t.haarBonds v (f.rest φ) := by
+    have h := a.glue_smul_rest_act (w u) (v, φ)
+    rwa [show (fun X ↦ a.act X (w u) (φ X)) = φ from funext fun X ↦ a.act_of_eq_one X (w u)
+      (fun x hx ↦ hone x (siteNbhd_mono (Label.unionSites_subset_Z_of_mem_largeComponents X.2)
+        le_rfl hx)) (φ X)] at h
+  have hwt : f.totalWeight φ (GField.glue t.haarBonds (t.label.latticeGauge (w u).1 • v)
+      (f.rest φ)) = f.totalWeight φ (GField.glue t.haarBonds v (f.rest φ)) := by
+    rw [hgl]
+    exact a.totalWeight_smul_of_eq_one hone φ _
+  rw [GField.gauge_eq_smul, ← e, ← hgl, fibreReducedIntegrand_glue, fibreReducedIntegrand_glue, hwt]
+  rcases eq_or_ne (f.totalWeight φ (GField.glue t.haarBonds v (f.rest φ))) 0 with h0 | h0
+  · rw [h0, zero_smul, zero_smul]
+  rw [← a.fieldAct_fibrePoint_of_eq_one hone, h' h0]
 
 /-! ### The property along the run -/
 

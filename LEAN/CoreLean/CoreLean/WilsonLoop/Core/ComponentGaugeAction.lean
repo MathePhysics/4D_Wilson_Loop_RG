@@ -60,6 +60,8 @@ map preserving `τ_X`.
 
 open Finset MeasureTheory
 
+open scoped ENNReal
+
 noncomputable section
 
 namespace CoreLean
@@ -120,6 +122,11 @@ structure GaugeAction {t : DensityTerm C G n} (f : t.ComponentForm) where
   /-- The field `V_n` off the Haar bonds transforms by the induced transformation. -/
   rest_act : ∀ (w : t.label.gaugeGroup G) (φ : f.Fields), ∀ b ∉ t.haarBonds,
     f.rest (fun X ↦ act X w (φ X)) b.1 b.2 = (t.label.latticeGauge w.1 • f.rest φ) b.1 b.2
+  /-- The density `w_X(V_n, φ_X)` of the measure of the component `X` is invariant when `V_n` and
+  the fields of `X` move together. -/
+  weight_act : ∀ (X : t.label.largeComponents) (w : t.label.gaugeGroup G)
+    (V : GField G (C.cellNum n)) (φ : f.Φ X),
+    f.weight X (t.label.latticeGauge w.1 • V) (act X w φ) = f.weight X V φ
 
 namespace GaugeAction
 
@@ -138,17 +145,25 @@ theorem split_fieldAct (w : t.label.gaugeGroup G) (x : t.Field) :
       fun X ↦ a.act X w ((f.split x).2 X)) :=
   split_fibrePoint _ _
 
-/-- **The map to `V_n` commutes with the action.** -/
-@[simp]
-theorem toBlock_fieldAct (w : t.label.gaugeGroup G) (x : t.Field) :
-    t.toBlock (a.fieldAct w x) = t.label.latticeGauge w.1 • t.toBlock x := by
-  rw [f.toBlock_eq, f.toBlock_eq, split_fieldAct]
+/-- The field `V_n` glued from the split fields moves by the induced transformation when the
+field on the Haar bonds and the fields of the components move. -/
+theorem glue_smul_rest_act (w : t.label.gaugeGroup G)
+    (p : (t.haarBonds → G.carrier) × f.Fields) :
+    GField.glue t.haarBonds (t.label.latticeGauge w.1 • p.1) (f.rest fun X ↦ a.act X w (p.2 X)) =
+      t.label.latticeGauge w.1 • GField.glue t.haarBonds p.1 (f.rest p.2) := by
   funext μ y
   by_cases hb : (μ, y) ∈ t.haarBonds
   · rw [GField.glue_of_mem hb, GaugeTransform.smul_apply, GField.glue_of_mem hb]
     rfl
   · rw [GField.glue_of_notMem hb, GaugeTransform.smul_apply, GField.glue_of_notMem hb]
     exact a.rest_act w _ _ hb
+
+/-- **The map to `V_n` commutes with the action.** -/
+@[simp]
+theorem toBlock_fieldAct (w : t.label.gaugeGroup G) (x : t.Field) :
+    t.toBlock (a.fieldAct w x) = t.label.latticeGauge w.1 • t.toBlock x := by
+  rw [f.toBlock_eq, f.toBlock_eq, split_fieldAct]
+  exact a.glue_smul_rest_act w (f.split x)
 
 /-- The maps of the fields are Borel, jointly in the transformation and the field. -/
 theorem measurable_fieldAct :
@@ -162,13 +177,29 @@ theorem measurable_fieldAct :
       (measurable_fst.comp hs)
 
 /-- **The maps of the fields preserve the measure of the term** (Core `def:density`(iv)): the Haar
-measure of `V_n` is invariant under the gauge transformations, and `τ_X` under the action. -/
+measure of `V_n` is invariant under the gauge transformations, `τ_X` under the action, and so is
+the density `∏_X w_X` of the measure of the term (`weight_act`). -/
 theorem measurePreserving_fieldAct (w : t.label.gaugeGroup G) :
-    MeasurePreserving (a.fieldAct w) t.measure t.measure :=
-  f.measurePreserving_split.symm.comp
-    (((measurePreserving_smul_bonds _ _).prod
-      (measurePreserving_pi _ _ fun X ↦ a.measurePreserving_act X w)).comp
-        f.measurePreserving_split)
+    MeasurePreserving (a.fieldAct w) t.measure t.measure := by
+  set g : (t.haarBonds → G.carrier) × f.Fields → (t.haarBonds → G.carrier) × f.Fields :=
+    fun p ↦ (t.label.latticeGauge w.1 • p.1, fun X ↦ a.act X w (p.2 X))
+  have hg : MeasurePreserving g ((Measure.pi fun _ ↦ haar G).prod f.componentMeasure)
+      ((Measure.pi fun _ ↦ haar G).prod f.componentMeasure) :=
+    (measurePreserving_smul_bonds _ _).prod
+      (measurePreserving_pi _ _ fun X ↦ a.measurePreserving_act X w)
+  set d : (t.haarBonds → G.carrier) × f.Fields → ℝ≥0∞ :=
+    fun p ↦ (f.totalWeight p.2 (GField.glue t.haarBonds p.1 (f.rest p.2)) : ℝ≥0∞)
+  have hd : d ∘ g = d := funext fun p ↦ by
+    simp only [d, g, Function.comp_apply, a.glue_smul_rest_act w p, totalWeight]
+    exact congrArg _ (Finset.prod_congr rfl fun X _ ↦ a.weight_act X w _ _)
+  have hdg : MeasurePreserving g
+      (((Measure.pi fun _ ↦ haar G).prod f.componentMeasure).withDensity d)
+      (((Measure.pi fun _ ↦ haar G).prod f.componentMeasure).withDensity d) := by
+    refine ⟨hg.measurable, ?_⟩
+    conv_lhs => rw [← hd]
+    rw [Measure.map_withDensity_comp _ hg.measurable
+      f.measurable_splitWeight.coe_nnreal_ennreal, hg.map_eq]
+  exact f.measurePreserving_splitWeight.symm.comp (hdg.comp f.measurePreserving_splitWeight)
 
 /-- **A transformation which is `id` near the components moves the field `V_n` only** (Core, the
 proof of `lem:step-term`). -/
@@ -181,6 +212,18 @@ theorem fieldAct_fibrePoint_of_eq_one {w : t.label.gaugeGroup G}
   funext X
   exact a.act_of_eq_one X w (fun x hx ↦ hw x (siteNbhd_mono
     (Label.unionSites_subset_Z_of_mem_largeComponents X.2) le_rfl hx)) (φ X)
+
+include a in
+/-- **The densities of the components do not see a transformation which is `id` near the
+components**: by `weight_act`, as such a transformation fixes their fields (`act_of_eq_one`). -/
+theorem totalWeight_smul_of_eq_one {w : t.label.gaugeGroup G}
+    (hw : ∀ x ∈ siteNbhd (t.label.Z n) (C.L ^ n), w.1 x = 1) (φ : f.Fields)
+    (V : GField G (C.cellNum n)) :
+    f.totalWeight φ (t.label.latticeGauge w.1 • V) = f.totalWeight φ V := by
+  refine Finset.prod_congr rfl fun X _ ↦ ?_
+  conv_lhs => rw [← a.act_of_eq_one X w (fun x hx ↦ hw x (siteNbhd_mono
+    (Label.unionSites_subset_Z_of_mem_largeComponents X.2) le_rfl hx)) (φ X)]
+  exact a.weight_act X w V (φ X)
 
 /-- **A function of the fields of the term is invariant under the action** of the gauge
 transformations of its label. -/
@@ -230,6 +273,7 @@ def mulIntegrand (W : t.Field → ℂ) (hW : Measurable W) : (f.mulIntegrand W h
   measurePreserving_act := a.measurePreserving_act
   act_of_eq_one := a.act_of_eq_one
   rest_act := a.rest_act
+  weight_act := a.weight_act
 
 variable {a} in
 /-- The integrand with a further factor is invariant if the integrand and the factor are. -/
@@ -251,7 +295,8 @@ def ofOrdZero {t : DensityTerm C G 0} (f : t.ComponentForm) : f.GaugeAction :=
     measurable_act := fun X ↦ isEmptyElim X
     measurePreserving_act := fun X ↦ isEmptyElim X
     act_of_eq_one := fun X ↦ isEmptyElim X
-    rest_act := fun _ _ b hb ↦ absurd (by rw [haarBonds_of_ord_zero]; exact mem_univ b) hb }
+    rest_act := fun _ _ b hb ↦ absurd (by rw [haarBonds_of_ord_zero]; exact mem_univ b) hb
+    weight_act := fun X ↦ isEmptyElim X }
 
 end GaugeAction
 

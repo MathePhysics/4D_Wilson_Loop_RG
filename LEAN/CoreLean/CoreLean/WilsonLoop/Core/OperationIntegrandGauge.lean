@@ -422,15 +422,15 @@ include hc hρS hρ hT
 (Core, `lem:stage-coordinates`, `lem:box-slice`): the integrand of `eq:r-term` over the old fields
 and the new values on the boxes, against a bounded Borel function `g` of the field `newPoint`, in
 the fields of the new term and the coordinates of the integrals. -/
-theorem integral_density_smul_boxIntegrand_mul {g : f.RSpace P hL ρ → ℂ} (hg : Measurable g)
+theorem integral_lawDensity_smul_boxIntegrand_mul {g : f.RSpace P hL ρ → ℂ} (hg : Measurable g)
     {k : ℝ} (hgk : ∀ y, ‖g y‖ ≤ k) :
-    ∫ y, (∫ β, D.density (D.rBlock y) β • t.boxIntegrand P hL 𝔫 r s ρ (fun _ ↦ (1 : ℂ))
+    ∫ y, (∫ β, D.lawDensity y β • t.boxIntegrand P hL 𝔫 r s ρ (fun _ ↦ (1 : ℂ))
         (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock y), D.oldPoint y β)
           ∂D.coordMeasure ρ) * g y ∂f.rRefMeasure P hL ρ r =
       ∫ q, t.boxIntegrand P hL 𝔫 r s ρ (fun _ ↦ (1 : ℂ)) q * g (newPoint f P hL ρ q)
         ∂(Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b).prod t.measure := by
   have h1 : ∃ k : ℝ, ∀ _ : GField G (C.cellNum n), ‖(1 : ℂ)‖ ≤ k := ⟨1, fun _ ↦ norm_one.le⟩
-  have hI := hc.integrable_density_smul_boxIntegrand (g := fun _ ↦ (1 : ℂ)) hρS hρ hT
+  have hI := hc.integrable_lawDensity_smul_boxIntegrand (g := fun _ ↦ (1 : ℂ)) hρS hρ hT
     stronglyMeasurable_const h1
   have hB₀ := hT.integrable_boxIntegrand (hL := hL) (g := fun _ ↦ (1 : ℂ)) hρS hρ
     stronglyMeasurable_const h1
@@ -442,14 +442,14 @@ theorem integral_density_smul_boxIntegrand_mul {g : f.RSpace P hL ρ → ℂ} (h
   generalize t.boxIntegrand P hL 𝔫 r s ρ (fun _ ↦ (1 : ℂ)) = B at hI hB₀ hB₁ ⊢
   obtain ⟨A, hJ, hA₀⟩ := hc.exists_map_restrict_oldPoint (r := r) hρS hρ
   have hJm := D.measurable_restrict_oldPoint hL ρ
-  have hd := D.measurable_density_rBlock hL ρ
+  have hd := D.measurable_lawDensity hL ρ
   have hB : Integrable (fun q ↦ B q * g (newPoint f P hL ρ q))
       ((Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b).prod t.measure) :=
     hB₀.mul_bdd (hg.comp measurable_newPoint).aestronglyMeasurable (.of_forall fun _ ↦ hgk _)
   have hi := hB.mono_measure (Measure.prod_mono le_rfl (Measure.restrict_le_self (s := A)))
   have hi' := hJ ▸ hi
   -- the change of variables, off the fields where the integrand vanishes
-  have hJ' : ∫ p : f.RSpace P hL ρ × D.RCoord ρ, D.density (D.rBlock p.1) p.2 •
+  have hJ' : ∫ p : f.RSpace P hL ρ × D.RCoord ρ, D.lawDensity p.1 p.2 •
       (B (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2) *
         g (newPoint f P hL ρ
           (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2)))
@@ -464,18 +464,19 @@ theorem integral_density_smul_boxIntegrand_mul {g : f.RSpace P hL ρ → ℂ} (h
     rw [hB₁ (v, x) (hA₀ x hx), zero_mul]
     rfl
   -- where the density does not vanish the new field is the given one
-  have hp (y : f.RSpace P hL ρ) (β : D.RCoord ρ) : D.density (D.rBlock y) β •
+  have hp (y : f.RSpace P hL ρ) (β : D.RCoord ρ) : D.lawDensity y β •
       (B (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock y), D.oldPoint y β) *
         g (newPoint f P hL ρ
           (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock y), D.oldPoint y β))) =
-      D.density (D.rBlock y) β •
+      D.lawDensity y β •
         B (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock y), D.oldPoint y β) * g y := by
-    by_cases hβ : D.density (D.rBlock y) β = 0
+    by_cases hβ : D.lawDensity y β = 0
     · simp [hβ]
-    · rw [newPoint_restrict_oldPoint hc hρS hρ hβ, smul_mul_assoc]
+    · rw [newPoint_restrict_oldPoint hc hρS hρ (D.density_ne_zero_of_lawDensity_ne_zero hβ),
+        smul_mul_assoc]
   rw [← hJ']
   simp only [hp]
-  have hIg : Integrable (fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.density (D.rBlock p.1) p.2 •
+  have hIg : Integrable (fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.lawDensity p.1 p.2 •
       B (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2) * g p.1)
         ((f.rRefMeasure P hL ρ r).prod (D.coordMeasure ρ)) :=
     hI.mul_bdd (hg.comp measurable_fst).aestronglyMeasurable (.of_forall fun p ↦ hgk p.1)
@@ -490,13 +491,13 @@ theorem integral_rIntegrand_mul_eq {g : f.RSpace P hL ρ → ℂ} (hg : Measurab
     ∫ y, D.rIntegrand hL 𝔫 r s t.integrand y * g y ∂D.rMeasure hL 𝔫 r s ρ =
       ∫ q, t.boxIntegrand P hL 𝔫 r s ρ (fun _ ↦ (1 : ℂ)) q * g (newPoint f P hL ρ q)
         ∂(Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b).prod t.measure := by
-  rw [← integral_density_smul_boxIntegrand_mul hc hρS hρ hT hg hgk]
+  rw [← integral_lawDensity_smul_boxIntegrand_mul hc hρS hρ hT hg hgk]
   refine (ROperationData.integral_rIntegrand_smul hT.toHistoryTests_eq hρ hT.hasStageField
     (hc.isOverSlab_first hρS hρ)
     (fun Y hY ↦ hT.isBoxWeightMeasurable_of_mem hρS hρ Y (mem_sdiff.1 hY).1)
     hT.freshTest_ne_zero (fun _ h ↦ h) g).trans (integral_congr_ae (.of_forall fun y ↦ ?_))
   refine congrArg (· * g y) (integral_congr_ae (.of_forall fun β ↦ ?_))
-  exact ((hc.density_smul_boxIntegrand hρS hρ y β).trans (mul_one _)).symm
+  exact ((hc.lawDensity_smul_boxIntegrand hρS hρ y β).trans (mul_one _)).symm
 
 end Construction
 

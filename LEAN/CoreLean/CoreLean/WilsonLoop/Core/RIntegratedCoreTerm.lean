@@ -34,9 +34,9 @@ Let `D` be the integrals over the old fields of the components, for a component 
   term lives on its history set, where its test function does not vanish.
 * `DensityTerm.ComponentForm.ROperationData.ae_history_rCoreTerm`: almost every field at which the
   new test function does not vanish lies in the new history set, if `τ_t` has this property and the
-  integrals over the first class do not vanish at almost every such field;
-  `DensityTerm.ComponentForm.ROperationData.mass_ne_zero_of_mem_rHistory`: they do not vanish on
-  the new history set.
+  integrals over the first class against the measure of `τ_t` do not vanish at almost every such
+  field; `DensityTerm.ComponentForm.ROperationData.mass_ne_zero_of_mem_rHistory`: the masses of the
+  integrals do not vanish on the new history set.
 * `DensityTerm.ComponentForm.ROperationData.exists_oldPoint_mem_history`: over a field of the new
   history set there is an old field in the old history set.
 
@@ -279,22 +279,37 @@ theorem stateLocal_rCoreForm (hρ : ρ.TreatsSmallOld P.toOperationParams) (hf :
       (f.split (D.basePoint y)).2 = (f.split (D.basePoint y')).2 := by
     simp only [basePoint, split_fibrePoint, h]
   refine ⟨fun (y y' : f.RSpace P hL ρ) (h : y.2 = y'.2) ↦ ?_,
+    fun Y (y y' : f.RSpace P hL ρ) (h : y.2 Y = y'.2 Y) j hj b hb hb' ↦ ?_,
     fun (y y' : f.RSpace P hL ρ) (h : y.2 = y'.2) ↦ ?_,
     fun (y y' : f.RSpace P hL ρ) (h : y.2 = y'.2) ↦ ?_⟩
-  rotate_left
+  · rw [data_rCoreTerm, data_rCoreTerm, toBlock_rCoreTerm]
+    funext j
+    rcases eq_or_ne j n with rfl | hj
+    · rw [Function.update_self]
+      funext μ x
+      by_cases hZ : (μ, x) ∈ C.bondsMeeting j t.label.ord_le ρ.region
+      · exact Label.RChoice.newData_self_of_mem hZ
+      · rw [Label.RChoice.newData_self_of_notMem hZ, hf.data_self]
+        exact toBlock_basePoint_eq_of_notMem_region (hL := hL) y hρ hZ
+    · rw [Function.update_of_ne hj, Label.RChoice.newData_of_ne hj, Label.RChoice.newData_of_ne hj,
+        hf.data_eq _ _ (hsplit h), Function.update_of_ne hj]
+  · -- Below the layer `n` the new data are the old ones, which read the old fields of the
+    -- component, kept by the new term; the new `Ω_{j+1}` contains the old one.
+    obtain ⟨hY, hYf⟩ := Label.mem_largeComponents_rLabel.1 Y.2
+    have hΩ : ∀ z, z ∈ (C.pi n t.label.ord_le).unionSites Y.1 \
+        (t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)).Ω (j + 1) →
+          z ∈ (C.pi n t.label.ord_le).unionSites Y.1 \ t.label.Ω (j + 1) := fun z hz ↦ by
+      rw [Label.rLabel_Ω_of_le _ _ hj, mem_sdiff, mem_union, not_or] at hz
+      exact mem_sdiff.2 ⟨hz.1, hz.2.1⟩
+    rw [data_rCoreTerm, data_rCoreTerm, Label.RChoice.newData_of_ne hj.ne,
+      Label.RChoice.newData_of_ne hj.ne]
+    refine hf.data_congr ⟨Y.1, hY⟩ _ _ ?_ j hj b (hΩ _ hb) (hΩ _ hb')
+    simp only [basePoint, split_fibrePoint]
+    change (y.2.joinAt _ Y.1 hY) = (y'.2.joinAt _ Y.1 hY)
+    rw [RFields.joinAt_of_notMem _ _ hY hYf, RFields.joinAt_of_notMem _ _ hY hYf]
+    exact congrArg Prod.fst h
   · rw [fluct_rCoreTerm, fluct_rCoreTerm, hf.fluct_eq _ _ (hsplit h)]
   · rw [pending_rCoreTerm, pending_rCoreTerm, hf.pending_eq _ _ (hsplit h)]
-  rw [data_rCoreTerm, data_rCoreTerm, toBlock_rCoreTerm]
-  funext j
-  rcases eq_or_ne j n with rfl | hj
-  · rw [Function.update_self]
-    funext μ x
-    by_cases hZ : (μ, x) ∈ C.bondsMeeting j t.label.ord_le ρ.region
-    · exact Label.RChoice.newData_self_of_mem hZ
-    · rw [Label.RChoice.newData_self_of_notMem hZ, hf.data_self]
-      exact toBlock_basePoint_eq_of_notMem_region (hL := hL) y hρ hZ
-  · rw [Function.update_of_ne hj, Label.RChoice.newData_of_ne hj, Label.RChoice.newData_of_ne hj,
-      hf.data_eq _ _ (hsplit h), Function.update_of_ne hj]
 
 /-! ### The tests of the relic regions -/
 
@@ -338,7 +353,7 @@ theorem hasHistorySupport_rCoreTerm (h : t.HasHistorySupport c)
         D.density (D.rBlock y) β ≠ 0 := by
     obtain ⟨h₁, h₂⟩ := mul_ne_zero_iff.1 hβ
     obtain ⟨h₂, h₃⟩ := mul_ne_zero_iff.1 (Complex.ofReal_ne_zero.1 h₂)
-    exact ⟨h₁, h₂, NNReal.coe_ne_zero.1 h₃⟩
+    exact ⟨h₁, h₂, D.density_ne_zero_of_lawDensity_ne_zero (NNReal.coe_ne_zero.1 h₃)⟩
   obtain ⟨β, hβ⟩ := nonempty_of_measure_ne_zero hm
   obtain ⟨h₁, h₂, h₃⟩ := key hβ
   have h₂' := left_ne_zero_of_mul (left_ne_zero_of_mul h₂)
@@ -352,8 +367,9 @@ theorem hasHistorySupport_rCoreTerm (h : t.HasHistorySupport c)
 
 /-! ### Almost every field has a history -/
 
-/-- **The integrals over the first class do not vanish at a field of the new history set**: the
-clause on the masses in `ae_history_rCoreTerm` is necessary. -/
+/-- **The integrals over the first class do not vanish at a field of the new history set**: where
+the densities of the components of `τ_t` are `1`, the clause on the masses in `ae_history_rCoreTerm`
+is necessary. -/
 theorem mass_ne_zero_of_mem_rHistory {y : f.RSpace P hL ρ}
     (hy : y ∈ D.rHistory hL 𝔫 r s c ρ) (X : ρ.first) :
     (D.firstIntegral X.2).mass (GField.restrict (t.label.offBoxBonds P X) (D.rBlock y)) ≠ 0 := by
@@ -364,47 +380,71 @@ theorem mass_ne_zero_of_mem_rHistory {y : f.RSpace P hL ρ}
   rw [lintegral_density] at h
   exact prod_ne_zero_iff.1 h X (mem_univ X)
 
+omit [NeZero N] in
+/-- **The integrals over the first class against the measure of `τ_t` do not vanish** at a field of
+the new term at which the masses of the integrals do not vanish, if the density `weightAt` of the
+measure of `τ_t` does not vanish at almost every old field over it at which the density of the
+integrals does not. -/
+theorem lintegral_lawDensity_ne_zero {y : f.RSpace P hL ρ}
+    (hm : ∀ X : ρ.first,
+      (D.firstIntegral X.2).mass (GField.restrict (t.label.offBoxBonds P X) (D.rBlock y)) ≠ 0)
+    (hw : ∀ᵐ β ∂D.coordMeasure ρ,
+      D.density (D.rBlock y) β ≠ 0 → f.weightAt (D.oldPoint y β) ≠ 0) :
+    ∫⁻ β, D.lawDensity y β ∂D.coordMeasure ρ ≠ 0 := by
+  have hdw : Measurable fun β : D.RCoord ρ ↦ (D.lawDensity y β : ℝ≥0∞) :=
+    ((D.measurable_lawDensity hL ρ).comp (measurable_prodMk_left (x := y))).coe_nnreal_ennreal
+  have hpos : ∫⁻ β, D.density (D.rBlock y) β ∂D.coordMeasure ρ ≠ 0 := by
+    rw [lintegral_density]
+    exact prod_ne_zero_iff.2 fun X _ ↦ hm X
+  intro h0
+  refine hpos (lintegral_eq_zero_of_ae_eq_zero ?_)
+  filter_upwards [(lintegral_eq_zero_iff hdw).1 h0, hw] with β hβ hβw
+  by_contra hne
+  have hd := ENNReal.coe_ne_zero.1 hne
+  exact ENNReal.coe_ne_zero.2 (mul_ne_zero hd (hβw hd)) hβ
+
 /-- **Almost every field of the new term at which its test function does not vanish lies in its
 history set** (Core, `def:density`(iv), the last sentence, for the terms of `𝐑ϱ`), for a term `τ_t`
 with this property, a choice which treats small and old components, integrals over the first class
-which are changes of variables, whose old fields lie over `V_n` on the slabs, and which do not
-vanish at almost every field at which the new test function does not.  At every old field over such
-a field, where the density of the integrals does not vanish, the old `χ_n(Ω_n)` does not vanish
-(`HistoryTests.labelTest_ne_zero_of_rLabel`), so almost every one lies in the history set of `τ_t`
-(`ae_ae_oldPoint`), and they have positive measure because the integrals do not vanish.  The tests
-of the relic regions pass at almost every field by the form of the measure
-(`ae_relicIndicator_eq_one`).  Neither the integrand of `τ_t` nor the factors of the operation at
-the old fields are read, and the sets of the changes of variables are arbitrary. -/
+which are changes of variables, whose old fields lie over `V_n` on the slabs, and whose integrals
+against the measure of `τ_t` do not vanish at almost every field at which the new test function
+does not: the density of the integrals times the density `weightAt` of the measure of `τ_t`
+(`def:density`(iv) and the remark after it) at the old fields has a nonzero integral.  Where the
+densities of the components of `τ_t` are `1`, this is that the masses of the integrals do not
+vanish (`lintegral_density`).  At every old field over such a field, where the density of the
+integrals does not vanish, the old `χ_n(Ω_n)` does not vanish
+(`HistoryTests.labelTest_ne_zero_of_rLabel`), so almost every one at which the density of `τ_t`
+does not vanish lies in the history set of `τ_t` (`ae_ae_oldPoint`), and they have positive measure
+by the clause on the integrals.  The tests of the relic regions pass at almost every field by the
+form of the measure (`ae_relicIndicator_eq_one`).  Neither the integrand of `τ_t` nor the factors of
+the operation at the old fields are read, and the sets of the changes of variables are
+arbitrary. -/
 theorem ae_history_rCoreTerm (hρ : ρ.TreatsSmallOld P.toOperationParams)
     (hD : ∀ X : ρ.first, ∃ S, (D.firstIntegral X.2).IsChangeOfVariables S)
     (hO : ∀ X : ρ.first, (D.firstIntegral X.2).IsOverSlab)
     (hae : ∀ᵐ x ∂t.measure, t.testFunction c x ≠ 0 → x ∈ t.history)
     (hmass : ∀ᵐ y ∂(D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).measure,
-      (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c y ≠ 0 → ∀ X : ρ.first,
-        (D.firstIntegral X.2).mass (GField.restrict (t.label.offBoxBonds P X)
-          ((D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).toBlock y)) ≠ 0) :
+      (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c y ≠ 0 →
+        ∫⁻ β, D.lawDensity y β ∂D.coordMeasure ρ ≠ 0) :
     ∀ᵐ y ∂(D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).measure,
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c y ≠ 0 →
         y ∈ (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).history := by
   have hold : ∀ᵐ y ∂f.rRefMeasure P hL ρ r, ∀ᵐ β ∂D.coordMeasure ρ,
-      D.density (D.rBlock y) β ≠ 0 → t.testFunction c (D.oldPoint y β) ≠ 0 →
-        D.oldPoint y β ∈ t.history :=
+      D.lawDensity y β ≠ 0 → t.testFunction c (D.oldPoint y β) ≠ 0 → D.oldPoint y β ∈ t.history :=
     D.ae_ae_oldPoint (p := fun x ↦ t.testFunction c x ≠ 0 → x ∈ t.history) hρ hD hae
   filter_upwards [hold.filter_mono (D.rMeasure_absolutelyContinuous hL 𝔫 r s ρ).ae_le,
     D.ae_relicIndicator_eq_one hL 𝔫 r s ρ, hmass] with (y : f.RSpace P hL ρ) hy hrelic hm hχ
-  have hpos : ∫⁻ β, D.density (D.rBlock y) β ∂D.coordMeasure ρ ≠ 0 := by
-    rw [lintegral_density]
-    exact prod_ne_zero_iff.2 fun X _ ↦ hm hχ X
-  refine ⟨fun h0 ↦ hpos (lintegral_eq_zero_of_ae_eq_zero ?_),
+  refine ⟨fun h0 ↦ hm hχ (lintegral_eq_zero_of_ae_eq_zero ?_),
     relicIndicator_ne_zero_iff.1 (hrelic ▸ one_ne_zero)⟩
   have h0' : ∀ᵐ β ∂D.coordMeasure ρ, (y, β) ∉ D.rHistoryPairs hL c ρ := ae_iff.2 (by simpa using h0)
   filter_upwards [hy, h0'] with β hβ hβ0
   by_contra hne
-  have hd : D.density (D.rBlock y) β ≠ 0 := fun h ↦ hne (by simp [h])
+  have hl : D.lawDensity y β ≠ 0 := ENNReal.coe_ne_zero.1 hne
+  have hd := D.density_ne_zero_of_lawDensity_ne_zero hl
   have hχ' : t.testFunction c (D.oldPoint y β) ≠ 0 :=
     c.historyTests.labelTest_ne_zero_of_rLabel hρ _ (fun b hb ↦ (D.toBlock_oldPoint_eq hO y β hd
         fun X hX hbX ↦ hb (Scales.bondsMeeting_mono (subset_biUnion_of_mem _ hX) hbX)).symm) hχ
-  exact hβ0 ⟨⟨hβ hd hχ', hχ'⟩, hd⟩
+  exact hβ0 ⟨⟨hβ hl hχ', hχ'⟩, hd⟩
 
 end DensityTerm.ComponentForm.ROperationData
 

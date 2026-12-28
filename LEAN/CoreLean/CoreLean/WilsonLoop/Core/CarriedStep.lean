@@ -76,11 +76,15 @@ namespace DensityTerm.ComponentForm
 variable [CompactSpace G.carrier] {t : CoreTerm C G n} (f : t.ComponentForm)
 
 /-- **The component form of a term with another integrand** (Core, `def:density`(iv)): the fields of
-the components, their measures and the splitting of `f`; the integrand enters neither the fields of
-the term nor their measure. -/
+the components, their measures, their densities and the splitting of `f`; the integrand enters
+neither the fields of the term nor their measure, nor the densities of the components. -/
 def withIntegrand {F : t.Field → ℂ} (hF : Measurable F) : (t.withIntegrand F hF).ComponentForm where
   Φ := f.Φ
   τ := f.τ
+  weight := f.weight
+  measurable_weight := f.measurable_weight
+  weight_bounded := f.weight_bounded
+  weight_congr := f.weight_congr
   split := f.split
   measurePreserving_split := f.measurePreserving_split
   rest := f.rest
@@ -117,15 +121,17 @@ variable {f} in
 /-- The state of the term with the factor reads the fields of the components if that of the term
 does: the state is the same. -/
 theorem StateLocal.mulIntegrand (hf : f.StateLocal) : (f.mulIntegrand W hW).StateLocal :=
-  ⟨hf.data_eq, hf.fluct_eq, hf.pending_eq⟩
+  ⟨hf.data_eq, hf.data_congr, hf.fluct_eq, hf.pending_eq⟩
 
 /-- **The reduced integrand of the term with the factor on a fibre** is that of the term times
 the factor at the fibre point (`CoreTerm.reducedIntegrand_mulIntegrand`). -/
 theorem fibreReducedIntegrand_mulIntegrand [NeZero N] (c : DensityConstants C G) (φ : f.Fields)
     (V : GField G (C.cellNum n)) :
     (f.mulIntegrand W hW).fibreReducedIntegrand c φ V =
-      f.fibreReducedIntegrand c φ V * W (f.fibrePoint φ (GField.restrict t.haarBonds V)) :=
-  CoreTerm.reducedIntegrand_mulIntegrand W hW _
+      f.fibreReducedIntegrand c φ V * W (f.fibrePoint φ (GField.restrict t.haarBonds V)) := by
+  unfold fibreReducedIntegrand
+  rw [smul_mul_assoc]
+  exact congrArg _ (CoreTerm.reducedIntegrand_mulIntegrand W hW _)
 
 end DensityTerm.ComponentForm
 
