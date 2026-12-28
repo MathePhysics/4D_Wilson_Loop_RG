@@ -199,9 +199,9 @@ end HistoryTests.StepIdentitySetting
 numbers `K` of `thm:minimiser` there is `c > 0` such that every setting of `thm:step-identity`
 with the mean transports and `ε' = 2 L² (1 + κ_s) ε̂ ≤ c` has the reference families. -/
 theorem HistoryTests.StepIdentitySetting.exists_forall_hasReferenceFamilies [NeZero N]
-    [ConnectedSpace G.carrier] {r : ℝ}
-    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
-    ∃ e₀ R₀ : ℕ, ∀ K : MinimiserConstants G r L, ∃ c > (0 : ℝ), e₀ ≤ K.eM₁ → R₀ ≤ K.R₂ → ∀ {eMc : ℕ} {C : CubeSystem} {H : HistoryTests C G} {O : OldTestsConstants}
+    [ConnectedSpace G.carrier] {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L)
+    (hr : G.IsLogRadius r) (hG : G.LieInput) :
+    ∃ c > (0 : ℝ), ∀ {eMc : ℕ} {C : CubeSystem} {H : HistoryTests C G} {O : OldTestsConstants}
       {n : ℕ} {ℓ : Label C n} {hk : n < C.k} (T : H.StepIdentitySetting O K hr hG eMc ℓ hk),
       H.UsesMeanTransports → H.newDataConstant T.ε ≤ c → T.HasReferenceFamilies := by
   obtain ⟨c, hc, h⟩ := HistoryTests.exists_isStepReferenceFamily K hr hG
@@ -264,7 +264,8 @@ theorem isStepGaugeInvariant_of_ord_zero {t : CoreTerm C G 0} (f : t.ComponentFo
     have hV : V ∈ GField.extensions t.haarBonds (f.rest φ) := fun b hb ↦
       absurd (by rw [haarBonds_of_ord_zero]; exact Finset.mem_univ b) hb
     rw [fibreReducedIntegrand, CoreTerm.reducedIntegrand, CoreTerm.testFunction_of_ord_zero,
-      Complex.ofReal_one, div_one, hF, toBlock_fibrePoint_restrict_of_mem_extensions φ hV]
+      Complex.ofReal_one, div_one, hF, toBlock_fibrePoint_restrict_of_mem_extensions φ hV,
+      totalWeight_of_ord_zero, one_smul]
   rw [key, key, hFu]
 
 end DensityTerm.ComponentForm
@@ -341,7 +342,8 @@ theorem StepDataRegular.isRegularData_fibre
       (Function.update (f.fibreData φ) n (GField.glue t.haarBonds Vj (f.rest φ)))
       (c.historyTests.newDataConstant T.ε) := by
   rw [fibreReducedIntegrand_glue] at hne
-  obtain ⟨hx, hχ⟩ := hs.mem_history_of_reducedIntegrand_ne_zero (right_ne_zero_of_smul hne)
+  obtain ⟨hx, hχ⟩ := hs.mem_history_of_reducedIntegrand_ne_zero
+    (right_ne_zero_of_smul (right_ne_zero_of_smul hne))
   rw [← hf.data_fibrePoint]
   exact h _ hx hχ Ω (by rwa [toBlock_fibrePoint])
 
@@ -426,7 +428,7 @@ theorem HasHistorySupport.complexIntegral_eq_integral_regionChangeSum
   filter_upwards [hΦu] with φ hφ
   refine Eq.trans ?_ (integral_labelTest_eq_sum_regionChangeTerm (T.componentFibre hT f φ) hB hN
     hΛ ht' (f.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable
-    ⟨M, fun _ ↦ hM _⟩ hφ (hreg.stepRegionRegular_componentFibre hs hf hT φ) hF
+    (DensityTerm.ComponentForm.exists_norm_fibreReducedIntegrand_le (f := f) hΦb φ) hφ (hreg.stepRegionRegular_componentFibre hs hf hT φ) hF
     ⟨cF, hcF⟩)
   refine integral_congr_ae (Filter.Eventually.of_forall fun Vj ↦ ?_)
   simp only [StepIdentitySetting.withData_F, Complex.real_smul, smul_eq_mul, Complex.ofReal_mul]
