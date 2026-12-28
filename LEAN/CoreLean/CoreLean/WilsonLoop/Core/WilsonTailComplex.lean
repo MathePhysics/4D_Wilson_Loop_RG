@@ -249,10 +249,12 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le [ConnectedSpace G
   have hsm' : IsWilsonPartMoveSmall S.toCubeSystem n P.toOperationParams c₁₀'' cf c₀ Kc C₂₄ Cτ δ
       Kd.Cd √(ĝ n) (2 * aStar) √(ĝ n) (S.α₀ n) (S.α₁ n) :=
     { hsm.toIsWilsonMoveSmall.mono (min_le_left _ _) le_rfl, hsm with }
-  obtain ⟨hreg, hm₀⟩ := HM h𝔫 h𝔱 hPa hsm' le_rfl hY h𝒵 hB hAf
-    (hq₀.isLayerPairOver.mono (fun i hi ↦ (hαle i hi).1) fun i hi ↦ (hαle i hi).2)
-  obtain ⟨-, hm⟩ := HM h𝔫 h𝔱 hPa hsm' le_rfl hY h𝒵 hB hAf
-    (hq.isLayerPairOver.mono (fun i hi ↦ (hαle i hi).1) fun i hi ↦ (hαle i hi).2)
+  have hα₀ (i) (hi : i ≤ n) := (hαle i hi).1
+  have hα₁ (i) (hi : i ≤ n) := (hαle i hi).2
+  replace hq₀ := hq₀.mono hα₀ hα₁
+  replace hq := hq.mono hα₀ hα₁
+  obtain ⟨hreg, hm₀⟩ := HM h𝔫 h𝔱 hPa hsm' le_rfl hY h𝒵 hB hAf hq₀.isLayerPairOver
+  obtain ⟨-, hm⟩ := HM h𝔫 h𝔱 hPa hsm' le_rfl hY h𝒵 hB hAf hq.isLayerPairOver
   replace hm₀ := hm₀ hq₀.defined
   replace hm := hm hq.defined
   -- the numbers of the brackets

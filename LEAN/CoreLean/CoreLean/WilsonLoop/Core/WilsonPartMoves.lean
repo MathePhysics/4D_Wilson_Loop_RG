@@ -84,6 +84,43 @@ structure IsWilsonPartMoveSmall (C : CubeSystem) (n : ℕ) (P : OperationParams)
   /-- The outer bonds of the localisation of `c₁` do not matter near `X`. -/
   tail_le : Cd * εs * Real.exp (-(δ * (C.M * C.R n) / 16)) ≤ labelMoveSize C P Kc C₂₄ rc
 
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- Restricting a gauge field already extended by the identity and then extending it again
+recovers the configuration for any second entry (Core, `def:evaluation-pairs`). -/
+@[simp] theorem PairOn.toConfig_ofConfig_extend {m : ℕ} [NeZero m] {Y : Finset (Site m)}
+    (U : SupportField G Y) (J : Form1 N m) :
+    (PairOn.ofConfig Y (U.extend 1).toConfig J).toConfig = (U.extend 1).toConfig := by
+  funext μ x
+  by_cases hb : (μ, x) ∈ bondsIn Y
+  · exact PairOn.toConfig_ofConfig _ _ _ hb
+  · simp [PairOn.toConfig, hb, GField.toConfig, SupportField.extend]
+
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **The real pair `(U, 0)` over the base** (Core, `def:evaluation-pairs`,
+`lem:wilson-tail-complex`). The plaquette and gauge conditions are inherited from the real part
+of any representation. Both the moving field and the forms of the second entry can be zero.
+This concerns only the explicit conditions, without a claim about the formation of the pair. -/
+theorem IsLayerPairOver.ofConfig_zero {C : CubeSystem} {Ω : ℕ → Finset (Site C.size)} {n : ℕ}
+    {Y : Finset (Site C.size)} {U : SupportField G Y} {α τ : ℕ → ℝ} {q : PairOn N Y}
+    (h : IsLayerPairOver C G Ω n α τ U q) :
+    IsLayerPairOver C G Ω n α 0 U (PairOn.ofConfig Y (U.extend 1).toConfig 0) := by
+  obtain ⟨βd, Br, bd, A, F, hq, hα, -⟩ := h
+  refine ⟨βd, Br, { bd with form := 0, size := 0 }, 0, 0, ?_, hα, fun _ _ ↦ le_rfl⟩
+  refine
+    { toHasLayerGauges := hq.toHasLayerGauges
+      eq := fun b ↦ by simp [SupportField.extend_of_mem 1 U b.2]
+      forms := SecondEntryForms.isFormOf_zero G _ _ Y
+      J_mem := fun _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie
+      plaq_le := hq.plaq_le
+      plaq_pair_le := ?_
+      size := fun _ _ ↦ SecondEntryForms.IsOfSizeOn.zero _ _ _ _ _ le_rfl
+      form_mem := fun _ _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie
+      form_le := fun _ _ _ _ _ ↦ by simp
+      grad_le := fun _ _ _ _ _ _ _ ↦ by simp [Dfw, Ad] }
+  intro m hm x μ ν hμν hp hx
+  rw [PairOn.toConfig_ofConfig_extend]
+  simpa only [coe_plaqDev] using hq.plaq_le m hm x μ ν hμν hp hx
+
 namespace Label.AreSmallOld
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
@@ -113,6 +150,20 @@ theorem IsWilsonPairOver.mono {Y : Finset (Site C.size)} {U : SupportField G Y} 
     (h : h𝒳.IsWilsonPairOver hL 𝔫 R s X 𝒵 f U α τ q H₁ H₂ H₃) (hα : ∀ i ≤ n, α i ≤ α' i)
     (hτ : ∀ i ≤ n, τ i ≤ τ' i) : h𝒳.IsWilsonPairOver hL 𝔫 R s X 𝒵 f U α' τ' q H₁ H₂ H₃ :=
   ⟨h.isLayerPairOver.mono hα hτ, h.defined⟩
+
+variable {h𝒳 hL 𝔫 R s 𝒵 f} in
+/-- **The Wilson pair at the real base** (Core, `lem:wilson-tail-complex`).
+At any forms where `c₁` is defined at `U`, the pair `(U, 0)` is real and satisfies the same
+explicit bounds as a pair over `U`, for nonnegative form bounds. -/
+theorem isWilsonPairOver_ofConfig_zero {Y : Finset (Site C.size)} {U : SupportField G Y}
+    {α τ : ℕ → ℝ} {q : PairOn N Y} {H₁ H₂ H₃ : Form1 N C.size}
+    (hq : IsLayerPairOver C G (h𝒳.chainNewSeq hL).Ω n α τ U q) (hτ : ∀ i ≤ n, 0 ≤ τ i)
+    (hd : h𝒳.IsBodyConfigDefined hL 𝔫 R s X 𝒵 f (U.extend 1).toConfig H₁ H₂ H₃) :
+    (PairOn.ofConfig Y (U.extend 1).toConfig 0).IsReal G ∧
+      h𝒳.IsWilsonPairOver hL 𝔫 R s X 𝒵 f U α τ (PairOn.ofConfig Y (U.extend 1).toConfig 0)
+        H₁ H₂ H₃ := by
+  refine ⟨fun b ↦ ⟨((U.extend 1) b.1.1 b.1.2).property, G.zero_mem_lie⟩, ?_⟩
+  exact ⟨hq.ofConfig_zero.mono (fun _ _ ↦ le_rfl) hτ, by rwa [PairOn.toConfig_ofConfig_extend]⟩
 
 /-- **The centres of the body at a gauge field `U`, with that of `c₁`** (Core,
 `lem:wilson-configurations`, `def:chain-pair`): the chain is formed over `U`, with the data of the

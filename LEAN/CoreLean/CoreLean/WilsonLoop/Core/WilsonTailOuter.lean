@@ -223,7 +223,8 @@ theorem MinimiserConstants.exists_norm_wilsonOuter_sub_le [NeZero N] (hr : G.IsL
   let B := ℓ.bodyDomain X 0
   let I := ℓ.componentInterior X 2
   let Z := minimalDomain C.toScales 𝔟.eMc 𝔟.M₁ B n \ I
-  have hZ : Z ⊆ B := sdiff_subset.trans (minimalDomain_subset (by omega))
+  have hZ : Z ⊆ B :=
+    (minimalDomain_sdiff_componentInterior_subset (Nat.one_le_of_lt hn) 𝔟).trans sdiff_subset
   have hgrid := Nat.add_le_add 𝔟.heMc ℓ.ord_le
   have hU₀ : (C.grid (𝔟.eMc + n) hgrid).IsUnion Z := by
     refine (isUnion_minimalDomain hgrid).sdiff
