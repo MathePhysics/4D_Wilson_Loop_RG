@@ -99,6 +99,8 @@ theorem StepLocalisationGrid.exp_neg_separation_le {S : Scales} {e : ℕ} {he : 
     1 / 2 * δ * (((StepLocalisationGrid.ofDomainSeq D hn hw hp).T.R * S.L ^ w : ℕ) : ℝ)
   nlinarith
 
+section StepSetting
+
 variable [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {S : Scales} {e : ℕ}
   {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {a₀v a₁v B₃ ε₁ c : ℝ}
   {Mc n eMc : ℕ} {V : Data G S}
@@ -151,6 +153,63 @@ theorem LocalisationWalkConstants.Supplies.exists_localisationChart [ConnectedSp
     hM hR hD _ _ hJ hu hadm
   exact ⟨hw.trans (Nat.sub_le e 1), { toStepLocalisationGrid := g, toParameterFieldData := X },
     hg, hθ, hc₁₂, hC, hΦ, hexp⟩
+
+end StepSetting
+
+variable [CompactSpace G.carrier] in
+/-- **The chart of the field with parameters in the setting of a step, with its numbers** (Core
+`def:block-size`, `lem:background-admissible`, `eq:background-admissible`,
+`prop:parameter-field`(i)): for a connected `G` and an odd `L ≥ 28` there are constants `W` of the
+walks which supply the families, and for each `κ₁` a block size `M_*(κ₁) ≥ L` (the larger of `L`
+and the `M_*(κ₁)` of `def:block-size` for the data of `W`), with the following property.  For
+every `B₃`, every `κ₁ ≥ 1` and every block size `M = L^e ≥ M_*(κ₁)` there is `ε₀ > 0` such that in
+the setting of a step of the order `n < k`, for any logarithm radius `r_G` and numbers
+`a^v_0, a^v_1`, with `M_c = M_*(κ₁)` and `ε₁ ≤ ε₀`, for every transport rule `𝔱` and every
+selection `E` of bonds of `T^{(n)}`, the chart of `Supplies.exists_localisationChart` exists at the
+background `U_{n+1}` of the step.  The radius of the second entry is
+`γ = min(γ₀, c₁₂ e^{-112κ₁})`, and `ε₀` makes `max(B₃, 0) ε₁` at most the threshold `c` of
+`lem:background-admissible` and `L³ max(B₃, 0) ε₁ < γ` (`eq:background-admissible`). -/
+theorem LocalisationWalkConstants.exists_supplies_and_localisationChart [ConnectedSpace G.carrier]
+    (hG : G.LieInput) (hL : 28 ≤ L) (hodd : Odd L) :
+    ∃ W : LocalisationWalkConstants L, W.Supplies hG ∧ ∃ Mstar : ℝ → ℕ, (∀ κ₁, L ≤ Mstar κ₁) ∧
+      ∀ (B₃ κ₁ : ℝ), 1 ≤ κ₁ → ∀ e : ℕ, Mstar κ₁ ≤ L ^ e → ∃ ε₀ > (0 : ℝ),
+      ∀ {r : ℝ} (hr : G.IsLogRadius r) {S : Scales}, S.L = L → ∀ {he : e ≤ S.mT} {R : ℕ}
+        [NeZero R] {D : DomainSeq S e he R} {a₀v a₁v : ℝ} {n : ℕ} (hn : n < S.k) {V : Data G S}
+        {ε₁ : ℝ}, D.IsStepSetting hr hG a₀v a₁v B₃ (Mstar κ₁) n V ε₁ → ε₁ ≤ ε₀ →
+        ∀ (𝔱 : TransportRule G S) (E : Finset (Fin 4 × Site (S.cellNum n))),
+        ∃ (hw : W.w ≤ e) (X : LocalisationChart S e hn.le (S.grid (e + n) (by omega)) hG κ₁ E),
+          X.toStepLocalisationGrid = StepLocalisationGrid.ofDomainSeq D hn.le hw (by omega) ∧
+          X.AtBackground W (D.stepBackground hr hG 𝔱 a₀v a₁v V) := by
+  -- the constants of the walks, with the walk exponent above the two cutoffs
+  obtain ⟨l, hl⟩ := hodd
+  let R₀ := Lattices.SeqDom.torus L ⟨l, hl⟩ (by omega)
+  obtain ⟨w₁, ha⟩ := exists_admitsBackground hG R₀ hL
+  obtain ⟨m, hm⟩ := exists_localisationWalkConstants_supplies hG R₀ hL
+  obtain ⟨W, hWw, hf⟩ := hm (max m w₁) (le_max_left _ _)
+  obtain ⟨c, hc, hadm⟩ := ha W (hWw ▸ le_max_right _ _)
+  -- the block size above `L` and the `M_*(κ₁)` of `def:block-size` for the data of `W`
+  refine ⟨W, hf, fun κ ↦ max L ((W.data 0).Mstar κ), fun κ ↦ le_max_left _ _, ?_⟩
+  intro B₃ κ₁ hκ₁ e he
+  -- the radius `γ` of the second entry and the bound `ε₀`
+  set γ := min W.γ₀ (W.c₁₂ * Real.exp (-(112 * κ₁))) with hγ
+  have hγ0 : 0 < γ := lt_min W.γ₀_pos (mul_pos W.c₁₂_pos (Real.exp_pos _))
+  have hL3 : (0 : ℝ) < (L : ℝ) ^ 3 := by positivity
+  have hB : 0 < max B₃ 0 + 1 := by positivity
+  refine ⟨min c (γ / (2 * (L : ℝ) ^ 3)) / (max B₃ 0 + 1), by positivity, ?_⟩
+  intro r hr S hSL he' R _ D a₀v a₁v n hn V ε₁ hset hε 𝔱 E
+  have hα : max B₃ 0 * ε₁ ≤ min c (γ / (2 * (L : ℝ) ^ 3)) := by
+    have h1 := (le_div_iff₀ hB).1 hε
+    have h2 := hset.nonneg
+    nlinarith [le_max_right B₃ 0]
+  have hblock : (W.data 0).IsBlockSize κ₁ (L ^ e) := ⟨⟨e, rfl⟩, (le_max_right _ _).trans he⟩
+  refine hf.exists_localisationChart hadm hset hSL hn (hSL ▸ le_max_left _ _) 𝔱 hκ₁ hblock
+    (hα.trans (min_le_left _ _)) hγ0 (min_le_left _ _) ?_ ?_ E
+  · refine (mul_le_mul_of_nonneg_right (min_le_right _ _) (Real.exp_pos _).le).trans_eq ?_
+    rw [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
+  · calc (L : ℝ) ^ 3 * (max B₃ 0 * ε₁) ≤ (L : ℝ) ^ 3 * (γ / (2 * (L : ℝ) ^ 3)) :=
+          mul_le_mul_of_nonneg_left (hα.trans (min_le_right _ _)) hL3.le
+      _ = γ / 2 := by field_simp
+      _ < γ := half_lt_self hγ0
 
 end CoreLean.WilsonLoop
 

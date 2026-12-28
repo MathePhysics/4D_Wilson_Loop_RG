@@ -47,7 +47,9 @@ of such a field in the setting of a step (`DomainSeq.exists_stepParamField`, not
   cubes at the moved background, for the move of a fluctuation in the polydisc `‖A‖_∞ < r_*`.
 * `DomainSeq.exists_stepParamField`: the field of the fluctuation with parameters exists in the
   setting of a step (Core `prop:parameter-field`, `lem:step-field`, `prop:action-fluctuation` and
-  the bound of the proof of `lem:remainder-local`, "The parameters"); stated, not proved.
+  the bound of the proof of `lem:remainder-local`, "The parameters"), from the chart of the step
+  with its numbers (`LocalisationWalkConstants.exists_supplies_and_localisationChart`) and
+  `DomainSeq.exists_stepParamField_of_localisationChart`, which is stated, not proved.
 
 ## Implementation notes
 
@@ -269,6 +271,57 @@ end ParamField
 
 end Fields
 
+/-- **The field of the fluctuation with parameters from the chart of a step** (Balaban Core
+`prop:parameter-field`, `lem:step-field`, `prop:action-fluctuation` and the proof of
+`lem:remainder-local`, "The parameters"): `exists_stepParamField` for given constants `W` of the
+walks, in the settings of a step in which, for the mean rule and every selection of bonds of
+`T^{(n)}`, the chart of the field with parameters of `W` exists on the grid of the old sequence at
+the background `U_{n+1}` (`LocalisationChart.AtBackground`).  The chart is supplied by
+`LocalisationWalkConstants.exists_supplies_and_localisationChart`; what is left is the field `H` of
+the chart at the constraint field `𝔟 = a_n⁻¹B'`: its value at one as a field of the moves of
+`prop:action-fluctuation` (`IsStepMoveField`), its locality in the moves, and the bound of the
+action of the cubes.  The statement is `exists_stepParamField` with the chart as a further
+hypothesis, so it follows from it.  Not proved. -/
+theorem exists_stepParamField_of_localisationChart [NeZero N] [ConnectedSpace G.carrier]
+    (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) (W : LocalisationWalkConstants L) :
+    ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
+      ∃ c > (0 : ℝ), ∃ C' ≥ (0 : ℝ), ∀ κ₁ : ℝ, 1 ≤ κ₁ → ∀ e : ℕ,
+      Mstar κ₁ ≤ L ^ e → ∃ ε₀ > (0 : ℝ),
+      ∀ {S : Scales}, S.L = L → ∀ {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
+        {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
+        D.IsStepSetting hr hG a₀v a₁v B₃ (Mstar κ₁) n V ε₁ →
+        MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃ → ε₁ ≤ ε₀ →
+        (∀ E : Finset (Fin 4 × Site (S.cellNum n)), ∃ (hw : W.w ≤ e)
+          (X : LocalisationChart S e (by omega) (S.grid (e + n) (by omega)) hG κ₁ E),
+          X.toStepLocalisationGrid =
+            StepLocalisationGrid.ofDomainSeq D (by omega) hw (by omega) ∧
+          X.AtBackground W (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V)) →
+        ∃ H : LocalisationField G S.size (S.cellNum n) (S.grid (e + n) (by omega)).Idx,
+          D.IsStepParamField hr hG a₀v a₁v hn V (c * Real.exp (-(112 * κ₁))) κ₁
+            (C' * ((L ^ e : ℕ) : ℝ) ^ 4) H := by
+  -- the field of the localisation expansion in the setting of [WL], which the field is to come
+  -- from on the steps whose old sequence is full
+  have _ := @exists_stepLocalisationField
+  -- the constraint field `𝔟 = a_n⁻¹B'` on the layer `n` of a general old sequence, whose nonzero
+  -- rows satisfy the hypothesis of `lem:step-field`(i)
+  have _ := @Lattices.SeqDom.scale_eq_and_sc_eq_of_localisationRows_ne_zero
+  -- the bound of the field in the units of the layer `n` and its locality in the selection of
+  -- bonds
+  have _ := @LocalisationChart.vectorBlockSpacing_mul_norm_field_apply_le
+  have _ := @LocalisationChart.field_eq_of_eqOn
+  -- on the old sequence the rows at the bonds `𝖻(𝒪)` are the source's `𝔟`, and the full bound
+  -- `eq:step-field-block` of `lem:step-field`(i) with its decay, at most `ω_M` on a step
+  have _ := @DomainSeq.isLevelRow_walkSeq_iff
+  have _ := @LocalisationChart.yNorm_increment_le
+  have _ := @StepLocalisationGrid.exp_neg_separation_le
+  -- upstream's `B'` of the step at a complex fluctuation is the move `stepMoveC`, and its value
+  -- on the coordinates of the step (the proof of `lem:remainder-local`, "The fluctuation")
+  have _ := @IsStepCoordinateSetting.cast_Bprime_eq_stepMoveC
+  have _ := @IsStepCoordinateSetting.moveC_stepMoveC_cast_apply_eq_Psi
+  have _ := @RetainedUnit.CoordSetting.CastsTo.cast_Bprime_eq_linearisedFormC
+  have _ := @RetainedUnit.CoordSetting.cast_Bprime_eq_linearisedFormC_of_eqOn
+  sorry
+
 /-- **The field of the fluctuation with parameters exists in the setting of a step** (Balaban
 Core `prop:parameter-field`, `lem:step-field`, `prop:action-fluctuation` and the proof of
 `lem:remainder-local`, "The parameters"): for a connected `G` and `L ≥ 28` there is a block size
@@ -300,10 +353,13 @@ The constraint field `𝔟` is defined on the layer `n` of any sequence
 (`Lattices.SeqDom.localisationRows`), and the chart `LocalisationChart`, on the grid
 `StepLocalisationGrid.ofDomainSeq` of any old sequence, carries the field with its holomorphy, its
 bounds in the units of the layer `n` and its locality.  The chart exists in the setting of a step
-(`LocalisationWalkConstants.Supplies.exists_localisationChart`), at a block size of
-`def:block-size` and with the numbers of `eq:background-admissible`, which the choice of `M_*(κ₁)`
-and `ε₀` has to supply; what is left is that choice and the identification of the value of the
-field at one with the moves.  The setting of the
+(`LocalisationWalkConstants.Supplies.exists_localisationChart`) at a block size of
+`def:block-size` and with the numbers of `eq:background-admissible`; the block size `M_*(κ₁)` and
+the bound `ε₀` which supply them are chosen in
+`LocalisationWalkConstants.exists_supplies_and_localisationChart`.  The proof takes the larger of
+that block size and the one of `exists_stepParamField_of_localisationChart`, which states what is
+left: the field of the chart as a field of the moves at one, its locality in the moves and the
+bound of the action of the cubes (not proved).  The setting of the
 localisation expansion `HistoryTests.BoundaryChangeStep.IsLocalisationSetting` is a setting of a
 step of the tests without large fields, so that the general setting of a step does not reduce to
 it. -/
@@ -319,33 +375,26 @@ theorem exists_stepParamField [NeZero N] [ConnectedSpace G.carrier] (hG : G.LieI
         ∃ H : LocalisationField G S.size (S.cellNum n) (S.grid (e + n) (by omega)).Idx,
           D.IsStepParamField hr hG a₀v a₁v hn V (c * Real.exp (-(112 * κ₁))) κ₁
             (C' * ((L ^ e : ℕ) : ℝ) ^ 4) H := by
-  -- the field of the localisation expansion in the setting of [WL], which the field is to come
-  -- from on the steps whose old sequence is full
-  have _ := @exists_stepLocalisationField
-  -- the constraint field `𝔟 = a_n⁻¹B'` on the layer `n` of a general old sequence, whose nonzero
-  -- rows satisfy the hypothesis of `lem:step-field`(i); the chart is to be built on it
-  have _ := @Lattices.SeqDom.scale_eq_and_sc_eq_of_localisationRows_ne_zero
-  -- the chart of the field on the grid of any old sequence, with the bound of the field in the
-  -- units of the layer `n` and its locality in the selection of bonds
-  have _ := @StepLocalisationGrid.ofDomainSeq
-  have _ := @LocalisationChart.vectorBlockSpacing_mul_norm_field_apply_le
-  have _ := @LocalisationChart.field_eq_of_eqOn
-  -- the chart in the setting of a step, at the background of the step, given the block size of
-  -- `def:block-size` and the numbers of `eq:background-admissible`
-  have _ := @LocalisationWalkConstants.Supplies.exists_localisationChart
-  -- on the old sequence the rows at the bonds `𝖻(𝒪)` are the source's `𝔟`, and the full bound
-  -- `eq:step-field-block` of `lem:step-field`(i) with its decay
-  have _ := @DomainSeq.isLevelRow_walkSeq_iff
-  have _ := @LocalisationChart.yNorm_increment_le
-  -- the numerical conditions of the families at the separation `R ≥ 27` of the step
-  have _ := @LocalisationWalkConstants.estimates
-  -- upstream's `B'` of the step at a complex fluctuation is the move `stepMoveC`, and its value
-  -- on the coordinates of the step (the proof of `lem:remainder-local`, "The fluctuation")
-  have _ := @IsStepCoordinateSetting.cast_Bprime_eq_stepMoveC
-  have _ := @IsStepCoordinateSetting.moveC_stepMoveC_cast_apply_eq_Psi
-  have _ := @RetainedUnit.CoordSetting.CastsTo.cast_Bprime_eq_linearisedFormC
-  have _ := @RetainedUnit.CoordSetting.cast_Bprime_eq_linearisedFormC_of_eqOn
-  sorry
+  -- an even `L` is the scale factor of no sequence
+  by_cases hodd : Odd L
+  swap
+  · exact ⟨0, fun _ _ _ _ _ _ ↦ ⟨1, one_pos, 0, le_rfl, fun _ _ _ _ ↦ ⟨1, one_pos,
+      fun {S} hSL ↦ absurd (hSL ▸ S.odd_L) hodd⟩⟩⟩
+  -- the constants of the walks and the block size at which the chart exists
+  -- (`def:block-size`, `eq:background-admissible`), and the block size of the rest
+  obtain ⟨W, -, Mc, -, hchart⟩ :=
+    LocalisationWalkConstants.exists_supplies_and_localisationChart hG hL hodd
+  obtain ⟨M', hrest⟩ := exists_stepParamField_of_localisationChart hG hL W
+  refine ⟨fun κ ↦ max (Mc κ) (M' κ), fun {r} hr a₀v a₁v B₃ h₀ h₁ ↦ ?_⟩
+  obtain ⟨c, hc, C', hC', h⟩ := hrest hr a₀v a₁v B₃ h₀ h₁
+  refine ⟨c, hc, C', hC', fun κ₁ hκ₁ e he ↦ ?_⟩
+  obtain ⟨ε₀, hε₀, hX⟩ := hchart B₃ κ₁ hκ₁ e ((le_max_left _ _).trans he)
+  obtain ⟨ε₀', hε₀', hH⟩ := h κ₁ hκ₁ e ((le_max_right _ _).trans he)
+  refine ⟨min ε₀ ε₀', lt_min hε₀ hε₀',
+    fun {S} hSL {he'} {R} _ {D} {n} hn {V} {ε₁} hset hold hε ↦ ?_⟩
+  exact hH hSL hn (hset.mono_blockSize (le_max_right _ _)) hold (hε.trans (min_le_right _ _))
+    (hX hr hSL (by omega) (hset.mono_blockSize (le_max_left _ _)) (hε.trans (min_le_left _ _))
+      (TransportRule.mean S hr hG))
 
 end DomainSeq
 
