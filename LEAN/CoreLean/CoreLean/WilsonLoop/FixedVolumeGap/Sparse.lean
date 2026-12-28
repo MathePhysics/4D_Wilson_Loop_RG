@@ -170,7 +170,8 @@ theorem exists_torusGibbs_forall_isMarked_le [NeZero N] {δ : ℝ} (hδ : 0 < δ
     exact even_iff_two_dvd.mpr ⟨j * L, hj.trans (mul_assoc _ _ _)⟩
   rcases P.eq_empty_or_nonempty with rfl | hne
   · simp
-  obtain ⟨i, j, hij, t, S, hcard, hS⟩ := TorusSite.exists_many_plaquettes P hne hp
+  obtain ⟨i, j, hij, t, S, hcard, hS⟩ :=
+    TorusSite.exists_card_le_mul_card_of_plaqBase_mem P hne hp
   refine (measure_mono ?_).trans ((hβ₀ β hb' n he hij t S).trans ?_)
   · intro U hU x hx
     exact hU (i, j, TorusSite.plaqBase i j t x) (hS x hx).1

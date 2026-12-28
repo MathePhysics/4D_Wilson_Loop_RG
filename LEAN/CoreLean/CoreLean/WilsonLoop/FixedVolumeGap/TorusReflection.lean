@@ -20,6 +20,8 @@ in [FV] `lem:sparse`. Only the side normal to the reflecting planes must be even
 * `TorusReflection.norm_integral_mul_conj_pullback_sq_le` is reflection Cauchy–Schwarz.
 * `TorusReflection.norm_integral_prod_le_prod_rpow` bounds the mixed expectation in terms
   of the fully reflected expectations.
+* `TorusReflection.torusGibbsReal_forall_mem_le_rpow` specialises the mixed bound to
+  reflected copies of an event on a set of cells.
 
 The level of the lower endpoint distinguishes the two normal bonds even for a side of
 length two. Tangential plaquettes in either plane have half weight.
@@ -37,6 +39,8 @@ open scoped ComplexConjugate ComplexOrder
 noncomputable section
 
 namespace CoreLean.WilsonLoop.TorusReflection
+
+section
 
 variable {N d : ℕ} {n : Fin d → ℕ} {G : GaugeGroup N} (μ : Fin d) (a : ZMod (n μ))
 
@@ -446,5 +450,56 @@ theorem norm_integral_prod_le_prod_rpow {α : Type*} (hn : ∀ i, Even (n i)) (�
   simp_rw [hmul] at hs
   simpa only [Function.comp_apply, r, reflect_reflect, ite_self, fold, ite_true,
     Bool.false_eq_true, ite_false, P, level, apply_ite p] using! hs
+
+end
+
+variable {N d : ℕ} {G : GaugeGroup N} {n : Fin d → ℕ}
+  [∀ μ, NeZero (n μ)] [CompactSpace G.carrier]
+
+open Finset in
+/-- **Chessboard estimate for events** ([FV] `lem:sparse`). The probability of observing
+reflected copies of a cell event on `S` is bounded by the corresponding power of its
+probability on the whole lattice. -/
+theorem torusGibbsReal_forall_mem_le_rpow (hn : ∀ μ, Even (n μ)) (β : ℝ)
+    (E : TorusSite n → TorusField G n → Prop) (hm : ∀ x, MeasurableSet {U | E x U})
+    (hd : ∀ x μ a, level μ a x < n μ / 2 → ∀ U V,
+      (∀ ν y, InHalf μ a (n μ / 2) ν y → U ν y = V ν y) → (E x U ↔ E x V))
+    (hr : ∀ x μ a U, E (reflect μ (2 * a - 1) x) (pullback μ a U) ↔ E x U)
+    (S : Finset (TorusSite n)) :
+    (torusGibbs G n β).real {U | ∀ x ∈ S, E x U} ≤
+      ((torusGibbs G n β).real {U | ∀ x, E x U} ^ (Fintype.card (TorusSite n) : ℝ)⁻¹) ^ #S := by
+  classical
+  let X (b : Bool) (x : TorusSite n) (U : TorusField G n) :=
+    if b = true → E x U then (1 : ℂ) else 0
+  have hm' (b : Bool) (x) : MeasurableSet {U | b = true → E x U} := by
+    cases b <;> simp [hm]
+  have hi (p : TorusSite n → Bool) :
+      ‖∫ U, ∏ x, X (p x) x U ∂torusGibbs G n β‖ =
+        (torusGibbs G n β).real {U | ∀ x, p x = true → E x U} := by
+    have he : (fun U ↦ ∏ x, X (p x) x U) =
+        {U | ∀ x, p x = true → E x U}.indicator (fun _ ↦ (1 : ℂ)) := by
+      funext U
+      simp [X, Fintype.prod_boole, Set.indicator]
+    have hs : MeasurableSet {U | ∀ x, p x = true → E x U} := by
+      rw [Set.ofPred_forall]
+      exact MeasurableSet.iInter fun x ↦ hm' _ x
+    rw [he, integral_indicator_const _ hs, norm_smul, norm_one, mul_one,
+      Real.norm_of_nonneg measureReal_nonneg]
+  let f (x) := decide (x ∈ S)
+  have hc := norm_integral_prod_le_prod_rpow hn β X
+    (fun b x ↦ Measurable.ite (hm' b x) measurable_const measurable_const)
+    (fun b x ↦ ⟨1, fun U ↦ by unfold X; split <;> simp⟩)
+    (fun b x μ a hx U V h ↦ by simp [X, hd x μ a hx U V h])
+    (fun b x μ a U ↦ by simp [X, hr]) f
+  simp_rw [hi] at hc
+  have he (y : TorusSite n) :
+      (torusGibbs G n β).real {U | ∀ x, f y = true → E x U} ^
+        (Fintype.card (TorusSite n) : ℝ)⁻¹ =
+      if y ∈ S then (torusGibbs G n β).real {U | ∀ x, E x U} ^
+        (Fintype.card (TorusSite n) : ℝ)⁻¹ else 1 := by
+    by_cases hy : y ∈ S <;> simp [f, hy]
+  simp_rw [he] at hc
+  rw [prod_ite_mem, univ_inter, prod_const] at hc
+  simpa [f] using hc
 
 end CoreLean.WilsonLoop.TorusReflection

@@ -6,11 +6,27 @@ public import CoreLean.WilsonLoop.FixedVolumeGap.PartitionLower
 /-!
 # The cost of a reflected family of marked plaquettes
 
-[FV] `lem:sparse`. For a fixed orientation and placement, marking every unit cell forces
-at least `V / 2^d` distinct marks, where `V` is the number of sites. The exponential loss
-in the unnormalised integral absorbs the logarithmic cost of the partition function at
-large coupling, uniformly in the torus. The chessboard estimate then gives the same
-cost per cell for a subset of the cells.
+The cost per cell of a family of reflected marks in [FV] `lem:sparse` is uniform in
+the volume of the torus.
+
+## Main statements
+
+* `TorusField.card_mul_le_action_of_isMarked` bounds the action below by `δ` per
+  distinct marked plaquette of a fixed orientation.
+* `setLIntegral_le_of_forall_isMarked_plaqBase` bounds the unnormalised mass of the
+  event that every cell carries its prescribed mark.
+* `eventually_torusGibbsReal_forall_isMarked_plaqBase_le` bounds the probability of
+  that event at large coupling.
+* `eventually_torusGibbs_forall_mem_isMarked_plaqBase_le` gives the exponential
+  probability bound for any subset of the cells on a torus with even sides.
+
+## Implementation notes
+
+For a fixed orientation and placement, marking every unit cell forces at least
+`V / 2^d` distinct marks, where `V` is the number of sites. At large coupling the
+exponential loss in the unnormalised integral absorbs the logarithmic cost of the
+partition function. The chessboard estimate then gives the same cost per cell for
+a subset of the cells.
 -/
 
 @[expose] public section
@@ -24,14 +40,11 @@ namespace CoreLean.WilsonLoop
 
 open TorusSite
 
-variable {N d : ℕ} {G : GaugeGroup N} {n : Fin d → ℕ}
+variable {N : ℕ}
 
-/-- The single-plaquette event of [FV] §4 is measurable. -/
-theorem TorusField.measurableSet_isMarked (δ : ℝ) (i j : Fin d) (x : TorusSite n) :
-    MeasurableSet {U : TorusField G n | U.IsMarked δ i j x} :=
-  (isClosed_le continuous_const (continuous_wilsonTerm.comp (continuous_plaq i j x))).measurableSet
+section
 
-variable [∀ μ, NeZero (n μ)]
+variable {d : ℕ} {G : GaugeGroup N} {n : Fin d → ℕ} [∀ μ, NeZero (n μ)]
 
 /-- The action counts at least `δ` per marked base of a fixed orientation
 ([FV] `lem:sparse`). -/
@@ -85,11 +98,13 @@ theorem setLIntegral_le_of_forall_isMarked_plaqBase {i j : Fin d} (hij : i < j)
   · rw [setLIntegral_const]
     exact mul_le_of_le_one_right' (prob_le_one)
 
-variable (G) [NeZero N]
+end
+
+variable (G : GaugeGroup N) [CompactSpace G.carrier] [NeZero N] (d : ℕ)
 
 /-- **Fully reflected probability** ([FV] `lem:sparse`). Above a threshold independent of
 the lattice, half of the cost of the marks pays for the reciprocal partition function. -/
-theorem eventually_torusGibbsReal_forall_isMarked_plaqBase_le (d : ℕ) {δ : ℝ} (hδ : 0 < δ) :
+theorem eventually_torusGibbsReal_forall_isMarked_plaqBase_le {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ β : ℝ in atTop, ∀ (n : Fin d → ℕ) [∀ μ, NeZero (n μ)] {i j : Fin d}, i < j →
       ∀ t : Fin d → ZMod 2,
         (torusGibbs G n β).real {U | ∀ x, U.IsMarked δ i j (plaqBase i j t x)} ≤
@@ -121,7 +136,7 @@ theorem eventually_torusGibbsReal_forall_isMarked_plaqBase_le (d : ℕ) {δ : �
 
 /-- The exponential estimate for the copies in any set of distinct unit cells. There is
 no loss from the volume in the chessboard step of [FV] `lem:sparse`. -/
-theorem eventually_torusGibbs_forall_mem_isMarked_plaqBase_le (d : ℕ) {δ : ℝ} (hδ : 0 < δ) :
+theorem eventually_torusGibbs_forall_mem_isMarked_plaqBase_le {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ β : ℝ in atTop, ∀ (n : Fin d → ℕ) [∀ μ, NeZero (n μ)], (∀ μ, Even (n μ)) →
       ∀ {i j : Fin d}, i < j → ∀ (t : Fin d → ZMod 2) (S : Finset (TorusSite n)),
         torusGibbs G n β {U | ∀ x ∈ S, U.IsMarked δ i j (plaqBase i j t x)} ≤
