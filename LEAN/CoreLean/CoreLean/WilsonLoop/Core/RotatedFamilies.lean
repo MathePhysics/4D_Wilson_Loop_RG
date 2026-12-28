@@ -22,6 +22,8 @@ formed by a holomorphic family of twists.  Their real point is that of the famil
   point of the family of the pairs, in the sets with the radii `θρ`.
 * `IsConstructionFamily.rotate_movedFormOn`: the same over a family of the kinds (i)–(iv) with small
   fields of the move, where the field of the move is the logarithm of `e^{ia₀𝐀}e^{ia₀𝔄}`.
+* `IsConstructionFamily.rotate_of_isValidForFactorField`: the same for the radii of
+  `lem:factor-field`(ii), for which the fields of the move are small.
 * `IsConstructionFamily.rotate_of_isRoot`: the same over a family of the kinds (i) and (ii), where
   no bound is asked.
 
@@ -173,10 +175,9 @@ theorem IsConstructionFamily.rotate (hF : IsConstructionFamily P D R 𝓡 F o κ
 family of the kinds (i)–(iv) whose fields of the move satisfy `a₀‖𝔄‖ ≤ 1/32` on the bonds of `X`,
 the logarithms of `e^{ia₀𝐀}e^{ia₀𝔄}` are a family of fields of the move of the rotated pairs.
 
-The bound is the case `i = 0` of `eq:factor-field`, `a₀‖𝔄‖ + a₀²‖∇_U𝔄‖ ≤ ĉ c 2^{-n} ρ_{0,0}`, for
-the radii of `lem:factor-field`(ii).  The fields of the move are logarithms at every stage of the
-formation (`IsStage`), so that it follows by induction over the stages.  It is a hypothesis until
-this induction is done: the conditions of `def:evaluation-pairs` do not contain it. -/
+For the radii of `lem:factor-field`(ii) the bound holds along every family
+(`IsConstructionFamily.rotate_of_isValidForFactorField`).  Here nothing is asked of the radii `ρ₀`
+and of the ratio of `ρ₂` and `ρ₀`. -/
 theorem IsConstructionFamily.rotate_movedFormOn
     (hF : IsConstructionFamily P D R 𝓡 F o κ Ω j X φ U 𝔄 p)
     (h : ∀ z ∈ F, ∃ A' E, IsRotationSetting P R Ω j hj (φ z) U A' E 𝒜 v (g z) r ν)
@@ -200,6 +201,31 @@ theorem IsConstructionFamily.rotate_movedFormOn
       (isForm1Family_twistField hF.isFormationFamily h hg hgr hL hρ₁ hρ₂) hF.isForm1Family
       fun z hz ↦ let ⟨_, _, h'⟩ := h z hz; h'.norm_twistField_add_lt hL hρ₁ hρ₂ (h𝔄 z hz))
     fun z hz ↦ let ⟨_, _, h'⟩ := h z hz; h'.isLogMoveField_movedFormOn hL hρ₁ hρ₂ (h𝔄 z hz)
+
+/-- **`prop:lumped-rotations`(iv), first clause, for radii with the hypotheses of
+`lem:factor-field`(ii)**: over a family of the kinds (i)–(iv) the rotated pairs form a family of
+twisted pairs, with the logarithms of `e^{ia₀𝐀}e^{ia₀𝔄}` as fields of the move.  The fields of the
+move of the family are small by `eq:factor-field`
+(`IsConstructionPair.spacing_zero_mul_norm_moveField_le`), at every parameter. -/
+theorem IsConstructionFamily.rotate_of_isValidForFactorField
+    (hF : IsConstructionFamily P D R 𝓡 F o κ Ω j X φ U 𝔄 p)
+    (h : ∀ z ∈ F, ∃ A' E, IsRotationSetting P R Ω j hj (φ z) U A' E 𝒜 v (g z) r ν)
+    (hg : ∀ y ∈ 𝒜, DifferentiableOn ℂ (fun z ↦ (g z y : Mat)) F)
+    (hgr : ∀ z ∈ F, star z = z → ∀ y ∈ 𝒜, g z y ∈ G.carrier) (hL : 7 ≤ C.L ^ j)
+    (hρ₁ : ∀ i ≤ j, R.ρ₁ i ≤ 1 / 64)
+    (hs : ∀ z ∈ F, HasScaledConditions P Ω R κ j (φ z) U (𝔄 z)) (hc : 𝓚.HasRootCurrents P)
+    (hR : R.IsValidForBaseCurrent P.β C.L) {β₀ c : ℝ} (hR' : R.IsValidForFactorField β₀ c C.k)
+    (hκ : κ ≠ .twisted) (h𝓚 : ∀ z ∈ F, C.rotationTwist j 𝒜 v (g z) ∈ 𝓚.twist j X U) :
+    IsConstructionFamily P D R 𝓡 F o .twisted Ω j X
+        (fun z ↦ (φ z).gauge fun x ↦ expU (I • C.rotationTwist j 𝒜 v (g z) x)) U
+        (fun z ↦ movedFormOn (C.spacing 0) X
+          (twistField (C.spacing 0) (φ z).toConfig (C.rotationTwist j 𝒜 v (g z))) (𝔄 z)) p ∧
+      ∀ z ∈ F, HasScaledConditions P Ω R .twisted j
+        ((φ z).gauge fun x ↦ expU (I • C.rotationTwist j 𝒜 v (g z) x)) U
+        (movedFormOn (C.spacing 0) X
+          (twistField (C.spacing 0) (φ z).toConfig (C.rotationTwist j 𝒜 v (g z))) (𝔄 z)) :=
+  hF.rotate_movedFormOn h hg hgr hL hρ₁ ((hR'.ρ₂_le hj).trans (by norm_num)) hs hc hR hκ h𝓚
+    fun _ hz ↦ (hF.isConstructionPair hz).spacing_zero_mul_norm_moveField_le hR'
 
 /-- **`prop:lumped-rotations`(iv), first clause, over a family of the kinds (i) and (ii)**, whose
 field of the move is zero, so that no bound of it is asked.  The field of the move of the rotated

@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BaseCurrent
 public import CoreLean.WilsonLoop.Core.BoundaryGeometry
+public import CoreLean.WilsonLoop.Core.ConstructionPairField
 public import CoreLean.WilsonLoop.Core.PointGauge
 public import CoreLean.WilsonLoop.Core.RotationTwist
 public import CoreLean.WilsonLoop.Core.TwistMembership
@@ -30,6 +31,8 @@ which equals `g⁻¹` on `𝒜`, is a twisted pair of `𝔈_n(Y; θρ)` over `P`
 * `IsRotationSetting.isLayerPairRep`: the explicit conditions of `P^w` with the radii `θρ`.
 * `IsRotationSetting.isConstructionPair` and `IsRotationSetting.gauge_mem_scaledConstructionPairs`
   give the twisted formation over `P` and membership of `P^w` in `𝔈_n(Y; θρ)`.
+* `IsRotationSetting.gauge_mem_scaledConstructionPairs_of_isValidForFactorField`: the same for the
+  radii of `lem:factor-field`(ii), where no field of the move of `P^w` has to be given.
 * `IsRotationSetting.isReal_gauge`: `P^w` is real if `P` is real and `g` has its values in `G`.
 
 The real point of `P^w` is that of `P` (`IsRotationSetting.hasRealPoint`,
@@ -427,8 +430,9 @@ theorem norm_twistField_add_lt (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 
 
 /-- **The canonical field of the move of the rotated pair** (Core `def:evaluation-pairs`): if
 `a₀‖𝔄‖ ≤ 1/32` on the bonds of `Y`, the logarithm of `e^{ia₀𝐀}e^{ia₀𝔄}` is a field of the move.
-The source of the bound is `eq:factor-field` (`lem:factor-field`(ii)).  The conditions of a pair of
-the constructions do not contain it. -/
+For a pair of the constructions the bound is `eq:factor-field`
+(`IsConstructionPair.spacing_zero_mul_norm_moveField_le`), for the radii of
+`lem:factor-field`(ii). -/
 theorem isLogMoveField_movedFormOn (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r ν)
     (hL : 7 ≤ C.L ^ n) (hρ₁ : ∀ i ≤ n, R.ρ₁ i ≤ 1 / 64) (hρ₂ : R.ρ₂ n ≤ 1) {𝔄 : Form1 N C.size}
     (h𝔄 : ∀ b ∈ bondsIn Y, C.spacing 0 * ‖𝔄 b.1 b.2‖ ≤ 1 / 32) :
@@ -545,6 +549,24 @@ theorem gauge_mem_scaledConstructionPairs_of_norm_le
       scaledConstructionPairs P D R 𝓚 Ω n Y :=
   h.gauge_mem_scaledConstructionPairs hL hρ₁ hρ₂ hp hs hc hR hκ h𝓚
     (h.isLogMoveField_movedFormOn hL hρ₁ hρ₂ h𝔄)
+
+/-- **The rotated pair belongs to the small set** (Core `prop:lumped-rotations`(ii)), for radii
+with the hypotheses of `lem:factor-field`(ii): the field of the move of the pair is small by
+`eq:factor-field` (`IsConstructionPair.spacing_zero_mul_norm_moveField_le`), so that neither a bound
+of it nor a field of the move of the rotated pair has to be given. -/
+theorem gauge_mem_scaledConstructionPairs_of_isValidForFactorField
+    (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r ν)
+    (hL : 7 ≤ C.L ^ n) (hρ₁ : ∀ i ≤ n, R.ρ₁ i ≤ 1 / 64)
+    {D : ℕ → Set (Finset (Site C.size))} {𝓚 : ConstructionClasses C G} {o : ℕ∞}
+    {κ : ConstructionKind} {𝔄 : Form1 N C.size}
+    (hp : IsConstructionPair P D R 𝓚 o κ Ω n Y q U 𝔄) (hs : HasScaledConditions P Ω R κ n q U 𝔄)
+    (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L) {β₀ c : ℝ}
+    (hF : R.IsValidForFactorField β₀ c C.k) (hκ : κ ≠ .twisted)
+    (h𝓚 : C.rotationTwist n 𝒜 v g ∈ 𝓚.twist n Y U) :
+    q.gauge (fun x ↦ expU (I • C.rotationTwist n 𝒜 v g x)) ∈
+      scaledConstructionPairs P D R 𝓚 Ω n Y :=
+  h.gauge_mem_scaledConstructionPairs_of_norm_le hL hρ₁ ((hF.ρ₂_le hn).trans (by norm_num)) hp hs hc
+    hR hκ h𝓚 (hp.spacing_zero_mul_norm_moveField_le hF)
 
 /-- **`P^w` is real if `P` is real and `g` has its values in `G`** (Core
 `prop:lumped-rotations`(ii)). -/

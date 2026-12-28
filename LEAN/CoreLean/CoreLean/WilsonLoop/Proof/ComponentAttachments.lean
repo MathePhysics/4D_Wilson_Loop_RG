@@ -542,9 +542,10 @@ theorem componentAttachments : True := by
   have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs_of_baseCurrent
   -- For a parent in the small set, lem:base-current(ii) supplies the base current.
   have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs
-  -- The logarithm gives the field of the move if that of the parent is small, with the bound of
-  -- lem:factor-field(ii).
+  -- The logarithm gives the field of the move if that of the parent is small, as it is by
+  -- lem:factor-field(ii) for its radii.
   have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs_of_norm_le
+  have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs_of_isValidForFactorField
   -- The same real point along the rotations of prop:lumped-rotations(ii).
   have _ := @IsRotationSetting.hasRealPoint
   have _ := @IsRotationSetting.isReal_gauge
@@ -557,6 +558,12 @@ theorem componentAttachments : True := by
   -- The bound of the field of the move of a pair, whose case `i = 0` is the hypothesis of the last
   -- two (lem:factor-field(ii), eq:factor-field).
   have _ := @StepNumbers.IsAdmissible.factor_field.{0}
+  have _ := @IsConstructionPair.exists_isFormationFields
+  have _ := @IsConstructionPair.moveField_bound
+  have _ := @IsConstructionPair.spacing_zero_mul_norm_moveField_le
+  have _ := @StepNumbers.IsAdmissible.isValidForFactorField
+  have _ := @EvaluationRadii.IsConstant.isValidForFactorField
+  have _ := @IsConstructionFamily.rotate_of_isValidForFactorField.{0}
   trivial
 
 end CoreLean.WilsonLoop
