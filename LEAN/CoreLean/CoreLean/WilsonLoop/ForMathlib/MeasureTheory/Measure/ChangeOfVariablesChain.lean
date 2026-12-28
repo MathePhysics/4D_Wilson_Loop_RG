@@ -59,7 +59,9 @@ The maps of the chains (`Function.chainComp`, `Function.chainDomain`) and of the
   the domains of a family of injective chains are Borel jointly (Lusin–Souslin).
   `measurable_chain`, `measurableSet_chainDomain`, `measurable_piFinsetUnionSkew`: their cases
   without a parameter; `MeasureTheory.measurePreserving_piFinsetUnionSplit`.
-* `MeasurableSet.of_setOf_mem_prod`: the members of a Borel family of sets are Borel.
+* `MeasurableSet.of_setOf_mem_prod`: the members of a Borel family of sets are Borel;
+  `MeasurableSet.setOf_mem_prod_comp`, `Measurable.uncurry_comp_left`: Borel families of sets and
+  of maps along a measurable map of the parameter.
 * `MeasurableSet.image_prodMk_of_injOn`: the image of a Borel set under `(p, x) ↦ (p, ψ p x)` with
   injective `ψ p` is Borel (Lusin–Souslin), the measurability which
   `isChangeOfVariables_piFinsetUnionSkew` asks for.
@@ -192,6 +194,19 @@ a Borel set, each `s p` is Borel (`measurable_prodMk_left`). -/
 theorem MeasurableSet.of_setOf_mem_prod {α γ : Type*} [MeasurableSpace α] [MeasurableSpace γ]
     {s : α → Set γ} (h : MeasurableSet {q : α × γ | q.2 ∈ s q.1}) (p : α) : MeasurableSet (s p) :=
   measurable_prodMk_left h
+
+/-- **A Borel family of sets along a measurable map of the parameter** is a Borel family. -/
+theorem MeasurableSet.setOf_mem_prod_comp {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    [MeasurableSpace γ] {s : β → Set γ} (h : MeasurableSet {q : β × γ | q.2 ∈ s q.1}) {g : α → β}
+    (hg : Measurable g) : MeasurableSet {q : α × γ | q.2 ∈ s (g q.1)} :=
+  h.preimage ((hg.comp measurable_fst).prodMk measurable_snd)
+
+/-- **A jointly Borel family of maps along a measurable map of the parameter** is jointly
+Borel. -/
+theorem Measurable.uncurry_comp_left {α β γ δ : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    [MeasurableSpace γ] [MeasurableSpace δ] {F : β → γ → δ} (hF : Measurable (uncurry F))
+    {g : α → β} (hg : Measurable g) : Measurable (uncurry fun p ↦ F (g p)) :=
+  hF.comp ((hg.comp measurable_fst).prodMk measurable_snd)
 
 /-- **The graph map of a family of injective maps has Borel images** (Lusin–Souslin): if
 `(p, x) ↦ ψ p x` is Borel and each `ψ p` is injective on the section of a Borel set `D` at `p`, then

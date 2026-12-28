@@ -447,6 +447,53 @@ theorem IsStageNumbers.measurable_stageChainWeight_uncurry
   ext q
   simp only [uncurry, stageChainWeight, Function.comp_apply]
 
+/-- **The density of the composite of the stages on its domain is Borel in the data jointly.** -/
+theorem IsStageNumbers.measurable_stageChainDensity_uncurry
+    (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n) (hc : K.IsStageConstant hr hG c)
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) :
+    Measurable (uncurry fun V₀ ↦
+      (hX.stageChainDomain hL 𝔫 V₀).indicator (hX.stageChainWeight hL 𝔫 V₀)) := by
+  convert (hN.measurable_stageChainWeight_uncurry hc hX hL).indicator
+    (hN.measurableSet_stageChainDomain_uncurry hc hX hL) using 1
+  ext q
+  simp only [uncurry, Set.indicator, Set.mem_ofPred_eq]
+
+/-- **The composite of the stages at data depending on a parameter** (Core, `thm:r-operation`(v),
+`lem:stage-coordinates`(iii), with the fields which the stages do not integrate as the parameter):
+for a measurable family of data `V₀ p`, the map `(p, y) ↦ (p, Φ_{V₀ p}(y))` carries `κ` times the
+measure of the variables of the integral, with the density of the composite on its domain, to `κ`
+times the product Haar measure of the old fields, restricted to the pairs `(p, v)` with `v` in the
+image of the domain at `V₀ p` (`isChangeOfVariables_stageChain` at each `p`, integrated with
+`isChangeOfVariables_prodMk`; the measurability in `p` is that of `measurable_stageChain_uncurry`,
+`measurableSet_stageChainDomain_uncurry`, `measurableSet_stageChainImage_uncurry`). -/
+theorem IsStageNumbers.isChangeOfVariables_stageChain_prodMk
+    (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n) (hc : K.IsStageConstant hr hG c)
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) {α : Type*} [MeasurableSpace α]
+    {κ : Measure α} [SFinite κ] {V₀ : α → Data G C.toScales} (hV : Measurable V₀) :
+    IsChangeOfVariables (fun q ↦ (q.1, hX.stageChain hL 𝔫 (V₀ q.1) 0 q.2))
+      (κ.prod (ℓ.stageChainMeasure P.toOperationParams X 𝔫.cubeTest.hG
+        (P.oldOrder n + (n - P.oldOrder n))))
+      (uncurry fun p ↦
+        (hX.stageChainDomain hL 𝔫 (V₀ p)).indicator (hX.stageChainWeight hL 𝔫 (V₀ p)))
+      ((κ.prod (ℓ.stageChainMeasure P.toOperationParams X 𝔫.cubeTest.hG
+        (P.oldOrder n + 0))).restrict
+        {q | q.2 ∈ hX.stageChain hL 𝔫 (V₀ q.1) 0 '' hX.stageChainDomain hL 𝔫 (V₀ q.1)}) := by
+  refine isChangeOfVariables_prodMk (κ := κ)
+    (d := fun p ↦ (hX.stageChainDomain hL 𝔫 (V₀ p)).indicator (hX.stageChainWeight hL 𝔫 (V₀ p)))
+    (μ := ℓ.stageChainMeasure P.toOperationParams X 𝔫.cubeTest.hG
+      (P.oldOrder n + (n - P.oldOrder n)))
+    (ν := ℓ.stageChainMeasure P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + 0))
+    ((hN.measurable_stageChain_uncurry hc hX hL (m := 0)
+      (Nat.zero_le _)).uncurry_comp_left hV) ?_
+    (MeasurableSet.setOf_mem_prod_comp
+      (s := fun V ↦ hX.stageChain hL 𝔫 V 0 '' hX.stageChainDomain hL 𝔫 V)
+      (hN.measurableSet_stageChainImage_uncurry hc hX hL) hV)
+    (ae_of_all _ fun p ↦ ?_)
+  · exact (hN.measurable_stageChainDensity_uncurry hc hX hL).uncurry_comp_left hV
+  · rw [← isChangeOfVariables_restrict_iff_indicator
+      (hN.measurableSet_stageChainDomain_uncurry hc hX hL |>.of_setOf_mem_prod (V₀ p))]
+    exact hN.isChangeOfVariables_stageChain hc hX hL (V₀ p)
+
 end MinimiserConstants
 
 end WilsonLoop
