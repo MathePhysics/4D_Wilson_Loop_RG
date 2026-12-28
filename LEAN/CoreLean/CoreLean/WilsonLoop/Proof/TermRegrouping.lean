@@ -83,12 +83,12 @@ rule of `def:groups-of-step` (one group of itself), its constituents are pairwis
 term, and it is valid (`V`); two groups are disjoint and compatible in [WL]'s sense
 (`GroupsCompatible`).
 
-Disjointness is not among [WL]'s clauses.  For groups with valid carriers and an irreflexive `R` it
-follows from them: a marked polymer common to two groups, being nonempty, has its domain
-incompatible with itself; a common member is not related to itself by `R`; and a common occurrence
-vertex is incompatible with a member of its own group, which the clause on the old occurrences
-excludes.  For an arbitrary `R` it does not follow, and it is what makes `t ↦ 𝔉` injective, so it
-is stated. -/
+Disjointness is not among [WL]'s clauses.  For valid groups (nonempty marked polymers, valid
+carriers) and an irreflexive `R` it follows from them: a marked polymer common to two groups, being
+nonempty, has its domain incompatible with itself; a common member is not related to itself by
+`R`; and a common occurrence vertex is incompatible with a member of its own group, which the
+clause on the old occurrences excludes.  For an arbitrary `R` it does not follow, and it is what
+makes `t ↦ 𝔉` injective, so it is stated. -/
 structure IsGroupFamily (𝔉 : Finset (Finset (TermConstituent γ hk hk'))) : Prop where
   /-- Every group is one group of itself. -/
   isMergeConnected : ∀ A ∈ 𝔉, A.IsMergeConnected (mergeData (hk' := hk') Inc).merging

@@ -415,11 +415,14 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- `prop:regrouping` on the terms of `eq:pre-grouping`: the terms `(𝔅, 𝔜, 𝔐, 𝓛, 𝒪, (Γ_j))` with
   -- the expansions `eq:link-expansion`, `eq:vacuum-occurrences`, `eq:old-occurrences` inserted
   -- (`PreGroupingTerm`), valid in [WL]'s sense with the conditions of `prop:marked-polymers` and
-  -- `lem:word-expansion` (`PreGroupingTerm.IsValid`), are the valid sets of constituents
-  -- (`constituentsEquiv`), whose validity is local to the groups through the tie (i)
-  -- (`isLocalValidity_isTerm`); so `t ↦ 𝔉` is a bijection onto [WL]'s sets of pairwise
-  -- compatible groups (`groupsEquiv`), and under the convergence of the sum over the terms the
-  -- sum over these sets converges to it (`hasSum_regrouping`, `hasSum_regrouping_mul`).  Still to
+  -- `lem:word-expansion` (`PreGroupingTerm.IsValid`; the clusters of the old occurrences, links
+  -- and vacuum occurrences are clusters for the predicates `IsOld`, `IsVac`, to be instantiated
+  -- with the clusters of the reference gas of the step `n` and of the vacuum polymers), are the
+  -- valid sets of constituents (`constituentsEquiv`), whose validity is local to the groups
+  -- through the tie (i) (`isLocalValidity_isTerm`); so `t ↦ 𝔉` is a bijection onto [WL]'s sets
+  -- of pairwise compatible groups (`groupsEquiv`), and under the convergence of the sum over the
+  -- terms the sum over these sets converges to it (`hasSum_regrouping_of_summable_norm`,
+  -- `hasSum_regrouping_mul_of_summable_norm`).  Still to
   -- do: the contribution of a term (the factors `u_λ`, `v_𝒞`, `φ_k(Γ)`, the weights `1/#T` of
   -- the carriers, the tensors `e^{-Ψ_∘(M)} H̃(M)`) multiplicative over the groups, the word of a
   -- term as the word `w_{k+1}(𝔉)` of the insertions `Y_𝒢` of its groups (`eq:regrouped`), the sum
@@ -427,8 +430,8 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- itself (`thm:size-bound`).
   have _ := @TermConstituent.isLocalValidity_isTerm.{0}
   have _ := @PreGroupingTerm.groupsEquiv.{0}
-  have _ := @PreGroupingTerm.hasSum_regrouping.{0, 0}
-  have _ := @PreGroupingTerm.hasSum_regrouping_mul.{0, 0}
+  have _ := @PreGroupingTerm.hasSum_regrouping_of_summable_norm.{0, 0}
+  have _ := @PreGroupingTerm.hasSum_regrouping_mul_of_summable_norm.{0, 0}
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
   -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step
   -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite.

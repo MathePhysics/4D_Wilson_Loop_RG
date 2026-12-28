@@ -33,6 +33,7 @@ arcs of tied constituents on one loop (`Core/CyclicArcHull.lean`).
 * `CoreLean.WilsonLoop.MarkedConstituent g G Q`: a marked polymer of the grid `G` (`π_{k+1}`) with
   its components on the grid `g` (`π_k`), its touched members of type `Q`, and its carried links
   and vacuum occurrences; `MarkedConstituent.domain`: `M` with the supports of its links.
+* `CubeGrid.TouchesSites g Y S`: a union `Y` of cubes of `g` touches a set `S` of fine sites.
 * `MarkedConstituent.TouchesSites`, `MarkedConstituent.DomainMeetsSites`,
   `MarkedConstituent.Carries`, `MarkedConstituent.LinkMeets`: the geometric relations of the ties
   (i)–(iv).
@@ -109,6 +110,24 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
+/-! ### The touching of a union of cubes -/
+
+namespace CubeGrid
+
+variable {n : ℕ} [NeZero n] (g : CubeGrid n)
+
+/-- **A union of cubes touches a set of fine sites** ([WL] `sec:localisation-expansion`: the
+interior of a component meets the dependence set of a member): it meets the cubes which meet the
+neighbourhood of radius `1` of the set (the reading of the expansion of the words,
+`IsLocal.dependsOnTouching_movedPair_meeting`, which enlarges [WL]'s by one). -/
+def TouchesSites (Y : Finset g.Idx) (S : Finset (Site n)) : Prop :=
+  ¬Disjoint Y (g.meeting (siteNbhd S 1))
+
+instance (Y : Finset g.Idx) (S : Finset (Site n)) : Decidable (g.TouchesSites Y S) :=
+  inferInstanceAs (Decidable ¬_)
+
+end CubeGrid
+
 /-! ### The marked polymers of a term -/
 
 variable {n : ℕ} (g G : CubeGrid n) (Q : Type*)
@@ -156,11 +175,15 @@ theorem sup_subset_domain {l : Finset (Finset G.Idx) × Multiset (Finset G.Idx)}
     subset_union_right
 
 /-- **A component touches a set of fine sites** ([WL] `sec:localisation-expansion`: its interior
-meets the dependence set of a member): some component of `M` meets the cubes which meet the
-neighbourhood of radius `1` of the set (the reading of the expansion of the words,
-`IsLocal.dependsOnTouching_movedPair_meeting`). -/
+meets the dependence set of a member): some component of `M` touches it
+(`CubeGrid.TouchesSites`). -/
 def TouchesSites (S : Finset (Site n)) : Prop :=
-  ∃ Y ∈ M.components, ¬Disjoint Y (g.meeting (siteNbhd S 1))
+  ∃ Y ∈ M.components, g.TouchesSites Y S
+
+/-- A marked polymer touches a set iff one of its components does. -/
+theorem touchesSites_iff {S : Finset (Site n)} :
+    M.TouchesSites S ↔ ∃ Y ∈ M.components, g.TouchesSites Y S :=
+  Iff.rfl
 
 /-- **The domain of a marked polymer is incompatible with a set of fine sites** ([WL]
 `def:groups-of-step`(iii)): they share a cube or a wall of the unit lattice. -/

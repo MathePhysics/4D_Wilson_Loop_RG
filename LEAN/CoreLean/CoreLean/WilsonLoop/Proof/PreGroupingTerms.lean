@@ -13,17 +13,20 @@ active components (`lem:word-expansion`), a set `𝔐` of marked polymers (`prop
 a set `𝓛` of links and a set `𝒪` of vacuum occurrences, each with the marked polymer which carries
 it, and the old occurrences.  This file defines these terms (`PreGroupingTerm`), their validity in
 [WL]'s terms (`PreGroupingTerm.IsValid`), and the bijection onto the valid sets of constituents
-(`PreGroupingTerm.constituentsEquiv`), and with it proves `prop:regrouping`: `t ↦ 𝔉` is a bijection
-onto [WL]'s sets of pairwise compatible groups of the step `k + 1` (`PreGroupingTerm.groupsEquiv`),
-and under the convergence of the sum over the terms the sum over these sets converges to it
-(`PreGroupingTerm.hasSum_regrouping`).
+(`PreGroupingTerm.constituentsEquiv`), and with it proves the bijection and the rearrangement of
+the proof of `prop:regrouping`: `t ↦ 𝔉` is a bijection onto [WL]'s sets of pairwise compatible
+groups of the step `k + 1` (`PreGroupingTerm.groupsEquiv`), and under the convergence of the sum
+over the terms the sum over these sets converges to it (`PreGroupingTerm.hasSum_regrouping`).  The
+clusters of the old occurrences, of the links and of the vacuum occurrences are clusters for
+predicates `IsOld`, `IsVac` fixed at the instantiation (the clusters of the reference gas of the
+step `k`, and the clusters of vacuum polymers), so that the valid terms are [WL]'s.
 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.PreGroupingTerm`: a term of `eq:pre-grouping` with the expansions inserted.
 * `PreGroupingTerm.marked t M`: the marked polymer `M` of `t` with its components, its touched
   members `𝔅(M)`, and the links and vacuum occurrences which it carries.
-* `PreGroupingTerm.IsValid Inc R t`: the validity of a term.
+* `PreGroupingTerm.IsValid Inc R IsOld IsVac t`: the validity of a term.
 * `PreGroupingTerm.toConstituents`, `PreGroupingTerm.ofConstituents`: the constituents of a term,
   and the term of a set of constituents.
 * `PreGroupingTerm.constituentsEquiv`: the valid terms are the valid sets of constituents.
@@ -35,11 +38,12 @@ and under the convergence of the sum over the terms the sum over these sets conv
   of a valid term are a valid set of constituents; `PreGroupingTerm.isValid_ofConstituents`: and
   conversely; `PreGroupingTerm.ofConstituents_toConstituents`,
   `PreGroupingTerm.toConstituents_ofConstituents`: the two maps are inverse to each other.
-* `PreGroupingTerm.hasSum_regrouping`: **[WL] `prop:regrouping`**, the rearrangement: if the
-  contributions of the terms are absolutely summable, the sum over the sets of pairwise compatible
-  groups of the contributions of their unions converges to the sum over the terms.
-* `PreGroupingTerm.hasSum_regrouping_mul`: the same with the numerical factors distributed over
-  the groups.
+* `PreGroupingTerm.hasSum_regrouping`: **the rearrangement of the proof of [WL]
+  `prop:regrouping`**: if the contributions of the terms are summable, the sum over the sets of
+  pairwise compatible groups of the contributions of their unions converges to the sum over the
+  terms; `PreGroupingTerm.hasSum_regrouping_of_summable_norm`: under [WL]'s absolute convergence.
+* `PreGroupingTerm.hasSum_regrouping_mul`, `PreGroupingTerm.hasSum_regrouping_mul_of_summable_norm`:
+  the same with the numerical factors distributed over the groups.
 
 ## Implementation notes
 
@@ -48,6 +52,10 @@ and under the convergence of the sum over the terms the sum over these sets conv
   `(Γ_j)` with the factor `1 / m!` of `eq:old-occurrences` are grouped by their multiplicities.
 * **The carriers** of the links and the vacuum occurrences are part of the term, as [WL] retains
   each choice in the index; the weights `1 / #T` of the choices are numerical factors.
+* **The clusters** of the links and the vacuum occurrences are multisets of polymers, and those of
+  the old occurrences multisets of groups: [WL]'s finite sequences with the factor `1 / n!`, for
+  the weights of the clusters as multisets (`HardCoreGas.clusterWeight`).  Which multisets are
+  clusters is the parameter `IsOld`, resp. `IsVac`.
 * **The contribution** of a term is an arbitrary function of its constituents here.  That it is
   the word `w_{k+1}(𝔉)` of the insertions `Y_𝒢` of its groups, and that the sum over the terms is
   `⟨F⟩` of `eq:pre-grouping`, are the remaining steps of `eq:regrouped`.
@@ -169,28 +177,35 @@ theorem inr_mem_toConstituents
   rw [inr_mem_toConstituents]
   exact ⟨fun ⟨_, hM, e⟩ ↦ t.marked_injective e ▸ hM, fun h ↦ ⟨M, h, rfl⟩⟩
 
-variable (Inc R : TermGroup C γ hk → TermGroup C γ hk → Prop) (t)
+variable (Inc R : TermGroup C γ hk → TermGroup C γ hk → Prop)
+  (IsOld : Multiset (TermGroup C γ hk) → Prop)
+  (IsVac : Multiset (Finset (C.pi (k + 1) hk').Idx) → Prop) (t)
 
 /-- **The validity of a term of `eq:pre-grouping`** ([WL] `sec:groups-of-step`), for the
-incompatibility `Inc` and the compatibility `R` of the groups of the step `k`:
+incompatibility `Inc` and the compatibility `R` of the groups of the step `k`, the clusters
+`IsOld` of the old occurrences (at the instantiation, the clusters of the reference gas of the step
+`k`, `DressedLoopForm.IsReferenceCluster`) and the clusters `IsVac` of the links and the vacuum
+occurrences (the clusters of vacuum polymers):
 * `𝔅` is a family of the step `k` (its members pairwise `R`);
-* the old occurrences are a graph of multiplicities of clusters incompatible with a member of `𝔅`
-  (`eq:old-occurrences`);
+* the old occurrences are a graph of multiplicities of clusters `IsOld` incompatible with a member
+  of `𝔅` (`eq:old-occurrences`);
 * `𝔜` is a set of `lem:word-expansion`: connected unions of cubes of `π_k`, pairwise compatible,
   each active for `𝔅`;
 * `𝔐` is a set of `prop:marked-polymers`: pairwise compatible marked polymers whose sets `𝔊(M)`
   partition the groups of `𝔜` (every component lies in one, and the components of two of them
   touch no common member);
-* a link `(T, 𝒞)` has `T ⊆ 𝔐` and a cluster incompatible with every member of `T`, and is carried
-  by a member of `T` (`eq:link-expansion`);
-* a vacuum occurrence is incompatible with at least two members of `𝔐` (`s(𝒞) ≥ 2`,
-  `eq:vacuum-occurrences`), and is carried by one of them;
+* a link `(T, 𝒞)` has `T ⊆ 𝔐` and a cluster `IsVac` incompatible with every member of `T`, and is
+  carried by a member of `T` (`eq:link-expansion`);
+* a vacuum occurrence is a cluster `IsVac` incompatible with at least two members of `𝔐`
+  (`s(𝒞) ≥ 2`, `eq:vacuum-occurrences`), and is carried by one of them;
 * a link and a vacuum occurrence have one carrier. -/
 structure IsValid : Prop where
   /-- The members are pairwise compatible. -/
   pairwise_members : (t.members : Set (TermGroup C γ hk)).Pairwise R
   /-- The occurrence vertices are a graph of multiplicities. -/
   isGraph_occurrences : Finsupp.IsGraph t.occurrences
+  /-- The cluster of an old occurrence is a cluster `IsOld`. -/
+  isOld : ∀ v ∈ t.occurrences, IsOld v.1
   /-- An old occurrence is incompatible with a member. -/
   exists_incompatible : ∀ v ∈ t.occurrences, ∃ q ∈ v.1, ∃ W ∈ t.members, Inc q W
   /-- The components are connected and pairwise compatible. -/
@@ -214,11 +229,15 @@ structure IsValid : Prop where
   carrier_mem_links : ∀ l ∈ t.links, l.1 ∈ l.2.1
   /-- The set `T` of a link consists of marked polymers. -/
   subset_polymers_of_mem_links : ∀ l ∈ t.links, l.2.1 ⊆ t.polymers
+  /-- The cluster of a link is a cluster `IsVac`. -/
+  isVac_of_mem_links : ∀ l ∈ t.links, IsVac l.2.2
   /-- The cluster of a link is incompatible with every member of its set `T`. -/
   notSim_of_mem_links : ∀ l ∈ t.links, ∀ P ∈ l.2.1, ∃ Z ∈ l.2.2, NotSim Z P
   /-- A link has one carrier. -/
   injOn_links : Set.InjOn Prod.snd (t.links : Set (Finset (C.pi (k + 1) hk').Idx ×
     (Finset (Finset (C.pi (k + 1) hk').Idx) × Multiset (Finset (C.pi (k + 1) hk').Idx))))
+  /-- A vacuum occurrence is a cluster `IsVac`. -/
+  isVac_of_mem_vacuum : ∀ o ∈ t.vacuum, IsVac o.2
   /-- A vacuum occurrence is carried by a marked polymer with which it is incompatible. -/
   carrier_mem_vacuum : ∀ o ∈ t.vacuum, o.1 ∈ t.polymers ∧ ∃ Z ∈ o.2, NotSim Z o.1
   /-- A vacuum occurrence is incompatible with two distinct marked polymers. -/
@@ -228,10 +247,10 @@ structure IsValid : Prop where
   injOn_vacuum : Set.InjOn Prod.snd
     (t.vacuum : Set (Finset (C.pi (k + 1) hk').Idx × Multiset (Finset (C.pi (k + 1) hk').Idx)))
 
-variable {Inc R t}
+variable {Inc R IsOld IsVac t}
 
 /-- **The constituents of a valid term are pairwise admissible.** -/
-theorem IsValid.pairwise_admissible (h : t.IsValid Inc R) :
+theorem IsValid.pairwise_admissible (h : t.IsValid Inc R IsOld IsVac) :
     (t.toConstituents : Set (TermConstituent γ hk hk')).Pairwise
       (TermConstituent.Admissible R) := by
   rintro ((W | v) | M) ha ((W' | v') | M') hb hne <;> simp only [mem_coe] at ha hb <;>
@@ -250,7 +269,8 @@ theorem IsValid.pairwise_admissible (h : t.IsValid Inc R) :
         (h.injOn_vacuum (mem_marked_vacuum.1 h𝒞) (mem_marked_vacuum.1 h𝒞') rfl)
 
 /-- **The constituents of a valid term form a valid term** (`TermConstituent.IsTerm`). -/
-theorem IsValid.isTerm (h : t.IsValid Inc R) : TermConstituent.IsTerm Inc t.toConstituents := by
+theorem IsValid.isTerm (h : t.IsValid Inc R IsOld IsVac) :
+    TermConstituent.IsTerm Inc IsOld IsVac t.toConstituents := by
   refine ⟨⟨⟨fun v hv ↦ ?_, fun M hM ↦ ?_⟩, fun M hM ↦ ?_, fun M hM l hl P hP ↦ ?_,
     fun M hM 𝒞 h𝒞 ↦ ?_⟩, ?_, ?_⟩
   · obtain ⟨q, hq, W, hW, hqW⟩ := h.exists_incompatible v (inl_inr_mem_toConstituents.1 hv)
@@ -272,9 +292,11 @@ theorem IsValid.isTerm (h : t.IsValid Inc R) : TermConstituent.IsTerm Inc t.toCo
       inr_marked_mem_toConstituents.2 h₂, t.marked_injective.ne hne, hZ₁, hZ₂⟩
   · rintro ((W | v) | M) ha
     · trivial
-    · exact h.isGraph_occurrences.1 v (inl_inr_mem_toConstituents.1 ha)
+    · exact ⟨h.isGraph_occurrences.1 v (inl_inr_mem_toConstituents.1 ha),
+        h.isOld v (inl_inr_mem_toConstituents.1 ha)⟩
     · obtain ⟨P, hP, rfl⟩ := inr_mem_toConstituents.1 ha
-      exact h.isMarked P hP
+      exact ⟨h.isMarked P hP, fun l hl ↦ h.isVac_of_mem_links _ (mem_marked_links.1 hl),
+        fun 𝒞 h𝒞 ↦ h.isVac_of_mem_vacuum _ (mem_marked_vacuum.1 h𝒞)⟩
   · refine ⟨fun M hM W hW ↦ ?_, fun M hM W hW ↦ ?_, fun M hM W hW hMW ↦ ?_, fun M hM Y hY ↦ ?_,
       fun M M' hM hM' W hW hW' ↦ ?_⟩ <;> obtain ⟨P, hP, rfl⟩ := inr_mem_toConstituents.1 hM
     · exact (mem_marked_touched.1 hW).2
@@ -340,7 +362,7 @@ theorem mem_ofConstituents_vacuum {o} :
     fun ⟨M, hM, e, hl⟩ ↦ ⟨M, hM, o.2, hl, Prod.ext e rfl⟩⟩
 
 /-- **A valid term is the term of its constituents.** -/
-theorem ofConstituents_toConstituents (h : t.IsValid Inc R) :
+theorem ofConstituents_toConstituents (h : t.IsValid Inc R IsOld IsVac) :
     ofConstituents γ hk hk' t.toConstituents = t := by
   ext x
   · simp
@@ -369,7 +391,7 @@ theorem ofConstituents_toConstituents (h : t.IsValid Inc R) :
       exact ⟨_, ⟨x.1, (h.carrier_mem_vacuum x hx).1, rfl⟩, rfl, mem_marked_vacuum.2 hx⟩
 
 variable (hs : (s : Set (TermConstituent γ hk hk')).Pairwise (TermConstituent.Admissible R))
-  (h : TermConstituent.IsTerm Inc s)
+  (h : TermConstituent.IsTerm Inc IsOld IsVac s)
 include hs h
 
 /-- **A marked polymer of a valid set of constituents is the marked polymer of its term**: its
@@ -419,7 +441,7 @@ theorem toConstituents_ofConstituents : (ofConstituents γ hk hk' s).toConstitue
         marked_ofConstituents hs h hM⟩
 
 /-- **The term of a valid set of constituents is valid.** -/
-theorem isValid_ofConstituents : (ofConstituents γ hk hk' s).IsValid Inc R := by
+theorem isValid_ofConstituents : (ofConstituents γ hk hk' s).IsValid Inc R IsOld IsVac := by
   have hm {P} (hP : P ∈ (ofConstituents γ hk hk' s).polymers) :
       ∃ M, .inr M ∈ s ∧ M.polymer = P ∧ (ofConstituents γ hk hk' s).marked P = M := by
     obtain ⟨M, hM, rfl⟩ := mem_ofConstituents_polymers.1 hP
@@ -428,15 +450,16 @@ theorem isValid_ofConstituents : (ofConstituents γ hk hk' s).IsValid Inc R := b
       (hM : .inr M ∈ s) (hM' : .inr M' ∈ s) (hMM' : M ≠ M') :
       M.polymer ≠ M'.polymer := fun e ↦ hMM' (h.eq_of_polymer_eq hs hM hM' e)
   refine ⟨fun W hW W' hW' hWW' ↦ ?_, ⟨fun v hv ↦ ?_, fun v hv v' hv' hvv' ↦ ?_⟩, fun v hv ↦ ?_,
-    ⟨fun Y hY ↦ ?_, fun Y hY Y' hY' hYY' ↦ ?_⟩, fun Y hY ↦ ?_, fun P hP P' hP' hPP' ↦ ?_,
-    fun P hP ↦ ?_, fun Y hY ↦ ?_, fun P hP P' hP' W hW hPW hP'W ↦ ?_, fun l hl ↦ ?_,
-    fun l hl ↦ ?_, fun l hl ↦ ?_, fun l hl l' hl' e ↦ ?_, fun o ho ↦ ?_, fun o ho ↦ ?_,
-    fun o ho o' ho' e ↦ ?_⟩
+    fun v hv ↦ ?_, ⟨fun Y hY ↦ ?_, fun Y hY Y' hY' hYY' ↦ ?_⟩, fun Y hY ↦ ?_,
+    fun P hP P' hP' hPP' ↦ ?_, fun P hP ↦ ?_, fun Y hY ↦ ?_, fun P hP P' hP' W hW hPW hP'W ↦ ?_,
+    fun l hl ↦ ?_, fun l hl ↦ ?_, fun l hl ↦ ?_, fun l hl ↦ ?_, fun l hl l' hl' e ↦ ?_,
+    fun o ho ↦ ?_, fun o ho ↦ ?_, fun o ho ↦ ?_, fun o ho o' ho' e ↦ ?_⟩
   · simp only [mem_coe, mem_ofConstituents_members] at hW hW'
     exact hs hW hW' fun e ↦ hWW' (Sum.inl_injective (Sum.inl_injective e))
-  · exact h.isValidConstituent _ (mem_ofConstituents_occurrences.1 hv)
+  · exact (h.isValidConstituent_inr (mem_ofConstituents_occurrences.1 hv)).1
   · simp only [mem_coe, mem_ofConstituents_occurrences] at hv hv'
     exact hs hv hv' fun e ↦ hvv' (Sum.inr_injective (Sum.inl_injective e))
+  · exact (h.isValidConstituent_inr (mem_ofConstituents_occurrences.1 hv)).2
   · obtain ⟨q, hq, W, hW, hqW⟩ :=
       h.carriersValid.exists_incompatible v (mem_ofConstituents_occurrences.1 hv)
     exact ⟨q, hq, W, mem_ofConstituents_members.2 hW, hqW⟩
@@ -474,6 +497,8 @@ theorem isValid_ofConstituents : (ofConstituents γ hk hk' s).IsValid Inc R := b
     obtain ⟨M', hM', rfl⟩ := h.exists_mem_of_mem_links M hM _ hl P hP
     exact mem_ofConstituents_polymers.2 ⟨M', hM', rfl⟩
   · obtain ⟨M, hM, -, hl⟩ := mem_ofConstituents_links.1 hl
+    exact h.isVac_of_mem_links hM hl
+  · obtain ⟨M, hM, -, hl⟩ := mem_ofConstituents_links.1 hl
     exact (h.carriersValid.carriesValidly M hM).notSim_of_mem_links _ hl
   · obtain ⟨M, hM, e₁, h₁⟩ := mem_ofConstituents_links.1 hl
     obtain ⟨M', hM', e₂, h₂⟩ := mem_ofConstituents_links.1 hl'
@@ -481,6 +506,8 @@ theorem isValid_ofConstituents : (ofConstituents γ hk hk' s).IsValid Inc R := b
       by_contra hMM'
       exact disjoint_left.1 (hs hM hM' fun e ↦ hMM' (Sum.inr_injective e)).2.1 h₁ (e ▸ h₂)
     exact Prod.ext (e₁.symm.trans e₂) e
+  · obtain ⟨M, hM, -, ho⟩ := mem_ofConstituents_vacuum.1 ho
+    exact h.isVac_of_mem_vacuum hM ho
   · obtain ⟨M, hM, e, ho⟩ := mem_ofConstituents_vacuum.1 ho
     exact ⟨mem_ofConstituents_polymers.2 ⟨M, hM, e⟩,
       e ▸ (h.carriersValid.carriesValidly M hM).notSim_of_mem_vacuum _ ho⟩
@@ -499,46 +526,51 @@ omit hs h
 
 /-! ### The bijection `t ↦ 𝔉` and the regrouping -/
 
-variable (Inc R) in
+variable (Inc R IsOld IsVac) in
 /-- **The valid terms are the valid sets of constituents** ([WL] `sec:groups-of-step`): a term goes
 to its constituents (`toConstituents`), a set of constituents to its term (`ofConstituents`). -/
 def constituentsEquiv :
-    {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R} ≃
+    {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R IsOld IsVac} ≃
       {s : Finset (TermConstituent γ hk hk') //
-        (s : Set _).Pairwise (TermConstituent.Admissible R) ∧ TermConstituent.IsTerm Inc s} where
+        (s : Set _).Pairwise (TermConstituent.Admissible R) ∧
+          TermConstituent.IsTerm Inc IsOld IsVac s} where
   toFun t := ⟨t.1.toConstituents, t.2.pairwise_admissible, t.2.isTerm⟩
   invFun s := ⟨ofConstituents γ hk hk' s.1, isValid_ofConstituents s.2.1 s.2.2⟩
   left_inv t := Subtype.ext (ofConstituents_toConstituents t.2)
   right_inv s := Subtype.ext (toConstituents_ofConstituents s.2.1 s.2.2)
 
 @[simp] theorem coe_constituentsEquiv_apply
-    (t : {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R}) :
-    (constituentsEquiv Inc R t : Finset (TermConstituent γ hk hk')) = t.1.toConstituents :=
+    (t : {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R IsOld IsVac}) :
+    (constituentsEquiv Inc R IsOld IsVac t : Finset (TermConstituent γ hk hk')) =
+      t.1.toConstituents :=
   rfl
 
 @[simp] theorem coe_constituentsEquiv_symm_apply
     (s : {s : Finset (TermConstituent γ hk hk') //
-      (s : Set _).Pairwise (TermConstituent.Admissible R) ∧ TermConstituent.IsTerm Inc s}) :
-    ((constituentsEquiv Inc R).symm s : PreGroupingTerm γ hk hk') = ofConstituents γ hk hk' s.1 :=
+      (s : Set _).Pairwise (TermConstituent.Admissible R) ∧
+        TermConstituent.IsTerm Inc IsOld IsVac s}) :
+    ((constituentsEquiv Inc R IsOld IsVac).symm s : PreGroupingTerm γ hk hk') =
+      ofConstituents γ hk hk' s.1 :=
   rfl
 
 variable [DecidableEq (TermConstituent γ hk hk')]
 
-variable (Inc R) in
+variable (Inc R IsOld IsVac) in
 /-- **The bijection `t ↦ 𝔉` of [WL] `prop:regrouping`**: a valid term goes to the set of its
 groups of the step `k + 1` (the merge classes of its constituents), which is a set of pairwise
 compatible groups, and every such set is the set of the groups of exactly one term, the union of
 their data. -/
 noncomputable def groupsEquiv :
-    {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R} ≃
+    {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R IsOld IsVac} ≃
       {𝔉 : Finset (Finset (TermConstituent γ hk hk')) //
-        TermConstituent.IsGroupFamily Inc R (TermConstituent.IsTerm Inc) 𝔉} :=
-  (constituentsEquiv Inc R).trans
+        TermConstituent.IsGroupFamily Inc R (TermConstituent.IsTerm Inc IsOld IsVac) 𝔉} :=
+  (constituentsEquiv Inc R IsOld IsVac).trans
     (TermConstituent.groupFamilyEquiv TermConstituent.isLocalValidity_isTerm)
 
 /-- The groups of a term are the merge classes of its constituents. -/
-@[simp] theorem coe_groupsEquiv_apply (t : {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R}) :
-    (groupsEquiv Inc R t : Finset (Finset (TermConstituent γ hk hk'))) =
+@[simp] theorem coe_groupsEquiv_apply
+    (t : {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R IsOld IsVac}) :
+    (groupsEquiv Inc R IsOld IsVac t : Finset (Finset (TermConstituent γ hk hk'))) =
       (t.1.toConstituents.mergeClasses
         (TermConstituent.mergeData (hk' := hk') Inc).merging).parts :=
   rfl
@@ -547,51 +579,82 @@ noncomputable def groupsEquiv :
 constituents. -/
 @[simp] theorem toConstituents_groupsEquiv_symm_apply
     (𝔉 : {𝔉 : Finset (Finset (TermConstituent γ hk hk')) //
-      TermConstituent.IsGroupFamily Inc R (TermConstituent.IsTerm Inc) 𝔉}) :
-    ((groupsEquiv Inc R).symm 𝔉 : PreGroupingTerm γ hk hk').toConstituents = 𝔉.1.sup id :=
-  congrArg Subtype.val ((constituentsEquiv Inc R).apply_symm_apply
+      TermConstituent.IsGroupFamily Inc R (TermConstituent.IsTerm Inc IsOld IsVac) 𝔉}) :
+    ((groupsEquiv Inc R IsOld IsVac).symm 𝔉 : PreGroupingTerm γ hk hk').toConstituents =
+      𝔉.1.sup id :=
+  congrArg Subtype.val ((constituentsEquiv Inc R IsOld IsVac).apply_symm_apply
     ((TermConstituent.groupFamilyEquiv TermConstituent.isLocalValidity_isTerm).symm 𝔉))
 
 /-- **[WL] `prop:regrouping`, the rearrangement**: if the contributions `F` of the terms (a
-function of their constituents) are absolutely summable over the valid terms, the sum over the
-finite sets `𝔉` of pairwise compatible groups of the step `k + 1` of the contribution of the union
-of their constituents converges, to the sum over the terms.  The term `𝔉 = ∅` is the term without
-constituents.
-
-[WL] assumes the convergence of the products of the absolute values of the numerical factors and
-of the norms of the tensors of the terms, which bounds the norms of their contributions; the
-hypothesis here is the convergence of these norms, and the contribution is any function of the
-constituents.  That the contribution of a term is the word `w_{k+1}(𝔉)` of the insertions of its
-groups, and that the sum over the terms is `⟨F⟩` of `eq:pre-grouping`, are the other steps of
-`eq:regrouped`. -/
-theorem hasSum_regrouping {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
+function of their constituents) are summable over the valid terms, the sum over the finite sets `𝔉`
+of pairwise compatible groups of the step `k + 1` of the contribution of the union of their
+constituents converges, to the sum over the terms.  The term `𝔉 = ∅` is the term without
+constituents.  It is the reindexing of a sum by the bijection `t ↦ 𝔉` (`groupsEquiv`), in any
+topological additive monoid; [WL]'s hypothesis of absolute convergence enters through
+`hasSum_regrouping_of_summable_norm`.  That the contribution of a term is the word `w_{k+1}(𝔉)` of
+the insertions of its groups, and that the sum over the terms is `⟨F⟩` of `eq:pre-grouping`, are
+the other steps of `eq:regrouped`. -/
+theorem hasSum_regrouping {E : Type*} [AddCommMonoid E] [TopologicalSpace E]
     (F : Finset (TermConstituent γ hk hk') → E)
-    (hF : Summable fun t : {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R} ↦
+    (hF : Summable fun t : {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R IsOld IsVac} ↦
+      F t.1.toConstituents) :
+    HasSum (fun 𝔉 : {𝔉 : Finset (Finset (TermConstituent γ hk hk')) //
+        TermConstituent.IsGroupFamily Inc R (TermConstituent.IsTerm Inc IsOld IsVac) 𝔉} ↦
+          F (𝔉.1.sup id))
+      (∑' t : {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R IsOld IsVac},
+        F t.1.toConstituents) := by
+  have h := ((groupsEquiv Inc R IsOld IsVac).symm.hasSum_iff
+    (f := fun t ↦ F t.1.toConstituents)).2 hF.hasSum
+  simpa only [Function.comp_def, toConstituents_groupsEquiv_symm_apply] using h
+
+/-- **[WL] `prop:regrouping` under its hypothesis of absolute convergence**: [WL] assumes the
+convergence of the products of the absolute values of the numerical factors and of the norms of
+the tensors of the terms, which bounds the norms of their contributions; under the convergence of
+these norms, in a complete normed group, the sum over the sets of pairwise compatible groups
+converges to the sum over the terms. -/
+theorem hasSum_regrouping_of_summable_norm {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
+    (F : Finset (TermConstituent γ hk hk') → E)
+    (hF : Summable fun t : {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R IsOld IsVac} ↦
       ‖F t.1.toConstituents‖) :
     HasSum (fun 𝔉 : {𝔉 : Finset (Finset (TermConstituent γ hk hk')) //
-        TermConstituent.IsGroupFamily Inc R (TermConstituent.IsTerm Inc) 𝔉} ↦ F (𝔉.1.sup id))
-      (∑' t : {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R}, F t.1.toConstituents) := by
-  have h := ((groupsEquiv Inc R).symm.hasSum_iff (f := fun t ↦ F t.1.toConstituents)).2
-    hF.of_norm.hasSum
-  simpa only [Function.comp_def, toConstituents_groupsEquiv_symm_apply] using h
+        TermConstituent.IsGroupFamily Inc R (TermConstituent.IsTerm Inc IsOld IsVac) 𝔉} ↦
+          F (𝔉.1.sup id))
+      (∑' t : {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R IsOld IsVac},
+        F t.1.toConstituents) :=
+  hasSum_regrouping F hF.of_norm
 
 /-- **[WL] `prop:regrouping` with the numerical factors distributed over the groups**: if the
 factor `f` of the union of a set of pairwise compatible groups is the product of the factors of
-the groups, and the products `f · h` over the valid terms are absolutely summable, the sum over the
-sets `𝔉` of `∏_{𝒢 ∈ 𝔉} f 𝒢 · h (⋃ 𝔉)` converges to the sum over the terms of `f · h`. -/
-theorem hasSum_regrouping_mul {K : Type*} [NormedCommRing K] [CompleteSpace K]
+the groups, and the products `f · h` are summable over the valid terms, the sum over the sets `𝔉`
+of `∏_{𝒢 ∈ 𝔉} f 𝒢 · h (⋃ 𝔉)` converges to the sum over the terms of `f · h`. -/
+theorem hasSum_regrouping_mul {K : Type*} [CommSemiring K] [TopologicalSpace K]
     (f h : Finset (TermConstituent γ hk hk') → K)
-    (hf : ∀ 𝔉, TermConstituent.IsGroupFamily Inc R (TermConstituent.IsTerm Inc) 𝔉 →
+    (hf : ∀ 𝔉, TermConstituent.IsGroupFamily Inc R (TermConstituent.IsTerm Inc IsOld IsVac) 𝔉 →
       f (𝔉.sup id) = ∏ A ∈ 𝔉, f A)
-    (hsum : Summable fun t : {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R} ↦
-      ‖f t.1.toConstituents * h t.1.toConstituents‖) :
+    (hsum : Summable fun t : {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R IsOld IsVac} ↦
+      f t.1.toConstituents * h t.1.toConstituents) :
     HasSum (fun 𝔉 : {𝔉 : Finset (Finset (TermConstituent γ hk hk')) //
-        TermConstituent.IsGroupFamily Inc R (TermConstituent.IsTerm Inc) 𝔉} ↦
+        TermConstituent.IsGroupFamily Inc R (TermConstituent.IsTerm Inc IsOld IsVac) 𝔉} ↦
           (∏ A ∈ 𝔉.1, f A) * h (𝔉.1.sup id))
-      (∑' t : {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R},
+      (∑' t : {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R IsOld IsVac},
         f t.1.toConstituents * h t.1.toConstituents) := by
   convert hasSum_regrouping (fun s ↦ f s * h s) hsum using 2 with 𝔉
   rw [hf 𝔉.1 𝔉.2]
+
+/-- **[WL] `prop:regrouping` with the numerical factors distributed over the groups, under its
+hypothesis of absolute convergence** (`hasSum_regrouping_mul`). -/
+theorem hasSum_regrouping_mul_of_summable_norm {K : Type*} [NormedCommRing K] [CompleteSpace K]
+    (f h : Finset (TermConstituent γ hk hk') → K)
+    (hf : ∀ 𝔉, TermConstituent.IsGroupFamily Inc R (TermConstituent.IsTerm Inc IsOld IsVac) 𝔉 →
+      f (𝔉.sup id) = ∏ A ∈ 𝔉, f A)
+    (hsum : Summable fun t : {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R IsOld IsVac} ↦
+      ‖f t.1.toConstituents * h t.1.toConstituents‖) :
+    HasSum (fun 𝔉 : {𝔉 : Finset (Finset (TermConstituent γ hk hk')) //
+        TermConstituent.IsGroupFamily Inc R (TermConstituent.IsTerm Inc IsOld IsVac) 𝔉} ↦
+          (∏ A ∈ 𝔉.1, f A) * h (𝔉.1.sup id))
+      (∑' t : {t : PreGroupingTerm γ hk hk' // t.IsValid Inc R IsOld IsVac},
+        f t.1.toConstituents * h t.1.toConstituents) :=
+  hasSum_regrouping_mul f h hf hsum.of_norm
 
 end PreGroupingTerm
 

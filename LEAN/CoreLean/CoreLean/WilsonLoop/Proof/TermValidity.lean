@@ -23,21 +23,23 @@ the members of the term which the components of `M` touch, every component is ac
 marked polymers whose components touch a common member coincide (the sets `𝔊(M)` partition the
 groups of `lem:word-expansion`, which are linked through common touched members).  The relational
 conditions are local to the groups of the step `k + 1` through the tie (i), which keeps a touched
-member in the group of every marked polymer which touches it (`TermConstituent.mem_of_touchesSites`,
-`TermConstituent.mem_of_touchesSites'`), so that the full validity `TermConstituent.IsTerm` is
-local (`TermConstituent.isLocalValidity_isTerm`) and the regrouping of `TermRegrouping.lean`
-applies to it.
+member in the group of every marked polymer which touches it
+(`TermConstituent.inl_inl_mem_of_touchesSites`, `TermConstituent.inr_mem_of_touchesSites`), so
+that the full validity `TermConstituent.IsTerm` is local
+(`TermConstituent.isLocalValidity_isTerm`) and the regrouping of `TermRegrouping.lean` applies to
+it.  The conditions of a single constituent include that the clusters of its old occurrences, links
+and vacuum occurrences are clusters (of the reference gas of the step `k`, and of vacuum
+polymers); these are parameters (`IsOld`, `IsVac`), fixed at the instantiation.
 
 ## Main definitions
 
-* `CubeGrid.TouchesSites g Y S`: a union `Y` of cubes of `g` touches a set `S` of fine sites.
 * `MarkedConstituent.groups dep M`: the groups `𝔊(M)` of a marked polymer, the classes of its
   components linked through common touched members; `CubeGrid.markCover g G P`: the set `D_G` of a
   group, on the coarser grid.
 * `MarkedConstituent.IsMarked dep M`: the conditions of a single marked polymer.
 * `TermConstituent.IsValidConstituent`, `TermConstituent.TouchingValid`: the conditions of a single
   constituent, and the relational conditions of the touched members.
-* `TermConstituent.IsTerm Inc s`: the validity of a term of [WL].
+* `TermConstituent.IsTerm Inc IsOld IsVac s`: the validity of a term of [WL].
 
 ## Main statements
 
@@ -68,20 +70,11 @@ open Finset
 
 namespace CoreLean.WilsonLoop
 
-/-! ### The touching of a union of cubes and the groups of a marked polymer -/
+/-! ### The groups of a marked polymer -/
 
 namespace CubeGrid
 
 variable {n : ℕ} [NeZero n] (g G : CubeGrid n)
-
-/-- **A union of cubes touches a set of fine sites** ([WL] `sec:localisation-expansion`: the
-interior of a component meets the dependence set of a member): it meets the cubes which meet the
-neighbourhood of radius `1` of the set (the reading of `MarkedConstituent.TouchesSites`). -/
-def TouchesSites (Y : Finset g.Idx) (S : Finset (Site n)) : Prop :=
-  ¬Disjoint Y (g.meeting (siteNbhd S 1))
-
-instance (Y : Finset g.Idx) (S : Finset (Site n)) : Decidable (g.TouchesSites Y S) :=
-  inferInstanceAs (Decidable ¬_)
 
 /-- **The set `D_G` of a group on the coarser grid** ([WL] `prop:marked-polymers`,
 `prop:marked-size`: "`D_G` consists of the cubes of the components of `G` and of the cubes which
@@ -103,11 +96,6 @@ namespace MarkedConstituent
 
 variable {n : ℕ} [NeZero n] {g G : CubeGrid n} {Q : Type*} (dep : Q → Finset (Site n))
   (M : MarkedConstituent g G Q)
-
-/-- A marked polymer touches a set iff one of its components does. -/
-theorem touchesSites_iff {S : Finset (Site n)} :
-    M.TouchesSites S ↔ ∃ Y ∈ M.components, g.TouchesSites Y S :=
-  Iff.rfl
 
 /-- **The linking of the components of a marked polymer** ([WL] `sec:localisation-expansion`: "two
 active components are linked if they touch a common member of `𝔅`"): two components are adjacent
@@ -196,14 +184,23 @@ variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond 
 
 namespace TermConstituent
 
-/-- **The conditions of validity of a single constituent** ([WL] `sec:groups-of-step`): a marked
-polymer satisfies the conditions of `prop:marked-polymers` (`MarkedConstituent.IsMarked`, for the
-dependence sets of the groups of the step `k`), and an occurrence vertex `(Γ, n)` has `n ≠ 0` (it
-records a cluster which occurs, `Finsupp.IsGraph`); a member is not constrained on its own. -/
+variable (Inc : TermGroup C γ hk → TermGroup C γ hk → Prop)
+  (IsOld : Multiset (TermGroup C γ hk) → Prop)
+  (IsVac : Multiset (Finset (C.pi (k + 1) hk').Idx) → Prop)
+
+/-- **The conditions of validity of a single constituent** ([WL] `sec:groups-of-step`), for the
+clusters `IsOld` of the old occurrences (the clusters of the reference gas of the step `k`,
+`eq:old-occurrences`) and the clusters `IsVac` of the links and the vacuum occurrences (the
+clusters of vacuum polymers, `eq:link-expansion`, `eq:vacuum-occurrences`): a marked polymer
+satisfies the conditions of `prop:marked-polymers` (`MarkedConstituent.IsMarked`, for the
+dependence sets of the groups of the step `k`) and the clusters of its links and vacuum occurrences
+are clusters `IsVac`; an occurrence vertex `(Γ, n)` has `n ≠ 0` (it records a cluster which
+occurs, `Finsupp.IsGraph`) and a cluster `IsOld`; a member is not constrained on its own. -/
 def IsValidConstituent : TermConstituent γ hk hk' → Prop
   | .inl (.inl _) => True
-  | .inl (.inr v) => v.2 ≠ 0
-  | .inr M => M.IsMarked fun W : TermGroup C γ hk ↦ W.body
+  | .inl (.inr v) => v.2 ≠ 0 ∧ IsOld v.1
+  | .inr M => M.IsMarked (fun W : TermGroup C γ hk ↦ W.body) ∧ (∀ l ∈ M.links, IsVac l.2) ∧
+      ∀ 𝒞 ∈ M.vacuum, IsVac 𝒞
 
 /-- **The members touched by the marked polymers and the activity of their components** ([WL]
 `lem:word-expansion`, `prop:marked-polymers`): the set `𝔅(M)` of a marked polymer is the set of the
@@ -225,33 +222,48 @@ structure TouchingValid (s : Finset (TermConstituent γ hk hk')) : Prop where
   /-- Two marked polymers with a common touched member coincide. -/
   eq_of_mem_touched : ∀ M M', .inr M ∈ s → .inr M' ∈ s → ∀ W ∈ M.touched, W ∈ M'.touched → M = M'
 
-variable (Inc : TermGroup C γ hk → TermGroup C γ hk → Prop)
-
 /-- **The validity of a term of [WL]** (`sec:groups-of-step`, with `prop:marked-polymers` and
-`lem:word-expansion`): the validity between its constituents (`IsValidTerm`: carriers, nonempty
-marked polymers, `T ⊆ 𝔐`, `s(𝒞) ≥ 2`), the conditions of every single constituent
-(`IsValidConstituent`), and the touched members (`TouchingValid`). -/
+`lem:word-expansion`), for the incompatibility `Inc` of the groups of the step `k` and the clusters
+`IsOld`, `IsVac` of the old occurrences and of the links and vacuum occurrences: the validity
+between its constituents (`IsValidTerm`: carriers, nonempty marked polymers, `T ⊆ 𝔐`,
+`s(𝒞) ≥ 2`), the conditions of every single constituent (`IsValidConstituent`: the marked
+polymers, the multiplicities, the clusters), and the touched members (`TouchingValid`). -/
 structure IsTerm (s : Finset (TermConstituent γ hk hk')) : Prop extends IsValidTerm Inc s where
   /-- Every constituent is valid on its own. -/
-  isValidConstituent : ∀ a ∈ s, IsValidConstituent a
+  isValidConstituent : ∀ a ∈ s, IsValidConstituent IsOld IsVac a
   /-- The touched members and the activity. -/
   touchingValid : TouchingValid s
 
-variable {Inc}
+variable {Inc IsOld IsVac} {s : Finset (TermConstituent γ hk hk')}
+  {M : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk)}
 
 /-- A marked polymer of a valid term satisfies the conditions of `prop:marked-polymers`. -/
-theorem IsTerm.isMarked {s : Finset (TermConstituent γ hk hk')} (h : IsTerm Inc s)
-    {M : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk)} (hM : .inr M ∈ s) :
+theorem IsTerm.isMarked (h : IsTerm Inc IsOld IsVac s) (hM : .inr M ∈ s) :
     M.IsMarked fun W : TermGroup C γ hk ↦ W.body :=
-  h.isValidConstituent _ hM
+  (h.isValidConstituent _ hM).1
+
+/-- The cluster of a link of a valid term is a cluster `IsVac`. -/
+theorem IsTerm.isVac_of_mem_links (h : IsTerm Inc IsOld IsVac s) (hM : .inr M ∈ s)
+    {l : Finset (Finset (C.pi (k + 1) hk').Idx) × Multiset (Finset (C.pi (k + 1) hk').Idx)}
+    (hl : l ∈ M.links) : IsVac l.2 :=
+  (h.isValidConstituent _ hM).2.1 l hl
+
+/-- A vacuum occurrence of a valid term is a cluster `IsVac`. -/
+theorem IsTerm.isVac_of_mem_vacuum (h : IsTerm Inc IsOld IsVac s) (hM : .inr M ∈ s)
+    {𝒞 : Multiset (Finset (C.pi (k + 1) hk').Idx)} (h𝒞 : 𝒞 ∈ M.vacuum) : IsVac 𝒞 :=
+  (h.isValidConstituent _ hM).2.2 𝒞 h𝒞
+
+/-- An occurrence vertex `(Γ, n)` of a valid term has `n ≠ 0` and a cluster `IsOld`. -/
+theorem IsTerm.isValidConstituent_inr (h : IsTerm Inc IsOld IsVac s)
+    {v : Multiset (TermGroup C γ hk) × ℕ} (hv : .inl (.inr v) ∈ s) : v.2 ≠ 0 ∧ IsOld v.1 :=
+  h.isValidConstituent _ hv
 
 omit [DecidableEq κ] in
 /-- **Two marked polymers of a term with a common cube coincide**: distinct marked polymers of a
 pairwise admissible set of constituents are compatible. -/
 theorem eq_of_not_disjoint_polymer {R : TermGroup C γ hk → TermGroup C γ hk → Prop}
-    {s : Finset (TermConstituent γ hk hk')}
     (hs : (s : Set (TermConstituent γ hk hk')).Pairwise (Admissible R))
-    {M M' : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk)}
+    {M' : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk)}
     (hM : .inr M ∈ s) (hM' : .inr M' ∈ s) (h : ¬Disjoint M.polymer M'.polymer) : M = M' := by
   by_contra hne
   obtain ⟨c, hc, hc'⟩ := not_disjoint_iff.1 h
@@ -259,9 +271,9 @@ theorem eq_of_not_disjoint_polymer {R : TermGroup C γ hk → TermGroup C γ hk 
 
 /-- **Two marked polymers of a valid term with the same polymer coincide.** -/
 theorem IsTerm.eq_of_polymer_eq {R : TermGroup C γ hk → TermGroup C γ hk → Prop}
-    {s : Finset (TermConstituent γ hk hk')}
-    (hs : (s : Set (TermConstituent γ hk hk')).Pairwise (Admissible R)) (h : IsTerm Inc s)
-    {M M' : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk)}
+    (hs : (s : Set (TermConstituent γ hk hk')).Pairwise (Admissible R))
+    (h : IsTerm Inc IsOld IsVac s)
+    {M' : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk)}
     (hM : .inr M ∈ s) (hM' : .inr M' ∈ s) (e : M.polymer = M'.polymer) : M = M' := by
   refine eq_of_not_disjoint_polymer hs hM hM' ?_
   rw [← e, disjoint_self]
@@ -269,7 +281,7 @@ theorem IsTerm.eq_of_polymer_eq {R : TermGroup C γ hk → TermGroup C γ hk →
 
 /-- The touching conditions of a term hold in its subsets which contain, with a marked polymer, the
 members which it touches. -/
-theorem TouchingValid.of_subset {s t : Finset (TermConstituent γ hk hk')} (h : TouchingValid s)
+theorem TouchingValid.of_subset {t : Finset (TermConstituent γ hk hk')} (h : TouchingValid s)
     (hts : t ⊆ s)
     (hmem : ∀ M, .inr M ∈ t → ∀ W, .inl (.inl W) ∈ s → M.TouchesSites W.body → .inl (.inl W) ∈ t) :
     TouchingValid t := by
@@ -284,12 +296,12 @@ theorem TouchingValid.of_subset {s t : Finset (TermConstituent γ hk hk')} (h : 
 /-! ### The locality of the touched members -/
 
 variable [DecidableEq (TermConstituent γ hk hk')] {𝔉 : Finset (Finset (TermConstituent γ hk hk'))}
-  {A : Finset (TermConstituent γ hk hk')}
-  {M : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk)} {W : TermGroup C γ hk}
+  {A : Finset (TermConstituent γ hk hk')} {W : TermGroup C γ hk}
 
 /-- **A member touched by a marked polymer is in its group** (tie (i)): in a merge family of the
 constituents, a member of the union touched by a marked polymer of a group belongs to that group. -/
-theorem mem_of_touchesSites (h𝔉 : Finset.IsMergeFamily (mergeData (hk' := hk') Inc).merging 𝔉)
+theorem inl_inl_mem_of_touchesSites
+    (h𝔉 : Finset.IsMergeFamily (mergeData (hk' := hk') Inc).merging 𝔉)
     (hA : A ∈ 𝔉) (hM : .inr M ∈ A) (hW : .inl (.inl W) ∈ 𝔉.sup id) (h : M.TouchesSites W.body) :
     .inl (.inl W) ∈ A :=
   mem_of_tie h𝔉 hA hM hW (.inr (.inl (.inl h)))
@@ -297,7 +309,8 @@ theorem mem_of_touchesSites (h𝔉 : Finset.IsMergeFamily (mergeData (hk' := hk'
 /-- **A marked polymer which touches a member is in its group** (tie (i)): in a merge family of the
 constituents, a marked polymer of the union which touches a member of a group belongs to that
 group. -/
-theorem mem_of_touchesSites' (h𝔉 : Finset.IsMergeFamily (mergeData (hk' := hk') Inc).merging 𝔉)
+theorem inr_mem_of_touchesSites
+    (h𝔉 : Finset.IsMergeFamily (mergeData (hk' := hk') Inc).merging 𝔉)
     (hA : A ∈ 𝔉) (hW : .inl (.inl W) ∈ A) (hM : .inr M ∈ 𝔉.sup id) (h : M.TouchesSites W.body) :
     .inr M ∈ A :=
   mem_of_tie h𝔉 hA hW hM (.inr (.inr (.inl h)))
@@ -315,7 +328,7 @@ theorem isGroupLocal_touchingValid : IsGroupLocal Inc R (TouchingValid (γ := γ
   have hex {a : TermConstituent γ hk hk'} (ha : a ∈ 𝔉.sup id) : ∃ A ∈ 𝔉, a ∈ A := by
     simpa using mem_sup.1 ha
   refine ⟨fun h A hA ↦ h.of_subset (hsub hA) fun M hM W hW hMW ↦
-    mem_of_touchesSites h𝔉' hA hM hW hMW, fun h ↦ ?_⟩
+    inl_inl_mem_of_touchesSites h𝔉' hA hM hW hMW, fun h ↦ ?_⟩
   refine ⟨fun M hM ↦ ?_, fun M hM W hW ↦ ?_, fun M hM W hW hMW ↦ ?_, fun M hM Y hY ↦ ?_,
     fun M M' hM hM' W hW hW' ↦ ?_⟩
   · obtain ⟨A, hA, hMA⟩ := hex hM
@@ -323,13 +336,13 @@ theorem isGroupLocal_touchingValid : IsGroupLocal Inc R (TouchingValid (γ := γ
   · obtain ⟨A, hA, hMA⟩ := hex hM
     exact hsub hA ((h A hA).mem_of_mem_touched M hMA W hW)
   · obtain ⟨A, hA, hMA⟩ := hex hM
-    exact (h A hA).mem_touched M hMA W (mem_of_touchesSites h𝔉' hA hMA hW hMW) hMW
+    exact (h A hA).mem_touched M hMA W (inl_inl_mem_of_touchesSites h𝔉' hA hMA hW hMW) hMW
   · obtain ⟨A, hA, hMA⟩ := hex hM
     exact ((h A hA).active M hMA Y hY).imp_right fun ⟨W, hW, hYW⟩ ↦ ⟨W, hsub hA hW, hYW⟩
   · obtain ⟨A, hA, hMA⟩ := hex hM
     obtain ⟨B, hB, hM'B⟩ := hex hM'
     have hWA := (h A hA).mem_of_mem_touched M hMA W hW
-    have hM'A := mem_of_touchesSites' h𝔉' hA hWA hM'
+    have hM'A := inr_mem_of_touchesSites h𝔉' hA hWA hM'
       ((h B hB).touchesSites_of_mem_touched M' hM'B W hW')
     exact (h A hA).eq_of_mem_touched M M' hMA hM'A W hW hW'
 
@@ -338,8 +351,8 @@ between its constituents (`isLocalValidity_isValidTerm`), the conditions of sing
 (`isGroupLocal_forall_mem`) and the touched members (`isGroupLocal_touchingValid`), so that
 `t ↦ 𝔉` is a bijection from the valid terms onto [WL]'s sets of pairwise compatible groups
 (`groupFamilyEquiv`). -/
-theorem isLocalValidity_isTerm : IsLocalValidity Inc R (IsTerm (hk' := hk') Inc) :=
-  ((isLocalValidity_isValidTerm.and (isGroupLocal_forall_mem IsValidConstituent)).and
+theorem isLocalValidity_isTerm : IsLocalValidity Inc R (IsTerm Inc IsOld IsVac) :=
+  ((isLocalValidity_isValidTerm.and (isGroupLocal_forall_mem (IsValidConstituent IsOld IsVac))).and
     isGroupLocal_touchingValid).congr fun _ ↦
       ⟨fun ⟨⟨h₁, h₂⟩, h₃⟩ ↦ ⟨h₁, h₂, h₃⟩, fun h ↦ ⟨⟨h.toIsValidTerm, h.2⟩, h.3⟩⟩
 
