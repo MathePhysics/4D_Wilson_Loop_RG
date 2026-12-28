@@ -117,7 +117,9 @@ theorem layerOmega_le (S : SeqDom) (F : WalkNums) (hδ : 0 ≤ F.δ) (hR : 27 �
 `lem:step-field-pairs` and `prop:weighted-potentials`): for a block size `M = L^{m_M}` of
 `def:block-size` whose rate `δ_M` is at most `δ₅ = (δ/4)/2`, and a separation `R ≥ 27`, the layer
 factor satisfies both bounds (`layerOmega_le`, `BlockSizeData.pow_three_mul_exp_neg_le`,
-`BlockSizeData.pow_four_mul_exp_neg_le`). -/
+`BlockSizeData.pow_four_mul_exp_neg_le`).  The first is the hypothesis `hLω` of
+`Label.boundarySetting` (the hypotheses of `prop:boundary-potentials` for the terms of a label),
+which this supplies at a block size of `def:block-size`. -/
 theorem layerOmega_le_of_isBlockSize (S : SeqDom) (F : WalkNums)
     (B : RetainedSmallField.BlockSizeData) (hBL : B.L = S.L) {κ₁ : ℝ}
     (hM : B.IsBlockSize κ₁ (S.L ^ S.mM)) (hδ : B.rates.δM ≤ F.δ / 4 / 2) (hR : 27 ≤ S.R) :

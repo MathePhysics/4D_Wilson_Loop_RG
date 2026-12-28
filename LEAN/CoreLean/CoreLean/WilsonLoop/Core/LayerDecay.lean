@@ -68,7 +68,8 @@ theorem pow_eight_mul_exp_neg_le (hM : B.IsBlockSize κ₁ M) (hδ : B.rates.δM
   rw [← Real.exp_log (pow_pos hL 8), ← Real.exp_add, Real.log_pow]
   exact Real.exp_le_one_iff.2 (by push_cast; linarith only [h8])
 
-/-- **`L³ ω_M ≤ 1`** (Core `def:block-size`; the hypothesis of `lem:step-field-pairs`). -/
+/-- **`L³ ω_M ≤ 1`** (Core `def:block-size`; the hypothesis of `lem:step-field-pairs`): with
+`layerOmega_le_of_isBlockSize` it supplies the hypothesis `hLω` of `Label.boundarySetting`. -/
 theorem pow_three_mul_exp_neg_le (hM : B.IsBlockSize κ₁ M) (hδ : B.rates.δM ≤ δ) :
     (B.L : ℝ) ^ 3 * Real.exp (-(27 / 2 * δ * (M : ℝ))) ≤ 1 := by
   have h := B.pow_eight_mul_exp_neg_le hM hδ
@@ -77,7 +78,9 @@ theorem pow_three_mul_exp_neg_le (hM : B.IsBlockSize κ₁ M) (hδ : B.rates.δM
   exact (mul_le_mul_of_nonneg_right h5 (Real.exp_pos _).le).trans h
 
 /-- **`L⁴ ω_M ≤ ½`** (Core `def:block-size`; the hypothesis of `prop:weighted-potentials` and the
-proof of `prop:local-terms`, Core l. 11650): `L⁴ ω_M ≤ L⁻⁴ ≤ 3⁻⁴`. -/
+proof of `prop:local-terms`, Core l. 11650): `L⁴ ω_M ≤ L⁻⁴ ≤ 3⁻⁴`.  With
+`layerOmega_le_of_isBlockSize` it gives the bound of the layer factor next to the hypothesis `hLω`
+of `Label.boundarySetting`. -/
 theorem pow_four_mul_exp_neg_le (hM : B.IsBlockSize κ₁ M) (hδ : B.rates.δM ≤ δ) :
     (B.L : ℝ) ^ 4 * Real.exp (-(27 / 2 * δ * (M : ℝ))) ≤ 1 / 2 := by
   have h := B.pow_eight_mul_exp_neg_le hM hδ
