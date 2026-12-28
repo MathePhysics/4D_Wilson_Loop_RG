@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.ConstantThresholds
 public import CoreLean.WilsonLoop.Proof.CoreAttachments
 public import CoreLean.WilsonLoop.Proof.RunDensities
+public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.TrivialTermRepresentatives
 
 /-!
@@ -321,6 +322,11 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @Density.hasContinuousRepresentativeOn_term_initial
   have _ := @ParameterConstants.TubeSetting.hasContinuousRepresentativeOn_term_historyFresh
   have _ := @RunData.hasContinuousRepresentativeOn_term_next
+  -- lem:operation-tests and prop:box-background hold along the runs for small γ, so that the sharp
+  -- tests of the operation equal one where the others do not vanish.
+  have _ := @PreCouplingConstants.exists_eventually_isTestedOperationNumbers
+  have _ := @ParameterConstants.TubeSetting.IsTestedOperationNumbers.operationFactorsEqOne
+  have _ := @ParameterConstants.TubeSetting.IsTestedOperationNumbers.exists_boxBackgroundProperty
   -- Items 5 and 6: the normalisation of the RG construction of step coefficients is the product
   -- of the step factors of def:step-factor (the number divided out in thm:stopping-identity), and
   -- that product has the coefficients of eq:mass-and-corner, with their bounds
