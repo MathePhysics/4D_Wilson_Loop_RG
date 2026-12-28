@@ -290,12 +290,11 @@ theorem pow_le_dinf_of_subset_range_centre (hm : m ≤ S.k) {𝒜 : Finset (Site
 
 /-- **The values at the points of a scale** (Core `lem:twist-interpolation`): `λ_σ(y) = σ(y)` for
 `y ∈ 𝒜 ⊆ T^{(m)}`. -/
-theorem twistInterpolation_apply_self (hm : m ≤ S.k) (hL : 11 ≤ S.L ^ m) {𝒜 : Finset (Site S.size)}
+theorem twistInterpolation_apply_self (hm : m ≤ S.k) (hL : 7 ≤ S.L ^ m) {𝒜 : Finset (Site S.size)}
     (h𝒜 : ∀ y ∈ 𝒜, y ∈ Set.range (S.cells m hm).centre) {v : Site S.size → Site S.size → G.carrier}
     (σ : Site S.size → Mat) {y : Site S.size} (hy : y ∈ 𝒜) :
     twistInterpolation (S.L ^ m) 𝒜 v σ y = σ y :=
-  WilsonLoop.twistInterpolation_apply_self (by omega) (pow_le_dinf_of_subset_range_centre hm h𝒜) σ
-    hy
+  WilsonLoop.twistInterpolation_apply_self hL (pow_le_dinf_of_subset_range_centre hm h𝒜) σ hy
 
 /-- **A transformation with given values at points of a scale** (Core `lem:twist-interpolation`,
 `eq:twist-interpolation`).  Let `U` be a gauge field on the bonds of a set `X` of sites, and let `𝒜`

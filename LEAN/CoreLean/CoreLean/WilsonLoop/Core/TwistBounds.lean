@@ -38,11 +38,11 @@ begin at the sites of `Y`.  The plaquettes include those with two equal directio
 structure HasTwistBoundsOn (a s : ℝ) (U : Config N n) (X : Finset (Site n)) (Y : Set (Site n))
     (c₀ c : ℝ) (lam : Form0 N n) : Prop where
   /-- `‖λ(x)‖ ≤ c₀`. -/
-  le : ∀ x ∈ Y, ‖lam x‖ ≤ c₀
+  norm_le : ∀ x ∈ Y, ‖lam x‖ ≤ c₀
   /-- `s ‖(D_U λ)(b)‖ ≤ c`. -/
-  D0_le : ∀ b ∈ bondsIn X, b.2 ∈ Y → s * ‖D0 (a : ℂ) U lam b.1 b.2‖ ≤ c
+  mul_norm_D0_le : ∀ b ∈ bondsIn X, b.2 ∈ Y → s * ‖D0 (a : ℂ) U lam b.1 b.2‖ ≤ c
   /-- `s² ‖(∇_U D_U λ)(x)‖ ≤ c`. -/
-  grad_le : ∀ x ∈ Y, ∀ μ ν, plaqCorners x μ ν ⊆ X →
+  mul_norm_grad_le : ∀ x ∈ Y, ∀ μ ν, plaqCorners x μ ν ⊆ X →
     s ^ 2 * ‖Dfw (a : ℂ) U μ (D0 (a : ℂ) U lam ν) x‖ ≤ c
 
 namespace HasTwistBoundsOn
@@ -53,14 +53,14 @@ variable {a s : ℝ} {U : Config N n} {X X' : Finset (Site n)} {Y Y' : Set (Site
 /-- The bounds hold on smaller sets. -/
 theorem mono (h : HasTwistBoundsOn a s U X Y c₀ c lam) (hX : X' ⊆ X) (hY : Y' ⊆ Y) :
     HasTwistBoundsOn a s U X' Y' c₀ c lam :=
-  ⟨fun x hx ↦ h.le x (hY hx), fun b hb hx ↦ h.D0_le b (bondsIn_mono hX hb) (hY hx),
-    fun x hx μ ν hp ↦ h.grad_le x (hY hx) μ ν (hp.trans hX)⟩
+  ⟨fun x hx ↦ h.norm_le x (hY hx), fun b hb hx ↦ h.mul_norm_D0_le b (bondsIn_mono hX hb) (hY hx),
+    fun x hx μ ν hp ↦ h.mul_norm_grad_le x (hY hx) μ ν (hp.trans hX)⟩
 
 /-- The bounds weaken with the constants. -/
 theorem mono_const (h : HasTwistBoundsOn a s U X Y c₀ c lam) (h₀ : c₀ ≤ c₀') (hc : c ≤ c') :
     HasTwistBoundsOn a s U X Y c₀' c' lam :=
-  ⟨fun x hx ↦ (h.le x hx).trans h₀, fun b hb hx ↦ (h.D0_le b hb hx).trans hc,
-    fun x hx μ ν hp ↦ (h.grad_le x hx μ ν hp).trans hc⟩
+  ⟨fun x hx ↦ (h.norm_le x hx).trans h₀, fun b hb hx ↦ (h.mul_norm_D0_le b hb hx).trans hc,
+    fun x hx μ ν hp ↦ (h.mul_norm_grad_le x hx μ ν hp).trans hc⟩
 
 end HasTwistBoundsOn
 
