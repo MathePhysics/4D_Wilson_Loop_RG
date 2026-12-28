@@ -61,6 +61,15 @@ The maps of the chains (`Function.chainComp`, `Function.chainDomain`) and of the
 
 Mathlib candidate, next to `Mathlib/MeasureTheory/Measure/ChangeOfVariables.lean` (see
 `ChangeOfVariables.lean` here).
+
+## Implementation notes
+
+`MeasurableEmbedding.map_withDensity_comp` belongs next to
+`MeasureTheory.Measure.map_withDensity_comp` and `MeasureTheory.Measure.map_withDensity_comp₀`
+(`WithDensityMap.lean`), and
+`IsChangeOfVariables.comp_measurePreserving` and `IsChangeOfVariables.transport` are general API of
+`ChangeOfVariables.lean`.  They are kept here because those two files have several hundred
+dependent modules in this project, which a move would rebuild.
 -/
 
 @[expose] public section
@@ -125,7 +134,8 @@ variable {α β γ δ : Type*} [MeasurableSpace α] [MeasurableSpace β] [Measur
 
 /-- **The image of a measure with a density which factors through a measurable embedding**:
 `(κ.withDensity (d ∘ e)).map e = (κ.map e).withDensity d`, for any density `d`
-(`map_withDensity_comp` asks it to be measurable). -/
+(`MeasureTheory.Measure.map_withDensity_comp` asks it to be measurable, and `e` only measurable).
+-/
 theorem _root_.MeasurableEmbedding.map_withDensity_comp {e : γ → α} (he : MeasurableEmbedding e)
     (κ : Measure γ) (d : α → ℝ≥0∞) :
     (κ.withDensity (d ∘ e)).map e = (κ.map e).withDensity d := by

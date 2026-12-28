@@ -46,9 +46,11 @@ measure of the old fields (`thm:r-operation`(v), `lem:stage-coordinates`(iii)) i
 
 The stage reads the fixed fields from data `V₀` overwritten by the kept variables
 (`Data.overwrite`): the parameters of the step `piFinsetUnionSkew`.  Off its domain the map of a
-stage is continued by a constant (`IsChangeOfVariables.piecewise`), so that it is Borel; this does
-not change the change of variables.  Beyond the last stage the steps and the composites are
-constants (`Function.chainComp`).
+stage is continued by a constant (`Set.piecewise`), so that it is Borel; this does not change the
+change of variables, since on a restricted source the map and the density matter on the domain
+only (`IsChangeOfVariables.congr_map_restrict` and `congr_density_restrict`, with
+`eqOn_stageStepMap` and `eqOn_stageStepDensity`).  Beyond the last stage the steps and the
+composites are constants (`Function.chainComp`).
 
 ## References
 
@@ -310,6 +312,8 @@ def stageChain :
   chainComp (X := fun m ↦ ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m))
     (hX.stageStep hL 𝔫 V₀) (n - P.oldOrder n)
 
+/-- Before the last stage, the step `m` of the chain changes the variables which the stage
+`h + m` takes and keeps the others (`piFinsetUnionSkew`). -/
 theorem stageStep_of_lt (hm : P.oldOrder n + m < n) :
     hX.stageStep hL 𝔫 V₀ m =
       piFinsetUnionSkew (ℓ.stageChainIndex_succ_eq (Nat.le_add_right _ _) hm)
@@ -317,12 +321,16 @@ theorem stageStep_of_lt (hm : P.oldOrder n + m < n) :
         (ℓ.disjoint_stageKeptIndex_stageOutIndex hm) (hX.stageStepMap hL 𝔫 hm V₀) :=
   dite_eq_left hm
 
+/-- Before the last stage, the domain of the step `m` of the chain is the domain of the stage
+`h + m`, read through the splitting of the variables into the kept and the taken ones. -/
 theorem stageStepSet_of_lt (hm : P.oldOrder n + m < n) :
     hX.stageStepSet hL 𝔫 V₀ m =
       Equiv.piFinsetUnionSplit (ℓ.stageChainIndex_succ_eq (Nat.le_add_right _ _) hm)
         (ℓ.disjoint_stageKeptIndex_stageInIndex hm) ⁻¹' hX.stageStepDomain hL 𝔫 hm V₀ :=
   dite_eq_left hm
 
+/-- Before the last stage, the density of the step `m` of the chain is the density of the stage
+`h + m`, read through the splitting of the variables into the kept and the taken ones. -/
 theorem stageStepWeight_of_lt (hm : P.oldOrder n + m < n) :
     hX.stageStepWeight hL 𝔫 V₀ m =
       uncurry (hX.stageStepDensity hL 𝔫 hm V₀) ∘
@@ -364,7 +372,6 @@ theorem eqOn_stageStepDensity
   classical
   simp only [stageStepDensity, Function.curry_apply, Set.piecewise, Set.mem_preimage.1 hw, ite_true]
   rfl
-
 
 end IsSmallOld
 

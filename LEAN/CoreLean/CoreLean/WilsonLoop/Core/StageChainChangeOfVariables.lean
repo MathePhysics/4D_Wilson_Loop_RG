@@ -93,19 +93,20 @@ theorem preimage_prodMk_stageStepDomain
       stageInEquiv 𝔫 hm ⁻¹' hX.stageCoordinateDomain hL 𝔫 m hm (V₀.overwrite _ p) :=
   rfl
 
+/-- The domain of a stage as a step of the chain is the preimage of the uncurried domain of the
+coordinates under `(p, q) ↦ (V₀ overwritten by p, q reindexed)`. -/
+theorem stageStepDomain_eq_preimage :
+    hX.stageStepDomain hL 𝔫 hm V₀ =
+      (fun q ↦ (V₀.overwrite _ q.1, stageInEquiv 𝔫 hm q.2)) ⁻¹'
+        {q | q.2 ∈ hX.stageCoordinateDomain hL 𝔫 m hm q.1} :=
+  rfl
+
 /-- **The domain of a stage as a step of the chain is Borel.** -/
 theorem measurableSet_stageStepDomain : MeasurableSet (hX.stageStepDomain hL 𝔫 hm V₀) := by
-  have h : Measurable fun q : ((i : ℓ.stageKeptIndex P.toOperationParams X (P.oldOrder n + m) hm) →
-      FieldOrCoord G 𝔫.cubeTest.hG C.toScales.Bond i.1) ×
-      ((i : ℓ.stageInIndex P.toOperationParams X (P.oldOrder n + m) hm) →
-        FieldOrCoord G 𝔫.cubeTest.hG C.toScales.Bond i.1) ↦
-      (V₀.overwrite _ q.1, stageInEquiv 𝔫 hm q.2) :=
-    ((V₀.measurable_overwrite _).comp measurable_fst).prodMk
-      ((stageInEquiv 𝔫 hm).measurable.comp measurable_snd)
-  -- stated first, then matched with the domain: elaborating the preimage against the goal unfolds
-  -- the domain too far
-  have hD := (hX.measurableSet_stageCoordinateDomain_uncurry hL 𝔫 (m := m) (hm := hm)).preimage h
-  exact hD
+  rw [stageStepDomain_eq_preimage]
+  exact (hX.measurableSet_stageCoordinateDomain_uncurry hL 𝔫).preimage
+    (((V₀.measurable_overwrite _).comp measurable_fst).prodMk
+      ((stageInEquiv 𝔫 hm).measurable.comp measurable_snd))
 
 include hm in
 /-- **The domain of a stage on the variables of the chain is Borel.** -/
@@ -270,7 +271,10 @@ fields** (Core, `thm:r-operation`(v), `lem:stage-coordinates`(iii) at the stages
 on the domain of the chain (`chainDomain`), with the density
 `∏_{h ≤ j < n} g_j^{𝖽 #D*_j} 𝒥_j`, to the product of the Haar measures of the fields of the level
 `h` on the image.  The stage `j` reads the fixed fields from `V₀` overwritten by the variables of
-the chain which it keeps.
+the chain which it keeps.  With `V₀` the data of the label, the stage `j` reads the values of
+`def:successive-sequences`(ii); that identification, and that of the levels `n`, `h` with the
+variables of the integral and the old fields, is a step of
+`ParameterConstants.TubeSetting.exists_isConstruction_rOperationData_historyDensity`.
 
 The stages are changes of variables (`isChangeOfVariables_stageStep`), injective on their domains
 (`injOn_stageStep`), and the chain lemma composes them

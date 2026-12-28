@@ -140,7 +140,10 @@ meets, with its own measure.  So the change of variables of a component concerns
 component alone.
 
 `sorry`, a debt: the Core proves the change of variables for the terms of the construction, by
-`lem:stage-coordinates`.
+`lem:stage-coordinates`.  The composite of the stages is a change of variables for any data `V₀`
+from which the stages read their fixed fields
+(`MinimiserConstants.IsStageNumbers.isChangeOfVariables_stageChain`); here `V₀` is identified with
+the data of the label (`def:successive-sequences`(ii)).
 Tentative: the clause `mass_ne_zero` of `IsConstruction` is not stated in the Core
 (`Core/ComponentIntegral.lean`, implementation notes). -/
 theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData 𝔇)
@@ -177,7 +180,10 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   have _ := @Label.IsSmallOld.slabBonds_subset_stageCoarseBonds
   -- The stages compose: their composite carries the measure of the variables of the integral of
   -- the component, with the product of the densities of the stages, to the product Haar measure of
-  -- the old fields (`thm:r-operation`(v), `lem:stage-coordinates`(iii)).
+  -- the old fields (`thm:r-operation`(v), `lem:stage-coordinates`(iii)).  The composite holds for
+  -- every `V₀`; with `V₀` the data of the label it is the composite of the Core
+  -- (`def:successive-sequences`(ii)), and the levels `n`, `h` are the variables of the integral and
+  -- the old fields: these identifications are steps of this proof.
   have _ := @MinimiserConstants.IsStageNumbers.isChangeOfVariables_stageChain
   -- The density `J(W, g_j B_j) g_j^{d #D*_j}` of `eq:stage-jacobian` in the coordinates `B_j`: the
   -- change of variables formula of Mathlib on a set where the map is injective and differentiable.
