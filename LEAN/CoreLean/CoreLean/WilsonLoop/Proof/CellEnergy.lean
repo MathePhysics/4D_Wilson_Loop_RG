@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.PairSettingNumbers
+public import CoreLean.WilsonLoop.Core.PartialPolarisation
 public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 public import CoreLean.WilsonLoop.Core.RegularValues
 public import CoreLean.WilsonLoop.Core.SmoothPair
@@ -49,6 +50,13 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   `thm:minimiser` in `c` either: these enter through the germ of the minimal configurations at the
   trivial data only, which is the same for all of them (`eventuallyEq_torusMovedMinimiser`,
   `DensityConstants.eventuallyEq_familyTotal`).
+* **The step "The kernel of the cell"** uses the polarisation of a part of the terms
+  (`Core/PartialPolarisation.lean`).  The Core takes the kernel of all the domains with a base point
+  in the cell and says that it is invariant under the permutations of the coordinates about the
+  centre.  Clause (v) of `def:regular-terms`, which this needs, holds for the domains in less than
+  half the torus only.  So the part to take is that of the domains in `Q_c`, as in `𝔈_□`: `Q_c` is
+  invariant, and its domains lie in less than half the torus.  The other domains then enter in the
+  sum over the translations of the grid, where the Core has their error anyway.
 * **The step "The moments"** of the proof is `IsCellKernel.norm_pairMoment_le`
   (`Core/TwoPointMoments.lean`).
 
@@ -149,6 +157,10 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
             C.spacing (j + 1) ^ 4 * f ^ 2 := by
   -- the germ of the minimal configurations does not contain the numbers of `c`
   have _ := @DensityConstants.eventuallyEq_familyTotal
+  -- the step "The kernel of the cell"
+  have _ := @exists_hasNearBounds
+  have _ := @exists_coefficients
+  have _ := @IsDecayingCoeff.isCellKernel
   -- the step "The moments"
   have _ := @IsCellKernel.norm_pairMoment_le (V := ℂ)
   sorry
