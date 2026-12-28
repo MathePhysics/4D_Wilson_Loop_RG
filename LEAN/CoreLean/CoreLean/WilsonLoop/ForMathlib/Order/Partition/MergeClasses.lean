@@ -58,7 +58,9 @@ combinatorial core of the rearrangement of [WL] `prop:regrouping`; the infinite 
 * `Finset.sum_parts_mergeClasses_univ`, `Finset.sum_parts_mergeClasses`: a finite sum over the
   finite sets by their merge classes is a sum over the merge families.
 * `Finset.isCompatibleMergeFamily_iff`, `Finset.compatibleMergeClassesEquiv`: the pairwise `R`
-  finite sets correspond to the families of compatible groups.
+  finite sets correspond to the families of compatible groups;
+  `Finset.compatibleMergeClassesEquivOfLocal`: the valid ones to the families of valid groups, for
+  a validity local to the groups.
 
 ## Implementation notes
 
@@ -541,6 +543,39 @@ theorem coe_compatibleMergeClassesEquiv_apply (s : {s : Finset α // (s : Set α
 theorem coe_compatibleMergeClassesEquiv_symm_apply
     (S : {S : Finset (Finset α) // IsCompatibleMergeFamily P R S}) :
     ((compatibleMergeClassesEquiv P R).symm S : Finset α) = S.1.sup id :=
+  rfl
+
+variable (P R) in
+/-- **The bijection on the valid sets, for a validity local to the groups** ([WL]
+`prop:regrouping`: the terms are the valid pairwise admissible sets of constituents): if the union
+of a family of compatible groups is valid (`V`) iff each group is, the valid pairwise `R` finite
+sets correspond to the families of compatible valid groups. -/
+noncomputable def compatibleMergeClassesEquivOfLocal (V : Finset α → Prop)
+    (hV : ∀ S, IsCompatibleMergeFamily P R S → (V (S.sup id) ↔ ∀ A ∈ S, V A)) :
+    {s : Finset α // (s : Set α).Pairwise R ∧ V s} ≃
+      {S : Finset (Finset α) // IsCompatibleMergeFamily P R S ∧ ∀ A ∈ S, V A} :=
+  (Equiv.subtypeSubtypeEquivSubtypeInter (fun s : Finset α ↦ (s : Set α).Pairwise R)
+      V).symm.trans <|
+    ((compatibleMergeClassesEquiv P R).subtypeEquiv fun s ↦ by
+        rw [← hV _ (compatibleMergeClassesEquiv P R s).2,
+          ← coe_compatibleMergeClassesEquiv_symm_apply, Equiv.symm_apply_apply]).trans <|
+      Equiv.subtypeSubtypeEquivSubtypeInter (fun S ↦ IsCompatibleMergeFamily P R S)
+        fun S ↦ ∀ A ∈ S, V A
+
+variable {V : Finset α → Prop}
+  {hV : ∀ S, IsCompatibleMergeFamily P R S → (V (S.sup id) ↔ ∀ A ∈ S, V A)}
+
+@[simp]
+theorem coe_compatibleMergeClassesEquivOfLocal_apply
+    (s : {s : Finset α // (s : Set α).Pairwise R ∧ V s}) :
+    (compatibleMergeClassesEquivOfLocal P R V hV s : Finset (Finset α)) =
+      (s.1.mergeClasses P).parts :=
+  rfl
+
+@[simp]
+theorem coe_compatibleMergeClassesEquivOfLocal_symm_apply
+    (S : {S : Finset (Finset α) // IsCompatibleMergeFamily P R S ∧ ∀ A ∈ S, V A}) :
+    ((compatibleMergeClassesEquivOfLocal P R V hV).symm S : Finset α) = S.1.sup id :=
   rfl
 
 end Compatible

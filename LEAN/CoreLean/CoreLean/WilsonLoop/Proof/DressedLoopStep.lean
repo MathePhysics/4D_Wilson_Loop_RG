@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
-public import CoreLean.WilsonLoop.Proof.GroupCompatibility
+public import CoreLean.WilsonLoop.Proof.TermRegrouping
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -398,11 +398,22 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- occurrences are carried validly, [WL]'s compatibility of two groups is the condition between
   -- two members of a family of compatible merge classes (not merged, admissible across), so that
   -- the families of compatible merge classes of the constituents are [WL]'s sets of pairwise
-  -- compatible groups.  Still to do: the terms as the valid pairwise admissible sets of
-  -- constituents (`eq:link-expansion`, `eq:vacuum-occurrences`, the weights of the carriers), and
-  -- the factorisation of the word over the groups.
+  -- compatible groups.
   have _ := @TermConstituent.groupsCompatible_iff.{0}
   have _ := @TermConstituent.isCompatibleMergeFamily_iff_groupsCompatible.{0}
+  -- `prop:regrouping`, the rearrangement: for a validity of the terms local to their groups
+  -- (`IsLocalValidity`), `t ↦ 𝔉` is a bijection from the valid terms onto [WL]'s sets of
+  -- pairwise compatible groups (`IsGroupFamily`), and a sum over the terms of a factor
+  -- multiplicative over the groups times the word is the sum over these sets of the products of
+  -- the factors of the groups times the word (`eq:regrouped`).  Still to do: the terms of
+  -- `eq:pre-grouping` with the expansions `eq:link-expansion`, `eq:vacuum-occurrences` and
+  -- `eq:old-occurrences` as valid sets of constituents, their validity as an `IsLocalValidity`,
+  -- and the word of a term as the word of the insertions of its groups, with the weights of the
+  -- carriers.
+  have _ := @TermConstituent.groupFamilyEquiv.{0}
+  have _ := @TermConstituent.tsum_eq_tsum_isGroupFamily.{0, 0}
+  have _ := @TermConstituent.summable_iff_isGroupFamily.{0, 0}
+  have _ := @TermConstituent.tsum_mul_eq_tsum_isGroupFamily.{0, 0}
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
   -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step
   -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite.
