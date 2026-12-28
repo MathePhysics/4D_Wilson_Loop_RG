@@ -277,7 +277,7 @@ theorem exists_localisationWalkConstants_suppliesFamiliesWith_readsCurrent
       seProper_tKH0 hD hme heM G hG hRW hRXW γb _, seProper_tKGt hD hme heM G hG hRW hRXW γb _⟩,
     ⟨by omega, fun i ↦ (hrad i).2, hfac⟩⟩
   have hg := And.intro hadm (And.intro hU (And.intro hskew hψ))
-  obtain ⟨Inv, -, -, hi, hi'⟩ := hexp₀ _ hg
+  obtain ⟨Inv, -, hi, hi'⟩ := hexp₀ _ hg
   exact ⟨hexpH _ hg, hidH _ hg, ⟨Inv, hi, hi'⟩, hexpT _ hg, hidT _ hg⟩
 
 /-- **The families and numbers of the operators with parameters on a sequence of domains** (Core
