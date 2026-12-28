@@ -149,24 +149,6 @@ theorem isBodySeq_outerSeqOn (hX : X ∈ 𝒳) (𝔟 : BoundaryParams C G) (hL :
   exact subset_inter (((h𝒳 X hX).bodyDomain_sdiff_subset_Ω hk).trans (h𝒳.Ω_subset_chainOldΩ n))
     (h𝒳.bodyDomain_sdiff_subset_chainOuterRegion hX hL hk)
 
-/-- The sequence of the label on a domain refines the new sequence on a larger one. -/
-theorem labelSeqOn_Ω_subset_newSeqOn (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L)
-    {Y Y' : Finset (Site C.size)} (hY : Y ⊆ Y') (i : ℕ) :
-    (ℓ.labelSeqOn 𝔟 Y).Ω i ⊆ (h𝒳.newSeqOn 𝔟 hL Y').Ω i :=
-  inter_subset_inter ((h𝒳.Ω_subset_chainOldΩ i).trans (chainOldΩ_subset_chainNewΩ i))
-    (minimalSeq_Ω_mono hY i)
-
-/-- The outer part of the cut sequence on a domain refines the new sequence on a larger one. -/
-theorem outerSeqOn_Ω_subset_newSeqOn (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L)
-    {Y Y' : Finset (Site C.size)} (hY : Y ⊆ Y') (i : ℕ) :
-    (h𝒳.outerSeqOn 𝔟 hL Y).Ω i ⊆ (h𝒳.newSeqOn 𝔟 hL Y').Ω i := by
-  refine inter_subset_inter ?_ (minimalSeq_Ω_mono hY i)
-  rcases Nat.eq_zero_or_pos i with rfl | hi
-  · rw [DomainSeq.Ω_zero, DomainSeq.Ω_zero]
-  rw [h𝒳.chainOuterSeq_Ω hL 𝔟.M₁_le 𝔟.eMc_add_two_le hi]
-  exact inter_subset_left.trans
-    ((chainCutΩ_subset_chainOldΩ i).trans (chainOldΩ_subset_chainNewΩ i))
-
 end AreSmallOld
 
 variable (ℓ X) in
@@ -380,7 +362,12 @@ sequence `S₂` be one of the body localised to `𝖻_X^{∼k}` and refine a seq
 of the layers `i < n` of `S₂` in it, let `V₂` be within `b_out` of the averages of `U₁`.  Then the
 set is the support of the common sequence.  At its bonds of the layers in the set the averages of
 the two are within `b_out`, or the bond lies within the layer `n`, on which the data agree, and
-within `5 M_c a_n` of `X^{∼-2}`. -/
+within `5 M_c a_n` of `X^{∼-2}`.
+
+In the second case the layer references of the two are equal.  The conclusion has it as
+`bondDeviation A₂ A₁ c ≤ ENNReal.ofReal 0`, which is the hypothesis on the references of
+`exists_isTwoMinimisersSetting_of_restrict` and `exists_abs_action_sub_le_of_restrict_add` at
+`b = 0`. -/
 theorem exists_support_bodyOuterSeq [NeZero N] {hr : G.IsLogRadius r} {L : ℕ}
     (K : MinimiserConstants G r L) {𝔟 : BoundaryParams C G} (hCL : C.L = L) (hL : 28 ≤ C.L)
     (hMc : K.R₂ * K.M₁ ≤ C.L ^ 𝔟.eMc) (hM₁ : 0 < 𝔟.M₁) {heM₁ : K.eM₁ ≤ C.mT + C.k} (hn : 1 ≤ n)
@@ -552,7 +539,7 @@ theorem exists_norm_wilsonBodyOuter_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG
   have hZB₂ := hZB.trans (bodyDomain_mono (Nat.zero_le 2))
   have hS := hs.isBodySeq_labelSeqOn 𝔟 (Nat.zero_le 3)
   have hSB (i) : S.Ω i ⊆ B.Ω i :=
-    h𝒳.labelSeqOn_Ω_subset_newSeqOn 𝔟 hL (bodyDomain_mono (Nat.zero_le 2)) i
+    AreSmallOld.labelSeqOn_Ω_subset_newSeqOn (bodyDomain_mono (Nat.zero_le 2)) i
   obtain ⟨R, hR, href⟩ := K.exists_support_bodyOuterSeq rfl hL hMc hM₁ (by omega) hS
     (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n)) hSB Y Y' hZB₂ hZB hU.1.2 hU'.1.2 htop hout
   let Pl := univ.filter fun p : Site C.size × Fin 4 × Fin 4 ↦ p.2.1 < p.2.2 ∧ w p ≠ 0

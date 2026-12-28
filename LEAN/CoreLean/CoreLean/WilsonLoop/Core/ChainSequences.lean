@@ -69,8 +69,9 @@ The set `𝒵` is `Label.treatedRegion` (`Core/RLabel.lean`) and the predicate t
   the old one agree), and `Label.AreSmallOld.distGE_of_mem_chainCutΩ_one` (no point of `Ω^c_1`
   within `M_c a_1` of `∂𝒲₂`).
 * `lem:chain-sequences`(iii): `Label.AreSmallOld.chainOuterSeq_Ω`,
-  `Label.AreSmallOld.chainInnerSeq_Ω` (the domains of the two parts), the supports above, and
-  `Label.AreSmallOld.notMem_chainCutΩ_one_of_dinf_le` (the sites next to `∂𝒲₂`, among them the
+  `Label.AreSmallOld.chainInnerSeq_Ω` (the domains of the two parts),
+  `Label.AreSmallOld.chainOuterSeq_Ω_subset_chainNewSeq_Ω` (`Ω^𝒴_j ⊂ Ω^n_j`), the supports above,
+  and `Label.AreSmallOld.notMem_chainCutΩ_one_of_dinf_le` (the sites next to `∂𝒲₂`, among them the
   ends of the bonds and the corners of the plaquettes of neither part, are in the layer `0`),
   with the bonds across `∂𝒲₂` in `Label.AreSmallOld.mem_layerBonds_zero_chainCutSeq`.
 
@@ -506,6 +507,19 @@ theorem chainOuterSeq_Ω (hL : 28 ≤ C.L) (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : 
   change cutΩ C.toScales eMc M₁ (ℓ.chainOldΩ P 𝒳) (ℓ.chainOuterRegion P 𝒳) ∅ (P.oldOrder n) i = _
   rw [chainCutΩ, cutΩ_inter_left disjoint_chainOuterRegion_chainNbhd hi, inter_eq_left.2
     (cutΩ_empty_subset (fun _ hj ↦ h𝒳.chainOldΩ_subset_chainOuterRegion hL hj) hi)]
+
+/-- **The domains of the outer part lie in those of the new sequence** (Core, the proof of
+`prop:chain-identities`(i): "the domains of the second are contained in those of the first by
+`lem:chain-sequences`(i)"): `Ω^c_j ∩ 𝒴 ⊂ Ω^c_j ⊂ Ω''_j ⊂ Ω^n_j` for `j ≥ 1`, and both are the torus
+for `j = 0`. -/
+theorem chainOuterSeq_Ω_subset_chainNewSeq_Ω (hL : 28 ≤ C.L) (hM₁ : M₁ ≤ C.L ^ eMc)
+    (heMc : eMc + 2 ≤ C.eM) (j : ℕ) :
+    (h𝒳.chainOuterSeq hL M₁ hM₁ heMc).Ω j ⊆ (h𝒳.chainNewSeq hL).Ω j := by
+  rcases Nat.eq_zero_or_pos j with rfl | hj
+  · simp only [DomainSeq.Ω_zero, subset_refl]
+  rw [h𝒳.chainOuterSeq_Ω hL hM₁ heMc hj, chainNewSeq_Ω]
+  exact inter_subset_left.trans
+    ((chainCutΩ_subset_chainOldΩ j).trans (chainOldΩ_subset_chainNewΩ j))
 
 /-- **The inner part of the cut sequence** (Core, `def:chain-sequences`(iii)): the old sequence
 localised to `𝒲₂`, of the order `h` (`def:localised-sequence`), whose domains are `Ω^c_i ∩ 𝒲₂`,

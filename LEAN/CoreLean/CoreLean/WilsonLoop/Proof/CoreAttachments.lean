@@ -907,10 +907,14 @@ theorem coreAttachments : True := by
   have _ := @Label.IsSmallOld.wilsonCount_bodyDomain_le
   -- the cubes outside the inner part of a component (def:left-behind(K4)), the number ω'_T
   have _ := @MinimiserConstants.exists_norm_wilsonBodyOuter_le_pow
-  -- its number b_out, the data of c₁ on the outer bonds of the body (def:chain-pair,
-  -- lem:two-averages), and the case of the trivial field
-  have _ := @MinimiserConstants.exists_bondDeviation_outerData_le
+  -- the same over the chain of the body, which bounds its number b_out, the data of c₁ on the outer
+  -- bonds (def:chain-pair, lem:two-averages), and the case of the trivial field
+  have _ := @MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_isRealBodyChain
   have _ := @Label.AreSmallOld.isRealBodyChain_one
+  -- the condition of the chain on the full configuration, from the Wilson part and at the new
+  -- background
+  have _ := @Label.AreSmallOld.IsWilsonTailAt.isRegularMinimiser_full
+  have _ := @Label.RChoice.ChainHyp.isRegularMinimiser_newBackground
   -- for b_out: the decay of the three fields of the chain away from the treated components, and
   -- its form for the sources of the chain (the proof of lem:kept-anchors(i))
   have _ := @Label.AreSmallOld.unitDecaysFrom_firstField

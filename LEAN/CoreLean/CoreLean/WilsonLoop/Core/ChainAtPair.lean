@@ -34,6 +34,9 @@ of the gauged move of the configuration before it on the outer ones.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.firstConfig_centre`, `.secondConfig_centre`,
   `.thirdConfig_centre`: at the real part of the pair, at vanishing forms and at the fields of the
   centre, the three configurations are the minimal configurations of the regular data.
+* `CoreLean.WilsonLoop.DomainSeq.localisedSeq_Ω_mono`, with
+  `Label.AreSmallOld.outerSeqOn_Ω_subset_newSeqOn_Ω`, `.labelSeqOn_Ω_subset_newSeqOn`: the sequences
+  of the later links refine that of the first one.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.gluedLabelData_eq`: the data `𝖵^{(0)}` have a value at a
   bond if the parts of which they are formed have it.
 
@@ -84,6 +87,27 @@ theorem Data.toComplex_ofLayer {S : Scales} {G : GaugeGroup N} (j : ℕ)
     (Data.ofLayer j V).toComplex = ComplexData.ofLayer j V.toConfig :=
   funext fun i ↦ Pi.apply_mulSingle (M := fun j ↦ GField G (S.cellNum j))
     (N := fun j ↦ Config N (S.cellNum j)) (fun _ V ↦ V.toConfig) (fun _ ↦ rfl) j V i
+
+/-- **The minimal sequence of a smaller set refines that of a larger one** (Core,
+`def:minimal-sequence`). -/
+theorem minimalSeq_Ω_mono {S : Scales} {eMc M₁ n : ℕ} {he : eMc ≤ S.mT} {hn : n ≤ S.k}
+    {Y Y' : Finset (Site S.size)} (hY : Y ⊆ Y') (i : ℕ) :
+    (minimalSeq S eMc M₁ Y he n hn).Ω i ⊆ (minimalSeq S eMc M₁ Y' he n hn).Ω i := by
+  by_cases hi : i ≤ n
+  · rw [minimalSeq_Ω_of_le hi, minimalSeq_Ω_of_le hi]
+    exact minimalDomain_mono hY _
+  · rw [minimalSeq_Ω, minimalΩ_of_lt (lt_of_not_ge hi)]
+    exact empty_subset _
+
+/-- **Localised sequences are monotone** (Core, `def:localised-sequence`), in the sequence and in
+the set to which it is localised. -/
+theorem DomainSeq.localisedSeq_Ω_mono {S : Scales} {e e' R R' eMc M₁ n : ℕ} {he : e ≤ S.mT}
+    {he' : e' ≤ S.mT} {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'} {heMc : eMc ≤ S.mT}
+    {hle : eMc ≤ e} {hle' : eMc ≤ e'} {hR : 27 ≤ R} {hR' : 27 ≤ R'} {hn : n ≤ S.k}
+    {Y Y' : Finset (Site S.size)} (hD : ∀ i, D.Ω i ⊆ D'.Ω i) (hY : Y ⊆ Y') (i : ℕ) :
+    (D.localisedSeq eMc M₁ Y heMc hle hR n hn).Ω i ⊆
+      (D'.localisedSeq eMc M₁ Y' heMc hle' hR' n hn).Ω i :=
+  inter_subset_inter (hD i) (minimalSeq_Ω_mono hY i)
 
 namespace Label
 
@@ -333,6 +357,28 @@ variable (ℓ) in
 def labelSeqOn {G : GaugeGroup N} (𝔟 : BoundaryParams C G) (Y₁ : Finset (Site C.size)) :
     DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27 :=
   ℓ.toDomainSeq.localisedSeq 𝔟.eMc 𝔟.M₁ Y₁ 𝔟.heMc 𝔟.eMc_le_eM le_rfl n ℓ.ord_le
+
+namespace AreSmallOld
+
+variable {h𝒳 : ℓ.AreSmallOld P 𝒳} {G : GaugeGroup N} {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L}
+  {Y Y' : Finset (Site C.size)}
+
+/-- **The domains of the second link lie in those of the first** (Core, the proof of
+`prop:second-configuration`, the fourth fact): the outer part of the cut sequence on a domain
+refines the new sequence on a larger one. -/
+theorem outerSeqOn_Ω_subset_newSeqOn_Ω (hY : Y ⊆ Y') (i : ℕ) :
+    (h𝒳.outerSeqOn 𝔟 hL Y).Ω i ⊆ (h𝒳.newSeqOn 𝔟 hL Y').Ω i :=
+  DomainSeq.localisedSeq_Ω_mono (h𝒳.chainOuterSeq_Ω_subset_chainNewSeq_Ω hL 𝔟.M₁_le
+    𝔟.eMc_add_two_le) hY i
+
+/-- **The domains of the third link lie in those of the first**: the sequence of the label on a
+domain refines the new sequence on a larger one. -/
+theorem labelSeqOn_Ω_subset_newSeqOn (hY : Y ⊆ Y') (i : ℕ) :
+    (ℓ.labelSeqOn 𝔟 Y).Ω i ⊆ (h𝒳.newSeqOn 𝔟 hL Y').Ω i :=
+  DomainSeq.localisedSeq_Ω_mono (fun j ↦ (h𝒳.Ω_subset_chainOldΩ j).trans
+    (chainOldΩ_subset_chainNewΩ j)) hY i
+
+end AreSmallOld
 
 variable (P 𝒳) in
 /-- The centre of the third link: the regular data of `c₁`, those of the link at `c₂` and

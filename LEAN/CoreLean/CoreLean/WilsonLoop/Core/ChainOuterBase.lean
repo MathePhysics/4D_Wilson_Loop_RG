@@ -36,7 +36,6 @@ This file proves (b)–(e) and assembles them with `HasSupportBackgroundField` i
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterSeq_Ω_subset_chainNewSeq_Ω`: `Ω^𝒴_j ⊂ Ω^n_j`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterSeq_Ω_subset_chainCutSeq_Ω`,
   `.mem_chainOuterSeq_Ω_iff_mem_chainCutSeq_Ω`: `Ω^𝒴_j ⊂ Ω^c_j`, with equality on `𝒴`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.retainedBaseNeighbourhood_chainOuterSeq_supportPlus`:
@@ -97,18 +96,6 @@ namespace AreSmallOld
 variable (h𝒳 : ℓ.AreSmallOld P 𝒳) {eMc M₁ : ℕ} (hL : 28 ≤ C.L) (hM₁ : M₁ ≤ C.L ^ eMc)
   (heMc : eMc + 2 ≤ C.eM)
 include h𝒳
-
-/-- **The domains of the outer part lie in those of the new sequence** (Core, the proof of
-`prop:chain-identities`(i): "the domains of the second are contained in those of the first by
-`lem:chain-sequences`(i)"): `Ω^c_j ∩ 𝒴 ⊂ Ω^c_j ⊂ Ω''_j ⊂ Ω^n_j` for `j ≥ 1`, and both are the torus
-for `j = 0`. -/
-theorem chainOuterSeq_Ω_subset_chainNewSeq_Ω (j : ℕ) :
-    (h𝒳.chainOuterSeq hL M₁ hM₁ heMc).Ω j ⊆ (h𝒳.chainNewSeq hL).Ω j := by
-  rcases Nat.eq_zero_or_pos j with rfl | hj
-  · simp only [DomainSeq.Ω_zero, subset_refl]
-  rw [h𝒳.chainOuterSeq_Ω hL hM₁ heMc hj, chainNewSeq_Ω]
-  exact inter_subset_left.trans
-    ((chainCutΩ_subset_chainOldΩ j).trans (chainOldΩ_subset_chainNewΩ j))
 
 /-- **The domains of the outer part lie in those of the cut sequence** (Core,
 `def:chain-sequences`(iii)): `Ω^𝒴_j = Ω^c_j ∩ 𝒴 ⊂ Ω^c_j` for `j ≥ 1`, and both are the torus for

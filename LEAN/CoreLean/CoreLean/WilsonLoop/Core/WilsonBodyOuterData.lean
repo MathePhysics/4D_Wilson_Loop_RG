@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
 public import CoreLean.WilsonLoop.Core.TwoAverages
 public import CoreLean.WilsonLoop.Core.WilsonBodyOuter
+public import CoreLean.WilsonLoop.Core.WilsonTailAtMinimisers
 
 /-!
 # The data of the third link on the outer bonds of the body — `prop:lumped-real`
@@ -32,6 +33,10 @@ then the data of `c₁` on the outer bonds of `𝖻_X` are near the averages of 
   two configurations of the body off `X^{∼-2}`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.isRealBodyChain_one`: the links at the trivial field.
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_bondDeviation_outerData_le`: the bound of `b_out`.
+* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.isRegularMinimiser_newBackground`: the new background
+  is a regular minimiser for its averages.
+* `CoreLean.WilsonLoop.MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_isRealBodyChain`: the
+  bound of `ω'_T` over the chain of the body, with this `b_out`.
 
 ## Implementation notes
 
@@ -151,6 +156,19 @@ structure IsRegularMinimiser (K : MinimiserConstants G r L) (hr : G.IsLogRadius 
   isRegularData : IsRegularData hr D W V (2 * a)
   isMinimal : IsMinimal hr D W hG K.a₀v V (restrict W U)
   isAxialGaugeOn : D.IsAxialGaugeOn W (TransportRule.mean S hr hG) hr V (restrict W U)
+
+/-- **The minimiser in the axial gauge of the mean transports is a regular minimiser** (Core,
+`thm:minimiser`(i), `lem:axial-representative`), for data regular with `2a ≤ a^v_1`. -/
+theorem IsRegularMinimiser.of_restrict_eq {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+    {hG : G.LieInput} {S : Scales} {e R : ℕ} [NeZero R] {he : e ≤ S.mT} {D : DomainSeq S e he R}
+    {W : Finset (Site S.size)} {a a₁v B₃ : ℝ} (H : D.MinimiserUniquenessHyp hr W hG K.a₀v a₁v B₃)
+    (ha : 2 * a ≤ a₁v) {V : Data G S} (hV : IsRegularData hr D W V (2 * a)) {U : GField G S.size}
+    (hU : restrict W U =
+      axialMinimiser hr D W hG (TransportRule.mean S hr hG) K.a₀v a₁v V) :
+    K.IsRegularMinimiser hr hG D W a V U where
+  isRegularData := hV
+  isMinimal := hU ▸ H.isMinimal_axialMinimiser _ (hV.mono ha)
+  isAxialGaugeOn := hU ▸ H.isAxialGaugeOn_axialMinimiser _ (hV.mono ha)
 
 /-- **`lem:two-averages` for two configurations of the body off `X^{∼-2}`** (Core,
 `prop:lumped-real`, `lem:two-averages`).  Let the sequence `S₂` be one of the body localised to
@@ -283,7 +301,8 @@ variable [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ} {C : CubeSystem
 
 * The full configuration `c₃^full` (here `c`), for the averages of `F`, and the configurations `c₃`
   and `c₂` of the first two links, for their data `V₃` and `V₂`, are regular minimisers with the
-  constant `a`, on the sequences and the supports of these links on `𝖻_X^{∼2}` and `𝖻_X^{∼1}`.
+  constant `a`, on the sequences and the supports of these links on `𝖻_X^{∼2}` and `𝖻_X^{∼1}`.  As
+  in `MinimiserConstants.IsRegularMinimiser`, their data are regular with the constant `2a`.
 * On the bonds of `T^{(n)}` off `X^{∼-2}` the data `V₃` and `V₂` are the averages of `F`.
 * On the outer bonds off `X^{∼-2}`, those of the layers `i < n`, the data of each link are within
   `η` of the averages of the configuration from which it starts: `V₃` of those of `F`, `V₂` of those
@@ -333,6 +352,47 @@ structure Label.AreSmallOld.IsRealBodyChain (h𝒳 : ℓ.AreSmallOld P 𝒳) (K 
     ∀ b ∈ (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).layerBonds i hi,
     b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2) →
     bondDeviation (V₁ i) (Data.averages hr c₂ i) b ≤ ENNReal.ofReal η
+
+/-- **The full configuration of the Wilson tail is a regular minimiser** (Core, `def:wilson-part`,
+`lem:wilson-tail`), the condition `Label.AreSmallOld.IsRealBodyChain.full` on it.  The hypotheses of
+the Wilson tail have the minimality and the regularity with `2a_⋆`, but the axial gauge of some
+transport rule only.  So that of the mean transports is asked here; the minimisers of a term have it
+if its tests use the mean transports (`Label.RChoice.ChainHyp.isRegularMinimiser_newBackground`). -/
+theorem Label.AreSmallOld.IsWilsonTailAt.isRegularMinimiser_full {h𝒳 : ℓ.AreSmallOld P 𝒳}
+    {hL : 28 ≤ C.L} {𝔟 : BoundaryParams C G} {K : MinimiserConstants G 𝔟.r L}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} {aStar b t : ℝ} {F c₁ c₃ c₀ U₀ Uₙ : GField G C.size}
+    {V₁ V₀ : Data G C.toScales} {V : GField G (C.cellNum n)} {body full box free : Config N C.size}
+    (h : h𝒳.IsWilsonTailAt hL 𝔟 X aStar b t F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V body full box free)
+    (ha₀v : 𝔟.a₀v = K.a₀v)
+    (hax : (h𝒳.newSeqOn 𝔟 hL (ℓ.bodyDomain X 2)).IsAxialGaugeOn
+      (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) (TransportRule.mean C.toScales 𝔟.hr 𝔟.hG) 𝔟.hr
+      (Data.averages 𝔟.hr F) (restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) c₃))
+    {a : ℝ} (ha : aStar ≤ a) :
+    K.IsRegularMinimiser 𝔟.hr 𝔟.hG (h𝒳.newSeqOn 𝔟 hL (ℓ.bodyDomain X 2))
+      (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) a (Data.averages 𝔟.hr F) c₃ :=
+  ⟨h.freeData.regular_left.mono (by linarith), ha₀v ▸ h.full_min, hax⟩
+
+/-- **The new background is on a domain a regular minimiser for its own averages** (Core, the proof
+of `lem:wilson-part`: "`U_n` is minimal for them and in the axial gauge"), if the tests use the mean
+transports and the averages are regular on the domain with `2a ≤ a^v_1`.  For `Y = 𝖻_X^{∼2}` this is
+the condition on the full configuration in `Label.AreSmallOld.IsRealBodyChain`, at the pair of the
+new background, where `F = c₃^full = U_n`. -/
+theorem Label.RChoice.ChainHyp.isRegularMinimiser_newBackground {𝔟 : BoundaryParams C G}
+    {hL : 28 ≤ C.L} {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P} {K : MinimiserConstants G 𝔟.r C.L}
+    {Kd : BackgroundFieldNumbers} {K' : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ}
+    {V W₀ : Data G C.toScales} {VΛ Vn : GField G (C.cellNum n)}
+    (H : ρ.ChainHyp 𝔟 hL hρ K Kd K' ε₁ α₀ α₁ V W₀ VΛ Vn) (hK : K.IsMinimalOrbit 𝔟.hr 𝔟.hG)
+    (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG) {U : GField G C.size}
+    (hU : restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔟 hL hρ V Vn)
+    {Y : Finset (Site C.size)} (hY : (C.pi n ℓ.ord_le).IsUnion Y) {a : ℝ} (ha : 2 * a ≤ 𝔟.a₁v)
+    (hreg : IsRegularData 𝔟.hr (hρ.newSeqOn 𝔟 hL Y) (Y ∩ ℓ.chainNewSupport ρ.treated)
+      (Data.averages 𝔟.hr U) (2 * a)) :
+    K.IsRegularMinimiser 𝔟.hr 𝔟.hG (hρ.newSeqOn 𝔟 hL Y) (Y ∩ ℓ.chainNewSupport ρ.treated) a
+      (Data.averages 𝔟.hr U) U := by
+  have HY := (H.isOfMinimiser.minimiserHyp_newSeqOn hK hρ hL hY).toMinimiserUniquenessHyp
+  have hmin := H.restrict_eq_axialMinimiser_averages hK hU hY (hreg.mono ha)
+  rw [H.isOfMinimiser.a₀v_eq] at HY hmin
+  exact .of_restrict_eq HY ha hreg (h𝔱 ▸ hmin)
 
 /-- At the trivial field the links of the body are trivial, with every `a, η ≥ 0` (Core,
 `def:chain-pair`, `prop:third-configuration`): the hypotheses of `Label.AreSmallOld.IsRealBodyChain`
@@ -472,7 +532,7 @@ theorem MinimiserConstants.exists_bondDeviation_outerData_le (hr : G.IsLogRadius
   -- the second configuration against the full one
   have step₂ := H hS.isMinimalOrbit hcomp hnum hac' (β := η + A * (η + a * e)) (by positivity)
     (by nlinarith [mul_le_mul_of_nonneg_left hae hA]) hn s₂ s₃.Ω_succ
-    (h𝒳.outerSeqOn_Ω_subset_newSeqOn 𝔫.toBoundaryParams hL (bodyDomain_mono one_le_two)) W₃ W₂
+    (AreSmallOld.outerSeqOn_Ω_subset_newSeqOn_Ω (bodyDomain_mono one_le_two)) W₃ W₂
     (hsub one_le_two) hsub₂ m m₂ h.second_top (fun j hj hjn b hb hbZ ↦ by
       rw [ENNReal.ofReal_add hη hA₂]
       exact (bondDeviation_le_add _ _ _ _).trans
@@ -483,5 +543,70 @@ theorem MinimiserConstants.exists_bondDeviation_outerData_le (hr : G.IsLogRadius
   rw [← ENNReal.ofReal_add hη (by positivity)]
   refine ENNReal.ofReal_le_ofReal ?_
   linear_combination hae₀ + mul_nonneg hA hη + mul_nonneg hA hae₀
+
+/-- **The terms of the cubes outside the inner part of a component, over the chain of the body**
+(Core, `prop:lumped-real`, the bound of `ω'_T` in its proof): `exists_norm_wilsonBodyOuter_le` for
+the third link `c₁` of a chain of the body (`Label.AreSmallOld.IsRealBodyChain`), with
+
+`b_out = K_o (η + a e^{-δ₂MR_n/8})`
+
+from `exists_bondDeviation_outerData_le`.  The configurations `c₁` and `c₃^full` are those of the
+Wilson part, regular with `2a_⋆`; the data of the links `c₃`, `c₂` of the chain are regular with
+`2a`, for a number `a` of their own, and the data of a link are within `η` of the averages of the
+configuration from which it starts, on the outer bonds.  The condition of the chain on `c₃^full`
+follows from those of the Wilson part in the axial gauge of the mean transports
+(`Label.AreSmallOld.IsWilsonTailAt.isRegularMinimiser_full`).
+
+The thresholds of `lem:two-minimisers`(ii) are asked at `b_out`, as in the general statement, and
+those of `lem:two-averages` at `a`.  All constants come before the cube system, the label and the
+fields.  The hypotheses on the fields hold together at the trivial field
+(`Label.AreSmallOld.isWilsonTailAt_one`, `Label.AreSmallOld.isRealBodyChain_one`). -/
+theorem MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_isRealBodyChain
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (K : MinimiserConstants G r L) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ (Q : LocalisedBackgroundConstants) {cA : ℝ}, 0 < cA →
+    ∃ A : ℝ, 0 ≤ A ∧ ∃ Ko : ℝ, 1 ≤ Ko ∧ ∃ c₀' : ℝ, 0 < c₀' ∧
+    ∀ {C : CubeSystem} (𝔫 : StageNumbers C G) {eMc : ℕ} {Kd : BackgroundFieldNumbers},
+      𝔫.MinimiserSetting K hr hG eMc → L * K.R₂ * K.M₁ ≤ L ^ eMc →
+      K.TwoMinimisersComparison hr hG eMc Kd Q → K.TwoAveragesComparison hr hG eMc Kd Q cA →
+    ∀ {n : ℕ} {aStar a η : ℝ}
+      (hnum : K.IsWilsonTailNumbers Q Kd C eMc 𝔫.cubeTest.M₁ Cs cs aStar
+        (Ko * (η + a * Real.exp (-(Q.δ₂ * C.M * C.R n / 8))))),
+      K.IsWilsonTailNumbers Q Kd C eMc 𝔫.cubeTest.M₁ Cs cs a 0 → a ≤ c₀' → 0 ≤ η → η ≤ c₀' →
+    ∀ {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+      (h𝒳 : ℓ.AreSmallOld P 𝒳) {g : ℕ → ℝ} {β : ℝ} {φ : ℕ → Site C.size → ℝ},
+      ℓ.Separated → ℓ.AreCutoffs φ → |(g (n - 1) ^ 2)⁻¹ - (g n ^ 2)⁻¹| ≤ β →
+    ∀ {X : Finset (C.pi n ℓ.ord_le).Idx} {b t t₁ : ℝ} {F c₁ cFull c₀ U₀ Uₙ : GField G C.size}
+      {V₁ V₀ : Data G C.toScales} {V : GField G (C.cellNum n)}
+      {body full box free : Config N C.size},
+      h𝒳.IsWilsonTailAt hnum.le_L 𝔫.toBoundaryParams X aStar b t F c₁ cFull c₀ U₀ Uₙ V₁ V₀ V
+        body full box free →
+    ∀ {c₃ c₂ : GField G C.size} {V₃ V₂ : Data G C.toScales},
+      h𝒳.IsRealBodyChain K hr hG 𝔫.toBoundaryParams hnum.le_L X a η F cFull c₃ c₂ V₃ V₂ V₁ →
+    ∀ {Y : Finset (Site C.size)}, (C.pi n ℓ.ord_le).enlargeSites 1 Y ⊆ ℓ.bodyDomain X 0 →
+      Disjoint Y ((C.pi n ℓ.ord_le).unionSites X) →
+    ∀ {w : Site C.size × Fin 4 × Fin 4 → ℝ},
+      (∀ p, p.2.1 < p.2.2 → w p ≠ 0 → p.1 ∈ Y ∧ w p ∈ Set.Icc (0 : ℝ) 1 ∧
+        (plaqDev c₁ p : ℝ) ≤ t₁ * (C.spacing 0 / C.spacing n) ^ 2) →
+      ‖-plaquetteAction (fun p ↦ invCouplingSq g φ n p.1 * w p) body +
+          ((g n ^ 2)⁻¹ : ℝ) * plaquetteAction w full‖ ≤
+        A * ((g n ^ 2)⁻¹ * (∑ _x ∈ Y, (C.spacing 0 / C.spacing n) ^ 4) *
+          (aStar ^ 2 * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) +
+            aStar * (Ko * (η + a * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)))))) +
+        3 * β * (∑ _x ∈ Y, (C.spacing 0 / C.spacing n) ^ 4) * t₁ ^ 2 := by
+  obtain ⟨Cs₁, hCs₁, cs₁, hcs₁, H₁⟩ := K.exists_norm_wilsonBodyOuter_le hr hG
+  obtain ⟨Cs₂, -, cs₂, hcs₂, H₂⟩ := K.exists_bondDeviation_outerData_le hr hG
+  refine ⟨max Cs₁ Cs₂, hCs₁.trans (le_max_left _ _), min cs₁ cs₂, lt_min hcs₁ hcs₂,
+    fun Q cA hcA ↦ ?_⟩
+  obtain ⟨A, hA, H₁⟩ := H₁ Q
+  obtain ⟨Ko, hKo, c, hc, H₂⟩ := H₂ Q hcA
+  refine ⟨A, hA, Ko, hKo, c, hc, ?_⟩
+  intro C 𝔫 eMc Kd hS hMc hmin hav n aStar a η hnum hnum₂ hac hη hηc ℓ P 𝒳 h𝒳 g β φ hsep hφ hβ X b
+    t t₁ F c₁ cFull c₀ U₀ Uₙ V₁ V₀ V body full box free h c₃ c₂ V₃ V₂ hchain Y hY hYX w hw
+  have hout := H₂ 𝔫 hS hMc hav (hnum₂.mono (le_max_right _ _) (min_le_right _ _)) hac hη hηc h𝒳
+    hchain
+  have ha := hnum₂.aStar_nonneg
+  obtain rfl := hS.r_eq
+  exact H₁ 𝔫 hS hmin (hnum.mono (le_max_left _ _) (min_le_left _ _)) (by positivity) h𝒳 hsep hφ hβ
+    h hout hY hYX hw
 
 end CoreLean.WilsonLoop

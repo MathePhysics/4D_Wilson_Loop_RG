@@ -89,26 +89,6 @@ namespace Label.AreSmallOld
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ}
   {ℓ : Label C n} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
 
-section Sequence
-
-variable {P : OperationParams} {h𝒳 : ℓ.AreSmallOld P 𝒳} {hL : 28 ≤ C.L} {𝔟 : BoundaryParams C G}
-  {Y₂ Y₃ : Finset (Site C.size)}
-
-omit [CompactSpace G.carrier] in
-/-- **The domains of the second link lie in those of the first** (Core, the proof of
-`prop:second-configuration`, the fourth fact), for `Y₂ ⊆ Y₃`. -/
-theorem outerSeqOn_Ω_subset_newSeqOn_Ω (hY : Y₂ ⊆ Y₃) (i : ℕ) :
-    (h𝒳.outerSeqOn 𝔟 hL Y₂).Ω i ⊆ (h𝒳.newSeqOn 𝔟 hL Y₃).Ω i := by
-  rw [outerSeqOn, newSeqOn, DomainSeq.localisedSeq_Ω, DomainSeq.localisedSeq_Ω]
-  refine inter_subset_inter (chainOuterSeq_Ω_subset_chainNewSeq_Ω _ _ _ _ i) ?_
-  rcases le_or_gt i n with h | h
-  · rw [minimalΩ_of_le h, minimalΩ_of_le h]
-    exact minimalDomain_mono hY i
-  · rw [minimalΩ_of_lt h]
-    exact empty_subset _
-
-end Sequence
-
 variable [NeZero N] {P : ROperationParams} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
   (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (ν : FlowNumbers) (Y : Finset (C.pi n ℓ.ord_le).Idx)
   (Z : ℓ.ChainCentre G)

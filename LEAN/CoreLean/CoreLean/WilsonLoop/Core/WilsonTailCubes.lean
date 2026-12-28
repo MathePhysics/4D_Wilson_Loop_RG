@@ -190,17 +190,6 @@ theorem wilsonRegion_distance (hL : 28 ≤ C.L) (hM₂ : eMc ≤ C.eM₂) (hM₁
     div_le_iff₀ (by norm_num), mul_comm _ (4 : ℝ)]
   exact_mod_cast h
 
-/-- **Inclusion of the domains of the restriction** (Core, `lem:wilson-tail`(2),(3)).
-Localising a minimal sequence to a smaller union of cubes gives its minimal sequence. -/
-theorem _root_.CoreLean.WilsonLoop.minimalSeq_Ω_mono {S : Scales} {eMc M₁ n : ℕ}
-    {he : eMc ≤ S.mT} {hn : n ≤ S.k} {Y Y' : Finset (Site S.size)} (hY : Y ⊆ Y') (i : ℕ) :
-    (minimalSeq S eMc M₁ Y he n hn).Ω i ⊆ (minimalSeq S eMc M₁ Y' he n hn).Ω i := by
-  by_cases hi : i ≤ n
-  · rw [minimalSeq_Ω_of_le hi, minimalSeq_Ω_of_le hi]
-    exact minimalDomain_mono hY _
-  · rw [minimalSeq_Ω, minimalΩ_of_lt (lt_of_not_ge hi)]
-    exact empty_subset _
-
 /-- **New bonds after removing deep cubes** (Core, `lem:wilson-tail`(3),(5)). If a layer
 bond of the restriction is new, one end has been removed
 from `Ω_{i+1}` by the cut. Both ends are near discarded cubes in the original top layer. -/
