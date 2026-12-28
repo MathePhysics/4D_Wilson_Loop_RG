@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.GaugeGroup.RepConstCharacter
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.RGExistence
+public import CoreLean.WilsonLoop.Proof.RemainderSum
 public import CoreLean.WilsonLoop.Proof.StoppingTermsDataDressed
 public import CoreLean.WilsonLoop.Proof.StoppingTermSplit
 
@@ -127,6 +128,9 @@ theorem eventually_hasTrivialTermBounds_of_hasDensities (G : GaugeGroup N)
   -- terms with the label of `ℓ₀`: one constant `E_const`, and a sum over the families at most
   -- `e^{I_* + 2 B_E} - 1`.
   have _ := @ParameterConstants.TubeSetting.exists_stoppingTermsData_of_isDressed.{0}
+  -- `cor:remainder-sum`: the bound `B_E(𝒞)` of these constants tends to zero with `ḡ`, on the runs
+  -- of the construction (`WLConstruction.levelChainRunSetting`)
+  have _ := @ParameterConstants.TubeSetting.exists_constBound_runBounds_le
   -- Item 9: the character of the holonomy of a nearly flat field ([WL] `lem:flat-holonomy`), the
   -- input of the bound of the leading words on `ℓ₀`, `StoppingTerms.LeadingWordBound`.
   have _ := @LatticeBox.norm_character_hol_sub_one_le
