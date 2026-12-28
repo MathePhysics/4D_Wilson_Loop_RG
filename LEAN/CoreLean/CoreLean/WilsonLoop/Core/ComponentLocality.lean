@@ -2,7 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.CarriedFactor
 public import CoreLean.WilsonLoop.Core.OuterVariables
-public import CoreLean.WilsonLoop.Core.StepComponentForm
 public import CoreLean.WilsonLoop.Core.StepTermComponentForm
 /-!
 # The state of a term is local component by component

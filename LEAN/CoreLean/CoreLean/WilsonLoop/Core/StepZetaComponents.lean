@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepGrouping
 public import CoreLean.WilsonLoop.Core.StepGroupingFactors
 public import CoreLean.WilsonLoop.Core.TouchComponents
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetBiUnion

@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CentralBondClose
 public import CoreLean.WilsonLoop.Core.CloseFieldAverages
 public import CoreLean.WilsonLoop.Core.FluctCoordRadius
 

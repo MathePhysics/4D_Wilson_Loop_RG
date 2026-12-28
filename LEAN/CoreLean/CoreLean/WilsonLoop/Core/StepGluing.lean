@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CascadeComponents
 public import CoreLean.WilsonLoop.Core.SmallFieldRegionComponents
 public import CoreLean.WilsonLoop.Core.StepTermIndex
 public import CoreLean.WilsonLoop.Core.StepZetaComponents

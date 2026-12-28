@@ -5,7 +5,6 @@ public import CoreLean.WilsonLoop.Core.CarriedFactor
 public import CoreLean.WilsonLoop.Core.ComponentLocality
 public import CoreLean.WilsonLoop.Core.ConstructionROperation
 public import CoreLean.WilsonLoop.Core.MarkedOldComponents
-public import CoreLean.WilsonLoop.Core.StepComponentForm
 public import CoreLean.WilsonLoop.Core.StepTermComponentForm
 /-!
 # The run of the steps and the operations on a cube system

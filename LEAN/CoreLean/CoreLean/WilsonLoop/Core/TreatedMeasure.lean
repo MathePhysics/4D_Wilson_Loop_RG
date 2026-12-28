@@ -2,7 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.OldRegionFields
 public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
-public import CoreLean.WilsonLoop.Core.StepComponentForm
 public import CoreLean.WilsonLoop.Core.StepTermComponentForm
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Sigma
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero

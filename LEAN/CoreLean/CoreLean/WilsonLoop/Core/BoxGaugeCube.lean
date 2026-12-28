@@ -1,7 +1,6 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CoverGridBox
-public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DeepMembershipPairs
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 

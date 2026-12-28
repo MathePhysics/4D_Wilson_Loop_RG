@@ -1,7 +1,6 @@
 module
 
 public import CoreLean.RetainedBackgroundFieldStatement
-public import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
 public import CoreLean.WilsonLoop.Core.FreeDataRegion
 public import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
 public import CoreLean.WilsonLoop.Core.LayerForest

@@ -2,7 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.ChangeOfBackground
 public import CoreLean.WilsonLoop.Core.CurrentMoveForms
-public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DeepMembershipPairs
 public import CoreLean.WilsonLoop.Core.HolderNeighbour
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood

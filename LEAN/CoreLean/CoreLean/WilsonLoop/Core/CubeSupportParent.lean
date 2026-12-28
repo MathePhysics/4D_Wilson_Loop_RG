@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
 public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
 public import CoreLean.WilsonLoop.Core.SmallPlaquetteTestCube
 

@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
 public import CoreLean.WilsonLoop.Core.SmallPlaquetteTestCube
 public import CoreLean.WilsonLoop.Core.SupportFieldCast
 public import CoreLean.WilsonLoop.Core.TermStepIdentity

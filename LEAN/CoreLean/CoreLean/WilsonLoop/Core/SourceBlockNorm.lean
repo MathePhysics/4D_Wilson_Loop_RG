@@ -5,7 +5,6 @@ public import CoreLean.WalkTA5
 public import CoreLean.WilsonLoop.Core.BlockGradAtGaugeField
 public import CoreLean.WilsonLoop.Core.BlockSeminormKinds
 public import CoreLean.WilsonLoop.Core.CurrentMoveForms
-public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DeepMembershipPairs
 public import CoreLean.WilsonLoop.Core.L1Dist
 public import CoreLean.WilsonLoop.Core.LinfDist

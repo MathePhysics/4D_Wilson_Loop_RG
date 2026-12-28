@@ -2,7 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.EffectiveTerms
 public import CoreLean.WilsonLoop.Core.ScaleTransformInterpolation
-public import CoreLean.WilsonLoop.Core.TwistInterpolation
 public import CoreLean.WilsonLoop.GaugeGroup.ExponentRadius
 
 /-!

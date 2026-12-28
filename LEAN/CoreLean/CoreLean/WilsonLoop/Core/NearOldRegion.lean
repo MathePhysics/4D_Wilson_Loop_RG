@@ -1,7 +1,6 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AwayFromOldPlaquettes
-public import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
 public import CoreLean.WilsonLoop.Core.SmallPlaquetteTestCube
 /-!
 # The last stage near the old region

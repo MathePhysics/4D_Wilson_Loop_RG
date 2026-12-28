@@ -3,7 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.AwayFromOldRegion
 public import CoreLean.WilsonLoop.Core.BoxGaugeAt
 public import CoreLean.WilsonLoop.Core.ChainHalfDataGauge
-public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DeepMembershipPairs
 /-!
 # The background of the box as the reference of the last stage

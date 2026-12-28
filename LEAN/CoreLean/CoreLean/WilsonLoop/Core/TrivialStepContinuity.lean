@@ -3,7 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.HistoryFactorContinuity
 public import CoreLean.WilsonLoop.Core.OldTestsCubes
 public import CoreLean.WilsonLoop.Core.StepOuterWeightContinuity
-public import CoreLean.WilsonLoop.Core.TrivialStepTerm
 public import CoreLean.WilsonLoop.Core.TrivialTermPositive
 /-!
 # The step of the trivial term at `Ω_{n+1} = 𝕋` is continuous on `𝒲`

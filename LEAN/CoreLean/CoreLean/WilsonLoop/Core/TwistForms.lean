@@ -5,7 +5,6 @@ public import CoreLean.WilsonLoop.Core.ComplexGaugeTransformField
 public import CoreLean.WilsonLoop.Core.HolderNeighbour
 public import CoreLean.WilsonLoop.Core.PairSpaceGauge
 public import CoreLean.WilsonLoop.Core.ProductForm
-public import CoreLean.WilsonLoop.Core.TwistField
 /-!
 # The forms of the second entry under a complex gauge transformation
 

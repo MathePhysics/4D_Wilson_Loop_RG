@@ -2,7 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.BondDeviationNorm
 public import CoreLean.WilsonLoop.Core.CubeSystemSides
-public import CoreLean.WilsonLoop.Core.LocalisedBackground
 public import CoreLean.WilsonLoop.Core.LocalisedBoundaryBackground
 public import CoreLean.WilsonLoop.Core.LocalisedSequenceCollar
 
