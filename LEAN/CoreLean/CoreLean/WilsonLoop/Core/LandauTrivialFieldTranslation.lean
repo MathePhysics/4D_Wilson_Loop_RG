@@ -1,10 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LandauTrivialField
-public import CoreLean.WilsonLoop.Core.LayerBondTransport
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
-
-@[expose] public section
 
 /-!
 # The Landau-gauge background field commutes with the translations
@@ -22,8 +19,6 @@ critical field of the translated data; by the uniqueness of the Landau critical 
 
 * `CoreLean.RetainedVariational.LandauCriticalField.translate`: the translate of a Landau critical
   field of the data `e^{iY}` is a Landau critical field of the data `e^{i Y ∘ θ⁻¹}`.
-* `CoreLean.RetainedVariational.lbTransport_idPerm`: the translation of the rows is upstream's
-  transport `SignedPerm.lbTransport` along the translation.
 * `CoreLean.RetainedVariational.IsTrivialLandauFamily.translate`: the translate
   `Y ↦ θ φ(Y ∘ θ)` of a trivial Landau family is one.
 * `CoreLean.RetainedVariational.exists_trivialLandauField_translate`: **the chosen family commutes
@@ -34,7 +29,8 @@ critical field of the translated data; by the uniqueness of the Landau critical 
 
 * **The translations.**  The translations of a sequence are upstream's isometries
   `SignedPerm.IsoData` with the trivial signed permutation `idPerm`; they act on the rows by the
-  permutation `SignedPerm.lbEquiv` of the bonds of the layers, and on the forms by `translateForm`.
+  permutation `SignedPerm.lbEquiv` of the bonds of the layers (`SignedPerm.rowsTranslate`), and on
+  the forms by `translateForm`.
 * **The group.**  The criticality of the translate is read from the current of a configuration with
   values in `G^c` (`criticalField_translate`), which the configurations `e^{ia₀A}`, `A` with values
   in `𝔤`, are for a closed connected `G` (`AverageHolo.carrier_le_complexified`).
@@ -44,6 +40,8 @@ critical field of the translated data; by the uniqueness of the Landau critical 
 * Core, `thm:background-field`(ii), `thm:critical`(ii), `thm:landau-gauge`.
 * Supplement, `S-lem:top-taylor`(i), `S-sec:symbols`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator
@@ -95,28 +93,6 @@ theorem LandauCriticalField.translate {hG : G.LieInput} (hGc : G.carrier ≤ G.c
     have h2 := RetainedGauge.relativeAverage_translate hd oneC A c
     rw [h.relativeAverage_eq] at h2
     exact h2.trans h1.symm
-
-/-- The precomposition of the rows with the translation of the bonds of the layers, as a
-continuous linear equivalence. -/
-def rowsTranslate : (LBond S → Mat) ≃L[ℂ] (LBond S → Mat) :=
-  ContinuousLinearEquiv.piCongrLeft ℂ (fun _ ↦ Mat) (idPerm.lbEquiv S hd)
-
-omit [NeZero N] in
-@[simp]
-theorem rowsTranslate_apply (Y : LBond S → Mat) :
-    rowsTranslate hd Y = Y ∘ (idPerm.lbEquiv S hd).symm := by
-  funext c
-  simp [rowsTranslate, ContinuousLinearEquiv.piCongrLeft, Equiv.piCongrLeft_apply_eq_cast]
-
-omit [NeZero N] in
-/-- **The precomposition with the translation of the bonds is upstream's transport of the rows
-along the translation** (`SignedPerm.lbTransport`), whose weights are trivial for a translation,
-at every family of configurations of the levels. -/
-theorem lbTransport_idPerm
-    (V : ∀ j, Config N (MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k j)) :
-    idPerm.lbTransport S hd V = (rowsTranslate hd).toLinearEquiv := by
-  refine LinearEquiv.ext fun Y ↦ funext fun c ↦ ?_
-  simp [lbTransport_apply, lbWeight_apply, idPerm]
 
 /-- **The translate of a trivial Landau family is one** (Core `thm:background-field`(ii)): for a
 trivial Landau family `φ`, the family `Y ↦ θ φ(Y ∘ θ)` is holomorphic at `0`, vanishes there, and

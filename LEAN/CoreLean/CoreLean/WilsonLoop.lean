@@ -920,6 +920,7 @@ public import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
 public import CoreLean.WilsonLoop.Core.SequenceSupport
 public import CoreLean.WilsonLoop.Core.SequenceTorusBridge
 public import CoreLean.WilsonLoop.Core.SequenceTranslation
+public import CoreLean.WilsonLoop.Core.SequenceTranslationTransport
 public import CoreLean.WilsonLoop.Core.SequenceTruncate
 public import CoreLean.WilsonLoop.Core.SettingSupport
 public import CoreLean.WilsonLoop.Core.ShiftedData
@@ -1277,6 +1278,7 @@ public import CoreLean.WilsonLoop.Core.TorusStep
 public import CoreLean.WilsonLoop.Core.TorusStepTerms
 public import CoreLean.WilsonLoop.Core.TorusSymbol
 public import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
+public import CoreLean.WilsonLoop.Core.TorusUnitDataTranslation
 public import CoreLean.WilsonLoop.Core.TorusWeightSymm
 public import CoreLean.WilsonLoop.Core.TowerChart
 public import CoreLean.WilsonLoop.Core.TowerFibres

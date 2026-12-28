@@ -11,8 +11,6 @@ public import CoreLean.WilsonLoop.Core.SignedPermSequenceAverages
 public import CoreLean.WilsonLoop.Core.TorusSequenceIsoData
 public import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
 
-@[expose] public section
-
 /-!
 # The data of the torus at a transformed configuration
 
@@ -44,6 +42,8 @@ pair under them:
 * `CoreLean.WilsonLoop.config_torusUnitData_act`: `V^{(n)}(ĥU) = k V^{(n)}(U)`, `k = h.scale L`
   (`Scales.cast_refineSymm_cells`: `h` acts on `T^{(n)}`, read as the unit lattice of `T^{(n+1)}`,
   as `k`).
+* `CoreLean.WilsonLoop.isoData_torusOldSeq`: an isometry with a translation in `T^{(n+1)}` is an
+  isometry of the old sequence in upstream's sense.
 * `CoreLean.WilsonLoop.isoData_torusFineSymm`, `shift_inv_scale_eq_levelTrans`: `ĥ⁻¹` is an isometry
   of the old sequence in upstream's sense, acting on the layer `n` as `k⁻¹`.
 * `CoreLean.WilsonLoop.U_torusUnitData_act`, `gaugeSites_torusUnitData`: the configuration of the
@@ -80,6 +80,8 @@ pair under them:
   `def:landau-operators`(ii), `eq:pairing`, `thm:unit-lattice`(iv)(b), the proof of
   `prop:polarisation`(ii).
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -193,6 +195,28 @@ variable {G : GaugeGroup N} (hG : G.LieInput) {S : Scales} {e : ℕ} {he : e ≤
 theorem aa_torusUnitData (U : Config N S.size) : (torusUnitData hG S e he R r n hn U).aa = 1 :=
   rfl
 
+/-- The radius of the logarithm of the torus data is `r`. -/
+@[simp]
+theorem r_torusUnitData (U : Config N S.size) : (torusUnitData hG S e he R r n hn U).r = r :=
+  rfl
+
+/-- The average `V^{(n)}` of the torus data at `U` is `M^n(U)` of the old sequence, read on the
+unit lattice of `T^{(n+1)}` (`DomainSeq.config_stepData`). -/
+theorem config_torusUnitData (U : Config N S.size) :
+    (torusUnitData hG S e he R r n hn U).config =
+      unitConfig (RetainedUnit.oldSeq (DomainSeq.torus S e he R (n + 1) hn).toSeqDom n) r
+        (U.cast ((DomainSeq.torus S e he R (n + 1) hn).size_eq_N0_oldSeq n)) n
+        ((DomainSeq.torus S e he R (n + 1) hn).nn_toSeqDom_eq_L_mul_cellNum hn) :=
+  rfl
+
+/-- The embedding of the torus data does not depend on the configuration
+(`DomainSeq.embed_stepData`). -/
+theorem embed_torusUnitData (U : Config N S.size) :
+    (torusUnitData hG S e he R r n hn U).embed =
+      layerEmbed (RetainedUnit.oldSeq (DomainSeq.torus S e he R (n + 1) hn).toSeqDom n) n
+        ((DomainSeq.torus S e he R (n + 1) hn).nn_toSeqDom_eq_L_mul_cellNum hn) :=
+  rfl
+
 /-- The fine set of the torus data is the set of all the positive bonds of `T^{(n)}`. -/
 @[simp]
 theorem fine_torusUnitData (U : Config N S.size) :
@@ -273,19 +297,28 @@ theorem cast_shift_inv_torusFineSymm (h : LatticeSymm (S.cellNum (n + 1))) :
   (LatticeSymm.cast_symm_inv_shift _ _).trans
     (congrArg LatticeSymm.shift (CubeGrid.liftSymm_inv (g := S.cells (n + 1) hn) h)).symm
 
+/-- **An isometry with a translation in `T^{(n+1)}` is an isometry of the old sequence** of the
+step `n` of the torus sequence in upstream's sense (`SignedPerm.IsoData`, Core
+`thm:unit-lattice`(iv)(b)): the domains of the torus sequence, `𝕋` and `∅`, are invariant under
+every isometry of the torus (upstream's `RetainedUnit.isoData_old`, `DomainSeq.torus_mem_Ω_iff`;
+the old-sequence companion of `DomainSeq.isoData_torus`). -/
+theorem isoData_torusOldSeq (P : RetainedSmallField.SignedPerm)
+    {t : Site (SequenceAverages.N0 (torusOldSeq S e he R n hn))}
+    (ht : (DomainSeq.torus S e he R (n + 1) hn).toSeqDom.ef t ∈
+      (DomainSeq.torus S e he R (n + 1) hn).toSeqDom.TL (n + 1)) :
+    P.IsoData (torusOldSeq S e he R n hn) n t :=
+  RetainedUnit.isoData_old _ hn P ht fun _ _ ↦ by
+    rw [DomainSeq.torus_mem_Ω_iff, DomainSeq.torus_mem_Ω_iff]
+
 /-- **`ĥ⁻¹` is an isometry of the old sequence in upstream's sense** (`SignedPerm.IsoData`, Core
-`thm:unit-lattice`(iv)(b)): its translation lies in `T^{(n+1)}`, and it preserves the domains of
-the torus sequence, which are `𝕋` and `∅` (upstream's `RetainedUnit.isoData_old`,
-`DomainSeq.torus_mem_Ω_iff`). -/
+`thm:unit-lattice`(iv)(b)): its translation lies in `T^{(n+1)}` (`isoData_torusOldSeq`). -/
 theorem isoData_torusFineSymm (h : LatticeSymm (S.cellNum (n + 1))) :
     (torusFineSymm S e he R n hn h)⁻¹.retainedPerm.IsoData
       (torusOldSeq S e he R n hn) n
-      (torusFineSymm S e he R n hn h)⁻¹.shift := by
-  set D := DomainSeq.torus S e he R (n + 1) hn
-  refine RetainedUnit.isoData_old D.toSeqDom hn _ ?_ fun i z ↦ ?_
-  · erw [DomainSeq.ef_eq_emb D, cast_shift_inv_torusFineSymm]
+      (torusFineSymm S e he R n hn h)⁻¹.shift :=
+  isoData_torusOldSeq S e he R n hn _ <| by
+    erw [DomainSeq.ef_eq_emb, cast_shift_inv_torusFineSymm]
     exact Scales.emb_mem_T_iff.2 (CubeGrid.inLat_centre rfl _)
-  · rw [DomainSeq.torus_mem_Ω_iff, DomainSeq.torus_mem_Ω_iff]
 
 /-- **On the layer `n`, `ĥ⁻¹` translates by the translation of `k⁻¹`**, `k = h.scale L` the action
 of `h` on the unit lattice `T^{(n)}`: upstream's translation of the level `n` (`levelTrans`) of the
@@ -429,10 +462,14 @@ include hr in
 `lem:permuted-grid-maps`): the second argument of the current term of `eq:unit-form` at `ĥU`, at
 the pulled-back forms `k^*_V B`, `k^*_V B'`, is the pull-back of the layers along `ĥ` of that at
 `U` (`unitC2Bilin_pullback`, `unitH_pullback` at all the bonds of `T^{(n+1)}`,
-`embed_torusUnitData_act`). -/
+`embed_torusUnitData_act`), wherever `h` carries the left side of `eq:unit-average` at
+`V = V^{(n)}(U)` (`LatticeSymm.IsUnitAvgLogCovariant`: where the loops of `V` lie strictly inside
+the ball, `unitAvgLog_pullback`, and for the translations at every `U`,
+`isUnitAvgLogCovariant_translation`). -/
 theorem unitC2H_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGField G U)
-    (hl : (torusUnitData hG S e he R r n hn U).config.AvgLoopsLtIn r S.L)
-    (h : LatticeSymm (S.cellNum (n + 1))) (B B' : Form1 N (S.L * S.cellNum (n + 1))) :
+    {h : LatticeSymm (S.cellNum (n + 1))}
+    (hF : h.IsUnitAvgLogCovariant r S.L (torusUnitData hG S e he R r n hn U).config)
+    (B B' : Form1 N (S.L * S.cellNum (n + 1))) :
     (torusUnitData hG S e he R r n hn
         (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U)).embed
         (unitH r S.L (torusUnitData hG S e he R r n hn
@@ -444,9 +481,8 @@ theorem unitC2H_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGFi
       torusLayerPullback S e he R r n hn h U ((torusUnitData hG S e he R r n hn U).embed
         (unitH r S.L (torusUnitData hG S e he R r n hn U).config univ
           (unitC2Bilin r S.L (torusUnitData hG S e he R r n hn U).config B B'))) := by
-  have hV := isGField_config_torusUnitData (e := e) (he := he) (R := R) (n := n) (hn := hn) hG hr hU
-  rw [config_torusUnitData_act hG hr hU h, unitC2Bilin_pullback hr hV hl,
-    unitH_pullback hr S.odd_L hV hl h (cs := univ) (cs' := univ) fun _ ↦ by simp only [mem_univ]]
+  rw [config_torusUnitData_act hG hr hU h, unitC2Bilin_pullback hF,
+    unitH_pullback S.odd_L hF (cs := univ) (cs' := univ) fun _ ↦ by simp only [mem_univ]]
   exact embed_torusUnitData_act hG h U _
 
 end Maps

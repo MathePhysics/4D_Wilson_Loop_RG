@@ -3,8 +3,6 @@ module
 public import CoreLean.SequenceOperators
 public import CoreLean.WilsonLoop.Core.AverageTranslation
 
-@[expose] public section
-
 /-!
 # The differences and the Hessian commute with the translations, at every configuration
 
@@ -32,6 +30,7 @@ All in the namespace `CoreLean.WilsonLoop`.
 * `D0L_translate`: `D_{θU} θλ = θ(D_U λ)` for the linear map `D_U`.
 * `plaq_translate`, `pexp_translate`, `hessTermBil_translate`: the plaquette transports, the
   exponents of a plaquette and the summands of the bilinear form `β` of `eq:hessian-form`.
+* `curv_translate`, `current_translate`: **`J(θU) = θJ(U)`** (`def:current`, `eq:current`).
 * `hessBil_translate`: `β_{θU}(θA, θB) = β_U(A, B)`.
 * `hessOp'_translate`, `hessOp_translate`, `hessLin_translate`: **`Δ(θU) θA = θ(Δ(U) A)`**.
 
@@ -39,6 +38,8 @@ All in the namespace `CoreLean.WilsonLoop`.
 
 * Core `def:differences`, `def:hessian`, `eq:hessian-form`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -105,6 +106,19 @@ theorem D0L_translate (U : Config N n) (t : Site n) (l : Form0 N n) :
 theorem plaq_translate [NeZero n] (U : Config N n) (t : Site n) (μ ν : Fin 4) (x : Site n) :
     plaq (translate U t) μ ν x = plaq U μ ν (x - t) := by
   simp only [plaq_eq, translate, sub_add_eq_add_sub]
+
+/-- **The curvature of a translated configuration** is the translated one (`def:current`):
+`F_{θU} = θF_U`, at every configuration. -/
+theorem curv_translate [NeZero n] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N n)
+    (t : Site n) : curv a hG (translate U t) = fun μ ν x ↦ curv a hG U μ ν (x - t) := by
+  funext μ ν x
+  simp only [curv, plaq_translate]
+
+/-- **The current commutes with the translations** (`eq:current`): `J(θU) = θJ(U)`, at every
+configuration, with values in `G` or not. -/
+theorem current_translate [NeZero n] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N n)
+    (t : Site n) : current a hG (translate U t) = translateForm t (current a hG U) := by
+  rw [current, curv_translate, Ds2_translate, current]
 
 /-- **The exponents of a plaquette** (`eq:product-exponents`) of a translated form at a translated
 configuration are the translated ones. -/

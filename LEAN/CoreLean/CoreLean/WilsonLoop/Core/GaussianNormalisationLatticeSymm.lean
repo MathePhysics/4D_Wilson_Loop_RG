@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
 public import CoreLean.WilsonLoop.Core.UnitDataDilation
 
-@[expose] public section
-
 /-!
 # `Z^{(n)}` and the symmetries of `T^{(n+1)}`
 
@@ -80,6 +78,8 @@ in `Core/UnitMapsLatticeSymm.lean`, and the average of the torus data at `ĥU`
   `lem:norms`(iii), the proof of `prop:polarisation`(ii).
 -/
 
+@[expose] public section
+
 open Finset MeasureTheory
 
 open scoped Matrix.Norms.L2Operator Topology
@@ -120,9 +120,9 @@ theorem unitConstraint_lieFormPullback (hrr : d'.r = d.r)
         d'.sets.coarse hT' (unitConstraint hG d B) := by
   funext c
   rw [unitConstraint_apply, LatticeSymm.lieForm_lieFormPullback, hrr, hcfg,
-    smul_apply, unitQ_pullback hr hV hl, ← map_smul, h.formPullback_apply_eq_formWeight,
-    LatticeSymm.lieFormPullback_apply, unitConstraint_apply, LatticeSymm.coe_bondPermOn_apply,
-    smul_apply, LatticeSymm.pullbackWeight_proj_eq_formWeight]
+    smul_apply, unitQ_pullback (unitAvgLog_pullback hr hV hl h), ← map_smul,
+    h.formPullback_apply_eq_formWeight, LatticeSymm.lieFormPullback_apply, unitConstraint_apply,
+    LatticeSymm.coe_bondPermOn_apply, smul_apply, LatticeSymm.pullbackWeight_proj_eq_formWeight]
 
 omit [NeZero m] in
 /-- **The real form is invariant under the change of variables** `B ↦ k^*_V B` when the complex
@@ -242,7 +242,8 @@ theorem unitForm_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGF
       exact pairForm1_current_torusUnitData_act hG hU h A
     · rw [one_smul, show d'.sets.coarse = univ from coarse_torusUnitData hG _,
         show d.sets.coarse = univ from coarse_torusUnitData hG _]
-      exact unitC2H_torusUnitData_act hG hr hU hl h B B'
+      exact unitC2H_torusUnitData_act hG hr hU
+        (unitAvgLog_pullback hr (isGField_config_torusUnitData hG hr hU) hl h) B B'
   · -- the third term: `𝐆^{(2)}` is invariant, the transports being means at `U`
     have hgs := hd.gaugeSites
     rw [show d.gaugeSites = univ from gaugeSites_torusUnitData hG _] at hgs
