@@ -1,9 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.GaugeGroup.RepConstCharacter
-public import CoreLean.WilsonLoop.Proof.ConfinedHistoryVolume
-public import CoreLean.WilsonLoop.Core.ComponentCreditSum
-public import CoreLean.WilsonLoop.Core.FieldBallVolume
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.LargeFieldLimit
 public import CoreLean.WilsonLoop.Proof.RGExistence
