@@ -1,7 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelComp
-public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiCurry
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdProdProdComm
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiComp
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.ZMod.Basic
 
@@ -142,11 +143,16 @@ theorem lintegral_mul_prod_kernel_cycle {k : C(X × X, ℝ)} (hk : ∀ p, 0 ≤ 
     congr 2 <;> refine Finset.prod_congr rfl fun i _ ↦ ?_ <;>
       simp [e, add_assoc]
   -- the cycle is its two marked points and the interior points of its two arcs
-  have hφ := (Measure.measurePreserving_prodProdProdComm μ (Measure.pi fun _ : Fin J ↦ μ) μ
+  have hsplit : Function.Bijective (Sum.elim (Fin.castAdd J'.succ) (Fin.natAdd J.succ)) := by
+    convert finSumFinEquiv.bijective
+    ext i
+    cases i <;> simp
+  have hφ := (measurePreserving_prodProdProdComm μ (Measure.pi fun _ : Fin J ↦ μ) μ
       (Measure.pi fun _ : Fin J' ↦ μ)).comp
     (((measurePreserving_piFinSuccAbove (fun _ : Fin J.succ ↦ μ) 0).prod
       (measurePreserving_piFinSuccAbove (fun _ : Fin J'.succ ↦ μ) 0)).comp
-    ((measurePreserving_castAdd_natAdd fun _ : Fin (J.succ + J'.succ) ↦ μ).comp
+    ((measurePreserving_piSplit (fun _ : Fin (J.succ + J'.succ) ↦ μ) (e₁ := Fin.castAdd J'.succ)
+      (e₂ := Fin.natAdd J.succ) hsplit).comp
       ((measurePreserving_piCongrLeft (fun _ : ZMod (J.succ + J'.succ) ↦ μ) e).symm _)))
   have hc₁ : Continuous fun q : (X × X) × ((Fin J → X) × (Fin J' → X)) ↦
       kernelChain k (Fin.snoc (Fin.cons q.1.1 q.2.1) q.1.2 : Fin (J + 2) → X) :=

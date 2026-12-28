@@ -237,7 +237,8 @@ end Cube
 /-- The gauge group is second countable.  A shortcut: found through the subtype of matrices, the
 instance exceeds `synthInstance.maxSize` inside products of spaces of fields, where it is needed
 for their Borel σ-algebras (`Prod.opensMeasurableSpace`). -/
-instance (G : GaugeGroup N) : SecondCountableTopology G.carrier :=
+instance instSecondCountableTopologyCarrier (G : GaugeGroup N) :
+    SecondCountableTopology G.carrier :=
   inferInstance
 
 section Measure

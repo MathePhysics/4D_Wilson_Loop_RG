@@ -4,7 +4,7 @@ public import CoreLean.WilsonLoop.FixedVolumeGap.Gibbs
 public import CoreLean.WilsonLoop.FixedVolumeGap.Slice
 public import CoreLean.WilsonLoop.FixedVolumeGap.Transfer
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelChain
-public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiCurry
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiComm
 public import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
@@ -158,10 +158,9 @@ theorem TorusSite.measurePreserving_curry_cons {Y : Type*} [MeasurableSpace Y] (
     MeasurePreserving
       (fun g : TorusSite (Fin.cons n m : Fin (d + 1) → ℕ) → Y ↦ fun t x ↦ g (TorusSite.cons t x))
       (Measure.pi fun _ ↦ ν) (Measure.pi fun _ : ZMod n ↦ Measure.pi fun _ : TorusSite m ↦ ν) := by
-  have h := (measurePreserving_curry fun (_ : ZMod n) (_ : TorusSite m) ↦ ν).comp
+  exact (measurePreserving_curry fun (_ : ZMod n) (_ : TorusSite m) ↦ ν).comp
     ((measurePreserving_piCongrLeft (α := fun _ ↦ Y) (fun _ ↦ ν)
       (TorusSite.consEquiv (n₀ := n) (m := m))).symm _)
-  exact h
 
 /-- **The measure `dU`, slice by slice**: the map from a field of the lattice with sides `(n, m)`
 to its slices `U(t)` and its temporal bonds `W_t` carries `dU` to the product of the measures `dU`
