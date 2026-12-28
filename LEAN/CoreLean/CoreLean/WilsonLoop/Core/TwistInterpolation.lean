@@ -4,6 +4,8 @@ public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.CellsOn
 public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.Core.PointTwist
+public import CoreLean.WilsonLoop.Core.TwistBounds
+public import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 
 /-!
 # A transformation with given values at points of a scale
@@ -21,12 +23,13 @@ cube `S_y` of the sites with `|x - y|_∞ ≤ a_m / 3`, the function
 
 ## Main statements
 
-* `twistInterpolation_apply_self`, `twistInterpolation_eq_zero`, `twistInterpolation_mem_lieC`,
-  `twistInterpolation_mem_lie`: the values.
+* `Scales.twistInterpolation_apply_self`, `twistInterpolation_eq_zero`,
+  `twistInterpolation_mem_lieC`, `twistInterpolation_mem_lie`: the values.
 * `norm_twistInterpolation_le`, `norm_D0_twistInterpolation_le`,
   `norm_Dfw_D0_twistInterpolation_le`: the bounds, by a number which bounds `σ` at the points whose
   balls meet the bond or the square, for `ℓ ≥ 7`.
-* `Scales.twistInterpolation_bounds`: `eq:twist-interpolation`, with the constants of the Core.
+* `Scales.hasTwistBoundsOn_twistInterpolation`: `eq:twist-interpolation`, with the constants of the
+  Core.
 
 ## Implementation notes
 
@@ -92,24 +95,6 @@ theorem twistInterpolation_eq_zero (hℓ : 0 < ℓ) (σ : Site n → Mat) {x : S
   rw [twistInterpolation_apply]
   exact sum_eq_zero fun y hy ↦ pointTwist_eq_zero hℓ _ _ (hx y hy)
 
-omit [NeZero n] in
-/-- `λ_σ` has values in `𝔤^c` if `σ` has. -/
-theorem twistInterpolation_mem_lieC (hG : G.LieInput) {σ : Site n → Mat}
-    (hσ : ∀ y ∈ 𝒜, σ y ∈ G.lieC) (x : Site n) : twistInterpolation ℓ 𝒜 v σ x ∈ G.lieC := by
-  rw [twistInterpolation_apply]
-  exact (GaugeGroup.lieCSubmodule hG).sum_mem fun y hy ↦ (GaugeGroup.lieCSubmodule hG).smul_mem _
-    (GaugeGroup.Ad_mem_lieC_of_mem (G.carrier.mul_mem (G.carrier.inv_mem (v y x).2) (v y y).2)
-      (hσ y hy))
-
-omit [NeZero n] in
-/-- `λ_σ` has values in `𝔤` if `σ` has. -/
-theorem twistInterpolation_mem_lie (hG : G.LieInput) {σ : Site n → Mat}
-    (hσ : ∀ y ∈ 𝒜, σ y ∈ G.lie) (x : Site n) : twistInterpolation ℓ 𝒜 v σ x ∈ G.lie := by
-  rw [twistInterpolation_apply]
-  exact hG.sum_mem _ fun y hy ↦ G.smul_mem_lie
-    (GaugeGroup.Ad_mem_lie (G.carrier.mul_mem (G.carrier.inv_mem (v y x).2) (v y y).2)
-      (hσ y hy)) _
-
 /-- If the ball of one point of `𝒜` meets a set of sites and no other does, then `λ_σ` is on this
 set the summand of the point. -/
 theorem twistInterpolation_eq_pointTwist (hℓ : 0 < ℓ) (σ : Site n → Mat) {y : Site n} (hy : y ∈ 𝒜)
@@ -154,6 +139,35 @@ theorem twistInterpolation_eq_zero_or (hℓ : 7 ≤ ℓ)
       fun y' hy' h ↦ eq_of_mem_pointBall hℓ h𝒜 hy hy' hzy h (hQ z hz z' hz')⟩
   · push Not at h
     exact Or.inl fun z hz ↦ twistInterpolation_eq_zero (by omega) σ fun y hy ↦ h y hy z hz
+
+/-- `λ_σ` has at each site a value `t Ad_g σ(y)` with `g ∈ G`, a real `t` and `y ∈ 𝒜`, or the value
+zero: it lies in each set which contains zero and the numbers `σ(y)` and is closed under the
+multiplication by real numbers and the adjoint action of `G`. -/
+theorem twistInterpolation_mem (hℓ : 7 ≤ ℓ)
+    (h𝒜 : ∀ y ∈ 𝒜, ∀ y' ∈ 𝒜, y ≠ y' → ℓ ≤ dinf y y') {σ : Site n → Mat} {P : Set Mat}
+    (h0 : 0 ∈ P) (hsmul : ∀ Y ∈ P, ∀ t : ℝ, (t : ℂ) • Y ∈ P)
+    (hAd : ∀ g ∈ G.carrier, ∀ Y ∈ P, Ad g Y ∈ P) (hσ : ∀ y ∈ 𝒜, σ y ∈ P) (x : Site n) :
+    twistInterpolation ℓ 𝒜 v σ x ∈ P := by
+  rcases twistInterpolation_eq_zero_or (v := v) hℓ h𝒜 σ (Q := {x}) (by simp [dinf_self]) with
+    h | ⟨y, hy, -, h⟩
+  · rwa [h x (mem_singleton_self x)]
+  · rw [h x (mem_singleton_self x)]
+    exact hsmul _ (hAd _ (G.carrier.mul_mem (G.carrier.inv_mem (v y x).2) (v y y).2) _ (hσ y hy)) _
+
+/-- `λ_σ` has values in `𝔤^c` if `σ` has. -/
+theorem twistInterpolation_mem_lieC (hℓ : 7 ≤ ℓ)
+    (h𝒜 : ∀ y ∈ 𝒜, ∀ y' ∈ 𝒜, y ≠ y' → ℓ ≤ dinf y y') {σ : Site n → Mat}
+    (hσ : ∀ y ∈ 𝒜, σ y ∈ G.lieC) (x : Site n) : twistInterpolation ℓ 𝒜 v σ x ∈ G.lieC :=
+  twistInterpolation_mem (P := G.lieC) hℓ h𝒜 ⟨0, G.zero_mem_lie, 0, G.zero_mem_lie, by simp⟩
+    (fun _ hY t ↦ G.ofReal_smul_mem_lieC hY t)
+    (fun _ hg _ hY ↦ GaugeGroup.Ad_mem_lieC_of_mem hg hY) hσ x
+
+/-- `λ_σ` has values in `𝔤` if `σ` has. -/
+theorem twistInterpolation_mem_lie (hℓ : 7 ≤ ℓ)
+    (h𝒜 : ∀ y ∈ 𝒜, ∀ y' ∈ 𝒜, y ≠ y' → ℓ ≤ dinf y y') {σ : Site n → Mat}
+    (hσ : ∀ y ∈ 𝒜, σ y ∈ G.lie) (x : Site n) : twistInterpolation ℓ 𝒜 v σ x ∈ G.lie :=
+  twistInterpolation_mem hℓ h𝒜 G.zero_mem_lie (fun _ hY t ↦ G.smul_mem_lie hY t)
+    (fun _ hg _ hY ↦ GaugeGroup.Ad_mem_lie hg hY) hσ x
 
 /-! ### The bounds -/
 
@@ -268,42 +282,49 @@ theorem pow_le_dinf_of_mem_range_centre (hm : m ≤ S.k) {y y' : Site S.size}
   refine Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero fun h0 ↦ h ?_)
   rw [dinf_eq_zero.1 h0]
 
+/-- The points of a set `𝒜 ⊆ T^{(m)}` have distances at least `L^m`. -/
+theorem pow_le_dinf_of_subset_range_centre (hm : m ≤ S.k) {𝒜 : Finset (Site S.size)}
+    (h𝒜 : ∀ y ∈ 𝒜, y ∈ Set.range (S.cells m hm).centre) :
+    ∀ y ∈ 𝒜, ∀ y' ∈ 𝒜, y ≠ y' → S.L ^ m ≤ dinf y y' :=
+  fun y hy y' hy' ↦ pow_le_dinf_of_mem_range_centre hm (h𝒜 y hy) (h𝒜 y' hy')
+
+/-- **The values at the points of a scale** (Core `lem:twist-interpolation`): `λ_σ(y) = σ(y)` for
+`y ∈ 𝒜 ⊆ T^{(m)}`. -/
+theorem twistInterpolation_apply_self (hm : m ≤ S.k) (hL : 11 ≤ S.L ^ m) {𝒜 : Finset (Site S.size)}
+    (h𝒜 : ∀ y ∈ 𝒜, y ∈ Set.range (S.cells m hm).centre) {v : Site S.size → Site S.size → G.carrier}
+    (σ : Site S.size → Mat) {y : Site S.size} (hy : y ∈ 𝒜) :
+    twistInterpolation (S.L ^ m) 𝒜 v σ y = σ y :=
+  WilsonLoop.twistInterpolation_apply_self (by omega) (pow_le_dinf_of_subset_range_centre hm h𝒜) σ
+    hy
+
 /-- **A transformation with given values at points of a scale** (Core `lem:twist-interpolation`,
-`eq:twist-interpolation`).  Let `m ≥ 1`, let `U` be a gauge field on the bonds of a set `X` of
-sites, and let `𝒜` be a set of points of `T^{(m)}` such that on each `S_y`, `y ∈ 𝒜`, the field `U`
-has a gauge `v_y` with `U^{v_y} = e^{ia₀A_y}`, `a_m ‖A_y‖ ≤ 1` and `a_m² ‖∇_1 A_y‖ ≤ 1`.  Then, at
-every site within `2 a₀` of `S_y`, `y ∈ 𝒜`,
+`eq:twist-interpolation`).  Let `U` be a gauge field on the bonds of a set `X` of sites, and let `𝒜`
+be a set of points of `T^{(m)}`, `L^m ≥ 11`, such that on each `S_y`, `y ∈ 𝒜`, the field `U` has a
+gauge `v_y` with `U^{v_y} = e^{ia₀A_y}`, `a_m ‖A_y‖ ≤ 1` and `a_m² ‖∇_1 A_y‖ ≤ 1`.  Then, at every
+site within `2 a₀` of `S_y`, `y ∈ 𝒜`,
 `‖λ_σ‖ ≤ ‖σ(y)‖`, `a_m ‖D_U λ_σ‖ ≤ 2⁷ ‖σ(y)‖` and `a_m² ‖∇_U D_U λ_σ‖ ≤ 2⁷ ‖σ(y)‖`
-on the bonds and the squares of `X` which begin there.  The other claims of the lemma are
-`twistInterpolation_apply_self`, `twistInterpolation_eq_zero`, `twistInterpolation_mem_lieC` and
-`twistInterpolation_mem_lie`. -/
-theorem twistInterpolation_bounds (hm1 : 1 ≤ m) (hm : m ≤ S.k) (hL : 11 ≤ S.L)
+on the bonds and the plaquettes of `X` which begin there.  The other claims of the lemma are
+`Scales.twistInterpolation_apply_self`, `twistInterpolation_eq_zero`, `twistInterpolation_mem_lieC`
+and `twistInterpolation_mem_lie`. -/
+theorem hasTwistBoundsOn_twistInterpolation (hm : m ≤ S.k) (hL : 11 ≤ S.L ^ m)
     {X : Finset (Site S.size)} {U : Config N S.size}
     (hU : ∀ b ∈ bondsIn X, U b.1 b.2 ∈ G.carrier) {𝒜 : Finset (Site S.size)}
     (h𝒜 : ∀ y ∈ 𝒜, y ∈ Set.range (S.cells m hm).centre)
     {v : Site S.size → Site S.size → G.carrier}
     (hv : ∀ y ∈ 𝒜, IsSmallGaugeOn G (S.spacing 0) U (pointBall (S.L ^ m) y) (S.spacing m) 1 (v y))
-    (σ : Site S.size → Mat) {y x : Site S.size} (hy : y ∈ 𝒜)
-    (hx : ∃ z ∈ pointBall (S.L ^ m) y, dinf x z ≤ 2) :
-    ‖twistInterpolation (S.L ^ m) 𝒜 v σ x‖ ≤ ‖σ y‖ ∧
-      (∀ μ, (μ, x) ∈ bondsIn X → S.spacing m *
-        ‖D0 (S.spacing 0 : ℂ) U (twistInterpolation (S.L ^ m) 𝒜 v σ) μ x‖ ≤ 2 ^ 7 * ‖σ y‖) ∧
-      ∀ μ ν, plaqCorners x μ ν ⊆ X → S.spacing m ^ 2 *
-        ‖Dfw (S.spacing 0 : ℂ) U μ
-          (D0 (S.spacing 0 : ℂ) U (twistInterpolation (S.L ^ m) 𝒜 v σ) ν) x‖ ≤
-        2 ^ 7 * ‖σ y‖ := by
-  have hℓ : 11 ≤ S.L ^ m := hL.trans (Nat.le_self_pow (by omega) _)
+    (σ : Site S.size → Mat) {y : Site S.size} (hy : y ∈ 𝒜) :
+    HasTwistBoundsOn (S.spacing 0) (S.spacing m) U X {x | ∃ z ∈ pointBall (S.L ^ m) y, dinf x z ≤ 2}
+      ‖σ y‖ (2 ^ 7 * ‖σ y‖) (twistInterpolation (S.L ^ m) 𝒜 v σ) := by
   have hodd : Odd (S.L ^ m) := S.odd_L.pow
   have hn : 4 * S.L ^ m ≤ S.size := (S.four_mul_pow_lt_size hm).le
-  have hsep : ∀ y ∈ 𝒜, ∀ y' ∈ 𝒜, y ≠ y' → S.L ^ m ≤ dinf y y' := fun y hy y' hy' ↦
-    pow_le_dinf_of_mem_range_centre hm (h𝒜 y hy) (h𝒜 y' hy')
+  have hsep := pow_le_dinf_of_subset_range_centre hm h𝒜
   have hsp : S.spacing m = ((S.L ^ m : ℕ) : ℝ) * S.spacing 0 := by
     rw [S.spacing_eq_pow_mul m, Nat.cast_pow]
   rw [hsp] at hv ⊢
   -- a site within the distance two of `x` lies in no other ball
-  have key : ∀ y' ∈ 𝒜, ∀ z', dinf z' x ≤ 2 → z' ∈ pointBall (S.L ^ m) y' → ‖σ y'‖ ≤ ‖σ y‖ := by
-    intro y' hy' z' hz' hzy'
-    obtain ⟨z, hz, hxz⟩ := hx
+  have key : ∀ x ∈ {x | ∃ z ∈ pointBall (S.L ^ m) y, dinf x z ≤ 2}, ∀ y' ∈ 𝒜, ∀ z', dinf z' x ≤ 2 →
+      z' ∈ pointBall (S.L ^ m) y' → ‖σ y'‖ ≤ ‖σ y‖ := by
+    rintro x ⟨z, hz, hxz⟩ y' hy' z' hz' hzy'
     suffices h : y' = y by rw [h]
     by_contra hne
     have h1 := hsep y' hy' y hy hne
@@ -312,28 +333,31 @@ theorem twistInterpolation_bounds (hm1 : 1 ≤ m) (hm : m ≤ S.k) (hL : 11 ≤ 
     have h4 := dinf_triangle x z y
     have h5 := dinf_comm y' z'
     rw [mem_pointBall] at hz hzy'
+    -- the gap between two balls is at least `L^m - 2 ⌊L^m / 3⌋ ≥ 5 > 4` for an odd `L^m ≥ 11`;
+    -- if it were at most `4`, then `L^m ≤ 12`, that is `L^m = 11`, where it is `5`
     obtain ⟨r, hr⟩ := hodd
     have h6 : r = 5 := by omega
     subst h6
     omega
-  have h0 : dinf x x = 0 := dinf_self x
-  have h1 (μ : Fin 4) : dinf (x + unit S.size μ) x ≤ 2 := (dinf_add_unit x μ).trans one_le_two
-  refine ⟨norm_twistInterpolation_le (by omega) hsep (norm_nonneg _) fun y' hy' h ↦
-    key y' hy' x (by omega) h, fun μ hμ ↦ ?_, fun μ ν hμν ↦ ?_⟩
+  have h1 (x : Site S.size) (μ : Fin 4) : dinf (x + unit S.size μ) x ≤ 2 :=
+    (dinf_add_unit x μ).trans one_le_two
+  have hσ := norm_nonneg (σ y)
+  refine ⟨fun x hx ↦ norm_twistInterpolation_le (by omega) hsep hσ fun y' hy' h ↦
+    key x hx y' hy' x (by simp [dinf_self]) h, fun ⟨μ, x⟩ hμ hx ↦ ?_, fun x hx μ ν hμν ↦ ?_⟩
   · refine (norm_D0_twistInterpolation_le (S.spacing_pos 0) (by omega) hn hsep hv (hU _ hμ)
-      (norm_nonneg (σ y)) fun y' hy' h ↦ ?_).trans (by gcongr; norm_num)
-    exact h.elim (key y' hy' x (by omega)) (key y' hy' _ (h1 μ))
+      hσ fun y' hy' h ↦ ?_).trans (by gcongr; norm_num)
+    exact h.elim (key x hx y' hy' x (by simp [dinf_self])) (key x hx y' hy' _ (h1 x μ))
   · refine norm_Dfw_D0_twistInterpolation_le (S.spacing_pos 0) (by omega) hn hsep hv
-      (fun b hb ↦ hU b (bondsIn_mono hμν hb)) (norm_nonneg (σ y)) fun y' hy' ⟨z, hz, h⟩ ↦
-        key y' hy' z ?_ h
+      (fun b hb ↦ hU b (bondsIn_mono hμν hb)) hσ fun y' hy' ⟨z, hz, h⟩ ↦
+        key x hx y' hy' z ?_ h
     have h2 := dinf_triangle (x + unit S.size μ + unit S.size ν) (x + unit S.size μ) x
     have h3 := dinf_add_unit x μ
     have h4 := dinf_add_unit (x + unit S.size μ) ν
     simp only [plaqCorners, mem_insert, mem_singleton] at hz
     rcases hz with rfl | rfl | rfl | rfl
-    · omega
-    · exact h1 μ
-    · exact h1 ν
+    · simp [dinf_self]
+    · exact h1 x μ
+    · exact h1 x ν
     · omega
 
 end Scales
