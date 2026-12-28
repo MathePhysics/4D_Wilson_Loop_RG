@@ -61,7 +61,9 @@ and the increments of the first differences of `c` along the shortest paths from
 `z` with `|z - x|₁ ≤ r` are at most `M (|z - x|₁ / a_j)^β`, times `a_j²`. -/
 structure IsUnitBoundAt (S : Scales) (U : Config N S.size) (c : Form1 N S.size) (j r : ℕ) (β : ℝ)
     (x : Site S.size) (m M : ℝ) : Prop where
+  /-- The form and its first differences are bounded throughout the ball of radius `r`. -/
   unitNorm_le : ∀ p, d1 x p ≤ r → unitNorm U c (S.spacing j) p ≤ m
+  /-- The transported first differences satisfy the Hölder bound from the centre `x`. -/
   gradIncrement_le : ∀ z γ, IsShortest x z γ → d1 x z ≤ r →
     S.spacing j ^ 2 * gradIncrement U c x z γ ≤ M * ((d1 x z : ℝ) / S.L ^ j) ^ β
 
@@ -70,15 +72,17 @@ variable {S : Scales} {G : GaugeGroup N} {U : Config N S.size} {c c' : Form1 N S
 
 /-! ### The moduli -/
 
-/-- The ratio of a distance and a unit, with the spacing. -/
-theorem spacing_zero_mul_div_spacing (S : Scales) (d : ℝ) (j : ℕ) :
+/-- In `eq:unit-norms`, a distance of `d` bonds is `d / L^j` units of length `a_j`. -/
+theorem Scales.spacing_zero_mul_div_spacing (S : Scales) (d : ℝ) (j : ℕ) :
     S.spacing 0 * d / S.spacing j = d / S.L ^ j := by
   have h := S.spacing_div_spacing 0 j
   rw [mul_comm, mul_div_assoc, h]
   simp [div_eq_mul_inv, zpow_neg]
 
-/-- A modulus in a smaller unit and with a smaller exponent is larger, within the smaller unit. -/
-theorem div_pow_rpow_le (hhn : h ≤ n) (hβ₀ : 0 ≤ β) (hβ : β ≤ β') {d : ℕ} (hd : d ≤ S.L ^ h) :
+/-- Within the smaller unit, reducing the unit and the exponent increases the Hölder
+modulus in `eq:unit-norms`. -/
+theorem Scales.div_L_pow_rpow_le (hhn : h ≤ n) (hβ₀ : 0 ≤ β) (hβ : β ≤ β') {d : ℕ}
+    (hd : d ≤ S.L ^ h) :
     ((d : ℝ) / S.L ^ n) ^ β' ≤ ((d : ℝ) / S.L ^ h) ^ β := by
   have hL₀ : (0 : ℝ) < S.L := by exact_mod_cast S.L_pos
   have hdh : (d : ℝ) / S.L ^ h ≤ 1 := by
@@ -99,6 +103,7 @@ theorem div_pow_rpow_le (hhn : h ≤ n) (hβ₀ : 0 ≤ β) (hβ : β ≤ β') {
 
 namespace IsUnitBoundAt
 
+/-- The bound on the unit norm is nonnegative by evaluation at the centre. -/
 theorem nonneg (H : IsUnitBoundAt S U c j r β x m M) : 0 ≤ m :=
   (unitNorm_nonneg (S.spacing_pos j).le).trans (H.unitNorm_le x (by simp [d1_self]))
 
@@ -185,7 +190,7 @@ theorem movedForm (hU : IsGField G U) (hr : r ≤ S.L ^ j) (hβ₁ : β ≤ 1)
     have key := sq_mul_gradIncrement_movedForm_le hU h₀ (A := c) (A' := c') (m := m + m')
       (by linarith) hγ (fun p hp ↦ (H.unitNorm_le p (hp.trans hz)).trans (by linarith))
       (fun p hp ↦ (H'.unitNorm_le p (hp.trans hz)).trans (by linarith))
-    rw [spacing_zero_mul_div_spacing] at key
+    rw [Scales.spacing_zero_mul_div_spacing] at key
     have hρ : (d1 x z : ℝ) / S.L ^ j ≤ ((d1 x z : ℝ) / S.L ^ j) ^ β :=
       Real.self_le_rpow_of_le_one (by positivity)
         ((div_le_one (by positivity)).2 (by exact_mod_cast hz.trans hr)) hβ₁
@@ -211,10 +216,10 @@ theorem scaleForm {φ : Site S.size → ℝ} {κ : ℝ} (hU : IsGField G U) (hφ
   refine ⟨fun p hp ↦ unitNorm_scaleForm_le hφ hhn' (H.unitNorm_le p hp), fun z γ hγ hz ↦ ?_⟩
   refine (sq_mul_gradIncrement_scaleForm_le hU hφ hhn' hγ
     fun p hp ↦ H.unitNorm_le p (hp.trans hz)).trans ?_
-  rw [spacing_zero_mul_div_spacing, mul_assoc (S.spacing h / S.spacing n) (M + _)]
+  rw [Scales.spacing_zero_mul_div_spacing, mul_assoc (S.spacing h / S.spacing n) (M + _)]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
   have h₁ := (H.gradIncrement_le z γ hγ hz).trans
-    (mul_le_mul_of_nonneg_left (div_pow_rpow_le hhn hβ₀ hβ (hz.trans hr)) hM)
+    (mul_le_mul_of_nonneg_left (Scales.div_L_pow_rpow_le hhn hβ₀ hβ (hz.trans hr)) hM)
   have hρ : (d1 x z : ℝ) / S.L ^ h ≤ ((d1 x z : ℝ) / S.L ^ h) ^ β :=
     Real.self_le_rpow_of_le_one (by positivity)
       ((div_le_one (by positivity)).2 (by exact_mod_cast hz.trans hr)) hβ₁
@@ -239,7 +244,7 @@ theorem expMul [NeZero N] {A : Form1 N S.size} {τ : ℝ} (hU : IsGField G U) (h
     exact mul_le_mul (by linarith) (H.unitNorm_le p hp) (unitNorm_nonneg hj.le) zero_le_two
   · have hd : (d1 x z : ℝ) / S.L ^ j ≤ 1 :=
       (div_le_one (by positivity)).2 (by exact_mod_cast hz.trans hr)
-    have hd' := spacing_zero_mul_div_spacing S (d1 x z) j
+    have hd' := S.spacing_zero_mul_div_spacing (d1 x z) j
     have key := sq_mul_abs_gradIncrement_expMul_sub_le hU h₀ hτ hγ
       ((div_le_one hj).1 (hd'.trans_le hd)) (fun p hp ↦ hA p (hp.trans hz))
       (fun p hp ↦ H.unitNorm_le p (hp.trans hz))
@@ -318,7 +323,7 @@ theorem isUnitBoundAt_form (hF : IsBoxFrame S G n β t Λ U v A) (hU : IsGField 
   have key := sq_mul_gradIncrement_le_of_eq_expU (Config.gauge_mem hU hv) h₀ ht hγ
     (fun p hp μ ↦ hF.gauge_eq (μ, p) (hx p (hp.trans hz) μ).1)
     (fun p hp ↦ hF.unitNorm_le p (hx p (hp.trans hz)))
-  rw [spacing_zero_mul_div_spacing] at key
+  rw [Scales.spacing_zero_mul_div_spacing] at key
   have h₁ := hF.gradIncrement_le x z γ (hx x hx₀) (hx z hz) hγ (hz.trans hr)
   have h₂ : 64 * t ^ 2 ≤ t := by nlinarith
   have hρ : (d1 x z : ℝ) / S.L ^ n ≤ ((d1 x z : ℝ) / S.L ^ n) ^ β :=
@@ -349,7 +354,7 @@ theorem isUnitBoundAt_frameForm (hF : IsBoxFrame S G n β t Λ U v A) (hU : IsGF
       (fun p hp μ ↦ hF.gauge_eq (μ, p) (hx p (hp.trans hz) μ).1)
       (fun p hp ↦ hF.unitNorm_le p (hx p (hp.trans hz))) (m := 2 * (q + t)) (fun p hp ↦ by
         linarith [hY.unitNorm_le p (hp.trans hz), hB.unitNorm_le p (hp.trans hz)]) (by linarith)
-      ((spacing_zero_mul_div_spacing S _ n).trans_le (Real.self_le_rpow_of_le_one (by positivity)
+      ((S.spacing_zero_mul_div_spacing _ n).trans_le (Real.self_le_rpow_of_le_one (by positivity)
         ((div_le_one (by positivity)).2 (by exact_mod_cast hz.trans hr)) hβ₁))
       (hY.gradIncrement_le z γ hγ hz) (hB.gradIncrement_le z γ hγ hz)
       (hF.gradIncrement_le x z γ (hx x (by simp [d1_self])) (hx z hz) hγ (hz.trans hr))).trans ?_
