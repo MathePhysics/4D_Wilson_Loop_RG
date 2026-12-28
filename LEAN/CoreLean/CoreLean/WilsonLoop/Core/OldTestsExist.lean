@@ -361,7 +361,7 @@ theorem exists_oldTests_minimiser [ConnectedSpace G.carrier] (hr : G.IsLogRadius
     have h1 := hB₃ _ (hinn _ (hΩu w hw)) b hbW
     have h2 := (hcomp _ (hΩu w hw)).2 b hbW
     rw [hVs] at h2
-    rw [hεn, ← ENNReal.ofReal_mul O.C₁₂_nonneg, bondDeviation_le_ofReal_iff (mul_nonneg O.C₁₂_nonneg hn1.le)]
+    rw [hεn, ← ENNReal.ofReal_mul O.C₁₂_nonneg, bondDeviation_le_ofReal_iff_norm_sub_le (mul_nonneg O.C₁₂_nonneg hn1.le)]
     refine (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans ((add_le_add h1 ((norm_sub_rev _ _).trans_le (h2.trans hE))).trans ?_)
     have h3 : ϑ ≤ q := hn5.trans (mul_le_of_le_one_left hn1.le hO₁)
     have h4 := mul_le_mul_of_nonneg_left h3 (by positivity : 0 ≤ 5 / 2 * C₀ + C₁ * T)
@@ -437,7 +437,7 @@ theorem exists_oldTests_inside [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
       exact (hP2 hp hy (ℓ.unionSites_region_subset_stepTestRegion σ.region (hc (hpc hy)))).trans hqb)
     hnew rfl b (bondsMeeting_cubeSupport_subset (by omega) c 2 (Scales.mem_stepStarBonds.1 hbs).1)
   rw [hVs] at h1
-  rw [bondDeviation_le_ofReal_iff ((mul_nonneg hC₁.le (mul_nonneg hx0.le hb0)).trans hE), CubeTestParams.cubeReferenceField_eq_fieldAverage]
+  rw [bondDeviation_le_ofReal_iff_norm_sub_le ((mul_nonneg hC₁.le (mul_nonneg hx0.le hb0)).trans hE), CubeTestParams.cubeReferenceField_eq_fieldAverage]
   exact h1.trans hE
 
 /-- **`lem:old-tests`** (Core), with `C₁₂ > 0`. -/

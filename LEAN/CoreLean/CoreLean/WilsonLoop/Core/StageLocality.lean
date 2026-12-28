@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.GridParentCentre
 public import CoreLean.WilsonLoop.Core.BoxWeightLocality
 public import CoreLean.WilsonLoop.Core.DataLocality
 public import CoreLean.WilsonLoop.Core.StageTests
@@ -344,13 +345,6 @@ end Label
 section Congruences
 
 variable {G : GaugeGroup N}
-
-/-- **The centre of a cell lies in a union of cells of a coarser grid iff the centre of its parent
-does.**  Belongs next to `CubeGrid.IsUnion.mem_iff_centre` (`Core/SiteSets.lean`). -/
-theorem CubeGrid.IsUnion.centre_mem_iff_centre_parent_mem {m : ℕ} [NeZero m] {g g' : CubeGrid m}
-    {Z : Finset (Site m)} (hZ : g'.IsUnion Z) (h : g.side ∣ g'.side) (c : g.Idx) :
-    g.centre c ∈ Z ↔ g'.centre (CubeGrid.parent g g' c) ∈ Z := by
-  rw [hZ.mem_iff_centre, CubeGrid.cubeOf_centre_eq_parent h]
 
 /-- **The gauge-fixing function `𝐆(𝖯, V)` reads the transports `V(y, x)`, `x ∈ 𝖯'`, only** (Core,
 `eq:gauge-fixing-function`).  Belongs next to `TransportRule.gaugeFixingFunction`

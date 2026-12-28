@@ -7,9 +7,8 @@ public import CoreLean.WilsonLoop.Core.StraightAverages
 
 ## Main statements
 
-* `Scales.spacing_eq_pow_mul` gives the spacing of `T^{(j)}` in fine units.
 * `Scales.cubeOf_cellsOn_eq_parent` identifies the block index with the parent cell.
-* `Scales.cubeOf_cellsOn` and `Scales.pointsIn_unionSites_cells` identify the blocks of
+* `Scales.cubeOf_cellsOn_eq_cubeOf_centre` and `Scales.pointsIn_unionSites_cells` identify the blocks of
   order `j - i` with the intersections of the cells of `T^{(j)}` with `T^{(i)}`.
 
 ## Implementation notes
@@ -17,9 +16,6 @@ public import CoreLean.WilsonLoop.Core.StraightAverages
 `Scales.cellsOn` has side `L^(j-i)` in units of `a_i`. Its cube map agrees with that of
 `CubeGrid.parentGrid` in `ParentGrid.lean`. Both give `CubeGrid.parent`, so
 `CubeGrid.pointsIn_unionSites` computes the blocks by refinement.
-
-The natural home of `Scales.spacing_eq_pow_mul` is beside `Scales.spacing_div_spacing`
-in `Scales.lean`.
 
 ## References
 
@@ -31,11 +27,6 @@ in `Scales.lean`.
 namespace CoreLean.WilsonLoop
 
 variable {S : Scales}
-
-/-- `a_j = L^j a₀` in the units of `eq:spacings`. -/
-theorem Scales.spacing_eq_pow_mul (j : ℕ) : S.spacing j = (S.L : ℝ) ^ j * S.spacing 0 := by
-  rw [← div_eq_iff (S.spacing_pos 0).ne', Scales.spacing_div_spacing,
-    Nat.cast_zero, sub_zero, zpow_natCast]
 
 /-- The index of the block of order `j - i` containing `y` is the parent of the cell of `y`
 in the grid of side `L^j` (Core, `def:lattices`(iv), `eq:block`). -/
@@ -49,7 +40,7 @@ theorem Scales.cubeOf_cellsOn_eq_parent {i j : ℕ} (hij : i ≤ j) (hj : j ≤ 
 
 /-- The block of order `j - i` containing a point of `T^{(i)}` has the same index as the
 cell of `T^{(j)}` containing its centre on the fine lattice (Core, `def:lattices`(iv)). -/
-theorem Scales.cubeOf_cellsOn {i j : ℕ} (hij : i ≤ j) (hj : j ≤ S.k) (y : Site (S.cellNum i)) :
+theorem Scales.cubeOf_cellsOn_eq_cubeOf_centre {i j : ℕ} (hij : i ≤ j) (hj : j ≤ S.k) (y : Site (S.cellNum i)) :
     (S.cellsOn hij hj).cubeOf y =
       (S.cells j hj).cubeOf ((S.cells i (hij.trans hj)).centre y) :=
   (Scales.cubeOf_cellsOn_eq_parent hij hj y).trans

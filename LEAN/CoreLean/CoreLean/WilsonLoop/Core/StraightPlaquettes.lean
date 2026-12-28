@@ -20,7 +20,7 @@ proves it.
 * `CoreLean.WilsonLoop.plaq_gridExt`: a plaquette of the straight extension of `V` relative to a
   grid of cubes is trivial, or its four corners lie in four cubes, the corners of a plaquette of
   `V`, and it is that plaquette of `V`.
-* `CoreLean.WilsonLoop.plaqDev_gridExt_le`: so its plaquettes are bounded by those of `V`.
+* `CoreLean.WilsonLoop.plaqDev_gridExt_le_of_plaquettesIn`: so its plaquettes are bounded by those of `V`.
 * `CoreLean.WilsonLoop.Scales.PlaqSmallOn.isRegularData_averages_straightExt`,
   `CoreLean.WilsonLoop.Scales.PlaqSmallOn.isRegularData_cubeData`: if the plaquettes of `V` in a
   union `W` of cells of `T^{(n)}` are at most `ε`, the averages of the straight extension of `V`
@@ -129,7 +129,7 @@ theorem plaq_gridExt (V : GField G g.num) (x : Site n) (μ ν : Fin 4) :
 if `|V(∂p') - 1| ≤ ε` for the positive plaquettes `p'` with corners in a set `E` of cubes, with
 `ε ≥ 0`, then the plaquettes of the straight extension whose corners lie in cubes of `E` are at
 most `ε`. -/
-theorem plaqDev_gridExt_le {V : GField G g.num} {E : Finset g.Idx} {ε : ℝ} (hε : 0 ≤ ε)
+theorem plaqDev_gridExt_le_of_plaquettesIn {V : GField G g.num} {E : Finset g.Idx} {ε : ℝ} (hε : 0 ≤ ε)
     (hV : ∀ p ∈ plaquettesIn E, (plaqDev V p : ℝ) ≤ ε) {x : Site n} {μ ν : Fin 4}
     (hx : ∀ y ∈ plaqCorners x μ ν, g.cubeOf y ∈ E) :
     (plaqDev (gridExt g V) (x, μ, ν) : ℝ) ≤ ε := by
@@ -165,10 +165,10 @@ theorem Scales.PlaqSmallOn.isRegularData_averages_straightExt (hV : S.PlaqSmallO
   · obtain ⟨x, -, hx⟩ := (D.mem_layerPlaquettes.1 hp).2.1
     exact absurd (hΩ ▸ D.Ω_anti hnj hx) (notMem_empty x)
   rw [dataPlaqField_averages, (fieldAverage_straightExt S hr hjn hn V).1]
-  refine plaqDev_gridExt_le (S.cellsOn hjn hn) hε hV fun y hy ↦ ?_
+  refine plaqDev_gridExt_le_of_plaquettesIn (S.cellsOn hjn hn) hε hV fun y hy ↦ ?_
   have hyW : (S.cells j hj).centre y ∈ W :=
     CubeGrid.mem_pointsIn.1 (Scales.plaqCorners_subset_pointsIn_iff.2 hpW hy)
-  rw [Scales.cubeOf_cellsOn]
+  rw [Scales.cubeOf_cellsOn_eq_cubeOf_centre]
   exact CubeGrid.mem_pointsIn.2 (hW _ hyW (CubeGrid.centre_mem_sites _))
 
 end Averages

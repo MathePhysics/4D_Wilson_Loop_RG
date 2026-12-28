@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BondDeviationNorm
 public import CoreLean.WilsonLoop.Core.CubeField
 public import CoreLean.WilsonLoop.Core.MeanTransportClose
 
@@ -29,13 +30,6 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
-
-omit [CompactSpace G.carrier] in
-/-- The deviation of two fields at a bond is the norm of their difference. -/
-theorem bondDeviation_le_ofReal_iff {m : ℕ} {V W : GField G m} {b : Fin 4 × Site m} {t : ℝ} (ht : 0 ≤ t) :
-    bondDeviation V W b ≤ ENNReal.ofReal t ↔ ‖((V b.1 b.2 : GLN) : Mat) - (W b.1 b.2 : GLN)‖ ≤ t := by
-  rw [← norm_coe_mul_inv_sub_one, ← ENNReal.ofReal_le_ofReal_iff ht, ofReal_norm]
-  rfl
 
 namespace MinimiserConstants
 
@@ -80,7 +74,7 @@ theorem exists_norm_sub_cubeField_le [ConnectedSpace G.carrier] (hr : G.IsLogRad
   have hclose : ∀ b ∈ C.bondsWithin n hk.le X, ‖((V b.1 b.2 : GLN) : Mat) - (fieldAverage C.toScales hr n hk.le U b.1 b.2 : GLN)‖ ≤ C₁ * t := by
     refine H₁ rfl hk hX ht (htc.trans ((min_le_left _ _).trans (half_le_self hc₁.le))) (mul_nonneg zero_le_two hαL) (by linarith only [hαL', hαc.trans (min_le_left _ _)]) (fun b hb hbX => ?_) hPn
       fun d hd => ?_
-    · refine (bondDeviation_le_ofReal_iff ht).1 (hT.deviation b (Scales.mem_stepStarBonds_of_mem_bondsMeeting hX hb (Scales.mem_bondsMeeting.2 (Or.inl (hXc (Scales.mem_bondsWithin.1 hbX).1)))))
+    · refine (bondDeviation_le_ofReal_iff_norm_sub_le ht).1 (hT.deviation b (Scales.mem_stepStarBonds_of_mem_bondsMeeting hX hb (Scales.mem_bondsMeeting.2 (Or.inl (hXc (Scales.mem_bondsWithin.1 hbX).1)))))
     · have h1 := Scales.mem_bondsWithin.1 hd
       rw [← fieldAverage_succ_eq_stepAverage]
       exact (hA d (Scales.mem_bondsWithin.2 ⟨hXc h1.1, hXc h1.2⟩)).symm

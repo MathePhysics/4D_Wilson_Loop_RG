@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BondDeviationNorm
 public import CoreLean.WilsonLoop.Core.LocalisedBackground
 public import CoreLean.WilsonLoop.Core.BoundaryChangeProp
 public import CoreLean.WilsonLoop.Core.StepInnerOuter
@@ -78,19 +79,6 @@ theorem OldTestsConstants.Holds.of_c₈_le {R₂ : ℕ} {B₃ : ℝ} (h : O.Hold
 end SmallerC₈
 
 /-! ### The bonds of the tests of the deviation -/
-
-/-- **The deviation is symmetric in the two fields**: `‖X Y⁻¹ - 1‖ = ‖Y X⁻¹ - 1‖` for unitary matrices. -/
-theorem bondDeviation_comm {G : GaugeGroup N} {m : ℕ} (V W : GField G m) (b : Fin 4 × Site m) : bondDeviation V W b = bondDeviation W V b := by
-  have h : ∀ u : G.carrier, ‖((u⁻¹ : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ).1 - 1‖ = ‖(u : (Matrix (Fin N) (Fin N) ℂ)ˣ).1 - 1‖ := fun u => by
-    have h1 : ((u⁻¹ : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ).1 - 1 =
-        ((u⁻¹ : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ).1 * -((u : (Matrix (Fin N) (Fin N) ℂ)ˣ).1 - 1) := by
-      rw [mul_neg, mul_sub, mul_one, InvMemClass.coe_inv, Units.inv_mul, neg_sub]
-    rw [h1, CStarRing.norm_mem_unitary_mul _ (G.unitary _ (Subtype.prop _)), norm_neg]
-  have h2 : (V b.1 b.2 * (W b.1 b.2)⁻¹)⁻¹ = W b.1 b.2 * (V b.1 b.2)⁻¹ := by group
-  have h3 := h (V b.1 b.2 * (W b.1 b.2)⁻¹)
-  rw [h2] at h3
-  unfold bondDeviation
-  exact congrArg _ (NNReal.coe_injective h3.symm)
 
 namespace CubeSystem
 

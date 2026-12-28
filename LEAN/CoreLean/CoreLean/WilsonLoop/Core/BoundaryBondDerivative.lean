@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoundaryChange
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Topology.MetricSpace.Contracting
@@ -27,14 +28,6 @@ open Filter Topology
 open scoped Matrix.Norms.L2Operator
 
 noncomputable section
-
-/-- An entry of a matrix is at most its operator norm. -/
-theorem Matrix.norm_apply_le_l2_opNorm {n : Type*} [Fintype n] [DecidableEq n] (M : Matrix n n ℂ) (i j : n) : ‖M i j‖ ≤ ‖M‖ := by
-  have h := Matrix.l2_opNorm_mulVec M (WithLp.toLp 2 (Pi.single j (1 : ℂ)))
-  rw [show ‖(WithLp.toLp 2 (Pi.single j (1 : ℂ)) : EuclideanSpace ℂ n)‖ = 1 by simp, mul_one] at h
-  refine le_trans ?_ h
-  refine le_trans (le_of_eq ?_) (PiLp.norm_apply_le _ i)
-  simp
 
 open Finset in
 /-- **Hölder's inequality for the trace** of a power of a Hermitian matrix and a matrix, for an even exponent. -/
