@@ -5,8 +5,9 @@ public import CoreLean.WilsonLoop.Core.BoxAverages
 public import CoreLean.WilsonLoop.Core.FreeHessianBase
 public import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
-public import CoreLean.WilsonLoop.Core.MoveGaugeBound
+public import CoreLean.WilsonLoop.Core.MoveGaugeBlock
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
+public import CoreLean.WilsonLoop.Core.ReferenceFieldLemmas
 public import CoreLean.WilsonLoop.Core.SupportComparisonCritical
 public import CoreLean.WilsonLoop.Core.TorusMovedBackground
 
@@ -357,6 +358,7 @@ theorem HasSupportMovedMinimiser.exists_boxLandauProperty {r : ℝ} {hr : G.IsLo
         (Kd.trivialRadius K.a₁v) Kd.B₆ (C' * (α + εb)) := by
   obtain ⟨Cs, hCs, cs, hcs, hav⟩ := exists_norm_fieldAverage_freeMinimiser_sub_one_le hr hG
   obtain ⟨ρ', hρ', hgauge⟩ := DomainSeq.exists_moveGauge_one_mem (N := N) hG L
+  simp only [DomainSeq.spacingAt_eq_vectorBlockSpacing] at hgauge
   have hCs₀ : 0 < Cs := zero_lt_one.trans_le hCs
   have hL₀ : (0 : ℝ) < L := by exact_mod_cast K.L_pos
   have hB₆ := Kd.B₆_nonneg

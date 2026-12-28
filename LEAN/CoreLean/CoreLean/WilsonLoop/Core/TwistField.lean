@@ -477,7 +477,7 @@ theorem isFieldOfSizeOn_movedForm_twistField [NeZero N] (hU : LatticeKappa.IsGFi
   refine ⟨fun b hb hbT ↦ ?_, fun x hx μ ν hp ↦ ?_⟩
   · have h1 := hA.A_le b hb hbT
     have h2 := spacing_mul_norm_twistField_le hV hA (by linarith) hm hlam hb hbT
-    have h3 := norm_movedForm_sub_sub_le h0 (twistField (S.spacing 0) V lam) A'
+    have h3 := norm_movedForm_sub_sub_le_of_le_one_div_32 h0 (twistField (S.spacing 0) V lam) A'
       (small (h2.trans (by linarith))) (small (h1.trans (by linarith)))
     set Z := twistField (S.spacing 0) V lam b.1 b.2
     set M := movedForm (S.spacing 0) (twistField (S.spacing 0) V lam) A' b.1 b.2

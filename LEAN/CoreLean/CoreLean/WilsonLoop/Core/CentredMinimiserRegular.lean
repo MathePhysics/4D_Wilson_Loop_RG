@@ -99,7 +99,8 @@ theorem IsRegularCentre.exists_eq_averages_of_centredMinimiser_eq {r : ℝ} (hr 
 /-- **A minimiser in the axial gauge is as regular as its plaquettes are small** (Core,
 `lem:two-minimisers`(i), `prop:regular-averages`(ii), `thm:minimiser`(i)): let a gauge field `F` be
 on `W` the minimiser in the axial gauge for regular data `V`, with `|F(∂p) - 1| ≤ α (a₀/a_i)²` for
-the plaquettes `p` in `W ∩ Ω_i`, where `2L²α ≤ a^v_1`.  Then `F ∈ 𝔘_W(2L²B₃α)`.  For the averages of
+the plaquettes `p` in `W ∩ Ω_i` for `i ≤ n`. Suppose `Ω_{n+1} = ∅`, `0 ≤ α`, `L²α ≤ c₂` and
+`2L²α ≤ a^v_1`. Then `F ∈ 𝔘_W(2L²B₃α)`. For the averages of
 `F` are regular with `2L²α` (`DomainSeq.isRegularData_averages_of_mem_Ω`), and `F` is the minimiser
 in the axial gauge for them. -/
 theorem MinimiserUniquenessHyp.restrict_mem_regularFields_of_plaqDev_le {r : ℝ}

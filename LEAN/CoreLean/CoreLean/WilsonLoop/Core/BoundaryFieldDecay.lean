@@ -427,8 +427,8 @@ private theorem dB_layerInitialCenter (hR : 12 * C.L ≤ R) (c : LBond D.toSeqDo
   rw [dB, (layerInitialCenter_val _ hRM c).trans (D.initialFine_eq_cast_levelEmbedding c)]
   exact D.toSeqDom.dF_comm _ _
 
-/-- Size of the constraint data on the rows used by the field, in its frame
-(Core, `prop:parameter-field`(iii)). -/
+/-- The `retainedTripleSetLayerNorm` of the rows of `Z_Σ` for the constraint data rotated
+into the frame `F` (Core, `prop:parameter-field`(iii)). -/
 def cubeRowNorm (D : DomainSeq C.toScales e he R)
     (E : ParameterFamilies D.toSeqDom hG C.eM n κ) (A₀ : Finset (C.pi n hn).Idx)
     (s : (C.pi n hn).Idx → ℂ) (F : PairFrame N C.size)

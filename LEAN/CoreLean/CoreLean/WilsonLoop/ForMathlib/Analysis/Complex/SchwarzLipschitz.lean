@@ -26,7 +26,7 @@ variable {E E' F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddC
 /-- **Lipschitz bound in the first variable.** If `f` is holomorphic, bounded by `B` and vanishes
 for `y = b`, then `x ↦ f (x, y)` is Lipschitz on the smaller closed ball with constant
 `B / (r * s) * ‖y - b‖`. -/
-theorem norm_sub_le_mul_norm_sub_snd_mul_norm_sub_fst
+theorem lipschitz_fst_of_eq_zero_snd
     {f : E × E' → F} {a : E} {b : E'} {R r s B : ℝ}
     (hr : 0 < r) (hf : DifferentiableOn ℂ f (ball a (R + r) ×ˢ ball b s))
     (hB : ∀ w ∈ ball a (R + r) ×ˢ ball b s, ‖f w‖ ≤ B)

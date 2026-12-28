@@ -124,7 +124,7 @@ theorem norm_psi_sub_psi_sub_sub_le (hX : ‖X‖ ≤ 1 / 8) (hY : ‖Y‖ ≤ 1
     have := norm_sub_le (psi w.1 w.2) w.1
     simp only [Φ]
     linarith
-  have k₁ := Complex.norm_sub_le_mul_norm_sub_snd_mul_norm_sub_fst
+  have k₁ := Complex.lipschitz_fst_of_eq_zero_snd
     (f := Φ) (a := 0) (b := 0) (R := 1 / 8) (r := 1 / 8) (s := 1 / 4) (B := 2)
     (by norm_num) (by rwa [← hr]) (by rwa [← hr])
     (fun Z hZ ↦ by
@@ -132,7 +132,7 @@ theorem norm_psi_sub_psi_sub_sub_le (hX : ‖X‖ ≤ 1 / 8) (hY : ‖Y‖ ≤ 1
       simp [Φ, psi_zero_right hZ])
     (mem_closedBall_zero_iff.2 hX) (mem_closedBall_zero_iff.2 hX')
     (mem_ball_zero_iff.2 (hY'.trans_lt (by norm_num)))
-  have k₂ := Complex.norm_sub_le_mul_norm_sub_snd_mul_norm_sub_fst
+  have k₂ := Complex.lipschitz_fst_of_eq_zero_snd
     (f := Φ ∘ Prod.swap) (a := 0) (b := 0) (R := 1 / 8)
     (r := 1 / 8) (s := 1 / 4) (B := 2) (by norm_num)
     (by

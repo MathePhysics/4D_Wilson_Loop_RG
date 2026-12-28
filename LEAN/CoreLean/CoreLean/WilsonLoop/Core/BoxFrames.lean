@@ -182,7 +182,7 @@ theorem gauge_frameForm (hG : G.LieInput) (h : IsBoxFrame S G n β t Λ U v A)
   have two {X X' : Form1 N S.size} {η η' : ℝ} (hX : S.spacing n * ‖X b.1 b.2‖ ≤ η)
       (hX' : S.spacing n * ‖X' b.1 b.2‖ ≤ η') (hη : η ≤ 1 / 256) (hη' : η' ≤ 1 / 256) :
       S.spacing n * ‖movedForm (S.spacing 0) X X' b.1 b.2‖ ≤ 2 * (η + η') := by
-    have k₁ := norm_movedForm_sub_sub_le h₀ X X' (μ := b.1) (x := b.2)
+    have k₁ := norm_movedForm_sub_sub_le_of_le_one_div_32 h₀ X X' (μ := b.1) (x := b.2)
       ((small hX).trans (by linarith)) ((small hX').trans (by linarith))
     have k₂ : ‖movedForm (S.spacing 0) X X' b.1 b.2‖ ≤
         ‖movedForm (S.spacing 0) X X' b.1 b.2 - X' b.1 b.2 - X b.1 b.2‖ + ‖X' b.1 b.2‖ +

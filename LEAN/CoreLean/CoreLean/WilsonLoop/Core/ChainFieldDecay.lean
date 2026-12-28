@@ -19,8 +19,9 @@ in the norms of `eq:unit-norms`.  This is the first step of the proof of `lem:ke
 sequence, for all three fields.
 
 The Core uses this bound in `lem:kept-anchors`(i) for the sources `eq:chain-sources` of the
-chain far from `𝒵`. It will be used also for the data of the links of the body on their outer
-bonds, in the number `ω'_T` of `prop:lumped-real`.
+chain far from `𝒵`. The estimate is not yet used by
+`MinimiserConstants.exists_bondDeviation_outerData_le` for the data of the links of the body
+on their outer bonds, in the number `ω'_T` of `prop:lumped-real`.
 
 ## The rate
 

@@ -12,7 +12,7 @@ The proof of `prop:box-general`(iii) of the Core (`Continuum Limit Drafts/BALABA
 `thm:background-field` "on the support `Λ_X` and at this base", the trivial configuration, and gets
 a gauge transformation with values in the group.  This file has the first fact for every sequence of
 domains and every support; the second is `DomainSeq.exists_moveGauge_one_mem`
-(`Core/MoveGaugeBound.lean`).
+(`Core/MoveGaugeBlock.lean`).
 
 ## Main statements
 

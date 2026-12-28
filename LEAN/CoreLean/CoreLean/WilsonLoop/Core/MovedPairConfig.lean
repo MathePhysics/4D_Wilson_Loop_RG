@@ -87,7 +87,7 @@ theorem movedForm_apply (a : ℝ) (A A' : Form1 N n) (μ : Fin 4) (x : Site n) :
 
 /-- **The quadratic error in the form of a product** (Core, `eq:product-lipschitz` at
 `(0, 0)`), with the radius `1/8` and the constant `64` of `lem:product`. -/
-theorem norm_movedForm_sub_sub_le_sharp {a : ℝ} (ha : 0 < a) (A A' : Form1 N n)
+theorem norm_movedForm_sub_sub_le {a : ℝ} (ha : 0 < a) (A A' : Form1 N n)
     {μ : Fin 4} {x : Site n} (hA : a * ‖A μ x‖ ≤ 1 / 8) (hA' : a * ‖A' μ x‖ ≤ 1 / 8) :
     ‖movedForm a A A' μ x - A' μ x - A μ x‖ ≤ 64 * a * ‖A' μ x‖ * ‖A μ x‖ := by
   have h₀ : a * ‖(0 : Mat)‖ ≤ 1 / 8 := by simp
@@ -97,11 +97,11 @@ theorem norm_movedForm_sub_sub_le_sharp {a : ℝ} (ha : 0 < a) (A A' : Form1 N n
     norm_zero, zero_mul, add_zero] using h
 
 /-- **`lem:product` for the form of the product**: `‖𝔷' - A' - 𝐀‖ ≤ 256 a ‖A'‖‖𝐀‖` at a bond
-where `a‖𝐀‖, a‖A'‖ ≤ 1/32` (`norm_movedForm_sub_sub_le_sharp`, `eq:product-lipschitz`). -/
-theorem norm_movedForm_sub_sub_le {a : ℝ} (ha : 0 < a) (A A' : Form1 N n) {μ : Fin 4} {x : Site n}
-    (hA : a * ‖A μ x‖ ≤ 1 / 32) (hA' : a * ‖A' μ x‖ ≤ 1 / 32) :
+where `a‖𝐀‖, a‖A'‖ ≤ 1/32` (`norm_movedForm_sub_sub_le`, `eq:product-lipschitz`). -/
+theorem norm_movedForm_sub_sub_le_of_le_one_div_32 {a : ℝ} (ha : 0 < a) (A A' : Form1 N n)
+    {μ : Fin 4} {x : Site n} (hA : a * ‖A μ x‖ ≤ 1 / 32) (hA' : a * ‖A' μ x‖ ≤ 1 / 32) :
     ‖movedForm a A A' μ x - A' μ x - A μ x‖ ≤ 256 * a * ‖A' μ x‖ * ‖A μ x‖ := by
-  refine (norm_movedForm_sub_sub_le_sharp ha A A' (hA.trans (by norm_num))
+  refine (norm_movedForm_sub_sub_le ha A A' (hA.trans (by norm_num))
     (hA'.trans (by norm_num))).trans ?_
   gcongr
   norm_num
@@ -273,7 +273,7 @@ theorem spacing_mul_norm_movedForm_le (hq : IsPairSpaceConfigRep C G Br j α₀ 
   have hA₀ : C.spacing 0 * ‖A b.1 b.2‖ ≤ 1 / 32 := by
     have := mul_le_mul_of_nonneg_right (C.spacing_monotone j.zero_le) (norm_nonneg (A b.1 b.2))
     linarith
-  have h := norm_movedForm_sub_sub_le (C.spacing_pos 0) A A' hA₀
+  have h := norm_movedForm_sub_sub_le_of_le_one_div_32 (C.spacing_pos 0) A A' hA₀
     (hq.spacing_zero_mul_norm_le hα₁ hb)
   refine SpaceStability.moved_field (C.spacing_pos 0) (C.spacing_monotone j.zero_le) (norm_nonneg _)
     (norm_nonneg _) hz hAb hρ₀ (by linarith) ?_

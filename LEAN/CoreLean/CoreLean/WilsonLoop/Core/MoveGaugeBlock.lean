@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.EvalPairAgree
+public import CoreLean.WilsonLoop.Core.LocalisedSetting
 public import CoreLean.WilsonLoop.Core.MoveGaugeBound
 
 /-!
@@ -18,6 +18,8 @@ small, whatever `U` and `A` are elsewhere.  The bound of `g` on one block is
 * `CoreLean.RetainedVariational.exists_principalAdmissibleTransformation_mem`,
   `CoreLean.WilsonLoop.DomainSeq.exists_moveGauge_mem_of_mem_sites`: the values on one block, on
   upstream's lattice and on ours.
+* `DomainSeq.exists_moveGauge_mem` and `DomainSeq.exists_moveGauge_one_mem` give the
+  global result with a collar and its specialisation to the trivial field.
 
 ## Implementation notes
 
@@ -79,7 +81,6 @@ theorem exists_principalAdmissibleTransformation_mem (G : GaugeGroup N) (hGc : I
     if S.ef z ∈ S.Δy p.val ∧ S.ef (z + unit _ μ) ∈ S.Δy p.val then U μ z else 1 with hU'_def
   set A' : Form1 N (SequenceAverages.N0 S) := fun μ z ↦
     if S.ef z ∈ S.Δy p.val ∧ S.ef (z + unit _ μ) ∈ S.Δy p.val then A μ z else 0 with hA'_def
-  have hUU' : EqOnBondsOf (S.ef ⁻¹' S.Δy p.val) U' U := fun μ z hz ↦ ite_eq_left hz
   have hU' : IsGField G U' := fun μ z ↦ by
     rw [hU'_def]
     beta_reduce
@@ -101,12 +102,22 @@ theorem exists_principalAdmissibleTransformation_mem (G : GaugeGroup N) (hGc : I
         by simp⟩) fun μ z hz _ ↦ ?_).1
     · rw [smul_zero, moveC_zero] at key
       exact key
-    · rcases eq_or_ne q p with rfl | hq
-      · rw [plaq_congr_of_plaqIn hUU' hz]
+    · let X := (S.ef ⁻¹' S.Δy q.val).toFinset
+      have hx : plaqCorners z μ ν ⊆ X := by
+        simpa only [plaqCorners_subset_iff, X, Set.mem_toFinset, PlaqIn] using hz
+      have heq : EqOnBondsIn X U' (if q = p then U else oneC) := by
+        intro b hb
+        have hb' := mem_bondsIn.1 hb
+        simp only [X, Set.mem_toFinset, Set.mem_preimage] at hb'
+        split_ifs with hq
+        · subst q
+          exact ite_eq_left hb'
+        · exact ite_eq_right fun h ↦ hne hq hb'.1 h.1
+      rw [plaq_congr_of_bondsIn heq hx]
+      split_ifs with hq
+      · subst q
         exact hP μ ν z hμν hz
-      · have hone : EqOnBondsOf (S.ef ⁻¹' S.Δy q.val) U' oneC := fun κ w hw ↦
-          ite_eq_right fun h ↦ hne hq hw.1 h.1
-        rw [plaq_congr_of_plaqIn hone hz, plaq_oneC, Units.val_one, sub_self,
+      · rw [plaq_oneC, Units.val_one, sub_self,
           show hs (0 : Matrix (Fin N) (Fin N) ℂ) = 0 by simp [hs, hs2, ntr]]
         positivity
     · rw [hA'_def]
@@ -118,7 +129,7 @@ theorem exists_principalAdmissibleTransformation_mem (G : GaugeGroup N) (hGc : I
   have hx' := hG S .mean U' A' hSize hU' hA'
     (fun q ↦ admissiblePair_groupChart_mono S q _ _ (min_le_left _ _) (hchart q)) x
   rw [principalAdmissibleTransformation_move_congr_on_determining_block S .mean p (hSize p)
-    (U₀' := U') (A' := A') (fun μ z h₁ h₂ ↦ (hUU' μ z ⟨h₁, h₂⟩).symm)
+    (U₀' := U') (A' := A') (fun μ z h₁ h₂ ↦ (ite_eq_left ⟨h₁, h₂⟩).symm)
       (fun μ z h₁ h₂ ↦ (ite_eq_left ⟨h₁, h₂⟩).symm) x hx,
     principalAdmissibleTransformation_eq_series_on_block S .mean _ _ p (hSize p)
       ((min_le_right _ _).trans_lt one_half_lt_one) (hchart p) x hx]
@@ -168,5 +179,50 @@ theorem exists_moveGauge_mem_of_mem_sites (G : GaugeGroup N) [CompactSpace G.car
     rw [← GField.toConfig_cast]
     exact GField.isGField_toConfig _
   · exact ⟨1, one_pos, fun {S} hS ↦ absurd S.three_le_L (by omega)⟩
+
+/-- **The gauge transformation of a real gauged move has values in `G`** (Core, `def:gauged-move`,
+`lem:gauged-bound`): there is `ρ > 0`, depending on `G` and `L` only, such that for a set `W`
+with a collar, a gauge field `U` whose plaquettes in `W ∩ Ω_i` are at most `α (a₀/a_i)²`, `α ≤ ρ`,
+and a form `A` with values in `𝔤` and `a_j |A(b)| ≤ ρ` at the sites of the scale `a_j`, the gauge
+transformation `g` of `𝒢(A; U) = (e^{ia₀A}U)^g` has values in `G`.
+
+Apply `exists_moveGauge_mem_of_mem_sites` on the determining block of each site. The collar
+places the positive plaquettes of each block in the support. -/
+theorem exists_moveGauge_mem (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) :
+    ∃ ρ : ℝ, 0 < ρ ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+      [NeZero R] {D : DomainSeq S e he R}, 2 * S.L ≤ R * S.L ^ e →
+      ∀ {W : Finset (Site S.size)}, D.HasCollar W → ∀ {U : GField G S.size} {α : ℝ}, 0 ≤ α →
+      α ≤ ρ → D.PlaqDevLE W α U →
+      ∀ {A : Form1 N S.size}, (∀ μ x, A μ x ∈ G.lie) →
+      (∀ μ x, D.spacingAt x * ‖A μ x‖ ≤ ρ) →
+      ∀ x, D.moveGauge A U.toConfig x ∈ G.carrier := by
+  obtain ⟨ρ, hρ, H⟩ := exists_moveGauge_mem_of_mem_sites G L
+  refine ⟨ρ, hρ, ?_⟩
+  intro S hS e he R _ D _ W hW U α hα hαρ hU A hA hAn x
+  let p := determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0)
+  obtain ⟨hs, hx⟩ := D.sc_eq_and_mem_sites_of_ef_mem_Δy p
+    (mem_determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0))
+  refine H hS D U A α hα hαρ _ p.2.1 _ x hx hs
+    (hW.plaqDev_le p.2.1 (hU _ p.2.1) hx hs) fun b hb ↦ ⟨hA _ _, ?_⟩
+  have hz := (D.ef_mem_Δy_iff p (x := b.2)).2 (mem_bondsIn.1 hb).1
+  rw [← (D.sc_eq_and_mem_sites_of_ef_mem_Δy p hz).1]
+  exact hAn b.1 b.2
+
+/-- **The gauge transformation of a real move of the trivial field takes its values in `G`** (Core,
+`lem:admissible-explicit`, `eq:gauged-move`): there is a number `ρ > 0`, depending on `G` and `L`
+only, such that this holds for the forms `A` with values in `𝔤` with `a(x)|A(x)| ≤ ρ`, `a(x)` the
+spacing of the block of `x`.  It is `exists_moveGauge_mem` at the base `1`. -/
+theorem exists_moveGauge_one_mem [CompactSpace G.carrier] (hG : G.LieInput) (L : ℕ) :
+    ∃ ρ : ℝ, 0 < ρ ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+      (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e →
+      ∀ (A : Form1 N S.size), (∀ μ x, A μ x ∈ G.lie) →
+      (∀ μ x, D.spacingAt x * ‖A μ x‖ ≤ ρ) →
+      ∀ x, D.moveGauge A 1 x ∈ G.carrier := by
+  obtain ⟨ρ, hρ, H⟩ := exists_moveGauge_mem G L
+  refine ⟨ρ, hρ, fun {S} hS {e he R _} D hRM A hA hAn x ↦ ?_⟩
+  rw [← GField.toConfig_one (G := G)]
+  exact H hS hRM D.hasCollar_univ (U := 1) le_rfl hρ.le
+    ((restrict_mem_regularFields_iff (1 : GField G S.size)).1
+      (one_mem_regularFields (hG := hG) le_rfl)).1 hA hAn x
 
 end CoreLean.WilsonLoop.DomainSeq

@@ -88,7 +88,7 @@ theorem unitNorm_movedForm_le_five_mul
   have hA := h.unitNorm_le x hx
   have n₁ := unitNorm_nonneg (U := (V.extend 1).toConfig) (c := y) (x := x) ha
   have n₂ := unitNorm_nonneg (U := (V.extend 1).toConfig) (c := A) (x := x) ha
-  refine (unitNorm_movedForm_le_sharp (s := 1 / 16) (a := 𝔖.D.spacingAt x)
+  refine (unitNorm_movedForm_le_one_add_mul (s := 1 / 16) (a := 𝔖.D.spacingAt x)
     (V.extend 1).isGField_toConfig (S.spacing_monotone (Nat.zero_le _)) (by norm_num) (by linarith)
       (by linarith)).trans ?_
   linarith

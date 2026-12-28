@@ -20,8 +20,8 @@ collar `𝖪` of `𝖸`, the block centre of each corner has a weighted distance
 
 This file gives the Core's level set argument on the torus and the comparison
 (`lem:two-minimisers`(ii)) for a given lower bound on the distance. For a block of operations,
-`DomainSeq.le_siteDist_joinSeq` in `Core/JoinPlaquettesBlock.lean` supplies the bound directly
-on the lattice. Only the sites where a path leaves the interior need to lie in the top layer.
+`DomainSeq.le_siteDist_joinSeq_of_collarIn` in `Core/JoinPlaquettesBlock.lean` supplies the bound
+on the lattice. Only sites where a path leaves the interior need to lie in the top layer.
 
 ## Main statements
 
@@ -30,6 +30,8 @@ on the lattice. Only the sites where a path leaves the interior need to lie in t
   `Ω_{i₀+1}` and whose level set `{φ = r}` lies in `Ω_{i₀}`, has a weighted length of at least
   `RM max {|j - i₀| - 1, 0} + (r - r₀)/a_{i₀}` (Core, the proof of `lem:join-plaquettes`, "The
   comparison", with `φ` the distance to the complement of `𝖸`).
+* `DomainSeq.layers_add_collar_le_siteDist_of_band` gives the corresponding lower bound on
+  the lattice when a band around the level surface lies in `Ω_{i₀}`.
 * `Scales.infDist_toTorus_le`: a point of the cell of a fine site `x` is within `|x - y|_∞ a₀` of
   the cells of a set containing `y`.
 * `MinimiserConstants.TwoMinimisersComparison.joinPlaquettes_of_le_siteDist`: `eq:join-plaquettes`

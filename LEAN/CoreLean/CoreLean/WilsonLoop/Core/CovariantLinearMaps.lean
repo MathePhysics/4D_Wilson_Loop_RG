@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.HolderNorm
+public import CoreLean.SequenceOperators
 public import CoreLean.WilsonLoop.Core.DivergenceForm
 
 /-!
@@ -9,7 +10,13 @@ public import CoreLean.WilsonLoop.Core.DivergenceForm
 ## Main definitions
 
 * `DfwLinearMap` and `gradULinearMap` give the forward difference and the gradient of a one-form.
-* `D1LinearMap` and `Ds2LinearMap` give the curl and the divergence of a two-form.
+* `D1LinearMap` and `Ds2LinearMap` give the curl of a one-form and the divergence of a two-form.
+
+## Main statement
+
+* `proj_comp_D0L` identifies the components of upstream's `SequenceOperators.D0L` with
+  `DfwLinearMap`. Upstream bundles `D0L` and `Ds1L` under `[NeZero n]`. See also
+  `SFBounds.DfwL` in `SFProjection` and `WalkLocal.DfwM` in `WalkUnitsS`.
 
 ## Implementation notes
 
@@ -40,6 +47,11 @@ def DfwLinearMap (μ : Fin 4) : Module.End ℂ (Form0 N n) where
 
 @[simp] theorem DfwLinearMap_apply (μ : Fin 4) (f : Form0 N n) :
     DfwLinearMap a U μ f = Dfw a U μ f := rfl
+
+/-- The component of upstream's covariant derivative on zero-forms is the forward difference
+(Core, `def:differences`(i), `eq:forward-difference`). -/
+theorem proj_comp_D0L [NeZero n] (μ : Fin 4) :
+    LinearMap.proj μ ∘ₗ SequenceOperators.D0L a U = DfwLinearMap a U μ := rfl
 
 /-- The covariant gradient of a one-form (Core, `def:current`), indexed by direction and
 component. -/

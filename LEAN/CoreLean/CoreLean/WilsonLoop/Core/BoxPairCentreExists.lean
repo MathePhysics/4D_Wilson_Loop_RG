@@ -117,6 +117,7 @@ theorem HasSupportMovedMinimiser.exists_isBoxPairCentre {r : ℝ} {hr : G.IsLogR
       (K.cubeTestParams hr hG C eMc heMc).IsMoveGaugeReal n hn Λ z := by
   obtain ⟨C', hC', c₁, hc₁, hlan⟩ := hS.exists_boxLandauProperty hL28 hK
   obtain ⟨ρ', hρ', hgauge⟩ := DomainSeq.exists_moveGauge_one_mem (N := N) hG L
+  simp only [DomainSeq.spacingAt_eq_vectorBlockSpacing] at hgauge
   obtain ⟨c₂, hc₂, hav⟩ := exists_fieldAverage_extend_eq_complexAverage (N := N) hr L
   have hC₀ : 0 < C' := zero_lt_one.trans_le hC'
   have hL₀ : (0 : ℝ) < L := by exact_mod_cast K.L_pos

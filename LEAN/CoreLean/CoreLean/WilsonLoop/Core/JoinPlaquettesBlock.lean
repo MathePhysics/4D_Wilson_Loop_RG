@@ -28,10 +28,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Mul
 * `Label.Formation.exists_blockStart_data` follows the history through the final block.
 * `Label.Formation.exists_join_region` gives data at the start of the block that agree with
   the new data on the common region, and locates its collar in the old top layer.
-* `DomainSeq.le_siteDist_joinSeq` bounds the weighted distance from the block centre of a
-  corner to the ends of the exceptional bonds.
-* `HistoryTests.MinimiserSetting.isCritical_restrict_backgroundField` gives criticality of the
-  restricted background for its averages on the smaller sequence.
+* `DomainSeq.le_siteDist_joinSeq_of_collarIn` bounds the weighted distance from the block
+  centre of a corner to the ends of the exceptional bonds for a collar at any order.
 * `MinimiserConstants.TwoMinimisersComparison.exists_joinPlaquettes_of_isMinimal` proves
   `eq:join-plaquettes` for arbitrary collar layer and width.
 * `MinimiserConstants.TwoMinimisersComparison.exists_joinPlaquettes` compares the two
@@ -40,8 +38,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Mul
 ## Implementation notes
 
 The distance estimate uses the level surface one spacing inside the collar and the
-separation of the joined sequence of block size `M_c`. The earlier top-layer estimate
-`le_siteDist_joinSeq` also applies when only an upper bound on the corner layers is known.
+separation of the joined sequence of block size `M_c`.
 Part (i) of `prop:history-regular` supplies regular data at both ends of the block.
 
 ## References
@@ -260,131 +257,22 @@ theorem le_siteDist_joinSeq_of_collarIn {Y : Finset (Site S.size)} {eMc M₁ d j
     exact (mem_joinSeq_Ω_iff_of_distGE hik (hw.mono (by omega) Subset.rfl Subset.rfl) i₀).2
       (mem_sdiff.1 (hcol w hwY (mem_siteNbhd.2 ⟨z, hz, by rw [dinf_comm]; omega⟩))).1
 
-/-- In the sequence joined at the top layer `n`, the weighted distance from the block centre
-of a corner `x` below or in layer `j + 1` and outside the collar to a bond end `y` near the
-boundary is at least `27 L^{eMc} max{n - j - 2, 0} + d/2` (Core, "The comparison" in the
-proof of `lem:join-plaquettes`). -/
-theorem le_siteDist_joinSeq {Y : Finset (Site S.size)} {eMc M₁ d j : ℕ}
-    {hc : eMc + 1 ≤ S.mT} {hle : eMc + 1 ≤ e}
-    {hR : 27 * S.L ^ (eMc + 1) ≤ R * S.L ^ e} {hn : 1 ≤ n}
-    {hK : D.JoinCollar (eMc + 1) M₁ Y n} (hnk : n ≤ S.k) (htop : D.Ω (n + 1) = ∅)
-    (hcol : D.CollarIn Y n (d * S.L ^ n))
-    (hd : 2 * (minimalDepth S (eMc + 1) M₁ n + 2 * S.L ^ n) ≤ d * S.L ^ n)
-    {x y : Site S.size} (hx : DistGE (d * S.L ^ n) Yᶜ {x}) (hj : D.toDomSeq.sc x ≤ j + 1)
-    (hy : y ∈ siteNbhd Yᶜ (minimalDepth S (eMc + 1) M₁ n + S.L ^ n)) :
-    27 * (S.L : ℝ) ^ eMc * ((n - j - 2 : ℕ) : ℝ) + d / 2 ≤
-      (D.joinSeq (eMc + 1) M₁ Y n hc hle hR hn hK).siteDist
-        (SmallFieldBlocks.bc (D.joinSeq (eMc + 1) M₁ Y n hc hle hR hn hK).toDomSeq x) y := by
-  let J := D.joinSeq (eMc + 1) M₁ Y n hc hle hR hn hK
-  let t := minimalDepth S (eMc + 1) M₁ n
-  let A := (siteNbhd Yᶜ (t + S.L ^ n))ᶜ
-  have hp := pow_pos S.L_pos n
-  change 2 * (t + 2 * S.L ^ n) ≤ d * S.L ^ n at hd
-  -- A path from the block centre to y exits A through the top layer of J.
-  have htopJ : J.Ω (n + 1) = ∅ := subset_empty.1 ((joinSeq_Ω_subset _).trans htop.le)
-  have hsc : J.toDomSeq.sc x ≤ D.toDomSeq.sc x :=
-    (D.toDomSeq.mem_iff x _).1 ((D.mem_toDomSeq_Ω).2
-      (joinSeq_Ω_subset _ (J.mem_toDomSeq_Ω.1 (J.toDomSeq.mem_sc x))))
-  let b := SmallFieldBlocks.bc J.toDomSeq x
-  have hb : dinf x b < S.L ^ n :=
-    (SmallFieldBlocks.dinf_bc_lt (S := J.toDomSeq) x).trans_le
-      (Nat.pow_le_pow_right S.L_pos (J.le_of_mem_Ω htopJ (J.toDomSeq.mem_sc x)))
-  have hfar (z) (hz : z ∈ siteNbhd Yᶜ (t + S.L ^ n)) :
-      d * S.L ^ n ≤ 2 * dinf b z := by
-    obtain ⟨w, hw, hzw⟩ := mem_siteNbhd.1 hz
-    have := hx.symm x (mem_singleton_self x) w hw
-    have := dinf_triangle x b w
-    have := dinf_triangle b z w
-    omega
-  have hbA : b ∈ A := mem_compl.2 fun h ↦ by
-    have := hfar b h
-    rw [dinf_self] at this
-    omega
-  -- The first site outside A is still at least t cells from the complement of Y.
-  have hA (u) (hu : u ∈ A) (v) (hv : v ∉ A) (huv : dinf u v ≤ 1) : v ∈ J.Ω n := by
-    have hv' := notMem_compl.1 hv
-    have hsep : DistGE t Yᶜ {v} := by
-      intro w hw v' hv'
-      rw [mem_singleton] at hv'
-      subst v'
-      by_contra! h
-      have := dinf_triangle u v w
-      rw [dinf_comm w v] at h
-      exact mem_compl.1 hu (mem_siteNbhd.2 ⟨w, hw, by omega⟩)
-    have hvY : v ∈ Y := by
-      by_contra h
-      exact mem_compl.1 hu (mem_siteNbhd.2 ⟨v, mem_compl.2 h, by omega⟩)
-    exact (mem_joinSeq_Ω_iff_of_distGE hnk hsep n).2
-      (mem_sdiff.1 (hcol v hvY (siteNbhd_mono Subset.rfl (by omega) hv'))).1
-  rw [add_comm]
-  refine le_trans ?_ (J.dinf_div_pow_add_le_siteDist (j := J.toDomSeq.sc x)
-    hnk htopJ hA hbA (fun h ↦ mem_compl.1 h hy) (J.bc_notMem_Ω_sc_succ x))
-  refine add_le_add ?_ ?_
-  · rw [le_div_iff₀ (pow_pos (by exact_mod_cast S.L_pos) _), div_mul_eq_mul_div,
-      div_le_iff₀ (by norm_num), mul_comm _ (2 : ℝ)]
-    exact_mod_cast hfar y hy
-  · have hL : (1 : ℝ) < S.L := by exact_mod_cast S.one_lt_L
-    push_cast
-    rw [← mul_assoc, pow_succ, ← mul_assoc 27, mul_left_comm (1 - _), sub_mul, one_mul,
-      inv_mul_cancel₀ (by linarith : (S.L : ℝ) ≠ 0)]
-    have hL' : (1 : ℝ) ≤ S.L - 1 := by
-      have : (2 : ℝ) ≤ S.L := by exact_mod_cast S.one_lt_L
-      linarith
-    have hle' : n - j - 2 ≤ n - J.toDomSeq.sc x - 1 := by omega
-    exact mul_le_mul (le_mul_of_one_le_right (by positivity) hL')
-      (Nat.cast_le.2 hle') (by positivity) (by positivity)
-
 end DomainSeq
 
 variable [CompactSpace G.carrier] [NeZero N] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {L eMc : ℕ} {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
   {Q : LocalisedBackgroundConstants}
 
-/-- The collar of one cube of `𝗋_n` accommodates the minimal sequence of block size
-`L M_c` and two spacings, twice over (`lem:join-plaquettes`). -/
-theorem CubeSystem.join_depth_le (hL : 28 ≤ C.L) (he : eMc + 2 ≤ C.eM)
-    {M₁ : ℕ} (hM₁ : M₁ ≤ C.L ^ (eMc + 1)) (n : ℕ) :
-    2 * (minimalDepth C.toScales (eMc + 1) M₁ n + 2 * C.L ^ n) ≤ C.M * C.R n * C.L ^ n := by
-  have h : 12 * C.L ^ (eMc + 1) ≤ C.M * C.R n :=
-    calc
-      _ ≤ C.L * C.L ^ (eMc + 1) := Nat.mul_le_mul_right _ (by omega)
-      _ = C.L ^ (eMc + 2) := (pow_succ' _ _).symm
-      _ ≤ C.M := Nat.pow_le_pow_right C.L_pos he
-      _ ≤ _ := Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)
-  have hd := minimalDepth_le_four_mul (S := C.toScales) (by omega) hM₁ n
-  have h₁ := Nat.mul_le_mul_right (C.L ^ n) h
-  have h₂ := Nat.le_mul_of_pos_left (C.L ^ n) (pow_pos C.L_pos (eMc + 1))
-  rw [mul_assoc] at hd h₁
-  omega
-
-/-- The restriction of the background to `W` is critical for its averages on the layers
-of the smaller sequence `J` (Core, `lem:join-plaquettes`, "The two configurations",
-`thm:minimiser`(i), `prop:comparison`(i)). -/
-theorem HistoryTests.MinimiserSetting.isCritical_restrict_backgroundField {H : HistoryTests C G}
-    (hS : H.MinimiserSetting K hr hG eMc) (hn : 1 ≤ n) {ε : ℝ} (hε : 0 ≤ ε) (ha : ε ≤ K.a₁v)
-    {V : Data G C.toScales} (hV : IsRegularData H.cubeTest.hr ℓ.toDomainSeq ℓ.supportPlus V ε)
-    {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R] {J : DomainSeq C.toScales e he R}
-    (hJ : K.Fits J) (hΩ : ∀ i, J.Ω i ⊆ ℓ.Ω i) {W : Finset (Site C.size)}
-    (hW : J.HasCollar W) (hs : W ⊆ ℓ.supportPlus) :
-    IsCritical hr J W hG K.a₀v (Data.averages hr (ℓ.backgroundField H.cubeTest H.𝔱 V))
-      (SupportField.restrict W (ℓ.backgroundField H.cubeTest H.𝔱 V)) := by
-  refine IsCritical.restrict_averages_of_Ω_subset (D := ℓ.toDomainSeq) (V := V)
-    hΩ C.two_mul_L_le_mul_pow_eM hJ.two_mul_L_le ℓ.hasCollar_supportPlus hW hs ?_
-  rw [Label.backgroundField, SupportField.restrict_extend]
-  have hcrit := ℓ.isCritical_background (by omega) _ H.𝔱
-    (hS.minimiserHyp_supportPlus ℓ).toMinimiserUniquenessHyp hε (ha.trans_eq hS.a₁v_eq.symm) hV
-  rw [hS.cubeTest_eq] at hcrit ⊢
-  exact hcrit
-
 /-- The discrete collar has room for the minimal sequence and a half-width of
 weighted length, even after rounding down to sites (Core, `lem:join-plaquettes`). -/
-theorem join_collar_bounds {S : Scales} (hL : 11 ≤ S.L) {M₁ : ℕ}
+private theorem join_collar_bounds {S : Scales} (hL : 11 ≤ S.L) {M₁ : ℕ}
     (hM : M₁ ≤ S.L ^ eMc) {Dc : ℝ} (hd : 31 * (S.L : ℝ) ^ eMc + 2 ≤ Dc) (i : ℕ) :
-    let d := ⌊Dc * (S.L : ℝ) ^ i⌋₊
-    let t := minimalDepth S eMc M₁ i
-    t + 27 * S.L ^ eMc * S.L ^ i + 1 ≤ d ∧ 2 * (t + 2 * S.L ^ i) ≤ d ∧
-      Dc / 2 ≤ (↑(d - S.L ^ i) - ↑(t + S.L ^ i)) / (S.L : ℝ) ^ i := by
-  intro d t
+    minimalDepth S eMc M₁ i + 27 * S.L ^ eMc * S.L ^ i + 1 ≤ ⌊Dc * (S.L : ℝ) ^ i⌋₊ ∧
+      2 * (minimalDepth S eMc M₁ i + 2 * S.L ^ i) ≤ ⌊Dc * (S.L : ℝ) ^ i⌋₊ ∧
+      Dc / 2 ≤ (↑(⌊Dc * (S.L : ℝ) ^ i⌋₊ - S.L ^ i) - ↑(minimalDepth S eMc M₁ i + S.L ^ i)) /
+        (S.L : ℝ) ^ i := by
+  set d := ⌊Dc * (S.L : ℝ) ^ i⌋₊
+  set t := minimalDepth S eMc M₁ i
   have hp := pow_pos S.L_pos i
   have hm := Nat.le_mul_of_pos_left (S.L ^ i) (pow_pos S.L_pos eMc)
   have ht : t ≤ 4 * S.L ^ eMc * S.L ^ i := minimalDepth_le_four_mul hL hM i
@@ -403,10 +291,15 @@ theorem join_collar_bounds {S : Scales} (hL : 11 ≤ S.L) {M₁ : ℕ}
   linarith
 
 /-- **Joining two axial minimisers** (Core, `lem:join-plaquettes`, `eq:join-plaquettes`).
-The first field has the plaquette bound `α` on the domains, the second has regular data.
-The collar may be at any order `i₀`, with real width `Dc` in units of `a_{i₀}`.
-We take the integer part only when testing site distances. The threshold `cs` also accounts
-for the independently chosen straight-extension constant in the comparison theorem. -/
+For `σ = α + B₃ε`, the scaled plaquette deviation of the second minimiser is at most that of
+the first plus `C₃₅ exp(-δ₂ Dc / 4) L^{-16 max{|i₀ - j| - 2, 0}} σ`, with `C₃₅ = 20 C_c C_s`.
+The first field has plaquette bound `α`, the second has regular data with constant `ε`.
+Only `D` needs separation at least `27`. The sequence `D'` needs no separation of its own.
+
+The collar can be at any order `i₀` with real width `Dc` in units of `a_{i₀}`. We round down
+only to test site distances. The threshold `cs` for `σ` is the minimum of the straight-extension
+threshold and `4 B₃ a_∘ Q.Cs / Cs`, accounting for the independent choice of the extension
+constant `Cs` and the comparison constant `Q.Cs`. -/
 theorem MinimiserConstants.TwoMinimisersComparison.exists_joinPlaquettes_of_isMinimal
     (h : K.TwoMinimisersComparison hr hG eMc Kd Q) (hL : 11 ≤ L)
     (hrQ : 8 * Q.Cs * K.B₃ * Q.aCirc ≤ r)
