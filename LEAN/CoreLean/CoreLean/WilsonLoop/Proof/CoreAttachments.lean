@@ -1034,6 +1034,7 @@ theorem coreAttachments : True := by
   -- the explicit conditions for the twisted pairs (lem:membership-twist)
   have _ := @analyticAt_twistField.{0}
   have _ := @IsLayerPairRep.twistField_spec
+  have _ := @IsLayerPairRep.pow_mul_norm_gaugeDefect_le
   have _ := @IsLayerPairRep.twist
   have _ := @IsLayerPairRep.twist_of_forall_mem
   -- the transformation of a rotation at the anchors (prop:lumped-rotations(i))
@@ -1042,14 +1043,14 @@ theorem coreAttachments : True := by
   have _ := @Scales.expU_rotationTwist_apply_self
   have _ := @Scales.rotationTwist_eq_zero
   have _ := @Scales.expU_rotationTwist_mem
-  have _ := @Scales.analyticAt_expU_rotationTwist.{0}
+  have _ := @analyticAt_invExponent_of_analyticAt.{0, 0}
+  have _ := @Scales.analyticAt_rotationTwist_of_analyticAt.{0}
+  have _ := @Scales.analyticAt_expU_rotationTwist_of_analyticAt.{0}
   -- the transform of a pair by a rotation is a twisted pair (prop:lumped-rotations(ii))
   have _ := @IsLayerPairRep.exists_isRotationSetting
-  have _ := @IsRotationSetting.isConstructionPair
-  have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs
+  have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs_of_hasBaseCurrentConditions
   -- For a parent in the small set, lem:base-current(ii) supplies the base current.
-  have _ := @IsRotationSetting.isConstructionPair_of_scaled
-  have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs_of_scaled
+  have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs
   have _ := @IsRotationSetting.isReal_gauge
   trivial
 

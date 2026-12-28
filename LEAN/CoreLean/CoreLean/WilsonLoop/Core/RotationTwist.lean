@@ -23,7 +23,9 @@ function of `g`, and it has its values in `G` when `g` has.
 * `Scales.rotationTwist_eq_zero`: `λ_σ = 0` outside the sets `S_y`, so that `w = 1` there.
 * `Scales.rotationTwist_mem_lieC`, `Scales.expU_rotationTwist_mem`: the values in `𝔤^c`, and those
   of `w` in `G`.
-* `Scales.analyticAt_expU_rotationTwist`: `w` is a holomorphic function of `g`.
+* `Scales.analyticAt_rotationTwist_of_analyticAt` and
+  `Scales.analyticAt_expU_rotationTwist_of_analyticAt`
+  give holomorphy of `λ_σ` and `w` for holomorphic anchor matrices.
 * `Scales.hasTwistBoundsOn_rotationTwist`: `‖λ_σ‖ ≤ 2ν` and the differences are at most `2⁸ν` in
   the unit `a_m`.
 
@@ -155,6 +157,22 @@ theorem analyticAt_expU_rotationTwist
   simp only [expU_val]
   exact (NormedSpace.exp_analytic (𝕂 := ℂ) _).comp
     (analyticAt_rotationTwist hg hν h x).fun_const_smul
+
+/-- The interpolated form `λ_σ` is holomorphic when the anchor matrices `g_t(y)` are holomorphic
+(Core `prop:lumped-rotations`(i)). -/
+theorem analyticAt_rotationTwist_of_analyticAt
+    (hg : ∀ y ∈ 𝒜, AnalyticAt ℂ (fun t ↦ (g t y : Mat)) t₀) (hν : ν < 1)
+    (h : ∀ y ∈ 𝒜, AnchorBound (g t₀ y) ν) (x : Site S.size) :
+    AnalyticAt ℂ (fun t ↦ rotationTwist S m 𝒜 v (g t) x) t₀ :=
+  analyticAt_rotationTwist (fun y hy ↦ RelativeAverage.inv_analyticAt (hg y hy)) hν h x
+
+/-- The transformation `w` is holomorphic when the anchor matrices `g_t(y)` are holomorphic
+(Core `prop:lumped-rotations`(i)). -/
+theorem analyticAt_expU_rotationTwist_of_analyticAt
+    (hg : ∀ y ∈ 𝒜, AnalyticAt ℂ (fun t ↦ (g t y : Mat)) t₀) (hν : ν < 1)
+    (h : ∀ y ∈ 𝒜, AnchorBound (g t₀ y) ν) (x : Site S.size) :
+    AnalyticAt ℂ (fun t ↦ (expU (I • rotationTwist S m 𝒜 v (g t) x) : Mat)) t₀ :=
+  analyticAt_expU_rotationTwist (fun y hy ↦ RelativeAverage.inv_analyticAt (hg y hy)) hν h x
 
 end Holomorphic
 

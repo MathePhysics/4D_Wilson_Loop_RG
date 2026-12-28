@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BaseOfProduct
+public import CoreLean.WilsonLoop.Core.BaseCurrent
 public import CoreLean.WilsonLoop.Core.BoundaryGeometry
 public import CoreLean.WilsonLoop.Core.PointGauge
 public import CoreLean.WilsonLoop.Core.RotationTwist
@@ -27,16 +27,20 @@ which equals `g⁻¹` on `𝒜`, is a twisted pair of `𝔈_n(Y; θρ)` over `P`
 * `IsLayerPairRep.exists_isRotationSetting`: the gauges of (i) at the anchors of a region `X`, from
   the condition (E2) of the pair (`CubeSystem.exists_gauges_relicAnchors`).
 * `IsRotationSetting.isLayerPairRep`: the explicit conditions of `P^w` with the radii `θρ`.
-* `IsRotationSetting.isConstructionPair`: `P^w` is a twisted pair of `𝔈_n(Y; θρ)`.
+* `IsRotationSetting.isConstructionPair` and `IsRotationSetting.gauge_mem_scaledConstructionPairs`
+  give the twisted formation over `P` and membership of `P^w` in `𝔈_n(Y; θρ)`.
 * `IsRotationSetting.isReal_gauge`: `P^w` is real if `P` is real and `g` has its values in `G`.
+
+Two clauses of `prop:lumped-rotations`(ii) remain open here. The real point of `P^w` must agree
+with the real point of `P`, and `P^w` must lie in the domain of `𝖥_X`.
 
 ## Implementation notes
 
 * The gauges `v` of the sets `S_y` are data, since the pairs `P^w` along a family of pairs are
   formed with the same gauges (`prop:lumped-rotations`(iv)).
-* The condition (E4) of the current of the base of `P` with the radii `θρ` is a hypothesis: the
-  definition of the set asks it for the kind (iv), and `lem:base-current`(ii) gives it for the
-  others.
+* The witnesses of `mem_scaledConstructionPairs` fix the gauge field and the field of the move
+  of the parent. Its base current satisfies (E4) by `lem:base-current`(ii). The variants
+  ending in `_of_hasBaseCurrentConditions` take (E4) directly.
 * `ν` is at most a number of `GaugeGroup.IsExponentRadius`, which depends on `G`, so that the
   exponents of `g` lie in `𝔤^c`.
 * The set `𝒜` is any set of points of `T^{(n)}`; the Core's is `CubeSystem.relicAnchors`.
@@ -388,7 +392,8 @@ theorem twistField_spec (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r �
 the gauge field of `P`: `P` is a pair of the constructions of a kind other than (v), the current of
 its base satisfies (E4) with the radii `θρ`, `λ_σ` is an admitted twist, and `𝔄'` is the field of
 the move with `e^{ia₀𝔄'} = e^{ia₀𝐀}e^{ia₀𝔄}` (`isMoveFieldProduct_movedForm` for a small `𝔄`). -/
-theorem isConstructionPair (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r ν)
+theorem isConstructionPair_of_hasBaseCurrentConditions
+    (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r ν)
     (hL : 7 ≤ C.L ^ n) (hρ₁ : ∀ i ≤ n, R.ρ₁ i ≤ 1 / 64) (hρ₂ : R.ρ₂ n ≤ 1)
     {D : ℕ → Set (Finset (Site C.size))} {𝓚 : ConstructionClasses C G} {o : ℕ∞}
     {κ : ConstructionKind} {𝔄 𝔄' : Form1 N C.size}
@@ -416,7 +421,7 @@ theorem isConstructionPair (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g 
   rwa [e] at this
 
 /-- **`P^w` belongs to `𝔈_n(Y; θρ)`** (Core `prop:lumped-rotations`(ii)). -/
-theorem gauge_mem_scaledConstructionPairs
+theorem gauge_mem_scaledConstructionPairs_of_hasBaseCurrentConditions
     (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r ν)
     (hL : 7 ≤ C.L ^ n) (hρ₁ : ∀ i ≤ n, R.ρ₁ i ≤ 1 / 64) (hρ₂ : R.ρ₂ n ≤ 1)
     {D : ℕ → Set (Finset (Site C.size))} {𝓚 : ConstructionClasses C G} {o : ℕ∞}
@@ -428,7 +433,43 @@ theorem gauge_mem_scaledConstructionPairs
       (twistField (C.spacing 0) q.toConfig (C.rotationTwist n 𝒜 v g)) 𝔄 𝔄') :
     q.gauge (fun x ↦ expU (I • C.rotationTwist n 𝒜 v g x)) ∈
       scaledConstructionPairs P D R 𝓚 Ω n Y :=
-  ⟨o, _, U, 𝔄', h.isConstructionPair hL hρ₁ hρ₂ hP hκ hb h𝓚 h𝔄⟩
+  ⟨o, _, U, 𝔄',
+    h.isConstructionPair_of_hasBaseCurrentConditions hL hρ₁ hρ₂ hP hκ hb h𝓚 h𝔄⟩
+
+section Scaled
+
+variable {D : ℕ → Set (Finset (Site C.size))} {𝓚 : ConstructionClasses C G} {o : ℕ∞}
+  {κ : ConstructionKind} {𝔄 𝔄' : Form1 N C.size}
+  (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r ν)
+  (hL : 7 ≤ C.L ^ n) (hρ₁ : ∀ i ≤ n, R.ρ₁ i ≤ 1 / 64) (hρ₂ : R.ρ₂ n ≤ 1)
+  (hp : IsConstructionPair P D R 𝓚 o κ Ω n Y q U 𝔄) (hs : HasScaledConditions P Ω R κ n q U 𝔄)
+  (hc : 𝓚.HasRootCurrents P) (hβ : P.β ≤ 1 / 4) (hL₀ : 11 ≤ C.L) (hR : RadiusGrowth R.ρ₀)
+  (hκ : κ ≠ .twisted) (h𝓚 : C.rotationTwist n 𝒜 v g ∈ 𝓚.twist n Y U)
+  (h𝔄 : IsMoveFieldProduct (C.spacing 0) Y
+    (twistField (C.spacing 0) q.toConfig (C.rotationTwist n 𝒜 v g)) 𝔄 𝔄')
+
+include h hL hρ₁ hρ₂ hp hs hc hβ hL₀ hR hκ h𝓚 h𝔄
+
+/-- **The rotated formation in the small set** (Core `prop:lumped-rotations`(ii)).
+The parent formation supplies the base current by `lem:base-current`(ii). The clauses that
+`P^w` has the real point of `P` and lies in the domain of `𝖥_X` remain open. -/
+theorem isConstructionPair :
+    IsConstructionPair P D R 𝓚 o .twisted Ω n Y
+        (q.gauge fun x ↦ expU (I • C.rotationTwist n 𝒜 v g x)) U 𝔄' ∧
+      HasScaledConditions P Ω R .twisted n
+        (q.gauge fun x ↦ expU (I • C.rotationTwist n 𝒜 v g x)) U 𝔄' :=
+  h.isConstructionPair_of_hasBaseCurrentConditions hL hρ₁ hρ₂ hp hκ
+    (hp.hasBaseCurrentConditions_scaled hs hc hβ hL₀ hR) h𝓚 h𝔄
+
+/-- **The rotated pair belongs to the small set** (Core `prop:lumped-rotations`(ii)),
+using `lem:base-current`(ii) on its parent. This leaves the claims that `P^w` has the real
+point of `P` and lies in the domain of `𝖥_X` open. -/
+theorem gauge_mem_scaledConstructionPairs :
+    q.gauge (fun x ↦ expU (I • C.rotationTwist n 𝒜 v g x)) ∈
+      scaledConstructionPairs P D R 𝓚 Ω n Y :=
+  ⟨o, .twisted, U, 𝔄', h.isConstructionPair hL hρ₁ hρ₂ hp hs hc hβ hL₀ hR hκ h𝓚 h𝔄⟩
+
+end Scaled
 
 /-- **`P^w` is real if `P` is real and `g` has its values in `G`** (Core
 `prop:lumped-rotations`(ii)). -/
