@@ -19,7 +19,8 @@ and the points whose cells `Δ_i(y)` meet `S`, the number `N_i(S)`.
 ## Main statements
 
 * `CoreLean.WilsonLoop.DomainSeq.layerCount_le_layerCellCount`: `#(Γ_i ∩ S) ≤ N_i(S)`.
-* `CoreLean.WilsonLoop.DomainSeq.layerCellCount_union_le`: `N_i(S ∪ S') ≤ N_i(S) + N_i(S')`.
+* `CoreLean.WilsonLoop.DomainSeq.layerCount_union_le`,
+  `CoreLean.WilsonLoop.DomainSeq.layerCellCount_union_le`: the two numbers are subadditive in `S`.
 * `CoreLean.WilsonLoop.DomainSeq.layerCellCount_eq_layerCount`: the two numbers agree for a union of
   cells of the scale `i`.
 
@@ -44,7 +45,7 @@ variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e h
 /-- **The number `#(Γ_i ∩ X)` of the points of the layer `Γ_i` in the set `X`** of fine sites (Core
 `thm:inductive`(iii)): a point of `T^{(i)}` is the centre of its cell. -/
 def layerCount (X : Finset (Site S.size)) : ℕ :=
-  #{y ∈ D.layer i hi | (S.cells i hi).centre y ∈ X}
+  #(D.layer i hi ∩ (S.cells i hi).pointsIn X)
 
 /-- **The number `N_i(X)` of the points of the layer `Γ_i` whose cells `Δ_i(y)` meet the set `X`**
 of fine sites (Core `thm:inductive`(iii)). -/
@@ -53,7 +54,7 @@ def layerCellCount (X : Finset (Site S.size)) : ℕ :=
 
 @[gcongr]
 theorem layerCount_mono (h : X ⊆ Y) : D.layerCount hi X ≤ D.layerCount hi Y :=
-  card_le_card (monotone_filter_right _ fun _ _ hy ↦ h hy)
+  card_le_card (inter_subset_inter_left (CubeGrid.pointsIn_mono h))
 
 @[gcongr]
 theorem layerCellCount_mono (h : X ⊆ Y) : D.layerCellCount hi X ≤ D.layerCellCount hi Y :=
@@ -62,13 +63,20 @@ theorem layerCellCount_mono (h : X ⊆ Y) : D.layerCellCount hi X ≤ D.layerCel
 /-- **`#(Γ_i ∩ X) ≤ N_i(X)`**: a point lies in its cell. -/
 theorem layerCount_le_layerCellCount : D.layerCount hi X ≤ D.layerCellCount hi X := by
   refine card_le_card fun y hy ↦ ?_
-  obtain ⟨hy, hyX⟩ := mem_filter.1 hy
+  obtain ⟨hy, hyX⟩ := mem_inter.1 hy
   exact mem_inter.2 ⟨hy, CubeGrid.mem_meeting_iff_exists_cubeOf_eq.2
-    ⟨_, hyX, CubeGrid.cubeOf_centre y⟩⟩
+    ⟨_, CubeGrid.mem_pointsIn.1 hyX, CubeGrid.cubeOf_centre y⟩⟩
 
 /-- `N_i(X) ≤ #Γ_i`. -/
 theorem layerCellCount_le_card : D.layerCellCount hi X ≤ #(D.layer i hi) :=
   card_le_card inter_subset_left
+
+/-- **The number `#(Γ_i ∩ X)` is subadditive** in `X`. -/
+theorem layerCount_union_le :
+    D.layerCount hi (X ∪ Y) ≤ D.layerCount hi X + D.layerCount hi Y := by
+  refine (card_le_card fun y hy ↦ ?_).trans (card_union_le _ _)
+  simp only [mem_inter, mem_union, CubeGrid.mem_pointsIn] at hy ⊢
+  tauto
 
 /-- **The number `N_i` is subadditive.** -/
 theorem layerCellCount_union_le :
@@ -84,7 +92,7 @@ theorem layerCellCount_eq_layerCount (hX : (S.cells i hi).IsUnion X) :
   refine le_antisymm (card_le_card fun y hy ↦ ?_) (D.layerCount_le_layerCellCount hi)
   obtain ⟨hy, hyX⟩ := mem_inter.1 hy
   obtain ⟨x, hx, rfl⟩ := CubeGrid.mem_meeting_iff_exists_cubeOf_eq.1 hyX
-  exact mem_filter.2 ⟨hy, (hX.mem_iff_centre x).1 hx⟩
+  exact mem_inter.2 ⟨hy, CubeGrid.mem_pointsIn.2 ((hX.mem_iff_centre x).1 hx)⟩
 
 end DomainSeq
 

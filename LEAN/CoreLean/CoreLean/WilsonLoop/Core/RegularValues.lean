@@ -21,6 +21,7 @@ backgrounds.  That the densities of the construction have it is in `Proof/Regula
 ## Main definitions
 
 * `Label.IsValueRegion`: the sets `Ω` of the bound.
+* `IsCutoffBetween S T φ`: `φ` has values in `[0, 1]`, equals one on `S` and vanishes outside `T`.
 * `CubeSystem.IsRegionCutoff`: the functions `φ` of the bound, for a set `Ω`.
 * `DensityCouplings.HasRegularValues`: `eq:theorem-two` for shared data, a label and a
   configuration, with a number `E₁` and an exponent `β'`.
@@ -66,19 +67,30 @@ variable {N : ℕ} {C : CubeSystem} {n : ℕ}
 def Label.IsValueRegion (ℓ : Label C n) (j : ℕ) (hj : j ≤ C.k) (Ω : Finset (Site C.size)) : Prop :=
   Ω = ℓ.innerΛ j hj ∨ (C.pi n ℓ.ord_le).IsUnion Ω ∧ Ω ⊆ ℓ.innerΛ j hj
 
-/-- **The functions `φ` of `eq:theorem-two`** for a set `Ω` at the scale `j` (Core
-`thm:inductive`(iii)): `φ` has values in `[0, 1]`, equals one on `Ω` and vanishes outside `Ω^∼`,
-with the operation of `𝗋_j`. -/
-structure CubeSystem.IsRegionCutoff (C : CubeSystem) (j : ℕ) (hj : j ≤ C.k)
-    (Ω : Finset (Site C.size)) (φ : Site C.size → ℝ) : Prop where
+/-- **A cut-off function between two sets** `S` and `T` of sites: a function with values in
+`[0, 1]` which equals one on `S` and vanishes outside `T`. -/
+structure IsCutoffBetween {m : ℕ} (S T : Finset (Site m)) (φ : Site m → ℝ) : Prop where
   /-- `φ ≥ 0`. -/
   nonneg : ∀ x, 0 ≤ φ x
   /-- `φ ≤ 1`. -/
   le_one : ∀ x, φ x ≤ 1
-  /-- `φ` equals one on `Ω`. -/
-  eq_one : ∀ x ∈ Ω, φ x = 1
-  /-- `φ` vanishes outside `Ω^∼`. -/
-  eq_zero : ∀ x, x ∉ (C.r j hj).enlargeSites 1 Ω → φ x = 0
+  /-- `φ` equals one on `S`. -/
+  eq_one : ∀ x ∈ S, φ x = 1
+  /-- `φ` vanishes outside `T`. -/
+  eq_zero : ∀ x, x ∉ T → φ x = 0
+
+/-- The cut-off functions of a label (`Label.IsCutoff`) are those between `Λ_j^{∼-1}` and `Λ_j`. -/
+theorem Label.isCutoff_iff_isCutoffBetween {ℓ : Label C n} {j : ℕ} {hj : j ≤ C.k}
+    {φ : Site C.size → ℝ} : ℓ.IsCutoff j hj φ ↔ IsCutoffBetween (ℓ.innerΛ j hj) (ℓ.Λ j) φ :=
+  ⟨fun h ↦ ⟨h.nonneg, h.le_one, h.eq_one, h.eq_zero⟩,
+    fun h ↦ ⟨h.nonneg, h.le_one, h.eq_zero, h.eq_one⟩⟩
+
+/-- **The functions `φ` of `eq:theorem-two`** for a set `Ω` at the scale `j` (Core
+`thm:inductive`(iii)): `φ` has values in `[0, 1]`, equals one on `Ω` and vanishes outside `Ω^∼`,
+with the operation of `𝗋_j`. -/
+abbrev CubeSystem.IsRegionCutoff (C : CubeSystem) (j : ℕ) (hj : j ≤ C.k)
+    (Ω : Finset (Site C.size)) (φ : Site C.size → ℝ) : Prop :=
+  IsCutoffBetween Ω ((C.r j hj).enlargeSites 1 Ω) φ
 
 /-- **The bound `eq:theorem-two` of the sums of the first family of regular terms** (Core
 `thm:inductive`(iii)) for the shared data `D` of a density of the order `n`, a label `ℓ` and a

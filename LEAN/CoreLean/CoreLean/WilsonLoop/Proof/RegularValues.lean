@@ -83,13 +83,13 @@ def ZeroCouplingSetting.WLConstruction.HasRegularValues {G : GaugeGroup N} [NeZe
 /-- **Core `eq:theorem-two`: the values of the regular sums** (Core `thm:inductive`(iii) for the
 first family, `sec:regular-values`; [WL] `thm:densities`(iii), `eq:balaban-theorem-two`).  For a
 simple group there is a threshold of the constants such that for all constants with the conditions
-of [WL] beyond it and all numbers of the spaces of pairs, with good constants of the derived
-configurations (upstream's `DerivedConstants.Good`) and `β_d ≤ β_b` for the exponent `β_b` of
-`thm:background-field` (the Core has `β_b = ½(1 + β_d)`), there is a function `E₁` of the exponent
-`β'` such that for all small `γ` the densities of the histories of every construction with these
-constants have the bound `ZeroCouplingSetting.WLConstruction.HasRegularValues`.  The numbers
-`E₁(β')` depend on the constants and on `β'` only, not on `γ`, the torus, the tube, the history,
-the order or the term.  Not proved.
+of [WL] beyond it and all numbers of the spaces of pairs, with the block size `M_c = L^{eMc}` of the
+construction, with good constants of the derived configurations (upstream's `DerivedConstants.Good`)
+and `β_d ≤ β_b` for the exponent `β_b` of `thm:background-field` (the Core has `β_b = ½(1 + β_d)`),
+there is a function `E₁ ≥ 0` of the exponent `β'` such that for all small `γ` the densities of the
+histories of every construction with these constants have the bound
+`ZeroCouplingSetting.WLConstruction.HasRegularValues`.  The numbers `E₁(β')` depend on the constants
+and on `β'` only, not on `γ`, the torus, the tube, the history, the order or the term.  Not proved.
 
 *The proof of the Core.*  The background of a term is regular in the layers with small constants
 (`prop:history-regular`(ii)), so in a cube of the scale of a layer `i > j` it is, in a gauge, the
@@ -103,15 +103,21 @@ The large domains are exponentially small in `L^{i−j}`.
 
 *What it uses of the hypotheses.*  Of the property that the densities are densities: that the first
 family is one of regular terms, its coefficients, and that the backgrounds are minimal; the
-regularity of the data comes from the run (`WLConstruction.hasPlaquetteHistories`). -/
+regularity of the data comes from the run (`WLConstruction.hasPlaquetteHistories`).  The step
+`lem:cell-energy` needs also the covariance of the sum of the family under the isometries of
+`T^{(j)}` (`def:regular-terms`(iv)), which `IsRegular` does not contain (ledger #85).  At the
+minimal configurations of the torus it is to come from `Density.IsStepFamilies.torusTotal_eq` and
+the covariance of the step functional, which is proved for the functionals of order zero
+(`levelFunction_comp_latticeSymm`) and not yet for `torusLevelFunctional`. -/
 theorem exists_eventually_hasRegularValues (G : GaugeGroup N) [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) [NeZero L] :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
       ∀ P₀ : DerivedConstants G.lieInput_of_compactSpace L, P₀.Good →
-        ∀ (βd Br : ℝ) (mc : ℕ), βd ≤ P₀.βb → ∃ E₁ : ℝ → ℝ, P.ForallWLConstructionsBelow T C eMc O Hc
-          (fun w ↦ ∀ S, (w.runFamily.runData S).c.IsConstructionConstants K S.ref)
-          (·.HasRegularValues K P₀ βd Br mc E₁) := by
+        ∀ βd Br : ℝ, βd ≤ P₀.βb → ∃ E₁ : ℝ → ℝ, (∀ β', 0 ≤ E₁ β') ∧
+          P.ForallWLConstructionsBelow T C eMc O Hc
+            (fun w ↦ ∀ S, (w.runFamily.runData S).c.IsConstructionConstants K S.ref)
+            (·.HasRegularValues K P₀ βd Br eMc E₁) := by
   sorry
 
 end WilsonLoop
