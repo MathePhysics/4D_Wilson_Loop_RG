@@ -157,6 +157,7 @@ public import CoreLean.WilsonLoop.Core.GaugedMoveSequences
 public import CoreLean.WilsonLoop.Core.GluedFieldAverages
 public import CoreLean.WilsonLoop.Core.GluedFieldStages
 public import CoreLean.WilsonLoop.Core.GluedFieldRegular
+public import CoreLean.WilsonLoop.Core.GluedNearAtPair
 public import CoreLean.WilsonLoop.Core.InnerRegular
 public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair

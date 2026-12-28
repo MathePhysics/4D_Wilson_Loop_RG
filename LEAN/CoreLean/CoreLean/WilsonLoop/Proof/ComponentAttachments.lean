@@ -535,6 +535,11 @@ theorem componentAttachments : True := by
   -- come from a field which is near the reference data of the box (def:label-data)
   have _ := @Label.AreSmallOld.exists_bondDeviation_realLabelData_averages_chainGluedField_le
   have _ := @Label.IsSmallOld.exists_stageData_of_lastStageData
+  -- at a real pair the data of all the stages are regular, and the reference data of the box are
+  -- near `1` below the scale `n` (lem:label-data-real(i), prop:box-pair(iv))
+  -- so the hypotheses on the two minimal problems of the glued field hold at a real pair whose
+  -- second configuration is a gauge field with small plaquettes
+  have _ := @Label.AreSmallOld.exists_forall_isGluedNear_of_isRealMinimiser
   have _ := @Label.AreSmallOld.isGluedNear_one
   have _ := @ArgumentNumbers.exists_chainFamilies_admitsSmallArguments
   have _ := @PairFrame.ofPairGauge_one
