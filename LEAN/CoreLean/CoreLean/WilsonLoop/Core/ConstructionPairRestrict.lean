@@ -85,7 +85,7 @@ theorem restrict_of_le (h : IsConstructionPair P D R 𝓚 o κ Ω' (i + 1) Y q U
       label := hΩ
       dom := hXD
       explicit := hE
-      field := h.isLogMoveField.mono hXY
+      field := h.isLogMoveField_zero_left.mono hXY
       base := fun hκ ↦ by simp [ConstructionKind.ReadsBaseCurrent] at hκ }
 
 /-- **The restriction of a pair to a domain of a finer scale lies in `𝔈_j(X; θρ)`** when it

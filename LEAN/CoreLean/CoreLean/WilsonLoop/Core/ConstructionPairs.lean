@@ -33,7 +33,6 @@ if the current `J(W)` of the base satisfies (E4) with the factors of that set.
 * `CoreLean.WilsonLoop.ConstructionKind`: the five kinds.
 * `CoreLean.WilsonLoop.PairOn.base`, `PairOn.basePair`: the base `W = e^{-ia₀𝔄}𝐔` of a pair with
   the field of the move `𝔄`, and the pair `(W, J(W))`.
-* `CoreLean.WilsonLoop.IsMoveFieldProduct`: `e^{ia₀𝔄'} = e^{ia₀𝐀} e^{ia₀𝔄}` on the bonds of `X`.
 * `CoreLean.WilsonLoop.HasLayerDivergenceConditions`: the condition (E4) alone;
   `HasBaseCurrentConditions`: (E4) for the current of the base.
 * `CoreLean.WilsonLoop.ConstructionClasses`: the classes of the roots of the kind (i), of the
@@ -621,7 +620,7 @@ theorem moveField_eq_zero (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U �
 of `X`: it is a field of the move of the formation by the zero field over the pair.  So the
 restriction of a pair, which is its move by zero (`IsConstructionPair.restrict_of_le`), keeps the
 field of the move, without a bound of it. -/
-theorem isLogMoveField (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄) :
+theorem isLogMoveField_zero_left (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄) :
     IsLogMoveField (C.spacing 0) X 0 𝔄 𝔄 := by
   induction h with
   | trivial | minimiser | chain => exact isLogMoveField_zero _ _
