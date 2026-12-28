@@ -2929,10 +2929,13 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.DrazinBl
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.DrazinInverseAdjoint
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GramDeterminant
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertBasisCountable
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidtBasis
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InnerSubseq
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InverseLowerBound
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelComp
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelHilbertSchmidt
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelOperator
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
@@ -3216,6 +3219,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiWithD
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.AEInvariantOfIntegral
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.Jacobian
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.L2Space.HilbertSchmidtKernel
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.L2Space.InfiniteDimensional
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.LpSpace.IndicatorMul
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.ContinuousOn

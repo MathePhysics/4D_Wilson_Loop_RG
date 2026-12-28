@@ -32,6 +32,7 @@ and so also from `L²` to `L²`.
 
 * `MeasureTheory.kernelOperatorC_apply`: `(K f) x = ∫ k (x, y) * f y ∂μ(y)`.
 * `MeasureTheory.coeFn_kernelOperator`: the same formula almost everywhere for the operator on `L²`.
+* `MeasureTheory.kernelOperator_smul`: the integral operator is linear in the kernel.
 * `MeasureTheory.isCompactOperator_kernelOperator`: the integral operator is compact.
 
 ## Implementation notes
@@ -123,6 +124,16 @@ theorem coeFn_kernelOperator (k : C(X × X, ℂ)) (f : Lp ℂ 2 μ) :
     kernelOperator μ k f =ᵐ[μ] fun x ↦ ∫ y, k (x, y) * f y ∂μ := by
   filter_upwards [ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℂ) μ (kernelOperatorC μ k f)] with x hx
   rw [kernelOperator_apply, hx, kernelOperatorC_apply]
+
+/-- The integral operator is linear in the kernel: `K_{c k} = c K_k`. -/
+theorem kernelOperator_smul (c : ℂ) (k : C(X × X, ℂ)) :
+    kernelOperator μ (c • k) = c • kernelOperator μ k := by
+  ext1 f
+  rw [smul_apply, kernelOperator_apply, kernelOperator_apply, ← map_smul]
+  congr 1
+  ext x
+  simp only [kernelOperatorC_apply, ContinuousMap.smul_apply, smul_eq_mul, mul_assoc,
+    integral_const_mul]
 
 /-- The images under the integral operator of a bounded set of `L²` functions are
 equicontinuous. -/
