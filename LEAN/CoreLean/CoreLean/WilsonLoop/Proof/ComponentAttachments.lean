@@ -684,6 +684,10 @@ theorem componentAttachments : True := by
   have _ := @SequenceOperators.exists_retainedAverageLocalBounds
   have _ := @SequenceOperators.norm_QseqStar_apply_le
   have _ := @Label.exists_isOfUnitSizeOn_pairSource_zero
+  -- The forms of 𝔧' over the configuration of the pair, and their size.
+  have _ := @Label.AreSmallOld.secondEntry_cutSourceForms
+  have _ := @Label.exists_isOfUnitSizeOn_cutSourceForms
+  have _ := @Label.AreSmallOld.cutSourceForms_eq_zero
   trivial
 
 end CoreLean.WilsonLoop

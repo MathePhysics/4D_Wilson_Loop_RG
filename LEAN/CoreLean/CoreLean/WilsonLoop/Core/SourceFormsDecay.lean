@@ -168,13 +168,13 @@ the gauge transformation `g` have forms `(K, ψ, p)` over the configuration of t
 interior bonds of the cubes of the field, which vanish outside a set `𝒩` of sites of `Z(σ)`, and
 whose five numbers `eq:local-divergence-size`, formed at each site with the unit of its layer, are
 at most `γ'`.  Then `‖G̃(s) Ad_g⁻¹𝔧‖_{y,β} ≤ C e^{16κ} γ' e^{-δ₅d(y, 𝒩)}`, with `δ₅ = θ/2` and the
-constant `C = ParameterFamilies.sourceConst`. -/
+constant `C = ParameterFamilies.sourceConst`.  The values of the forms need not lie in `𝔤ᶜ`: only
+the equation of the second entry is used. -/
 theorem decaysFrom_cubeForce (hE : E.ReadsCurrent) (hL : 12 ≤ C.L)
     (h : D.IsCubeFieldDefined E A₀ s F B) {H : SecondEntryForms N C.size} {γ' : ℝ} (hγ' : 0 ≤ γ')
     {𝒩 : Finset (Site C.size)} (h𝒩 : 𝒩 ⊆ cubeCore E A₀ s)
-    (hH : H.IsFormOf G (C.spacing 0 : ℂ) F.config
-      ((C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s))
-      fun b ↦ AdF1 F.gauge⁻¹ 𝔧 b.1.1 b.1.2)
+    (hH : ∀ b ∈ innerBondsIn ((C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s)),
+      AdF1 F.gauge⁻¹ 𝔧 b.1 b.2 = H.secondEntry (C.spacing 0 : ℂ) F.config b.1 b.2)
     (hs : H.IsOfUnitSizeOn D F.config ((C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s)) E.β γ')
     (h₀ : ∀ x ∉ 𝒩, (∀ μ ν, H.K μ ν x = 0) ∧ H.ψ x = 0 ∧ ∀ μ, H.p μ x = 0) :
     D.DecaysFrom 𝒩 (F.config.cast D.size_eq_N0) E.β (E.θ / 2)
@@ -201,7 +201,7 @@ theorem decaysFrom_cubeForce (hE : E.ReadsCurrent) (hL : 12 ≤ C.L)
     obtain ⟨x, rfl⟩ := Site.cast_surjective hE₀ x
     rw [Site.cast_cast_symm] at hb
     rw [← PairFrame.cast_AdF1_gauge_inv, Form1.cast_apply_cast]
-    refine (hH.eq _ hb).trans ?_
+    refine (hH _ hb).trans ?_
     have ha : PairConcrete.aC D.toSeqDom = (C.spacing 0 : ℂ) := by
       rw [PairConcrete.aC, D.a0_toSeqDom]
     have hJ : fSource (F.config.cast hE₀) 𝔰 = (H.cast hE₀).secondEntry (C.spacing 0 : ℂ)

@@ -130,6 +130,7 @@ public import CoreLean.WilsonLoop.Core.CrossingBonds
 public import CoreLean.WilsonLoop.Core.CubeComparison
 public import CoreLean.WilsonLoop.Core.CubeRadii
 public import CoreLean.WilsonLoop.Core.CutSource
+public import CoreLean.WilsonLoop.Core.CutSourceForms
 public import CoreLean.WilsonLoop.Core.CutSourceLiftPart
 public import CoreLean.WilsonLoop.Core.CutSourceRegion
 public import CoreLean.WilsonLoop.Core.CutSourceSizes
