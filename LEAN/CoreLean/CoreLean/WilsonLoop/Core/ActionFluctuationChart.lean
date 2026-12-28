@@ -78,34 +78,33 @@ open Lattices SeqDom SequenceAverages SequenceIndex RetainedGauge RetainedVariat
 namespace RetainedUnit.ChartFacts
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom}
-  {U : Config N (SequenceAverages.N0 S)} {α₀ a₄ B_H C₆ a₅ B₅ : ℝ}
-  {d : RetainedCriticalSolutionData (S := S) hG U α₀ a₄ B_H C₆}
+  {U : Config N (SequenceAverages.N0 S)} {Ω : Set (Tor (ellT S.L S.mT))} {α₀ a₄ B_H C₆ a₅ B₅ : ℝ}
+  {d : RetainedCriticalSolutionData (S := S) hG U α₀ a₄ B_H C₆ Ω}
 
 /-- **`eq:action-fluctuation` at a chart** (Core, `prop:action-fluctuation`): at a chart `d` of
-`thm:critical` with its facts (`ChartFacts`), for a real constraint field `𝔟` with
-`n_b(𝔟) ≤ a₅` and `B_H n_b(𝔟) ≤ a₄`,
+`thm:critical` on the Dirichlet domain `Ω` with its facts (`ChartFacts`), for a real constraint
+field `𝔟` with `n_b(𝔟) ≤ a₅` and `B_H n_b(𝔟) ≤ a₄`,
 `A(e^{ia₀𝓗(𝔟)}U) = A(U) + ⟨H₁𝔟, J⟩ + ½ ⟨H₁𝔟, ΓH₁𝔟⟩ + 𝖶(𝔟)` (upstream's
 `WalkLocal.action_fluctuation_at`, with `linPart`, `quadPart`, `Wfun`). -/
 theorem action_moveC_eq (hd : ChartFacts d a₅ B₅)
-    {b : retainedLayerBonds S Set.univ → Matrix (Fin N) (Fin N) ℂ} (hb : ∀ c, b c ∈ G.lie)
-    (hb5 : retainedLinearisingLayerNorm Set.univ (fun _ ↦ 1) b ≤ a₅)
-    (hb4 : B_H * retainedLinearisingLayerNorm Set.univ (fun _ ↦ 1) b ≤ a₄) :
+    {b : retainedLayerBonds S Ω → Matrix (Fin N) (Fin N) ℂ} (hb : ∀ c, b c ∈ G.lie)
+    (hb5 : retainedLinearisingLayerNorm Ω (fun _ ↦ 1) b ≤ a₅)
+    (hb4 : B_H * retainedLinearisingLayerNorm Ω (fun _ ↦ 1) b ≤ a₄) :
     action (AverageHolo.moveC U (aC S • retainedCriticalSolution d b)) =
       action U + linPart hG U b + quadPart hG U b + Wfun hG d b := by
-  obtain ⟨B₁, δ₁, hFl⟩ := hd.fluct
-  rw [action_fluctuation_at hG d hd.conf hd.crit hd.func hd.cur hd.inv hd.fine hd.layer hFl hd.qlie
-    hd.symm b hb hb5 hb4, linPart_apply, quadPart, Wfun, GammaOp]
+  rw [action_fluctuation_at hG d hd.conf hd.crit_on hd.func hd.cur hd.inv hd.fine hd.layer
+    hd.wideDom hd.size hd.covQ hd.qlie hd.symm b hb hb5 hb4, linPart_apply, quadPart, Wfun, GammaOp]
 
 /-- **`𝖶` is holomorphic at `0`** (Core, `eq:fluctuation-potential`; upstream's
 `potential_order_chart`). -/
 theorem analyticAt_Wfun (hd : ChartFacts d a₅ B₅) (ha₄ : 0 < a₄) : AnalyticAt ℂ (Wfun hG d) 0 :=
-  (potential_order_chart hG d hd.conf hd.crit hd.pot hd.one ha₄).1
+  (potential_order_chart hG d hd.conf hd.crit_on hd.pot hd.one ha₄).1
 
 /-- **`𝖶` vanishes to the third order at `0`** (Core, `eq:fluctuation-potential`; upstream's
 `potential_order_chart`). -/
 theorem vanishesToOrder_Wfun (hd : ChartFacts d a₅ B₅) (ha₄ : 0 < a₄) :
     VanishesToOrder ℂ (Wfun hG d) 0 3 := by
-  obtain ⟨h₀, h₁, h₂⟩ := (potential_order_chart hG d hd.conf hd.crit hd.pot hd.one ha₄).2
+  obtain ⟨h₀, h₁, h₂⟩ := (potential_order_chart hG d hd.conf hd.crit_on hd.pot hd.one ha₄).2
   intro j hj
   obtain hj | rfl : j < 2 ∨ j = 2 := by omega
   · exact vanishesToOrder_two_iff.2 ⟨h₀, h₁⟩ j hj

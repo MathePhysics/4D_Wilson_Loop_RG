@@ -198,8 +198,8 @@ theorem IsRegular.analyticAt_term_expMul
   have hmem := (hlim.eventually (eventually_ofCurrent_expMul_mem_pairSpace hP₀ hP hL hj
     ((C.pi j hj).unionSites X) hα₀ hα₁)).mono fun s hs ↦ hs (hsA s)
   obtain ⟨V, hV, hVo, hV0⟩ := eventually_nhds_iff.1 hmem
-  refine ((hE.holomorphicOn X hX z hz).differentiableOn_comp (U := V) (fun s _ ↦ ?_)
-    fun s hs ↦ ⟨hV s hs, PairOn.memComplexified_ofCurrent _ _ (hU s)⟩).analyticAt
+  refine ((hE.holomorphicNear X hX z hz).holomorphicOn.differentiableOn_comp (U := V)
+    (fun s _ ↦ ?_) fun s hs ↦ ⟨hV s hs, PairOn.memComplexified_ofCurrent _ _ (hU s)⟩).analyticAt
       (hVo.mem_nhds hV0)
   exact (PairOn.analyticAt_toAmbient_ofCurrent _ _ _ (expMul_family_analyticAt _ (fun _ ↦ 1)
     (fun s : ℂ ↦ s • A) (fun _ _ ↦ analyticAt_const)

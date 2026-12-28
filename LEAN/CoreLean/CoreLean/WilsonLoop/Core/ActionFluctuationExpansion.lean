@@ -255,7 +255,7 @@ theorem exists_action_expMul_moveField_expansion [ConnectedSpace G.carrier] (hG 
       exact this.eventually (gt_mem_nhds (lt_min K.a₅_pos (div_pos K.a₄_pos K.B_H_pos)))
     filter_upwards [hmin, hsmall] with Y hY hY'
     have hb := RetainedUnit.layerNorm_constraintRow_le (RetainedUnit.reblockOf D.toSeqDom K.m hm) n
-      (D.stepLayerForm hG hn Y)
+      (Ω := Set.univ) (D.stepLayerForm hG hn Y)
     have hb₄ := hb.trans (hY'.le.trans (min_le_right _ _))
     rw [le_div_iff₀' K.B_H_pos] at hb₄
     refine hY.trans <| (congrArg Complex.re (hd.action_moveC_eq (b := D.stepChartRows hG hn hm Y)

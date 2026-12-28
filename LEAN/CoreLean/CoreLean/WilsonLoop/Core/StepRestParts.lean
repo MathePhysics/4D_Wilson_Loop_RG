@@ -50,7 +50,8 @@ theorem samePair_current (hG : G.LieInput) {S : SeqDom} {X : Set (Tor (ellT S.L 
 theorem cube_layerOmega_le {S : SeqDom} {F : WalkNums} (h : (S.L : ℝ) ^ 4 * layerOmega S F ≤ 1 / 2) :
     (S.L : ℝ) ^ 3 * layerOmega S F ≤ 1 := by
   have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
-  have h1 := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hL (by norm_num : 3 ≤ 4)) (Real.exp_pos (-(1 / 2 * (F.δ / 4 / 2) * (S.R * S.L ^ (S.mM - mw) * S.L ^ mw : ℕ)))).le
+  have h1 := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hL (by norm_num : 3 ≤ 4))
+    (Real.exp_pos _).le (a := layerOmega S F)
   exact h1.trans (h.trans (by norm_num))
 
 /-- A configuration is the pair of itself and the form `0`. -/
@@ -138,7 +139,7 @@ theorem StepWalkField.isExponentPart_layer (h : StepWalkField O g 𝒜 Bb ε ℋ
       nums := StepObjs.fieldNums_background O hsz hC₁₉ hβ (by omega) (h.rows_le A hA)
       L11 := hL
       β_le := hβ1
-      Lω := cube_layerOmega_le hsz.exp4
+      Lω := cube_layerOmega_le (layerOmega_eq_walkSeq 𝒢.S n mw hmw' hC F ▸ hsz.exp4)
       V_mem := 𝒢.D.U_G
       α_nonneg := le_rfl
       α_le := by rw [mul_zero]; exact zero_le_one
@@ -192,7 +193,7 @@ theorem StepWalkField.isExponentPart_boundary (h : StepWalkField O g 𝒜 Bb ε 
       nums := StepObjs.fieldNums_background O hsz hC₁₉ hβ (by omega) (h.rows_le A hA)
       L11 := hL
       β_le := hβ1
-      Lω := cube_layerOmega_le hsz.exp4
+      Lω := cube_layerOmega_le (layerOmega_eq_walkSeq 𝒢.S n mw hmw' hC F ▸ hsz.exp4)
       V_mem := 𝒢.D.U_G
       α_nonneg := le_rfl
       α_le := by rw [mul_zero]; exact zero_le_one
