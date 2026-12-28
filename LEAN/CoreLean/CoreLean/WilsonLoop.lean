@@ -2838,6 +2838,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFix
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GramDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InverseLowerBound
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelOperator
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
