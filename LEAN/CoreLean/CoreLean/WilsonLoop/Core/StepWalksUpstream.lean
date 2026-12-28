@@ -35,11 +35,10 @@ family given at numbers chosen by upstream serves all numbers below them.
   `IsWalkStep.twentyTwo_mul_pow_lt`, `IsWalkStep.le_walkR`, `IsWalkStep.le_walkRM`,
   `IsWalkStep.four_mul_hS_add_four_le_nn`, `IsWalkStep.exists_walkSetting`: upstream's hypotheses
   on the walk sequence of a step.
-* `WalkFamilies.qY_subset_of_le`, `WalkFamilies.qGam'_subset_of_le`,
-  `WalkFamilies.qGamXT_subset_of_le`: `𝔔_Y`, `𝔔'_Γ` and `𝔔_{ΓX}` are monotone in their numbers
-  (`𝔔_Γ`: `qGam_subset`); `WalkNumbers.IsSmall.qGam_subset`,
-  `WalkNumbers.IsSmall.qGamX_subset`, `WalkNumbers.IsSmall.qGamX_subset_of_isSmall`: so are the
-  local domains of `WalkNumbers`; `WalkNumbers.qGamX_subset_qGam`: `𝔔_{ΓX} ⊆ 𝔔_Γ`.
+* `WalkNumbers.IsSmall.qGam_subset`, `WalkNumbers.IsSmall.qGamX_subset`,
+  `WalkNumbers.IsSmall.qGamX_subset_of_isSmall`: the local domains of `WalkNumbers` are monotone in
+  the numbers (from `WalkFamilies.qGamXT_subset_of_le` in `Core/StepWalksExistence.lean`);
+  `WalkNumbers.qGamX_subset_qGam`: `𝔔_{ΓX} ⊆ 𝔔_Γ`.
 * `isStepCoord_iff`, `isWalkQuad_iff`: our settings and quadruples are upstream's `goodσ` and
   `good`.
 * `IsDataFamilyOn.of_mapsTo`, `IsDataFamilyOn.of_isWalkFamily`, `IsUnitFormWalks.of_isWalkFamily`,
@@ -270,53 +269,6 @@ theorem exists_walkSetting (R₀ : SeqDom) (m₀ e₀ mwu : ℕ) (Mst : ℝ) :
 end IsWalkStep
 
 end CoreLean.WilsonLoop
-
-/-! ### The local domains are monotone in their numbers -/
-
-namespace CoreLean.WalkFamilies
-
-open Lattices SeqDom SequenceAverages WalkBridge
-
-variable {N : ℕ} {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} (G : GaugeGroup N)
-
-variable {ccube cE cGam ccube' cE' cGam' : ℝ}
-
-/-- **`𝔔_Y` is monotone in its numbers** `c_cube` and `c_E` (`lem:block-extension`); upstream's
-`QY_mono_cE` is the case of `c_E`. -/
-theorem qY_subset_of_le (hc : ccube ≤ ccube') (hE : cE ≤ cE') (RX : ℕ) (q : Cube T hM hR)
-    (r : ℕ) : QY (N := N) G ccube cE RX q r ⊆ QY G ccube' cE' RX q r := by
-  intro Φ hΦ
-  unfold QY at hΦ ⊢
-  split_ifs at hΦ ⊢
-  · exact ⟨qSmall_mono_c hc hΦ.1, qSmall_mono_c hE hΦ.2⟩
-  · exact qSmall_mono_c hE hΦ
-  · trivial
-
-variable {cP cP' γ γ' : ℝ}
-
-/-- **`𝔔'_Γ` is monotone in its numbers** `c_cube`, `c_E`, `c_Γ` and `c'_Γ` (here `cP`,
-`def:unit-walks`(ii)); generalises upstream's `qGam'_mono`, the case of `c_E`, `c_Γ` and `c'_Γ`, to
-`c_cube`. -/
-theorem qGam'_subset_of_le (hc : ccube ≤ ccube') (hE : cE ≤ cE') (hΓ : cGam ≤ cGam')
-    (hP : cP ≤ cP') (RX RW n : ℕ) (q : Cube T hM hR) (r : ℕ) :
-    QGam' (N := N) G ccube cE RX cGam RW n cP q r ⊆ QGam' G ccube' cE' RX cGam' RW n cP' q r := by
-  intro Φ hΦ
-  unfold QGam' at hΦ ⊢
-  split_ifs at hΦ ⊢
-  · exact qSmall_mono_c hP hΦ
-  · exact CoreLean.WilsonLoop.qGam_subset hc hE hΓ RX q r hΦ
-
-/-- **`𝔔_{ΓX}` is monotone in its numbers** `c_cube`, `c_E`, `c_Γ`, `c'_Γ` (here `cP`) and `γ`
-(`lem:unit-second-entry`); upstream's `QGamXT_mono_γ` is the case of `γ`. -/
-theorem qGamXT_subset_of_le (hc : ccube ≤ ccube') (hE : cE ≤ cE') (hΓ : cGam ≤ cGam')
-    (hP : cP ≤ cP') (hγ : γ ≤ γ') (RX RW n : ℕ) (β : ℝ) (q : Cube T hM hR) (r : ℕ) :
-    QGamXT (N := N) G ccube cE RX cGam RW n cP γ β q r ⊆
-      QGamXT G ccube' cE' RX cGam' RW n cP' γ' β q r :=
-  fun _ hΦ ↦ QGamXT_mono_γ hγ q r
-    ⟨qGam'_subset_of_le G hc hE hΓ hP RX RW n q r hΦ.1, QvT_mono G hc γ β q r hΦ.2⟩
-
-
-end CoreLean.WalkFamilies
 
 namespace CoreLean.WilsonLoop.WalkNumbers.IsSmall
 

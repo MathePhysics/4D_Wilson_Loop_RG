@@ -25,7 +25,7 @@ and the least exponent of the block size `M_w = L^{m_w}`; then, for each `m_w`, 
 together with `β`, so that `C_I` and `γ_U` depend on `L`, `G`, and `β` only.
 
 `ActStep` has the families at one choice of `c_cube`, `c_E`, `c_Γ`, `c'_Γ`, `a_w`.  The local domains
-increase with these numbers (`qGam_subset`, `qGamXT_subset`), so that the same families serve for all
+increase with these numbers (`qGam_subset`, `WalkFamilies.qGamXT_subset_of_le`), so that the same families serve for all
 smaller numbers; the threshold `c` is therefore the smallest of them, `c'_Γ`.
 
 ## Main definitions
@@ -168,34 +168,55 @@ section Mono
 
 variable {N : ℕ} {G : GaugeGroup N} {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R}
 
+variable (G) in
+/-- **`𝔔_Y` is monotone in its numbers** `c_cube` and `c_E` (`lem:block-extension`); upstream's
+`QY_mono_cE` is the case of `c_E`. -/
+theorem _root_.CoreLean.WalkFamilies.qY_subset_of_le {ccube ccube' cE cE' : ℝ} (hc : ccube ≤ ccube')
+    (hE : cE ≤ cE') (RX : ℕ) (q : Cube T hM hR) (r : ℕ) :
+    QY (N := N) G ccube cE RX q r ⊆ QY G ccube' cE' RX q r := by
+  intro Φ hΦ
+  unfold QY at hΦ ⊢
+  split_ifs at hΦ ⊢
+  · exact ⟨qSmall_mono_c hc hΦ.1, qSmall_mono_c hE hΦ.2⟩
+  · exact qSmall_mono_c hE hΦ
+  · trivial
+
 /-- `𝔔_Γ` increases with `c_cube`, `c_E`, `c_Γ`. -/
 theorem qGam_subset {c c' cE cE' cG cG' : ℝ} (h₁ : c ≤ c') (h₂ : cE ≤ cE') (h₃ : cG ≤ cG') (RX : ℕ)
     (q : Cube T hM hR) (r : ℕ) :
     QGam (hM := hM) (hR := hR) (N := N) G c cE RX cG q r ⊆ QGam G c' cE' RX cG' q r := by
-  have hY : ∀ r, QY (hM := hM) (hR := hR) (N := N) G c cE RX q r ⊆ QY G c' cE' RX q r := by
-    intro r Φ hΦ
-    unfold QY at hΦ ⊢
-    split_ifs at hΦ ⊢
-    · exact ⟨qSmall_mono_c h₁ hΦ.1, qSmall_mono_c h₂ hΦ.2⟩
-    · exact qSmall_mono_c h₂ hΦ
-    · trivial
+  have hY := qY_subset_of_le (hM := hM) (hR := hR) (N := N) G h₁ h₂ RX q
   intro Φ hΦ
   unfold QGam at hΦ ⊢
   split_ifs at hΦ ⊢
   · exact ⟨hY 0 hΦ.1, qSmall_mono_c h₃ hΦ.2⟩
   · exact hY r hΦ
 
-/-- `𝔔_{ΓX}` increases with `c_cube`, `c_E`, `c_Γ`, `c'_Γ`. -/
-theorem qGamXT_subset {c c' cE cE' cG cG' c₁ c₁' : ℝ} (h₁ : c ≤ c') (h₂ : cE ≤ cE') (h₃ : cG ≤ cG')
-    (h₄ : c₁ ≤ c₁') (RX RW n : ℕ) (γ β : ℝ) (q : Cube T hM hR) (r : ℕ) :
-    QGamXT (hM := hM) (hR := hR) (N := N) G c cE RX cG RW n c₁ γ β q r ⊆
-      QGamXT G c' cE' RX cG' RW n c₁' γ β q r := by
-  rintro Φ ⟨hΦ, hv⟩
-  refine ⟨?_, QvT_mono G h₁ γ β q r hv⟩
+variable (G) in
+/-- **`𝔔'_Γ` is monotone in its numbers** `c_cube`, `c_E`, `c_Γ` and `c'_Γ` (here `cP`,
+`def:unit-walks`(ii)); generalises upstream's `qGam'_mono`, the case of `c_E`, `c_Γ` and `c'_Γ`, to
+`c_cube`. -/
+theorem _root_.CoreLean.WalkFamilies.qGam'_subset_of_le {ccube ccube' cE cE' cGam cGam' cP cP' : ℝ}
+    (hc : ccube ≤ ccube') (hE : cE ≤ cE') (hΓ : cGam ≤ cGam') (hP : cP ≤ cP') (RX RW n : ℕ)
+    (q : Cube T hM hR) (r : ℕ) :
+    QGam' (N := N) G ccube cE RX cGam RW n cP q r ⊆ QGam' G ccube' cE' RX cGam' RW n cP' q r := by
+  intro Φ hΦ
   unfold QGam' at hΦ ⊢
   split_ifs at hΦ ⊢
-  · exact qSmall_mono_c h₄ hΦ
-  · exact qGam_subset h₁ h₂ h₃ RX q r hΦ
+  · exact qSmall_mono_c hP hΦ
+  · exact qGam_subset hc hE hΓ RX q r hΦ
+
+variable (G) in
+/-- **`𝔔_{ΓX}` is monotone in its numbers** `c_cube`, `c_E`, `c_Γ`, `c'_Γ` (here `cP`) and `γ`
+(`lem:unit-second-entry`); upstream's `QGamXT_mono_γ` is the case of `γ`. -/
+theorem _root_.CoreLean.WalkFamilies.qGamXT_subset_of_le
+    {ccube ccube' cE cE' cGam cGam' cP cP' γ γ' : ℝ} (hc : ccube ≤ ccube') (hE : cE ≤ cE')
+    (hΓ : cGam ≤ cGam') (hP : cP ≤ cP') (hγ : γ ≤ γ') (RX RW n : ℕ) (β : ℝ) (q : Cube T hM hR)
+    (r : ℕ) :
+    QGamXT (N := N) G ccube cE RX cGam RW n cP γ β q r ⊆
+      QGamXT G ccube' cE' RX cGam' RW n cP' γ' β q r :=
+  fun _ hΦ ↦ QGamXT_mono_γ hγ q r
+    ⟨qGam'_subset_of_le G hc hE hΓ hP RX RW n q r hΦ.1, QvT_mono G hc γ β q r hΦ.2⟩
 
 end Mono
 
@@ -374,8 +395,8 @@ theorem stepWalks_of_actStep {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide �
   have hsub : ∀ q r Φ,
       Φ ∈ QGamXT (hM := A.hM) (hR := A.hR) (N := N) G d.ccube d.cE F.RX d.cGam F.RW n d.cGam' γ F.β q r →
       Φ ∈ F.dom G γ (T := walkSeq S n mw hmw hC) n (hM := A.hM) (hR := A.hR) q r := fun q r Φ h ↦
-    qGamXT_subset (hd₁.trans (h₁.trans (h₂.trans h₃))) (hd₂.trans (h₁.trans h₂)) (hd₃.trans h₁)
-      (hd.cGam'_le.trans hd₃) F.RX F.RW n γ F.β q r h
+    qGamXT_subset_of_le G (hd₁.trans (h₁.trans (h₂.trans h₃))) (hd₂.trans (h₁.trans h₂))
+      (hd₃.trans h₁) (hd.cGam'_le.trans hd₃) le_rfl F.RX F.RW n F.β q r h
   have hgood : ∀ Φ, IsWalkQuad G A.hD F.RW
       (QGamXT G d.ccube d.cE F.RX d.cGam F.RW n d.cGam' γ F.β) d.aw Φ →
       stGood (G := G) A.hD F.RW (F.dom G γ (T := walkSeq S n mw hmw hC) n (hM := A.hM) (hR := A.hR)) F.aw Φ :=
@@ -447,8 +468,8 @@ theorem stepWalks_of_actStep {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide �
       exact ⟨X, isInvSqrtOn_restrS hG h4 fun μ hμ ↦
         ⟨(h6 μ hμ).1, (h6 μ hμ).2.1, (h6 μ hμ).2.2.2.1, (h6 μ hμ).2.2.2.2⟩, h5⟩
     · obtain ⟨h1, h2, h3⟩ := real_of_isSymmPosDefOn hG hpos
-      obtain ⟨X, h4, h5, h6, h7⟩ := Q.expL Φ (hgood Φ hΦ) σ hσ h1 h2 h3
-      exact ⟨X, isLogOn_restrS hG hγr hpos h4 h6 h7, h5⟩
+      obtain ⟨X, h4, h5, -, h7⟩ := Q.expL Φ (hgood Φ hΦ) σ hσ h1 h2 h3
+      exact ⟨X, isLogOn_restrS hG hγr hpos h4 h7, h5⟩
   choose F₀ F₁ F₂ F₃ F₄ h using key
   exact ⟨⟨F₀, F₁, F₂, F₃, F₄⟩, fun Sb hSb ↦ (h Sb hSb).1, fun Sb hSb ↦ (h Sb hSb).2.1,
     fun Sb hSb ↦ (h Sb hSb).2.2.1, fun Sb hSb ↦ (h Sb hSb).2.2.2.1, fun Sb hSb ↦ (h Sb hSb).2.2.2.2⟩

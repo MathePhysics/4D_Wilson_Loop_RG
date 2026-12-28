@@ -177,6 +177,7 @@ variable [NeZero N] {S : SeqDom} {n mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM}
   (hRW : 2 ≤ RW) (hRXW : RX ≤ RW) (hRX : 32 * (walkSeq S n mw hmw hC).L ≤ RX + 9)
   (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) (γb : ℝ)
 
+omit [Fact (S.IsWide ΩD)] in
 /-- **The family used for `Γ(s)`** (Core, `def:fluctuation-activities`(iii)). On `𝔔_{ΓX}`
 take the real version of the union of the form and difference families. It satisfies (W1)–(W3)
 at the smaller rate, and `lem:second-entry`(i). -/
