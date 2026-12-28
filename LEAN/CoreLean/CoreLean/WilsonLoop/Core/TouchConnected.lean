@@ -59,6 +59,16 @@ in particular it is nonempty. -/
 def IsTouchConn (X : Finset (Fin 4 → ZMod m)) : Prop :=
   ((touchGraph m).induce (X : Set (Fin 4 → ZMod m))).Connected
 
+/-- A union of cubes is touch-connected iff its cubes induce a connected graph. -/
+theorem isTouchConn_iff :
+    IsTouchConn X ↔ ((touchGraph m).induce (X : Set (Fin 4 → ZMod m))).Connected :=
+  Iff.rfl
+
+/-- The components of a union for the touching cubes are those of the graph of the touching
+cubes. -/
+theorem touchComponents_eq : touchComponents U = ((touchGraph m).componentsIn U).parts :=
+  rfl
+
 theorem IsTouchConn.nonempty (h : IsTouchConn X) : X.Nonempty := by
   obtain ⟨c⟩ := SimpleGraph.Connected.nonempty h
   exact ⟨c.1, c.2⟩

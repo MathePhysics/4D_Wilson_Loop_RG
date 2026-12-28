@@ -189,11 +189,11 @@ theorem exists_eventually_hasLargeFieldWeight_of_hasDensities (G : GaugeGroup N)
   obtain ⟨Θ, hΘ⟩ :=
     exists_eventually_hasLargeFieldMassBound_of_hasDensities G hsimple Λstar L hΛ hOdd hL
   refine ⟨Θ, hΘ.mono fun P h T C hC eMc O Hc K hc hadm Bh hBh ↦ ?_⟩
-  obtain ⟨cs, hcs, cB, hcB, Cf, hCf, h⟩ := h T C hC eMc O Hc K hc hadm
+  obtain ⟨c, h⟩ := h T C hC eMc O Hc K hc hadm
   obtain ⟨γs, hγs⟩ := h Bh hBh
   refine ⟨γs, hγs.mono fun γ h w hw hγ hR ↦
     haveI := hsimple.neZero
-    (h w hw hγ hR).hasLargeFieldWeight hcs hcB hCf ?_⟩
+    (h w hw hγ hR).hasLargeFieldWeight ?_⟩
   rw [hw.toPreCouplingConstants_eq]
   exact hC.four_mul_r_add_one_lt
 

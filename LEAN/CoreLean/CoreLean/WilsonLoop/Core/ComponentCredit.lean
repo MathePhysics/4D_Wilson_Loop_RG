@@ -67,8 +67,9 @@ chains of touching cubes ([WL] `eq:pattern-sum`;
 theorem Cubes.sum_prod_touchComponents_le {m : ℕ} [NeZero m] {a : Finset (Fin 4 → ZMod m) → ℝ}
     (ha : ∀ X, 0 ≤ a X) :
     ∑ U ∈ univ.erase ∅, ∏ X ∈ touchComponents U, a X ≤
-      Real.exp (∑ X with IsTouchConn X, a X) - 1 :=
-  (touchGraph m).sum_erase_empty_prod_parts_componentsIn_le ha
+      Real.exp (∑ X with IsTouchConn X, a X) - 1 := by
+  simp only [touchComponents_eq, isTouchConn_iff]
+  exact (touchGraph m).sum_erase_empty_prod_parts_componentsIn_le ha
 
 end WilsonLoop
 

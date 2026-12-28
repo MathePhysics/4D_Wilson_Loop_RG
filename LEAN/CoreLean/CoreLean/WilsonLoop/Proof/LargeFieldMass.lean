@@ -20,6 +20,7 @@ a construction; the sum over the terms is in `Proof/LargeFieldSum.lean`.
 ## Main definitions
 
 * `DensityExpansion.HasLargeFieldMassBound`: the bounds of the masses of the labelled terms.
+* `LargeFieldMassConstants`: the constants `c_⋆`, `c_𝔅` and `C_f` of these bounds.
 * `ParameterConstants.TubeSetting.HasLargeFieldMassBound`,
   `ZeroCouplingSetting.WLConstruction.HasLargeFieldMassBound`: the bounds for a density of a run,
   with the numbers of the Core and of [WL], and for the runs of a construction at the stopping step.
@@ -75,14 +76,33 @@ structure HasLargeFieldMassBound (ϱ : DensityExpansion C G n) (hn : n ≤ C.k)
           Real.exp (Bh * ℓ.1.1.historyVolume ((C.pi n ℓ.1.1.ord_le).unionSites X.1))) ≤
       s * ENNReal.ofReal (Real.exp A *
         ∏ X ∈ Cubes.touchComponents U, Real.exp (-C.componentCredit hn ι μ X))
-  /-- **The term `ℓ₀` from below** ([WL] `eq:trivial-term-action` and the first inequality of
-  `eq:trivial-term-lower`, before the Haar volume is inserted): on the configurations `V` with
-  `‖V(b) - 1‖ < r` on every bond, `ℓ₀` is at least `s e^{-A}` times the Haar measure. -/
-  le_trivialTerm : (s * ENNReal.ofReal (Real.exp (-A))) •
-      (haarField G (C.cellNum n)).restrict {V | ∀ ν x, V ν x ∈ gaugeBall G r} ≤
-    (ϱ.labelledTerms.term (ϱ.trivialTerm hn)).toMeasure
+  /-- **The mass of `ℓ₀` from below** ([WL] `eq:trivial-term-action` and the first inequality of
+  `eq:trivial-term-lower`, before the Haar volume is inserted): `Z_{ℓ₀}` is at least `s e^{-A}`
+  times the Haar volume of the ball of the configurations `V` with `‖V(b) - 1‖ < r` on every
+  bond. -/
+  le_mass_trivialTerm : s * ENNReal.ofReal (Real.exp (-A)) *
+      haarField G (C.cellNum n) {V | ∀ ν x, V ν x ∈ gaugeBall G r} ≤
+    ϱ.labelledTerms.mass (ϱ.trivialTerm hn)
 
 end DensityExpansion
+
+/-- **The constants of the bounds of the masses at the stopping step** ([WL], the proof of
+`prop:large-field-weight`), which do not depend on the level, the coupling or the ensemble. -/
+structure LargeFieldMassConstants where
+  /-- The constant `c_⋆` of the reserve `ι_n = ¼ c_⋆ ℓ_n^{p_⋆}` of a component (Core
+  `prop:large-field-factors`). -/
+  cstar : ℝ
+  /-- `c_⋆ > 0`. -/
+  cstar_pos : 0 < cstar
+  /-- The constant `c_𝔅` of the radius `r_𝔅 = c_𝔅 g_n` of the ball of configurations ([WL]
+  `eq:trivial-term-lower`, `c_𝔅 = 1 / (10 c_h B₃)`). -/
+  cB : ℝ
+  /-- `c_𝔅 > 0`. -/
+  cB_pos : 0 < cB
+  /-- The constant `C_f` of the exponent `C_f N_q⁴` of the two comparisons. -/
+  Cf : ℝ
+  /-- `C_f ≥ 0`. -/
+  Cf_nonneg : 0 ≤ Cf
 
 namespace ParameterConstants.TubeSetting
 
@@ -95,12 +115,12 @@ the Core and of [WL]**: for some normalisation `s`, `HasLargeFieldMassBound` wit
 `𝖾 = 4 r + 1` (Core `prop:large-field-factors`), the exponent `C_f N_q⁴` with the number `N_q` of
 sites per side of the lattice of the order `n`, and the radius `r_𝔅 = c_𝔅 g_n`. -/
 def HasLargeFieldMassBound (𝔇 : RunData S.cubeSystem G) (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ)
-    (n : ℕ) (hn : n ≤ S.k) (Bh cs cB Cf : ℝ) : Prop :=
+    (n : ℕ) (hn : n ≤ S.k) (Bh : ℝ) (c : LargeFieldMassConstants) : Prop :=
   ∃ s : ℝ≥0, (S.historyDensity 𝔇 β x n hn).toDensityExpansion.HasLargeFieldMassBound hn Bh
-    (Cf * (S.cubeSystem.cellNum n : ℝ) ^ 4)
-    (cs / 4 * Real.log (S.ref n ^ (-2 : ℤ)) ^ (2 * PC.p₁ - 14 * PC.r))
+    (c.Cf * (S.cubeSystem.cellNum n : ℝ) ^ 4)
+    (c.cstar / 4 * Real.log (S.ref n ^ (-2 : ℤ)) ^ (2 * PC.p₁ - 14 * PC.r))
     (2 * 52 ^ 4 * Real.log (S.ref n ^ (-2 : ℤ)) ^ (4 * PC.r + 1))
-    (cB * (S.parameterSystem x).coupling n) s
+    (c.cB * (S.parameterSystem x).coupling n) s
 
 end ParameterConstants.TubeSetting
 
@@ -115,23 +135,24 @@ variable {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : ℕ} [NeZer
 the density `ϱ_{K'}` of the run of the target has the bounds
 `ParameterConstants.TubeSetting.HasLargeFieldMassBound`.  The ensemble enters only through the
 level, which makes the coupling `γ_q` of the stopping scale small. -/
-def HasLargeFieldMassBound (Bh cs cB Cf : ℝ) : Prop :=
+def HasLargeFieldMassBound (Bh : ℝ) (c : LargeFieldMassConstants) : Prop :=
   ∀ mT q : ℕ, 1 ≤ mT + q → ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
     (E : Ensemble (2 * L ^ (mT + q)) G), w.rg.constants.qsharp E.repConst g ≤ q →
     ∀ (K : ℕ) (hK : w.rg.stoppingIndex g q < K),
       (w.stoppingTubeSetting hg hle mT q K hK.le).HasLargeFieldMassBound
         (w.runFamily.runData (w.stoppingTubeSetting hg hle mT q K hK.le)) (w.flowCoeff hg hle K)
-        (w.rg.invSq K g) (K - w.rg.stoppingIndex g q) le_rfl Bh cs cB Cf
+        (w.rg.invSq K g) (K - w.rg.stoppingIndex g q) le_rfl Bh c
 
 end ZeroCouplingSetting.WLConstruction
 
 /-- **The bounds of the masses of the terms at the stopping step, for every construction with the
 densities of the Core** ([WL], the proof of `prop:large-field-weight`).  For a simple group, every
 `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the constants such that for all
-constants with the conditions of [WL] beyond it there are `c_⋆, c_𝔅 > 0` and `C_f ≥ 0`, which do not
-depend on `B_h`, `q`, `K` or the ensemble, such that for every `B_h ≥ C_P = 2` every construction
-with these constants, a small `γ_♯` (depending on `B_h`), a small `γ` and the densities of the Core
-has the bounds `ZeroCouplingSetting.WLConstruction.HasLargeFieldMassBound`.  Not proved.
+constants with the conditions of [WL] beyond it there are `c_⋆, c_𝔅 > 0` and `C_f ≥ 0`
+(`LargeFieldMassConstants`), which do not depend on `B_h`, `q`, `K` or the ensemble, such that for
+every `B_h ≥ C_P = 2` every construction with these constants, a small `γ_♯` (depending on `B_h`), a
+small `γ` and the densities of the Core has the bounds
+`ZeroCouplingSetting.WLConstruction.HasLargeFieldMassBound`.  Not proved.
 
 *What it stands for.*
 * The sum over the histories (`DensityExpansion.HasLargeFieldMassBound.tsum_le`) is [WL]
@@ -140,8 +161,8 @@ has the bounds `ZeroCouplingSetting.WLConstruction.HasLargeFieldMassBound`.  Not
   `eq:constant-difference` of the constants, together with [WL] `eq:history-payment`, the bound of
   the sum over the histories with a given region, by the proof of Core `prop:summed-factors` with
   the weights `e^{(C_V + B_h) P(X)}`.
-* The bound of `ℓ₀` from below (`DensityExpansion.HasLargeFieldMassBound.le_trivialTerm`) is [WL]
-  `eq:trivial-term-action` and the first inequality of `eq:trivial-term-lower`: for
+* The bound of `ℓ₀` from below (`DensityExpansion.HasLargeFieldMassBound.le_mass_trivialTerm`) is
+  [WL] `eq:trivial-term-action` and the first inequality of `eq:trivial-term-lower`: for
   `r_𝔅 = g_{K'} / (10 c_h B₃)` the test functions are one on the ball, and the exponent is at least
   `-(¾ c_h² + C_𝓔) N_q⁴`, so that `C_f = C_𝓔 + ¾ c_h²` serves in both parts.
 
@@ -171,9 +192,9 @@ theorem exists_eventually_hasLargeFieldMassBound_of_hasDensities (G : GaugeGroup
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
-      ∃ cs > 0, ∃ cB > 0, ∃ Cf ≥ 0, ∀ Bh : ℝ, 2 ≤ Bh →
+      ∃ c : LargeFieldMassConstants, ∀ Bh : ℝ, 2 ≤ Bh →
         P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
-          (·.HasLargeFieldMassBound Bh cs cB Cf) := by
+          (·.HasLargeFieldMassBound Bh c) := by
   -- The masses and the labels of the terms are those of the densities of the run, which are
   -- densities of the Core (`HasDensities`, [WL] `thm:densities`), with the coefficients of the
   -- flow.

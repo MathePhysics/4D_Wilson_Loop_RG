@@ -176,7 +176,8 @@ namespace ParameterConstants.TubeSetting
 
 variable {N : ℕ} {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : ℕ}
   {PC : ParameterConstants L} {S : PC.TubeSetting} {𝔇 : RunData S.cubeSystem G}
-  {β : ℕ → (ℕ → ℝ) → ℝ} {x : ℕ → ℝ} {n : ℕ} {hn : n ≤ S.k} {Bh cs cB Cf C c₀ B : ℝ} {d : ℕ}
+  {β : ℕ → (ℕ → ℝ) → ℝ} {x : ℕ → ℝ} {n : ℕ} {hn : n ≤ S.k} {Bh C c₀ B : ℝ} {d : ℕ}
+  {c : LargeFieldMassConstants}
 
 /-- **The bound of the weight of the large-field terms for one density of a run** ([WL]
 `eq:large-field-weight`, `eq:large-field-constants`): from the bounds of the masses, the bound `C`
@@ -184,9 +185,9 @@ of the sum of the credits, the lower bound `(c₀ r^d)^{4 m⁴}` of the Haar vol
 fields and the number `N_n⁴ ≤ B y^{4r}` of sites, with `y = log ĝ_n⁻²` and `g_n ≥ e^{-y/2}`, the sum
 over the terms `ℓ ≠ ℓ₀` is at most `largeFieldRate` at `y` times the mass of `ℓ₀`. -/
 theorem HasLargeFieldMassBound.tsum_indicator_le
-    (h : S.HasLargeFieldMassBound 𝔇 β x n hn Bh cs cB Cf) (h1 : 1 ≤ n)
+    (h : S.HasLargeFieldMassBound 𝔇 β x n hn Bh c) (h1 : 1 ≤ n)
     (hconf : ∀ ℓ : (S.historyDensity 𝔇 β x n hn).labels, ℓ.1.ConfinedRelics)
-    (hcB : 0 < cB) (hCf : 0 ≤ Cf) (hC₀ : 0 ≤ C)
+    (hC₀ : 0 ≤ C)
     (hC : ∀ ι μ : ℝ, 10 * 50 ^ 4 ≤ μ →
       open Classical in
       ∑ X with Cubes.IsTouchConn X, Real.exp (-S.cubeSystem.componentCredit hn ι μ X) ≤
@@ -207,28 +208,28 @@ theorem HasLargeFieldMassBound.tsum_indicator_le
                 ENNReal.ofReal (∏ X : ℓ.1.largeComponents, Real.exp (Bh *
                   ℓ.1.historyVolume ((S.cubeSystem.pi n ℓ.1.ord_le).unionSites X.1)))) ℓ ≤
         ENNReal.ofReal (largeFieldRate
-            (B * (2 * Cf + 4 * (-Real.log c₀ - d * Real.log (min cB 1)) + 2 * d)) (B * C) (cs / 4)
-            (4 * PC.r + 1) (2 * PC.p₁ - 14 * PC.r) y) *
+            (B * (2 * c.Cf + 4 * (-Real.log c₀ - d * Real.log (min c.cB 1)) + 2 * d)) (B * C)
+            (c.cstar / 4) (4 * PC.r + 1) (2 * PC.p₁ - 14 * PC.r) y) *
           (S.historyDensity 𝔇 β x n hn).labelledTerms.mass
             ((S.historyDensity 𝔇 β x n hn).trivialTerm hn) := by
   obtain ⟨s, hs⟩ := h
   have hy₂ : 2 ≤ y := (S.two_le_log_ref n).trans_eq hy
   rw [hy] at hs
-  have hb₀ : 0 < min cB 1 := lt_min hcB one_pos
+  have hb₀ : 0 < min c.cB 1 := lt_min c.cB_pos one_pos
   have hμ : (10 : ℝ) * 50 ^ 4 ≤ 2 * 52 ^ 4 * y ^ (4 * PC.r + 1) := by
     have h1 : (2 : ℝ) ^ 3 ≤ y ^ (4 * PC.r + 1) :=
       (pow_le_pow_right₀ one_le_two (by have := PC.two_le_r; omega)).trans
         (pow_le_pow_left₀ zero_le_two hy₂ _)
     linarith
-  have hρ : min cB 1 * Real.exp (-(y / 2)) ≤ cB * (S.parameterSystem x).coupling n :=
-    mul_le_mul (min_le_left _ _) hg (Real.exp_pos _).le hcB.le
-  have hρ₁ : min cB 1 * Real.exp (-(y / 2)) ≤ 1 :=
+  have hρ : min c.cB 1 * Real.exp (-(y / 2)) ≤ c.cB * (S.parameterSystem x).coupling n :=
+    mul_le_mul (min_le_left _ _) hg (Real.exp_pos _).le c.cB_pos.le
+  have hρ₁ : min c.cB 1 * Real.exp (-(y / 2)) ≤ 1 :=
     (mul_le_of_le_one_right hb₀.le (Real.exp_le_one_iff.2 (by linarith))).trans (min_le_right _ _)
   have hv := (hH _ (by positivity) hρ₁).trans
     (measure_mono (setOf_forall_mem_gaugeBall_mono (S.cubeSystem.cellNum n) hρ))
   have hm := hs.tsum_indicator_le h1 hconf (hC _ _ hμ) (by positivity) hv
   refine ⟨hm.1, hm.2.trans (mul_le_mul_left (ENNReal.ofReal_le_ofReal ?_) _)⟩
-  exact exp_mul_div_le_largeFieldRate hCf hC₀ hc₀ hc₀₁ hb₀ (min_le_right _ _)
+  exact exp_mul_div_le_largeFieldRate c.Cf_nonneg hC₀ hc₀ hc₀₁ hb₀ (min_le_right _ _)
     (one_le_two.trans hy₂) hB
 
 end ParameterConstants.TubeSetting
@@ -347,8 +348,8 @@ theorem exp_neg_le_coupling_stoppingTubeSetting (hK : w.rg.stoppingIndex g q ≤
 /-- **[WL] `prop:large-field-weight` from the bounds of the masses**: for `p_⋆ > 4r + 1` the bounds
 `HasLargeFieldMassBound` of the masses of the terms at the stopping step give the weight of the
 large-field terms, with `δ̄_LF(ḡ) = largeFieldRate (stoppingLog q ḡ)`. -/
-theorem HasLargeFieldMassBound.hasLargeFieldWeight {Bh cs cB Cf : ℝ}
-    (h : w.HasLargeFieldMassBound Bh cs cB Cf) (hcs : 0 < cs) (hcB : 0 < cB) (hCf : 0 ≤ Cf)
+theorem HasLargeFieldMassBound.hasLargeFieldWeight {Bh : ℝ}
+    {c : LargeFieldMassConstants} (h : w.HasLargeFieldMassBound Bh c)
     (hp : 4 * (w.PC.r : ℝ) + 1 < 2 * w.PC.p₁ - 14 * w.PC.r) : w.HasLargeFieldWeight Bh := by
   intro mT q hmq
   obtain ⟨C, hC₀, hC⟩ := exists_sum_exp_neg_componentCredit_le
@@ -356,8 +357,9 @@ theorem HasLargeFieldMassBound.hasLargeFieldWeight {Bh cs cB Cf : ℝ}
   set d := Module.finrank ℝ (GaugeGroup.LieSpace G.lieInput_of_compactSpace)
   set B : ℝ := (L ^ 3 * L ^ w.PC.m * (L * 2 ^ w.PC.r) * (2 * L ^ (mT + q))) ^ 4 with hB
   set δ : ℝ → ℝ := fun y ↦ largeFieldRate
-    (B * (2 * Cf + 4 * (-Real.log c₀ - d * Real.log (min cB 1)) + 2 * d)) (B * C) (cs / 4)
+    (B * (2 * c.Cf + 4 * (-Real.log c₀ - d * Real.log (min c.cB 1)) + 2 * d)) (B * C) (c.cstar / 4)
     (4 * w.PC.r + 1) (2 * w.PC.p₁ - 14 * w.PC.r) y
+  have hcs := c.cstar_pos
   have hδ : ∀ y, 0 ≤ δ y := fun y ↦ largeFieldRate_nonneg (by positivity) _ _ _
   refine ⟨fun g ↦ δ (w.stoppingLog q g), fun g ↦ hδ _,
     (tendsto_largeFieldRate _ _ (by positivity) (by push_cast; exact hp)).comp
@@ -367,7 +369,7 @@ theorem HasLargeFieldMassBound.hasLargeFieldWeight {Bh cs cB Cf : ℝ}
     rw [hB, mul_comm 4 w.PC.r, pow_mul, ← mul_pow]
     exact pow_le_pow_left₀ (Nat.cast_nonneg _) (cellNum_stoppingTubeSetting_le hK) 4
   have hm := (h mT q hmq g hg hle E hE K hK).tsum_indicator_le (Nat.sub_pos_of_lt hK)
-    (w.stoppingTerms hg hle hmq hK.le E D).confined hcB hCf hC₀ (hC _ _ _) hc₀ hc₀₁
+    (w.stoppingTerms hg hle hmq hK.le E D).confined hC₀ (hC _ _ _) hc₀ hc₀₁
     (hH _) (log_ref_stoppingTubeSetting hK.le) (exp_neg_le_coupling_stoppingTubeSetting hK.le)
     hsites
   exact StoppingTerms.largeFieldWeight_of_tsum_indicator_le (hδ _) hm.1 hm.2

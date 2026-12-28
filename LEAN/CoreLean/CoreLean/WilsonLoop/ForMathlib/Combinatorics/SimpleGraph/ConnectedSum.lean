@@ -35,6 +35,8 @@ uses to sum over the groups of a step.
   by the connected sets which contain a neighbour of `p`, the components of `D`.
 * `SimpleGraph.connectedSum_le_exp_of_isKP`, `SimpleGraph.connectedSum_le_exp`: under the condition
   of Kotecký and Preiss the sum is at most `exp (a p)`.
+* `SimpleGraph.sum_pow_card_connected_mem_le`: in a finite graph of degree at most `Δ` the sum of
+  `ρ^{#X}` over the connected sets `X ∋ x` is at most `ρ e^a`, if `Δ ρ e^a ≤ a`.
 * `SimpleGraph.markedConnectedSum_le_mul_exp`: if moreover
   `Σ_{q ~ p} (m(q) + w(q) η(q)) e^{a(q)} ≤ η(p)`, the marked sum is at most `η(p) e^{a(p)}`.
 * `SimpleGraph.tsum_prod_erase_le_exp_of_tree_condition`,
@@ -311,6 +313,30 @@ theorem connectedSum_le_exp [Fintype ι] [DecidableRel Γ.Adj] (hw : ∀ i, 0 �
   connectedSum_le_exp_of_isKP hw (fun p _ hs ↦ le_trans (sum_le_sum_of_subset_of_nonneg
     (fun q hq ↦ mem_filter.2 ⟨mem_univ q, hs q hq⟩) fun q _ _ ↦
       mul_nonneg (hw q) (Real.exp_pos _).le) (hKP p)) hp
+
+open Classical in
+/-- **The connected sets which contain a vertex, weighted by the number of their vertices**: in a
+finite graph of degree at most `Δ` the sum of `ρ^{#X}` over the connected sets `X ∋ x` is at most
+`ρ e^a`, if `Δ ρ e^a ≤ a` (the criterion of Kotecký and Preiss with constant weights).
+
+`CoreLean.sum_animals_le` and `CoreLean.domain_sum_finset` (`CoreLean/CubeCount.lean`) bound such
+sums for the degree `8` and the weights `e^{-κ d(X)}`, by counting the connected sets of `n`
+vertices. -/
+theorem sum_pow_card_connected_mem_le [Fintype ι] (Γ : SimpleGraph ι) {Δ : ℕ}
+    (hΔ : ∀ v, Γ.degree v ≤ Δ) {ρ a : ℝ} (hρ : 0 ≤ ρ) (ha : Δ * (ρ * Real.exp a) ≤ a) (x : ι) :
+    ∑ X with x ∈ X ∧ (Γ.induce ((X : Finset ι) : Set ι)).Connected, ρ ^ #X ≤
+      ρ * Real.exp a := by
+  have hKP : ∀ p, ∑ q with Γ.Adj q p, ρ * Real.exp a ≤ a := fun p ↦ by
+    rw [sum_const, nsmul_eq_mul]
+    refine le_trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 ?_) (by positivity)) ha
+    exact (card_le_card fun q hq ↦ (mem_neighborFinset _ _ _).2 (mem_filter.1 hq).2.symm).trans
+      ((Γ.card_neighborFinset_eq_degree p).trans_le (hΔ p))
+  calc ∑ X with x ∈ X ∧ (Γ.induce ((X : Finset ι) : Set ι)).Connected, ρ ^ #X
+      = ρ * Γ.connectedSum (fun _ ↦ ρ) (univ.erase x) x := by
+        rw [mul_connectedSum_erase_eq (w := fun _ ↦ ρ) (mem_univ x), powerset_univ]
+        exact sum_congr rfl fun X _ ↦ (prod_const ρ).symm
+    _ ≤ ρ * Real.exp a := mul_le_mul_of_nonneg_left
+        (connectedSum_le_exp (a := fun _ ↦ a) (fun _ ↦ hρ) hKP (notMem_erase x univ)) hρ
 
 /-! ### Sums with a marked vertex -/
 

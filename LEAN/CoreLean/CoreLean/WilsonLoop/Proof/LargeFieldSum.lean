@@ -43,17 +43,6 @@ namespace DensityExpansion.HasLargeFieldMassBound
 variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] {n : ℕ}
   {ϱ : DensityExpansion C G n} {hn : n ≤ C.k} {Bh A ι μ r v S : ℝ} {s : ℝ≥0}
 
-/-- **The mass of `ℓ₀` from below** ([WL] `eq:trivial-term-lower`): it is at least `s e^{-A} v` for
-a lower bound `v` of the Haar volume of the ball of configurations. -/
-theorem le_mass_trivialTerm (h : ϱ.HasLargeFieldMassBound hn Bh A ι μ r s)
-    (hv : ENNReal.ofReal v ≤ haarField G (C.cellNum n) {V | ∀ ν x, V ν x ∈ gaugeBall G r}) :
-    s * ENNReal.ofReal (Real.exp (-A)) * ENNReal.ofReal v ≤
-      ϱ.labelledTerms.mass (ϱ.trivialTerm hn) := by
-  have h1 := h.le_trivialTerm Set.univ
-  rw [smul_apply, Measure.restrict_apply_univ, smul_eq_mul,
-    ExpansionTerm.toMeasure_apply_univ] at h1
-  exact (mul_le_mul_right hv _).trans h1
-
 open Classical in
 /-- **The sum over the terms `ℓ ≠ ℓ₀`** with the weights `e^{B_h P(X)}` ([WL] `eq:pattern-sum`,
 `eq:large-field-weight`): `Z_{ℓ₀} ≠ 0`, and the sum is at most `e^{2A} (e^S - 1) / v · Z_{ℓ₀}`,
@@ -73,7 +62,7 @@ theorem tsum_indicator_le (h : ϱ.HasLargeFieldMassBound hn Bh A ι μ r s) (h1 
   set F : ϱ.labels → ℝ≥0∞ := fun ℓ ↦
     ϱ.labelledTerms.mass ℓ * ENNReal.ofReal (∏ X : ℓ.1.largeComponents,
       Real.exp (Bh * ℓ.1.historyVolume ((C.pi n ℓ.1.ord_le).unionSites X.1))) with hF
-  have hm := h.le_mass_trivialTerm hv
+  have hm := (mul_le_mul_right hv _).trans h.le_mass_trivialTerm
   have hs : (s : ℝ≥0∞) ≠ 0 := ENNReal.coe_ne_zero.2 h.ne_zero
   refine ⟨fun h0 ↦ ?_, ?_⟩
   · rw [h0, nonpos_iff_eq_zero, mul_eq_zero, mul_eq_zero, ENNReal.ofReal_eq_zero,
