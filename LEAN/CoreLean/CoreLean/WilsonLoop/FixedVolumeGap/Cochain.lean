@@ -1,0 +1,261 @@
+module
+
+public import CoreLean.WilsonLoop.FixedVolumeGap.Torus
+public import Mathlib.Data.ZMod.ValMinAbs
+
+/-!
+# Cochains of the periodic lattice, their coboundary and their periods
+
+The periodic lattice with sides `n : Fin d → ℕ` is a cubical complex: its cells are the pairs
+`(S, x)` of a set `S ⊆ {0, …, d - 1}` of directions and a base point `x`, the cell spanned at `x`
+by the unit vectors `e_i`, `i ∈ S`; the `k`-cells are those with `|S| = k` (sites, bonds,
+plaquettes, cubes, …), oriented by the order of the directions.  A cochain with values in an
+additive group `A` is a value on every cell (`TorusCochain A n`); a `k`-cochain is read on the
+`k`-cells only.  The coboundary is
+
+`(dc)(S, x) = ∑_{i ∈ S} (-1)^{#{j ∈ S | j < i}} (c(S ∖ i, x + e_i) - c(S ∖ i, x))`,
+
+which raises the degree by one.  The period of a `2`-cochain `w` in the coordinate plane `(μ, ν)`
+is its sum over the coordinate two-torus through the origin.  For a `2`-cocycle on the
+three-torus, the three periods are the class in `H²(𝕋³; A) ≅ A³` which labels the magnetic flux
+sectors of [FV] §4 (upstream's `drafts/FINITE_VOLUME_MASS_GAP.tex`, fv:224–260), and the periods
+of a coboundary vanish (`period_coboundary`).
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.TorusCochain A n`: the cochains of the periodic lattice.
+* `CoreLean.WilsonLoop.TorusCochain.coboundary`: the coboundary `d`.
+* `CoreLean.WilsonLoop.TorusCochain.IsCocycle k c`: `dc = 0` on the `(k + 1)`-cells.
+* `CoreLean.WilsonLoop.CoordinatePlane d`: the coordinate planes `(μ, ν)`, `μ < ν`.
+* `CoreLean.WilsonLoop.TorusCochain.periods`: the periods of a `2`-cochain.
+* `CoreLean.WilsonLoop.TorusSite.IsWithin D x y`: `x` and `y` differ by at most `D` in each
+  periodic coordinate.
+
+## Main statements
+
+* `CoreLean.WilsonLoop.TorusCochain.coboundary_coboundary`: `d ∘ d = 0`.
+* `CoreLean.WilsonLoop.TorusCochain.period_coboundary`: the periods of the coboundary of a
+  `1`-cochain vanish.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+variable {d : ℕ}
+
+/-! ### Distances on the periodic lattice -/
+
+/-- `x` and `y` differ by at most `D` lattice units in each periodic coordinate: the distance
+`|x_i - y_i|` on `ℤ / n_i ℤ` is the absolute value of the representative of least absolute
+value. -/
+def TorusSite.IsWithin {n : Fin d → ℕ} (D : ℕ) (x y : TorusSite n) : Prop :=
+  ∀ i, (ZMod.valMinAbs (n := n i) (x i - y i)).natAbs ≤ D
+
+theorem TorusSite.isWithin_refl {n : Fin d → ℕ} (D : ℕ) (x : TorusSite n) :
+    TorusSite.IsWithin D x x := by
+  simp [TorusSite.IsWithin]
+
+theorem TorusSite.IsWithin.symm {n : Fin d → ℕ} {D : ℕ} {x y : TorusSite n}
+    (h : TorusSite.IsWithin D x y) : TorusSite.IsWithin D y x := fun i ↦ by
+  rw [← neg_sub, ZMod.natAbs_valMinAbs_neg]
+  exact h i
+
+theorem TorusSite.IsWithin.mono {n : Fin d → ℕ} {D D' : ℕ} {x y : TorusSite n}
+    (h : TorusSite.IsWithin D x y) (hD : D ≤ D') : TorusSite.IsWithin D' x y :=
+  fun i ↦ (h i).trans hD
+
+/-! ### Cochains and the coboundary -/
+
+/-- **The cochains of the periodic lattice** with sides `n`, with values in `A`: a value `c(S, x)`
+on each cell, the cell spanned at the base point `x` by the unit vectors `e_i`, `i ∈ S`.  A
+`k`-cochain is read on the cells with `|S| = k`. -/
+abbrev TorusCochain (A : Type*) (n : Fin d → ℕ) :=
+  Finset (Fin d) → TorusSite n → A
+
+namespace TorusCochain
+
+variable {A : Type*} [AddCommGroup A] {n : Fin d → ℕ}
+
+/-- The orientation sign `(-1)^{#{j ∈ S | j < i}}` of the face of the cell `S` opposite to the
+direction `i`. -/
+def faceSign (S : Finset (Fin d)) (i : Fin d) : ℤ :=
+  (-1) ^ (S.filter (· < i)).card
+
+/-- **The coboundary** `(dc)(S, x) = ∑_{i ∈ S} ± (c(S ∖ i, x + e_i) - c(S ∖ i, x))`, with the sign
+`faceSign S i`.  On the plaquettes, `(dc)({μ, ν}, x)` for `μ < ν` is the circulation
+`c_μ(x) + c_ν(x + e_μ) - c_μ(x + e_ν) - c_ν(x)` of the `1`-cochain `c` (`coboundary_pair`). -/
+def coboundary : TorusCochain A n →+ TorusCochain A n where
+  toFun c S x := ∑ i ∈ S, faceSign S i •
+    (c (S.erase i) (x + TorusSite.unit i) - c (S.erase i) x)
+  map_zero' := by
+    ext
+    simp
+  map_add' c c' := by
+    ext S x
+    simp only [Pi.add_apply, ← Finset.sum_add_distrib, ← smul_add]
+    refine Finset.sum_congr rfl fun _ _ ↦ ?_
+    abel_nf
+
+theorem coboundary_apply (c : TorusCochain A n) (S : Finset (Fin d)) (x : TorusSite n) :
+    coboundary c S x = ∑ i ∈ S, faceSign S i •
+      (c (S.erase i) (x + TorusSite.unit i) - c (S.erase i) x) :=
+  rfl
+
+/-- On a plaquette the coboundary of a `1`-cochain is its circulation. -/
+theorem coboundary_pair (c : TorusCochain A n) {μ ν : Fin d} (h : μ < ν) (x : TorusSite n) :
+    coboundary c {μ, ν} x =
+      c {μ} x + c {ν} (x + TorusSite.unit μ) - c {μ} (x + TorusSite.unit ν) - c {ν} x := by
+  have hne : μ ≠ ν := h.ne
+  have hμ : ({μ, ν} : Finset (Fin d)).filter (· < μ) = ∅ := by
+    ext j
+    simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton,
+      Finset.notMem_empty, iff_false, not_and, not_lt]
+    rintro (rfl | rfl)
+    exacts [le_rfl, h.le]
+  have hν : ({μ, ν} : Finset (Fin d)).filter (· < ν) = {μ} := by
+    ext j
+    simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨rfl | rfl, hj⟩
+      · rfl
+      · exact absurd hj (lt_irrefl _)
+    · rintro rfl
+      exact ⟨Or.inl rfl, h⟩
+  have hμ' : ({μ, ν} : Finset (Fin d)).erase μ = {ν} := by
+    rw [Finset.erase_insert (by simpa using hne)]
+  have hν' : ({μ, ν} : Finset (Fin d)).erase ν = {μ} := by
+    rw [Finset.pair_comm, Finset.erase_insert (by simpa using hne.symm)]
+  rw [coboundary_apply, Finset.sum_pair hne, faceSign, faceSign, hμ, hν, hμ', hν']
+  simp only [Finset.card_empty, pow_zero, one_smul, Finset.card_singleton, pow_one, neg_smul]
+  abel
+
+/-- Removing the direction `i` from the cell `S` changes the sign of the face opposite to `j` by
+`-1` if `i < j`. -/
+theorem faceSign_erase {S : Finset (Fin d)} {i j : Fin d} (hi : i ∈ S) :
+    faceSign (S.erase i) j = (if i < j then -1 else 1) * faceSign S j := by
+  unfold faceSign
+  rw [Finset.filter_erase]
+  split_ifs with h
+  · have hm : i ∈ S.filter (· < j) := Finset.mem_filter.2 ⟨hi, h⟩
+    obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (Finset.card_pos.2 ⟨i, hm⟩).ne'
+    rw [Finset.card_erase_of_mem hm, hk, Nat.succ_sub_one, pow_succ]
+    ring
+  · rw [Finset.erase_eq_of_notMem (by simp [h]), one_mul]
+
+/-- **The coboundary squares to zero**: `d (d c) = 0`.  The terms of `d (d c)` on a cell `S` come in
+pairs `(i, j)`, `(j, i)` of directions of `S`, with opposite signs (`faceSign_erase`). -/
+theorem coboundary_coboundary (c : TorusCochain A n) : coboundary (coboundary c) = 0 := by
+  ext S x
+  -- the term of the ordered pair `(i, j)` of directions of `S`
+  let F : Fin d → Fin d → A := fun i j ↦ c ((S.erase i).erase j)
+    (x + TorusSite.unit i + TorusSite.unit j) - c ((S.erase i).erase j) (x + TorusSite.unit i) -
+    c ((S.erase i).erase j) (x + TorusSite.unit j) + c ((S.erase i).erase j) x
+  let g : (_ : Fin d) × Fin d → A := fun p ↦
+    (faceSign S p.1 * faceSign (S.erase p.1) p.2) • F p.1 p.2
+  have hF (i j : Fin d) : F j i = F i j := by
+    simp only [F, Finset.erase_right_comm, add_right_comm x (TorusSite.unit j)]
+    abel
+  have hsum : coboundary (coboundary c) S x = ∑ p ∈ S.sigma fun i ↦ S.erase i, g p := by
+    rw [Finset.sum_sigma, coboundary_apply]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [coboundary_apply, coboundary_apply, ← Finset.sum_sub_distrib, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    simp only [g, F, mul_smul, ← smul_sub]
+    congr 2
+    abel
+  rw [hsum, Pi.zero_apply, Pi.zero_apply]
+  refine Finset.sum_involution (fun p _ ↦ ⟨p.2, p.1⟩) (fun p hp ↦ ?_) (fun p hp _ h ↦ ?_)
+    (fun p hp ↦ ?_) fun _ _ ↦ rfl
+  · obtain ⟨hi, hj⟩ := Finset.mem_sigma.1 hp
+    obtain ⟨hji, hj⟩ := Finset.mem_erase.1 hj
+    simp only [g, hF, faceSign_erase hi, faceSign_erase hj, ← add_smul]
+    rcases lt_or_gt_of_ne hji with h | h
+    · simp [h, h.not_gt, mul_comm (faceSign S p.1)]
+    · simp [h, h.not_gt, mul_comm (faceSign S p.1)]
+  · obtain ⟨-, hj⟩ := Finset.mem_sigma.1 hp
+    exact (Finset.mem_erase.1 hj).1 (congrArg Sigma.fst h)
+  · obtain ⟨hi, hj⟩ := Finset.mem_sigma.1 hp
+    obtain ⟨hji, hj⟩ := Finset.mem_erase.1 hj
+    exact Finset.mem_sigma.2 ⟨hj, Finset.mem_erase.2 ⟨hji.symm, hi⟩⟩
+
+/-- **A `k`-cocycle**: the coboundary vanishes on every `(k + 1)`-cell. -/
+def IsCocycle (k : ℕ) (c : TorusCochain A n) : Prop :=
+  ∀ S : Finset (Fin d), S.card = k + 1 → coboundary c S = 0
+
+/-- A coboundary is a cocycle. -/
+theorem isCocycle_coboundary (k : ℕ) (c : TorusCochain A n) : IsCocycle k (coboundary c) :=
+  fun S _ ↦ by rw [coboundary_coboundary]; rfl
+
+end TorusCochain
+
+/-! ### Periods of `2`-cochains -/
+
+/-- **The coordinate planes** `(μ, ν)`, `μ < ν`, of the lattice of dimension `d`: the index set of
+the periods of a `2`-cochain.  For `d = 3` these are the three planes `(1, 2)`, `(1, 3)`, `(2, 3)`
+of the spatial labels `m = (m₁₂, m₁₃, m₂₃)` of [FV] §4 (fv:264). -/
+abbrev CoordinatePlane (d : ℕ) :=
+  {p : Fin d × Fin d // p.1 < p.2}
+
+namespace TorusCochain
+
+variable {A : Type*} [AddCommGroup A] {n : Fin d → ℕ} [∀ i, NeZero (n i)]
+
+/-- **The period of a `2`-cochain** `w` in the plane `(μ, ν)`: its sum
+`∑_{a, b} w({μ, ν}, a e_μ + b e_ν)` over the plaquettes of the coordinate two-torus through the
+origin. -/
+def period (w : TorusCochain A n) (μ ν : Fin d) : A :=
+  ∑ a : ZMod (n μ), ∑ b : ZMod (n ν), w {μ, ν} (Pi.single μ a + Pi.single ν b)
+
+/-- **The periods of a `2`-cochain** in the coordinate planes, as an additive map. -/
+def periods : TorusCochain A n →+ (CoordinatePlane d → A) where
+  toFun w p := period w p.1.1 p.1.2
+  map_zero' := by
+    ext
+    simp [period]
+  map_add' w w' := by
+    ext
+    simp [period, Finset.sum_add_distrib]
+
+theorem periods_apply (w : TorusCochain A n) (p : CoordinatePlane d) :
+    periods w p = period w p.1.1 p.1.2 :=
+  rfl
+
+/-- The sum of `f (x + e_i)` over the `i`-th periodic coordinate is the sum of `f x`. -/
+theorem sum_single_add_unit {μ : Fin d} (f : TorusSite n → A) (y : TorusSite n) :
+    ∑ a : ZMod (n μ), f (Pi.single μ a + y + TorusSite.unit μ) =
+      ∑ a : ZMod (n μ), f (Pi.single μ a + y) := by
+  refine Fintype.sum_equiv (Equiv.addRight 1) _ _ fun a ↦ ?_
+  simp only [Equiv.coe_addRight, TorusSite.unit, Pi.single_add]
+  abel_nf
+
+/-- **The periods of a coboundary vanish.** -/
+theorem period_coboundary (c : TorusCochain A n) {μ ν : Fin d} (h : μ < ν) :
+    period (coboundary c) μ ν = 0 := by
+  have h₁ (b : ZMod (n ν)) := sum_single_add_unit (μ := μ) (c {ν}) (Pi.single ν b)
+  have h₂ (a : ZMod (n μ)) : ∑ b : ZMod (n ν), c {μ} (Pi.single μ a + Pi.single ν b +
+      TorusSite.unit ν) = ∑ b : ZMod (n ν), c {μ} (Pi.single μ a + Pi.single ν b) := by
+    simpa only [add_comm (Pi.single ν _)] using
+      sum_single_add_unit (μ := ν) (c {μ}) (Pi.single μ a)
+  have hsplit (x : TorusSite n) : c {μ} x + c {ν} (x + TorusSite.unit μ) -
+      c {μ} (x + TorusSite.unit ν) - c {ν} x =
+      (c {μ} x - c {μ} (x + TorusSite.unit ν)) + (c {ν} (x + TorusSite.unit μ) - c {ν} x) := by
+    abel
+  simp only [period, coboundary_pair c h, hsplit, Finset.sum_add_distrib, Finset.sum_sub_distrib,
+    h₂, sub_self, zero_add]
+  rw [Finset.sum_comm]
+  simp only [h₁]
+  exact sub_eq_zero.2 Finset.sum_comm
+
+theorem periods_coboundary (c : TorusCochain A n) : periods (coboundary c) = 0 :=
+  funext fun p ↦ period_coboundary c p.2
+
+end TorusCochain
+
+end WilsonLoop
+
+end CoreLean

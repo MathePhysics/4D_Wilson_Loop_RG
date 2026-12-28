@@ -2668,7 +2668,9 @@ public import CoreLean.WilsonLoop.Core.ZoneChartOrbit
 public import CoreLean.WilsonLoop.Core.ZoneFullOrbit
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.Counterexamples.BlockMeanTransportsPermute
+public import CoreLean.WilsonLoop.FixedVolumeGap.Cochain
 public import CoreLean.WilsonLoop.FixedVolumeGap.Correlation
+public import CoreLean.WilsonLoop.FixedVolumeGap.Flux
 public import CoreLean.WilsonLoop.FixedVolumeGap.Limit
 public import CoreLean.WilsonLoop.FixedVolumeGap.MainTheorem
 public import CoreLean.WilsonLoop.FixedVolumeGap.Spectrum
@@ -3138,6 +3140,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiWithD
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.AEInvariantOfIntegral
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.Jacobian
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.LpSpace.IndicatorMul
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.ContinuousOn
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.Pi
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Averaging

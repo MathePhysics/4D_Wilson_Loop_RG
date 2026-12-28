@@ -1,0 +1,96 @@
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.MeasureTheory.Function.Holder
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.MeasureTheory.Function.LpSpace.Indicator
+
+/-!
+# Multiplication by the indicator function of a set, on `Lp`
+
+For a measurable set `s` of a finite measure space, `f ↦ 𝟙_s f` is a continuous linear map of
+`Lp E p μ`, the Hölder product with the element `𝟙_s` of `L^∞` (`ContinuousLinearMap.holderL`).
+On `L²` it is the orthogonal projection onto the functions vanishing off `s`.
+
+## Main definitions
+
+* `MeasureTheory.Lp.indicatorL 𝕜 E p μ hs`: the operator `f ↦ 𝟙_s f` on `Lp E p μ`.
+
+## Main statements
+
+* `MeasureTheory.Lp.coeFn_indicatorL`: `𝟙_s f` is a.e. the indicator of `f`.
+* `MeasureTheory.Lp.isStarProjection_indicatorL`: on `L²` it is an orthogonal projection.
+
+A Mathlib candidate, for `Mathlib/MeasureTheory/Function/LpSpace/Indicator.lean`.
+-/
+
+@[expose] public section
+
+open scoped ENNReal InnerProductSpace
+
+noncomputable section
+
+namespace MeasureTheory
+
+namespace Lp
+
+variable {α 𝕜 E : Type*} {m : MeasurableSpace α} {s : Set α}
+
+section NormedSpace
+
+variable [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] {p : ℝ≥0∞}
+  [Fact (1 ≤ p)] {μ : Measure α} [IsFiniteMeasure μ]
+
+variable (𝕜 E p μ) in
+/-- **Multiplication by the indicator function of a measurable set** `s` on `Lp E p μ`: the Hölder
+product `f ↦ 𝟙_s • f` with the element `𝟙_s` of `L^∞` (`coeFn_indicatorL`). -/
+def indicatorL (hs : MeasurableSet s) : Lp E p μ →L[𝕜] Lp E p μ :=
+  (ContinuousLinearMap.lsmul 𝕜 𝕜).holderL μ ∞ p p
+    (indicatorConstLp ∞ hs (measure_ne_top μ s) (1 : 𝕜))
+
+theorem coeFn_indicatorL (hs : MeasurableSet s) (f : Lp E p μ) :
+    indicatorL 𝕜 E p μ hs f =ᵐ[μ] s.indicator f := by
+  filter_upwards [ContinuousLinearMap.coeFn_holder (r := p) (ContinuousLinearMap.lsmul 𝕜 𝕜)
+    (indicatorConstLp ∞ hs (measure_ne_top μ s) (1 : 𝕜)) f,
+    indicatorConstLp_coeFn (p := ∞) (hs := hs) (hμs := measure_ne_top μ s) (c := (1 : 𝕜))]
+    with x hx h1
+  rw [indicatorL, ContinuousLinearMap.holderL_apply_apply, hx, h1]
+  by_cases hxs : x ∈ s <;> simp [hxs]
+
+/-- Multiplying twice by the indicator of `s` is multiplying once. -/
+theorem indicatorL_indicatorL (hs : MeasurableSet s) (f : Lp E p μ) :
+    indicatorL 𝕜 E p μ hs (indicatorL 𝕜 E p μ hs f) = indicatorL 𝕜 E p μ hs f := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_indicatorL (𝕜 := 𝕜) hs (indicatorL 𝕜 E p μ hs f),
+    coeFn_indicatorL (𝕜 := 𝕜) hs f] with x hx h1
+  rw [hx]
+  by_cases hxs : x ∈ s <;> simp [hxs, h1]
+
+theorem isIdempotentElem_indicatorL (hs : MeasurableSet s) :
+    IsIdempotentElem (indicatorL 𝕜 E p μ hs) :=
+  ContinuousLinearMap.ext fun f ↦ indicatorL_indicatorL hs f
+
+end NormedSpace
+
+section InnerProductSpace
+
+variable [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] {μ : Measure α}
+  [IsFiniteMeasure μ]
+
+/-- **On `L²`, multiplication by the indicator of `s` is an orthogonal projection**, onto the
+functions which vanish off `s`. -/
+theorem isStarProjection_indicatorL [CompleteSpace E] (hs : MeasurableSet s) :
+    IsStarProjection (indicatorL 𝕜 E 2 μ hs) := by
+  refine ⟨isIdempotentElem_indicatorL hs, ?_⟩
+  refine (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric).2 fun f g ↦ ?_
+  simp only [ContinuousLinearMap.coe_coe, L2.inner_def]
+  refine integral_congr_ae ?_
+  filter_upwards [coeFn_indicatorL (𝕜 := 𝕜) hs f, coeFn_indicatorL (𝕜 := 𝕜) hs g] with x hf hg
+  rw [hf, hg]
+  by_cases hxs : x ∈ s <;> simp [hxs]
+
+end InnerProductSpace
+
+end Lp
+
+end MeasureTheory
