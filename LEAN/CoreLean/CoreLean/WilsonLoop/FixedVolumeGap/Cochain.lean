@@ -26,6 +26,8 @@ of a coboundary vanish (`period_coboundary`).
 * `CoreLean.WilsonLoop.TorusCochain A n`: the cochains of the periodic lattice.
 * `CoreLean.WilsonLoop.TorusCochain.coboundary`: the coboundary `d`.
 * `CoreLean.WilsonLoop.TorusCochain.IsCocycle k c`: `dc = 0` on the `(k + 1)`-cells.
+* `CoreLean.WilsonLoop.TorusCochain.supported P`: the cochains vanishing off the cells satisfying
+  `P`, an additive subgroup.
 * `CoreLean.WilsonLoop.CoordinatePlane d`: the coordinate planes `(μ, ν)`, `μ < ν`.
 * `CoreLean.WilsonLoop.TorusCochain.periods`: the periods of a `2`-cochain.
 * `CoreLean.WilsonLoop.TorusSite.IsWithin D x y`: `x` and `y` differ by at most `D` in each
@@ -34,6 +36,10 @@ of a coboundary vanish (`period_coboundary`).
 ## Main statements
 
 * `CoreLean.WilsonLoop.TorusCochain.coboundary_coboundary`: `d ∘ d = 0`.
+* `CoreLean.WilsonLoop.TorusCochain.coboundary_mem_supported_card`: the coboundary raises the
+  degree by one.
+* `CoreLean.WilsonLoop.TorusCochain.coboundary_insert`: the coboundary on a cell, split into the
+  face pair in one direction and the others.
 * `CoreLean.WilsonLoop.TorusCochain.period_coboundary`: the periods of the coboundary of a
   `1`-cochain vanish.
 * `CoreLean.WilsonLoop.TorusCochain.planeSum_eq_period`: the sum of a `2`-cocycle over any
@@ -195,6 +201,112 @@ def IsCocycle (k : ℕ) (c : TorusCochain A n) : Prop :=
 /-- A coboundary is a cocycle. -/
 theorem isCocycle_coboundary (k : ℕ) (c : TorusCochain A n) : IsCocycle k (coboundary c) :=
   fun S _ ↦ by rw [coboundary_coboundary]; rfl
+
+/-! ### Cochains supported on a set of cells -/
+
+/-- **The cochains supported on the cells satisfying `P`**: those which vanish on every other
+cell, an additive subgroup. -/
+def supported (P : Finset (Fin d) → TorusSite n → Prop) : AddSubgroup (TorusCochain A n) where
+  carrier := {c | ∀ S x, c S x ≠ 0 → P S x}
+  zero_mem' := by simp
+  add_mem' {c c'} hc hc' S x h := by
+    by_contra hP
+    have h₁ : c S x = 0 := by_contra fun h₁ ↦ hP (hc S x h₁)
+    have h₂ : c' S x = 0 := by_contra fun h₂ ↦ hP (hc' S x h₂)
+    simp [h₁, h₂] at h
+  neg_mem' {c} hc S x h := hc S x (by simpa using h)
+
+variable {P Q : Finset (Fin d) → TorusSite n → Prop} {c w : TorusCochain A n}
+
+theorem mem_supported : c ∈ supported P ↔ ∀ S x, c S x ≠ 0 → P S x :=
+  Iff.rfl
+
+theorem apply_eq_zero_of_mem_supported (hc : c ∈ supported P) {S : Finset (Fin d)}
+    {x : TorusSite n} (h : ¬ P S x) : c S x = 0 :=
+  by_contra fun h' ↦ h (hc S x h')
+
+theorem supported_mono (h : ∀ S x, P S x → Q S x) : supported (A := A) P ≤ supported Q :=
+  fun _ hc S x hx ↦ h S x (hc S x hx)
+
+theorem mem_supported_and : c ∈ supported (fun S x ↦ P S x ∧ Q S x) ↔
+    c ∈ supported P ∧ c ∈ supported Q :=
+  ⟨fun h ↦ ⟨supported_mono (fun _ _ h ↦ h.1) h, supported_mono (fun _ _ h ↦ h.2) h⟩,
+    fun h S x hx ↦ ⟨h.1 S x hx, h.2 S x hx⟩⟩
+
+/-- A nonzero value of a coboundary comes from a nonzero value of the cochain on a face. -/
+theorem exists_apply_ne_zero_of_coboundary_ne_zero {S : Finset (Fin d)} {x : TorusSite n}
+    (h : coboundary c S x ≠ 0) :
+    ∃ i ∈ S, c (S.erase i) (x + TorusSite.unit i) ≠ 0 ∨ c (S.erase i) x ≠ 0 := by
+  rw [coboundary_apply] at h
+  obtain ⟨i, hi, h⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
+  refine ⟨i, hi, ?_⟩
+  by_contra! h'
+  simp [h'.1, h'.2] at h
+
+/-- **The coboundary raises the degree**: the coboundary of a cochain supported on the
+`(k - 1)`-cells is supported on the `k`-cells. -/
+theorem coboundary_mem_supported_card {k : ℕ} (hc : c ∈ supported fun S _ ↦ S.card + 1 = k) :
+    coboundary c ∈ supported fun S (_ : TorusSite n) ↦ S.card = k := fun S x h ↦ by
+  obtain ⟨i, hi, h⟩ := exists_apply_ne_zero_of_coboundary_ne_zero h
+  have : (S.erase i).card + 1 = k := h.elim (hc _ _) (hc _ _)
+  rwa [Finset.card_erase_of_mem hi, Nat.sub_add_cancel (Finset.card_pos.2 ⟨i, hi⟩)] at this
+
+/-- A `k`-cocycle has `d w = 0` on every cell when it is supported on the `k`-cells. -/
+theorem coboundary_eq_zero_of_isCocycle {k : ℕ} (hw : IsCocycle k w)
+    (hk : w ∈ supported fun S (_ : TorusSite n) ↦ S.card = k) (S : Finset (Fin d))
+    (x : TorusSite n) : coboundary w S x = 0 := by
+  by_cases hS : S.card = k + 1
+  · exact congrFun (hw S hS) x
+  · exact apply_eq_zero_of_mem_supported
+      (coboundary_mem_supported_card (k := k + 1) (by simpa using hk)) hS
+
+/-! ### The faces of a cell in a direction -/
+
+/-- `(-1)^{[j < i]}`: adding the direction `j ∉ S` to the cell `S` changes the sign of the face
+opposite to `i` when `j < i`. -/
+theorem faceSign_insert {S : Finset (Fin d)} {i j : Fin d} (hj : j ∉ S) :
+    faceSign (insert j S) i = (if j < i then -1 else 1) * faceSign S i := by
+  unfold faceSign
+  rw [Finset.filter_insert]
+  split_ifs with h
+  · rw [Finset.card_insert_of_notMem (by simp [hj]), pow_succ]
+    ring
+  · rw [one_mul]
+
+/-- The signs of the faces of `insert j (S.erase i)` and of `S`, against those of
+`insert j S`. -/
+theorem faceSign_mul_faceSign_insert_erase {S : Finset (Fin d)} {i j : Fin d} (hi : i ∈ S)
+    (hj : j ∉ S) : faceSign S i * faceSign (insert j (S.erase i)) j =
+      -(faceSign (insert j S) i * faceSign (insert j S) j) := by
+  have hij : i ≠ j := ne_of_mem_of_not_mem hi hj
+  have h : insert j (S.erase i) = (insert j S).erase i := by
+    rw [Finset.erase_insert_of_ne hij.symm]
+  rw [h, faceSign_erase (Finset.mem_insert_of_mem hi), faceSign_insert (i := i) hj]
+  rcases lt_or_gt_of_ne hij with h | h
+  · rw [ite_eq_left h, ite_eq_right h.not_gt]
+    ring
+  · rw [ite_eq_right h.not_gt, ite_eq_left h]
+    ring
+
+theorem faceSign_mul_self (S : Finset (Fin d)) (i : Fin d) : faceSign S i * faceSign S i = 1 := by
+  rw [faceSign, ← mul_pow, neg_one_mul, neg_neg, one_pow]
+
+/-- The coboundary on the cell `insert j S`, `j ∉ S`, split into the face pair in the direction
+`j` and the others. -/
+theorem coboundary_insert {S : Finset (Fin d)} {j : Fin d} (hj : j ∉ S) (x : TorusSite n) :
+    coboundary w (insert j S) x = faceSign (insert j S) j • (w S (x + TorusSite.unit j) - w S x) +
+      ∑ i ∈ S, faceSign (insert j S) i •
+        (w (insert j (S.erase i)) (x + TorusSite.unit i) - w (insert j (S.erase i)) x) := by
+  rw [coboundary_apply, Finset.sum_insert hj, Finset.erase_insert hj]
+  congr 1
+  refine Finset.sum_congr rfl fun i hi ↦ ?_
+  rw [Finset.erase_insert_of_ne (ne_of_mem_of_not_mem hi hj).symm]
+
+/-- A cocycle minus a coboundary is a cocycle. -/
+theorem IsCocycle.sub_coboundary {k : ℕ} (hw : IsCocycle k w) (c : TorusCochain A n) :
+    IsCocycle k (w - coboundary c) := fun S hS ↦ by
+  rw [map_sub, coboundary_coboundary, sub_zero]
+  exact hw S hS
 
 end TorusCochain
 
