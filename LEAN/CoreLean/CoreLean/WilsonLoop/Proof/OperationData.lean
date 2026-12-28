@@ -3,11 +3,11 @@ module
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
 public import CoreLean.WilsonLoop.Core.ComponentNearData
 public import CoreLean.WilsonLoop.Core.StageChainEnds
-public import CoreLean.WilsonLoop.Core.StageReadBonds
+public import CoreLean.WilsonLoop.Core.StageReadLayerBonds
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesJacobian
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
-public import CoreLean.WilsonLoop.Proof.RunHaarBlocks
+public import CoreLean.WilsonLoop.Proof.RunLocalHaarBlocks
 public import CoreLean.WilsonLoop.Proof.RunLabels
 
 /-!
@@ -22,7 +22,8 @@ new terms needs.
 ## Main statements
 
 * `ParameterConstants.TubeSetting.exists_haarBlock_stageFineBonds_historyDensity`: the data of the
-  stages are Haar distributed in the reference measure of a treated component.
+  stages are Haar distributed in the reference measure of a treated component, in a block which is
+  in local form on the bonds of the layers which meet the component.
 * `ParameterConstants.TubeSetting.exists_isConstruction_rOperationData_historyDensity`: the terms of
   `F_{n+1} T ϱ^h_n` have integrals over the old fields with the properties of the construction
   (`sorry`, a debt), for the component forms which the run carries;
@@ -80,31 +81,42 @@ stage `j = h` all the bonds of `𝖻(D_h)` have an end in `Ω_h`, since `X \ Ω_
 (`lem:reduced-regions`).
 
 In the terms of `F T ϱ^h_n` every component has a block on its Haar distributed bonds
-(`Label.componentHaarBonds`; `RunData.hasComponentHaarBlocks_freshForm`,
-`RunData.hasComponentHaarBlocks_runForm`), and the bonds of `𝖻(D_j)` with an end in `Ω_j` are among
-them (`Label.IsSmallOld.mem_componentHaarBonds_of_mem_stageFineBonds`), since the relic regions of
-the labels of a run are isolated (`Density.isSpaced_label_stepOpt`). -/
+in local form on the bonds of the layers which meet it (`Label.componentHaarBonds`,
+`Label.componentLayerBonds`; `RunData.hasLocalComponentHaarBlocks_freshForm`,
+`RunData.hasLocalComponentHaarBlocks_runForm`), and the bonds of `𝖻(D_j)` with an end in `Ω_j` are
+among them (`Label.IsSmallOld.mem_componentHaarBonds_of_mem_stageFineBonds`), since the relic
+regions of the labels of a run are isolated (`Density.isSpaced_label_stepOpt`).
+
+The block is in local form on these layers (`HaarBlock.IsLocalOn`): off its bonds, the data there
+are functions of the rest of the block and of the fields of the other components.  The stages read
+the data `V₀` from which their chain starts on such bonds only
+(`Label.IsSmallOld.stageReadBonds_subset`), so that `V₀` can be taken a function of the fields
+which the stages do not integrate (`HaarBlock.IsLocalOn.data_eqOn_localData`). -/
 theorem exists_haarBlock_stageFineBonds_historyDensity {n : ℕ} (hn : n + 1 ≤ S.k)
     (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).Index)
     (X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).term i).label.largeComponents)
     (hX : X.1 ∈ S.historyOldComponents 𝔇 β x n hn i) :
-    Nonempty ((𝔇.freshForm (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+    ∃ B : (𝔇.freshForm (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
         (historyCoeff β x n) i).HaarBlock X
       (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
         (historyCoeff β x n)).term i).label.stageHaarIndex (𝔇.op (n + 1)).toOperationParams X.1)
       (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-        (historyCoeff β x n)).term i).label.stageHaarBond (𝔇.op (n + 1)).toOperationParams
-          X.1)) := by
+        (historyCoeff β x n)).term i).label.stageHaarBond (𝔇.op (n + 1)).toOperationParams X.1),
+      B.IsLocalOn (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+        (historyCoeff β x n)).term i).label.componentLayerBonds X.1) := by
   -- The steps put the Haar measure of `V^{out}_j` into the components which its bonds meet, and the
-  -- operations of the run keep the blocks of the components which they do not treat.
-  obtain ⟨B⟩ := 𝔇.hasComponentHaarBlocks_freshForm (𝔇.hasComponentHaarBlocks_runForm _ _ n _) hn _
-    i X
+  -- operations of the run keep the blocks of the components which they do not treat, in local form
+  -- on the layers which meet the components.
+  obtain ⟨B, hB⟩ := 𝔇.hasLocalComponentHaarBlocks_freshForm
+    (S.stateLocal_historyForm 𝔇 β x n _) (S.componentLocal_historyForm 𝔇 β x n _)
+    (𝔇.hasLocalComponentHaarBlocks_runForm (Density.stateLocal_initialForm _)
+      (Density.componentLocal_initialForm _) _ n _) hn _ i X
   have hXo := (Label.mem_markedOldComponents.1 hX).1
   have hℓ := (Density.isSpaced_label_stepOpt (S.isSpaced_label_historyDensity 𝔇 β x n _) _
     i).isolatedRelics
-  exact ⟨B.comap (fun k ↦ ⟨_, hXo.mem_componentHaarBonds_of_mem_stageFineBonds hℓ
+  exact ⟨_, hB.comap (fun k ↦ ⟨_, hXo.mem_componentHaarBonds_of_mem_stageFineBonds hℓ
     (Finset.mem_Ico.1 k.1.2).2 (Finset.mem_inter.1 k.2.2).1 (Finset.mem_inter.1 k.2.2).2⟩)
     (fun _ _ h ↦ Label.stageHaarBond_injective (Subtype.mk.inj h)) fun _ ↦ rfl⟩
 
@@ -202,8 +214,11 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   -- stages read, a measurable function `localData` of the Haar field near `X` and of the rest of
   -- the block off its bonds.  Then `V₀ := localData (W_near, r)` is a function of the parameters
   -- which the composite keeps; on the bonds of the block it has fixed values, which the variables
-  -- of the chain overwrite before any stage reads them.  Next: the block of the run is in local
-  -- form on the bonds which the stages read and no earlier stage writes.
+  -- of the chain overwrite before any stage reads them.  The block of the run is in local form on
+  -- the layers which meet `X` (`exists_haarBlock_stageFineBonds_historyDensity`), and the bonds
+  -- which the stages read and no earlier stage writes are such bonds, in `𝖣_X`.
+  have _ := @Label.IsSmallOld.stageReadBonds_subset
+  have _ := @Label.IsSmallOld.stageReadBonds_subset_dataBonds
   have _ := @DensityTerm.ComponentForm.data_eqOn_nearData
   have _ := @DensityTerm.ComponentForm.measurable_nearData
   have _ := @DensityTerm.ComponentForm.HaarBlock.IsLocalOn.data_eqOn_localData

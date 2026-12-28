@@ -2067,6 +2067,7 @@ public import CoreLean.WilsonLoop.Core.StageNewBackground
 public import CoreLean.WilsonLoop.Core.StageNumbersMinimiser
 public import CoreLean.WilsonLoop.Core.StageOuterVariables
 public import CoreLean.WilsonLoop.Core.StageReadBonds
+public import CoreLean.WilsonLoop.Core.StageReadLayerBonds
 public import CoreLean.WilsonLoop.Core.StageTests
 public import CoreLean.WilsonLoop.Core.StarFormOperator
 public import CoreLean.WilsonLoop.Core.StarGammaFactor
@@ -3597,6 +3598,7 @@ public import CoreLean.WilsonLoop.Proof.RunFamily
 public import CoreLean.WilsonLoop.Proof.RunGaugeAction
 public import CoreLean.WilsonLoop.Proof.RunHaarBlocks
 public import CoreLean.WilsonLoop.Proof.RunLabels
+public import CoreLean.WilsonLoop.Proof.RunLocalHaarBlocks
 public import CoreLean.WilsonLoop.Proof.RunMarks
 public import CoreLean.WilsonLoop.Proof.RunNumbers
 public import CoreLean.WilsonLoop.Proof.RunOuterVariables
