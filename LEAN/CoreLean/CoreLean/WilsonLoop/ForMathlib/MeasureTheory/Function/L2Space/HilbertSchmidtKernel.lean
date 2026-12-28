@@ -51,9 +51,7 @@ variable {α E : Type*} [MeasurableSpace α] {μ : Measure α} [NormedAddCommGro
 /-- **The square of the `L²` seminorm** is the integral of the square of the norm. -/
 theorem eLpNorm_two_sq {f : α → E} (hf : AEStronglyMeasurable f μ) :
     eLpNorm f 2 μ ^ 2 = ∫⁻ x, ‖f x‖ₑ ^ 2 ∂μ := by
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hf,
-    ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
-  norm_num
+  simpa using eLpNorm_nnreal_pow_eq_lintegral (p := 2) two_ne_zero hf
 
 end MeasureTheory
 

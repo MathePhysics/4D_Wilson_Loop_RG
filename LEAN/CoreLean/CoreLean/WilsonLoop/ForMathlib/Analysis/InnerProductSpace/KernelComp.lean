@@ -81,8 +81,7 @@ theorem kernelComp_assoc (k₁ k₂ k₃ : C(X × X, 𝕜)) :
   exact (k₁.continuous.comp (by fun_prop)).mul
     ((k₂.continuous.comp (by fun_prop)).mul (k₃.continuous.comp (by fun_prop)))
 
-/-- The composite of the transposed kernels is the transpose of the composite (for commuting
-values). -/
+/-- The composite of the transposed kernels is the transpose of the composite. -/
 theorem kernelComp_comp_prodSwap (k₁ k₂ : C(X × X, 𝕜)) :
     (kernelComp μ k₁ k₂).comp ContinuousMap.prodSwap =
       kernelComp μ (k₂.comp ContinuousMap.prodSwap) (k₁.comp ContinuousMap.prodSwap) := by

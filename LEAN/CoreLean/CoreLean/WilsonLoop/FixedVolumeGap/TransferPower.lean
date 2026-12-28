@@ -219,17 +219,14 @@ private theorem continuous_stepWeight (β : ℝ) :
 omit [CompactSpace G.carrier] in
 private theorem measurable_stepWeight (β : ℝ) :
     Measurable fun q : (TorusField G m × TorusField G m) × (TorusSite m → G.carrier) ↦
-      stepWeight G m β q.1.1 q.1.2 q.2 := by
-  -- instance search does not find these product instances unaided
-  have : OpensMeasurableSpace (TorusField G m × TorusField G m) := Prod.opensMeasurableSpace
-  have : OpensMeasurableSpace ((TorusField G m × TorusField G m) × (TorusSite m → G.carrier)) :=
-    Prod.opensMeasurableSpace
-  exact (continuous_stepWeight G m β).measurable
+      stepWeight G m β q.1.1 q.1.2 q.2 :=
+  (continuous_stepWeight G m β).measurable
 
 omit [CompactSpace G.carrier] in
 private theorem continuous_stepWeight_apply (β : ℝ) (U U' : TorusField G m) :
     Continuous (stepWeight G m β U U') := by
   have hA : Continuous fun W ↦ temporalAction G m U U' W := by
+    -- elaborated against the expected type, the composite unfolds `temporalAction` and times out
     have h := (continuous_temporalAction G m).comp (Continuous.prodMk_right (U, U'))
     exact h
   unfold stepWeight
@@ -286,10 +283,9 @@ theorem lintegral_transferKernelPow_mul (β : ℝ) {n j j' : ℕ} [NeZero n] (hj
     refine (hf.comp ((measurable_pi_apply 0).comp measurable_fst |>.prodMk
       ((measurable_pi_apply _).comp measurable_fst))).mul
       (ENNReal.measurable_ofReal.comp (Finset.measurable_prod _ fun t _ ↦ ?_))
-    have h := (measurable_stepWeight G m β).comp
+    exact (measurable_stepWeight G m β).comp
       (f := fun q : (ZMod n → TorusField G m) × (ZMod n → TorusSite m → G.carrier) ↦
         ((q.1 t, q.1 (t + 1)), q.2 t)) (by fun_prop)
-    exact h
   have hc (Us : ZMod n → TorusField G m) :
       Continuous fun Ws : ZMod n → TorusSite m → G.carrier ↦
         ∏ t, stepWeight G m β (Us t) (Us (t + 1)) (Ws t) :=

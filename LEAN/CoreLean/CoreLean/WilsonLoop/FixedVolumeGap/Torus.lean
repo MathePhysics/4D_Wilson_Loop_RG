@@ -234,6 +234,12 @@ end Cube
 
 /-! ### The measure and the partition function -/
 
+/-- The gauge group is second countable.  A shortcut: found through the subtype of matrices, the
+instance exceeds `synthInstance.maxSize` inside products of spaces of fields, where it is needed
+for their Borel σ-algebras (`Prod.opensMeasurableSpace`). -/
+instance (G : GaugeGroup N) : SecondCountableTopology G.carrier :=
+  inferInstance
+
 section Measure
 
 variable (G : GaugeGroup N) [CompactSpace G.carrier] {d : ℕ} (n : Fin d → ℕ) [∀ μ, NeZero (n μ)]
