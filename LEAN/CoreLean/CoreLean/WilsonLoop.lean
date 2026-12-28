@@ -164,6 +164,7 @@ public import CoreLean.WilsonLoop.Core.BaseOfProduct
 public import CoreLean.WilsonLoop.Core.BasePhaseSignedPerm
 public import CoreLean.WilsonLoop.Core.BasePlaquettes
 public import CoreLean.WilsonLoop.Core.BasePointPartition
+public import CoreLean.WilsonLoop.Core.BaseSmooth
 public import CoreLean.WilsonLoop.Core.BaseSmoothField
 public import CoreLean.WilsonLoop.Core.BilinearBlochSymbol
 public import CoreLean.WilsonLoop.Core.BilinearBlochSymbolApply
