@@ -2,6 +2,9 @@ module
 
 public import CoreLean.WilsonLoop.FixedVolumeGap.Cochain
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.LpSpace.IndicatorMul
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.Selection
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniqueSection
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Connected.Component
 public import CoreLean.WilsonLoop.GaugeGroup.UniversalCover
 
 /-!
@@ -38,7 +41,7 @@ labelling* (`FluxLabelling`) is any measurable choice of a flux class where one 
 arbitrary (measurable) elsewhere ("any fixed default where the local construction fails",
 fv:276); its fibres give the magnetic projections `P_{m,K}` (`FluxLabelling.projection`), the
 multiplications by the indicators of the fibres.  Flux labellings exist
-(`FluxLabelling.nonempty`, `sorry`).
+(`FluxLabelling.nonempty`).
 
 ## Main definitions
 
@@ -55,7 +58,9 @@ multiplications by the indicators of the fibres.  Flux labellings exist
 
 * `CoreLean.GaugeGroup.UniversalCover.zero_mem_fluxClasses_one`: the trivial field has the flux
   class `0`.
-* `CoreLean.WilsonLoop.FluxLabelling.nonempty` (`sorry`): flux labellings exist.
+* `CoreLean.GaugeGroup.UniversalCover.isClosed_setOf_mem_fluxClasses`: the fields admitting a
+  given flux class form a closed set.
+* `CoreLean.WilsonLoop.FluxLabelling.nonempty`: flux labellings exist.
 * `CoreLean.WilsonLoop.FluxLabelling.isStarProjection_projection`,
   `CoreLean.WilsonLoop.FluxLabelling.finsum_projection`: the magnetic projections are orthogonal
   projections, and they sum to the identity.
@@ -92,6 +97,14 @@ def IsMarked (δ : ℝ) (U : TorusField G n) (μ ν : Fin d) (x : TorusSite n) :
 /-- **The site `x` is within `D` of a marked plaquette** `p_{μν}(y)`, `μ < ν`. -/
 def IsNearMark (δ : ℝ) (D : ℕ) (U : TorusField G n) (x : TorusSite n) : Prop :=
   ∃ μ ν y, μ < ν ∧ U.IsMarked δ μ ν y ∧ TorusSite.IsWithin D x y
+
+/-- Nearness to a mark ([FV] §4, `sec:flux`, fv:226) is a finite union of closed conditions. -/
+theorem isClosed_setOf_isNearMark [∀ i, NeZero (n i)] (δ : ℝ) (D : ℕ) (x : TorusSite n) :
+    IsClosed {U : TorusField G n | U.IsNearMark δ D x} := by
+  simp only [IsNearMark, Set.ofPred_exists, Set.ofPred_and]
+  refine isClosed_iUnion_of_finite fun μ ↦ isClosed_iUnion_of_finite fun ν ↦
+    isClosed_iUnion_of_finite fun y ↦ isClosed_const.inter (IsClosed.inter ?_ isClosed_const)
+  exact isClosed_le continuous_const (continuous_wilsonTerm.comp (continuous_plaq μ ν y))
 
 end TorusField
 
@@ -147,6 +160,45 @@ theorem zero_mem_fluxClasses_one [NeZero N] {δ : ℝ} (hδ : 0 < δ) (D : ℕ) 
   rw [h1, sheet]
   exact mem_connectedComponentIn (by simp [hs, hδ])
 
+/-- For fixed `w`, the field and lift pairs admitting `w` as a flux cocycle ([FV] §4,
+`lem:correction`) form a closed set. Away from marks the adjusted plaquette still lies over
+`{s < δ}` at the limit, so relative closedness of the sheet suffices. -/
+theorem isClosed_setOf_isLift_isFluxCocycle (δ : ℝ) (D : ℕ) (w : TorusCochain c.Γ n) :
+    IsClosed {p : TorusField G n × TorusField c.cover n |
+      c.IsLift p.2 p.1 ∧ c.IsFluxCocycle δ D p.1 p.2 w} := by
+  refine isClosed_iff_frequently.mpr fun p hp ↦ ?_
+  have hl : c.IsLift p.2 p.1 := by
+    intro μ x
+    have he : IsClosed {q : TorusField G n × TorusField c.cover n |
+        c.proj (q.2 μ x) = q.1 μ x} :=
+      isClosed_eq (c.continuous_proj.comp (by fun_prop)) (by fun_prop)
+    exact isClosed_iff_frequently.mp he p (hp.mono fun q hq ↦ hq.1 μ x)
+  obtain ⟨_, _, hw, _⟩ := hp.exists
+  refine ⟨hl, hw, fun μ ν x hμν hx ↦ ?_⟩
+  rw [sheet, ← closure_connectedComponentIn_inter]
+  constructor
+  · have hfar := (TorusField.isClosed_setOf_isNearMark (G := G) δ D x).isOpen_compl.mem_nhds hx
+    have hc : Continuous fun q : TorusField G n × TorusField c.cover n ↦
+        (c.ι (w {μ, ν} x))⁻¹ * q.2.plaq μ ν x :=
+      continuous_const.mul ((TorusField.continuous_plaq μ ν x).comp continuous_snd)
+    apply mem_closure_iff_frequently.mpr
+    apply hc.continuousAt.frequently
+    exact (hp.and_eventually (continuous_fst.continuousAt.eventually hfar)).mono
+      fun q hq ↦ hq.1.2.2 μ ν x hμν hq.2
+  · change wilsonTerm (c.proj _) < δ
+    rw [map_mul, map_inv, proj_ι, inv_one, one_mul, hl.proj_plaq]
+    exact lt_of_not_ge fun h ↦ hx ⟨μ, ν, x, hμν, h, TorusSite.isWithin_refl D x⟩
+
+/-- The fields admitting a given flux class ([FV] §4, `eq:face`, fv:276) form a closed set.
+Take the finite union over cochains and project away the compact space of lifts. -/
+theorem isClosed_setOf_mem_fluxClasses (δ : ℝ) (D : ℕ) (m : CoordinatePlane d → c.Γ) :
+    IsClosed {U : TorusField G n | m ∈ c.fluxClasses δ D U} := by
+  apply isClosed_setOf_exists_mem_of_isClosed (Γ := {p : TorusField G n × TorusField c.cover n |
+    c.IsLift p.2 p.1 ∧ ∃ w, c.IsFluxCocycle δ D p.1 p.2 w ∧ TorusCochain.periods w = m})
+  simp only [← exists_and_left, Set.ofPred_exists, ← and_assoc]
+  exact isClosed_iUnion_of_finite fun w ↦
+    (c.isClosed_setOf_isLift_isFluxCocycle δ D w).inter isClosed_const
+
 end GaugeGroup.UniversalCover
 
 namespace WilsonLoop
@@ -175,15 +227,16 @@ instance : CoeFun (FluxLabelling c δ D n) fun _ ↦ TorusField G n → Coordina
   ⟨toFun⟩
 
 variable (c δ D n) in
-/-- **Flux labellings exist** ([FV] §4, fv:276), so that the statements quantified over them are
-not vacuous.  For a fixed cocycle `w` the set of lifts `Ũ` for which `w` is a flux cocycle is
-Borel: it is a finite intersection of the open conditions on the sheet and the closed conditions
-of nearness to a mark.  Its image under the covering `Ũ ↦ π ∘ Ũ`, finite-to-one with finitely many
-Borel sections, is Borel; so each `{U | m ∈ c.fluxClasses δ D U}` is Borel, and taking the first
-such `m` in a fixed order of the finite set `Γ^{planes}` (and `0` where there is none) gives a flux
-labelling.  Descriptive set theory of the covering; not yet proved. -/
+/-- **Flux labellings exist** ([FV] §4, `sec:flux`, fv:276). Enumerate the finite set of labels
+and take the first available flux class, with default `0` where there is none. Each class is
+available on a closed set, so the resulting fibres are measurable. -/
 theorem nonempty : Nonempty (FluxLabelling c δ D n) := by
-  sorry
+  obtain ⟨f, hf, hmem, _⟩ := exists_measurable_index_of_iUnion
+    (fun m ↦ {U : TorusField G n | m ∈ c.fluxClasses δ D U})
+    (fun m ↦ (c.isClosed_setOf_mem_fluxClasses δ D m).measurableSet) 0
+  exact ⟨{ toFun := f
+           measurableSet_preimage := hf
+           mem_fluxClasses := fun U hU ↦ hmem U (Set.mem_iUnion.mpr hU) }⟩
 
 variable [CompactSpace G.carrier]
 
