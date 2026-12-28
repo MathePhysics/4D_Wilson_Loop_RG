@@ -4,8 +4,6 @@ public import CoreLean.FluctuationIdentityAlg
 public import CoreLean.WilsonLoop.Core.FluctuationGeometry
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MayerExpansion
 
-@[expose] public section
-
 /-!
 # The Mayer expansion of a fluctuation integral — `def:fluctuation-activities`(i),(ii)
 
@@ -71,6 +69,8 @@ function of the field on `S₀(Z₀)`, and that the fluctuation integral is `�
 * Core, `def:fluctuation-data`, `def:fluctuation-activities`(i),(ii), `eq:mayer-term`,
   `eq:mayer-resummed`, `lem:fluctuation-identity` (the step "the integrand" of its proof).
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Finset
 
@@ -395,17 +395,24 @@ theorem IsData.exists_norm_resummedTerm_le [Fintype ι] [DecidableEq T]
 
 variable [∀ G, FiniteDimensional ℂ (E G)] [∀ G, BorelSpace (E G)]
 
-/-- **The term of a pair is strongly measurable** in the field, for `λ ∈ 𝓛`. -/
-theorem IsData.stronglyMeasurable_pairTerm (hD : D.IsData Y ν 𝓛 κ E₀ εV t) {l : P}
-    (hl : l ∈ 𝓛) (𝒟 : Finset ι) (B : Finset T) :
-    StronglyMeasurable (D.pairTerm K m l 𝒟 B) := by
+omit [Fintype T] [Fintype 𝔊] in
+/-- **The integrand `𝔠 𝖬_𝐃 𝒳` with a Borel factor `𝔠` is strongly measurable** in the field, for
+`λ ∈ 𝓛`. -/
+theorem IsData.stronglyMeasurable_factorTerm [Finite 𝔊] (hD : D.IsData Y ν 𝓛 κ E₀ εV t) {l : P}
+    (hl : l ∈ 𝓛) {𝔠 : (T → F) → ℂ} (h𝔠 : Measurable 𝔠) (𝒟 : Finset ι) :
+    StronglyMeasurable (D.factorTerm m l 𝔠 𝒟) := by
   have hM : Measurable fun A : T → F ↦ D.mayerTerm l 𝒟 A := by
     simp_rw [mayerTerm_eq_prod]
     exact Finset.measurable_prod _ fun y _ ↦
       (Complex.measurable_exp.comp (hD.measurable_potential y l hl)).sub_const 1
-  exact ((Complex.measurable_ofReal.comp (hD.measurable_cutoffFactor 𝒟 B)).mul
-    hM).stronglyMeasurable.smul
-    (hD.stronglyMeasurable_map_marked m hl)
+  exact (h𝔠.mul hM).stronglyMeasurable.smul (hD.stronglyMeasurable_map_marked m hl)
+
+/-- **The term of a pair is strongly measurable** in the field, for `λ ∈ 𝓛`. -/
+theorem IsData.stronglyMeasurable_pairTerm (hD : D.IsData Y ν 𝓛 κ E₀ εV t) {l : P}
+    (hl : l ∈ 𝓛) (𝒟 : Finset ι) (B : Finset T) :
+    StronglyMeasurable (D.pairTerm K m l 𝒟 B) :=
+  hD.stronglyMeasurable_factorTerm m hl
+    (Complex.measurable_ofReal.comp (hD.measurable_cutoffFactor 𝒟 B)) 𝒟
 
 /-- **`𝖥(Z₀; ·)` is strongly measurable** in the field (Core, the proof of
 `lem:fluctuation-identity`), for `λ ∈ 𝓛`. -/

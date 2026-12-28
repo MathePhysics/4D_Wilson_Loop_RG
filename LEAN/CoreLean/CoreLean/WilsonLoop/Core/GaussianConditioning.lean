@@ -324,7 +324,7 @@ theorem integral_comp_fst_gaussianOfForm_eq_integral_tilted
     simp only [Ψ, W, Q₁, Γ.complexForm_bilinearComp_flip_apply]
     exact norm_complexGaussianTiltedIntegral_complexForm_le volume hΓ₁ _ hFB
   have hΨm : AEStronglyMeasurable Ψ volume :=
-    aestronglyMeasurable_complexGaussianTiltedIntegral volume volume Q₁ W hFm
+    aestronglyMeasurable_complexGaussianTiltedIntegral volume volume Q₁ W.continuous hFm
   -- the density `e^{-Γ(A)/2}` splits as `e^{-Γ(0, A₂)/2} e^{-Γ₁₁(A₁, A₁)/2 - ⟨A₁, Γ₁₂A₂⟩}`
   have hρ : ∀ x y, ((Real.exp (-Γ (x, y) / 2) : ℝ) : ℂ) =
       cexp (-Γ (0, y) / 2) * cexp (-Q₁ x x / 2 - W y x) := fun x y ↦ by
@@ -382,8 +382,9 @@ theorem integral_comp_fst_gaussianOfForm_eq_integral_stdGaussian {E' : Type*}
     ← map_stdGaussian_eq_gaussianOfForm hΓ hT, integral_map T.continuous.aemeasurable]
   · simp_rw [complexGaussianTiltedIntegral_addHaar_eq μ₁ volume]
   · rw [map_stdGaussian_eq_gaussianOfForm hΓ hT]
-    exact ((aestronglyMeasurable_complexGaussianTiltedIntegral volume volume _ _
-      hFm).comp_snd (μ := volume)).mono_ac (tilted_absolutelyContinuous _ _)
+    exact ((aestronglyMeasurable_complexGaussianTiltedIntegral volume volume _
+      (ContinuousLinearMap.continuous _) hFm).comp_snd (μ := volume)).mono_ac
+        (tilted_absolutelyContinuous _ _)
 
 end Conditioning
 

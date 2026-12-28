@@ -5,8 +5,6 @@ public import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 
-@[expose] public section
-
 /-!
 # Gaussian integrals with a complex form
 
@@ -24,6 +22,9 @@ the complex Gaussian "measure" `ν_Q` of the Core (`Continuum Limit Drafts/BALAB
 
 * `ContinuousLinearMap.IsSymmForm Q`, `ContinuousLinearMap.IsRePosDef Q`: a form
   `Q : E →L[ℝ] E →L[ℝ] ℂ` is symmetric; its real part is positive definite.
+* `ContinuousLinearMap.reForm Q`: the real part `Re Q`, the real quadratic form `x ↦ Re Q(x, x)`;
+  `Q` has positive definite real part iff `Re Q` is positive definite (`posDef_reForm_iff`), and
+  `Re M^c = M` (`QuadraticMap.reForm_complexForm`).
 * `ProbabilityTheory.complexGaussianForms E`: the set `𝒬` of the symmetric forms whose real part
   is positive definite.
 * `ContinuousLinearMap.complexDualMap Q`: the map `w ↦ Q^c(·, w)` from `E^c = E × E` (the pair
@@ -106,6 +107,8 @@ the complex Gaussian "measure" `ν_Q` of the Core (`Continuum Limit Drafts/BALAB
 * Core, `lem:complex-gaussian`, `def:fluctuation-activities`.
 -/
 
+@[expose] public section
+
 open MeasureTheory Complex
 
 noncomputable section
@@ -162,6 +165,34 @@ theorem IsRePosDef.re_nonneg {Q : E →L[ℝ] E →L[ℝ] ℂ} (hQ : Q.IsRePosDe
   rcases eq_or_ne x 0 with rfl | hx
   · simp
   · exact (hQ x hx).le
+
+/-- **The real part `Re Q`** of a complex form `Q`, the real quadratic form `x ↦ Re Q(x, x)`. -/
+def reForm (Q : E →L[ℝ] E →L[ℝ] ℂ) : QuadraticForm ℝ E :=
+  LinearMap.BilinMap.toQuadraticMap (compL ℝ E ℂ ℝ reCLM ∘L Q).toBilinForm
+
+@[simp]
+theorem reForm_apply (Q : E →L[ℝ] E →L[ℝ] ℂ) (x : E) : Q.reForm x = (Q x x).re :=
+  rfl
+
+/-- `Re Q` is positive definite iff `Q` has positive definite real part. -/
+theorem posDef_reForm_iff {Q : E →L[ℝ] E →L[ℝ] ℂ} : Q.reForm.PosDef ↔ Q.IsRePosDef :=
+  Iff.rfl
+
+alias ⟨_, IsRePosDef.posDef_reForm⟩ := posDef_reForm_iff
+
+/-- The polar form of `Re Q` is `Re Q(x, y)`, for a symmetric form `Q`. -/
+theorem IsSymmForm.associated_reForm {Q : E →L[ℝ] E →L[ℝ] ℂ} (hQ : Q.IsSymmForm) (x y : E) :
+    QuadraticMap.associated Q.reForm x y = (Q x y).re := by
+  rw [reForm, QuadraticMap.associated_left_inverse _ fun x y ↦ by simp [hQ x y]]
+  rfl
+
+/-- **The real part of a restriction**: `Re(Q ∘ f) = (Re Q) ∘ f`. -/
+@[simp]
+theorem reForm_bilinearComp {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+    (Q : E →L[ℝ] E →L[ℝ] ℂ) (f : E' →L[ℝ] E) :
+    (Q.bilinearComp f f).reForm = Q.reForm.comp (f : E' →ₗ[ℝ] E) := by
+  ext x
+  simp
 
 /-- The symmetric forms are convex (a subspace). -/
 theorem convex_setOf_isSymmForm {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] :
@@ -371,6 +402,12 @@ theorem complexForm_apply_eq_comp (M : QuadraticForm ℝ E) (x : E) :
 /-- On the diagonal the complex form of `M` is `M`. -/
 theorem complexForm_apply_self (M : QuadraticForm ℝ E) (x : E) : M.complexForm x x = M x := by
   rw [complexForm_apply, associated_eq_self_apply]
+
+/-- **The real part of the complex form** of `M` is `M`. -/
+@[simp]
+theorem reForm_complexForm (M : QuadraticForm ℝ E) : M.complexForm.reForm = M := by
+  ext x
+  rw [ContinuousLinearMap.reForm_apply, complexForm_apply_self, Complex.ofReal_re]
 
 /-- The complex form of a real quadratic form is symmetric. -/
 theorem isSymmForm_complexForm (M : QuadraticForm ℝ E) : M.complexForm.IsSymmForm := fun x y ↦ by
