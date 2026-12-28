@@ -1981,6 +1981,7 @@ public import CoreLean.WilsonLoop.Core.RegularTermsAdd
 public import CoreLean.WilsonLoop.Core.RegularTermsChain
 public import CoreLean.WilsonLoop.Core.RegularTermsChangeLevel
 public import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
+public import CoreLean.WilsonLoop.Core.RegularValueCells
 public import CoreLean.WilsonLoop.Core.RegularValues
 public import CoreLean.WilsonLoop.Core.RelativeAverageBondLocal
 public import CoreLean.WilsonLoop.Core.RelativeAverageContinuous
