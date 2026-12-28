@@ -1,30 +1,27 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LastTestsSmall
-public import CoreLean.WilsonLoop.Core.SmallOldExample
+public import CoreLean.WilsonLoop.Core.AdmissibleDepthBound
+public import CoreLean.WilsonLoop.Core.CubeRadii
 
 /-!
-# Sizes of components and separation of rare steps
+# Separation of rare steps in an admissible system
 
 ## Main statements
 
-* `CubeSystem.R_succ_eq_or` gives the two choices of radius at the next order. The two
-  `rSide_succ` lemmas give the corresponding physical sides of the cubes.
 * `ParameterSystem.IsAdmissible.exp_lt_sub_of_rare` separates any two rare steps.
 * `AdmissibleConstants.eventually_ten_le_sub_of_rare` gives a uniform gap of ten.
-  Hence the construction of a small and old component applies at every active order
-  on a construction torus for small last coupling.
+* `AdmissibleConstants.eventually_noConsecutiveRareFrom` rules out adjacent rare
+  steps on every interval of orders at small last coupling.
 
 ## Implementation notes
 
 The exponential estimate holds whenever the radius drops by more than a factor of
 `L` across an interval. This form also controls the interval in the proof of
-`lem:component-sizes`(iv). Only the application to small and old components needs `L ≥ 28`.
+`lem:component-sizes`(iv).
 
 ## References
 
-Core `def:parameters`, `eq:spacings`, `def:admissible`, `def:component-sizes`,
-`lem:component-sizes`(i), `def:treated-components`.
+Core `def:parameters`, `def:admissible`, `def:component-sizes`, `lem:component-sizes`(i).
 -/
 
 @[expose] public section
@@ -33,45 +30,6 @@ open Filter
 open scoped Topology
 
 namespace CoreLean.WilsonLoop
-
-namespace CubeSystem
-
-variable (C : CubeSystem) {j : ℕ}
-
-/-- The alternatives for the radius in Core `lem:component-sizes`(i) already follow
-from `def:parameters`. -/
-theorem R_succ_eq_or (hj : j + 1 ≤ C.k) :
-    C.R (j + 1) = C.R j ∨ C.R j = C.L * C.R (j + 1) := by
-  rcases (C.eR_succ_le j hj).eq_or_lt with he | he
-  · left
-    exact congrArg (C.L ^ ·) he
-  · right
-    exact congrArg (C.L ^ ·) (le_antisymm (C.eR_le_succ j hj) he) |>.trans (pow_succ' ..)
-
-/-- The strict drop of Core `def:component-sizes`(i) is exactly a drop by a factor
-of `L` (Core `lem:component-sizes`(i)). -/
-theorem R_succ_lt_iff (hj : j + 1 ≤ C.k) :
-    C.R (j + 1) < C.R j ↔ C.R j = C.L * C.R (j + 1) := by
-  refine ⟨fun h ↦ (C.R_succ_eq_or hj).resolve_left h.ne, fun h ↦ ?_⟩
-  rw [h]
-  exact lt_mul_of_one_lt_left (pow_pos C.L_pos _) C.one_lt_L
-
-/-- The physical side `s_j = M R_j a_j` of a cube of `𝗋_j` (Core `def:component-sizes`). -/
-noncomputable def rSide (j : ℕ) : ℝ := (C.M : ℝ) * C.R j * C.spacing j
-
-/-- At an ordinary step the side grows by a factor of `L` (Core `lem:component-sizes`(i)). -/
-theorem rSide_succ_of_R_eq (h : C.R (j + 1) = C.R j) :
-    C.rSide (j + 1) = C.L * C.rSide j := by
-  rw [rSide, rSide, h, C.spacing_succ]
-  ring
-
-/-- At a rare step the side stays the same (Core `lem:component-sizes`(i)). -/
-theorem rSide_succ_of_R_eq_mul (h : C.R j = C.L * C.R (j + 1)) :
-    C.rSide (j + 1) = C.rSide j := by
-  rw [rSide, rSide, h, Nat.cast_mul, C.spacing_succ]
-  ring
-
-end CubeSystem
 
 /-- The coefficient of `ℓ_j` in the separation estimate of Core `lem:component-sizes`(i)
 is positive for every blocking factor larger than one. -/
@@ -163,25 +121,13 @@ last coupling (Core `lem:component-sizes`(i)). -/
 theorem eventually_noConsecutiveRareFrom (hL : 1 < L) :
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
       ĝ S.k ≤ γ → S.L = L → ∀ h n, n ≤ S.k → S.toCubeSystem.NoConsecutiveRareFrom h n := by
-  filter_upwards [a.eventually_ten_le_sub_of_rare hL] with γ hγ S ĝ h hg hSL _ n hn i _ hi
-  rcases S.toCubeSystem.R_succ_eq_or (j := i) (by omega) with he | hr
-  · exact Or.inl he
-  refine Or.inr ((S.toCubeSystem.R_succ_eq_or (by omega)).resolve_right fun hr' ↦ ?_)
-  have := hγ h hg hSL (Nat.lt_succ_self i) (by omega) hr hr'
+  filter_upwards [a.eventually_ten_le_sub_of_rare hL] with γ hγ S ĝ h hg hSL l n hn
+  refine (S.toCubeSystem.noConsecutiveRareFrom_iff hn).2 ?_
+  intro i _ hi hr hr'
+  have := hγ h hg hSL (Nat.lt_succ_self i) (by omega)
+    ((S.toCubeSystem.isRareStep_iff (j := i) (by omega)).1 hr)
+    ((S.toCubeSystem.isRareStep_iff (j := i + 1) (by omega)).1 hr')
   omega
-
-/-- The example of Core `def:treated-components` on a construction torus at every active
-order, with the condition on rare steps supplied by `lem:component-sizes`(i). -/
-theorem eventually_exists_isSmallOld_of_isConstructionTorus (hL : 28 ≤ L) :
-    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
-      ĝ S.k ≤ γ → S.L = L → S.toCubeSystem.IsConstructionTorus →
-      ∀ n ≤ S.k, ∀ P : OperationParams, P.IsActive S.toCubeSystem n →
-        ∃ ℓ : Label S.toCubeSystem n, ∃ X, ℓ.IsSmallOld P X ∧ ℓ.Separated ∧
-          ℓ.smallOldComponents P = {X} ∧ ℓ.largeComponents = {X} ∧ Nonempty ℓ.Formation := by
-  filter_upwards [a.eventually_noConsecutiveRareFrom (by omega : 1 < L)]
-    with γ hγ S ĝ h hg hSL hT n hn P ha
-  exact Label.exists_isSmallOld_of_isConstructionTorus hn ha (hSL.symm ▸ hL) hT
-    (hγ h hg hSL _ n hn)
 
 end AdmissibleConstants
 

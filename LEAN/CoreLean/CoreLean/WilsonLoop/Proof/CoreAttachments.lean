@@ -686,7 +686,7 @@ theorem coreAttachments : True := by
   have _ := @Density.HistoryIndexing.operation_locality
   have _ := @Density.HistoryIndexing.isFresh_step
   have _ := @Density.StepMarks.historyMark_mem_plain
-  have _ := @CubeSystem.width_le
+  have _ := @AdmissibleConstants.eventually_width_le
   have _ := @CubeSystem.stepWidth_le_stepWidth_succ
   -- lem:numbers-form: the numbers of a label after a step and after an operation, their values away
   -- from the large fields, and the term of small fields
@@ -701,12 +701,17 @@ theorem coreAttachments : True := by
   -- The component count uses the two possible sizes and the spacing of rare steps
   -- (Core lem:component-sizes(i)). The same spacing bounds the depth in part (iv).
   have _ := @CubeSystem.R_succ_eq_or
+  have _ := @CubeSystem.componentSigma_of_isRareStep
+  have _ := @CubeSystem.componentSigma_of_not_isRareStep
+  have _ := @CubeSystem.componentSigma_last
+  have _ := @CubeSystem.rSide_eq
   have _ := @CubeSystem.rSide_succ_of_R_eq
   have _ := @CubeSystem.rSide_succ_of_R_eq_mul
   have _ := @ParameterSystem.IsAdmissible.exp_lt_sub_of_rare
   have _ := @AdmissibleConstants.eventually_ten_le_sub_of_rare
   have _ := @AdmissibleConstants.eventually_noConsecutiveRareFrom
-  have _ := @AdmissibleConstants.eventually_depthStart
+  have _ := @AdmissibleConstants.eventually_isDepthStart_depthStart
+  have _ := @AdmissibleConstants.eventually_depthStart_le
   have _ := @AdmissibleConstants.depthLogCoeff_pos
   have _ := @AdmissibleConstants.eventually_depth_le_log
   -- On a construction torus a separated label formed by steps can have a single small

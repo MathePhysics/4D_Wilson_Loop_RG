@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AdmissibleSystem
+public import CoreLean.WilsonLoop.Core.CubeRadii
 public import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
 public import CoreLean.WilsonLoop.Core.TrivialTerm
@@ -138,12 +139,6 @@ theorem CubeSystem.InCube.mono_width {C : CubeSystem} {j w w' : ℕ} {A : Finset
   obtain ⟨hj, c, hc⟩ := hA
   refine ⟨hj, c, hc.trans (unionSites_mono fun x hx ↦ mem_box.2 fun μ ↦ ?_)⟩
   exact mem_arc.2 ((mem_arc.1 (mem_box.1 hx μ)).trans_le hw)
-
-/-- Among any two consecutive steps from the orders `h` through `n - 1`, at least one
-is ordinary. This is the part of the spacing of rare steps in the Core,
-`lem:component-sizes`(i), needed for the example of `def:treated-components`. -/
-def CubeSystem.NoConsecutiveRareFrom (C : CubeSystem) (h n : ℕ) : Prop :=
-  ∀ j, h ≤ j → j + 1 < n → C.R (j + 1) = C.R j ∨ C.R (j + 2) = C.R (j + 1)
 
 /-- A cube of width `w < 516` on `𝗋_i` has side strictly less than that of a construction
 torus (Core, `thm:inductive`, applied to `def:treated-components`(i)). -/

@@ -113,6 +113,7 @@ public import CoreLean.WilsonLoop.Core.ConstructionPairRestrict
 public import CoreLean.WilsonLoop.Core.CriticalExpansion
 public import CoreLean.WilsonLoop.Core.CrossingBonds
 public import CoreLean.WilsonLoop.Core.CubeComparison
+public import CoreLean.WilsonLoop.Core.CubeRadii
 public import CoreLean.WilsonLoop.Core.CutSource
 public import CoreLean.WilsonLoop.Core.CutStationaryTest
 public import CoreLean.WilsonLoop.Core.DeepMembership
@@ -200,6 +201,8 @@ public import CoreLean.WilsonLoop.Core.ProductForm
 public import CoreLean.WilsonLoop.Core.ROperationMean
 public import CoreLean.WilsonLoop.Core.RareSteps
 public import CoreLean.WilsonLoop.Core.RareStepsDepth
+public import CoreLean.WilsonLoop.Core.RareStepsSmallOld
+public import CoreLean.WilsonLoop.Core.RareStepsWidth
 public import CoreLean.WilsonLoop.Core.ReblockedFamilies
 public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
 public import CoreLean.WilsonLoop.Core.RegionStationaryTest

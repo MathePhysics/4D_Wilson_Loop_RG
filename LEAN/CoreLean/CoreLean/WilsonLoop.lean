@@ -648,6 +648,7 @@ public import CoreLean.WilsonLoop.Core.CubeGridTorus
 public import CoreLean.WilsonLoop.Core.CubeLayers
 public import CoreLean.WilsonLoop.Core.CubeParameters
 public import CoreLean.WilsonLoop.Core.CubeProblem
+public import CoreLean.WilsonLoop.Core.CubeRadii
 public import CoreLean.WilsonLoop.Core.CubeSupportParent
 public import CoreLean.WilsonLoop.Core.CubeSystemMargins
 public import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
@@ -1839,6 +1840,8 @@ public import CoreLean.WilsonLoop.Core.RangedFieldGrid
 public import CoreLean.WilsonLoop.Core.RangedFieldOne
 public import CoreLean.WilsonLoop.Core.RareSteps
 public import CoreLean.WilsonLoop.Core.RareStepsDepth
+public import CoreLean.WilsonLoop.Core.RareStepsSmallOld
+public import CoreLean.WilsonLoop.Core.RareStepsWidth
 public import CoreLean.WilsonLoop.Core.ReFormL2OperatorLinear
 public import CoreLean.WilsonLoop.Core.ReachCauchy
 public import CoreLean.WilsonLoop.Core.ReachPotentials

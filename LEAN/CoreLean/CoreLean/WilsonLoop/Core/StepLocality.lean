@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CubeRadii
 public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
 public import CoreLean.WilsonLoop.Core.DensityStep
 public import CoreLean.WilsonLoop.Core.LocalDensity
@@ -198,16 +199,15 @@ theorem CubeSystem.stepWidth_le_stepWidth_succ (C : CubeSystem) {n : ℕ}
 
 /-- **The widths of the densities of the construction stay bounded** (Core, the remark after
 `prop:step-locality`): the density `ϱ₀` has the width `3`, a step and an operation change the widths
-by `CubeSystem.stepWidth` and `operationWidth`, every step is ordinary, `R_{n+1} = R_n`, or rare,
-`R_n = L R_{n+1}`, and no two consecutive steps are rare.  Then the density of the order `n` has a
+by `CubeSystem.stepWidth` and `operationWidth`, and no two consecutive steps are rare
+(Core `lem:component-sizes`(i)). Then the density of the order `n` has a
 width of at most `312`, and the fresh density of the order `n + 1` one of at most `103`, and of at
 most `31` after an ordinary step.  That the widths of the fresh densities do not decrease at a rare
 step is `CubeSystem.le_stepWidth_of_R_eq_mul` at the order `0` and
 `CubeSystem.stepWidth_le_stepWidth_succ` at the others. -/
 theorem CubeSystem.width_le (C : CubeSystem) (hL : 11 ≤ C.L) {w : ℕ → ℕ} (h0 : w 0 = 3)
     (hw : ∀ n < C.k, w (n + 1) = operationWidth (C.stepWidth n (w n)))
-    (hR : ∀ n < C.k, C.R (n + 1) = C.R n ∨ C.R n = C.L * C.R (n + 1))
-    (hrare : ∀ n, n + 1 < C.k → C.R n = C.L * C.R (n + 1) → C.R (n + 2) = C.R (n + 1)) :
+    (hrare : C.NoConsecutiveRareFrom 0 C.k) :
     (∀ n ≤ C.k, w n ≤ 312) ∧ (∀ n < C.k, C.stepWidth n (w n) ≤ 103) ∧
       ∀ n < C.k, C.R (n + 1) = C.R n → C.stepWidth n (w n) ≤ 31 := by
   -- before a rare step the width is at most `101`
@@ -222,17 +222,17 @@ theorem CubeSystem.width_le (C : CubeSystem) (hL : 11 ≤ C.L) {w : ℕ → ℕ}
       by_cases h : C.R (n + 1) = C.R n
       · have := C.stepWidth_le_of_R_eq h hL h₁
         omega
-      · have hr := (hR n (by omega)).resolve_left h
+      · have hr := (C.R_succ_eq_or (j := n) (by omega)).resolve_left h
         have := h₂ (by omega) h
         rw [C.stepWidth_of_R_eq_mul hr]
-        exact ⟨by omega, fun hn' h' ↦ absurd (hrare n hn' hr) h'⟩
+        exact ⟨by omega, fun hn' h' ↦ absurd ((hrare n (Nat.zero_le n) hn').resolve_left h) h'⟩
   have hord : ∀ n < C.k, C.R (n + 1) = C.R n → C.stepWidth n (w n) ≤ 31 :=
     fun n hn h ↦ C.stepWidth_le_of_R_eq h hL (key n hn.le).1
   refine ⟨fun n hn ↦ (key n hn).1, fun n hn ↦ ?_, hord⟩
   by_cases h : C.R (n + 1) = C.R n
   · exact (hord n hn h).trans (by norm_num)
   · have := (key n hn.le).2 hn h
-    rw [C.stepWidth_of_R_eq_mul ((hR n hn).resolve_left h)]
+    rw [C.stepWidth_of_R_eq_mul ((C.R_succ_eq_or hn).resolve_left h)]
     omega
 
 /-! ### The gluing of the regions of large fields -/

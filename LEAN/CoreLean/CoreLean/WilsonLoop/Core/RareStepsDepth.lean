@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LastTestsConditions
 public import CoreLean.WilsonLoop.Core.RareSteps
 
 /-!
@@ -11,7 +12,8 @@ public import CoreLean.WilsonLoop.Core.RareSteps
   radius exponent by a constant times `1 + log ℓ_j`.
 * `AdmissibleConstants.eventually_R_le_mul_of_sub_le` bounds the change of radius
   on intervals of the length of the depth or of `e_{j-1} + 1`.
-* `AdmissibleConstants.eventually_depthStart` gives the existence and upper bound of `N₀`.
+* `AdmissibleConstants.eventually_isDepthStart_depthStart` gives the existence of `N₀`.
+* `AdmissibleConstants.eventually_depthStart_le` bounds the least start at every order.
 
 ## Implementation notes
 
@@ -85,7 +87,9 @@ namespace AdmissibleConstants
 variable (a : AdmissibleConstants) {L : ℕ}
 
 /-- The constant `C_N` of Core `lem:component-sizes`(iv). It uses only `L`, `r`, and
-`ν = p₀ + q₁ + 7r + 1`. The absolute value allows either sign of `ν`. -/
+`ν = p₀ + q₁ + 7r + 1`. In the Core, `N'` is the least integer and the bound
+`N' ≤ 1 + ν log_L ℓ_j` holds for either sign of `ν`. We use `|ν|` because
+`CubeSystem.depthPrime` is a natural number and hence bounded below by zero. -/
 noncomputable def depthLogCoeff (L : ℕ) : ℝ :=
   max (Real.logb L (2 ^ a.r * L ^ 3)) ((a.r + |a.depthExponent|) / Real.log L)
 
@@ -146,33 +150,46 @@ theorem eventually_R_le_mul_of_sub_le (hL : 1 < L) :
       mul_le_mul_of_nonneg_left (h.log_ref_anti hij.le hj) hc.le
     _ ≤ _ := by simpa using Real.add_one_le_exp (c * Real.log (ĝ i ^ (-2 : ℤ)) - 1)
 
-/-- **Existence and upper bound of the least start** (Core `lem:component-sizes`(iv)).
-For small last coupling, `N₀` exists if `e_{j-1} + 1 ≤ j`. The bound holds at every
-order, including those where the convention of `CubeSystem.depthStart` gives zero. -/
-theorem eventually_depthStart (hL : 1 < L) :
+/-- A start at most `e_{j-1} + 2` when the interval of the proof of
+Core `lem:component-sizes`(iv) fits in the available orders. -/
+private theorem eventually_exists_isDepthStart_le (hL : 1 < L) :
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
-      ĝ S.k ≤ γ → S.L = L → ∀ j ≤ S.k,
-        (S.eR (j - 1) + 1 ≤ j → S.IsDepthStart j (S.depthStart j)) ∧
-        S.depthStart j ≤ S.eR (j - 1) + 2 := by
+      ĝ S.k ≤ γ → S.L = L → ∀ j ≤ S.k, S.eR (j - 1) + 1 ≤ j →
+        ∃ m ≤ S.eR (j - 1) + 2, S.IsDepthStart j m := by
   filter_upwards [a.eventually_R_le_mul_of_sub_le hL, a.eventually_forall_log_ref
-    (eventually_gt_atTop 1)] with γ hR hγ S ĝ h hg hSL j hj
+    (eventually_gt_atTop 1)] with γ hR hγ S ĝ h hg hSL j hj hej
+  have he : 1 ≤ S.eR (j - 1) := by
+    have hj' : j - 1 ≤ S.k := by omega
+    exact (Nat.pow_le_pow_iff_right S.one_lt_L).1
+      (by simpa [CubeSystem.R] using h.L_le_R_of_one_lt_log hj' (hγ h hg _ hj'))
+  have hle := hR h hg hSL (Nat.sub_le j (S.eR (j - 1) + 1)) hj
+    (le_trans (by omega) (le_max_right _ _))
+  have hr := S.toCubeSystem.R_anti (Nat.sub_le j 1) hj
+  exact S.toCubeSystem.exists_isDepthStart_le hj he hej (hle.trans (Nat.mul_le_mul_left _ hr))
+
+/-- **Existence of the least start** (Core `lem:component-sizes`(iv)).
+For small last coupling, `N₀` exists if `e_{j-1} + 1 ≤ j`. -/
+theorem eventually_isDepthStart_depthStart (hL : 1 < L) :
+    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
+      ĝ S.k ≤ γ → S.L = L → ∀ j ≤ S.k, S.eR (j - 1) + 1 ≤ j →
+        S.IsDepthStart j (S.depthStart j) := by
+  filter_upwards [a.eventually_exists_isDepthStart_le hL] with γ hγ S ĝ h hg hSL j hj hej
+  obtain ⟨m, _, hs⟩ := hγ h hg hSL j hj hej
+  exact CubeSystem.isDepthStart_depthStart ⟨m, hs⟩
+
+/-- **The least start is at most `e_{j-1} + 2`** (Core `lem:component-sizes`(iv)).
+This holds even at orders without a start, where `CubeSystem.depthStart` is zero. -/
+theorem eventually_depthStart_le (hL : 1 < L) :
+    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
+      ĝ S.k ≤ γ → S.L = L → ∀ j ≤ S.k, S.depthStart j ≤ S.eR (j - 1) + 2 := by
+  filter_upwards [a.eventually_exists_isDepthStart_le hL] with γ hγ S ĝ h hg hSL j hj
   by_cases hej : S.eR (j - 1) + 1 ≤ j
-  · have he : 1 ≤ S.eR (j - 1) := by
-      have hj' : j - 1 ≤ S.k := by omega
-      exact (Nat.pow_le_pow_iff_right S.one_lt_L).1
-        (by simpa [CubeSystem.R] using h.L_le_R_of_one_lt_log hj' (hγ h hg _ hj'))
-    have hle := hR h hg hSL (Nat.sub_le j (S.eR (j - 1) + 1)) hj
-      (le_trans (by omega) (le_max_right _ _))
-    have hr := S.toCubeSystem.R_anti (Nat.sub_le j 1) hj
-    obtain ⟨m, hm, hs⟩ := S.toCubeSystem.exists_isDepthStart_le hj he hej
-      (hle.trans (Nat.mul_le_mul_left _ hr))
-    exact ⟨fun _ ↦ CubeSystem.isDepthStart_depthStart ⟨m, hs⟩,
-      (CubeSystem.depthStart_le hs).trans hm⟩
-  · refine ⟨fun h ↦ (hej h).elim, ?_⟩
-    rcases Nat.eq_zero_or_pos (S.depthStart j) with hz | hpos
-    · exact hz.le.trans (Nat.zero_le _)
-    · have hex : ∃ m, S.IsDepthStart j m := Nat.nonempty_of_pos_sInf hpos
-      exact (CubeSystem.isDepthStart_depthStart hex).2.1.trans (by omega)
+  · obtain ⟨_, hm, hs⟩ := hγ h hg hSL j hj hej
+    exact (CubeSystem.depthStart_le hs).trans hm
+  rcases Nat.eq_zero_or_pos (S.depthStart j) with hz | hpos
+  · exact hz.le.trans (Nat.zero_le _)
+  · have hex : ∃ m, S.IsDepthStart j m := Nat.nonempty_of_pos_sInf hpos
+    exact (CubeSystem.isDepthStart_depthStart hex).2.1.trans (by omega)
 
 end AdmissibleConstants
 

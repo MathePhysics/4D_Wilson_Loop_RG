@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AdmissibleDepthBound
+public import CoreLean.WilsonLoop.Core.CubeRadii
 public import CoreLean.WilsonLoop.Core.LastTests
 
 /-!
@@ -30,14 +31,6 @@ open Filter
 open scoped Topology
 
 namespace CoreLean.WilsonLoop
-
-/-- The numbers `R_j` do not increase with the scale (Core, `def:parameters`). -/
-theorem CubeSystem.R_anti (C : CubeSystem) {i j : ℕ} (hij : i ≤ j) (hj : j ≤ C.k) :
-    C.R j ≤ C.R i := by
-  induction j, hij using Nat.le_induction with
-  | base => exact le_rfl
-  | succ j hij ih =>
-    exact (Nat.pow_le_pow_right C.L_pos (C.eR_succ_le j (by omega))).trans (ih (by omega))
 
 namespace ParameterSystem.IsAdmissible
 
