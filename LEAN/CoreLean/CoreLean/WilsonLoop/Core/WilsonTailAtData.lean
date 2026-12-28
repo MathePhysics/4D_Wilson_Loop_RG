@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BodyCentres
 public import CoreLean.WilsonLoop.Core.ChainFieldParameters
 public import CoreLean.WilsonLoop.Core.ChainThirdCentre
+public import CoreLean.WilsonLoop.Core.LastStageOutside
 public import CoreLean.WilsonLoop.Core.OldRegionStages
 public import CoreLean.WilsonLoop.Core.WilsonTailReal
 
@@ -123,11 +124,8 @@ theorem IsSmallOld.stageDomain_subset_componentInterior_two (hX : ℓ.IsSmallOld
 
 /-- `W_h^{∼1}` lies in the second shrink. -/
 theorem IsSmallOld.oldNbhd_one_subset_componentInterior_two (hX : ℓ.IsSmallOld P X) :
-    ℓ.oldNbhd X (P.oldOrder n) 1 ⊆ I₂ := by
-  have h₁ := hX.isActive.oldOrder_lt_baseOrder
-  have h₂ := hX.isActive.baseOrder_add_one_lt
-  exact ((hX.oldNbhd_subset_oldNbhd le_rfl h₁ (by omega) (by norm_num)).trans
-    (oldNbhd_mono (Nat.zero_le 4))).trans hX.treatedBox_subset_componentInterior_two
+    ℓ.oldNbhd X (P.oldOrder n) 1 ⊆ I₂ :=
+  hX.oldNbhd_subset_componentInterior le_rfl hX.oldOrder_lt (by norm_num)
 
 /-- The bonds of `𝐁_0` have an end in the second shrink. -/
 theorem IsSmallOld.boxBonds_subset_bondsMeeting_componentInterior_two (hX : ℓ.IsSmallOld P X)
@@ -286,15 +284,9 @@ theorem IsSmallOld.realLabelData_eq_cubeData {P : ROperationParams}
     unfold OperationParams.oldOrder at hm hmn
     omega
   subst hmN
-  have hin := DomainSeq.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
   rw [hX.realLabelData_of_not_lt hL 𝔫 hmn]
-  refine Subtype.ext ((congrFun₂ (congrFun hZ i) b.1 b.2).trans ?_)
-  rw [hX.lastStageData_apply_of_notMem hL 𝔫 (mem_inter.2 ⟨hb, hbX⟩)
-      (fun h ↦ hbI (hX.boxBonds_subset_bondsMeeting_componentInterior_two hL h))
-      fun h ↦ hbI (Scales.bondsMeeting_mono hX.oldNbhd_one_subset_componentInterior_two h),
-    Scales.complexStraightData_congr (isUnion_cells_unionSites ℓ X) hU hin hbX,
-    ← toComplex_cubeData_apply 𝔫.cubeTest.hr C _ _ hin]
-  rfl
+  exact hX.lastStageData_eq_cubeData hL 𝔫 (by norm_num) hZ
+    (fun b hb ↦ hU b (Scales.mem_outerBonds.1 hb).1) hb hbX hbI
 termination_by n - m
 decreasing_by omega
 

@@ -301,6 +301,7 @@ theorem componentAttachments : True := by
   -- two minimal configurations near the complement of a component, for a general weight and depth
   -- (step (5) of the local part of prop:lumped-real)
   have _ := @MinimiserConstants.exists_norm_shell_sub_le
+  have _ := @HasSupportMovedMinimiser.exists_norm_outerAction_sub_le
   -- lem:wilson-tail at a real pair, for the local part with the inner coupling and with a bound
   -- uniform in `n`, for prop:lumped-real; and for the local part with the coupling of the label
   have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds

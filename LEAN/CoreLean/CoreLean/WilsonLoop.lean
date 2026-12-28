@@ -2064,6 +2064,7 @@ public import CoreLean.WilsonLoop.Core.OrderZeroGrid
 public import CoreLean.WilsonLoop.Core.OrderZeroStep
 public import CoreLean.WilsonLoop.Core.OrderZeroTerms
 public import CoreLean.WilsonLoop.Core.OrientedValBridge
+public import CoreLean.WilsonLoop.Core.OuterActionComparison
 public import CoreLean.WilsonLoop.Core.OuterBound
 public import CoreLean.WilsonLoop.Core.OuterExpansion
 public import CoreLean.WilsonLoop.Core.OuterFieldBoundary
