@@ -20,7 +20,9 @@ then apply to it.
   of variables.
 * `IsDiffeomorphOn.isChangeOfVariables`: the same for a diffeomorphism of open sets.
 
-Mathlib candidate, for `Mathlib/MeasureTheory/Function/Jacobian.lean`.
+Mathlib candidate, for `Mathlib/MeasureTheory/Function/Jacobian.lean`.  It is general API, kept for
+the changes of variables of the stages and of the fluctuation coordinates, and not attached to a
+`sorry` of the proof.
 -/
 
 @[expose] public section
