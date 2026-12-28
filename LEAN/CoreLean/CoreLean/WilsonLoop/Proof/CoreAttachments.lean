@@ -877,11 +877,12 @@ theorem coreAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_box_le
   -- the second field near the boundary of its domain (lem:boundary-field-second)
   have _ := @Label.AreSmallOld.exists_secondField_boundary_firstConfig
-  have _ := @PairFrame.pairEntry_eq_current
   have _ := @Label.AreSmallOld.secondField_boundary_hypotheses_one
-  -- the currents of two moves of a base (lem:two-moves), for the admissibility of the frame of the
-  -- first configuration (lem:first-frame-admissible), which the second field supposes
-  have _ := @LocalisedSetting.two_moves_bounds
+  -- the argument and the frame of the first configuration over the reference field
+  -- (lem:first-frame-admissible(i), (ii)), whose admissibility the second field supposes
+  have _ := @Label.AreSmallOld.IsFirstConfig.current_frame
+  have _ := @Label.AreSmallOld.IsFirstConfig.pairEntry_eq_current
+  have _ := @Label.AreSmallOld.IsFirstArgument.movedForm_isMove
   -- the third field near the boundary of its domain (lem:boundary-field-third)
   have _ := @Label.AreSmallOld.exists_unit_thirdField_le
   have _ := @Label.AreSmallOld.thirdField_boundary_hypotheses_one

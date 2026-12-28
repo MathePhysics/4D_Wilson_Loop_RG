@@ -399,6 +399,7 @@ public import CoreLean.WilsonLoop.Core.ChainFieldDecay
 public import CoreLean.WilsonLoop.Core.ChainFieldParameters
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
 public import CoreLean.WilsonLoop.Core.ChainFieldsTrivial
+public import CoreLean.WilsonLoop.Core.ChainFirstAdmissible
 public import CoreLean.WilsonLoop.Core.ChainFirstBox
 public import CoreLean.WilsonLoop.Core.ChainFirstBoxes
 public import CoreLean.WilsonLoop.Core.ChainFirstConfig
