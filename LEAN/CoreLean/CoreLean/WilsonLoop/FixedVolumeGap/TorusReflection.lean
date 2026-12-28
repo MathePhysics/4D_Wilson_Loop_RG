@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.FixedVolumeGap.Gibbs
+public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Reflection
 public import CoreLean.WilsonLoop.Proof.ProductMeasure
 
@@ -12,6 +13,8 @@ in [FV] `lem:sparse`. Only the side normal to the reflecting planes must be even
 
 * `TorusReflection.pullback` reverses normal bonds and fixes tangential bonds in the planes.
 * `TorusReflection.action_eq` splits the action as in [WL] `eq:half-action`.
+* `TorusReflection.DependsOnHalf` expresses locality on the closed half. It is preserved
+  by addition, subtraction, multiplication, finite sums and finite products.
 * `TorusReflection.integral_mul_conj_pullback_nonneg` applies product reflection positivity
   to the observable times the exponential of the half action.
 * `TorusReflection.norm_integral_mul_conj_pullback_sq_le` is reflection Cauchy–Schwarz.
@@ -269,6 +272,52 @@ def DependsOnHalf (F : TorusField G n → ℂ) : Prop :=
 
 variable {μ a m}
 
+section Locality
+
+omit [∀ i, NeZero (n i)] [CompactSpace G.carrier]
+
+variable {F H : TorusField G n → ℂ}
+
+/-- Indexing the field by positive bonds identifies locality on the closed half
+([WL] `sec:lattice-reflection-positivity`) with `DependsOn` on that set of bonds. -/
+theorem dependsOnHalf_iff_dependsOn :
+    DependsOnHalf μ a m F ↔
+      DependsOn (F ∘ Function.curry) {j : Fin d × TorusSite n | InHalf μ a m j.1 j.2} :=
+  ⟨fun h _ _ e ↦ h _ _ fun ν x ↦ e (ν, x),
+    fun h U V e ↦ h (x := Function.uncurry U) (y := Function.uncurry V) fun j ↦ e j.1 j.2⟩
+
+theorem DependsOnHalf.const (c : ℂ) : DependsOnHalf μ a m (fun _ : TorusField G n ↦ c) :=
+  fun _ _ _ ↦ rfl
+
+theorem DependsOnHalf.add (hF : DependsOnHalf μ a m F) (hH : DependsOnHalf μ a m H) :
+    DependsOnHalf μ a m fun U ↦ F U + H U := by
+  rw [dependsOnHalf_iff_dependsOn] at hF hH ⊢
+  exact hF.add hH
+
+theorem DependsOnHalf.sub (hF : DependsOnHalf μ a m F) (hH : DependsOnHalf μ a m H) :
+    DependsOnHalf μ a m fun U ↦ F U - H U := by
+  rw [dependsOnHalf_iff_dependsOn] at hF hH ⊢
+  exact hF.comp₂ hH (· - ·)
+
+theorem DependsOnHalf.mul (hF : DependsOnHalf μ a m F) (hH : DependsOnHalf μ a m H) :
+    DependsOnHalf μ a m fun U ↦ F U * H U := by
+  rw [dependsOnHalf_iff_dependsOn] at hF hH ⊢
+  exact hF.mul hH
+
+theorem DependsOnHalf.sum {ι : Type*} (s : Finset ι) {F : ι → TorusField G n → ℂ}
+    (hF : ∀ i ∈ s, DependsOnHalf μ a m (F i)) :
+    DependsOnHalf μ a m fun U ↦ ∑ i ∈ s, F i U :=
+  dependsOnHalf_iff_dependsOn.mpr <| dependsOn_finsetSum (f := fun i ↦ F i ∘ Function.curry)
+    s fun i hi ↦ dependsOnHalf_iff_dependsOn.mp (hF i hi)
+
+theorem DependsOnHalf.prod {ι : Type*} (s : Finset ι) {F : ι → TorusField G n → ℂ}
+    (hF : ∀ i ∈ s, DependsOnHalf μ a m (F i)) :
+    DependsOnHalf μ a m fun U ↦ ∏ i ∈ s, F i U :=
+  dependsOnHalf_iff_dependsOn.mpr <| dependsOn_finsetProd (f := fun i ↦ F i ∘ Function.curry)
+    s fun i hi ↦ dependsOnHalf_iff_dependsOn.mp (hF i hi)
+
+end Locality
+
 private theorem integral_haar_nonneg (hn : n μ = 2 * m) {f : TorusField G n → ℂ}
     (hf : Measurable f) {C : ℝ} (hC : ∀ U, ‖f U‖ ≤ C) (hd : DependsOnHalf μ a m f) :
     0 ≤ ∫ U, f U * conj (f (pullback μ a U)) ∂torusHaar G n := by
@@ -341,11 +390,10 @@ theorem norm_integral_mul_conj_pullback_sq_le (hn : n μ = 2 * m) (β : ℝ)
     hF hH hC hD
   intro z
   refine integral_mul_conj_pullback_nonneg hn β (hF.add (measurable_const.mul hH))
-    (C := C + ‖z‖ * D) (fun U ↦ ?_) (fun U V h ↦ ?_)
-  · refine (norm_add_le _ _).trans (add_le_add (hC _) ?_)
-    rw [norm_mul]
-    exact mul_le_mul_of_nonneg_left (hD _) (norm_nonneg _)
-  · rw [hd _ _ h, he _ _ h]
+    (C := C + ‖z‖ * D) (fun U ↦ ?_) (hd.add ((DependsOnHalf.const z).mul he))
+  refine (norm_add_le _ _).trans (add_le_add (hC _) ?_)
+  rw [norm_mul]
+  exact mul_le_mul_of_nonneg_left (hD _) (norm_nonneg _)
 
 /-- **Mixed chessboard estimate for `torusGibbs`** ([FV] `lem:sparse`). The label `t` specifies
 a reference observable. Its copies `X t x` in the closed unit cells may read boundary bonds.
@@ -366,25 +414,16 @@ theorem norm_integral_prod_le_prod_rpow {α : Type*} (hn : ∀ i, Even (n i)) (�
   let r := reflect μ (2 * a - 1)
   let P (x : TorusSite n) := level μ a x < n μ / 2
   let _ : DecidablePred P := fun x ↦ Nat.decLt _ _
-  let H (q : TorusSite n → α) (U) := ∏ x, if P x then X (q x) x U else 1
-  have hmeas (q) : Measurable (H q) := by
-    refine Finset.measurable_prod _ fun x _ ↦ ?_
-    by_cases hx : P x
-    · simpa only [hx, ite_true] using hX (q x) x
-    · simp only [hx, ite_false]; exact measurable_const
+  let S := Finset.univ.filter P
+  let H (q : TorusSite n → α) (U) := ∏ x ∈ S, X (q x) x U
+  have hmeas (q) : Measurable (H q) :=
+    Finset.measurable_prod S fun x _ ↦ hX (q x) x
   choose C hC using hb
-  have hbound (q) (U) : ‖H q U‖ ≤ ∏ x, max (C (q x) x) 1 := by
-    refine (Finset.norm_prod_le _ _).trans (Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _)
-      fun x _ ↦ ?_)
-    split
-    · exact (hC _ _ _).trans (le_max_left _ _)
-    · rw [norm_one]; exact le_max_right _ _
-  have hdep (q) : DependsOnHalf μ a (n μ / 2) (H q) := by
-    intro U V h
-    refine Finset.prod_congr rfl fun x _ ↦ ?_
-    split_ifs with hx
-    · exact hd _ _ _ _ hx U V h
-    · rfl
+  have hbound (q) (U) : ‖H q U‖ ≤ ∏ x ∈ S, C (q x) x :=
+    (Finset.norm_prod_le _ _).trans
+      (Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun x _ ↦ hC (q x) x U)
+  have hdep (q) : DependsOnHalf μ a (n μ / 2) (H q) :=
+    DependsOnHalf.prod S fun x hx ↦ hd (q x) x μ a (Finset.mem_filter.mp hx).2
   have hflip (x) : P (r x) ↔ ¬ P x := by
     have e : r x μ - a = -(x μ - a) - 1 := by
       simp only [r, reflect_apply, Function.update_self]
@@ -396,8 +435,7 @@ theorem norm_integral_prod_le_prod_rpow {α : Type*} (hn : ∀ i, Even (n i)) (�
   have hmul (q s : TorusSite n → α) (U) :
       H q U * conj (H s (pullback μ a U)) =
         ∏ x, X (if P x then q x else s (r x)) x U := by
-    unfold H
-    rw [map_prod]
+    simp only [H, S, Finset.prod_filter, map_prod]
     conv_lhs => rhs; rw [← Equiv.prod_comp r]
     rw [← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun x _ ↦ ?_
