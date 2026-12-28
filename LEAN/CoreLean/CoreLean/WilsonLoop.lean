@@ -3413,6 +3413,7 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHomStarProjection
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ProdSndMap
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.RealBlochProjKer
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.RegularKernel
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.SchurOrthogonality
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.StencilFibre
