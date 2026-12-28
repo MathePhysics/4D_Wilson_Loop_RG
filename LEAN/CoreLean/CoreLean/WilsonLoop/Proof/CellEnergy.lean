@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CellEnergy
+public import CoreLean.WilsonLoop.Core.FamilyNearBounds
 public import CoreLean.WilsonLoop.Core.PairSettingNumbers
 public import CoreLean.WilsonLoop.Core.PairSpaceNearTrivial
 public import CoreLean.WilsonLoop.Core.PartialPolarisation
@@ -64,6 +65,10 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   half the torus only.  So the part to take is that of the domains in `Q_c`, as in `𝔈_□`: `Q_c` is
   invariant, and its domains lie in less than half the torus.  The other domains then enter in the
   sum over the translations of the grid, where the Core has their error anyway.
+  The family of the lemma has the facts of the single terms which this step uses
+  (`exists_hasNearBounds_toTermFamily`, Core `prop:near-derivatives`), with constants which depend
+  on `α₀`, `α₁` through `min{α₀, α₁, a}`: the lemma asks no smallness of `α₀`, `α₁`, and
+  `prop:near-derivatives` asks `α₀, α₁ ≤ a₆`.
 * **The step "The moments"** of the proof is `IsCellKernel.norm_pairMoment_le`
   (`Core/TwoPointMoments.lean`).
 
@@ -171,7 +176,7 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
   have _ := @RegularFamily.IsRegular.analyticAt_cellSum_expMul
   have _ := @eventually_ofCurrent_zoneE_mem_pairSpace
   -- the step "The kernel of the cell"
-  have _ := @exists_hasNearBounds
+  have _ := @exists_hasNearBounds_toTermFamily
   have _ := @exists_coefficients
   have _ := @IsDecayingCoeff.isCellKernel
   -- the step "The moments"
