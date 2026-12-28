@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AdmissibleDepthBound
+public import CoreLean.WilsonLoop.Core.RareStepsDepth
 public import CoreLean.WilsonLoop.Core.WilsonComplexBound
 
 /-!

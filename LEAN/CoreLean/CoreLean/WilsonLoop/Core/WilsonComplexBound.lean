@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.LabelDataReal
 public import CoreLean.WilsonLoop.Core.LabelMoveSize
 public import CoreLean.WilsonLoop.Core.OldRegionLabelAction
+public import CoreLean.WilsonLoop.Core.RareStepsDepth
 public import CoreLean.WilsonLoop.Core.WilsonTermsSmall
 
 /-!

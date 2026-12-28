@@ -12,6 +12,8 @@ public import CoreLean.WilsonLoop.Core.RareSteps
   radius exponent by a constant times `1 + log ℓ_j`.
 * `AdmissibleConstants.eventually_R_le_mul_of_sub_le` bounds the change of radius
   on intervals of the length of the depth or of `e_{j-1} + 1`.
+* `AdmissibleConstants.eventually_R_oldOrder_succ_le_mul` gives `R_{h+1} ≤ L R_n` for the old
+  order `h = n - N(n) < n`.
 * `AdmissibleConstants.eventually_exists_isDepthStart_le` gives a start of at most
   `e_{j-1} + 2` when `e_{j-1} + 1 ≤ j`.
 * `AdmissibleConstants.eventually_isDepthStart_depthStart` gives the existence of `N₀`.
@@ -26,7 +28,7 @@ is zero and no `m` satisfies `2 ≤ m ≤ j + 1`.
 
 ## References
 
-Core `def:admissible` and `lem:component-sizes`(i), (iv).
+Core `def:admissible`, `lem:component-sizes`(i), (iv) and `cor:label-data-orders`(iii).
 -/
 
 @[expose] public section
@@ -151,6 +153,16 @@ theorem eventually_R_le_mul_of_sub_le (hL : 1 < L) :
     _ ≤ c * Real.log (ĝ i ^ (-2 : ℤ)) :=
       mul_le_mul_of_nonneg_left (h.log_ref_anti hij.le hj) hc.le
     _ ≤ _ := by simpa using Real.add_one_le_exp (c * Real.log (ĝ i ^ (-2 : ℤ)) - 1)
+
+/-- **`R_{h+1} ≤ L R_n`** for the old order `h = n - N(n) < n` at small couplings (Core,
+`cor:label-data-orders`(iii), "`R_j ≤ LR_n` by rounding the radii to powers of `L`";
+`lem:component-sizes`(i)). -/
+theorem eventually_R_oldOrder_succ_le_mul (hL : 1 < L) :
+    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
+      ĝ S.k ≤ γ → S.L = L → ∀ n ≤ S.k, n - S.depth a ĝ n < n →
+        S.R (n - S.depth a ĝ n + 1) ≤ S.L * S.R n := by
+  filter_upwards [a.eventually_R_le_mul_of_sub_le hL] with γ hγ S ĝ h hg hSL n hn hold
+  exact hγ h hg hSL (Nat.succ_le_of_lt hold) hn (le_trans (by omega) (le_max_left _ _))
 
 /-- A start at most `e_{j-1} + 2` when the interval of the proof of
 Core `lem:component-sizes`(iv) fits in the available orders. -/
