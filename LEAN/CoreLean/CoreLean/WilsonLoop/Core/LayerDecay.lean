@@ -15,8 +15,7 @@ sequence with a separation `R ≥ 27` the distance of two layers is `R M ≥ 27 
 
 ## Main statements
 
-* `twentySeven_mul_le_cast_mul`, `exp_neg_half_mul_cast_mul_le`: `27 M ≤ R M` and
-  `e^{-½ δ R M} ≤ e^{-(27/2) δ M}` for `R ≥ 27`.
+* `exp_neg_half_mul_cast_mul_le`: `e^{-½ δ R M} ≤ e^{-(27/2) δ M}` for `R ≥ 27`.
 * `RetainedSmallField.BlockSizeData.pow_eight_mul_exp_neg_le`: `L⁸ ω_M ≤ 1` for a block size of
   `def:block-size` and a rate `δ ≥ δ_M`;
   `pow_three_mul_exp_neg_le`, `pow_four_mul_exp_neg_le`: `L³ ω_M ≤ 1` and `L⁴ ω_M ≤ ½`.
@@ -39,17 +38,13 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-/-- `27 M ≤ R M` for a separation `R ≥ 27`, in `ℝ`. -/
-theorem twentySeven_mul_le_cast_mul {R : ℕ} (hR : 27 ≤ R) (M : ℕ) :
-    27 * (M : ℝ) ≤ ((R * M : ℕ) : ℝ) := by
-  exact_mod_cast Nat.mul_le_mul_right M hR
-
 /-- **The decay of two layers at a separation `R ≥ 27` is at most `ω_M`** (Core
 `eq:parameter-step-field`, `def:step-setting`): `e^{-½ δ R M} ≤ e^{-(27/2) δ M}` for `δ ≥ 0`. -/
 theorem exp_neg_half_mul_cast_mul_le {δ : ℝ} (hδ : 0 ≤ δ) {R : ℕ} (hR : 27 ≤ R) (M : ℕ) :
     Real.exp (-(1 / 2 * δ * ((R * M : ℕ) : ℝ))) ≤ Real.exp (-(27 / 2 * δ * (M : ℝ))) := by
   refine Real.exp_le_exp.2 (neg_le_neg ?_)
-  have h := mul_le_mul_of_nonneg_left (twentySeven_mul_le_cast_mul hR M) (by positivity : 0 ≤ δ / 2)
+  have h27 : 27 * (M : ℝ) ≤ ((R * M : ℕ) : ℝ) := by exact_mod_cast Nat.mul_le_mul_right M hR
+  have h := mul_le_mul_of_nonneg_left h27 (by positivity : 0 ≤ δ / 2)
   linarith only [h]
 
 end CoreLean.WilsonLoop

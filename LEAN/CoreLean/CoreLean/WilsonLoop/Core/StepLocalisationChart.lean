@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LocalisationChart
+public import CoreLean.WilsonLoop.Core.LocalisationChartField
 public import CoreLean.WilsonLoop.Core.StepLocalisationRows
 public import CoreLean.WilsonLoop.Core.StepLocalisationField
 public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
@@ -47,7 +47,6 @@ open Lattices SeqDom SequenceAverages SequenceIndex WalkBridge WalkLocal WalkFam
 variable {N : ℕ} [NeZero N] {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier]
   {H : HistoryTests C G} {e R n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
 
-local notation "Idx" => CubeGrid.Idx (C.pi n hk.le)
 local notation "Fine" T:max => Form1 N (SequenceAverages.N0 T)
 
 /-- A chart of the field with parameters at a step of [WL] `sec:localisation-expansion`
@@ -127,34 +126,14 @@ The separate real ball `εᵣ` is used only for (a′) (Core `prop:action-fluctu
 theorem exists_isLocalisationField (hκ : 0 < κ) (hε : 0 < ε) {εᵣ : ℝ}
     (hmove : D.RealisesBlockField εᵣ) :
     ∃ F, S.IsLocalisationField (Real.exp κ) ε εᵣ CH F := by
-  let F : LocalisationField G C.size (C.cellNum n) Idx :=
-    { toFun := D.field
-      paramRadius := Real.exp κ
-      fieldRadius := ε
-      normConst := CH
-      one_lt_paramRadius := Real.one_lt_exp_iff.mpr hκ
-      fieldRadius_pos := hε
-      normConst_nonneg := D.normConst_nonneg hbound
-      differentiableOn := by
-        rintro ⟨t, B⟩ ⟨ht, hB⟩
-        exact (D.differentiableAt_field hradius (mem_ball_zero_iff.mp ht)
-          (mem_ball_zero_iff.mp hB)).differentiableWithinAt
-      mem_lieC := fun t B _ _ _ ↦ D.field_mem_lieC t B
-      norm_le := fun _ _ ht hB ↦ D.norm_field_le hradius hbound ht hB
-      toFun_zero_left := fun B hB ↦ funext fun μ ↦ funext fun x ↦ D.field_eq_zero hradius
-        (s := 0) (A := ∅) (by rw [norm_zero]; exact Real.exp_pos _) hB (fun _ _ ↦ rfl) μ x
-        (Finset.notMem_empty _) }
-  refine ⟨F, rfl, rfl, rfl, ⟨?_, ?_⟩, ?_, ?_, hmove⟩
-  · intro A s B hp hs
-    exact D.field_eq_zero hradius (F.mem_domain.mp hp).1 (F.mem_domain.mp hp).2 hs
-  · intro A Y s t B B' hp hp' hs ht hY hst hBB μ x hx
-    obtain ⟨hs', hB⟩ := F.mem_domain.mp hp
-    obtain ⟨ht', hB'⟩ := F.mem_domain.mp hp'
-    exact D.field_eq_of_mem_component hradius hs' ht' hB hB' hs ht hY hst hBB μ x hx
+  refine ⟨D.toLocalisationField hκ hε hradius CH (D.normConst_nonneg hbound)
+    (fun _ _ hs hB ↦ D.norm_field_le hradius hbound hs hB), rfl, rfl, rfl,
+    D.isLocal_toLocalisationField, ?_, ?_, hmove⟩
   · intro s B B' _ _ h
     exact D.field_eq_of_eqOn s fun b hb ↦ h b.1 b.2 hb
   · intro s B hp
-    exact D.norm_Dfw_field_le hradius hbound (F.mem_domain.mp hp).1 (F.mem_domain.mp hp).2
+    exact D.norm_Dfw_field_le hradius hbound (mem_ball_zero_iff.1 hp.1)
+      (mem_ball_zero_iff.1 hp.2)
 
 end StepLocalisationChart
 

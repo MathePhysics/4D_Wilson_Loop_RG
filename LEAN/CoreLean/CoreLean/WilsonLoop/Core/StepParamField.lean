@@ -330,7 +330,9 @@ theorem exists_stepParamField_of_localisationChart [NeZero N] [ConnectedSpace G.
         _ = _ := by rw [hE, mul_one]
     rw [h, hat.radius]
     exact (mul_le_mul_of_nonneg_left (min_le_right _ _) hN.le).trans_eq (mul_div_cancel₀ _ hN.ne')
-  let H := X.toLocalisationField hκ hε0 hradius le_rfl
+  let H := X.toLocalisationField hκ hε0 hradius _
+    (mul_nonneg (by positivity) (X.normConst_nonneg le_rfl))
+    fun _ _ hs hB ↦ X.norm_field_le hradius le_rfl hs hB
   refine ⟨H, rfl, le_rfl, X.isLocal_toLocalisationField, ?_, ?_, ?_⟩
   · intro Y s hs hsY B₁ B₂ hB₁ hB₂ h
     exact X.field_eq_of_stepMoveReads hn hw hX hradius Y hs hsY hB₁ hB₂ h

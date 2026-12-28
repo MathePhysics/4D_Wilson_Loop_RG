@@ -386,8 +386,9 @@ field `𝓗° = 𝓗_n(s; 𝔟) - 𝓗_n(s; 0)` satisfies the bounds `eq:step-fi
 with the factor `(L³ω)^{max{0, n-i-1}}`, and with the further factor `e^{-δ₅D₀/2}`, `δ₅ = θ/2`, if
 the weighted distances `d(y)` of the points of these blocks from the bonds of `𝔟` are at least
 `D₀ + ρ max{0, n-j-1}`.  Here `ω = e^{-½ δ₅ ρ}` for a rate `ρ` of at most the separation product
-`R L^{m_M}` of the sequence with `L³ω ≤ 1`.  With `ρ = 27 L^{m_M}` (`twentySeven_mul_le_cast_mul`,
-for `R ≥ 27`) this is the source's statement, `ω = ω_M = e^{-(27/2)δ₅M}`, margin `27 M`; with
+`R L^{m_M}` of the sequence with `L³ω ≤ 1`.  With `ρ = 27M`, `M` the block size of the step
+(`27M ≤ R_w M_w = RM` on the walk sequence of the step, for `R ≥ 27`), this is the source's
+statement, `ω = ω_M = e^{-(27/2)δ₅M}`, margin `27 M`; with
 `ρ = R L^{m_M}`, the product `R M` of the step on its walk sequence, the bounds are the strongest
 that `yNorm_paramField_sub_le` gives.  For `i = n`, `n` the last order of the sequence, the first
 factor is one and the condition on the scales holds at every site. -/

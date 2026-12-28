@@ -37,6 +37,8 @@ decay of `thm:background-field`(iv) away from the moved bonds.
 * `CoreLean.WilsonLoop.DomainSeq.IsStepMoveField.action_orderBackground_eq`: its first identity,
   `A(U_n(V_n)) = A(e^{ia₀𝓗(B')}U)` for the minimal configuration `U_n(V_n)` in the axial gauge
   (`DomainSeq.orderBackground`).
+* `CoreLean.WilsonLoop.DomainSeq.IsStepMoveField.mono`: a field of the moves on a polydisc is one
+  on every smaller polydisc.
 
 The proposition itself, the existence of such a field in the setting of a step, is
 `CoreLean.WilsonLoop.DomainSeq.exists_isStepMoveField` (`Core/ActionFluctuationField.lean`).
@@ -177,6 +179,19 @@ end MoveField
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {S : Scales}
   {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {hG : G.LieInput}
+
+/-- **A field of the moves on a polydisc is a field of the moves on every smaller polydisc**
+(`IsStepMoveField`, Core `prop:action-fluctuation`). -/
+theorem IsStepMoveField.mono {a₀v a₁v : ℝ} {n : ℕ} {hn : n ≤ S.k} {V : Data G S}
+    {U : GField G S.size} {a₈ a₈' B₆ δ : ℝ}
+    {𝓗 : (Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG) → Form1 N S.size}
+    (h : D.IsStepMoveField hr hG a₀v a₁v n hn V U a₈ B₆ δ 𝓗) (ha : a₈' ≤ a₈) :
+    D.IsStepMoveField hr hG a₀v a₁v n hn V U a₈' B₆ δ 𝓗 where
+  analyticOnNhd := h.analyticOnNhd.mono (Metric.ball_subset_ball ha)
+  map_zero := h.map_zero
+  norm_le B hB := h.norm_le B (Metric.ball_subset_ball ha hB)
+  isRegularData B hB := h.isRegularData B (Metric.ball_subset_ball ha hB)
+  isMinimal B hB := h.isMinimal B (Metric.ball_subset_ball ha hB)
 
 /-- **`A(U_n(e^{iB'}V^{(n)})) = A(e^{ia₀𝓗(B')}U)`** (Core, `prop:action-fluctuation`, its first
 identity): for a field `𝓗` of the moves (`IsStepMoveField`) and a real move `B'` in its polydisc,
