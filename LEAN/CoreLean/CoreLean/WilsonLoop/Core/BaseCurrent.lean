@@ -13,7 +13,6 @@ public import CoreLean.WilsonLoop.Core.PairAction
 * `EvaluationRadii.IsValidForBaseCurrent` collects the bounds on `β`, `L` and the growth of `ρ₀`.
 * `ConstructionClasses.HasRootCurrents` says that the second entries of the minimiser and chain
   roots of kinds (i) and (ii) are the currents of their configurations at the interior bonds.
-* `PairOn.IsFreeFieldOrTwist` collects the data of kinds (iv) and (v) before testing (E4).
 
 ## Main statements
 
@@ -22,11 +21,12 @@ public import CoreLean.WilsonLoop.Core.PairAction
   of factors, keeping the same forms.
 * `IsConstructionPair.hasBaseCurrentConditions` and `hasBaseCurrentConditions_scaled` prove
   `lem:base-current`(ii) by induction on the formation.
-* `PairOn.IsFreeFieldOrTwist.scaled_iff` proves `lem:base-current`(iii) for a given formation.
-  When `i = j`, a free field or twist satisfying the explicit conditions with radii `θρ` belongs
-  to the small set by this formation exactly when the current of the base of `P'` satisfies
-  (E4) on `X` with those radii. When `i > j`, this bound follows by restriction.
-* `PairOn.IsFreeFieldOrTwist.mem_constructionPairs_of_plusBounds` and
+* `PairOn.IsStep.scaled_iff` proves `lem:base-current`(iii) for a given formation.
+  When the scale `g` of `P'` is `j`, a free field or twist satisfying the explicit conditions with
+  radii `θρ` belongs to the small set by this formation exactly when the current of the base of `P'`
+  satisfies (E4) on `X` with those radii. When `g > j`, as for every moved pair, this bound follows
+  by restriction.
+* `PairOn.IsStep.mem_constructionPairs_of_plusBounds` and
   `.mem_scaledConstructionPairs_of_scaledBounds` give membership without retaining the formation.
 
 ## Implementation notes
@@ -299,19 +299,22 @@ private theorem baseCurrentCases (h : IsConstructionPair P D R 𝓚 o κ Ω j X 
   | minimiser _ _ hr he =>
     have eq := hc.minimiser hr
     exact ⟨he.hasLayerDivergenceConditions.congr eq.symm.2, .inl eq⟩
-  | chain _ _ _ _ _ hr hXY _ he _ =>
+  | chain _ _ _ hr hXY h _ =>
     have eq := (hc.chain hr).restrict_basePair hXY
-    exact ⟨he.hasLayerDivergenceConditions.congr eq.symm.2, .inl eq⟩
-  | moved A ψ hp hij hXY hΩ _ hm h𝔄 _ ih =>
-    have hlt := Nat.lt_succ_of_le hij
-    have hb := ih.1.restrict (.inr rfl) hR hXY hlt.le (hlt.le.trans hp.le_k) hΩ
-    rw [ite_eq_left hlt] at hb
-    rw [hm.eq]
-    have hs := hb.of_isMoveFieldProduct (PairOn.move_U (hG := P.setting.hG) _ A ψ) h𝔄
-    exact ⟨hs.mono (EvaluationRadii.scaledBounds_leUpTo_plusBounds P.β_pos.le P.β_lt_one.le),
-      .inr (.inr hs)⟩
-  | freeField _ _ _ _ _ _ _ _ _ _ hb _ => exact ⟨hb, .inr (.inl (.inl rfl))⟩
-  | twisted _ _ _ _ _ _ _ _ _ _ _ _ _ _ hb _ => exact ⟨hb, .inr (.inl (.inr rfl))⟩
+    exact ⟨h.explicit.hasLayerDivergenceConditions.congr eq.symm.2, .inl eq⟩
+  | @step _ _ κ _ _ _ i _ _ _ _ _ _ _ _ A ψ hp hXY hs h ih =>
+    by_cases hκ : κ.ReadsBaseCurrent
+    · exact ⟨h.base hκ, .inr (.inl hκ)⟩
+    · cases hs with
+      | freeField => exact (hκ (.inl rfl)).elim
+      | twisted => exact (hκ (.inr rfl)).elim
+      | moved hm =>
+        have hlt := Nat.lt_succ_of_le h.le
+        have hb := ih.1.restrict (.inr rfl) hR hXY hlt.le (hlt.le.trans hp.le_k) h.label
+        rw [ite_eq_left hlt] at hb
+        have hs := hb.of_isMoveFieldProduct (PairOn.IsStep.moved (𝓚 := 𝓚) (κ' := κ) hm).U_eq h.field
+        exact ⟨hs.mono (EvaluationRadii.scaledBounds_leUpTo_plusBounds P.β_pos.le P.β_lt_one.le),
+          .inr (.inr hs)⟩
   | gauge h u ih =>
     refine ⟨ih.1.gauge h.le_k u, ?_⟩
     rcases ih.2 with he | hr | hs
@@ -353,50 +356,26 @@ theorem mem_scaledConstructionPairs_iff_exists_baseCurrent (hc : 𝓚.HasRootCur
   · rintro ⟨o, κ, U, 𝔄, h, he, hb⟩
     exact ⟨o, κ, U, 𝔄, h, he, fun _ ↦ hb⟩
 
-/-! ### Formations of kinds (iv) and (v) -/
+/-! ### Formations of the kinds (iii), (iv) and (v)
 
-/-- The two possible last formations of Core `lem:base-current`(iii), before checking the
-explicit conditions and the base current.  The parent `p` and its gauge field `V` have already
-been restricted to `X`.  The constructors take exactly the kind-specific data of
-`IsConstructionPair.freeField` and `IsConstructionPair.twisted` in `def:evaluation-pairs`. -/
-inductive PairOn.IsFreeFieldOrTwist (P : PairSpaceParams N C G) (R : EvaluationRadii)
-    (𝓚 : ConstructionClasses C G) (κ' : ConstructionKind) (i : ℕ) {X : Finset (Site C.size)}
-    (p : PairOn N X) (V : SupportField G X) (A : Form1 N C.size) :
-    ConstructionKind → PairOn N X → Prop
-  /-- A free field and an independent second entry over a root. -/
-  | freeField {q : PairOn N X} (hk : κ'.IsRoot)
-      (hf : p.IsFreeFieldPair C G P.βd (R.ρ₂ i) (R.ρ₀ i / R.CJ) i V q A) :
-      IsFreeFieldOrTwist P R 𝓚 κ' i p V A .freeField q
-  /-- An admitted twist over a pair of any of the first four kinds. -/
-  | twisted (lam : Form0 N C.size) (hk : κ' ≠ .twisted) (hlam : lam ∈ 𝓚.twist i X V)
-      (hU : ∀ b, (p.gauge fun x ↦ expU (I • lam x)).U b =
-        expU ((I * C.spacing 0) • A b.1.1 b.1.2) * p.U b)
-      (hA : ∀ b ∈ bondsIn X, A b.1 b.2 ∈ G.lieC)
-      (hs : IsFieldOfSize C.toScales (V.extend 1).toConfig X i (R.ρ₂ i) A) :
-      IsFreeFieldOrTwist P R 𝓚 κ' i p V A .twisted (p.gauge fun x ↦ expU (I • lam x))
+Core `lem:base-current`(iii) concerns the kinds (iv) and (v).  The statements hold for a moved pair
+as well: it is formed over a pair of a coarser scale, and asks no condition of its base. -/
 
-namespace PairOn.IsFreeFieldOrTwist
+namespace PairOn.IsStep
 
-variable {κ' : ConstructionKind} {i : ℕ} {A : Form1 N C.size} {p : PairOn N X}
+variable {κ' : ConstructionKind} {i : ℕ} {A : Form1 N C.size} {ψ : Form0 N C.size}
 
-/-- Both kinds read the current of the base (Core `def:evaluation-pairs`). -/
-theorem readsBaseCurrent (hf : p.IsFreeFieldOrTwist P R 𝓚 κ' i U A κ q) :
+/-- A pair of a step which is formed over a pair of its own scale is of the kind (iv) or (v). -/
+theorem readsBaseCurrent {p : PairOn N X} (hf : p.IsStep P R 𝓚 κ' i U A ψ g κ q) (hg : g ≤ i) :
     κ.ReadsBaseCurrent := by
   cases hf
+  · omega
   · exact .inl rfl
   · exact .inr rfl
 
-/-- The first entry of either formation (Core `def:evaluation-pairs`(iv),(v)). -/
-theorem U_eq (hf : p.IsFreeFieldOrTwist P R 𝓚 κ' i U A κ q) :
-    ∀ b, q.U b = expU ((I * C.spacing 0) • A b.1.1 b.1.2) * p.U b := by
-  cases hf with
-  | freeField _ hf => exact hf.U_eq
-  | twisted _ _ _ hU => exact hU
-
 variable {hXY : X ⊆ Y}
-  (hf : (q'.restrict hXY).IsFreeFieldOrTwist P R 𝓚 κ' i
-    (SupportField.restrict X (U'.extend 1)) A κ q)
-  (hp : IsConstructionPair P D R 𝓚 o κ' Ω' i Y q' U' 𝔄')
+  (hf : (q'.restrict hXY).IsStep P R 𝓚 κ' i (SupportField.restrict X (U'.extend 1)) A ψ g κ q)
+  (hp : IsConstructionPair P D R 𝓚 o κ' Ω' g Y q' U' 𝔄')
   (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L)
   (hji : j ≤ i) (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l) (hXD : X ∈ D j)
   (h𝔄 : IsMoveFieldProduct (C.spacing 0) X A 𝔄' 𝔄)
@@ -409,21 +388,17 @@ theorem isConstructionPair
     (he : HasExplicitConditions P Ω (R.plusBounds P.β j) j q
       (SupportField.restrict X (U'.extend 1))) :
     IsConstructionPair P D R 𝓚 o κ Ω j X q (SupportField.restrict X (U'.extend 1)) 𝔄 := by
+  have hjg := hji.trans hf.le
   have hb := (hp.hasBaseCurrentConditions hc hR).restrict (.inr rfl)
-    hR hXY hji (hji.trans hp.le_k) hΩ
-  have hb' : HasBaseCurrentConditions P Ω (R.plusBounds P.β j) j q
-      (SupportField.restrict X (U'.extend 1)) 𝔄 := by
-    apply HasBaseCurrentConditions.of_isMoveFieldProduct _ hf.U_eq h𝔄
-    rcases hji.lt_or_eq with hlt | rfl
-    · rw [ite_eq_left hlt] at hb
-      exact hb.mono (EvaluationRadii.scaledBounds_leUpTo_plusBounds P.β_pos.le P.β_lt_one.le)
-    · simpa using hb
-  cases hf with
-  | freeField hk h => exact .freeField A hp hk hji hXY hΩ hXD h h𝔄 he hb'
-  | twisted lam hk hl hU hA hs =>
-    exact .twisted lam A hp hk hji hXY hΩ hXD hl hU hA hs h𝔄 he hb'
+    hR hXY hjg (hjg.trans hp.le_k) hΩ
+  refine .step A ψ hp hXY hf ⟨⟨hji, hΩ, hXD, he⟩, h𝔄, fun _ ↦ ?_⟩
+  apply HasBaseCurrentConditions.of_isMoveFieldProduct _ hf.U_eq h𝔄
+  rcases hjg.lt_or_eq with hlt | rfl
+  · rw [ite_eq_left hlt] at hb
+    exact hb.mono (EvaluationRadii.scaledBounds_leUpTo_plusBounds P.β_pos.le P.β_lt_one.le)
+  · simpa using hb
 
-/-- **Membership of the large set** for both kinds (Core `lem:base-current`(iii)). -/
+/-- **Membership of the large set** for the three kinds (Core `lem:base-current`(iii)). -/
 theorem mem_constructionPairs_of_plusBounds
     (he : HasExplicitConditions P Ω (R.plusBounds P.β j) j q
       (SupportField.restrict X (U'.extend 1))) :
@@ -442,19 +417,19 @@ pair can have a different base. -/
 theorem scaled_iff :
     (IsConstructionPair P D R 𝓚 o κ Ω j X q (SupportField.restrict X (U'.extend 1)) 𝔄 ∧
       HasScaledConditions P Ω R κ j q (SupportField.restrict X (U'.extend 1)) 𝔄) ↔
-      (j = i → HasBaseCurrentConditions P Ω (R.scaledBounds P.β j) j (q'.restrict hXY)
+      (j = g → HasBaseCurrentConditions P Ω (R.scaledBounds P.β j) j (q'.restrict hXY)
         (SupportField.restrict X (U'.extend 1)) 𝔄') := by
   constructor
-  · rintro ⟨_, _, hb⟩ _
+  · rintro ⟨_, _, hb⟩ hjg
     have hbase := PairOn.eqOnBondsIn_base hf.U_eq h𝔄
     exact HasLayerDivergenceConditions.congr (P := P) (U := SupportField.restrict X (U'.extend 1))
-      (hb hf.readsBaseCurrent) (hbase.symm.eqOnInterior_ofCurrent _ P.setting.hG).2
+      (hb (hf.readsBaseCurrent (hjg ▸ hji))) (hbase.symm.eqOnInterior_ofCurrent _ P.setting.hG).2
   · intro h
     refine ⟨hf.isConstructionPair hp hc hR hji hΩ hXD h𝔄 he.plusBounds_of_scaledBounds,
       he, fun _ ↦ HasBaseCurrentConditions.of_isMoveFieldProduct ?_ hf.U_eq h𝔄⟩
-    rcases hji.lt_or_eq with hlt | heq
+    rcases (hji.trans hf.le).lt_or_eq with hlt | heq
     · have hb := (hp.hasBaseCurrentConditions hc hR).restrict (.inr rfl)
-        hR hXY hji (hji.trans hp.le_k) hΩ
+        hR hXY hlt.le (hlt.le.trans hp.le_k) hΩ
       rwa [ite_eq_left hlt] at hb
     · exact h heq
 
@@ -462,18 +437,18 @@ theorem scaled_iff :
 scale it is automatic. At the same scale one may either use a scaled parent formation or
 check (E4) just on `X`. -/
 theorem mem_scaledConstructionPairs_of_scaledBounds
-    (hs : j < i ∨ HasScaledConditions P Ω' R κ' i q' U' 𝔄' ∨
+    (hs : j < g ∨ HasScaledConditions P Ω' R κ' g q' U' 𝔄' ∨
       HasBaseCurrentConditions P Ω (R.scaledBounds P.β j) j (q'.restrict hXY)
         (SupportField.restrict X (U'.extend 1)) 𝔄') :
     q ∈ scaledConstructionPairs P D R 𝓚 Ω j X := by
   refine ⟨o, κ, _, 𝔄, (hf.scaled_iff hp hc hR hji hΩ hXD h𝔄 he).2 fun e ↦ ?_⟩
   rcases hs with hlt | hs | hb
   · exact (hlt.ne e).elim
-  · subst i
+  · subst g
     simpa using (hp.hasBaseCurrentConditions_scaled hs hc hR).restrict (.inl rfl)
       hR hXY le_rfl hp.le_k hΩ
   · exact hb
 
-end PairOn.IsFreeFieldOrTwist
+end PairOn.IsStep
 
 end CoreLean.WilsonLoop

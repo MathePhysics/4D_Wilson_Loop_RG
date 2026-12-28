@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Core.EvalPairBridge
 /-!
 # The moved pairs of the constructions as upstream's moved data
 
-A moved pair of the constructions (`IsConstructionPair.moved`, Core `def:evaluation-pairs`(iii))
+A moved pair of the constructions (`PairOn.IsStep.moved`, Core `def:evaluation-pairs`(iii))
 is the move of the restriction `q'|_X` of a pair `q'` on `X' ⊇ X`, with the gauge field of the
 base restricted to `X`.  Upstream's moved datum (`PairData.move`, `eq:moved-pair`) moves the
 whole datum of `q'` and keeps its gauge field.  The two agree on `X` (`PairData.Agree`): on the

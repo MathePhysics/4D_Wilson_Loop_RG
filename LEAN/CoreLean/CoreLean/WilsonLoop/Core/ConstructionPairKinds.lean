@@ -182,20 +182,18 @@ theorem exists_represents (hL : 7 ≤ C.L) (hComplex : G.carrier ≤ G.complexif
   | trivial hXD hj => exact ⟨_, represents_toPairData_of_ne_moved hComplex (.trivial hXD hj) nofun⟩
   | minimiser hXD hj hr hE =>
     exact ⟨_, represents_toPairData_of_ne_moved hComplex (.minimiser hXD hj hr hE) nofun⟩
-  | chain h₀ hs₀ ho hjn hΩ hc hXY hXD hE =>
-    exact ⟨_, represents_toPairData_of_ne_moved hComplex
-      (.chain h₀ hs₀ ho hjn hΩ hc hXY hXD hE) nofun⟩
-  | moved A ψ h' hij hXX' hΩ _ hm _ _ ih =>
-    obtain ⟨Pd, hPd⟩ := ih
-    have hq := h'.hasExplicitConditions.memComplexified hComplex
-    exact ⟨_, hPd.move_of_isMoveBy hL h'.le_k h'.hasExplicitConditions (fun b ↦ (hq b).1)
-      (fun b ↦ (hq b).2) hij hXX' hΩ hm (hρ₂ _)⟩
-  | freeField A h' hκ hij hXX' hΩ hXD hf h𝔄 hE hb =>
-    exact ⟨_, represents_toPairData_of_ne_moved hComplex
-      (.freeField A h' hκ hij hXX' hΩ hXD hf h𝔄 hE hb) nofun⟩
-  | twisted lam A h' hκ hij hXX' hΩ hXD hlam hU hA hsize h𝔄 hE hb =>
-    exact ⟨_, represents_toPairData_of_ne_moved hComplex
-      (.twisted lam A h' hκ hij hXX' hΩ hXD hlam hU hA hsize h𝔄 hE hb) nofun⟩
+  | chain h₀ hs₀ ho hc hXY h =>
+    exact ⟨_, represents_toPairData_of_ne_moved hComplex (.chain h₀ hs₀ ho hc hXY h) nofun⟩
+  | @step _ _ κ _ _ _ _ _ _ _ _ _ _ _ _ A ψ h' hXX' hs h ih =>
+    by_cases hκ : κ = .moved
+    · cases hs with
+      | freeField | twisted => cases hκ
+      | moved hm =>
+        obtain ⟨Pd, hPd⟩ := ih
+        have hq := h'.hasExplicitConditions.memComplexified hComplex
+        exact ⟨_, hPd.move_of_isMoveBy hL h'.le_k h'.hasExplicitConditions (fun b ↦ (hq b).1)
+          (fun b ↦ (hq b).2) h.le hXX' h.label hm (hρ₂ _)⟩
+    · exact ⟨_, represents_toPairData_of_ne_moved hComplex (.step A ψ h' hXX' hs h) hκ⟩
   | @gauge o κ Ω j X q U 𝔄 h u ih =>
     by_cases hκ : κ = .moved
     · obtain ⟨Pd, hPd⟩ := ih

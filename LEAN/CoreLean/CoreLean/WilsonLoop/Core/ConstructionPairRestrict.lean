@@ -80,9 +80,13 @@ theorem restrict_of_le (h : IsConstructionPair P D R 𝓚 o κ Ω' (i + 1) Y q U
       (SupportField.restrict X (U.extend 1))) :
     IsConstructionPair P D R 𝓚 o .moved Ω j X (q.restrict hXY)
       (SupportField.restrict X (U.extend 1)) 𝔄 :=
-  .moved 0 0 h hji hXY hΩ hXD
-    ((q.restrict hXY).isMoveBy_zero P.setting.hG P.βd (R.ρ₂_pos i).le i _)
-    (isMoveFieldProduct_zero _ X 𝔄) hE
+  .step 0 0 h hXY (.moved ((q.restrict hXY).isMoveBy_zero P.setting.hG P.βd (R.ρ₂_pos i).le i _))
+    { le := hji
+      label := hΩ
+      dom := hXD
+      explicit := hE
+      field := isMoveFieldProduct_zero _ X 𝔄
+      base := fun hκ ↦ by simp [ConstructionKind.ReadsBaseCurrent] at hκ }
 
 /-- **The restriction of a pair to a domain of a finer scale lies in `𝔈_j(X; θρ)`** when it
 satisfies the explicit conditions for the scale `j` on `X` with the radii `θρ` (Core, the remark

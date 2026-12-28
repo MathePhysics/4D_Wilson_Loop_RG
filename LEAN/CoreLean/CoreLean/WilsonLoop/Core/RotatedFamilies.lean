@@ -157,17 +157,21 @@ theorem IsConstructionFamily.rotate (hF : IsConstructionFamily P D R 𝓡 F o κ
   have hspec (z) (hz : z ∈ F) := (h z hz).elim fun _ h' ↦ h'.elim fun _ h' ↦
     And.intro (h'.twistField_spec hL hρ₁ hρ₂) h'.mul_le_ρ₂
   have e := SupportField.restrict_extend 1 U
-  obtain ⟨x, hx, -⟩ := F.exists_real
-  have key := IsConstructionFamily.twisted (X := X) (j := j) (Ω := Ω) (𝔄 := 𝔄')
-    (fun z ↦ C.rotationTwist j 𝒜 v (g z))
+  have key := IsConstructionFamily.step (X := X) (j := j) (κ := .twisted) (Ω := Ω) (𝔄 := 𝔄')
+    (φ := fun z ↦ (φ z).gauge fun x ↦ expU (I • C.rotationTwist j 𝒜 v (g z) x))
     (fun z ↦ twistField (C.spacing 0) (φ z).toConfig (C.rotationTwist j 𝒜 v (g z)))
-    hF hκ le_rfl Subset.rfl (fun _ _ ↦ Subset.rfl) (hF.isConstructionPair hx).mem_domains
-    (isForm0Family_rotationTwist h hg hgr hL)
-    (isForm1Family_twistField hF.isFormationFamily h hg hgr hL hρ₁ hρ₂) h𝔄F (e.symm ▸ h𝓚)
-    (fun z hz ↦ (hspec z hz).1.1) (fun z hz ↦ (hspec z hz).1.2.1)
-    (e.symm ▸ fun z hz ↦ (hspec z hz).1.2.2.mono_const (hspec z hz).2) h𝔄
-    (e.symm ▸ fun z hz ↦ (ht z hz).1.hasExplicitConditions)
-    (e.symm ▸ fun z hz ↦ (ht z hz).1.hasBaseCurrentConditions hc hR)
+    (fun z ↦ C.rotationTwist j 𝒜 v (g z)) hF Subset.rfl
+    (isForm1Family_twistField hF.isFormationFamily h hg hgr hL hρ₁ hρ₂)
+    (isForm0Family_rotationTwist h hg hgr hL) h𝔄F nofun
+    (fun z hz ↦ .twisted hκ (e.symm ▸ h𝓚 z hz) (hspec z hz).1.1 (hspec z hz).1.2.1
+      (e.symm ▸ (hspec z hz).1.2.2.mono_const (hspec z hz).2))
+    fun z hz ↦
+      { le := le_rfl
+        label := fun _ _ ↦ Subset.rfl
+        dom := (hF.isConstructionPair hz).mem_domains
+        explicit := e.symm ▸ (ht z hz).1.hasExplicitConditions
+        field := h𝔄 z hz
+        base := fun _ ↦ e.symm ▸ (ht z hz).1.hasBaseCurrentConditions hc hR }
   rwa [e] at key
 
 /-- **`prop:lumped-rotations`(iv), first clause, over a family of the kinds (i) and (ii)**, whose

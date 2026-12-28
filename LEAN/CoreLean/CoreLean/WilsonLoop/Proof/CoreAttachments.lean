@@ -180,9 +180,9 @@ theorem coreAttachments : True := by
   have _ := @IsConstructionFamily.mono.{0}
   have _ := @ConstructionClasses.RealRoots.IsLE.refl
   have _ := @mem_scaledConstructionPairs_iff_exists_baseCurrent
-  have _ := @PairOn.IsFreeFieldOrTwist.mem_constructionPairs_of_plusBounds
-  have _ := @PairOn.IsFreeFieldOrTwist.scaled_iff
-  have _ := @PairOn.IsFreeFieldOrTwist.mem_scaledConstructionPairs_of_scaledBounds
+  have _ := @PairOn.IsStep.mem_constructionPairs_of_plusBounds
+  have _ := @PairOn.IsStep.scaled_iff
+  have _ := @PairOn.IsStep.mem_scaledConstructionPairs_of_scaledBounds
   have _ := @IsConstructionPair.restrict_of_le
   have _ := @restrict_mem_scaledConstructionPairs_of_isUnion
   -- the restrictions by the step with the zero field have the explicit conditions with the radii

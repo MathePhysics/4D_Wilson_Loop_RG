@@ -310,9 +310,10 @@ private theorem twisted_zero (hp : IsConstructionPair P D R 𝓚 o κ Ω' g Y p'
       p'.restrict hX := by
     simp only [Pi.zero_apply, smul_zero, expU_zero]
     exact PairOn.gauge_one _
-  have key := IsConstructionPair.twisted (Ω := Ω) (𝔄 := 0) 0 0 hp hk hj hX hΩ hd hl
-    (fun b ↦ by rw [e]; simp) (fun _ _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie)
-    (.zero (R.ρ₂_pos g).le) (isMoveFieldProduct_zero _ _ _) (e.symm ▸ he) (e.symm ▸ hb)
+  have key := IsConstructionPair.step (Ω := Ω) (𝔄 := 0) 0 0 hp hX
+    (.twisted hk hl (fun b ↦ by rw [e]; simp) (fun _ _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie)
+      (.zero (R.ρ₂_pos g).le))
+    ⟨⟨hj, hΩ, hd, e.symm ▸ he⟩, isMoveFieldProduct_zero _ _ _, fun _ ↦ e.symm ▸ hb⟩
   rwa [e] at key
 
 private theorem Fits.scaled (h : Fits P R o Ω j p U)
@@ -342,28 +343,27 @@ private theorem formation :
     obtain ⟨hm, hreal, hu, hJ⟩ := (hc.atZero hr hd hj he).2 _ hp
     have hf := Fits.minimiser hR hj hreal hu (hc.minimiser hm) hJ
     exact ⟨hreal, .minimiser hd hj hm (hf.here (.inl rfl) he).1, hf⟩
-  | chain h₀ hs ho hj hΩ hr hp hX hd he ih =>
+  | chain h₀ hs ho hr hp hX h ih =>
     obtain ⟨hr₀, hmem, hf₀⟩ := ih
     have hs₀ := hf₀.scaled hs ho
-    obtain ⟨hm, hreal, ha⟩ := (hc.atOne h₀ hs ho hmem hs₀ hr₀ hj hΩ hr hX hd he).2 _ hp
-    have hf := Fits.chain hR h₁ (hj.trans hmem.le_k) ((hc.chain hm).restrict_basePair hX) ha
-    exact ⟨hreal.restrict hX, .chain hmem hs₀ ho hj hΩ hm hX hd (hf.here (.inl rfl) he).1, hf⟩
-  | moved _ _ _ hi hX hΩ hd _ _ he ih =>
+    obtain ⟨hm, hreal, ha⟩ :=
+      (hc.atOne h₀ hs ho hmem hs₀ hr₀ h.le h.label hr hX h.dom h.explicit).2 _ hp
+    have hf := Fits.chain hR h₁ (h.le.trans hmem.le_k) ((hc.chain hm).restrict_basePair hX) ha
+    exact ⟨hreal.restrict hX,
+      .chain hmem hs₀ ho hm hX { h with explicit := (hf.here (.inl rfl) h.explicit).1 }, hf⟩
+  | step _ _ _ hX hs h ih =>
     obtain ⟨hr, hm, hf⟩ := ih
-    have hf' := hf.restrict hX (Nat.le_succ_of_le hi) hΩ
-    exact ⟨hr.restrict hX, hm.restrict_of_le hi hX hΩ hd (hf'.here (.inl rfl) he).1, hf'⟩
-  | freeField _ _ hk hi hX hΩ hd _ _ he _ ih =>
-    obtain ⟨hr, hm, hf⟩ := ih
-    have hf' := (hf.restrict hX hi hΩ).zero
-    obtain ⟨ha, hb⟩ := hf'.here (.inl rfl) he
-    exact ⟨fun b ↦ ⟨(hr.restrict hX b).1, G.zero_mem_lie⟩,
-      .freeField 0 hm hk hi hX hΩ hd (PairOn.isFreeFieldPair_zero _ P R _ _)
-        (isMoveFieldProduct_zero _ _ _) ha hb, hf'⟩
-  | twisted _ _ _ hk hi hX hΩ hd hl _ _ _ _ he _ ih =>
-    obtain ⟨hr, hm, hf⟩ := ih
-    have hf' := hf.restrict hX hi hΩ
-    obtain ⟨ha, hb⟩ := hf'.here (.inl rfl) he
-    exact ⟨hr.restrict hX, twisted_zero hm hk hi hX hΩ hd (hc.zero_twist hl) ha hb, hf'⟩
+    have hf' := hf.restrict hX (h.le.trans hs.le) h.label
+    obtain ⟨ha, hb⟩ := hf'.here (.inl rfl) h.explicit
+    cases hs with
+    | moved => exact ⟨hr.restrict hX, hm.restrict_of_le h.le hX h.label h.dom ha, hf'⟩
+    | freeField hk =>
+      obtain ⟨ha, hb⟩ := hf'.zero.here (.inl rfl) h.explicit
+      exact ⟨fun b ↦ ⟨(hr.restrict hX b).1, G.zero_mem_lie⟩,
+        .step 0 0 hm hX (.freeField hk (PairOn.isFreeFieldPair_zero _ P R _ _))
+          ⟨⟨h.le, h.label, h.dom, ha⟩, isMoveFieldProduct_zero _ _ _, fun _ ↦ hb⟩, hf'.zero⟩
+    | twisted hk hl =>
+      exact ⟨hr.restrict hX, twisted_zero hm hk h.le hX h.label h.dom (hc.zero_twist hl) ha hb, hf'⟩
   | gauge _ u ih =>
     obtain ⟨hr, hm, hf⟩ := ih
     refine ⟨hr.gauge (fun x ↦ (u x).2), ?_, hf.gauge hm.le_k u⟩
@@ -406,20 +406,15 @@ theorem IsConstructionPair.exists_realPoint (h : IsConstructionPair P D R 𝓚 o
   | minimiser hd hj hr he =>
     obtain ⟨p, hp⟩ := (hc.atZero hr hd hj he).1
     exact ⟨p, .minimiser hd hj hr hp he⟩
-  | chain _ hs ho hj hΩ hr hX hd he ih =>
+  | chain _ hs ho hr hX h ih =>
     obtain ⟨p₀, hp₀⟩ := ih
     obtain ⟨hr₀, hm, hb⟩ := hp₀.realPoint hc hR h₁
-    obtain ⟨p, hp⟩ := (hc.atOne hp₀ hs ho hm (hb hs ho) hr₀ hj hΩ hr hX hd he).1
-    exact ⟨_, .chain hp₀ hs ho hj hΩ hr hp hX hd he⟩
-  | moved A ψ _ hi hX hΩ hd hm ha he ih =>
+    obtain ⟨p, hp⟩ :=
+      (hc.atOne hp₀ hs ho hm (hb hs ho) hr₀ h.le h.label hr hX h.dom h.explicit).1
+    exact ⟨_, .chain hp₀ hs ho hr hp hX h⟩
+  | step A ψ _ hX hs h ih =>
     obtain ⟨_, hp⟩ := ih
-    exact ⟨_, .moved A ψ hp hi hX hΩ hd hm ha he⟩
-  | freeField A _ hk hi hX hΩ hd hf ha he hb ih =>
-    obtain ⟨_, hp⟩ := ih
-    exact ⟨_, .freeField A hp hk hi hX hΩ hd hf ha he hb⟩
-  | twisted l A _ hk hi hX hΩ hd hl hU hA hs ha he hb ih =>
-    obtain ⟨_, hp⟩ := ih
-    exact ⟨_, .twisted l A hp hk hi hX hΩ hd hl hU hA hs ha he hb⟩
+    exact ⟨_, .step A ψ hp hX hs h⟩
   | gauge _ u ih =>
     obtain ⟨_, hp⟩ := ih
     exact ⟨_, hp.gauge u⟩

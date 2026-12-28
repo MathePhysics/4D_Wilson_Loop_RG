@@ -468,11 +468,15 @@ theorem isConstructionPair_of_baseCurrent
     P.β_lt_one.le
   have e : SupportField.restrict Y (U.extend 1) = U := SupportField.restrict_extend 1 U
   refine ⟨?_, ⟨_, _, hrep⟩, fun _ ↦ hb'⟩
-  have := IsConstructionPair.twisted (X := Y) (j := n) (𝔄 := 𝔄') (Ω := Ω)
-    (C.rotationTwist n 𝒜 v g) (twistField (C.spacing 0) q.toConfig (C.rotationTwist n 𝒜 v g)) hP hκ
-    le_rfl Subset.rfl (fun _ _ ↦ Subset.rfl) hP.mem_domains (e.symm ▸ h𝓚) hU hA
-    (e.symm ▸ hs.mono_const h.mul_le_ρ₂) h𝔄 (e.symm ▸ ⟨_, _, hrep.mono P.Br_nonneg hle⟩)
-    (e.symm ▸ hb'.mono hle)
+  have := IsConstructionPair.step (X := Y) (j := n) (𝔄 := 𝔄') (Ω := Ω)
+    (twistField (C.spacing 0) q.toConfig (C.rotationTwist n 𝒜 v g)) (C.rotationTwist n 𝒜 v g) hP
+    Subset.rfl (.twisted hκ (e.symm ▸ h𝓚) hU hA (e.symm ▸ hs.mono_const h.mul_le_ρ₂))
+    { le := le_rfl
+      label := fun _ _ ↦ Subset.rfl
+      dom := hP.mem_domains
+      explicit := e.symm ▸ ⟨_, _, hrep.mono P.Br_nonneg hle⟩
+      field := h𝔄
+      base := fun _ ↦ e.symm ▸ hb'.mono hle }
   rwa [e] at this
 
 /-- **`P^w` belongs to `𝔈_n(Y; θρ)`** given (E4) for the current of the base of `P` (Core

@@ -44,7 +44,8 @@ stage, together with the one real point of the family.
 
 ## Implementation notes
 
-* **The stages mirror `IsConstructionPair` and `HasRealPoint`.**  The conditions of every stage hold
+* **The stages are those of `IsConstructionPair` and `HasRealPoint`**, with the same conditions
+  (`PairOn.IsStep`, `IsStage`, `IsFormedAt`).  The conditions of every stage hold
   at every parameter of the domain ("impose the conditions at every stage on the whole family of the
   formation"), and the forms of (E4) exist pointwise.  The gauge field, the kind, the least order of
   a chain, the label and the domains do not depend on the parameter.
@@ -228,11 +229,13 @@ of the formation domain `F`, and at every stage:
 * `chain`: the argument and the parameters of the chain vary: the configurations are a holomorphic
   family, real at the real parameters, formed over the members of a family with the real point `p₀`,
   and one configuration `p` over `p₀` at the parameters one belongs to all of them;
-* `moved`: the field `𝐀` and the function `ψ'` vary, `p` is the restriction of the real point;
-* `freeField`: the field `𝐀` and the second entry vary, `p` has the second entry zero.  Here `hφ`
-  asks that the pairs are holomorphic: the first entry is so over a holomorphic family of roots, as
-  for `minimiser`, and the second entry by the Core's definition;
-* `twisted`: the `0`-form `λ` of the transformation `e^{iλ}` varies, and with it the field `𝐀`;
+* `step`: the kinds (iii), (iv) and (v), with the conditions of `IsConstructionPair` at every
+  parameter.  The field `𝐀` varies, with the function `ψ'` of (iii) and the `0`-form `λ` of the
+  transformation `e^{iλ}` of (v), and in the kind (iv) the second entry.  There `hφ` asks that the
+  pairs are holomorphic: the first entry is so over a holomorphic family of roots, as for
+  `minimiser`, and the second entry by the Core's definition.  In the kinds (iii) and (v) the pairs
+  are holomorphic by the formation (`IsConstructionFamily.isFormationFamily`).  The real point is
+  the restriction of `p'`, for (iv) with the second entry zero (`PairOn.realStep`);
 * `gauge`: a fixed simultaneous `G`-transform.
 
 **What is fixed.**  The Core fixes along a family "the regular data of the minimisers of the kind
@@ -265,69 +268,28 @@ inductive IsConstructionFamily (P : PairSpaceParams N C G) (D : ℕ → Set (Fin
       {p₀ : PairOn N Y} {p : PairOn N Y₁}
       (h₀ : IsConstructionFamily P D R 𝓡 F o₀ κ₀ Ω' n Y φ₀ U₀ 𝔄₀ p₀)
       (hs₀ : ∀ z ∈ F, HasScaledConditions P Ω' R κ₀ n (φ₀ z) U₀ (𝔄₀ z)) (ho : (n : ℕ∞) < o₀)
-      (hjn : j ≤ n) (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l) (hφ : PairOn.IsFormationFamily G F φ)
+      (hφ : PairOn.IsFormationFamily G F φ)
       (hc : ∀ z ∈ F, (φ z, U) ∈ 𝓚.chain Ω' n Y (φ₀ z) U₀ (𝔄₀ z) Y₁)
-      (hp : ∀ z (hz : z ∈ F), 𝓡.chain (hc z hz) p₀ p) (hXY : X ⊆ Y₁) (hXD : X ∈ D j)
-      (h : ∀ z ∈ F, HasExplicitConditions P Ω (R.plusBounds P.β j) j ((φ z).restrict hXY)
+      (hp : ∀ z (hz : z ∈ F), 𝓡.chain (hc z hz) p₀ p) (hXY : X ⊆ Y₁)
+      (h : ∀ z ∈ F, IsFormedAt P D R Ω' Ω n j ((φ z).restrict hXY)
         (SupportField.restrict X (U.extend 1))) :
       IsConstructionFamily P D R 𝓡 F n .chain Ω j X (fun z ↦ (φ z).restrict hXY)
         (SupportField.restrict X (U.extend 1)) (fun _ ↦ 0) (p.restrict hXY)
-  /-- The moves of a family by families of fields and functions. -/
-  | moved {o : ℕ∞} {κ' : ConstructionKind} {Ω' Ω : ℕ → Finset (Site C.size)} {i j : ℕ}
+  /-- The moves, the pairs with a free field, or the twists of a family, by families of fields, of
+  `0`-forms and of second entries. -/
+  | step {o : ℕ∞} {κ' κ : ConstructionKind} {Ω' Ω : ℕ → Finset (Site C.size)} {g i j : ℕ}
       {X' X : Finset (Site C.size)} {φ' : (ι → ℂ) → PairOn N X'} {U' : SupportField G X'}
       {𝔄' 𝔄 : (ι → ℂ) → Form1 N C.size} {φ : (ι → ℂ) → PairOn N X} {p' : PairOn N X'}
       (A : (ι → ℂ) → Form1 N C.size) (ψ : (ι → ℂ) → Form0 N C.size)
-      (h' : IsConstructionFamily P D R 𝓡 F o κ' Ω' (i + 1) X' φ' U' 𝔄' p') (hij : j ≤ i)
-      (hXX' : X ⊆ X') (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l) (hXD : X ∈ D j) (hA : IsForm1Family G F A)
-      (hψ : IsForm0Family G F ψ) (h𝔄F : IsForm1Family G F 𝔄)
-      (hm : ∀ z ∈ F, ((φ' z).restrict hXX').IsMoveBy C P.setting.hG P.βd (R.ρ₂ i) i
-        (SupportField.restrict X (U'.extend 1)) (φ z) (A z) (ψ z))
-      (h𝔄 : ∀ z ∈ F, IsMoveFieldProduct (C.spacing 0) X (A z) (𝔄' z) (𝔄 z))
-      (h : ∀ z ∈ F, HasExplicitConditions P Ω (R.plusBounds P.β j) j (φ z)
+      (h' : IsConstructionFamily P D R 𝓡 F o κ' Ω' g X' φ' U' 𝔄' p') (hXX' : X ⊆ X')
+      (hA : IsForm1Family G F A) (hψ : IsForm0Family G F ψ) (h𝔄F : IsForm1Family G F 𝔄)
+      (hφ : κ = .freeField → PairOn.IsFormationFamily G F φ)
+      (hs : ∀ z ∈ F, ((φ' z).restrict hXX').IsStep P R 𝓚 κ' i
+        (SupportField.restrict X (U'.extend 1)) (A z) (ψ z) g κ (φ z))
+      (h : ∀ z ∈ F, IsStage P D R κ Ω' Ω i j (A z) (𝔄' z) (𝔄 z) (φ z)
         (SupportField.restrict X (U'.extend 1))) :
-      IsConstructionFamily P D R 𝓡 F o .moved Ω j X φ (SupportField.restrict X (U'.extend 1)) 𝔄
-        (p'.restrict hXX')
-  /-- Families of free fields and second entries over a family of roots. -/
-  | freeField {o : ℕ∞} {κ' : ConstructionKind} {Ω' Ω : ℕ → Finset (Site C.size)} {i j : ℕ}
-      {X' X : Finset (Site C.size)} {φ' : (ι → ℂ) → PairOn N X'} {U' : SupportField G X'}
-      {𝔄' 𝔄 : (ι → ℂ) → Form1 N C.size} {φ : (ι → ℂ) → PairOn N X} {p' : PairOn N X'}
-      (A : (ι → ℂ) → Form1 N C.size)
-      (h' : IsConstructionFamily P D R 𝓡 F o κ' Ω' i X' φ' U' 𝔄' p') (hκ : κ'.IsRoot) (hij : j ≤ i)
-      (hXX' : X ⊆ X') (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l) (hXD : X ∈ D j) (hA : IsForm1Family G F A)
-      (hφ : PairOn.IsFormationFamily G F φ) (h𝔄F : IsForm1Family G F 𝔄)
-      (hf : ∀ z ∈ F, ((φ' z).restrict hXX').IsFreeFieldPair C G P.βd (R.ρ₂ i) (R.ρ₀ i / R.CJ) i
-        (SupportField.restrict X (U'.extend 1)) (φ z) (A z))
-      (h𝔄 : ∀ z ∈ F, IsMoveFieldProduct (C.spacing 0) X (A z) (𝔄' z) (𝔄 z))
-      (h : ∀ z ∈ F, HasExplicitConditions P Ω (R.plusBounds P.β j) j (φ z)
-        (SupportField.restrict X (U'.extend 1)))
-      (hb : ∀ z ∈ F, HasBaseCurrentConditions P Ω (R.plusBounds P.β j) j (φ z)
-        (SupportField.restrict X (U'.extend 1)) (𝔄 z)) :
-      IsConstructionFamily P D R 𝓡 F o .freeField Ω j X φ (SupportField.restrict X (U'.extend 1)) 𝔄
-        ⟨(p'.restrict hXX').U, 0⟩
-  /-- The twists of a family by a family of `0`-forms. -/
-  | twisted {o : ℕ∞} {κ' : ConstructionKind} {Ω' Ω : ℕ → Finset (Site C.size)} {i j : ℕ}
-      {X' X : Finset (Site C.size)} {φ' : (ι → ℂ) → PairOn N X'} {U' : SupportField G X'}
-      {𝔄' 𝔄 : (ι → ℂ) → Form1 N C.size} {p' : PairOn N X'}
-      (lam : (ι → ℂ) → Form0 N C.size) (A : (ι → ℂ) → Form1 N C.size)
-      (h' : IsConstructionFamily P D R 𝓡 F o κ' Ω' i X' φ' U' 𝔄' p') (hκ : κ' ≠ .twisted)
-      (hij : j ≤ i) (hXX' : X ⊆ X') (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l) (hXD : X ∈ D j)
-      (hlamF : IsForm0Family G F lam) (hAF : IsForm1Family G F A) (h𝔄F : IsForm1Family G F 𝔄)
-      (hlam : ∀ z ∈ F, lam z ∈ 𝓚.twist i X (SupportField.restrict X (U'.extend 1)))
-      (hU : ∀ z ∈ F, ∀ b, (((φ' z).restrict hXX').gauge fun x ↦ expU (I • lam z x)).U b =
-        expU ((I * C.spacing 0) • A z b.1.1 b.1.2) * ((φ' z).restrict hXX').U b)
-      (hA : ∀ z ∈ F, ∀ b ∈ bondsIn X, A z b.1 b.2 ∈ G.lieC)
-      (hsize : ∀ z ∈ F, IsFieldOfSize C.toScales
-        ((SupportField.restrict X (U'.extend 1)).extend 1).toConfig X i (R.ρ₂ i) (A z))
-      (h𝔄 : ∀ z ∈ F, IsMoveFieldProduct (C.spacing 0) X (A z) (𝔄' z) (𝔄 z))
-      (h : ∀ z ∈ F, HasExplicitConditions P Ω (R.plusBounds P.β j) j
-        (((φ' z).restrict hXX').gauge fun x ↦ expU (I • lam z x))
-        (SupportField.restrict X (U'.extend 1)))
-      (hb : ∀ z ∈ F, HasBaseCurrentConditions P Ω (R.plusBounds P.β j) j
-        (((φ' z).restrict hXX').gauge fun x ↦ expU (I • lam z x))
-        (SupportField.restrict X (U'.extend 1)) (𝔄 z)) :
-      IsConstructionFamily P D R 𝓡 F o .twisted Ω j X
-        (fun z ↦ ((φ' z).restrict hXX').gauge fun x ↦ expU (I • lam z x))
-        (SupportField.restrict X (U'.extend 1)) 𝔄 (p'.restrict hXX')
+      IsConstructionFamily P D R 𝓡 F o κ Ω j X φ (SupportField.restrict X (U'.extend 1)) 𝔄
+        ((p'.restrict hXX').realStep κ)
   /-- A fixed simultaneous transform. -/
   | gauge {o : ℕ∞} {κ : ConstructionKind} {Ω : ℕ → Finset (Site C.size)} {j : ℕ}
       {X : Finset (Site C.size)} {φ : (ι → ℂ) → PairOn N X} {U : SupportField G X}
@@ -360,15 +322,9 @@ theorem hasRealPoint (h : IsConstructionFamily P D R 𝓡 F o κ Ω j X φ U �
   induction h with
   | trivial hXD hj => exact .trivial hXD hj
   | minimiser hXD hj _ hr hp h => exact .minimiser hXD hj (hr z hz) (hp z hz) (h z hz)
-  | chain _ hs₀ ho hjn hΩ _ hc hp hXY hXD h ih =>
-    exact .chain ih (hs₀ z hz) ho hjn hΩ (hc z hz) (hp z hz) hXY hXD (h z hz)
-  | moved A ψ _ hij hXX' hΩ hXD _ _ _ hm h𝔄 h ih =>
-    exact .moved (A z) (ψ z) ih hij hXX' hΩ hXD (hm z hz) (h𝔄 z hz) (h z hz)
-  | freeField A _ hκ hij hXX' hΩ hXD _ _ _ hf h𝔄 h hb ih =>
-    exact .freeField (A z) ih hκ hij hXX' hΩ hXD (hf z hz) (h𝔄 z hz) (h z hz) (hb z hz)
-  | twisted lam A _ hκ hij hXX' hΩ hXD _ _ _ hlam hU hA hsize h𝔄 h hb ih =>
-    exact .twisted (lam z) (A z) ih hκ hij hXX' hΩ hXD (hlam z hz) (hU z hz) (hA z hz) (hsize z hz)
-      (h𝔄 z hz) (h z hz) (hb z hz)
+  | chain _ hs₀ ho _ hc hp hXY h ih =>
+    exact .chain ih (hs₀ z hz) ho (hc z hz) (hp z hz) hXY (h z hz)
+  | step A ψ _ hXX' _ _ _ _ hs h ih => exact .step (A z) (ψ z) ih hXX' (hs z hz) (h z hz)
   | gauge _ u ih => exact .gauge ih u
 
 /-- **Every pair of a family is a pair of the set** `𝔈_j(X; ρ)`, with the kind, the least order of a
@@ -387,12 +343,22 @@ theorem isFormationFamily [Finite ι] (h : IsConstructionFamily P D R 𝓡 F o �
     PairOn.IsFormationFamily G F φ := by
   induction h with
   | trivial => exact PairOn.isFormationFamily_trivial
-  | minimiser _ _ hφ | freeField _ _ _ _ _ _ _ _ hφ => exact hφ
-  | chain _ _ _ _ _ hφ _ _ hXY => exact hφ.restrict hXY
-  | moved A ψ _ _ hXX' _ _ hA hψ _ hm _ _ ih =>
-    exact ((ih.restrict hXX').move P.setting.hG (C.spacing 0) hA.differentiableOn hA.mem_of_star_eq
-      hψ.differentiableOn hψ.mem_of_star_eq).congr fun z hz ↦ (hm z hz).eq
-  | twisted _ _ _ _ _ hXX' _ _ hlam _ _ _ _ _ _ _ _ _ ih => exact (ih.restrict hXX').twist hlam
+  | minimiser _ _ hφ => exact hφ
+  | chain _ _ _ hφ _ _ hXY => exact hφ.restrict hXY
+  | @step _ _ κ _ _ _ _ _ _ _ _ _ _ _ φ _ A ψ _ hXX' hA hψ _ hφ hs _ ih =>
+    cases κ with
+    | minimiser | chain => exact absurd (hs _ F.exists_real.choose_spec.1) nofun
+    | freeField => exact hφ rfl
+    | moved =>
+      exact ((ih.restrict hXX').move P.setting.hG (C.spacing 0) hA.differentiableOn
+        hA.mem_of_star_eq hψ.differentiableOn hψ.mem_of_star_eq).congr fun z hz ↦ by
+          cases hs z hz with | moved hm => exact hm.eq
+    | twisted =>
+      exact ((ih.restrict hXX').twist hψ).congr fun z hz ↦ by
+        have hz' := hs z hz
+        generalize φ z = q at hz' ⊢
+        cases hz'
+        rfl
   | gauge _ u ih => exact ih.gauge u
 
 /-- **The fields of the move of a family are holomorphic, and real at the real parameters.** -/
@@ -400,8 +366,7 @@ theorem isForm1Family [Finite ι] (h : IsConstructionFamily P D R 𝓡 F o κ Ω
     IsForm1Family G F 𝔄 := by
   induction h with
   | trivial | minimiser | chain => exact isForm1Family_zero
-  | moved _ _ _ _ _ _ _ _ _ h𝔄 | freeField _ _ _ _ _ _ _ _ _ h𝔄
-  | twisted _ _ _ _ _ _ _ _ _ _ h𝔄 => exact h𝔄
+  | step _ _ _ _ _ _ h𝔄 => exact h𝔄
   | gauge _ u ih => exact ih.gauge u
 
 /-- **Core `lem:real-point` for a family.**  The real point of the family, which is the real point
@@ -433,21 +398,12 @@ theorem comp [Finite ι] [Finite ι'] (h : IsConstructionFamily P D R 𝓡 F o �
   | minimiser hXD hj hφ hr hp h =>
     exact .minimiser hXD hj (hφ.comp g) (fun z hz ↦ hr _ (hg hz)) (fun z hz ↦ hp _ (hg hz))
       fun z hz ↦ h _ (hg hz)
-  | chain _ hs₀ ho hjn hΩ hφ hc hp hXY hXD h ih =>
-    exact .chain ih (fun z hz ↦ hs₀ _ (hg hz)) ho hjn hΩ (hφ.comp g) (fun z hz ↦ hc _ (hg hz))
-      (fun z hz ↦ hp _ (hg hz)) hXY hXD fun z hz ↦ h _ (hg hz)
-  | moved A ψ _ hij hXX' hΩ hXD hA hψ h𝔄F hm h𝔄 h ih =>
-    exact .moved (A ∘ g) (ψ ∘ g) ih hij hXX' hΩ hXD (hA.comp g) (hψ.comp g) (h𝔄F.comp g)
-      (fun z hz ↦ hm _ (hg hz)) (fun z hz ↦ h𝔄 _ (hg hz)) fun z hz ↦ h _ (hg hz)
-  | freeField A _ hκ hij hXX' hΩ hXD hA hφ h𝔄F hf h𝔄 h hb ih =>
-    exact .freeField (A ∘ g) ih hκ hij hXX' hΩ hXD (hA.comp g) (hφ.comp g) (h𝔄F.comp g)
-      (fun z hz ↦ hf _ (hg hz)) (fun z hz ↦ h𝔄 _ (hg hz)) (fun z hz ↦ h _ (hg hz))
-      fun z hz ↦ hb _ (hg hz)
-  | twisted lam A _ hκ hij hXX' hΩ hXD hlamF hAF h𝔄F hlam hU hA hsize h𝔄 h hb ih =>
-    exact .twisted (lam ∘ g) (A ∘ g) ih hκ hij hXX' hΩ hXD (hlamF.comp g) (hAF.comp g) (h𝔄F.comp g)
-      (fun z hz ↦ hlam _ (hg hz)) (fun z hz ↦ hU _ (hg hz)) (fun z hz ↦ hA _ (hg hz))
-      (fun z hz ↦ hsize _ (hg hz)) (fun z hz ↦ h𝔄 _ (hg hz)) (fun z hz ↦ h _ (hg hz))
-      fun z hz ↦ hb _ (hg hz)
+  | chain _ hs₀ ho hφ hc hp hXY h ih =>
+    exact .chain ih (fun z hz ↦ hs₀ _ (hg hz)) ho (hφ.comp g) (fun z hz ↦ hc _ (hg hz))
+      (fun z hz ↦ hp _ (hg hz)) hXY fun z hz ↦ h _ (hg hz)
+  | step A ψ _ hXX' hA hψ h𝔄F hφ hs h ih =>
+    exact .step (A ∘ g) (ψ ∘ g) ih hXX' (hA.comp g) (hψ.comp g) (h𝔄F.comp g)
+      (fun hκ ↦ (hφ hκ).comp g) (fun z hz ↦ hs _ (hg hz)) fun z hz ↦ h _ (hg hz)
   | gauge _ u ih => exact .gauge ih u
 
 /-- **The constant family at a real parameter of a family** (Core, "Continuation along a formation":
@@ -462,32 +418,18 @@ theorem const [Finite ι] [Finite ι'] (h : IsConstructionFamily P D R 𝓡 F o 
 theorem mono {𝓚' : ConstructionClasses C G} {𝓡' : 𝓚'.RealRoots}
     (h : IsConstructionFamily P D R 𝓡 F o κ Ω j X φ U 𝔄 p) (hD : ∀ i, D i ⊆ D' i) (hR : R ≤ R')
     (h𝓡 : 𝓡.IsLE 𝓡') : IsConstructionFamily P D' R' 𝓡' F o κ Ω j X φ U 𝔄 p := by
-  have hb {Ω : ℕ → Finset (Site C.size)} {j : ℕ} {X : Finset (Site C.size)} {q : PairOn N X}
-      {U : SupportField G X} {B : Form1 N C.size}
-      (hb : HasBaseCurrentConditions P Ω (R.plusBounds P.β j) j q U B) :
-      HasBaseCurrentConditions P Ω (R'.plusBounds P.β j) j q U B :=
-    hb.mono (EvaluationRadii.plusBounds_leUpTo_of_le hR P.β_pos.le P.β_lt_one.le)
   induction h with
   | trivial hXD hj => exact .trivial (hD _ hXD) hj
   | minimiser hXD hj hφ hr hp h =>
     exact .minimiser (hD _ hXD) hj hφ (fun z hz ↦ h𝓡.le.1 _ _ _ (hr z hz))
       (fun z hz ↦ h𝓡.minimiser _ (hp z hz)) fun z hz ↦ (h z hz).mono_plusBounds hR
-  | chain _ hs₀ ho hjn hΩ hφ hc hp hXY hXD h ih =>
-    exact .chain ih (fun z hz ↦ (hs₀ z hz).mono hR) ho hjn hΩ hφ
+  | chain _ hs₀ ho hφ hc hp hXY h ih =>
+    exact .chain ih (fun z hz ↦ (hs₀ z hz).mono hR) ho hφ
       (fun z hz ↦ h𝓡.le.2.1 _ _ _ _ _ _ _ (hc z hz)) (fun z hz ↦ h𝓡.chain _ (hp z hz)) hXY
-      (hD _ hXD) fun z hz ↦ (h z hz).mono_plusBounds hR
-  | moved A ψ _ hij hXX' hΩ hXD hA hψ h𝔄F hm h𝔄 h ih =>
-    exact .moved A ψ ih hij hXX' hΩ (hD _ hXD) hA hψ h𝔄F (fun z hz ↦ (hm z hz).mono (hR.2.2.1 _)) h𝔄
-      fun z hz ↦ (h z hz).mono_plusBounds hR
-  | freeField A _ hκ hij hXX' hΩ hXD hA hφ h𝔄F hf h𝔄 h hb' ih =>
-    exact .freeField A ih hκ hij hXX' hΩ (hD _ hXD) hA hφ h𝔄F
-      (fun z hz ↦ (hf z hz).mono (hR.2.2.1 _) (EvaluationRadii.ρ₀_div_CJ_le_of_le hR _)) h𝔄
-      (fun z hz ↦ (h z hz).mono_plusBounds hR) fun z hz ↦ hb (hb' z hz)
-  | twisted lam A _ hκ hij hXX' hΩ hXD hlamF hAF h𝔄F hlam hU hA hsize h𝔄 h hb' ih =>
-    exact .twisted lam A ih hκ hij hXX' hΩ (hD _ hXD) hlamF hAF h𝔄F
-      (fun z hz ↦ h𝓡.le.2.2 _ _ _ (hlam z hz)) hU hA
-      (fun z hz ↦ (hsize z hz).mono_const (hR.2.2.1 _)) h𝔄 (fun z hz ↦ (h z hz).mono_plusBounds hR)
-      fun z hz ↦ hb (hb' z hz)
+      fun z hz ↦ (h z hz).mono hD hR
+  | step A ψ _ hXX' hA hψ h𝔄F hφ hs h ih =>
+    exact .step A ψ ih hXX' hA hψ h𝔄F hφ (fun z hz ↦ (hs z hz).mono hR h𝓡.le)
+      fun z hz ↦ (h z hz).mono hD hR
   | gauge _ u ih => exact .gauge ih u
 
 end IsConstructionFamily

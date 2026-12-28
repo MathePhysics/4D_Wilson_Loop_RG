@@ -51,9 +51,17 @@ structure ConstructionClasses.RealRoots (𝓚 : ConstructionClasses C G) where
 
 variable [NeZero N] {𝓚 : ConstructionClasses C G}
 
+/-- **The distinguished pair of a step** (Core `lem:real-point`): the restriction `p` of the real
+point of the pair over which the step is formed, at the fields and the functions zero.  A free field
+of the kind (iv) comes with its own second entry, which is zero there. -/
+def PairOn.realStep {X : Finset (Site C.size)} : ConstructionKind → PairOn N X → PairOn N X
+  | .freeField, p => ⟨p.U, 0⟩
+  | _, p => p
+
 /-- Core `lem:real-point`, the real point of a specified formation. The indices through
 `𝔄` are those of `IsConstructionPair`. The last pair is formed at the distinguished
-parameters throughout, including in the arguments of chains. -/
+parameters throughout, including in the arguments of chains.  The conditions of a stage are those of
+`IsConstructionPair`. -/
 inductive HasRealPoint (P : PairSpaceParams N C G) (D : ℕ → Set (Finset (Site C.size)))
     (R : EvaluationRadii) (𝓡 : 𝓚.RealRoots) :
     ℕ∞ → ConstructionKind → (ℕ → Finset (Site C.size)) → (j : ℕ) → (X : Finset (Site C.size)) →
@@ -74,68 +82,23 @@ inductive HasRealPoint (P : PairSpaceParams N C G) (D : ℕ → Set (Finset (Sit
       {𝔄₀ : Form1 N C.size} {q : PairOn N Y₁} {U : SupportField G Y₁}
       {p₀ : PairOn N Y} {p : PairOn N Y₁}
       (h₀ : HasRealPoint P D R 𝓡 o₀ κ₀ Ω' n Y q₀ U₀ 𝔄₀ p₀)
-      (hs₀ : HasScaledConditions P Ω' R κ₀ n q₀ U₀ 𝔄₀) (ho : (n : ℕ∞) < o₀) (hjn : j ≤ n)
-      (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l) (hc : (q, U) ∈ 𝓚.chain Ω' n Y q₀ U₀ 𝔄₀ Y₁)
-      (hp : 𝓡.chain hc p₀ p) (hXY : X ⊆ Y₁)
-      (hXD : X ∈ D j)
-      (h : HasExplicitConditions P Ω (R.plusBounds P.β j) j (q.restrict hXY)
-        (SupportField.restrict X (U.extend 1))) :
+      (hs₀ : HasScaledConditions P Ω' R κ₀ n q₀ U₀ 𝔄₀) (ho : (n : ℕ∞) < o₀)
+      (hc : (q, U) ∈ 𝓚.chain Ω' n Y q₀ U₀ 𝔄₀ Y₁) (hp : 𝓡.chain hc p₀ p) (hXY : X ⊆ Y₁)
+      (h : IsFormedAt P D R Ω' Ω n j (q.restrict hXY) (SupportField.restrict X (U.extend 1))) :
       HasRealPoint P D R 𝓡 n .chain Ω j X (q.restrict hXY)
         (SupportField.restrict X (U.extend 1)) 0
         (p.restrict hXY)
-  /-- The move with both inputs zero. -/
-  | moved {o : ℕ∞} {κ' : ConstructionKind} {Ω' Ω : ℕ → Finset (Site C.size)} {i j : ℕ}
+  /-- The move, the free pair or the twist, with the field, the `0`-form and the second entry of the
+  free pair zero. -/
+  | step {o : ℕ∞} {κ' κ : ConstructionKind} {Ω' Ω : ℕ → Finset (Site C.size)} {g i j : ℕ}
       {X' X : Finset (Site C.size)} {q' : PairOn N X'} {U' : SupportField G X'}
       {𝔄' 𝔄 : Form1 N C.size} {q : PairOn N X} (A : Form1 N C.size) (ψ : Form0 N C.size)
       {p' : PairOn N X'}
-      (h' : HasRealPoint P D R 𝓡 o κ' Ω' (i + 1) X' q' U' 𝔄' p') (hij : j ≤ i)
-      (hXX' : X ⊆ X') (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l) (hXD : X ∈ D j)
-      (hm : (q'.restrict hXX').IsMoveBy C P.setting.hG P.βd (R.ρ₂ i) i
-        (SupportField.restrict X (U'.extend 1)) q A ψ)
-      (h𝔄 : IsMoveFieldProduct (C.spacing 0) X A 𝔄' 𝔄)
-      (h : HasExplicitConditions P Ω (R.plusBounds P.β j) j q
-        (SupportField.restrict X (U'.extend 1))) :
-      HasRealPoint P D R 𝓡 o .moved Ω j X q (SupportField.restrict X (U'.extend 1)) 𝔄
-        (p'.restrict hXX')
-  /-- The free pair at field zero and second entry zero. -/
-  | freeField {o : ℕ∞} {κ' : ConstructionKind} {Ω' Ω : ℕ → Finset (Site C.size)} {i j : ℕ}
-      {X' X : Finset (Site C.size)} {q' : PairOn N X'} {U' : SupportField G X'}
-      {𝔄' 𝔄 : Form1 N C.size} {q : PairOn N X} (A : Form1 N C.size)
-      {p' : PairOn N X'}
-      (h' : HasRealPoint P D R 𝓡 o κ' Ω' i X' q' U' 𝔄' p') (hκ : κ'.IsRoot) (hij : j ≤ i)
-      (hXX' : X ⊆ X') (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l) (hXD : X ∈ D j)
-      (hf : (q'.restrict hXX').IsFreeFieldPair C G P.βd (R.ρ₂ i) (R.ρ₀ i / R.CJ) i
-        (SupportField.restrict X (U'.extend 1)) q A)
-      (h𝔄 : IsMoveFieldProduct (C.spacing 0) X A 𝔄' 𝔄)
-      (h : HasExplicitConditions P Ω (R.plusBounds P.β j) j q
-        (SupportField.restrict X (U'.extend 1)))
-      (hb : HasBaseCurrentConditions P Ω (R.plusBounds P.β j) j q
-        (SupportField.restrict X (U'.extend 1)) 𝔄) :
-      HasRealPoint P D R 𝓡 o .freeField Ω j X q (SupportField.restrict X (U'.extend 1)) 𝔄
-        ⟨(p'.restrict hXX').U, 0⟩
-  /-- The twist at the identity. -/
-  | twisted {o : ℕ∞} {κ' : ConstructionKind} {Ω' Ω : ℕ → Finset (Site C.size)} {i j : ℕ}
-      {X' X : Finset (Site C.size)} {q' : PairOn N X'} {U' : SupportField G X'}
-      {𝔄' 𝔄 : Form1 N C.size} (lam : Form0 N C.size) (A : Form1 N C.size)
-      {p' : PairOn N X'}
-      (h' : HasRealPoint P D R 𝓡 o κ' Ω' i X' q' U' 𝔄' p') (hκ : κ' ≠ .twisted)
-      (hij : j ≤ i) (hXX' : X ⊆ X') (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l) (hXD : X ∈ D j)
-      (hlam : lam ∈ 𝓚.twist i X (SupportField.restrict X (U'.extend 1)))
-      (hU : ∀ b, ((q'.restrict hXX').gauge fun x ↦ expU (I • lam x)).U b =
-        expU ((I * C.spacing 0) • A b.1.1 b.1.2) * (q'.restrict hXX').U b)
-      (hA : ∀ b ∈ bondsIn X, A b.1 b.2 ∈ G.lieC)
-      (hsize : IsFieldOfSize C.toScales ((SupportField.restrict X (U'.extend 1)).extend 1).toConfig
-        X i (R.ρ₂ i) A)
-      (h𝔄 : IsMoveFieldProduct (C.spacing 0) X A 𝔄' 𝔄)
-      (h : HasExplicitConditions P Ω (R.plusBounds P.β j) j
-        ((q'.restrict hXX').gauge fun x ↦ expU (I • lam x)) (SupportField.restrict X (U'.extend 1)))
-      (hb : HasBaseCurrentConditions P Ω (R.plusBounds P.β j) j
-        ((q'.restrict hXX').gauge fun x ↦ expU (I • lam x)) (SupportField.restrict X (U'.extend 1))
-        𝔄) :
-      HasRealPoint P D R 𝓡 o .twisted Ω j X
-        ((q'.restrict hXX').gauge fun x ↦ expU (I • lam x))
-        (SupportField.restrict X (U'.extend 1)) 𝔄
-        (p'.restrict hXX')
+      (h' : HasRealPoint P D R 𝓡 o κ' Ω' g X' q' U' 𝔄' p') (hXX' : X ⊆ X')
+      (hs : (q'.restrict hXX').IsStep P R 𝓚 κ' i (SupportField.restrict X (U'.extend 1)) A ψ g κ q)
+      (h : IsStage P D R κ Ω' Ω i j A 𝔄' 𝔄 q (SupportField.restrict X (U'.extend 1))) :
+      HasRealPoint P D R 𝓡 o κ Ω j X q (SupportField.restrict X (U'.extend 1)) 𝔄
+        ((p'.restrict hXX').realStep κ)
   /-- A fixed simultaneous transform. -/
   | gauge {o : ℕ∞} {κ : ConstructionKind} {Ω : ℕ → Finset (Site C.size)} {j : ℕ}
       {X : Finset (Site C.size)} {q : PairOn N X} {U : SupportField G X} {𝔄 : Form1 N C.size}
@@ -156,12 +119,8 @@ theorem HasRealPoint.isConstructionPair (h : HasRealPoint P D R 𝓡 o κ Ω j X
   induction h with
   | trivial hd hj => exact .trivial hd hj
   | minimiser hd hj hr _ he => exact .minimiser hd hj hr he
-  | chain _ hs ho hj hΩ hc _ hX hd he ih => exact .chain ih hs ho hj hΩ hc hX hd he
-  | moved A ψ _ hi hX hΩ hd hm ha he ih => exact .moved A ψ ih hi hX hΩ hd hm ha he
-  | freeField A _ hk hi hX hΩ hd hf ha he hb ih =>
-    exact .freeField A ih hk hi hX hΩ hd hf ha he hb
-  | twisted l A _ hk hi hX hΩ hd hl hU hA hs ha he hb ih =>
-    exact .twisted l A ih hk hi hX hΩ hd hl hU hA hs ha he hb
+  | chain _ hs ho hc _ hX h ih => exact .chain ih hs ho hc hX h
+  | step A ψ _ hX hs h ih => exact .step A ψ ih hX hs h
   | gauge _ u ih => exact ih.gauge u
 
 /-- The root estimates still needed for Core `lem:real-point`. A concrete instance must
@@ -262,9 +221,14 @@ example (hd : X ∈ D j) (hj : j ≤ C.k) :
     rw [HasBaseCurrentConditions, PairOn.basePair, PairOn.base_zero]
     simpa using he.hasLayerDivergenceConditions
   have e := SupportField.restrict_extend 1 (1 : SupportField G X)
-  have h := HasRealPoint.freeField (j := j) (X := X) (Ω := Ω) (𝔄 := 0) 0 ht (.inl rfl)
-    le_rfl Subset.rfl (fun _ _ ↦ Subset.rfl) hd (PairOn.trivial.isFreeFieldPair_zero P R j _)
-    (isMoveFieldProduct_zero _ _ _) (e.symm ▸ he) (e.symm ▸ hb)
+  have h := HasRealPoint.step (j := j) (X := X) (Ω := Ω) (𝔄 := 0) 0 0 ht Subset.rfl
+    (.freeField (.inl rfl) (PairOn.trivial.isFreeFieldPair_zero P R j _))
+    { le := le_rfl
+      label := fun _ _ ↦ Subset.rfl
+      dom := hd
+      explicit := e.symm ▸ he
+      field := isMoveFieldProduct_zero _ _ _
+      base := fun _ ↦ e.symm ▸ hb }
   rwa [e] at h
 
 end Examples
@@ -291,11 +255,16 @@ theorem IsRotationSetting.hasRealPoint {hj : j ≤ C.k} {A' 𝔄' : Form1 N C.si
   refine ⟨?_, hs'⟩
   obtain ⟨hU, hA, hsize⟩ := h.twistField_spec hL hρ₁ hρ₂
   have e := SupportField.restrict_extend 1 U
-  have key := HasRealPoint.twisted (X := X) (j := j) (Ω := Ω) (𝔄 := 𝔄')
-    (C.rotationTwist j 𝒜 v g) (twistField (C.spacing 0) q.toConfig (C.rotationTwist j 𝒜 v g))
-    hp hk le_rfl Subset.rfl (fun _ _ ↦ Subset.rfl) hq.mem_domains (e.symm ▸ hl) hU hA
-    (e.symm ▸ hsize.mono_const h.mul_le_ρ₂) ha (e.symm ▸ ht.hasExplicitConditions)
-    (e.symm ▸ ht.hasBaseCurrentConditions hc hR)
+  have key := HasRealPoint.step (X := X) (j := j) (Ω := Ω) (𝔄 := 𝔄')
+    (twistField (C.spacing 0) q.toConfig (C.rotationTwist j 𝒜 v g)) (C.rotationTwist j 𝒜 v g)
+    hp Subset.rfl
+    (.twisted hk (e.symm ▸ hl) hU hA (e.symm ▸ hsize.mono_const h.mul_le_ρ₂))
+    { le := le_rfl
+      label := fun _ _ ↦ Subset.rfl
+      dom := hq.mem_domains
+      explicit := e.symm ▸ ht.hasExplicitConditions
+      field := ha
+      base := fun _ ↦ e.symm ▸ ht.hasBaseCurrentConditions hc hR }
   rwa [e] at key
 
 end CoreLean.WilsonLoop
