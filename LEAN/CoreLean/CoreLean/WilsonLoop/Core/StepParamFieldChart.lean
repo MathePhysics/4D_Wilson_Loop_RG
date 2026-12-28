@@ -14,6 +14,7 @@ public import CoreLean.WilsonLoop.Core.StepCriticalBall
 public import CoreLean.WilsonLoop.Core.StepMoveBprime
 public import CoreLean.WilsonLoop.Core.StepMoveComplex
 public import CoreLean.WilsonLoop.Core.StepMoveReach
+public import CoreLean.WilsonLoop.Core.StepCriticalMoveField
 public import CoreLean.WilsonLoop.Core.StepSettingChart
 public import CoreLean.WilsonLoop.Core.TorusComparison
 
@@ -41,7 +42,9 @@ the fine lattice, the units of the moves `e^{ia₀𝓗}`.
   the walks with critical balls: the chart has a critical ball at the background
   (`DomainSeq.IsStepSetting.nonempty_criticalBall`) and its field at one is the critical solution
   (`LocalisationChart.AtBackground.field_one`), which is a field of the moves
-  (`DomainSeq.IsStepSetting.exists_isStepMoveField_criticalSolution`, not proved).
+  (`DomainSeq.IsStepSetting.exists_isStepMoveField_criticalSolution`, proved except at the moves
+  which do not vanish at the bonds of the layer `n` with first end outside `Ω_n`, where it is false
+  on an old sequence which is not full; the moves of the Core live on `𝖻(𝒪)`).
 * `DomainSeq.exists_norm_phiBox_localisationChart_le`: the bound `C'M⁴ #(Y)` of the action of the
   cubes ("The parameters"), from the bound of the action of a weight at a field bounded in the
   units of the layers (`WalkFamilies.norm_phiBox_le_card_mul_of_regularField`).
@@ -197,22 +200,38 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 Core `prop:action-fluctuation`, `thm:critical`(iii), `thm:background-field`(ii)–(iv), and the proof
 of `lem:remainder-local`(i): "at `s = 1` the field is `𝓗_n(𝔟)`"): in the setting of a step of the
 order `n` with `L ≤ M_c`, in which `thm:minimiser` holds for the old sequence, with
-`4 max(B₃, 0) ε₁ ≤ a^v_1`, for a chart with the selection of all bonds of `T^{(n)}` on the grid of
-the old sequence (`StepLocalisationGrid.ofDomainSeq`) at the background `U_{n+1}` of the mean rule,
-and a critical ball `A` at its quadruple whose real moves land in `𝔘(a₀)`, `0 < a₀ ≤ a^v_0, c₂`,
-the map `B' ↦ 𝓗(𝔟)`, `𝓗 = retainedCriticalSolution` of `A` at the constraint field
-`𝔟 = a_n⁻¹B'` of the old sequence (`Lattices.SeqDom.localisationRows`), is a field of the moves of
+`4 max(B₃, 1) ε₁ ≤ a^v_1` and `max(B₃, 0) ε₁ ≤ c₂` (`regAvgSmallConst`), for a chart with the
+selection of all bonds of `T^{(n)}` on the grid of the old sequence
+(`StepLocalisationGrid.ofDomainSeq`) at the background `U_{n+1}` of the mean rule, and a critical
+ball `A` at its quadruple whose real moves land in `𝔘(a₀)`, `0 < a₀ ≤ a^v_0, c₂`, the map
+`B' ↦ 𝓗(𝔟)`, `𝓗 = retainedCriticalSolution` of `A` at the constraint field `𝔟 = a_n⁻¹B'` of the
+old sequence (`Lattices.SeqDom.localisationRows`), is a field of the moves of
 `prop:action-fluctuation` (`IsStepMoveField`, with some constants `B₆`, `δ`) on the polydisc
 `‖B'‖_∞ < a₈`, for `16 a₈ ≤ a^v_1`, `a₈ ≤ log 2` and `a₈ ≤ a`.  The critical solution is in the
-units of the fine lattice: the moves of `thm:critical` are `e^{ia₀𝓗}`.  These are the numbers of
-`realisesBlockField_of_criticalBall`, which proves the minimality at real `B'` on the steps of a
-label, whose old sequence is full.  Not proved. -/
+units of the fine lattice: the moves of `thm:critical` are `e^{ia₀𝓗}`.
+
+Proved except for the minimality at a real move which does not vanish at a bond of the layer `n`
+whose first end lies outside `Ω_n`, which is false when the old sequence is not full (a remaining
+`sorry`).  The holomorphy is that of the critical solution
+(`LocalisationChart.analyticAt_criticalSolution_bondRows`), the bound holds with the rate `δ = 0`
+(`DomainSeq.exists_norm_le_of_forall_analyticAt`), the moved data are regular
+(`DomainSeq.IsStepSetting.isRegularData_oldMovedData`), and at a move which vanishes off the bonds
+with first end in `Ω_n` the moved critical solution is minimal
+(`MinimalOrbit.exists_isMinimal_spacingMove_criticalSolution`).  At a bond of the layer `n` of the
+old sequence with its first end outside `Ω_n` and its second end in `Ω_n` the rows of the chart
+vanish (`LBond.IsLevelRow`), so `𝓗` does not read the move there, while the moved data
+`oldMovedData` move the datum of that bond: the configuration `e^{ia₀𝓗(B')}U_{n+1}` has the data of
+`B'` with that value set to `0`, and is not in the fibre of the moved data.  The Core's moves `B'`
+live on `𝖻(𝒪)`, whose first ends lie in `Ω_n` (`DomainSeq.centre_mem_Ω_of_mem_bondsMeeting`); the
+field of the moves (`IsStepMoveField.isMinimal`) asks the minimality at every move.  Tentative:
+`IsStepMoveField.isMinimal` is to be asked at the moves on those bonds only. -/
 theorem IsStepSetting.exists_isStepMoveField_criticalSolution [ConnectedSpace G.carrier]
     {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput} {S : Scales} {e : ℕ} {he : e ≤ S.mT}
     {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {a₀v a₁v B₃ ε₁ : ℝ} {Mc n : ℕ} {V : Data G S}
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hn : n + 1 ≤ S.k)
     (hold : MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃)
-    (hε : 4 * (max B₃ 0 * ε₁) ≤ a₁v) {a₀ a a₈ : ℝ} (ha₀ : 0 < a₀) (ha₀v : a₀ ≤ a₀v)
+    (hε : 4 * (max B₃ 1 * ε₁) ≤ a₁v) (hc : max B₃ 0 * ε₁ ≤ regAvgSmallConst G r S.L)
+    {a₀ a a₈ : ℝ} (ha₀ : 0 < a₀) (ha₀v : a₀ ≤ a₀v)
     (ha₀c : a₀ ≤ regAvgSmallConst G r S.L) (h16 : 16 * a₈ ≤ a₁v) (hlog : a₈ ≤ Real.log 2)
     (ha : a₈ ≤ a) {w : ℕ} (hw : w ≤ e) {κ : ℝ}
     {X : LocalisationChart S e (by omega) (S.grid (e + n) (by omega)) hG κ univ}
@@ -223,15 +242,51 @@ theorem IsStepSetting.exists_isStepMoveField_criticalSolution [ConnectedSpace G.
     ∃ B₆ δ : ℝ, D.IsStepMoveField hr hG a₀v a₁v n (by omega) V
       (stepBackgroundField hr D univ hG (TransportRule.mean S hr hG) a₀v a₁v V) a₈ B₆ δ
       (fun B ↦ Form1.cast X.size_eq.symm (WalkLocal.retainedCriticalSolution A.d
-        (fun b ↦ X.T.localisationRows hG X.layer_eq univ
-          (fun μ x ↦ (B (μ, x) : Matrix (Fin N) (Fin N) ℂ)) b.val))) := by
-  -- the minimality at real moves: `realisesBlockField_of_criticalBall` on a full old sequence
-  have _ := @realisesBlockField_of_criticalBall
-  -- on the old sequence the rows at the bonds `𝖻(𝒪)` are the source's `𝔟`
-  have _ := @DomainSeq.isLevelRow_walkSeq_iff
-  -- `prop:action-fluctuation` for upstream's background field, and its decay
-  have _ := @exists_isStepMoveField
-  sorry
+        (fun b ↦ X.T.localisationRows hG X.layer_eq univ (lieCBondForm hG _ B) b.val))) := by
+  set U := stepBackgroundField hr D univ hG (TransportRule.mean S hr hG) a₀v a₁v V
+  have hRM := hset.two_mul_L_le hLMc
+  have hε0 := hset.nonneg
+  have hB₃ : max B₃ 0 * ε₁ ≤ max B₃ 1 * ε₁ :=
+    mul_le_mul_of_nonneg_right (max_le_max_left _ zero_le_one) hε0
+  have hε₁ : ε₁ ≤ a₁v := by nlinarith [le_max_right B₃ 1]
+  have ha₁ : 0 ≤ a₁v := hε0.trans hε₁
+  -- the field and its holomorphy on the closed polydisc of the ball
+  have han : ∀ B : Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG, ‖B‖ ≤ a →
+      AnalyticAt ℂ (fun B ↦ Form1.cast X.size_eq.symm (WalkLocal.retainedCriticalSolution A.d
+        (X.bondRows B))) B := fun B hB ↦
+    ((Form1.castₗ (N := N) X.size_eq.symm).toContinuousLinearMap.analyticAt _).comp
+      (X.analyticAt_criticalSolution_bondRows A hB)
+  have h0 : Form1.cast X.size_eq.symm (WalkLocal.retainedCriticalSolution A.d (X.bondRows 0)) =
+      0 := by
+    rw [map_zero, A.zero, ← Form1.castₗ_apply, map_zero]
+  obtain ⟨B₆, -, hB₆⟩ := D.exists_norm_le_of_forall_analyticAt
+    (fun B hB ↦ han B ((mem_closedBall_zero_iff.1 hB).trans ha)) h0 (by omega) U
+  -- the moved data are regular
+  have hreg : ∀ B : Fin 4 × Site (S.cellNum n) → LieSpace hG,
+      (fun c ↦ LieSpace.toLieC hG (B c)) ∈ ball 0 a₈ →
+        IsRegularData hr (D.truncate n) univ (oldMovedData hr hG n (by omega) V U B) a₁v := by
+    intro B hB
+    refine (hset.isRegularData_oldMovedData hLMc (by omega) hε₁ hc _ (norm_nonneg _) fun b ↦
+      (LieSpace.norm_toLieC (B b)).symm.trans_le
+        (norm_le_pi_norm (fun c ↦ LieSpace.toLieC hG (B c)) b)).mono ?_
+    have := mem_ball_zero_iff.1 hB
+    have : max ε₁ (2 * (max B₃ 0 * ε₁)) ≤ 3 / 4 * a₁v :=
+      max_le (by nlinarith [le_max_right B₃ 1]) (by linarith)
+    linarith
+  refine ⟨B₆, 0, fun B hB ↦ han B ((mem_ball_zero_iff.1 hB).le.trans ha), h0, hB₆, hreg,
+    fun B hB ↦ ?_⟩
+  -- the moved critical solution is minimal, at the moves which vanish off the rows
+  by_cases hsupp : ∀ b, (S.cells n (by omega)).centre b.2 ∉ D.Ω n → B b = 0
+  · have hBa := mem_ball_zero_iff.1 hB
+    have hU := ((isCritical_restrict_univ_iff hr hRM hG hset.max_mul_nonneg hc U).1
+      (hset.isCritical_truncate_update hRM (by omega) hε₁
+        (hset.isMinimal_stepBackgroundField hLMc hε₁ _))).1.2
+    exact hold.exists_isMinimal_spacingMove_criticalSolution hRM (by omega) ha₁ hU (hreg B hB)
+      (hBa.trans_le hlog) hsupp hw
+      ((congrArg StepLocalisationGrid.T hX).trans (D.walkSeq_eq_truncate_reblock n hw))
+      X.size_eq X.layer_eq (by rw [hat.quad]; rfl) ha₀.le ha₀v ha₀c A (hBa.le.trans ha)
+  · -- false at a move on a bond with its first end outside `Ω_n` (see the docstring)
+    sorry
 
 /-- **The field of the chart of a step at the parameters one is a field of the moves** (Balaban
 Core `prop:action-fluctuation` and the proof of `lem:remainder-local`(i): at `s = 1` the field is
@@ -253,7 +308,8 @@ of the fine lattice: the chart writes it in the units of the step, `a_n 𝓗_n`
 The background is regular and critical for the old sequence, so the chart has a critical ball at
 its quadruple (`DomainSeq.IsStepSetting.nonempty_criticalBall`); on the polydisc the field at one
 is `a_n` times the critical solution of the ball (`LocalisationChart.AtBackground.field_one`), which
-is a field of the moves (`IsStepSetting.exists_isStepMoveField_criticalSolution`, not proved). -/
+is a field of the moves (`IsStepSetting.exists_isStepMoveField_criticalSolution`, except at the
+moves off the rows of the chart, see there). -/
 theorem exists_isStepMoveField_localisationChart [ConnectedSpace G.carrier] (hG : G.LieInput)
     {L : ℕ} (hL : 28 ≤ L) (W : LocalisationWalkConstants L) {ρ : ℝ}
     (hs : HasCriticalBalls hG L W.w ρ) :
@@ -272,7 +328,7 @@ theorem exists_isStepMoveField_localisationChart [ConnectedSpace G.carrier] (hG 
             (stepBackgroundField hr D univ hG (TransportRule.mean S hr hG) a₀v a₁v V)
             (c * Real.exp (-(112 * κ₁))) B₆ δ
             (fun B ↦ (((S.spacing n)⁻¹ : ℝ) : ℂ) •
-              X.field 1 fun μ x ↦ (B (μ, x) : Matrix (Fin N) (Fin N) ℂ)) := by
+              X.field 1 (lieCBondForm hG _ B)) := by
   -- the block size: above `L`, `L^{w+1}` (so `w < e`) and `ρ` (the separation of the balls)
   refine ⟨fun _ ↦ max L (max (L ^ (W.w + 1)) ⌈ρ⌉₊), fun {r} hr a₀v a₁v B₃ h₀ h₁ ↦ ?_⟩
   -- the regularity of the critical balls, below `a^v_0` and the threshold `c₂` of the classes
@@ -284,15 +340,24 @@ theorem exists_isStepMoveField_localisationChart [ConnectedSpace G.carrier] (hG 
     (lt_min (Real.log_pos (by norm_num)) (by positivity))
   refine ⟨c, hc0, fun κ₁ hκ₁ e he ↦ ?_⟩
   have hB : 0 < max B₃ 0 + 1 := by positivity
-  refine ⟨min a₁v (min a (a₁v / 4)) / (max B₃ 0 + 1), by positivity,
-    fun {S} hSL {he'} {R} _ {D} {n} hn {V} {ε₁} hset hold hε hw X hX hat ↦ ?_⟩
+  refine ⟨min a₁v (min a (min (a₁v / 4) (regAvgSmallConst G r L))) / (max B₃ 0 + 1),
+    by positivity, fun {S} hSL {he'} {R} _ {D} {n} hn {V} {ε₁} hset hold hε hw X hX hat ↦ ?_⟩
   -- the numbers of the step
-  have hε₀ : max B₃ 0 * ε₁ ≤ min a₁v (min a (a₁v / 4)) := by
-    have h1 := (le_div_iff₀ hB).1 hε
+  have h1 := (le_div_iff₀ hB).1 hε
+  have hε₀ : max B₃ 0 * ε₁ ≤ min a₁v (min a (min (a₁v / 4) (regAvgSmallConst G r L))) := by
     nlinarith [le_max_right B₃ 0, hset.nonneg]
   have hε₁ : ε₁ ≤ a₁v := by
-    have h1 := (le_div_iff₀ hB).1 hε
-    nlinarith [le_max_right B₃ 0, hset.nonneg, min_le_left a₁v (min a (a₁v / 4))]
+    nlinarith [le_max_right B₃ 0, hset.nonneg,
+      min_le_left a₁v (min a (min (a₁v / 4) (regAvgSmallConst G r L)))]
+  have hε₄ : 4 * (max B₃ 1 * ε₁) ≤ a₁v := by
+    have hm : max B₃ 1 ≤ max B₃ 0 + 1 := max_le (by linarith [le_max_left B₃ 0]) (by
+      linarith [le_max_right B₃ 0])
+    have h4 : min a₁v (min a (min (a₁v / 4) (regAvgSmallConst G r L))) ≤ a₁v / 4 :=
+      (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
+    nlinarith [hset.nonneg]
+  have hεc : max B₃ 0 * ε₁ ≤ regAvgSmallConst G r S.L := by
+    rw [hSL]
+    exact hε₀.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _)))
   have hLMc : S.L ≤ max L (max (L ^ (W.w + 1)) ⌈ρ⌉₊) := hSL.le.trans (le_max_left _ _)
   have hL1 : 1 < L := by omega
   have hwe : W.w < e := Nat.succ_le_iff.1 <| (Nat.pow_le_pow_iff_right hL1).1
@@ -321,8 +386,7 @@ theorem exists_isStepMoveField_localisationChart [ConnectedSpace G.carrier] (hG 
   have hexp : Real.exp (-(112 * κ₁)) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
   have hc' : c * Real.exp (-(112 * κ₁)) ≤ c :=
     mul_le_of_le_one_right hc0.le hexp
-  obtain ⟨B₆, δ, hF⟩ := hset.exists_isStepMoveField_criticalSolution hLMc hn hold
-    (by linarith [(min_le_right _ _).trans (min_le_right a (a₁v / 4)) |> hε₀.trans])
+  obtain ⟨B₆, δ, hF⟩ := hset.exists_isStepMoveField_criticalSolution hLMc hn hold hε₄ hεc
     (lt_min h₀ hc₂) (min_le_left _ _) hc₂'
     (by linarith [hc'.trans ((min_le_right _ _).trans (min_le_right _ _))])
     (hc'.trans ((min_le_right _ _).trans (min_le_left _ _)))
@@ -331,12 +395,13 @@ theorem exists_isStepMoveField_localisationChart [ConnectedSpace G.carrier] (hG 
   -- on the polydisc the field at one is the critical solution
   have hradius := hat.exp_mul_sqrt_mul_le_c₁₂ (c := c)
     (by rw [hc]; exact (min_le_left _ _).trans (min_le_left _ _)) κ₁
-  have hBa : ‖(fun μ x ↦ (B (μ, x) : Matrix (Fin N) (Fin N) ℂ) : Form1 N (S.cellNum n))‖ <
+  have hBa : ‖lieCBondForm hG _ B‖ <
       min (c * Real.exp (-(112 * κ₁))) a :=
     (norm_lieCBondForm B).le.trans_lt (lt_min (mem_ball_zero_iff.1 hB)
       ((mem_ball_zero_iff.1 hB).trans_le (hc'.trans ((min_le_left _ _).trans (min_le_right _ _)))))
   beta_reduce
-  rw [hat.field_one hκ A hradius (fun μ x ↦ (B (μ, x)).2) hBa, Form1.cast_smul, smul_smul,
+  rw [hat.field_one hκ A hradius (B := lieCBondForm hG _ B) (fun μ x ↦ (B (μ, x)).2) hBa,
+    Form1.cast_smul, smul_smul,
     X.inv_spacing_mul_sp_eq_one hn hw hX, one_smul]
 
 /-- **The action of the cubes at the field of the chart of a step** (Balaban Core, the proof of

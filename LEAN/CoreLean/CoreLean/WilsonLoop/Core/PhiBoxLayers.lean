@@ -129,7 +129,7 @@ theorem yNorm_zero (U : Config N (SequenceAverages.N0 S)) (β : ℝ) (y : Bp S) 
 
 /-- The per-site weight of the Lipschitz bound: at a site of a scale `j ≤ n`, the increment
 `d = (η₀/5) ω^{(n - j - 2)₊}` costs `ζ(x)·252 K d (a₀/a(x))⁴ ≤ 252 K (η₀/5) L¹²/L^{4n}`. -/
-theorem zeta_mul_site_le {n : ℕ} {x : Fine} (hx : S.toDomSeq.sc x ≤ n) {ζx K η₀ ω : ℝ}
+private theorem zeta_mul_site_le {n : ℕ} {x : Fine} (hx : S.toDomSeq.sc x ≤ n) {ζx K η₀ ω : ℝ}
     (hζ : 0 ≤ ζx ∧ ζx ≤ 1) (hK : 0 ≤ K) (hη₀ : 0 < η₀) (hω : 0 < ω)
     (hωL : ω * (S.L : ℝ) ^ 8 ≤ 1) :
     ζx * (6 * (42 * (η₀ / 5 * ω ^ (n - S.toDomSeq.sc x - 2)) * K *

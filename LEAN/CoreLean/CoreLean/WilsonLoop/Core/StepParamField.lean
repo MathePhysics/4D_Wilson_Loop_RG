@@ -16,8 +16,8 @@ proof uses of the field, as a structure `DomainSeq.IsStepParamField` of a field 
 expansion `H(s, B')` ([WL] `sec:localisation-expansion`, `CoreLean.WilsonLoop.LocalisationField`)
 on `T^{(n)}`, derives the properties of the composite `H(s, stepMoveC A)`, and states the existence
 of such a field in the setting of a step (`DomainSeq.exists_stepParamField`), from the chart of the
-step, the locality in the moves of `CoreLean.WilsonLoop.Core.StepParamFieldChart` and the two
-statements of that file which are not proved.
+step, with the locality in the moves, the bound of the action and the field at one of
+`CoreLean.WilsonLoop.Core.StepParamFieldChart`.
 
 ## Main definitions
 
@@ -45,8 +45,9 @@ statements of that file which are not proved.
   with its numbers (`LocalisationWalkConstants.exists_supplies_and_localisationChart`) and
   `DomainSeq.exists_stepParamField_of_localisationChart`: `a_n⁻¹` times the field of the chart with
   the selection of all bonds of `T^{(n)}` (`LocalisationChart.toLocalisationField`), from the
-  locality in the moves (`LocalisationChart.field_eq_of_stepMoveReads`) and the two statements of
-  `Core/StepParamFieldChart.lean` which are not proved.
+  locality in the moves (`LocalisationChart.field_eq_of_stepMoveReads`) and the two other
+  statements of `Core/StepParamFieldChart.lean`; the field at one is proved there except at the
+  moves off the rows of the chart.
 
 ## Implementation notes
 
@@ -213,7 +214,7 @@ structure IsStepParamField (a₀v a₁v : ℝ) (hn : n + 1 ≤ S.k) (V : Data G 
   exists_isStepMoveField : ∃ B₆ δ : ℝ,
     D.IsStepMoveField hr hG a₀v a₁v n (by omega) V
       (stepBackgroundField hr D univ hG (TransportRule.mean S hr hG) a₀v a₁v V) ε B₆ δ
-      (fun B ↦ H 1 fun μ x ↦ (B (μ, x) : Matrix (Fin N) (Fin N) ℂ))
+      (fun B ↦ H 1 (lieCBondForm hG _ B))
   /-- The action of a weight supported in `Y` at the moved background is at most `C #(Y)`. -/
   norm_phiBox_le : ∀ (Y : Finset (S.grid (e + n) (by omega)).Idx) (ζ : Site S.size → ℝ),
     (∀ x, 0 ≤ ζ x ∧ ζ x ≤ 1) → (∀ x ∉ (S.grid (e + n) (by omega)).unionSites Y, ζ x = 0) →
@@ -294,7 +295,7 @@ is accordingly `a_n⁻¹` times the constant `L^n C_𝐇` of the chart
 (`LocalisationChart.field_eq_of_stepMoveReads`), the bound of the action of the cubes
 (`exists_norm_phiBox_localisationChart_le`), both proved, and the field at one as a field of the
 moves (`exists_isStepMoveField_localisationChart`, reduced there to the critical solution of
-`thm:critical`, not proved). -/
+`thm:critical`, proved except at the moves off the rows of the chart). -/
 theorem exists_stepParamField_of_localisationChart [NeZero N] [ConnectedSpace G.carrier]
     (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) (W : LocalisationWalkConstants L) {ρ : ℝ}
     (hs : HasCriticalBalls hG L W.w ρ) :

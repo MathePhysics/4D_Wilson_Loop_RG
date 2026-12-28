@@ -19,6 +19,8 @@ norm.
 ## Main statements
 
 * `CoreLean.WilsonLoop.norm_lieCBondForm`: the supremum norm of `lieCBondForm B` is that of `B`.
+* `CoreLean.WilsonLoop.lieCForm_univ_eq_lieCBondForm`: it is `lieCForm` at the selection of all
+  bonds.
 
 ## References
 
@@ -57,5 +59,13 @@ theorem norm_lieCBondForm [NeZero n] (B : Fin 4 × Site n → G.lieCSubmodule hG
   calc ‖B b‖ = ‖lieCBondForm hG n B b.1 b.2‖ := rfl
     _ ≤ ‖lieCBondForm hG n B b.1‖ := norm_le_pi_norm _ _
     _ ≤ ‖lieCBondForm hG n B‖ := norm_le_pi_norm _ _
+
+/-- **The form of a function on all bonds is that of `lieCForm` at the selection of all bonds**:
+the two readings of a function on the bonds with values in `𝔤^c` agree. -/
+theorem lieCForm_univ_eq_lieCBondForm [NeZero n] (A : Fin 4 × Site n → G.lieCSubmodule hG) :
+    lieCForm hG Finset.univ (A ∘ Equiv.subtypeUnivEquiv Finset.mem_univ) = lieCBondForm hG n A := by
+  funext μ x
+  rw [lieCForm_apply_of_mem _ (Finset.mem_univ _)]
+  rfl
 
 end CoreLean.WilsonLoop

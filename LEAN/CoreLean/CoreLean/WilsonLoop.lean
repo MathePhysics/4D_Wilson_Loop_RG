@@ -3588,6 +3588,7 @@ public import CoreLean.WilsonLoop.Lattice.ClosedForms
 public import CoreLean.WilsonLoop.Lattice.ComplexTransport
 public import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
+public import CoreLean.WilsonLoop.Lattice.ConfigCastFamily
 public import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
 public import CoreLean.WilsonLoop.Lattice.ConfigCastMove
 public import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
