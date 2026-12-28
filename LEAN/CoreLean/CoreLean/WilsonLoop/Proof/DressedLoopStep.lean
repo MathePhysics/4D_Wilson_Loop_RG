@@ -297,10 +297,9 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- `eq:pre-grouping` are the merge classes of its constituents (ties, arc sets which share a
   -- bond, absorption of a member), and a sum over the pairwise admissible sets of constituents is
   -- a sum over the families of compatible groups (`R` the admissibility of two constituents in
-  -- one term, not the compatibility of their domains).  The instantiation still has to make the
-  -- conditions of validity which are not pairwise (`T ⊆ 𝔐`, `s(𝒞)`) a summand vanishing off the
-  -- valid terms, local to the groups, and to put the carriers of a term into the data of its
-  -- constituents; `thm:size-bound` gives the convergence.
+  -- one term, not the compatibility of their domains).  The conditions of validity which are not
+  -- pairwise (`T ⊆ 𝔐`, `s(𝒞)`) are local to the groups (`TermConstituent.IsValidTerm`, below);
+  -- `thm:size-bound` gives the convergence.
   have _ := @Finset.tsum_pairwise_eq_tsum_isCompatibleMergeFamily.{0, 0}
   have _ := @Finset.summable_pairwise_iff_isCompatibleMergeFamily.{0, 0}
   -- With the factor of a term multiplicative over its groups and its validity local to them, the
@@ -405,12 +404,15 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- (`IsLocalValidity`), `t ↦ 𝔉` is a bijection from the valid terms onto [WL]'s sets of
   -- pairwise compatible groups (`IsGroupFamily`), and a sum over the terms of a factor
   -- multiplicative over the groups times the word is the sum over these sets of the products of
-  -- the factors of the groups times the word (`eq:regrouped`).  Still to do: the terms of
-  -- `eq:pre-grouping` with the expansions `eq:link-expansion`, `eq:vacuum-occurrences` and
-  -- `eq:old-occurrences` as valid sets of constituents, their validity as an `IsLocalValidity`,
-  -- and the word of a term as the word of the insertions of its groups, with the weights of the
-  -- carriers.
+  -- the factors of the groups times the word (`eq:regrouped`).  The validity of a term between
+  -- its constituents (carriers, nonempty marked polymers, `T ⊆ 𝔐`, `s(𝒞) ≥ 2`) is local to its
+  -- groups (`isLocalValidity_isValidTerm`).  Still to do: the terms of `eq:pre-grouping` with the
+  -- expansions `eq:link-expansion`, `eq:vacuum-occurrences` and `eq:old-occurrences` as valid sets
+  -- of constituents (with the conditions on a single marked polymer of `prop:marked-polymers`),
+  -- their numerical factors multiplicative over the groups, and the word of a term as the word of
+  -- the insertions of its groups, with the weights of the carriers.
   have _ := @TermConstituent.groupFamilyEquiv.{0}
+  have _ := @TermConstituent.isLocalValidity_isValidTerm.{0}
   have _ := @TermConstituent.tsum_eq_tsum_isGroupFamily.{0, 0}
   have _ := @TermConstituent.summable_iff_isGroupFamily.{0, 0}
   have _ := @TermConstituent.tsum_mul_eq_tsum_isGroupFamily.{0, 0}

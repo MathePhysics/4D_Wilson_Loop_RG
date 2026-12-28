@@ -135,8 +135,8 @@ carrier); a member or an occurrence vertex and a marked polymer are admissible t
 
 Two marked constituents with empty polymers are admissible together (`NotSim` fails for an empty
 set); a marked polymer of a term is nonempty (`prop:marked-polymers`: `𝔊(M) ≠ ∅`, and `M` contains
-the sets `D_G` of its groups), a condition of validity of a single constituent, which belongs with
-the conditions of validity of a term local to its groups (`CarriersValid`). -/
+the sets `D_G` of its groups), a condition of validity of a single constituent, collected with
+the other conditions of validity of a term in `TermConstituent.IsValidTerm`. -/
 def Admissible : TermConstituent γ hk hk' → TermConstituent γ hk hk' → Prop
   | .inl a, .inl b => OccurrenceAdmissible R a b
   | .inr M, .inr M' =>
@@ -192,9 +192,9 @@ variable (Inc) in
 /-- **The carriers of a group are valid** ([WL] `sec:groups-of-step`): every occurrence vertex of
 `A` has a group incompatible (for `Inc`) with a member of `A`, and every marked polymer of `A`
 carries its links and vacuum occurrences validly.  These conditions of validity of a term are local
-to its groups, as the ties (ii) and (v) keep the carriers with what they carry.  The nonemptiness
-of the marked polymers of the group (see `Admissible`) is a further condition of the same kind,
-which the families of groups do not need and which is therefore not a field here. -/
+to its groups, as the ties (ii) and (v) keep the carriers with what they carry.  The other
+conditions of validity of a term (`TermConstituent.IsValidTerm`: nonempty marked polymers,
+`T ⊆ 𝔐`, `s(𝒞) ≥ 2`) are not needed for the compatibility of the groups. -/
 structure CarriersValid (A : Set (TermConstituent γ hk hk')) : Prop where
   /-- An occurrence vertex is incompatible with a member of the group. -/
   exists_incompatible : ∀ v, .inl (.inr v) ∈ A → ∃ q ∈ v.1, ∃ W, .inl (.inl W) ∈ A ∧ Inc q W

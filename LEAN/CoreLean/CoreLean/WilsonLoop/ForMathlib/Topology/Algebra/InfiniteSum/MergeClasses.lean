@@ -21,7 +21,8 @@ terms of `eq:pre-grouping`, the instantiation still has to supply:
 * the conditions of validity of a term which are not pairwise (`T ⊆ 𝔐` for a link, the count
   `s(𝒞)`), as a summand `f = 0` off the valid terms, local to the groups
   (`Finset.tsum_pairwise_ite_mul_eq_tsum_isCompatibleMergeFamily`; done for the old occurrences,
-  "incompatible with a member", in `Proof/OccurrenceRegrouping.lean`);
+  "incompatible with a member", in `Proof/OccurrenceRegrouping.lean`, and for all the constituents
+  of a term, `TermConstituent.isLocalValidity_isValidTerm` in `Proof/TermRegrouping.lean`);
 * the choices made in a term (the gaps filled, with their weights; the carriers of the links), as
   data of its constituents, so that the merging condition does not depend on the term.
 

@@ -40,9 +40,9 @@ closure operator on the sets of positions, the filling (`ArcMergeData`).  The me
   which classes with meeting arc sets coincide is closed under the rule, so that the groups lie in
   its classes ([WL] `lem:group-covering`(iii), "since the groups are the classes of the smallest
   equivalence relation with these properties").
-* `Finset.IsMergeFamily.disjoint_arcSet`, `Finset.IsMergeFamily.not_adj`: the arc sets
-  of distinct groups are disjoint, and no constituent of one is tied to one of another
-  ([WL] `prop:regrouping`).
+* `Finset.IsMergeFamily.disjoint_arcSet`, `Finset.IsMergeFamily.not_adj`,
+  `Finset.IsMergeFamily.mem_of_adj`: the arc sets of distinct groups are disjoint, and no
+  constituent of one is tied to one of another ([WL] `prop:regrouping`).
 
 ## Implementation notes
 
@@ -290,6 +290,14 @@ theorem disjoint_arcSet (hS : IsMergeFamily D.merging S) (hA : A ∈ S) (hB : B 
 theorem not_adj (hS : IsMergeFamily D.merging S) (hA : A ∈ S) (hB : B ∈ S)
     (hAB : A ≠ B) (ha : a ∈ A) (hb : b ∈ B) : ¬D.tied.Adj a b :=
   fun h ↦ (hS.pairwise hA hB hAB).2 (Or.inl ⟨a, ha, b, hb, h⟩)
+
+/-- **A constituent of the union tied to a constituent of a group belongs to that group** ([WL]
+`def:groups-of-step`: tied constituents lie in one group). -/
+theorem mem_of_adj [DecidableEq α] (hS : IsMergeFamily D.merging S) (hA : A ∈ S) (ha : a ∈ A)
+    (hb : b ∈ S.sup id) (h : D.tied.Adj a b) : b ∈ A := by
+  obtain ⟨B, hB, hbB⟩ := mem_sup.1 hb
+  obtain rfl | hAB := eq_or_ne A B
+  exacts [hbB, (hS.not_adj hA hB hAB ha hbB h).elim]
 
 /-- **The pieces of a constituent of a group are disjoint from the arc set of another group**
 ([WL] `prop:regrouping`: "no interval of a member meets the arc set of another group"). -/

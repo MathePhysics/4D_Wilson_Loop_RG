@@ -30,6 +30,8 @@ are distributed over its groups.
 * `TermConstituent.IsLocalValidity Inc R V`: the validity `V` of the terms is local to their
   groups and gives valid carriers.
 * `TermConstituent.groupFamilyEquiv`: the bijection `t ↦ 𝔉` from the valid terms onto these sets.
+* `TermConstituent.IsValidTerm Inc s`: the validity of a term between its constituents (valid
+  carriers, nonempty marked polymers, `T ⊆ 𝔐`, `s(𝒞) ≥ 2`).
 
 ## Main statements
 
@@ -40,6 +42,8 @@ are distributed over its groups.
   unions.
 * `TermConstituent.tsum_mul_eq_tsum_isGroupFamily`: with a factor multiplicative over the groups,
   the sum over the sets of pairwise compatible groups of the products of the factors of the groups.
+* `TermConstituent.isLocalValidity_isValidTerm`: the validity of a term is local to its groups, so
+  that the above apply to it.
 
 ## Implementation notes
 
@@ -195,6 +199,89 @@ theorem tsum_mul_eq_tsum_isGroupFamily
     tsum_congr fun 𝔉 ↦ by rw [hf 𝔉.1 𝔉.2]
 
 end Sum
+
+/-! ### The validity of a term -/
+
+/-- **Tied constituents lie in one group**: in a merge family of the constituents, a constituent of
+the union which is a constituent of a group, or is tied to one in either order, belongs to that
+group. -/
+theorem mem_of_tie {𝔉 : Finset (Finset (TermConstituent γ hk hk'))}
+    (h𝔉 : Finset.IsMergeFamily (mergeData (hk' := hk') Inc).merging 𝔉) {A : Finset _}
+    (hA : A ∈ 𝔉) {a b : TermConstituent γ hk hk'} (ha : a ∈ A) (hb : b ∈ 𝔉.sup id)
+    (h : a = b ∨ Tie Inc a b ∨ Tie Inc b a) : b ∈ A := by
+  obtain rfl | hab := eq_or_ne a b
+  · exact ha
+  · exact h𝔉.mem_of_adj hA ha hb <| by
+      rw [mergeData_tied, ties_adj]
+      exact ⟨hab, h.resolve_left hab⟩
+
+variable (Inc) in
+/-- **The validity of a term between its constituents** ([WL] `sec:groups-of-step`): its carriers
+are valid (`CarriersValid`: an old cluster is incompatible with a member of the term, a link
+`(T, 𝒞)` has its carrier in `T` and a cluster incompatible with every member of `T`, a vacuum
+occurrence is incompatible with its carrier), its marked polymers are nonempty
+(`prop:marked-polymers`), the set `T` of a link consists of marked polymers of the term ("a
+nonempty subset `T ⊂ 𝔐`"), and a vacuum occurrence is incompatible with at least two of them
+(`s(𝒞) ≥ 2`, `eq:vacuum-occurrences`).
+
+The conditions on a single marked polymer which concern its groups and components (`𝔊(M) ≠ ∅`,
+the components linked and in `M`, the touched members) are not included: they are local to every
+constituent, and their statement needs the marked polymers of `prop:marked-polymers`. -/
+structure IsValidTerm (s : Finset (TermConstituent γ hk hk')) : Prop where
+  /-- The carriers are valid. -/
+  carriersValid : CarriersValid Inc (s : Set (TermConstituent γ hk hk'))
+  /-- A marked polymer is nonempty. -/
+  polymer_nonempty : ∀ M, .inr M ∈ s → M.polymer.Nonempty
+  /-- The set `T` of a link consists of marked polymers of the term. -/
+  exists_mem_of_mem_links :
+    ∀ M, .inr M ∈ s → ∀ l ∈ M.links, ∀ P ∈ l.1, ∃ M', .inr M' ∈ s ∧ M'.polymer = P
+  /-- A vacuum occurrence is incompatible with two distinct marked polymers of the term. -/
+  exists_ne_of_mem_vacuum : ∀ M, .inr M ∈ s → ∀ 𝒞 ∈ M.vacuum, ∃ M₁ M₂,
+    .inr M₁ ∈ s ∧ .inr M₂ ∈ s ∧ M₁ ≠ M₂ ∧ (∃ Z ∈ 𝒞, PolymerGrid.NotSim Z M₁.polymer) ∧
+      ∃ Z ∈ 𝒞, PolymerGrid.NotSim Z M₂.polymer
+
+/-- **A group of a valid term is valid**: what the validity asks of a constituent of a group, the
+ties (ii) and (v) keep in that group. -/
+theorem IsValidTerm.of_mem {𝔉 : Finset (Finset (TermConstituent γ hk hk'))}
+    (h𝔉 : Finset.IsMergeFamily (mergeData (hk' := hk') Inc).merging 𝔉)
+    (h : IsValidTerm Inc (𝔉.sup id)) {A : Finset _} (hA : A ∈ 𝔉) : IsValidTerm Inc A := by
+  have hsub : A ⊆ 𝔉.sup id := le_sup (f := id) hA
+  have hmem {M M'} (hM : .inr M ∈ A) (hM' : .inr M' ∈ 𝔉.sup id) (hc : M.Carries M') :
+      (.inr M' : TermConstituent γ hk hk') ∈ A :=
+    mem_of_tie h𝔉 hA hM hM' (.inr (.inl (show Tie Inc (.inr M) (.inr M') from .inl hc)))
+  refine ⟨⟨fun v hv ↦ ?_, fun M hM ↦ h.carriersValid.carriesValidly M (hsub hM)⟩,
+    fun M hM ↦ h.polymer_nonempty M (hsub hM), fun M hM l hl P hP ↦ ?_, fun M hM 𝒞 h𝒞 ↦ ?_⟩
+  · obtain ⟨q, hq, W, hW, hqW⟩ := h.carriersValid.exists_incompatible v (hsub hv)
+    exact ⟨q, hq, W, mem_of_tie h𝔉 hA hv hW (.inr (.inl ⟨q, hq, hqW⟩)), hqW⟩
+  · obtain ⟨M', hM', rfl⟩ := h.exists_mem_of_mem_links M (hsub hM) l hl P hP
+    exact ⟨M', hmem hM hM' (.inl ⟨l, hl, hP⟩), rfl⟩
+  · obtain ⟨M₁, M₂, h₁, h₂, hne, hZ₁, hZ₂⟩ := h.exists_ne_of_mem_vacuum M (hsub hM) 𝒞 h𝒞
+    exact ⟨M₁, M₂, hmem hM h₁ (.inr ⟨𝒞, h𝒞, hZ₁⟩), hmem hM h₂ (.inr ⟨𝒞, h𝒞, hZ₂⟩), hne, hZ₁, hZ₂⟩
+
+omit [DecidableEq κ] in
+/-- **The union of valid groups is a valid term.** -/
+theorem IsValidTerm.sup {𝔉 : Finset (Finset (TermConstituent γ hk hk'))}
+    (h : ∀ A ∈ 𝔉, IsValidTerm Inc A) : IsValidTerm Inc (𝔉.sup id) := by
+  have hsub {A : Finset _} (hA : A ∈ 𝔉) : A ⊆ 𝔉.sup id := le_sup (f := id) hA
+  have hex {a : TermConstituent γ hk hk'} (ha : a ∈ 𝔉.sup id) : ∃ A ∈ 𝔉, a ∈ A := by
+    simpa using mem_sup.1 ha
+  refine ⟨⟨fun v hv ↦ ?_, fun M hM ↦ ?_⟩, fun M hM ↦ ?_, fun M hM l hl P hP ↦ ?_,
+    fun M hM 𝒞 h𝒞 ↦ ?_⟩ <;> obtain ⟨A, hA, ha⟩ := hex (mem_coe.1 ‹_›)
+  · obtain ⟨q, hq, W, hW, hqW⟩ := (h A hA).carriersValid.exists_incompatible v ha
+    exact ⟨q, hq, W, hsub hA hW, hqW⟩
+  · exact (h A hA).carriersValid.carriesValidly M ha
+  · exact (h A hA).polymer_nonempty M ha
+  · obtain ⟨M', hM', e⟩ := (h A hA).exists_mem_of_mem_links M ha l hl P hP
+    exact ⟨M', hsub hA hM', e⟩
+  · obtain ⟨M₁, M₂, h₁, h₂, hne, hZ⟩ := (h A hA).exists_ne_of_mem_vacuum M ha 𝒞 h𝒞
+    exact ⟨M₁, M₂, hsub hA h₁, hsub hA h₂, hne, hZ⟩
+
+/-- **The validity of a term is local to its groups** ([WL] `prop:regrouping`: "the number `s(𝒞)`
+of a vacuum occurrence, and with it the marked polymer which carries it, is the same in `t` as in
+its group"), so that `t ↦ 𝔉` restricts to the valid terms (`groupFamilyEquiv`). -/
+theorem isLocalValidity_isValidTerm : IsLocalValidity Inc R (IsValidTerm Inc) where
+  sup_iff _ h𝔉 := ⟨fun h _ hA ↦ h.of_mem h𝔉.isMergeFamily hA, IsValidTerm.sup⟩
+  carriersValid _ h := h.carriersValid
 
 end TermConstituent
 
