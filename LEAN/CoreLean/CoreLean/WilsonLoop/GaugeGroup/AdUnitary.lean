@@ -32,8 +32,10 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 open LatticePaths
 
-/-- A unitary matrix has norm at most one; the norm is zero for `N = 0`. -/
-theorem IsU.norm_le_one {W : GLN} (hW : IsU W) : ‖(W : Mat)‖ ≤ 1 := by
+/-- A unitary matrix has norm at most one; the norm is zero for `N = 0`.  It is the case of the
+matrices of Mathlib's `CStarRing.norm_le_one_of_mem_unitary`, which our version does not have yet,
+and becomes an alias of it at the next change of the version. -/
+theorem LatticePaths.IsU.norm_le_one {W : GLN} (hW : IsU W) : ‖(W : Mat)‖ ≤ 1 := by
   rw [← mul_one (W : Mat), CStarRing.norm_mem_unitary_mul _ hW]
   exact opNorm_one_le
 
@@ -47,7 +49,7 @@ theorem norm_Ad_sub_Ad_le {W W' : GLN} (hW : IsU W) (hW' : IsU W') (Z : Mat) :
       mul_inv_cancel_left]
   rw [e, CStarRing.norm_mul_mem_unitary _ hW'.inv, CStarRing.norm_mem_unitary_mul _ hW', ← h1]
   refine (norm_Ad_sub_le _ _).trans (mul_le_of_le_one_right (by positivity) ?_)
-  exact IsU.norm_le_one ((hW'.inv.mul hW).inv)
+  exact (hW'.inv.mul hW).inv.norm_le_one
 
 /-- **The adjoint actions of the exponentials of two self-adjoint matrices** (Core `lem:product`,
 `eq:adjoint-lipschitz`): `‖Ad_{e^{iX}} Z - Ad_{e^{iY}} Z‖ ≤ 2 ‖X - Y‖ ‖Z‖`. -/

@@ -3,8 +3,9 @@ module
 public import CoreLean.SmallPlaquettes
 public import CoreLean.SupportContinuation
 public import CoreLean.WilsonLoop.Core.BoxShellWeight
+public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.Core.PointCutoff
-public import CoreLean.WilsonLoop.Core.RegularFields
+public import CoreLean.WilsonLoop.Core.SmallGaugeOn
 public import CoreLean.WilsonLoop.GaugeGroup.AdUnitary
 
 /-!
@@ -19,8 +20,6 @@ across the boundary of `S_y`.
 ## Main definitions
 
 * `pointBall ℓ y`: the set `S_y`, of the sites with `3 |x - y|_∞ ≤ ℓ`, in units of the fine spacing.
-* `IsSmallGaugeOn G a U X s r v`: in the gauge `v` the gauge field `U` is `e^{iaA}` on the bonds of
-  `X`, with `A` in `𝔤`, `s ‖A‖ ≤ r` and `s² ‖∇A‖ ≤ r`.
 * `pointTwist ℓ v y Y`: the function `χ_y Ad_{v⁻¹ v(y)} Y`, linear in `Y`.
 
 ## Main statements
@@ -56,27 +55,16 @@ variable {N n : ℕ} [NeZero n] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-! ### The ball about a point and the small gauge on it -/
+/-! ### The ball about a point -/
 
 /-- **The set `S_y`** of the sites `x` with `|x - y|_∞ ≤ ℓ / 3`, in units of the fine spacing (Core
-`lem:twist-interpolation`, with `ℓ = a_m / a₀`). -/
-def pointBall (ℓ : ℕ) (y : Site n) : Finset (Site n) := univ.filter fun x ↦ 3 * dinf x y ≤ ℓ
+`lem:twist-interpolation`, with `ℓ = a_m / a₀`): the `ℓ^∞`-ball of the radius `⌊ℓ / 3⌋`. -/
+def pointBall (ℓ : ℕ) (y : Site n) : Finset (Site n) := siteBox y (ℓ / 3)
 
 @[simp]
 theorem mem_pointBall {ℓ : ℕ} {x y : Site n} : x ∈ pointBall ℓ y ↔ 3 * dinf x y ≤ ℓ := by
-  simp [pointBall]
-
-/-- **A small gauge on a set `X` of sites**: `U^v = e^{iaA}` on the bonds of `X` with a `1`-form `A`
-with values in `𝔤`, `s ‖A‖ ≤ r` and `s² ‖∇_1 A‖ ≤ r` (Core `lem:twist-interpolation`, the hypothesis
-on `v_y`; the torus form of `HasGaugeOn`, with the gauge named). -/
-def IsSmallGaugeOn (G : GaugeGroup N) (a : ℝ) (U : Config N n) (X : Finset (Site n)) (s r : ℝ)
-    (v : Site n → G.carrier) : Prop :=
-  ∃ A : Form1 N n,
-    (∀ b ∈ bondsIn X, A b.1 b.2 ∈ G.lie ∧
-      (v b.2 : GLN) * U b.1 b.2 * ((v (b.2 + unit n b.1) : GLN))⁻¹ =
-        expU ((I * a) • A b.1 b.2) ∧ s * ‖A b.1 b.2‖ ≤ r) ∧
-    ∀ x μ ν, plaqCorners x μ ν ⊆ X →
-      s ^ 2 * ‖(a : ℂ)⁻¹ • (A ν (x + unit n μ) - A ν x)‖ ≤ r
+  rw [pointBall, mem_siteBox]
+  omega
 
 /-- A small gauge in the unit of the lattice: `U^v = e^{iB}` with `B` self-adjoint, `‖B‖ ≤ 1 / ℓ`
 and differences at most `1 / ℓ²`, for `s = ℓ a` and `r = 1`. -/
@@ -86,7 +74,7 @@ theorem IsSmallGaugeOn.exists_form {a : ℝ} (ha : 0 < a) {ℓ : ℕ} (hℓ : 0 
       (∀ x μ, x ∈ X → x + unit n μ ∈ X → IsSelfAdjoint (B μ x) ∧
         (v x : GLN) * U μ x = expU (I • B μ x) * v (x + unit n μ) ∧ ‖B μ x‖ ≤ (ℓ : ℝ)⁻¹) ∧
       ∀ x μ ν, plaqCorners x μ ν ⊆ X → ‖B ν (x + unit n μ) - B ν x‖ ≤ ((ℓ : ℝ)⁻¹) ^ 2 := by
-  obtain ⟨A, hA, hA'⟩ := h
+  obtain ⟨A, hA, hA'⟩ := isSmallGaugeOn_iff.1 h
   have hℓ' : (0 : ℝ) < ℓ := by exact_mod_cast hℓ
   refine ⟨fun μ x ↦ (a : ℂ) • A μ x, fun x μ hx hx' ↦ ?_, fun x μ ν hx ↦ ?_⟩
   · obtain ⟨h1, h2, h3⟩ := hA (μ, x) (mem_bondsIn.2 ⟨hx, hx'⟩)
@@ -150,7 +138,8 @@ theorem Ad_Ad_pointTwist {g : GLN} (h : (v x : GLN) * U μ x = g * v (x + unit n
   rw [← Ad_mul, h, Ad_mul, Ad_pointTwist, Ad_smul]
 
 /-- The norm of a real multiple. -/
-theorem norm_ofReal_smul_le {c d : ℝ} (hc : |c| ≤ d) (Z : Mat) : ‖(c : ℂ) • Z‖ ≤ d * ‖Z‖ := by
+private theorem norm_ofReal_smul_le {c d : ℝ} (hc : |c| ≤ d) (Z : Mat) :
+    ‖(c : ℂ) • Z‖ ≤ d * ‖Z‖ := by
   rw [norm_smul, norm_real, Real.norm_eq_abs]
   gcongr
 

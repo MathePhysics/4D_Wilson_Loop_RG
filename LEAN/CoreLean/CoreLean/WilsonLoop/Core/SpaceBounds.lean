@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CoverBoxHull
 public import CoreLean.WilsonLoop.Core.PairSpace
+public import CoreLean.WilsonLoop.Core.SmallGaugeOn
 
 /-!
 # The bounds of a representative in the unit of the step
@@ -55,19 +56,15 @@ theorem HasGaugeOn.of_scale (h : HasGaugeOn G a U D s r) (hq0 : 0 ≤ q) (hq1 : 
 
 /-- **A small gauge carried to the torus by the covering map**: if the covering map is injective on
 the points of `ℤ⁴` which are points of `D` or neighbours of them, a small gauge on `D` gives a gauge
-transformation `v` of the sites of the image `X` of `D` and a `1`-form `A` with values in `𝔤` with
-`U^v = e^{i a A}` on the bonds of `X`, and with the same bounds of `A` and `∇_{id} A`. -/
+transformation `v` of the sites of the image `X` of `D` which is a small gauge on `X`
+(`IsSmallGaugeOn`: a `1`-form `A` with values in `𝔤` and `U^v = e^{i a A}` on the bonds of `X`),
+with the same bounds of `A` and `∇_{id} A`. -/
 theorem HasGaugeOn.exists_torus [NeZero n] (h : HasGaugeOn G a U D s r) {X : Finset (Site n)}
     (hX : ∀ x, x ∈ X ↔ ∃ z ∈ D, ofs 0 z = x)
     (hinj : ∀ z ∈ D, ∀ z' ∈ D, ∀ μ, ofs (n := n) 0 z' = ofs 0 (z + Pi.single μ 1) →
       z' = z + Pi.single μ 1)
     (hinj' : ∀ z ∈ D, ∀ z' ∈ D, ofs (n := n) 0 z' = ofs 0 z → z' = z) :
-    ∃ (v : Site n → G.carrier) (A : Form1 N n),
-      (∀ b ∈ bondsIn X, A b.1 b.2 ∈ G.lie ∧
-        (v b.2 : GLN) * U b.1 b.2 * ((v (b.2 + unit n b.1) : GLN))⁻¹ =
-          expU ((I * a) • A b.1 b.2) ∧ s * ‖A b.1 b.2‖ ≤ r) ∧
-      ∀ x μ ν, plaqCorners x μ ν ⊆ X →
-        s ^ 2 * ‖(a : ℂ)⁻¹ • (A ν (x + unit n μ) - A ν x)‖ ≤ r := by
+    ∃ v : Site n → G.carrier, IsSmallGaugeOn G a U X s r v := by
   classical
   obtain ⟨v, A, hb, hc⟩ := h
   -- the lift of a site of `X`
@@ -82,7 +79,8 @@ theorem HasGaugeOn.exists_torus [NeZero n] (h : HasGaugeOn G a U D s r) {X : Fin
   have hstep : ∀ z ∈ D, ∀ μ, ofs 0 z + unit n μ ∈ X → z + Pi.single μ 1 ∈ D := fun z hz μ hx ↦ by
     obtain ⟨z', hz', he⟩ := (hX _).1 hx
     exact hinj z hz z' hz' μ (he.trans (hofs z μ)) ▸ hz'
-  refine ⟨fun x ↦ v (lift x), fun μ x ↦ A μ (lift x), fun b hb' ↦ ?_, fun x μ ν hp ↦ ?_⟩
+  refine ⟨fun x ↦ v (lift x), isSmallGaugeOn_iff.2
+    ⟨fun μ x ↦ A μ (lift x), fun b hb' ↦ ?_, fun x μ ν hp ↦ ?_⟩⟩
   · obtain ⟨μ, x⟩ := b
     obtain ⟨hx, hx'⟩ := mem_bondsIn.1 hb'
     obtain ⟨z, hz, rfl⟩ := (hX x).1 hx

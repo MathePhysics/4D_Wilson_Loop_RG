@@ -334,9 +334,10 @@ theorem exists_gaugeOn_octant (hn : n < S.k) (c : (scaleGrid S n).Idx) {V : Conf
     rw [e]
     push_cast at a b ⊢
     split_ifs <;> exact ⟨by linarith only [a], by linarith only [b]⟩
-  obtain ⟨v', A₁, hb, hc⟩ := hg.exists_torus hcov
+  obtain ⟨v', hv'⟩ := hg.exists_torus hcov
     (fun z hz z' hz' μ he => hinj (hD1 hz') (hD2 z hz μ) (by rw [hred, hred]; exact he))
     (fun z hz z' hz' he => hinj (hD1 hz') (hD1 hz) (by rw [hred, hred]; exact he))
+  obtain ⟨A₁, hb, hc⟩ := isSmallGaugeOn_iff.1 hv'
   refine ⟨fun x => v' x, fun μ x => if (μ, x) ∈ WilsonLoop.bondsIn X then A₁ μ x else 0, hV, fun x => (v' x).2, fun μ x => ?_,
     fun μ x hx => ?_, fun μ x hx => ?_, fun μ ν x hx => ?_, hK0, hK⟩
   · show (if (μ, x) ∈ WilsonLoop.bondsIn X then A₁ μ x else 0) ∈ G.lie

@@ -131,7 +131,8 @@ variable {n : ℕ} [NeZero n] {ℓ : ℕ}
 /-- **The cut-off function of the cube about the site `y`** (Core, the proof of
 `lem:twist-interpolation`): `χ_y(x) = ∏_μ h(3 |x_μ - y_μ| / ℓ)` with the distance of the torus,
 where `h(t) = (1 - t)² (1 + 2t)` on `[0, 1]` and `h = 0` on `[1, ∞)`
-(`LocalLaplacian.chiR_zero_eq`). -/
+(`LocalLaplacian.chiR_zero_eq`).  For `ℓ = 0`, which does not occur, the quotients are zero and the
+function is one everywhere. -/
 def pointCutoff (ℓ : ℕ) (y x : Site n) : ℝ := ∏ μ, chiR 0 ((cd (x μ - y μ) : ℝ) / ℓ)
 
 omit [NeZero n] in
