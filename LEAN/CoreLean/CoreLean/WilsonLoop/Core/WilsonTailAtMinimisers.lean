@@ -194,7 +194,7 @@ theorem AreSmallOld.WilsonTailRegular.isWilsonTailAt [NeZero N] {K : MinimiserCo
     boxData := hA.box (h𝒳 X hX) (𝔟.toCubeTestParams.freeSeq_Ω_succ n ℓ.ord_le _) h.box h.free
     outerData := hA.body h𝒳 hX hL h.full h.body
     collarData := hA.collar (h𝒳 X hX) h.label h.box
-    body_plaq := fun p hp _ _ ↦
+    body_plaq := fun p hp _ ↦
       key H₁ h.body hM.body_min p (by rwa [inter_eq_left.2 hY₁])
     label_plaq := fun p hp _ _ ↦ key H₀ h.label hM.label_min p hp }
 

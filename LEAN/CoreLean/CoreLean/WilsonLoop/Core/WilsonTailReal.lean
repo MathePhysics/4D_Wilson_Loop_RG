@@ -245,11 +245,11 @@ minimiser, `c₀` of `def:label-data`, enters only the local part. Each `IsWilso
 records regularity with `2a_⋆` and discrepancy at most `b` on the common layer bonds in
 the shell on the grid `𝗋_n`. Only the five pairs used by the proof are needed.
 
-The bound `t` of the plaquettes asks less than the Core, which has it for all plaquettes of
-the two configurations outside `W_h`. It is needed only where the weights `χ_𝖻 - χ_in` and
-`χ_X - χ_in` of the coupling error do not vanish, near the complement of `X`. So nothing is
-asked near the old region, where the test function `f_{h,1/2}` does not bound the plaquettes
-with a corner in `W_h^{∼1}`. -/
+The plaquettes of `c₁` have the bound `t` everywhere on the body outside `W_h`, as in the Core.
+The Wilson tail uses it in `X^{∼1}` only, and the terms of the cubes of `def:left-behind`(K4)
+outside `X^{∼1}` use it there (`ω'_T` of `prop:lumped-real`). For `c_X^{(0)}` less is asked than in
+the Core: the bound is needed only where the weight `χ_X - χ_in` of the coupling error does not
+vanish, near the complement of `X`. -/
 structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
     (F c₁ c₃ c₀ U₀ Uₙ : GField G C.size) (V₁ V₀ : Data G C.toScales)
     (V : GField G (C.cellNum n)) (body full box free : Config N C.size) : Prop
@@ -278,10 +278,8 @@ structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
     (Y₁ ∩ ℓ.chainNewSupport 𝒳) (Data.averages 𝔟.hr F) V₁
   /-- Data of (5) on the component. -/
   collarData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b D S W W V₀ (cubeData C 𝔟.hr n ℓ.ord_le V)
-  /-- Plaquettes of `c₁` outside the old region, in the layer of the base point, where the
-  weight `χ_𝖻 - χ_in` does not vanish. -/
+  /-- Plaquettes of `c₁` on the body outside the old region, in the layer of the base point. -/
   body_plaq : ∀ p ∈ plaquettesIn Y₁, p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
-    ℓ.wilsonOuterWeight X p ≠ 0 →
     (plaqDev c₁ p : ℝ) ≤ t * (C.spacing 0 / C.spacing ((B).toDomSeq.sc p.1)) ^ 2
   /-- Plaquettes of `c_X^{(0)}` outside the old region, in its own layer units, where the
   weight `χ_X - χ_in` does not vanish. -/
@@ -352,9 +350,9 @@ theorem norm_couplingError_le (hsep : ℓ.Separated) {φ : ℕ → Site C.size �
       6 * (P.depth + 1) * β * ℓ.wilsonCount P X (ℓ.wilsonLayer 𝔟 X) * t ^ 2 := by
   have hX := h𝒳 X h.mem
   refine hX.norm_wilsonCouplingError_le hsep hφ hβ (ℓ.wilsonLayer 𝔟 X) c₁ c₀ ?_ ?_
-  · intro p hp hx hw
+  · intro p hp hx _
     have ht := h.body_plaq p (mem_plaquettesIn.2 ⟨hp,
-      plaqCorners_subset_bodyDomain (mem_sdiff.1 hx).1 hp.ne⟩) (mem_sdiff.1 hx).2 hw
+      plaqCorners_subset_bodyDomain (mem_sdiff.1 hx).1 hp.ne⟩) (mem_sdiff.1 hx).2
     have hs := C.spacing_pos
     have ht₀ := nonneg_of_mul_nonneg_left ((plaqDev c₁ p).coe_nonneg.trans ht)
       (pow_pos (div_pos (hs _) (hs _)) _)

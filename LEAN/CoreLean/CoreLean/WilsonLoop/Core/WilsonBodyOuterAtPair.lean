@@ -11,13 +11,13 @@ The terms of the cubes `Δ` of (K4) outside the inner part of a component `X` ha
 `MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_areBodyLinksReal` gives it for the real
 minimisers of `lem:wilson-tail` and with a number `t₁` which bounds the plaquettes of `c₁` near the
 cubes.  Here both are taken from `Label.AreSmallOld.HasWilsonTailAt`: no minimiser is given, and
-`t₁` is the number `t` of the Wilson tail, as in the Core, for cubes in `X^{∼1}`, where the
-weight `χ_𝖻` of the body lives.
+`t₁` is the number `t` of the Wilson tail, which bounds the plaquettes of `c₁` on the whole body
+outside the old region, as in the Core.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.AreSmallOld.IsWilsonTailAt.plaqDev_le_of_mem_componentNbhd_one`: the
-  plaquettes of `c₁` in `X^{∼1} ∖ X` in the unit `a_n`.
+* `Label.AreSmallOld.IsWilsonTailAt.plaqDev_le_of_enlargeSites_subset_bodyDomain`: the
+  plaquettes of `c₁` on the body outside `X`, in the unit `a_n`.
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_hasWilsonTailAt`: the
   bound.
 
@@ -42,46 +42,41 @@ open Label
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 omit [NeZero N] in
-/-- **The plaquettes of `c₁` in `X^{∼1} ∖ X`** (Core, `lem:wilson-tail`, `prop:lumped-real`): there
-`χ_out = 1` and the sequence localised to `𝖻_X` has the layer `n`, so that the bound of the
-plaquettes in `Label.AreSmallOld.IsWilsonTailAt` is `t (a₀/a_n)²`. -/
-theorem Label.AreSmallOld.IsWilsonTailAt.plaqDev_le_of_mem_componentNbhd_one {C : CubeSystem}
-    {n : ℕ} {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+/-- **The plaquettes of `c₁` on the body outside `X`** (Core, `lem:wilson-tail`,
+`prop:lumped-real`): based in a set `Y` outside `X` with `Y^{∼1} ⊆ 𝖻_X`, for instance a cube `Δ` of
+`def:left-behind`(K4) outside `X^{∼1}`, they lie in the layer `n` of the sequence localised to
+`𝖻_X`, so that their bound in `Label.AreSmallOld.IsWilsonTailAt` is `t (a₀/a_n)²`. -/
+theorem Label.AreSmallOld.IsWilsonTailAt.plaqDev_le_of_enlargeSites_subset_bodyDomain
+    {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
     {h𝒳 : ℓ.AreSmallOld P 𝒳} {hL : 28 ≤ C.L} {𝔟 : BoundaryParams C G}
     {X : Finset (C.pi n ℓ.ord_le).Idx} {a b t : ℝ} {F c₁ c₃ c₀ U₀ Uₙ : GField G C.size}
     {V₁ V₀ : Data G C.toScales} {V : GField G (C.cellNum n)} {body full box free : Config N C.size}
     (h : h𝒳.IsWilsonTailAt hL 𝔟 X a b t F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V body full box free)
-    {p : Site C.size × Fin 4 × Fin 4} (hp : p.2.1 < p.2.2) (hp₁ : p.1 ∈ ℓ.componentNbhd X 1)
-    (hpX : p.1 ∉ (C.pi n ℓ.ord_le).unionSites X) :
+    {Y : Finset (Site C.size)} (hY : (C.pi n ℓ.ord_le).enlargeSites 1 Y ⊆ ℓ.bodyDomain X 0)
+    (hYX : Disjoint Y ((C.pi n ℓ.ord_le).unionSites X)) {p : Site C.size × Fin 4 × Fin 4}
+    (hp : p.2.1 < p.2.2) (hpY : p.1 ∈ Y) :
     (plaqDev c₁ p : ℝ) ≤ t * (C.spacing 0 / C.spacing n) ^ 2 := by
   have hX := h𝒳 X h.mem
-  have hz := mem_minimalDomain_bodyDomain_and_le_dinf (X := X) 𝔟 hL
-    (Y := ℓ.componentNbhd X 1 \ (C.pi n ℓ.ord_le).unionSites X)
-    ((CubeGrid.enlargeSites_mono _ _ sdiff_subset).trans
-      enlargeSites_componentNbhd_one_subset_bodyDomain) disjoint_sdiff_self_left hp
-    (mem_sdiff.2 ⟨hp₁, hpX⟩) (z := p.1) (by simp [plaqCorners])
+  have hpX := disjoint_left.1 hYX hpY
+  have hz {z : Site C.size} (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) :=
+    mem_minimalDomain_bodyDomain_and_le_dinf 𝔟 hL hY hYX hp hpY hz
   have hS := hX.isBodySeq_labelSeqOn 𝔟 (Nat.zero_le 3)
   have hsc : (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).toDomSeq.sc p.1 = n :=
     Blocks.DomSeq.sc_eq_of_mem_of_succ_eq_empty _ (hS.subset_Ω (mem_sdiff.2
-      ⟨hz.1, fun hi ↦ hpX (componentInterior_subset X hi)⟩)) (coe_eq_empty.2 hS.Ω_succ)
-  have hin : ℓ.wilsonInnerWeight X p = 0 := by
-    refine ite_eq_right fun hw ↦ ?_
-    have h₀ := hw p.1 (by simp [plaqCorners]) p.1 (mem_compl.2 hpX)
-    have := C.one_le_M_mul_R_mul_pow n
-    rw [Blocks.dinf_self] at h₀
-    omega
-  have key := h.body_plaq p (mem_plaquettesIn.2 ⟨hp, plaqCorners_subset_bodyDomain hp₁ hp.ne⟩)
-    (fun ho ↦ hpX (hX.oldNbhd_subset_unionSites le_rfl hX.oldOrder_lt (by norm_num) ho)) (by
-      rw [wilsonOuterWeight, Pi.sub_apply, hin,
-        Set.indicator_of_mem (by exact_mod_cast hp₁)]
-      simp)
+      ⟨(hz (by simp [plaqCorners])).1, fun hi ↦ hpX (componentInterior_subset X hi)⟩))
+      (coe_eq_empty.2 hS.Ω_succ)
+  have key := h.body_plaq p (mem_plaquettesIn.2 ⟨hp, fun z h' ↦
+    minimalDomain_subset (Nat.zero_lt_of_lt hX.oldOrder_lt) (hz h').1⟩)
+    fun ho ↦ hpX (hX.oldNbhd_subset_unionSites le_rfl hX.oldOrder_lt (by norm_num) ho)
   rwa [hsc] at key
 
 /-- **The terms of the cubes outside the inner part of a component, at a pair with the hypotheses of
 the Wilson tail** (Core, `prop:lumped-real`, the bound of `ω'_T` in its proof): the theorem
 `exists_norm_wilsonBodyOuter_le_of_areBodyLinksReal` with `Label.AreSmallOld.HasWilsonTailAt` in the
-place of its hypotheses on the real minimisers.  Let `Y ⊆ X^{∼1} ∖ X`, and let `w` be a weight with
-values in `[0, 1]` of plaquettes based in `Y`.  Then
+place of its hypotheses on the real minimisers.  Let `Y` lie outside `X`, `Y^{∼1} ⊆ 𝖻_X`, and let
+`w` be a weight with values in `[0, 1]` of plaquettes based in `Y`, for instance the indicator
+of the plaquettes based in the union `Y` of the cubes `Δ` of (K4).  Then
 
 `|-A(g''(·)⁻² w, c₁) + g_n⁻² A(w, c₃^full)| ≤
   A g_n⁻² 𝒩 (a_⋆² e^{-δ₂MR_n/8} + a_⋆ b_out) + 3 β 𝒩 t²`, `b_out = K_o (K₁ h + a e^{-δ₂MR_n/8})`,
@@ -115,7 +110,7 @@ theorem MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_hasWilsonTailAt {r 
     ∀ {F F₃ F₂ : GField G C.size} {H₁ H₂ H₃ : Form1 N C.size},
       h𝒳.AreBodyLinksReal hnum.le_L 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α h →
     ∀ {b t : ℝ}, h𝒳.HasWilsonTailAt hnum.le_L 𝔫 R s X 𝒵 F f H₁ H₂ H₃ b t →
-    ∀ {Y : Finset (Site C.size)}, Y ⊆ ℓ.componentNbhd X 1 →
+    ∀ {Y : Finset (Site C.size)}, (C.pi n ℓ.ord_le).enlargeSites 1 Y ⊆ ℓ.bodyDomain X 0 →
       Disjoint Y ((C.pi n ℓ.ord_le).unionSites X) →
     ∀ {w : Site C.size × Fin 4 × Fin 4 → ℝ},
       (∀ p, p.2.1 < p.2.2 → w p ≠ 0 → p.1 ∈ Y ∧ w p ∈ Set.Icc (0 : ℝ) 1) →
@@ -134,10 +129,9 @@ theorem MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_hasWilsonTailAt {r 
   intro C 𝔫 eMc Kd hS hMc hmin hav n P a α h hnum hnum₂ hac haa hα hαa hh hhc ℓ 𝒳 h𝒳 g β φ hsep
     hφ hβ X R s 𝒵 f hZ F F₃ F₂ H₁ H₂ H₃ hl b t hW Y hY hYX w hw
   obtain ⟨c₁, c₃, c₀, U₀, Uₙ, V₁, V₀, V, hW, -⟩ := hW
-  refine H 𝔫 hS hMc hmin hav hnum hnum₂ hac haa hα hαa hh hhc h𝒳 hsep hφ hβ hZ hl hW
-    ((CubeGrid.enlargeSites_mono _ _ hY).trans enlargeSites_componentNbhd_one_subset_bodyDomain)
-    hYX fun p hp hne ↦ ?_
+  refine H 𝔫 hS hMc hmin hav hnum hnum₂ hac haa hα hαa hh hhc h𝒳 hsep hφ hβ hZ hl hW hY hYX
+    fun p hp hne ↦ ?_
   obtain ⟨hpY, hwp⟩ := hw p hp hne
-  exact ⟨hpY, hwp, hW.plaqDev_le_of_mem_componentNbhd_one hp (hY hpY) (disjoint_left.1 hYX hpY)⟩
+  exact ⟨hpY, hwp, hW.plaqDev_le_of_enlargeSites_subset_bodyDomain hY hYX hp hpY⟩
 
 end CoreLean.WilsonLoop

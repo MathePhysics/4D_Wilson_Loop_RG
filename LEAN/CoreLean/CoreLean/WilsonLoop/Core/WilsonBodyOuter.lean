@@ -604,9 +604,9 @@ Then
   A g_n⁻² 𝒩 (a_⋆² e^{-δ₂MR_n/8} + a_⋆ b_out) + 3 β 𝒩 t₁²`,
 
 where `𝒩 = ∑_{x ∈ Y} (a₀/a_n)⁴` counts the sites of `Y` in units of `a_n`, `β` is a bound of the
-last decrement of `g⁻²` and `t₁ (a₀/a_n)²` one of the plaquettes of `c₁`.  The Core has a bound `t`
-of these plaquettes on the whole body, so that `t₁ = t` there.  Here `t₁` is a number of its own,
-because `IsWilsonTailAt.body_plaq` bounds the plaquettes in `X^∼` only.
+last decrement of `g⁻²` and `t₁ (a₀/a_n)²` one of the plaquettes of `c₁`.  With the bound `t`
+of these plaquettes on the whole body (`IsWilsonTailAt.body_plaq`) one can take `t₁ = t`, as in the
+Core (`IsWilsonTailAt.plaqDev_le_of_enlargeSites_subset_bodyDomain`).
 
 The number `b_out` bounds the difference of the data of `c₁` and the averages of `c₃^full` on the
 outer bonds, those of the layers `i < n` of the sequence localised to `𝖻_X`.  The Core refers for

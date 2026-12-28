@@ -174,7 +174,7 @@ theorem norm_outerCoupling_le [NeZero N]
     (hβ : ∀ i, P.oldOrder n ≤ i → i ≤ n → |(g (i - 1) ^ 2)⁻¹ - (g i ^ 2)⁻¹| ≤ β) :
     ‖ℓ.wilsonOuterCoupling X g φ c₁.toConfig‖ ≤ 3 * (P.depth + 1) * β *
       ℓ.wilsonCount P X (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).toDomSeq.sc * t ^ 2 := by
-  refine (h𝒳 X h.mem).norm_wilsonOuterCoupling_le hsep hφ hβ _ c₁ fun p hp hx hw ↦ ?_
+  refine (h𝒳 X h.mem).norm_wilsonOuterCoupling_le hsep hφ hβ _ c₁ fun p hp hx _ ↦ ?_
   obtain ⟨hx, hx'⟩ := mem_sdiff.1 hx
   have hY : p ∈ plaquettesIn (ℓ.bodyDomain X 0) :=
     mem_plaquettesIn.2 ⟨hp, plaqCorners_subset_bodyDomain hx hp.ne⟩
