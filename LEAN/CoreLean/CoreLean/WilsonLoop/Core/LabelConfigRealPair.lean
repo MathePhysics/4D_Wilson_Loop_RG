@@ -28,10 +28,13 @@ centre the recursion with these data is the real one
 
 * `CoreLean.WilsonLoop.Label.AreSmallOld.IsRealLabelAt`: the box and the label of a component are,
   at a configuration, those of a field `V'` of `T^{(n)}` and of data `W` with values in `G`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.IsRealLabelStagesAt`: the same, with the data of all the
+  stages and the reference field of the box.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isRealLabelAt`: this holds where the averages
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isRealLabelStagesAt`,
+  `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isRealLabelAt`: this holds where the averages
   have values in `G` and are close to those of the centre.
 
 ## References
@@ -138,6 +141,21 @@ structure IsRealLabelAt (U : Config N C.size) (a : ℝ) (V' : GField G (C.cellNu
     (ℓ.labelSeqOn 𝔫.toBoundaryParams ((C.pi n ℓ.ord_le).unionSites X))
       ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).realLabelData hL 𝔫 W (𝒵.label X).coord 0) a
 
+/-- **The box and the label of a component are real, with all the stages** (Core,
+`lem:label-data-real`(i), `prop:box-pair`(iv)): beyond `Label.AreSmallOld.IsRealLabelAt` the data
+of every stage are regular with the constant `a`, and the reference field of the box is on the bonds
+of `𝐁_0` of the scales `i < n` within `ϑ a_i/a_n` of `1`. -/
+structure IsRealLabelStagesAt (U : Config N C.size) (a ϑ : ℝ) (V' : GField G (C.cellNum n))
+    (W : Data G C.toScales) : Prop extends h𝒳.IsRealLabelAt hL 𝔫 R s hX 𝒵 f U a V' W where
+  /-- The data of the stages are regular. -/
+  isRegularData_stage : ∀ m, P.oldOrder n + m ≤ n →
+    IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+      ((h𝒳 X hX).realLabelData hL 𝔫 W (𝒵.label X).coord m) a
+  /-- The reference field of the box is near `1` below the scale `n`. -/
+  norm_reference_sub_one_le : ∀ i (hi : i ≤ C.k), i < n → ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
+    ‖(ℓ.boxPairReferenceAt P X 𝔫 (R X) s (𝒵.box X) (C.complexAverages U n) i b.1 b.2 :
+      Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ ϑ * (C.spacing i / C.spacing n)
+
 end Label.AreSmallOld
 
 /-- `labelDataSize` for a multiple of `ε`. -/
@@ -156,17 +174,18 @@ variable {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius 
   {Kd Kd' : BackgroundFieldNumbers} {eMc : ℕ} {Q : LocalisedBackgroundConstants}
   {c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ : ℝ}
 
-/-- **The box and the label of a component at averages with values in `G`** (Core, the remarks after
-`def:chain-pair` and `def:box-pair`, with `lem:label-data-real`(i), `lem:label-data-complex` and
-`prop:box-general`(i)): there are `K_⋄ ≥ 1`, `c₀ > 0` and `δ > 0`, and for every `a_⋆ ≤ c₀/2`
+/-- **The box and the label at averages with values in `G`, with all the stages** (Core, the remarks
+after `def:chain-pair` and `def:box-pair`, with `lem:label-data-real`(i), `lem:label-data-complex`
+and `prop:box-general`(i)): there are `K_⋄ ≥ 1`, `c₀ > 0` and `δ > 0`, and for every `a_⋆ ≤ c₀/2`
 numbers `0 < c₁₀'' ≤ min (c₁₀, c₁₀')` and `c > 0`, chosen before the lattice, the label and the
 fields, with the following property.  Let the centres of the box and of the label in `X` be formed
 at a gauge field `V` of `T^{(n)}` and at the fields `f`, which satisfy the hypotheses of
 `lem:label-data-real` with `ε`; let `ε`, the fields and `0 < r_⋄ ≤ ε` be small.  Let the averages of
 `𝐔` on the bonds in `X` with no end in `Λ_X` be those of a gauge field `V₁ = e^{iB}V` there, `B` in
-`𝔤^c` with `‖B‖ ≤ r_⋄`.  Then the box and the label in `X` are real at `𝐔` (`IsRealLabelAt`) with
-the constant `2a_⋆`, for a field `V'` which is `V₁` on these bonds. -/
-theorem HasSupportMovedMinimiser.exists_isRealLabelAt
+`𝔤^c` with `‖B‖ ≤ r_⋄`.  Then the box and the label in `X` are real at `𝐔`, with all the stages
+(`IsRealLabelStagesAt`), with the constants `2a_⋆` and `ϑ = C₂₄M⁷ε`, for a field `V'` which is `V₁`
+on these bonds. -/
+theorem HasSupportMovedMinimiser.exists_isRealLabelStagesAt
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) (hL28 : 28 ≤ L)
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) (hc₁₀' : 0 < c₁₀') (hc₁₄ : 0 < c₁₄)
@@ -196,7 +215,8 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelAt
       ∃ (V' : GField G (C.cellNum n)) (W : Data G C.toScales),
         (∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
           (ℓ.treatedBox P.toOperationParams X), V' b.1 b.2 = V₁ b.1 b.2) ∧
-        h𝒳.IsRealLabelAt hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) hX 𝒵 f U (2 * a) V' W := by
+        h𝒳.IsRealLabelStagesAt hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) hX 𝒵 f U (2 * a)
+          (C₂₄ * (C.M : ℝ) ^ 7 * ε) V' W := by
   obtain ⟨Kc, Cgm, c₁, hKc, -, hc₁, Hcomplex⟩ :=
     hS.exists_labelData_complex hK hMc hc₁₄ hC₂₄ hbox
   obtain ⟨a₂, δ, CX, ha₂, hδ, -, Hreal⟩ := hS.exists_realLabelData hK hMc hc hb hQ
@@ -211,7 +231,7 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelAt
   obtain ⟨e₂, x₂, he₂, he₂', hx₂, Hreal⟩ := Hreal a ha (by linarith)
   obtain ⟨e₆, D, he₆, -, Hplaq⟩ := hb.exists_small hc.one_le (by positivity : 0 < 2 * a)
   refine ⟨min (min (e₂ / 5) (e₄ / 5)) (min (e₅ / 5) (e₆ / 5)),
-    min (min (min c₁ x₁) (min c₃ (x₂ / 5))) (min x₄ (min a (1 / 2))), by positivity,
+    min (min (min c₁ x₁) (min c₃ (x₂ / 5))) (min (min x₄ c₁₄) (min a (1 / 2))), by positivity,
     (min_le_left _ _).trans ((min_le_left _ _).trans (by linarith)),
     (min_le_left _ _).trans ((min_le_right _ _).trans (by linarith)), by positivity, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc hrc hrcε h16 h5 hsm hsize hmove R f 𝒵 V h𝒵 hF U V₁ hU
@@ -222,7 +242,7 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelAt
   rw [← hm] at h16 h5
   simp only [le_min_iff] at hm' hsm hsize hmove
   obtain ⟨⟨hm₂, hm₄⟩, hm₅, hm₆⟩ := hm'
-  obtain ⟨⟨⟨hsm₁, -⟩, -⟩, hsm₄, -, -⟩ := hsm
+  obtain ⟨⟨⟨hsm₁, -⟩, -⟩, ⟨hsm₄, hsm₅⟩, -, -⟩ := hsm
   obtain ⟨⟨⟨hs₁, -⟩, hs₃, hs₂⟩, -⟩ := hsize
   obtain ⟨⟨⟨-, hb₁⟩, -⟩, -, hba, hb2⟩ := hmove
   have hC₂₄' : 0 ≤ C₂₄ := zero_le_one.trans hC₂₄
@@ -307,7 +327,9 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelAt
     data_eq := hdata
     labelData_eq := hkey
     labelConfig_eq := fun b hb ↦ ?_
-    isRegularData := ?_ }⟩
+    isRegularData := ?_
+    isRegularData_stage := fun m hm ↦ ?_
+    norm_reference_sub_one_le := ?_ }⟩
   · refine Eq.trans ?_ ((hconf b hb).trans ((congrFun₂ hz'.boxPairConfig_eq b.1 b.2).trans ?_))
     · rw [Label.BodyCentre.boxConfig, hcentre]
       exact congrFun₂
@@ -325,6 +347,66 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelAt
   · have h := (Hreal 0 (P.oldOrder_le n)).1
     rw [hPa] at h
     exact (h𝒳 X hX).stageLocalSeq_zero hL 𝔫 ▸ h
+  · have h := (Hreal m hm).1
+    rwa [hPa] at h
+  · have h := hbox C hL 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ .mean ht' n ℓ P X (h𝒳 X hX) ε hε
+      (h16.trans (by linarith)) (h5.trans (by linarith)) hsm₅ V hF.plaqSmallOn (R X)
+      (C.complexAverages U n) fun b hb ↦ by
+        obtain ⟨B, h₁, h₂, h₃⟩ := hV₁ b hb
+        exact ⟨B, h₁, h₂.trans hrcε, (hU b hb).trans h₃⟩
+    rw [hcentre]
+    exact h.norm_reference_sub_one_le_of_lt
+
+/-- **The box and the label of a component at averages with values in `G`** (Core, the remarks after
+`def:chain-pair` and `def:box-pair`, with `lem:label-data-real`(i), `lem:label-data-complex` and
+`prop:box-general`(i)): there are `K_⋄ ≥ 1`, `c₀ > 0` and `δ > 0`, and for every `a_⋆ ≤ c₀/2`
+numbers `0 < c₁₀'' ≤ min (c₁₀, c₁₀')` and `c > 0`, chosen before the lattice, the label and the
+fields, with the following property.  Let the centres of the box and of the label in `X` be formed
+at a gauge field `V` of `T^{(n)}` and at the fields `f`, which satisfy the hypotheses of
+`lem:label-data-real` with `ε`; let `ε`, the fields and `0 < r_⋄ ≤ ε` be small.  Let the averages of
+`𝐔` on the bonds in `X` with no end in `Λ_X` be those of a gauge field `V₁ = e^{iB}V` there, `B` in
+`𝔤^c` with `‖B‖ ≤ r_⋄`.  Then the box and the label in `X` are real at `𝐔` (`IsRealLabelAt`) with
+the constant `2a_⋆`, for a field `V'` which is `V₁` on these bonds. -/
+theorem HasSupportMovedMinimiser.exists_isRealLabelAt
+    (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) (hL28 : 28 ≤ L)
+    (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
+    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) (hc₁₀' : 0 < c₁₀') (hc₁₄ : 0 < c₁₄)
+    (hC₂₄ : 1 ≤ C₂₄) (hbox : K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄)
+    (hQ : K.TwoMinimisersComparison hr hG eMc Kd' Q) :
+    ∃ Kc c₀ δ : ℝ, 1 ≤ Kc ∧ 0 < c₀ ∧ 0 < δ ∧ ∀ a : ℝ, 0 < a → 2 * a ≤ c₀ →
+      ∃ c₁₀'' c : ℝ, 0 < c₁₀'' ∧ c₁₀'' ≤ c₁₀ ∧ c₁₀'' ≤ c₁₀' ∧ 0 < c ∧
+      ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G},
+      𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
+      ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+        {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
+        {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳}, P.aStar = a →
+      ∀ {ε rc : ℝ}, 0 < rc → rc ≤ ε →
+      (C.M : ℝ) ^ 16 * ε ≤ 5 * c₁₀'' → (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * c₁₀'' →
+      C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c → Label.labelDataSize C P n δ ε ≤ c →
+      labelMoveSize C P.toOperationParams Kc C₂₄ rc ≤ c →
+      ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+        {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G}
+        {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {V : GField G (C.cellNum n)},
+      h𝒳.IsLabelCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε V →
+      (h𝒳 X hX).IsRealFields hL 𝔫 ε V (f X).old (f X).box (𝒵.label X).coord →
+      ∀ {U : Config N C.size} {V₁ : GField G (C.cellNum n)},
+      (∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.treatedBox P.toOperationParams X), C.complexAverages U n b.1 b.2 = V₁ b.1 b.2) →
+      G.IsMoveOn (C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.treatedBox P.toOperationParams X)) V.toConfig rc V₁.toConfig →
+      ∃ (V' : GField G (C.cellNum n)) (W : Data G C.toScales),
+        (∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+          (ℓ.treatedBox P.toOperationParams X), V' b.1 b.2 = V₁ b.1 b.2) ∧
+        h𝒳.IsRealLabelAt hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) hX 𝒵 f U (2 * a) V' W := by
+  obtain ⟨Kc, c₀, δ, hKc, hc₀, hδ, H⟩ :=
+    hS.exists_isRealLabelStagesAt hK hL28 hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
+  refine ⟨Kc, c₀, δ, hKc, hc₀, hδ, fun a ha hac ↦ ?_⟩
+  obtain ⟨c₁₀'', c, h₁, h₂, h₃, hc, H⟩ := H a ha hac
+  refine ⟨c₁₀'', c, h₁, h₂, h₃, hc, ?_⟩
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc hrc hrcε h16 h5 hsm hsize hmove R f 𝒵 V h𝒵 hF U V₁ hU
+    hV₁
+  obtain ⟨V', W, hV', hW⟩ := H h𝔫 h𝔱 hPa hrc hrcε h16 h5 hsm hsize hmove h𝒵 hF hU hV₁
+  exact ⟨V', W, hV', hW.toIsRealLabelAt⟩
 
 end Main
 

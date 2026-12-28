@@ -520,6 +520,9 @@ theorem componentAttachments : True := by
   -- with the inner one, and it is regular on `𝖻_X^{∼1}`
   have _ := @MinimiserConstants.exists_forall_eventually_chainGluedField_mem_regularFields
   have _ := @DomainSeq.IsRealMinimiser.chainGluedField_eqOnBondsIn
+  -- at a real pair the data of all the stages are regular, and the reference data of the box are
+  -- near `1` below the scale `n` (lem:label-data-real(i), prop:box-pair(iv))
+  have _ := @HasSupportMovedMinimiser.exists_isRealLabelStagesAt_of_isLayerPairRep
   have _ := @ArgumentNumbers.exists_chainFamilies_admitsSmallArguments
   have _ := @PairFrame.ofPairGauge_one
   have _ := @ArgumentNumbers.exists_supplies

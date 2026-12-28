@@ -34,7 +34,8 @@ field `F` of the pair itself.
   regular.
 * `CoreLean.WilsonLoop.DomainSeq.IsCentreAt.exists_centredMinimiser_eq`: the minimiser about the
   centre at regular data, at other regular data with values in `G`.
-* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isRealLabelAt_of_isLayerPairRep`: the box and
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isRealLabelStagesAt_of_isLayerPairRep`,
+  `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isRealLabelAt_of_isLayerPairRep`: the box and
   the label are real at such a pair.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular`: the
   hypotheses of `lem:wilson-tail` at a real pair, for regular data of `c₁`.
@@ -108,7 +109,7 @@ variable {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius 
   {Kd Kd' : BackgroundFieldNumbers} {eMc : ℕ} {Q : LocalisedBackgroundConstants}
   {c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ : ℝ}
 
-/-- **The box, the label and the averages at a real pair** (Core, the proof of
+/-- **The box, the label with all its stages and the averages at a real pair** (Core, the proof of
 `lem:component-hypotheses`(ii)): there are `K_⋄, C_τ ≥ 1` and `c₀, δ > 0`, and for every
 `a_⋆ ≤ c₀/2` numbers `0 < c₁₀'' ≤ min (c₁₀, c₁₀')` and `c > 0`, chosen before the lattice, the label
 and the fields, with the following property.  Let the numbers be small (`IsWilsonMoveSmall`,
@@ -117,9 +118,9 @@ whose restriction to `Y ⊇ 𝖻_X^{∼2}` is `U`, and at the fields `f` of the 
 hypotheses of `lem:label-data-real`.  Let `𝐔 = e^{ia₀A'}U` be a pair with the explicit conditions of
 `def:evaluation-pairs` for the new sequence, whose configuration is a gauge field `F`.  Then on the
 bonds of the layers of the new sequence in `𝖻_X`, and on the bonds of `T^{(n)}` in `X`, the averages
-of the configuration are those of `F`, and the box and the label in `X` are real at `F` with the
-constant `2a_⋆` (`IsRealLabelAt`). -/
-theorem HasSupportMovedMinimiser.exists_isRealLabelAt_of_isLayerPairRep
+of the configuration are those of `F`, and the box and the label in `X` are real at `F`, with
+all the stages (`IsRealLabelStagesAt`), with the constants `2a_⋆` and `C₂₄M⁷ε`. -/
+theorem HasSupportMovedMinimiser.exists_isRealLabelStagesAt_of_isLayerPairRep
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) (hL28 : 28 ≤ L)
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) (hc₁₀' : 0 < c₁₀') (hc₁₄ : 0 < c₁₄)
@@ -158,9 +159,10 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelAt_of_isLayerPairRep
         (∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
           (ℓ.treatedBox P.toOperationParams X),
             V' b.1 b.2 = Data.averages 𝔫.cubeTest.hr F n b.1 b.2) ∧
-        h𝒳.IsRealLabelAt hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) hX 𝒵 f F.toConfig (2 * a) V' W := by
+        h𝒳.IsRealLabelStagesAt hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) hX 𝒵 f F.toConfig (2 * a)
+          (C₂₄ * (C.M : ℝ) ^ 7 * ε) V' W := by
   obtain ⟨Kc, c₂, δ, hKc, hc₂, hδ, Hlabel⟩ :=
-    hS.exists_isRealLabelAt hK hL28 hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
+    hS.exists_isRealLabelStagesAt hK hL28 hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
   obtain ⟨cA, Cτ, hcA, -, HA⟩ :=
     Label.AreSmallOld.exists_averages_of_isLayerPairRep (N := N) hr hG L
   obtain ⟨cB, hcB, HB⟩ := DomainSeq.exists_complexAverages_eq_averages_of_mem_Ω (N := N) hr L
@@ -226,6 +228,67 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelAt_of_isLayerPairRep
       obtain ⟨B, hB, hBn, e⟩ := h b hb
       rw [hqF, havgX b (Scales.mem_outerBonds.1 hb).1] at e
       exact ⟨B, hB, hBn, e⟩)⟩
+
+/-- **The box, the label and the averages at a real pair** (Core, the proof of
+`lem:component-hypotheses`(ii)): there are `K_⋄, C_τ ≥ 1` and `c₀, δ > 0`, and for every
+`a_⋆ ≤ c₀/2` numbers `0 < c₁₀'' ≤ min (c₁₀, c₁₀')` and `c > 0`, chosen before the lattice, the label
+and the fields, with the following property.  Let the numbers be small (`IsWilsonMoveSmall`,
+`labelDataSize`), let the centres of the box and of the label be formed at a gauge field `U₀`
+whose restriction to `Y ⊇ 𝖻_X^{∼2}` is `U`, and at the fields `f` of the term, which satisfy the
+hypotheses of `lem:label-data-real`.  Let `𝐔 = e^{ia₀A'}U` be a pair with the explicit conditions of
+`def:evaluation-pairs` for the new sequence, whose configuration is a gauge field `F`.  Then on the
+bonds of the layers of the new sequence in `𝖻_X`, and on the bonds of `T^{(n)}` in `X`, the averages
+of the configuration are those of `F`, and the box and the label in `X` are real at `F` with the
+constant `2a_⋆` (`IsRealLabelAt`). -/
+theorem HasSupportMovedMinimiser.exists_isRealLabelAt_of_isLayerPairRep
+    (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) (hL28 : 28 ≤ L)
+    (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
+    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) (hc₁₀' : 0 < c₁₀') (hc₁₄ : 0 < c₁₄)
+    (hC₂₄ : 1 ≤ C₂₄) (hbox : K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄)
+    (hQ : K.TwoMinimisersComparison hr hG eMc Kd' Q) :
+    ∃ Kc Cτ c₀ δ : ℝ, 1 ≤ Kc ∧ 1 ≤ Cτ ∧ 0 < c₀ ∧ 0 < δ ∧ ∀ a : ℝ, 0 < a → 2 * a ≤ c₀ →
+      ∃ c₁₀'' c : ℝ, 0 < c₁₀'' ∧ c₁₀'' ≤ c₁₀ ∧ c₁₀'' ≤ c₁₀' ∧ 0 < c ∧
+      ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G},
+      𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
+      ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+        {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
+        {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳}, P.aStar = a →
+      ∀ {ε rc α τ : ℝ},
+      IsWilsonMoveSmall C n P.toOperationParams c₁₀'' c Kc C₂₄ Cτ ε rc α τ →
+      Label.labelDataSize C P n δ ε ≤ c →
+      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U₀ : GField G C.size}
+        {U : SupportField G Y}, SupportField.restrict Y U₀ = U →
+      ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+        {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G}
+        {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG},
+      h𝒳.IsLabelCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε
+        (Data.averages 𝔫.cubeTest.hr U₀ n) →
+      (h𝒳 X hX).IsRealFields hL 𝔫 ε (Data.averages 𝔫.cubeTest.hr U₀ n) (f X).old (f X).box
+        (𝒵.label X).coord →
+      ∀ {βd Br : ℝ} {bd : LayerBounds} {q : PairOn N Y} {A' : Form1 N C.size}
+        {E : SecondEntryForms N C.size},
+      IsLayerPairRep C G βd Br (h𝒳.chainNewSeq hL).Ω n bd q U A' E →
+      (∀ m ≤ n, bd.plaq m ≤ α) → (∀ m ≤ n, bd.form m ≤ τ) →
+      ∀ {F : GField G C.size}, q.toConfig = F.toConfig →
+      (∀ i hi, ∀ b ∈ (h𝒳.chainNewSeq hL).layerBonds i hi,
+        b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0) →
+          C.complexAverages F.toConfig i b.1 b.2 = Data.averages 𝔫.cubeTest.hr F i b.1 b.2) ∧
+      (∀ b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X),
+        C.complexAverages F.toConfig n b.1 b.2 = Data.averages 𝔫.cubeTest.hr F n b.1 b.2) ∧
+      ∃ (V' : GField G (C.cellNum n)) (W : Data G C.toScales),
+        (∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+          (ℓ.treatedBox P.toOperationParams X),
+            V' b.1 b.2 = Data.averages 𝔫.cubeTest.hr F n b.1 b.2) ∧
+        h𝒳.IsRealLabelAt hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) hX 𝒵 f F.toConfig (2 * a) V' W := by
+  obtain ⟨Kc, Cτ, c₀, δ, hKc, hCτ, hc₀, hδ, H⟩ :=
+    hS.exists_isRealLabelStagesAt_of_isLayerPairRep hK hL28 hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
+  refine ⟨Kc, Cτ, c₀, δ, hKc, hCτ, hc₀, hδ, fun a ha hac ↦ ?_⟩
+  obtain ⟨c₁₀'', c, h₁, h₂, h₃, hc, H⟩ := H a ha hac
+  refine ⟨c₁₀'', c, h₁, h₂, h₃, hc, ?_⟩
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc α τ hsm hsize Y hY U₀ U hU R f 𝒵 h𝒵 hF βd Br bd q A' E
+    hq hbα hbτ F hqF
+  obtain ⟨hY', hX', V', W, hV', hW⟩ := H h𝔫 h𝔱 hPa hsm hsize hY hU h𝒵 hF hq hbα hbτ hqF
+  exact ⟨hY', hX', V', W, hV', hW.toIsRealLabelAt⟩
 
 /-- **The hypotheses of `lem:wilson-tail` at a real pair, for regular data of `c₁`** (Core,
 `lem:component-hypotheses`(ii)): there are `K_⋄, C_τ ≥ 1` and `c₀, δ > 0`, and for every
