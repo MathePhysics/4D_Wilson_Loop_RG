@@ -718,6 +718,13 @@ theorem coreAttachments : True := by
   have _ := @Cubes.card_le_mul_boxCount
   have _ := @Cubes.IsTouchConn.isSmall_of_boxCount_le_two
   have _ := @Cubes.IsSmall.boxCount_le
+  -- Geometry and box counts after a step (Core lem:component-sizes(iii)).
+  have _ := @CubeGrid.componentStep_empty
+  have _ := @Cubes.IsTouchConn.componentStep
+  have _ := @CubeGrid.exists_dist_le_of_mem_componentStep
+  have _ := @CubeGrid.isSmall_componentStep
+  have _ := @CubeGrid.boxCount_componentStep_le
+  have _ := @CubeSystem.four_mul_boxCount_componentStep_le_of_ordinary
   have _ := @AdmissibleConstants.eventually_isDepthStart_depthStart
   have _ := @AdmissibleConstants.eventually_depthStart_le
   have _ := @AdmissibleConstants.depthLogCoeff_pos
