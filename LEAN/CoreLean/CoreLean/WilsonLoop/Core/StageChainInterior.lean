@@ -131,7 +131,7 @@ theorem continuous_stageOutEquiv_symm : Continuous (hX.stageOutEquiv 𝔫 hm).sy
   open MeasurableEquiv in
   exact continuous_trans_symm (continuous_piFinsetMap_symm _ _ _)
     (continuous_trans_symm (continuous_piFinsetMap_symm _ _ _)
-      (continuous_trans_symm (continuous_symm_symm (continuous_piFinsetMap _ _ _))
+      (continuous_trans_symm (by exact continuous_piFinsetMap (fun _ ↦ G.carrier) _ _)
         (continuous_finsetPiCongr_symm _)))
 
 /-! ### A stage with room -/
@@ -288,8 +288,8 @@ namespace MinimiserConstants
 
 open Label Label.IsSmallOld
 
-variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
-  {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {c : ℝ} {eMc : ℕ}
+variable {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier] [NeZero N] {r : ℝ}
+  {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {c : ℝ} {eMc : ℕ}
   {C : CubeSystem} {𝔫 : StageNumbers C G} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {X : Finset (C.pi n ℓ.ord_le).Idx} {m : ℕ}
 
@@ -297,6 +297,13 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : �
 (Core, `lem:stage-coordinates`, `def:preparatory-tests`; the openness of `𝒲 = {φ_m ≠ 0}` where
 `φ_m` holds with room): if the stage `j = h + m` holds with room at the data `V` and the variables
 `p = (W, B)`, then at all data and variables near `(V, p)`, `W ∈ 𝒲` and `g_j ‖B‖_∞ ≤ a_8`.
+
+The thresholds `ε_i`, `i ≤ n`, do not vanish (`hε`; the Core has `ε_j > 0` throughout).  Without
+this the statement is false: with `ε_i = 0` the cascade tests `f_□ = sup dev(U) / ε_i ∈ {0, ∞}`,
+and `χ^{(m+1)}_X ≠ 0` becomes the closed condition that the minimiser is flat on the tested
+plaquettes, which holds at trivial data but fails at data perturbed nearby.  `G` is connected
+(Core, `G` compact connected; the continuity of the minimiser,
+`IsMinimalOrbit.exists_continuousOn_axialMinimiser`, uses it).
 
 The expected proof: the ball condition is open in its strict form; the regularity of the data
 reads finitely many plaquettes of the data and of their averages, continuous in the data near
@@ -313,14 +320,15 @@ theorem IsStageNumbers.eventually_mem_stageCoordinateDomain
         G.carrier) ×
       ((ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).starBonds →
         LieSpace 𝔫.cubeTest.hG)}
-    (h : hX.StageRoom hL 𝔫 hm V p) :
+    (hε : ∀ i ≤ n, 𝔫.ε i ≠ 0) (h : hX.StageRoom hL 𝔫 hm V p) :
     ∀ᶠ q in 𝓝 (V, p), q.2 ∈ hX.stageCoordinateDomain hL 𝔫 m hm q.1 := by
   sorry
 
 /-- **The map of a stage is continuous at a stage with room** (Core, `lem:stage-coordinates`(i)
 and its proof, `thm:fluctuation-coordinates`): `(V, W, B) ↦ Ψ(W, g_j B)`, the coordinates `Ψ`
 about the reference field `V^ref_W`, is continuous at data and variables at which the stage holds
-with room.
+with room.  `G` is connected (Core, `G` compact connected), as the continuity of the minimiser
+which the proof uses asks.
 
 The expected proof: the reference field `V^ref_W = M^j(U^{(m+1)}_{n,X})` is continuous in the data
 regular with `2 a_⋆` (the Core, proof of `lem:stage-coordinates`(i): the minimiser in the axial
@@ -346,13 +354,14 @@ theorem IsStageNumbers.continuousAt_stageMap
 chain of the stages** (Core, `lem:stage-coordinates`): at each stage the domain of the step is a
 neighbourhood of the image of the point (`IsStageNumbers.eventually_mem_stageCoordinateDomain`)
 and the step is continuous there (`IsStageNumbers.continuousAt_stageMap`), so that the point is
-an interior point of the domain of the chain (`Function.mem_interior_chainDomain`). -/
+an interior point of the domain of the chain (`Function.mem_interior_chainDomain`).  The
+thresholds `ε_i`, `i ≤ n`, do not vanish (`hε`), as the first input asks. -/
 theorem IsStageNumbers.mem_interior_stageChainDomain
     (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n) (hc : K.IsStageConstant hr hG c)
     (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (V₀ : Data G C.toScales)
     {x : ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG
       (P.oldOrder n + (n - P.oldOrder n))}
-    (h : hX.IsStageChainRoom hL 𝔫 V₀ x) :
+    (hε : ∀ i ≤ n, 𝔫.ε i ≠ 0) (h : hX.IsStageChainRoom hL 𝔫 V₀ x) :
     x ∈ interior (hX.stageChainDomain hL 𝔫 V₀) := by
   have hlt : ∀ k ∈ Finset.Ico 0 (n - P.oldOrder n), P.oldOrder n + k < n := fun k hk ↦ by
     have := (Finset.mem_Ico.1 hk).2; omega
@@ -360,9 +369,9 @@ theorem IsStageNumbers.mem_interior_stageChainDomain
       𝔫.cubeTest.hG (P.oldOrder n + m)) (hX.stageChain_self hL 𝔫 V₀)
     (fun m hm ↦ hX.stageChain_of_lt hL 𝔫 V₀ hm)
     (fun k hk ↦ stageStepSet_mem_nhds
-      (hN.eventually_mem_stageCoordinateDomain hc hX hL (hlt k hk) (h k (hlt k hk))))
+      (hN.eventually_mem_stageCoordinateDomain hc hX hL (hlt k hk) hε (h k (hlt k hk))))
     fun k hk ↦ continuousAt_stageStep
-      (hN.eventually_mem_stageCoordinateDomain hc hX hL (hlt k hk) (h k (hlt k hk)))
+      (hN.eventually_mem_stageCoordinateDomain hc hX hL (hlt k hk) hε (h k (hlt k hk)))
       (hN.continuousAt_stageMap hc hX hL (hlt k hk) (h k (hlt k hk)))
 
 end MinimiserConstants

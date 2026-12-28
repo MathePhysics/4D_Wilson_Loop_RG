@@ -350,7 +350,8 @@ Tentative: the clause `mass_ne_zero` which this serves is not stated in the Core
 (`Core/ComponentIntegral.lean`, implementation notes); the reduction to interior points and to the
 test function of `X` (in place of that of the new label,
 `exists_measure_stageChainDomain_ne_zero_historyDensity`) is ours. -/
-theorem exists_nonempty_interior_stageChainDomain_historyDensity (hR : S.IsRunData 𝔇)
+theorem exists_nonempty_interior_stageChainDomain_historyDensity [ConnectedSpace G.carrier]
+    (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
@@ -412,7 +413,9 @@ theorem exists_nonempty_interior_stageChainDomain_historyDensity (hR : S.IsRunDa
   -- a point at which every stage holds with room is an interior point of the domain
   exact preimage_interior_subset_interior_preimage
     ((hXo.continuous_stageSlabEquiv_symm _ hℓ).comp (Continuous.prodMk_right _))
-    (hN.mem_interior_stageChainDomain hc hXo 𝔇.hL _ ho)
+    (hN.mem_interior_stageChainDomain hc hXo 𝔇.hL _
+      (fun j _ ↦ (hR.ε_eq j).trans_ne (ENNReal.ofReal_pos.2
+        (S.couplingThreshold_ref_pos PC.A₀_pos PC.p₀ j)).ne') ho)
 
 /-- **The coordinates of the stages reach the domain of their composite on a set of positive
 measure where the new test function does not vanish** (`def:density`(iv), `lem:stage-coordinates`;
@@ -438,7 +441,8 @@ have interior points are not null, and these sections have positive measure
 
 Tentative: the clause `mass_ne_zero` is not stated in the Core (`Core/ComponentIntegral.lean`,
 implementation notes). -/
-theorem exists_measure_stageChainDomain_ne_zero_historyDensity (hR : S.IsRunData 𝔇)
+theorem exists_measure_stageChainDomain_ne_zero_historyDensity [ConnectedSpace G.carrier]
+    (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
@@ -535,7 +539,8 @@ iff the coordinates reaching the domain have positive measure
 `exists_isStageChainRoom_historyDensity` and the two analytic inputs of
 `MinimiserConstants.IsStageNumbers.mem_interior_stageChainDomain`.  Tentative: the clause is not
 stated in the Core (`Core/ComponentIntegral.lean`, implementation notes). -/
-theorem mass_ne_zero_componentIntegral_historyDensity (hR : S.IsRunData 𝔇)
+theorem mass_ne_zero_componentIntegral_historyDensity [ConnectedSpace G.carrier]
+    (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
@@ -676,7 +681,8 @@ the bound `ROperationData.lintegral_relicDensity_relicBlock_le_one` on which the
 rest (`exists_haarBlock_isRestFiniteOn_historyDensity`) is proved.  Tentative: the clause
 `mass_ne_zero` of `IsConstruction` is not stated in the Core (`Core/ComponentIntegral.lean`,
 implementation notes). -/
-theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData 𝔇)
+theorem exists_isConstruction_rOperationData_historyDensity [ConnectedSpace G.carrier]
+    (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
@@ -724,7 +730,8 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
 
 /-- **No term of the densities of a history is dropped** by the operation (Core,
 `thm:r-operation`(i); `RunData.next`, `RunData.HasROperationData`). -/
-theorem hasROperationData_historyDensity (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
+theorem hasROperationData_historyDensity [ConnectedSpace G.carrier]
+    (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇) {n : ℕ}
     (hn : n + 1 ≤ S.k) (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
     𝔇.HasROperationData (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
