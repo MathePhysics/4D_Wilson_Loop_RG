@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differen
 public import Mathlib.Analysis.Calculus.Deriv.Linear
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 
-@[expose] public section
-
 /-!
 # Taylor's formula with the remainder in integral form, for maps between normed spaces
 
@@ -42,6 +40,10 @@ for `NormedSpace.complexToReal`); no real structure is needed on `E`.
 * `quadraticRemainderForm_zero_right`, `quadraticRemainderForm_apply_comm`,
   `norm_quadraticRemainderForm_le`: `𝒬_f(x, 0) = 0`, the symmetry, and the bound by a Lipschitz
   constant of `D² f` at `x` along the segment, `‖𝒬_f(x, h)‖ ≤ C / 3`.
+* `norm_taylor_remainder_two_le`: the bound of the remainder of order three by the third
+  derivative along the segment, `‖f (x + h) - T₂ f‖ ≤ C ‖h‖³ / 6` when `‖D³ f‖ ≤ C`.
+* `norm_sub_taylor_two_le_of_isBigO`: for `f = O(‖y - x‖²)` at `x`, the Taylor polynomial is
+  `½ D² f(x)(h, h)`, and `‖f (x + h) - ½ D² f(x)(h, h)‖ ≤ C ‖h‖³ / 6`.
 
 ## Implementation notes
 
@@ -64,6 +66,8 @@ within `[0, 1]`. A Mathlib candidate, for `Mathlib/Analysis/Calculus/Taylor.lean
 
 * BALABAN_CORE.tex, lem:remainder-local, proof of (iii).
 -/
+
+@[expose] public section
 
 open Set intervalIntegral
 
@@ -269,5 +273,55 @@ theorem norm_quadraticRemainderForm_le {C : ℝ}
     ((by fun_prop : Continuous fun t : ℝ ↦ 2 * (1 - t) * (C * t)).intervalIntegrable 0 1)
   rw [norm_smul, Real.norm_of_nonneg (by linarith [ht.2])]
   exact mul_le_mul_of_nonneg_left (hC t (Ioc_subset_Icc_self ht)) (by linarith [ht.2])
+
+/-- **The remainder of order three is bounded by the third derivative**: for `f` of class `C³` at
+the points of the segment `x + [0, 1] h`, with `‖D³ f‖ ≤ C` there,
+`‖f (x + h) - T₂ f‖ ≤ C ‖h‖³ / 6`, with the Taylor polynomial
+`T₂ f = f x + D f(x) h + ½ D² f(x)(h, h)`.  By the mean value inequality the second derivative is
+Lipschitz along the segment, `‖D² f(x + t h) - D² f(x)‖ ≤ C ‖h‖ t`, and
+`‖𝒬_f(x, h)‖ ≤ C ‖h‖ / 3` (`norm_quadraticRemainderForm_le`). -/
+theorem norm_taylor_remainder_two_le [CompleteSpace F] {C : ℝ}
+    (hf : ∀ t ∈ Icc (0 : ℝ) 1, ContDiffAt 𝕜 3 f (x + (t : 𝕜) • h))
+    (hC : ∀ t ∈ Icc (0 : ℝ) 1, ‖iteratedFDeriv 𝕜 3 f (x + (t : 𝕜) • h)‖ ≤ C) :
+    ‖f (x + h) - f x - fderiv 𝕜 f x h - (2 : ℝ)⁻¹ • fderiv 𝕜 (fderiv 𝕜 f) x h h‖ ≤
+      C / 6 * ‖h‖ ^ 3 := by
+  set φ := fderiv 𝕜 (fderiv 𝕜 f)
+  -- the second derivative is `C ‖h‖`-Lipschitz along the segment
+  have hd : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt (fun s : ℝ ↦ φ (x + (s : 𝕜) • h))
+      (fderiv 𝕜 φ (x + (t : 𝕜) • h) h) (Icc 0 1) t := fun t ht ↦
+    ((((hf t ht).fderiv_right (m := 2) le_rfl).fderiv_right (m := 1) (by norm_num))
+      |>.differentiableAt one_ne_zero |>.hasFDerivAt.hasDerivAt_comp_real_line).hasDerivWithinAt
+  have hlip : ∀ t ∈ Icc (0 : ℝ) 1, ‖φ (x + (t : 𝕜) • h) - φ x‖ ≤ C * ‖h‖ * t := by
+    intro t ht
+    have := norm_image_sub_le_of_norm_deriv_le_segment' (C := C * ‖h‖) hd (fun s hs ↦ ?_) t ht
+    · simpa using this
+    calc ‖fderiv 𝕜 φ (x + (s : 𝕜) • h) h‖ ≤ ‖fderiv 𝕜 φ (x + (s : 𝕜) • h)‖ * ‖h‖ :=
+          ContinuousLinearMap.le_opNorm _ _
+      _ ≤ C * ‖h‖ := by
+          rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv, norm_iteratedFDeriv_fderiv]
+          exact mul_le_mul_of_nonneg_right (hC s (Ico_subset_Icc_self hs)) (norm_nonneg _)
+  have hQ := norm_quadraticRemainderForm_le hlip
+  rw [taylor_remainder_two_eq_quadraticRemainderForm fun t ht ↦ (hf t ht).of_le (by norm_num),
+    norm_smul, norm_inv, Real.norm_two]
+  calc 2⁻¹ * ‖quadraticRemainderForm 𝕜 f x h h h‖
+      ≤ 2⁻¹ * (‖quadraticRemainderForm 𝕜 f x h‖ * ‖h‖ * ‖h‖) := by
+        gcongr
+        exact ContinuousLinearMap.le_opNorm₂ _ _ _
+    _ ≤ 2⁻¹ * (C * ‖h‖ / 3 * ‖h‖ * ‖h‖) := by gcongr
+    _ = C / 6 * ‖h‖ ^ 3 := by ring
+
+/-- **The remainder of order three of a map vanishing to the second order**: if
+`f(y) = O(‖y - x‖²)` at `x`, then `f x = 0` and `D f(x) = 0`, so that the Taylor polynomial of
+order `2` at `x` is `½ D² f(x)(h, h)`; for `f` of class `C³` at the points of the segment
+`x + [0, 1] h`, with `‖D³ f‖ ≤ C` there, `‖f (x + h) - ½ D² f(x)(h, h)‖ ≤ C ‖h‖³ / 6`
+(`norm_taylor_remainder_two_le`). -/
+theorem norm_sub_taylor_two_le_of_isBigO [CompleteSpace F] {C : ℝ}
+    (h₂ : f =O[nhds x] fun y ↦ ‖y - x‖ ^ 2)
+    (hf : ∀ t ∈ Icc (0 : ℝ) 1, ContDiffAt 𝕜 3 f (x + (t : 𝕜) • h))
+    (hC : ∀ t ∈ Icc (0 : ℝ) 1, ‖iteratedFDeriv 𝕜 3 f (x + (t : 𝕜) • h)‖ ≤ C) :
+    ‖f (x + h) - (2 : ℝ)⁻¹ • fderiv 𝕜 (fderiv 𝕜 f) x h h‖ ≤ C / 6 * ‖h‖ ^ 3 := by
+  have := norm_taylor_remainder_two_le hf hC
+  rwa [h₂.eq_zero_of_norm_pow two_ne_zero, (h₂.hasFDerivAt one_lt_two).fderiv,
+    zero_apply, sub_zero, sub_zero] at this
 
 end QuadraticRemainderForm
