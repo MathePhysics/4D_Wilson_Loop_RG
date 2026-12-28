@@ -27,8 +27,12 @@ are distributed over its groups.
 * `TermConstituent.IsGroupFamily Inc R V 𝔉`: `𝔉` is a finite set of pairwise disjoint and pairwise
   compatible groups of the step `k + 1`, each merge connected, of pairwise admissible constituents,
   and valid.
+* `TermConstituent.IsGroupLocal Inc R V`: the condition `V` on the terms is local to their groups;
+  `TermConstituent.IsGroupLocal.and`, `TermConstituent.isGroupLocal_forall_mem`: conjunctions, and
+  conditions on every constituent.
 * `TermConstituent.IsLocalValidity Inc R V`: the validity `V` of the terms is local to their
-  groups and gives valid carriers.
+  groups and gives valid carriers; `TermConstituent.IsLocalValidity.and`: strengthened by a
+  condition local to the groups.
 * `TermConstituent.groupFamilyEquiv`: the bijection `t ↦ 𝔉` from the valid terms onto these sets.
 * `TermConstituent.IsValidTerm Inc s`: the validity of a term between its constituents (valid
   carriers, nonempty marked polymers, `T ⊆ 𝔐`, `s(𝒞) ≥ 2`).
@@ -77,7 +81,14 @@ variable (Inc R : TermGroup C γ hk → TermGroup C γ hk → Prop)
 `𝔉` of `eq:regrouped`), each given with its constituents: every group is merge connected for the
 rule of `def:groups-of-step` (one group of itself), its constituents are pairwise admissible in one
 term, and it is valid (`V`); two groups are disjoint and compatible in [WL]'s sense
-(`GroupsCompatible`). -/
+(`GroupsCompatible`).
+
+Disjointness is not among [WL]'s clauses.  For groups with valid carriers and an irreflexive `R` it
+follows from them: a marked polymer common to two groups, being nonempty, has its domain
+incompatible with itself; a common member is not related to itself by `R`; and a common occurrence
+vertex is incompatible with a member of its own group, which the clause on the old occurrences
+excludes.  For an arbitrary `R` it does not follow, and it is what makes `t ↦ 𝔉` injective, so it
+is stated. -/
 structure IsGroupFamily (𝔉 : Finset (Finset (TermConstituent γ hk hk'))) : Prop where
   /-- Every group is one group of itself. -/
   isMergeConnected : ∀ A ∈ 𝔉, A.IsMergeConnected (mergeData (hk' := hk') Inc).merging
@@ -114,17 +125,48 @@ theorem isCompatibleMergeFamily_and_iff_isGroupFamily
 variable [DecidableEq (TermConstituent γ hk hk')]
 
 variable (Inc R V) in
-/-- **A validity of the terms local to their groups** ([WL] `prop:regrouping`): the union of a
-family of compatible merge classes of the constituents is valid iff each class is (the conditions
-of validity which are not pairwise, `T ⊆ 𝔐` for a link and the counts `s(𝒞)`, concern
-constituents which the ties keep in one group), and a valid group carries its links, vacuum
-occurrences and old occurrences validly. -/
+/-- **A condition on the terms local to their groups** ([WL] `prop:regrouping`): the union of a
+family of compatible merge classes of the constituents satisfies `V` iff each class does.  The
+conditions of validity which are not pairwise (`T ⊆ 𝔐` for a link, the counts `s(𝒞)`, the touched
+members of a marked polymer) are of this kind, because they concern constituents which the ties
+keep in one group. -/
+def IsGroupLocal : Prop :=
+  ∀ 𝔉, Finset.IsCompatibleMergeFamily (mergeData (hk' := hk') Inc).merging (Admissible R) 𝔉 →
+    (V (𝔉.sup id) ↔ ∀ A ∈ 𝔉, V A)
+
+/-- **A conjunction of conditions local to the groups is local to the groups.** -/
+theorem IsGroupLocal.and {W : Finset (TermConstituent γ hk hk') → Prop}
+    (hV : IsGroupLocal Inc R V) (hW : IsGroupLocal Inc R W) :
+    IsGroupLocal Inc R fun s ↦ V s ∧ W s := fun 𝔉 h𝔉 ↦ by
+  simp only [hV 𝔉 h𝔉, hW 𝔉 h𝔉, ← forall₂_and]
+
+/-- **A condition on every constituent is local to the groups**, and to any family. -/
+theorem isGroupLocal_forall_mem (P : TermConstituent γ hk hk' → Prop) :
+    IsGroupLocal Inc R fun s ↦ ∀ a ∈ s, P a := fun 𝔉 _ ↦ by
+  simp only [mem_sup, id]
+  exact ⟨fun h A hA a ha ↦ h a ⟨A, hA, ha⟩, fun h a ⟨A, hA, ha⟩ ↦ h A hA a ha⟩
+
+variable (Inc R V) in
+/-- **A validity of the terms local to their groups** ([WL] `prop:regrouping`): it is local to the
+groups (`IsGroupLocal`), and a valid group carries its links, vacuum occurrences and old
+occurrences validly. -/
 structure IsLocalValidity : Prop where
   /-- A union of compatible merge classes is valid iff each class is. -/
-  sup_iff : ∀ 𝔉, Finset.IsCompatibleMergeFamily (mergeData (hk' := hk') Inc).merging
-    (Admissible R) 𝔉 → (V (𝔉.sup id) ↔ ∀ A ∈ 𝔉, V A)
+  isGroupLocal : IsGroupLocal Inc R V
   /-- A valid group has valid carriers. -/
   carriersValid : ∀ A, V A → CarriersValid Inc (A : Set (TermConstituent γ hk hk'))
+
+/-- **A local validity strengthened by a condition local to the groups** is a local validity. -/
+theorem IsLocalValidity.and {W : Finset (TermConstituent γ hk hk') → Prop}
+    (hV : IsLocalValidity Inc R V) (hW : IsGroupLocal Inc R W) :
+    IsLocalValidity Inc R fun s ↦ V s ∧ W s :=
+  ⟨hV.isGroupLocal.and hW, fun A h ↦ hV.carriersValid A h.1⟩
+
+/-- **A local validity is one under every equivalent form.** -/
+theorem IsLocalValidity.congr {W : Finset (TermConstituent γ hk hk') → Prop}
+    (hV : IsLocalValidity Inc R V) (h : ∀ s, V s ↔ W s) : IsLocalValidity Inc R W := by
+  obtain rfl : V = W := funext fun s ↦ propext (h s)
+  exact hV
 
 /-- **The bijection `t ↦ 𝔉` of [WL] `prop:regrouping`**: for a validity of the terms local to their
 groups, a valid term (a pairwise admissible valid finite set of constituents) goes to the set of
@@ -133,7 +175,7 @@ union of their constituents. -/
 noncomputable def groupFamilyEquiv (hV : IsLocalValidity Inc R V) :
     {s : Finset (TermConstituent γ hk hk') // (s : Set _).Pairwise (Admissible R) ∧ V s} ≃
       {𝔉 : Finset (Finset (TermConstituent γ hk hk')) // IsGroupFamily Inc R V 𝔉} :=
-  (Finset.compatibleMergeClassesEquivOfLocal _ _ V hV.sup_iff).trans <|
+  (Finset.compatibleMergeClassesEquivOfLocal _ _ V hV.isGroupLocal).trans <|
     Equiv.subtypeEquivRight fun _ ↦ isCompatibleMergeFamily_and_iff_isGroupFamily hV.carriersValid
 
 variable {hV : IsLocalValidity Inc R V}
@@ -182,12 +224,14 @@ theorem summable_iff_isGroupFamily
 
 variable {K : Type*} [CommSemiring K] [TopologicalSpace K]
 
-/-- **The regrouping of [WL] `eq:regrouped`, with the factors distributed over the groups**: if the
-factor `f` of the union of a set of pairwise compatible groups is the product of the factors of
-the groups (the numerical factors of a term: `u_λ`, `v_𝒞`, `φ_k(Γ)`, the weights of the choices),
-the sum over the valid terms of `f t · h t` is the sum over the sets `𝔉` of pairwise compatible
-groups of `∏_{𝒢 ∈ 𝔉} f 𝒢 · h (⋃ 𝔉)`.  The factor `h` is arbitrary: the part of a term which is
-not a product over its groups (the word of its insertions). -/
+/-- **The rearrangement behind [WL] `eq:regrouped`, with the factors distributed over the groups**:
+if the factor `f` of the union of a set of pairwise compatible groups is the product of the factors
+of the groups (the numerical factors of a term: `u_λ`, `v_𝒞`, `φ_k(Γ)`, the weights of the
+choices), the sum over the valid terms of `f t · h t` is the sum over the sets `𝔉` of pairwise
+compatible groups of `∏_{𝒢 ∈ 𝔉} f 𝒢 · h (⋃ 𝔉)`.  The factor `h` is arbitrary: the part of a term
+which is not a product over its groups (the word of its insertions).  This is the reindexing in the
+proof of `prop:regrouping`; that `h (⋃ 𝔉)` is the word `w_{k+1}(𝔉)` of the insertions `Y_𝒢` of the
+groups is the remaining step of `eq:regrouped`. -/
 theorem tsum_mul_eq_tsum_isGroupFamily
     (hV : IsLocalValidity Inc R V) (f h : Finset (TermConstituent γ hk hk') → K)
     (hf : ∀ 𝔉, IsGroupFamily Inc R V 𝔉 → f (𝔉.sup id) = ∏ A ∈ 𝔉, f A) :
@@ -224,9 +268,14 @@ occurrence is incompatible with its carrier), its marked polymers are nonempty
 nonempty subset `T ⊂ 𝔐`"), and a vacuum occurrence is incompatible with at least two of them
 (`s(𝒞) ≥ 2`, `eq:vacuum-occurrences`).
 
-The conditions on a single marked polymer which concern its groups and components (`𝔊(M) ≠ ∅`,
-the components linked and in `M`, the touched members) are not included: they are local to every
-constituent, and their statement needs the marked polymers of `prop:marked-polymers`. -/
+The conditions of `prop:marked-polymers` and `lem:word-expansion` which concern the groups and
+components of the marked polymers (`𝔊(M) ≠ ∅`, the components in `M` and linked, `𝔅(M)` the
+members which the components touch, the components active, the sets `𝔊(M)` a partition of the
+groups) are not included.  Several of them are relational: the touched members and the activity
+refer to the members of the term, and the groups of `lem:word-expansion` are linked through common
+touched members, possibly across marked polymers.  They are local to the groups only through the
+tie (i) and the compatibility of the marked polymers, which is proved with them
+(`TermConstituent.IsTerm`, `TermConstituent.isLocalValidity_isTerm`). -/
 structure IsValidTerm (s : Finset (TermConstituent γ hk hk')) : Prop where
   /-- The carriers are valid. -/
   carriersValid : CarriersValid Inc (s : Set (TermConstituent γ hk hk'))
@@ -280,7 +329,7 @@ theorem IsValidTerm.sup {𝔉 : Finset (Finset (TermConstituent γ hk hk'))}
 of a vacuum occurrence, and with it the marked polymer which carries it, is the same in `t` as in
 its group"), so that `t ↦ 𝔉` restricts to the valid terms (`groupFamilyEquiv`). -/
 theorem isLocalValidity_isValidTerm : IsLocalValidity Inc R (IsValidTerm Inc) where
-  sup_iff _ h𝔉 := ⟨fun h _ hA ↦ h.of_mem h𝔉.isMergeFamily hA, IsValidTerm.sup⟩
+  isGroupLocal _ h𝔉 := ⟨fun h _ hA ↦ h.of_mem h𝔉.isMergeFamily hA, IsValidTerm.sup⟩
   carriersValid _ h := h.carriersValid
 
 end TermConstituent
