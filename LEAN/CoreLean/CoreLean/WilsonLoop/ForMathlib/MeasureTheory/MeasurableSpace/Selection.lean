@@ -8,8 +8,6 @@ public import Mathlib.MeasureTheory.MeasurableSpace.Constructions
 `exists_measurable_index_of_iUnion` chooses an index of a set containing the point and takes
 a prescribed value outside the union. The proof applies `measurable_find` to an enumeration.
 Stating measurability in terms of fibres avoids choosing a measurable space on the index type.
-
-In [FV] §4 (`sec:flux`, fv:276) the sets are indexed by the possible magnetic flux labels.
 -/
 
 @[expose] public section

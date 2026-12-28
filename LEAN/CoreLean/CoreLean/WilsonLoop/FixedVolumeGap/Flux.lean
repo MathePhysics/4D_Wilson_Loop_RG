@@ -121,6 +121,14 @@ variable {N : ℕ} {G : GaugeGroup N} (c : G.UniversalCover) {d : ℕ} {n : Fin 
 def IsLift (Ũ : TorusField c.cover n) (U : TorusField G n) : Prop :=
   ∀ μ x, c.proj (Ũ μ x) = U μ x
 
+/-- The pairs of a field and a lift form a closed set ([FV] `sec:flux`, fv:226).
+Each bond imposes an equality of continuous maps. -/
+theorem isClosed_setOf_isLift :
+    IsClosed {p : TorusField G n × TorusField c.cover n | c.IsLift p.2 p.1} := by
+  simp only [IsLift, Set.ofPred_forall]
+  exact isClosed_iInter fun μ ↦ isClosed_iInter fun x ↦
+    isClosed_eq (c.continuous_proj.comp (by fun_prop)) (by fun_prop)
+
 /-- The plaquettes of a lift lie over the plaquettes of the field. -/
 theorem IsLift.proj_plaq {Ũ : TorusField c.cover n} {U : TorusField G n} (h : c.IsLift Ũ U)
     (μ ν : Fin d) (x : TorusSite n) : c.proj (Ũ.plaq μ ν x) = U.plaq μ ν x := by
@@ -167,12 +175,8 @@ theorem isClosed_setOf_isLift_isFluxCocycle (δ : ℝ) (D : ℕ) (w : TorusCocha
     IsClosed {p : TorusField G n × TorusField c.cover n |
       c.IsLift p.2 p.1 ∧ c.IsFluxCocycle δ D p.1 p.2 w} := by
   refine isClosed_iff_frequently.mpr fun p hp ↦ ?_
-  have hl : c.IsLift p.2 p.1 := by
-    intro μ x
-    have he : IsClosed {q : TorusField G n × TorusField c.cover n |
-        c.proj (q.2 μ x) = q.1 μ x} :=
-      isClosed_eq (c.continuous_proj.comp (by fun_prop)) (by fun_prop)
-    exact isClosed_iff_frequently.mp he p (hp.mono fun q hq ↦ hq.1 μ x)
+  have hl : c.IsLift p.2 p.1 :=
+    isClosed_iff_frequently.mp c.isClosed_setOf_isLift p (hp.mono fun _ hq ↦ hq.1)
   obtain ⟨_, _, hw, _⟩ := hp.exists
   refine ⟨hl, hw, fun μ ν x hμν hx ↦ ?_⟩
   rw [sheet, ← closure_connectedComponentIn_inter]
