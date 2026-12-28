@@ -18,7 +18,8 @@ public import CoreLean.WilsonLoop.Core.ConstructionPairRestrict
 The induction keeps the bounds for every further restriction. A free field can erase
 the second entry, so we retain (E4) for the base separately. At a minimiser the real
 configuration is the gauge field. At a chain the least order determines the bounds.
-The family assertion requires common root data beyond pointwise family membership.
+That the pairs of a family have one real point is `IsConstructionFamily.hasRealPoint`
+(`Core/ConstructionFamilies.lean`).
 
 ## References
 
@@ -373,8 +374,9 @@ same gauge field, least order and kind, and with zero field of the move. In the 
 set it retains the smaller bounds if no order-`j` chain occurs.
 
 The clause of the lemma that all the pairs of a family of `def:evaluation-pairs` have the same real
-point is not stated here: `IsEvaluationFamily` is a condition on the pairs point by point, without a
-common formation. -/
+point is `IsConstructionFamily.hasRealPoint`, and the lemma for a family is
+`IsConstructionFamily.realPoint` (`Core/ConstructionFamilies.lean`): the families
+`IsConstructionFamily` have one formation, with the fixed data of the roots. -/
 theorem realPoint :
     p.IsReal G ∧ IsConstructionPair P D R 𝓚 o κ Ω j X p U 0 ∧
       (HasScaledConditions P Ω R κ j q U 𝔄 → (j : ℕ∞) < o → HasScaledConditions P Ω R κ j p U 0) :=

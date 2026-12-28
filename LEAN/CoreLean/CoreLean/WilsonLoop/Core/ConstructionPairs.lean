@@ -74,8 +74,8 @@ with the factors of that set.
   configuration of the pair continued by `1`; the conditions read its current at the interior bonds
   of `X` only (`current_congr_of_eqOnBondsIn`).
 * The sets are defined pointwise, with the conditions of every stage at the single pair; the
-  families along which the Core imposes them are the subject of a sequel, as
-  `IsEvaluationFamily` is for the sets `𝔈°`.
+  families along which the Core imposes them are `IsConstructionFamily`
+  (`Core/ConstructionFamilies.lean`), as `IsEvaluationFamily` is for the sets `𝔈°`.
 
 ## References
 

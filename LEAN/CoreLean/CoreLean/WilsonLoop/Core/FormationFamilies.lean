@@ -411,6 +411,12 @@ theorem isFormationFamily_const [Finite ι] {p : P} (hp : p ∈ S) :
   have := Fintype.ofFinite ι
   ⟨differentiableOn_const _, fun _ _ _ ↦ hp⟩
 
+/-- A map which agrees with a family on the formation domain is a family. -/
+theorem IsFormationFamily.congr (hφ : IsFormationFamily e S F φ) {ψ : (ι → ℂ) → P}
+    (h : EqOn ψ φ F) : IsFormationFamily e S F ψ :=
+  ⟨hφ.differentiableOn.congr fun _ hz ↦ congrArg e (h hz),
+    fun z hz hzr ↦ h hz ▸ hφ.mem_of_star_eq z hz hzr⟩
+
 /-- A family along a formation with values in a larger set of real points. -/
 theorem IsFormationFamily.mono (hφ : IsFormationFamily e S F φ) {S' : Set P} (h : S ⊆ S') :
     IsFormationFamily e S' F φ :=
