@@ -19,7 +19,8 @@ it is exponentially small in the side of the torus and in the reference length o
 
 ## Main definitions
 
-* `affineForm a x₀ F`: the `1`-form `L^{F̂}` about the site `x₀`, at the spacing `a`.
+* `constCurvatureForm a x₀`: the linear map `F̂ ↦ L^{F̂}` to the `1`-forms, about the site `x₀`, at
+  the spacing `a`.
 * `RegularFamily.cellSum`: the sum
   `∑_{z ∈ T^{(j)} ∩ □} (∑_{X ∋ z, X ⊂ Q} 𝐄(X, (U, J(U)), z) − β A(h_z, U))`.
 * `RegularFamily.cellEnergy`: **the energy `𝔈_□(F̂)`** of Core `eq:cell-energy`, the second
@@ -27,8 +28,7 @@ it is exponentially small in the side of the torus and in the reference length o
 
 ## Main statements
 
-* `affineForm_add`, `affineForm_smul`, `affineForm_zero`: `L^{F̂}` is linear in `F̂`.
-* `affineForm_mem_lie`: it has its values in `𝔤` for `F̂` with values in `𝔤`.
+* `constCurvatureForm_mem_lie`: it has its values in `𝔤` for `F̂` with values in `𝔤`.
 * `RegularFamily.cellEnergy_zero`: `𝔈_□(0) = 0`.
 
 ## Implementation notes
@@ -66,40 +66,39 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-! ### The affine field -/
 
-/-- **The affine field `L^{F̂}_ν(x) = ½ ∑_κ F̂_{κν} (x − x₀)_κ`** about the site `x₀` (Core
-`lem:cell-energy`), on the lattice of spacing `a`; the differences of the coordinates are the
-representatives in `(−n/2, n/2]`. -/
-def affineForm (a : ℝ) (x₀ : Site n) (F : Fin 4 → Fin 4 → Matrix (Fin N) (Fin N) ℂ) : Form1 N n :=
-  fun ν x ↦ (2 : ℂ)⁻¹ • ∑ κ, ((a * ((x κ - x₀ κ).valMinAbs : ℝ) : ℝ) : ℂ) • F κ ν
+/-- **The affine field of constant curvature**, `L^{F̂}_ν(x) = ½ ∑_κ F̂_{κν} (x − x₀)_κ` about the
+site `x₀` (Core `lem:cell-energy`), on the lattice of spacing `a`, as a linear map of `F̂`; the
+differences of the coordinates are the representatives in `(−n/2, n/2]`. -/
+def constCurvatureForm (a : ℝ) (x₀ : Site n) :
+    (Fin 4 → Fin 4 → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ] Form1 N n where
+  toFun F ν x := (2 : ℂ)⁻¹ • ∑ κ, ((a * ((x κ - x₀ κ).valMinAbs : ℝ) : ℝ) : ℂ) • F κ ν
+  map_add' F F' := by
+    funext ν x
+    simp [sum_add_distrib]
+  map_smul' t F := by
+    funext ν x
+    simp only [Pi.smul_apply, smul_sum, RingHom.id_apply]
+    exact sum_congr rfl fun κ _ ↦ by simp only [smul_smul]; congr 1; ring
 
-variable (a : ℝ) (x₀ : Site n) (F F' : Fin 4 → Fin 4 → Matrix (Fin N) (Fin N) ℂ)
+variable (a : ℝ) (x₀ : Site n) (F : Fin 4 → Fin 4 → Matrix (Fin N) (Fin N) ℂ)
 
-@[simp]
-theorem affineForm_zero : affineForm a x₀ (0 : Fin 4 → Fin 4 → Matrix (Fin N) (Fin N) ℂ) = 0 := by
-  funext ν x
-  simp [affineForm]
-
-theorem affineForm_add : affineForm a x₀ (F + F') = affineForm a x₀ F + affineForm a x₀ F' := by
-  funext ν x
-  simp [affineForm, sum_add_distrib]
-
-theorem affineForm_smul (t : ℂ) : affineForm a x₀ (t • F) = t • affineForm a x₀ F := by
-  funext ν x
-  simp only [affineForm, Pi.smul_apply, smul_sum]
-  exact sum_congr rfl fun κ _ ↦ by simp only [smul_smul]; congr 1; ring
+theorem constCurvatureForm_apply (ν : Fin 4) (x : Site n) :
+    constCurvatureForm a x₀ F ν x =
+      (2 : ℂ)⁻¹ • ∑ κ, ((a * ((x κ - x₀ κ).valMinAbs : ℝ) : ℝ) : ℂ) • F κ ν :=
+  rfl
 
 /-- The affine field vanishes at its centre. -/
 @[simp]
-theorem affineForm_self (ν : Fin 4) : affineForm a x₀ F ν x₀ = 0 := by
-  simp [affineForm]
+theorem constCurvatureForm_self (ν : Fin 4) : constCurvatureForm a x₀ F ν x₀ = 0 := by
+  simp [constCurvatureForm_apply]
 
 variable {a x₀ F} in
 /-- The affine field of a family of elements of `𝔤` has its values in `𝔤`. -/
-theorem affineForm_mem_lie {G : GaugeGroup N} (hG : G.LieInput) (hF : ∀ κ ν, F κ ν ∈ G.lie)
-    (ν : Fin 4) (x : Site n) : affineForm a x₀ F ν x ∈ G.lie := by
+theorem constCurvatureForm_mem_lie {G : GaugeGroup N} (hG : G.LieInput) (hF : ∀ κ ν, F κ ν ∈ G.lie)
+    (ν : Fin 4) (x : Site n) : constCurvatureForm a x₀ F ν x ∈ G.lie := by
   have h := G.smul_mem_lie ((G.lieSubmodule hG).sum_mem fun κ (_ : κ ∈ univ) ↦
     G.smul_mem_lie (hF κ ν) (a * ((x κ - x₀ κ).valMinAbs : ℝ))) 2⁻¹
-  simpa [affineForm] using h
+  simpa [constCurvatureForm_apply] using h
 
 /-! ### The sum of a cell -/
 
@@ -124,7 +123,7 @@ configuration `e^{i a s L^{F̂}}`, `L^{F̂}` the affine field about `x₀`. -/
 def cellEnergy (S : Finset (Site n)) (x₀ : Site n)
     (F : Fin 4 → Fin 4 → Matrix (Fin N) (Fin N) ℂ) : ℂ :=
   iteratedDeriv 2 (fun s : ℝ ↦
-    E.cellSum a hG β Q S (expMul (a : ℂ) ((s : ℂ) • affineForm a x₀ F) 1)) 0
+    E.cellSum a hG β Q S (expMul (a : ℂ) ((s : ℂ) • constCurvatureForm a x₀ F) 1)) 0
 
 /-- The energy of the zero field is zero. -/
 @[simp]

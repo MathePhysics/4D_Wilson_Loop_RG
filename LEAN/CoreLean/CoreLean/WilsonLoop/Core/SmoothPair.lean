@@ -73,29 +73,29 @@ structure IsSmoothPairRep {G : GaugeGroup N} (j : ℕ) (βd h t β' : ℝ) (q : 
   /-- `Ad_u 𝐉 = ∂^*K + ∂ψ + p` at the interior bonds of `Q`. -/
   isFormOf : F.IsFormOf G (S.spacing 0 : ℂ) 1 Q (q.gauge fun x ↦ u x).J
   /-- (S1) `a_j ‖𝐀‖_∞ ≤ h t`. -/
-  A_le : ∀ b ∈ bondsIn Q, S.spacing j * ‖A b.1 b.2‖ ≤ h * t
+  norm_A_le : ∀ b ∈ bondsIn Q, S.spacing j * ‖A b.1 b.2‖ ≤ h * t
   /-- (S1) `a_j² ‖∇_{id} 𝐀‖_∞ ≤ h² t`. -/
-  grad_le : ∀ x μ ν, plaqCorners x μ ν ⊆ Q →
+  norm_grad_le : ∀ x μ ν, plaqCorners x μ ν ⊆ Q →
     S.spacing j ^ 2 * ‖Dfw (S.spacing 0 : ℂ) 1 μ (A ν) x‖ ≤ h ^ 2 * t
   /-- (S2) `a_j² ‖(∇_{id} 𝐀)(x') − (∇_{id} 𝐀)(x)‖ ≤ 2 h^{2+β'} t r^{β'}`. -/
-  grad_sub_le : ∀ x x' μ ν, plaqCorners x μ ν ⊆ Q → plaqCorners x' μ ν ⊆ Q →
+  norm_grad_sub_le : ∀ x x' μ ν, plaqCorners x μ ν ⊆ Q → plaqCorners x' μ ν ⊆ Q →
     S.spacing j ^ 2 *
         ‖Dfw (S.spacing 0 : ℂ) 1 μ (A ν) x' - Dfw (S.spacing 0 : ℂ) 1 μ (A ν) x‖ ≤
       2 * h ^ (2 + β') * t * ((d1 x x' : ℝ) / S.L ^ j) ^ β'
   /-- (S3) `a_j² ‖K‖_∞ + a_j² ‖ψ‖_∞ ≤ h² t`. -/
-  K_add_ψ_le : ∀ x μ ν, plaqCorners x μ ν ⊆ Q → ∀ y ∈ Q,
+  norm_K_add_norm_ψ_le : ∀ x μ ν, plaqCorners x μ ν ⊆ Q → ∀ y ∈ Q,
     S.spacing j ^ 2 * ‖F.K μ ν x‖ + S.spacing j ^ 2 * ‖F.ψ y‖ ≤ h ^ 2 * t
   /-- (S3) `a_j² ‖ψ‖_∞ ≤ h² t`, also when `Q` has no plaquettes. -/
-  ψ_le : ∀ y ∈ Q, S.spacing j ^ 2 * ‖F.ψ y‖ ≤ h ^ 2 * t
+  norm_ψ_le : ∀ y ∈ Q, S.spacing j ^ 2 * ‖F.ψ y‖ ≤ h ^ 2 * t
   /-- (S3) `a_j² ‖K(x') − K(x)‖ + a_j² ‖ψ(x') − ψ(x)‖ ≤ 2 h^{2+β_d} t r^{β_d}`. -/
-  K_sub_add_ψ_sub_le : ∀ x x' μ ν, plaqCorners x μ ν ⊆ Q → plaqCorners x' μ ν ⊆ Q →
+  norm_K_sub_add_norm_ψ_sub_le : ∀ x x' μ ν, plaqCorners x μ ν ⊆ Q → plaqCorners x' μ ν ⊆ Q →
     S.spacing j ^ 2 * ‖F.K μ ν x' - F.K μ ν x‖ + S.spacing j ^ 2 * ‖F.ψ x' - F.ψ x‖ ≤
       2 * h ^ (2 + βd) * t * ((d1 x x' : ℝ) / S.L ^ j) ^ βd
   /-- (S3) `a_j² ‖ψ(x') − ψ(x)‖ ≤ 2 h^{2+β_d} t r^{β_d}` at all sites of `Q`. -/
-  ψ_sub_le : ∀ x ∈ Q, ∀ x' ∈ Q, S.spacing j ^ 2 * ‖F.ψ x' - F.ψ x‖ ≤
+  norm_ψ_sub_le : ∀ x ∈ Q, ∀ x' ∈ Q, S.spacing j ^ 2 * ‖F.ψ x' - F.ψ x‖ ≤
     2 * h ^ (2 + βd) * t * ((d1 x x' : ℝ) / S.L ^ j) ^ βd
   /-- (S4) `a_j³ ‖p‖_∞ ≤ h³ t` at the interior bonds of `Q`. -/
-  p_le : ∀ b ∈ innerBondsIn Q, S.spacing j ^ 3 * ‖F.p b.1 b.2‖ ≤ h ^ 3 * t
+  norm_p_le : ∀ b ∈ innerBondsIn Q, S.spacing j ^ 3 * ‖F.p b.1 b.2‖ ≤ h ^ 3 * t
 
 /-- **A pair which is smooth on `Q`** at the scale `j` with the constants `(h, t, β')` (Core
 `def:smooth-pair`): it has a gauge transformation with values in `G` and forms with the bounds
@@ -119,15 +119,16 @@ theorem mono (H : IsSmoothPairRep j βd h t β' q u A F) (hh : 0 ≤ h) (hh' : h
   { A_mem := H.A_mem
     U_eq := H.U_eq
     isFormOf := H.isFormOf
-    A_le := fun b hb ↦ (H.A_le b hb).trans (by gcongr)
-    grad_le := fun x μ ν hx ↦ (H.grad_le x μ ν hx).trans (by gcongr)
-    grad_sub_le := fun x x' μ ν hx hx' ↦ (H.grad_sub_le x x' μ ν hx hx').trans (by gcongr)
-    K_add_ψ_le := fun x μ ν hx y hy ↦ (H.K_add_ψ_le x μ ν hx y hy).trans (by gcongr)
-    ψ_le := fun y hy ↦ (H.ψ_le y hy).trans (by gcongr)
-    K_sub_add_ψ_sub_le := fun x x' μ ν hx hx' ↦
-      (H.K_sub_add_ψ_sub_le x x' μ ν hx hx').trans (by gcongr)
-    ψ_sub_le := fun x hx x' hx' ↦ (H.ψ_sub_le x hx x' hx').trans (by gcongr)
-    p_le := fun b hb ↦ (H.p_le b hb).trans (by gcongr) }
+    norm_A_le := fun b hb ↦ (H.norm_A_le b hb).trans (by gcongr)
+    norm_grad_le := fun x μ ν hx ↦ (H.norm_grad_le x μ ν hx).trans (by gcongr)
+    norm_grad_sub_le := fun x x' μ ν hx hx' ↦ (H.norm_grad_sub_le x x' μ ν hx hx').trans (by gcongr)
+    norm_K_add_norm_ψ_le := fun x μ ν hx y hy ↦
+      (H.norm_K_add_norm_ψ_le x μ ν hx y hy).trans (by gcongr)
+    norm_ψ_le := fun y hy ↦ (H.norm_ψ_le y hy).trans (by gcongr)
+    norm_K_sub_add_norm_ψ_sub_le := fun x x' μ ν hx hx' ↦
+      (H.norm_K_sub_add_norm_ψ_sub_le x x' μ ν hx hx').trans (by gcongr)
+    norm_ψ_sub_le := fun x hx x' hx' ↦ (H.norm_ψ_sub_le x hx x' hx').trans (by gcongr)
+    norm_p_le := fun b hb ↦ (H.norm_p_le b hb).trans (by gcongr) }
 
 /-- The representation of a smooth pair restricts to the smaller sets. -/
 theorem restrict (H : IsSmoothPairRep j βd h t β' q u A F) (hQ : Q' ⊆ Q) :
@@ -135,15 +136,15 @@ theorem restrict (H : IsSmoothPairRep j βd h t β' q u A F) (hQ : Q' ⊆ Q) :
   A_mem b hb := H.A_mem b (bondsIn_mono hQ hb)
   U_eq b := H.U_eq ⟨b, bondsIn_mono hQ b.2⟩
   isFormOf := H.isFormOf.restrict hQ
-  A_le b hb := H.A_le b (bondsIn_mono hQ hb)
-  grad_le x μ ν hx := H.grad_le x μ ν (hx.trans hQ)
-  grad_sub_le x x' μ ν hx hx' := H.grad_sub_le x x' μ ν (hx.trans hQ) (hx'.trans hQ)
-  K_add_ψ_le x μ ν hx y hy := H.K_add_ψ_le x μ ν (hx.trans hQ) y (hQ hy)
-  ψ_le y hy := H.ψ_le y (hQ hy)
-  K_sub_add_ψ_sub_le x x' μ ν hx hx' :=
-    H.K_sub_add_ψ_sub_le x x' μ ν (hx.trans hQ) (hx'.trans hQ)
-  ψ_sub_le x hx x' hx' := H.ψ_sub_le x (hQ hx) x' (hQ hx')
-  p_le b hb := H.p_le b (innerBondsIn_mono hQ hb)
+  norm_A_le b hb := H.norm_A_le b (bondsIn_mono hQ hb)
+  norm_grad_le x μ ν hx := H.norm_grad_le x μ ν (hx.trans hQ)
+  norm_grad_sub_le x x' μ ν hx hx' := H.norm_grad_sub_le x x' μ ν (hx.trans hQ) (hx'.trans hQ)
+  norm_K_add_norm_ψ_le x μ ν hx y hy := H.norm_K_add_norm_ψ_le x μ ν (hx.trans hQ) y (hQ hy)
+  norm_ψ_le y hy := H.norm_ψ_le y (hQ hy)
+  norm_K_sub_add_norm_ψ_sub_le x x' μ ν hx hx' :=
+    H.norm_K_sub_add_norm_ψ_sub_le x x' μ ν (hx.trans hQ) (hx'.trans hQ)
+  norm_ψ_sub_le x hx x' hx' := H.norm_ψ_sub_le x (hQ hx) x' (hQ hx')
+  norm_p_le b hb := H.norm_p_le b (innerBondsIn_mono hQ hb)
 
 /-- The representation of a gauge transform of a pair: the same forms, with the transformation
 `u v⁻¹`. -/
@@ -217,14 +218,14 @@ theorem isSmoothPair_ofCurrent [NeZero N] [CompactSpace G.carrier] [ConnectedSpa
     { A_mem := hA_mem
       U_eq := fun b ↦ hUA b b.2
       isFormOf := ?_
-      A_le := hA
-      grad_le := hgrad
-      grad_sub_le := hgrad_sub
-      K_add_ψ_le := fun x μ ν _ y _ ↦ by simpa using by positivity
-      ψ_le := fun y _ ↦ by simpa using by positivity
-      K_sub_add_ψ_sub_le := fun x x' μ ν _ _ ↦ by simpa using hR x x'
-      ψ_sub_le := fun x _ x' _ ↦ by simpa using hR x x'
-      p_le := hJ }
+      norm_A_le := hA
+      norm_grad_le := hgrad
+      norm_grad_sub_le := hgrad_sub
+      norm_K_add_norm_ψ_le := fun x μ ν _ y _ ↦ by simpa using by positivity
+      norm_ψ_le := fun y _ ↦ by simpa using by positivity
+      norm_K_sub_add_norm_ψ_sub_le := fun x x' μ ν _ _ ↦ by simpa using hR x x'
+      norm_ψ_sub_le := fun x _ x' _ ↦ by simpa using hR x x'
+      norm_p_le := hJ }
   rw [← PairOn.ofCurrent_gauge _ hG U hu]
   exact SecondEntryForms.isFormOf_ofP (fun b _ ↦ current_mem _ hG (fun μ x ↦
     G.complexified.mul_mem (G.complexified.mul_mem (hu _) (hU μ x))

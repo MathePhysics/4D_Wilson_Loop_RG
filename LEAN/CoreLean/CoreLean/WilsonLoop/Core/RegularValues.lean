@@ -67,9 +67,9 @@ variable {N : ℕ} {C : CubeSystem} {n : ℕ}
 def Label.IsValueRegion (ℓ : Label C n) (j : ℕ) (hj : j ≤ C.k) (Ω : Finset (Site C.size)) : Prop :=
   Ω = ℓ.innerΛ j hj ∨ (C.pi n ℓ.ord_le).IsUnion Ω ∧ Ω ⊆ ℓ.innerΛ j hj
 
-/-- **A cut-off function between two sets** `S` and `T` of sites: a function with values in
+/-- **A cut-off function between two finite sets** `S` and `T`: a function with values in
 `[0, 1]` which equals one on `S` and vanishes outside `T`. -/
-structure IsCutoffBetween {m : ℕ} (S T : Finset (Site m)) (φ : Site m → ℝ) : Prop where
+structure IsCutoffBetween {ι : Type*} (S T : Finset ι) (φ : ι → ℝ) : Prop where
   /-- `φ ≥ 0`. -/
   nonneg : ∀ x, 0 ≤ φ x
   /-- `φ ≤ 1`. -/
