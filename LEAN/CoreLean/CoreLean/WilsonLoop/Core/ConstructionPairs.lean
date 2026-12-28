@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
+public import CoreLean.WilsonLoop.Core.LogMoveField
 
 /-!
 # The pairs of the constructions — the sets `𝔈_j(X; ρ)` and `𝔈_j(X; θρ)`
@@ -149,22 +150,6 @@ theorem base_zero (a : ℂ) (q : PairOn N X) : q.base a 0 = q.toConfig := by
   simp [base]
 
 end PairOn
-
-/-- **The field of the move of a formation** (Core `def:evaluation-pairs`: "the field of the move
-`𝔄'` with `e^{ia₀𝔄'} = e^{ia₀𝐀} e^{ia₀𝔄}` on every bond"): on the bonds of `X`, the exponential
-of `𝔄'` is the exponential of the field `𝐀` of the formation times that of the field of the move
-`𝔄` of the pair over which it is formed. -/
-def IsMoveFieldProduct {n : ℕ} [NeZero n] (a : ℂ) (X : Finset (Site n)) (A 𝔄 𝔄' : Form1 N n) :
-    Prop :=
-  ∀ b ∈ bondsIn X,
-    expU ((I * a) • 𝔄' b.1 b.2) = expU ((I * a) • A b.1 b.2) * expU ((I * a) • 𝔄 b.1 b.2)
-
-/-- With the zero field the field of the move is unchanged. -/
-theorem isMoveFieldProduct_zero {n : ℕ} [NeZero n] (a : ℂ) (X : Finset (Site n))
-    (𝔄 : Form1 N n) : IsMoveFieldProduct a X 0 𝔄 𝔄 := fun b _ ↦ by
-  rw [show (0 : Form1 N n) b.1 b.2 = 0 from rfl, smul_zero]
-  ext1
-  simp
 
 variable {C : CubeSystem} {G : GaugeGroup N}
 
