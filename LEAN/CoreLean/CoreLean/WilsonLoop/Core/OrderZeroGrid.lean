@@ -10,6 +10,7 @@ public import CoreLean.StepActRep
 public import CoreLean.StepFluct
 public import CoreLean.StepNewTermsGrid
 public import CoreLean.StepPermCov
+public import CoreLean.WilsonLoop.Core.OldTermData
 
 /-!
 # The determinant and Jacobian in corresponding regions
@@ -94,13 +95,14 @@ lemma FluctStep.sum_zeroE_domain (X : FluctStep 𝔫 𝒢 𝒞) {Br : ℝ} (hBr 
 /-! ### The step without old terms -/
 
 /-- **The couplings without old terms** (Core `def:old-terms`, `def:reference-coefficient`): the
-families and the coefficients are `0`, and the coupling is any `g > 0`. -/
+families are the zero families on the whole spaces (`RegularTerms.zero`), the coefficients are `0`,
+and the coupling is any `g > 0`. -/
 def _root_.CoreLean.RetainedUnit.StepCouplings.withoutTerms (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀)
     (hsimple : SimpleLie hG) (hCt : 0 ≤ ρ.Ct) (hCs : 0 ≤ ρ.Cs) (hE₀ : 0 ≤ E₀) {g : ℝ}
     (hg : 0 < g) : StepCouplings ρ 𝒢 α₀ α₁ E₀ where
   g := g
   g_pos := hg
-  T j := cutTerms hE₀ False (𝒞.T j)
+  T _ := (RegularTerms.zero hE₀).toOldFamily
   β _ := 0
   ℓr := 𝒞.ℓr
   ℓr_ge := 𝒞.ℓr_ge
@@ -108,8 +110,14 @@ def _root_.CoreLean.RetainedUnit.StepCouplings.withoutTerms (𝒞 : StepCoupling
     let ⟨c, hc⟩ := 𝒞.ref j h1 hj hjk
     ⟨c, by
       rw [zero_div]
-      exact isRefCoefficient_zero hsimple 𝒢.Q hjk c hCt hCs hE₀ _
-        (by funext Z q z; exact ite_eq_right fun h ↦ h.1) hc.1⟩
+      exact isRefCoefficient_zero hsimple 𝒢.Q hjk c hCt hCs hE₀ _ rfl hc.1⟩
+
+/-- The couplings without old terms have full families of old terms. -/
+theorem _root_.CoreLean.RetainedUnit.StepCouplings.withoutTerms_isFull
+    (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hsimple : SimpleLie hG) (hCt : 0 ≤ ρ.Ct) (hCs : 0 ≤ ρ.Cs)
+    (hE₀ : 0 ≤ E₀) {g : ℝ} (hg : 0 < g) (j : ℕ) :
+    ((𝒞.withoutTerms hsimple hCt hCs hE₀ hg).T j).IsFull :=
+  RegularTerms.isFull _
 
 /-- The cut-off of one bond at all the bonds of a second lattice. -/
 def StepCut.const {Bn : Type*} {εf : ℝ} (c : StepCut Bn εf) (b : Bn) (Bn' : Type*) :
@@ -122,15 +130,17 @@ def StepCut.const {Bn : Type*} {εf : ℝ} (c : StepCut Bn εf) (b : Bn) (Bn' : 
   zero _ := c.zero b
 
 /-- **The same step for other couplings and another cut-off**: they enter only through the
-condition `e^{-(ε^f/g)²/C₁₁} ≤ ε^f` on the coupling and the domains of the old terms. -/
+condition `e^{-(ε^f/g)²/C₁₁} ≤ ε^f` on the coupling and through the background gauge field being an
+argument of the new old terms. Upstream's `FluctStep.withC` is the case of the same coupling and
+cut-off. -/
 def FluctStep.withCouplings (X : FluctStep 𝔫 𝒢 𝒞) (𝒞₁ : StepCouplings ρ 𝒢 α₀ α₁ E₀)
-    (hdom : ∀ j, (𝒞₁.T j).dom = (𝒞.T j).dom) (c : StepCut (Bd 𝒢.S n) 𝔫.εf)
+    (hb : BgArgs 𝒢.OD 𝒞₁.T 𝒢.D.U) (c : StepCut (Bd 𝒢.S n) 𝔫.εf)
     (h : Real.exp (-(𝔫.εf / 𝒞₁.g) ^ (2 : ℕ) / c11n 𝔫.cA E₀ κ 𝒢.S.L ((𝒢.S.L : ℝ) ^ 𝒢.S.mM)
       𝔫.C₁₀ 𝔫.q) ≤ 𝔫.εf) : FluctStep 𝔫 𝒢 𝒞₁ :=
   { X with
     thr₂ := h
     cut := c
-    bgArgs := fun j Y z hY ↦ hdom j ▸ X.bgArgs j Y z hY }
+    bgArgs := hb }
 
 /-- The averages of the configuration of a real pair of the space of `Z` are good on every set of
 sites of a part of `Z`: the hypothesis of Core `prop:activity-locality` and `lem:pair-terms`(iii) on
@@ -232,9 +242,9 @@ theorem zero_region {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
   -- the two steps without old terms, with the coupling and a cut-off of the first
   let b₀ : Bd 𝒢.S n := (0, 0)
   let Y : FluctStep 𝔫 𝒢 (𝒞.withoutTerms hsimple hCt hCs X.hE 𝒞.g_pos) :=
-    X.withCouplings _ (fun _ ↦ rfl) (X.cut.const b₀ _) X.thr₂
+    X.withCouplings _ (bgArgs_of_isFull _ (𝒞.withoutTerms_isFull ..) _) (X.cut.const b₀ _) X.thr₂
   let Y' : FluctStep 𝔫 𝒢' (𝒞'.withoutTerms hsimple hCt hCs X.hE 𝒞.g_pos) :=
-    X'.withCouplings _ (fun _ ↦ rfl) (X.cut.const b₀ _)
+    X'.withCouplings _ (bgArgs_of_isFull _ (𝒞'.withoutTerms_isFull ..) _) (X.cut.const b₀ _)
       (by rw [StepGrid.L_same 𝒢 𝒢', StepGrid.mM_same 𝒢 𝒢']; exact X.thr₂)
   let m : StepMap Y Y' 𝒱 W :=
     { sub := hW
@@ -243,8 +253,8 @@ theorem zero_region {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
       Br_eq := hQ
       g_eq := rfl
       cut := fun _ _ _ _ _ _ _ ↦ rfl
-      pots := potsCorr_of_terms Y 𝒱 hW τ rfl (fun _ _ _ ↦ rfl) hQ fun _ _ _ _ _ _ _ _ _ _ _ _ _ _
-        _ _ _ ↦ (ite_eq_right And.left).trans (ite_eq_right And.left).symm }
+      pots := potsCorr_of_terms Y 𝒱 hW τ rfl (fun _ _ _ ↦ rfl) hQ
+        fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ↦ rfl }
   have himg : Y'.gs (m.im W) = Z' := by
     have hU := isCubeUnion_gset (S := 𝒢'.S) hj' (m.im W)
     have hmn : 𝒢'.S.mM + (n + 1) ≤ 𝒢'.S.mT + 𝒢'.S.k := by have := 𝒢'.S.mM_le; omega
@@ -270,7 +280,11 @@ theorem zero_region {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
       (funext fun b ↦ (restr_vals Subset.rfl q b).2)
   have hgood₂ : m.DetGood 𝒢.Q.Br hBr q := hσ.imp_right fun hqr x _ ↦
     hself ▸ hgood hqr _ Subset.rfl (m.ptGrid 𝒢.Q.Br hBr).grid.X (fun _ hy ↦ hy) x
-  have hq' := (H₁ Y Y' 𝒱 (le_min_iff.mp hγ).1 hϱ hM m hBr le_rfl hRY q hq q' hqq hgood₁).1
+  have hq' : q' ∈ pairSpace₂ (𝒢'.Q.withBr 𝒢.Q.Br hBr) (n + 1) (Y'.gs (m.im W)) α₀ α₁ := by
+    obtain ⟨U, A', hrep⟩ := hq
+    exact (H₁ Y Y' 𝒱 (le_min_iff.mp hγ).1 hϱ hM m hBr le_rfl hRY q U A' hrep
+      (pairArgs_of_isFull _ (𝒞.withoutTerms_isFull ..) _ _ _) q' hqq
+      (fun _ _ _ _ ↦ pairArgs_of_isFull _ (𝒞'.withoutTerms_isFull ..) _ _ _) hgood₁).1
   have hWd' := isLocDomain_gset hj' ((m.im_conn (Finset.Subset.refl W)).2 hWc)
   have hne : (Y'.gs (m.im W)).Nonempty := by
     obtain ⟨c, hc⟩ := hWc.nonempty.image (m.D.φ (n + 1))
