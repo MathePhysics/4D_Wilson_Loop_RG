@@ -101,13 +101,10 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.isInnerRegular
   have _ := @MinimiserConstants.exists_forall_eventually_isInnerConstant
   have _ := @Label.RChoice.thirdLinkHyp_chainOldData
-  -- def:component-measure: the measure of a treated component, the masses of its factors, its
+  -- def:component-measure: the measure of a treated component, the mass of its old region, its
   -- support, the integral over the disjoint union of the signed permutations, the integrals over
   -- the old fields which are formed with it, its outer variables in the new terms of a step, and
   -- its factors of the indicator of the region of a step
-  have _ := @Label.IsSmallOld.boxVariableMeasure_univ_le_one
-  have _ := @Label.stageVariableMeasure_univ
-  have _ := @Label.cplVariableMeasure_le
   have _ := @Label.OldRegionFields.measure_le
   have _ := @Label.OldRegionFields.ofComponentForm
   have _ := @Label.extendsIn_step
@@ -123,6 +120,11 @@ theorem componentAttachments : True := by
   have _ := @Label.IsSmallOld.measurePreserving_treatedVariablesEquivSigma
   have _ := @Label.IsSmallOld.treatedVariablesEquiv_apply
   have _ := @Label.OldRegionFields.sameFields_ofComponentForm
+  -- prop:lumped-real, lem:component-cost: the mass `m_X` of the variables of the box, of the stages
+  -- and of the steps, and the integral of the lumped term from its bound at the real fields
+  have _ := @Label.IsSmallOld.outerNormSq_eq_sum_ntr
+  have _ := @Label.IsSmallOld.treatedMass_le
+  have _ := @Label.IsSmallOld.lintegral_exp_re_treatedMeasure_le
   have _ := @Label.ExtendsIn.symm
   have _ := @Label.regionsOfCubes_top
   -- lem:local-density-seeds: the admissible families of small and old components over a term of a
