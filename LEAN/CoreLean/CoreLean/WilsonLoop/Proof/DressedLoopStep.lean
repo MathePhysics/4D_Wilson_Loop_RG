@@ -430,6 +430,11 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- itself (`thm:size-bound`).
   have _ := @TermConstituent.isLocalValidity_isTerm.{0}
   have _ := @PreGroupingTerm.groupsEquiv.{0}
+  -- The groups of a marked polymer of a valid term, computed within it, are [WL]'s groups
+  -- `G ∈ 𝔊(M)` of `lem:word-expansion`: the classes of the linked graph of the expansion of the
+  -- words (`ParamExp.factorGroups`) in the union of the components.
+  have _ := @PreGroupingTerm.IsValid.mem_part_groups_marked_iff.{0}
+  have _ := @MarkedConstituent.sup_eq_part_componentsIn.{0}
   have _ := @PreGroupingTerm.hasSum_regrouping_of_summable_norm.{0, 0}
   have _ := @PreGroupingTerm.hasSum_regrouping_mul_of_summable_norm.{0, 0}
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss

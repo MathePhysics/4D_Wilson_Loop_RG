@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LinkedClasses
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.LinkThrough
 public import CoreLean.WilsonLoop.Proof.TermRegrouping
 
 /-!
@@ -34,8 +35,9 @@ polymers); these are parameters (`IsOld`, `IsVac`), fixed at the instantiation.
 ## Main definitions
 
 * `MarkedConstituent.groups dep M`: the groups `𝔊(M)` of a marked polymer, the classes of its
-  components linked through common touched members; `CubeGrid.markCover g G P`: the set `D_G` of a
-  group, on the coarser grid.
+  components linked through common touched members (`MarkedConstituent.mem_part_groups_iff`:
+  the classes of the linked graph of the expansion of the words); `CubeGrid.markCover g G P`: the
+  set `D_G` of a group, on the coarser grid.
 * `MarkedConstituent.IsMarked dep M`: the conditions of a single marked polymer.
 * `TermConstituent.IsValidConstituent`, `TermConstituent.TouchingValid`: the conditions of a single
   constituent, and the relational conditions of the touched members.
@@ -49,9 +51,11 @@ polymers); these are parameters (`IsOld`, `IsVac`), fixed at the instantiation.
 ## Implementation notes
 
 * **The groups of a marked polymer are computed within it**: the classes of its components linked
-  through the members `𝔅(M)` which they touch.  Under the partition condition
-  (`TouchingValid.eq_of_mem_touched`) these are [WL]'s groups `G ∈ 𝔊(M)`, the classes of all the
-  components of the term linked through common touched members.
+  through the members `𝔅(M)` which they touch.  They are the classes of the linked graph of the
+  expansion of the words in the union of the components (`MarkedConstituent.mem_part_groups_iff`,
+  `MarkedConstituent.sup_eq_part_componentsIn`), and under the partition condition these are
+  [WL]'s groups `G ∈ 𝔊(M)`, the classes of all the components of the term linked through common
+  members (`PreGroupingTerm.IsValid.mem_part_groups_marked_iff`).
 * **`D_G`** is the union of the components of `G` and of the cubes of `π_k` which share a point
   with them ([WL] `prop:marked-size`, "The support"), read on `π_{k+1}` through the cubes which
   contain one of its cubes (`CubeGrid.markCover`), as the Core's linked classes are
@@ -99,16 +103,67 @@ variable {n : ℕ} [NeZero n] {g G : CubeGrid n} {Q : Type*} (dep : Q → Finset
 
 /-- **The linking of the components of a marked polymer** ([WL] `sec:localisation-expansion`: "two
 active components are linked if they touch a common member of `𝔅`"): two components are adjacent
-if they are distinct and touch a common member of `𝔅(M)`, for the dependence sets `dep`. -/
+if they are distinct and touch a common member of `𝔅(M)`, for the dependence sets `dep`
+(`componentLinks_adj`), the linking through the cubes which meet the neighbourhoods of radius `1`
+of the dependence sets of the touched members. -/
 def componentLinks : SimpleGraph (Finset g.Idx) :=
-  SimpleGraph.fromRel fun Y Y' ↦
-    ∃ W ∈ M.touched, g.TouchesSites Y (dep W) ∧ g.TouchesSites Y' (dep W)
+  SimpleGraph.linkThrough fun W : M.touched ↦ g.meeting (siteNbhd (dep W) 1)
+
+theorem componentLinks_adj {Y Y' : Finset g.Idx} :
+    (M.componentLinks dep).Adj Y Y' ↔
+      Y ≠ Y' ∧ ∃ W ∈ M.touched, g.TouchesSites Y (dep W) ∧ g.TouchesSites Y' (dep W) := by
+  simp only [componentLinks, SimpleGraph.linkThrough_adj, Subtype.exists, exists_prop]
+  rfl
 
 /-- **The groups `𝔊(M)` of a marked polymer** ([WL] `sec:localisation-expansion`, "the groups `G`
 of the term are the classes of the equivalence relation which this generates"): the classes of its
 components for the linking through common touched members. -/
 noncomputable def groups : Finpartition M.components :=
   (M.componentLinks dep).componentsIn M.components
+
+variable {dep M} in
+/-- **Two components of a marked polymer are in one group iff they are joined in the linked
+graph**: if the components form a family of components (connected, pairwise without a common cube
+or wall), a component `Y'` lies in the group of a component `Y` iff a cube `a` of `Y` and a cube
+`b` of `Y'` are joined inside the union of the components in the graph of the walls together with
+the cliques of the cubes which meet the neighbourhoods of the dependence sets of the touched
+members.  These are the classes from which `ParamExp.factorGroups` makes the groups of factors of
+the expansion of the words (`CubeGrid.mem_part_factorGroups_wordFactorCubes_iff`: two factors lie
+in one group iff they touch the same class), so that the groups of a marked polymer are the groups
+`G` of `lem:word-expansion` on its components. -/
+theorem mem_part_groups_iff (hM : (wallGraph (ZMod g.num)).IsComponentFamily M.components)
+    {Y Y' : Finset g.Idx} (hY : Y ∈ M.components) (hY' : Y' ∈ M.components) {a b : g.Idx}
+    (ha : a ∈ Y) (hb : b ∈ Y') :
+    Y' ∈ (M.groups dep).part Y ↔
+      (wallGraph (ZMod g.num) ⊔ SimpleGraph.fromSets fun W : M.touched ↦
+        g.meeting (siteNbhd (dep W) 1)).ReachableIn (M.components.sup id : Finset g.Idx) a b := by
+  rw [groups, SimpleGraph.mem_part_componentsIn, ← hM.reachableIn_linkThrough_iff hY hY' ha hb]
+  exact ⟨fun h ↦ h.2.2, fun h ↦ ⟨hY, hY', h⟩⟩
+
+variable {dep M} in
+/-- **The union of a group of a marked polymer is a class of the linked graph** (the groups `G` of
+`lem:word-expansion` as unions of cubes): for a family of components, the union of the components
+of a group is the class, in the union of all the components, of any of its cubes for the graph of
+the walls together with the cliques of the cubes which meet the neighbourhoods of the dependence
+sets of the touched members (`mem_part_groups_iff`). -/
+theorem sup_eq_part_componentsIn (hM : (wallGraph (ZMod g.num)).IsComponentFamily M.components)
+    {P : Finset (Finset g.Idx)} (hP : P ∈ (M.groups dep).parts) {Y : Finset g.Idx} (hY : Y ∈ P)
+    {a : g.Idx} (ha : a ∈ Y) :
+    P.sup id = ((wallGraph (ZMod g.num) ⊔ SimpleGraph.fromSets fun W : M.touched ↦
+      g.meeting (siteNbhd (dep W) 1)).componentsIn (M.components.sup id)).part a := by
+  have hYc : Y ∈ M.components := (M.groups dep).le hP hY
+  have hPY : (M.groups dep).part Y = P := (M.groups dep).part_eq_of_mem hP hY
+  have haS : a ∈ M.components.sup id := le_sup (f := id) hYc ha
+  ext x
+  rw [SimpleGraph.mem_part_componentsIn, mem_sup]
+  constructor
+  · rintro ⟨Y', hY', hx⟩
+    have hY'c : Y' ∈ M.components := (M.groups dep).le hP hY'
+    exact ⟨haS, le_sup (f := id) hY'c hx,
+      (mem_part_groups_iff hM hYc hY'c ha hx).1 (hPY ▸ hY')⟩
+  · rintro ⟨-, hx, hax⟩
+    obtain ⟨Y', hY'c, hx'⟩ := mem_sup.1 hx
+    exact ⟨Y', hPY ▸ (mem_part_groups_iff hM hYc hY'c ha hx').2 hax, hx'⟩
 
 /-- **The conditions of a single marked polymer** ([WL] `prop:marked-polymers`,
 `lem:word-expansion`), for the dependence sets `dep` of the members:

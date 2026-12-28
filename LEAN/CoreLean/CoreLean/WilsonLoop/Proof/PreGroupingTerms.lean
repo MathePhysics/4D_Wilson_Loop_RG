@@ -34,6 +34,8 @@ step `k`, and the clusters of vacuum polymers), so that the valid terms are [WL]
 
 ## Main statements
 
+* `PreGroupingTerm.IsValid.mem_part_groups_marked_iff`: the groups of a marked polymer of a valid
+  term are [WL]'s groups `G ∈ 𝔊(M)`, the classes of all the components linked through the members.
 * `PreGroupingTerm.IsValid.pairwise_admissible`, `PreGroupingTerm.IsValid.isTerm`: the constituents
   of a valid term are a valid set of constituents; `PreGroupingTerm.isValid_ofConstituents`: and
   conversely; `PreGroupingTerm.ofConstituents_toConstituents`,
@@ -307,6 +309,48 @@ theorem IsValid.isTerm (h : t.IsValid Inc R IsOld IsVac) :
     · obtain ⟨P', hP', rfl⟩ := inr_mem_toConstituents.1 hM'
       rw [mem_marked_touched] at hW hW'
       rw [h.eq_of_touchesSites P hP P' hP' W hW.1 hW.2 hW'.2]
+
+/-- **The groups of a marked polymer of a valid term are [WL]'s groups `G ∈ 𝔊(M)`**
+(`lem:word-expansion`, `prop:marked-polymers`): the groups of `t.marked M`, computed from the
+components in `M` linked through the members which they touch, are the classes of all the
+components of the term linked through common members of `𝔅`, that is, of the linked graph of the
+expansion of the words in the union `⋃𝔜` of the components
+(`MarkedConstituent.mem_part_groups_iff`), which contain a component in `M`.  A linking through a
+member `W` stays in `M` because the marked polymers whose components touch `W` coincide
+(`IsValid.eq_of_touchesSites`). -/
+theorem IsValid.mem_part_groups_marked_iff (h : t.IsValid Inc R IsOld IsVac) (hM : M ∈ t.polymers)
+    {Y Y' : Finset (C.pi k hk).Idx} (hY : Y ∈ t.componentsIn M) (hY' : Y' ∈ t.components)
+    {a b : (C.pi k hk).Idx} (ha : a ∈ Y) (hb : b ∈ Y') :
+    Y' ∈ ((t.marked M).groups fun W : TermGroup C γ hk ↦ W.body).part Y ↔
+      (wallGraph (ZMod (C.pi k hk).num) ⊔ SimpleGraph.fromSets fun W : t.members ↦
+        (C.pi k hk).meeting (siteNbhd W.1.body 1)).ReachableIn
+          (t.components.sup id : Finset (C.pi k hk).Idx) a b := by
+  have hYt : Y ∈ t.components := (mem_componentsIn.1 hY).1
+  rw [← h.isComponentFamily.reachableIn_linkThrough_iff hYt hY' ha hb, MarkedConstituent.groups,
+    SimpleGraph.mem_part_componentsIn, marked_components]
+  -- a linking through a member leaves no marked polymer
+  have hcl : ∀ u ∈ (t.componentsIn M : Set (Finset (C.pi k hk).Idx)),
+      ∀ v ∈ (t.components : Set (Finset (C.pi k hk).Idx)),
+        (SimpleGraph.linkThrough fun W : t.members ↦
+          (C.pi k hk).meeting (siteNbhd W.1.body 1)).Adj u v → v ∈ t.componentsIn M := by
+    intro u hu v hv huv
+    obtain ⟨-, ⟨W, hW⟩, hWu, hWv⟩ := SimpleGraph.linkThrough_adj.1 huv
+    obtain ⟨M', hM', hvM'⟩ := h.exists_cover_subset v hv
+    obtain rfl := h.eq_of_touchesSites M hM M' hM' W hW ⟨u, hu, hWu⟩
+      ⟨v, mem_componentsIn.2 ⟨hv, hvM'⟩, hWv⟩
+    exact mem_componentsIn.2 ⟨hv, hvM'⟩
+  constructor
+  · rintro ⟨-, -, hr⟩
+    refine hr.mono (fun u v huv ↦ ?_) (coe_subset.2 (filter_subset _ _))
+    obtain ⟨hne, W, hW, hWu, hWv⟩ := (MarkedConstituent.componentLinks_adj _ _).1 huv
+    exact SimpleGraph.linkThrough_adj.2 ⟨hne, ⟨W, (mem_marked_touched.1 hW).1⟩, hWu, hWv⟩
+  · intro hr
+    have hr' := hr.of_closed hY hcl
+    refine ⟨hY, hr'.mem hY,
+      Relation.ReflTransGen.mono (fun u v ⟨huv, hu, hv⟩ ↦ ⟨?_, hu, hv⟩) _ _ hr'⟩
+    obtain ⟨hne, ⟨W, hW⟩, hWu, hWv⟩ := SimpleGraph.linkThrough_adj.1 huv
+    exact (MarkedConstituent.componentLinks_adj _ _).2
+      ⟨hne, W, mem_marked_touched.2 ⟨hW, u, hu, hWu⟩, hWu, hWv⟩
 
 /-! ### The term of a set of constituents -/
 
