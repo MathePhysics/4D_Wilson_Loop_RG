@@ -63,36 +63,33 @@ abbrev farInner (γ' : Site p.C.size → ℝ) : Site p.C.size × Fin 4 × Fin 4 
 
 variable {p}
 
+/-- The weight `γ'χ'_hχ_in` vanishes on the plaquettes of `X` which are not in `𝖷_⋆`. -/
 theorem farInner_eq_zero (γ' : Site p.C.size → ℝ) {q : Site p.C.size × Fin 4 × Fin 4}
     (hq : q ∈ plaquettesIn ((p.C.pi p.n p.ℓ.ord_le).unionSites p.X))
     (h : q ∉ plaquettesIn (p.ℓ.oldFarSites p.P.toOperationParams p.X)) : p.farInner γ' q = 0 :=
   Label.farWeight_mul_eq_zero γ' _ <| by_contra fun h' ↦
     h (p.hX.mem_plaquettesIn_oldFarSites p.hL hq h')
 
+/-- The plaquettes of the weight `γ'χ'_hχ_in` have their base in the inner sites outside `W_h`. -/
 theorem fst_mem_innerSites (γ' : Site p.C.size → ℝ) {q : Site p.C.size × Fin 4 × Fin 4}
     (hq : q ∈ plaquettesIn ((p.C.pi p.n p.ℓ.ord_le).unionSites p.X)) (h : p.farInner γ' q ≠ 0) :
     q.1 ∈ p.innerSites :=
   p.hX.fst_mem_of_wilsonInnerWeight_ne_zero p.hL hq
     (fun h' ↦ h (Label.farWeight_mul_eq_zero γ' _ h')) (right_ne_zero_of_mul h)
 
-theorem abs_wilsonInnerWeight_le (q : Site p.C.size × Fin 4 × Fin 4) :
-    |p.ℓ.wilsonInnerWeight p.X q| ≤ 1 := by
-  unfold Label.wilsonInnerWeight
-  split_ifs <;> simp
-
+/-- `0 ≤ γ'χ'_hχ_in ≤ w₀`, if `0 ≤ γ'`, and `γ' ≤ w₀` on `X` outside `W_h`. -/
 theorem farInner_mem_Icc {γ' : Site p.C.size → ℝ} (hγ₀ : ∀ z, 0 ≤ γ' z) {w₀ : ℝ} (hw₀ : 0 ≤ w₀)
     (hγ : ∀ z ∈ (p.C.pi p.n p.ℓ.ord_le).unionSites p.X,
       z ∉ p.ℓ.oldNbhd p.X (p.P.oldOrder p.n) 0 → γ' z ≤ w₀)
     (q) (hq : q ∈ plaquettesIn ((p.C.pi p.n p.ℓ.ord_le).unionSites p.X)) :
     0 ≤ p.farInner γ' q ∧ p.farInner γ' q ≤ w₀ := by
-  refine ⟨mul_nonneg ?_ ?_, (le_abs_self _).trans (p.hX.abs_farWeight_mul_le p.hL hw₀
-    (fun z hz hzW ↦ (abs_of_nonneg (hγ₀ z)).trans_le (hγ z hz hzW))
-    (fun q _ ↦ abs_wilsonInnerWeight_le q) q hq)⟩
-  · unfold Label.farWeight
-    split_ifs
-    exacts [le_rfl, hγ₀ _]
-  · unfold Label.wilsonInnerWeight
-    split_ifs <;> simp
+  refine ⟨mul_nonneg ?_ (Label.wilsonInnerWeight_nonneg q),
+    (le_abs_self _).trans (p.hX.abs_farWeight_mul_le p.hL hw₀
+      (fun z hz hzW ↦ (abs_of_nonneg (hγ₀ z)).trans_le (hγ z hz hzW))
+      (fun q _ ↦ Label.abs_wilsonInnerWeight_le_one q) q hq)⟩
+  unfold Label.farWeight
+  split_ifs
+  exacts [le_rfl, hγ₀ _]
 
 /-- **The number `S` for the inner sites outside `W_h`** (Core, `cor:label-data-orders`(i)), with a
 constant which depends on `L`, `B₆` and `C_X` only. -/
@@ -181,7 +178,7 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_quadraticTail
 
 /-- **The absorption of the bound of (B1)** (Core, `prop:wilson-local-complex`): the parts (ii) and
 (iii) and the collar are in the last term of `η_c`, the part (iv) in the first, and the part (v) in
-the second.  Here `d₁`, `d` are the sizes of `B'_1` and of the fields. -/
+the second.  Here `d₁`, `d₂`, `d` are the sizes of `B'_1`, of `B'_2` and of the fields. -/
 theorem WilsonComplexPoint.IsSmall.firstOrder_le {p : WilsonComplexPoint hr hG K Kd eMc c₉ B₈}
     {C₂₄ Kc δ a c : ℝ} (h : p.IsSmall C₂₄ Kc δ a c) (hc : c ≤ 1) (hC₂₄ : 1 ≤ C₂₄)
     {Kc₁ C₁ C₂ CX δ₁ δ₂ d₁ d₂ d : ℝ} (hKc₁ : 1 ≤ Kc₁) (hK : Kc₁ ≤ Kc) (hCX : 1 ≤ CX) (hC₁ : 0 ≤ C₁)
@@ -545,11 +542,12 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_collar [ConnectedSpace G.ca
       (hp.move_le hC₂₄₀ (by linarith) hKc hd₀) h𝔠
       (ζ := fun q ↦ p.lastWeight * (1 - p.ℓ.wilsonInnerWeight p.X q)) hΓ
       (fun q _ ↦ by
-        unfold Label.wilsonInnerWeight
-        split_ifs <;> simp [abs_of_nonneg hΓ, hΓ])
+        have h₁ := Label.wilsonInnerWeight_le_one (ℓ := p.ℓ) (X := p.X) q
+        rw [abs_of_nonneg (mul_nonneg hΓ (sub_nonneg.2 h₁))]
+        exact mul_le_of_le_one_right hΓ (sub_le_self _ (Label.wilsonInnerWeight_nonneg q)))
       (fun q _ ↦ by
-        unfold Label.wilsonInnerWeight
-        split_ifs <;> simp)).1 hp.norm_lt
+        rcases Label.wilsonInnerWeight_eq_zero_or_one (ℓ := p.ℓ) (X := p.X) q with h | h <;>
+          simp [h])).1 hp.norm_lt
   have h := hp.isWilsonComplexSmall.collar_le hd hC₂₄ (hKc₁.trans hKc) p.κs_nonneg p.εh_nonneg
     p.β_nonneg p.ε_pos.le p.rd_pos p.ρ_pos.le p.ℓ.ord_le p.hX.oldOrder_lt hδ₁.le
     (by rwa [hL, ← le_div_iff₀ (by positivity)]) hC₁ (by linarith) hKc

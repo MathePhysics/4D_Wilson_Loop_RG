@@ -18,6 +18,8 @@ steps: the change of the local Wilson part of a treated component between the av
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.WilsonComplexPoint.isSmall_ofAdmissible`: the conditions "for `γ` small" at
+  these data.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le`: the
   proposition.
 
@@ -38,7 +40,7 @@ conditions are the fields of `IsWilsonComplexSmall`, and they hold for small `γ
 | Step A, the box | first | none |
 | (B0) at vanishing fields | last | none |
 | (B0), the change of `e` | second | `t_X ≤ 4b₀` (`size_le_mul`) |
-| (B1)(i) | zero | stationarity |
+| (B1)(i) | zero | stationarity (`HasSupportMovedMinimiser.exists_hasFDerivAt_lumpedAction_stage`) |
 | (B1)(ii), (iii) | last | `δ'_n ≤ ½r_⋄` (`δ'_le_half`) |
 | (B1)(iv) | first, last | `δ'_j ≤ δ'_n` (`δ'_le`) |
 | (B1)(v) | second | `δ'_n ≤ ½r_⋄`, `t_X ≤ 4b₀` |
@@ -94,41 +96,48 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_localWilsonFamily [Connecte
   intro eMc c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ hMc hϱ hc hb hc₁₀' hc₁₄ hC₂₄ hbox Kd' Q hQ
   simp only [max_le_iff] at hϱ
   obtain ⟨⟨hϱ₁, hϱ₂⟩, hϱ₃, hϱ₄⟩ := hϱ
-  exact (((((h₁ hMc hϱ₁ hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ).add
-    (hS.isWilsonComplexTerm_box hL28 hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox)).add
-    (hS.isWilsonComplexTerm_quadraticTail hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ)).add
-    (h₂ hMc hϱ₂ hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ)).add
-    ((h₃ hMc hϱ₃ hc hb hc₁₀' hc₁₄ hC₂₄ hbox).add
-      (hS.isWilsonComplexTerm_decrement hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ))).add
-    (h₄ hMc hϱ₄ hc₁₀' hc₁₄ hC₂₄ hbox) |>.mono fun p ↦
-      p.hX.norm_localWilsonPartInner_sub_le p.hL p.𝔫 p.Z p.V p.reference p.F.toComplex p.𝔫.g p.φ
-        p.boxConfig p.𝔠 p.x
+  -- Step A: the label and the box
+  have hlabel := h₁ hMc hϱ₁ hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
+  have hboxA := hS.isWilsonComplexTerm_box hL28 hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox
+  -- Step B: the order at least two, the first order, the two parts at vanishing fields, the collar
+  have hB2 := hS.isWilsonComplexTerm_quadraticTail hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
+  have hB1 := h₂ hMc hϱ₂ hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
+  have hB0 := h₃ hMc hϱ₃ hc hb hc₁₀' hc₁₄ hC₂₄ hbox
+  have hdecr := hS.isWilsonComplexTerm_decrement hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
+  have hcollar := h₄ hMc hϱ₄ hc₁₀' hc₁₄ hC₂₄ hbox
+  exact (hlabel.add hboxA).add hB2 |>.add hB1 |>.add (hB0.add hdecr) |>.add hcollar |>.mono fun p ↦
+    p.hX.norm_localWilsonPartInner_sub_le p.hL p.𝔫 p.Z p.V p.reference p.F.toComplex p.𝔫.g p.φ
+      p.boxConfig p.𝔠 p.x
 
 variable [ConnectedSpace G.carrier] {hr : G.IsLogRadius r} {hG : G.LieInput}
   {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
+
+section Point
+
+variable {a : AdmissibleConstants} {S : ParameterSystem} {ĝ : ℕ → ℝ}
+  (hS : S.IsAdmissible a ĝ) (hL : 28 ≤ S.L) {𝔫 : StageNumbers S.toCubeSystem G} {eMc : ℕ}
+  (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc) (h𝔱 : 𝔫.UsesMeanTransports) {n : ℕ}
+  {ℓ : Label S.toCubeSystem n} {P : ROperationParams} {X : Finset (S.pi n ℓ.ord_le).Idx}
+  (hX : ℓ.IsSmallOld P.toOperationParams X) (hnum : 𝔫.HasSystemNumbers n) (hsep : ℓ.Separated)
+  {φ : ℕ → Site S.size → ℝ} (hφ : ℓ.AreCutoffs φ) {β : ℝ}
+  (hβ : ∀ i, P.oldOrder n ≤ i → i ≤ n →
+    |(S.coupling (i - 1) ^ 2)⁻¹ - (S.coupling i ^ 2)⁻¹| ≤ β)
+  {ε : ℝ} (hε : 0 < ε) (hεrd : ε ≤ √(ĝ n)) {V : GField G (S.cellNum n)} {F : Data G S.toScales}
+  {x : hX.OrderCoordinates hL hG} {B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG}
+  (hF : hX.IsRealFields hL 𝔫 ε V F x.1.toField B)
+  (hχ : softChi 𝔫.κs (2 * ℓ.boxHalfTest P X 𝔫 F / 𝔫.ε (P.oldOrder n)) ≠ 0)
+  {R : SignedPerm (Fin 4)} {c₉ B₈ : ℝ} {Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG}
+  {W : Data G S.toScales} (hpt : hX.IsRealPoint hL 𝔫 Kd (2 * P.aStar) V
+    (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ √(ĝ n) V) F.toComplex Z x B W)
+  {𝔠 : ℓ.OuterCoordinates P.toOperationParams X hG} {ρ : ℝ} (hρ : 0 < ρ) (hρrd : ρ ≤ √(ĝ n) / 4)
+  (h𝔠 : ‖𝔠‖ ≤ ρ)
 
 /-- **The data of `prop:wilson-local-complex` at one pair, from the hypotheses of the proposition**
 (Core): the radius is `r_⋄ = ĝ_n^{1/2}`, the threshold that of the system at the old order, and `ε`
 and `ρ` are the numbers of the proposition, the sizes of the pair.  So `WilsonComplexPoint` asks for
 nothing that the proposition does not have.  The bound of the test of `F` is that of the support of
 `χ_{h,1/2}`, and those of the coupling are `lem:treated-coupling`. -/
-def WilsonComplexPoint.ofAdmissible {a : AdmissibleConstants} {S : ParameterSystem} {ĝ : ℕ → ℝ}
-    (hS : S.IsAdmissible a ĝ) (hL : 28 ≤ S.L) {𝔫 : StageNumbers S.toCubeSystem G} {eMc : ℕ}
-    (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc) (h𝔱 : 𝔫.UsesMeanTransports) {n : ℕ}
-    {ℓ : Label S.toCubeSystem n} {P : ROperationParams} {X : Finset (S.pi n ℓ.ord_le).Idx}
-    (hX : ℓ.IsSmallOld P.toOperationParams X) (hnum : 𝔫.HasSystemNumbers n) (hsep : ℓ.Separated)
-    {φ : ℕ → Site S.size → ℝ} (hφ : ℓ.AreCutoffs φ) {β : ℝ}
-    (hβ : ∀ i, P.oldOrder n ≤ i → i ≤ n →
-      |(S.coupling (i - 1) ^ 2)⁻¹ - (S.coupling i ^ 2)⁻¹| ≤ β)
-    {ε : ℝ} (hε : 0 < ε) (hεrd : ε ≤ √(ĝ n)) {V : GField G (S.cellNum n)} {F : Data G S.toScales}
-    {x : hX.OrderCoordinates hL hG} {B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG}
-    (hF : hX.IsRealFields hL 𝔫 ε V F x.1.toField B)
-    (hχ : softChi 𝔫.κs (2 * ℓ.boxHalfTest P X 𝔫 F / 𝔫.ε (P.oldOrder n)) ≠ 0)
-    {R : SignedPerm (Fin 4)} {c₉ B₈ : ℝ} {Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG}
-    {W : Data G S.toScales} (hpt : hX.IsRealPoint hL 𝔫 Kd (2 * P.aStar) V
-      (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ √(ĝ n) V) F.toComplex Z x B W)
-    {𝔠 : ℓ.OuterCoordinates P.toOperationParams X hG} {ρ : ℝ} (hρ : 0 < ρ) (hρrd : ρ ≤ √(ĝ n) / 4)
-    (h𝔠 : ‖𝔠‖ ≤ ρ) : WilsonComplexPoint hr hG K Kd eMc c₉ B₈ :=
+def WilsonComplexPoint.ofAdmissible : WilsonComplexPoint hr hG K Kd eMc c₉ B₈ :=
   have hκ := hnum.κs_eq
   have hh : P.oldOrder n ≤ n := hX.oldOrder_lt.le
   have hβ' (i) (hi : P.oldOrder n ≤ i) (hin : i ≤ n) :
@@ -153,6 +162,19 @@ def WilsonComplexPoint.ofAdmissible {a : AdmissibleConstants} {S : ParameterSyst
       rw [invCouplingSq_congr φ hnum.g_eq, hnum.g_eq n le_rfl]
       exact Label.invCouplingSq_le_oldCouplingBound hsep hφ hS.stepNumbers P.one_le_depth
         hX.isActive.depth_lt.le hj hzj hzj' }
+
+omit [ConnectedSpace G.carrier] in
+/-- **The conditions "for `γ` small" at the data of the proposition** (Core,
+`prop:wilson-local-complex`): they are `IsWilsonComplexSmall` for the numbers of the system, which
+holds for small `γ` (`AdmissibleConstants.exists_isWilsonComplexSmall`). -/
+theorem WilsonComplexPoint.isSmall_ofAdmissible {C₂₄ Kc δ c : ℝ}
+    (h : IsWilsonComplexSmall S.toCubeSystem P n δ C₂₄ Kc c β (S.coupling n) (S.ε (P.oldOrder n))
+      √(ĝ n)) :
+    (ofAdmissible hS hL h𝔫 h𝔱 hX hnum hsep hφ hβ hε hεrd hF hχ hpt hρ hρrd h𝔠).IsSmall
+      C₂₄ Kc δ P.aStar c :=
+  ⟨rfl, hnum.g_eq n le_rfl ▸ h⟩
+
+end Point
 
 /-- **The local Wilson part at a complex pair** (Core, `prop:wilson-local-complex`):
 `|W^loc_X(e^{i𝔠}V; f) - W^loc_X(V; f)| ≤ η_c` for `‖𝔠‖_∞ ≤ ρ_c ≤ ¼r_⋄`, `r_⋄ = ĝ_n^{1/2}`, with
@@ -272,7 +294,9 @@ theorem HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le
     have hgn := hnum.g_eq n le_rfl
     let p := WilsonComplexPoint.ofAdmissible hS' hL h𝔫 h𝔱 hX hnum hsep hφ hdec hε hεrd hF hχ
       (hPa ▸ hpt) hρ hρrd h𝔠
-    have hp : p.IsSmall C₂₄ Kc (min δ₁ δ₂) aStar (min c₀ (min c₁ cX)) := ⟨hPa, hgn ▸ hsm⟩
+    have hp : p.IsSmall C₂₄ Kc (min δ₁ δ₂) aStar (min c₀ (min c₁ cX)) :=
+      hPa ▸ WilsonComplexPoint.isSmall_ofAdmissible hS' hL h𝔫 h𝔱 hX hnum hsep hφ hdec hε hεrd hF hχ
+        (hPa ▸ hpt) hρ hρrd h𝔠 hsm
     refine (H _ (min_le_left _ _) p hp).trans ?_
     rw [← hκ, ← hgn]
     refine (mul_le_mul_of_nonneg_right (le_max_left C₀ 1) ?_).trans

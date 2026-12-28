@@ -409,7 +409,7 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_farWeight_inner
       K' ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd) ≤ c' := le_trans (by gcongr) h
   have h₁ := H₁ h𝔫 h𝔱 hPa hZ hrd hrdε hε₀ hεε hF hsize (hκ hKc₁ (le_max_left _ _) hsm₁) hρ hρrd h𝔠
     hg hw₁ hγ (η := ℓ.wilsonInnerWeight X)
-    (fun p _ ↦ by unfold Label.wilsonInnerWeight; split_ifs <;> simp)
+    (fun p _ ↦ Label.abs_wilsonInnerWeight_le_one p)
     (fun p hp h₃ h ↦ hX.fst_mem_of_wilsonInnerWeight_ne_zero hL hp h₃ h) hB₁ hB₂ B hA
   -- the outer collar
   have hζ (p) : |(ℓ.farWeight P.toOperationParams X (fun _ ↦ g) * (1 - ℓ.wilsonInnerWeight X)) p| ≤

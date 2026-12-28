@@ -97,6 +97,32 @@ def wilsonInnerWeight (p : Site C.size × Fin 4 × Fin 4) : ℝ :=
   if ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ y ∈ ((C.pi n ℓ.ord_le).unionSites X)ᶜ,
     C.M * C.R n * C.L ^ n ≤ 2 * dinf z y then 1 else 0
 
+section InnerWeight
+
+variable {ℓ X}
+
+/-- `χ_in` is an indicator. -/
+theorem wilsonInnerWeight_eq_zero_or_one (p : Site C.size × Fin 4 × Fin 4) :
+    ℓ.wilsonInnerWeight X p = 0 ∨ ℓ.wilsonInnerWeight X p = 1 :=
+  (ite_eq_or_eq _ _ _).symm
+
+/-- `χ_in ≥ 0`. -/
+theorem wilsonInnerWeight_nonneg (p : Site C.size × Fin 4 × Fin 4) :
+    0 ≤ ℓ.wilsonInnerWeight X p := by
+  rcases wilsonInnerWeight_eq_zero_or_one (ℓ := ℓ) (X := X) p with h | h <;> simp [h]
+
+/-- `χ_in ≤ 1`. -/
+theorem wilsonInnerWeight_le_one (p : Site C.size × Fin 4 × Fin 4) :
+    ℓ.wilsonInnerWeight X p ≤ 1 := by
+  rcases wilsonInnerWeight_eq_zero_or_one (ℓ := ℓ) (X := X) p with h | h <;> simp [h]
+
+/-- `|χ_in| ≤ 1`. -/
+theorem abs_wilsonInnerWeight_le_one (p : Site C.size × Fin 4 × Fin 4) :
+    |ℓ.wilsonInnerWeight X p| ≤ 1 :=
+  (abs_of_nonneg (wilsonInnerWeight_nonneg p)).trans_le (wilsonInnerWeight_le_one p)
+
+end InnerWeight
+
 /-- **`χ_out = χ_𝖻 - χ_in`** (Core, `lem:wilson-tail`), with `χ_𝖻` based in `X^∼`. -/
 def wilsonOuterWeight : Site C.size × Fin 4 × Fin 4 → ℝ :=
   (fun p ↦ (ℓ.componentNbhd X 1 : Set (Site C.size)).indicator 1 p.1) - ℓ.wilsonInnerWeight X
