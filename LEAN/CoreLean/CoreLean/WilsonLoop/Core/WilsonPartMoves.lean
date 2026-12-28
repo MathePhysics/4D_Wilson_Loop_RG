@@ -48,6 +48,9 @@ moves give the move from `P₀` to `P` (`AreWilsonPartMoves`).
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_hasWilsonPartMoves`: the moves at one pair.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.IsWilsonCentreAt.exists_isWilsonPartCentreAt`: the centres
   exist where the regular data of `c₁` are regular.
+* `CoreLean.WilsonLoop.IsLayerPairOver.ofConfig_zero`,
+  `CoreLean.WilsonLoop.Label.AreSmallOld.isWilsonPairOver_ofConfig_zero`: the pair `(U, 0)` over the
+  base satisfies the explicit conditions.
 
 ## References
 
@@ -154,7 +157,9 @@ theorem IsWilsonPairOver.mono {Y : Finset (Site C.size)} {U : SupportField G Y} 
 variable {h𝒳 hL 𝔫 R s 𝒵 f} in
 /-- **The Wilson pair at the real base** (Core, `lem:wilson-tail-complex`).
 At any forms where `c₁` is defined at `U`, the pair `(U, 0)` is real and satisfies the same
-explicit bounds as a pair over `U`, for nonnegative form bounds. -/
+explicit bounds as a pair over `U`, for nonnegative form bounds.  It has the gauge field of the
+real point of `lem:real-point`, but in general not its second entry, which is the current of the
+field for the pairs formed from a minimiser or a chain. -/
 theorem isWilsonPairOver_ofConfig_zero {Y : Finset (Site C.size)} {U : SupportField G Y}
     {α τ : ℕ → ℝ} {q : PairOn N Y} {H₁ H₂ H₃ : Form1 N C.size}
     (hq : IsLayerPairOver C G (h𝒳.chainNewSeq hL).Ω n α τ U q) (hτ : ∀ i ≤ n, 0 ≤ τ i)

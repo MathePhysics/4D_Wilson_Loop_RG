@@ -418,6 +418,9 @@ theorem componentAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le
   -- its right side tends to zero with the coupling
   have _ := @AdmissibleConstants.exists_wilsonTailComplexBound_le
+  -- its first pair can be the real pair over the base, for the comparison in
+  -- prop:component-integral-complex
+  have _ := @Label.AreSmallOld.isWilsonPairOver_ofConfig_zero
   -- two of its steps at a regular centre, where the proposition uses the forms at a base in the
   -- domain: (B2), and the part (B1)(iii)
   -- two steps of prop:wilson-local-complex at a regular centre, where its proof uses the forms at a
