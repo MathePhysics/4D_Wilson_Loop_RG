@@ -102,6 +102,7 @@ public import CoreLean.WilsonLoop.Core.BackgroundFieldPairDomain
 public import CoreLean.WilsonLoop.Core.BackgroundFieldRate
 public import CoreLean.WilsonLoop.Core.BackgroundGauge
 public import CoreLean.WilsonLoop.Core.BackgroundGaugeCovariance
+public import CoreLean.WilsonLoop.Core.BackgroundLayerConditions
 public import CoreLean.WilsonLoop.Core.BackgroundOperators
 public import CoreLean.WilsonLoop.Core.BallCubes
 public import CoreLean.WilsonLoop.Core.BareCosetConfigSymmetry
