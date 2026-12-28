@@ -1010,6 +1010,10 @@ theorem coreAttachments : True := by
   -- bonds (def:chain-pair, lem:two-averages), and the case of the trivial field
   have _ := @MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_isRealBodyChain
   have _ := @Label.AreSmallOld.isRealBodyChain_one
+  -- the conditions on this chain, derived at a real pair (def:chain-pair)
+  have _ := @MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_areBodyLinksReal
+  have _ := @Label.AreSmallOld.firstConfig_eq_centredMinimiser
+  have _ := @Label.AreSmallOld.secondConfig_eq_centredMinimiser
   -- the condition of the chain on the full configuration, from the Wilson part and at the new
   -- background
   have _ := @Label.AreSmallOld.IsWilsonTailAt.isRegularMinimiser_full

@@ -25,7 +25,8 @@ then the data of `c₁` on the outer bonds of `𝖻_X` are near the averages of 
 
 * `CoreLean.WilsonLoop.MinimiserConstants.IsRegularMinimiser`: a minimal configuration in the axial
   gauge of the mean transports for regular data.
-* `CoreLean.WilsonLoop.Label.AreSmallOld.IsRealBodyChain`: the links of the body at a real pair.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.IsRealBodyChain`: the links of the body at a real pair;
+  `MinimiserConstants.exists_isRealBodyChain` (`Core/BodyChainReal.lean`) derives them.
 
 ## Main statements
 
