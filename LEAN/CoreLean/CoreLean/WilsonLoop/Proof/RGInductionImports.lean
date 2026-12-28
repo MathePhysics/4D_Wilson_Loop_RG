@@ -370,8 +370,9 @@ public import CoreLean.WilsonLoop.Proof.WilsonTailRuns
 The statements below
 `CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window` which are not yet
 proved (`Proof/RGExistence.lean`, `Proof/RGInduction.lean`, and the parts of the estimates at the
-stopping step in `Proof/StoppingTermSteps.lean`) record in their proofs the infrastructure
-which is built for them, and so does `CoreLean.WilsonLoop.coreAttachments`
+stopping step and on the two runs in `Proof/StoppingTermSteps.lean` and
+`Proof/TwoRunTermSteps.lean`) record in their proofs the infrastructure which is
+built for them, and so does `CoreLean.WilsonLoop.coreAttachments`
 (`Proof/CoreAttachments.lean`, continued in `Proof/ComponentAttachments.lean`), which two of them
 cite.  This file imports the modules of that infrastructure and declares nothing.  A new citation
 there adds the import of its module here; the modules which the statements themselves need are

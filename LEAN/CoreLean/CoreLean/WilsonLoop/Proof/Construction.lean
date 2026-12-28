@@ -73,7 +73,10 @@ the order of [WL] `app:constants`:
   from its three parts, `eq:two-integrals`, `lem:term-bound` and `prop:large-field-weight`
   (`Proof/StoppingTermSteps.lean`);
 * `exists_eventually_hasTwoRunTermBounds_of_hasDensities` (`Proof/RGInduction.lean`): there is a
-  threshold such that every such construction has the bounds of [WL] §9–§11 on two runs.
+  threshold such that every such construction has the bounds of [WL] §9–§11 on two runs; it is
+  proved from the estimates at the stopping step and its two parts, `lem:matched-decomposition`
+  and the pair bounds of `thm:lf-comparison`, `prop:stopping-shells` and `sec:cauchy-proof`
+  (`Proof/TwoRunTermSteps.lean`).
 
 The estimates are not stated for a construction chosen by `Classical.choice` from the existence,
 of which nothing could be proved, but for every construction with the two properties; where this

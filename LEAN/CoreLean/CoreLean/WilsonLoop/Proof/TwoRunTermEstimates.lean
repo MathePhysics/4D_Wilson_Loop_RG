@@ -1,0 +1,242 @@
+module
+
+public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
+public import CoreLean.WilsonLoop.Proof.TwoRunTerms
+
+/-!
+# The bounds on two runs with the labelled terms of the runs of a construction — [WL] §9–§11
+
+[WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`) compares the renormalised
+expectations `W_K(𝒞)` and `W_{K+1}(𝒞)` through the labelled terms of two runs of the construction
+(`sec:two-runs`): run A for the target `(K, ḡ)`, stopped after `K' = K - j_q` steps, and run B for
+`(K + 1, ḡ)`, stopped after `K' + 1` steps.  This file names these runs for a construction of [WL]
+(`ZeroCouplingSetting.WLConstruction`), states the two parts of [WL] §9–§11 which are about them,
+and proves that with the three parts of the estimates at the stopping step
+(`Proof/StoppingTermEstimates.lean`) they give the bounds on two runs with the labelled terms
+(`RGConstruction.HasTwoRunTermBounds`).
+
+## Main definitions
+
+* `ZeroCouplingSetting.WLConstruction.stoppingTermsSucc`: the labelled terms of run B, the run of
+  the target `(K + 1, ḡ)` at its stopping step, typed at the step `K' + 1`.
+* `ZeroCouplingSetting.WLConstruction.HasMatchedTerms`: the terms of the two runs are matched
+  ([WL] `lem:matched-decomposition`).
+* `ZeroCouplingSetting.WLConstruction.HasPairBounds`: the bounds of the all-small-field pair and
+  of the other young pairs by `C a_K (Z_A + Z_B)` ([WL] `thm:lf-comparison`,
+  `prop:stopping-shells`, the proof of `thm:cauchy`).
+
+## Main statements
+
+* `ZeroCouplingSetting.WLConstruction.cubeSystem_isShift_stoppingTermsSucc`: the grids of run B
+  at the shared scales are those of run A ([WL] `lem:shared-parameters`(i)).
+* `ZeroCouplingSetting.WLConstruction.HasStoppingValue.hasTwoRunTermBounds`: the value of the
+  identity, the bounds of the terms and the weight of the large-field terms at the stopping step,
+  with the matching and the pair bounds, give `RGConstruction.HasTwoRunTermBounds`.
+
+## Implementation notes
+
+* **The constant of run B is kept.**  [WL] compares the numerators of run B with the constant
+  loop exponent of run A and restores it in `eq:constant-swap`, by `|E^B_const - E^A_const| ≤
+  C x^W_K` (Supplement `S-eq:loop-numbers`, `S-prop:dressed-loops-two-runs`).  The constant
+  `E_const` is supplied data of the terms in Lean (`TubeSetting.StoppingTermsData`), so the pair
+  bounds are stated for the dressed loops of the two runs as they are, with `constSwap = 0`: the
+  difference `(e^{E^B - E^A} - 1) Ŵ^B` of the two forms is at most `C x^W_K` times the bound of
+  `lem:term-bound`, and `x^W_K` is a term of `a_K` (`ComparisonScales.loopNumber_le_cauchyRate`).
+* **What the parts read.**  The matching and the pair bounds read the indices, the labels, the
+  masses and the dressed loops of the terms, which are those of the densities of the runs, and not
+  the supplied data of the form of the loop on `ℓ₀`; they are stated for all supplied data.  The
+  labelled terms of a density are indexed by their labels (`Density.labelledTerms`), and the labels
+  of run A with the trivial choices at the extra step fix those of run B, so there is at most one
+  matching (`StoppingTerms.Matching`): the pair bounds are stated for every matching.
+* **The setting** is that of [WL] `sec:two-runs`: an ensemble `𝒞` with admissible loops at a level
+  `q ≥ q_♯(c_𝒞, ḡ)`, and `K` large.  The numbers of the comparison (the exponents
+  `ComparisonScales`, the constants `C`, `c`, the ratio `ρ` and the index from which the bounds
+  hold) depend on the ensemble, `ḡ` and `q`, as the constants of `thm:cauchy` do.
+
+## References
+
+* [WL] `sec:two-runs`, `lem:shared-parameters`, `lem:matched-decomposition`, `eq:young-old`,
+  `thm:lf-comparison`, `prop:stopping-shells`, `sec:cauchy-proof`, `eq:cauchy-sequence`,
+  `eq:constant-swap`.
+* Supplement `S-lem:matched-terms`, `S-prop:dressed-loops-two-runs`, `S-eq:loop-numbers`.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open scoped Topology
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+variable {N : ℕ}
+
+namespace ZeroCouplingSetting.WLConstruction
+
+variable {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : ℕ} [NeZero L]
+  {P : ZeroCouplingSetting G L} {T : TermConstants} (w : P.WLConstruction T)
+  {gbar : ℝ} (hg : 0 < gbar) (hle : gbar ≤ w.rg.constants.γ₀)
+
+/-- **The labelled terms of run B** ([WL] `sec:two-runs`): the labelled terms of the run of the
+target `(K + 1, ḡ)` at its stopping step `K + 1 - j_q` (`stoppingTerms`), at the step `K' + 1` of
+run B for the stopping step `K' = K - j_q` of run A ([WL] `lem:shared-parameters`(ii)). -/
+def stoppingTermsSucc {mT q K : ℕ} (hmq : 1 ≤ mT + q) (hK : w.rg.stoppingIndex gbar q ≤ K)
+    (E : Ensemble (2 * L ^ (mT + q)) G) (D : w.StoppingTermsData hg hle (hK.trans K.le_succ) E) :
+    StoppingTerms (w.stoppingValue hg hle (hK.trans K.le_succ) E) L
+      (K - w.rg.stoppingIndex gbar q + 1) :=
+  (w.stoppingTerms hg hle hmq (hK.trans K.le_succ) E D).castStep (Nat.sub_add_comm (m := 1) hK)
+
+variable {w hg hle}
+
+/-- **[WL] `lem:shared-parameters`(i) for the grids**: the cube system of run B is the shift of that
+of run A.  Both runs have the tube of `ḡ` and the torus of the theorem; the step of run B is one
+more, and its cube size at the scale `j + 1` is `R^{[(K + 1) - (j + 1)]} = R^{[K - j]}`, the cube
+size of run A at the scale `j`. -/
+theorem cubeSystem_isShift_stoppingTermsSucc {mT q K : ℕ} (hmq : 1 ≤ mT + q)
+    (hK : w.rg.stoppingIndex gbar q ≤ K) (E : Ensemble (2 * L ^ (mT + q)) G)
+    (DA : w.StoppingTermsData hg hle hK E)
+    (DB : w.StoppingTermsData hg hle (hK.trans K.le_succ) E) :
+    (w.stoppingTerms hg hle hmq hK E DA).cubeSystem.IsShift
+      (w.stoppingTermsSucc hg hle hmq hK E DB).cubeSystem := by
+  rw [stoppingTermsSucc, StoppingTerms.cubeSystem_castStep]
+  refine ⟨rfl, ?_, ?_, rfl, rfl, fun j ↦ ?_⟩
+  · change K + 1 - _ = K - _ + 1
+    omega
+  · change K + 1 - (K + 1 - _) + mT = K - (K - _) + mT
+    omega
+  · change StoppingData.cubeExp _ _ (K + 1 - (j + 1)) = StoppingData.cubeExp _ _ (K - j)
+    congr 1
+    omega
+
+variable (w) in
+/-- **The terms of the two runs are matched** ([WL] `lem:matched-decomposition`, Supplement
+`S-lem:matched-terms`): for every ensemble `𝒞` with admissible loops at a level
+`q ≥ q_♯(c_𝒞, ḡ)`, with `m_T + q ≥ 1`, for `K` large there is a matching
+(`StoppingTerms.Matching`) of the labelled terms of run A at its stopping step `K' = K - j_q`
+(`stoppingTerms`) with those of run B at `K' + 1` (`stoppingTermsSucc`), whatever the supplied
+data of the form of the loop on `ℓ₀`, which the matching does not read.
+
+The last clause of the matching is **tentative** (see `StoppingTerms.Matching`). -/
+def HasMatchedTerms (Λstar : ℝ) : Prop :=
+  ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
+    (E : Ensemble (2 * L ^ (mT + q)) G), E.Admissible Λstar →
+    w.rg.constants.qsharp E.repConst g ≤ q → ∃ k₀ : ℕ,
+      ∀ (K : ℕ) (hK : w.rg.stoppingIndex g q < K), k₀ ≤ K →
+      ∀ (DA : w.StoppingTermsData hg hle hK.le E)
+        (DB : w.StoppingTermsData hg hle (hK.le.trans K.le_succ) E),
+        Nonempty ((w.stoppingTerms hg hle hmq hK.le E DA).Matching
+          (w.stoppingTermsSucc hg hle hmq hK.le E DB))
+
+variable (w) in
+/-- **The bounds of the young pairs of the two runs** ([WL] `thm:lf-comparison`,
+`prop:stopping-shells`, with `lem:soft-shells`, `cor:tested-quantities` and Supplement
+`S-prop:dressed-loops-two-runs`, as the proof of `thm:cauchy` in `sec:cauchy-proof` combines
+them): for every ensemble `𝒞` with admissible loops at a level `q ≥ q_♯(c_𝒞, ḡ)`, with
+`m_T + q ≥ 1`, there are exponents of the comparison (`ComparisonScales`), constants `C`, `c > 0`
+and a ratio `0 ≤ ρ < 1` such that for `K` large, with `a_K = C (ρ^K + e^{-cH} + H^{2 - a_*} +
+x^W_K)` (`ComparisonScales.cauchyRate`, [WL] `eq:cauchy-sequence`), the labelled terms of run A at
+`K' = K - j_q` and of run B at `K' + 1` have
+
+* the bound of the all-small-field pair, `|Z^B_{ℓ₀} - Z^A_{ℓ₀}| + |N^B_{ℓ₀} - N^A_{ℓ₀}| ≤
+  a_K (Z_A + Z_B)` (`StoppingTerms.TrivialPairBound`);
+* for every matching, the bound of the other young pairs at the depth `m = ⌊H/2⌋`
+  (`eq:young-old`) by `a_K (Z_A + Z_B)` (`StoppingTerms.Matching.YoungPairBound`).
+
+The dressed loops of run B keep its constant (module docstring); the terms with their masses and
+dressed loops are those of the runs, whatever the supplied data of the form of the loop on `ℓ₀`. -/
+def HasPairBounds (Λstar : ℝ) : Prop :=
+  ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
+    (E : Ensemble (2 * L ^ (mT + q)) G), E.Admissible Λstar →
+    w.rg.constants.qsharp E.repConst g ≤ q →
+    ∃ (S : ComparisonScales) (C c ρ : ℝ) (k₀ : ℕ), 0 < c ∧ 0 ≤ ρ ∧ ρ < 1 ∧
+      ∀ (K : ℕ) (hK : w.rg.stoppingIndex g q < K), k₀ ≤ K →
+      ∀ (DA : w.StoppingTermsData hg hle hK.le E)
+        (DB : w.StoppingTermsData hg hle (hK.le.trans K.le_succ) E),
+        (w.stoppingTerms hg hle hmq hK.le E DA).TrivialPairBound
+            (w.stoppingTermsSucc hg hle hmq hK.le E DB) (C * S.cauchyRate c ρ K) ∧
+          ∀ M : (w.stoppingTerms hg hle hmq hK.le E DA).Matching
+              (w.stoppingTermsSucc hg hle hmq hK.le E DB),
+            M.YoungPairBound (S.youngDepth K) (C * S.cauchyRate c ρ K)
+
+variable {Λstar : ℝ}
+
+/-- **The bounds on two runs with the labelled terms of the runs** ([WL] §9–§11): the value of the
+identity at the stopping step (`HasStoppingValue`, `eq:two-integrals`), the bounds of the terms with
+the constant `C_w` of the constants `c` of the large-field weights (`HasStoppingTermBounds`,
+`lem:term-bound`), the weight of the large-field terms with their coefficient `B_h`
+(`HasLargeFieldWeight`, `prop:large-field-weight`), the matching of the terms of the two runs
+(`HasMatchedTerms`, `lem:matched-decomposition`) and the bounds of the young pairs
+(`HasPairBounds`, `thm:lf-comparison`, `prop:stopping-shells`) give the bounds on two runs with the
+labelled terms (`RGConstruction.HasTwoRunTermBounds`).
+
+The runs are the labelled terms of the run of the target at `K` and at `K + 1`
+(`stoppingTerms`, `stoppingTermsSucc`), on the cube systems of `lem:shared-parameters`(i)
+(`cubeSystem_isShift_stoppingTermsSucc`), with the constant of run B kept (`constSwap = 0`); the
+constants `B_E(𝒞)`, `I_*(𝒞)` and `δ̄_LF` are those of the stopping step, which do not depend on
+`K`, and the constant `C` of `eq:cauchy-sequence` is the larger of that of the pair bounds and
+`e^{B_E + I_*} (1 + δ̄_LF)`. -/
+theorem HasStoppingValue.hasTwoRunTermBounds (c : LargeFieldConstants) (hv : w.HasStoppingValue)
+    (hB : w.HasStoppingTermBounds Λstar c.weightConstant)
+    (hC : w.HasLargeFieldWeight c.historyCoefficient) (hM : w.HasMatchedTerms Λstar)
+    (hP : w.HasPairBounds Λstar) : w.rg.HasTwoRunTermBounds Λstar := by
+  intro mT g hg hle q hmq E hE hlevel
+  obtain ⟨Q, hQ⟩ := hB mT q hmq
+  obtain ⟨δ, hδ, -, hLF⟩ := hC mT q hmq
+  obtain ⟨k₁, hM⟩ := hM mT q hmq g hg hle E hE hlevel
+  obtain ⟨S, C₀, c₀, ρ, k₂, hc₀, hρ₀, hρ₁, hP⟩ := hP mT q hmq g hg hle E hE hlevel
+  set j := w.rg.stoppingIndex g q
+  set C := max C₀ (Real.exp (Q.remainderSum g E.data + Q.insertionTotal g E.data) * (1 + δ g))
+  have hC₀ : 0 ≤ C := le_max_of_le_right (by have := hδ g; positivity)
+  refine ⟨{ c with
+    scales := S
+    const := C
+    decay := c₀
+    ratio := ρ
+    start := max (max k₁ k₂) (j + 1)
+    decay_pos := hc₀
+    ratio_nonneg := hρ₀
+    ratio_lt_one := hρ₁
+    remainderSum := Q.remainderSum g E.data
+    insertionTotal := Q.insertionTotal g E.data
+    largeFieldWeight := δ g
+    exp_mul_le_const := le_max_right _ _
+    exists_twoRunTerms := fun K hK ↦ ?_ }⟩
+  have hjK : j < K := (le_max_right _ _).trans hK
+  have hk₁ : k₁ ≤ K := (le_max_left _ _).trans ((le_max_left _ _).trans hK)
+  have hk₂ : k₂ ≤ K := (le_max_right _ _).trans ((le_max_left _ _).trans hK)
+  -- the supplied data of the two runs at which the terms have the bounds of `lem:term-bound`
+  obtain ⟨DA, hTA, -⟩ := hQ g hg hle E hE hlevel K hjK
+  obtain ⟨DB, hTB, -⟩ := hQ g hg hle E hE hlevel (K + 1) (hjK.trans K.lt_succ_self)
+  obtain ⟨M⟩ := hM K hjK hk₁ DA DB
+  obtain ⟨h₀, hy⟩ := hP K hjK hk₂ DA DB
+  have hTB' : (w.stoppingTermsSucc hg hle hmq hjK.le E DB).TermBound (Q.remainderSum g E.data)
+      (Q.insertionTotal g E.data) c.weightConstant :=
+    (StoppingTerms.termBound_castStep_iff _).2 hTB
+  have hLB : (w.stoppingTermsSucc hg hle hmq hjK.le E DB).LargeFieldWeight c.historyCoefficient
+      (δ g) :=
+    (StoppingTerms.largeFieldWeight_castStep_iff _).2
+      (hLF g hg hle E hlevel (K + 1) (hjK.trans K.lt_succ_self) DB)
+  have hrate : C₀ * S.cauchyRate c₀ ρ K ≤ C * S.cauchyRate c₀ ρ K :=
+    mul_le_mul_of_nonneg_right (le_max_left _ _) (S.cauchyRate_nonneg hρ₀ K)
+  -- the runs at the numbers `W_K`, `W_{K+1}` (`eq:two-integrals`), with the constant of run B
+  have hvA := hv mT q hmq g hg hle K hjK.le E
+  have hvB := hv mT q hmq g hg hle (K + 1) (hjK.le.trans K.le_succ) E
+  refine ⟨⟨0, _, by rw [Complex.exp_zero, one_mul],
+    (w.stoppingTerms hg hle hmq hjK.le E DA).copy hvA,
+    (w.stoppingTermsSucc hg hle hmq hjK.le E DB).copy hvB,
+    cubeSystem_isShift_stoppingTermsSucc hmq hjK.le E DA DB, M.copy hvA hvB⟩,
+    (StoppingTerms.termBound_copy_iff hvA).2 hTA,
+    (StoppingTerms.termBound_copy_iff hvB).2 hTB',
+    (StoppingTerms.largeFieldWeight_copy_iff hvA).2 (hLF g hg hle E hlevel K hjK DA),
+    (StoppingTerms.largeFieldWeight_copy_iff hvB).2 hLB,
+    (h₀.mono hrate), ((hy M).mono hrate), ?_⟩
+  rw [norm_zero]
+  exact mul_nonneg hC₀ (S.loopNumber_nonneg K)
+
+end ZeroCouplingSetting.WLConstruction
+
+end WilsonLoop
+
+end CoreLean

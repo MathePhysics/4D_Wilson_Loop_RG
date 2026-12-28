@@ -1,0 +1,179 @@
+module
+
+public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
+public import CoreLean.WilsonLoop.Proof.RGExistence
+public import CoreLean.WilsonLoop.Proof.TwoRunTermEstimates
+
+/-!
+# The two parts of the bounds on two runs which are not at the stopping step — [WL] §9–§11
+
+[WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`) proves the bounds on two runs
+with the labelled terms (`RGConstruction.HasTwoRunTermBounds`) from the estimates at the stopping
+step of each run (§8) and two statements about the two runs together, each for every construction
+of [WL] with the densities of the Core, at constants beyond a threshold and a small bound `γ_♯`
+(`ForallWLConstantsBeyond`, `ZeroCouplingSetting.ForallWLConstructionsBelow`):
+
+* the matching of the terms of the two runs, `lem:matched-decomposition` with Supplement
+  `S-lem:matched-terms` (`exists_eventually_hasMatchedTerms_of_hasDensities`);
+* the bounds of the young pairs, the all-small-field pair among them, by `a_K (Z_A + Z_B)`:
+  `thm:lf-comparison` with `lem:soft-shells`, `cor:tested-quantities`, `prop:minimiser-distance`,
+  `prop:stopping-shells` and Supplement `S-prop:dressed-loops-two-runs`, as the proof of
+  `thm:cauchy` in `sec:cauchy-proof` combines them
+  (`exists_eventually_hasPairBounds_of_hasDensities`).
+
+`exists_eventually_hasTwoRunTermBounds_of_hasDensities` (`Proof/RGInduction.lean`) is proved from
+them and the three parts of the estimates at the stopping step (`Proof/StoppingTermSteps.lean`) by
+`ZeroCouplingSetting.WLConstruction.HasStoppingValue.hasTwoRunTermBounds`; the grids of the two runs
+at the shared scales (`lem:shared-parameters`(i)) are proved
+(`ZeroCouplingSetting.WLConstruction.cubeSystem_isShift_stoppingTermsSucc`).
+
+## Main statements
+
+The two statements are not yet proved.  Their proofs record the proved infrastructure built for
+each, so that the dependency graph shows it until the steps that use it are stated.
+
+* `exists_eventually_hasMatchedTerms_of_hasDensities`: [WL] `lem:matched-decomposition`.
+* `exists_eventually_hasPairBounds_of_hasDensities`: [WL] `thm:lf-comparison`,
+  `prop:stopping-shells`.
+
+## Implementation notes
+
+* **Why the matching and the pair bounds are apart.**  There is at most one matching of the terms
+  of the two runs (`StoppingTerms.Matching`: the terms of a density are indexed by their labels),
+  so the bounds of the young pairs for every matching say what [WL] says of the matching of the
+  choices.  The all-small-field pair and the other young pairs share the exponents of the
+  comparison (`ComparisonScales`: the depth `m = ⌊H/2⌋` and the rate `a_K`), which [WL] chooses once
+  (Supplement `S-def:close-densities`, `S-eq:comparison-scales`); they are one statement.
+* **What the statements assert beyond [WL]** is as for
+  `exists_eventually_hasTwoRunTermBounds_of_hasDensities` (`Proof/RGInduction.lean`): the
+  conditions on the constants of the terms which are debts of `WLConstantConditions` are not
+  assumed, and `HasDensities` does not state that the regular terms are independent of the torus
+  (`thm:densities`(ii), `lem:infinite-volume`(ii)), which the matching of the two runs uses.  The
+  terms are those of the runs as Lean defines them (`Proof/StoppingTermEstimates.lean`,
+  implementation notes); the pair bounds keep the constant of run B
+  (`Proof/TwoRunTermEstimates.lean`, implementation notes).
+
+## References
+
+* [WL] `sec:two-runs`, `lem:shared-parameters`, `lem:matched-decomposition`, `cor:unmatched-old`,
+  `eq:young-old`, `lem:soft-shells`, `prop:minimiser-distance`, `cor:tested-quantities`,
+  `thm:lf-comparison`, `prop:stopping-shells`, `eq:coupling-differences`, `sec:cauchy-proof`,
+  `app:constants`.
+* Supplement `S-lem:matched-terms`, `S-prop:dressed-loops-two-runs`, `S-lem:two-run-recursion`,
+  `S-lem:scale-constituents`.
+-/
+
+@[expose] public section
+
+open scoped Topology
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+variable {N : ℕ}
+
+/-- **[WL] `lem:matched-decomposition` for every construction with the densities of the Core.**
+For a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the
+constants such that every construction of [WL] at constants with the conditions of [WL] beyond it,
+a small bound `γ_♯`, a small `γ` and the densities of the Core has matched terms on two runs
+(`ZeroCouplingSetting.WLConstruction.HasMatchedTerms`): for every ensemble `𝒞` with admissible
+loops at a level `q ≥ q_♯(c_𝒞, ḡ)` and `K` large, matching the choices at the shared scales is an
+injection of the labelled terms of run A at `K' = K - j_q` into those of run B at `K' + 1` under
+which matched terms have the same labels at the shared scales (Supplement `S-lem:matched-terms`),
+which sends `ℓ₀` to `ℓ₀`, whose range has the trivial choices at the extra step and,
+**tentatively**, contains every term of run B with no large field there
+(`StoppingTerms.Matching`). -/
+theorem exists_eventually_hasMatchedTerms_of_hasDensities (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
+    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
+      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasMatchedTerms Λstar) := by
+  -- The two runs are runs of one construction, whose densities are densities of the Core with the
+  -- same coefficients on both tori (`WLConstruction.HasDensities`; [WL] `lem:infinite-volume`).
+  have _ :=
+    @ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_levelTubeSetting
+  have _ := @ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_cover
+  -- The labels of matched terms agree at the shared scales, and the regions of large fields of run
+  -- B are the preimages of those of run A there (`Label.AgreeShifted`, Supplement
+  -- `S-lem:matched-terms`); the cube system with one more step is a cube system of run B
+  -- (lem:shared-parameters(i)).
+  have _ := @Label.AgreeShifted.Z_succ
+  have _ := @Label.AgreeShifted.birthScale_blockPreimage
+  have _ := @CubeSystem.isShift_succ
+  -- Item 8: the count of cor:unmatched-old in each run, which the matching gives: a component born
+  -- at the latest at the scale `j` has history volume at least `K' + 1 - j`, and a term which is
+  -- not young at the scale `j` has a component of history volume at least `K' + 2 - j`; the bounds
+  -- `m + 1` of the old pairs and `K' + 1` of the unmatched terms follow, and
+  -- `TwoRunTerms.abs_sub_add_norm_sub_le` uses them.
+  have _ := @StoppingTerms.sub_le_historyVolume_of_birthScale_le
+  have _ := @StoppingTerms.exists_le_historyVolume_of_not_isYoung
+  have _ := @TwoRunTerms.exists_le_historyVolume_of_not_isYoung
+  have _ := @TwoRunTerms.exists_le_historyVolume_of_notMem_range
+  have _ := @Label.AgreeShifted.not_isYoung_succ
+  sorry
+
+/-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
+of the Core.**  For a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold
+of the constants such that every construction of [WL] at constants with the conditions of [WL]
+beyond it, a small bound `γ_♯`, a small `γ` and the densities of the Core has the bounds of the
+young pairs of its two runs (`ZeroCouplingSetting.WLConstruction.HasPairBounds`): for every
+ensemble `𝒞` with admissible loops at a level `q ≥ q_♯(c_𝒞, ḡ)` there are exponents of the
+comparison and constants `C`, `c > 0`, `0 ≤ ρ < 1` such that for `K` large the masses and the
+numerators of the all-small-field pair differ by at most `a_K (Z_A + Z_B)`, and those of the other
+young pairs at the depth `⌊H/2⌋`, summed, by at most `a_K (Z_A + Z_B)`, with
+`a_K = C (ρ^K + e^{-cH} + H^{2 - a_*} + x^W_K)` ([WL] `eq:cauchy-sequence`).
+
+[WL] bounds the geometric terms `λ_K` (`eq:leading-word-difference`) and `b^{(S)}_K`
+(`eq:stopping-shells`) by `C ρ^K`, the exchange of the stopping tests of `ℓ₀` by
+`prop:stopping-shells`, the excess integrals and the densities on the common support by
+`thm:lf-comparison` and `lem:soft-shells`, and the dressed loops by Supplement
+`S-prop:dressed-loops-two-runs`; with the constant of run B kept, the difference of the constant
+exponents, at most `C x^W_K` (Supplement `S-eq:loop-numbers`), enters the same bounds
+(`Proof/TwoRunTermEstimates.lean`). -/
+theorem exists_eventually_hasPairBounds_of_hasDensities (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
+    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
+      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasPairBounds Λstar) := by
+  have := hsimple.neZero
+  -- The young pairs of the two runs agree (eq:young-old, for both terms of a pair).
+  have _ := @TwoRunTerms.isYoung_iff
+  -- For the young pairs, split the integrands by [WL] eq:three-piece and bound the shells of the
+  -- ordinary and cascade tests by lem:soft-shells.
+  have _ := @smul_sub_smul_eq_min_smul_add_posPart.{0, 0}
+  have _ := @soft_shell_bound.{0}
+  have _ := @cascade_softChi_shell_bounds
+  have _ := @cascade_soft_shell_bound.{0}
+  -- A failure in Core eq:cascade complements a whole product. Use its cost and support as one
+  -- factor of [WL] eq:soft-shell-bound.
+  have _ := @Finset.posPart_mul_prod_sub_mul_prod_le.{0, 0}
+  have _ := @cascade_failure_shell.{0, 0}
+  -- Integrate [WL] eq:lf-comparison on each matched label (sec:cauchy-proof) and exchange the tests
+  -- of ℓ₀ in both quotients by prop:stopping-shells.
+  have _ := @min_mul_abs_exp_sub_exp_le
+  have _ := @matched_label_comparison.{0, 0}
+  have _ := @stopping_shells.{0, 0}
+  have _ := @summable_stoppingShellRate
+  -- The coefficients of the two runs are those of the families of the construction on both tori
+  -- (eq:coupling-differences, eq:beta-definition).
+  have _ := @ZeroCouplingSetting.WLConstruction.HasDensities.tendsto_familyCoeff_βc
+  -- The recursion of the two runs contracts ([WL] `app:conditions`, stage 3; Supplement
+  -- `lem:two-run-recursion`).
+  have _ := @WLConstantConditions.exp_mul_twoRunDepth_le
+  have _ := @inv_pow_twoRunDepth_le
+  -- The radii of the regular terms are values of Core `thm:small-field-step`: the radius of the
+  -- conditions of the Supplement is `𝗆 = ᾱ₀`, and `C_ct M ᾱ₀ ≤ θ_Δ / 4` (Supplement
+  -- `lem:scale-constituents`) holds beyond a threshold of the block size, which is a part of `Θ`.
+  have _ := @WLConstantConditions.min_ᾱ₀_ᾱ₁
+  have _ := @WLConstantConditions.exp_mul_twoRunSum_ᾱ₀_le
+  have _ := @WLConstantConditions.exists_wlThresholds_mul_ᾱ₀_le
+  sorry
+
+end WilsonLoop
+
+end CoreLean
