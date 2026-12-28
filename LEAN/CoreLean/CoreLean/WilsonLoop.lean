@@ -12,6 +12,7 @@ public import CoreLean.WilsonLoop.Cluster.MergeClasses
 public import CoreLean.WilsonLoop.Cluster.Occurrences
 public import CoreLean.WilsonLoop.Cluster.TreeGraph
 public import CoreLean.WilsonLoop.Cluster.Ursell
+public import CoreLean.WilsonLoop.Cluster.WeightSums
 public import CoreLean.WilsonLoop.Core.ActionFirstOrder
 public import CoreLean.WilsonLoop.Core.ActionFluctuation
 public import CoreLean.WilsonLoop.Core.ActionFluctuationChart
@@ -2591,6 +2592,7 @@ public import CoreLean.WilsonLoop.Core.UnitTransportGauge
 public import CoreLean.WilsonLoop.Core.UnitTransportTransfer
 public import CoreLean.WilsonLoop.Core.VacuumActivityBound
 public import CoreLean.WilsonLoop.Core.VacuumBound
+public import CoreLean.WilsonLoop.Core.VacuumClusters
 public import CoreLean.WilsonLoop.Core.ValFormL2
 public import CoreLean.WilsonLoop.Core.VanishingTerms
 public import CoreLean.WilsonLoop.Core.Variational

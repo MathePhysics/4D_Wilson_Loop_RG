@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Cluster.Ursell
+public import CoreLean.WilsonLoop.Cluster.WeightSums
 public import CoreLean.WilsonLoop.Core.CovariantInsertion
 public import CoreLean.WilsonLoop.Core.FamilyInsertions
 public import CoreLean.WilsonLoop.Core.LabelNoLargeFields
@@ -235,13 +235,6 @@ structure DressedLoopForm where
   `𝒮_k(U)` of `eq:space-of-step` about the real configurations of the step
   (`CoreTerm.stepNbhdPoints`); its definition is a debt. -/
   stepSpace : Set (PairOn N (univ : Finset (Site C.size)) × ((j : ℕ) → Form1 N (C.cellNum j)))
-
--- The home of this lemma is next to `HardCoreGas.clusterWeight` (`Cluster/Ursell.lean`); it is
--- here to spare the dependents of that file a rebuild.
-/-- **A multiset with a polymer of activity `0` has the weight `0`**: `Φ(Γ) = φ^U(Γ) Π c_𝒢`. -/
-theorem HardCoreGas.clusterWeight_eq_zero_of_mem {Q : Type*} (G : HardCoreGas Q)
-    {Γ : Multiset Q} {q : Q} (hq : q ∈ Γ) (h : G.activity q = 0) : G.clusterWeight Γ = 0 :=
-  mul_eq_zero_of_right _ (Multiset.prod_eq_zero (h ▸ Multiset.mem_map_of_mem _ hq))
 
 namespace DressedLoopForm
 
