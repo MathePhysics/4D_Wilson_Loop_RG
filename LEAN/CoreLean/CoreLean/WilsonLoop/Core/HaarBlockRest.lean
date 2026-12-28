@@ -71,6 +71,7 @@ theorem isRestFiniteOn_iff : B.IsRestFiniteOn s ↔
       ∀ y ∈ s, (B.factor.equiv ((f.split y).2 X)).2 ∈ R' := by
   simp only [IsRestFiniteOn, Measure.PiFactor.IsRestFiniteOn, Set.forall_mem_image]
 
+/-- The property passes to smaller sets of fields. -/
 theorem IsRestFiniteOn.mono (h : B.IsRestFiniteOn s') (hs : s ⊆ s') : B.IsRestFiniteOn s :=
   Measure.PiFactor.IsRestFiniteOn.mono h (Set.image_mono hs)
 

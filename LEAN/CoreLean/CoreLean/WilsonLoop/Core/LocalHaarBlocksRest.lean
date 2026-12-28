@@ -65,6 +65,7 @@ def HasRestFiniteComponentHaarBlocks : Prop :=
 
 variable {f}
 
+/-- Blocks with rests of finite measure on the support are in particular blocks in local form. -/
 theorem HasRestFiniteComponentHaarBlocks.hasLocalComponentHaarBlocks
     (h : f.HasRestFiniteComponentHaarBlocks) : f.HasLocalComponentHaarBlocks :=
   fun X ↦ let ⟨B, hB, _⟩ := h X; ⟨B, hB⟩

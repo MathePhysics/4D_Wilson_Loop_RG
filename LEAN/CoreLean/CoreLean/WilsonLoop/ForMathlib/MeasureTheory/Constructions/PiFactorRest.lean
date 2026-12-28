@@ -76,6 +76,7 @@ theorem isRestFiniteOn_iff_measure_image_lt_top :
     · rwa [measure_toMeasurable]
     · exact subset_toMeasurable _ _ ⟨a, ha, rfl⟩
 
+/-- The property passes to smaller sets of points. -/
 theorem IsRestFiniteOn.mono (h : F.IsRestFiniteOn t) (hst : s ⊆ t) : F.IsRestFiniteOn s :=
   let ⟨R, hRm, hR, ht⟩ := h
   ⟨R, hRm, hR, fun a ha ↦ ht a (hst ha)⟩
@@ -85,6 +86,7 @@ theorem IsRestFiniteOn.mono (h : F.IsRestFiniteOn t) (hst : s ⊆ t) : F.IsRestF
 theorem isRestFiniteOn_emptyset : F.IsRestFiniteOn ∅ :=
   ⟨∅, .empty, by simp, fun _ h ↦ h.elim⟩
 
+/-- The property holds on a union if it holds on each part: the union of the sets of rests. -/
 theorem IsRestFiniteOn.union (hs : F.IsRestFiniteOn s) (ht : F.IsRestFiniteOn t) :
     F.IsRestFiniteOn (s ∪ t) :=
   let ⟨R, hRm, hR, hsR⟩ := hs

@@ -123,6 +123,7 @@ theorem IsSmallOld.coe_stageHaarComponentBond (hX : ℓ.IsSmallOld P X) (hℓ : 
     (hX.stageHaarComponentBond hℓ k : C.toScales.Bond) = ℓ.stageHaarBond P X k :=
   rfl
 
+/-- Distinct data of the stages are distinct Haar distributed bonds of the component. -/
 theorem IsSmallOld.stageHaarComponentBond_injective (hX : ℓ.IsSmallOld P X)
     (hℓ : ℓ.IsolatedRelics) : Injective (hX.stageHaarComponentBond hℓ) :=
   fun _ _ h ↦ stageHaarBond_injective (Subtype.mk.inj h)
