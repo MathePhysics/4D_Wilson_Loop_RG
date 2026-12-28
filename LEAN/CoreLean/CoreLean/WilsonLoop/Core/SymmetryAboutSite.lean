@@ -21,7 +21,7 @@ these are invariant under all the symmetries which fix their centre.
 * `LatticeSymm.dinf_site`, `LatticeSymm.image_siteBox`: the symmetries preserve the distance
   `|·|_∞` and map the balls onto balls.
 * `CubeGrid.liftSymm_permAbout`, `CubeGrid.refineSymm_permAbout`: the permutation about a cube of a
-  grid lifts to that about its centre.
+  grid lifts to that about its centre; `CubeGrid.refineSymm_translation`, for the translations.
 * `fitsHalfTorus_siteBox`, `Scales.fitsHalfTorus_siteBox`: the balls which fit in half the torus,
   among them the cube `Q_c`.
 
@@ -105,6 +105,15 @@ theorem CubeGrid.refineSymm_permAbout [NeZero n] {g G : CubeGrid n} (hd : g.side
     refineSymm g G (.permAbout σ b) = .permAbout σ (g.cubeOf (G.centre b)) :=
   g.liftSymm_injective <| by
     rw [liftSymm_refineSymm _ hd, liftSymm_permAbout, liftSymm_permAbout, centre_cubeOf_centre hd]
+
+/-- The translation by a cube of the coarser grid is, on the finer grid, the translation by the cube
+with the same centre. -/
+theorem CubeGrid.refineSymm_translation {n : ℕ} [NeZero n] {g G : CubeGrid n}
+    (hd : g.side ∣ G.side) (u : G.Idx) :
+    refineSymm g G (.translation u) = .translation (g.cubeOf (G.centre u)) :=
+  g.liftSymm_injective <| by
+    rw [liftSymm_refineSymm _ hd, liftSymm_translation, liftSymm_translation,
+      centre_cubeOf_centre hd]
 
 /-- **The ball of radius `ρ < n/4` fits in half the torus.** -/
 theorem fitsHalfTorus_siteBox [NeZero n] (c : Site n) {ρ : ℕ} (h : 4 * ρ < n) :

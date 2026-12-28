@@ -118,10 +118,8 @@ theorem HasNearBounds.coeff_imageBond {S : SeqDom} {hG : G.LieInput} {Q : PairSe
       polarisation F (Pi.single b X) (Pi.single b' X) := by
     rw [← polarisation_comp_continuousLinearEquiv]
     exact congrArg (fun p ↦ p (Pi.single b X) (Pi.single b' X)) (polarisation_congr hcov)
-  rw [hN.polarisation_eq_partialForm hD' hn hF', hN.polarisation_eq_partialForm hD hn hF, hT, hT',
-    hsingle, hsingle, zoneField_single, zoneField_single, zoneField_single, zoneField_single,
-    sum_sum_mul_trace_single, sum_sum_mul_trace_single, GaugeGroup.LieSpace.coe_toLieC,
-    GaugeGroup.LieSpace.trace_val_mul_val] at hpol
+  rw [hsingle, hsingle, hN.polarisation_single_eq hD' hn hF' hT',
+    hN.polarisation_single_eq hD hn hF hT] at hpol
   refine mul_right_cancel₀ ?_ hpol
   rw [Complex.ofReal_ne_zero]
   exact mul_ne_zero (Nat.cast_ne_zero.2 (NeZero.ne N)) (inner_self_ne_zero.2 hX)

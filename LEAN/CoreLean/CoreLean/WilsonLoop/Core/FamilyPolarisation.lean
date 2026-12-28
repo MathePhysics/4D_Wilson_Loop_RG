@@ -23,6 +23,8 @@ part of the sum over the domains and the base points.
 
 * `polarisation_eq_iteratedFDeriv_of_eventuallyEq_comp`: the polarisation of a complex function of
   the real fields which is a holomorphic function `Φ` of complex fields.
+* `HasNearBounds.polarisationCoeff_eq`: `Π_F(b, b') = N T(b, b')` for a part `F` of the sum with
+  the coefficients `T`.
 * `HasNearBounds.norm_partialForm_single_le_dist`: the decay of the form of a part of the sum in
   the distance of the two bonds.
 * `HasNearBounds.isPolarisationDecay`: the decay of the coefficients.
@@ -84,6 +86,16 @@ theorem polarisation_eq_iteratedFDeriv_of_eventuallyEq_comp (ι : V →L[ℝ] E)
       ((h₂.restrictScalars ℝ).comp 0 ι.hasFDerivAt)
   rw [EventuallyEq.fderiv_eq h₁]
   exact DFunLike.congr_fun (DFunLike.congr_fun h₃.fderiv B₁) B₂
+
+/-- A function which is `Φ ∘ ι` near `0`, with `ι` real linear and `Φ` of class `C²` at `0` in the
+complex sense, is of class `C²` at `0`.  For real `F` this is
+`contDiffAt_of_eventuallyEq_comp`. -/
+theorem contDiffAt_real_of_eventuallyEq_comp (ι : V →L[ℝ] E) (hΦ : ContDiffAt ℂ 2 Φ 0)
+    (hF : ∀ᶠ B in 𝓝 0, F B = Φ (ι B)) : ContDiffAt ℝ 2 F 0 := by
+  refine ContDiffAt.congr_of_eventuallyEq (f := Φ ∘ ι) ?_ hF
+  refine ContDiffAt.comp 0 ?_ ι.contDiff.contDiffAt
+  rw [map_zero]
+  exact hΦ.restrict_scalars ℝ
 
 end Holomorphic
 
@@ -186,6 +198,16 @@ theorem contDiffAt_partialPhi (h : HasNearBounds c E r A κ δ)
   (Finset.analyticAt_fun_sum _ fun y _ ↦ Finset.analyticAt_fun_sum _ fun X hX ↦
     h.analyticAt y X (hD y hX) 0 (by simpa using h.pos)).contDiffAt
 
+/-- A function which is a part of the sum near `0` is of class `C²` at `0`. -/
+theorem contDiffAt_of_eventually_eq (h : HasNearBounds c E r A κ δ)
+    (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y)) {n : ℕ} [NeZero n]
+    (hn : nn (hS S) S.mT S.k j = n) {F : (Fin 4 × Site n → GaugeGroup.LieSpace hG) → ℂ}
+    (hF : ∀ᶠ B in 𝓝 0, F B = partialPhi S c E D (zoneField S Q hj hn B)) :
+    ContDiffAt ℝ 2 F 0 := by
+  have key := contDiffAt_real_of_eventuallyEq_comp (F := F) (zoneField S Q hj hn)
+    (h.contDiffAt_partialPhi hD)
+  exact key (hF.mono fun _ hB ↦ hB)
+
 /-- **The polarisation of a function which is a part of the sum near `0`** (Core
 `def:polarisation`): `Π_F(B₁, B₂)` is `partialForm` at upstream's fields `ι B₁`, `ι B₂`
 (`zoneField`). -/
@@ -199,6 +221,48 @@ theorem polarisation_eq_partialForm (h : HasNearBounds c E r A κ δ)
   have key := polarisation_eq_iteratedFDeriv_of_eventuallyEq_comp (F := F) (zoneField S Q hj hn)
     (h.contDiffAt_partialPhi hD)
   exact key (hF.mono fun _ hB ↦ hB) B₁ B₂
+
+/-- **The polarisation at the real fields of two single bonds is given by the coefficients** (Core
+`def:polarisation`(ii)): if `T` are the coefficients of the part `D` of the terms and `F` is this
+part near `0`, then `Π_F(X 𝟙_b, Y 𝟙_{b'}) = N ⟨X, Y⟩ T(b, b')`, as `Tr XY = N ⟨X, Y⟩`. -/
+theorem polarisation_single_eq {S : SeqDom} {hG : G.LieInput} {Q : PairSetting hG S}
+    {j : ℕ} {hj : j ≤ S.k} {c : ZoneChart S Q univ j hj} {E : TermFamily (N := N) S}
+    {r A κ δ : ℝ} (hN : HasNearBounds c E r A κ δ)
+    {D : Site (nn (hS S) S.mT S.k j) → Finset (Set (Tor (ellT S.L S.mT)))}
+    (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y)) {n : ℕ} [NeZero n]
+    (hn : nn (hS S) S.mT S.k j = n) {F : (Fin 4 × Site n → GaugeGroup.LieSpace hG) → ℂ}
+    (hF : ∀ᶠ B in 𝓝 0, F B = partialPhi S c E D (zoneField S Q hj hn B))
+    {T : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ}
+    (hT : ∀ B₁ B₂, partialForm S c E D B₁ B₂ = ∑ b, ∑ b', T b b' * Matrix.trace
+      ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
+    (b b' : Fin 4 × Site n) (X Y : GaugeGroup.LieSpace hG) :
+    polarisation F (Pi.single b X) (Pi.single b' Y) =
+      T (levelBondEquiv S Q hj hn b) (levelBondEquiv S Q hj hn b') *
+        ((N * inner ℝ X Y : ℝ) : ℂ) := by
+  classical
+  rw [hN.polarisation_eq_partialForm hD hn hF, hT, zoneField_single, zoneField_single,
+    sum_sum_mul_trace_single, GaugeGroup.LieSpace.coe_toLieC, GaugeGroup.LieSpace.coe_toLieC,
+    GaugeGroup.LieSpace.trace_val_mul_val]
+
+/-- **The coefficients of the polarisation of a part of the sum** (Core `def:polarisation`(ii)):
+`Π_F(b, b') = N T(b, b')`. -/
+theorem polarisationCoeff_eq {S : SeqDom} {hG : G.LieInput} {Q : PairSetting hG S}
+    {j : ℕ} {hj : j ≤ S.k} {c : ZoneChart S Q univ j hj} {E : TermFamily (N := N) S}
+    {r A κ δ : ℝ} (hN : HasNearBounds c E r A κ δ) [Nontrivial (GaugeGroup.LieSpace hG)]
+    {D : Site (nn (hS S) S.mT S.k j) → Finset (Set (Tor (ellT S.L S.mT)))}
+    (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y)) {n : ℕ} [NeZero n]
+    (hn : nn (hS S) S.mT S.k j = n) {F : (Fin 4 × Site n → GaugeGroup.LieSpace hG) → ℂ}
+    (hF : ∀ᶠ B in 𝓝 0, F B = partialPhi S c E D (zoneField S Q hj hn B))
+    {T : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ}
+    (hT : ∀ B₁ B₂, partialForm S c E D B₁ B₂ = ∑ b, ∑ b', T b b' * Matrix.trace
+      ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
+    (b b' : Fin 4 × Site n) :
+    polarisationCoeff F b b' =
+      N * T (levelBondEquiv S Q hj hn b) (levelBondEquiv S Q hj hn b') :=
+  polarisationCoeff_eq_of_forall fun X Y ↦ by
+    rw [hN.polarisation_single_eq hD hn hF hT, Complex.real_smul]
+    push_cast
+    ring
 
 /-- **The decay of the polarisation of a part of the sum at the fields of two single bonds** (Core
 `prop:polarisation`(i)), in the coordinates of our torus: the norm of `𝔤` is that of

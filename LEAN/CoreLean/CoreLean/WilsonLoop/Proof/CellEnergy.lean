@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ActionFamily
 public import CoreLean.WilsonLoop.Core.CellEnergy
+public import CoreLean.WilsonLoop.Core.CellMoments
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
 public import CoreLean.WilsonLoop.Core.PairSettingNumbers
 public import CoreLean.WilsonLoop.Core.PairSpaceNearTrivial
@@ -69,7 +70,9 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   half the torus only.  So the part to take is that of the domains in `Q_c`, as in `𝔈_□`: `Q_c` is
   invariant, and its domains lie in less than half the torus; the kernel has the property (Perm)
   without an error (`RegularFamily.IsRegular.isCellKernel_partialKernel`).  The other domains then
-  enter in the sum over the translations of the grid, where the Core has their error anyway.
+  enter in the sum over the translations of the grid, where the Core has their error anyway.  That
+  sum bounds the second moments of the kernel by those of the polarisation of the family
+  (`RegularFamily.IsRegular.norm_polarisationPairMoment_cellTotal_le`, `Core/CellMoments.lean`).
   The family of the lemma has the facts of the single terms which this step uses
   (`exists_hasNearBounds_toTermFamily`, Core `prop:near-derivatives`), with constants which depend
   on `α₀`, `α₁` through `min{α₀, α₁, a}`: the lemma asks no smallness of `α₀`, `α₁`, and
@@ -195,6 +198,8 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
   have _ := @RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi
   have _ := @exists_coefficients
   have _ := @RegularFamily.IsRegular.isCellKernel_partialKernel
+  have _ := @RegularFamily.IsRegular.norm_polarisationPairMoment_cellTotal_le
+  have _ := @HasNearBounds.sum_partialKernel_eq
   -- the step "The moments"
   have _ := @IsCellKernel.norm_pairMoment_le (V := ℂ)
   sorry

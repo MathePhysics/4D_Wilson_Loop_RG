@@ -428,6 +428,7 @@ public import CoreLean.WilsonLoop.Core.CauchyPotentials
 public import CoreLean.WilsonLoop.Core.CellCentreBall
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.CellEnergy
+public import CoreLean.WilsonLoop.Core.CellMoments
 public import CoreLean.WilsonLoop.Core.CellNorms
 public import CoreLean.WilsonLoop.Core.CellReindex
 public import CoreLean.WilsonLoop.Core.CellsOn
@@ -1448,6 +1449,7 @@ public import CoreLean.WilsonLoop.Core.LandauTrivialFieldTranslation
 public import CoreLean.WilsonLoop.Core.LaplacianFibreSymbol
 public import CoreLean.WilsonLoop.Core.LaplacianSymbolJetBounds
 public import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
+public import CoreLean.WilsonLoop.Core.LargeDomainTerms
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
 public import CoreLean.WilsonLoop.Core.LargePlaquetteData
 public import CoreLean.WilsonLoop.Core.LastStageNear
@@ -2100,6 +2102,7 @@ public import CoreLean.WilsonLoop.Core.PairQuad
 public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 public import CoreLean.WilsonLoop.Core.PairRadiusSmallness
 public import CoreLean.WilsonLoop.Core.PairRealPointAverages
+public import CoreLean.WilsonLoop.Core.PairSecondMoment
 public import CoreLean.WilsonLoop.Core.PairSettingNumbers
 public import CoreLean.WilsonLoop.Core.PairSpace
 public import CoreLean.WilsonLoop.Core.PairSpaceBridge
