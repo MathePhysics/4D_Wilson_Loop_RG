@@ -1442,12 +1442,16 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Measurable
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MemSubmoduleReal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Mul
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MultilinearApply
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.OperatorProducts
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiApply
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PseudoInverse
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.RegularisedPseudoInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.RingInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondOdd
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.StarProjection
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakSecond
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakZero
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Gradient.LinearIsometryEquiv
@@ -1465,6 +1469,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.CharacterIdempotents
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BilinTrace
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
@@ -1480,6 +1485,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpBloc
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverseBound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RelativeTrace
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
@@ -1605,6 +1611,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Sigma
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Radical
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceCompression
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceHom
@@ -1711,6 +1718,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Real
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.FiniteDimensionalTendsto
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
