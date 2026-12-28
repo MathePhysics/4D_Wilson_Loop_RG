@@ -803,6 +803,10 @@ theorem coreAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_hasWilsonTailAt
   -- the condition on the data of `c₁` follows from the hypotheses of prop:second-configuration
   have _ := @MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument
+  -- so its hypotheses hold for `γ` small at the real points of the set `𝔈_n(Y; θρ)`
+  -- (def:evaluation-pairs)
+  have _ := @MinimiserConstants.exists_isWilsonTailConstants
+  have _ := @MinimiserConstants.IsWilsonTailBound.exists_hasWilsonTailAt_of_mem
   -- its reference field, the new background, is one by lem:local-reference(i)
   -- (lem:reference-field(i)), and its averages are a regular centre on the smaller sequences
   have _ := @MinimiserConstants.IsLocalReferenceConstants.isReferenceField_axialMinimiser
