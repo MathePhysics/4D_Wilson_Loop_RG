@@ -1022,6 +1022,7 @@ public import CoreLean.WilsonLoop.Core.GluedFieldRegular
 public import CoreLean.WilsonLoop.Core.Grid
 public import CoreLean.WilsonLoop.Core.GridCentresTorus
 public import CoreLean.WilsonLoop.Core.GridCounts
+public import CoreLean.WilsonLoop.Core.GridLift
 public import CoreLean.WilsonLoop.Core.GridParentCentre
 public import CoreLean.WilsonLoop.Core.GridSiteAverage
 public import CoreLean.WilsonLoop.Core.GridSymmetry
