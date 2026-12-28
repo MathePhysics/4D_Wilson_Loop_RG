@@ -236,6 +236,24 @@ theorem IsStageNumbers.exists_stageChainWeight_le :
   push_cast
   exact prod_le_prod fun k _ ↦ hM k V₀ _
 
+include hN hc in
+/-- **The density of the composite of the stages is positive on its domain** (Core,
+`eq:stage-jacobian` at the stages `h, …, n - 1`): so are the densities of the stages
+(`stageDensity_pos`). -/
+theorem IsStageNumbers.stageChainWeight_pos {V₀ : Data G C.toScales}
+    {x : ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG
+      (P.oldOrder n + (n - P.oldOrder n))} (hx : x ∈ hX.stageChainDomain hL 𝔫 V₀) :
+    0 < hX.stageChainWeight hL 𝔫 V₀ x := by
+  classical
+  refine pos_iff_ne_zero.2 (prod_ne_zero_iff.2 fun k hk ↦ ?_)
+  have hm : P.oldOrder n + k < n := by have := mem_range.1 hk; omega
+  have hk' := hx k (mem_Ico.2 ⟨Nat.zero_le _, mem_range.1 hk⟩)
+  simp only [stageStepSet, hm, ↓reduceDIte] at hk'
+  simp only [stageStepWeight, hm, ↓reduceDIte, comp_apply, uncurry, stageStepDensity,
+    curry_apply]
+  rw [Set.piecewise_eq_of_mem _ _ _ (Set.mem_preimage.1 hk')]
+  exact (ENNReal.ofReal_pos.2 (hN.stageDensity_pos hc hX hL hm hk')).ne'
+
 end MinimiserConstants
 
 end WilsonLoop

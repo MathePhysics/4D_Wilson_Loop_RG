@@ -161,6 +161,48 @@ theorem IsStageNumbers.exists_mass_componentIntegral_le {R' : Set B.factor.Rest}
           B.factor.restMeasure R') := by
         rw [lintegral_indicator_const (measurableSet_stageOtherBox.prod hR'm), Measure.prod_prod]
 
+include hN hc in
+/-- **The mass of the integral of a component in the coordinates of the stages vanishes exactly
+where the coordinates reaching the domain of the composite of the stages are null** (Core,
+`eq:stage-jacobian`): the density is the density of the composite on its domain, positive there
+(`stageChainWeight_pos`), cut off to the parameters in `R`.  So at the field `W` off the box the
+mass is not `0` iff the coordinates `β` with parameters in `R` and level-`n` variables in the domain
+of the composite at the local data of the parameters have positive measure. -/
+theorem IsStageNumbers.mass_componentIntegral_ne_zero_iff
+    {R : Set ((t.label.nearHaarBonds P X → G.carrier) × B.factor.Rest)} (hR : MeasurableSet R)
+    (W : t.label.offBoxBonds P X → G.carrier) :
+    (hN.componentIntegral hc B hX hℓ hL x₀ c₀ hR).mass W ≠ 0 ↔
+      (t.label.stageOtherMeasure P X 𝔫.cubeTest.hG).prod B.factor.restMeasure
+        {β | (B.stageVarEquiv hX hℓ 𝔫.cubeTest.hG (W, β)).1 ∈ R ∧
+          (B.stageVarEquiv hX hℓ 𝔫.cubeTest.hG (W, β)).2 ∈ hX.stageChainDomain hL 𝔫
+            (B.localData P x₀ c₀ (B.stageVarEquiv hX hℓ 𝔫.cubeTest.hG (W, β)).1)} ≠ 0 := by
+  have hm : Measurable fun β ↦ ((hN.componentIntegral hc B hX hℓ hL x₀ c₀ hR).dens (W, β) :
+      ℝ≥0∞) :=
+    ((hN.componentIntegral hc B hX hℓ hL x₀ c₀ hR).measurable_dens.comp
+      measurable_prodMk_left).coe_nnreal_ennreal
+  rw [ComponentIntegral.mass, Ne, lintegral_eq_zero_iff hm, Filter.EventuallyEq, ae_iff]
+  refine not_congr (Eq.to_iff ?_)
+  congr 2
+  refine Set.ext fun (β : t.label.stageOtherSpace P X 𝔫.cubeTest.hG × B.factor.Rest) ↦ ?_
+  simp only [Pi.zero_apply, ENNReal.coe_eq_zero]
+  change ¬(B.stageJacobian hX hℓ hL 𝔫 x₀ c₀ R (W, β)).toNNReal = 0 ↔ _
+  rw [ENNReal.toNNReal_eq_zero_iff, not_or, and_iff_left (B.stageJacobian_ne_top hX hℓ hL 𝔫 x₀ c₀
+    R _), stageJacobian]
+  by_cases h₁ : (B.stageVarEquiv hX hℓ 𝔫.cubeTest.hG (W, β)).1 ∈ R
+  · have h₁' : (W, β) ∈ B.stageVarEquiv hX hℓ 𝔫.cubeTest.hG ⁻¹' (R ×ˢ Set.univ) :=
+      ⟨h₁, Set.mem_univ _⟩
+    rw [Set.indicator_of_mem h₁', comp_apply, uncurry]
+    by_cases h₂ : (B.stageVarEquiv hX hℓ 𝔫.cubeTest.hG (W, β)).2 ∈ hX.stageChainDomain hL 𝔫
+        (B.localData P x₀ c₀ (B.stageVarEquiv hX hℓ 𝔫.cubeTest.hG (W, β)).1)
+    · rw [Set.indicator_of_mem h₂]
+      exact iff_of_true (hN.stageChainWeight_pos hc hX hL h₂).ne' ⟨h₁, h₂⟩
+    · rw [Set.indicator_of_notMem h₂]
+      exact iff_of_false (not_not.2 rfl) fun h ↦ h₂ h.2
+  · have h₁' : (W, β) ∉ B.stageVarEquiv hX hℓ 𝔫.cubeTest.hG ⁻¹' (R ×ˢ Set.univ) :=
+      fun h ↦ h₁ h.1
+    rw [Set.indicator_of_notMem h₁']
+    exact iff_of_false (not_not.2 rfl) fun h ↦ h₁ h.1
+
 end MinimiserConstants
 
 end WilsonLoop
