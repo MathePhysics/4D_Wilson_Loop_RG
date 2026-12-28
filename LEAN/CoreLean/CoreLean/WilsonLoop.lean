@@ -1825,6 +1825,7 @@ public import CoreLean.WilsonLoop.Core.RangedFieldFar
 public import CoreLean.WilsonLoop.Core.RangedFieldGrid
 public import CoreLean.WilsonLoop.Core.RangedFieldOne
 public import CoreLean.WilsonLoop.Core.RareSteps
+public import CoreLean.WilsonLoop.Core.RareStepsDepth
 public import CoreLean.WilsonLoop.Core.ReFormL2OperatorLinear
 public import CoreLean.WilsonLoop.Core.ReachCauchy
 public import CoreLean.WilsonLoop.Core.ReachPotentials

@@ -186,6 +186,8 @@ public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
 public import CoreLean.WilsonLoop.Core.PreparatoryTests
 public import CoreLean.WilsonLoop.Core.ProductForm
 public import CoreLean.WilsonLoop.Core.ROperationMean
+public import CoreLean.WilsonLoop.Core.RareSteps
+public import CoreLean.WilsonLoop.Core.RareStepsDepth
 public import CoreLean.WilsonLoop.Core.ReblockedFamilies
 public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
 public import CoreLean.WilsonLoop.Core.RegionStationaryTest

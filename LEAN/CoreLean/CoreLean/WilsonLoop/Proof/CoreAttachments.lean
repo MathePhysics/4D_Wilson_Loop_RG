@@ -698,8 +698,20 @@ theorem coreAttachments : True := by
   have _ := @Density.HistoryIndexing.HasSmallFieldTerm.initial
   have _ := @Density.HistoryIndexing.HasSmallFieldTerm.step
   have _ := @Density.HistoryIndexing.HasSmallFieldTerm.operation
+  -- The component count uses the two possible sizes and the spacing of rare steps
+  -- (Core lem:component-sizes(i)). The same spacing bounds the depth in part (iv).
+  have _ := @CubeSystem.R_succ_eq_or
+  have _ := @CubeSystem.rSide_succ_of_R_eq
+  have _ := @CubeSystem.rSide_succ_of_R_eq_mul
+  have _ := @ParameterSystem.IsAdmissible.exp_lt_sub_of_rare
+  have _ := @AdmissibleConstants.eventually_ten_le_sub_of_rare
+  have _ := @AdmissibleConstants.eventually_noConsecutiveRareFrom
+  have _ := @AdmissibleConstants.eventually_depthStart
+  have _ := @AdmissibleConstants.depthLogCoeff_pos
+  have _ := @AdmissibleConstants.eventually_depth_le_log
   -- On a construction torus a separated label formed by steps can have a single small
   -- and old component (our example for def:treated-components at an active order).
+  have _ := @AdmissibleConstants.eventually_exists_isSmallOld_of_isConstructionTorus
   have _ := @Label.exists_isSmallOld_of_isConstructionTorus
   have _ := @Label.exists_isSmallOld
   -- def:treated-components(iv) as a condition on the marks of the index of a term
