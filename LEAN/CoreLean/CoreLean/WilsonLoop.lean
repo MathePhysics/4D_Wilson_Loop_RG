@@ -3187,6 +3187,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniformAverage
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniqueSection
+public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.ArcMerging
 public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.Finpartition
 public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.FinpartitionOfIndexed
 public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.MergeClasses
@@ -3625,6 +3626,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.Symmetries
 public import CoreLean.WilsonLoop.Proof.TailToSum
 public import CoreLean.WilsonLoop.Proof.TermConstants
+public import CoreLean.WilsonLoop.Proof.TermConstituents
 public import CoreLean.WilsonLoop.Proof.TermDataRuns
 public import CoreLean.WilsonLoop.Proof.TermHistories
 public import CoreLean.WilsonLoop.Proof.TermPolarisation

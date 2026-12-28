@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
+public import CoreLean.WilsonLoop.Proof.TermConstituents
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -363,10 +364,21 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- `prop:regrouping` on the members and the occurrence vertices: for a merging condition which
   -- ties a vertex to the members with which its cluster is incompatible (`def:groups-of-step`(v)),
   -- the sum over the pairs `(𝔅, V)` is the sum over the families of compatible groups, each with
-  -- the factor of its own vertices, valid for its own members.  Still to do: the constituents of
-  -- the step `n + 1` (marked polymers, links, vacuum occurrences) next to these, the arc-set rule
-  -- as the merging condition, and the factorisation of the word over the groups.
+  -- the factor of its own vertices, valid for its own members.
   have _ := @DressedLoopForm.IsDressed.tsum_interaction_mul_eq_tsum_isCompatibleMergeFamily.{0}
+  -- `def:groups-of-step`: the constituents of a term of the step `n + 1` (the members, the
+  -- occurrence vertices, and the marked polymers with the links and vacuum occurrences which they
+  -- carry), the ties (i)–(v), and the rule: ties, or meeting arc sets (filled within the
+  -- traversals); [WL]'s absorption of a member is implied.  The rule ties the occurrence vertices
+  -- to the members, so the regrouping above applies to it.  Still to do: the pieces of the marked
+  -- polymers and the added arcs of [WL] (here any choice), the validity of a term as a condition
+  -- local to the groups, `prop:regrouping` on the full terms, and the factorisation of the word
+  -- over the groups (`ArcMergeData.IsMergeFamily.disjoint_arcSet`).
+  have _ := @DressedLoopForm.tiesOccurrences_stepMerging.{0}
+  have _ := @ArcMergeData.mergeSetoid_of_subset_arcSet.{0, 0}
+  have _ := @ArcMergeData.mergeSetoid_of_reachableIn.{0, 0}
+  have _ := @ArcMergeData.isMergeClosed_of.{0, 0}
+  have _ := @ArcMergeData.IsMergeFamily.disjoint_pieces_arcSet.{0, 0}
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
   -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step
   -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite.
