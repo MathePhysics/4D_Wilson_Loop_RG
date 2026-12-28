@@ -3706,6 +3706,7 @@ public import CoreLean.WilsonLoop.Proof.TubeCubes
 public import CoreLean.WilsonLoop.Proof.TubeSettingCover
 public import CoreLean.WilsonLoop.Proof.TubeSmallness
 public import CoreLean.WilsonLoop.Proof.TubeThresholds
+public import CoreLean.WilsonLoop.Proof.TwoRunMatching
 public import CoreLean.WilsonLoop.Proof.TwoRunTermEstimates
 public import CoreLean.WilsonLoop.Proof.TwoRunTermSteps
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms

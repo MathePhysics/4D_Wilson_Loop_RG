@@ -1,10 +1,11 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LabelNoLargeFieldsAt
 public import CoreLean.WilsonLoop.Core.LabelShift
 public import CoreLean.WilsonLoop.Proof.HistoryVolume
 
 /-!
-# Birth scales and young labels at the shared scales of two runs
+# Matched labels, birth scales and young labels at the shared scales of two runs
 
 [WL] (`sec:two-runs`, `sec:matched-decomposition`) compares run A, stopped after `K'` steps, with
 run B, stopped after `K' + 1` steps, whose step `k + 1` makes its choices at the shared scale `k`
@@ -12,13 +13,20 @@ of the step `k` of run A.  Matched terms have the same labels at the shared scal
 (Supplement `S-lem:matched-terms`, `Label.AgreeShifted`, `Core/LabelShift.lean`), and the extra
 step of run B is trivial on them, `Z^B_1 = ∅`.
 
-This file shows that the birth scales (Supplement `S-def:matched-terms`(iii), `Label.birthScale`)
-and the young labels ([WL] `eq:young-old`, `Label.IsYoung`) of two such labels agree, the scales of
-run B being shifted by one: the history of a component of run A is, shifted by one scale, the
-history of the corresponding part of the region of run B.
+This file shows that each of two such labels determines the other, and that their birth scales
+(Supplement `S-def:matched-terms`(iii), `Label.birthScale`) and their young labels ([WL]
+`eq:young-old`, `Label.IsYoung`) agree, the scales of run B being shifted by one: the history of a
+component of run A is, shifted by one scale, the history of the corresponding part of the region of
+run B.
 
 ## Main statements
 
+* `blockPreimage_injective`: the preimage under the blocking is injective.
+* `Label.AgreeShifted.left_unique`, `Label.AgreeShifted.right_unique`: the label of run A is fixed
+  by the label of run B which agrees with it at the shared scales, and the label of run B with no
+  large field at the extra step by that of run A; agreement at the shared scales is the graph of
+  the shift of the labels of run A to those of run B with a trivial extra step.
+* `Label.AgreeShifted.Z_eq_empty`: the shift of a label without large fields has none.
 * `Label.exists_mem_largeComponents_birthScale_le`: a site of the region of large fields at the
   scale `b` lies in a component born at the latest at `b`.
 * `Label.AgreeShifted.birthScale_blockPreimage`: if the extra step of run B is trivial
@@ -42,6 +50,22 @@ open Finset
 namespace CoreLean
 
 namespace WilsonLoop
+
+/-! ### The preimage under the blocking -/
+
+/-- **The preimage under the blocking is injective**: the blocking is onto
+(`blockSite_surjective`). -/
+theorem blockPreimage_injective {n m s : ℕ} [NeZero n] (h : s * m = n)
+    (hs : Odd s) : Function.Injective (blockPreimage (m := m) s n) := fun Y Y' hY ↦ by
+  ext y
+  obtain ⟨x, rfl⟩ := blockSite_surjective h hs y
+  rw [← mem_blockPreimage, hY, mem_blockPreimage]
+
+@[simp]
+theorem blockPreimage_empty {n m s : ℕ} [NeZero n] :
+    blockPreimage (m := m) s n ∅ = ∅ := by
+  ext x
+  simp
 
 namespace Label
 
@@ -142,6 +166,62 @@ theorem AgreeShifted.isYoung_succ_iff (h : ℓA.AgreeShifted ℓB) (hC : C.IsShi
   obtain ⟨Y, hY, hb⟩ := ℓA.exists_mem_largeComponents_birthScale_le (by omega)
     ((h.mem_Z_succ_iff hi1).1 (mem_inter.1 hx).1)
   exact absurd (hA Y hY) (by omega)
+
+/-! ### The labels of matched terms determine each other -/
+
+/-- **The label of run A is fixed by the label of run B** ([WL] `lem:matched-decomposition`,
+Supplement `S-lem:matched-terms`): at the scale `0` all labels have the whole torus, at the scales
+`j ≥ 1` the sets of run A are those whose preimages under the blocking are the sets of run B at
+`j + 1`, and the relic regions of run A are those whose shifts are the relic regions of run B. -/
+theorem AgreeShifted.left_unique {ℓA' : Label C ord}
+    (hC : C.IsShift C') (h : ℓA.AgreeShifted ℓB) (h' : ℓA'.AgreeShifted ℓB) : ℓA = ℓA' := by
+  have hi := blockPreimage_injective (m := C.size) hC.size_eq.symm C.odd_L
+  have key : ∀ {X X' : ℕ → Finset (Site C.size)}, X 0 = X' 0 →
+      (∀ j, 1 ≤ j → blockPreimage C.L C'.size (X j) = blockPreimage C.L C'.size (X' j)) →
+      X = X' := fun h0 hj ↦ funext fun j ↦ by
+    rcases Nat.eq_zero_or_pos j with rfl | hj1
+    · exact h0
+    · exact hi (hj j hj1)
+  refine Label.ext (key (ℓA.Ω_zero.trans ℓA'.Ω_zero.symm) fun j hj ↦ ?_)
+    (key (ℓA.Λ_zero.trans ℓA'.Λ_zero.symm) fun j hj ↦ ?_)
+    (key (ℓA.S_zero.trans ℓA'.S_zero.symm) fun j hj ↦ ?_) ?_
+  · rw [← h.Ω_succ j hj, h'.Ω_succ j hj]
+  · rw [← h.Λ_succ j hj, h'.Λ_succ j hj]
+  · rw [← h.S_succ j hj, h'.S_succ j hj]
+  · refine Finset.image_injective (fun p q hpq ↦ ?_) (h.relics_eq.symm.trans h'.relics_eq)
+    simp only [Prod.mk.injEq, add_left_inj] at hpq
+    exact Prod.ext hpq.1 (hi hpq.2)
+
+/-- **The label of run B with no large field at the extra step is fixed by the label of run A**
+([WL] `lem:matched-decomposition`, Supplement `S-lem:matched-terms`): at the scales `0` and `1` it
+has `Ω = Λ = 𝕋` and `S = ∅` (`Label.Ω_eq_univ_of_Z_eq_empty`), at the scales `j + 1 ≥ 2` and on
+the relic regions it is the shift of the label of run A. -/
+theorem AgreeShifted.right_unique {ℓB' : Label C' (ord + 1)}
+    (h : ℓA.AgreeShifted ℓB) (h' : ℓA.AgreeShifted ℓB') (h1 : ℓB.Z 1 = ∅) (h1' : ℓB'.Z 1 = ∅) :
+    ℓB = ℓB' := by
+  have key : ∀ {X X' : ℕ → Finset (Site C'.size)}, (∀ j, j < 2 → X j = X' j) →
+      (∀ j, 1 ≤ j → X (j + 1) = X' (j + 1)) → X = X' := fun h01 hj ↦ funext fun j ↦ by
+    rcases Nat.lt_or_ge j 2 with hj2 | hj2
+    · exact h01 j hj2
+    · obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
+      exact hj i (by omega)
+  refine Label.ext (key (fun j hj ↦ ?_) fun j hj ↦ ?_) (key (fun j hj ↦ ?_) fun j hj ↦ ?_)
+    (key (fun j hj ↦ ?_) fun j hj ↦ ?_) (h.relics_eq.trans h'.relics_eq.symm)
+  · rw [Ω_eq_univ_of_Z_eq_empty h1 (by omega), Ω_eq_univ_of_Z_eq_empty h1' (by omega)]
+  · rw [h.Ω_succ j hj, h'.Ω_succ j hj]
+  · rw [Λ_eq_univ_of_Z_eq_empty h1 (by omega), Λ_eq_univ_of_Z_eq_empty h1' (by omega)]
+  · rw [h.Λ_succ j hj, h'.Λ_succ j hj]
+  · rw [S_eq_empty_of_Z_eq_empty h1 (by omega), S_eq_empty_of_Z_eq_empty h1' (by omega)]
+  · rw [h.S_succ j hj, h'.S_succ j hj]
+
+/-- **A label of run B matched to a label without large fields has none** ([WL]
+`lem:matched-decomposition`: the all-small-field terms are matched): if `Z^A_ord = ∅` and the
+extra step of run B is trivial, `Z^B_{ord+1} = ∅`. -/
+theorem AgreeShifted.Z_eq_empty
+    (h : ℓA.AgreeShifted ℓB) (h1 : ℓB.Z 1 = ∅) (hA : ℓA.Z ord = ∅) : ℓB.Z (ord + 1) = ∅ := by
+  rcases Nat.eq_zero_or_pos ord with rfl | hord
+  · exact h1
+  · rw [h.Z_succ hord, hA, blockPreimage_empty]
 
 end Label
 

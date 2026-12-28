@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingTermsScale
+public import CoreLean.WilsonLoop.Proof.TwoRunMatching
 
 /-!
 # The bounds on two runs with the labelled terms of the runs of a construction — [WL] §9–§11
@@ -21,6 +22,10 @@ and proves that with the three parts of the estimates at the stopping step
   the target `(K + 1, ḡ)` at its stopping step, typed at the step `K' + 1`.
 * `ZeroCouplingSetting.WLConstruction.HasMatchedTerms`: the terms of the two runs are matched
   ([WL] `lem:matched-decomposition`).
+* `ZeroCouplingSetting.WLConstruction.HasShiftedLabels`,
+  `ZeroCouplingSetting.WLConstruction.HasUnshiftedLabels`: the two halves of the matching, on the
+  labels: the labels of run A have shifts among those of run B (Supplement `S-lem:matched-terms`),
+  and those of run B with no large field at the extra step are shifts (tentative).
 * `ZeroCouplingSetting.WLConstruction.HasPairBounds`: the bounds of the all-small-field pair and
   of the other young pairs by `C a_K (Z_A + Z_B)`, for the two runs each divided by a constant
   ([WL] `thm:lf-comparison`, `prop:stopping-shells`, the proof of `thm:cauchy`).
@@ -32,6 +37,8 @@ and proves that with the three parts of the estimates at the stopping step
 * `ZeroCouplingSetting.WLConstruction.label_stoppingTerms_injective`,
   `ZeroCouplingSetting.WLConstruction.label_stoppingTermsSucc_injective`: the labels of the runs
   determine their terms, so that there is at most one matching of the two runs.
+* `ZeroCouplingSetting.WLConstruction.hasMatchedTerms_iff`: the terms of the two runs are matched
+  iff their labels are the shifts of each other (`StoppingTerms.nonempty_matching_iff`).
 * `ZeroCouplingSetting.WLConstruction.HasStoppingValue.hasTwoRunTermBounds`: the value of the
   identity, the bounds of the terms and the weight of the large-field terms at the stopping step,
   with the matching and the pair bounds, give `RGConstruction.HasTwoRunTermBounds`.
@@ -158,7 +165,8 @@ variable (w) in
 (`stoppingTerms`) with those of run B at `K' + 1` (`stoppingTermsSucc`), whatever the supplied
 data of the form of the loop on `ℓ₀`, which the matching does not read.
 
-The last clause of the matching is **tentative** (see `StoppingTerms.Matching`). -/
+The last clause of the matching is **tentative** (see `StoppingTerms.Matching`).  It is a
+statement about the labels of the two runs alone (`hasMatchedTerms_iff`). -/
 def HasMatchedTerms (Λstar : ℝ) : Prop :=
   ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
     (E : Ensemble (2 * L ^ (mT + q)) G), E.Admissible Λstar →
@@ -168,6 +176,68 @@ def HasMatchedTerms (Λstar : ℝ) : Prop :=
         (DB : w.StoppingTermsData hg hle (hK.le.trans K.le_succ) E),
         Nonempty ((w.stoppingTerms hg hle hmq hK.le E DA).Matching
           (w.stoppingTermsSucc hg hle hmq hK.le E DB))
+
+variable (w) in
+/-- **The labels of run A have shifts among those of run B** ([WL] `lem:matched-decomposition`,
+first sentence, with Supplement `S-lem:matched-terms` at the order `K'`): in the setting of
+`HasMatchedTerms`, for `K` large every label of run A at `K' = K - j_q` (`stoppingTerms`) agrees
+at the shared scales with a label of run B at `K' + 1` (`stoppingTermsSucc`) which has no large
+field at the extra step (`StoppingTerms.HasShiftedLabels`). -/
+def HasShiftedLabels (Λstar : ℝ) : Prop :=
+  ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
+    (E : Ensemble (2 * L ^ (mT + q)) G), E.Admissible Λstar →
+    w.rg.constants.qsharp E.repConst g ≤ q → ∃ k₀ : ℕ,
+      ∀ (K : ℕ) (hK : w.rg.stoppingIndex g q < K), k₀ ≤ K →
+      ∀ (DA : w.StoppingTermsData hg hle hK.le E)
+        (DB : w.StoppingTermsData hg hle (hK.le.trans K.le_succ) E),
+        (w.stoppingTerms hg hle hmq hK.le E DA).HasShiftedLabels
+          (w.stoppingTermsSucc hg hle hmq hK.le E DB)
+
+variable (w) in
+/-- **The labels of run B with no large field at the extra step are shifts of those of run A**
+([WL] `lem:matched-decomposition`, last sentence, in contrapositive; **tentative**, see
+`StoppingTerms.HasUnshiftedLabels`): in the setting of `HasMatchedTerms`, for `K` large every label
+of run B at `K' + 1` with `Z^B_1 = ∅` agrees at the shared scales with a label of run A at `K'`. -/
+def HasUnshiftedLabels (Λstar : ℝ) : Prop :=
+  ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
+    (E : Ensemble (2 * L ^ (mT + q)) G), E.Admissible Λstar →
+    w.rg.constants.qsharp E.repConst g ≤ q → ∃ k₀ : ℕ,
+      ∀ (K : ℕ) (hK : w.rg.stoppingIndex g q < K), k₀ ≤ K →
+      ∀ (DA : w.StoppingTermsData hg hle hK.le E)
+        (DB : w.StoppingTermsData hg hle (hK.le.trans K.le_succ) E),
+        (w.stoppingTerms hg hle hmq hK.le E DA).HasUnshiftedLabels
+          (w.stoppingTermsSucc hg hle hmq hK.le E DB)
+
+/-- **The terms of the two runs are matched iff their labels are the shifts of each other** ([WL]
+`lem:matched-decomposition`; `StoppingTerms.nonempty_matching_iff`): the cube system of run B is a
+shift of that of run A (`cubeSystem_isShift_stoppingTermsSucc`) and the labels of each run
+determine its terms (`label_stoppingTerms_injective`, `label_stoppingTermsSucc_injective`). -/
+theorem hasMatchedTerms_iff {Λstar : ℝ} :
+    w.HasMatchedTerms Λstar ↔ w.HasShiftedLabels Λstar ∧ w.HasUnshiftedLabels Λstar := by
+  have key : ∀ {mT q : ℕ} (hmq : 1 ≤ mT + q) {g : ℝ} (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
+      (E : Ensemble (2 * L ^ (mT + q)) G) {K : ℕ} (hK : w.rg.stoppingIndex g q < K)
+      (DA : w.StoppingTermsData hg hle hK.le E)
+      (DB : w.StoppingTermsData hg hle (hK.le.trans K.le_succ) E),
+      Nonempty ((w.stoppingTerms hg hle hmq hK.le E DA).Matching
+          (w.stoppingTermsSucc hg hle hmq hK.le E DB)) ↔
+        (w.stoppingTerms hg hle hmq hK.le E DA).HasShiftedLabels
+            (w.stoppingTermsSucc hg hle hmq hK.le E DB) ∧
+          (w.stoppingTerms hg hle hmq hK.le E DA).HasUnshiftedLabels
+            (w.stoppingTermsSucc hg hle hmq hK.le E DB) :=
+    fun hmq _ hg hle E _ hK DA DB ↦ StoppingTerms.nonempty_matching_iff
+      (cubeSystem_isShift_stoppingTermsSucc hmq hK.le E DA DB)
+      (label_stoppingTerms_injective hmq hK.le E DA)
+      (label_stoppingTermsSucc_injective (hg := hg) (hle := hle) hmq hK.le E DB)
+  refine ⟨fun h ↦ ⟨fun mT q hmq g hg hle E hE hq ↦ ?_, fun mT q hmq g hg hle E hE hq ↦ ?_⟩,
+    fun ⟨h, h'⟩ mT q hmq g hg hle E hE hq ↦ ?_⟩
+  · obtain ⟨k₀, hk⟩ := h mT q hmq g hg hle E hE hq
+    exact ⟨k₀, fun K hK hk₀ DA DB ↦ ((key hmq hg hle E hK DA DB).1 (hk K hK hk₀ DA DB)).1⟩
+  · obtain ⟨k₀, hk⟩ := h mT q hmq g hg hle E hE hq
+    exact ⟨k₀, fun K hK hk₀ DA DB ↦ ((key hmq hg hle E hK DA DB).1 (hk K hK hk₀ DA DB)).2⟩
+  · obtain ⟨k₀, hk⟩ := h mT q hmq g hg hle E hE hq
+    obtain ⟨k₁, hk'⟩ := h' mT q hmq g hg hle E hE hq
+    exact ⟨max k₀ k₁, fun K hK hk₀ DA DB ↦ (key hmq hg hle E hK DA DB).2
+      ⟨hk K hK (le_of_max_le_left hk₀) DA DB, hk' K hK (le_of_max_le_right hk₀) DA DB⟩⟩
 
 variable (w) in
 /-- **The bounds of the young pairs of the two runs** ([WL] `thm:lf-comparison`,

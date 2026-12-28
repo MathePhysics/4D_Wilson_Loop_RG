@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LabelNoLargeFieldsAt
 public import CoreLean.WilsonLoop.Proof.StoppingTerms
 public import CoreLean.WilsonLoop.Proof.SharedScales
 public import CoreLean.WilsonLoop.Proof.PhysicalQuotient
@@ -311,36 +310,12 @@ theorem youngPairBound_castNumber_iff {W₁ W₂ : ℂ} (hA : W = W₁) (hB : W'
   Iff.rfl
 
 /-- **The label of a matched term of run B is fixed by the label of its term of run A** ([WL]
-`lem:matched-decomposition`, Supplement `S-lem:matched-terms`): at the scales `0` and `1` because
-it has no large field at the extra step (`Label.Ω_eq_univ_of_Z_eq_empty`), at the scales
-`j + 1 ≥ 2` and on the relic regions by the agreement with the label of run A
-(`Label.AgreeShifted`). -/
+`lem:matched-decomposition`, Supplement `S-lem:matched-terms`): it has no large field at the
+extra step and agrees with the label of run A at the shared scales
+(`Label.AgreeShifted.right_unique`). -/
 theorem label_eq (M M' : A.Matching B) (ℓ : A.expansion.Index) :
-    B.label (M ℓ) = B.label (M' ℓ) := by
-  have h := M.label_agree ℓ
-  have h' := M'.label_agree ℓ
-  have h1 := M.Z_one_eq_empty ℓ
-  have h1' := M'.Z_one_eq_empty ℓ
-  apply Label.ext
-  · funext j
-    rcases Nat.lt_or_ge j 2 with hj | hj
-    · rw [Label.Ω_eq_univ_of_Z_eq_empty h1 (by omega),
-        Label.Ω_eq_univ_of_Z_eq_empty h1' (by omega)]
-    · obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
-      rw [h.Ω_succ i (by omega), h'.Ω_succ i (by omega)]
-  · funext j
-    rcases Nat.lt_or_ge j 2 with hj | hj
-    · rw [Label.Λ_eq_univ_of_Z_eq_empty h1 (by omega),
-        Label.Λ_eq_univ_of_Z_eq_empty h1' (by omega)]
-    · obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
-      rw [h.Λ_succ i (by omega), h'.Λ_succ i (by omega)]
-  · funext j
-    rcases Nat.lt_or_ge j 2 with hj | hj
-    · rw [Label.S_eq_empty_of_Z_eq_empty h1 (by omega),
-        Label.S_eq_empty_of_Z_eq_empty h1' (by omega)]
-    · obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
-      rw [h.S_succ i (by omega), h'.S_succ i (by omega)]
-  · rw [h.relics_eq, h'.relics_eq]
+    B.label (M ℓ) = B.label (M' ℓ) :=
+  (M.label_agree ℓ).right_unique (M'.label_agree ℓ) (M.Z_one_eq_empty ℓ) (M'.Z_one_eq_empty ℓ)
 
 /-- **There is at most one matching** when the labels of run B determine its terms, as for the
 labelled terms of a density, which are indexed by their labels (`Density.labelledTerms`): the

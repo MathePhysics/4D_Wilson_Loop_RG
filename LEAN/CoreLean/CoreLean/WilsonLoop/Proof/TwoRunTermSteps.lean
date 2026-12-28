@@ -5,7 +5,7 @@ public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.TwoRunTermEstimates
 
 /-!
-# The two parts of the bounds on two runs which are not at the stopping step — [WL] §9–§11
+# The parts of the bounds on two runs which are not at the stopping step — [WL] §9–§11
 
 [WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`) proves the bounds on two runs
 with the labelled terms (`RGConstruction.HasTwoRunTermBounds`) from the estimates at the stopping
@@ -14,7 +14,9 @@ of [WL] with the densities of the Core, at constants beyond a threshold and a sm
 (`ForallWLConstantsBeyond`, `ZeroCouplingSetting.ForallWLConstructionsBelow`):
 
 * the matching of the terms of the two runs, `lem:matched-decomposition` with Supplement
-  `S-lem:matched-terms` (`exists_eventually_hasMatchedTerms_of_hasDensities`);
+  `S-lem:matched-terms` (`exists_eventually_hasMatchedTerms_of_hasDensities`), a statement about
+  the labels of the two runs in two halves (`exists_eventually_hasShiftedLabels_of_hasDensities`,
+  `exists_eventually_hasUnshiftedLabels_of_hasDensities`);
 * the bounds of the young pairs, the all-small-field pair among them, by `a_K (Z_A + Z_B)`:
   `thm:lf-comparison` with `lem:soft-shells`, `cor:tested-quantities`, `prop:minimiser-distance`,
   `prop:stopping-shells` and Supplement `S-prop:dressed-loops-two-runs`, as the proof of
@@ -29,10 +31,16 @@ at the shared scales (`lem:shared-parameters`(i)) are proved
 
 ## Main statements
 
-The two statements are not yet proved.  Their proofs record the proved infrastructure built for
-each, so that the dependency graph shows it until the steps that use it are stated.
+* `exists_eventually_hasMatchedTerms_of_hasDensities`: [WL] `lem:matched-decomposition`, from its
+  two halves on the labels (`ZeroCouplingSetting.WLConstruction.hasMatchedTerms_iff`).
 
-* `exists_eventually_hasMatchedTerms_of_hasDensities`: [WL] `lem:matched-decomposition`.
+The other three statements are not yet proved.  Their proofs record the proved infrastructure
+built for each, so that the dependency graph shows it until the steps that use it are stated.
+
+* `exists_eventually_hasShiftedLabels_of_hasDensities`: [WL] `lem:matched-decomposition`, first
+  half; Supplement `S-lem:matched-terms` at the order `K'`.
+* `exists_eventually_hasUnshiftedLabels_of_hasDensities`: [WL] `lem:matched-decomposition`, last
+  sentence (**tentative**, Core `lem:relic-reach`(i)).
 * `exists_eventually_hasPairBounds_of_hasDensities`: [WL] `thm:lf-comparison`,
   `prop:stopping-shells`.
 
@@ -75,24 +83,26 @@ namespace WilsonLoop
 
 variable {N : ℕ}
 
-/-- **[WL] `lem:matched-decomposition` for every construction with the densities of the Core.**
-For a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the
-constants such that every construction of [WL] at constants with the conditions of [WL] beyond it,
-a small bound `γ_♯`, a small `γ` and the densities of the Core has matched terms on two runs
-(`ZeroCouplingSetting.WLConstruction.HasMatchedTerms`): for every ensemble `𝒞` with admissible
-loops at a level `q ≥ q_♯(c_𝒞, ḡ)` and `K` large, matching the choices at the shared scales is an
-injection of the labelled terms of run A at `K' = K - j_q` into those of run B at `K' + 1` under
-which matched terms have the same labels at the shared scales (Supplement `S-lem:matched-terms`),
-which sends `ℓ₀` to `ℓ₀`, whose range has the trivial choices at the extra step and,
-**tentatively**, contains every term of run B with no large field there
-(`StoppingTerms.Matching`). -/
-theorem exists_eventually_hasMatchedTerms_of_hasDensities (G : GaugeGroup N)
+/-- **[WL] `lem:matched-decomposition`, first half, for every construction with the densities of
+the Core** (Supplement `S-lem:matched-terms` at the order `K'`).  For a simple group, every
+`Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the constants such that every
+construction of [WL] at constants with the conditions of [WL] beyond it, a small bound `γ_♯`, a
+small `γ` and the densities of the Core has the shifts of the labels of run A among those of run B
+(`ZeroCouplingSetting.WLConstruction.HasShiftedLabels`): for every ensemble `𝒞` with admissible
+loops at a level `q ≥ q_♯(c_𝒞, ḡ)` and `K` large, every label of run A at `K' = K - j_q` agrees
+at the shared scales with a label of run B at `K' + 1` with no large field at the extra step.
+
+The Supplement proves it by induction over the orders: the steps and the operations form the
+labels from the choices by rules which read the grids, the depth and the widths of the shared scale,
+which are those of run A (`lem:shared-parameters`(i)), and the trivial extra step of run B leaves
+`Ω = Λ = 𝕋` at the scale `a_0`. -/
+theorem exists_eventually_hasShiftedLabels_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasMatchedTerms Λstar) := by
+      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasShiftedLabels Λstar) := by
   -- The two runs are runs of one construction, whose densities are densities of the Core with the
   -- same coefficients on both tori (`WLConstruction.HasDensities`; [WL] `lem:infinite-volume`).
   have _ :=
@@ -103,8 +113,35 @@ theorem exists_eventually_hasMatchedTerms_of_hasDensities (G : GaugeGroup N)
   -- `S-lem:matched-terms`); the cube system with one more step is a cube system of run B
   -- (lem:shared-parameters(i)).
   have _ := @Label.AgreeShifted.Z_succ
-  have _ := @Label.AgreeShifted.birthScale_blockPreimage
   have _ := @CubeSystem.isShift_succ
+  sorry
+
+/-- **[WL] `lem:matched-decomposition`, last sentence, for every construction with the densities
+of the Core**, **tentatively** (`StoppingTerms.HasUnshiftedLabels`).  For a simple group, every
+`Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the constants such that every
+construction of [WL] at constants with the conditions of [WL] beyond it, a small bound `γ_♯`, a
+small `γ` and the densities of the Core has every label of run B with no large field at the extra
+step among the shifts of the labels of run A
+(`ZeroCouplingSetting.WLConstruction.HasUnshiftedLabels`): for every ensemble `𝒞` with admissible
+loops at a level `q ≥ q_♯(c_𝒞, ḡ)` and `K` large, every label of run B at `K' + 1` with `Z^B_1 = ∅`
+agrees at the shared scales with a label of run A at `K' = K - j_q`.
+
+[WL] proves the contrapositive: a term of run B whose choices at the extra step are not trivial has
+a region of large fields born at the shared scale `0`, which a step keeps (`Z_n ⊆ Z_{n+1}`) and
+which an operation changes only in the components it treats; the proof covers the terms which still
+carry the region at the stopping step, and an operation sets `Λ_j ∪ 𝒵` at the scales `j < n`
+(Core `lem:relic-reach`(i)), so that a treated region born at the extra step leaves `Z^B_1 = ∅`. -/
+theorem exists_eventually_hasUnshiftedLabels_of_hasDensities (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
+    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
+      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
+        (·.HasUnshiftedLabels Λstar) := by
+  -- A region born at the extra step of run B is born at the shared scale `0`: a nonempty preimage
+  -- under the blocking is born one scale later in run B than in run A.
+  have _ := @Label.AgreeShifted.birthScale_blockPreimage
   -- Item 8: the count of cor:unmatched-old in each run, which the matching gives: a component born
   -- at the latest at the scale `j` has history volume at least `K' + 1 - j`, and a term which is
   -- not young at the scale `j` has a component of history volume at least `K' + 2 - j`; the bounds
@@ -116,6 +153,35 @@ theorem exists_eventually_hasMatchedTerms_of_hasDensities (G : GaugeGroup N)
   have _ := @TwoRunTerms.exists_le_historyVolume_of_notMem_range
   have _ := @Label.AgreeShifted.not_isYoung_succ
   sorry
+
+/-- **[WL] `lem:matched-decomposition` for every construction with the densities of the Core.**
+For a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the
+constants such that every construction of [WL] at constants with the conditions of [WL] beyond it,
+a small bound `γ_♯`, a small `γ` and the densities of the Core has matched terms on two runs
+(`ZeroCouplingSetting.WLConstruction.HasMatchedTerms`): for every ensemble `𝒞` with admissible
+loops at a level `q ≥ q_♯(c_𝒞, ḡ)` and `K` large, matching the choices at the shared scales is an
+injection of the labelled terms of run A at `K' = K - j_q` into those of run B at `K' + 1` under
+which matched terms have the same labels at the shared scales (Supplement `S-lem:matched-terms`),
+which sends `ℓ₀` to `ℓ₀`, whose range has the trivial choices at the extra step and,
+**tentatively**, contains every term of run B with no large field there
+(`StoppingTerms.Matching`).
+
+The matching is a statement about the labels of the two runs
+(`ZeroCouplingSetting.WLConstruction.hasMatchedTerms_iff`), whose two halves are
+`exists_eventually_hasShiftedLabels_of_hasDensities` and
+`exists_eventually_hasUnshiftedLabels_of_hasDensities`. -/
+theorem exists_eventually_hasMatchedTerms_of_hasDensities (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
+    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
+      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasMatchedTerms Λstar) :=
+  haveI := hsimple.neZero
+  ((exists_eventually_hasShiftedLabels_of_hasDensities G hsimple Λstar L hΛ hOdd hL).and
+    (exists_eventually_hasUnshiftedLabels_of_hasDensities G hsimple Λstar L hΛ hOdd hL)).mono
+    fun _ _ _ _ _ _ _ _ ⟨h, h'⟩ ↦ (h.and h').mono fun _ _ ⟨hs, hu⟩ ↦
+      ZeroCouplingSetting.WLConstruction.hasMatchedTerms_iff.2 ⟨hs, hu⟩
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
 of the Core.**  For a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold
