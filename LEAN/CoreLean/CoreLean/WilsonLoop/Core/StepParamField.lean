@@ -1,14 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CubeAction
-public import CoreLean.WilsonLoop.Core.LieFormComplex
-public import CoreLean.WilsonLoop.Core.LocalisationGridRows
-public import CoreLean.WilsonLoop.Core.LocalisationNumbers
-public import CoreLean.WilsonLoop.Core.StepActionChange
-public import CoreLean.WilsonLoop.Core.StepMoveBprime
-public import CoreLean.WilsonLoop.Core.StepMoveComplex
-public import CoreLean.WilsonLoop.Core.StepSettingChart
-public import CoreLean.WilsonLoop.Core.TorusComparison
+public import CoreLean.WilsonLoop.Core.StepParamFieldChart
 
 /-!
 # The field of the fluctuation with parameters at a step
@@ -23,7 +15,8 @@ its holomorphic extension to the complex fluctuations are defined and estimated 
 proof uses of the field, as a structure `DomainSeq.IsStepParamField` of a field of the localisation
 expansion `H(s, B')` ([WL] `sec:localisation-expansion`, `CoreLean.WilsonLoop.LocalisationField`)
 on `T^{(n)}`, derives the properties of the composite `H(s, stepMoveC A)`, and states the existence
-of such a field in the setting of a step (`DomainSeq.exists_stepParamField`, not proved).
+of such a field in the setting of a step (`DomainSeq.exists_stepParamField`), from the chart of the
+step and three statements of `CoreLean.WilsonLoop.Core.StepParamFieldChart` which are not proved.
 
 ## Main definitions
 
@@ -49,7 +42,9 @@ of such a field in the setting of a step (`DomainSeq.exists_stepParamField`, not
   setting of a step (Core `prop:parameter-field`, `lem:step-field`, `prop:action-fluctuation` and
   the bound of the proof of `lem:remainder-local`, "The parameters"), from the chart of the step
   with its numbers (`LocalisationWalkConstants.exists_supplies_and_localisationChart`) and
-  `DomainSeq.exists_stepParamField_of_localisationChart`, which is stated, not proved.
+  `DomainSeq.exists_stepParamField_of_localisationChart`: the field of the chart with the selection
+  of all bonds of `T^{(n)}` (`LocalisationChart.toLocalisationField`), from the three statements
+  of `Core/StepParamFieldChart.lean` which are not proved.
 
 ## Implementation notes
 
@@ -281,7 +276,16 @@ the background `U_{n+1}` (`LocalisationChart.AtBackground`).  The chart is suppl
 the chart at the constraint field `𝔟 = a_n⁻¹B'`: its value at one as a field of the moves of
 `prop:action-fluctuation` (`IsStepMoveField`), its locality in the moves, and the bound of the
 action of the cubes.  The statement is `exists_stepParamField` with the chart as a further
-hypothesis, so it follows from it.  Not proved. -/
+hypothesis, so it follows from it.
+
+The field is that of the chart with the selection of all bonds of `T^{(n)}`
+(`LocalisationChart.toLocalisationField`) on the ball `‖B'‖_∞ < c e^{-112κ₁}`, `c` below
+`c₁₂/√N` and the radii of the two statements below, and it is local for the walls of `π_n`
+(`LocalisationChart.isLocal_toLocalisationField`).  The three remaining properties are the
+statements, not proved, of `Core/StepParamFieldChart.lean`: the locality in the moves
+(`LocalisationChart.field_eq_of_stepMoveReads`), the field at one as a field of the moves
+(`exists_isStepMoveField_localisationChart`) and the bound of the action of the cubes
+(`exists_norm_phiBox_localisationChart_le`). -/
 theorem exists_stepParamField_of_localisationChart [NeZero N] [ConnectedSpace G.carrier]
     (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) (W : LocalisationWalkConstants L) :
     ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
@@ -299,28 +303,45 @@ theorem exists_stepParamField_of_localisationChart [NeZero N] [ConnectedSpace G.
         ∃ H : LocalisationField G S.size (S.cellNum n) (S.grid (e + n) (by omega)).Idx,
           D.IsStepParamField hr hG a₀v a₁v hn V (c * Real.exp (-(112 * κ₁))) κ₁
             (C' * ((L ^ e : ℕ) : ℝ) ^ 4) H := by
-  -- the field of the localisation expansion in the setting of [WL], which the field is to come
-  -- from on the steps whose old sequence is full
-  have _ := @exists_stepLocalisationField
-  -- the constraint field `𝔟 = a_n⁻¹B'` on the layer `n` of a general old sequence, whose nonzero
-  -- rows satisfy the hypothesis of `lem:step-field`(i)
-  have _ := @Lattices.SeqDom.scale_eq_and_sc_eq_of_localisationRows_ne_zero
-  -- the bound of the field in the units of the layer `n` and its locality in the selection of
-  -- bonds
-  have _ := @LocalisationChart.vectorBlockSpacing_mul_norm_field_apply_le
-  have _ := @LocalisationChart.field_eq_of_eqOn
-  -- on the old sequence the rows at the bonds `𝖻(𝒪)` are the source's `𝔟`, and the full bound
-  -- `eq:step-field-block` of `lem:step-field`(i) with its decay, at most `ω_M` on a step
-  have _ := @DomainSeq.isLevelRow_walkSeq_iff
-  have _ := @LocalisationChart.yNorm_increment_le
-  have _ := @StepLocalisationGrid.exp_neg_separation_le
-  -- upstream's `B'` of the step at a complex fluctuation is the move `stepMoveC`, and its value
-  -- on the coordinates of the step (the proof of `lem:remainder-local`, "The fluctuation")
-  have _ := @IsStepCoordinateSetting.cast_Bprime_eq_stepMoveC
-  have _ := @IsStepCoordinateSetting.moveC_stepMoveC_cast_apply_eq_Psi
-  have _ := @RetainedUnit.CoordSetting.CastsTo.cast_Bprime_eq_linearisedFormC
-  have _ := @RetainedUnit.CoordSetting.cast_Bprime_eq_linearisedFormC_of_eqOn
-  sorry
+  obtain ⟨M₁, hmove⟩ := exists_isStepMoveField_localisationChart hG hL W
+  obtain ⟨M₂, hphi⟩ := exists_norm_phiBox_localisationChart_le hG hL W
+  refine ⟨fun κ ↦ max (M₁ κ) (M₂ κ), fun {r} hr a₀v a₁v B₃ h₀ h₁ ↦ ?_⟩
+  obtain ⟨c₁, hc₁, hmove⟩ := hmove hr a₀v a₁v B₃ h₀ h₁
+  obtain ⟨c₂, hc₂, C', hC', hphi⟩ := hphi hr a₀v a₁v B₃ h₀ h₁
+  -- the radius: below those of the two statements and the radius `c₁₂/√N` of the chart
+  have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N))
+  set c := min (min c₁ c₂) (W.c₁₂ / Real.sqrt N) with hc
+  have hc0 : 0 < c := lt_min (lt_min hc₁ hc₂) (div_pos W.c₁₂_pos hN)
+  refine ⟨c, hc0, C', hC', fun κ₁ hκ₁ e he ↦ ?_⟩
+  obtain ⟨ε₁', hε₁', hmove⟩ := hmove κ₁ hκ₁ e ((le_max_left _ _).trans he)
+  obtain ⟨ε₂', hε₂', hphi⟩ := hphi κ₁ hκ₁ e ((le_max_right _ _).trans he)
+  refine ⟨min ε₁' ε₂', lt_min hε₁' hε₂',
+    fun {S} hSL {he'} {R} _ {D} {n} hn {V} {ε₁} hset hold hε hchart ↦ ?_⟩
+  obtain ⟨hw, X, hX, hat⟩ := hchart univ
+  -- the field of the chart on the ball `‖B'‖_∞ < c e^{-112κ₁}`
+  have hκ : 0 < κ₁ := zero_lt_one.trans_le hκ₁
+  have hE : Real.exp (112 * κ₁) * Real.exp (-(112 * κ₁)) = 1 := by
+    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  have hε0 : 0 < c * Real.exp (-(112 * κ₁)) := mul_pos hc0 (Real.exp_pos _)
+  have hradius : Real.exp (112 * κ₁) * (Real.sqrt N * (c * Real.exp (-(112 * κ₁)))) ≤ X.c₁₂ := by
+    have h : Real.exp (112 * κ₁) * (Real.sqrt N * (c * Real.exp (-(112 * κ₁)))) =
+        Real.sqrt N * c := by
+      calc _ = Real.sqrt N * c * (Real.exp (112 * κ₁) * Real.exp (-(112 * κ₁))) := by ring
+        _ = _ := by rw [hE, mul_one]
+    rw [h, hat.radius]
+    exact (mul_le_mul_of_nonneg_left (min_le_right _ _) hN.le).trans_eq (mul_div_cancel₀ _ hN.ne')
+  let H := X.toLocalisationField hκ hε0 hradius le_rfl
+  refine ⟨H, rfl, le_rfl, X.isLocal_toLocalisationField, ?_, ?_, ?_⟩
+  · intro Y s hs hsY B₁ B₂ hB₁ hB₂ h
+    exact X.field_eq_of_stepMoveReads hn hw hX hradius Y hs hsY hB₁ hB₂ h
+  · obtain ⟨B₆, δ, h⟩ := hmove hSL hn (hset.mono_blockSize (le_max_left _ _)) hold
+      (hε.trans (min_le_left _ _)) hw X hX hat
+    exact ⟨B₆, δ, h.mono (mul_le_mul_of_nonneg_right ((min_le_left _ _).trans (min_le_left _ _))
+      (Real.exp_pos _).le)⟩
+  · intro Y ζ hζ hζY s hs B' hB'
+    exact hphi hSL hn (hset.mono_blockSize (le_max_right _ _)) (hε.trans (min_le_right _ _)) hw X
+      hX hat Y ζ hζ hζY s hs B' (hB'.trans_le (mul_le_mul_of_nonneg_right
+        ((min_le_left _ _).trans (min_le_right _ _)) (Real.exp_pos _).le))
 
 /-- **The field of the fluctuation with parameters exists in the setting of a step** (Balaban
 Core `prop:parameter-field`, `lem:step-field`, `prop:action-fluctuation` and the proof of
@@ -359,7 +380,8 @@ the bound `ε₀` which supply them are chosen in
 `LocalisationWalkConstants.exists_supplies_and_localisationChart`.  The proof takes the larger of
 that block size and the one of `exists_stepParamField_of_localisationChart`, which states what is
 left: the field of the chart as a field of the moves at one, its locality in the moves and the
-bound of the action of the cubes (not proved).  The setting of the
+bound of the action of the cubes (the three statements, not proved, of
+`Core/StepParamFieldChart.lean`).  The setting of the
 localisation expansion `HistoryTests.BoundaryChangeStep.IsLocalisationSetting` is a setting of a
 step of the tests without large fields, so that the general setting of a step does not reduce to
 it. -/

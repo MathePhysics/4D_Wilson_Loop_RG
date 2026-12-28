@@ -2205,6 +2205,7 @@ public import CoreLean.WilsonLoop.Core.StepOperatorsWithAnalytic
 public import CoreLean.WilsonLoop.Core.StepOuterFactors
 public import CoreLean.WilsonLoop.Core.StepOuterWeightContinuity
 public import CoreLean.WilsonLoop.Core.StepParamField
+public import CoreLean.WilsonLoop.Core.StepParamFieldChart
 public import CoreLean.WilsonLoop.Core.StepPlaquettes
 public import CoreLean.WilsonLoop.Core.StepPoint
 public import CoreLean.WilsonLoop.Core.StepPointNeBot
