@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
-public import CoreLean.WilsonLoop.Proof.PreGroupingTerms
+public import CoreLean.WilsonLoop.Proof.TermFactors
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -377,9 +377,8 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- [WL]'s, with the properties which `prop:regrouping` and `lem:group-covering` use: (a) the
   -- pieces of a marked polymer contain the places occupied by its groups, and its arc begins and
   -- ends at such places; (b) an added arc is the gap between arcs of the two constituents; (c) it
-  -- is shorter than their distance along the loop.  Still to do: the validity of a term as a
-  -- condition local to the groups, `prop:regrouping` on the full terms, the factorisation of the
-  -- word over the groups (`Finset.IsMergeFamily.disjoint_arcSet`), and `lem:group-covering`.
+  -- is shorter than their distance along the loop.  Still to do: the factorisation of the word
+  -- over the groups (`Finset.IsMergeFamily.disjoint_arcSet`), and `lem:group-covering`.
   have _ := @DressedLoopForm.tiesOccurrences_mergeComap_inl_merging.{0}
   have _ := @ArcMergeData.mergeSetoid_of_subset_arcSet.{0, 0}
   have _ := @ArcMergeData.mergeSetoid_of_reachableIn.{0, 0}
@@ -422,12 +421,11 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- through the tie (i) (`isLocalValidity_isTerm`); so `t ↦ 𝔉` is a bijection onto [WL]'s sets
   -- of pairwise compatible groups (`groupsEquiv`), and under the convergence of the sum over the
   -- terms the sum over these sets converges to it (`hasSum_regrouping_of_summable_norm`,
-  -- `hasSum_regrouping_mul_of_summable_norm`).  Still to
-  -- do: the contribution of a term (the factors `u_λ`, `v_𝒞`, `φ_k(Γ)`, the weights `1/#T` of
-  -- the carriers, the tensors `e^{-Ψ_∘(M)} H̃(M)`) multiplicative over the groups, the word of a
-  -- term as the word `w_{k+1}(𝔉)` of the insertions `Y_𝒢` of its groups (`eq:regrouped`), the sum
-  -- over the terms as `⟨F⟩` of `eq:pre-grouping` under the convergence, and the convergence
-  -- itself (`thm:size-bound`).
+  -- `hasSum_regrouping_mul_of_summable_norm`).  Still to do: the word of a term as the word
+  -- `w_{k+1}(𝔉)` of the insertions `Y_𝒢` of its groups (`eq:regrouped`), the sum over the terms as
+  -- `⟨F⟩` of `eq:pre-grouping` under the convergence (the expansions `eq:link-expansion`,
+  -- `eq:vacuum-occurrences` with the weights of the vacuum clusters), and the convergence itself
+  -- (`thm:size-bound`).
   have _ := @TermConstituent.isLocalValidity_isTerm.{0}
   have _ := @PreGroupingTerm.groupsEquiv.{0}
   -- The groups of a marked polymer of a valid term, computed within it, are [WL]'s groups
@@ -437,6 +435,18 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   have _ := @MarkedConstituent.sup_eq_part_componentsIn.{0}
   have _ := @PreGroupingTerm.hasSum_regrouping_of_summable_norm.{0, 0}
   have _ := @PreGroupingTerm.hasSum_regrouping_mul_of_summable_norm.{0, 0}
+  -- The numerical factors of a term (`u_λ / #T` of its links, `v_𝒞 / s(𝒞)` of its vacuum
+  -- occurrences, `(-φ_n(Γ))ᵐ / m!` of its occurrence vertices; `eq:link-factor`,
+  -- `eq:vacuum-occurrences`, `eq:old-occurrences`) are multiplicative over its groups, `s(𝒞)`
+  -- being the same in the term as in the group of the carrier (tie (ii)); so the rearrangement
+  -- distributes them over the groups, as the insertions `Y_𝒢` of `def:groups-of-step` do.  The
+  -- tensors `e^{-Ψ_∘(M)} H̃(M)` and the insertions of the members are the word `h`.
+  have _ := @vacuumLinkFactor.{0}
+  have _ := @vacuumOccurrenceFactor.{0}
+  have _ := @TermConstituent.termFactor_sup_of_isGroupFamily.{0, 0}
+  have _ := @DressedLoopForm.termFactor_clusterNumber.{0}
+  have _ := @PreGroupingTerm.IsValid.termFactor_toConstituents.{0, 0}
+  have _ := @PreGroupingTerm.hasSum_regrouping_termFactor_mul_of_summable_norm.{0, 0}
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
   -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step
   -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite.
