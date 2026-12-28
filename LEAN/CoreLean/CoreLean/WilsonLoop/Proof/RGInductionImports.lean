@@ -17,6 +17,7 @@ public import CoreLean.WilsonLoop.Core.BodyLinksAtPair
 public import CoreLean.WilsonLoop.Core.BodySecondConfig
 public import CoreLean.WilsonLoop.Core.BodySecondField
 public import CoreLean.WilsonLoop.Core.BodyThirdFrame
+public import CoreLean.WilsonLoop.Core.BondLiftCovariance
 public import CoreLean.WilsonLoop.Core.BoundaryFieldDecay
 public import CoreLean.WilsonLoop.Core.BoundaryFieldFirst
 public import CoreLean.WilsonLoop.Core.BoxActionCritical
@@ -30,7 +31,6 @@ public import CoreLean.WilsonLoop.Core.BoxFrameField
 public import CoreLean.WilsonLoop.Core.BoxFrames
 public import CoreLean.WilsonLoop.Core.BoxGaugeCovariance
 public import CoreLean.WilsonLoop.Core.BoxGaugeAt
-public import CoreLean.WilsonLoop.Core.BoxGaugeCovariance
 public import CoreLean.WilsonLoop.Core.BoxGaugeCube
 public import CoreLean.WilsonLoop.Core.BoxGaugeRegular
 public import CoreLean.WilsonLoop.Core.BoxGeneralLandau

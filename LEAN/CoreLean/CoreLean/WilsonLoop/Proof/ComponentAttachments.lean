@@ -624,6 +624,11 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.unitNorm_secondFrameForm_le_of_isCollarFlow
   -- The lemma, (i)–(iii) with one constant.
   have _ := @Label.AreSmallOld.exists_isSecondPairFrame
+  -- The source of the third field, lem:cut-source-size: the lifts and the averages of eq:cut-source
+  -- are covariant under the transformation of a frame.
+  have _ := @SequenceOperators.exists_hasGaugeCharts
+  have _ := @SequenceOperators.IsGaugeChartAt.bondLiftAdjoint_gauge
+  have _ := @SequenceOperators.QseqStar_gauge_apply
   trivial
 
 end CoreLean.WilsonLoop

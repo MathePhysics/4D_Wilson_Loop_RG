@@ -611,29 +611,38 @@ theorem Qseq_eq_zero_of_not_inBlocks [NeZero N] {U : Config N (SequenceAverages.
     · exact ⟨S.mem_Δ_of_mem_Δ hcc' c'.2.1 hx.2 hy hT' hx.1 h.1, hy0⟩
   exact h ⟨key c.2.2.1 h1 hx.1, key hT h2 hx.2⟩
 
+/-- The two blocks of a face bond of `c` lie in the blocks of `c`. -/
+theorem IsFaceBond.blockN_subset_blocks {c : LBond S} {l : ℕ} {κ : Fin 4}
+    {y : Site (nn (hS S) S.mT S.k l)} (hy : IsFaceBond S c l κ y) :
+    blockN S l y ⊆ S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2 ∧
+      blockN S l (y + unit _ κ) ⊆ S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2 := by
+  have hc := levelPoint_crd S c.2.1 c.2.2.1
+  exact ⟨hy.2.1.trans fun x hx ↦ .inl ((S.ef_mem_Δy_iff_mem_blockN hc x).2 hx),
+    hy.2.2.1.trans fun x hx ↦ .inr ((S.ef_mem_Δy_iff_mem_blockN
+      (by rw [levelPoint_step S c.2.1, hc, SFBounds.bend_eq_step]) x).2 hx)⟩
+
 /-- The fine sites below a face bond of `c` lie in the blocks of `c`. -/
 theorem IsFaceBond.ef_img_mem_blocks {c : LBond S} {l : ℕ} (hl : l ≤ S.k) {κ : Fin 4}
     {y : Site (nn (hS S) S.mT S.k l)} (hy : IsFaceBond S c l κ y) {x : Fin 4 → ℤ}
     (hx : Rg (hS S) l κ 0 x) :
     S.ef (img (hS S) (LevelsBridge.baseOf (hS S) S.mT S.k (RetainedUnit.cOf (hS S) S.mT S.k y) l 0)
-      0 x) ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 := by
-  have hc := levelPoint_crd S c.2.1 c.2.2.1
-  exact img_mem_of_blocks S hl (Q := S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2)
-    (hy.2.1.trans fun x hx ↦ .inl ((S.ef_mem_Δy_iff_mem_blockN hc x).2 hx))
-    (hy.2.2.1.trans fun x hx ↦ .inr ((S.ef_mem_Δy_iff_mem_blockN
-      (by rw [levelPoint_step S c.2.1, hc, SFBounds.bend_eq_step]) x).2 hx)) hx
+      0 x) ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 :=
+  img_mem_of_blocks S hl hy.blockN_subset_blocks.1 hy.blockN_subset_blocks.2 hx
 
-/-- **The plaquettes in the blocks of the face bonds of `c`**: in the setting of the lift they are
-at most `aL² L^{-2(l+1)}` in the blocks of a face bond of the level `l + 1`. -/
-theorem IsFaceBond.plaqLeOnRegion {G : GaugeGroup N} {a : ℝ} (ha : 0 ≤ a)
+/-- **The plaquettes in the blocks of a bond of the lower levels**: in the setting of the lift they
+are at most `aL² L^{-2(l+1)}` on the region of a bond of the level `l + 1` whose two blocks lie in
+those of `c`. -/
+theorem IsBondLiftSetting.plaqLeOnRegion {G : GaugeGroup N} {a : ℝ} (ha : 0 ≤ a)
     {U : Config N (SequenceAverages.N0 S)} {X : Form1 N (SequenceAverages.N0 S)} {c : LBond S}
     (hc : IsBondLiftSetting G a U X c) {l : ℕ} (hl : l < c.1.1) {κ : Fin 4}
-    {y : Site (nn (hS S) S.mT S.k (l + 1))} (hy : IsFaceBond S c (l + 1) κ y) :
+    {y : Site (nn (hS S) S.mT S.k (l + 1))}
+    (hy : blockN S (l + 1) y ⊆ S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2)
+    (hy' : blockN S (l + 1) (y + unit _ κ) ⊆ S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2) :
     PlaqLeOnRegion (hS S) S.mT S.k (RetainedUnit.cOf (hS S) S.mT S.k y) (l + 1) κ U
       (a * (S.L : ℝ) ^ 2 * (((2 * hS S + 1 : ℕ) : ℝ) ^ 2)⁻¹ ^ (l + 1)) := by
   have hL0 : (0 : ℝ) < (S.L : ℝ) ^ 2 := pow_pos (Nat.cast_pos.2 S.Lpos) 2
-  have hP := hc.plaqBound.plaqLeOnRegion fun hx ↦
-    hy.ef_img_mem_blocks (Nat.succ_le_of_lt (hl.trans_le c.2.1)) hx
+  have hP := hc.plaqBound.plaqLeOnRegion
+    (img_mem_of_blocks S (Nat.succ_le_of_lt (hl.trans_le c.2.1)) hy hy')
   refine hP.mono ?_
   have hL1 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast S.Lpos)
   have hη := Lattices.eta_pos (k := S.k) S.Lpos
@@ -644,6 +653,35 @@ theorem IsFaceBond.plaqLeOnRegion {G : GaugeGroup N} {a : ℝ} (ha : 0 ≤ a)
   exact mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (by positivity)
     (inv_le_one_of_one_le₀ hL1) (by omega)) ha
 
+/-- **The form in the blocks of a bond of the lower levels**: in the setting of the lift,
+`‖X‖ ≤ aL^{-(l+1)}` on the region of a bond of the level `l + 1 ≤ j(c)` whose two blocks lie in
+those of `c`. -/
+theorem IsBondLiftSetting.normLeOnRegion {G : GaugeGroup N} {a : ℝ} (ha : 0 ≤ a)
+    {U : Config N (SequenceAverages.N0 S)} {X : Form1 N (SequenceAverages.N0 S)} {c : LBond S}
+    (hc : IsBondLiftSetting G a U X c) {l : ℕ} (hl : l < c.1.1) {κ : Fin 4}
+    {y : Site (nn (hS S) S.mT S.k (l + 1))}
+    (hy : blockN S (l + 1) y ⊆ S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2)
+    (hy' : blockN S (l + 1) (y + unit _ κ) ⊆ S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2) :
+    NormLeOnRegion (hS S) S.mT S.k (RetainedUnit.cOf (hS S) S.mT S.k y) (l + 1) κ X
+      (a * (((2 * hS S + 1 : ℕ) : ℝ) ^ (l + 1))⁻¹) := by
+  have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
+  refine (NormLeOnRegion.of_mul_norm_le (Q := S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2)
+    (pow_pos (zero_lt_one.trans_le hL) _) hc.mul_norm_le
+      (img_mem_of_blocks S (Nat.succ_le_of_lt (hl.trans_le c.2.1)) hy hy')).mono ?_
+  rw [← L_eq]
+  gcongr
+  exact hl
+
+/-- **The plaquettes in the blocks of the face bonds of `c`**: in the setting of the lift they are
+at most `aL² L^{-2(l+1)}` in the blocks of a face bond of the level `l + 1`. -/
+theorem IsFaceBond.plaqLeOnRegion {G : GaugeGroup N} {a : ℝ} (ha : 0 ≤ a)
+    {U : Config N (SequenceAverages.N0 S)} {X : Form1 N (SequenceAverages.N0 S)} {c : LBond S}
+    (hc : IsBondLiftSetting G a U X c) {l : ℕ} (hl : l < c.1.1) {κ : Fin 4}
+    {y : Site (nn (hS S) S.mT S.k (l + 1))} (hy : IsFaceBond S c (l + 1) κ y) :
+    PlaqLeOnRegion (hS S) S.mT S.k (RetainedUnit.cOf (hS S) S.mT S.k y) (l + 1) κ U
+      (a * (S.L : ℝ) ^ 2 * (((2 * hS S + 1 : ℕ) : ℝ) ^ 2)⁻¹ ^ (l + 1)) :=
+  hc.plaqLeOnRegion ha hl hy.blockN_subset_blocks.1 hy.blockN_subset_blocks.2
+
 /-- **The form in the blocks of the face bonds of `c`**: in the setting of the lift,
 `‖X‖ ≤ aL^{-(l+1)}` in the blocks of a face bond of the level `l + 1 ≤ j(c)`. -/
 theorem IsFaceBond.normLeOnRegion {G : GaugeGroup N} {a : ℝ} (ha : 0 ≤ a)
@@ -652,14 +690,8 @@ theorem IsFaceBond.normLeOnRegion {G : GaugeGroup N} {a : ℝ} (ha : 0 ≤ a)
     {l : ℕ} (hl : l < c.1.1) {κ : Fin 4} {y : Site (nn (hS S) S.mT S.k (l + 1))}
     (hy : IsFaceBond S c (l + 1) κ y) :
     NormLeOnRegion (hS S) S.mT S.k (RetainedUnit.cOf (hS S) S.mT S.k y) (l + 1) κ X
-      (a * (((2 * hS S + 1 : ℕ) : ℝ) ^ (l + 1))⁻¹) := by
-  have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
-  refine (NormLeOnRegion.of_mul_norm_le (Q := S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2)
-    (pow_pos (zero_lt_one.trans_le hL) _) hc.mul_norm_le fun hx ↦
-      hy.ef_img_mem_blocks (Nat.succ_le_of_lt (hl.trans_le c.2.1)) hx).mono ?_
-  rw [← L_eq]
-  gcongr
-  exact hl
+      (a * (((2 * hS S + 1 : ℕ) : ℝ) ^ (l + 1))⁻¹) :=
+  hc.normLeOnRegion ha hl hy.blockN_subset_blocks.1 hy.blockN_subset_blocks.2
 
 /-- **`Q I_c Z = 1_c Z`** (Core, `def:chain-fields`), for `L ≥ 3` and a constant `a > 0` which
 depends on `L` and `G` only. -/

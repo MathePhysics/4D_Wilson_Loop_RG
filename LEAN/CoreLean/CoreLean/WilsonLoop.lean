@@ -219,6 +219,7 @@ public import CoreLean.WilsonLoop.Core.BondDisplacement
 public import CoreLean.WilsonLoop.Core.BondDivergence
 public import CoreLean.WilsonLoop.Core.BondDivergenceBridge
 public import CoreLean.WilsonLoop.Core.BondLiftAdjoint
+public import CoreLean.WilsonLoop.Core.BondLiftCovariance
 public import CoreLean.WilsonLoop.Core.BondLiftLocality
 public import CoreLean.WilsonLoop.Core.BondLocalMap
 public import CoreLean.WilsonLoop.Core.BondLocalMapComp
@@ -1536,6 +1537,7 @@ public import CoreLean.WilsonLoop.Core.LoopWordExpansion
 public import CoreLean.WilsonLoop.Core.LoopWordIntegral
 public import CoreLean.WilsonLoop.Core.LoopWordIrrep
 public import CoreLean.WilsonLoop.Core.LoopWordTransportC
+public import CoreLean.WilsonLoop.Core.LoopsGauge
 public import CoreLean.WilsonLoop.Core.LoopsInBox
 public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
