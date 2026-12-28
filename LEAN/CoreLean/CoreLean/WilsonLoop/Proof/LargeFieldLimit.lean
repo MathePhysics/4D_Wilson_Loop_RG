@@ -56,6 +56,7 @@ namespace WilsonLoop
 def largeFieldRate (κ b c : ℝ) (m : ℕ) (p y : ℝ) : ℝ :=
   Real.exp (κ * y ^ m) * (Real.exp (b * Real.exp (y ^ m - c * y ^ p)) - 1)
 
+/-- The bound `δ̄_LF` is nonnegative for `b ≥ 0`. -/
 theorem largeFieldRate_nonneg {κ b c : ℝ} (hb : 0 ≤ b) (m : ℕ) (p y : ℝ) :
     0 ≤ largeFieldRate κ b c m p y :=
   mul_nonneg (Real.exp_pos _).le (sub_nonneg.2 (Real.one_le_exp (by positivity)))
@@ -245,6 +246,8 @@ def stoppingLog (q : ℕ) (g : ℝ) : ℝ :=
   if h : 0 < g ∧ g ≤ w.PC.γ₀ then Real.log ((tube h.1 h.2).upper (w.rg.stoppingIndex g q))
   else Real.log (g ^ (-2 : ℤ))
 
+/-- `log ḡ⁻² ≤ y`: the upper end `u_n = ḡ⁻² + b' n + C_W` of the tube is at least `ḡ⁻²` ([WL], the
+end of the proof of `prop:large-field-weight`: `ℓ_{K'} ≥ log ḡ⁻²`). -/
 theorem log_zpow_le_stoppingLog (q : ℕ) {g : ℝ} (hg : 0 < g) :
     Real.log (g ^ (-2 : ℤ)) ≤ w.stoppingLog q g := by
   unfold stoppingLog

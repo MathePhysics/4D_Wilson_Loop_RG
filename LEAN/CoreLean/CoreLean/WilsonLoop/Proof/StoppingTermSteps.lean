@@ -37,8 +37,11 @@ from them, with the constants `C_P = 2`, `C_w` and `B_h = 2 C_w + 4` of [WL] `ap
 
 ## Main statements
 
-The three statements are not yet proved.  Their proofs record the proved infrastructure built for
-each, so that the dependency graph shows it until the steps that use it are stated.
+The third statement is proved from the bounds of the masses of the terms
+(`exists_eventually_hasLargeFieldMassBound_of_hasDensities`, `Proof/LargeFieldMass.lean`), which
+are not yet proved; nor are the first two.  The proofs of the open statements record the proved
+infrastructure built for each, so that the dependency graph shows it until the steps that use it
+are stated.
 
 * `exists_eventually_hasStoppingValue_of_hasDensities`: [WL] `eq:two-integrals` at the stopping
   step.
@@ -59,8 +62,9 @@ each, so that the dependency graph shows it until the steps that use it are stat
   docstring): the conditions on the constants of the terms which are debts of
   `WLConstantConditions` are not assumed, and `HasDensities` does not state the values of the
   regular sums (`thm:densities`(iii)), which the upper bound of the masses in the proof of
-  `prop:large-field-weight` uses; that proof has to derive them from the run.  The terms are those
-  of the run as Lean defines it (`Proof/StoppingTermEstimates.lean`, implementation notes).
+  `prop:large-field-weight` uses; that debt is part of
+  `exists_eventually_hasLargeFieldMassBound_of_hasDensities`.  The terms are those of the run as
+  Lean defines it (`Proof/StoppingTermEstimates.lean`, implementation notes).
 
 ## References
 
@@ -283,9 +287,11 @@ a level `q ≥ q_♯(c_𝒞, ḡ)` and every `K > j_q` the labelled terms of the
 `∑_{ℓ ≠ ℓ₀} Z_ℓ ∏_{X ∈ Z(ℓ)} ω(X) ≤ δ̄_LF(ḡ) Z_{ℓ₀}` for all numbers `1 ≤ ω(X) ≤ e^{B_h P(X)}`
 (`StoppingTerms.LargeFieldWeight`).
 
-Its proof bounds the masses of the terms above by the values of the regular sums
-(`thm:densities`(iii), Core `eq:theorem-two`), which `HasDensities` does not state: the proof has to
-derive them from the run (module docstring). -/
+It is proved from `exists_eventually_hasLargeFieldMassBound_of_hasDensities`, the bounds of the
+masses of the terms, which carries the debt: the values of the regular sums (`thm:densities`(iii),
+Core `eq:theorem-two`), which `HasDensities` does not state, and the factors of the components.
+The sum over the labels and the limit `ḡ → 0` are proved (`Proof/LargeFieldSum.lean`,
+`Proof/LargeFieldLimit.lean`). -/
 theorem exists_eventually_hasLargeFieldWeight_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
