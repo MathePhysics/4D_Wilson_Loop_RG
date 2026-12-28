@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.InactiveOperation
 public import CoreLean.WilsonLoop.Core.LabelShift
 public import CoreLean.WilsonLoop.Core.MarkedOldComponents
 public import CoreLean.WilsonLoop.Core.StepComponents
+public import CoreLean.WilsonLoop.Core.StepLift
 public import CoreLean.WilsonLoop.Core.TrivialTerm
 
 /-!
@@ -43,7 +44,8 @@ shared scales), and shows that the step and the operation keep it.
 * `Label.SmallOldChoice.rLabel_eq_self`, `Label.operationIndex_of_eq_empty`: an operation which may
   treat no component keeps the label and the index.
 * `Label.AgreeShifted.exists_stepTermIndex`: **Supplement `S-lem:matched-terms` for a step**: the
-  choices of the step of run A at a shared scale are choices of the step of run B (`sorry`).
+  choices of the step of run A at a shared scale are choices of the step of run B, through the
+  lifts of the grids (`Core/StepLift.lean`).
 * `Label.AgreeShifted.exists_operation_of_isActive`: **Supplement `S-lem:matched-terms` for an
   active operation** (`sorry`).
 * `Density.areMatched_of_ord_eq_zero`, `Density.exists_label_term_stepOpt_eq_top`,
@@ -56,8 +58,9 @@ shared scales), and shows that the step and the operation keep it.
 
 * **Relations through the blocking.**  The grids of run B at the scale `j + 1` and those of run A
   at the scale `j` have the same numbers of cubes, but their index types are not the same by
-  definition; the relations are stated, as `Label.AgreeShifted` is, by the preimages of sets of
-  sites under the blocking (`blockPreimage`), without a map of the indices.
+  definition; the relations of the labels and of the marks are stated, as `Label.AgreeShifted` is,
+  by the preimages of sets of sites under the blocking (`blockPreimage`).  The proofs transport the
+  indices along the lifts of the grids (`CubeGrid.IsLift.cubeEquiv`).
 * **The operation where that of run A is not active.**  Run A treats no component there.  Run B
   treats none either: if its operation is active at the next scale, its old order is `1`
   (`ParameterConstants.TubeSetting.IsShift.oldOrder_succ_eq_one`), and a label with no large field
@@ -180,7 +183,7 @@ theorem smallOldComponents_eq_empty_of_not_isActive (h : ¬P.IsActive C n) :
   eq_empty_of_forall_notMem fun _ hX ↦ h (mem_smallOldComponents.1 hX).isActive
 
 /-- A label of the order `0` has no large fields. -/
-theorem eq_top_of_ord_eq_zero (ℓ : Label C 0) : ℓ = top C 0 ℓ.ord_le :=
+theorem eq_top_of_ord_zero (ℓ : Label C 0) : ℓ = top C 0 ℓ.ord_le :=
   eq_top_iff.2 fun j hj ↦ by rw [Nat.le_zero.1 hj, ℓ.Λ_zero]
 
 /-! ### The operation which treats no component -/
@@ -222,21 +225,20 @@ variable {C C' : CubeSystem} {n : ℕ} {ℓ : Label C n} {ℓ' : Label C' (n + 1
 `n + 1` are choices of the step of run B to the order `n + 2`, at the same shared scale, for labels
 which agree at the shared scales, run B without large fields at its extra step.  The step reads
 the region `Z_n` of large fields and the grids `𝗋_{n+1}`, `𝗌_{n+1}`, `π_n` and the lattice
-`T^{(n)}` of the shared scale (Core `def:step-regions`), which correspond in the two runs under the
-blocking (`CubeSystem.IsShift`); so the index of run B with the preimages of the sets
-`Ω_{n+1}`, `𝖱`, `Λ_{n+1}` of an index of run A forms the preimage of its new label, with the same
-answers at the corresponding cubes of `𝗌_{n+1}` (`StepTermIndex.answers`).
-
-`sorry`: the correspondence of the grids of the two runs under the blocking, and of the sets which
-the step forms with them, is to be built. -/
+`T^{(n)}` of the shared scale (Core `def:step-regions`), whose lifts are those of run B
+(`CubeGrid.IsLift`, `Core/GridLift.lean`); so the lift of an index of run A
+(`Label.StepTermIndex.lift`) is an index of run B whose label agrees with that of run A, with the
+same answers at the corresponding cubes of `𝗌_{n+1}` (`StepTermIndex.answers`). -/
 theorem AgreeShifted.exists_stepTermIndex (hC : C.IsShift C')
     (h : ℓ.AgreeShifted ℓ') (hZ : ℓ'.Z 1 = ∅) {hk : n < C.k} {hk' : n + 1 < C'.k}
-    (hLR : 27 < 8 * C.L * C.R (n + 1)) (hLR' : 27 < 8 * C'.L * C'.R (n + 1 + 1))
-    (p : ℓ.StepTermIndex hk) :
-    ∃ p' : ℓ'.StepTermIndex hk', (ℓ.step p.choice hLR).AgreeShifted (ℓ'.step p'.choice hLR') ∧
+    (hLR : 27 < 8 * C.L * C.R (n + 1)) (p : ℓ.StepTermIndex hk) :
+    ∃ p' : ℓ'.StepTermIndex hk',
+      (ℓ.step p.choice hLR).AgreeShifted (ℓ'.step p'.choice (hC.lt_eight_mul_L_mul_R_succ hLR)) ∧
       ∀ b b', (C'.s (n + 1 + 1) hk').sites b' =
         blockPreimage C.L C'.size ((C.s (n + 1) hk).sites b) → p'.answers b' = p.answers b := by
-  sorry
+  refine ⟨p.lift hC h hZ hk hk', p.agreeShifted_step_lift hC h hZ hk hk' hLR _, fun b b' hb ↦ ?_⟩
+  obtain rfl := ((hC.isLift_s (j := n + 1) hk hk').sites_eq_blockPreimage_iff).1 hb
+  exact p.answers_lift hC h hZ hk hk' b
 
 /-- **Supplement `S-lem:matched-terms` for an operation at an active order**: for labels which agree
 at the shared scales, run B without large fields at its extra step, and indices which agree there,
@@ -274,12 +276,15 @@ namespace Density
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C C' : CubeSystem}
   {n : ℕ}
 
-/-- **The term `t` of a density of run A of the order `n` and the term `t'` of a density of run B
-of the order `n + 1` are matched** (Supplement `S-def:matched-terms`(i), `S-lem:matched-terms`):
+/-- **The invariant of the induction of Supplement `S-lem:matched-terms`** for the term `t` of a
+density of run A of the order `n` and the term `t'` of a density of run B of the order `n + 1`:
 their labels agree at the shared scales, the label of run B has no large field at the extra step,
 and their indices `𝔥`, `𝔥'` (the marks of the earlier steps and operations, Core
 `def:local-density`) agree at the shared scales.  The marks are what the condition (iv) of
-`def:treated-components` reads of the history of a term. -/
+`def:treated-components` reads of the history of a term.  It is what the induction over the orders
+carries, not the equality of the choices of `S-def:matched-terms`(i): the terms of run B which it
+produces are those whose choices are those of `t`, and the statement asks only for the agreement
+which the conclusion of `S-lem:matched-terms` needs. -/
 structure AreMatched {ϱ : Density C G n} {ϱ' : Density C' G (n + 1)} {hn : n ≤ C.k}
     {hn' : n + 1 ≤ C'.k} (𝔥 : ϱ.TermMarks hn) (𝔥' : ϱ'.TermMarks hn') (t : ϱ.Index)
     (t' : ϱ'.Index) : Prop where
@@ -297,7 +302,7 @@ theorem areMatched_of_ord_eq_zero {ϱ : Density C G 0} {ϱ' : Density C' G (0 + 
     {h1 : 0 + 1 ≤ C'.k} (𝔥 : ϱ.TermMarks h0) (𝔥' : ϱ'.TermMarks h1) (t : ϱ.Index) {t' : ϱ'.Index}
     (ht' : (ϱ'.term t').label = Label.top C' (0 + 1) h1) : AreMatched 𝔥 𝔥' t t' where
   agreeShifted := by
-    rw [ht', (ϱ.term t).label.eq_top_of_ord_eq_zero]
+    rw [ht', (ϱ.term t).label.eq_top_of_ord_zero]
     exact Label.agreeShifted_top
   Z_one := by rw [ht', Label.top_Z le_rfl]
   marks := CubeSystem.marksAgreeShifted_zero _ _
@@ -343,7 +348,7 @@ theorem exists_areMatched_stepOpt {ϱ : Density C G n} {ϱ' : Density C' G (n + 
   | some σ =>
     obtain ⟨t', ht'⟩ := h i.1
     obtain ⟨p', hp', hans⟩ := ht'.agreeShifted.exists_stepTermIndex hC ht'.Z_one
-      (σ.setting i.1).hLR (σ'.setting t').hLR i.2
+      (σ.setting i.1).hLR i.2
     exact ⟨⟨t', p'⟩, hp', (Label.step_Z_one p'.choice (σ'.setting t').hLR).trans ht'.Z_one,
       ht'.marks.stepIndex .historyMark i.2 p' hans⟩
 

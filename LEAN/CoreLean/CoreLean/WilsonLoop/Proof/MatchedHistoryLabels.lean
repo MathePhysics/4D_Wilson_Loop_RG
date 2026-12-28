@@ -55,10 +55,12 @@ large cutoff.
   depth and the width of the operation (`Label.SmallOldChoice`, `OperationParams`), once no term is
   dropped (`TubeSetting.hasROperationData_historyDensity`).  So the hypotheses are those of the
   existence of the step data and of the integrals of the operation for run B, and
-  `RunData.IsShiftWidths`; nothing is asked of run A, whose terms run B repeats at the shared
-  scales.  The step and the operation of a term read, besides its label, the marks of its index
-  (the condition (iv) of Core `def:treated-components`), which the induction carries with the
-  labels (`Density.AreMatched`).
+  `RunData.IsShiftWidths`.  Of run A only its run data (`TubeSetting.IsRunData`, which pins the
+  depths) and the widths (`RunData.IsShiftWidths`) are asked: neither the existence of its step
+  data nor of its integrals, since its terms are formed by steps and operations which run B
+  repeats at the shared scales.  The step and the operation of a term read, besides its label, the
+  marks of its index (the condition (iv) of Core `def:treated-components`), which the induction
+  carries with the labels (`Density.AreMatched`).
 * **The shared operations of a construction.**  The run data of a tube pin the depth
   (`TubeSetting.IsRunData`), and the depths of the two runs agree wherever the operation of run A
   is active (`TubeSetting.IsShift.depth_succ_of_isActive`, `Proof/SharedParameters.lean`).  The
@@ -208,7 +210,7 @@ theorem IsShift.exists_areMatched (h : S.IsShift S') (hR : S.IsRunData 𝔇)
     obtain ⟨i, hi⟩ := Density.exists_label_term_stepOpt_eq_top
       (σ := 𝔇'.stepData (S'.historyForm 𝔇' β' x' 0 _) h1) (by rw [hσ]; rfl) (historyCoeff β' x' 0)
       (((S'.historyDensity 𝔇' β' x' 0 (Nat.le_of_succ_le h1)).term
-        PUnit.unit).label.eq_top_of_ord_eq_zero)
+        PUnit.unit).label.eq_top_of_ord_zero)
     obtain ⟨p, hp⟩ := Density.exists_label_term_rCoreMeanOn_eq_top (𝔇'.nextData _ h1 _ _) _ _ _
       _ _ _ (S'.hasROperationData_historyDensity 𝔇' β' x' hR' hop' hx' hreg' h1
         fun j hj ↦ hnum' j (by omega)) hi
@@ -238,8 +240,9 @@ term of run B with the trivial choices at the extra step and the choices of the 
 the shared scales (`TubeSetting.IsShift.exists_areMatched`), and the label without large fields of
 run B for that of run A (`Label.agreeShifted_top`).
 
-Nothing is asked of run A: a term of run A is formed by steps and operations which run B, with its
-data, can repeat at the shared scales. -/
+Of run A only the run data (`hR`, which pins the depths) and the widths (`hw`) are asked, not the
+existence of its step data or of its integrals: a term of run A is formed by steps and operations
+which run B, with its data, can repeat at the shared scales. -/
 theorem IsShift.exists_agreeShifted_of_mem_labels (h : S.IsShift S') (hR : S.IsRunData 𝔇)
     (hR' : S'.IsRunData 𝔇') (hop' : S'.IsOperationNumbers 𝔇') (hreg' : S'.HasRegularHistories 𝔇')
     (hw : 𝔇.IsShiftWidths 𝔇') (β β' : ℕ → (ℕ → ℝ) → ℝ) {x x' : ℕ → ℝ}

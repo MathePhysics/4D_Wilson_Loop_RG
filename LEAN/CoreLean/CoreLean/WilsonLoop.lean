@@ -2241,6 +2241,7 @@ public import CoreLean.WilsonLoop.Core.StepJacobianBound
 public import CoreLean.WilsonLoop.Core.StepLabelBackground
 public import CoreLean.WilsonLoop.Core.StepLandauOperators
 public import CoreLean.WilsonLoop.Core.StepLayerIncrement
+public import CoreLean.WilsonLoop.Core.StepLift
 public import CoreLean.WilsonLoop.Core.StepLocalTerms
 public import CoreLean.WilsonLoop.Core.StepLocalisationAnalytic
 public import CoreLean.WilsonLoop.Core.StepLocalisationChart

@@ -42,6 +42,7 @@ relation for any two grids and transports the combinatorics of unions of cubes a
   `Cubes.cascadeLimit_map_castEquiv`, `Cubes.components_map_castEquiv`: the operations on unions
   of cubes of `def:localisation` and `def:step-regions`(vi) are read from the indices only, so they
   commute with the transport of the indices.
+* `CubeSystem.IsShift.R_succ`: the cube sizes `R_{j+1}` of run B are those `R_j` of run A.
 * `CubeSystem.IsShift.isLift_grid`, `.isLift_pi`, `.isLift_r`, `.isLift_s`, `.isLift_m`,
   `.isLift_cells`: the grids of run B at the scale `j + 1` are the lifts of those of run A at the
   scale `j`.
@@ -315,6 +316,10 @@ end CubeGrid
 namespace CubeSystem
 
 variable {C C' : CubeSystem}
+
+/-- The cube size of run B at the shared scale `j` is that of run A. -/
+theorem IsShift.R_succ (hC : C.IsShift C') (j : ℕ) : C'.R (j + 1) = C.R j := by
+  rw [R, R, hC.L_eq, hC.eR_succ]
 
 /-- **The grid of run B of the side `L^{e+1}` is the lift of the grid of run A of the side
 `L^e`** ([WL] `lem:shared-parameters`(i)). -/

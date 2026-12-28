@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LabelShift
+public import CoreLean.WilsonLoop.Core.GridLift
 public import CoreLean.WilsonLoop.Core.StepLocality
 
 /-!
@@ -155,10 +155,6 @@ namespace IsShift
 
 variable {C C' : CubeSystem} (hC : C.IsShift C')
 include hC
-
-/-- The cube size of run B at the shared scale `j` is that of run A. -/
-theorem R_succ (j : ℕ) : C'.R (j + 1) = C.R j := by
-  rw [R, R, hC.L_eq, hC.eR_succ]
 
 /-- The ratio `ρ` of run B at the shared scale `n` is that of run A. -/
 theorem sideRatio_succ (n : ℕ) : C'.sideRatio (n + 1) = C.sideRatio n := by
