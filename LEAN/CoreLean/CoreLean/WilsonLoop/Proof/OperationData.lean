@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
 public import CoreLean.WilsonLoop.Core.ComponentNearData
 public import CoreLean.WilsonLoop.Core.StageChainEnds
+public import CoreLean.WilsonLoop.Core.StageChainLocalData
 public import CoreLean.WilsonLoop.Core.StageReadLayerBonds
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesJacobian
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
@@ -225,6 +226,16 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   have _ := @DensityTerm.ComponentForm.HaarBlock.measurable_localData
   have _ := @DensityTerm.ComponentForm.HaarBlock.localData_toBond
   have _ := @DensityTerm.ComponentForm.HaarBlock.IsLocalOn.comap
+  -- So the chain at the data of the label is the chain at `V₀ := localData (localParam x)`: the
+  -- stages read the data of the chain on `stageDataReadBonds` only (`stageChain_congr`), which are
+  -- layer bonds meeting `X`, in `𝖣_X`, off the bonds of the block (`stageDataReadBonds_subset`);
+  -- the parameters `localParam x` (the Haar field near `X`, the rest of the block) do not read the
+  -- coordinates of the block, the variables of the level `h` (`localParam_congr`).
+  have _ := @DensityTerm.ComponentForm.HaarBlock.IsLocalOn.stageChain_data_eq
+  have _ := @DensityTerm.ComponentForm.HaarBlock.IsLocalOn.stageStepSet_data_eq
+  have _ := @DensityTerm.ComponentForm.HaarBlock.IsLocalOn.stageStepWeight_data_eq
+  have _ := @DensityTerm.ComponentForm.HaarBlock.localParam_congr
+  have _ := @DensityTerm.ComponentForm.HaarBlock.measurable_localParam
   -- The density `J(W, g_j B_j) g_j^{d #D*_j}` of `eq:stage-jacobian` in the coordinates `B_j`: the
   -- change of variables formula of Mathlib on a set where the map is injective and differentiable.
   have _ := @MeasureTheory.Measure.isChangeOfVariables_of_hasFDerivWithinAt.{0}
