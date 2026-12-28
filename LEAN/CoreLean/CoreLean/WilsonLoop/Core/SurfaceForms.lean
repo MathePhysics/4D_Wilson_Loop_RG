@@ -70,7 +70,7 @@ theorem HolderBoundOn.of_eq_zero_near {n : ℕ} [NeZero n] {G : GaugeGroup N} {V
     (hβ : 0 ≤ β) (hc : 0 ≤ c) (hT : siteNbhd {x} (2 * s') ⊆ T)
     (hV₁ : ∀ b ∉ bondsIn W, b.2 ∈ T → V b.1 b.2 = 1)
     (h₀ : ∀ i, ∀ z ∈ siteNbhd W 2, f i z = 0)
-    (hf : ∀ i, ∀ z ∈ T \ siteNbhd W 1, ∀ z' ∈ T \ siteNbhd W 1, d1 z z' ≤ s' →
+    (hf : ∀ i, ∀ z ∈ T \ siteNbhd W 1, siteNbhd {z} s' ⊆ T → ∀ z' ∈ T \ siteNbhd W 1, d1 z z' ≤ s' →
       ‖f i z' - f i z‖ ≤ c * ((d1 z z' : ℝ) / s') ^ β) :
     HolderBoundOn V X {x} s cell f (2 * c) β := by
   intro i y x' γ hy _ hγ h0 hd _
@@ -79,6 +79,12 @@ theorem HolderBoundOn.of_eq_zero_near {n : ℕ} [NeZero n] {G : GaugeGroup N} {V
   have hT' {z : Site n} (hz : d1 y z ≤ 2 * s') : z ∈ T :=
     hT (mem_siteNbhd.2 ⟨y, mem_singleton_self y,
       (dinf_le_d1 _ _).trans ((d1_comm _ _).trans_le hz)⟩)
+  have hTz {z : Site n} (hz : d1 y z ≤ s') : siteNbhd {z} s' ⊆ T := fun w hw ↦ hT (by
+    obtain ⟨z', hz', hwz⟩ := mem_siteNbhd.1 hw
+    obtain rfl := mem_singleton.1 hz'
+    have h₁ := dinf_triangle w z' y
+    have h₂ := (dinf_comm z' y).trans_le ((dinf_le_d1 _ _).trans hz)
+    exact mem_siteNbhd.2 ⟨y, mem_singleton_self y, by omega⟩)
   have hr : c * ((d1 y x' : ℝ) / s') ^ β ≤ c * ((d1 y x' : ℝ) / s) ^ β := by
     have : (s : ℝ) ≤ s' := by exact_mod_cast hss
     gcongr
@@ -96,7 +102,7 @@ theorem HolderBoundOn.of_eq_zero_near {n : ℕ} [NeZero n] {G : GaugeGroup N} {V
       exact mem_siteNbhd.2 ⟨v, hv, (dinf_triangle _ b.plus _).trans
         (add_le_add ((dinf_le_d1 _ _).trans (d1_plus b)) hbv)⟩)
     have hle : d1 e b.site ≤ d1 y x' := by omega
-    have h₁ := hf i e (mem_sdiff.2 ⟨hT' (by omega), heZ⟩) b.site (mem_sdiff.2
+    have h₁ := hf i e (mem_sdiff.2 ⟨hT' (by omega), heZ⟩) (hTz he) b.site (mem_sdiff.2
       ⟨hT' ((d1_triangle y e _).trans (by omega)), hb₁⟩) (by omega)
     rw [hb₀, zero_sub, norm_neg] at h₁
     refine h₁.trans ?_
@@ -126,8 +132,8 @@ theorem HolderBoundOn.of_eq_zero_near {n : ℕ} [NeZero n] {G : GaugeGroup N} {V
     (H y h (by simp [d1_self])).not_ge (d1_comm _ _).le
   have hx' : x' ∉ siteNbhd W 1 := fun h ↦ (H x' h le_rfl).not_ge (by simp [d1_self])
   rw [hol, Ad_one]
-  refine (hf i y (mem_sdiff.2 ⟨hT' (by simp [d1_self]), hy'⟩) x' (mem_sdiff.2
-    ⟨hT' (by omega), hx'⟩) (by omega)).trans (hr.trans ?_)
+  refine (hf i y (mem_sdiff.2 ⟨hT' (by simp [d1_self]), hy'⟩) (hTz (by simp [d1_self])) x'
+    (mem_sdiff.2 ⟨hT' (by omega), hx'⟩) (by omega)).trans (hr.trans ?_)
   have : 0 ≤ c * ((d1 y x' : ℝ) / s) ^ β := by positivity
   linarith
 
@@ -152,8 +158,10 @@ structure IsSurfaceMove (G : GaugeGroup N) (W T : Finset (Site S.size)) (h : ℕ
   form_eq_zero : ∀ x ∈ siteNbhd W 3, ∀ μ, A μ x = 0
   /-- `N(𝔞; x) ≤ r` in the unit `a_h`. -/
   unitNorm_le : ∀ x ∈ T \ siteNbhd W 1, unitNorm 1 A (S.spacing h) x ≤ r
-  /-- The increments of the first differences of `𝔞`, in the unit `a_h`. -/
-  gradIncrement_le : ∀ x ∈ T \ siteNbhd W 1, ∀ z ∈ T \ siteNbhd W 1, d1 x z ≤ S.L ^ h →
+  /-- The increments of the first differences of `𝔞`, in the unit `a_h`, from the sites whose
+  neighbourhood of this size lies in `T`. -/
+  gradIncrement_le : ∀ x ∈ T \ siteNbhd W 1, siteNbhd {x} (S.L ^ h) ⊆ T →
+    ∀ z ∈ T \ siteNbhd W 1, d1 x z ≤ S.L ^ h →
     S.spacing h ^ 2 * gradIncrement 1 A x z [] ≤ r * ((d1 x z : ℝ) / S.L ^ h) ^ β
 
 /-- **The forms of the current of `e^{ia₀𝔞}V`** (Core, the proof of `lem:cut-source-size`):
@@ -250,11 +258,12 @@ theorem isOfSizeOn (hGc : G.carrier ≤ G.complexified) (H : IsSurfaceMove G W T
       positivity
     · exact hK₁ (mem_sdiff.2 ⟨hxT, fun h' ↦ hx (siteNbhd_mono subset_rfl one_le_two h')⟩) μ ν
   -- the increments of `K` over `1`
-  have hinc (i : Fin 4 × Fin 4) (z) (hz : z ∈ T \ siteNbhd W 1) (z') (hz' : z' ∈ T \ siteNbhd W 1)
+  have hinc (i : Fin 4 × Fin 4) (z) (hz : z ∈ T \ siteNbhd W 1)
+      (hzT : siteNbhd {z} (S.L ^ h) ⊆ T) (z') (hz' : z' ∈ T \ siteNbhd W 1)
       (hd : d1 z z' ≤ S.L ^ h) :
       ‖D1 (S.spacing 0 : ℂ) V A i.1 i.2 z' - D1 (S.spacing 0 : ℂ) V A i.1 i.2 z‖ ≤
         2 * r / S.spacing h ^ 2 * ((d1 z z' : ℝ) / (S.L ^ h : ℕ)) ^ β := by
-    have h₀ := H.gradIncrement_le z hz z' hz' hd
+    have h₀ := H.gradIncrement_le z hz hzT z' hz' hd
     have h₁ (i : Fin 4 × Fin 4) : ‖gradU (S.spacing 0 : ℂ) 1 A i z' -
         gradU (S.spacing 0 : ℂ) 1 A i z‖ ≤ gradIncrement 1 A z z' [] := by
       have h : ‖Ad ((1 : Config N S.size).hol []) (gradU (S.spacing 0 : ℂ) 1 A i z') -

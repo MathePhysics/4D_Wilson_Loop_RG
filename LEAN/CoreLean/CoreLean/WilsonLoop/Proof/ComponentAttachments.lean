@@ -688,6 +688,9 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.secondEntry_cutSourceForms
   have _ := @Label.exists_isOfUnitSizeOn_cutSourceForms
   have _ := @Label.AreSmallOld.cutSourceForms_eq_zero
+  -- The suppositions (b), (c) of the lemma from lem:second-pair-frame.
+  have _ := @Label.AreSmallOld.isGField_surfaceField
+  have _ := @Label.AreSmallOld.IsSecondPairFrame.isCutSourceData
   trivial
 
 end CoreLean.WilsonLoop

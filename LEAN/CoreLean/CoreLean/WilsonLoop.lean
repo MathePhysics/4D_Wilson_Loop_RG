@@ -2381,6 +2381,7 @@ public import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
 public import CoreLean.WilsonLoop.Core.SupportedMinimiserFamily
 public import CoreLean.WilsonLoop.Core.SupportedTheorems
 public import CoreLean.WilsonLoop.Core.SurfaceForms
+public import CoreLean.WilsonLoop.Core.SurfaceMoveOfFrame
 public import CoreLean.WilsonLoop.Core.SymbolBridges
 public import CoreLean.WilsonLoop.Core.SymbolForm
 public import CoreLean.WilsonLoop.Core.SymbolsAtOne
