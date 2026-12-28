@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LinearSizeBounds
+public import CoreLean.WilsonLoop.Core.ParentGrid
 public import CoreLean.WilsonLoop.Core.StepFluctuationGeometry
 
 @[expose] public section
@@ -30,9 +31,6 @@ This file proves both, for unions of cubes of nested grids and for the cube geom
   are distinct connected unions of cubes with sizes at least their linear sizes, and whose bonds
   have at most two cubes, which form a connected union (it extends `IsConnected`).  The geometry
   of a step has it (`Scales.isGridGeometry_stepGeometry`).
-* `CoreLean.WilsonLoop.CubeGrid.parentGrid`: the grid of the parents on the indices of the cubes of
-  a finer grid; `CubeGrid.parent_add_unit`: the parent of a neighbour is the parent or its
-  neighbour.
 
 ## Main statements
 
@@ -281,31 +279,6 @@ theorem linSize_le_sum_linSize_add_of_activityCentre_subset (h : g.side ∣ G.si
       linarith
   have hcomp := sum_linSize_components_le 𝒟 A hA hAZ₀
   linarith
-
-/-! ### The parent cubes of neighbours -/
-
-/-- **The grid of the parents** on the torus `ℤ / g.num ℤ` of the indices of the cubes of `g`, for
-a grid `G` whose side is a multiple of that of `g`: arcs of `L = G.side / g.side` indices, `G.num`
-in each direction.  Its map `cubeOf` is `parent g G` (`cubeOf_parentGrid`). -/
-def parentGrid (h : g.side ∣ G.side) : CubeGrid g.num where
-  side := G.side / g.side
-  num := G.num
-  odd_side := odd_div_side h
-  side_mul_num := div_side_mul_num h
-
-omit [NeZero n] in
-/-- The cube of the grid of the parents which contains a cube of `g` is its parent. -/
-@[simp]
-theorem cubeOf_parentGrid (h : g.side ∣ G.side) (c : g.Idx) :
-    (parentGrid h).cubeOf c = parent g G c :=
-  rfl
-
-/-- **The parent of the neighbour `c + e_μ` of a cube is the parent of `c` or the next one in the
-direction `μ`** (the sibling of `cubeOf_add_unit`). -/
-theorem parent_add_unit (h : g.side ∣ G.side) (c : g.Idx) (μ : Fin 4) :
-    parent g G (c + unit g.num μ) = parent g G c ∨
-      parent g G (c + unit g.num μ) = parent g G c + unit G.num μ :=
-  (parentGrid h).cubeOf_add_unit c μ
 
 end CubeGrid
 
