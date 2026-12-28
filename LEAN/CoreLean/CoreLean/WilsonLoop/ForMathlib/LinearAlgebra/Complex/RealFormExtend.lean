@@ -4,8 +4,6 @@ public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
 public import CoreLean.WilsonLoop.ForMathlib.RingTheory.TensorProduct.IsBaseChangeHom
 
-@[expose] public section
-
 /-!
 # The complex linear extension of a real linear map along a real form
 
@@ -44,7 +42,14 @@ self-adjoint elements of a complex star module the extension is `LinearMap.exten
   determined by its values on `E`.
 * `RealForm.extend_eq_conj_baseChange`: `S̃` is `ℂ ⊗ S` read through `tensorEquiv`.
 * `RealForm.trace_extend`: `Tr_ℂ S̃ = Tr_ℝ S`.
+
+## Implementation notes
+
+Goes with `RealForm` (`Complex/RealForm.lean`), and with it a Mathlib candidate, next to the
+complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
 -/
+
+@[expose] public section
 
 open Module TensorProduct
 
@@ -57,6 +62,15 @@ variable {E V W : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup V] [Modul
 theorem I_smul_equiv (a b : E) : Complex.I • e.equiv (a, b) = e.equiv (-b, a) := by
   rw [e.equiv_apply, e.equiv_apply, smul_add, smul_smul, Complex.I_mul_I, neg_one_smul, map_neg,
     add_comm]
+
+/-- `c (a + ib) = (ℜc a - ℑc b) + i (ℜc b + ℑc a)`. -/
+theorem smul_equiv (c : ℂ) (a b : E) :
+    c • e.equiv (a, b) = e.equiv (c.re • a - c.im • b, c.re • b + c.im • a) := by
+  conv_lhs => rw [← Complex.re_add_im c]
+  simp only [equiv_apply, map_sub, map_add, map_smul, ← Complex.coe_smul]
+  match_scalars
+  · ring
+  · linear_combination (c.im : ℂ) * Complex.I_sq
 
 /-- `z a = ℜz a + i ℑz a` for `a ∈ E`. -/
 theorem smul_incl (z : ℂ) (a : E) : z • e.incl a = e.equiv (z.re • a, z.im • a) := by

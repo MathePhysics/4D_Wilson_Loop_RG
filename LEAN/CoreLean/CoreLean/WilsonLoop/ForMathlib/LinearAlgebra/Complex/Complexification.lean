@@ -3,8 +3,6 @@ module
 public import Mathlib.LinearAlgebra.Dimension.Localization
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 
-@[expose] public section
-
 /-!
 # The complexification of a real vector space
 
@@ -35,7 +33,11 @@ finite-dimensional together.
   `simp` lemmas) is ported from upstream's
   `LEAN/Libraries/SpectralTheorem/SpectralTheorem/Complexification.lean`
   (`SpectralTheorem.Complexification`), which is not importable from `CoreLean`; that file goes
-  on to the inner product of the complexification of an inner product space.
+  on to the inner product of the complexification of an inner product space.  Here that inner
+  product is put on every complexification given by a `RealForm` (`RealForm.WithInner`,
+  `Complex/RealFormInner.lean`), and the statements written with `RealForm.adjoint` and
+  `RealForm.IsPosDef` remain to be derived from their `LinearMap` versions through
+  `LinearEquiv.conj e.toWithInner`.
 * The real structure of `Complexification E` is only the restriction `Module.complexToReal` of
   the complex one, the one `RealForm` uses.  The base change `ℂ ⊗[ℝ] E` carries two real
   structures, that of the tensor product and the restriction of the complex one; they are
@@ -43,6 +45,8 @@ finite-dimensional together.
   product, not at the transparency of instances, so that `rw`, `simp` and the unification of
   instances do not identify them.
 -/
+
+@[expose] public section
 
 open Module
 
