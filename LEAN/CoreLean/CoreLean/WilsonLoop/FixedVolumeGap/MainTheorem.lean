@@ -9,7 +9,7 @@ public import CoreLean.WilsonLoop.MainTheorem
 The headline `CoreLean.WilsonLoop.boundAndLimit_fixedVolumeGap`: for the construction of [WL]
 (`RGConstruction.IsWLConstruction`), the conclusions of [WL] Theorem 1.5 (`BoundAndLimit`,
 `Nonvanishing`, as in `CoreLean.WilsonLoop.boundAndLimit`) and the mass gap at fixed spatial volume
-of [FV] `thm:main` (upstream's `drafts/FINITE_VOLUME_MASS_GAP.tex`, fv:56–66), without its magnetic
+of [FV] `thm:main` (upstream's `drafts/FINITE_VOLUME_MASS_GAP.tex`, fv:56–66), with its magnetic
 clause (`RGConstruction.FixedVolumeGap`), hold together.
 
 ## The proof tree
@@ -17,14 +17,14 @@ clause (`RGConstruction.FixedVolumeGap`), hold together.
 [FV] proves its theorem "for the tuning of [W]": its estimates use the densities and the two-run
 comparisons of the construction of [WL] on rectangular tori, and they hold for the constructions
 which the proof of [WL] provides, at the settings of `ZeroCouplingSetting.wlRegime` and small `γ`.
-The four results of [FV] on the cutoff theory are therefore stated as properties which the
+The five results of [FV] on the cutoff theory are therefore stated as properties which the
 constructions of [WL] can be taken to have (`WLConstructionsAdmit`): given constructions with a
 property `Q` which implies what the result uses, there are constructions with `Q` and the result.
 Since `Q` is arbitrary and sees the whole construction, this is the universal statement: every
 construction of [WL] (`RGConstruction.IsWLConstruction`) at fixed constants and small `γ`, of a
 family which exists for all small `γ`, which has what the result uses has the result (see
 `WLConstructionsAdmit`).  It holds if `RGConstruction.IsWLConstruction` determines the tuning of
-[W] as far as the estimates of [FV] use it, which is not yet checked: the four leaves are tentative
+[W] as far as the estimates of [FV] use it, which is not yet checked: the five leaves are tentative
 in that respect.
 
 * `wlConstructionsAdmit_heatTraceBounded` — [FV] `lem:trace` (needs [I] and the pressure of the
@@ -36,7 +36,10 @@ in that respect.
   `eq:interval`, which bounds the interval operators by the uniform bound of [WL] Theorem 1.5:
   this is where `BoundAndLimit` enters);
 * `wlConstructionsAdmit_limitSingularValues_one_lt` — [FV] `sec:strict`, `eq:T13` (needs the
-  magnetic sectors of [FV] §§4–10 and [I]).
+  magnetic sectors of [FV] §§4–10 and [I]);
+* `wlConstructionsAdmit_magneticSectors` — the magnetic clause of [FV] `thm:main` (§4, §6
+  "The first two levels in each class", `sec:strict`; needs the universal cover of `G`,
+  `lem:sparse`, `lem:correction` and [I]).
 
 They are chained with the construction of [WL] (`exists_isWLConstruction_boundAndLimit_of_window`)
 in `boundAndLimit_fixedVolumeGap`, and `FixedVolumeGapAt.of_inputs` assembles the conclusion by
@@ -107,13 +110,19 @@ simple and `m_R > 0`.  As `RGConstruction.LimitLevelsFinite`, this is meant unde
 def RGConstruction.LimitVacuumGap (rg : RGConstruction G L) : Prop :=
   rg.AtTunings fun mT β ↦ limitSingularValues G L mT β 1 < limitSingularValues G L mT β 0
 
-/-- The mass gap at fixed spatial volume from the four results of [FV] on the cutoff theory. -/
+/-- The magnetic clause of [FV] `thm:main` (`MagneticSectorsAt`) for the bare couplings of `rg` at
+every `ḡ ∈ (0, γ₀]`, `m_T` and `u > 0`. -/
+def RGConstruction.MagneticSectors (rg : RGConstruction G L) : Prop :=
+  rg.AtTunings fun mT β ↦ ∀ u : ℝ, 0 < u → MagneticSectorsAt G L mT u β
+
+/-- The mass gap at fixed spatial volume from the four results of [FV] on the cutoff theory and
+its magnetic clause. -/
 theorem RGConstruction.fixedVolumeGap_of {rg : RGConstruction G L} (htr : rg.HeatTraceBounded)
     (hcut : rg.SingularValuesConvergeL1) (hpos : rg.LimitLevelsFinite)
-    (hgap : rg.LimitVacuumGap) : rg.FixedVolumeGap :=
-  ((htr.and <| hcut.and <| hpos.and hgap).and rg.atTunings_nonneg).mono
-    fun _ _ ⟨⟨htr, hcut, hpos, hgap⟩, hβ⟩ _ hu ↦
-      FixedVolumeGapAt.of_inputs hu hβ (htr _ hu) hcut hpos hgap
+    (hgap : rg.LimitVacuumGap) (hmag : rg.MagneticSectors) : rg.FixedVolumeGap :=
+  ((htr.and <| hcut.and <| hpos.and <| hgap.and hmag).and rg.atTunings_nonneg).mono
+    fun _ _ ⟨⟨htr, hcut, hpos, hgap, hmag⟩, hβ⟩ _ hu ↦
+      ⟨FixedVolumeGapAt.of_inputs hu hβ (htr _ hu) hcut hpos hgap, hmag _ hu⟩
 
 end Predicates
 
@@ -176,15 +185,39 @@ theorem wlConstructionsAdmit_limitSingularValues_one_lt
   have _ := @transfer_eq_zero_of_mem_orthogonal
   sorry
 
-/-- **Theorem 1.5 of [WL] and the mass gap at fixed spatial volume of [FV]** (`thm:main`, without
-its magnetic clause) for the construction of [WL].  For a compact connected group `G ⊂ U(N)` with
+/-- **The magnetic clause of [FV] `thm:main`** (fv:61–62): on each common extraction of the
+magnetic projections every spatial class survives and has a simple lowest state, and only the zero
+class attains energy zero (`MagneticSectorsAt`).  [FV] §4 (fv:222–304): the flux labels are read
+from the lifts to the universal cover (`GaugeGroup.exists_universalCover`) on the sparse event of
+`lem:sparse` with the local corrections of `lem:correction`; `‖[P_{m,K}, B_K]‖_HS = o(1)` gives the
+limiting projections, summing to the identity and commuting with `H_R`, and `eq:fluxtrace`,
+`eq:restricted`, `eq:order`.  §6 ("The first two levels in each class", fv:546–593) gives a
+simple lowest level in each class with `F_m ≥ 1` (so each class survives; the spatial class is
+prescribed by the twisted integral of §5, `sec:twist`), and `sec:strict` (`eq:fluxratio`,
+`eq:T13`) gives `E_m^min > 0` for `m ≠ 0`.  Needs [I] and the universal cover of `G`. -/
+theorem wlConstructionsAdmit_magneticSectors
+    (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    WLConstructionsAdmit G L (fun rg ↦ BoundAndLimit rg Λstar ∧ rg.HeatTraceBounded ∧
+      rg.SingularValuesConvergeL1 ∧ rg.LimitLevelsFinite ∧ rg.LimitVacuumGap)
+      RGConstruction.MagneticSectors := by
+  -- the flux sectors are labelled by the kernel of the universal cover
+  have _ := @GaugeGroup.exists_universalCover
+  -- the flux class of a lift does not depend on the lift
+  have _ := @TorusCochain.periods_coboundary.{0}
+  sorry
+
+/-- **Theorem 1.5 of [WL] and the mass gap at fixed spatial volume of [FV]** (`thm:main`, with its
+magnetic clause) for the construction of [WL].  For a compact connected group `G ⊂ U(N)` with
 simple Lie algebra, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)`, at every setting `P` of
 `ZeroCouplingSetting.wlRegime` there is a construction of [WL] (`RGConstruction.IsWLConstruction`)
 for which the bound and the limit (`BoundAndLimit`), the nonvanishing (`Nonvanishing`), and, for its
 tuning `β_K = g₀(K, ḡ)⁻²` at every `ḡ ∈ (0, γ₀]`, every spatial period `R = 2 u L^{m_T}`, the
 convergence of the spectrum of the transfer operator in `ℓ¹`, the convergence of each ordered energy
-to a finite limit, the trace class heat operators, the simple vacuum with `0 < m_R = E_1 < ∞`, and
-the correlation bound for all bounded operators (`RGConstruction.FixedVolumeGap`) hold.
+to a finite limit, the trace class heat operators, the simple vacuum with `0 < m_R = E_1 < ∞`,
+the correlation bound for all bounded operators, and the magnetic sectors
+(`RGConstruction.FixedVolumeGap`) hold.
 
 The construction is that of `CoreLean.WilsonLoop.boundAndLimit`, with the same debts (the
 coefficients `β^c` and some numbers of the run data are still free; see `MainTheorem.lean`). -/
@@ -203,14 +236,16 @@ theorem boundAndLimit_fixedVolumeGap
     wlConstructionsAdmit_heatTraceBounded hsimple Λstar L hΛ hOdd hL,
     wlConstructionsAdmit_singularValuesConvergeL1 hsimple Λstar L hΛ hOdd hL,
     wlConstructionsAdmit_limitSingularValues_pos hsimple Λstar L hΛ hOdd hL,
-    wlConstructionsAdmit_limitSingularValues_one_lt hsimple Λstar L hΛ hOdd hL]
-    with P ⟨CW, hCW, hwin⟩ ⟨T, hW⟩ h₁ h₂ h₃ h₄
-  have hT := h₄ T CW _ (fun _ h ↦ ⟨h.1.1.1.1, h.1.1.2, h.1.2, h.2⟩)
-    (h₃ T CW _ (fun _ h ↦ ⟨h.1.1.1, h.1.2, h.2⟩)
-      (h₂ T CW _ (fun _ h ↦ ⟨h.1.1, h.2⟩) (h₁ T CW _ (fun _ h ↦ h.1) (hW CW hCW hwin))))
-  obtain ⟨w, ⟨⟨⟨⟨hb, hn⟩, htr⟩, hcut⟩, hpos⟩, hgap⟩ := hT.exists_wlConstruction
+    wlConstructionsAdmit_limitSingularValues_one_lt hsimple Λstar L hΛ hOdd hL,
+    wlConstructionsAdmit_magneticSectors hsimple Λstar L hΛ hOdd hL]
+    with P ⟨CW, hCW, hwin⟩ ⟨T, hW⟩ h₁ h₂ h₃ h₄ h₅
+  have hT := h₅ T CW _ (fun _ h ↦ ⟨h.1.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩)
+    (h₄ T CW _ (fun _ h ↦ ⟨h.1.1.1.1, h.1.1.2, h.1.2, h.2⟩)
+      (h₃ T CW _ (fun _ h ↦ ⟨h.1.1.1, h.1.2, h.2⟩)
+        (h₂ T CW _ (fun _ h ↦ ⟨h.1.1, h.2⟩) (h₁ T CW _ (fun _ h ↦ h.1) (hW CW hCW hwin)))))
+  obtain ⟨w, ⟨⟨⟨⟨⟨hb, hn⟩, htr⟩, hcut⟩, hpos⟩, hgap⟩, hmag⟩ := hT.exists_wlConstruction
   exact ⟨T, w.PC, w.βc, w.runFamily, w.rg, w.isWLConstruction, hb, hn,
-    RGConstruction.fixedVolumeGap_of htr hcut hpos hgap⟩
+    RGConstruction.fixedVolumeGap_of htr hcut hpos hgap hmag⟩
 
 end WilsonLoop
 

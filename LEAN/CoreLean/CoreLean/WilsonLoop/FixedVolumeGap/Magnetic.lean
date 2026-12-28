@@ -1,0 +1,80 @@
+module
+
+public import CoreLean.WilsonLoop.FixedVolumeGap.Flux
+public import CoreLean.WilsonLoop.FixedVolumeGap.Sectors
+public import CoreLean.WilsonLoop.FixedVolumeGap.Spectrum
+
+/-!
+# The magnetic clause of the mass gap at fixed spatial volume
+
+[FV] `thm:main` (upstream's `drafts/FINITE_VOLUME_MASS_GAP.tex`, fv:61–62): "On each common
+extraction of the magnetic projections every spatial class survives and has a simple lowest state.
+Only the zero class attains energy zero."
+
+The magnetic projections `P_{m,K}` (fv:276) are the multiplications by the indicators of the
+fields of the spatial torus with the flux label `m ∈ Γ³` (`FluxLabelling.projection`), for the
+universal cover `π : G̃ → G` and `Γ = ker π`.  They nearly commute with `B_K`
+(`‖[P_{m,K}, B_K]‖_HS = o(1)`), and [FV] extracts their matrices on the finite blocks of the
+spectrum along a subsequence, "simultaneously" for all `m` (a common extraction); the limits are
+orthogonal projections `P_m` on the limiting space, summing to the identity and commuting with
+`H_R` (fv:282–286).  [FV] does not assert that the limit is independent of the extraction
+(fv:297), and the clause is stated for each one.
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.MagneticSectorsAt G L mT u β`: the magnetic clause of [FV] `thm:main` at the
+  spatial period `R = 2 u L^{m_T}` for the couplings `β_K`.
+
+## Implementation notes
+
+The limiting space is `ℓ²(ℕ)`, with the Hamiltonian `H_R e_i = E_i e_i` of `IsGappedLimit`
+(`FixedVolumeGapAt`); the cutoff operators are read in ordered eigenvectors `v_{i,K}` of `B_K`
+(`IsOrderedEigenvectors`), and the matrix entries `⟪v_{i,K}, P_{m,K} v_{j,K}⟫` converge along the
+extraction to those of `P_m` (`TendstoInMatrix`).  The choice of the eigenvectors inside a
+degenerate eigenspace is free, as [FV]'s "extraction of the matrices" leaves it.  The clause is
+stated for every universal cover, every threshold `δ ∈ (0, δ₀]` and range `D ≥ D₀` of the flux
+classes, every flux labelling, every choice of the eigenvectors and every extraction along which
+all the matrix entries converge; such extractions exist (the entries are bounded by `1`, and there
+are countably many).
+-/
+
+@[expose] public section
+
+open Filter Topology
+
+open scoped NNReal InnerProductSpace
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+variable {N : ℕ} (G : GaugeGroup N) [CompactSpace G.carrier] (L mT : ℕ) [NeZero L]
+
+/-- **The magnetic clause of the mass gap at fixed spatial volume** ([FV] `thm:main`, fv:61–62)
+at the spatial period `R = 2 u L^{m_T}` for the couplings `β_K = β K`.  For every universal cover
+`c` of `G`, every small threshold `δ` and every large range `D` of the flux classes
+(`UniversalCover.fluxClasses`), every flux labelling `ℓ_K` of the spatial cube at each cutoff
+(with its magnetic projections `P_{m,K}`, `m ∈ Γ³`), every choice of ordered eigenvectors
+`v_{·,K}` of `B_K`, the limiting energies `E` (`IsGappedLimit`), and every extraction `φ` along
+which all the matrix entries `⟪v_{i,K}, P_{m,K} v_{j,K}⟫` converge: the limits are the matrices
+of a sector decomposition `(P_m)_{m ∈ Γ³}` of `H_R e_i = E_i e_i` (orthogonal projections, summing
+to the identity, commuting with `H_R`) in which every class survives and has a simple lowest
+state, and only the zero class has the lowest energy `0` (`HasMagneticSectors`). -/
+def MagneticSectorsAt (u : ℝ) (β : ℕ → ℝ) : Prop :=
+  ∀ c : G.UniversalCover, ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ, 0 < δ → δ ≤ δ₀ → ∃ D₀ : ℕ, ∀ D, D₀ ≤ D →
+    ∀ (ℓ : ∀ K, FluxLabelling c δ D (spatialSides L mT K))
+      (v : ∀ K, ℕ → MeasureTheory.Lp ℂ 2 (torusHaar G (spatialSides L mT K))),
+      (∀ K, IsOrderedEigenvectors (halfPeriodTransfer G L mT β K) (v K)) →
+      ∀ E : ℕ → ℝ≥0, IsGappedLimit (cutoffEnergies G L mT u β) E →
+      ∀ φ : ℕ → ℕ, StrictMono φ →
+        (∀ m i j, ∃ a : ℂ,
+          Tendsto (fun K ↦ ⟪v K i, (ℓ K).projection m (v K j)⟫_ℂ) (map φ atTop) (𝓝 a)) →
+        ∃ P : (CoordinatePlane 3 → c.Γ) → lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ) 2,
+          (∀ m, TendstoInMatrix v (fun K ↦ (ℓ K).projection m) (map φ atTop) (P m)) ∧
+            IsSectorDecomposition E P ∧ HasMagneticSectors E P
+
+end WilsonLoop
+
+end CoreLean

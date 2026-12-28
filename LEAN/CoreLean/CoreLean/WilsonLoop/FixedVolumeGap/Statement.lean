@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.FixedVolumeGap.Limit
+public import CoreLean.WilsonLoop.FixedVolumeGap.Magnetic
 public import CoreLean.WilsonLoop.FixedVolumeGap.Spectrum
 public import CoreLean.WilsonLoop.RGConstruction
 
@@ -17,12 +18,13 @@ for the bare couplings of an RG construction at every coupling `ḡ ∈ (0, γ�
 3. the Hamiltonian `H_R e_i = E_i e_i` has trace-class heat operators at all positive times;
 4. `0` is a simple eigenvalue of `H_R`, and `0 < m_R = E_1 = lim_K E_{1,K} < ∞`;
 5. the correlation bound `|ω(A* e^{-tH_R} B) - conj ω(A) ω(B)| ≤ e^{-m_R t} ‖(1-P)AΩ‖ ‖(1-P)BΩ‖`
-   for all bounded operators `A`, `B` and `t ≥ 0`.
+   for all bounded operators `A`, `B` and `t ≥ 0`;
+6. the magnetic clause: on each common extraction of the magnetic projections every spatial class
+   survives and has a simple lowest state, and only the zero class attains energy zero
+   (`MagneticSectorsAt`, with the universal cover `G̃` and the flux labels of [FV] §4).
 
-The clause on the magnetic classes ("on each common extraction of the magnetic projections every
-spatial class survives and has a simple lowest state; only the zero class attains energy zero") is
-not part of `FixedVolumeGapAt`: it needs the universal cover `G̃`, the face labels and the
-magnetic projections of [FV] §4, which are not yet formalised.
+Clauses 1–5 are `FixedVolumeGapAt`, clause 6 is `MagneticSectorsAt`; `RGConstruction.FixedVolumeGap`
+asserts both.
 
 The proof of [FV] reaches the statement through four results about the cutoff theory (the inputs
 of `FixedVolumeGapAt.of_inputs`): the heat-trace bound `lem:trace` (`HeatTraceBounded`), the
@@ -36,7 +38,7 @@ levels and `0 < E_1` (`IsGappedLimit.mk'`); it is kept as a clause because [FV] 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.FixedVolumeGapAt G L mT u β`: the conclusion of [FV] `thm:main` without the
-  magnetic clause.
+  magnetic clause, which is `CoreLean.WilsonLoop.MagneticSectorsAt G L mT u β`.
 * `CoreLean.WilsonLoop.RGConstruction.AtTunings rg P`: `P` at every tuning `ḡ ∈ (0, γ₀]`, `m_T`
   of `rg`.
 * `CoreLean.WilsonLoop.RGConstruction.FixedVolumeGap rg`: the same for the bare couplings of `rg`.
@@ -64,12 +66,12 @@ namespace WilsonLoop
 variable {N : ℕ} (G : GaugeGroup N) [CompactSpace G.carrier] (L mT : ℕ) [NeZero L]
 
 /-- **The mass gap at fixed spatial volume**, [FV] `thm:main` (fv:56–66) at the spatial period
-`R = 2 u L^{m_T}` for the couplings `β_K = β K`, without its magnetic clause (see the module
-docstring): the lists `b_{·,K}` of `eq:normalisation` converge in `ℓ¹`, and the cutoff energies
-`E_{i,K}` converge to the energies of a diagonal Hamiltonian `H_R e_i = E_i e_i` on `ℓ²(ℕ)` with
-the spectral clauses of `IsGappedLimit`: finite ordered levels, trace class heat operators at all
-`t > 0`, a simple eigenvalue `0`, `0 < m_R = E_1`, and the correlation bound for all bounded
-operators `A`, `B` and `t ≥ 0`, with the vacuum `Ω = e_0`.
+`R = 2 u L^{m_T}` for the couplings `β_K = β K`, without its magnetic clause
+(`MagneticSectorsAt`): the lists `b_{·,K}` of `eq:normalisation` converge in `ℓ¹`, and the cutoff
+energies `E_{i,K}` converge to the energies of a diagonal Hamiltonian `H_R e_i = E_i e_i` on
+`ℓ²(ℕ)` with the spectral clauses of `IsGappedLimit`: finite ordered levels, trace class heat
+operators at all `t > 0`, a simple eigenvalue `0`, `0 < m_R = E_1`, and the correlation bound for
+all bounded operators `A`, `B` and `t ≥ 0`, with the vacuum `Ω = e_0`.
 
 [FV] states the correlation bound for "bounded interval operators"; it is stated here for all
 bounded operators on the limiting space, which is more general.  In this representation it is a
@@ -136,11 +138,12 @@ end AtTunings
 variable {G L} in
 /-- **The mass gap at fixed spatial volume for the tuning of an RG construction** ([FV]
 `thm:main`, "for the tuning of [W] and fixed `R`"): for every coupling `ḡ ∈ (0, γ₀]`, every
-`m_T` and every length `u > 0`, `FixedVolumeGapAt` holds for the couplings
-`β_K = g₀(K, ḡ)⁻²` of the bare couplings of `rg` ([FV] fv:40–42: the same bare coupling on every
-torus). -/
+`m_T` and every length `u > 0`, `FixedVolumeGapAt` and its magnetic clause `MagneticSectorsAt`
+hold for the couplings `β_K = g₀(K, ḡ)⁻²` of the bare couplings of `rg` ([FV] fv:40–42: the same
+bare coupling on every torus). -/
 def RGConstruction.FixedVolumeGap (rg : RGConstruction G L) : Prop :=
-  rg.AtTunings fun mT β ↦ ∀ u : ℝ, 0 < u → FixedVolumeGapAt G L mT u β
+  rg.AtTunings fun mT β ↦ ∀ u : ℝ, 0 < u →
+    FixedVolumeGapAt G L mT u β ∧ MagneticSectorsAt G L mT u β
 
 /-! ### The inputs from the cutoff theory -/
 
