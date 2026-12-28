@@ -144,8 +144,9 @@ most
 
 The rate of `eventually_exists_twoMinimisersComparison` is fixed before `M_c`. Apply
 `lem:join-plaquettes` once to the union of the regions of the block, with `i₀ = n`, `D = M R_n`.
-`Label.Formation.exists_join_region` gives the old data, the collar in the old top layer and
-agreement on the common region (the block argument of ledger #3442). A corner in a layer
+`Label.Formation.exists_join_region` now proves the block argument in points (a)–(d) of the
+note in `eventually_exists_isHistoryBlockIncrement` (ledger #3442). It gives the old data,
+the collar in the old top layer and agreement on the common region. A corner in a layer
 `j < h(n)` puts all corners below `n`, hence in the old support with the same layers.
 
 Both data are regular by part (i), so `TwoMinimisersComparison.exists_joinPlaquettes` can use

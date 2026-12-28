@@ -183,10 +183,10 @@ theorem le_siteDist_joinSeq {Y : Finset (Site S.size)} {eMc M₁ d j : ℕ}
     (hd : 2 * (minimalDepth S (eMc + 1) M₁ n + 2 * S.L ^ n) ≤ d * S.L ^ n)
     {x y : Site S.size} (hx : DistGE (d * S.L ^ n) Yᶜ {x}) (hj : D.toDomSeq.sc x ≤ j + 1)
     (hy : y ∈ siteNbhd Yᶜ (minimalDepth S (eMc + 1) M₁ n + S.L ^ n)) :
-    let J := D.joinSeq (eMc + 1) M₁ Y n hc hle hR hn hK
     27 * (S.L : ℝ) ^ eMc * ((n - j - 2 : ℕ) : ℝ) + d / 2 ≤
-      J.siteDist (SmallFieldBlocks.bc J.toDomSeq x) y := by
-  intro J
+      (D.joinSeq (eMc + 1) M₁ Y n hc hle hR hn hK).siteDist
+        (SmallFieldBlocks.bc (D.joinSeq (eMc + 1) M₁ Y n hc hle hR hn hK).toDomSeq x) y := by
+  let J := D.joinSeq (eMc + 1) M₁ Y n hc hle hR hn hK
   let t := minimalDepth S (eMc + 1) M₁ n
   let A := (siteNbhd Yᶜ (t + S.L ^ n))ᶜ
   have hp := pow_pos S.L_pos n
@@ -276,11 +276,11 @@ theorem HistoryTests.MinimiserSetting.background_on_subsequence {H : HistoryTest
     {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R] {J : DomainSeq C.toScales e he R}
     (hJ : K.Fits J) (hΩ : ∀ i, J.Ω i ⊆ ℓ.Ω i) {W : Finset (Site C.size)}
     (hW : J.HasCollar W) (hs : W ⊆ ℓ.supportPlus) :
-    let U := ℓ.background H.cubeTest H.𝔱 V
-    U ∈ constraintSet hr ℓ.toDomainSeq ℓ.supportPlus hG (K.B₃ * ε) V ∧
-    ℓ.toDomainSeq.IsAxialGaugeOn ℓ.supportPlus H.𝔱 hr V U ∧
-    IsCritical hr J W hG K.a₀v (Data.averages hr (U.extend V.background))
-      (SupportField.restrict W (U.extend V.background)) := by
+    ℓ.background H.cubeTest H.𝔱 V ∈
+      constraintSet hr ℓ.toDomainSeq ℓ.supportPlus hG (K.B₃ * ε) V ∧
+    ℓ.toDomainSeq.IsAxialGaugeOn ℓ.supportPlus H.𝔱 hr V (ℓ.background H.cubeTest H.𝔱 V) ∧
+    IsCritical hr J W hG K.a₀v (Data.averages hr (ℓ.backgroundField H.cubeTest H.𝔱 V))
+      (SupportField.restrict W (ℓ.backgroundField H.cubeTest H.𝔱 V)) := by
   have hn' : n ≠ 0 := by omega
   have ha' := ha.trans_eq hS.a₁v_eq.symm
   have hm := (hS.minimiserHyp_supportPlus ℓ).toMinimiserUniquenessHyp
@@ -292,7 +292,7 @@ theorem HistoryTests.MinimiserSetting.background_on_subsequence {H : HistoryTest
   rw [hS.cubeTest_eq] at hmem hax hcrit ⊢
   refine ⟨hmem, hax, IsCritical.restrict_averages_of_Ω_subset (D := ℓ.toDomainSeq) (V := V)
     hΩ C.two_mul_L_le_mul_pow_eM hJ.two_mul_L_le ℓ.hasCollar_supportPlus hW hs ?_⟩
-  rw [SupportField.restrict_extend]
+  rw [Label.backgroundField, SupportField.restrict_extend]
   exact hcrit
 
 /-- The particular case of `lem:join-plaquettes` for two regular data sets. Both backgrounds have
