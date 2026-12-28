@@ -689,6 +689,10 @@ theorem coreAttachments : True := by
   have _ := @Density.HistoryIndexing.HasSmallFieldTerm.initial
   have _ := @Density.HistoryIndexing.HasSmallFieldTerm.step
   have _ := @Density.HistoryIndexing.HasSmallFieldTerm.operation
+  -- A separated label formed by steps can have a single small and old component
+  -- (our example for def:treated-components, including a system at an active order).
+  have _ := @Label.exists_isSmallOld_of_isActive
+  have _ := @Label.exists_isSmallOld
   -- def:treated-components(iv) as a condition on the marks of the index of a term
   have _ := @Label.isRemaining_operationIndex_iff
   have _ := @Density.HistoryIndexing.IsSeedTerm.hasNoRemainingMarks
