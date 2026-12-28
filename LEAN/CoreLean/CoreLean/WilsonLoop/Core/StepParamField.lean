@@ -16,7 +16,8 @@ proof uses of the field, as a structure `DomainSeq.IsStepParamField` of a field 
 expansion `H(s, B')` ([WL] `sec:localisation-expansion`, `CoreLean.WilsonLoop.LocalisationField`)
 on `T^{(n)}`, derives the properties of the composite `H(s, stepMoveC A)`, and states the existence
 of such a field in the setting of a step (`DomainSeq.exists_stepParamField`), from the chart of the
-step and three statements of `CoreLean.WilsonLoop.Core.StepParamFieldChart` which are not proved.
+step, the locality in the moves of `CoreLean.WilsonLoop.Core.StepParamFieldChart` and the two
+statements of that file which are not proved.
 
 ## Main definitions
 
@@ -43,8 +44,9 @@ step and three statements of `CoreLean.WilsonLoop.Core.StepParamFieldChart` whic
   the bound of the proof of `lem:remainder-local`, "The parameters"), from the chart of the step
   with its numbers (`LocalisationWalkConstants.exists_supplies_and_localisationChart`) and
   `DomainSeq.exists_stepParamField_of_localisationChart`: the field of the chart with the selection
-  of all bonds of `T^{(n)}` (`LocalisationChart.toLocalisationField`), from the three statements
-  of `Core/StepParamFieldChart.lean` which are not proved.
+  of all bonds of `T^{(n)}` (`LocalisationChart.toLocalisationField`), from the locality in the
+  moves (`LocalisationChart.field_eq_of_stepMoveReads`) and the two statements of
+  `Core/StepParamFieldChart.lean` which are not proved.
 
 ## Implementation notes
 
@@ -281,11 +283,11 @@ hypothesis, so it follows from it.
 The field is that of the chart with the selection of all bonds of `T^{(n)}`
 (`LocalisationChart.toLocalisationField`) on the ball `‖B'‖_∞ < c e^{-112κ₁}`, `c` below
 `c₁₂/√N` and the radii of the two statements below, and it is local for the walls of `π_n`
-(`LocalisationChart.isLocal_toLocalisationField`).  The three remaining properties are the
-statements, not proved, of `Core/StepParamFieldChart.lean`: the locality in the moves
-(`LocalisationChart.field_eq_of_stepMoveReads`), the field at one as a field of the moves
-(`exists_isStepMoveField_localisationChart`) and the bound of the action of the cubes
-(`exists_norm_phiBox_localisationChart_le`). -/
+(`LocalisationChart.isLocal_toLocalisationField`).  The three remaining properties are those of
+`Core/StepParamFieldChart.lean`: the locality in the moves
+(`LocalisationChart.field_eq_of_stepMoveReads`, proved), and the two statements, not proved, of the
+field at one as a field of the moves (`exists_isStepMoveField_localisationChart`) and of the bound
+of the action of the cubes (`exists_norm_phiBox_localisationChart_le`). -/
 theorem exists_stepParamField_of_localisationChart [NeZero N] [ConnectedSpace G.carrier]
     (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) (W : LocalisationWalkConstants L) :
     ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
@@ -382,8 +384,8 @@ the bound `ε₀` which supply them are chosen in
 `LocalisationWalkConstants.exists_supplies_and_localisationChart`.  The proof takes the larger of
 that block size and the one of `exists_stepParamField_of_localisationChart`, which states what is
 left: the field of the chart as a field of the moves at one, its locality in the moves and the
-bound of the action of the cubes (the three statements, not proved, of
-`Core/StepParamFieldChart.lean`).  The setting of the
+bound of the action of the cubes (the three statements of `Core/StepParamFieldChart.lean`, of
+which the locality is proved and the other two are not).  The setting of the
 localisation expansion `HistoryTests.BoundaryChangeStep.IsLocalisationSetting` is a setting of a
 step of the tests without large fields, so that the general setting of a step does not reduce to
 it. -/

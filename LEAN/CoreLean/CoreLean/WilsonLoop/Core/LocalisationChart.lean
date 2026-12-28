@@ -189,6 +189,9 @@ cubes `σ` which parameters supported in `A` carry (Core `prop:parameter-field`(
 def centresIn (A : Finset Idx) : Finset (TorOf D.T) :=
   finT (Finset.univ.filter fun c : D.cells ↦ D.index c ∈ A)
 
+/-- A centre lies in `centresIn A` iff it is the centre of a parameter cube of the chart whose
+cube of the step grid lies in `A`. -/
+@[simp]
 theorem mem_centresIn {A : Finset Idx} {c : TorOf D.T} :
     c ∈ D.centresIn A ↔ c ∈ D.cells ∧ D.index c ∈ A := by
   by_cases hc : c ∈ D.cells

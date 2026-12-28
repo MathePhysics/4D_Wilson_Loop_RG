@@ -90,10 +90,11 @@ outside a union `Y` of cubes of `π_n`, the field `𝐇(s, B')` reads `B'` only 
 the field reads the constraint field `𝔟` at the bonds whose first end lies in `Z(σ)`, at a distance
 `5M_w a_n` from the complement of `Y(σ)`, and the move reads the fluctuation within `2La_n` of
 the bond.  The statement holds for every chart on the old sequence of `D`, without the setting of
-the step: the families give `R_w ≥ 12L` (`ParameterFamilies.hR`) and `R_w M_w = RM`
-(`StepLocalisationGrid.ofDomainSeq_separation`), so the separation `RMa_n ≥ 12LM_w a_n` of `D`
-rules out walk cubes of an index below `n` near `𝒪` (Core l. 11313), and `M_w ≥ 12` forces
-`M_w ≥ L`, so that the margin `5M_w a_n ≥ 5La_n` of `Z(σ)` exceeds the reach `2La_n` of the move
+the step: the index `hR` of the grid of the walks (`GridDirichlet`) gives `R_w ≥ 12L` and
+reblocking keeps `R_w M_w = RM` (`retainedBaseReblock_R_mul_pow_mM`), so the separation
+`RMa_n ≥ 12LM_w a_n` of `D` rules out walk cubes of an index below `n` near `𝒪` (Core l. 11313),
+and `M_w ≥ 12` forces `w ≥ 1`, so `M_w = L^w ≥ L` and the margin `5M_w a_n ≥ 5La_n` of `Z(σ)`
+exceeds the reach `2La_n` of the move
 (`StepLocalisationGrid.mem_ySigma_of_mem_stepMoveReads`,
 `LocalisationChart.field_eq_of_eqOn_zSigma`).
 -/

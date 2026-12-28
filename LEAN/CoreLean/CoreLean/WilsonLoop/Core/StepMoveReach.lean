@@ -27,8 +27,9 @@ ends in `Y(σ)`.
   move at a bond `c` of `T^{(n)}` lie within `2L` of `c_-`, in the units `a_n`.
 * `CoreLean.WilsonLoop.DomainSeq.exists_mem_Ω_of_mem_stepStarBond`: a bond of `𝖻^*(𝒪)`, as the
   move reads it, has an end in `𝒪 = Ω_{n+1}`.
-* `CoreLean.WalkFamilies.index_eq_of_mem_enl`: a cube `□ ∈ 𝒟` of the walk sequence of the old
-  sequence whose cube `□̃^r` has a site near `Ω_{n+1}` has the index `n` (`eq:separation`).
+* `CoreLean.WalkFamilies.index_eq_of_dist_cubeC_le`: a cube `□ ∈ 𝒟` of the walk sequence of the
+  old sequence with a point near its centre and near `Ω_{n+1}` has the index `n` (`eq:separation`);
+  `CoreLean.WalkFamilies.index_eq_of_mem_enl` for a site of `□̃^r`.
 * `CoreLean.WilsonLoop.DomainSeq.mem_ySigma_of_mem_stepMoveReads`: the ends of the bonds which the
   move reads at a bond with first end in `Z(σ)` lie in `Y(σ)`, and
   `CoreLean.WilsonLoop.StepLocalisationGrid.mem_ySigma_of_mem_stepMoveReads` on the grid of a step.
@@ -36,8 +37,10 @@ ends in `Y(σ)`.
 ## Implementation notes
 
 The index lemma is stated for upstream's walk sequence of any sequence of domains (`walkSeq`), with
-a site of any `□̃^r` and a point of `Ω_{n+1}`; upstream's `WalkFamilies.index_eq_of_hW` (a site of
-the support of `h_□`, `r = 0`, at the first end of a bond of `𝖻(𝒪)`) is the same argument.
+a point within `ρ M_w a_j` of the centre of the cube, for any real `ρ`, and a point of `Ω_{n+1}`.
+Upstream's `WalkFamilies.index_eq_of_hW` (a point of the support of `h_□`, within `⅔M_w a_j` of
+the centre, at the first end of a bond of `𝖻(𝒪)`) is the same argument at `ρ = ⅔`, and can be
+derived from `index_eq_of_dist_cubeC_le` in a change to upstream's file.
 
 ## References
 
@@ -68,17 +71,18 @@ variable {S : SeqDom} {n mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM}
 local notation "Wk" => walkSeq S n mw hmw hC
 
 /-- **A walk cube near `Ω_{n+1}` has the index `n`** (Core, the proof of `lem:remainder-local`,
-"The parameters"; `eq:separation`): for a cube `□ ∈ 𝒟` of the walk sequence of the old sequence
-`Ω_1 ⊃ ⋯ ⊃ Ω_n` of `S`, a site `x` of `□̃^r` and a point `x'` of `Ω_{n+1}` with
-`(r + 2) M_w a_n + L |x - x'| ≤ L · R M a_n`, the index of `□` is `n`.  A cube of `𝒟` has an index
+"The parameters"; `eq:separation`; the argument of upstream's `index_eq_of_hW`): for a cube
+`□ ∈ 𝒟` of the walk sequence of the old sequence `Ω_1 ⊃ ⋯ ⊃ Ω_n` of `S`, a point `y` of the torus
+within `ρ M_w a_j` of the centre of `□` (`j` the index of `□`) and a point `x'` of `Ω_{n+1}` with
+`(ρ + 1) M_w a_n + L |y - x'| ≤ L · R M a_n`, the index of `□` is `n`.  A cube of `𝒟` has an index
 `j ≤ n`; if `j < n`, its cell has a point outside `Ω_{j+1} ⊃ Ω_n` within `M_w a_j ≤ M_w a_n / L`
-of its centre, hence within `(r + 2) M_w a_n / L + |x - x'| ≤ RMa_n` of `x'`, against the
+of its centre, hence within `(ρ + 1) M_w a_n / L + |y - x'| ≤ RMa_n` of `x'`, against the
 separation of `Ω_n^c` and `Ω_{n+1}`. -/
-theorem index_eq_of_mem_enl (hn : n < S.k) {q : Cube (Wk) hM hR}
-    (hq : (toDomainsDirichlet _ hM hR hD).InD q) {r : ℕ}
-    {x : Site (SequenceAverages.N0 (Wk))} (hx : x ∈ enl q r)
+theorem index_eq_of_dist_cubeC_le (hn : n < S.k) {q : Cube (Wk) hM hR}
+    (hq : (toDomainsDirichlet _ hM hR hD).InD q) {ρ : ℝ} {y : Tor (ellT S.L S.mT)}
+    (hy : @dist (Tor (ellT S.L S.mT)) _ y (cubeC (S := Wk) hM hR (q := q)) ≤ ρ * sM (Wk) q.1)
     {x' : Tor (ellT S.L S.mT)} (hx' : x' ∈ S.Ω (n + 1))
-    (hd : ((r : ℝ) + 2) * sM (Wk) n + S.L * @dist (Tor (ellT S.L S.mT)) _ ((Wk).ef x) x' ≤
+    (hd : (ρ + 1) * sM (Wk) n + S.L * @dist (Tor (ellT S.L S.mT)) _ y x' ≤
       S.L * (((S.R * S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k n)) :
     (q.1 : ℕ) = n := by
   have hT : (Wk).Ω (n + 1) = ∅ := by
@@ -87,6 +91,9 @@ theorem index_eq_of_mem_enl (hn : n < S.k) {q : Cube (Wk) hM hR}
   have hjn : (q.1 : ℕ) ≤ n := scale_le_of_inD hT hq
   obtain ⟨G₀, -, hGc, -, hGn⟩ := (isWalkCube_of_InD hM hR (inD_of_inDdir _ hM hR hD hq)).cellb
   refine le_antisymm hjn (not_lt.1 fun hlt ↦ ?_)
+  -- `ρ ≥ 0`, since `y` lies within `ρ M_w a_j` of the centre
+  have hρ : 0 ≤ ρ := le_of_mul_le_mul_right (by rw [zero_mul]; exact dist_nonneg.trans hy)
+    (sM_pos (S := Wk) _)
   -- a point of the cell outside `Ω_n`
   obtain ⟨p, hpc, hpn⟩ := Set.not_subset.1 hGn
   have hpn' : p ∉ S.Ω n := fun hp ↦ hpn <| by
@@ -96,12 +103,10 @@ theorem index_eq_of_mem_enl (hn : n < S.k) {q : Cube (Wk) hM hR}
     · exact absurd hlt h
   have hpd : @dist (Tor (ellT S.L S.mT)) _ p (cubeC (S := Wk) hM hR (q := q)) ≤ sM (Wk) q.1 :=
     Metric.mem_closedBall.1 (hGc hpc)
-  have hxd : @dist (Tor (ellT S.L S.mT)) _ ((Wk).ef x) (cubeC (S := Wk) hM hR (q := q)) ≤
-      ((r : ℝ) + 1) * sM (Wk) q.1 := hx
   -- `L M_w a_j ≤ M_w a_n`
   have hj : (S.L : ℝ) * sM (Wk) q.1 ≤ sM (Wk) n := by
-    have e : sM (Wk) ((q.1 : ℕ) + 1) = ((Wk).L : ℝ) * sM (Wk) q.1 := sM_succ _
     have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
+    have e : sM (Wk) ((q.1 : ℕ) + 1) = ((Wk).L : ℝ) * sM (Wk) q.1 := sM_succ _
     have h : sM (Wk) ((q.1 : ℕ) + 1) ≤ sM (Wk) n := by
       unfold sM sp
       gcongr
@@ -110,19 +115,30 @@ theorem index_eq_of_mem_enl (hn : n < S.k) {q : Cube (Wk) hM hR}
   have hs := S.sep n (by omega) hn ⟨p, hpn'⟩ ⟨x', hx'⟩
   have hsd := setDist_le (A := (S.Ω n)ᶜ) (B := S.Ω (n + 1)) hpn' hx'
   have a1 := dist_triangle (α := Tor (ellT S.L S.mT)) p (cubeC (S := Wk) hM hR (q := q)) x'
-  have a2 := dist_triangle_left (α := Tor (ellT S.L S.mT)) (cubeC (S := Wk) hM hR (q := q)) x'
-    ((Wk).ef x)
+  have a2 := dist_triangle_left (α := Tor (ellT S.L S.mT)) (cubeC (S := Wk) hM hR (q := q)) x' y
   have hpx : @dist (Tor (ellT S.L S.mT)) _ p x' ≤
-      ((r : ℝ) + 2) * sM (Wk) q.1 + @dist (Tor (ellT S.L S.mT)) _ ((Wk).ef x) x' := by
+      (ρ + 1) * sM (Wk) q.1 + @dist (Tor (ellT S.L S.mT)) _ y x' := by
     linarith
   have hL0 : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
-  have h2 : ((r : ℝ) + 2) * ((S.L : ℝ) * sM (Wk) q.1) ≤ ((r : ℝ) + 2) * sM (Wk) n :=
+  have h2 : (ρ + 1) * ((S.L : ℝ) * sM (Wk) q.1) ≤ (ρ + 1) * sM (Wk) n :=
     mul_le_mul_of_nonneg_left hj (by positivity)
   have h3 := mul_le_mul_of_nonneg_left hpx hL0.le
   have h4 : (S.L : ℝ) * (((S.R * S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k n) <
       (S.L : ℝ) * @dist (Tor (ellT S.L S.mT)) _ p x' :=
     mul_lt_mul_of_pos_left (hs.trans_le hsd) hL0
   nlinarith
+
+/-- **A walk cube with a site of `□̃^r` near `Ω_{n+1}` has the index `n`**
+(`index_eq_of_dist_cubeC_le` at `ρ = r + 1`): for a site `x` of `□̃^r` and a point `x'` of
+`Ω_{n+1}` with `(r + 2) M_w a_n + L |x - x'| ≤ L · R M a_n`. -/
+theorem index_eq_of_mem_enl (hn : n < S.k) {q : Cube (Wk) hM hR}
+    (hq : (toDomainsDirichlet _ hM hR hD).InD q) {r : ℕ}
+    {x : Site (SequenceAverages.N0 (Wk))} (hx : x ∈ enl q r)
+    {x' : Tor (ellT S.L S.mT)} (hx' : x' ∈ S.Ω (n + 1))
+    (hd : ((r : ℝ) + 2) * sM (Wk) n + S.L * @dist (Tor (ellT S.L S.mT)) _ ((Wk).ef x) x' ≤
+      S.L * (((S.R * S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k n)) :
+    (q.1 : ℕ) = n :=
+  index_eq_of_dist_cubeC_le hn hq (ρ := (r : ℝ) + 1) hx hx' (by rwa [add_assoc, one_add_one_eq_two])
 
 end WalkFamilies
 
@@ -195,6 +211,27 @@ theorem exists_mem_Ω_of_mem_stepStarBond (β : (D.stepCoordinateSets n hn).star
 
 /-! ### The ends of the bonds read by the move at a bond of `Z(σ)` -/
 
+/-- The numbers of the index argument of `mem_ySigma_of_mem_stepMoveReads`: with `M ≥ 1`,
+`L ≥ 1`, `R_w ≥ 12L` and a distance `d ≤ 2La`, `6Ma + Ld ≤ L R_w M a`. -/
+private theorem six_mul_add_mul_le {L M Rw a d : ℝ} (hL : 1 ≤ L) (hM : 1 ≤ M) (ha : 0 < a)
+    (hd : d ≤ 2 * L * a) (hR : 12 * L ≤ Rw) : 6 * (M * a) + L * d ≤ L * (Rw * (M * a)) := by
+  have hP : 0 ≤ M * a := by positivity
+  have hLL : 1 ≤ L * L := by nlinarith
+  have h6 : M * a ≤ L * L * (M * a) := le_mul_of_one_le_left hP hLL
+  have ha' : a ≤ M * a := le_mul_of_one_le_left ha.le hM
+  have hLd : L * d ≤ 2 * (L * L * (M * a)) := by nlinarith
+  have h12 : 12 * L * (L * (M * a)) ≤ Rw * (L * (M * a)) :=
+    mul_le_mul_of_nonneg_right hR (by positivity)
+  have hLLP : 0 ≤ L * L * (M * a) := by positivity
+  linear_combination 6 * h6 + hLd + 4 * hLLP + h12
+
+/-- The numbers of the margin in `mem_ySigma_of_mem_stepMoveReads`: a point within `2La` of a
+point within `5Ma` of a centre, with `L ≤ M`, lies within `10Ma` of it. -/
+private theorem add_le_ten_mul {L M a d₁ d₂ : ℝ} (hL : 0 ≤ L) (hLM : L ≤ M) (ha : 0 ≤ a)
+    (h₁ : d₁ ≤ 2 * L * a) (h₂ : d₂ ≤ 5 * (M * a)) : d₁ + d₂ ≤ 10 * (M * a) := by
+  have := mul_le_mul_of_nonneg_right hLM ha
+  nlinarith [mul_nonneg hL ha]
+
 variable [NeZero R] {w : ℕ} (hw : w ≤ e)
 
 local notation "Wseq" => WalkFamilies.walkSeq D.toSeqDom n w hw (retained_base_cells hw)
@@ -222,40 +259,28 @@ theorem mem_ySigma_of_mem_stepMoveReads
         WalkFamilies.YSigma (S := Wseq) m n Yc σ := by
   obtain ⟨q, hq, hq9, x, hx4, hxz⟩ := hc
   obtain ⟨hd₁, hd₂⟩ := D.dinf_le_of_mem_stepMoveReads hn hβ
-  set b := (D.stepStarBond n hn β).1
-  have hsp : sp S.L S.k n = S.spacing n := S.sp_eq_spacing n
-  have ha := S.spacing_pos n
+  have hsp0 : 0 < sp S.L S.k n := S.sp_eq_spacing n ▸ S.spacing_pos n
+  have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
   -- the distances on the torus, in the units `a_n`
   have hdist (u : Site (S.cellNum n)) (hu : dinf u c.2 ≤ 2 * S.L) :
-      dist (S.emb ((S.cells n (by omega)).centre u)) ((Wseq).ef x) ≤ 2 * S.L * S.spacing n := by
-    rw [hxz, Scales.dist_emb_centre_cells]
-    exact mul_le_mul_of_nonneg_right (by exact_mod_cast hu) ha.le
-  have hef (u : Site (S.cellNum n)) :
-      (Wseq).ef (((S.cells n (by omega)).centre u).cast D.size_eq_N0) =
-        S.emb ((S.cells n (by omega)).centre u) := by
-    rw [D.walkSeq_ef_eq_emb hw]
-    exact congrArg S.emb (Site.cast_symm_cast D.size_eq_N0 _)
-  -- `L ≤ M_w`, from `M_w ≥ 12`
+      dist (S.emb ((S.cells n (by omega)).centre u)) ((Wseq).ef x) ≤ 2 * S.L * sp S.L S.k n := by
+    rw [hxz, Scales.dist_emb_centre_cells, S.sp_eq_spacing]
+    exact mul_le_mul_of_nonneg_right (by exact_mod_cast hu) (S.spacing_pos n).le
+  -- `M_w ≥ 12` forces `w ≥ 1`, so `M_w = L^w ≥ L`
   have hw1 : 1 ≤ w := by
     by_contra h
-    have : w = 0 := by omega
     change 12 ≤ S.L ^ w at hM
-    rw [this, pow_zero] at hM
+    rw [show w = 0 by omega, pow_zero] at hM
     omega
   have hLM : (S.L : ℝ) ≤ ((S.L ^ w : ℕ) : ℝ) := by
     exact_mod_cast Nat.le_self_pow (by omega) S.L
-  have hsM : sM (Wseq) n = ((S.L ^ w : ℕ) : ℝ) * sp S.L S.k n := rfl
-  -- the separation: `R M = R_w M_w ≥ 12 L M_w`
+  -- the separation: `R M = R_w M_w` (`retainedBaseReblock_R_mul_pow_mM`), with `R_w ≥ 12L` from
+  -- the index `hR` of the grid
   have hRM : ((R * S.L ^ e : ℕ) : ℝ) = ((Wseq).R : ℝ) * ((S.L ^ w : ℕ) : ℝ) := by
     rw [← Nat.cast_mul]
     exact congrArg _ (retainedBaseReblock_R_mul_pow_mM (oldSeq D.toSeqDom n) hw
       (retained_base_cells hw)).symm
   have hR' : 12 * (S.L : ℝ) ≤ ((Wseq).R : ℝ) := by exact_mod_cast hR
-  have hsp0 : 0 < sp S.L S.k n := hsp ▸ ha
-  have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
-  have hdist' (u : Site (S.cellNum n)) (hu : dinf u c.2 ≤ 2 * S.L) :
-      dist (S.emb ((S.cells n (by omega)).centre u)) ((Wseq).ef x) ≤ 2 * S.L * sp S.L S.k n :=
-    hsp ▸ hdist u hu
   -- the walk cube has the index `n`
   have hq9' : (q.1 : ℕ) = n := by
     obtain ⟨u, hu, hΩ⟩ : ∃ u : Site (S.cellNum n), dinf u c.2 ≤ 2 * S.L ∧
@@ -268,55 +293,32 @@ theorem mem_ySigma_of_mem_stepMoveReads
     change ((4 : ℕ) + 2 : ℝ) * (((S.L ^ w : ℕ) : ℝ) * sp S.L S.k n) +
         (S.L : ℝ) * dist ((Wseq).ef x) (S.emb ((S.cells n (by omega)).centre u)) ≤
       (S.L : ℝ) * (((R * S.L ^ e : ℕ) : ℝ) * sp S.L S.k n)
-    rw [hRM]
-    have hd' : dist ((Wseq).ef x) (S.emb ((S.cells n (by omega)).centre u)) ≤
-        2 * S.L * sp S.L S.k n :=
-      (dist_comm _ _).trans_le (hdist' u hu)
-    generalize dist ((Wseq).ef x) (S.emb ((S.cells n (by omega)).centre u)) = d at hd' ⊢
-    generalize ((Wseq).R : ℝ) = Rw at hR' ⊢
-    have hM1 : (1 : ℝ) ≤ ((S.L ^ w : ℕ) : ℝ) := hL1.trans hLM
-    generalize ((S.L ^ w : ℕ) : ℝ) = M at hM1 ⊢
-    generalize sp S.L S.k n = a at hsp0 hd' ⊢
-    generalize (S.L : ℝ) = L at hL1 hR' hd' ⊢
-    have hP : 0 ≤ M * a := by positivity
-    have hLL : 1 ≤ L * L := by nlinarith
-    have h6 : M * a ≤ L * L * (M * a) := le_mul_of_one_le_left hP hLL
-    have ha : a ≤ M * a := le_mul_of_one_le_left hsp0.le hM1
-    have hLd : L * d ≤ 2 * (L * L * (M * a)) := by nlinarith
-    have h12 : 12 * L * (L * (M * a)) ≤ Rw * (L * (M * a)) :=
-      mul_le_mul_of_nonneg_right hR' (by positivity)
-    have hLLP : 0 ≤ L * L * (M * a) := by positivity
-    have e : L * (Rw * M * a) = Rw * (L * (M * a)) := by ring
-    rw [e]
-    push_cast
-    linear_combination 6 * h6 + hLd + 4 * hLLP + h12
+    rw [hRM, mul_assoc, show ((4 : ℕ) + 2 : ℝ) = 6 by norm_num]
+    exact six_mul_add_mul_le hL1 (hL1.trans hLM) hsp0 ((dist_comm _ _).trans_le (hdist u hu)) hR'
   -- the ends lie in `□̃⁹`
   have hx4' : dist ((Wseq).ef x) (cubeC (S := Wseq) hM hR (q := q)) ≤
       5 * (((S.L ^ w : ℕ) : ℝ) * sp S.L S.k n) := by
     have h : dist ((Wseq).ef x) (cubeC (S := Wseq) hM hR (q := q)) ≤
         ((4 : ℕ) + 1 : ℝ) * sM (Wseq) q.1 := hx4
-    rw [hq9'] at h
-    have e5 : ((4 : ℕ) + 1 : ℝ) = 5 := by norm_num
-    rwa [e5] at h
+    rwa [hq9', show ((4 : ℕ) + 1 : ℝ) = 5 by norm_num] at h
   have hin (u : Site (S.cellNum n)) (hu : dinf u c.2 ≤ 2 * S.L) :
       ((S.cells n (by omega)).centre u).cast D.size_eq_N0 ∈
         WalkFamilies.YSigma (S := Wseq) m n Yc σ := by
     refine hq9 ?_
-    have hd := hdist' u hu
-    have h2 : 2 * (S.L : ℝ) * sp S.L S.k n ≤ 5 * (((S.L ^ w : ℕ) : ℝ) * sp S.L S.k n) := by
-      nlinarith
     change dist ((Wseq).ef _) _ ≤ ((9 : ℕ) + 1 : ℝ) * sM (Wseq) q.1
-    rw [hq9']
+    rw [hq9', show ((9 : ℕ) + 1 : ℝ) = 10 by norm_num]
+    have hef : (Wseq).ef (((S.cells n (by omega)).centre u).cast D.size_eq_N0) =
+        S.emb ((S.cells n (by omega)).centre u) := by
+      rw [D.walkSeq_ef_eq_emb hw]
+      exact congrArg S.emb (Site.cast_symm_cast D.size_eq_N0 _)
     calc dist ((Wseq).ef (((S.cells n (by omega)).centre u).cast D.size_eq_N0))
           (cubeC (S := Wseq) hM hR (q := q))
         = dist (S.emb ((S.cells n (by omega)).centre u)) (cubeC (S := Wseq) hM hR (q := q)) :=
-          congrArg (dist · _) (hef u)
+          congrArg (dist · _) hef
       _ ≤ dist (S.emb ((S.cells n (by omega)).centre u)) ((Wseq).ef x) +
           dist ((Wseq).ef x) (cubeC (S := Wseq) hM hR (q := q)) := dist_triangle _ _ _
-      _ ≤ ((9 : ℕ) + 1 : ℝ) * sM (Wseq) n := by
-        have e10 : ((9 : ℕ) + 1 : ℝ) = 10 := by norm_num
-        rw [hsM, e10]
-        linarith
+      _ ≤ 10 * (((S.L ^ w : ℕ) : ℝ) * sp S.L S.k n) :=
+          add_le_ten_mul (by positivity) hLM hsp0.le (hdist u hu) hx4'
   exact ⟨hin _ hd₁, hin _ hd₂⟩
 
 end DomainSeq
