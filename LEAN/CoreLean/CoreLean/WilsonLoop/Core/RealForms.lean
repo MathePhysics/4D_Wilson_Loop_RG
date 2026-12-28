@@ -18,6 +18,8 @@ agree at all of them.
   real pairs.
 -/
 
+@[expose] public section
+
 open scoped Classical Matrix Matrix.Norms.L2Operator
 open Finset
 
@@ -194,6 +196,20 @@ lemma matLine_zero {M : Mat} (hM : M ∈ G.lie) : matLine M 0 = M := by
   have h : M.conjTranspose = M := (GaugeGroup.mem_lie_iff.1 hM).2
   rw [matLine, h, zero_smul, add_zero, ← two_smul ℂ M, smul_smul]
   norm_num
+
+omit [NeZero N] in
+/-- The line through real forms passes through them at the parameter `0`. -/
+theorem BaseForms.IsReal.line_zero {P : BaseForms N S} (h : P.IsReal G) : P.line 0 = P := by
+  obtain ⟨A, K, ψ, p⟩ := P
+  have e1 : (fun μ x => matLine (A μ x) 0) = A :=
+    funext fun μ => funext fun x => matLine_zero (h.A μ x)
+  have e2 : (fun μ ν x => matLine (K μ ν x) 0) = K :=
+    funext fun μ => funext fun ν => funext fun x => matLine_zero (h.K μ ν x)
+  have e3 : (fun x => matLine (ψ x) 0) = ψ := funext fun x => matLine_zero (h.ψ x)
+  have e4 : (fun μ x => matLine (p μ x) 0) = p :=
+    funext fun μ => funext fun x => matLine_zero (h.p μ x)
+  change BaseForms.mk _ _ _ _ = _
+  rw [e1, e2, e3, e4]
 
 /-- The moved pair over a real pair with a real form is real. -/
 theorem isRealPair_pairMove {q : Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)} (hq : IsRealPair G q)
