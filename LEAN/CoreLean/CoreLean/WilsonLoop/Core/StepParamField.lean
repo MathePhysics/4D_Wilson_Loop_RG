@@ -285,13 +285,16 @@ The field is `a_n⁻¹` times that of the chart with the selection of all bonds 
 (`LocalisationChart.toLocalisationField`, `LocalisationField.constSMul`) on the ball
 `‖B'‖_∞ < c e^{-112κ₁}`, `c` below `c₁₂/√N` and the radii of the two statements below: the chart
 writes `𝓗_n(s; 𝔟) - 𝓗_n(s; 0)` in the units of the step (`LocalisationChart.field`), and the moves
-`e^{ia₀𝐇}` read it in the units of the fine lattice.  It is local for the walls of `π_n`
+`e^{ia₀𝐇}` read it in the units of the fine lattice.  Its constant (`LocalisationField.normConst`)
+is accordingly `a_n⁻¹` times the constant `L^n C_𝐇` of the chart
+(`LocalisationChart.norm_field_le`), that is `L^k C_𝐇` with `a_n = L^{n-k}`: the constant of
+`eq:localised-h-bound` in the units of the fine lattice.  It is local for the walls of `π_n`
 (`LocalisationChart.isLocal_toLocalisationField`).  The three remaining properties are those of
 `Core/StepParamFieldChart.lean`: the locality in the moves
-(`LocalisationChart.field_eq_of_stepMoveReads`, proved), and the two statements, not proved, of the
-field at one as a field of the moves (`exists_isStepMoveField_localisationChart`, reduced there to
-the critical solution of `thm:critical`) and of the bound of the action of the cubes
-(`exists_norm_phiBox_localisationChart_le`). -/
+(`LocalisationChart.field_eq_of_stepMoveReads`), the bound of the action of the cubes
+(`exists_norm_phiBox_localisationChart_le`), both proved, and the field at one as a field of the
+moves (`exists_isStepMoveField_localisationChart`, reduced there to the critical solution of
+`thm:critical`, not proved). -/
 theorem exists_stepParamField_of_localisationChart [NeZero N] [ConnectedSpace G.carrier]
     (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) (W : LocalisationWalkConstants L) {ρ : ℝ}
     (hs : HasCriticalBalls hG L W.w ρ) :
@@ -327,16 +330,8 @@ theorem exists_stepParamField_of_localisationChart [NeZero N] [ConnectedSpace G.
   obtain ⟨hw, X, hX, hat⟩ := hchart univ
   -- the field of the chart on the ball `‖B'‖_∞ < c e^{-112κ₁}`
   have hκ : 0 < κ₁ := zero_lt_one.trans_le hκ₁
-  have hE : Real.exp (112 * κ₁) * Real.exp (-(112 * κ₁)) = 1 := by
-    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
   have hε0 : 0 < c * Real.exp (-(112 * κ₁)) := mul_pos hc0 (Real.exp_pos _)
-  have hradius : Real.exp (112 * κ₁) * (Real.sqrt N * (c * Real.exp (-(112 * κ₁)))) ≤ X.c₁₂ := by
-    have h : Real.exp (112 * κ₁) * (Real.sqrt N * (c * Real.exp (-(112 * κ₁)))) =
-        Real.sqrt N * c := by
-      calc _ = Real.sqrt N * c * (Real.exp (112 * κ₁) * Real.exp (-(112 * κ₁))) := by ring
-        _ = _ := by rw [hE, mul_one]
-    rw [h, hat.radius]
-    exact (mul_le_mul_of_nonneg_left (min_le_right _ _) hN.le).trans_eq (mul_div_cancel₀ _ hN.ne')
+  have hradius := hat.exp_mul_sqrt_mul_le_c₁₂ (c := c) (min_le_right _ _) κ₁
   -- the field of the chart in the units of the fine lattice, `a_n⁻¹` times that of the chart
   let H := (X.toLocalisationField hκ hε0 hradius _
     (mul_nonneg (by positivity) (X.normConst_nonneg le_rfl))

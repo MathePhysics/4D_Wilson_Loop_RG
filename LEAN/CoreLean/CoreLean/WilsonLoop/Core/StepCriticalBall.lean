@@ -111,13 +111,8 @@ theorem nonempty_criticalBall (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc 
   obtain ⟨hreg, hcrit⟩ := hset.regularField_criticalField_walkSeq hLMc hε₁ 𝔱 hw
   have hreg' := retained_regularField_mono hG _ _ ha hreg
   -- the sequence of the chart is the truncation with the block size of the walks
-  have key : ∀ (T : SeqDom) (hs : S.size = SequenceAverages.N0 T),
-      T = ((D.truncate n).reblock w hw).toSeqDom →
-      RegularField T hG ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast hs) a ∧
-        CriticalField T hG ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast hs) := by
-    rintro _ _ rfl
-    exact ⟨hreg', hcrit⟩
-  obtain ⟨hreg'', hcrit''⟩ := key X.T X.size_eq hT
+  obtain ⟨hreg'', hcrit''⟩ := Config.prop_cast_of_eq
+    (fun T V ↦ RegularField T hG V a ∧ CriticalField T hG V) hT _ X.size_eq _ ⟨hreg', hcrit⟩
   refine hat.nonempty_criticalBall ball X.L_eq ?_ ?_ ?_ hreg'' hcrit''
   · rw [hT]
     rfl

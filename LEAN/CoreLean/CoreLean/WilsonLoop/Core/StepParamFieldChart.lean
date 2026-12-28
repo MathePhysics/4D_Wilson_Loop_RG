@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.LocalisationChartField
 public import CoreLean.WilsonLoop.Core.LocalisationFieldSMul
 public import CoreLean.WilsonLoop.Core.LocalisationGridRows
 public import CoreLean.WilsonLoop.Core.LocalisationNumbers
+public import CoreLean.WilsonLoop.Core.PhiBoxLayers
 public import CoreLean.WilsonLoop.Core.StepActionChange
 public import CoreLean.WilsonLoop.Core.StepCriticalBall
 public import CoreLean.WilsonLoop.Core.StepMoveBprime
@@ -25,10 +26,10 @@ This file states what the proof of Core `lem:remainder-local` ("The parameters")
 it, at the chart of a step at its background `U_{n+1}` with the selection of all bonds of
 `T^{(n)}`: the locality in the moves of the fluctuation, the field at the parameters one as a field
 of the moves of `prop:action-fluctuation`, and the bound of the action of the cubes.  These three
-are the branches of `DomainSeq.exists_stepParamField_of_localisationChart`; the first is proved, and
-the second is reduced to the critical solution of `thm:critical`.  The second and the third are on
-`a_n⁻¹` times the field of the chart, which is `𝓗_n` in the units of the fine lattice, the units of
-the moves `e^{ia₀𝓗}`.
+are the branches of `DomainSeq.exists_stepParamField_of_localisationChart`; the first and the
+third are proved, and the second is reduced to the critical solution of `thm:critical`.  The
+second and the third are on `a_n⁻¹` times the field of the chart, which is `𝓗_n` in the units of
+the fine lattice, the units of the moves `e^{ia₀𝓗}`.
 
 ## Main statements
 
@@ -41,7 +42,8 @@ the moves `e^{ia₀𝓗}`.
   (`LocalisationChart.AtBackground.field_one`), which is a field of the moves
   (`DomainSeq.IsStepSetting.exists_isStepMoveField_criticalSolution`, not proved).
 * `DomainSeq.exists_norm_phiBox_localisationChart_le`: the bound `C'M⁴ #(Y)` of the action of the
-  cubes ("The parameters"); not proved.
+  cubes ("The parameters"), from the bound of the action of a weight at a field bounded in the
+  units of the layers (`WalkFamilies.norm_phiBox_le_card_mul_of_regularField`).
 
 ## Implementation notes
 
@@ -56,12 +58,13 @@ the moves `e^{ia₀𝓗}`.
   site, `a_j ‖𝐇(s, B')(x)‖ ≤ a_n C_𝐇 ‖B'‖`
   (`LocalisationChart.vectorBlockSpacing_mul_norm_field_apply_le`); with `a_j ≥ a_0` this gives
   the constant `L^n C_𝐇` (`LocalisationChart.norm_field_le`), and the field of the step, `a_n⁻¹`
-  times that of the chart (`LocalisationField.constSMul`), is built with `a_n⁻¹ L^n C_𝐇`.  On a
-  full sequence (the steps of a label, at `n = k`, `a_k = 1`) the units are those of the step and
-  the constant is `C_𝐇` (`StepLocalisationChart`); a constant
-  uniform in `n` for a general sequence comes from the decay `ω_M^{max(0, n - j - 1)}` of
-  `LocalisationChart.yNorm_increment_le` with `L ω_M ≤ 1`.  The predicate
-  `DomainSeq.IsStepParamField` does not read the constant.
+  times that of the chart (`LocalisationField.constSMul`), is built with
+  `a_n⁻¹ L^n C_𝐇 = L^k C_𝐇`.  On a full sequence (the steps of a label, at `n = k`, `a_k = 1`)
+  the units are those of the step and the constant is `C_𝐇` (`StepLocalisationChart`).  The
+  predicate `DomainSeq.IsStepParamField` does not read the constant.  The bound of the action
+  does not go through it: it uses the decay `ω^{n - j - 1}` of
+  `LocalisationChart.yNorm_increment_le` across the layers, which with `ωL⁸ ≤ 1` makes each site
+  of the layer `j` cost at most `(a₀/a_n)⁴L¹²` times the field.
 * **The selection.**  The chart of the step is taken with the selection of all bonds of `T^{(n)}`:
   the moves of the fluctuation are forms on all of `T^{(n)}`, and the old sequence reads at the
   layer `n` exactly the bonds of its layer.
@@ -140,18 +143,48 @@ theorem LocalisationChart.field_eq_of_stepMoveReads {D : DomainSeq S e he R} {n 
   · exact h₁
   · exact h₂
 
-/-- **The unit of the layer `n` of a chart of a step is `a_n`**: the old sequence of the step has
-the scale factor and the order of `S`, so the spacing `sp` of its layer `n`, with which the chart
-writes its field in the units of the step (`LocalisationChart.field`), is the spacing `a_n` of the
-scales. -/
+/-- **The units of the layers of a chart of a step are the spacings `a_j`**: the old sequence of
+the step has the scale factor and the order of `S`, so the spacing `sp` of its layer `j` is the
+spacing `a_j` of the scales.  At `j = n` it is the unit with which the chart writes its field in
+the units of the step (`LocalisationChart.field`), at `j = 0` the fine spacing `a₀`. -/
 theorem LocalisationChart.sp_eq_spacing_of_eq_ofDomainSeq {D : DomainSeq S e he R} {n w : ℕ}
     (hn : n + 1 ≤ S.k) (hw : w ≤ e) {E : Finset (Fin 4 × Site (S.cellNum n))}
     (X : LocalisationChart S e (by omega) (S.grid (e + n) (by omega)) hG κ E)
     (hX : X.toStepLocalisationGrid =
-      StepLocalisationGrid.ofDomainSeq D (by omega) hw (by omega)) :
-    Lattices.sp X.T.L X.T.k n = S.spacing n := by
+      StepLocalisationGrid.ofDomainSeq D (by omega) hw (by omega)) (j : ℕ) :
+    Lattices.sp X.T.L X.T.k j = S.spacing j := by
   rw [show X.T = _ from congrArg StepLocalisationGrid.T hX]
-  exact S.sp_eq_spacing n
+  exact S.sp_eq_spacing j
+
+/-- `a_n⁻¹` times the unit of the layer `n` of a chart of a step is one: `a_n⁻¹` times the field of
+the chart (`LocalisationChart.field`, `a_n(𝓗_n(s; 𝔟) - 𝓗_n(s; 0))`) is the difference of the two
+solutions, in the units of the fine lattice. -/
+theorem LocalisationChart.inv_spacing_mul_sp_eq_one {D : DomainSeq S e he R} {n w : ℕ}
+    (hn : n + 1 ≤ S.k) (hw : w ≤ e) {E : Finset (Fin 4 × Site (S.cellNum n))}
+    (X : LocalisationChart S e (by omega) (S.grid (e + n) (by omega)) hG κ E)
+    (hX : X.toStepLocalisationGrid =
+      StepLocalisationGrid.ofDomainSeq D (by omega) hw (by omega)) :
+    (((S.spacing n)⁻¹ : ℝ) : ℂ) * (Lattices.sp X.T.L X.T.k n : ℂ) = 1 := by
+  rw [← Complex.ofReal_mul, X.sp_eq_spacing_of_eq_ofDomainSeq hn hw hX,
+    inv_mul_cancel₀ (S.spacing_pos n).ne', Complex.ofReal_one]
+
+/-- **The radius of a chart at a background for the forms `‖B'‖ < c e^{-112κ}`** (Core
+`prop:parameter-field`, `lem:step-field`): at a background the chart has the radius coefficient
+`c₁₂` of the constants of the walks, so the forms of norm below `c e^{-112κ}` with `c √N ≤ c₁₂`
+are in its radius (the hypothesis `hradius` of `LocalisationChart`). -/
+theorem LocalisationChart.AtBackground.exp_mul_sqrt_mul_le_c₁₂ {n : ℕ} {hn : n ≤ S.k}
+    {g : CubeGrid S.size} {E : Finset (Fin 4 × Site (S.cellNum n))}
+    {X : LocalisationChart S e hn g hG κ E} {L : ℕ} {W : LocalisationWalkConstants L}
+    {U : Config N S.size} (hat : X.AtBackground W U) {c : ℝ}
+    (hc : c ≤ W.c₁₂ / Real.sqrt N) (κ' : ℝ) :
+    Real.exp (112 * κ') * (Real.sqrt N * (c * Real.exp (-(112 * κ')))) ≤ X.c₁₂ := by
+  have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N))
+  have h : Real.exp (112 * κ') * (Real.sqrt N * (c * Real.exp (-(112 * κ')))) =
+      Real.sqrt N * c := by
+    calc _ = Real.sqrt N * c * (Real.exp (112 * κ') * Real.exp (-(112 * κ'))) := by ring
+      _ = _ := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
+  rw [h, hat.radius]
+  exact (mul_le_mul_of_nonneg_left hc hN.le).trans_eq (mul_div_cancel₀ _ hN.ne')
 
 end StepChart
 
@@ -304,24 +337,15 @@ theorem exists_isStepMoveField_localisationChart [ConnectedSpace G.carrier] (hG 
     (hc'.trans ((min_le_left _ _).trans (min_le_right _ _))) hw hX hat A
   refine ⟨B₆, δ, hF.congr (mul_pos hc0 (Real.exp_pos _)) fun B hB ↦ ?_⟩
   -- on the polydisc the field at one is the critical solution
-  have hradius : Real.exp (112 * κ₁) * (Real.sqrt N * (c * Real.exp (-(112 * κ₁)))) ≤ X.c₁₂ := by
-    have h : Real.exp (112 * κ₁) * (Real.sqrt N * (c * Real.exp (-(112 * κ₁)))) =
-        Real.sqrt N * c := by
-      calc _ = Real.sqrt N * c * (Real.exp (112 * κ₁) * Real.exp (-(112 * κ₁))) := by ring
-        _ = _ := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
-    rw [h, hat.radius]
-    exact (mul_le_mul_of_nonneg_left ((min_le_left _ _).trans (min_le_left _ _)) hN.le).trans_eq
-      (mul_div_cancel₀ _ hN.ne')
+  have hradius := hat.exp_mul_sqrt_mul_le_c₁₂ (c := c)
+    (by rw [hc]; exact (min_le_left _ _).trans (min_le_left _ _)) κ₁
   have hBa : ‖(fun μ x ↦ (B (μ, x) : Matrix (Fin N) (Fin N) ℂ) : Form1 N (S.cellNum n))‖ <
       min (c * Real.exp (-(112 * κ₁))) a :=
     (norm_lieCSubmodule_coe_le B).trans_lt (lt_min (mem_ball_zero_iff.1 hB)
       ((mem_ball_zero_iff.1 hB).trans_le (hc'.trans ((min_le_left _ _).trans (min_le_right _ _)))))
-  have hsp : (((S.spacing n)⁻¹ : ℝ) : ℂ) * (Lattices.sp X.T.L X.T.k n : ℂ) = 1 := by
-    rw [← Complex.ofReal_mul, X.sp_eq_spacing_of_eq_ofDomainSeq hn hw hX,
-      inv_mul_cancel₀ (S.spacing_pos n).ne', Complex.ofReal_one]
   beta_reduce
-  rw [hat.field_one hκ A hradius (fun μ x ↦ (B (μ, x)).2) hBa, Form1.cast_smul, smul_smul, hsp,
-    one_smul]
+  rw [hat.field_one hκ A hradius (fun μ x ↦ (B (μ, x)).2) hBa, Form1.cast_smul, smul_smul,
+    X.inv_spacing_mul_sp_eq_one hn hw hX, one_smul]
 
 /-- **The action of the cubes at the field of the chart of a step** (Balaban Core, the proof of
 `lem:remainder-local`, "The parameters", with `lem:step-field`(i) and the Lipschitz bound of the
@@ -336,8 +360,13 @@ sequence at the background `U_{n+1}` of the mean rule, for every weight `ζ` wit
 `e^{ia₀𝐇(s, B')}U_{n+1}` (`DirectAction.phiBox`) is at most `C'M⁴ #(Y)`, where `𝐇 = 𝓗_n(s; 𝔟) -
 𝓗_n(s; 0)` is in the units of the fine lattice, `a_n⁻¹` times the field of the chart
 (`LocalisationChart.field`): the field in the units of the layers is at most
-`η₀ ≤ Ce^{112κ₁}‖𝔟‖_{∞,(-1)} ≤ Cc` (`lem:step-field`(i)), and the sum over the `6(Ma_n/a₀)⁴`
-plaquettes of a cube of `π_n` is at most `C'M⁴`.  Not proved. -/
+`η₀ ≤ Ce^{112κ₁}‖𝔟‖_{∞,(-1)} ≤ Cc` (`lem:step-field`(i),
+`LocalisationChart.yNorm_increment_le`), with the decay `ω^{n - j - 1}`, `ω = e^{-(δ/16) R M}`,
+from the layer `j` of a site to the layer `n`, and the sum over the plaquettes at the
+`(Ma_n/a₀)⁴ #(Y)` sites of `Y` is at most `C'M⁴ #(Y)`
+(`WalkFamilies.norm_phiBox_le_card_mul_of_regularField`, with the regularity of `U_{n+1}` for the
+old sequence, `DomainSeq.IsStepSetting.regularField_criticalField_walkSeq`).  The block size
+`M_*(κ₁) = L² + ⌈16L⁸/δ⌉` gives `2L < RM` and `ωL⁸ ≤ 1`. -/
 theorem exists_norm_phiBox_localisationChart_le [ConnectedSpace G.carrier] (hG : G.LieInput)
     {L : ℕ} (hL : 28 ≤ L) (W : LocalisationWalkConstants L) :
     ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
@@ -360,19 +389,151 @@ theorem exists_norm_phiBox_localisationChart_le [ConnectedSpace G.carrier] (hG :
               (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V)
               (S.spacing 0) ((((S.spacing n)⁻¹ : ℝ) : ℂ) • X.field s B')‖ ≤
               C' * ((L ^ e : ℕ) : ℝ) ^ 4 * #Y := by
-  -- the bound `eq:step-field-block` with its decay, at most `ω_M` on a step, in the units of the
-  -- layers, and the Lipschitz bound of the plaquettes
-  have _ := @LocalisationChart.yNorm_increment_le
-  have _ := @LocalisationChart.vectorBlockSpacing_mul_norm_field_apply_le
-  have _ := @StepLocalisationGrid.exp_neg_separation_le
-  -- the sum over the layers `j < n` of `L^{4(n-j)} ω_M^{n-j-1}` is uniform in `n` by
-  -- `L⁴ω_M ≤ ½` (`def:block-size`, at the rate `δ₅ ≥ δ_M` of the chart)
-  have _ := @RetainedSmallField.BlockSizeData.pow_four_mul_exp_neg_le
-  -- the same bounds `L³ω_M ≤ 1`, `L⁴ω_M ≤ ½` for the layer factor `ω_M` of a sequence
-  have _ := @layerOmega_le_of_isBlockSize
-  have _ := @exp_neg_half_mul_cast_mul_le
-  have _ := @DirectAction.phiBox_lipschitz
-  sorry
+  have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N))
+  have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast (show 1 ≤ L by omega)
+  -- the constant `20 C₁₉ c₁(½, δ_w/8) √N` of the decay of the field (`lem:step-field`(i))
+  set K := 20 * W.C₁₉ * (2 ^ 21 * (L : ℝ) ^ 8 * Real.exp (2 * (1 / 2 * (W.δ / 4 / 2))) *
+    (1 / 2 * (W.δ / 4 / 2))⁻¹ ^ 4) * Real.sqrt N with hK
+  have hK0 : 0 ≤ K := by have := W.C₁₉_nonneg; have := W.δ_pos; positivity
+  -- the block size: above `L²` (so `2L < RM`) and `16L⁸/δ_w` (so `ω L⁸ ≤ 1`)
+  refine ⟨fun _ ↦ L ^ 2 + ⌈16 * (L : ℝ) ^ 8 / W.δ⌉₊, fun {r} hr a₀v a₁v B₃ _ h₁ ↦ ?_⟩
+  -- the field in the units of the layers is at most `η₀ = (K + 1)c ≤ 1/2048`
+  set c := min (W.c₁₂ / Real.sqrt N) (1 / (8192 * (K + 1))) with hc
+  have hc0 : 0 < c := lt_min (div_pos W.c₁₂_pos hN) (by positivity)
+  set η₀ := (K + 1) * c with hη₀
+  refine ⟨c, hc0, 252 * (11 / 512) * (η₀ / 5) * (L : ℝ) ^ 12, by positivity,
+    fun κ₁ hκ₁ e he ↦ ?_⟩
+  have hB : 0 < Real.sqrt N * max B₃ 0 + 1 := by positivity
+  refine ⟨min a₁v (1 / (512 * (Real.sqrt N * max B₃ 0 + 1))), lt_min h₁ (by positivity),
+    fun {S} hSL {he'} {R} _ {D} {n} hn {V} {ε₁} hset hε hw X hX hat Y ζ hζ hζY s hs B' hB' ↦ ?_⟩
+  -- the numbers of the step
+  have hε₁ : ε₁ ≤ a₁v := hε.trans (min_le_left _ _)
+  have hα := hset.max_mul_nonneg (B₃ := B₃)
+  have hsm : Real.sqrt N * (max B₃ 0 * ε₁) ≤ 1 / 512 := by
+    have h1 := (le_div_iff₀ (by positivity)).1 (hε.trans (min_le_right _ _))
+    nlinarith [hset.nonneg, le_max_right B₃ 0]
+  have hLMc : S.L ≤ L ^ 2 + ⌈16 * (L : ℝ) ^ 8 / W.δ⌉₊ := by
+    rw [hSL]
+    nlinarith
+  -- the separation product of the sequence of the chart is `R M`
+  have hRM : X.T.R * X.T.L ^ X.T.mM = R * L ^ e := by
+    have h : X.T.R * X.T.L ^ X.T.mM = R * S.L ^ e := by
+      rw [congrArg StepLocalisationGrid.T hX]
+      exact StepLocalisationGrid.ofDomainSeq_separation ..
+    rwa [hSL] at h
+  have hXL : (X.T.L : ℝ) = L := by exact_mod_cast X.L_eq.trans hSL
+  have hMe : (L : ℝ) ^ 2 + 16 * (L : ℝ) ^ 8 / W.δ ≤ ((R * L ^ e : ℕ) : ℝ) := by
+    have h := (Nat.le_ceil (16 * (L : ℝ) ^ 8 / W.δ))
+    have h' : ((L ^ 2 + ⌈16 * (L : ℝ) ^ 8 / W.δ⌉₊ : ℕ) : ℝ) ≤ ((R * L ^ e : ℕ) : ℝ) := by
+      exact_mod_cast he.trans (Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero (NeZero.ne R)))
+    push_cast at h' ⊢
+    linarith
+  have hRMc : ((X.T.R * X.T.L ^ X.T.mM : ℕ) : ℝ) = ((R * L ^ e : ℕ) : ℝ) := by rw [hRM]
+  have hδ := W.δ_pos
+  have h2L : 2 * (X.T.L : ℝ) < ((X.T.R * X.T.L ^ X.T.mM : ℕ) : ℝ) := by
+    have : 0 ≤ 16 * (L : ℝ) ^ 8 / W.δ := by positivity
+    have h28 : (28 : ℝ) ≤ L := by exact_mod_cast hL
+    rw [hXL, hRMc]
+    nlinarith
+  have hRM1 : 1 ≤ X.T.R * X.T.L ^ X.T.mM := by
+    rw [hRM]
+    exact Nat.one_le_iff_ne_zero.2 (mul_ne_zero (NeZero.ne R) (by positivity))
+  -- the decay `ω = e^{-½(δ_w/8) R M}` of the field across the layers, with `ω L⁸ ≤ 1`
+  have hωL : Real.exp (-(1 / 2 * (X.θ / 2) * ((X.T.R * X.T.L ^ X.T.mM : ℕ) : ℝ))) *
+      (X.T.L : ℝ) ^ 8 ≤ 1 := by
+    rw [hat.rate, hRMc, hXL]
+    have hx : (L : ℝ) ^ 8 ≤ 1 / 2 * (W.δ / 4 / 2) * ((R * L ^ e : ℕ) : ℝ) := by
+      have h16 : 16 * (L : ℝ) ^ 8 / W.δ ≤ ((R * L ^ e : ℕ) : ℝ) :=
+        le_trans (le_add_of_nonneg_left (by positivity)) hMe
+      rw [div_le_iff₀ hδ] at h16
+      linarith
+    calc _ ≤ Real.exp (-(1 / 2 * (W.δ / 4 / 2) * ((R * L ^ e : ℕ) : ℝ))) *
+          Real.exp (1 / 2 * (W.δ / 4 / 2) * ((R * L ^ e : ℕ) : ℝ)) :=
+        mul_le_mul_of_nonneg_left (hx.trans ((le_add_of_nonneg_right zero_le_one).trans
+          (Real.add_one_le_exp _))) (Real.exp_pos _).le
+      _ = 1 := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+  -- the background is regular for the sequence of the chart
+  have hT : X.T = ((D.truncate n).reblock W.w hw).toSeqDom :=
+    (congrArg StepLocalisationGrid.T hX).trans (D.walkSeq_eq_truncate_reblock n hw)
+  have hreg : RetainedGauge.RegularField X.T hG
+      ((D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V).cast X.size_eq)
+      (max B₃ 0 * ε₁) :=
+    Config.prop_cast_of_eq (fun T V ↦ RetainedGauge.RegularField T hG V (max B₃ 0 * ε₁)) hT _
+      _ _ (hset.regularField_criticalField_walkSeq hLMc hε₁ (TransportRule.mean S hr hG) hw).1
+  have hQ : (WalkFamilies.Quad.move (S := X.T) X.U X.v).U =
+      (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V).cast X.size_eq := by
+    rw [hat.quad]
+    rfl
+  -- the field in the units of the layers: `η₀/5` times the decay (`lem:step-field`(i))
+  have hΔ : ∀ y, WalkFamilies.yNorm
+      ((D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V).cast X.size_eq) X.β
+      ((X.solution X.cells s B').val - (X.solution X.cells s 0).val) y ≤
+      η₀ / 5 * Real.exp (-(1 / 2 * (X.θ / 2) * ((X.T.R * X.T.L ^ X.T.mM : ℕ) : ℝ))) ^
+        (n - X.T.toDomSeq.sc y.1 - 1) := fun y ↦ by
+    have hy := X.yNorm_increment_le
+      (hat.exp_mul_sqrt_mul_le_c₁₂ (c := c) (min_le_left _ _) κ₁) hs hB' y
+    rw [hQ] at hy
+    refine hy.trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
+    have hKX : 20 * X.C₁₉ * X.T.toContSeq.c1 (1 / 2) (X.θ / 2) * Real.sqrt N = K := by
+      rw [hK, hat.bound, hat.rate, Summation.ContSeq.c1]
+      change 20 * W.C₁₉ * (2 ^ 21 * (X.T.L : ℝ) ^ 8 * _ * _) * _ = _
+      rw [hXL]
+    have hEB : Real.exp (112 * κ₁) * ‖B'‖ ≤ c := by
+      have h := mul_lt_mul_of_pos_left hB' (Real.exp_pos (112 * κ₁))
+      rw [mul_left_comm, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one] at h
+      exact h.le
+    calc 1 / 5 * (20 * X.C₁₉ * X.T.toContSeq.c1 (1 / 2) (X.θ / 2) * Real.exp (112 * κ₁) *
+          (Real.sqrt N * ‖B'‖))
+        = 1 / 5 * (K * (Real.exp (112 * κ₁) * ‖B'‖)) := by rw [← hKX]; ring
+      _ ≤ 1 / 5 * ((K + 1) * c) := by gcongr; linarith
+      _ = η₀ / 5 := by rw [hη₀]; ring
+  have h4 : 4 * (η₀ / 5) ≤ 1 / 512 := by
+    have h := mul_le_mul_of_nonneg_left (show c ≤ 1 / (8192 * (K + 1)) from min_le_right _ _)
+      (show (0 : ℝ) ≤ K + 1 by positivity)
+    have h' : (K + 1) * (1 / (8192 * (K + 1))) = 1 / 8192 := by field_simp
+    rw [hη₀]
+    linarith
+  -- the action of the weight, on the lattice of the chart
+  have hfield : (((S.spacing n)⁻¹ : ℝ) : ℂ) • X.field s B' = Form1.cast X.size_eq.symm
+      ((X.solution X.cells s B').val - (X.solution X.cells s 0).val) := by
+    rw [LocalisationChart.field, Form1.cast_smul, smul_smul, X.inv_spacing_mul_sp_eq_one hn hw hX,
+      one_smul]
+  have ha0 : S.spacing 0 = SequenceAverages.a0 X.T := by
+    rw [← X.sp_eq_spacing_of_eq_ofDomainSeq hn hw hX 0, Lattices.sp, pow_zero, one_mul]
+  rw [hfield, DirectAction.phiBox_cast, ha0]
+  refine (WalkFamilies.norm_phiBox_le_card_mul_of_regularField h2L hRM1 n
+    (X.T.sc_toDomSeq_le_of_Ω_succ_eq_empty X.Ω_succ) hreg X.β _ _ (fun x ↦ hζ _) hα hsm
+    (by positivity) h4 (Real.exp_pos _) hωL hΔ).trans ?_
+  -- the weight lives on the `#Y (L^{e+n})⁴` sites of the cubes of `Y`
+  have hcard : (#{x : Site (SequenceAverages.N0 X.T) | ζ (x.cast X.size_eq.symm) ≠ 0} : ℝ) ≤
+      #Y * ((L : ℝ) ^ (e + n)) ^ 4 := by
+    have h1 : #{x : Site (SequenceAverages.N0 X.T) | ζ (x.cast X.size_eq.symm) ≠ 0} ≤
+        #((S.grid (e + n) (by omega)).unionSites Y) :=
+      card_le_card_of_injOn (fun x ↦ x.cast X.size_eq.symm)
+        (fun x hx ↦ by
+          by_contra hY
+          exact (mem_filter.1 hx).2 (hζY _ hY))
+        (Site.cast_injective _).injOn
+    rw [CubeGrid.card_unionSites, Scales.grid_side, hSL] at h1
+    exact_mod_cast h1
+  rw [hXL]
+  push_cast
+  have hq : 252 * (Real.sqrt N * (max B₃ 0 * ε₁) + 10 * (1 / 512)) * (η₀ / 5) * (L : ℝ) ^ 12 ≤
+      252 * (11 / 512) * (η₀ / 5) * (L : ℝ) ^ 12 := by
+    gcongr
+    linarith
+  have hLn : (0 : ℝ) < (L : ℝ) ^ (4 * n) := by positivity
+  calc _ ≤ #Y * ((L : ℝ) ^ (e + n)) ^ 4 * (252 * (Real.sqrt N * (max B₃ 0 * ε₁) + 10 * (1 / 512)) *
+        (η₀ / 5) * (L : ℝ) ^ 12 / (L : ℝ) ^ (4 * n)) :=
+        mul_le_mul_of_nonneg_right hcard (by positivity)
+    _ = #Y * ((L : ℝ) ^ e) ^ 4 * (252 * (Real.sqrt N * (max B₃ 0 * ε₁) + 10 * (1 / 512)) *
+        (η₀ / 5) * (L : ℝ) ^ 12) := by
+      rw [show ((L : ℝ) ^ (e + n)) ^ 4 = ((L : ℝ) ^ e) ^ 4 * (L : ℝ) ^ (4 * n) by ring]
+      field_simp
+    _ = 252 * (Real.sqrt N * (max B₃ 0 * ε₁) + 10 * (1 / 512)) * (η₀ / 5) * (L : ℝ) ^ 12 *
+        ((L : ℝ) ^ e) ^ 4 * #Y := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hq (by positivity))
+      (by positivity)
 
 end DomainSeq
 

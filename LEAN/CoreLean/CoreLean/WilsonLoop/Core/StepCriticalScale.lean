@@ -40,6 +40,17 @@ namespace CoreLean.WilsonLoop
 open Lattices SeqDom RetainedUnit RetainedSmallField RetainedGauge RetainedVariational
   WalkLocal WalkFamilies
 
+/-- **A property of a transported configuration along an equality of the indices of the
+sizes**: for a family `f` of sizes, a property `P a'` of a configuration transported to the size
+`f a'` holds at `a = a'` for the configuration transported to the size `f a`.  A property of the
+background of a step on one description of a sequence (`DomainSeq.toSeqDom`) passes so to the
+sequence of a chart which is equal to it (`LocalisationChart.T`). -/
+theorem Config.prop_cast_of_eq {N : ℕ} {α : Sort*} {f : α → ℕ} (P : ∀ a, Config N (f a) → Prop)
+    {a a' : α} (h : a = a') {n : ℕ} (U : Config N n) (hs : n = f a) (hs' : n = f a')
+    (hP : P a' (U.cast hs')) : P a (U.cast hs) := by
+  subst h
+  exact hP
+
 /-- **The critical ball at the quadruple of a chart at a background** (Core `thm:critical`(iii),
 `lem:nearby-critical`): for a chart of the field with parameters at a background `U`
 (`LocalisationChart.AtBackground`), on any grid and with any selection of bonds, whose sequence has
@@ -182,12 +193,9 @@ theorem StepLocalisationChart.AtBackground.criticalBall
     rw [DomainSeq.reblock_mul_pow C.toScales hw]
     exact hρ
   -- the sequence of the chart is the old sequence with the block size of the walks
-  have key : ∀ (T : SeqDom) (e : C.size = SequenceAverages.N0 T), T = A.toSeqDom →
-      RegularField T hG (S.background.toConfig.cast e) a ∧
-        CriticalField T hG (S.background.toConfig.cast e) := by
-    rintro _ _ rfl
-    exact ⟨retained_regularField_mono hG _ _ ha hreg, hcrit⟩
-  obtain ⟨hreg', hcrit'⟩ := key D.T D.size_eq hT
+  obtain ⟨hreg', hcrit'⟩ := Config.prop_cast_of_eq
+    (fun T V ↦ RegularField T hG V a ∧ CriticalField T hG V) hT _ D.size_eq _
+    ⟨retained_regularField_mono hG _ _ ha hreg, hcrit⟩
   refine hd.toAtBackground.nonempty_criticalBall ball (D.L_eq.trans hL) ?_ ?_ ?_ hreg' hcrit'
   all_goals rw [hT]
   exacts [rfl, hsep, h10]
