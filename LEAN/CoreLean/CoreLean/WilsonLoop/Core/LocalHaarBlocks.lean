@@ -44,12 +44,15 @@ bonds.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.CoreTerm.isLocalOn_stepHaarBlock`: the blocks which a step builds from blocks
-  in local form are in local form.
+* `CoreLean.WilsonLoop.CoreTerm.isLocalOn_stepHaarBlock`,
+  `CoreLean.WilsonLoop.CoreTerm.isLocalOn_stepComponentHaarBlock`: the blocks which a step builds
+  from blocks in local form are in local form.
 * `CoreLean.WilsonLoop.CoreTerm.hasLocalComponentHaarBlocks_stepTermComponentForm`,
   `CoreLean.WilsonLoop.Density.hasLocalComponentHaarBlocks_stepOptComponentForm`: a step keeps
   the property.
 * `CoreLean.WilsonLoop.DensityTerm.ComponentForm.ROperationData.isLocalOn_rHaarBlock`,
+  `CoreLean.WilsonLoop.Density.isLocalOn_rCoreMeanHaarBlockOn`,
+  `CoreLean.WilsonLoop.Density.isLocalOn_rCoreMeanComponentHaarBlockOn`,
   `CoreLean.WilsonLoop.Density.hasLocalComponentHaarBlocks_rCoreMeanFormOn`: so does an operation.
 
 ## Implementation notes
@@ -62,7 +65,8 @@ bonds.
 
 ## References
 
-* Core, `lem:stage-coordinates`, `def:successive-sequences`, `def:density`(iv),
+* Core, `lem:stage-coordinates`, `def:sequence` (`eq:layers`), `def:regular-fields`,
+  `def:density`(iv),
   `def:step-operation`, the product form read in the proof of `lem:step-term`, `def:r-operation`,
   `thm:r-operation`(v).
 -/
@@ -85,10 +89,11 @@ namespace Label
 
 variable {n : ℕ} (ℓ : Label C n)
 
-/-- **The bonds of the layers of the label which meet a component** `X` (Core,
-`def:successive-sequences`, the determining set `𝐁`): the bonds of the scales `j ≤ n` with an end
-in `Ω_j`, none in `Ω_{j+1}`, and an end in `X`.  On these bonds the data of the label are not
-averages of the data of a lower scale. -/
+/-- **The bonds of the layers of the label which meet a component** `X` (Core, `def:sequence`, the
+layers `Γ_j` of `eq:layers` and the determining set `𝐁`; `def:regular-fields`, data on the bonds of
+the layers): the bonds of the scales `j ≤ n` with an end in `Ω_j`, none in `Ω_{j+1}`, and an end in
+`X`.  On these bonds the data of the label are not averages of the data of a lower scale (the remark
+at the plaquettes of the data, after `def:regular-fields`). -/
 def componentLayerBonds (X : Finset (C.pi n ℓ.ord_le).Idx) : Set C.toScales.Bond :=
   {b | ∃ h : b.1 ≤ n, b.2 ∈ ℓ.toDomainSeq.layerBonds b.1 (h.trans ℓ.ord_le) ∧
     b.2 ∈ C.bondsMeeting b.1 (h.trans ℓ.ord_le) ((C.pi n ℓ.ord_le).unionSites X)}
@@ -264,21 +269,23 @@ theorem isLocalOn_stepHaarBlock (hs : f.StateLocal) (hc : f.ComponentLocal)
       GField.glue_of_mem hdh, GField.glue_of_mem hdh]
     exact congrFun h₁ ⟨d, hdh⟩
 
+/-- **The block of a component which a step builds from blocks in local form is in local form**
+(`stepComponentHaarBlock`, `isLocalOn_stepHaarBlock`), for a form whose state is local. -/
+theorem isLocalOn_stepComponentHaarBlock (hs : f.StateLocal) (hc : f.ComponentLocal)
+    (b : ∀ Y, f.HaarBlock Y (t.label.componentHaarBonds Y.1) fun k ↦ k.1)
+    (hl : ∀ Y, (b Y).IsLocalOn (t.label.componentLayerBonds Y.1))
+    (X : (t.label.step (.ofCascade Ω R Λ) T.hLR).largeComponents) :
+    (t.stepComponentHaarBlock hΛ hT F hF w hw b X).IsLocalOn
+      ((t.label.step (.ofCascade Ω R Λ) T.hLR).componentLayerBonds X.1) :=
+  (t.isLocalOn_stepHaarBlock hΛ hT F hF w hw hs hc b _ hl X).comap _ _ _
+
 /-- **A step keeps the blocks of the components in local form** (Core, `def:step-operation`,
-`lem:stage-coordinates`): the block of a component of `Z_{n+1}` which a step builds from blocks in
-local form (`hasComponentHaarBlocks_stepTermComponentForm`) is in local form, for a form whose state
-is local. -/
+`lem:stage-coordinates`), for a form whose state is local (`isLocalOn_stepComponentHaarBlock`). -/
 theorem hasLocalComponentHaarBlocks_stepTermComponentForm (hs : f.StateLocal)
     (hc : f.ComponentLocal) (h : f.HasLocalComponentHaarBlocks) :
     (t.stepTermComponentForm c f T hΛ hT F hF w hw).HasLocalComponentHaarBlocks := fun X ↦ by
   choose B hB using h
-  choose e he using fun b : (t.label.step (.ofCascade Ω R Λ) T.hLR).componentHaarBonds X.1 ↦
-    t.exists_stepVarComponentHaarBond_eq c T Ω R Λ b.2
-  refine ⟨_, (t.isLocalOn_stepHaarBlock hΛ hT F hF w hw hs hc B
-    (fun _ k ↦ Label.fst_lt_of_mem_componentHaarBonds k.2) hB X).comap
-    (fun b ↦ ⟨⟨_, (he b).1⟩, (e b).2⟩) (fun b b' hbb' ↦ Subtype.ext ?_) fun b ↦ (he b).2⟩
-  rw [← (he b).2, ← (he b').2]
-  exact congrArg (fun k ↦ t.stepVarComponentHaarBond Ω R Λ ⟨k.1.1, k.2⟩) hbb'
+  exact ⟨_, t.isLocalOn_stepComponentHaarBlock hΛ hT F hF w hw hs hc B hB X⟩
 
 end CoreTerm
 
@@ -396,28 +403,44 @@ variable {P : ROperationParams} {F : ∀ i, (ϱ.term i).ComponentForm} {J : Set 
   {D : ∀ i : J, (F i).ROperationData P} {S : ϱ.ComponentSets} {hL : 28 ≤ C.L}
   {𝔫 : StageNumbers C G} {s : ℝ} {𝔱 : TransportRule G C.toScales}
 
-/-- **The operation keeps the blocks of the components in local form** (Core, `def:r-operation`,
-`thm:r-operation`(v), `lem:stage-coordinates`): the block of an untreated component is in local form
-(`ROperationData.isLocalOn_rHaarBlock`), and a treated component which stays a component of the new
-label has the empty block (`hasComponentHaarBlocks_rCoreMeanFormOn`). -/
-theorem hasLocalComponentHaarBlocks_rCoreMeanFormOn
-    (h : ∀ i : J, (F i).HasLocalComponentHaarBlocks) (p : (rCoreMeanOn D S hL 𝔫 s c 𝔱).Index) :
-    (rCoreMeanFormOn D S hL 𝔫 s c 𝔱 p).HasLocalComponentHaarBlocks := fun Y ↦ by
-  have hY := (Label.mem_largeComponents_rLabel (hLR := C.lt_L_mul_R_of_le_L hL n)).1 Y.2
-  by_cases hYt : Y.1 ∈ p.2.2.choice.treated
+/-- **The block of an untreated component of a term of `𝐑ϱ` is in local form on the layers** if
+its block in the term of `ϱ` is (`ROperationData.isLocalOn_rHaarBlock`); the weight of the
+orientations changes neither the fields nor the data. -/
+theorem isLocalOn_rCoreMeanHaarBlockOn {κ : Type} [Fintype κ] {bond : κ → C.toScales.Bond}
+    (p : (rCoreMeanOn D S hL 𝔫 s c 𝔱).Index)
+    {Y : ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).label.largeComponents}
+    (hY : Y.1 ∉ p.2.2.choice.treated)
+    {B : (F p.1).HaarBlock ⟨Y.1, (Label.mem_largeComponents_rLabel
+      (hLR := C.lt_L_mul_R_of_le_L hL n)).1 Y.2 |>.1⟩ κ bond}
+    (hb : ∀ k, (bond k).1 < n) (hB : B.IsLocalOn ((ϱ.term p.1).label.componentLayerBonds Y.1)) :
+    (rCoreMeanHaarBlockOn p hY B hb).IsLocalOn
+      (((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).label.componentLayerBonds Y.1) :=
+  ((D p.1).isLocalOn_rHaarBlock hL 𝔫 p.2.1.extend s c 𝔱 hY hb hB).mulIntegrand _ _
+
+/-- **The block of a component of a term of `𝐑ϱ` which the operation builds from blocks in local
+form is in local form** (`rCoreMeanComponentHaarBlockOn`): the block of an untreated component by
+`isLocalOn_rCoreMeanHaarBlockOn`, the empty block of a treated one trivially. -/
+theorem isLocalOn_rCoreMeanComponentHaarBlockOn (p : (rCoreMeanOn D S hL 𝔫 s c 𝔱).Index)
+    (b : ∀ Y, (F p.1).HaarBlock Y ((ϱ.term p.1).label.componentHaarBonds Y.1) fun k ↦ k.1)
+    (hb : ∀ Y, (b Y).IsLocalOn ((ϱ.term p.1).label.componentLayerBonds Y.1))
+    (Y : ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).label.largeComponents) :
+    (rCoreMeanComponentHaarBlockOn p b Y).IsLocalOn
+      (((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).label.componentLayerBonds Y.1) := by
+  unfold rCoreMeanComponentHaarBlockOn
+  split_ifs with hYt
   · have hW : ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).label.componentHaarBonds Y.1 = ∅ :=
       Label.componentHaarBonds_rLabel_of_mem_treated _ (C.lt_L_mul_R_of_le_L hL n) hYt
     have := Finset.isEmpty_coe_sort.2 hW
-    exact ⟨.empty, HaarBlock.isLocalOn_empty _⟩
-  · have hW : ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).label.componentHaarBonds Y.1 =
-        (ϱ.term p.1).label.componentHaarBonds Y.1 :=
-      Label.componentHaarBonds_rLabel_of_notMem_treated _ (C.lt_L_mul_R_of_le_L hL n) hY.1 hYt
-    obtain ⟨B, hB⟩ := h p.1 ⟨Y.1, hY.1⟩
-    have hb : ∀ k : (ϱ.term p.1).label.componentHaarBonds Y.1, k.1.1 < n :=
-      fun k ↦ Label.fst_lt_of_mem_componentHaarBonds k.2
-    exact ⟨_, (((D p.1).isLocalOn_rHaarBlock hL 𝔫 p.2.1.extend s c 𝔱 hYt hb hB).mulIntegrand
-      _ _).comap (fun k ↦ ⟨k.1, (Finset.ext_iff.1 hW k.1).1 k.2⟩)
-      (fun _ _ hk ↦ Subtype.ext (Subtype.mk.inj hk)) (bond' := fun k ↦ k.1) fun _ ↦ rfl⟩
+    exact HaarBlock.isLocalOn_empty _
+  · exact (isLocalOn_rCoreMeanHaarBlockOn p hYt _ (hb _)).comap _ _ _
+
+/-- **The operation keeps the blocks of the components in local form** (Core, `def:r-operation`,
+`thm:r-operation`(v), `lem:stage-coordinates`; `isLocalOn_rCoreMeanComponentHaarBlockOn`). -/
+theorem hasLocalComponentHaarBlocks_rCoreMeanFormOn
+    (h : ∀ i : J, (F i).HasLocalComponentHaarBlocks) (p : (rCoreMeanOn D S hL 𝔫 s c 𝔱).Index) :
+    (rCoreMeanFormOn D S hL 𝔫 s c 𝔱 p).HasLocalComponentHaarBlocks := fun Y ↦ by
+  choose B hB using h p.1
+  exact ⟨_, isLocalOn_rCoreMeanComponentHaarBlockOn p B hB Y⟩
 
 end Operation
 

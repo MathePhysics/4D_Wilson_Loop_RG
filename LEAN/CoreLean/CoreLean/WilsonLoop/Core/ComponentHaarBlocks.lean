@@ -20,6 +20,8 @@ integrate such data against the Haar measure (Core, `lem:stage-coordinates`(iii)
 
 * `DensityTerm.ComponentForm.HasComponentHaarBlocks`: every component has a block
   (`DensityTerm.ComponentForm.HaarBlock`) on its Haar distributed bonds.
+* `CoreTerm.stepComponentHaarBlock`, `Density.rCoreMeanComponentHaarBlockOn`: the blocks which a
+  step and an operation build from the blocks of the old term.
 
 ## Main statements
 
@@ -161,24 +163,58 @@ theorem exists_stepVarComponentHaarBond_eq
     exact ⟨⟨.inr (.inl ⟨b, hb'.1⟩), PUnit.unit⟩,
       (t.stepVarComponent_inr_inl_eq_iff c T Ω R Λ X.2).2 hb'.2, rfl⟩
 
+/-- **The Haar distributed variables of a component `X` of `Z_{n+1}` in a step are its Haar
+distributed bonds**, without repetition (`stepVarComponentHaarBond_mem_componentHaarBonds`,
+`injective_stepVarComponentHaarBond`, `exists_stepVarComponentHaarBond_eq`). -/
+def stepComponentHaarBondEquiv (X : (t.label.step (.ofCascade Ω R Λ) T.hLR).largeComponents) :
+    (Σ i : {i // t.stepVarComponent c T Ω R Λ i = X},
+        t.stepVarHaarIndex Ω R Λ (fun Y ↦ t.label.componentHaarBonds Y.1) i) ≃
+      (t.label.step (.ofCascade Ω R Λ) T.hLR).componentHaarBonds X.1 :=
+  .ofBijective (fun k ↦ ⟨t.stepVarComponentHaarBond Ω R Λ ⟨k.1.1, k.2⟩,
+      t.stepVarComponentHaarBond_mem_componentHaarBonds c T Ω R Λ k.1.2 k.2⟩) <| by
+    refine ⟨?_, fun b ↦ ?_⟩
+    · rintro ⟨⟨i, hi⟩, k⟩ ⟨⟨i', hi'⟩, k'⟩ h
+      obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.1
+        (t.injective_stepVarComponentHaarBond Ω R Λ (Subtype.mk.inj h))
+      obtain rfl := eq_of_heq h
+      rfl
+    · obtain ⟨k, hk, hb⟩ := t.exists_stepVarComponentHaarBond_eq c T Ω R Λ b.2
+      exact ⟨⟨⟨k.1, hk⟩, k.2⟩, Subtype.ext hb⟩
+
+@[simp]
+theorem coe_stepComponentHaarBondEquiv_apply
+    (X : (t.label.step (.ofCascade Ω R Λ) T.hLR).largeComponents)
+    (k : Σ i : {i // t.stepVarComponent c T Ω R Λ i = X},
+      t.stepVarHaarIndex Ω R Λ (fun Y ↦ t.label.componentHaarBonds Y.1) i) :
+    (t.stepComponentHaarBondEquiv c T Ω R Λ X k : C.toScales.Bond) =
+      t.stepVarComponentHaarBond Ω R Λ ⟨k.1.1, k.2⟩ :=
+  rfl
+
 variable {c T Ω R Λ}
 variable (hΛ : (Label.StepChoice.ofCascade Ω R Λ).newΛ ⊆ Λ)
   (hT : T.HasReferenceFamilies) (F : t.stepTermField c f T Ω R Λ → ℂ) (hF : Measurable F)
   (w : t.stepTermField c f T Ω R Λ → NNReal) (hw : Measurable w)
 
+/-- **The block of a component `X` of `Z_{n+1}` on its Haar distributed bonds** which a step builds
+(Core, `def:step-operation`; the product form read in the proof of `lem:step-term`) from blocks `b`
+of the components of `Z_n` on theirs: the block `stepHaarBlock` of the blocks of the components
+`Y ⊆ X` and of the Haar distributed field `V^{out}_n` on the bonds which meet `X`, indexed by the
+Haar distributed bonds of `X` (`stepComponentHaarBondEquiv`). -/
+def stepComponentHaarBlock
+    (b : ∀ Y, f.HaarBlock Y (t.label.componentHaarBonds Y.1) fun k ↦ k.1)
+    (X : (t.label.step (.ofCascade Ω R Λ) T.hLR).largeComponents) :
+    (t.stepTermComponentForm c f T hΛ hT F hF w hw).HaarBlock X
+      ((t.label.step (.ofCascade Ω R Λ) T.hLR).componentHaarBonds X.1) fun k ↦ k.1 :=
+  (t.stepHaarBlock hΛ hT F hF w hw b (fun _ k ↦ Label.fst_lt_of_mem_componentHaarBonds k.2)
+    X).comap (t.stepComponentHaarBondEquiv c T Ω R Λ X).symm
+    (t.stepComponentHaarBondEquiv c T Ω R Λ X).symm.injective
+    fun k ↦ congrArg Subtype.val ((t.stepComponentHaarBondEquiv c T Ω R Λ X).apply_symm_apply k)
+
 /-- **A step keeps the Haar distributed data of the components** (Core, `def:step-operation`; the
-product form read in the proof of `lem:step-term`): the block of a component `X` of `Z_{n+1}`
-(`stepHaarBlock`) has the blocks of the components `Y ⊆ X` of `Z_n` and the Haar distributed field
-`V^{out}_n` on the bonds which meet `X`, which are the Haar distributed bonds of `X`. -/
+product form read in the proof of `lem:step-term`): `stepComponentHaarBlock`. -/
 theorem hasComponentHaarBlocks_stepTermComponentForm (h : f.HasComponentHaarBlocks) :
-    (t.stepTermComponentForm c f T hΛ hT F hF w hw).HasComponentHaarBlocks := fun X ↦ by
-  choose e he using fun b : (t.label.step (.ofCascade Ω R Λ) T.hLR).componentHaarBonds X.1 ↦
-    t.exists_stepVarComponentHaarBond_eq c T Ω R Λ b.2
-  refine ⟨(t.stepHaarBlock hΛ hT F hF w hw (fun Y ↦ (h Y).some)
-    (fun _ k ↦ Label.fst_lt_of_mem_componentHaarBonds k.2) X).comap
-    (fun b ↦ ⟨⟨_, (he b).1⟩, (e b).2⟩) (fun b b' hbb' ↦ Subtype.ext ?_) fun b ↦ (he b).2⟩
-  rw [← (he b).2, ← (he b').2]
-  exact congrArg (fun k ↦ t.stepVarComponentHaarBond Ω R Λ ⟨k.1.1, k.2⟩) hbb'
+    (t.stepTermComponentForm c f T hΛ hT F hF w hw).HasComponentHaarBlocks := fun X ↦
+  ⟨t.stepComponentHaarBlock hΛ hT F hF w hw (fun Y ↦ (h Y).some) X⟩
 
 end CoreTerm
 
@@ -219,29 +255,38 @@ variable {P : ROperationParams} {F : ∀ i, (ϱ.term i).ComponentForm} {J : Set 
   {D : ∀ i : J, (F i).ROperationData P} {S : ϱ.ComponentSets} {hL : 28 ≤ C.L}
   {𝔫 : StageNumbers C G} {s : ℝ} {c : DensityConstants C G} {𝔱 : TransportRule G C.toScales}
 
-/-- **The operation keeps the Haar distributed data of the components** (Core, `def:r-operation`,
-`thm:r-operation`(v)): an untreated component keeps its measure, its data below the scale `n` and
-its Haar distributed bonds (`Density.rCoreMeanHaarBlockOn`,
-`Label.componentHaarBonds_rLabel_of_notMem_treated`), and a treated component which stays a
-component of the new label, one of the second class, has no Haar distributed bonds
-(`Label.componentHaarBonds_rLabel_of_mem_treated`). -/
-theorem hasComponentHaarBlocks_rCoreMeanFormOn (h : ∀ i : J, (F i).HasComponentHaarBlocks)
-    (p : (rCoreMeanOn D S hL 𝔫 s c 𝔱).Index) :
-    (rCoreMeanFormOn D S hL 𝔫 s c 𝔱 p).HasComponentHaarBlocks := fun Y ↦ by
-  have hY := (Label.mem_largeComponents_rLabel (hLR := C.lt_L_mul_R_of_le_L hL n)).1 Y.2
-  by_cases hYt : Y.1 ∈ p.2.2.choice.treated
-  · have hW : ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).label.componentHaarBonds Y.1 = ∅ :=
+/-- **The block of a component of a term of `𝐑ϱ` on its Haar distributed bonds** (Core,
+`def:r-operation`, `thm:r-operation`(v)), from blocks `b` of the components of the term of `ϱ` on
+theirs.  An untreated component keeps its measure, its data below the scale `n` and its Haar
+distributed bonds (`Density.rCoreMeanHaarBlockOn`,
+`Label.componentHaarBonds_rLabel_of_notMem_treated`); a treated component which stays a component
+of the new label, one of the second class, has no Haar distributed bonds
+(`Label.componentHaarBonds_rLabel_of_mem_treated`), and the empty block. -/
+def rCoreMeanComponentHaarBlockOn (p : (rCoreMeanOn D S hL 𝔫 s c 𝔱).Index)
+    (b : ∀ Y, (F p.1).HaarBlock Y ((ϱ.term p.1).label.componentHaarBonds Y.1) fun k ↦ k.1)
+    (Y : ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).label.largeComponents) :
+    (rCoreMeanFormOn D S hL 𝔫 s c 𝔱 p).HaarBlock Y
+      (((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).label.componentHaarBonds Y.1) fun k ↦ k.1 :=
+  if hYt : Y.1 ∈ p.2.2.choice.treated then
+    have hW : ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).label.componentHaarBonds Y.1 = ∅ :=
       Label.componentHaarBonds_rLabel_of_mem_treated _ (C.lt_L_mul_R_of_le_L hL n) hYt
     have := Finset.isEmpty_coe_sort.2 hW
-    exact ⟨.empty⟩
-  · have hW : ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).label.componentHaarBonds Y.1 =
+    .empty
+  else
+    have hW : ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).label.componentHaarBonds Y.1 =
         (ϱ.term p.1).label.componentHaarBonds Y.1 :=
-      Label.componentHaarBonds_rLabel_of_notMem_treated _ (C.lt_L_mul_R_of_le_L hL n) hY.1 hYt
-    have B := rCoreMeanHaarBlockOn p hYt (h p.1 ⟨Y.1, hY.1⟩).some
-      fun k ↦ Label.fst_lt_of_mem_componentHaarBonds k.2
-    have B' := B.comap (fun k ↦ ⟨k.1, (Finset.ext_iff.1 hW k.1).1 k.2⟩)
+      Label.componentHaarBonds_rLabel_of_notMem_treated _ (C.lt_L_mul_R_of_le_L hL n)
+        ((Label.mem_largeComponents_rLabel (hLR := C.lt_L_mul_R_of_le_L hL n)).1 Y.2).1 hYt
+    (rCoreMeanHaarBlockOn p hYt (b _) fun k ↦ Label.fst_lt_of_mem_componentHaarBonds k.2).comap
+      (fun k ↦ ⟨k.1, (Finset.ext_iff.1 hW k.1).1 k.2⟩)
       (fun _ _ hk ↦ Subtype.ext (Subtype.mk.inj hk)) (bond' := fun k ↦ k.1) fun _ ↦ rfl
-    exact ⟨B'⟩
+
+/-- **The operation keeps the Haar distributed data of the components** (Core, `def:r-operation`,
+`thm:r-operation`(v)): `rCoreMeanComponentHaarBlockOn`. -/
+theorem hasComponentHaarBlocks_rCoreMeanFormOn (h : ∀ i : J, (F i).HasComponentHaarBlocks)
+    (p : (rCoreMeanOn D S hL 𝔫 s c 𝔱).Index) :
+    (rCoreMeanFormOn D S hL 𝔫 s c 𝔱 p).HasComponentHaarBlocks := fun Y ↦
+  ⟨rCoreMeanComponentHaarBlockOn p (fun Y ↦ (h p.1 Y).some) Y⟩
 
 end Operation
 
