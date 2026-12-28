@@ -3170,6 +3170,7 @@ public import CoreLean.WilsonLoop.Core.TreatedLabelLocality
 public import CoreLean.WilsonLoop.Core.TreatedMeasure
 public import CoreLean.WilsonLoop.Core.TreatedMeasureLocality
 public import CoreLean.WilsonLoop.Core.TreatedMeasureMass
+public import CoreLean.WilsonLoop.Core.TreatedMeasureMassBound
 public import CoreLean.WilsonLoop.Core.TreeLoops
 public import CoreLean.WilsonLoop.Core.TreeLoopsTorus
 public import CoreLean.WilsonLoop.Core.TrivialActionFamily

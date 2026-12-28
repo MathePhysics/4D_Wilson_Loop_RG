@@ -121,10 +121,11 @@ theorem componentAttachments : True := by
   have _ := @Label.IsSmallOld.treatedVariablesEquiv_apply
   have _ := @Label.OldRegionFields.sameFields_ofComponentForm
   -- prop:lumped-real, lem:component-cost: the mass `m_X` of the variables of the box, of the stages
-  -- and of the steps, and the integral of the lumped term from its bound at the real fields
+  -- and of the steps, the integral of the lumped term from its bound at the real fields, and the
+  -- bound of `m_X` at small couplings
   have _ := @Label.IsSmallOld.outerNormSq_eq_sum_ntr
-  have _ := @Label.IsSmallOld.treatedMass_le
   have _ := @Label.IsSmallOld.lintegral_exp_re_treatedMeasure_le
+  have _ := @Label.IsSmallOld.exists_eventually_treatedMass_le
   have _ := @Label.ExtendsIn.symm
   have _ := @Label.regionsOfCubes_top
   -- lem:local-density-seeds: the admissible families of small and old components over a term of a
