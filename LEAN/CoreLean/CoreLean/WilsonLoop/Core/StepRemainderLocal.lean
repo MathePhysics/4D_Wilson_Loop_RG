@@ -256,9 +256,13 @@ theorem exists_sum_eq_neg_action_expMul [ConnectedSpace G.carrier] (hG : G.LieIn
         hT.isLocalisedFamily.localisedTerm_congr hr₁ (hres_ball Y hA₁) hA₁
           fun k hk s hs ↦ hT.apply_congr k Y hk _ (hres_ball Y hA₁) _ hA₁
             (fun b hb ↦ restrictBonds_apply_of_mem hb _) s hs)]
-    rw [Cubes.domains, show (∑ Y with Cubes.IsConn Y, ParamExp.localisedTerm (wallGraph _) Yc f Y
-      fun b ↦ LieSpace.toLieC hG (A b)) = _ from
-        hT.isLocalisedFamily.sum_localisedTerm_connected hr₁ hT.isConn hA₁]
+    -- the classical decidability of `Cubes.domains` against any instance of the lemma
+    rw [show (∑ Y ∈ Cubes.domains (S.grid (e + n) (by omega)).num,
+        ParamExp.localisedTerm (wallGraph _) Yc f Y fun b ↦ LieSpace.toLieC hG (A b)) =
+        ∑ k, f k (fun b ↦ LieSpace.toLieC hG (A b)) 1 by
+      rw [Cubes.domains]
+      convert hT.isLocalisedFamily.sum_localisedTerm_connected hr₁ hT.isConn hA₁
+      exact Iff.rfl]
     simp only [hT.apply_one A (hA.trans_le hρ₁)]
     rw [DirectAction.phiBox_sum univ ζ hT.sum_weight]
     congr 1

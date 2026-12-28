@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CriticalBall
 public import CoreLean.WilsonLoop.Core.LayerDecay
 public import CoreLean.WilsonLoop.Core.LocalisationGrid
 public import CoreLean.WilsonLoop.Core.LocalisationFamilies
@@ -156,12 +157,14 @@ end StepSetting
 variable [CompactSpace G.carrier] in
 /-- **The chart of the field with parameters in the setting of a step, with its numbers** (Core
 `def:block-size`, `lem:background-admissible`, `eq:background-admissible`,
-`prop:parameter-field`(i)): for a connected `G` and an odd `L ≥ 28` there are constants `W` of the
-walks which supply the families, and for each `κ₁` a block size `M_*(κ₁) ≥ L` (the larger of `L` and
-the `M_*(κ₁)` of `def:block-size` for the data of `W` with `M_c = 1`, so `M ≥ L²` in place of `M ≥
-L²M_c`), with the following property.  For every `B₃`, every `κ₁ ≥ 1` and every block size `M = L^e
-≥ M_*(κ₁)` there is `ε₀ > 0` such that in the setting of a step of the order `n < k`, for any
-logarithm radius `r_G` and numbers `a^v_0, a^v_1`, with `M_c = M_*(κ₁)` and `ε₁ ≤ ε₀`, for every
+`prop:parameter-field`(i), `thm:critical`(iii)): for a connected `G` and an odd `L ≥ 28` there are
+constants `W` of the walks which supply the families and whose block exponent carries a uniform
+family of critical balls (`HasCriticalBalls`, `exists_criticalBall`), and for each `κ₁` a block
+size `M_*(κ₁) ≥ L` (the larger of `L` and the `M_*(κ₁)` of `def:block-size` for the data of `W`
+with `M_c = 1`, so `M ≥ L²` in place of `M ≥ L²M_c`), with the following property.  For every
+`B₃`, every `κ₁ ≥ 1` and every block size `M = L^e ≥ M_*(κ₁)` there is `ε₀ > 0` such that in the
+setting of a step of the order `n < k`, for any logarithm radius `r_G` and numbers `a^v_0, a^v_1`,
+with `M_c = M_*(κ₁)` and `ε₁ ≤ ε₀`, for every
 transport rule `𝔱` and every selection `E` of bonds of `T^{(n)}`, the chart of
 `Supplies.exists_localisationChart` exists at the background `U_{n+1}` of the step.  The radius of
 the second entry is `γ = min(γ₀, c₁₂ e^{-112κ₁})`, and `ε₀` makes `max(B₃, 0) ε₁` at most the
@@ -169,7 +172,8 @@ threshold `c` of `lem:background-admissible` and `L³ max(B₃, 0) ε₁ < γ`
 (`eq:background-admissible`). -/
 theorem LocalisationWalkConstants.exists_supplies_and_localisationChart [ConnectedSpace G.carrier]
     (hG : G.LieInput) (hL : 28 ≤ L) (hodd : Odd L) :
-    ∃ W : LocalisationWalkConstants L, W.Supplies hG ∧ ∃ Mstar : ℝ → ℕ, (∀ κ₁, L ≤ Mstar κ₁) ∧
+    ∃ W : LocalisationWalkConstants L, W.Supplies hG ∧ (∃ ρ, HasCriticalBalls hG L W.w ρ) ∧
+      ∃ Mstar : ℝ → ℕ, (∀ κ₁, L ≤ Mstar κ₁) ∧
       ∀ (B₃ κ₁ : ℝ), 1 ≤ κ₁ → ∀ e : ℕ, Mstar κ₁ ≤ L ^ e → ∃ ε₀ > (0 : ℝ),
       ∀ {r : ℝ} (hr : G.IsLogRadius r) {S : Scales}, S.L = L → ∀ {he : e ≤ S.mT} {R : ℕ}
         [NeZero R] {D : DomainSeq S e he R} {a₀v a₁v : ℝ} {n : ℕ} (hn : n < S.k) {V : Data G S}
@@ -178,15 +182,18 @@ theorem LocalisationWalkConstants.exists_supplies_and_localisationChart [Connect
         ∃ (hw : W.w ≤ e) (X : LocalisationChart S e hn.le (S.grid (e + n) (by omega)) hG κ₁ E),
           X.toStepLocalisationGrid = StepLocalisationGrid.ofDomainSeq D hn.le hw (by omega) ∧
           X.AtBackground W (D.stepBackground hr hG 𝔱 a₀v a₁v V) := by
-  -- the constants of the walks, with the walk exponent above the two cutoffs
+  -- the constants of the walks, with the walk exponent above the two cutoffs and carrying a
+  -- uniform family of critical balls (`thm:critical`(iii))
   obtain ⟨l, hl⟩ := hodd
   let R₀ := Lattices.SeqDom.torus L ⟨l, hl⟩ (by omega)
   obtain ⟨w₁, ha⟩ := exists_admitsBackground hG R₀ hL
   obtain ⟨m, hm⟩ := exists_localisationWalkConstants_supplies hG R₀ hL
-  obtain ⟨W, hWw, hf⟩ := hm (max m w₁) (le_max_left _ _)
-  obtain ⟨c, hc, hadm⟩ := ha W (hWw ▸ le_max_right _ _)
+  obtain ⟨w, ρ, hw, hballs⟩ := exists_criticalBall hG L (max m w₁)
+  obtain ⟨W, hWw, hf⟩ := hm w ((le_max_left _ _).trans hw)
+  obtain ⟨c, hc, hadm⟩ := ha W (hWw ▸ (le_max_right _ _).trans hw)
   -- the block size above `L` and the `M_*(κ₁)` of `def:block-size` for the data of `W`
-  refine ⟨W, hf, fun κ ↦ max L ((W.data 0).Mstar κ), fun κ ↦ le_max_left _ _, ?_⟩
+  refine ⟨W, hf, ⟨ρ, hWw ▸ hballs⟩, fun κ ↦ max L ((W.data 0).Mstar κ), fun κ ↦ le_max_left _ _,
+    ?_⟩
   intro B₃ κ₁ hκ₁ e he
   -- the radius `γ` of the second entry and the bound `ε₀`
   set γ := min W.γ₀ (W.c₁₂ * Real.exp (-(112 * κ₁))) with hγ
