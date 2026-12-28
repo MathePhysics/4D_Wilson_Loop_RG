@@ -605,6 +605,7 @@ public import CoreLean.WilsonLoop.Core.ConstructionPairKinds
 public import CoreLean.WilsonLoop.Core.ConstructionPairRestrict
 public import CoreLean.WilsonLoop.Core.ConstructionPairs
 public import CoreLean.WilsonLoop.Core.ConstructionROperation
+public import CoreLean.WilsonLoop.Core.ConstructionRealPoint
 public import CoreLean.WilsonLoop.Core.ContractedLayers
 public import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 public import CoreLean.WilsonLoop.Core.CoordinateSetting
