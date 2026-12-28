@@ -164,8 +164,9 @@ theorem exists_stepVarComponentHaarBond_eq
       (t.stepVarComponent_inr_inl_eq_iff c T Ω R Λ X.2).2 hb'.2, rfl⟩
 
 /-- **The Haar distributed variables of a component `X` of `Z_{n+1}` in a step are its Haar
-distributed bonds**, without repetition (`stepVarComponentHaarBond_mem_componentHaarBonds`,
-`injective_stepVarComponentHaarBond`, `exists_stepVarComponentHaarBond_eq`). -/
+distributed bonds** (Core, `def:step-operation`), without repetition
+(`stepVarComponentHaarBond_mem_componentHaarBonds`, `injective_stepVarComponentHaarBond`,
+`exists_stepVarComponentHaarBond_eq`). -/
 def stepComponentHaarBondEquiv (X : (t.label.step (.ofCascade Ω R Λ) T.hLR).largeComponents) :
     (Σ i : {i // t.stepVarComponent c T Ω R Λ i = X},
         t.stepVarHaarIndex Ω R Λ (fun Y ↦ t.label.componentHaarBonds Y.1) i) ≃

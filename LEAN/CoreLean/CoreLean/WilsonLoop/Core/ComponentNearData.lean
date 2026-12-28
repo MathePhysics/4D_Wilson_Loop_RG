@@ -44,6 +44,8 @@ data `V₀` of the composite of the stages, as a function of its parameters.
   `R` do not read the coordinates of a block.
 * `CoreLean.WilsonLoop.DensityTerm.ComponentForm.HaarBlock.localData`: the data at a Haar field
   near `X`, a rest of the block, and fixed values of its coordinates.
+* `CoreLean.WilsonLoop.DensityTerm.ComponentForm.HaarBlock.localParam`: the Haar field near `X`
+  and the rest of a block at a field of the term, the parameters of the local data.
 
 ## Main statements
 
@@ -295,6 +297,30 @@ theorem measurable_localData (B : f.HaarBlock X κ bond) (x₀ : t.Field) (c₀ 
   (f.measurable_nearData P X x₀).comp <| measurable_fst.prodMk <|
     B.factor.equiv.symm.measurable.comp (measurable_const.prodMk measurable_snd)
 
+variable (P) in
+/-- **The parameters of the local data of a block** at a field `x` of the term (Core,
+`lem:stage-coordinates`, `thm:r-operation`(v): the fields which the stages do not integrate): the
+Haar field near `X` and the rest of the block (`localData`). -/
+def localParam (B : f.HaarBlock X κ bond) (x : t.Field) :
+    (t.label.nearHaarBonds P X → G.carrier) × B.factor.Rest :=
+  ((f.nearFields P X x).1, (B.factor.equiv ((f.split x).2 X)).2)
+
+variable (P) in
+/-- **The parameters of the local data are a measurable function of the field.** -/
+@[fun_prop]
+theorem measurable_localParam (B : f.HaarBlock X κ bond) : Measurable (B.localParam P) :=
+  (measurable_fst.comp (f.measurable_nearFields P X)).prodMk <| measurable_snd.comp <|
+    B.factor.equiv.measurable.comp <| (measurable_pi_apply X).comp <|
+      measurable_snd.comp f.split.measurable
+
+/-- **The parameters of the local data do not read the coordinates of the block**: two fields with
+the same Haar field and the same rest of the block have the same parameters. -/
+theorem localParam_congr (B : f.HaarBlock X κ bond) {x y : t.Field}
+    (h₁ : (f.split x).1 = (f.split y).1)
+    (h₂ : (B.factor.equiv ((f.split x).2 X)).2 = (B.factor.equiv ((f.split y).2 X)).2) :
+    B.localParam P x = B.localParam P y := by
+  simp only [localParam, nearFields, h₁, h₂]
+
 /-- **On the bonds of the block the local data are the values `c₀`.** -/
 theorem localData_toBond (B : f.HaarBlock X κ bond) (x₀ : t.Field) (c₀ : κ → G.carrier)
     (p : (t.label.nearHaarBonds P X → G.carrier) × B.factor.Rest) (k : κ) :
@@ -309,8 +335,7 @@ block the data are its coordinates (`HaarBlock.data_eq`). -/
 theorem IsLocalOn.data_eqOn_localData (hs : f.StateLocal) (hc : f.ComponentLocal)
     (hX : t.label.IsSmallOld P.toOperationParams X) (h : B.IsLocalOn R)
     (hR : R ⊆ t.label.dataBonds X) (x₀ : t.Field) (c₀ : κ → G.carrier) (x : t.Field) :
-    Set.EqOn (t.data x).toBond
-      (B.localData P x₀ c₀ ((f.nearFields P X x).1, (B.factor.equiv ((f.split x).2 X)).2)).toBond
+    Set.EqOn (t.data x).toBond (B.localData P x₀ c₀ (B.localParam P x)).toBond
       (R \ Set.range bond) := by
   refine ((data_eqOn_nearData hs hc hX x₀ x).mono (Set.sdiff_subset.trans hR)).trans ?_
   refine h _ _ (split_ofNearFields_fst_congr x₀ rfl) (fun Y hY ↦ ?_) ?_

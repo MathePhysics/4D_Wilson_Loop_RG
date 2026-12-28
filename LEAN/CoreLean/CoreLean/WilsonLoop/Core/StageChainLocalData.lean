@@ -10,8 +10,10 @@ The stages `j = h, …, n - 1` of the operation `𝐑` on a small and old compon
 `Continuum Limit Drafts/BALABAN_CORE.tex`, `lem:stage-coordinates`) form a chain of changes of
 variables (`Label.IsSmallOld.stageChain`) which reads the fixed fields from data `V₀` overwritten by
 the variables which each stage keeps.  The stage `h + m` reads `V₀` itself only on the bonds which
-it reads (`stageReadBonds`) and which no kept variable overwrites (`stageDataReadBonds`): the
-fields "of the term other than `V^{(m)}_j` on `𝖻(D_j)`" of the Core.
+it reads (`stageReadBonds`) and which no kept variable overwrites (`stageDataReadBonds`).  Of the
+fields which the Core fixes at a stage ("the fields of the term other than `V^{(m)}_j` on
+`𝖻(D_j)`"), these are the ones which the stage reads and which are not variables of the chain; the
+others are the kept variables.
 
 These bonds are bonds of the layers of the label which meet `X`, in `𝖣_X`, and not bonds of the data
 of the stages (`stageDataReadBonds_subset`): an average of an earlier stage which the stage reads is
@@ -26,8 +28,6 @@ parameters of the change of variables.
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.stageDataReadBonds`: the bonds at which the stage `h + m`
   reads the data `V₀` of the chain.
-* `CoreLean.WilsonLoop.DensityTerm.ComponentForm.HaarBlock.localParam`: the Haar field near `X` and
-  the rest of a block, the parameters of the local data.
 
 ## Main statements
 
@@ -35,7 +35,6 @@ parameters of the change of variables.
   `stageChain_congr`: the stages read `V₀` on `stageDataReadBonds` only.
 * `Label.IsSmallOld.stageDataReadBonds_subset`: these bonds are bonds of the layers of the label
   which meet `X`, in `𝖣_X`, off the bonds of the data of the stages.
-* `HaarBlock.localParam_congr`: the parameters do not read the coordinates of the block.
 * `HaarBlock.IsLocalOn.stageChain_data_eq`, `stageStepSet_data_eq`, `stageStepWeight_data_eq`: the
   chain at the data of the label is the chain at the local data of its parameters.
 
@@ -57,24 +56,6 @@ namespace WilsonLoop
 
 variable {N : ℕ}
 
-/-! ### Data overwritten by variables -/
-
-namespace Data
-
-variable {G : GaugeGroup N} {hG : G.LieInput} {S : Scales}
-
-/-- **Overwriting carries agreement off the overwritten bonds to agreement.** -/
-theorem eqOn_overwrite {V₀ V₀' : Data G S} {A : Finset (S.Bond ⊕ S.Bond)} {B : Set S.Bond}
-    (h : Set.EqOn V₀.toBond V₀'.toBond (B \ {b | .inl b ∈ A}))
-    (x : (i : A) → FieldOrCoord G hG S.Bond i.1) :
-    Set.EqOn (V₀.overwrite A x).toBond (V₀'.overwrite A x).toBond B := fun b hb ↦ by
-  by_cases hA : .inl b ∈ A
-  · rw [toBond_overwrite_of_mem _ _ hA, toBond_overwrite_of_mem _ _ hA]
-  · rw [toBond_overwrite_of_notMem _ _ hA, toBond_overwrite_of_notMem _ _ hA]
-    exact h ⟨hb, hA⟩
-
-end Data
-
 namespace Label.IsSmallOld
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N} [CompactSpace G.carrier]
@@ -83,10 +64,11 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N} [Compac
 
 /-! ### The bonds at which a stage reads the data of the chain -/
 
-/-- **The bonds at which the stage `h + m` reads the data `V₀` of the chain** (Core,
-`lem:stage-coordinates`, "the fields of the term other than `V^{(m)}_j` on `𝖻(D_j)`"): the bonds
+/-- **The bonds at which the stage `h + m` reads the data `V₀` of the chain itself**: the bonds
 which it reads (`stageReadBonds`) and which no variable that it keeps overwrites
-(`stageKeptIndex`). -/
+(`stageKeptIndex`).  Of the fields which the Core fixes at the stage (`lem:stage-coordinates`, "the
+fields of the term other than `V^{(m)}_j` on `𝖻(D_j)`"), these are the ones which the stage reads
+and which are not variables of the chain; the others are the kept variables. -/
 def stageDataReadBonds (m : ℕ) (hm : P.oldOrder n + m < n) : Set C.toScales.Bond :=
   hX.stageReadBonds hL m hm \
     {b | .inl b ∈ ℓ.stageKeptIndex P.toOperationParams X (P.oldOrder n + m) hm}
@@ -99,20 +81,22 @@ theorem stageStepDomain_congr (hm : P.oldOrder n + m < n)
     hX.stageStepDomain hL 𝔫 hm V₀ = hX.stageStepDomain hL 𝔫 hm V₀' := by
   ext q
   simp only [stageStepDomain, Set.mem_ofPred_eq,
-    hX.dependsOnBonds_stageCoordinateDomain hL 𝔫 (Data.eqOn_overwrite h q.1)]
+    hX.dependsOnBonds_stageCoordinateDomain hL 𝔫 (Data.eqOn_toBond_overwrite h q.1)]
 
 /-- **The map of a stage reads `V₀` on `stageDataReadBonds` only.** -/
 theorem stageStepMap_congr (hm : P.oldOrder n + m < n)
     (h : Set.EqOn V₀.toBond V₀'.toBond (hX.stageDataReadBonds hL m hm)) :
     hX.stageStepMap hL 𝔫 hm V₀ = hX.stageStepMap hL 𝔫 hm V₀' := by
-  simp only [stageStepMap, hX.dependsOnBonds_stageMap hL 𝔫 (Data.eqOn_overwrite h _)]
+  simp only [stageStepMap,
+    hX.dependsOnBonds_stageMap hL 𝔫 (Data.eqOn_toBond_overwrite h _)]
   rw [stageStepDomain_congr 𝔫 hm h]
 
 /-- **The density of a stage reads `V₀` on `stageDataReadBonds` only.** -/
 theorem stageStepDensity_congr (hm : P.oldOrder n + m < n)
     (h : Set.EqOn V₀.toBond V₀'.toBond (hX.stageDataReadBonds hL m hm)) :
     hX.stageStepDensity hL 𝔫 hm V₀ = hX.stageStepDensity hL 𝔫 hm V₀' := by
-  simp only [stageStepDensity, hX.dependsOnBonds_stageDensity hL 𝔫 (Data.eqOn_overwrite h _)]
+  simp only [stageStepDensity,
+    hX.dependsOnBonds_stageDensity hL 𝔫 (Data.eqOn_toBond_overwrite h _)]
   rw [stageStepDomain_congr 𝔫 hm h]
 
 /-- **A stage on the variables of the chain reads `V₀` on `stageDataReadBonds` only.** -/
@@ -221,29 +205,6 @@ namespace DensityTerm.ComponentForm.HaarBlock
 variable {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
   {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationParams} {X : t.label.largeComponents}
   {κ : Type} [Fintype κ] {bond : κ → C.toScales.Bond}
-
-variable (P) in
-/-- **The parameters of the local data of a block** at a field `x` of the term: the Haar field near
-`X` and the rest of the block (`localData`). -/
-def localParam (B : f.HaarBlock X κ bond) (x : t.Field) :
-    (t.label.nearHaarBonds P X → G.carrier) × B.factor.Rest :=
-  ((f.nearFields P X x).1, (B.factor.equiv ((f.split x).2 X)).2)
-
-variable (P) in
-/-- **The parameters of the local data are a measurable function of the field.** -/
-@[fun_prop]
-theorem measurable_localParam (B : f.HaarBlock X κ bond) : Measurable (B.localParam P) :=
-  (measurable_fst.comp (f.measurable_nearFields P X)).prodMk <| measurable_snd.comp <|
-    B.factor.equiv.measurable.comp <| (measurable_pi_apply X).comp <|
-      measurable_snd.comp f.split.measurable
-
-/-- **The parameters of the local data do not read the coordinates of the block**: two fields with
-the same Haar field and the same rest of the block have the same parameters. -/
-theorem localParam_congr (B : f.HaarBlock X κ bond) {x y : t.Field}
-    (h₁ : (f.split x).1 = (f.split y).1)
-    (h₂ : (B.factor.equiv ((f.split x).2 X)).2 = (B.factor.equiv ((f.split y).2 X)).2) :
-    B.localParam P x = B.localParam P y := by
-  simp only [localParam, nearFields, h₁, h₂]
 
 variable {B : f.HaarBlock X (t.label.stageHaarIndex P.toOperationParams X)
     (t.label.stageHaarBond P.toOperationParams X)}

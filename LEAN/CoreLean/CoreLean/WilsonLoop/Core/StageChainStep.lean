@@ -134,6 +134,16 @@ theorem toBond_overwrite_of_notMem (V₀ : Data G S) {A : Finset (S.Bond ⊕ S.B
     (V₀.overwrite A x).toBond b = V₀.toBond b :=
   dite_eq_right h
 
+/-- **Overwriting carries agreement off the overwritten bonds to agreement.** -/
+theorem eqOn_toBond_overwrite {V₀ V₀' : Data G S} {A : Finset (S.Bond ⊕ S.Bond)} {B : Set S.Bond}
+    (h : Set.EqOn V₀.toBond V₀'.toBond (B \ {b | .inl b ∈ A}))
+    (x : (i : A) → FieldOrCoord G hG S.Bond i.1) :
+    Set.EqOn (V₀.overwrite A x).toBond (V₀'.overwrite A x).toBond B := fun b hb ↦ by
+  by_cases hA : .inl b ∈ A
+  · rw [toBond_overwrite_of_mem _ _ hA, toBond_overwrite_of_mem _ _ hA]
+  · rw [toBond_overwrite_of_notMem _ _ hA, toBond_overwrite_of_notMem _ _ hA]
+    exact h ⟨hb, hA⟩
+
 /-- **Data overwritten by variables are Borel in the variables.** -/
 theorem measurable_overwrite (V₀ : Data G S) (A : Finset (S.Bond ⊕ S.Bond)) :
     Measurable (V₀.overwrite (hG := hG) A) := by
