@@ -112,9 +112,9 @@ theorem exists_unitary_apply_ne_one {E : Type*} [Group E] [TopologicalSpace E]
   obtain ⟨P, hP, hxP⟩ :=
     (isIntertwiningMap_kernelOperator μ k hk).exists_finiteDimensional_subrepresentation hu hu
       (isCompactOperator_kernelOperator μ k) (exists_rightRegularL2_kernelOperator_ne μ k hne)
-  obtain ⟨τ, hτ⟩ := (hu.subrepresentation P).exists_unitary_eq_one_iff
-    ((isContinuous_rightRegularL2 μ).subrepresentation P)
-  exact ⟨_, τ, mt (hτ x).mp hxP⟩
+  have hc := (isContinuous_rightRegularL2 μ).subrepresentation P
+  exact ⟨_, (hu.subrepresentation P).toUnitaryGroup hc, fun h ↦ hxP
+    (((hu.subrepresentation P).toUnitaryGroup_eq_one_iff hc x).mp h)⟩
 
 end ContinuousMonoidHom
 

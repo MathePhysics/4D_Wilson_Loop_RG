@@ -104,7 +104,7 @@ theorem HasRealPoint.exists_averageBound (hr : G.IsLogRadius r) (hG : G.LieInput
       {o κ Ω} {n : ℕ} (hn : n ≤ C.k) {X : Finset (Site C.size)} {q p : PairOn N X} {U 𝔄}
       {T : Finset (Fin 4 × Site (C.cellNum n))},
       HasRealPoint P D R 𝓡 o κ Ω n X q U 𝔄 p → 𝓡.Conditions P D R →
-      R.IsValidForBaseCurrent P.β C.L → RadiusGrowth R.ρ₁ →
+      R.IsValidForBaseCurrent P.β C.L C.k → RadiusGrowth R.ρ₁ →
       R.ρ₀ n ≤ c → R.ρ₁ n ≤ c → C₃ * R.ρ₁ n ≤ 1 / 8 →
       (∀ b ∈ T, C.bondCells hn b ⊆ layerOf Ω n X n) →
       ∃ B : T → Mat, ‖B‖ ≤ 3 * C₃ * R.ρ₁ n ∧ ∀ b : T,

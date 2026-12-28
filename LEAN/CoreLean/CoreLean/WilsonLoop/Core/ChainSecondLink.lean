@@ -378,7 +378,7 @@ theorem exists_secondExponent (hG : G.LieInput) (L : ℕ) :
       {VΛ : Config N (C.cellNum n)} {V₀ : ComplexData N C.toScales} {θ : Site C.size → ℝ}
       {u₀ k₃ v : Site C.size → GLN} {𝔞 : Form1 N C.size} {t δ : ℝ},
       1 ≤ 𝔟.eMc → 1 ≤ P.oldOrder n → P.oldOrder n < n → Cubes.IsConn Y →
-      (∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) →
+      Cubes.IsUnionOfComponents 𝒳 Y →
       (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y) ⊆ Y₃ →
       h𝒳.IsSecondFrame 𝔟 hL Y Y₃ W c₃ U VΛ V₀ θ u₀ k₃ v 𝔞 t δ → 0 ≤ t → t ≤ c → 0 ≤ δ → δ ≤ c →
       ∀ {i : ℕ} {hi : i ≤ C.k},
@@ -431,8 +431,8 @@ theorem exists_secondExponent (hG : G.LieInput) (L : ℕ) :
   -- the box of the bond
   obtain ⟨X, hX, hbX, hcells⟩ := h𝒳.exists_bondCells_subset_treatedBox hin hbZ
   have hbX' := Scales.mem_bondsWithin.1 hbX
-  have hXY : X ⊆ Y := hY X hX ⟨_, mem_inter.2
-    ⟨mem_unionSites.1 ((h𝒳 X hX).treatedBox_subset_unionSites hbX'.1), mem_unionSites.1 hbY'.1⟩⟩
+  have hXY : X ⊆ Y := hY.subset_of_mem_unionSites hX
+    ((h𝒳 X hX).treatedBox_subset_unionSites hbX'.1) hbY'.1
   have hv := (F.isFirstConfigInBox X hX hXY).gauge_mem
   have hbD := mem_layerBonds_chainOuterSeq_of_mem_bondsMeeting h1 hn hYc hY hin hb hbY hbZ
   -- it suffices to know the rows
@@ -603,7 +603,7 @@ move of the old sequence is covariant under `k₃` on the blocks of the bond
 (`lem:gauged-covariance`). -/
 theorem linkData_eq_transform {B : FlowBase N C.toScales} {y₃ H₂ : Form1 N C.size}
     (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Cubes.IsConn Y)
-    (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) (hW : W = expMul (C.spacing 0 : ℂ) y₃ B.config)
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y) (hW : W = expMul (C.spacing 0 : ℂ) y₃ B.config)
     (hb : b ∈ (h𝒳.outerSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).layerBonds i hi)
     (hbYW : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y \ ℓ.chainNbhd P 𝒳 2))
     (hinner : b ∈ outerSeq[h𝒳, hL, 𝔟].layerBonds i hi → ℓ.pairCutData P 𝒳 V₀ U i b.1 b.2 =

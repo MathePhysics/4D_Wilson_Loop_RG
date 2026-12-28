@@ -40,8 +40,9 @@ variable {C : CubeSystem} {R : EvaluationRadii} {β : ℝ} {g j l m : ℕ} {bd b
 
 -- The first power of the spacing suffices for both radii, including a layer drop
 -- at equal scales. The same-layer case uses the room of eq:layer-factor-plus.
-private theorem layer_radius_le (hβ : 0 ≤ β) (hR : R.IsValidForBaseCurrent β C.L)
-    {ρ : ℕ → ℝ} (hp : ∀ i, 0 < ρ i) (hg : RadiusGrowth ρ)
+private theorem layer_radius_le (hβ : 0 ≤ β) (hR : R.IsValidForBaseCurrent β C.L g)
+    {ρ : ℕ → ℝ} (hp : ∀ i, 0 < ρ i)
+    (hg : l < m → ρ m ≤ 3 / 4 * 2 ^ (m - l) * ρ l)
     (hl : l ≤ j) (hlm : l ≤ m) (hlt : j < g ∨ l < m) :
     C.spacing l / C.spacing m * (layerFactorPlus R.θ β g m * ρ m) ≤
       R.θ * layerFactor β j l * ρ l := by
@@ -60,7 +61,7 @@ private theorem layer_radius_le (hβ : 0 ≤ β) (hR : R.IsValidForBaseCurrent �
       linarith [mul_nonneg hβ (show 0 ≤ (2⁻¹ : ℝ) ^ (j - l) by positivity)]
     nlinarith [R.half_le_θ]
   rw [C.spacing_div_spacing_eq_inv_pow h.le, inv_mul_le_iff₀ (by positivity)]
-  refine (mul_le_of_le_one_left (hp m).le hf).trans ((hg l m h).trans ?_)
+  refine (mul_le_of_le_one_left (hp m).le hf).trans ((hg h).trans ?_)
   rw [← mul_assoc]
   refine mul_le_mul_of_nonneg_right ?_ (hp l).le
   have hpow : (3 : ℝ) * 2 ^ (m - l) ≤ (C.L : ℝ) ^ (m - l) := by
@@ -70,7 +71,7 @@ private theorem layer_radius_le (hβ : 0 ≤ β) (hR : R.IsValidForBaseCurrent �
     exact pow_le_pow_left₀ (by norm_num) (by linarith) _
   linarith [mul_le_mul_of_nonneg_left hlow (show 0 ≤ (C.L : ℝ) ^ (m - l) by positivity)]
 
-private theorem change_layer (hβ : 0 ≤ β) (hR : R.IsValidForBaseCurrent β C.L)
+private theorem change_layer (hβ : 0 ≤ β) (hR : R.IsValidForBaseCurrent β C.L g)
     (h₁ : RadiusGrowth R.ρ₁) (hd : bd = R.scaledBounds β g ∨ bd = R.plusBounds β g)
     (hle : (if j < g then R.scaledBounds β j else bd).LeUpTo j bd')
     (hj : j ≤ g) (hl : l ≤ j) (hlm : l ≤ m) (hm : m ≤ g) :
@@ -100,10 +101,11 @@ private theorem change_layer (hβ : 0 ≤ β) (hR : R.IsValidForBaseCurrent β C
         obtain ⟨a', b', c', d'⟩ := hle i hi
         exact ⟨a.trans a', b.trans b', c.trans c', d.trans d'⟩
     have hn := R.nonnegUpTo_plusBounds hβ (by linarith [hR.β_le]) (j := g) m hm
-    have hf := (layer_radius_le hβ hR R.ρ₁_pos h₁ hl hlm hlt).trans (hs l hl).2.2.2
+    have hf := (layer_radius_le hβ hR R.ρ₁_pos (h₁ l m) hl hlm hlt).trans (hs l hl).2.2.2
     exact ⟨(mul_le_mul_of_nonneg_left (hb m hm).1 (sq_nonneg _)).trans
       ((mul_le_mul_of_nonneg_right hsq hn.1).trans
-        ((layer_radius_le hβ hR R.ρ₀_pos (fun i g h ↦ hR.growth₀ i g h le_top)
+        ((layer_radius_le hβ hR R.ρ₀_pos
+          (fun h ↦ hR.growth₀ l m h (Nat.cast_le.mpr hm))
           hl hlm hlt).trans (hs l hl).1)),
       (mul_le_mul_of_nonneg_left (hb m hm).2.2.2 (by positivity)).trans hf,
       (mul_le_mul_of_nonneg_left (hb m hm).2.2.2 (sq_nonneg _)).trans
@@ -124,13 +126,14 @@ field. The remaining bounds come from the parent with the same factors at equal 
 and even the smaller factors at a strictly finer scale. -/
 theorem HasExplicitConditions.restrict_of_layerBounds
     (h : HasExplicitConditions P Ω' bd g p' U')
-    (hR : R.IsValidForBaseCurrent P.β C.L) (h₁ : RadiusGrowth R.ρ₁)
+    (hR : R.IsValidForBaseCurrent P.β C.L C.k) (h₁ : RadiusGrowth R.ρ₁)
     (hd : bd = R.scaledBounds P.β g ∨ bd = R.plusBounds P.β g)
     (hXY : X ⊆ Y) (hj : j ≤ g) (hg : g ≤ C.k) (hΩ : ∀ i ≤ j, Ω i ⊆ Ω' i)
     (hle : (if j < g then R.scaledBounds P.β j else bd).LeUpTo j bd')
     (he : HasExplicitConditions P Ω bd' j q (SupportField.restrict X (U'.extend 1))) :
     HasExplicitConditions P Ω bd' j (p'.restrict hXY) (SupportField.restrict X (U'.extend 1)) := by
-  obtain ⟨F, hF, hs⟩ := (h.hasLayerDivergenceConditions.restrict hd (hR.mono le_top) hXY hj
+  have hR := hR.mono (Nat.cast_le.mpr hg)
+  obtain ⟨F, hF, hs⟩ := (h.hasLayerDivergenceConditions.restrict hd hR hXY hj
     (hj.trans hg) hΩ).mono hle
   obtain ⟨A, _, hA⟩ := h
   obtain ⟨_, _, ht⟩ := he
@@ -228,14 +231,14 @@ private theorem scaled_le
   · exact EvaluationRadii.scaledBounds_leUpTo_plusBounds P.β_pos.le P.β_lt_one.le
   · exact fun _ _ ↦ ⟨le_rfl, le_rfl, le_rfl, le_rfl⟩
 
-private theorem minimiser (hR : R.IsValidForBaseCurrent P.β C.L) (hg : g ≤ C.k)
+private theorem minimiser (hR : R.IsValidForBaseCurrent P.β C.L C.k) (hg : g ≤ C.k)
     (hp : p'.IsReal G) (hu : ∀ b, p'.U b = (U' b : GLN))
     (hc : p'.EqOnInterior (p'.basePair (C.spacing 0) P.setting.hG 0))
     (hJ : HasLayerDivergenceConditions P Ω' (R.scaledBounds P.β g) g U' p'.J) :
     Fits P R ⊤ Ω' g p' U' := by
   intro j X Ω bd q hX hj hΩ hd he
   have hle := scaled_le (P := P) hd
-  have hb := hJ.restrict (.inl rfl) (hR.mono le_top) hX hj (hj.trans hg) hΩ
+  have hb := hJ.restrict (.inl rfl) (hR.mono (Nat.cast_le.mpr hg)) hX hj (hj.trans hg) hΩ
   have hJ' : HasLayerDivergenceConditions P Ω bd j (SupportField.restrict X (U'.extend 1))
       (p'.restrict hX).J := by
     rcases hj.lt_or_eq with hlt | rfl
@@ -269,7 +272,7 @@ private theorem minimiser (hR : R.IsValidForBaseCurrent P.β C.L) (hg : g ≤ C.
   rw [plaq_congr_of_bondsIn heq hx]
   exact ht.plaq_le m hm x μ ν hμ hx hx'
 
-private theorem chain {n : ℕ} (hR : R.IsValidForBaseCurrent P.β C.L) (h₁ : RadiusGrowth R.ρ₁)
+private theorem chain {n : ℕ} (hR : R.IsValidForBaseCurrent P.β C.L C.k) (h₁ : RadiusGrowth R.ρ₁)
     (hg : g ≤ C.k) (hc : p'.EqOnInterior (p'.basePair (C.spacing 0) P.setting.hG 0))
     (ha : HasExplicitConditions P Ω' (if g < n then R.scaledBounds P.β g else R.plusBounds P.β g)
       g p' U') : Fits P R n Ω' g p' U' := by
@@ -320,7 +323,7 @@ private theorem Fits.scaled (h : Fits P R o Ω j p U)
 namespace HasRealPoint
 
 variable (h : HasRealPoint P D R 𝓡 o κ Ω j X q U 𝔄 p)
-  (hc : 𝓡.Conditions P D R) (hR : R.IsValidForBaseCurrent P.β C.L) (h₁ : RadiusGrowth R.ρ₁)
+  (hc : 𝓡.Conditions P D R) (hR : R.IsValidForBaseCurrent P.β C.L C.k) (h₁ : RadiusGrowth R.ρ₁)
 
 include h hc hR h₁
 
@@ -365,8 +368,9 @@ private theorem formation :
     simpa only [AdF1_zero] using hm.gauge u
 
 /-- Core `lem:real-point`. The real point is real and in the large set with the very
-same gauge field, least order and kind, and with zero field of the move. In the small
-set it retains the smaller bounds if no order-`j` chain occurs.
+same gauge field, least order and kind, and with zero field of the move. Growth of the
+plaquette radii is used only through the last scale `C.k`. In the small set it retains
+the smaller bounds if no order-`j` chain occurs.
 
 The clause of the lemma that all the pairs of a family of `def:evaluation-pairs` have the same real
 point is `IsConstructionFamily.hasRealPoint`, and the lemma for a family is
@@ -394,7 +398,7 @@ end HasRealPoint
 (Core `lem:real-point`). In kind (ii) the strict order condition on the argument gives
 its small-set membership before invoking the chain hypothesis. -/
 theorem IsConstructionPair.exists_realPoint (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄)
-    (hc : 𝓡.Conditions P D R) (hR : R.IsValidForBaseCurrent P.β C.L) (h₁ : RadiusGrowth R.ρ₁) :
+    (hc : 𝓡.Conditions P D R) (hR : R.IsValidForBaseCurrent P.β C.L C.k) (h₁ : RadiusGrowth R.ρ₁) :
     ∃ p, HasRealPoint P D R 𝓡 o κ Ω j X q U 𝔄 p := by
   induction h with
   | trivial hd hj => exact ⟨_, .trivial hd hj⟩

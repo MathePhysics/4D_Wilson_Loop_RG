@@ -152,8 +152,11 @@ its first and second differences are at most `κ` in the unit `a_h`.  The functi
 (`IsHoleCutoff`) and `θ_♭` (`IsSiteCutoff`) of the Core are such functions, and so are `1 - θ_∂` and
 `1 - θ_♭`: this is what the bounds of the product of a field with one of them use. -/
 structure IsUnitCutoff (S : Scales) (h : ℕ) (κ : ℝ) (φ : Site S.size → ℝ) : Prop where
+  /-- The cut-off takes values in the unit interval. -/
   mem_Icc : ∀ x, φ x ∈ Set.Icc 0 1
+  /-- First differences in the unit `a_h` are bounded by `κ`. -/
   diff_le : ∀ x μ, (S.L : ℝ) ^ h * |φ (x + unit _ μ) - φ x| ≤ κ
+  /-- Second differences in the unit `a_h` are bounded by `κ`. -/
   second_diff_le : ∀ x μ ν, ((S.L : ℝ) ^ h) ^ 2 *
     |(φ (x + unit _ μ + unit _ ν) - φ (x + unit _ μ)) - (φ (x + unit _ ν) - φ x)| ≤ κ
 
@@ -161,6 +164,7 @@ namespace IsUnitCutoff
 
 variable {S : Scales} {h : ℕ} {κ : ℝ} {φ : Site S.size → ℝ}
 
+/-- A bound on the absolute first differences is nonnegative. -/
 theorem nonneg (H : IsUnitCutoff S h κ φ) : 0 ≤ κ :=
   (by positivity : (0 : ℝ) ≤ _).trans (H.diff_le 0 0)
 
@@ -203,9 +207,14 @@ end IsUnitCutoff
 second difference at any two sites, which is the bound of the sum of the two suprema. -/
 structure IsSiteCutoff (S : Scales) (h r₀ r₁ : ℕ) (W : Finset (Site S.size))
     (θ : Site S.size → ℝ) : Prop where
+  /-- The cut-off takes values in the unit interval. -/
   mem_Icc : ∀ x, θ x ∈ Set.Icc 0 1
+  /-- The cut-off is one throughout the inner neighbourhood. -/
   eq_one : ∀ x ∈ siteNbhd W r₀, θ x = 1
+  /-- The cut-off vanishes outside the outer neighbourhood. -/
   eq_zero : ∀ x ∉ siteNbhd W r₁, θ x = 0
+  /-- The first and second differences at any two sites sum in absolute value to at most
+  two in the unit `a_h`. -/
   diff_add_second_diff_le : ∀ x μ y κ ν, (S.L : ℝ) ^ h * |θ (x + unit _ μ) - θ x| +
     ((S.L : ℝ) ^ h) ^ 2 *
       |(θ (y + unit _ κ + unit _ ν) - θ (y + unit _ κ)) - (θ (y + unit _ ν) - θ y)| ≤ 2
@@ -241,6 +250,7 @@ theorem abs_diff_le (H : IsSiteCutoff S h r₀ r₁ W θ) (x : Site S.size) (μ 
     (S.L : ℝ) ^ h * |θ (x + unit _ μ) - θ x| ≤ 2 :=
   (le_add_of_nonneg_right (by positivity)).trans (H.diff_add_second_diff_le x μ x μ μ)
 
+/-- Each difference is bounded by the joint bound of `lem:second-pair-frame`. -/
 theorem isUnitCutoff (H : IsSiteCutoff S h r₀ r₁ W θ) : IsUnitCutoff S h 2 θ :=
   ⟨H.mem_Icc, H.abs_diff_le, fun x μ ν ↦
     (le_add_of_nonneg_left (by positivity)).trans (H.diff_add_second_diff_le x μ x μ ν)⟩
@@ -266,15 +276,25 @@ end IsSiteCutoff
 size `M_c = L^{eMc}`: it has its values in `[0, 1]`, equals one within the distance `6M_c a_h` of
 `𝒲`, vanishes beyond the distance `8M_c a_h`, and `a_h‖∂θ_∂‖_∞ ≤ 1` and `a_h²‖∂∂θ_∂‖_∞ ≤ 1`. -/
 structure IsHoleCutoff (S : Scales) (eMc h : ℕ) (W : Finset (Site S.size))
-    (θ : Site S.size → ℝ) : Prop where
-  mem_Icc : ∀ x, θ x ∈ Set.Icc 0 1
-  eq_one : ∀ x ∈ siteNbhd W (6 * S.L ^ eMc * S.L ^ h), θ x = 1
-  eq_zero : ∀ x ∉ siteNbhd W (8 * S.L ^ eMc * S.L ^ h), θ x = 0
+    (θ : Site S.size → ℝ) : Prop extends
+    IsSiteCutoff S h (6 * S.L ^ eMc * S.L ^ h) (8 * S.L ^ eMc * S.L ^ h) W θ where
+  /-- First differences have the sharper bound one in the unit `a_h`. -/
   diff_le : ∀ x μ, (S.L : ℝ) ^ h * |θ (x + unit _ μ) - θ x| ≤ 1
+  /-- Second differences also have bound one in the unit `a_h`. -/
   second_diff_le : ∀ x μ ν, ((S.L : ℝ) ^ h) ^ 2 *
     |(θ (x + unit _ μ + unit _ ν) - θ (x + unit _ μ)) - (θ (x + unit _ ν) - θ x)| ≤ 1
 
 variable {S : Scales} {eMc h : ℕ} {W : Finset (Site S.size)} {θ : Site S.size → ℝ}
+
+/-- The separate bounds in the proof of `prop:second-configuration`(iv) imply the joint
+bound of a site cut-off. -/
+theorem IsHoleCutoff.of_isUnitCutoff
+    (h₁ : ∀ x ∈ siteNbhd W (6 * S.L ^ eMc * S.L ^ h), θ x = 1)
+    (h₀ : ∀ x ∉ siteNbhd W (8 * S.L ^ eMc * S.L ^ h), θ x = 0)
+    (H : IsUnitCutoff S h 1 θ) : IsHoleCutoff S eMc h W θ :=
+  ⟨⟨H.mem_Icc, h₁, h₀, fun x μ y κ ν ↦
+    (add_le_add (H.diff_le x μ) (H.second_diff_le y κ ν)).trans_eq one_add_one_eq_two⟩,
+    H.diff_le, H.second_diff_le⟩
 
 /-- **The function `θ_∂` exists** (Core, the proof of `prop:second-configuration`, before
 `eq:second-objects`): the twofold mean, over cubes of side `M_c a_h`, of the indicator function of
@@ -286,9 +306,9 @@ theorem exists_isHoleCutoff (S : Scales) (h : ℕ) (W : Finset (Site S.size)) (h
   have hMc : (2 : ℝ) ≤ (S.L : ℝ) ^ eMc := by
     exact_mod_cast (Nat.succ_le_of_lt hL).trans (Nat.le_self_pow (by omega) _)
   have hh : (0 : ℝ) < (S.L : ℝ) ^ h := by positivity
-  refine ⟨siteCutoff W (6 * S.L ^ eMc * S.L ^ h) (S.L ^ eMc * S.L ^ h), siteCutoff_mem_Icc hm,
-    fun x hx ↦ siteCutoff_eq_one hm hx, fun x hx ↦ siteCutoff_eq_zero hm ?_, fun x μ ↦ ?_,
-    fun x μ ν ↦ ?_⟩
+  refine ⟨siteCutoff W (6 * S.L ^ eMc * S.L ^ h) (S.L ^ eMc * S.L ^ h),
+    .of_isUnitCutoff (fun x hx ↦ siteCutoff_eq_one hm hx) (fun x hx ↦ siteCutoff_eq_zero hm ?_)
+      ⟨siteCutoff_mem_Icc hm, fun x μ ↦ ?_, fun x μ ν ↦ ?_⟩⟩
   · rwa [show 6 * S.L ^ eMc * S.L ^ h + 2 * (S.L ^ eMc * S.L ^ h) = 8 * S.L ^ eMc * S.L ^ h by
       ring]
   · refine (mul_le_mul_of_nonneg_left (abs_siteCutoff_add_sub_le hm x μ) hh.le).trans ?_
@@ -310,8 +330,7 @@ namespace IsHoleCutoff
 /-- `θ_∂` is a cut-off function between the distances `6M_c a_h` and `8M_c a_h`. -/
 theorem isSiteCutoff (H : IsHoleCutoff S eMc h W θ) :
     IsSiteCutoff S h (6 * S.L ^ eMc * S.L ^ h) (8 * S.L ^ eMc * S.L ^ h) W θ :=
-  ⟨H.mem_Icc, H.eq_one, H.eq_zero, fun x μ y κ ν ↦
-    (add_le_add (H.diff_le x μ) (H.second_diff_le y κ ν)).trans_eq one_add_one_eq_two⟩
+  H.toIsSiteCutoff
 
 /-- `θ_∂` has first and second differences of size one in the unit `a_h`. -/
 theorem isUnitCutoff (H : IsHoleCutoff S eMc h W θ) : IsUnitCutoff S h 1 θ :=

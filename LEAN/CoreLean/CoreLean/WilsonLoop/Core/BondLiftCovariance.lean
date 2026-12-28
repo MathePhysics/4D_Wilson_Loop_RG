@@ -214,15 +214,20 @@ theorem QseqStar_gauge_apply (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
 
 /-! ### The charts for bounded transformations -/
 
+/-- A layer bond is itself a face bond at its own level (Core `def:chain-fields`). -/
+theorem isFaceBond_self (c : LBond S) :
+    IsFaceBond S c c.1.1 c.1.2.2 (crd S c.1.1 c.1.2.1) := by
+  refine ⟨rfl, subset_rfl, subset_rfl, ?_⟩
+  rw [min_eq_right (Nat.le_succ _), RetainedInteriorStraddling.levelPoint_step S c.2.1,
+    levelPoint_crd S c.2.1 c.2.2.1]
+  exact c.2.2.2.1
+
 /-- The two blocks of a bond `c` of the layers are blocks of its level. -/
 theorem crd_mem_bondsIn_sitesWithBlocksIn (c : LBond S) :
     (c.1.2.2, crd S c.1.1 c.1.2.1) ∈ Form1.bondsIn
       (· ∈ sitesWithBlocksIn S (S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2) c.1.1) := by
-  have h : IsFaceBond S c c.1.1 c.1.2.2 (crd S c.1.1 c.1.2.1) :=
-    isFaceBond_of_bondSingle_ne_zero (N := 1) (Z := 1) c (by
-      rw [bondSingle_apply, Pi.single_eq_same, Pi.single_eq_same]
-      exact one_ne_zero)
-  exact Form1.mem_bondsIn.2 ⟨⟨c.2.1, h.blockN_subset_blocks.1⟩, c.2.1, h.blockN_subset_blocks.2⟩
+  have h := (isFaceBond_self c).blockN_subset_blocks
+  exact Form1.mem_bondsIn.2 ⟨⟨c.2.1, h.1⟩, c.2.1, h.2⟩
 
 omit [NeZero N] in
 /-- **The condition on the averages below `c` reads the configuration on the bonds in and between
@@ -274,6 +279,19 @@ def HasGaugeCharts (G : GaugeGroup N) (L : ℕ) (K a : ℝ) : Prop :=
       ∀ u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ,
         (∀ x, S.ef x ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 →
           ‖(u x : Mat)‖ * ‖(((u x)⁻¹ : GLN) : Mat)‖ ≤ K) → IsGaugeChartAt W u c
+
+omit [NeZero N] in
+/-- Apply the chart bound at a layer bond where the configuration agrees with the moved field
+and the transformation is bounded on both blocks (Core `prop:relative-average`(ii)). -/
+theorem HasGaugeCharts.isGaugeChartAt {L : ℕ} {K a : ℝ} (h : HasGaugeCharts G L K a)
+    (hL : S.L = L) (hmT : 2 ≤ S.mT) {U W : Config N (SequenceAverages.N0 S)}
+    {X : Form1 N (SequenceAverages.N0 S)} {c : LBond S} (hc : IsBondLiftSetting G a U X c)
+    (hW : ∀ i x, (S.ef x, i) ∈ S.Bc c.1.1 c.1.2.1 c.1.2.2 → W i x = moveC U X i x)
+    {u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hu : ∀ x, S.ef x ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 →
+      ‖(u x : Mat)‖ * ‖(((u x)⁻¹ : GLN) : Mat)‖ ≤ K) :
+    IsGaugeChartAt W u c :=
+  h S hL hmT U W X c hc hW u hu
 
 omit [NeZero N] in
 /-- The property at a constant gives it at the smaller ones. -/

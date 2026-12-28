@@ -42,7 +42,8 @@ the *old* sequence on the whole lattice, if in every component the data `D_h` of
   whole lattice.  Here `U₂` is formed with the fields of the term on the bonds at `𝒲₁` alone.
 * The number is `C a = B₃ max{1, 40 L⁸ C_c C_s} a` (`MinimiserConstants.cutFactor`), that of (H3) of
   `prop:chain-regular`, with `a = a_⋆`; the Core's `α₀ = 4 C_h C_s B₃ a_⋆`, `C_h = 20 L¹⁰ C_c`, is
-  larger.
+  larger for the same `C_s`.  Here `exists_surfaceNumbers` supplies `C_s` existentially, so this
+  comparison assumes a common choice of the trivial-data bound.
 * The surface step and the comparison of the two sequences are those of (H3)
   (`exists_eq_spacingMove_one_of_data_eq_one`,
   `Label.AreSmallOld.restrict_mem_regularFields_of_chainCutSeq`), here with the complement of `𝒲₁`
@@ -327,8 +328,7 @@ components `𝒳`, and all fields `F` of the term such that in every component t
 `lem:inner-regular` hold with the constant `C a`. -/
 def IsInnerConstant (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
     (Cu a₂ : ℝ) (eMc : ℕ) : Prop :=
-  ∀ ⦃C : CubeSystem⦄, C.L = L → ∀ (heMc : eMc ≤ C.mT) (𝔫 : StageNumbers C G),
-    𝔫.cubeTest = K.cubeTestParams hr hG C eMc heMc →
+  ∀ ⦃C : CubeSystem⦄ (𝔫 : StageNumbers C G), 𝔫.UsesMinimiserConstants K hr hG eMc →
     ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ ⦃P : ROperationParams⦄
       ⦃𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
       (hL : 28 ≤ C.L) ⦃F : Data G C.toScales⦄ ⦃a : ℝ⦄, 0 ≤ a → a ≤ a₂ →
@@ -348,15 +348,13 @@ theorem IsMinimalOrbit.exists_eventually_isInnerConstant (hK : K.IsMinimalOrbit 
       ∀ᶠ eMc in Filter.atTop, K.IsInnerConstant hr hG (K.cutFactor Q Cs) a₂ eMc := by
   obtain ⟨Cs, hCs, a₂, ha₂, ha₂v, hT, hθ, hev⟩ := hK.exists_surfaceNumbers hQ
   refine ⟨Cs, hCs, a₂, ha₂, ha₂v, hev.mono ?_⟩
-  rintro eMc ⟨hMc, hRM⟩ C rfl heMc 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 hL F a ha₀ ha hF
+  rintro eMc ⟨hMc, hRM⟩ C 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 hL F a ha₀ ha hF
+  obtain rfl := h𝔫.L_eq
+  obtain rfl := h𝔫.r_eq
+  obtain rfl := h𝔫.eMc_eq
   have hF' := h𝒳.isRegularData_chainInnerData (𝔟 := 𝔫.toBoundaryParams) hL rfl ha₀ hF
     (ℓ.chainNbhd P.toOperationParams 𝒳 2)
-  have h𝔟 : 𝔫.toBoundaryParams.toCubeTestParams = K.cubeTestParams hr hG C eMc heMc := h𝔫
-  clear hF
-  generalize 𝔫.toBoundaryParams = 𝔟 at h𝔟 hF' ⊢
-  obtain ⟨⟨r', hr', hG', eMc', heMc', M₁', a₀v', a₁v'⟩, 𝔱, h₁, h₂⟩ := 𝔟
-  cases h𝔟
-  exact h𝒳.isInnerRegular hL (K := K) ⟨rfl, hRM⟩ hK hT ha₂v hMc ha₀ ha
+  exact h𝒳.isInnerRegular hL (K := K) ⟨h𝔫.cubeTest_eq, hRM⟩ hK hT ha₂v hMc ha₀ ha
     (hθ a ha₀ ha) hF'
 
 /-- **The numbers of `lem:inner-regular` exist** (Core, `sec:constants`), for a connected `G`:

@@ -68,7 +68,7 @@ theorem PathInPositive.hol_congr {γ : List (Bond n)} (hγ : PathInPositive μ a
 omit [NeZero n] in
 theorem level_sub_unit_of_ne (x : Site n) {ρ : Fin 4} (hρ : ρ ≠ μ) :
     level μ a (x - unit n ρ) = level μ a x := by
-  simp [level, unit, Pi.single_eq_of_ne hρ.symm]
+  simp [level, TorusReflection.level, unit, Pi.single_eq_of_ne hρ.symm]
 
 /-- The site lies in the open positive half `{a < x_μ < a + m}` of the torus
 ([WL], before `cor:reflection-positivity`). -/
@@ -119,7 +119,7 @@ theorem dependsOnPositive_observable {E : Ensemble n G} (hE : EnsembleInPositive
   intro V W h
   unfold Ensemble.observable Loop.hol
   exact congrArg List.prod (List.map_congr_left fun p hp ↦ by
-    rw [(hE p hp).hol_congr h])
+    rw [(hE p hp).hol_congr (fun ν x hx ↦ h ν x ((onPositive_or_onPlane_iff μ a m ν x).mp hx))])
 
 variable [CompactSpace G.carrier]
 
@@ -203,7 +203,7 @@ theorem level_scaleSite_add {r : ℕ} [NeZero n] [NeZero (r * n)] (x : Site n) (
   have hmod : ((level μ a x : ℕ) : ℤ) ≡ ((x μ).val : ℤ) - (a.val : ℤ) [ZMOD n] := by
     rw [← ZMod.intCast_eq_intCast_iff]
     push_cast
-    simp [level]
+    simp [level, TorusReflection.level]
   have hmod' := hmod.mul_left' (c := (r : ℤ))
   have he : (scaleSite r x + k • unit (r * n) μ) μ - scaleCoord r μ a =
       (((r : ℤ) * level μ a x + k : ℤ) : ZMod (r * n)) := by
@@ -216,20 +216,20 @@ theorem level_scaleSite_add {r : ℕ} [NeZero n] [NeZero (r * n)] (x : Site n) (
     rw [h2]
     push_cast
     ring
-  rw [level, he, ZMod.val_intCast, Int.emod_eq_of_lt h0 (by exact_mod_cast h1)]
+  rw [level, TorusReflection.level, he, ZMod.val_intCast,
+    Int.emod_eq_of_lt h0 (by exact_mod_cast h1)]
 
 /-- A step orthogonal to `e_μ` does not change the level. -/
 theorem level_add_zsmul_unit_of_ne (x : Site n) (k : ℤ) {ρ : Fin 4} (hρ : ρ ≠ μ) :
     level μ a (x + k • unit n ρ) = level μ a x := by
-  simp [level, unit, Pi.single_eq_of_ne hρ.symm]
+  simp [level, TorusReflection.level, unit, Pi.single_eq_of_ne hρ.symm]
 
 /-- A step in the direction `-e_μ` from a site of positive level lowers the level by one. -/
 theorem level_sub_unit_self [NeZero n] (x : Site n) (h : 0 < level μ a x) :
     level μ a (x - unit n μ) = level μ a x - 1 := by
-  unfold level at h ⊢
-  have e : (x - unit n μ) μ - a = ((x μ - a).val - 1 : ℕ) := by
-    rw [Nat.cast_sub (by omega), ZMod.natCast_zmod_val]; simp [unit]; ring
-  rw [e, ZMod.val_natCast_of_lt (by have := ZMod.val_lt (x μ - a); omega)]
+  unfold level TorusReflection.level at h ⊢
+  rw [Pi.sub_apply, unit, Pi.single_eq_same, sub_right_comm,
+    ZMod.val_sub_one_of_ne_zero (ZMod.val_pos.mp h)]
 
 variable {μ a}
 

@@ -15,9 +15,8 @@ public import Mathlib.Topology.Maps.Proper.Basic
 
 ## Implementation notes
 
-Monodromy gives a
-surjection onto the opposite of the kernel. The saturation of a closed set is a finite
-union of translates, so the quotient map is closed and has compact fibres.
+Monodromy gives a surjection onto the opposite of the kernel. The saturation of a closed set
+is a finite union of translates, so the quotient map is closed and has compact fibres.
 -/
 
 @[expose] public section
@@ -26,14 +25,20 @@ open Set Topology
 
 variable {E X : Type*} [TopologicalSpace E] [TopologicalSpace X]
 
+/-- A composite of separated maps is separated if the first map is continuous. -/
+theorem IsSeparatedMap.comp {Y : Sort*} {f : E → X} {g : X → Y}
+    (hg : IsSeparatedMap g) (hf : IsSeparatedMap f) (hc : Continuous f) :
+    IsSeparatedMap (g ∘ f) := by
+  intro x y he hne
+  by_cases h : f x = f y
+  · exact hf x y h hne
+  obtain ⟨U, V, hU, hV, hx, hy, hd⟩ := hg _ _ he h
+  exact ⟨_, _, hU.preimage hc, hV.preimage hc, hx, hy, hd.preimage _⟩
+
 /-- A covering of a Hausdorff space is Hausdorff. -/
-theorem IsCoveringMap.t2Space [T2Space X] {p : E → X} (hp : IsCoveringMap p) : T2Space E := by
-  constructor
-  intro x y hne
-  by_cases h : p x = p y
-  · exact hp.isSeparatedMap x y h hne
-  obtain ⟨U, V, hU, hV, hx, hy, hd⟩ := t2_separation h
-  exact ⟨_, _, hU.preimage hp.continuous, hV.preimage hp.continuous, hx, hy, hd.preimage _⟩
+theorem IsCoveringMap.t2Space [T2Space X] {p : E → X} (hp : IsCoveringMap p) : T2Space E :=
+  (t2space_iff_isSeparatedMap ()).mpr
+    ((T2Space.isSeparatedMap fun _ : X ↦ ()).comp hp.isSeparatedMap hp.continuous)
 
 /-- A quotient covering by a finite group is proper. -/
 theorem IsQuotientCoveringMap.isProperMap_of_finite {D : Type*} [Group D] [Finite D]

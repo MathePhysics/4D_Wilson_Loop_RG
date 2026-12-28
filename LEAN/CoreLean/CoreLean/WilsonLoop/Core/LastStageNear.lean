@@ -343,10 +343,11 @@ variable [CompactSpace G.carrier]
 of the last stage of `X`, and `V` are data for a sequence `D` on a set `Y`.  In `X ∩ Y` the domains
 of `D` are those of the cut sequence, both data are regular with the constant `a`, next to the
 surface `∂𝒲₂`, in `𝒲₃ \ 𝒲₁`, the data `W` of the layer `h` are within `δ` of `1` and `V` is `1`,
-and the two are within `δ` of each other on the common bonds of the layers.
+and the two are within `δ` of each other on the common bonds of the layers.  The field `isUnion`
+requires `Y ∩ (X ∖ Λ_X)` to be a union of cells of the scale `n`.
 
 The cut sequence itself on `W⁺` is the case `LastStageCutHyp.isLastStageNear`; the other cases are
-the parts of the cut sequence on the two sides of `∂𝒲₂`. -/
+the parts of the cut sequence on the two sides of `∂𝒲₂` (`isLastStageNear_of_cutSide`). -/
 structure IsLastStageNear (D : DomainSeq C.toScales 𝔫.cubeTest.eMc 𝔫.cubeTest.heMc 27)
     (Y : Finset (Site C.size)) (W V : Data G C.toScales) (a δ : ℝ) : Prop where
   /-- The domains of `D` lie in those of the cut sequence. -/
@@ -424,6 +425,54 @@ theorem isLastStageNear_of_eq_chainCutData {D : DomainSeq C.toScales 𝔫.cubeTe
     rw [bondDeviation_congr rfl (hV i hi b hbD hbX)]
     exact h𝒳.bondDeviation_chainCutData_le hX hL hbox hb (Scales.bondsWithin_mono
       inter_subset_left hbX)
+
+/-- **Data near the last stage on either side of `∂𝒲₂`** (Core, `def:chain-sequences`(iii),
+`lem:chain-sequences`(iii), `def:chain-members`(i)).  The inner and outer domains are the cut
+domains intersected with the corresponding support at positive scales.  The whole of `X ∖ Λ_X`
+is on the outer side, so both supports satisfy `IsLastStageNear.isUnion`. -/
+theorem isLastStageNear_of_cutSide {D : DomainSeq C.toScales 𝔫.cubeTest.eMc 𝔫.cubeTest.heMc 27}
+    {Y : Finset (Site C.size)} {W W₀ V : Data G C.toScales} {a δ : ℝ}
+    (hside : (D = h𝒳.chainInnerSeq hL 𝔫.cubeTest.M₁ 𝔫.toBoundaryParams.eMc_le_eM ∧
+        Y = ℓ.chainNbhd P 𝒳 2) ∨
+      (D = outerSeq[h𝒳, hL, 𝔫.toBoundaryParams] ∧ Y = ℓ.chainOuterRegion P 𝒳))
+    (hstage : IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
+      ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) a)
+    (hreg : IsRegularData 𝔫.cubeTest.hr D Y V a)
+    (hbox : ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
+      bondDeviation (W i) (ℓ.chainCutData P 𝒳 W W₀ i) b ≤ ENNReal.ofReal δ)
+    (hV : ∀ i (hi : i ≤ C.k), ∀ b ∈ D.layerBonds i hi,
+      b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X ∩ Y) →
+        V i b.1 b.2 = ℓ.chainCutData P 𝒳 W W₀ i b.1 b.2) :
+    h𝒳.IsLastStageNear hX hL 𝔫 D Y W V a δ := by
+  have hΩ (i : ℕ) (hi : 1 ≤ i) :
+      D.Ω i = ℓ.chainCutΩ P 𝒳 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁ i ∩ Y := by
+    rcases hside with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact h𝒳.chainInnerSeq_Ω hL 𝔫.toBoundaryParams.eMc_le_eM hi
+    · exact h𝒳.chainOuterSeq_Ω hL 𝔫.M₁_le 𝔫.eMc_add_two_le hi
+  refine h𝒳.isLastStageNear_of_eq_chainCutData hX hL 𝔫 ?_ ?_ ?_ hstage hreg hbox hV
+  · rintro (_ | i)
+    · change D.Ω 0 ⊆ cutSeq[h𝒳, hL, 𝔫.toBoundaryParams].Ω 0
+      simp [DomainSeq.Ω_zero]
+    · rw [hΩ _ (Nat.succ_pos i)]
+      exact inter_subset_left
+  · rintro (_ | i) x _ hx h
+    · simp [DomainSeq.Ω_zero]
+    · rw [hΩ _ (Nat.succ_pos i)]
+      exact mem_inter.2 ⟨h, hx⟩
+  · have hd : Disjoint (ℓ.chainNbhd P 𝒳 2)
+        ((C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X) := by
+      refine disjoint_left.2 fun x hx h ↦ (mem_sdiff.1 h).2 ?_
+      rw [← h𝒳.treatedBoxRegion_inter_unionSites hX]
+      exact mem_inter.2 ⟨h𝒳.chainReducedRegion_subset_treatedBoxRegion
+        (h𝒳.chainNbhd_three_subset_chainReducedRegion (chainNbhd_mono (by norm_num) hx)),
+        (mem_sdiff.1 h).1⟩
+    rcases hside with ⟨_, rfl⟩ | ⟨_, rfl⟩
+    · rw [disjoint_iff_inter_eq_empty.1 hd]
+      exact CubeGrid.isUnion_empty
+    · rw [chainOuterRegion, inter_eq_right.2 (fun _ hx ↦ mem_compl.2 fun h ↦
+        disjoint_left.1 hd h hx)]
+      exact ((CubeGrid.isUnion_unionSites X).sdiff (h𝒳 X hX).isUnion_treatedBox).of_dvd
+        (C.cells_side_dvd_pi ℓ.ord_le)
 
 variable [NeZero N]
 

@@ -22,8 +22,9 @@ invariant.
 
 ## Main definitions
 
-* `DensityTerm.ComponentForm.mulIntegrand`: the component form of a term is one of the term with a
-  further factor (multiplying the integrand changes neither the fields nor the measure).
+* `DensityTerm.ComponentForm.withIntegrand`: the component form of a term is one of the term with
+  another integrand (the integrand enters neither the fields nor the measure).
+* `DensityTerm.ComponentForm.mulIntegrand`: the same for the term with a further factor.
 * `Density.mulIntegrand ϱ W`: the density whose terms are those of `ϱ` with their integrands
   multiplied by `W`.
 * `Density.StepData.mulIntegrand`: the step data of `ϱ` as step data of `ϱ.mulIntegrand W`.
@@ -68,17 +69,16 @@ namespace WilsonLoop
 
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {n : ℕ}
 
-/-! ### The component form of a term with a factor -/
+/-! ### The component form of a term with another integrand -/
 
 namespace DensityTerm.ComponentForm
 
-variable [CompactSpace G.carrier] {t : CoreTerm C G n} (f : t.ComponentForm) (W : t.Field → ℂ)
-  (hW : Measurable W)
+variable [CompactSpace G.carrier] {t : CoreTerm C G n} (f : t.ComponentForm)
 
-/-- **The component form of a term with a further factor in its integrand** (Core,
-`def:density`(iv)): the fields of the components, their measures and the splitting of `f`;
-multiplying the integrand changes neither the fields of the term nor their measure. -/
-def mulIntegrand : (t.mulIntegrand W hW).ComponentForm where
+/-- **The component form of a term with another integrand** (Core, `def:density`(iv)): the fields of
+the components, their measures and the splitting of `f`; the integrand enters neither the fields of
+the term nor their measure. -/
+def withIntegrand {F : t.Field → ℂ} (hF : Measurable F) : (t.withIntegrand F hF).ComponentForm where
   Φ := f.Φ
   τ := f.τ
   split := f.split
@@ -89,9 +89,21 @@ def mulIntegrand : (t.mulIntegrand W hW).ComponentForm where
   rest_congr := f.rest_congr
 
 @[simp]
+theorem fibrePoint_withIntegrand {F : t.Field → ℂ} (hF : Measurable F) (φ : f.Fields)
+    (Vj : t.haarBonds → G.carrier) : (f.withIntegrand hF).fibrePoint φ Vj = f.fibrePoint φ Vj :=
+  rfl
+
+variable (W : t.Field → ℂ) (hW : Measurable W)
+
+/-- **The component form of a term with a further factor in its integrand** (Core,
+`def:density`(iv)): that of the term with the product as integrand (`withIntegrand`). -/
+def mulIntegrand : (t.mulIntegrand W hW).ComponentForm :=
+  f.withIntegrand (t.measurable_integrand.mul hW)
+
+@[simp]
 theorem fibrePoint_mulIntegrand (φ : f.Fields) (Vj : t.haarBonds → G.carrier) :
     (f.mulIntegrand W hW).fibrePoint φ Vj = f.fibrePoint φ Vj :=
-  rfl
+  f.fibrePoint_withIntegrand _ φ Vj
 
 @[simp]
 theorem rest_mulIntegrand : (f.mulIntegrand W hW).rest = f.rest :=

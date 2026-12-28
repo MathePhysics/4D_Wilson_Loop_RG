@@ -8,21 +8,22 @@ public import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 public import CoreLean.WilsonLoop.Core.ZoneChartOrbit
 
 /-!
-# The minimiser of a level is a gauge transform of upstream's chart — `thm:background-field`(iii)
+# The minimal configurations of a torus are gauge transforms of upstream's chart
 
 Core `def:polarisation` evaluates the family of a step at `U_j(e^{iB})`, the configuration of
-`thm:background-field`(iii) at the trivial pair.  Our minimiser of the level `j + 1` of a torus of
-the chain (`ZeroCouplingSetting.levelMinimiser`, the minimal configuration of the data `e^{iB}`
-in the axial gauge of the mean transports) and upstream's chart (`zoneE c`, the configuration
-`e^{ia₀ℋ(B)}` of a `ZoneChart` on the minimal sequence `zoneT` of the torus) are two
-parametrisations of the same orbit: for real `B` near `0` the first is the transform of the
-second by a gauge transformation with values in `G`.  The orbit is that of the regular critical
-configurations of the data `e^{iB}` (Core `thm:minimiser`(ii),
-`RetainedSmallField.exists_eq_gauge_zoneE`), and our minimiser lies in it: it is regular and
-critical for the torus sequence of the level (`IsStepSetting.axialCriticalField_stepBackground`),
-hence for the minimal sequence of the torus, which has the same domains
-(`prop:comparison`(i), `CriticalField.of_Ω_subset`, `RegularField.of_Ω_subset`), and its data are
-upstream's `e^{iB}` read through `zoneField` (`layerRows_zoneTorusBond`).
+`thm:background-field`(iii) at the trivial pair.  Our minimal configurations of a torus
+(`torusMovedMinimiser`, the minimal configuration of the data `e^{iB}` in the axial gauge of the
+mean transports) and upstream's chart (`zoneE c`, the configuration `e^{ia₀ℋ(B)}` of a `ZoneChart`
+on the minimal sequence `zoneT` of the torus) are two parametrisations of the same orbit: for real
+`B` near `0` the first is the transform of the second by a gauge transformation with values in `G`.
+The orbit is that of the regular critical configurations of the data `e^{iB}` (Core
+`thm:minimiser`(ii), `RetainedSmallField.exists_eq_gauge_zoneE`), and our minimiser lies in it: it
+is regular and critical for the torus sequence
+(`IsStepSetting.axialCriticalField_stepBackground`), hence for the minimal sequence of the torus,
+which has the same domains (`prop:comparison`(i), `CriticalField.of_Ω_subset`,
+`RegularField.of_Ω_subset`), and its data are upstream's `e^{iB}` read through `zoneField`
+(`layerRows_zoneTorusBond`).  The case of the levels of the tori of the chain
+(`ZeroCouplingSetting.levelMinimiser`) is stated separately.
 
 ## Main definitions
 
@@ -38,6 +39,12 @@ upstream's `e^{iB}` read through `zoneField` (`layerRows_zoneTorusBond`).
 * `CoreLean.WilsonLoop.eventually_norm_dataL_zoneField_lt`: upstream's field `ιB` of a real field
   `B` near `0` is small; with `RetainedSmallField.C_d_mul_cubeEps_pos`, it lies in the domain of
   upstream's charts.
+* `CoreLean.WilsonLoop.eventually_axialCriticalField_torusMovedMinimiser`: the minimal
+  configurations `U_{n+1}(e^{iB})` of a torus are regular critical configurations of the data
+  `e^{iB}` in the axial gauge.
+* `CoreLean.WilsonLoop.eventually_torusMovedMinimiser_eq_gauge_zoneE`: **they are gauge transforms
+  of upstream's `e^{ia₀ℋ(B)}`**, for every pair setting of `prop:polarisation` in any sequence on
+  the torus and every chart at the trivial pair.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.eventually_levelMinimiser_mem_zoneFibre`: the minimiser
   of the level is regular and critical in the fibre of upstream's data `e^{iιB}` on the minimal
   sequence of the torus.
@@ -81,10 +88,12 @@ theorem toSeqDom_torus_Ω (p : ℕ) (hp : p ≤ S.k) (i : ℕ) :
     rfl
 
 variable [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {p : ℕ} {hp : p ≤ S.k}
-  (Q : PairSetting hG (torus S e he R p hp).toSeqDom)
+  {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ} [NeZero R'] {D : DomainSeq S e' he' R'}
+  (Q : PairSetting hG D.toSeqDom)
 
 /-- **The minimal sequence of the torus of the order `p` has the domains of the torus sequence of
-the order `p`** (upstream's `zone_univ_Ω_eq`): `𝕋` up to `p`, empty after. -/
+the order `p`** (upstream's `zone_univ_Ω_eq`): `𝕋` up to `p`, empty after.  The minimal sequence may
+be formed in any sequence `D` on the torus, and the block sizes and separations may differ. -/
 theorem zoneT_Ω_torus (i : ℕ) :
     (zoneT _ Q univ p hp).Ω i = (torus S e he R p hp).toSeqDom.Ω i :=
   (zone_univ_Ω_eq _ Q hp i).trans (toSeqDom_torus_Ω p hp i).symm
@@ -96,7 +105,7 @@ theorem isLayerBond_zoneT_torus_iff (q : ℕ × Tor (ellT S.L S.mT) × Fin 4) :
     SequenceIndex.IsLayerBond (zoneT _ Q univ p hp) q ↔
       SequenceIndex.IsLayerBond (torus S e he R p hp).toSeqDom q := by
   unfold SequenceIndex.IsLayerBond
-  rw [zoneT_Ω_torus, zoneT_Ω_torus]
+  rw [zoneT_Ω_torus (e := e) (he := he) (R := R), zoneT_Ω_torus (e := e) (he := he) (R := R)]
   rfl
 
 /-- **The bonds of the layers of the minimal sequence of the torus of the order `p` are those of
@@ -109,7 +118,8 @@ def zoneTorusBond : LBond (zoneT _ Q univ p hp) ≃ LBond (torus S e he R p hp).
   Equiv.subtypeEquivRight (isLayerBond_zoneT_torus_iff Q)
 
 @[simp]
-theorem zoneTorusBond_val (c : LBond (zoneT _ Q univ p hp)) : (zoneTorusBond Q c).val = c.val :=
+theorem zoneTorusBond_val (c : LBond (zoneT _ Q univ p hp)) :
+    (zoneTorusBond (e := e) (he := he) (R := R) Q c).val = c.val :=
   rfl
 
 /-- The data of a configuration on the layers of the minimal sequence of the torus are its data on
@@ -127,13 +137,12 @@ layers is the value at the corresponding bond of upstream's field `ι B` (`zoneF
 theorem layerRows_zoneTorusBond (B : Fin 4 × Site (S.cellNum p) → LieSpace hG)
     (c : LBond (zoneT _ Q univ p hp)) :
     (torus S e he R p hp).layerRows hG p B (zoneTorusBond Q c) =
-      dataL hG _ (zoneField _ Q hp ((torus S e he R p hp).cellNum_eq_nn hp).symm B) c := by
+      dataL hG _ (zoneField _ Q hp (D.cellNum_eq_nn hp).symm B) c := by
   obtain ⟨y, κ, rfl⟩ : ∃ y κ, c = zoneBond _ Q hp y κ := ⟨_, _, eq_zoneBond _ Q hp c⟩
-  obtain ⟨y', rfl⟩ : ∃ y' : Site (S.cellNum p),
-      y = y'.cast ((torus S e he R p hp).cellNum_eq_nn hp) :=
-    ⟨y.cast ((torus S e he R p hp).cellNum_eq_nn hp).symm, (Site.cast_cast_symm _ _).symm⟩
+  obtain ⟨y', rfl⟩ : ∃ y' : Site (S.cellNum p), y = y'.cast (D.cellNum_eq_nn hp) :=
+    ⟨y.cast (D.cellNum_eq_nn hp).symm, (Site.cast_cast_symm _ _).symm⟩
   have hb : (κ, y') ∈ (torus S e he R p hp).layerBonds p hp := by simp [mem_layerBonds]
-  have hc : zoneTorusBond Q (zoneBond _ Q hp (y'.cast ((torus S e he R p hp).cellNum_eq_nn hp)) κ)
+  have hc : zoneTorusBond Q (zoneBond _ Q hp (y'.cast (D.cellNum_eq_nn hp)) κ)
       = (torus S e he R p hp).toLBond hp (κ, y') hb :=
     Subtype.ext (Prod.ext rfl (Prod.ext ((torus S e he R p hp).levelPoint_cast hp y') rfl))
   rw [hc, dataL_apply, layerRows_apply, lieRows_toLBond _ _ _ hb, Pi.single_eq_same]
@@ -148,7 +157,7 @@ theorem retainedBackgroundMovedData_zoneTorusBond (B : Fin 4 × Site (S.cellNum 
     (c : LBond (zoneT _ Q univ p hp)) :
     retainedBackgroundMovedData 1 ((torus S e he R p hp).layerRows hG p B) (zoneTorusBond Q c) =
       retainedBackgroundMovedData (zoneV0 _ Q univ p hp)
-        (dataL hG _ (zoneField _ Q hp ((torus S e he R p hp).cellNum_eq_nn hp).symm B)) c := by
+        (dataL hG _ (zoneField _ Q hp (D.cellNum_eq_nn hp).symm B)) c := by
   simp only [retainedBackgroundMovedData, layerRows_zoneTorusBond]
   exact congrArg (_ * ·) (congrFun (zoneV0_one _ Q univ hp) c).symm
 
@@ -186,6 +195,132 @@ theorem eventually_norm_dataL_zoneField_lt {r : ℝ} (hr : 0 < r) :
 
 end ZoneField
 
+/-! ### The minimal configurations of a torus and upstream's chart -/
+
+section Torus
+
+variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ} {r : ℝ}
+  {hr : G.IsLogRadius r} {hG : G.LieInput} {K : MinimiserConstants G r L} {S : Scales}
+  {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {n : ℕ} {hn : n + 1 ≤ S.k}
+
+/-- **`U_{n+1}(e^{iB})` is a regular critical configuration of the data `e^{iB}` in the axial
+gauge, with any given constant `α > 0`, for `B` near `0`** (Core `thm:minimiser`(i), (ii),
+`def:axial-gauge`): for a torus sequence of the order `n + 1` which fits the numbers `K` of
+`thm:minimiser`, with `R ≥ 27` and `L ≤ L^e`. -/
+theorem eventually_axialCriticalField_torusMovedMinimiser (H : K.IsMinimalOrbit hr hG)
+    (hK : K.Fits (DomainSeq.torus S e he R (n + 1) hn)) (hR : 27 ≤ R) (hLe : S.L ≤ S.L ^ e)
+    {α : ℝ} (hα : 0 < α) :
+    ∀ᶠ B in 𝓝 0, AxialCriticalField (DomainSeq.torus S e he R (n + 1) hn).toSeqDom hG α
+      (retainedBackgroundMovedData 1
+        ((DomainSeq.torus S e he R (n + 1) hn).layerRows hG (n + 1) B))
+      RelativeAverage.oneC
+      ((torusMovedMinimiser hr hG S e he R K.a₀v K.a₁v n hn B).cast
+        (DomainSeq.torus S e he R (n + 1) hn).size_eq_N0) := by
+  have hB₃ := K.one_le_B₃
+  set α₀ := min α (regAvgSmallConst G r S.L)
+  have hα₀ : 0 < α₀ := lt_min hα (regAvgSmallConst_pos G hr.pos S.L_pos)
+  set ε := min α₀ K.a₁v / (4 * K.B₃)
+  have h4 : 4 * K.B₃ * ε = min α₀ K.a₁v := mul_div_cancel₀ _ (by positivity)
+  have hε : 0 < ε := div_pos (lt_min hα₀ K.a₁v_pos) (by positivity)
+  have hαε : K.B₃ * ε ≤ α₀ := by nlinarith [min_le_left α₀ K.a₁v]
+  filter_upwards [Data.eventually_isRegularData_expLayer (W := Finset.univ)
+    (D := DomainSeq.torus S e he R (n + 1) hn) (hr := hr) hG (n + 1) hε] with B hB
+  have hs : (DomainSeq.torus S e he R (n + 1) hn).IsStepSetting hr hG K.a₀v K.a₁v K.B₃ S.L n
+      (Data.expLayer hG (n + 1) B) ε :=
+    { twentySeven_le_R := hR
+      blockSize_le := hLe
+      Ω_eq_empty := DomainSeq.torus_Ω_of_lt (Nat.lt_succ_self _)
+      minimalOrbit := H.minimalOrbit_univ hK
+      four_mul_le := h4 ▸ min_le_right _ _
+      isRegularData := hB }
+  have hU := hs.axialCriticalField_stepBackground le_rfl (by linarith)
+    (by nlinarith [min_le_right α₀ K.a₁v]) (hαε.trans (min_le_right _ _))
+  rw [DomainSeq.toLayer_expLayer] at hU
+  exact hU.mono (hαε.trans (min_le_left _ _))
+
+variable {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ} [NeZero R'] {D : DomainSeq S e' he' R'}
+
+/-- **The minimal configurations of a torus are regular and critical in the fibre of upstream's
+chart** (Core `def:step-setting`, `thm:minimiser`(i), `prop:comparison`(i)): let `P₀` be good
+constants on a sequence `R₀` of side `L`, `K` numbers of `thm:minimiser` which fit the torus
+sequence of the order `n + 1`, with `R ≥ 27` and `L ≤ L^e`, and `Q` a pair setting of
+`prop:polarisation` at `P₀` in any sequence `D` on the torus.  Then for the real fields `B` of
+`T^{(n+1)}` near `0` the moved minimiser `U_{n+1}(e^{iB})` (`torusMovedMinimiser`), read on the
+minimal sequence of the torus (`zoneT`), has upstream's data `e^{iιB}` moved from the trivial pair
+(`zoneV0`, at upstream's field `ι B`, `zoneField`), is regular with the constant `a^v_0` of `Q` and
+is critical.
+
+It is regular and critical with the data `e^{iB}` for the torus sequence
+(`eventually_axialCriticalField_torusMovedMinimiser`), hence for the minimal sequence of the torus,
+which has the same domains (`CriticalField.of_Ω_subset`, `RegularField.of_Ω_subset`), and its
+data are upstream's (`retainedBackgroundMovedData_zoneTorusBond`). -/
+theorem eventually_torusMovedMinimiser_mem_zoneFibre (H : K.IsMinimalOrbit hr hG)
+    (hK : K.Fits (DomainSeq.torus S e he R (n + 1) hn)) (hR : 27 ≤ R) (hLe : S.L ≤ S.L ^ e)
+    (R₀ : SeqDom) (hR₀ : S.L = R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good)
+    (Q : PairSetting hG D.toSeqDom) (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
+    (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ e') :
+    ∀ᶠ B in 𝓝 (0 : Fin 4 × Site (S.cellNum (n + 1)) → LieSpace hG),
+      (torusMovedMinimiser hr hG S e he R K.a₀v K.a₁v n hn B).cast D.size_eq_N0 ∈
+          DataFibre (zoneT _ Q univ (n + 1) hn) G
+            (retainedBackgroundMovedData (zoneV0 _ Q univ (n + 1) hn)
+              (dataL hG _ (zoneField _ Q hn (D.cellNum_eq_nn hn).symm B))) ∧
+        RegularField (zoneT _ Q univ (n + 1) hn) hG
+          ((torusMovedMinimiser hr hG S e he R K.a₀v K.a₁v n hn B).cast D.size_eq_N0) Q.P.aV0 ∧
+        CriticalField (zoneT _ Q univ (n + 1) hn) hG
+          ((torusMovedMinimiser hr hG S e he R K.a₀v K.a₁v n hn B).cast D.size_eq_N0) := by
+  obtain ⟨-, -, -, haV0, -, -, -⟩ := id hP₀
+  have hQa : Q.P.aV0 = P₀.aV0 := hSame.2.2.2.1
+  filter_upwards [eventually_axialCriticalField_torusMovedMinimiser H hK hR hLe haV0] with B hU
+  -- `U_{n+1}(e^{iB})` is regular and critical with the data `e^{iB}` for the torus sequence,
+  -- hence for the minimal sequence of the torus, with upstream's data `e^{iι B}`
+  obtain ⟨-, hRMz, -⟩ := zone_setting_facts G hG R₀ P₀ hP₀ _ Q hR₀
+    hSame hϱ hM (Nat.succ_pos n) hn (isCubeUnion_univ _ _ n)
+  have hΩ : ∀ i (x : Site (SequenceAverages.N0 D.toSeqDom)),
+      (zoneT _ Q univ (n + 1) hn).ef x ∈ (zoneT _ Q univ (n + 1) hn).Ω i →
+      (DomainSeq.torus S e he R (n + 1) hn).toSeqDom.ef x ∈
+        (DomainSeq.torus S e he R (n + 1) hn).toSeqDom.Ω i :=
+    fun i x hx ↦ (Set.ext_iff.1 (DomainSeq.zoneT_Ω_torus Q i) _).1 hx
+  refine ⟨⟨hU.mem_dataFibre.1, funext fun c ↦ ?_⟩, hQa ▸ ?_, ?_⟩
+  · exact (DomainSeq.layerData_zoneTorusBond Q _ c).symm.trans
+      ((congrFun hU.mem_dataFibre.2 (DomainSeq.zoneTorusBond Q c)).trans
+        (DomainSeq.retainedBackgroundMovedData_zoneTorusBond Q B c))
+  · exact RegularField.of_Ω_subset (S := (DomainSeq.torus S e he R (n + 1) hn).toSeqDom)
+      (T := zoneT _ Q univ (n + 1) hn) hG rfl rfl rfl hΩ haV0.le hU.regularField
+  · exact CriticalField.of_Ω_subset (S := (DomainSeq.torus S e he R (n + 1) hn).toSeqDom)
+      (T := zoneT _ Q univ (n + 1) hn) hG rfl rfl rfl
+      (Nat.mul_le_mul ((by norm_num : 2 ≤ 27).trans hR) hLe) hRMz hΩ hU.criticalField
+
+/-- **The minimal configurations of a torus are gauge transforms of upstream's `e^{ia₀ℋ(B)}`**
+(Core `thm:background-field`(iii) with `thm:minimiser`(ii), `def:polarisation`): in the setting of
+`eventually_torusMovedMinimiser_mem_zoneFibre`, for every chart `c` of `Q` at the trivial pair, for
+the real fields `B` of `T^{(n+1)}` near `0` the moved minimiser `U_{n+1}(e^{iB})` is the transform
+of upstream's `e^{ia₀ℋ(ιB)}` (`zoneE c`, at upstream's field `ι B`, `zoneField`) by a gauge
+transformation with values in `G`.
+
+The proof is the Core's: `U_{n+1}(e^{iB})` is regular and critical with the data `e^{iB}`, so it
+lies in the orbit of the configuration of the chart (`thm:minimiser`(ii),
+`RetainedSmallField.exists_eq_gauge_zoneE`). -/
+theorem eventually_torusMovedMinimiser_eq_gauge_zoneE (H : K.IsMinimalOrbit hr hG)
+    (hK : K.Fits (DomainSeq.torus S e he R (n + 1) hn)) (hR : 27 ≤ R) (hLe : S.L ≤ S.L ^ e)
+    (R₀ : SeqDom) (hR₀ : S.L = R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good)
+    (Q : PairSetting hG D.toSeqDom) (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
+    (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ e') (c : ZoneChart D.toSeqDom Q univ (n + 1) hn) :
+    ∀ᶠ B in 𝓝 (0 : Fin 4 × Site (S.cellNum (n + 1)) → LieSpace hG),
+      ∃ w : Site (SequenceAverages.N0 D.toSeqDom) → Matˣ, (∀ x, w x ∈ G.carrier) ∧
+        (torusMovedMinimiser hr hG S e he R K.a₀v K.a₁v n hn B).cast D.size_eq_N0 =
+          (zoneE c (dataL hG _ (zoneField _ Q hn (D.cellNum_eq_nn hn).symm B))).gauge w := by
+  obtain ⟨r₃, hr₃, horb⟩ := exists_eq_gauge_zoneE G _ G.isClosed_mats R₀ P₀ hP₀
+  -- upstream's field `ι B` of `B` near `0` is in the domain of the orbit and of the chart
+  filter_upwards [eventually_torusMovedMinimiser_mem_zoneFibre H hK hR hLe R₀ hR₀ P₀ hP₀ Q hSame
+      hϱ hM, eventually_norm_dataL_zoneField_lt Q _ (D.cellNum_eq_nn hn).symm hr₃,
+    eventually_norm_dataL_zoneField_lt Q _ (D.cellNum_eq_nn hn).symm (C_d_mul_cubeEps_pos Q)]
+    with B hX hB₃ hB
+  -- the minimiser lies in the orbit of the configuration of the chart
+  exact horb _ Q hR₀ hSame hϱ hM (Nat.succ_pos n) hn c _
+    (fun _ ↦ LieSpace.val_mem _) hB₃.le hB _ hX.1 hX.2.1 hX.2.2
+
+end Torus
+
 /-! ### The minimiser of a level and upstream's chart -/
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
@@ -220,50 +355,10 @@ theorem ZeroCouplingSetting.eventually_levelMinimiser_mem_zoneFibre (P : ZeroCou
           ((P.levelMinimiser n m j hj B).cast (P.size_eq_N0_levelSeqDom hj)) Q.P.aV0 ∧
         CriticalField (zoneT _ Q univ (j + 1) (Nat.succ_le_succ hj)) G.lieInput_of_compactSpace
           ((P.levelMinimiser n m j hj B).cast (P.size_eq_N0_levelSeqDom hj)) := by
-  obtain ⟨-, -, -, haV0, -, -, -⟩ := id hP₀
   have hLe : L ≤ L ^ P.e :=
     le_trans (by nlinarith [Nat.one_le_pow Q.mc L (by have := P.three_le_L; omega)]) hM
-  have hL3 := P.three_le_L
-  have h27 := P.twentySeven_le_R
-  -- the constant `ε` of the regularity of the data, with `B₃ ε` below `a^v_0` and `c₂`
-  obtain ⟨ε, hε, hε4⟩ : ∃ ε : ℝ, 0 < ε ∧
-      4 * P.K.B₃ * ε = min (min P₀.aV0 (regAvgSmallConst G P.r L)) P.K.a₁v :=
-    ⟨_, div_pos (lt_min (lt_min haV0 (regAvgSmallConst_pos G P.isLogRadius.pos (by omega)))
-      P.K.a₁v_pos) (by linarith [P.K.one_le_B₃]), mul_div_cancel₀ _ (by linarith [P.K.one_le_B₃])⟩
-  have hB₃ε : P.K.B₃ * ε ≤ 4 * P.K.B₃ * ε := by nlinarith [P.K.one_le_B₃]
-  have h₄ : 4 * P.K.B₃ * ε ≤ P.K.a₁v := hε4 ▸ min_le_right _ _
-  have hεa : ε ≤ P.K.a₁v := by nlinarith [P.K.one_le_B₃]
-  have hαa : P.K.B₃ * ε ≤ P₀.aV0 :=
-    hB₃ε.trans (hε4 ▸ (min_le_left _ _).trans (min_le_left _ _))
-  have hαc : P.K.B₃ * ε ≤ regAvgSmallConst G P.r L :=
-    hB₃ε.trans (hε4 ▸ (min_le_left _ _).trans (min_le_right _ _))
-  filter_upwards [P.eventually_isStepSetting_levelStepPoint m hj hLe hε h₄] with B hs
-  have hs : (P.levelTorus n m j hj).IsStepSetting P.isLogRadius G.lieInput_of_compactSpace P.K.a₀v
-      P.K.a₁v P.K.B₃ L j (Data.expLayer G.lieInput_of_compactSpace (j + 1) B) ε := hs
-  -- `U_{j+1}(e^{iB})` is regular and critical with the data `e^{iB}` for the torus sequence
-  have hU := hs.axialCriticalField_stepBackground le_rfl (by linarith [P.K.one_le_B₃]) hεa hαc
-  rw [DomainSeq.toLayer_expLayer] at hU
-  -- hence for the minimal sequence of the torus, with upstream's data `e^{iι B}`
-  have hRM : 2 * L ≤ P.R * L ^ P.e := by nlinarith
-  obtain ⟨-, hRMz, -⟩ := zone_setting_facts G G.lieInput_of_compactSpace R₀ P₀ hP₀ _ Q hR₀.symm
-    hSame hϱ hM (Nat.succ_pos j) (Nat.succ_le_succ hj) (isCubeUnion_univ _ _ j)
-  have hΩ : ∀ i (x : Site (SequenceAverages.N0 (P.levelSeqDom n m j hj))),
-      (zoneT _ Q univ (j + 1) (Nat.succ_le_succ hj)).ef x ∈
-        (zoneT _ Q univ (j + 1) (Nat.succ_le_succ hj)).Ω i →
-      (P.levelSeqDom n m j hj).ef x ∈ (P.levelSeqDom n m j hj).Ω i :=
-    fun i x hx ↦ (Set.ext_iff.1 (DomainSeq.zoneT_Ω_torus (S := P.chainScales n m)
-      (p := j + 1) (hp := Nat.succ_le_succ hj) Q i) _).1 hx
-  have hQa : Q.P.aV0 = P₀.aV0 := hSame.2.2.2.1
-  refine ⟨⟨hU.mem_dataFibre.1, funext fun c ↦ ?_⟩, hQa ▸ ?_, ?_⟩
-  · exact (DomainSeq.layerData_zoneTorusBond Q _ c).symm.trans
-      ((congrFun hU.mem_dataFibre.2 (DomainSeq.zoneTorusBond Q c)).trans
-        (DomainSeq.retainedBackgroundMovedData_zoneTorusBond Q B c))
-  · exact RegularField.of_Ω_subset (S := P.levelSeqDom n m j hj)
-      (T := zoneT _ Q univ (j + 1) (Nat.succ_le_succ hj)) G.lieInput_of_compactSpace rfl rfl rfl
-      hΩ (α := P₀.aV0) haV0.le (retained_regularField_mono _ _ _ hαa hU.regularField)
-  · exact CriticalField.of_Ω_subset (S := P.levelSeqDom n m j hj)
-      (T := zoneT _ Q univ (j + 1) (Nat.succ_le_succ hj)) G.lieInput_of_compactSpace rfl rfl rfl
-      hRM hRMz hΩ hU.criticalField
+  exact eventually_torusMovedMinimiser_mem_zoneFibre P.isMinimalOrbit (P.fitsBlock_chainScales _)
+    P.twentySeven_le_R hLe R₀ hR₀.symm P₀ hP₀ Q hSame hϱ hM
 
 /-- **The minimiser of a level is a gauge transform of upstream's `e^{ia₀ℋ(B)}`** (Core
 `thm:background-field`(iii) with `thm:minimiser`(ii), `def:polarisation`): for good constants
@@ -293,14 +388,9 @@ theorem ZeroCouplingSetting.eventually_levelMinimiser_eq_gauge_zoneE (P : ZeroCo
           (P.levelMinimiser n m j hj B).cast (P.size_eq_N0_levelSeqDom hj) =
             (zoneE c (dataL G.lieInput_of_compactSpace _
               (zoneField _ Q (Nat.succ_le_succ hj) (P.nn_levelSeqDom hj) B))).gauge w := by
-  obtain ⟨r₃, hr₃, horb⟩ := exists_eq_gauge_zoneE G _ G.isClosed_mats R₀ P₀ hP₀
-  -- upstream's field `ι B` of `B` near `0` is in the domain of the orbit and of the chart
-  filter_upwards [P.eventually_levelMinimiser_mem_zoneFibre R₀ hR₀ P₀ hP₀ hj Q hSame hϱ hM,
-    eventually_norm_dataL_zoneField_lt Q _ (P.nn_levelSeqDom hj) hr₃,
-    eventually_norm_dataL_zoneField_lt Q _ (P.nn_levelSeqDom hj) (C_d_mul_cubeEps_pos Q)]
-    with B hX hB₃ hB
-  -- the minimiser lies in the orbit of the configuration of the chart
-  exact horb _ Q hR₀.symm hSame hϱ hM (Nat.succ_pos j) (Nat.succ_le_succ hj) c _
-    (fun _ ↦ LieSpace.val_mem _) hB₃.le hB _ hX.1 hX.2.1 hX.2.2
+  have hLe : L ≤ L ^ P.e :=
+    le_trans (by nlinarith [Nat.one_le_pow Q.mc L (by have := P.three_le_L; omega)]) hM
+  exact eventually_torusMovedMinimiser_eq_gauge_zoneE P.isMinimalOrbit (P.fitsBlock_chainScales _)
+    P.twentySeven_le_R hLe R₀ hR₀.symm P₀ hP₀ Q hSame hϱ hM c
 
 end CoreLean.WilsonLoop

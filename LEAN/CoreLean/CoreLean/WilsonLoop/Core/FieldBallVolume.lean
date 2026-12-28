@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiConst
 
 /-!
 # The Haar measure of a ball of gauge fields
@@ -90,9 +91,8 @@ omit [CompactSpace G.carrier] in
 /-- The ball of the fields is the product of the balls of the bonds. -/
 theorem setOf_forall_mem_gaugeBall_eq_pi (m : ℕ) (r : ℝ) :
     {V : GField G m | ∀ ν x, V ν x ∈ gaugeBall G r} =
-      Set.univ.pi fun _ ↦ Set.univ.pi fun _ ↦ gaugeBall G r := by
-  ext V
-  simp [Set.mem_pi]
+      Set.univ.pi fun _ ↦ Set.univ.pi fun _ ↦ gaugeBall G r :=
+  Set.setOf_forall_mem_eq_pi_pi _
 
 omit [CompactSpace G.carrier] in
 /-- The balls of the fields increase with the radius. -/
@@ -104,10 +104,7 @@ theorem setOf_forall_mem_gaugeBall_mono (m : ℕ) {r r' : ℝ} (h : r ≤ r') :
 that of the ball in the group. -/
 theorem haarField_forall_mem_gaugeBall (m : ℕ) [NeZero m] (r : ℝ) :
     haarField G m {V | ∀ ν x, V ν x ∈ gaugeBall G r} = haar G (gaugeBall G r) ^ (4 * m ^ 4) := by
-  rw [setOf_forall_mem_gaugeBall_eq_pi, haarField, Measure.pi_pi]
-  simp only [Measure.pi_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  rw [← pow_mul, mul_comm (4 : ℕ)]
-  simp [Site, ZMod.card]
+  simp [haarField, Measure.pi_pi_setOf_forall_mem, -mem_gaugeBall, Site, ZMod.card]
 
 /-- **The Haar measure of a ball of gauge fields** ([WL] `eq:trivial-term-lower`): the fields on a
 lattice with `m` sites per side with `‖V(b) - 1‖ < r` on every bond, `0 < r ≤ 1`, have Haar measure

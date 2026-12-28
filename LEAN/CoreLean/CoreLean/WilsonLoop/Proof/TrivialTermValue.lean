@@ -17,9 +17,9 @@ is carried by several terms (`Density.labelPart`): the new term of the trivial t
 components it treats in the first class (`Label.rLabel`).  The block field of each of them is a
 measure-preserving coordinate of its fields (`DensityTerm.blockEquiv`), so that the
 value of the part is the sum of the values at the trivial field of representatives of their
-integrands continuous there (`Density.hasLabelValue_top`).  This file states what the value needs
-of these terms in the densities of a history: that their integrands have such representatives, and
-that one of them, the term of the trivial term, is itself continuous and positive there.
+integrands continuous there (`Density.hasLabelValue_top`).  This file proves that one of these terms
+in the densities of a history, the term of the trivial term, is itself continuous and positive
+there; that all of them have such representatives is `Proof/TrivialTermRepresentatives.lean`.
 
 ## Main definitions
 
@@ -31,9 +31,6 @@ that one of them, the term of the trivial term, is itself continuous and positiv
 
 ## Main statements
 
-* `TubeSetting.exists_continuousAt_ae_eq_integrand_historyDensity_top`: the integrands of the
-  terms of `ϱ^h_n` with the label of `ℓ₀` are almost everywhere equal to functions continuous at the
-  trivial field (`sorry`).
 * `RunData.hasContinuousPositiveTopTerm_next`: the operation keeps a term with the label of `ℓ₀`
   continuous on a region and positive at a block field.
 * `TubeSetting.ae_stepField_mem_topReach`: the fibres of a step at `Ω_{n+1} = 𝕋` land in the
@@ -54,14 +51,6 @@ that one of them, the term of the trivial term, is itself continuous and positiv
   operation is active (`OperationParams.IsActive`) the term of the trivial term is not the only term
   with the label of `ℓ₀`, and the value is the sum over these terms.  [WL] and the Core index the
   terms by their labels and speak of the term `ℓ₀`, the sum.
-* **A representative continuous at the trivial field is asked of every term.**  The source asserts
-  the value of the whole part, `exp A_j(1)` (Supplement `S-prop:flat-values`: the density of the
-  part at `V_j = 1`); that each of its terms has a density continuous at the trivial field is
-  stronger, and is the form in which the Lean value is computed (`Density.hasLabelValue_top`).  It
-  is asked of a representative, not of the integrand itself: the integrands of the terms formed by
-  the `𝐑`-operation with components in the first class read data which
-  `ROperationData.IsConstruction` determines only almost everywhere, and their values at the single
-  trivial field depend on the choice of these data.
 * **Pointwise for the term of the trivial term.**  Its integrand reads no such data: the minimiser
   of the step is the unique minimiser of `thm:minimiser` on regular data, and the setting of the
   fibre (`StepIdentitySetting.componentFibre`) replaces the data and the fixed field of the chosen
@@ -268,40 +257,6 @@ theorem one_mem_topReach [ConnectedSpace G.carrier] {n : ℕ} (hn : n ≤ S.k) :
       φ).mem_fibreReach_of_plaqDev_ne (Label.coe_univRegion hΛ)
       (fun p _ ↦ by rw [plaqDev_one, NNReal.coe_zero]; exact hc.ne)
       fun Vout w hw ↦ S.ae_stepField_mem_topReach 𝔇 β x hn _ (Label.coe_univRegion hΛ) Vout hw
-
-/-- **The terms of `ϱ^h_n` with the label of `ℓ₀` have densities continuous at the trivial field**
-(Supplement `S-prop:flat-values`: `N_j[1](1; ℓ₀)` is "the density, with respect to the Haar measure
-of `V_j`, of the part of it which carries the label `ℓ₀`, at `V_j = 1`"; [WL] `sec:reference-gas`,
-the proof of `lem:flat-values`; Core `thm:inductive`(i)): the integrand of every term with the label
-of `ℓ₀`, read in its block coordinate (`historyBlockEquiv`), is almost everywhere equal to a
-function continuous at `V_n = 1`.
-
-`sorry`.  For the terms which come from the terms with the label of `ℓ₀` along the run the proof is
-that of `hasContinuousRepresentativeOn_term_historyFresh` and
-`RunData.hasContinuousRepresentativeOn_term_next` (`Proof/TrivialTermRepresentatives.lean`); what is
-open are the terms which the `𝐑`-operation forms by treating all the components of a term.
-
-This is stronger than the source, which asserts the density of the whole part at
-`V_n = 1`: it asks it of each of the Lean terms which carry the part (see the module docstring).
-It is stated through a representative, not as the continuity of the integrand itself, because the
-integrand of a term which the `𝐑`-operation forms by treating all the components of a term in the
-first class (`ROperationData.rCoreTerm`) reads the densities of the integrals of the operation
-(`HasROperationData.data`), which `ROperationData.IsConstruction` determines only almost
-everywhere.  The source's argument is plausible for each term: the stage coordinates of the Core
-have smooth Jacobians and its tests are soft, and the indicators of the treated components are
-integrated over the old fields.  The group is connected, as in the source ([WL]: `G` compact,
-connected and simple; the standing setting of the Core), which the regularity of the region of the
-fluctuations needs (`ae_stepField_mem_topReach`). -/
-theorem exists_continuousAt_ae_eq_integrand_historyDensity_top [ConnectedSpace G.carrier]
-    (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
-    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n ≤ S.k)
-    (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
-    (i : (S.historyDensity 𝔇 β x n hn).Index)
-    (h : ((S.historyDensity 𝔇 β x n hn).term i).label = Label.top S.cubeSystem n hn) :
-    ∃ g : GField G (S.cubeSystem.cellNum n) → ℂ,
-      (fun V ↦ ((S.historyDensity 𝔇 β x n hn).term i).integrand
-        ((S.historyBlockEquiv 𝔇 β x hn i h).symm V)) =ᵐ[haarField G _] g ∧ ContinuousAt g 1 := by
-  sorry
 
 /-- **The step keeps a term with the label of `ℓ₀` continuous on the region of the fluctuations and
 positive at the trivial field** (Core, `lem:step-term`, `def:step-operation`, `thm:step-density`;

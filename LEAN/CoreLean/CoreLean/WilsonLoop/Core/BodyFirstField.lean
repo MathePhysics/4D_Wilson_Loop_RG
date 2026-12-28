@@ -19,6 +19,7 @@ and the constraint field is small.  The admissibility is `lem:argument-admissibl
 ## Main definitions
 
 * `Label.bodyFieldSites`: the sites of the cubes `(𝖻_X^{∼3})⁻` which carry `𝐇₃`.
+* `Label.ChainFamilies.AdmitsSmallArguments` gives the small arguments for the first two fields.
 * `MinimiserConstants.IsBodyFirstBound`: the field `𝐇₃` is defined, with small data, at the pairs
   of the constructions, as a property of the numbers.
 
@@ -357,6 +358,33 @@ end Defined
 
 /-! ### The numerical hypotheses -/
 
+namespace Label.ChainFamilies
+
+variable [NeZero N] {G : GaugeGroup N}
+variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+  {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {hL : 28 ≤ C.L}
+  {𝔟 : BoundaryParams C G} {κ : ℝ}
+
+/-- **The families of the chain admit the small arguments** (Core `def:parameter-operators`(i),
+`lem:argument-admissible`(ii)): the numerical hypotheses hold for the numbers `K` and for all
+arguments with `t, α, γ₀ ≤ c`, over the new sequence for the first field and over the outer part of
+the cut sequence for the second.  There are families with this property, by
+`ArgumentNumbers.exists_chainFamilies_admitsArguments`.  The families use Hölder exponent
+`1/2`, so the construction must choose the Core's `β_d ∈ (0, 1)` in `[1/2, 1)`. -/
+def AdmitsSmallArguments (E : ChainFamilies h𝒳 hL 𝔟 κ) (K : ArgumentNumbers) (c : ℝ) : Prop :=
+  ∀ {βd t α γ₀ : ℝ}, 1 / 2 ≤ βd → βd < 1 → 0 ≤ t → t ≤ c → α ≤ c → 0 ≤ γ₀ → γ₀ ≤ c →
+    K.AdmitsArguments (h𝒳.chainNewSeq hL) E.new βd t α γ₀ ∧
+      K.AdmitsArguments outerSeq[h𝒳, hL, 𝔟] E.outer βd t α γ₀
+
+variable {E : ChainFamilies h𝒳 hL 𝔟 κ} {K : ArgumentNumbers} {c c' : ℝ}
+
+/-- Families which admit the arguments up to `c` admit those up to a smaller number. -/
+theorem AdmitsSmallArguments.mono (h : E.AdmitsSmallArguments K c) (hc : c' ≤ c) :
+    E.AdmitsSmallArguments K c' :=
+  fun hβ hβ₁ ht htc hα hγ hγc ↦ h hβ hβ₁ ht (htc.trans hc) (hα.trans hc) hγ (hγc.trans hc)
+
+end Label.ChainFamilies
+
 /-- **The families of the chain admit small arguments** (Core `def:parameter-operators`(i),
 `lem:argument-admissible`), for an odd scale factor `L ≥ 28`: the numerical hypotheses of
 `MinimiserConstants.IsBodyFirstBound` on the families and on the argument can be met, for any
@@ -381,9 +409,7 @@ theorem ArgumentNumbers.exists_chainFamilies_admitsArguments [NeZero N] {G : Gau
         (W.data 𝔟.eMc).IsBlockSize κ (L ^ C.eM) → γ * Real.exp (112 * κ) ≤ W.c₁₂ →
         10 * C.L ^ C.eM < C.L ^ C.mT →
         ∃ E : Label.ChainFamilies h𝒳 hL 𝔟 κ, E.IsSupplied W γ ∧ E.IsPairFunction ∧
-          ∀ {βd t α γ₀ : ℝ}, 1 / 2 ≤ βd → βd < 1 → 0 ≤ t → t ≤ c → α ≤ c → 0 ≤ γ₀ → γ₀ ≤ c →
-            K.AdmitsArguments (h𝒳.chainNewSeq hL) E.new βd t α γ₀ ∧
-              K.AdmitsArguments outerSeq[h𝒳, hL, 𝔟] E.outer βd t α γ₀ := by
+          E.AdmitsSmallArguments K c := by
   obtain ⟨w₀, h⟩ := Label.exists_chainFamilies hG hodd hL₀
   refine ⟨max w₀ (K.m₁ + 4), fun w hw ↦ ?_⟩
   obtain ⟨W, rfl, H⟩ := h w ((le_max_left _ _).trans hw)

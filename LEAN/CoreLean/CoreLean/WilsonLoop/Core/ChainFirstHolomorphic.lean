@@ -162,7 +162,7 @@ sentence of `prop:second-configuration`), in one setting: for the maps `𝔶`, `
 `lem:collar-flow` and `𝒜`, `E`, `υ` of `lem:chain-link`, and the triples `(W₀, 𝔄, 𝐇₃)` at which the
 data `Label.firstLinkArgument` satisfy the hypotheses of `lem:chain-link` and the averages of
 `e^{ia₀𝔄}W₀` and the fields of the boxes are defined. -/
-theorem isFirstConfigMap (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) {U : SupportField G (𝔖₃).X}
+theorem isFirstConfigMap (hY : Cubes.IsUnionOfComponents 𝒳 Y) {U : SupportField G (𝔖₃).X}
     {ϑcol ϑf ϑ Cl Cfl cg t : ℝ} {Cβ : ℝ → ℝ} {χ : Site C.size → ℝ}
     {y : FlowArgument N C.toScales → Form1 N C.size}
     {g : FlowArgument N C.toScales → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}

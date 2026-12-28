@@ -45,11 +45,10 @@ whose number is `W_K(𝒞)` (`WLConstruction.stoppingValue`, [WL] `eq:two-integr
   the objects of the form of the loop on `ℓ₀` which are not yet defined in Lean
   (`TubeSetting.StoppingTermsData`: the constant `E_const`, the leading words and the sum over the
   families), as before.
-* **The value.**  The number of the identity of the run is `W_K(𝒞)` under the
-  hypothesis `HasRIntegralsSteps` of the run
-  (`WLConstruction.stoppingValue_eq_renormExpect`; the history sets of the terms are proved,
-  `CoreTerm.HasHistories`); the estimates assert the equality ([WL] `eq:stopping-identity`, whose
-  left side is `W_K(𝒞)`).
+* **The value.**  The number of the identity of the run is `W_K(𝒞)`
+  (`WLConstruction.stoppingValue_eq_renormExpect`, with the hypotheses of `lem:r-integrals` along
+  the run, `TubeSetting.hasRIntegralsSteps`; both in `WLConstruction.hasStoppingValue`); the
+  estimates assert the equality ([WL] `eq:stopping-identity`, whose left side is `W_K(𝒞)`).
 * **Stated for the Lean run.**  The estimates speak of the terms of the run of the construction as
   Lean defines it, not of the Core's terms.  They are the statements of [WL] once the step terms of
   the run are the Core's: the new term of a step takes its action, its fluctuation variable and its
@@ -129,7 +128,7 @@ every ensemble `𝒞` at the level `q ≥ q_♯(c_𝒞, ḡ)` with admissible lo
 
 * the number of the identity of the run at the stopping step is the renormalised expectation:
   `∫ N_{K'} / (Z_K ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)) = W_K(𝒞)` ([WL] `eq:two-integrals`, `eq:stopping-identity`;
-  `stoppingValue_eq_renormExpect` proves it under `HasRIntegralsSteps` of the run);
+  `hasStoppingValue` proves it);
 * for some supplied data of the form of the loop on `ℓ₀` (`StoppingTermsData`), the labelled terms
   of the run (`stoppingTerms`) have
   * the bounds of `lem:term-bound` with `B = B_E(𝒞)`, `I = I_*(𝒞)` and `C_w`
@@ -210,8 +209,7 @@ variable (w) in
 proof of `thm:stopping-identity`): at every torus size `m_T` and level `q` with `m_T + q ≥ 1`,
 every coupling `ḡ ∈ (0, γ₀]`, every `K ≥ j_q` and every ensemble `𝒞`, the number
 `∫ N_{K'} / (Z_K ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ))` of the run of the target (`stoppingValue`) is the
-renormalised expectation `W_K(𝒞)`.  `stoppingValue_eq_renormExpect` proves it under the hypothesis
-`HasRIntegralsSteps` of the run. -/
+renormalised expectation `W_K(𝒞)`.  `hasStoppingValue` proves it for every construction. -/
 def HasStoppingValue : Prop :=
   ∀ mT q : ℕ, 1 ≤ mT + q → ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀) (K : ℕ)
     (hK : w.rg.stoppingIndex g q ≤ K) (E : Ensemble (2 * L ^ (mT + q)) G),

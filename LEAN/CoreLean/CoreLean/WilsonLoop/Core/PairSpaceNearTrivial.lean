@@ -17,13 +17,15 @@ field, so that the derivatives there are those of the terms: a field `A` with va
 the trivial pair into `(e^{i a₀ A}, J(e^{i a₀ A}))`, which lies in the space for small `A` by
 `prop:space-stability`(ii).
 
-How small `A` has to be depends on everything, also on the torus and the scale: only the germ at
-`0` matters here.
+For the holomorphy near `0` only the germ matters, and how small `A` has to be there depends on
+everything, also on the torus and the scale.
 
 ## Main statements
 
 * `eventually_isShiftOfSize_one`: the five numbers of `eq:shift-domain` are small for small
   fields.
+* `exists_ofCurrent_expMul_mem_pairSpace`: the pair of `e^{i a₀ A}` lies in the space of pairs if
+  the numbers of `A` are at most `c min{α₀, α₁}`, with `c` independent of the torus and the scale.
 * `eventually_ofCurrent_expMul_mem_pairSpace`: **the pair of `e^{i a₀ A}` lies in the space of
   pairs** for small `A` with values in `𝔤^c`.
 * `eventually_ofCurrent_zoneE_mem_pairSpace`: the pairs of the minimal configurations of a chart
@@ -104,6 +106,35 @@ theorem eventually_isShiftOfSize_one (S : Scales) (X : Finset (Site S.size)) (j 
   · intro b _ _
     simpa using hρ.le
 
+/-- **The pair `(e^{i a₀ A}, J(e^{i a₀ A}))` of a small field lies in the space of pairs** (Core
+`prop:space-stability`(ii) at the trivial pair, with `ψ' = 0`): there are numbers `a` and `c > 0`,
+which depend on `P₀` only, such that for `0 ≤ α₀, α₁ ≤ a` the pair of a field `A` with values in
+`𝔤^c` lies in `𝔘^c_j(X; α₀, α₁)` if its numbers of `eq:shift-domain` on `X`, at the trivial gauge
+field, are at most `c min{α₀, α₁}`. -/
+theorem exists_ofCurrent_expMul_mem_pairSpace [NeZero N] (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (R₀ : Lattices.SeqDom)
+    (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
+    ∃ a c : ℝ, 0 < a ∧ 0 < c ∧ ∀ {C : CubeSystem} (P : PairSpaceParams N C G), C.L = R₀.L →
+      P.setting.consts.SameNumbers P₀ → 28 ≤ C.L →
+    ∀ {j : ℕ}, j ≤ C.k → ∀ (X : Finset (Site C.size)) {α₀ α₁ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ → α₀ ≤ a →
+      α₁ ≤ a → ∀ {A : Form1 N C.size}, (∀ μ x, A μ x ∈ G.lieC) →
+      IsShiftOfSize C.toScales 1 X j P.βd (c * min α₀ α₁) A 0 →
+      PairOn.ofCurrent (C.spacing 0 : ℂ) P.setting.hG X (expMul (C.spacing 0 : ℂ) A 1) ∈
+        pairSpace P j X α₀ α₁ α₀ := by
+  obtain ⟨a, c, ha, -, hc, H⟩ := exists_move_mem_pairSpace G hG R₀ P₀ hP₀
+  refine ⟨a, c, ha, hc, fun P hL hP h28 j hj X α₀ α₁ hα₀ hα₁ hα₀a hα₁a A hAl hA ↦ ?_⟩
+  rw [← PairOn.trivial_move_eq_ofCurrent]
+  refine H P hL hP h28 hα₀ hα₁ hα₀a hα₁a le_rfl (U := 1) (A' := 0)
+    { j_le := hj
+      rep := isPairSpaceRep_trivial P.Br_nonneg (by positivity) (by positivity) (by positivity)
+      derived := ?_
+      A_mem := hAl
+      ψ_mem := fun _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie
+      shift := ?_ }
+  · rw [SupportField.toConfig_extend_one_one, PairOn.toConfig_trivial]
+    exact P.setting.derived_one j X (by positivity)
+  · rwa [SupportField.toConfig_extend_one_one]
+
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier]
   {C : CubeSystem} {P : PairSpaceParams N C G} {P₀ : DerivedConstants P.setting.hG C.L}
 
@@ -117,24 +148,14 @@ theorem eventually_ofCurrent_expMul_mem_pairSpace (hP₀ : P₀.Good)
     ∀ᶠ A in 𝓝 (0 : Form1 N C.size), (∀ μ x, A μ x ∈ G.lieC) →
       PairOn.ofCurrent (C.spacing 0 : ℂ) P.setting.hG X (expMul (C.spacing 0 : ℂ) A 1) ∈
         pairSpace P j X α₀ α₁ α₀ := by
-  obtain ⟨a, c, ha, -, hc, H⟩ := exists_move_mem_pairSpace G P.setting.hG C.seqDom P₀ hP₀
+  obtain ⟨a, c, ha, hc, H⟩ :=
+    exists_ofCurrent_expMul_mem_pairSpace G P.setting.hG C.seqDom P₀ hP₀
   have h₀ : 0 < min α₀ a := lt_min hα₀ ha
   have h₁ : 0 < min α₁ a := lt_min hα₁ ha
-  have hρ : 0 < c * min (min α₀ a) (min α₁ a) := mul_pos hc (lt_min h₀ h₁)
-  filter_upwards [eventually_isShiftOfSize_one C.toScales X j P.βd_pos.le hρ] with A hA hAl
-  rw [← PairOn.trivial_move_eq_ofCurrent]
-  refine pairSpace_mono (min_le_left _ _) (min_le_left _ _) (min_le_left _ _) <|
-    H P rfl hP hL h₀.le h₁.le (min_le_right _ _) (min_le_right _ _) le_rfl
-      (U := 1) (A' := 0)
-      { j_le := hj
-        rep := isPairSpaceRep_trivial P.Br_nonneg (by positivity) (by positivity) (by positivity)
-        derived := ?_
-        A_mem := hAl
-        ψ_mem := fun _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie
-        shift := ?_ }
-  · rw [SupportField.toConfig_extend_one_one, PairOn.toConfig_trivial]
-    exact P.setting.derived_one j X (by positivity)
-  · rwa [SupportField.toConfig_extend_one_one]
+  filter_upwards [eventually_isShiftOfSize_one C.toScales X j P.βd_pos.le
+    (mul_pos hc (lt_min h₀ h₁))] with A hA hAl
+  exact pairSpace_mono (min_le_left _ _) (min_le_left _ _) (min_le_left _ _) <|
+    H P rfl hP hL hj X h₀.le h₁.le (min_le_right _ _) (min_le_right _ _) hAl hA
 
 /-- **The pairs of the minimal configurations lie in the spaces of pairs near the trivial data**
 (Core `lem:cell-energy`, "The kernel of the cell"; `prop:near-derivatives`(v)): for a chart of

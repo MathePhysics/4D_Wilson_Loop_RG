@@ -16,6 +16,7 @@ The structure `Label.ChainCentre.HasSmallPolydisc` is this condition on the cent
 
 ## Main definitions
 
+* `Cubes.IsUnionOfComponents` means that a domain contains each component that it meets.
 * `CoreLean.WilsonLoop.Label.IsConfigDomain`: the domain of a configuration of the chain.
 * `CoreLean.WilsonLoop.Label.AreConfigDomains`: the domains `Y₂`, `Y₃` of the second and of the
   first configuration.
@@ -45,6 +46,24 @@ open Finset
 
 namespace CoreLean.WilsonLoop
 
+/-- The domain `Y` contains every component of `𝒳` with which it shares a cube
+(Core, `def:chain-pair`). Cubes outside all components are unrestricted. -/
+def Cubes.IsUnionOfComponents {m : ℕ} (𝒳 : Finset (Finset (Fin 4 → ZMod m)))
+    (Y : Finset (Fin 4 → ZMod m)) : Prop :=
+  ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y
+
+/-- A common cube puts the whole component in the domain (`def:chain-pair`). -/
+theorem Cubes.IsUnionOfComponents.subset_of_mem {m : ℕ}
+    {𝒳 : Finset (Finset (Fin 4 → ZMod m))} {X Y : Finset (Fin 4 → ZMod m)}
+    (h : IsUnionOfComponents 𝒳 Y) (hX : X ∈ 𝒳) {i} (hi : i ∈ X) (hiY : i ∈ Y) : X ⊆ Y :=
+  h X hX ⟨i, mem_inter.2 ⟨hi, hiY⟩⟩
+
+/-- A common site suffices at any grid spacing (`def:chain-pair`). -/
+theorem Cubes.IsUnionOfComponents.subset_of_mem_unionSites {n : ℕ} [NeZero n] {g : CubeGrid n}
+    {𝒳 : Finset (Finset g.Idx)} {X Y : Finset g.Idx} (h : IsUnionOfComponents 𝒳 Y)
+    (hX : X ∈ 𝒳) {x : Site n} (hx : x ∈ g.unionSites X) (hxY : x ∈ g.unionSites Y) : X ⊆ Y :=
+  h.subset_of_mem hX (CubeGrid.mem_unionSites.1 hx) (CubeGrid.mem_unionSites.1 hxY)
+
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
@@ -55,7 +74,7 @@ union of cubes of `π_n` which contains every component of `𝒳` with which it 
 structure IsConfigDomain (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx))
     (Y : Finset (C.pi n ℓ.ord_le).Idx) : Prop where
   isConn : Cubes.IsConn Y
-  subset_of_nonempty_inter : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y
+  subset_of_nonempty_inter : Cubes.IsUnionOfComponents 𝒳 Y
 
 variable (ℓ) in
 /-- **The domains `Y₂`, `Y₃` of the second and of the first configuration** (Core,

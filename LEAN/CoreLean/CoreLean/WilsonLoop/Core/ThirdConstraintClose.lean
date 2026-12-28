@@ -24,7 +24,7 @@ size `ϑ'`.  Here `α` is a hypothesis.
 
 ## Main statements
 
-* `Label.exists_thirdFieldRows_le`: the constraint field of `𝐇₁` lies in `𝔤ᶜ` and is at most
+* `Label.exists_thirdFieldRows_le`: the constraint field of `𝐇₁` lies in `𝔤` and is at most
   `480 L α` in the units of its layer.
 
 ## References
@@ -95,7 +95,7 @@ theorem isNearAverages_one [NeZero N] (G : GaugeGroup N) (ℓ : Label C n)
 `L` only, with the following property.  If in every component `X ∈ 𝒳` whose set `X^{∼-1}` contains
 the ends of a bond `c'` of the layers the data of the label are regular with the constant `c` and
 within `α ≤ c` of the averages of `U₂` (`Label.IsNearAverages`), then the constraint field at `c'`
-lies in `𝔤ᶜ`, and `a_j‖𝔟₁(c')‖ ≤ 480 L α`. -/
+lies in `𝔤`, and `a_j‖𝔟₁(c')‖ ≤ 480 L α`. -/
 theorem exists_thirdFieldRows_le [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {eW : ℕ}
       {hw : eW ≤ C.eM} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
@@ -104,7 +104,7 @@ theorem exists_thirdFieldRows_le [NeZero N] (G : GaugeGroup N) [CompactSpace G.c
       (∀ X ∈ 𝒳, (c'.1.2.2, (ℓ.toDomainSeq.reblock eW hw).lbondSite c') ∈
         C.bondsWithin c'.scale c'.2.1 (ℓ.componentInterior X) →
           ∃ V W : Data G C.toScales, ℓ.IsNearAverages X V₀ U₂ V W c α) →
-      ℓ.thirdFieldRows hw 𝒳 V₀ U₂ c' ∈ G.lieC ∧
+      ℓ.thirdFieldRows hw 𝒳 V₀ U₂ c' ∈ G.lie ∧
         c'.ac * ‖ℓ.thirdFieldRows hw 𝒳 V₀ U₂ c'‖ ≤ 480 * L * α := by
   classical
   obtain ⟨c, hc, H⟩ := DomainSeq.exists_principalConstraintField_toLayer_le G L
@@ -113,7 +113,7 @@ theorem exists_thirdFieldRows_le [NeZero N] (G : GaugeGroup N) [CompactSpace G.c
   unfold thirdFieldRows DomainSeq.cutRows
   split_ifs with hmem
   swap
-  · exact ⟨(G.lieCSubmodule G.lieInput_of_compactSpace).zero_mem, by
+  · exact ⟨G.zero_mem_lie, by
       rw [norm_zero, mul_zero]; positivity⟩
   obtain ⟨X, hX, hcX⟩ := mem_biUnion.1 hmem
   obtain ⟨V, W, h⟩ := hnear X hX hcX
@@ -132,7 +132,7 @@ theorem exists_thirdFieldRows_le [NeZero N] (G : GaugeGroup N) [CompactSpace G.c
       rw [pow_one] at h₂
       omega) hα hαc h.isInteriorRegular c' hXu
     hcX fun i hi _ b hb hbX ↦ h.bondDeviation_le i hi b hb hbX
-  exact ⟨G.lie_subset_lieC key.1, key.2⟩
+  exact key
 
 end Label
 

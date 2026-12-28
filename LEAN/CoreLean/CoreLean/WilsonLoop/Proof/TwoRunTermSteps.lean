@@ -3,6 +3,9 @@ module
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
+public import CoreLean.WilsonLoop.Proof.StoppingTermSteps
+public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
+public import CoreLean.WilsonLoop.Proof.TwoRunPairEstimates
 public import CoreLean.WilsonLoop.Proof.TwoRunTermEstimates
 
 /-!
@@ -22,7 +25,10 @@ of [WL] with the densities of the Core, at constants beyond a threshold and a sm
   `thm:lf-comparison` with `lem:soft-shells`, `cor:tested-quantities`, `prop:minimiser-distance`,
   `prop:stopping-shells` and Supplement `S-prop:dressed-loops-two-runs`, as the proof of
   `thm:cauchy` in `sec:cauchy-proof` combines them
-  (`exists_eventually_hasPairBounds_of_hasDensities`).
+  (`exists_eventually_hasPairBounds_of_hasDensities`), proved from the estimates of the pairs in
+  common variables (`exists_eventually_hasPairEstimates_of_hasDensities`) and
+  `prop:large-field-weight` (`exists_eventually_hasLargeFieldWeight_of_hasDensities`,
+  `Proof/StoppingTermSteps.lean`).
 
 `exists_eventually_hasTwoRunTermBounds_of_hasDensities` (`Proof/RGInduction.lean`) is proved from
 them and the three parts of the estimates at the stopping step (`Proof/StoppingTermSteps.lean`) by
@@ -38,14 +44,19 @@ at the shared scales (`lem:shared-parameters`(i)) are proved
   half; Supplement `S-lem:matched-terms` at the order `K'`, for every construction
   (`ZeroCouplingSetting.WLConstruction.hasShiftedLabels`, whose proof rests on Supplement
   `S-lem:matched-terms` at every order, `TubeSetting.IsShift.exists_agreeShifted_of_mem_labels`).
+* `exists_eventually_hasPairBounds_of_hasDensities`: [WL] `thm:lf-comparison`,
+  `prop:stopping-shells`, from the estimates of the pairs and `prop:large-field-weight`
+  (`ZeroCouplingSetting.WLConstruction.HasPairEstimates.hasPairBounds`).
 
 The other two statements are not yet proved.  Their proofs record the proved infrastructure
 built for each, so that the dependency graph shows it until the steps that use it are stated.
 
 * `exists_eventually_hasUnshiftedLabels_of_hasDensities`: [WL] `lem:matched-decomposition`, last
   sentence (**tentative**, Core `lem:relic-reach`(i)).
-* `exists_eventually_hasPairBounds_of_hasDensities`: [WL] `thm:lf-comparison`,
-  `prop:stopping-shells`.
+* `exists_eventually_hasPairEstimates_of_hasDensities`: [WL] `thm:lf-comparison`,
+  `prop:stopping-shells`, Supplement `S-prop:dressed-loops-two-runs` on each young pair in common
+  variables (any presentation; the physical one of Supplement `S-lem:matched-terms` is the witness
+  in [WL]).
 
 ## Implementation notes
 
@@ -170,35 +181,43 @@ theorem exists_eventually_hasMatchedTerms_of_hasDensities (G : GaugeGroup N)
     fun _ _ _ _ _ _ _ _ ⟨h, h'⟩ ↦ (h.and h').mono fun _ _ ⟨hs, hu⟩ ↦
       ZeroCouplingSetting.WLConstruction.hasMatchedTerms_iff.2 ⟨hs, hu⟩
 
-/-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
-of the Core.**  For a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold
-of the constants such that every construction of [WL] at constants with the conditions of [WL]
-beyond it, a small bound `γ_♯`, a small `γ` and the densities of the Core has the bounds of the
-young pairs of its two runs (`ZeroCouplingSetting.WLConstruction.HasPairBounds`): for every
-ensemble `𝒞` with admissible loops at a level `q ≥ q_♯(c_𝒞, ḡ)` there are exponents of the
-comparison and constants `C`, `c > 0`, `0 ≤ ρ < 1` such that for `K` large, each run divided by a
-constant (the scalar constant of its trivial label in [WL] `sec:cauchy-proof`), the masses and the
-numerators of the all-small-field pair differ by at most `a_K (Z_A + Z_B)`, and those of the other
-young pairs at the depth `⌊H/2⌋`, summed, by at most `a_K (Z_A + Z_B)`, with
-`a_K = C (ρ^K + e^{-cH} + H^{2 - a_*} + x^W_K)` ([WL] `eq:cauchy-sequence`).  It is **tentative**
-where `lem:relic-reach`(i) merges a term of run B into a matched term
-(`ZeroCouplingSetting.WLConstruction.HasPairBounds`).
+/-- **[WL] `thm:lf-comparison`, `prop:stopping-shells` and Supplement
+`S-prop:dressed-loops-two-runs` on the young pairs, for every construction with the densities of
+the Core.**  For a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold
+of the constants such that for all constants with the conditions of [WL] beyond it there is a
+coefficient `b ≥ 2` of the history factors (`b = C_w + 1` in [WL], with the constant `C_w ≥ 1` of
+`eq:attached-weight`) such that every construction of [WL] with these constants, a small bound
+`γ_♯`, a small `γ` and the densities of the Core has the estimates of the young pairs of its two
+runs (`ZeroCouplingSetting.WLConstruction.HasPairEstimates`): for every ensemble `𝒞` with
+admissible loops at a level `q ≥ q_♯(c_𝒞, ḡ)` there are exponents of the comparison and constants
+`C`, `c > 0`, `0 ≤ ρ < 1` such that for `K` large, each run divided by a constant, the
+all-small-field pair and every other young pair at the depth `⌊H/2⌋` have presentations in common
+variables (`StoppingTerms.PairPresentation`; any presentation will do, the witness in [WL] being the
+physical one of Supplement `S-lem:matched-terms`) with `eq:lf-comparison`, the bound of the words
+(`lem:term-bound`), the bound of their difference (`S-prop:dressed-loops-two-runs`) and the
+excesses of `eq:three-piece` (`thm:lf-comparison`; `prop:stopping-shells` with `lem:soft-shells`
+for `ℓ₀`), at the rate `C a_K` relative to the history factors `e^{b P}`.  It is **tentative** where
+`lem:relic-reach`(i) merges a term of run B into a matched term, as `HasPairBounds` is.
 
 [WL] bounds the geometric terms `λ_K` (`eq:leading-word-difference`) and `b^{(S)}_K`
-(`eq:stopping-shells`) by `C ρ^K`, the exchange of the stopping tests of `ℓ₀` by
-`prop:stopping-shells`, the excess integrals and the densities on the common support by
-`thm:lf-comparison` and `lem:soft-shells`, and the dressed loops by Supplement
-`S-prop:dressed-loops-two-runs`; with the constant of run B kept, the difference of the constant
-exponents, at most `C x^W_K` (Supplement `S-eq:loop-numbers`), enters the same bounds
+(`eq:stopping-shells`) by `C ρ^K` (`Ensemble.leadingWordRate_add_stoppingShellRate_le`); with the
+constant of run B kept, the difference of the constant exponents, at most `C x^W_K` (Supplement
+`S-eq:loop-numbers`), enters the bound of the difference of the words
 (`Proof/TwoRunTermEstimates.lean`). -/
-theorem exists_eventually_hasPairBounds_of_hasDensities (G : GaugeGroup N)
+theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasPairBounds Λstar) := by
+    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∃ b : ℝ, 2 ≤ b ∧
+      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
+        (·.HasPairEstimates Λstar b) := by
   have := hsimple.neZero
+  -- The geometric terms `λ_K` and `b^{(S)}_K` of [WL] eq:cauchy-sequence are at most `C ρ^K`.
+  have _ := @Ensemble.leadingWordRate_add_stoppingShellRate_le
+  -- The shell of the stopping tests of `ℓ₀` in each run (prop:stopping-shells): a uniform
+  -- difference `q` of the tests costs `q` times the sharp mass bound.
+  have _ := @TrivialTermPresentation.abs_mass_sub_and_norm_numerator_sub_le.{0}
   -- There is at most one matching of the two runs, so the bound of the young pairs for every
   -- matching is that of the matching of the choices.
   have _ := @StoppingTerms.Matching.subsingleton_of_injective_label
@@ -254,6 +273,38 @@ theorem exists_eventually_hasPairBounds_of_hasDensities (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.IsShift.δ'_succ
   have _ := @ParameterConstants.TubeSetting.κs_eq_of_isRunData
   sorry
+
+/-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
+of the Core.**  For a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold
+of the constants such that every construction of [WL] at constants with the conditions of [WL]
+beyond it, a small bound `γ_♯`, a small `γ` and the densities of the Core has the bounds of the
+young pairs of its two runs (`ZeroCouplingSetting.WLConstruction.HasPairBounds`): for every
+ensemble `𝒞` with admissible loops at a level `q ≥ q_♯(c_𝒞, ḡ)` there are exponents of the
+comparison and constants `C`, `c > 0`, `0 ≤ ρ < 1` such that for `K` large, each run divided by a
+constant (the scalar constant of its trivial label in [WL] `sec:cauchy-proof`), the masses and the
+numerators of the all-small-field pair differ by at most `a_K (Z_A + Z_B)`, and those of the other
+young pairs at the depth `⌊H/2⌋`, summed, by at most `a_K (Z_A + Z_B)`, with
+`a_K = C (ρ^K + e^{-cH} + H^{2 - a_*} + x^W_K)` ([WL] `eq:cauchy-sequence`).  It is **tentative**
+where `lem:relic-reach`(i) merges a term of run B into a matched term
+(`ZeroCouplingSetting.WLConstruction.HasPairBounds`).
+
+[WL] proves it in `sec:cauchy-proof` from the estimates of the pairs in common variables
+(`exists_eventually_hasPairEstimates_of_hasDensities`) and `prop:large-field-weight`
+(`exists_eventually_hasLargeFieldWeight_of_hasDensities`) at the coefficient `C_w + 1` of the
+history factors (`ZeroCouplingSetting.WLConstruction.HasPairEstimates.hasPairBounds`). -/
+theorem exists_eventually_hasPairBounds_of_hasDensities (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
+    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
+      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasPairBounds Λstar) := by
+  have := hsimple.neZero
+  refine ((exists_eventually_hasPairEstimates_of_hasDensities G hsimple Λstar L hΛ hOdd hL).and
+    (exists_eventually_hasLargeFieldWeight_of_hasDensities G hsimple Λstar L hΛ hOdd hL)).mono ?_
+  rintro P T C eMc O Hc K - ⟨⟨b, hb, h⟩, hLF⟩
+  exact (h.and (hLF b hb)).mono fun _ _ hw ↦
+    hw.1.hasPairBounds hw.2 (zero_le_two.trans hb) le_rfl
 
 end WilsonLoop
 

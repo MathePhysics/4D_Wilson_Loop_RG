@@ -7,19 +7,28 @@ public import Mathlib.Data.Fintype.Prod
 /-!
 # Reflected placements of marked plaquettes in closed unit cells
 
-[FV] `lem:sparse`. A cell is indexed by its lower vertex. For fixed directions `i < j` and
-parity vector `t`, choose in each cell the plaquette whose base in each transverse direction
-has parity `t`. This chooses a face even when every plaquette is on a cell boundary.
+The grouping argument for [FV] `lem:sparse` selects a common placement of the marked
+plaquettes under successive reflections.
 
-* `TorusSite.exists_many_plaquettes` selects distinct cells of one orientation and placement.
-* `TorusSite.card_le_card_image_plaqBase_mul` accounts for multiplicity on the boundaries.
+## Main statements
+
+* `TorusSite.exists_card_le_mul_card_of_plaqBase_mem` selects distinct cells with one
+  orientation and placement.
+* `TorusSite.card_le_card_image_plaqBase_mul` bounds the multiplicity on cell boundaries.
 * `TorusSite.plaqBase_reflect` gives compatibility with reflection through sites.
-* `TorusReflection.torusGibbsReal_forall_mem_le_rpow` gives the estimate for cell events.
+* `TorusField.isMarked_pullback_plaqBase_iff` and `TorusField.isMarked_plaqBase_iff_of_eqOn`
+  give the covariance and locality of the mark in each cell.
+
+## Implementation notes
+
+Index each cell by its lower vertex. For fixed directions `i < j` and parity vector `t`,
+choose the plaquette whose base in each transverse direction has parity `t`. This selects
+a face even when every plaquette is on a cell boundary.
 -/
 
 @[expose] public section
 
-open Finset Chessboard MeasureTheory
+open Finset Chessboard
 
 noncomputable section
 
@@ -65,7 +74,8 @@ theorem card_le_card_image_plaqBase_mul (i j : Fin d) (t : Fin d → ZMod 2)
 /-- Group a nonempty set of plaquettes by orientation and vertex parity. The selected
 plaquettes have distinct lower vertices and the same placement in their closed unit cells
 ([FV] `lem:sparse`). -/
-theorem exists_many_plaquettes (P : Finset (Fin d × Fin d × TorusSite n)) (hne : P.Nonempty)
+theorem exists_card_le_mul_card_of_plaqBase_mem (P : Finset (Fin d × Fin d × TorusSite n))
+    (hne : P.Nonempty)
     (hp : ∀ p ∈ P, p.1 < p.2.1) :
     ∃ i j : Fin d, i < j ∧ ∃ t : Fin d → ZMod 2, ∃ S : Finset (TorusSite n),
       #P ≤ (d.choose 2 * 2 ^ d) * #S ∧
@@ -173,52 +183,5 @@ theorem TorusField.isMarked_plaqBase_iff_of_eqOn {i j : Fin d} (hij : i ≠ j)
   obtain ⟨hj, hj'⟩ := hb j i hij.symm or_comm
   unfold IsMarked plaq
   rw [h _ _ hi, h _ _ hi', h _ _ hj, h _ _ hj']
-
-variable [∀ μ, NeZero (n μ)] [CompactSpace G.carrier]
-
-/-- **Chessboard estimate for events** ([FV] `lem:sparse`). The probability of observing
-reflected copies of a cell event on `S` is bounded by the corresponding power of its
-probability on the whole lattice. -/
-theorem TorusReflection.torusGibbsReal_forall_mem_le_rpow (hn : ∀ μ, Even (n μ)) (β : ℝ)
-    (E : TorusSite n → TorusField G n → Prop) (hm : ∀ x, MeasurableSet {U | E x U})
-    (hd : ∀ x μ a, level μ a x < n μ / 2 → ∀ U V,
-      (∀ ν y, InHalf μ a (n μ / 2) ν y → U ν y = V ν y) → (E x U ↔ E x V))
-    (hr : ∀ x μ a U, E (reflect μ (2 * a - 1) x) (pullback μ a U) ↔ E x U)
-    (S : Finset (TorusSite n)) :
-    (torusGibbs G n β).real {U | ∀ x ∈ S, E x U} ≤
-      ((torusGibbs G n β).real {U | ∀ x, E x U} ^ (Fintype.card (TorusSite n) : ℝ)⁻¹) ^ #S := by
-  classical
-  let X (b : Bool) (x : TorusSite n) (U : TorusField G n) :=
-    if b = true → E x U then (1 : ℂ) else 0
-  have hm' (b : Bool) (x) : MeasurableSet {U | b = true → E x U} := by
-    cases b <;> simp [hm]
-  have hi (p : TorusSite n → Bool) :
-      ‖∫ U, ∏ x, X (p x) x U ∂torusGibbs G n β‖ =
-        (torusGibbs G n β).real {U | ∀ x, p x = true → E x U} := by
-    have he : (fun U ↦ ∏ x, X (p x) x U) =
-        {U | ∀ x, p x = true → E x U}.indicator (fun _ ↦ (1 : ℂ)) := by
-      funext U
-      simp [X, Fintype.prod_boole, Set.indicator]
-    have hs : MeasurableSet {U | ∀ x, p x = true → E x U} := by
-      rw [Set.ofPred_forall]
-      exact MeasurableSet.iInter fun x ↦ hm' _ x
-    rw [he, integral_indicator_const _ hs, norm_smul, norm_one, mul_one,
-      Real.norm_of_nonneg measureReal_nonneg]
-  let f (x) := decide (x ∈ S)
-  have hc := norm_integral_prod_le_prod_rpow hn β X
-    (fun b x ↦ Measurable.ite (hm' b x) measurable_const measurable_const)
-    (fun b x ↦ ⟨1, fun U ↦ by unfold X; split <;> simp⟩)
-    (fun b x μ a hx U V h ↦ by simp [X, hd x μ a hx U V h])
-    (fun b x μ a U ↦ by simp [X, hr]) f
-  simp_rw [hi] at hc
-  have he (y : TorusSite n) :
-      (torusGibbs G n β).real {U | ∀ x, f y = true → E x U} ^
-        (Fintype.card (TorusSite n) : ℝ)⁻¹ =
-      if y ∈ S then (torusGibbs G n β).real {U | ∀ x, E x U} ^
-        (Fintype.card (TorusSite n) : ℝ)⁻¹ else 1 := by
-    by_cases hy : y ∈ S <;> simp [f, hy]
-  simp_rw [he] at hc
-  rw [prod_ite_mem, univ_inter, prod_const] at hc
-  simpa [f] using hc
 
 end CoreLean.WilsonLoop

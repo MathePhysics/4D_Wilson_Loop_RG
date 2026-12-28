@@ -145,7 +145,8 @@ theorem hasRestFiniteComponentHaarBlocks_stepOptComponentForm (a : ℝ)
     (stepOptComponentForm a σ i).HasRestFiniteComponentHaarBlocks :=
   forall_stepOpt (p := fun σ i ↦ (stepOptComponentForm a σ i).HasRestFiniteComponentHaarBlocks)
     (fun τ hτ i ↦ (hasRestFiniteComponentHaarBlocks_stepComponentForm τ (hs τ hτ) (hc τ hτ)
-      (hg τ hτ) (h τ hτ) i).mulIntegrand _ _) i
+      (hg τ hτ) (h τ hτ) i).mulIntegrand _
+        (CoreTerm.measurable_historyFactor _ a)) i
 
 end Density
 

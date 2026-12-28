@@ -122,9 +122,10 @@ theorem exists_nonempty_retainedAverageInitialData (G : GaugeGroup N) [CompactSp
       initial_plaquettes := fun ν ρ x _ ↦ hP ν ρ x }
 
 /-- **The averages of `e^{iX}U` are bounded in the setting of the lifts** (Core
-`lem:average-kernels`, `eq:average-kernels`), for `L ≥ 3` and a constant `a > 0` which depends on
-`L` and `G` only: at every bond of the layers `|Q_cA|` is at most twice the maximum and twice the
-mean of `|A|` over the bonds of `c`. -/
+`lem:average-kernels`, the first bound of `eq:average-kernels`), for `L ≥ 3` and a constant
+`a > 0` depending on `L` and `G` only.  At each layer bond `c`, `|Q_cA|` is at most twice the
+maximum of `|A|` on its support.  The kernel bound sums `|A|` over the bonds of `c` with
+coefficient `2 L^{-4j}` at scale `j`. -/
 theorem exists_retainedAverageLocalBounds (G : GaugeGroup N) [CompactSpace G.carrier] {L : ℕ}
     (hL : 3 ≤ L) : ∃ a > 0, ∀ S : SeqDom, S.L = L → 2 ≤ S.mT →
       ∀ (U : Config N (SequenceAverages.N0 S)) (X : Form1 N (SequenceAverages.N0 S)),

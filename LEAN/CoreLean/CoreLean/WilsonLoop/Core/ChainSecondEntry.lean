@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
+public import CoreLean.WilsonLoop.Core.ChainPairDomains
 public import CoreLean.WilsonLoop.Core.WilsonPartLocality
 
 /-!
@@ -212,7 +213,7 @@ variable {𝔫 : StageNumbers C G} {𝔟 : BoundaryParams C G} {hG : G.LieInput}
 with `lem:second-entry`(i)). -/
 theorem firstField_eq_of_samePairOn {eW : ℕ} {hw : eW ≤ C.eM}
     {E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ} (hE : E.IsPairFunction)
-    (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (h : newWalkSeq[h𝒳, hL, hw].IsCubeFieldDefined E
       (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) t F (Cubes.shrink 1 Y))
     (h' : newWalkSeq[h𝒳, hL, hw].IsCubeFieldDefined E
@@ -237,7 +238,7 @@ theorem firstField_eq_of_samePairOn {eW : ℕ} {hw : eW ≤ C.eM}
 and the same reference data in the boxes in `Y₃`. -/
 theorem secondField_eq_of_samePairOn {eW : ℕ} {hw : eW ≤ 𝔟.eMc}
     {E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom hG C.eM n κ}
-    (hE : E.IsPairFunction) (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+    (hE : E.IsPairFunction) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (h : outerWalkSeq[h𝒳, hL, 𝔟, hw].IsCubeFieldDefined E
       (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) t F (Cubes.shrink 1 Y))
     (h' : outerWalkSeq[h𝒳, hL, 𝔟, hw].IsCubeFieldDefined E

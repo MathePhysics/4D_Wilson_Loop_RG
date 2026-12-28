@@ -19,7 +19,7 @@ point separation.
 ## Main statements
 
 * `Representation.IsIntertwiningMap.exists_finiteDimensional_subrepresentation`
-* `Representation.IsUnitary.exists_unitary_eq_one_iff`
+* `Representation.IsUnitary.toUnitaryGroup` and `Representation.IsUnitary.toUnitaryGroup_eq_one_iff`
 
 ## Implementation notes
 
@@ -75,11 +75,14 @@ theorem IsUnitary.subrepresentation (hρ : ρ.IsUnitary) (P : Subrepresentation 
     P.toRepresentation.IsUnitary :=
   fun g v w ↦ hρ g v.val w.val
 
-/-- In an orthonormal basis, a continuous finite-dimensional unitary representation
-gives a continuous homomorphism into the unitary group with the same kernel. -/
-theorem IsUnitary.exists_unitary_eq_one_iff [TopologicalSpace G] [FiniteDimensional 𝕜 V]
-    (hρ : ρ.IsUnitary) (hc : ρ.IsContinuous) :
-    ∃ τ : G →ₜ* unitaryGroup (Fin (finrank 𝕜 V)) 𝕜, ∀ g, τ g = 1 ↔ ρ g = 1 := by
+section UnitaryGroup
+
+variable [TopologicalSpace G] [FiniteDimensional 𝕜 V]
+
+/-- The continuous homomorphism into the unitary group in the standard orthonormal basis.
+This is the matrix realisation used for Peter–Weyl point separation. -/
+noncomputable def IsUnitary.toUnitaryGroup (hρ : ρ.IsUnitary) (hc : ρ.IsContinuous) :
+    G →ₜ* unitaryGroup (Fin (finrank 𝕜 V)) 𝕜 := by
   let b := stdOrthonormalBasis 𝕜 V
   let A := LinearMap.toMatrixOrthonormal b
   have hu (g : G) : A (ρ g) ∈ unitary _ := by
@@ -89,18 +92,31 @@ theorem IsUnitary.exists_unitary_eq_one_iff [TopologicalSpace G] [FiniteDimensio
     refine continuous_matrix fun i j ↦ ?_
     simp only [A, LinearMap.toMatrixOrthonormal_apply_apply]
     exact continuous_const.inner (hc.continuous_apply _)
-  let τ : G →ₜ* unitaryGroup (Fin (finrank 𝕜 V)) 𝕜 :=
+  exact
     { toFun g := ⟨A (ρ g), hu g⟩
       map_one' := Subtype.ext (by change A (ρ 1) = 1; rw [map_one, map_one])
       map_mul' g h := Subtype.ext (by
         change A (ρ (g * h)) = A (ρ g) * A (ρ h)
         rw [map_mul, map_mul])
       continuous_toFun := hA.subtype_mk _ }
-  refine ⟨τ, fun g ↦ ?_⟩
+
+/-- The matrix realisation of a unitary representation has the same kernel. -/
+@[simp]
+theorem IsUnitary.toUnitaryGroup_eq_one_iff (hρ : ρ.IsUnitary) (hc : ρ.IsContinuous) (g : G) :
+    hρ.toUnitaryGroup hc g = 1 ↔ ρ g = 1 := by
+  let A := LinearMap.toMatrixOrthonormal (stdOrthonormalBasis 𝕜 V)
   rw [Subtype.ext_iff]
   change A (ρ g) = 1 ↔ ρ g = 1
   rw [← map_one A]
   exact A.injective.eq_iff
+
+/-- A finite-dimensional continuous unitary representation admits a matrix realisation
+with the same kernel. -/
+theorem IsUnitary.exists_unitary_eq_one_iff (hρ : ρ.IsUnitary) (hc : ρ.IsContinuous) :
+    ∃ τ : G →ₜ* unitaryGroup (Fin (finrank 𝕜 V)) 𝕜, ∀ g, τ g = 1 ↔ ρ g = 1 :=
+  ⟨hρ.toUnitaryGroup hc, hρ.toUnitaryGroup_eq_one_iff hc⟩
+
+end UnitaryGroup
 
 variable [CompleteSpace V] [CompleteSpace W] {T : V →L[𝕜] W}
 

@@ -84,7 +84,8 @@ end PairFrame
 
 /-- **The conditions of `prop:parameter-field` do not read the transformation of the frame** (Core
 `prop:parameter-field`): they are on the quadruple `(W, K, ψ, p)`. -/
-theorem DomainSeq.IsCubeFieldDefined.with_gauge [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
+theorem DomainSeq.IsCubeFieldDefined.isCubeFieldDefined_update_gauge [NeZero N]
+    {G : GaugeGroup N} {hG : G.LieInput}
     {C : CubeSystem} {e R n : ℕ} {he : e ≤ C.mT} [NeZero R] {D : DomainSeq C.toScales e he R}
     {hn : n ≤ C.k} {κ : ℝ} {E : ParameterFamilies D.toSeqDom hG C.eM n κ}
     {A₀ B : Finset (C.pi n hn).Idx} {s : (C.pi n hn).Idx → ℂ} {F : PairFrame N C.size}
@@ -112,7 +113,8 @@ theorem ArgumentNumbers.Supplies.isCubeFieldDefined_ofPairGauge [NeZero N] {G : 
     (D.reblock w hw).IsCubeFieldDefined E A₀ s
       (.ofPairGauge V.toConfig (current (C.spacing 0 : ℂ) hG V.toConfig) fun x ↦ k x) B := by
   have h := (hK.isCubeFieldDefined_ofPair hen hE heM hs hA₀ hBW (V := V.gauge k⁻¹)
-    (gauge_mem_regularFields hV k⁻¹)).with_gauge fun x ↦ (k x : (Matrix (Fin N) (Fin N) ℂ)ˣ)
+    (gauge_mem_regularFields hV k⁻¹)).isCubeFieldDefined_update_gauge
+      fun x ↦ (k x : (Matrix (Fin N) (Fin N) ℂ)ˣ)
   have hJ := current_gauge_of_mem_carrier (C.spacing 0 : ℂ) hG V.toConfig
     (u := fun x ↦ ((k⁻¹ : Site C.size → G.carrier) x : (Matrix (Fin N) (Fin N) ℂ)ˣ))
       fun x ↦ (k⁻¹ x).2

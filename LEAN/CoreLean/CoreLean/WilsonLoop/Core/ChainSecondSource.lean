@@ -258,7 +258,7 @@ theorem exists_gaugedMove_firstConfig_eq (G : GaugeGroup N) [CompactSpace G.carr
       {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {Z : ℓ.ChainCentre G},
       1 ≤ P.oldOrder n → P.oldOrder n < n → Cubes.IsConn Y₂ →
       (C.pi n ℓ.ord_le).unionSites Y₂ ⊆ (C.pi n ℓ.ord_le).unionSites Y →
-      (∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) →
+      Cubes.IsUnionOfComponents 𝒳 Y₂ →
       ∀ {K τ₀ s t γ : ℝ} {B : FlowBase N C.toScales} {y₃ H₂ : Form1 N C.size}
         {k₃ : Site C.size → GLN} {c₃ : Config N C.size}
         {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)},

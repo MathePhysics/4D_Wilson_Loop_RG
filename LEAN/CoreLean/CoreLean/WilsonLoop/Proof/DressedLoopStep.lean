@@ -182,6 +182,9 @@ dressed loop of the step `n + 1` with the bounds of the run and the normalisatio
 `κ^{(n)} Π_i κ_{n+1}(C_i, χ_i)`, where `κ_{n+1}(C_i, χ_i)` is the step factor recovered from the
 words of the run (`ParameterConstants.ChainRun.recoveredStepFactor`, [WL] `eq:recover-step`):
 the ensemble satisfies `IsEnsembleDressedNext` with that normalisation.
+The given chain run supplies the terms and its cube system supplies `Odd L`, so this step uses
+the run and the Lie input directly, without invoking `HasDensities` or the simplicity and
+connectedness assumptions used to construct the run.
 
 **The recovery is part of the claim.**  The recovered factor is a limit (`limUnder`, through
 `LoopFunctional.recoveredStepFactor`), and a proof of this statement includes [WL]'s recovery

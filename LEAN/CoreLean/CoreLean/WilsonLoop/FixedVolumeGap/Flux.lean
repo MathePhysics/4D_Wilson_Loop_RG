@@ -86,13 +86,32 @@ namespace CoreLean
 
 namespace WilsonLoop
 
-variable {N : ℕ} {G : GaugeGroup N} {d : ℕ} {n : Fin d → ℕ}
-
 namespace TorusField
 
+variable {N : ℕ}
+
+variable {G : GaugeGroup N} {d : ℕ} {n : Fin d → ℕ} in
 /-- **A marked plaquette** ([FV] §4, fv:226): `s(U(∂p)) ≥ δ` for the plaquette `p = p_{μν}(x)`. -/
 def IsMarked (δ : ℝ) (U : TorusField G n) (μ ν : Fin d) (x : TorusSite n) : Prop :=
   δ ≤ wilsonTerm (U.plaq μ ν x)
+
+section
+
+variable {d : ℕ} {G : GaugeGroup N} {n : Fin d → ℕ}
+
+/-- Marking a given plaquette is a closed condition on the field ([FV] `sec:flux`). -/
+theorem isClosed_setOf_isMarked (δ : ℝ) (i j : Fin d) (x : TorusSite n) :
+    IsClosed {U : TorusField G n | U.IsMarked δ i j x} :=
+  isClosed_le continuous_const (continuous_wilsonTerm.comp (continuous_plaq i j x))
+
+/-- The single-plaquette event of [FV] `lem:sparse` is measurable. -/
+theorem measurableSet_isMarked (δ : ℝ) (i j : Fin d) (x : TorusSite n) :
+    MeasurableSet {U : TorusField G n | U.IsMarked δ i j x} :=
+  (isClosed_setOf_isMarked δ i j x).measurableSet
+
+end
+
+variable {G : GaugeGroup N} {d : ℕ} {n : Fin d → ℕ}
 
 /-- **The site `x` is within `D` of a marked plaquette** `p_{μν}(y)`, `μ < ν`. -/
 def IsNearMark (δ : ℝ) (D : ℕ) (U : TorusField G n) (x : TorusSite n) : Prop :=
@@ -104,7 +123,7 @@ theorem isClosed_setOf_isNearMark [∀ i, NeZero (n i)] (δ : ℝ) (D : ℕ) (x 
   simp only [IsNearMark, Set.ofPred_exists, Set.ofPred_and]
   refine isClosed_iUnion_of_finite fun μ ↦ isClosed_iUnion_of_finite fun ν ↦
     isClosed_iUnion_of_finite fun y ↦ isClosed_const.inter (IsClosed.inter ?_ isClosed_const)
-  exact isClosed_le continuous_const (continuous_wilsonTerm.comp (continuous_plaq μ ν y))
+  exact isClosed_setOf_isMarked δ μ ν y
 
 end TorusField
 

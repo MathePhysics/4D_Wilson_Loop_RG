@@ -112,6 +112,9 @@ with `Mς ≤ c₀`, there is the gauge field `F₃` of the first configuration,
 `Label.AreSmallOld.IsWilsonTailArgumentAt`, the terms of the cubes of (K4) outside `X^{∼1}` have the
 bound `Label.AreSmallOld.HasWilsonBodyOuterBound`, with `t = 2L²B₃a_⋆`.
 
+The families use Hölder exponent `1/2`, so the construction must
+choose the Core's `β_d ∈ (0, 1)` in `[1/2, 1)`.
+
 The hypotheses on the arguments are `lem:argument-admissible`.  The condition on `𝐇₃` alone is a
 part of the last one, up to the numbers `C'₃`, `ϑ₁` and the bound of `Mς`; it is asked first since
 the frames of the other two fields are formed after it. -/

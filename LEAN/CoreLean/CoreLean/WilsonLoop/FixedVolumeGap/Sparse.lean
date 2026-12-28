@@ -137,8 +137,8 @@ parity of the cell indices; some group has at least `k / (6 L⁴ 2⁴)` plaquett
 of side `L`, all with the same placement under the reflections.  The fully reflected event costs
 at most `e^{-δ β V}` in unnormalised mass (`V` cells), the empty integral is at least
 `exp (-C L⁴ V (1 + log β))` (restrict all bonds to balls of radius `β^{-1/2}` about `1`), and the
-mixed chessboard inequality of [I] (l. 1532) gives the bound.  Reflection positivity and this
-inequality are proved in `FixedVolumeGap/TorusReflection.lean`.
+mixed chessboard inequality of [I] `sec:cluster-averages` gives the bound. Reflection positivity
+and this inequality are proved in `FixedVolumeGap/TorusReflection.lean`.
 
 Since `2 j L = 2 (j L) · 1`, the case `L = 1` (every lattice with even sides) implies all the
 others, and the parameter `L` only records [FV]'s cells.  That case is not covered by [FV]'s
@@ -170,7 +170,8 @@ theorem exists_torusGibbs_forall_isMarked_le [NeZero N] {δ : ℝ} (hδ : 0 < δ
     exact even_iff_two_dvd.mpr ⟨j * L, hj.trans (mul_assoc _ _ _)⟩
   rcases P.eq_empty_or_nonempty with rfl | hne
   · simp
-  obtain ⟨i, j, hij, t, S, hcard, hS⟩ := TorusSite.exists_many_plaquettes P hne hp
+  obtain ⟨i, j, hij, t, S, hcard, hS⟩ :=
+    TorusSite.exists_card_le_mul_card_of_plaqBase_mem P hne hp
   refine (measure_mono ?_).trans ((hβ₀ β hb' n he hij t S).trans ?_)
   · intro U hU x hx
     exact hU (i, j, TorusSite.plaqBase i j t x) (hS x hx).1

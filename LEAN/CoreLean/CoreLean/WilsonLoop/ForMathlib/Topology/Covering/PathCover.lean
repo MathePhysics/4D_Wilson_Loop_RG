@@ -15,6 +15,7 @@ semilocally simply connected topological group. See Hatcher, *Algebraic Topology
 ## Main definitions
 
 * `PathCover G` is the group of paths from the identity modulo homotopy fixing both ends.
+* `PathCover.ofPath` takes a path from the identity to its class.
 * `PathCover.proj` sends a class to its endpoint.
 
 ## Main statements
@@ -112,6 +113,17 @@ theorem mk_eq_mk_iff (p q : paths G) :
   · intro h
     simpa only [inv_mul_cancel] using (ContinuousMap.HomotopicRel.refl p.val⁻¹).mul h.symm
 
+variable {G} in
+/-- The class of a path with specified endpoint in the covering group (Hatcher, §1.3). -/
+def ofPath {x : G} (p : Path (1 : G) x) : PathCover G :=
+  ↑(⟨p.toContinuousMap, p.source⟩ : paths G)
+
+/-- Two paths to the same endpoint give the same class precisely when homotopic
+relative to the endpoints (Hatcher, §1.3). -/
+theorem ofPath_eq_ofPath_iff {x : G} (p q : Path (1 : G) x) :
+    ofPath p = ofPath q ↔ p.Homotopic q :=
+  mk_eq_mk_iff G ⟨p.toContinuousMap, p.source⟩ ⟨q.toContinuousMap, q.source⟩
+
 /-- The endpoint homomorphism on classes of based paths. -/
 def proj : PathCover G →* G :=
   QuotientGroup.lift (nullLoops G)
@@ -119,6 +131,8 @@ def proj : PathCover G →* G :=
     (fun p hp ↦ ((mem_nullLoops G p).mp hp).fst_eq_snd (.inr rfl))
 
 @[simp] theorem proj_mk (p : paths G) : proj G p = p.val 1 := rfl
+
+@[simp] theorem proj_ofPath {x : G} (p : Path (1 : G) x) : proj G (ofPath p) = x := p.target
 
 @[fun_prop]
 theorem continuous_proj : Continuous (proj G) := by
@@ -129,7 +143,7 @@ theorem continuous_proj : Continuous (proj G) := by
 theorem surjective_proj [PathConnectedSpace G] : Function.Surjective (proj G) := by
   intro x
   obtain ⟨p⟩ := PathConnectedSpace.joined (1 : G) x
-  exact ⟨↑(⟨p.toContinuousMap, p.source⟩ : paths G), p.target⟩
+  exact ⟨ofPath p, proj_ofPath G p⟩
 
 /-- In a locally path connected group the endpoint homomorphism is open. Small
 neighbourhoods of the constant path contain all paths in a path connected neighbourhood. -/
@@ -171,8 +185,9 @@ theorem isDiscrete_ker {U : Set G} (hU : U ∈ 𝓝 1)
       have htarget : p.val 1 = 1 := (congrArg (proj G) he).trans x.property
       apply Subtype.ext
       rw [← he]
-      exact (QuotientGroup.eq_one_iff p).mpr
-        (hloop ⟨p.val, p.property, htarget⟩ fun t ↦ hVU (hp (mem_univ t)))
+      let γ : Path (1 : G) 1 := ⟨p.val, p.property, htarget⟩
+      exact (ofPath_eq_ofPath_iff G γ (.refl 1)).mpr
+        (hloop γ fun t ↦ hVU (hp (mem_univ t)))
   rw [he]
   exact (QuotientGroup.isOpenMap_coe _ hS).preimage continuous_subtype_val
 

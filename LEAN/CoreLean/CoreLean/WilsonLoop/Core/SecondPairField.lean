@@ -83,13 +83,9 @@ theorem unitNorm_frameForm_le_of_gauge_eq_expMul (hV : IsGField G V) (hv : v x �
       (mul_norm_le_unitNorm (U := V) ha'.le μ).trans (by linarith)
     rw [← hUV, unitNorm_gauge a (G.unitary _ hv)] at h
     exact h.trans_eq (by ring)
-  have ky := key y
-  have kB := key B
-  have k₁ := unitNorm_movedForm_le hV ha (A := AdF1 v B) (A' := c) (x := x) (by linarith)
-    (by linarith)
-  have k₂ := unitNorm_movedForm_le hV ha (A := AdF1 v y)
-    (A' := movedForm (S.spacing 0) (AdF1 v B) c) (x := x) (by linarith) (by linarith)
-  exact k₂.trans (by linarith)
+  refine (unitNorm_frameForm_le_of_le hV ha (Y := y) (B := B) (A := c) (v := v) (x := x)
+    (m := 3 / 2 * (unitNorm U y a x + unitNorm U B a x + unitNorm V c a x))
+    (by linarith [key y, key B]) (by linarith)).trans_eq (by ring)
 
 /-- **The norm of `θA` in a box** (Core, the proof of `lem:second-pair-frame`(ii)), for a cut-off
 function `θ` of the unit `a_h`, with the background `V`, where `U^v = e^{ia₀θA}V`: it is at most

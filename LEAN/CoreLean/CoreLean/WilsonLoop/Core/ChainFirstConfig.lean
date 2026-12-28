@@ -215,7 +215,7 @@ inner bonds with no end in `Λ_𝒳` and is at most `4B₈M⁶ε` on the others"
 `Y₃`: it vanishes, or the bond is a bond of `T^{(n)}` with an end in `Λ_𝒳 ∩ Y₃` and the value is in
 `𝔤^c` and at most `e`; for data `𝖥^Λ[𝐔]` which are a move of the averages of `𝐔` by at most `e`
 at the boxes. -/
-theorem firstExponent_eq_zero_or (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) {e : ℝ}
+theorem firstExponent_eq_zero_or (hY : Cubes.IsUnionOfComponents 𝒳 Y) {e : ℝ}
     {U : Config N C.size}
     (hE : ∀ X ∈ 𝒳, X ⊆ Y → ∀ b ∈ ℓ.treatedBoxBonds P X, ∃ E ∈ G.lieC, ‖E‖ ≤ e ∧
       ‖E‖ < Real.log 2 ∧ ℓ.matchedBoxData P 𝒳 𝔫 R s z U n b.1 b.2 =
@@ -243,7 +243,7 @@ theorem firstExponent_eq_zero_or (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X 
 /-- **The data of the first configuration satisfy the hypotheses of `lem:chain-link`** (Core, the
 proof of `prop:first-configuration`), with `𝒜° = 0` and the function `E°`, if the data `𝖥^Λ[𝐔]` are
 a move of the averages of `𝐔` by at most `e` at the boxes. -/
-theorem isLinkArgument_firstLinkArgument (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) {r : ℝ}
+theorem isLinkArgument_firstLinkArgument (hY : Cubes.IsUnionOfComponents 𝒳 Y) {r : ℝ}
     {hr : G.IsLogRadius r} {c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ m e : ℝ} {B : FlowBase N C.toScales}
     {𝔄 A' : Form1 N C.size} {A : ℓ.ChainArguments N}
     (hA : h𝒳.IsFirstArgument hL 𝔫 R s ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A' A)
@@ -277,7 +277,7 @@ omit [NeZero N] in
 /-- **`hd⁻¹ = e'h₀` with `e'` near `1`** (Core, the proof of `prop:first-configuration`), for the
 transformations of the boxes continued by `1`, at a site of the domain. -/
 theorem boxTransform_mul_inv_mem
-    (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+    (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     {U : Config N C.size} {s₃ : ℝ}
     {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)} (hs₃ : 0 ≤ s₃)
     (hs₃' : s₃ ≤ 1) (hT : ∀ X ∈ 𝒳, X ⊆ Y → ∀ x, ∃ E ∈ G.lieC, ‖E‖ ≤ s₃ ∧
@@ -305,7 +305,7 @@ the proof of `prop:first-configuration`), in one setting: for the maps `𝔶`, `
 and `𝒜`, `E`, `υ` of the second, if the regular data of the first configuration are the centre of a
 link with the transformations `h₀` of the boxes, the data `𝖥^Λ[𝐔]` are a move of the averages of `𝐔`
 by at most `e` at the boxes, and `hd⁻¹ = e^{iE'}h₀` with `‖E'‖ ≤ s₃ ≤ 1`. -/
-theorem IsFirstArgument.isFirstConfig (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+theorem IsFirstArgument.isFirstConfig (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     {Wp : Finset (Site C.size)}
     (hYp : (C.pi n ℓ.ord_le).unionSites Y ⊆ Wp ∪ ℓ.treatedRegion 𝒳) {r : ℝ} {hr : G.IsLogRadius r}
     {c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ m e s₃ : ℝ} {B : FlowBase N C.toScales} {𝔄 A' : Form1 N C.size}

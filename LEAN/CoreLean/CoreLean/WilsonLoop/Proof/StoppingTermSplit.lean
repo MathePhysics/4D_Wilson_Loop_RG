@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Proof.HistoryWeight
 public import CoreLean.WilsonLoop.Proof.StoppingQuantitiesAdd
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 
@@ -61,10 +62,11 @@ structure TrivialTermBound (B I : ℝ) : Prop where
 
 /-- **[WL] `lem:term-bound` on the terms with large fields** (`eq:term-bound`, with the weights
 `ω_A(X) = e^{C_w P(X)}` of `eq:attached-weight`): on the support of every term `ℓ ≠ ℓ₀`,
-`|Ŵ_ℓ| ≤ e^{B + I} ∏_{X ∈ Z(ℓ)} e^{C_w P(X)}`. -/
+`|Ŵ_ℓ| ≤ e^{B + I} ∏_{X ∈ Z(ℓ)} e^{C_w P(X)}`, the second factor being the history factor
+`historyWeight C_w ℓ`. -/
 def LargeFieldTermBound (B I Cw : ℝ) : Prop :=
   ∀ ℓ, ℓ ≠ T.trivialTerm → ∀ x, (T.expansion.term ℓ).integrand x ≠ 0 →
-    ‖T.dressedLoop ℓ x‖ ≤ Real.exp (B + I) * ∏ X, Real.exp (Cw * T.historyVolume ℓ X)
+    ‖T.dressedLoop ℓ x‖ ≤ Real.exp (B + I) * T.historyWeight Cw ℓ
 
 variable {T}
 
@@ -78,7 +80,7 @@ theorem TrivialTermBound.mono {B B' I I' : ℝ} (h : T.TrivialTermBound B I) (hB
 theorem LargeFieldTermBound.mono {B B' I I' Cw : ℝ} (h : T.LargeFieldTermBound B I Cw)
     (hB : B ≤ B') (hI : I ≤ I') : T.LargeFieldTermBound B' I' Cw :=
   fun ℓ hℓ x hx ↦ (h ℓ hℓ x hx).trans <| mul_le_mul_of_nonneg_right
-    (Real.exp_le_exp.2 (add_le_add hB hI)) (Finset.prod_nonneg fun _ _ ↦ (Real.exp_pos _).le)
+    (Real.exp_le_exp.2 (add_le_add hB hI)) (historyWeight_pos Cw ℓ).le
 
 /-- **The loop on `ℓ₀`** ([WL] `lem:term-bound`, "The term `ℓ₀`"): `|Ŵ_{ℓ₀}| ≤ e^{B + I}` on the
 support of the term. -/

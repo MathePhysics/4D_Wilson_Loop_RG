@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BlockNormAtBase
 public import CoreLean.WilsonLoop.Core.BodyCentres
 public import CoreLean.WilsonLoop.Core.ChainFirstFields
+public import CoreLean.WilsonLoop.Core.ChainPairDomains
 public import CoreLean.WilsonLoop.Core.ParameterFieldDecay
 public import CoreLean.WilsonLoop.Core.ReferenceFieldLemmas
 public import CoreLean.WilsonLoop.Core.LinearAverageOne
@@ -152,7 +153,7 @@ omit [NeZero R] in
 /-- **The sources are far from the boundary of the domain** (Core `lem:boundary-field-first`, "The
 distance"), also those in the components which do not meet the domain: a point near `y` is outside
 the component of the source. -/
-theorem le_dinf (hS : h𝒳.IsSourceRegion hL Λ D) (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+theorem le_dinf (hS : h𝒳.IsSourceRegion hL Λ D) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (hX : X ∈ 𝒳) (hw : w ∈ Λ X) (hy : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y) r)
     (hy' : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ r) :
     7 * (C.M * C.L ^ n) ≤ dinf w y + r := by
@@ -172,7 +173,7 @@ theorem le_dinf (hS : h𝒳.IsSourceRegion hL Λ D) (hY : ∀ X ∈ 𝒳, (X ∩
 distance"): the weighted distance of a point within `a_n` of a source from the point `bc(y)` of the
 determining set at a site `y` near the boundary, in the layer `m`, is at least `5M`, and at least
 `27M(n - m - 1)` by `lem:distance`(ii). -/
-theorem le_siteDist (hS : h𝒳.IsSourceRegion hL Λ D) (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+theorem le_siteDist (hS : h𝒳.IsSourceRegion hL Λ D) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (hX : X ∈ 𝒳) (hw : w ∈ Λ X) (hwz : dinf w z ≤ C.L ^ n)
     (hy : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y) r)
     (hy' : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ r)
@@ -226,7 +227,7 @@ theorem le_siteDist (hS : h𝒳.IsSourceRegion hL Λ D) (hY : ∀ X ∈ 𝒳, (X
 (Core, "The distance" in the proofs of the three lemmas), at the sites `x` within `a_m + 1` of `y`,
 where the scale is at most `m + 1`. -/
 theorem exists_exp_le (hS : h𝒳.IsSourceRegion hL Λ D) (hR : 2 ≤ R)
-    (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (hy : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y) r)
     (hy' : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ r)
     (hr : r + 4 * C.L ^ n ≤ 2 * (C.M * C.L ^ n)) {δ : ℝ} (hδ : 0 ≤ δ) (hδM : 2 ≤ δ * C.M)
@@ -543,7 +544,7 @@ variable {h𝒳 : ℓ.AreSmallOld P 𝒳} {hL : 28 ≤ C.L}
 
 section Field
 
-variable (hS : h𝒳.IsSourceRegion hL Λ D) (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+variable (hS : h𝒳.IsSourceRegion hL Λ D) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
   (hθ : 2 ≤ E.θ / 2 * C.M) (h : D.IsCubeFieldDefined E A₀ s F B) (hr₀ : 0 ≤ r₀)
   (h𝔟r : ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
     (C.pi n ℓ.ord_le).unionSites (CubeSystem.fieldCubes A₀ s) →
@@ -681,7 +682,7 @@ of its complement, in the layer `m` of the new sequence, the field `𝐇₃` sat
   components which do not meet `Y₃`.
 * `𝐔 = e^{ia₀A'}U` is asked near `y`, with `a‖A'‖` and `a²‖∇_U A'‖` at most `α ≤ 1`.  The Core
   has this at the sites of `Y`, for the sum of the two numbers. -/
-theorem unit_firstField_le (hY : ∀ X ∈ 𝒳, (X ∩ Y₃).Nonempty → X ⊆ Y₃)
+theorem unit_firstField_le (hY : Cubes.IsUnionOfComponents 𝒳 Y₃)
     (hθ : 2 ≤ E.θ / 2 * C.M)
     (h : newWalkSeq[h𝒳, hL, hw].IsCubeFieldDefined E
       (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s₃ F B) (hr₀ : 0 ≤ r₀)

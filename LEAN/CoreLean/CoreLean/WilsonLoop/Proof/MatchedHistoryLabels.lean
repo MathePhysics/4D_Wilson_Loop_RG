@@ -195,7 +195,7 @@ and the operation (`Density.exists_areMatched_rCoreMeanOn`), whose data are the 
 where that of run A is active (`TubeSetting.IsShift.toOperationParams_succ`), and of the old order
 `1` in run B where that of run B is active and that of run A is not
 (`TubeSetting.IsShift.oldOrder_succ_eq_one`). -/
-theorem IsShift.exists_areMatched (h : S.IsShift S') (hR : S.IsRunData 𝔇)
+theorem IsShift.exists_areMatched [ConnectedSpace G.carrier] (h : S.IsShift S') (hR : S.IsRunData 𝔇)
     (hR' : S'.IsRunData 𝔇') (hop' : S'.IsOperationNumbers 𝔇') (hreg' : S'.HasRegularHistories 𝔇')
     (hw : 𝔇.IsShiftWidths 𝔇') (β β' : ℕ → (ℕ → ℝ) → ℝ) {x x' : ℕ → ℝ}
     (hx' : S'.tube.IsHistory S'.K S'.k x') :
@@ -243,8 +243,9 @@ run B for that of run A (`Label.agreeShifted_top`).
 Of run A only the run data (`hR`, which pins the depths) and the widths (`hw`) are asked, not the
 existence of its step data or of its integrals: a term of run A is formed by steps and operations
 which run B, with its data, can repeat at the shared scales. -/
-theorem IsShift.exists_agreeShifted_of_mem_labels (h : S.IsShift S') (hR : S.IsRunData 𝔇)
-    (hR' : S'.IsRunData 𝔇') (hop' : S'.IsOperationNumbers 𝔇') (hreg' : S'.HasRegularHistories 𝔇')
+theorem IsShift.exists_agreeShifted_of_mem_labels [ConnectedSpace G.carrier]
+    (h : S.IsShift S') (hR : S.IsRunData 𝔇) (hR' : S'.IsRunData 𝔇')
+    (hop' : S'.IsOperationNumbers 𝔇') (hreg' : S'.HasRegularHistories 𝔇')
     (hw : 𝔇.IsShiftWidths 𝔇') (β β' : ℕ → (ℕ → ℝ) → ℝ) {x x' : ℕ → ℝ}
     (hx' : S'.tube.IsHistory S'.K S'.k x') {n : ℕ} (hn : n ≤ S.k)
     (hnum' : ∀ j < n + 1, 𝔇'.IsStepNumbers (S'.parameterSystem x').coupling j)
@@ -317,7 +318,8 @@ step.  The tube settings of the two stopping steps are shifts (`stoppingTubeSett
 widths where that of run A is active (`RunFamily.IsSettingRun.isShiftWidths`); and
 `TubeSetting.IsShift.exists_agreeShifted_of_mem_labels` applies with the hypotheses of the runs of
 the construction. -/
-theorem hasShiftedLabels (w : P.WLConstruction T) (Λstar : ℝ) : w.HasShiftedLabels Λstar := by
+theorem hasShiftedLabels [ConnectedSpace G.carrier] (w : P.WLConstruction T) (Λstar : ℝ) :
+    w.HasShiftedLabels Λstar := by
   intro mT q hmq g hg hle E _ _
   obtain ⟨N₁, hN₁⟩ := eventually_atTop.1
     ((w.PC.stoppingDataOf (tube hg (w.le_γ₀ hle))).eventually_cubeExp_add_two_le

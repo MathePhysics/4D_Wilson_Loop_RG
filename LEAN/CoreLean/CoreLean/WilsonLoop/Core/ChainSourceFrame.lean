@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BondLiftCovariance
 public import CoreLean.WilsonLoop.Core.BoundaryFieldFrame
 public import CoreLean.WilsonLoop.Core.ChainLabelField
+public import CoreLean.WilsonLoop.Core.CubeSystemNumbers
 public import CoreLean.WilsonLoop.Core.ParameterFieldDecay
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TwoSidedMul
 
@@ -127,6 +128,17 @@ theorem _root_.CoreLean.Form1.cast_AdF1 {m m' : ℕ} (h : m = m')
   subst h
   rfl
 
+/-- **The setting of the lift at the trivial gauge field**, whose plaquettes are trivial: the form
+is small in the blocks of the bond. -/
+theorem _root_.CoreLean.SequenceOperators.IsBondLiftSetting.of_one {S : SeqDom} {a : ℝ}
+    (ha : 0 ≤ a) {X : Form1 N (SequenceAverages.N0 S)} {c : LBond S}
+    (h : ∀ i x, S.ef x ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 →
+      S.ef (x + unit _ i) ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 → (S.L : ℝ) ^ c.1.1 * ‖X i x‖ ≤ a) :
+    IsBondLiftSetting G a 1 X c := by
+  refine ⟨fun _ _ ↦ G.carrier.one_mem, fun μ ν x _ ↦ ?_, h⟩
+  have : 0 ≤ a * (a0 S / sp S.L S.k (c.1.1 - 1)) ^ 2 := by positivity
+  simpa [plaq, hs, hs2, ntr] using this
+
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
@@ -177,8 +189,7 @@ theorem four_mul_hS_add_four_le_nn (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : Boun
     4 * hS outerSeq[h𝒳, hL, 𝔟].toSeqDom + 4 ≤
       nn (hS outerSeq[h𝒳, hL, 𝔟].toSeqDom) outerSeq[h𝒳, hL, 𝔟].toSeqDom.mT
         outerSeq[h𝒳, hL, 𝔟].toSeqDom.k l :=
-  WalkLocal.nn_ge_of _ (show 3 ≤ C.L by omega) (show 2 ≤ C.mT by
-    have := C.eM₂_add_two_le; have := C.eM_le_mT; omega) l
+  WalkLocal.nn_ge_of _ (show 3 ≤ C.L by omega) C.two_le_mT l
 
 omit [NeZero N] in
 /-- **The charts at a contributing bond** (Core `prop:relative-average`(ii)), for a configuration
@@ -196,7 +207,7 @@ theorem isGaugeChartAt_of_hasGaugeCharts {K a : ℝ} (ha : HasGaugeCharts G C.L 
         ‖(((k z)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ)‖ ≤ K) :
     IsGaugeChartAt (U'.cast outerSeq[h𝒳, hL, 𝔟].size_eq_N0)
       (fun z ↦ k (z.cast outerSeq[h𝒳, hL, 𝔟].size_eq_N0.symm)) c :=
-  ha _ rfl (show 2 ≤ C.mT by have := C.eM₂_add_two_le; have := C.eM_le_mT; omega) _ _ X c hc hU _
+  ha.isGaugeChartAt rfl C.two_le_mT hc hU
     fun _ hz ↦ hk _ (DomainSeq.mem_bondCells_of_mem_blocks hz)
 
 omit [NeZero N] in
@@ -220,11 +231,7 @@ theorem isGaugeChartAt_of_eq_expMul_one {K a : ℝ} (h : HasGaugeCharts G C.L K 
       (mem_bondsIn.2 (mem_bondCells_of_mem_Bc hz))
   refine isGaugeChartAt_of_hasGaugeCharts h (U₀ := 1)
     (X := Form1.cast outerSeq[h𝒳, hL, 𝔟].size_eq_N0 ((C.spacing 0 : ℂ) • A))
-    ⟨fun _ _ ↦ G.carrier.one_mem, fun μ ν x _ ↦ ?_, fun i z hz hz' ↦ ?_⟩ (fun i z hz ↦ ?_) hk
-  · have : 0 ≤ a * (a0 outerSeq[h𝒳, hL, 𝔟].toSeqDom /
-        sp outerSeq[h𝒳, hL, 𝔟].toSeqDom.L outerSeq[h𝒳, hL, 𝔟].toSeqDom.k (c.1.1 - 1)) ^ 2 := by
-      positivity
-    simpa [plaq, hs, hs2, ntr] using this
+    (.of_one ha fun i z hz hz' ↦ ?_) (fun i z hz ↦ ?_) hk
   · rw [SFBounds.ef_add_unit] at hz'
     refine le_of_eq_of_le ?_ (hb ⟨hz, hz'⟩).2
     have hL' : (C.L : ℝ) ^ c.1.1 * C.spacing 0 = C.spacing (P.oldOrder n) := by

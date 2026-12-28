@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CarriedStep
 public import CoreLean.WilsonLoop.Core.StepTermLintegral
 public import CoreLean.WilsonLoop.Core.StepTermMonotone
 
@@ -19,11 +20,6 @@ The function under the operation of a new term is additive in the function `Φ` 
 most a multiple of that of `Φ` at almost every fibre
 (`StepIdentitySetting.lintegral_enorm_stepTermIntegrand_le_lintegral_stepReducedWeight`), so that
 the new term of the difference vanishes almost everywhere.
-
-## Main definitions
-
-* `DensityTerm.ComponentForm.withIntegrand`: the component form of a term is one of the term with
-  another integrand.
 
 ## Main statements
 
@@ -134,20 +130,6 @@ end StepIdentitySetting
 end HistoryTests
 
 /-! ### The term with another integrand -/
-
-/-- **The component form of a term with another integrand** (Core, `def:density`(iv)): the fields of
-the components, their measures and the splitting of `f`; the integrand enters neither the fields of
-the term nor their measure. -/
-def DensityTerm.ComponentForm.withIntegrand {n : ℕ} {t : CoreTerm C G n} (f : t.ComponentForm)
-    {F : t.Field → ℂ} (hF : Measurable F) : (t.withIntegrand F hF).ComponentForm where
-  Φ := f.Φ
-  τ := f.τ
-  split := f.split
-  measurePreserving_split := f.measurePreserving_split
-  rest := f.rest
-  measurable_rest := f.measurable_rest
-  toBlock_eq := f.toBlock_eq
-  rest_congr := f.rest_congr
 
 namespace CoreTerm
 

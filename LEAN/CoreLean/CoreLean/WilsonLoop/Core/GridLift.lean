@@ -34,8 +34,9 @@ relation for any two grids and transports the combinatorics of unions of cubes a
 * `CubeGrid.IsLift.sites_cubeEquiv`, `CubeGrid.IsLift.unionSites_map`: the cubes of `g'` and their
   unions are the preimages of those of `g` under the blocking;
   `CubeGrid.IsLift.inner_blockPreimage`: the cubes of `g'` in the preimage of a set are those of `g`
-  in the set; `CubeGrid.IsLift.sites_eq_blockPreimage_iff`: the cube of `g'` which is the preimage
-  of a cube of `g` is its lift.
+  in the set, and so are its points (`CubeGrid.IsLift.pointsIn_blockPreimage`);
+  `CubeGrid.IsLift.sites_eq_blockPreimage_iff`: the cube of `g'` which is the preimage of a cube of
+  `g` is its lift.
 * `CubeGrid.IsLift.parent_cubeEquiv`, `.refine_map`, `.cover_map`, `.meet_map`: the nesting of two
   grids is that of their lifts.
 * `Cubes.enlarge_map_castEquiv`, `Cubes.shrink_map_castEquiv`, `Cubes.fill_map_castEquiv`,
@@ -272,6 +273,21 @@ theorem inner_blockPreimage (h : IsLift s g g') (Y : Finset (Site n)) :
   · obtain ⟨x, rfl⟩ := hs y
     exact mem_blockPreimage.1 (hc (mem_blockPreimage.2 hy))
   · exact mem_blockPreimage.2 (hc (mem_blockPreimage.1 hx))
+
+/-- **The points of the lift in the preimage of a set are the lifts of the points in the set**: the
+cells of `g'` whose centres lie in `φ⁻¹ Y` are the lifts of the cells of `g` whose centres lie in
+`Y` (`blockSite_centre_cubeEquiv`). -/
+theorem pointsIn_blockPreimage (h : IsLift s g g') (Y : Finset (Site n)) :
+    g'.pointsIn (blockPreimage s n' Y) = (g.pointsIn Y).map h.cubeEquiv.toEmbedding := by
+  ext c'
+  obtain ⟨c, rfl⟩ := h.cubeEquiv.surjective c'
+  rw [mem_pointsIn, mem_map_equiv, Equiv.symm_apply_apply, mem_pointsIn, mem_blockPreimage,
+    h.blockSite_centre_cubeEquiv]
+
+/-- The lift has as many points in the preimage of a set as `g` has in the set. -/
+theorem card_pointsIn_blockPreimage (h : IsLift s g g') (Y : Finset (Site n)) :
+    #(g'.pointsIn (blockPreimage s n' Y)) = #(g.pointsIn Y) := by
+  rw [h.pointsIn_blockPreimage, card_map]
 
 omit [NeZero n] in
 /-- **The nesting of two grids is that of their lifts**: the parent in the lift of the coarser grid

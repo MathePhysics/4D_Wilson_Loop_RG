@@ -230,6 +230,29 @@ theorem exists_bondDeviation_averages_realLabelConfig_le (hr : G.IsLogRadius r) 
     congr 1
     ring
 
+/-- **The data of the stage `0` are the averages of its configuration** (Core, `def:label-data`,
+`lem:label-data-real`(i)): on the bonds of the layers of the label with both ends in `X^{∼-1}` the
+data `𝖵^{(0)}_X` are the averages of `c^{(0)}_X`, continued by their background, if they are regular
+with a constant `a ≤ a^v_1`. -/
+theorem realLabelData_zero_eq_averages {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ}
+    {K : MinimiserConstants G r L} {eMc : ℕ} {𝔫 : StageNumbers C G}
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) {ℓ : Label C n} {P : ROperationParams}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
+    {W : Data G C.toScales} {B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG} {a : ℝ}
+    (ha : 0 ≤ a) (haK : a ≤ K.a₁v)
+    (hreg : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 0) ((C.pi n ℓ.ord_le).unionSites X)
+      (hX.realLabelData hL 𝔫 W B 0) a) {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
+    (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi)
+    (hbX : b ∈ C.bondsWithin i hi (ℓ.componentInterior X)) :
+    hX.realLabelData hL 𝔫 W B 0 i b.1 b.2 = Data.averages 𝔫.cubeTest.hr
+      ((hX.realLabelConfig hL 𝔫 W B 0).extend (hX.realLabelData hL 𝔫 W B 0).background) i b.1
+        b.2 := by
+  obtain ⟨hb₁, hb₂⟩ := Scales.mem_bondsWithin.1
+    (Scales.bondsWithin_mono (componentInterior_subset X) hbX)
+  rw [Data.averages_apply_of_le _ _ hi]
+  exact ((localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL ha haK hreg).2 i hi b
+    (hX.mem_layerBonds_stageLocalSeq_zero hL 𝔫 hb hbX) hb₁ hb₂).symm
+
 /-- **The field of the label and the averages of the configuration of the last stage** (Core,
 `lem:third-link-identity`, the stage bonds: `𝖵^{(0)}_X` is made from `𝖵^{(N)}_X` through the
 stages).  There are `c > 0` and `A ≥ 1`, depending on `G`, `r_G` and `L` only, with the following
@@ -320,11 +343,9 @@ theorem exists_bondDeviation_averages_lastStage_le (hr : G.IsLogRadius r) (hG : 
       ((Scales.cells_side_dvd_cells hi ℓ.ord_le hin).trans (C.cells_side_dvd_pi ℓ.ord_le))) hb₁ hb₂
   have hV : V i b.1 b.2 = Data.averages 𝔫.cubeTest.hr
       ((hX.realLabelConfig hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) 0).extend
-        (hX.realLabelData hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) 0).background) i b.1 b.2 := by
-    rw [Data.averages_apply_of_le _ _ hi]
-    exact (hW.data_zero_eq i hi b hb hbX).symm.trans
-      ((localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL K.a₁v_pos.le le_rfl
-        hreg₀).2 i hi b hb₀ hb₁ hb₂).symm
+        (hX.realLabelData hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) 0).background) i b.1 b.2 :=
+    (hW.data_zero_eq i hi b hb hbX).symm.trans
+      (realLabelData_zero_eq_averages hS hX hL K.a₁v_pos.le le_rfl hreg₀ hi hb hbX)
   rw [bondDeviation_congr hV rfl]
   refine (hsum hS h𝔱 hKd hMc hBc₁ hX hL (by linarith) (Nat.zero_le P.depth) hN.le
     (δ := fun m ↦ 4 * P.δ' (P.oldOrder n + m))

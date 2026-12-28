@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Proof.HistoryWeight
 public import CoreLean.WilsonLoop.Proof.LargeFieldMass
 
 /-!
@@ -124,7 +125,7 @@ it for all weights between `1` and `e^{B_h P(X)}`. -/
 theorem largeFieldWeight_of_tsum_indicator_le {Bh δ : ℝ} (hδ : 0 ≤ δ)
     (h₀ : T.expansion.mass T.trivialTerm ≠ 0)
     (h : ∑' ℓ, ({T.trivialTerm}ᶜ : Set T.expansion.Index).indicator (fun ℓ ↦
-        T.expansion.mass ℓ * ENNReal.ofReal (∏ X, Real.exp (Bh * T.historyVolume ℓ X))) ℓ ≤
+        T.expansion.mass ℓ * ENNReal.ofReal (T.historyWeight Bh ℓ)) ℓ ≤
       ENNReal.ofReal δ * T.expansion.mass T.trivialTerm) :
     T.LargeFieldWeight Bh δ where
   mass_trivialTerm_ne_zero := h₀
@@ -140,7 +141,7 @@ theorem largeFieldWeight_of_tsum_indicator_le {Bh δ : ℝ} (hδ : 0 ≤ δ)
       refine (tsum_le_tsum fun ℓ ↦ ?_).trans h
       by_cases hℓ : ℓ ∈ ({T.trivialTerm}ᶜ : Set T.expansion.Index)
       · rw [hg, Set.indicator_of_mem hℓ, Set.indicator_of_mem hℓ, hf,
-          ENNReal.ofReal_mul (mass_nonneg ℓ), ENNReal.ofReal_toReal (hfin ℓ)]
+          ENNReal.ofReal_mul (mass_nonneg ℓ), ENNReal.ofReal_toReal (hfin ℓ), historyWeight]
         gcongr with X
         · exact fun X _ ↦ zero_le_one.trans (hω₁ ℓ X)
         · exact hω ℓ X

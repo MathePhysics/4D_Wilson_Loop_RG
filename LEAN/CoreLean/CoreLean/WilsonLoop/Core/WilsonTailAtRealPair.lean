@@ -21,7 +21,7 @@ field `F` of the pair itself.
   so they are the axial minimisers for these data
   (`DomainSeq.IsRegularCentre.exists_centredMinimiser_eq`).  The averages of `F` are regular by the
   bounds (E1) of the pair.
-* The box and the label are real by `HasSupportMovedMinimiser.exists_isRealLabelAt`.
+* The box and the label are real by `HasSupportMovedMinimiser.exists_isRealLabelStagesAt`.
 * For `c₁` two facts are hypotheses.  It is defined at the pair (`IsBodyConfigDefined`), and its
   data are regular data with values in `G` (`IsBodyDataRegular`).  The second one follows if outside
   the component these data are near regular data (`IsBodyDataNear`), in the Core the averages of the
@@ -336,7 +336,7 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
   obtain ⟨Kc₁, Cm, Cτ, c₁, hKc₁, hCm, hCτ, hc₁, Hmove⟩ :=
     hS.exists_hasWilsonMoves hK hL28 hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox
   obtain ⟨Kc₂, Cτ₂, c₂, δ, hKc₂, -, hc₂, hδ, Hlabel⟩ :=
-    hS.exists_isRealLabelAt_of_isLayerPairRep hK hL28 hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
+    hS.exists_isRealLabelStagesAt_of_isLayerPairRep hK hL28 hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
   obtain ⟨cA, _, hcA, -, HA⟩ :=
     Label.AreSmallOld.exists_averages_of_isLayerPairRep (N := N) hr hG L
   obtain ⟨cB, hcB, HB⟩ := DomainSeq.exists_complexAverages_eq_averages_of_mem_Ω (N := N) hr L
@@ -550,7 +550,7 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt
   obtain ⟨Kc₁, Cτ₁, c₁, δ₁, hKc₁, hCτ₁, hc₁, hδ₁, Hreg⟩ :=
     hS.exists_hasWilsonTailAt_of_isBodyDataRegular hK hL28 hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
   obtain ⟨Kc₂, Cτ₂, c₂, δ₂, hKc₂, -, hc₂, hδ₂, Hlabel⟩ :=
-    hS.exists_isRealLabelAt_of_isLayerPairRep hK hL28 hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
+    hS.exists_isRealLabelStagesAt_of_isLayerPairRep hK hL28 hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
   obtain ⟨cR, Cr, hcR, hCr, HR⟩ :=
     Label.AreSmallOld.exists_isBodyDataRegular_of_isBodyDataNear (N := N) hr hG L
   have hCr₀ : 0 < Cr := by linarith

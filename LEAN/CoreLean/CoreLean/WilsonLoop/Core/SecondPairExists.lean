@@ -424,8 +424,9 @@ theorem isSecondPairFrame [ConnectedSpace G.carrier] {Wp : Finset (Site C.size)}
 numbers `C_fl`, `C_fl(β)` of `lem:collar-flow` and `ϑ₄`, `C₂₈` of `prop:second-configuration` there
 is `C₄₀ ≥ 1` with the following property.  Take a pair of this proposition, with `Mς ≤ ϑ₄`, and the
 second link at the pair (the hypotheses from `IsSecondCentre` to `IsFirstFrame` are hypotheses and
-conclusions of `MinimiserConstants.exists_isSecondConfig`, for the argument
-`J = Label.secondPairArgument`), and a function `θ_♭` which is one within `9M_c a_h` of `𝒲₂` and
+conclusions of `MinimiserConstants.exists_isSecondConfig`). For `J = Label.secondPairArgument`,
+`IsSecondOutput.linkArgument`, `.chainLink`, `.collarFlow` and `.firstFrame` supply the four
+conclusions used here. Take a function `θ_♭` which is one within `9M_c a_h` of `𝒲₂` and
 zero from `10M_c a_h` on.  Let `s₂` be a bound of the sum `S₂` of the sources of the second link,
 and `s_h` one at the sites within `10M_c a_h` of `𝒲₂`.  If `t + τ₀ + C₄₀s₂ ≤ c₂₆ = (512 L²√N)⁻¹`,
 then (i)–(iii) hold with the constant `C₄₀`.

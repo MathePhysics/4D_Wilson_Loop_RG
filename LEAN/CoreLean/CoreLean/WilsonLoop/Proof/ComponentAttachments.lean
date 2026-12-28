@@ -526,6 +526,19 @@ theorem componentAttachments : True := by
   -- (lem:landau-constraint(ii)); what is left is this distance
   have _ := @Label.exists_thirdFieldRows_le
   have _ := @Label.isNearAverages_one
+  -- for this distance: in a component the last stage and the glued field have nearly the same
+  -- averages on the layers of the label (lem:third-link-identity, prop:chain-regular)
+  have _ := @Label.AreSmallOld.exists_bondDeviation_averages_chainGluedField_le
+  -- the data of the label are near them through the stages; at a pair the data of the last stage
+  -- come from a field which is near the reference data of the box (def:label-data)
+  have _ := @Label.AreSmallOld.exists_bondDeviation_realLabelData_averages_chainGluedField_le
+  have _ := @Label.IsSmallOld.exists_stageData_of_lastStageData
+  -- at a real pair the data of all the stages are regular, and the reference data of the box are
+  -- near `1` below the scale `n` (lem:label-data-real(i), prop:box-pair(iv))
+  -- so the hypotheses on the two minimal problems of the glued field hold at a real pair whose
+  -- second configuration is a gauge field with small plaquettes
+  have _ := @Label.AreSmallOld.exists_forall_isGluedNear_of_isRealMinimiser
+  have _ := @Label.AreSmallOld.isGluedNear_one
   have _ := @ArgumentNumbers.exists_chainFamilies_admitsSmallArguments
   have _ := @PairFrame.ofPairGauge_one
   have _ := @ArgumentNumbers.exists_supplies
@@ -661,9 +674,21 @@ theorem componentAttachments : True := by
   -- The first part of 𝔧' near the surface.
   have _ := @IsSurfaceMove.isFormOf_ofSurfaceMove
   have _ := @IsSurfaceMove.isOfSizeOn
+  -- The parts of 𝔧' with the function θ, and their five numbers.
+  have _ := @Label.AreSmallOld.isFormOf_surfaceSource
+  have _ := @Label.AreSmallOld.isOfUnitSizeOn_surfaceSource
+  have _ := @Label.IsChainCut.surfaceSource_eq_zero
   -- The averages and their transpose in the last part of 𝔧'.
   have _ := @SequenceOperators.exists_retainedAverageLocalBounds
   have _ := @SequenceOperators.norm_QseqStar_apply_le
+  have _ := @Label.exists_isOfUnitSizeOn_pairSource_zero
+  -- The forms of 𝔧' over the configuration of the pair, and their size.
+  have _ := @Label.AreSmallOld.secondEntry_cutSourceForms
+  have _ := @Label.exists_isOfUnitSizeOn_cutSourceForms
+  have _ := @Label.AreSmallOld.cutSourceForms_eq_zero
+  -- The suppositions (b), (c) of the lemma from lem:second-pair-frame.
+  have _ := @Label.AreSmallOld.isGField_surfaceField
+  have _ := @Label.AreSmallOld.IsSecondPairFrame.isCutSourceData
   trivial
 
 end CoreLean.WilsonLoop

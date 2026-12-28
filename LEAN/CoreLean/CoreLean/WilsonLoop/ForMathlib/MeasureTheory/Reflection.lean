@@ -9,7 +9,7 @@ public import Mathlib.MeasureTheory.Integral.IntegrableOn
 /-!
 # Reflection positivity, Cauchy–Schwarz and the chessboard inequality
 
-[WL] `lem:lattice-reflection-positivity` and [FV] `lem:sparse`. Positivity on linear
+[WL] `lem:lattice-reflection-positivity` and [I] `lem:chessboard`. Positivity on linear
 combinations of two half-space observables gives the reflection Cauchy–Schwarz bound
 (`MeasureTheory.norm_integral_mul_conj_comp_sq_le`). For a mixed expectation on a product
 of even cycles the same two-term positivity gives `Chessboard.norm_le_prod_rpow`.
@@ -22,7 +22,7 @@ prove that the form is Hermitian or quotient by its kernel.
 
 open scoped ComplexOrder ComplexConjugate
 
-/-- Cauchy–Schwarz for two tests of a positive complex form ([FV] `lem:sparse`).
+/-- Cauchy–Schwarz for two tests of a positive complex form.
 The imaginary parts at `±1` and `±I` determine the reverse cross term. -/
 theorem Complex.norm_sq_le_mul_of_nonneg {a b c d : ℂ}
     (h : ∀ z : ℂ, 0 ≤ a + conj z * b + z * c + z * conj z * d) :
@@ -55,7 +55,7 @@ theorem Complex.norm_sq_le_mul_of_nonneg {a b c d : ℂ}
   rw [abs_mul]
   exact mul_le_mul (abs_re_le_norm a) (abs_re_le_norm d) (abs_nonneg _) (norm_nonneg _)
 
-/-- **Mixed chessboard inequality from reflection positivity** ([FV] `lem:sparse`).
+/-- **Mixed chessboard inequality from reflection positivity** ([I] `sec:cluster-averages`).
 For each cut the two tests are the positive half and the reflection of the negative half.
 The diagonal entries are the two copies and the cross terms are the original and reflected
 labellings. This applies also to multilinear functionals on cell observables. -/
@@ -71,7 +71,7 @@ theorem Chessboard.norm_le_prod_rpow {ι α : Type*} [Fintype ι] [DecidableEq �
 namespace MeasureTheory
 
 /-- **Cauchy–Schwarz for the reflection form** ([WL] `lem:lattice-reflection-positivity`,
-[FV] `lem:sparse`). Apply reflection positivity to the half-space tests `F + z G`. -/
+[I] `eq:one-reflection`). Apply reflection positivity to the half-space tests `F + z G`. -/
 theorem norm_integral_mul_conj_comp_sq_le {X : Type*} [MeasurableSpace X]
     {μ : Measure X} [IsFiniteMeasure μ] {θ : X → X} (hθ : Measurable θ)
     {F G : X → ℂ} (hF : Measurable F) (hG : Measurable G) {C D : ℝ}

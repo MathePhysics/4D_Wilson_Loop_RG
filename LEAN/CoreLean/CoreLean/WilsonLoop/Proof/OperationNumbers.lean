@@ -110,6 +110,23 @@ structure IsOperationNumbers : Prop where
 
 variable {S 𝔇}
 
+/-- **The numbers of the stages of the operation of the order `n` are in the setting of
+`prop:box-denominator`** along every history (`Label.DenominatorNumbers`), at a number `γ₀` beyond
+the bound `γ` of the couplings, for run data of the tube with the numbers of the operation. -/
+theorem IsOperationNumbers.denominatorNumbers (h : S.IsOperationNumbers 𝔇) (hR : S.IsRunData 𝔇)
+    {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k) {γ₀ : ℝ}
+    (hγ : PC.γ ≤ γ₀) :
+    Label.DenominatorNumbers 𝔇.c.minimiser 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc PC.admissibleConstants γ₀
+      (S.parameterSystem x) S.ref (𝔇.c.stageNumbers (S.parameterSystem x).coupling) n :=
+  have hS := h.exists_isStageConstant.choose_spec.2 x hx n hn
+  { isAdmissible := S.isAdmissible_parameterSystem hx
+    ref_le := (S.tube.ref_le_gamma _).trans hγ
+    κs_le := hR.κs_eq.symm.trans_le hS.κs_le
+    minimiserSetting := hS.minimiserSetting
+    κs_eq := hR.κs_eq
+    g_eq := rfl
+    ε_eq := hR.ε_eq n }
+
 /-- **The densities of the boxes of an operation are bounded along every history** (Core
 `prop:box-denominator`, `eq:box-density`), for run data of the tube with the numbers of the
 operation: for every label of the order `n`, every isometry of every box and every set of small and
@@ -119,17 +136,25 @@ theorem IsOperationNumbers.hasBoxDensityBounds (h : S.IsOperationNumbers 𝔇) (
     𝔇.HasBoxDensityBounds (S.parameterSystem x).coupling n := by
   intro ℓ R 𝒳 h𝒳
   obtain ⟨γ₀, hγ, hγ₀⟩ := h.gamma_le_boxDensityThreshold n hn
-  obtain ⟨c, -, hc⟩ := h.exists_isStageConstant
-  have hS := hc x hx n hn
-  have hκ : 𝔇.c.κs ≤ 1 / 4 := hS.κs_le
-  exact hγ₀ (S.parameterSystem x) S.ref _ n ℓ (𝔇.op n) R 𝒳 rfl rfl
-    { isAdmissible := S.isAdmissible_parameterSystem hx
-      ref_le := (S.tube.ref_le_gamma _).trans hγ
-      κs_le := hR.κs_eq.symm.trans_le hκ
-      minimiserSetting := hS.minimiserSetting
-      κs_eq := hR.κs_eq
-      g_eq := rfl
-      ε_eq := hR.ε_eq n } h𝒳
+  exact (hγ₀ (S.parameterSystem x) S.ref _ n ℓ (𝔇.op n) R 𝒳 rfl rfl
+    (h.denominatorNumbers hR hx hn hγ) h𝒳).1
+
+/-- **The normalisations of the boxes of an operation do not vanish along every history** (Core
+`prop:box-denominator`: "`𝒩^r_X > 0`", the hypothesis of `lem:r-integrals`), for run data of the
+tube with the numbers of the operation: for every label of the order `n`, every small and old
+component `X`, every field at which the tests of the proposition do not vanish
+(`Label.IsBoxTested`) and every isometry `r`. -/
+theorem IsOperationNumbers.boxNormaliser_ne_zero (h : S.IsOperationNumbers 𝔇) (hR : S.IsRunData 𝔇)
+    {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)
+    {ℓ : Label S.cubeSystem n} {X : Finset (S.cubeSystem.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld (𝔇.op n).toOperationParams X) {V : GField G (S.cubeSystem.cellNum n)}
+    (hV : ℓ.IsBoxTested (𝔇.op n) X (𝔇.c.stageNumbers (S.parameterSystem x).coupling) V)
+    (R : SignedPerm (Fin 4)) :
+    ℓ.boxNormaliser (𝔇.op n) X (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R 𝔇.s V ≠ 0 := by
+  obtain ⟨γ₀, hγ, hγ₀⟩ := h.gamma_le_boxDensityThreshold n hn
+  exact (hγ₀ (S.parameterSystem x) S.ref _ n ℓ (𝔇.op n) (fun _ ↦ R) {X} rfl rfl
+    (h.denominatorNumbers hR hx hn hγ) fun _ hY ↦ Finset.mem_singleton.1 hY ▸ hX).2 X
+      (Finset.mem_singleton_self X) V hV
 
 end ParameterConstants.TubeSetting
 

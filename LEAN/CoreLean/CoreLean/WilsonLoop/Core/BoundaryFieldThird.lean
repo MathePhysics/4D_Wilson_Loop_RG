@@ -166,7 +166,7 @@ theorem IsSourceRegion.le_siteDist_cutSourceNbhd {h𝒳 : ℓ.AreSmallOld P 𝒳
     {Λ : Finset (C.pi n ℓ.ord_le).Idx → Finset (Site C.size)} {eW : ℕ} {hw : eW ≤ C.eM}
     (hS : h𝒳.IsSourceRegion hL Λ (ℓ.toDomainSeq.reblock eW hw))
     (hΛ : ∀ X ∈ 𝒳, ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ Λ X) {Y : Finset (C.pi n ℓ.ord_le).Idx}
-    (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) {y : Site C.size} {r : ℕ}
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y) {y : Site C.size} {r : ℕ}
     (hy : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y) r)
     (hy' : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ r)
     (hr : r + 2 * C.L ^ n ≤ 2 * (C.M * C.L ^ n)) {v : Site C.size}
@@ -257,7 +257,7 @@ theorem exists_thirdField_boundary (L : ℕ) {K𝔳 : ℝ} (hK𝔳 : 0 ≤ K𝔳
         (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
         (eMc : ℕ), eMc + 2 ≤ C.eM →
       ∀ (Y₁ Y₂ A₀ : Finset (C.pi n ℓ.ord_le).Idx),
-      (∀ X ∈ 𝒳, (X ∩ Y₁).Nonempty → X ⊆ Y₁) → A₀ ⊆ Y₂ →
+      Cubes.IsUnionOfComponents 𝒳 Y₁ → A₀ ⊆ Y₂ →
       ∀ (Λ : Finset (C.pi n ℓ.ord_le).Idx → Finset (Site C.size)) (eW : ℕ) (hw : eW ≤ C.eM),
       h𝒳.IsSourceRegion hL Λ (ℓ.toDomainSeq.reblock eW hw) →
       (∀ X ∈ 𝒳, ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ Λ X) →
@@ -379,7 +379,7 @@ theorem Label.AreSmallOld.exists_unit_thirdField_le (L : ℕ) {K𝔳 C₁₉ : �
       ∀ (n : ℕ) (ℓ : Label C n) (P : OperationParams)
         (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
         (𝔟 : BoundaryParams C G), 7 ≤ C.R n → ∀ Y₁ Y₂ : Finset (C.pi n ℓ.ord_le).Idx,
-      (∀ X ∈ 𝒳, (X ∩ Y₁).Nonempty → X ⊆ Y₁) →
+      Cubes.IsUnionOfComponents 𝒳 Y₁ →
       ∀ (eW : ℕ) (hw : eW ≤ C.eM) (κ : ℝ)
         (E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ),
       E.C₁₉ = C₁₉ → E.θ = θ → E.β ≤ 1 → 2 ≤ θ / 2 * C.M →

@@ -71,7 +71,7 @@ theorem isSourceRegion_outerWalkSeq :
 omit [CompactSpace G.carrier] in
 /-- **Near the boundary of a domain the layers of the outer part of the cut sequence are those of
 the old sequence** (Core `lem:boundary-field-second`, "The distance"). -/
-theorem sc_outerWalkSeq (hY₂ : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) {y : Site C.size}
+theorem sc_outerWalkSeq (hY₂ : Cubes.IsUnionOfComponents 𝒳 Y₂) {y : Site C.size}
     (hy : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂) (7 * (C.L ^ 𝔟.eMc * C.L ^ n)))
     (hy' : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂)ᶜ (7 * (C.L ^ 𝔟.eMc * C.L ^ n))) :
     outerWalkSeq[h𝒳, hL, 𝔟, hw].toDomSeq.sc y = (h𝒳.chainOldSeq hL).toDomSeq.sc y := by
@@ -146,7 +146,7 @@ theorem exists_secondField_boundary (L : ℕ) {K C𝔟 : ℝ} (hK : 1 ≤ K) (hC
       ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams)
         (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
         (hL : 28 ≤ C.L) (𝔟 : BoundaryParams C G) (Y₂ Y₃ : Finset (C.pi n ℓ.ord_le).Idx),
-      (∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) → (∀ X ∈ 𝒳, (X ∩ Y₃).Nonempty → X ⊆ Y₃) →
+      Cubes.IsUnionOfComponents 𝒳 Y₂ → Cubes.IsUnionOfComponents 𝒳 Y₃ →
       ∀ (eW : ℕ) (hw : eW ≤ 𝔟.eMc) (κ : ℝ)
         (E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom hG C.eM n κ),
       E.C₁₉ = C₁₉ → E.θ = θ → E.β ≤ 1 → 2 ≤ θ / 2 * C.M →

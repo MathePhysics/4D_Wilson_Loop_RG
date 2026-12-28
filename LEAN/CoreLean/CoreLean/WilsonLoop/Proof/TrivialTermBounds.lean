@@ -155,8 +155,8 @@ theorem exists_norm_leadingWord_stoppingEnsemble_sub_one_le (w : P.WLConstructio
           z.y - 1‖ ≤ (E.loops.map fun p ↦ p.2.repConst *
             (B * logPowerRate 1 w.PC.leadingWordExponent g) * (p.1.perimeter : ℝ) ^ 2).sum := by
   obtain ⟨B, hB0, hB⟩ :=
-    ParameterConstants.ChainRunSetting.exists_norm_leadingWord_sub_one_stoppingIndex_le P
-      w.eMc w.O w.Hc
+    ParameterConstants.ChainRunSetting.exists_norm_leadingWord_sub_one_stoppingIndex_le
+      w.PC P w.eMc w.O w.Hc
   refine ⟨B, hB0, fun {g} hg hle {mT q K} hmq hK E hsmall hflat z hz hZ ↦ ?_⟩
   have hcell := cellNum_sub_stoppingTubeSetting (hg := hg) (hle := hle) (mT := mT) hK.le
   have hidx := stoppingIndex_stoppingTubeSetting (hg := hg) (hle := hle) (mT := mT) hK.le

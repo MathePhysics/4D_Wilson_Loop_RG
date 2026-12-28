@@ -88,6 +88,16 @@ theorem restrictSites_eq_zero (h : x ∈ X → (∀ μ ν, F.K μ ν x = 0) ∧ 
   · simpa [hx] using h hx
   · simp [restrictSites, hx]
 
+/-- The forms continued by `0` off `X` have the same second entry at the interior bonds of `X`. -/
+theorem secondEntry_restrictSites [NeZero m] {a : ℂ} {U : Config N m} {b : Fin 4 × Site m}
+    (hb : b ∈ innerBondsIn X) :
+    (F.restrictSites X).secondEntry a U b.1 b.2 = F.secondEntry a U b.1 b.2 := by
+  obtain ⟨h₀, h₁⟩ := mem_bondsIn.1 (innerBondsIn_subset_bondsIn X hb)
+  simp only [secondEntry, Pi.add_apply, restrictSites_p_of_mem h₀, D0, Dfw,
+    restrictSites_ψ_of_mem h₀, restrictSites_ψ_of_mem h₁]
+  rw [Ds2_congr_K a U (fun x μ ν hp ↦
+    restrictSites_K_of_mem (plaqCorners_subset_iff.1 hp).1 μ ν) hb]
+
 /-- The forms continued by `0` off `X` are forms of the same second entry on `X`. -/
 theorem IsFormOf.restrictSites [NeZero m] {G : GaugeGroup N} {a : ℂ} {U : Config N m}
     {J : bondsIn X → Matrix (Fin N) (Fin N) ℂ} (h : F.IsFormOf G a U X J) :
@@ -100,9 +110,7 @@ theorem IsFormOf.restrictSites [NeZero m] {G : GaugeGroup N} {a : ℂ} {U : Conf
     exact h.ψ_mem x hx
   · rw [restrictSites_p_of_mem (mem_bondsIn.1 (innerBondsIn_subset_bondsIn X hb)).1]
     exact h.p_mem b hb
-  · obtain ⟨h₀, h₁⟩ := mem_bondsIn.1 (innerBondsIn_subset_bondsIn X hb)
-    rw [h.eq b hb, restrictSites_p_of_mem h₀, Ds2_congr_K a U hK hb]
-    simp only [D0, Dfw, restrictSites_ψ_of_mem h₀, restrictSites_ψ_of_mem h₁]
+  · exact (h.eq b hb).trans (secondEntry_restrictSites hb).symm
 
 /-- The forms continued by `0` off `X` have the same numbers on `X`. -/
 theorem IsOfUnitSizeOn.restrictSites {S : Scales} {e R : ℕ} {he : e ≤ S.mT}
@@ -166,9 +174,8 @@ theorem DomainSeq.decaysFrom_cubeForce_of_forall_mem {hG : G.LieInput} {C : Cube
     (hγ' : 0 ≤ γ') {𝒩 : Finset (Site C.size)}
     (h𝒩 : ∀ x ∈ (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s), x ∈ 𝒩 →
       x ∈ cubeCore E A₀ s)
-    (hH : H.IsFormOf G (C.spacing 0 : ℂ) F.config
-      ((C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s))
-      fun b ↦ AdF1 F.gauge⁻¹ 𝔧 b.1.1 b.1.2)
+    (hH : ∀ b ∈ innerBondsIn ((C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s)),
+      AdF1 F.gauge⁻¹ 𝔧 b.1 b.2 = H.secondEntry (C.spacing 0 : ℂ) F.config b.1 b.2)
     (hs : H.IsOfUnitSizeOn D F.config ((C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s)) E.β γ')
     (h₀ : ∀ x ∈ (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s), x ∉ 𝒩 →
       (∀ μ ν, H.K μ ν x = 0) ∧ H.ψ x = 0 ∧ ∀ μ, H.p μ x = 0) :
@@ -177,7 +184,9 @@ theorem DomainSeq.decaysFrom_cubeForce_of_forall_mem {hG : G.LieInput} {C : Cube
   classical
   set X := (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s)
   exact (decaysFrom_cubeForce hE hL h hγ' (𝒩 := 𝒩.filter (· ∈ X))
-    (fun x hx ↦ h𝒩 x (mem_filter.1 hx).2 (mem_filter.1 hx).1) hH.restrictSites hs.restrictSites
+    (fun x hx ↦ h𝒩 x (mem_filter.1 hx).2 (mem_filter.1 hx).1)
+    (fun b hb ↦ (hH b hb).trans (SecondEntryForms.secondEntry_restrictSites hb).symm)
+    hs.restrictSites
     fun x hx ↦ SecondEntryForms.restrictSites_eq_zero fun hxX ↦
       h₀ x hxX fun hx' ↦ hx (mem_filter.2 ⟨hx', hxX⟩)).mono (filter_subset _ _)
 
@@ -273,9 +282,9 @@ theorem decaysFrom_cubeForce_cutSourceNbhd (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL 
     (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) {s : (C.pi n ℓ.ord_le).Idx → ℂ} (hB : B ⊆ Y)
     (h : (ℓ.toDomainSeq.reblock eW hw).IsCubeFieldDefined (hn := ℓ.ord_le) E
       (ℓ.labelFieldCentre 𝒳 Y) s F B) {H : SecondEntryForms N C.size} {γ' : ℝ} (hγ' : 0 ≤ γ')
-    (hH : H.IsFormOf G (C.spacing 0 : ℂ) F.config
-      ((C.pi n ℓ.ord_le).unionSites (CubeSystem.fieldCubes (ℓ.labelFieldCentre 𝒳 Y) s))
-      fun b ↦ AdF1 F.gauge⁻¹ 𝔧 b.1.1 b.1.2)
+    (hH : ∀ b ∈ innerBondsIn ((C.pi n ℓ.ord_le).unionSites
+        (CubeSystem.fieldCubes (ℓ.labelFieldCentre 𝒳 Y) s)),
+      AdF1 F.gauge⁻¹ 𝔧 b.1 b.2 = H.secondEntry (C.spacing 0 : ℂ) F.config b.1 b.2)
     (hs : H.IsOfUnitSizeOn (ℓ.toDomainSeq.reblock eW hw) F.config
       ((C.pi n ℓ.ord_le).unionSites (CubeSystem.fieldCubes (ℓ.labelFieldCentre 𝒳 Y) s)) E.β γ')
     (h₀ : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites (CubeSystem.fieldCubes (ℓ.labelFieldCentre 𝒳 Y) s),

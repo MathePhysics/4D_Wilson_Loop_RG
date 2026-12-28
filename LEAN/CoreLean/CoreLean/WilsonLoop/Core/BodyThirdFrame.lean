@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.LabelFamilies
 public import CoreLean.WilsonLoop.Core.PairFrameGauge
+public import CoreLean.WilsonLoop.Core.RealBodyFields
 
 /-!
 # The frame of the third field of the body at a real pair — `lem:glued-admissible`

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
+public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Neg
 public import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Tactic.Linarith
@@ -8,8 +9,9 @@ public import Mathlib.Tactic.Linarith
 /-!
 # The mixed chessboard inequality on a product of even cycles
 
-[FV] `lem:sparse`, citing [I] l. 1532. Each cell carries a label, for example an observable
-transported from one reference cell. The labels already account for changes of orientation.
+The mixed estimate of [I] `sec:cluster-averages` extends `lem:chessboard` to different
+tests in different cells. Each cell carries a label, for example an observable transported
+from one reference cell. The labels already account for changes of orientation.
 
 * `Chessboard.reflect` and `Chessboard.fold` implement the two copies across a cut.
 * `Chessboard.le_prod_rpow` needs only the Cauchy–Schwarz inequalities for those copies.
@@ -25,26 +27,17 @@ open Finset Filter Topology
 
 noncomputable section
 
-/-- The distance of a reflected cell from the cut, counting from zero ([FV] `lem:sparse`). -/
-theorem ZMod.val_neg_sub_one {n : ℕ} [NeZero n] (x : ZMod n) :
-    (-x - 1).val = n - 1 - x.val := by
-  have := x.val_lt
-  rw [show -x - 1 = ((n - 1 - x.val : ℕ) : ZMod n) by
-    rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega), ZMod.natCast_self,
-      ZMod.natCast_zmod_val]
-    simp [sub_eq_add_neg, add_comm], ZMod.val_natCast_of_lt (by omega)]
-
 namespace Chessboard
 
 variable {ι α : Type*} {n : ι → ℕ}
 
-/-- Cells indexed by their lower vertices in the product of cycles ([FV] `lem:sparse`). -/
+/-- Cells indexed by their lower vertices in the product of cycles. -/
 abbrev Cell (n : ι → ℕ) := (i : ι) → ZMod (n i)
 
 variable [DecidableEq ι] (i : ι) (b : ZMod (n i))
 
 /-- Reflection in coordinate `i`. Take `b = 2a` for sites and `b = 2a - 1` for cells
-meeting the plane at `a` ([FV] `lem:sparse`). -/
+meeting the plane at `a`. -/
 def reflect : Equiv.Perm (Cell n) :=
   Function.Involutive.toPerm (fun x : Cell n ↦ Function.update x i (b - x i))
     (by intro x; simp)
@@ -56,7 +49,7 @@ def reflect : Equiv.Perm (Cell n) :=
   change Function.update (Function.update x i _) i (b - Function.update x i (b - x i) i) = x
   simp
 
-/-- Reflection reverses the normal step and preserves tangential steps ([FV] `lem:sparse`). -/
+/-- Reflection reverses the normal step and preserves tangential steps. -/
 theorem reflect_add_single (j : ι) (x : Cell n) :
     reflect i b (x + Pi.single j 1) =
       if j = i then reflect i b x - Pi.single j 1 else reflect i b x + Pi.single j 1 := by
@@ -74,7 +67,7 @@ theorem reflect_add_single (j : ι) (x : Cell n) :
 variable (a : ZMod (n i))
 
 /-- Copy the labels on the positive (`true`) or negative (`false`) side across the cut at `a`.
-Precompose the labelling with this map ([FV] `lem:sparse`). -/
+Precompose the labelling with this map. -/
 def fold (s : Bool) (x : Cell n) : Cell n :=
   if (x i - a).val < n i / 2 then
     if s then x else reflect i (2 * a - 1) x
@@ -82,7 +75,7 @@ def fold (s : Bool) (x : Cell n) : Cell n :=
 
 variable [Fintype ι] [∀ i, NeZero (n i)]
 
-/-- The two copies together use each label twice ([FV] `lem:sparse`). -/
+/-- The two copies together use each label twice. -/
 theorem prod_fold_mul_prod_fold {M : Type*} [CommMonoid M] (w : Cell n → M) :
     (∏ x, w (fold i a true x)) * (∏ x, w (fold i a false x)) = (∏ x, w x) ^ 2 := by
   rw [sq]
@@ -182,15 +175,16 @@ private theorem variation_fold_lt (hn : Even (n i)) (u : Cell n)
 
 end Neighbours
 
-variable (hn : ∀ i, Even (n i)) (φ : (Cell n → α) → ℝ)
+variable [Finite ι] [Finite α] [Nonempty α]
+  (hn : ∀ i, Even (n i)) (φ : (Cell n → α) → ℝ)
   (hφ : ∀ f, 0 ≤ φ f)
   (hcs : ∀ f i a, φ f ^ 2 ≤ φ (f ∘ fold i a true) * φ (f ∘ fold i a false))
 
 omit [Fintype ι] in
 include hn hφ hcs in
 /-- Among all labellings from a nonempty finite alphabet a constant labelling maximises
-a nonnegative functional satisfying reflection Cauchy–Schwarz ([FV] `lem:sparse`). -/
-theorem exists_max_const [Finite ι] [Finite α] [Nonempty α] :
+a nonnegative functional satisfying reflection Cauchy–Schwarz. -/
+theorem exists_max_const :
     ∃ c, ∀ f, φ f ≤ φ (fun _ ↦ c) := by
   classical
   let := Fintype.ofFinite ι
@@ -231,8 +225,9 @@ theorem exists_max_const [Finite ι] [Finite α] [Nonempty α] :
   refine ⟨f 0, fun p ↦ (hmax p).trans_eq (congrArg φ ?_)⟩
   exact funext fun x ↦ by simpa using hshift x 0
 
+omit [Finite ι] [Finite α] [Nonempty α] in
 include hn hφ hcs in
-/-- **Mixed chessboard estimate** ([FV] `lem:sparse`, [I] l. 1532). Use the norm of the
+/-- **Mixed chessboard estimate** ([I] `sec:cluster-averages`). Use the norm of the
 mixed expectation for `φ`. Reflection positivity supplies `hcs` and makes the fully reflected
 expectations nonnegative. No nonvanishing or multilinearity hypothesis is needed. -/
 theorem le_prod_rpow (f : Cell n → α) :

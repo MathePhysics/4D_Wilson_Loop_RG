@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.RealBodyFields
+public import CoreLean.WilsonLoop.Core.BodyFirstField
 
 /-!
 # The families of the sequence of the label admit small arguments
@@ -130,11 +130,6 @@ def AdmitsSmallLabelArguments (E : ChainFamilies h𝒳 hL 𝔟 κ) (K : Argument
 variable {E : ChainFamilies h𝒳 hL 𝔟 κ} {K : ArgumentNumbers} {c c' : ℝ}
 
 /-- Families which admit the arguments up to `c` admit those up to a smaller number. -/
-theorem AdmitsSmallArguments.mono (h : E.AdmitsSmallArguments K c) (hc : c' ≤ c) :
-    E.AdmitsSmallArguments K c' :=
-  fun hβ hβ₁ ht htc hα hγ hγc ↦ h hβ hβ₁ ht (htc.trans hc) (hα.trans hc) hγ (hγc.trans hc)
-
-/-- Families which admit the arguments up to `c` admit those up to a smaller number. -/
 theorem AdmitsSmallLabelArguments.mono (h : E.AdmitsSmallLabelArguments K c) (hc : c' ≤ c) :
     E.AdmitsSmallLabelArguments K c' :=
   fun hβ hβ₁ ht htc hα hγ hγc ↦ h hβ hβ₁ ht (htc.trans hc) (hα.trans hc) hγ (hγc.trans hc)
@@ -191,7 +186,7 @@ theorem exists_chainFamilies_admitsSmallArguments [CompactSpace G.carrier]
   refine ⟨min c₁ c₂, lt_min hc₁ hc₂,
     fun {C n ℓ P 𝒳} h𝒳 hL 𝔟 {κ} hCL hκ hMc hM hγκ hT ↦ ?_⟩
   obtain ⟨E, hE, hS, hA⟩ := H₁ h𝒳 hL 𝔟 hCL hκ hMc hM hγκ hT
-  exact ⟨E, hE, hS, Label.ChainFamilies.AdmitsSmallArguments.mono hA (min_le_left _ _),
+  exact ⟨E, hE, hS, hA.mono (min_le_left _ _),
     Label.ChainFamilies.AdmitsSmallLabelArguments.mono (H₂ hCL hMc ((Nat.mul_le_mul_left _
       (Nat.pow_le_pow_right C.L_pos 𝔟.eMc_le_eM)).trans_lt hT) hE) (min_le_right _ _)⟩
 

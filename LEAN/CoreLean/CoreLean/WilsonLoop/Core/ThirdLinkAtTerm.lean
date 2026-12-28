@@ -18,6 +18,7 @@ the last sentences of the lemma say.
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.RChoice.exists_isOperationField`: there is a field after the operation.
+* `CoreLean.WilsonLoop.Label.bondDeviation_chainCutData_le`: data near `𝖵^c` on a bond of a box.
 * `CoreLean.WilsonLoop.Label.RChoice.IsChainRegularTerm.bondDeviation_chainCutData_le`: the data
   `V''` are within `δ'_n + ϑ` of `𝖵^c` on the bonds of the boxes.
 * `CoreLean.WilsonLoop.Label.RChoice.exists_hasThirdLinkBound`: the bound `α₁` of the third link.
@@ -79,6 +80,33 @@ theorem boxWeight_boxBackgroundAt_ne_zero {X : Finset (C.pi n ℓ.ord_le).Idx}
   · rw [boxBackgroundAt, heq, bondLog_self, norm_zero, zero_div,
       softChiReal_eq_one hκ zero_le_one]
     exact one_ne_zero
+
+omit [CompactSpace G.carrier] in
+/-- **Data near `𝖵^c` on a bond of a box** (Core, `lem:third-link-identity`, the bonds of the last
+stage): let the data `V` be within `δ` of `W` at a bond of `T^{(i)}`, let `W₀ = W` there if `𝖵^c`
+is `W₀` there, and let `W` be within `ϑ` of `1` if `i < n`.  Then `V` is within `δ + ϑ` of `𝖵^c`,
+which is `W₀`, `1` or `V` at the bond. -/
+theorem bondDeviation_chainCutData_le {P : OperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {V W₀ W : Data G C.toScales} {δ ϑ : ℝ} (hδ : 0 ≤ δ)
+    (hϑ : 0 ≤ ϑ) {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
+    (hW : b ∈ ℓ.chainBoxBonds P 𝒳 i hi → W₀ i b.1 b.2 = W i b.1 b.2)
+    (hV : bondDeviation (V i) (W i) b ≤ ENNReal.ofReal δ)
+    (hW₁ : i < n → ‖((W i b.1 b.2 : GLN) : Mat) - 1‖ ≤ ϑ) :
+    bondDeviation (V i) (ℓ.chainCutData P 𝒳 V W₀ i) b ≤ ENNReal.ofReal (δ + ϑ) := by
+  have hle := hV.trans (ENNReal.ofReal_le_ofReal (le_add_of_nonneg_right hϑ))
+  by_cases hbox : b ∈ ℓ.chainBoxBonds P 𝒳 i hi
+  · obtain ⟨rfl, hbn⟩ := mem_chainBoxBonds.1 hbox
+    exact (bondDeviation_congr rfl ((chainCutData_self_of_mem hbn).trans (hW hbox))).trans_le hle
+  by_cases hbc : b ∈ ℓ.chainCutTrivialBonds P 𝒳 i hi
+  · have hin := (mem_chainCutTrivialBonds.1 hbc).1
+    rw [bondDeviation_congr rfl (W' := 1) (chainCutData_of_mem_chainCutTrivialBonds hi hbc),
+      ENNReal.ofReal_add hδ hϑ]
+    refine (bondDeviation_le_add _ (W i) _ b).trans (add_le_add hV ?_)
+    rw [bondDeviation_le_ofReal_iff_norm_sub_le hϑ]
+    exact (Eq.trans_le (by simp) (hW₁ hin))
+  · rw [bondDeviation_congr rfl (chainCutData_of_notMem_of_notMem hi hbox hbc),
+      bondDeviation_self]
+    exact zero_le
 
 namespace RChoice
 
@@ -164,31 +192,18 @@ theorem IsChainRegularTerm.bondDeviation_chainCutData_le
     refine (bondDeviation_le_ofReal_norm_bondLog ?_).trans (ENNReal.ofReal_le_ofReal hlog.le)
     rw [bondDeviation_eq_ofReal]
     exact ENNReal.ofReal_lt_one.2 hlt
-  have hle := h₁.trans (ENNReal.ofReal_le_ofReal (le_add_of_nonneg_right hϑ))
-  by_cases hbox' : b ∈ ℓ.chainBoxBonds P.toOperationParams ρ.treated i hi
+  refine Label.bondDeviation_chainCutData_le hδ hϑ hi (fun hbox' ↦ ?_) h₁ fun hin ↦ ?_
   · -- the scale `n`
-    obtain ⟨rfl, hbn⟩ := mem_chainBoxBonds.1 hbox'
-    have hW₀ := H.reference_eq X hX b (Scales.bondsMeeting_mono sdiff_subset hbΛ)
-    refine (bondDeviation_congr rfl ?_).trans_le hle
-    exact (chainCutData_self_of_mem hbn).trans (Subtype.ext (hW₀.trans hW))
-  by_cases hbc : b ∈ ℓ.chainCutTrivialBonds P.toOperationParams ρ.treated i hi
+    obtain ⟨rfl, -⟩ := mem_chainBoxBonds.1 hbox'
+    exact Subtype.ext
+      ((H.reference_eq X hX b (Scales.bondsMeeting_mono sdiff_subset hbΛ)).trans hW)
   · -- the scales below `n`
-    have hin := (mem_chainCutTrivialBonds.1 hbc).1
-    rw [bondDeviation_congr rfl (W' := 1) (chainCutData_of_mem_chainCutTrivialBonds hi hbc)]
-    refine (bondDeviation_le_add _ (W i) _ b).trans ?_
-    rw [ENNReal.ofReal_add hδ hϑ]
-    refine add_le_add h₁ ?_
-    have h₂ := hbox.boxPairProperty.norm_reference_sub_one_le_of_lt i hi hin b hb
-    rw [bondDeviation_le_ofReal_iff_norm_sub_le hϑ]
-    refine (Eq.trans_le ?_ h₂).trans (mul_le_of_le_one_right hϑ ?_)
-    · rw [show 𝔫.cubeTest.boxPairReference 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-        (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm (R X)) (z X) Vt.toConfig i
-          b.1 b.2 = _ from hW]
-      simp
-    · exact div_le_one_of_le₀ (C.spacing_monotone hin.le) (C.spacing_pos n).le
-  · rw [bondDeviation_congr rfl (chainCutData_of_notMem_of_notMem hi hbox' hbc),
-      bondDeviation_self]
-    exact zero_le
+    refine (Eq.trans_le ?_ (hbox.boxPairProperty.norm_reference_sub_one_le_of_lt i hi hin b
+      hb)).trans (mul_le_of_le_one_right hϑ (div_le_one_of_le₀ (C.spacing_monotone hin.le)
+        (C.spacing_pos n).le))
+    rw [show 𝔫.cubeTest.boxPairReference 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm (R X)) (z X) Vt.toConfig i
+        b.1 b.2 = _ from hW]
 
 /-! ### The bound -/
 

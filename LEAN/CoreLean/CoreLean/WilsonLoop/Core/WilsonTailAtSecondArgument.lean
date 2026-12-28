@@ -149,7 +149,7 @@ theorem MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument {r : ℝ}
   obtain ⟨Kc₁, Cτ₁, e₁, δ₁, hKc₁, hCτ₁, he₁, hδ₁, Htail⟩ :=
     hS.exists_hasWilsonTailAt hK hL28 hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
   obtain ⟨Kc₂, Cτ₂, e₂, δ₂, hKc₂, -, he₂, hδ₂, Hlabel⟩ :=
-    hS.exists_isRealLabelAt_of_isLayerPairRep hK hL28 hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
+    hS.exists_isRealLabelStagesAt_of_isLayerPairRep hK hL28 hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
   intro ν ϑcol ϑf ϑ Cl Cfl cg Cβ hν₀ hν₁ hδ hBd hβ₀ hβ₁ hfl hl
   obtain ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c₃, hc₃, C₃, hC₃, C₂₉, hC₂₉, Hbody⟩ :=
     Hbody hK hMc hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc hc₁₀' hC₂₄' hbox hfl hl

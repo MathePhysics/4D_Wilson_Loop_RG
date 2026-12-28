@@ -246,7 +246,8 @@ theorem hasComponentHaarBlocks_stepOptComponentForm (a : ℝ) (σ : Option (ϱ.S
     (i : ((ϱ.stepOpt σ).mulFactor a).Index) :
     (stepOptComponentForm a σ i).HasComponentHaarBlocks :=
   forall_stepOpt (p := fun σ i ↦ (stepOptComponentForm a σ i).HasComponentHaarBlocks)
-    (fun τ hτ i ↦ (hasComponentHaarBlocks_stepComponentForm τ (h τ hτ) i).mulIntegrand _ _) i
+    (fun τ hτ i ↦ (hasComponentHaarBlocks_stepComponentForm τ (h τ hτ) i).mulIntegrand _
+      (CoreTerm.measurable_historyFactor _ a)) i
 
 end Step
 

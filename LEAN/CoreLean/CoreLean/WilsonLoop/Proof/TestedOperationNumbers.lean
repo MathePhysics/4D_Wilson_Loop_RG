@@ -24,6 +24,8 @@ small `γ`.
 
 * `ParameterConstants.TubeSetting.IsTestedOperationNumbers.operationFactorsEqOne`: with them
   `lem:operation-tests` holds along every history.
+* `RunData.IsTestedBoxNumbers.isBoxSmall`: they contain the size conditions of
+  `prop:box-background` at the parameters of every history.
 * `ParameterConstants.TubeSetting.IsTestedOperationNumbers.exists_boxBackgroundProperty`: with them
   the background of the box exists where its tests do not vanish (`prop:box-background`(i)).
 * `PreCouplingConstants.exists_eventually_isTestedOperationNumbers`: they hold for all small `γ`.
@@ -81,6 +83,17 @@ structure RunData.IsTestedBoxNumbers {C : CubeSystem} (𝔇 : RunData C G) (a : 
 namespace ParameterConstants.TubeSetting
 
 variable {L : ℕ} {PC : ParameterConstants L} (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
+
+variable {S 𝔇} in
+/-- **The size conditions of `prop:box-background` at the parameters of a history** (Core,
+`eq:box-smallness`; `ParameterSystem.IsBoxSmall`), from the conditions on the numbers of the box at
+the numbers of the run, whose thresholds `ε_n` are those of the parameters. -/
+theorem _root_.CoreLean.WilsonLoop.RunData.IsTestedBoxNumbers.isBoxSmall {a : AdmissibleConstants}
+    {ĝ : ℕ → ℝ} {γ : ℝ} {b : 𝔇.BoxConstants} {n : ℕ} (h : 𝔇.IsTestedBoxNumbers a ĝ γ b n)
+    (hR : S.IsRunData 𝔇) (x : ℕ → ℝ) : (S.parameterSystem x).IsBoxSmall b.c₁₀ n where
+  seven_le_R := h.seven_le_R
+  pow_sixteen_mul_ε_le := (congrArg _ (hR.toReal_ε n)).symm.trans_le h.box_smallness_one
+  pow_five_mul_R_mul_ε_le := (congrArg _ (hR.toReal_ε n)).symm.trans_le h.box_smallness_two
 
 /-- **The conditions on the numbers of the run of a tube with which the sharp tests of the operation
 equal one, and the configurations of the boxes are defined, where the other tests do not vanish**
@@ -163,10 +176,6 @@ theorem exists_boxBackgroundProperty :
   refine ⟨b, hs, hM₀, fun {n ℓ X V} hX hV ↦ ?_⟩
   obtain ⟨_, -, hc⟩ := hop.exists_isStageConstant
   have hnum := hc x hx n ℓ.ord_le
-  have hε : (𝔇.c.ε n).toReal = (S.parameterSystem x).ε n := by
-    rw [show 𝔇.c.ε n = _ from hR.ε_eq n]
-    exact ENNReal.toReal_ofReal ((S.parameterSystem x).ε_pos n ℓ.ord_le).le
-  have hbn := hb n ℓ.ord_le
   rw [hs]
   exact Label.DenominatorHyp.boxBackgroundProperty_of_isBoxSmall (S := S.parameterSystem x)
     (a := PC.admissibleConstants) (γ₀ := PC.γ) (ĝ := S.ref)
@@ -178,10 +187,7 @@ theorem exists_boxBackgroundProperty :
       κs_eq := hR.κs_eq
       g_eq := rfl
       ε_eq := hR.ε_eq n
-      isSmallOld := hX } b.isBoxGeneralConstants
-    { seven_le_R := hbn.seven_le_R
-      pow_sixteen_mul_ε_le := hε ▸ hbn.box_smallness_one
-      pow_five_mul_R_mul_ε_le := hε ▸ hbn.box_smallness_two }
+      isSmallOld := hX } b.isBoxGeneralConstants ((hb n ℓ.ord_le).isBoxSmall hR x)
 
 end IsTestedOperationNumbers
 

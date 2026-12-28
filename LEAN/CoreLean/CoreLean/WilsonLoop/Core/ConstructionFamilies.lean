@@ -376,7 +376,7 @@ bases of the pairs and the field of the move zero.  If one of the pairs satisfie
 with the radii `θρ` and no chain of the order `j` occurs in the formation, the real point satisfies
 them. -/
 theorem realPoint (h : IsConstructionFamily P D R 𝓡 F o κ Ω j X φ U 𝔄 p) (hc : 𝓡.Conditions P D R)
-    (hR : R.IsValidForBaseCurrent P.β C.L) (h₁ : RadiusGrowth R.ρ₁) :
+    (hR : R.IsValidForBaseCurrent P.β C.L C.k) (h₁ : RadiusGrowth R.ρ₁) :
     p.IsReal G ∧ IsConstructionPair P D R 𝓚 o κ Ω j X p U 0 ∧
       ((∃ z ∈ F, HasScaledConditions P Ω R κ j (φ z) U (𝔄 z)) → (j : ℕ∞) < o →
         HasScaledConditions P Ω R κ j p U 0) := by

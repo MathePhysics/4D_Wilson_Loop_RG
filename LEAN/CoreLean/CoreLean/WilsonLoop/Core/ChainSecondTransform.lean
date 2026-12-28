@@ -119,7 +119,7 @@ is `eh₀` with values of `e` in `G^c` and `‖e - 1‖ ≤ 2ϑ + K(s + γ)`, wh
 transformations `u₀[𝐔]` of the boxes and `γ` the transformation of the base at the site. -/
 theorem IsFirstFrame.exists_secondTransform_eq
     (hK : h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z K τ₀ s B h₀ y₃ k₃)
-    (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂)
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
     {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s₀ ϑ : ℝ}
     {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {U : Config N C.size}
     (hbox : ∀ X (hX : X ∈ 𝒳), X ⊆ Y₂ → (h𝒳 X hX).BoxPairProperty hL 𝔫 (R X) s₀ (z X)
