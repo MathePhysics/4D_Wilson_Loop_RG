@@ -24,9 +24,9 @@ finitely many formations of five kinds:
 
 and their simultaneous `G`-transforms.  Every pair carries the gauge field `U` of its base, its base
 `W` and its *field of the move* `𝔄`, with `𝐔 = e^{ia₀𝔄} W`: `𝔄 = 0` for the kinds (i) and (ii), and
-`e^{ia₀𝔄'} = e^{ia₀𝐀} e^{ia₀𝔄}` for a formation of the kinds (iii)–(v) by the field `𝐀`.  The pairs
-of the kinds (iv) and (v) belong to a set only if the current `J(W)` of the base satisfies (E4)
-with the factors of that set.
+the logarithm `𝔄'` with `e^{ia₀𝔄'} = e^{ia₀𝐀} e^{ia₀𝔄}` for a formation of the kinds (iii)–(v) by
+the field `𝐀` (`Core/LogMoveField.lean`).  The pairs of the kinds (iv) and (v) belong to a set only
+if the current `J(W)` of the base satisfies (E4) with the factors of that set.
 
 ## Main definitions
 
@@ -419,9 +419,9 @@ structure IsFormedAt (P : PairSpaceParams N C G) (D : ℕ → Set (Finset (Site 
 /-- **The conditions which the kinds (iii)–(v) of Core `def:evaluation-pairs` have in common**:
 those of `IsFormedAt`; the field of the move `𝔄` of the new pair is that of the formation by `𝐀`
 over a pair with the field of the move `𝔄'`, on the bonds of `X` the logarithm of
-`e^{ia₀𝐀}e^{ia₀𝔄'}` (`IsLogMoveField`); and "a pair of the kind (iv) or (v) belongs to a set
-only if the current of its base satisfies (E4)", here with the radii `ρ⁺`, which is not asked of the
-kind (iii). -/
+`e^{ia₀𝐀}e^{ia₀𝔄'}` (`IsLogMoveField`); and "a pair of the kind (iv) or (v) belongs to a set only
+if the current of its base satisfies (E4)", here with the radii `ρ⁺`, which is not asked of the kind
+(iii). -/
 structure IsStage (P : PairSpaceParams N C G) (D : ℕ → Set (Finset (Site C.size)))
     (R : EvaluationRadii) (κ : ConstructionKind) (Ω' Ω : ℕ → Finset (Site C.size)) (i j : ℕ)
     {X : Finset (Site C.size)} (A 𝔄' 𝔄 : Form1 N C.size) (q : PairOn N X) (V : SupportField G X) :
@@ -615,25 +615,18 @@ theorem moveField_eq_zero (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U �
   induction h with
   | trivial | minimiser | chain => rfl
   | step _ _ _ _ hs => cases hs <;> simp [ConstructionKind.IsRoot] at hκ
-  | gauge _ u ih =>
-    rw [ih hκ]
-    funext μ x
-    simp [AdF1, Ad]
+  | gauge _ u ih => rw [ih hκ, AdF1_zero]
 
 /-- **The field of the move of a pair of the set is the logarithm of its exponential** on the bonds
 of `X`: it is a field of the move of the formation by the zero field over the pair.  So the
 restriction of a pair, which is its move by zero (`IsConstructionPair.restrict_of_le`), keeps the
 field of the move, without a bound of it. -/
-theorem isLogMoveField_zero (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄) :
+theorem isLogMoveField (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄) :
     IsLogMoveField (C.spacing 0) X 0 𝔄 𝔄 := by
   induction h with
-  | trivial | minimiser | chain => exact WilsonLoop.isLogMoveField_zero _ _
+  | trivial | minimiser | chain => exact isLogMoveField_zero _ _
   | step _ _ _ _ _ h => exact h.field.zero_left
-  | gauge _ u ih =>
-    have h0 : AdF1 (fun x ↦ (u x : GLN)) (0 : Form1 N C.size) = 0 := by
-      funext μ x
-      simp [AdF1, Ad]
-    exact h0 ▸ ih.gauge fun x ↦ (u x : GLN)
+  | gauge _ u ih => simpa only [AdF1_zero] using ih.gauge fun x ↦ (u x : GLN)
 
 /-- **The sets grow with the domains, the radii and the classes** (Core `def:evaluation-pairs`):
 every condition of a formation is a bound by the radii, and the roots, configurations and twists of

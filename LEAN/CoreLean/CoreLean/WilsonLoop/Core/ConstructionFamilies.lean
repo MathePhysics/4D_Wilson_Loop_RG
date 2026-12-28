@@ -45,10 +45,10 @@ stage, together with the one real point of the family.
 ## Implementation notes
 
 * **The stages are those of `IsConstructionPair` and `HasRealPoint`**, with the same conditions
-  (`PairOn.IsStep`, `IsStage`, `IsFormedAt`).  The conditions of every stage hold
-  at every parameter of the domain ("impose the conditions at every stage on the whole family of the
-  formation"), and the forms of (E4) exist pointwise.  The gauge field, the kind, the least order of
-  a chain, the label and the domains do not depend on the parameter.
+  (`PairOn.IsStep`, `IsStage`, `IsFormedAt`).  They hold at every parameter of the domain ("impose
+  the conditions at every stage on the whole family of the formation"), and the forms of (E4) exist
+  pointwise.  The gauge field, the kind, the least order of a chain, the label and the domains do
+  not depend on the parameter.
 * **The fixed data of the roots** (the regular data of (i); the term, the frame and the fields of
   (ii)) are not visible in a pair.  The correspondence `𝓡 : RealRoots` is their only record: it
   relates a root to the root of *the same data* at `B = 0`, or at the parameters one.  A family of
@@ -110,11 +110,16 @@ abbrev IsForm1Family (G : GaugeGroup N) (F : FormationDomain ι) (A : (ι → �
 
 /-- The values of a family of `1`-forms at a bond are holomorphic. -/
 theorem IsForm1Family.analyticAt [Fintype ι] {A : (ι → ℂ) → Form1 N n} (hA : IsForm1Family G F A)
-    {z : ι → ℂ} (hz : z ∈ F) (μ : Fin 4) (x : Site n) : AnalyticAt ℂ (fun z ↦ A z μ x) z := by
-  have h : AnalyticAt ℂ A z :=
-    hA.differentiableOn.analyticOnNhd_of_finiteDimensional F.isOpen z hz
-  have hμ : AnalyticAt ℂ (fun z ↦ A z μ) z := analyticAt_pi_iff.1 h μ
-  exact analyticAt_pi_iff.1 hμ x
+    {z : ι → ℂ} (hz : z ∈ F) (μ : Fin 4) (x : Site n) : AnalyticAt ℂ (fun z ↦ A z μ x) z :=
+  analyticAt_pi_iff.1 (analyticAt_pi_iff.1 (hA.analyticOnNhd z hz) μ) x
+
+/-- Forms whose values at the bonds are holomorphic, and in `𝔤` at the real parameters, are a
+family of `1`-forms. -/
+theorem IsForm1Family.of_analyticAt [Fintype ι] {A : (ι → ℂ) → Form1 N n}
+    (h : ∀ z ∈ F, ∀ μ x, AnalyticAt ℂ (fun z ↦ A z μ x) z)
+    (hr : ∀ z ∈ F, star z = z → ∀ μ x, A z μ x ∈ G.lie) : IsForm1Family G F A :=
+  IsFormationFamily.of_analyticAt
+    (fun z hz ↦ analyticAt_pi_iff.2 fun μ ↦ analyticAt_pi_iff.2 (h z hz μ)) hr
 
 /-- The zero family of `1`-forms. -/
 theorem isForm1Family_zero [Finite ι] : IsForm1Family G F fun _ ↦ (0 : Form1 N n) :=
@@ -136,21 +141,15 @@ theorem isForm1Family_movedFormOn [Finite ι] (hG : G.LieInput) {a : ℝ} (ha : 
     (h : ∀ z ∈ F, ∀ b ∈ bondsIn X, a * ‖A z b.1 b.2‖ + a * ‖𝔄 z b.1 b.2‖ < 1 / 10) :
     IsForm1Family G F fun z ↦ movedFormOn a X (A z) (𝔄 z) := by
   have := Fintype.ofFinite ι
-  refine ⟨fun z hz ↦ ?_, fun z hz hzr μ x ↦ ?_⟩
-  · have hval (μ : Fin 4) (x : Site n) :
-        AnalyticAt ℂ (fun z ↦ movedFormOn a X (A z) (𝔄 z) μ x) z := by
-      by_cases hb : (μ, x) ∈ bondsIn X
-      · simp only [movedFormOn_of_mem _ _ hb]
-        exact analyticAt_movedForm ha (hA.analyticAt hz μ x) (h𝔄.analyticAt hz μ x)
-          ((h z hz _ hb).trans (by linarith [Real.log_two_gt_d9]))
-      · simp only [movedFormOn_of_notMem _ _ hb]
-        exact analyticAt_const
-    have key : AnalyticAt ℂ (fun z ↦ movedFormOn a X (A z) (𝔄 z)) z :=
-      analyticAt_pi_iff.2 fun μ ↦ analyticAt_pi_iff.2 fun x ↦ hval μ x
-    exact key.differentiableAt.differentiableWithinAt
+  refine .of_analyticAt (fun z hz μ x ↦ ?_) fun z hz hzr μ x ↦ ?_
+  · by_cases hb : (μ, x) ∈ bondsIn X
+    · simp only [movedFormOn_of_mem _ _ hb]
+      exact analyticAt_movedForm ha (hA.analyticAt hz μ x) (h𝔄.analyticAt hz μ x)
+        ((h z hz _ hb).trans (by linarith [Real.log_two_gt_d9]))
+    · simp only [movedFormOn_of_notMem _ _ hb]
+      exact analyticAt_const
   · have hAr : A z μ x ∈ G.lie := hA.mem_of_star_eq z hz hzr μ x
     have h𝔄r : 𝔄 z μ x ∈ G.lie := h𝔄.mem_of_star_eq z hz hzr μ x
-    change movedFormOn a X (A z) (𝔄 z) μ x ∈ G.lie
     by_cases hb : (μ, x) ∈ bondsIn X
     · rw [movedFormOn_of_mem _ _ hb]
       exact movedForm_mem_lie hG ha hAr h𝔄r (h z hz (μ, x) hb)
@@ -165,15 +164,14 @@ theorem PairOn.IsFormationFamily.gauge_family [Finite ι] {φ : (ι → ℂ) →
     (hsr : ∀ z ∈ F, star z = z → ∀ x, s z x ∈ G.carrier) :
     PairOn.IsFormationFamily G F fun z ↦ (φ z).gauge (s z) := by
   have := Fintype.ofFinite ι
-  refine ⟨fun z hz ↦ ?_, fun z hz hzr ↦ (hφ.mem_of_star_eq z hz hzr).gauge (hsr z hz hzr)⟩
-  have hq := hφ.differentiableOn.analyticOnNhd_of_finiteDimensional F.isOpen z hz
+  refine .of_analyticAt (fun z hz ↦ ?_)
+    fun z hz hzr ↦ (hφ.mem_of_star_eq z hz hzr).gauge (hsr z hz hzr)
+  have hq := hφ.analyticOnNhd z hz
   have hs' (x) := (hs x).analyticOnNhd_of_finiteDimensional F.isOpen z hz
-  have key : AnalyticAt ℂ (fun z ↦ ((φ z).gauge (s z)).toAmbient) z :=
-    AnalyticAt.prod
-      (analyticAt_pi_iff.2 fun b ↦ ((hs' _).fun_mul (PairOn.analyticAt_U hq b)).fun_mul
-        (RelativeAverage.inv_analyticAt (hs' _)))
-      (analyticAt_pi_iff.2 fun b ↦ SFBounds.Ad_analyticAt (hs' _) (PairOn.analyticAt_J hq b))
-  exact key.differentiableAt.differentiableWithinAt
+  exact AnalyticAt.prod
+    (analyticAt_pi_iff.2 fun b ↦ ((hs' _).fun_mul (PairOn.analyticAt_U hq b)).fun_mul
+      (RelativeAverage.inv_analyticAt (hs' _)))
+    (analyticAt_pi_iff.2 fun b ↦ SFBounds.Ad_analyticAt (hs' _) (PairOn.analyticAt_J hq b))
 
 /-- **The twists of a family of pairs** by `s = e^{iλ}` for a family `λ` of `0`-forms (Core
 `def:evaluation-pairs`(v)). -/
@@ -184,8 +182,8 @@ theorem PairOn.IsFormationFamily.twist [Finite ι] {φ : (ι → ℂ) → PairOn
   have := Fintype.ofFinite ι
   refine hφ.gauge_family (fun x z hz ↦ ?_)
     fun z hz hzr x ↦ GaugeGroup.expU_I_smul_mem (hlam.mem_of_star_eq z hz hzr x)
-  have h := hlam.differentiableOn.analyticOnNhd_of_finiteDimensional F.isOpen z hz
-  exact (analyticAt_expU (analyticAt_pi_iff.1 h x) I).differentiableAt.differentiableWithinAt
+  have h := analyticAt_pi_iff.1 (hlam.analyticOnNhd z hz) x
+  exact (analyticAt_expU h I).differentiableAt.differentiableWithinAt
 
 end Forms
 
@@ -234,10 +232,11 @@ of the formation domain `F`, and at every stage:
 * `step`: the kinds (iii), (iv) and (v), with the conditions of `IsConstructionPair` at every
   parameter.  The field `𝐀` varies, with the function `ψ'` of (iii) and the `0`-form `λ` of the
   transformation `e^{iλ}` of (v), and in the kind (iv) the second entry.  There `hφ` asks that the
-  pairs are holomorphic: the first entry is so over a holomorphic family of roots, as for
-  `minimiser`, and the second entry by the Core's definition.  In the kinds (iii) and (v) the pairs
-  are holomorphic by the formation (`IsConstructionFamily.isFormationFamily`).  The real point is
-  the restriction of `p'`, for (iv) with the second entry zero (`PairOn.realStep`);
+  pairs are holomorphic: the first entry is so since the family of the roots or of the chains is,
+  by the condition `hφ` of `minimiser` and of `chain`, and the second entry by the Core's
+  definition.  In the kinds (iii) and (v) the pairs are holomorphic by the formation
+  (`IsConstructionFamily.isFormationFamily`).  The real point is the restriction of `p'`, for (iv)
+  with the second entry zero (`PairOn.realStep`);
 * `gauge`: a fixed simultaneous `G`-transform.
 
 **What is fixed.**  The Core fixes along a family "the regular data of the minimisers of the kind

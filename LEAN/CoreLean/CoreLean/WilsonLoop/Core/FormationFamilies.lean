@@ -36,6 +36,8 @@ of the pairs of the constructions are in `Core/EvaluationFamilies.lean`.
 * `CoreLean.WilsonLoop.FormationDomain.eqOn_of_analyticOnNhd`,
   `CoreLean.WilsonLoop.FormationDomain.eqOn_of_differentiableOn`: **the identity theorem** on a
   formation domain: two holomorphic maps which agree at the real points agree on the domain.
+* `CoreLean.WilsonLoop.IsFormationFamily.analyticOnNhd` and `.of_analyticAt`: a family is analytic,
+  and an analytic map which is real at the real points is a family.
 * `CoreLean.WilsonLoop.IsFormationFamily.comp`: substitutions retain the families;
   `CoreLean.WilsonLoop.isFormationFamily_const`: the constant family at a real point.
 
@@ -395,6 +397,17 @@ structure IsFormationFamily (e : P → E) (S : Set P) (F : FormationDomain ι) (
 
 variable {e : P → E} {S : Set P} {F : FormationDomain ι} {F' : FormationDomain κ}
   {φ : (ι → ℂ) → P}
+
+/-- **A family is analytic on the formation domain**, through the embedding. -/
+theorem IsFormationFamily.analyticOnNhd [Fintype ι] [CompleteSpace E]
+    (hφ : IsFormationFamily e S F φ) : AnalyticOnNhd ℂ (e ∘ φ) F :=
+  hφ.differentiableOn.analyticOnNhd_of_finiteDimensional F.isOpen
+
+/-- A map which is analytic at the points of the formation domain through the embedding, and real at
+the real points, is a family. -/
+theorem IsFormationFamily.of_analyticAt [Fintype ι] (h : ∀ z ∈ F, AnalyticAt ℂ (e ∘ φ) z)
+    (hr : ∀ z ∈ F, star z = z → φ z ∈ S) : IsFormationFamily e S F φ :=
+  ⟨fun z hz ↦ (h z hz).differentiableAt.differentiableWithinAt, hr⟩
 
 /-- **Substitutions retain the families** (Core, "Continuation along a formation"). -/
 theorem IsFormationFamily.comp [Finite ι] [Finite κ] (hφ : IsFormationFamily e S F φ)

@@ -92,12 +92,10 @@ theorem isForm0Family_rotationTwist
     (hgr : ∀ z ∈ F, star z = z → ∀ y ∈ 𝒜, g z y ∈ G.carrier) (hL : 7 ≤ C.L ^ j) :
     IsForm0Family G F fun z ↦ C.rotationTwist j 𝒜 v (g z) := by
   have := Fintype.ofFinite ι
-  refine ⟨fun z hz ↦ ?_, fun z hz hzr x ↦ ?_⟩ <;> obtain ⟨_, _, hz'⟩ := h z hz
-  · have key : AnalyticAt ℂ (fun z ↦ C.rotationTwist j 𝒜 v (g z)) z :=
-      analyticAt_pi_iff.2 <| Scales.analyticAt_rotationTwist_of_analyticAt
-        (fun y hy ↦ (hg y hy).analyticOnNhd_of_finiteDimensional F.isOpen z hz)
-        (by linarith [hz'.le_radius, hz'.isExponentRadius.le_half]) hz'.bound
-    exact key.differentiableAt.differentiableWithinAt
+  refine .of_analyticAt (fun z hz ↦ ?_) (fun z hz hzr x ↦ ?_) <;> obtain ⟨_, _, hz'⟩ := h z hz
+  · exact analyticAt_pi_iff.2 <| Scales.analyticAt_rotationTwist_of_analyticAt
+      (fun y hy ↦ (hg y hy).analyticOnNhd_of_finiteDimensional F.isOpen z hz)
+      (by linarith [hz'.le_radius, hz'.isExponentRadius.le_half]) hz'.bound
   · exact Scales.rotationTwist_mem_lie hj hL hz'.mem_range hz'.isExponentRadius hz'.le_radius
       hz'.bound (hgr z hz hzr) x
 
@@ -112,17 +110,12 @@ theorem isForm1Family_twistField (hφ : PairOn.IsFormationFamily G F φ)
       twistField (C.spacing 0) (φ z).toConfig (C.rotationTwist j 𝒜 v (g z)) := by
   have := Fintype.ofFinite ι
   have hlam := isForm0Family_rotationTwist h hg hgr hL
-  refine ⟨fun z hz ↦ ?_, fun z hz hzr μ x ↦ ?_⟩ <;> obtain ⟨_, _, hz'⟩ := h z hz
-  · have hl := analyticAt_pi_iff.1
-      (hlam.differentiableOn.analyticOnNhd_of_finiteDimensional F.isOpen z hz)
-    have hq := hφ.differentiableOn.analyticOnNhd_of_finiteDimensional F.isOpen z hz
-    have key : AnalyticAt ℂ (fun z ↦
-        twistField (C.spacing 0) (φ z).toConfig (C.rotationTwist j 𝒜 v (g z))) z :=
-      analyticAt_pi_iff.2 fun μ ↦ analyticAt_pi_iff.2 fun x ↦
-        analyticAt_twistField_of_analyticAt (hl _) (hl _) (PairOn.analyticAt_toConfig hq μ x)
-          ((hz'.norm_rotationTwist_add_lt hL hρ₁ hρ₂ μ x).trans
-            (by linarith [Real.log_two_gt_d9]))
-    exact key.differentiableAt.differentiableWithinAt
+  refine .of_analyticAt (fun z hz μ x ↦ ?_) (fun z hz hzr μ x ↦ ?_) <;>
+    obtain ⟨_, _, hz'⟩ := h z hz
+  · have hl := analyticAt_pi_iff.1 (hlam.analyticOnNhd z hz)
+    exact analyticAt_twistField_of_analyticAt (hl _) (hl _)
+      (PairOn.analyticAt_toConfig (hφ.analyticOnNhd z hz) μ x)
+      ((hz'.norm_rotationTwist_add_lt hL hρ₁ hρ₂ μ x).trans (by linarith [Real.log_two_gt_d9]))
   · exact twistField_mem_lie P.setting.hG ((hφ.mem_of_star_eq z hz hzr).isGField_toConfig μ x)
       (hlam.mem_of_star_eq z hz hzr _) (hlam.mem_of_star_eq z hz hzr _)
       (hz'.norm_rotationTwist_add_lt hL hρ₁ hρ₂ μ x)

@@ -169,6 +169,13 @@ theorem isLogMoveField_zero (a : ℝ) (X : Finset (Site n)) :
     have h0 : ‖(0 : Mat)‖ < 1 / 4 := by simp
     simp [movedForm_apply, psi_zero_left h0]⟩
 
+omit [NeZero n] in
+/-- The transform of the zero field is zero. -/
+@[simp]
+theorem AdF1_zero (u : Site n → GLN) : AdF1 u (0 : Form1 N n) = 0 := by
+  funext μ x
+  simp [AdF1, Ad]
+
 namespace IsLogMoveField
 
 /-- The condition passes to smaller domains. -/

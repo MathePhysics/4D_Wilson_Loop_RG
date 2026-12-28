@@ -157,7 +157,7 @@ theorem IsFormationFamily.move {ι : Type*} [Finite ι] {F : FormationDomain ι}
   have := Fintype.ofFinite ι
   refine ⟨fun z hz ↦ ?_, fun z hz hzr ↦ (hq.mem_of_star_eq z hz hzr).move hG (hAr z hz hzr)
     (hψr z hz hzr)⟩
-  have hqa := hq.differentiableOn.analyticOnNhd_of_finiteDimensional F.isOpen z hz
+  have hqa := hq.analyticOnNhd z hz
   have hAa := hA.analyticOnNhd_of_finiteDimensional F.isOpen z hz
   have hψa := hψ.analyticOnNhd_of_finiteDimensional F.isOpen z hz
   exact (analyticAt_toAmbient_move (a : ℂ) hG hqa

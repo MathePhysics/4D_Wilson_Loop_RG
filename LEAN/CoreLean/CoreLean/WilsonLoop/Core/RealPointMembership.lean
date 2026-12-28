@@ -181,12 +181,6 @@ private def Fits (P : PairSpaceParams N C G) (R : EvaluationRadii) (o : ℕ∞)
     HasExplicitConditions P Ω bd j (p'.restrict hXY) (SupportField.restrict X (U'.extend 1)) ∧
       HasBaseCurrentConditions P Ω bd j (p'.restrict hXY) (SupportField.restrict X (U'.extend 1)) 0
 
-omit [NeZero N] in
-private theorem ad_zero (u : Site C.size → G.carrier) :
-    AdF1 (fun x ↦ (u x : GLN)) (0 : Form1 N C.size) = 0 := by
-  funext μ x
-  simp [AdF1, Ad]
-
 namespace Fits
 
 private theorem here (h : Fits P R o Ω j p U)
@@ -224,7 +218,7 @@ private theorem gauge (h : Fits P R o Ω j p U) (hj : j ≤ C.k) (u : Site C.siz
   have hi := he.gauge hk' u⁻¹
   rw [SupportField.gauge_gauge, inv_mul_cancel, SupportField.gauge_one] at hi
   obtain ⟨ha, hb⟩ := h hZ hk hΞ hd hi
-  exact ⟨ha.gauge hk' u, ad_zero u ▸ hb.gauge hk' u⟩
+  exact ⟨ha.gauge hk' u, AdF1_zero (fun x ↦ (u x : GLN)) ▸ hb.gauge hk' u⟩
 
 private theorem scaled_le
     (hd : bd = R.plusBounds P.β j ∨ bd = R.scaledBounds P.β j ∧ (j : ℕ∞) < o) :
@@ -367,7 +361,7 @@ private theorem formation :
   | gauge _ u ih =>
     obtain ⟨hr, hm, hf⟩ := ih
     refine ⟨hr.gauge (fun x ↦ (u x).2), ?_, hf.gauge hm.le_k u⟩
-    exact ad_zero u ▸ hm.gauge u
+    simpa only [AdF1_zero] using hm.gauge u
 
 /-- Core `lem:real-point`. The real point is real and in the large set with the very
 same gauge field, least order and kind, and with zero field of the move. In the small
