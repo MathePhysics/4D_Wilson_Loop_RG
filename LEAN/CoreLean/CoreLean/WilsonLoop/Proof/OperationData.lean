@@ -1,8 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
-public import CoreLean.WilsonLoop.Core.StageChainBonds
-public import CoreLean.WilsonLoop.Core.StageChainChangeOfVariables
+public import CoreLean.WilsonLoop.Core.StageChainEnds
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesJacobian
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
@@ -91,14 +90,11 @@ theorem exists_haarBlock_stageFineBonds_historyDensity {n : ℕ} (hn : n + 1 ≤
     (hX : X.1 ∈ S.historyOldComponents 𝔇 β x n hn i) :
     Nonempty ((𝔇.freshForm (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
         (historyCoeff β x n) i).HaarBlock X
-      (Σ j : Finset.Ico ((𝔇.op (n + 1)).oldOrder (n + 1)) (n + 1),
-        ↥(((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-          (historyCoeff β x n)).term i).label.stageFineBonds (𝔇.op (n + 1)).toOperationParams
-            X.1 j (Finset.mem_Ico.1 j.2).2 ∩
-          S.cubeSystem.bondsMeeting j ((Finset.mem_Ico.1 j.2).2.trans_le hn).le
-            (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-              (historyCoeff β x n)).term i).label.Ω j)))
-      (fun k ↦ ⟨k.1, k.2⟩)) := by
+      (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+        (historyCoeff β x n)).term i).label.stageHaarIndex (𝔇.op (n + 1)).toOperationParams X.1)
+      (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+        (historyCoeff β x n)).term i).label.stageHaarBond (𝔇.op (n + 1)).toOperationParams
+          X.1)) := by
   -- The steps put the Haar measure of `V^{out}_j` into the components which its bonds meet, and the
   -- operations of the run keep the blocks of the components which they do not treat.
   obtain ⟨B⟩ := 𝔇.hasComponentHaarBlocks_freshForm (𝔇.hasComponentHaarBlocks_runForm _ _ n _) hn _
@@ -106,13 +102,9 @@ theorem exists_haarBlock_stageFineBonds_historyDensity {n : ℕ} (hn : n + 1 ≤
   have hXo := (Label.mem_markedOldComponents.1 hX).1
   have hℓ := (Density.isSpaced_label_stepOpt (S.isSpaced_label_historyDensity 𝔇 β x n _) _
     i).isolatedRelics
-  refine ⟨B.comap (fun k ↦ ⟨⟨k.1.1, k.2.1⟩, hXo.mem_componentHaarBonds_of_mem_stageFineBonds hℓ
+  exact ⟨B.comap (fun k ↦ ⟨_, hXo.mem_componentHaarBonds_of_mem_stageFineBonds hℓ
     (Finset.mem_Ico.1 k.1.2).2 (Finset.mem_inter.1 k.2.2).1 (Finset.mem_inter.1 k.2.2).2⟩)
-    ?_ fun _ ↦ rfl⟩
-  rintro ⟨⟨j, hj⟩, b, hb⟩ ⟨⟨j', hj'⟩, b', hb'⟩ h
-  obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.1 (Subtype.mk.inj h)
-  cases eq_of_heq h
-  rfl
+    (fun _ _ h ↦ Label.stageHaarBond_injective (Subtype.mk.inj h)) fun _ ↦ rfl⟩
 
 /-- **The terms of `F_{n+1} T ϱ^h_n` have integrals over the old fields of their small and old
 components** (Core, `thm:r-operation`(i), (v), `lem:stage-coordinates`): data of the operation of
@@ -185,6 +177,16 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   -- (`def:successive-sequences`(ii)), and the levels `n`, `h` are the variables of the integral and
   -- the old fields: these identifications are steps of this proof.
   have _ := @MinimiserConstants.IsStageNumbers.isChangeOfVariables_stageChain
+  -- The ends of the chain: the variables of the level `h` are the data of the stages, which with
+  -- the rest of their Haar block are the old fields of the component, with the measure `τ_X`;
+  -- those of the level `n` are the field on the slab and the other variables of the integral.  In
+  -- these coordinates the composite of the stages carries the product of the Haar measure on the
+  -- slab and of the measures of the other variables to the product Haar measure of the data of the
+  -- stages.
+  have _ := @DensityTerm.ComponentForm.HaarBlock.measurePreserving_stageOldFieldsEquiv
+  have _ := @DensityTerm.ComponentForm.HaarBlock.stageOldFieldsEquiv_fst_apply
+  have _ := @Label.IsSmallOld.measurePreserving_stageSlabEquiv
+  have _ := @MinimiserConstants.IsStageNumbers.isChangeOfVariables_stageChain_slab
   -- The density `J(W, g_j B_j) g_j^{d #D*_j}` of `eq:stage-jacobian` in the coordinates `B_j`: the
   -- change of variables formula of Mathlib on a set where the map is injective and differentiable.
   have _ := @MeasureTheory.Measure.isChangeOfVariables_of_hasFDerivWithinAt.{0}
