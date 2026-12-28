@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
+public import CoreLean.WilsonLoop.Core.ComponentNearData
 public import CoreLean.WilsonLoop.Core.StageChainEnds
 public import CoreLean.WilsonLoop.Core.StageReadBonds
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesJacobian
@@ -190,13 +191,25 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   have _ := @MinimiserConstants.IsStageNumbers.isChangeOfVariables_stageChain_slab
   -- What a stage reads: its map, density and domain read the data `V₀` overwritten by the kept
   -- variables on `stageReadBonds` only, which contain no bond of `𝖻(D_i)`, `i ≤ j`, or of `𝖼(D_i)`,
-  -- `i ≥ j`; with the factorisation of the data of the label on these bonds (the next step), `V₀`
-  -- is a function of the parameters which the composite keeps.
+  -- `i ≥ j`.
   have _ := @Label.IsSmallOld.dependsOnBonds_stageMap
   have _ := @Label.IsSmallOld.dependsOnBonds_stageDensity
   have _ := @Label.IsSmallOld.dependsOnBonds_stageCoordinateDomain
   have _ := @Label.IsSmallOld.disjoint_stageReadBonds_stageVariableBonds
   have _ := @Label.IsSmallOld.disjoint_stageReadBonds_stageAverageBonds
+  -- The factorisation of the data of the label on these bonds: on `𝖣_X` the data are a measurable
+  -- function of the old fields near `X`, and for a block in local form on the bonds which the
+  -- stages read, a measurable function `localData` of the Haar field near `X` and of the rest of
+  -- the block off its bonds.  Then `V₀ := localData (W_near, r)` is a function of the parameters
+  -- which the composite keeps; on the bonds of the block it has fixed values, which the variables
+  -- of the chain overwrite before any stage reads them.  Next: the block of the run is in local
+  -- form on the bonds which the stages read and no earlier stage writes.
+  have _ := @DensityTerm.ComponentForm.data_eqOn_nearData
+  have _ := @DensityTerm.ComponentForm.measurable_nearData
+  have _ := @DensityTerm.ComponentForm.HaarBlock.IsLocalOn.data_eqOn_localData
+  have _ := @DensityTerm.ComponentForm.HaarBlock.measurable_localData
+  have _ := @DensityTerm.ComponentForm.HaarBlock.localData_toBond
+  have _ := @DensityTerm.ComponentForm.HaarBlock.IsLocalOn.comap
   -- The density `J(W, g_j B_j) g_j^{d #D*_j}` of `eq:stage-jacobian` in the coordinates `B_j`: the
   -- change of variables formula of Mathlib on a set where the map is injective and differentiable.
   have _ := @MeasureTheory.Measure.isChangeOfVariables_of_hasFDerivWithinAt.{0}
