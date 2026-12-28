@@ -4161,6 +4161,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Group.Connected
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.ByParts
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Comparison
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.ENNRealFiberwise
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.FinsetProd
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Indicator
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Multiset
@@ -4481,6 +4482,7 @@ public import CoreLean.WilsonLoop.Proof.PlaquetteHistories
 public import CoreLean.WilsonLoop.Proof.PlaquetteTest
 public import CoreLean.WilsonLoop.Proof.PlaquetteTestAnalytic
 public import CoreLean.WilsonLoop.Proof.PreGroupingRegrouping
+public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.PreGroupingTerms
 public import CoreLean.WilsonLoop.Proof.ProductMeasure
 public import CoreLean.WilsonLoop.Proof.RGExistence

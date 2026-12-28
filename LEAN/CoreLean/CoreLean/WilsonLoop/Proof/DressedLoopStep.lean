@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
-public import CoreLean.WilsonLoop.Proof.CarrierChoices
+public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -425,9 +425,8 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- of pairwise compatible groups (`groupsEquiv`), and under the convergence of the sum over the
   -- terms the sum over these sets converges to it (`hasSum_regrouping_of_summable_norm`,
   -- `hasSum_regrouping_mul_of_summable_norm`).  Still to do: the word of a term as the word
-  -- `w_{k+1}(𝔉)` of the insertions `Y_𝒢` of its groups (`eq:regrouped`), the sum over the terms as
-  -- `⟨F⟩` of `eq:pre-grouping` under the convergence (inserting the expansions below, with the
-  -- choices of the carriers), and the convergence itself (`thm:size-bound`).
+  -- `w_{k+1}(𝔉)` of the insertions `Y_𝒢` of its groups (`eq:regrouped`), the word of
+  -- `eq:pre-grouping` (below), and the convergence itself (`thm:size-bound`).
   have _ := @TermConstituent.isLocalValidity_isTerm.{0}
   have _ := @PreGroupingTerm.groupsEquiv.{0}
   -- The groups of a marked polymer of a valid term, computed within it, are [WL]'s groups
@@ -466,6 +465,21 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   have _ := @PreGroupingTerm.IsValid.vacuum_mem_choiceGraphs.{0}
   have _ := @PreGroupingTerm.IsValid.withCarriers.{0}
   have _ := @PreGroupingTerm.IsValid.sum_termFactor_withCarriers.{0, 0}
+  -- `eq:pre-grouping` with the expansions inserted: a valid term is a valid base `(𝔅, 𝔜, 𝔐)`,
+  -- data valid for it (occurrence vertices, links, vacuum occurrences) and a choice of the
+  -- carriers (`isValid_iff`, `dataEquiv`); so, if the sum over the terms of the factors times a
+  -- contribution `h` of the base converges absolutely, the sum over the bases of `h` times the sums
+  -- of the three expansions converges to it (`hasSum_base_of_summable_norm`).  For the reference
+  -- gas these sums are `Q_n(𝔅)` (`eq:old-occurrences`, above), and for the vacuum gas
+  -- `Π_M e^{-Ψ(M)} Q(𝔐) / (Π_M e^{-Ψ_∘(M)} Q_∘(𝔐))` and `Q_∘(𝔐)` (`hasSum_linkData`,
+  -- `hasSum_vacuumData`); with `h = Π_M e^{-Ψ_∘(M)} w`, the sum over the bases is
+  -- `Σ Q_n(𝔅) Π_M e^{-Ψ(M)} Q_{n+1}(𝔐) w(𝔅, 𝔜, 𝔐)`.  Still to do: the word `w(𝔅, 𝔜, 𝔐)` of
+  -- `lem:word-expansion` and `prop:marked-polymers`, so that this sum is `⟨F⟩`.
+  have _ := @PreGroupingTerm.isValid_iff.{0}
+  have _ := @PreGroupingTerm.dataEquiv.{0}
+  have _ := @PreGroupingTerm.hasSum_base_of_summable_norm.{0, 0}
+  have _ := @PreGroupingTerm.hasSum_linkData
+  have _ := @PreGroupingTerm.hasSum_vacuumData
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
   -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step
   -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite.
