@@ -3726,6 +3726,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingShells
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingTermSteps
 public import CoreLean.WilsonLoop.Proof.StoppingTerms
+public import CoreLean.WilsonLoop.Proof.StoppingTermsDataDressed
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.StoppingTermsScale
 public import CoreLean.WilsonLoop.Proof.Symmetries
