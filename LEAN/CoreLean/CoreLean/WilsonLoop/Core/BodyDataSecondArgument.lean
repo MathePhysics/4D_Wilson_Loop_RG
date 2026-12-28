@@ -148,7 +148,7 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
   have hB₈ := hc.one_le
   have hMc' : K.R₂ * K.M₁ ≤ L ^ eMc :=
     (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ hL₀)).trans hMc
-  obtain ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c, hc', C₃, hC₃, C₂₈, hC₂₈, H⟩ := H hK hMc' hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc
+  obtain ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c, hc', C₃, hC₃, C₂₈, hC₂₈, -, H⟩ := H hK hMc' hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc
     hc₁₀ hC₂₄ hbox hfl hl
   have hN : 0 < √(N : ℝ) := Real.sqrt_pos.2 (Nat.cast_pos.2 (NeZero.pos N))
   -- the constants of the bounds of the fields `𝔶₃` and `𝔶₂`

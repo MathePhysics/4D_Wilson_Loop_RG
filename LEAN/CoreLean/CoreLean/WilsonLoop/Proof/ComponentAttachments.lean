@@ -610,24 +610,14 @@ theorem componentAttachments : True := by
   -- The numbers in the units of the sites and on the layers.
   have _ := @SecondEntryForms.isOfUnitSizeOn_iff_forall_layerOf
   -- The pair of the second configuration in its frame, lem:second-pair-frame: the function θ_♭, the
-  -- gauge field U', the form 𝔞'', and (ii).
+  -- gauge field U' and the form 𝔞''.
   have _ := @IsHoleCutoff.isSiteCutoff
   have _ := @Label.AreSmallOld.exists_isSiteCutoff_chainNbhd
   have _ := @Label.secondFrameGauge_eq_one
-  have _ := @Label.IsSecondBoxes.isGField_secondFrameField
   have _ := @Label.AreSmallOld.secondFrameField_eq
-  have _ := @Label.AreSmallOld.secondFrameField_eq_one
-  have _ := @Label.AreSmallOld.gauge_eq_expMul_secondFrameForm
-  have _ := @Label.AreSmallOld.hs_plaq_secondFrameField_sub_one_le_spacingAt
-  have _ := @Label.AreSmallOld.norm_current_secondFrameField_le_spacingAt
   have _ := @Label.AreSmallOld.unitNorm_secondFrameForm_le_of_isCollarFlow
-  -- (i): the bound of 𝔞'' next to 𝒲₂, and its bonds with 𝔞'' = 0.
-  have _ := @Label.AreSmallOld.isUnitBoundAt_secondFrameForm
-  have _ := @Label.AreSmallOld.secondFrameForm_eq_zero
-  -- (iii): the forms of the second entry in the frame, their numbers, and the bound of 𝐒₀.
-  have _ := @Label.AreSmallOld.isFormOf_secondFrameEntry
-  have _ := @Label.AreSmallOld.isOfUnitSizeOn_secondFrameEntry_of_isCollarFlow
-  have _ := @Label.AreSmallOld.IsSecondArgument.unitNorm_form_le_of_d1_le
+  -- The lemma, (i)–(iii) with one constant.
+  have _ := @Label.AreSmallOld.exists_isSecondPairFrame
   trivial
 
 end CoreLean.WilsonLoop

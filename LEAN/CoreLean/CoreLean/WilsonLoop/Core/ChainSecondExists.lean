@@ -195,8 +195,8 @@ namespace MinimiserConstants
 /-- **The second configuration over a base** (Core, `prop:second-configuration`): there is `a > 0`,
 depending on `G`, `r` and `L` only, with the following property.  Let `K` be numbers of
 `thm:minimiser`, and take numbers of `prop:free-data`, `prop:box-pair`, `lem:collar-flow` and
-`lem:chain-link` for them.  There are `ϑ₁, ϑ₄, c > 0` and `C'₃, C₂₈ ≥ 1` with the following
-property.
+`lem:chain-link` for them.  There are `ϑ₁, ϑ₄, c > 0` and `C'₃, C₂₈ ≥ 1`, with `ϑ₄` so small that
+`C₂₈ϑ₄ ≤ 1/(200000 N)`, with the following property.
 
 Let `h ≥ 1` and let `Y₂`, `Y₃` be domains of `𝐃_n` which contain the components which they meet,
 with `Y₂^∼ ⊆ Y₃` (`Label.AreConfigDomains`).  Let `ε > 0` with `eq:box-general-smallness` and
@@ -252,6 +252,7 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
       K.IsCollarFlowConstants hr hG eMc ν ϑcol Cfl cg Cβ →
       K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑ Cl →
       ∃ ϑ₁ > (0 : ℝ), ∃ ϑ₄ > (0 : ℝ), ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), ∃ C₂₈ ≥ (1 : ℝ),
+        200000 * (N * (C₂₈ * ϑ₄)) ≤ 1 ∧
         ∀ (C : CubeSystem) (𝔫 : StageNumbers C G), 𝔫.UsesMinimiserConstants K hr hG eMc →
         eMc ≤ C.eM₂ → ∀ 𝔱 : RetainedGauge.TransportRule,
         𝔫.𝔱 = TransportRule.ofRetained C.toScales hr hG 𝔱 →
@@ -355,7 +356,9 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   -- without `a^v_0 ≤ a` there are no centres with small numbers
   by_cases haK : K.a₀v ≤ min (min a₁ a₂) (min (min a₃ a₇) a₄)
   swap
-  · refine ⟨1, one_pos, 1, one_pos, 1, one_pos, 1, le_rfl, 1, le_rfl, ?_⟩
+  · have hN : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne N)
+    refine ⟨1, one_pos, 1 / (200000 * N), by positivity, 1, one_pos, 1, le_rfl, 1, le_rfl,
+      le_of_eq (by field_simp), ?_⟩
     intro C 𝔫 _ _ _ _ n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp _ _ _ _ ε _ _ _ _ R t tΛ z Zr Zr₂ Z _ _ _ _
       hsm
     exact absurd (hν₀ ▸ hsm.a₀v_le) haK
@@ -368,10 +371,16 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   obtain ⟨c₇, hc₇, H₇⟩ := H₇ hK₁
   have hϑcol := hfl.pos
   have hϑl := hl.pos
+  have hN₀ : (0 : ℝ) < N := Nat.cast_pos.2 (NeZero.pos N)
+  have hC₂₈ : 1 ≤ max (max K₂ K₃) (24 * K₁) := le_max_of_le_left (le_max_of_le_left hK₂)
+  have hC₂₈₀ := zero_lt_one.trans_le hC₂₈
   refine ⟨min (min ϑ₁ (min ϑcol ϑ)) (min (min a₅ c₇) a₆), by positivity,
-    min (min (ϑ₁ / 2) (ϑ / (2 * K₂))) (min (min c₂ (min c₃ c₇)) (min (c₄ / 2) (1 / (6144 * K₁)))),
-    by positivity, c, hc₀, C₃, hC₃,
-    max (max K₂ K₃) (24 * K₁), le_max_of_le_left (le_max_of_le_left hK₂), ?_⟩
+    min (min (min (ϑ₁ / 2) (ϑ / (2 * K₂))) (min (min c₂ (min c₃ c₇))
+      (min (c₄ / 2) (1 / (6144 * K₁))))) (1 / (200000 * (N * max (max K₂ K₃) (24 * K₁)))),
+    by positivity, c, hc₀, C₃, hC₃, max (max K₂ K₃) (24 * K₁), hC₂₈, ?_, ?_⟩
+  · calc _ ≤ 200000 * (N * (max (max K₂ K₃) (24 * K₁) *
+          (1 / (200000 * (N * max (max K₂ K₃) (24 * K₁)))))) := by gcongr; exact min_le_right _ _
+      _ = 1 := by field_simp
   intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp h1 hn hD hYp₂ ε hε h16 h5 h14 R t tΛ
     z Zr Zr₂ Z ht htΛ hZ hZ₂ hsm χ₃ χ₂ hχ₃ hχ₂
   have hYc₂ := hD.second.isConn
@@ -443,7 +452,7 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   · -- the data of the second link at a pair
     rintro B g₀ 𝔄 A ⟨τ₀, ς, A', hA, hA₂, hς⟩
     simp only [le_min_iff] at hς
-    obtain ⟨⟨hς₁, hς₂⟩, ⟨hς₃, hς₄⟩, hς₅, hς₆⟩ := hς
+    obtain ⟨⟨⟨hς₁, hς₂⟩, ⟨hς₃, hς₄⟩, hς₅, hς₆⟩, -⟩ := hς
     rw [le_div_iff₀ (by positivity)] at hς₂
     obtain ⟨hτ₀, hς₀, hςM, hle, hF⟩ := key hA hA₂ hς₁
     have hF := hF 7 (.inl rfl)
@@ -456,7 +465,7 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
               (by linarith) ht.2.1.2 (by linarith) (by linarith) hς₄.2⟩
   rintro τ₀ ς B g₀ 𝔄 A' y₃ k₃ A rfl rfl hA hA₂ hς p hp J h rfl rfl
   simp only [le_min_iff] at hς
-  obtain ⟨⟨hς₁, hς₂⟩, ⟨hς₃, hς₄, -⟩, hς₅, hς₆⟩ := hς
+  obtain ⟨⟨⟨hς₁, hς₂⟩, ⟨hς₃, hς₄, -⟩, hς₅, hς₆⟩, -⟩ := hς
   rw [le_div_iff₀ (by positivity)] at hς₂
   obtain ⟨hτ₀, hς₀, hςM, hle, hF⟩ := key hA hA₂ hς₁
   -- the first configuration at the pair and at the centre

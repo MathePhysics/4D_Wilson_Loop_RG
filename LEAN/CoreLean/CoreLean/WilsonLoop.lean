@@ -1976,6 +1976,7 @@ public import CoreLean.WilsonLoop.Core.SecondOrderReal
 public import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 public import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
 public import CoreLean.WilsonLoop.Core.SecondPairEntry
+public import CoreLean.WilsonLoop.Core.SecondPairExists
 public import CoreLean.WilsonLoop.Core.SecondPairField
 public import CoreLean.WilsonLoop.Core.SecondPairFrame
 public import CoreLean.WilsonLoop.Core.SecondPairSurface
