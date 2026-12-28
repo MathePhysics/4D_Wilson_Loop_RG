@@ -1474,6 +1474,7 @@ public import CoreLean.WilsonLoop.Core.LocalDeviationTest
 public import CoreLean.WilsonLoop.Core.LocalFactor
 public import CoreLean.WilsonLoop.Core.LocalFamilyChain
 public import CoreLean.WilsonLoop.Core.LocalFormulaSymbol
+public import CoreLean.WilsonLoop.Core.LocalHaarBlocks
 public import CoreLean.WilsonLoop.Core.LocalQuadraticSum
 public import CoreLean.WilsonLoop.Core.LocalReference
 public import CoreLean.WilsonLoop.Core.LocalRegularTerms
