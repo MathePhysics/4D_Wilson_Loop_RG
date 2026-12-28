@@ -287,7 +287,8 @@ theorem componentAttachments : True := by
   -- field of the base, if the data of `c₁` outside the component are near those of a regular
   -- configuration (lem:component-hypotheses(ii))
   have _ := @HasSupportMovedMinimiser.exists_hasWilsonTailAt
-  -- the condition on the data of `c₁` follows from the hypotheses of prop:second-configuration
+  -- the condition on the data of `c₁` follows from the hypotheses of prop:second-configuration, and
+  -- with it the conditions on the centres and the links of the body for the number ω'_T
   have _ := @MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument
   -- so its hypotheses hold for `γ` small at the real points of the set `𝔈_n(Y; θρ)`
   -- (def:evaluation-pairs)
@@ -472,9 +473,12 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.firstConfig_eq_centredMinimiser
   have _ := @Label.AreSmallOld.secondConfig_eq_centredMinimiser
   have _ := @Label.AreSmallOld.exists_areBodyLinksReal_one
-  -- its first two links from the hypotheses of prop:first-configuration and
-  -- prop:second-configuration
+  -- these conditions from those of prop:first-configuration and prop:second-configuration, for a
+  -- pair with the explicit conditions of def:evaluation-pairs on `𝖻_X^{∼2}`
   have _ := @Label.AreSmallOld.exists_areBodyConfigsReal_of_isSecondArgument
+  have _ := @Label.AreSmallOld.AreBodyConfigsReal.areBodyLinksReal
+  have _ := @Label.AreSmallOld.IsWilsonPartCentreAt.areBodyCentresRegular
+  have _ := @HasSupportMovedMinimiser.exists_fullCentre_and_defined
   -- the condition of the chain on the full configuration, from the Wilson part and at the new
   -- background
   have _ := @Label.AreSmallOld.IsWilsonTailAt.isRegularMinimiser_full

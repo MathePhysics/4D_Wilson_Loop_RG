@@ -29,6 +29,8 @@ gauge field `U` with small plaquettes and small forms, and for the centres of th
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.DomainSeq.IsCentreAt.isRegularCentre`: the centre at regular data is
+  regular.
 * `CoreLean.WilsonLoop.DomainSeq.IsCentreAt.exists_centredMinimiser_eq`: the minimiser about the
   centre at regular data, at other regular data with values in `G`.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isRealLabelAt_of_isLayerPairRep`: the box and
@@ -58,6 +60,21 @@ open SupportField
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
+/-- **The centre at regular data is regular** (Core, `def:chain-pair`(ii),
+`lem:support-moved-minimiser`): the centre at data `V₀` regular on a support `W` with the constant
+`ε`, `C'_dε ≤ a^v_1`. -/
+theorem DomainSeq.IsCentreAt.isRegularCentre {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
+    {L : ℕ} {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers} {S : Scales} {e : ℕ}
+    {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {heM₁ : K.eM₁ ≤ S.mT + S.k}
+    {W : D.Support K.eM₁ heM₁ K.R₂} {ε : ℝ} {V₀ : Data G S} {Z : MinimiserCentre G S}
+    (hZ : D.IsCentreAt hr hG W.sites K.a₀v K.a₁v Kd ε V₀ Z)
+    (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG)
+    (hD : D.FitsBlock L K.eM₁ K.R₂) (hM : L * K.R₂ * K.M₁ ≤ S.L ^ e) (hR : 27 ≤ R) (hε : 0 ≤ ε)
+    (hCd' : Kd.Cd' * ε ≤ K.a₁v) (hV₀ : IsRegularData hr D W.sites V₀ ε) :
+    D.IsRegularCentre hr hG W.sites K.a₀v K.a₁v Z :=
+  hS.isRegularCentre hK hD hM hR W hε hCd' (hZ.data_eq.symm ▸ hV₀)
+    (hZ.data_eq.symm ▸ hZ.restrict_field) hZ.radius_eq hZ.bound_eq
+
 /-- **The minimiser about the centre at regular data is, at other regular data with values in `G`,
 the axial minimiser** (Core, the remark after `def:chain-pair`, `lem:support-moved-minimiser`): let
 `D` fit the numbers of `thm:minimiser` and let `W` be a support of it.  Let `Z` be the centre at
@@ -79,9 +96,8 @@ theorem DomainSeq.IsCentreAt.exists_centredMinimiser_eq {r : ℝ} {hr : G.IsLogR
       restrict W.sites c =
         axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v V' := by
   have H := hK.minimiserHyp hD W
-  exact (hS.isRegularCentre hK hD hM hR W hε hCd' (hZ.data_eq.symm ▸ hV₀)
-    (hZ.data_eq.symm ▸ hZ.restrict_field) hZ.radius_eq hZ.bound_eq).exists_centredMinimiser_eq
-      H.toMinimiserUniquenessHyp H.hasCollar hVV' hV' hdef
+  exact (hZ.isRegularCentre hS hK hD hM hR hε hCd' hV₀).exists_centredMinimiser_eq
+    H.toMinimiserUniquenessHyp H.hasCollar hVV' hV' hdef
 
 section Main
 

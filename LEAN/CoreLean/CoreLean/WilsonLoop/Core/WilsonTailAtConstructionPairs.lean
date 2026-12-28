@@ -295,7 +295,7 @@ theorem MinimiserConstants.exists_isWilsonTailConstants (hr : G.IsLogRadius r) (
   refine ⟨aᵥ, haᵥ, ?_⟩
   intro K Kd Kd' eMc Q c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ hS hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ ν ϑcol ϑf
     ϑ Cl Cfl cg Cβ hν₀ hν₁ hrate hbound hβ₀ hβ₁ hfl hl
-  obtain ⟨ϑ₁, hϑ₁, C₃, hC₃, Kc, Cτ, c₀, δ, hKc, -, hc₀, hδ, H⟩ :=
+  obtain ⟨ϑ₁, hϑ₁, C₃, hC₃, C₂₉, -, Kc, Cτ, c₀, δ, hKc, -, hc₀, hδ, H⟩ :=
     H hS hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ hν₀ hν₁ hrate hbound hβ₀ hβ₁ hfl hl
   refine ⟨ϑ₁, hϑ₁, C₃, hC₃, c₀, hc₀, fun aStar ha ha₀ ↦ ?_⟩
   obtain ⟨c₁₀'', c, h₁₀, -, -, hc', H⟩ := H aStar ha ha₀
@@ -323,12 +323,12 @@ theorem MinimiserConstants.exists_isWilsonTailConstants (hr : G.IsLogRadius r) (
   have hle (i : ℕ) : Rρ.θ * layerFactor Ps.β n i ≤ 1 :=
     (mul_le_of_le_one_left (layerFactor_nonneg Ps.β_lt_one.le n i) Rρ.θ_lt_one.le).trans
       (layerFactor_le_one Ps.β_pos.le n i)
-  exact H hrep
+  exact (H hrep
     (fun i hi ↦ (mul_le_of_le_one_left (Rρ.ρ₀_pos i).le (hle i)).trans
       ((hρ₀ i hi).trans (hα i hi).1))
     (fun i hi ↦ (mul_le_of_le_one_left (Rρ.ρ₁_pos i).le (hle i)).trans
-      ((hρ₁ i hi).trans (hα i hi).2)) hqF hA.isBodyConfigDefined hA₁ hA₂ hreal hς hc'.le le_rfl
-        hA.form_mem_and_le
+      ((hρ₁ i hi).trans (hα i hi).2)) hqF).2 hA.isBodyConfigDefined hA₁ hA₂ hreal hς |>.2 hc'.le
+        le_rfl hA.form_mem_and_le
 
 /-- **The hypotheses of `lem:wilson-tail` at the real points of `𝔈_n(Y; θρ)`** (Core,
 `lem:component-hypotheses`(ii)), for the numbers of `MinimiserConstants.IsWilsonTailBound` and radii
