@@ -522,6 +522,9 @@ theorem componentAttachments : True := by
   have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs_of_baseCurrent
   -- For a parent in the small set, lem:base-current(ii) supplies the base current.
   have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs
+  -- The logarithm gives the field of the move if that of the parent is small, with the bound of
+  -- lem:factor-field(ii).
+  have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs_of_norm_le
   -- The same real point along the rotations of prop:lumped-rotations(ii).
   have _ := @IsRotationSetting.hasRealPoint
   have _ := @IsRotationSetting.isReal_gauge
@@ -530,6 +533,7 @@ theorem componentAttachments : True := by
   have _ := @HasLayerGauges.exists_isRotationSetting
   have _ := @IsConstructionFamily.rotate.{0}
   have _ := @IsConstructionFamily.rotate_of_isRoot.{0}
+  have _ := @IsConstructionFamily.rotate_movedFormOn.{0}
   trivial
 
 end CoreLean.WilsonLoop
