@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Proof.HistoryWeight
 public import CoreLean.WilsonLoop.Proof.MatchedLabelComparison
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
 
@@ -36,17 +37,14 @@ from.
   their difference by `d` on the common support (Supplement `S-prop:dressed-loops-two-runs`), and
   the excesses of `eq:three-piece` integrating to at most `σ` (`thm:lf-comparison`,
   `prop:stopping-shells`).
-* `StoppingTerms.historyWeight b ℓ = ∏_{X ∈ Z(ℓ)} e^{b P(X)}`: the history factor of a term.
 * `StoppingTerms.TrivialPairEstimate`, `StoppingTerms.Matching.YoungPairEstimate`: the estimates
   of the all-small-field pair and of the other young pairs, at a rate `θ` relative to the history
-  factors.
+  factors `e^{b P}` (`StoppingTerms.historyWeight`, `Proof/HistoryWeight.lean`).
 
 ## Main statements
 
 * `StoppingTerms.PairPresentation.Estimate.abs_mass_sub_add_norm_termNumerator_sub_le`: the bound
   `(1 + β) (D (Z_ℓ + Z_ℓ') + σ) + d Z_ℓ'` of one pair (`matched_label_comparison`).
-* `StoppingTerms.LargeFieldWeight.summable_and_tsum_indicator_mass_mul_historyWeight_le`: the sum of
-  the masses with their history factors, by `prop:large-field-weight`.
 * `StoppingTerms.TrivialPairEstimate.trivialPairBound`,
   `StoppingTerms.Matching.YoungPairEstimate.youngPairBound`: the bounds of the pairs of the two
   runs from their estimates.
@@ -91,45 +89,6 @@ namespace WilsonLoop
 namespace StoppingTerms
 
 variable {W W' : ℂ} {L K' K'' : ℕ}
-
-/-! ### The history factor of a term -/
-
-section HistoryWeight
-
-variable (T : StoppingTerms W L K')
-
-/-- **The history factor** `∏_{X ∈ Z(ℓ)} e^{b P(X)} = e^{b P}` of a term, `P = ∑_X P(X)` ([WL]
-`sec:cauchy-proof`: "the history factor is at most `C (1 + P) e^{C_w P}`", and
-`prop:large-field-weight` with the weights `e^{(C_w + 1) P(X)}`). -/
-def historyWeight (b : ℝ) (ℓ : T.expansion.Index) : ℝ :=
-  ∏ X, Real.exp (b * T.historyVolume ℓ X)
-
-variable {T}
-
-theorem historyWeight_pos (b : ℝ) (ℓ : T.expansion.Index) : 0 < T.historyWeight b ℓ :=
-  Finset.prod_pos fun _ _ ↦ Real.exp_pos _
-
-/-- The history factor of `ℓ₀` is `1`: it has no components. -/
-@[simp]
-theorem historyWeight_trivialTerm (b : ℝ) : T.historyWeight b T.trivialTerm = 1 := by
-  simp [historyWeight, Finset.univ_eq_empty]
-
-theorem one_le_historyWeight {b : ℝ} (hb : 0 ≤ b) (ℓ : T.expansion.Index) :
-    1 ≤ T.historyWeight b ℓ := by
-  rw [historyWeight, ← Real.exp_sum]
-  exact Real.one_le_exp (Finset.sum_nonneg fun X _ ↦ mul_nonneg hb (T.historyVolume_nonneg ℓ X))
-
-/-- **The masses with their history factors** ([WL] `prop:large-field-weight` with the weights
-`ω(X) = e^{b P(X)}`, `0 ≤ b ≤ B_h`): `∑_{ℓ ≠ ℓ₀} Z_ℓ e^{b P} ≤ δ_LF Z_{ℓ₀}`. -/
-theorem LargeFieldWeight.summable_and_tsum_indicator_mass_mul_historyWeight_le {Bh δ b : ℝ}
-    (h : T.LargeFieldWeight Bh δ) (hb : 0 ≤ b) (hbh : b ≤ Bh) :
-    Summable (fun ℓ ↦ T.mass ℓ * T.historyWeight b ℓ) ∧
-      ∑' ℓ, ({T.trivialTerm}ᶜ : Set T.expansion.Index).indicator
-        (fun ℓ ↦ T.mass ℓ * T.historyWeight b ℓ) ℓ ≤ δ * T.mass T.trivialTerm :=
-  h.summable_and_tsum_le _ (fun ℓ X ↦ Real.one_le_exp (mul_nonneg hb (T.historyVolume_nonneg ℓ X)))
-    fun ℓ X ↦ Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hbh (T.historyVolume_nonneg ℓ X))
-
-end HistoryWeight
 
 /-! ### A pair of terms in common variables -/
 
