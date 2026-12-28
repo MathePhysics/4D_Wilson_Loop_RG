@@ -91,6 +91,10 @@ theorem componentAttachments : True := by
   -- link but `α₁`
   have _ := @Label.AreSmallOld.chainCutMember_mem_regularFields
   have _ := @Label.AreSmallOld.restrict_chainCutMember_mem_regularFields
+  -- lem:inner-regular: the configuration U₂ of the third pair, formed with the fields of the term
+  -- alone, is regular for the old sequence on the whole lattice, and the numbers exist
+  have _ := @Label.AreSmallOld.isInnerRegular
+  have _ := @MinimiserConstants.exists_forall_eventually_isInnerConstant
   have _ := @Label.RChoice.thirdLinkHyp_chainOldData
   -- def:component-measure: the measure of a treated component, the masses of its factors, its
   -- support, the integral over the disjoint union of the signed permutations, the integrals over

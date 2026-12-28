@@ -1075,6 +1075,7 @@ public import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
 public import CoreLean.WilsonLoop.Core.InfraredLemma
 public import CoreLean.WilsonLoop.Core.InitialDensity
 public import CoreLean.WilsonLoop.Core.InnerExponent
+public import CoreLean.WilsonLoop.Core.InnerRegular
 public import CoreLean.WilsonLoop.Core.InsertionCovariance
 public import CoreLean.WilsonLoop.Core.InsertionGroups
 public import CoreLean.WilsonLoop.Core.IntegrandTestBound
