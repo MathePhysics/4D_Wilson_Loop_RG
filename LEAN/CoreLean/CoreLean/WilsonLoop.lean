@@ -3497,6 +3497,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Fin
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Group.List.Telescope
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.List
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetBiUnion
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetSign
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.RangeMul
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.SumTranslate

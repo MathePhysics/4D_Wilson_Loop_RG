@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.VacuumClusters
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetSign
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.Summable
 
 /-!
@@ -29,18 +30,20 @@ at the configuration and at the reference data.
 ## Main definitions
 
 * `linkFactor φ φ₀ λ`, `vacuumOccurrenceFactor φ₀ s 𝒞`: the factors `u_λ` and `v_𝒞`.
-* `incSum inc φ T`: `Ψ_≥(T)` for the weights `φ` and the incompatibility `inc`.
-* `IsPolymerLink inc 𝔐 λ`: `λ = (T, 𝒞)` is a link of `𝔐`.
-* `incCount inc 𝔐 𝒞`: the number `s(𝒞)` of the members of `𝔐` incompatible with `𝒞`.
-* `Cubes.ClusterNotSim 𝒞 M`: a polymer of the cluster `𝒞` is incompatible with `M` (`𝒞 ≁ M`).
+* `ClusterIncidence.incSum inc φ T`: `Ψ_≥(T)` for the weights `φ` and the incompatibility `inc`.
+* `ClusterIncidence.IsLink inc 𝔐 λ`: `λ = (T, 𝒞)` is a link of `𝔐`.
+* `ClusterIncidence.incCount inc 𝔐 𝒞`: the number `s(𝒞)` of the members of `𝔐` incompatible with
+  `𝒞`.
 
 ## Main statements
 
-* `hasSum_prod_linkFactor`: `Σ_𝓛 Π_{λ ∈ 𝓛} u_λ = exp Σ_{∅ ≠ T ⊆ 𝔐} (-1)^{|T|} (Ψ_≥(T) - Ψ_≥,∘(T))`.
-* `prod_exp_neg_mul_exp_sum`: `Π_M e^{-Ψ(M)} Q(𝔐) = exp Σ_{∅ ≠ T ⊆ 𝔐} (-1)^{|T|} Ψ_≥(T)`.
-* `sum_mul_incSum_eq_tsum`: the inclusion–exclusion
+* `ClusterIncidence.hasSum_prod_linkFactor`:
+  `Σ_𝓛 Π_{λ ∈ 𝓛} u_λ = exp Σ_{∅ ≠ T ⊆ 𝔐} (-1)^{|T|} (Ψ_≥(T) - Ψ_≥,∘(T))`.
+* `ClusterIncidence.prod_exp_neg_mul_exp_sum`:
+  `Π_M e^{-Ψ(M)} Q(𝔐) = exp Σ_{∅ ≠ T ⊆ 𝔐} (-1)^{|T|} Ψ_≥(T)`.
+* `ClusterIncidence.sum_mul_incSum_eq_tsum`: the inclusion–exclusion
   `Σ_{T ⊆ 𝔐, |T| ≥ 2} (-1)^{|T|} Ψ_≥(T) = Σ_{s(𝒞) ≥ 2} (s(𝒞) - 1) φ(𝒞)`;
-  `hasSum_prod_vacuumOccurrenceFactor`: `Σ_𝒪 Π_{𝒞 ∈ 𝒪} v_𝒞 = Q_∘(𝔐)`.
+  `ClusterIncidence.hasSum_prod_vacuumOccurrenceFactor`: `Σ_𝒪 Π_{𝒞 ∈ 𝒪} v_𝒞 = Q_∘(𝔐)`.
 * `CubeGrid.IsVacuumBounded.hasSum_linkExpansion`: **`eq:link-expansion`** for upstream's `Ψ`, `Q`.
 * `CubeGrid.IsVacuumBounded.hasSum_vacuumOccurrences`: **`eq:vacuum-occurrences`** for upstream's
   `Q`.
@@ -116,7 +119,7 @@ end Factors
 
 /-! ### The cluster sums of the sets of marked polymers -/
 
-section Interaction
+namespace ClusterIncidence
 
 variable {ι β : Type*} (inc : ι → β → Prop)
 
@@ -127,7 +130,7 @@ def incSum {E : Type*} [AddCommMonoid E] [TopologicalSpace E] (φ : ι → E) (T
 
 /-- **A link of a set `𝔐` of marked polymers** ([WL] before `eq:link-factor`): a pair `(T, 𝒞)` of a
 nonempty subset `T ⊆ 𝔐` and a cluster `𝒞` which is incompatible with every member of `T`. -/
-def IsPolymerLink (𝔐 : Finset β) (l : Finset β × ι) : Prop :=
+def IsLink (𝔐 : Finset β) (l : Finset β × ι) : Prop :=
   l.1 ⊆ 𝔐 ∧ l.1.Nonempty ∧ ∀ M ∈ l.1, inc l.2 M
 
 open scoped Classical in
@@ -150,6 +153,15 @@ open scoped Classical in
 theorem incCount_pos_iff {𝒞 : ι} : 0 < incCount inc 𝔐 𝒞 ↔ ∃ M ∈ 𝔐, inc 𝒞 M := by
   rw [incCount, card_pos, filter_nonempty_iff]
 
+open scoped Classical in
+/-- `s(𝒞) ≥ 2` iff `𝒞` is incompatible with two distinct members of `𝔐`. -/
+theorem two_le_incCount_iff {𝒞 : ι} :
+    2 ≤ incCount inc 𝔐 𝒞 ↔ ∃ M₁ ∈ 𝔐, ∃ M₂ ∈ 𝔐, M₁ ≠ M₂ ∧ inc 𝒞 M₁ ∧ inc 𝒞 M₂ := by
+  rw [incCount, show (2 ≤ _) ↔ 1 < _ from Iff.rfl, one_lt_card]
+  simp only [mem_filter]
+  exact ⟨fun ⟨a, ⟨ha, ha'⟩, b, ⟨hb, hb'⟩, hab⟩ ↦ ⟨a, ha, b, hb, hab, ha', hb'⟩,
+    fun ⟨a, ha, b, hb, hab, ha', hb'⟩ ↦ ⟨a, ⟨ha, ha'⟩, b, ⟨hb, hb'⟩, hab⟩⟩
+
 /-- The clusters incompatible with every member of a nonempty `T ⊆ 𝔐` are absolutely summable if
 those incompatible with each member of `𝔐` are. -/
 theorem summable_norm_indicator_forall {E : Type*} [SeminormedAddCommGroup E] {φ : ι → E}
@@ -168,16 +180,16 @@ clusters incompatible with each member of `𝔐`, then `Σ_λ c(T) g(𝒞)` over
 `𝔐` is `Σ_{∅ ≠ T ⊆ 𝔐} c(T) Σ_{𝒞 ≁ T} g(𝒞)`. -/
 theorem hasSum_mul_link {R : Type*} [NormedRing R] [CompleteSpace R] (c : Finset β → R)
     {g : ι → R} (hg : ∀ M ∈ 𝔐, Summable fun 𝒞 ↦ ‖{𝒞 | inc 𝒞 M}.indicator g 𝒞‖) :
-    HasSum (fun l : {l // IsPolymerLink inc 𝔐 l} ↦ c l.1.1 * g l.1.2)
+    HasSum (fun l : {l // IsLink inc 𝔐 l} ↦ c l.1.1 * g l.1.2)
       (∑ T ∈ 𝔐.powerset with T.Nonempty, c T * incSum inc g T) := by
   classical
   have key : ∀ T ∈ 𝔐.powerset.filter Finset.Nonempty,
-      HasSum (fun l : {l // IsPolymerLink inc 𝔐 l} ↦ if l.1.1 = T then c T * g l.1.2 else 0)
+      HasSum (fun l : {l // IsLink inc 𝔐 l} ↦ if l.1.1 = T then c T * g l.1.2 else 0)
         (c T * incSum inc g T) := fun T hT ↦ by
     obtain ⟨hT𝔐, hne⟩ := mem_filter.1 hT
     have hs := (summable_norm_indicator_forall hg (mem_powerset.1 hT𝔐) hne).of_norm
     have h₁ := (hasSum_subtype_iff_indicator.2 hs.hasSum).mul_left (c T)
-    let e : {𝒞 | ∀ M ∈ T, inc 𝒞 M} → {l // IsPolymerLink inc 𝔐 l} :=
+    let e : {𝒞 | ∀ M ∈ T, inc 𝒞 M} → {l // IsLink inc 𝔐 l} :=
       fun 𝒞 ↦ ⟨(T, 𝒞), mem_powerset.1 hT𝔐, hne, 𝒞.2⟩
     have he : Function.Injective e := fun a b h ↦ Subtype.ext (congrArg (·.1.2) h)
     refine (he.hasSum_iff fun l hl ↦ ?_).1 ?_
@@ -201,7 +213,7 @@ sets `𝓛` of links of `𝔐`. -/
 theorem hasSum_prod_linkFactor
     (hφ : ∀ M ∈ 𝔐, Summable fun 𝒞 ↦ ‖{𝒞 | inc 𝒞 M}.indicator φ 𝒞‖)
     (hφ₀ : ∀ M ∈ 𝔐, Summable fun 𝒞 ↦ ‖{𝒞 | inc 𝒞 M}.indicator φ₀ 𝒞‖) :
-    HasSum (fun 𝓛 : Finset {l // IsPolymerLink inc 𝔐 l} ↦ ∏ l ∈ 𝓛, linkFactor φ φ₀ l.1)
+    HasSum (fun 𝓛 : Finset {l // IsLink inc 𝔐 l} ↦ ∏ l ∈ 𝓛, linkFactor φ φ₀ l.1)
       (Complex.exp (∑ T ∈ 𝔐.powerset with T.Nonempty,
         (-1) ^ #T * (incSum inc φ T - incSum inc φ₀ T))) := by
   have hy : ∀ M ∈ 𝔐, Summable fun 𝒞 ↦ ‖{𝒞 | inc 𝒞 M}.indicator (φ - φ₀) 𝒞‖ := fun M hM ↦
@@ -209,7 +221,7 @@ theorem hasSum_prod_linkFactor
       (fun 𝒞 ↦ by rw [Set.indicator_sub', Pi.sub_apply]; exact norm_sub_le _ _)
       ((hφ M hM).add (hφ₀ M hM))
   have ha := hasSum_mul_link (fun T ↦ ((-1) ^ #T : ℂ)) hy
-  have hna : Summable fun l : {l // IsPolymerLink inc 𝔐 l} ↦ ‖(-1) ^ #l.1.1 * (φ - φ₀) l.1.2‖ := by
+  have hna : Summable fun l : {l // IsLink inc 𝔐 l} ↦ ‖(-1) ^ #l.1.1 * (φ - φ₀) l.1.2‖ := by
     have := (hasSum_mul_link (𝔐 := 𝔐) (fun _ ↦ (1 : ℝ)) (g := fun 𝒞 ↦ ‖(φ - φ₀) 𝒞‖)
       fun M hM ↦ by simpa [norm_indicator_eq_indicator_norm] using hy M hM).summable
     simpa using this
@@ -250,23 +262,6 @@ theorem prod_exp_neg_mul_exp_sum (F : Finset β → ℂ) (𝔐 : Finset β) :
   exact prod_congr rfl fun M _ ↦ by
     simp only [Function.Embedding.coeFn_mk, card_singleton, pow_one, neg_one_mul]
 
-/-- **The inclusion–exclusion of one cluster** (Core, the proof of `lem:marked-expansion`):
-`Σ_{T ⊆ S, |T| ≥ 2} (-1)^{|T|} = #S - 1` if `#S ≥ 2`, and `0` otherwise. -/
-theorem sum_powerset_two_le_mul_eq (S : Finset β) (x : ℂ) :
-    (∑ T ∈ S.powerset with 2 ≤ #T, (-1 : ℂ) ^ #T) * x =
-      if 2 ≤ #S then ((#S : ℂ) - 1) * x else 0 := by
-  have hie := _root_.CoreLean.PolymerGrid.incl_excl S
-  rcases eq_or_ne S ∅ with rfl | hS
-  · simp [filter_singleton]
-  · simp only [hS, ↓reduceIte] at hie
-    have hpos := card_pos.2 (nonempty_iff_ne_empty.2 hS)
-    split_ifs with h2
-    · linear_combination x * hie
-    · have h1 : #S = 1 := by omega
-      rw [h1] at hie
-      push_cast at hie
-      linear_combination x * hie
-
 open scoped Classical in
 /-- **The inclusion–exclusion of the soft interaction** ([WL] before `eq:vacuum-occurrences`; Core,
 the proof of `lem:marked-expansion`): if the weights of the clusters incompatible with each member
@@ -286,10 +281,11 @@ theorem sum_mul_incSum_eq_tsum (hφ : ∀ M ∈ 𝔐, Summable fun 𝒞 ↦ ‖{
   simp_rw [incSum, ← tsum_mul_left]
   rw [← Summable.tsum_finsetSum hs]
   refine tsum_congr fun 𝒞 ↦ ?_
+  classical
   simp only [Set.indicator_apply, Set.mem_ofPred_eq]
-  rw [_root_.CoreLean.PolymerGrid.sum_powerset_ite 𝔐 (inc 𝒞) (φ 𝒞)]
-  convert sum_powerset_two_le_mul_eq {M ∈ 𝔐 | inc 𝒞 M} (φ 𝒞) using 2 <;>
-    simp only [incCount_eq_card]
+  rw [_root_.CoreLean.PolymerGrid.sum_powerset_ite 𝔐 (inc 𝒞) (inst := inferInstance) (φ 𝒞),
+    sum_powerset_filter_two_le_neg_one_pow, ite_mul, zero_mul]
+  simp only [incCount_eq_card]
 
 /-- **The expansion of the flat soft interaction** ([WL] `eq:vacuum-occurrences`): if the weights
 of the clusters incompatible with each member of `𝔐` are absolutely summable,
@@ -324,21 +320,12 @@ theorem hasSum_prod_vacuumOccurrenceFactor
   rw [sum_mul_incSum_eq_tsum hφ, ← ht]
   exact Complex.hasSum_prod_exp_sub_one hna
 
-end Interaction
+end ClusterIncidence
+
+open ClusterIncidence
 
 /-! ### The vacuum polymers -/
 
-namespace Cubes
-
-variable {m : ℕ}
-
-/-- **A cluster incompatible with a union of cubes** ([WL] before `prop:marked-polymers`,
-`𝒞 ≁ X`): one of the polymers of the cluster `𝒞` is incompatible with `X` (`NotSim`). -/
-def ClusterNotSim (𝒞 : Multiset (Finset (Fin 4 → ZMod m))) (X : Finset (Fin 4 → ZMod m)) :
-    Prop :=
-  ∃ Z ∈ 𝒞, PolymerGrid.NotSim Z X
-
-end Cubes
 
 namespace CubeGrid.IsVacuumBounded
 
@@ -364,7 +351,6 @@ theorem psi_eq_incSum (M : Finset g.Idx) :
     Psi P H M = incSum Cubes.ClusterNotSim (Cubes.clusterWeight P H) {M} := by
   rw [h.psi_eq_tsum_clusterWeight hP hκ, incSum]
   simp only [mem_singleton, forall_eq]
-  rfl
 
 /-- **The marked factors and the soft interaction of upstream** are
 `exp Σ_{∅ ≠ T ⊆ 𝔐} (-1)^{|T|} Ψ_≥(T)`, with `Ψ_≥` the sums of the weights of the clusters. -/
@@ -386,7 +372,7 @@ of links `λ = (T, 𝒞)` of `𝔐` converging unconditionally, with
 `u_λ = exp((-1)^{|T|} (φ^T(𝒞) - φ^T_∘(𝒞))) - 1`. -/
 theorem hasSum_linkExpansion {H₀ : P → ℂ} {κ₀ : ℝ} (h₀ : g.IsVacuumBounded κ₀ H₀)
     (hκ₀ : kappaVac ≤ κ₀) (𝔐 : Finset (Finset g.Idx)) :
-    HasSum (fun 𝓛 : Finset {l // IsPolymerLink Cubes.ClusterNotSim 𝔐 l} ↦
+    HasSum (fun 𝓛 : Finset {l // IsLink Cubes.ClusterNotSim 𝔐 l} ↦
         (∏ M ∈ 𝔐, Complex.exp (-Psi P H₀ M)) * Qm P H₀ 𝔐 *
           ∏ l ∈ 𝓛, linkFactor (Cubes.clusterWeight P H) (Cubes.clusterWeight P H₀) l.1)
       ((∏ M ∈ 𝔐, Complex.exp (-Psi P H M)) * Qm P H 𝔐) := by

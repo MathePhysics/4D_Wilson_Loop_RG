@@ -19,6 +19,8 @@ set iff one of its parts is.
 * `CoreLean.PolymerGrid.notSim_union_left`, `CoreLean.PolymerGrid.notSim_union_right`,
   `CoreLean.PolymerGrid.notSim_sup_left`, `CoreLean.PolymerGrid.notSim_sup_right`: a union, or
   the union of a family, is incompatible with a set iff one of its parts is.
+* `CoreLean.WilsonLoop.Cubes.ClusterNotSim 𝒞 X`: a cluster (a multiset of unions of cubes) is
+  incompatible with a set, `𝒞 ≁ X` ([WL] before `prop:marked-polymers`).
 
 ## References
 
@@ -73,3 +75,19 @@ theorem notSim_sup_right {ι : Type*} {s : Finset ι} {f : ι → Finset (Cube N
   simp only [notSim_comm (X' := X)]
 
 end CoreLean.PolymerGrid
+
+namespace CoreLean.WilsonLoop.Cubes
+
+variable {m : ℕ}
+
+/-- **A cluster incompatible with a union of cubes** ([WL] before `prop:marked-polymers`,
+`𝒞 ≁ X`): one of the polymers of the cluster `𝒞` is incompatible with `X` (`NotSim`). -/
+def ClusterNotSim (𝒞 : Multiset (Finset (Fin 4 → ZMod m))) (X : Finset (Fin 4 → ZMod m)) :
+    Prop :=
+  ∃ Z ∈ 𝒞, PolymerGrid.NotSim Z X
+
+theorem clusterNotSim_iff {𝒞 : Multiset (Finset (Fin 4 → ZMod m))} {X : Finset (Fin 4 → ZMod m)} :
+    ClusterNotSim 𝒞 X ↔ ∃ Z ∈ 𝒞, PolymerGrid.NotSim Z X :=
+  Iff.rfl
+
+end CoreLean.WilsonLoop.Cubes

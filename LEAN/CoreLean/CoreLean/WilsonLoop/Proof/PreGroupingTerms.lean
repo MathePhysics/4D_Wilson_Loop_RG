@@ -222,17 +222,17 @@ structure IsValid : Prop where
   /-- The cluster of a link is a cluster `IsVac`. -/
   isVac_of_mem_links : ∀ l ∈ t.links, IsVac l.2.2
   /-- The cluster of a link is incompatible with every member of its set `T`. -/
-  notSim_of_mem_links : ∀ l ∈ t.links, ∀ P ∈ l.2.1, ∃ Z ∈ l.2.2, NotSim Z P
+  notSim_of_mem_links : ∀ l ∈ t.links, ∀ P ∈ l.2.1, Cubes.ClusterNotSim l.2.2 P
   /-- A link has one carrier. -/
   injOn_links : Set.InjOn Prod.snd (t.links : Set (Finset (C.pi (k + 1) hk').Idx ×
     (Finset (Finset (C.pi (k + 1) hk').Idx) × Multiset (Finset (C.pi (k + 1) hk').Idx))))
   /-- A vacuum occurrence is a cluster `IsVac`. -/
   isVac_of_mem_vacuum : ∀ o ∈ t.vacuum, IsVac o.2
   /-- A vacuum occurrence is carried by a marked polymer with which it is incompatible. -/
-  carrier_mem_vacuum : ∀ o ∈ t.vacuum, o.1 ∈ t.polymers ∧ ∃ Z ∈ o.2, NotSim Z o.1
+  carrier_mem_vacuum : ∀ o ∈ t.vacuum, o.1 ∈ t.polymers ∧ Cubes.ClusterNotSim o.2 o.1
   /-- A vacuum occurrence is incompatible with two distinct marked polymers. -/
   exists_ne_of_mem_vacuum : ∀ o ∈ t.vacuum, ∃ M₁ ∈ t.polymers, ∃ M₂ ∈ t.polymers, M₁ ≠ M₂ ∧
-    (∃ Z ∈ o.2, NotSim Z M₁) ∧ ∃ Z ∈ o.2, NotSim Z M₂
+    Cubes.ClusterNotSim o.2 M₁ ∧ Cubes.ClusterNotSim o.2 M₂
   /-- A vacuum occurrence has one carrier. -/
   injOn_vacuum : Set.InjOn Prod.snd
     (t.vacuum : Set (Finset (C.pi (k + 1) hk').Idx × Multiset (Finset (C.pi (k + 1) hk').Idx)))
