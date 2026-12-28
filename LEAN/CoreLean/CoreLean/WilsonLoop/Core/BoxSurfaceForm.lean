@@ -61,7 +61,39 @@ variable {S : Scales} {G : GaugeGroup N} {n h : ℕ} {β β' t q s s' : ℝ}
   {Λ : Finset (Site S.size)} {U : Config N S.size} {θ φ : Site S.size → ℝ}
   {v : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {A Y B y D : Form1 N S.size} {x : Site S.size}
 
-/-- `e^{ia₀𝔞} = e^{ia₀Ad_v Y}e^{ia₀Ad_v B}e^{ia₀A}` at a bond where the fields are small. -/
+/-- The last two factors of the box form are small enough for a second use of
+`lem:product` in `lem:second-pair-frame`(i). -/
+private theorem mul_norm_movedForm_AdF1_le (hv : v x ∈ G.carrier) {μ : Fin 4}
+    (sB : S.spacing 0 * ‖B μ x‖ ≤ 1 / 1024) (sA : S.spacing 0 * ‖A μ x‖ ≤ 1 / 1024) :
+    S.spacing 0 * ‖movedForm (S.spacing 0) (AdF1 v B) A μ x‖ ≤ 1 / 256 := by
+  have nB : S.spacing 0 * ‖AdF1 v B μ x‖ ≤ 1 / 1024 := by rwa [AdF1, G.opNorm_Ad hv]
+  exact (mul_norm_movedForm_le le_rfl nB sA (by norm_num) (by norm_num)).trans (by norm_num)
+
+/-- The exponential of the box form is the product of its three factors at a small bond
+(Core, `lem:second-pair-frame`(i)). -/
+theorem expU_frameForm_eq (hv : v x ∈ G.carrier) {μ : Fin 4}
+    (sY : S.spacing 0 * ‖Y μ x‖ ≤ 1 / 1024) (sB : S.spacing 0 * ‖B μ x‖ ≤ 1 / 1024)
+    (sA : S.spacing 0 * ‖A μ x‖ ≤ 1 / 1024) :
+    expU ((Complex.I * (S.spacing 0 : ℂ)) • frameForm S v Y B A μ x) =
+        expU ((Complex.I * (S.spacing 0 : ℂ)) • AdF1 v Y μ x) *
+          (expU ((Complex.I * (S.spacing 0 : ℂ)) • AdF1 v B μ x) *
+            expU ((Complex.I * (S.spacing 0 : ℂ)) • A μ x)) := by
+  have nY : S.spacing 0 * ‖AdF1 v Y μ x‖ ≤ 1 / 1024 := by rwa [AdF1, G.opNorm_Ad hv]
+  have nB : S.spacing 0 * ‖AdF1 v B μ x‖ ≤ 1 / 1024 := by rwa [AdF1, G.opNorm_Ad hv]
+  have k := mul_norm_movedForm_AdF1_le hv sB sA
+  rw [frameForm, expU_movedForm (nY.trans_lt (by norm_num)) (k.trans_lt (by norm_num)),
+    expU_movedForm (nB.trans_lt (by norm_num)) (sA.trans_lt (by norm_num))]
+
+/-- The box form lies in the range of injectivity used in `lem:second-pair-frame`(i). -/
+theorem mul_norm_frameForm_le (hv : v x ∈ G.carrier) {μ : Fin 4}
+    (sY : S.spacing 0 * ‖Y μ x‖ ≤ 1 / 1024) (sB : S.spacing 0 * ‖B μ x‖ ≤ 1 / 1024)
+    (sA : S.spacing 0 * ‖A μ x‖ ≤ 1 / 1024) :
+    S.spacing 0 * ‖frameForm S v Y B A μ x‖ ≤ 5 / 512 := by
+  have nY : S.spacing 0 * ‖AdF1 v Y μ x‖ ≤ 1 / 1024 := by rwa [AdF1, G.opNorm_Ad hv]
+  have k := mul_norm_movedForm_AdF1_le hv sB sA
+  exact (mul_norm_movedForm_le le_rfl nY k (by norm_num) le_rfl).trans (by norm_num)
+
+/-- The identity and bound together at one bond (`lem:second-pair-frame`(i)). -/
 theorem expU_frameForm (hv : v x ∈ G.carrier) {μ : Fin 4}
     (sY : S.spacing 0 * ‖Y μ x‖ ≤ 1 / 1024) (sB : S.spacing 0 * ‖B μ x‖ ≤ 1 / 1024)
     (sA : S.spacing 0 * ‖A μ x‖ ≤ 1 / 1024) :
@@ -69,14 +101,8 @@ theorem expU_frameForm (hv : v x ∈ G.carrier) {μ : Fin 4}
         expU ((Complex.I * (S.spacing 0 : ℂ)) • AdF1 v Y μ x) *
           (expU ((Complex.I * (S.spacing 0 : ℂ)) • AdF1 v B μ x) *
             expU ((Complex.I * (S.spacing 0 : ℂ)) • A μ x)) ∧
-      S.spacing 0 * ‖frameForm S v Y B A μ x‖ ≤ 5 / 512 := by
-  have nY : S.spacing 0 * ‖AdF1 v Y μ x‖ ≤ 1 / 1024 := by rwa [AdF1, G.opNorm_Ad hv]
-  have nB : S.spacing 0 * ‖AdF1 v B μ x‖ ≤ 1 / 1024 := by rwa [AdF1, G.opNorm_Ad hv]
-  have k := mul_norm_movedForm_le le_rfl nB sA (by norm_num) (by norm_num)
-  refine ⟨?_, (mul_norm_movedForm_le le_rfl nY k (by norm_num) (by norm_num)).trans
-    (by norm_num)⟩
-  rw [frameForm, expU_movedForm (nY.trans_lt (by norm_num)) (k.trans_lt (by norm_num)),
-    expU_movedForm (nB.trans_lt (by norm_num)) (sA.trans_lt (by norm_num))]
+      S.spacing 0 * ‖frameForm S v Y B A μ x‖ ≤ 5 / 512 :=
+  ⟨expU_frameForm_eq hv sY sB sA, mul_norm_frameForm_le hv sY sB sA⟩
 
 /-- **The four factors of the second configuration next to the surface** (Core, the step of the
 proof of `prop:third-configuration` on the second configuration, and `lem:second-pair-frame`(i)), at
@@ -106,7 +132,7 @@ theorem expU_frameForm_scaleForm (hv : v x ∈ G.carrier) {μ : Fin 4}
     rw [scaleForm_apply, norm_smul, Complex.norm_real, Real.norm_of_nonneg hφ.1]
     exact (mul_le_mul_of_nonneg_left (mul_le_of_le_one_left (norm_nonneg _) hφ.2)
       (S.spacing_pos 0).le).trans sA
-  rw [(expU_frameForm (G := G) hv sy sB sφ).1]
+  rw [expU_frameForm_eq (G := G) hv sy sB sφ]
   -- the exponentials of multiples of one matrix
   have two (M : Mat) (r r' : ℝ) :
       expU ((Complex.I * (S.spacing 0 : ℂ)) • ((r + r' : ℝ) : ℂ) • M) =
@@ -147,7 +173,7 @@ theorem expU_frameForm_scaleForm (hv : v x ∈ G.carrier) {μ : Fin 4}
     group
   rw [Pi.neg_apply, Pi.neg_apply, Pi.neg_apply, Pi.neg_apply, smul_neg, smul_neg,
     RetainedSmallField.expU_neg, RetainedSmallField.expU_neg, hD', e₁, e₂,
-    (expU_frameForm (G := G) hv sY sB sA).1]
+    expU_frameForm_eq (G := G) hv sY sB sA]
   group
 
 /-- **The form of the second configuration next to the surface as the form of a product** of four
@@ -184,8 +210,8 @@ theorem frameForm_scaleForm_eq_movedForm (hv : v x ∈ G.carrier) {μ : Fin 4}
   have k₆ := mul_norm_movedForm_le le_rfl k₂ k₅ (by norm_num) (by norm_num)
   have k₇ := mul_norm_movedForm_le le_rfl k₁ k₆ (by norm_num) (by norm_num)
   refine eq_of_expU_I_smul_eq h₀
-    ((expU_frameForm (G := G) hv (sy.trans (by norm_num)) (sB.trans (by norm_num))
-      ((scale hφ sA).trans (by norm_num))).2.trans (by norm_num))
+    ((mul_norm_frameForm_le (G := G) hv (sy.trans (by norm_num)) (sB.trans (by norm_num))
+      ((scale hφ sA).trans (by norm_num))).trans (by norm_num))
       (k₇.trans (by norm_num)) ?_
   rw [expU_frameForm_scaleForm (G := G) hv hφ (sy.trans (by norm_num)) (sY.trans (by norm_num))
       (sB.trans (by norm_num)) (sA.trans (by norm_num)) hD,
@@ -206,7 +232,7 @@ theorem frameForm_scaleForm_eq_zero (hv : v x ∈ G.carrier) {μ : Fin 4} (hθ :
   have sφ : S.spacing 0 * ‖scaleForm (fun z ↦ (φ z : ℂ)) A μ x‖ ≤ 1 / 1024 := by
     simpa only [scaleForm_apply, hφ, Complex.ofReal_one, one_smul] using sA
   refine eq_of_expU_I_smul_eq (S.spacing_pos 0)
-    ((expU_frameForm (G := G) hv sy sB sφ).2.trans (by norm_num)) (by simp) ?_
+    ((mul_norm_frameForm_le (G := G) hv sy sB sφ).trans (by norm_num)) (by simp) ?_
   rw [expU_frameForm_scaleForm (G := G) hv (by simp [hφ]) sy sY sB sA hD]
   simp only [Pi.neg_apply, scaleForm_apply, hθ, hφ, sub_self, Complex.ofReal_zero, zero_smul,
     neg_zero, smul_zero, expU_zero, mul_one, AdF1, hyD, smul_neg,
