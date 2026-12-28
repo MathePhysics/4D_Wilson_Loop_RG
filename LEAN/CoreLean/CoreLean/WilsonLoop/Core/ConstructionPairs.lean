@@ -237,6 +237,10 @@ which later sections of the Core construct:
   the gauge field `U`, those with the bounds of `lem:twist-interpolation` on each supporting block
   of the sites of `X`.
 
+For `lem:base-current`(ii), `ConstructionClasses.HasRootCurrents` requires that the second
+entries of the minimiser and chain roots agree with the currents of their configurations
+at the interior bonds. It imposes no condition on the twists.
+
 **No statement may quantify `∃ 𝓚`** (or use `⊥` or `⊤`) in the place of the classes of the Core.
 The classes form a complete lattice whose extremes are degenerate: with `⊥` the kind (i) is only
 the trivial pair and the kinds (ii) and (v) are empty, with `⊤` every pair with the explicit

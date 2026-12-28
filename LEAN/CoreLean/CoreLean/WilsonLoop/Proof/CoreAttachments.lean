@@ -152,13 +152,16 @@ theorem coreAttachments : True := by
   have _ := @IsConstructionPair.moveField_eq_zero
   -- The current of the base (lem:base-current(i)–(iii)) passes to smaller layers. It gives
   -- the additional condition of a free field or a twist, with a test at equal scales.
+  -- Use the radii of lem:factor-field(i) and restrict the classes of minimiser and chain roots.
+  have _ := @EvaluationRadii.IsValidForBaseCurrent.of_sqrt
+  have _ := @ConstructionClasses.HasRootCurrents.mono
   have _ := @HasLayerDivergenceConditions.restrict
   have _ := @IsConstructionPair.hasBaseCurrentConditions
   have _ := @IsConstructionPair.hasBaseCurrentConditions_scaled
   have _ := @mem_scaledConstructionPairs_iff_exists_baseCurrent
-  have _ := @PairOn.IsFreeFieldOrTwist.mem_constructionPairs
+  have _ := @PairOn.IsFreeFieldOrTwist.mem_constructionPairs_of_plusBounds
   have _ := @PairOn.IsFreeFieldOrTwist.scaled_iff
-  have _ := @PairOn.IsFreeFieldOrTwist.mem_scaledConstructionPairs
+  have _ := @PairOn.IsFreeFieldOrTwist.mem_scaledConstructionPairs_of_scaledBounds
   have _ := @IsConstructionPair.restrict_of_le
   have _ := @restrict_mem_scaledConstructionPairs_of_isUnion
   -- the restrictions by the step with the zero field have the explicit conditions with the radii
@@ -1048,7 +1051,7 @@ theorem coreAttachments : True := by
   have _ := @Scales.analyticAt_expU_rotationTwist_of_analyticAt.{0}
   -- the transform of a pair by a rotation is a twisted pair (prop:lumped-rotations(ii))
   have _ := @IsLayerPairRep.exists_isRotationSetting
-  have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs_of_hasBaseCurrentConditions
+  have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs_of_baseCurrent
   -- For a parent in the small set, lem:base-current(ii) supplies the base current.
   have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs
   have _ := @IsRotationSetting.isReal_gauge
