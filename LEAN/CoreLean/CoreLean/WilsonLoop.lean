@@ -1204,6 +1204,7 @@ public import CoreLean.WilsonLoop.Core.StepWalks
 public import CoreLean.WilsonLoop.Core.StepWalksCorr
 public import CoreLean.WilsonLoop.Core.StepWalksExistence
 public import CoreLean.WilsonLoop.Core.StepWalksOperators
+public import CoreLean.WilsonLoop.Core.StepWalksUpstream
 public import CoreLean.WilsonLoop.Core.StepWeightFactor
 public import CoreLean.WilsonLoop.Core.StepWeightIdentity
 public import CoreLean.WilsonLoop.Core.StepWeightPart
@@ -1587,6 +1588,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Mul
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NormingFamily
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.OrthonormalEigenbasisOn
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.SpectralInverseOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLog
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLogRestrict
