@@ -142,11 +142,17 @@ structure IsMarked : Prop where
 
 variable {dep M}
 
+/-- The enlargement of a component of a marked polymer lies in it, read on the coarser grid. -/
+theorem IsMarked.cover_enlarge_subset (h : M.IsMarked dep) {Y : Finset g.Idx}
+    (hY : Y ∈ M.components) : CubeGrid.cover g G (Cubes.enlarge Y) ⊆ M.polymer := by
+  obtain ⟨P, hP, hYP⟩ := (M.groups dep).exists_mem hY
+  exact (CubeGrid.cover_mono (Cubes.enlarge_mono (le_sup (f := id) hYP))).trans
+    (h.markCover_subset P hP)
+
 /-- The components of a marked polymer lie in it, read on the coarser grid. -/
 theorem IsMarked.cover_subset (h : M.IsMarked dep) {Y : Finset g.Idx} (hY : Y ∈ M.components) :
-    CubeGrid.cover g G Y ⊆ M.polymer := by
-  obtain ⟨P, hP, hYP⟩ := (M.groups dep).exists_mem hY
-  exact (CubeGrid.cover_subset_markCover hYP).trans (h.markCover_subset P hP)
+    CubeGrid.cover g G Y ⊆ M.polymer :=
+  (CubeGrid.cover_mono (Cubes.subset_enlarge Y)).trans (h.cover_enlarge_subset hY)
 
 /-- A component of a marked polymer is nonempty. -/
 theorem IsMarked.nonempty_of_mem_components (h : M.IsMarked dep) {Y : Finset g.Idx}
@@ -162,6 +168,22 @@ theorem IsMarked.polymer_nonempty (h : M.IsMarked dep) : M.polymer.Nonempty := b
   have hYM : Y ∈ M.components := (M.groups dep).le hP hY
   obtain ⟨y, hy⟩ := h.nonempty_of_mem_components hYM
   exact ⟨_, hPM (CubeGrid.cover_subset_markCover hY (CubeGrid.mem_cover.2 ⟨y, hy, rfl⟩))⟩
+
+/-- **The components of disjoint marked polymers are compatible** ([WL] the proof of
+`prop:regrouping`: "its marked polymers are pairwise compatible, so that their components, which lie
+in the sets `D_G` of their groups, form a set `𝔜` of `lem:word-expansion`"): a cube of `π_k` which
+shares a wall with a component lies in its enlargement, hence in the marked polymer. -/
+theorem IsMarked.separated {M' : MarkedConstituent g G Q} (h : M.IsMarked dep)
+    (h' : M'.IsMarked dep) (hd : Disjoint M.polymer M'.polymer) {Y Y' : Finset g.Idx}
+    (hY : Y ∈ M.components) (hY' : Y' ∈ M'.components) :
+    (wallGraph (ZMod g.num)).Separated (Y : Set g.Idx) Y' := by
+  intro a ha b hb
+  have hb' : CubeGrid.parent g G b ∈ M'.polymer :=
+    h'.cover_subset hY' (CubeGrid.mem_cover.2 ⟨b, hb, rfl⟩)
+  refine ⟨?_, fun hab ↦ disjoint_left.1 hd (h.cover_enlarge_subset hY
+    (CubeGrid.mem_cover.2 ⟨b, Cubes.mem_enlarge.2 ⟨a, ha, Cubes.touch_of_adj hab⟩, rfl⟩)) hb'⟩
+  rintro rfl
+  exact disjoint_left.1 hd (h.cover_subset hY (CubeGrid.mem_cover.2 ⟨a, ha, rfl⟩)) hb'
 
 end MarkedConstituent
 
@@ -222,6 +244,28 @@ theorem IsTerm.isMarked {s : Finset (TermConstituent γ hk hk')} (h : IsTerm Inc
     {M : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk)} (hM : .inr M ∈ s) :
     M.IsMarked fun W : TermGroup C γ hk ↦ W.body :=
   h.isValidConstituent _ hM
+
+omit [DecidableEq κ] in
+/-- **Two marked polymers of a term with a common cube coincide**: distinct marked polymers of a
+pairwise admissible set of constituents are compatible. -/
+theorem eq_of_not_disjoint_polymer {R : TermGroup C γ hk → TermGroup C γ hk → Prop}
+    {s : Finset (TermConstituent γ hk hk')}
+    (hs : (s : Set (TermConstituent γ hk hk')).Pairwise (Admissible R))
+    {M M' : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk)}
+    (hM : .inr M ∈ s) (hM' : .inr M' ∈ s) (h : ¬Disjoint M.polymer M'.polymer) : M = M' := by
+  by_contra hne
+  obtain ⟨c, hc, hc'⟩ := not_disjoint_iff.1 h
+  exact (hs hM hM' fun e ↦ hne (Sum.inr_injective e)).1 ⟨c, hc, c, hc', .inl rfl⟩
+
+/-- **Two marked polymers of a valid term with the same polymer coincide.** -/
+theorem IsTerm.eq_of_polymer_eq {R : TermGroup C γ hk → TermGroup C γ hk → Prop}
+    {s : Finset (TermConstituent γ hk hk')}
+    (hs : (s : Set (TermConstituent γ hk hk')).Pairwise (Admissible R)) (h : IsTerm Inc s)
+    {M M' : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk)}
+    (hM : .inr M ∈ s) (hM' : .inr M' ∈ s) (e : M.polymer = M'.polymer) : M = M' := by
+  refine eq_of_not_disjoint_polymer hs hM hM' ?_
+  rw [← e, disjoint_self]
+  exact (h.polymer_nonempty M hM).ne_empty
 
 /-- The touching conditions of a term hold in its subsets which contain, with a marked polymer, the
 members which it touches. -/

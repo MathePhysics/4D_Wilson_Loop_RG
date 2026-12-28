@@ -3634,6 +3634,7 @@ public import CoreLean.WilsonLoop.Proof.PhysicalQuotient
 public import CoreLean.WilsonLoop.Proof.PlaquetteHistories
 public import CoreLean.WilsonLoop.Proof.PlaquetteTest
 public import CoreLean.WilsonLoop.Proof.PlaquetteTestAnalytic
+public import CoreLean.WilsonLoop.Proof.PreGroupingTerms
 public import CoreLean.WilsonLoop.Proof.ProductMeasure
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.RGInduction
