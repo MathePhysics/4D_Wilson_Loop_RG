@@ -35,6 +35,8 @@ trivial field (`unitQc_one`, `Core/UnitAverageTrivial.lean`) this gives
 * `CoreLean.WilsonLoop.differentiableOn_unitAvgLog_moveC_one_apply`: the joint holomorphy of
   `G(A', B)`.
 * `CoreLean.WilsonLoop.norm_unitAvgLog_moveC_one_sub_le`: `lem:holomorphic-estimates`(i) for `f`.
+* `CoreLean.WilsonLoop.norm_smul_unitQ_moveC_one_sub_le` bounds the change in the linear part
+  on every form `B` by `4 ‖A‖_c ‖B‖ / r_0²`.
 * `CoreLean.WilsonLoop.norm_smul_unitQc_moveC_one_sub_le`:
   `‖L (q_c(e^{iA}) - q_c(1))‖ ≤ 4 ‖A‖_c / r_0²` for `‖A‖_c < r_0/4`.
 * `CoreLean.WilsonLoop.IsNearTrivialWith.exists_unitQc_eq_of_lt`: `lem:unit-average-bond`(i), the
@@ -51,7 +53,7 @@ trivial field (`unitQc_one`, `Core/UnitAverageTrivial.lean`) this gives
 * **Normed spaces.**  The estimates are applied on the forms of the unit lattice with their
   supremum norm, which is at least `‖·‖_c` (`blockNorm_le_norm`), to the restriction
   `1_{B^1(c)} A` of `A`, whose norm is `‖A‖_c`; `q_c(e^{iA})` reads `A` on the bonds of `B^1(c)`
-  only (`unitQc_congr_config`).
+  only (`unitQ_congr_config`).
 
 ## References
 
@@ -219,40 +221,47 @@ theorem differentiableAt_unitAvgLog_moveC_one_apply_zero (hr : G.IsLogRadius r) 
     hA').differentiableAt ((isOpen_setOf_blockNorm_lt c _).mem_nhds
       (by simpa [blockNorm_zero] using unitRadius_pos hr.pos hL.pos))
 
-/-- **The linear part near the trivial field** (Core, the proof of `lem:unit-average-bond`(i)): for
-`‖A‖_c < r_0/4`, `‖L (q_c(e^{iA}) - q_c(1))‖ ≤ 4 ‖A‖_c / r_0²`.  The linear parts in `B` at `0` of
-`G(A', ·)` and `G(0, ·)` differ by at most `4 ‖A'‖ / r_0²` (`norm_unitAvgLog_moveC_one_sub_le` and
-`HasFDerivAt.le_of_lip'`), with `A' = 1_{B^1(c)} A`, and `L q_c` is their composition with
-`δ_{b_0(c)}` (`smul_unitQc_eq_fderiv_comp`). -/
-theorem norm_smul_unitQc_moveC_one_sub_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (hA : blockNorm L c A < unitRadius r L / 4) :
-    ‖(L : ℂ) • (unitQc r L (moveC 1 A) c - unitQc r L 1 c)‖ ≤
-      4 * blockNorm L c A / unitRadius r L ^ 2 := by
+/-- **The linear part near the trivial field, on every form** (Core, the proof of
+`lem:unit-average-bond`(i)): for `‖A‖_c < r_0/4`,
+`‖L (Q̃(e^{iA}) B - Q̃(1) B)(c)‖ ≤ 4 ‖A‖_c ‖B‖ / r_0²`: the derivative at `t = 0` of the bound
+`norm_unitAvgLog_moveC_one_sub_le` of `F(e^{iA}; t B)(c) - F(1; t B)(c)`.  At the central bond this
+is `norm_smul_unitQc_moveC_one_sub_le`. -/
+theorem norm_smul_unitQ_moveC_one_sub_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
+    {A : Form1 N (L * m)} (hA : blockNorm L c A < unitRadius r L / 4) (B : Form1 N (L * m)) :
+    ‖(L : ℂ) • unitQ r L (moveC 1 A) B c.1 c.2 - (L : ℂ) • unitQ r L 1 B c.1 c.2‖ ≤
+      4 * blockNorm L c A / unitRadius r L ^ 2 * ‖B‖ := by
   have h0 := unitRadius_pos hr.pos hL.pos
-  have hA' : ‖Form1.restrictOn (blockPair L c.1 c.2) A‖ < unitRadius r L / 4 := by
-    rwa [← blockNorm_eq_norm_restrictOn]
-  have hq : unitQc r L (moveC 1 A) c =
-      unitQc r L (moveC 1 (Form1.restrictOn (blockPair L c.1 c.2) A)) c :=
-    unitQc_congr_config hL hm fun σ w hw hw' ↦ by
-      simp only [moveC, Form1.restrictOn_apply_of_mem A ⟨hw, hw'⟩]
+  have hL0 : (L : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hL.pos.ne'
+  set A' := Form1.restrictOn (blockPair L c.1 c.2) A
+  have hA' : ‖A'‖ < unitRadius r L / 4 := by rwa [← blockNorm_eq_norm_restrictOn]
+  have hq : unitQ r L (moveC 1 A) B c.1 c.2 = unitQ r L (moveC 1 A') B c.1 c.2 :=
+    unitQ_congr_config hL hm (fun σ w hw hw' ↦ by
+      simp only [moveC, A', Form1.restrictOn_apply_of_mem A ⟨hw, hw'⟩]) B
   have h₁ := differentiableAt_unitAvgLog_moveC_one_apply_zero (G := G) (c := c) hr hL hm
     ((blockNorm_le_norm c _).trans hA'.le)
   have h₂ := differentiableAt_unitAvgLog_moveC_one_apply_zero (G := G) (c := c) hr hL hm
     (A' := 0) (by rw [blockNorm_zero]; positivity)
   rw [moveC_zero] at h₂
-  have hD := h₁.hasFDerivAt.sub h₂.hasFDerivAt
-  have hDn := hD.le_of_lip' (C := 4 * ‖Form1.restrictOn (blockPair L c.1 c.2) A‖ /
-      unitRadius r L ^ 2) (by positivity) (by
-    filter_upwards [ball_mem_nhds (0 : Form1 N (L * m)) h0] with B hB
-    rw [Pi.sub_apply, Pi.sub_apply, unitAvgLog_zero, unitAvgLog_zero, Pi.zero_apply,
-      Pi.zero_apply, sub_zero, sub_zero, sub_zero]
-    exact (norm_unitAvgLog_moveC_one_sub_le (G := G) (c := c) hr hL hm hA'
-      (mem_ball_zero_iff.1 hB)).trans_eq (by ring))
-  rw [hq, smul_sub, smul_unitQc_eq_fderiv_comp hL.pos.ne', smul_unitQc_eq_fderiv_comp hL.pos.ne',
-    ← ContinuousLinearMap.sub_comp, blockNorm_eq_norm_restrictOn]
-  exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
-    ((mul_le_mul hDn (Form1.norm_single_le_one _) (norm_nonneg _) (by positivity)).trans_eq
-      (mul_one _))
+  have hD := (h₁.hasFDerivAt.sub h₂.hasFDerivAt).le_of_lip'
+    (C := 4 * ‖A'‖ / unitRadius r L ^ 2) (by positivity) (by
+      filter_upwards [Metric.ball_mem_nhds (0 : Form1 N (L * m)) h0] with B hB
+      simp only [Pi.sub_apply, unitAvgLog_zero, Pi.zero_apply, sub_zero]
+      exact (norm_unitAvgLog_moveC_one_sub_le (G := G) (c := c) hr hL hm hA'
+        (mem_ball_zero_iff.1 hB)).trans_eq (by ring))
+  rw [hq, unitQ_apply, unitQ_apply, smul_smul, smul_smul, mul_inv_cancel₀ hL0, one_smul, one_smul,
+    blockNorm_eq_norm_restrictOn]
+  exact ContinuousLinearMap.le_of_opNorm_le _ hD B
+
+/-- **The linear part near the trivial field on the central bond** (Core, the proof of
+`lem:unit-average-bond`(i)). Apply the estimate for all forms to `δ_{b_0(c)} Z`, of norm `‖Z‖`. -/
+theorem norm_smul_unitQc_moveC_one_sub_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
+    (hA : blockNorm L c A < unitRadius r L / 4) :
+    ‖(L : ℂ) • (unitQc r L (moveC 1 A) c - unitQc r L 1 c)‖ ≤
+      4 * blockNorm L c A / unitRadius r L ^ 2 := by
+  have := blockNorm_nonneg (L := L) c A
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun Z ↦ ?_
+  simpa only [smul_sub, smul_apply, sub_apply, unitQc_apply, Form1.norm_single] using
+    norm_smul_unitQ_moveC_one_sub_le hr hL hm hA (Form1.single (unitCentralBond L c) Z)
 
 /-! ### The form of `q_c` -/
 
