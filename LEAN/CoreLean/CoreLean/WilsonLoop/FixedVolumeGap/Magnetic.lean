@@ -36,16 +36,17 @@ The limiting space is `ℓ²(ℕ)`, with the Hamiltonian `H_R e_i = E_i e_i` of 
 (`ContinuousLinearMap.IsOrderedEigenvectors`), and the matrix entries `⟪v_{i,K}, P_{m,K} v_{j,K}⟫`
 converge along the extraction to those of `P_m` (`TendstoInMatrix`).  The choice of the
 eigenvectors inside a degenerate eigenspace is free, as [FV]'s "extraction of the matrices" leaves
-it.  The clause is
-stated for every universal cover, every threshold `δ ∈ (0, δ₀]` and range `D ≥ D₀` of the flux
-classes, every flux labelling, every choice of the eigenvectors and every extraction along which
-all the matrix entries converge.  None of these quantifiers is vacuous: universal covers exist
-(`GaugeGroup.exists_universalCover`, `sorry`), flux labellings exist (`FluxLabelling.nonempty`),
-ordered eigenvectors of the positive compact operators `B_K` exist
-(`exists_isOrderedEigenvectors_halfPeriodTransfer`, from the spectral theorem
-`IsCompactOperator.exists_isOrderedEigenvectors`, `sorry`), and extractions exist
-(`exists_strictMono_tendsto_projection`: the entries are bounded by `1`, and there are countably
-many).
+it.  The clause quantifies over every universal cover, every threshold `δ ∈ (0, δ₀]` and range
+`D ≥ D₀` of the flux classes, every flux labelling, every choice of the eigenvectors and every
+extraction along which all the matrix entries converge.
+
+For the groups of [FV], existence of a universal cover is stated in
+`GaugeGroup.exists_universalCover` (`sorry`).  Each cover admits flux labellings
+(`FluxLabelling.nonempty`).  For an infinite group and `β_K ≥ 0`,
+`exists_isOrderedEigenvectors_halfPeriodTransfer` applies the spectral theorem
+`IsCompactOperator.exists_isOrderedEigenvectors` to `B_K`.  The positivity input
+`transfer_isPositive` remains open.  A common extraction exists
+(`exists_strictMono_tendsto_projection`) since the countably many entries are bounded by `1`.
 
 ## Main statements
 

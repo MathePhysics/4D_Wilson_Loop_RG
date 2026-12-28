@@ -27,8 +27,9 @@ The construction also works for zero restrictions, so it continues past finite r
 
 ## References
 
-* The minimum-maximum characterisation of the eigenvalues of a compact self-adjoint operator;
-  A. Pietsch, *Eigenvalues and s-Numbers*, §2.3, for the approximation numbers.
+* M. Reed and B. Simon, *Methods of Modern Mathematical Physics IV: Analysis of Operators*,
+  §XIII.1, for the min-max principle.
+* A. Pietsch, *Eigenvalues and s-Numbers*, §2.3, for approximation numbers.
 -/
 
 @[expose] public section
