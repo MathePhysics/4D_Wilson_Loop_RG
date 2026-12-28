@@ -175,7 +175,7 @@ theorem IsGluedNear.averages_eq_one {k : ℕ} (hk : k ≤ 3)
       rw [h𝒳.averages_chainGluedField_of_subset_chainOuterRegion hj
         (C.bondCells_subset hj hU.compl (mem_compl.2 h₁) (mem_compl.2 h₂))]
       exact h.outer.averages_eq_one h𝒳 H₂ ha h.restrict_eq hb
-        (Scales.mem_bondsWithin.2 
+        (Scales.mem_bondsWithin.2
           ⟨h𝒳.unionSites_sdiff_chainNbhd_subset hX hk (mem_sdiff.2 ⟨hX₁, h₁⟩),
             h𝒳.unionSites_sdiff_chainNbhd_subset hX hk (mem_sdiff.2 ⟨hX₂, h₂⟩)⟩) hbc
   -- a bond across the surface is one of `T^{(0)}`

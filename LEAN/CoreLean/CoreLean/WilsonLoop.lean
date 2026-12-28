@@ -1020,6 +1020,7 @@ public import CoreLean.WilsonLoop.Core.GaussianTotal
 public import CoreLean.WilsonLoop.Core.GluedBoxes
 public import CoreLean.WilsonLoop.Core.GluedFieldAverages
 public import CoreLean.WilsonLoop.Core.GluedFieldRegular
+public import CoreLean.WilsonLoop.Core.GluedFieldStages
 public import CoreLean.WilsonLoop.Core.GluedSidesNear
 public import CoreLean.WilsonLoop.Core.Grid
 public import CoreLean.WilsonLoop.Core.GridCentresTorus
