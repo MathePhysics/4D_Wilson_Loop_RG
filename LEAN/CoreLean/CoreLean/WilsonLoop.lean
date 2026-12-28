@@ -3301,6 +3301,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.ComplexSimple
 public import CoreLean.WilsonLoop.GaugeGroup.ComplexifiedLogarithm
 public import CoreLean.WilsonLoop.GaugeGroup.Connected
 public import CoreLean.WilsonLoop.GaugeGroup.ExpChartGenerates
+public import CoreLean.WilsonLoop.GaugeGroup.ExpChartIdentity
 public import CoreLean.WilsonLoop.GaugeGroup.ExpUnitary
 public import CoreLean.WilsonLoop.GaugeGroup.ExponentRadius
 public import CoreLean.WilsonLoop.GaugeGroup.GroupMean
