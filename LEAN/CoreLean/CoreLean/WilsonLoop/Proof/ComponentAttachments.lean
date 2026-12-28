@@ -548,6 +548,9 @@ theorem componentAttachments : True := by
   have _ := @IsConstructionFamily.rotate.{0}
   have _ := @IsConstructionFamily.rotate_of_isRoot.{0}
   have _ := @IsConstructionFamily.rotate_movedFormOn.{0}
+  -- The bound of the field of the move of a pair, whose case `i = 0` is the hypothesis of the last
+  -- two (lem:factor-field(ii), eq:factor-field).
+  have _ := @StepNumbers.IsAdmissible.factor_field.{0}
   trivial
 
 end CoreLean.WilsonLoop
