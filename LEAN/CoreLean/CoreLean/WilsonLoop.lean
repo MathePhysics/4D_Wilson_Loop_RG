@@ -2966,6 +2966,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormalEquationBound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.OrderedEigenvectors
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.OrthonormalBasis
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseTwist
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseTwistColumn

@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.SingularValues
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.OrthonormalBasis
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SingularValueBounds
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 
@@ -34,6 +35,7 @@ open scoped NNReal ENNReal InnerProductSpace InnerProduct
 
 variable {𝕜 E F ι κ : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
 
+-- Newer Mathlib provides this theorem in Mathlib.Analysis.InnerProductSpace.l2Space.
 /-- Parseval's identity with values in the extended nonnegative reals. -/
 theorem HilbertBasis.tsum_eNorm_inner_sq (b : HilbertBasis ι 𝕜 E) (x : E) :
     ∑' i, ‖⟪b i, x⟫_𝕜‖ₑ ^ 2 = ‖x‖ₑ ^ 2 := by
@@ -81,27 +83,6 @@ section Projection
 
 variable [SeminormedAddCommGroup F] [NormedSpace 𝕜 F] (T : E →L[𝕜] F)
 
-/-- Projection onto a finite-dimensional subspace gives an approximant whose error is
-bounded by the norm on its orthogonal complement. -/
-theorem singularValues_le_nnNorm_comp_orthogonal (V : Submodule 𝕜 E)
-    [FiniteDimensional 𝕜 V] :
-    T.singularValues (Module.finrank 𝕜 V) ≤ ‖T.comp Vᗮ.subtypeL‖₊ := by
-  let S := T.comp V.subtypeL
-  have hr : (S : V →ₗ[𝕜] F).rank ≤ Module.finrank 𝕜 V := by
-    unfold LinearMap.rank
-    rw [← Module.finrank_eq_rank]
-    exact_mod_cast LinearMap.finrank_range_le _
-  apply T.singularValues_le_of_le (A := S.comp V.orthogonalProjectionOnto)
-    ((LinearMap.rank_comp_le_left _ _).trans hr)
-  have he : T - S.comp V.orthogonalProjectionOnto =
-      (T.comp Vᗮ.subtypeL).comp Vᗮ.orthogonalProjectionOnto := by
-    ext x
-    change T x - T (V.starProjection x) = T (Vᗮ.starProjection x)
-    rw [Submodule.starProjection_orthogonal_val, map_sub]
-  rw [he]
-  refine (opNNNorm_comp_le _ _).trans (mul_le_of_le_one_right zero_le ?_)
-  exact_mod_cast Vᗮ.orthogonalProjectionOnto_norm_le
-
 /-- If all orthonormal families of at most `n` vectors have image square sum bounded by `c`,
 the first `n` squared approximation numbers also sum to at most `c`. -/
 theorem sum_singularValues_sq_le_of_orthonormal {n : ℕ} {c : ℝ≥0}
@@ -115,11 +96,13 @@ theorem sum_singularValues_sq_le_of_orthonormal {n : ℕ} {c : ℝ≥0}
         (∑ i, ‖T (u i)‖₊ ^ 2) + T.singularValues n ^ 2 ≤ c := by
       let V := Submodule.span 𝕜 (Set.range u)
       have : FiniteDimensional 𝕜 V := FiniteDimensional.span_of_finite 𝕜 (Set.finite_range u)
-      have hd : Module.finrank 𝕜 V = k := by
-        rw [finrank_span_eq_card hu.linearIndependent, Fintype.card_fin]
+      have hd : Module.rank 𝕜 V ≤ n := by
+        rw [← Module.finrank_eq_rank, finrank_span_eq_card hu.linearIndependent,
+          Fintype.card_fin, Nat.cast_le]
+        exact hk
       rw [← le_tsub_iff_left (h k (Nat.le_succ_of_le hk) u hu), ← NNReal.le_sqrt_iff_sq_le]
-      refine (T.antitone_singularValues (hd.le.trans hk)).trans
-        ((T.singularValues_le_nnNorm_comp_orthogonal V).trans ?_)
+      refine (T.singularValues_le_of_bound_orthogonal (c := ‖T.comp Vᗮ.subtypeL‖₊) hd
+        (fun x hx ↦ (T.comp Vᗮ.subtypeL).le_opNorm ⟨x, hx⟩)).trans ?_
       apply opNNNorm_le_of_unit_nnNorm
       intro x hx
       have hx' : ‖(x : E)‖ = 1 := NNReal.coe_eq_one.mpr hx
@@ -138,30 +121,6 @@ theorem sum_singularValues_sq_le_of_orthonormal {n : ℕ} {c : ℝ≥0}
     exact ih fun k hk u hu ↦ (le_tsub_iff_right hs).2 (step k hk u hu)
 
 end Projection
-
-end ContinuousLinearMap
-
-/-- A map of rank less than the dimension of its source kills a prescribed member of some
-orthonormal basis. -/
-theorem LinearMap.exists_orthonormalBasis_apply_eq_zero [FiniteDimensional 𝕜 E]
-    [AddCommGroup F] [Module 𝕜 F] [Fintype ι] (A : E →ₗ[𝕜] F) (i : ι)
-    (hd : Module.finrank 𝕜 E = Fintype.card ι) (hA : A.rank < Fintype.card ι) :
-    ∃ b : OrthonormalBasis ι 𝕜 E, A (b i) = 0 := by
-  have hk : LinearMap.ker A ≠ ⊥ := by
-    intro h
-    have hlt := Module.finrank_lt_of_rank_lt hA
-    rw [LinearMap.finrank_range_of_inj (LinearMap.ker_eq_bot.mp h), hd] at hlt
-    exact lt_irrefl _ hlt
-  obtain ⟨x, hx, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hk
-  let y := (‖x‖⁻¹ : 𝕜) • x
-  have ho : Orthonormal 𝕜 (({i} : Set ι).domRestrict fun _ ↦ y) :=
-    orthonormal_subsingleton_iff.mpr fun _ ↦ norm_smul_inv_norm hx0
-  obtain ⟨b, hb⟩ := ho.exists_orthonormalBasis_extension_of_card_eq hd
-  refine ⟨b, ?_⟩
-  rw [hb i (Set.mem_singleton i)]
-  exact LinearMap.mem_ker.mp ((LinearMap.ker A).smul_mem _ hx)
-
-namespace ContinuousLinearMap
 
 variable [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [CompleteSpace F] (T : E →L[𝕜] F)
 
