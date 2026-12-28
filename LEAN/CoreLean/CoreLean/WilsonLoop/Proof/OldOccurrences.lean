@@ -21,7 +21,11 @@ The occurrences of `μ` are the pairs `(Γ, μ(Γ))` of its graph, the occurrenc
 ## Main definitions
 
 * `DressedLoopForm.oldClusters`: the clusters of the reference gas of the step `k` which are
-  incompatible with a member of a family, the clusters of its old occurrences.
+  incompatible with a member of a family, the clusters of its old occurrences
+  (`DressedLoopForm.monotone_oldClusters`).
+* `DressedLoopForm.OldVertexSet`, `DressedLoopForm.occurrenceFactor`: the finite sets of
+  occurrence vertices `(Γ, n)`, `n ≥ 1`, of pairwise distinct old clusters, and their factor
+  `Π_{(Γ, n) ∈ V} (-φ_k(Γ))ⁿ / n!`.
 
 ## Main statements
 
@@ -111,6 +115,11 @@ theorem mem_oldClusters {𝔅 : Finset (TermGroup C γ t.label.ord_le)}
     Γ ∈ F.oldClusters 𝔅 ↔ F.IsReferenceCluster Γ ∧ ∃ q ∈ Γ, ∃ W ∈ 𝔅, F.Incompatible q W :=
   Iff.rfl
 
+/-- **The old occurrences are monotone in the family**: a cluster incompatible with a member of
+`𝔅` is incompatible with a member of any larger family. -/
+theorem monotone_oldClusters : Monotone F.oldClusters := fun _ _ h _ ⟨hΓ, q, hq, W, hW, hqW⟩ ↦
+  ⟨hΓ, q, hq, W, h hW, hqW⟩
+
 /-- On the multisets incompatible with a member of `𝔅`, the numbers `φ_k` are those of the old
 clusters: `φ_k` vanishes off the clusters of the reference gas. -/
 theorem indicator_incompatible_clusterNumber (𝔅 : Finset (TermGroup C γ t.label.ord_le)) :
@@ -163,6 +172,28 @@ theorem norm_oldOccurrence_eq_prod_graph (μ : Multiset (TermGroup C γ t.label.
 
 /-! ### The old occurrences as occurrence vertices -/
 
+/-- **The sets of occurrence vertices of a family** ([WL] `eq:old-occurrences`, `sec:count`): the
+finite sets `V` of pairs `(Γ, n)`, `n ≥ 1`, of pairwise distinct clusters `Γ` of the reference gas
+of the step `k` incompatible with a member of `𝔅` (`Finsupp.IsGraph`, `oldClusters`). -/
+abbrev OldVertexSet (𝔅 : Finset (TermGroup C γ t.label.ord_le)) : Type _ :=
+  {V : Finset (Multiset (TermGroup C γ t.label.ord_le) × ℕ) //
+    Finsupp.IsGraph V ∧ ∀ v ∈ V, v.1 ∈ F.oldClusters 𝔅}
+
+/-- **The factor of a set of occurrence vertices** ([WL] `eq:old-occurrences` with the sequences of
+given multiplicities grouped, `sec:count`): `Π_{(Γ, n) ∈ V} (-φ_k(Γ))ⁿ / n!`. -/
+def occurrenceFactor (V : Finset (Multiset (TermGroup C γ t.label.ord_le) × ℕ)) : ℂ :=
+  ∏ v ∈ V, (-F.clusterNumber v.1) ^ v.2 / v.2 !
+
+@[simp]
+theorem occurrenceFactor_empty : F.occurrenceFactor ∅ = 1 :=
+  Finset.prod_empty
+
+/-- The norm of the factor of a set of occurrence vertices is the product of their activities
+`|φ_k(Γ)|ⁿ / n!` (`eq:vertex-weights`). -/
+theorem norm_occurrenceFactor (V : Finset (Multiset (TermGroup C γ t.label.ord_le) × ℕ)) :
+    ‖F.occurrenceFactor V‖ = ∏ v ∈ V, ‖F.clusterNumber v.1‖ ^ v.2 / v.2 ! := by
+  simp only [occurrenceFactor, norm_prod, norm_div, norm_pow, norm_neg, RCLike.norm_natCast]
+
 /-- **[WL] `eq:old-occurrences` over the occurrence vertices** (`sec:count`): if
 `Σ_{Γ old} |φ_k(Γ)| < ∞`, the interaction of a family `𝔅` is the sum, over the finite sets `V` of
 occurrence vertices `(Γ, n)`, `n ≥ 1`, of pairwise distinct old clusters (`Finsupp.IsGraph`), of
@@ -171,10 +202,7 @@ occurrence vertices `(Γ, n)`, `n ≥ 1`, of pairwise distinct old clusters (`Fi
 with its multiplicity. -/
 theorem hasSum_interaction_occurrenceVertices {𝔅 : Finset (TermGroup C γ t.label.ord_le)}
     (h : Summable fun Γ : F.oldClusters 𝔅 ↦ ‖F.clusterNumber Γ‖) :
-    HasSum (fun V : {V : Finset (Multiset (TermGroup C γ t.label.ord_le) × ℕ) //
-        Finsupp.IsGraph V ∧ ∀ v ∈ V, v.1 ∈ F.oldClusters 𝔅} ↦
-          ∏ v ∈ V.1, (-F.clusterNumber v.1) ^ v.2 / v.2 !)
-      (F.interaction 𝔅) :=
+    HasSum (fun V : F.OldVertexSet 𝔅 ↦ F.occurrenceFactor V.1) (F.interaction 𝔅) :=
   (Finsupp.hasSum_subtype_graph_iff _ fun Γ n ↦ (-F.clusterNumber Γ) ^ n / n !).2
     (F.hasSum_interaction h)
 
@@ -183,10 +211,8 @@ over the finite sets of occurrence vertices of pairwise distinct old clusters of
 `hasSum_interaction_occurrenceVertices` are absolutely summable. -/
 theorem summable_norm_occurrenceVertices {𝔅 : Finset (TermGroup C γ t.label.ord_le)}
     (h : Summable fun Γ : F.oldClusters 𝔅 ↦ ‖F.clusterNumber Γ‖) :
-    Summable fun V : {V : Finset (Multiset (TermGroup C γ t.label.ord_le) × ℕ) //
-        Finsupp.IsGraph V ∧ ∀ v ∈ V, v.1 ∈ F.oldClusters 𝔅} ↦
-          ‖∏ v ∈ V.1, ((-F.clusterNumber v.1) ^ v.2 / v.2 !)‖ := by
-  simp only [norm_prod, norm_div, norm_pow, norm_neg, RCLike.norm_natCast]
+    Summable fun V : F.OldVertexSet 𝔅 ↦ ‖F.occurrenceFactor V.1‖ := by
+  simp only [norm_occurrenceFactor]
   refine (Finsupp.summable_subtype_graph_iff _ fun Γ n ↦ ‖F.clusterNumber Γ‖ ^ n / n !).2 ?_
   simpa only [norm_finsupp_prod_pow_div_factorial, norm_neg] using F.summable_norm_oldOccurrence h
 
@@ -254,10 +280,7 @@ pairwise distinct old clusters (`DressedLoopForm.hasSum_interaction_occurrenceVe
 term of the class. -/
 theorem hasSum_interaction_occurrenceVertices (h : F.IsDressed π c b a hG)
     (𝔅 : Finset (TermGroup C γ t.label.ord_le)) :
-    HasSum (fun V : {V : Finset (Multiset (TermGroup C γ t.label.ord_le) × ℕ) //
-        Finsupp.IsGraph V ∧ ∀ v ∈ V, v.1 ∈ F.oldClusters 𝔅} ↦
-          ∏ v ∈ V.1, (-F.clusterNumber v.1) ^ v.2 / v.2 !)
-      (F.interaction 𝔅) :=
+    HasSum (fun V : F.OldVertexSet 𝔅 ↦ F.occurrenceFactor V.1) (F.interaction 𝔅) :=
   F.hasSum_interaction_occurrenceVertices (h.summable_norm_clusterNumber_oldClusters 𝔅)
 
 end IsDressed

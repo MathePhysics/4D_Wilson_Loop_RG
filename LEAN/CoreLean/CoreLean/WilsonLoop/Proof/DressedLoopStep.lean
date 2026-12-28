@@ -347,9 +347,9 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   have _ := @DressedLoopForm.norm_oldOccurrence_eq_prod_graph.{0}
   -- The remark after `def:groups-of-step`: the groups of one old occurrence lie in one group of
   -- the step `n + 1` (the incompatibility graph of a cluster is connected and (v) ties its
-  -- incompatible groups), and so do the copies of one cluster (the arc-set rule ties the copies
-  -- of a group); this is why a cluster with its multiplicity, an occurrence vertex, goes whole to
-  -- one group.
+  -- incompatible groups), and so do the copies of one cluster ((v) ties every copy to the member
+  -- the cluster occurs in); this is why a cluster with its multiplicity, an occurrence vertex,
+  -- goes whole to one group.
   have _ := @HardCoreGas.IsCluster.mergeSetoid.{0, 0}
   have _ := @HardCoreGas.IsCluster.mergeSetoid_of_copies.{0, 0, 0}
   -- `eq:old-occurrences` inserted into `eq:pre-grouping`: `Σ_𝔅 Q_n(𝔅) g(𝔅)`, `g(𝔅) = Σ_τ h(𝔅, τ)`,

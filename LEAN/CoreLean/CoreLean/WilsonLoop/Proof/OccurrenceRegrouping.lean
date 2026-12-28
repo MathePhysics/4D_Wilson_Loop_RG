@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Cluster.MergeClasses
+public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Sum
 public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.MergeTies
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
 public import CoreLean.WilsonLoop.Proof.OldOccurrences
@@ -20,14 +21,13 @@ members and its occurrence vertices.
 
 ## Main definitions
 
-* `DressedLoopForm.OldVertexSet F 𝔅`: the finite sets of occurrence vertices `(Γ, n)`, `n ≥ 1`, of
-  pairwise distinct old clusters of the family `𝔅`.
-* `DressedLoopForm.occurrenceFactor F V`: `Π_{(Γ, n) ∈ V} (-φ_k(Γ))ⁿ / n!`, the numerical factor of
-  the occurrence vertices `V`.
 * `DressedLoopForm.familyWord`: the word `w_k(𝔅)` of a family, `0` on the other sets of groups.
 * `OccurrenceConstituent`, `OccurrenceAdmissible R`: the constituents of the old-occurrence part
   of a term, the members and the occurrence vertices, and the admissibility of two of them in one
   term (members related by `R`, occurrence vertices with distinct clusters).
+* `OccurrenceMerging`, `DressedLoopForm.TiesOccurrences F P`: the merging conditions on the
+  constituents, and the condition that `P` ties an occurrence vertex to a member incompatible with
+  one of its groups (`def:groups-of-step`(v)).
 * `DressedLoopForm.IsOccurrenceValid F A`, `DressedLoopForm.groupOccurrenceFactor F A`: a set `A`
   of constituents whose vertices are old occurrence vertices of its own members, and the factor of
   its vertices on such a set (`0` on the others).
@@ -53,12 +53,13 @@ members and its occurrence vertices.
 
 * **The occurrence vertices are constituents.**  [WL] takes the groups of the step `k` of the old
   occurrences as constituents, with the factor `(-1)^m / m!` of the sequences.  The groups of one
-  occurrence lie in one group of the step `k + 1`, and so do the copies of one cluster
-  (`HardCoreGas.IsCluster.mergeSetoid_of_copies`), so that each cluster of the occurrences, with
-  its multiplicity, goes whole to one group: the vertex `(Γ, n)` of `sec:count`.  The factor
-  `m! / Π_𝒢 m_𝒢!` of the sequences which induce given sequences in the groups is absorbed in the
-  passage to the vertices (`DressedLoopForm.hasSum_interaction_occurrenceVertices`), and the
-  factor of a term is the product of the factors of its groups
+  occurrence lie in one group of the step `k + 1`, and so do the copies of one cluster, all tied
+  by (v) to the member `W` it occurs in (`HardCoreGas.IsCluster.mergeSetoid_of_copies`), so that
+  each cluster of the occurrences, with its multiplicity, goes whole to one group: the vertex
+  `(Γ, n)` of `sec:count`.  The factor `m! / Π_𝒢 m_𝒢!` of the sequences which induce given
+  sequences in the groups is absorbed in the passage to the vertices
+  (`DressedLoopForm.hasSum_interaction_occurrenceVertices`), and the factor of a term is the
+  product of the factors of its groups
   (`tsum_sigma_occurrenceFactor_mul_eq_tsum_isCompatibleMergeFamily`).
 * **The constituents** of the old-occurrence part of a term are `Q ⊕ (Multiset Q × ℕ)`, `Q` the
   groups of the step `k`: the members of `𝔅` on the left and the occurrence vertices on the right
@@ -87,17 +88,6 @@ members and its occurrence vertices.
 open scoped Nat
 
 noncomputable section
-
-namespace Finset
-
-/-- **The right parts of a union**: the right part of the union of a family of finite sets of a sum
-type is the union of their right parts. -/
-theorem toRight_sup {ι α β : Type*} [DecidableEq α] [DecidableEq β] (s : Finset ι)
-    (f : ι → Finset (α ⊕ β)) : (s.sup f).toRight = s.biUnion fun i ↦ (f i).toRight := by
-  ext b
-  simp
-
-end Finset
 
 namespace CoreLean.WilsonLoop
 
@@ -148,37 +138,16 @@ groups of the step `k` (the members of the family, on the left) and the occurren
 abbrev OccurrenceConstituent {k : ℕ} (hk : k ≤ C.k) : Type _ :=
   TermGroup C γ hk ⊕ (Multiset (TermGroup C γ hk) × ℕ)
 
+variable (C γ) in
+/-- **The merging conditions on the constituents of the old-occurrence part of a term** ([WL]
+`def:groups-of-step`): conditions on two sets of constituents, monotone in both
+(`Finset.mergeClasses`). -/
+abbrev OccurrenceMerging {k : ℕ} (hk : k ≤ C.k) : Type _ :=
+  Set (OccurrenceConstituent C γ hk) →o Set (OccurrenceConstituent C γ hk) →o Prop
+
 namespace DressedLoopForm
 
 variable (F : DressedLoopForm t γ (d := d))
-
-/-! ### The occurrence vertices of a family -/
-
-/-- **The sets of occurrence vertices of a family** ([WL] `eq:old-occurrences`, `sec:count`): the
-finite sets `V` of pairs `(Γ, n)`, `n ≥ 1`, of pairwise distinct clusters `Γ` of the reference gas
-of the step `k` incompatible with a member of `𝔅` (`Finsupp.IsGraph`, `oldClusters`). -/
-abbrev OldVertexSet (𝔅 : Finset (TermGroup C γ t.label.ord_le)) : Type _ :=
-  {V : Finset (Multiset (TermGroup C γ t.label.ord_le) × ℕ) //
-    Finsupp.IsGraph V ∧ ∀ v ∈ V, v.1 ∈ F.oldClusters 𝔅}
-
-/-- **The factor of a set of occurrence vertices** ([WL] `eq:old-occurrences` with the sequences of
-given multiplicities grouped, `sec:count`): `Π_{(Γ, n) ∈ V} (-φ_k(Γ))ⁿ / n!`. -/
-def occurrenceFactor (V : Finset (Multiset (TermGroup C γ t.label.ord_le) × ℕ)) : ℂ :=
-  ∏ v ∈ V, (-F.clusterNumber v.1) ^ v.2 / v.2 !
-
-@[simp]
-theorem occurrenceFactor_empty : F.occurrenceFactor ∅ = 1 :=
-  Finset.prod_empty
-
-theorem norm_occurrenceFactor (V : Finset (Multiset (TermGroup C γ t.label.ord_le) × ℕ)) :
-    ‖F.occurrenceFactor V‖ = ∏ v ∈ V, ‖F.clusterNumber v.1‖ ^ v.2 / v.2 ! := by
-  simp only [occurrenceFactor, norm_prod, norm_div, norm_pow, norm_neg, RCLike.norm_natCast]
-
-/-- **The old occurrences are monotone in the family**: a cluster incompatible with a member of
-`𝔅` is incompatible with a member of any larger family. -/
-theorem oldClusters_mono {𝔅 𝔅' : Finset (TermGroup C γ t.label.ord_le)} (h : 𝔅 ⊆ 𝔅') :
-    F.oldClusters 𝔅 ⊆ F.oldClusters 𝔅' := fun _ ⟨hΓ, q, hq, W, hW, hqW⟩ ↦
-  ⟨hΓ, q, hq, W, h hW, hqW⟩
 
 /-! ### Inserting the old occurrences into an expansion -/
 
@@ -219,18 +188,9 @@ theorem hasSum_interaction_mul' {g : Finset (TermGroup C γ t.label.ord_le) → 
     (hφ : ∀ 𝔅, Summable fun Γ : F.oldClusters 𝔅 ↦ ‖F.clusterNumber Γ‖)
     (hs : Summable fun p : Σ 𝔅, F.OldVertexSet 𝔅 ↦ ‖F.occurrenceFactor p.2.1 * g p.1‖) :
     HasSum (fun 𝔅 ↦ F.interaction 𝔅 * g 𝔅)
-      (∑' p : Σ 𝔅, F.OldVertexSet 𝔅, F.occurrenceFactor p.2.1 * g p.1) := by
-  -- the terms without further data are those with the data `τ 𝔅 = Unit`
-  let e : (Σ 𝔅, F.OldVertexSet 𝔅 × Unit) ≃ Σ 𝔅, F.OldVertexSet 𝔅 :=
-    { toFun p := ⟨p.1, p.2.1⟩
-      invFun p := ⟨p.1, p.2, ()⟩
-      left_inv := by rintro ⟨_, _, ⟨⟩⟩; rfl
-      right_inv _ := rfl }
-  set f : (Σ 𝔅, F.OldVertexSet 𝔅) → ℂ := fun p ↦ F.occurrenceFactor p.2.1 * g p.1
-  have hs' : Summable ((‖·‖) ∘ f ∘ e) := hs.comp_injective e.injective
-  have h := F.hasSum_interaction_mul (τ := fun _ ↦ Unit) (h := fun 𝔅 _ ↦ g 𝔅) hφ
-    (fun 𝔅 ↦ hasSum_unique fun _ : Unit ↦ g 𝔅) hs'
-  exact (e.tsum_eq f) ▸ h
+      (∑' p : Σ 𝔅, F.OldVertexSet 𝔅, F.occurrenceFactor p.2.1 * g p.1) :=
+  hs.of_norm.hasSum.sigma fun 𝔅 ↦
+    (F.hasSum_interaction_occurrenceVertices (hφ 𝔅)).mul_right (g 𝔅)
 
 /-- **The pairs `(𝔅, V)` sum to `Σ_𝔅 Q_k(𝔅) g(𝔅)`** under the hypotheses of
 `hasSum_interaction_mul'`. -/
@@ -243,6 +203,14 @@ theorem hasSum_sigma_occurrenceFactor_mul' {g : Finset (TermGroup C γ t.label.o
   exact hs.of_norm.hasSum
 
 /-! ### The regrouping of the members and the occurrence vertices -/
+
+/-- **A merging condition which ties the occurrence vertices to the members** ([WL]
+`def:groups-of-step`(v): "a group of an old occurrence is incompatible with a member of `𝔅`"): an
+occurrence vertex `(Γ, n)` is tied to every member `W` with which a group of `Γ` is incompatible.
+[WL]'s merging condition, which contains the ties (i)–(v), satisfies it. -/
+def TiesOccurrences (P : OccurrenceMerging C γ t.label.ord_le) : Prop :=
+  ∀ (v : Multiset (TermGroup C γ t.label.ord_le) × ℕ) (W : TermGroup C γ t.label.ord_le),
+    (∃ q ∈ v.1, F.Incompatible q W) → P {.inr v} {.inl W}
 
 /-- **A set of constituents with valid occurrence vertices** ([WL] `eq:old-occurrences`,
 `def:groups-of-step`): every occurrence vertex `(Γ, n)` of `A` (on the right) has `n ≥ 1` and a
@@ -270,7 +238,7 @@ theorem occurrenceFactor_toRight_sup [DecidableEq (TermGroup C γ t.label.ord_le
       Finset.toRight := fun A hA B hB hAB ↦
     Finset.disjoint_left.2 fun v hvA hvB ↦ Finset.disjoint_left.1 (h hA hB hAB)
       (Finset.mem_toRight.1 hvA) (Finset.mem_toRight.1 hvB)
-  rw [Finset.toRight_sup]
+  rw [Finset.toRight_sup, Finset.sup_eq_biUnion]
   exact Finset.prod_biUnion hd
 
 variable {F} in
@@ -281,10 +249,8 @@ are valid for its members iff those of each member of the family are valid for i
 a member with which a cluster is incompatible lies in the group of its vertex
 (`Finset.IsMergeFamily.mem_of_apply_singleton`). -/
 theorem isOccurrenceValid_sup_iff [DecidableEq (TermGroup C γ t.label.ord_le)]
-    {P : Set (OccurrenceConstituent C γ t.label.ord_le) →o
-      Set (OccurrenceConstituent C γ t.label.ord_le) →o Prop}
-    (hP : ∀ (v : Multiset (TermGroup C γ t.label.ord_le) × ℕ) (W : TermGroup C γ t.label.ord_le),
-      (∃ q ∈ v.1, F.Incompatible q W) → P {.inr v} {.inl W})
+    {P : OccurrenceMerging C γ t.label.ord_le}
+    (hP : F.TiesOccurrences P)
     {𝔉 : Finset (Finset (OccurrenceConstituent C γ t.label.ord_le))}
     (h𝔉 : Finset.IsMergeFamily P 𝔉) :
     F.IsOccurrenceValid (𝔉.sup id) ↔ ∀ A ∈ 𝔉, F.IsOccurrenceValid A := by
@@ -301,16 +267,14 @@ theorem isOccurrenceValid_sup_iff [DecidableEq (TermGroup C γ t.label.ord_le)]
   · intro h v hv
     obtain ⟨A, hA, hvA⟩ := Finset.mem_sup.1 (Finset.mem_toRight.1 hv)
     obtain ⟨hn, hΓ⟩ := h A hA v (Finset.mem_toRight.2 hvA)
-    exact ⟨hn, F.oldClusters_mono (Finset.toLeft_subset_toLeft (hsub hA)) hΓ⟩
+    exact ⟨hn, F.monotone_oldClusters (Finset.toLeft_subset_toLeft (hsub hA)) hΓ⟩
 
 variable {F} in
 /-- **The occurrence factor of a union of groups is the product of the factors of the groups**:
 under the hypothesis of `isOccurrenceValid_sup_iff`, for a merge family. -/
 theorem groupOccurrenceFactor_sup [DecidableEq (TermGroup C γ t.label.ord_le)]
-    {P : Set (OccurrenceConstituent C γ t.label.ord_le) →o
-      Set (OccurrenceConstituent C γ t.label.ord_le) →o Prop}
-    (hP : ∀ (v : Multiset (TermGroup C γ t.label.ord_le) × ℕ) (W : TermGroup C γ t.label.ord_le),
-      (∃ q ∈ v.1, F.Incompatible q W) → P {.inr v} {.inl W})
+    {P : OccurrenceMerging C γ t.label.ord_le}
+    (hP : F.TiesOccurrences P)
     {𝔉 : Finset (Finset (OccurrenceConstituent C γ t.label.ord_le))}
     (h𝔉 : Finset.IsMergeFamily P 𝔉) :
     F.groupOccurrenceFactor (𝔉.sup id) = ∏ A ∈ 𝔉, F.groupOccurrenceFactor A := by
@@ -333,10 +297,8 @@ members (`groupOccurrenceFactor`), and `𝔅(𝔉)` the members of all the group
 needed: the two sums are rearrangements of each other. -/
 theorem tsum_sigma_occurrenceFactor_mul_eq_tsum_isCompatibleMergeFamily
     [DecidableEq (TermGroup C γ t.label.ord_le)]
-    (P : Set (OccurrenceConstituent C γ t.label.ord_le) →o
-      Set (OccurrenceConstituent C γ t.label.ord_le) →o Prop)
-    (hP : ∀ (v : Multiset (TermGroup C γ t.label.ord_le) × ℕ) (W : TermGroup C γ t.label.ord_le),
-      (∃ q ∈ v.1, F.Incompatible q W) → P {.inr v} {.inl W})
+    (P : OccurrenceMerging C γ t.label.ord_le)
+    (hP : F.TiesOccurrences P)
     {R : TermGroup C γ t.label.ord_le → TermGroup C γ t.label.ord_le → Prop}
     {g : Finset (TermGroup C γ t.label.ord_le) → ℂ}
     (hg : ∀ 𝔅 : Finset _, ¬(𝔅 : Set _).Pairwise R → g 𝔅 = 0) :
@@ -390,10 +352,8 @@ over the pairs `(𝔅, V)` of `|Π_{(Γ, n) ∈ V} (-φ_k(Γ))ⁿ / n! · g(𝔅
 `Π_{𝒢 ∈ 𝔉} f(𝒢) · g(𝔅(𝔉))` (`tsum_sigma_occurrenceFactor_mul_eq_tsum_isCompatibleMergeFamily`). -/
 theorem tsum_interaction_mul_eq_tsum_isCompatibleMergeFamily
     [DecidableEq (TermGroup C γ t.label.ord_le)]
-    (P : Set (OccurrenceConstituent C γ t.label.ord_le) →o
-      Set (OccurrenceConstituent C γ t.label.ord_le) →o Prop)
-    (hP : ∀ (v : Multiset (TermGroup C γ t.label.ord_le) × ℕ) (W : TermGroup C γ t.label.ord_le),
-      (∃ q ∈ v.1, F.Incompatible q W) → P {.inr v} {.inl W})
+    (P : OccurrenceMerging C γ t.label.ord_le)
+    (hP : F.TiesOccurrences P)
     {R : TermGroup C γ t.label.ord_le → TermGroup C γ t.label.ord_le → Prop}
     {g : Finset (TermGroup C γ t.label.ord_le) → ℂ}
     (hg : ∀ 𝔅 : Finset _, ¬(𝔅 : Set _).Pairwise R → g 𝔅 = 0)
@@ -430,10 +390,8 @@ occurrence vertices when the sum over the pairs `(𝔅, V)` converges absolutely
 (`DressedLoopForm.tsum_interaction_mul_eq_tsum_isCompatibleMergeFamily`). -/
 theorem tsum_interaction_mul_eq_tsum_isCompatibleMergeFamily (hF : F.IsDressed π c b a hG)
     [DecidableEq (TermGroup C γ t.label.ord_le)]
-    (P : Set (OccurrenceConstituent C γ t.label.ord_le) →o
-      Set (OccurrenceConstituent C γ t.label.ord_le) →o Prop)
-    (hP : ∀ (v : Multiset (TermGroup C γ t.label.ord_le) × ℕ) (W : TermGroup C γ t.label.ord_le),
-      (∃ q ∈ v.1, F.Incompatible q W) → P {.inr v} {.inl W})
+    (P : OccurrenceMerging C γ t.label.ord_le)
+    (hP : F.TiesOccurrences P)
     {R : TermGroup C γ t.label.ord_le → TermGroup C γ t.label.ord_le → Prop}
     {g : Finset (TermGroup C γ t.label.ord_le) → ℂ}
     (hg : ∀ 𝔅 : Finset _, ¬(𝔅 : Set _).Pairwise R → g 𝔅 = 0)

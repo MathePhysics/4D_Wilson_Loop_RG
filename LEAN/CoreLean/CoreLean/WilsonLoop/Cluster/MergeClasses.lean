@@ -18,10 +18,11 @@ This is the statement of [WL] after `def:groups-of-step` that an old occurrence 
 group of the step `k + 1`: "any two groups of an old occurrence are joined by a chain of groups of
 the occurrence in which consecutive ones are incompatible, the incompatibility graph of a cluster
 being connected, so that (v) ties them".  The copies of one cluster in a sequence of old
-occurrences (`eq:old-occurrences`) then lie in one group as well, since the copies of one group of
-the step `k` are tied (`HardCoreGas.IsCluster.mergeSetoid_of_copies`): the sequences of old
-occurrences are recorded group by group, and a cluster with its multiplicity, an occurrence vertex
-of [WL] `sec:count`, goes whole to one group.
+occurrences (`eq:old-occurrences`) then lie in one group as well, since (v) also ties each copy to
+the member of the family with which one of its groups is incompatible, the member which makes the
+cluster old (`HardCoreGas.IsCluster.mergeSetoid_of_copies`): the sequences of old occurrences are
+recorded group by group, and a cluster with its multiplicity, an occurrence vertex of [WL]
+`sec:count`, goes whole to one group.
 
 ## Main statements
 
@@ -30,7 +31,7 @@ of [WL] `sec:count`, goes whole to one group.
 * `HardCoreGas.IsCluster.mergeSetoid`: the polymers of a cluster, placed in a finite set `s` by a
   map `ι`, lie in one merge class of `s` when `P` ties their incompatible pairs.
 * `HardCoreGas.IsCluster.mergeSetoid_of_copies`: the same for several copies `ι i` of the cluster,
-  when `P` also ties the copies of each polymer.
+  when `P` also ties each copy to one element of `s` (a member of the family).
 
 ## References
 
@@ -78,19 +79,22 @@ theorem IsCluster.mergeSetoid (h : G.IsCluster Γ) (ι : Q → α) (hs : ∀ q �
 /-- **The copies of a cluster lie in one merge class** ([WL] `eq:old-occurrences`,
 `def:groups-of-step`, `prop:regrouping`: "the sequences of old occurrences being recorded group by
 group"): for copies `ι i` of the cluster, `i ∈ J`, in `s`, if `P` ties the images of any two
-incompatible polymers of one copy (`def:groups-of-step`(v)) and the images of one polymer in any
-two copies (in [WL] by the arc-set rule: the copies of a group of the step `k` have the same
-nonempty intervals), the images of all polymers of all copies are related by the least relation
-closed under `P` on `s`. -/
+incompatible polymers of one copy, and ties the image of a polymer `q₀` of each copy to an element
+`w ∈ s` (both by `def:groups-of-step`(v): `w` is a member of the family with which `q₀` is
+incompatible, which makes the cluster old), the images of all polymers of all copies are related by
+the least relation closed under `P` on `s`. -/
 theorem IsCluster.mergeSetoid_of_copies {ι' : Type*} (h : G.IsCluster Γ) (ι : ι' → Q → α)
     {J : Set ι'} (hs : ∀ i ∈ J, ∀ q ∈ Γ, ι i q ∈ s)
-    (hP : ∀ i ∈ J, ∀ q ∈ Γ, ∀ q' ∈ Γ, G.Incompatible q q' → P {ι i q} {ι i q'})
-    (hcopy : ∀ i ∈ J, ∀ i' ∈ J, ∀ q ∈ Γ, P {ι i q} {ι i' q}) {i i' : ι'} (hi : i ∈ J)
-    (hi' : i' ∈ J) {q q' : Q} (hq : q ∈ Γ) (hq' : q' ∈ Γ) : s.mergeSetoid P (ι i q) (ι i' q') :=
-  (s.mergeSetoid P).trans'
-    (Finset.mergeSetoid_of_apply_singleton (hs i hi q hq) (hs i' hi' q hq)
-      (hcopy i hi i' hi' q hq))
-    (h.mergeSetoid (ι i') (hs i' hi') (hP i' hi') hq hq')
+    (hP : ∀ i ∈ J, ∀ q ∈ Γ, ∀ q' ∈ Γ, G.Incompatible q q' → P {ι i q} {ι i q'}) {w : α}
+    (hw : w ∈ s) {q₀ : Q} (hq₀ : q₀ ∈ Γ) (hmem : ∀ i ∈ J, P {ι i q₀} {w}) {i i' : ι'}
+    (hi : i ∈ J) (hi' : i' ∈ J) {q q' : Q} (hq : q ∈ Γ) (hq' : q' ∈ Γ) :
+    s.mergeSetoid P (ι i q) (ι i' q') :=
+  have htie {j : ι'} (hj : j ∈ J) : s.mergeSetoid P (ι j q₀) w :=
+    Finset.mergeSetoid_of_apply_singleton (hs j hj q₀ hq₀) hw (hmem j hj)
+  (s.mergeSetoid P).trans' (h.mergeSetoid (ι i) (hs i hi) (hP i hi) hq hq₀) <|
+    (s.mergeSetoid P).trans' (htie hi) <|
+      (s.mergeSetoid P).trans' ((s.mergeSetoid P).symm' (htie hi'))
+        (h.mergeSetoid (ι i') (hs i' hi') (hP i' hi') hq₀ hq')
 
 end HardCoreGas
 
