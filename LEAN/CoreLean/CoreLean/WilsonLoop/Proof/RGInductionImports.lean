@@ -262,6 +262,7 @@ public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 public import CoreLean.WilsonLoop.Core.StepNumbersBound
 public import CoreLean.WilsonLoop.Core.StepZetaComponents
 public import CoreLean.WilsonLoop.Core.SupportBackgroundField
+public import CoreLean.WilsonLoop.Core.SurfaceForms
 public import CoreLean.WilsonLoop.Core.TermDataRegular
 public import CoreLean.WilsonLoop.Core.ThirdConstraintClose
 public import CoreLean.WilsonLoop.Core.ThirdLinkBase

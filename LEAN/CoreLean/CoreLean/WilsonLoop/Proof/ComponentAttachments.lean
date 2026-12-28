@@ -660,6 +660,9 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.decaysFrom_cubeForce_cutSourceNbhd
   have _ := @SecondEntryForms.IsFormOf.cutoff
   have _ := @SecondEntryForms.IsOfUnitSizeOn.cutoff
+  -- The first part of 𝔧' near the surface.
+  have _ := @IsSurfaceMove.isFormOf_ofSurfaceMove
+  have _ := @IsSurfaceMove.isOfSizeOn
   trivial
 
 end CoreLean.WilsonLoop
