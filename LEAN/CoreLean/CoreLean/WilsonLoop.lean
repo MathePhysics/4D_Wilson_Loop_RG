@@ -1752,6 +1752,7 @@ public import CoreLean.WilsonLoop.Core.PlaquetteSites
 public import CoreLean.WilsonLoop.Core.PlaquetteSummation
 public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
 public import CoreLean.WilsonLoop.Core.PointCutoff
+public import CoreLean.WilsonLoop.Core.PointTwist
 public import CoreLean.WilsonLoop.Core.PointwiseVertices
 public import CoreLean.WilsonLoop.Core.Polarisation
 public import CoreLean.WilsonLoop.Core.PolarisationComp
