@@ -489,14 +489,16 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] [ConnectedSp
   -- gas these sums are `Q_n(𝔅)` (`eq:old-occurrences`, `hasSum_oldData`), and for the vacuum gas
   -- `Π_M e^{-Ψ(M)} Q(𝔐) / (Π_M e^{-Ψ_∘(M)} Q_∘(𝔐))` and `Q_∘(𝔐)` (`hasSum_linkData`,
   -- `hasSum_vacuumData`); with `h = Π_M e^{-Ψ_∘(M)} w`, the sum over the bases is
-  -- `Σ Q_n(𝔅) Π_M e^{-Ψ(M)} Q_{n+1}(𝔐) w(𝔅, 𝔜, 𝔐)`.  Still to do: the word `w(𝔅, 𝔜, 𝔐)` of
-  -- `lem:word-expansion` and `prop:marked-polymers`, so that this sum is `⟨F⟩`.
+  -- `Σ Q_n(𝔅) Π_M e^{-Ψ(M)} Q_{n+1}(𝔐) w(𝔅, 𝔜, 𝔐)` (`hasSum_preGrouping_of_summable_norm`, for
+  -- any word `w` of the bases).  Still to do: the word `w(𝔅, 𝔜, 𝔐)` of `lem:word-expansion` and
+  -- `prop:marked-polymers`, so that this sum is `⟨F⟩`.
   have _ := @PreGroupingTerm.isValid_iff.{0}
   have _ := @PreGroupingTerm.dataEquiv.{0}
   have _ := @PreGroupingTerm.hasSum_base_of_summable_norm.{0, 0}
   have _ := @CubeGrid.IsVacuumBounded.hasSum_linkData
   have _ := @CubeGrid.IsVacuumBounded.hasSum_vacuumData
   have _ := @DressedLoopForm.IsDressed.hasSum_oldData.{0}
+  have _ := @DressedLoopForm.IsDressed.hasSum_preGrouping_of_summable_norm.{0}
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
   -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step
   -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite.

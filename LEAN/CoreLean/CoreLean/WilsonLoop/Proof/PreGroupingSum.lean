@@ -20,7 +20,11 @@ numerical factors times a contribution of the base converges absolutely, it is t
 bases of the contribution times the sums of the three expansions
 (`PreGroupingTerm.hasSum_base_of_summable_norm`).  With the expansions of `eq:old-occurrences`,
 `eq:link-expansion` and `eq:vacuum-occurrences` these sums are `Q_k(𝔅)`,
-`Π_M e^{-Ψ(M)} Q_{k+1}(𝔐) / (Π_M e^{-Ψ_∘(M)} Q_∘(𝔐))` and `Q_∘(𝔐)`.
+`Π_M e^{-Ψ(M)} Q_{k+1}(𝔐) / (Π_M e^{-Ψ_∘(M)} Q_∘(𝔐))` and `Q_∘(𝔐)`, so that with the contribution
+`Π_M e^{-Ψ_∘(M)} w(b)` of a base the sum over the bases is that of `eq:pre-grouping`,
+`Σ_b Q_k(𝔅) Π_M e^{-Ψ(M)} Q_{k+1}(𝔐) w(b)`
+(`DressedLoopForm.IsDressed.hasSum_preGrouping_of_summable_norm`).  The word `w(𝔅, 𝔜, 𝔐)` itself
+and the identification of this sum with `⟨F⟩` are not here.
 
 ## Main definitions
 
@@ -44,6 +48,9 @@ bases of the contribution times the sums of the three expansions
   vacuum polymers.
 * `DressedLoopForm.IsDressed.hasSum_oldData`: the old occurrences of the reference gas
   (`eq:old-occurrences`) over the valid data, the hypothesis `hold` with `IsOld` its clusters.
+* `DressedLoopForm.IsDressed.hasSum_preGrouping_of_summable_norm`: **`eq:pre-grouping` with the
+  expansions inserted**: the sum over the terms is the sum over the bases of
+  `Q_k(𝔅) Π_{M ∈ 𝔐} e^{-Ψ(M)} Q_{k+1}(𝔐) w(b)`, for any word `w` of the bases.
 
 ## References
 
@@ -474,6 +481,61 @@ theorem hasSum_oldData (h : F.IsDressed π c b a hG) (𝔅 : Finset (TermGroup C
         ∏ o ∈ V.1, (-F.clusterNumber o.1) ^ o.2 / o.2.factorial)
       (F.interaction 𝔅) :=
   h.hasSum_interaction_occurrenceVertices 𝔅
+
+open _root_.CoreLean.PolymerGrid PreGroupingTerm in
+/-- **[WL] `eq:pre-grouping` with the expansions inserted, as a sum over the bases**: on a term of
+the class at the step `k`, for vacuum-bounded activities `H` (at the configuration) and `H₀` (at the
+reference data) of the vacuum polymers `P` of the step `k + 1` (rates `κ, κ₀ ≥ κ_vac`), any
+relation `R` of compatibility of the members and any contribution `w` of the bases, if the sum over
+the valid terms `t` of their numerical factors (`TermConstituent.termFactor` with the factors
+`u_λ` of `eq:link-factor`, `v_𝒞` of `eq:vacuum-occurrences` and `φ_k` of `eq:old-occurrences`)
+times `Π_{M ∈ 𝔐} e^{-Ψ_∘(M)} w(base t)` converges absolutely (the hypothesis of
+`prop:regrouping`), then the sum over the bases `b = (𝔅, 𝔜, 𝔐)` of
+`Q_k(𝔅) Π_{M ∈ 𝔐} e^{-Ψ(M)} Q_{k+1}(𝔐) w(b)` converges to the sum over the terms.
+
+For `w(b)` the word of `b` with the marked activities `H̃(M)` in the places of the tensors
+`Ĥ(M) = e^{-Ψ(M)} H̃(M)` of `prop:marked-polymers`, the summand is that of `eq:pre-grouping`,
+`Q_k(𝔅) Q_{k+1}(𝔐) w(𝔅, 𝔜, 𝔐)`, the word being multilinear in the tensors of the marked
+polymers; and the contribution of a term is `w(base t)` with the tensors `e^{-Ψ_∘(M)} H̃(M)` of the
+insertions `Y_𝒢` of `def:groups-of-step`, times its numerical factors.  This is
+`PreGroupingTerm.hasSum_base_of_summable_norm` with the expansions `eq:old-occurrences`
+(`hasSum_oldData`), `eq:link-expansion` (`CubeGrid.IsVacuumBounded.hasSum_linkData`) and
+`eq:vacuum-occurrences` at the reference data (`CubeGrid.IsVacuumBounded.hasSum_vacuumData`). -/
+theorem hasSum_preGrouping_of_summable_norm (h : F.IsDressed π c b a hG) {hk' : k + 1 ≤ C.k}
+    {P : Finset (Finset (C.pi (k + 1) hk').Idx)} {H H₀ : P → ℂ} {κ κ₀ : ℝ}
+    (hH : (C.pi (k + 1) hk').IsVacuumBounded κ H) (hH₀ : (C.pi (k + 1) hk').IsVacuumBounded κ₀ H₀)
+    (hP : ∀ Z ∈ P, Cubes.IsConn Z) (hκ : kappaVac ≤ κ) (hκ₀ : kappaVac ≤ κ₀)
+    (R : TermGroup C γ t.label.ord_le → TermGroup C γ t.label.ord_le → Prop)
+    (w : PreGroupingTerm γ t.label.ord_le hk' → ℂ)
+    (hs : Summable fun t' : {t' : PreGroupingTerm γ t.label.ord_le hk' //
+        t'.IsValid F.Incompatible R F.IsReferenceCluster (Cubes.IsCluster P)} ↦
+      ‖TermConstituent.termFactor (linkFactor (Cubes.clusterWeight P H) (Cubes.clusterWeight P H₀))
+          (vacuumOccurrenceFactor (Cubes.clusterWeight P H₀)) F.clusterNumber
+          t'.1.toConstituents *
+        ((∏ M ∈ t'.1.polymers, Complex.exp (-Psi P H₀ M)) * w t'.1.base)‖) :
+    HasSum (fun b : Base F.Incompatible R F.IsReferenceCluster (Cubes.IsCluster P) ↦
+        F.interaction b.1.members *
+          ((∏ M ∈ b.1.polymers, Complex.exp (-Psi P H M)) * Qm P H b.1.polymers) * w b.1)
+      (∑' t' : {t' : PreGroupingTerm γ t.label.ord_le hk' //
+          t'.IsValid F.Incompatible R F.IsReferenceCluster (Cubes.IsCluster P)},
+        TermConstituent.termFactor (linkFactor (Cubes.clusterWeight P H) (Cubes.clusterWeight P H₀))
+            (vacuumOccurrenceFactor (Cubes.clusterWeight P H₀)) F.clusterNumber
+            t'.1.toConstituents *
+          ((∏ M ∈ t'.1.polymers, Complex.exp (-Psi P H₀ M)) * w t'.1.base)) := by
+  have hb := hasSum_base_of_summable_norm
+    (linkFactor (Cubes.clusterWeight P H) (Cubes.clusterWeight P H₀))
+    (vacuumOccurrenceFactor (Cubes.clusterWeight P H₀)) F.clusterNumber
+    (fun p ↦ (∏ M ∈ p.polymers, Complex.exp (-Psi P H₀ M)) * w p)
+    (fun b ↦ h.hasSum_oldData b.1.members)
+    (fun b ↦ hH.hasSum_linkData hP hκ hH₀ hκ₀ b.1.polymers)
+    (fun b ↦ hH₀.hasSum_vacuumData hP hκ₀ b.1.polymers) hs
+  convert hb using 1
+  · funext b
+    have hA : ∏ M ∈ b.1.polymers, Complex.exp (-Psi P H₀ M) ≠ 0 :=
+      prod_ne_zero_iff.2 fun _ _ ↦ Complex.exp_ne_zero _
+    have hQ : Qm P H₀ b.1.polymers ≠ 0 := Complex.exp_ne_zero _
+    field_simp
+  · rfl
 
 end DressedLoopForm.IsDressed
 
