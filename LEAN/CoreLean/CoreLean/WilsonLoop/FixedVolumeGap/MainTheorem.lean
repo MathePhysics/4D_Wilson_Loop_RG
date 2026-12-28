@@ -268,10 +268,10 @@ applies: closing two half-periods, the square of the norm is the probability und
 that the flux labels of the slices `0` and `R/2` differ
 (`hilbertSchmidtNormSq_commutator_projection_halfPeriodTransfer`); they agree on the sparse event
 (`FluxLabelling.apply_slice_eq_of_isSparse`, [FV] `lem:correction`), whose probability tends to
-one (`exists_tendsto_torusGibbs_not_isSparse`, [FV] `lem:sparse`). -/
+one (`exists_tendsto_torusGibbs_not_isSparse`, [FV] `lem:sparse`).  Unlike its siblings, it
+needs neither `2 ≤ Λ_*` nor `L` odd. -/
 theorem wlConstructionsAdmit_magneticCommutatorsVanish
-    (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L] (_hΛ : 2 ≤ Λstar) (_hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L) :
+    (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L] (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
     WLConstructionsAdmit G L (fun rg ↦ BoundAndLimit rg Λstar)
       RGConstruction.MagneticCommutatorsVanish := by
@@ -321,6 +321,9 @@ theorem wlConstructionsAdmit_magneticSectors
     fun mT β hβ K ↦ haveI := hsimple.infinite
       exists_isOrderedEigenvectors_halfPeriodTransfer G L mT β (hβ K)
   have _ := @exists_strictMono_tendsto_projection
+  -- the limiting answer does not depend on the choices of the flux cocycles: on the sparse event
+  -- the flux class is unique (fv:264, fv:276, [FV] `lem:correction`)
+  have _ := @GaugeGroup.UniversalCover.fluxClasses_subsingleton_of_isSparse
   sorry
 
 /-- **Theorem 1.5 of [WL] and the mass gap at fixed spatial volume of [FV]** (`thm:main`, with its
@@ -352,7 +355,7 @@ theorem boundAndLimit_fixedVolumeGap
     wlConstructionsAdmit_singularValuesConvergeL1 hsimple Λstar L hΛ hOdd hL,
     wlConstructionsAdmit_limitSingularValues_pos hsimple Λstar L hΛ hOdd hL,
     wlConstructionsAdmit_limitSingularValues_one_lt hsimple Λstar L hΛ hOdd hL,
-    wlConstructionsAdmit_magneticCommutatorsVanish hsimple Λstar L hΛ hOdd hL,
+    wlConstructionsAdmit_magneticCommutatorsVanish hsimple Λstar L hL,
     wlConstructionsAdmit_magneticSectors hsimple Λstar L hΛ hOdd hL]
     with P ⟨CW, hCW, hwin⟩ ⟨T, hW⟩ h₁ h₂ h₃ h₄ hc h₅
   have hT := h₅ T CW _

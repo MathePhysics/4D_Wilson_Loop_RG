@@ -3096,6 +3096,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Linkings
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 public import CoreLean.WilsonLoop.ForMathlib.Data.Fin.Tuple.NeZero
+public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.CardTwo
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.GlueOn
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Image
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold

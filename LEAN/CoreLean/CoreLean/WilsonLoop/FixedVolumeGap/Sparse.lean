@@ -136,7 +136,13 @@ of side `L`, all with the same placement under the reflections.  The fully refle
 at most `e^{-δ β V}` in unnormalised mass (`V` cells), the empty integral is at least
 `exp (-C L⁴ V (1 + log β))` (restrict all bonds to balls of radius `β^{-1/2}` about `1`), and the
 mixed chessboard inequality of [I] (l. 1532) gives the bound.  Needs [I] (reflection positivity
-and the chessboard estimate on the periodic lattice). -/
+and the chessboard estimate on the periodic lattice).
+
+Since `2 j L = 2 (j L) · 1`, the case `L = 1` (every lattice with even sides) implies all the
+others, and the parameter `L` only records [FV]'s cells.  That case is not covered by [FV]'s
+placement of the residue in the interior of the cells, which needs cells of at least two sites:
+for cells of one site the reflections are through planes of sites, under which the Wilson action
+is also reflection positive ([WL] `lem:lattice-reflection-positivity`). -/
 theorem exists_torusGibbs_forall_isMarked_le {δ : ℝ} (hδ : 0 < δ) (L : ℕ) [NeZero L] :
     ∃ c > 0, ∃ β₀ : ℝ, ∀ β, β₀ ≤ β → ∀ (n : Fin d → ℕ) [∀ μ, NeZero (n μ)],
       (∀ μ, ∃ j, n μ = 2 * j * L) → ∀ P : Finset (Fin d × Fin d × TorusSite n),

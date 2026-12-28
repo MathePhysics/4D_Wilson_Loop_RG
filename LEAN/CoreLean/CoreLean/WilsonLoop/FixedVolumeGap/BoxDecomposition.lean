@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.FixedVolumeGap.Cluster
 public import CoreLean.WilsonLoop.FixedVolumeGap.Poincare
+public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.CardTwo
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbsBound
 
 /-!
@@ -27,6 +28,8 @@ one cluster is again a cocycle (`TorusCochain.IsCocycle.restrict`).  It lives in
   `1` of the base point of the cell.
 * `CoreLean.WilsonLoop.TorusCochain.IsCocycle.isBoxCocycleSum_of_support_near`: a cocycle
   supported near a sparse set of sites is a sum of box cocycles.
+* `CoreLean.WilsonLoop.TorusCochain.IsCocycle.isBoxCocycleSum_sub_of_eq`: two `2`-cocycles which
+  agree on the plaquettes far from a sparse set of sites differ by a sum of box cocycles.
 -/
 
 @[expose] public section
@@ -147,6 +150,23 @@ theorem IsCocycle.isBoxCocycleSum_of_support_near {k : ℕ} {w : TorusCochain A 
     calc w S = w₀ S := funext fun x ↦ (restrict_apply_of_pos hS).symm
       _ = (∑ b, TorusCochain.restrict (P b) w₀) S := by rw [hsum]
       _ = ∑ b, TorusCochain.restrict (P b) w₀ S := Finset.sum_apply _ _ _
+
+/-- **Two `2`-cocycles which agree far from a sparse set of sites differ by a sum of box
+cocycles** ([FV] §4, `lem:correction`, fv:248, fv:257: "the difference of two corrections is
+closed and supported near marks"): if `w` and `w'` agree on the plaquettes `p_{μν}(x)`, `μ < ν`,
+whose base point `x` is farther than `E` from every site of the finite set `M`, no box of radius
+`R` contains `K` sites of `M`, `(K - 1)(2E + 2) ≤ R`, and the sides exceed `2r + 2`,
+`r = (K - 2)(2E + 2) + E`, then `w - w'` is a sum of box cocycles
+(`IsCocycle.isBoxCocycleSum_of_support_near`). -/
+theorem IsCocycle.isBoxCocycleSum_sub_of_eq {w w' : TorusCochain A n} (hw : IsCocycle 2 w)
+    (hw' : IsCocycle 2 w') {M : Finset (TorusSite n)} {E K R : ℕ}
+    (heq : ∀ μ ν x, μ < ν → (∀ y ∈ M, ¬ TorusSite.IsWithin E x y) → w {μ, ν} x = w' {μ, ν} x)
+    (hM : ∀ y, #{x ∈ M | TorusSite.IsWithin R x y} < K) (hR : (K - 1) * (2 * E + 2) ≤ R)
+    (hn : ∀ i, 2 * ((K - 2) * (2 * E + 2) + E) + 2 < n i) : IsBoxCocycleSum 2 (w - w') := by
+  refine (hw.sub hw').isBoxCocycleSum_of_support_near (fun S x hS hne ↦ ?_) hM hR hn
+  obtain ⟨μ, ν, hμν, rfl⟩ := card_eq_two_iff_exists_lt.1 hS
+  by_contra hfar
+  exact hne (sub_eq_zero.2 (heq μ ν x hμν fun y hy hxy ↦ hfar ⟨y, hy, hxy⟩))
 
 end TorusCochain
 

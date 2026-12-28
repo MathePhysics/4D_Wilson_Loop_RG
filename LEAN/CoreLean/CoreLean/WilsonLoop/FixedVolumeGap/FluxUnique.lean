@@ -153,7 +153,7 @@ sparse event the marked sites fall into clusters of fewer than `k` sites at the 
 `s` has components of size at most `k` when `(k + 1) s < R`", fv:248, with [FV]'s box radius `D`
 written `R` here); the neighbourhoods of distinct clusters are more than `2` apart, so that the
 restriction of `w - w'` to each is a cocycle, supported in a box of side `2r + 1`,
-`r = (k - 2) s + D` (`TorusCochain.IsCocycle.isBoxCocycleSum_of_support_near`).  The radius is
+`r = (k - 2) s + D` (`TorusCochain.IsCocycle.isBoxCocycleSum_sub_of_eq`).  The radius is
 `R = max ((k - 1) s) (2r + 2)`. -/
 theorem isBoxCocycleSum_sub_of_isSparse :
     ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ, 0 < δ → δ ≤ δ₀ → ∀ D k : ℕ, ∃ R : ℕ,
@@ -165,18 +165,11 @@ theorem isBoxCocycleSum_sub_of_isSparse :
   refine ⟨δ₀, hδ₀, fun δ _ hδ D k ↦ ?_⟩
   refine ⟨max ((k - 1) * (2 * D + 2)) (2 * ((k - 2) * (2 * D + 2) + D) + 2),
     fun n _ hn U hU Ũ _ w w' hw hw' ↦ ?_⟩
-  refine (hw.1.sub hw'.1).isBoxCocycleSum_of_support_near (M := U.markSites δ) ?_
+  refine hw.1.isBoxCocycleSum_sub_of_eq hw'.1 (M := U.markSites δ)
+    (fun μ ν x hμν hfar ↦ heq δ hδ D U Ũ w w' hw hw' μ ν x hμν fun hnear ↦ ?_)
     hU.card_filter_markSites_lt (le_max_left _ _) fun i ↦ (le_max_right _ _).trans_lt (hn i)
-  -- the difference lives near the marks
-  intro S x hS hx
-  obtain ⟨μ, ν, hμν, rfl⟩ : ∃ μ ν, μ < ν ∧ S = {μ, ν} := by
-    obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.1 hS
-    rcases hab.lt_or_gt with h | h
-    · exact ⟨a, b, h, rfl⟩
-    · exact ⟨b, a, h, Finset.pair_comm a b⟩
-  by_contra hfar
-  exact hx (sub_eq_zero.2 (heq δ hδ D U Ũ w w' hw hw' μ ν x hμν
-    fun hnear ↦ hfar (TorusField.isNearMark_iff.1 hnear)))
+  obtain ⟨y, hy, hxy⟩ := TorusField.isNearMark_iff.1 hnear
+  exact hfar y hy hxy
 
 /-- **The flux class is unique on the sparse event** ([FV] §4, fv:264, fv:276: "the periods
 agree for all choices on the common sparse event"), in dimension `d ≥ 3`: for small thresholds

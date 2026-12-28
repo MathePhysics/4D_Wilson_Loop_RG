@@ -227,14 +227,6 @@ open WilsonLoop
 
 variable {N : ℕ} {G : GaugeGroup N} (c : G.UniversalCover) {d : ℕ}
 
-/-- The cells of dimension two are the plaquettes `{μ, ν}`, `μ < ν`. -/
-private theorem exists_lt_of_card_eq_two {S : Finset (Fin d)} (hS : S.card = 2) :
-    ∃ μ ν, μ < ν ∧ S = {μ, ν} := by
-  obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.1 hS
-  rcases hab.lt_or_gt with h | h
-  · exact ⟨a, b, h, rfl⟩
-  · exact ⟨b, a, h, Finset.pair_comm a b⟩
-
 /-- **On the sparse event the flux class of a slice is the spatial class of the field** ([FV] §4,
 fv:264: "Parallel two-tori are homologous. By `lem:correction` the spatial label on every slice
 therefore agrees with `m` on accepted fields"), in spatial dimension `d ≥ 3`: for small
@@ -248,8 +240,8 @@ The slice `w(t)` of `w` is a cocycle with the spatial periods of `w` (`periods_s
 with a flux cocycle `w'` of `U(t)` (for the slice of the same lift) on the spatial plaquettes
 farther than `max D D'` from the marks of `U` whose times are within `max D D'` of `t`
 (`exists_eq_of_mem_sheet`); these marks, projected to the slice, are sparse, so that
-`w(t) - w'` is a sum of box cocycles (`IsCocycle.isBoxCocycleSum_of_support_near`), which does not
-change the periods. -/
+`w(t) - w'` is a sum of box cocycles (`IsCocycle.isBoxCocycleSum_sub_of_eq`, as for two flux
+cocycles of one field in `isBoxCocycleSum_sub_of_isSparse`), which does not change the periods. -/
 theorem fluxClasses_slice_subset_of_isSparse (hd : 2 < d) :
     ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ ≤ δ₀, ∀ D D' k : ℕ, ∃ R : ℕ,
       ∀ (n₀ : ℕ) (m : Fin d → ℕ) [NeZero n₀] [∀ i, NeZero (m i)], (∀ i, R < m i) →
@@ -273,22 +265,19 @@ theorem fluxClasses_slice_subset_of_isSparse (hd : 2 < d) :
       TorusSite.tail z ∈ M :=
     mem_image_of_mem _ (mem_filter.2 ⟨hz, ht⟩)
   -- `w(t)` and `w'` agree away from these marks
-  have hsupp (S : Finset (Fin d)) (x : TorusSite m) (hS : S.card = 2)
-      (hne : (w.slice t - w') S x ≠ 0) : ∃ y ∈ M, TorusSite.IsWithin E x y := by
-    obtain ⟨μ, ν, hμν, rfl⟩ := exists_lt_of_card_eq_two hS
-    by_contra hfar
-    refine hne (sub_eq_zero.2 ?_)
+  have heqfar (μ ν : Fin d) (x : TorusSite m) (hμν : μ < ν)
+      (hfar : ∀ y ∈ M, ¬ TorusSite.IsWithin E x y) : w.slice t {μ, ν} x = w' {μ, ν} x := by
     have h₄ : ¬ U.IsNearMark δ D (TorusSite.cons t x) := fun ⟨μ', ν', z, hμ'ν', hz, hxz⟩ ↦ by
       rw [← TorusSite.cons_self_tail z, TorusSite.isWithin_cons_iff] at hxz
       have hz' : z ∈ U.markSites δ := TorusField.mem_markSites.2 ⟨μ', ν', hμ'ν', hz⟩
-      refine hfar ⟨_, hmem hz' ?_, hxz.2.mono (le_max_left _ _)⟩
+      refine hfar _ (hmem hz' ?_) (hxz.2.mono (le_max_left _ _))
       rw [← neg_sub, ZMod.natAbs_valMinAbs_neg]
       exact hxz.1.trans (le_max_left _ _)
     have h₃ : ¬ (U.slice t).IsNearMark δ D' x := fun ⟨μ', ν', y, hμ'ν', hy, hxy⟩ ↦ by
       rw [TorusField.isMarked_slice] at hy
       have hz' : TorusSite.cons t y ∈ U.markSites δ :=
         TorusField.mem_markSites.2 ⟨_, _, Fin.succ_lt_succ_iff.2 hμ'ν', hy⟩
-      refine hfar ⟨y, hmem hz' (by simp), hxy.mono (le_max_right _ _)⟩
+      exact hfar y (hmem hz' (by simp)) (hxy.mono (le_max_right _ _))
     have hsucc : μ.succ < ν.succ := Fin.succ_lt_succ_iff.2 hμν
     have h₁ := hw.2 _ _ _ hsucc h₄
     have h₂ := hw'.2 _ _ _ hμν h₃
@@ -305,7 +294,7 @@ theorem fluxClasses_slice_subset_of_isSparse (hd : 2 < d) :
     rw [← TorusSite.cons_self_tail z, TorusSite.isWithin_cons_iff]
     exact ⟨ht.trans ((le_max_right _ _).trans (le_max_left _ _)),
       hxy.mono ((le_max_left _ _).trans (le_max_left _ _))⟩
-  have hbox := ((hw.1.slice t).sub hw'.1).isBoxCocycleSum_of_support_near hsupp hM le_rfl
+  have hbox := (hw.1.slice t).isBoxCocycleSum_sub_of_eq hw'.1 heqfar hM le_rfl
     fun i ↦ (le_max_right _ _).trans_lt (hm i)
   rw [Set.mem_singleton_iff, ← hbox.periods_eq hd]
   exact funext fun p ↦ TorusCochain.periods_slice hw.1 t p
@@ -329,7 +318,7 @@ theorem fluxClasses_nonempty_of_isSparse (hd : 3 < d) :
       ∀ U : TorusField G n, U.IsSparse δ R k → (c.fluxClasses δ D U).Nonempty := by
   sorry
 
-/-- **[FV] `lem:correction`, the face equation** (`eq:face`, fv:257–259: "This construction also
+/-- **[FV] `lem:correction`, the face equation** (`eq:face`, fv:251–255: "This construction also
 works on any one spatial slice"): on the sparse event of a field on the lattice with sides
 `(n₀, m)`, in spatial dimension `d ≥ 3`, every slice has a flux class: for small thresholds `δ`
 and every bound `k` there is a range `D₀` such that for every range `D ≥ D₀` there is a radius

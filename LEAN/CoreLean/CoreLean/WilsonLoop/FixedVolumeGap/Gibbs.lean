@@ -38,6 +38,8 @@ namespace WilsonLoop
 variable {N : ℕ} (G : GaugeGroup N) [CompactSpace G.carrier] {d : ℕ} (n : Fin d → ℕ)
   [∀ μ, NeZero (n μ)]
 
+/-- The Boltzmann weight `exp (-β ∑_p s(U(∂p)))` is integrable against `dU`: it is continuous on
+the compact space of fields. -/
 theorem integrable_exp_action (β : ℝ) :
     Integrable (fun U : TorusField G n ↦ Real.exp (-β * U.action)) (torusHaar G n) :=
   (Real.continuous_exp.comp (continuous_const.mul TorusField.continuous_action))
