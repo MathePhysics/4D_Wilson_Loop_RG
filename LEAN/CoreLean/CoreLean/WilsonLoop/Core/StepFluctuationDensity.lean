@@ -9,6 +9,8 @@ public import CoreLean.WilsonLoop.Core.CutoffIntegral
 
 ## Main statements
 
+* `IsWalkSupport.eq_univ_of_domain_eq_univ`: a support of a step whose Dirichlet domain is
+  the torus is the whole torus.
 * `FluctStep.integral_eq_gaussianOfForm` transports the integral to the free bonds
   when the density exponents agree on the support of the cut-off.
 * `FluctStep.exp_zeroIdentity_eq` identifies the prefactor of the step with the
@@ -42,6 +44,15 @@ open Lattices SeqDom SequenceAverages SequenceIndex WalkBridge WalkLocal Partiti
 open GaugeGroup WilsonLoop
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
+
+/-- A support of a step whose Dirichlet domain is the torus is the whole torus: every site is
+at distance zero from its own point of the domain. -/
+theorem IsWalkSupport.eq_univ_of_domain_eq_univ {S : SeqDom} {n mw RW : ℕ}
+    {W : Set (Site (SequenceAverages.N0 S))} (h : IsWalkSupport S n mw RW univ W) : W = univ :=
+  eq_univ_of_forall fun x ↦ h.near_domain x (S.ef x) (mem_univ _) <| by
+    rw [dist_self]
+    have := (Lattices.sp_pos S.Lpos 0 (k := S.k)).le
+    positivity
 
 namespace FluctStep
 
@@ -87,7 +98,10 @@ private lemma real_of_cutP_ne_zero (x) (hx : X.cutP x ≠ 0) :
 open Classical in
 /-- **The fluctuation integral in free-bond coordinates** (Core
 `eq:step-torus-identity`). In the density with respect to volume the exponent is
-`-Q/2 + R`, so only `R` remains against the probability measure of `Q`. -/
+`-Q/2 + R`, so only `R` remains against the probability measure of `Q`. The moved
+minimiser `Un` of `hR` is minimal on the support `𝒢.W` of the step, as in upstream's density
+`FluctStep.dens_eq`. On the torus a minimal configuration of the torus qualifies
+(`supportedMinimalField_of_univ`, `IsWalkSupport.eq_univ_of_domain_eq_univ`). -/
 theorem integral_eq_gaussianOfForm (hχ₀ : IsStepCutoff χ 𝔫.εf) (hχ : ∀ b, X.cut.χ b = χ)
     (hT : ∀ b : Bd 𝒢.S n, b ∈ 𝒢.bs ↔ (b.1, b.2.cast e) ∈ T)
     (Q : QuadraticForm ℝ (T → LieSpace hG)) (R : (T → LieSpace hG) → ℂ)
@@ -96,8 +110,9 @@ theorem integral_eq_gaussianOfForm (hχ₀ : IsStepCutoff χ 𝔫.εf) (hχ : �
       σ.Vref = 𝒢.D.Vn n → (∀ c, c ∈ σ.cset ↔ c ∈ cO 𝒢.S n) →
       (∀ b, b ∈ σ.bset ↔ b ∈ bO 𝒢.S n) →
       ∀ A ∈ fluctDomain hG 𝒞.g 𝔫.εf, ∀ B, Form1.cast e B = lieForm hG T A →
-      ∃ Un, MinimalField (oldSeq 𝒢.S n) hG aV0
-          (movedData 𝒢.S n 𝒢.D.U (Bprime σ ((𝒞.g : ℂ) • B))) Un ∧
+      ∃ Un, SupportedMinimalField (oldSeq 𝒢.S n) hG 𝒢.W aV0
+          (movedData 𝒢.S n 𝒢.D.U (Bprime σ ((𝒞.g : ℂ) • B)))
+          (restrictSupport (oldSeq 𝒢.S n) 𝒢.W Un) ∧
         𝒢.dExp 𝒞 σ B Un = ((-Q A / 2 : ℝ) : ℂ) + R A) :
     X.integral 𝒱 = ∫ A, (fluctCutoff hG χ 𝒞.g A : ℂ) * Complex.exp (R A)
       ∂gaussianOfForm Q := by
@@ -185,7 +200,7 @@ theorem StepTheorem.stepIdentities [CompactSpace G.carrier] [ConnectedSpace G.ca
     {X : FluctStep 𝔫 𝒢 𝒞}
     {𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀}
     (hs : StepTheorem X 𝒱) (hz : X.ZeroOrderStep) (hΛ : 𝒢.Λ = univ)
-    {D : StepData hG 𝒢.S aV0 aV1 B₃ εBF} {h : B₃ * D.ε₁ ≤ cloc}
+    {D : StepData hG 𝒢.S aV0 aV1 B₃ εBF 𝒢.W} {h : B₃ * D.ε₁ ≤ cloc}
     (Y : FluctStep 𝔫 (𝒢.withD D h) (𝒞.withD D h)) (hcut : Y.cut = X.cut) :
     Y.StepIdentities 𝒱 (X.zeroE 𝒢.Q.Br 𝒢.Q.one_le_Br) (X.newE 𝒱 𝒢.Q.Br 𝒢.Q.one_le_Br) := by
   have hzero := hz.identity D h Y
