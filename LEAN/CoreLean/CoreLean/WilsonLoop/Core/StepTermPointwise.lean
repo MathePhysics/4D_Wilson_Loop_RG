@@ -77,7 +77,7 @@ inner variable at which `A` lies in the domain and `χ_n(Ω_n)` does not vanish,
 
 `stepTermIntegrand Φ = χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}_out 𝟏_{𝒜'_out} (outer factor) ζ χ_n e^{𝒲(U_{n+1}) − E} e^{-½ S(A^out)} 𝖨(A^out)`. -/
 theorem stepTermIntegrand_eq_of_ae_inner {B : BoundaryChangeConstants} (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    {Ω : ℓ.newRegions hk} (hΛn : ℓ.stepOuter Ω ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx} (hR : R ⊆ ℓ.regionInnerCubes Ω) (t' : ℝ≥0∞)
+    {Ω : ℓ.newRegions hk} (hΛn : T.ContainsBoundaryHull Ω) {R : Finset (C.s (n + 1) hk).Idx} (hR : R ⊆ ℓ.regionInnerCubes Ω) (t' : ℝ≥0∞)
     (Λ : Finset (C.r (n + 1) hk).Idx) {Vout : ℓ.stepOutBonds Ω → G.carrier} {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
     (hw : w ∈ T.regularSet Ω Vout) (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
     (hΓ : Λ ⊆ C.cascadeStart hk Ω R → ((T.fibreStep (.ofCascade Ω R Λ) w Vout).innerGaussForm Λ).PosDef) {t : CoreTerm C G n}

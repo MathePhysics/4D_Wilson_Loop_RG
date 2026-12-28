@@ -362,24 +362,27 @@ theorem integrable_stepTermIntegrand (hint : Integrable t.integrand t.measure)
     (hR : R ⊆ t.label.regionInnerCubes Ω) (Λ : Finset (C.r (n + 1) hk).Idx) :
     Integrable (t.stepTermIntegrand c f T hT Ω R t' Λ) (t.stepTermMeasure c f T Ω R Λ) := by
   refine ⟨(t.measurable_stepTermIntegrand c f T hT Ω R t' Λ hB hN hΛ).aestronglyMeasurable, ?_⟩
-  obtain ⟨M, hM⟩ := hΦb
   obtain ⟨b, hb⟩ := c.historyTests.exists_forall_abs_stepRegionWeight_le t.label Ω.1 T.g
   have hpt : ∀ φ Vj,
       ‖c.historyTests.stepReducedWeight t.label Ω T.g (GField.glue t.haarBonds Vj (f.rest φ)) •
           f.fibreReducedIntegrand c φ (GField.glue t.haarBonds Vj (f.rest φ))‖ₑ ≤
-        ENNReal.ofReal b * ‖t.integrand (f.fibrePoint φ Vj)‖ₑ := fun φ Vj ↦ by
+        ENNReal.ofReal b * ((f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) : ℝ≥0∞) *
+          ‖t.integrand (f.fibrePoint φ Vj)‖ₑ) := fun φ Vj ↦ by
     rw [← T.holds.labelTest_mul_stepRegionWeight T.hyp.numbers Ω T.g, mul_comm, mul_smul,
       eNorm_smul]
     refine mul_le_mul' ?_ ?_
     · rw [Real.eNorm_eq_ofReal_abs]
       exact ENNReal.ofReal_le_ofReal (hb _)
-    · refine le_trans (le_of_eq ?_) (enorm_testFunction_smul_reducedIntegrand_le (c := c) _)
-      rw [fibreReducedIntegrand_glue, CoreTerm.testFunction, toBlock_fibrePoint]
+    · rw [fibreReducedIntegrand_glue, smul_comm, NNReal.smul_def, enorm_smul,
+        Real.enorm_eq_ofReal (NNReal.coe_nonneg _), ENNReal.ofReal_coe_nnreal]
+      refine mul_le_mul' le_rfl (le_trans (le_of_eq ?_)
+        (enorm_testFunction_smul_reducedIntegrand_le (c := c) _))
+      rw [CoreTerm.testFunction, toBlock_fibrePoint]
   refine lt_of_le_of_lt (lintegral_enorm_stepTermIntegrand_le_lintegral_fibre.trans
     (lintegral_mono fun φ ↦ ((T.componentFibre hT f φ)
       |>.lintegral_enorm_stepTermIntegrand_le_lintegral_stepReducedWeight hB hN hΛ hR ht' Λ hϑ
         (f.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable
-          ⟨M, fun _ ↦ hM _⟩).trans (lintegral_mono (hpt φ)))) ?_
+          (f.exists_norm_fibreReducedIntegrand_le hΦb φ)).trans (lintegral_mono (hpt φ)))) ?_
   simp_rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   rw [← f.lintegral_eq_lintegral_fibrePoint t.measurable_integrand.eNorm.aemeasurable]
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top hint.2
