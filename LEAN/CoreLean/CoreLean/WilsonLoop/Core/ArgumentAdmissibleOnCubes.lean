@@ -417,8 +417,8 @@ numbers.
 
 * **The first sequence `D`** has the block size `L^e` and `Ω_{n+1} = ∅`.  Its units `a(x)` are those
   of the argument on `W`, and `Z` is a union of its cubes of side `L^e a_n` with `Z^∼ ⊆ W`.
-* **The second sequence `D'`** has `Ω'_i ⊆ Ω_i` and a block size `L^{e'}` with `e' ≤ e`.  It carries
-  the walks and their local domains.
+* **The second sequence `D'`** has `Ω'_i ⊆ Ω_i` and the same block size, as in the Core's (ii).  It
+  carries the walks and their local domains.
 * **The conclusion:** if the argument is small (`ArgumentNumbers.IsSmall`), the quadruple
   `(𝐔, K, ψ, p'')` is admissible on `Z` for the local domains `𝔔_{ΓX}` of `lem:unit-second-entry`,
   with the numbers `0 < c'_Γ ≤ c_Γ ≤ c_E ≤ c_□ ≤ 1/48` and `γ`.  These are contained in the domains
@@ -429,8 +429,8 @@ numbers.
 The order `n` satisfies `n + 1 ≤ k` (`ArgumentNumbers.IsWalkFor`).  Part (i) of the lemma, for the
 domains of `cor:landau-block-inverse` and the sets `Y(σ)`, is not stated here. -/
 def Supplies [NeZero N] (hG : G.LieInput) (L : ℕ) : Prop :=
-  ∀ {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R']
-    (D : DomainSeq S e he R) (D' : DomainSeq S e' he' R') {n RW w RX : ℕ}, e' ≤ e →
+  ∀ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R R' : ℕ} [NeZero R'] (D : DomainSeq S e he R)
+    (D' : DomainSeq S e he R') {n RW w RX : ℕ},
     D.Ω (n + 1) = ∅ → (∀ i, D'.Ω i ⊆ D.Ω i) → ∀ (hS : K.IsWalkFor D' n RW w), S.L = L →
   ∀ (hM : 12 ≤ (D'.reblock w hS.w_le).toSeqDom.L ^ (D'.reblock w hS.w_le).toSeqDom.mM)
     (hR : 12 * (D'.reblock w hS.w_le).toSeqDom.L ≤ (D'.reblock w hS.w_le).toSeqDom.R)
@@ -601,7 +601,7 @@ theorem Supplies.isCubeFieldDefined [NeZero N] [CompactSpace G.carrier] [Connect
     have hc := min_le_left E.cE (1 / 48)
     refine GridMaps.admissible_mono (admissible_mono_dom (hc.trans hE.cE_le) hc
       (RetainedUnit.admissible_QXT_of_QGamXT G le_rfl le_rfl
-        (hK D D le_rfl hE.isWalkFor.Ω_succ (fun _ ↦ subset_rfl) hE.isWalkFor rfl E.hM E.hR E.hD
+        (hK D D hE.isWalkFor.Ω_succ (fun _ ↦ subset_rfl) hE.isWalkFor rfl E.hM E.hR E.hD
           (lt_min hE.cE_pos (by norm_num)) le_rfl le_rfl le_rfl (min_le_right _ _) hE.γ_pos
             hE.β_pos hE.β_le hE.βd_lt_one hE.t_nonneg hE.γ₀_nonneg hE.isSmall hen
               ((CubeGrid.isUnion_unionSites B).of_dvd hdvd) ?_ h).1)) ?_
