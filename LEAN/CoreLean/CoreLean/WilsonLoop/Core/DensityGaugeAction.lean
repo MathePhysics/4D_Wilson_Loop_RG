@@ -83,10 +83,11 @@ theorem exists_isRunInvariant_stepOptComponentForm {hk : n < C.k}
   obtain ⟨-, ⟨_, hB, hN⟩, hΩ, hϑ⟩ := hσ σ h p.1
   obtain ⟨_, h⟩ := exists_isRunInvariant_stepComponentForm σ p hB hN hϑ (hΩ _) (hℓ p.1)
     (hσF σ h p.1 ▸ hl p.1) (hW p.1) ha
-  exact ⟨_, h.mulIntegrand _ (CoreTerm.isInvariant_historyFactor h.stateCovariant
-    ((ϱ.term p.1).hasAxialBackground_newStepTerm c _ _ _ _ _ _ _) n.succ_pos
-    (Label.step_separated _ (σ.setting p.1).hLR (hℓ p.1)) hS
-    ((ϱ.term p.1).isCutoff_newStepTerm c _ _ _ _ _ _ _).eq_zero s).isAEInvariant⟩
+  exact ⟨_, h.mulIntegrand (CoreTerm.measurable_historyFactor _ s)
+    (CoreTerm.isInvariant_historyFactor h.stateCovariant
+      ((ϱ.term p.1).hasAxialBackground_newStepTerm c _ _ _ _ _ _ _) n.succ_pos
+      (Label.step_separated _ (σ.setting p.1).hLR (hℓ p.1)) hS
+      ((ϱ.term p.1).isCutoff_newStepTerm c _ _ _ _ _ _ _).eq_zero s).isAEInvariant⟩
 
 /-- **The operation `𝐑` keeps the gauge invariance of a term** (for the operation of Core
 `def:r-operation`, `thm:r-operation`; [WL] `eq:carried-step`): if a positive term of a fresh density

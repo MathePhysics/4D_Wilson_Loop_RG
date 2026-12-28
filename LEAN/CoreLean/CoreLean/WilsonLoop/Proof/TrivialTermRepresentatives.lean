@@ -48,7 +48,11 @@ with large fields are one statement on the operation, a `sorry`.
   operation at `2 a_⋆` equal one on the support of the others only if `δ̄_n ≤ 2 a_⋆`.  The Core has
   both from its choice of the constants (`eq:relic-data-room`, `lem:operation-tests`,
   `prop:box-background`); here they are the hypothesis `TubeSetting.IsTestedOperationNumbers`, which
-  the run data of the construction satisfy (`RunFamily.IsWLRun.isTestedOperationNumbers`).
+  the run data of the construction satisfy (`RunFamily.IsWLRun.isTestedOperationNumbers`).  What can
+  fail without them is the induction, which asks the continuity on the whole of `topReach n`: the
+  weight can jump at fields of this region, those whose data of the box have `‖V' - 1‖ = 1` or lie
+  on the frontier of the domain of `U_{n,X}`.  They are away from the trivial field, so the
+  continuity there is not what these conditions decide.
 
 ## References
 
@@ -157,11 +161,13 @@ jumps where the others do not vanish:
   defined; where the cut-off of `w^r_X` does not vanish either, the plaquettes in the box are at
   most `(5 B₈ M⁶ + 4 (1 + κ_s) M₀) ε_{n+1}`, inside the domain of `U_{n+1,X}`
   (`eq:relic-data-room`).  The quotient `w^r_X / 𝒩^r_X` is bounded (`prop:box-denominator`).
-* *The old fields.*  At fixed coordinates of the stages, the sharp factors of `Π^Θ_X` and those of
-  the label which `prop:preparatory` lists equal one where the soft ones do not vanish.  The
-  frontiers which remain, `‖B'(b)‖ = δ'_{n+1}`, the level `a_⋆` of the data of `χ_{h,1/2}` and
-  the spheres of the coordinates `B_j` and of the fluctuation fields, are null sets of the old
-  fields for every `V_{n+1}`.
+* *The old fields.*  At fixed coordinates of the stages, the sharp factors of `Π^Θ_X` equal one
+  where the soft ones do not vanish, and so do those of the label which read the new field.  The
+  tests of the scale `h` which remain next to `χ_{h,1/2}` (the remark after `prop:preparatory`)
+  read the old fields only, and do not move with `V_{n+1}`.  The frontiers which remain,
+  `‖B'(b)‖ = δ'_{n+1}`, the level `a_⋆` of the data of `χ_{h,1/2}` and the spheres of the
+  coordinates `B_j` and of the fluctuation fields, are null sets of the old fields for every
+  `V_{n+1}`.
 * *The lower orders.*  A plaquette of `V_j` which no test of the order `j` controls has no corner in
   `Ω_j`, so that its bonds do not move with the field of the next order: whether a minimiser which
   reads it is defined does not depend on `V_{n+1}`. -/
@@ -178,6 +184,10 @@ theorem hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top
       Label.top S.cubeSystem (n + 1) hn) :
     ((S.historyDensity 𝔇 β x (n + 1) hn).term p).HasContinuousRepresentativeOn
       (S.topReach 𝔇 β x (n + 1) hn) := by
+  -- the sharp tests equal one where the soft ones do not vanish, and the background of the box is
+  -- defined there (`lem:operation-tests`, `prop:box-background`)
+  have _ := @IsTestedOperationNumbers.operationFactorsEqOne _ _ _ _ _ _ S 𝔇 htest hR hop x hx
+  have _ := IsTestedOperationNumbers.exists_boxBackgroundProperty htest hR hop hx
   sorry
 
 /-- **The terms of `ϱ^h_n` with the label of `ℓ₀` have representatives continuous on the region of
@@ -188,7 +198,13 @@ operation from a term of `F_{n+1} T ϱ^h_n`.  If that term has the label of `ℓ
 representative (`hasContinuousRepresentativeOn_term_historyFresh`) and the operation, which treats
 none of its components, keeps it (`RunData.hasContinuousRepresentativeOn_term_next`).  If not, the
 operation treats all of its components
-(`hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top`, `sorry`). -/
+(`hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top`, `sorry`).
+
+The four parts go together.  The step at the order `n` asks a representative on `topReach n` of
+*every* term of `ϱ^h_n` with the label of `ℓ₀`, also of those which the operation formed at an
+earlier order by treating all the components of a term with large fields.  So already the terms
+which come at every order from a term with this label rest on the last part, once the operation is
+active. -/
 theorem hasContinuousRepresentativeOn_term_historyDensity [ConnectedSpace G.carrier]
     (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) (htest : S.IsTestedOperationNumbers 𝔇) {n : ℕ} (hn : n ≤ S.k)

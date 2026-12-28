@@ -314,21 +314,16 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- (`RGConstruction.HasRunRecoveredStepFactorsAt`, the ratios and units pinned to the run); this
   -- holds for the step coefficients with which the word ratios have the exact factorisation
   -- (eq:exact-factorisation, thm:flat-part, prop:r-flat-part), and the recovery itself is proved.
-  -- The words are quotients by the positive value N_n[1](1; ℓ₀) (eq:flat-value-ratio).
   have _ := @FlowData.hasRunRecoveredStepFactorsAt_rgConstructionOfSteps
-  have _ := @ParameterConstants.TubeSetting.exists_hasLabelValue_historyDensity_top_pos
-  -- The terms with the label of ℓ₀ have densities continuous at the trivial field
-  -- (S-prop:flat-values): the order 0, the step and the operation on the terms which come from ℓ₀.
-  have _ := @Density.hasContinuousRepresentativeOn_term_initial
-  have _ := @ParameterConstants.TubeSetting.hasContinuousRepresentativeOn_term_historyFresh
-  have _ := @RunData.hasContinuousRepresentativeOn_term_next
-  -- lem:operation-tests and prop:box-background hold along the runs for small γ, so that the sharp
-  -- tests of the operation equal one where the others do not vanish.  The runs of the construction
-  -- carry these conditions.
-  have _ := @ParameterConstants.RunFamily.IsWLRun.isTestedOperationNumbers
-  have _ := @PreCouplingConstants.exists_eventually_isTestedOperationNumbers
-  have _ := @ParameterConstants.TubeSetting.IsTestedOperationNumbers.operationFactorsEqOne
-  have _ := @ParameterConstants.TubeSetting.IsTestedOperationNumbers.exists_boxBackgroundProperty
+  -- The words are quotients by the positive value N_n[1](1; ℓ₀) (eq:flat-value-ratio), which the
+  -- runs of the construction have at every history: they carry the conditions with which the terms
+  -- with the label of ℓ₀ have densities continuous at the trivial field (S-prop:flat-values).
+  have _ := fun (PC : ParameterConstants L) (𝔇 : PC.RunFamily G) (P : ZeroCouplingSetting G L)
+      (H : 𝔇.IsWLRun P) (S : PC.TubeSetting) (hS : S.Admits) (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ)
+      (hx : S.tube.IsHistory S.K S.k x) (n : ℕ) (hn : n ≤ S.k) ↦
+    S.exists_hasLabelValue_historyDensity_top_pos (𝔇.runData S) β x (𝔇.isRunData S)
+      (H.isOperationNumbers S hS) hx (H.hasRegularHistories S) (H.isTestedOperationNumbers S) hn
+      fun j hj ↦ H.isStepNumbers S x hx j (hj.trans_le hn)
   -- Items 5 and 6: the normalisation of the RG construction of step coefficients is the product
   -- of the step factors of def:step-factor (the number divided out in thm:stopping-identity), and
   -- that product has the coefficients of eq:mass-and-corner, with their bounds

@@ -395,7 +395,7 @@ theorem hasLocalComponentHaarBlocks_stepOptComponentForm (a : ℝ) (σ : Option 
     (stepOptComponentForm a σ i).HasLocalComponentHaarBlocks :=
   forall_stepOpt (p := fun σ i ↦ (stepOptComponentForm a σ i).HasLocalComponentHaarBlocks)
     (fun τ hτ i ↦ (hasLocalComponentHaarBlocks_stepComponentForm τ (hs τ hτ) (hc τ hτ) (h τ hτ)
-      i).mulIntegrand _ _) i
+      i).mulIntegrand _ (CoreTerm.measurable_historyFactor _ a)) i
 
 section Operation
 
