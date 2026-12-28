@@ -481,6 +481,7 @@ public import CoreLean.WilsonLoop.Core.ChainSecondBoundary
 public import CoreLean.WilsonLoop.Core.ChainSecondCentre
 public import CoreLean.WilsonLoop.Core.ChainSecondConfig
 public import CoreLean.WilsonLoop.Core.ChainSecondDefined
+public import CoreLean.WilsonLoop.Core.ChainSecondEntry
 public import CoreLean.WilsonLoop.Core.ChainSecondExists
 public import CoreLean.WilsonLoop.Core.ChainSecondFrame
 public import CoreLean.WilsonLoop.Core.ChainSecondHolomorphic

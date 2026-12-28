@@ -390,6 +390,11 @@ theorem componentAttachments : True := by
   have _ := @ParameterFamilies.framedField_one
   -- the conditions on the fields of the chain can be met (def:chain-fields)
   have _ := @Label.exists_chainFamilies
+  -- the fields with parameters read the pairs, and not the frames in which they are formed
+  -- (lem:second-entry(i), def:chain-entries(i)), for frames with transformations in G
+  have _ := @PairFrame.samePairOn_ofPair
+  have _ := @Label.AreSmallOld.firstField_eq_of_samePairOn
+  have _ := @Label.AreSmallOld.bodySecondField_eq_of_areBodyFrames
   have _ := @Label.AreSmallOld.exists_areBodyFrames
   have _ := @Label.AreSmallOld.AgreeOnBody.refl
   -- the hypotheses of `wilsonPartOf_congr` hold together at the trivial pair (lem:wilson-part)

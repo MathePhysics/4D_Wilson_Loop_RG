@@ -329,7 +329,8 @@ theorem paramCubeSourceField_apply_eq_zero {x : Site C.size}
   rw [region_eq, D.ef_mem_torusRegion] at h
   simpa using h
 
-private theorem ySigma_eq :
+/-- **The set `Y(σ)` of a field** is the set of the sites of its cubes, on upstream's lattice. -/
+theorem ySigma_torusRegion :
     YSigma (S := D.toSeqDom) C.eM n (D.torusRegion A₀)
         (D.torusCubes (CubeSystem.parameterCubes A₀ s)) =
       {x | x.cast D.size_eq_N0.symm ∈ (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s)} := by
@@ -337,7 +338,8 @@ private theorem ySigma_eq :
   rw [ParameterFamilies.ySigma_eq, region_eq]
   exact D.ef_mem_torusRegion
 
-private theorem gridIndex_of_mem {c : Tor (ellT D.toSeqDom.L D.toSeqDom.mT)}
+/-- The cube at the centre of a cube with a parameter does not belong to the centre of the field. -/
+theorem gridIndex_notMem_of_mem_torusCubes {c : Tor (ellT D.toSeqDom.L D.toSeqDom.mT)}
     (hc : c ∈ D.torusCubes (CubeSystem.parameterCubes A₀ s)) :
     Scales.gridIndex (CubeSystem.le_of_le_k hn le_rfl : C.eM + n ≤ C.mT + C.k) c ∉ A₀ := by
   obtain ⟨i, hi, rfl⟩ := mem_image.1 hc
@@ -350,7 +352,7 @@ theorem IsCubeFieldDefined.isDefinedAt (h : D.IsCubeFieldDefined E A₀ s F B) :
     E.IsDefinedAt (D.torusRegion A₀) (D.torusCubes (CubeSystem.parameterCubes A₀ s))
       (D.torusParameters s) (F.toQuad D) where
   cells := D.torusCubes_subset_paramCubes
-  norm_lt _ hc := h.parameters.norm_lt _ (gridIndex_of_mem hc)
+  norm_lt _ hc := h.parameters.norm_lt _ (gridIndex_notMem_of_mem_torusCubes hc)
   lie := ⟨fun _ _ ↦ (G.lieCSubmodule hG).zero_mem, fun _ _ _ ↦ h.K_mem _ _ _,
     fun _ ↦ h.ψ_mem _, fun _ _ ↦ by
       change Form1.cast D.size_eq_N0 F.p _ _ ∈ _
@@ -358,7 +360,7 @@ theorem IsCubeFieldDefined.isDefinedAt (h : D.IsCubeFieldDefined E A₀ s F B) :
       exact h.p_mem _ _⟩
   skew _ _ _ := h.skew _ _ _
   adm := by
-    rw [ySigma_eq]
+    rw [ySigma_torusRegion]
     exact h.adm
 
 variable (D) in
@@ -414,8 +416,8 @@ theorem paramCubeField_eq (h : D.IsCubeFieldDefined E A₀ s F B)
   rw [← hc] at h₁ h𝔟'
   rw [paramCubeField, paramCubeField, ← hc]
   refine congrArg _ (ParameterFamilies.framedField_eq h.isDefinedAt h₁ ?_
-    (fun c hc ↦ hs _ (gridIndex_of_mem hc)) (fun c hc ↦ hbb c ?_) h𝔟 h𝔟')
-  · rw [ySigma_eq]
+    (fun c hc ↦ hs _ (gridIndex_notMem_of_mem_torusCubes hc)) (fun c hc ↦ hbb c ?_) h𝔟 h𝔟')
+  · rw [ySigma_torusRegion]
     exact hF.areFramesOn D
   · exact centre_mem_of_mem_region hc
 
@@ -437,9 +439,9 @@ theorem paramCubeSourceField_eq (h : D.IsCubeFieldDefined E A₀ s F B)
   rw [← hc] at h₁ h𝔟'
   rw [paramCubeSourceField, paramCubeSourceField, ← hc]
   refine congrArg _ (ParameterFamilies.framedSourceSolution_eq h.isDefinedAt h₁ ?_
-    (fun c hc ↦ hs _ (gridIndex_of_mem hc)) (fun μ x hx ↦ ?_)
+    (fun c hc ↦ hs _ (gridIndex_notMem_of_mem_torusCubes hc)) (fun μ x hx ↦ ?_)
     (fun c hc ↦ hbb c (centre_mem_of_mem_region hc)) h𝔟 h𝔟')
-  · rw [ySigma_eq]
+  · rw [ySigma_torusRegion]
     exact hF.areFramesOn D
   · rw [region_eq, D.ef_mem_torusRegion] at hx
     rw [Form1.cast_apply_eq, Form1.cast_apply_eq]

@@ -383,6 +383,7 @@ variable {G : GaugeGroup N}
 a condition on the numbers `K`.  It is a hypothesis of the results which use it, and is not proved
 here.  Its source is upstream's `argument_admissible_ii_T`, the lemma on upstream's sequences and
 sets of the torus, which gives such numbers for every compact connected `G` and every `L ≥ 28`.
+Both measure the plaquettes in the Hilbert–Schmidt norm `hs`, so no factor `√N` enters the numbers.
 
 For a union `Z` of cubes of side `L^e a_n` with `Z^∼ ⊆ W`, the quadruple `(𝐔, K, ψ, p'')` of an
 argument on `W` over a regular gauge field is admissible on `Z` for the local domains `𝔔_X` of the
