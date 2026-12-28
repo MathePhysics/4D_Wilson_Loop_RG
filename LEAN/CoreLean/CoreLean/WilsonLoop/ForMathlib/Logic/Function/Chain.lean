@@ -23,8 +23,8 @@ domains (`Function.injOn_chain`).  These are the chains of changes of variables 
 * `Function.chainComp_self`, `Function.chainComp_of_lt`: the recursion of the composites.
 * `Function.chainDomain_of_lt`: the recursion of the domains.
 * `Function.injOn_chain`: a chain of injective maps is injective on its domain.
-* `Function.mem_of_mem_chainDomain`: sets which the steps pull back on their domains hold along
-  the chain.
+* `Function.apply_mem_of_mem_chainDomain`: sets which the steps pull back on their domains hold
+  along the chain.
 * `Function.subset_image_chainDomain`: sets which every step reaches from points of its domain
   in the next set lie in the image of the domain of the chain.
 -/
@@ -111,7 +111,7 @@ theorem subset_image_chainDomain (hΦN : Φ N = id) (hΦ : ∀ m < N, Φ m = f m
 `D m` of the step `m < N` lies in `A (m + 1)` whenever its image under `f m` lies in `A m`, then a
 point of the domain of the chain from `k` whose image under `Φ k` lies in `A k` has its images under
 `Φ m` in `A m`, `k ≤ m ≤ N`. -/
-theorem mem_of_mem_chainDomain (hΦ : ∀ m < N, Φ m = f m ∘ Φ (m + 1)) {A : ∀ m, Set (X m)}
+theorem apply_mem_of_mem_chainDomain (hΦ : ∀ m < N, Φ m = f m ∘ Φ (m + 1)) {A : ∀ m, Set (X m)}
     (hA : ∀ m < N, ∀ x ∈ D m, f m x ∈ A m → x ∈ A (m + 1)) {k : ℕ} {x : X N}
     (hx : x ∈ chainDomain Φ D k) (hk : Φ k x ∈ A k) {m : ℕ} (hkm : k ≤ m) (hm : m ≤ N) :
     Φ m x ∈ A m := by
