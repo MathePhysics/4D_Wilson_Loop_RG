@@ -131,6 +131,7 @@ public import CoreLean.WilsonLoop.Core.CubeComparison
 public import CoreLean.WilsonLoop.Core.CubeRadii
 public import CoreLean.WilsonLoop.Core.CutSource
 public import CoreLean.WilsonLoop.Core.CutSourceRegion
+public import CoreLean.WilsonLoop.Core.CutSourceSizes
 public import CoreLean.WilsonLoop.Core.CutoffForms
 public import CoreLean.WilsonLoop.Core.CutStationaryTest
 public import CoreLean.WilsonLoop.Core.DeepMembership

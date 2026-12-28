@@ -676,6 +676,10 @@ theorem componentAttachments : True := by
   -- The first part of 𝔧' near the surface.
   have _ := @IsSurfaceMove.isFormOf_ofSurfaceMove
   have _ := @IsSurfaceMove.isOfSizeOn
+  -- The parts of 𝔧' with the function θ, and their five numbers.
+  have _ := @Label.AreSmallOld.isFormOf_surfaceSource
+  have _ := @Label.AreSmallOld.isOfUnitSizeOn_surfaceSource
+  have _ := @Label.IsChainCut.surfaceSource_eq_zero
   -- The averages and their transpose in the last part of 𝔧'.
   have _ := @SequenceOperators.exists_retainedAverageLocalBounds
   have _ := @SequenceOperators.norm_QseqStar_apply_le
