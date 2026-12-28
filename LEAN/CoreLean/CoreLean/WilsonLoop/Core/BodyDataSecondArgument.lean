@@ -227,7 +227,7 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
 `lem:component-hypotheses`(ii), with `prop:second-configuration`).  In the setting of
 `exists_areBodyConfigsReal_of_isSecondArgument`, with constants of the same kind, also the following
 holds at every real pair with `Mς ≤ ϑ₄`.  For every form `𝐇₁` with values in `𝔤` and
-`a_n‖𝐇₁‖ ≤ s ≤ c` on the bonds of `𝖻_X ∖ X^{∼-2}`, the data of `c₁` are outside `X^{∼-2}` within
+`a_n‖𝐇₁‖ ≤ s ≤ c` on the bonds of `𝖻_X ∖ X^{∼1}`, the data of `c₁` are outside `X^{∼-2}` within
 `ε'` of data regular with `ε'`, for every `ε' ≥ C₂₉Mς, C₂₉s`.  The functions `y₃`, `k₃` are the same
 for the two conclusions. -/
 theorem exists_isBodyDataNear_of_isSecondArgument {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
@@ -278,7 +278,7 @@ theorem exists_isBodyDataNear_of_isSecondArgument {r : ℝ} (hr : G.IsLogRadius 
           (∃ F₃ F₂ : GField G C.size, h𝒳.AreBodyConfigsReal hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f U
             H₁ H₂ H₃ F₃ F₂ (C₂₉ * (C.M * ς))) ∧
           ∀ {s₁ : ℝ}, 0 ≤ s₁ → s₁ ≤ c →
-          (∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2),
+          (∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
             H₁ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₁ b.1 b.2‖ ≤ s₁) →
           ∀ {A : Data G C.toScales},
           (∀ i hi, ∀ b ∈ (h𝒳.chainNewSeq hL).layerBonds i hi,

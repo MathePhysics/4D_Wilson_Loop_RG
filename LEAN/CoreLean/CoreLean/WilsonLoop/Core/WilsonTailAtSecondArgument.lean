@@ -59,7 +59,7 @@ the field `U` of the base of the pairs, and let them satisfy the hypotheses of
 the transformation of the first configuration, such that the hypotheses of `lem:wilson-tail` hold at
 every real pair with the explicit conditions of `def:evaluation-pairs` which satisfies those of the
 two propositions at a number `ς` with `Mς ≤ c`, for forms `𝐇₁` with values in `𝔤` and
-`a_n‖𝐇₁‖ ≤ s ≤ c` on the bonds of `𝖻_X ∖ X^{∼-2}`, if `c₁` is defined.
+`a_n‖𝐇₁‖ ≤ s ≤ c` on the bonds of `𝖻_X ∖ X^{∼1}`, if `c₁` is defined.
 
 With the same functions `y₃`, `k₃` the hypotheses of the bound of `ω'_T` (`prop:lumped-real`) on the
 chain of the body hold too.  The centres are regular (`Label.AreSmallOld.AreBodyCentresRegular`),
@@ -136,7 +136,7 @@ theorem MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument {r : ℝ}
             h𝒳.AreBodyLinksReal hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f H₁ H₂ H₃ F F₃ F₂
               (max α (C₂₉ * (C.M * ς)))) ∧
         ∀ {s₁ : ℝ}, 0 ≤ s₁ → s₁ ≤ c →
-        (∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2),
+        (∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
           H₁ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₁ b.1 b.2‖ ≤ s₁) →
         h𝒳.HasWilsonTailAt hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 F f H₁ H₂ H₃ 0
           (2 * (L : ℝ) ^ 2 * K.B₃ * a) := by

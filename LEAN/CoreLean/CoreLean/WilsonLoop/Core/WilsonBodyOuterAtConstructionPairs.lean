@@ -220,8 +220,8 @@ body are defined (`Label.AreSmallOld.AreRealBodyFields`) and satisfy the conditi
 (K4) outside `X^{∼1}` have the bound `Label.AreSmallOld.HasWilsonBodyOuterBound`, with
 `t = 2L²B₃a_⋆`.
 
-`Label.AreSmallOld.IsWilsonTailArgumentAt` still contains the bound `a_n‖𝐇₁‖ ≤ c` near `∂X`, on the
-bonds of `𝖻_X ∖ X^{∼-2}`, which `lem:wilson-tail` uses.  The bound of `ω'_T` over the chain uses of
+`Label.AreSmallOld.IsWilsonTailArgumentAt` still contains the bound `a_n‖𝐇₁‖ ≤ c` on the bonds of
+`𝖻_X ∖ X^{∼1}`, which `lem:wilson-tail` uses.  The bound of `ω'_T` over the chain uses of
 this condition only that `𝐇₁` has its values in `𝔤`.  So that no size of a form is a hypothesis
 holds for the bound (`exists_hasWilsonBodyOuterBound_of_hasWilsonTailAt`), not for the whole list of
 the conditions here. -/

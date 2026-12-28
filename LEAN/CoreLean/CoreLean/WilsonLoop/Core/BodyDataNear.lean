@@ -17,8 +17,9 @@ plaquettes on `𝖻_X^{∼1} ∖ 𝒲₂` (`prop:second-configuration`).  Here t
 `Label.AreSmallOld.IsBodyDataNear` on the data of `c₁`, from which the hypotheses of
 `lem:wilson-tail` follow.
 
-The outer bonds of the localisation to `𝖻_X` have their blocks off `X^{∼-2}`.  There the sequences
-of the label and of the second configuration both have the layer `n` only.
+The outer bonds of the localisation to `𝖻_X` have their blocks off `X^{∼1}`, at the distance
+`MR_na_n` from `X`.  There the sequences of the label and of the second configuration both have the
+layer `n` only.
 
 ## Main statements
 
@@ -115,14 +116,15 @@ theorem _root_.CoreLean.WilsonLoop.Label.IsBodySeq.mem_bondsWithin_sdiff
   exact Scales.mem_bondsWithin.2 ⟨key hz₁ h₁, key hz₂ h₂⟩
 
 omit h𝒳 hX in
-/-- **The blocks of an outer bond of the body lie off `X^{∼-2}`** (Core, `def:chain-pair`(v)): a
-bond whose blocks meet `X^{∼-2}` has both ends in `X^{∼-1}`, which the localisation to `𝖻_X`
-leaves. -/
+/-- **The blocks of an outer bond of the body lie off `X^{∼1}`** (Core, `def:chain-pair`(v), the
+proof of `lem:component-hypotheses`(ii)): both ends of a bond whose blocks meet `X^{∼1}` are within
+`2a_n` of this set, and there the localisation to `𝖻_X` leaves the domains, because of the layer of
+cubes of `X^{∼2} ⊆ 𝖻_X` about it. -/
 theorem bondCells_subset_bodyDomain_sdiff (hL : 28 ≤ C.L) (𝔟 : BoundaryParams C G) {i : ℕ}
     {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).layerBonds i hi)
     (hbY : b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0)) (hbℓ : b ∉ ℓ.toDomainSeq.layerBonds i hi) :
-    C.bondCells hi b ⊆ ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2 := by
+    C.bondCells hi b ⊆ ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1 := by
   have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds
     (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
   have hbY' := Scales.mem_bondsWithin.1 hbY
@@ -130,15 +132,14 @@ theorem bondCells_subset_bodyDomain_sdiff (hL : 28 ≤ C.L) (𝔟 : BoundaryPara
   refine mem_sdiff.2 ⟨C.bondCells_subset hi (isUnion_cells_bodyDomain.of_dvd
     (C.cells_side_dvd_cells hi ℓ.ord_le hin)) hbY'.1 hbY'.2 hz, fun hzI ↦ hbℓ ?_⟩
   have hend {y : Site (C.cellNum i)} (hy : y = b.2 ∨ y = b.2 + unit _ b.1) :
-      (C.cells i hi).centre y ∈ ℓ.componentInterior X :=
-    mem_componentInterior_of_dinf_le hzI ((C.dinf_centre_le_of_mem_bondCells hz hy).trans
-      ((show _ ≤ 2 * C.L ^ i by omega).trans
-        ((Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right C.L_pos hin)).trans
-        (C.two_mul_pow_le_M_mul_R_mul_pow n n))))
+      (C.cells i hi).centre y ∈ minimalDomain C.toScales 𝔟.eMc 𝔟.M₁ (ℓ.bodyDomain X 0) n :=
+    CubeSystem.mem_minimalDomain_of_enlargeSites_subset (by omega) 𝔟.M₁_le 𝔟.eMc_add_two_le
+      enlargeSites_componentNbhd_one_subset_bodyDomain hzI (by
+        rw [Blocks.dinf_comm]
+        exact (C.dinf_centre_le_of_mem_bondCells hz hy).trans ((show _ ≤ 2 * C.L ^ i by omega).trans
+          (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right C.L_pos hin)))) le_rfl
   exact DomainSeq.mem_layerBonds_of_localisedSeq (ℓ.Ω_of_lt _ n.lt_succ_self) hb
-    (Scales.bondsWithin_mono ((componentInterior_subset_minimalDomain hL 𝔟.M₁_le
-      𝔟.eMc_add_two_le le_rfl).trans (minimalDomain_mono unionSites_subset_bodyDomain n))
-        (Scales.mem_bondsWithin.2 ⟨hend (.inl rfl), hend (.inr rfl)⟩))
+    (Scales.mem_bondsWithin.2 ⟨hend (.inl rfl), hend (.inr rfl)⟩)
 
 /-- **The boxes do not reach the bonds of the body off `X^{∼-2}`** (Core, `def:chain-pair`(i)): they
 lie in the sets `X^{∼-2}` of the components, and `𝖻_X^{∼3} ∖ X^{∼-2}` lies in `Ω_n`. -/
@@ -184,7 +185,7 @@ variable [NeZero N] [CompactSpace G.carrier]
 at a regular centre of `c₂` whose numbers `a^v_0`, `ρ` and `B₆ρ` are at most `c`.  Let `c₂` be
 defined at the pair and be on its support `𝖻_X^{∼1} ∩ (𝒴 ∩ W⁺)` a gauge field `F₂` with plaquettes
 of the size `α` in the units of its sequence (`DomainSeq.IsRealMinimiser`), and let `𝐇₁` have values
-in `𝔤` and `a_n‖𝐇₁‖ ≤ t ≤ c` on the bonds of `𝖻_X ∖ X^{∼-2}`.
+in `𝔤` and `a_n‖𝐇₁‖ ≤ t ≤ c` on the bonds of `𝖻_X ∖ X^{∼1}`, where the outer bonds lie.
 Then the data of `c₁` are outside `X^{∼-2}` within `ε` of the averages of `F₂`, which are regular
 with `ε`, for every `ε ≥ 2L²α, K₁t`.  Here `L²α`, `2L²B₃α ≤ c`. -/
 theorem exists_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
@@ -210,7 +211,7 @@ theorem exists_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
       0 ≤ α → (C.L : ℝ) ^ 2 * α ≤ c → 2 * ((C.L : ℝ) ^ 2 * α) ≤ 𝔫.cubeTest.a₁v →
       K.B₃ * (2 * ((C.L : ℝ) ^ 2 * α)) ≤ c →
       ∀ {t : ℝ}, 0 ≤ t → t ≤ c →
-      (∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2),
+      (∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
         H₁ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₁ b.1 b.2‖ ≤ t) →
       ∀ {A : Data G C.toScales},
       (∀ i hi, ∀ b ∈ (h𝒳.chainNewSeq hL).layerBonds i hi,
@@ -251,8 +252,12 @@ theorem exists_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   have hTΩ := (h𝒳.isBodySeq_outerSeqOn hX 𝔫.toBoundaryParams hL (k := 1)
     (by norm_num)).bodyDomain_sdiff_subset_Ω hL
   have hTℓ : T ⊆ ℓ.Ω n := (h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)
-  have hTU : (C.cells n ℓ.ord_le).IsUnion T :=
-    isUnion_cells_bodyDomain.sdiff (isUnion_cells_componentInterior X 2)
+  -- the part of it off `X^{∼1}`, which contains the blocks of the outer bonds
+  have hT'U : (C.cells n ℓ.ord_le).IsUnion (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1) :=
+    isUnion_cells_bodyDomain.sdiff
+      ((CubeGrid.isUnion_enlargeSites _ _ _).of_dvd (C.cells_side_dvd_r ℓ.ord_le))
+  have hT'T : ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1 ⊆ T := sdiff_subset_sdiff subset_rfl
+    ((componentInterior_subset X).trans (ℓ.unionSites_subset_componentNbhd X))
   -- the averages of the gauged move on the outer bonds
   have hout (i) (hi : i ≤ C.k) (b)
       (hb : b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).layerBonds i hi)
@@ -261,11 +266,12 @@ theorem exists_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     have hbT := bondCells_subset_bodyDomain_sdiff hL 𝔫.toBoundaryParams hb hbY hbℓ
     have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds
       (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
-    exact Hout rfl hmT (D := ℓ.toDomainSeq) ℓ.ord_le (ℓ.Ω_of_lt _ n.lt_succ_self) hTU hTℓ
+    exact Hout rfl hmT (D := ℓ.toDomainSeq) ℓ.ord_le (ℓ.Ω_of_lt _ n.lt_succ_self) hT'U
+      (hT'T.trans hTℓ)
       (U₀ := F₂) (mul_nonneg K.B₃_nonneg (by positivity)) hαB.1.1
       (fun p hp ↦ (restrict_mem_regularFields_iff F₂ |>.1 hreg).1 n ℓ.ord_le p
-        (plaquettesIn_mono (subset_inter hTW hTΩ) hp))
-      (fun d hd ↦ hF₂ d (bondsIn_mono hTW hd)) ht htc.1.1 hH₁ hi hin hbT
+        (plaquettesIn_mono (hT'T.trans (subset_inter hTW hTΩ)) hp))
+      (fun d hd ↦ hF₂ d (bondsIn_mono (hT'T.trans hTW) hd)) ht htc.1.1 hH₁ hi hin hbT
   choose! g hg hgn using hout
   refine ⟨Data.averages 𝔫.cubeTest.hr F₂, fun i μ y ↦ g i (μ, y),
     ?_, fun i hi b hb hbY hbI ↦ ?_, fun i hi b hb hbY hbℓ ↦ ⟨?_, ?_⟩⟩

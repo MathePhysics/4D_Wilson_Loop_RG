@@ -154,7 +154,10 @@ structure IsWilsonTailCentreAt (ϑ₁ aᵥ ε εs t tΛ : ℝ) (Zr Zr₂ : Minim
 data of the chain at the pair satisfy the conditions of `prop:first-configuration` and
 `prop:second-configuration` at real arguments (`lem:argument-admissible`), with a number `ς` with
 `Mς ≤ c`; and `𝐇₁` has its values in `𝔤` and at most the size `c` in the units of the step on the
-bonds of `𝖻_X ∖ X^{∼-2}`.  Here `k₃` is the transformation of the first configuration. -/
+bonds of `𝖻_X ∖ X^{∼1}`.  These contain the outer bonds of the localisation to `𝖻_X`, at which
+the data of `c₁` are formed with `𝐇₁`.  The fields of the chain have there the bound
+`K_𝐇 e^{-½δ₅MR_n}` (`Label.AreSmallOld.AreRealBodyFields.areBodyFormsSmall`).  Here `k₃` is the
+transformation of the first configuration. -/
 structure IsWilsonTailArgumentAt (hr : G.IsLogRadius r) (C₂₄ C₃ ϑ₁ c ε t tΛ : ℝ)
     (Zr Zr₂ : MinimiserCentre G C.toScales)
     (k₃ : FlowBase N C.toScales → Form1 N C.size → Form1 N C.size → Site C.size →
@@ -177,7 +180,7 @@ structure IsWilsonTailArgumentAt (hr : G.IsLogRadius r) (C₂₄ C₃ ϑ₁ c ε
       (h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 V f H₁ H₂ H₃) ∧
     C.M * ς ≤ c
   /-- The first form is small and has its values in `𝔤` near the boundary of the body. -/
-  form_mem_and_le : ∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2),
+  form_mem_and_le : ∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
     H₁ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₁ b.1 b.2‖ ≤ c
 
 end Label.AreSmallOld
@@ -343,9 +346,7 @@ theorem MinimiserConstants.exists_isWilsonTailConstants (hr : G.IsLogRadius r) (
       ((hρ₁ i hi).trans (hα i hi).2)) hqF
   rw [le_min_iff] at hς
   obtain ⟨hlink, H⟩ := H hA.isBodyConfigDefined hA₁ hA₂ hreal hς.1
-  obtain ⟨F₃, F₂, hlink⟩ := hlink fun b hb ↦ (hA.form_mem_and_le b (bondsIn_mono
-    (sdiff_subset_sdiff subset_rfl ((Label.componentInterior_subset X).trans
-      (ℓ.unionSites_subset_componentNbhd X))) hb)).1
+  obtain ⟨F₃, F₂, hlink⟩ := hlink fun b hb ↦ (hA.form_mem_and_le b hb).1
   refine ⟨H hc'.le le_rfl fun b hb ↦ ⟨(hA.form_mem_and_le b hb).1,
     (hA.form_mem_and_le b hb).2.trans (min_le_left _ _)⟩,
       hcentre hZ.hasSmallNumbers.toHasSmallPolydisc, F₃, F₂, hlink.mono (max_le ?_ ?_)⟩
