@@ -66,6 +66,9 @@ derives from it the parameters which the run data of a tube (`TubeSetting.IsRunD
 
 @[expose] public section
 
+open Filter
+open scoped Topology
+
 namespace CoreLean
 
 namespace WilsonLoop
@@ -133,6 +136,68 @@ theorem depth_succ (a : AdmissibleConstants) {ĝ ĝ' : ℕ → ℝ} {j : ℕ} (h
   simp only [depthPrime, hC.L_eq, hĝ]
 
 end CubeSystem.IsShift
+
+/-! ### Two steps at fine scales -/
+
+namespace StoppingData
+
+variable {L : ℕ} (D : StoppingData L) (gbar : ℝ)
+
+/-- **Far below the unit scale the cube size grows by at most the factor `L` over two scales**,
+`R^{[n+2]} ≤ L R^{[n]}` for `n` large: `log u_{n+2} / log u_n → 1`.  So the first two steps of a run
+whose cutoff `K` is large are not both rare (Core `lem:component-sizes`(i)). -/
+theorem eventually_cubeExp_add_two_le :
+    ∀ᶠ n in atTop, D.cubeExp gbar (n + 2) ≤ D.cubeExp gbar n + 1 := by
+  rcases D.b'_nonneg.eq_or_lt with hb | hb
+  · refine .of_forall fun n ↦ ?_
+    have : D.upper gbar (n + 2) = D.upper gbar n := by simp [upper, ← hb]
+    unfold cubeExp
+    rw [this]
+    omega
+  have hu : Tendsto (D.upper gbar ·) atTop atTop := by
+    unfold upper
+    exact tendsto_atTop_add_const_right _ _ (tendsto_atTop_add_const_left _ _
+      (tendsto_natCast_atTop_atTop.const_mul_atTop hb))
+  have hlog := Real.tendsto_log_atTop.comp hu
+  have hε : Tendsto (fun n ↦ (1 + 2 * D.b' /
+      (D.upper gbar n * Real.log (D.upper gbar n))) ^ D.r) atTop (𝓝 1) := by
+    simpa using ((tendsto_const_nhds.div_atTop (hu.atTop_mul_atTop₀ hlog)).const_add 1).pow D.r
+  filter_upwards [hε.eventually (gt_mem_nhds D.one_lt_L), hlog.eventually_gt_atTop 0,
+    hu.eventually_gt_atTop 0] with n hf hlogn hun
+  have hu2 : D.upper gbar (n + 2) = D.upper gbar n + 2 * D.b' := by
+    unfold upper
+    push_cast
+    ring
+  -- `log u_{n+2} ≤ log u_n + 2 b' / u_n`
+  have hlog2 : Real.log (D.upper gbar (n + 2)) ≤
+      (1 + 2 * D.b' / (D.upper gbar n * Real.log (D.upper gbar n))) *
+        Real.log (D.upper gbar n) := by
+    have h := Real.log_le_sub_one_of_pos (x := D.upper gbar (n + 2) / D.upper gbar n)
+      (div_pos (by rw [hu2]; positivity) hun)
+    rw [Real.log_div (by rw [hu2]; positivity) hun.ne', hu2] at h
+    rw [hu2]
+    have e1 : (1 + 2 * D.b' / (D.upper gbar n * Real.log (D.upper gbar n))) *
+        Real.log (D.upper gbar n) = Real.log (D.upper gbar n) + 2 * D.b' / D.upper gbar n := by
+      have hl : Real.log (D.upper gbar n) ≠ 0 := hlogn.ne'
+      field_simp
+    have e2 : (D.upper gbar n + 2 * D.b') / D.upper gbar n - 1 = 2 * D.b' / D.upper gbar n := by
+      field_simp
+      ring
+    linarith
+  have hlog2' : 0 ≤ Real.log (D.upper gbar (n + 2)) :=
+    Real.log_nonneg (by rw [hu2]; linarith [(Real.log_pos_iff hun.le).1 hlogn])
+  refine cubeExp_le ?_
+  calc Real.log (D.upper gbar (n + 2)) ^ D.r
+      ≤ ((1 + 2 * D.b' / (D.upper gbar n * Real.log (D.upper gbar n))) *
+          Real.log (D.upper gbar n)) ^ D.r := pow_le_pow_left₀ hlog2' hlog2 _
+    _ = (1 + 2 * D.b' / (D.upper gbar n * Real.log (D.upper gbar n))) ^ D.r *
+          Real.log (D.upper gbar n) ^ D.r := mul_pow _ _ _
+    _ ≤ (L : ℝ) * (L : ℝ) ^ D.cubeExp gbar n :=
+        mul_le_mul hf.le (by simpa [cubeSize] using log_pow_le_cubeSize (D := D) n)
+          (pow_nonneg hlogn.le _) (by positivity)
+    _ = (L : ℝ) ^ (D.cubeExp gbar n + 1) := (pow_succ' _ _).symm
+
+end StoppingData
 
 /-! ### The starts of the depth of an active operation -/
 

@@ -135,6 +135,16 @@ theorem densityWidth_one (hk : 1 ≤ C.k) : C.densityWidth 1 = 101 := by
   · rw [C.stepWidth_of_R_eq_mul h]
     rfl
 
+/-- **The first two steps are not both rare** if the exponent of the cube size grows by at most one
+over them, `R_0 ≤ L R_2`. -/
+theorem noConsecutiveRareFrom_zero_two (h : C.eR 0 ≤ C.eR 2 + 1) : C.NoConsecutiveRareFrom 0 2 := by
+  intro j _ hj h0 h1
+  obtain rfl : j = 0 := by omega
+  have hL : 1 < C.L := by have := C.three_le_L; omega
+  rw [IsRareStep, R, R, Nat.pow_lt_pow_iff_right hL] at h0 h1
+  simp only [zero_add, Nat.reduceAdd] at h0 h1
+  omega
+
 /-! ### The widths of two runs -/
 
 namespace IsShift

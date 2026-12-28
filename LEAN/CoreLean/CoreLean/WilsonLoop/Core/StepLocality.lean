@@ -27,7 +27,7 @@ cube lies in `Ω_{n+1}`, in `𝖱`, and in `Λ_{n+1}`.
 ## Main statements
 
 * `CubeSystem.stepWidth_of_R_eq`, `stepWidth_of_R_eq_mul`, `stepWidth_le_of_R_eq`: the widths after
-  an ordinary and after a rare step, the widths of the operation of a run (`RunNumbers.width`).
+  an ordinary and after a rare step (`CubeSystem.freshWidth`, `Core/RunWidths.lean`).
 * `CubeSystem.width_le`: the widths of the densities of the construction are at most `312`, and
   those of the fresh densities at most `103`, and `31` after an ordinary step;
   `CubeSystem.le_stepWidth_of_R_eq_mul`, `CubeSystem.stepWidth_le_stepWidth_succ`: at a rare step

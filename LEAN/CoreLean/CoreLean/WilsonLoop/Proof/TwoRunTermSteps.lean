@@ -34,12 +34,14 @@ at the shared scales (`lem:shared-parameters`(i)) are proved
 
 * `exists_eventually_hasMatchedTerms_of_hasDensities`: [WL] `lem:matched-decomposition`, from its
   two halves on the labels (`ZeroCouplingSetting.WLConstruction.hasMatchedTerms_iff`).
+* `exists_eventually_hasShiftedLabels_of_hasDensities`: [WL] `lem:matched-decomposition`, first
+  half; Supplement `S-lem:matched-terms` at the order `K'`, for every construction
+  (`ZeroCouplingSetting.WLConstruction.hasShiftedLabels`, whose proof rests on Supplement
+  `S-lem:matched-terms` at every order, `TubeSetting.IsShift.exists_agreeShifted_of_mem_labels`).
 
-The other three statements are not yet proved.  Their proofs record the proved infrastructure
+The other two statements are not yet proved.  Their proofs record the proved infrastructure
 built for each, so that the dependency graph shows it until the steps that use it are stated.
 
-* `exists_eventually_hasShiftedLabels_of_hasDensities`: [WL] `lem:matched-decomposition`, first
-  half; Supplement `S-lem:matched-terms` at the order `K'`.
 * `exists_eventually_hasUnshiftedLabels_of_hasDensities`: [WL] `lem:matched-decomposition`, last
   sentence (**tentative**, Core `lem:relic-reach`(i)).
 * `exists_eventually_hasPairBounds_of_hasDensities`: [WL] `thm:lf-comparison`,
@@ -86,9 +88,9 @@ variable {N : ℕ}
 
 /-- **[WL] `lem:matched-decomposition`, first half, for every construction with the densities of
 the Core** (Supplement `S-lem:matched-terms` at the order `K'`).  For a simple group, every
-`Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the constants such that every
-construction of [WL] at constants with the conditions of [WL] beyond it, a small bound `γ_♯`, a
-small `γ` and the densities of the Core has the shifts of the labels of run A among those of run B
+`Λ_*` and every `L` there is a threshold of the constants such that every construction of [WL] at
+constants with the conditions of [WL] beyond it, a small bound `γ_♯`, a small `γ` and the densities
+of the Core has the shifts of the labels of run A among those of run B
 (`ZeroCouplingSetting.WLConstruction.HasShiftedLabels`): for every ensemble `𝒞` with admissible
 loops at a level `q ≥ q_♯(c_𝒞, ḡ)` and `K` large, every label of run A at `K' = K - j_q` agrees
 at the shared scales with a label of run B at `K' + 1` with no large field at the extra step.
@@ -98,30 +100,18 @@ labels from the choices by rules which read the grids, the depth and the widths 
 The grids and the depth are those of run A (`lem:shared-parameters`(i)), and so are the widths,
 which the Core derives from the scale (the remark before Core `prop:step-locality`), at the scales
 where the operation of run A is active; and the trivial extra step of run B leaves `Ω = Λ = 𝕋` at
-the scale `a_0`. -/
+the scale `a_0`.  It holds for every construction
+(`ZeroCouplingSetting.WLConstruction.hasShiftedLabels`), so that the conditions `Λ_* ≥ 2`, `L` odd
+and `L ≥ L₀(Λ_*)` of [WL] are not needed. -/
 theorem exists_eventually_hasShiftedLabels_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
-    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L) :
+    (Λstar : ℝ) (L : ℕ) [NeZero L] :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasShiftedLabels Λstar) := by
-  -- The two runs are runs of one construction, whose densities are densities of the Core with the
-  -- same coefficients on both tori (`WLConstruction.HasDensities`; [WL] `lem:infinite-volume`).
-  have _ :=
-    @ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_levelTubeSetting
-  have _ := @ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_cover
-  -- The labels of matched terms agree at the shared scales (Supplement `S-lem:matched-terms` at
-  -- every order, `TubeSetting.IsShift.exists_agreeShifted_of_mem_labels`), which gives the
-  -- statement for a construction whose run data share the widths of the operations of the two runs
-  -- where the operation of run A is active.  The run data of a construction pin the depth, and the
-  -- depths of the two runs agree at these orders (`TubeSetting.IsShift.depth_succ_of_isActive`),
-  -- but the width of the operation is free in `ParameterConstants.RunFamily`: `HasSharedWidths` is
-  -- not yet a property of every construction.  The Core derives the width from the scale (the
-  -- remark before Core `prop:step-locality`).
-  have _ := @ZeroCouplingSetting.WLConstruction.hasShiftedLabels_of_hasSharedWidths
-  have _ := @ParameterConstants.TubeSetting.IsShift.toOperationParams_succ
-  sorry
+      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasShiftedLabels Λstar) :=
+  haveI := hsimple.neZero
+  ⟨fun _ ↦ default, .of_forall fun _ _ _ _ _ _ _ _ _ _ ↦
+    .of_forall fun w _ ↦ w.hasShiftedLabels Λstar⟩
 
 /-- **[WL] `lem:matched-decomposition`, last sentence, for every construction with the densities
 of the Core**, **tentatively** (`StoppingTerms.HasUnshiftedLabels`).  For a simple group, every
@@ -175,7 +165,7 @@ theorem exists_eventually_hasMatchedTerms_of_hasDensities (G : GaugeGroup N)
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
       P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasMatchedTerms Λstar) :=
   haveI := hsimple.neZero
-  ((exists_eventually_hasShiftedLabels_of_hasDensities G hsimple Λstar L hΛ hOdd hL).and
+  ((exists_eventually_hasShiftedLabels_of_hasDensities G hsimple Λstar L).and
     (exists_eventually_hasUnshiftedLabels_of_hasDensities G hsimple Λstar L hΛ hOdd hL)).mono
     fun _ _ _ _ _ _ _ _ ⟨h, h'⟩ ↦ (h.and h').mono fun _ _ ⟨hs, hu⟩ ↦
       ZeroCouplingSetting.WLConstruction.hasMatchedTerms_iff.2 ⟨hs, hu⟩

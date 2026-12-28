@@ -223,9 +223,9 @@ replaced by the parameters of the tube (`ParameterConstants.TubeSetting.runData`
 
 The width and `a_⋆` enter the densities, and no value is chosen here: the Core takes for the width
 of the order `n` that of the fresh density of this order (`def:treated-components`(v), the remark
-before `prop:step-locality`), and `a_⋆ ≤ a_∘ ≤ a^v_1 / (8 B₃)` (`eq:a-star`), and
-[WL] `app:constants`, stage 5, further `a_⋆ ≤ c_⋆ e^{-224 κ₁}`.  For `a_⋆ ≥ 1` the test
-of the regularity of the data with the constant `2 a_⋆` would be empty. -/
+before `prop:step-locality`, `CubeSystem.freshWidth`), and `a_⋆ ≤ a_∘ ≤ a^v_1 / (8 B₃)`
+(`eq:a-star`), and [WL] `app:constants`, stage 5, further `a_⋆ ≤ c_⋆ e^{-224 κ₁}`.  For `a_⋆ ≥ 1`
+the test of the regularity of the data with the constant `2 a_⋆` would be empty. -/
 def ROperationParams.witness (width : ℕ) (hw : 3 ≤ width) {aStar : ℝ} (ha : 0 < aStar) :
     ROperationParams where
   depth := 1
@@ -246,15 +246,15 @@ def ROperationParams.witness (width : ℕ) (hw : 3 ≤ width) {aStar : ℝ} (ha 
 data do not read** (`PreCouplingConstants.eventually_exists_isWLRun`): the rate `κ`
 ([WL] `app:constants`, stage 3), the radii `ρ`, `ρ̄` and the number `θ` of the collection (Core
 `def:collection`, `def:evaluation-pairs`), the numbers `c_θ`, `c_h` of the common radii of the
-boundary and relic terms (Core `thm:step-density`), the factor `K_m` of the second threshold of a
-step (Core `def:step-regions`(vi)), and the width of the operation of every order (Core
-`def:treated-components`(v)).
+boundary and relic terms (Core `thm:step-density`), and the factor `K_m` of the second threshold
+of a step (Core `def:step-regions`(vi)).
 
 They enter the densities, so the existence statements on the runs take them as arguments, for every
-tube setting and after `γ`: the radii `ρ_i` are functions of the tube, and so is the width of the
-order `n`, which the Core takes from the locality of the fresh density of this order (the remark
-before `prop:step-locality`), whereas `κ`, `c_θ`, `c_h` and `K_m` are chosen before `γ`, which is
-a special case.
+tube setting and after `γ`: the radii `ρ_i` are functions of the tube, whereas `κ`, `c_θ`, `c_h`
+and `K_m` are chosen before `γ`, which is a special case.  The width of the operation of every
+order is not among them: the Core derives it from the scale, as the width of the fresh density of
+this order (`CubeSystem.freshWidth`, the remark before `prop:step-locality`), and the run data of
+the construction have it (`ParameterConstants.RunFamily.IsSettingRun`).
 
 A result whose threshold for `γ` depends on one of these numbers has to bound the number before `γ`
 in its own statement.  Known so far:
@@ -277,9 +277,6 @@ structure RunNumbers where
   /-- The factor `K_m`. -/
   Km : ℝ≥0∞
   one_le_Km : 1 ≤ Km
-  /-- The width of the operation of the order `j`. -/
-  width : ℕ → ℕ
-  three_le_width : ∀ j, 3 ≤ width j
 
 namespace RunData
 
@@ -297,8 +294,6 @@ structure HasRunNumbers (R : RunNumbers) : Prop where
   ch_eq : 𝔇.c.ch = R.ch
   /-- The factor of the second threshold is `K_m`. -/
   Km_eq : 𝔇.Km = R.Km
-  /-- The operation of every order has the width of `R`. -/
-  width_eq : ∀ j, (𝔇.op j).width = R.width j
 
 /-- The numbers of the box at the numbers of `thm:minimiser` and the block size `M_c` of the
 constants of the densities of the run data. -/

@@ -17,27 +17,28 @@ from the choices by rules which read the grids, the depth, and the widths of the
 This file states the lemma for the labels of the densities of histories of two tube settings of
 run A and run B (`TubeSetting.IsShift`), with run data whose operations have the same width at the
 shared scales where the operation of run A is active (`RunData.IsShiftWidths`), and derives from it
-the first half of [WL] `lem:matched-decomposition` for a construction whose run data have this
-property (`ZeroCouplingSetting.WLConstruction.hasShiftedLabels_of_hasSharedWidths`).
+the first half of [WL] `lem:matched-decomposition` for every construction
+(`ZeroCouplingSetting.WLConstruction.hasShiftedLabels`), whose run data have this property for a
+large cutoff.
 
 ## Main definitions
 
 * `RunData.IsShiftWidths 𝔇 𝔇'`: the operations of `𝔇'` at the orders `j + 1` have the widths of
   those of `𝔇` at the orders `j ≤ k` where these are active.
-* `ParameterConstants.RunFamily.HasSharedWidths`: run data of a family on the tube settings of
-  two runs have this property.
 
 ## Main statements
 
 * `ParameterConstants.TubeSetting.IsShift.toOperationParams_succ`: the operations of the two runs
   at a shared scale where that of run A is active are the same.
+* `ParameterConstants.RunFamily.IsSettingRun.isShiftWidths`: run data of the construction have
+  this property when the first two steps of run A are not both rare.
 * `ParameterConstants.TubeSetting.IsShift.exists_agreeShifted_of_mem_labels`: **Supplement
   `S-lem:matched-terms`** for the labels, at every order: every label of `ϱ^A_n` agrees at the
   shared scales with a label of `ϱ^B_{n+1}` without large fields at the extra step.
 * `StoppingTerms.hasShiftedLabels_castStep_iff`: the shifted labels of labelled terms recast to
   another step.
-* `ZeroCouplingSetting.WLConstruction.hasShiftedLabels_of_hasSharedWidths`: [WL]
-  `lem:matched-decomposition`, first half, for a construction with shared widths.
+* `ZeroCouplingSetting.WLConstruction.hasShiftedLabels`: [WL] `lem:matched-decomposition`, first
+  half, for every construction.
 
 ## Implementation notes
 
@@ -52,11 +53,14 @@ property (`ZeroCouplingSetting.WLConstruction.hasShiftedLabels_of_hasSharedWidth
 * **The shared operations of a construction.**  The run data of a tube pin the depth
   (`TubeSetting.IsRunData`), and the depths of the two runs agree wherever the operation of run A
   is active (`TubeSetting.IsShift.depth_succ_of_isActive`, `Proof/SharedParameters.lean`).  The
-  width is free in the run data of a family (`ParameterConstants.RunFamily`); the Core derives it
-  from the scale, as the width of the fresh density of the order (the remark before Core
-  `prop:step-locality`), and the widths so derived agree at the shared scales from the third on.
-  The property `RunFamily.HasSharedWidths` is therefore not yet a property of every construction
-  of [WL].
+  width is free in the run data of a family (`ParameterConstants.RunFamily`), and those of the
+  construction have the width which the Core derives from the scale, that of the fresh density of
+  the order (`RunFamily.IsSettingRun.width_eq`, the remark before Core `prop:step-locality`).  The
+  widths so derived agree at the shared scales from the third on when the first two steps of run A
+  are not both rare (`CubeSystem.IsShift.freshWidth_succ_of_three_le`), which holds for a large
+  cutoff (`StoppingData.eventually_cubeExp_add_two_le`); and an operation is active only from the
+  order `4` on.  At the shared scales `1` and `2` the widths of the two runs may differ, after a
+  rare first step, but no operation is active there.
 * **The extra step.**  The label of run B matched to a label of run A has `Z^B_1 = ∅`: its extra
   step has the trivial choices, `Ω_1 = Λ_1 = 𝕋`, a step changes the sets of its new scale only
   (`Label.step`), and an operation enlarges the sets `Λ_j` (`Label.rLabel`).
@@ -69,6 +73,8 @@ property (`ZeroCouplingSetting.WLConstruction.hasShiftedLabels_of_hasSharedWidth
 -/
 
 @[expose] public section
+
+open Filter
 
 namespace CoreLean
 
@@ -93,11 +99,27 @@ namespace ParameterConstants
 
 variable {L : ℕ} {PC : ParameterConstants L}
 
-/-- **Run data of a family share the widths of the operations of shifted tube settings**: on the
-tube settings of run A and run B (`TubeSetting.IsShift`) the operations of run B at the shared
-scales have the widths of those of run A where these are active (`RunData.IsShiftWidths`). -/
-def RunFamily.HasSharedWidths (𝔇 : PC.RunFamily G) : Prop :=
-  ∀ ⦃S S' : PC.TubeSetting⦄, S.IsShift S' → (𝔇.runData S).IsShiftWidths (𝔇.runData S')
+/-- **Run data of the construction have the widths of run A at the shared scales where its operation
+is active** (Core, the remark before `prop:step-locality`), on the tube settings of two runs whose
+first two steps of run A are not both rare (Core `lem:component-sizes`(i)): the widths are those
+which the Core derives from the scale (`RunFamily.IsSettingRun.width_eq`), which agree from the
+shared scale `3` on (`CubeSystem.IsShift.freshWidth_succ_of_three_le`), and an operation is active
+only from the order `4` on. -/
+theorem RunFamily.IsSettingRun.isShiftWidths {𝔇 : PC.RunFamily G} {P : ZeroCouplingSetting G L}
+    (h : 𝔇.IsSettingRun P) {S S' : PC.TubeSetting} (hS : S.IsShift S')
+    (hrare : S.cubeSystem.NoConsecutiveRareFrom 0 2) :
+    (𝔇.runData S).IsShiftWidths (𝔇.runData S') := by
+  intro j hj ha
+  have h3 : 3 ≤ j := by
+    obtain ⟨h2, hd, -⟩ := ha.isStartDepth
+    have := ha.depth_lt
+    omega
+  have hL : 11 ≤ S.cubeSystem.L := by
+    have := P.twentyEight_le_L
+    simp only [TubeSetting.cubeSystem_L]
+    omega
+  rw [h.width_eq, h.width_eq]
+  exact hS.cubeSystem.freshWidth_succ_of_three_le hL (by omega) hrare h3
 
 namespace TubeSetting
 
@@ -205,26 +227,37 @@ namespace ZeroCouplingSetting.WLConstruction
 variable {L : ℕ} [NeZero L] {P : ZeroCouplingSetting G L} {T : TermConstants}
   {w : P.WLConstruction T}
 
-/-- **[WL] `lem:matched-decomposition`, first half, for a construction whose run data share the
-widths of the operations of the two runs** (`RunFamily.HasSharedWidths`; Supplement
-`S-lem:matched-terms` at the order `K'`): every label of run A at its stopping step `K'` agrees at
-the shared scales with a label of run B at `K' + 1` with no large field at the extra step.  The
-tube settings of the two stopping steps are shifts (`stoppingTubeSetting_isShift`), and
+open ConstructionConstants in
+/-- **[WL] `lem:matched-decomposition`, first half, for a construction** (Supplement
+`S-lem:matched-terms` at the order `K'`): for `K` large, every label of run A at its stopping step
+`K'` agrees at the shared scales with a label of run B at `K' + 1` with no large field at the extra
+step.  The tube settings of the two stopping steps are shifts (`stoppingTubeSetting_isShift`); for
+`K` large the first two steps of run A are not both rare
+(`StoppingData.eventually_cubeExp_add_two_le`), so that the operations of the two runs have the same
+widths where that of run A is active (`RunFamily.IsSettingRun.isShiftWidths`); and
 `TubeSetting.IsShift.exists_agreeShifted_of_mem_labels` applies with the hypotheses of the runs of
 the construction. -/
-theorem hasShiftedLabels_of_hasSharedWidths (h : w.runFamily.HasSharedWidths)
-    (Λstar : ℝ) : w.HasShiftedLabels Λstar := by
+theorem hasShiftedLabels (w : P.WLConstruction T) (Λstar : ℝ) : w.HasShiftedLabels Λstar := by
   intro mT q hmq g hg hle E _ _
-  refine ⟨0, fun K hK _ DA DB ↦ ?_⟩
+  obtain ⟨N₁, hN₁⟩ := eventually_atTop.1
+    ((w.PC.stoppingDataOf (tube hg (w.le_γ₀ hle))).eventually_cubeExp_add_two_le
+      (tube hg (w.le_γ₀ hle)).gbar)
+  refine ⟨N₁ + 2, fun K hK hNK DA DB ↦ ?_⟩
   have hS := stoppingTubeSetting_isShift (w := w) (hg := hg) (hle := hle) (mT := mT) hK.le
   set SA := w.stoppingTubeSetting hg hle mT q K hK.le
   set SB := w.stoppingTubeSetting hg hle mT q (K + 1) (hK.le.trans K.le_succ)
+  have hrare : SA.cubeSystem.NoConsecutiveRareFrom 0 2 := by
+    refine CubeSystem.noConsecutiveRareFrom_zero_two _ ?_
+    have := hN₁ (K - 2) (by omega)
+    rw [show K - 2 + 2 = K by omega] at this
+    exact this
   rw [stoppingTermsSucc, StoppingTerms.hasShiftedLabels_castStep_iff]
   intro ℓ
   obtain ⟨ℓB, hℓB, hagree, hZ⟩ := hS.exists_agreeShifted_of_mem_labels (w.runFamily.isRunData SA)
     (w.runFamily.isRunData SB) (isOperationNumbers_levelTubeSetting _ hmq)
     (isOperationNumbers_levelTubeSetting _ hmq) (w.isWLConstruction.isWLRun.hasRegularHistories SA)
-    (w.isWLConstruction.isWLRun.hasRegularHistories SB) (h hS) (w.flowCoeff hg hle K)
+    (w.isWLConstruction.isWLRun.hasRegularHistories SB)
+    (w.isWLConstruction.isWLRun.isShiftWidths hS hrare) (w.flowCoeff hg hle K)
     (w.flowCoeff hg hle (K + 1)) (isHistory_levelTubeSetting _) (isHistory_levelTubeSetting _)
     le_rfl (isStepNumbers_levelTubeSetting _)
     (fun j hj ↦ isStepNumbers_levelTubeSetting _ j (hj.trans_eq hS.k_eq.symm)) ℓ.2

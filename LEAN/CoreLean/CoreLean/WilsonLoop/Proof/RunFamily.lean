@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.RunWidths
 public import CoreLean.WilsonLoop.Core.WLRegime
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
@@ -20,7 +21,8 @@ the conditions under which they are the run data of the construction of [WL]
   and the run of a tube with given coefficients and history.
 * `ParameterConstants.RunFamily.IsSettingRun`, `ParameterConstants.RunFamily.IsWLRun`: the run
   data have the numbers of `thm:minimiser` and the transport rule of the setting `P`, satisfy the
-  Core's hypotheses of the steps, and (`IsWLRun`) have the Core's numbers of the operation
+  Core's hypotheses of the steps, have the Core's widths of the operations
+  (`CubeSystem.freshWidth`), and (`IsWLRun`) have the Core's numbers of the operation
   `s = c₉ M^{-10}` (for an admissible `c₉`), `M₀`, `β = 3/80` (`RunData.HasCoreNumbers`) and the
   hypotheses of `prop:history-regular`(i) including `a_⋆ ≤ a_∘` (`TubeSetting.HasRegularHistories`),
   and those of `thm:r-operation` on the numbers, on the tori which admit the step `k`
@@ -142,9 +144,13 @@ same numbers; Core `thm:minimiser`, `thm:inductive`): on every tube setting,
   `eq:deviation-test`, ledger #117);
 * at every history of the tube and every order `n < k`, the numbers of the run satisfy the Core's
   hypotheses of the step (`RunData.IsStepNumbers`), which [WL] asserts for the constants of the
-  construction and `γ` small (`prop:construction-admissible`, `thm:densities`).
+  construction and `γ` small (`prop:construction-admissible`, `thm:densities`);
+* the operation of every order `n` has the width `c_n` of the fresh density of this order, which
+  the Core derives from the scale (`CubeSystem.freshWidth`, `def:treated-components`(v), the
+  remark before `prop:step-locality`).
 
-These are the conditions of `RunFamily.IsWLRun` which do not read the numbers of the operation. -/
+These are the conditions of `RunFamily.IsWLRun` which do not read the numbers of the operation that
+`RunFamily.withCoreNumbers` sets. -/
 structure RunFamily.IsSettingRun (𝔇 : PC.RunFamily G) (P : ZeroCouplingSetting G L) : Prop where
   /-- The log radius and the numbers of `thm:minimiser` are those of `P`. -/
   minimiser_eq : ∀ S : PC.TubeSetting,
@@ -157,6 +163,8 @@ structure RunFamily.IsSettingRun (𝔇 : PC.RunFamily G) (P : ZeroCouplingSettin
   /-- The numbers of every step of the run of every history satisfy the Core's hypotheses. -/
   isStepNumbers : ∀ (S : PC.TubeSetting) (x : ℕ → ℝ), S.tube.IsHistory S.K S.k x →
     ∀ n < S.k, (𝔇.runData S).IsStepNumbers (S.parameterSystem x).coupling n
+  /-- The operation of every order has the width of the fresh density of this order. -/
+  width_eq : ∀ (S : PC.TubeSetting) (j : ℕ), ((𝔇.runData S).op j).width = S.cubeSystem.freshWidth j
 
 /-- The constants of run data with the setting `P` have the numbers of `thm:minimiser` of `P`, with
 their own block size `M_c`. -/
@@ -292,6 +300,7 @@ theorem isWLRun_withCoreNumbers_iff (b : ∀ S, (𝔇.runData S).BoxConstants) :
       usesMeanTransports := h.usesMeanTransports
       isStepNumbers S x hx n hn :=
         ((𝔇.runData S).isStepNumbers_withCoreNumbers_iff (b S)).2 (h.isStepNumbers S x hx n hn)
+      width_eq := h.width_eq
       hasCoreNumbers S := (𝔇.runData S).hasCoreNumbers_withCoreNumbers (b S)
       hasRegularHistories S := (hop S).1
       isOperationNumbers S := (hop S).2 }
@@ -464,8 +473,9 @@ Then for all small `γ`, all constants `T` of the terms and all other numbers `R
 may depend on the tube setting (`RunNumbers`), there are run data of the tubes such that
 
 * they are run data of the construction (`RunFamily.IsWLRun`: the numbers and the transport rule of
-  `P`, the Core's hypotheses of the steps at every order of every history, and the Core's numbers of
-  the operation, with the hypotheses of `prop:history-regular`(i) and `thm:r-operation`);
+  `P`, the Core's hypotheses of the steps at every order of every history, the widths of the
+  operations which the Core derives from the scale, and the Core's numbers of the operation, with
+  the hypotheses of `prop:history-regular`(i) and `thm:r-operation`);
 * their families of terms have the bounds of `T` (`RunFamily.HasTermBounds`);
 * on every tube setting they have the numbers which are given: `M_c` and the numbers `Q.O` of
   `lem:old-tests` (`RunData.HasPreCouplingNumbers`), those of `R` (`RunData.HasRunNumbers`), and
@@ -528,14 +538,16 @@ theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZer
       P.K eMc
       ((Nat.add_le_add_right hC.eMc_le 2).trans C.eM₂_add_two_le)
       hQ.L_mul_R₂_add_one_mul_M₁_le (R S).κ (R S).collection (R S).cθ (R S).ch
-      (fun j ↦ .witness ((R S).width j) ((R S).three_le_width j) ha) 1).withTermBounds T S.ref
+      (fun j ↦ .witness (S.cubeSystem.freshWidth j) (S.cubeSystem.three_le_freshWidth j) ha)
+      1).withTermBounds T S.ref
   have hc₀ S : (c₀ S).HasPreCouplingNumbers P.K eMc := ⟨rfl, rfl, rfl⟩
   have hrun S := (h S).1.1 (c₀ S) (hc₀ S) (R S).one_le_Km
   -- the run data with the setting, and then with the Core's numbers of the operation
   let 𝔇₀ : (C.toParameterConstants γ hγ).RunFamily G :=
     ⟨fun S ↦ S.runData (c₀ S) Q.O (R S).Km hL, fun S ↦ (hrun S).1⟩
   have h𝔇₀ : 𝔇₀.IsSettingRun P :=
-    ⟨fun S ↦ (hc₀ S).minimiser_eq, fun S ↦ (hc₀ S).usesMeanTransports, fun S ↦ (hrun S).2⟩
+    ⟨fun S ↦ (hc₀ S).minimiser_eq, fun S ↦ (hc₀ S).usesMeanTransports, fun S ↦ (hrun S).2,
+      fun _ _ ↦ rfl⟩
   let 𝔇 := 𝔇₀.withCoreNumbers fun _ ↦ b
   have hnum S : (𝔇.runData S).HasPreCouplingNumbers P.K eMc Q.O := ⟨⟨rfl, rfl, rfl⟩, rfl⟩
   have hnumop S : (𝔇.runData S).c.HasOperationNumbers (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar :=
@@ -547,7 +559,7 @@ theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZer
           ((𝔇₀.runData S).hasCoreNumbers_withCoreNumbers b) rfl⟩
   exact ⟨𝔇, hwl,
     (ParameterConstants.RunFamily.HasTermBounds.of_runData fun _ ↦ rfl).withCoreNumbers _,
-    fun S ↦ ⟨hnum S, ⟨rfl, rfl, rfl, rfl, rfl, fun _ ↦ rfl⟩, hnumop S, rfl⟩⟩
+    fun S ↦ ⟨hnum S, ⟨rfl, rfl, rfl, rfl, rfl⟩, hnumop S, rfl⟩⟩
 
 end WilsonLoop
 
