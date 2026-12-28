@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ChainCutSource
 public import CoreLean.WilsonLoop.Core.ChainCutTrivial
 public import CoreLean.WilsonLoop.Core.ChainFirstSetting
+public import CoreLean.WilsonLoop.Core.ChainPairDomains
 public import CoreLean.WilsonLoop.Core.HoleSetting
 
 /-!
@@ -112,7 +113,7 @@ theorem distGE_chainOldΩ_chainNbhd (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 �
 one component lies in the domain at a distance of `M a_n` from its complement, or at this distance
 from the domain. -/
 theorem subset_and_distGE_or_distGE (h𝒳 : ℓ.AreSmallOld P 𝒳) {Y X : Finset (C.pi n ℓ.ord_le).Idx}
-    (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) (hX : X ∈ 𝒳) {q : ℕ} (hq : q ≤ 10)
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y) (hX : X ∈ 𝒳) {q : ℕ} (hq : q ≤ 10)
     {A : Finset (Site C.size)} (hA : A ⊆ ℓ.oldNbhd X (P.oldOrder n) q) :
     A ⊆ (C.pi n ℓ.ord_le).unionSites Y ∧
         DistGE (C.pi n ℓ.ord_le).side A ((C.pi n ℓ.ord_le).unionSites Y)ᶜ ∨
@@ -162,7 +163,7 @@ which it meets, and a sequence of domains inside the old sequence, with the same
 `h`, the sequence made minimal on `𝒴` and localised is the refinement of the example, with
 `Y° = Y`, `𝒲 = 𝒲₂`. -/
 theorem isHoleRefinement (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Cubes.IsConn Y)
-    (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (hDh : D.Ω (P.oldOrder n) = ℓ.chainOldΩ P 𝒳 (P.oldOrder n)) :
     (h𝒳.outerSetting 𝔟 hL D hD ((C.pi n ℓ.ord_le).unionSites Y)).IsHoleRefinement 𝔟.M₁ n
       (C.pi n ℓ.ord_le) ((C.pi n ℓ.ord_le).unionSites Y) (P.oldOrder n) (ℓ.chainNbhd P 𝒳 2) := by
@@ -246,7 +247,7 @@ theorem secondSetting_X (Y₂ : Finset (Site C.size)) :
 section Second
 
 variable (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Cubes.IsConn Y)
-  (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+  (hY : Cubes.IsUnionOfComponents 𝒳 Y)
 include h1 hn hYc hY
 
 /-- **The sequence of the second link is the example after (G2)** (Core, `lem:second-sequence`),
@@ -326,7 +327,7 @@ def thirdSetting (Y₁ : Finset (Site C.size)) : LocalisedSetting C.eM_le_mT 27 
 the bonds, are `LocalisedSetting.IsHoleRefinement.isRefinement` and
 `LocalisedSetting.IsHoleRefinement.exists_end_or_mem_bondsWithin`. -/
 theorem isHoleRefinement_thirdSetting (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
-    (hYc : Cubes.IsConn Y) (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) :
+    (hYc : Cubes.IsConn Y) (hY : Cubes.IsUnionOfComponents 𝒳 Y) :
     (h𝒳.thirdSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).IsHoleRefinement 𝔟.M₁ n
       (C.pi n ℓ.ord_le) ((C.pi n ℓ.ord_le).unionSites Y) (P.oldOrder n) (ℓ.chainNbhd P 𝒳 2) :=
   isHoleRefinement h1 hn hYc hY (chainOldΩ_of_le_oldOrder le_rfl).symm

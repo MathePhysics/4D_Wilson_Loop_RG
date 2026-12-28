@@ -119,7 +119,7 @@ theorem IsCollarFlowConstants.hasCollarFlow_secondSetting
     (h : K.IsCollarFlowConstants hr hG eMc ν ϑ Cfl cg Cβ)
     (h𝔫 : 𝔫.UsesMinimiserConstants K hr hG eMc) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc)
     (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
-    (hYc : Cubes.IsConn Y₂) (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) :
+    (hYc : Cubes.IsConn Y₂) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂) :
     (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).HasCollarFlow
       𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑ Cfl cg Cβ := by
   have H (𝔟 : BoundaryParams C G) := Label.AreSmallOld.isHoleRefinement_secondSetting (h𝒳 := h𝒳)
@@ -138,7 +138,7 @@ theorem IsChainLinkConstants.hasChainLink_secondSetting
     (h : K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑ Cl)
     (h𝔫 : 𝔫.UsesMinimiserConstants K hr hG eMc) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc)
     (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
-    (hYc : Cubes.IsConn Y₂) (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) :
+    (hYc : Cubes.IsConn Y₂) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂) :
     (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).HasChainLink
       𝔫.cubeTest.M₁ n ((C.pi n ℓ.ord_le).unionSites Y₂) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ
         Cl := by
@@ -182,7 +182,7 @@ theorem IsMinimalOrbit.minimiserHyp_firstSetting (hK : K.IsMinimalOrbit hr hG)
 theorem IsMinimalOrbit.minimiserHyp_secondSetting (hK : K.IsMinimalOrbit hr hG)
     (h𝔫 : 𝔫.UsesMinimiserConstants K hr hG eMc) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc)
     (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
-    (hYc : Cubes.IsConn Y₂) (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) :
+    (hYc : Cubes.IsConn Y₂) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂) :
     (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).D'.MinimiserHyp
       𝔫.cubeTest.hr
         (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).Y

@@ -319,7 +319,7 @@ theorem isSmallCubeData_firstFieldRows (hF : F.gauge = 1)
 over a gauge field, with a bound `r₀` of the constraint field in the units on `Y`. -/
 theorem IsArgumentOver.unit_firstField_le {U : GField G C.size} {t n' : ℝ} {A : Form1 N C.size}
     (hF : h𝒳.IsArgumentOver hL hG 𝔫.cubeTest.eMc Y₃ Y U t n' A F)
-    (hn' : n' ≤ 1) (hY₃ : ∀ X ∈ 𝒳, (X ∩ Y₃).Nonempty → X ⊆ Y₃)
+    (hn' : n' ≤ 1) (hY₃ : Cubes.IsUnionOfComponents 𝒳 Y₃)
     (hY₃Y : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₃) ⊆
       (C.pi n ℓ.ord_le).unionSites Y)
     (hβ : E.β ≤ 1) (hθ : 2 ≤ E.θ / 2 * C.M)
@@ -427,7 +427,7 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary
       ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams)
         (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
         (hL : 28 ≤ C.L) (Y₃ Y : Finset (C.pi n ℓ.ord_le).Idx),
-      (∀ X ∈ 𝒳, (X ∩ Y₃).Nonempty → X ⊆ Y₃) → (∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) →
+      Cubes.IsUnionOfComponents 𝒳 Y₃ → Cubes.IsUnionOfComponents 𝒳 Y →
       (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₃) ⊆
         (C.pi n ℓ.ord_le).unionSites Y →
       ∀ (eW : ℕ) (hw : eW ≤ C.eM) (κ : ℝ)

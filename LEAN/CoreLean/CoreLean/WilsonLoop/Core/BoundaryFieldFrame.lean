@@ -218,7 +218,7 @@ theorem mem_boundary (hS : h𝒳.IsSourceRegion hL Λ D)
   exact mem_inter.2 ⟨hmem hy, hmem hy'⟩
 
 variable (hS : h𝒳.IsSourceRegion hL Λ D) (heMc : eMc + 2 ≤ C.eM)
-  (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) (hβ : E.β ≤ 1) (hθ : 2 ≤ E.θ / 2 * C.M)
+  (hY : Cubes.IsUnionOfComponents 𝒳 Y) (hβ : E.β ≤ 1) (hθ : 2 ≤ E.θ / 2 * C.M)
   (h : D.IsCubeFieldDefined E A₀ s F B)
   (hF : F.IsBoundedOn G ((C.pi n ℓ.ord_le).unionSites (CubeSystem.fieldCubes A₀ s)))
   (h𝔟 : ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈

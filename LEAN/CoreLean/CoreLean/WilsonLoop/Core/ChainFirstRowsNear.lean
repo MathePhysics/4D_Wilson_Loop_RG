@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.AverageDefinedGauge
 public import CoreLean.WilsonLoop.Core.BodyCentres
 public import CoreLean.WilsonLoop.Core.BoxPairMatchedNear
 public import CoreLean.WilsonLoop.Core.ChainFirstFields
+public import CoreLean.WilsonLoop.Core.ChainPairDomains
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 
 /-!
@@ -290,7 +291,7 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_firstFieldRows_le
       ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams)
         (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
         (hL : 28 ≤ C.L) (Y : Finset (C.pi n ℓ.ord_le).Idx),
-      (∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) →
+      Cubes.IsUnionOfComponents 𝒳 Y →
       ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
       ∀ (U : GField G C.size) (α : ℝ), 0 ≤ α → α ≤ c →
       SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y) U ∈

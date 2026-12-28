@@ -211,7 +211,7 @@ theorem exists_isSiteCutoff_chainNbhd (hL : 28 ≤ C.L) {eMc : ℕ} (heMc : 1 �
 component in the domain** (Core, `lem:second-pair-frame`): so no such bond is cut by the boundary of
 a box, where `ṽ` jumps. -/
 theorem exists_mem_bondsIn_treatedBox (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L)
-    {eMc : ℕ} (heMc : eMc + 2 ≤ C.eM) (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+    {eMc : ℕ} (heMc : eMc + 2 ≤ C.eM) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y))
     (hW : b.2 ∈ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2)
         (10 * C.L ^ eMc * C.L ^ P.oldOrder n) ∨
@@ -227,10 +227,8 @@ theorem exists_mem_bondsIn_treatedBox (h𝒳 : ℓ.AreSmallOld P.toOperationPara
   obtain ⟨X, hX, hbox⟩ := h𝒳.exists_treatedBox_of_mem_siteNbhd hL heMc hp
   rw [mul_assoc] at hbox
   have m₁ := (hbox b.2 (by omega)).1
-  refine ⟨X, hX, hY X hX ⟨(C.pi n ℓ.ord_le).cubeOf b.2, mem_inter.2 ⟨?_, ?_⟩⟩,
-    mem_bondsIn.2 ⟨m₁, (hbox _ (by omega)).1⟩⟩
-  · exact mem_unionSites.1 ((h𝒳 X hX).treatedBox_subset_unionSites m₁)
-  · exact mem_unionSites.1 (mem_bondsIn.1 hb).1
+  exact ⟨X, hX, hY.subset_of_mem_unionSites hX ((h𝒳 X hX).treatedBox_subset_unionSites m₁)
+    (mem_bondsIn.1 hb).1, mem_bondsIn.2 ⟨m₁, (hbox _ (by omega)).1⟩⟩
 
 open Classical in
 /-- **The gauge field `U'` as in the Core** (`lem:second-pair-frame`), on the bonds of the domain:
@@ -238,7 +236,7 @@ at a bond with an end within `10M_c a_h` of `𝒲₂`, which is a bond of a box 
 (`exists_mem_bondsIn_treatedBox`), it is `e^{ia₀(1 - θ_♭)A_X}`, and at the other bonds it is
 `U^ṽ`. -/
 theorem secondFrameField_eq (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L)
-    {eMc : ℕ} (heMc : eMc + 2 ≤ C.eM) (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+    {eMc : ℕ} (heMc : eMc + 2 ≤ C.eM) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     {U : Config N C.size} (hv : ℓ.IsSecondBoxes P 𝒳 Y β tΛ U h₀ v A)
     (hθ : IsSiteCutoff C.toScales (P.oldOrder n) r₀ (10 * C.L ^ eMc * C.L ^ P.oldOrder n)
       (ℓ.chainNbhd P.toOperationParams 𝒳 2) θ)
@@ -259,7 +257,7 @@ theorem secondFrameField_eq (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (
 domain whose first end is within the inner radius `r₀` of `θ_♭` from `𝒲₂`, `r₀ = 9M_c a_h` in the
 Core. -/
 theorem secondFrameField_eq_one (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L)
-    {eMc : ℕ} (heMc : eMc + 2 ≤ C.eM) (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+    {eMc : ℕ} (heMc : eMc + 2 ≤ C.eM) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     {U : Config N C.size} (hv : ℓ.IsSecondBoxes P 𝒳 Y β tΛ U h₀ v A)
     (hθ : IsSiteCutoff C.toScales (P.oldOrder n) r₀ r₁ (ℓ.chainNbhd P.toOperationParams 𝒳 2) θ)
     (hr₀ : r₀ ≤ 10 * C.L ^ eMc * C.L ^ P.oldOrder n) {b : Fin 4 × Site C.size}

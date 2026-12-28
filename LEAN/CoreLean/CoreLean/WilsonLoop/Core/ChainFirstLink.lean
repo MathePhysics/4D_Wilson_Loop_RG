@@ -118,10 +118,10 @@ omit T in
 /-- A component which shares a site with the domain lies in it, if the domain contains the
 components with which it shares a cube. -/
 theorem subset_of_mem_unionSites {Y : Finset (C.pi n ℓ.ord_le).Idx}
-    (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳)
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y) {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳)
     {x : Site C.size} (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X)
     (hxY : x ∈ (C.pi n ℓ.ord_le).unionSites Y) : X ⊆ Y :=
-  hY X hX ⟨_, mem_inter.2 ⟨CubeGrid.mem_unionSites.1 hx, CubeGrid.mem_unionSites.1 hxY⟩⟩
+  hY.subset_of_mem_unionSites hX hx hxY
 
 /-- **The transform of data by the function** (Core, the proof of `prop:first-configuration`), at a
 bond of a layer of the sequence localised to a domain `Y` which contains the components which it
@@ -129,7 +129,7 @@ meets: `T X` acts on the bonds with an end in the box of `X`, which are bonds of
 the other bonds the data do not change. -/
 theorem AreSmallOld.transform_glueTransform {G : GaugeGroup N}
     {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L}
-    {Y : Finset (C.pi n ℓ.ord_le).Idx} (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+    {Y : Finset (C.pi n ℓ.ord_le).Idx} (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (hT : ∀ X ∈ 𝒳, X ⊆ Y → ∀ y ∉ (C.cells n ℓ.ord_le).pointsIn
       (ℓ.treatedBox P.toOperationParams X), T X y = 1) {i : ℕ} {hi : i ≤ C.k}
     {b : Fin 4 × Site (C.cellNum i)}
@@ -228,7 +228,7 @@ a component in the domain, and let `𝖥^Λ[𝐔]` be a move of the averages of 
 there. -/
 theorem AreSmallOld.linkData_eq_transform (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
     {hL : 28 ≤ C.L} {Y : Finset (C.pi n ℓ.ord_le).Idx}
-    (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) {B : FlowBase N C.toScales}
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y) {B : FlowBase N C.toScales}
     {𝔄 H₃ : Form1 N C.size} {VΛ : Config N (C.cellNum n)} {U : Config N C.size}
     (hU : U = expMul (C.spacing 0 : ℂ) 𝔄 B.config)
     (hVΛ : ∀ X ∈ 𝒳, X ⊆ Y → ∀ b ∈ ℓ.treatedBoxBonds P X, VΛ b.1 b.2 =
@@ -288,7 +288,7 @@ averages of `U` except on the bonds of the boxes, where they are within `B₈M�
 values in `G`, and the field `V^r_Λ[U]` of the centre is the transform. -/
 theorem AreSmallOld.isLinkCentre_firstLink (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
     {hL : 28 ≤ C.L} {𝔟 : BoundaryParams C G} {Y : Finset (C.pi n ℓ.ord_le).Idx}
-    (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) {ν : FlowNumbers} {ϑf : ℝ} (hϑf : 0 ≤ ϑf)
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y) {ν : FlowNumbers} {ϑf : ℝ} (hϑf : 0 ≤ ϑf)
     {Z : ℓ.ChainCentre G}
     (hZ : (h𝒳.newSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).IsRegularCentre 𝔟.hr 𝔟.hG
       ((C.pi n ℓ.ord_le).unionSites Y) ν.a₀v ν.a₁v (h𝒳.firstLink 𝔟 hL Z))

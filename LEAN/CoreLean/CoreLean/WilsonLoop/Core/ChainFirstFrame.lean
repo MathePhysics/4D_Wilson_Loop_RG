@@ -151,7 +151,7 @@ first two facts of "The first configuration on `Y₂`"), for the field and the t
 `IsFirstArgument.isFirstConfig`: the numbers `n_𝒜 + e_E` of the first link are at most
 `2(1 + C_l)s'`, `s'` a bound of `n_𝔄 + n^∂_{𝐇₃} + e + 2s₃`, so that the bounds are those of
 `lem:collar-flow`; and in `Y₂` the function `υ₃` is `1` and the spacing is the unit. -/
-theorem IsFirstArgument.isFirstFrame (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+theorem IsFirstArgument.isFirstFrame (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (hY₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
       (C.pi n ℓ.ord_le).unionSites Y) {r : ℝ} {hr : G.IsLogRadius r}
     {c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ m e s₃ : ℝ} {B : FlowBase N C.toScales} {𝔄 A' : Form1 N C.size}

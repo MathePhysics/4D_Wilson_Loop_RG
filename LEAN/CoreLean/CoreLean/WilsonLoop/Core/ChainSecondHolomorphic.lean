@@ -188,7 +188,7 @@ configuration, the maps `𝔶`, `g` of `lem:collar-flow` and `𝒜`, `E`, `υ` o
 second link, and the pairs at which the first configuration is one of `IsFirstConfigMap`, the data
 of the second link satisfy the hypotheses of `lem:chain-link` and its objects are defined. -/
 theorem isSecondConfigMap (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Cubes.IsConn Y₂)
-    (hY₂ : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂)
+    (hY₂ : Cubes.IsUnionOfComponents 𝒳 Y₂)
     (hYY : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
       (C.pi n ℓ.ord_le).unionSites Y)
     (hθ : IsHoleCutoff C.toScales 𝔫.toBoundaryParams.eMc (P.oldOrder n)

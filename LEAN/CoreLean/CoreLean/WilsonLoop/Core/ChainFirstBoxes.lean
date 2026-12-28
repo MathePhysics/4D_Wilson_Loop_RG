@@ -158,7 +158,7 @@ theorem analyticAt_complexAverages (H : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s 
 theorem analyticAt_boxTransform (H : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y z (U e₀))
     (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y),
       AnalyticAt ℂ (fun e ↦ (U e b.1 b.2 : Mat)) e₀) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
-    (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) {x : Site C.size}
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y) {x : Site C.size}
     (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y) :
     AnalyticAt ℂ (fun e ↦ (ℓ.boxTransform P 𝒳 𝔫 R s z (U e) x : Mat)) e₀ := by
   by_cases h : ∃ X ∈ 𝒳, x ∈ (C.pi n ℓ.ord_le).unionSites X
@@ -191,7 +191,7 @@ theorem analyticAt_matchedBoxData (H : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y
 theorem analyticAt_firstExponent (H : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y z (U e₀))
     (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y),
       AnalyticAt ℂ (fun e ↦ (U e b.1 b.2 : Mat)) e₀) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
-    (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) {hL : 28 ≤ C.L} {𝔟 : BoundaryParams C G} {i : ℕ}
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y) {hL : 28 ≤ C.L} {𝔟 : BoundaryParams C G} {i : ℕ}
     {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ (h𝒳.newSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).layerBonds i hi)
     (hbY : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y)) :
@@ -229,7 +229,7 @@ theorem complexAverages_mem (H : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y z U)
 proof of `prop:first-configuration`), at the sites of the domain. -/
 theorem boxTransform_mem (H : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y z U)
     (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y), U b.1 b.2 ∈ G.carrier)
-    (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+    (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     {x : Site C.size} (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y) :
     ℓ.boxTransform P 𝒳 𝔫 R s z U x ∈ G.carrier :=
   h𝒳.glueTransform_induction (p := (· ∈ G.carrier)) (one_mem _) fun X hX hxX ↦
@@ -242,7 +242,7 @@ values in `𝔤^c` (Core, `prop:first-configuration`), on the bonds of the layer
 sequence in the domain. -/
 theorem firstExponent_mem_lie (H : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y z U)
     (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y), U b.1 b.2 ∈ G.carrier)
-    (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+    (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     {hL : 28 ≤ C.L} {𝔟 : BoundaryParams C G} {i : ℕ} {hi : i ≤ C.k}
     {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ (h𝒳.newSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).layerBonds i hi)

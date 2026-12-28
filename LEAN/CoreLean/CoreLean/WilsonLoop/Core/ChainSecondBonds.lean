@@ -258,7 +258,7 @@ omit [CompactSpace G.carrier] in
 /-- **The boxes in the domain are far from the sites `S_∂` of its boundary** (Core, the proof of
 `prop:second-configuration`: "The boxes lie at a distance of at least `6Ma_n` from the complement of
 `Y₂`"). -/
-theorem notMem_boundarySites_of_dinf_le (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+theorem notMem_boundarySites_of_dinf_le (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     {x z : Site C.size} (hx : x ∈ ℓ.treatedBoxRegion P 𝒳)
     (hxY : x ∈ (C.pi n ℓ.ord_le).unionSites Y) (hxz : Blocks.dinf x z ≤ 2 * C.L ^ n) :
     z ∉ (h𝒳.secondSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).boundarySites n
@@ -266,7 +266,7 @@ theorem notMem_boundarySites_of_dinf_le (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty
   obtain ⟨X, hX, hxX⟩ := mem_treatedBoxRegion.1 hx
   have hxu := (h𝒳 X hX).treatedBox_subset_unionSites hxX
   have hXY := unionSites_mono (g := C.pi n ℓ.ord_le)
-    (hY X hX ⟨_, mem_inter.2 ⟨mem_unionSites.1 hxu, mem_unionSites.1 hxY⟩⟩)
+    (hY.subset_of_mem_unionSites hX hxu hxY)
   obtain ⟨y, hy, hzy⟩ := mem_siteNbhd.1 (mem_inter.1 hz).2
   have h₁ := (h𝒳 X hX).distGE_treatedBox_compl_inter_Z x hxX y
     (mem_compl.2 fun h ↦ mem_compl.1 hy (hXY (mem_inter.1 h).2))
@@ -283,7 +283,7 @@ omit [CompactSpace G.carrier] in
 /-- **The boundary bonds of the second link have no end in a box** (Core, the proof of
 `prop:second-configuration`, "Outer bonds": "No box is near"). -/
 theorem notMem_bondsMeeting_treatedBoxRegion_of_mem_boundaryBonds
-    (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) (hin : i ≤ n)
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y) (hin : i ≤ n)
     (hb : b ∈ (h𝒳.secondSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).boundaryBonds n
       ((C.pi n ℓ.ord_le).unionSites Y) i hi)
     (hbY : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y)) :
@@ -309,7 +309,7 @@ omit [CompactSpace G.carrier] in
 sequence** (Core, the proof of `prop:second-configuration`): it has an end in a box, and no box is
 near a boundary bond. -/
 theorem mem_layerBonds_chainOuterSeq_of_mem_bondsMeeting (h1 : 1 ≤ P.oldOrder n)
-    (hn : P.oldOrder n < n) (hYc : Cubes.IsConn Y) (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+    (hn : P.oldOrder n < n) (hYc : Cubes.IsConn Y) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (hin : i ≤ n) (hb : b ∈ (h𝒳.outerSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).layerBonds i hi)
     (hbY : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y))
     (hbZ : b ∈ C.bondsMeeting i hi (ℓ.chainReducedRegion P 𝒳)) :
@@ -324,7 +324,7 @@ omit [CompactSpace G.carrier] in
 /-- **The blocks of a boundary bond of the second link are beyond `4M_c a_h` of `𝒲₂`** (Core, the
 proof of `prop:second-configuration`, "Outer bonds"): they are near the boundary of `Y₂`, and a
 component of `𝒲₂` is at a distance of at least `Ma_n` from it. -/
-theorem notMem_siteNbhd_of_mem_boundaryBonds (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) (hin : i ≤ n)
+theorem notMem_siteNbhd_of_mem_boundaryBonds (hY : Cubes.IsUnionOfComponents 𝒳 Y) (hin : i ≤ n)
     (hb : b ∈ (h𝒳.secondSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).boundaryBonds n
       ((C.pi n ℓ.ord_le).unionSites Y) i hi)
     (hbY : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y)) {x : Site C.size}
@@ -366,7 +366,7 @@ omit [CompactSpace G.carrier] in
 /-- **The outer part of the cut sequence and the old sequence have the same layers on the blocks of
 the boundary bonds of the second link** (Core, the proof of `prop:second-configuration`, "Outer
 bonds"). -/
-theorem sc_chainOuterSeq_eq_of_mem_boundaryBonds (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+theorem sc_chainOuterSeq_eq_of_mem_boundaryBonds (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (hin : i ≤ n) (hb : b ∈ (h𝒳.secondSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).boundaryBonds n
       ((C.pi n ℓ.ord_le).unionSites Y) i hi)
     (hbY : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y)) {x : Site C.size}

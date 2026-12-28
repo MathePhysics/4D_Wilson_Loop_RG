@@ -83,7 +83,7 @@ variable {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput} {ϑcol ϑf ϑ Cl Cfl
 /-- **The field of the move of the second link in a box** (Core, `eq:second-objects` and
 `lem:chain-link`): `e^{ia₀𝒜₂} = e^{ia₀𝒜°}e^{ia₀𝔶₃}` there, since the cut-off `χ` of the outer form
 vanishes in the boxes; and `𝒜°` is formed there with the gauge and the form of the box. -/
-theorem expU_move_of_mem_treatedBox (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂)
+theorem expU_move_of_mem_treatedBox (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
     (hχ : (𝔖₂).IsBoundaryCutoff 𝔫.toBoundaryParams.M₁ n ((C.pi n ℓ.ord_le).unionSites Y₂) χ)
     (hlink : (𝔖₂).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₂) hr hG ν ϑcol ϑf ϑ Cl U₂ Zr χ τ₀ s
       J 𝒜 E υ)
@@ -114,7 +114,7 @@ omit [CompactSpace G.carrier] in
 /-- The box at a site `x` of `Y₂ ∖ 𝒲₂` within `9M_c a_h` of `𝒲₂`, and the bounds there of the two
 fields of the second link, in the unit `a_h`, and of the two forms of the first one, in the unit
 `a_n`. -/
-private theorem exists_box_isUnitBoundAt (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂)
+private theorem exists_box_isUnitBoundAt (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
     (hY₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
       (C.pi n ℓ.ord_le).unionSites Y)
     (hfl : (𝔖₂).IsCollarFlow hG ν Cfl cg Cβ U₂ Zr t τ₀ ⟨J.toFlowBase, 𝒜, E⟩ y g)
@@ -146,8 +146,7 @@ private theorem exists_box_isUnitBoundAt (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).None
   have hbox' {z} (hz : dinf x z ≤ C.L ^ h + 2) := hbox z (by rw [mul_assoc]; omega)
   have hxX := hbox' (z := x) (by simp)
   have hsubX := (h𝒳 X hX).treatedBox_subset_unionSites
-  have hXY : X ⊆ Y₂ := hY X hX ⟨_, mem_inter.2
-    ⟨mem_unionSites.1 (hsubX hxX.1), mem_unionSites.1 (mem_sdiff.1 hx).1⟩⟩
+  have hXY : X ⊆ Y₂ := hY.subset_of_mem_unionSites hX (hsubX hxX.1) (mem_sdiff.1 hx).1
   have hsc : (𝔖₂).D.toDomSeq.sc x = h := h𝒳.sc_chainOldSeq_eq hL hxX.2 fun hx₁ ↦
     (mem_sdiff.1 hx).2 (chainNbhd_mono one_le_two hx₁)
   have hsub₂ : ℓ.treatedBox P.toOperationParams X ⊆ (𝔖₂).X :=
@@ -200,7 +199,7 @@ these sites (`secondFrameField_eq_one`).
 
 The Core quotes the step of the proof of `prop:third-configuration` on the second configuration.
 Here it is the identity of the four factors `expU_frameForm_scaleForm`. -/
-theorem isUnitBoundAt_secondFrameForm (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂)
+theorem isUnitBoundAt_secondFrameForm (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
     (hY₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
       (C.pi n ℓ.ord_le).unionSites Y)
     (hχ : (𝔖₂).IsBoundaryCutoff 𝔫.toBoundaryParams.M₁ n ((C.pi n ℓ.ord_le).unionSites Y₂) χ)
@@ -265,7 +264,7 @@ the layer `0` of the old sequence does not reach `𝒲₂`), and `E₂ = E°` aw
 domain.  Hence `𝔶₂ = 𝒜₂` by `lem:collar-flow`, and since `θ_∂ = θ_♭ = 1` there, the product of the
 four factors of `expU_frameForm_scaleForm` is trivial. -/
 theorem secondFrameForm_eq_zero (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
-    (hYc : Cubes.IsConn Y₂) (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂)
+    (hYc : Cubes.IsConn Y₂) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
     (hY₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
       (C.pi n ℓ.ord_le).unionSites Y)
     (hχ : (𝔖₂).IsBoundaryCutoff 𝔫.toBoundaryParams.M₁ n ((C.pi n ℓ.ord_le).unionSites Y₂) χ)

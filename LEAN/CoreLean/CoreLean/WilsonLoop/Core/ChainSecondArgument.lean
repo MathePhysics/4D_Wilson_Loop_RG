@@ -55,7 +55,7 @@ local notation "𝔖₂" => secondSetting h𝒳 𝔟 hL (CubeGrid.unionSites (C.
 /-- **`𝒜°` vanishes on the bonds with an end in `S_∂`** (Core, the proof of
 `prop:second-configuration`: "The boxes lie at a distance of at least `6Ma_n` from the complement of
 `Y₂`"). -/
-theorem innerForm_eq_zero_of_mem_boundarySites (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+theorem innerForm_eq_zero_of_mem_boundarySites (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (h𝔞 : ∀ x, (∀ X ∈ 𝒳, X ⊆ Y → x ∉ ℓ.treatedBox P X) → ∀ μ, 𝔞 μ x = 0) {μ : Fin 4}
     {x : Site C.size}
     (hx : x ∈ (𝔖₂).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y) ∨
@@ -104,7 +104,7 @@ variable [NeZero N]
 proof of `prop:second-configuration`), in the setting of the refinement on `Y₂ ∖ 𝒲₂`, for a base of
 this setting with the configuration `W₀`: with the bound `s₁` of `n_{𝔶₃} + n_{𝒜°} + n^∂_{𝐇'₂}` and
 the bound `s₂` of `E°`, which is `0` off the layers of the old sequence. -/
-theorem IsSecondFrame.isLinkArgument (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+theorem IsSecondFrame.isLinkArgument (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     {hG : G.LieInput} {ν : FlowNumbers}
     (h𝔞 : ∀ x, (∀ X ∈ 𝒳, X ⊆ Y → x ∉ ℓ.treatedBox P X) → ∀ μ, 𝔞 μ x = 0)
     {U₂ : SupportField G (𝔖₂).X} {Zr : MinimiserCentre G C.toScales} {τ₀ s₁ s₂ : ℝ}
