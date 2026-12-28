@@ -48,8 +48,7 @@ and the constraint field is small.  The admissibility is `lem:argument-admissibl
   of the walks is large against their number `M₁`; so
   `ArgumentNumbers.exists_chainFamilies_admitsArguments` holds for any numbers and does not use the
   lemma.
-* **The order `n`** of the operation satisfies `n + 1 ≤ k`, by `ArgumentNumbers.IsWalkFor`.  The
-  Core has `n ≤ k`; the last order is not covered.
+* **The order `n`** of the operation is any `n ≤ k`, as in the Core.
 
 ## References
 
@@ -201,8 +200,8 @@ parameters which live on the cubes of `(𝖻_X^{∼3})⁻`, and its constraint f
 `a e^{112κ} ‖𝔟‖ ≤ c₁₂`.
 
 The hypothesis `ArgumentNumbers.AdmitsArguments` has the numerical hypotheses of
-`lem:argument-admissible`(ii) and the order `n + 1 ≤ k` of that lemma; the Core has `n ≤ k`.  The
-exponent `p` is as in `MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary`. -/
+`lem:argument-admissible`(ii).  The exponent `p` is as in
+`MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary`. -/
 def MinimiserConstants.IsBodyFirstBound (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (eMc : ℕ) (c₉ B₈ : ℝ) (A : ArgumentNumbers) (c C₃ : ℝ) : Prop :=
   ∀ {C : CubeSystem} {𝔫 : StageNumbers C G},
@@ -363,14 +362,12 @@ end Defined
 `MinimiserConstants.IsBodyFirstBound` on the families and on the argument can be met, for any
 numbers `K` of `lem:argument-admissible`, in the order of the constants of the Core.  For every
 block size `L^w` of the walks above a cutoff there are the numbers `W`; for the size `γ` of the
-second entries in the local domains there is `c > 0`, which depends on `L`, `W` and `γ` only; and at
-block sizes `M_c` and `M` of `def:block-size`, on a torus with `10 M a_k < ℓ_𝕋`, there are families
-of the chain with these numbers which admit all arguments over the new sequence with
+second entries in the local domains there is `c > 0`, which depends on `K`, `L`, `W` and `γ` only;
+and at block sizes `M_c` and `M` of `def:block-size`, on a torus with `10 M a_k < ℓ_𝕋`, there are
+families of the chain with these numbers which admit all arguments over the new sequence with
 `t, α, γ₀ ≤ c`, and whose terms read the second entries only.
 
-The condition on the torus is a part of the hypotheses of `thm:r-operation`, `20 M a_k < ℓ_𝕋`.  The
-hypothesis `n < k` is that of `ArgumentNumbers.IsWalkFor`, the range of upstream's
-`argument_admissible_ii_T`; the Core has the operations of the order `n = k` too. -/
+The condition on the torus is a part of the hypotheses of `thm:r-operation`, `20 M a_k < ℓ_𝕋`. -/
 theorem ArgumentNumbers.exists_chainFamilies_admitsArguments [NeZero N] {G : GaugeGroup N}
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (K : ArgumentNumbers)
     {L : ℕ} (hodd : Odd L) (hL₀ : 28 ≤ L) :
@@ -381,7 +378,7 @@ theorem ArgumentNumbers.exists_chainFamilies_admitsArguments [NeZero N] {G : Gau
         (𝔟 : BoundaryParams C G) {κ : ℝ}, C.L = L → 1 ≤ κ →
         (W.data 0).IsBlockSize 1 (L ^ 𝔟.eMc) →
         (W.data 𝔟.eMc).IsBlockSize κ (L ^ C.eM) → γ * Real.exp (112 * κ) ≤ W.c₁₂ →
-        n < C.k → 10 * C.L ^ C.eM < C.L ^ C.mT →
+        10 * C.L ^ C.eM < C.L ^ C.mT →
         ∃ E : Label.ChainFamilies h𝒳 hL 𝔟 κ, E.IsSupplied W γ ∧ E.IsPairFunction ∧
           ∀ {βd t α γ₀ : ℝ}, 1 / 2 ≤ βd → βd < 1 → 0 ≤ t → t ≤ c → α ≤ c → 0 ≤ γ₀ → γ₀ ≤ c →
             K.AdmitsArguments (h𝒳.chainNewSeq hL) E.new βd t α γ₀ := by
@@ -391,12 +388,12 @@ theorem ArgumentNumbers.exists_chainFamilies_admitsArguments [NeZero N] {G : Gau
   refine ⟨W, rfl, fun {γ} hγ hγ₀ ↦ ?_⟩
   obtain ⟨c, hc, hsm⟩ := K.exists_isSmall (L := L) (by omega) (200 * L) W.w
     (lt_min W.cE_pos (by norm_num : (0 : ℝ) < 1 / 48)) hγ
-  refine ⟨c, hc, fun {C n ℓ P 𝒳} h𝒳 hL 𝔟 {κ} hCL hκ hMc hM hγκ hn hT ↦ ?_⟩
+  refine ⟨c, hc, fun {C n ℓ P 𝒳} h𝒳 hL 𝔟 {κ} hCL hκ hMc hM hγκ hT ↦ ?_⟩
   obtain ⟨E, hE, hS⟩ := H h𝒳 hL 𝔟 hCL hκ hMc hM hγ hγ₀ hγκ
   refine ⟨E, hE, hS, fun hβ hβ₁ ht htc hα hγ₀ hγc ↦ ?_⟩
   refine K.admitsArguments_of_isSupplied hE.new ?_ hγ hβ hβ₁ ht hγ₀ ?_
   · rw [hE.eW_eq]
-    exact K.isWalkFor W hCL ((le_max_right _ _).trans hw) hM hn
+    exact K.isWalkFor W hCL ((le_max_right _ _).trans hw) hM ℓ.ord_le
       Label.AreSmallOld.chainNewSeq_Ω_succ hT
   · rw [hE.eW_eq, show C.toScales.L = L from hCL]
     exact hsm _ _ _ htc hα hγc

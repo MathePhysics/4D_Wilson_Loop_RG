@@ -59,11 +59,9 @@ obtains from it the conditions of `prop:parameter-field` on the pair
   `ArgumentNumbers.IsSmall`.
 * **The remainder `p''`** is `0` at the bonds which are not interior to the cubes `Z` of the field,
   since a frame is compared at all bonds of `Z`.  So the frame depends on `Z`.
-* **The order `n`** satisfies `n + 1 ≤ k` in `ArgumentNumbers.IsWalkFor`.  This is the range of the
-  Core's lemma, whose walks are those of a step (`def:step-setting`), and of upstream's
-  `argument_admissible_ii_T`.  The Core forms the fields of the chains of an operation for all
-  `n ≤ k`, so the operations of the last order `n = k` are not covered by the results which use
-  `IsWalkFor`.
+* **The order `n`** satisfies `n ≤ k` in `ArgumentNumbers.IsWalkFor`, as for the operations of
+  `prop:membership-operation`, where the Core uses the lemma.  Upstream's
+  `argument_admissible_ii_T` has `n + 1 ≤ k`, so its transfer leaves the last order `n = k` open.
 
 ## References
 
@@ -118,13 +116,8 @@ theorem IsFormOf.restrictCells_ψ_mem (hG : G.LieInput) (hF : F.IsFormOf G a U X
 
 /-- The continued `K` is antisymmetric everywhere. -/
 theorem IsFormOf.restrictCells_K_antisymm (hF : F.IsFormOf G a U X J) (μ ν : Fin 4) (x : Site m) :
-    (F.restrictCells X).K μ ν x = -(F.restrictCells X).K ν μ x := by
-  change (if plaqCorners x μ ν ⊆ X then F.K μ ν x else 0) =
-    -(if plaqCorners x ν μ ⊆ X then F.K ν μ x else 0)
-  rw [plaqCorners_comm x ν μ]
-  split_ifs with hx
-  · rw [hF.K_antisymm x ν μ (plaqCorners_comm x μ ν ▸ hx)]
-  · simp
+    (F.restrictCells X).K μ ν x = -(F.restrictCells X).K ν μ x :=
+  hF.restrictK_K_antisymm ν μ x
 
 /-- The remainder `p''` has values in `𝔤ᶜ`, for `K`, `ψ`, `𝐉` with values in `𝔤ᶜ` and a
 configuration with values in `Gᶜ`. -/
@@ -221,7 +214,7 @@ theorem trivial [NeZero N] (ht : 0 ≤ t) (hα : 0 ≤ α) (hγ₀ : 0 ≤ γ₀
   size _ _ := .zero _ _ _ _ _ hγ₀
 
 /-- **The pair `(U, J(U))` of a regular gauge field is a regular argument over `U`** (Core
-`lem:frame-admissible`: the frame `(U, 0, 0, J(U))`), with `A' = 0` and the forms `(0, 0, J(U))`.
+`def:chain-entries`(iii), the current `J(U)` of a base), with `A' = 0` and the forms `(0, 0, J(U))`.
 The regular fields have the current bounded by `t/a_j³` at the bonds with both ends in `Ω_j`; a
 bond with its base in the layer `m` has its other end in `Ω_{m-1}`, which gives `γ₀ = L³t`. -/
 theorem ofCurrent [NeZero R] [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier]
@@ -397,9 +390,8 @@ structure IsWalkFor {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : Doma
     (n RW w : ℕ) : Prop where
   /-- The block size of the walks is at most that of the sequence. -/
   w_le : w ≤ e
-  /-- The order is below the last one, `n + 1 ≤ k`, as in upstream's `argument_admissible_ii_T`.
-  This excludes the operations of the last order `n = k`. -/
-  lt_k : n < S.k
+  /-- The order is at most the last one.  Upstream's `argument_admissible_ii_T` has `n < k`. -/
+  le_k : n ≤ S.k
   /-- The last domain is `Ω_n`. -/
   Ω_succ : D.Ω (n + 1) = ∅
   /-- The torus is large. -/
@@ -426,7 +418,7 @@ numbers.
   smallness holds with `(1 + |z|)α` and `(1 + |z|)γ₀` in the place of `α` and `γ₀`, which is
   `eq:argument-admissible-family`.
 
-The order `n` satisfies `n + 1 ≤ k` (`ArgumentNumbers.IsWalkFor`).  Part (i) of the lemma, for the
+The order `n` satisfies `n ≤ k` (`ArgumentNumbers.IsWalkFor`).  Part (i) of the lemma, for the
 domains of `cor:landau-block-inverse` and the sets `Y(σ)`, is not stated here. -/
 def Supplies [NeZero N] (hG : G.LieInput) (L : ℕ) : Prop :=
   ∀ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R R' : ℕ} [NeZero R'] (D : DomainSeq S e he R)
@@ -460,11 +452,11 @@ field, and the quadruples `q_z` of its family, are admissible on cubes
 
 The proof is `sorry`: the lemma is reserved for upstream. Upstream's
 `WalkFamilies.argument_admissible_ii_T` is the lemma on upstream's sequences of domains and sets
-of the torus, for the same orders `n + 1 ≤ k` and the same local domains, and what remains is its
-transfer to the sequences and the unions of cubes used here. Its second sequence is the old
-sequence of the first; for any other with smaller domains the units are smaller, and the
-conditions on the argument hold in them too. Both measure the plaquettes in the Hilbert–Schmidt
-norm `hs`, so no factor `√N` enters the numbers. -/
+of the torus, for the orders `n + 1 ≤ k` and the same local domains.  What remains is its transfer
+to the sequences and the unions of cubes used here, and the last order `n = k`.  Its second
+sequence is the old sequence of the first; for any other with smaller domains the units are
+smaller, and the conditions on the argument hold in them too.  Both measure the plaquettes in the
+Hilbert–Schmidt norm `hs`, so no factor `√N` enters the numbers. -/
 theorem exists_supplies [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier]
     (hG : G.LieInput) {L : ℕ} (hodd : Odd L) (hL : 28 ≤ L) :
     ∃ K : ArgumentNumbers, K.Supplies hG L := by
@@ -502,10 +494,10 @@ theorem exists_isSmall {L : ℕ} (hL : 0 < L) (RW w : ℕ) {cΓ γ : ℝ} (hcΓ 
 /-- **The walks of a block size of `def:block-size` fit** (Core `def:parameter-operators`(i),
 `def:block-size`): for a sequence with `Ω_{n+1} = ∅` on a large torus, whose block size `L^e` is
 one of `def:block-size` for the walk numbers `W`, if the block size `L^w` of the walks has
-`w ≥ m₁ + 4`.  The order satisfies `n + 1 ≤ k` only because of `ArgumentNumbers.IsWalkFor`. -/
+`w ≥ m₁ + 4`. -/
 theorem isWalkFor {L : ℕ} (W : LocalisationWalkConstants L) {S : Scales} {e : ℕ} {he : e ≤ S.mT}
     {R : ℕ} {D : DomainSeq S e he R} {n eMc : ℕ} {κ : ℝ} (hL : S.L = L) (hw : K.m₁ + 4 ≤ W.w)
-    (hb : (W.data eMc).IsBlockSize κ (L ^ e)) (hn : n < S.k) (hΩ : D.Ω (n + 1) = ∅)
+    (hb : (W.data eMc).IsBlockSize κ (L ^ e)) (hn : n ≤ S.k) (hΩ : D.Ω (n + 1) = ∅)
     (hT : 10 * S.L ^ e < S.L ^ S.mT) : K.IsWalkFor D n (200 * L) W.w := by
   subst hL
   have h := W.walkBlock_mul_le hb
@@ -522,8 +514,7 @@ theorem isWalkFor {L : ℕ} (W : LocalisationWalkConstants L) {S : Scales} {e : 
 /-- **The numbers and the walks of families `E` admit arguments of the sizes `t`, `α`, `γ₀`** (Core
 `lem:argument-admissible`(ii), its numerical hypotheses): the walks fit in the cubes of `D`, the
 radii of the local domains of `E` are positive, their Hölder exponent is at most that of the forms,
-and the numbers of the argument are small, with `c_Γ = min(c_E, 1/48)`.  By the field `isWalkFor`
-the order satisfies `n + 1 ≤ k`. -/
+and the numbers of the argument are small, with `c_Γ = min(c_E, 1/48)`. -/
 structure AdmitsArguments [NeZero N] {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
     (D : DomainSeq S e he R) {hG : G.LieInput} {w m n : ℕ} {hw : w ≤ e} {κ : ℝ}
     (E : ParameterFamilies (D.reblock w hw).toSeqDom hG m n κ) (βd t α γ₀ : ℝ) : Prop where
