@@ -165,11 +165,11 @@ theorem MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument {r : ℝ}
   have hsx := (le_div_iff₀' hC₂₉₀).1 hs₁c.2.2.2
   have hsm₁ := hsm.of_le ((min_le_left _ _).trans (min_le_left d₁ d₂))
     ((min_le_left _ _).trans (min_le_left x₁ x₂))
-      (labelMoveSize_mono (zero_le_one.trans hKc₁) (le_max_left _ _) hC₂₄' hsm.rc_pos.le)
+      (labelMoveSize_mono (zero_le_one.trans hKc₁) (le_max_left _ _) hC₂₄' hsm.rc_pos.le le_rfl)
         (le_max_left _ _)
   have hsm₂ := hsm.of_le ((min_le_left _ _).trans (min_le_right d₁ d₂))
     ((min_le_left _ _).trans (min_le_right x₁ x₂))
-      (labelMoveSize_mono (zero_le_one.trans hKc₂) (le_max_right _ _) hC₂₄' hsm.rc_pos.le)
+      (labelMoveSize_mono (zero_le_one.trans hKc₂) (le_max_right _ _) hC₂₄' hsm.rc_pos.le le_rfl)
         (le_max_right _ _)
   obtain ⟨havg, -, -⟩ := Hlabel h𝔫 h𝔱 hPa hsm₂ ((labelDataSize_antitone
     (min_le_right δ₁ δ₂)).trans hsize.1.2) hY h𝒵.label hF hq hbα hbτ hqF

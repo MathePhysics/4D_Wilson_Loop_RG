@@ -317,11 +317,11 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
   have hdelta := Label.le_of_labelDataSize_le hε.le hsize'.1.1
   obtain ⟨havgY, havgX, V', W, hout, HL⟩ := Hlabel h𝔫 h𝔱 rfl
     (hsm.of_le (min_le_right _ _) ((min_le_left _ _).trans (min_le_right _ _))
-      (labelMoveSize_mono (zero_le_one.trans hKc₂) (le_max_right _ _) hC₂₄' hsm.rc_pos.le)
+      (labelMoveSize_mono (zero_le_one.trans hKc₂) (le_max_right _ _) hC₂₄' hsm.rc_pos.le le_rfl)
         (le_max_right _ _)) hsize'.1.2 hY h𝒵.label hF hq hbα hbτ hqF
   -- the configurations with free data
   have hsm₁ := hsm.of_le (min_le_left e₁ e₂) ((min_le_left _ _).trans (min_le_left x₁ x₂))
-    (labelMoveSize_mono hKc₀ (le_max_left _ _) hC₂₄' hsm.rc_pos.le) (le_max_left _ _)
+    (labelMoveSize_mono hKc₀ (le_max_left _ _) hC₂₄' hsm.rc_pos.le le_rfl) (le_max_left _ _)
   have hdefs := (Hmove h𝔫 h𝔱.usesAxialOrMeanTransports rfl hsm₁ hY
     h𝒵.toIsWilsonCentreAt
     (fun i hi b hb ↦ ⟨(hF.box i hi b hb).1, (hF.box i hi b hb).2.trans hdelta.2.1⟩)
@@ -485,10 +485,10 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt
   obtain ⟨-, hcR', hCr'⟩ := hε₂c
   rw [le_div_iff₀' hCr₀] at hCr'
   have hsm₁ := hsm.of_le (min_le_left e₁ e₂) ((min_le_left _ _).trans (min_le_left x₁ x₂))
-    (labelMoveSize_mono (zero_le_one.trans hKc₁) (le_max_left _ _) hC₂₄' hsm.rc_pos.le)
+    (labelMoveSize_mono (zero_le_one.trans hKc₁) (le_max_left _ _) hC₂₄' hsm.rc_pos.le le_rfl)
       (le_max_left _ _)
   have hsm₂ := hsm.of_le (min_le_right e₁ e₂) ((min_le_left _ _).trans (min_le_right x₁ x₂))
-    (labelMoveSize_mono (zero_le_one.trans hKc₂) (le_max_right _ _) hC₂₄' hsm.rc_pos.le)
+    (labelMoveSize_mono (zero_le_one.trans hKc₂) (le_max_right _ _) hC₂₄' hsm.rc_pos.le le_rfl)
       (le_max_right _ _)
   refine Hreg h𝔫 h𝔱 hPa hsm₁
     ((Label.labelDataSize_antitone (min_le_left δ₁ δ₂)).trans hsize.1.1) hεs hεs' hY h𝒵 hF hq hbα
