@@ -58,6 +58,7 @@ theorem isStepDensity_initial (Φ : StepFrame C G) (Rf : ∀ j (hj : j ≤ C.k),
   second_sum _ _ h0 := absurd h0 (by norm_num)
   stateLocal _ := ⟨_, Density.stateLocal_initialTerm _⟩
   integrable _ := integrable_initialWeight _
+  weight_one _ := rfl
   countable := Density.hasCountableBoundaryTerms_initial _
   confined _ := ⟨fun _ h0 h1 => absurd (h1.trans h0) (by norm_num), fun _ hr => absurd hr (Finset.notMem_empty _)⟩
   nested _ _ hj := absurd hj (Nat.not_lt_zero _)
@@ -410,7 +411,8 @@ theorem StepWorld.exists_splitSetting (𝒲 : StepWorld Φ) (hk : n < C.k) {ϱ :
   · -- the exponent is bounded: the density with the single term `t`
     exact Density.IsDensity.exists_norm_expExponent_le (ϱ := { Index := Unit, term := fun _ => t, couplings := ϱ.couplings })
       ⟨h.isDensity.regular, h.isDensity.regular_sum, h.isDensity.regularC, h.isDensity.regularC_sum, h.isDensity.real, fun _ => ht.isTerm⟩ ()
-  · exact CoreTerm.isStepGaugeInvariant_of_setting ht.isTerm h.isDensity.regular h.isDensity.regularC hf ht.axial hS 𝒲.isOldTests (𝒲.oldTests₀ (Nat.zero_lt_of_lt hk)) 𝒲.isBoundaryDefined hd0 d4 d1
+  · exact CoreTerm.isStepGaugeInvariant_of_setting ht.isTerm h.isDensity.regular h.isDensity.regularC hf ht.axial
+      ht.weight_one hS 𝒲.isOldTests (𝒲.oldTests₀ (Nat.zero_lt_of_lt hk)) 𝒲.isBoundaryDefined hd0 d4 d1
       P.bare_le hdat hk
   · rcases Nat.eq_zero_or_pos n with h0 | hn
     · refine CoreTerm.dataRegularAtStep_zero hS 𝒲.isOldTests h0 P.hyp.numbers (fun Ω => (t.label.regionSupport_sites_zero (hLR := hLR) (h1 := heM) (h2 := hRM) h0).le) ?_

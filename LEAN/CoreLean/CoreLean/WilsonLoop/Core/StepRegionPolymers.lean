@@ -204,7 +204,7 @@ theorem TorusStep.exists_regionPolymers (𝒯 : TorusStep 𝒲 hk Rf D) (h : IsR
   let w := (stepLocalWeights ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m h.split.numbers.M_le h.newΛ_eq h.stateLocal t').toStepWeights h.newΛ_eq
   -- the function under the integral vanishes at the fields which are not good
   have h0 : ∀ y ∈ Q, y ∉ goodFields f h.split.reference Ω R Λ t' Q → t.stepTermIntegrand Φ.c D f T h.split.reference Ω R t' Λ y = 0 := fun y hy hy' => by
-    have k := exists_stepTermIntegrand_eq_weight_smul.choose_spec.2 ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m ht.isTerm ht.axial h.stateLocal h.split.reference h.split.isBoundaryChange 𝒲.fieldClose 𝒲.c_bc_le h.split.numbers
+    have k := exists_stepTermIntegrand_eq_weight_smul.choose_spec.2 ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m ht.isTerm ht.axial ht.weight_one h.stateLocal h.split.reference h.split.isBoundaryChange 𝒲.fieldClose 𝒲.c_bc_le h.split.numbers
       (h.split.outer Ω) h.split.threshold h.split.threshold_le h.R_sub h.newΛ_eq h.Λ_sub (D := D) (by rw [h.g_eq, hgD]) (𝒲.thr_small n hk).1 (𝒲.thr_small n hk).2 (hQ y hy)
       (fun h1 h2 h3 h4 h5 => absurd ⟨hy, h1, h2, h3, h4, h5⟩ hy') (fun h1 h2 h3 h4 h5 => absurd ⟨hy, h1, h2, h3, h4, h5⟩ hy') (𝒥 := 0) (fun h1 h2 h3 h4 h5 => absurd ⟨hy, h1, h2, h3, h4, h5⟩ hy')
     rw [k, IsRegionStep.weight_eq_zero (h := h) ba hy hy', mul_zero, zero_smul]

@@ -129,6 +129,7 @@ theorem IsStepDensity.withSeq {ϱ : Density C G n} (h : Φ.IsStepDensity Rf ϱ) 
     exact e ▸ h.second_sum j hj h1
   stateLocal := h.stateLocal
   integrable := h.integrable
+  weight_one := h.weight_one
   countable := h.countable
   confined := h.confined
   nested := h.nested

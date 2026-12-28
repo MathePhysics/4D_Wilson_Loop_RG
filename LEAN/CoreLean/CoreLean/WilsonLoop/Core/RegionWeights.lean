@@ -159,7 +159,7 @@ theorem integrand_eq (i : o.Inner) (hba : ba.IsGood) (hcb : ∀ j < n, |(D.coupl
   have hl : IsFormLink (S₀).P.hG (S₀).size_eq (S₀).seqDom.collarDomain (fieldStep h.split.reference y.1).unitForms (⟨(o.Dy y).U, 0, 0, _root_.CoreLean.current (aC ba.walk) (S₀).P.hG (o.Dy y).U⟩ : Quad ba.walk N).U
       (⟨(o.Dy y).U, 0, 0, _root_.CoreLean.current (aC ba.walk) (S₀).P.hG (o.Dy y).U⟩ : Quad ba.walk N).J (i.X y).σ :=
     Eq.mpr (congrArg (fun J => IsFormLink (S₀).P.hG (S₀).size_eq (S₀).seqDom.collarDomain (fieldStep h.split.reference y.1).unitForms (o.Dy y).U J (i.X y).σ) (quad_J_of_zero (S := ba.walk) (o.Dy y).U _)) (hi.link y)
-  have k := exists_stepTermIntegrand_eq_weight_smul.choose_spec.2 ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m ht.isTerm ht.axial h.stateLocal h.split.reference h.split.isBoundaryChange 𝒲.fieldClose 𝒲.c_bc_le h.split.numbers
+  have k := exists_stepTermIntegrand_eq_weight_smul.choose_spec.2 ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m ht.isTerm ht.axial ht.weight_one h.stateLocal h.split.reference h.split.isBoundaryChange 𝒲.fieldClose 𝒲.c_bc_le h.split.numbers
     (h.split.outer Ω) h.split.threshold h.split.threshold_le h.R_sub h.newΛ_eq h.Λ_sub (D := D) (by rw [h.g_eq, hgD]) (𝒲.thr_small n hk).1 (𝒲.thr_small n hk).2 (hQ y.1 y.2.1)
     (fun _ _ _ _ _ => ba.A.posDef_unitRealForm (S₀).size_eq hl ba.innerSet_subset (hi.bg y _ ba.innerSet_subset))
     (fun _ _ _ _ _ b _ => (mul_le_mul_of_nonneg_left (h.boundaryField_lt hQ y ht b).le exists_stepTermIntegrand_eq_weight_smul.choose_spec.1.le).trans hf.weight_le)

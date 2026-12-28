@@ -99,6 +99,7 @@ theorem isStepTerm_newTerm {hn₀ : n ≤ Φ.D₀.toSeqDom.k} (ht : Φ.IsStepTer
     · exact (TermAction.extend_R_of_ne _ _ _ _ _ _ _ h hj).trans ((ht.rTerms_eq j hj h1 (by omega)).trans (hRf j hj (by omega)).symm)
   stateLocal := ⟨_, (stateLocal_stepNewTerm hΛ hf).mulFactor a⟩
   integrable := integrable_newTerm hΛ hm φ _ Bn e a hI hQ hw
+  weight_one := rfl
   countable := hasCountableBoundaryTerms_stepNewTerm hΛ Φ.c.collection φ _ Bn e ht.isTerm hR11 ht.countable
   confined := Label.step_confinedRelics _ T.hLR ht.confined
   nested := Label.step_isNested _ T.hLR ht.nested

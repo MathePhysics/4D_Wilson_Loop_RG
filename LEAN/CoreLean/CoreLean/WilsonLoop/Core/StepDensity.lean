@@ -191,6 +191,10 @@ structure IsStepDensity {n : ℕ} (Rf : ∀ j (hj : j ≤ C.k), RTermFamily N (C
   stateLocal : ∀ ℓ, ∃ f : (ϱ.term ℓ).ComponentForm, f.StateLocal
   /-- The function under the operation is integrable. -/
   integrable : ∀ ℓ, MeasureTheory.Integrable (ϱ.term ℓ).integrand (ϱ.term ℓ).measure
+  /-- **The weight of every term is `1`** (`CoreTerm.weight`): the densities of the measures `τ_X` are those of the component
+  forms.  A stop-gap of the merge of the two mechanisms of densities (`CoreTerm.weight` and `ComponentForm.weight`); the
+  follow-up moves the tests of the step into the integrand, removes `CoreTerm.weight` and this field. -/
+  weight_one : ∀ ℓ, (ϱ.term ℓ).weight = 1
   countable : ϱ.HasCountableBoundaryTerms
   confined : ∀ ℓ, (ϱ.term ℓ).label.ConfinedRelics
   nested : ∀ ℓ, (ϱ.term ℓ).label.IsNested

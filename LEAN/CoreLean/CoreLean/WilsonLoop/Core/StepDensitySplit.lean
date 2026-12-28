@@ -78,7 +78,7 @@ theorem termSplits_of_sum {ι : Type} [Fintype ι] {J : ι → (GField G (C.cell
 structure IsSplitSetting {r₀ : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r₀ L} {hr : G.IsLogRadius r₀} {hG : G.LieInput} {eMc : ℕ} (c : DensityConstants C G)
     (Dc : DensityCouplings N C) (f : t.ComponentForm) (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk) (B : BoundaryChangeConstants) (t' : ℝ≥0∞) : Prop where
   bounded : ∃ M, ∀ x, ‖t.expExponent c Dc x‖ ≤ M
-  invariant : f.IsStepGaugeInvariant c Dc hk
+  invariant : f.IsStepGaugeInvariant c hk
   reference : T.HasReferenceFamilies
   regular : t.DataRegularAtStep c (fun Ω => (T.W Ω).sites) (c.historyTests.newDataConstant T.ε)
   support : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus

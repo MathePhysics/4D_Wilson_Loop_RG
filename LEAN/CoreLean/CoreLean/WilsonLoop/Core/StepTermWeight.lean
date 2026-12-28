@@ -194,6 +194,8 @@ theorem IsDensityTerm.stepTermIntegrand_eq_mul {S : DensitySpaces N C} (ht : t.I
 
 `stepTermIntegrand = e^{E₀} z^{(n)}_out χ_{n+1}(Ω_{n+1}) (∏_𝒳 weights) exp(𝒲(U_{n+1}) − E + 𝒥 + 𝔕 + 𝔚 + ∑_b 𝗃_b)`.
 
+The weight of the term (`CoreTerm.weight`) is `1` (the stop-gap of `StepFrame.IsStepDensity.weight_one`).
+
 The hypotheses on the inner form, on `𝐇^{(n)}`, and on the inner integral are for the fields of the support of the new term. -/
 theorem exists_stepTermIntegrand_eq_weight_smul :
     ∃ K₁ : ℝ, 0 < K₁ ∧ ∀ {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {n : ℕ} {t : CoreTerm C G n} {c : DensityConstants C G}
@@ -204,7 +206,8 @@ theorem exists_stepTermIntegrand_eq_weight_smul :
       {ΩD : Set (Tor (ellT (refStep T Ω R Λ).seqDom.L (refStep T Ω R Λ).seqDom.mT))} [Fact ((refStep T Ω R Λ).seqDom.IsWide ΩD)]
       (A₀ : ActStep (refStep T Ω R Λ).P.hG rM F hj hmw hC ΩD γ CD) (hγr : 0 ≤ F.γr)
       (hSb : (refStep T Ω R Λ).innerSet Λ ⊆ bStarO (refStep T Ω R Λ).seqDom n) (m : ℕ) {S : DensitySpaces N C} (_ : t.IsDensityTerm c D S)
-      (_ : t.HasAxialBackground c c.historyTests.𝔱) (hf : f.StateLocal) (hT : T.HasReferenceFamilies) {B : BoundaryChangeConstants}
+      (_ : t.HasAxialBackground c c.historyTests.𝔱) (_ : t.weight = 1) (hf : f.StateLocal) (hT : T.HasReferenceFamilies)
+      {B : BoundaryChangeConstants}
       (_ : K.IsBoundaryChangeConstants hr hG eMc O B) (_ : B.LocalisedFieldClose O c.historyTests K.eM₁ K.R₂) (_ : B.c_bc ≤ c.historyTests.cubeTest.r)
       (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (_ : t.label.stepOuter Ω ⊆ (T.W Ω).sites)
       (_ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) {t' : ℝ≥0∞} (_ : t' ≤ c.historyTests.ϑ n)
@@ -235,7 +238,7 @@ theorem exists_stepTermIntegrand_eq_weight_smul :
             Complex.exp (stepTermExponentAt A₀ hγr hSb m D hT 𝒥 y) := by
   obtain ⟨K₁, hK₁, key⟩ := exists_outerFactor_smul_eq
   refine ⟨K₁, hK₁, ?_⟩
-  intro N C G _ _ n t c D f r L O K hr hG eMc hk T Ω R Λ rM F hj mw hmw hC γ CD ΩD _ A₀ hγr hSb m S ht hax hf hT B hBc hBl hr' hN hΛn hϑ t' ht' hR hΛ hΛR hg hϑ0
+  intro N C G _ _ n t c D f r L O K hr hG eMc hk T Ω R Λ rM F hj mw hmw hC γ CD ΩD _ A₀ hγr hSb m S ht hax hw1 hf hT B hBc hBl hr' hN hΛn hϑ t' ht' hR hΛ hΛR hg hϑ0
     hϑ1 y hH hΓ hbf 𝒥 h𝒥
   by_cases hy : y ∈ t.stepTermSupport c f T hT Ω R Λ
   swap
@@ -279,7 +282,7 @@ theorem exists_stepTermIntegrand_eq_weight_smul :
     have h3' := h3.trans (congrArg₂ (· * ·) (congrArg _ (mul_eq_zero_of_right _ hz)) rfl)
     rw [mul_zero, zero_mul] at h3'
     rw [k1, h3', mul_zero, mul_zero, zero_smul]
-  have h1 := ht.stepTermIntegrand_eq_mul hax hf hT hBc hN hΛn hϑ t' hR hg hy hH (hΓ hy hχ ha ho hz) ha
+  have h1 := ht.stepTermIntegrand_eq_mul hax hw1 hf hT hBc hN hΛn hϑ t' hR hg hy hH (hΓ hy hχ ha ho hz) ha
   have hσR : (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).R = R := Label.StepChoice.ofCascade_R_of_subset hR
   have h2 := key (T := T.componentFibre hT f (stepTermFibre y)) t' (hσR.symm ▸ hΛR) (D := D) (f.fibrePoint (stepTermFibre y) 1) (unitComp T Ω R Λ)
     (compQuad A₀ hγr hSb m (t.stepTermToBlock c f T Ω R Λ y) (stepTermFibre y) (stepTermVout y)) T.hyp.g_pos hϑ0 hϑ1 (hbf hy hχ ha ho hz) hy.2.2 (fun ho => h𝒥 hy hχ ha ho hz)
