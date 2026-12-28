@@ -13,6 +13,8 @@ of `V`, the functions of the cubes of the step satisfy theirs in every layer, an
 estimate of Cauchy and the number `L^{4(n-j)}` of the cubes of `π_j` in a cube of `π_n`.
 
 * `PairFieldBounds.toFieldBounds`: the three bounds as `FieldBounds`.
+* `layerOmega`, `layerOmega_eq_walkSeq`, `layerOmega_le`: the factor `ω_M` of the decay from
+  layer to layer, with the separation product `R M` of the step.
 * `rangedField_pairBounds`: `lem:step-field-pairs` for the form `𝓗°(s)` with the centre `X`.
 * `FormFam`: a function of the forms which is holomorphic and bounded at the forms with small numbers.
 * `LayerSetting`, `layerPot`, `LayerSetting.sum_layerPot`, `LayerSetting.norm_layerPot_le`: the corollary.
@@ -87,8 +89,32 @@ theorem PairFieldBounds.toFieldBounds {V : Config N (SequenceAverages.N0 S)} {β
     have e : ∀ a b c : ℝ, a * b * c = a * (c * b) := fun a b c => by ring
     exact e _ _ _
 
-/-- The factor `ω_M` of the decay of the field from layer to layer. -/
-def layerOmega (S : SeqDom) (mw : ℕ) (F : WalkNums) : ℝ := Real.exp (-(27 / 2 * (F.δ / 4 / 2) * (S.L ^ mw : ℕ)))
+/-- **The factor `ω_M` of the decay of the field from layer to layer** (Core
+`eq:parameter-step-field`): `exp(-½ δ₅ R M)` with `δ₅ = (δ/4)/2` and the separation product
+`R M = R L^{m_M}` of the sequence, which is that of its walk sequence (`layerOmega_eq_walkSeq`).
+On the steps of a label `R = 27`, and this is the source's `ω_M = e^{-(27/2)δ₅M}`; for `R ≥ 27` it
+is at most `ω_M` (`layerOmega_le`). -/
+def layerOmega (S : SeqDom) (F : WalkNums) : ℝ :=
+  Real.exp (-(1 / 2 * (F.δ / 4 / 2) * ((S.R * S.L ^ S.mM : ℕ) : ℝ)))
+
+/-- `ω_M` is the factor of `lem:step-field` on the walk sequence of the step, whose separation
+product is that of the sequence (`retainedBaseReblock_R_mul_pow_mM`). -/
+theorem layerOmega_eq_walkSeq (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM)
+    (hC : RetainedBaseCells (oldSeq S n) mw) (F : WalkNums) :
+    layerOmega S F = Real.exp (-(1 / 2 * (F.δ / 4 / 2) *
+      (((TT).R * (TT).L ^ (TT).mM : ℕ) : ℝ))) := by
+  rw [layerOmega, retainedBaseReblock_R_mul_pow_mM]
+  rfl
+
+/-- **`ω_M` is at most `e^{-(27/2)δ₅M}`** for a separation `R ≥ 27` (Core
+`eq:parameter-step-field`, `def:step-setting`). -/
+theorem layerOmega_le (S : SeqDom) (F : WalkNums) (hδ : 0 ≤ F.δ) (hR : 27 ≤ S.R) :
+    layerOmega S F ≤ Real.exp (-(27 / 2 * (F.δ / 4 / 2) * ((S.L ^ S.mM : ℕ) : ℝ))) := by
+  refine Real.exp_le_exp.2 (neg_le_neg ?_)
+  have h : (27 : ℝ) * ((S.L ^ S.mM : ℕ) : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
+    exact_mod_cast Nat.mul_le_mul_right _ hR
+  have hδ' : 0 ≤ F.δ / 4 / 2 := by positivity
+  nlinarith
 
 variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U' : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
@@ -116,14 +142,15 @@ structure PairOver (U₁ : Config N (SequenceAverages.N0 (TT))) (V : Config N (S
 /-- **`lem:step-field-pairs` for the form `𝓗°(s)`** with the centre `X`, on a set of sites in blocks of scales at most
 `i ≤ n`. -/
 theorem rangedField_pairBounds {X₀ Z₀ : Finset (scaleGrid S n).Idx} (h : FieldData O U' v g A X₀ Z₀) (hnum : FieldNums O (Quad.move U' v) g A Bb)
-    (hL : 11 ≤ S.L) (hβ1 : F.β ≤ 1) (hLω : (S.L : ℝ) ^ 3 * layerOmega S mw F ≤ 1) (hV : V.IsGaugeField)
+    (hL : 11 ≤ S.L) (hβ1 : F.β ≤ 1) (hLω : (S.L : ℝ) ^ 3 * layerOmega S F ≤ 1) (hV : V.IsGaugeField)
     {W : Set (Tor (ellT S.L S.mT))} {i : ℕ} (hin : i ≤ n)
     (hsc : ∀ x ∈ RetainedSmallField.fineSet S W, oldScale S n mw hmw' hC x ≤ i) (hα0 : 0 ≤ α)
     (hα : 6 * (S.L : ℝ) ^ 3 * α ≤ 1)
     (hp' : PairOver (n := n) (mw := mw) (hmw' := hmw') (hC := hC) (Quad.move U' v).U V A' α
       (RetainedSmallField.fineSet S W)) {p : (scaleGrid S n).Idx → ℂ} (hp : ∀ c, ‖p c‖ < Real.exp κp) :
     FieldBounds S W n V F.β (2 * S.L ^ 3 * (FieldNums.η₀ hmw' hC F κp C₁₉ Bb *
-      ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - i - 1))) (rangedField O (Quad.move U' v) g A X₀ Z₀ p) := by
+      ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - i - 1)))
+      (rangedField O (Quad.move U' v) g A X₀ Z₀ p) := by
   have hadm := h.adm
   rw [← YSigma_gcells X₀ Z₀] at hadm
   have hη₀ : 0 ≤ FieldNums.η₀ hmw' hC F κp C₁₉ Bb := by
@@ -131,8 +158,10 @@ theorem rangedField_pairBounds {X₀ Z₀ : Finset (scaleGrid S n).Idx} (h : Fie
     have h2 := hnum.c1
     have h3 := hnum.Bb_nonneg
     unfold FieldNums.η₀; positivity
-  have hF := (step_field_pairs hG (O.pf _) hnum.C₁₉_nonneg hL hnum.R27 (div_pos hnum.δ_pos (by norm_num)) hnum.r1 hnum.c1
-    hnum.β_nonneg hβ1 hLω (gT Z₀) h.gcells_subset U' (fun c => p (Function.invFun (gctr S n) c.1)) v h.lie h.skew hadm
+  rw [layerOmega_eq_walkSeq S n mw hmw' hC F] at hLω ⊢
+  have hF := (step_field_pairs hG (O.pf _) hnum.C₁₉_nonneg hL (div_pos hnum.δ_pos (by norm_num))
+    hnum.r1 hnum.c1 hnum.β_nonneg hβ1 hLω (gT Z₀) h.gcells_subset U'
+    (fun c => p (Function.invFun (gctr S n) c.1)) v h.lie h.skew hadm
     (fun c => hp _) _ (fun c => rowsProj_mem hG _ _) (h.small Z₀ subset_rfl)
     (rowsQ_support S n mw hmw' hC hj hnum.RM hnum.RMT hG O.σ.cset O.σ.bset (fun c hc => (O.σ_c c).1 hc)
       (fun b hb => (O.σ_b b).1 hb) rM g _ A)
@@ -225,7 +254,7 @@ structure LayerSetting (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C�
   nums : FieldNums O (Quad.move U' v) g A Bb
   L11 : 11 ≤ S.L
   β_le : F.β ≤ 1
-  Lω : (S.L : ℝ) ^ 3 * layerOmega S mw F ≤ 1
+  Lω : (S.L : ℝ) ^ 3 * layerOmega S F ≤ 1
   V_mem : ∀ μ x, V μ x ∈ G.carrier
   α_nonneg : 0 ≤ α
   α_le : 6 * (S.L : ℝ) ^ 3 * α ≤ 1
@@ -254,15 +283,16 @@ include h
 theorem conn_reads : ∀ i ∈ T, Cubes.IsConn i.2 ∧ FormReads i.dom (Φ i) := fun i hi => ⟨h.isConn i hi, h.reads i hi⟩
 
 /-- The factor of the layers. -/
-theorem factor_mem (e : ℕ) : 0 < ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ e ∧ ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ e ≤ 1 := by
+theorem factor_mem (e : ℕ) :
+    0 < ((S.L : ℝ) ^ 3 * layerOmega S F) ^ e ∧ ((S.L : ℝ) ^ 3 * layerOmega S F) ^ e ≤ 1 := by
   have hL0 : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
-  have h1 : 0 < (S.L : ℝ) ^ 3 * layerOmega S mw F := mul_pos (pow_pos hL0 3) (Real.exp_pos _)
+  have h1 : 0 < (S.L : ℝ) ^ 3 * layerOmega S F := mul_pos (pow_pos hL0 3) (Real.exp_pos _)
   exact ⟨pow_pos h1 e, pow_le_one₀ h1.le h.Lω⟩
 
 /-- The field on the domain of a term. -/
 theorem fieldBounds {i : FinerIdx hj.le} (hi : i ∈ T) (hY : i.hat ⊆ Y) {p : (scaleGrid S n).Idx → ℂ}
     (hp : ∀ Δ, ‖p Δ‖ < Real.exp κp) :
-    FieldBounds S i.dom n V F.β (η * ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - lay i - 1))
+    FieldBounds S i.dom n V F.β (η * ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1))
       (rangedField O (Quad.move U' v) g A i.hat (Y \ i.hat) p) := by
   refine (rangedField_pairBounds (h.data i hi hY) h.nums h.L11 h.β_le h.Lω (fun μ x => G.unitary _ (h.V_mem μ x))
     (h.lay_le i hi) (h.layer i hi) h.α_nonneg h.α_le (h.pair i hi) hp).mono_h ?_
@@ -270,7 +300,7 @@ theorem fieldBounds {i : FinerIdx hj.le} (hi : i ∈ T) (hY : i.hat ⊆ Y) {p : 
   exact mul_le_mul_of_nonneg_right h.η₀_le (h.factor_mem _).1.le
 
 /-- `ηε < t_*`. -/
-theorem lt_ts (e : ℕ) : η * ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ e < ts :=
+theorem lt_ts (e : ℕ) : η * ((S.L : ℝ) ^ 3 * layerOmega S F) ^ e < ts :=
   (mul_le_of_le_one_right h.η_pos.le (h.factor_mem e).2).trans_lt h.η_lt
 
 theorem analyticAt {i : FinerIdx hj.le} (hi : i ∈ T) (hY : i.hat ⊆ Y) {p : (scaleGrid S n).Idx → ℂ}
@@ -284,10 +314,10 @@ theorem analyticAt {i : FinerIdx hj.le} (hi : i ∈ T) (hY : i.hat ⊆ Y) {p : (
 theorem norm_constituent_le {i : FinerIdx hj.le} (hi : i ∈ T) (hY : i.hat ⊆ Y) {p : (scaleGrid S n).Idx → ℂ}
     (hp : ∀ Δ, ‖p Δ‖ < Real.exp κp) (k : Fin 4 → Fin (StepCubes.stepQ S n)) :
     ‖cauchyConstituent (Φ i) (StepCubes.stepZeta S n k) (rangedField O (Quad.move U' v) g A i.hat (Y \ i.hat) p)‖ ≤
-      (1 + 3 * cζ) * η / (ts - η) * (((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - lay i - 1) *
+      (1 + 3 * cζ) * η / (ts - η) * (((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1) *
         (ϱ i.1 * Real.exp (-(κ * i.size)))) := by
   obtain ⟨hε0, hε1⟩ := h.factor_mem (n - lay i - 1)
-  set ε := ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - lay i - 1) with hε
+  set ε := ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1) with hε
   have hηε : 0 < η * ε := mul_pos h.η_pos hε0
   have hK : 0 ≤ ϱ i.1 * Real.exp (-(κ * i.size)) := mul_nonneg (h.ϱ_nonneg _) (Real.exp_pos _).le
   have hc : 0 < 1 + 3 * cζ := by linarith only [h.cζ_nonneg]
@@ -307,7 +337,8 @@ theorem norm_constituent_le {i : FinerIdx hj.le} (hi : i ∈ T) (hY : i.hat ⊆ 
 /-- **`cor:layer-r-potentials`**, the bound `eq:layer-r-potentials`: with numbers `ε_j` which bound the factors
 `(L³ω_M)^{max\{0, n - i(τ) - 1\}}` of the layers of the terms of scale `j`. -/
 theorem norm_layerPot_le (hY : Cubes.IsConn Y) {ε : Fin (n + 1) → ℝ} (hε0 : ∀ j, 0 ≤ ε j)
-    (hε : ∀ i ∈ T, ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - lay i - 1) ≤ ε i.1) {κ' : ℝ} (hκ' : 0 ≤ κ')
+    (hε : ∀ i ∈ T, ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1) ≤ ε i.1) {κ' : ℝ}
+    (hκ' : 0 ≤ κ')
     (hκ : kappaC + 5 + κ' ≤ κ) (hκκ : 13 * (18 * κ' + 1) ≤ κp - 1) :
     ‖layerPot O (Quad.move U' v) g A T Φ h.conn_reads Y‖ ≤
       2 ^ 9 * PolymerGrid.D7 * 2 ^ 29 * ((1 + 3 * cζ) * η / (ts - η)) *
@@ -316,7 +347,7 @@ theorem norm_layerPot_le (hY : Cubes.IsConn Y) {ε : Fin (n + 1) → ℝ} (hε0 
   set c₀ := (1 + 3 * cζ) * η / (ts - η) with hc₀
   have hc₀0 : 0 ≤ c₀ := div_nonneg (mul_nonneg (by linarith only [h.cζ_nonneg]) h.η_pos.le) (sub_pos.2 h.η_lt).le
   have hL0 : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
-  set Bd : FinerIdx hj.le → ℝ := fun i => c₀ * (((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - lay i - 1) *
+  set Bd : FinerIdx hj.le → ℝ := fun i => c₀ * (((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1) *
     (ϱ i.1 * Real.exp (-(κ * i.size)))) with hBd
   have hBd0 : ∀ i, 0 ≤ Bd i := fun i => mul_nonneg hc₀0 (mul_nonneg (h.factor_mem _).1.le
     (mul_nonneg (h.ϱ_nonneg _) (Real.exp_pos _).le))
@@ -351,7 +382,8 @@ theorem norm_layerPot_le (hY : Cubes.IsConn Y) {ε : Fin (n + 1) → ℝ} (hε0 
 
 /-- **`eq:layer-r-potentials`** with the rate of the Core: for `κ ≥ 5(κ_c + 6)` and `κ₁ ≥ 2¹⁰κ`, and `2η ≤ t_*`. -/
 theorem norm_layerPot_le_rate (hY : Cubes.IsConn Y) {ε : Fin (n + 1) → ℝ} (hε0 : ∀ j, 0 ≤ ε j)
-    (hε : ∀ i ∈ T, ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - lay i - 1) ≤ ε i.1) (hκ : 5 * (kappaC + 6) ≤ κ)
+    (hε : ∀ i ∈ T, ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1) ≤ ε i.1)
+    (hκ : 5 * (kappaC + 6) ≤ κ)
     (hκp : 2 ^ 10 * κ ≤ κp) (hη : 2 * η ≤ ts) :
     ‖layerPot O (Quad.move U' v) g A T Φ h.conn_reads Y‖ ≤
       2 ^ 39 * PolymerGrid.D7 * (1 + 3 * cζ) * (η / ts) *

@@ -163,7 +163,7 @@ structure BoundarySetting (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ 
   nums : FieldNums O (Quad.move U' v) g A Bb
   L11 : 11 ≤ S.L
   β_le : F.β ≤ 1
-  Lω : (S.L : ℝ) ^ 3 * layerOmega S mw F ≤ 1
+  Lω : (S.L : ℝ) ^ 3 * layerOmega S F ≤ 1
   V_mem : ∀ μ x, V μ x ∈ G.carrier
   α_nonneg : 0 ≤ α
   α_le : 6 * (S.L : ℝ) ^ 3 * α ≤ 1
@@ -201,9 +201,10 @@ variable (h : BoundarySetting O U' v g A V A' α T τ near w d₀ Nc κ B₀ Bb 
 include h
 
 /-- The factor of the layers. -/
-theorem factor_mem (e : ℕ) : 0 < ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ e ∧ ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ e ≤ 1 := by
+theorem factor_mem (e : ℕ) :
+    0 < ((S.L : ℝ) ^ 3 * layerOmega S F) ^ e ∧ ((S.L : ℝ) ^ 3 * layerOmega S F) ^ e ≤ 1 := by
   have hL0 : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
-  have h1 : 0 < (S.L : ℝ) ^ 3 * layerOmega S mw F := mul_pos (pow_pos hL0 3) (Real.exp_pos _)
+  have h1 : 0 < (S.L : ℝ) ^ 3 * layerOmega S F := mul_pos (pow_pos hL0 3) (Real.exp_pos _)
   exact ⟨pow_pos h1 e, pow_le_one₀ h1.le h.Lω⟩
 
 /-- `0 < e^{-δ₅d₀/(4L^n)} ≤ 1`. -/
@@ -229,7 +230,7 @@ theorem η₀_nonneg : 0 ≤ 2 * (S.L : ℝ) ^ 3 * FieldNums.η₀ hmw' hC F κp
 /-- **The field on the inner set of a term** carries the further factor of the distance. -/
 theorem fieldBounds_inner {i : ι} (hi : i ∈ T) (hY : (τ i).idx.hat ⊆ Y) {p : (scaleGrid S n).Idx → ℂ}
     (hp : ∀ Δ, ‖p Δ‖ < Real.exp κp) :
-    FieldBounds S (τ i).inner n V F.β (η * (((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (τ i).lay - 1) *
+    FieldBounds S (τ i).inner n V F.β (η * (((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (τ i).lay - 1) *
       if near i then nearFactor S n F d₀ else 1) * nearFactor S n F d₀)
       (rangedField O (Quad.move U' v) g A (τ i).idx.hat (Y \ (τ i).idx.hat) p) := by
   have hε := (h.factor_mem (n - (τ i).lay - 1)).1.le
@@ -247,7 +248,7 @@ theorem fieldBounds_inner {i : ι} (hi : i ∈ T) (hY : (τ i).idx.hat ⊆ Y) {p
     split_ifs
     · exact le_rfl
     · exact mul_le_mul_of_nonneg_right hE1 hE0.le
-  have h4 : 0 ≤ ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (τ i).lay - 1) *
+  have h4 : 0 ≤ ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (τ i).lay - 1) *
       ((if near i then nearFactor S n F d₀ else 1) * nearFactor S n F d₀) :=
     mul_nonneg hε ((mul_nonneg hE0.le hE0.le).trans h3)
   have h5 := mul_le_mul_of_nonneg_right h.η₀_le h4
@@ -257,7 +258,7 @@ theorem fieldBounds_inner {i : ι} (hi : i ∈ T) (hY : (τ i).idx.hat ⊆ Y) {p
 /-- **The field on the support of a term.** -/
 theorem fieldBounds {i : ι} (hi : i ∈ T) (hY : (τ i).idx.hat ⊆ Y) {p : (scaleGrid S n).Idx → ℂ}
     (hp : ∀ Δ, ‖p Δ‖ < Real.exp κp) :
-    FieldBounds S (τ i).dom n V F.β (η * (((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (τ i).lay - 1) *
+    FieldBounds S (τ i).dom n V F.β (η * (((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (τ i).lay - 1) *
       if near i then nearFactor S n F d₀ else 1))
       (rangedField O (Quad.move U' v) g A (τ i).idx.hat (Y \ (τ i).idx.hat) p) := by
   have hε := (h.factor_mem (n - (τ i).lay - 1)).1.le
@@ -275,9 +276,10 @@ theorem fieldBounds {i : ι} (hi : i ∈ T) (hY : (τ i).idx.hat ⊆ Y) {p : (sc
     exact mul_le_mul_of_nonneg_right h.η₀_le hε
 
 /-- The factor of a term lies in `(0, 1]`. -/
-theorem weight_mem (i : ι) : 0 < ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (τ i).lay - 1) *
+theorem weight_mem (i : ι) : 0 < ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (τ i).lay - 1) *
       (if near i then nearFactor S n F d₀ else 1) ∧
-    ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (τ i).lay - 1) * (if near i then nearFactor S n F d₀ else 1) ≤ 1 := by
+    ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (τ i).lay - 1) *
+      (if near i then nearFactor S n F d₀ else 1) ≤ 1 := by
   obtain ⟨h1, h2⟩ := h.factor_mem (n - (τ i).lay - 1)
   obtain ⟨h3, h4⟩ := h.nearFactor_mem
   split_ifs
@@ -297,10 +299,11 @@ theorem norm_constituent_le {i : ι} (hi : i ∈ T) (hY : (τ i).idx.hat ⊆ Y) 
     (hp : ∀ Δ, ‖p Δ‖ < Real.exp κp) (k : Fin 4 → Fin (StepCubes.stepQ S n)) :
     ‖cauchyConstituent (τ i).Φ (StepCubes.stepZeta S n k)
         (rangedField O (Quad.move U' v) g A (τ i).idx.hat (Y \ (τ i).idx.hat) p)‖ ≤
-      (1 + 3 * cζ) * η / (ts - η) * ((((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (τ i).lay - 1) *
+      (1 + 3 * cζ) * η / (ts - η) * ((((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (τ i).lay - 1) *
         if near i then nearFactor S n F d₀ else 1) * (w i * Real.exp (-(κ * (τ i).idx.size)))) := by
   obtain ⟨hε0, hε1⟩ := h.weight_mem i
-  set ε := ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (τ i).lay - 1) * (if near i then nearFactor S n F d₀ else 1) with hε
+  set ε := ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (τ i).lay - 1) *
+    (if near i then nearFactor S n F d₀ else 1) with hε
   have hηε : 0 < η * ε := mul_pos h.η_pos hε0
   have hK : 0 ≤ w i * Real.exp (-(κ * (τ i).idx.size)) := mul_nonneg (h.w_nonneg i hi) (Real.exp_pos _).le
   have hc : 0 < 1 + 3 * cζ := by linarith only [h.cζ_nonneg]
@@ -320,10 +323,11 @@ theorem norm_constituent_le {i : ι} (hi : i ∈ T) (hY : (τ i).idx.hat ⊆ Y) 
 
 /-- The sum over the near terms (`eq:boundary-potentials-sum`, `eq:boundary-geometry`). -/
 theorem sum_near_le {κ₁ : ℝ} (hκ₁ : kappaC + 1 ≤ κ₁) :
-    ∑ i ∈ T.filter near with (τ i).idx.hat ⊆ Y, ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (τ i).lay - 1) *
+    ∑ i ∈ T.filter near with (τ i).idx.hat ⊆ Y,
+      ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (τ i).lay - 1) *
         (w i * Real.exp (-(κ₁ * (τ i).idx.size))) ≤
       Y.card * ∑ i : Fin (n + 1), (S.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-        ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (i : ℕ) - 1) * Nc i := by
+        ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (i : ℕ) - 1) * Nc i := by
   have hω := h.factor_mem 1
   rw [pow_one] at hω
   refine (Finset.sum_le_sum fun i hi => ?_).trans (sum_boundary_count_le (T := T.filter near) (idx := fun i => (τ i).idx)
@@ -361,13 +365,13 @@ theorem norm_boundaryPot_le (hY : Cubes.IsConn Y) {κ' : ℝ} (hκ' : 0 ≤ κ')
     (hκκ : 71 * (18 * κ' + 1) ≤ κp - 1) :
     ‖boundaryPot O (Quad.move U' v) g A T τ Y‖ ≤ 2 ^ 26 * ((1 + 3 * cζ) * η / (ts - η)) *
       (nearFactor S n F d₀ * ∑ i : Fin (n + 1), (S.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-          ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀) *
+          ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀) *
         Real.exp (-((κ' - 2) * linearSize S n (gset S n Y))) := by
   set c₀ := (1 + 3 * cζ) * η / (ts - η) with hc₀
-  set ε : ι → ℝ := fun i => ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (τ i).lay - 1) *
+  set ε : ι → ℝ := fun i => ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (τ i).lay - 1) *
     (if near i then nearFactor S n F d₀ else 1) with hε
   set sN := ∑ i : Fin (n + 1), (S.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-    ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (i : ℕ) - 1) * Nc i with hsN
+    ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (i : ℕ) - 1) * Nc i with hsN
   have hc₀0 : 0 ≤ c₀ := div_nonneg (mul_nonneg (by linarith only [h.cζ_nonneg]) h.η_pos.le) (sub_pos.2 h.η_lt).le
   have hD7 : (0 : ℝ) < PolymerGrid.D7 := PolymerGrid.D7_pos
   obtain ⟨hE0, hE1⟩ := h.nearFactor_mem
@@ -458,7 +462,7 @@ theorem norm_boundaryPot_le_rate (hY : Cubes.IsConn Y) (hκ : 5 * (kappaC + 7) �
     (hη : 2 * η ≤ ts) :
     ‖boundaryPot O (Quad.move U' v) g A T τ Y‖ ≤ 2 ^ 27 * (1 + 3 * cζ) * (η / ts) *
       (nearFactor S n F d₀ * ∑ i : Fin (n + 1), (S.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-          ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀) *
+          ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀) *
         Real.exp (-(4 / 5 * κ * linearSize S n (gset S n Y))) := by
   have hkc : 512 ≤ kappaC := by
     have := Real.log_nonneg (one_le_two : (1 : ℝ) ≤ 2)
@@ -468,7 +472,7 @@ theorem norm_boundaryPot_le_rate (hY : Cubes.IsConn Y) (hκ : 5 * (kappaC + 7) �
     (by linarith only [hκ, hkc]) (by linarith only [hκ, hκp, hkc])
   rw [add_sub_cancel_right] at h1
   have hB : 0 ≤ nearFactor S n F d₀ * ∑ i : Fin (n + 1), (S.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-      ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀ := by
+      ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀ := by
     refine add_nonneg (mul_nonneg h.nearFactor_mem.1.le (Finset.sum_nonneg fun i _ => mul_nonneg (mul_nonneg (by positivity)
       (h.factor_mem _).1.le) ?_)) (mul_nonneg PolymerGrid.D7_pos.le h.B₀_nonneg)
     exact (Finset.sum_nonneg fun t ht => mul_nonneg (h.w_nonneg t (Finset.mem_filter.1 (Finset.mem_filter.1 ht).1).1)

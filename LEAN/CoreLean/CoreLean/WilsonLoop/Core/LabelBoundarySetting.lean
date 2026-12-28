@@ -115,7 +115,8 @@ theorem boundarySetting (ℓ : Label C n) (hL : 15 ≤ C.L) (hR : ∀ i ≤ n + 
     {Y : Finset (scaleGrid D.toSeqDom n).Idx}
     (hdata : ∀ i ∈ T, ((τ i).toTerm hL (hR _ le_rfl) hΩ).idx.hat ⊆ Y → FieldData O U' v g A ((τ i).toTerm hL (hR _ le_rfl) hΩ).idx.hat
       (Y \ ((τ i).toTerm hL (hR _ le_rfl) hΩ).idx.hat))
-    (hnums : FieldNums O (Quad.move U' v) g A Bb) (hβ : F.β ≤ 1) (hLω : (C.L : ℝ) ^ 3 * layerOmega D.toSeqDom mw F ≤ 1)
+    (hnums : FieldNums O (Quad.move U' v) g A Bb) (hβ : F.β ≤ 1)
+    (hLω : (C.L : ℝ) ^ 3 * layerOmega D.toSeqDom F ≤ 1)
     (hV : ∀ μ x, V μ x ∈ G.carrier) (hα : 0 ≤ α) (hα1 : 6 * (C.L : ℝ) ^ 3 * α ≤ 1)
     (hpair : ∀ i ∈ T, PairOver (n := n) (mw := mw) (hmw' := hmw') (hC := hC) (Quad.move U' v).U V A' α
       (fineSet D.toSeqDom (C.toScales.toTorus (τ i).dom)))

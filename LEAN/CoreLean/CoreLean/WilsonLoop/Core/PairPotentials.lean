@@ -261,7 +261,7 @@ structure PairPotSetting (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C
   nums : FieldNums O (Quad.move U' v) g A Bb
   L11 : 11 ≤ S.L
   β_le : F.β ≤ 1
-  Lω : (S.L : ℝ) ^ 3 * layerOmega S mw F ≤ 1
+  Lω : (S.L : ℝ) ^ 3 * layerOmega S F ≤ 1
   V_mem : ∀ μ x, V μ x ∈ G.carrier
   α_nonneg : 0 ≤ α
   α_le : 6 * (S.L : ℝ) ^ 3 * α ≤ 1
