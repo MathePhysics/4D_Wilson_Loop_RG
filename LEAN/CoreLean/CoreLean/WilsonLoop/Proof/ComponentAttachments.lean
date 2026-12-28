@@ -483,6 +483,7 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.firstConfig_eq_centredMinimiser
   have _ := @Label.AreSmallOld.secondConfig_eq_centredMinimiser
   have _ := @Label.AreSmallOld.exists_areBodyLinksReal_one
+  have _ := @Label.areBodyFormsSmall_zero
   -- these conditions from those of prop:first-configuration and prop:second-configuration, for a
   -- pair with the explicit conditions of def:evaluation-pairs on `𝖻_X^{∼2}`
   have _ := @Label.AreSmallOld.exists_areBodyConfigsReal_of_isSecondArgument
@@ -491,7 +492,7 @@ theorem componentAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_fullCentre_and_defined
   -- the bound of the forms at the outer bonds of the links of the body, which lie off `X^{∼1}`, for
   -- the fields of the chain at a real pair (lem:kept-anchors(i)), and the case of the trivial pair
-  have _ := @Label.AreSmallOld.AreRealBodyFields.spacing_mul_norm_le
+  have _ := @Label.AreSmallOld.AreRealBodyFields.areBodyFormsSmall
   have _ := @Label.AreSmallOld.areRealBodyFields_one
   -- the first of these fields is defined at a pair with the explicit conditions, in a frame which
   -- is constructed (prop:membership-operation, with lem:argument-admissible(ii) on cubes, reserved

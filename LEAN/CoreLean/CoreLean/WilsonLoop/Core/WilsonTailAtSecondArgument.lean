@@ -64,8 +64,8 @@ two propositions at a number `ς` with `Mς ≤ c`, for forms `𝐇₁` with val
 With the same functions `y₃`, `k₃` the hypotheses of the bound of `ω'_T` (`prop:lumped-real`) on the
 chain of the body hold too.  The centres are regular (`Label.AreSmallOld.AreBodyCentresRegular`),
 with polydiscs which are small for every number `d` for which those of the chain are, and the links
-are real (`Label.AreSmallOld.AreBodyLinksReal`), with plaquettes of the size `max (α, C₂₉Mς)`, for
-every bound `h` of the `a_n‖𝐇_i‖` off `X^{∼1}`. -/
+are real (`Label.AreSmallOld.AreBodyLinksReal`), with plaquettes of the size `max (α, C₂₉Mς)`, if
+`𝐇₁` has its values in `𝔤` off `X^{∼1}`. -/
 theorem MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument {r : ℝ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL28 : 28 ≤ L) :
     ∃ aᵥ > (0 : ℝ), ∀ {K : MinimiserConstants G r L} {Kd Kd' : BackgroundFieldNumbers} {eMc : ℕ}
@@ -131,15 +131,10 @@ theorem MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument {r : ℝ}
         h𝒳.IsRealArgument hL 𝔫 (ℓ.bodyCubes X 2) (ℓ.bodyCubes X 1) B g₂ 𝔄
           (h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 F.toConfig f H₁ H₂ H₃) →
         C.M * ς ≤ c →
-        (∃ F₃ F₂ : GField G C.size, ∀ {h : ℝ},
-          (∀ b ∈ bondsIn (ℓ.bodyDomain X 2 \ ℓ.componentNbhd X 1),
-            C.spacing n * ‖H₃ b.1 b.2‖ ≤ h) →
-          (∀ b ∈ bondsIn (ℓ.bodyDomain X 1 \ ℓ.componentNbhd X 1),
-            C.spacing n * ‖H₂ b.1 b.2‖ ≤ h) →
-          (∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
-            H₁ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₁ b.1 b.2‖ ≤ h) →
-          h𝒳.AreBodyLinksReal hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f H₁ H₂ H₃ F F₃ F₂
-            (max α (C₂₉ * (C.M * ς))) h) ∧
+        ((∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1), H₁ b.1 b.2 ∈ G.lie) →
+          ∃ F₃ F₂ : GField G C.size,
+            h𝒳.AreBodyLinksReal hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f H₁ H₂ H₃ F F₃ F₂
+              (max α (C₂₉ * (C.M * ς)))) ∧
         ∀ {s₁ : ℝ}, 0 ≤ s₁ → s₁ ≤ c →
         (∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2),
           H₁ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₁ b.1 b.2‖ ≤ s₁) →
@@ -196,16 +191,16 @@ theorem MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument {r : ℝ}
   simp only [le_min_iff] at hς
   have hςx := (le_div_iff₀' hC₂₉₀).1 hς.2.2.2
   obtain ⟨hreal', Hbody⟩ := Hbody hA₁ hA₂ hreal hς.2.1.2
-  refine ⟨?_, fun {s₁} hs₁ hs₁c hH₁ ↦ ?_⟩
+  refine ⟨fun h₁ ↦ ?_, fun {s₁} hs₁ hs₁c hH₁ ↦ ?_⟩
   · obtain ⟨F₃, F₂, hF₃₂⟩ := hreal'
     have hXX (k : ℕ) := (sdiff_subset (s := ℓ.bodyDomain X k)
       (t := ℓ.componentNbhd X 1)).trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
-    refine ⟨F₃, F₂, fun {h} h₃ h₂ h₁ ↦ AreSmallOld.AreBodyConfigsReal.areBodyLinksReal
+    exact ⟨F₃, F₂, AreSmallOld.AreBodyConfigsReal.areBodyLinksReal
       ⟨hF₃₂.first.mono (le_max_right _ _), hF₃₂.second.mono (le_max_right _ _)⟩
       (hsm.plaq_nonneg.trans (le_max_left _ _)) hY hq
       (fun m hm ↦ (hbα m hm).trans (le_max_left _ _)) hqF hdef (hqF ▸ hfull)
-      (fun b hb ↦ ⟨hreal.form₃_mem b (bondsIn_mono (hXX 2) hb), h₃ b hb⟩)
-      (fun b hb ↦ ⟨hreal.form₂_mem b (bondsIn_mono (hXX 1) hb), h₂ b hb⟩) h₁⟩
+      (fun b hb ↦ hreal.form₃_mem b (bondsIn_mono (hXX 2) hb))
+      (fun b hb ↦ hreal.form₂_mem b (bondsIn_mono (hXX 1) hb)) h₁⟩
   simp only [le_min_iff] at hs₁c
   have hsx := (le_div_iff₀' hC₂₉₀).1 hs₁c.2.2.2
   have hsm₁ := hsm.of_le ((min_le_left _ _).trans (min_le_left d₁ d₂))

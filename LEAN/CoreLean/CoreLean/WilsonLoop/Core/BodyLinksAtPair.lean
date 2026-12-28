@@ -180,7 +180,7 @@ theorem IsWilsonPartCentreAt.areBodyCentresRegular {hX : X ∈ 𝒳} {c₉ B₈ 
 `Label.AreSmallOld.AreBodyLinksReal`, where the plaquettes of the pair are bounded by its explicit
 conditions of `def:evaluation-pairs`, on `Y ⊇ 𝖻_X^{∼2}` for the new sequence. -/
 theorem AreBodyConfigsReal.areBodyLinksReal {F F₃ F₂ : GField G C.size}
-    {H₁ H₂ H₃ : Form1 N C.size} {α h : ℝ}
+    {H₁ H₂ H₃ : Form1 N C.size} {α : ℝ}
     (H : h𝒳.AreBodyConfigsReal hL 𝔫 R s X 𝒵 f F.toConfig H₁ H₂ H₃ F₃ F₂ α) (hα : 0 ≤ α)
     {Y : Finset (Site C.size)} (hY : ℓ.bodyDomain X 2 ⊆ Y) {U : SupportField G Y} {βd Br : ℝ}
     {bd : LayerBounds} {q : PairOn N Y} {A' : Form1 N C.size} {E : SecondEntryForms N C.size}
@@ -190,13 +190,10 @@ theorem AreBodyConfigsReal.areBodyLinksReal {F F₃ F₂ : GField G C.size}
     (full : (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).IsCentredMinimiserDefined
       𝔫.cubeTest.hG (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v 𝒵.full
         (C.complexAverages F.toConfig))
-    (form₃ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 2 \ ℓ.componentNbhd X 1),
-      H₃ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₃ b.1 b.2‖ ≤ h)
-    (form₂ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 1 \ ℓ.componentNbhd X 1),
-      H₂ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₂ b.1 b.2‖ ≤ h)
-    (form₁ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
-      H₁ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₁ b.1 b.2‖ ≤ h) :
-    h𝒳.AreBodyLinksReal hL 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α h where
+    (form₃_mem : ∀ b ∈ bondsIn (ℓ.bodyDomain X 2 \ ℓ.componentNbhd X 1), H₃ b.1 b.2 ∈ G.lie)
+    (form₂_mem : ∀ b ∈ bondsIn (ℓ.bodyDomain X 1 \ ℓ.componentNbhd X 1), H₂ b.1 b.2 ∈ G.lie)
+    (form₁_mem : ∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1), H₁ b.1 b.2 ∈ G.lie) :
+    h𝒳.AreBodyLinksReal hL 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α where
   toAreBodyConfigsReal := H
   plaqDev_le i _ p hp := by
     rcases le_or_gt i n with hin | hin
@@ -208,9 +205,9 @@ theorem AreBodyConfigsReal.areBodyLinksReal {F F₃ F₂ : GField G C.size}
       exact absurd hp (notMem_empty _)
   third := third
   full := full
-  form₃ := form₃
-  form₂ := form₂
-  form₁ := form₁
+  form₃_mem := form₃_mem
+  form₂_mem := form₂_mem
+  form₁_mem := form₁_mem
 
 end Label.AreSmallOld
 

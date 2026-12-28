@@ -1512,6 +1512,7 @@ public import CoreLean.WilsonLoop.Core.LocalisedFieldSize
 public import CoreLean.WilsonLoop.Core.LocalisedSequence
 public import CoreLean.WilsonLoop.Core.LocalisedSequenceCollar
 public import CoreLean.WilsonLoop.Core.LocalisedSetting
+public import CoreLean.WilsonLoop.Core.LocalisedSettingOfSeq
 public import CoreLean.WilsonLoop.Core.Locality
 public import CoreLean.WilsonLoop.Core.LogInverseGerm
 public import CoreLean.WilsonLoop.Core.LogMoveField

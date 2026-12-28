@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BodyChainReal
 public import CoreLean.WilsonLoop.Core.BodyFormsDecay
 public import CoreLean.WilsonLoop.Core.ChainFieldsTrivial
+public import CoreLean.WilsonLoop.Core.LocalisedSettingOfSeq
 
 /-!
 # The fields of the chain of the body at a real pair
@@ -28,10 +29,8 @@ question, since the pair, `c₃` and `c₂` have values in `G` there, so that th
 ## Main statements
 
 * `CoreLean.WilsonLoop.PairFrame.exists_isOverOn_of_mem`: a real frame is over a gauge field.
-* `CoreLean.WilsonLoop.Label.AreSmallOld.AreRealBodyFields.spacing_mul_norm_le`: the bound of the
+* `CoreLean.WilsonLoop.Label.AreSmallOld.AreRealBodyFields.areBodyFormsSmall`: the bound of the
   three fields.
-* `CoreLean.WilsonLoop.Label.AreSmallOld.HasRealBodyLinks.exists_areBodyLinksReal_bodyFields`: the
-  links of the body are real with this bound of the forms.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.areRealBodyFields_one`: the conditions hold at the trivial
   pair.
 
@@ -83,17 +82,6 @@ theorem LocalisationWalkConstants.chainFieldConst_nonneg {L : ℕ} (W : Localisa
   mul_nonneg (mul_nonneg zero_le_two (fieldDecayConst_nonneg L W.C₁₉_nonneg _))
     W.c₁₂_pos.le
 
-/-- **The trivial localisation of a sequence** (Core, `eq:unit-norms`): the norms of the units read
-the sequence only, not its localisation, which is empty here. -/
-def LocalisedSetting.ofSeq {S : Scales} {e R : ℕ} {he : e ≤ S.mT} (D : DomainSeq S e he R) :
-    LocalisedSetting he R he R where
-  D := D
-  D' := D
-  Y := ∅
-  X := ∅
-  Ω_subset _ := Subset.rfl
-  unitCube_subset x hx := absurd hx (notMem_empty x)
-
 namespace Label.AreSmallOld
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
@@ -134,8 +122,10 @@ and the third field:
   (`lem:component-hypotheses`(i)), by `lem:boundary-field-first` and its two companions;
 * the source term of `𝐇₁` decays from the cut at the rate `δ₅`, with a number `ρ` for which
   `e^{112κ₁}ρ ≤ c₁₂` (`eq:cut-source-supposition`, by `lem:cut-source-size`);
-* the transformations of the frames have values in `G`, as for the real pairs in the proof of
-  `lem:component-hypotheses`(ii). -/
+* the transformations of the frames have values in `G` (`def:chain-fields`: "at real parameters,
+  where the transformations have their values in `G`", the field in the frame is that at the pair by
+  `prop:parameter-field`(vi)), as for the real pairs in the proof of `lem:component-hypotheses`(ii).
+-/
 structure AreRealBodyFields (F : GField G C.size) : Prop where
   /-- The configuration of the pair is the gauge field `F`. -/
   pairConfig_eq : 𝔓.pairConfig = F.toConfig
@@ -143,11 +133,15 @@ structure AreRealBodyFields (F : GField G C.size) : Prop where
   isBodyDefined : h𝒳.IsBodyDefined hL 𝔫 R s X 𝒵 E 𝔓 f t 𝔣 1
   /-- The frames are those of the pairs of the chain. -/
   areBodyFrames : h𝒳.AreBodyFrames hL 𝔫 R s X 𝒵 E 𝔓 f t 𝔣
-  /-- The transformation of the frame of the pair is real. -/
+  /-- The transformation of the frame of the pair is real (`prop:parameter-field`(vi),
+  `def:chain-fields`: at real parameters the transformations have their values in `G`). -/
   gauge_mem : ∀ x ∈ ℓ.bodyDomain X 3, 𝔓.gauge x ∈ G.carrier
-  /-- The transformation of the frame of `(c₃, 𝕁₃)` is real. -/
+  /-- The transformation of the frame of `(c₃, 𝕁₃)` is real (`prop:parameter-field`(vi),
+  `def:chain-fields`: at real parameters the transformations have their values in `G`). -/
   first_gauge_mem : ∀ x ∈ ℓ.bodyDomain X 2, 𝔣.first.gauge x ∈ G.carrier
-  /-- The transformation of the frame of the pair of the third field is real. -/
+  /-- The transformation of the frame of the pair of the third field is real
+  (`prop:parameter-field`(vi), `def:chain-fields`: at real parameters the transformations have their
+  values in `G`). -/
   second_gauge_mem : ∀ x ∈ ℓ.bodyDomain X 1, 𝔣.second.gauge x ∈ G.carrier
   /-- The source term of the third field decays from the cut. -/
   exists_source_decaysFrom : ∃ ρ : ℝ, 0 ≤ ρ ∧ Real.exp (112 * κ) * ρ ≤ E.label.c₁₂ ∧
@@ -217,21 +211,15 @@ variable {F F₃ F₂ : GField G C.size} {α γ : ℝ} {L : ℕ} {W : Localisati
 `a_n‖𝐇_i‖ ≤ K_𝐇 e^{-½δ₅MR_n}`
 
 on the bonds of `𝖻_X^{∼2} ∖ X^{∼1}` for `𝐇₃`, of `𝖻_X^{∼1} ∖ X^{∼1}` for `𝐇₂` and of
-`𝖻_X ∖ X^{∼1}` for `𝐇₁`. -/
-theorem spacing_mul_norm_le (h : h𝒳.AreRealBodyFields hL 𝔫 R s X 𝒵 E 𝔓 f t 𝔣 F) (hX : X ∈ 𝒳)
+`𝖻_X ∖ X^{∼1}` for `𝐇₁` (`Label.AreBodyFormsSmall`). -/
+theorem areBodyFormsSmall (h : h𝒳.AreRealBodyFields hL 𝔫 R s X 𝒵 E 𝔓 f t 𝔣 F) (hX : X ∈ 𝒳)
     (hCL : C.L = L) (hE : E.IsSupplied W γ)
     (hF : h𝒳.AreBodyConfigsReal hL 𝔫 R s X 𝒵 f F.toConfig
       (h𝒳.bodyThirdField hL 𝔫 R s X 𝒵 E 𝔓 f t 𝔣) (h𝒳.bodySecondField hL 𝔫 R s X 𝒵 E 𝔓 f t 𝔣)
       (h𝒳.bodyFirstField hL 𝔫 R s X 𝒵 E 𝔓 t) F₃ F₂ α) :
-    (∀ b ∈ bondsIn (ℓ.bodyDomain X 2 \ ℓ.componentNbhd X 1),
-      C.spacing n * ‖h𝒳.bodyFirstField hL 𝔫 R s X 𝒵 E 𝔓 t b.1 b.2‖ ≤
-        W.chainFieldConst * Real.exp (-(W.rates.δ₅ / 2 * (C.M * C.R n)))) ∧
-    (∀ b ∈ bondsIn (ℓ.bodyDomain X 1 \ ℓ.componentNbhd X 1),
-      C.spacing n * ‖h𝒳.bodySecondField hL 𝔫 R s X 𝒵 E 𝔓 f t 𝔣 b.1 b.2‖ ≤
-        W.chainFieldConst * Real.exp (-(W.rates.δ₅ / 2 * (C.M * C.R n)))) ∧
-    ∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
-      C.spacing n * ‖h𝒳.bodyThirdField hL 𝔫 R s X 𝒵 E 𝔓 f t 𝔣 b.1 b.2‖ ≤
-        W.chainFieldConst * Real.exp (-(W.rates.δ₅ / 2 * (C.M * C.R n))) := by
+    ℓ.AreBodyFormsSmall X (h𝒳.bodyThirdField hL 𝔫 R s X 𝒵 E 𝔓 f t 𝔣)
+      (h𝒳.bodySecondField hL 𝔫 R s X 𝒵 E 𝔓 f t 𝔣) (h𝒳.bodyFirstField hL 𝔫 R s X 𝒵 E 𝔓 t)
+        (W.chainFieldConst * Real.exp (-(W.rates.δ₅ / 2 * (C.M * C.R n)))) := by
   subst hCL
   have hM : 3 ≤ C.M := by
     have h₁ := C.pow_eMc_le_M hL 𝔫.toBoundaryParams.eMc_add_two_le
@@ -304,38 +292,6 @@ theorem spacing_mul_norm_le (h : h𝒳.AreRealBodyFields hL 𝔫 R s X 𝒵 E �
       exact h₁.trans (hF.second.eq b hbY) ▸ (F₂ b.1 b.2).2
 
 end AreRealBodyFields
-
-/-- **The links of the body at a real pair, with small forms** (Core, `prop:lumped-real`,
-`lem:kept-anchors`(i)): if the centres and the links of the body are real for every bound of the
-forms, then for the fields of the chain they are real with the bound `K_𝐇 e^{-½δ₅MR_n}`. -/
-theorem HasRealBodyLinks.exists_areBodyLinksReal_bodyFields {F : GField G C.size} {c α γ : ℝ}
-    {L : ℕ} {W : LocalisationWalkConstants L}
-    (H : h𝒳.HasRealBodyLinks hL 𝔫 R s X 𝒵 f (h𝒳.bodyThirdField hL 𝔫 R s X 𝒵 E 𝔓 f t 𝔣)
-      (h𝒳.bodySecondField hL 𝔫 R s X 𝒵 E 𝔓 f t 𝔣) (h𝒳.bodyFirstField hL 𝔫 R s X 𝒵 E 𝔓 t) F c α)
-    (h : h𝒳.AreRealBodyFields hL 𝔫 R s X 𝒵 E 𝔓 f t 𝔣 F) (hX : X ∈ 𝒳) (hCL : C.L = L)
-    (hE : E.IsSupplied W γ)
-    (h₁ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
-      h𝒳.bodyThirdField hL 𝔫 R s X 𝒵 E 𝔓 f t 𝔣 b.1 b.2 ∈ G.lie) :
-    ∃ F₃ F₂ : GField G C.size, h𝒳.AreBodyLinksReal hL 𝔫 R s X 𝒵 f
-      (h𝒳.bodyThirdField hL 𝔫 R s X 𝒵 E 𝔓 f t 𝔣) (h𝒳.bodySecondField hL 𝔫 R s X 𝒵 E 𝔓 f t 𝔣)
-      (h𝒳.bodyFirstField hL 𝔫 R s X 𝒵 E 𝔓 t) F F₃ F₂ α
-      (W.chainFieldConst * Real.exp (-(W.rates.δ₅ / 2 * (C.M * C.R n)))) := by
-  obtain ⟨F₃, F₂, H⟩ := H.exists_areBodyLinksReal
-  -- some bound of the forms exists, as the lattice is finite
-  have hfin (A : Form1 N C.size) : ∃ M : ℝ, ∀ b : Fin 4 × Site C.size,
-      C.spacing n * ‖A b.1 b.2‖ ≤ M := by
-    obtain ⟨M, hM⟩ := (Set.finite_range fun b : Fin 4 × Site C.size ↦
-      C.spacing n * ‖A b.1 b.2‖).bddAbove
-    exact ⟨M, fun b ↦ hM ⟨b, rfl⟩⟩
-  obtain ⟨M₃, hM₃⟩ := hfin (h𝒳.bodyFirstField hL 𝔫 R s X 𝒵 E 𝔓 t)
-  obtain ⟨M₂, hM₂⟩ := hfin (h𝒳.bodySecondField hL 𝔫 R s X 𝒵 E 𝔓 f t 𝔣)
-  obtain ⟨M₁, hM₁⟩ := hfin (h𝒳.bodyThirdField hL 𝔫 R s X 𝒵 E 𝔓 f t 𝔣)
-  obtain ⟨b₃, b₂, b₁⟩ := h.spacing_mul_norm_le hX hCL hE (H (h := max M₃ (max M₂ M₁))
-    (fun b _ ↦ (hM₃ b).trans (le_max_left _ _))
-    (fun b _ ↦ (hM₂ b).trans ((le_max_left _ _).trans (le_max_right _ _)))
-    fun b hb ↦ ⟨h₁ b hb, (hM₁ b).trans
-      ((le_max_right _ _).trans (le_max_right _ _))⟩).toAreBodyConfigsReal
-  exact ⟨F₃, F₂, H b₃ b₂ fun b hb ↦ ⟨h₁ b hb, b₁ b hb⟩⟩
 
 /-- **The conditions on the fields of the chain hold at the trivial pair** (Core,
 `def:chain-fields`), with the trivial frames, at a trivial centre and for every admissible value of

@@ -30,8 +30,10 @@ plaquettes (`DomainSeq.IsRealMinimiser`), as `prop:first-configuration` and
 
 * `CoreLean.WilsonLoop.Label.AreSmallOld.AreBodyCentresRegular`, `AreBodyLinksReal`: the hypotheses
   on the centres and on the links.
-* `CoreLean.WilsonLoop.Label.AreSmallOld.HasRealBodyLinks`: they hold at a pair, for every bound of
-  the forms.
+* `CoreLean.WilsonLoop.Label.AreBodyFormsSmall`: the bounds of the forms on the outer bonds of the
+  links.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.HasRealBodyLinks`: the hypotheses on the centres and on the
+  links hold at a pair.
 
 ## Main statements
 
@@ -46,7 +48,8 @@ plaquettes (`DomainSeq.IsRealMinimiser`), as `prop:first-configuration` and
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_areBodyLinksReal`: the
   bound of `ω'_T` over the chain.
 
-The hypotheses are met at the trivial pair (`Label.AreSmallOld.exists_areBodyLinksReal_one`).
+The hypotheses are met at the trivial pair (`Label.AreSmallOld.exists_areBodyLinksReal_one`,
+`Label.areBodyFormsSmall_zero`).
 
 ## References
 
@@ -171,6 +174,21 @@ end MinimiserConstants
 
 /-! ### The hypotheses on the centres and on the links -/
 
+/-- **The forms of the links of the body are small** (Core, `def:chain-pair`(iii)–(v),
+`prop:lumped-real`): `a_n‖𝐇_i‖ ≤ h` on the bonds of the domains off `X^{∼1}`, for `𝐇₃` on
+`𝖻_X^{∼2}`, `𝐇₂` on `𝖻_X^{∼1}` and `𝐇₁` on `𝖻_X`.  There the outer bonds of the links lie, at the
+distance `M R_n a_n` from the treated components.  For the fields of the chain this comes from their
+decay (`Label.AreSmallOld.AreRealBodyFields.areBodyFormsSmall`); the forms `0` are small with
+`h = 0`. -/
+structure Label.AreBodyFormsSmall {C : CubeSystem} {n : ℕ} (ℓ : Label C n)
+    (X : Finset (C.pi n ℓ.ord_le).Idx) (H₁ H₂ H₃ : Form1 N C.size) (h : ℝ) : Prop where
+  /-- The form of the first link. -/
+  form₃ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 2 \ ℓ.componentNbhd X 1), C.spacing n * ‖H₃ b.1 b.2‖ ≤ h
+  /-- The form of the second link. -/
+  form₂ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 1 \ ℓ.componentNbhd X 1), C.spacing n * ‖H₂ b.1 b.2‖ ≤ h
+  /-- The form of the third link. -/
+  form₁ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1), C.spacing n * ‖H₁ b.1 b.2‖ ≤ h
+
 namespace Label.AreSmallOld
 
 section Data
@@ -208,7 +226,7 @@ structure AreBodyCentresRegular (c : ℝ) : Prop where
   /-- The polydiscs of the centre of the chain are small. -/
   small : (𝒵.chainAt (f X)).HasSmallPolydisc 𝔫.cubeTest.a₀v c
 
-/-- **The links of the body at a real pair with small fields** (Core, `def:chain-pair`(iii)–(v),
+/-- **The links of the body at a real pair** (Core, `def:chain-pair`(iii)–(v),
 `def:wilson-part`, `prop:first-configuration`, `prop:second-configuration`).  At the gauge field `F`
 of the pair and at the forms `𝐇₁`, `𝐇₂`, `𝐇₃`,
 
@@ -216,10 +234,11 @@ of the pair and at the forms `𝐇₁`, `𝐇₂`, `𝐇₃`,
 * `c₃` and `c₂` are on their supports gauge fields `F₃` and `F₂` with small plaquettes, all with the
   constant `α`;
 * `c₁` and `c₃^full` are defined;
-* the forms have values in `𝔤` and `a_n‖𝐇_i‖ ≤ h` on the bonds of the domains off `X^{∼1}`: `𝐇₃` on
-  `𝖻_X^{∼2}`, `𝐇₂` on `𝖻_X^{∼1}` and `𝐇₁` on `𝖻_X`.  There the outer bonds of the links lie, at the
-  distance `M R_n a_n` from the treated components. -/
-structure AreBodyLinksReal (F F₃ F₂ : GField G C.size) (α h : ℝ) : Prop
+* the forms have values in `𝔤` on the bonds of the domains off `X^{∼1}`: `𝐇₃` on `𝖻_X^{∼2}`, `𝐇₂` on
+  `𝖻_X^{∼1}` and `𝐇₁` on `𝖻_X`.
+
+The size of the forms there is a condition of its own (`Label.AreBodyFormsSmall`). -/
+structure AreBodyLinksReal (F F₃ F₂ : GField G C.size) (α : ℝ) : Prop
     extends h𝒳.AreBodyConfigsReal hL 𝔫 R s X 𝒵 f F.toConfig H₁ H₂ H₃ F₃ F₂ α where
   /-- The plaquettes of the pair. -/
   plaqDev_le : (h𝒳.chainNewSeq hL).PlaqDevLE (ℓ.bodyDomain X 2) α F
@@ -229,31 +248,24 @@ structure AreBodyLinksReal (F F₃ F₂ : GField G C.size) (α h : ℝ) : Prop
   full : (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).IsCentredMinimiserDefined
     𝔫.cubeTest.hG (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v 𝒵.full
       (C.complexAverages F.toConfig)
-  /-- The form of the first link. -/
-  form₃ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 2 \ ℓ.componentNbhd X 1),
-    H₃ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₃ b.1 b.2‖ ≤ h
-  /-- The form of the second link. -/
-  form₂ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 1 \ ℓ.componentNbhd X 1),
-    H₂ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₂ b.1 b.2‖ ≤ h
-  /-- The form of the third link. -/
-  form₁ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
-    H₁ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₁ b.1 b.2‖ ≤ h
+  /-- The form of the first link is real. -/
+  form₃_mem : ∀ b ∈ bondsIn (ℓ.bodyDomain X 2 \ ℓ.componentNbhd X 1), H₃ b.1 b.2 ∈ G.lie
+  /-- The form of the second link is real. -/
+  form₂_mem : ∀ b ∈ bondsIn (ℓ.bodyDomain X 1 \ ℓ.componentNbhd X 1), H₂ b.1 b.2 ∈ G.lie
+  /-- The form of the third link is real. -/
+  form₁_mem : ∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1), H₁ b.1 b.2 ∈ G.lie
 
 /-- **The centres and the links of the body at a real pair** (Core, `lem:component-hypotheses`(ii),
 `prop:lumped-real`), at the gauge field `F` of the pair and at the forms `𝐇₁`, `𝐇₂`, `𝐇₃`: the
 centres are regular with polydiscs of the size `c`, and there are gauge fields `F₃` and `F₂` for the
-first two links, with which the links are real with the constant `α` for every bound `h` of the
-forms off `X^{∼1}`.  No bound of the forms is a part of this: it comes from their decay. -/
+first two links, with which the links are real with the constant `α`.  No bound of the forms is a
+part of this: it comes from their decay. -/
 structure HasRealBodyLinks (F : GField G C.size) (c α : ℝ) : Prop where
   /-- The centres are regular. -/
   centres : h𝒳.AreBodyCentresRegular hL 𝔫 X 𝒵 f c
-  /-- The links are real, for every bound of the forms. -/
-  exists_areBodyLinksReal : ∃ F₃ F₂ : GField G C.size, ∀ {h : ℝ},
-    (∀ b ∈ bondsIn (ℓ.bodyDomain X 2 \ ℓ.componentNbhd X 1), C.spacing n * ‖H₃ b.1 b.2‖ ≤ h) →
-    (∀ b ∈ bondsIn (ℓ.bodyDomain X 1 \ ℓ.componentNbhd X 1), C.spacing n * ‖H₂ b.1 b.2‖ ≤ h) →
-    (∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
-      H₁ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₁ b.1 b.2‖ ≤ h) →
-    h𝒳.AreBodyLinksReal hL 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α h
+  /-- The links are real. -/
+  exists_areBodyLinksReal : ∃ F₃ F₂ : GField G C.size,
+    h𝒳.AreBodyLinksReal hL 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α
 
 variable {h𝒳 hL 𝔫 R s X 𝒵 f H₁ H₂ H₃}
 
@@ -263,9 +275,9 @@ theorem AreBodyCentresRegular.mono {c c' : ℝ} (h : h𝒳.AreBodyCentresRegular
   { h with small := h.small.mono hc }
 
 /-- The links are real with a larger bound of the plaquettes. -/
-theorem AreBodyLinksReal.mono {F F₃ F₂ : GField G C.size} {α α' h : ℝ}
-    (H : h𝒳.AreBodyLinksReal hL 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α h) (hα : α ≤ α') :
-    h𝒳.AreBodyLinksReal hL 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α' h :=
+theorem AreBodyLinksReal.mono {F F₃ F₂ : GField G C.size} {α α' : ℝ}
+    (H : h𝒳.AreBodyLinksReal hL 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α) (hα : α ≤ α') :
+    h𝒳.AreBodyLinksReal hL 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α' :=
   { H with
     first := H.first.mono hα
     second := H.second.mono hα
@@ -363,10 +375,11 @@ bound of `ω'_T` in the proof of `prop:lumped-real`): there are `c > 0` and `K�
 `X^{∼1}`, and with every number `a ≥ L²α, a_⋆`.
 
 The hypotheses: the numbers `𝔫` are those of `thm:minimiser`; the centres are regular
-(`Label.AreSmallOld.AreBodyCentresRegular`); the links are real with the constant `α` and forms of
-the size `h ≤ c` (`Label.AreSmallOld.AreBodyLinksReal`), `L²α ≤ c` and `2L²α ≤ a^v_1`; and `c₁` and
-`c₃^full` are the configurations of the Wilson tail (`Label.AreSmallOld.IsWilsonTailAt`), whose data
-are regular with `2a_⋆ ≤ a^v_1`, with `2L²B₃a_⋆ ≤ c`. -/
+(`Label.AreSmallOld.AreBodyCentresRegular`); the links are real with the constant `α`
+(`Label.AreSmallOld.AreBodyLinksReal`), `L²α ≤ c` and `2L²α ≤ a^v_1`, and their forms have the size
+`h ≤ c` (`Label.AreBodyFormsSmall`); and `c₁` and `c₃^full` are the configurations of the Wilson
+tail (`Label.AreSmallOld.IsWilsonTailAt`), whose data are regular with `2a_⋆ ≤ a^v_1`, with
+`2L²B₃a_⋆ ≤ c`. -/
 theorem MinimiserConstants.exists_isRealBodyChain {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     (L : ℕ) :
     ∃ c K₁ : ℝ, 0 < c ∧ 1 ≤ K₁ ∧ ∀ {K : MinimiserConstants G r L} {C : CubeSystem}
@@ -379,7 +392,8 @@ theorem MinimiserConstants.exists_isRealBodyChain {r : ℝ} (hr : G.IsLogRadius 
         {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G},
       h𝒳.AreBodyCentresRegular hL 𝔫 X 𝒵 f c →
       ∀ {F F₃ F₂ : GField G C.size} {H₁ H₂ H₃ : Form1 N C.size} {α h : ℝ},
-      h𝒳.AreBodyLinksReal hL 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α h → 0 ≤ α →
+      h𝒳.AreBodyLinksReal hL 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α →
+      ℓ.AreBodyFormsSmall X H₁ H₂ H₃ h → 0 ≤ α →
       (L : ℝ) ^ 2 * α ≤ c → 2 * ((L : ℝ) ^ 2 * α) ≤ K.a₁v → 0 ≤ h → h ≤ c →
       ∀ {aStar b t : ℝ} {c₁ cFull c₀ U₀ Uₙ : GField G C.size} {V₁ V₀ : Data G C.toScales}
         {V : GField G (C.cellNum n)} {box free : Config N C.size},
@@ -398,8 +412,8 @@ theorem MinimiserConstants.exists_isRealBodyChain {r : ℝ} (hr : G.IsLogRadius 
   obtain ⟨d₅, hd₅, Hfull⟩ :=
     AreSmallOld.IsWilsonTailAt.exists_isRegularMinimiser_fullConfig_of_plaqDev_le hr L
   refine ⟨min (min d₁ d₂) (min d₃ (min d₄ d₅)), K₁, by positivity, hK₁, ?_⟩
-  intro K C 𝔫 eMc hS hMc n ℓ P 𝒳 h𝒳 hL X R s 𝒵 f hZ F F₃ F₂ H₁ H₂ H₃ α h hl hα hαc hαa hh hhc aStar
-    b t c₁ cFull c₀ U₀ Uₙ V₁ V₀ V box free hW haStar₀ haStar hac a hαa' haa
+  intro K C 𝔫 eMc hS hMc n ℓ P 𝒳 h𝒳 hL X R s 𝒵 f hZ F F₃ F₂ H₁ H₂ H₃ α h hl hfm hα hαc hαa hh
+    hhc aStar b t c₁ cFull c₀ U₀ Uₙ V₁ V₀ V box free hW haStar₀ haStar hac a hαa' haa
   obtain rfl := hS.L_eq
   obtain rfl := hS.r_eq
   obtain rfl := hS.eMc_eq
@@ -510,14 +524,15 @@ theorem MinimiserConstants.exists_isRealBodyChain {r : ℝ} (hr : G.IsLogRadius 
     exact Hout rfl hmT ℓ.ord_le h𝒳.chainNewSeq_Ω_succ (hT' 2) ((hTT 2).trans hnew) hα hα₃
       (fun p hp ↦ hl.plaqDev_le n ℓ.ord_le p
         (plaquettesIn_mono (subset_inter sdiff_subset ((hTT 2).trans hnew)) hp))
-      (fun _ _ ↦ rfl) hh hhc.2.1 hl.form₃ hin
+      (fun _ _ ↦ rfl) hh hhc.2.1 (fun b hb ↦ ⟨hl.form₃_mem b hb, hfm.form₃ b hb⟩) hin
       ((h𝒳.isBodySeq_newSeqOn hX 𝔫.toBoundaryParams hL (by norm_num)).mem_bondsWithin_sdiff hL hin
         hb hbT) (l₃ i hi hin b hb hbT)
   · -- the second link starts from the first configuration
     exact Hout rfl hmT ℓ.ord_le hcut' (hT' 1) ((hTT 1).trans hcut) hα hα₃
       (fun p hp ↦ hl.first.plaqDev_le n ℓ.ord_le p (plaquettesIn_mono
         ((hTT 1).trans (subset_inter (hWnew one_le_two (by norm_num)) hΩ₂)) hp))
-      (hl.first.eq.mono ((hTT 1).trans (hWnew one_le_two (by norm_num)))) hh hhc.2.1 hl.form₂ hin
+      (hl.first.eq.mono ((hTT 1).trans (hWnew one_le_two (by norm_num)))) hh hhc.2.1
+      (fun b hb ↦ ⟨hl.form₂_mem b hb, hfm.form₂ b hb⟩) hin
       ((h𝒳.isBodySeq_outerSeqOn hX 𝔫.toBoundaryParams hL (by norm_num)).mem_bondsWithin_sdiff hL hin
         hb hbT) (l₂ i hi hin b hb hbT)
   · -- the third link starts from the second configuration
@@ -525,7 +540,8 @@ theorem MinimiserConstants.exists_isRealBodyChain {r : ℝ} (hr : G.IsLogRadius 
       ((hTT 0).trans ((h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3))) hα hα₃
       (fun p hp ↦ hl.second.plaqDev_le n ℓ.ord_le p (plaquettesIn_mono
         ((hTT 0).trans (subset_inter (hWout (Nat.zero_le 1)) hΩ₁)) hp))
-      (hl.second.eq.mono ((hTT 0).trans (hWout (Nat.zero_le 1)))) hh hhc.2.1 hl.form₁ hin
+      (hl.second.eq.mono ((hTT 0).trans (hWout (Nat.zero_le 1)))) hh hhc.2.1
+      (fun b hb ↦ ⟨hl.form₁_mem b hb, hfm.form₁ b hb⟩) hin
       (((h𝒳 X hX).isBodySeq_labelSeqOn 𝔫.toBoundaryParams (Nat.zero_le 3)).mem_bondsWithin_sdiff hL
         hin hb hbT) (l₁ i hi b hb hbT)
 
@@ -564,7 +580,8 @@ theorem MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_areBodyLinksReal {r
       {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G},
       h𝒳.AreBodyCentresRegular hnum.le_L 𝔫 X 𝒵 f c →
     ∀ {F F₃ F₂ : GField G C.size} {H₁ H₂ H₃ : Form1 N C.size},
-      h𝒳.AreBodyLinksReal hnum.le_L 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α h →
+      h𝒳.AreBodyLinksReal hnum.le_L 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α →
+      ℓ.AreBodyFormsSmall X H₁ H₂ H₃ h →
     ∀ {b t t₁ : ℝ} {c₁ cFull c₀ U₀ Uₙ : GField G C.size} {V₁ V₀ : Data G C.toScales}
       {V : GField G (C.cellNum n)} {box free : Config N C.size},
       h𝒳.IsWilsonTailAt hnum.le_L 𝔫.toBoundaryParams X aStar b t F c₁ cFull c₀ U₀ Uₙ V₁ V₀ V
@@ -590,12 +607,12 @@ theorem MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_areBodyLinksReal {r
   have hB₃ := K.B₃_nonneg
   refine ⟨A, hA, Ko, hKo, min d (min c (c / (2 * (L : ℝ) ^ 2 * K.B₃ + 1))), by positivity, ?_⟩
   intro C 𝔫 eMc Kd hS hMc hmin hav n aStar a α h hnum hnum₂ hac haa hα hαa hh hhc ℓ P 𝒳 h𝒳 g β φ
-    hsep hφ hβ X R s 𝒵 f hZ F F₃ F₂ H₁ H₂ H₃ hl b t t₁ c₁ cFull c₀ U₀ Uₙ V₁ V₀ V box free hW Y hY
-    hYX w hw
+    hsep hφ hβ X R s 𝒵 f hZ F F₃ F₂ H₁ H₂ H₃ hl hfm b t t₁ c₁ cFull c₀ U₀ Uₙ V₁ V₀ V box free hW Y
+    hY hYX w hw
   simp only [le_min_iff] at hac hhc
   have haStar := (le_div_iff₀ (by positivity)).1 (haa.trans hac.2.2)
   have ha := hnum₂.two_mul_le_a₁v
-  obtain ⟨V₃, V₂, hchain⟩ := Hchain hS hMc hZ hl hα (hαa.trans hac.2.1) (by linarith) hh
+  obtain ⟨V₃, V₂, hchain⟩ := Hchain hS hMc hZ hl hfm hα (hαa.trans hac.2.1) (by linarith) hh
     ((le_mul_of_one_le_left hh hK₁).trans hhc.2.1) hW hnum.aStar_nonneg hnum.two_mul_le_a₁v
     (by linarith [hnum.aStar_nonneg]) hαa haa
   exact H 𝔫 hS hMc hmin hav hnum hnum₂ hac.1 (by positivity) hhc.1 h𝒳 hsep hφ hβ hW hchain hY hYX hw

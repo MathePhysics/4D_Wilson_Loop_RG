@@ -80,10 +80,11 @@ of the plaquettes based in the union `Y` of the cubes `Δ` of (K4).  Then
 `|-A(g''(·)⁻² w, c₁) + g_n⁻² A(w, c₃^full)| ≤
   A g_n⁻² 𝒩 (a_⋆² e^{-δ₂MR_n/8} + a_⋆ b_out) + 3 β 𝒩 t²`, `b_out = K_o (K₁ h + a e^{-δ₂MR_n/8})`,
 
-with the numbers `a_⋆` and `t` of the Wilson tail.  The three hypotheses on the chain of the body
-are the conclusion of `MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument`, for every
-bound `h` of the forms off `X^{∼1}`; for the fields of the chain `h` is a multiple of
-`e^{-½δ₅MR_n}` (`Label.AreSmallOld.spacing_mul_norm_le_of_unitDecaysFrom`).
+with the numbers `a_⋆` and `t` of the Wilson tail.  The hypotheses on the centres, on the links and
+on the Wilson tail are the conclusion of
+`MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument`.  The bound `h` of the forms off
+`X^{∼1}` is a multiple of `e^{-½δ₅MR_n}` for the fields of the chain
+(`Label.AreSmallOld.spacing_mul_norm_le_of_unitDecaysFrom`).
 
 The constants come in the order of `exists_norm_wilsonBodyOuter_le_of_areBodyLinksReal`. -/
 theorem MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_hasWilsonTailAt {r : ℝ}
@@ -108,7 +109,8 @@ theorem MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_hasWilsonTailAt {r 
       {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G},
       h𝒳.AreBodyCentresRegular hnum.le_L 𝔫 X 𝒵 f c →
     ∀ {F F₃ F₂ : GField G C.size} {H₁ H₂ H₃ : Form1 N C.size},
-      h𝒳.AreBodyLinksReal hnum.le_L 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α h →
+      h𝒳.AreBodyLinksReal hnum.le_L 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α →
+      ℓ.AreBodyFormsSmall X H₁ H₂ H₃ h →
     ∀ {b t : ℝ}, h𝒳.HasWilsonTailAt hnum.le_L 𝔫 R s X 𝒵 F f H₁ H₂ H₃ b t →
     ∀ {Y : Finset (Site C.size)}, (C.pi n ℓ.ord_le).enlargeSites 1 Y ⊆ ℓ.bodyDomain X 0 →
       Disjoint Y ((C.pi n ℓ.ord_le).unionSites X) →
@@ -129,9 +131,9 @@ theorem MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_hasWilsonTailAt {r 
   obtain ⟨A, hA, Ko, hKo, c₀, hc₀, H⟩ := H Q hcA
   refine ⟨A, hA, Ko, hKo, c₀, hc₀, ?_⟩
   intro C 𝔫 eMc Kd hS hMc hmin hav n P a α h hnum hnum₂ hac haa hα hαa hh hhc ℓ 𝒳 h𝒳 g β φ hsep
-    hφ hβ X R s 𝒵 f hZ F F₃ F₂ H₁ H₂ H₃ hl b t hW Y hY hYX w hw
+    hφ hβ X R s 𝒵 f hZ F F₃ F₂ H₁ H₂ H₃ hl hfm b t hW Y hY hYX w hw
   obtain ⟨c₁, c₃, c₀, U₀, Uₙ, V₁, V₀, V, hW, -⟩ := hW
-  refine H 𝔫 hS hMc hmin hav hnum hnum₂ hac haa hα hαa hh hhc h𝒳 hsep hφ hβ hZ hl hW hY hYX
+  refine H 𝔫 hS hMc hmin hav hnum hnum₂ hac haa hα hαa hh hhc h𝒳 hsep hφ hβ hZ hl hfm hW hY hYX
     fun p hp hne ↦ ?_
   obtain ⟨hpY, hwp⟩ := hw p hp hne
   exact ⟨hpY, hwp, hW.plaqDev_le_of_enlargeSites_subset_bodyDomain hY hYX hp hpY⟩

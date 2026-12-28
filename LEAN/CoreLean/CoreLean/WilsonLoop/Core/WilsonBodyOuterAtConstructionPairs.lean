@@ -15,9 +15,10 @@ fields `𝐇₁`, `𝐇₂`, `𝐇₃` of the chain at the real pairs of the con
 `A g_n⁻² 𝒩 (a_⋆² e^{-δ₂MR_n/8} + a_⋆ e^{-½δ₅MR_n}) + 3 β 𝒩 t²`, `t = 2L²B₃a_⋆`,
 
 where `𝒩` is the number of the sites of the cubes in the units of the layer `n`, in which the cubes
-lie.  No size of a form is a hypothesis: the fields are small on the outer bonds of the links by
-their decay (`Label.AreSmallOld.AreRealBodyFields.spacing_mul_norm_le`), and the smallness of the
-numbers follows from that of `a_⋆` and `γ`.
+lie.  At a pair with the hypotheses of the Wilson tail no size of a form is a hypothesis: the fields
+are small on the outer bonds of the links by their decay
+(`Label.AreSmallOld.AreRealBodyFields.areBodyFormsSmall`), and the smallness of the numbers follows
+from that of `a_⋆` and `γ`.
 
 **The order of the constants.**  First the size `c_d` of the polydiscs of the centres, from `G`,
 `r_G` and `L`; then `C_s`, from the numbers `K` of `thm:minimiser`; then `A`, from the numbers `Q`
@@ -121,8 +122,8 @@ variable {r : ℝ} {L : ℕ}
 the terms of the cubes of (K4) outside `X^{∼1}` have the bound
 `Label.AreSmallOld.HasWilsonBodyOuterBound` at the fields of the chain of the body, if at these
 fields the hypotheses of `lem:wilson-tail` hold (`Label.AreSmallOld.HasWilsonTailAt`), with those on
-the centres and the links of the body (`Label.AreSmallOld.HasRealBodyLinks`), if the fields are
-defined at the pair (`Label.AreSmallOld.AreRealBodyFields`), and if `𝐇₁` has its values in `𝔤`. -/
+the centres and the links of the body (`Label.AreSmallOld.HasRealBodyLinks`), and if the fields are
+defined at the pair (`Label.AreSmallOld.AreRealBodyFields`). -/
 theorem exists_hasWilsonBodyOuterBound_of_hasWilsonTailAt (hr : G.IsLogRadius r) (hG : G.LieInput)
     (W : LocalisationWalkConstants L) :
     ∃ cd : ℝ, 0 < cd ∧ ∀ K : MinimiserConstants G r L, ∃ Cs : ℝ, 1 ≤ Cs ∧
@@ -146,7 +147,6 @@ theorem exists_hasWilsonBodyOuterBound_of_hasWilsonTailAt (hr : G.IsLogRadius r)
     ∀ {H₁ H₂ H₃ : Form1 N S.size}, H₁ = h𝒳.bodyThirdField hL 𝔫 R s X 𝒵 E 𝔓 f τ 𝔣 →
       H₂ = h𝒳.bodySecondField hL 𝔫 R s X 𝒵 E 𝔓 f τ 𝔣 →
       H₃ = h𝒳.bodyFirstField hL 𝔫 R s X 𝒵 E 𝔓 τ →
-      (∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1), H₁ b.1 b.2 ∈ G.lie) →
     ∀ {d b t : ℝ}, d ≤ cd → h𝒳.HasWilsonTailAt hL 𝔫 R s X 𝒵 F f H₁ H₂ H₃ b t →
       h𝒳.HasRealBodyLinks hL 𝔫 R s X 𝒵 f H₁ H₂ H₃ F d (P.aStar / S.L ^ 2) →
       h𝒳.HasWilsonBodyOuterBound hL 𝔫 R s X 𝒵 F.toConfig f H₁ H₂ H₃ A Q.δ₂ W.rates.δ₅ aStar t := by
@@ -175,7 +175,7 @@ theorem exists_hasWilsonBodyOuterBound_of_hasWilsonTailAt (hr : G.IsLogRadius r)
           (a.eventually_mul_exp_neg_mul_R_le (B := Ko * aStar) hδ₂
             (half_pos ha))))).exists
   refine ⟨γ₀, hγ₀, ?_⟩
-  intro S ĝ hS hg hL 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 X hX hPa R s 𝒵 f κ γ E hE 𝔓 τ 𝔣 F hF H₁ H₂ H₃ e₁ e₂ e₃ hlie
+  intro S ĝ hS hg hL 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 X hX hPa R s 𝒵 f κ γ E hE 𝔓 τ 𝔣 F hF H₁ H₂ H₃ e₁ e₂ e₃
     d b t hd hW hlinks g β φ hsep hφ hβ Y hY hYX w hw
   subst hPa e₁ e₂ e₃
   have hn := ℓ.ord_le
@@ -186,13 +186,14 @@ theorem exists_hasWilsonBodyOuterBound_of_hasWilsonTailAt (hr : G.IsLogRadius r)
   have hnum := hnum (a := P.aStar) h𝔫.L_eq hL h𝔫.R₂_mul_M₁_le h𝔫.cubeTest_M₁_pos h𝔫.eMc_le_eM₂ ha.le
     haa₀
   have hLpos : (0 : ℝ) < L := by exact_mod_cast K.L_pos
-  obtain ⟨F₃, F₂, hl⟩ := hlinks.exists_areBodyLinksReal_bodyFields hF hX h𝔫.L_eq hE hlie
+  obtain ⟨F₃, F₂, hl⟩ := hlinks.exists_areBodyLinksReal
   have key := H 𝔫 h𝔫 hMc hmin hav (a := P.aStar) (α := P.aStar / S.L ^ 2)
     (h := W.chainFieldConst * Real.exp (-(W.rates.δ₅ / 2 * (S.M * S.R n))))
     (hnum.mono_aStar ha.le le_rfl (by rw [hrate]; linarith))
     (hnum.mono_aStar ha.le le_rfl ha.le) hac₀ le_rfl (by positivity)
     (by rw [h𝔫.L_eq]; exact (mul_div_cancel₀ _ (by positivity)).le) (by positivity)
-    (by rw [← mul_assoc]; exact h₁) h𝒳 hsep hφ hβ (hlinks.centres.mono hd) hl hW hY hYX hw
+    (by rw [← mul_assoc]; exact h₁) h𝒳 hsep hφ hβ (hlinks.centres.mono hd) hl
+    (hF.areBodyFormsSmall hX h𝔫.L_eq hE hl.toAreBodyConfigsReal) hW hY hYX hw
   refine key.trans (add_le_add_left ?_ _)
   rw [hrate]
   have hcount : 0 ≤ (g n ^ 2)⁻¹ * ∑ _x ∈ Y, (S.spacing 0 / S.spacing n) ^ 4 := by positivity
@@ -214,10 +215,16 @@ the numbers of `lem:component-hypotheses`(ii) (`MinimiserConstants.IsWilsonTailB
 most the size `c_d`, and for `a_⋆` small and then `γ` small: let `U` be the restriction to
 `Y ⊇ 𝖻_X^{∼2}` of a gauge field `U₀`, with centres of the body formed at `U₀`.  Then at every real
 pair over `U` with the explicit conditions of `𝔈_n(Y; θρ)`, at which the fields of the chain of the
-body are defined and satisfy the conditions of `lem:argument-admissible`
-(`Label.AreSmallOld.AreRealBodyFields`, `Label.AreSmallOld.IsWilsonTailArgumentAt`), the terms of
-the cubes of (K4) outside `X^{∼1}` have the bound `Label.AreSmallOld.HasWilsonBodyOuterBound`, with
-`t = 2L²B₃a_⋆`. -/
+body are defined (`Label.AreSmallOld.AreRealBodyFields`) and satisfy the conditions of
+`lem:argument-admissible` (`Label.AreSmallOld.IsWilsonTailArgumentAt`), the terms of the cubes of
+(K4) outside `X^{∼1}` have the bound `Label.AreSmallOld.HasWilsonBodyOuterBound`, with
+`t = 2L²B₃a_⋆`.
+
+`Label.AreSmallOld.IsWilsonTailArgumentAt` still contains the bound `a_n‖𝐇₁‖ ≤ c` near `∂X`, on the
+bonds of `𝖻_X ∖ X^{∼-2}`, which `lem:wilson-tail` uses.  The bound of `ω'_T` over the chain uses of
+this condition only that `𝐇₁` has its values in `𝔤`.  So that no size of a form is a hypothesis
+holds for the bound (`exists_hasWilsonBodyOuterBound_of_hasWilsonTailAt`), not for the whole list of
+the conditions here. -/
 theorem exists_hasWilsonBodyOuterBound_of_isWilsonTailBound (hr : G.IsLogRadius r)
     (hG : G.LieInput) (W : LocalisationWalkConstants L) :
     ∃ cd : ℝ, 0 < cd ∧ ∀ K : MinimiserConstants G r L, ∃ Cs : ℝ, 1 ≤ Cs ∧
@@ -282,9 +289,7 @@ theorem exists_hasWilsonBodyOuterBound_of_isWilsonTailBound (hr : G.IsLogRadius 
   refine ⟨y₃, k₃, hmap, ?_⟩
   intro Ps Rρ κ q 𝔄₀ hq hρ₀ hρ₁ F hqF 𝔓 τ 𝔣 hF H₁ H₂ H₃ e₁ e₂ e₃ hA
   obtain ⟨htail, hlinks⟩ := hbd hq hρ₀ hρ₁ hqF hA
-  refine H hS hg₀ h𝔫 hX hPa hE hF e₁ e₂ e₃ (fun b hb ↦ (hA.form_mem_and_le b (bondsIn_mono
-    (sdiff_subset_sdiff subset_rfl ((componentInterior_subset X).trans
-      (ℓ.unionSites_subset_componentNbhd X))) hb)).1) haᵥ htail hlinks
+  exact H hS hg₀ h𝔫 hX hPa hE hF e₁ e₂ e₃ haᵥ htail hlinks
 
 end MinimiserConstants
 

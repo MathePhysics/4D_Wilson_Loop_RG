@@ -10,12 +10,13 @@ public import CoreLean.WilsonLoop.Core.NestedMinimisers
 The hypotheses of the bound of `ω'_T` over the chain of a body
 (`MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_areBodyLinksReal`) can be met: at the trivial
 gauge field, with vanishing forms and a centre whose fields are `1`, the centres are regular, the
-links are real, and the configurations are `1`.
+links are real, the forms are small with every `h ≥ 0`, and the configurations are `1`.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.DomainSeq.isRealMinimiser_one`: the minimiser about a trivial centre at the
   data `1` is real.
+* `CoreLean.WilsonLoop.Label.areBodyFormsSmall_zero`: the forms `0` are small.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.exists_areBodyLinksReal_one`: the hypotheses on the centres
   and on the links hold together with those of the Wilson tail.
 
@@ -103,11 +104,21 @@ end Data
 
 end Label.AreSmallOld
 
+omit [NeZero N] in
+/-- **The forms `0` are small** (Core, `def:chain-pair`(iii)–(v)), with every bound `h ≥ 0`. -/
+theorem Label.areBodyFormsSmall_zero {C : CubeSystem} {n : ℕ} (ℓ : Label C n)
+    (X : Finset (C.pi n ℓ.ord_le).Idx) {h : ℝ} (hh : 0 ≤ h) :
+    ℓ.AreBodyFormsSmall (N := N) X 0 0 0 h where
+  form₃ _ _ := by simpa using hh
+  form₂ _ _ := by simpa using hh
+  form₁ _ _ := by simpa using hh
+
 /-- **The hypotheses on the links of the body can be met** (Core, `def:chain-pair`,
 `def:wilson-part`, `prop:lumped-real`), together with those of the Wilson tail: in the setting of
 `thm:minimiser` and `lem:support-moved-minimiser`, at numbers of `prop:free-data`, there is a centre
 of the body such that at the trivial pair and vanishing forms the centres are regular, with
-polydiscs of the radius `C_dε`, and the links are real, for every `α, h ≥ 0` and `a_⋆ > 0`. -/
+polydiscs of the radius `C_dε`, and the links are real, for every `α ≥ 0` and `a_⋆ > 0`.  The forms
+`0` are small with every `h ≥ 0` (`Label.areBodyFormsSmall_zero`). -/
 theorem Label.AreSmallOld.exists_areBodyLinksReal_one {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
     {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
     (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) {𝔫 : StageNumbers C G} {r : ℝ}
@@ -122,8 +133,8 @@ theorem Label.AreSmallOld.exists_areBodyLinksReal_one {C : CubeSystem} {n : ℕ}
     ∃ (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG)
       (f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G),
       h𝒳.AreBodyCentresRegular hL 𝔫 X 𝒵 f c ∧
-      (∀ {α h : ℝ}, 0 ≤ α → 0 ≤ h →
-        h𝒳.AreBodyLinksReal hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f 0 0 0 1 1 1 α h) ∧
+      (∀ {α : ℝ}, 0 ≤ α →
+        h𝒳.AreBodyLinksReal hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f 0 0 0 1 1 1 α) ∧
       ∀ {aStar : ℝ}, 0 < aStar →
         h𝒳.IsWilsonTailAt hL 𝔫.toBoundaryParams X aStar 0 0 1 1 1 1 1 1 1 1 1
         (h𝒳.bodyConfig hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 (1 : GField G C.size).toConfig f 0 0 0)
@@ -203,11 +214,8 @@ theorem Label.AreSmallOld.exists_areBodyLinksReal_one {C : CubeSystem} {n : ℕ}
   have c₀ : h𝒳.fullConfig hL 𝔫 X 𝒵 1 = 1 := by
     rw [fullConfig, Scales.complexAverages_one, DomainSeq.centredMinimiser_one _ _ _ rfl rfl]
   refine ⟨𝒵, f, ⟨z₃, z₂, z₁, z₀, Kd.B₆_nonneg, ⟨ha₀v.trans_le hac, hρc, hBc⟩⟩,
-    fun hα hh ↦ ?_, fun ha ↦ ?_⟩
-  · have h0 (S : Finset (Site C.size)) : ∀ b ∈ bondsIn S, (0 : Form1 N C.size) b.1 b.2 ∈ G.lie ∧
-        C.spacing n * ‖(0 : Form1 N C.size) b.1 b.2‖ ≤ _ := fun _ _ ↦
-      ⟨G.zero_mem_lie, by simpa using hh⟩
-    exact {
+    fun hα ↦ ?_, fun ha ↦ ?_⟩
+  · exact {
       plaqDev_le := fun i _ p _ ↦ by
         rw [plaqDev_one, NNReal.coe_zero]
         positivity
@@ -215,9 +223,9 @@ theorem Label.AreSmallOld.exists_areBodyLinksReal_one {C : CubeSystem} {n : ℕ}
       second := by rw [GField.toConfig_one, d₂]; exact m₂ hα
       third := by rw [IsBodyConfigDefined, GField.toConfig_one, d₁]; exact (m₁ le_rfl).defined
       full := by rw [GField.toConfig_one, Scales.complexAverages_one]; exact (m₀ le_rfl).defined
-      form₃ := h0 _
-      form₂ := h0 _
-      form₁ := h0 _ }
+      form₃_mem := fun _ _ ↦ G.zero_mem_lie
+      form₂_mem := fun _ _ ↦ G.zero_mem_lie
+      form₁_mem := fun _ _ ↦ G.zero_mem_lie }
   · rw [GField.toConfig_one, c₁, c₀]
     exact h𝒳.isWilsonTailAt_one hL _ X hX ha ha₀ .mean
 

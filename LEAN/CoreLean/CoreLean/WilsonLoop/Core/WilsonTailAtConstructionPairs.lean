@@ -342,11 +342,13 @@ theorem MinimiserConstants.exists_isWilsonTailConstants (hr : G.IsLogRadius r) (
     (fun i hi ↦ (mul_le_of_le_one_left (Rρ.ρ₁_pos i).le (hle i)).trans
       ((hρ₁ i hi).trans (hα i hi).2)) hqF
   rw [le_min_iff] at hς
-  obtain ⟨⟨F₃, F₂, hlink⟩, H⟩ := H hA.isBodyConfigDefined hA₁ hA₂ hreal hς.1
+  obtain ⟨hlink, H⟩ := H hA.isBodyConfigDefined hA₁ hA₂ hreal hς.1
+  obtain ⟨F₃, F₂, hlink⟩ := hlink fun b hb ↦ (hA.form_mem_and_le b (bondsIn_mono
+    (sdiff_subset_sdiff subset_rfl ((Label.componentInterior_subset X).trans
+      (ℓ.unionSites_subset_componentNbhd X))) hb)).1
   refine ⟨H hc'.le le_rfl fun b hb ↦ ⟨(hA.form_mem_and_le b hb).1,
     (hA.form_mem_and_le b hb).2.trans (min_le_left _ _)⟩,
-      hcentre hZ.hasSmallNumbers.toHasSmallPolydisc, F₃, F₂, fun h₃ h₂ h₁ ↦
-        (hlink h₃ h₂ h₁).mono (max_le ?_ ?_)⟩
+      hcentre hZ.hasSmallNumbers.toHasSmallPolydisc, F₃, F₂, hlink.mono (max_le ?_ ?_)⟩
   · rw [hPa, h𝔫.L_eq, hS'.α₀_eq n hn]
     exact hplaq hS' hg.2.2 n hn
   · rw [hPa, h𝔫.L_eq]
