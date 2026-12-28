@@ -2297,6 +2297,7 @@ public import CoreLean.WilsonLoop.Core.StepSiteStencil
 public import CoreLean.WilsonLoop.Core.StepSlotReading
 public import CoreLean.WilsonLoop.Core.StepStencil
 public import CoreLean.WilsonLoop.Core.StepSupport
+public import CoreLean.WilsonLoop.Core.StepTermAEEq
 public import CoreLean.WilsonLoop.Core.StepTermBound
 public import CoreLean.WilsonLoop.Core.StepTermDensity
 public import CoreLean.WilsonLoop.Core.StepTermExchange
