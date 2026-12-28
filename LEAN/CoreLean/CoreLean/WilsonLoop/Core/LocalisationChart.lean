@@ -77,10 +77,12 @@ local notation "Coarse" => Form1 N (S.cellNum n)
 local notation "Fine" T:max => Form1 N (SequenceAverages.N0 T)
 local notation "TorOf" T:max => Tor (ellT (SeqDom.L T) (SeqDom.mT T))
 
-/-- The comparison of a grid `g` of cubes of the fine lattice, the localisation grid `π_n` of side
-`L^e a_n`, with the grid of the old sequence of a step (Core `def:grids`, `def:step-setting`,
+/-- The comparison of a grid `g` of cubes of the fine lattice, whose cubes are unions of the
+parameter cubes of side `L^e a_n` (in the source, `g` is the localisation grid `π_n`), with the
+grid of the old sequence of a step (Core `def:grids`, `def:step-setting`,
 `def:parameter-operators`, [WL] `sec:localisation-expansion`).  The exponent `e` is that of the
-parameter cubes, `M = L^e`.  This comparison uses only the geometry of the step. -/
+parameter cubes, `M = L^e`.  Each parameter cube lies in one cube of `g`, and a wall step goes to
+equal or adjacent cubes of `g`. -/
 structure StepLocalisationGrid (S : Scales) (e : ℕ) {n : ℕ} (hn : n ≤ S.k)
     (g : CubeGrid S.size) where
   /-- The old sequence on the torus with the block size of the walks, `M_w`. -/

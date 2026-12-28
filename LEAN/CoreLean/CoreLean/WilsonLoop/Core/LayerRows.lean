@@ -187,7 +187,8 @@ theorem ac_mul_norm_localisationRows_le [NeZero N] (B : Form1 N l) (c : LBond T)
     positivity
 
 /-- **On `𝔤^c`-valued forms the weight of a row cancels the change of units exactly**:
-`a_c ‖𝔟(c)‖ ≤ ‖B'‖_∞`, without the cost `√N` of the projection (Core `prop:action-fluctuation`). -/
+`a_c ‖𝔟(c)‖ ≤ ‖B'‖_∞`, without the cost `√N` of the projection (Core `lem:step-field`(i), the
+units of `‖𝔟‖_{∞,(-1)}`; `lem:norms`(iv), `π` is the identity on `𝔤^c`). -/
 theorem ac_mul_norm_localisationRows_le_of_mem_lieC [NeZero N] {B : Form1 N l}
     (hB : ∀ μ x, B μ x ∈ G.lieC) (c : LBond T) :
     c.ac * ‖T.localisationRows hG hl E B c‖ ≤ ‖B‖ := by

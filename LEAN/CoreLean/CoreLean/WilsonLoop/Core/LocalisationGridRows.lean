@@ -36,7 +36,9 @@ variable {S : Scales} {e R n w : ℕ} {he : e ≤ S.mT} [NeZero R] (D : DomainSe
   (hn : n < S.k)
 
 /-- **The first end of a bond of `T^{(n)}` meeting `Ω_{n+1}` lies in `Ω_n`** (Core `def:sequence`,
-`eq:separation`): the two ends are `L^n` apart, much less than the separation `R M L^n`. -/
+`eq:separation`): the two ends are `L^n` apart, much less than the separation `R M L^n`.  This is
+`lem:layer-bonds`(i), which upstream proves on the level lattice of a `SeqDom`
+(`RetainedUnit.box_point_mem_Ω`). -/
 theorem DomainSeq.centre_mem_Ω_of_mem_bondsMeeting {b : Fin 4 × Site (S.cellNum n)}
     (hb : b ∈ S.bondsMeeting n hn.le (D.Ω (n + 1))) : (S.cells n hn.le).centre b.2 ∈ D.Ω n := by
   rcases Scales.mem_bondsMeeting.1 hb with h | h
