@@ -1787,6 +1787,7 @@ public import CoreLean.WilsonLoop.Core.PlaneWaveLift
 public import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
 public import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
 public import CoreLean.WilsonLoop.Core.PlaneWaveTaylorBounds
+public import CoreLean.WilsonLoop.Core.PlaqDevLE
 public import CoreLean.WilsonLoop.Core.PlaquetteActionExpansion
 public import CoreLean.WilsonLoop.Core.PlaquetteActionOn
 public import CoreLean.WilsonLoop.Core.PlaquetteActionOnWeight

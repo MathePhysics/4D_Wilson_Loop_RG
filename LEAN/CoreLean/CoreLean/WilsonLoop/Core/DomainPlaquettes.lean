@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.AveragesRegularData
 public import CoreLean.WilsonLoop.Core.BondRegion
+public import CoreLean.WilsonLoop.Core.PlaqDevLE
 
 /-!
 # Small plaquettes on the domains of a sequence
@@ -13,6 +14,8 @@ public import CoreLean.WilsonLoop.Core.BondRegion
 
 ## Main statements
 
+* `hasSmallPlaquettesOn_iff_plaqDevLE` identifies the two tests for nonnegative bounds.
+* `hasSmallPlaquettesOn_univ_iff` recovers the separate tests on the domains.
 * `HasSmallPlaquettesOn.isRegularData_averages` gives regularity on smaller domains.
 * `HasSmallPlaquettesOn.plaqDev_le_of_subset_Ω_pred` gives the bound one order higher.
 
@@ -36,12 +39,39 @@ variable {N : ℕ} {G : GaugeGroup N} {S : Scales} {e R e' R' : ℕ} {he : e ≤
   {he' : e' ≤ S.mT} {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'}
   {X W : Finset (Site S.size)} {U : GField G S.size} {α : ℝ}
 
-/-- The plaquette part of `eq:plaquette-regular` on `X ∩ Ω_j` for all orders `j ≤ k`,
-in both orientations. -/
+/-- The condition of `𝔘(α)` without the current bound, restricted to `X` (Core,
+`eq:plaquette-regular`). For each `j ≤ k` and all pairs of directions, the plaquettes in
+`X ∩ Ω_j` satisfy `|U(∂p) - 1| ≤ α (a₀/a_j)²`. On the whole torus this is
+`HasSmallPlaquettes` at each order. See `hasSmallPlaquettesOn_univ_iff` and, for positive
+plaquettes, `hasSmallPlaquettesOn_iff_plaqDevLE`. -/
 def HasSmallPlaquettesOn (D : DomainSeq S e he R) (X : Finset (Site S.size))
     (U : GField G S.size) (α : ℝ) : Prop :=
   ∀ j ≤ S.k, ∀ x μ ν, plaqCorners x μ ν ⊆ X ∩ D.Ω j →
     (plaqDev U (x, μ, ν) : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2
+
+/-- The positive plaquettes are among the tests of `HasSmallPlaquettesOn`
+(Core, `eq:plaquette-regular`), even for a negative bound. -/
+theorem HasSmallPlaquettesOn.plaqDevLE (h : D.HasSmallPlaquettesOn X U α) :
+    D.PlaqDevLE X α U :=
+  fun j hj _ hp ↦ h j hj _ _ _ (mem_plaquettesIn.1 hp).2
+
+/-- For nonnegative bounds the positive plaquettes suffice (Core, `eq:plaquette-regular`).
+For negative bounds a set can contain a degenerate plaquette but no positive one. -/
+theorem hasSmallPlaquettesOn_iff_plaqDevLE (hα : 0 ≤ α) :
+    D.HasSmallPlaquettesOn X U α ↔ D.PlaqDevLE X α U :=
+  ⟨HasSmallPlaquettesOn.plaqDevLE, fun h _ hj _ _ _ ↦ h.plaqDev_le hα hj⟩
+
+/-- Recover the single-order test of `eq:plaquette-regular` on a domain contained in `X`. -/
+theorem HasSmallPlaquettesOn.hasSmallPlaquettes (h : D.HasSmallPlaquettesOn X U α)
+    {j : ℕ} (hj : j ≤ S.k) (hX : D.Ω j ⊆ X) : D.HasSmallPlaquettes j U α :=
+  fun _ _ _ hx ↦ h j hj _ _ _ (subset_inter (hx.trans hX) hx)
+
+/-- On the torus the supported test is precisely `HasSmallPlaquettes` at every order
+(Core, `def:regular-fields`(i)). -/
+theorem hasSmallPlaquettesOn_univ_iff :
+    D.HasSmallPlaquettesOn univ U α ↔ ∀ j ≤ S.k, D.HasSmallPlaquettes j U α :=
+  ⟨fun h _ hj ↦ h.hasSmallPlaquettes hj (subset_univ _),
+    fun h j hj _ _ _ hx ↦ (h j hj).plaqDev_le (hx.trans inter_subset_right)⟩
 
 namespace HasSmallPlaquettesOn
 
@@ -53,15 +83,14 @@ theorem mono (h : D.HasSmallPlaquettesOn X U α) (hΩ : ∀ j, D'.Ω j ⊆ D.Ω 
 /-- It suffices to test the positive plaquettes through the last layer
 (`eq:plaquette-regular`). -/
 theorem of_mem_Ω {n : ℕ} (hn : D.Ω (n + 1) = ∅) (hα : 0 ≤ α)
-    (h : ∀ i ≤ n, ∀ p ∈ plaquettesIn (X ∩ D.Ω i),
-      (plaqDev U p : ℝ) ≤ α * (S.spacing 0 / S.spacing i) ^ 2) :
+    (h : D.PlaqDevLE X α U n) :
     D.HasSmallPlaquettesOn X U α := by
   intro i _ x μ ν hx
   have hi : i ≤ n := by
     by_contra! hlt
     have := D.Ω_anti hlt (mem_inter.1 (hx (mem_plaqCorners_self x μ ν))).2
     exact notMem_empty _ (hn ▸ this)
-  exact plaqDev_le_of_forall_mem_plaquettesIn (by positivity) (h i hi) hx
+  exact h.plaqDev_le hα hi hx
 
 /-- Any extension of a regular field has the plaquette bound on its support
 (`def:regular-fields`(i)). -/
