@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoundaryTransport
 public import CoreLean.WilsonLoop.Core.CauchyConstituents
 public import CoreLean.WilsonLoop.Core.CellsOn
 public import CoreLean.WilsonLoop.Core.CovariantLinearMaps
@@ -27,11 +28,15 @@ configuration of the first link is `W₃ = e^{ia₀𝔶₃}e^{ia₀𝐒₀}U`.  
 
 * `gauge_eq_expU_frameForm`: `W₃^v = e^{ia₀𝔞}`, and `𝔞` has its values in `𝔤^c`;
   `gauge_eq_expU_frameForm_mul`: the same with a further factor on the right.
+* `expU_movedForm`, `mul_norm_movedForm_le`, `eq_of_expU_I_smul_eq`: the form of a product at a
+  bond, and a small field is determined by its exponential.
 * `unitNorm_scaleForm_le_mul`: the norm of the product of a form with a function.
 * `unitNorm_frameForm_le`: `eq:box-frame-field`; `sq_mul_gradIncrement_frameForm_le`:
   `eq:box-frame-holder`.
 * `gauge_expMul_innerForm`: the identity of (iv), `(e^{ia₀𝒜°}W₃)^v = e^{ia₀(1 - θ_∂)𝔞}`.
 * `innerForm_eq_zero`: `𝒜°` vanishes beyond `8M_c a_h` from the hole.
+* `unitNorm_scaleForm_le`, `sq_mul_gradIncrement_scaleForm_le`: the bounds of the product of a form
+  with a cut-off function in a smaller unit, with the ratio of the units as a factor.
 * `unitNorm_innerForm_le`, `sq_mul_gradIncrement_innerForm_le`: the bounds of (i), in the unit `a_h`
   with the factor `a_h / a_n`.
 
@@ -68,6 +73,56 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 variable {S : Scales} {G : GaugeGroup N} {U : Config N S.size}
   {v : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
   {Y B A c c' : Form1 N S.size} {a : ℝ} {x z : Site S.size}
+
+/-! ### The form of a product at a bond -/
+
+/-- `e^{ia₀𝔷} = e^{ia₀A}e^{ia₀A'}` for the form `𝔷` of a product, at a bond where the two fields are
+small. -/
+theorem expU_movedForm {A A' : Form1 N S.size} {μ : Fin 4} (hA : S.spacing 0 * ‖A μ x‖ < 1 / 4)
+    (hA' : S.spacing 0 * ‖A' μ x‖ < 1 / 4) :
+    expU ((Complex.I * (S.spacing 0 : ℂ)) • movedForm (S.spacing 0) A A' μ x) =
+      expU ((Complex.I * (S.spacing 0 : ℂ)) • A μ x) *
+        expU ((Complex.I * (S.spacing 0 : ℂ)) • A' μ x) :=
+  expU_inv_smul_psi (S.spacing_pos 0) hA hA'
+
+/-- **The form of a product at a bond is at most twice the sum of the two fields**, in a unit
+`a ≥ a₀` in which they are small. -/
+theorem mul_norm_movedForm_le (ha : S.spacing 0 ≤ a) {A A' : Form1 N S.size} {μ : Fin 4}
+    {η η' : ℝ} (hA : a * ‖A μ x‖ ≤ η) (hA' : a * ‖A' μ x‖ ≤ η') (hη : η ≤ 1 / 256)
+    (hη' : η' ≤ 1 / 256) : a * ‖movedForm (S.spacing 0) A A' μ x‖ ≤ 2 * (η + η') := by
+  have h₀ := S.spacing_pos 0
+  have ha' := h₀.trans_le ha
+  have small {X : Mat} {ε : ℝ} (hX : a * ‖X‖ ≤ ε) : S.spacing 0 * ‖X‖ ≤ ε :=
+    (mul_le_mul_of_nonneg_right ha (norm_nonneg _)).trans hX
+  have k₁ := norm_movedForm_sub_sub_le h₀ A A' (μ := μ) (x := x)
+    ((small hA).trans (by linarith)) ((small hA').trans (by linarith))
+  have k₂ : ‖movedForm (S.spacing 0) A A' μ x‖ ≤
+      ‖movedForm (S.spacing 0) A A' μ x - A' μ x - A μ x‖ + ‖A' μ x‖ + ‖A μ x‖ := by
+    refine le_trans (le_of_eq (congrArg norm ?_)) (norm_add₃_le
+      (a := movedForm (S.spacing 0) A A' μ x - A' μ x - A μ x) (b := A' μ x) (c := A μ x))
+    abel
+  have k₃ : 64 * S.spacing 0 * ‖A' μ x‖ * ‖A μ x‖ ≤ ‖A μ x‖ := by
+    have := mul_le_mul_of_nonneg_right ((small hA').trans hη') (norm_nonneg (A μ x))
+    linarith [norm_nonneg (A μ x)]
+  have k₄ := mul_le_mul_of_nonneg_left (k₂.trans (add_le_add_left (add_le_add_left
+    (k₁.trans k₃) _) _)) ha'.le
+  have : 0 ≤ a * ‖A' μ x‖ := by positivity
+  linarith
+
+/-- A small field is determined by its exponential: `X = Y` if `e^{iaX} = e^{iaY}` and
+`a‖X‖, a‖Y‖ ≤ 1/2`. -/
+theorem eq_of_expU_I_smul_eq (ha : 0 < a) {X Y : Mat} (hX : a * ‖X‖ ≤ 1 / 2)
+    (hY : a * ‖Y‖ ≤ 1 / 2)
+    (h : expU ((Complex.I * (a : ℂ)) • X) = expU ((Complex.I * (a : ℂ)) • Y)) : X = Y := by
+  have key {M : Mat} (hM : a * ‖M‖ ≤ 1 / 2) :
+      (-Complex.I) • LogM ((expU ((Complex.I * (a : ℂ)) • M) : GLN) : Mat) = (a : ℂ) • M := by
+    rw [mul_smul]
+    refine neg_I_smul_LogM_expU ?_
+    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg ha.le]
+    exact hM.trans_lt (by linarith [Real.log_two_gt_d9])
+  exact smul_right_injective _ (Complex.ofReal_ne_zero.2 ha.ne')
+    ((key hX).symm.trans ((congrArg (fun g : GLN ↦ (-Complex.I) • LogM (g : Mat)) h).trans
+      (key hY)))
 
 /-! ### The field in a box -/
 
@@ -209,7 +264,8 @@ theorem sq_mul_gradIncrement_frameForm_le (hU : IsGField G U) (hv : ∀ x, v x �
 
 /-! ### A field times the cut-off function -/
 
-variable {θ : Site S.size → ℝ} {eMc h : ℕ} {W : Finset (Site S.size)} {𝔞 : Form1 N S.size}
+variable {θ φ : Site S.size → ℝ} {κ : ℝ} {eMc h : ℕ} {W : Finset (Site S.size)}
+  {𝔞 : Form1 N S.size}
 
 /-- The covariant differences of a product with a function. -/
 theorem gradU_scaleForm (μ ν : Fin 4) :
@@ -220,26 +276,21 @@ theorem gradU_scaleForm (μ ν : Fin 4) :
   push_cast
   module
 
-/-- `a_h ‖∂θ_∂‖ ≤ 1`, with the spacing in the difference. -/
-theorem IsHoleCutoff.abs_inv_mul_sub_le (H : IsHoleCutoff S eMc h W θ) (x : Site S.size)
-    (μ : Fin 4) :
-    |(S.spacing 0)⁻¹ * (θ (x + unit _ μ) - θ x)| ≤ (S.spacing h)⁻¹ := by
-  have h₀ := S.spacing_pos 0
-  have hL : (0 : ℝ) < (S.L : ℝ) ^ h := pow_pos (by exact_mod_cast S.L_pos) h
-  rw [abs_mul, abs_of_pos (inv_pos.2 h₀), S.spacing_eq_pow_mul h, mul_inv, mul_comm _ (_ ⁻¹)]
-  refine mul_le_mul_of_nonneg_left ?_ (inv_pos.2 h₀).le
-  rw [← one_div, le_div_iff₀' hL]
-  exact H.diff_le x μ
-
-/-- The differences of a cut-off function in a unit `a ≤ a_h`: `a‖∂θ‖ ≤ 2`. -/
-theorem IsSiteCutoff.mul_abs_inv_mul_sub_le {r₀ r₁ : ℕ} (H : IsSiteCutoff S h r₀ r₁ W θ)
-    (ha : a ≤ S.spacing h) (x : Site S.size) (μ : Fin 4) :
-    a * |(S.spacing 0)⁻¹ * (θ (x + unit _ μ) - θ x)| ≤ 2 := by
+/-- The differences of a cut-off function in a unit `a ≤ a_h`: `a‖∂φ‖ ≤ κ`. -/
+theorem IsUnitCutoff.mul_abs_inv_mul_sub_le (H : IsUnitCutoff S h κ φ) (ha : a ≤ S.spacing h)
+    (x : Site S.size) (μ : Fin 4) :
+    a * |(S.spacing 0)⁻¹ * (φ (x + unit _ μ) - φ x)| ≤ κ := by
   have h₀ := S.spacing_pos 0
   refine (mul_le_mul_of_nonneg_right ha (abs_nonneg _)).trans (le_trans (le_of_eq ?_)
-    (H.abs_diff_le x μ))
+    (H.diff_le x μ))
   rw [abs_mul, abs_of_pos (inv_pos.2 h₀), S.spacing_eq_pow_mul h, mul_assoc,
     mul_inv_cancel_left₀ h₀.ne']
+
+/-- The differences of the cut-off function `θ_♭` in a unit `a ≤ a_h`: `a‖∂θ‖ ≤ 2`. -/
+theorem IsSiteCutoff.mul_abs_inv_mul_sub_le {r₀ r₁ : ℕ} (H : IsSiteCutoff S h r₀ r₁ W θ)
+    (ha : a ≤ S.spacing h) (x : Site S.size) (μ : Fin 4) :
+    a * |(S.spacing 0)⁻¹ * (θ (x + unit _ μ) - θ x)| ≤ 2 :=
+  H.isUnitCutoff.mul_abs_inv_mul_sub_le ha x μ
 
 /-- **The norm of a product with a function `φ`**, `|φ| ≤ 1`: `N(φc; x) ≤ (1 + κ) N(c; x)`, if the
 differences of `φ` at `x` are at most `κ` in the unit `a` of the norm. -/
@@ -289,34 +340,36 @@ theorem unitNorm_le_div_mul {a' : ℝ} (ha : 0 ≤ a) (ha' : 0 < a') (h : a ≤ 
         gcongr
     _ = _ := by unfold unitNorm; ring
 
-/-- **The norm of `θ_∂𝔞` in the unit `a_h`** (Core, the proof of `prop:second-configuration`, the
-bound of `N(𝒜°; x)`): `N ≤ 3 (a_h / a) m`, if `N(𝔞; x) ≤ m` in a unit `a ≥ a_h`. -/
-theorem unitNorm_scaleForm_le (H : IsHoleCutoff S eMc h W θ) (ha : S.spacing h ≤ a)
+/-- **The norm of `φ𝔞` in the unit `a_h`**, for a cut-off function `φ` in this unit (Core, the proof
+of `prop:second-configuration`, the bound of `N(𝒜°; x)`, with `φ = θ_∂`):
+`N ≤ (1 + κ) (a_h / a) m`, if `N(𝔞; x) ≤ m` in a unit `a ≥ a_h`. -/
+theorem unitNorm_scaleForm_le (H : IsUnitCutoff S h κ φ) (ha : S.spacing h ≤ a)
     (hm : unitNorm U 𝔞 a x ≤ m) :
-    unitNorm U (scaleForm (fun y ↦ (θ y : ℂ)) 𝔞) (S.spacing h) x ≤ 3 * (S.spacing h / a * m) := by
+    unitNorm U (scaleForm (fun y ↦ (φ y : ℂ)) 𝔞) (S.spacing h) x ≤
+      (1 + κ) * (S.spacing h / a * m) := by
   have hh := S.spacing_pos h
-  have ha' := hh.trans_le ha
-  have h₁ := unitNorm_scaleForm_le_mul (U := U) (c := 𝔞) (x := x) (φ := θ) (κ := 1) hh.le
-    (fun y ↦ abs_le.2 ⟨by linarith [(H.mem_Icc y).1], (H.mem_Icc y).2⟩) fun μ ↦
-      (mul_le_mul_of_nonneg_left (H.abs_inv_mul_sub_le x μ) hh.le).trans_eq (mul_inv_cancel₀ hh.ne')
-  have h₂ := (unitNorm_le_div_mul (U := U) (c := 𝔞) (x := x) hh.le ha' ha).trans
-    (mul_le_mul_of_nonneg_left hm (by positivity))
-  have h₃ : 0 ≤ S.spacing h / a * m := (unitNorm_nonneg hh.le).trans h₂
-  linarith
+  have hκ := H.nonneg
+  refine (unitNorm_scaleForm_le_mul hh.le
+    (fun y ↦ abs_le.2 ⟨by linarith [(H.mem_Icc y).1], (H.mem_Icc y).2⟩)
+      (H.mul_abs_inv_mul_sub_le le_rfl x)).trans ?_
+  gcongr
+  exact (unitNorm_le_div_mul hh.le (hh.trans_le ha) ha).trans
+    (mul_le_mul_of_nonneg_left hm (div_nonneg hh.le (hh.le.trans ha)))
 
-/-- **The first differences of `θ_∂𝔞` along a shortest path, in the unit `a_h`** (Core, the proof of
-`prop:second-configuration`, the bound of `[𝒜°]_β(x)`): the four terms of the difference of
-`θ∇𝔞 + (∂θ)𝔞`. -/
-theorem sq_mul_gradIncrement_scaleForm_le (hU : IsGField G U) (H : IsHoleCutoff S eMc h W θ)
+/-- **The first differences of `φ𝔞` along a shortest path, in the unit `a_h`**, for a cut-off
+function `φ` in this unit (Core, the proof of `prop:second-configuration`, the bound of
+`[𝒜°]_β(x)`, with `φ = θ_∂`): the four terms of the difference of `φ∇𝔞 + (∂φ)𝔞`. -/
+theorem sq_mul_gradIncrement_scaleForm_le (hU : IsGField G U) (H : IsUnitCutoff S h κ φ)
     (ha : S.spacing h ≤ a) {γ : List (Bond S.size)} (hγ : IsShortest x z γ)
     (hm : ∀ p, d1 x p ≤ d1 x z → unitNorm U 𝔞 a p ≤ m) :
-    S.spacing h ^ 2 * gradIncrement U (scaleForm (fun y ↦ (θ y : ℂ)) 𝔞) x z γ ≤
+    S.spacing h ^ 2 * gradIncrement U (scaleForm (fun y ↦ (φ y : ℂ)) 𝔞) x z γ ≤
       S.spacing h / a * (a ^ 2 * gradIncrement U 𝔞 x z γ +
-        3 * m * (S.spacing 0 * d1 x z / S.spacing h)) := by
+        3 * κ * m * (S.spacing 0 * d1 x z / S.spacing h)) := by
   have h₀ := S.spacing_pos 0
   have hh := S.spacing_pos h
   have ha' := hh.trans_le ha
   have hm₀ : 0 ≤ m := (unitNorm_nonneg ha'.le).trans (hm x (by simp [d1, cd_zero]))
+  have hκ := H.nonneg
   have hr : S.spacing h / a ≤ 1 := (div_le_one ha').2 ha
   have hL : (0 : ℝ) < (S.L : ℝ) ^ h := pow_pos (by exact_mod_cast S.L_pos) h
   have hLh : S.spacing h = (S.L : ℝ) ^ h * S.spacing 0 := S.spacing_eq_pow_mul h
@@ -330,43 +383,43 @@ theorem sq_mul_gradIncrement_scaleForm_le (hU : IsGField G U) (H : IsHoleCutoff 
   rw [← le_div_iff₀' (by positivity)]
   refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun ⟨μ, ν⟩ ↦ ?_
   -- the four terms
-  have e : Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U (scaleForm (fun y ↦ (θ y : ℂ)) 𝔞) (μ, ν) z) -
-      gradU (S.spacing 0 : ℂ) U (scaleForm (fun y ↦ (θ y : ℂ)) 𝔞) (μ, ν) x =
-      (θ (z + unit _ μ) : ℂ) • (Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U 𝔞 (μ, ν) z) -
+  have e : Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U (scaleForm (fun y ↦ (φ y : ℂ)) 𝔞) (μ, ν) z) -
+      gradU (S.spacing 0 : ℂ) U (scaleForm (fun y ↦ (φ y : ℂ)) 𝔞) (μ, ν) x =
+      (φ (z + unit _ μ) : ℂ) • (Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U 𝔞 (μ, ν) z) -
           gradU (S.spacing 0 : ℂ) U 𝔞 (μ, ν) x) +
-        ((θ (z + unit _ μ) - θ (x + unit _ μ) : ℝ) : ℂ) •
+        ((φ (z + unit _ μ) - φ (x + unit _ μ) : ℝ) : ℂ) •
           gradU (S.spacing 0 : ℂ) U 𝔞 (μ, ν) x +
-        (((S.spacing 0)⁻¹ * (θ (z + unit _ μ) - θ z) : ℝ) : ℂ) •
+        (((S.spacing 0)⁻¹ * (φ (z + unit _ μ) - φ z) : ℝ) : ℂ) •
           (Ad (U.hol γ) (𝔞 ν z) - 𝔞 ν x) +
-        (((S.spacing 0)⁻¹ * ((θ (z + unit _ μ) - θ z) - (θ (x + unit _ μ) - θ x)) : ℝ) : ℂ) •
+        (((S.spacing 0)⁻¹ * ((φ (z + unit _ μ) - φ z) - (φ (x + unit _ μ) - φ x)) : ℝ) : ℂ) •
           𝔞 ν x := by
     rw [gradU_scaleForm, gradU_scaleForm]
     simp only [Ad_add, Ad_smul]
     push_cast
     module
-  have t₁ : ‖(θ (z + unit _ μ) : ℂ) • (Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U 𝔞 (μ, ν) z) -
+  have t₁ : ‖(φ (z + unit _ μ) : ℂ) • (Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U 𝔞 (μ, ν) z) -
       gradU (S.spacing 0 : ℂ) U 𝔞 (μ, ν) x)‖ ≤ 1 * gradIncrement U 𝔞 x z γ := by
     rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (H.mem_Icc _).1]
     exact mul_le_mul (H.mem_Icc _).2 (norm_le_pi_norm (fun i ↦ Ad (U.hol γ)
       (gradU (S.spacing 0 : ℂ) U 𝔞 i z) - gradU (S.spacing 0 : ℂ) U 𝔞 i x) (μ, ν))
       (norm_nonneg _) zero_le_one
-  have t₂ : ‖((θ (z + unit _ μ) - θ (x + unit _ μ) : ℝ) : ℂ) •
-      gradU (S.spacing 0 : ℂ) U 𝔞 (μ, ν) x‖ ≤ ρ * (m / a ^ 2) := by
+  have t₂ : ‖((φ (z + unit _ μ) - φ (x + unit _ μ) : ℝ) : ℂ) •
+      gradU (S.spacing 0 : ℂ) U 𝔞 (μ, ν) x‖ ≤ κ * ρ * (m / a ^ 2) := by
     rw [norm_smul, Complex.norm_real]
     refine mul_le_mul ?_ ((le_div_iff₀' (by positivity)).2
-      ((sq_mul_norm_gradU_le_unitNorm ha'.le _).trans hx)) (norm_nonneg _) hρ₀
+      ((sq_mul_norm_gradU_le_unitNorm ha'.le _).trans hx)) (norm_nonneg _) (by positivity)
     rw [← hdL, Real.norm_eq_abs, abs_sub_comm]
     refine (H.abs_sub_le (x + unit _ μ) (z + unit _ μ)).trans_eq ?_
     simp only [d1, Pi.add_apply, add_sub_add_right_eq_sub]
-  have t₃ : ‖(((S.spacing 0)⁻¹ * (θ (z + unit _ μ) - θ z) : ℝ) : ℂ) •
+  have t₃ : ‖(((S.spacing 0)⁻¹ * (φ (z + unit _ μ) - φ z) : ℝ) : ℂ) •
       (Ad (U.hol γ) (𝔞 ν z) - 𝔞 ν x)‖ ≤
-        (S.spacing h)⁻¹ * (m * (S.spacing 0 * d1 x z / a) / a) := by
+        κ * (S.spacing h)⁻¹ * (m * (S.spacing 0 * d1 x z / a) / a) := by
     rw [norm_smul, Complex.norm_real]
-    exact mul_le_mul (H.abs_inv_mul_sub_le z μ)
+    exact mul_le_mul ((le_div_iff₀' hh).2 (H.mul_abs_inv_mul_sub_le le_rfl z μ))
       ((le_div_iff₀' ha').2 (mul_norm_transport_sub_le hU ha' hγ hm ν)) (norm_nonneg _)
       (by positivity)
-  have t₄ : ‖(((S.spacing 0)⁻¹ * ((θ (z + unit _ μ) - θ z) - (θ (x + unit _ μ) - θ x)) : ℝ) : ℂ) •
-      𝔞 ν x‖ ≤ (S.spacing 0)⁻¹ * (d1 x z / ((S.L : ℝ) ^ h) ^ 2) * (m / a) := by
+  have t₄ : ‖(((S.spacing 0)⁻¹ * ((φ (z + unit _ μ) - φ z) - (φ (x + unit _ μ) - φ x)) : ℝ) : ℂ) •
+      𝔞 ν x‖ ≤ (S.spacing 0)⁻¹ * (κ * (d1 x z / ((S.L : ℝ) ^ h) ^ 2)) * (m / a) := by
     rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_of_pos (inv_pos.2 h₀),
       abs_sub_comm]
     exact mul_le_mul (mul_le_mul_of_nonneg_left (H.abs_diff_sub_diff_le x z μ) (by positivity))
@@ -380,14 +433,14 @@ theorem sq_mul_gradIncrement_scaleForm_le (hU : IsGField G U) (H : IsHoleCutoff 
   have hs₂ : s ^ 2 ≤ s := by nlinarith
   have q₁ : S.spacing h ^ 2 * gradIncrement U 𝔞 x z γ =
       s ^ 2 * (a ^ 2 * gradIncrement U 𝔞 x z γ) := by rw [hs]; field_simp
-  have q₂ : S.spacing h ^ 2 * (ρ * (m / a ^ 2)) = s ^ 2 * (m * ρ) := by rw [hs]; field_simp
-  have q₃ : S.spacing h ^ 2 * ((S.spacing h)⁻¹ * (m * (S.spacing 0 * d1 x z / a) / a)) =
-      s ^ 2 * (m * ρ) := by rw [hs, hρ]; field_simp
-  have q₄ : S.spacing h ^ 2 * ((S.spacing 0)⁻¹ * (d1 x z / ((S.L : ℝ) ^ h) ^ 2) * (m / a)) =
-      s * (m * ρ) := by rw [hs, hρ, hLh]; field_simp
+  have q₂ : S.spacing h ^ 2 * (κ * ρ * (m / a ^ 2)) = s ^ 2 * (κ * m * ρ) := by rw [hs]; field_simp
+  have q₃ : S.spacing h ^ 2 * (κ * (S.spacing h)⁻¹ * (m * (S.spacing 0 * d1 x z / a) / a)) =
+      s ^ 2 * (κ * m * ρ) := by rw [hs, hρ]; field_simp
+  have q₄ : S.spacing h ^ 2 * ((S.spacing 0)⁻¹ * (κ * (d1 x z / ((S.L : ℝ) ^ h) ^ 2)) * (m / a)) =
+      s * (κ * m * ρ) := by rw [hs, hρ, hLh]; field_simp
   have k₁ : s ^ 2 * (a ^ 2 * gradIncrement U 𝔞 x z γ) ≤ s * (a ^ 2 * gradIncrement U 𝔞 x z γ) :=
     mul_le_mul_of_nonneg_right hs₂ (by positivity)
-  have k₂ : s ^ 2 * (m * ρ) ≤ s * (m * ρ) := mul_le_mul_of_nonneg_right hs₂ (by positivity)
+  have k₂ : s ^ 2 * (κ * m * ρ) ≤ s * (κ * m * ρ) := mul_le_mul_of_nonneg_right hs₂ (by positivity)
   rw [mul_add, mul_add, mul_add, one_mul, q₁, q₂, q₃, q₄]
   linarith
 
@@ -448,7 +501,8 @@ theorem unitNorm_neg : unitNorm U (-c) a x = unitNorm U c a x := by
     Pi.norm_congr fun i ↦ by rw [gradU_neg, norm_neg]
   rw [unitNorm, h₁, h₂, unitNorm]
 
-private theorem gradIncrement_neg {γ : List (Bond S.size)} :
+/-- The increments of the first differences of `-c` are those of `c`. -/
+theorem gradIncrement_neg {γ : List (Bond S.size)} :
     gradIncrement U (-c) x z γ = gradIncrement U c x z γ :=
   Pi.norm_congr fun i ↦ by
     rw [gradU_neg, gradU_neg, ← norm_neg]
@@ -457,11 +511,11 @@ private theorem gradIncrement_neg {γ : List (Bond S.size)} :
     abel
 
 /-- **The bound of `N(𝒜°; x)`** (Core, `prop:second-configuration`(i)), in the unit `a_h` and with
-the gauge field `U`: at most `3 (a_h / a) m`, if `N(𝔞; x) ≤ m` in the unit `a` with the gauge field
-`U^v`. -/
-theorem unitNorm_innerForm_le (H : IsHoleCutoff S eMc h W θ) (ha : S.spacing h ≤ a)
+the gauge field `U`: at most `(1 + κ) (a_h / a) m`, if `N(𝔞; x) ≤ m` in the unit `a` with the gauge
+field `U^v`. -/
+theorem unitNorm_innerForm_le (H : IsUnitCutoff S h κ θ) (ha : S.spacing h ≤ a)
     (hv : v x ∈ G.carrier) (hm : unitNorm (U.gauge v) 𝔞 a x ≤ m) :
-    unitNorm U (innerForm θ v 𝔞) (S.spacing h) x ≤ 3 * (S.spacing h / a * m) := by
+    unitNorm U (innerForm θ v 𝔞) (S.spacing h) x ≤ (1 + κ) * (S.spacing h / a * m) := by
   refine Eq.trans_le ?_ (unitNorm_scaleForm_le H ha hm)
   rw [← unitNorm_gauge _ (G.unitary _ hv), AdF1_innerForm, unitNorm_neg]
 
@@ -469,11 +523,11 @@ theorem unitNorm_innerForm_le (H : IsHoleCutoff S eMc h W θ) (ha : S.spacing h 
 the gauge field `U`: the increments of the first differences of `𝒜°` along the shortest paths, from
 those of `𝔞` in the unit `a` with the gauge field `U^v`. -/
 theorem sq_mul_gradIncrement_innerForm_le (hU : IsGField G U) (hv : ∀ x, v x ∈ G.carrier)
-    (H : IsHoleCutoff S eMc h W θ) (ha : S.spacing h ≤ a) {γ : List (Bond S.size)}
+    (H : IsUnitCutoff S h κ θ) (ha : S.spacing h ≤ a) {γ : List (Bond S.size)}
     (hγ : IsShortest x z γ) (hm : ∀ p, d1 x p ≤ d1 x z → unitNorm (U.gauge v) 𝔞 a p ≤ m) :
     S.spacing h ^ 2 * gradIncrement U (innerForm θ v 𝔞) x z γ ≤
       S.spacing h / a * (a ^ 2 * gradIncrement (U.gauge v) 𝔞 x z γ +
-        3 * m * (S.spacing 0 * d1 x z / S.spacing h)) := by
+        3 * κ * m * (S.spacing 0 * d1 x z / S.spacing h)) := by
   refine Eq.trans_le ?_ (sq_mul_gradIncrement_scaleForm_le (Config.gauge_mem hU hv) H ha hγ hm)
   rw [← gradIncrement_gauge (G.unitary _ (hv x)) hγ, AdF1_innerForm, gradIncrement_neg]
 

@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoundaryFieldThird
 public import CoreLean.WilsonLoop.Core.ChainSecondFrame
+public import CoreLean.WilsonLoop.Core.UnitBound
 
 /-!
 # The bounds of the field which removes the first configuration near the hole
@@ -18,6 +19,8 @@ sequence there.
 * `Label.AreSmallOld.exists_treatedBox_of_mem_siteNbhd`,
   `Label.AreSmallOld.mem_treatedBox_of_dinf_le`, `Label.AreSmallOld.sc_chainOldSeq_eq`: next to `𝒲₂`
   the sites lie in the box, and those outside `𝒲₁` in the layer `h` of the old sequence.
+* `Label.AreSmallOld.isUnitBoundAt_of_isFormBoundAt`: the bounds of the forms of the first link near
+  a site of a box, in the unit `a_n`.
 * `Label.AreSmallOld.IsFirstFrame.innerForm_le`: `prop:second-configuration`(i), in the norms of the
   second link.
 
@@ -53,93 +56,26 @@ variable {S : Scales} {G : GaugeGroup N} {n h eMc : ℕ} {β β' t q : ℝ}
   {v : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {A Y B 𝔞 : Form1 N S.size} {x : Site S.size}
 
 /-- **The bounds of `𝒜°` in a box** (Core, `prop:second-configuration`(i)), at a site `x` whose
-neighbourhood of radius `a_h` consists of inner sites of the box: `N(𝒜°; x) ≤ 24 (q + t) a_h/a_n`
-and `[𝒜°]_β(x) ≤ 1300 (q + t) a_h/a_n` in the unit `a_h`, if `N(𝔶₃; ·)` and `N(𝐒₀; ·)` are at most
-`q` in the unit `a_n` in this neighbourhood and the first differences have the modulus
-`q (|z - x|₁/a_n)^{β'}` at `x`. -/
+neighbourhood of radius `a_h` consists of inner sites of the box: `N(𝒜°; p) ≤ 24 (q + t) a_h/a_n` in
+this neighbourhood and `[𝒜°]_β(x) ≤ 1300 (q + t) a_h/a_n` in the unit `a_h`, if `𝔶₃` and `𝐒₀` have
+the bound `q` near `x` in the unit `a_n`, with the exponent `β'`. -/
 theorem IsBoxFrame.innerForm_le (hF : IsBoxFrame S G n β' t Λ U v A) (hU : IsGField G U)
     (hv : ∀ x, v x ∈ G.carrier) (hθ : IsHoleCutoff S eMc h W θ) (hh : h ≤ n) (hβ₀ : 0 ≤ β)
     (hβ : β ≤ β') (hβ' : β' ≤ 1)
     (h𝔞 : ∀ b ∈ bondsIn Λ, 𝔞 b.1 b.2 = frameForm S v Y B A b.1 b.2)
-    (hx : ∀ p, dinf x p ≤ S.L ^ h → IsInnerSite Λ p) (ht : 0 ≤ t)
-    (hN : ∀ p, dinf x p ≤ S.L ^ h →
-      unitNorm U Y (S.spacing n) p ≤ q ∧ unitNorm U B (S.spacing n) p ≤ q)
-    (hH : ∀ z γ, IsShortest x z γ → d1 x z ≤ S.L ^ h →
-      S.spacing n ^ 2 * gradIncrement U Y x z γ ≤ q * ((d1 x z : ℝ) / S.L ^ n) ^ β' ∧
-        S.spacing n ^ 2 * gradIncrement U B x z γ ≤ q * ((d1 x z : ℝ) / S.L ^ n) ^ β')
-    (hq : q + t ≤ 1 / 2048) :
-    unitNorm U (innerForm θ v 𝔞) (S.spacing h) x ≤
-        24 * (q + t) * (S.spacing h / S.spacing n) ∧
-      ∀ z γ, IsShortest x z γ → d1 x z ≤ S.L ^ h →
-        S.spacing h ^ 2 * gradIncrement U (innerForm θ v 𝔞) x z γ ≤
-          1300 * (q + t) * (S.spacing h / S.spacing n) * ((d1 x z : ℝ) / S.L ^ h) ^ β := by
-  have hL₀ : (0 : ℝ) < S.L := by exact_mod_cast S.L_pos
-  have hn := S.spacing_pos n
-  have hh₀ := S.spacing_pos h
-  have hhn := S.spacing_monotone hh
-  have h₀n : S.spacing 0 ≤ S.spacing n := S.spacing_monotone n.zero_le
-  have hx₀ : dinf x x ≤ S.L ^ h := by simp
-  have hq₀ : 0 ≤ q := (unitNorm_nonneg hn.le).trans (hN x hx₀).1
-  have heq : ∀ b ∈ bondsIn Λ, innerForm θ v 𝔞 b.1 b.2 =
-      innerForm θ v (frameForm S v Y B A) b.1 b.2 := fun b hb ↦ by
-    rw [innerForm, h𝔞 b hb, innerForm]
-  have hd {z} (hz : d1 x z ≤ S.L ^ h) {p} (hp : d1 x p ≤ d1 x z) : dinf x p ≤ S.L ^ h :=
-    (dinf_le_d1 x p).trans (hp.trans hz)
-  have hm (p) (hp : dinf x p ≤ S.L ^ h) :
-      unitNorm (U.gauge v) (frameForm S v Y B A) (S.spacing n) p ≤ 8 * (q + t) := by
-    obtain ⟨h₁, h₂⟩ := hN p hp
-    refine (unitNorm_frameForm_le hU hv h₀n (fun μ ↦ hF.gauge_eq (μ, p) (hx p hp μ).1)
-      (hF.unitNorm_le p (hx p hp)) (by linarith)).trans (by linarith)
-  refine ⟨?_, fun z γ hγ hz ↦ ?_⟩
-  · rw [unitNorm_congr_of_isInnerSite heq (hx x hx₀)]
-    exact (unitNorm_innerForm_le hθ hhn (hv x) (hm x hx₀)).trans_eq (by ring)
-  have hzi := hx z ((dinf_le_d1 x z).trans hz)
-  rw [gradIncrement_congr_of_isInnerSite heq (hx x hx₀) hzi]
-  have hzn : d1 x z ≤ S.L ^ n := hz.trans (Nat.pow_le_pow_right S.L_pos hh)
-  set d : ℝ := ((d1 x z : ℕ) : ℝ) with hdd
-  have hd₀ : 0 ≤ d := Nat.cast_nonneg _
-  have hdh : d / S.L ^ h ≤ 1 := by
-    rw [div_le_one (by positivity), hdd]; exact_mod_cast hz
-  have hdn : d / S.L ^ n ≤ d / S.L ^ h := by gcongr; exact_mod_cast S.L_pos
-  have hsp (j) : S.spacing 0 * d / S.spacing j = d / S.L ^ j := by
-    have h := S.spacing_div_spacing 0 j
-    rw [mul_comm, mul_div_assoc, h]
-    simp [div_eq_mul_inv, zpow_neg]
-  have pow {u : ℝ} {κ : ℝ} (hu₀ : 0 ≤ u) (hu : u ≤ 1) (hκ₀ : 0 ≤ κ) (hκ : κ ≤ 1) : u ≤ u ^ κ := by
-    rcases hu₀.eq_or_lt with rfl | hu₀
-    · positivity
-    · exact (Real.rpow_one u).symm.trans_le (Real.rpow_le_rpow_of_exponent_ge hu₀ hu hκ)
-  have hω : (d / S.L ^ n) ^ β' ≤ (d / S.L ^ h) ^ β := by
-    refine (Real.rpow_le_rpow (by positivity) hdn (hβ₀.trans hβ)).trans ?_
-    rcases (by positivity : 0 ≤ d / S.L ^ h).eq_or_lt with h₀ | h₀
-    · rw [← h₀]
-      rcases hβ₀.eq_or_lt with rfl | hβ₀
-      · exact (Real.rpow_zero _).symm ▸ Real.zero_rpow_le_one _
-      · rw [Real.zero_rpow (hβ₀.trans_le hβ).ne', Real.zero_rpow hβ₀.ne']
-    · exact Real.rpow_le_rpow_of_exponent_ge h₀ hdh hβ
-  have hω₀ : 0 ≤ (d / S.L ^ h) ^ β := by positivity
-  obtain ⟨iY, iB⟩ := hH z γ hγ hz
-  have key := sq_mul_gradIncrement_frameForm_le hU hv h₀n hγ
-    (fun p hp μ ↦ hF.gauge_eq (μ, p) (hx p (hd hz hp) μ).1)
-    (fun p hp ↦ hF.unitNorm_le p (hx p (hd hz hp))) (m := 2 * (q + t)) (fun p hp ↦ by
-      obtain ⟨h₁, h₂⟩ := hN p (hd hz hp)
-      linarith) (by linarith) (ω := (d / S.L ^ n) ^ β')
-    ((hsp n).trans_le (pow (by positivity) (hdn.trans hdh) (hβ₀.trans hβ) hβ')) iY iB
-    (hF.gradIncrement_le x z γ (hx x hx₀) hzi hγ hzn)
-  refine (sq_mul_gradIncrement_innerForm_le hU hv hθ hhn hγ
-    fun p hp ↦ hm p (hd hz hp)).trans ?_
-  rw [hsp h]
-  have h₁ : (400 * (q + q + t) + 200 * (2 * (q + t))) * (d / S.L ^ n) ^ β' ≤
-      1200 * (q + t) * (d / S.L ^ h) ^ β :=
-    mul_le_mul (by linarith) hω (by positivity) (by positivity)
-  have h₂ : 3 * (8 * (q + t)) * (d / S.L ^ h) ≤ 24 * (q + t) * (d / S.L ^ h) ^ β := by
-    have := mul_le_mul_of_nonneg_left (pow (by positivity) hdh hβ₀ (hβ.trans hβ'))
-      (by positivity : 0 ≤ 24 * (q + t))
-    linarith
-  have h₃ : 0 ≤ (q + t) * (d / S.L ^ h) ^ β := by positivity
-  calc _ ≤ S.spacing h / S.spacing n * (1300 * (q + t) * (d / S.L ^ h) ^ β) :=
-        mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-    _ = _ := by ring
+    (hx : ∀ p, d1 x p ≤ S.L ^ h → IsInnerSite Λ p) (ht : 0 ≤ t)
+    (hY : IsUnitBoundAt S U Y n (S.L ^ h) β' x q q)
+    (hB : IsUnitBoundAt S U B n (S.L ^ h) β' x q q) (hq : q + t ≤ 1 / 2048) :
+    IsUnitBoundAt S U (innerForm θ v 𝔞) h (S.L ^ h) β x
+      (24 * (q + t) * (S.spacing h / S.spacing n))
+      (1300 * (q + t) * (S.spacing h / S.spacing n)) := by
+  have hq₀ := hY.nonneg
+  have hσ : 0 ≤ S.spacing h / S.spacing n := (div_pos (S.spacing_pos h) (S.spacing_pos n)).le
+  have hqσ : 0 ≤ (q + t) * (S.spacing h / S.spacing n) := by positivity
+  refine ((hF.isUnitBoundAt_frameForm hU hv (Nat.pow_le_pow_right S.L_pos hh) hβ' hx hY
+    hB hq).congr_form fun p hp ν ↦ ⟨(h𝔞 _ (hx p hp ν).1).symm,
+      fun μ ↦ (h𝔞 _ ((hx p hp ν).2 μ)).symm⟩).innerForm hU hv hθ.isUnitCutoff hh
+        le_rfl hβ₀ hβ (hβ.trans hβ') (by positivity) |>.mono ?_ ?_ <;> linarith
 
 end Box
 
@@ -265,6 +201,36 @@ theorem notMem_chainNbhd_one_of_mem_plusSites {x : Site C.size} (hx : x ∈ (�
   rw [mul_assoc] at h'
   omega
 
+/-- **The bounds of a form of the first link near a site of a box**, in the unit `a_n`: the sites of
+the box have the scale `n` for both sequences of the first link. -/
+theorem isUnitBoundAt_of_isFormBoundAt {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳)
+    (hXY : X ⊆ Y) {x : Site C.size} {r : ℕ} (hr : r ≤ C.L ^ n)
+    (hx : ∀ p, d1 x p ≤ r → IsInnerSite (ℓ.treatedBox P.toOperationParams X) p)
+    {c : Form1 N C.size} {τ : ℝ} (hc : ∀ z ∈ (𝔖₃).Y,
+      (𝔖₃).IsFormBoundAt ν.βd ((U₃).extend 1).toConfig c z z τ) :
+    IsUnitBoundAt C.toScales Z.base.toConfig c n r ((1 + ν.βd) / 2) x τ τ := by
+  have hU₃ := SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₃).X Z.base 1
+  have hsub {z} (hz : z ∈ ℓ.treatedBox P.toOperationParams X) : z ∈ (𝔖₃).Y :=
+    CubeGrid.unionSites_mono hXY ((h𝒳 X hX).treatedBox_subset_unionSites hz)
+  have hsc {z} (hz : z ∈ ℓ.treatedBox P.toOperationParams X) :=
+    sc_firstSetting_D_of_mem_treatedBox (h𝒳 := h𝒳) (𝔟 := 𝔫.toBoundaryParams) (hL := hL) hX hXY hz
+  have hsc' {z} (hz : z ∈ ℓ.treatedBox P.toOperationParams X) :=
+    sc_firstSetting_D'_of_mem_treatedBox (h𝒳 := h𝒳) (𝔟 := 𝔫.toBoundaryParams) (hL := hL) hX
+      hXY hz
+  have hin (z) (hz : d1 x z ≤ r) := (mem_bondsIn.1 (hx z hz 0).1).1
+  have hxX := hin x (by simp [d1_self])
+  refine ⟨fun z hz ↦ ?_, fun z γ hγ hz ↦ ?_⟩
+  · have hzX := hin z hz
+    have := (hc z (hsub hzX)).1
+    rw [DomainSeq.spacingAt, hsc hzX] at this
+    rwa [← unitNorm_congr hU₃ ((𝔖₃).Y_subset_X (hsub hzX)) ((𝔖₃).add_unit_mem_X (hsub hzX))]
+  · have hzn := hz.trans hr
+    have := (hc x (hsub hxX)).2 z ((𝔖₃).Y_subset_X (hsub (hin z hz))) γ hγ
+      (hzn.trans_eq (by rw [hsc' hxX]))
+    rw [DomainSeq.spacingAt, DomainSeq.spacingAt, hsc hxX, hsc' hxX, ← sq] at this
+    rwa [← gradIncrement_congr (D := (𝔖₃).D) hU₃ ((𝔖₃).unitCube_subset x (hsub hxX)) hγ
+      (hzn.trans_eq (by rw [hsc hxX]))]
+
 /-- **`prop:second-configuration`(i)** (Core): `𝒜° = -θ_∂ Ad_v⁻¹𝔞` vanishes at a distance of more
 than `8M_c a_h` from `𝒲₂`, and at every site `x` of `Y_2^+` the norm `N(𝒜°; x)` and the Hölder
 number `[𝒜°]_{β_d}(x)` of the second link are at most `1300 (K s + τ₀ + t_Λ) a_h/a_n`; within the
@@ -328,59 +294,23 @@ theorem IsFirstFrame.innerForm_le {K τ₀ s t : ℝ} {B : FlowBase N C.toScales
       (h𝒳 X hX).treatedBox_subset_unionSites.trans (CubeGrid.unionSites_mono hXY)
     have hsub₂ : ℓ.treatedBox P.toOperationParams X ⊆ (𝔖₂).X :=
       hsub.trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
-    have hsub₃ : ℓ.treatedBox P.toOperationParams X ⊆ (𝔖₃).Y := hsub₂.trans hY₂
-    have hXY' : X ⊆ Y := fun a ha ↦ by
-      have h := hY₂ ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _ (mem_unionSites.2
-        ((CubeGrid.cubeOf_centre (g := C.pi n ℓ.ord_le) a).symm ▸ hXY ha :
-          (C.pi n ℓ.ord_le).cubeOf ((C.pi n ℓ.ord_le).centre a) ∈ Y₂)))
-      rwa [mem_unionSites, CubeGrid.cubeOf_centre] at h
-    have hstep (z : Site C.size) (μ) : dinf z (z + unit _ μ) ≤ 1 := by
-      rw [dinf_comm]; exact dinf_add_unit z μ
-    have hin (z) (hz : dinf x z ≤ C.L ^ h) :
-        IsInnerSite (ℓ.treatedBox P.toOperationParams X) z := by
-      have h₁ (μ) := (dinf_triangle x z (z + unit _ μ)).trans (Nat.add_le_add hz (hstep z μ))
-      have h₂ (μ ν) := (dinf_triangle x (z + unit _ μ) (z + unit _ μ + unit _ ν)).trans
-        (Nat.add_le_add (h₁ μ) (hstep _ ν))
-      exact fun ν ↦ ⟨mem_bondsIn.2 ⟨(hbox (hxz (hz.trans (by omega)))).1,
-        (hbox (hxz ((h₁ ν).trans (by omega)))).1⟩, fun μ ↦ mem_bondsIn.2
-          ⟨(hbox (hxz ((h₁ μ).trans (by omega)))).1, (hbox (hxz ((h₂ μ ν).trans (by omega)))).1⟩⟩
-    have hU₃ := SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₃).X Z.base 1
+    have hXY' : X ⊆ Y := unionSites_subset_unionSites.1 ((unionSites_mono hXY).trans
+      ((CubeGrid.subset_enlargeSites _ 1 _).trans hY₂))
+    have hin (z) (hz : d1 x z ≤ C.L ^ h) :
+        IsInnerSite (ℓ.treatedBox P.toOperationParams X) z :=
+      isInnerSite_of_forall_dinf_le (fun p hp ↦ (hbox (hxz (hp.trans (by omega)))).1)
+        ((dinf_le_d1 x z).trans hz)
     have hU₂ := SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₂).X Z.base 1
-    have hsc₃ {z} (hz : z ∈ ℓ.treatedBox P.toOperationParams X) :=
-      sc_firstSetting_D_of_mem_treatedBox (h𝒳 := h𝒳) (𝔟 := 𝔫.toBoundaryParams) (hL := hL) hX hXY' hz
-    have hsc₃' {z} (hz : z ∈ ℓ.treatedBox P.toOperationParams X) :=
-      sc_firstSetting_D'_of_mem_treatedBox (h𝒳 := h𝒳) (𝔟 := 𝔫.toBoundaryParams) (hL := hL)
-        hX hXY' hz
     have hxX := (hbox (hxz (z := x) (by simp))).1
-    have hxx : dinf x x ≤ C.L ^ h := by simp
-    -- the two forms in the box
-    have form {c : Form1 N C.size} {τ : ℝ} (hc : ∀ z ∈ (𝔖₃).Y,
-        (𝔖₃).IsFormBoundAt ν.βd ((U₃).extend 1).toConfig c z z τ) (hτ : τ ≤ K * s + τ₀) :
-        (∀ z, dinf x z ≤ C.L ^ h → unitNorm Z.base.toConfig c (C.spacing n) z ≤ K * s + τ₀) ∧
-        ∀ z γ, IsShortest x z γ → d1 x z ≤ C.L ^ h →
-          C.spacing n ^ 2 * gradIncrement Z.base.toConfig c x z γ ≤
-            (K * s + τ₀) * ((d1 x z : ℝ) / C.L ^ n) ^ ((1 + ν.βd) / 2) := by
-      refine ⟨fun z hz ↦ ?_, fun z γ hγ hz ↦ ?_⟩
-      · have hzX := (mem_bondsIn.1 (hin z hz 0).1).1
-        have := (hc z (hsub₃ hzX)).1
-        rw [DomainSeq.spacingAt, hsc₃ hzX] at this
-        rw [← unitNorm_congr hU₃ ((𝔖₃).Y_subset_X (hsub₃ hzX)) ((𝔖₃).add_unit_mem_X (hsub₃ hzX))]
-        exact this.trans hτ
-      · have hzX := (mem_bondsIn.1 (hin z ((dinf_le_d1 x z).trans hz) 0).1).1
-        have hzn : d1 x z ≤ C.L ^ n := hz.trans (Nat.pow_le_pow_right C.L_pos (P.oldOrder_le n))
-        have := (hc x (hsub₃ hxX)).2 z ((𝔖₃).Y_subset_X (hsub₃ hzX)) γ hγ
-          (hzn.trans_eq (by rw [hsc₃' hxX]))
-        rw [DomainSeq.spacingAt, DomainSeq.spacingAt, hsc₃ hxX, hsc₃' hxX, ← sq] at this
-        rw [← gradIncrement_congr (D := (𝔖₃).D) hU₃ ((𝔖₃).unitCube_subset x (hsub₃ hxX)) hγ
-          (hzn.trans_eq (by rw [hsc₃ hxX]))]
-        exact this.trans (mul_le_mul_of_nonneg_right hτ (by positivity))
-    have f₁ := form hK.isFormBoundAt (by linarith)
-    have f₂ := form (c := B.form) (τ := τ₀)
-      (fun z hz ↦ ⟨hB.unitNorm_le z hz, hB.gradIncrement_le z hz⟩) (by linarith)
+    have hhn : C.L ^ h ≤ C.L ^ n := Nat.pow_le_pow_right C.L_pos (P.oldOrder_le n)
     have key := (hv.isBoxFrame X hX hXY).innerForm_le (GField.isGField_toConfig _) hv.gauge_mem hθ
       (P.oldOrder_le n) hβ₀ (by linarith : ν.βd ≤ (1 + ν.βd) / 2) (by linarith)
-      (fun b hb ↦ secondForm_of_mem hX hXY (mem_bondsIn.1 hb).1) hin ht
-      (fun z hz ↦ ⟨f₁.1 z hz, f₂.1 z hz⟩) (fun z γ hγ hz ↦ ⟨f₁.2 z γ hγ hz, f₂.2 z γ hγ hz⟩) hsmall
+      (fun b hb ↦ secondForm_of_mem hX hXY (mem_bondsIn.1 hb).1) hin ht (q := K * s + τ₀)
+      ((isUnitBoundAt_of_isFormBoundAt hX hXY' hhn hin hK.isFormBoundAt).mono (by linarith)
+        (by linarith))
+      ((isUnitBoundAt_of_isFormBoundAt hX hXY' hhn hin (c := B.form) (τ := τ₀)
+        fun z hz ↦ ⟨hB.unitNorm_le z hz, hB.gradIncrement_le z hz⟩).mono (by linarith)
+          (by linarith)) hsmall
     have hcube : (𝔖₂).D.unitCube x ⊆ (𝔖₂).X := fun z hz ↦ by
       rw [DomainSeq.unitCube, hsc] at hz
       have := mem_siteBox.1 hz
@@ -389,11 +319,12 @@ theorem IsFirstFrame.innerForm_le {K τ₀ s t : ℝ} {B : FlowBase N C.toScales
     rw [LocalisedSetting.unitHolder_le_iff hr₀, DomainSeq.spacingAt, hsc]
     refine ⟨?_, fun z _ γ _ hz hγ ↦ ?_⟩
     · rw [unitNorm_congr hU₂ (hsub₂ hxX)
-        fun μ ↦ hsub₂ (mem_bondsIn.1 (hin x hxx μ).1).2]
-      refine key.1.trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
+        fun μ ↦ hsub₂ (mem_bondsIn.1 (hin x (by simp [d1_self]) μ).1).2]
+      refine (key.unitNorm_le x (by simp [d1_self])).trans
+        (mul_le_mul_of_nonneg_right ?_ (by positivity))
       linarith
     · rw [gradIncrement_congr (D := (𝔖₂).D) hU₂ hcube hγ (hz.trans_eq (by rw [hsc]))]
-      exact key.2 z γ hγ hz
+      exact key.gradIncrement_le z γ hγ hz
   · -- away from the hole
     push Not at hnear
     have hzero : ∀ μ p, dinf x p ≤ C.L ^ (𝔖₂).D.toDomSeq.sc x + 1 → innerForm θ v 𝔞 μ p =

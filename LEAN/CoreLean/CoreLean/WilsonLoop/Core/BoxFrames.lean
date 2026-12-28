@@ -56,6 +56,19 @@ theorem IsInnerSite.mono {m : ℕ} [NeZero m] {Λ Λ' : Finset (Site m)} {x : Si
     (h : IsInnerSite Λ' x) (hΛ : Λ' ⊆ Λ) : IsInnerSite Λ x := fun ν ↦
   ⟨bondsIn_mono hΛ (h ν).1, fun μ ↦ bondsIn_mono hΛ ((h ν).2 μ)⟩
 
+/-- A site within `r` of `x` is an inner site of a set which contains the sites within `r + 2` of
+`x`. -/
+theorem isInnerSite_of_forall_dinf_le {m : ℕ} [NeZero m] {Λ : Finset (Site m)} {x p : Site m}
+    {r : ℕ} (h : ∀ z, dinf x z ≤ r + 2 → z ∈ Λ) (hp : dinf x p ≤ r) : IsInnerSite Λ p := by
+  have hstep (z : Site m) (μ) : dinf z (z + unit _ μ) ≤ 1 := by
+    rw [dinf_comm]
+    exact dinf_add_unit z μ
+  have h₁ (μ) := (dinf_triangle x p (p + unit _ μ)).trans (Nat.add_le_add hp (hstep p μ))
+  have h₂ (μ ν) := (dinf_triangle x (p + unit _ μ) (p + unit _ μ + unit _ ν)).trans
+    (Nat.add_le_add (h₁ μ) (hstep _ ν))
+  exact fun ν ↦ ⟨mem_bondsIn.2 ⟨h _ (hp.trans (by omega)), h _ ((h₁ ν).trans (by omega))⟩,
+    fun μ ↦ mem_bondsIn.2 ⟨h _ ((h₁ μ).trans (by omega)), h _ (h₂ μ ν)⟩⟩
+
 variable {S : Scales} {G : GaugeGroup N} {n : ℕ} {β t : ℝ} {Λ : Finset (Site S.size)}
   {U : Config N S.size} {v : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {A : Form1 N S.size}
 
@@ -178,29 +191,10 @@ theorem gauge_frameForm (hG : G.LieInput) (h : IsBoxFrame S G n β t Λ U v A)
     (G.lie_subset_lieC (h.form_mem b hb)) ((small hp).trans (by linarith))
     ((small hq).trans (by linarith)) ((small hA).trans (by linarith))
   refine ⟨e₁, e₂, ?_⟩
-  -- the bound of a product of two exponentials
-  have two {X X' : Form1 N S.size} {η η' : ℝ} (hX : S.spacing n * ‖X b.1 b.2‖ ≤ η)
-      (hX' : S.spacing n * ‖X' b.1 b.2‖ ≤ η') (hη : η ≤ 1 / 256) (hη' : η' ≤ 1 / 256) :
-      S.spacing n * ‖movedForm (S.spacing 0) X X' b.1 b.2‖ ≤ 2 * (η + η') := by
-    have k₁ := norm_movedForm_sub_sub_le_of_le_one_div_32 h₀ X X' (μ := b.1) (x := b.2)
-      ((small hX).trans (by linarith)) ((small hX').trans (by linarith))
-    have k₂ : ‖movedForm (S.spacing 0) X X' b.1 b.2‖ ≤
-        ‖movedForm (S.spacing 0) X X' b.1 b.2 - X' b.1 b.2 - X b.1 b.2‖ + ‖X' b.1 b.2‖ +
-          ‖X b.1 b.2‖ := by
-      refine le_trans (le_of_eq (congrArg norm ?_)) (norm_add₃_le (a := movedForm (S.spacing 0) X X'
-        b.1 b.2 - X' b.1 b.2 - X b.1 b.2) (b := X' b.1 b.2) (c := X b.1 b.2))
-      abel
-    have k₃ : 256 * S.spacing 0 * ‖X' b.1 b.2‖ * ‖X b.1 b.2‖ ≤ ‖X b.1 b.2‖ := by
-      have := (small hX').trans hη'
-      have := mul_le_mul_of_nonneg_right this (norm_nonneg (X b.1 b.2))
-      linarith
-    have k₄ := mul_le_mul_of_nonneg_left (k₂.trans (add_le_add_left (add_le_add_left
-      (k₁.trans k₃) _) _)) hn.le
-    have := (nn _).trans hX'
-    linarith
   have nY : S.spacing n * ‖AdF1 v Y b.1 b.2‖ ≤ p := by rwa [AdF1, G.opNorm_Ad hvx]
   have nB : S.spacing n * ‖AdF1 v B b.1 b.2‖ ≤ q := by rwa [AdF1, G.opNorm_Ad hvx]
-  have := two nY (two nB hA (by linarith) (by linarith)) (by linarith) (by linarith)
+  have := mul_norm_movedForm_le h₀n nY (mul_norm_movedForm_le h₀n nB hA (by linarith)
+    (by linarith)) (by linarith) (by linarith)
   rw [frameForm]
   linarith
 

@@ -348,13 +348,8 @@ theorem scaleForm_secondBoxForm_eq_zero_or_isInnerSite
     rw [mul_assoc]
     omega
   refine .inr ⟨h𝒳.sc_chainOldSeq_eq hL (hbox (by simp)).2 fun hx₁ ↦
-    (mem_sdiff.1 hx).2 (chainNbhd_mono one_le_two hx₁), X, hX, hXY, fun z hz ν ↦ ?_⟩
-  have h₁ (σ) := (dinf_triangle x z (z + unit _ σ)).trans
-    (Nat.add_le_add hz (dinf_self_add_unit z σ))
-  have h₂ (σ κ) := (dinf_triangle x (z + unit _ σ) (z + unit _ σ + unit _ κ)).trans
-    (Nat.add_le_add (h₁ σ) (dinf_self_add_unit _ κ))
-  exact ⟨mem_bondsIn.2 ⟨(hbox (hz.trans (by omega))).1, (hbox ((h₁ ν).trans (by omega))).1⟩,
-    fun μ ↦ mem_bondsIn.2 ⟨(hbox ((h₁ μ).trans (by omega))).1, (hbox (h₂ μ ν)).1⟩⟩
+    (mem_sdiff.1 hx).2 (chainNbhd_mono one_le_two hx₁), X, hX, hXY,
+      fun _ ↦ isInnerSite_of_forall_dinf_le fun _ hz ↦ (hbox hz).1⟩
 
 /-- The two kinds of sites of `Y₂ ∖ 𝒲₂` for the field `U'`: on the bonds which leave the sites next
 to `x` it is `U^ṽ`; or these sites lie in the interior of a box, and the unit of the old sequence at

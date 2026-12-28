@@ -18,6 +18,8 @@ It is a twofold mean, over cubes of side `m`, of the indicator function of a nei
 
 * `siteCutoff A r m`: the twofold mean over cubes of side `m` of the indicator function of the sites
   within the distance `r + m` of the set `A` of sites.
+* `IsUnitCutoff`: a cut-off function with bounds of its first and second differences in a unit
+  `a_h`.
 * `IsSiteCutoff`: a cut-off function between two radii around a set, with the bound of its first and
   second differences in a unit `a_h`, as `θ_♭` of `lem:second-pair-frame`.
 * `IsHoleCutoff`: the properties of `θ_∂`.
@@ -30,8 +32,10 @@ It is a twofold mean, over cubes of side `m`, of the indicator function of a nei
   and the second differences at most `2 / m²`.
 * `exists_isSiteCutoff`: there is a cut-off between two radii which differ by at least `4a_h`.
 * `exists_isHoleCutoff`: `θ_∂` exists; `IsHoleCutoff.isSiteCutoff`: it is such a cut-off.
-* `IsHoleCutoff.abs_sub_le`, `IsHoleCutoff.abs_diff_sub_diff_le`: `θ_∂` and its differences are
-  Lipschitz continuous in the unit `a_h`.
+* `IsHoleCutoff.isUnitCutoff`, `IsSiteCutoff.isUnitCutoff`, `IsUnitCutoff.one_sub`: `θ_∂`, `θ_♭` and
+  their complements are cut-off functions in the unit `a_h`.
+* `IsUnitCutoff.abs_sub_le`, `IsUnitCutoff.abs_diff_sub_diff_le`: a cut-off function and its
+  differences are Lipschitz continuous in the unit `a_h`.
 
 ## Implementation notes
 
@@ -141,6 +145,55 @@ theorem abs_siteCutoff_second_diff_le (hm : m ≠ 0) (x : Site n) (μ ν : Fin 4
   rw [List.erase_append_left _ hμ]
   exact List.mem_append_right _ (List.mem_map_of_mem (List.mem_finRange ν))
 
+/-! ### Cut-off functions in a unit -/
+
+/-- **A cut-off function in the unit `a_h`, with the constant `κ`**: its values are in `[0, 1]`, and
+its first and second differences are at most `κ` in the unit `a_h`.  The functions `θ_∂`
+(`IsHoleCutoff`) and `θ_♭` (`IsSiteCutoff`) of the Core are such functions, and so are `1 - θ_∂` and
+`1 - θ_♭`: this is what the bounds of the product of a field with one of them use. -/
+structure IsUnitCutoff (S : Scales) (h : ℕ) (κ : ℝ) (φ : Site S.size → ℝ) : Prop where
+  mem_Icc : ∀ x, φ x ∈ Set.Icc 0 1
+  diff_le : ∀ x μ, (S.L : ℝ) ^ h * |φ (x + unit _ μ) - φ x| ≤ κ
+  second_diff_le : ∀ x μ ν, ((S.L : ℝ) ^ h) ^ 2 *
+    |(φ (x + unit _ μ + unit _ ν) - φ (x + unit _ μ)) - (φ (x + unit _ ν) - φ x)| ≤ κ
+
+namespace IsUnitCutoff
+
+variable {S : Scales} {h : ℕ} {κ : ℝ} {φ : Site S.size → ℝ}
+
+theorem nonneg (H : IsUnitCutoff S h κ φ) : 0 ≤ κ :=
+  (by positivity : (0 : ℝ) ≤ _).trans (H.diff_le 0 0)
+
+/-- With `φ` also `1 - φ` is a cut-off function. -/
+theorem one_sub (H : IsUnitCutoff S h κ φ) : IsUnitCutoff S h κ fun x ↦ 1 - φ x where
+  mem_Icc x := ⟨sub_nonneg.2 (H.mem_Icc x).2, sub_le_self _ (H.mem_Icc x).1⟩
+  diff_le x μ := by
+    rw [sub_sub_sub_cancel_left, abs_sub_comm]
+    exact H.diff_le x μ
+  second_diff_le x μ ν := by
+    rw [sub_sub_sub_cancel_left, sub_sub_sub_cancel_left, ← abs_neg]
+    convert H.second_diff_le x μ ν using 3
+    ring
+
+/-- **A cut-off function is Lipschitz continuous in the unit `a_h`**:
+`|φ(x) - φ(z)| ≤ κ |x - z|₁ / a_h`. -/
+theorem abs_sub_le (H : IsUnitCutoff S h κ φ) (x z : Site S.size) :
+    |φ x - φ z| ≤ κ * ((d1 x z : ℝ) / (S.L : ℝ) ^ h) := by
+  have hh : (0 : ℝ) < (S.L : ℝ) ^ h := by have := S.one_lt_L; positivity
+  rw [mul_div_assoc', mul_div_right_comm]
+  exact LipSteps.lip_of_steps φ (fun y μ ↦ (le_div_iff₀' hh).2 (H.diff_le y μ)) x z
+
+/-- **The differences of a cut-off function are Lipschitz continuous in the unit `a_h`**. -/
+theorem abs_diff_sub_diff_le (H : IsUnitCutoff S h κ φ) (x z : Site S.size) (ν : Fin 4) :
+    |(φ (x + unit _ ν) - φ x) - (φ (z + unit _ ν) - φ z)| ≤
+      κ * ((d1 x z : ℝ) / ((S.L : ℝ) ^ h) ^ 2) := by
+  have hh : (0 : ℝ) < ((S.L : ℝ) ^ h) ^ 2 := by have := S.one_lt_L; positivity
+  rw [mul_div_assoc', mul_div_right_comm]
+  exact LipSteps.lip_of_steps (fun y ↦ φ (y + unit _ ν) - φ y)
+    (fun y μ ↦ (le_div_iff₀' hh).2 (H.second_diff_le y μ ν)) x z
+
+end IsUnitCutoff
+
 /-! ### Cut-off functions between two radii -/
 
 /-- **A cut-off function between the distances `r₀` and `r₁` from a set `W`, in the unit `a_h`**
@@ -187,6 +240,10 @@ variable {S : Scales} {h r₀ r₁ : ℕ} {W : Finset (Site S.size)} {θ : Site 
 theorem abs_diff_le (H : IsSiteCutoff S h r₀ r₁ W θ) (x : Site S.size) (μ : Fin 4) :
     (S.L : ℝ) ^ h * |θ (x + unit _ μ) - θ x| ≤ 2 :=
   (le_add_of_nonneg_right (by positivity)).trans (H.diff_add_second_diff_le x μ x μ μ)
+
+theorem isUnitCutoff (H : IsSiteCutoff S h r₀ r₁ W θ) : IsUnitCutoff S h 2 θ :=
+  ⟨H.mem_Icc, H.abs_diff_le, fun x μ ν ↦
+    (le_add_of_nonneg_left (by positivity)).trans (H.diff_add_second_diff_le x μ x μ ν)⟩
 
 /-- The first and the second differences have bounds whose sum is at most `2`. -/
 theorem exists_add_le (H : IsSiteCutoff S h r₀ r₁ W θ) : ∃ κ₁ κ₂ : ℝ, κ₁ + κ₂ ≤ 2 ∧
@@ -256,24 +313,9 @@ theorem isSiteCutoff (H : IsHoleCutoff S eMc h W θ) :
   ⟨H.mem_Icc, H.eq_one, H.eq_zero, fun x μ y κ ν ↦
     (add_le_add (H.diff_le x μ) (H.second_diff_le y κ ν)).trans_eq one_add_one_eq_two⟩
 
-/-- **`θ_∂` is Lipschitz continuous in the unit `a_h`**: `|θ(x) - θ(z)| ≤ |x - z|₁ / a_h`. -/
-theorem abs_sub_le (H : IsHoleCutoff S eMc h W θ) (x z : Site S.size) :
-    |θ x - θ z| ≤ (d1 x z : ℝ) / (S.L : ℝ) ^ h := by
-  have hh : (0 : ℝ) < (S.L : ℝ) ^ h := by have := S.one_lt_L; positivity
-  rw [div_eq_inv_mul]
-  exact LipSteps.lip_of_steps θ (fun y μ ↦ by
-    rw [← one_div, le_div_iff₀' hh]
-    exact H.diff_le y μ) x z
-
-/-- **The differences of `θ_∂` are Lipschitz continuous in the unit `a_h`**. -/
-theorem abs_diff_sub_diff_le (H : IsHoleCutoff S eMc h W θ) (x z : Site S.size) (ν : Fin 4) :
-    |(θ (x + unit _ ν) - θ x) - (θ (z + unit _ ν) - θ z)| ≤
-      (d1 x z : ℝ) / ((S.L : ℝ) ^ h) ^ 2 := by
-  have hh : (0 : ℝ) < ((S.L : ℝ) ^ h) ^ 2 := by have := S.one_lt_L; positivity
-  rw [div_eq_inv_mul]
-  exact LipSteps.lip_of_steps (fun y ↦ θ (y + unit _ ν) - θ y) (fun y μ ↦ by
-    rw [← one_div, le_div_iff₀' hh]
-    exact H.second_diff_le y μ ν) x z
+/-- `θ_∂` has first and second differences of size one in the unit `a_h`. -/
+theorem isUnitCutoff (H : IsHoleCutoff S eMc h W θ) : IsUnitCutoff S h 1 θ :=
+  ⟨H.mem_Icc, H.diff_le, H.second_diff_le⟩
 
 end IsHoleCutoff
 
