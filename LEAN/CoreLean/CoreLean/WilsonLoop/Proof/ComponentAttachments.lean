@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.LabelTerms
 public import CoreLean.WilsonLoop.Core.PieceChain
+public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -719,6 +720,11 @@ theorem componentAttachments : True := by
   -- The suppositions (b), (c) of the lemma from lem:second-pair-frame.
   have _ := @Label.AreSmallOld.isGField_surfaceField
   have _ := @Label.AreSmallOld.IsSecondPairFrame.isCutSourceData
+  -- The plain chain (def:plain-chain): its three configurations at the new background are the
+  -- restrictions of `U_n`, which with `1` is a frame of each; its first configuration against c₃.
+  have _ := @Label.RChoice.ChainHyp.exists_isPlainChainOf_newBackground
+  have _ := @Label.AreSmallOld.IsPlainChainOf.isFrame
+  have _ := @Label.AreSmallOld.firstConfig_eq_plainFirst
   trivial
 
 end CoreLean.WilsonLoop
