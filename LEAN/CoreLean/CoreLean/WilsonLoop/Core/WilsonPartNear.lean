@@ -141,7 +141,7 @@ theorem HasSupportMovedMinimiser.exists_isWilsonPartNear [ConnectedSpace G.carri
           pow_mul_R_le := h5.trans (by linarith) } }
   -- the averages of the base and of the pair, and the regularity of the data at the base
   obtain ⟨hplaq, hfull, hW, -⟩ := HA rfl (𝔟 := 𝔫.toBoundaryParams) ⟨h𝔫.cubeTest_eq, hMc⟩ hK h𝒳 hL hX
-    hY hq hα (by linarith) hτ (by linarith) hbα hbτ
+    hY (SupportField.restrict_extend 1 U) hq hα (by linarith) hτ (by linarith) hbα hbτ
   have hV₀ : C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε V₀ :=
     hplaq.mono (by linarith)
   have hreg := HR h𝔫 hPa h𝒵 hεs (hfull.mono (by linarith)) hε hεa (h16.trans (by linarith))

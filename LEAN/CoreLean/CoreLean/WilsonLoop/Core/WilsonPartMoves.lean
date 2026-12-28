@@ -378,7 +378,8 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonPartMoves [ConnectedSpace G.car
   refine ⟨by linarith, fun {q H₁ H₂ H₃} ⟨⟨βd, Br, bd, A', F, hq, hbα, hbτ⟩, hdef⟩ ↦ ?_⟩
   -- the four configurations of `HasWilsonMoves`
   obtain ⟨hsize, hfour⟩ := H (hL := hL) (hX := hX) h𝔫 h𝔱 hPa
-    (hsm.toIsWilsonMoveSmall.mono (min_le_left _ _) (le_max_left _ _)) hY h𝒵.toIsWilsonCentreAt
+    (hsm.toIsWilsonMoveSmall.mono (min_le_left _ _) (le_max_left _ _)) hY
+    (SupportField.restrict_extend 1 U) h𝒵.toIsWilsonCentreAt
     (fun i hi b hb ↦ ⟨(hB i hi b hb).1, (hB i hi b hb).2.trans (min_le_left _ _)⟩)
     (fun m hm ↦ (hA m hm).trans (min_le_left _ _)) hq hbα hbτ
   -- the averages of the pair on the layers of the new sequence
@@ -386,7 +387,8 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonPartMoves [ConnectedSpace G.car
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
   obtain ⟨-, -, -, -, havg⟩ := HA rfl (𝔟 := 𝔫.toBoundaryParams) ⟨h𝔫.cubeTest_eq, hMc⟩
-    h𝔫.isMinimalOrbit h𝒳 hL hX hY hq hα (by linarith) hsm.form_nonneg
+    h𝔫.isMinimalOrbit h𝒳 hL hX hY
+    (SupportField.restrict_extend 1 U) hq hα (by linarith) hsm.form_nonneg
     (hτrc.trans (hsm.rc_le.trans hεA)) hbα hbτ
   obtain ⟨H', w, h⟩ := Hbody hMc hϱ h𝔫 hX hsm.star_nonneg hstar.1
     h𝒵.body_isRegularData h𝒵.body hdef (β := Cm * b₀) (hb₀.trans hbm)

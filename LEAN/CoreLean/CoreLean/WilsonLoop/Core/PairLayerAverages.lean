@@ -20,6 +20,10 @@ The blocks of a bond of the layer `i` lie in `Ω_{i-1}` (`lem:layer-bonds`), whe
 bounded by `τ/a_{i-1}`.  So the constant `K` contains a factor `L`, and the bound of the plaquettes
 a factor `L²`.
 
+The pair reads `U` on the bonds of `X` only, and so do the averages of the blocks in `X`.  They are
+taken of any gauge field `U₀` of the torus which is `U` on these bonds, such as `U.extend 1`
+(`SupportField.restrict_extend`) or a background of which `U` is the restriction.
+
 ## Main definitions
 
 * `CoreLean.WilsonLoop.IsLayerPairOver`: a pair over a gauge field, with bounds of its plaquettes
@@ -224,15 +228,22 @@ namespace IsLayerPairRep
 
 variable {C : CubeSystem} {βd Br : ℝ} {e : ℕ} {he : e ≤ C.mT} {R : ℕ}
   {D : DomainSeq C.toScales e he R} {n : ℕ} {bd : LayerBounds} {X : Finset (Site C.size)}
-  {q : PairOn N X} {U : SupportField G X} {A' : Form1 N C.size} {F : SecondEntryForms N C.size}
+  {q : PairOn N X} {U₀ : GField G C.size} {U : SupportField G X} {A' : Form1 N C.size}
+  {F : SecondEntryForms N C.size}
 
 /-- **(E1) on a domain** (Core, `def:evaluation-pairs`): if the bounds of the plaquettes of all the
-layers are at most `α`, the plaquettes of `U` in `X ∩ Ω_i` are at most `α(a₀/a_i)²`. -/
-theorem plaqDev_le_of_mem_Ω (h : IsLayerPairRep C G βd Br D.Ω n bd q U A' F) {α : ℝ}
-    (hα₀ : 0 ≤ α) (hα : ∀ m ≤ n, bd.plaq m ≤ α) {i : ℕ} (hi : i ≤ n) :
+layers are at most `α`, the plaquettes in `X ∩ Ω_i` of every gauge field `U₀` which is `U` on the
+bonds of `X` are at most `α(a₀/a_i)²`. -/
+theorem plaqDev_le_of_mem_Ω (h : IsLayerPairRep C G βd Br D.Ω n bd q U A' F)
+    (hU : SupportField.restrict X U₀ = U) {α : ℝ} (hα₀ : 0 ≤ α) (hα : ∀ m ≤ n, bd.plaq m ≤ α)
+    {i : ℕ} (hi : i ≤ n) :
     ∀ p ∈ plaquettesIn (X ∩ D.Ω i),
-      (plaqDev (U.extend 1) p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2 :=
-  D.plaqDev_le_of_forall_mem_layerOf hα₀ hα h.plaq_le hi
+      (plaqDev U₀ p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2 := by
+  subst hU
+  refine D.plaqDev_le_of_forall_mem_layerOf hα₀ hα (fun m hm x μ ν hμν hx hxm ↦ ?_) hi
+  have hp : plaqDev ((SupportField.restrict X U₀).extend 1) (x, μ, ν) = plaqDev U₀ (x, μ, ν) :=
+    plaqDev_congr ((SupportField.eqOnBondsIn_toConfig_extend_restrict X U₀ 1).mono hx)
+  exact hp ▸ h.plaq_le m hm x μ ν hμν hx hxm
 
 /-- **(E1) on a domain for a pair with values in `G`** (Core, `def:evaluation-pairs`): (E1) bounds
 the plaquettes of the pair as those of the gauge field of its base. -/
@@ -261,20 +272,22 @@ e^{i𝔠}M^n(U)`, on every layer): there are `c > 0` and `K ≥ 0`, depending on
 the following property.  Let `𝐔 = e^{ia₀A'}U` be the configuration of a pair on `X` with the
 explicit conditions of `def:evaluation-pairs` for the sequence `D`, `Ω_{n+1} = ∅`, whose bounds of
 the plaquettes are at most `α ≤ c` and of the form at most `τ ≤ c`.  Let the domains of `D'` lie in
-those of `D`.  Then `M^i(𝐔) = e^{iB}M^i(U)` on the bonds of the layer `i` of `D'` whose blocks lie
-in `X`, with `B` in `𝔤^c` and `‖B‖ ≤ Kτ`. -/
+those of `D`, and let `U₀` be a gauge field which is `U` on the bonds of `X`.  Then
+`M^i(𝐔) = e^{iB}M^i(U₀)` on the bonds of the layer `i` of `D'` whose blocks lie in `X`, with `B` in
+`𝔤^c` and `‖B‖ ≤ Kτ`. -/
 theorem exists_isMoveOn_averages (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c K : ℝ, 0 < c ∧ 0 ≤ K ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {βd Br : ℝ} {e e' : ℕ}
       {he : e ≤ C.mT} {he' : e' ≤ C.mT} {R R' : ℕ} {D : DomainSeq C.toScales e he R}
       {D' : DomainSeq C.toScales e' he' R'}, 2 * C.L ≤ R' * C.L ^ e' → (∀ j, D'.Ω j ⊆ D.Ω j) →
       ∀ {n : ℕ}, D.Ω (n + 1) = ∅ → ∀ {bd : LayerBounds} {X : Finset (Site C.size)}
-      {q : PairOn N X} {U : SupportField G X} {A' : Form1 N C.size} {F : SecondEntryForms N C.size},
+      {q : PairOn N X} {U₀ : GField G C.size} {U : SupportField G X} {A' : Form1 N C.size}
+      {F : SecondEntryForms N C.size}, SupportField.restrict X U₀ = U →
       IsLayerPairRep C G βd Br D.Ω n bd q U A' F →
       ∀ {α τ : ℝ}, 0 ≤ α → α ≤ c → 0 ≤ τ → τ ≤ c → (∀ m ≤ n, bd.plaq m ≤ α) →
       (∀ m ≤ n, bd.form m ≤ τ) →
       ∀ {i : ℕ} (hi : i ≤ C.k) {T : Finset (Fin 4 × Site (C.cellNum i))},
       T ⊆ D'.layerBonds i hi → (∀ b ∈ T, C.bondCells hi b ⊆ X) →
-      G.IsMoveOn T ((Data.averages hr (U.extend 1)).toComplex i) (K * τ)
+      G.IsMoveOn T ((Data.averages hr U₀).toComplex i) (K * τ)
         (C.complexAverages q.toConfig i) := by
   obtain ⟨c, K, hc, hK, H⟩ := exists_isMoveOn_fieldAverage_bondCells hr hG L
   rcases Nat.eq_zero_or_pos L with rfl | hL
@@ -282,8 +295,8 @@ theorem exists_isMoveOn_averages (hr : G.IsLogRadius r) (hG : G.LieInput) (L : �
   have hL₀ : (0 : ℝ) < L := by exact_mod_cast hL
   have hL₁ : (1 : ℝ) ≤ L := by exact_mod_cast hL
   refine ⟨min (c / L ^ 2) (c / L), K * L, by positivity, by positivity, ?_⟩
-  rintro C rfl βd Br e e' he he' R R' D D' hRM hΩ n hn bd X q U A' F h α τ hα hαc hτ hτc hbα hbτ i
-    hi T hT hTX
+  rintro C rfl βd Br e e' he he' R R' D D' hRM hΩ n hn bd X q U₀ U A' F hU h α τ hα hαc hτ hτc hbα
+    hbτ i hi T hT hTX
   rw [le_min_iff, le_div_iff₀ (by positivity), le_div_iff₀ (by positivity)] at hαc hτc
   -- the blocks of the bonds lie in `Ω_{i-1}`
   have hcells {b} (hb : b ∈ T) : C.bondCells hi b ⊆ X ∩ D.Ω (i - 1) :=
@@ -297,7 +310,7 @@ theorem exists_isMoveOn_averages (hr : G.IsLogRadius r) (hG : G.LieInput) (L : �
   have h₀ := C.spacing_pos 0
   have hi₀ := C.spacing_pos i
   have hi₁ := C.spacing_pos (i - 1)
-  have key := H rfl C.two_le_mT (hn := hi) (U := U.extend 1) (A := A') (T := T)
+  have key := H rfl C.two_le_mT (hn := hi) (U := U₀) (A := A') (T := T)
     (α := α * (C.L : ℝ) ^ 2) (t := C.L * τ) (by positivity) hαc.1 (by rw [mul_comm]; exact hτc.2)
     (fun b hb ↦ ?_) fun b hb d hd ↦ ?_
   · intro b hb
@@ -307,9 +320,10 @@ theorem exists_isMoveOn_averages (hr : G.IsLogRadius r) (hG : G.LieInput) (L : �
     refine Eq.trans (Scales.complexAverage_congr fun d hd ↦ ?_) e
     have hd' := bondsIn_mono (hTX b hb) hd
     rw [PairOn.toConfig_of_mem q hd', h.eq ⟨d, hd'⟩, moveC, Pi.smul_apply, Pi.smul_apply, smul_smul,
-      SupportField.toConfig_extend_of_mem U hd']
+      ← hU]
+    rfl
   · exact D.plaqLeOnBlocks_of_mem_layerBonds hRM hΩ hn hα
-      (fun j hj ↦ h.plaqDev_le_of_mem_Ω hα hbα hj) hi (hT hb) (hTX b hb)
+      (fun j hj ↦ h.plaqDev_le_of_mem_Ω hU hα hbα hj) hi (hT hb) (hTX b hb)
   · have hd' := mem_bondsIn.1 hd
     refine ⟨h.form_mem d (bondsIn_mono (hTX b hb) hd), ?_⟩
     have := h.form_le_of_mem_Ω hbτ (hin hb) (bondsIn_mono (hTX b hb) hd)
@@ -320,29 +334,31 @@ theorem exists_isMoveOn_averages (hr : G.IsLogRadius r) (hG : G.LieInput) (L : �
 
 /-- **The averages of the gauge field of a pair are regular data** (Core, (E1) of
 `def:evaluation-pairs` with `lem:two-minimisers`(i)), on a set `W ⊆ X` with the collar of `D'`, for
-a sequence `D'` with domains in those of `D`: with the constant `2L²α`. -/
+a sequence `D'` with domains in those of `D`: with the constant `2L²α`.  The averages are those of
+any gauge field `U₀` which is `U` on the bonds of `X`. -/
 theorem isRegularData_averages (h : IsLayerPairRep C G βd Br D.Ω n bd q U A' F)
-    (hr : G.IsLogRadius r) {e' : ℕ} {he' : e' ≤ C.mT} {R' : ℕ}
+    (hU : SupportField.restrict X U₀ = U) (hr : G.IsLogRadius r) {e' : ℕ} {he' : e' ≤ C.mT} {R' : ℕ}
     {D' : DomainSeq C.toScales e' he' R'} (hRM : 2 * C.L ≤ R' * C.L ^ e')
     (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j) (hn : D.Ω (n + 1) = ∅) {W : Finset (Site C.size)} (hWX : W ⊆ X)
     (hW : D'.HasCollar W) {α : ℝ} (hα₀ : 0 ≤ α)
     (hαc : (C.L : ℝ) ^ 2 * α ≤ regAvgSmallConst G r C.L) (hα : ∀ m ≤ n, bd.plaq m ≤ α) :
-    IsRegularData hr D' W (Data.averages hr (U.extend 1)) (2 * ((C.L : ℝ) ^ 2 * α)) :=
+    IsRegularData hr D' W (Data.averages hr U₀) (2 * ((C.L : ℝ) ^ 2 * α)) :=
   D.isRegularData_averages_of_mem_Ω hr hRM hΩ hn hWX hW hα₀ hαc fun _ hj ↦
-    h.plaqDev_le_of_mem_Ω hα₀ hα hj
+    h.plaqDev_le_of_mem_Ω hU hα₀ hα hj
 
-/-- **The plaquettes of the averages `M^n(U)` in the last domain** (Core, (E1) of
-`def:evaluation-pairs` with `prop:regular-averages`(ii)): at most `2α` in a union `Z ⊆ X ∩ Ω_n` of
-cells of `T^{(n)}`.  With this the hypotheses of `lem:label-data-complex` on `V = M^n(U)` come from
-the conditions of the pair. -/
+/-- **The plaquettes of the averages `M^n(U₀)` in the last domain** (Core, (E1) of
+`def:evaluation-pairs` with `prop:regular-averages`(ii)), for a gauge field `U₀` which is `U` on the
+bonds of `X`: at most `2α` in a union `Z ⊆ X ∩ Ω_n` of cells of `T^{(n)}`.  With this the hypotheses
+of `lem:label-data-complex` on `V = M^n(U₀)` come from the conditions of the pair. -/
 theorem plaqSmallOn_averages (h : IsLayerPairRep C G βd Br D.Ω n bd q U A' F)
-    (hr : G.IsLogRadius r) {hn : n ≤ C.k} {Z : Finset (Site C.size)} (hZX : Z ⊆ X)
+    (hU : SupportField.restrict X U₀ = U) (hr : G.IsLogRadius r) {hn : n ≤ C.k}
+    {Z : Finset (Site C.size)} (hZX : Z ⊆ X)
     (hZΩ : Z ⊆ D.Ω n) (hZ : (C.cells n hn).IsUnion Z) {α : ℝ} (hα₀ : 0 ≤ α)
     (hαc : α ≤ regAvgSmallConst G r C.L) (hα : ∀ m ≤ n, bd.plaq m ≤ α) :
-    C.PlaqSmallOn n hn Z (2 * α) (Data.averages hr (U.extend 1) n) := by
+    C.PlaqSmallOn n hn Z (2 * α) (Data.averages hr U₀ n) := by
   rw [Data.averages_apply_of_le _ _ hn]
   exact Scales.plaqSmallOn_fieldAverage hr hn hZ hα₀ hαc fun p hp ↦
-    h.plaqDev_le_of_mem_Ω hα₀ hα le_rfl p (mem_plaquettesIn.2 ⟨(mem_plaquettesIn.1 hp).1,
+    h.plaqDev_le_of_mem_Ω hU hα₀ hα le_rfl p (mem_plaquettesIn.2 ⟨(mem_plaquettesIn.1 hp).1,
       (mem_plaquettesIn.1 hp).2.trans (subset_inter hZX hZΩ)⟩)
 
 end IsLayerPairRep

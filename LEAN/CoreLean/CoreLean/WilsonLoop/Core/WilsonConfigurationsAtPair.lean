@@ -56,12 +56,13 @@ namespace Label.AreSmallOld
 `lem:wilson-configurations`): there are `c > 0` and `C ≥ 1`, depending on `G`, `r` and `L`, with the
 following property.  Let `𝐔 = e^{ia₀A'}U` be a pair on `Y ⊇ 𝖻_X^{∼2}` with the explicit conditions
 of `def:evaluation-pairs` for the new sequence, whose bounds of the plaquettes are at most `α ≤ c`
-and of the form at most `τ ≤ c`.  Then
+and of the form at most `τ ≤ c`, and let `U₀` be a gauge field which is `U` on the bonds of `Y`.
+Then
 
-* the plaquettes of `M^n(U)` in `X` are at most `2α`;
-* the averages of `U` are regular with the constant `2L²α` for the new sequence localised to
+* the plaquettes of `M^n(U₀)` in `X` are at most `2α`;
+* the averages of `U₀` are regular with the constant `2L²α` for the new sequence localised to
   `𝖻_X^{∼2}`;
-* `M^n(𝐔) = e^{iB}M^n(U)` on the bonds in `X`, and `M^i(𝐔) = e^{iB}M^i(U)` on the bonds of the
+* `M^n(𝐔) = e^{iB}M^n(U₀)` on the bonds in `X`, and `M^i(𝐔) = e^{iB}M^i(U₀)` on the bonds of the
   layers `i` of this sequence in its support, with `B` in `𝔤^c` and `‖B‖ ≤ Cτ`; the latter also on
   the bonds of the layers of the new sequence in `𝖻_X^{∼2}`. -/
 theorem exists_averages_of_isLayerPairRep {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
@@ -72,24 +73,25 @@ theorem exists_averages_of_isLayerPairRep {r : ℝ} (hr : G.IsLogRadius r) (hG :
       {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
       {X : Finset (C.pi n ℓ.ord_le).Idx}, X ∈ 𝒳 → ∀ {Y : Finset (Site C.size)},
       ℓ.bodyDomain X 2 ⊆ Y → ∀ {βd Br : ℝ} {bd : LayerBounds} {q : PairOn N Y}
-      {U : SupportField G Y} {A' : Form1 N C.size} {F : SecondEntryForms N C.size},
+      {U₀ : GField G C.size} {U : SupportField G Y} {A' : Form1 N C.size}
+      {F : SecondEntryForms N C.size}, SupportField.restrict Y U₀ = U →
       IsLayerPairRep C G βd Br (h𝒳.chainNewSeq hL).Ω n bd q U A' F →
       ∀ {α τ : ℝ}, 0 ≤ α → α ≤ c → 0 ≤ τ → τ ≤ c → (∀ m ≤ n, bd.plaq m ≤ α) →
       (∀ m ≤ n, bd.form m ≤ τ) →
       C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (2 * α)
-        (Data.averages hr (U.extend 1) n) ∧
+        (Data.averages hr U₀ n) ∧
       IsRegularData hr (h𝒳.newSeqOn 𝔟 hL (ℓ.bodyDomain X 2))
-        (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) (Data.averages hr (U.extend 1))
+        (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) (Data.averages hr U₀)
           (2 * ((C.L : ℝ) ^ 2 * α)) ∧
       G.IsMoveOn (C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
-        (Data.averages hr (U.extend 1) n).toConfig (Cτ * τ) (C.complexAverages q.toConfig n) ∧
+        (Data.averages hr U₀ n).toConfig (Cτ * τ) (C.complexAverages q.toConfig n) ∧
       (∀ i (hi : i ≤ C.k), G.IsMoveOn
         ((h𝒳.newSeqOn 𝔟 hL (ℓ.bodyDomain X 2)).layerBonds i hi ∩
           C.bondsWithin i hi (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳))
-        ((Data.averages hr (U.extend 1)).toComplex i) (Cτ * τ) (C.complexAverages q.toConfig i)) ∧
+        ((Data.averages hr U₀).toComplex i) (Cτ * τ) (C.complexAverages q.toConfig i)) ∧
       ∀ i (hi : i ≤ C.k), G.IsMoveOn
         ((h𝒳.chainNewSeq hL).layerBonds i hi ∩ C.bondsWithin i hi (ℓ.bodyDomain X 2))
-        ((Data.averages hr (U.extend 1)).toComplex i) (Cτ * τ)
+        ((Data.averages hr U₀).toComplex i) (Cτ * τ)
           (C.complexAverages q.toConfig i) := by
   obtain ⟨c, Cτ, hc, hCτ, H⟩ := IsLayerPairRep.exists_isMoveOn_averages hr hG L
   rcases Nat.eq_zero_or_pos L with rfl | hL₀
@@ -97,7 +99,7 @@ theorem exists_averages_of_isLayerPairRep {r : ℝ} (hr : G.IsLogRadius r) (hG :
   have hreg : 0 < regAvgSmallConst G r L := regAvgSmallConst_pos G hr.pos hL₀
   have hL₁ : (1 : ℝ) ≤ L := by exact_mod_cast hL₀
   refine ⟨min c (regAvgSmallConst G r L / L ^ 2), Cτ, by positivity, hCτ, ?_⟩
-  rintro C rfl 𝔟 K h𝔟 hK n ℓ P 𝒳 h𝒳 hL X hX Y hY βd Br bd q U A' F h α τ hα hαc hτ hτc hbα hbτ
+  rintro C rfl 𝔟 K h𝔟 hK n ℓ P 𝒳 h𝒳 hL X hX Y hY βd Br bd q U₀ U A' F hU h α τ hα hαc hτ hτc hbα hbτ
   rw [le_min_iff, le_div_iff₀' (by positivity)] at hαc hτc
   have hα' : α ≤ regAvgSmallConst G r C.L :=
     (le_mul_of_one_le_left hα (one_le_pow₀ hL₁)).trans hαc.2
@@ -108,20 +110,20 @@ theorem exists_averages_of_isLayerPairRep {r : ℝ} (hr : G.IsLogRadius r) (hG :
   have hXΩ := h𝒳.unionSites_subset_chainNewSeq_Ω hL hX
   have hWY : ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳 ⊆ Y := inter_subset_left.trans hY
   have hempty : (h𝒳.chainNewSeq hL).Ω (n + 1) = ∅ := h𝒳.chainNewSeq_Ω_succ
-  refine ⟨h.plaqSmallOn_averages hr hXY hXΩ hcells hα hα' hbα,
-    h.isRegularData_averages hr HY.two_mul_L_le (fun j ↦ DomainSeq.localisedSeq_Ω_subset j) hempty
-      hWY HY.hasCollar hα hαc.2 hbα, ?_, fun i hi ↦ ?_, fun i hi ↦ ?_⟩
-  · refine H rfl HU.two_mul_L_le (fun _ ↦ subset_rfl) hempty h hα hαc.1 hτ hτc.1 hbα hbτ ℓ.ord_le
+  refine ⟨h.plaqSmallOn_averages hU hr hXY hXΩ hcells hα hα' hbα,
+    h.isRegularData_averages hU hr HY.two_mul_L_le (fun j ↦ DomainSeq.localisedSeq_Ω_subset j)
+      hempty hWY HY.hasCollar hα hαc.2 hbα, ?_, fun i hi ↦ ?_, fun i hi ↦ ?_⟩
+  · refine H rfl HU.two_mul_L_le (fun _ ↦ subset_rfl) hempty hU h hα hαc.1 hτ hτc.1 hbα hbτ ℓ.ord_le
       (fun b hb ↦ ?_) fun b hb ↦ ?_
     · refine (DomainSeq.mem_layerBonds _).2 ⟨.inl (hXΩ (Scales.mem_bondsWithin.1 hb).1), ?_⟩
       simp [hempty]
     · have hb' := Scales.mem_bondsWithin.1 hb
       exact (C.bondCells_subset ℓ.ord_le hcells hb'.1 hb'.2).trans hXY
-  · refine H rfl HY.two_mul_L_le (fun j ↦ DomainSeq.localisedSeq_Ω_subset j) hempty h hα hαc.1 hτ
+  · refine H rfl HY.two_mul_L_le (fun j ↦ DomainSeq.localisedSeq_Ω_subset j) hempty hU h hα hαc.1 hτ
       hτc.1 hbα hbτ hi inter_subset_left fun b hb ↦ ?_
     have hb' := Scales.mem_bondsWithin.1 (mem_inter.1 hb).2
     exact (HY.containsLayerBlocks i hi b (mem_inter.1 hb).1 hb'.1 hb'.2).trans hWY
-  · refine H rfl HU.two_mul_L_le (fun _ ↦ subset_rfl) hempty h hα hαc.1 hτ hτc.1 hbα hbτ hi
+  · refine H rfl HU.two_mul_L_le (fun _ ↦ subset_rfl) hempty hU h hα hαc.1 hτ hτc.1 hbα hbτ hi
       inter_subset_left fun b hb ↦ ?_
     obtain ⟨hbD, hbY⟩ := mem_inter.1 hb
     have hb' := Scales.mem_bondsWithin.1 hbY

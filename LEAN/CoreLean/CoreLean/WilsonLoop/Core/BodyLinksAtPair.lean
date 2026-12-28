@@ -59,11 +59,11 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : �
 
 /-- **`c₃^full` at a pair of the evaluation set** (Core, `lem:wilson-configurations`,
 `def:wilson-part`, `def:evaluation-pairs`): there are `c > 0` and `C_τ ≥ 1` with the following
-property.  Let `ε ≤ c`, let the centre of `c₃^full` be formed at the averages of a gauge field `U`
-on `Y ⊇ 𝖻_X^{∼2}` with the number `ε`, and let `𝐔 = e^{ia₀A'}U` be a pair with the explicit
-conditions of `def:evaluation-pairs` for the new sequence, with plaquettes at most `α`,
-`2L²α ≤ ε`, and forms at most `τ`, `C_ττ ≤ ε`.  Then the centre is regular and `c₃^full` is defined
-at the pair. -/
+property.  Let `ε ≤ c`, let the centre of `c₃^full` be formed with the number `ε` at the averages of
+a gauge field `U₀` whose restriction to `Y ⊇ 𝖻_X^{∼2}` is `U`, and let `𝐔 = e^{ia₀A'}U` be a pair
+with the explicit conditions of `def:evaluation-pairs` for the new sequence, with plaquettes at most
+`α`, `2L²α ≤ ε`, and forms at most `τ`, `C_ττ ≤ ε`.  Then the centre is regular and `c₃^full` is
+defined at the pair. -/
 theorem HasSupportMovedMinimiser.exists_fullCentre_and_defined
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG)
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) :
@@ -73,10 +73,11 @@ theorem HasSupportMovedMinimiser.exists_fullCentre_and_defined
       {hL : 28 ≤ C.L} {X : Finset (C.pi n ℓ.ord_le).Idx}, X ∈ 𝒳 →
       ∀ {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {ε α τ : ℝ}, 0 ≤ α →
       2 * ((C.L : ℝ) ^ 2 * α) ≤ ε → 0 ≤ τ → Cτ * τ ≤ ε → ε ≤ c →
-      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U : SupportField G Y},
+      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U₀ : GField G C.size}
+        {U : SupportField G Y}, SupportField.restrict Y U₀ = U →
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).IsCentreAt 𝔫.cubeTest.hr
         𝔫.cubeTest.hG (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε
-          (Data.averages 𝔫.cubeTest.hr (U.extend 1)) 𝒵.full →
+          (Data.averages 𝔫.cubeTest.hr U₀) 𝒵.full →
       ∀ {βd Br : ℝ} {bd : LayerBounds} {q : PairOn N Y} {A' : Form1 N C.size}
         {E : SecondEntryForms N C.size},
       IsLayerPairRep C G βd Br (h𝒳.chainNewSeq hL).Ω n bd q U A' E →
@@ -96,7 +97,8 @@ theorem HasSupportMovedMinimiser.exists_fullCentre_and_defined
   have hCd' := Kd.one_le_Cd'
   refine ⟨min (min d₁ d₂) (min (K.a₁v / Kd.Cd') (min (d₂ / (K.B₃ + 1)) (d₂ / (Kd.B₆ + 1)))),
     max 1 Cτ, by positivity, le_max_left _ _, ?_⟩
-  intro C 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 hL X hX 𝒵 ε α τ hα hαε hτ hτε hεc Y hY U hZ βd Br bd q A' E hq hbα hbτ
+  intro C 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 hL X hX 𝒵 ε α τ hα hαε hτ hτε hεc Y hY U₀ U hU hZ βd Br bd q A' E hq hbα
+    hbτ
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
@@ -111,7 +113,7 @@ theorem HasSupportMovedMinimiser.exists_fullCentre_and_defined
   have hη : Cτ * τ ≤ ε := (mul_le_mul_of_nonneg_right (le_max_right _ _) hτ).trans hτε
   have hη₀ : 0 ≤ Cτ * τ := by positivity
   obtain ⟨-, hreg, -, hmove, -⟩ :=
-    HA rfl h𝔟 hK h𝒳 hL hX hY hq hα (by linarith) hτ (by linarith) hbα hbτ
+    HA rfl h𝔟 hK h𝒳 hL hX hY hU hq hα (by linarith) hτ (by linarith) hbα hbτ
   have hreg := hreg.mono hαε
   refine ⟨?_, (Hfull h𝔫 hε hεa (by nlinarith) hreg hZ hη₀ (by nlinarith) (by linarith)
     (by nlinarith) hmove).1⟩

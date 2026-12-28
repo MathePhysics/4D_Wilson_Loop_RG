@@ -225,14 +225,14 @@ variable {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius 
 `lem:wilson-configurations`, at one pair): there are `K_⋄, C_m, C_τ ≥ 1` and `c₀ > 0`, and for every
 `a_⋆ ≤ c₀/2` numbers `0 < c₁₀'' ≤ min (c₁₀, c₁₀')` and `c > 0`, with the following property.  Let
 the numbers be small (`IsWilsonMoveSmall`), let the centres of the body be formed at a gauge field
-`U` on `Y ⊇ 𝖻_X^{∼2}` and at real fields `f` of the component of size at most `c`, and let
-`𝐔 = e^{ia₀A'}U` be a pair with the explicit conditions of `def:evaluation-pairs` for the new
-sequence, with the bounds `α` of the plaquettes of `U` and `τ` of `A'`.  Then the configurations are
-defined at `𝐔`, and they are smooth moves of their centres of the size `C_m b₀ ≤ 1/32`, as
-`HasWilsonMoves.isLayerMove` asks at two pairs.
+`U₀` whose restriction to `Y ⊇ 𝖻_X^{∼2}` is `U`, and at real fields `f` of the component of size at
+most `c`, and let `𝐔 = e^{ia₀A'}U` be a pair with the explicit conditions of `def:evaluation-pairs`
+for the new sequence, with the bounds `α` of the plaquettes of `U` and `τ` of `A'`.  Then the
+configurations are defined at `𝐔`, and they are smooth moves of their centres of the size
+`C_m b₀ ≤ 1/32`, as `HasWilsonMoves.isLayerMove` asks at two pairs.
 
 For the pairs of the Core the conditions on `U` are (E1), and no regularity of the averages of `U`
-is assumed: `lem:label-data-complex` is used with `V = M^n(U)`, whose plaquettes in `X` are at most
+is assumed: `lem:label-data-complex` is used with `V = M^n(U₀)`, whose plaquettes in `X` are at most
 `2α` by (E1). -/
 theorem HasSupportMovedMinimiser.exists_hasWilsonMoves
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) (hL28 : 28 ≤ L)
@@ -249,11 +249,12 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonMoves
         {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳}, P.aStar = a →
       ∀ {ε rc α τ : ℝ},
       IsWilsonMoveSmall C n P.toOperationParams c₁₀'' c Kc C₂₄ Cτ ε rc α τ →
-      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U : SupportField G Y}
-        {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U₀ : GField G C.size}
+        {U : SupportField G Y}, SupportField.restrict Y U₀ = U →
+      ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
         {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G}
         {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG},
-      h𝒳.IsWilsonCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε (U.extend 1) →
+      h𝒳.IsWilsonCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε U₀ →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
         (f X).box i b ∈ G.lie ∧ ‖(f X).box i b‖ ≤ c) →
       (∀ m hm, ‖(f X).starForms ℓ X m hm‖ ≤ c) →
@@ -292,7 +293,7 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonMoves
   refine ⟨c₁₀'', min (min cA c₃) (min (min (min c₀ c₄) (1 / (32 * Cm)))
     (min (K.a₁v / Kd.Cd') (min (c₁₂ / K.B₃) (c₁₂ / (Kd.B₆ + 1))))), h₁₀, h₁₀le, h₁₀le',
     by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc α τ hsm Y hY U R f 𝒵 h𝒵 hB hA βd Br bd q A' F hq
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc α τ hsm Y hY U₀ U hU R f 𝒵 h𝒵 hB hA βd Br bd q A' F hq
     hbα hbτ
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
@@ -326,7 +327,7 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonMoves
   have hrc₁₂ : rc ≤ c₁₂ := by linarith
   have hB₆rc' : Kd.B₆ * rc ≤ c₁₂ := by linarith
   -- the averages of the pair
-  obtain ⟨hV, hreg, htop, hlay, -⟩ := HA rfl h𝔟 h𝔫.isMinimalOrbit h𝒳 hL hX hY hq hα (by linarith)
+  obtain ⟨hV, hreg, htop, hlay, -⟩ := HA rfl h𝔟 h𝔫.isMinimalOrbit h𝒳 hL hX hY hU hq hα (by linarith)
     hsm.form_nonneg (by linarith) hbα hbτ
   have hV' := hV.mono (show 2 * α ≤ ε by linarith)
   have hout := htop.mono (T' := C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)

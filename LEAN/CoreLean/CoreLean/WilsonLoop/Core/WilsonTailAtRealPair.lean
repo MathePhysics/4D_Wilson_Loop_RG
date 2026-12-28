@@ -13,8 +13,9 @@ public import CoreLean.WilsonLoop.Core.WilsonTailAtPair
 The proof of `lem:component-hypotheses`(ii) of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`)
 applies `lem:wilson-tail` at a pair `P₀` with values in `G`.  This file proves its hypotheses
 (`Label.AreSmallOld.HasWilsonTailAt`) there, with `b = 0` and `t = 2L²B₃a_⋆`, for a pair over a
-gauge field `U` with small plaquettes and small forms, and for the centres of the Wilson part at
-`U`.  The centres are not those of the gauge field `F` of the pair itself.
+gauge field `U` with small plaquettes and small forms, and for the centres of the Wilson part at a
+gauge field `U₀` which is `U` on the domain of the pair.  The centres are not those of the gauge
+field `F` of the pair itself.
 
 * `U_{n,X}(M^n(F))` and `c₃^full` are minimisers about regular centres at data with values in `G`,
   so they are the axial minimisers for these data
@@ -111,9 +112,9 @@ variable {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius 
 `lem:component-hypotheses`(ii)): there are `K_⋄, C_τ ≥ 1` and `c₀, δ > 0`, and for every
 `a_⋆ ≤ c₀/2` numbers `0 < c₁₀'' ≤ min (c₁₀, c₁₀')` and `c > 0`, chosen before the lattice, the label
 and the fields, with the following property.  Let the numbers be small (`IsWilsonMoveSmall`,
-`labelDataSize`), let the centres of the box and of the label be formed at a gauge field `U` on
-`Y ⊇ 𝖻_X^{∼2}` and at the fields `f` of the term, which satisfy the hypotheses of
-`lem:label-data-real`.  Let `𝐔 = e^{ia₀A'}U` be a pair with the explicit conditions of
+`labelDataSize`), let the centres of the box and of the label be formed at a gauge field `U₀`
+whose restriction to `Y ⊇ 𝖻_X^{∼2}` is `U`, and at the fields `f` of the term, which satisfy the
+hypotheses of `lem:label-data-real`.  Let `𝐔 = e^{ia₀A'}U` be a pair with the explicit conditions of
 `def:evaluation-pairs` for the new sequence, whose configuration is a gauge field `F`.  Then on the
 bonds of the layers of the new sequence in `𝖻_X`, and on the bonds of `T^{(n)}` in `X`, the averages
 of the configuration are those of `F`, and the box and the label in `X` are real at `F` with the
@@ -134,13 +135,14 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelAt_of_isLayerPairRep
       ∀ {ε rc α τ : ℝ},
       IsWilsonMoveSmall C n P.toOperationParams c₁₀'' c Kc C₂₄ Cτ ε rc α τ →
       Label.labelDataSize C P n δ ε ≤ c →
-      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U : SupportField G Y}
-        {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U₀ : GField G C.size}
+        {U : SupportField G Y}, SupportField.restrict Y U₀ = U →
+      ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
         {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G}
         {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG},
       h𝒳.IsLabelCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε
-        (Data.averages 𝔫.cubeTest.hr (U.extend 1) n) →
-      (h𝒳 X hX).IsRealFields hL 𝔫 ε (Data.averages 𝔫.cubeTest.hr (U.extend 1) n) (f X).old (f X).box
+        (Data.averages 𝔫.cubeTest.hr U₀ n) →
+      (h𝒳 X hX).IsRealFields hL 𝔫 ε (Data.averages 𝔫.cubeTest.hr U₀ n) (f X).old (f X).box
         (𝒵.label X).coord →
       ∀ {βd Br : ℝ} {bd : LayerBounds} {q : PairOn N Y} {A' : Form1 N C.size}
         {E : SecondEntryForms N C.size},
@@ -165,8 +167,8 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelAt_of_isLayerPairRep
   refine ⟨Kc, max 1 Cτ, c₂, δ, hKc, le_max_left _ _, hc₂, hδ, fun a ha hac ↦ ?_⟩
   obtain ⟨e₂, x₂, he₂, he₂', he₂'', hx₂, Hlabel⟩ := Hlabel a ha hac
   refine ⟨e₂, min x₂ (min cA cB), he₂, he₂', he₂'', by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc α τ hsm hsize Y hY U R f 𝒵 h𝒵 hF βd Br bd q A' E hq
-    hbα hbτ F hqF
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc α τ hsm hsize Y hY U₀ U hU R f 𝒵 h𝒵 hF βd Br bd q A' E
+    hq hbα hbτ F hqF
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
@@ -191,7 +193,7 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelAt_of_isLayerPairRep
   have hττ : τ ≤ rc := (le_mul_of_one_le_left hτ (le_max_left _ _)).trans hsm.form_le
   have hrcε := hsm.rc_le
   -- the averages of the gauge fields of the base and of the pair
-  obtain ⟨-, -, htop, -, -⟩ := HA rfl h𝔟 hK h𝒳 hL hX hY hq hα (by linarith) hτ (by linarith)
+  obtain ⟨-, -, htop, -, -⟩ := HA rfl h𝔟 hK h𝒳 hL hX hY hU hq hα (by linarith) hτ (by linarith)
     hbα hbτ
   have hempty : (h𝒳.chainNewSeq hL).Ω (n + 1) = ∅ := h𝒳.chainNewSeq_Ω_succ
   have hplaq (i) (hi : i ≤ n) := hq.plaqDev_pair_le_of_mem_Ω (D := h𝒳.chainNewSeq hL) hqF hα hbα hi
@@ -228,14 +230,13 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelAt_of_isLayerPairRep
 /-- **The hypotheses of `lem:wilson-tail` at a real pair, for regular data of `c₁`** (Core,
 `lem:component-hypotheses`(ii)): there are `K_⋄, C_τ ≥ 1` and `c₀, δ > 0`, and for every
 `a_⋆ ≤ c₀/2` numbers `0 < c₁₀'' ≤ min (c₁₀, c₁₀')` and `c > 0`, chosen before the lattice, the label
-and the fields, with
-the following property.  Let the numbers be small (`IsWilsonMoveSmall`, `labelDataSize`), let the
-centres of the Wilson part be formed at a gauge field `U` on `Y ⊇ 𝖻_X^{∼2}` and at the fields `f` of
-the term, which satisfy the hypotheses of `lem:label-data-real`.  Let `𝐔 = e^{ia₀A'}U` be a pair
-with the explicit conditions of `def:evaluation-pairs` for the new sequence, whose configuration is
-a gauge field `F`.  If `c₁` is defined at `F` and the forms, and its data have values in `G` and are
-regular with `2a_⋆`, then the hypotheses of `lem:wilson-tail` hold at the pair with `b = 0` and
-`t = 2L²B₃a_⋆`. -/
+and the fields, with the following property.  Let the numbers be small (`IsWilsonMoveSmall`,
+`labelDataSize`), let the centres of the Wilson part be formed at a gauge field `U₀` whose
+restriction to `Y ⊇ 𝖻_X^{∼2}` is `U`, and at the fields `f` of the term, which satisfy the
+hypotheses of `lem:label-data-real`.  Let `𝐔 = e^{ia₀A'}U` be a pair with the explicit conditions of
+`def:evaluation-pairs` for the new sequence, whose configuration is a gauge field `F`.  If `c₁` is
+defined at `F` and the forms, and its data have values in `G` and are regular with `2a_⋆`, then the
+hypotheses of `lem:wilson-tail` hold at the pair with `b = 0` and `t = 2L²B₃a_⋆`. -/
 theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) (hL28 : 28 ≤ L)
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
@@ -252,12 +253,13 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
       ∀ {ε rc α τ : ℝ},
       IsWilsonMoveSmall C n P.toOperationParams c₁₀'' c Kc C₂₄ Cτ ε rc α τ →
       Label.labelDataSize C P n δ ε ≤ c → ∀ {εs : ℝ}, 0 ≤ εs → Kd.Cd' * εs ≤ K.a₁v →
-      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U : SupportField G Y}
-        {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U₀ : GField G C.size}
+        {U : SupportField G Y}, SupportField.restrict Y U₀ = U →
+      ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
         {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G}
         {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG},
-      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε εs (U.extend 1) →
-      (h𝒳 X hX).IsRealFields hL 𝔫 ε (Data.averages 𝔫.cubeTest.hr (U.extend 1) n) (f X).old (f X).box
+      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε εs U₀ →
+      (h𝒳 X hX).IsRealFields hL 𝔫 ε (Data.averages 𝔫.cubeTest.hr U₀ n) (f X).old (f X).box
         (𝒵.label X).coord →
       ∀ {βd Br : ℝ} {bd : LayerBounds} {q : PairOn N Y} {A' : Form1 N C.size}
         {E : SecondEntryForms N C.size},
@@ -289,8 +291,8 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
   refine ⟨min e₁ e₂, min (min x₁ x₂) (min (min cA cB) (min (regAvgSmallConst G r L)
     (min a (K.a₁v / Kd.Cd')))), by positivity, (min_le_left _ _).trans he₁',
     (min_le_left _ _).trans he₁'', by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc α τ hsm hsize εs hεs hεs' Y hY U R f 𝒵 h𝒵 hF βd Br bd
-    q A' E hq hbα hbτ F hqF H₁ H₂ H₃ hdef hbody
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc α τ hsm hsize εs hεs hεs' Y hY U₀ U hU R f 𝒵 h𝒵 hF βd
+    Br bd q A' E hq hbα hbτ F hqF H₁ H₂ H₃ hdef hbody
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
@@ -317,7 +319,7 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
   have hττ : τ ≤ rc := (le_mul_of_one_le_left hτ (hCτ.trans (le_max_left _ _))).trans hsm.form_le
   have hKc₀ : 0 ≤ Kc₁ := zero_le_one.trans hKc₁
   -- the averages of the gauge fields of the base and of the pair
-  obtain ⟨hV, hreg, -, -, -⟩ := HA rfl h𝔟 hK h𝒳 hL hX hY hq hα (by linarith) hτ (by linarith)
+  obtain ⟨hV, hreg, -, -, -⟩ := HA rfl h𝔟 hK h𝒳 hL hX hY hU hq hα (by linarith) hτ (by linarith)
     hbα hbτ
   have hempty : (h𝒳.chainNewSeq hL).Ω (n + 1) = ∅ := h𝒳.chainNewSeq_Ω_succ
   have hplaq (i) (hi : i ≤ n) := hq.plaqDev_pair_le_of_mem_Ω (D := h𝒳.chainNewSeq hL) hqF hα hbα hi
@@ -334,11 +336,11 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
   obtain ⟨havgY, havgX, V', W, hout, HL⟩ := Hlabel h𝔫 h𝔱 rfl
     (hsm.of_le (min_le_right _ _) ((min_le_left _ _).trans (min_le_right _ _))
       (labelMoveSize_mono (zero_le_one.trans hKc₂) (le_max_right _ _) hC₂₄' hsm.rc_pos.le le_rfl)
-        (le_max_right _ _)) hsize'.1.2 hY h𝒵.label hF hq hbα hbτ hqF
+        (le_max_right _ _)) hsize'.1.2 hY hU h𝒵.label hF hq hbα hbτ hqF
   -- the configurations with free data
   have hsm₁ := hsm.of_le (min_le_left e₁ e₂) ((min_le_left _ _).trans (min_le_left x₁ x₂))
     (labelMoveSize_mono hKc₀ (le_max_left _ _) hC₂₄' hsm.rc_pos.le le_rfl) (le_max_left _ _)
-  have hdefs := (Hmove h𝔫 h𝔱.usesAxialOrMeanTransports rfl hsm₁ hY
+  have hdefs := (Hmove h𝔫 h𝔱.usesAxialOrMeanTransports rfl hsm₁ hY hU
     h𝒵.toIsWilsonCentreAt
     (fun i hi b hb ↦ ⟨(hF.box i hi b hb).1, (hF.box i hi b hb).2.trans hdelta.2.1⟩)
     (fun m hm ↦ h𝒵.label.coord_eq ▸ (hF.norm_coord_le m hm).trans
@@ -463,12 +465,13 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt
       ∀ {ε rc α τ : ℝ},
       IsWilsonMoveSmall C n P.toOperationParams c₁₀'' c Kc C₂₄ Cτ ε rc α τ →
       Label.labelDataSize C P n δ ε ≤ c → ∀ {εs : ℝ}, 0 ≤ εs → Kd.Cd' * εs ≤ K.a₁v →
-      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U : SupportField G Y}
-        {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U₀ : GField G C.size}
+        {U : SupportField G Y}, SupportField.restrict Y U₀ = U →
+      ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
         {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G}
         {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG},
-      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε εs (U.extend 1) →
-      (h𝒳 X hX).IsRealFields hL 𝔫 ε (Data.averages 𝔫.cubeTest.hr (U.extend 1) n) (f X).old (f X).box
+      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε εs U₀ →
+      (h𝒳 X hX).IsRealFields hL 𝔫 ε (Data.averages 𝔫.cubeTest.hr U₀ n) (f X).old (f X).box
         (𝒵.label X).coord →
       ∀ {βd Br : ℝ} {bd : LayerBounds} {q : PairOn N Y} {A' : Form1 N C.size}
         {E : SecondEntryForms N C.size},
@@ -494,8 +497,8 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt
   obtain ⟨e₂, x₂, he₂, -, -, hx₂, Hlabel⟩ := Hlabel a ha (hac.trans (min_le_right _ _))
   refine ⟨min e₁ e₂, min (min x₁ x₂) (min cR (2 * a / Cr)), by positivity,
     (min_le_left _ _).trans he₁', (min_le_left _ _).trans he₁'', by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc α τ hsm hsize εs hεs hεs' Y hY U R f 𝒵 h𝒵 hF βd Br bd
-    q A' E hq hbα hbτ F hqF H₁ H₂ H₃ hdef ε₂ hε₂ hε₂c hnear
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc α τ hsm hsize εs hεs hεs' Y hY U₀ U hU R f 𝒵 h𝒵 hF βd
+    Br bd q A' E hq hbα hbτ F hqF H₁ H₂ H₃ hdef ε₂ hε₂ hε₂c hnear
   have hC₂₄' : 0 ≤ C₂₄ := zero_le_one.trans hC₂₄
   simp only [le_min_iff] at hε₂c hsize
   obtain ⟨-, hcR', hCr'⟩ := hε₂c
@@ -507,11 +510,11 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt
     (labelMoveSize_mono (zero_le_one.trans hKc₂) (le_max_right _ _) hC₂₄' hsm.rc_pos.le le_rfl)
       (le_max_right _ _)
   refine Hreg h𝔫 h𝔱 hPa hsm₁
-    ((Label.labelDataSize_antitone (min_le_left δ₁ δ₂)).trans hsize.1.1) hεs hεs' hY h𝒵 hF hq hbα
+    ((Label.labelDataSize_antitone (min_le_left δ₁ δ₂)).trans hsize.1.1) hεs hεs' hY hU h𝒵 hF hq hbα
     hbτ hqF hdef ?_
   obtain ⟨havgY, havgX, V', W, -, HL⟩ := Hlabel h𝔫 h𝔱 hPa hsm₂
-    ((Label.labelDataSize_antitone (min_le_right δ₁ δ₂)).trans hsize.1.2) hY h𝒵.label hF hq hbα hbτ
-    hqF
+    ((Label.labelDataSize_antitone (min_le_right δ₁ δ₂)).trans hsize.1.2) hY hU h𝒵.label hF hq hbα
+    hbτ hqF
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq

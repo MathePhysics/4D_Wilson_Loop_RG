@@ -226,10 +226,11 @@ def Label.AreSmallOld.HasWilsonTailAtRealPairs {S : ParameterSystem} {n : ℕ}
 the block size `M` of an admissible system.
 
 At every order `n` of every admissible system with `ĝ_k ≤ γ₀`, for the operation with the constant
-`a_⋆` and with the depth and the thresholds `δ'_i` of `def:admissible`: let `U` be a gauge field on
-`Y ⊇ 𝖻_X^{∼2}` with centres of the body formed with `ε = ĝ_n^{1/2}`
-(`Label.AreSmallOld.IsWilsonTailCentreAt`).  Then the hypotheses of `lem:wilson-tail` hold at the
-real pairs over `U` which satisfy `Label.AreSmallOld.IsWilsonTailArgumentAt` with the number `c`
+`a_⋆` and with the depth and the thresholds `δ'_i` of `def:admissible`: let `U` be the restriction
+to `Y ⊇ 𝖻_X^{∼2}` of a gauge field `U₀`, with centres of the body formed at `U₀` with
+`ε = ĝ_n^{1/2}` (`Label.AreSmallOld.IsWilsonTailCentreAt`).  Then the hypotheses of
+`lem:wilson-tail` hold at the real pairs over `U` which satisfy
+`Label.AreSmallOld.IsWilsonTailArgumentAt` with the number `c`
 (`Label.AreSmallOld.HasWilsonTailAtRealPairs`), with `b = 0` and `t = 2L²B₃a_⋆`.
 
 The Core prints `t = 2B₃a_⋆`.  `thm:minimiser`(i) gives this constant, in the units of the layer
@@ -246,13 +247,14 @@ def MinimiserConstants.IsWilsonTailBound (K : MinimiserConstants G r L) (hr : G.
       {𝒳 : Finset (Finset (S.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
       {X : Finset (S.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳}, P.aStar = aStar →
       P.depth = S.depth a ĝ n → (∀ i ≤ n, P.δ' i = a.opThreshold ĝ i) →
-    ∀ {Y : Finset (Site S.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U : SupportField G Y}
-      {R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+    ∀ {Y : Finset (Site S.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U₀ : GField G S.size}
+      {U : SupportField G Y}, SupportField.restrict Y U₀ = U →
+    ∀ {R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
       {f : Finset (S.pi n ℓ.ord_le).Idx →
         Label.ComponentFields S.toCubeSystem n P.toOperationParams G}
       {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {εs t tΛ : ℝ}
       {Zr Zr₂ : MinimiserCentre G S.toScales},
-    h𝒳.IsWilsonTailCentreAt hL 𝔫 R hX 𝒵 f K Kd ν c₉ B₈ ϑ₁ aᵥ √(ĝ n) εs t tΛ Zr Zr₂ (U.extend 1) →
+    h𝒳.IsWilsonTailCentreAt hL 𝔫 R hX 𝒵 f K Kd ν c₉ B₈ ϑ₁ aᵥ √(ĝ n) εs t tΛ Zr Zr₂ U₀ →
     h𝒳.HasWilsonTailAtRealPairs hL 𝔫 R X 𝒵 f K hr Kd ν c₉ B₈ C₂₄ C₃ ϑ₁ c √(ĝ n) t tΛ
       (2 * (L : ℝ) ^ 2 * K.B₃ * aStar) Zr Zr₂ U
 
@@ -306,7 +308,7 @@ theorem MinimiserConstants.exists_isWilsonTailConstants (hr : G.IsLogRadius r) (
   obtain ⟨γ₂, hγ₂, hα⟩ := (eventually_mem_nhdsWithin.and a.eventually_α₀_le_and_α₁_le).exists
   obtain ⟨γ₃, hγ₃, hsize⟩ := a.exists_labelDataSize_sqrt_le hL1 M hδ hc' aStar
   refine ⟨min (min γ₁ γ₂) γ₃, lt_min (lt_min hγ₁ hγ₂) hγ₃, ?_⟩
-  intro S ĝ hS' hSM hg hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδ' Y hY U R f 𝒵 εs t tΛ Zr Zr₂ hZ
+  intro S ĝ hS' hSM hg hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδ' Y hY U₀ U hU R f 𝒵 εs t tΛ Zr Zr₂ hZ
   simp only [le_min_iff] at hg
   have hn := ℓ.ord_le
   replace hα := hα hS' hg.1.2 n hn
@@ -314,7 +316,7 @@ theorem MinimiserConstants.exists_isWilsonTailConstants (hr : G.IsLogRadius r) (
     le_rfl le_rfl (S.α₀_pos n hn).le (hS'.α₀_eq n hn).le (S.α₁_pos n hn).le
       (hS'.α₁_eq n hn).le).toIsWilsonMoveSmall
     (hsize hS' h𝔫.L_eq hSM hg.2 P hPa n hn (h𝒳 X hX).oldOrder_lt hdep hδ') hZ.star_nonneg
-      hZ.star_le hY hZ.isWilsonPartCentreAt hZ.isRealFields hZ.t_le hZ.tΛ_nonneg hZ.isFirstCentre
+      hZ.star_le hY hU hZ.isWilsonPartCentreAt hZ.isRealFields hZ.t_le hZ.tΛ_nonneg hZ.isFirstCentre
         hZ.isSecondCentre hZ.hasSmallNumbers
   refine ⟨y₃, k₃, hmap, ?_⟩
   intro Ps Rρ κ q 𝔄₀ hq hρ₀ hρ₁ F hqF H₁ H₂ H₃ hA
@@ -335,8 +337,9 @@ theorem MinimiserConstants.exists_isWilsonTailConstants (hr : G.IsLogRadius r) (
 `ρ_{0,i} ≤ α_{0,i}`, `ρ_{1,i} ≤ α_{1,i}`.  Every real pair `q` of this set, for the new sequence and
 `Y ⊇ 𝖻_X^{∼2}`, has the gauge field `U` of the base of a formation with the conditions of the set,
 and a gauge field `F` with the values of its first entry, such that for all centres of the body
-formed at `U` with `ε = ĝ_n^{1/2}` the hypotheses hold at `F`, with `b = 0` and `t = 2L²B₃a_⋆`
-(`2B₃a_⋆` in the Core, see `MinimiserConstants.IsWilsonTailBound`), where the pair satisfies
+formed with `ε = ĝ_n^{1/2}` at a gauge field `U₀` which is `U` on the bonds of `Y` the hypotheses
+hold at `F`, with `b = 0` and `t = 2L²B₃a_⋆` (`2B₃a_⋆` in the Core, see
+`MinimiserConstants.IsWilsonTailBound`), where the pair satisfies
 `Label.AreSmallOld.IsWilsonTailArgumentAt`. -/
 theorem MinimiserConstants.IsWilsonTailBound.exists_hasWilsonTailAt_of_mem
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
@@ -358,13 +361,12 @@ theorem MinimiserConstants.IsWilsonTailBound.exists_hasWilsonTailAt_of_mem
       (F : GField G S.size),
       IsConstructionPair Ps D Rρ 𝓚 o κ (h𝒳.chainNewSeq hL).Ω n Y q U 𝔄₀ ∧
       HasScaledConditions Ps (h𝒳.chainNewSeq hL).Ω Rρ κ n q U 𝔄₀ ∧ q.toConfig = F.toConfig ∧
-      ∀ {R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+      ∀ {U₀ : GField G S.size} {R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
         {f : Finset (S.pi n ℓ.ord_le).Idx →
           Label.ComponentFields S.toCubeSystem n P.toOperationParams G}
         {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {εs t tΛ : ℝ}
-        {Zr Zr₂ : MinimiserCentre G S.toScales},
-      h𝒳.IsWilsonTailCentreAt hL 𝔫 R hX 𝒵 f K Kd ν c₉ B₈ ϑ₁ aᵥ √(ĝ n) εs t tΛ Zr Zr₂
-        (U.extend 1) →
+        {Zr Zr₂ : MinimiserCentre G S.toScales}, SupportField.restrict Y U₀ = U →
+      h𝒳.IsWilsonTailCentreAt hL 𝔫 R hX 𝒵 f K Kd ν c₉ B₈ ϑ₁ aᵥ √(ĝ n) εs t tΛ Zr Zr₂ U₀ →
       ∃ (y₃ : FlowBase N S.toScales → Form1 N S.size → Form1 N S.size → Form1 N S.size)
         (k₃ : FlowBase N S.toScales → Form1 N S.size → Form1 N S.size → Site S.size →
           (Matrix (Fin N) (Fin N) ℂ)ˣ),
@@ -378,8 +380,8 @@ theorem MinimiserConstants.IsWilsonTailBound.exists_hasWilsonTailAt_of_mem
           (2 * (L : ℝ) ^ 2 * K.B₃ * aStar) := by
   obtain ⟨o, κ, U, 𝔄₀, hc, hs⟩ := hq
   have hF : q.toConfig = GField.toConfig fun μ x ↦ ⟨_, hqr.isGField_toConfig μ x⟩ := rfl
-  refine ⟨o, κ, U, 𝔄₀, _, hc, hs, hF, fun hZ ↦ ?_⟩
-  obtain ⟨y₃, k₃, hmap, H⟩ := h hS hSM hg h𝔫 h𝔱 hPa hdep hδ' hY hZ
+  refine ⟨o, κ, U, 𝔄₀, _, hc, hs, hF, fun hU hZ ↦ ?_⟩
+  obtain ⟨y₃, k₃, hmap, H⟩ := h hS hSM hg h𝔫 h𝔱 hPa hdep hδ' hY hU hZ
   exact ⟨y₃, k₃, hmap, H hs hρ₀ hρ₁ hF⟩
 
 end CoreLean.WilsonLoop

@@ -52,13 +52,14 @@ where the condition on the data of `c₁` outside the component follows from
 `prop:second-configuration`.  There is `aᵥ > 0`, which depends on `G`, `r_G` and `L` only, such that
 for the constants of `thm:minimiser` with `a^v_0 ≤ aᵥ` (`Label.ChainCentre.HasSmallNumbers`) there
 are constants, chosen before the lattice, the label and the fields, with the following property.
-Let the centres of the body satisfy the hypotheses of `prop:first-configuration` and
-`prop:second-configuration` on the reference field `U`, on the domains `𝖻_X^{∼2}`, `𝖻_X^{∼1}`.  Then
-there are functions `y₃`, `k₃` of `W₀`, `𝔄` and `𝐇₃`, the field and the transformation of the first
-configuration, such that the hypotheses of `lem:wilson-tail` hold at every real pair with the
-explicit conditions of `def:evaluation-pairs` which satisfies those of the two propositions at a
-number `ς` with `Mς ≤ c`, for forms `𝐇₁` with values in `𝔤` and `a_n‖𝐇₁‖ ≤ s ≤ c` on the bonds of
-`𝖻_X ∖ X^{∼-2}`, if `c₁` is defined.
+Let the centres of the body be formed at a gauge field `U₀` whose restriction to `Y ⊇ 𝖻_X^{∼2}` is
+the field `U` of the base of the pairs, and let them satisfy the hypotheses of
+`prop:first-configuration` and `prop:second-configuration` on the reference field, on the domains
+`𝖻_X^{∼2}`, `𝖻_X^{∼1}`.  Then there are functions `y₃`, `k₃` of `W₀`, `𝔄` and `𝐇₃`, the field and
+the transformation of the first configuration, such that the hypotheses of `lem:wilson-tail` hold at
+every real pair with the explicit conditions of `def:evaluation-pairs` which satisfies those of the
+two propositions at a number `ς` with `Mς ≤ c`, for forms `𝐇₁` with values in `𝔤` and
+`a_n‖𝐇₁‖ ≤ s ≤ c` on the bonds of `𝖻_X ∖ X^{∼-2}`, if `c₁` is defined.
 
 With the same functions `y₃`, `k₃` the hypotheses of the bound of `ω'_T` (`prop:lumped-real`) on the
 chain of the body hold too.  The centres are regular (`Label.AreSmallOld.AreBodyCentresRegular`),
@@ -88,12 +89,13 @@ theorem MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument {r : ℝ}
       ∀ {ε rc α τ : ℝ},
       IsWilsonMoveSmall C n P.toOperationParams c₁₀'' c Kc C₂₄ Cτ ε rc α τ →
       Label.labelDataSize C P n δ ε ≤ c → ∀ {εs : ℝ}, 0 ≤ εs → Kd.Cd' * εs ≤ K.a₁v →
-      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U : SupportField G Y}
-        {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U₀ : GField G C.size}
+        {U : SupportField G Y}, SupportField.restrict Y U₀ = U →
+      ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
         {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G}
         {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG},
-      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε εs (U.extend 1) →
-      (h𝒳 X hX).IsRealFields hL 𝔫 ε (Data.averages 𝔫.cubeTest.hr (U.extend 1) n) (f X).old (f X).box
+      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε εs U₀ →
+      (h𝒳 X hX).IsRealFields hL 𝔫 ε (Data.averages 𝔫.cubeTest.hr U₀ n) (f X).old (f X).box
         (𝒵.label X).coord →
       ∀ {t tΛ : ℝ} {Zr Zr₂ : MinimiserCentre G C.toScales}, t ≤ ϑ₁ → 0 ≤ tΛ →
       h𝒳.IsFirstCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2) 𝒵.box Zr
@@ -166,8 +168,8 @@ theorem MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument {r : ℝ}
     min (min x₁ x₂) (min (min c₁₄ ϑ₄) (min (min c₃ c₄) (x₁ / C₂₉))), by positivity,
       ((min_le_left _ _).trans (min_le_left _ _)).trans hd₁',
       ((min_le_left _ _).trans (min_le_left _ _)).trans hd₁'', by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc α τ hsm hsize εs hεs hεs' Y hY U R f 𝒵 h𝒵 hF t tΛ
-    Zr Zr₂ ht htΛ hZ hZ₂ hsmall
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc α τ hsm hsize εs hεs hεs' Y hY U₀ U hU R f 𝒵 h𝒵 hF t
+    tΛ Zr Zr₂ ht htΛ hZ hZ₂ hsmall
   have h16 := hsm.pow_mul_le.trans (mul_le_mul_of_nonneg_left (min_le_right _ (c₃ / 5))
     (by norm_num : (0 : ℝ) ≤ 5))
   have h5 := hsm.pow_mul_R_le.trans (mul_le_mul_of_nonneg_left (min_le_right _ (c₃ / 5))
@@ -188,7 +190,7 @@ theorem MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument {r : ℝ}
     hbx.2.2.1.2
   obtain ⟨hzfull, hfull⟩ := Hfull h𝔫 hX hsm.plaq_nonneg hsm.plaq_le hsm.form_nonneg
     ((mul_le_mul_of_nonneg_right (le_max_right _ _) hsm.form_nonneg).trans
-      (hsm.form_le.trans hsm.rc_le)) hεc hY h𝒵.full hq hbα hbτ
+      (hsm.form_le.trans hsm.rc_le)) hεc hY hU h𝒵.full hq hbα hbτ
   refine ⟨h𝒵.areBodyCentresRegular hS h𝔫 hMc hεs hεs' hν₀ hν₁ hBd hZ hZ₂ hzfull, ?_⟩
   intro H₁ H₂ H₃ hdef τ₀ ς B g₂ 𝔄 A'' hA₁ hA₂ hreal hς
   simp only [le_min_iff] at hς
@@ -215,9 +217,9 @@ theorem MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument {r : ℝ}
       (labelMoveSize_mono (zero_le_one.trans hKc₂) (le_max_right _ _) hC₂₄' hsm.rc_pos.le le_rfl)
         ((le_max_right _ _).trans (le_max_left _ _))
   obtain ⟨havg, -, -⟩ := Hlabel h𝔫 h𝔱 hPa hsm₂ ((labelDataSize_antitone
-    (min_le_right δ₁ δ₂)).trans hsize.1.2) hY h𝒵.label hF hq hbα hbτ hqF
+    (min_le_right δ₁ δ₂)).trans hsize.1.2) hY hU h𝒵.label hF hq hbα hbτ hqF
   exact Htail h𝔫 h𝔱 hPa hsm₁ ((labelDataSize_antitone (min_le_left δ₁ δ₂)).trans hsize.1.1) hεs
-    hεs' hY h𝒵 hF hq hbα hbτ hqF hdef (ε₂ := max (C₂₉ * (C.M * ς)) (C₂₉ * s₁))
+    hεs' hY hU h𝒵 hF hq hbα hbτ hqF hdef (ε₂ := max (C₂₉ * (C.M * ς)) (C₂₉ * s₁))
       ((by positivity : 0 ≤ C₂₉ * s₁).trans (le_max_right _ _)) (max_le hςx hsx)
         (Hbody hs₁ hs₁c.2.2.1.1 hH₁ havg (le_max_left _ _) (le_max_right _ _))
 
