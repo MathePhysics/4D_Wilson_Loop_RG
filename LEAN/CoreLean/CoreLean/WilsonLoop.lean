@@ -389,6 +389,7 @@ public import CoreLean.WilsonLoop.Core.BoxLayerRelation
 public import CoreLean.WilsonLoop.Core.BoxNearWeight
 public import CoreLean.WilsonLoop.Core.BoxNormaliserChart
 public import CoreLean.WilsonLoop.Core.BoxOldAction
+public import CoreLean.WilsonLoop.Core.BoxOuterLower
 public import CoreLean.WilsonLoop.Core.BoxOutwardBonds
 public import CoreLean.WilsonLoop.Core.BoxOutwardLayer
 public import CoreLean.WilsonLoop.Core.BoxPair

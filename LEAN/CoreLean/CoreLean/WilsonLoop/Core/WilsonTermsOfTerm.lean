@@ -300,7 +300,7 @@ theorem HasSupportMovedMinimiser.exists_wilsonTerms_of_boxFactor_ne_zero (hL28 :
                       ((((S.coupling n)⁻¹ : ℝ) : ℂ) • Kf) p.2.1 p.2.2 p.1) ^ 2 + O := by
   obtain ⟨cb, C₂₄, hcb, hC₂₄, Hbox⟩ := hS.exists_isBoxAt hL28 hK hMc hc hb
   obtain ⟨_, _, Hreg⟩ := hS.exists_lastStage_of_boxFactor_ne_zero hL28 hK hMc hc hb
-  obtain ⟨a₀, δ, C₀, c, ha₀, hδ, hC₀, hc₀, H⟩ := hS.exists_wilsonTerms hK hMc hc hb hQ hsum
+  obtain ⟨a₀, δ, C₀, c, _, ha₀, hδ, hC₀, hc₀, -, H⟩ := hS.exists_wilsonTerms hK hMc hc hb hQ hsum
   have ha₁ := K.a₁v_pos
   have hrpos := hr.pos
   refine ⟨min a₀ (K.a₁v / 2), 5 ^ 2 * C₀, c, by positivity, by positivity, hc₀,
@@ -377,7 +377,7 @@ theorem HasSupportMovedMinimiser.exists_wilsonTerms_of_boxFactor_ne_zero (hL28 :
     (hX.realLabelConfig_depth hL 𝔫 _ _).trans
       (Label.IsSmallOld.localMinimiser_congr hX hL 𝔫 (hX.supportStageData_eqOnLayers hL 𝔫 _ V))
   rintro U₀ U'' Kf hU₀ hU'' rfl
-  obtain ⟨hbase, H⟩ := H U₀ (hU₀.trans ((hmin _).symm.trans (by rw [e₂])))
+  obtain ⟨hbase, -, H⟩ := H U₀ (hU₀.trans ((hmin _).symm.trans (by rw [e₂])))
   rw [e₂] at hbase
   refine ⟨hbase, hX.exists_wilsonTerms_eq _ (le_trans ?_
     (wilsonTermsBound_mul_le _ P n _ _ hC₀ (by norm_num) hεn.le))⟩
