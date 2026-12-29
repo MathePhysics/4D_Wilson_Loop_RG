@@ -272,7 +272,8 @@ of `prop:chain-regular`, "The four sets of data", the last of the three cases, a
 `W_h^{∼2}`, where the domains are also those of the data `D_h` of `def:box-fluctuation`(v); if the
 data equal `D_h` at the bonds within the blocks of the plaquette, it is at most `a`. -/
 theorem plaqDev_le_of_eqOn_boxHalfData (hX : X ∈ 𝒳) {𝔫 : StageNumbers C G}
-    (hh : IsRegularData 𝔟.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
+    {Y : Finset (Site C.size)}
+    (hh : IsRegularData 𝔟.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3 ∩ Y)
       (ℓ.boxHalfData P X V) a) {e R : ℕ} {he : e ≤ C.mT} {D : DomainSeq C.toScales e he R}
     (hD : ∀ {i x}, (∃ z ∈ ℓ.chainNbhd P.toOperationParams 𝒳 1,
       Blocks.dinf x z ≤ 2 * C.L ^ P.oldOrder n) → i ≤ P.oldOrder n →
@@ -280,7 +281,7 @@ theorem plaqDev_le_of_eqOn_boxHalfData (hX : X ∈ 𝒳) {𝔫 : StageNumbers C 
     {V' : Data G C.toScales} {j : ℕ} {hj : j ≤ C.k} (hjh : j ≤ P.oldOrder n)
     {p : Site (C.cellNum j) × Fin 4 × Fin 4} (hp : p ∈ D.layerPlaquettes j hj)
     (hpX : C.plaqCells hj p ⊆ (C.pi n ℓ.ord_le).unionSites X)
-    (hpP : DomainSeq.plaqCornerSites j hj p ⊆ ℓ.supportPlus) {z : Site C.size}
+    (hpP : DomainSeq.plaqCornerSites j hj p ⊆ Y) {z : Site C.size}
     (hz : z ∈ C.plaqCells hj p) (hzW : z ∈ ℓ.chainNbhd P.toOperationParams 𝒳 1)
     (hV' : ∀ i (hi : i ≤ C.k), i ≤ j → ∀ b ∈ C.bondsWithin i hi (C.plaqCells hj p),
       V' i b.1 b.2 = ℓ.chainInnerData P.toOperationParams 𝒳 V i b.1 b.2) :
@@ -334,7 +335,7 @@ theorem plaqDev_chainCutData_le_of_mem_chainNbhd_one (hX : X ∈ 𝒳) {𝔫 : S
   have hjh : j ≤ P.oldOrder n := not_lt.1 fun h ↦
     h𝒳.notMem_chainNbhd_one_of_mem_plaqCells hX hL h hjn.le hlt.ne hpX
       (C.plaqCornerSites_subset_plaqCells hj p hx₀) (chainCutΩ_subset_chainOldΩ j hx₀Ω) hz hzW
-  refine h𝒳.plaqDev_le_of_eqOn_boxHalfData hL hX hh
+  refine h𝒳.plaqDev_le_of_eqOn_boxHalfData hL hX (Y := ℓ.supportPlus) hh
     (fun hx _ ↦ h𝒳.mem_chainCutΩ_iff hL 𝔟.M₁_le 𝔟.eMc_add_two_le (Or.inl hx) _) hjh hp hpX hpP hz
       hzW
     fun i hi hij b hb ↦ ?_
@@ -348,15 +349,15 @@ theorem plaqDev_chainCutData_le_of_mem_chainNbhd_one (hX : X ∈ 𝒳) {𝔫 : S
 
 omit [NeZero N] in
 /-- **The data of the inner part are regular** (Core, the proof of `lem:inner-regular`, "The data"),
-on every subset of `W⁺`, with the constant `a` of the data `D_h` in every component.  A plaquette of
+on every subset of `Y`, with the constant `a` of the data `D_h` on `W_h^{∼3} ∩ Y`.  A plaquette of
 the inner part has a layer `i ≤ h`.  If none of the bonds concerned has an end in `𝒲₁`, all the data
 which enter are `1`; otherwise they are `D_h`, and near `𝒲₁` the inner part has the domains of the
 old sequence. -/
-theorem isRegularData_chainInnerData {𝔫 : StageNumbers C G}
+theorem isRegularData_chainInnerData_on {𝔫 : StageNumbers C G} {Y : Finset (Site C.size)}
     (h𝔫 : 𝔟.toCubeTestParams = 𝔫.cubeTest) (ha : 0 ≤ a)
     (hh : ∀ X ∈ 𝒳, IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫)
-      (ℓ.boxHalfSites P X) (ℓ.boxHalfData P X V) a) {W : Finset (Site C.size)}
-    (hWP : W ⊆ ℓ.supportPlus) :
+      (ℓ.oldNbhd X (P.oldOrder n) 3 ∩ Y) (ℓ.boxHalfData P X V) a) {W : Finset (Site C.size)}
+    (hWP : W ⊆ Y) :
     IsRegularData 𝔟.hr (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) W
       (ℓ.chainInnerData P.toOperationParams 𝒳 V) a := by
   intro j hj p hp hpW
@@ -370,7 +371,7 @@ theorem isRegularData_chainInnerData {𝔫 : StageNumbers C G}
       h𝒳.chainReducedRegion_subset_treatedBoxRegion <|
         h𝒳.chainNbhd_three_subset_chainReducedRegion <| chainNbhd_mono (by norm_num) hzW
     have hhn := (h𝒳 X hX).oldOrder_lt
-    refine h𝒳.plaqDev_le_of_eqOn_boxHalfData hL hX (𝔫 := 𝔫) (by rw [h𝔫]; exact hh X hX)
+    refine h𝒳.plaqDev_le_of_eqOn_boxHalfData hL hX (𝔫 := 𝔫) (Y := Y) (by rw [h𝔫]; exact hh X hX)
       (fun {i x} hx _ ↦ ?_) hjh hp ((h𝒳 X hX).plaqCells_subset_unionSites (hjh.trans hhn.le)
         hlt.ne hz hzX) (fun _ hx ↦ hWP (hpW hx)) hz hzW fun _ _ _ _ _ ↦ rfl
     rcases i.eq_zero_or_pos with rfl | hi
@@ -385,6 +386,17 @@ theorem isRegularData_chainInnerData {𝔫 : StageNumbers C G}
     obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
     exact chainInnerData_of_notMem hi fun h ↦
       (Scales.mem_bondsMeeting.1 h).elim (hW ⟨_, h₁, ·⟩) (hW ⟨_, h₂, ·⟩)
+
+omit [NeZero N] in
+/-- Regularity on the full neighbourhood of each box gives regularity on any inner support. -/
+theorem isRegularData_chainInnerData {𝔫 : StageNumbers C G}
+    (h𝔫 : 𝔟.toCubeTestParams = 𝔫.cubeTest) (ha : 0 ≤ a)
+    (hh : ∀ X ∈ 𝒳, IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫)
+      (ℓ.oldNbhd X (P.oldOrder n) 3) (ℓ.boxHalfData P X V) a) (W : Finset (Site C.size)) :
+    IsRegularData 𝔟.hr (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) W
+      (ℓ.chainInnerData P.toOperationParams 𝒳 V) a :=
+  h𝒳.isRegularData_chainInnerData_on (𝔟 := 𝔟) hL h𝔫 ha
+    (fun X hX ↦ by rw [inter_univ]; exact hh X hX) (subset_univ W)
 
 /-- **The data `𝖵^c` are regular on `W⁺` for the cut sequence** (Core, the proof of
 `prop:chain-regular`, "The four sets of data").  The hypotheses are
