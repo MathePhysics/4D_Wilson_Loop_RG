@@ -112,24 +112,17 @@ theorem fieldAverage_eq_stageData_of_mem_boxNbhd (hX : ℓ.IsSmallOld P.toOperat
 
 variable {Kd : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants} {Cs cs ε : ℝ}
 
-/-- **The plaquettes of `U ∈ 𝒦_X` next to the box** (Core, `lem:box-test-action`, step (3) of the proof): let the data of `𝒦_X` be regular with `ε`, and those of the label with `ε₁ ≤ ε`. Then the plaquettes of `U` within `3a_n` of the box and outside the
-box of the layer `h` are at most `(B₃ε₁ + 20C_cC_sB₃ε·e^{-δ₂MR_n/8})(a₀/a_h)²`. -/
-theorem plaqDev_le_of_mem_componentConfigs (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (hS : (κ.stageNumbers g).MinimiserSetting κ.minimiser κ.hr κ.hG κ.eMc) (h𝔱 : (κ.stageNumbers g).UsesMeanTransports)
+/-- **The plaquettes of `U ∈ 𝒦_X` in `X^{∼-1}`** (Core, `lem:operation-chain`, the last assertion): let the data of `𝒦_X` be regular with `ε`, and those of the label with `ε₁ ≤ ε`. Then the plaquettes of `U` with their corners in `X^{∼-1}` and in the
+domain `h` of the first sequence are at most `(B₃ε₁ + 20C_cC_sB₃ε·e^{-δ₂MR_n/8})(a₀/a_h)²`. -/
+theorem plaqDev_le_of_mem_componentConfigs_of_mem_Ω (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (hS : (κ.stageNumbers g).MinimiserSetting κ.minimiser κ.hr κ.hG κ.eMc) (h𝔱 : (κ.stageNumbers g).UsesMeanTransports)
     (hQ : κ.minimiser.TwoMinimisersComparison κ.hr κ.hG κ.eMc Kd Q) (hs : IsAxialStraightConstants κ.hr κ.hG Cs cs) (hacs : κ.minimiser.B₃ * ε ≤ cs) (hsm : κ.minimiser.IsStageComparison Kd Q κ.eMc ε (Cs * (κ.minimiser.B₃ * ε))) {V : Data G C.toScales}
     {ε₁ : ℝ} (hε₁ : 0 ≤ ε₁) (hεε : ε₁ ≤ ε) (hV : IsRegularData κ.hr (hX.stageLocalSeq hL (κ.stageNumbers g) 0) (ℓ.componentSupport X) (hX.stageLocalData hL (κ.stageNumbers g) 0 V) ε₁)
     {U : GField G C.size} (hU : U ∈ ℓ.componentConfigs X κ heM₁ ε V) {p : Site C.size × Fin 4 × Fin 4}
-    (hp : ∀ x ∈ plaqCorners p.1 p.2.1 p.2.2, x ∈ ℓ.boxNbhd P.toOperationParams X (3 * C.L ^ n) ∧ x ∉ ℓ.boxQ P.toOperationParams X (P.oldOrder n)) :
+    (hp : ∀ x ∈ plaqCorners p.1 p.2.1 p.2.2, x ∈ ℓ.componentInterior X ∧ x ∈ (hX.stageLocalSeq hL (κ.stageNumbers g) 0).Ω (P.oldOrder n)) :
     (plaqDev U p : ℝ) ≤ (κ.minimiser.B₃ * ε₁ + 10 * Q.Cc * (Real.exp (-(Q.δ₂ / 2 * (C.M * C.R n / 4))) * (2 * (Cs * (κ.minimiser.B₃ * ε))))) * (C.spacing 0 / C.spacing (P.oldOrder n)) ^ 2 := by
   have hhn := hX.oldOrder_lt
   have hh1 := hX.isActive.one_le_oldOrder
-  have hρ : 3 * C.L ^ n ≤ 7 * (C.M * C.R n * C.L ^ n) := by
-    have h3 : 1 ≤ C.M * C.R n := Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
-    have h4 := Nat.mul_le_mul_right (C.L ^ n) h3
-    omega
-  have hreg0 : ∀ x ∈ plaqCorners p.1 p.2.1 p.2.2, x ∈ (hX.stageLocalSeq hL (κ.stageNumbers g) 0).Ω (P.oldOrder n) := fun x hx => by
-    have h1 := hX.mem_stageLocalSeq_Ω_of_mem_boxNbhd hL (κ.stageNumbers g) hρ (hp x hx).1 le_rfl (by omega) (hp x hx).2
-    rw [hX.stageLocalSeq_depth_Ω hL (κ.stageNumbers g) (by omega)] at h1
-    rwa [stageLocalSeq, DomainSeq.localisedSeq_Ω_of_le (by omega), stageSeq_Ω, stageΩ_of_le (by omega)]
+  have hreg0 := fun x hx => (hp x hx).2
   have hsup : ∀ x ∈ plaqCorners p.1 p.2.1 p.2.2, x ∈ ℓ.componentSupport X := fun x hx => hX.stageLocalSeq_Ω_one_subset hL (κ.stageNumbers g) 0 ((hX.stageLocalSeq hL (κ.stageNumbers g) 0).Ω_anti hh1 (hreg0 x hx))
   have hB : 0 ≤ κ.minimiser.B₃ * ε₁ := mul_nonneg κ.minimiser.B₃_nonneg hε₁
   have hE : 0 ≤ 10 * Q.Cc * (Real.exp (-(Q.δ₂ / 2 * (C.M * C.R n / 4))) * (2 * (Cs * (κ.minimiser.B₃ * ε)))) :=
@@ -141,11 +134,29 @@ theorem plaqDev_le_of_mem_componentConfigs (hX : ℓ.IsSmallOld P.toOperationPar
   have h1 := plaqDev_extend_le_of_mem_regularFields (hX.stageLocalSeq hL (κ.stageNumbers g) 0) κ.hG hB hU₀ U (j := P.oldOrder n) (hhn.le.trans ℓ.ord_le) (x := q.1) (ν := q.2.1) (ρ := q.2.2)
     fun x hx => mem_inter.2 ⟨hsup x (hqp hx), hreg0 x (hqp hx)⟩
   have h2 := hX.abs_plaqDev_sub_le_of_mem_componentConfigs hL hS h𝔱 hQ hs hacs hsm (hV.mono hεε) hU (p := q) (mem_plaquettesIn.2 ⟨hlt, fun x hx => hsup x (hqp hx)⟩)
-    (Label.componentInterior_subset_wilsonInnerSites (hX.boxNbhd_subset_componentInterior (hp _ (hqp (mem_plaqCorners_self _ _ _))).1))
+    (Label.componentInterior_subset_wilsonInnerSites (hp _ (hqp (mem_plaqCorners_self _ _ _))).1)
     (j := P.oldOrder n) (fun z hz => ((hX.stageLocalSeq hL (κ.stageNumbers g) 0).toDomSeq.mem_iff z _).1 (hreg0 z (hqp hz))) U
   have h3 := (abs_le.1 h2).1
   rw [add_mul]
   linarith only [h1, h3]
+
+/-- **The plaquettes of `U ∈ 𝒦_X` next to the box** (Core, `lem:box-test-action`, step (3) of the proof): let the data of `𝒦_X` be regular with `ε`, and those of the label with `ε₁ ≤ ε`. Then the plaquettes of `U` within `3a_n` of the box and outside the
+box of the layer `h` are at most `(B₃ε₁ + 20C_cC_sB₃ε·e^{-δ₂MR_n/8})(a₀/a_h)²`. -/
+theorem plaqDev_le_of_mem_componentConfigs (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (hS : (κ.stageNumbers g).MinimiserSetting κ.minimiser κ.hr κ.hG κ.eMc) (h𝔱 : (κ.stageNumbers g).UsesMeanTransports)
+    (hQ : κ.minimiser.TwoMinimisersComparison κ.hr κ.hG κ.eMc Kd Q) (hs : IsAxialStraightConstants κ.hr κ.hG Cs cs) (hacs : κ.minimiser.B₃ * ε ≤ cs) (hsm : κ.minimiser.IsStageComparison Kd Q κ.eMc ε (Cs * (κ.minimiser.B₃ * ε))) {V : Data G C.toScales}
+    {ε₁ : ℝ} (hε₁ : 0 ≤ ε₁) (hεε : ε₁ ≤ ε) (hV : IsRegularData κ.hr (hX.stageLocalSeq hL (κ.stageNumbers g) 0) (ℓ.componentSupport X) (hX.stageLocalData hL (κ.stageNumbers g) 0 V) ε₁)
+    {U : GField G C.size} (hU : U ∈ ℓ.componentConfigs X κ heM₁ ε V) {p : Site C.size × Fin 4 × Fin 4}
+    (hp : ∀ x ∈ plaqCorners p.1 p.2.1 p.2.2, x ∈ ℓ.boxNbhd P.toOperationParams X (3 * C.L ^ n) ∧ x ∉ ℓ.boxQ P.toOperationParams X (P.oldOrder n)) :
+    (plaqDev U p : ℝ) ≤ (κ.minimiser.B₃ * ε₁ + 10 * Q.Cc * (Real.exp (-(Q.δ₂ / 2 * (C.M * C.R n / 4))) * (2 * (Cs * (κ.minimiser.B₃ * ε))))) * (C.spacing 0 / C.spacing (P.oldOrder n)) ^ 2 := by
+  have hhn := hX.oldOrder_lt
+  have hρ : 3 * C.L ^ n ≤ 7 * (C.M * C.R n * C.L ^ n) := by
+    have h3 : 1 ≤ C.M * C.R n := Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
+    have h4 := Nat.mul_le_mul_right (C.L ^ n) h3
+    omega
+  refine hX.plaqDev_le_of_mem_componentConfigs_of_mem_Ω hL hS h𝔱 hQ hs hacs hsm hε₁ hεε hV hU fun x hx => ⟨hX.boxNbhd_subset_componentInterior (hp x hx).1, ?_⟩
+  have h1 := hX.mem_stageLocalSeq_Ω_of_mem_boxNbhd hL (κ.stageNumbers g) hρ (hp x hx).1 le_rfl (by omega) (hp x hx).2
+  rw [hX.stageLocalSeq_depth_Ω hL (κ.stageNumbers g) (by omega)] at h1
+  rwa [stageLocalSeq, DomainSeq.localisedSeq_Ω_of_le (by omega), stageSeq_Ω, stageΩ_of_le (by omega)]
 
 end Label.IsSmallOld
 

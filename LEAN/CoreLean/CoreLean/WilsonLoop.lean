@@ -393,6 +393,7 @@ public import CoreLean.WilsonLoop.Core.BoxLayerRelation
 public import CoreLean.WilsonLoop.Core.BoxNearWeight
 public import CoreLean.WilsonLoop.Core.BoxNormaliserChart
 public import CoreLean.WilsonLoop.Core.BoxOldAction
+public import CoreLean.WilsonLoop.Core.BoxOuterFailure
 public import CoreLean.WilsonLoop.Core.BoxOuterLower
 public import CoreLean.WilsonLoop.Core.BoxOutwardBonds
 public import CoreLean.WilsonLoop.Core.BoxOutwardLayer
@@ -2086,6 +2087,7 @@ public import CoreLean.WilsonLoop.Core.OperationFactorLocality
 public import CoreLean.WilsonLoop.Core.OperationFactors
 public import CoreLean.WilsonLoop.Core.OperationFactorsSupport
 public import CoreLean.WilsonLoop.Core.OperationFactorsTerm
+public import CoreLean.WilsonLoop.Core.OperationFailures
 public import CoreLean.WilsonLoop.Core.OperationFieldAtTerm
 public import CoreLean.WilsonLoop.Core.OperationGauge
 public import CoreLean.WilsonLoop.Core.OperationGaugeAction
