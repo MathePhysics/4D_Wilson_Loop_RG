@@ -15,11 +15,14 @@ public import CoreLean.WilsonLoop.Core.StepInnerOuter
 /-!
 # The plaquettes of a field at which the test of a cube passes
 
-Where the plaquette test `f_□(V_j)` of a cube `□` of `𝗌_j` is at most `a`, the plaquettes of `V_j` in `□^∼` are at most `2a` (Core, the first paragraph of
-the proof of `lem:old-tests`(i)): the field is the average of the order `j` of a minimiser of the cube, whose plaquettes in `□^∼` are at most
-`a (a₀/a_j)²`. No smallness of `a` is needed, since the plaquettes of the minimiser are at most `a^v_0 (a₀/a_j)²` as well.
+Where the plaquette test `f_□(V_j)` of a cube `□` of `𝗌_j` is at most `a`, the plaquettes of `V_j`
+in `□^∼` are at most `2a` (Core, the first paragraph of the proof of `lem:old-tests`(i)): the field
+is the average of the order `j` of a minimiser of the cube, whose plaquettes in `□^∼` are at most `a
+(a₀/a_j)²`. No smallness of `a` is needed, since the plaquettes of the minimiser are at most `a^v_0
+(a₀/a_j)²` as well.
 
-* `cubeSupport_one_subset_cubeSeq_Ω`: `□^∼` lies in the last domain of the minimal sequence of `□^{∼4}`.
+* `cubeSupport_one_subset_cubeSeq_Ω`: `□^∼` lies in the last domain of the minimal sequence of
+  `□^{∼4}`.
 * `plaqDev_le_of_cubeTest_le`: the bound of the plaquettes.
 -/
 

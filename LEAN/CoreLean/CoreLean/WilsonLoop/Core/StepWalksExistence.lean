@@ -25,8 +25,8 @@ and the least exponent of the block size `M_w = L^{m_w}`; then, for each `m_w`, 
 together with `β`, so that `C_I` and `γ_U` depend on `L`, `G`, and `β` only.
 
 `ActStep` has the families at one choice of `c_cube`, `c_E`, `c_Γ`, `c'_Γ`, `a_w`.  The local domains
-increase with these numbers (`qGam_subset`, `WalkFamilies.qGamXT_subset_of_le`), so that the same families serve for all
-smaller numbers; the threshold `c` is therefore the smallest of them, `c'_Γ`.
+increase with these numbers (`qGam_subset`, `WalkFamilies.qGamXT_subset_of_le`), so that the same
+families serve for all smaller numbers; the threshold `c` is therefore the smallest of them, `c'_Γ`.
 
 ## Main definitions
 

@@ -149,7 +149,8 @@ theorem StepData.exists_isConstruction
       a₈ := a₈
       hyp := hyp
       W := W i
-      ΩD := fun Ω ↦ ((ϱ.term i).label.stepSeq hyp.numbers.lt_eight_mul_L_mul_R Ω).toSeqDom.collarDomain
+      ΩD := fun Ω ↦ ((ϱ.term i).label.stepSeq hyp.numbers.lt_eight_mul_L_mul_R
+          Ω).toSeqDom.collarDomain
       V := fun _ _ _ ↦ 1
       F := fun _ _ ↦ 1
       ε := max (c.ε n).toReal (δ n)

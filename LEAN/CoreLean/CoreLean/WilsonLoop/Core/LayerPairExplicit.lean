@@ -85,8 +85,8 @@ theorem layerField_extend (hU : ∀ μ x, U μ x ∈ G.carrier) :
     exact congrArg (fun g : G.carrier => (g : (Matrix (Fin N) (Fin N) ℂ)ˣ)) (SupportField.extend_of_notMem 1 (layerField D Z hU) h)
 
 /-- **`prop:chain-membership`(ii), the space of several scales**: a pair on `Z` which satisfies the explicit conditions with the factors `c_{j,i}` and the radii `α₀`, `α₁`, and
-the condition (E2) with the radii `α₀`, satisfies the conditions of `def:pair-space-layers` with these radii
-(the bounds `LayerBounds.ofRadii β j α₀ α₁`). -/
+the condition (E2) with the radii `α₀`, satisfies the conditions of `def:pair-space-layers` with
+these radii (the bounds `LayerBounds.ofRadii β j α₀ α₁`). -/
 theorem ExplicitConditions.isLayerPairRep (hG : G.LieInput) (hj : j ≤ D.toSeqDom.k) (hΩ : ∀ i x, D.toSeqDom.ef (x.cast D.size_eq_N0) ∈ Ωt i ↔ x ∈ Ωs i)
     (h : ExplicitConditions D.toSeqDom G βd Ωt j (C'.toTorus Z) (layerFactor β j) α₀ α₁ 1 Ub J U A K ψ p)
     (hg : LayerGauges D.toSeqDom G Br Ωt j (C'.toTorus Z) α₀ U) (hα : ∀ i ≤ j, 0 ≤ layerFactor β j i * α₀ i) {q : PairOn N Z}

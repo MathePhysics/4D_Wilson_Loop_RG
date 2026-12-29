@@ -68,11 +68,11 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 /-- **Constants of densities with given numbers `K` of `thm:minimiser`**, a block size
 `M_c = L^{eMc}` with `L² M_c ≤ M` and `M_c ≥ L (R₂ + 1) M₁`, the mean transports, a rate `κ`, radii
 of the collection, the factor `f_R` and the common radii `θ_i`, `𝔡_i` of the boundary and relic
-terms, data of the operation of every order and a number `s` of the box backgrounds (Core `def:density`,
-`eq:block-size`, `eq:layer-condition`, `eq:deviation-test`, `def:collection`,
-`def:density`(v)).  The bounds and the radii of the families of terms have the value `1`, and a
-user sets them by `DensityConstants.withTermBounds`; the thresholds, the radii `α_{0,j}`,
-`α_{1,j}`, the softness, and the depth and the thresholds of the operation are placeholders, which
+terms, data of the operation of every order and a number `s` of the box backgrounds (Core
+`def:density`, `eq:block-size`, `eq:layer-condition`, `eq:deviation-test`, `def:collection`,
+`def:density`(v)).  The bounds and the radii of the families of terms have the value `1`, and a user
+sets them by `DensityConstants.withTermBounds`; the thresholds, the radii `α_{0,j}`, `α_{1,j}`, the
+softness, and the depth and the thresholds of the operation are placeholders, which
 `ParameterConstants.TubeSetting.runData` replaces by the parameters of the tube. -/
 @[simps r minimiser eMc 𝔱 κ fR rotationRadius boundaryFieldRadius collection op boxSmallness]
 def DensityConstants.ofMinimiser {C : CubeSystem} {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)

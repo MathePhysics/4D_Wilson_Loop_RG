@@ -451,7 +451,8 @@ open Classical in
 domain, where `χ_n(Ω_n)` does not vanish. The term before the change of variables of the region is an integral over `A`, so that `Φ` may be replaced
 there by a function with the property at every `A` (`outerFactor_smul_regionFluctIntegral_eq`, which holds for every function). -/
 theorem outerFactor_smul_regionChangeTerm_eq_of_ae {B : BoundaryChangeConstants}
-    (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε) {Ω : ℓ.newRegions hk} (hΛn : T.ContainsBoundaryHull Ω)
+    (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
+        {Ω : ℓ.newRegions hk} (hΛn : T.ContainsBoundaryHull Ω)
     {R : Finset (C.s (n + 1) hk).Idx} (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n) (Λ : Finset (C.r (n + 1) hk).Idx)
     {Vout : ℓ.stepOutBonds Ω → G.carrier} {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier} (hw : w ∈ T.regularSet Ω Vout)
     (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
@@ -541,7 +542,8 @@ the data of the term there are those of the step (`StateLocal.data_fibrePoint_re
 (`StateLocal.exponentAt_fibrePoint`). The weight of the term
 (`CoreTerm.weight`) is `1`: the densities of the measures `τ_X` are those of the component form
 (`ComponentForm.weight`), which are constant in the fluctuation (`totalWeight_stepField`). -/
-theorem IsDensityTerm.fibreTermExp_stepField (ht : t.IsDensityTerm c D Sp) (hax : t.HasAxialBackground c c.historyTests.𝔱)
+theorem IsDensityTerm.fibreTermExp_stepField (ht : t.IsDensityTerm c D Sp)
+    (hax : t.HasAxialBackground c c.historyTests.𝔱)
     (hw1 : t.weight = 1) {f : t.ComponentForm}
     (hf : f.StateLocal) (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk) (hT : T.HasReferenceFamilies) (φ : f.Fields)
     (Ω : t.label.newRegions hk) (Vout : t.label.stepOutBonds Ω → G.carrier) {w : (t.label.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
@@ -582,11 +584,12 @@ every `φ`, `V^{out}_n`, `W ∈ 𝒲`, and `A`. Almost every field at which `χ_
 (`IsDensityTerm.ae_history`), and the change of variables of the step maps null sets onto null sets (`StepIdentitySetting.ae_stepField`). The field
 `V_n(A)` is `rest φ` off the Haar bonds (`stepField_fibreStep_mem_extensions`), so that the data of the term there are those of the step
 (`StateLocal.data_fibrePoint_restrict`), the background is `U_n(A)` (`IsDensityTerm.exponent_eq_exponentAt_oldBackground`), and the fluctuation fields
-and pending variables are those of the fibre (`StateLocal.exponentAt_fibrePoint`). The weight of the term
-(`CoreTerm.weight`) is `1`: the densities of the measures `τ_X` are those of the component form
+and pending variables are those of the fibre (`StateLocal.exponentAt_fibrePoint`). The weight of the
+term (`CoreTerm.weight`) is `1`: the densities of the measures `τ_X` are those of the component form
 (`ComponentForm.weight`), which are constant in the fluctuation (`totalWeight_stepField`). -/
 theorem IsDensityTerm.ae_fibreExpExponent_stepField (ht : t.IsDensityTerm c D Sp)
-    (hax : t.HasAxialBackground c c.historyTests.𝔱) (hw1 : t.weight = 1) {f : t.ComponentForm} (hf : f.StateLocal)
+    (hax : t.HasAxialBackground c c.historyTests.𝔱) (hw1 : t.weight = 1) {f : t.ComponentForm}
+        (hf : f.StateLocal)
     (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk) (hT : T.HasReferenceFamilies) :
     ∀ᵐ φ ∂f.componentMeasure, ∀ Ω : t.label.newRegions hk, ∀ᵐ Vout : t.label.stepOutBonds Ω → G.carrier ∂(Measure.pi fun _ ↦ haar G),
       ∀ᵐ w ∂(Measure.pi fun _ ↦ haar G).restrict ((T.componentFibre hT f φ).regularSet Ω Vout),

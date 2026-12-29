@@ -58,7 +58,8 @@ theorem exists_field_of_regionInnerIntegral_ne_zero {B : BoundaryChangeConstants
           Φ (H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w (T.outField σ.region Vout)) ≠ 0 := by
   subst hR
   have hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R :=
-    by_contra fun hΛ => h0 ((T.fibreStep σ w Vout).regionOuterFactor_eq_zero_of_notMem_cascadeRegions
+    by_contra fun hΛ =>
+        h0 ((T.fibreStep σ w Vout).regionOuterFactor_eq_zero_of_notMem_cascadeRegions
       (CubeSystem.notMem_cascadeRegions_of_not_subset hΛ) _ _ _ _ _)
   obtain ⟨Ain, hAin⟩ := exists_ne_zero_of_integral_ne_zero h2
   obtain ⟨hχΛ, hf⟩ := smul_ne_zero_iff.1 hAin
@@ -108,7 +109,8 @@ theorem exists_field_of_stepTermIntegrand_ne_zero {B : BoundaryChangeConstants} 
   have hχ := left_ne_zero_of_mul (left_ne_zero_of_mul h3)
   exact ⟨hw, hχ, T.exists_field_of_regionInnerIntegral_ne_zero hB (σ := .ofCascade Ω R Λ) hw
     (T.hyp_toBoundaryChangeStep (.ofCascade Ω R Λ)
-      (T.boundaryChangeParams hN _ ((T.containsBoundaryHull_iff_stepOuter_subset _).2 hΛn)) hw hP) hχ hϑ (Label.StepChoice.ofCascade_R_of_subset hR) hAo h0 h2⟩
+      (T.boundaryChangeParams hN _ ((T.containsBoundaryHull_iff_stepOuter_subset _).2 hΛn)) hw hP)
+          hχ hϑ (Label.StepChoice.ofCascade_R_of_subset hR) hAo h0 h2⟩
 
 end HistoryTests.StepIdentitySetting
 
@@ -137,7 +139,8 @@ def HasOldField (y : t.stepTermField c f T Ω R Λ) : Prop :=
 history": "for almost every value of the fields of the new label the old data with `V_n` has a history for almost every such inner field, and we take one"): a
 field `x` of the history set of the old term over the same fields of the components, with `χ_n(Ω_n) ≠ 0`, at whose block field `V_n`, the field `eq:step-field`,
 the tests of the step pass. -/
-theorem exists_old_field {S : DensitySpaces N C} (ht : t.IsDensityTerm c D S) {B : BoundaryChangeConstants} (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
+theorem exists_old_field {S : DensitySpaces N C} (ht : t.IsDensityTerm c D S)
+    {B : BoundaryChangeConstants} (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.stepOuter Ω ⊆ (T.W Ω).sites) (hR : R ⊆ t.label.regionInnerCubes Ω)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) {y : t.stepTermField c f T Ω R Λ}
     (h : t.stepTermIntegrand c f T hT Ω R t' Λ y ≠ 0) :
@@ -158,7 +161,8 @@ theorem hasHistory_stepTermData {S : DensitySpaces N C} (ht : t.IsDensityTerm c 
     (hΛn : t.label.stepOuter Ω ⊆ (T.W Ω).sites) (hR : R ⊆ t.label.regionInnerCubes Ω)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) {y : t.stepTermField c f T Ω R Λ}
     (h : HasOldField hT y) :
-    (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).HasHistory c.historyNumbers (t.stepTermData c f T Ω R Λ y) := by
+    (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).HasHistory c.historyNumbers
+        (t.stepTermData c f T Ω R Λ y) := by
   obtain ⟨hw, -, A, hA, V, hV, hext, hTP, hx, hχ⟩ := h
   refine (Label.Formation.hasHistory_step _ _ _ _ _).2 ⟨V, fun b hb => ?_, fun b hb => ?_, ?_, ?_, hTP⟩
   · -- the field is `V^{out}_n` off the bonds of the step

@@ -16,8 +16,8 @@ Core (`BALABAN_CORE.tex`), `prop:far-terms-pairs`. A step treats a regular term 
 bounded by Cauchy's estimate on a disc of moves. For a family on the pairs of the constructions the moved pairs have to be pairs of the sets of the
 family.
 
-* The numbers of a field of a move read the gauge field on the bonds of the set only: `holder0On_congr_config`,
-  `IsMoveField.congr_config` (`Core/EvalPairAgree.lean`).
+* The numbers of a field of a move read the gauge field on the bonds of the set only:
+  `holder0On_congr_config`, `IsMoveField.congr_config` (`Core/EvalPairAgree.lean`).
 * `IsMoveField.line`: the numbers of the fields on a disc of moves.
 * `movedPair_eq_move`: the moved pair over the restriction of a pair has the entries of the moved pair, the second one at the interior bonds.
 * `gaugePair_movedPair`, `IsMoveField.gauge`: the covariance of the moves under the transformations with values in `G`.
@@ -164,7 +164,9 @@ theorem IsMoveField.gauge {hG : G.LieInput} {Q : PairSetting hG S} {n : ℕ} {X 
   have e2 : holder0On S X n (U.gauge u) Q.βd (AdF0 u ψ') = holder0On S X n U Q.βd ψ' :=
     holderNormOn_gauge_unitary S.L n U u hun Q.βd (fun _ : Unit => ψ') _
   exact ⟨fun μ x => G.Ad_mem_lieC_of_mem (hu x) (hA.form_mem μ x), fun x => G.Ad_mem_lieC_of_mem (hu x) (hA.fun_mem x),
-    hA.form.gauge hn (by omega) hu hV, by rw [e1]; exact hA.fun_sup, by rw [holder0On_congr_config _ (by omega) hV, e2]; exact hA.fun_holder⟩
+    hA.form.gauge hn (by omega) hu hV, by rw [e1]; exact hA.fun_sup,
+                                            by rw [holder0On_congr_config _ (by omega) hV,
+                                                 e2]; exact hA.fun_holder⟩
 
 /-! ### Cauchy's estimate -/
 

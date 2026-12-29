@@ -373,8 +373,8 @@ theorem integrable_stepTermIntegrand (hint : Integrable t.integrand t.measure)
     refine mul_le_mul' ?_ ?_
     · rw [Real.eNorm_eq_ofReal_abs]
       exact ENNReal.ofReal_le_ofReal (hb _)
-    · rw [fibreReducedIntegrand_glue, smul_comm, NNReal.smul_def, enorm_smul,
-        Real.enorm_eq_ofReal (NNReal.coe_nonneg _), ENNReal.ofReal_coe_nnreal]
+    · rw [fibreReducedIntegrand_glue, smul_comm, NNReal.smul_def, eNorm_smul,
+        Real.eNorm_eq_ofReal (NNReal.coe_nonneg _), ENNReal.ofReal_coe_nnreal]
       refine mul_le_mul' le_rfl (le_trans (le_of_eq ?_)
         (enorm_testFunction_smul_reducedIntegrand_le (c := c) _))
       rw [CoreTerm.testFunction, toBlock_fibrePoint]

@@ -105,7 +105,8 @@ theorem isRegularData_cubeData (hr : G.IsLogRadius r) {j : ℕ} (hj : j ≤ C.k)
   simp only [DomainSeq.plaqCornerSites, Finset.insert_subset_iff, Finset.singleton_subset_iff] at hpW
   obtain ⟨c1, c2, c3, c4⟩ := hpW
   have hcell : ∀ {z : Site (C.cellNum i)}, (C.cells i hi).centre z ∈ W → (C.cells j hj).centre ((C.cellsOn hij hj).cubeOf z) ∈ W := fun {z} hz => by
-    rw [C.cubeOf_cellsOn_eq_parent hij hj z, ← cubeOf_centre_eq_parent (g := C.cells i hi) (G := C.cells j hj) (Scales.grid_side_dvd _ _ hij) z]
+    rw [C.cubeOf_cellsOn_eq_parent hij hj z, ← cubeOf_centre_eq_parent (g := C.cells i hi) (G :=
+        C.cells j hj) (Scales.grid_side_dvd _ _ hij) z]
     exact (hW.mem_iff_centre _).1 hz
   refine plaqDev_gridExt_le (C.cellsOn hij hj) V ha hμν fun e1 e2 e3 => hV (_, μ, ν) hμν ?_
   simp only [DomainSeq.plaqCornerSites, Finset.insert_subset_iff, Finset.singleton_subset_iff]

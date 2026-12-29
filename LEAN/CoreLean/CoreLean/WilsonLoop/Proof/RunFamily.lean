@@ -78,7 +78,8 @@ variable {N : ℕ}
 /-- **The constants of densities with the bounds and the radii of the families of terms of `T`** at
 the reference couplings `ĝ_j` ([WL] `app:constants`, stage 4; Core `thm:collected-step`,
 `def:other-terms`): `E₀`, `ᾱ₀`, `ᾱ₁`, `B₀`, `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}` and `ϱ_j = ĝ_j^{κ₀}`. -/
-@[simps E₀ ᾱ₀ ᾱ₁ B₀ Ec ϱ r minimiser eMc κs ε ϑ 𝔱 κ α₀ α₁ fR rotationRadius boundaryFieldRadius collection op
+@[simps E₀ ᾱ₀ ᾱ₁ B₀ Ec ϱ r minimiser eMc κs ε ϑ 𝔱 κ α₀ α₁ fR rotationRadius
+    boundaryFieldRadius collection op
   boxSmallness]
 def DensityConstants.withTermBounds {C : CubeSystem} {G : GaugeGroup N} [NeZero N]
     [CompactSpace G.carrier] (c : DensityConstants C G) (T : TermConstants) (ĝ : ℕ → ℝ) :

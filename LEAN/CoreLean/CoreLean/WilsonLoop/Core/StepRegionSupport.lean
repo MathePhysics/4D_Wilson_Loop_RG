@@ -242,7 +242,8 @@ namespace CoreTerm
 variable {n : ℕ} {t : CoreTerm C G n} {c : DensityConstants C G} {D : DensityCouplings N C} {S : DensitySpaces N C} {O : OldTestsConstants}
 
 /-- **The data of a term of the order `0` are regular where the tests of the step pass** (Core, `thm:step-identity`, `lem:old-tests`(i)), on supports which lie in `Ω_1^∼`. -/
-theorem dataRegularAtStep_zero (hS : c.historyTests.MinimiserSetting c.minimiser c.hr c.hG c.eMc) (hO : c.minimiser.IsOldTestsConstants c.hr c.hG c.eMc O)
+theorem dataRegularAtStep_zero (hS : c.historyTests.MinimiserSetting c.minimiser c.hr c.hG c.eMc)
+    (hO : c.minimiser.IsOldTestsConstants c.hr c.hG c.eMc O)
     (h𝔱 : c.historyTests.UsesAxialOrMeanTransports) {hk : n < C.k} (h0 : n = 0)
     (hnum : c.historyTests.OldTestsNumbers O n) {W : t.label.newRegions hk → Finset (Site C.size)} (hW : ∀ Ω, W Ω ⊆ (C.r (n + 1) hk).unionSites (enlarge (Ω : Finset _))) {ε₁ : ℝ}
     (hε : 2 * (c.historyTests.ε n).toReal ≤ ε₁) : t.DataRegularAtStep c W ε₁ := by
@@ -254,28 +255,39 @@ theorem dataRegularAtStep_zero (hS : c.historyTests.MinimiserSetting c.minimiser
     have h1 : y ∈ t.label.Ω j := hyΩ
     rw [t.label.Ω_of_lt j (Nat.pos_of_ne_zero hj0)] at h1
     exact notMem_empty _ h1
-  exact (hT.plaqDev_le (hS.holds hO h𝔱) hnum c.M₁_le c.minimiser.a₀v_pos.le c.minimiser.a₀v_le_regAvgSmallConst (ne_of_lt hp0) hy (hW σ.region (hpW hy))).trans hε
+  exact (hT.plaqDev_le (hS.holds hO h𝔱) hnum c.M₁_le c.minimiser.a₀v_pos.le
+      c.minimiser.a₀v_le_regAvgSmallConst (ne_of_lt hp0) hy (hW σ.region (hpW hy))).trans hε
 
 /-- **The bare field of a term is regular near the first region of small fields.** -/
 theorem bareRegular (ht : t.IsDensityTerm c D S) (hS : c.historyTests.MinimiserSetting c.minimiser c.hr c.hG c.eMc) (hO : c.minimiser.IsOldTestsConstants c.hr c.hG c.eMc O)
-    (h𝔱 : c.historyTests.UsesAxialOrMeanTransports) (hnum : c.historyTests.OldTestsNumbers O 0) {ε : ℝ} (hε : 2 * (c.historyTests.ε 0).toReal ≤ ε) : t.BareRegular c ε := by
+    (h𝔱 : c.historyTests.UsesAxialOrMeanTransports) (hnum : c.historyTests.OldTestsNumbers O 0)
+        {ε : ℝ} (hε : 2 * (c.historyTests.ε 0).toReal ≤ ε) : t.BareRegular c ε := by
   intro x hx _
-  exact plaqDev_background_le_of_corners fun p hp h1 h2 => (Label.Formation.HasHistory.plaqDev_zero_le (hS.holds hO h𝔱) hnum c.M₁_le c.minimiser.a₀v_pos.le c.minimiser.a₀v_le_regAvgSmallConst
+  exact plaqDev_background_le_of_corners fun p hp h1 h2 =>
+      (Label.Formation.HasHistory.plaqDev_zero_le (hS.holds hO h𝔱) hnum c.M₁_le
+      c.minimiser.a₀v_pos.le c.minimiser.a₀v_le_regAvgSmallConst
     t.formation (ht.hasHistories x hx) hp h1 h2).trans hε
 
 /-- **The exponent of a term is invariant under the gauge transformations of the step** (Core, `lem:step-term`), in the setting of `thm:minimiser`: the background is the axial minimiser of the
-data, and the boundary fields are defined at it. The weight of the term is `1` (`CoreTerm.weight`; a debt of the merge of the two
-mechanisms of densities). -/
+data, and the boundary fields are defined at it. The weight of the term is `1` (`CoreTerm.weight`; a
+debt of the merge of the two mechanisms of densities). -/
 theorem isStepGaugeInvariant_of_setting (ht : t.IsDensityTerm c D S) (hE : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → (D.E j hj).IsRegular G (S.regularPairs c j hj) c.E₀ c.κ)
     (hEc : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → (D.Ec j hj).IsRegularAlong G (S.derivedOver j hj) (c.Ec j) c.κ) {f : t.ComponentForm} (hf : f.StateLocal)
-    (hax : t.HasAxialBackground c c.historyTests.𝔱) (hw1 : t.weight = 1) (hS : c.historyTests.MinimiserSetting c.minimiser c.hr c.hG c.eMc) (hO : c.minimiser.IsOldTestsConstants c.hr c.hG c.eMc O)
-    (h𝔱 : c.historyTests.UsesAxialOrMeanTransports) (hnum : c.historyTests.OldTestsNumbers O 0) {ε ε₀ : ℝ} (hK : c.minimiser.IsBoundaryDefinedConst c.eMc ε₀) (hε : 0 ≤ ε) (hε₀ : ε ≤ ε₀) (hε₁ : ε ≤ c.a₁v)
-    (hbare : 2 * (c.historyTests.ε 0).toReal ≤ ε) (hreg : 1 ≤ n → t.DataRegular c ε) (hk : n < C.k) : f.IsStepGaugeInvariant c hk := by
+    (hax : t.HasAxialBackground c c.historyTests.𝔱) (hw1 : t.weight = 1)
+        (hS : c.historyTests.MinimiserSetting c.minimiser c.hr c.hG c.eMc)
+        (hO : c.minimiser.IsOldTestsConstants c.hr c.hG c.eMc O)
+    (h𝔱 : c.historyTests.UsesAxialOrMeanTransports) (hnum : c.historyTests.OldTestsNumbers O 0)
+        {ε ε₀ : ℝ} (hK : c.minimiser.IsBoundaryDefinedConst c.eMc ε₀) (hε : 0 ≤ ε)
+        (hε₀ : ε ≤ ε₀) (hε₁ : ε ≤ c.a₁v)
+    (hbare : 2 * (c.historyTests.ε 0).toReal ≤ ε) (hreg : 1 ≤ n → t.DataRegular c ε)
+        (hk : n < C.k) : f.IsStepGaugeInvariant c hk := by
   have heM : c.minimiser.eM₁ ≤ C.eM := (c.minimiser.eM₁_le_of_mul_le hS.R₂_mul_M₁_le).trans ((Nat.le_add_right _ 2).trans c.eMc_add_two_le)
   have hRM : c.minimiser.R₂ * C.L ^ c.minimiser.eM₁ ≤ C.M := hS.R₂_mul_M₁_le.trans (Nat.pow_le_pow_right C.L_pos ((Nat.le_add_right _ 2).trans c.eMc_add_two_le))
   have hyp := hS.minimiserHyp hS.eMc_le_eM t.label.toDomainSeq (t.label.supportPlusSupport hS.eM₁_le heM hRM)
-  exact ht.isStepGaugeInvariant hE hEc hf hax hw1 hyp.containsLayerBlocks hyp.minimalOrbit (fun hn x hx hχ => (hreg hn x hx hχ).mono hε₁)
-    (hK.backgroundField _ rfl t c rfl rfl rfl rfl rfl hax hyp.containsLayerBlocks hyp.minimalOrbit hε hε₀ hreg fun _ => bareRegular ht hS hO h𝔱 hnum hbare) hk
+  exact ht.isStepGaugeInvariant hE hEc hf hax hw1 hyp.containsLayerBlocks hyp.minimalOrbit
+      (fun hn x hx hχ => (hreg hn x hx hχ).mono hε₁)
+    (hK.backgroundField _ rfl t c rfl rfl rfl rfl rfl hax hyp.containsLayerBlocks hyp.minimalOrbit
+        hε hε₀ hreg fun _ => bareRegular ht hS hO h𝔱 hnum hbare) hk
 
 end CoreTerm
 

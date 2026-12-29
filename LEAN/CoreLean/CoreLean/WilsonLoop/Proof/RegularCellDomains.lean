@@ -126,9 +126,11 @@ theorem localCellSum_of_lt (hb : ℓ.cellLayer hj b < j + 2) :
 The action sees the same plaquettes in the restriction (Core `eq:cell-smooth`). -/
 theorem localCellSum_eq_nearCellSum (hb : j + 2 ≤ ℓ.cellLayer hj b)
     (u : Site C.size → G.carrier)
-    (he : ∀ X ∈ Cubes.domains (C.pi j hj).num, ∀ hX : (C.pi j hj).unionSites X ⊆ ℓ.lowerCellCube hj b,
+    (he : ∀ X ∈ Cubes.domains (C.pi j hj).num, ∀ hX :
+        (C.pi j hj).unionSites X ⊆ ℓ.lowerCellCube hj b,
       ∀ z ∈ (C.cells j hj).pointsIn ((C.pi j hj).unionSites X),
-        E X (((PairOn.ofCurrent a hG (ℓ.lowerCellCube hj b) U).gauge fun x ↦ u x).interiorPart.restrict
+        E X (((PairOn.ofCurrent a hG (ℓ.lowerCellCube hj b) U).gauge fun x ↦
+            u x).interiorPart.restrict
           hX) z = E X (PairOn.ofCurrent a hG _ U) z) :
     E.localCellSum a hG β ℓ b U = E.nearCellSum β b (ℓ.cellReach hj b)
       (PairOn.ofCurrent a hG (ℓ.lowerCellCube hj b) U) u := by

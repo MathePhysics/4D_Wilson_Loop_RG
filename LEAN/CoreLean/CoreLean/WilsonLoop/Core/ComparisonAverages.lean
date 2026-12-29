@@ -244,7 +244,8 @@ theorem exists_comparison_averages [NeZero N] (R : SeqDom) {G : GaugeGroup N} (h
   have hh : 1 ≤ hS R := by
     change 1 ≤ (R.L - 1) / 2
     have := R.three_le_L; omega
-  obtain ⟨m₁, R₁, R₂, aV0, εMax, ε', B₃, r, δ, B₆, ϱ, Ctm, hm₁, hm₂, hR₁, hR₂, haV0, -, hεMax, -, hB₃, hr, hδ,
+  obtain ⟨m₁, R₁, R₂, aV0, εMax, ε', B₃, r, δ, B₆, ϱ, Ctm, hm₁, hm₂, hR₁, hR₂, haV0, -,
+      hεMax, -, hB₃, hr, hδ,
     hB₆, -, hCmp⟩ := retained_minimiser_comparison_and_two_moves R hG hGc hconn mMin le_rfl one_pos
   obtain ⟨cA, CA, hcA, hCA, hAvg⟩ := exists_averaged_gauged_move hG hGc (hS R) hh
   obtain ⟨cX, hcX, hAx⟩ := retained_support_axial_chart G hG hGc (hS R) hh
@@ -266,7 +267,8 @@ theorem exists_comparison_averages [NeZero N] (R : SeqDom) {G : GaugeGroup N} (h
   intro S T hTL hL hk hT hM hRT hLarge hϱ W₁ W₀ hW hW₁ hRM₁ hGrid U hReg hCrit e W U' V₀ hNest hSub ε hε hεMax' hData B hBlie hBr
     X hXdata hXreg hXcrit hXax n p₁ p₂ μ y hn₁ hn₂ hQW hy hy' d hd hdist
   have hhT : hS T = hS R := by unfold hS; rw [hTL]
-  obtain ⟨Ω, Z, U₀, hΩ, D, F₀, -, -, hC, -, -, hOrb⟩ := hCmp S T hTL hL hk hT hM hRT hLarge hϱ W₁ W₀ hW hW₁ hRM₁ hGrid U
+  obtain ⟨Ω, Z, U₀, hΩ, D, F₀, -, -, hC, -, -, hOrb⟩ := hCmp S T hTL hL hk hT hM hRT hLarge hϱ W₁ W₀
+      hW hW₁ hRM₁ hGrid U
     (retained_supported_regularField_mono hG S W₁ U (min_le_left _ _) hReg) hCrit hNest hSub ε hε (hεMax'.trans (min_le_left _ _)) hData
   replace hOrb := (hOrb B (hBr.trans (min_le_left _ _)) hBlie).2.1
   obtain ⟨-, hU'reg, hU₀, hMove⟩ := hC

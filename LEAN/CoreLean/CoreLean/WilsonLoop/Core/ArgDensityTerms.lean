@@ -93,7 +93,8 @@ variable {j : ℕ} {hG : G.LieInput} {rM : ℝ} {F : WalkNums} {hj : n < D.toSeq
 the relic terms have the variation `W_m`. -/
 theorem IsDensityTerm.isArgPotential (h : t.IsDensityTerm c Dc Sp) (hc : t.HasCountableBoundaryTerms) (hr : RangedArgs hG O Y D₀ Rb An fl 𝒟 a R s s' g Bb Yt Ys βd t₀ n' γ₀ Y')
     {h₀ : ℕ} {c₀ C₀ αm r : ℝ} (K : MoveConst G h₀ c₀ C₀) (hSq : MoveSeq h₀ (oldSeq D.toSeqDom n)) (hlog : G.IsLogRadius r) (hc₀ : c₀ ≤ 1 / 2) (hcr : 2 * c₀ ≤ r)
-    (hle : G.carrier ≤ G.complexified) (hκ : 0 < κp) (hmM : 3 ≤ mw) (hR : IsRowsMap O g s') (hβ : F.β ≤ 1) (hLω : (C.L : ℝ) ^ 3 * layerOmega D.toSeqDom F ≤ 1)
+    (hle : G.carrier ≤ G.complexified) (hκ : 0 < κp) (hmM : 3 ≤ mw) (hR : IsRowsMap O g s')
+        (hβ : F.β ≤ 1) (hLω : (C.L : ℝ) ^ 3 * layerOmega D.toSeqDom F ≤ 1)
     (hn' : 0 ≤ n') (hn1 : 6 * (C.L : ℝ) ^ 3 * n' ≤ 1)
     -- the geometry of the terms
     {hL : 15 ≤ C.L} {hRn : 11 ≤ C.R (n + 1)} {hΩ : DistGE (8 * (C.M * C.R (n + 1) * C.L ^ (n + 1))) (D.Ω (n + 1)) (t.label.Z n)}
@@ -113,7 +114,8 @@ theorem IsDensityTerm.isArgPotential (h : t.IsDensityTerm c Dc Sp) (hc : t.HasCo
     (hκ₂ : 5 * (kappaC + 7) ≤ c.κ) (hκp : 2 ^ 10 * c.κ ≤ κp) (hη0 : 0 < η) (hη : 2 * η ≤ ts) (hη₀ : 2 * (C.L : ℝ) ^ 3 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb ≤ η)
     (hcζ : 0 ≤ cζ) (hζ : ∀ (k : Fin 4 → Fin (StepCubes.stepQ D.toSeqDom n)) X, ZetaBounds D.toSeqDom X n cζ (StepCubes.stepZeta D.toSeqDom n k)) {b : ℝ}
     (hb : 2 ^ 27 * (1 + 3 * cζ) * (η / ts) * (nearFactor D.toSeqDom n F (4 * Label.reach C n) * ∑ i : Fin (n + 1), (C.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-      ((C.L : ℝ) ^ 3 * layerOmega D.toSeqDom F) ^ (n - (i : ℕ) - 1) * (c.B₀ * (2 * PolymerGrid.D7) + (Wr i + (C.L : ℝ) ^ 4 * Wr ((i : ℕ) - 1))) + PolymerGrid.D7 * c.B₀) *
+      ((C.L : ℝ) ^ 3 * layerOmega D.toSeqDom F) ^ (n - (i : ℕ) - 1) * (c.B₀ * (2 * PolymerGrid.D7) +
+          (Wr i + (C.L : ℝ) ^ 4 * Wr ((i : ℕ) - 1))) + PolymerGrid.D7 * c.B₀) *
         Real.exp (-(4 / 5 * c.κ * linearSize D.toSeqDom n (gset D.toSeqDom n Y'))) ≤ b) :
     IsArgPotential hG Y D₀ Rb An fl 𝒟 R s (fun x B => boundaryPot O (RepArgs.quad (T := WalkFamilies.walkSeq D.toSeqDom n mw hmw' hC) x) g (B + a x) (TermAction.bdSet t.label D hj.le)
       (fun i => (h.bdTerm hj hL hRn hΩ i).withΦ ((t.oldTerm c D hj.le (lam i) Ωb i).fn hG (hjo i) fl p (h.bdTerm hj hL hRn hΩ i).dom x)

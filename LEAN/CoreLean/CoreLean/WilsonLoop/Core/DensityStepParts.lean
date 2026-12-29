@@ -86,7 +86,8 @@ theorem exists_rangedPotentials {hG : G.LieInput} {rM : ℝ} {F : WalkNums} {hj 
     (hL33 : 33 ≤ C.L) (hM8 : 8 ≤ C.M) (hRj : ∀ i ≤ n + 1, 24 ≤ C.R i) (hRR : ∀ m, m + 2 ≤ n → C.eR m ≤ C.eR (m + 2) + 1)
     {h₀ : ℕ} {c₀ C₀ αm r : ℝ} (K : MoveConst G h₀ c₀ C₀) (hSq : MoveSeq h₀ (oldSeq S.seqDom n)) (hlog : G.IsLogRadius r) (hc₀ : c₀ ≤ 1 / 2) (hcr : 2 * c₀ ≤ r)
     (hle : G.carrier ≤ G.complexified) (hκ0 : 0 < κp) (hmM : 3 ≤ mw) (hR : IsRowsMap O g s') (hβ1 : F.β ≤ 1)
-    (hLω : (C.L : ℝ) ^ 4 * layerOmega S.seqDom F ≤ 1 / 2) (ht₀ : 0 ≤ t₀) (hn' : 0 ≤ n') (hn1 : 6 * (C.L : ℝ) ^ 3 * n' ≤ 1) (hs : Real.sqrt N * (t₀ + 10 * n') ≤ 1 / 512)
+    (hLω : (C.L : ℝ) ^ 4 * layerOmega S.seqDom F ≤ 1 / 2) (ht₀ : 0 ≤ t₀) (hn' : 0 ≤ n') (hn1 : 6 *
+        (C.L : ℝ) ^ 3 * n' ≤ 1) (hs : Real.sqrt N * (t₀ + 10 * n') ≤ 1 / 512)
     (hϱ : ∀ i : Fin (n + 1), 0 ≤ c.ϱ i) (hB₀ : 0 ≤ c.B₀) {Kb : ℕ → ℝ} (hW0 : ∀ m, 0 ≤ Kb m) {βw : ℝ} (hβw : 0 ≤ βw)
     (hg : ∀ j < n, |(Dc.coupling j ^ 2)⁻¹ - (Dc.coupling (j + 1) ^ 2)⁻¹| ≤ βw) (hκc : κ ≤ c.κ) (hκ₂ : 5 * (kappaC + 7) ≤ c.κ) (hκp : 2 ^ 10 * c.κ ≤ κp)
     {ts η cζ : ℝ} (hη0 : 0 < η) (hη : 2 * η ≤ ts) (hη₀ : 2 * (C.L : ℝ) ^ 3 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb ≤ η)
@@ -94,11 +95,13 @@ theorem exists_rangedPotentials {hG : G.LieInput} {rM : ℝ} {F : WalkNums} {hj 
     (hcζ : 0 ≤ cζ) (hζ : ∀ (k : Fin 4 → Fin (StepCubes.stepQ S.seqDom n)) X, ZetaBounds S.seqDom X n cζ (StepCubes.stepZeta S.seqDom n k))
     {ε₃ ε₄ ε₅ : ℝ}
     (hε₃ : 2 ^ 39 * PolymerGrid.D7 * (1 + 3 * cζ) * (η / ts) * (∑ j ∈ (t.action.rIdx t.label (t.label.step σ S.hLR).toDomainSeq (Nat.le_of_succ_le hj)).image Sigma.fst,
-      (C.L : ℝ) ^ (4 * (n - (j : ℕ))) * ((C.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^ (n - CoreTerm.rLayer c n j - 1) * c.ϱ j) ≤ ε₃)
+      (C.L : ℝ) ^ (4 * (n - (j : ℕ))) * ((C.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^
+          (n - CoreTerm.rLayer c n j - 1) * c.ϱ j) ≤ ε₃)
     (hε₄ : 2 ^ 50 * PolymerGrid.D7 * ((C.L : ℝ) ^ C.eM) ^ 4 * (C.L : ℝ) ^ 8 * βw * weightRho S.seqDom cζ (FieldNums.η₀ hmw' hC F κp C₁₉ Bb) *
       (Real.sqrt N * (t₀ + 10 * n') + 10 * weightRho S.seqDom cζ (FieldNums.η₀ hmw' hC F κp C₁₉ Bb)) ≤ ε₄)
     (hε₅ : 2 ^ 27 * (1 + 3 * cζ) * (η / ts) * (nearFactor S.seqDom n F (4 * Label.reach C n) * ∑ i : Fin (n + 1), (C.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-      ((C.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^ (n - (i : ℕ) - 1) * (c.B₀ * (2 * PolymerGrid.D7) + (Kb i + (C.L : ℝ) ^ 4 * Kb ((i : ℕ) - 1))) + PolymerGrid.D7 * c.B₀) ≤ ε₅)
+      ((C.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^ (n - (i : ℕ) - 1) * (c.B₀ * (2 * PolymerGrid.D7) +
+          (Kb i + (C.L : ℝ) ^ 4 * Kb ((i : ℕ) - 1))) + PolymerGrid.D7 * c.B₀) ≤ ε₅)
     (h0ε : 0 ≤ ε₃ + ε₄ + ε₅)
     (h𝒟 : 𝒟 ⊆ S.oldTermsDomain (hj := hj) hG h hL hRn hΩ lam Ωb X c₀ αm F.β ts (nearFactor S.seqDom n F (4 * Label.reach C n)) Kb 𝒜r fl p) :
     ∃ b₃ b₄ b₅ : ℝ,
@@ -188,7 +191,8 @@ theorem stepParts (OD : OldTermData S.seqDom n) (hNt : IsLeast {m : ℕ | ((C.L 
     (hL33 : 33 ≤ C.L) (hM8 : 8 ≤ C.M) (hRj : ∀ i ≤ n + 1, 24 ≤ C.R i) (hRR : ∀ m, m + 2 ≤ n → C.eR m ≤ C.eR (m + 2) + 1)
     {h₀ : ℕ} {c₀ C₀ αm r : ℝ} (K : MoveConst G h₀ c₀ C₀) (hSq : MoveSeq h₀ (oldSeq S.seqDom n)) (hlog : G.IsLogRadius r) (hc₀ : c₀ ≤ 1 / 2) (hcr : 2 * c₀ ≤ r)
     (hle : G.carrier ≤ G.complexified) (hκ0 : 0 < κp) (hmM : 3 ≤ mw) (hR : IsRowsMap O 𝒞.g (t₁ + (1 + θ) * (φ₂ + 5 * (𝒞.g⁻¹ * δ (Fin.last n))))) (hβ1 : F.β ≤ 1)
-    (hLω : (C.L : ℝ) ^ 4 * layerOmega S.seqDom F ≤ 1 / 2) (ht₀ : 0 ≤ t₀) (hn' : 0 ≤ n') (hn1 : 6 * (C.L : ℝ) ^ 3 * n' ≤ 1) (hs : Real.sqrt N * (t₀ + 10 * n') ≤ 1 / 512)
+    (hLω : (C.L : ℝ) ^ 4 * layerOmega S.seqDom F ≤ 1 / 2) (ht₀ : 0 ≤ t₀) (hn' : 0 ≤ n') (hn1 : 6 *
+        (C.L : ℝ) ^ 3 * n' ≤ 1) (hs : Real.sqrt N * (t₀ + 10 * n') ≤ 1 / 512)
     (hϱ : ∀ i : Fin (n + 1), 0 ≤ c.ϱ i) (hB₀ : 0 ≤ c.B₀) {Kb : ℕ → ℝ} (hW0 : ∀ m, 0 ≤ Kb m) {βw : ℝ} (hβw : 0 ≤ βw)
     (hg : ∀ j < n, |(Dc.coupling j ^ 2)⁻¹ - (Dc.coupling (j + 1) ^ 2)⁻¹| ≤ βw) (hκc : κ ≤ c.κ) (hκ₂ : 5 * (kappaC + 7) ≤ c.κ) (hκp : 2 ^ 10 * c.κ ≤ κp)
     {ts η cζ : ℝ} (hη0 : 0 < η) (hη : 2 * η ≤ ts) (hη₀ : 2 * (C.L : ℝ) ^ 3 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb ≤ η)
@@ -196,11 +200,13 @@ theorem stepParts (OD : OldTermData S.seqDom n) (hNt : IsLeast {m : ℕ | ((C.L 
     (hcζ : 0 ≤ cζ) (hζ : ∀ (k : Fin 4 → Fin (StepCubes.stepQ S.seqDom n)) X, ZetaBounds S.seqDom X n cζ (StepCubes.stepZeta S.seqDom n k))
     {ε₃ ε₄ ε₅ : ℝ}
     (hε₃ : 2 ^ 39 * PolymerGrid.D7 * (1 + 3 * cζ) * (η / ts) * (∑ j ∈ (t.action.rIdx t.label (t.label.step σ S.hLR).toDomainSeq (Nat.le_of_succ_le hj)).image Sigma.fst,
-      (C.L : ℝ) ^ (4 * (n - (j : ℕ))) * ((C.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^ (n - CoreTerm.rLayer c n j - 1) * c.ϱ j) ≤ ε₃)
+      (C.L : ℝ) ^ (4 * (n - (j : ℕ))) * ((C.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^
+          (n - CoreTerm.rLayer c n j - 1) * c.ϱ j) ≤ ε₃)
     (hε₄ : 2 ^ 50 * PolymerGrid.D7 * ((C.L : ℝ) ^ C.eM) ^ 4 * (C.L : ℝ) ^ 8 * βw * weightRho S.seqDom cζ (FieldNums.η₀ hmw' hC F κp C₁₉ Bb) *
       (Real.sqrt N * (t₀ + 10 * n') + 10 * weightRho S.seqDom cζ (FieldNums.η₀ hmw' hC F κp C₁₉ Bb)) ≤ ε₄)
     (hε₅ : 2 ^ 27 * (1 + 3 * cζ) * (η / ts) * (nearFactor S.seqDom n F (4 * Label.reach C n) * ∑ i : Fin (n + 1), (C.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-      ((C.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^ (n - (i : ℕ) - 1) * (c.B₀ * (2 * PolymerGrid.D7) + (Kb i + (C.L : ℝ) ^ 4 * Kb ((i : ℕ) - 1))) + PolymerGrid.D7 * c.B₀) ≤ ε₅)
+      ((C.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^ (n - (i : ℕ) - 1) * (c.B₀ * (2 * PolymerGrid.D7) +
+          (Kb i + (C.L : ℝ) ^ 4 * Kb ((i : ℕ) - 1))) + PolymerGrid.D7 * c.B₀) ≤ ε₅)
     (hε : ε₃ + ε₄ + ε₅ ≤ ε₂) (h0ε : 0 ≤ ε₃ + ε₄ + ε₅) :
     StepParts 𝔫 𝒞 O Λ₀ (fun Y => coarseSet S.seqDom hj Y ⊆ (X : Finset (stepGrid S.seqDom hj).Idx))
       (fun Fl Y x => x.cutOuterFd S.P.hG hmw' hC 𝒞.g ϑ {b | b ∈ S.castBonds S.boundaryBonds} Tc Bw (S₀ S.seqDom n (bStarO S.seqDom n) Y) (Fin.last n) Fl)
@@ -275,7 +281,8 @@ theorem stepParts_free (OD : OldTermData S.seqDom n) (hNt : IsLeast {m : ℕ | (
     (hL33 : 33 ≤ C.L) (hM8 : 8 ≤ C.M) (hRj : ∀ i ≤ n + 1, 24 ≤ C.R i) (hRR : ∀ m, m + 2 ≤ n → C.eR m ≤ C.eR (m + 2) + 1)
     {h₀ : ℕ} {c₀ C₀ αm r : ℝ} (K : MoveConst G h₀ c₀ C₀) (hSq : MoveSeq h₀ (oldSeq S.seqDom n)) (hlog : G.IsLogRadius r) (hc₀ : c₀ ≤ 1 / 2) (hcr : 2 * c₀ ≤ r)
     (hle : G.carrier ≤ G.complexified) (hκ0 : 0 < κp) (hmM : 3 ≤ mw) (hR : IsRowsMap O 𝒞.g (t₁ + Tm)) (hβ1 : F.β ≤ 1)
-    (hLω : (C.L : ℝ) ^ 4 * layerOmega S.seqDom F ≤ 1 / 2) (ht₀ : 0 ≤ t₀) (hn' : 0 ≤ n') (hn1 : 6 * (C.L : ℝ) ^ 3 * n' ≤ 1) (hs : Real.sqrt N * (t₀ + 10 * n') ≤ 1 / 512)
+    (hLω : (C.L : ℝ) ^ 4 * layerOmega S.seqDom F ≤ 1 / 2) (ht₀ : 0 ≤ t₀) (hn' : 0 ≤ n') (hn1 : 6 *
+        (C.L : ℝ) ^ 3 * n' ≤ 1) (hs : Real.sqrt N * (t₀ + 10 * n') ≤ 1 / 512)
     (hϱ : ∀ i : Fin (n + 1), 0 ≤ c.ϱ i) (hB₀ : 0 ≤ c.B₀) {Kb : ℕ → ℝ} (hW0 : ∀ m, 0 ≤ Kb m) {βw : ℝ} (hβw : 0 ≤ βw)
     (hg : ∀ j < n, |(Dc.coupling j ^ 2)⁻¹ - (Dc.coupling (j + 1) ^ 2)⁻¹| ≤ βw) (hκc : κ ≤ c.κ) (hκ₂ : 5 * (kappaC + 7) ≤ c.κ) (hκp : 2 ^ 10 * c.κ ≤ κp)
     {ts η cζ : ℝ} (hη0 : 0 < η) (hη : 2 * η ≤ ts) (hη₀ : 2 * (C.L : ℝ) ^ 3 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb ≤ η)
@@ -283,11 +290,13 @@ theorem stepParts_free (OD : OldTermData S.seqDom n) (hNt : IsLeast {m : ℕ | (
     (hcζ : 0 ≤ cζ) (hζ : ∀ (k : Fin 4 → Fin (StepCubes.stepQ S.seqDom n)) X, ZetaBounds S.seqDom X n cζ (StepCubes.stepZeta S.seqDom n k))
     {ε₃ ε₄ ε₅ : ℝ}
     (hε₃ : 2 ^ 39 * PolymerGrid.D7 * (1 + 3 * cζ) * (η / ts) * (∑ j ∈ (t.action.rIdx t.label (t.label.step σ S.hLR).toDomainSeq (Nat.le_of_succ_le hj)).image Sigma.fst,
-      (C.L : ℝ) ^ (4 * (n - (j : ℕ))) * ((C.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^ (n - CoreTerm.rLayer c n j - 1) * c.ϱ j) ≤ ε₃)
+      (C.L : ℝ) ^ (4 * (n - (j : ℕ))) * ((C.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^
+          (n - CoreTerm.rLayer c n j - 1) * c.ϱ j) ≤ ε₃)
     (hε₄ : 2 ^ 50 * PolymerGrid.D7 * ((C.L : ℝ) ^ C.eM) ^ 4 * (C.L : ℝ) ^ 8 * βw * weightRho S.seqDom cζ (FieldNums.η₀ hmw' hC F κp C₁₉ Bb) *
       (Real.sqrt N * (t₀ + 10 * n') + 10 * weightRho S.seqDom cζ (FieldNums.η₀ hmw' hC F κp C₁₉ Bb)) ≤ ε₄)
     (hε₅ : 2 ^ 27 * (1 + 3 * cζ) * (η / ts) * (nearFactor S.seqDom n F (4 * Label.reach C n) * ∑ i : Fin (n + 1), (C.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-      ((C.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^ (n - (i : ℕ) - 1) * (c.B₀ * (2 * PolymerGrid.D7) + (Kb i + (C.L : ℝ) ^ 4 * Kb ((i : ℕ) - 1))) + PolymerGrid.D7 * c.B₀) ≤ ε₅)
+      ((C.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^ (n - (i : ℕ) - 1) * (c.B₀ * (2 * PolymerGrid.D7) +
+          (Kb i + (C.L : ℝ) ^ 4 * Kb ((i : ℕ) - 1))) + PolymerGrid.D7 * c.B₀) ≤ ε₅)
     (hε : ε₃ + ε₄ + ε₅ ≤ ε₂) (h0ε : 0 ≤ ε₃ + ε₄ + ε₅) :
     StepParts 𝔫 𝒞 O Λ₀ (fun Y => coarseSet S.seqDom hj Y ⊆ (X : Finset (stepGrid S.seqDom hj).Idx))
       (fun _ Y x => x.freeOuterFd hmw' hC Bw (S₀ S.seqDom n (bStarO S.seqDom n) Y) (Fin.last n))

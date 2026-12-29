@@ -70,7 +70,8 @@ variable {j : ℕ} {hG : G.LieInput} {rM : ℝ} {F : WalkNums} {mw : ℕ}
 theorem isArgPotential_couplingWeight (h : t.IsDensityTerm c Dc Sp)
     (hr : RangedArgs hG O (S.termSites k X) (S.termSites k X ∩ S.labelSites) Rb An fl 𝒟 a R s s' g Bb (S.fieldZone k X) (S.formZone k X) βd t₀ n' γ₀ Y')
     (hY : coarseSet S.seqDom hj Y' ⊆ (X : Finset (stepGrid S.seqDom hj).Idx))
-    (hL : 11 ≤ C.L) (hle : G.carrier ≤ G.complexified) (hκ : 0 < κp) (hmM : 3 ≤ mw) (hR : IsRowsMap O g s') (hLω : (C.L : ℝ) ^ 4 * layerOmega S.seqDom F ≤ 1 / 2)
+    (hL : 11 ≤ C.L) (hle : G.carrier ≤ G.complexified) (hκ : 0 < κp) (hmM : 3 ≤ mw)
+        (hR : IsRowsMap O g s') (hLω : (C.L : ℝ) ^ 4 * layerOmega S.seqDom F ≤ 1 / 2)
     (ht₀ : 0 ≤ t₀) (hn' : 0 ≤ n') (hs : Real.sqrt N * (t₀ + 10 * n') ≤ 1 / 512) {βw cζ : ℝ} (hβw : 0 ≤ βw)
     (hg : ∀ j < n, |(Dc.coupling j ^ 2)⁻¹ - (Dc.coupling (j + 1) ^ 2)⁻¹| ≤ βw)
     (hsm : (2 + cζ) * (1 / 5 * (C.L : ℝ) ^ 2 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb) ≤ 1 / 512)
@@ -112,13 +113,15 @@ theorem isArgPotential_couplingWeight (h : t.IsDensityTerm c Dc Sp)
 theorem isArgPotential_rTerms (h : t.IsDensityTerm c Dc Sp)
     (hr : RangedArgs hG O (S.termSites k X) (S.termSites k X ∩ S.labelSites) Rb An fl 𝒟 a R s s' g Bb (S.fieldZone k X) (S.formZone k X) βd t₀ n' γ₀ Y')
     (hY : coarseSet S.seqDom hj Y' ⊆ (X : Finset (stepGrid S.seqDom hj).Idx)) (hRj : ∀ i ≤ n, 24 ≤ C.R i)
-    (hle : G.carrier ≤ G.complexified) (hκ : 0 < κp) (hmM : 3 ≤ mw) (hR : IsRowsMap O g s') (hL : 11 ≤ C.L) (hβ : F.β ≤ 1) (hLω : (C.L : ℝ) ^ 3 * layerOmega S.seqDom F ≤ 1)
+    (hle : G.carrier ≤ G.complexified) (hκ : 0 < κp) (hmM : 3 ≤ mw) (hR : IsRowsMap O g s')
+        (hL : 11 ≤ C.L) (hβ : F.β ≤ 1) (hLω : (C.L : ℝ) ^ 3 * layerOmega S.seqDom F ≤ 1)
     (hn' : 0 ≤ n') (hn1 : 6 * (C.L : ℝ) ^ 3 * n' ≤ 1) (hϱ : ∀ i : Fin (n + 1), 0 ≤ c.ϱ i) {ts η cζ : ℝ}
     (hread : ∀ x ∈ 𝒟, ∀ i ∈ S.rIn hj X, x ∈ moveRead hG i.dom n F.β ts ((t.action.rFam (t.label.step σ S.hLR).toDomainSeq (Nat.le_of_succ_le hj) i).pairSet i.2))
     (hκ₂ : 5 * (kappaC + 6) ≤ c.κ) (hκp : 2 ^ 10 * c.κ ≤ κp) (hη0 : 0 < η) (hη : 2 * η ≤ ts) (hη₀ : 2 * (C.L : ℝ) ^ 3 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb ≤ η)
     (hcζ : 0 ≤ cζ) (hζ : ∀ (k : Fin 4 → Fin (StepCubes.stepQ S.seqDom n)) X, ZetaBounds S.seqDom X n cζ (StepCubes.stepZeta S.seqDom n k)) {b : ℝ}
     (hb : 2 ^ 39 * PolymerGrid.D7 * (1 + 3 * cζ) * (η / ts) * (∑ j ∈ (t.action.rIdx t.label (t.label.step σ S.hLR).toDomainSeq (Nat.le_of_succ_le hj)).image Sigma.fst,
-      (C.L : ℝ) ^ (4 * (n - (j : ℕ))) * ((C.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^ (n - CoreTerm.rLayer c n j - 1) * c.ϱ j) *
+      (C.L : ℝ) ^ (4 * (n - (j : ℕ))) * ((C.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^
+          (n - CoreTerm.rLayer c n j - 1) * c.ϱ j) *
         Real.exp (-(4 / 5 * c.κ * linearSize S.seqDom n (gset S.seqDom n Y'))) ≤ b) :
     IsArgPotential hG (S.termSites k X) (S.termSites k X ∩ S.labelSites) Rb An fl 𝒟 R s
       (fun x B => layerPot O (RepArgs.quad (T := WalkFamilies.walkSeq S.seqDom n mw hmw' hC) x) g (B + a x) (t.action.rIdx t.label (t.label.step σ S.hLR).toDomainSeq (Nat.le_of_succ_le hj))
@@ -144,7 +147,8 @@ theorem isArgPotential_oldBoundary {F : WalkNums} {γ B κp c₁₂ C₁₉ a₃
       (S.formZone (C.R (n + 1) / 8 + 1) X) βd t₀ n' γ₀ Y')
     (hY : coarseSet S.seqDom hj Y' ⊆ (X : Finset (stepGrid S.seqDom hj).Idx)) (hL33 : 33 ≤ C.L) (hM8 : 8 ≤ C.M)
     {h₀ : ℕ} {c₀ C₀ αm r : ℝ} (K : MoveConst G h₀ c₀ C₀) (hSq : MoveSeq h₀ (oldSeq S.seqDom n)) (hlog : G.IsLogRadius r) (hc₀ : c₀ ≤ 1 / 2) (hcr : 2 * c₀ ≤ r)
-    (hle : G.carrier ≤ G.complexified) (hκ : 0 < κp) (hmM : 3 ≤ mw) (hR : IsRowsMap O g s') (hβ : F.β ≤ 1) (hLω : (C.L : ℝ) ^ 3 * layerOmega S.seqDom F ≤ 1)
+    (hle : G.carrier ≤ G.complexified) (hκ : 0 < κp) (hmM : 3 ≤ mw) (hR : IsRowsMap O g s')
+        (hβ : F.β ≤ 1) (hLω : (C.L : ℝ) ^ 3 * layerOmega S.seqDom F ≤ 1)
     (hn' : 0 ≤ n') (hn1 : 6 * (C.L : ℝ) ^ 3 * n' ≤ 1)
     {hL : 15 ≤ C.L} {hRn : 11 ≤ C.R (n + 1)} {hΩ : DistGE (8 * (C.M * C.R (n + 1) * C.L ^ (n + 1))) ((t.label.step σ S.hLR).toDomainSeq.Ω (n + 1)) (t.label.Z n)}
     (hR11 : ∀ i ≤ n + 1, 11 ≤ C.R i) (hRR : ∀ m, m + 2 ≤ n → C.eR m ≤ C.eR (m + 2) + 1) (hB₀ : 0 ≤ c.B₀) {Kb : ℕ → ℝ} (hW0 : ∀ m, 0 ≤ Kb m)
@@ -163,7 +167,8 @@ theorem isArgPotential_oldBoundary {F : WalkNums} {γ B κp c₁₂ C₁₉ a₃
     (hκ₂ : 5 * (kappaC + 7) ≤ c.κ) (hκp : 2 ^ 10 * c.κ ≤ κp) (hη0 : 0 < η) (hη : 2 * η ≤ ts) (hη₀ : 2 * (C.L : ℝ) ^ 3 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb ≤ η)
     (hcζ : 0 ≤ cζ) (hζ : ∀ (k : Fin 4 → Fin (StepCubes.stepQ S.seqDom n)) X, ZetaBounds S.seqDom X n cζ (StepCubes.stepZeta S.seqDom n k)) {b : ℝ}
     (hb : 2 ^ 27 * (1 + 3 * cζ) * (η / ts) * (nearFactor S.seqDom n F (4 * Label.reach C n) * ∑ i : Fin (n + 1), (C.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-      ((C.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^ (n - (i : ℕ) - 1) * (c.B₀ * (2 * PolymerGrid.D7) + (Kb i + (C.L : ℝ) ^ 4 * Kb ((i : ℕ) - 1))) + PolymerGrid.D7 * c.B₀) *
+      ((C.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^ (n - (i : ℕ) - 1) * (c.B₀ * (2 * PolymerGrid.D7) +
+          (Kb i + (C.L : ℝ) ^ 4 * Kb ((i : ℕ) - 1))) + PolymerGrid.D7 * c.B₀) *
         Real.exp (-(4 / 5 * c.κ * linearSize S.seqDom n (gset S.seqDom n Y'))) ≤ b) :
     IsArgPotential hG (S.termSites (C.R (n + 1) / 8 + 1) X) (S.termSites (C.R (n + 1) / 8 + 1) X ∩ S.labelSites) Rb An fl 𝒟 R s
       (fun x B => boundaryPot O (RepArgs.quad (T := WalkFamilies.walkSeq S.seqDom n mw hmw' hC) x) g (B + a x) (TermAction.bdSet t.label (t.label.step σ S.hLR).toDomainSeq (Nat.le_of_succ_le hj))

@@ -481,7 +481,9 @@ theorem exists_localisedFieldClose [ConnectedSpace G.carrier] (hr : G.IsLogRadiu
       (Label.outerRegion_step_eq_boundaryHull σ S.hLR).trans_subset hS.boundaryHull_subset
     obtain ⟨h1, h2, ⟨hs1, hs2, hs3, hs4, hs5⟩, h3⟩ := H₂ (S := C.toScales) rfl (ℓ.step σ S.hLR).toDomainSeq S.P.toBoundaryNumbers (congrArg CubeTestParams.r hT) hPe hPt
       (congrArg CubeTestParams.M₁ hT) (congrArg CubeTestParams.a₀v hT) (congrArg CubeTestParams.a₁v hT) S.W hk
-      ((Finset.disjoint_empty_right _).mono_right ((ℓ.step σ S.hLR).Ω_of_lt (n + 2) (by omega)).le) hYu (hYΛ.trans ((ℓ.step σ S.hLR).Λ_subset_Ω n)) (Label.boundaryRegion_step_subset_outerRegion.trans hW)
+      ((Finset.disjoint_empty_right _).mono_right ((ℓ.step σ S.hLR).Ω_of_lt (n + 2)
+          (by omega)).le) hYu (hYΛ.trans ((ℓ.step σ S.hLR).Λ_subset_Ω n))
+          (Label.boundaryRegion_step_subset_outerRegion.trans hW)
       (fun x x' hx hx' hd => Label.mem_step_Ω_iff_of_dinf_le S.P hx hx' hd) hn0 hnc hreg F hF'
     refine ⟨h1, ⟨fun i hi b hb hb1 hb2 => ?_, hs1, hs2, hs3, ⟨_, hs4⟩, hs5⟩, fun b hb => ?_⟩
     · rw [hF']
@@ -572,7 +574,9 @@ theorem exists_localisedFieldClose [ConnectedSpace G.carrier] (hr : G.IsLogRadiu
     have hW : (ℓ.step σ S.hLR).outerRegion n ⊆ S.W.sites :=
       (Label.outerRegion_step_eq_boundaryHull σ S.hLR).trans_subset hS.boundaryHull_subset
     refine (h4 hbΩ').trans ((h2.1 n hk.le b ((ℓ.step σ S.hLR).toDomainSeq.mem_layerBonds.2 ⟨Or.inl ((ℓ.step σ S.hLR).Λ_subset_Ω n (hΛ h5)),
-      fun h => hbΩ' (Scales.mem_bondsMeeting.2 (Or.inl h)), fun h => hbΩ' (Scales.mem_bondsMeeting.2 (Or.inr h))⟩) (hW (Label.boundaryRegion_step_subset_outerRegion h5)) (hW (Label.boundaryRegion_step_subset_outerRegion h6))).trans (by rw [Data.afterStep_self]))
+      fun h => hbΩ' (Scales.mem_bondsMeeting.2 (Or.inl h)), fun h => hbΩ' (Scales.mem_bondsMeeting.2
+          (Or.inr h))⟩) (hW (Label.boundaryRegion_step_subset_outerRegion h5)) (hW
+          (Label.boundaryRegion_step_subset_outerRegion h6))).trans (by rw [Data.afterStep_self]))
   · intro n ℓ hk σ S hS
     exact (key S hS _ rfl).2.1.2
   · intro n ℓ hk σ S hS

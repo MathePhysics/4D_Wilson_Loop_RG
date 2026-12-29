@@ -101,7 +101,8 @@ theorem exists_bondCells_of_isUnion (hij : i ≤ j) (hj : j ≤ S.k) {g : CubeGr
     ∃ b : Fin 4 × Site (S.cellNum j), S.bondCells hj b ⊆ W ∧ (S.cells i (hij.trans hj)).centre x ∈ S.bondCells hj b ∧
       (S.cells i (hij.trans hj)).centre (x + unit _ ν) ∈ S.bondCells hj b := by
   have hc : ∀ w : Site (S.cellNum i), (S.cells j hj).cubeOf ((S.cells i (hij.trans hj)).centre w) = (S.cellsOn hij hj).cubeOf w := fun w =>
-    (CubeGrid.cubeOf_centre_eq_parent (S.cells_side_dvd_cells (hij.trans hj) hj hij) w).trans (S.cubeOf_cellsOn_eq_parent hij hj w).symm
+    (CubeGrid.cubeOf_centre_eq_parent (S.cells_side_dvd_cells (hij.trans hj) hj hij) w).trans
+        (S.cubeOf_cellsOn_eq_parent hij hj w).symm
   have hWj : (S.cells j hj).IsUnion W := hW.of_dvd hg
   set y : Site (S.cellNum j) := (S.cellsOn hij hj).cubeOf x with hy
   have hy' : y - unit (S.cellNum j) 0 + unit (S.cellNum j) 0 = y := sub_add_cancel _ _

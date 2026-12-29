@@ -58,7 +58,8 @@ theorem RegularFamily.IsRegularAlong.isReadRegular {E : RegularFamily N π c} {�
 
 /-- The sum of two families. -/
 theorem RegularFamily.IsReadRegular.add {E E' : RegularFamily N π c} {𝔘 𝔘' : PairSets N π} {E₀ E₀' κ : ℝ} (h : E.IsReadRegular G 𝔘 E₀ κ)
-    (h' : E'.IsReadRegular G 𝔘' E₀' κ) : (E + E').IsReadRegular G (fun X => 𝔘 X ∩ 𝔘' X) (E₀ + E₀') κ where
+    (h' : E'.IsReadRegular G 𝔘' E₀' κ) : (E + E').IsReadRegular G (fun X =>
+        𝔘 X ∩ 𝔘' X) (E₀ + E₀') κ where
   holo X hX z hz φ hφ' hφ hm := (h.holo X hX z hz φ hφ' hφ fun _ hz => ⟨(hm hz).1.1, (hm hz).2⟩).add (h'.holo X hX z hz φ hφ' hφ fun _ hz => ⟨(hm hz).1.2, (hm hz).2⟩)
   reads X hX z hz q hq hr w hw q' hq' he := congrArg₂ (· + ·) (h.reads X hX z hz q hq.1 hr w hw q' hq'.1 he) (h'.reads X hX z hz q hq.2 hr w hw q' hq'.2 he)
   norm_le X hX z hz q hq := (norm_add_le _ _).trans ((add_le_add (h.norm_le X hX z hz q hq.1) (h'.norm_le X hX z hz q hq.2)).trans_eq (add_mul _ _ _).symm)

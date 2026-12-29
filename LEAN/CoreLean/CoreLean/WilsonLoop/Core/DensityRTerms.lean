@@ -90,7 +90,8 @@ theorem rTerm_oldScale_le (hcol : t.action.IsCollection t.label c.collection) (h
     omega
   refine hnc ⟨hle, Finset.not_disjoint_iff.2 ⟨x, ?_, ?_⟩⟩
   · erw [Label.collectSites_eq_contractIter]
-    refine C.unionSites_enlargeIter_subset_contractIter (.inr ⟨le_rfl, hd⟩) _ i.2 (CubeGrid.mem_unionSites.2
+    refine C.unionSites_enlargeIter_subset_contractIter (.inr ⟨le_rfl,
+        hd⟩) _ i.2 (CubeGrid.mem_unionSites.2
       ((TermAction.sameCubes_grid D hn ⟨i.1, Cubes.enlargeIter 3 i.2⟩ x).1 ((i.mem_dom_iff).1 hx)))
   · have h2 : D.toSeqDom.ef (x.cast D.size_eq_N0) ∈ D.toSeqDom.Ω (oldScale D.toSeqDom n mw hmw' hC (x.cast D.size_eq_N0)) := hm
     rw [DomainSeq.ef_cast_eq_emb] at h2

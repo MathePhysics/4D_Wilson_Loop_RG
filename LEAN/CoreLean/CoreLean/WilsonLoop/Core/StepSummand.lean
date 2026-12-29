@@ -48,13 +48,18 @@ section Term
 variable {n : ℕ} {t : CoreTerm C G n} {c : DensityConstants C G} {D D' : DensityCouplings N C} {f : t.ComponentForm} {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
   {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k} {T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk} {Ω : t.label.newRegions hk}
   {R : Finset (C.s (n + 1) hk).Idx} {Λ : Finset (C.r (n + 1) hk).Idx} {hT : T.HasReferenceFamilies} (hΛ : (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).newΛ = Λ)
-  {w : StepWeights (f := f) T (Ω := Ω) (R := R) (Λ := Λ)} {t' : ℝ≥0∞} {Q : Set (t.stepTermField c f T Ω R Λ)} (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ)) (φ : Site C.size → ℝ)
+  {w : StepWeights (f := f) T (Ω := Ω) (R := R) (Λ :=
+      Λ)} {t' : ℝ≥0∞} {Q : Set (t.stepTermField c f T Ω R Λ)} (hm : Measurable
+      (t.stepTermIntegrand c f T hT Ω R t' Λ)) (φ : Site C.size → ℝ)
   (Rn : (hj : n + 1 ≤ C.k) → RTermFamily N (C.pi (n + 1) hj)) (Bn : (hj : n + 1 ≤ C.k) → BoundaryFamily N (C.pi (n + 1) hj) (n + 1) t.Pending) (e a : ℝ)
 
 /-- **The integrand of the new term is integrable**, if the function under the operation of the step is. -/
-theorem CoreTerm.integrable_newTerm (hI : Integrable (t.stepTermIntegrand c f T hT Ω R t' Λ) (t.stepTermMeasure c f T Ω R Λ)) (hQ : ∀ᵐ y ∂t.stepTermMeasure c f T Ω R Λ, y ∈ Q)
-    (hw : ∀ y ∈ Q, w.total hΛ y = 0 → t.stepTermIntegrand c f T hT Ω R t' Λ y = 0) : Integrable (newTerm hΛ hm φ Rn Bn e a w Q).integrand (newTerm hΛ hm φ Rn Bn e a w Q).measure := by
-  have h0 : Integrable (stepNewIntegrand hΛ w hT t' Q) ((t.stepTermMeasure c f T Ω R Λ).withDensity fun y => (w.total hΛ y : ℝ≥0∞)) := by
+theorem CoreTerm.integrable_newTerm (hI : Integrable (t.stepTermIntegrand c f T hT Ω R t' Λ)
+    (t.stepTermMeasure c f T Ω R Λ)) (hQ : ∀ᵐ y ∂t.stepTermMeasure c f T Ω R Λ, y ∈ Q)
+    (hw : ∀ y ∈ Q, w.total hΛ y = 0 → t.stepTermIntegrand c f T hT Ω R t' Λ y = 0) : Integrable
+        (newTerm hΛ hm φ Rn Bn e a w Q).integrand (newTerm hΛ hm φ Rn Bn e a w Q).measure := by
+  have h0 : Integrable (stepNewIntegrand hΛ w hT t' Q) ((t.stepTermMeasure c f T Ω R Λ).withDensity
+      fun y => (w.total hΛ y : ℝ≥0∞)) := by
     refine (integrable_withDensity_iff_integrable_smul (w.measurable_total hΛ)).2 (hI.congr ?_)
     filter_upwards [ae_mem_stepNewHistory_of_ne_zero (hT := hT) (t' := t') hQ, hQ] with y h1 h2
     unfold stepNewIntegrand
@@ -63,7 +68,9 @@ theorem CoreTerm.integrable_newTerm (hI : Integrable (t.stepTermIntegrand c f T 
     · have h3 : ((w.total hΛ y : ℝ≥0) : ℂ) ≠ 0 := fun h => h0 (hw y h2 (NNReal.coe_eq_zero.1 (Complex.ofReal_eq_zero.1 h)))
       rw [Set.indicator_of_mem (h1 h0), NNReal.smul_def, Complex.real_smul]
       exact (mul_div_cancel₀ _ h3).symm
-  let u : CoreTerm C G (n + 1) := stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) (t.action.extend (stepLabel T Ω R Λ) c.collection φ Rn Bn e)
+  let u : CoreTerm C G (n + 1) := stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q)
+      (measurable_stepNewIntegrand hΛ w hm) (t.action.extend
+      (stepLabel T Ω R Λ) c.collection φ Rn Bn e)
     (stepNewHistory hT t' Q) (measurableSet_stepNewHistory hm)
   obtain ⟨B, hB⟩ := u.exists_norm_historyFactor_le a
   have h1 : AEStronglyMeasurable (u.historyFactor a) u.measure := (u.measurable_historyFactor a).aestronglyMeasurable
@@ -77,17 +84,21 @@ namespace StepFrame
 variable {Φ : StepFrame C G} {n : ℕ} {t : CoreTerm C G n} {D D' : DensityCouplings N C} {f : t.ComponentForm} {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
   {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k} {T : Φ.c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk} {Ω : t.label.newRegions hk}
   {R : Finset (C.s (n + 1) hk).Idx} {Λ : Finset (C.r (n + 1) hk).Idx} {hT : T.HasReferenceFamilies} (hΛ : (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).newΛ = Λ)
-  {w : StepWeights (f := f) T (Ω := Ω) (R := R) (Λ := Λ)} {t' : ℝ≥0∞} {Q : Set (t.stepTermField Φ.c f T Ω R Λ)} (hm : Measurable (t.stepTermIntegrand Φ.c f T hT Ω R t' Λ)) (φ : Site C.size → ℝ)
+  {w : StepWeights (f := f) T (Ω := Ω) (R := R) (Λ :=
+      Λ)} {t' : ℝ≥0∞} {Q : Set (t.stepTermField Φ.c f T Ω R Λ)} (hm : Measurable
+      (t.stepTermIntegrand Φ.c f T hT Ω R t' Λ)) (φ : Site C.size → ℝ)
   {Rf Rf' : ∀ j (hj : j ≤ C.k), RTermFamily N (C.pi j hj)} (Bn : (hj : n + 1 ≤ C.k) → BoundaryFamily N (C.pi (n + 1) hj) (n + 1) t.Pending) (e a : ℝ)
 
 /-- **The new term of a step belongs to the class** (Core, the proof of `thm:step-density`), if it is a term of a density and the new families are defined at the pairs of the constructions. -/
 theorem isStepTerm_newTerm {hn₀ : n ≤ Φ.D₀.toSeqDom.k} (ht : Φ.IsStepTerm hn₀ Rf D t) (hf : f.StateLocal) {hk₀ : n + 1 ≤ Φ.D₀.toSeqDom.k} (hR11 : ∀ i ≤ n + 1, 11 ≤ C.R i)
     (hRf : ∀ j (hj : j ≤ C.k), j ≤ n → Rf' j hj = Rf j hj)
-    (hI : Integrable (t.stepTermIntegrand Φ.c f T hT Ω R t' Λ) (t.stepTermMeasure Φ.c f T Ω R Λ)) (hQ : ∀ᵐ y ∂t.stepTermMeasure Φ.c f T Ω R Λ, y ∈ Q)
+    (hI : Integrable (t.stepTermIntegrand Φ.c f T hT Ω R t' Λ) (t.stepTermMeasure Φ.c f T Ω R Λ))
+        (hQ : ∀ᵐ y ∂t.stepTermMeasure Φ.c f T Ω R Λ, y ∈ Q)
     (hw : ∀ y ∈ Q, w.total hΛ y = 0 → t.stepTermIntegrand Φ.c f T hT Ω R t' Λ y = 0)
     (hterm : (newTerm hΛ hm φ (Rf' (n + 1)) Bn e a w Q).IsDensityTerm Φ.c D' Φ.Sp)
     (hlay : (newTerm hΛ hm φ (Rf' (n + 1)) Bn e a w Q).HasRegularLayers Φ.c Φ.δd (Φ.layNew (n + 1))) (hle : ∀ l ≤ n + 1, Φ.layNew (n + 1) l ≤ Φ.lay (n + 1) l)
-    (hfl : ∀ y ∈ stepNewHistory hT t' Q, t.stepFluct Φ.c f T Ω R Λ y ∈ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).fluctClass G Φ.s Φ.K₁ Φ.K₂)
+    (hfl : ∀ y ∈ stepNewHistory hT t' Q, t.stepFluct Φ.c f T Ω R Λ y ∈ (t.formation.step hk
+        (.ofCascade Ω R Λ) T.hLR).fluctClass G Φ.s Φ.K₁ Φ.K₂)
     (hRdef : ∃ r, ((Rf' (n + 1) hk).castGrid Φ.D₀.size_eq_N0 (stepGrid Φ.D₀.toSeqDom hk₀) rfl).IsDefinedOnJoined (hj := hk₀) r Φ.Q₀ Φ.ρ Φ.roots)
     (hBdef : ∀ X ∈ (stepLabel T Ω R Λ).boundaryDomains (Fin.last n), ∃ lam : ℝ, (lam = 7 / 8 ∨ lam = 1) ∧
       (t.newFamilyData (.ofCascade Ω R Λ) T.hLR (Bn hk) X).IsDefined Φ.D₀ Φ.c Φ.Q₀ Φ.ρ Φ.roots Φ.Da Φ.θmv Φ.τr (Φ.fluct (t.formation.step hk (.ofCascade Ω R Λ) T.hLR)) (stepLabel T Ω R Λ).Ω (n + 1) lam) :
@@ -141,19 +152,24 @@ theorem isStepTerm_newTerm {hn₀ : n ≤ Φ.D₀.toSeqDom.k} (ht : Φ.IsStepTer
 /-- **The functional of a region is that of a new term of the class** (Core, `lem:step-term`). -/
 theorem isNewSummand_newTerm {hn₀ : n ≤ Φ.D₀.toSeqDom.k} (ht : Φ.IsStepTerm hn₀ Rf D t) (hf : f.StateLocal) {hk₀ : n + 1 ≤ Φ.D₀.toSeqDom.k} (hR11 : ∀ i ≤ n + 1, 11 ≤ C.R i)
     (hRf : ∀ j (hj : j ≤ C.k), j ≤ n → Rf' j hj = Rf j hj)
-    (hI : Integrable (t.stepTermIntegrand Φ.c f T hT Ω R t' Λ) (t.stepTermMeasure Φ.c f T Ω R Λ)) (hQ : ∀ᵐ y ∂t.stepTermMeasure Φ.c f T Ω R Λ, y ∈ Q)
+    (hI : Integrable (t.stepTermIntegrand Φ.c f T hT Ω R t' Λ) (t.stepTermMeasure Φ.c f T Ω R Λ))
+        (hQ : ∀ᵐ y ∂t.stepTermMeasure Φ.c f T Ω R Λ, y ∈ Q)
     (hw : ∀ y ∈ Q, w.total hΛ y = 0 → t.stepTermIntegrand Φ.c f T hT Ω R t' Λ y = 0)
     (hterm : (newTerm hΛ hm φ (Rf' (n + 1)) Bn e a w Q).IsDensityTerm Φ.c D' Φ.Sp)
     (hlay : (newTerm hΛ hm φ (Rf' (n + 1)) Bn e a w Q).HasRegularLayers Φ.c Φ.δd (Φ.layNew (n + 1))) (hle : ∀ l ≤ n + 1, Φ.layNew (n + 1) l ≤ Φ.lay (n + 1) l)
-    (hfl : ∀ y ∈ stepNewHistory hT t' Q, t.stepFluct Φ.c f T Ω R Λ y ∈ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).fluctClass G Φ.s Φ.K₁ Φ.K₂)
+    (hfl : ∀ y ∈ stepNewHistory hT t' Q, t.stepFluct Φ.c f T Ω R Λ y ∈ (t.formation.step hk
+        (.ofCascade Ω R Λ) T.hLR).fluctClass G Φ.s Φ.K₁ Φ.K₂)
     (hRdef : ∃ r, ((Rf' (n + 1) hk).castGrid Φ.D₀.size_eq_N0 (stepGrid Φ.D₀.toSeqDom hk₀) rfl).IsDefinedOnJoined (hj := hk₀) r Φ.Q₀ Φ.ρ Φ.roots)
     (hBdef : ∀ X ∈ (stepLabel T Ω R Λ).boundaryDomains (Fin.last n), ∃ lam : ℝ, (lam = 7 / 8 ∨ lam = 1) ∧
       (t.newFamilyData (.ofCascade Ω R Λ) T.hLR (Bn hk) X).IsDefined Φ.D₀ Φ.c Φ.Q₀ Φ.ρ Φ.roots Φ.Da Φ.θmv Φ.τr (Φ.fluct (t.formation.step hk (.ofCascade Ω R Λ) T.hLR)) (stepLabel T Ω R Λ).Ω (n + 1) lam)
     (hfresh : Φ.HasFreshBoundary hk (newTerm hΛ hm φ (Rf' (n + 1)) Bn e a w Q)) :
     Φ.IsNewSummand hk hk₀ Rf' D' a t (.ofCascade Ω R Λ) fun F =>
-      ∫ y, t.stepTermIntegrand Φ.c f T hT Ω R t' Λ y • (F (t.stepTermToBlock Φ.c f T Ω R Λ y) : ℂ) ∂t.stepTermMeasure Φ.c f T Ω R Λ :=
-  ⟨stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) (t.action.extend (stepLabel T Ω R Λ) Φ.c.collection φ (Rf' (n + 1)) Bn e)
-      (stepNewHistory hT t' Q) (measurableSet_stepNewHistory hm), ⟨T.hLR, rfl⟩, fun F _ _ => (complexIntegral_stepNewTerm hΛ w hm hQ hw fun V => (F V : ℂ)).symm,
+      ∫ y, t.stepTermIntegrand Φ.c f T hT Ω R t' Λ y • (F (t.stepTermToBlock Φ.c f T Ω R Λ y) : ℂ)
+          ∂t.stepTermMeasure Φ.c f T Ω R Λ :=
+  ⟨stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm)
+      (t.action.extend (stepLabel T Ω R Λ) Φ.c.collection φ (Rf' (n + 1)) Bn e)
+      (stepNewHistory hT t' Q) (measurableSet_stepNewHistory hm), ⟨T.hLR, rfl⟩, fun F _ _ =>
+          (complexIntegral_stepNewTerm hΛ w hm hQ hw fun V => (F V : ℂ)).symm,
     isStepTerm_newTerm hΛ hm φ Bn e a ht hf hR11 hRf hI hQ hw hterm hlay hle hfl hRdef hBdef, hfresh, hlay⟩
 
 end StepFrame

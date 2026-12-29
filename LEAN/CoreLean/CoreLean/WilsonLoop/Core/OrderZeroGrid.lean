@@ -243,7 +243,8 @@ theorem zero_region {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
   -- the two steps without old terms, with the coupling and a cut-off of the first
   let b₀ : Bd 𝒢.S n := (0, 0)
   let Y : FluctStep 𝔫 𝒢 (𝒞.withoutTerms hsimple hCt hCs X.hE 𝒞.g_pos) :=
-    X.withCouplings _ (bgArgs_of_isFull _ (𝒞.withoutTerms_isFull _ _ _ _ _) _) (X.cut.const b₀ _) X.thr₂
+    X.withCouplings _ (bgArgs_of_isFull _ (𝒞.withoutTerms_isFull _ _ _ _ _) _)
+        (X.cut.const b₀ _) X.thr₂
   let Y' : FluctStep 𝔫 𝒢' (𝒞'.withoutTerms hsimple hCt hCs X.hE 𝒞.g_pos) :=
     X'.withCouplings _ (bgArgs_of_isFull _ (𝒞'.withoutTerms_isFull _ _ _ _ _) _) (X.cut.const b₀ _)
       (by rw [StepGrid.L_same 𝒢 𝒢', StepGrid.mM_same 𝒢 𝒢']; exact X.thr₂)

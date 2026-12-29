@@ -200,7 +200,8 @@ theorem layerPot_transform_pair (h : LayerSetting O U₁ v₁ g A V A' α T Φ l
           exact ((congrArg (Ad (u x)) (rangedField_eq_zero (h.data i hi hX) hp hx μ)).trans (map_zero (AdL (u x)))).symm
       rw [hfull] at hb'
       have hR := rangedField_mem_lieC O (Quad.move U₁ v₁) g A i.hat (Y \ i.hat) p
-      have hη : 0 < η * ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1) := mul_pos h.η_pos (h.factor_mem _).1
+      have hη : 0 < η * ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1) :=
+          mul_pos h.η_pos (h.factor_mem _).1
       have hlt := h.lt_ts (n - lay i - 1)
       show (c' ⟨⟨i, hi⟩, k⟩).K (AdF1 u (rangedField O r g A i.hat (Y \ i.hat) p)) = (c ⟨⟨i, hi⟩, k⟩).K (rangedField O r g A i.hat (Y \ i.hat) p)
       rw [e]
@@ -208,7 +209,8 @@ theorem layerPot_transform_pair (h : LayerSetting O U₁ v₁ g A V A' α T Φ l
       have ht1 : ‖((t : ℝ) : ℂ)‖ ≤ 1 := by rw [Complex.norm_real, Real.norm_of_nonneg ht.1]; exact ht.2
       have hc0 := h.cζ_nonneg
       have hr : 0 < (ts - η * ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1)) /
-          ((1 + 3 * cζ) * (η * ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1))) := div_pos (sub_pos.2 hlt) (by positivity)
+          ((1 + 3 * cζ) * (η * ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1))) :=
+              div_pos (sub_pos.2 hlt) (by positivity)
       filter_upwards [Metric.ball_mem_nhds (0 : ℂ) hr] with τ hτ
       obtain ⟨s, h1, h2⟩ := FieldFam.fieldBounds_scaleForm (ts := ts) hj.le h.V_mem h.β_le hη hc0 hb (h.zeta k i.dom) ht1
         (mem_ball_zero_iff.1 hτ)

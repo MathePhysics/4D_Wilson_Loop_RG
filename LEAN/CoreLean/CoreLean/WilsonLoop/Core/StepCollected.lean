@@ -160,7 +160,8 @@ theorem RegularFamily.SumCovariant.congr {hG : G.LieInput} {j : ℕ} {hj : j ≤
 omit [NeZero N] in
 /-- The sums of the sum of two families. -/
 theorem RegularFamily.SumCovariant.add {hG : G.LieInput} {j : ℕ} {hj : j ≤ C.k} {a : ℝ} {𝔘 : PairSets N (C.pi j hj)} {E E' : RegularFamily N (C.pi j hj) (C.cells j hj)}
-    (h : E.SumCovariant hG hj a 𝔘) (h' : E'.SumCovariant hG hj a 𝔘) : (E + E').SumCovariant hG hj a 𝔘 := by
+    (h : E.SumCovariant hG hj a 𝔘) (h' : E'.SumCovariant hG hj a 𝔘) :
+        (E + E').SumCovariant hG hj a 𝔘 := by
   obtain ⟨ε, hε, H⟩ := h
   obtain ⟨ε', hε', H'⟩ := h'
   refine ⟨min ε ε', lt_min hε hε', fun r U U' hU hU' h1 h2 => ?_⟩

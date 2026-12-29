@@ -101,13 +101,15 @@ theorem isArgPotential_layerPot (hle : G.carrier ≤ G.complexified) (hκ : 0 < 
     change FieldBounds S i.dom n (V x') F.β _ (rangedField O (RepArgs.quad (T := TT) x') g _ i.hat (Y' \ i.hat) p) at hb₂
     rw [hfull] at hb₂
     have hH := rangedField_mem_lieC O (RepArgs.quad (T := TT) x) g (B + a x) i.hat (Y' \ i.hat) p
-    have hη : 0 < η * ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1) := mul_pos h.η_pos (h.factor_mem _).1
+    have hη : 0 < η * ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1) :=
+        mul_pos h.η_pos (h.factor_mem _).1
     have hlt := h.lt_ts (n - lay i - 1)
     refine cauchyConstituent_transform (StepCubes.stepZeta S n k) (AdF1 u) (AdF1_scaleForm u) fun r hr => ?_
     have hr1 : ‖((r : ℝ) : ℂ)‖ ≤ 1 := by rw [Complex.norm_real, Real.norm_of_nonneg hr.1]; exact hr.2
     have hc0 := h.cζ_nonneg
     have hr0 : 0 < (ts - η * ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1)) /
-        ((1 + 3 * cζ) * (η * ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1))) := div_pos (sub_pos.2 hlt) (by positivity)
+        ((1 + 3 * cζ) * (η * ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1))) :=
+            div_pos (sub_pos.2 hlt) (by positivity)
     filter_upwards [Metric.ball_mem_nhds (0 : ℂ) hr0] with τ hτ
     obtain ⟨s₁, h1, h2⟩ := FieldFam.fieldBounds_scaleForm (ts := ts) hj.le h.V_mem h.β_le hη hc0 hb₁ (h.zeta k i.dom) hr1 (mem_ball_zero_iff.1 hτ)
     obtain ⟨s₂, h1', h2'⟩ := FieldFam.fieldBounds_scaleForm (ts := ts) hj.le h'.V_mem h.β_le hη hc0 hb₂ (h.zeta k i.dom) hr1 (mem_ball_zero_iff.1 hτ)

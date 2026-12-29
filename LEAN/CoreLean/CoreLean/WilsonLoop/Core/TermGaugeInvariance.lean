@@ -367,14 +367,16 @@ the regularity of the data, `prop:history-regular`(i), at the orders `n ≥ 1`),
 
 For almost every `V_n` and almost every `u`, the fields of the term with `V_n` and `V_n^u` both lie in the history set where `χ_n(Ω_n)` does not
 vanish: `χ_n(Ω_n)` is invariant, the product of the Haar measures is invariant under the action of `u`, and almost every field at which `χ_n(Ω_n)` does
-not vanish lies in the history set (`IsDensityTerm.ae_history`). There the exponents agree (`IsDensityTerm.exponent_eq_of_gauge`).
-The weight of the term (`CoreTerm.weight`) is `1`: the densities of the measures `τ_X` are those of the component form, which
-the transformations do not change (`totalWeight_congr`). -/
+not vanish lies in the history set (`IsDensityTerm.ae_history`). There the exponents agree
+(`IsDensityTerm.exponent_eq_of_gauge`). The weight of the term (`CoreTerm.weight`) is `1`: the
+densities of the measures `τ_X` are those of the component form, which the transformations do not
+change (`totalWeight_congr`). -/
 theorem IsDensityTerm.isStepGaugeInvariant (ht : t.IsDensityTerm c D S)
     (hE : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → (D.E j hj).IsRegular G (S.regularPairs c j hj) c.E₀ c.κ)
     (hEc : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → (D.Ec j hj).IsRegularAlong G (S.derivedOver j hj) (c.Ec j) c.κ)
     {f : t.ComponentForm} (hf : f.StateLocal) {𝔱 : TransportRule G C.toScales} (hax : t.HasAxialBackground c 𝔱)
-    (hw1 : t.weight = 1) (hWL : t.label.toDomainSeq.ContainsLayerBlocks t.label.supportPlus) {B₃ : ℝ}
+    (hw1 : t.weight = 1) (hWL : t.label.toDomainSeq.ContainsLayerBlocks
+        t.label.supportPlus) {B₃ : ℝ}
     (H : MinimalOrbit c.hr t.label.toDomainSeq t.label.supportPlus c.hG c.a₀v c.a₁v B₃) (hreg : 1 ≤ n → t.DataRegular c c.a₁v)
     (hbd : ∀ x ∈ t.history, t.testFunction c x ≠ 0 → t.formation.IsBoundaryDefined c.boundaryParams (t.backgroundField x)) (hk : n < C.k) :
     f.IsStepGaugeInvariant c hk := by

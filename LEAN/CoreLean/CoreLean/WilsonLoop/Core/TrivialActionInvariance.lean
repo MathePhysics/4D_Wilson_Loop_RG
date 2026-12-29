@@ -93,10 +93,12 @@ theorem exists_minimal_orbit (hGc : IsClosed G.mats) (hconn : IsConnected (G.car
   have e : U.toConfig = (torusMinimiser ch (blockLog Q hn V)).gauge fun x => w (x.cast C.size_eq_N0) := config_eq_gauge_of_cast C.size_eq_N0 hUw
   exact ⟨isGField_of_gauge hw' U.isGField_toConfig e, _, hw', e⟩
 
-/-- **The integrand of the trivial term at a field `V_n` near `1`** is `e^{K + 𝒜(W(B(V_n)))}` (Core, proof of `lem:collected-terms`(iii)), for a term of
-weight `1` (`CoreTerm.weight`, as for the terms of a density of the step, `IsStepDensity.weight_one`). -/
+/-- **The integrand of the trivial term at a field `V_n` near `1`** is `e^{K + 𝒜(W(B(V_n)))}` (Core,
+proof of `lem:collected-terms`(iii)), for a term of weight `1` (`CoreTerm.weight`, as for the terms
+of a density of the step, `IsStepDensity.weight_one`). -/
 theorem exists_integrand_re_eq (h : t.label.NoLargeFields) (hϱ : ϱ.IsDensity c S) (hsec : ϱ.SecondOn c 𝔒) (ht : t.IsDensityTerm c ϱ.couplings S)
-    (hw1 : t.weight = 1) (hK : c.minimiser.IsMinimalOrbit c.hr c.hG) (hM₂ : c.eMc ≤ C.eM₂) (hκ : 0 < c.κs) (hε : 0 < c.ε n)
+    (hw1 : t.weight = 1) (hK : c.minimiser.IsMinimalOrbit c.hr c.hG) (hM₂ : c.eMc ≤ C.eM₂)
+        (hκ : 0 < c.κs) (hε : 0 < c.ε n)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) {R₀ : SeqDom} {P₀ : DerivedConstants c.hG R₀.L}
     (hP₀ : P₀.Good) {Q : PairSetting c.hG C.seqDom} (hSL : C.L = R₀.L) (hSame : Q.P.SameNumbers P₀) (hϱb : Q.P.ϱ ≤ Q.layer.ϱb)
     (hM : 2 * (27 + C.L) * C.L ^ Q.mc ≤ C.L ^ C.eM) (hβ : Q.βd ≤ Q.P.βb) (hn1 : 1 ≤ n) (ch : ZoneChart C.seqDom Q Set.univ n t.label.ord_le) {ρ : ℝ} (hρ : 0 < ρ)
@@ -138,12 +140,15 @@ theorem exists_integrand_re_eq (h : t.label.NoLargeFields) (hϱ : ϱ.IsDensity c
     rw [exponent, Complex.add_im, TermAction.im_eval_eq_zero hϱ.real ht.real ha (t.isGField_backgroundConfig x) (ht.fluct_mem x hxh)
         (ht.boundaryField_mem x hxh) hb,
       TermAction.im_relicPart_eq_zero ht.real ha (t.isGField_backgroundConfig x) (ht.fluct_mem x hxh) (ht.boundaryField_mem x hxh) hb.relic, add_zero]
-  rw [ht.integrand_eq_of_mem hxh, coreIntegrand, hw1, Pi.one_apply, NNReal.coe_one, one_mul, hχ, Complex.ofReal_one, one_mul, Complex.exp_re, him, Real.cos_zero, mul_one, hexp, Complex.add_re]
+  rw [ht.integrand_eq_of_mem hxh, coreIntegrand, hw1, Pi.one_apply, NNReal.coe_one, one_mul, hχ,
+      Complex.ofReal_one, one_mul, Complex.exp_re, him, Real.cos_zero, mul_one,
+      hexp, Complex.add_re]
 
 /-- **The action of the trivial term is invariant under the symmetries of the lattice under which its measure is invariant** (Core, proof of
 `lem:collected-terms`(iii)): for the minimal configurations for `V` and for `gV`, `V` near `1`. -/
 theorem trivialAction_pullback (h : t.label.NoLargeFields) (hϱ : ϱ.IsDensity c S) (hsec : ϱ.SecondOn c 𝔒) (ht : t.IsDensityTerm c ϱ.couplings S)
-    (hw1 : t.weight = 1) (hK : c.minimiser.IsMinimalOrbit c.hr c.hG) (hM₂ : c.eMc ≤ C.eM₂) (hκ : 0 < c.κs) (hε : 0 < c.ε n)
+    (hw1 : t.weight = 1) (hK : c.minimiser.IsMinimalOrbit c.hr c.hG) (hM₂ : c.eMc ≤ C.eM₂)
+        (hκ : 0 < c.κs) (hε : 0 < c.ε n)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) {R₀ : SeqDom} {P₀ : DerivedConstants c.hG R₀.L}
     (hP₀ : P₀.Good) {Q : PairSetting c.hG C.seqDom} (hSL : C.L = R₀.L) (hSame : Q.P.SameNumbers P₀) (hϱb : Q.P.ϱ ≤ Q.layer.ϱb)
     (hM : 2 * (27 + C.L) * C.L ^ Q.mc ≤ C.L ^ C.eM) (hβ : Q.βd ≤ Q.P.βb) (hn1 : 1 ≤ n) (ch : ZoneChart C.seqDom Q Set.univ n t.label.ord_le) {ρ : ℝ} (hρ : 0 < ρ)
@@ -151,7 +156,8 @@ theorem trivialAction_pullback (h : t.label.NoLargeFields) (hϱ : ϱ.IsDensity c
     ∃ δ : ℝ, 0 < δ ∧ ∀ g : LatticeSymm (C.cellNum n), t.toMeasure.map g.pullback = t.toMeasure → ∀ V ∈ GField.nearOne G (C.cellNum n) δ,
       (t.trivialAction c ϱ.couplings (torusMinimiser ch (blockLog Q t.label.ord_le (g.pullback V)))).re =
         (t.trivialAction c ϱ.couplings (torusMinimiser ch (blockLog Q t.label.ord_le V))).re := by
-  obtain ⟨δ, K, hδ, hδ1, hball, hp⟩ := exists_integrand_re_eq h hϱ hsec ht hw1 hK hM₂ hκ hε hGc hconn hP₀ hSL hSame hϱb hM hβ hn1 ch hρ hread
+  obtain ⟨δ, K, hδ, hδ1, hball, hp⟩ := exists_integrand_re_eq h hϱ hsec ht hw1 hK hM₂ hκ hε hGc
+      hconn hP₀ hSL hSame hϱb hM hβ hn1 ch hρ hread
   refine ⟨δ, hδ, fun g hinv V hV => ?_⟩
   have hc : ContinuousOn (fun V => t.trivialAction c ϱ.couplings (torusMinimiser ch (blockLog Q t.label.ord_le V))) (GField.nearOne G (C.cellNum n) δ) :=
     (hread.continuousOn_trivialAction Metric.isOpen_ball hϱ hsec ht).comp (continuousOn_blockLog hδ hδ1) hball
@@ -215,7 +221,8 @@ theorem exists_pullback_of_isometry (hn : n ≤ C.k) (r : TorusIsometry C.seqDom
 `lem:collected-terms`(iii)), if the measure of the term is invariant under the symmetries of `T^{(n)}` which preserve the grid `𝗋_n`: for the isometries which preserve it. -/
 theorem CoreTerm.exists_trivialAction_isometry {t : CoreTerm C G n} {c : DensityConstants C G} {S : DensitySpaces N C} {𝔒 : (j : ℕ) → (hj : j ≤ C.k) → PairSetsOver N (C.pi j hj)} {ϱ : Density C G n}
     (h : t.label.NoLargeFields) (hϱ : ϱ.IsDensity c S) (hsec : ϱ.SecondOn c 𝔒) (ht : t.IsDensityTerm c ϱ.couplings S)
-    (hw1 : t.weight = 1) (hK : c.minimiser.IsMinimalOrbit c.hr c.hG) (hM₂ : c.eMc ≤ C.eM₂) (hκ : 0 < c.κs) (hε : 0 < c.ε n)
+    (hw1 : t.weight = 1) (hK : c.minimiser.IsMinimalOrbit c.hr c.hG) (hM₂ : c.eMc ≤ C.eM₂)
+        (hκ : 0 < c.κs) (hε : 0 < c.ε n)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) {R₀ : SeqDom} {P₀ : DerivedConstants c.hG R₀.L}
     (hP₀ : P₀.Good) {Q : PairSetting c.hG C.seqDom} (hSL : C.L = R₀.L) (hSame : Q.P.SameNumbers P₀) (hϱb : Q.P.ϱ ≤ Q.layer.ϱb)
     (hM : 2 * (27 + C.L) * C.L ^ Q.mc ≤ C.L ^ C.eM) (hβ : Q.βd ≤ Q.P.βb) (hn1 : 1 ≤ n) (ch : ZoneChart C.seqDom Q Set.univ n t.label.ord_le) {ρ : ℝ} (hρ : 0 < ρ)
@@ -224,7 +231,8 @@ theorem CoreTerm.exists_trivialAction_isometry {t : CoreTerm C G n} {c : Density
       IsSmallMinimal C.seqDom c.hG n t.label.ord_le c.a₀v ε (U.cast C.size_eq_N0) →
       U'.cast C.size_eq_N0 = isometryConfig C.seqDom r (U.cast C.size_eq_N0) →
         (t.trivialAction c ϱ.couplings U').re = (t.trivialAction c ϱ.couplings U).re := by
-  obtain ⟨δ₁, hδ₁, H₁⟩ := CoreTerm.trivialAction_pullback h hϱ hsec ht hw1 hK hM₂ hκ hε hGc hconn hP₀ hSL hSame hϱb hM hβ hn1 ch hρ hread
+  obtain ⟨δ₁, hδ₁, H₁⟩ := CoreTerm.trivialAction_pullback h hϱ hsec ht hw1 hK hM₂ hκ hε hGc hconn
+      hP₀ hSL hSame hϱb hM hβ hn1 ch hρ hread
   obtain ⟨δ₂, hδ₂, -, H₂⟩ := CoreTerm.exists_minimal_orbit (c := c) hGc hconn hP₀ hSL hSame hϱb hM hβ hn1 t.label.ord_le ch hρ
   have hδ : 0 < min δ₁ δ₂ := lt_min hδ₁ hδ₂
   have hRM : 2 * C.L ≤ 27 * C.L ^ C.eM := by

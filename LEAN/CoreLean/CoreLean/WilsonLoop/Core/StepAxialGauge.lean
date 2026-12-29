@@ -40,7 +40,8 @@ theorem inAxialGauge_of_isAxialGauge {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R
     (hF : D.IsAxialGauge (TransportRule.mean S hr hG) hr F) (hF' : D.IsAxialGauge (TransportRule.mean S hr hG) hr F') (hc : D.MeanChains hr F)
     (hc' : D.MeanChains hr F') : InAxialGauge T .mean (F.toConfig.cast e₀) (F'.toConfig.cast e₀) := by
   subst hT
-  exact inAxialGauge_of_axialOnBlock _ _ _ ((hc.isAxialGauge_iff_axialOnBlock).1 hF) ((hc'.isAxialGauge_iff_axialOnBlock).1 hF')
+  exact inAxialGauge_of_axialOnBlock _ _ _ ((hc.isAxialGauge_iff_axialOnBlock).1 hF)
+      ((hc'.isAxialGauge_iff_axialOnBlock).1 hF')
 
 namespace HistoryTests.BoundaryChangeStep
 

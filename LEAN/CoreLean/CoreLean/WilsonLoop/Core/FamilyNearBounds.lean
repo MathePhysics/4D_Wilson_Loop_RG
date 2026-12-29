@@ -360,7 +360,8 @@ theorem exists_hasFieldBounds_toTermFamily (hG : G.LieInput) (R₀ : SeqDom)
       funext fun A ↦ E.fieldTerm_toTermFamily hF z A]
     obtain ⟨V, hV, hVo, hAV⟩ := eventually_nhds_iff.1
       (eventually_xNorm_lt P.βd_pos.le P.βd_lt_one.le (hlt hA))
-    have h := (PairOn.HolomorphicNear.holomorphicOn (hE.holomorphicNear F hF z hz)).differentiableOn_comp (U := V)
+    have h := (PairOn.HolomorphicNear.holomorphicOn (hE.holomorphicNear F hF z
+        hz)).differentiableOn_comp (U := V)
       (fun A' _ ↦ (C.analyticAt_toAmbient_ofLiftForm _ A').differentiableAt.differentiableWithinAt)
       fun A' hA' ↦ ⟨hmem F A' (hV A' hA'), PairOn.memComplexified_ofCurrent _ _ <|
         expMul_mem_complexified hG (fun _ _ ↦ G.complexified.one_mem)

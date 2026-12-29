@@ -69,8 +69,8 @@ namespace Cubes
 variable {m : ℕ} {X : Finset (Fin 4 → ZMod m)} {F : Finset (Finset (Fin 4 → ZMod m))}
 
 /-- **The components of `X` without the components `F` are the components of `X` not in `F`**
-(`SimpleGraph.parts_componentsIn_sdiff_sup` in the graph of the walls); `touchComponents_sdiff_biUnion`
-for the touch components. -/
+(`SimpleGraph.parts_componentsIn_sdiff_sup` in the graph of the walls);
+`touchComponents_sdiff_biUnion` for the touch components. -/
 theorem components_sdiff_biUnion (hF : F ⊆ components X) :
     components (X \ F.biUnion id) = components X \ F := by
   rw [components_eq_parts_componentsIn] at hF ⊢

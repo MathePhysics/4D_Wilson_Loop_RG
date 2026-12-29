@@ -92,7 +92,8 @@ theorem stepTermConstant_smul_exp_mul_eq {Sp : DensitySpaces N C} (ht : t.IsDens
     (hB : ∀ X ∈ (stepLabel T Ω R Λ).boundaryDomains (Fin.last n), (B hk X (PairOn.ofCurrent (C.spacing 0) c.hG _ (fieldStep hT y).background.toConfig)
         (t.stepFluct c f T Ω R Λ y) (t.pending (t.stepTermBase c f T Ω R Λ y)) 1
         fun i ↦ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields c.boundaryParams (fieldStep hT y).background (i + 1)) =
-      newBoundaryTerm Pt (E hk + Eg) (Rn hk) (C.spacing 0) c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
+      newBoundaryTerm Pt (E hk + Eg) (Rn hk) (C.spacing 0) c.hG ((stepLabel T Ω R Λ).Λ (n + 1))
+          ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
           (fieldStep hT y).background.toConfig X +
         ∑ j : Fin n, if h' : (j + 1 : ℕ) + ρ.depth C (j + 1) = n + 1 then
           (t.action.R (j + 1) (t.label.succ_le_k j)).collectedBoundaryInto (stepLabel T Ω R Λ) h' hk X
@@ -101,17 +102,21 @@ theorem stepTermConstant_smul_exp_mul_eq {Sp : DensitySpaces N C} (ht : t.IsDens
     (hout : ∀ X, IsConn X → Disjoint ((C.pi (n + 1) hk).unionSites X) ((C.r (n + 1) hk).unionSites (Ω : Finset _)) → Pt X = 0)
     (hin : ∀ X, IsConn X → (C.pi (n + 1) hk).unionSites X ⊆ (C.r (n + 1) hk).unionSites (shrink 1 Λ) →
       Pt X = ∑ z ∈ (C.cells (n + 1) hk).pointsIn ((C.pi (n + 1) hk).unionSites X),
-        (E hk + Eg) X (PairOn.ofCurrent (C.spacing 0) c.hG _ (fieldStep hT y).background.toConfig) z +
+        (E hk + Eg) X (PairOn.ofCurrent (C.spacing 0) c.hG _
+            (fieldStep hT y).background.toConfig) z +
           Rn hk X (PairOn.ofCurrent (C.spacing 0) c.hG _ (fieldStep hT y).background.toConfig))
     -- the values at the trivial pair are real
     (hreal : (trivialSum T Ω R Λ ρ (E hk + Eg) (Rn hk)).im = 0) :
     𝒵 * Complex.exp ((((D.coupling n ^ 2)⁻¹ - (D.coupling (n + 1) ^ 2)⁻¹ - β - βc : ℝ) : ℂ) * weightedAction φ (fieldStep hT y).background.toConfig) =
-      Complex.exp ((stepNewTerm hΛ w I hI (t.action.extend (stepLabel T Ω R Λ) ρ φ Rn B (stepNewConst T Ω R Λ ρ (E hk + Eg) (Rn hk) cd)) S hS).exponent c
+      Complex.exp ((stepNewTerm hΛ w I hI (t.action.extend (stepLabel T Ω R Λ) ρ φ Rn B
+          (stepNewConst T Ω R Λ ρ (E hk + Eg) (Rn hk) cd)) S hS).exponent c
         (D.extend n β βc E Ec) y) := by
-  have h1 := exponent_stepNewTerm_eq hΛ ρ φ Rn B (stepNewConst T Ω R Λ ρ (E hk + Eg) (Rn hk) cd) β βc E Ec (w := w) (I := I) (hI := hI) (S := S) (hS := hS) ht hW hε hcol hw
+  have h1 := exponent_stepNewTerm_eq hΛ ρ φ Rn B (stepNewConst T Ω R Λ ρ (E hk + Eg)
+      (Rn hk) cd) β βc E Ec (w := w) (I := I) (hI := hI) (S := S) (hS := hS) ht hW hε hcol hw
     hy Eg hEc Pt hB fun X hX hXb => newBoundaryTerm_eq_zero (.ofCascade Ω R Λ) T.hLR hΛ hout hin hX hXb
   have h2 : ((stepNewConst T Ω R Λ ρ (E hk + Eg) (Rn hk) cd : ℝ) : ℂ) =
-      t.action.const - trivialSum T Ω R Λ ρ (E hk + Eg) (Rn hk) - (stepExponentConstant T Ω cd : ℝ) := by
+      t.action.const - trivialSum T Ω R Λ ρ (E hk + Eg) (Rn hk) -
+          (stepExponentConstant T Ω cd : ℝ) := by
     unfold stepNewConst
     rw [Complex.ofReal_sub, Complex.ofReal_sub, Complex.conj_eq_iff_re.1 (Complex.conj_eq_iff_im.2 hreal)]
   rw [h𝒵, ← Complex.exp_add]
@@ -127,24 +132,33 @@ theorem historyFactor_eq {t' : CoreTerm C G n} {φ : Site C.size → ℝ} {U : C
 
 /-- **`eq:density` for the new term with its factor** (Core, `thm:step-density`): the function under the operation is `χ_{n+1}(Ω_{n+1})` times the exponential of the
 exponent of the new term on the history set, and zero elsewhere. -/
-theorem integrand_mulFactor_stepNewTerm {t' : ℝ≥0∞} {Q : Set (t.stepTermField c f T Ω R Λ)} (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ))
+theorem integrand_mulFactor_stepNewTerm {t' : ℝ≥0∞} {Q : Set (t.stepTermField c f T Ω R Λ)}
+    (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ))
     {𝒜 : TermAction N C t.Pending} {D' : DensityCouplings N C} {A : t.stepTermField c f T Ω R Λ → ℂ} {a : ℝ}
     (hA : ∀ y ∈ Q, t.stepTermIntegrand c f T hT Ω R t' Λ y =
       (c.historyTests.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (t.stepTermToBlock c f T Ω R Λ y) * ((w.total hΛ y : ℝ≥0) : ℝ)) • Complex.exp (A y))
     (hW : (stepLabel T Ω R Λ).supportPlus ⊆ (T.W Ω).sites) (hε : c.historyTests.newDataConstant T.ε ≤ c.cubeTest.a₁v)
-    (hreg : ∀ y ∈ stepNewHistory hT t' Q, stepTermW y ∈ (T.componentFibre hT f (stepTermFibre y)).regularSet Ω (stepTermVout y))
-    (hexp : ∀ y ∈ stepNewHistory hT t' Q, Complex.exp (A y) * Complex.exp (a * weightedAction (𝒜.cutoff (n + 1)) (fieldStep hT y).background.toConfig) =
-      Complex.exp ((stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) 𝒜 (stepNewHistory hT t' Q)
+    (hreg : ∀ y ∈ stepNewHistory hT t' Q, stepTermW y ∈ (T.componentFibre hT f
+        (stepTermFibre y)).regularSet Ω (stepTermVout y))
+    (hexp : ∀ y ∈ stepNewHistory hT t' Q, Complex.exp (A y) * Complex.exp (a * weightedAction
+        (𝒜.cutoff (n + 1)) (fieldStep hT y).background.toConfig) =
+      Complex.exp ((stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ
+          w hm) 𝒜 (stepNewHistory hT t' Q)
         (measurableSet_stepNewHistory hm)).exponent c D' y)) (y : t.stepTermField c f T Ω R Λ) :
-    ((stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) 𝒜 (stepNewHistory hT t' Q)
+    ((stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) 𝒜
+        (stepNewHistory hT t' Q)
         (measurableSet_stepNewHistory hm)).mulFactor a).integrand y =
       (stepNewHistory hT t' Q).indicator (fun y => coreIntegrand
         (c.historyTests.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (t.stepTermToBlock c f T Ω R Λ y))
-        ((stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) 𝒜 (stepNewHistory hT t' Q)
+        ((stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) 𝒜
+            (stepNewHistory hT t' Q)
           (measurableSet_stepNewHistory hm)).exponent c D' y)) y := by
-  have h1 : ((stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) 𝒜 (stepNewHistory hT t' Q)
-        (measurableSet_stepNewHistory hm)).mulFactor a).integrand y = stepNewIntegrand hΛ w hT t' Q y *
-      (stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) 𝒜 (stepNewHistory hT t' Q)
+  have h1 : ((stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm)
+      𝒜 (stepNewHistory hT t' Q)
+        (measurableSet_stepNewHistory hm)).mulFactor a).integrand y =
+            stepNewIntegrand hΛ w hT t' Q y *
+      (stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) 𝒜
+          (stepNewHistory hT t' Q)
         (measurableSet_stepNewHistory hm)).historyFactor a y := rfl
   rw [h1, stepNewIntegrand_eq hΛ w hA y]
   by_cases hy : y ∈ stepNewHistory hT t' Q

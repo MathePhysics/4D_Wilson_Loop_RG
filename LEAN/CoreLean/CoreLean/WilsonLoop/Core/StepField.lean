@@ -236,8 +236,6 @@ theorem unitBond_mem_fine_stepCoordinateSets_iff (Ω : ℓ.newRegions hk)
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier]
 
-variable [CompactSpace G.carrier]
-
 variable (hk) in
 /-- **The invariance of the factor `Φ` of `thm:step-identity`** (Core): on the gauge fields of
 `T^{(n)}` which equal a fixed field `F` off the Haar distributed bonds of the label

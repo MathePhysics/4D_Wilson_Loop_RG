@@ -56,9 +56,12 @@ theorem StepWorld.collected_continuous (𝒲 : StepWorld Φ) (𝒯 : 𝒲.Torus 
     {f : Pm → ∀ j (hj : j ≤ C.k) X, PairOn N ((Rf j hj).sites X) → ℂ} (hf : ∀ j hj X, ∀ q ∈ (Rf j hj).domain X, q.IsReal G → Continuous fun t => f t j hj X q)
     {F : Finset (C.pi (n + 1) hk).Idx} (hF : IsLocDomain Φ.D₀.toSeqDom (n + 1) (C.toTorus ((C.pi (n + 1) hk).unionSites F))) {q : PairOn N ((C.pi (n + 1) hk).unionSites F)}
     (hq : q ∈ overPairs (torusOver Φ.D₀ hk (Φ.openOver Rf (n + 1))) F) (hr : q.IsReal G) (z : (C.cells (n + 1) hk).Idx) :
-    Continuous fun t => ((regularFamilyOf Φ.D₀ hk (gain (𝒢 := 𝒯.geo) (X₀ t) (X₁ t) (𝒲.pot hk) Φ.Q₀.Br 𝒲.Br_eq)).realPart +
-      RegularFamily.sum fun j : Fin n => if h : (j + 1 : ℕ) + Φ.c.collection.depth C (j + 1) = n + 1 then
-        ((Rf (j + 1) (j.2.trans hk)).withFun (f t (j + 1) (j.2.trans hk))).collectedInto h hk else ⟨fun _ _ _ => 0⟩) F q z := by
+    Continuous fun t => ((regularFamilyOf Φ.D₀ hk (gain (𝒢 := 𝒯.geo) (X₀ t) (X₁ t)
+        (𝒲.pot hk) Φ.Q₀.Br 𝒲.Br_eq)).realPart +
+      RegularFamily.sum fun j : Fin n => if h : (j + 1 : ℕ) + Φ.c.collection.depth C
+          (j + 1) = n + 1 then
+        ((Rf (j + 1) (j.2.trans hk)).withFun (f t (j + 1) (j.2.trans hk))).collectedInto h hk else
+            ⟨fun _ _ _ => 0⟩) F q z := by
   refine Continuous.add ?_ ?_
   · -- the gain
     rcases isEmpty_or_nonempty Pm with hP | ⟨⟨t₀⟩⟩

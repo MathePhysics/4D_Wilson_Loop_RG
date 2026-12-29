@@ -154,8 +154,8 @@ theorem stepFluct_mem_lie (y : t.stepTermField c f T Ω R Λ) (hold : ∀ i μ x
 /-! ### The new term -/
 
 /-- **The new term** of the region `Ω_{n+1}`, the set `𝖱`, and the region `Λ_{n+1}`, with the densities `w` of the components of `Z_{n+1}`, the function `F` under
-the operation, the action `𝒜`, and the history set `S`.  Its weight (`CoreTerm.weight`) is `1`: the densities are those of the
-components. -/
+the operation, the action `𝒜`, and the history set `S`.  Its weight (`CoreTerm.weight`) is `1`: the
+densities are those of the components. -/
 def stepNewTerm (w : StepWeights (f := f) T (Ω := Ω) (R := R) (Λ := Λ)) (F : t.stepTermField c f T Ω R Λ → ℂ) (hF : Measurable F)
     (𝒜 : TermAction N C t.Pending) (S : Set (t.stepTermField c f T Ω R Λ)) (hS : MeasurableSet S) : CoreTerm C G (n + 1) :=
   CoreTerm.ofComponents (stepDensityTerm hΛ w F hF) t.Pending 𝒜 (t.stepTermData c f T Ω R Λ)

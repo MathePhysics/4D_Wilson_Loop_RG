@@ -14,7 +14,8 @@ public import CoreLean.WilsonLoop.Core.DeepMembershipPairs
 Core, `def:pair-space-layers` and the proof of `prop:chain-membership`(ii). The domain of a new boundary term lies in the space of pairs of several scales of the new label. The
 condition is put on the representatives of the arguments, so that it holds on open sets.
 
-* `PairOn.layerPairSpace_congr` (from `IsLayerPairRep.congr_pair`, `Core/DeepMembershipPairs.lean`): the space reads the first entry at the bonds of the set and the second at its interior bonds.
+* `PairOn.layerPairSpace_congr` (from `IsLayerPairRep.congr_pair`, `Core/DeepMembershipPairs.lean`):
+  the space reads the first entry at the bonds of the set and the second at its interior bonds.
 * `layerRead`: the representatives whose pair on `Z` lies in the space; `restrict_mem_layerPairSpace`: the arguments of a step with such representatives lie in the space.
 * `isGoodAt_layerRead`: near the representatives of a joined pair all representatives have this property.
 -/
@@ -34,7 +35,8 @@ variable {N : ℕ} {G : GaugeGroup N}
 
 section Congr
 
-variable {C : CubeSystem} {βd Br β : ℝ} {Ωs : ℕ → Finset (Site C.size)} {j : ℕ} {Z : Finset (Site C.size)} {α₀ α₁ : ℕ → ℝ} {q q' : PairOn N Z}
+variable {C : CubeSystem} {βd Br β : ℝ} {Ωs : ℕ → Finset (Site C.size)} {j : ℕ}
+    {Z : Finset (Site C.size)} {α₀ α₁ : ℕ → ℝ} {q q' : PairOn N Z}
 
 /-- **The space of several scales reads the first entry of the pair, and the second at the interior bonds.** -/
 theorem PairOn.layerPairSpace_congr [NeZero N] {P : PairSpaceParams N C G} (h : q ∈ layerPairSpace P Ωs j Z α₀ α₁) (hU : ∀ b, q.U b = q'.U b)

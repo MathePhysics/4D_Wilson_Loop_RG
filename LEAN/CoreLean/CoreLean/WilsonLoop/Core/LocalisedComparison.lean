@@ -23,8 +23,8 @@ of `Core/Sequence.lean` and fields on supports.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.ef_mem_Δy_iff_cubeOf_eq`, `DomainSeq.determiningBlockOfFine_scale`: the determining
-  block of a fine site is its cell of the scale `j(x)`.
+* `CoreLean.WilsonLoop.DomainSeq.ef_mem_Δy_iff_cubeOf_eq`, `DomainSeq.determiningBlockOfFine_scale`:
+  the determining block of a fine site is its cell of the scale `j(x)`.
 * `CoreLean.WilsonLoop.DomainSeq.dinf_le_mul_dF`: if `Ω_{J+1} = ∅`, the weighted distance of two fine sites
   is at least their `ℓ^∞`-distance in units of `a_J` (`lem:distance`).
 -/
@@ -70,7 +70,8 @@ theorem determiningBlockOfFine_scale (x : Site S.size) :
 theorem ef_mem_Δy_determiningBlockOfFine_iff (x x' : Site S.size) :
     D.toSeqDom.ef (x.cast D.size_eq_N0) ∈ D.toSeqDom.Δy (determiningBlockOfFine D.toSeqDom (x'.cast D.size_eq_N0)).val ↔
       (S.cells _ (D.toDomSeq.sc_le x')).cubeOf x = (S.cells _ (D.toDomSeq.sc_le x')).cubeOf x' := by
-  rw [ef_mem_Δy_iff_cubeOf_eq, ← (D.ef_mem_Δy_iff_cubeOf_eq _ x').1 (mem_determiningBlockOfFine _ _)]
+  rw [ef_mem_Δy_iff_cubeOf_eq, ← (D.ef_mem_Δy_iff_cubeOf_eq _ x').1
+      (mem_determiningBlockOfFine _ _)]
   have key : ∀ (j : ℕ) (hj : j ≤ S.k), j = D.toDomSeq.sc x' → ((S.cells j hj).cubeOf x = (S.cells j hj).cubeOf x' ↔
       (S.cells _ (D.toDomSeq.sc_le x')).cubeOf x = (S.cells _ (D.toDomSeq.sc_le x')).cubeOf x') := by
     rintro j hj rfl

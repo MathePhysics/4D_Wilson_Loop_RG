@@ -67,8 +67,8 @@ the symmetry of `Δ^{(2)}`, the criticality of the base) and the conclusion of
   of the action in the fluctuation, `DomainSeq.exists_action_expMul_moveField_expansion`) choose
   their radii after it, with the positive numbers which `CriticalChartNumbers` records.
 * **The block size.**  The chart lives on the old sequence regarded with the block size `L^m`, `m`
-  the exponent of upstream's charts (`retained_critical_supported_uniform_with_chart_facts`), not the
-  exponent `m₁` of `thm:minimiser` with which the Core regards the old sequence.  This suffices:
+  the exponent of upstream's charts (`retained_critical_supported_uniform_with_chart_facts`), not
+  the exponent `m₁` of `thm:minimiser` with which the Core regards the old sequence.  This suffices:
   the chart is a statement about the critical configurations near `U`, which do not depend on the
   block size, and the uniqueness in `thm:critical`(ii) identifies the two charts on the real data.
   The bound `M_c = max(L^{m+3}, ⌈ρ⌉)` gives `m ≤ m_M` (recorded in the conclusion), the separations
@@ -177,10 +177,10 @@ def IsUniform (hG : G.LieInput) (L : ℕ) : Prop :=
 connected group, every `L` and every lower bound `w₀` on the block exponent there are numbers,
 depending on `L`, `G` and `w₀` only, with `IsUniform` and `w₀ ≤ m`.
 
-The proof: the charts of `thm:critical` on the Dirichlet domains, at the domain `𝕋`, with their facts
-(`retained_critical_supported_uniform_with_chart_facts`); the conclusion on the torus at the same
-chart (`retained_critical_conclusion_of_supported`); and `lem:nearby-critical` for a chart with this
-conclusion (`retained_nearby_critical_of_critical_solution_data`). -/
+The proof: the charts of `thm:critical` on the Dirichlet domains, at the domain `𝕋`, with their
+facts (`retained_critical_supported_uniform_with_chart_facts`); the conclusion on the torus at the
+same chart (`retained_critical_conclusion_of_supported`); and `lem:nearby-critical` for a chart with
+this conclusion (`retained_nearby_critical_of_critical_solution_data`). -/
 theorem exists_isUniform [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L w₀ : ℕ) : ∃ K : CriticalChartNumbers, w₀ ≤ K.m ∧ K.IsUniform hG L := by
   by_cases hT : ∃ T : SeqDom, T.L = L
@@ -238,7 +238,8 @@ theorem exists_isUniform [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG
     unfold ellT
     linarith only [h2]
   -- the chart on the domain `𝕋`
-  have hsM : 0 < sM T' 0 := mul_pos (by exact_mod_cast pow_pos T'.Lpos T'.mM) (Lattices.sp_pos T'.Lpos 0)
+  have hsM : 0 < sM T' 0 := mul_pos (by exact_mod_cast pow_pos T'.Lpos T'.mM)
+      (Lattices.sp_pos T'.Lpos 0)
   have h := hChart T' hTL hm ((le_max_left _ _).trans hρ) h16 (hm ▸ hT10) Set.univ (.inl rfl)
     (fun _ _ _ _ ↦ Set.mem_univ _)
     ⟨_, subset_rfl, (Set.eq_univ_iff_forall.2 fun x ↦
@@ -260,7 +261,8 @@ theorem exists_isUniform [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG
   -- the nearby data
   have hMove := hAssemble T' hTL m 0 0 ((20 * (T'.L : ℝ) + 3 * (0 : ℕ)) * ((T'.L ^ m : ℕ) : ℝ) *
     (T'.L : ℝ) ^ 3 * α) Cpf a₄ B_H C₆ (min a₅ rData) B₅ hCpf hB₅ U α d
-    (retained_critical_conclusion_of_supported hG U (fun i x ↦ AverageHolo.carrier_le_complexified G hGc hconn (hU.1 i x)) hRM2 d
+    (retained_critical_conclusion_of_supported hG U (fun i x ↦ AverageHolo.carrier_le_complexified G
+        hGc hconn (hU.1 i x)) hRM2 d
       hconf)
   have hαRef : α ≤ cRef :=
     (le_mul_of_one_le_left hα0 (one_le_pow₀ (by exact_mod_cast T'.Lpos))).trans

@@ -175,7 +175,8 @@ theorem ae_ae_notMem_badInner {B : BoundaryChangeConstants} (hB : K.IsBoundaryCh
   · refine Filter.Eventually.of_forall fun Aout => Filter.Eventually.of_forall fun Ain hb => ?_
     exact hb.1.2.1 hP
   have hS : ((T.componentFibre hT f φ).fibreStep (.ofCascade Ω R Λ) w Vout).Hyp B O :=
-    (T.componentFibre hT f φ).hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) ((T.componentFibre hT f φ).boundaryChangeParams hN _
+    (T.componentFibre hT f φ).hyp_toBoundaryChangeStep (.ofCascade Ω R Λ)
+        ((T.componentFibre hT f φ).boundaryChangeParams hN _
       (((T.componentFibre hT f φ).containsBoundaryHull_iff_stepOuter_subset _).2 hΛn)) hw hP
   have hΛ' : Λ ⊆ C.cascadeStart hk Ω (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).R := by
     rw [Label.StepChoice.ofCascade_R_of_subset hR]
@@ -196,7 +197,8 @@ theorem ae_ae_notMem_badInner {B : BoundaryChangeConstants} (hB : K.IsBoundaryCh
 /-- **For almost every field of the new term the old data have a history at almost every inner variable** (Core, the proof of `thm:step-density`, "The
 history"), at which the old term has a density and `χ_n(Ω_n) ≠ 0`.  The weight of the old term
 is `1` (the merge stop-gap: the step tests are carried by the component densities, ledger). -/
-theorem IsDensityTerm.ae_mem_history {S : DensitySpaces N C} (ht : t.IsDensityTerm c D S) (hw1 : t.weight = 1) {B : BoundaryChangeConstants}
+theorem IsDensityTerm.ae_mem_history {S : DensitySpaces N C} (ht : t.IsDensityTerm c D S)
+    (hw1 : t.weight = 1) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.stepOuter Ω ⊆ (T.W Ω).sites)
     (hR : R ⊆ t.label.regionInnerCubes Ω) (hΛ : Λ ⊆ C.cascadeStart hk Ω R) :
     ∀ᵐ y ∂t.stepTermMeasure c f T Ω R Λ, ∀ᵐ Ain, (y, Ain) ∉ badInner f hT Ω R Λ := by

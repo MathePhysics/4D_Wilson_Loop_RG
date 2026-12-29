@@ -265,7 +265,7 @@ variable {f} in
 /-- A form whose densities of the components are at most `1` has a bounded density. -/
 theorem hasBoundedWeight_of_weight_le_one (h : ∀ X V φ, f.weight X V φ ≤ 1) :
     f.HasBoundedWeight :=
-  ⟨1, fun _ ↦ Finset.prod_le_one' fun X _ ↦ h X _ _⟩
+  ⟨1, fun _ ↦ Finset.prod_le_one fun X _ ↦ h X _ _⟩
 
 end DensityTerm.ComponentForm
 
@@ -540,7 +540,8 @@ def fibreReducedIntegrand (φ : f.Fields) (V : GField G (C.cellNum n)) : ℂ :=
 theorem fibreReducedIntegrand_glue (φ : f.Fields) (Vj : t.haarBonds → G.carrier)
     (F : GField G (C.cellNum n)) :
     f.fibreReducedIntegrand c φ (GField.glue t.haarBonds Vj F) =
-      f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) • t.reducedIntegrand c (f.fibrePoint φ Vj) := by
+      f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) • t.reducedIntegrand c
+          (f.fibrePoint φ Vj) := by
   rw [fibreReducedIntegrand, fibrePoint_restrict_glue, GField.restrict_glue]
 
 open scoped ComplexOrder in
@@ -566,7 +567,8 @@ theorem measurable_fibreReducedIntegrand :
     (GField.measurable_restrict _).comp measurable_snd
   (f.measurable_splitWeight.comp (f := fun p : f.Fields × GField G (C.cellNum n) ↦
       (GField.restrict t.haarBonds p.2, p.1)) (h.prodMk measurable_fst)).smul <|
-    (t.measurable_reducedIntegrand c).comp <| (f.measurable_fibrePoint).comp (measurable_fst.prodMk h)
+    (t.measurable_reducedIntegrand c).comp <| (f.measurable_fibrePoint).comp
+        (measurable_fst.prodMk h)
 
 variable (f c) in
 /-- The reduced integrand is a Borel function of `V_n` at fixed fields of the components. -/
@@ -690,12 +692,12 @@ theorem HasHistorySupport.complexIntegral_eq_integral_fibre (hs : t.HasHistorySu
   rw [ExpansionTerm.complexIntegral, f.integral_eq_integral_fibrePoint hF]
   simp_rw [← smul_assoc, hs.integrand_fibrePoint f, toBlock_fibrePoint]
 
-/-- **At almost every value of the fields of the components, `Φ(V_n) = ∏_X w_X · w e^{𝒲(U_n) − E}` at
-almost every `V_n` at which `χ_n(Ω_n) ≠ 0`** (Core, the proof of `lem:step-term`: "`Φ` equal to
+/-- **At almost every value of the fields of the components, `Φ(V_n) = ∏_X w_X · w e^{𝒲(U_n) − E}`
+at almost every `V_n` at which `χ_n(Ω_n) ≠ 0`** (Core, the proof of `lem:step-term`: "`Φ` equal to
 these densities times `e^{𝒲(U_n) − E}` where `χ_n(Ω_n) ≠ 0` and the data has a history";
 `def:density`(iv), last sentence: almost every field at which `χ_n(Ω_n)` does not vanish has a
-history): `IsDensityTerm.ae_expExponent_eq` on the fibres.  The integrand on the fibres is
-`χ_n(Ω_n) Φ(V_n)` at every field (`IsDensityTerm.hasHistorySupport`,
+history): `IsDensityTerm.ae_expExponent_eq` on the fibres.  The integrand on the fibres is `χ_n(Ω_n)
+Φ(V_n)` at every field (`IsDensityTerm.hasHistorySupport`,
 `HasHistorySupport.integrand_fibrePoint`). -/
 theorem IsDensityTerm.ae_ae_fibreExpExponent_eq (ht : t.IsDensityTerm c D S)
     (f : t.ComponentForm) :
@@ -703,7 +705,8 @@ theorem IsDensityTerm.ae_ae_fibreExpExponent_eq (ht : t.IsDensityTerm c D S)
       c.historyTests.labelTest t.label (GField.glue t.haarBonds Vj (f.rest φ)) ≠ 0 →
         f.fibreExpExponent c D φ (GField.glue t.haarBonds Vj (f.rest φ)) =
           f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) •
-            (((t.weight (f.fibrePoint φ Vj) : ℝ) : ℂ) * Complex.exp (t.exponent c D (f.fibrePoint φ Vj))) := by
+            (((t.weight (f.fibrePoint φ Vj) : ℝ) : ℂ) * Complex.exp (t.exponent c D
+                (f.fibrePoint φ Vj))) := by
   refine (f.ae_ae_fibrePoint ht.ae_expExponent_eq).mono fun φ hφ ↦ hφ.mono fun Vj hVj hχ ↦ ?_
   rw [fibreExpExponent_glue]
   rcases eq_or_ne (f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ))) 0 with h0 | h0

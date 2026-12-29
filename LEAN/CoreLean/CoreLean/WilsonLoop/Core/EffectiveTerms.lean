@@ -343,7 +343,8 @@ for every family of sets inside its spaces (Core, the remark after
 family for every `ρ̄`"), if its terms depend on the second entry at the interior bonds only, on the
 pairs of the constructions. -/
 theorem IsRegular.isRegularAlong {𝔘 : PairSets N π} {𝔒 : PairSetsOver N π} {E₀ κ : ℝ} (hE : E.IsRegular G 𝔘 E₀ κ) (h𝔒 : ∀ X, overPairs 𝔒 X ⊆ 𝔘 X)
-    (hI : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X), ∀ q ∈ overPairs 𝔒 X, ∀ q' ∈ overPairs 𝔒 X,
+    (hI : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X), ∀ q ∈ overPairs 𝔒 X,
+        ∀ q' ∈ overPairs 𝔒 X,
       q.EqInner q' → E X q z = E X q' z) : E.IsRegularAlong G 𝔒 E₀ κ where
   holomorphicAlong X hX z hz U := ((hE.holomorphicNear X hX z hz).holomorphicOn.mono fun q hq => h𝔒 X ⟨U, hq⟩).holomorphicAlong
   interior_local := hI

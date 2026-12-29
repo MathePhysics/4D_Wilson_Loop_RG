@@ -42,7 +42,8 @@ structure IsStepTerm {n : ℕ} (hn : n ≤ Φ.D₀.toSeqDom.k) (Rf : ∀ j (hj :
   rTerms_eq : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → t.action.R j hj = Rf j hj
   stateLocal : ∃ f : t.ComponentForm, f.StateLocal
   integrable : MeasureTheory.Integrable t.integrand t.measure
-  /-- **The weight of the term is `1`** (`CoreTerm.weight`; the stop-gap of `IsStepDensity.weight_one`). -/
+  /-- **The weight of the term is `1`** (`CoreTerm.weight`; the stop-gap of
+  `IsStepDensity.weight_one`). -/
   weight_one : t.weight = 1
   countable : t.HasCountableBoundaryTerms
   confined : t.label.ConfinedRelics
@@ -181,7 +182,9 @@ theorem stepHolds_of_terms {n : ℕ} {hk : n < C.k} {Rf Rf' : ∀ j (hj : j ≤ 
   · refine ⟨hk₀, ⟨fun j hj h1 hjn => ?_, fun j hj h1 hjn => ?_, fun j hj h1 hjn => ?_, fun j hj h1 hjn => ?_, ⟨fun j hj h1 hjn => ?_, fun j hj h1 hjn => ?_⟩,
       fun i => (hterm i.1 i.2).1.isTerm⟩, h.coupling_eq, fun j hjn h1 => ?_, fun j hjn h1 => ?_, fun i => (hterm i.1 i.2).1.rTerms_eq, fun j hj h1 hjn => ?_, fun j hj h1 hjn => ?_, fun j hj hjn => ?_, fun i => (hterm i.1 i.2).1.stateLocal,
       fun i => (hterm i.1 i.2).1.integrable, fun i => (hterm i.1 i.2).1.weight_one,
-      fun i => (hterm i.1 i.2).1.countable, fun i => (hterm i.1 i.2).1.confined, fun i => (hterm i.1 i.2).1.nested, fun i => (hterm i.1 i.2).1.axial, fun i => (hterm i.1 i.2).1.regularLayers, fun i => (hterm i.1 i.2).1.fluct_mem,
+      fun i => (hterm i.1 i.2).1.countable, fun i => (hterm i.1 i.2).1.confined, fun i =>
+          (hterm i.1 i.2).1.nested, fun i => (hterm i.1 i.2).1.axial, fun i =>
+          (hterm i.1 i.2).1.regularLayers, fun i => (hterm i.1 i.2).1.fluct_mem,
       fun i => (hterm i.1 i.2).1.rTerms_defined, fun i => (hterm i.1 i.2).1.defined, fun i => (hterm i.1 i.2).1.evalFamilies⟩
     · obtain ⟨hne, hjn⟩ | rfl := hsplit hjn
       · rw [hEo hj hne]; exact h.isDensity.regular j hj h1 hjn

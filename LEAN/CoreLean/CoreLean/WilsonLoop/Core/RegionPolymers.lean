@@ -67,9 +67,13 @@ structure RegionPolymers {Φ : StepFrame C G} {𝒲 : StepWorld Φ} {n : ℕ} {h
   /-- The numbers `P(X)` are the real parts of numbers which extend to complex arguments. -/
   Pc : t.stepTermField Φ.c f T Ω R Λ → Finset (C.pi (n + 1) hk).Idx → ℂ
   Pt_eq : ∀ y ∈ stepNewHistory hT t' Q, ∀ X, Pt y X = ((Pc y X).re : ℂ)
-  outside : ∀ y ∈ stepNewHistory hT t' Q, ∀ X, IsConn X → Disjoint ((C.pi (n + 1) hk).unionSites X) ((C.r (n + 1) hk).unionSites (Ω : Finset _)) → Pt y X = 0
-  inside : ∀ y ∈ stepNewHistory hT t' Q, ∀ X, IsConn X → (C.pi (n + 1) hk).unionSites X ⊆ (C.r (n + 1) hk).unionSites (shrink 1 Λ) →
-    Pt y X = ∑ z ∈ (C.cells (n + 1) hk).pointsIn ((C.pi (n + 1) hk).unionSites X), (𝒯.E + 𝒯.Eg) X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep hT y).background.toConfig) z +
+  outside : ∀ y ∈ stepNewHistory hT t' Q, ∀ X, IsConn X → Disjoint ((C.pi (n + 1) hk).unionSites X)
+      ((C.r (n + 1) hk).unionSites (Ω : Finset _)) → Pt y X = 0
+  inside : ∀ y ∈ stepNewHistory hT t' Q, ∀ X, IsConn X → (C.pi (n + 1) hk).unionSites X ⊆ (C.r
+      (n + 1) hk).unionSites (shrink 1 Λ) →
+    Pt y X = ∑ z ∈ (C.cells (n + 1) hk).pointsIn ((C.pi (n + 1) hk).unionSites X),
+        (𝒯.E + 𝒯.Eg) X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _
+        (fieldStep hT y).background.toConfig) z +
       𝒯.Rn X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep hT y).background.toConfig)
   /-- The numbers of the arguments. -/
   hmw : 𝒲.𝔫.mw ≤ (oldSeq (S₀).seqDom n).mM
@@ -120,7 +124,8 @@ structure RegionPolymers {Φ : StepFrame C G} {𝒲 : StepWorld Φ} {n : ℕ} {h
     (stepSet Φ.c.hG (S₀).seqDom (S₀).labelSites ((S₀).fieldZone kR X) ((S₀).formZone kR X) Φ.Q₀.βd t₀ (2 * ν₁ + ε) (γ₀ + ε) θ' ((S₀).outerRecs Λ hmw hC)
       (fun l => 2 * Φ.c.boundaryFieldRadius (l + 1)) (Φ.s.g n) (Φ.K₁ * (Φ.s.ϑ n / Φ.s.g n)) (Φ.K₂ * (Φ.s.ϑ n / Φ.s.g n)) (Fin.last n) ((S₀).nearRecs Λ hmw hC) univ
       ((S₀).newDomain Φ.Pd kR (fun i => Φ.c.fR * Φ.c.α₀ i) (fun i => Φ.c.fR * Φ.c.α₁ i) 𝒟₀ X))
-    (fun (y : stepNewHistory hT t' Q) l => Form1.cast eN (cutForms (n + 1) (t.stepFluct Φ.c f T Ω R Λ y) l)) (fun y => t.pending (t.stepTermBase Φ.c f T Ω R Λ y))
+    (fun (y : stepNewHistory hT t' Q) l => Form1.cast eN (cutForms (n + 1)
+        (t.stepFluct Φ.c f T Ω R Λ y) l)) (fun y => t.pending (t.stepTermBase Φ.c f T Ω R Λ y))
     (fun y => (PairOn.ofCurrent (aC (S₀).seqDom) Φ.c.hG ((S₀).termSites kR X) (Config.cast eN (fieldStep hT y.1).background.toConfig), 1,
       fun i => Form1.cast eN ((t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams (fieldStep hT y.1).background (i + 1))))
     ((ℓn).bdRelics (Fin.last n) X = ∅) (fun y => Pc y X) (bP * Real.exp (-(9 / 8 * Φ.c.κ * (C.pi (n + 1) hk).linSize X)))

@@ -21,8 +21,8 @@ components of the first class and draws `V_n` anew on the boxes of the treated c
 
 The density of a kept component `Y` reads the old field `V_n` near `Y`.  On the box of `Y`, if `Y`
 is of the second class, the old field is a function of the old fields of `Y` (`keptBlock`);
-elsewhere near `Y` it is the new field, because the boxes of the other treated components lie at the distance
-`10 M R_n a_n` from `Y` (`Label.IsSmallOld.disjoint_bondsMeeting_treatedBox_bondsNear`).
+elsewhere near `Y` it is the new field, because the boxes of the other treated components lie at the
+distance `10 M R_n a_n` from `Y` (`Label.IsSmallOld.disjoint_bondsMeeting_treatedBox_bondsNear`).
 
 ## Main definitions
 

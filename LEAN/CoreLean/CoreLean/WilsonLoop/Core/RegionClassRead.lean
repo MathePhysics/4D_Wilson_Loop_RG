@@ -109,7 +109,8 @@ theorem isGoodAt_lastClass {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toScal
     (h3 := D₀.toSeqDom.cubes) (h4 := D₀.toSeqDom.sep) hle h𝒪 hXP (fun y hy => ?_) (hdeep _ _ hD)).mono fun _ hx _ => hx
   obtain ⟨y, rfl⟩ := exists_cast_eq (t.label.step σ S.hLR).toDomainSeq y
   have hyA : y ∈ (C.pi (n + 1) hk).unionSites X :=
-    Scales.emb_mem_toTorus.1 ((DomainSeq.ef_cast_eq_emb (t.label.step σ S.hLR).toDomainSeq y).subst (motive := fun p => p ∈ C.toScales.toTorus ((C.pi (n + 1) hk).unionSites X)) hy)
+    Scales.emb_mem_toTorus.1 ((DomainSeq.ef_cast_eq_emb (t.label.step σ S.hLR).toDomainSeq y).subst
+        (motive := fun p => p ∈ C.toScales.toTorus ((C.pi (n + 1) hk).unionSites X)) hy)
   obtain ⟨k1, k2⟩ := Finset.mem_inter.1 (hXt hyA)
   exact Finset.mem_inter.2 ⟨Finset.mem_image_of_mem _ k1, Finset.mem_image_of_mem _ k2⟩
 

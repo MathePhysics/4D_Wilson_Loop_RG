@@ -48,7 +48,8 @@ the fibres, and so is the function under the operation of the step at it
 (`HistoryTests.StepIdentitySetting.stepTermIntegrand_nonneg_of_complex`). -/
 theorem stepTermIntegrand_eq_ofReal {f : t.ComponentForm} {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}
     {T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk} (hT : T.HasReferenceFamilies) {Ω : t.label.newRegions hk} {R : Finset (C.s (n + 1) hk).Idx} {t' : ℝ≥0∞} {Λ : Finset (C.r (n + 1) hk).Idx}
-    (hp : t.IsPositive) (y : t.stepTermField c f T Ω R Λ) : ∃ q : ℝ, 0 ≤ q ∧ t.stepTermIntegrand c f T hT Ω R t' Λ y = q := by
+    (hp : t.IsPositive) (y : t.stepTermField c f T Ω R Λ) : ∃ q : ℝ, 0 ≤ q ∧ t.stepTermIntegrand c f
+        T hT Ω R t' Λ y = q := by
   have hΦ (V : GField G (C.cellNum n)) : 0 ≤ f.fibreReducedIntegrand c (stepTermFibre y) V := by
     rw [DensityTerm.ComponentForm.fibreReducedIntegrand, NNReal.smul_def]
     exact smul_nonneg NNReal.zero_le_coe (reducedIntegrand_nonneg hp _)

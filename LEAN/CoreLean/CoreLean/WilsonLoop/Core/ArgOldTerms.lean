@@ -64,7 +64,8 @@ theorem isArgPotential_oldTerms {P : Type*} {h₀ : ℕ} {c C αm r : ℝ} (K : 
           (rowsQ S n mw hmw' hC hG O.σ.cset O.σ.bset rM g (RepArgs.quad (T := TT) x) (B + a x))) ≤ c₁₂)
     (hκ₂ : 5 * (kappaC + 7) ≤ κ) (hκp : 2 ^ 10 * κ ≤ κp) (hη : 2 * η ≤ ts)
     (hb : 2 ^ 27 * (1 + 3 * cζ) * (η / ts) * (nearFactor S n F d₀ * ∑ i : Fin (n + 1), (S.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-      ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀) * Real.exp (-(4 / 5 * κ * linearSize S n (gset S n Y'))) ≤ b) :
+      ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀) * Real.exp
+          (-(4 / 5 * κ * linearSize S n (gset S n Y'))) ≤ b) :
     IsArgPotential hG Y D Rb An fl 𝒟 R t (fun x B => boundaryPot O (RepArgs.quad (T := TT) x) g (B + a x) T
       (fun i => (τ i).withΦ ((o i).fn hG (hjo i) fl p (τ i).dom x) ((o i).formReads x)) Y') b :=
   isArgPotential_boundaryPot (V := fun x => x.U) hle hκ hmM hR ha hsub hY' hat (Φ := fun x i => (o i).fn hG (hjo i) fl p (τ i).dom x) (fun x i => (o i).formReads x)

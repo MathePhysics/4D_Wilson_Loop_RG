@@ -484,7 +484,7 @@ theorem exists_isLinkCentre_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
       · rw [LocalisedSetting.linkData, ComplexData.piecewise_apply_of_mem hi hbB,
           Scales.complexAverages_of_le _ hi, ← h₃]
         have h0 : J.outer = 0 := by
-          funext μ x; simp [hJ, secondLinkArgument, AdF1, Ad]
+          funext μ x; simp [hJ, secondLinkArgument]
         rw [h0, DomainSeq.gaugedMove_zero, expMul_zero_left]
         rfl
     · obtain ⟨B', h₁, h₂, h₃⟩ := hmoves (I := innerForm θ v 𝔞) (fun d _ ↦ ⟨hform d.1 d.2,

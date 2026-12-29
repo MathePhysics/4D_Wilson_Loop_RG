@@ -204,12 +204,15 @@ theorem boundaryPot_transform_pair (h : BoundarySetting O U₁ v₁ g A V A' α 
   obtain ⟨hw0, hw1⟩ := h.weight_mem i
   have e₂ : rangedField O (Quad.move U' v') g A₂ (τ i).idx.hat (Y \ (τ i).idx.hat) p =
       AdF1 u (rangedField O (Quad.move U₁ v₁) g A (τ i).idx.hat (Y \ (τ i).idx.hat) p) := hfull
-  change FieldBounds S (τ i).dom n V₂ F.β (η * (((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (τ i).lay - 1) * (if near i then nearFactor S n F d₀ else 1)))
+  change FieldBounds S (τ i).dom n V₂ F.β (η * (((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n -
+      (τ i).lay - 1) * (if near i then nearFactor S n F d₀ else 1)))
     (rangedField O (Quad.move U' v') g A₂ (τ i).idx.hat (Y \ (τ i).idx.hat) p) at hb₂
-  change FieldBounds S (τ i).inner n V₂ F.β (η * (((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (τ i).lay - 1) * (if near i then nearFactor S n F d₀ else 1)) * nearFactor S n F d₀)
+  change FieldBounds S (τ i).inner n V₂ F.β (η * (((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n -
+      (τ i).lay - 1) * (if near i then nearFactor S n F d₀ else 1)) * nearFactor S n F d₀)
     (rangedField O (Quad.move U' v') g A₂ (τ i).idx.hat (Y \ (τ i).idx.hat) p) at hbi₂
   rw [e₂] at hb₂ hbi₂
-  set ε := ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (τ i).lay - 1) * (if near i then nearFactor S n F d₀ else 1) with hε
+  set ε := ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (τ i).lay - 1) *
+      (if near i then nearFactor S n F d₀ else 1) with hε
   have hη : 0 < η * ε := mul_pos h.η_pos hw0
   have hlt : η * ε < ts := (mul_le_of_le_one_right h.η_pos.le hw1).trans_lt h.η_lt
   refine cauchyConstituent_transform (StepCubes.stepZeta S n k) (AdF1 u) (AdF1_scaleForm u) fun t ht => ?_

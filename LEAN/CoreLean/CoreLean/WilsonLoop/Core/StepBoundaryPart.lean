@@ -202,7 +202,8 @@ theorem HistoryTests.BoundaryChangeStep.isExponentPart_boundaryPart (h𝔱 : H.�
         1 (fun l => Form1.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0 (t.formation.boundaryFields S.P S.background (l + 1))) H' - z) :
       IsExponentPart 𝒜 κ' (2 ^ 27 * (1 + 3 * cζ) * (η / ts) *
           (nearFactor S.seqDom n F d₀ * ∑ i : Fin (n + 1), (S.seqDom.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-            ((S.seqDom.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀))
+            ((S.seqDom.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^ (n -
+                (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀))
         (fun B => (t.action.boundaryPart t.label (C.spacing 0) c.hG (S.oldBackground (S.ofForm B)).toConfig (t.fluct x) (t.pending x)
               (t.formation.boundaryFields c.boundaryParams (S.oldBackground (S.ofForm B))) +
             t.action.relicPart t.label (C.spacing 0) c.hG (S.oldBackground (S.ofForm B)).toConfig (t.fluct x) (t.pending x)

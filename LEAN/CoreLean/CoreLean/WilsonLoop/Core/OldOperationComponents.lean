@@ -17,8 +17,9 @@ The reason is that the regions of large fields increase with the order.  A step 
 (`Z_n ⊆ Z_{n+1}`, `def:step-regions`), and an operation removes from it only the components of the
 first class (the new label after `lem:r-integrals`), in which the condition (iv) excludes remaining
 components.  So the remaining components of the order `j` stay in the region of large fields, and,
-being touch-connected, each lies in one component of it.  The Core has the statement inside the proof
-of `prop:large-field-factors`, step (2) ("the regions increasing with the order"), not as a lemma.
+being touch-connected, each lies in one component of it.  The Core has the statement inside the
+proof of `prop:large-field-factors`, step (2) ("the regions increasing with the order"), not as a
+lemma.
 
 ## Main definitions
 
@@ -29,9 +30,9 @@ of `prop:large-field-factors`, step (2) ("the regions increasing with the order"
 
 ## Main statements
 
-* `Label.mem_touchComponents_remainingCubes_operationIndex`: after the operation of the order `n`, the
-  components of `remainingCubes` at `n` are the components which the operation may treat and which
-  are not of the first class.
+* `Label.mem_touchComponents_remainingCubes_operationIndex`: after the operation of the order `n`,
+  the components of `remainingCubes` at `n` are the components which the operation may treat and
+  which are not of the first class.
 * `Label.StepTermIndex.remainingCubes_index`, `Label.remainingCubes_operationIndex_of_lt`: the later
   steps and operations do not change them.
 * `Label.StepTermIndex.remainingMarksIn_index`, `Label.remainingMarksIn_operationIndex`: they stay

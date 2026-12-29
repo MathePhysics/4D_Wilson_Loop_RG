@@ -40,7 +40,8 @@ theorem Formation.stepSets_of_lt {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation)
 
 /-- **The bare field of data with a history is regular near the first region of small fields** (Core, `lem:old-tests`(i) for `n = 0`): a plaquette of the datum of the layer `0` with a corner
 in the set `𝖸` of the first step and no corner in `Ω_1` is at most `2 ε_0`. -/
-theorem Formation.HasHistory.plaqDev_zero_le {H : HistoryNumbers C G} {O : OldTestsConstants} {eM₁ R₂ : ℕ} {B₃ : ℝ} (hO : O.Holds H.toHistoryTests eM₁ R₂ B₃) (hnum : H.OldTestsNumbers O 0)
+theorem Formation.HasHistory.plaqDev_zero_le {H : HistoryNumbers C G} {O : OldTestsConstants}
+    {eM₁ R₂ : ℕ} {B₃ : ℝ} (hO : O.Holds H.toHistoryTests eM₁ R₂ B₃) (hnum : H.OldTestsNumbers O 0)
     (hM₁ : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.eMc) (ha₀ : 0 ≤ H.cubeTest.a₀v) (hc : H.cubeTest.a₀v ≤ regAvgSmallConst G H.cubeTest.r C.L) {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation)
     {V : Data G C.toScales} (hV : f.HasHistory H V) {p : Site (C.cellNum 0) × Fin 4 × Fin 4} (hp : p.2.1 ≠ p.2.2)
     (h1 : ∃ y ∈ DomainSeq.plaqCornerSites 0 (Nat.zero_le C.k) p, y ∈ f.stepSets 1) (h2 : ∀ y ∈ DomainSeq.plaqCornerSites 0 (Nat.zero_le C.k) p, y ∉ ℓ.Ω 1) :

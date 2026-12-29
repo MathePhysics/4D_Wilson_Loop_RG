@@ -85,8 +85,8 @@ theorem hasRemainingMarksIn_run : ∀ (n : ℕ) (h : n ≤ C.k),
 Core** (`def:treated-components`): a component of a term of `F_{n+1} T ϱ_n` is one of them iff it
 has (i)–(iii) and (v) (`Label.IsSmallOld`) and no component which the operation of an order
 `h ≤ j < n + 1` has left untreated or made a component of the second class
-(`CubeSystem.remainingCubes`, `Label.mem_touchComponents_remainingCubes_operationIndex`) lies in it.  The
-order `h` of the operation is at least those of the earlier operations, which for a tube is
+(`CubeSystem.remainingCubes`, `Label.mem_touchComponents_remainingCubes_operationIndex`) lies in it.
+The order `h` of the operation is at least those of the earlier operations, which for a tube is
 `ParameterConstants.TubeSetting.IsRunData.oldOrder_mono` and for the setting of the construction
 `RunData.IsConstructionSetting.oldOrder_mono`. -/
 theorem mem_oldComponents_run_iff (h : n + 1 ≤ C.k)

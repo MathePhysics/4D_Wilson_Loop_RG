@@ -96,7 +96,8 @@ def RegularFamily.HasLocalCellBound {C : CubeSystem} {n j : ℕ} {hj : j ≤ C.k
   (j + 2 ≤ ℓ.cellLayer hj b → ∃ u : Site C.size → G.carrier,
     (∀ X ∈ Cubes.domains (C.pi j hj).num, ∀ hX : (C.pi j hj).unionSites X ⊆ ℓ.lowerCellCube hj b,
       ∀ z ∈ (C.cells j hj).pointsIn ((C.pi j hj).unionSites X),
-        E X (((PairOn.ofCurrent a hG (ℓ.lowerCellCube hj b) U).gauge fun x ↦ u x).interiorPart.restrict
+        E X (((PairOn.ofCurrent a hG (ℓ.lowerCellCube hj b) U).gauge fun x ↦
+            u x).interiorPart.restrict
           hX) z = E X (PairOn.ofCurrent a hG _ U) z) ∧
     ‖E.nearCellSum β b (ℓ.cellReach hj b) (PairOn.ofCurrent a hG (ℓ.lowerCellCube hj b) U) u‖ ≤ R)
 

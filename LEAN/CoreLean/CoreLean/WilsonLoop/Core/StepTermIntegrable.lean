@@ -602,7 +602,8 @@ theorem HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le (hs : t.HasHi
   refine lintegral_mono_ae ?_
   filter_upwards [hΦu] with φ hφ
   have he : ∀ Vj : t.haarBonds → G.carrier,
-      (f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) : ℝ≥0∞) * ‖t.integrand (f.fibrePoint φ Vj)‖ₑ =
+      (f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) : ℝ≥0∞) * ‖t.integrand
+          (f.fibrePoint φ Vj)‖ₑ =
         ‖c.historyTests.labelTest t.label (GField.glue t.haarBonds Vj (f.rest φ)) •
           f.fibreReducedIntegrand c φ (GField.glue t.haarBonds Vj (f.rest φ))‖ₑ := fun Vj ↦ by
     rw [← hs.integrand_fibrePoint f, NNReal.smul_def, eNorm_smul,

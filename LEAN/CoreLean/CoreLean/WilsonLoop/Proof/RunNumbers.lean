@@ -247,8 +247,8 @@ data do not read** (`PreCouplingConstants.eventually_exists_isWLRun`): the rate 
 ([WL] `app:constants`, stage 3), the radii `ρ`, `ρ̄` and the number `θ` of the collection (Core
 `def:collection`, `def:evaluation-pairs`), the factor `f_R` and the common radii `θ_i`, `𝔡_i` of
 the boundary and relic terms (Core `def:density`(v); `thm:step-density` takes
-`θ_i = c_θ g_{i-1}/ε_{i-1}`, `𝔡_i = c_h g_{i-1}²/ε_{i-1}`, `DensityConstants.HasCouplingRadii`), and the factor `K_m` of the second threshold
-of a step (Core `def:step-regions`(vi)).
+`θ_i = c_θ g_{i-1}/ε_{i-1}`, `𝔡_i = c_h g_{i-1}²/ε_{i-1}`, `DensityConstants.HasCouplingRadii`), and
+the factor `K_m` of the second threshold of a step (Core `def:step-regions`(vi)).
 
 They enter the densities, so the existence statements on the runs take them as arguments, for every
 tube setting and after `γ`: the radii `ρ_i` are functions of the tube, whereas `κ`, `f_R`

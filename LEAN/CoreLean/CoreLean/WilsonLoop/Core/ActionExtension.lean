@@ -300,7 +300,8 @@ theorem rPart_extend (hcol : T.IsCollection ℓ ρ) (hsep : ℓ.IsNested) (hw : 
       have hno : ¬ ℓ.IsCollected ρ (j + 1) hj X := Label.not_isCollected_of_lt (by change n < (j + 1 : ℕ) + ρ.depth C (j + 1); omega)
       rw [← hcX]
       tauto
-    · refine disjoint_left.2 fun X hX hX' => (mem_filter.1 hX).2.2 ((hcoll X).2 (mem_filter.1 hX').2.2)
+    · refine disjoint_left.2 fun X hX hX' =>
+        (mem_filter.1 hX).2.2 ((hcoll X).2 (mem_filter.1 hX').2.2)
   · rw [dite_eq_right h, add_zero]
     refine congrArg (fun s => (T.R (j + 1) hj).sumOver a hG s U) (filter_congr fun X _ => and_congr_right fun _ => not_congr ⟨h1 X, fun hc => ?_⟩)
     by_contra hn

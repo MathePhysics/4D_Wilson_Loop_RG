@@ -51,11 +51,13 @@ against `F` is the integral of `F(M(V_n))` times the weight `torusWeight` agains
 theorem IsDensityTerm.complexIntegral_stepTerm_univ (ht : t.IsDensityTerm c D S) (h0 : t.label.NoLargeFields) (hint : Integrable t.integrand t.measure)
     (hf : f.StateLocal) (hs : StepFrame.IsSplitSetting c D f T B t') (hΩ : Ω.1 = univ)
     (hm : Measurable (t.stepTermIntegrand c f T hs.reference Ω ∅ t' univ))
-    (hint' : Integrable (t.stepTermIntegrand c f T hs.reference Ω ∅ t' univ) (t.stepTermMeasure c f T Ω ∅ univ))
+    (hint' : Integrable (t.stepTermIntegrand c f T hs.reference Ω ∅ t' univ)
+        (t.stepTermMeasure c f T Ω ∅ univ))
     {F : GField G (C.cellNum (n + 1)) → ℝ} (hF : Measurable F) (hFb : ∃ c, ∀ V', |F V'| ≤ c) :
     (t.stepTerm c f T hs.reference Ω ∅ t' univ hm).complexIntegral (fun V ↦ (F V : ℂ)) =
       t.complexIntegral fun V => ((F (stepAverage C.toScales c.historyTests.cubeTest.hr n hk V) * c.historyTests.torusWeight t.label hk T.g V : ℝ) : ℂ) := by
-  rw [complexIntegral_stepTerm (hs.bounded_reducedIntegrand ht) hs.isBoundaryChange hs.numbers (hs.containsBoundaryHull Ω)
+  rw [complexIntegral_stepTerm (hs.bounded_reducedIntegrand ht) hs.isBoundaryChange hs.numbers
+      (hs.containsBoundaryHull Ω)
     (empty_subset _) hs.threshold hm hint' hF hFb]
   obtain ⟨cF, hcF⟩ := hFb
   obtain ⟨cW, hcW⟩ := c.historyTests.exists_groupedWeight_le t.label hk T.g
@@ -67,7 +69,8 @@ theorem IsDensityTerm.complexIntegral_stepTerm_univ (ht : t.IsDensityTerm c D S)
       (measurable_id.prodMk (measurable_stepAverage C.toScales c.historyTests.cubeTest.hr n hk))).mul (c.historyTests.measurable_torusPass T.minimiserSetting (heM₁ := T.minimiserSetting.eM₁_le))
   have hFW : Measurable fun V ↦ ((F (stepAverage C.toScales c.historyTests.cubeTest.hr n hk V) * c.historyTests.torusWeight t.label hk T.g V : ℝ) : ℂ) :=
     Complex.measurable_ofReal.comp ((hF.comp (measurable_stepAverage C.toScales c.historyTests.cubeTest.hr n hk)).mul hWm)
-  rw [ht.hasHistorySupport.complexIntegral_eq_integral_fibre f (t.integrable_smul_comp_toBlock hint hFW.stronglyMeasurable (c := cF * (cW * 1)) fun V ↦ by
+  rw [ht.hasHistorySupport.complexIntegral_eq_integral_fibre f (t.integrable_smul_comp_toBlock hint
+      hFW.stronglyMeasurable (c := cF * (cW * 1)) fun V ↦ by
     rw [Complex.norm_real, Real.norm_eq_abs, abs_mul, HistoryTests.torusWeight, abs_mul]
     have h1 := hcF (stepAverage C.toScales c.historyTests.cubeTest.hr n hk V)
     have h2 := hcW' V (stepAverage C.toScales c.historyTests.cubeTest.hr n hk V)
@@ -76,13 +79,16 @@ theorem IsDensityTerm.complexIntegral_stepTerm_univ (ht : t.IsDensityTerm c D S)
   refine integral_congr_ae (Filter.Eventually.of_forall fun φ => ?_)
   have h1 := (T.componentFibre hs.reference f φ).term_univ_eq_integral h0 hΩ (ht.measurable_fibreExpExponent_right f φ).stronglyMeasurable
     (f.exists_norm_fibreExpExponent_le hs.bounded φ) (fun σ Vj hne hP ↦
-      hs.regular.isRegularData_fibre ht.hasHistorySupport hf φ Vj (by rwa [ht.fibreReducedIntegrand_eq f]) σ hP) hF ⟨cF, hcF⟩ t'
+      hs.regular.isRegularData_fibre ht.hasHistorySupport hf φ Vj
+          (by rwa [ht.fibreReducedIntegrand_eq f]) σ hP) hF ⟨cF, hcF⟩ t'
   refine Eq.trans ?_ (h1.trans ?_)
   · refine integral_congr_ae (Filter.Eventually.of_forall fun Vout => setIntegral_congr_fun
       (IsReferenceFamily.measurableSet ((T.componentFibre hs.reference f φ).isStepReferenceFamily Ω Vout)) fun w hw => ?_)
     rw [ht.fibreReducedIntegrand_eq f]
-    exact ((T.componentFibre hs.reference f φ).outerFactor_smul_regionFluctIntegral_eq hs.isBoundaryChange hs.numbers Ω
-      (((T.componentFibre hs.reference f φ).containsBoundaryHull_iff_stepOuter_subset _).2 (hs.outer Ω))
+    exact ((T.componentFibre hs.reference f φ).outerFactor_smul_regionFluctIntegral_eq
+        hs.isBoundaryChange hs.numbers Ω
+      (((T.componentFibre hs.reference f φ).containsBoundaryHull_iff_stepOuter_subset _).2
+          (hs.outer Ω))
       (empty_subset _) hs.threshold_le
       univ (f.fibreExpExponent c D φ) F Vout hw).symm
   · refine integral_congr_ae (Filter.Eventually.of_forall fun Vj ↦ ?_)

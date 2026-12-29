@@ -71,9 +71,9 @@ construction (`RunData`): they are interfaces to the Core's sections "The Step o
   `lem:old-tests`, `θ` and `ρ̄` of the collection, `δ̄_j`, the depth and `δ'_j`.  The common radii
   of the boundary and relic terms are those of `thm:step-density`, `θ_i = c_θ g_{i−1} / ε_{i−1}`
   and `𝔡_i = c_h g_{i−1}² / ε_{i−1}`, with `c_θ`, `c_h` of `DensityConstructionConstants`
-  (`RunData.IsConstructionSetting.rotationRadius_succ`, `.boundaryFieldRadius_succ`).  Not pinned, each
-  a debt: the radii `ρ_i` of the collection (functions of the system, `prop:chain-membership`), the
-  width of the operations (the Core takes it from the locality of the fresh density), the factor
+  (`RunData.IsConstructionSetting.rotationRadius_succ`, `.boundaryFieldRadius_succ`).  Not pinned,
+  each a debt: the radii `ρ_i` of the collection (functions of the system, `prop:chain-membership`),
+  the width of the operations (the Core takes it from the locality of the fresh density), the factor
   `K_m` beyond `K_m ≥ 1` (ledger #1991), the leastness of the block size `M_c`
   (`eq:layer-condition`), the number `C_* M⁶ C₉` of the coefficients, which is a free number of
   `DensityConstructionConstants`, the log radius `r_G` (any log radius of the group,

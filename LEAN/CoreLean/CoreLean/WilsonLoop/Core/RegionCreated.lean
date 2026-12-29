@@ -55,7 +55,10 @@ def _root_.CoreLean.WalkFamilies.OldRTerms.region {β κ Λ : ℝ} {n : ℕ} {ϱ
     exact ⟨w, hw, h.mem, h.holo, h.bound, h.gauge⟩
 
 /-- **The numbers of the new terms of a step on one sequence of domains** as those of a step on another one with the same coupling and cut-offs. The decay `ω_M` from layer to layer depends on the separation of the sequence, so that its smallness is a hypothesis. -/
-def createdNumsRegion {T : Finset (FinerIdx (S := D'.toSeqDom) (hst'.toStepGeometry hL Q' hQ' OD' hNt').step.lt_k.le)} (hω : (C.L : ℝ) ^ 4 * layerOmega D.toSeqDom F ≤ 1 / 2) (hg : 𝒞'.g = 𝒞.g) (hχ : ∀ b b', X'.cut.χ b' = X.cut.χ b) (hQβ : Q.βd = Q'.βd)
+def createdNumsRegion {T : Finset (FinerIdx (S := D'.toSeqDom) (hst'.toStepGeometry hL Q' hQ' OD'
+                         hNt').step.lt_k.le)} (hω : (C.L : ℝ) ^ 4 * layerOmega D.toSeqDom F ≤ 1 / 2)
+                         (hg : 𝒞'.g = 𝒞.g) (hχ : ∀ b b',
+                         X'.cut.χ b' = X.cut.χ b) (hQβ : Q.βd = Q'.βd)
     (ν₂ : X'.CreatedNums F κp c₁₂ C₁₉ T mv Bb t ϱ) : X.CreatedNums F κp c₁₂ C₁₉ T mv Bb t ϱ where
   α := ν₂.α
   b₀ := ν₂.b₀

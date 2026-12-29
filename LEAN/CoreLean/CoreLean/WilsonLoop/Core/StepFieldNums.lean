@@ -47,19 +47,23 @@ theorem exists_gamma_stepOld (D : ThresholdData) (hp₀ : 1 / 2 < D.p₀) (hq : 
     (hκ₀ : 5 < κ₀) (hf : 0 < f) (hc : 0 < c) (hcζ : 0 ≤ cζ) (hβw : 0 ≤ βw) (hB₀ : 0 ≤ B₀) (hC₁₉ : 0 ≤ C₁₉) (hCb : 0 ≤ Cb) (hKε : 0 < Kε) (hc₁₂ : 0 < c₁₂) (hrs : 0 < rs) (hct : 0 < ct) (hτ : 0 < τ) :
     ∃ γ₅ : ℝ, 0 < γ₅ ∧ γ₅ < 1 ∧ ∀ (γ : ℝ) (hγ : 0 < γ), γ ≤ γ₅ → ∀ {s : StepNumbers} {C : CubeSystem}, s.IsAdmissible { D with γ := γ, γ_pos := hγ } C → C.L = L → C.eM = e →
       (∀ j, j + 2 ≤ C.k → C.eR j ≤ C.eR (j + 2) + 1) ∧ ∀ {n : ℕ}, n + 1 ≤ C.k → ∀ {S : SeqDom}, S.L = C.L → ∀ {F : WalkNums}, F.δ = δ →
-        ∀ {mw : ℕ} (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw), (L : ℝ) ^ 12 * layerOmega S F ≤ 1 / 2 →
+        ∀ {mw : ℕ} (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw),
+            (L : ℝ) ^ 12 * layerOmega S F ≤ 1 / 2 →
         ∀ {R : CollectionRadii}, R.depthConstant { D with γ := γ, γ_pos := hγ } C f c ≤ KD → (∀ j ≤ n, R.ρ₀ j = s.α₀ j / f) → (∀ j ≤ n, R.ρ₁ j = s.α₁ j / f) →
           (∀ j ≤ n, R.ρ₂ j = c * R.ρ₀ j) →
         ∀ {ϱ : ℕ → ℝ}, (∀ j ≤ n, 0 ≤ ϱ j ∧ ϱ j ≤ s.ĝ j ^ κ₀) → ∀ (T : Finset (Fin (n + 1))) {Bb ts : ℝ}, Bb ≤ Cb * (Kε * s.ϑ n) → ct * s.α₀ n ≤ ts →
           Kε * s.ϑ n ≤ rs ∧ 16 * Real.exp (112 * κp) * Bb ≤ c₁₂ ∧ ∃ η : ℝ, 0 < η ∧ 2 * η ≤ ts ∧ 2 * (C.L : ℝ) ^ 3 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb ≤ η ∧
           (2 + cζ) * (1 / 5 * (C.L : ℝ) ^ 2 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb) ≤ 1 / 512 ∧
           ∀ {x : ℝ}, 0 ≤ x → x ≤ 1 / 512 → 0 ≤ Bb → ∀ {Kb : ℕ → ℝ}, (∀ i, Kb i ≤ 2 * B₀ * relicCount C s.ĝ i) → ∃ ε₃ ε₄ ε₅ : ℝ,
-            2 ^ 39 * PolymerGrid.D7 * (1 + 3 * cζ) * (η / ts) * (∑ j ∈ T, (C.L : ℝ) ^ (4 * (n - (j : ℕ))) * ((C.L : ℝ) ^ 3 * layerOmega S F) ^ (n - min n ((j : ℕ) + R.depth C j - 1) - 1) *
+            2 ^ 39 * PolymerGrid.D7 * (1 + 3 * cζ) * (η / ts) * (∑ j ∈ T, (C.L : ℝ) ^ (4 * (n -
+                (j : ℕ))) * ((C.L : ℝ) ^ 3 * layerOmega S F) ^ (n - min n
+                ((j : ℕ) + R.depth C j - 1) - 1) *
               ϱ j) ≤ ε₃ ∧
             2 ^ 50 * PolymerGrid.D7 * ((C.L : ℝ) ^ C.eM) ^ 4 * (C.L : ℝ) ^ 8 * βw * weightRho S cζ (FieldNums.η₀ hmw' hC F κp C₁₉ Bb) *
               (x + 10 * weightRho S cζ (FieldNums.η₀ hmw' hC F κp C₁₉ Bb)) ≤ ε₄ ∧
             2 ^ 27 * (1 + 3 * cζ) * (η / ts) * (nearFactor S n F (4 * Label.reach C n) * ∑ i : Fin (n + 1), (C.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-              ((C.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (i : ℕ) - 1) * (B₀ * (2 * PolymerGrid.D7) + (Kb i + (C.L : ℝ) ^ 4 * Kb ((i : ℕ) - 1))) + PolymerGrid.D7 * B₀) ≤ ε₅ ∧
+              ((C.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (i : ℕ) - 1) * (B₀ * (2 * PolymerGrid.D7) +
+                  (Kb i + (C.L : ℝ) ^ 4 * Kb ((i : ℕ) - 1))) + PolymerGrid.D7 * B₀) ≤ ε₅ ∧
             0 ≤ ε₃ + ε₄ + ε₅ ∧ ε₃ + ε₄ + ε₅ ≤ τ := by
   obtain ⟨Cη, hCη, Hη⟩ := exists_etaConst L (κp := κp) hδ hC₁₉ (mul_nonneg hCb hKε.le)
   obtain ⟨γ₁, h₁, h₁', H₁⟩ := exists_gamma_oldTerms D ((by norm_num : (0 : ℝ) ≤ 1 / 2).trans hp₀.le) hq hq₁ L e (KD := KD) hδ hκ₀ hf hc hcζ hβw hB₀ hCη.le hct hτ

@@ -140,7 +140,8 @@ structure DensityConstants where
   B₀ : ℝ
   /-- The factor `f_R > 1` by which the terms which a step creates are defined beyond the radii
   `α_{0,j}`, `α_{1,j}` (Core, `def:density`, `sec:labels`): the domains of the `𝐑`-terms, the
-  boundary terms and the relic terms lie in the spaces with the radii `f_R α_{0,j}`, `f_R α_{1,j}`. -/
+  boundary terms and the relic terms lie in the spaces with the radii `f_R α_{0,j}`, `f_R α_{1,j}`.
+  -/
   fR : ℝ
   /-- The radii of rotation `θ_i` of the boundary and relic terms, the same for the families of all
   the scales (Core, `def:density`(v)). `thm:step-density` takes `θ_i = c_θ g_{i-1}/ε_{i-1}`

@@ -96,7 +96,8 @@ theorem rows_le {x : RepArgs N (SequenceAverages.N0 S) j} (hx : x ∈ 𝒟) (hb 
     ((h.adm x hx hb hl).mono (preimage_mono (gset_mono (Finset.union_subset hX Finset.sdiff_subset))))
 
 /-- **The setting of the old `𝐑`-terms at an argument** (`cor:layer-r-potentials`), for terms with the centre in `Y'`. -/
-theorem layerSetting (hle : G.carrier ≤ G.complexified) (hL : 11 ≤ S.L) (hβ : F.β ≤ 1) (hLω : (S.L : ℝ) ^ 3 * layerOmega S F ≤ 1) (hn' : 0 ≤ n')
+theorem layerSetting (hle : G.carrier ≤ G.complexified) (hL : 11 ≤ S.L) (hβ : F.β ≤ 1) (hLω :
+    (S.L : ℝ) ^ 3 * layerOmega S F ≤ 1) (hn' : 0 ≤ n')
     (hn1 : 6 * (S.L : ℝ) ^ 3 * n' ≤ 1) {T : Finset (FinerIdx hj.le)} {f : FinerIdx hj.le → Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) → ℂ}
     {𝔇 : FinerIdx hj.le → Set (Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))} {κ η ts cζ : ℝ} {ϱ : Fin (n + 1) → ℝ}
     (hT : ∀ i ∈ T, Cubes.IsConn i.2 ∧ ReadsOn i.dom (f i)) (hϱ : ∀ i, 0 ≤ ϱ i) (ho : ∀ i ∈ T, IsOldTerm G i.dom (𝔇 i) (f i) (ϱ i.1 * Real.exp (-(κ * i.size))))
@@ -134,7 +135,8 @@ theorem layerSetting (hle : G.carrier ≤ G.complexified) (hL : 11 ≤ S.L) (hβ
 the domain are sites of `D` with the bounds of the forms; the blocks of the old sequence there have scales at most `lay i`; the arguments lie in the set `moveRead` of the
 domain of the term. -/
 theorem oldRTerms (hle : G.carrier ≤ G.complexified) (hκ : 0 < κp) (hmM : 3 ≤ mw) (hR : IsRowsMap O g t') (hL : 11 ≤ S.L) (hβ : F.β ≤ 1)
-    (hLω : (S.L : ℝ) ^ 3 * layerOmega S F ≤ 1) (hn' : 0 ≤ n') (hn1 : 6 * (S.L : ℝ) ^ 3 * n' ≤ 1) {T : Finset (FinerIdx hj.le)}
+    (hLω : (S.L : ℝ) ^ 3 * layerOmega S F ≤ 1) (hn' : 0 ≤ n') (hn1 : 6 * (S.L : ℝ) ^ 3 * n' ≤ 1)
+        {T : Finset (FinerIdx hj.le)}
     {f : FinerIdx hj.le → Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) → ℂ}
     {𝔇 : FinerIdx hj.le → Set (Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))} {κ η ts cζ b : ℝ} {ϱ : Fin (n + 1) → ℝ}
     (hT : ∀ i ∈ T, Cubes.IsConn i.2 ∧ ReadsOn i.dom (f i)) (hϱ : ∀ i, 0 ≤ ϱ i)
@@ -142,7 +144,8 @@ theorem oldRTerms (hle : G.carrier ≤ G.complexified) (hκ : 0 < κp) (hmM : 3 
     (hinv : ∀ i ∈ T, i.hat ⊆ Y' → RealInvariant G i.dom (𝔇 i) (f i)) (hdom : ∀ i ∈ T, i.hat ⊆ Y' → ∀ z ∈ RetainedSmallField.fineSet S i.dom, z ∈ D)
     (hYs : ∀ i ∈ T, i.hat ⊆ Y' → i.dom ⊆ Ys) (hm : ∀ x ∈ 𝒟, ∀ i ∈ T, i.hat ⊆ Y' → x ∈ moveRead hG i.dom n F.β ts (𝔇 i)) {lay : FinerIdx hj.le → ℕ}
     (hlay : ∀ i ∈ T, lay i ≤ n) (hold : ∀ i ∈ T, i.hat ⊆ Y' → ∀ x ∈ RetainedSmallField.fineSet S i.dom, oldScale S n mw hmw' hC x ≤ lay i)
-    {ε : Fin (n + 1) → ℝ} (hε0 : ∀ j, 0 ≤ ε j) (hε : ∀ i ∈ T, ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1) ≤ ε i.1)
+    {ε : Fin (n + 1) → ℝ} (hε0 : ∀ j, 0 ≤ ε j) (hε : ∀ i ∈ T, ((S.L : ℝ) ^ 3 * layerOmega S F) ^
+        (n - lay i - 1) ≤ ε i.1)
     (hκ₂ : 5 * (kappaC + 6) ≤ κ) (hκp : 2 ^ 10 * κ ≤ κp) (hη0 : 0 < η) (hη : 2 * η ≤ ts) (hη₀ : 2 * (S.L : ℝ) ^ 3 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb ≤ η)
     (hcζ : 0 ≤ cζ) (hζ : ∀ (k : Fin 4 → Fin (StepCubes.stepQ S n)) X, ZetaBounds S X n cζ (StepCubes.stepZeta S n k))
     (hb : 2 ^ 39 * PolymerGrid.D7 * (1 + 3 * cζ) * (η / ts) * (∑ j ∈ T.image Sigma.fst, (S.L : ℝ) ^ (4 * (n - (j : ℕ))) * ε j * ϱ j) *

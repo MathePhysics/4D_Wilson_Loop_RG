@@ -47,7 +47,8 @@ theorem samePair_current (hG : G.LieInput) {S : SeqDom} {X : Set (Tor (ellT S.L 
   ⟨h, fun _ _ hx => current_congr_interior hG h hx⟩
 
 /-- `L³ω_M ≤ 1` from `L⁴ω_M ≤ ½`. -/
-theorem cube_layerOmega_le {S : SeqDom} {F : WalkNums} (h : (S.L : ℝ) ^ 4 * layerOmega S F ≤ 1 / 2) :
+theorem cube_layerOmega_le {S : SeqDom} {F : WalkNums} (h :
+    (S.L : ℝ) ^ 4 * layerOmega S F ≤ 1 / 2) :
     (S.L : ℝ) ^ 3 * layerOmega S F ≤ 1 := by
   have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have h1 := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hL (by norm_num : 3 ≤ 4))
@@ -128,7 +129,8 @@ theorem StepWalkField.isExponentPart_layer (h : StepWalkField O g 𝒜 Bb ε ℋ
     {Φ : FinerIdx hj.le → Form1 N (SequenceAverages.N0 𝒢.S) → ℂ} {lay : FinerIdx hj.le → ℕ} {ϱ : Fin (n + 1) → ℝ} (hϱ : ∀ j, 0 ≤ ϱ j)
     (hlay : ∀ i ∈ T, lay i ≤ n ∧ ∀ x ∈ fineSet 𝒢.S i.dom, oldScale 𝒢.S n mw hmw' hC x ≤ lay i) (hconn : ∀ i ∈ T, Cubes.IsConn i.2)
     (hreads : ∀ i ∈ T, FormReads i.dom (Φ i)) (hterm : ∀ i ∈ T, FormFam hG 𝒢.S i.dom n F.β 𝒢.D.U ts (Φ i) (ϱ i.1 * Real.exp (-(κ' * i.size))))
-    {ε' : Fin (n + 1) → ℝ} (hε0 : ∀ j, 0 ≤ ε' j) (hε : ∀ i ∈ T, ((𝒢.S.L : ℝ) ^ 3 * layerOmega 𝒢.S F) ^ (n - lay i - 1) ≤ ε' i.1)
+    {ε' : Fin (n + 1) → ℝ} (hε0 : ∀ j, 0 ≤ ε' j) (hε : ∀ i ∈ T, ((𝒢.S.L : ℝ) ^ 3 * layerOmega 𝒢.S F)
+        ^ (n - lay i - 1) ≤ ε' i.1)
     {b₀ : FinerIdx hj.le → ℂ} {b₁ : 𝒢.Fld → FinerIdx hj.le → ℂ} (h₁ : ∀ A ∈ 𝒜, ∀ i ∈ T, Φ i (ℋ A) = b₁ A i) (h₀ : ∀ i ∈ T, Φ i 0 = b₀ i) :
     IsExponentPart 𝒜 κ' (2 ^ 39 * PolymerGrid.D7 * (1 + 3 * cζ) * (η / ts) *
         ∑ j ∈ T.image Sigma.fst, (𝒢.S.L : ℝ) ^ (4 * (n - (j : ℕ))) * ε' j * ϱ j) (fun A => ∑ i ∈ T, (b₁ A i - b₀ i))

@@ -203,25 +203,32 @@ theorem TorusStep.exists_regionPolymers (𝒯 : TorusStep 𝒲 hk Rf D) (h : IsR
   let ba := RegionBase.ofNums h ht hu (sInf {m : ℕ | ((C.L : ℝ) ^ m)⁻¹ ≤ Φ.c.ᾱ₀}) lam
   let w := (stepLocalWeights ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m 𝒲.gap h.split.numbers.M_le h.newΛ_eq h.stateLocal t').toStepWeights h.newΛ_eq
   -- the function under the integral vanishes at the fields which are not good
-  have h0 : ∀ y ∈ Q, y ∉ goodFields f h.split.reference Ω R Λ t' Q → t.stepTermIntegrand Φ.c f T h.split.reference Ω R t' Λ y = 0 := fun y hy hy' => by
-    have k := exists_stepTermIntegrand_eq_weight_smul.choose_spec.2 ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m 𝒲.gap ht.isTerm ht.axial ht.weight_one h.stateLocal h.split.reference h.split.isBoundaryChange 𝒲.fieldClose 𝒲.c_bc_le h.split.numbers
+  have h0 : ∀ y ∈ Q, y ∉ goodFields f h.split.reference Ω R Λ t' Q → t.stepTermIntegrand Φ.c f T
+      h.split.reference Ω R t' Λ y = 0 := fun y hy hy' => by
+    have k := exists_stepTermIntegrand_eq_weight_smul.choose_spec.2 ba.A ba.γr_nonneg
+        ba.innerSet_subset ba.u.m 𝒲.gap ht.isTerm ht.axial ht.weight_one h.stateLocal
+        h.split.reference h.split.isBoundaryChange 𝒲.fieldClose 𝒲.c_bc_le h.split.numbers
       (h.split.outer Ω) h.split.threshold h.split.threshold_le h.R_sub h.newΛ_eq h.Λ_sub (D := D) (by rw [h.g_eq, hgD]) (𝒲.thr_small n hk).1 (𝒲.thr_small n hk).2 (hQ y hy)
       (fun h1 h2 h3 h4 h5 => absurd ⟨hy, h1, h2, h3, h4, h5⟩ hy') (fun h1 h2 h3 h4 h5 => absurd ⟨hy, h1, h2, h3, h4, h5⟩ hy')
       (fun h1 h2 h3 h4 h5 => absurd ⟨hy, h1, h2, h3, h4, h5⟩ hy') (𝒥 := 0) (fun h1 h2 h3 h4 h5 => absurd ⟨hy, h1, h2, h3, h4, h5⟩ hy')
     rw [k, IsRegionStep.weight_eq_zero (h := h) ba hy hy', mul_zero, zero_smul]
-  have hin' : ∀ y ∈ stepNewHistory h.split.reference t' Q, y ∈ goodFields f h.split.reference Ω R Λ t' Q := fun y hy => by
+  have hin' : ∀ y ∈ stepNewHistory h.split.reference t' Q, y ∈ goodFields f h.split.reference Ω R Λ
+      t' Q := fun y hy => by
     obtain ⟨h1, h2⟩ := mem_of_mem_stepNewHistory hy
     by_contra h3
     exact h1 (h0 y h2 h3)
   -- the numbers at the good fields
   obtain ⟨cd, P, hval, hout, hins, hpart⟩ : ∃ (cd : ℝ) (P : goodFields f h.split.reference Ω R Λ t' Q → Finset (C.pi (n + 1) hk).Idx → ℂ),
-      (∀ y : goodFields f h.split.reference Ω R Λ t' Q, t.stepTermIntegrand Φ.c f T h.split.reference Ω R t' Λ y.1 =
+      (∀ y : goodFields f h.split.reference Ω R Λ t' Q, t.stepTermIntegrand Φ.c f T
+          h.split.reference Ω R t' Λ y.1 =
         (Φ.c.historyTests.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (t.stepTermToBlock Φ.c f T Ω R Λ y.1) * ((w.total h.newΛ_eq y.1 : ℝ≥0) : ℝ)) •
           Complex.exp (t.exponentAt Φ.c D (t.stepTermBase Φ.c f T Ω R Λ y.1) (fieldStep h.split.reference y.1).background +
             ∑ X ∈ domains (C.pi (n + 1) hk).num, ((P y X).re : ℂ) + (stepExponentConstant T Ω cd : ℝ))) ∧
       (∀ y X, IsConn X → Disjoint ((C.pi (n + 1) hk).unionSites X) ((C.r (n + 1) hk).unionSites (Ω : Finset _)) → P y X = 0) ∧
       (∀ y X, IsConn X → (C.pi (n + 1) hk).unionSites X ⊆ (C.r (n + 1) hk).unionSites (shrink 1 Λ) →
-        ((P y X).re : ℂ) = ∑ z ∈ (C.cells (n + 1) hk).pointsIn ((C.pi (n + 1) hk).unionSites X), (𝒯.E + 𝒯.Eg) X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep h.split.reference y.1).background.toConfig) z +
+        ((P y X).re : ℂ) = ∑ z ∈ (C.cells (n + 1) hk).pointsIn ((C.pi (n + 1) hk).unionSites X),
+            (𝒯.E + 𝒯.Eg) X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep h.split.reference
+            y.1).background.toConfig) z +
           𝒯.Rn X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep h.split.reference y.1).background.toConfig)) ∧
       ∀ X ∈ (ℓn).boundaryDomains (Fin.last n), HasPart G (S₀).labelSites ((S₀).readRecs Sbn kR X) (((ℓn).bdRelics (Fin.last n) X).biUnion C.relicAnchors |>.image (Site.cast eN))
         (stepSet Φ.c.hG (S₀).seqDom (S₀).labelSites ((S₀).fieldZone kR X) ((S₀).formZone kR X) Φ.Q₀.βd ba.u.t₀ (2 * ba.u.ν₁ + ba.u.ε) (ba.u.γ₀ + ba.u.ε) ba.u.θ ((S₀).outerRecs Λ ba.hmw ba.hC)
@@ -284,7 +291,8 @@ theorem TorusStep.exists_regionPolymers (𝒯 : TorusStep 𝒲 hk Rf D) (h : IsR
     outer := hba.outer
     read := hba.read
     bP := Real.exp (2 * Φ.c.κ) * stepE₀ 𝒲.𝔫.F (Module.finrank ℝ (JacReal.VR Φ.c.hG)) C.L C.eM Φ.c.κ + 6 * ba.u.β
-    part := fun X hX => ((hpart X hX).comp fun y : stepNewHistory h.split.reference t' Q => ⟨y.1, hin' y.1 y.2⟩).congr
+    part := fun X hX => ((hpart X hX).comp fun y : stepNewHistory h.split.reference t' Q => ⟨y.1,
+        hin' y.1 y.2⟩).congr
       (fun y => by simp only [dite_eq_left (hin' y.1 y.2)]) le_rfl
     bP_nonneg := hu.bP_nonneg
     bP_le := hu.bP_le }⟩

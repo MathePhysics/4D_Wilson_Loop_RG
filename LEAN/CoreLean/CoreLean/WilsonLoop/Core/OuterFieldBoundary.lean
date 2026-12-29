@@ -39,7 +39,8 @@ theorem outerField_lt_of_mem_bondsAtBoundary {B : BoundaryChangeConstants} (hB :
     (ht' : t' ≤ H.ϑ n) (h0 : (T.fibreStep (.ofCascade Ω R Λ) w Vout).outerTests Λ (H.ϑ n) t' (ℓ.regionInnerCubes Ω \ R) R (H.stepRadius O n) Aout ≠ 0) {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∈ C.bondsAtBoundary hk (Label.StepChoice.ofCascade (ℓ := ℓ) Ω R Λ).region Λ) :
     fluctMagnitude T.g (C.fluctOnBonds n hk _ ((T.fibreStep (.ofCascade Ω R Λ) w Vout).outerField Λ Aout)) b < H.ϑ n := by
-  have hS := T.hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) (T.boundaryChangeParams hN _ ((T.containsBoundaryHull_iff_stepOuter_subset _).2 hΛn)) hw hP
+  have hS := T.hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) (T.boundaryChangeParams hN _
+      ((T.containsBoundaryHull_iff_stepOuter_subset _).2 hΛn)) hw hP
   set S := T.fibreStep (.ofCascade Ω R Λ) w Vout with hSdef
   have hst := T.minimiserSetting
   have hHolds : B.Holds O H K.eM₁ K.R₂ := hB C H hst

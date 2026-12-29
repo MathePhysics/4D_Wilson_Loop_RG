@@ -237,7 +237,8 @@ theorem integrand_newStepTerm_withIntegrand_ae_eq (h : t.StepFactorHyp c T)
       refine eNorm_eq_zero.1 ?_
       refine (congrArg (‖·‖ₑ)
         (fibreReducedIntegrand_glue (f := fu) (c := c) φ Vj (f.rest φ))).trans ?_
-      rw [NNReal.smul_def, enorm_smul, Real.enorm_eq_ofReal (NNReal.coe_nonneg _), ENNReal.ofReal_coe_nnreal]
+      rw [NNReal.smul_def, eNorm_smul, Real.eNorm_eq_ofReal (NNReal.coe_nonneg _),
+          ENNReal.ofReal_coe_nnreal]
       exact hVj
     exact (congrArg (fun z ↦ ‖_ • z‖ₑ) hV).trans (by rw [smul_zero, eNorm_zero])
   have hum : Measurable (u.stepTermIntegrand c fu T hT Ω R t' Λ) := hu.measurable hT Ω R Λ

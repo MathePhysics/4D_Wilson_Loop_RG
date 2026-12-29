@@ -99,7 +99,7 @@ theorem embB_eq_extend_univ (S : SeqDom) {n : ℕ} (hn : n ≤ S.k)
   funext c
   rw [WalkLocal.retainedLayerExtendL_eq]
   have hcL : c ∈ retainedLayerBonds (oldSeq S n) Set.univ := ⟨Set.mem_univ _, Set.mem_univ _⟩
-  simp only [extendLayerData, dif_pos hcL]
+  simp only [extendLayerData, dite_eq_left hcL]
   rw [constraintRowL_apply]
   have hTL : c.scale = n → c.1.2.1 ∈ S.TL n := fun h ↦ by
     have key : c.1.2.1 ∈ S.TL c.1.1 := c.property.2.1
@@ -107,31 +107,31 @@ theorem embB_eq_extend_univ (S : SeqDom) {n : ℕ} (hn : n ≤ S.k)
   unfold embB
   by_cases hex : ∃ b ∈ bO S n,
       ((n, levelPoint S n b.2, b.1) : ℕ × Tor (ellT S.L S.mT) × Fin 4) = c.1
-  · rw [dif_pos hex]
+  · rw [dite_eq_left hex]
     obtain ⟨hb, he⟩ := hex.choose_spec
     have hsc : c.scale = n := (congrArg Prod.fst he).symm
-    rw [if_pos hsc]
+    rw [ite_eq_left hsc]
     have h2 : c.1.2.2 = hex.choose.1 := (congrArg (fun p ↦ p.2.2) he).symm
     have h1 : crd S n c.1.2.1 = hex.choose.2 := by
       apply levelPoint_injective S hn
       rw [levelPoint_crd S hn (hTL hsc)]
       exact (congrArg (fun p ↦ p.2.1) he).symm
-    show _ = (((c.ac : ℝ) : ℂ))⁻¹ • B c.1.2.2 (crd S n c.1.2.1)
+    change _ = (((c.ac : ℝ) : ℂ))⁻¹ • B c.1.2.2 (crd S n c.1.2.1)
     rw [h1, h2]
-  · rw [dif_neg hex]
+  · rw [dite_eq_right hex]
     split_ifs with hsc
     · have hnot : (c.1.2.2, crd S n c.1.2.1) ∉ bO S n := by
         intro hmem
         apply hex
         refine ⟨(c.1.2.2, crd S n c.1.2.1), hmem, ?_⟩
-        show ((n, levelPoint S n (crd S n c.1.2.1), c.1.2.2) : ℕ × Tor (ellT S.L S.mT) × Fin 4) =
+        change ((n, levelPoint S n (crd S n c.1.2.1), c.1.2.2) : ℕ × Tor (ellT S.L S.mT) × Fin 4) =
           c.1
         rw [levelPoint_crd S hn (hTL hsc)]
         ext
         · exact hsc.symm
         · rfl
         · rfl
-      show (0 : Matrix (Fin N) (Fin N) ℂ) = (((c.ac : ℝ) : ℂ))⁻¹ • B c.1.2.2 (crd S n c.1.2.1)
+      change (0 : Matrix (Fin N) (Fin N) ℂ) = (((c.ac : ℝ) : ℂ))⁻¹ • B c.1.2.2 (crd S n c.1.2.1)
       rw [hB _ _ hnot, smul_zero]
     · rfl
 

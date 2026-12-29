@@ -224,8 +224,10 @@ theorem norm_twistForm_le {Ub U : Config N (SequenceAverages.N0 S)} {A' : Form1 
   rw [aC_smul_twistForm, twist_delta_eq l h]
   exact (norm_twistFun_le (hl.sup.trans hm) (h1.trans (by linarith only [h2]))).trans (by linarith only [h1])
 
+omit [NeZero N] in
 /-- The covariant difference of a `1`-form between two neighbouring bonds, in the unit of the bond. -/
-lemma norm_Ad_smul_sub_le_of_gradU {U : Config N (SequenceAverages.N0 S)} {B : Form1 N (SequenceAverages.N0 S)} {s c : ℝ} (hs0 : 0 < s)
+lemma norm_Ad_smul_sub_le_of_gradU {U : Config N (SequenceAverages.N0 S)}
+    {B : Form1 N (SequenceAverages.N0 S)} {s c : ℝ} (hs0 : 0 < s)
     {μ ν : Fin 4} {x : Fine} (h : s ^ 2 * ‖Transports.gradU (aC S) U B (μ, ν) x‖ ≤ c) :
     ‖Ad (U μ x) (aC S • B ν (x + unit _ μ)) - aC S • B ν x‖ ≤ (a0 S / s) ^ 2 * c := by
   have ha := a0_pos S

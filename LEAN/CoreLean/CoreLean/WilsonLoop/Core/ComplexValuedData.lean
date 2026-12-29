@@ -325,7 +325,8 @@ theorem complexStraightData_apply {j : ℕ} (hj : j ≤ n) (V : Config N (S.cell
       else V μ ((S.cells n hn).cubeOf ((S.cells j (hj.trans hn)).centre y)) := by
   have h := cubeOf_cellsOn_eq_cubeOf_centre hj hn y
   exact (congrFun₂ (complexStraightData_of_le hn hj V) μ y).trans <| if_congr
-    (iff_of_eq (congrArg₂ Eq h (cubeOf_cellsOn_eq_cubeOf_centre hj hn (y + unit _ μ)))) rfl (congrArg (V μ) h)
+    (iff_of_eq (congrArg₂ Eq h (cubeOf_cellsOn_eq_cubeOf_centre hj hn
+        (y + unit _ μ)))) rfl (congrArg (V μ) h)
 
 /-- **`M^n(Q^{s*}_n V) = V`** (Core, the remark after `def:cube-minimiser`), for a configuration. -/
 theorem complexStraightData_self (V : Config N (S.cellNum n)) :
@@ -356,7 +357,8 @@ theorem mem_bondsWithin_of_cubeOf_ne {Z : Finset (Site S.size)} (hZ : (S.cells n
   have e := ((S.cellsOn hj hn).cubeOf_add_unit b.2 b.1).resolve_left fun h' ↦ h <| by
     exact ((Scales.cubeOf_cellsOn_eq_cubeOf_centre hj hn _).symm.trans h'.symm).trans
       (Scales.cubeOf_cellsOn_eq_cubeOf_centre hj hn _)
-  rw [Scales.cubeOf_cellsOn_eq_cubeOf_centre hj hn, Scales.cubeOf_cellsOn_eq_cubeOf_centre hj hn] at e
+  rw [Scales.cubeOf_cellsOn_eq_cubeOf_centre hj hn,
+      Scales.cubeOf_cellsOn_eq_cubeOf_centre hj hn] at e
   exact (congrArg (fun z ↦ (S.cells n hn).centre z ∈ Z) e).mp ((hZ.mem_iff_centre _).1 h₂)
 
 /-- **The data `M^j(Q^{s*}_n V)` on the bonds in a union `Z` of cells of `T^{(n)}` are holomorphic

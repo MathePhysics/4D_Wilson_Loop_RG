@@ -333,7 +333,8 @@ theorem DataRegularAtStep.stepDataRegular
   intro x hx hχ Ω hΩ
   rw [← hf.data_self x] at hΩ
   exact h x hx hχ ⟨Ω, ∅, Finset.empty_subset _, ∅⟩
-    (HistoryTests.stepTestsPass_of_stepRegionWeight_ne_zero (σ := ⟨Ω, ∅, Finset.empty_subset _, ∅⟩) hΩ)
+    (HistoryTests.stepTestsPass_of_stepRegionWeight_ne_zero (σ := ⟨Ω, ∅,
+        Finset.empty_subset _, ∅⟩) hΩ)
 
 /-- **The data of a fibre are regular on the support of a region where `χ_n(Ω_n) Φ` and the weight
 of the region do not vanish** (Core, the proof of `lem:step-term`, "The identity of the step"): if
@@ -466,7 +467,8 @@ theorem HasHistorySupport.complexIntegral_eq_integral_regionChangeSum
   filter_upwards [hΦu] with φ hφ
   refine Eq.trans ?_ (integral_labelTest_eq_sum_regionChangeTerm (T.componentFibre hT f φ) hB hN
     hΛ ht' (f.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable
-    (DensityTerm.ComponentForm.exists_norm_fibreReducedIntegrand_le (f := f) hΦb φ) hφ (hreg.stepRegionRegular_componentFibre hs hf hT φ) hF
+    (DensityTerm.ComponentForm.exists_norm_fibreReducedIntegrand_le (f :=
+        f) hΦb φ) hφ (hreg.stepRegionRegular_componentFibre hs hf hT φ) hF
     ⟨cF, hcF⟩)
   refine integral_congr_ae (Filter.Eventually.of_forall fun Vj ↦ ?_)
   simp only [StepIdentitySetting.withData_F, Complex.real_smul, smul_eq_mul, Complex.ofReal_mul]

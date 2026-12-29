@@ -64,12 +64,14 @@ structure LastClauses (c : DensityConstants C G) (Sp : DensitySpaces N C) (u : C
   boundary_real : (u.bFamily (Fin.last n)).IsRealOnReal G
 
 variable {hT : T.HasReferenceFamilies} (hΛ : (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).newΛ = Λ) {w : StepWeights (f := f) T (Ω := Ω) (R := R) (Λ := Λ)}
-  {t' : ℝ≥0∞} {Q : Set (t.stepTermField c f T Ω R Λ)} (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ)) (φ : Site C.size → ℝ)
+  {t' : ℝ≥0∞} {Q : Set (t.stepTermField c f T Ω R Λ)} (hm : Measurable (t.stepTermIntegrand c f T hT
+      Ω R t' Λ)) (φ : Site C.size → ℝ)
   (Rn : (hj : n + 1 ≤ C.k) → RTermFamily N (C.pi (n + 1) hj)) (Bn : (hj : n + 1 ≤ C.k) → BoundaryFamily N (C.pi (n + 1) hj) (n + 1) t.Pending) (e a : ℝ)
 
 /-- **The new term of a step with the factor of the coupling** (Core, the proof of `thm:step-density`). -/
 abbrev newTerm (w : StepWeights (f := f) T (Ω := Ω) (R := R) (Λ := Λ)) (Q : Set (t.stepTermField c f T Ω R Λ)) : CoreTerm C G (n + 1) :=
-  (stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) (t.action.extend (stepLabel T Ω R Λ) c.collection φ Rn Bn e)
+  (stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm)
+      (t.action.extend (stepLabel T Ω R Λ) c.collection φ Rn Bn e)
     (stepNewHistory hT t' Q) (measurableSet_stepNewHistory hm)).mulFactor a
 
 /-- The component form of a term is one of the term multiplied by a factor. -/
@@ -122,13 +124,15 @@ theorem isDensityTerm_newTerm {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c D
     -- the integrand and the history
     (hint : ∀ y, (newTerm hΛ hm φ Rn Bn e a w Q).integrand y = (stepNewHistory hT t' Q).indicator
       (fun y => coreIntegrand ((newTerm hΛ hm φ Rn Bn e a w Q).testFunction c y) ((newTerm hΛ hm φ Rn Bn e a w Q).exponent c D' y)) y)
-    (hhist : ∀ᵐ y ∂(newTerm hΛ hm φ Rn Bn e a w Q).measure, (newTerm hΛ hm φ Rn Bn e a w Q).testFunction c y ≠ 0 → y ∈ stepNewHistory hT t' Q)
+    (hhist : ∀ᵐ y ∂(newTerm hΛ hm φ Rn Bn e a w Q).measure, (newTerm hΛ hm φ Rn Bn e a w
+        Q).testFunction c y ≠ 0 → y ∈ stepNewHistory hT t' Q)
     -- the families of the last scale
     (hlast : (newTerm hΛ hm φ Rn Bn e a w Q).LastClauses c Sp)
     (hbg : ∀ y ∈ stepNewHistory hT t' Q, (newTerm hΛ hm φ Rn Bn e a w Q).testFunction c y ≠ 0 →
       (newTerm hΛ hm φ Rn Bn e a w Q).action.BackgroundIn (stepLabel T Ω R Λ) (C.spacing 0) c.hG (Sp.regularPairs c) Sp.derived ((newTerm hΛ hm φ Rn Bn e a w Q).backgroundConfig y)
         ((newTerm hΛ hm φ Rn Bn e a w Q).fluct y) ((newTerm hΛ hm φ Rn Bn e a w Q).pending y) ((newTerm hΛ hm φ Rn Bn e a w Q).boundaryField y))
-    (hlie : ∀ y ∈ stepNewHistory hT t' Q, ∀ i μ x, (newTerm hΛ hm φ Rn Bn e a w Q).boundaryField y i μ x ∈ G.lie) :
+    (hlie : ∀ y ∈ stepNewHistory hT t' Q, ∀ i μ x,
+        (newTerm hΛ hm φ Rn Bn e a w Q).boundaryField y i μ x ∈ G.lie) :
     (newTerm hΛ hm φ Rn Bn e a w Q).IsDensityTerm c D' Sp := by
   -- the families of the scales `j ≤ n`
   have hne : ∀ j : Fin n, (j : ℕ) + 1 ≠ n + 1 := fun j => by have := j.isLt; omega
@@ -193,7 +197,8 @@ theorem isDensityTerm_newTerm {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c D
         change (stepLabel T Ω R Λ).IsCutoff j hj ((t.action.extend (stepLabel T Ω R Λ) c.collection φ Rn Bn e).cutoff j)
         rw [TermAction.extend_cutoff_of_ne _ _ _ _ _ _ _ h]
         exact ⟨h2.nonneg, h2.le_one, fun x hx => h2.eq_zero x (e1 ▸ hx), fun x hx => h2.eq_one x (e2 ▸ hx)⟩
-    background_isMinimal := fun _ y hy _ => isMinimal_background_stepTermData hW hε (exists_old_field ht hB hN hΛn hR hϑ (mem_of_mem_stepNewHistory hy).1).1
+    background_isMinimal := fun _ y hy _ => isMinimal_background_stepTermData hW hε
+        (exists_old_field ht hB hN hΛn hR hϑ (mem_of_mem_stepNewHistory hy).1).1
     background_eq_data := fun h => absurd h (Nat.succ_ne_zero n)
     data_eq_toBlock := fun y b _ => congrFun (congrFun (Data.withStep_succ (V := f.fibreData (stepTermFibre y)) (Vn := stepTermOutField y)) b.1) b.2
     componentForm := ⟨(stepNewForm hΛ).mulFactor a⟩
@@ -246,7 +251,8 @@ theorem isDensityTerm_newTerm {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c D
       · exact hlast.boundary_rotated
     relic_rotated := ht.relic_rotated
     fluct_eq_zero := fun y hy => by
-      obtain ⟨x, hx, e⟩ := exists_fluct_stepTermBase hf hB hN hΛn hR hϑ (exists_old_field ht hB hN hΛn hR hϑ (mem_of_mem_stepNewHistory hy).1)
+      obtain ⟨x, hx, e⟩ := exists_fluct_stepTermBase hf hB hN hΛn hR hϑ (exists_old_field ht hB hN
+          hΛn hR hϑ (mem_of_mem_stepNewHistory hy).1)
       exact stepFluct_eq_zero hΛ y fun i h1 h2 μ z h3 h4 => by rw [← e]; exact ht.fluct_eq_zero x hx i h1 h2 μ z h3 h4
     backgroundIn := hbg
     boundary_collected := fun j m h X hX hXin Xh hXh hs hnot F p s hsd => by
@@ -278,7 +284,8 @@ theorem isDensityTerm_newTerm {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c D
           exact h2
       relic := ht.real.relic }
     fluct_mem := fun y hy => by
-      obtain ⟨x, hx, e⟩ := exists_fluct_stepTermBase hf hB hN hΛn hR hϑ (exists_old_field ht hB hN hΛn hR hϑ (mem_of_mem_stepNewHistory hy).1)
+      obtain ⟨x, hx, e⟩ := exists_fluct_stepTermBase hf hB hN hΛn hR hϑ (exists_old_field ht hB hN
+          hΛn hR hϑ (mem_of_mem_stepNewHistory hy).1)
       exact stepFluct_mem_lie y fun i μ z => by rw [← e]; exact ht.fluct_mem x hx i μ z
     boundaryField_mem := hlie }
 
