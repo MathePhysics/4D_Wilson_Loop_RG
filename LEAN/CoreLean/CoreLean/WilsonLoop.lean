@@ -362,6 +362,7 @@ public import CoreLean.WilsonLoop.Core.BoxFirstOrderComparison
 public import CoreLean.WilsonLoop.Core.BoxFluctuation
 public import CoreLean.WilsonLoop.Core.BoxFluctuationAction
 public import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
+public import CoreLean.WilsonLoop.Core.BoxFluctuationSize
 public import CoreLean.WilsonLoop.Core.BoxFormBound
 public import CoreLean.WilsonLoop.Core.BoxFormGauge
 public import CoreLean.WilsonLoop.Core.BoxFormLower
@@ -377,6 +378,7 @@ public import CoreLean.WilsonLoop.Core.BoxGaugeRegular
 public import CoreLean.WilsonLoop.Core.BoxGaussianBounds
 public import CoreLean.WilsonLoop.Core.BoxGeneralLandau
 public import CoreLean.WilsonLoop.Core.BoxGradientLower
+public import CoreLean.WilsonLoop.Core.BoxHalfRegular
 public import CoreLean.WilsonLoop.Core.BoxHessianBackground
 public import CoreLean.WilsonLoop.Core.BoxHessianPureGauge
 public import CoreLean.WilsonLoop.Core.BoxInnerLower
