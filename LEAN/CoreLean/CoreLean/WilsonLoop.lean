@@ -3254,7 +3254,9 @@ public import CoreLean.WilsonLoop.Core.TransverseBlochField
 public import CoreLean.WilsonLoop.Core.TreatedBoxFrame
 public import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 public import CoreLean.WilsonLoop.Core.TreatedCoupling
+public import CoreLean.WilsonLoop.Core.TreatedIntegral
 public import CoreLean.WilsonLoop.Core.TreatedLabelLocality
+public import CoreLean.WilsonLoop.Core.TreatedMass
 public import CoreLean.WilsonLoop.Core.TreatedMeasure
 public import CoreLean.WilsonLoop.Core.TreatedMeasureLocality
 public import CoreLean.WilsonLoop.Core.TreeLoops
