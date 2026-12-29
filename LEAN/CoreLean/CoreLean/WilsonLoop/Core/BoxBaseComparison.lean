@@ -182,7 +182,7 @@ theorem LastStageReference.exists_gauge_norm_sub_one_le (h : hX.LastStageReferen
     _ ≤ _ := (add_le_add (h3.trans_le h1) h2).trans_eq (by ring)
 
 /-- **The averages next to the box**: if a field is within `ε L^{-n}` of `1` on the bonds next to the box with no end in the box of the layer `h + 1`, then its averages of the order `i ≤ n`, `i > h + 1`,
-are within a multiple of `ε` of `1` on the bonds next to the box with no end in the box of the layer `i`. The blocks of the bond are at the distance `2 L^i` of its ends, and the box of the layer `h + 1`
+are within a multiple of `ε` of `1` on the bonds next to the box with an end outside the box of the layer `i`. The blocks of the bond are at the distance `2 L^i` of its ends, and the box of the layer `h + 1`
 is further from the complement of the box of the layer `i`. -/
 theorem exists_norm_fieldAverage_sub_one_le_of_boxNbhd (hr : G.IsLogRadius r) {L : ℕ} (hL3 : 3 ≤ L) :
     ∃ ε₀ C₀ : ℝ, 0 < ε₀ ∧ 0 ≤ C₀ ∧ ∀ (C : CubeSystem), C.L = L → 28 ≤ C.L → ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx), ℓ.IsSmallOld P.toOperationParams X →
@@ -190,7 +190,7 @@ theorem exists_norm_fieldAverage_sub_one_le_of_boxNbhd (hr : G.IsLogRadius r) {L
       (∀ μ, ∀ x ∈ ℓ.boxNbhd P.toOperationParams X (6 * C.L ^ n), x + unit _ μ ∈ ℓ.boxNbhd P.toOperationParams X (6 * C.L ^ n) →
         x ∉ ℓ.boxQ P.toOperationParams X (P.oldOrder n + 1) → x + unit _ μ ∉ ℓ.boxQ P.toOperationParams X (P.oldOrder n + 1) → ‖((U μ x : GLN) : Mat) - 1‖ ≤ ε * ((C.L : ℝ) ^ n)⁻¹) →
       ∀ i (hi : i ≤ C.k), P.oldOrder n + 1 < i → i ≤ n → ∀ b : Fin 4 × Site (C.cellNum i), (C.cells i hi).centre b.2 ∈ ℓ.boxNbhd P.toOperationParams X (4 * C.L ^ n) →
-      (C.cells i hi).centre b.2 ∉ ℓ.boxQ P.toOperationParams X i → ‖((fieldAverage C.toScales hr i hi U b.1 b.2 : GLN) : Mat) - 1‖ ≤ C₀ * ε := by
+      ((C.cells i hi).centre b.2 ∉ ℓ.boxQ P.toOperationParams X i ∨ (C.cells i hi).centre (b.2 + unit _ b.1) ∉ ℓ.boxQ P.toOperationParams X i) → ‖((fieldAverage C.toScales hr i hi U b.1 b.2 : GLN) : Mat) - 1‖ ≤ C₀ * ε := by
   obtain ⟨ε₀, hε₀, C₀, hC₀, H⟩ := exists_norm_fieldAverage_sub_one_le_of_bondCells (G := G) hr hL3
   refine ⟨ε₀, C₀, hε₀, hC₀, ?_⟩
   rintro C rfl hL n ℓ P X hX U ε h0 hε hU i hi hhi hin b hb hbQ
@@ -209,9 +209,10 @@ theorem exists_norm_fieldAverage_sub_one_le_of_boxNbhd (hr : G.IsLogRadius r) {L
     obtain ⟨l, rfl⟩ : ∃ l, i = l + 1 := ⟨i - 1, by omega⟩
     have h1 := hX.distGE_reducedRegion_succ hL (j := l) (by omega) (by omega)
     rw [← boxShell_succ_sub_eq_reducedRegion (by omega) (by omega), ← boxShell_succ_sub_eq_reducedRegion (by omega) hin] at h1
-    have h2 := h1 y (hX.boxQ_mono (by omega) hyQ) _ (mem_compl.2 hbQ)
-    have h3 := hd y hy
-    rw [dinf_comm] at h2
+    obtain ⟨z, hz, hzQ⟩ : ∃ z ∈ C.bondCells hi b, z ∉ ℓ.boxQ P.toOperationParams X (l + 1) :=
+      hbQ.elim (fun h => ⟨_, C.toScales.centre_mem_bondCells_left hi b, h⟩) fun h => ⟨_, C.toScales.centre_mem_bondCells_right hi b, h⟩
+    have h2 := h1 y (hX.boxQ_mono (by omega) hyQ) _ (mem_compl.2 hzQ)
+    have h3 : dinf y z ≤ 2 * C.L ^ (l + 1) := Scales.dinf_le_two_mul_of_mem_bondCells hy hz
     have h4 : C.L ^ 2 ≤ C.M := Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)
     have h5 : C.L ≤ C.M := (Nat.le_self_pow (by norm_num) _).trans h4
     have h6 := Nat.mul_le_mul_right (C.L ^ l) h5

@@ -363,6 +363,7 @@ public import CoreLean.WilsonLoop.Core.BoxFluctuationAction
 public import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
 public import CoreLean.WilsonLoop.Core.BoxFormBound
 public import CoreLean.WilsonLoop.Core.BoxFormGauge
+public import CoreLean.WilsonLoop.Core.BoxFormLower
 public import CoreLean.WilsonLoop.Core.BoxFrameCover
 public import CoreLean.WilsonLoop.Core.BoxFrameField
 public import CoreLean.WilsonLoop.Core.BoxFrames
