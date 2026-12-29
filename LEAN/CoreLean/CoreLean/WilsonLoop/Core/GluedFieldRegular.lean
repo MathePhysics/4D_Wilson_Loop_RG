@@ -543,7 +543,7 @@ theorem MinimiserConstants.exists_forall_eventually_chainGluedField_mem_regularF
   have hsurf := h𝒳.exists_outer_eq_spacingMove_one hX hL (by norm_num) h𝔟 hT hMc ha₀ ha
     (hreg.mono hαa) hmin hV
   have hin := h𝒳.isInnerRegular hL h𝔟 hK hT ha₂v hMc ha₀ ha (hθ a ha₀ ha)
-    (h𝒳.isRegularData_chainInnerData_of_oldNbhd (𝔟 := 𝔫.toBoundaryParams) hL rfl ha₀ hF
+    (h𝒳.isRegularData_chainInnerData (𝔟 := 𝔫.toBoundaryParams) hL rfl ha₀ hF
       (ℓ.chainNbhd P.toOperationParams 𝒳 2))
   have hα' := (mul_nonneg K.B₃_nonneg ha₀).trans (K.B₃_mul_le_cutFactor_mul Q Cs ha₀)
   have hglued := h𝒳.restrict_chainGluedField_mem_regularFields hX hL (by norm_num)

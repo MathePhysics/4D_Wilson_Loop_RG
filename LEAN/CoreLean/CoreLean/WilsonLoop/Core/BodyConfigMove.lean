@@ -50,14 +50,15 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 /-- **The support `Y ∩ W⁺` of the sequence of the label localised to a domain `Y`** (Core,
 `def:chain-pair`(v), `def:support`), in the numbers of `thm:minimiser`: the part in `Y` of the
 support `W⁺` of the label (`BoundaryParams.IsOfMinimiser.minimiserHyp_labelSeqOn`). -/
-theorem BoundaryParams.IsOfMinimiser.exists_support_labelSeqOn_supportPlus {C : CubeSystem}
-    {𝔟 : BoundaryParams C G} {K : MinimiserConstants G 𝔟.r C.L} (h : 𝔟.IsOfMinimiser K) {n : ℕ}
-    (ℓ : Label C n) {Y : Finset (Site C.size)} {hg : 𝔟.eMc + 1 ≤ C.mT + C.k}
-    (hY : (C.grid (𝔟.eMc + 1) hg).IsUnion Y) :
+theorem BoundaryParams.IsOfMinimiser.exists_support_labelSeqOn_supportPlus
+    {C : CubeSystem} {𝔟 : BoundaryParams C G} {K : MinimiserConstants G 𝔟.r C.L}
+    (h : 𝔟.IsOfMinimiser K) {n : ℕ} {ℓ : Label C n} {Y : Finset (Site C.size)}
+    {hg : 𝔟.eMc + 1 ≤ C.mT + C.k} (hY : (C.grid (𝔟.eMc + 1) hg).IsUnion Y) :
     ∃ W : (ℓ.labelSeqOn 𝔟 Y).Support K.eM₁ h.eM₁_le K.R₂, W.sites = Y ∩ ℓ.supportPlus := by
   obtain ⟨W, hW⟩ := h.exists_support_toDomainSeq_eq_supportPlus ℓ
-  exact ⟨W.localisedInter hY (h.eM₁_le_eMc.trans (Nat.le_succ _)) (h.M₁_eq.symm ▸ K.M₁_pos)
-    h.R₂_mul_M₁_le, congrArg (Y ∩ ·) hW⟩
+  exact ⟨DomainSeq.Support.localisedInter (D := ℓ.toDomainSeq) W hY
+    (h.eM₁_le_eMc.trans (Nat.le_succ _)) (h.M₁_eq.symm ▸ K.M₁_pos) h.R₂_mul_M₁_le,
+    congrArg (Y ∩ ·) hW⟩
 
 namespace Label.AreSmallOld
 
@@ -152,13 +153,9 @@ theorem HasSupportMovedMinimiser.exists_isSmoothLayerMove_bodyConfig [ConnectedS
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
   have h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
-  -- the support `𝖻_X ∩ W⁺` of `c₁`
-  obtain ⟨W₀, hW₀⟩ := h𝔟.exists_support_toDomainSeq_eq_supportPlus ℓ
-  let W : (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).Support K.eM₁ h𝔟.eM₁_le K.R₂ :=
-    W₀.localisedInter
-      (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (Label.isUnion_bodyDomain (X := X) (k := 0)))
-      (h𝔟.eM₁_le_eMc.trans (Nat.le_succ _)) (h𝔟.M₁_eq.symm ▸ K.M₁_pos) h𝔟.R₂_mul_M₁_le
-  have hW : W.sites = ℓ.bodyDomain X 0 ∩ ℓ.supportPlus := congrArg (ℓ.bodyDomain X 0 ∩ ·) hW₀
+  obtain ⟨W, hW⟩ := h𝔟.exists_support_labelSeqOn_supportPlus (ℓ := ℓ)
+    (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi
+      (Label.isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0)))
   have hrad := hcentre.radius_eq
   have hρ₀ : 0 ≤ Kd.Cd * εs := mul_nonneg (zero_le_one.trans Kd.one_le_Cd) hεs
   have hrows (c) := (norm_le_pi_norm _ c).trans (hdef.layerRows_mem.2.trans hrad.le)

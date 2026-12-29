@@ -380,7 +380,7 @@ theorem HasWilsonPartMoves.isWilsonPartNear {eMc : ℕ} {t : ℝ}
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · refine DomainSeq.IsCentreAt.isCentredMinimiserNear (ε' := εs) (h𝔫.a₀v_eq ▸ h𝔫.a₁v_eq ▸ h𝒵.body)
       (h𝔫.fits le_rfl (by norm_num) _) hMc le_rfl ?_ hreg.body hεs (h𝔫.a₀v_eq ▸ h.body_defined)
-    exact ⟨_, h𝔟.exists_support_labelSeqOn_supportPlus ℓ
+    exact ⟨_, h𝔟.exists_support_labelSeqOn_supportPlus (ℓ := ℓ)
       (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi isUnion_bodyDomain)⟩
   · refine DomainSeq.IsCentreAt.isCentredMinimiserNear (ε' := ε₀) (h𝔫.a₀v_eq ▸ h𝔫.a₁v_eq ▸ h𝒵.full)
       (h𝔫.fits le_rfl (by norm_num) _) hMc le_rfl ?_ hreg.full hε₀ (h𝔫.a₀v_eq ▸ h.full_defined)

@@ -303,7 +303,7 @@ theorem exists_forall_isGluedNear_of_isRealMinimiser {r : ℝ} (hr : G.IsLogRadi
       hpoly.bound_mul_radius_le hF₂.defined hF₂.eq hα hαc hαv
         fun i hi ↦ hF₂.plaqDev_le i (hi.trans ℓ.ord_le)
   exact h.exists_isGluedNear hS (by norm_num) hϑ hδ hV' hB hFX
-    (h𝒳.isRegularData_chainInnerData_of_oldNbhd (𝔟 := 𝔫.toBoundaryParams) hL rfl ha hF _)
+    (h𝒳.isRegularData_chainInnerData (𝔟 := 𝔫.toBoundaryParams) hL rfl ha hF _)
       hdata (hreg.mono hαa) (hZ.restrict_eq_axialMinimiser H.toMinimiserUniquenessHyp H.hasCollar
         hdata (hreg.mono hαv) hF₂.defined hF₂.eq)
 

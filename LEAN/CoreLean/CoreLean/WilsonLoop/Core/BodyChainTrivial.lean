@@ -196,7 +196,7 @@ theorem Label.AreSmallOld.exists_areBodyLinksReal_one {C : CubeSystem} {n : ℕ}
     change ℓ.toDomainSeq.realLinkData _ (ℓ.gluedLabelData P.toOperationParams 𝒳 _ 1 (fun _ ↦ 1)
       (Data.averages _ 1)) 1 = 1
     rw [Data.averages_one, gluedLabelData_one, DomainSeq.realLinkData_one]
-  obtain ⟨z₁, m₁⟩ := key (h𝔟.exists_support_labelSeqOn_supportPlus ℓ
+  obtain ⟨z₁, m₁⟩ := key (h𝔟.exists_support_labelSeqOn_supportPlus (ℓ := ℓ)
     (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0))))
       (Z := bodyCentre 𝒳 𝔫 X 𝒵 f) hz₁ rfl rfl rfl
   obtain ⟨z₀, m₀⟩ := key (h𝔟.exists_support_newSeqOn h𝒳 hL

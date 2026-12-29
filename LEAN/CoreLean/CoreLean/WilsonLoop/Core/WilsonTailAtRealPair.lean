@@ -539,7 +539,7 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
       restrict (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) c = axialMinimiser 𝔫.cubeTest.hr
         (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)) _ 𝔫.cubeTest.hG
           (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) K.a₀v K.a₁v V₁ := by
-    obtain ⟨W₁, hW₁⟩ := h𝔟.exists_support_labelSeqOn_supportPlus ℓ hY₁
+    obtain ⟨W₁, hW₁⟩ := h𝔟.exists_support_labelSeqOn_supportPlus (ℓ := ℓ) hY₁
     have hcentre := h𝒵.body
     have hreg₁ := h𝒵.body_isRegularData
     rw [AreSmallOld.IsBodyConfigDefined, h𝔫.a₀v_eq] at hdef
