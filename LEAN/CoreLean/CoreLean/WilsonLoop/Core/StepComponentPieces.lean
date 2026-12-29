@@ -88,30 +88,6 @@ namespace Cubes
 
 variable {m : ℕ} [NeZero m] {X Y : Finset (Fin 4 → ZMod m)}
 
-/-- The enlargement of a set which is connected through touching cubes is connected through walls. -/
-theorem IsTouchConn.isConn_enlarge (hY : IsTouchConn Y) : IsConn (Cubes.enlarge Y) := by
-  obtain ⟨a, ha⟩ := hY.nonempty
-  have hpt : ∀ b ∈ Y, Cubes.enlargeIter 1 {b} ⊆ Cubes.enlarge Y := fun b hb ↦ enlarge_mono (singleton_subset_iff.2 hb)
-  have ha' := subset_enlarge Y ha
-  have hK : component (Cubes.enlarge Y) a ∈ components (Cubes.enlarge Y) := mem_components.2 ⟨a, ha', rfl⟩
-  have key : ∀ b ∈ Y, Cubes.enlargeIter 1 {b} ⊆ component (Cubes.enlarge Y) a := by
-    intro b hb
-    have h := hY.preconnected ⟨a, mem_coe.2 ha⟩ ⟨b, mem_coe.2 hb⟩
-    rw [SimpleGraph.reachable_iff_reflTransGen] at h
-    have : ∀ d : (Y : Set (Fin 4 → ZMod m)), Relation.ReflTransGen ((touchGraph m).induce (Y : Set (Fin 4 → ZMod m))).Adj ⟨a, mem_coe.2 ha⟩ d → Cubes.enlargeIter 1 {d.1} ⊆ component (Cubes.enlarge Y) a := by
-      intro d hd
-      induction hd with
-      | refl => exact ((isConn_singleton a).enlargeIter 1).subset_component (hpt a ha) (subset_enlargeIter 1 _ (mem_singleton_self a))
-      | @tail d e _ hde ih =>
-        refine ((isConn_singleton e.1).enlargeIter 1).subset_of_mem_components (hpt e.1 (mem_coe.1 e.2)) hK ⟨e.1, mem_inter.2 ⟨subset_enlargeIter 1 _ (mem_singleton_self e.1), ih ?_⟩⟩
-        exact mem_enlargeIter.2 ⟨d.1, mem_singleton_self _, (touchGraph_adj.1 hde).2⟩
-    exact this _ h
-  have : Cubes.enlarge Y = component (Cubes.enlarge Y) a := Subset.antisymm (fun c hc ↦ by
-    obtain ⟨b, hb, hbc⟩ := mem_enlarge.1 hc
-    exact key b hb (mem_enlargeIter.2 ⟨b, mem_singleton_self b, hbc⟩)) (component_subset _ _)
-  rw [this]
-  exact isConn_component ha'
-
 /-- The set `S(Z)` of a connected set is connected through walls. -/
 theorem IsTouchConn.isConn_componentStep {n : ℕ} [NeZero n] {g G : CubeGrid n} (h : g.side ∣ G.side) {Z : Finset g.Idx} (hZ : IsTouchConn Z) : IsConn (CubeGrid.componentStep g G Z) := by
   have h2 := ((hZ.enlargeIter 1).cover h).isConn_enlarge.enlargeIter 9
