@@ -115,8 +115,8 @@ theorem boxShellActionWeight_eq_zero_of_mem_nearSites {p : Site C.size × Fin 4 
 
 end Label.IsSmallOld
 
-/-- **A failed test of the box** (Core, `lem:box-test-action`): let the data `W = V^{(N)}` of the last stage be regular with `4L²δ̄_n`, let the tests of `V_n` hold, and let `χ' = 0`. Let `U` be regular,
-with the averages `W` on the layers of the last stage, and let the action of the last stage be at most that of `U` outside `Z = Z_h ∩ X`, the action near the old region and the boundary, and `η`
+/-- **A failed test of the box** (Core, `lem:box-test-action`): let the data `W = V^{(N)}` of the last stage be regular with `4L²δ̄_n`, let the tests of `V_n` hold, and let `χ' = 0`. Let the plaquettes of `U` near the
+box and outside the box of the layer `h` be at most `2B₃·4L²δ̄_n(a₀/a_h)²`, with the averages `W` on the bonds of the layers of the last stage near the box, and let the action of the last stage be at most that of `U` outside `Z = Z_h ∩ X`, the action near the old region and the boundary, and `η`
 (`Label.IsSmallOld.action_le_component`). Then for small couplings `c₀(δ'_n)²/K'⁴ ≤ A(χ_{X∖Z}, U) + η`, where the boxes of the layers have at most `K'` points on a side. -/
 theorem HasSupportMovedMinimiser.exists_le_regionAction_of_boxFluctuationTest_eq_zero (hL28 : 28 ≤ L) (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) {Q : LocalisedBackgroundConstants}
@@ -134,9 +134,9 @@ theorem HasSupportMovedMinimiser.exists_le_regionAction_of_boxFluctuationTest_eq
       ℓ.IsBoxTested P X 𝔫 (W n) → ℓ.IsBoxDefinedAt P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) (W n) →
       hX.boxFluctuationTest hL R (ℓ.boxReferenceData P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) (W n)) W = 0 →
       ∀ U : GField G S.size,
-      SupportField.restrict (ℓ.componentSupport X) U ∈
-        regularFields (hX.stageLocalSeq hL 𝔫 0) (ℓ.componentSupport X) 𝔫.cubeTest.hG (K.B₃ * (4 * (S.L : ℝ) ^ 2 * a.cascadeThreshold S.L ĝ n)) →
-      (∀ i (hi : i ≤ S.k), ∀ b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi, (S.cells i hi).centre b.2 ∈ ℓ.componentSupport X → (S.cells i hi).centre (b.2 + unit _ b.1) ∈ ℓ.componentSupport X →
+      (∀ p : Site S.size × Fin 4 × Fin 4, (∀ x ∈ plaqCorners p.1 p.2.1 p.2.2, x ∈ ℓ.boxNbhd P.toOperationParams X (3 * S.L ^ n) ∧ x ∉ ℓ.boxQ P.toOperationParams X (P.oldOrder n)) →
+        (plaqDev U p : ℝ) ≤ 2 * K.B₃ * (4 * (S.L : ℝ) ^ 2 * a.cascadeThreshold S.L ĝ n) * (S.spacing 0 / S.spacing (P.oldOrder n)) ^ 2) →
+      (∀ i (hi : i ≤ S.k), ∀ b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi, (S.cells i hi).centre b.2 ∈ ℓ.boxNbhd P.toOperationParams X (3 * S.L ^ n) → (S.cells i hi).centre (b.2 + unit _ b.1) ∈ ℓ.boxNbhd P.toOperationParams X (3 * S.L ^ n) →
         fieldAverage S.toScales 𝔫.cubeTest.hr i hi U b.1 b.2 = W i b.1 b.2) →
       ∀ η : ℝ, 0 ≤ η → (hX.stageMinimiser hL 𝔫 P.depth W).action ≤
         regionAction (fun _ ↦ 1) (plaquettesIn ((S.pi n ℓ.ord_le).unionSites X) \ plaquettesIn (ℓ.Z (P.oldOrder n) ∩ (S.pi n ℓ.ord_le).unionSites X)) U.toConfig +
@@ -152,16 +152,16 @@ theorem HasSupportMovedMinimiser.exists_le_regionAction_of_boxFluctuationTest_eq
   have hrpos := hr.pos
   refine ⟨af, (8 * Cg + 2 * Cf + 1)⁻¹, haf, by positivity, fun aStar ha haa a M hp₀ hp₁ hq₁ => ?_⟩
   obtain ⟨c₁, cX, hc₁, hcX, Hf⟩ := Hf aStar ha haa
-  obtain ⟨Cd, hCd⟩ : ∃ x, x = Cg * (K.B₃ + 5 * K.B₃ * B₈) := ⟨_, rfl⟩
+  obtain ⟨Cd, hCd⟩ : ∃ x, x = Cg * (2 * K.B₃ + 5 * K.B₃ * B₈) := ⟨_, rfl⟩
   have hCd0 : 0 < Cd := by rw [hCd]; positivity
-  obtain ⟨θ, hθ, q₁, q₂, q₃, q₄, q₅, q₆, q₇, q₈, q₉, q₁₀, q₁₁, q₁₂, q₁₃, q₁₄⟩ : ∃ θ > (0 : ℝ), (5 * K.B₃ * B₈) * θ ≤ cg ∧ K.B₃ * θ ≤ cg ∧ (4 * Cd) * θ ≤ min r (min (cX / 2) 1) ∧
-      (1 + 4 * Cd + 20 * C₂₄) * θ ≤ aStar ∧ 6 * θ ≤ cX ∧ (4 * Cg * K.B₃ ^ 4) * θ ≤ 1 / 8 ∧ (100 * Cg * K.B₃ ^ 2 * B₈ ^ 2) * θ ≤ 1 / 8 ∧ (16 * Cf * Cd / aStar) * θ ≤ 1 / 20 ∧ (35 * Cf) * θ ≤ 1 / 20 ∧
+  obtain ⟨θ, hθ, q₁, q₂, q₃, q₄, q₅, q₆, q₇, q₈, q₉, q₁₀, q₁₁, q₁₂, q₁₃, q₁₄⟩ : ∃ θ > (0 : ℝ), (5 * K.B₃ * B₈) * θ ≤ cg ∧ 2 * K.B₃ * θ ≤ cg ∧ (4 * Cd) * θ ≤ min r (min (cX / 2) 1) ∧
+      (1 + 4 * Cd + 20 * C₂₄) * θ ≤ aStar ∧ 6 * θ ≤ cX ∧ (4 * Cg * (2 * K.B₃) ^ 4) * θ ≤ 1 / 8 ∧ (100 * Cg * K.B₃ ^ 2 * B₈ ^ 2) * θ ≤ 1 / 8 ∧ (16 * Cf * Cd / aStar) * θ ≤ 1 / 20 ∧ (35 * Cf) * θ ≤ 1 / 20 ∧
       (20 * Cf) * θ ≤ 1 / 20 ∧ Cf * θ ≤ 1 / 20 ∧ (144 * Cf) * θ ≤ 1 / 20 ∧ 1 * θ ≤ K.a₁v ∧ 1 * θ ≤ 1 := by
     have h8 : (0 : ℝ) < 1 / 8 := by norm_num
     have h20 : (0 : ℝ) < 1 / 20 := by norm_num
-    obtain ⟨x, h₀, h⟩ := ((eventually_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)).and ((eventually_mul_le_nhdsGT (5 * K.B₃ * B₈) hcg).and ((eventually_mul_le_nhdsGT K.B₃ hcg).and
+    obtain ⟨x, h₀, h⟩ := ((eventually_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)).and ((eventually_mul_le_nhdsGT (5 * K.B₃ * B₈) hcg).and ((eventually_mul_le_nhdsGT (2 * K.B₃) hcg).and
       ((eventually_mul_le_nhdsGT (4 * Cd) (by positivity : 0 < min r (min (cX / 2) 1))).and ((eventually_mul_le_nhdsGT (1 + 4 * Cd + 20 * C₂₄) ha).and ((eventually_mul_le_nhdsGT 6 hcX).and
-      ((eventually_mul_le_nhdsGT (4 * Cg * K.B₃ ^ 4) h8).and ((eventually_mul_le_nhdsGT (100 * Cg * K.B₃ ^ 2 * B₈ ^ 2) h8).and ((eventually_mul_le_nhdsGT (16 * Cf * Cd / aStar) h20).and
+      ((eventually_mul_le_nhdsGT (4 * Cg * (2 * K.B₃) ^ 4) h8).and ((eventually_mul_le_nhdsGT (100 * Cg * K.B₃ ^ 2 * B₈ ^ 2) h8).and ((eventually_mul_le_nhdsGT (16 * Cf * Cd / aStar) h20).and
       ((eventually_mul_le_nhdsGT (35 * Cf) h20).and ((eventually_mul_le_nhdsGT (20 * Cf) h20).and ((eventually_mul_le_nhdsGT Cf h20).and ((eventually_mul_le_nhdsGT (144 * Cf) h20).and
       ((eventually_mul_le_nhdsGT 1 ha₁).and (eventually_mul_le_nhdsGT 1 one_pos))))))))))))))).exists
     exact ⟨x, h₀, h⟩
@@ -204,7 +204,7 @@ theorem HasSupportMovedMinimiser.exists_le_regionAction_of_boxFluctuationTest_eq
   rw [← hu] at y₄ y₉
   have hu0 : 0 ≤ u := by rw [hu]; positivity
   have hu6 : (S.M : ℝ) ^ 6 * S.ε n ≤ u := hu ▸ mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hM1 (by norm_num)) hεn.le
-  obtain ⟨β, hβ⟩ : ∃ x, x = K.B₃ * (4 * (S.L : ℝ) ^ 2 * a.cascadeThreshold S.L ĝ n) := ⟨_, rfl⟩
+  obtain ⟨β, hβ⟩ : ∃ x, x = 2 * K.B₃ * (4 * (S.L : ℝ) ^ 2 * a.cascadeThreshold S.L ĝ n) := ⟨_, rfl⟩
   have hreg0 : 0 ≤ 4 * (S.L : ℝ) ^ 2 * a.cascadeThreshold S.L ĝ n := by
     have h1 : 0 ≤ a.cascadeThreshold S.L ĝ n := by
       rw [AdmissibleConstants.cascadeThreshold, AdmissibleConstants.cascadeFactor, AdmissibleConstants.cascadeCoeff, cascadeCoeff, couplingThreshold]
@@ -222,9 +222,9 @@ theorem HasSupportMovedMinimiser.exists_le_regionAction_of_boxFluctuationTest_eq
     rw [pow_one]; exact hαu.trans (mul_le_mul_of_nonneg_left y₄ (by positivity))
   have hLN2 : (S.L : ℝ) ^ (2 * P.depth) ≤ Y ^ 2 := by
     rw [mul_comm, pow_mul]; exact pow_le_pow_left₀ (by positivity) y₃ 2
-  have hLβ : (S.L : ℝ) ^ (2 * P.depth) * β ≤ K.B₃ * (Y ^ 3 * t) := by
+  have hLβ : (S.L : ℝ) ^ (2 * P.depth) * β ≤ 2 * K.B₃ * (Y ^ 3 * t) := by
     rw [hβ] at hβ0 ⊢
-    refine (mul_le_mul hLN2 (mul_le_mul_of_nonneg_left y₅ hB₃.le) hβ0 (by positivity)).trans_eq ?_
+    refine (mul_le_mul hLN2 (mul_le_mul_of_nonneg_left y₅ (by positivity)) hβ0 (by positivity)).trans_eq ?_
     ring
   have hLβ0 : 0 ≤ (S.L : ℝ) ^ (2 * P.depth) * β := by positivity
   have hK'1 : (1 : ℝ) ≤ K' := by exact_mod_cast hK'
@@ -248,7 +248,7 @@ theorem HasSupportMovedMinimiser.exists_le_regionAction_of_boxFluctuationTest_eq
   set W₀ := ℓ.boxReferenceData P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) (W n) with hW₀
   set F := ℓ.boxGaugedData P.toOperationParams X R W₀ W with hF
   set B' := ℓ.boxFluctuation P.toOperationParams X R W₀ W with hB'
-  have hG' := Hg S.toCubeSystem hL 𝔫 h𝔫 n ℓ P X hX R K' hK' hsides _ W hdef U α β hα0 hβ0 (hαY.trans (hT (by positivity) (by norm_num) q₁)) (hLβ.trans (hT hB₃.le (by norm_num) q₂)) (hβ ▸ hU)
+  have hG' := Hg S.toCubeSystem hL 𝔫 h𝔫 n ℓ P X hX R K' hK' hsides _ W hdef U α β hα0 hβ0 (hαY.trans (hT (by positivity) (by norm_num) q₁)) (hLβ.trans (hT (by positivity) (by norm_num) q₂)) (hβ ▸ hU)
     (hα ▸ hz.boxBackgroundProperty.mem_regularFields R.perm fun μ ↦ decide (R.sign μ = 1)) havg
   -- the size of the field
   obtain ⟨d₀, hd₀⟩ : ∃ x, x = Cd * (Y ^ 6 * t) := ⟨_, rfl⟩
@@ -259,7 +259,7 @@ theorem HasSupportMovedMinimiser.exists_le_regionAction_of_boxFluctuationTest_eq
   obtain ⟨hdr, hdX, hd1⟩ : 4 * d₀ ≤ 𝔫.cubeTest.r ∧ 4 * d₀ ≤ cX / 2 ∧ 4 * d₀ ≤ 1 := by simpa only [le_min_iff] using hd4
   have hdev : ∀ i (hi : i ≤ S.k), ∀ b ∈ hX.boxBonds hL i hi, dev (F i b.1 b.2 * (W₀ i b.1 b.2)⁻¹) ≤ d₀ := fun i hi b hb => by
     refine (hG' i hi b hb).1.trans ?_
-    have h1 : (S.L : ℝ) ^ (2 * P.depth) * β + α ≤ (K.B₃ + 5 * K.B₃ * B₈) * (Y ^ 3 * t) := by
+    have h1 : (S.L : ℝ) ^ (2 * P.depth) * β + α ≤ (2 * K.B₃ + 5 * K.B₃ * B₈) * (Y ^ 3 * t) := by
       have h2 := mul_le_mul_of_nonneg_left (hYt (show 1 ≤ 3 by norm_num)) (by positivity : 0 ≤ 5 * K.B₃ * B₈)
       linarith only [hLβ, hαY, h2]
     have h3 : (K' : ℝ) ^ 3 ≤ Y ^ 3 := pow_le_pow_left₀ (by positivity) hK'Y 3
@@ -331,11 +331,11 @@ theorem HasSupportMovedMinimiser.exists_le_regionAction_of_boxFluctuationTest_eq
       have f₂ : t ^ 4 ≤ t * (Y ^ 2 * δ₀ ^ 2) := by
         have f₃ : t ^ 2 * t ^ 2 ≤ t * (Y ^ 2 * δ₀ ^ 2) := mul_le_mul ((pow_two t).trans_le (mul_le_of_le_one_left ht.le ht1)) ht2 (by positivity) ht.le
         linarith only [f₃]
-      have f₄ := hT (c' := 4 * Cg * K.B₃ ^ 4) (j := 18) (by positivity) (by norm_num) q₆
-      calc _ ≤ 4 * Cg * Y ^ 4 * (K.B₃ * (Y ^ 3 * t)) ^ 4 := mul_le_mul (mul_le_mul_of_nonneg_left hK'4 (by positivity)) f₁ (by positivity) (by positivity)
-        _ = 4 * Cg * K.B₃ ^ 4 * Y ^ 16 * t ^ 4 := by ring
-        _ ≤ 4 * Cg * K.B₃ ^ 4 * Y ^ 16 * (t * (Y ^ 2 * δ₀ ^ 2)) := mul_le_mul_of_nonneg_left f₂ (by positivity)
-        _ = 4 * Cg * K.B₃ ^ 4 * (Y ^ 18 * t) * δ₀ ^ 2 := by ring
+      have f₄ := hT (c' := 4 * Cg * (2 * K.B₃) ^ 4) (j := 18) (by positivity) (by norm_num) q₆
+      calc _ ≤ 4 * Cg * Y ^ 4 * (2 * K.B₃ * (Y ^ 3 * t)) ^ 4 := mul_le_mul (mul_le_mul_of_nonneg_left hK'4 (by positivity)) f₁ (by positivity) (by positivity)
+        _ = 4 * Cg * (2 * K.B₃) ^ 4 * Y ^ 16 * t ^ 4 := by ring
+        _ ≤ 4 * Cg * (2 * K.B₃) ^ 4 * Y ^ 16 * (t * (Y ^ 2 * δ₀ ^ 2)) := mul_le_mul_of_nonneg_left f₂ (by positivity)
+        _ = 4 * Cg * (2 * K.B₃) ^ 4 * (Y ^ 18 * t) * δ₀ ^ 2 := by ring
         _ ≤ 1 / 8 * D ^ 2 := mul_le_mul f₄ hD2 (by positivity) (by norm_num)
     have e₂ : 4 * Cg * K' ^ 4 * (α * v) ^ 2 ≤ 1 / 8 * D ^ 2 := by
       have f₁ : (α * v) ^ 2 ≤ (5 * K.B₃ * B₈ * u) ^ 2 * v := by

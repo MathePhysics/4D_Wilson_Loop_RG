@@ -55,8 +55,8 @@ theorem Label.IsSmallOld.fieldAverage_boxReferenceField_of_outer {C : CubeSystem
   refine (congrArg₂ (fun u v : G.carrier => u * fieldAverage C.toScales 𝔫.cubeTest.hr n ℓ.ord_le ((ℓ.boxMinimiserAt P X 𝔫 R s V).extend 1) b.1 b.2 * v⁻¹) g₁ g₂).trans ?_
   rw [one_mul, inv_one, mul_one, h2]
 
-/-- **The distance of `V^{(N)}` from `V_0` on the bonds of the box** (Core, `lem:box-test-action`, steps (1) and (3)): let `U` be regular on the support of `X` for the sequence of the label with the
-constant `β`, with the averages `W` on the layers of the last stage, and let the minimiser `U^r_0` of the box at `W_n` be regular with `α`. Then `W` in the gauge of the box is within
+/-- **The distance of `V^{(N)}` from `V_0` on the bonds of the box** (Core, `lem:box-test-action`, steps (1) and (3)): let the plaquettes of `U` near the box and outside the box of the layer `h` be at most
+`β(a₀/a_h)²`, with the averages `W` on the bonds of the layers of the last stage near the box, and let the minimiser `U^r_0` of the box at `W_n` be regular with `α`. Then `W` in the gauge of the box is within
 `C₀K'³(L^{2N}β + α)` of `V_0` on `𝐁_0`, and on the bonds in the box of the layers up to `h + 3` the square of the distance is at most `C₀K'⁴(A(χ_{X∖Z}, U) + (L^{2N}β)⁴ + (αL^{-2N})²)`. -/
 theorem exists_dev_boxGaugedData_le_action {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (hL0 : 0 < L) :
     ∃ c C₀ : ℝ, 0 < c ∧ 0 < C₀ ∧ ∀ {K : MinimiserConstants G r L} {eMc : ℕ} (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G), 𝔫.MinimiserSetting K hr hG eMc →
@@ -64,9 +64,10 @@ theorem exists_dev_boxGaugedData_le_action {r : ℝ} (hr : G.IsLogRadius r) (hG 
       (∀ i (hi : i ≤ C.k), P.oldOrder n ≤ i → i ≤ n →
         SidesLE K' ((C.toScales.pointsAt i hi (ℓ.boxQ P.toOperationParams X (i + 1))).image (LatticeSymm.ofSignedPerm R : LatticeSymm (C.cellNum i)).site)) →
       ∀ (s : ℝ) (W : Data G C.toScales), ℓ.IsBoxDefinedAt P X 𝔫 R s (W n) → ∀ (U : GField G C.size) (α β : ℝ), 0 ≤ α → 0 ≤ β → α ≤ c → (C.L : ℝ) ^ (2 * P.depth) * β ≤ c →
-      SupportField.restrict (ℓ.componentSupport X) U ∈ regularFields (hX.stageLocalSeq hL 𝔫 0) (ℓ.componentSupport X) 𝔫.cubeTest.hG β →
+      (∀ p : Site C.size × Fin 4 × Fin 4, (∀ x ∈ plaqCorners p.1 p.2.1 p.2.2, x ∈ ℓ.boxNbhd P.toOperationParams X (3 * C.L ^ n) ∧ x ∉ ℓ.boxQ P.toOperationParams X (P.oldOrder n)) →
+        (plaqDev U p : ℝ) ≤ β * (C.spacing 0 / C.spacing (P.oldOrder n)) ^ 2) →
       ℓ.boxMinimiserAt P X 𝔫 R s (W n) ∈ regularFields (𝔫.cubeTest.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)) ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG α →
-      (∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi, (C.cells i hi).centre b.2 ∈ ℓ.componentSupport X → (C.cells i hi).centre (b.2 + unit _ b.1) ∈ ℓ.componentSupport X →
+      (∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi, (C.cells i hi).centre b.2 ∈ ℓ.boxNbhd P.toOperationParams X (3 * C.L ^ n) → (C.cells i hi).centre (b.2 + unit _ b.1) ∈ ℓ.boxNbhd P.toOperationParams X (3 * C.L ^ n) →
         fieldAverage C.toScales 𝔫.cubeTest.hr i hi U b.1 b.2 = W i b.1 b.2) →
       ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi,
         dev (ℓ.boxGaugedData P.toOperationParams X R (ℓ.boxReferenceData P X 𝔫 R s (W n)) W i b.1 b.2 * (ℓ.boxReferenceData P X 𝔫 R s (W n) i b.1 b.2)⁻¹) ≤ C₀ * K' ^ 3 * ((C.L : ℝ) ^ (2 * P.depth) * β + α) ∧
@@ -89,7 +90,7 @@ theorem exists_dev_boxGaugedData_le_action {r : ℝ} (hr : G.IsLogRadius r) (hG 
   set W₀ := ℓ.boxReferenceData P X 𝔫 R s (W n) with hW₀
   set t := ℓ.boxTreeGauge P.toOperationParams X R (W₀, W) with ht
   -- the averages in the gauge of the box
-  have hav : ∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi, (C.cells i hi).centre b.2 ∈ ℓ.componentSupport X → (C.cells i hi).centre (b.2 + unit _ b.1) ∈ ℓ.componentSupport X →
+  have hav : ∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi, (C.cells i hi).centre b.2 ∈ ℓ.boxNbhd P.toOperationParams X (3 * C.L ^ n) → (C.cells i hi).centre (b.2 + unit _ b.1) ∈ ℓ.boxNbhd P.toOperationParams X (3 * C.L ^ n) →
       fieldAverage C.toScales 𝔫.cubeTest.hr i hi (U.gauge t) b.1 b.2 = ℓ.boxGaugedData P.toOperationParams X R W₀ W i b.1 b.2 := fun i hi b hb h₁ h₂ => by
     rw [fieldAverage_gauge, Label.boxGaugedData_def, Data.gauge_apply_of_le _ _ hi, GField.gauge, GField.gauge, havg i hi b hb h₁ h₂]
   have hF : ∀ i (hi : i ≤ C.k), ∀ b : Fin 4 × Site (C.cellNum i), W₀ i b.1 b.2 = fieldAverage C.toScales 𝔫.cubeTest.hr i hi (ℓ.boxReferenceField P X 𝔫 R s (W n)) b.1 b.2 := fun i hi b => by
@@ -106,18 +107,22 @@ theorem exists_dev_boxGaugedData_le_action {r : ℝ} (hr : G.IsLogRadius r) (hG 
         exact notMem_empty _ hb
       · have := (hX.mem_boxBonds_cases hL hb).1
         omega
-    obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 (hMS.hasCollar.mem_bondsWithin hMS.two_mul_L_le hi1 hbl)
-    exact hav i hi b hbl h₁ h₂
-  have hreg0 : ∀ x ∈ ℓ.boxNbhd P.toOperationParams X (3 * C.L ^ n), x ∉ ℓ.boxQ P.toOperationParams X (P.oldOrder n) → x ∈ (hX.stageLocalSeq hL 𝔫 0).Ω (P.oldOrder n) := fun x hx hxQ => by
-    have h1 := hX.mem_stageLocalSeq_Ω_of_mem_boxNbhd hL 𝔫 hρ hx le_rfl (by omega) hxQ
-    rw [hX.stageLocalSeq_depth_Ω hL 𝔫 (by omega)] at h1
-    rwa [Label.IsSmallOld.stageLocalSeq, DomainSeq.localisedSeq_Ω_of_le (by omega), Label.IsSmallOld.stageSeq_Ω, Label.stageΩ_of_le (by omega)]
+    have hin : i ≤ n := by
+      by_contra h0
+      rcases hb with hb | hb
+      · rw [Label.boxTree_eq_empty_of_not (by omega)] at hb
+        exact notMem_empty _ hb
+      · have := (hX.mem_boxBonds_cases hL hb).2.1
+        omega
+    have hpow : C.L ^ i ≤ 3 * C.L ^ n := (Nat.pow_le_pow_right C.L_pos hin).trans (Nat.le_mul_of_pos_left _ (by norm_num))
+    have hd := ((C.cells i hi).dinf_centre_add_unit_le b.2 b.1).trans hpow
+    rcases Scales.mem_bondsMeeting.1 (hX.mem_bondsMeeting_treatedBox_of_mem hL hb) with h | h
+    · exact hav i hi b hbl (Label.mem_boxNbhd.2 ⟨_, h, by rw [dinf_self]; exact Nat.zero_le _⟩) (Label.mem_boxNbhd.2 ⟨_, h, hd⟩)
+    · exact hav i hi b hbl (Label.mem_boxNbhd.2 ⟨_, h, (dinf_comm _ _).trans_le hd⟩) (Label.mem_boxNbhd.2 ⟨_, h, by rw [dinf_self]; exact Nat.zero_le _⟩)
   have hUpl : ∀ p : Site C.size × Fin 4 × Fin 4, (∀ x ∈ plaqCorners p.1 p.2.1 p.2.2, x ∈ ℓ.boxNbhd P.toOperationParams X (3 * C.L ^ n) ∧ x ∉ ℓ.boxQ P.toOperationParams X (P.oldOrder n)) →
       (plaqDev (U.gauge t) p : ℝ) ≤ β * (C.spacing 0 / C.spacing (P.oldOrder n)) ^ 2 := fun p hp => by
     rw [plaqDev_gauge]
-    have h1 := plaqDev_extend_le_of_mem_regularFields (hX.stageLocalSeq hL 𝔫 0) 𝔫.cubeTest.hG hβ hU U (j := P.oldOrder n) (by have := ℓ.ord_le; omega) (x := p.1) (ν := p.2.1) (ρ := p.2.2)
-      fun x hx => mem_inter.2 ⟨hX.stageLocalSeq_Ω_one_subset hL 𝔫 0 ((hX.stageLocalSeq hL 𝔫 0).Ω_anti hh1 (hreg0 x (hp x hx).1 (hp x hx).2)), hreg0 x (hp x hx).1 (hp x hx).2⟩
-    rwa [SupportField.extend_restrict] at h1
+    exact hU p hp
   have hFpl : ∀ p : Site C.size × Fin 4 × Fin 4, (∀ x ∈ plaqCorners p.1 p.2.1 p.2.2, x ∈ ℓ.boxNbhd P.toOperationParams X (3 * C.L ^ n)) →
       (plaqDev (ℓ.boxReferenceField P X 𝔫 R s (W n)) p : ℝ) ≤ α * (C.spacing 0 / C.spacing n) ^ 2 := fun p hp => by
     rw [Label.boxReferenceField, plaqDev_gauge]
@@ -143,9 +148,8 @@ theorem exists_dev_boxGaugedData_le_action {r : ℝ} (hr : G.IsLogRadius r) (hG 
         (C.cells n ℓ.ord_le).centre y ∈ (hX.stageLocalSeq hL 𝔫 P.depth).Ω n := fun y hy hyΛ =>
       hX.mem_stageLocalSeq_Ω_of_mem_boxNbhd hL 𝔫 hρ (hcen y hy).1 (by omega) le_rfl fun h => hyΛ (hX.boxQ_subset_treatedBox _ h)
     have hempty : (hX.stageLocalSeq hL 𝔫 P.depth).Ω (n + 1) = ∅ := DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n)
-    have hsup : (hX.stageLocalSeq hL 𝔫 P.depth).Ω n ⊆ ℓ.componentSupport X := ((hX.stageLocalSeq hL 𝔫 P.depth).Ω_anti (by omega)).trans (hX.stageLocalSeq_Ω_one_subset hL 𝔫 P.depth)
     have e₁ := hav n ℓ.ord_le b ((DomainSeq.mem_layerBonds _).2 ⟨Or.inl (hΩ _ hb₁ h₁), by rw [hempty]; exact notMem_empty _, by rw [hempty]; exact notMem_empty _⟩)
-      (hsup (hΩ _ hb₁ h₁)) (hsup (hΩ _ hb₂ h₂))
+      (hcen _ hb₁).1 (hcen _ hb₂).1
     rw [e₁, hX.boxGaugedData_apply_of_notMem hL W₀ W fun h => (Scales.mem_bondsMeeting.1 h).elim h₁ h₂,
       hX.fieldAverage_boxReferenceField_of_outer hL hdef (hcen _ hb₁).1 (hcen _ hb₂).1 h₁ h₂]
   have hT : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.boxTree P.toOperationParams X R i hi,
