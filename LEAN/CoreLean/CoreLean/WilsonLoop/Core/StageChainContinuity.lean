@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StageChainInterior
-public import CoreLean.WilsonLoop.Core.StageReferenceContinuity
+public import CoreLean.WilsonLoop.Core.StageCascadeContinuity
 public import CoreLean.WilsonLoop.ForMathlib.Topology.ChainContinuousOn
 
 /-!
@@ -20,6 +19,8 @@ domain of the composite.
 
 * `MinimiserConstants.IsStageNumbers.continuousOn_stageChain_uncurry`,
   `MinimiserConstants.IsStageNumbers.continuousOn_stageChainWeight_uncurry`.
+* `MinimiserConstants.IsStageNumbers.mem_interior_stageChainDomain`: a point at which every stage
+  holds with room is an interior point of the domain of the chain.
 
 ## References
 
@@ -128,7 +129,28 @@ theorem IsStageNumbers.continuousAt_stageMap_of_le (hm : P.oldOrder n + m < n)
     (hε : ∀ i ≤ n, 𝔫.ε i ≠ 0) (h : hX.StageRoom hL 𝔫 hm V p) :
     ContinuousAt (fun q ↦ hX.stageMap hL 𝔫 m hm q.1 q.2) (V, p) :=
   (hN.continuousOn_stageMap hc ha hX hL hm).continuousAt
-    (hN.eventually_mem_stageCoordinateDomain hc hX hL hm hε h)
+    (hN.eventually_mem_stageCoordinateDomain hX hL hm hε h)
+
+/-- **A point at which every stage holds with room is an interior point of the domain of the
+chain of the stages** (Core, `lem:stage-coordinates`): at each stage the domain of the step is a
+neighbourhood of the image of the point (`IsStageNumbers.eventually_mem_stageCoordinateDomain`)
+and the step is continuous there (`IsStageNumbers.continuousAt_stageMap_of_le`), so that the point
+is an interior point of the domain of the chain (`Function.mem_interior_chainDomain`). -/
+theorem IsStageNumbers.mem_interior_stageChainDomain (V₀ : Data G C.toScales)
+    {x : ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG
+      (P.oldOrder n + (n - P.oldOrder n))}
+    (hε : ∀ i ≤ n, 𝔫.ε i ≠ 0) (h : hX.IsStageChainRoom hL 𝔫 V₀ x) :
+    x ∈ interior (hX.stageChainDomain hL 𝔫 V₀) := by
+  have hlt : ∀ k ∈ Finset.Ico 0 (n - P.oldOrder n), P.oldOrder n + k < n := fun k hk ↦ by
+    have := (Finset.mem_Ico.1 hk).2; omega
+  exact Function.mem_interior_chainDomain (X := fun m ↦ ℓ.stageChainSpace P.toOperationParams X
+      𝔫.cubeTest.hG (P.oldOrder n + m)) (hX.stageChain_self hL 𝔫 V₀)
+    (fun m hm ↦ hX.stageChain_of_lt hL 𝔫 V₀ hm)
+    (fun k hk ↦ stageStepSet_mem_nhds
+      (hN.eventually_mem_stageCoordinateDomain hX hL (hlt k hk) hε (h k (hlt k hk))))
+    fun k hk ↦ continuousAt_stageStep
+      (hN.eventually_mem_stageCoordinateDomain hX hL (hlt k hk) hε (h k (hlt k hk)))
+      (hN.continuousAt_stageMap_of_le hc ha hX hL (hlt k hk) hε (h k (hlt k hk)))
 
 /-- **The composite of the stages is continuous in the data and the variables jointly** on its
 domain (Core, `thm:r-operation`(v), `lem:stage-coordinates`(iii)). -/

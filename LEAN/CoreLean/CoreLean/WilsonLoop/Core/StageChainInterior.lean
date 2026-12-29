@@ -19,19 +19,12 @@ neighbourhood, and the map of each stage is continuous; so the point is an inter
 domain of the chain (`MinimiserConstants.IsStageNumbers.mem_interior_stageChainDomain`), by the
 general statement on chains of maps (`Function.mem_interior_chainDomain`).
 
-The two analytic inputs are stated at the level of one stage, in its natural variables (the data
-`V`, the averages `W` and the coordinates `B`):
-
-* `MinimiserConstants.IsStageNumbers.eventually_mem_stageCoordinateDomain`: near a point with room
-  the variables stay in the domain of the coordinates of the stage;
-* `MinimiserConstants.IsStageNumbers.continuousAt_stageMap`: the map `(V, W, B) ↦ Ψ(W, g_j B)` of
-  the stage is continuous at a point with room.
-
-Both are open (`sorry`): they rest on the continuity of the minimiser in the data
-(`thm:background-field`(iii), proved as
-`MinimiserConstants.IsMinimalOrbit.exists_continuousOn_axialMinimiser`), of the averages near
-regular fields, and of the coordinates `Ψ` of `thm:fluctuation-coordinates` in the reference field
-and the coordinates.  The reduction of the chain to them is proved.
+The two analytic inputs are the openness of the domain of the coordinates of a stage
+(`MinimiserConstants.IsStageNumbers.eventually_mem_stageCoordinateDomain`,
+`Core/StageCascadeContinuity.lean`) and the continuity of the map `(V, W, B) ↦ Ψ(W, g_j B)` of a
+stage (`MinimiserConstants.IsStageNumbers.continuousAt_stageMap_of_le`,
+`Core/StageChainContinuity.lean`).  This file has the reduction of the chain to them; the
+conclusion is in `Core/StageChainContinuity.lean`.
 
 ## Main definitions
 
@@ -48,8 +41,6 @@ and the coordinates.  The reduction of the chain to them is proved.
   `CoreLean.WilsonLoop.Label.IsSmallOld.stageStepSet_mem_nhds`: a step of the chain is continuous,
   and its domain a neighbourhood, where the stage's map is continuous and its domain a
   neighbourhood.
-* `CoreLean.WilsonLoop.MinimiserConstants.IsStageNumbers.mem_interior_stageChainDomain`: a point at
-  which every stage holds with room is an interior point of the domain of the chain.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.continuous_stageSlabEquiv_symm`: the variables of the top
   level are continuous in the field on the slab and the others.
 
@@ -281,107 +272,6 @@ theorem IsSmallOld.continuous_stageSlabEquiv_symm {C : CubeSystem} {j : ℕ} {�
       (continuous_piFinsetMap_symm _ _ _)) continuous_id)
 
 end Label
-
-/-! ### The analytic inputs and the interior points -/
-
-namespace MinimiserConstants
-
-open Label Label.IsSmallOld
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier] [NeZero N] {r : ℝ}
-  {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {c : ℝ} {eMc : ℕ}
-  {C : CubeSystem} {𝔫 : StageNumbers C G} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
-  {X : Finset (C.pi n ℓ.ord_le).Idx} {m : ℕ}
-
-/-- **Near a stage with room the variables stay in the domain of the coordinates of the stage**
-(Core, `lem:stage-coordinates`, `def:preparatory-tests`; the openness of `𝒲 = {φ_m ≠ 0}` where
-`φ_m` holds with room): if the stage `j = h + m` holds with room at the data `V` and the variables
-`p = (W, B)`, then at all data and variables near `(V, p)`, `W ∈ 𝒲` and `g_j ‖B‖_∞ ≤ a_8`.
-
-The thresholds `ε_i`, `i ≤ n`, do not vanish (`hε`; the Core has `ε_j > 0` throughout).  Without
-this the statement is false: with `ε_i = 0` the cascade tests `f_□ = sup dev(U) / ε_i ∈ {0, ∞}`,
-and `χ^{(m+1)}_X ≠ 0` becomes the closed condition that the minimiser is flat on the tested
-plaquettes, which holds at trivial data but fails at data perturbed nearby.  `G` is connected
-(Core, `G` compact connected; the continuity of the minimiser,
-`IsMinimalOrbit.exists_continuousOn_axialMinimiser`, uses it).
-
-The expected proof: the ball condition is open in its strict form; the regularity of the data
-reads finitely many plaquettes of the data and of their averages, continuous in the data near
-regular data, so that a constant below `2 a_⋆` stays below it nearby; and `χ^{(m+1)}_X` is a
-product of soft cut-offs `χ̄_c` of the plaquettes of the minimiser `U^{(m+1)}_{n,X}`, which is
-continuous in the data regular with `2 a_⋆ ≤ a^v_1` (`thm:background-field`(iii),
-`MinimiserConstants.IsMinimalOrbit.exists_continuousOn_axialMinimiser`), and `χ̄_c ≠ 0` is an
-open condition.  `sorry`, a debt. -/
-theorem IsStageNumbers.eventually_mem_stageCoordinateDomain
-    (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n) (hc : K.IsStageConstant hr hG c)
-    (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (hm : P.oldOrder n + m < n)
-    {V : Data G C.toScales}
-    {p : ((ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).coarse →
-        G.carrier) ×
-      ((ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).starBonds →
-        LieSpace 𝔫.cubeTest.hG)}
-    (hε : ∀ i ≤ n, 𝔫.ε i ≠ 0) (h : hX.StageRoom hL 𝔫 hm V p) :
-    ∀ᶠ q in 𝓝 (V, p), q.2 ∈ hX.stageCoordinateDomain hL 𝔫 m hm q.1 := by
-  sorry
-
-/-- **The map of a stage is continuous at a stage with room** (Core, `lem:stage-coordinates`(i)
-and its proof, `thm:fluctuation-coordinates`): `(V, W, B) ↦ Ψ(W, g_j B)`, the coordinates `Ψ`
-about the reference field `V^ref_W`, is continuous at data and variables at which the stage holds
-with room.  `G` is connected (Core, `G` compact connected), as the continuity of the minimiser
-which the proof uses asks.
-
-The expected proof: the reference field `V^ref_W = M^j(U^{(m+1)}_{n,X})` is continuous in the data
-regular with `2 a_⋆` (the Core, proof of `lem:stage-coordinates`(i): the minimiser in the axial
-gauge is holomorphic in the data near regular data, `thm:background-field`(iii);
-`MinimiserConstants.IsMinimalOrbit.exists_continuousOn_axialMinimiser` and
-`IsMinimalOrbit.continuousOn_restrict_evaluationField` give it in the data), and the coordinates
-`Ψ(W, B̃) = e^{i B'_W(B̃)} V^ref_W` are continuous in the reference field and in `B̃`
-(`thm:fluctuation-coordinates`: `C_W`, `h_W` and `D̃_W` are continuous in the reference field on
-the settings of the coordinates).
-
-What is still missing: `Core/StageChainContinuity.lean` derives this
-(`IsStageNumbers.continuousAt_stageMap_of_le`) from
-`IsStageNumbers.eventually_mem_stageCoordinateDomain` under two conditions which are not
-hypotheses here: `2 a_⋆ ≤ a^v_1`, the domain of the minimiser on which its continuity is known
-(`IsStageNumbers` gives `2 a_⋆ ≤ c` only), and `ε_i ≠ 0` for `i ≤ n`, which that input asks.
-`sorry`, a debt. -/
-theorem IsStageNumbers.continuousAt_stageMap
-    (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n) (hc : K.IsStageConstant hr hG c)
-    (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (hm : P.oldOrder n + m < n)
-    {V : Data G C.toScales}
-    {p : ((ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).coarse →
-        G.carrier) ×
-      ((ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).starBonds →
-        LieSpace 𝔫.cubeTest.hG)}
-    (h : hX.StageRoom hL 𝔫 hm V p) :
-    ContinuousAt (fun q ↦ hX.stageMap hL 𝔫 m hm q.1 q.2) (V, p) := by
-  sorry
-
-/-- **A point at which every stage holds with room is an interior point of the domain of the
-chain of the stages** (Core, `lem:stage-coordinates`): at each stage the domain of the step is a
-neighbourhood of the image of the point (`IsStageNumbers.eventually_mem_stageCoordinateDomain`)
-and the step is continuous there (`IsStageNumbers.continuousAt_stageMap`), so that the point is
-an interior point of the domain of the chain (`Function.mem_interior_chainDomain`).  The
-thresholds `ε_i`, `i ≤ n`, do not vanish (`hε`), as the first input asks. -/
-theorem IsStageNumbers.mem_interior_stageChainDomain
-    (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n) (hc : K.IsStageConstant hr hG c)
-    (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (V₀ : Data G C.toScales)
-    {x : ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG
-      (P.oldOrder n + (n - P.oldOrder n))}
-    (hε : ∀ i ≤ n, 𝔫.ε i ≠ 0) (h : hX.IsStageChainRoom hL 𝔫 V₀ x) :
-    x ∈ interior (hX.stageChainDomain hL 𝔫 V₀) := by
-  have hlt : ∀ k ∈ Finset.Ico 0 (n - P.oldOrder n), P.oldOrder n + k < n := fun k hk ↦ by
-    have := (Finset.mem_Ico.1 hk).2; omega
-  exact Function.mem_interior_chainDomain (X := fun m ↦ ℓ.stageChainSpace P.toOperationParams X
-      𝔫.cubeTest.hG (P.oldOrder n + m)) (hX.stageChain_self hL 𝔫 V₀)
-    (fun m hm ↦ hX.stageChain_of_lt hL 𝔫 V₀ hm)
-    (fun k hk ↦ stageStepSet_mem_nhds
-      (hN.eventually_mem_stageCoordinateDomain hc hX hL (hlt k hk) hε (h k (hlt k hk))))
-    fun k hk ↦ continuousAt_stageStep
-      (hN.eventually_mem_stageCoordinateDomain hc hX hL (hlt k hk) hε (h k (hlt k hk)))
-      (hN.continuousAt_stageMap hc hX hL (hlt k hk) (h k (hlt k hk)))
-
-end MinimiserConstants
 
 end WilsonLoop
 

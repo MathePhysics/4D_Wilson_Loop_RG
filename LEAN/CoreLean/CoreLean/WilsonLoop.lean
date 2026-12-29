@@ -323,6 +323,7 @@ public import CoreLean.WilsonLoop.Core.BoxChartCritical
 public import CoreLean.WilsonLoop.Core.BoxChartData
 public import CoreLean.WilsonLoop.Core.BoxChartDefined
 public import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
+public import CoreLean.WilsonLoop.Core.BoxCutoffs
 public import CoreLean.WilsonLoop.Core.BoxDenominator
 public import CoreLean.WilsonLoop.Core.BoxDenominatorDefs
 public import CoreLean.WilsonLoop.Core.BoxDenominatorExtension
@@ -851,6 +852,7 @@ public import CoreLean.WilsonLoop.Core.DataActionPlaquettes
 public import CoreLean.WilsonLoop.Core.DataActionPureGauge
 public import CoreLean.WilsonLoop.Core.DataActionRows
 public import CoreLean.WilsonLoop.Core.DataActionSupport
+public import CoreLean.WilsonLoop.Core.DataActionThird
 public import CoreLean.WilsonLoop.Core.DataBonds
 public import CoreLean.WilsonLoop.Core.DataBondsLocality
 public import CoreLean.WilsonLoop.Core.DataDeviation
@@ -2301,6 +2303,7 @@ public import CoreLean.WilsonLoop.Core.RegularDataBridge
 public import CoreLean.WilsonLoop.Core.RegularDataClosed
 public import CoreLean.WilsonLoop.Core.RegularDataFrontier
 public import CoreLean.WilsonLoop.Core.RegularDataLayers
+public import CoreLean.WilsonLoop.Core.RegularDataOpen
 public import CoreLean.WilsonLoop.Core.RegularDataPerturbation
 public import CoreLean.WilsonLoop.Core.RegularFieldFrame
 public import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
@@ -2379,6 +2382,7 @@ public import CoreLean.WilsonLoop.Core.SecondPairSurface
 public import CoreLean.WilsonLoop.Core.SeedData
 public import CoreLean.WilsonLoop.Core.SeedExponentiation
 public import CoreLean.WilsonLoop.Core.SelfRepresentative
+public import CoreLean.WilsonLoop.Core.SeparatedCount
 public import CoreLean.WilsonLoop.Core.SeparatedLabels
 public import CoreLean.WilsonLoop.Core.SeqCompFrom
 public import CoreLean.WilsonLoop.Core.SeqCompFromSymbol
@@ -2488,6 +2492,7 @@ public import CoreLean.WilsonLoop.Core.StageBoundaryData
 public import CoreLean.WilsonLoop.Core.StageBoundaryDeviation
 public import CoreLean.WilsonLoop.Core.StageBoundaryRegion
 public import CoreLean.WilsonLoop.Core.StageCascade
+public import CoreLean.WilsonLoop.Core.StageCascadeContinuity
 public import CoreLean.WilsonLoop.Core.StageCascadeStep
 public import CoreLean.WilsonLoop.Core.StageCellGauge
 public import CoreLean.WilsonLoop.Core.StageChainBonds
@@ -2936,6 +2941,7 @@ public import CoreLean.WilsonLoop.Core.SupportMovedMinimiser
 public import CoreLean.WilsonLoop.Core.SupportMovedMinimiserExists
 public import CoreLean.WilsonLoop.Core.SupportNumbers
 public import CoreLean.WilsonLoop.Core.SupportNumbersHessian
+public import CoreLean.WilsonLoop.Core.SupportParts
 public import CoreLean.WilsonLoop.Core.SupportPlusNeighbourhood
 public import CoreLean.WilsonLoop.Core.SupportReach
 public import CoreLean.WilsonLoop.Core.SupportReferenceFamily
