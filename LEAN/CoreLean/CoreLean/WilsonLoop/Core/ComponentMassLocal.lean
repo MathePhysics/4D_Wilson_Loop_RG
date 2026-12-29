@@ -96,8 +96,7 @@ theorem componentFactorExponent_congr {X : Finset (C.pi n ℓ.ord_le).Idx} {V V'
     {c : DensityConstants C G} {heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k} {a : ℝ} {w : Site C.size → ℝ} :
     ℓ.componentFactorExponent X c heM₁ a w V = ℓ.componentFactorExponent X c heM₁ a w V' := by
   have h' : ∀ V₁, ℓ.IsComponentData X V V₁ ↔ ℓ.IsComponentData X V' V₁ := fun V₁ ↦
-    ⟨fun h1 ↦ ⟨fun k hk b hb ↦ (h1.1 k hk b hb).trans (h.1 k hk b hb).symm, fun b hb ↦ (h1.2 b hb).trans (h.2 b hb).symm⟩,
-      fun h1 ↦ ⟨fun k hk b hb ↦ (h1.1 k hk b hb).trans (h.1 k hk b hb), fun b hb ↦ (h1.2 b hb).trans (h.2 b hb)⟩⟩
+    ⟨fun h1 k hk b hb ↦ (h1 k hk b hb).trans (h k hk b hb).symm, fun h1 k hk b hb ↦ (h1 k hk b hb).trans (h k hk b hb)⟩
   unfold componentFactorExponent componentConfigs
   simp only [h']
 
@@ -135,10 +134,11 @@ theorem toBlock_replace_congr (X : t.label.largeComponents) {x x' : t.Field}
     · obtain ⟨z, hz, hd⟩ := h2
       exact Label.mem_component_of_dinf_le hΛ X.2 hz h hd
 
-/-- The data of a term are data of the component at two points with the same fields of the component. -/
+/-- The data of a term are data of the component at two points with the same fields of the component and the same Haar distributed field. -/
 theorem isComponentData_of_split_eq (hf : f.StateLocal) (X : t.label.largeComponents) {x x' : t.Field}
-    (hx : (f.split x).2 X = (f.split x').2 X) : t.label.IsComponentData X.1 (t.data x) (t.data x') := by
-  refine ⟨fun k hk b hb ↦ ?_, fun b hb ↦ ?_⟩
+    (hx₀ : (f.split x).1 = (f.split x').1) (hx : (f.split x).2 X = (f.split x').2 X) : t.label.IsComponentData X.1 (t.data x) (t.data x') := by
+  intro k hk b hb
+  rcases hk.lt_or_eq with hk | rfl
   · obtain ⟨hb1, hb2⟩ := mem_inter.1 hb
     obtain ⟨-, h1, h2⟩ := t.label.toDomainSeq.mem_layerBonds.1 hb1
     have hZ : ∀ z, z ∉ t.label.Ω (k + 1) → z ∈ t.label.Z n := fun z hz ↦
@@ -156,7 +156,9 @@ theorem isComponentData_of_split_eq (hf : f.StateLocal) (X : t.label.largeCompon
       · exact ⟨Label.mem_component_of_dinf_le hΛ X.2 h (hZ _ h1) (hd.trans hs), h⟩
     exact (hf.data_congr X x x' hx k hk b (mem_sdiff.2 ⟨hboth.1, h1⟩) (mem_sdiff.2 ⟨hboth.2, h2⟩)).symm
   · rw [hf.data_self, hf.data_self]
-    exact (f.toBlock_eq_of_mem_componentBonds X hx (mem_inter.1 hb).1).symm
+    by_cases hbH : b ∈ t.haarBonds
+    · rw [f.toBlock_eq, f.toBlock_eq, GField.glue_of_mem hbH, GField.glue_of_mem hbH, hx₀]
+    · exact (f.toBlock_eq_of_mem_componentBonds X hx (mem_sdiff.2 ⟨(mem_inter.1 hb).2, hbH⟩)).symm
 
 /-- **The density under the integral of the factor of a component reads the fields of the component and the Haar distributed field only.** -/
 theorem massDensity_congr {c : DensityConstants C G} {Sp : DensitySpaces N C} {heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k} {a : ℝ} {g : ℕ → ℝ}
@@ -176,7 +178,7 @@ theorem massDensity_congr {c : DensityConstants C G} {Sp : DensitySpaces N C} {h
       _ ≤ C.M * (C.R n * C.L ^ n) := Nat.mul_le_mul_right _ h2
       _ = _ := by ring
   have hdata : t.label.IsComponentData X.1 (t.data (f.replace X x ψ)) (t.data (f.replace X x' ψ)) :=
-    isComponentData_of_split_eq hf X (by simp)
+    isComponentData_of_split_eq hf X (by simpa using hx) (by simp)
   have htest : c.historyTests.regionTest n t.label.ord_le (t.label.densityTestRegion ∩ t.label.testNbhd X.1) (t.toBlock (f.replace X x ψ)) =
       c.historyTests.regionTest n t.label.ord_le (t.label.densityTestRegion ∩ t.label.testNbhd X.1) (t.toBlock (f.replace X x' ψ)) := by
     unfold HistoryTests.regionTest

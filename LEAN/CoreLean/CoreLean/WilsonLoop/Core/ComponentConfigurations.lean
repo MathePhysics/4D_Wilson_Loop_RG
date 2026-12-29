@@ -225,7 +225,7 @@ theorem abs_regionAction_sub_le_of_mem_componentConfigs
           (mt (hiffH 1 _ h2).1 h2'),
         DomainSeq.extend_eq_background hU₁.1.2 (disjoint_left.1 hD₁' h1) (disjoint_left.1 hD₁' h2),
         Data.background_apply, Data.background_apply]
-      refine (hdata.1 0 zero_lt_one (μ, x.cast C.cellNum_zero.symm) (mem_inter.2
+      refine (hdata 0 zero_le_one (μ, x.cast C.cellNum_zero.symm) (mem_inter.2
         ⟨DomainSeq.mem_layerBonds_zero_cast_iff.2 ⟨h1', h2'⟩,
           Scales.mem_bondsMeeting.2 (Or.inl (hc1.symm ▸ hHX h1))⟩)).trans
         (hVV₁ (μ, x.cast C.cellNum_zero.symm) (Scales.mem_bondsWithin.2
@@ -278,7 +278,7 @@ theorem abs_regionAction_sub_le_of_mem_componentConfigs
     have h1' := hYH (mem_pointsIn.1 h1)
     have h2' := hYH (mem_pointsIn.1 h2)
     rw [hVV₁ b (Scales.mem_bondsWithin.2 ⟨h1', h2'⟩)]
-    exact hdata.1 n n.lt_succ_self b (mem_inter.2 ⟨ℓ.toDomainSeq.mem_layerBonds.2
+    exact hdata n n.le_succ b (mem_inter.2 ⟨ℓ.toDomainSeq.mem_layerBonds.2
       ⟨Or.inl (hHn h1'), disjoint_left.1 hHn' h1', disjoint_left.1 hHn' h2'⟩,
       Scales.mem_bondsMeeting.2 (Or.inl (hHX h1'))⟩)
   -- the distance of the corners from the complement of `Y`

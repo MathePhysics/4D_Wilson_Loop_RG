@@ -98,7 +98,7 @@ theorem eq_background_of_mem_componentConfigs {j : ℕ} {ℓ : Label C j} (hj : 
     have hz' : z ∈ ℓ.componentNbhd X 1 := ℓ.unionSites_subset_componentNbhd X (mem_sdiff.1 hz).1
     exact (mem_sdiff.1 hz).2 (mem_inter.1 ((hagree 1).subset (mem_inter.2 ⟨h, hz'⟩))).1
   rw [DomainSeq.extend_eq_background hmin.1.2 (hiff x h1) (hiff _ h2), Data.background_apply, Data.background_apply]
-  exact hdata.1 0 hj (μ, x.cast C.cellNum_zero.symm) (mem_inter.2
+  exact hdata 0 hj.le (μ, x.cast C.cellNum_zero.symm) (mem_inter.2
     ⟨DomainSeq.mem_layerBonds_zero_cast_iff.2 ⟨(mem_sdiff.1 h1).2, (mem_sdiff.1 h2).2⟩,
       Scales.mem_bondsMeeting.2 (Or.inl ((congrArg (· ∈ (C.pi j ℓ.ord_le).unionSites X) (C.toScales.centre_cells_zero_cast x)).mpr (mem_sdiff.1 h1).1))⟩)
 

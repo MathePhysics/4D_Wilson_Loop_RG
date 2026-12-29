@@ -327,6 +327,11 @@ public import CoreLean.WilsonLoop.Core.BoxCentreChange
 public import CoreLean.WilsonLoop.Core.BoxChartCritical
 public import CoreLean.WilsonLoop.Core.BoxChartData
 public import CoreLean.WilsonLoop.Core.BoxChartDefined
+public import CoreLean.WilsonLoop.Core.BoxCrossingBound
+public import CoreLean.WilsonLoop.Core.BoxCrossingLayers
+public import CoreLean.WilsonLoop.Core.BoxCrossingLinear
+public import CoreLean.WilsonLoop.Core.BoxCrossingLoop
+public import CoreLean.WilsonLoop.Core.BoxCrossingTorus
 public import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
 public import CoreLean.WilsonLoop.Core.BoxCutoffs
 public import CoreLean.WilsonLoop.Core.BoxDenominator
@@ -413,6 +418,8 @@ public import CoreLean.WilsonLoop.Core.BoxTestContinuity
 public import CoreLean.WilsonLoop.Core.BoxTests
 public import CoreLean.WilsonLoop.Core.BoxTorusExtension
 public import CoreLean.WilsonLoop.Core.BoxTreeGauge
+public import CoreLean.WilsonLoop.Core.BoxTreeLinear
+public import CoreLean.WilsonLoop.Core.BoxTreeValues
 public import CoreLean.WilsonLoop.Core.BoxWeight
 public import CoreLean.WilsonLoop.Core.BoxWeightDistance
 public import CoreLean.WilsonLoop.Core.BoxWeightLocality
@@ -679,6 +686,7 @@ public import CoreLean.WilsonLoop.Core.ComponentRegion
 public import CoreLean.WilsonLoop.Core.ComponentRemainder
 public import CoreLean.WilsonLoop.Core.ComponentSites
 public import CoreLean.WilsonLoop.Core.ComponentSizes
+public import CoreLean.WilsonLoop.Core.ComponentStageComparison
 public import CoreLean.WilsonLoop.Core.ComponentStageCost
 public import CoreLean.WilsonLoop.Core.ComponentStep
 public import CoreLean.WilsonLoop.Core.ComponentSupport
@@ -734,6 +742,7 @@ public import CoreLean.WilsonLoop.Core.ConstructionTheorem
 public import CoreLean.WilsonLoop.Core.ContractedLayers
 public import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 public import CoreLean.WilsonLoop.Core.CoordinateSetting
+public import CoreLean.WilsonLoop.Core.CoordinateSquareSums
 public import CoreLean.WilsonLoop.Core.CoordinatesLink
 public import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
 public import CoreLean.WilsonLoop.Core.CosetLevelFunctional
@@ -1197,6 +1206,7 @@ public import CoreLean.WilsonLoop.Core.GaugeFixingBridge
 public import CoreLean.WilsonLoop.Core.GaugeFixingContinuity
 public import CoreLean.WilsonLoop.Core.GaugeFixingLink
 public import CoreLean.WilsonLoop.Core.GaugeFixingTermLocality
+public import CoreLean.WilsonLoop.Core.GaugeFixingThirdOrder
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
 public import CoreLean.WilsonLoop.Core.GaugeInvariantHessianOne
 public import CoreLean.WilsonLoop.Core.GaugeNumbers
@@ -1238,6 +1248,13 @@ public import CoreLean.WilsonLoop.Core.GridParentCentre
 public import CoreLean.WilsonLoop.Core.GridSiteAverage
 public import CoreLean.WilsonLoop.Core.GridSymmetry
 public import CoreLean.WilsonLoop.Core.GridTestsSymm
+public import CoreLean.WilsonLoop.Core.GrowthCoercive
+public import CoreLean.WilsonLoop.Core.GrowthComparison
+public import CoreLean.WilsonLoop.Core.GrowthCoordinates
+public import CoreLean.WilsonLoop.Core.GrowthData
+public import CoreLean.WilsonLoop.Core.GrowthFields
+public import CoreLean.WilsonLoop.Core.GrowthStep
+public import CoreLean.WilsonLoop.Core.GrowthTwoMinimisers
 public import CoreLean.WilsonLoop.Core.HaarBlockRest
 public import CoreLean.WilsonLoop.Core.HessianBondStencil
 public import CoreLean.WilsonLoop.Core.HessianContinuous
@@ -2558,6 +2575,7 @@ public import CoreLean.WilsonLoop.Core.StageChainOpenPos
 public import CoreLean.WilsonLoop.Core.StageChainStep
 public import CoreLean.WilsonLoop.Core.StageChainVariables
 public import CoreLean.WilsonLoop.Core.StageChangeOfVariables
+public import CoreLean.WilsonLoop.Core.StageCoercive
 public import CoreLean.WilsonLoop.Core.StageComponentIntegral
 public import CoreLean.WilsonLoop.Core.StageComponentIntegralContinuity
 public import CoreLean.WilsonLoop.Core.StageComponentIntegralMass
@@ -2582,12 +2600,15 @@ public import CoreLean.WilsonLoop.Core.StageLayerSupport
 public import CoreLean.WilsonLoop.Core.StageLocality
 public import CoreLean.WilsonLoop.Core.StageMapMeasurability
 public import CoreLean.WilsonLoop.Core.StageMeasure
+public import CoreLean.WilsonLoop.Core.StageNearPlaquettes
 public import CoreLean.WilsonLoop.Core.StageNewBackground
 public import CoreLean.WilsonLoop.Core.StageNumbersMinimiser
 public import CoreLean.WilsonLoop.Core.StageOuterVariables
 public import CoreLean.WilsonLoop.Core.StageReadBonds
 public import CoreLean.WilsonLoop.Core.StageReadLayerBonds
 public import CoreLean.WilsonLoop.Core.StageReferenceContinuity
+public import CoreLean.WilsonLoop.Core.StageStepComparison
+public import CoreLean.WilsonLoop.Core.StageTestAction
 public import CoreLean.WilsonLoop.Core.StageTests
 public import CoreLean.WilsonLoop.Core.StarFormOperator
 public import CoreLean.WilsonLoop.Core.StarGammaFactor
@@ -2790,6 +2811,7 @@ public import CoreLean.WilsonLoop.Core.StepLocalisationSolution
 public import CoreLean.WilsonLoop.Core.StepLocalisationWords
 public import CoreLean.WilsonLoop.Core.StepLocalisationZero
 public import CoreLean.WilsonLoop.Core.StepLocality
+public import CoreLean.WilsonLoop.Core.StepLowerBound
 public import CoreLean.WilsonLoop.Core.StepMeanTransports
 public import CoreLean.WilsonLoop.Core.StepMembers
 public import CoreLean.WilsonLoop.Core.StepMissingRegion
@@ -2985,6 +3007,7 @@ public import CoreLean.WilsonLoop.Core.StraightRows
 public import CoreLean.WilsonLoop.Core.StrictRoot
 public import CoreLean.WilsonLoop.Core.SuccessiveSequences
 public import CoreLean.WilsonLoop.Core.SummationNumbers
+public import CoreLean.WilsonLoop.Core.SupportActionExpansion
 public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
 public import CoreLean.WilsonLoop.Core.SupportBackgroundField
 public import CoreLean.WilsonLoop.Core.SupportBackgroundReblock
@@ -3015,7 +3038,9 @@ public import CoreLean.WilsonLoop.Core.SupportReferenceFamily
 public import CoreLean.WilsonLoop.Core.SupportRestrictAverages
 public import CoreLean.WilsonLoop.Core.SupportRestriction
 public import CoreLean.WilsonLoop.Core.SupportStep
+public import CoreLean.WilsonLoop.Core.SupportStepCoercive
 public import CoreLean.WilsonLoop.Core.SupportStepData
+public import CoreLean.WilsonLoop.Core.SupportUnitForm
 public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 public import CoreLean.WilsonLoop.Core.SupportedCriticalClosed
 public import CoreLean.WilsonLoop.Core.SupportedFibreBridge
@@ -3174,6 +3199,7 @@ public import CoreLean.WilsonLoop.Core.TowerStepSymbol
 public import CoreLean.WilsonLoop.Core.TowerTranslationFine
 public import CoreLean.WilsonLoop.Core.TranslatedDataOperators
 public import CoreLean.WilsonLoop.Core.TranslationCovariance
+public import CoreLean.WilsonLoop.Core.TransportFirstOrder
 public import CoreLean.WilsonLoop.Core.TransportedData
 public import CoreLean.WilsonLoop.Core.TransportedGauge
 public import CoreLean.WilsonLoop.Core.TransverseBlochField

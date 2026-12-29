@@ -53,13 +53,12 @@ with the label near `Z`, for regular data which equal the data of the fields of 
 * **The plaquettes of `Z`** are the plaquettes of the fine lattice whose four corners lie in `Z`
   (`plaquettesIn`).
 * **The fields of `Z`.**  `𝒦_Z` is defined for given data `V` (the data of the fields of the
-  term), and depends on them only on the bonds of the fields of `Z` (`IsComponentData`): the bonds
-  of the layers `Γ_k`, `k < j`, of the label with an end in `Z`, and the bonds of `T^{(j)}` of the
-  component with an end in `Ω_j` (`Label.componentBonds`), which for a component `Z` are the bonds
-  meeting a relic region `(Y, j)` with `Y ⊆ Z`; for `Y = Z` this is the exceptional case of
-  `def:component-factor`, and every relic region of the scale `j` is a component of `Z_j` in the
-  labels of the Core (after `def:label`), an invariant which `Label` does not carry.  The other
-  bonds of `Γ_j` carry the field of the Haar factor, on which the data of `𝒦_Z` are free.
+  term), and depends on them only on the bonds of the layers `Γ_k`, `k ≤ j`, of the label with an
+  end in `Z` (`IsComponentData`).  On the bonds of `Γ_j` the field may be the field `V_j` of the
+  Haar factor.  The Core leaves the data free on these bonds, except for a component which is a
+  relic region; with free data `lem:stage-test-action` fails, as the reference field of a stage
+  reads `V_j` next to `Ω_j`.  So `a_Z` depends on `V_j` near `Z` for every component, and `𝔗_j(Z)`
+  is a bound at each of its values, as in the exceptional case of the Core.
 * **The block size of the sequences of `𝒦_Z`.**  The Core asks for "the separation of the labels"
   and names no block size.  The sequence of a label has the block size `M = L^{eM}`, that of the
   configuration `c^{(0)}_X` of `lem:component-factor-monotone`(iii), localised to `X`
@@ -316,18 +315,14 @@ theorem unionSites_subset_componentNbhd {k : ℕ} :
     (C.pi j ℓ.ord_le).unionSites Z ⊆ ℓ.componentNbhd Z k :=
   CubeGrid.subset_enlargeSites _ _ _
 
-/-- **Data equal given data on the bonds of the fields of `Z`** (Core, `def:component-factor`:
-"data which ... equals the data of the fields of `Z` on the bonds of the layers with an end in
-`Z`"): `V'` equals `V` on the bonds of the layers `Γ_k`, `k < j`, of the label with an end in `Z`,
-and on the bonds of `T^{(j)}` of the component `Z` with an end in `Ω_j` (`componentBonds`), which
-are the bonds meeting a relic region `(Y, j)` with `Y ⊆ Z`; for `Y = Z` this is the exceptional
-case, in which the field `V_j` on these bonds is a field of `Z`.  On the other bonds of the layer
-`Γ_j`, those of the Haar factor of the term, the data are free. -/
+/-- **Data equal given data on the bonds of the layers with an end in `Z`** (Core,
+`def:component-factor`: "the data ... to equal the prescribed fields on the bonds of the layers with
+an end in `Z`"): `V'` equals `V` on the bonds of the layers `Γ_k`, `k ≤ j`, of the label with an end
+in `Z`.  On the bonds of `Γ_j` this includes the field `V_j` of the Haar factor of the term, which
+the Core admits for a relic region only (implementation notes). -/
 def IsComponentData (V V' : Data G C.toScales) : Prop :=
-  (∀ k (hk : k < j), ∀ b ∈ ℓ.toDomainSeq.layerBonds k (hk.le.trans ℓ.ord_le) ∩
-      C.bondsMeeting k (hk.le.trans ℓ.ord_le) ((C.pi j ℓ.ord_le).unionSites Z),
-      V' k b.1 b.2 = V k b.1 b.2) ∧
-    ∀ b ∈ ℓ.componentBonds Z ∩ ℓ.toDomainSeq.layerBonds j ℓ.ord_le, V' j b.1 b.2 = V j b.1 b.2
+  ∀ k (hk : k ≤ j), ∀ b ∈ ℓ.toDomainSeq.layerBonds k (hk.trans ℓ.ord_le) ∩
+    C.bondsMeeting k (hk.trans ℓ.ord_le) ((C.pi j ℓ.ord_le).unionSites Z), V' k b.1 b.2 = V k b.1 b.2
 
 variable [NeZero N] [CompactSpace G.carrier] (c : DensityConstants C G)
   (heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k) (a : ℝ)
@@ -492,27 +487,27 @@ variable {σ hLR} in
 `lem:component-factor-monotone`(ii)): data equal to `V` on the bonds of the fields of a union `𝒳`
 of cubes of the label of a step are equal to `V` on the bonds of the fields of a union `Z ⊆ 𝒳 ∩ Z_n`
 of cubes of the old label.  The bonds of the layers `Γ_k`, `k < n`, are those of both labels; the
-bonds of `T^{(n)}` with an end in `Z` have no end in the new domain `Ω_{n+1}`, and those with an
-end in `Ω_n` are bonds of the layer `Γ_n` of the new label. -/
+bonds of the layer `Γ_n` with an end in `Z` have no end in the new domain `Ω_{n+1}`, and are bonds
+of the layer `Γ_n` of the new label. -/
 theorem IsComponentData.of_step {𝒳 : Finset (C.pi (n + 1) hk).Idx}
     (hZ : (C.pi n ℓ.ord_le).unionSites Z ⊆ ℓ.Z n)
     (hZX : (C.pi n ℓ.ord_le).unionSites Z ⊆ (C.pi (n + 1) hk).unionSites 𝒳)
     {V V' : Data G C.toScales} (h : (ℓ.step σ hLR).IsComponentData 𝒳 V V') :
     ℓ.IsComponentData Z V V' := by
-  refine ⟨fun k hkn b hb ↦ h.1 k (by omega) b ?_, fun b hb ↦ h.1 n n.lt_succ_self b ?_⟩
+  refine fun k hkn b hb ↦ h k (by omega) b ?_
+  rcases hkn.lt_or_eq with hkn | rfl
   · obtain ⟨hb₁, hb₂⟩ := mem_inter.1 hb
     refine mem_inter.2 ⟨?_, Scales.bondsMeeting_mono hZX hb₂⟩
     rw [DomainSeq.layerBonds_eq_sdiff, toDomainSeq_Ω] at hb₁ ⊢
     rwa [step_Ω_of_ne σ hLR (by omega), step_Ω_of_ne σ hLR (by omega)]
   · obtain ⟨hb₁, hb₂⟩ := mem_inter.1 hb
-    have hbZ := (mem_componentBonds.1 hb₁).1
-    refine mem_inter.2 ⟨?_, Scales.bondsMeeting_mono hZX hbZ⟩
-    rw [DomainSeq.layerBonds_eq_sdiff, toDomainSeq_Ω] at hb₂ ⊢
+    refine mem_inter.2 ⟨?_, Scales.bondsMeeting_mono hZX hb₂⟩
+    rw [DomainSeq.layerBonds_eq_sdiff, toDomainSeq_Ω] at hb₁ ⊢
     refine mem_sdiff.2 ⟨?_, fun hb' ↦ ?_⟩
-    · rw [step_Ω_of_ne σ hLR n.succ_ne_self.symm]
-      exact (mem_sdiff.1 hb₂).1
+    · rw [step_Ω_of_ne σ hLR k.succ_ne_self.symm]
+      exact (mem_sdiff.1 hb₁).1
     have hw := Scales.mem_bondsWithin_enlargeSites_of_mem_bondsMeeting
-      (g := C.r n ℓ.ord_le) (Nat.le_of_dvd (C.r n ℓ.ord_le).side_pos (C.cells_side_dvd_r _)) hbZ
+      (g := C.r k ℓ.ord_le) (Nat.le_of_dvd (C.r k ℓ.ord_le).side_pos (C.cells_side_dvd_r _)) hb₂
     rw [Scales.mem_bondsWithin] at hw
     have hd := disjoint_step_Ω_succ_componentNbhd σ hLR hZ
     rcases Scales.mem_bondsMeeting.1 hb' with h' | h'

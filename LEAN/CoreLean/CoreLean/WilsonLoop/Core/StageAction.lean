@@ -552,20 +552,20 @@ theorem stageLocalData_stageData_succ {m : ℕ} (hm : P.oldOrder n + m + 1 < n)
 /-- **`V^{(m+1)}` is the average of `V^{(m)}` on `𝖼(D_j)`** (Core, `def:successive-sequences`(ii),
 (iii), the hypothesis of `lem:stage-action` for the data of the stages): at a bond `c ∈ 𝖼(D_j)`,
 `j = h + m`, the datum of `U^{(m+1)}_{n,X}` is the average `M` of the data of `U^{(m)}_{n,X}` of the
-scale `j`.  The datum is `V^{(m+1)}(c) = M(V^{(m)}_j)(c)`, and the average reads the bonds within
-the blocks of `c`, bonds of the layer `j` of the `m`-th sequence
+scale `j`, for every `W = V^{(m)}`.  The datum is `V^{(m+1)}(c) = M(V^{(m)}_j)(c)`, and the average
+reads the bonds within the blocks of `c`, bonds of the layer `j` of the `m`-th sequence
 (`DomainSeq.IsGrowthAt.mem_layerBonds_of_mem_bondsWithin`), where the data of `U^{(m)}_{n,X}` are
 `V^{(m)}`. -/
-theorem stepAverage_stageLocalData {m : ℕ} (hm : P.oldOrder n + m < n) (V : Data G C.toScales)
-    {c : Fin 4 × Site (C.cellNum (P.oldOrder n + m + 1))}
+theorem stepAverage_stageLocalData_stageNext {m : ℕ} (hm : P.oldOrder n + m < n)
+    (W : Data G C.toScales) {c : Fin 4 × Site (C.cellNum (P.oldOrder n + m + 1))}
     (hc : c ∈ ℓ.stageCoarseBonds P X (P.oldOrder n + m) hm) :
     stepAverage C.toScales hr (P.oldOrder n + m) (hm.trans_le ℓ.ord_le)
-        (hX.stageLocalData hL 𝔫 m (ℓ.stageData P X hr V m) (P.oldOrder n + m)) c.1 c.2 =
-      hX.stageLocalData hL 𝔫 (m + 1) (ℓ.stageData P X hr V (m + 1)) (P.oldOrder n + m + 1)
-        c.1 c.2 := by
+        (hX.stageLocalData hL 𝔫 m W (P.oldOrder n + m)) c.1 c.2 =
+      hX.stageLocalData hL 𝔫 (m + 1) (ℓ.stageNext P X hr (P.oldOrder n + m) hm W)
+        (P.oldOrder n + m + 1) c.1 c.2 := by
   have hj : P.oldOrder n + m + 1 ≤ C.k := hm.trans_le ℓ.ord_le
   rw [hX.stageCoarseBonds_eq hL hm, mem_sdiff] at hc
-  rw [hX.stageLocalData_of_mem hL 𝔫 hj hc.1, stageData_succ hm, stageNext_of_mem]
+  rw [hX.stageLocalData_of_mem hL 𝔫 hj hc.1, stageNext_of_mem]
   · refine stepAverage_apply_congr_of_mem_bondsWithin hr hj (C.isUnion_bondCells hj c)
       (fun b hb ↦ hX.stageLocalData_of_mem hL 𝔫 _ ((hX.isGrowthAt_stageSeq hL m)
         |>.mem_layerBonds_of_mem_bondsWithin C.two_mul_L_le_mul_pow_eM hj hc.1 hc.2 hb))
@@ -573,6 +573,17 @@ theorem stepAverage_stageLocalData {m : ℕ} (hm : P.oldOrder n + m < n) (V : Da
         ⟨C.centre_mem_bondCells_left hj c, C.centre_mem_bondCells_right hj c⟩)
   · rw [hX.stageCoarseBonds_eq hL hm]
     exact mem_sdiff.2 hc
+
+/-- The same for the data `V^{(m)}` of the stages of the data `V` of the label. -/
+theorem stepAverage_stageLocalData {m : ℕ} (hm : P.oldOrder n + m < n) (V : Data G C.toScales)
+    {c : Fin 4 × Site (C.cellNum (P.oldOrder n + m + 1))}
+    (hc : c ∈ ℓ.stageCoarseBonds P X (P.oldOrder n + m) hm) :
+    stepAverage C.toScales hr (P.oldOrder n + m) (hm.trans_le ℓ.ord_le)
+        (hX.stageLocalData hL 𝔫 m (ℓ.stageData P X hr V m) (P.oldOrder n + m)) c.1 c.2 =
+      hX.stageLocalData hL 𝔫 (m + 1) (ℓ.stageData P X hr V (m + 1)) (P.oldOrder n + m + 1)
+        c.1 c.2 := by
+  rw [stageData_succ hm]
+  exact hX.stepAverage_stageLocalData_stageNext hL 𝔫 hr hm _ hc
 
 variable {hG : G.LieInput}
 
