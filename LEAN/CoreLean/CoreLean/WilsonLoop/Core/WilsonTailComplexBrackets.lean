@@ -36,11 +36,60 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-open Label _root_.CoreLean.GaugeGroup
+open Label Lattices RetainedVariational SequenceIndex _root_.CoreLean.GaugeGroup
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {Kd : BackgroundFieldNumbers}
+
+/-- On a bond of layer zero the complex minimiser is the prescribed datum on the
+support, and the field of the centre off the support. -/
+private theorem centred_layer_zero {S : Scales} {e : ℕ} {he : e ≤ S.mT}
+    {D : DomainSeq S e he 27} {W : Finset (Site S.size)}
+    {T : ∀ i, i ≤ S.k → Finset (Fin 4 × Site (S.cellNum i))}
+    {V₀ : Data G S} {Z : MinimiserCentre G S} {V : ComplexData N S} {ε : ℝ}
+    (hK : K.IsMinimalOrbit hr hG)
+    (h : D.IsCentredMinimiserNear K Kd hr hG W T ε V₀ Z V)
+    (hε : 0 ≤ ε) (hε' : Kd.Cd * ε < Real.log 2)
+    {b : Fin 4 × Site S.size} (hl : (b.1, b.2.cast S.cellNum_zero.symm) ∈
+      D.layerBonds 0 (Nat.zero_le _)) :
+    D.centredMinimiser hG W Z V b.1 b.2 =
+      if b ∈ bondsIn W then V 0 b.1 (b.2.cast S.cellNum_zero.symm) else Z.field.toConfig b.1 b.2 := by
+  obtain ⟨μ, x⟩ := b
+  have hcollar : D.HasCollar W := by
+    obtain ⟨_, W', heq⟩ := h.support
+    exact heq ▸ (hK.minimiserHyp h.fits W').hasCollar
+  have hd := h.defined
+  unfold DomainSeq.IsCentredMinimiserDefined at hd
+  split_ifs with hb
+  swap
+  · exact hd.isSupportBackgroundBase.complexAxialMinimiser_apply_of_notMem_bondsIn
+      hcollar hd.layerRows_mem hb
+  obtain ⟨_, hZ⟩ := h.centre
+  have hpos := mul_nonneg (zero_le_one.trans Kd.one_le_Cd) hε
+  let U := ComplexData.piecewise (fun i hi ↦ S.bondsWithin i hi W) V Z.data.toComplex
+  have hmove (i) (hi : i ≤ S.k) : G.IsMoveOn (D.layerBonds i hi) (Z.data.toComplex i)
+      (Kd.Cd * ε) (U i) := by
+    refine GaugeGroup.IsMoveOn.piecewise (s := fun i hi ↦ S.bondsWithin i hi W) (hi := hi) ?_ hG hpos
+    rw [hZ.data_eq]
+    exact (h.move i hi).mono (h.layerBonds_subset i hi) le_rfl
+  have hsmall := ComplexData.layerRows_toLayer_mem_rowPolydiscC hpos hε' hmove
+  rw [ComplexData.toLayer_toComplex] at hsmall
+  let B := layerRows (U.toLayer D) (Z.data.toLayer D)
+  have hrows : B ∈ rowPolydiscC G (LBond D.toSeqDom) (min Z.radius (Kd.Cd * ε)) :=
+    ⟨hd.layerRows_mem.1, le_min hd.layerRows_mem.2 hsmall.2⟩
+  have heq : retainedBackgroundMovedData (Z.data.toLayer D) B = U.toLayer D :=
+    funext fun c ↦ expU_I_smul_layerRows_mul (hd.norm_mul_inv_sub_one_lt c)
+  have h₀ := DomainSeq.mem_layerBonds_zero_cast_iff.1 hl
+  have hval := hd.isSupportBackgroundBase.complexAxialMinimiser_apply_eq_datum
+    hr h.fits.two_mul_L_le K.a₀v_pos.le h.fits.a₀v_le_regAvgSmallConst
+    hcollar (min_le_left ..) (lt_of_le_of_lt (min_le_right ..) hε') hrows hb h₀.1 h₀.2 hl
+  rw [heq, ComplexData.toLayer_toLBond] at hval
+  have hw : (μ, x.cast S.cellNum_zero.symm) ∈ S.bondsWithin 0 (Nat.zero_le _) W :=
+    Scales.mem_bondsWithin.2
+      ⟨Eq.subst (motive := (· ∈ W)) (S.centre_cells_zero_cast x).symm (mem_bondsIn.1 hb).1,
+       Eq.subst (motive := (· ∈ W)) (S.centre_cells_zero_cast_add_unit x μ).symm (mem_bondsIn.1 hb).2⟩
+  exact hval.trans (ComplexData.piecewise_apply_of_mem _ hw)
 
 /-- **The brackets of the Wilson tail at a complex pair** (Core, `lem:wilson-tail-complex`): there
 are `c > 0`, `C₀`, a bound `ϱ` of the block size and the thresholds `C_s`, `c_s`, which depend on
@@ -98,7 +147,8 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonBrackets_centred_le [Connecte
     hS.exists_norm_wilsonOuter_centred_sub_le hK
   obtain ⟨c₅, C₅, ϱ₅, B₅, d₅, hc₅, hC₅, hB₅, hd₅, H₅⟩ :=
     hS.exists_norm_wilsonCollar_centred_sub_le hK
-  refine ⟨min c₁ (min c₂ (min c₃ (min c₄ c₅))), max C₁ (max C₂ (max C₃ (max C₄ C₅))),
+  have hCd := Kd.one_le_Cd
+  refine ⟨min (1 / (4 * Kd.Cd)) (min c₁ (min c₂ (min c₃ (min c₄ c₅)))), max C₁ (max C₂ (max C₃ (max C₄ C₅))),
     max ϱ₁ (max ϱ₂ (max ϱ₃ (max ϱ₄ ϱ₅))), max B₁ (max B₂ (max B₃ (max B₄ B₅))),
     min d₁ (min d₂ (min d₃ (min d₄ d₅))), by positivity, hC₁.trans (le_max_left ..),
     hB₁.trans (le_max_left ..), by positivity, fun Q ↦ ?_⟩
@@ -116,7 +166,9 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonBrackets_centred_le [Connecte
   have hM₁ : 𝔫.cubeTest.M₁ = K.M₁ := h𝔫.M₁_eq
   simp only [max_le_iff, le_min_iff] at hϱ hεc
   obtain ⟨hϱ₁, hϱ₂, hϱ₃, hϱ₄, hϱ₅⟩ := hϱ
-  obtain ⟨hε₁, hε₂, hε₃, hε₄, hε₅⟩ := hεc
+  obtain ⟨hε₀', hε₁, hε₂, hε₃, hε₄, hε₅⟩ := hεc
+  rw [le_div_iff₀ (by positivity)] at hε₀'
+  have hsmall : Kd.Cd * ε < Real.log 2 := by linarith [Real.log_two_gt_d9]
   -- the numbers for each bracket
   have num {C' B' d' : ℝ} (hC' : 0 ≤ C') (hCC : C' ≤ max C₁ (max C₂ (max C₃ (max C₄ C₅))))
       (hB' : B' ≤ max B₁ (max B₂ (max B₃ (max B₄ B₅))))
@@ -140,11 +192,37 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonBrackets_centred_le [Connecte
   refine hXs.norm_wilsonBrackets_le j ha₂ ha₃ ha₄ ha₅ (by positivity) (by positivity)
     ?_ ?_ ?_ ?_ ?_
   · obtain ⟨h₁, h₂⟩ := hA.innerBonds hXs hL 0
-    exact H₁ 𝔫.toBoundaryParams hcomp hϱ₁ hε hε₁
+    refine H₁ 𝔫.toBoundaryParams hcomp hϱ₁ hε hε₁
       (hM₁.symm ▸ num (by positivity) (by simp) (by simp) (by simp)) hδ h𝒳 hX hsep hφ hs hβ hdepth
-      hγ h.body h.label hε.le (hA.inner hXs hL hr₁ hr₀)
+      hγ h.body h.label hε.le (hA.inner hXs hL (ℓ.componentSupport_subset X) hr₁ hr₀) ?_
       (fun i hi c hc hw hl ↦ ⟨h₁ i hi c hc hw hl, (hA'.innerBonds hXs hL).1 i hi c hc hw hl⟩) h₂ j
       hjX
+    intro b hb h₀ h₁
+    have hℓ := (DomainSeq.mem_layerBonds_zero_cast_iff (D := ℓ.toDomainSeq)).2 ⟨h₀, h₁⟩
+    have hl {Y : Finset (Site C.size)} :
+        (b.1, b.2.cast C.cellNum_zero.symm) ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y).layerBonds
+          0 (Nat.zero_le _) := DomainSeq.mem_layerBonds_zero_cast_iff.2
+      ⟨fun hh ↦ h₀ (DomainSeq.localisedSeq_Ω_subset 1 hh),
+       fun hh ↦ h₁ (DomainSeq.localisedSeq_Ω_subset 1 hh)⟩
+    rw [centred_layer_zero hK h.body hε.le hsmall (b := b) hl,
+      centred_layer_zero hK h.label hε.le hsmall (b := b) hl]
+    by_cases hw : b ∈ bondsIn ℓ.supportPlus
+    · have hc : b ∈ bondsIn (ℓ.componentSupport X) :=
+        mem_bondsIn.2 ⟨mem_inter.2 ⟨(mem_bondsIn.1 hb).1, (mem_bondsIn.1 hw).1⟩,
+          mem_inter.2 ⟨(mem_bondsIn.1 hb).2, (mem_bondsIn.1 hw).2⟩⟩
+      rw [ite_eq_left (bondsIn_mono (inter_subset_inter
+        (unionSites_subset_bodyDomain (ℓ := ℓ) (k := 0)) subset_rfl) hc), ite_eq_left hc]
+      have hwX : (b.1, b.2.cast C.cellNum_zero.symm) ∈
+          C.bondsWithin 0 (Nat.zero_le _) ((C.pi n ℓ.ord_le).unionSites X) :=
+        Scales.mem_bondsWithin.2
+          ⟨Eq.subst (motive := (· ∈ (C.pi n ℓ.ord_le).unionSites X))
+            (C.centre_cells_zero_cast b.2).symm (mem_bondsIn.1 hb).1,
+           Eq.subst (motive := (· ∈ (C.pi n ℓ.ord_le).unionSites X))
+            (C.centre_cells_zero_cast_add_unit b.2 b.1).symm (mem_bondsIn.1 hb).2⟩
+      exact (hA'.innerBonds hXs hL).1 0 (Nat.zero_le _) _ hl hwX hℓ
+    · rw [ite_eq_right (fun hh ↦ hw (bondsIn_mono inter_subset_right hh)),
+        ite_eq_right (fun hh ↦ hw (bondsIn_mono (ℓ.componentSupport_subset_supportPlus X) hh))]
+      exact congrArg Subtype.val (h𝒵.body_off b hb hw)
   · exact H₂ 𝔫.toBoundaryParams hcomp hϱ₂ hε hε₂
       (hM₁.symm ▸ num (by positivity) (by simp) (by simp [le_max_iff]) (by simp [min_le_iff])) h𝒳 hX
       h.full h.free hε.le (h𝒳.isWilsonTailData_free hX hL hr₃ hrF)
@@ -165,7 +243,7 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonBrackets_centred_le [Connecte
       j hj (s.g n)
   · exact H₅ 𝔫.toBoundaryParams hcomp hϱ₅ hε hε₅
       (hM₁.symm ▸ num (by positivity) (by simp [le_max_iff]) (by simp [le_max_iff])
-        (by simp [min_le_iff])) hδ hXs h.label h.box hε.le (hA.collar hXs hr₀ hrB)
+        (by simp [min_le_iff])) hδ hXs h.label h.box hε.le (hA.collar hXs (ℓ.componentSupport_subset X) hr₀ hrB)
       (fun i hi c hc hw ho ↦ ⟨(hA.collarBonds hXs i hi c hc hw ho).symm,
         (hA'.collarBonds hXs i hi c hc hw ho).symm⟩) (s.g n)
 
