@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StageChainBounds
+public import CoreLean.WilsonLoop.Core.StageMeasure
 public import CoreLean.WilsonLoop.Core.StageComponentIntegral
 public import CoreLean.WilsonLoop.Core.StageComponentIntegralSlab
 

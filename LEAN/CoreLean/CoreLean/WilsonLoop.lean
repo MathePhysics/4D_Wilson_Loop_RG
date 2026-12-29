@@ -568,6 +568,7 @@ public import CoreLean.WilsonLoop.Core.CoarseCubes
 public import CoreLean.WilsonLoop.Core.CoarseLevelBlocks
 public import CoreLean.WilsonLoop.Core.CoarseLoop
 public import CoreLean.WilsonLoop.Core.CoarsePlaneWave
+public import CoreLean.WilsonLoop.Core.CoarsePlaquetteAction
 public import CoreLean.WilsonLoop.Core.CoarseVertexBounds
 public import CoreLean.WilsonLoop.Core.Collar
 public import CoreLean.WilsonLoop.Core.CollarCount
@@ -2136,12 +2137,14 @@ public import CoreLean.WilsonLoop.Core.PlaqDevLE
 public import CoreLean.WilsonLoop.Core.PlaquetteActionExpansion
 public import CoreLean.WilsonLoop.Core.PlaquetteActionOn
 public import CoreLean.WilsonLoop.Core.PlaquetteActionOnWeight
+public import CoreLean.WilsonLoop.Core.PlaquetteBall
 public import CoreLean.WilsonLoop.Core.PlaquetteBonds
 public import CoreLean.WilsonLoop.Core.PlaquetteBound
 public import CoreLean.WilsonLoop.Core.PlaquetteCells
 public import CoreLean.WilsonLoop.Core.PlaquetteCentralBond
 public import CoreLean.WilsonLoop.Core.PlaquetteComparison
 public import CoreLean.WilsonLoop.Core.PlaquetteCorners
+public import CoreLean.WilsonLoop.Core.PlaquetteHolder
 public import CoreLean.WilsonLoop.Core.PlaquetteImage
 public import CoreLean.WilsonLoop.Core.PlaquettePosBond
 public import CoreLean.WilsonLoop.Core.PlaquetteSites
@@ -2528,6 +2531,7 @@ public import CoreLean.WilsonLoop.Core.StageInvariance
 public import CoreLean.WilsonLoop.Core.StageLayer
 public import CoreLean.WilsonLoop.Core.StageLocality
 public import CoreLean.WilsonLoop.Core.StageMapMeasurability
+public import CoreLean.WilsonLoop.Core.StageMeasure
 public import CoreLean.WilsonLoop.Core.StageNewBackground
 public import CoreLean.WilsonLoop.Core.StageNumbersMinimiser
 public import CoreLean.WilsonLoop.Core.StageOuterVariables
