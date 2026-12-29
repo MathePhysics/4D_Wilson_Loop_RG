@@ -565,6 +565,7 @@ public import CoreLean.WilsonLoop.Core.DataActionPlaquettes
 public import CoreLean.WilsonLoop.Core.DataActionPureGauge
 public import CoreLean.WilsonLoop.Core.DataActionRows
 public import CoreLean.WilsonLoop.Core.DataActionSupport
+public import CoreLean.WilsonLoop.Core.DataActionThird
 public import CoreLean.WilsonLoop.Core.DataBonds
 public import CoreLean.WilsonLoop.Core.DataBondsLocality
 public import CoreLean.WilsonLoop.Core.DataDeviation
