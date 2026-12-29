@@ -431,6 +431,8 @@ public import CoreLean.WilsonLoop.Core.BoxStencilSymbol
 public import CoreLean.WilsonLoop.Core.BoxStencilTwist
 public import CoreLean.WilsonLoop.Core.BoxSurfaceForm
 public import CoreLean.WilsonLoop.Core.BoxSymbolBounds
+public import CoreLean.WilsonLoop.Core.BoxTestAction
+public import CoreLean.WilsonLoop.Core.BoxTestSmall
 public import CoreLean.WilsonLoop.Core.BoxTests
 public import CoreLean.WilsonLoop.Core.BoxTorusExtension
 public import CoreLean.WilsonLoop.Core.BoxTreeGauge
