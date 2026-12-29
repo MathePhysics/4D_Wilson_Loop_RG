@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwining
 
-@[expose] public section
-
 /-!
 # The extensions of covariant maps at the complex fields `w ⊗ X`
 
@@ -30,12 +28,21 @@ real representation `ρ` is carried to the conjugation by its complexification `
   covariant maps are covariant in the coefficients.
 * `LinearMap.extendSingle_mem_isotypic`, `LinearMap.extendSingle₂_mem_isotypic`: so they carry
   the isotypic components of `ψ` (and `ψ'`) to that of `ψ` (of `ψ + ψ'`).
-* `RealForm.IsComplexification.extend_linHom_apply`: `(ρ(g) S ρ(g)⁻¹)~ = σ(g) S̃ σ(g)⁻¹`.
+* `RealForm.IsComplexification.extendHom_linHom_apply`,
+  `RealForm.IsComplexification.extend_linHom_apply`: `(σ(g) S ρ(g)⁻¹)~ = σ̃(g) S̃ ρ̃(g)⁻¹` for maps
+  between two complexified representations, and its case of operators.
+
+## Implementation notes
+
+Goes with `RealForm` (`LinearAlgebra/Complex/RealForm.lean`), and with it a Mathlib candidate,
+next to the complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
 
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -115,14 +122,24 @@ end LinearMap
 
 namespace RealForm
 
-variable {G E V : Type*} [Group G] [AddCommGroup E] [Module ℝ E] [AddCommGroup V] [Module ℂ V]
-  {e : RealForm E V} {ρ : Representation ℝ G E} {σ : Representation ℂ G V}
+variable {G E E' V V' : Type*} [Group G] [AddCommGroup E] [Module ℝ E] [AddCommGroup E']
+  [Module ℝ E'] [AddCommGroup V] [Module ℂ V] [AddCommGroup V'] [Module ℂ V']
+  {e : RealForm E V} {e' : RealForm E' V'} {ρ : Representation ℝ G E}
+  {ρ' : Representation ℝ G E'} {σ : Representation ℂ G V} {σ' : Representation ℂ G V'}
+
+/-- **The complex extension carries the conjugation by `ρ`, `ρ'` to the conjugation by their
+complexifications `σ`, `σ'`**: `(ρ'(g) S ρ(g)⁻¹)~ = σ'(g) S̃ σ(g)⁻¹` for `S : E → E'`. -/
+theorem IsComplexification.extendHom_linHom_apply (h : e.IsComplexification ρ σ)
+    (h' : e'.IsComplexification ρ' σ') (g : G) (S : E →ₗ[ℝ] E') :
+    e.extendHom e' (ρ.linHom ρ' g S) = σ.linHom σ' g (e.extendHom e' S) := by
+  rw [Representation.linHom_apply, Representation.linHom_apply, extendHom_comp _ e',
+    extendHom_comp _ e, extendHom_self, extendHom_self, isComplexification_iff_extend.1 h,
+    isComplexification_iff_extend.1 h']
 
 /-- **The complex extension carries the conjugation by `ρ` to the conjugation by its
 complexification `σ`**: `(ρ(g) S ρ(g)⁻¹)~ = σ(g) S̃ σ(g)⁻¹`. -/
 theorem IsComplexification.extend_linHom_apply (h : e.IsComplexification ρ σ) (g : G)
     (S : E →ₗ[ℝ] E) : e.extend (ρ.linHom ρ g S) = σ.linHom σ g (e.extend S) := by
-  rw [Representation.linHom_apply, Representation.linHom_apply, e.extend_comp, e.extend_comp,
-    isComplexification_iff_extend.1 h, isComplexification_iff_extend.1 h]
+  simpa using h.extendHom_linHom_apply h g S
 
 end RealForm

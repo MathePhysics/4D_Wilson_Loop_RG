@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 
-@[expose] public section
-
 /-!
 # Complexifications of real representations
 
@@ -29,11 +27,24 @@ Bloch blocks are sums of complex fibre traces (`Representation.fibreTrace`,
 * `RealForm.IsComplexification.ofLinearEquiv`: a complexification along `e` is one along
   `e.ofLinearEquiv f`, for the representation transported along `f`.
 * `RealForm.IsComplexification.isIntertwiningMap_extendHom`: the complex extension of an
-  intertwining map is intertwining.
+  intertwining map is intertwining, and `isIntertwiningMap_extendHom_iff` is the equivalence.
 * `RealForm.isComplexification_translation`, `RealForm.isComplexification_translationL2`: the
   translations of the complex functions complexify those of the real functions, and those of the
   real `ℓ²` functions.
+* `RealForm.IsComplexification.unique`: a complex representation complexifies at most one real
+  representation along a real form.
+* `RealForm.IsComplexification.eq_translationL2`,
+  `RealForm.IsComplexification.isUnitary_of_translation`: a real representation complexified to
+  the translations of the complex functions is the translation of the real `ℓ²` functions, so it
+  is unitary.
+
+## Implementation notes
+
+Goes with `RealForm` (`LinearAlgebra/Complex/RealForm.lean`), and with it a Mathlib candidate,
+next to the complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
 -/
+
+@[expose] public section
 
 namespace RealForm
 
@@ -75,11 +86,34 @@ theorem IsComplexification.isIntertwiningMap_extendHom {E' V' : Type*} [AddCommG
   refine Representation.isIntertwiningMap_iff_comp.2 fun g ↦ e.ext_incl fun a ↦ ?_
   simp only [LinearMap.comp_apply, ← h g a, extendHom_incl, ← h' g, hf.isIntertwining]
 
+/-- **A real map intertwines exactly when its complex extension does**, for complexified
+representations: the inclusion is injective. -/
+theorem IsComplexification.isIntertwiningMap_extendHom_iff {E' V' : Type*} [AddCommGroup E']
+    [Module ℝ E'] [AddCommGroup V'] [Module ℂ V'] {e' : RealForm E' V'}
+    {ρ' : Representation ℝ G E'} {σ' : Representation ℂ G V'} (h : e.IsComplexification ρ σ)
+    (h' : e'.IsComplexification ρ' σ') {f : E →ₗ[ℝ] E'} :
+    σ.IsIntertwiningMap σ' (e.extendHom e' f) ↔ ρ.IsIntertwiningMap ρ' f :=
+  ⟨fun hf ↦ ⟨fun g v ↦ e'.incl_injective (by
+    rw [← extendHom_incl e, h, hf.isIntertwining, extendHom_incl, h'])⟩,
+    h.isIntertwiningMap_extendHom h'⟩
+
 /-- **The complex extension of an operator which commutes with `ρ` commutes with `σ`**
 (`IsComplexification.isIntertwiningMap_extendHom`). -/
 theorem IsComplexification.isIntertwiningMap_extend (h : e.IsComplexification ρ σ)
     {f : E →ₗ[ℝ] E} (hf : ρ.IsIntertwiningMap ρ f) : σ.IsIntertwiningMap σ (e.extend f) := by
   simpa using h.isIntertwiningMap_extendHom h hf
+
+/-- **A real operator commutes with `ρ` exactly when its complex extension commutes with `σ`**
+(`IsComplexification.isIntertwiningMap_extendHom_iff`). -/
+theorem IsComplexification.isIntertwiningMap_extend_iff (h : e.IsComplexification ρ σ)
+    {f : E →ₗ[ℝ] E} : σ.IsIntertwiningMap σ (e.extend f) ↔ ρ.IsIntertwiningMap ρ f := by
+  simpa using h.isIntertwiningMap_extendHom_iff h
+
+/-- **A complex representation complexifies at most one real representation** along a given real
+form: the inclusion is injective. -/
+theorem IsComplexification.unique {ρ' : Representation ℝ G E} (h : e.IsComplexification ρ σ)
+    (h' : e.IsComplexification ρ' σ) : ρ = ρ' :=
+  MonoidHom.ext fun g ↦ LinearMap.ext fun v ↦ e.incl_injective (by rw [h, h'])
 
 end IsComplexification
 
@@ -104,6 +138,27 @@ theorem isComplexification_translationL2 {E : Type*} [NormedAddCommGroup E] [Inn
     (piLp (fun _ : X ↦ e) 2).IsComplexification (Representation.translationL2 ℝ E H X)
       (Representation.translation ℂ V H X) :=
   fun _ _ ↦ rfl
+
+/-- **A real representation complexified to the translations of the complex functions is the
+translation of the real `ℓ²` functions** (`isComplexification_translationL2`,
+`IsComplexification.unique`). -/
+theorem IsComplexification.eq_translationL2 {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {e : RealForm E V}
+    {ρ : Representation ℝ (Multiplicative H) (PiLp 2 fun _ : X ↦ E)}
+    (h : (piLp (fun _ : X ↦ e) 2).IsComplexification ρ (Representation.translation ℂ V H X)) :
+    ρ = Representation.translationL2 ℝ E H X :=
+  h.unique (isComplexification_translationL2 H X e)
+
+/-- **A real representation complexified to the translations of the complex functions is
+unitary** on the `ℓ²` functions on a finite set: it is the translation of the real `ℓ²` functions
+(`IsComplexification.eq_translationL2`, `Representation.isUnitary_translationL2`). -/
+theorem IsComplexification.isUnitary_of_translation [Fintype X] {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] {e : RealForm E V}
+    {ρ : Representation ℝ (Multiplicative H) (PiLp 2 fun _ : X ↦ E)}
+    (h : (piLp (fun _ : X ↦ e) 2).IsComplexification ρ (Representation.translation ℂ V H X)) :
+    ρ.IsUnitary := by
+  rw [h.eq_translationL2]
+  exact Representation.isUnitary_translationL2
 
 end Translation
 

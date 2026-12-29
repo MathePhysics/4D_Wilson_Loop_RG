@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
 
-@[expose] public section
-
 /-!
 # Twisted intertwining maps: the maps which shift the isotypic components by a character
 
@@ -46,6 +44,10 @@ twists of the second order terms `A₂[x, y]`.
   `Representation.IsTwistedIntertwiningMap.apply_of_mem_isotypic`: so a map `L : X → Hom(V, W)`
   which is `φ`-twisted for the conjugation takes the isotypic component of `ψ` to `(φ + ψ)`-twisted
   maps.
+* `Representation.isIntertwiningMap_linHom_iff`,
+  `Representation.IsIntertwiningMap.apply_apply_mem_isotypic`: a bilinear map commuting with the
+  actions, as a map intertwining `τ` with the conjugation, takes the isotypic components of `ψ` and
+  `ψ'` into that of `ψ + ψ'`.
 * `Representation.IsTwistedIntertwiningMap.isotypicProj_comp`: `Q_{ψ+χ} ∘ f = f ∘ Q_χ`.
 
 ## Implementation notes
@@ -54,6 +56,8 @@ The twist is on the left, `σ(h) (f v) = ψ(h) f(ρ(h) v)`, so that no inverse o
 the definition makes sense over a semiring; Mathlib's `Representation.IsIntertwiningMap` is the
 case `ψ = 0`, with the two sides exchanged.  Mathlib candidate.
 -/
+
+@[expose] public section
 
 namespace Representation
 
@@ -139,6 +143,23 @@ theorem isTwistedIntertwiningMap_id : ρ.IsTwistedIntertwiningMap ρ 0 LinearMap
 
 end CommSemiring
 
+section Group
+
+variable {G : Type*} [Group G] [CommSemiring k] [AddCommMonoid V] [Module k V] [AddCommMonoid W]
+  [Module k W] [AddCommMonoid X] [Module k X] {ρ : Representation k G V} {σ : Representation k G W}
+
+/-- **The bilinear maps intertwining `τ` with the conjugation `ρ.linHom σ`** are those with
+`B (τ(h) x) (ρ(h) y) = σ(h) (B x y)`: the bilinear maps which commute with the actions. -/
+theorem isIntertwiningMap_linHom_iff {τ : Representation k G X} {B : X →ₗ[k] V →ₗ[k] W} :
+    τ.IsIntertwiningMap (ρ.linHom σ) B ↔ ∀ h x y, B (τ h x) (ρ h y) = σ h (B x y) := by
+  refine ⟨fun hB h x y ↦ ?_, fun hB ↦ ⟨fun h x ↦ LinearMap.ext fun y ↦ ?_⟩⟩
+  · rw [hB.isIntertwining, linHom_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+      ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
+  · rw [linHom_apply, LinearMap.comp_apply, LinearMap.comp_apply, ← hB, ← mul_apply_eq_comp,
+      ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
+
+end Group
+
 section AddGroup
 
 variable [AddGroup H] [CommSemiring k] [AddCommMonoid V] [Module k V] [AddCommMonoid W]
@@ -168,6 +189,17 @@ theorem IsTwistedIntertwiningMap.apply_of_mem_isotypic {τ : Representation k (M
     (hL : τ.IsTwistedIntertwiningMap (ρ.linHom σ) φ L) {x : X} (hx : x ∈ τ.isotypic ψ) :
     ρ.IsTwistedIntertwiningMap σ (φ + ψ) (L x) :=
   mem_isotypic_linHom_iff.1 (hL.mapsTo_isotypic ψ hx)
+
+/-- **A bilinear map commuting with the actions multiplies the characters**: if `B` intertwines
+`τ` with the conjugation `ρ.linHom σ` (`isIntertwiningMap_linHom_iff`), then `B x y` lies in the
+isotypic component of `ψ + ψ'` for `x` in that of `ψ` and `y` in that of `ψ'`: the second
+derivative of a map commuting with the translations, at Bloch waves of `-q` and `q`, is a Bloch
+wave of `0`. -/
+theorem IsIntertwiningMap.apply_apply_mem_isotypic {τ : Representation k (Multiplicative H) X}
+    {B : X →ₗ[k] V →ₗ[k] W} (hB : τ.IsIntertwiningMap (ρ.linHom σ) B) {ψ ψ' : AddChar H k}
+    {x : X} (hx : x ∈ τ.isotypic ψ) {y : V} (hy : y ∈ ρ.isotypic ψ') :
+    B x y ∈ σ.isotypic (ψ + ψ') := by
+  simpa using (hB.isTwistedIntertwiningMap.apply_of_mem_isotypic hx).mapsTo_isotypic ψ' hy
 
 end AddGroup
 
