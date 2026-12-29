@@ -273,8 +273,8 @@ theorem HasSupportMovedMinimiser.exists_sum_norm_actionFirstOrder_single_le_of_f
         {hX : ℓ.IsSmallOld P.toOperationParams X} {ε : ℝ}, 0 < ε → ε ≤ ε₀ →
       ∀ {V : Data G C.toScales} {U : GField G C.size},
       IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) V ε →
-      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.componentSupport X) V ε →
+      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         𝔫.cubeTest.hG 𝔫.cubeTest.a₀v V (SupportField.restrict _ U) →
       ∀ {β : ∀ i, Fin 4 × Site (C.cellNum i) → LieSpace 𝔫.cubeTest.hG} {m : ℝ}, 0 < m →
       (∀ i b, ‖LieSpace.val (β i b)‖ ≤ m) →
@@ -282,10 +282,10 @@ theorem HasSupportMovedMinimiser.exists_sum_norm_actionFirstOrder_single_le_of_f
         ∀ x ∈ ℓ.oldNbhd X (P.oldOrder n) 2, C.M * C.R (P.oldOrder n + 1) *
           C.L ^ (P.oldOrder n + 1) ≤ 2 * dinf x ((C.cells i hi).centre b.2)) →
       ∀ {Q : Finset (Site C.size × Fin 4 × Fin 4)},
-      Q ⊆ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X) →
+      Q ⊆ plaquettesIn (ℓ.componentSupport X) →
       (∀ p ∈ Q, plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.oldNbhd X (P.oldOrder n) 2) →
       ∑ p ∈ Q, ‖(hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-          ((C.pi n ℓ.ord_le).unionSites X) V U (Kd.Cd * ε) Kd.B₆ (Pi.single p 1)
+          (ℓ.componentSupport X) V U (Kd.Cd * ε) Kd.B₆ (Pi.single p 1)
           ((hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β)‖ ≤
         C₀ * m * ((C.L * C.M * C.R (P.oldOrder n + 1)) ^ 4 * P.depth *
           Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1))))) := by
@@ -406,14 +406,14 @@ theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_sub_le_of_far
         {hX : ℓ.IsSmallOld P.toOperationParams X} {ε : ℝ}, 0 < ε → ε ≤ ε₀ →
       ∀ {V₁ V₂ : Data G C.toScales} {U₁ U₂ : GField G C.size},
       IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) V₁ ε →
+        (ℓ.componentSupport X) V₁ ε →
       IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) V₂ ε →
+        (ℓ.componentSupport X) V₂ ε →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi,
         b ∉ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → V₂ i b.1 b.2 = V₁ i b.1 b.2) →
-      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         𝔫.cubeTest.hG 𝔫.cubeTest.a₀v V₁ (SupportField.restrict _ U₁) →
-      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         𝔫.cubeTest.hG 𝔫.cubeTest.a₀v V₂ (SupportField.restrict _ U₂) →
       ∀ {β : ∀ i, Fin 4 × Site (C.cellNum i) → LieSpace 𝔫.cubeTest.hG} {m : ℝ}, 0 < m →
       (∀ i b, ‖LieSpace.val (β i b)‖ ≤ m) →
@@ -422,10 +422,10 @@ theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_sub_le_of_far
           C.L ^ (P.oldOrder n + 1) ≤ 2 * dinf x ((C.cells i hi).centre b.2)) →
       ∀ {w : Site C.size × Fin 4 × Fin 4 → ℝ}, (∀ p, |w p| ≤ 1) →
       ‖(hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-            ((C.pi n ℓ.ord_le).unionSites X) V₁ U₁ (Kd.Cd * ε) Kd.B₆ w
+            (ℓ.componentSupport X) V₁ U₁ (Kd.Cd * ε) Kd.B₆ w
             ((hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β) -
           (hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-            ((C.pi n ℓ.ord_le).unionSites X) V₂ U₂ (Kd.Cd * ε) Kd.B₆ w
+            (ℓ.componentSupport X) V₂ U₂ (Kd.Cd * ε) Kd.B₆ w
             ((hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β)‖ ≤
         C₀ * (m / ε) * ((C.L * C.M * C.R (P.oldOrder n + 1)) ^ 4 * P.depth *
           Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1))))) := by
@@ -450,19 +450,19 @@ theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_sub_le_of_far
       plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.oldNbhd X (P.oldOrder n) 2]
   -- the plaquettes in `W_h^{∼2}`
   have hnear {V : Data G C.toScales} {U : GField G C.size} (hV₀ : IsRegularData 𝔫.cubeTest.hr
-        (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X) V ε)
+        (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X) V ε)
       (hU₀ : IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v V
+        (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v V
         (SupportField.restrict _ U)) :=
-    H₁ h𝔫 hε hεε₁ hV₀ hU₀ hm hβ hfar (Q := (plaquettesIn ((C.pi n ℓ.ord_le).unionSites X)).filter
+    H₁ h𝔫 hε hεε₁ hV₀ hU₀ hm hβ hfar (Q := (plaquettesIn (ℓ.componentSupport X)).filter
       fun p ↦ plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.oldNbhd X (P.oldOrder n) 2)
       (filter_subset _ _) fun p hp ↦ (mem_filter.1 hp).2
   have hn₁ := hnear hV₁ hU₁
   have hn₂ := hnear hV₂ hU₂
   -- the other plaquettes
-  obtain ⟨Q, hQ⟩ : ∃ Q, Q = (plaquettesIn ((C.pi n ℓ.ord_le).unionSites X)).filter
+  obtain ⟨Q, hQ⟩ : ∃ Q, Q = (plaquettesIn (ℓ.componentSupport X)).filter
     fun p ↦ ¬plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.oldNbhd X (P.oldOrder n) 2 := ⟨_, rfl⟩
-  have hQX : Q ⊆ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X) := hQ ▸ filter_subset _ _
+  have hQX : Q ⊆ plaquettesIn (ℓ.componentSupport X) := hQ ▸ filter_subset _ _
   have hcorner p (hp : p ∈ Q) : plaqCorners p.1 p.2.1 p.2.2 ⊆
       siteNbhd (ℓ.oldNbhd X (P.oldOrder n) 2)ᶜ 1 := by
     rw [hQ] at hp
@@ -471,16 +471,16 @@ theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_sub_le_of_far
   have hterm p (hp : p ∈ Q) := by
     obtain ⟨hlt, hpX⟩ := mem_plaquettesIn.1 (hQX hp)
     exact H₂ h𝔫 h𝔱 hε hεε₂ hV₁ hV₂ hV hU₁ hU₂ hm hβ (p := p)
-      (mem_plaquettesIn.2 ⟨hlt, subset_inter hpX
+      (mem_plaquettesIn.2 ⟨hlt, subset_inter (hpX.trans (ℓ.componentSupport_subset X))
         ((hcorner p hp).trans hX.siteNbhd_compl_oldNbhd_two_subset)⟩)
       (d := hX.boxHoleDist hL 𝔫 p.1) (hX.boxHoleDist_nonneg hL 𝔫 p.1) fun i hi b hb ↦
-        hX.boxHoleDist_le_siteDist hL 𝔫 (hpX (mem_plaqCorners_self ..))
+        hX.boxHoleDist_le_siteDist hL 𝔫 (ℓ.componentSupport_subset X (hpX (mem_plaqCorners_self ..)))
           (hcorner p hp (mem_plaqCorners_self ..)) hi hb
   have hfarsum := hX.sum_plaquettes_mul_exp_boxHoleDist_le hL 𝔫 (δ := δ₂ / 2) (by positivity) (by
     rw [h𝔫.L_eq, h𝔫.eMc_eq]
     rw [div_le_iff₀ (by positivity)] at hϱ₃
     push_cast
-    linarith) hQX fun p hp ↦ hcorner p hp (mem_plaqCorners_self ..)
+    linarith) (hQX.trans (plaquettesIn_mono (ℓ.componentSupport_subset X))) fun p hp ↦ hcorner p hp (mem_plaqCorners_self ..)
   rw [← hQ]
   rw [h𝔫.L_eq] at hn₁ hn₂ hfarsum ⊢
   -- the numbers
