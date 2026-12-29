@@ -4058,6 +4058,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Complex
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Radical
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.SesquilinearForm.Galerkin
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.SesquilinearForm.PiSum
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceCompression
