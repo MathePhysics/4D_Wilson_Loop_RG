@@ -3745,6 +3745,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealSlice
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzLinear
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzLipschitz
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzRemainder
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SecondOrderCoefficients
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SecondOrderExpansion
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Square
