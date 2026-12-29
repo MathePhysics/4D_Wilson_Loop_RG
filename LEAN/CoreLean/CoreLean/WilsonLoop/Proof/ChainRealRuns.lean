@@ -146,7 +146,7 @@ theorem exists_hasChainRealTerms {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
   exact H rfl hr' n.succ_ne_zero (mul_pos two_pos ha)
     (mul_le_mul_of_nonneg_right (by linarith) ha.le)
     (by rw [← mul_assoc, mul_comm _ (2 : ℝ)]; exact mul_le_mul_of_nonneg_right hC₀ ha.le)
-    (hα₁ _ hn) h (hthird β x hx hn t ht hρ hy h) hPN.toIsChainNumbers hCd
+    (hα₁ _ hn) h (hthird β x hx hn t ht hρ hy h) hPN.toIsChainNumbers
     (hN.isStageNumbers x hx (n + 1) hn).toIsStageSetting (hnum (n + 1) hn).isSmall hAε hε
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
