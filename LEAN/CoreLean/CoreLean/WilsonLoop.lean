@@ -697,8 +697,10 @@ public import CoreLean.WilsonLoop.Core.FaceField
 public import CoreLean.WilsonLoop.Core.FaceLift
 public import CoreLean.WilsonLoop.Core.FaceSpread
 public import CoreLean.WilsonLoop.Core.FaceWeight
+public import CoreLean.WilsonLoop.Core.FailedDeviationTest
 public import CoreLean.WilsonLoop.Core.FailedTestAction
 public import CoreLean.WilsonLoop.Core.FailedTestBackground
+public import CoreLean.WilsonLoop.Core.FailedTestSum
 public import CoreLean.WilsonLoop.Core.FamilyContinuity
 public import CoreLean.WilsonLoop.Core.FamilyInsertions
 public import CoreLean.WilsonLoop.Core.FamilyPlaces
