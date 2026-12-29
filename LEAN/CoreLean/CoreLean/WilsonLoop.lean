@@ -203,6 +203,11 @@ public import CoreLean.WilsonLoop.Core.BoxBackgroundFamily
 public import CoreLean.WilsonLoop.Core.BoxChartCritical
 public import CoreLean.WilsonLoop.Core.BoxChartData
 public import CoreLean.WilsonLoop.Core.BoxChartDefined
+public import CoreLean.WilsonLoop.Core.BoxCrossingBound
+public import CoreLean.WilsonLoop.Core.BoxCrossingLayers
+public import CoreLean.WilsonLoop.Core.BoxCrossingLinear
+public import CoreLean.WilsonLoop.Core.BoxCrossingLoop
+public import CoreLean.WilsonLoop.Core.BoxCrossingTorus
 public import CoreLean.WilsonLoop.Core.BoxCutoffs
 public import CoreLean.WilsonLoop.Core.BoxDenominator
 public import CoreLean.WilsonLoop.Core.BoxDenominatorDefs
@@ -270,6 +275,7 @@ public import CoreLean.WilsonLoop.Core.BoxStageInvariance
 public import CoreLean.WilsonLoop.Core.BoxTests
 public import CoreLean.WilsonLoop.Core.BoxTorusExtension
 public import CoreLean.WilsonLoop.Core.BoxTreeGauge
+public import CoreLean.WilsonLoop.Core.BoxTreeValues
 public import CoreLean.WilsonLoop.Core.BoxWeight
 public import CoreLean.WilsonLoop.Core.BoxWeightDistance
 public import CoreLean.WilsonLoop.Core.BoxWeightLocality
