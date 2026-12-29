@@ -853,6 +853,12 @@ public import CoreLean.WilsonLoop.Core.GridIsometries
 public import CoreLean.WilsonLoop.Core.GridParentCentre
 public import CoreLean.WilsonLoop.Core.GridSymmetry
 public import CoreLean.WilsonLoop.Core.GridTestsSymm
+public import CoreLean.WilsonLoop.Core.GrowthCoercive
+public import CoreLean.WilsonLoop.Core.GrowthComparison
+public import CoreLean.WilsonLoop.Core.GrowthCoordinates
+public import CoreLean.WilsonLoop.Core.GrowthData
+public import CoreLean.WilsonLoop.Core.GrowthFields
+public import CoreLean.WilsonLoop.Core.GrowthStep
 public import CoreLean.WilsonLoop.Core.HessianContinuous
 public import CoreLean.WilsonLoop.Core.HessianDifference
 public import CoreLean.WilsonLoop.Core.HessianDifferenceForm
