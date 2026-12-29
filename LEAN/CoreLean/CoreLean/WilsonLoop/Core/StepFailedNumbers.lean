@@ -26,9 +26,9 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-/-- **The side of a cube of `𝗋_{n+1}` against the threshold `ε_n`**: for small couplings `S²ε_n` and `S⁴e^{-cS}/ε_n²` are at most `τ`, for `S = LMR_{n+1}`. -/
-theorem forSmall_collar (D : ThresholdData) (hp₀ : 0 < D.p₀) {L M : ℕ} (hL : 1 ≤ L) (hM : 1 ≤ M) {c τ : ℝ} (hc : 0 < c) (hτ : 0 < τ) : ForSmall D fun s C =>
-    C.L = L → C.M = M → ∀ n < C.k, ((C.L * C.M * C.R (n + 1) : ℕ) : ℝ) ^ 2 * s.ε n ≤ τ ∧
+/-- **The side of a cube of `𝗋_{n+1}` against the threshold `ε_n`**: for small couplings `S²ℓ_n^{2ν}ε_n` and `S⁴e^{-cS}/ε_n²` are at most `τ`, for `S = LMR_{n+1}`. -/
+theorem forSmall_collar (D : ThresholdData) (hp₀ : 0 < D.p₀) {L M : ℕ} (hL : 1 ≤ L) (hM : 1 ≤ M) {c τ : ℝ} (hc : 0 < c) (hτ : 0 < τ) {ν : ℝ} (hν : 0 ≤ ν) : ForSmall D fun s C =>
+    C.L = L → C.M = M → ∀ n < C.k, 1 ≤ logInv (s.ĝ n) ^ ν ∧ ((C.L * C.M * C.R (n + 1) : ℕ) : ℝ) ^ 2 * (logInv (s.ĝ n) ^ ν) ^ 2 * s.ε n ≤ τ ∧
       ((C.L * C.M * C.R (n + 1) : ℕ) : ℝ) ^ 4 * Real.exp (-(c * (C.L * C.M * C.R (n + 1) : ℕ))) ≤ τ * s.ε n ^ 2 := by
   have hA₀ := D.A₀_pos
   have hr := D.two_le_r
@@ -37,7 +37,7 @@ theorem forSmall_collar (D : ThresholdData) (hp₀ : 0 < D.p₀) {L M : ℕ} (hL
   have hK1 : 0 < (L * M * L : ℝ) ^ 2 * D.A₀ := by positivity
   have hK2 : 0 < 24 * (2 / c) ^ 4 := by positivity
   have hcR : 0 < c / 2 * (L * M) := by positivity
-  obtain ⟨γ₅, hγ₅, hγ1, H⟩ := exists_gamma_of_eventually ((eventually_ge_atTop (max 2 (8 / (c / 2 * (L * M))))).and ((eventually_radius_le (2 * D.r + D.p₀) (div_pos hτ hK1)).and
+  obtain ⟨γ₅, hγ₅, hγ1, H⟩ := exists_gamma_of_eventually ((eventually_ge_atTop (max 2 (8 / (c / 2 * (L * M))))).and ((eventually_radius_le (2 * D.r + 2 * ν + D.p₀) (div_pos hτ hK1)).and
     (eventually_radius_le 0 (div_pos (mul_pos hτ (pow_pos hA₀ 2)) hK2))))
   refine ⟨γ₅, hγ₅, hγ1, fun γ hγ hγ5 {s C} hs hCL hCM n hn ↦ ?_⟩
   have hx := hs.ĝ_pos n hn.le
@@ -65,13 +65,14 @@ theorem forSmall_collar (D : ThresholdData) (hp₀ : 0 < D.p₀) {L M : ℕ} (hL
   generalize logInv x = ℓ at *
   rw [hS]
   have hε0 : 0 ≤ s.ε n := by rw [hε]; positivity
-  constructor
+  refine ⟨Real.one_le_rpow hℓ1 hν, ?_, ?_⟩
   · have h5 : (L * M * C.R (n + 1) : ℝ) ≤ L * M * L * ℓ ^ D.r := by
       calc (L * M * C.R (n + 1) : ℝ) ≤ L * M * (L * ℓ ^ D.r) := mul_le_mul_of_nonneg_left hR2 (by positivity)
         _ = _ := by ring
-    calc (L * M * C.R (n + 1) : ℝ) ^ 2 * s.ε n ≤ (L * M * L * ℓ ^ D.r) ^ 2 * s.ε n := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) h5 2) hε0
-      _ = (L * M * L : ℝ) ^ 2 * D.A₀ * (x * ℓ ^ (2 * D.r + D.p₀)) := by
-          rw [hε, Real.rpow_add hℓ0, mul_comm 2 D.r, Real.rpow_mul hℓ0.le, Real.rpow_two]
+    calc (L * M * C.R (n + 1) : ℝ) ^ 2 * (ℓ ^ ν) ^ 2 * s.ε n ≤ (L * M * L * ℓ ^ D.r) ^ 2 * (ℓ ^ ν) ^ 2 * s.ε n :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) h5 2) (sq_nonneg _)) hε0
+      _ = (L * M * L : ℝ) ^ 2 * D.A₀ * (x * ℓ ^ (2 * D.r + 2 * ν + D.p₀)) := by
+          rw [hε, Real.rpow_add hℓ0, Real.rpow_add hℓ0, mul_comm 2 D.r, mul_comm 2 ν, Real.rpow_mul hℓ0.le, Real.rpow_mul hℓ0.le, Real.rpow_two, Real.rpow_two]
           ring
       _ ≤ τ := (le_div_iff₀' hK1).1 h2
   · set S : ℝ := L * M * C.R (n + 1) with hSd
@@ -105,14 +106,14 @@ theorem forSmall_collar (D : ThresholdData) (hp₀ : 0 < D.p₀) {L M : ℕ} (hL
 theorem forSmall_ϑ_eq (D : ThresholdData) : ForSmall D fun s C => ∀ j ≤ C.k, s.ϑ j = D.A₁ / D.A₀ * s.ε j :=
   ⟨1 / 2, by norm_num, by norm_num, fun _ _ _ _ _ hs ↦ hs.ϑ_eq⟩
 
-/-- **The conditions on the numbers at the failed tests hold for small couplings** (Core, `lem:component-configurations`(iii)), with the bound `c_ηε_n` of the plaquettes of `V_n`; the constants which do not depend on the couplings
-are fixed first. -/
+/-- **The conditions on the numbers at the failed tests hold for small couplings** (Core, `lem:component-configurations`(iii)), with a bound `η` of the plaquettes of `V_n` which is at least
+`ε_n/B₃` and at most a multiple of `ℓ_n^ν ε_n`; the constants which do not depend on the couplings are fixed first. -/
 theorem forSmall_failedTestNumbers {N : ℕ} [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier] (D : ThresholdData) (hp₀ : 0 < D.p₀) (hq₀ : 0 ≤ D.q₀) (hq₁ : D.q₁ = D.q₀) {L M : ℕ} (hL : 1 ≤ L) (hM : 1 ≤ M)
-    (Q : LocalisedBackgroundConstants) {r B₃ a₁ c₀ Cα δ γ₀ C₄ a cη : ℝ} (hr : 0 < r) (hB₃ : 0 < B₃) (ha₁ : 0 < a₁) (hCα : 0 ≤ Cα) (hδ : 0 < δ) (hγ₀ : 0 < γ₀) (hC₄ : 0 ≤ C₄) (ha : 0 < a) (hcη : 0 < cη) (hηB : 1 ≤ cη * B₃) :
+    (Q : LocalisedBackgroundConstants) {r B₃ a₁ c₀ Cα δ γ₀ C₄ a cη : ℝ} (hr : 0 < r) (hB₃ : 0 < B₃) (ha₁ : 0 < a₁) (hCα : 0 ≤ Cα) (hδ : 0 < δ) (hγ₀ : 0 < γ₀) (hC₄ : 0 ≤ C₄) (ha : 0 < a) (hcη : 0 < cη) {ν : ℝ} (hν : 0 ≤ ν) :
     ForSmall D fun s C => C.L = L → C.M = M → ∀ κ : DensityConstants C G, κ.r = r → κ.minimiser.B₃ = B₃ → a₁ ≤ κ.a₁v → (∀ j ≤ C.k, κ.ε j = ENNReal.ofReal (s.ε j)) → (∀ j ≤ C.k, κ.ϑ j = ENNReal.ofReal (s.ϑ j)) →
       κ.minimiser.IsLayerComparisonConstants κ.hr κ.hG κ.eMc c₀ Cα δ → κ.minimiser.IsDeviationActionBound κ.hr κ.hG Q γ₀ C₄ a C.eM → κ.historyTests.MinimiserSetting κ.minimiser κ.hr κ.hG κ.eMc →
       κ.minimiser.IsLocalisedBackgroundConstants κ.hr κ.hG κ.eMc Q → κ.𝔱 = TransportRule.mean C.toScales κ.hr κ.hG → 0 < κ.κs → summationR1 C.L (1 / 2) Q.δ₂ ≤ 27 * (C.M : ℝ) → 2 * a ≤ c₀ →
-      ∀ n < C.k, FailedTestNumbers κ Q c₀ Cα δ γ₀ C₄ a (cη * s.ε n) n := by
+      ∀ n < C.k, ∀ η : ℝ, s.ε n ≤ B₃ * η → η ≤ cη * (logInv (s.ĝ n) ^ ν * s.ε n) → FailedTestNumbers κ Q c₀ Cα δ γ₀ C₄ a η n := by
   have hL' : (0 : ℝ) < L := Nat.cast_pos.2 hL
   have hM' : (0 : ℝ) < M := Nat.cast_pos.2 hM
   have hN : (0 : ℝ) < N := Nat.cast_pos.2 (NeZero.pos N)
@@ -135,8 +136,8 @@ theorem forSmall_failedTestNumbers {N : ℕ} [NeZero N] (G : GaugeGroup N) [Comp
   replace hτ : 0 < τ := hτ
   rw [one_mul] at h1
   have hc : 0 < min (min δ (Q.δ₂ / 8)) (Q.δ₂ / 2 / (L * M)) := lt_min (lt_min hδ (by positivity)) (by positivity)
-  refine ((forSmall_basic D hp₀ hq₀ hq₁ one_pos 96).and ((forSmall_collar D hp₀ hL hM hc hτ).and (forSmall_ϑ_eq D))).mono fun s C ⟨⟨b1, b2, b3, b4, b5⟩, H, b6⟩ hCL hCM κ hκr hκB hκa hκε hκϑ x1 x2 x3 x4 x5 x6 x7 x8 n hn ↦ ?_
-  obtain ⟨e1, e2⟩ := H hCL hCM n hn
+  refine ((forSmall_basic D hp₀ hq₀ hq₁ one_pos 96).and ((forSmall_collar D hp₀ hL hM hc hτ hν).and (forSmall_ϑ_eq D))).mono fun s C ⟨⟨b1, b2, b3, b4, b5⟩, H, b6⟩ hCL hCM κ hκr hκB hκa hκε hκϑ x1 x2 x3 x4 x5 x6 x7 x8 n hn η hη1 hη2 ↦ ?_
+  obtain ⟨ew, e1', e2⟩ := H hCL hCM n hn
   have hε0 := (b1 n hn.le).2.2.1
   have hε1 := (b1 (n + 1) hn).2.2.1
   have hϑ0 := (b1 n hn.le).2.2.2.1
@@ -158,12 +159,20 @@ theorem forSmall_failedTestNumbers {N : ℕ} [NeZero N] (G : GaugeGroup N) [Comp
   have hS1 : 1 ≤ S := by linarith only [hS96]
   set x := s.ε n with hx
   set x' := s.ε (n + 1) with hx'
+  generalize logInv (s.ĝ n) ^ ν = w at *
+  have hw0 : 0 < w := one_pos.trans_le ew
+  have e1 : S ^ 2 * x ≤ τ := (mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (sq_nonneg S) (one_le_pow₀ ew)) hε0.le).trans e1'
   -- the powers of the side
   have p1 : S * x ≤ τ := (mul_le_mul_of_nonneg_right (le_self_pow₀ hS1 two_ne_zero) hε0.le).trans e1
   have p0 : x ≤ τ := (le_mul_of_one_le_left hε0.le hS1).trans p1
-  have p4 : (S * x) ^ 4 ≤ τ * x ^ 2 := by
-    calc (S * x) ^ 4 = (S ^ 2 * x) ^ 2 * x ^ 2 := by ring
-      _ ≤ τ ^ 2 * x ^ 2 := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) e1 2) (sq_nonneg x)
+  have p1w : S * (w * x) ≤ τ := by
+    have h11 : 1 * (S * (w * x)) ≤ S * w * (S * (w * x)) := mul_le_mul_of_nonneg_right (one_le_mul_of_one_le_of_one_le hS1 ew) (by positivity)
+    calc S * (w * x) = 1 * (S * (w * x)) := (one_mul _).symm
+      _ ≤ S ^ 2 * w ^ 2 * x := h11.trans_eq (by ring)
+      _ ≤ τ := e1'
+  have p4 : (S * (w * x)) ^ 4 ≤ τ * x ^ 2 := by
+    calc (S * (w * x)) ^ 4 = (S ^ 2 * w ^ 2 * x) ^ 2 * x ^ 2 := by ring
+      _ ≤ τ ^ 2 * x ^ 2 := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) e1' 2) (sq_nonneg x)
       _ ≤ τ * x ^ 2 := mul_le_mul_of_nonneg_right (pow_le_of_le_one hτ.le h1 two_ne_zero) (sq_nonneg x)
   have hexp : ∀ {q : ℝ}, min (min δ (Q.δ₂ / 8)) (Q.δ₂ / 2 / (L * M)) ≤ q → S ^ 4 * Real.exp (-(q * S)) ≤ τ * x ^ 2 := fun hq ↦
     (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_right hq hS0.le))) (by positivity)).trans e2
@@ -173,7 +182,12 @@ theorem forSmall_failedTestNumbers {N : ℕ} [NeZero N] (G : GaugeGroup N) [Comp
     rw [hκB, ← hS, neg_mul]
     calc 2592 * Cα * (B₃ + Cα) * S ^ 4 * (2 * a) ^ 2 * Real.exp (-(δ * S)) = K₈ * (S ^ 4 * Real.exp (-(δ * S))) := by rw [hK₈]; ring
       _ ≤ _ := h11.trans_eq (by ring)
-  have hη6 : (C.L : ℝ) ^ 2 * (κ.minimiser.B₃ * (2 * (30 * S * (Real.sqrt N * (cη * x))))) = K₆ * (S * x) := by rw [hκB, hCL, hK₆]; ring
+  have hη0 : 0 ≤ η := (pos_of_mul_pos_right (hε0.trans_le hη1) hB₃.le).le
+  have hη6 : (C.L : ℝ) ^ 2 * (κ.minimiser.B₃ * (2 * (30 * S * (Real.sqrt N * η)))) ≤ K₆ * (S * (w * x)) := by
+    rw [hκB, hCL, hK₆]
+    calc (L : ℝ) ^ 2 * (B₃ * (2 * (30 * S * (Real.sqrt N * η)))) = (L : ℝ) ^ 2 * (B₃ * (2 * (30 * S * Real.sqrt N))) * η := by ring
+      _ ≤ (L : ℝ) ^ 2 * (B₃ * (2 * (30 * S * Real.sqrt N))) * (cη * (w * x)) := mul_le_mul_of_nonneg_left hη2 (by positivity)
+      _ = _ := by ring
   have hx'2 : x ^ 2 ≤ x' ^ 2 := pow_le_pow_left₀ hε0.le hmono 2
   have hK₆0 : 0 ≤ K₆ := by positivity
   exact {
@@ -191,10 +205,12 @@ theorem forSmall_failedTestNumbers {N : ℕ} [NeZero N] (G : GaugeGroup N) [Comp
     ε_pos := t1 ▸ hε0
     ε_succ_pos := t2 ▸ hε1
     ϑ_pos := t3 ▸ hϑ0
-    η_nonneg := by positivity
+    η_nonneg := hη0
     η_le := by
-      have h11 := mul_le_mul_of_nonneg_left p1 (show 0 ≤ 30 * (Real.sqrt N * cη) by positivity)
-      calc 30 * S * (Real.sqrt N * (cη * x)) = 30 * (Real.sqrt N * cη) * (S * x) := by ring
+      have h11 := mul_le_mul_of_nonneg_left p1w (show 0 ≤ 30 * (Real.sqrt N * cη) by positivity)
+      calc 30 * S * (Real.sqrt N * η) = 30 * S * Real.sqrt N * η := by ring
+        _ ≤ 30 * S * Real.sqrt N * (cη * (w * x)) := mul_le_mul_of_nonneg_left hη2 (by positivity)
+        _ = 30 * (Real.sqrt N * cη) * (S * (w * x)) := by ring
         _ ≤ a := h11.trans h2
     a_le := x8
     ε_le := by
@@ -255,8 +271,8 @@ theorem forSmall_failedTestNumbers {N : ℕ} [NeZero N] (G : GaugeGroup N) [Comp
           _ = _ := by field_simp
       linarith only [h16]
     average_le := by
-      rw [hη6, hκr, hCL]
-      exact (mul_le_mul_of_nonneg_left p1 hK₆0).trans h6
+      refine (hη6.trans ((mul_le_mul_of_nonneg_left p1w hK₆0).trans h6)).trans_eq ?_
+      rw [hκr, hCL]
     ε_succ_le := by
       rw [t2, hκB, div_le_iff₀ hB₃]
       calc x' ≤ 2 * x := hdouble
@@ -264,11 +280,13 @@ theorem forSmall_failedTestNumbers {N : ℕ} [NeZero N] (G : GaugeGroup N) [Comp
         _ ≤ a₁ * B₃ := h7
         _ ≤ _ := mul_le_mul_of_nonneg_right hκa hB₃.le
     loss_plaquette := by
-      rw [hη6, t2, hκB]
-      have h11 : (K₆ * (S * x)) ^ 4 ≤ K₆ ^ 4 * (τ * x ^ 2) := by
+      rw [t2]
+      have h11 : ((C.L : ℝ) ^ 2 * (κ.minimiser.B₃ * (2 * (30 * S * (Real.sqrt N * η))))) ^ 4 ≤ K₆ ^ 4 * (τ * x ^ 2) := by
+        refine (pow_le_pow_left₀ (by rw [hκB]; positivity) hη6 4).trans ?_
         rw [mul_pow]
         exact mul_le_mul_of_nonneg_left p4 (by positivity)
-      calc 81 * (2 ^ 27 * N) ^ 2 * (K₆ * (S * x)) ^ 4 / 2 + configLoss κ Cα δ (2 * a) n
+      rw [hκB] at h11 ⊢
+      calc 81 * (2 ^ 27 * N) ^ 2 * ((C.L : ℝ) ^ 2 * (B₃ * (2 * (30 * S * (Real.sqrt N * η))))) ^ 4 / 2 + configLoss κ Cα δ (2 * a) n
           ≤ 81 * (2 ^ 27 * N) ^ 2 * (K₆ ^ 4 * (τ * x ^ 2)) / 2 + K₈ * τ * x ^ 2 := add_le_add (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left h11 (by positivity)) zero_le_two) hloss
         _ = (81 * (2 ^ 27 * N) ^ 2 * K₆ ^ 4 / 2 + K₈) * τ * x ^ 2 := by ring
         _ ≤ 1 / (8 * B₃ ^ 2) * x' ^ 2 := mul_le_mul h8 hx'2 (sq_nonneg _) (by positivity)
@@ -282,9 +300,9 @@ theorem forSmall_failedTestNumbers {N : ℕ} [NeZero N] (G : GaugeGroup N) [Comp
       refine (min_le_left _ _).trans ?_
       rw [t2, hκB, div_le_iff₀ (by positivity)]
       have h11 : x' ^ 2 ≤ 4 * x ^ 2 := (pow_le_pow_left₀ hε1.le hdouble 2).trans_eq (by ring)
-      have h12 : 1 * x ^ 2 ≤ (cη * B₃) ^ 2 * x ^ 2 := mul_le_mul_of_nonneg_right (one_le_pow₀ hηB) (sq_nonneg x)
-      calc x' ^ 2 ≤ 4 * (1 * x ^ 2) := by rwa [one_mul]
-        _ ≤ 4 * ((cη * B₃) ^ 2 * x ^ 2) := mul_le_mul_of_nonneg_left h12 (by norm_num)
+      have h12 : x ^ 2 ≤ (B₃ * η) ^ 2 := pow_le_pow_left₀ hε0.le hη1 2
+      calc x' ^ 2 ≤ 4 * x ^ 2 := h11
+        _ ≤ 4 * (B₃ * η) ^ 2 := mul_le_mul_of_nonneg_left h12 (by norm_num)
         _ = _ := by ring }
 
 /-- **The gain of a failed test is large against the cost of the gauge fixing** (Core, after `lem:step-relative-factor`): `g_n ≥ ⅓c_fA₁²ℓ_n^{2p₀}` for small couplings when `2p₀ > 4r`. -/

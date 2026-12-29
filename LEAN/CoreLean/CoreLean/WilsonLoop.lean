@@ -49,6 +49,7 @@ public import CoreLean.WilsonLoop.Core.AdmissibleDepthBound
 public import CoreLean.WilsonLoop.Core.AdmissibleParams
 public import CoreLean.WilsonLoop.Core.AdmissibleStepNumbers
 public import CoreLean.WilsonLoop.Core.AdmissibleSystem
+public import CoreLean.WilsonLoop.Core.AdmissibleSystemOfNumbers
 public import CoreLean.WilsonLoop.Core.AffinePartVanishing
 public import CoreLean.WilsonLoop.Core.AliasField
 public import CoreLean.WilsonLoop.Core.AliasForm
@@ -812,6 +813,7 @@ public import CoreLean.WilsonLoop.Core.CreatedSymm
 public import CoreLean.WilsonLoop.Core.CreatedTerms
 public import CoreLean.WilsonLoop.Core.CreatedTermsCorr
 public import CoreLean.WilsonLoop.Core.CreatedTransport
+public import CoreLean.WilsonLoop.Core.CreditNumbers
 public import CoreLean.WilsonLoop.Core.CreditRunOperation
 public import CoreLean.WilsonLoop.Core.CreditRunStep
 public import CoreLean.WilsonLoop.Core.CreditStep
@@ -2735,6 +2737,7 @@ public import CoreLean.WilsonLoop.Core.StepDetTerms
 public import CoreLean.WilsonLoop.Core.StepDeviationFactors
 public import CoreLean.WilsonLoop.Core.StepExponentLink
 public import CoreLean.WilsonLoop.Core.StepExponentSum
+public import CoreLean.WilsonLoop.Core.StepFactorBoundSmall
 public import CoreLean.WilsonLoop.Core.StepFactorProducts
 public import CoreLean.WilsonLoop.Core.StepFactors
 public import CoreLean.WilsonLoop.Core.StepFactorsComponent
