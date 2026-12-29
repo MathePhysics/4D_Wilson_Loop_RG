@@ -2463,6 +2463,10 @@ public import CoreLean.WilsonLoop.Core.ScalesDilation
 public import CoreLean.WilsonLoop.Core.ScalesPlaquetteFactor
 public import CoreLean.WilsonLoop.Core.SecondClassAction
 public import CoreLean.WilsonLoop.Core.SecondClassCosts
+public import CoreLean.WilsonLoop.Core.SecondClassFactor
+public import CoreLean.WilsonLoop.Core.SecondClassGain
+public import CoreLean.WilsonLoop.Core.SecondClassMass
+public import CoreLean.WilsonLoop.Core.SecondClassSupport
 public import CoreLean.WilsonLoop.Core.SecondConfigReal
 public import CoreLean.WilsonLoop.Core.SecondConstraintBound
 public import CoreLean.WilsonLoop.Core.SecondDiffClass
