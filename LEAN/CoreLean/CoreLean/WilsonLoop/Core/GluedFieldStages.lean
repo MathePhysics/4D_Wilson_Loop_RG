@@ -193,10 +193,10 @@ theorem exists_bondDeviation_realLabelData_averages_chainGluedField_le [NeZero N
       {F₂ : GField G C.size} {a α₀ δ : ℝ} {δB : ℕ → ℝ}, 0 ≤ a → a ≤ K.a₁v → 0 ≤ α₀ →
       α₀ ≤ c → 0 ≤ δ → Kd.Cd' * (A * ((1 + Kd.B₆) * (K.B₃ * a + δ))) ≤ K.a₁v →
       (∀ m, m < P.depth → Kd.Cd' * (A * (K.B₃ * a + (1 + Kd.B₆) * δB m)) ≤ K.a₁v) →
-      W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth V) →
       (∀ m, m < P.depth → IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 m)
-        ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).realLabelData hL 𝔫 W B m) a) →
+        (ℓ.componentSupport X) ((h𝒳 X hX).realLabelData hL 𝔫 W B m) a) →
       (∀ m hm, ‖B.toForms m hm‖ ≤ δB m) →
       h𝒳.IsGluedNear hX hL 𝔫 k V F V₂ F₂ a δ →
       restrict (ℓ.bodyDomain X k) (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) ∈
@@ -204,7 +204,7 @@ theorem exists_bondDeviation_realLabelData_averages_chainGluedField_le [NeZero N
           (ℓ.bodyDomain X k) 𝔫.cubeTest.heMc 𝔫.toBoundaryParams.eMc_le_eM le_rfl n ℓ.ord_le)
             (ℓ.bodyDomain X k) 𝔫.cubeTest.hG α₀ →
       ∀ {i : ℕ} (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-        b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
+        b ∈ C.bondsWithin i hi (ℓ.componentInterior X) → b ∈ C.bondsWithin i hi ℓ.supportPlus →
         bondDeviation ((h𝒳 X hX).realLabelData hL 𝔫 W B 0 i) (Data.averages 𝔫.cubeTest.hr
           (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) i) b ≤
             ENNReal.ofReal (A * ((1 + Kd.B₆) *
@@ -214,7 +214,7 @@ theorem exists_bondDeviation_realLabelData_averages_chainGluedField_le [NeZero N
   obtain ⟨c₂, A₂, hc₂, hA₂, H₂⟩ := exists_bondDeviation_averages_chainGluedField_le hr hG L
   refine ⟨min c₁ c₂, A₁ + A₂, by positivity, by linarith, ?_⟩
   intro K Kd eMc C 𝔫 hS h𝔱 hKd hMc hBa n ℓ P 𝒳 h𝒳 X hX hL k hk V W F V₂ B F₂ a α₀ δ δB ha haK hα₀
-    hαc hδ hε hεB hW hreg hB hN hG' i hi b hb hbI
+    hαc hδ hε hεB hW hreg hB hN hG' i hi b hb hbI hbP
   simp only [le_min_iff] at hBa hαc
   have hB₆ := Kd.B₆_nonneg
   have hα : 0 ≤ K.B₃ * a := mul_nonneg K.B₃_nonneg ha
@@ -229,7 +229,7 @@ theorem exists_bondDeviation_realLabelData_averages_chainGluedField_le [NeZero N
   have HS := hS.minimiserHyp_stageLocalSeq (h𝒳 X hX) hL P.depth
   have HU := HS.toMinimiserUniquenessHyp
   have hregV : IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) W a :=
+      (ℓ.componentSupport X) W a :=
     (hW.isRegularData_iff HU.two_mul_L_le HS.hasCollar).2 hN.inner.isRegularData_stage
   have hUN : (h𝒳 X hX).realLabelConfig hL 𝔫 W B P.depth =
       (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth V := by
@@ -239,16 +239,18 @@ theorem exists_bondDeviation_realLabelData_averages_chainGluedField_le [NeZero N
   -- the data of the label are the averages of the first configuration
   have hbX := Scales.bondsWithin_mono (componentInterior_subset X) hbI
   have hb₀ := (h𝒳 X hX).mem_layerBonds_stageLocalSeq_zero hL 𝔫 hb hbI
-  have hV := IsSmallOld.realLabelData_zero_eq_averages hS (h𝒳 X hX) hL ha haK (hreg 0 h0) hi hb hbI
+  have hV := IsSmallOld.realLabelData_zero_eq_averages hS (h𝒳 X hX) hL ha haK (hreg 0 h0) hi hb hbI hbP
   rw [bondDeviation_congr hV rfl]
   have h₁ := H₁ hS h𝔱 hKd hMc hBa.1 (h𝒳 X hX) hL (W := W) (B := B) (δ := δB) ha
     (Nat.zero_le P.depth) hdepth.le (fun m _ hm ↦ ?_) (fun m hm _ _ ↦ hB m hm) (fun m _ hm ↦ ?_)
     (restrict_extend ((h𝒳 X hX).realLabelData hL 𝔫 W B 0).background _)
     (restrict_extend 1 ((h𝒳 X hX).realLabelConfig hL 𝔫 W B P.depth)) (hi := hi)
-    (bondCells_subset_unionSites_of_mem_layerBonds hb hbX)
+    (subset_inter (bondCells_subset_unionSites_of_mem_layerBonds hb hbX)
+      (ℓ.hasCollar_supportPlus.containsLayerBlocks C.two_mul_L_le_mul_pow_eM i hi b hb
+        (Scales.mem_bondsWithin.1 hbP).1 (Scales.mem_bondsWithin.1 hbP).2))
     (Scales.mem_bondsMeeting.2 ((DomainSeq.mem_layerBonds _).1 hb₀).1)
   · have h₂ := H₂ hS h𝔱 hKd hMc hBa.2 hk ha hα₀ hαc.2 hδ ?_ hN hG'
-      ((restrict_extend 1 ((h𝒳 X hX).realLabelConfig hL 𝔫 W B P.depth)).trans hUN) hi b hb hbI
+      ((restrict_extend 1 ((h𝒳 X hX).realLabelConfig hL 𝔫 W B P.depth)).trans hUN) hi b hb hbI hbP
     · refine (bondDeviation_le_add _ _ _ b).trans ((add_le_add h₁ h₂).trans ?_)
       rw [← ENNReal.ofReal_add (by rw [← range_eq_Ico]; positivity) (by positivity), ← range_eq_Ico]
       refine ENNReal.ofReal_le_ofReal ?_
