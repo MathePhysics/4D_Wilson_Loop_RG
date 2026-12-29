@@ -284,9 +284,9 @@ theorem componentMass_stepNewTerm_le [ConnectedSpace G.carrier] (num : FailedTes
         (fun d ↦ c.historyTests.cubeTest.test (n + 1) hk d (t.stepTermToBlock c f T Ω R Λ y))
         (compDeviation T R Λ X.1 (t.stepTermToBlock c f T Ω R Λ y) (stepTermFibre y) (stepTermVout y) (stepTermAout y))
         (c.historyTests.gaugeFactor hk T.g (stepTermOutField y)) (compCubes (.ofCascade Ω R Λ) T.hLR X.1) q.1 q.2 ≠ 0 →
-      fl ≤ #((q.1 ∪ q.2).image (sCube hk)) + #(outerCubes T Ω R Λ s X.1 (stepTermAout y))) (P : ROperationParams) :
+      fl ≤ #((q.1 ∪ q.2).image (sCube hk)) + #(outerCubes T Ω R Λ s X.1 (stepTermAout y))) (P P' : ROperationParams) :
     (stepNewTerm hΛ ((stepLocalWeights A₀ hγr hSb m γw hM hΛ hf t').toStepWeights hΛ) F hF 𝒜 S hS).componentMass c Sp (stepNewForm hΛ) P heM₁ (2 * a) g X ≤
-      (∏ Z : OldIn T Ω R Λ X.1, t.componentMass c Sp f P heM₁ (2 * a) g Z.1) *
+      (∏ Z : OldIn T Ω R Λ X.1, t.componentMass c Sp f P' heM₁ (2 * a) g Z.1) *
         4 ^ #(univ.filter fun d : (C.s (n + 1) hk).Idx ↦ sCube hk d ∈ compCubes (.ofCascade Ω R Λ) T.hLR X.1) *
         ENNReal.ofReal (Real.sqrt (8 * Real.pi / γw) ^
           (Module.finrank ℝ (GaugeGroup.LieSpace c.historyTests.cubeTest.hG) * Fintype.card (OuterIn T Ω R Λ X.1))) *
@@ -300,7 +300,7 @@ theorem componentMass_stepNewTerm_le [ConnectedSpace G.carrier] (num : FailedTes
   set k : Finset (C.s (n + 1) hk).Idx × Finset (C.s (n + 1) hk).Idx → ℕ := fun q ↦ #((q.1 ∪ q.2).image (sCube hk)) with hk'
   have hKv1 : 1 ≤ Kv := one_le_gaugeCost hg0 hgε
   choose! P₀ hP₀ hcard hact using fun q (hq : q ∈ prs) ↦ exists_gaugePoints_componentAction (heM₁ := heM₁) (g := g) num hγ₀ hη hf hg ht.cutoff hφ' X.2 hq
-  choose Fz hFm hFle hFint using fun Z : OldIn T Ω R Λ X.1 ↦ exists_bound_componentMass (t := t) (c := c) (Sp := Sp) (f := f) P heM₁ (2 * a) g Z.1
+  choose Fz hFm hFle hFint using fun Z : OldIn T Ω R Λ X.1 ↦ exists_bound_componentMass (t := t) (c := c) (Sp := Sp) (f := f) P' heM₁ (2 * a) g Z.1
   set H : (BondIn T Ω R Λ X.1 → G.carrier) → ℝ≥0∞ := fun v ↦
     ∑ q ∈ prs, ENNReal.ofReal (Real.exp (-((cP - gf) * k q))) * gaugePart T Ω R Λ X.1 T.g (pairPoints T Ω R Λ X.1 q.1) (P₀ q) v with hH
   set W : (OuterIn T Ω R Λ X.1 → GaugeGroup.LieSpace c.historyTests.cubeTest.hG) → ℝ≥0∞ := fun A ↦

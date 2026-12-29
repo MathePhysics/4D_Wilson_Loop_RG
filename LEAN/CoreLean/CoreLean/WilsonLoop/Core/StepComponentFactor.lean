@@ -145,9 +145,9 @@ theorem componentMass_formed_le [ConnectedSpace G.carrier] (num : FailedTestNumb
     (hγ : 0 < WalkFamilies.gammaGap Φ.c.hG d.𝒲.R₀ d.𝒲.𝔫.rM)
     (hgain : 0 ≤ stepGain C Φ.c.historyTests.cubeTest.hG
       (stepFactorConst N A₀ A₁ Φ.c.minimiser.B₃ γ₀ (WalkFamilies.gammaGap Φ.c.hG d.𝒲.R₀ d.𝒲.𝔫.rM) Φ.K₁) (Φ.s.g n) (Φ.c.ε n).toReal (Φ.s.ϑ n) n)
-    (P : ROperationParams) (b : ℝ) (X : (stepLabel d.T p.region p.R p.newΛ).largeComponents) :
+    (P P' : ROperationParams) (b : ℝ) (X : (stepLabel d.T p.region p.R p.newΛ).largeComponents) :
     (d.formed b).1.componentMass Φ.c Φ.Sp (d.formed b).2 P heM₁ (2 * a) Φ.s.g X ≤
-      (∏ Z : OldIn d.T p.region p.R p.newΛ X.1, t.1.componentMass Φ.c Φ.Sp t.2 P heM₁ (2 * a) Φ.s.g Z.1) *
+      (∏ Z : OldIn d.T p.region p.R p.newΛ X.1, t.1.componentMass Φ.c Φ.Sp t.2 P' heM₁ (2 * a) Φ.s.g Z.1) *
         4 ^ #(univ.filter fun e : (C.s (n + 1) hk).Idx ↦ sCube hk e ∈ compCubes (.ofCascade p.region p.R p.newΛ) d.T.hLR X.1) *
         ENNReal.ofReal (Real.sqrt (8 * Real.pi / WalkFamilies.gammaGap Φ.c.hG d.𝒲.R₀ d.𝒲.𝔫.rM) ^
           (Module.finrank ℝ (GaugeGroup.LieSpace Φ.c.historyTests.cubeTest.hG) * Fintype.card (OuterIn d.T p.region p.R p.newΛ X.1))) *
@@ -160,7 +160,7 @@ theorem componentMass_formed_le [ConnectedSpace G.carrier] (num : FailedTestNumb
     (hf := d.isRegionStep.stateLocal) (t' := d.t') (hF := d.measurable_F) (hS := d.measurableSet_S) num hγ₀ hη hg hφ hL ht (by rw [h𝒜]; rfl)
     (by rw [h𝒜]; rfl) d.history_old X hrσ d.isRegionStep.g_eq hg0 hgε hε hγ
     (div_nonneg (mul_nonneg hK₁ hϑ0) (mul_pos zero_lt_two hg0).le) hgain (stepGain_le_gauss hg0 hgε _)
-    (stepGain_add_le hA₀ hA₁ hB₃ hg0 hgε hϑc hϑ hε2 _) (fun y q hq hw hz ↦ d.failures_le hg0 X y hq hw hz) P
+    (stepGain_add_le hA₀ hA₁ hB₃ hg0 hgε hϑc hϑ hε2 _) (fun y q hq hw hz ↦ d.failures_le hg0 X y hq hw hz) P P'
 
 end StepFrame.StepTermData
 
