@@ -404,6 +404,7 @@ public import CoreLean.WilsonLoop.Core.BoxStencilTwist
 public import CoreLean.WilsonLoop.Core.BoxSurfaceForm
 public import CoreLean.WilsonLoop.Core.BoxSymbolBounds
 public import CoreLean.WilsonLoop.Core.BoxTests
+public import CoreLean.WilsonLoop.Core.BoxTorusExtension
 public import CoreLean.WilsonLoop.Core.BoxTreeGauge
 public import CoreLean.WilsonLoop.Core.BoxWeight
 public import CoreLean.WilsonLoop.Core.BoxWeightDistance
@@ -638,6 +639,7 @@ public import CoreLean.WilsonLoop.Core.ComplexStepTransport
 public import CoreLean.WilsonLoop.Core.ComplexValuedData
 public import CoreLean.WilsonLoop.Core.ComponentBody
 public import CoreLean.WilsonLoop.Core.ComponentClock
+public import CoreLean.WilsonLoop.Core.ComponentConfigurations
 public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.Core.ComponentCreditSum
 public import CoreLean.WilsonLoop.Core.ComponentCubes
@@ -1005,6 +1007,10 @@ public import CoreLean.WilsonLoop.Core.FaceSpread
 public import CoreLean.WilsonLoop.Core.FaceStencil
 public import CoreLean.WilsonLoop.Core.FaceWeight
 public import CoreLean.WilsonLoop.Core.FactorFieldProduct
+public import CoreLean.WilsonLoop.Core.FailedDeviationTest
+public import CoreLean.WilsonLoop.Core.FailedTestAction
+public import CoreLean.WilsonLoop.Core.FailedTestBackground
+public import CoreLean.WilsonLoop.Core.FailedTestSum
 public import CoreLean.WilsonLoop.Core.FamilyContinuity
 public import CoreLean.WilsonLoop.Core.FamilyInsertions
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
@@ -1432,6 +1438,7 @@ public import CoreLean.WilsonLoop.Core.LaplacianFibreSymbol
 public import CoreLean.WilsonLoop.Core.LaplacianSymbolJetBounds
 public import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
+public import CoreLean.WilsonLoop.Core.LargePlaquetteData
 public import CoreLean.WilsonLoop.Core.LastStageNear
 public import CoreLean.WilsonLoop.Core.LastStageOutside
 public import CoreLean.WilsonLoop.Core.LastStagePair
@@ -1456,6 +1463,7 @@ public import CoreLean.WilsonLoop.Core.LayerBondBridge
 public import CoreLean.WilsonLoop.Core.LayerBondRows
 public import CoreLean.WilsonLoop.Core.LayerBondTransport
 public import CoreLean.WilsonLoop.Core.LayerBoundsOn
+public import CoreLean.WilsonLoop.Core.LayerComparison
 public import CoreLean.WilsonLoop.Core.LayerCongr
 public import CoreLean.WilsonLoop.Core.LayerCounts
 public import CoreLean.WilsonLoop.Core.LayerCubes
