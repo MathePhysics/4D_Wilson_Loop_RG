@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoxActionCriticalLabel
+public import CoreLean.WilsonLoop.Core.StageActionSupport
 public import CoreLean.WilsonLoop.Core.ChainFieldParameters
 public import CoreLean.WilsonLoop.Core.CollarStageAction
 public import CoreLean.WilsonLoop.Core.LumpedActionPair
@@ -164,7 +166,10 @@ theorem HasSupportMovedMinimiser.exists_norm_lumpedAction_collar_sub_le
   have hK₁ : Kc₁ ≤ Kc := hKc ▸ (le_max_left _ _).trans (le_max_right _ _)
   have hK₂ : Kc₂ ≤ Kc := hKc ▸ (le_max_right _ _).trans (le_max_right _ _)
   have hKc₀ : 0 ≤ Kc := by linarith
-  refine ⟨Kc, min (c₀ / 2) (min (c₁ / 2) (c₂ / 2)), by linarith, by positivity, fun a ha haa ↦ ?_⟩
+  refine ⟨Kc, min (min (c₀ / 2) (min (c₁ / 2) (c₂ / 2))) (K.a₁v / Kd.Cd' / 2), by linarith,
+    lt_min (by positivity) (div_pos (div_pos K.a₁v_pos Kd.Cd'_pos) two_pos), fun a ha haa ↦ ?_⟩
+  obtain ⟨haa, haK⟩ := le_min_iff.1 haa
+  rw [le_div_iff₀' two_pos, le_div_iff₀' Kd.Cd'_pos] at haK
   simp only [le_min_iff] at haa
   obtain ⟨haa₀, haa₁, haa₂⟩ := haa
   obtain ⟨d₁, hd₁, hstage⟩ := hstage a ha (by linarith)
@@ -208,12 +213,32 @@ theorem HasSupportMovedMinimiser.exists_norm_lumpedAction_collar_sub_le
   have key {x : hX.OrderCoordinates hL hG} (hx : ‖x‖ < rd) :
       ‖hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V) F ζ (𝔠, x) -
           hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V) F ζ (𝔠, 0)‖ ≤
-        C₁ * (5 / 2) * w₀ * s * (C.L * C.M * C.R n) ^ 4 * Real.exp (-(δ * (C.M * C.R n))) :=
-    (H hMc hϱ h𝔫 h𝔱 (by positivity) (by linarith) hZ.isRegularCentre (Nat.zero_le _) hs₀.le
+        C₁ * (5 / 2) * w₀ * s * (C.L * C.M * C.R n) ^ 4 * Real.exp (-(δ * (C.M * C.R n))) := by
+    unfold Label.IsSmallOld.lumpedAction Label.IsSmallOld.labelConfigFamily
+    rw [hS.plaquetteActionOn_pairMinimiser_sub_eq hMc h𝔫 (by positivity) haK
+      hZ.isRegularCentre (P.oldOrder_le n)
+      ((by linarith : s ≤ 2 * a).trans (le_mul_of_one_le_left (by positivity) Kd.one_le_Cd))
+      (by linarith [Real.log_two_gt_d9])
+      (DomainSeq.exists_rows_of_isMoveOn hs₀.le (by linarith) (hmove hzero))
+      (DomainSeq.exists_rows_of_isMoveOn hs₀.le (by linarith) (hmove hx))
+      (fun b _ _ _ ↦ by
+        unfold Label.IsSmallOld.labelDataFamily
+        rw [hX.pairLabelData_zero hL _ _ _ (P.oldOrder_le n),
+          hX.pairLabelData_zero hL _ _ _ (P.oldOrder_le n)]
+        have hnb : (b.1, b.2.cast C.cellNum_zero.symm) ∉ hX.boxBonds hL 0 (Nat.zero_le _) :=
+          fun hb ↦ (Nat.not_lt_of_ge (hX.oldOrder_le_of_mem_boxBonds hL hb)) hX.isActive.one_le_oldOrder
+        by_cases hB : (b.1, b.2.cast C.cellNum_zero.symm) ∈ hX.stageDataBonds hL 𝔫 P.depth 0 (Nat.zero_le _)
+        · rw [Label.IsSmallOld.lastStageData, Label.IsSmallOld.lastStageData,
+            ComplexData.piecewise_apply_of_mem _ hB, ComplexData.piecewise_apply_of_mem _ hB,
+            ComplexData.piecewise_apply_of_notMem _ hnb, ComplexData.piecewise_apply_of_notMem _ hnb]
+        · rw [Label.IsSmallOld.lastStageData, Label.IsSmallOld.lastStageData,
+            ComplexData.piecewise_apply_of_notMem _ hB, ComplexData.piecewise_apply_of_notMem _ hB]) ζ]
+    exact (H hMc hϱ h𝔫 h𝔱 (by positivity) (by linarith) hZ.isRegularCentre (Nat.zero_le _) hs₀.le
       (by linarith) (κ := 5 / 4 * (s + s)) ⟨by positivity, hmove hzero, hmove hx, fun i hi b hb ↦
         (hmove hzero i hi).exists_move_between (hmove hx i hi) (by linarith) hb⟩ (by linarith)
       (fun i hi b hb hne y hyX ↦ hX.le_dinf_of_labelDataFamily_ne hL 𝔫 Z V _ F (Nat.zero_le _) hi hb
-        hne hyX) hw₀ hζ hζc).trans_eq (by ring)
+        hne hyX) hw₀ (fun p hp ↦ hζ p (plaquettesIn_mono (ℓ.componentSupport_subset X) hp))
+      (fun p hp ↦ hζc p (plaquettesIn_mono (ℓ.componentSupport_subset X) hp))).trans_eq (by ring)
   refine ⟨fun hx ↦ hs ▸ key hx, ?_⟩
   have hd (x) (hx : x ∈ ball (0 : hX.OrderCoordinates hL hG) rd) : DifferentiableAt ℂ (fun x ↦
       hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V) F ζ (𝔠, x)) x :=
