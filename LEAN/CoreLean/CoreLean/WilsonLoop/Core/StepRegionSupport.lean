@@ -260,7 +260,7 @@ theorem bareRegular (ht : t.IsDensityTerm c D S) (hS : c.historyTests.MinimiserS
     (hnum : c.historyTests.OldTestsNumbers O 0) {ε : ℝ} (hε : 2 * (c.historyTests.ε 0).toReal ≤ ε) : t.BareRegular c ε := by
   intro x hx _
   exact plaqDev_background_le_of_corners fun p hp h1 h2 => (Label.Formation.HasHistory.plaqDev_zero_le (hS.holds hO) hnum c.M₁_le c.minimiser.a₀v_pos.le c.minimiser.a₀v_le_regAvgSmallConst
-    t.formation (ht.hasHistory_of_mem x hx) hp h1 h2).trans hε
+    t.formation (ht.hasHistories x hx) hp h1 h2).trans hε
 
 /-- **The exponent of a term is invariant under the gauge transformations of the step** (Core, `lem:step-term`), in the setting of `thm:minimiser`: the background is the axial minimiser of the
 data, and the boundary fields are defined at it. The weight of the term is `1` (`CoreTerm.weight`; a debt of the merge of the two

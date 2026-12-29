@@ -114,7 +114,8 @@ on the fibres. -/
 theorem dataRegular_fresh_historyDensity (hR : S.IsRunData 𝔇) (hreg : S.HasRegularHistories 𝔇)
     {n : ℕ} (hn : n < S.k) (i : (S.historyFresh 𝔇 β x hn).Index) :
     ((S.historyFresh 𝔇 β x hn).term i).DataRegular 𝔇.c (𝔇.δ (n + 1)) :=
-  CoreTerm.dataRegular_of_hasHistory (𝔇.stateLocal_freshForm _ hn _ i)
+  CoreTerm.dataRegular_of_hasHistory
+    (𝔇.stateLocal_freshForm (S.stateLocal_historyForm 𝔇 β x n hn.le) hn _ i)
     (𝔇.hasHistories_fresh (S.stateLocal_historyForm 𝔇 β x n hn.le)
       (S.hasHistories_historyDensity 𝔇 β x hn.le) _ i)
     (hreg.historyRegular hR) n.succ_pos fun _ hj ↦ hreg.δ_le hR hj

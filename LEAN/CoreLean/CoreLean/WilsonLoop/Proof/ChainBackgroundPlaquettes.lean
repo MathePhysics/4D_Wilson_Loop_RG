@@ -59,7 +59,7 @@ theorem hasHistory_data_fresh (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumber
     S.hasHistorySupport_fresh_historyDensity 𝔇 β x hR hop hx hn hnum i y hy
   exact ⟨𝔇.hasHistories_fresh (S.stateLocal_historyForm 𝔇 β x n hn.le)
     (S.hasHistories_historyDensity 𝔇 β x hn.le) _ i y hhist,
-    by rwa [(𝔇.stateLocal_freshForm _ hn _ i).data_self y]⟩
+    by rwa [(𝔇.stateLocal_freshForm (S.stateLocal_historyForm 𝔇 β x n hn.le) hn _ i).data_self y]⟩
 
 /-- **The plaquettes of the background of a term before the operation** (Core,
 `eq:layer-plaquettes-all`, the remark after `prop:membership-background`): along the run of a

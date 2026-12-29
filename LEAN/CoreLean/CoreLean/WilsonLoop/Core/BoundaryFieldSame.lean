@@ -66,6 +66,7 @@ theorem isUnion_boundaryRegion_cells (P : BoundaryParams C G) : (C.cells (n + 1)
   have hdvd : ∀ j (hj : j ≤ n + 1) (_ : n ≤ j), (C.cells (n + 1) hk).side ∣ (C.pi j (hj.trans hk)).side := fun j hj hn => by
     rw [C.cells_side (n + 1) hk]
     exact (pow_dvd_pow C.L (by have := P.eMc_add_two_le; omega : n + 1 ≤ C.eM + j)).trans (by rw [C.pi_side, CubeSystem.M, ← pow_add])
+  rw [boundaryRegion_step_eq_outerRegion_sdiff]
   refine ((ℓ.step σ hLR).isUnion_outerRegion n.le_succ (hdvd n n.le_succ le_rfl) fun h0 h1 => ?_).sdiff
     (((ℓ.step σ hLR).isUnion_Λ (n + 1) le_rfl).of_dvd (hdvd (n + 1) le_rfl n.le_succ))
   subst h0

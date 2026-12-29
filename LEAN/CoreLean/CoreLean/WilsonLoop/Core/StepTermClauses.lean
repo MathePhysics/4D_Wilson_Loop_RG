@@ -187,7 +187,7 @@ theorem isDensityTerm_newTerm {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c D
         change (stepLabel T Ω R Λ).IsCutoff j hj ((t.action.extend (stepLabel T Ω R Λ) c.collection φ Rn Bn e).cutoff j)
         rw [TermAction.extend_cutoff_of_ne _ _ _ _ _ _ _ h]
         exact ⟨h2.nonneg, h2.le_one, fun x hx => h2.eq_zero x (e1 ▸ hx), fun x hx => h2.eq_one x (e2 ▸ hx)⟩
-    background_isMinimal := fun _ y hy _ => isMinimal_background_stepTermData hW hε (exists_old_field hB hN hΛn hR hϑ (mem_of_mem_stepNewHistory hy).1).1
+    background_isMinimal := fun _ y hy _ => isMinimal_background_stepTermData hW hε (exists_old_field ht hB hN hΛn hR hϑ (mem_of_mem_stepNewHistory hy).1).1
     background_eq_data := fun h => absurd h (Nat.succ_ne_zero n)
     data_eq_toBlock := fun y b _ => congrFun (congrFun (Data.withStep_succ (V := f.fibreData (stepTermFibre y)) (Vn := stepTermOutField y)) b.1) b.2
     componentForm := ⟨(stepNewForm hΛ).mulFactor a⟩
@@ -240,7 +240,7 @@ theorem isDensityTerm_newTerm {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c D
       · exact hlast.boundary_rotated
     relic_rotated := ht.relic_rotated
     fluct_eq_zero := fun y hy => by
-      obtain ⟨x, hx, e⟩ := exists_fluct_stepTermBase hf hB hN hΛn hR hϑ (exists_old_field hB hN hΛn hR hϑ (mem_of_mem_stepNewHistory hy).1)
+      obtain ⟨x, hx, e⟩ := exists_fluct_stepTermBase hf hB hN hΛn hR hϑ (exists_old_field ht hB hN hΛn hR hϑ (mem_of_mem_stepNewHistory hy).1)
       exact stepFluct_eq_zero hΛ y fun i h1 h2 μ z h3 h4 => by rw [← e]; exact ht.fluct_eq_zero x hx i h1 h2 μ z h3 h4
     backgroundIn := hbg
     boundary_collected := fun j m h X hX hXin Xh hXh hs hnot F p s hsd => by
@@ -272,7 +272,7 @@ theorem isDensityTerm_newTerm {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c D
           exact h2
       relic := ht.real.relic }
     fluct_mem := fun y hy => by
-      obtain ⟨x, hx, e⟩ := exists_fluct_stepTermBase hf hB hN hΛn hR hϑ (exists_old_field hB hN hΛn hR hϑ (mem_of_mem_stepNewHistory hy).1)
+      obtain ⟨x, hx, e⟩ := exists_fluct_stepTermBase hf hB hN hΛn hR hϑ (exists_old_field ht hB hN hΛn hR hϑ (mem_of_mem_stepNewHistory hy).1)
       exact stepFluct_mem_lie y fun i μ z => by rw [← e]; exact ht.fluct_mem x hx i μ z
     boundaryField_mem := hlie }
 

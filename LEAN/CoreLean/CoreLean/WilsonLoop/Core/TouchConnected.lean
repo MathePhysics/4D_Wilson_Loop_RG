@@ -28,6 +28,8 @@ count of the coarse cubes which it meets is in `CoreLean.WilsonLoop.Core.CoarseC
 * `CoreLean.WilsonLoop.Cubes.isTouchConn_singleton`, `CoreLean.WilsonLoop.Cubes.IsTouchConn.union`:
   a cube is touch-connected, and so is the union of two touch-connected unions with touching
   cubes.
+* `CoreLean.WilsonLoop.Cubes.IsTouchConn.induction_on`: a property which passes along touching
+  cubes holds on a touch-connected union if it holds at one of its cubes.
 * `CoreLean.WilsonLoop.Cubes.isTouchConn_of_mem_touchComponents`,
   `CoreLean.WilsonLoop.Cubes.isTouchConn_iff_touchComponents_eq`: the components of a union are
   touch-connected, and a union is touch-connected iff it is its only component.
@@ -109,6 +111,17 @@ theorem IsTouchConn.union (hX : IsTouchConn X) (hY : IsTouchConn Y) (hc : c ∈ 
   · exact SimpleGraph.induce_union_connected hX.preconnected hY.preconnected ⟨c, hc, hd⟩
   · exact SimpleGraph.connected_induce_union hX.preconnected hY.preconnected hc hd
       (touchGraph_adj.2 ⟨hne, hcd⟩)
+
+/-- **Induction along the chains of touching cubes**: a property of the cubes of a
+touch-connected union which holds at one of its cubes and passes from a cube to every cube of the
+union which touches it holds at every cube of the union. -/
+theorem IsTouchConn.induction_on {p : (Fin 4 → ZMod m) → Prop} (hX : IsTouchConn X) (ha : a ∈ X)
+    (hb : b ∈ X) (h₀ : p a) (h : ∀ c ∈ X, ∀ d ∈ X, Touch c d → p c → p d) : p b := by
+  suffices ∀ y : (X : Set (Fin 4 → ZMod m)), p y from this ⟨b, hb⟩
+  intro y
+  induction (SimpleGraph.reachable_iff_reflTransGen _ _).1 (hX.preconnected ⟨a, ha⟩ y) with
+  | refl => exact h₀
+  | tail _ hcd ih => exact h _ (Subtype.prop _) _ (Subtype.prop _) (touchGraph_adj.1 hcd).2 ih
 
 /-- On a touch-connected union the distance from a cube grows by at most one along the chains. -/
 theorem dinf_le_add_one_of_touchGraph_adj (h : (touchGraph m).Adj c d) :

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ComponentSites
 public import CoreLean.WilsonLoop.Core.DensityStep
 public import CoreLean.WilsonLoop.Core.StepComponents
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdLeftComm
@@ -54,10 +55,13 @@ the bonds of `X` reads `V_n` in `X` only (`lem:average`(ii)).
   places the bonds of `A'^{out}` in `Z_{n+1}` (`Label.mem_bondsMeeting_Z_step_of_mem_outerBonds`).
   It holds at every index of the terms of `T ϱ_n` (`Label.StepTermIndex.newΛ_choice`), so
   `Density.stepComponentForm` has no hypothesis.
-* **The state of the old term need not be local**: the new term reads the old one at the point
-  `fibrePoint φ 1` of the fibre (`CoreTerm.stepTermBase`), a function of `φ`.  So
-  `Density.stateLocal_stepComponentForm` holds for every step data, whether or not the forms of
-  `σ` satisfy `StateLocal`.
+* **The state of the new term is local if that of the old term is.**  The new term reads the old
+  one at the point `fibrePoint φ 1` of the fibre (`CoreTerm.stepTermBase`), a function of `φ`, so
+  the clauses of `StateLocal` on a fibre ask nothing of the old term; the clause
+  `StateLocal.data_congr` on the data below the layer `n` is that of the old form.
+* **The densities of the components are `1`**: the measure of the new term is the product
+  `∏_X τ_X ⊗ Haar ⊗ Haar ⊗ Lebesgue` with no density (`stepTermMeasure`); the densities of the old
+  form enter the integrand of the new term (`DensityTerm.ComponentForm.fibreReducedIntegrand`).
 
 * **The projections of the forms are not `simp` lemmas** (`CoreTerm.split_stepTermComponentForm` and
   the like): the types of the two sides, the fields `Φ X` of the form and the families of variables,
@@ -75,7 +79,7 @@ the bonds of `X` reads `V_n` in `X` only (`lem:average`(ii)).
 
 open Finset MeasureTheory
 
-open scoped NNReal
+open scoped NNReal ENNReal
 
 noncomputable section
 
@@ -370,42 +374,49 @@ theorem stepTermToBlock_eq_glue (y : t.stepTermField c f T Ω R Λ) :
   exact (GField.glue_piCongrLeft_equivOfEq (Label.haarBonds_step (.ofCascade Ω R Λ) T.hLR).symm
     (stepTermW y) _).symm
 
-/-- **On the bonds of a component `X` of `Z_{n+1}` the block field of the new term is a function of
-the fields of `X` alone** (Core, `def:density`(iv)): the average reads the field of `T^{(n)}` on
-bonds with both ends in `X` (`lem:average`(ii),
-`HistoryTests.stepAverage_apply_congr_of_mem_largeComponents_step`), and the value there is a
-variable `V^{out}_n` of `X`, or is read by `f.rest` from the fields of a component of `Z_n` in
-`X`. -/
-theorem stepTermRest_congr (X : (t.label.step (.ofCascade Ω R Λ) T.hLR).largeComponents)
-    {φ φ' : ∀ X : (t.label.step (.ofCascade Ω R Λ) T.hLR).largeComponents,
-      ∀ i : {i // t.stepVarComponent c T Ω R Λ i = X}, t.StepVar c f Ω R Λ i} (hφ : φ X = φ' X)
-    {b : Fin 4 × Site (C.cellNum (n + 1))}
-    (hbX : b ∈ C.bondsMeeting (n + 1) hk ((C.pi (n + 1) hk).unionSites X.1))
-    (hb : b ∉ (t.label.step (.ofCascade Ω R Λ) T.hLR).haarBonds) :
-    t.stepTermRest c f T hΛ φ b.1 b.2 = t.stepTermRest c f T hΛ φ' b.1 b.2 := by
-  have key (i : t.StepVarIndex Ω R Λ) (hi : t.stepVarComponent c T Ω R Λ i = X.1) :
-      (t.stepVarSplit c f T hΛ).symm φ i = (t.stepVarSplit c f T hΛ).symm φ' i := by
-    obtain ⟨X, hX⟩ := X
-    subst hi
-    rw [MeasurableEquiv.piFiber_symm_apply, MeasurableEquiv.piFiber_symm_apply]
-    exact congrFun hφ ⟨i, rfl⟩
-  refine c.historyTests.stepAverage_apply_congr_of_mem_largeComponents_step (.ofCascade Ω R Λ)
-    T.hLR X.2 (fun d hd ↦ ?_) hbX hb
+/-- **At a bond with both ends in a component `X` of `Z_{n+1}` off `Ω_{n+1}`, the field
+`V^{out}_n ∪ rest φ` of the new term reads the fields of `X` only** (Core, `def:density`(iv)): the
+value there is a variable `V^{out}_n` of `X`, or is read by `f.rest` from the fields of a component
+of `Z_n` in `X`. -/
+theorem stepTermOutField_apply_congr {x y : t.stepTermField c f T Ω R Λ}
+    (X : (t.label.step (.ofCascade Ω R Λ) T.hLR).largeComponents)
+    (hxy : (t.stepTermSplit c f T hΛ x).2 X = (t.stepTermSplit c f T hΛ y).2 X)
+    {d : Fin 4 × Site (C.cellNum n)}
+    (hd : d ∈ C.bondsWithin n hk.le ((C.pi (n + 1) hk).unionSites X.1 \
+      (C.r (n + 1) hk).unionSites (Label.StepChoice.ofCascade Ω R Λ).region)) :
+    stepTermOutField x d.1 d.2 = stepTermOutField y d.1 d.2 := by
+  obtain ⟨hφ, hv, -⟩ := (stepTermSplit_snd_apply_eq_iff hΛ).1 hxy
   obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hd
   have hdX : d ∈ C.bondsMeeting n hk.le ((C.pi (n + 1) hk).unionSites X.1) :=
     Scales.mem_bondsMeeting.2 (.inl (mem_sdiff.1 h₁).1)
   by_cases hdo : d ∈ t.label.stepOutBonds Ω
-  · have e := key (.inr (.inl ⟨d, hdo⟩)) ((t.stepVarComponent_inr_inl_eq_iff c T Ω R Λ X.2).2 hdX)
-    refine (GField.glue_of_mem hdo).trans (Eq.trans ?_ (GField.glue_of_mem hdo).symm)
-    exact e
+  · refine (GField.glue_of_mem hdo).trans (Eq.trans ?_ (GField.glue_of_mem hdo).symm)
+    exact hv ⟨d, hdo⟩ ((t.stepVarComponent_inr_inl_eq_iff c T Ω R Λ X.2).2 hdX)
   · have hdh : d ∉ t.label.haarBonds := fun h ↦ hdo ((Label.mem_stepOutBonds _).2 ⟨h, fun h' ↦
       (Scales.mem_bondsMeeting.1 h').elim (mem_sdiff.1 h₁).2 (mem_sdiff.1 h₂).2⟩)
     obtain ⟨Y, hY, hdY⟩ := Label.exists_mem_largeComponents_of_notMem_haarBonds hdh
     have hX' := t.stepVarComponent_inl_mem_largeComponents c T Ω R Λ ⟨Y, hY⟩
     have e := Label.eq_of_mem_bondsMeeting_largeComponents n.le_succ hX' X.2
       (Scales.bondsMeeting_mono ((t.stepVarComponent_inl_eq_iff c T Ω R Λ hX').1 rfl) hdY) hdX
-    exact (GField.glue_of_notMem hdo).trans ((f.rest_congr ⟨Y, hY⟩ _ _ (key (.inl ⟨Y, hY⟩) e) d
+    exact (GField.glue_of_notMem hdo).trans ((f.rest_congr ⟨Y, hY⟩ _ _ (hφ ⟨Y, hY⟩ e) d
       (mem_sdiff.2 ⟨hdY, hdh⟩)).trans (GField.glue_of_notMem hdo).symm)
+
+/-- **On the bonds of a component `X` of `Z_{n+1}` the block field of the new term is a function of
+the fields of `X` alone** (Core, `def:density`(iv)): the average reads the field of `T^{(n)}` on
+bonds with both ends in `X \ Ω_{n+1}` (`lem:average`(ii),
+`HistoryTests.stepAverage_apply_congr_of_mem_largeComponents_step`), where it reads the fields of
+`X` only (`stepTermOutField_apply_congr`). -/
+theorem stepTermRest_congr (X : (t.label.step (.ofCascade Ω R Λ) T.hLR).largeComponents)
+    {φ φ' : ∀ X : (t.label.step (.ofCascade Ω R Λ) T.hLR).largeComponents,
+      ∀ i : {i // t.stepVarComponent c T Ω R Λ i = X}, t.StepVar c f Ω R Λ i} (hφ : φ X = φ' X)
+    {b : Fin 4 × Site (C.cellNum (n + 1))}
+    (hbX : b ∈ C.bondsMeeting (n + 1) hk ((C.pi (n + 1) hk).unionSites X.1))
+    (hb : b ∉ (t.label.step (.ofCascade Ω R Λ) T.hLR).haarBonds) :
+    t.stepTermRest c f T hΛ φ b.1 b.2 = t.stepTermRest c f T hΛ φ' b.1 b.2 :=
+  c.historyTests.stepAverage_apply_congr_of_mem_largeComponents_step (.ofCascade Ω R Λ) T.hLR X.2
+    (fun _ hd ↦ t.stepTermOutField_apply_congr c f T hΛ X
+      (by rw [MeasurableEquiv.apply_symm_apply, MeasurableEquiv.apply_symm_apply]; exact hφ) hd)
+    hbX hb
 
 /-! ### The component form -/
 
@@ -423,8 +434,15 @@ def stepTermComponentForm : (t.stepTermOfIntegrand c f T hT Ω R Λ F hF w hw).C
   Φ X := ∀ i : {i // t.stepVarComponent c T Ω R Λ i = X}, t.StepVar c f Ω R Λ i
   τ X := Measure.pi fun i : {i // t.stepVarComponent c T Ω R Λ i = X} ↦
     t.stepVarMeasure c f Ω R Λ i
+  weight _ _ _ := 1
+  measurable_weight _ := measurable_const
+  weight_bounded _ _ := ⟨1, fun _ ↦ le_rfl⟩
+  weight_congr _ _ _ _ _ := rfl
   split := t.stepTermSplit c f T hΛ
-  measurePreserving_split := t.measurePreserving_stepTermSplit c f T hΛ
+  measurePreserving_split := by
+    simp only [Finset.prod_const_one, ENNReal.coe_one]
+    rw [show (fun _ ↦ (1 : ℝ≥0∞)) = 1 from rfl, withDensity_one]
+    exact t.measurePreserving_stepTermSplit c f T hΛ
   rest := t.stepTermRest c f T hΛ
   measurable_rest := t.measurable_stepTermRest c f T hΛ
   toBlock_eq := t.stepTermToBlock_eq_glue c f T hΛ
@@ -446,17 +464,20 @@ theorem τ_stepTermComponentForm (X : (t.label.step (.ofCascade Ω R Λ) T.hLR).
   rfl
 
 /-- **The state of the new term off the Haar block reads the fields of the components of `Z_{n+1}`
-only** (Core, `def:density`(iv), `lem:step-term`): its data below the layer `n + 1` are functions of
-`φ` and `V^{out}_n`, and its fluctuation fields and pending variables of `φ` (`stepTermBase`).
-Nothing is asked of the state of the old term. -/
-theorem stateLocal_stepTermComponentForm :
+only** (Core, `def:density`(iv), `lem:step-term`), if that of the old term does: its data below the
+layer `n + 1` are functions of `φ` and `V^{out}_n`, and its fluctuation fields and pending variables
+of `φ` (`stepTermBase`).  Below the layer `n` the data at the bonds of a component of `Z_{n+1}` are
+the old data, which read the fields of a component of `Z_n` in it (`StateLocal.data_congr` of the
+old form); the other clauses ask nothing of the old term. -/
+theorem stateLocal_stepTermComponentForm (hf : f.StateLocal) :
     (t.stepTermComponentForm c f T hΛ hT F hF w hw).StateLocal := by
   have hbase {x y : t.stepTermField c f T Ω R Λ} (h : stepTermFibre x = stepTermFibre y) :
       t.stepTermBase c f T Ω R Λ x = t.stepTermBase c f T Ω R Λ y :=
     congrArg (fun φ ↦ f.fibrePoint φ 1) h
-  refine ⟨fun x y hxy ↦ ?_, fun x y hxy ↦ ?_, fun x y hxy ↦ ?_⟩ <;>
-    obtain ⟨h₁, h₂, -⟩ := (stepTermSplit_snd_eq_iff hΛ).1 hxy
-  · have hout : stepTermOutField x = stepTermOutField y :=
+  refine ⟨fun x y hxy ↦ ?_, fun Y x y hxy j hj b hb1 hb2 ↦ ?_, fun x y hxy ↦ ?_,
+    fun x y hxy ↦ ?_⟩
+  · obtain ⟨h₁, h₂, -⟩ := (stepTermSplit_snd_eq_iff hΛ).1 hxy
+    have hout : stepTermOutField x = stepTermOutField y :=
       congrArg₂ (fun v φ ↦ GField.glue _ v (f.rest φ)) h₂ h₁
     change t.stepTermData c f T Ω R Λ x = Function.update (t.stepTermData c f T Ω R Λ y) (n + 1)
       (t.stepTermToBlock c f T Ω R Λ x)
@@ -467,8 +488,39 @@ theorem stateLocal_stepTermComponentForm :
       simp [stepTermData, stepTermToBlock, stepNewData, Data.withStep]
     · rw [Function.update_of_ne hj]
       simp [stepTermData, stepNewData, Data.withStep, hj, h₁, hout]
-  · exact congrArg t.fluct (hbase h₁)
-  · exact congrArg t.pending (hbase h₁)
+  · change t.stepTermData c f T Ω R Λ x j b.1 b.2 = t.stepTermData c f T Ω R Λ y j b.1 b.2
+    rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hjn | hjn
+    · obtain ⟨hφ, -, -⟩ := (stepTermSplit_snd_apply_eq_iff hΛ).1 hxy
+      simp only [stepTermData, stepNewData, Data.withStep_of_lt hjn]
+      obtain ⟨h1, h1'⟩ := mem_sdiff.1 hb1
+      obtain ⟨h2, h2'⟩ := mem_sdiff.1 hb2
+      have hΩ : ∀ z, z ∉ (t.label.step (.ofCascade Ω R Λ) T.hLR).Ω (j + 1) →
+          z ∈ t.label.Z n ∧ z ∉ t.label.Ω (j + 1) := fun z hz ↦ by
+        rw [Label.step_Ω_of_ne _ _ (by omega)] at hz
+        exact ⟨t.label.Z_mono hjn (t.label.compl_Ω_subset_Z _ (mem_compl.2 hz)), hz⟩
+      obtain ⟨hz1, hn1⟩ := hΩ _ h1'
+      obtain ⟨hz2, hn2⟩ := hΩ _ h2'
+      have hc := Label.compAt_eq_of_dinf_le hz1 hz2
+        (((C.cells j (hjn.le.trans t.label.ord_le)).dinf_centre_add_unit_le b.2 b.1).trans
+          ((Nat.pow_le_pow_right C.L_pos hjn.le).trans (Nat.le_of_dvd
+            (C.pi n t.label.ord_le).side_pos (C.cells_side_dvd_pi t.label.ord_le))))
+      have hX := Label.compAt_mem_largeComponents hz1
+      refine hf.data_congr ⟨_, hX⟩ _ _ ?_ j hjn b
+        (mem_sdiff.2 ⟨Label.mem_unionSites_compAt hz1, hn1⟩)
+        (mem_sdiff.2 ⟨(congrArg (C.pi n t.label.ord_le).unionSites hc).subset
+          (Label.mem_unionSites_compAt hz2), hn2⟩)
+      rw [split_fibrePoint, split_fibrePoint]
+      have hX' := t.stepVarComponent_inl_mem_largeComponents c T Ω R Λ ⟨_, hX⟩
+      have hsub := (t.stepVarComponent_inl_eq_iff c T Ω R Λ hX').1 rfl
+      exact hφ _ ((Label.compAt_eq_of_mem hX' (hsub (Label.mem_unionSites_compAt hz1))).symm.trans
+        (Label.compAt_eq_of_mem Y.2 h1))
+    · subst hjn
+      have e := t.label.step_Ω_succ (.ofCascade Ω R Λ) T.hLR
+      simp only [stepTermData, stepNewData, Data.withStep_self]
+      exact t.stepTermOutField_apply_congr c f T hΛ Y hxy
+        (Scales.mem_bondsWithin.2 ⟨by rw [← e]; exact hb1, by rw [← e]; exact hb2⟩)
+  · exact congrArg t.fluct (hbase ((stepTermSplit_snd_eq_iff hΛ).1 hxy).1)
+  · exact congrArg t.pending (hbase ((stepTermSplit_snd_eq_iff hΛ).1 hxy).1)
 
 end Form
 
@@ -496,9 +548,9 @@ theorem τ_newStepTermComponentForm
 
 /-- The state of the new term off the Haar block reads the fields of the components only
 (`stateLocal_stepTermComponentForm`). -/
-theorem stateLocal_newStepTermComponentForm :
+theorem stateLocal_newStepTermComponentForm (hf : f.StateLocal) :
     (t.newStepTermComponentForm c f T hΛ hT t').StateLocal :=
-  t.stateLocal_stepTermComponentForm c f T hΛ hT _ _ _ _
+  t.stateLocal_stepTermComponentForm c f T hΛ hT _ _ _ _ hf
 
 end CoreTerm
 
@@ -534,10 +586,11 @@ theorem τ_stepComponentForm (X : ((ϱ.step σ).term p).label.largeComponents) :
   rfl
 
 /-- **Every term of `T ϱ_n` has a component form whose state off the Haar block reads the fields of
-the components only** (Core, `def:density`(iv), `lem:step-term`), for every step data: neither the
-state of the terms of `ϱ_n` nor the numbers of the step enter. -/
-theorem stateLocal_stepComponentForm : (stepComponentForm σ p).StateLocal :=
-  CoreTerm.stateLocal_newStepTermComponentForm ..
+the components only** (Core, `def:density`(iv), `lem:step-term`), if the forms of the terms of
+`ϱ_n` in the step data are so; the numbers of the step do not enter. -/
+theorem stateLocal_stepComponentForm (h : ∀ i, (σ.componentForm i).StateLocal) :
+    (stepComponentForm σ p).StateLocal :=
+  CoreTerm.stateLocal_newStepTermComponentForm _ _ _ _ _ _ _ (h p.1)
 
 end Density
 

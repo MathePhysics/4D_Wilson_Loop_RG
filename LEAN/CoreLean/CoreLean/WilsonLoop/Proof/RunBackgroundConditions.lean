@@ -165,7 +165,8 @@ private theorem background_hypotheses (Z : PC.ChainRunSetting G P eMc O Hc)
   · exact ⟨_, Z.setting.stateLocal_historyForm Z.runData Z.run.β Z.run.x _ hn i,
       Z.setting.hasHistories_historyDensity Z.runData Z.run.β Z.run.x hn i,
       Z.runData.hasAxialBackground_term_run _ _ _ hn i⟩
-  · exact ⟨_, Z.runData.stateLocal_freshForm _ hn _ i,
+  · exact ⟨_, Z.runData.stateLocal_freshForm
+      (Z.setting.stateLocal_historyForm Z.runData Z.run.β Z.run.x n hn.le) hn _ i,
       Z.runData.hasHistories_fresh
         (Z.setting.stateLocal_historyForm Z.runData Z.run.β Z.run.x n hn.le)
         (Z.setting.hasHistories_historyDensity Z.runData Z.run.β Z.run.x hn.le) _ i,

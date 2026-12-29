@@ -77,7 +77,8 @@ theorem exists_isRunInvariant_nextForm {n : ℕ} {ϱ : Density C G n}
   have hTp := hT p.1.1 p.2.1
   exact Density.exists_isRunInvariant_rCoreMeanFormOn p hb
     (Density.measurable_stepOptFactor W _ p.1.1)
-    (Density.stateLocal_stepOptComponentForm a (𝔇.stepData f hk) p.1.1)
+    (Density.stateLocal_stepOptComponentForm a (𝔇.stepData f hk)
+      (fun _ hτ i ↦ 𝔇.componentForm_eq_of_mem_stepData hτ i ▸ hl i) p.1.1)
     (Density.isSpaced_label_stepOpt hℓ _ p.1.1)
     (fun y j _ μ z _ ↦ by rw [𝔇.outerVariables_fresh_eq_zero (f := f) h₀ a p.1.1]; rfl) hS
     (Density.isConstruction_constructionROperationData _ _ _ _ _ _ p.1) hTp

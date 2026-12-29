@@ -61,10 +61,13 @@ theorem hasLocalComponentHaarBlocks_freshForm {ϱ : Density C G n}
     (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hc i)
     (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hf i) i
 
-/-- The state of the terms of `F T ϱ` is local on the fibres (Core, `def:density`(iv)). -/
-theorem stateLocal_freshForm {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm)
-    (hk : n < C.k) (a : ℝ) (i : (𝔇.fresh f hk a).Index) : (𝔇.freshForm f hk a i).StateLocal :=
-  Density.stateLocal_stepOptComponentForm a _ i
+/-- The state of the terms of `F T ϱ` is local on the fibres (Core, `def:density`(iv)) if that of
+the terms of `ϱ` is, in the forms `f`. -/
+theorem stateLocal_freshForm {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm}
+    (hs : ∀ i, (f i).StateLocal) (hk : n < C.k) (a : ℝ) (i : (𝔇.fresh f hk a).Index) :
+    (𝔇.freshForm f hk a i).StateLocal :=
+  Density.stateLocal_stepOptComponentForm a _
+    (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hs i) i
 
 /-- **The state of the terms of `F T ϱ` is local component by component** (Core,
 `def:density`(iv)) if those of the terms of `ϱ` are, in the forms `f`. -/
