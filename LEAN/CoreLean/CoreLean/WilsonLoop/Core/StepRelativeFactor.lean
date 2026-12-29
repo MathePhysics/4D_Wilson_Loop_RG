@@ -106,11 +106,10 @@ open Classical in
 /-- **The relative factor after a step** (Core, `lem:step-relative-factor`), with the cost `C (LMR_{n+1})⁴` of a cube of the component. -/
 theorem factor_formed_le [ConnectedSpace G.carrier] {op : ℕ → ROperationParams} {E₁ β' CE b : ℝ}
     (num : FailedTestNumbers Φ.c Q c₀ Cα δ γ₀ C₄ (op n).aStar η n) (hγ₀ : 0 ≤ γ₀) (hstar : (op (n + 1)).aStar = (op n).aStar)
-    (hη : Φ.c.historyTests.newDataConstant d.T.ε ≤ η) (hg : ∀ j < n + 1, (Φ.s.g (j + 1) ^ 2)⁻¹ ≤ (Φ.s.g j ^ 2)⁻¹) (hL : 28 ≤ C.L)
+    (hη : Φ.c.historyTests.newDataConstant d.T.ε ≤ η) (hL : 28 ≤ C.L)
     (ht : t.1.IsDensityTerm Φ.c D Φ.Sp) (hrσ : IsHaarDensityRadius Φ.c.historyTests.cubeTest.hG rσ) (hg0 : 0 < Φ.s.g n) (hgε : Φ.s.g n ≤ (Φ.c.ε n).toReal)
     (hε : (Φ.c.ε n).toReal ≤ min Φ.c.r (2 * rσ / Real.pi)) (hA₀ : 0 < A₀) (hA₁ : 0 < A₁) (hB₃ : 0 < Φ.c.minimiser.B₃) (hK₁ : 0 ≤ Φ.K₁)
     (hϑ0 : 0 ≤ Φ.s.ϑ n) (hϑc : (Φ.c.ϑ n).toReal = Φ.s.ϑ n) (hϑ : Φ.s.ϑ n = A₁ / A₀ * (Φ.c.ε n).toReal) (hε2 : (Φ.c.ε n).toReal / 2 ≤ (Φ.c.ε (n + 1)).toReal)
-    (hγ : 0 < WalkFamilies.gammaGap Φ.c.hG d.𝒲.R₀ d.𝒲.𝔫.rM)
     (hgain : 0 ≤ stepGain C Φ.c.historyTests.cubeTest.hG
       (stepFactorConst N A₀ A₁ Φ.c.minimiser.B₃ γ₀ (WalkFamilies.gammaGap Φ.c.hG d.𝒲.R₀ d.𝒲.𝔫.rM) Φ.K₁) (Φ.s.g n) (Φ.c.ε n).toReal (Φ.s.ϑ n) n)
     (hB₀ : 0 ≤ Φ.c.B₀) (hE₁ : 0 ≤ E₁)
@@ -133,7 +132,7 @@ theorem factor_formed_le [ConnectedSpace G.carrier] {op : ℕ → ROperationPara
   set gf := stepGain C Φ.c.historyTests.cubeTest.hG (stepFactorConst N A₀ A₁ Φ.c.minimiser.B₃ γ₀ γ Φ.K₁) (Φ.s.g n) (Φ.c.ε n).toReal (Φ.s.ϑ n) n with hgf
   set q := #(compCubes (.ofCascade p.region p.R p.newΛ) d.T.hLR X.1) with hq
   set W := C.L * (C.M * C.R (n + 1)) with hW
-  have hmass := d.componentMass_formed_le (heM₁ := heM₁) num hγ₀ hη hg hL ht hrσ hg0 hgε hε hA₀ hA₁ hB₃ hK₁ hϑ0 hϑc hϑ hε2 hγ hgain (op (n + 1)) (op n) b₁ X
+  have hmass := d.componentMass_formed_le (heM₁ := heM₁) num hγ₀ hη hL ht hrσ hg0 hgε hε hA₀ hA₁ hB₃ hK₁ hϑ0 hϑc hϑ hε2 hgain (op (n + 1)) (op n) b₁ X
   have hN := d.isRegionStep.newΛ_eq
   have h1 := numbersCost_step_le (hΛ := hN) (w := d.weights) (hF := d.measurable_F) (𝒜 := d.𝒜) (hS := d.measurableSet_S) (op := op) hb0 hb X
   have h2 := boundaryCost_step_le (hΛ := hN) (w := d.weights) (hF := d.measurable_F) (𝒜 := d.𝒜) (hS := d.measurableSet_S) hB₀ X
@@ -183,7 +182,7 @@ theorem factor_formed_le [ConnectedSpace G.carrier] {op : ℕ → ROperationPara
   -- the Gaussian integral
   have e5 : ENNReal.ofReal (Real.sqrt (8 * Real.pi / γ) ^ (dG * Fintype.card (OuterIn d.T p.region p.R p.newΛ X.1))) ≤
       ENNReal.ofReal (Real.exp (8 * dG * mx * (W : ℝ) ^ 4 * q)) := by
-    refine ENNReal.ofReal_le_ofReal ((pow_le_exp_mul_max_log (M := 8 * dG * (W : ℝ) ^ 4 * q) (Real.sqrt_pos.2 (div_pos (mul_pos (by norm_num) Real.pi_pos) hγ)) ?_).trans
+    refine ENNReal.ofReal_le_ofReal ((pow_le_exp_mul_max_log (M := 8 * dG * (W : ℝ) ^ 4 * q) (Real.sqrt_pos.2 (div_pos (mul_pos (by norm_num) Real.pi_pos) (WalkFamilies.gammaGap_pos _ _ _))) ?_).trans
       (le_of_eq (congrArg Real.exp (by rw [hmx]; ring))))
     have h : ((dG * Fintype.card (OuterIn d.T p.region p.R p.newΛ X.1) : ℕ) : ℝ) ≤ (dG * (8 * (q * W ^ 4)) : ℕ) :=
       Nat.cast_le.2 (Nat.mul_le_mul_left dG (card_outerIn_le (T := d.T) (Ω := p.region) (R := p.R) hN X))

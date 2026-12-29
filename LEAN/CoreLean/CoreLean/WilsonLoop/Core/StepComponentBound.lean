@@ -271,7 +271,7 @@ open Classical in
 of `Z_n` in `𝒳`, of `(8π/γ)^{dN_𝒳/2}`, of `4^{S_𝒳}`, and of `e^{-gf m}`, for each number `m` which is at most the number of the cubes of `𝒳` with a failed test at
 each field and each pair at which the density does not vanish. -/
 theorem componentMass_stepNewTerm_le [ConnectedSpace G.carrier] (num : FailedTestNumbers c Q c₀ Cα δ γ₀ C₄ a η n) (hγ₀ : 0 ≤ γ₀)
-    (hη : c.historyTests.newDataConstant T.ε ≤ η) (hg : ∀ j < n + 1, (g (j + 1) ^ 2)⁻¹ ≤ (g j ^ 2)⁻¹) (hφ' : (stepLabel T Ω R Λ).IsCutoff (n + 1) hk φ')
+    (hη : c.historyTests.newDataConstant T.ε ≤ η) (hφ' : (stepLabel T Ω R Λ).IsCutoff (n + 1) hk φ')
     (hL : 28 ≤ C.L) (ht : t.IsDensityTerm c D Sp) (h𝒜 : 𝒜.relic = t.action.relic) (hc𝒜 : 𝒜.cutoff = Function.update t.action.cutoff (n + 1) φ')
     (hold : ∀ y ∈ S, ∃ x ∈ t.history, (f.split x).2 = stepTermFibre y) (X : (stepLabel T Ω R Λ).largeComponents) {rσ gf s : ℝ}
     (hrσ : IsHaarDensityRadius c.historyTests.cubeTest.hG rσ) (hTg : T.g = g n) (hg0 : 0 < g n) (hgε : g n ≤ (c.ε n).toReal)
@@ -299,7 +299,7 @@ theorem componentMass_stepNewTerm_le [ConnectedSpace G.carrier] (num : FailedTes
   set Kv := gaugeCost c.historyTests.cubeTest.hG (g n) (c.ε n).toReal with hKv
   set k : Finset (C.s (n + 1) hk).Idx × Finset (C.s (n + 1) hk).Idx → ℕ := fun q ↦ #((q.1 ∪ q.2).image (sCube hk)) with hk'
   have hKv1 : 1 ≤ Kv := one_le_gaugeCost hg0 hgε
-  choose! P₀ hP₀ hcard hact using fun q (hq : q ∈ prs) ↦ exists_gaugePoints_componentAction (heM₁ := heM₁) (g := g) num hγ₀ hη hf hg ht.cutoff hφ' X.2 hq
+  choose! P₀ hP₀ hcard hact using fun q (hq : q ∈ prs) ↦ exists_gaugePoints_componentAction (heM₁ := heM₁) (g := g) num hγ₀ hη hf ht.cutoff hφ' X.2 hq
   choose Fz hFm hFle hFint using fun Z : OldIn T Ω R Λ X.1 ↦ exists_bound_componentMass (t := t) (c := c) (Sp := Sp) (f := f) P' heM₁ (2 * a) g Z.1
   set H : (BondIn T Ω R Λ X.1 → G.carrier) → ℝ≥0∞ := fun v ↦
     ∑ q ∈ prs, ENNReal.ofReal (Real.exp (-((cP - gf) * k q))) * gaugePart T Ω R Λ X.1 T.g (pairPoints T Ω R Λ X.1 q.1) (P₀ q) v with hH

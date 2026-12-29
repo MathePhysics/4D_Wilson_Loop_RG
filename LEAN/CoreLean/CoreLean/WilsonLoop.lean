@@ -1941,6 +1941,7 @@ public import CoreLean.WilsonLoop.Core.StepRegularPolymers
 public import CoreLean.WilsonLoop.Core.StepRegularSet
 public import CoreLean.WilsonLoop.Core.StepRelativeCosts
 public import CoreLean.WilsonLoop.Core.StepRelativeFactor
+public import CoreLean.WilsonLoop.Core.StepRelativeRate
 public import CoreLean.WilsonLoop.Core.StepRelicFactor
 public import CoreLean.WilsonLoop.Core.StepRemainder
 public import CoreLean.WilsonLoop.Core.StepRemainderAnalytic

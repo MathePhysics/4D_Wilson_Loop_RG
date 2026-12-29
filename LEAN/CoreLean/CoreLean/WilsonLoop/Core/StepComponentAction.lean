@@ -55,6 +55,25 @@ theorem failedTestBox_subset_innerΛ {c : (C.s (n + 1) hk).Idx} (hc : sCube hk c
   · exact mem_unionSites.2 (mem_meet.2 ⟨(C.pi n hk.le).cubeOf x, parent_cubeOf (C.pi_side_dvd_r_succ hk) x, _,
       cubeOf_mem_largeCubes hx, near_refl 1 _⟩)
 
+/-- **The coupling function of a nested label is nonnegative**, whatever the couplings are: at most one of the cut-off functions is neither zero nor one at a point, so that the coupling function lies between two of the
+numbers `g_j⁻²` (Core, `eq:coupling-function`). -/
+theorem IsNested.invCouplingSq_nonneg (h : ℓ.IsNested) {φ : ℕ → Site C.size → ℝ} (hφ : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → ℓ.IsCutoff j hj (φ j)) (g : ℕ → ℝ) (x : Site C.size) {m : ℕ} (hm : m ≤ n) :
+    0 ≤ invCouplingSq g φ m x := by
+  have hn := ℓ.ord_le
+  induction m with
+  | zero => exact inv_nonneg.2 (sq_nonneg _)
+  | succ m ih =>
+    have hc := hφ (m + 1) (by omega) (by omega) hm
+    rw [invCouplingSq_succ]
+    by_cases hx : x ∈ ℓ.Λ (m + 1)
+    · rw [invCouplingSq_of_forall_eq_one _ _ _ fun i hi ↦ (hφ (i + 1) (by have := mem_range.1 hi; omega) (by omega) (by have := mem_range.1 hi; omega)).eq_one x
+        (h (i + 1) (by have := mem_range.1 hi; omega) (ℓ.toDomainSeq.Ω_anti (by have := mem_range.1 hi; omega) (ℓ.Λ_subset_Ω _ hx)))]
+      have h1 := mul_nonneg (inv_nonneg.2 (sq_nonneg (g m))) (sub_nonneg.2 (hc.le_one x))
+      have h2 := mul_nonneg (inv_nonneg.2 (sq_nonneg (g (m + 1)))) (hc.nonneg x)
+      linarith only [h1, h2]
+    · rw [hc.eq_zero x hx, mul_zero, sub_zero]
+      exact ih (by omega)
+
 /-- **The coupling function near a failed test is `g_n⁻²`** (Core, the proof of `lem:step-component-factor`: the boxes "carry the weight
 `g_n^{-2}` by (i) and `eq:coupling-function`"). -/
 theorem invCouplingSq_eq_of_mem_failedTestBox (hnest : ℓ.IsNested) {g : ℕ → ℝ} {φ : ℕ → Site C.size → ℝ}
@@ -188,7 +207,7 @@ contains a cube of the pair, such that at each field `y` of the new term whose d
 `a_𝒳` with the summands of the gauge fixing at `𝖯₀` is at least the sum of the numbers `a_Z` of the components of `Z_n` in `𝒳` and of `g_n⁻² λ_f/9⁴` for each
 of these cubes. -/
 theorem exists_gaugePoints_componentAction [ConnectedSpace G.carrier] (num : FailedTestNumbers c Q c₀ Cα δ γ₀ C₄ a η n) (hγ₀ : 0 ≤ γ₀)
-    (hη : c.historyTests.newDataConstant T.ε ≤ η) (hf : f.StateLocal) (hg : ∀ j < n + 1, (g (j + 1) ^ 2)⁻¹ ≤ (g j ^ 2)⁻¹)
+    (hη : c.historyTests.newDataConstant T.ε ≤ η) (hf : f.StateLocal)
     (hcut : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → t.label.IsCutoff j hj (t.action.cutoff j)) (hφ' : (stepLabel T Ω R Λ).IsCutoff (n + 1) hk φ')
     (hX : X ∈ (stepLabel T Ω R Λ).largeComponents)
     (hq : q ∈ t.label.zetaPairs hk Ω (compCubes (.ofCascade Ω R Λ) T.hLR X)) :
@@ -215,11 +234,14 @@ theorem exists_gaugePoints_componentAction [ConnectedSpace G.carrier] (num : Fai
   set V := t.stepTermData c f T Ω R Λ y with hVdef
   have hVn : V n = stepTermOutField y := Data.withStep_self
   -- the coupling functions
-  have hw₀ : ∀ x, 0 ≤ invCouplingSq g φ (n + 1) x := fun x ↦ invCouplingSq_nonneg hg (fun j hj x ↦ by
-    rcases Nat.lt_or_ge j n with h | h
-    · exact (hcut' (j + 1) (by omega) (by omega) h).le_one x
-    · obtain rfl : j = n := by omega
-      exact (hφs ▸ hφ').le_one x) x
+  have hw₀ : ∀ x, 0 ≤ invCouplingSq g φ (n + 1) x := fun x ↦
+    (step_isNested (.ofCascade Ω R Λ) T.hLR hnest).invCouplingSq_nonneg (fun j hj h1 h2 ↦ by
+      rcases eq_or_ne j (n + 1) with rfl | h
+      · exact hφs ▸ hφ'
+      · have h3 := hcut' j hj h1 (by omega)
+        have e1 : (stepLabel T Ω R Λ).Λ j = t.label.Λ j := step_Λ_of_ne _ _ h
+        have e2 : (stepLabel T Ω R Λ).innerΛ j hj = t.label.innerΛ j hj := step_innerΛ_of_ne _ _ hj h
+        exact ⟨h3.nonneg, h3.le_one, fun x hx ↦ h3.eq_zero x (e1 ▸ hx), fun x hx ↦ h3.eq_one x (e2 ▸ hx)⟩) g x le_rfl
   have hw : ∀ d ∈ q.1 ∪ q.2, ∀ x ∈ failedTestBox hk d, invCouplingSq g φ (n + 1) x = (g n ^ 2)⁻¹ := fun d hd x hx ↦ by
     refine invCouplingSq_eq_of_mem_failedTestBox hnest hcut' ((mem_union.1 hd).elim (fun h ↦ ((mem_zetaPairs.1 hq).1 d h).2)
       fun h ↦ t.label.D₂_subset_D₁ hk (t.label.D₃_subset_D₂ hk ((mem_zetaPairs.1 hq).2.1 d h).2)) hx ?_

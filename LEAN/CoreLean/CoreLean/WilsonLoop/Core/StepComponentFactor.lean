@@ -138,11 +138,10 @@ variable {Q : LocalisedBackgroundConstants} {c₀ Cα δ γ₀ C₄ a η A₀ A�
 open Classical in
 /-- **The factor of a component after a step** (Core, `lem:step-component-factor`). -/
 theorem componentMass_formed_le [ConnectedSpace G.carrier] (num : FailedTestNumbers Φ.c Q c₀ Cα δ γ₀ C₄ a η n) (hγ₀ : 0 ≤ γ₀)
-    (hη : Φ.c.historyTests.newDataConstant d.T.ε ≤ η) (hg : ∀ j < n + 1, (Φ.s.g (j + 1) ^ 2)⁻¹ ≤ (Φ.s.g j ^ 2)⁻¹) (hL : 28 ≤ C.L)
+    (hη : Φ.c.historyTests.newDataConstant d.T.ε ≤ η) (hL : 28 ≤ C.L)
     (ht : t.1.IsDensityTerm Φ.c D Φ.Sp) (hrσ : IsHaarDensityRadius Φ.c.historyTests.cubeTest.hG rσ) (hg0 : 0 < Φ.s.g n) (hgε : Φ.s.g n ≤ (Φ.c.ε n).toReal)
     (hε : (Φ.c.ε n).toReal ≤ min Φ.c.r (2 * rσ / Real.pi)) (hA₀ : 0 < A₀) (hA₁ : 0 < A₁) (hB₃ : 0 < Φ.c.minimiser.B₃) (hK₁ : 0 ≤ Φ.K₁)
     (hϑ0 : 0 ≤ Φ.s.ϑ n) (hϑc : (Φ.c.ϑ n).toReal = Φ.s.ϑ n) (hϑ : Φ.s.ϑ n = A₁ / A₀ * (Φ.c.ε n).toReal) (hε2 : (Φ.c.ε n).toReal / 2 ≤ (Φ.c.ε (n + 1)).toReal)
-    (hγ : 0 < WalkFamilies.gammaGap Φ.c.hG d.𝒲.R₀ d.𝒲.𝔫.rM)
     (hgain : 0 ≤ stepGain C Φ.c.historyTests.cubeTest.hG
       (stepFactorConst N A₀ A₁ Φ.c.minimiser.B₃ γ₀ (WalkFamilies.gammaGap Φ.c.hG d.𝒲.R₀ d.𝒲.𝔫.rM) Φ.K₁) (Φ.s.g n) (Φ.c.ε n).toReal (Φ.s.ϑ n) n)
     (P P' : ROperationParams) (b : ℝ) (X : (stepLabel d.T p.region p.R p.newΛ).largeComponents) :
@@ -157,8 +156,8 @@ theorem componentMass_formed_le [ConnectedSpace G.carrier] (num : FailedTestNumb
   haveI := d.isWide
   obtain ⟨φ, Rn, Bn, e, hφ, h𝒜⟩ := d.action_eq
   exact componentMass_stepNewTerm_le (hΛ := d.isRegionStep.newΛ_eq) (A₀ := d.A₀) (hγr := d.γr_nonneg) (hSb := d.innerSet_subset) (m := d.m) (hM := d.M_le)
-    (hf := d.isRegionStep.stateLocal) (t' := d.t') (hF := d.measurable_F) (hS := d.measurableSet_S) num hγ₀ hη hg hφ hL ht (by rw [h𝒜]; rfl)
-    (by rw [h𝒜]; rfl) d.history_old X hrσ d.isRegionStep.g_eq hg0 hgε hε hγ
+    (hf := d.isRegionStep.stateLocal) (t' := d.t') (hF := d.measurable_F) (hS := d.measurableSet_S) num hγ₀ hη hφ hL ht (by rw [h𝒜]; rfl)
+    (by rw [h𝒜]; rfl) d.history_old X hrσ d.isRegionStep.g_eq hg0 hgε hε (WalkFamilies.gammaGap_pos _ _ _)
     (div_nonneg (mul_nonneg hK₁ hϑ0) (mul_pos zero_lt_two hg0).le) hgain (stepGain_le_gauss hg0 hgε _)
     (stepGain_add_le hA₀ hA₁ hB₃ hg0 hgε hϑc hϑ hε2 _) (fun y q hq hw hz ↦ d.failures_le hg0 X y hq hw hz) P P'
 
