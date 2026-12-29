@@ -571,6 +571,12 @@ theorem containsBoundaryHull_iff (Ω : ℓ.newRegions hk) :
     T.ContainsBoundaryHull Ω ↔ ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites :=
   Iff.rfl
 
+/-- The boundary clause of `prop:boundary-change` for a region in the form `Λ_n ⊆ W(Ω_{n+1})` of
+the Core at the orders `n ≥ 1` (`Label.stepOuter`, which is `Label.boundaryHull`). -/
+theorem containsBoundaryHull_iff_stepOuter_subset (Ω : ℓ.newRegions hk) :
+    T.ContainsBoundaryHull Ω ↔ ℓ.stepOuter Ω ⊆ (T.W Ω).sites := by
+  rw [ContainsBoundaryHull, Label.stepOuter_eq_boundaryHull T.hLR]
+
 /-- **The hypotheses of `prop:boundary-change` on the parameters in the setting** (Core,
 `lem:step-term`: "Proposition `prop:boundary-change`, whose hypotheses on the parameters are among
 ours"): at a choice `σ`, those of the setting (`StepIdentityHyp`, `oldTestsParams`) with the

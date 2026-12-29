@@ -1,7 +1,6 @@
 module
 
 public import CoreLean.WilsonLoop.Core.GridIsometries
-public import CoreLean.WilsonLoop.Core.StepComponentForm
 public import CoreLean.WilsonLoop.Core.StepDensitySplit
 public import CoreLean.WilsonLoop.Core.StepTermIdentity
 public import CoreLean.WilsonLoop.Core.TrivialStepWeight

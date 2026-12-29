@@ -123,12 +123,13 @@ theorem IsDensityTerm.ae_fibreTermExp_eq {S : DensitySpaces N C} (ht : t.IsDensi
     (fun h2 => not_not.1 fun h3 => h1 ⟨hy, hA, ha, h2, h3⟩) hl
 
 /-- **The densities of the old components are a constant factor of the integrand of the new term.** -/
-theorem stepTermIntegrand_eq_totalWeight_smul (hT : T.HasReferenceFamilies) (t' : ℝ≥0∞) {y : t.stepTermField c f T Ω R Λ}
-    (hy : y ∈ t.stepTermSupport c f T hT Ω R Λ) :
-    t.stepTermIntegrand c D f T hT Ω R t' Λ y = (f.totalWeight (stepTermFibre y) (stepTermOutField y) : ℝ) •
+theorem IsDensityTerm.stepTermIntegrand_eq_totalWeight_smul {S : DensitySpaces N C} (ht : t.IsDensityTerm c D S) (hT : T.HasReferenceFamilies) (t' : ℝ≥0∞)
+    {y : t.stepTermField c f T Ω R Λ} (hy : y ∈ t.stepTermSupport c f T hT Ω R Λ) :
+    t.stepTermIntegrand c f T hT Ω R t' Λ y = (f.totalWeight (stepTermFibre y) (stepTermOutField y) : ℝ) •
       (T.componentFibre hT f (stepTermFibre y)).stepTermIntegrand Ω R t' Λ (f.fibreTermExp c D (stepTermFibre y)) (stepTermW y) (stepTermVout y)
         (stepTermAout y) :=
-  StepIdentitySetting.stepTermIntegrand_eq_smul R t' Λ (stepTermW y) (stepTermVout y) (fun A => by
+  (congrArg (fun Φ ↦ (T.componentFibre hT f (stepTermFibre y)).stepTermIntegrand Ω R t' Λ (Φ (stepTermFibre y)) (stepTermW y) (stepTermVout y)
+    (stepTermAout y)) (ht.fibreReducedIntegrand_eq f)).trans <| StepIdentitySetting.stepTermIntegrand_eq_smul R t' Λ (stepTermW y) (stepTermVout y) (fun A => by
     have h1 := totalWeight_stepField T hT (stepTermFibre y) Ω (stepTermVout y) hy.1 A
     rw [← NNReal.smul_def]
     exact congrArg (· • _) h1) (stepTermAout y)
@@ -142,7 +143,7 @@ def stepTermConstant (hT : T.HasReferenceFamilies) (y : t.stepTermField c f T Ω
 theorem stepTermIntegrand_eq_zero_of_regionTest_eq_zero (hT : T.HasReferenceFamilies) (t' : ℝ≥0∞)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) {y : t.stepTermField c f T Ω R Λ}
     (hχ : c.historyTests.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (t.stepTermToBlock c f T Ω R Λ y) = 0) :
-    t.stepTermIntegrand c D f T hT Ω R t' Λ y = 0 := by
+    t.stepTermIntegrand c f T hT Ω R t' Λ y = 0 := by
   by_cases hy : y ∈ t.stepTermSupport c f T hT Ω R Λ
   swap
   · exact stepTermIntegrand_eq_zero_of_notMem hy
@@ -151,7 +152,7 @@ theorem stepTermIntegrand_eq_zero_of_regionTest_eq_zero (hT : T.HasReferenceFami
       (stepTermW y) ((T.componentFibre hT f (stepTermFibre y)).outField Ω (stepTermVout y)) = 0 := by
     unfold stepOuterWeight
     exact mul_eq_zero_of_left (mul_eq_zero_of_left hχ _) _
-  have h2 := StepIdentitySetting.stepTermIntegrand_eq_indicator (R := R) (t' := t') (Λ := Λ) hw hϑ (f.fibreExpExponent c D (stepTermFibre y))
+  have h2 := StepIdentitySetting.stepTermIntegrand_eq_indicator (R := R) (t' := t') (Λ := Λ) hw hϑ (f.fibreReducedIntegrand c (stepTermFibre y))
   refine (congrFun h2 (stepTermAout y)).trans (Set.indicator_apply_eq_zero.2 fun _ => ?_)
   exact smul_eq_zero_of_left h1 _
 
@@ -163,7 +164,7 @@ theorem IsDensityTerm.stepTermIntegrand_eq_mul {S : DensitySpaces N C} (ht : t.I
     (hg : T.g ^ 2 = D.coupling n ^ 2) {y : t.stepTermField c f T Ω R Λ} (hy : y ∈ t.stepTermSupport c f T hT Ω R Λ)
     (hH : ∀ᵐ Ain, (y, Ain) ∉ badInner f hT Ω R Λ) (hΓ : ((fieldStep hT y).innerGaussForm Λ).PosDef)
     (ha : f.totalWeight (stepTermFibre y) (stepTermOutField y) ≠ 0) :
-    t.stepTermIntegrand c D f T hT Ω R t' Λ y =
+    t.stepTermIntegrand c f T hT Ω R t' Λ y =
       ((f.totalWeight (stepTermFibre y) (stepTermOutField y) : ℝ) * (stepTermConstant hT y *
         c.historyTests.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (t.stepTermToBlock c f T Ω R Λ y))) •
           (fieldStep hT y).regionOuterFactor Λ (c.historyTests.ϑ n) t' (t.label.regionInnerCubes Ω \ R) R (c.historyTests.stepRadius O n) (stepTermAout y) •
@@ -174,10 +175,11 @@ theorem IsDensityTerm.stepTermIntegrand_eq_mul {S : DensitySpaces N C} (ht : t.I
               Complex.exp (-((fieldStep hT y).outerForm Λ ((fieldStep hT y).outerField Λ (stepTermAout y)) : ℂ) / 2) *
               (fieldStep hT y).innerIntegral Λ (c.historyTests.ϑ n) ((fieldStep hT y).innerExponent t c D (f.fibrePoint (stepTermFibre y) 1))
                 ((fieldStep hT y).outerField Λ (stepTermAout y))) := by
-  have h1 := StepIdentitySetting.stepTermIntegrand_eq_of_ae_inner (T := T.componentFibre hT f (stepTermFibre y)) hBc hN hΛn hR t' Λ hy.1 hϑ (fun _ => hΓ)
+  have h1 := StepIdentitySetting.stepTermIntegrand_eq_of_ae_inner (T := T.componentFibre hT f (stepTermFibre y)) hBc hN
+    ((containsBoundaryHull_iff_stepOuter_subset _ Ω).2 hΛn) hR t' Λ hy.1 hϑ (fun _ => hΓ)
     (t := t) (c := c) (D := D) (f.fibrePoint (stepTermFibre y) 1) hg (ht.ae_fibreTermExp_eq hax hw1 hf hT hy ha hH)
   rw [Set.indicator_of_mem hy.2.2, smul_smul] at h1
-  rw [stepTermIntegrand_eq_totalWeight_smul hT t' hy]
+  rw [ht.stepTermIntegrand_eq_totalWeight_smul hT t' hy]
   have e : ∀ (a χ E z : ℝ) (Z : ℂ), a • (χ * E * z) • Z = (a * (E * z * χ)) • Z := fun a χ E z Z => by
     rw [smul_smul]
     exact congrArg (fun q : ℝ => q • Z) (by ring)
@@ -232,7 +234,7 @@ theorem exists_stepTermIntegrand_eq_weight_smul :
         (T.componentFibre hT f (stepTermFibre y)).zetaTestWeight (.ofCascade Ω R Λ) (stepTermW y) (stepTermVout y) (stepInnerFluct hT y 0) ≠ 0 →
           (fieldStep hT y).innerIntegral Λ (c.historyTests.ϑ n) ((fieldStep hT y).innerExponent t c D (f.fibrePoint (stepTermFibre y) 1))
             ((fieldStep hT y).outerField Λ (stepTermAout y)) = Complex.exp 𝒥),
-      t.stepTermIntegrand c D f T hT Ω R t' Λ y =
+      t.stepTermIntegrand c f T hT Ω R t' Λ y =
         (stepTermConstant hT y * (c.historyTests.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (t.stepTermToBlock c f T Ω R Λ y) *
           (((stepLocalWeights A₀ hγr hSb m hN.M_le hΛ hf t').toStepWeights hΛ).total hΛ y : ℝ≥0))) •
             Complex.exp (stepTermExponentAt A₀ hγr hSb m D hT 𝒥 y) := by
@@ -254,11 +256,11 @@ theorem exists_stepTermIntegrand_eq_weight_smul :
   rw [Set.indicator_of_mem hw, Set.indicator_of_mem hA] at h3
   by_cases ha : f.totalWeight (stepTermFibre y) (stepTermOutField y) = 0
   · rw [ha, NNReal.coe_zero, zero_mul, zero_mul] at h3
-    rw [h3, mul_zero, mul_zero, zero_smul, stepTermIntegrand_eq_totalWeight_smul hT t' hy, ha, NNReal.coe_zero, zero_smul]
+    rw [h3, mul_zero, mul_zero, zero_smul, ht.stepTermIntegrand_eq_totalWeight_smul hT t' hy, ha, NNReal.coe_zero, zero_smul]
   by_cases ho : (fieldStep hT y).outerTests Λ (c.historyTests.ϑ n) t' (t.label.regionInnerCubes Ω \ R) R (c.historyTests.stepRadius O n) (stepTermAout y) = 0
   · -- the outer tests are a factor of both sides
-    have k1 : t.stepTermIntegrand c D f T hT Ω R t' Λ y = 0 := by
-      rw [stepTermIntegrand_eq_totalWeight_smul hT t' hy]
+    have k1 : t.stepTermIntegrand c f T hT Ω R t' Λ y = 0 := by
+      rw [ht.stepTermIntegrand_eq_totalWeight_smul hT t' hy]
       refine smul_eq_zero_of_right _ ((congrFun (StepIdentitySetting.stepTermIntegrand_eq_indicator (T := T.componentFibre hT f (stepTermFibre y)) (R := R) (t' := t') (Λ := Λ) hw hϑ
         (f.fibreTermExp c D (stepTermFibre y))) (stepTermAout y)).trans (Set.indicator_apply_eq_zero.2 fun _ => ?_))
       refine smul_eq_zero_of_right _ ?_
@@ -269,9 +271,9 @@ theorem exists_stepTermIntegrand_eq_weight_smul :
     rw [k1, h3, mul_zero, mul_zero, zero_smul]
   by_cases hz : (T.componentFibre hT f (stepTermFibre y)).zetaTestWeight (.ofCascade Ω R Λ) (stepTermW y) (stepTermVout y) (stepInnerFluct hT y 0) = 0
   · -- so is the factor of the tests of the old label
-    have k1 : t.stepTermIntegrand c D f T hT Ω R t' Λ y = 0 := by
+    have k1 : t.stepTermIntegrand c f T hT Ω R t' Λ y = 0 := by
       have hσ : (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).R = R := Label.StepChoice.ofCascade_R_of_subset hR
-      rw [stepTermIntegrand_eq_totalWeight_smul hT t' hy, StepIdentitySetting.stepTermIntegrand_of_mem hw hA]
+      rw [ht.stepTermIntegrand_eq_totalWeight_smul hT t' hy, StepIdentitySetting.stepTermIntegrand_of_mem hw hA]
       refine smul_eq_zero_of_right _ (smul_eq_zero_of_right _ (integral_eq_zero_of_ae (.of_forall fun Ain => smul_eq_zero_of_right _ (Set.indicator_apply_eq_zero.2 fun _ => ?_))))
       have hz1 := ((T.componentFibre hT f (stepTermFibre y)).zetaTestWeight_innerOuterFluct (σ := .ofCascade Ω R Λ) hw
         (((hσ.symm ▸ hΛR : Λ ⊆ C.cascadeStart hk Ω (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).R).trans CubeSystem.cascadeStart_subset_shrink_two).trans (shrink_anti_left (by omega) _))

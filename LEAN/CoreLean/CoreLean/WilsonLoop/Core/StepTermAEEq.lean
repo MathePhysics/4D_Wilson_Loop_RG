@@ -190,11 +190,15 @@ theorem integrand_newStepTerm_withIntegrand_ae_eq (h : t.StepFactorHyp c T)
     refine Eq.trans ?_ (StepIdentitySetting.stepTermIntegrand_sub
       (T := T.componentFibre hT f (stepTermFibre y)) h.ϑ_le
       ((f.withIntegrand hF).measurable_fibreReducedIntegrand_right c
-        (stepTermFibre y)).stronglyMeasurable ⟨M', fun _ ↦ hM' _⟩
+        (stepTermFibre y)).stronglyMeasurable
+      ((f.withIntegrand hF).exists_norm_fibreReducedIntegrand_le ⟨M', hM'⟩ _)
       (f.measurable_fibreReducedIntegrand_right c (stepTermFibre y)).stronglyMeasurable
-      ⟨M, fun _ ↦ hM _⟩)
+      (f.exists_norm_fibreReducedIntegrand_le ⟨M, hM⟩ _))
     exact congrArg (fun Φ ↦ (T.componentFibre hT f (stepTermFibre y)).stepTermIntegrand Ω R t' Λ Φ
-      (stepTermW y) (stepTermVout y) (stepTermAout y)) (funext fun _ ↦ hred _)
+      (stepTermW y) (stepTermVout y) (stepTermAout y)) (funext fun _ ↦ by
+        simp only [DensityTerm.ComponentForm.fibreReducedIntegrand]
+        rw [hred, smul_sub]
+        rfl)
   -- it vanishes almost everywhere
   have hzero : ∫⁻ y, ‖u.stepTermIntegrand c fu T hT Ω R t' Λ y‖ₑ
       ∂(t.stepTermMeasure c f T Ω R Λ) = 0 := by

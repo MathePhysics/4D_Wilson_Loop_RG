@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoundaryBondDerivative
 public import CoreLean.WilsonLoop.Core.BoundaryBondDiffeo
 public import CoreLean.WilsonLoop.Core.FluctuationDomain
 

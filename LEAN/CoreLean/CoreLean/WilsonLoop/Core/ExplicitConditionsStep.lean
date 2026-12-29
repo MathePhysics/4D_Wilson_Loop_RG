@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ConstructionPairRestrict
+public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DeepMembershipPairs
 public import CoreLean.WilsonLoop.Core.ExplicitConditionsBridge
 

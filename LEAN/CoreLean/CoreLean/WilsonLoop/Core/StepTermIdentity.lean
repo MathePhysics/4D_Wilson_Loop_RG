@@ -114,7 +114,6 @@ theorem integral_stepTermIntegrand_ae_eq (hΦb : ∃ M, ∀ x, ‖t.reducedInteg
         (F (t.stepTermToBlock c f T Ω R Λ (φ, q)) : ℂ)
         ∂(Measure.pi fun _ ↦ haar G).prod ((Measure.pi fun _ ↦ haar G).prod volume)) =ᵐ[
       f.componentMeasure] t.regionChangeFibre c f T hT Ω R t' Λ F := by
-  obtain ⟨M, hM⟩ := hΦb
   filter_upwards [hFint.prod_right_ae] with φ hφ
   rw [integral_prod _ hφ]
   refine integral_congr_ae ?_
@@ -127,7 +126,7 @@ theorem integral_stepTermIntegrand_ae_eq (hΦb : ∃ M, ∀ x, ‖t.reducedInteg
     refine (integral_congr_ae (Filter.Eventually.of_forall fun Aout ↦ ?_)).trans
       ((T.componentFibre hT f φ).outerFactor_smul_regionChangeTerm_eq_integral hB hN hΛn hR t'
         Λ hw hϑ (f.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable
-        ⟨M, fun _ ↦ hM _⟩ F).symm
+        (f.exists_norm_fibreReducedIntegrand_le hΦb φ) F).symm
     exact (smul_eq_mul _ _).trans ((mul_comm _ _).trans (Complex.real_smul ..).symm)
   · rw [Set.indicator_of_notMem hw]
     exact integral_eq_zero_of_ae (Filter.Eventually.of_forall fun Aout ↦
