@@ -3,8 +3,6 @@ module
 public import Mathlib.RingTheory.Idempotents
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.DirectSum.LinearMap
 
-@[expose] public section
-
 /-!
 # Complete orthogonal idempotents: sums over fibres, and the decomposition of a module
 
@@ -17,14 +15,18 @@ Facts about complete families of orthogonal idempotents (`CompleteOrthogonalIdem
   endomorphism which commutes with every `e i` maps each range into itself, and its determinant is
   the product of the determinants of its restrictions
   (`CompleteOrthogonalIdempotents.det_eq_prod_det_restrict`).  The range of the sum of the `e i`
-  over a finite set is the supremum of their ranges (`OrthogonalIdempotents.range_sum`).
+  over a finite set is the supremum of their ranges (`OrthogonalIdempotents.range_sum`), and the
+  determinant of the restriction to the range of the sum over a fibre is the product of the
+  determinants of the restrictions to the ranges of its members
+  (`CompleteOrthogonalIdempotents.det_restrict_sum_fiberwise`).
 
 ## Main statements
 
 * `OrthogonalIdempotents.sum_fiberwise`, `CompleteOrthogonalIdempotents.sum_fiberwise`.
 * `OrthogonalIdempotents.range_sum`, `CompleteOrthogonalIdempotents.isInternal_range`.
 * `Commute.mapsTo_range`, `LinearMap.det_restrict_eq_one_of_eq_zero`,
-  `CompleteOrthogonalIdempotents.det_eq_prod_det_restrict`.
+  `CompleteOrthogonalIdempotents.det_eq_prod_det_restrict`,
+  `CompleteOrthogonalIdempotents.det_restrict_sum_fiberwise`.
 
 ## Implementation notes
 
@@ -34,6 +36,8 @@ They carry the decomposition of the fields on a torus into Bloch cosets (Supplem
 `S-sec:symbols`, "Cosets"; `ForMathlib/RepresentationTheory/Isotypic.lean`,
 `ForMathlib/RepresentationTheory/Bloch.lean`).
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -140,6 +144,83 @@ theorem det_eq_prod_det_restrict [Fintype I] (he : CompleteOrthogonalIdempotents
   exact LinearMap.det_eq_prod_det_restrict he.isInternal_range _
 
 end CommRing
+
+section Field
+
+variable {R M I J : Type*} [Field R] [AddCommGroup M] [Module R M] [FiniteDimensional R M]
+  {e : I → Module.End R M}
+
+omit [FiniteDimensional R M] in
+/-- On the range of an endomorphism `p` which commutes with `f`, the endomorphism `E f + (1 - E)`
+is `f` when `E p = p`. -/
+private theorem restrict_mul_add_one_sub_of_mul_eq {f p E : Module.End R M} (hfp : Commute f p)
+    (h : Set.MapsTo ⇑(E * f + (1 - E)) (LinearMap.range p) (LinearMap.range p)) (hEp : E * p = p) :
+    (E * f + (1 - E)).restrict h = f.restrict hfp.mapsTo_range := by
+  ext ⟨_, w, rfl⟩
+  change E (f (p w)) + (p w - E (p w)) = f (p w)
+  rw [show f (p w) = p (f w) from LinearMap.congr_fun hfp.eq w,
+    show E (p (f w)) = p (f w) from LinearMap.congr_fun hEp _,
+    show E (p w) = p w from LinearMap.congr_fun hEp _, sub_self, add_zero]
+
+omit [FiniteDimensional R M] in
+/-- On the range of an endomorphism `p` which commutes with `f`, the endomorphism `E f + (1 - E)`
+is the identity when `E p = 0`. -/
+private theorem restrict_mul_add_one_sub_of_mul_eq_zero {f p E : Module.End R M}
+    (hfp : Commute f p)
+    (h : Set.MapsTo ⇑(E * f + (1 - E)) (LinearMap.range p) (LinearMap.range p)) (hEp : E * p = 0) :
+    (E * f + (1 - E)).restrict h = LinearMap.id := by
+  ext ⟨_, w, rfl⟩
+  change E (f (p w)) + (p w - E (p w)) = p w
+  rw [show f (p w) = p (f w) from LinearMap.congr_fun hfp.eq w,
+    show E (p (f w)) = 0 from LinearMap.congr_fun hEp _,
+    show E (p w) = 0 from LinearMap.congr_fun hEp _, sub_zero, zero_add]
+
+/-- **The determinant on the range of a sum of members of a complete family of orthogonal
+idempotents over a fibre** is the product of the determinants on their ranges, for an endomorphism
+which commutes with every member: for `E = Σ_{π i = j} e i`,
+`det (f|ran E) = Π_{π i = j} det (f|ran e i)`.  Both are the determinant of `E f + (1 - E)`
+(`CompleteOrthogonalIdempotents.det_eq_prod_det_restrict` for the family `e` and for its sums over
+the fibres of `π`).  The field makes the ranges of the `e i` and of their sums over the fibres
+free of finite rank, as `det_eq_prod_det_restrict` needs; over a commutative ring the same argument
+applies wherever these ranges are finite and free. -/
+theorem det_restrict_sum_fiberwise [Fintype I] [Finite J] [DecidableEq J]
+    (he : CompleteOrthogonalIdempotents e) (π : I → J) {f : Module.End R M}
+    (hf : ∀ i, Commute f (e i)) (j : J) :
+    LinearMap.det (f.restrict
+        (Commute.sum_right (univ.filter fun i ↦ π i = j) e f fun i _ ↦ hf i).mapsTo_range) =
+      ∏ i with π i = j, LinearMap.det (f.restrict (hf i).mapsTo_range) := by
+  classical
+  have := Fintype.ofFinite J
+  have hF := he.sum_fiberwise π
+  have hEe (j' : J) (i : I) : (∑ i with π i = j', e i) * e i = if π i = j' then e i else 0 := by
+    simp only [Finset.sum_mul, he.mul_eq]
+    simp [Finset.sum_ite_eq']
+  have hfF (j' : J) : Commute f (∑ i with π i = j', e i) := Commute.sum_right _ e _ fun i _ ↦ hf i
+  obtain ⟨E, hE⟩ : ∃ E, E = ∑ i with π i = j, e i := ⟨_, rfl⟩
+  have hEe' (i : I) : Commute E (e i) := by
+    rw [hE, Commute, SemiconjBy, hEe, Finset.mul_sum]
+    simp only [he.mul_eq]
+    simp [Finset.sum_ite_eq]
+  have hEF (j' : J) : Commute E (∑ i with π i = j', e i) := Commute.sum_right _ e _ fun i _ ↦ hEe' i
+  have hge (i : I) : Commute (E * f + (1 - E)) (e i) :=
+    ((hEe' i).mul_left (hf i)).add_left ((Commute.one_left _).sub_left (hEe' i))
+  have hgF (j' : J) : Commute (E * f + (1 - E)) (∑ i with π i = j', e i) :=
+    ((hEF j').mul_left (hfF j')).add_left ((Commute.one_left _).sub_left (hEF j'))
+  have h1 := hF.det_eq_prod_det_restrict hgF
+  rw [he.det_eq_prod_det_restrict hge] at h1
+  rw [Fintype.prod_eq_single j fun j' hj' ↦ by
+      rw [restrict_mul_add_one_sub_of_mul_eq_zero (hfF j') _ (by rw [hE]; exact hF.ortho hj'.symm),
+        LinearMap.det_id]] at h1
+  rw [restrict_mul_add_one_sub_of_mul_eq (hfF j) _ (by rw [hE]; exact (hF.idem j).eq)] at h1
+  have hEi (i : I) : E * e i = if π i = j then e i else 0 := by rw [hE, hEe]
+  rw [← h1, ← prod_filter_mul_prod_filter_not univ fun i ↦ π i = j,
+    prod_eq_one (s := univ.filter fun i ↦ ¬π i = j) fun i hi ↦ ?_, mul_one]
+  · exact prod_congr rfl fun i hi ↦ by
+      rw [restrict_mul_add_one_sub_of_mul_eq (hf i) _ (by simp [hEi, (mem_filter.1 hi).2])]
+  · rw [restrict_mul_add_one_sub_of_mul_eq_zero (hf i) _ (by simp [hEi, (mem_filter.1 hi).2]),
+      LinearMap.det_id]
+
+end Field
 
 end CompleteOrthogonalIdempotents
 

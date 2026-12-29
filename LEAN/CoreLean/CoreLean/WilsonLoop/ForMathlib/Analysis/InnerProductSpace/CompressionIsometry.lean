@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjComp
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Intertwine
 
-@[expose] public section
-
 /-!
 # Compressions transported by a linear isometry
 
@@ -23,7 +21,16 @@ carries the range of a map `D` to the range of `D'`, it carries `(1 - Π_D) A (1
 * `LinearMap.projCompress_map_apply`: `P_{e K} A' P_{e K} (e x) = e (P_K A P_K x)`.
 * `LinearMap.projCompress_orthogonal_range_map_apply`: the same for `K = (ran D)ᗮ`, when
   `D' ∘ e_F = e ∘ D`.
+* `LinearMap.adjoint_comp_eq_of_comp_eq`: if `D' ∘ e_F = e ∘ D` for linear isometries `e`, `e_F`,
+  then `D'ᵀ ∘ e = e_F ∘ Dᵀ`.
+
+## Implementation notes
+
+A Mathlib candidate, with `ProjCompress.lean`, next to `Submodule.starProjection` in
+`Mathlib/Analysis/InnerProductSpace/Projection/Basic.lean`.
 -/
+
+@[expose] public section
 
 open Function Module Submodule
 
@@ -72,5 +79,24 @@ theorem projCompress_orthogonal_range_map_apply (hA : Semiconj e A A') {F F' : T
     A'.projCompress (range D')ᗮ (e x) = e (A.projCompress (range D)ᗮ x) :=
   projCompress_map_apply e hA
     (by rw [range_eq_map_of_comp_eq eF e.toLinearEquiv hD, map_orthogonal_equiv]) x
+
+/-- **The adjoint is transported by linear isometries**: if `D' ∘ e_F = e ∘ D` for linear isometry
+equivalences `e`, `e_F`, then `D'ᵀ ∘ e = e_F ∘ Dᵀ`, the adjoint of an isometry equivalence being its
+inverse. -/
+theorem adjoint_comp_eq_of_comp_eq {F F' : Type*} [NormedAddCommGroup F] [InnerProductSpace 𝕜 F]
+    [NormedAddCommGroup F'] [InnerProductSpace 𝕜 F'] [FiniteDimensional 𝕜 F]
+    [FiniteDimensional 𝕜 F'] {D : F →ₗ[𝕜] E} {D' : F' →ₗ[𝕜] E'} (eF : F ≃ₗᵢ[𝕜] F')
+    (hD : D' ∘ₗ (eF.toLinearEquiv : F →ₗ[𝕜] F') = (e.toLinearEquiv : E →ₗ[𝕜] E') ∘ₗ D) :
+    D'.adjoint ∘ₗ (e.toLinearEquiv : E →ₗ[𝕜] E') =
+      (eF.toLinearEquiv : F →ₗ[𝕜] F') ∘ₗ D.adjoint := by
+  have hD' : D' = (e.toLinearEquiv : E →ₗ[𝕜] E') ∘ₗ D ∘ₗ (eF.symm.toLinearEquiv : F' →ₗ[𝕜] F) := by
+    rw [← comp_assoc, ← hD]
+    ext x
+    simp
+  rw [hD', adjoint_comp, adjoint_comp]
+  have h1 := e.adjoint_toLinearMap_eq_symm
+  have h2 := eF.symm.adjoint_toLinearMap_eq_symm
+  ext x
+  simp_all
 
 end LinearMap

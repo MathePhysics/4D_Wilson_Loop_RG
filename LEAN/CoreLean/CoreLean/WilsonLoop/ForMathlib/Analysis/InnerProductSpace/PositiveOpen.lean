@@ -3,16 +3,18 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.OpenConditions
-
-@[expose] public section
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 
 /-!
 # Positivity of a form on a subspace is an open condition
 
-On a real inner product space `E`, the operators `T` whose form `⟪x, T x⟫` is positive on the
-nonzero vectors of a finite-dimensional subspace `S` form an open set
-(`ContinuousLinearMap.isOpen_setOf_forall_inner_apply_pos`): the form is positive on the unit
-sphere of `S`, which is compact.
+On a real inner product space `E`, positivity of the form `⟪x, A x⟫` of an operator on the
+nonzero vectors of a finite-dimensional subspace `S` persists along a family of operators whose
+forms are continuous on `S` (`Submodule.eventually_forall_inner_apply_pos`): the forms are
+quadratic forms on `S`, and positive definiteness is an open condition on them
+(`QuadraticMap.PosDef.eventually_nhds`).  In particular the operators `T` whose form is positive on
+the nonzero vectors of `S` form an open set
+(`ContinuousLinearMap.isOpen_setOf_forall_inner_apply_pos`).
 
 The application is to an operator `H` which is positive *transversally* to the range of a map
 `D : F → E`, as the Hessian is transversally to the gauge directions.  For `x`
@@ -26,6 +28,8 @@ open conditions of `OpenConditions.lean`).
 
 ## Main statements
 
+* `Submodule.eventually_forall_inner_apply_pos`: **positivity of the forms on a finite-dimensional
+  subspace is an open condition** along a family of operators whose forms are continuous there.
 * `ContinuousLinearMap.isOpen_setOf_forall_inner_apply_pos`: the operators whose form is
   positive on a finite-dimensional subspace form an open set.
 * `LinearMap.inner_add_comp_adjoint_apply`: `⟪x, (H + D D^*) x⟫ = ⟪x, H x⟫ + ‖D^* x‖²`.
@@ -33,7 +37,13 @@ open conditions of `OpenConditions.lean`).
   on `(ker H₀ ⊓ ker D₀^*)ᗮ` for a positive `H₀`.
 * `LinearMap.eventually_inner_apply_pos_of_tendsto`: **positivity transversally to the range is
   an open condition**.
+
+## Implementation notes
+
+A Mathlib candidate, for `Mathlib/Analysis/InnerProductSpace/Positive.lean`.
 -/
+
+@[expose] public section
 
 open Filter Topology LinearMap
 open scoped RealInnerProductSpace
@@ -41,28 +51,35 @@ open scoped RealInnerProductSpace
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 
+/-- **Positivity of the forms on a finite-dimensional subspace is an open condition**: for a
+family of operators `A t` whose forms `t ↦ ⟪x, A t x⟫` are continuous at `t₀` for every `x ∈ S`,
+if `⟪x, A t₀ x⟫ > 0` for the nonzero `x ∈ S`, the same holds for `t` near `t₀`.  Only the forms on
+`S` enter: the operators need not be continuous in `t`, nor symmetric, nor preserve `S`.  The forms
+are quadratic forms on `S`, positive definite at `t₀`, and positive definiteness is an open
+condition on a family of quadratic forms on a finite-dimensional space
+(`QuadraticMap.PosDef.eventually_nhds`). -/
+theorem Submodule.eventually_forall_inner_apply_pos {X : Type*} [TopologicalSpace X]
+    (S : Submodule ℝ E) [FiniteDimensional ℝ S] {A : X → E →ₗ[ℝ] E} {t₀ : X}
+    (hA : ∀ x ∈ S, ContinuousAt (fun t ↦ ⟪x, A t x⟫) t₀)
+    (h₀ : ∀ x ∈ S, x ≠ 0 → 0 < ⟪x, A t₀ x⟫) :
+    ∀ᶠ t in 𝓝 t₀, ∀ x ∈ S, x ≠ 0 → 0 < ⟪x, A t x⟫ := by
+  -- the forms of the operators on `S`, as quadratic forms on `S`
+  let Q : X → QuadraticForm ℝ S := fun t ↦
+    LinearMap.BilinMap.toQuadraticMap (((innerₗ E).compl₂ (A t)).compl₁₂ S.subtype S.subtype)
+  have hQ : ∀ t (x : S), Q t x = ⟪(x : E), A t x⟫ := fun _ _ ↦ rfl
+  have hc : ∀ x : S, ContinuousAt (fun t ↦ Q t x) t₀ := fun x ↦ hA x x.2
+  have hpos : (Q t₀).PosDef := fun x hx ↦ h₀ x x.2 (by simpa using hx)
+  filter_upwards [QuadraticMap.PosDef.eventually_nhds hc hpos] with t ht x hx hx0
+  simpa only [hQ] using ht ⟨x, hx⟩ (by simpa using hx0)
+
 /-- **The operators whose form is positive on a finite-dimensional subspace form an open set**:
-if `⟪x, T₀ x⟫ > 0` for the nonzero `x ∈ S`, the same holds for `T` near `T₀`, since the form is
-continuous in `(T, x)` and positive on the unit sphere of `S`, which is compact. -/
+if `⟪x, T₀ x⟫ > 0` for the nonzero `x ∈ S`, the same holds for `T` near `T₀`, the form being
+continuous in `T` (`Submodule.eventually_forall_inner_apply_pos`). -/
 theorem ContinuousLinearMap.isOpen_setOf_forall_inner_apply_pos (S : Submodule ℝ E)
-    [FiniteDimensional ℝ S] : IsOpen {T : E →L[ℝ] E | ∀ x ∈ S, x ≠ 0 → 0 < ⟪x, T x⟫} := by
-  rw [isOpen_iff_mem_nhds]
-  intro T₀ hT₀
-  have hcont : Continuous fun p : (E →L[ℝ] E) × S ↦ ⟪(p.2 : E), p.1 p.2⟫ :=
-    (continuous_subtype_val.comp continuous_snd).inner
-      (continuous_fst.clm_apply (continuous_subtype_val.comp continuous_snd))
-  have hev : ∀ᶠ T in 𝓝 T₀, ∀ y ∈ Metric.sphere (0 : S) 1, 0 < ⟪(y : E), T y⟫ :=
-    (isCompact_sphere (0 : S) 1).eventually_forall_of_forall_eventually fun y hy ↦
-      hcont.continuousAt.eventually (lt_mem_nhds (show 0 < ⟪(y : E), T₀ y⟫ from
-        hT₀ y y.2 (by simpa using ne_zero_of_mem_unit_sphere ⟨y, hy⟩)))
-  filter_upwards [hev] with T hT x hx hx0
-  have hn : 0 < ‖x‖ := norm_pos_iff.2 hx0
-  have h := hT (‖x‖⁻¹ • ⟨x, hx⟩) (by
-    rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm]
-    exact inv_mul_cancel₀ hn.ne')
-  rw [Submodule.coe_smul, map_smul, inner_smul_left, inner_smul_right] at h
-  simp only [conj_trivial] at h
-  exact pos_of_mul_pos_right (pos_of_mul_pos_right h (inv_pos.2 hn).le) (inv_pos.2 hn).le
+    [FiniteDimensional ℝ S] : IsOpen {T : E →L[ℝ] E | ∀ x ∈ S, x ≠ 0 → 0 < ⟪x, T x⟫} :=
+  isOpen_iff_mem_nhds.2 fun _ hT₀ ↦ S.eventually_forall_inner_apply_pos
+    (A := fun T : E →L[ℝ] E ↦ (T : E →ₗ[ℝ] E))
+    (fun _ _ ↦ (continuous_const.inner (continuous_id.clm_apply continuous_const)).continuousAt) hT₀
 
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
 
