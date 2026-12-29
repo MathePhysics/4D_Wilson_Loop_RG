@@ -1,6 +1,12 @@
 module
 
-public import CoreLean.CubeRepCharts
+public import CoreLean.WilsonLoop.Core.NearbyClause
+public import CoreLean.RetainedCriticalTorusConclusion
+public import CoreLean.RetainedCriticalSupportedUniform
+public import CoreLean.RetainedMinimalOrbitCover
+public import CoreLean.RetainedNearbyCritical
+public import CoreLean.RetainedNearbyCriticalDataChart
+public import CoreLean.RetainedNearbyCriticalCommonGrid
 public import CoreLean.RAF34
 public import CoreLean.SeqDomExponents
 public import CoreLean.WilsonLoop.Core.StepDataBridge
@@ -22,7 +28,7 @@ remark after `def:step-setting`).
 The chart is upstream's: a `RetainedCriticalSolutionData` `d`, with the facts of `thm:critical` at
 `d` (`RetainedUnit.ChartFacts`: the conclusions of the theorem, the operators of the functional,
 the symmetry of `Δ^{(2)}`, the criticality of the base) and the conclusion of
-`lem:nearby-critical` for all nearby data (`NearbyClause`).
+`lem:nearby-critical` for all nearby data (`RetainedUnit.NearbyClause`).
 
 ## Main definitions
 
@@ -61,16 +67,15 @@ the symmetry of `Δ^{(2)}`, the criticality of the base) and the conclusion of
   of the action in the fluctuation, `DomainSeq.exists_action_expMul_moveField_expansion`) choose
   their radii after it, with the positive numbers which `CriticalChartNumbers` records.
 * **The block size.**  The chart lives on the old sequence regarded with the block size `L^m`, `m`
-  the exponent of upstream's common charts (`retained_nearby_common_charts_at_least_F`), not the
+  the exponent of upstream's charts (`retained_critical_supported_uniform_with_chart_facts`), not the
   exponent `m₁` of `thm:minimiser` with which the Core regards the old sequence.  This suffices:
   the chart is a statement about the critical configurations near `U`, which do not depend on the
   block size, and the uniqueness in `thm:critical`(ii) identifies the two charts on the real data.
   The bound `M_c = max(L^{m+3}, ⌈ρ⌉)` gives `m ≤ m_M` (recorded in the conclusion), the separations
   of the reblocked sequence, and `10 L^m < L^{m_𝕋}` (`SeqDom.ten_mul_pow_lt_pow_mT`).
 * **`CriticalBall`.**  `exists_criticalBall` (`Core/CriticalBall.lean`) builds its chart from the
-  starting chart of upstream, which records `d.B = B_H` for the analyticity on a ball of complex
-  rows.  Upstream's common charts `RetainedNearbyCriticalPairFAt` do not record it, so that
-  `CriticalBall` is not derived from `IsUniform` here.
+  starting chart of upstream and is not derived from `IsUniform` here; the equality `d.B = B_H`,
+  which it needs, is recorded in the facts of the chart (`ChartFacts.lift`).
 
 ## References
 
@@ -145,30 +150,6 @@ theorem le_of_nearbyRegularConst_lt {α Cpf B₅ CJ c : ℝ} (hα : 0 ≤ α) (h
       le_mul_of_one_le_left (mul_nonneg (zero_le_one.trans hCpf) hα) h₁
     _ ≤ c := h.le
 
-/-- **The conclusion of `lem:nearby-critical` for all nearby data, at the chart `d`** (Core,
-`lem:nearby-critical`): for every field `V` near the layer data of `U` whose constraint field is
-defined and small, the constraint field is that of the mean rule, has values in `𝔤`, and the
-critical configuration of `d` at it has the properties of the lemma.  This is the clause of
-upstream's former `RetainedUnit.NearbyClause`, at the Dirichlet domain `𝕋`. -/
-def NearbyClause (hG : G.LieInput) (S : SeqDom) {U : Config N (SequenceAverages.N0 S)}
-    {α₀ a₄ B_H C₆ : ℝ} (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆)
-    (α Cpf a₅ B₅ c₄ cb CJ : ℝ) : Prop :=
-  ∀ V : LBond S → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ c, V c ∈ G.carrier) →
-    RetainedNearbyConstraintDefined S V (layerData S U) →
-    nearbyCriticalLayerNorm S (principalConstraintField S V (layerData S U)) ≤ a₅ →
-    (S.L : ℝ) * B₅ * (Cpf * α + nearbyCriticalLayerNorm S
-      (principalConstraintField S V (layerData S U))) < c₄ →
-    (1 + 10 * B₅) * (Cpf * α + nearbyCriticalLayerNorm S
-      (principalConstraintField S V (layerData S U))) ≤ cb →
-    512 * (B₅ + Real.sqrt N * Cpf) *
-      (Cpf * α + nearbyCriticalLayerNorm S (principalConstraintField S V (layerData S U))) ≤ 1 →
-    principalConstraintField S V (layerData S U) = constraintField S .mean V (layerData S U) ∧
-    (∀ c, principalConstraintField S V (layerData S U) c ∈ G.lie) ∧
-    RetainedNearbyCriticalConclusion hG S U V
-      (Cpf * α + nearbyCriticalLayerNorm S (principalConstraintField S V (layerData S U))) B₅ CJ
-      (fun b => retainedCriticalSolution d (fun c => b c.val))
-      (fun b => retainedCriticalSolutionOne d (fun c => b c.val))
-
 namespace CriticalChartNumbers
 
 variable (K : CriticalChartNumbers)
@@ -176,7 +157,7 @@ variable (K : CriticalChartNumbers)
 /-- **The chart at `U`** (Core, `thm:critical`, `lem:nearby-critical`): a chart `d` of
 `thm:critical` of the sequence `T` at `(U, J(U))` with the constant `C_pf α` of the base, with the
 facts of `thm:critical` at `d` (`RetainedUnit.ChartFacts`) and the conclusion of
-`lem:nearby-critical` for all nearby data (`NearbyClause`). -/
+`lem:nearby-critical` for all nearby data (`RetainedUnit.NearbyClause`). -/
 def ChartAt (hG : G.LieInput) (T : SeqDom) (U : Config N (SequenceAverages.N0 T)) (α : ℝ) :
     Prop :=
   ∃ d : RetainedCriticalSolutionData (S := T) hG U (K.Cpf * α) K.a₄ K.B_H K.C₆,
@@ -196,14 +177,104 @@ def IsUniform (hG : G.LieInput) (L : ℕ) : Prop :=
 connected group, every `L` and every lower bound `w₀` on the block exponent there are numbers,
 depending on `L`, `G` and `w₀` only, with `IsUniform` and `w₀ ≤ m`.
 
-The proof was temporarily removed in the upstream merge of 28 Dec 2026: upstream's facts of a chart
-(`RetainedUnit.ChartFacts`) are now those of the supported charts, which its common charts
-(`retained_nearby_common_charts_at_least_F`) do not give.  To be derived from upstream's
-`RetainedVariational.retained_critical_supported_uniform_with_chart_facts` (as in
-`RetainedUnit.action_fluctuation`, `prop:action-fluctuation`). -/
+The proof: the charts of `thm:critical` on the Dirichlet domains, at the domain `𝕋`, with their facts
+(`retained_critical_supported_uniform_with_chart_facts`); the conclusion on the torus at the same
+chart (`retained_critical_conclusion_of_supported`); and `lem:nearby-critical` for a chart with this
+conclusion (`retained_nearby_critical_of_critical_solution_data`). -/
 theorem exists_isUniform [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L w₀ : ℕ) : ∃ K : CriticalChartNumbers, w₀ ≤ K.m ∧ K.IsUniform hG L := by
-  sorry
+  by_cases hT : ∃ T : SeqDom, T.L = L
+  swap
+  · refine ⟨
+      { m := w₀, ρ := 0, a := 1, Cpf := 1, a₄ := 1, B_H := 1, C₆ := 1, a₅ := 1, B₅ := 0,
+        c₄ := 1, cb := 1, CJ := 0, a_pos := one_pos, one_le_Cpf := le_rfl, a₄_pos := one_pos,
+        B_H_pos := one_pos, one_le_C₆ := le_rfl, a₅_pos := one_pos, B₅_nonneg := le_rfl,
+        c₄_pos := one_pos, cb_pos := one_pos, CJ_nonneg := le_rfl },
+      le_rfl, fun T hTL ↦ (hT ⟨T, hTL⟩).elim⟩
+  obtain ⟨T, rfl⟩ := hT
+  have hGc := G.isClosed_mats
+  have hconn := G.isConnected_carrier
+  obtain ⟨-, m, R₁, ρ, -, -, -, -, -, -, -, -, hw, hm2, -, -, -, -, -, -, -, -, -, -, -, -,
+    ⟨ρ', c, Cpf, a₄, B_H, C₆, a₅, B₅, hc, hCpf, ha₄, hBH, hC₆, ha₅, hB₅, hChart⟩, -⟩ :=
+    retained_critical_supported_uniform_with_chart_facts T hG hGc hconn w₀
+  obtain ⟨cMove, cb, CJ, hcMove, hcb, hCJ, hAssemble⟩ :=
+    retained_nearby_critical_of_critical_solution_data G hGc hG hconn T.L T.three_le_L
+  have hh : 1 ≤ hS T := by unfold hS; have := T.three_le_L; omega
+  obtain ⟨cRef, rData, hcRef, hrData, hData⟩ := retained_nearby_critical_data_chart hG hGc (hS T) hh
+  have ha₅' : 0 < min a₅ rData := lt_min ha₅ hrData
+  have hc₄ : 0 < min cMove cRef := lt_min hcMove hcRef
+  -- the bound `a` on the constant of the base
+  have small : ∀ᶠ a : ℝ in 𝓝[>] 0,
+      (((T.L ^ m : ℕ) : ℝ) + 1) * Cpf * a < min a₅ rData ∧
+      (T.L : ℝ) ^ 2 * a < min cMove cRef ∧ a < c := by
+    apply Eventually.filter_mono nhdsWithin_le_nhds
+    simp only [eventually_and]
+    repeat' apply And.intro
+    all_goals
+      apply ContinuousAt.eventually_lt (by fun_prop) continuousAt_const
+      simp [ha₅', hc₄, hc]
+  obtain ⟨a, ha, h5, h4, hac⟩ := (eventually_mem_nhdsWithin.and small).exists
+  refine ⟨
+    { m, ρ := max ρ' (4 * T.L), a, Cpf, a₄, B_H, C₆, a₅ := min a₅ rData, B₅, c₄ := min cMove cRef,
+      cb, CJ, a_pos := ha, one_le_Cpf := hCpf, a₄_pos := ha₄, B_H_pos := hBH, one_le_C₆ := hC₆,
+      a₅_pos := ha₅', B₅_nonneg := hB₅, c₄_pos := hc₄, cb_pos := hcb, CJ_nonneg := hCJ },
+    hw, ?_⟩
+  intro T' hTL hm hρ h21 hT10 U α hα0 hαa hU hC
+  dsimp only at hm hρ hαa ⊢
+  have hTL' : (T'.L : ℝ) = T.L := by exact_mod_cast hTL
+  have hle : ∀ {c : ℝ}, 0 ≤ c → c * α ≤ c * a := fun hc ↦ mul_le_mul_of_nonneg_left hαa hc
+  have h5' : (((T'.L ^ m : ℕ) : ℝ) + 1) * Cpf * α ≤ min a₅ rData := by
+    rw [hTL]; exact (hle (by positivity)).trans h5.le
+  have h4' : (T'.L : ℝ) ^ 2 * α ≤ min cMove cRef := by
+    rw [hTL']; exact (hle (by positivity)).trans h4.le
+  have hRM4 : 4 * T'.L ≤ T'.R * T'.L ^ T'.mM := by
+    have h : 4 * (T.L : ℝ) ≤ _ := (le_max_right _ _).trans hρ
+    rw [← hTL'] at h
+    exact_mod_cast h
+  have hRM2 : 2 * T'.L ≤ T'.R * T'.L ^ T'.mM := by omega
+  have h16 : (16 : ℝ) ≤ ellT T'.L T'.mT := by
+    have h1 : 1 ≤ T'.L ^ T'.mM := Nat.one_le_pow _ _ T'.Lpos
+    have h2 : (8 : ℝ) ≤ (T'.L : ℝ) ^ T'.mT := by exact_mod_cast (by omega : 8 ≤ T'.L ^ T'.mT)
+    unfold ellT
+    linarith only [h2]
+  -- the chart on the domain `𝕋`
+  have hsM : 0 < sM T' 0 := mul_pos (by exact_mod_cast pow_pos T'.Lpos T'.mM) (Lattices.sp_pos T'.Lpos 0)
+  have h := hChart T' hTL hm ((le_max_left _ _).trans hρ) h16 (hm ▸ hT10) Set.univ (.inl rfl)
+    (fun _ _ _ _ ↦ Set.mem_univ _)
+    ⟨_, subset_rfl, (Set.eq_univ_iff_forall.2 fun x ↦
+      let ⟨z, hz, hxz⟩ := cells_cover hsM x
+      Set.mem_iUnion₂.2 ⟨z, hz, hxz⟩).symm⟩
+    Set.univ (fun _ _ _ _ _ _ _ _ ↦ Set.mem_univ _) U α hα0 (hαa.trans hac.le)
+    (fun i x _ ↦ hU.1 i x) (retained_base_bounds_of_regular hG T' U hα0 hU)
+  dsimp only at h
+  rw [retainedBase_univ_extension] at h
+  obtain ⟨⟨d, hf⟩, -⟩ := h (by
+    refine le_trans (le_of_eq ?_) (h5'.trans (min_le_left _ _))
+    rw [hTL]; push_cast; ring)
+  have ha₅le : min a₅ rData ≤ a₅ := min_le_left _ _
+  have hconf : RetainedPlaquetteCriticalSupportedConclusion hG Set.univ U d.D d.F₀ d.F₁ (Cpf * α)
+      (min a₅ rData) B₅ :=
+    ⟨fun b hb h5 ↦ hf.conf.1 b hb (h5.trans ha₅le),
+      fun A h1 h2 h3 h5 ↦ hf.conf.2.1 A h1 h2 h3 (h5.trans ha₅le), hf.conf.2.2⟩
+  refine ⟨d, ⟨{ hf with conf := hconf }, hC, .inl rfl, hRM2⟩, ?_⟩
+  -- the nearby data
+  have hMove := hAssemble T' hTL m 0 0 ((20 * (T'.L : ℝ) + 3 * (0 : ℕ)) * ((T'.L ^ m : ℕ) : ℝ) *
+    (T'.L : ℝ) ^ 3 * α) Cpf a₄ B_H C₆ (min a₅ rData) B₅ hCpf hB₅ U α d
+    (retained_critical_conclusion_of_supported hG U (fun i x ↦ AverageHolo.carrier_le_complexified G hGc hconn (hU.1 i x)) hRM2 d
+      hconf)
+  have hαRef : α ≤ cRef :=
+    (le_mul_of_one_le_left hα0 (one_le_pow₀ (by exact_mod_cast T'.Lpos))).trans
+      (h4'.trans (min_le_right _ _))
+  intro V hV hDefined hb hSm hCB hBudget
+  obtain ⟨hbEq, hExp, hbReal⟩ :=
+    hData T' (by simp only [hS, hTL]) (nearby_level_size T' (hm ▸ hm2) hT10) hRM2 U α hα0 hαRef hU
+      V hV hDefined (hb.trans (min_le_right _ _))
+  refine ⟨hbEq, fun c ↦ hbEq ▸ hbReal c, ?_⟩
+  rw [hbEq] at hb hSm hCB hBudget ⊢
+  have hsep : max (0 : ℝ) (4 * (T'.L : ℝ)) ≤ ((T'.R * T'.L ^ m : ℕ) : ℝ) :=
+    max_le (Nat.cast_nonneg _) (by rw [← hm]; exact_mod_cast hRM4)
+  exact hMove V hm hsep hα0 hU le_rfl h5' (h4'.trans (min_le_left _ _)) hV hExp hbReal hb
+    (hSm.trans_le (min_le_left _ _)) hCB hBudget
 
 /-! ### The old sequence of a step -/
 

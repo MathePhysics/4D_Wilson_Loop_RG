@@ -334,7 +334,7 @@ theorem eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV :
   -- transports between the equal fine lattices of the levels, all definitional; upstream's
   -- statements mix the lattices of a sequence and of its old sequence, so that the goal is closed
   -- by unfolding, not by rewriting
-  sorry -- MERGE179TEST
+  exact congrArg Complex.re (P.levelGamV_apply n m j (A t) i i').symm
 
 end WilsonLoop.ZeroCouplingSetting
 
