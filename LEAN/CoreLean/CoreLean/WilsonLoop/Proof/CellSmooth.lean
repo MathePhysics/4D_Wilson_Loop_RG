@@ -173,7 +173,7 @@ theorem RegularFamily.IsRegular.norm_sub_quadratic_le {π c : CubeGrid n}
   let _ := Fintype.ofFinite ι
   let f := fun v ↦ E X (φ v) z
   have hf : DifferentiableOn ℂ f U :=
-    (hE.holomorphicOn _ hX _ hz).differentiableOn_comp hφ (fun v hv ↦ hmem v hv)
+    (hE.holomorphicNear _ hX _ hz).holomorphicOn.differentiableOn_comp hφ (fun v hv ↦ hmem v hv)
   have hdf := hf.differentiableAt hU
   have hzero : fderiv ℂ f 0 = 0 := by
     refine fderiv_eq_zero_of_adInvariant hsimple hdf fun w ↦ ?_

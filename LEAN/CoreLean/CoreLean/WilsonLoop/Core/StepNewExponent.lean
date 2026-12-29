@@ -44,7 +44,7 @@ theorem HistoryTests.MinimiserSetting.minimalOrbit_cubeTest {H : HistoryTests C 
     (W : D.Support K.eM₁ heM₁ K.R₂) :
     MinimalOrbit H.cubeTest.hr D W.sites H.cubeTest.hG H.cubeTest.a₀v H.cubeTest.a₁v K.B₃ ∧ 0 ≤ H.cubeTest.a₁v ∧ 0 ≤ H.cubeTest.a₀v ∧
       H.cubeTest.a₀v ≤ regAvgSmallConst G H.cubeTest.r C.L := by
-  have h1 := hS.isMinimalOrbit.minimalOrbit (hS.fits (by norm_num) D) W
+  have h1 := hS.isMinimalOrbit.minimalOrbit (hS.fits hS.eMc_le_eM (by norm_num) D) W
   have h2 : K.a₀v ≤ regAvgSmallConst G r C.L := hS.L_eq ▸ K.a₀v_le_regAvgSmallConst
   have h3 : ∀ P : CubeTestParams C G, P = K.cubeTestParams hr hG C eMc hS.eMc_le_mT →
       MinimalOrbit P.hr D W.sites P.hG P.a₀v P.a₁v K.B₃ ∧ 0 ≤ P.a₁v ∧ 0 ≤ P.a₀v ∧ P.a₀v ≤ regAvgSmallConst G P.r C.L := by
@@ -149,13 +149,13 @@ theorem exponent_stepNewTerm_eq {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c
     (hB : ∀ X ∈ (stepLabel T Ω R Λ).boundaryDomains (Fin.last n), (B hk X (PairOn.ofCurrent (C.spacing 0) c.hG _ (fieldStep hT y).background.toConfig)
         (t.stepFluct c f T Ω R Λ y) (t.pending (t.stepTermBase c f T Ω R Λ y)) 1
         fun i ↦ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields c.boundaryParams (fieldStep hT y).background (i + 1)) =
-      newBoundaryTerm Pt ((E hk).add Eg) (Rn hk) (C.spacing 0) c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
+      newBoundaryTerm Pt (E hk + Eg) (Rn hk) (C.spacing 0) c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
           (fieldStep hT y).background.toConfig X +
         ∑ j : Fin n, if h' : (j + 1 : ℕ) + ρ.depth C (j + 1) = n + 1 then
           (t.action.R (j + 1) (t.label.succ_le_k j)).collectedBoundaryInto (stepLabel T Ω R Λ) h' hk X
             (PairOn.ofCurrent (C.spacing 0) c.hG _ (fieldStep hT y).background.toConfig) else 0)
     (hv : ∀ X ∈ domains (C.pi (n + 1) hk).num, X ∉ (stepLabel T Ω R Λ).boundaryDomains (Fin.last n) →
-      newBoundaryTerm Pt ((E hk).add Eg) (Rn hk) (C.spacing 0) c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
+      newBoundaryTerm Pt (E hk + Eg) (Rn hk) (C.spacing 0) c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
         (fieldStep hT y).background.toConfig X = 0) :
     t.exponentAt c D (t.stepTermBase c f T Ω R Λ y) (fieldStep hT y).background +
         (((D.coupling n ^ 2)⁻¹ - (D.coupling (n + 1) ^ 2)⁻¹ - β - βc : ℝ) : ℂ) * weightedAction φ (fieldStep hT y).background.toConfig +
@@ -163,7 +163,7 @@ theorem exponent_stepNewTerm_eq {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c
       (stepNewTerm hΛ w I hI (t.action.extend (stepLabel T Ω R Λ) ρ φ Rn B e) S hS).exponent c (D.extend n β βc E Ec) y +
         ((e : ℂ) - t.action.const +
           (∑ z ∈ (C.cells (n + 1) hk).pointsIn ((stepLabel T Ω R Λ).innerΛ (n + 1) hk),
-              ((E hk).add Eg).sumIn (C.spacing 0) c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) 1 z +
+              (E hk + Eg).sumIn (C.spacing 0) c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) 1 z +
             ∑ X ∈ (domains (C.pi (n + 1) hk).num).filter (fun X => (C.pi (n + 1) hk).unionSites X ⊆ (stepLabel T Ω R Λ).innerΛ (n + 1) hk),
               Rn hk X (PairOn.ofCurrent (C.spacing 0) c.hG _ 1) -
             ∑ j : Fin n, if h' : (j + 1 : ℕ) + ρ.depth C (j + 1) = n + 1 then
