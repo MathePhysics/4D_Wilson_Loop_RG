@@ -453,6 +453,8 @@ public import CoreLean.WilsonLoop.Core.ConstituentPotHolo
 public import CoreLean.WilsonLoop.Core.ConstituentPotTransform
 public import CoreLean.WilsonLoop.Core.ConstituentPotentials
 public import CoreLean.WilsonLoop.Core.ConstraintLocality
+public import CoreLean.WilsonLoop.Core.ConstructionRun
+public import CoreLean.WilsonLoop.Core.ConstructionTheorem
 public import CoreLean.WilsonLoop.Core.ContractedLayers
 public import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 public import CoreLean.WilsonLoop.Core.CoordinateSetting
@@ -1422,6 +1424,7 @@ public import CoreLean.WilsonLoop.Core.ROperationDensity
 public import CoreLean.WilsonLoop.Core.ROperationHistory
 public import CoreLean.WilsonLoop.Core.ROperationLift
 public import CoreLean.WilsonLoop.Core.ROperationMean
+public import CoreLean.WilsonLoop.Core.ROperationNewTerm
 public import CoreLean.WilsonLoop.Core.ROperationOrder
 public import CoreLean.WilsonLoop.Core.ROperationParams
 public import CoreLean.WilsonLoop.Core.RPartLink
