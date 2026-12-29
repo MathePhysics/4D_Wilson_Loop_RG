@@ -262,7 +262,7 @@ theorem exists_eventually_isOperationNumbers (hL : 49 ≤ L) (hK : K.IsMinimalOr
         ⟨c, hnum.transport (p := fun _ hr K _ _ ↦ K.IsStageConstant hr hG c) hc,
           hstage hγ S 𝔇 h𝔇 hnum hop⟩
       two_mul_aStar_le_a₁v := fun n _ ↦ (hop n).2.symm ▸
-        hnum.transport (p := fun _ _ K _ _ ↦ 2 * aStar ≤ K.a₁v) ha₁
+        hnum.transport (hr := hrG) (p := fun _ _ K _ _ ↦ 2 * aStar ≤ K.a₁v) ha₁
       gamma_le_boxDensityThreshold := fun n _ ↦ by
         refine ⟨γ₀, hγle.trans (min_le_left _ _), ?_⟩
         rw [hs, (hop n).1]

@@ -189,7 +189,7 @@ theorem stepHolds [ConnectedSpace G.carrier] (hk₀ : n + 1 ≤ Φ.D₀.toSeqDom
       (fun j hj => by
         rw [h.coupling_eq j (hj.le.trans hk.le), h.coupling_eq (j + 1) (hj.trans hk)]
         exact hb (j + 1) (Nat.succ_le_succ (Nat.zero_le _)) hj) hN
-    have hm := t.measurable_stepTermIntegrand Φ.c f T hs.reference Ω R t' Λ hs.isBoundaryChange hs.numbers ((containsBoundaryHull_iff_stepOuter_subset _ Ω).2 (hs.outer Ω))
+    have hm := t.measurable_stepTermIntegrand Φ.c f T hs.reference Ω R t' Λ hs.isBoundaryChange hs.numbers ((StepIdentitySetting.containsBoundaryHull_iff_stepOuter_subset _ Ω).2 (hs.outer Ω))
     have hfl := fun (y) (hy : y ∈ stepNewHistory hs.reference t' P.Q) =>
       have hy0 := (CoreTerm.mem_of_mem_stepNewHistory hy).1
       have hyS := by_contra fun h => hy0 (CoreTerm.stepTermIntegrand_eq_zero_of_notMem h)

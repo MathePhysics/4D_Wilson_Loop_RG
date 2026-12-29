@@ -64,7 +64,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 `def:average`, `def:cube-minimiser`(i)): if two fields on `T^{(j)}` agree on the bonds with both
 ends in a union `Y` of cells of `T^{(j)}`, the averages of their straight extensions of a scale
 `i ≤ j` agree on the bonds in `Y`. -/
-theorem fieldAverage_straightExt_congr {S : Scales} [CompactSpace G.carrier] {r : ℝ}
+theorem fieldAverage_straightExt_congr_of_isUnion {S : Scales} [CompactSpace G.carrier] {r : ℝ}
     (hr : G.IsLogRadius r) {i j : ℕ} (hij : i ≤ j) (hj : j ≤ S.k) {V V' : GField G (S.cellNum j)}
     {Y : Finset (Site S.size)} (hY : (S.cells j hj).IsUnion Y)
     (h : ∀ e ∈ S.bondsWithin j hj Y, V e.1 e.2 = V' e.1 e.2) {b : Fin 4 × Site (S.cellNum i)}
@@ -153,7 +153,7 @@ theorem IsLastStagePair.bondDeviation_averages_le_of_isBoundaryBond
   have hY := C.isUnion_bondCells hh c
   have h₁ := bondDeviation_straightExt_averages_le hS h𝔱 hs ha₀ ha hW₁ hacs hF₁ hY hcA' hih.le hbc
   have h₂ := bondDeviation_straightExt_averages_le hS h𝔱 hs ha₀ ha hW₂ hacs hF₂ hY hcA' hih.le hbc
-  have he := fieldAverage_straightExt_congr 𝔫.cubeTest.hr hih.le hh hY (V := W₂ (P.oldOrder n))
+  have he := fieldAverage_straightExt_congr_of_isUnion 𝔫.cubeTest.hr hih.le hh hY (V := W₂ (P.oldOrder n))
     (V' := W₁ (P.oldOrder n)) (fun e he ↦ by
       have heA := Scales.bondsWithin_mono hcA' he
       obtain ⟨e₁, e₂⟩ := Scales.mem_bondsWithin.1 heA

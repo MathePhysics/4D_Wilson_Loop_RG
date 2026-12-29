@@ -209,7 +209,7 @@ theorem oldTestsNumbers (hα : ∀ i ≤ C.k, 0 < s.α₀ i ∧ 0 < s.α₁ i) (
   have hε := (hF.pos n hn.le).2.2.1
   have hϑ : s.ϑ n = D.A₁ / D.A₀ * s.ε n := hs.ϑ_eq n hn.le
   have hτ := (hF.le n hn.le).2.1
-  refine ⟨hM₂, hs.κs_pos, hκs, ENNReal.ofReal_pos.2 hε, ENNReal.ofReal_pos.2 (hF.pos n hn.le).2.2.2.1, ?_, ?_, ?_, ?_, T.Rm_ge.trans (hF.R_ge _ hn), ?_, rfl⟩
+  refine ⟨hM₂, hs.κs_pos, hκs, ENNReal.ofReal_pos.2 hε, ENNReal.ofReal_pos.2 (hF.pos n hn.le).2.2.2.1, ?_, ?_, ?_, ?_, T.Rm_ge.trans (hF.R_ge _ hn), ?_⟩
   · show ENNReal.ofReal (s.ϑ n) ≤ ENNReal.ofReal S.O.c₈ * ENNReal.ofReal (s.ε n)
     rw [← ENNReal.ofReal_mul S.O.c₈_pos.le, hϑ]
     refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right ((div_le_iff₀ hA₀).2 ?_) hε.le)

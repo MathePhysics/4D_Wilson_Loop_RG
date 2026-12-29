@@ -176,11 +176,13 @@ theorem IsStageNumbers.exists_stageStepWeight_le (m : ℕ) :
     ∃ M : NNReal, ∀ V₀ y, hX.stageStepWeight hL 𝔫 V₀ m y ≤ M := by
   classical
   by_cases hm : P.oldOrder n + m < n
-  · refine ⟨_, fun V₀ y ↦ ?_⟩
+  · obtain ⟨M, hM⟩ : ∃ M, ∀ V p, p ∈ hX.stageCoordinateDomain hL 𝔫 m hm V →
+        hX.stageDensity hL 𝔫 m hm V p ≤ M := ⟨_, fun _ _ ↦ hN.stageDensity_le hc hX hL hm⟩
+    refine ⟨M.toNNReal, fun V₀ y ↦ ?_⟩
     rw [hX.stageStepWeight_of_lt hL 𝔫 V₀ hm, Function.comp_apply]
     simp only [Function.uncurry, stageStepDensity, Function.curry_apply, Set.piecewise]
     split_ifs with hd
-    · exact ENNReal.ofReal_le_ofReal (hN.stageDensity_le hc hX hL hm hd)
+    · exact ENNReal.ofReal_le_ofReal (hM _ _ hd)
     · exact zero_le
   · exact ⟨0, fun V₀ y ↦ by simp [stageStepWeight, hm]⟩
 

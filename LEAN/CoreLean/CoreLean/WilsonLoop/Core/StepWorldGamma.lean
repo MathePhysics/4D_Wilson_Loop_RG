@@ -236,7 +236,7 @@ theorem ThresholdStage.exists_gamma_stepWorld {G : GaugeGroup N} [CompactSpace G
           rw [min_eq_left (hm.trans hn.le)]; ring) (fun m _ hm => by rw [min_eq_left (hm.trans hn.le)]) (Real.exp_pos _) (nearFactor_le_exp h1 hδ n)
       thr_field := fun n hn => (le_div_iff₀' hKf).1 ((b₂ n hn.le).2.2.1.trans ((min_le_right _ _).trans (min_le_right _ _)))
       old := fun n hn S' h1 h2 h27 hmw hC => by
-        obtain ⟨-, -, η, -, k1, k2, k3, -⟩ := (Hg γ hγ hg' hs rfl rfl).2 (Nat.succ_le_of_lt hn) h1 (F := S.F) rfl hmw hC (pow_layerOmega_le S.F 12 h1 h2 h27 S.omega) (R := (T.consts s hα).collection) le_rfl
+        obtain ⟨-, -, η, -, k1, k2, k3, -⟩ := (Hg γ hγ hg' hs rfl rfl).2 (Nat.succ_le_of_lt hn) h1 (F := S.F) rfl hmw hC (pow_layerOmega_le S.F 12 h1 h2 h27 S.omega) (R := (T.consts s hα op s₀).collection) le_rfl
           (fun j hj => congrArg (fun i => s.α₀ i / T.f) (min_eq_left (hj.trans hn.le))) (fun j hj => congrArg (fun i => s.α₁ i / T.f) (min_eq_left (hj.trans hn.le))) (fun _ _ => rfl)
           (ϱ := fun j => s.ĝ j ^ κ₀) (fun j hj => ⟨Real.rpow_nonneg (b₁ j (hj.trans hn.le)).1.le _, le_rfl⟩) ∅ (Bb := Z.Cb * ((8 / 3 + 2 * T.K₂) * s.ϑ n)) le_rfl (ts := Y.ct * s.α₀ n) le_rfl
         exact ⟨k2.trans (by linarith only [k1]), k3⟩

@@ -108,7 +108,7 @@ theorem lastStageData_eq_cubeData (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) {k
     (hbI : b ∉ C.bondsMeeting i hi (ℓ.componentInterior X k)) :
     Z i b.1 b.2 = cubeData C 𝔫.cubeTest.hr n ℓ.ord_le U i b.1 b.2 := by
   have hin := DomainSeq.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
-  have hΛ := hX.treatedBox_subset_componentInterior hk
+  have hΛ := hX.treatedBox_subset_componentInterior (hk.trans (by norm_num))
   have hW := hX.oldNbhd_subset_componentInterior le_rfl hX.oldOrder_lt (m := 1) (k := k) (by omega)
   have hU' : ∀ c ∈ C.bondsWithin n ℓ.ord_le
       ((C.pi n ℓ.ord_le).unionSites X \ ℓ.componentInterior X k),

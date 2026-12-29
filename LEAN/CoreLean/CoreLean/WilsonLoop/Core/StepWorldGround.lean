@@ -260,7 +260,7 @@ theorem exists_groundStage {G : GaugeGroup N} [CompactSpace G.carrier] [Connecte
   obtain ⟨m4, HBD⟩ := K.exists_isBoundaryDefinedConst hr hG hK
   obtain ⟨m5, HOT⟩ : ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ O : OldTestsConstants, 0 < O.C₁₂ ∧ K.IsOldTestsConstants hr hG eMc O :=
     Filter.eventually_atTop.1 (hK.eventually_isOldTestsConstants.mono fun _ h ↦
-      ((OldTestsConstants.atBot_le_atSmall (OldTestsConstants.eventually_le_C₁₂ 1)).and h).exists.imp
+      (((OldTestsConstants.eventually_le_C₁₂ 1).filter_mono OldTestsConstants.atBot_le_atSmall).and h).exists.imp
         fun _ hO ↦ ⟨one_pos.trans_le hO.1, hO.2⟩)
   obtain ⟨m6, HU⟩ := HU K hK
   obtain ⟨m7, HWt⟩ := HWt K hK
