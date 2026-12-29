@@ -56,11 +56,11 @@ theorem IsSmallOld.norm_wilsonOuterCoupling_sub_le {P : OperationParams}
     {φ : ℕ → Site C.size → ℝ} (hφ : ℓ.AreCutoffs φ) {g : ℕ → ℝ} {β : ℝ}
     (hβ : ∀ i, P.oldOrder n ≤ i → i ≤ n → |(g (i - 1) ^ 2)⁻¹ - (g i ^ 2)⁻¹| ≤ β)
     {e : ℕ} {he : e ≤ C.mT} {R : ℕ} {D : DomainSeq C.toScales e he R} {W : Finset (Site C.size)}
-    (hW : ℓ.bodyDomain X 0 ⊆ W) {c : GField G C.size} {t : Site C.size → ℝ} {H : Form1 N C.size}
+    (hW : ℓ.bodyDomain X 0 ∩ ℓ.supportPlus ⊆ W) {c : GField G C.size} {t : Site C.size → ℝ} {H : Form1 N C.size}
     {w : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {c' : Config N C.size}
     (hc : D.IsSmoothLayerMove G W c.toConfig t H w c') {s α : ℝ} (hs₀ : 0 ≤ s) (hs : s < 1 / 8192)
     (ht : ∀ x ∈ ℓ.componentNbhd X 1, t x ≤ s) (hα : 0 ≤ α) (hαs : Real.sqrt N * α ≤ 1 / 512)
-    (hplaq : ∀ p ∈ plaquettesIn (ℓ.bodyDomain X 0), p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
+    (hplaq : ∀ p ∈ plaquettesIn (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus), p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
       ℓ.wilsonOuterWeight X p ≠ 0 →
       (plaqDev c p : ℝ) ≤ α * (C.spacing 0 / C.spacing (D.toDomSeq.sc p.1)) ^ 2) :
     ‖ℓ.wilsonOuterCoupling X g φ c' - ℓ.wilsonOuterCoupling X g φ c.toConfig‖ ≤
@@ -80,21 +80,31 @@ theorem IsSmallOld.norm_wilsonOuterCoupling_sub_le {P : OperationParams}
     exact ⟨hx, hw, by simp [wilsonOuterWeight, hx, hi]⟩
   set ζ := (fun p : Site C.size × Fin 4 × Fin 4 ↦ invCouplingSq g φ n p.1 - (g n ^ 2)⁻¹) *
     ℓ.wilsonOuterWeight X with hζ
+  have hΩ {x} (hx : x ∈ ℓ.componentNbhd X 1) (hw : x ∉ ℓ.oldNbhd X (P.oldOrder n) 0) :
+      x ∈ ℓ.Ω 1 := by
+    by_cases hxX : x ∈ (C.pi n ℓ.ord_le).unionSites X
+    · exact by_contra fun h' ↦ hw (hX.sdiff_Ω_one_subset_oldNbhd 0 (mem_sdiff.2 ⟨hxX, h'⟩))
+    · exact ℓ.toDomainSeq.Ω_anti (Nat.one_le_of_lt hX.oldOrder_lt)
+        (hX.mem_Ω_of_mem_componentNbhd_of_notMem hx hxX)
   have hon (U : Config N C.size) :
-      ℓ.wilsonOuterCoupling X g φ U = plaquetteActionOn (ℓ.bodyDomain X 0) ζ U := by
+      ℓ.wilsonOuterCoupling X g φ U = plaquetteActionOn (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) ζ U := by
     rw [wilsonOuterCoupling, ← hζ, plaquetteActionOn_eq_plaquetteAction_ite,
       ← plaquetteAction_ite_of_mem (w := ζ) (Pl := {p | plaqCorners p.1 p.2.1 p.2.2 ⊆
-        ℓ.bodyDomain X 0}) fun p hp h0 ↦ mem_filter.2 ⟨mem_univ _, plaqCorners_subset_bodyDomain
-          (key p hp (right_ne_zero_of_mul h0)).1 hp.ne⟩]
+        ℓ.bodyDomain X 0 ∩ ℓ.supportPlus}) fun p hp h0 ↦ by
+        obtain ⟨hx, hw, -⟩ := key p hp (right_ne_zero_of_mul h0)
+        exact mem_filter.2 ⟨mem_univ _, subset_inter (plaqCorners_subset_bodyDomain hx hp.ne)
+          fun z hz ↦ by_contra fun hzW ↦ ℓ.hasCollar_supportPlus.notMem_Ω_one_of_mem_plaqCorners
+            hp.ne hz hzW (mem_plaqCorners_self ..) (hΩ hx hw)⟩]
     simp only [mem_filter, mem_univ, true_and]
   rw [hon, hon]
-  have ht₀ {x : Site C.size} (hx : x ∈ ℓ.componentNbhd X 1) : 0 ≤ t x :=
-    hc.bound_nonneg (hW (hX.componentNbhd_one_subset_nearComponent.trans
-      nearComponent_subset_bodyDomain hx))
+  have ht₀ {x : Site C.size} (hx : x ∈ ℓ.componentNbhd X 1 \ ℓ.oldNbhd X (P.oldOrder n) 0) : 0 ≤ t x :=
+    hc.bound_nonneg (hW (mem_inter.2
+      ⟨hX.componentNbhd_one_subset_nearComponent.trans nearComponent_subset_bodyDomain (mem_sdiff.1 hx).1,
+       ℓ.hasCollar_supportPlus.Ω_one_subset (hΩ (mem_sdiff.1 hx).1 (mem_sdiff.1 hx).2)⟩))
   refine (hc.norm_plaquetteActionOn_sub_le hW (w₀ := fun _ ↦ (P.depth + 1) * β) (fun _ ↦ hNβ)
     (fun p hp ↦ ?_) (Q := ℓ.componentNbhd X 1 \ ℓ.oldNbhd X (P.oldOrder n) 0) (fun p hp h0 ↦ ?_)
     (α := fun _ ↦ α) (fun _ _ ↦ hα) (fun _ _ ↦ hαs) (fun p hp h0 ↦ ?_)
-    (fun x hx ↦ ht₀ (mem_sdiff.1 hx).1)
+    (fun x hx ↦ ht₀ hx)
     fun x hx ↦ (ht x (mem_sdiff.1 hx).1).trans_lt hs).trans ?_
   · obtain ⟨hlt, -⟩ := mem_plaquettesIn.1 hp
     rw [hζ, Pi.mul_apply, abs_mul]
@@ -111,8 +121,8 @@ theorem IsSmallOld.norm_wilsonOuterCoupling_sub_le {P : OperationParams}
   · rw [wilsonCount, mul_assoc 504, mul_assoc 504, mul_assoc ((P.depth + 1) * β), sum_mul,
       mul_sum _ _ ((P.depth + 1) * β)]
     refine mul_le_mul_of_nonneg_left (sum_le_sum fun x hx ↦ ?_) (by norm_num)
-    have hx := (mem_sdiff.1 hx).1
     have := ht₀ hx
+    have hx := (mem_sdiff.1 hx).1
     have := ht x hx
     rw [mul_comm ((_ : ℝ) ^ 4)]
     gcongr
@@ -138,7 +148,7 @@ theorem AreSmallOld.HasWilsonPartMoves.norm_wilsonOuterCoupling_sub_le [CompactS
     {φ : ℕ → Site C.size → ℝ} (hφ : ℓ.AreCutoffs φ) {g : ℕ → ℝ} {β : ℝ}
     (hβ : ∀ i, P.oldOrder n ≤ i → i ≤ n → |(g (i - 1) ^ 2)⁻¹ - (g i ^ 2)⁻¹| ≤ β) (ht₀ : 0 ≤ t)
     (ht : t < 1 / 8192) {α : ℝ} (hα : 0 ≤ α) (hαs : Real.sqrt N * α ≤ 1 / 512)
-    (hplaq : ∀ p ∈ plaquettesIn (ℓ.bodyDomain X 0), p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
+    (hplaq : ∀ p ∈ plaquettesIn (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus), p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
       ℓ.wilsonOuterWeight X p ≠ 0 → (plaqDev 𝒵.chain.field₁ p : ℝ) ≤ α * (C.spacing 0 /
         C.spacing ((ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).toDomSeq.sc p.1)) ^ 2) :
     ‖ℓ.wilsonOuterCoupling X g φ (h𝒳.bodyConfig hL 𝔫 R s X 𝒵 U f H₁ H₂ H₃) -
@@ -149,7 +159,7 @@ theorem AreSmallOld.HasWilsonPartMoves.norm_wilsonOuterCoupling_sub_le [CompactS
         (t * (Real.sqrt N * α + 160 * t)) := by
   obtain ⟨H, w, hbody⟩ := hm.body
   exact (h𝒳 X hX).norm_wilsonOuterCoupling_sub_le h hφ hβ
-    (subset_inter subset_rfl (h𝒳.bodyDomain_subset_chainNewSupport hX (Nat.zero_le 3))) hbody ht₀ ht
+    subset_rfl hbody ht₀ ht
     (fun x hx ↦ (ite_eq_left ((h𝒳 X hX).componentNbhd_one_subset_nearComponent hx)).le) hα hαs hplaq
 
 end CoreLean.WilsonLoop.Label
