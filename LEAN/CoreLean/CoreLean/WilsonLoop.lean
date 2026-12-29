@@ -3750,6 +3750,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SecondOrderExpansi
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Square
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorTwoOfIsBigO
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TwoConstants
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Strong
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.CharacterIdempotents
