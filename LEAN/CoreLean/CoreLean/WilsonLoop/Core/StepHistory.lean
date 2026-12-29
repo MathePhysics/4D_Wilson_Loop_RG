@@ -139,7 +139,7 @@ the tests of the step pass. -/
 theorem exists_old_field {B : BoundaryChangeConstants} (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.stepOuter Ω ⊆ (T.W Ω).sites) (hR : R ⊆ t.label.regionInnerCubes Ω)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) {y : t.stepTermField c f T Ω R Λ}
-    (h : t.stepTermIntegrand c D f T hT Ω R t' Λ y ≠ 0) :
+    (h : t.stepTermIntegrand c f T hT Ω R t' Λ y ≠ 0) :
     HasOldField hT y := by
   unfold HasOldField
   obtain ⟨hw, hχ, A, hA, hTP, -, hΦ⟩ := (T.componentFibre hT f (stepTermFibre y)).exists_field_of_stepTermIntegrand_ne_zero hB hN hΛn hR hϑ h

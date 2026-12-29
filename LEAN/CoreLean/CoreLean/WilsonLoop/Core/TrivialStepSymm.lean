@@ -106,7 +106,7 @@ theorem IsNewSummandTerm.carriesSymmetry (ht : Φ.IsStepTerm hn₀ Rf D t) (hf :
     (hpos' : Dc'.IsRealOnReal G (Φ.Sp.regularPairs Φ.c) Φ.Sp.derived (n + 1))
     (hε : (C.L : ℝ) ^ 2 * (Φ.c.historyTests.ε n).toReal ≤ regAvgSmallConst G Φ.c.r C.L)
     (hu : Φ.IsNewSummandTerm hk hk₀ Rf' Dc' a t (.ofCascade Ω R Λ) (fun F =>
-      ∫ y, t.stepTermIntegrand Φ.c D f T hs.reference Ω R t' Λ y • (F (t.stepTermToBlock Φ.c f T Ω R Λ y) : ℂ) ∂t.stepTermMeasure Φ.c f T Ω R Λ) u) :
+      ∫ y, t.stepTermIntegrand Φ.c f T hs.reference Ω R t' Λ y • (F (t.stepTermToBlock Φ.c f T Ω R Λ y) : ℂ) ∂t.stepTermMeasure Φ.c f T Ω R Λ) u) :
     CarriesSymmetry a t u := by
   intro h0
   obtain ⟨⟨hLR, hlab⟩, hint, hterm, -, -⟩ := hu
@@ -133,9 +133,8 @@ theorem IsNewSummandTerm.carriesSymmetry (ht : Φ.IsStepTerm hn₀ Rf D t) (hf :
     exact (mul_assoc _ _ _).trans ((congrArg (u.integrand x * ·) h5).trans (mul_one _))
   have hS := T.minimiserSetting
   have hO := T.isOldTestsConstants C Φ.c.historyTests hS.L_eq hS.eMc_le_mT hS.cubeTest_eq
-  have hm := t.measurable_stepTermIntegrand Φ.c D f T hs.reference Ω ∅ t' univ ht.isTerm hs.isBoundaryChange hs.numbers (hs.outer Ω)
-  have hI := ht.isTerm.integrable_stepTermIntegrand hf ht.integrable hs.bounded hs.invariant T hs.reference hs.regular hs.isBoundaryChange hs.numbers hs.outer hs.threshold hs.threshold_le Ω
-    (Finset.mem_powerset.2 hR) univ
+  have hm := t.measurable_stepTermIntegrand Φ.c f T hs.reference Ω ∅ t' univ hs.isBoundaryChange hs.numbers ((containsBoundaryHull_iff_stepOuter_subset _ Ω).2 (hs.outer Ω))
+  have hI := hs.integrable_stepTermIntegrand ht.isTerm ht.integrable hR univ
   have hL0 : (0 : ℝ) < (C.L : ℝ) ^ 2 := pow_pos (by exact_mod_cast C.L_pos) 2
   have hL2 : 2 ≤ C.L := C.three_le_L.trans' (by norm_num)
   have ha₀ : Φ.c.historyTests.cubeTest.a₀v ≤ regAvgSmallConst G Φ.c.historyTests.cubeTest.r C.L := by

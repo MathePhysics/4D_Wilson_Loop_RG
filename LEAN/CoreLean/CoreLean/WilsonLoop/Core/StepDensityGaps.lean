@@ -430,8 +430,8 @@ variable {D : DensityCouplings N C} {t : CoreTerm C G n} {f : t.ComponentForm} {
 
 /-- **The regions which the cascade does not give**: there the function under the integral vanishes. -/
 theorem stepTermIntegrand_eq_zero_or (hT : T.HasReferenceFamilies) (hR : R ⊆ t.label.regionInnerCubes Ω) :
-    (∀ y, t.stepTermIntegrand Φ.c D f T hT Ω R t' Λ y = 0) ∨ (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).newΛ = Λ ∧ Λ ⊆ C.cascadeStart hk Ω R := by
-  by_cases h0 : ∀ y, t.stepTermIntegrand Φ.c D f T hT Ω R t' Λ y = 0
+    (∀ y, t.stepTermIntegrand Φ.c f T hT Ω R t' Λ y = 0) ∨ (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).newΛ = Λ ∧ Λ ⊆ C.cascadeStart hk Ω R := by
+  by_cases h0 : ∀ y, t.stepTermIntegrand Φ.c f T hT Ω R t' Λ y = 0
   · exact Or.inl h0
   push Not at h0
   obtain ⟨y, hy⟩ := h0
@@ -468,13 +468,13 @@ theorem TorusStep.trivialSum_im (𝒯 : TorusStep 𝒲 hk Rf D) {hn₀ : n ≤ �
 
 /-- There is a field of the old term over the fields of the history of the new term. -/
 theorem hasOldField_of_mem (hs : StepFrame.IsSplitSetting Φ.c D f T 𝒲.B t') {Q : Set (t.stepTermField Φ.c f T Ω R Λ)} (hR : R ⊆ t.label.regionInnerCubes Ω) {hT : T.HasReferenceFamilies}
-    {y : t.stepTermField Φ.c f T Ω R Λ} (hy : y ∈ stepNewHistory D hT t' Q) : HasOldField hT y :=
+    {y : t.stepTermField Φ.c f T Ω R Λ} (hy : y ∈ stepNewHistory hT t' Q) : HasOldField hT y :=
   exists_old_field hs.isBoundaryChange hs.numbers (hs.outer Ω) hR hs.threshold (mem_of_mem_stepNewHistory hy).1
 
 /-- **The boundary fields of the new label at the backgrounds of the step** have their values in `𝔤`, and on the bonds of `𝖲_i` they are smaller than half the radius of the class. -/
 theorem boundaryFields_step_lt {hT : T.HasReferenceFamilies} {Q : Set (t.stepTermField Φ.c f T Ω R Λ)} {hn₀ : n ≤ Φ.D₀.toSeqDom.k} (ht : Φ.IsStepTerm hn₀ Rf D t) (hf : f.StateLocal)
     (hs : StepFrame.IsSplitSetting Φ.c D f T 𝒲.B t') (hR : R ⊆ t.label.regionInnerCubes Ω) (hεb : Φ.c.historyTests.newDataConstant T.ε ≤ 𝒲.cb) :
-    ∀ y ∈ stepNewHistory D hT t' Q, ∀ i μ x, (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams (fieldStep hT y).background i μ x ∈ G.lie ∧
+    ∀ y ∈ stepNewHistory hT t' Q, ∀ i μ x, (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams (fieldStep hT y).background i μ x ∈ G.lie ∧
       ((μ, x) ∈ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryBonds i → 1 ≤ i → i ≤ C.k →
         ‖(t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams (fieldStep hT y).background i μ x‖ < Φ.c.boundaryFieldRadius i / 2) := by
   intro y hy i μ x
@@ -491,7 +491,7 @@ the tests of the new cubes; the background is compared with that of the old term
 theorem regularLayers_newTerm {hs : StepFrame.IsSplitSetting Φ.c D f T 𝒲.B t'} {hΛ : (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).newΛ = Λ} {w : StepWeights (f := f) T (Ω := Ω) (R := R) (Λ := Λ)}
     {Q : Set (t.stepTermField Φ.c f T Ω R Λ)} {hn₀ : n ≤ Φ.D₀.toSeqDom.k} (ht : Φ.IsStepTerm hn₀ Rf D t) (hf : f.StateLocal) (hR : R ⊆ t.label.regionInnerCubes Ω)
     (hW : (stepLabel T Ω R Λ).supportPlus ⊆ (T.W Ω).sites) (hε : Φ.c.historyTests.newDataConstant T.ε ≤ Φ.c.cubeTest.a₁v) (hεb : Φ.c.historyTests.newDataConstant T.ε ≤ 𝒲.cb)
-    (h0 : n = 0 → Φ.c.historyTests.newDataConstant T.ε ≤ Φ.δd 0) (hm : Measurable (t.stepTermIntegrand Φ.c D f T hs.reference Ω R t' Λ)) (φ : Site C.size → ℝ) (Rn : (hj : n + 1 ≤ C.k) → RTermFamily N (C.pi (n + 1) hj))
+    (h0 : n = 0 → Φ.c.historyTests.newDataConstant T.ε ≤ Φ.δd 0) (hm : Measurable (t.stepTermIntegrand Φ.c f T hs.reference Ω R t' Λ)) (φ : Site C.size → ℝ) (Rn : (hj : n + 1 ≤ C.k) → RTermFamily N (C.pi (n + 1) hj))
     (Bn : (hj : n + 1 ≤ C.k) → BoundaryFamily N (C.pi (n + 1) hj) (n + 1) t.Pending) (e a : ℝ) : (newTerm hΛ hm φ Rn Bn e a w Q).HasRegularLayers Φ.c Φ.δd (Φ.layNew (n + 1)) := by
   intro _ y hy _
   have hy' := hasOldField_of_mem hs hR hy

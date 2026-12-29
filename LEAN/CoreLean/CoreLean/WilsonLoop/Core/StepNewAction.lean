@@ -127,27 +127,27 @@ theorem historyFactor_eq {t' : CoreTerm C G n} {φ : Site C.size → ℝ} {U : C
 
 /-- **`eq:density` for the new term with its factor** (Core, `thm:step-density`): the function under the operation is `χ_{n+1}(Ω_{n+1})` times the exponential of the
 exponent of the new term on the history set, and zero elsewhere. -/
-theorem integrand_mulFactor_stepNewTerm {t' : ℝ≥0∞} {Q : Set (t.stepTermField c f T Ω R Λ)} (hm : Measurable (t.stepTermIntegrand c D f T hT Ω R t' Λ))
+theorem integrand_mulFactor_stepNewTerm {t' : ℝ≥0∞} {Q : Set (t.stepTermField c f T Ω R Λ)} (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ))
     {𝒜 : TermAction N C t.Pending} {D' : DensityCouplings N C} {A : t.stepTermField c f T Ω R Λ → ℂ} {a : ℝ}
-    (hA : ∀ y ∈ Q, t.stepTermIntegrand c D f T hT Ω R t' Λ y =
+    (hA : ∀ y ∈ Q, t.stepTermIntegrand c f T hT Ω R t' Λ y =
       (c.historyTests.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (t.stepTermToBlock c f T Ω R Λ y) * ((w.total hΛ y : ℝ≥0) : ℝ)) • Complex.exp (A y))
     (hW : (stepLabel T Ω R Λ).supportPlus ⊆ (T.W Ω).sites) (hε : c.historyTests.newDataConstant T.ε ≤ c.cubeTest.a₁v)
-    (hreg : ∀ y ∈ stepNewHistory D hT t' Q, stepTermW y ∈ (T.componentFibre hT f (stepTermFibre y)).regularSet Ω (stepTermVout y))
-    (hexp : ∀ y ∈ stepNewHistory D hT t' Q, Complex.exp (A y) * Complex.exp (a * weightedAction (𝒜.cutoff (n + 1)) (fieldStep hT y).background.toConfig) =
-      Complex.exp ((stepNewTerm hΛ w (stepNewIntegrand D hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) 𝒜 (stepNewHistory D hT t' Q)
+    (hreg : ∀ y ∈ stepNewHistory hT t' Q, stepTermW y ∈ (T.componentFibre hT f (stepTermFibre y)).regularSet Ω (stepTermVout y))
+    (hexp : ∀ y ∈ stepNewHistory hT t' Q, Complex.exp (A y) * Complex.exp (a * weightedAction (𝒜.cutoff (n + 1)) (fieldStep hT y).background.toConfig) =
+      Complex.exp ((stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) 𝒜 (stepNewHistory hT t' Q)
         (measurableSet_stepNewHistory hm)).exponent c D' y)) (y : t.stepTermField c f T Ω R Λ) :
-    ((stepNewTerm hΛ w (stepNewIntegrand D hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) 𝒜 (stepNewHistory D hT t' Q)
+    ((stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) 𝒜 (stepNewHistory hT t' Q)
         (measurableSet_stepNewHistory hm)).mulFactor a).integrand y =
-      (stepNewHistory D hT t' Q).indicator (fun y => coreIntegrand
+      (stepNewHistory hT t' Q).indicator (fun y => coreIntegrand
         (c.historyTests.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (t.stepTermToBlock c f T Ω R Λ y))
-        ((stepNewTerm hΛ w (stepNewIntegrand D hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) 𝒜 (stepNewHistory D hT t' Q)
+        ((stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) 𝒜 (stepNewHistory hT t' Q)
           (measurableSet_stepNewHistory hm)).exponent c D' y)) y := by
-  have h1 : ((stepNewTerm hΛ w (stepNewIntegrand D hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) 𝒜 (stepNewHistory D hT t' Q)
-        (measurableSet_stepNewHistory hm)).mulFactor a).integrand y = stepNewIntegrand D hΛ w hT t' Q y *
-      (stepNewTerm hΛ w (stepNewIntegrand D hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) 𝒜 (stepNewHistory D hT t' Q)
+  have h1 : ((stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) 𝒜 (stepNewHistory hT t' Q)
+        (measurableSet_stepNewHistory hm)).mulFactor a).integrand y = stepNewIntegrand hΛ w hT t' Q y *
+      (stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) 𝒜 (stepNewHistory hT t' Q)
         (measurableSet_stepNewHistory hm)).historyFactor a y := rfl
   rw [h1, stepNewIntegrand_eq hΛ w hA y]
-  by_cases hy : y ∈ stepNewHistory D hT t' Q
+  by_cases hy : y ∈ stepNewHistory hT t' Q
   · rw [Set.indicator_of_mem hy, Set.indicator_of_mem hy, coreIntegrand, coreIntegrand, ← hexp y hy, mul_assoc]
     refine congrArg _ (congrArg _ (historyFactor_eq rfl ?_ a))
     exact congrArg (fun U : GField G C.size => U.toConfig) (backgroundField_stepTermData (hT := hT) hW hε (hreg y hy))

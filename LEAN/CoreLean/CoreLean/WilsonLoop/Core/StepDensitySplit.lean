@@ -88,24 +88,55 @@ structure IsSplitSetting {r₀ : ℝ} {L : ℕ} {O : OldTestsConstants} {K : Min
   threshold : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)
   threshold_le : t' ≤ c.historyTests.ϑ n
 
+namespace IsSplitSetting
+
+variable {r₀ : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r₀ L} {hr : G.IsLogRadius r₀}
+  {hG : G.LieInput} {eMc : ℕ} {c : DensityConstants C G} {Dc : DensityCouplings N C} {f : t.ComponentForm}
+  {T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk} {B : BoundaryChangeConstants} {t' : ℝ≥0∞}
+  (hs : IsSplitSetting c Dc f T B t')
+include hs
+
+/-- The support of every region contains `Λ_n ∩ Ω₁^∼` (`StepIdentitySetting.ContainsBoundaryHull`). -/
+theorem containsBoundaryHull (Ω : t.label.newRegions hk) : T.ContainsBoundaryHull Ω :=
+  (T.containsBoundaryHull_iff_stepOuter_subset Ω).2 (hs.outer Ω)
+
+/-- On a term of a density the reduced integrand is `Φ` (`IsDensityTerm.reducedIntegrand_eq`), which
+is bounded. -/
+theorem bounded_reducedIntegrand {S : DensitySpaces N C} (ht : t.IsDensityTerm c Dc S) :
+    ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M := by
+  rw [ht.reducedIntegrand_eq]
+  exact hs.bounded
+
+/-- **The integrand of each new term is integrable** (`CoreTerm.integrable_stepTermIntegrand`). -/
+theorem integrable_stepTermIntegrand {S : DensitySpaces N C} (ht : t.IsDensityTerm c Dc S)
+    (hint : MeasureTheory.Integrable t.integrand t.measure) {Ω : t.label.newRegions hk}
+    {R : Finset (C.s (n + 1) hk).Idx} (hR : R ⊆ t.label.regionInnerCubes Ω)
+    (Λ : Finset (C.r (n + 1) hk).Idx) :
+    MeasureTheory.Integrable (t.stepTermIntegrand c f T hs.reference Ω R t' Λ)
+      (t.stepTermMeasure c f T Ω R Λ) :=
+  CoreTerm.integrable_stepTermIntegrand hint (hs.bounded_reducedIntegrand ht) T hs.reference
+    hs.isBoundaryChange hs.numbers (hs.containsBoundaryHull Ω) hs.threshold hs.threshold_le hR Λ
+
+end IsSplitSetting
+
 /-- **The splitting of a term** (Core, `lem:step-term`): if at each `(Ω_{n+1}, 𝖱, Λ_{n+1})` the function under the operation of the step vanishes, or its integral is that of a new term of the class. -/
 theorem termSplits_of_setting {r₀ : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r₀ L} {hr : G.IsLogRadius r₀} {hG : G.LieInput} {eMc : ℕ}
     {Dc : DensityCouplings N C} (ht : t.IsDensityTerm Φ.c Dc Φ.Sp) (hint : MeasureTheory.Integrable t.integrand t.measure) {f : t.ComponentForm} (hf : f.StateLocal)
     {T : Φ.c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk} {B : BoundaryChangeConstants} {t' : ℝ≥0∞} (hs : IsSplitSetting Φ.c Dc f T B t')
     (hnew : ∀ (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx), R ⊆ t.label.regionInnerCubes Ω → ∀ Λ : Finset (C.r (n + 1) hk).Idx,
-      (∀ y, t.stepTermIntegrand Φ.c Dc f T hs.reference Ω R t' Λ y = 0) ∨ ∃ u, Φ.IsNewSummandTerm hk hk₀ Rf' Dc' a t (.ofCascade Ω R Λ) (fun F =>
-        ∫ y, t.stepTermIntegrand Φ.c Dc f T hs.reference Ω R t' Λ y • (F (t.stepTermToBlock Φ.c f T Ω R Λ y) : ℂ) ∂t.stepTermMeasure Φ.c f T Ω R Λ) u ∧ CarriesSymmetry a t u)
+      (∀ y, t.stepTermIntegrand Φ.c f T hs.reference Ω R t' Λ y = 0) ∨ ∃ u, Φ.IsNewSummandTerm hk hk₀ Rf' Dc' a t (.ofCascade Ω R Λ) (fun F =>
+        ∫ y, t.stepTermIntegrand Φ.c f T hs.reference Ω R t' Λ y • (F (t.stepTermToBlock Φ.c f T Ω R Λ y) : ℂ) ∂t.stepTermMeasure Φ.c f T Ω R Λ) u ∧ CarriesSymmetry a t u)
     (h0 : t.label.NoLargeFields → ∃ (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) (Λ : Finset (C.r (n + 1) hk).Idx), R ⊆ t.label.regionInnerCubes Ω ∧
       (∃ u, Φ.IsNewSummandTerm hk hk₀ Rf' Dc' a t (.ofCascade Ω R Λ) (fun F =>
-        ∫ y, t.stepTermIntegrand Φ.c Dc f T hs.reference Ω R t' Λ y • (F (t.stepTermToBlock Φ.c f T Ω R Λ y) : ℂ) ∂t.stepTermMeasure Φ.c f T Ω R Λ) u ∧ CarriesSymmetry a t u) ∧
+        ∫ y, t.stepTermIntegrand Φ.c f T hs.reference Ω R t' Λ y • (F (t.stepTermToBlock Φ.c f T Ω R Λ y) : ℂ) ∂t.stepTermMeasure Φ.c f T Ω R Λ) u ∧ CarriesSymmetry a t u) ∧
       ∀ hLR, (t.label.step (.ofCascade Ω R Λ) hLR).NoLargeFields) :
     Φ.TermSplits hk hk₀ Rf' Dc' a t := by
   refine termSplits_of_sum (ι := t.label.newRegions hk × Finset (C.s (n + 1) hk).Idx × Finset (C.r (n + 1) hk).Idx)
     (J := fun i F => if i.2.1 ∈ (t.label.regionInnerCubes i.1).powerset then
-      ∫ y, t.stepTermIntegrand Φ.c Dc f T hs.reference i.1 i.2.1 t' i.2.2 y • (F (t.stepTermToBlock Φ.c f T i.1 i.2.1 i.2.2 y) : ℂ) ∂t.stepTermMeasure Φ.c f T i.1 i.2.1 i.2.2 else 0)
+      ∫ y, t.stepTermIntegrand Φ.c f T hs.reference i.1 i.2.1 t' i.2.2 y • (F (t.stepTermToBlock Φ.c f T i.1 i.2.1 i.2.2 y) : ℂ) ∂t.stepTermMeasure Φ.c f T i.1 i.2.1 i.2.2 else 0)
     (σ := fun i => .ofCascade i.1 i.2.1 i.2.2) (fun F hF hFb => ?_) (fun i => ?_) fun h1 => ?_
-  · refine (ht.complexIntegral_eq_sum_complexIntegral_stepTerm hf hint hs.bounded hs.invariant T hs.reference hs.regular hs.isBoundaryChange hs.numbers hs.outer hs.threshold
-      hs.threshold_le hF hFb).trans ?_
+  · refine (ht.hasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm hf hint (hs.bounded_reducedIntegrand ht) hs.invariant T
+      hs.reference (hs.regular.stepDataRegular hf) hs.isBoundaryChange hs.numbers hs.containsBoundaryHull hs.threshold hs.threshold_le hF hFb).trans ?_
     rw [Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun Ω _ => ?_
     rw [Fintype.sum_prod_type, ← Finset.univ_inter (t.label.regionInnerCubes Ω).powerset, ← Finset.sum_ite_mem]

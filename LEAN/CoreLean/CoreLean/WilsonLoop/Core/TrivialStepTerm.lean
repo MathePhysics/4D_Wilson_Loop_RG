@@ -50,10 +50,10 @@ variable [NeZero N] {t : CoreTerm C G n} {c : DensityConstants C G}
 against `F` is the integral of `F(M(V_n))` times the weight `torusWeight` against the old term. -/
 theorem IsDensityTerm.complexIntegral_stepTerm_univ (ht : t.IsDensityTerm c D S) (h0 : t.label.NoLargeFields) (hint : Integrable t.integrand t.measure)
     (hf : f.StateLocal) (hs : StepFrame.IsSplitSetting c D f T B t') (hΩ : Ω.1 = univ)
-    (hm : Measurable (t.stepTermIntegrand c D f T hs.reference Ω ∅ t' univ))
-    (hint' : Integrable (t.stepTermIntegrand c D f T hs.reference Ω ∅ t' univ) (t.stepTermMeasure c f T Ω ∅ univ))
+    (hm : Measurable (t.stepTermIntegrand c f T hs.reference Ω ∅ t' univ))
+    (hint' : Integrable (t.stepTermIntegrand c f T hs.reference Ω ∅ t' univ) (t.stepTermMeasure c f T Ω ∅ univ))
     {F : GField G (C.cellNum (n + 1)) → ℝ} (hF : Measurable F) (hFb : ∃ c, ∀ V', |F V'| ≤ c) :
-    (t.stepTerm c D f T hs.reference Ω ∅ t' univ hm).complexIntegral (fun V ↦ (F V : ℂ)) =
+    (t.stepTerm c f T hs.reference Ω ∅ t' univ hm).complexIntegral (fun V ↦ (F V : ℂ)) =
       t.complexIntegral fun V => ((F (stepAverage C.toScales c.historyTests.cubeTest.hr n hk V) * c.historyTests.torusWeight t.label hk T.g V : ℝ) : ℂ) := by
   rw [ht.complexIntegral_stepTerm hs.bounded hs.isBoundaryChange hs.numbers (hs.outer Ω) (empty_subset _) hs.threshold hm hint' hF hFb]
   obtain ⟨cF, hcF⟩ := hFb

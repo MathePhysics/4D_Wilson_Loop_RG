@@ -322,6 +322,19 @@ theorem DataRegular.stepDataRegular
     (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus) : t.StepDataRegular c T :=
   fun x hx hχ Ω _ ↦ (h x hx hχ).mono_set (hW Ω)
 
+/-- **Data regular where the tests of the step pass are regular on the support of every region
+whose weight does not vanish**: the weight of `Ω_{n+1}` carries the tests of the choice
+`(Ω_{n+1}, ∅, ∅)` (`HistoryTests.stepTestsPass_of_stepRegionWeight_ne_zero`), for a state which
+reads the block field at the layer `n` (`StateLocal`). -/
+theorem DataRegularAtStep.stepDataRegular
+    {T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk}
+    (h : t.DataRegularAtStep c (fun Ω ↦ (T.W Ω).sites) (c.historyTests.newDataConstant T.ε))
+    {f : t.ComponentForm} (hf : f.StateLocal) : t.StepDataRegular c T := by
+  intro x hx hχ Ω hΩ
+  rw [← hf.data_self x] at hΩ
+  exact h x hx hχ ⟨Ω, ∅, Finset.empty_subset _, ∅⟩
+    (HistoryTests.stepTestsPass_of_stepRegionWeight_ne_zero (σ := ⟨Ω, ∅, Finset.empty_subset _, ∅⟩) hΩ)
+
 /-- **The data of a fibre are regular on the support of a region where `χ_n(Ω_n) Φ` and the weight
 of the region do not vanish** (Core, the proof of `lem:step-term`, "The identity of the step"): if
 the data of the term are regular on the supports of the regions (`StepDataRegular`), the state reads

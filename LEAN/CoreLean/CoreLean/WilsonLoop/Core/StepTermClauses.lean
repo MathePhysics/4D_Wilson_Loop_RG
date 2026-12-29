@@ -64,13 +64,13 @@ structure LastClauses (c : DensityConstants C G) (Sp : DensitySpaces N C) (u : C
   boundary_real : (u.bFamily (Fin.last n)).IsRealOnReal G
 
 variable {hT : T.HasReferenceFamilies} (hΛ : (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).newΛ = Λ) {w : StepWeights (f := f) T (Ω := Ω) (R := R) (Λ := Λ)}
-  {t' : ℝ≥0∞} {Q : Set (t.stepTermField c f T Ω R Λ)} (hm : Measurable (t.stepTermIntegrand c D f T hT Ω R t' Λ)) (φ : Site C.size → ℝ)
+  {t' : ℝ≥0∞} {Q : Set (t.stepTermField c f T Ω R Λ)} (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ)) (φ : Site C.size → ℝ)
   (Rn : (hj : n + 1 ≤ C.k) → RTermFamily N (C.pi (n + 1) hj)) (Bn : (hj : n + 1 ≤ C.k) → BoundaryFamily N (C.pi (n + 1) hj) (n + 1) t.Pending) (e a : ℝ)
 
 /-- **The new term of a step with the factor of the coupling** (Core, the proof of `thm:step-density`). -/
 abbrev newTerm (w : StepWeights (f := f) T (Ω := Ω) (R := R) (Λ := Λ)) (Q : Set (t.stepTermField c f T Ω R Λ)) : CoreTerm C G (n + 1) :=
-  (stepNewTerm hΛ w (stepNewIntegrand D hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) (t.action.extend (stepLabel T Ω R Λ) c.collection φ Rn Bn e)
-    (stepNewHistory D hT t' Q) (measurableSet_stepNewHistory hm)).mulFactor a
+  (stepNewTerm hΛ w (stepNewIntegrand hΛ w hT t' Q) (measurable_stepNewIntegrand hΛ w hm) (t.action.extend (stepLabel T Ω R Λ) c.collection φ Rn Bn e)
+    (stepNewHistory hT t' Q) (measurableSet_stepNewHistory hm)).mulFactor a
 
 /-- The component form of a term is one of the term multiplied by a factor. -/
 def _root_.CoreLean.WilsonLoop.DensityTerm.ComponentForm.mulFactor {m : ℕ} {u : CoreTerm C G m} (f : u.ComponentForm) (a : ℝ) : (u.mulFactor a).ComponentForm := { f with }
@@ -120,15 +120,15 @@ theorem isDensityTerm_newTerm {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c D
     (hΛn : t.label.stepOuter Ω ⊆ (T.W Ω).sites) (hR : R ⊆ t.label.regionInnerCubes Ω) (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n))
     (hW : (stepLabel T Ω R Λ).supportPlus ⊆ (T.W Ω).sites) (hε : c.historyTests.newDataConstant T.ε ≤ c.cubeTest.a₁v)
     -- the integrand and the history
-    (hint : ∀ y, (newTerm hΛ hm φ Rn Bn e a w Q).integrand y = (stepNewHistory D hT t' Q).indicator
+    (hint : ∀ y, (newTerm hΛ hm φ Rn Bn e a w Q).integrand y = (stepNewHistory hT t' Q).indicator
       (fun y => coreIntegrand ((newTerm hΛ hm φ Rn Bn e a w Q).testFunction c y) ((newTerm hΛ hm φ Rn Bn e a w Q).exponent c D' y)) y)
-    (hhist : ∀ᵐ y ∂(newTerm hΛ hm φ Rn Bn e a w Q).measure, (newTerm hΛ hm φ Rn Bn e a w Q).testFunction c y ≠ 0 → y ∈ stepNewHistory D hT t' Q)
+    (hhist : ∀ᵐ y ∂(newTerm hΛ hm φ Rn Bn e a w Q).measure, (newTerm hΛ hm φ Rn Bn e a w Q).testFunction c y ≠ 0 → y ∈ stepNewHistory hT t' Q)
     -- the families of the last scale
     (hlast : (newTerm hΛ hm φ Rn Bn e a w Q).LastClauses c Sp)
-    (hbg : ∀ y ∈ stepNewHistory D hT t' Q, (newTerm hΛ hm φ Rn Bn e a w Q).testFunction c y ≠ 0 →
+    (hbg : ∀ y ∈ stepNewHistory hT t' Q, (newTerm hΛ hm φ Rn Bn e a w Q).testFunction c y ≠ 0 →
       (newTerm hΛ hm φ Rn Bn e a w Q).action.BackgroundIn (stepLabel T Ω R Λ) (C.spacing 0) c.hG (Sp.regularPairs c) Sp.derived ((newTerm hΛ hm φ Rn Bn e a w Q).backgroundConfig y)
         ((newTerm hΛ hm φ Rn Bn e a w Q).fluct y) ((newTerm hΛ hm φ Rn Bn e a w Q).pending y) ((newTerm hΛ hm φ Rn Bn e a w Q).boundaryField y))
-    (hlie : ∀ y ∈ stepNewHistory D hT t' Q, ∀ i μ x, (newTerm hΛ hm φ Rn Bn e a w Q).boundaryField y i μ x ∈ G.lie) :
+    (hlie : ∀ y ∈ stepNewHistory hT t' Q, ∀ i μ x, (newTerm hΛ hm φ Rn Bn e a w Q).boundaryField y i μ x ∈ G.lie) :
     (newTerm hΛ hm φ Rn Bn e a w Q).IsDensityTerm c D' Sp := by
   -- the families of the scales `j ≤ n`
   have hne : ∀ j : Fin n, (j : ℕ) + 1 ≠ n + 1 := fun j => by have := j.isLt; omega

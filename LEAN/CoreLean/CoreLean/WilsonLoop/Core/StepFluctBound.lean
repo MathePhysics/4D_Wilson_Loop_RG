@@ -119,7 +119,7 @@ variable [NeZero N] {n : ℕ} {t : CoreTerm C G n} {c : DensityConstants C G} {D
 
 /-- Where the function under the operation of the new term does not vanish the outer tests do not vanish. -/
 theorem outerTests_ne_zero {y : t.stepTermField c f T Ω R Λ} (hw : stepTermW y ∈ (T.componentFibre hT f (stepTermFibre y)).regularSet Ω (stepTermVout y))
-    (h : t.stepTermIntegrand c D f T hT Ω R t' Λ y ≠ 0) :
+    (h : t.stepTermIntegrand c f T hT Ω R t' Λ y ≠ 0) :
     ((T.componentFibre hT f (stepTermFibre y)).fibreStep (.ofCascade Ω R Λ) (stepTermW y) (stepTermVout y)).outerTests Λ (c.historyTests.ϑ n) t' (t.label.regionInnerCubes Ω \ R) R
       (c.historyTests.stepRadius O n) (stepTermAout y) ≠ 0 := by
   have hAo := by_contra fun hA => h (StepIdentitySetting.stepTermIntegrand_of_notMem_outerPreDomain (T := T.componentFibre hT f (stepTermFibre y)) (Ω := Ω) (R := R) (t' := t')
