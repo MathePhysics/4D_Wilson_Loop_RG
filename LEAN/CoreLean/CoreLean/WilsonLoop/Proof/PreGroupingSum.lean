@@ -116,7 +116,7 @@ def IsOldData (𝔅 : Finset (TermGroup C γ hk)) (V : Finset (Multiset (TermGro
 def IsLinkData (𝔐 : Finset (Finset (C.pi (k + 1) hk').Idx))
     (l : Finset (Finset (C.pi (k + 1) hk').Idx) × Multiset (Finset (C.pi (k + 1) hk').Idx)) :
     Prop :=
-  IsLink Cubes.ClusterNotSim 𝔐 l ∧ IsVac l.2
+  ClusterIncidence.IsLink Cubes.ClusterNotSim 𝔐 l ∧ IsVac l.2
 
 /-- **A vacuum occurrence valid for a set `𝔐` of marked polymers** ([WL] `eq:vacuum-occurrences`):
 a cluster `IsVac` incompatible with `s(𝒞) ≥ 2` members of `𝔐`. -/
@@ -436,7 +436,7 @@ theorem hasSum_linkData {H₀ : P → ℂ} {κ₀ : ℝ} (hH₀ : (C.pi (k + 1) 
         ((∏ M ∈ 𝔐, Complex.exp (-Psi P H₀ M)) * Qm P H₀ 𝔐)) := by
   have hc : (∏ M ∈ 𝔐, Complex.exp (-Psi P H₀ M)) * Qm P H₀ 𝔐 ≠ 0 :=
     mul_ne_zero (prod_ne_zero_iff.2 fun _ _ ↦ Complex.exp_ne_zero _) (Complex.exp_ne_zero _)
-  refine (hasSum_prod_subtype_and_iff (p := IsLink Cubes.ClusterNotSim 𝔐)
+  refine (hasSum_prod_subtype_and_iff (p := ClusterIncidence.IsLink Cubes.ClusterNotSim 𝔐)
     (q := fun l ↦ Cubes.IsCluster P l.2) fun l _ hl ↦ linkFactor_eq_zero_of_eq_zero
       (Cubes.clusterWeight_eq_zero_of_not_isCluster H hl)
       (Cubes.clusterWeight_eq_zero_of_not_isCluster H₀ hl)).2 ?_
