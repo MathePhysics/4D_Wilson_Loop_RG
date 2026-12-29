@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Data.List.Runs
 public import CoreLean.WilsonLoop.ForMathlib.Data.List.SplitLengths
 public import CoreLean.WilsonLoop.Proof.Refine
 
-@[expose] public section
-
 /-!
 # The arcs of a loop between its intervals
 
@@ -115,6 +113,8 @@ done here).
   (a) the intervals of a group, (c) the words) and `def:dressed-loop`; `eq:pre-grouping` (the
   cyclic order of each loop).
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.ReachPotentials
 
-@[expose] public section
-
 /-!
 # The potentials of the differences along the move, for terms with long links
 
@@ -11,6 +9,8 @@ The construction of `prop:cauchy-potentials` for terms which read the form on su
 (Core, `BALABAN_CORE.tex`, `prop:boundary-potentials`): the constituents `(τ, □)` with the functions
 `eq:cauchy-constituent`, their potentials, the bound, and the sum.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.RangedFieldFar
 
-@[expose] public section
-
 /-!
 # The potentials of constituents with long links
 
@@ -16,6 +14,8 @@ hypotheses of `lem:ranged-constituents` hold.
 * `ReachConstituent`, `ReachConstituent.isRanged_fn`: the constituents and the hypotheses (a) to (d).
 * `reachPot`, `norm_reachPot_le`, `sum_reachPot`: the potentials, their bound, and their sum.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.ZoneSelf
 
-@[expose] public section
-
 /-!
 # The regular critical configurations of the data `e^{iB}` and the chart at the trivial pair
 
@@ -36,6 +34,8 @@ sites (upstream's `SupportUniv` passes between the two).  The number `r₃` is u
 
 * Core `thm:background-field`(iii), `thm:minimiser`(ii), `def:polarisation`.
 -/
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

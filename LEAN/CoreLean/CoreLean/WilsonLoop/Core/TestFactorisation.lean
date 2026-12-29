@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.History
 
-@[expose] public section
-
 /-!
 # The factorisation of test functions along unions of cubes
 
@@ -39,6 +37,8 @@ With the convention of `def:density` the test function `χ_n(Ω_n)` of a label o
 Core, `def:soft-test`, `def:parameters`(i), `def:density`, `thm:step-identity` (its proof, "The
 old test functions").
 -/
+
+@[expose] public section
 
 open Finset
 

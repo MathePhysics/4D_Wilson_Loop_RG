@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.VacuumBound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.FiniteDimensional
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.PartitionSplitting
 
-@[expose] public section
-
 /-!
 # The expectation of marked factors — `lem:marked-expansion`
 
@@ -83,6 +81,8 @@ over the individual clusters, their bounds `c #(M)` and the ratio `Ξ(𝔐) / Ξ
   (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`), `prop:marked-polymers`
   (`|Ψ(M)| ≤ c #(M)`).
 -/
+
+@[expose] public section
 
 open Finset
 

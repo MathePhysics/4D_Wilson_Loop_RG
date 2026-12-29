@@ -2,8 +2,6 @@ module
 
 public import Mathlib.RepresentationTheory.Intertwining
 
-@[expose] public section
-
 /-!
 # Intertwining maps and the action of the group algebra
 
@@ -40,6 +38,8 @@ as a `k[G]`-linear map between the modules `ρ.asModule` and `σ.asModule`
 (`Representation.IntertwiningMap.equivLinearMapAsModule`); the statements here are the unbundled
 form of this, for the action `asAlgebraHom` on the underlying `k`-modules.
 -/
+
+@[expose] public section
 
 open MonoidAlgebra
 

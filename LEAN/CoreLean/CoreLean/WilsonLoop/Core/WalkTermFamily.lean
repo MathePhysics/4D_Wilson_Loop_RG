@@ -1,10 +1,10 @@
 module
 
-public import CoreLean.SRFam
 public import CoreLean.RealWalkFamiliesI
+public import CoreLean.SRFam
 public import CoreLean.SecondEntry12
-
-@[expose] public section
+public import CoreLean.WalkFamilySum
+public import CoreLean.WalkLemmaStatements
 
 /-!
 # Families of walk terms as data — `def:walk-expansion`, `lem:real-walk-families`,
@@ -40,10 +40,9 @@ version of a family are definitions here, with the properties the Core proves of
   conjugate `𝒦̄μ = (𝒦μ^*)^*` of an operator, its real part `½(𝒦 + 𝒦̄)`, and the real version
   `𝒦^♯_ι(q) = ½(𝒦_ι(q) + \overline{𝒦_ι(q̄)})` of a family (`lem:real-walk-families`(ii)).
 * `WalkFamilies.ObjKind.IsBlockSeminorm`: block norms which also satisfy the triangle inequality.
-* `CoreLean.WilsonLoop.SameSecondEntryOn`, `WalkTermFamily.IsPairFunction`: two quadruples with
-  the same configuration and the same second entry `𝐉 = D^*_𝐔K + D_𝐔ψ + p` at the bonds of a set
-  all of whose plaquettes lie in it, and the property (i) of `lem:second-entry` of a family whose
-  terms have their values in data, sources or fields.
+* `CoreLean.WilsonLoop.SameSecondEntryOn`: two quadruples with
+  the same configuration and the same second entry `𝐉 = D^*_𝐔K + D_𝐔ψ + p` on bonds whose six
+  incident plaquettes lie in the set (`lem:second-entry`(i), see `WalkPairFunction`).
 * `CoreLean.WilsonLoop.ParamWalkTermFamily`: a family depending on a parameter.
 
 ## Main statements
@@ -56,28 +55,25 @@ version of a family are definitions here, with the properties the Core proves of
   `lem:unit-localised-positivity` and `def:fluctuation-activities`(iii) form.
 * `WalkTermFamily.IsExpansion.opParamWith_one`: at the parameters `1`, the operator with
   parameters of an expansion of `K` is `K`.
-* `lem:real-walk-families`(ii), in three parts: `WalkTermFamily.IsFamily.realVersion` (the real
-  version is a family with the same constants; `sorry`, upstream's unproved
-  `WalkFamilies.RealWalkFamiliesStatement`), `WalkTermFamily.MapsToOn.realVersion_term_isReal`
-  (at a real quadruple the terms map the objects with values in `𝔤` to such objects), and
-  `WalkTermFamily.IsExpansion.realVersion` (at a real quadruple the real version is an expansion of
-  the real part `½(𝒦 + 𝒦̄)`, which is `𝒦` on the objects with values in `𝔤^c` if `𝒦` maps the
-  objects with values in `𝔤` to such objects, `WalkTermFamily.realPartOp_apply_of_mem`).
+* `lem:real-walk-families`(ii) in three parts. `WalkTermFamily.IsFamily.realVersion` preserves
+  the walks, bounds and constants (see `WalkTermFamilyReal`). At a real quadruple,
+  `WalkTermFamily.MapsToOn.realVersion_term_isReal` gives reality of the values and
+  `WalkTermFamily.IsExpansion.realVersion` gives the expansion of the real part `½(𝒦 + 𝒦̄)`.
+  This agrees with `𝒦` on objects with values in `𝔤^c` if `𝒦` preserves objects with values
+  in `𝔤` (`WalkTermFamily.realPartOp_apply_of_mem`).
 
 ## Implementation notes
 
 * **Index types in `Type`.**  Upstream's statements quantify over index types `{I : Type}`, so
   the index type of a family lives in `Type`.
-* **The block norms are seminorms.**  The real version satisfies (W1) because the block norm of a
-  mean is at most the mean of the block norms.  Upstream's `ObjKind.IsBlockNorm` does not contain
-  the triangle inequality; `ObjKind.IsBlockSeminorm` adds it, and `IsFamily.realVersion` takes it
-  on the kind of the outputs (`dataKind_isBlockSeminorm` in `Core/StepData.lean` for the data).
 
 ## References
 
 * Core, `def:parameter-operators`, `def:walk-expansion`, `lem:walk-expansion-parameters`,
   `lem:real-walk-families`, `lem:walk-locality`, `lem:second-entry`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -309,18 +305,7 @@ def realVersion : WalkTermFamily hD RW N E₁ E₂ where
 
 variable {F}
 
-/-- **`lem:real-walk-families`(ii), the family** (Core, l. 9768): the real version of a family of
-walk terms on conjugation invariant local domains is a family of walk terms on the same local
-domains with the same walks, numbers and constants, the block norms of the outputs being
-seminorms.  Upstream states the same as a part of the Prop
-`WalkFamilies.RealWalkFamiliesStatement`, without a proof. -/
-theorem IsFamily.realVersion {G : GaugeGroup N}
-    {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)} {B : ℝ} {p : ℤ} {δ : ℝ}
-    (h𝔔 : ConjInvariant 𝔔) (hκ₂ : κ₂.IsBlockSeminorm) (h : F.IsFamily G κ₁ κ₂ 𝔔 B p δ) :
-    (F.realVersion c₁ c₂).IsFamily G κ₁ κ₂ 𝔔 B p δ := by
-  sorry
-
-/-- **`lem:real-walk-families`(ii), the reality** (Core, l. 9768): if the terms map the objects
+/-- **`lem:real-walk-families`(ii), the reality** (Core): if the terms map the objects
 with values in `𝔤^c` to such objects at the quadruples admissible on the sets of their walks, then
 at a real admissible quadruple the terms of the real version map the objects with values in `𝔤`
 to such objects. -/
@@ -338,7 +323,7 @@ theorem MapsToOn.realVersion_term_isReal {𝔔 : DomFamily (S := T) (hM := hM) (
   refine ⟨c₂.lieC.smul_mem _ (c₂.lieC.add_mem hK (c₂.lieC_star _ hK)), ?_⟩
   rw [c₂.star_smul, c₂.star_add, c₂.star_star, add_comm, map_div₀, map_one, map_ofNat]
 
-/-- **`lem:real-walk-families`(ii), the expansion** (Core, l. 9768): at a real quadruple, the real
+/-- **`lem:real-walk-families`(ii), the expansion** (Core): at a real quadruple, the real
 version of an expansion of `𝒦` is an expansion of the real part `½(𝒦 + 𝒦̄)`; by
 `realPartOp_apply_of_mem` this is `𝒦` on the objects with values in `𝔤^c` if `𝒦` maps the objects
 with values in `𝔤` to such objects. -/
@@ -358,11 +343,11 @@ end WalkTermFamily
 
 /-! ### The second entry -/
 
-/-- **Two quadruples with the same configuration and the same second entry near a set** (Core,
-`lem:second-entry`, `eq:same-second-entry`): `𝐔 = 𝐔'` and `D^*_𝐔K + D_𝐔ψ + p = D^*_𝐔K' + D_𝐔ψ' + p'`
-at the bonds `(μ, x)` of `X` all of whose plaquettes are plaquettes of `X` (have their corners in
-`X`).  The Core asks `𝐔 = 𝐔'` on `X` only; for the terms of a family the two are equivalent, the
-terms depending on the quadruple on `X(ω(ι))` only ((W2), `IsWalkFamily.local_quad`). -/
+/-- **Agreement of the configuration and the second entry** (Core, `lem:second-entry`,
+`eq:same-second-entry`). The configurations agree everywhere. The second entries agree
+at each bond of `X` for which all six incident plaquettes have all their corners in `X`.
+For a walk family on local domains, (W2) lets us require agreement of configurations only on
+the bonds of `X`, as in the Core (`IsPairFunction.eq_of_local` in `WalkFamilySecondEntry`). -/
 def SameSecondEntryOn (Φ Φ' : Quad T N) (X : Set (Site (SequenceAverages.N0 T))) : Prop :=
   Φ.U = Φ'.U ∧ ∀ μ x, (∀ ν, ν ≠ μ →
     LatticePaths.PlaqIn X μ ν x ∧ LatticePaths.PlaqIn X μ ν (x - CoreLean.unit _ ν)) →

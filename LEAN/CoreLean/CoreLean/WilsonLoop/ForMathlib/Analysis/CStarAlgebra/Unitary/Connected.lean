@@ -10,8 +10,6 @@ public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Topology.Separation.Connected
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 
-@[expose] public section
-
 /-!
 # Unitaries with a gap in their spectrum; `U(n)` and `SU(n)` are path connected
 
@@ -37,6 +35,8 @@ The statements on matrices are about the usual (entrywise) topology on `Matrix n
 proofs use the C⋆-algebra structure of `Matrix n n ℂ` given by the `ℓ²` operator norm (the scoped
 instances of `Matrix.Norms.L2Operator`), whose topology is the entrywise one.
 -/
+
+@[expose] public section
 
 open Complex Metric selfAdjoint
 

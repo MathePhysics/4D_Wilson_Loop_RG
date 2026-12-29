@@ -2,8 +2,6 @@ module
 
 public import Mathlib.RepresentationTheory.Invariants
 
-@[expose] public section
-
 /-!
 # Equivalences of representations: invariants and existence
 
@@ -25,6 +23,8 @@ Mathlib candidates, next to `Representation.Equiv` and `Representation.invariant
 phrases (in)equivalence as `Nonempty (ρ.Equiv σ)` and `IsEmpty (ρ.Equiv σ)`, for instance in
 `Representation.char_orthonormal` and in its Schur instance `Subsingleton (IntertwiningMap ρ σ)`.
 -/
+
+@[expose] public section
 
 namespace Representation
 

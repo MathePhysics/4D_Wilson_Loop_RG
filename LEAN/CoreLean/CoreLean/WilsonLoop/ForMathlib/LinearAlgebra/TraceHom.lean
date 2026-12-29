@@ -3,8 +3,6 @@ module
 public import Mathlib.LinearAlgebra.Contraction
 public import Mathlib.LinearAlgebra.Trace
 
-@[expose] public section
-
 /-!
 # The trace of the two-sided composition on a space of linear maps
 
@@ -27,6 +25,8 @@ traces into one trace, which is how the averages of products of characters are c
 `Matrix.trace_mulLeft_comp_mulRight` (`ForMathlib/LinearAlgebra/Trace.lean`) is the square-matrix
 case, proved there in coordinates.  A Mathlib candidate, next to `LinearMap.trace_tensorProduct'`.
 -/
+
+@[expose] public section
 
 open TensorProduct
 

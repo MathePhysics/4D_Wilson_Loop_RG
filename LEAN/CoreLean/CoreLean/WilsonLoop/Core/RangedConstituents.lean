@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ConstituentPotentials
 public import CoreLean.WilsonLoop.Core.WallConnectedSets
 
-@[expose] public section
-
 /-!
 # Potentials from constituents with a range
 
@@ -26,6 +24,8 @@ the grid maps which exchange axes, when the set is symmetric and the union is no
 differ. Here the term of `σ` is divided equally among the unions `Ȳ(𝔠, σ)` of all the choices; the sum over `Y` and the bounds
 are the same, and the definition refers to the adjacency of the cubes only.
 -/
+
+@[expose] public section
 
 open Finset
 

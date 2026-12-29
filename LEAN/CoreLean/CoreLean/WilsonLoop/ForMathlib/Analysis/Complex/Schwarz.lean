@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Pi
 public import Mathlib.Analysis.Complex.Schwarz
 
-@[expose] public section
-
 /-!
 # The lemma of Schwarz up to the boundary of the ball
 
@@ -33,6 +31,8 @@ on the boundary, where this form applies.
 
 A Mathlib candidate, for `Mathlib/Analysis/Complex/Schwarz.lean`.
 -/
+
+@[expose] public section
 
 open Metric Set
 

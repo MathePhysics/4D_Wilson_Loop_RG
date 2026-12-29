@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LoopWord
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.FiniteDimensional
 
-@[expose] public section
-
 /-!
 # The expansion of the word of a family in the localisation parameters
 
@@ -98,6 +96,8 @@ multilinearity, as the words of [WL] `sec:dressed-loops`(c).
   `sec:localisation-expansion`: the parameters, `eq:parameter-expansion` and the remarks after it,
   "Arcs and groups", `lem:word-expansion`; Section `sec:dressed-loops`(a)–(c), `lem:word-norm`.
 -/
+
+@[expose] public section
 
 open Finset Metric PiTensorProduct SimpleGraph ContinuousMultilinearMap.PartitionSplitting
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.FurtherPotentials
 public import CoreLean.WilsonLoop.Core.MeanIntegral
 
-@[expose] public section
-
 /-!
 # The fluctuation integral with a mean on a union of polymers, and further potentials —
 `prop:mean-integral`(iii), (iv)
@@ -62,6 +60,8 @@ higher rate:
 * Core, `prop:mean-integral`(iii)–(v), `eq:mean-integral-logarithm`,
   `eq:mean-integral-difference`, `thm:polymer-logarithm`, `lem:activity-term` (the case (b)).
 -/
+
+@[expose] public section
 
 open Metric
 

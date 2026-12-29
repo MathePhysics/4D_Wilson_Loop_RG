@@ -2,8 +2,6 @@ module
 
 public import Mathlib.MeasureTheory.Constructions.Pi
 
-@[expose] public section
-
 /-!
 # Finite products of measures: currying and exchanging coordinates
 
@@ -42,6 +40,8 @@ and `Mathlib/MeasureTheory/MeasurableSpace/Constructions.lean` (`Measurable.set_
 Mathlib has the infinite-product analogue of the currying, `Measure.infinitePi_map_piCurry_symm`,
 for probability measures only.
 -/
+
+@[expose] public section
 
 open Set Function
 

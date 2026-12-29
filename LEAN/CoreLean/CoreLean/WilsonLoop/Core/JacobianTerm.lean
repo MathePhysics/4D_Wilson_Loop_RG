@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 public import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLog
 
-@[expose] public section
-
 /-!
 # The logarithm `𝗓_c` of the first factor of the Jacobian — `lem:jacobian-factor`
 
@@ -93,6 +91,8 @@ the parts of `lem:jacobian-factor` which follow from the series alone.
 * Core, `lem:jacobian-factor`, `eq:jacobian-term`, `def:unit-average`(ii),
   `lem:unit-average-bond`(i).
 -/
+
+@[expose] public section
 
 open Module
 

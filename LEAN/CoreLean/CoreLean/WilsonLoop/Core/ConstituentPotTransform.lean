@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ConstituentPot
 public import CoreLean.LACritQuad
 
-@[expose] public section
-
 /-!
 # The potentials of constituents at two quadruples
 
@@ -16,6 +14,8 @@ which agrees on `Y` with the transform of another one.
 * `StepConstituent.withK`: a constituent with another function; `constituentPot_transform`: the potentials agree.
 * `continuous_constituentPot`: the continuity in further variables of the functions `K`.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 

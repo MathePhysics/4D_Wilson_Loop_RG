@@ -7,8 +7,6 @@ public import Mathlib.Topology.Algebra.Star
 public import Mathlib.Topology.ContinuousMap.Algebra
 public import Mathlib.Topology.Instances.Matrix
 
-@[expose] public section
-
 /-!
 # Regular functions on the general linear group and the Zariski closure of a subgroup
 
@@ -54,6 +52,8 @@ needs, and the invariance properties are one induction on the generators
 (`Algebra.adjoin_induction`).  Mathlib has no algebraic groups; a Mathlib candidate for the
 part of the theory that the closed linear groups need.
 -/
+
+@[expose] public section
 
 open Matrix
 

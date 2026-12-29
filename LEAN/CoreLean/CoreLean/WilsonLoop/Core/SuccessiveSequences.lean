@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.ReducedRegions
 
-@[expose] public section
-
 /-!
 # The successive sequences of the stages of the operation
 
@@ -35,6 +33,8 @@ one before it in the domain of the scale `j` alone, which grows by `D_{j-1}`.
   `CoreLean.WilsonLoop.Label.IsSmallOld.reducedΩ_eq_union_stageDomain`: the stage `m` adds `D_j`
   to the domain of the scale `j + 1 = h + m + 1` and changes nothing else.
 -/
+
+@[expose] public section
 
 open Finset
 

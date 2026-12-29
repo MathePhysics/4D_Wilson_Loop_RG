@@ -3,8 +3,6 @@ module
 public import Mathlib.Algebra.Exact.Basic
 public import Mathlib.Algebra.Module.Projective
 
-@[expose] public section
-
 /-!
 # The chart `ker T × F ≃ E` of a right inverse of `T : E → F`
 
@@ -30,6 +28,8 @@ A right inverse `s` of a linear map `T : E →ₗ[R] F` (`T ∘ₗ s = id`) spli
 A Mathlib candidate, for `Mathlib/Algebra/Exact/Basic.lean`.  It is the chart in which fibre
 integrals `∫ δ(Tx − y) f(x) dx` are computed (`LinearMap.fiberIntegral`).
 -/
+
+@[expose] public section
 
 open Function
 

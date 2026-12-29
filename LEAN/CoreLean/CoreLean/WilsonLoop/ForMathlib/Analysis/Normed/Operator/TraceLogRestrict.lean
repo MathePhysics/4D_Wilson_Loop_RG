@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.LocallyConvex.HahnBanach
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLog
 
-@[expose] public section
-
 /-!
 # Holomorphic families of operators on an invariant subspace, and `tr log (1 + T)`
 
@@ -50,6 +48,8 @@ operator norm, not an inner product norm, so a projection of Hahn–Banach is us
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:jacobian-factor`(iii): `tr log (I + E_c)`
   is holomorphic in the configuration, with `E_c` holomorphic and of norm at most `1/4`.
 -/
+
+@[expose] public section
 
 open Filter Topology ContinuousLinearMap
 

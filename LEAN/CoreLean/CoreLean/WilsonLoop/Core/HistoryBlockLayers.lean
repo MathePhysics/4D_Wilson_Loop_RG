@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.OperationHistory
 public import CoreLean.WilsonLoop.Core.HistoryLayerPlaquettes
 public import CoreLean.WilsonLoop.Core.InactiveOperation
 public import CoreLean.WilsonLoop.Core.LabelBackgroundLocality
@@ -104,7 +103,7 @@ In the Core `a_n = K_b ε̄_n` and
 def BlockLayerIncrement (a : ℕ → ℝ) (θ : ℕ → ℕ → ℝ) : Prop :=
   ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ (f : ℓ.Formation) (ρ : ℓ.RChoice) (hLR : 27 < C.L * C.R n)
     (β : ℕ → ℝ), (∀ j ≤ n, β j ≤ a n) → H.FormationLayerPlaquettes f.blockStart.2 β →
-    ∀ V : Data G C.toScales, (f.operation ρ hLR).HasOperationHistory H V →
+    ∀ V : Data G C.toScales, (f.operation ρ hLR).HasHistory H V →
       H.labelTest (ℓ.rLabel ρ hLR) (V n) ≠ 0 →
       ∀ j < n - (H.op n).depth, ∀ (x : Site C.size) (μ ν : Fin 4), μ ≠ ν →
         plaqCorners x μ ν ⊆ (ℓ.rLabel ρ hLR).supportPlus →
@@ -129,7 +128,7 @@ theorem formationLayerPlaquettes_operation_of_not_isActive {n : ℕ} {ℓ : Labe
     (hn : ¬ (H.op n).IsActive C n) {β : ℕ → ℝ} (h : H.FormationLayerPlaquettes f β) :
     H.FormationLayerPlaquettes (f.operation ρ hLR) β := by
   intro hm V hV hχ
-  obtain ⟨⟨W, hW, hχW, hVW⟩, hρ, -⟩ := (f.hasOperationHistory_operation ρ hLR V).1 hV
+  obtain ⟨⟨W, hW, hχW, hVW⟩, hρ, -⟩ := (f.hasHistory_operation ρ hLR V).1 hV
   have h𝒳 : ρ.treated = ∅ := hρ.eq_empty_of_not_isActive hn
   rw [Label.rLabel_eq_self_of_treated_eq_empty h𝒳 hLR] at hχ hVW ⊢
   rw [Label.RChoice.shrunkRegion_eq_empty_of_treated_eq_empty h𝒳] at hVW

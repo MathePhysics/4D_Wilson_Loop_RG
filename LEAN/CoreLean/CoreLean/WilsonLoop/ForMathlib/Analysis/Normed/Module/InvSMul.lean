@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Module
 
-@[expose] public section
-
 /-!
 # The difference of two quotients
 
@@ -17,11 +15,26 @@ to `Z_A + Z_B` (`norm_inv_smul_sub_inv_smul_le`, `norm_inv_smul_sub_inv_smul_le_
 the physical quotient of [WL] §11.2 (proof of `thm:cauchy`), where `Z_X` are the masses and `N_X`
 the numerators of two runs.
 
-Mathlib candidates, for `Mathlib/Analysis/Normed/Module/Basic.lean` (the identity, for
+For a change of numerator and denominator in a single run, `inv_add_smul_add_sub_inv_smul`
+expresses the change of the quotient in terms of the original quotient and the new denominator.
+
+Mathlib candidates, for `Mathlib/Analysis/Normed/Module/Basic.lean` (the identities, for
 `Mathlib/Algebra/Module/Basic.lean`).
 -/
 
+@[expose] public section
+
 section Identity
+
+/-- Changing `N, Z` by `ΔN, ΔZ` changes the quotient by `(ΔN - ΔZ • (N / Z)) / (Z + ΔZ)`.
+In [WL] `prop:stopping-shells` the increments come from exchanging tests. For the removal
+step of `lem:old-component` (`eq:removal`) and `cor:unmatched-old` they are the negatives
+of the discarded numerator and mass. -/
+theorem inv_add_smul_add_sub_inv_smul {𝕜 E : Type*} [DivisionRing 𝕜] [AddCommGroup E]
+    [Module 𝕜 E] {z dz : 𝕜} (hz : z ≠ 0) (hz' : z + dz ≠ 0) (n dn : E) :
+    (z + dz)⁻¹ • (n + dn) - z⁻¹ • n = (z + dz)⁻¹ • (dn - dz • z⁻¹ • n) := by
+  rw [eq_inv_smul_iff₀ hz', smul_sub, smul_inv_smul₀ hz', add_smul, smul_inv_smul₀ hz,
+    add_sub_add_left_eq_sub]
 
 variable {𝕜 E : Type*} [Field 𝕜] [AddCommGroup E] [Module 𝕜 E]
 

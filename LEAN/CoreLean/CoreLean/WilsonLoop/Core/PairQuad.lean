@@ -2,9 +2,9 @@ module
 
 public import CoreLean.WilsonLoop.Core.DeterminantPolymerCongr
 public import CoreLean.WilsonLoop.Core.JacobianLevelLocality
+public import CoreLean.WilsonLoop.Core.PairAction
+public import CoreLean.WilsonLoop.Core.PairSpaceGauge
 public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
-
-@[expose] public section
 
 /-!
 # The quadruple of a pair — `lem:space-admissible`, `lem:pair-terms`(ii)
@@ -36,9 +36,11 @@ the forms (`lem:pair-terms`(ii), "the function of the pair").
 * `CoreLean.WilsonLoop.SecondEntryForms.IsFormOf.withConfig_p`: `p''` is the Core's
   `p + (D^*_U - D^*_𝐔)K + (D_U - D_𝐔)ψ` at the interior bonds.
 * `CoreLean.WilsonLoop.pairQuad_J_cast`: the second entry of `q₁` is `𝐉` at the interior bonds.
-* `CoreLean.WilsonLoop.PairOn.gauge_mem_pairConditionsSet` (sorried): the slices of `𝔓_X` are
-  invariant under the gauge transformations with values in `G` (the remark after
-  `def:pair-space`, for the conditions (i)–(iii)).
+* `CoreLean.WilsonLoop.PairOn.gauge_mem_pairConditionsSet`,
+  `CoreLean.WilsonLoop.isGaugeInvariant_pairConditionsSet`: the slices of `𝔓_X` are invariant
+  under the gauge transformations with values in `G` (the remark after `def:pair-space`, for the
+  conditions (i)–(iii); `Core/PairSpaceGauge.lean`), at the scales `j ≤ k`.
+* `CoreLean.WilsonLoop.isCore_pairQuad`: the quadruple is in the class of `lem:second-entry`.
 * `CoreLean.WilsonLoop.WalkTermFamily.IsPairFunction.determinantPolymerTerm_pairQuad_eq`:
   **`lem:pair-terms`(ii), the function of the pair**: `𝖤^d(X)` at `q₁` does not depend on the
   forms, for the quadruples admissible on `X⁻`.
@@ -59,6 +61,8 @@ the forms (`lem:pair-terms`(ii), "the function of the pair").
 * Core `def:pair-space`, the remark after it, `def:local-divergence-form`,
   `lem:space-admissible`, `lem:pair-terms`, `lem:unit-second-entry`, `def:unit-walks`.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -149,6 +153,17 @@ def cast (h : n = n') (F : SecondEntryForms N n) : SecondEntryForms N n' :=
 @[simp]
 theorem cast_rfl (F : SecondEntryForms N n) : F.cast rfl = F :=
   rfl
+
+/-- The transports along two equalities of sizes compose. -/
+@[simp]
+theorem cast_cast {n'' : ℕ} (h : n = n') (h' : n' = n'') (F : SecondEntryForms N n) :
+    (F.cast h).cast h' = F.cast (h.trans h') := by
+  subst h h'
+  rfl
+
+/-- Forms transported back and forth are the forms. -/
+theorem cast_cast_symm (h : n = n') (F : SecondEntryForms N n') : (F.cast h.symm).cast h = F := by
+  rw [cast_cast, cast_rfl]
 
 @[simp]
 theorem cast_K_apply_cast (h : n = n') (F : SecondEntryForms N n) (μ ν : Fin 4) (x : Site n) :
@@ -247,6 +262,22 @@ theorem pairQuad_U (h : n = SequenceAverages.N0 T) (q : PairOn N X) (F : SecondE
     (pairQuad h q F).U = q.toConfig.cast h :=
   rfl
 
+/-- **The quadruple of a pair belongs to the class of `lem:second-entry`** (Core,
+`lem:space-admissible`). The configuration is extended by the identity. Replacing the
+remainder by `p″` leaves the antisymmetric two-form unchanged. -/
+theorem isCore_pairQuad {G : GaugeGroup N} (h : n = SequenceAverages.N0 T) {q : PairOn N X}
+    {F : SecondEntryForms N n} (hU : ∀ b, q.U b ∈ G.complexified)
+    (hK : ∀ μ ν x, F.K ν μ x = -F.K μ ν x) : (pairQuad h q F).IsCore G := by
+  refine ⟨?_, SecondEntryForms.cast_K_antisymm h
+    (F := F.withConfig (PairConcrete.aC T) q.toConfig X q.J) hK⟩
+  intro μ y
+  obtain ⟨x, rfl⟩ := Site.cast_surjective h y
+  rw [pairQuad_U, Config.cast_apply_cast]
+  unfold PairOn.toConfig
+  split
+  · exact hU _
+  · exact G.complexified.one_mem
+
 /-- **The second entry of `q₁` is `𝐉` at the interior bonds of `X`** (Core,
 `lem:space-admissible`: `𝐉 = D^*_𝐔K + D_𝐔ψ + p''` at the interior bonds). -/
 theorem pairQuad_J_cast [NeZero (SequenceAverages.N0 T)] (h : n = SequenceAverages.N0 T)
@@ -282,16 +313,24 @@ theorem pairSpace_subset_pairConditionsSet [NeZero N] (P : PairSpaceParams N C G
 
 /-- **The slices of `𝔓_X` are invariant under the gauge transformations with values in `G`** (Core,
 the remark after `def:pair-space`, for the conditions (i)–(iii); the condition (iv) of `pairSpace`
-is not part of `𝔓_X`): `u` carries the real part `U` to `U^u`, the form `A'` to `Ad_u A'`, the
-gauges `v` of the boxes to `v u⁻¹` and the forms `K`, `ψ`, `p` of the second entry to their
-transforms, with the same norms and Hölder seminorms (`Ad_u` is an isometry, and the transports
-along the shortest paths of the seminorms, which lie in `X`, are covariant).  Only the values of `u`
-at the sites of `X` enter. -/
-theorem PairOn.gauge_mem_pairConditionsSet {q : PairOn N X}
+is not part of `𝔓_X`), at the scales `j ≤ k` of `def:pair-space` (`j ∈ [k]`): `u` carries the real
+part `U` to `U^u`, the form `A'` to `Ad_u A'`, the gauges `v` of the boxes to `v u⁻¹` and the forms
+`K`, `ψ`, `p` of the second entry to their transforms, with the same norms and Hölder seminorms
+(`Ad_u` is an isometry, and the transports along the shortest paths of the seminorms, which lie
+in `X` for `j ≤ k`, are covariant): `IsPairSpaceRep.exists_gauge`.  Only the values of `u` at the
+sites of `X` enter. -/
+theorem PairOn.gauge_mem_pairConditionsSet (hj : j ≤ C.k) {q : PairOn N X}
     (hq : q ∈ pairConditionsSet C G βd Br j X α₀ α₁ γ₀) {u : Site C.size → GLN}
     (hu : ∀ x ∈ X, u x ∈ G.carrier) :
-    q.gauge u ∈ pairConditionsSet C G βd Br j X α₀ α₁ γ₀ := by
-  sorry
+    q.gauge u ∈ pairConditionsSet C G βd Br j X α₀ α₁ γ₀ :=
+  let ⟨_, _, h⟩ := hq
+  h.exists_gauge hj hu
+
+/-- **The slices of `𝔓_X` are gauge invariant sets of pairs** (`PairOn.IsGaugeInvariant`), at the
+scales `j ≤ k` (`PairOn.gauge_mem_pairConditionsSet`). -/
+theorem isGaugeInvariant_pairConditionsSet (hj : j ≤ C.k) :
+    PairOn.IsGaugeInvariant G (pairConditionsSet C G βd Br j X α₀ α₁ γ₀) :=
+  fun v _ hq ↦ PairOn.gauge_mem_pairConditionsSet hj hq fun x _ ↦ (v x).2
 
 end PairConditions
 
@@ -307,8 +346,9 @@ theorem CubeGrid.innerSites_cast_subset [NeZero n] {n' : ℕ} [NeZero n'] (g : C
 
 /-- **`lem:pair-terms`(ii), the function of the pair**: for a family whose terms depend on the
 second entry only (`lem:second-entry`(i)), `𝖤^d(X)` takes the same value at the quadruples `q₁` of
-a pair with two choices of the forms of its second entry, if both are admissible on `X⁻`
-(`admissible_pairQuad`) and `X⁻` lies in the pair's set `X` (`CubeGrid.innerSites_cast_subset`). -/
+a pair with configuration in `G^c` and two choices of forms with antisymmetric `K`, if both
+quadruples are admissible on `X⁻` (`admissible_pairQuad`) and `X⁻` lies in the pair's set `X`
+(`CubeGrid.innerSites_cast_subset`). -/
 theorem WalkTermFamily.IsPairFunction.determinantPolymerTerm_pairQuad_eq [NeZero n]
     {G : GaugeGroup N} (hG : G.LieInput) {T : SeqDom} [NeZero (SequenceAverages.N0 T)]
     {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {ΩD : Set (Tor (ellT T.L T.mT))} {hD : GridDirichlet T hM hR ΩD} {RW : ℕ}

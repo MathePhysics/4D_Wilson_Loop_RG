@@ -7,8 +7,6 @@ public import Mathlib.Analysis.LocallyConvex.SeparatingDual
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import CoreLean.WilsonLoop.GaugeGroup.Killing
 
-@[expose] public section
-
 /-!
 # `Ad(G)`-invariant bilinear forms on `𝔤`
 
@@ -53,6 +51,8 @@ The derivative of `t ↦ e^{itZ} X e^{-itZ}` is computed in `M_N(ℂ)`, with the
 * Core, `lem:lie-algebra` (the derivative of `Ad_{e^{itA}}`), `def:polarisation`(ii) and the
   remark after it (the coefficients `Π(b, b')`).
 -/
+
+@[expose] public section
 
 open Complex NormedSpace
 

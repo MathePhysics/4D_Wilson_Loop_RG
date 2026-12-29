@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Statement
 
-@[expose] public section
-
 /-!
 # Theorem 1.5 of [WL] from the three theorems on which its proof rests
 
@@ -31,6 +29,8 @@ This file states the last two for an `RGConstruction` (the first,
   with `K₀(𝒞) = j_q + 1` ([WL] `eq:index-k-zero`), when the first coefficient of the coupling
   flow is the one-loop coefficient `c = 11 κ / (48 π²)` of `G`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

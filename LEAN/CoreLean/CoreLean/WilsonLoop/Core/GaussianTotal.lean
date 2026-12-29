@@ -9,15 +9,12 @@ public import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 public import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 public import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
 
-@[expose] public section
-
 /-!
 # The total of the Gaussian factors
 
-Supplement `S-prop:gaussian-total`: on a torus of the chain `𝔗_∞` which admits the step `k`, the
-symbol of the polarisation of `ℒ_k(B) = Σ_{j<k} log Z^{(j)}(U_k(e^{iB})) + const` is
-`Φ_k Δ̂_k(p)`, `Φ_k = Σ_{j=1}^k b_j`, up to `C_G + ε_k(p)`.  The Supplement proves it in three
-steps, which are here named theorems:
+Supplement `S-prop:gaussian-total`: on a torus of the chain `𝔗_∞`, the symbol of the polarisation of
+`ℒ_k(B) = Σ_{j<k} log Z^{(j)}(U_k(e^{iB})) + const` is `Φ_k Δ̂_k(p)`, `Φ_k = Σ_{j=1}^k b_j`, up to
+`C_G + ε_k(p)`.  The Supplement proves it in three steps, which are here named theorems:
 
 * **the reduction** (`S-lem:level-lift`(iv),(v)): the difference of the two polarisations is the
   sum over the levels `j ≤ k` of the forms `R_j = Π_j - b_j Π^a_j` of the levels, read on the fields
@@ -89,6 +86,8 @@ steps, which are here named theorems:
 * Core `prop:polarisation`, `lem:action-coefficient`, `lem:minimal-sums`.
 -/
 
+@[expose] public section
+
 open Filter Matrix CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 open scoped Topology Matrix.Norms.L2Operator
 
@@ -143,7 +142,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 /-- **The polarisations of the levels vanish on the gradients** (Core `prop:polarisation`(iii), for
 the family `𝐄^{(j+1)}_0` of the level, which is a family of regular terms by
 `S-lem:zero-order-family`; the input of the proof of Supplement `S-prop:gaussian-total`, "The
-symbols"): in the regime, on every torus of the chain which admits the step `n + 1`, the
+symbols"): in the regime, on every torus of the chain, the
 polarisation of the functional of every level `j + 1 ≤ n + 1` has `Π_{j+1}(dλ, B) = 0`.
 
 The Core's proof: the functional is invariant under the gauge transformations `g` of `T^{(j+1)}`
@@ -159,21 +158,20 @@ given by regular terms (`ZeroCouplingSetting.exists_regularTermsPresentation_lev
 theorem polarisation_levelFunction_bondGradient [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ (j : Fin (n + 1)) (l : Site ((P.chainScales n m).cellNum (j + 1)) →
-          LieSpace G.lieInput_of_compactSpace) B,
-          polarisation (P.levelFunction n m j) (bondGradient _ l) B = 0 := by
+      ∀ (j : Fin (n + 1)) (l : Site ((P.chainScales n m).cellNum (j + 1)) →
+        LieSpace G.lieInput_of_compactSpace) B,
+        polarisation (P.levelFunction n m j) (bondGradient _ l) B = 0 := by
   refine ZeroCouplingSetting.eventually_regime_of_odd fun hL h49 ↦ ?_
   obtain ⟨R₀, P₀, -, hP₀, hrep⟩ :=
     ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction (G := G) hL h49 hsimple
-  filter_upwards [hrep] with P ⟨α₀, α₁, E₀, κ, hα₀, hα₁, hE₀, hκ, hrep⟩ n m hstep j l B
-  obtain ⟨r⟩ := hrep n m hstep j
+  filter_upwards [hrep] with P ⟨α₀, α₁, E₀, κ, hα₀, hα₁, hE₀, hκ, hrep⟩ n m j l B
+  obtain ⟨r⟩ := hrep n m j
   exact r.polarisation_bondGradient_eq_zero (isClosed_mats G) G.isConnected_carrier hsimple hP₀
-    hα₀ hα₁ hE₀ (by linarith) l B
+    hα₀ hα₁ hE₀ (RetainedSmallField.le_polarisationKappa.trans hκ) l B
 
 /-- **The polarisations of the levels annihilate the gradients** (the proof of Supplement
 `S-prop:gaussian-total`, "The symbols", the first two relations `S-eq:level-symbols` for `Π_{j+1}`):
-in the regime, on every torus of the chain which admits the step `n + 1`, the symbol of the
+in the regime, on every torus of the chain, the symbol of the
 polarisation of the functional of every level `j + 1 ≤ n + 1` has
 `Π̂_{j+1}(θ) v(θ) = 0` and `v(θ)^* Π̂_{j+1}(θ) = 0`, `v(θ) = (e^{iθ_μ} - 1)_μ`: from the vanishing
 on the gradients (`polarisation_levelFunction_bondGradient`), the translation invariance
@@ -182,21 +180,20 @@ on the gradients (`polarisation_levelFunction_bondGradient`), the translation in
 theorem polarisationSymbol_levelFunction_annihilates [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ (j : Fin (n + 1)) (θ : Site ((P.chainScales n m).cellNum (j + 1))),
-          (polarisationSymbol (P.levelFunction n m j) (planeWave θ)).Annihilates
-            (d1sym (momentum θ)) := by
+      ∀ (j : Fin (n + 1)) (θ : Site ((P.chainScales n m).cellNum (j + 1))),
+        (polarisationSymbol (P.levelFunction n m j) (planeWave θ)).Annihilates
+          (d1sym (momentum θ)) := by
   filter_upwards [polarisation_levelFunction_bondGradient hsimple, contDiffAt_levelFunction]
-    with P hgrad hC n m h j θ
+    with P hgrad hC n m j θ
   rw [← gradientSymbol_planeWave_eq_d1sym]
   exact polarisationSymbol_annihilates (hC n m j) (levelFunction_comp_translateBond P j)
-    (hgrad n m h j) _
+    (hgrad n m j) _
 
 /-- **The symbols of the levels are small at small momenta** (the proof of Supplement
 `S-prop:gaussian-total`, "The symbols", the third relation `S-eq:level-symbols` before its
 weakening to `α = 1/4`): in the regime there are a number `C ≥ 0` and numbers `ε(m) ≥ 0`,
-`ε(m) → 0` along the chain, such that on every torus `𝕋_m` of the chain which admits the step
-`n + 1`, at every level `j + 1 ≤ n + 1` and every momentum `θ ≠ 0` of `T^{(j+1)}`,
+`ε(m) → 0` along the chain, such that on every torus `𝕋_m` of the chain,
+at every level `j + 1 ≤ n + 1` and every momentum `θ ≠ 0` of `T^{(j+1)}`,
 `‖r_{j+1}(θ)‖ ≤ C |θ|³ + ε(m)`.  The source's `C = (16/3) C' Σ_n |n|_∞³ e^{-δ_R |n|_∞}` and
 `ε_𝕋 = 4(1 + 4π + 8π²) ε'` depend on the constants of the construction only and on the side of the
 torus in the units of `T^{(k)}`, which is `2L^{e+m+1}` for every step; the proof expands
@@ -221,9 +218,8 @@ in its proof (`levelMoment_eq_zeroCouplingMoment`, ledger row 430). -/
 theorem exists_norm_levelSymbol_le_cube [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C : ℝ, 0 ≤ C ∧ ∃ ε : ℕ → ℝ,
       Tendsto ε atTop (𝓝 0) ∧ (∀ m, 0 ≤ ε m) ∧ ∀ n m : ℕ,
-        (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-          ∀ (j : Fin (n + 1)) (θ : Site ((P.chainScales n m).cellNum (j + 1))), θ ≠ 0 →
-            ‖P.levelSymbol n m j θ‖ ≤ C * (∑ μ, momentum θ μ ^ 2) ^ (3 / 2 : ℝ) + ε m := by
+        ∀ (j : Fin (n + 1)) (θ : Site ((P.chainScales n m).cellNum (j + 1))), θ ≠ 0 →
+          ‖P.levelSymbol n m j θ‖ ≤ C * (∑ μ, momentum θ μ ^ 2) ^ (3 / 2 : ℝ) + ε m := by
   filter_upwards [exists_norm_polarisationSymbol_levelFunction_sub_le hsimple,
     exists_abs_zeroCouplingCoeff_le hsimple,
     exists_abs_levelMoment_sub_zeroCouplingCoeff_le_uniform hsimple] with
@@ -237,7 +233,7 @@ theorem exists_norm_levelSymbol_le_cube [ConnectedSpace G.carrier] (hsimple : G.
     simp only [η]
     ring_nf
   refine ⟨C₁ + Cb * Ca, by positivity, fun m ↦ ε₁ m + 32 * Real.pi ^ 2 * η m, ?_,
-    fun m ↦ by have := hε₁₀ m; positivity, fun n m h j θ _ ↦ ?_⟩
+    fun m ↦ by have := hε₁₀ m; positivity, fun n m j θ _ ↦ ?_⟩
   · simpa using hε₁.add (hη.const_mul (32 * Real.pi ^ 2))
   set p := momentum θ
   set T := transverseSymbol p
@@ -260,10 +256,10 @@ theorem exists_norm_levelSymbol_le_cube [ConnectedSpace G.carrier] (hsimple : G.
   rw [norm_smul, norm_smul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_real,
     Real.norm_eq_abs]
   have h₂ : |β - b| * ‖T‖ ≤ η m * (32 * Real.pi ^ 2) :=
-    mul_le_mul (h₃ n m h j) hT (norm_nonneg _) (by positivity)
+    mul_le_mul (h₃ n m j) hT (norm_nonneg _) (by positivity)
   have h₄ : |b| * ‖minimalSymbol (Blocks.half L (j + 1)) p - T‖ ≤ Cb * (Ca * ρ ^ (3 / 2 : ℝ)) :=
     mul_le_mul (hb j) (ha _ p (abs_momentum_le θ)) (norm_nonneg _) hCb
-  have h₅ := h₁ n m h j θ
+  have h₅ := h₁ n m j θ
   nlinarith
 
 /-- `|θ|³ ≤ (2π)^{1/2} |θ|^{5/2}` on the momenta, `|θ| ≤ 2π`. -/
@@ -282,13 +278,12 @@ theorem sum_momentum_sq_rpow_three_halves_le {K : ℕ} [NeZero K] (θ : Site K) 
 theorem exists_norm_levelSymbol_le [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ CR : ℝ, 0 ≤ CR ∧ ∃ ε : ℕ → ℝ,
       Tendsto ε atTop (𝓝 0) ∧ (∀ m, 0 ≤ ε m) ∧ ∀ n m : ℕ,
-        (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-          ∀ (j : Fin (n + 1)) (θ : Site ((P.chainScales n m).cellNum (j + 1))), θ ≠ 0 →
-            ‖P.levelSymbol n m j θ‖ ≤ CR * (∑ μ, momentum θ μ ^ 2) ^ (5 / 4 : ℝ) + ε m := by
+        ∀ (j : Fin (n + 1)) (θ : Site ((P.chainScales n m).cellNum (j + 1))), θ ≠ 0 →
+          ‖P.levelSymbol n m j θ‖ ≤ CR * (∑ μ, momentum θ μ ^ 2) ^ (5 / 4 : ℝ) + ε m := by
   filter_upwards [exists_norm_levelSymbol_le_cube hsimple] with P hP
   obtain ⟨C, hC, ε, hε, hε₀, hbd⟩ := hP
   refine ⟨C * (4 * Real.pi ^ 2) ^ (1 / 4 : ℝ), by positivity, ε, hε, hε₀,
-    fun n m h j θ hθ ↦ (hbd n m h j θ hθ).trans ?_⟩
+    fun n m j θ hθ ↦ (hbd n m j θ hθ).trans ?_⟩
   rw [mul_assoc]
   gcongr
   exact sum_momentum_sq_rpow_three_halves_le θ
@@ -299,20 +294,20 @@ regime: the first two from `polarisationSymbol_levelFunction_annihilates` and th
 theorem exists_isLevelSymbol_levelSymbol [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ CR : ℝ, 0 ≤ CR ∧ ∃ ε : ℕ → ℝ,
       Tendsto ε atTop (𝓝 0) ∧ (∀ m, 0 ≤ ε m) ∧ ∀ n m : ℕ,
-        (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
+        ∀ j : Fin (n + 1),
           IsLevelSymbol (P.levelSymbol n m j) (1 / 4) CR (ε m) := by
   filter_upwards [polarisationSymbol_levelFunction_annihilates hsimple,
     exists_norm_levelSymbol_le hsimple] with P htr hbd
   obtain ⟨CR, hCR, ε, hε, hε₀, hbd⟩ := hbd
-  refine ⟨CR, hCR, ε, hε, hε₀, fun n m h j ↦ ⟨fun θ ↦ ?_, fun θ hθ ↦ ?_⟩⟩
-  · exact (htr n m h j θ).sub ((minimalSymbol_annihilates _ _).smul _)
-  · convert hbd n m h j θ hθ using 3
+  refine ⟨CR, hCR, ε, hε, hε₀, fun n m j ↦ ⟨fun θ ↦ ?_, fun θ hθ ↦ ?_⟩⟩
+  · exact (htr n m j θ).sub ((minimalSymbol_annihilates _ _).smul _)
+  · convert hbd n m j θ hθ using 3
     norm_num
 
 /-! ### The reduction to the levels -/
 
 /-- **The Gaussian total is invariant under the symmetries of `T^{(n+1)}`** near `0`, for every
-setting, on every torus of the chain which admits the step `n + 1`: for every isometry `h` of the
+setting, on every torus of the chain: for every isometry `h` of the
 lattice `T^{(n+1)}` (`LatticeSymm`), `ℒ_{n+1} ∘ h = ℒ_{n+1}` near `0`.  This is the invariance of
 the function itself, stronger than the source's use of it: the proof of Supplement
 `S-prop:gaussian-total` reads `Π_ℒ` on its symbol by `S-eq:symbol-plane-wave`, which needs only
@@ -330,7 +325,6 @@ the transports of the step `j` are means there,
 of `h` to the fine lattice, which is the lift of a symmetry of `T^{(j+1)}` (the refinement of `h⁻¹`,
 `CubeGrid.liftSymm_refineSymm`; `gaussianNormalisation_latticeSymm`). -/
 theorem gaussianTotal_comp_latticeSymm (P : ZeroCouplingSetting G L) {n m : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
     (h : LatticeSymm ((P.chainScales n m).cellNum (n + 1))) :
     P.gaussianTotal n m ∘ h.fieldEquiv (LieSpace G.lieInput_of_compactSpace) =ᶠ[𝓝 0]
       P.gaussianTotal n m := by
@@ -344,20 +338,19 @@ theorem gaussianTotal_comp_latticeSymm (P : ZeroCouplingSetting G L) {n m : ℕ}
   exact this
 
 /-- **The Gaussian total is invariant under the translations of `T^{(n+1)}`** near `0`, for every
-setting, on every torus of the chain which admits the step `n + 1`: the hypothesis of
+setting, on every torus of the chain: the hypothesis of
 `polarisationForm_planeWaveField` (`IsTranslationInvariantCoeff.of_comp_translateBond`); the
 case of the translations of `gaussianTotal_comp_latticeSymm` (`LatticeSymm.fieldEquiv_translation`).
 -/
 theorem gaussianTotal_comp_translateBond (P : ZeroCouplingSetting G L) {n m : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
     (a : Site ((P.chainScales n m).cellNum (n + 1))) :
     P.gaussianTotal n m ∘ permField _ (translateBond a) 1 =ᶠ[𝓝 0] P.gaussianTotal n m := by
   simpa only [LatticeSymm.fieldEquiv_translation] using
-    gaussianTotal_comp_latticeSymm P hm (LatticeSymm.translation a)
+    gaussianTotal_comp_latticeSymm P (LatticeSymm.translation a)
 
 /-- **The Gaussian total on a plane wave is the sum of the levels on their fields** (the proof of
 Supplement `S-prop:gaussian-total`, "The reduction", from `S-lem:level-lift`(i),(iv)): in the
-regime, on every torus `𝕋_m` of the chain which admits the step `n + 1`, for every momentum
+regime, on every torus `𝕋_m` of the chain, for every momentum
 `q ≠ 0` of `T^{(n+1)}` and every amplitude `c`,
 `Π_ℒ(B^*, B) = Σ_{j ≤ n} Π_{j+1}(V_{j+1}^*, V_{j+1})` for the plane wave `B = c e^{ip·y}`
 (`planeWaveField`), with the polarisations of the functionals of the levels (`levelFunction`) on
@@ -388,31 +381,31 @@ lift of the plane wave: `S-lem:level-lift`(ii) with `S-lem:alias-summability`(i)
 theorem polarisationForm_gaussianTotal_planeWaveField [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
-          polarisationForm (P.gaussianTotal n m) (planeWaveField q c) =
-            ∑ j : Fin (n + 1), polarisationForm (P.levelFunction n m j)
-              (bondField (levelField (P.chainScales n m) (n + 1) (j + 1) q c)) := by
+      ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
+        polarisationForm (P.gaussianTotal n m) (planeWaveField q c) =
+          ∑ j : Fin (n + 1), polarisationForm (P.levelFunction n m j)
+            (bondField (levelField (P.chainScales n m) (n + 1) (j + 1) q c)) := by
   filter_upwards [contDiffAt_comp_chainMinimiser, contDiffAt_levelFunction,
     polarisation_levelFunction_bondGradient hsimple,
     polarisationForm_comp_chainMinimiser_planeWaveField hsimple]
-    with P hC hf hgrad hlevel n m h q hq c
+    with P hC hf hgrad hlevel n m q hq c
   -- the term of the level `j + 1`, as a function of the configurations of the fine lattice
   let F (j : Fin (n + 1)) (U : Config N (P.chainScales n m).size) : ℝ :=
     Real.log (P.levelNormalisation n m j j.is_le U)
   have hsum : P.gaussianTotal n m = ∑ j, fun B ↦ F j (P.chainMinimiser n m B) := by
     ext B
     simp only [F, ZeroCouplingSetting.gaussianTotal, Finset.sum_apply]
-  have hinv (j : Fin (n + 1)) := (P.eventually_levelNormalisation_gauge_levelMinimiser (m := m) j).mono
-    fun B' hB' u hu ↦ congrArg Real.log (hB' u hu)
+  have hinv (j : Fin (n + 1)) :=
+    (P.eventually_levelNormalisation_gauge_levelMinimiser (m := m) j).mono
+      fun B' hB' u hu ↦ congrArg Real.log (hB' u hu)
   rw [hsum, polarisationForm_sum (F := fun j B ↦ F j (P.chainMinimiser n m B)) _
     fun j _ ↦ hC n m j (F j) (hinv j) (hf n m j)]
   exact Finset.sum_congr rfl fun j _ ↦ hlevel n m j (F j) (hinv j) (hf n m j)
-    (vanishesOnGradients_of_polarisation fun l B ↦ hgrad n m h j l B) q hq c
+    (vanishesOnGradients_of_polarisation fun l B ↦ hgrad n m j l B) q hq c
 
 /-- **The Gaussian total, read on the levels** (the proof of Supplement `S-prop:gaussian-total`,
 "The reduction" and "The symbols", from `S-lem:level-lift`(iv)): in the regime, on every torus
-`𝕋_m` of the chain which admits the step `n + 1`, for every momentum `q ≠ 0` of `T^{(n+1)}` and
+`𝕋_m` of the chain, for every momentum `q ≠ 0` of `T^{(n+1)}` and
 every amplitude `c`, `star c ⬝ᵥ Π̂(p) c = |T^{(n+1)}|⁻¹ Σ_{j ≤ n} Π_{j+1}(V_{j+1})`, with the forms
 of the symbols `Π̂_{j+1}` of the polarisations of the functionals of the levels (`symbolForm`,
 `levelFunction`) and the fields `V_{j+1} = a_{j+1} Q_{j+1} H_{n+1} B` of the plane wave
@@ -428,25 +421,24 @@ of the levels having no zero mode (`levelField_zero`). -/
 theorem polarisationSymbol_gaussianTotal_eq_sum_symbolForm [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
-          star c ⬝ᵥ (polarisationSymbol (P.gaussianTotal n m) (planeWave q) *ᵥ c) =
-            (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
-              ∑ j : Fin (n + 1),
-                symbolForm (fun θ ↦ polarisationSymbol (P.levelFunction n m j) (planeWave θ))
-                  (levelField (P.chainScales n m) (n + 1) (j + 1) q c) := by
+      ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
+        star c ⬝ᵥ (polarisationSymbol (P.gaussianTotal n m) (planeWave q) *ᵥ c) =
+          (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
+            ∑ j : Fin (n + 1),
+              symbolForm (fun θ ↦ polarisationSymbol (P.levelFunction n m j) (planeWave θ))
+                (levelField (P.chainScales n m) (n + 1) (j + 1) q c) := by
   filter_upwards [polarisationForm_gaussianTotal_planeWaveField hsimple]
-    with P hred n m h q hq c
+    with P hred n m q hq c
   rw [star_dotProduct_polarisationSymbol_mulVec_eq_inv_mul
-    (.of_comp_translateBond (gaussianTotal_comp_translateBond P h)), hred n m h q hq c]
+    (.of_comp_translateBond (gaussianTotal_comp_translateBond P)), hred n m q hq c]
   congr 1
   refine Finset.sum_congr rfl fun j _ ↦ polarisationForm_bondField_eq_symbolForm
     (.of_comp_translateBond (levelFunction_comp_translateBond P j)) ?_
   exact levelField_zero _ (Nat.succ_le_succ j.is_le) (Nat.le_add_left _ _) hq c
 
 /-- **The reduction to the levels** (the proof of Supplement `S-prop:gaussian-total`, "The
-reduction", from `S-lem:level-lift`(iv),(v)): in the regime, on every torus `𝕋_m` of the chain
-which admits the step `n + 1`, for every momentum `q ≠ 0` of `T^{(n+1)}` and every amplitude `c`,
+reduction", from `S-lem:level-lift`(iv),(v)): in the regime, on every torus `𝕋_m` of the chain,
+for every momentum `q ≠ 0` of `T^{(n+1)}` and every amplitude `c`,
 `star c ⬝ᵥ (Π̂(p) - Φ_{n+1} Δ̂_{n+1}(p)) c = |T^{(n+1)}|⁻¹ Σ_{j ≤ n} R_{j+1}(V_{j+1})`, with the
 forms `R_{j+1}` of the symbols `r_{j+1}` (`symbolForm`, `levelSymbol`) and the fields `V_{j+1}` of
 the plane wave `B = c e^{ip·y}` (`levelField`): the Gaussian total read on the levels
@@ -456,16 +448,15 @@ the form being linear in the symbol. -/
 theorem polarisationSymbol_gaussianTotal_sub_eq_sum_symbolForm [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
-          star c ⬝ᵥ ((polarisationSymbol (P.gaussianTotal n m) (planeWave q) -
-              (∑ j ∈ Finset.range (n + 1), zeroCouplingCoeff P j) •
-                minimalSymbol (Blocks.half L (n + 1)) (momentum q)) *ᵥ c) =
-            (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
-              ∑ j : Fin (n + 1), symbolForm (P.levelSymbol n m j)
-                (levelField (P.chainScales n m) (n + 1) (j + 1) q c) := by
+      ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
+        star c ⬝ᵥ ((polarisationSymbol (P.gaussianTotal n m) (planeWave q) -
+            (∑ j ∈ Finset.range (n + 1), zeroCouplingCoeff P j) •
+              minimalSymbol (Blocks.half L (n + 1)) (momentum q)) *ᵥ c) =
+          (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
+            ∑ j : Fin (n + 1), symbolForm (P.levelSymbol n m j)
+              (levelField (P.chainScales n m) (n + 1) (j + 1) q c) := by
   filter_upwards [polarisationSymbol_gaussianTotal_eq_sum_symbolForm hsimple]
-    with P hPi n m h q hq c
+    with P hPi n m q hq c
   have hDelta (j : Fin (n + 1)) :
       star c ⬝ᵥ (minimalSymbol (Blocks.half L (n + 1)) (momentum q) *ᵥ c) =
       (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
@@ -488,14 +479,14 @@ theorem polarisationSymbol_gaussianTotal_sub_eq_sum_symbolForm [ConnectedSpace G
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     rw [hDelta j, Complex.real_smul]
     ring
-  rw [sub_mulVec, dotProduct_sub, hPi n m h q hq c, hX]
+  rw [sub_mulVec, dotProduct_sub, hPi n m q hq c, hX]
   simp only [hr, symbolForm_sub, symbolForm_smul, Finset.sum_sub_distrib, mul_sub]
 
 /-- **(a) The Gaussian total** (Supplement `S-prop:gaussian-total`): in the regime, there are a
 number `C_G ≥ 0` and numbers `ε(m) → 0` along the chain, both independent of the step, such that
 for every step `n + 1`
 `|star c ⬝ᵥ (Π̂(p) - Φ_{n+1} Δ̂_{n+1}(p)) c| ≤ (C_G + L^{2(n+1)} ε(m)/|p|²) |c|²`
-on every torus `𝕋_m` of the chain which admits the step, for every momentum `p ≠ 0` of `T^{(n+1)}`
+on every torus `𝕋_m` of the chain, for every momentum `p ≠ 0` of `T^{(n+1)}`
 and every amplitude `c ∈ ℂ^4`.  Here `Π̂(p)` is the symbol of the polarisation of the Gaussian total
 `Σ_{j ≤ n} log Z^{(j)}(U_{n+1}(e^{iB}))` (`gaussianTotal`, `polarisationSymbol`) at the plane wave
 of `p`, `Φ_{n+1} = Σ_{j=1}^{n+1} b_j` (`zeroCouplingCoeff P j = b_{j+1}`), and `Δ̂_{n+1}` the symbol
@@ -514,7 +505,7 @@ levels (`exists_isLevelSymbol_levelSymbol`), and the sum over the levels (`S-lem
 `norm_sum_symbolForm_levelField_le`), with `C_G = π² C(1/4)² C_R / (4(1 - L^{-1/2}))`. -/
 theorem exists_gaussianTotal_symbol_sub_le [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ CG : ℝ, 0 ≤ CG ∧ ∃ ε : ℕ → ℝ,
-      Tendsto ε atTop (𝓝 0) ∧ ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      Tendsto ε atTop (𝓝 0) ∧ ∀ n m : ℕ,
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
           ‖star c ⬝ᵥ ((polarisationSymbol (P.gaussianTotal n m) (planeWave q) -
               (∑ j ∈ Finset.range (n + 1), zeroCouplingCoeff P j) •
@@ -529,14 +520,14 @@ theorem exists_gaussianTotal_symbol_sub_le [ConnectedSpace G.carrier] (hsimple :
   refine ⟨Real.pi ^ 2 * aliasConst (1 / 4) ^ 2 * CR / (4 * (1 - (L : ℝ) ^ (-(2 * (1 / 4 : ℝ))))),
     div_nonneg (by positivity) (mul_pos four_pos h₁).le,
     fun m ↦ Real.pi ^ 2 * aliasConst 0 ^ 2 * ε m / (4 * (1 - ((L : ℝ) ^ 2)⁻¹)), ?_,
-    fun n m h q hq c ↦ ?_⟩
+    fun n m q hq c ↦ ?_⟩
   · simpa using (hε.const_mul (Real.pi ^ 2 * aliasConst 0 ^ 2)).div_const
       (4 * (1 - ((L : ℝ) ^ 2)⁻¹))
   have hK : (0 : ℝ) < ((P.chainScales n m).cellNum (n + 1) : ℝ) ^ 4 :=
     pow_pos (Nat.cast_pos.2 (NeZero.pos _)) 4
-  rw [hred n m h q hq c, norm_mul, norm_inv, norm_pow, Complex.norm_natCast, inv_mul_le_iff₀ hK]
+  rw [hred n m q hq c, norm_mul, norm_inv, norm_pow, Complex.norm_natCast, inv_mul_le_iff₀ hK]
   refine (norm_sum_symbolForm_levelField_le (P.chainScales n m) (k := n + 1)
-    (Nat.le_add_left _ _) _ (by norm_num) (by norm_num) hCR (hε₀ m) (hlev n m h) hq c).trans_eq ?_
+    (Nat.le_add_left _ _) _ (by norm_num) (by norm_num) hCR (hε₀ m) (hlev n m) hq c).trans_eq ?_
   rw [mul_assoc]
   rfl
 

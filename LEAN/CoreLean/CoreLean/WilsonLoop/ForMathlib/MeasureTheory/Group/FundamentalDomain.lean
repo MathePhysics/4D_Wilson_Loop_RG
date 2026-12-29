@@ -2,8 +2,6 @@ module
 
 public import Mathlib.MeasureTheory.Group.FundamentalDomain
 
-@[expose] public section
-
 /-!
 # Translates of periodic functions on a fundamental domain of a subgroup of translations
 
@@ -33,6 +31,8 @@ A Mathlib candidate, for `Mathlib/MeasureTheory/Group/FundamentalDomain.lean`.
 * Balaban supplement, `lem:one-loop-lipschitz`: "by periodicity the integral of `d(q + p)^{-s}`
   over a set on which `d(q + p) < ϱ` is at most the same".
 -/
+
+@[expose] public section
 
 open Set Function
 open scoped Pointwise

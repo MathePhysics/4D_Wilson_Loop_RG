@@ -1,10 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricEigenspaces
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.OrthonormalEigenbasisOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Exponential
 public import Mathlib.Combinatorics.Derangements.Basic
-
-@[expose] public section
 
 /-!
 # Inverses, inverse square roots and logarithms of an operator on a part of a space
@@ -25,6 +23,8 @@ The elements of `W` in the range of `R` are written `W ∩ Function.fixedPoints 
 
 * `ContinuousLinearMap.IsInverseOn R V A X`: `X = R X R`, `X` maps `V` to `V`, and on `V`,
   `X A = R` and `A X = R`.
+* `ContinuousLinearMap.IsRealFormOn R W B`: `W` is closed under real linear combinations and the
+  real part of `B` is a scalar product on `W ∩ fixedPoints R`.
 * `ContinuousLinearMap.IsSymmPosDefOn R W B A`: `A` maps `W ∩ fixedPoints R` to itself and is
   symmetric and positive definite there for `B`.
 * `ContinuousLinearMap.IsInvSqrtOn R W B A X`: `X = R X R`, `X` is symmetric and positive definite
@@ -44,19 +44,26 @@ The elements of `W` in the range of `R` are written `W ∩ Function.fixedPoints 
 * `ContinuousLinearMap.IsInvSqrtOn.eqOn`, `ContinuousLinearMap.IsLogOn.eqOn`: the uniqueness on
   `W ∩ fixedPoints R` in finite dimension, for a form `B` whose real part is a scalar product there
   (the uniqueness of the positive square root and of the symmetric logarithm).
-* `ContinuousLinearMap.eqOn_of_forall_re_apply_eq_zero`: two operators which are symmetric on a
-  real part `V` of the space agree there if their eigenvectors in `V` for distinct real eigenvalues
-  are orthogonal; both uniqueness statements are proved from it.
+  Both are proved from `ContinuousLinearMap.eqOn_of_forall_re_apply_eq_zero`
+  (`OrthonormalEigenbasisOn.lean`).
 * `ContinuousLinearMap.IsSymmPosDefOn.pos_of_apply_eq_smul`,
   `ContinuousLinearMap.IsSymmPosDefOn.injOn`: a positive definite operator has positive real
   eigenvalues and is injective.
+* `ContinuousLinearMap.IsSymmPosDefOn.exists_isOrthonormalEigenbasisOn`: in finite dimension it
+  has an eigenbasis of `W ∩ fixedPoints R` orthonormal for `re B`, with positive eigenvalues; and
+  `ContinuousLinearMap.IsOrthonormalEigenbasisOn.isSymmPosDefOn`: its functions which are positive
+  on the eigenvalues are symmetric and positive definite.
+* `ContinuousLinearMap.IsInverseOn.apply_eq_inv_smul`,
+  `ContinuousLinearMap.IsInverseOn.apply_eq_inv_add_smul`: an inverse acts on an eigenvector by
+  the inverse eigenvalue; a resolvent `(x + A)⁻¹` by `(x + t)⁻¹`.
 
 ## Implementation notes
 
 The sets `V` and `W` are sets, not submodules: the real elements `W` form a real subspace of a
 complex space, which as a `Submodule ℝ E` would carry a second `ℝ`-module structure on the
 spaces of matrices.  The uniqueness statements take the closure of `W` under real linear
-combinations as a hypothesis.
+combinations (`Set.IsRealSpanClosed`) as a hypothesis, with the conditions on `B`
+(`IsRealFormOn`).
 
 "Compressed" here means `X = R X R` for a projection `R` of `E`; it is not
 `LinearMap.compress A K = ι_K^* A ι_K` (`ForMathlib/Analysis/InnerProductSpace/Compression.lean`),
@@ -68,6 +75,8 @@ range of an orthogonal `R` with `K`.
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `thm:unit-lattice`(v),
   `lem:unit-second-entry`(iii), `lem:square-root-walks`, `lem:logarithm-walks`.
 -/
+
+@[expose] public section
 
 namespace ContinuousLinearMap
 
@@ -157,11 +166,41 @@ theorem invOn (h : IsInverseOn R V A X) :
     Set.InvOn X A (V ∩ fixedPoints R) (V ∩ fixedPoints R) :=
   ⟨fun μ hμ ↦ by rw [h.left_inv μ hμ.1, hμ.2], fun μ hμ ↦ by rw [h.right_inv μ hμ.1, hμ.2]⟩
 
+/-- **An inverse on `V` acts on the eigenvectors in `V` fixed by `R` by the inverse eigenvalue**:
+`A μ = c • μ` with `c ≠ 0` gives `X μ = c⁻¹ • μ`.  For the resolvents `X(x)` of `A` (inverses of
+`x R + A`), an eigenvector of `A` for `t` is one of `X(x)` for `(x + t)⁻¹`. -/
+theorem apply_eq_inv_smul (h : IsInverseOn R V A X) {μ : E} (hμ : μ ∈ V ∩ fixedPoints R) {c : 𝕜}
+    (hAμ : A μ = c • μ) (hc : c ≠ 0) : X μ = c⁻¹ • μ := by
+  rw [eq_inv_smul_iff₀ hc, ← map_smul, ← hAμ, h.left_inv μ hμ.1, hμ.2]
+
+/-- **A resolvent on an eigenvector**: if `X` is an inverse of `x R + A` on `V` and `μ ∈ V` is
+fixed by `R` with `A μ = t • μ` for real `x, t` with `x + t ≠ 0`, then `X μ = (x + t)⁻¹ • μ`. -/
+theorem apply_eq_inv_add_smul {x t : ℝ} (h : IsInverseOn R V ((x : 𝕜) • R + A) X) {μ : E}
+    (hμ : μ ∈ V ∩ fixedPoints R) (hAμ : A μ = (t : 𝕜) • μ) (hxt : x + t ≠ 0) :
+    X μ = (((x + t)⁻¹ : ℝ) : 𝕜) • μ := by
+  rw [h.apply_eq_inv_smul hμ (c := ((x + t : ℝ) : 𝕜)) ?_ (RCLike.ofReal_ne_zero.2 hxt),
+    RCLike.ofReal_inv]
+  rw [add_apply, smul_apply, hμ.2, hAμ, ← add_smul, RCLike.ofReal_add]
+
 end IsInverseOn
 
 /-! ### Symmetric positive definite operators, inverse square roots and logarithms -/
 
 variable (R)
+
+/-- **The real part of `B` is a scalar product on the real elements of the range of `R`** (Core,
+`lem:square-root-walks`, `lem:logarithm-walks`: the pairing of the functions with values in `𝔤`):
+`W` is closed under real linear combinations, and on `W ∩ fixedPoints R` the form `B` is symmetric
+with a positive definite real part.  `W ∩ fixedPoints R` with `re B` is then a Euclidean space,
+in which the functions of the symmetric operators (inverse square roots, logarithms) are unique
+(`IsInvSqrtOn.eqOn`, `IsLogOn.eqOn`). -/
+structure IsRealFormOn : Prop where
+  /-- `W` is closed under real linear combinations. -/
+  isRealSpanClosed : W.IsRealSpanClosed 𝕜
+  /-- `B` is symmetric on `W ∩ fixedPoints R`. -/
+  symm : ∀ μ ∈ W ∩ fixedPoints R, ∀ ν ∈ W ∩ fixedPoints R, B μ ν = B ν μ
+  /-- The real part of `B` is positive definite on `W ∩ fixedPoints R`. -/
+  re_pos : ∀ μ ∈ W ∩ fixedPoints R, μ ≠ 0 → 0 < RCLike.re (B μ μ)
 
 /-- **`A` is symmetric and positive definite on the real elements of the range of `R`** for the
 form `B` (Core, `lem:square-root-walks`, `lem:logarithm-walks`: "symmetric and positive definite
@@ -207,16 +246,6 @@ variable {R W B}
 
 /-! ### Uniqueness of the inverse square root and of the logarithm -/
 
-variable (R) in
-/-- The elements of `W` fixed by `R` are closed under real linear combinations if `W` is. -/
-theorem smul_add_smul_mem_inter_fixedPoints
-    (hW : ∀ μ ∈ W, ∀ ν ∈ W, ∀ a b : ℝ, (a : 𝕜) • μ + (b : 𝕜) • ν ∈ W) :
-    ∀ μ ∈ W ∩ fixedPoints R, ∀ ν ∈ W ∩ fixedPoints R, ∀ a b : ℝ,
-      (a : 𝕜) • μ + (b : 𝕜) • ν ∈ W ∩ fixedPoints R := fun μ hμ ν hν a b ↦
-  ⟨hW μ hμ.1 ν hν.1 a b, by
-    rw [Function.mem_fixedPoints, Function.IsFixedPt, map_add, map_smul, map_smul, hμ.2.eq,
-      hν.2.eq]⟩
-
 namespace IsSymmPosDefOn
 
 variable {A : E →L[𝕜] E}
@@ -232,80 +261,60 @@ theorem pos_of_apply_eq_smul (hA : IsSymmPosDefOn R W B A)
 
 /-- **A positive definite operator is injective** on `W ∩ fixedPoints R`, if `W` is closed under
 real linear combinations. -/
-theorem injOn (hA : IsSymmPosDefOn R W B A)
-    (hW : ∀ μ ∈ W, ∀ ν ∈ W, ∀ a b : ℝ, (a : 𝕜) • μ + (b : 𝕜) • ν ∈ W) :
+theorem injOn (hA : IsSymmPosDefOn R W B A) (hW : W.IsRealSpanClosed 𝕜) :
     Set.InjOn A (W ∩ fixedPoints R) := fun μ hμ ν hν hμν ↦ by
-  have hmem := smul_add_smul_mem_inter_fixedPoints R hW μ hμ ν hν 1 (-1)
-  simp only [RCLike.ofReal_one, one_smul, RCLike.ofReal_neg, neg_smul, ← sub_eq_add_neg] at hmem
+  have hmem := (hW.inter_fixedPoints R).sub_mem hμ hν
   by_contra hne
   have h := hA.pos _ hmem (sub_ne_zero.2 hne)
   rw [map_sub A, hμν, sub_self, map_zero, map_zero] at h
   exact h.false
 
+/-- **The spectral theorem for a positive definite operator on the real elements of the range of
+`R`**: in finite dimension, if the real part of `B` is a scalar product on `W ∩ fixedPoints R`
+(`IsRealFormOn`), an operator symmetric and positive definite there has an eigenbasis of
+`W ∩ fixedPoints R` orthonormal for `re B`, with positive eigenvalues. -/
+theorem exists_isOrthonormalEigenbasisOn [FiniteDimensional 𝕜 E] (hB : IsRealFormOn R W B)
+    (hA : IsSymmPosDefOn R W B A) :
+    ∃ (n : ℕ) (v : Fin n → E) (t : Fin n → ℝ),
+      IsOrthonormalEigenbasisOn (W ∩ fixedPoints R) B A v t ∧ ∀ i, 0 < t i := by
+  obtain ⟨n, v, t, hv⟩ := ContinuousLinearMap.exists_isOrthonormalEigenbasisOn
+    (hB.isRealSpanClosed.inter_fixedPoints R)
+    (fun μ hμ ν hν ↦ congrArg _ (hB.symm μ hμ ν hν)) hB.re_pos hA.mapsTo
+    fun μ hμ ν hν ↦ congrArg _ (hA.symm μ hμ ν hν)
+  exact ⟨n, v, t, hv, fun i ↦ hA.pos_of_apply_eq_smul hB.re_pos (hv.mem i) (hv.ne_zero i)
+    (hv.apply_eq i)⟩
+
 end IsSymmPosDefOn
 
-/-- **Two operators which are symmetric on a real part `V` of the space are equal there if their
-eigenvectors in `V` for distinct real eigenvalues are orthogonal**: in finite dimension, for a set
-`V` closed under real linear combinations on which the real part of `B` is a symmetric positive
-definite form.  The real subspace `V` with this form is a Euclidean space, on which the restrictions
-of `X` and `X'` are symmetric (`LinearMap.IsSelfAdjoint.eq_of_forall_apply_eq_zero`).  Only the
-real parts of the symmetry conditions are used.  This is how
-the functions of a symmetric operator (its inverse square root, its logarithm) are shown to be
-unique. -/
-theorem eqOn_of_forall_re_apply_eq_zero [FiniteDimensional 𝕜 E] {V : Set E}
-    (hV : ∀ μ ∈ V, ∀ ν ∈ V, ∀ a b : ℝ, (a : 𝕜) • μ + (b : 𝕜) • ν ∈ V)
-    (hBsymm : ∀ μ ∈ V, ∀ ν ∈ V, RCLike.re (B μ ν) = RCLike.re (B ν μ))
-    (hBpos : ∀ μ ∈ V, μ ≠ 0 → 0 < RCLike.re (B μ μ)) {X X' : E →L[𝕜] E}
-    (hX : Set.MapsTo X V V) (hX' : Set.MapsTo X' V V)
-    (hXB : ∀ μ ∈ V, ∀ ν ∈ V, RCLike.re (B μ (X ν)) = RCLike.re (B (X μ) ν))
-    (hX'B : ∀ μ ∈ V, ∀ ν ∈ V, RCLike.re (B μ (X' ν)) = RCLike.re (B (X' μ) ν))
-    (h : ∀ a b : ℝ, a ≠ b → ∀ μ ∈ V, X μ = (a : 𝕜) • μ → ∀ ν ∈ V, X' ν = (b : 𝕜) • ν →
-      RCLike.re (B μ ν) = 0) :
-    Set.EqOn X X' V := by
-  intro μ hμ
-  let _ : Module ℝ E := Module.compHom E (algebraMap ℝ 𝕜)
-  have hsmul (r : ℝ) (x : E) : r • x = (r : 𝕜) • x := rfl
-  have : IsScalarTower ℝ 𝕜 E := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
-  have : FiniteDimensional ℝ E := .trans ℝ 𝕜 E
-  let p : Submodule ℝ E :=
-    { carrier := V
-      add_mem' := fun {x y} hx hy ↦ by simpa using hV x hx y hy 1 1
-      zero_mem' := by simpa using hV μ hμ μ hμ 0 0
-      smul_mem' := fun r x hx ↦ by rw [hsmul]; simpa using hV x hx x hx r 0 }
-  -- the real part of `B` on `V`, a real bilinear form
-  let b : LinearMap.BilinForm ℝ p := LinearMap.mk₂ ℝ (fun x y ↦ RCLike.re (B x y))
-    (fun x y z ↦ by simp)
-    (fun r x y ↦ by simp only [Submodule.coe_smul, hsmul]; simp [RCLike.smul_re])
-    (fun x y z ↦ by simp)
-    (fun r x y ↦ by simp only [Submodule.coe_smul, hsmul]; simp [RCLike.smul_re])
-  let T : p →ₗ[ℝ] p := ((X : E →ₗ[𝕜] E).restrictScalars ℝ).restrict fun x hx ↦ hX hx
-  let S : p →ₗ[ℝ] p := ((X' : E →ₗ[𝕜] E).restrictScalars ℝ).restrict fun x hx ↦ hX' hx
-  have hTS : T = S := by
-    refine LinearMap.IsSelfAdjoint.eq_of_forall_apply_eq_zero (b := b)
-      ⟨fun x y ↦ ?_⟩ (fun x hx ↦ ?_) (fun x y ↦ ?_) (fun x y ↦ ?_) fun a c hac x hx y hy ↦ ?_
-    · exact hBsymm x x.2 y y.2
-    · exact hBpos x x.2 fun h0 ↦ hx (Subtype.ext h0)
-    · exact (hXB x x.2 y y.2).symm
-    · exact (hX'B x x.2 y y.2).symm
-    · exact h a c hac x x.2 congr($hx) y y.2 congr($hy)
-  exact congr(($hTS ⟨μ, hμ⟩ : E))
+/-- **A function of a symmetric operator which is positive on its eigenvalues is symmetric and
+positive definite**: for a form `B` whose real part is a scalar product on `W ∩ fixedPoints R`
+(`IsRealFormOn`), if `v` is an eigenbasis of `A` there orthonormal for `re B`, with `A` symmetric
+for `B` there, an operator `T` with `T (v i) = f (t i) • v i` for a function `f` positive on the
+eigenvalues is symmetric and positive definite there. -/
+theorem IsOrthonormalEigenbasisOn.isSymmPosDefOn (hB : IsRealFormOn R W B) {A T : E →L[𝕜] E}
+    {ι : Type*} [Fintype ι] {v : ι → E} {t : ι → ℝ}
+    (hv : IsOrthonormalEigenbasisOn (W ∩ fixedPoints R) B A v t)
+    (hA : ∀ μ ∈ W ∩ fixedPoints R, ∀ ν ∈ W ∩ fixedPoints R, B μ (A ν) = B (A μ) ν) {f : ℝ → ℝ}
+    (hT : ∀ i, T (v i) = (f (t i) : 𝕜) • v i) (hf : ∀ i, 0 < f (t i)) :
+    IsSymmPosDefOn R W B T where
+  mapsTo := hv.mapsTo_of_apply_eq_smul (hB.isRealSpanClosed.inter_fixedPoints R) hT
+  symm := hv.apply_apply_eq_of_apply_eq_smul (f := fun s ↦ (f s : 𝕜)) hA hT
+  pos _ hμ hμ0 := hv.re_apply_apply_pos_of_apply_eq_smul hT hf hμ hμ0
 
 /-- **Uniqueness of the inverse square root**: in finite dimension, if `W` is closed under real
 linear combinations and the real part of `B` is a symmetric positive definite form on
-`W ∩ fixedPoints R`, two inverse square roots of an operator which maps `W ∩ fixedPoints R` to
-itself agree there: the positive square root of the inverse of `A` on the Euclidean space
-`W ∩ fixedPoints R` is unique.  The proof checks the criterion of
+`W ∩ fixedPoints R` (`IsRealFormOn`), two inverse square roots of an operator which maps
+`W ∩ fixedPoints R` to itself agree there: the positive square root of the inverse of `A` on the
+Euclidean space `W ∩ fixedPoints R` is unique.  The proof checks the criterion of
 `eqOn_of_forall_re_apply_eq_zero`: for eigenvectors `X μ = a μ` and `X' ν = c ν` (`a, c > 0` by
 positivity), `X'² A ν = ν` and the injectivity of `X'` give `A ν = c⁻² ν`, hence `X² ν = c² ν`;
 since `X²` is symmetric and `X² μ = a² μ`, the vectors `μ, ν` are orthogonal for `a ≠ c`. -/
-theorem IsInvSqrtOn.eqOn [FiniteDimensional 𝕜 E]
-    (hW : ∀ μ ∈ W, ∀ ν ∈ W, ∀ a b : ℝ, (a : 𝕜) • μ + (b : 𝕜) • ν ∈ W)
-    (hBsymm : ∀ μ ∈ W ∩ fixedPoints R, ∀ ν ∈ W ∩ fixedPoints R, B μ ν = B ν μ)
-    (hBpos : ∀ μ ∈ W ∩ fixedPoints R, μ ≠ 0 → 0 < RCLike.re (B μ μ)) {A X X' : E →L[𝕜] E}
-    (hA : Set.MapsTo A (W ∩ fixedPoints R) (W ∩ fixedPoints R)) (h : IsInvSqrtOn R W B A X)
-    (h' : IsInvSqrtOn R W B A X') :
+theorem IsInvSqrtOn.eqOn [FiniteDimensional 𝕜 E] (hB : IsRealFormOn R W B)
+    {A X X' : E →L[𝕜] E} (hA : Set.MapsTo A (W ∩ fixedPoints R) (W ∩ fixedPoints R))
+    (h : IsInvSqrtOn R W B A X) (h' : IsInvSqrtOn R W B A X') :
     Set.EqOn X X' (W ∩ fixedPoints R) := by
-  have hV := smul_add_smul_mem_inter_fixedPoints R hW
+  obtain ⟨hW, hBsymm, hBpos⟩ := hB
+  have hV := hW.inter_fixedPoints R
   have hX := h.isSymmPosDefOn
   have hX' := h'.isSymmPosDefOn
   refine eqOn_of_forall_re_apply_eq_zero hV (fun μ hμ ν hν ↦ congrArg _ (hBsymm μ hμ ν hν)) hBpos
@@ -320,8 +329,7 @@ theorem IsInvSqrtOn.eqOn [FiniteDimensional 𝕜 E]
   have hc0 : (c : 𝕜) ≠ 0 := RCLike.ofReal_ne_zero.2 hc.ne'
   -- `A ν = c⁻² ν`: both are sent to `ν` by `X'²`, which is injective on `W ∩ fixedPoints R`
   have hζ : (((c ^ 2)⁻¹ : ℝ) : 𝕜) • ν ∈ W ∩ fixedPoints R := by
-    have := hV ν hν ν hν (c ^ 2)⁻¹ 0
-    rwa [RCLike.ofReal_zero, zero_smul, add_zero] at this
+    exact hV.ofReal_smul_mem hν _
   have hX'ζ : X' (X' ((((c ^ 2)⁻¹ : ℝ) : 𝕜) • ν)) = ν := by
     simp only [map_smul, hcν, smul_smul]
     convert one_smul 𝕜 ν
@@ -347,18 +355,17 @@ theorem IsInvSqrtOn.eqOn [FiniteDimensional 𝕜 E]
 
 /-- **Uniqueness of the logarithm**: in finite dimension, if `W` is closed under real linear
 combinations and the real part of `B` is a symmetric positive definite form on
-`W ∩ fixedPoints R`, two logarithms of `A` there agree there: the exponential is injective on the
-symmetric operators of the Euclidean space `W ∩ fixedPoints R`.  The proof checks the criterion of
+`W ∩ fixedPoints R` (`IsRealFormOn`), two logarithms of `A` there agree there: the exponential is
+injective on the symmetric operators of the Euclidean space `W ∩ fixedPoints R`.  The proof checks
+the criterion of
 `eqOn_of_forall_re_apply_eq_zero`: for eigenvectors `X μ = a μ` and `X' ν = c ν`,
 `exp X μ = eᵃ μ` and `exp X ν = A ν = exp X' ν = eᶜ ν`; since `exp X` is symmetric there, the
 vectors `μ, ν` are orthogonal for `a ≠ c`. -/
-theorem IsLogOn.eqOn [FiniteDimensional 𝕜 E]
-    (hW : ∀ μ ∈ W, ∀ ν ∈ W, ∀ a b : ℝ, (a : 𝕜) • μ + (b : 𝕜) • ν ∈ W)
-    (hBsymm : ∀ μ ∈ W ∩ fixedPoints R, ∀ ν ∈ W ∩ fixedPoints R, B μ ν = B ν μ)
-    (hBpos : ∀ μ ∈ W ∩ fixedPoints R, μ ≠ 0 → 0 < RCLike.re (B μ μ)) {A X X' : E →L[𝕜] E}
-    (h : IsLogOn R W B A X) (h' : IsLogOn R W B A X') :
+theorem IsLogOn.eqOn [FiniteDimensional 𝕜 E] (hB : IsRealFormOn R W B)
+    {A X X' : E →L[𝕜] E} (h : IsLogOn R W B A X) (h' : IsLogOn R W B A X') :
     Set.EqOn X X' (W ∩ fixedPoints R) := by
-  refine eqOn_of_forall_re_apply_eq_zero (smul_add_smul_mem_inter_fixedPoints R hW)
+  obtain ⟨hW, hBsymm, hBpos⟩ := hB
+  refine eqOn_of_forall_re_apply_eq_zero (hW.inter_fixedPoints R)
     (fun μ hμ ν hν ↦ congrArg _ (hBsymm μ hμ ν hν)) hBpos h.mapsTo h'.mapsTo
     (fun μ hμ ν hν ↦ congrArg _ (h.symm μ hμ ν hν))
     (fun μ hμ ν hν ↦ congrArg _ (h'.symm μ hμ ν hν)) fun a c hac μ hμ haμ ν hν hcν ↦ ?_

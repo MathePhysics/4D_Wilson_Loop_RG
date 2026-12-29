@@ -3,8 +3,6 @@ module
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import Mathlib.Order.Filter.AtTopBot.Finset
 
-@[expose] public section
-
 /-!
 # Comparison of series of nonnegative reals
 
@@ -18,6 +16,8 @@ public import Mathlib.Order.Filter.AtTopBot.Finset
 
 Mathlib candidates, for `Mathlib/Topology/Algebra/InfiniteSum/Real.lean`.
 -/
+
+@[expose] public section
 
 open Filter Topology
 

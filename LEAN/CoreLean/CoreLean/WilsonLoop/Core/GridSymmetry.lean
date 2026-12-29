@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.LatticeTransport
 
-@[expose] public section
-
 /-!
 # The symmetries of nested grids
 
@@ -41,6 +39,8 @@ multiples of `L^j`, which the lift preserves (Core `lem:average`(iv): "the block
 * Core `def:lattices`, `def:grids` (the remark after it: the grids are nested), `lem:average`(iv),
   `def:grid-maps`(iii), `prop:polarisation`(ii); [WL], the paragraph before `cor:symmetries`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

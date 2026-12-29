@@ -53,9 +53,6 @@ complexifications now carry their inner product spaces (`RealForm.WithInner`,
 (`RealForm.isPosDef_iff`, `Complex/RealFormPosDef.lean`); what remains is to derive the results of
 this file from the `LinearMap` versions through `LinearEquiv.conj e.toWithInner`.
 
-Goes with `RealForm` (`Complex/RealForm.lean`), and with it a Mathlib candidate, next to the
-complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
-
 ## Main definitions
 
 * `RealForm.IsPosDef e A`: `A` is self-adjoint and positive definite for the extended inner

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.UnitFormBridge
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 
-@[expose] public section
-
 /-!
 # Our covariance of the unit lattice and upstream's matrices
 
@@ -94,6 +92,8 @@ the set `bStarLUnit` of bonds, and upstream's coordinates are orthonormal coordi
 * Core, `def:unit-average`(iii), `def:coordinate-setting`, `def:step-setting`, `def:unit-form`(iii),
   `def:unit-walks`(iii).
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 

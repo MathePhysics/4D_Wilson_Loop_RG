@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Proof.Adjacency
 
-@[expose] public section
-
 /-!
 # The upper bound on the chord–arc constant
 
@@ -24,6 +22,8 @@ points lie on one line of the unfolding or on two lines at the distance `n ≥ �
 
 * `CoreLean.WilsonLoop.Loop.chordArcLE_max`: `Λ(C) ≤ max(2, P(C) / (2 δ(C)))`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

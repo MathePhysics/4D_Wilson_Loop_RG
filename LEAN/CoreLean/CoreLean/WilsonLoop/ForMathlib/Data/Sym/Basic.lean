@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Data.Sym.Basic
 
-@[expose] public section
-
 /-!
 # The multisets of a type, graded by their cardinality
 
@@ -12,6 +10,8 @@ The multisets of a type `α` are the disjoint union over `n` of the symmetric po
 
 A Mathlib candidate, for `Mathlib/Data/Sym/Basic.lean`.
 -/
+
+@[expose] public section
 
 namespace Multiset
 

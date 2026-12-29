@@ -6,8 +6,6 @@ public import CoreLean.LP5a
 public import CoreLean.WilsonLoop.Core.AverageCovariance
 public import CoreLean.WilsonLoop.Core.BoundaryField
 
-@[expose] public section
-
 /-!
 # The boundary field along a move, at a bond
 
@@ -22,6 +20,8 @@ transported boundary field is `𝒯(h) = (1/i) log(m' u₊⁻¹ m⁻¹ e^{ih} u�
 * `boundaryTransport_conj`: the covariance (part (ii)).
 * `boundaryValue_eq_Ad_boundaryTransport`: the boundary field of the moved and transformed configuration (part (iii)).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

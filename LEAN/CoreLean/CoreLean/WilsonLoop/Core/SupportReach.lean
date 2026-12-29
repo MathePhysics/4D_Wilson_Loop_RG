@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.BoundaryGeometry
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
 
-@[expose] public section
-
 /-!
 # The reach of a support
 
@@ -17,6 +15,8 @@ Distances are `ℓ^∞`-distances in units of `a₀`, in which `a_j` is `L^j`.
 * `Label.exists_dinf_le_of_mem_largeLayers`: the set `(X^{∼w} ∩ Z_j^{[k]})^{[k]}`.
 * `Label.exists_dinf_le_of_mem_relicLayers`: the sets `(X̂^+_{r,j})^{∼(w+3)}`.
 -/
+
+@[expose] public section
 
 open Finset
 

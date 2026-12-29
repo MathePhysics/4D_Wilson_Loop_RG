@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.AverageDomain
 public import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 public import CoreLean.WilsonLoop.Core.LevelBlochFunctional
 
-@[expose] public section
-
 /-!
 # The translations of the top lattice on the levels of the chain
 
@@ -38,6 +36,8 @@ upstream's tower of lattices (`towerTranslationHom`, from the centres of the cel
   translations of `T^{(n+1)}` read on the lattice `T^{(j)}` of upstream's tower, `j ≤ n + 1`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsTopTranslationInvariant P n m U a`: the fine
   configuration `U` is fixed by the lift of the translation by `a ∈ T^{(n+1)}`.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.windowConfig P n m q B`: `U(B)` at the average of `B`
+  over the translations `T_p`, a configuration invariant under them.
 
 ## Main statements
 
@@ -45,8 +45,13 @@ upstream's tower of lattices (`towerTranslationHom`, from the centres of the cel
 * `ZeroCouplingSetting.towerTranslationHom_injective`: `ψ_j` is injective.
 * `ZeroCouplingSetting.up_towerTranslationHom`, `up_cast_levelTranslationHom`: `L ψ_{j+1} = ψ_j`
   and `ψ_j = L φ_j`.
+* `ZeroCouplingSetting.towerTranslationHom_intCast`: `ψ_j` multiplies the integer coordinates by
+  `L^{n+1-j}`.
 * `ZeroCouplingSetting.towerTranslationHom_zero`: on the fine lattice, `ψ_0 a` is the centre of
   the cell of `a`.
+* `ZeroCouplingSetting.isUnitary_levelBondRep`, `isComplexification_levelBondRep`: the
+  translations of the top lattice on the fields of the levels are unitary, and complexify to those
+  of the complex fields.
 * `ZeroCouplingSetting.isTopTranslationInvariant_iff_translate`,
   `ZeroCouplingSetting.translate_Mpow_towerTranslationHom`: the averaged configurations of an
   invariant configuration are invariant.
@@ -77,6 +82,8 @@ upstream's tower of lattices (`towerTranslationHom`, from the centres of the cel
   `S-eq:window-identity`), `S-def:level-functionals`, `S-eq:current-term`.
 * Core `lem:average`(iv), `def:lattices`.
 -/
+
+@[expose] public section
 
 open Filter Finset
 open scoped Topology
@@ -123,6 +130,19 @@ theorem towerTranslationHom_apply {n m j : ℕ} (hj : j ≤ n + 1)
   simp only [towerTranslationHom, hj, ↓reduceDIte]
   rfl
 
+/-- **The translations of the levels through `θ`**: the level `i` is translated by `ψ_i ∘ θ`,
+`ψ_i` the translations `towerTranslationHom` of `T^{(n+1)}` on `T^{(i)}`. -/
+abbrev towerTranslationFamily (n m : ℕ) {H : Type*} [AddCommGroup H]
+    (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (i : ℕ) :
+    H →+ Site (P.levelSize n m i) :=
+  (P.towerTranslationHom n m i).comp θ
+
+/-- Through the identity, the translations of the levels are the `ψ_i`. -/
+@[simp]
+theorem towerTranslationFamily_id (n m : ℕ) :
+    P.towerTranslationFamily n m (AddMonoidHom.id _) = P.towerTranslationHom n m :=
+  rfl
+
 /-- **The translations `ψ_j`, `j ≤ n + 1`, are injective**: the reading of the centres of the cells
 is injective (`Scales.cellCentreHom_injective`). -/
 theorem towerTranslationHom_injective {n m j : ℕ} (hj : j ≤ n + 1) :
@@ -162,6 +182,21 @@ theorem up_towerTranslationHom {n m j : ℕ} (hj : j ≤ n)
   rw [P.towerTranslationHom_apply (Nat.succ_le_succ hj),
     P.towerTranslationHom_apply (Nat.le_succ_of_le hj)]
   exact Scales.up_cast_cellCentreHom_succ _ (Nat.succ_le_succ hj) _ a
+
+/-- **The translations of `T^{(n+1)}` on the level `j` of the tower in integer coordinates**:
+`ψ_j` multiplies the integer coordinates by `L^{n+1-j}` (`Scales.cellCentreHom_apply`,
+`blockCtr_eq_intCast`). -/
+theorem towerTranslationHom_intCast {n m j : ℕ} (hj : j ≤ n + 1) (z : Fin 4 → ℤ) :
+    P.towerTranslationHom n m j (fun μ ↦ (z μ : ZMod ((P.chainScales n m).cellNum (n + 1)))) =
+      fun μ ↦ ((L ^ (n + 1 - j) * z μ : ℤ) : ZMod (P.levelSize n m j)) := by
+  have hk := P.succ_le_chainScales_k m (Fin.last n)
+  rw [P.towerTranslationHom_apply hj, ← Site.cast_intCast
+    (Scales.cellNum_eq_nn (P.le_chainScales_k m hj))]
+  congr 1
+  funext μ
+  rw [Scales.cellCentreHom_apply]
+  exact_mod_cast blockCtr_eq_intCast
+    ((P.chainScales n m).L_pow_sub_mul_cellNum hj (hk.trans (Nat.le_add_left _ _))) rfl
 
 /-- **`ψ_j = L φ_j`** (Step 1 of `S-prop:one-loop-window`): the translations of `T^{(n+1)}` on the
 lattice `T^{(j)}` of the tower are `L` times those on `T^{(j+1)}` through which the normalisation
@@ -237,6 +272,48 @@ theorem translate_Mpow_towerTranslationHom (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ
     (fun j hj ↦ P.up_towerTranslationHom (Nat.le_of_lt_succ hj) a) (P.towerConfig n m U) j hj
   rw [P.translate_towerConfig_towerTranslationHom hU] at e
   exact e.symm
+
+/-! ### The translations of the top lattice on the fields of the levels -/
+
+section Reps
+
+variable {H : Type*} [AddCommGroup H]
+
+/-- **The translations of the top lattice on the `𝔤`-valued `0`-forms of the level `j`**
+(Supplement `S-sec:symbols`, "Cosets"): `siteTranslationRep (ψ_j ∘ θ)` for `θ : H →+ T^{(n+1)}`
+and the translations `ψ_j` of `T^{(n+1)}` read on the level `j` (`towerTranslationHom`). -/
+abbrev levelSiteRep (n m : ℕ) (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) :
+    Representation ℝ (Multiplicative H)
+      (LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j))) :=
+  siteTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace
+
+/-- **The translations of the top lattice on the `𝔤`-valued `1`-forms of the level `j`**:
+`bondTranslationRep (ψ_j ∘ θ)` (`towerTranslationHom`). -/
+abbrev levelBondRep (n m : ℕ) (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) :
+    Representation ℝ (Multiplicative H)
+      (LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j))) :=
+  bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace
+
+theorem isUnitary_levelSiteRep (n m : ℕ) (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1)))
+    (j : ℕ) : (P.levelSiteRep n m θ j).IsUnitary :=
+  isUnitary_siteTranslationRep
+
+theorem isUnitary_levelBondRep (n m : ℕ) (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1)))
+    (j : ℕ) : (P.levelBondRep n m θ j).IsUnitary :=
+  isUnitary_bondTranslationRep
+
+/-- **The translations of the top lattice on the `ℓ²` fields of the level `j` complexify to the
+translations of the complex fields** (`isComplexification_bondTranslationRep`). -/
+theorem isComplexification_levelBondRep (n m : ℕ)
+    (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) :
+    (RealForm.piLp (fun _ : Fin 4 × Site (P.levelSize n m j) ↦
+        LieSpace.realForm G.lieInput_of_compactSpace) 2).IsComplexification
+      (P.levelBondRep n m θ j)
+      (complexBondTranslationRep ((P.towerTranslationHom n m j).comp θ)
+        G.lieInput_of_compactSpace) :=
+  isComplexification_bondTranslationRep _ _
+
+end Reps
 
 /-! ### The operators of the levels commute with `T_p` -/
 
@@ -325,6 +402,22 @@ theorem isKerIntertwining_chainGaugeInvariantHessian
     fun y ↦ hU _ y.2
   rwa [← AddMonoidHom.comp_assoc, bondTranslationRep_comp] at h
 
+/-- **`U(B)` read on the fields of the cosets of `p`** (Supplement `S-prop:one-loop-window`,
+Step 1; `S-sec:symbols`, "Cosets"): the configuration in the Landau gauge of the top level
+(`chainLandauConfig`) at the average of `B` over the translations `T_p` of `T^{(n+1)}` which fix the
+plane wave of `q` (`planeWaveAverage`).  It is invariant under `T_p`, and it is `U(B)` at the
+fields invariant under `T_p`. -/
+abbrev windowConfig (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1)))
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    Config N (P.chainScales n m).size :=
+  P.chainLandauConfig n m (planeWaveAverage _ q B)
+
+/-- **`U(0) = 1` on the fields of the cosets** (`chainLandauConfig_zero`). -/
+@[simp]
+theorem windowConfig_zero (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) :
+    P.windowConfig n m q 0 = 1 := by
+  rw [windowConfig, map_zero, chainLandauConfig_zero]
+
 end ZeroCouplingSetting
 
 /-! ### The operators of the levels at `U(B)` commute with `T_p` -/
@@ -332,8 +425,8 @@ end ZeroCouplingSetting
 /-- **The operators of the levels at `U(B)` commute with the translations which fix `B`**
 (Supplement `S-prop:one-loop-window`, Step 1: "The configuration `U(τ)` is invariant under the
 translations of `T^{(k)}` which fix `B`, so that every operator in these factors commutes with
-them"; `S-sec:symbols`, "Cosets"): in the regime, on every torus of the chain which admits the step
-`n + 1`, for the real fields `B` of `T^{(n+1)}` near `0`, for every group `H` acting on
+them"; `S-sec:symbols`, "Cosets"): in the regime, on every torus of the chain,
+for the real fields `B` of `T^{(n+1)}` near `0`, for every group `H` acting on
 `T^{(n+1)}` by the translations `θ` and every character `ψ₀` of `H` whose kernel `T_p` fixes `B`,
 the operators `h(U(B))`, `Q̃_j(U(B))`, `j ≤ n`, and `D̄_j(U(B))`, `j ≤ n + 1`, intertwine the
 translations `ψ_j ∘ θ` of the levels restricted to `T_p`: `U(B)` is invariant under the lifts of
@@ -341,26 +434,25 @@ these translations (`eventually_act_levelLandauConfig_eq_self`). -/
 theorem eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H]
-          (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
-          (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
+      ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H]
+        (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
+        (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
+          (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ)
+              G.lieInput_of_compactSpace).IsKerIntertwining
             (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ)
-                G.lieInput_of_compactSpace).IsKerIntertwining
-              (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ)
-                G.lieInput_of_compactSpace) ψ₀
-              (P.chainGaugeInvariantHessian n m (P.chainLandauConfig n m B)) ∧
-            (∀ j ≤ n, (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-                G.lieInput_of_compactSpace).IsKerIntertwining
-              (bondTranslationRep ((P.towerTranslationHom n m (j + 1)).comp θ)
-                G.lieInput_of_compactSpace) ψ₀
-              (P.chainLevelStep n m (P.chainLandauConfig n m B) j)) ∧
-            ∀ j ≤ n + 1, (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-                G.lieInput_of_compactSpace).IsKerIntertwining
-              (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-                G.lieInput_of_compactSpace) ψ₀
-              (P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) j) := by
-  filter_upwards [eventually_act_levelLandauConfig_eq_self] with P hP n m hm
+              G.lieInput_of_compactSpace) ψ₀
+            (P.chainGaugeInvariantHessian n m (P.chainLandauConfig n m B)) ∧
+          (∀ j ≤ n, (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
+              G.lieInput_of_compactSpace).IsKerIntertwining
+            (bondTranslationRep ((P.towerTranslationHom n m (j + 1)).comp θ)
+              G.lieInput_of_compactSpace) ψ₀
+            (P.chainLevelStep n m (P.chainLandauConfig n m B) j)) ∧
+          ∀ j ≤ n + 1, (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
+              G.lieInput_of_compactSpace).IsKerIntertwining
+            (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
+              G.lieInput_of_compactSpace) ψ₀
+            (P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) j) := by
+  filter_upwards [eventually_act_levelLandauConfig_eq_self] with P hP n m
   filter_upwards [hP n m n le_rfl] with B hB H _ θ ψ₀ hθ
   have hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m (P.chainLandauConfig n m B) (θ y) :=
     fun y hy ↦ hB (θ y) (hθ y hy)
@@ -373,7 +465,7 @@ theorem eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig
 /-- **The sum over the levels of `log Z^{(j)}(U_{n+1}(e^{iB}))` telescopes at the operators of the
 levels at `U(B)`** (Supplement `S-prop:one-loop-window`, Step 1, the left side of
 `S-eq:window-identity` before the coefficients of the second order are taken): in the regime, on
-every torus of the chain which admits the step `n + 1`, for the real fields `B` of `T^{(n+1)}` near
+every torus of the chain, for the real fields `B` of `T^{(n+1)}` near
 `0`, for every finite group `H` acting on `T^{(n+1)}` by the translations `θ` and every character
 `ψ₀` of `H` whose kernel `T_p` fixes `B`, `Σ_{j ≤ n} log Z^{(j)}(U_{n+1}(e^{iB}))` is
 `Σ_{j ≤ n} log Z^{(j)}_{ℤp}(U(B)) + F_{n+1} - F_0 + 𝒥_{n+1}`, with
@@ -386,26 +478,25 @@ lattice: `φ_j ∘ θ` (`levelTranslationHom`) for the normalisations and `ψ_j 
 theorem eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
-          (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
-          (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
-            ∑ j : Fin (n + 1),
-                Real.log (P.levelNormalisation n m j j.is_le (P.chainMinimiser n m B)) =
-              ∑ j : Fin (n + 1), P.levelBlochLogNormalisation n m j j.is_le
-                  ((P.levelTranslationHom n m j).comp θ) ψ₀ (P.chainLandauConfig n m B)
-                  (ψ₀.blochPair 0) +
-                (∑ O ∈ ψ₀.nonzeroBlochPairs, P.levelBlochFunctional n m
-                    (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀ (P.chainLandauConfig n m B)
-                    (n + 1) O -
-                  ∑ O ∈ ψ₀.nonzeroBlochPairs, P.levelBlochFunctional n m
-                    (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀ (P.chainLandauConfig n m B)
-                    0 O +
-                  ∑ j ∈ range (n + 1), ∑ O ∈ ψ₀.nonzeroBlochPairs,
-                    P.levelBlochCurrentTerm n m (fun j ↦ (P.levelTranslationHom n m j).comp θ)
-                      (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀
-                      (P.chainLandauConfig n m B) j O) := by
-  filter_upwards [eventually_sum_log_levelNormalisation_chainMinimiser_eq_add] with P hP n m hm
+      ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
+        (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
+        (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
+          ∑ j : Fin (n + 1),
+              Real.log (P.levelNormalisation n m j j.is_le (P.chainMinimiser n m B)) =
+            ∑ j : Fin (n + 1), P.levelBlochLogNormalisation n m j j.is_le
+                ((P.levelTranslationHom n m j).comp θ) ψ₀ (P.chainLandauConfig n m B)
+                (ψ₀.blochPair 0) +
+              (∑ O ∈ ψ₀.nonzeroBlochPairs, P.levelBlochFunctional n m
+                  (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀ (P.chainLandauConfig n m B)
+                  (n + 1) O -
+                ∑ O ∈ ψ₀.nonzeroBlochPairs, P.levelBlochFunctional n m
+                  (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀ (P.chainLandauConfig n m B)
+                  0 O +
+                ∑ j ∈ range (n + 1), ∑ O ∈ ψ₀.nonzeroBlochPairs,
+                  P.levelBlochCurrentTerm n m (fun j ↦ (P.levelTranslationHom n m j).comp θ)
+                    (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀
+                    (P.chainLandauConfig n m B) j O) := by
+  filter_upwards [eventually_sum_log_levelNormalisation_chainMinimiser_eq_add] with P hP n m
   filter_upwards [hP n m] with B hB H _ _ θ ψ₀ hθ
   exact hB (fun j ↦ (P.levelTranslationHom n m j).comp θ) ψ₀
     (fun j y ↦ P.centre_levelTranslationHom_eq_centre_last n m j (θ y))

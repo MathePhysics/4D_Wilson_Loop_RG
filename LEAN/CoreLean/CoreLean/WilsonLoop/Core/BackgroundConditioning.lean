@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ConditionedTerm
 public import CoreLean.WilsonLoop.Core.GaussianConditioningPi
 
-@[expose] public section
-
 /-!
 # The operators of the background and the conditioned integral — `lem:fluctuation-identity`(i)
 
@@ -57,6 +55,8 @@ the fields on `S₀` and on `S₁`
 * Core, `lem:fluctuation-identity`(i) and its proof, `lem:gaussian-conditioning`,
   `def:fluctuation-activities`(iii),(iv), `def:data-mean`(ii), `lem:walk-expansion-parameters`(iii).
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory ContinuousLinearMap
 

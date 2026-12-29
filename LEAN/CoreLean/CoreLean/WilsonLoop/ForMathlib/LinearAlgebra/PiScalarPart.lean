@@ -3,8 +3,6 @@ module
 public import Mathlib.LinearAlgebra.TensorProduct.Pi
 public import Mathlib.LinearAlgebra.Trace
 
-@[expose] public section
-
 /-!
 # The scalar part of a linear map of vector-valued functions
 
@@ -41,6 +39,8 @@ part `piScalarPart D`, the normalised partial trace `(A v)(b') = (dim E)⁻¹ tr
 * `LinearMap.piScalarRight_lTensor`: under Mathlib's `TensorProduct.piScalarRight`, the extension
   is `LinearMap.lTensor`.
 -/
+
+@[expose] public section
 
 open Module
 

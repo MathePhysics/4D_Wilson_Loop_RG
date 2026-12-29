@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.AxialGauge
 public import CoreLean.WilsonLoop.Lattice.AxialGauge
 
-@[expose] public section
-
 /-!
 # The axial transport rule — `def:transports`, the rule `ax`
 
@@ -60,6 +58,8 @@ they form a `CoreLean.WilsonLoop.TransportRule`.
 
 * Core, `def:transports`, `def:block-paths`(i), `sec:axial-gauge`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

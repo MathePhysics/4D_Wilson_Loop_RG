@@ -3,8 +3,6 @@ module
 public import CoreLean.SequenceIndex
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
 
-@[expose] public section
-
 /-!
 # Additions to upstream's lattices of the continuum torus
 
@@ -32,6 +30,8 @@ sizes), itself an addition to upstream's namespaces.
   `t a₀` for any integer representative `t` of `u`.
 * `CoreLean.SequenceIndex.step_eq_single`: upstream's step `a_j e_μ` is `Pi.single μ a_j`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

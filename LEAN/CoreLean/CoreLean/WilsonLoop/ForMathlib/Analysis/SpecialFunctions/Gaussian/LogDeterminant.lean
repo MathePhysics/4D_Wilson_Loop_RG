@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.DetExp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
 
-@[expose] public section
-
 /-!
 # The logarithm of a Gaussian integral: `(n/2) log(2π/γ) - ½ tr log(A/γ)`
 
@@ -29,6 +27,8 @@ for every `γ > 0` and every logarithm `X` of `A/γ` (`exp X = γ⁻¹ A`): `log
   definite form on a real space of the dimension `N_S`, `∫ e^{-⟨A, Γ A⟩/2} dA = (2π)^{N_S/2}
   det Γ^{-1/2}` and `log det Γ = Tr log Γ = N_S log γ_r + Tr log (Γ/γ_r)`".
 -/
+
+@[expose] public section
 
 open MeasureTheory Real Module
 open scoped RealInnerProductSpace

@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.ConditionedDirectSum
 public import CoreLean.WilsonLoop.Core.FluctuationIdentity
 public import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
 
-@[expose] public section
-
 /-!
 # The activity of a union of linked classes — `lem:fluctuation-identity`(iii)
 
@@ -66,6 +64,8 @@ over all the classes follows by applying it repeatedly.  The vanishing is in
 * Core, `lem:fluctuation-identity`(iii) and its proof, `def:fluctuation-activities`(iv),(v),
   `lem:activity-term`, `lem:parameter-expansion`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ContinuousLinearMap Finset Function SimpleGraph
 

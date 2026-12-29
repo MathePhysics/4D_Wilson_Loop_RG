@@ -1,9 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StepInnerIntegral
+public import CoreLean.WilsonLoop.Core.UnitLattice
 public import CoreLean.WilsonLoop.Core.UnitLatticeSupport
-
-@[expose] public section
 
 /-!
 # The integral over the inner fluctuation of a step — `lem:step-term`, "The Gaussian weight"
@@ -61,6 +60,8 @@ which it needs at a step whose background lies in `𝔘(α)` on the torus.
   `def:inner-integral`, `eq:inner-integral`, `def:step-operation`, `eq:step-operation`,
   `thm:unit-lattice`(i), `def:step-setting`, `prop:history-regular`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 
@@ -208,7 +209,8 @@ theorem centralFactorIn_smul_regionChangeIntegral_stepR_eq (Λ : Finset (C.r (n 
   · rw [smul_comm, h.centralFactorIn_smul_regionInnerIntegral_eq hS hΛ hΓ ht hϑ Θ hF hA]
   · simp [HistoryTests.BoundaryChangeStep.regionOuterFactor,
       HistoryTests.BoundaryChangeStep.regionChangeWeight,
-      CubeSystem.regionIndicator_eq_zero_of_not_subset hΛ]
+      CubeSystem.regionIndicator_eq_zero_of_notMem_cascadeRegions
+        (CubeSystem.notMem_cascadeRegions_of_not_subset hΛ)]
 
 end BoundaryChangeConstants.Holds
 

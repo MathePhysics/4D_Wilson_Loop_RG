@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.CauchyConstituents
 public import CoreLean.StepUnitCoord
 public import CoreLean.LAPermReal
 
-@[expose] public section
-
 /-!
 # The constituents of a term of a finer scale
 
@@ -20,6 +18,8 @@ invariant under the conjugation `𝐀 ↦ 𝐀^*`, and its real points are the f
 * `FieldFam.norm_cauchyConstituent_le`, `FieldFam.norm_cauchyConstituent_le_finer`: `eq:r-constituents` for the function
   `eq:r-constituent`.
 -/
+
+@[expose] public section
 
 open Set Filter
 open scoped Matrix.Norms.L2Operator NNReal Topology Matrix

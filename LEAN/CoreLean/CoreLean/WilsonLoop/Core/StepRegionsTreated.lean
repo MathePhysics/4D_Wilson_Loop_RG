@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.EnlargeSites
 public import CoreLean.WilsonLoop.Core.BoxTests
 public import CoreLean.WilsonLoop.Core.LabelExtension
 public import CoreLean.WilsonLoop.Core.StepZetaComponents

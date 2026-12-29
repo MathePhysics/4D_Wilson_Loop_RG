@@ -207,6 +207,12 @@ end Scales
 
 namespace CubeSystem
 
+/-- Two cubes of a box are joined by a chain of cubes of the box in which consecutive cubes share
+a wall: `Cubes.isConn_box`. -/
+theorem linked_box {m : ℕ} [NeZero m] {a : Fin 4 → ZMod m} {l : Fin 4 → ℕ}
+    {c d : Fin 4 → ZMod m} (hc : c ∈ box a l) (hd : d ∈ box a l) : Linked (box a l) c d :=
+  (isConn_box ⟨c, hc⟩).linked hc hd
+
 variable {C : CubeSystem} {ord : ℕ} {hk : ord < C.k} {Ω : Finset (C.r (ord + 1) hk).Idx}
   {R : Finset (C.s (ord + 1) hk).Idx} {F F' : Finset (Fin 4 × Site (C.cellNum ord))}
 
@@ -360,78 +366,6 @@ theorem cascadeRegion_failingBonds_eq_of_forall_fluctTestBonds
     rcases h b hb with e | ⟨h₁, h₂⟩
     · simp [e]
     · simp [h₁, h₂]
-
-private theorem linked_box_to_origin {m : ℕ} [NeZero m] {a : Fin 4 → ZMod m} {l : Fin 4 → ℕ}
-    {c : Fin 4 → ZMod m} (hc : c ∈ box a l) : Linked (box a l) c a := by
-  suffices ∀ k, ∀ c ∈ box a l, (∑ μ : Fin 4, (c μ - a μ).val) = k → Linked (box a l) c a from
-    this _ c hc rfl
-  intro k
-  induction k with
-  | zero =>
-    intro c _ hk
-    have hca : c = a := funext fun μ ↦ by
-      have h0 : (c μ - a μ).val = 0 :=
-        (Finset.sum_eq_zero_iff.1 hk) μ (Finset.mem_univ μ)
-      exact sub_eq_zero.1 ((ZMod.val_eq_zero _).1 h0)
-    subst hca
-    exact Relation.ReflTransGen.refl
-  | succ k ih =>
-    intro c hc hk
-    obtain ⟨μ, hμ⟩ : ∃ μ : Fin 4, 0 < (c μ - a μ).val := by
-      by_contra! h
-      have h0 : ∑ μ : Fin 4, (c μ - a μ).val = 0 :=
-        Finset.sum_eq_zero fun μ _ ↦ Nat.eq_zero_of_le_zero (h μ)
-      omega
-    let c' : Fin 4 → ZMod m := c - Pi.single μ 1
-    have hsub_eq : c' μ - a μ = (((c μ - a μ).val - 1 : ℕ) : ZMod m) := by
-      rw [Nat.cast_sub (Nat.succ_le_of_lt hμ), Nat.cast_one, ZMod.natCast_zmod_val]
-      simp [c']
-      ring
-    have hval_lt : (c μ - a μ).val - 1 < m := Nat.lt_of_le_of_lt (Nat.sub_le _ _) (ZMod.val_lt _)
-    have hval' : (c' μ - a μ).val = (c μ - a μ).val - 1 := by
-      rw [hsub_eq, ZMod.val_natCast_of_lt hval_lt]
-    have hc' : c' ∈ box a l := mem_box.2 fun ν ↦ by
-      by_cases hν : ν = μ
-      · subst hν
-        rw [mem_arc, hval']
-        exact lt_of_lt_of_le (Nat.sub_lt hμ Nat.one_pos) (mem_arc.1 (mem_box.1 hc ν)).le
-      · have : c' ν = c ν := by simp [c', Pi.single_eq_of_ne hν]
-        rw [this]
-        exact mem_box.1 hc ν
-    have hne : c ≠ c' := fun h ↦ by
-      have h1 := congrArg (fun f ↦ (f μ - a μ).val) h
-      rw [hval'] at h1
-      omega
-    have hadj : (wallGraph (ZMod m)).Adj c c' := ⟨hne, (μ, false), rfl⟩
-    have hsum : (∑ ν : Fin 4, (c' ν - a ν).val) = k := by
-      have hsplit : ∀ f : Fin 4 → ℕ,
-          (∑ ν : Fin 4, f ν) = f μ + ∑ ν ∈ Finset.univ.erase μ, f ν := fun f ↦
-        (Finset.add_sum_erase Finset.univ f (Finset.mem_univ μ)).symm
-      rw [hsplit] at hk
-      rw [hsplit]
-      have herase : ∑ ν ∈ Finset.univ.erase μ, (c' ν - a ν).val =
-          ∑ ν ∈ Finset.univ.erase μ, (c ν - a ν).val :=
-        Finset.sum_congr rfl fun ν hν ↦ by
-          simp [c', Pi.single_eq_of_ne (Finset.ne_of_mem_erase hν)]
-      rw [herase, hval']
-      omega
-    exact Relation.ReflTransGen.head ⟨hadj, hc, hc'⟩ (ih c' hc' hsum)
-
-/-- Two cubes of a box are joined by a chain of cubes of the box in which consecutive cubes share a wall. -/
-theorem linked_box {m : ℕ} [NeZero m] {a : Fin 4 → ZMod m} {l : Fin 4 → ℕ}
-    {c d : Fin 4 → ZMod m} (hc : c ∈ box a l) (hd : d ∈ box a l) : Linked (box a l) c d :=
-  (linked_box_to_origin hc).trans (linked_box_to_origin hd).symm
-
-private theorem near_of_mem_box {m : ℕ} [NeZero m] {a : Fin 4 → ZMod m} {l : Fin 4 → ℕ} {w : ℕ}
-    (hl : ∀ μ, l μ ≤ w) {c d : Fin 4 → ZMod m} (hc : c ∈ box a l) (hd : d ∈ box a l) :
-    Near (w - 1) c d := near_iff.2 fun μ ↦ by
-  have hcμ : (c μ - a μ).val < w := lt_of_lt_of_le (mem_arc.1 (mem_box.1 hc μ)) (hl μ)
-  have hdμ : (d μ - a μ).val < w := lt_of_lt_of_le (mem_arc.1 (mem_box.1 hd μ)) (hl μ)
-  set t : ℤ := ((c μ - a μ).val : ℤ) - ((d μ - a μ).val : ℤ)
-  have heq : c μ - d μ = (t : ZMod m) := by
-    simp only [t, Int.cast_sub, Int.cast_natCast, ZMod.natCast_zmod_val, sub_sub_sub_cancel_right]
-  rw [heq]
-  exact (Blocks.cd_intCast_le t).trans (by omega)
 
 private theorem exists_linked_cascade_sdiff {m : ℕ} [NeZero m] (w : ℕ)
     (bad : Finset (Fin 4 → ZMod m) → Finset (Fin 4 → ZMod m))

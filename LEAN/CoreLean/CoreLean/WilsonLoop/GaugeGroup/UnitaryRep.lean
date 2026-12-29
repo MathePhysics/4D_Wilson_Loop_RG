@@ -4,8 +4,6 @@ public import Mathlib.Topology.Algebra.ContinuousMonoidHom
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
 public import CoreLean.WilsonLoop.Lattice
 
-@[expose] public section
-
 /-!
 # Continuous unitary matrix representations of the gauge group
 
@@ -65,6 +63,8 @@ Mathlib's sense (`UnitaryRep.toRepresentation`).
 
 * [WL] `def:loop-ensemble`(iii), `eq:representation-constant`, `lem:near-one`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

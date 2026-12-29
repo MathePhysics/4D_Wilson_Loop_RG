@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.StepTestsPass
 public import CoreLean.WilsonLoop.Core.StepFieldLocality
 public import CoreLean.WilsonLoop.Core.StepFibre
 
-@[expose] public section
-
 /-!
 # The factors of the integrand of a step at a fibre — `lem:step-term`, "The Gaussian weight"
 
@@ -40,9 +38,11 @@ term of a region is `Core/StepTermIntegrand.lean`.
   of the step of a fibre is the fixed field off the Haar bonds.
 * `HistoryTests.StepIdentitySetting.fluctFactor_eq_mul_exp`: the identity of the Gaussian weight
   for the factors of the integrand over `A`.
-* `HistoryTests.StepIdentitySetting.aestronglyMeasurable_fluctFactor`,
-  `StepIdentitySetting.integrableOn_fluctFactor`: the factors of the integrand over `A` other than
-  the tests are measurable and integrable on the domain.
+* `HistoryTests.StepIdentitySetting.stronglyMeasurable_indicator_fluctFactor`,
+  `StepIdentitySetting.aestronglyMeasurable_fluctFactor`,
+  `StepIdentitySetting.exists_norm_fluctFactor_le`, `StepIdentitySetting.integrableOn_fluctFactor`:
+  the factors of the integrand over `A` other than the tests are measurable (extended by `0` off
+  the domain, and on it), bounded and integrable on the domain.
 * `HistoryTests.StepIdentitySetting.labelTest_stepField_change_ne_zero`: `χ_n(Ω_n) ≠ 0` at the field
   of the step where the integrand of a region does not vanish (`lem:old-tests`(i), (iii) and
   `prop:boundary-change`(iii)).
@@ -61,6 +61,8 @@ term of a region is `Core/StepTermIntegrand.lean`.
   `def:inner-integral`, `eq:inner-exponent`, `thm:unit-lattice`(i), `lem:old-tests`(i), (iii),
   `prop:boundary-change`(iii).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 
@@ -105,13 +107,14 @@ theorem regionInnerIntegral_congr {E : Type*} [NormedAddCommGroup E] [NormedSpac
   · rw [hχ, zero_smul, zero_smul]
   · rw [h Ain hχ]
 
-/-- **The outer factor of a union outside the start of the cascade vanishes**: its indicator
-`𝟏_Λ` is zero (`CubeSystem.regionIndicator_eq_zero_of_not_subset`). -/
-theorem regionOuterFactor_eq_zero_of_not_subset {R : Finset (C.s (n + 1) hk).Idx}
-    (hΛ : ¬Λ ⊆ C.cascadeStart hk σ.region R) (t t' : ℝ≥0∞)
+/-- **The outer factor of a union which is not a region of the cascade vanishes**: its indicator
+`𝟏_Λ` is zero (`CubeSystem.regionIndicator_eq_zero_of_notMem_cascadeRegions`). -/
+theorem regionOuterFactor_eq_zero_of_notMem_cascadeRegions {R : Finset (C.s (n + 1) hk).Idx}
+    (hΛ : Λ ∉ C.cascadeRegions hk σ.region R) (t t' : ℝ≥0∞)
     (X : Finset (C.s (n + 1) hk).Idx) (r : ℝ) (Aout : σ.outerBonds Λ → LieSpace S.P.hG) :
     S.regionOuterFactor Λ t t' X R r Aout = 0 := by
-  simp [regionOuterFactor, regionChangeWeight, CubeSystem.regionIndicator_eq_zero_of_not_subset hΛ]
+  simp [regionOuterFactor, regionChangeWeight,
+    CubeSystem.regionIndicator_eq_zero_of_notMem_cascadeRegions hΛ]
 
 /-- **Where the outer factor does not vanish, the outer field lies in the domain**
 `g_n ‖A^out‖_∞ ≤ r`: the outer factor carries its indicator. -/
@@ -276,17 +279,18 @@ theorem zetaTestWeight_eq_zero_of_plaquetteTestProduct_eq_zero
     (T.stepJacobianRatio_pos σ.region hw hA).ne')).resolve_right (Real.exp_pos _).ne'
 
 variable (T) in
-/-- **The factors of the integrand over `A` other than the tests are measurable on the domain**,
-at a field `W ∈ 𝒲` and a field `V^{out}_n`, for a Borel function `Φ`: the field `eq:step-field`,
-the weight `stepFieldWeight` and the Jacobian ratio are Borel on `T₃`
-(`measurable_stepField_domRestrict`, `measurable_stepFieldWeight`,
-`measurable_stepJacobianRatio_domRestrict`), read along the slice `A ↦ ((V^{out}_n, W), A)`. -/
-theorem aestronglyMeasurable_fluctFactor {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {Φ : GField G (C.cellNum n) → E} (hΦ : StronglyMeasurable Φ) (Ω : ℓ.newRegions hk)
-    (Vout : ℓ.stepOutBonds Ω → G.carrier) {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
-    (hw : w ∈ T.regularSet Ω Vout) :
-    AEStronglyMeasurable (fun A ↦ T.fluctFactor Ω Φ A w (T.outField Ω Vout))
-      (volume.restrict (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n))) := by
+/-- **The factors of the integrand over `A` other than the tests, on the domain and extended by `0`,
+are strongly measurable**, at a field `W ∈ 𝒲` and a field `V^{out}_n`, for a strongly measurable
+`Φ`: on the domain they are the weight `stepFieldWeight` times the Jacobian ratio, which are Borel
+on `T₃` (`measurable_stepFieldWeight`, `measurable_stepJacobianRatio_domRestrict`), times `Φ` at the
+field `eq:step-field` (`measurable_stepField_domRestrict`), read along the slice
+`A ↦ ((V^{out}_n, W), A)`; off it they are `0`. -/
+theorem stronglyMeasurable_indicator_fluctFactor {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {Φ : GField G (C.cellNum n) → E} (hΦ : StronglyMeasurable Φ)
+    (Ω : ℓ.newRegions hk) (Vout : ℓ.stepOutBonds Ω → G.carrier)
+    {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier} (hw : w ∈ T.regularSet Ω Vout) :
+    StronglyMeasurable ((fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)).indicator
+      fun A ↦ T.fluctFactor Ω Φ A w (T.outField Ω Vout)) := by
   have hfam := T.isStepReferenceFamily Ω
   have hfield := measurable_stepField_domRestrict T.F T.minimiserSetting (T.W Ω) hfam
     T.hyp.mul_stepRadius_le T.hyp.g_pos.le (H.stepRadius_nonneg O n) le_rfl
@@ -302,38 +306,51 @@ theorem aestronglyMeasurable_fluctFactor {E : Type*} [NormedAddCommGroup E] [Nor
     exact (((H.measurable_stepFieldWeight ℓ T.minimiserSetting Ω T.g).comp
       (hfield.prodMk hnew)).mul (H.measurable_stepJacobianRatio_domRestrict T.minimiserSetting T.F
         (T.W Ω) hfam T.hyp.mul_stepRadius_le T.hyp.g_pos.le (H.stepRadius_nonneg O n) le_rfl) :)
-  have ht := measurableSet_fluctDomain (β := ℓ.regionUnitBonds Ω) (hG := H.cubeTest.hG) T.g
-    (H.stepRadius O n)
-  have hφ : Measurable fun A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG ↦ ((Vout, w), A) :=
-    measurable_const.prodMk measurable_id
-  have hφ' := Set.measurable_restrict_apply (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)) hφ
-  have hφt : Set.MapsTo (fun A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG ↦ ((Vout, w), A))
-      (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n))
-      (H.stepDomain ℓ T.hLR Ω (T.W Ω).sites T.V T.F T.ε T.g (H.stepRadius O n)) :=
-    fun _ hA ↦ mem_stepDomain.2 ⟨T.mem_outerDomain.2 hw, hA⟩
-  exact ((hweight.aemeasurable_restrict_comp ht hφ' hφt).aestronglyMeasurable.smul
-    (hΦ.aestronglyMeasurable.comp_aemeasurable (hfield.aemeasurable_restrict_comp ht hφ' hφt)) :)
+  set D := fluctDomain (β := ℓ.regionUnitBonds Ω) H.cubeTest.hG T.g (H.stepRadius O n)
+  have hD : MeasurableSet D := measurableSet_fluctDomain _ _
+  have hι : Measurable fun A : D ↦ (⟨((Vout, w), A.1), mem_stepDomain.2
+      ⟨T.mem_outerDomain.2 hw, A.2⟩⟩ : H.stepDomain ℓ T.hLR Ω (T.W Ω).sites T.V T.F T.ε T.g
+        (H.stepRadius O n)) :=
+    (measurable_const.prodMk measurable_subtype_coe).subtype_mk
+  have h₁ : StronglyMeasurable fun A : D ↦ T.fluctFactor Ω Φ A w (T.outField Ω Vout) :=
+    ((hweight.comp hι).stronglyMeasurable.smul (hΦ.comp_measurable (hfield.comp hι)) :)
+  refine stronglyMeasurable_of_restrict_of_restrict_compl hD ?_ ?_
+  · convert h₁ using 1
+    funext A
+    exact Set.indicator_of_mem A.2 _
+  · convert (stronglyMeasurable_const : StronglyMeasurable fun _ : (Dᶜ : Set _) ↦ (0 : E)) using 1
+    funext A
+    exact Set.indicator_of_notMem A.2 _
 
 variable (T) in
-/-- **The factors of the integrand over `A` other than the tests are integrable on the domain**,
-at a field `W ∈ 𝒲` and a field `V^{out}_n`, for a bounded Borel function `Φ`: they are measurable
-(`aestronglyMeasurable_fluctFactor`), bounded by `c_ζ |𝒥 / 𝒥|_{A=0}| c_Φ`
-(`stepFieldWeight_le_stepZeta`, `stepZeta_le`, `exists_forall_abs_stepJacobianRatio_le`), and the
-domain is compact. -/
-theorem integrableOn_fluctFactor {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {Φ : GField G (C.cellNum n) → E} (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V, ‖Φ V‖ ≤ c)
-    (Ω : ℓ.newRegions hk) (Vout : ℓ.stepOutBonds Ω → G.carrier)
-    {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier} (hw : w ∈ T.regularSet Ω Vout) :
-    IntegrableOn (fun A ↦ T.fluctFactor Ω Φ A w (T.outField Ω Vout))
-      (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)) := by
+/-- **The factors of the integrand over `A` other than the tests are measurable on the domain**,
+at a field `W ∈ 𝒲` and a field `V^{out}_n`, for a strongly measurable `Φ`
+(`stronglyMeasurable_indicator_fluctFactor`). -/
+theorem aestronglyMeasurable_fluctFactor {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {Φ : GField G (C.cellNum n) → E} (hΦ : StronglyMeasurable Φ) (Ω : ℓ.newRegions hk)
+    (Vout : ℓ.stepOutBonds Ω → G.carrier) {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
+    (hw : w ∈ T.regularSet Ω Vout) :
+    AEStronglyMeasurable (fun A ↦ T.fluctFactor Ω Φ A w (T.outField Ω Vout))
+      (volume.restrict (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n))) :=
+  (T.stronglyMeasurable_indicator_fluctFactor hΦ Ω Vout hw).aestronglyMeasurable.congr
+    (indicator_ae_eq_restrict (measurableSet_fluctDomain _ _).nullMeasurableSet)
+
+variable (T) in
+/-- **The factors of the integrand over `A` other than the tests are bounded on the domain**, for
+a bounded function `Φ`, uniformly in the fields `W ∈ 𝒲` and `V^{out}_n`: by
+`c_ζ |𝒥 / 𝒥|_{A=0}| c_Φ` (`stepFieldWeight_le_stepZeta`, `stepZeta_le`,
+`exists_forall_abs_stepJacobianRatio_le`). -/
+theorem exists_norm_fluctFactor_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {Φ : GField G (C.cellNum n) → E} (hΦb : ∃ c, ∀ V, ‖Φ V‖ ≤ c) (Ω : ℓ.newRegions hk) :
+    ∃ c, ∀ (Vout : ℓ.stepOutBonds Ω → G.carrier)
+      (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier), w ∈ T.regularSet Ω Vout →
+      ∀ A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n),
+        ‖T.fluctFactor Ω Φ A w (T.outField Ω Vout)‖ ≤ c := by
   obtain ⟨cΦ, hcΦ⟩ := hΦb
   obtain ⟨cJ, hcJ⟩ := T.exists_forall_abs_stepJacobianRatio_le Ω
   obtain ⟨cζ, hcζ⟩ : ∃ c, ∀ Vn Vn', H.stepZeta ℓ hk T.g Ω Vn Vn' ≤ c :=
     ⟨_, H.stepZeta_le ℓ hk T.g Ω⟩
-  refine IntegrableOn.of_bound (isCompact_fluctDomain T.hyp.g_pos _).measure_lt_top
-    (T.aestronglyMeasurable_fluctFactor hΦ Ω Vout hw) (cζ * cJ * cΦ)
-    ((ae_restrict_iff' (measurableSet_fluctDomain _ _)).2
-      (Filter.Eventually.of_forall fun A hA ↦ ?_))
+  refine ⟨cζ * cJ * cΦ, fun Vout w hw A hA ↦ ?_⟩
   have h₀ := H.stepFieldWeight_nonneg ℓ Ω T.g
     (H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout))
     (H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout))
@@ -344,6 +361,23 @@ theorem integrableOn_fluctFactor {E : Type*} [NormedAddCommGroup E] [NormedSpace
   rw [fluctFactor, stepFluctFactor, norm_smul, Real.norm_eq_abs, abs_mul, abs_of_nonneg h₀]
   exact mul_le_mul (mul_le_mul h₁ hJ (abs_nonneg _) (h₀.trans h₁)) (hcΦ _) (norm_nonneg _)
     (mul_nonneg (h₀.trans h₁) ((abs_nonneg _).trans hJ))
+
+variable (T) in
+/-- **The factors of the integrand over `A` other than the tests are integrable on the domain**,
+at a field `W ∈ 𝒲` and a field `V^{out}_n`, for a bounded Borel function `Φ`: they are measurable
+(`aestronglyMeasurable_fluctFactor`), bounded (`exists_norm_fluctFactor_le`), and the domain is
+compact. -/
+theorem integrableOn_fluctFactor {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {Φ : GField G (C.cellNum n) → E} (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V, ‖Φ V‖ ≤ c)
+    (Ω : ℓ.newRegions hk) (Vout : ℓ.stepOutBonds Ω → G.carrier)
+    {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier} (hw : w ∈ T.regularSet Ω Vout) :
+    IntegrableOn (fun A ↦ T.fluctFactor Ω Φ A w (T.outField Ω Vout))
+      (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)) := by
+  obtain ⟨c, hc⟩ := T.exists_norm_fluctFactor_le hΦb Ω
+  exact IntegrableOn.of_bound (isCompact_fluctDomain T.hyp.g_pos _).measure_lt_top
+    (T.aestronglyMeasurable_fluctFactor hΦ Ω Vout hw) c
+    ((ae_restrict_iff' (measurableSet_fluctDomain _ _)).2
+      (Filter.Eventually.of_forall (hc Vout w hw)))
 
 /-- **The tests of the step pass and `χ_n(Ω_n)` does not vanish at the field of the step where the integrand of a region does not
 vanish** (Core, the proof of `lem:step-term`, "The Gaussian weight": "Indeed, there
@@ -428,6 +462,17 @@ theorem labelTest_stepField_change_ne_zero {B : BoundaryChangeConstants}
     (hz : T.zetaTestWeight σ w Vout ((T.fibreStep σ w Vout).change A') ≠ 0) :
     H.labelTest ℓ ((T.fibreStep σ w Vout).stepField ((T.fibreStep σ w Vout).change A')) ≠ 0 :=
   (T.stepTestsPass_stepField_change hB hw hS hχ hA' hA hne hz).2
+
+/-- **Where the factors of the integrand over `A` other than the tests do not vanish, neither do
+`ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1})` and `Φ` at the field `V_n(A)` of the step.** -/
+theorem zetaTestWeight_ne_zero_of_fluctFactor_ne_zero {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] (hw : w ∈ T.regularSet σ.region Vout) {Φ : GField G (C.cellNum n) → E}
+    {A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG}
+    (h : T.fluctFactor σ.region Φ A w (T.outField σ.region Vout) ≠ 0) :
+    T.zetaTestWeight σ w Vout A ≠ 0 ∧ Φ ((T.fibreStep σ w Vout).stepField A) ≠ 0 := by
+  rw [fluctFactor, stepFluctFactor, smul_ne_zero_iff, stepFieldWeight] at h
+  rw [zetaTestWeight, T.stepField_fibreStep hw]
+  exact ⟨left_ne_zero_of_mul (left_ne_zero_of_mul h.1), h.2⟩
 
 end HistoryTests.StepIdentitySetting
 

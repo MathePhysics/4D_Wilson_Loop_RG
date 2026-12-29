@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.ComplexificationLie
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ClosedSubgroup.Exponential
 public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 
-@[expose] public section
-
 /-!
 # The Zariski closure of a compact gauge group and its logarithm near `1`
 
@@ -56,6 +54,8 @@ not formalised; the statements on the logarithm do not need it.
 
 * Core `def:group`(i), `lem:lie-algebra`, `lem:logarithm`, `lem:pair-terms`(ii).
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

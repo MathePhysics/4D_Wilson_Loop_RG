@@ -2,8 +2,6 @@ module
 
 public import CoreLean.ClusterGrid
 
-@[expose] public section
-
 /-!
 # The truncated function and the incompatibility graph of a sequence of polymers
 
@@ -28,6 +26,8 @@ incompatibility graphs, for an arbitrary type of polymers.
 
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `eq:ursell`, `thm:polymer-logarithm`.
 -/
+
+@[expose] public section
 
 open Finset
 

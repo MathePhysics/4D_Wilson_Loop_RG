@@ -34,6 +34,9 @@ and its closed form, which gives the bound `2 (27 + L) M_c a_{m-1}` of the remar
   remark after `def:minimal-sequence`).
 * `CoreLean.WilsonLoop.minimalDepth_le_twenty_mul`: `t_m ≤ 20 M_c a_m` for `M₁ ≤ M_c`, and
   `CoreLean.WilsonLoop.minimalDepth_le_four_mul`: `t_m ≤ 4 M_c a_m` if moreover `L ≥ 11`.
+* `CoreLean.WilsonLoop.minimalDepth_add_pow_le`: `t_m + a_m ≤ 2 L² M_c a_m`, the margin which a
+  step of the Core leaves between the boundary of its new domain and `Λ_{n+1}`
+  (`Label.distGE_step_Ω_sdiff_boundarySeq`).
 * `CoreLean.WilsonLoop.distGE_minimalDomain_succ`: the separation `27 M_c a_m` of `Ω_{m+1}(X)` from
   the complement of `Ω_m(X)`, for every `m`.
 
@@ -285,30 +288,6 @@ theorem subset_minimalSeq_Ω_of_distGE_two_mul (hM₁ : M₁ ≤ S.L ^ eMc) {heM
   subset_minimalSeq_Ω_of_distGE hmn (h.mono (minimalDepth_le_two_mul hM₁ m) Subset.rfl
     Subset.rfl)
 
-/-- **The margin of a step**: for `M₁ ≤ M_c`, `t_m + a_m ≤ 2 L² M_c a_m`.  In a step of the Core
-the boundary of the new domain `Ω_{n+1}` lies at the distance `2 M R_{n+1} a_{n+1}` from
-`Λ_{n+1}`, and `M ≥ L² M_c` (`eq:block-size`): this is what makes the domain `Ω_{n+1}(𝖸)` of the
-localised sequence reach the boundary of `Ω_{n+1}` with the margin `a_{n+1}`
-(`Label.distGE_step_Ω_sdiff_boundarySeq`).  The condition `M₁ ≤ M_c` follows from the first
-condition `M_c ≥ L R₂ M₁` of `eq:layer-condition`, and is stronger than needed. -/
-theorem minimalDepth_add_pow_le (hM₁ : M₁ ≤ S.L ^ eMc) (m : ℕ) :
-    minimalDepth S eMc M₁ m + S.L ^ m ≤ 2 * S.L ^ (eMc + 2) * S.L ^ m := by
-  have h := sub_one_mul_minimalDepth_le (S := S) (eMc := eMc) (M₁ := M₁) hM₁ m
-  have h3 := S.three_le_L
-  set u := S.L ^ eMc * S.L ^ m with hu
-  have hpu : S.L ^ m ≤ u := Nat.le_mul_of_pos_left _ (pow_pos S.L_pos _)
-  have e1 : S.L ^ (eMc + m + 1) = S.L * u := by rw [hu]; ring
-  have e2 : S.L ^ (eMc + m) = u := by rw [hu]; ring
-  have e3 : 2 * S.L ^ (eMc + 2) * S.L ^ m = 2 * S.L * S.L * u := by rw [hu]; ring
-  rw [e1, e2] at h
-  rw [e3]
-  have hlt : 0 < S.L - 1 := by omega
-  refine Nat.le_of_mul_le_mul_left ?_ hlt
-  obtain ⟨l, hl⟩ : ∃ l, S.L = l + 3 := ⟨S.L - 3, by omega⟩
-  rw [hl, show l + 3 - 1 = l + 2 by omega] at h ⊢
-  rw [hl] at hpu
-  nlinarith [Nat.zero_le u, Nat.zero_le (l * u), Nat.zero_le (l * l * u)]
-
 /-- **The depth of `Ω_m(X)` is at most `20 M_c a_m`**, for `M₁ ≤ M_c`
 (`minimalDepth_le_two_mul`: `t_m ≤ 2 (27 + L) M_c a_{m-1}`, and `2 (27 + L) ≤ 20 L` as
 `L ≥ 3`). -/
@@ -359,6 +338,30 @@ theorem distGE_minimalDomain_succ (m : ℕ) :
 @[simp]
 theorem minimalDomain_empty {m : ℕ} (hm : 1 ≤ m) : minimalDomain S eMc M₁ ∅ m = ∅ :=
   subset_empty.1 (minimalDomain_subset hm)
+
+/-- **The margin of a step**: for `M₁ ≤ M_c`, `t_m + a_m ≤ 2 L² M_c a_m`.  In a step of the Core
+the boundary of the new domain `Ω_{n+1}` lies at the distance `2 M R_{n+1} a_{n+1}` from
+`Λ_{n+1}`, and `M ≥ L² M_c` (`eq:block-size`): this is what makes the domain `Ω_{n+1}(𝖸)` of the
+localised sequence reach the boundary of `Ω_{n+1}` with the margin `a_{n+1}`
+(`Label.distGE_step_Ω_sdiff_boundarySeq`).  The condition `M₁ ≤ M_c` follows from the first
+condition `M_c ≥ L R₂ M₁` of `eq:layer-condition`, and is stronger than needed. -/
+theorem minimalDepth_add_pow_le (hM₁ : M₁ ≤ S.L ^ eMc) (m : ℕ) :
+    minimalDepth S eMc M₁ m + S.L ^ m ≤ 2 * S.L ^ (eMc + 2) * S.L ^ m := by
+  have h := sub_one_mul_minimalDepth_le (S := S) (eMc := eMc) (M₁ := M₁) hM₁ m
+  have h3 := S.three_le_L
+  set u := S.L ^ eMc * S.L ^ m with hu
+  have hpu : S.L ^ m ≤ u := Nat.le_mul_of_pos_left _ (pow_pos S.L_pos _)
+  have e1 : S.L ^ (eMc + m + 1) = S.L * u := by rw [hu]; ring
+  have e2 : S.L ^ (eMc + m) = u := by rw [hu]; ring
+  have e3 : 2 * S.L ^ (eMc + 2) * S.L ^ m = 2 * S.L * S.L * u := by rw [hu]; ring
+  rw [e1, e2] at h
+  rw [e3]
+  have hlt : 0 < S.L - 1 := by omega
+  refine Nat.le_of_mul_le_mul_left ?_ hlt
+  obtain ⟨l, hl⟩ : ∃ l, S.L = l + 3 := ⟨S.L - 3, by omega⟩
+  rw [hl, show l + 3 - 1 = l + 2 by omega] at h ⊢
+  rw [hl] at hpu
+  nlinarith [Nat.zero_le u, Nat.zero_le (l * u), Nat.zero_le (l * l * u)]
 
 /-- **The depth and one block are at most the side of a cube of `𝗋_m`**: with `M_c L² ≤ M = L^{eM}` and `27 < 8 L R`,
 `t_m + a_m ≤ M R a_m`. -/

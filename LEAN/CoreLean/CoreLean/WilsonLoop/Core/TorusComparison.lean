@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LevelLiftOrbit
 public import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
 public import CoreLean.WilsonLoop.Core.SeqDomComparison
 public import CoreLean.WilsonLoop.Core.TorusProblemBridge
@@ -93,6 +92,29 @@ namespace DomainSeq
 
 variable [NeZero N] [NeZero R] [NeZero R']
 
+/-- **A critical configuration of a sequence of domains is critical for every sequence with the
+same scales and smaller domains** (Core, `prop:comparison`(i), the criticality: the kernel of the
+averages of the smaller sequence lies in that of the larger one; upstream's
+`retained_comparison_restrict_critical` on the support of all the fine sites).  The block sizes
+and the separations of the two sequences may differ. -/
+theorem criticalField_of_Ω_subset (hG : G.LieInput) (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j)
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hRM' : 2 * S.L ≤ R' * S.L ^ e') {U : Config N S.size}
+    (hU : CriticalField D.toSeqDom hG (U.cast D.size_eq_N0)) :
+    CriticalField D'.toSeqDom hG (U.cast D'.size_eq_N0) :=
+  CriticalField.of_Ω_subset (S := D.toSeqDom) (T := D'.toSeqDom) hG rfl rfl rfl hRM hRM'
+    (fun j _ hx ↦ Scales.toTorus_mono (hΩ j) hx) hU
+
+/-- **A regular configuration of a sequence of domains is regular, with the same constant, for
+every sequence with the same scales and smaller domains** (Core, `prop:comparison`(i), the
+regularity; upstream's `retained_comparison_restrict_regular` on the support of all the fine
+sites).  The block sizes and the separations of the two sequences may differ. -/
+theorem regularField_of_Ω_subset (hG : G.LieInput) (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j) {α : ℝ}
+    (hα : 0 ≤ α) {U : Config N S.size}
+    (hU : RegularField D.toSeqDom hG (U.cast D.size_eq_N0) α) :
+    RegularField D'.toSeqDom hG (U.cast D'.size_eq_N0) α :=
+  RegularField.of_Ω_subset (S := D.toSeqDom) (T := D'.toSeqDom) hG rfl rfl rfl
+    (fun j _ hx ↦ Scales.toTorus_mono (hΩ j) hx) hα hU
+
 omit [NeZero N] [NeZero R] [NeZero R'] in
 /-- The domains of the torus sequences grow with the order. -/
 theorem torus_Ω_subset_torus_Ω {p q : ℕ} {hp : p ≤ S.k} {hq : q ≤ S.k} (h : p ≤ q) (j : ℕ) :
@@ -152,8 +174,7 @@ theorem IsCritical.of_Ω_subset (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j) (hRM : 2 * S.L
     IsCritical hr D' Finset.univ hG α V' (restrict Finset.univ U) :=
   isCritical_restrict_univ_iff_criticalField.2
     ⟨⟨DomainSeq.regularFields_subset_of_Ω_subset D D' hΩ _ hG α h.1.1, hV'⟩,
-      RetainedVariational.CriticalField.of_Ω_subset (S := D.toSeqDom) (T := D'.toSeqDom) hG rfl rfl
-        rfl hRM hRM' (fun j _ hx ↦ Scales.toTorus_mono (hΩ j) hx) h.criticalField_cast⟩
+      DomainSeq.criticalField_of_Ω_subset hG hΩ hRM hRM' h.criticalField_cast⟩
 
 omit [NeZero N] [NeZero R'] in
 /-- **The critical fields are minimal** (Core `thm:minimiser`(ii): the critical configurations in

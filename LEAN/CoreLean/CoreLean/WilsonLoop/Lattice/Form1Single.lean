@@ -4,8 +4,6 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 public import CoreLean.Differences
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
 
-@[expose] public section
-
 /-!
 # Forms carried by one bond — `Form1.single`, `Form1.eval`
 
@@ -34,6 +32,8 @@ at one bond, as continuous linear maps, with their API.  The Core uses them to w
 The bonds are pairs `(μ, x) : Fin 4 × Site n`, the indexing of the bond sets of the Core
 (`bondsMeeting`) and of the central bonds (`unitCentralBond`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

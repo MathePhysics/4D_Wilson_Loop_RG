@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.AxialAveragesCompare
 public import CoreLean.WilsonLoop.Core.AxialStraightAverages
 public import CoreLean.WilsonLoop.Core.AxialStraightData
-public import CoreLean.WilsonLoop.Core.CentralBondNear
+public import CoreLean.WilsonLoop.Core.CloseFieldAverages
 public import CoreLean.WilsonLoop.Core.NestedMinimisers
 
 /-!

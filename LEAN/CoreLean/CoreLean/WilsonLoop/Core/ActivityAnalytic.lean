@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.ActivityTerm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 
-@[expose] public section
-
 /-!
 # Functions holomorphic on the domain of `lem:activity-term` are analytic
 
@@ -32,6 +30,8 @@ polydiscs there only.
 * Core, `lem:activity-term`, `lem:activity-sum` (the proof, "The terms" and "Holomorphy"),
   `lem:parameter-expansion`, `def:fluctuation-activities`(v).
 -/
+
+@[expose] public section
 
 noncomputable section
 

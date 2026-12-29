@@ -30,6 +30,8 @@ rule take it as a hypothesis on the rule: for `lem:old-tests`(i) this is
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.TransportRule.HasCloseTransports.norm_transport_sub_one_le`: the transports
+  of a field near `1` in a block are near `1`.
 * `CoreLean.WilsonLoop.TransportRule.hasCloseTransports_ax`: the axial rule has it at every
   threshold.
 * `CoreLean.WilsonLoop.TransportRule.exists_hasCloseTransports_mean`: the mean rule has it at a
@@ -132,6 +134,23 @@ theorem HasCloseTransports.mono {𝔱 : TransportRule G S} {c c' : ℝ} (h : �
     (hc : c' ≤ c) : 𝔱.HasCloseTransports c' :=
   ⟨fun hn _ _ _ _ hP hV hα ↦ h.norm_transport_mul_inv_sub_one_le hn
     (fun x μ ν hx ↦ (hP x μ ν hx).trans hc) hV (hα.trans hc)⟩
+
+/-- **The transports of a field near `1`** (Core, `lem:close-transports`, for `V₀ = 1`): for a rule
+with close transports at the threshold `c`, which transports the trivial field trivially, if
+`‖V(b) - 1‖ ≤ α ≤ c` on the bonds of the block of order one of `z`, then the transport to `z` is
+within `48 π L α` of `1`. -/
+theorem HasCloseTransports.norm_transport_sub_one_le {𝔱 : TransportRule G S} {c : ℝ}
+    (h : 𝔱.HasCloseTransports c) (h₁ : 𝔱.TransportsOne) (hc : 0 ≤ c) {n : ℕ}
+    (hn : n + 1 ≤ S.k) {V : GField G (S.cellNum n)} {z : Site (S.cellNum n)} {α : ℝ}
+    (hV : ∀ μ x, CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) x =
+        CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
+      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) (x + unit _ μ) =
+        CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
+      ‖((V μ x : GLN) : Mat) - 1‖ ≤ α) (hα : α ≤ c) :
+    ‖((𝔱.transport n hn V z : GLN) : Mat) - 1‖ ≤ 48 * Real.pi * S.L * α := by
+  have key := h.norm_transport_mul_inv_sub_one_le hn (V₀ := 1) (V := V) (z := z)
+    (fun x μ ν _ ↦ by simpa using hc) (fun μ x hx hx' ↦ by simpa using hV μ x hx hx') hα
+  rwa [h₁, _root_.inv_one, mul_one] at key
 
 /-- A block of order one contains a bond, so that a bound of the bonds of a block is not
 negative. -/

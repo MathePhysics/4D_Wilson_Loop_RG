@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Sanity.Square
 public import CoreLean.WilsonLoop.Proof.Corners
 
-@[expose] public section
-
 /-!
 # The segments of a loop whose corners lie in a coarse lattice
 
@@ -15,6 +13,9 @@ loop to `ℤ⁴` (`CoreLean.WilsonLoop.Loop.liftSite`).
 
 ## Main results
 
+* `CoreLean.WilsonLoop.Loop.orientAt_eq_of_forall_not_isCornerAt`,
+  `CoreLean.WilsonLoop.Loop.liftSite_eq_of_forall_not_isCornerAt`: a run of bonds without corner
+  has one orientation and is straight.
 * `CoreLean.WilsonLoop.Loop.IsSegment.orientAt_eq`: the bonds of a segment have one orientation.
 * `CoreLean.WilsonLoop.Loop.IsSegment.liftSite_eq`: a segment is straight.
 * `CoreLean.WilsonLoop.Loop.IsSegment.dvd_sub`, `CoreLean.WilsonLoop.Loop.IsSegment.le_sub`:
@@ -23,6 +24,8 @@ loop to `ℤ⁴` (`CoreLean.WilsonLoop.Loop.liftSite`).
 * `CoreLean.WilsonLoop.Loop.shortestSegment_pos`: `s(C) ≥ 1`.
 * `CoreLean.WilsonLoop.Loop.le_shortestSegment`: `s(C) ≥ a`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 
@@ -74,28 +77,42 @@ theorem IsSegment.not_isCornerAt (h : C.IsSegment i j) {m : ℕ} (him : i < m) (
 /-- A segment begins at an index `i ≥ 1`. -/
 theorem IsSegment.one_le (h : C.IsSegment i j) : 1 ≤ i := h.isCornerAt_left.one_le
 
-/-- The bonds of a segment have the orientation of its first bond. -/
-theorem IsSegment.orientAt_eq (h : C.IsSegment i j) {m : ℕ} (him : i ≤ m) (hmj : m < j) :
-    C.orientAt m = C.orientAt i := by
+/-- **A run of bonds without corner has one orientation**: if no lifted site `x̃_l`,
+`i < l < j`, lies over a corner, the bonds `i, …, j - 1` have the orientation of the bond `i`. -/
+theorem orientAt_eq_of_forall_not_isCornerAt (h : ∀ l, i < l → l < j → ¬ C.IsCornerAt l)
+    {m : ℕ} (him : i ≤ m) (hmj : m < j) : C.orientAt m = C.orientAt i := by
   induction m, him using Nat.le_induction with
   | base => rfl
   | succ m him ih =>
-    have hnot := h.not_isCornerAt (Nat.lt_succ_of_le him) hmj
     have heq : C.orientAt m = C.orientAt (m + 1) := by
       by_contra hne
-      exact hnot ⟨Nat.succ_le_succ (Nat.zero_le m), by simpa using hne⟩
+      exact h (m + 1) (Nat.lt_succ_of_le him) hmj ⟨Nat.succ_le_succ (Nat.zero_le m), by simpa⟩
     rw [← heq]
     exact ih (Nat.lt_of_succ_lt hmj)
 
-/-- A segment is straight: the lifted site `x̃_m` of a segment from `x̃_i` to `x̃_j` is `x̃_i`
-displaced by `m - i` times the orientation of the segment. -/
-theorem IsSegment.liftSite_eq (h : C.IsSegment i j) {m : ℕ} (him : i ≤ m) (hmj : m ≤ j) :
+/-- **A run of bonds without corner is straight**: if no lifted site `x̃_l`, `i < l < j`, lies
+over a corner, then `x̃_m`, `i ≤ m ≤ j`, is `x̃_i` displaced by `m - i` times the orientation of
+the bond `i`. -/
+theorem liftSite_eq_of_forall_not_isCornerAt (h : ∀ l, i < l → l < j → ¬ C.IsCornerAt l)
+    {m : ℕ} (him : i ≤ m) (hmj : m ≤ j) :
     C.liftSite m = C.liftSite i + ((m - i : ℕ) : ℤ) • orientVec (C.orientAt i) := by
   induction m, him using Nat.le_induction with
   | base => simp
   | succ m him ih =>
-    rw [C.liftSite_succ, ih (Nat.le_of_succ_le hmj), h.orientAt_eq him hmj,
-      Nat.succ_sub him, Nat.cast_succ, add_smul, one_smul, add_assoc]
+    rw [C.liftSite_succ, ih (Nat.le_of_succ_le hmj),
+      orientAt_eq_of_forall_not_isCornerAt h him hmj, Nat.succ_sub him, Nat.cast_succ, add_smul,
+      one_smul, add_assoc]
+
+/-- The bonds of a segment have the orientation of its first bond. -/
+theorem IsSegment.orientAt_eq (h : C.IsSegment i j) {m : ℕ} (him : i ≤ m) (hmj : m < j) :
+    C.orientAt m = C.orientAt i :=
+  orientAt_eq_of_forall_not_isCornerAt (fun _ ↦ h.not_isCornerAt) him hmj
+
+/-- A segment is straight: the lifted site `x̃_m` of a segment from `x̃_i` to `x̃_j` is `x̃_i`
+displaced by `m - i` times the orientation of the segment. -/
+theorem IsSegment.liftSite_eq (h : C.IsSegment i j) {m : ℕ} (him : i ≤ m) (hmj : m ≤ j) :
+    C.liftSite m = C.liftSite i + ((m - i : ℕ) : ℤ) • orientVec (C.orientAt i) :=
+  liftSite_eq_of_forall_not_isCornerAt (fun _ ↦ h.not_isCornerAt) him hmj
 
 /-- The displacement of an orientation in its own direction is `±1`. -/
 theorem orientVec_apply_self (o : Fin 4 × Bool) :

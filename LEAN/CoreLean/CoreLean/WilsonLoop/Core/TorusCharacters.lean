@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.InfiniteVolume
 public import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 
-@[expose] public section
-
 /-!
 # The characters of a torus as its momenta
 
@@ -39,6 +37,8 @@ the fibre traces of `ForMathlib/RepresentationTheory/BlochTrace.lean` this turns
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets", "Symbols"),
   `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Finset EuclideanSpace
 open scoped Real

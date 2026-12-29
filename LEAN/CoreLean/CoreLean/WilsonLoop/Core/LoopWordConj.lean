@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Group.List.Tel
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.ClassFunction
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.UnitsConj
 
-@[expose] public section
-
 /-!
 # The words of the loops are invariant under conjugations with matching endpoints
 
@@ -50,6 +48,8 @@ loop is closed, `s_{c,0} = e_{c,n c}`.
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), Section `sec:dressed-loops`(c), def:dressed-loop(iii)
   (`eq:covariance-law`); Section `sec:localisation-expansion`, "The expansion of a word".
 -/
+
+@[expose] public section
 
 open Finset PiTensorProduct
 

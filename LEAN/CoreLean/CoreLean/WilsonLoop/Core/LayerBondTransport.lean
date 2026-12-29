@@ -2,8 +2,6 @@ module
 
 public import CoreLean.UnitLatticeIVLandau
 
-@[expose] public section
-
 /-!
 # The transport of the functions on the bonds of the layers along an isometry
 
@@ -39,6 +37,8 @@ domain, so the configurations are left free.
 * Core, `def:grid-maps`(iii), `def:landau-operators`(ii), `lem:permuted-grid-maps`,
   `thm:unit-lattice`(iv)(b).
 -/
+
+@[expose] public section
 
 noncomputable section
 

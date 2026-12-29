@@ -86,7 +86,8 @@ structure RegionNums.IsGood [ConnectedSpace G.carrier] (𝒲 : StepWorld Φ) {n 
       Nonempty (StepObjs Φ.c.hG 𝒲.𝔫.rM 𝒲.F hj hmw' hC ΩD Q U 𝒲.𝔫.γ u.Bv u.κp u.c₁₂ u.C₁₉ u.a₃ u.a₅ u.αb u.C₁₇)
   sizes : ∀ (S : SeqDom), S.L = C.L → S.mM = C.eM → n < S.k → 27 ≤ S.R → 10 * S.L ^ S.mM < S.L ^ S.mT → 32 * gridSide S (S.L ^ S.mM) n ≤ ellT S.L S.mT →
     ∀ (hmw' : 𝒲.𝔫.mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) 𝒲.𝔫.mw), StepSizes S n 𝒲.𝔫.mw hmw' hC (𝒲.F.δ / 4) u.m₂ u.R₁ u.CS u.δ₀
-  omega_le : ∀ S : SeqDom, S.L = C.L → S.mM = C.eM → 27 ≤ S.R → (C.L : ℝ) ^ 12 * layerOmega S 𝒲.𝔫.mw 𝒲.F ≤ 1 / 2
+  omega_le : ∀ S : SeqDom, S.L = C.L → S.mM = C.eM → 27 ≤ S.R →
+      (C.L : ℝ) ^ 12 * layerOmega S 𝒲.F ≤ 1 / 2
   zeta : ∀ (S : SeqDom), S.L = C.L → S.mM = C.eM → n < S.k → ∀ (k : Fin 4 → Fin (StepCubes.stepQ S n)) X, ZetaBounds S X n u.cζ (StepCubes.stepZeta S n k)
   /-- The operators are chosen with the numbers of those of the new `𝐑`-terms (`StepRNumbers.objs`). -/
   objs_eq : u.Bv = 𝒲.rn.Bv ∧ u.κp = 𝒲.rn.κp ∧ u.c₁₂ = 𝒲.rn.c₁₂ ∧ u.C₁₉ = 𝒲.rn.C₁₉ ∧ u.a₃ = 𝒲.rn.a₃ ∧ u.a₅ = 𝒲.rn.a₅ ∧ u.αb = 𝒲.cloc ∧ u.C₁₇ = 𝒲.rn.C₁₇

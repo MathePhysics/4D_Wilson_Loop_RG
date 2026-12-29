@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.WordExpansionStep
 
-@[expose] public section
-
 /-!
 # The expansion of the word in the localisation parameters at the step from order zero
 
@@ -67,6 +65,8 @@ the term of `𝔜 = ∅` being the product at `U_1`
   (a)–(c) of the parameters, "The step from order zero", `eq:parameter-expansion` and the remark
   after it, `lem:word-expansion`, `eq:word-expansion`.
 -/
+
+@[expose] public section
 
 open Finset Metric PiTensorProduct SimpleGraph ContinuousMultilinearMap.PartitionSplitting
 

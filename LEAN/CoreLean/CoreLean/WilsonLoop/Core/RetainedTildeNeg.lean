@@ -5,8 +5,6 @@ public import CoreLean.RetainedLandauGaugeApriori
 public import CoreLean.SupportContinuation
 public import CoreLean.WilsonLoop.Core.TorusLatticeVectors
 
-@[expose] public section
-
 /-!
 # The operation `X^{∼-n}` on the torus: a collar of width `n` cubes
 
@@ -43,6 +41,8 @@ of the continuum torus; no bridge between the two representations is stated yet.
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `def:localisation`(i),(ii),
   `def:pair-space`(iv).
 -/
+
+@[expose] public section
 
 open Set
 

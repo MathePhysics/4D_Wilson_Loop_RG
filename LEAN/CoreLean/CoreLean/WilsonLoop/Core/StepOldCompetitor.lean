@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.RegularDataClosed
 public import CoreLean.WilsonLoop.Core.LevelMinimiserData
 public import CoreLean.WilsonLoop.Core.LocalAverages
 public import CoreLean.WilsonLoop.Core.MinimalOrbitRegular
@@ -145,7 +144,7 @@ theorem regularFields_truncate_subset (D : DomainSeq S e he R) {n : ℕ} (hΩ : 
       have hx := mul_nonneg hα (sq_nonneg (S.spacing 0 / S.spacing (n + 1)))
       nlinarith [mul_le_mul_of_nonneg_left hL23 hx]
     · rw [hempty j (by omega), Finset.inter_empty] at hpW
-      exact absurd ((mem_plaquettesIn.1 hpW).2 (mem_plaqCorners_self _ _ _)) (Finset.notMem_empty _)
+      simp at hpW
   · rcases lt_trichotomy j (n + 1) with hjn | rfl | hjn
     · have h := hb j hj b hbW (by rwa [truncate_Ω_of_le (by omega)])
       exact h.trans (div_le_div_of_nonneg_right hL3 (pow_nonneg (S.spacing_pos j).le 3))
@@ -154,7 +153,7 @@ theorem regularFields_truncate_subset (D : DomainSeq S e he R) {n : ℕ} (hΩ : 
       rw [S.spacing_succ, mul_pow]
       field_simp [(S.spacing_pos n).ne']
     · rw [hempty j (by omega)] at hbΩ
-      exact absurd (mem_bondsIn.1 hbΩ).1 (Finset.notMem_empty _)
+      simp at hbΩ
 
 end RegularFields
 

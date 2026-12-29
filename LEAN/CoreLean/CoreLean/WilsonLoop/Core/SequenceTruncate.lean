@@ -3,8 +3,6 @@ module
 public import CoreLean.RetainedGaugeTruncation
 public import CoreLean.WilsonLoop.Core.SeqDomBridge
 
-@[expose] public section
-
 /-!
 # The truncation of a sequence of domains — the old sequence of a step; the torus sequence
 
@@ -37,6 +35,8 @@ of domains after the order `n`.
 
 * Core, `def:sequence`, `def:step-setting`, `thm:small-field-step` (the torus setting).
 -/
+
+@[expose] public section
 
 open Finset
 

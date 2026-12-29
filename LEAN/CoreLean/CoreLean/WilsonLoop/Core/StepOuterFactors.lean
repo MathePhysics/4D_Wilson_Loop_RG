@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.StepTestsPass
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Add
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplitInl
 
-@[expose] public section
-
 /-!
 # The factors of a step as functions of the outer variable
 
@@ -71,6 +69,8 @@ the fields and of their magnitudes, for a union `Λ` in the start of the cascade
   commutes with a translation has an invariant derivative (`fderiv_add_eq_of_forall_add`).
 * The remark is stated for every threshold `t`; the Core's is `ϑ_n`.
 -/
+
+@[expose] public section
 
 open Finset Function MeasureTheory
 

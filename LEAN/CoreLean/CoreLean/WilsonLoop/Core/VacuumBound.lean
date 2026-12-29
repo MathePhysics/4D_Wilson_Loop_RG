@@ -3,8 +3,6 @@ module
 public import CoreLean.ClusterMarked
 public import CoreLean.WilsonLoop.Core.LinearSize
 
-@[expose] public section
-
 /-!
 # Small activities and the clusters which meet a union of cubes — `lem:fluctuation-kp`
 
@@ -61,6 +59,8 @@ size `CubeGrid.linSize` of the Core (`CubeGrid.linSize_eq_size`).
   (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`), `prop:marked-polymers`
   (`|Ψ(M)| ≤ c #(M)`).
 -/
+
+@[expose] public section
 
 open Finset
 

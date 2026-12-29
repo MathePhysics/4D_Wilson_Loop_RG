@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.AxialMinimiserContinuity
+public import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
 public import CoreLean.WilsonLoop.Core.CubeTestLocality
 public import CoreLean.WilsonLoop.Core.EvaluationReference
 public import CoreLean.WilsonLoop.Core.FluctuationCoordinates

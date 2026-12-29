@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LevelGaugeAverage
 public import CoreLean.WilsonLoop.Core.MeanDomain
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsNearOne
 
-@[expose] public section
-
 /-!
 # The configurations near `1` are regular at their steps
 
@@ -30,6 +28,8 @@ quotients are near `1` (`RelativeAverage.G_radius`).  Hence every configuration 
 
 * Core `prop:relative-average`, `def:average`, `def:group-mean`, `lem:average-domain`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

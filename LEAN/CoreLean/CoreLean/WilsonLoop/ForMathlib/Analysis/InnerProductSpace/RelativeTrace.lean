@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.RelativeTrace
 
-@[expose] public section
-
 /-!
 # Traces relative to the inner product, in an orthonormal basis
 
@@ -29,6 +27,8 @@ canonical covariant tensor; the statement here needs neither continuity nor a no
 
 A Mathlib candidate.
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

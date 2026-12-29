@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.TorusLatticesPatches
 
-@[expose] public section
-
 /-!
 # The dilation of the continuum torus — rescaling `(ℝ/pℤ)⁴` onto `(ℝ/qℤ)⁴`
 
@@ -40,6 +38,8 @@ lemmas of the circles (`equivAddCircle_symm`, `_refl`, `_trans`) hold over any f
 
 * Core, `def:lattices`; [WL], the proof of `lem:infinite-volume` (the change of units).
 -/
+
+@[expose] public section
 
 noncomputable section
 

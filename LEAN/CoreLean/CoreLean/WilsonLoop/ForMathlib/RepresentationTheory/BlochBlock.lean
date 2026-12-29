@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjComp
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
 
-@[expose] public section
-
 /-!
 # The real Bloch blocks, and the blocks of maps on them
 
@@ -65,6 +63,8 @@ maps which commute with `T_p` it is the restriction (`LinearMap.restrict`), the 
 * Supplement (`BALABAN_SUPPLEMENT.tex`), `S-sec:symbols` ("Cosets"), `S-sec:exact-decomposition`,
   `S-prop:one-loop-window` (Step 1).
 -/
+
+@[expose] public section
 
 open Finset LinearMap
 open scoped InnerProductSpace RealInnerProductSpace

@@ -257,8 +257,8 @@ theorem phiBox_sub_le_card_mul_of_yNorm (hRM : (S.L : ℝ) < ((S.R * S.L ^ S.mM 
         b6.trans (((hΔs x).trans (hcorner0 x)).trans hd2)⟩⟩
   refine (DirectAction.phiBox_lipschitz (Nat.one_le_iff_ne_zero.2 (NeZero.ne N)) U A₀ Δ ζ
     (fun x ↦ (hζ x).1) (a0_pos S) hρ hρs plaqUnit (fun _ ↦ α) d fun x h ↦
-      let ⟨h1, h2, h3, h4, h5, h6⟩ := hx x h
-      ⟨h1, h2, h3, h4, h5, fun μ ν hμν ↦ .inr (h6 μ ν hμν)⟩).trans ?_
+      ⟨(hx x h).1, (hx x h).2.1, (hx x h).2.2.1, (hx x h).2.2.2.1, (hx x h).2.2.2.2.1,
+        fun μ ν hμν ↦ Or.inr ((hx x h).2.2.2.2.2 μ ν hμν)⟩).trans ?_
   -- the sum over the support of `ζ`, each site costing at most `c`
   set c := 252 * (Real.sqrt N * α + 10 * ρ) * (η₀ / 5) * (S.L : ℝ) ^ 12 / (S.L : ℝ) ^ (4 * n)
   have hsite : ∀ x : Fine, ζ x * (6 * (42 * d x * (Real.sqrt N * α + 10 * ρ) *

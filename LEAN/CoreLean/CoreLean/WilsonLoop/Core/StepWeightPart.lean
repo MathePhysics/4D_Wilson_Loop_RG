@@ -110,7 +110,7 @@ theorem StepWalkField.isExponentPart_weight (h : StepWalkField O g 𝒜 Bb ε �
     fun A hA Y =>
     { data := fun i _ _ => StepObjs.fieldData_background O (h.rows A hA) Finset.sdiff_disjoint
       nums := StepObjs.fieldNums_background O hsz hC₁₉ hβ hL (h.rows_le A hA)
-      Lω := hsz.exp4
+      Lω := layerOmega_eq_walkSeq 𝒢.S n mw hmw' hC F ▸ hsz.exp4
       Ad_le := fun i _ _ x _ _ μ Z => by
         rw [O.bg.conf, SmallPlaquettes.norm_Ad_unitary G (𝒢.D.U_G μ x)]
         linarith only [norm_nonneg Z]

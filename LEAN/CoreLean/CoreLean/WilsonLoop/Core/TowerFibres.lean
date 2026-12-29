@@ -12,8 +12,6 @@ public import CoreLean.WilsonLoop.Core.HessianStencil
 public import CoreLean.WilsonLoop.Core.LevelOperatorsOne
 public import CoreLean.WilsonLoop.Core.StepStencil
 
-@[expose] public section
-
 /-!
 # The fibres of the operators of the levels do not depend on the torus
 
@@ -66,8 +64,8 @@ coordinates (`exists_hasLimitKernel_towerBondChart_funLeft_up_comp_stencilOp`).
   stencil of a level read at the sites `Ly` of the next.
 * `ZeroCouplingSetting.chainLevelGaugeAction_one`: `D̄_j(1)` is the gradient of the level.
 * `ZeroCouplingSetting.complexChainLevelStep_one`: `Q̃_j(1)` is a decimated stencil.
-* `ZeroCouplingSetting.isIntertwiningMap_translation_complexChainLevelStep_one`, … : the complex
-  extensions of `Q̃_j(1)`, `D̄_j(1)` and `h(1)` commute with the translations of `T^{(n+1)}`.
+* `ZeroCouplingSetting.isIntertwiningMap_translation_complexChainLevelGaugeAction_one`, … : the
+  complex extensions of `D̄_j(1)` and `h(1)` commute with the translations of `T^{(n+1)}`.
 * `ZeroCouplingSetting.chainGaugeInvariantHessian_one_eq_levelHessian`: `h(1) = 𝐇(1)`.
 * `ZeroCouplingSetting.exists_hasLimitKernel_chainLevelStep_one`,
   `ZeroCouplingSetting.exists_hasLimitKernel_chainLevelGaugeAction_one`,
@@ -75,15 +73,18 @@ coordinates (`exists_hasLimitKernel_towerBondChart_funLeft_up_comp_stencilOp`).
   `𝐇(1)` are local, with the same kernel on the large tori; so is `h(1)`
   (`ZeroCouplingSetting.exists_hasLimitKernel_chainGaugeInvariantHessian_one`).
 * `ZeroCouplingSetting.exists_hasFibreSymbol_chainLevelStep_one`,
-  `ZeroCouplingSetting.exists_hasFibreSymbol_chainLevelGaugeAction_one`,
   `ZeroCouplingSetting.exists_hasFibreSymbol_chainGaugeInvariantHessian_one`: so their fibres are
-  eventually the symbols of kernels of finite range, which do not depend on the torus.
+  eventually the symbols of kernels of finite range, which do not depend on the torus.  The symbol
+  of `D̄_j(1)` is explicit (`ZeroCouplingSetting.hasFibreSymbol_chainLevelGaugeAction_one`, in
+  `Core/TowerGradientSymbol.lean`).
 
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets", "Symbols"),
   `S-lem:infinite-volume`, `S-prop:top-level`.
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 
@@ -112,18 +113,6 @@ section Translations
 
 variable {n m : ℕ}
 
-/-- **The complex extension of `Q̃_j(1)` commutes with the translations of `T^{(n+1)}`**
-(`isIntertwiningMap_extendHom_chainLevelStep_one` at `θ = id`), for the actions of the scope
-`TowerAction`. -/
-theorem isIntertwiningMap_translation_complexChainLevelStep_one {j : ℕ} (hj : j ≤ n) :
-    (translation ℂ (G.lieCSubmodule G.lieInput_of_compactSpace)
-        (Site ((P.chainScales n m).cellNum (n + 1)))
-        (Fin 4 × Site (P.levelSize n m j))).IsIntertwiningMap
-      (translation ℂ (G.lieCSubmodule G.lieInput_of_compactSpace)
-        (Site ((P.chainScales n m).cellNum (n + 1))) (Fin 4 × Site (P.levelSize n m (j + 1))))
-      (P.complexChainLevelStep n m 1 j) :=
-  P.isIntertwiningMap_extendHom_chainLevelStep_one (AddMonoidHom.id _) hj
-
 /-- **The complex extension of `D̄_j(1)` commutes with the translations of `T^{(n+1)}`**
 (`isIntertwiningMap_extendHom_chainLevelGaugeAction_one` at `θ = id`). -/
 theorem isIntertwiningMap_translation_complexChainLevelGaugeAction_one {j : ℕ}
@@ -149,6 +138,8 @@ theorem isIntertwiningMap_translation_complexChainGaugeInvariantHessian_one :
 end Translations
 
 /-! #### Their kernels do not depend on the torus -/
+
+variable {n : ℕ}
 
 /-- **At `U = 1` the complex extension of the step of the chain is a decimated stencil**: the
 stencil of the shifts `stepShift` and the coefficients `stepCoeff` on the level `j`, read at the
@@ -316,15 +307,6 @@ theorem exists_hasFibreSymbol_chainLevelStep_one (n j : ℕ) (hj : j ≤ n) :
         (fun m ↦ P.towerBondChart n m (j + 1) (by omega))
         (fun m ↦ P.complexChainLevelStep n m 1 j) (kernelSymbol S κ) := by
   obtain ⟨S, κ, hS, h⟩ := P.exists_hasLimitKernel_chainLevelStep_one n j hj
-  exact ⟨S, κ, hS, h.hasFibreSymbol (P.tendsto_chainScales_cellNum n (n + 1)) hS⟩
-
-/-- **The fibres of the coarse gauge action `D̄_j(1)` do not depend on the torus** (Supplement
-`S-sec:symbols`, "Symbols"), as in `exists_hasFibreSymbol_chainLevelStep_one`. -/
-theorem exists_hasFibreSymbol_chainLevelGaugeAction_one (n j : ℕ) (hj : j ≤ n + 1) :
-    ∃ (S : Finset (Fin 4 → ℤ)) (κ : (Fin 4 → ℤ) → _), (∀ k ∉ S, κ k = 0) ∧
-      HasFibreSymbol atTop (fun m ↦ P.towerChart n m j hj) (fun m ↦ P.towerBondChart n m j hj)
-        (fun m ↦ P.complexChainLevelGaugeAction n m 1 j) (kernelSymbol S κ) := by
-  obtain ⟨S, κ, hS, h⟩ := P.exists_hasLimitKernel_chainLevelGaugeAction_one n j hj
   exact ⟨S, κ, hS, h.hasFibreSymbol (P.tendsto_chainScales_cellNum n (n + 1)) hS⟩
 
 /-- **The fibres of the gauge invariant Hessian `h(1)` do not depend on the torus** (Supplement

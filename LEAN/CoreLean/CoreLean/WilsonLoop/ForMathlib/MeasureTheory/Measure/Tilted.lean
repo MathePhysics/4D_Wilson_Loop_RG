@@ -2,8 +2,6 @@ module
 
 public import Mathlib.MeasureTheory.Measure.Tilted
 
-@[expose] public section
-
 /-!
 # Exponentially tilted measures: scaling, transport, and the normalisation by a lower integral
 
@@ -21,6 +19,8 @@ Three facts on `MeasureTheory.Measure.tilted` which Mathlib lacks:
 
 A Mathlib candidate, for `Mathlib/MeasureTheory/Measure/Tilted.lean`.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

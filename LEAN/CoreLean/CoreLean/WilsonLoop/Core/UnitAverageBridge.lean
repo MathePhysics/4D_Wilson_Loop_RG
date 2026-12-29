@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.UnitAverage
 public import CoreLean.RetainedUnitAverage
 
-@[expose] public section
-
 /-!
 # The block average and upstream's `avgM`; the left side of `eq:unit-average` and `Q^{pl}`
 
@@ -74,6 +72,8 @@ holomorphy of `avgM`.
 * Core, `def:average`, `eq:average`, `lem:average-domain`(ii), `def:relative-average`,
   `prop:relative-average`(iii), `def:unit-average`(i), `lem:unit-average-bond`(i).
 -/
+
+@[expose] public section
 
 open Matrix Filter Topology
 
@@ -197,8 +197,9 @@ theorem unitAvgLog_apply_eventuallyEq_unitLog (hL : Odd L) {B₀ : Form1 N (L * 
     (hV : V.AvgLoopsAt r L μ y) (hVB : (moveC V B₀).AvgLoopsLtAt r L μ y) :
     (fun B ↦ unitAvgLog r L V B μ y) =ᶠ[𝓝 B₀]
       fun B ↦ RetainedUnit.unitLog V B (scaleSite L y) μ (L / 2) :=
-  (Config.eventually_avgLoopsLtAt (fun σ w ↦ (CoreLean.RelativeAverage.moveC_differentiableAt V B₀ σ w).continuousAt)
-    hVB).mono fun _ hB ↦ unitAvgLog_apply_eq_unitLog hL hV hB.avgLoopsAt
+  (Config.eventually_avgLoopsLtAt
+    (fun σ w ↦ (CoreLean.RelativeAverage.moveC_differentiableAt V B₀ σ w).continuousAt) hVB).mono
+    fun _ hB ↦ unitAvgLog_apply_eq_unitLog hL hV hB.avgLoopsAt
 
 /-- **`Q̃ = Q^{pl}(V)`** (Core, `def:unit-average`(i)): at a bond `c` whose loops lie strictly
 inside the ball of radius `r_G`, `(Q̃ B)(c)` is upstream's `Q^{pl}(V) B` at the image `L y` of

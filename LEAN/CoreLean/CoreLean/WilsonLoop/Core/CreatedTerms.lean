@@ -1,13 +1,14 @@
 module
 
-public import CoreLean.StepActMeanW
-public import CoreLean.StepActLAData
+public import CoreLean.RemRowsData
 public import CoreLean.StepActGridSum
+public import CoreLean.StepActLAData
+public import CoreLean.StepActMeanW
 public import CoreLean.WilsonLoop.Core.EffectiveTerms
+public import CoreLean.WilsonLoop.Core.ExponentParts
 public import CoreLean.WilsonLoop.Core.PairInvariance
 public import CoreLean.WilsonLoop.Core.PotentialContinuity
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.RealForms
 
 /-!
 # The terms of the operation which a step creates
@@ -24,6 +25,8 @@ change by the new terms of the operation, `𝐑^{(n+1)}(X') = 𝖤_𝐑(X') - �
 * `createdTerm`: the new term; `CreatedSetting.norm_createdTerm_le` (`eq:step-r-bound`), `CreatedSetting.analyticOnNhd_createdTerm`,
   `CreatedSetting.createdTerm_eq_zero`.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 open Finset

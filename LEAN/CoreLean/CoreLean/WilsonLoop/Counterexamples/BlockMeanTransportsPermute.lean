@@ -5,8 +5,6 @@ public import CoreLean.LatticeKappa
 public import CoreLean.WilsonLoop.Core.AverageLatticeSymm
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixing
 
-@[expose] public section
-
 /-!
 # The cone condition of the transports is not invariant under the permutations of the axes
 
@@ -55,6 +53,8 @@ the sites of `T^{(1)}`; the lift of a permutation of `T^{(1)}` is the same permu
 * Core `def:block-paths`, `def:group-mean`, `lem:group-mean`, `def:grid-maps`(iii) and the remark
   after it, `lem:permuted-grid-maps`.
 -/
+
+@[expose] public section
 
 open Matrix NormedSpace
 

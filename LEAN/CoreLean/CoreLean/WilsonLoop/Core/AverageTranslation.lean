@@ -4,8 +4,6 @@ public import CoreLean.PairConcrete
 public import CoreLean.LevelsBridge
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
 
-@[expose] public section
-
 /-!
 # The averages of the levels commute with the translations, at every configuration
 
@@ -59,6 +57,8 @@ on the transports (`GoodAt`, the loops within `1/4` of `1`) that the translation
 * Core, `lem:average`(iv), `def:group-mean`, `eq:site-factor`, `eq:relative-average`,
   `eq:linear-part`, `eq:composite-linear-part`, `def:relative-average-order`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

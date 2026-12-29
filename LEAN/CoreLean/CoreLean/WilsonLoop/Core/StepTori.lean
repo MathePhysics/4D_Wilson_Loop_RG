@@ -142,7 +142,11 @@ end StepFrame
 
 /-- **`thm:step-density` on all tori**: for constants chosen in the order of the core and small `γ`, one system of parameters is given on all tori of the sides `2L^m`, `m ≥ m_𝕋`. The density `ϱ₀` lies in
 the class on every torus; a step carries densities of the class to densities of the class; and if the families of the densities on two tori agree on the small domains, in both directions, so do the new
-families, if the coefficients of the step are the same numbers. -/
+families, if the coefficients of the step are the same numbers. The numbers `op` of the operations
+and the smallness `s₀` of the boxes, which the histories read (`def:history` (iii)(c)), are fixed
+before the step (`def:admissible`): the frame carries the given ones. The numbers `op` of the
+operations and the smallness `s₀` of the boxes, which the histories read (`def:history` (iii)(c)),
+are fixed before the step (`def:admissible`): the frame carries the given ones. -/
 theorem step_density_tori (G : GaugeGroup N) [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (hsimple : G.IsSimple) {L : ℕ} (hL : 49 ≤ L) (hLo : Odd L) :
     ∃ κ₁ : ℝ, ∀ κ κ₀ : ℝ, κ₁ ≤ κ → 8 < κ₀ → ∃ e₀ : ℕ, ∀ e : ℕ, e₀ ≤ e → ∃ (e₂ : ℕ) (cA : ℝ), 0 < cA ∧
     ∀ (D : ThresholdData), 1 / 2 < D.p₀ → D.p₀ + 2 < D.q₀ → D.p₀ + D.r * Real.log 4 / Real.log L + 1 < D.q₀ → D.q₁ = D.q₀ → D.A₁ ≤ cA * D.A₀ → ∀ b : ℝ, 0 ≤ b →
@@ -150,7 +154,9 @@ theorem step_density_tori (G : GaugeGroup N) [CompactSpace G.carrier] [Connected
     ∀ (C : CubeSystem) (s : StepNumbers), s.IsAdmissible { D with γ := γ, γ_pos := hγ } C → C.L = L → C.eM = e → C.eM₂ = e₂ → 20 * C.M * C.L ^ C.k < C.size →
       (∀ i ≤ C.k, 516 * C.M * C.R i * C.L ^ i ≤ C.size) → s.κs ≤ 1 / 4 →
     ∀ ℓr : ∀ m, C.mT ≤ m → ℝ, (∀ m h, (C.M : ℝ) ≤ ℓr m h ∧ ℓr m h ≤ Lattices.ellT C.L m) → ∀ 𝓕 : ∀ m h, RelicClasses N (C.onTorus m h),
+    ∀ (op : ℕ → ROperationParams) (s₀ : ℝ),
     ∃ Φ : ∀ m (h : C.mT ≤ m), StepFrame (C.onTorus m h) G, (∀ m h, (Φ m h).IsFor s κ κ₀ E₀c cθ ch ∧ (Φ m h).ℓr = ℓr m h ∧ (Φ m h).Sp.relicFamilies = 𝓕 m h ∧
+      (Φ m h).c.op = op ∧ (Φ m h).c.boxSmallness = s₀ ∧
       (∀ q, (Φ m h).Sp.relicNumber q = relicCount (C.onTorus m h) s.ĝ q.1) ∧
       ∀ Rf, (Φ m h).IsStepDensity Rf (Density.initial (C := C.onTorus m h) (G := G) s.g) ∧ (Φ m h).IsSymmetric Rf (Density.initial (C := C.onTorus m h) (G := G) s.g)) ∧
       ∀ {n : ℕ} (hk : n < C.k) (Rf : ∀ m h j (hj : j ≤ C.k), RTermFamily N ((C.onTorus m h).pi j hj)) (ϱ : ∀ m (h : C.mT ≤ m), Density (C.onTorus m h) G n),
@@ -168,9 +174,11 @@ theorem step_density_tori (G : GaugeGroup N) [CompactSpace G.carrier] [Connected
   obtain ⟨e₂, cA, hcA, H⟩ := H e he
   refine ⟨e₂, cA, hcA, fun D h1 h2 h3 h4 h5 b hb => ?_⟩
   obtain ⟨E₀c, cθ, ch, γ₅, k1, k2, k3, k4, H⟩ := H D h1 h2 h3 h4 h5 b hb
-  refine ⟨E₀c, cθ, ch, min γ₅ (1 / 2), k1, k2, k3, lt_min k4 (by norm_num), fun γ hγ hγ₅ C s hs a1 a2 a3 a4 a5 a6 ℓr hℓ 𝓕 => ?_⟩
-  obtain ⟨Φ, hΦ, H𝒲⟩ := H γ hγ (hγ₅.trans (min_le_left _ _)) C s hs a1 a2 a3 a4 a5 a6 ℓr hℓ 𝓕
-  refine ⟨Φ, fun m h => ⟨(hΦ m h).1, (hΦ m h).2.1, (hΦ m h).2.2.1, (hΦ m h).2.2.2, fun Rf => ?_⟩, fun {n} hk Rf ϱ hϱ hsym hbn => ?_⟩
+  refine ⟨E₀c, cθ, ch, min γ₅ (1 / 2), k1, k2, k3, lt_min k4 (by norm_num),
+      fun γ hγ hγ₅ C s hs a1 a2 a3 a4 a5 a6 ℓr hℓ 𝓕 op s₀ => ?_⟩
+  obtain ⟨Φ, hΦ, H𝒲⟩ := H γ hγ (hγ₅.trans (min_le_left _ _)) C s hs a1 a2 a3 a4 a5 a6 ℓr hℓ 𝓕 op s₀
+  refine ⟨Φ, fun m h => ⟨(hΦ m h).1, (hΦ m h).2.1, (hΦ m h).2.2.1, (hΦ m h).2.2.2.1,
+      (hΦ m h).2.2.2.2.1, (hΦ m h).2.2.2.2.2, fun Rf => ?_⟩, fun {n} hk Rf ϱ hϱ hsym hbn => ?_⟩
   · have e1 := (hΦ m h).1.s_eq
     rw [← e1]
     exact ⟨isStepDensity_initial (C := C.onTorus m h) (Φ m h) Rf, isSymmetric_initial (C := C.onTorus m h) (Φ m h) Rf⟩

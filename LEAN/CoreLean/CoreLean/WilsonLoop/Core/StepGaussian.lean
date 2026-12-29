@@ -1,11 +1,10 @@
 module
 
-public import CoreLean.WilsonLoop.Core.UnitCovariance
+public import CoreLean.WilsonLoop.Core.FormOperatorExtendByZero
+public import CoreLean.WilsonLoop.Core.LieFormExtendByZero
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Splitting
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
-
-@[expose] public section
 
 /-!
 # The Gaussian weight of a step: the inner field, its mean and the outer form
@@ -80,6 +79,8 @@ the form of the unit lattice, where `C^in` is the covariance `C^{(n)}(Λ)` of `d
   statements here (`ForMathlib/LinearAlgebra/QuadraticForm/SchurComplement.lean`) is owed.
 -/
 
+@[expose] public section
+
 open MeasureTheory QuadraticMap Function
 
 noncomputable section
@@ -93,18 +94,7 @@ open GaugeGroup
 section Fluct
 
 variable {T T' F : Type*} [Fintype T] [Fintype T'] [NormedAddCommGroup F]
-  [InnerProductSpace ℝ F] {f : T' → T}
-
-/-- **The pairing with a function extended by zero**:
-`⟨B, ext x⟩_T = ⟨B ∘ f, x⟩_{T'}` for an injective `f`. -/
-theorem fluctPairing_extendByZero (hf : Injective f) (B : T → F) (x : T' → F) :
-    fluctPairing T F B (ExtendByZero.linearMap ℝ F f x) = fluctPairing T' F (B ∘ f) x := by
-  rw [fluctPairing_apply, fluctPairing_apply]
-  refine (Fintype.sum_of_injective f hf _ _ (fun b hb ↦ ?_) fun b ↦ ?_).symm
-  · rw [ExtendByZero.linearMap_apply, extend_apply' _ _ _ hb, Pi.zero_apply, inner_zero_right]
-  · rw [ExtendByZero.linearMap_apply, hf.extend_apply, comp_apply]
-
-variable [FiniteDimensional ℝ F] {Q : QuadraticForm ℝ (T → F)}
+  [InnerProductSpace ℝ F] {f : T' → T} [FiniteDimensional ℝ F] {Q : QuadraticForm ℝ (T → F)}
 
 /-- **The shift of the splitting is `C^in (Γ A)|_{T'}`** (Core `lem:gaussian-splitting`,
 `a = C^in Γ A^out`): for the restriction `Q_in = Q ∘ ext` to the functions on `T'`, extended by
@@ -230,25 +220,17 @@ theorem extendFluct_apply_of_notMem (hT : T' ⊆ T) (B : T' → LieSpace hG) {b 
   exact extend_apply' _ _ _ fun ⟨b', hb'⟩ ↦ hb (congrArg Subtype.val hb' ▸ b'.2)
 
 /-- **Extending by zero commutes with the forms**: the form of a function on `T'` is that of its
-extension by zero to `T ⊇ T'`. -/
+extension by zero to `T ⊇ T'` (`lieForm_comp_extendByZero`). -/
 theorem lieForm_extendFluct (hT : T' ⊆ T) (B : T' → LieSpace hG) :
-    lieForm hG T (extendFluct hG hT B) = lieForm hG T' B := by
-  funext μ x
-  by_cases h' : (μ, x) ∈ T'
-  · rw [lieForm_apply_of_mem _ (hT h'), lieForm_apply_of_mem _ h',
-      extendFluct_apply_of_mem hT B (b := ⟨(μ, x), hT h'⟩) h']
-  · by_cases h : (μ, x) ∈ T
-    · rw [lieForm_apply_of_mem _ h, lieForm_apply_of_notMem _ h',
-        extendFluct_apply_of_notMem hT B (b := ⟨(μ, x), h⟩) h', map_zero]
-    · rw [lieForm_apply_of_notMem _ h, lieForm_apply_of_notMem _ h']
+    lieForm hG T (extendFluct hG hT B) = lieForm hG T' B :=
+  LinearMap.congr_fun (lieForm_comp_extendByZero (f := bondInclusion hT) fun _ ↦ rfl) B
 
 /-- **The quadratic form of a bilinear form on `T'` is the restriction of the form on `T ⊇ T'`**:
-`Re β(P B̃, P B̃)` reads the function `B̃` extended by zero. -/
+`Re β(P B̃, P B̃)` reads the function `B̃` extended by zero (`lieQuadForm_comp_extendByZero`). -/
 theorem lieQuadForm_comp_extendFluct (β : LinearMap.BilinForm ℂ (Form1 N n))
     (P : Form1 N n →ₗ[ℂ] Form1 N n) (hT : T' ⊆ T) :
-    (lieQuadForm hG β P T).comp (extendFluct hG hT) = lieQuadForm hG β P T' := by
-  ext B
-  rw [QuadraticMap.comp_apply, lieQuadForm_apply, lieQuadForm_apply, lieForm_extendFluct]
+    (lieQuadForm hG β P T).comp (extendFluct hG hT) = lieQuadForm hG β P T' :=
+  lieQuadForm_comp_extendByZero β P fun _ ↦ rfl
 
 end ExtendFluct
 

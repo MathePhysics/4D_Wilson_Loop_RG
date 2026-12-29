@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 
-@[expose] public section
-
 /-!
 # The derivatives of two functions intertwined near a point
 
@@ -26,6 +24,8 @@ belongs here as a corollary when `ForMathlib/Analysis/Calculus/FDeriv/Equiv.lean
 (it is kept apart here to spare the modules downstream of that file a rebuild).  A Mathlib
 candidate, for `Mathlib/Analysis/Calculus/FDeriv/Equiv.lean`.
 -/
+
+@[expose] public section
 
 open scoped Topology
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.TorusFourierCorrelation
 public import CoreLean.WilsonLoop.Core.SymbolForm
 
-@[expose] public section
-
 /-!
 # The polarisation read on the Fourier transforms of the fields
 
@@ -73,6 +71,8 @@ readings, for polarisations invariant under the translations of the torus.
   (`S-eq:level-form-symbol`).
 * Core `def:polarisation`(ii).
 -/
+
+@[expose] public section
 
 open Finset Matrix Filter
 open scoped Topology

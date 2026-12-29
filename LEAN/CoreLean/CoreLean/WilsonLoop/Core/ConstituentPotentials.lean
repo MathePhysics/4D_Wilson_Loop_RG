@@ -5,8 +5,6 @@ public import CoreLean.ParamTermCongr
 public import CoreLean.ParamTermHolo
 public import CoreLean.WilsonLoop.Core.LinearSizeBounds
 
-@[expose] public section
-
 /-!
 # Potentials from constituents
 
@@ -22,6 +20,8 @@ cubes joined to `Y_𝔠`, is at `s = 1` a sum of terms `f_{𝔠,Y}` over the con
 * `analyticAt_term_param`, `continuous_term_polydisc`, `analyticAt_constituentPotential`,
   `continuous_constituentPotential`: the last statement.
 -/
+
+@[expose] public section
 
 open Finset
 

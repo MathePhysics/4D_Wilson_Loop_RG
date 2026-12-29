@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.Polarisation
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPart
 public import CoreLean.WilsonLoop.GaugeGroup.AdSchur
 
-@[expose] public section
-
 /-!
 # Maps of the fields commuting with the constant gauge transformations act on the components
 
@@ -40,6 +38,8 @@ components alike, as `S-lem:level-sums` reads them.
 * Supplement `S-lem:level-lift`(iii), `S-lem:level-sums`, the proof of `S-prop:gaussian-total`.
 * Core, the remark after `def:polarisation`.
 -/
+
+@[expose] public section
 
 open Filter LinearMap
 open scoped Topology

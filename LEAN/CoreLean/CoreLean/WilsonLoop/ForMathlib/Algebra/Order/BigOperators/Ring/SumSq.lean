@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
-@[expose] public section
-
 /-!
 # A sum of squares is positive iff some term is nonzero
 
@@ -22,6 +20,8 @@ Upstream's CoreLean has the real case for `Fin 4 → ℝ` as `CoreLean.SFOneLaye
 Mathlib candidates, for `Mathlib/Algebra/Order/BigOperators/Ring/Finset.lean`, next to
 `Finset.sum_sq_eq_zero_iff`.
 -/
+
+@[expose] public section
 
 variable {ι R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] [ExistsAddOfLE R]
 

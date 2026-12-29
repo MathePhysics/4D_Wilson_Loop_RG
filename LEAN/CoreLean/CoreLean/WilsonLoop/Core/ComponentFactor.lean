@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LabelComponentBonds
 public import CoreLean.WilsonLoop.Core.ComponentForm
 public import CoreLean.WilsonLoop.Core.Density
 public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance

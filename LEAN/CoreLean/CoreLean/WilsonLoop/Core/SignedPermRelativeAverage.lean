@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
 public import CoreLean.WilsonLoop.Core.BondLoops
 public import CoreLean.WilsonLoop.Core.MeanBaseChange
 
-@[expose] public section
-
 /-!
 # The averages and the relative averages of a level under the isometries, from one side
 
@@ -61,6 +59,8 @@ configurations `V` and `rV`, among them the loops of the reflected bonds within 
 * Core, `def:average`, `lem:average`(i), (iv), `def:group-mean`, `def:relative-average`,
   `def:grid-maps`(iii) and the remark after it, `lem:permuted-grid-maps`.
 -/
+
+@[expose] public section
 
 open Filter Topology
 

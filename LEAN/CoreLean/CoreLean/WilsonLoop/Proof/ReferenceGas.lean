@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Cluster.LimitGas
 public import CoreLean.WilsonLoop.Proof.Coefficients
 
-@[expose] public section
-
 /-!
 # The line and bent-path gases of the reference gas, and the coefficients of a step
 
@@ -93,6 +91,8 @@ line and corner coefficients of `CoreLean.WilsonLoop.Proof.Coefficients`.
   `sec:coefficients`, `eq:line-coefficient`, `eq:corner-coefficient`, `lem:coefficients`,
   `def:r-coefficients`.
 -/
+
+@[expose] public section
 
 universe u u' v w
 

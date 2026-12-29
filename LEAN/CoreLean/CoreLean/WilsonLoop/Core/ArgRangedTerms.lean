@@ -85,7 +85,8 @@ variable {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ 
 include h
 
 /-- **The setting of the boundary terms at an argument** (`prop:boundary-potentials`), for functions which are guarded families there. -/
-theorem boundarySetting (hle : G.carrier ≤ G.complexified) (hL : 11 ≤ S.L) (hβ : F.β ≤ 1) (hLω : (S.L : ℝ) ^ 3 * layerOmega S mw F ≤ 1) (hn' : 0 ≤ n')
+theorem boundarySetting (hle : G.carrier ≤ G.complexified) (hL : 11 ≤ S.L) (hβ : F.β ≤ 1) (hLω :
+    (S.L : ℝ) ^ 3 * layerOmega S F ≤ 1) (hn' : 0 ≤ n')
     (hn1 : 6 * (S.L : ℝ) ^ 3 * n' ≤ 1) (hg : TermGeometry hmw' hC T τ near w d₀ Nc B₀) (hYs : ∀ i ∈ T, (τ i).dom ⊆ Ys)
     (hη0 : 0 < η) (hη : η < ts) (hη₀ : 2 * (S.L : ℝ) ^ 3 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb ≤ η)
     (hcζ : 0 ≤ cζ) (hζ : ∀ (k : Fin 4 → Fin (StepCubes.stepQ S n)) X, ZetaBounds S X n cζ (StepCubes.stepZeta S n k))
@@ -125,7 +126,8 @@ theorem boundarySetting (hle : G.carrier ≤ G.complexified) (hL : 11 ≤ S.L) (
 only: the term has the properties of `def:other-terms`, its sets lie in those of the arguments, and at the arguments it is defined and has the bound `w_τ e^{-κd(X)}`. -/
 theorem oldTerms {P : Type*} {h₀ : ℕ} {c C αm r : ℝ} (K : MoveConst G h₀ c C) (hSq : MoveSeq h₀ (oldSeq S n)) (hr : G.IsLogRadius r) (hc : c ≤ 1 / 2) (hcr : 2 * c ≤ r)
     (hle : G.carrier ≤ G.complexified) (hκ : 0 < κp) (hmM : 3 ≤ mw) (hR : IsRowsMap O g t') (hL : 11 ≤ S.L) (hβ : F.β ≤ 1)
-    (hLω : (S.L : ℝ) ^ 3 * layerOmega S mw F ≤ 1) (hn' : 0 ≤ n') (hn1 : 6 * (S.L : ℝ) ^ 3 * n' ≤ 1) (hg : TermGeometry hmw' hC T τ near w d₀ Nc B₀)
+    (hLω : (S.L : ℝ) ^ 3 * layerOmega S F ≤ 1) (hn' : 0 ≤ n') (hn1 : 6 * (S.L : ℝ) ^ 3 * n' ≤ 1)
+        (hg : TermGeometry hmw' hC T τ near w d₀ Nc B₀)
     {o : ι → OldTerm N S n P} (hjo : ∀ i, (o i).j ≤ j) {p : P} (ho : ∀ i ∈ T, (τ i).idx.hat ⊆ Y' → (o i).IsShaped G ∧ (o i).IsInside (hjo i) Y D Rb An)
     (hYs : ∀ i ∈ T, (τ i).idx.hat ⊆ Y' → (τ i).dom ⊆ Ys)
     (hread : ∀ x ∈ 𝒟, x.IsBase G → ∀ i ∈ T, (τ i).idx.hat ⊆ Y' → (o i).IsRead hG (hjo i) c αm fl p (τ i).dom (τ i).inner F.β ts (nearFactor S n F d₀) x ∧
@@ -133,7 +135,8 @@ theorem oldTerms {P : Type*} {h₀ : ℕ} {c C αm r : ℝ} (K : MoveConst G h�
     (hκ₂ : 5 * (kappaC + 7) ≤ κ) (hκp : 2 ^ 10 * κ ≤ κp) (hη0 : 0 < η) (hη : 2 * η ≤ ts) (hη₀ : 2 * (S.L : ℝ) ^ 3 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb ≤ η)
     (hcζ : 0 ≤ cζ) (hζ : ∀ (k : Fin 4 → Fin (StepCubes.stepQ S n)) X, ZetaBounds S X n cζ (StepCubes.stepZeta S n k)) {b : ℝ}
     (hb : 2 ^ 27 * (1 + 3 * cζ) * (η / ts) * (nearFactor S n F d₀ * ∑ i : Fin (n + 1), (S.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-      ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀) * Real.exp (-(4 / 5 * κ * linearSize S n (gset S n Y'))) ≤ b) :
+      ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀) * Real.exp
+          (-(4 / 5 * κ * linearSize S n (gset S n Y'))) ≤ b) :
     IsArgPotential hG Y D Rb An fl 𝒟 R t (fun x B => boundaryPot O (RepArgs.quad (T := TT) x) g (B + a x) T
       (fun i => (τ i).withΦ ((o i).fn hG (hjo i) fl p (τ i).dom x) ((o i).formReads x)) Y') b := by
   have hsub : (T.filter fun i => (τ i).idx.hat ⊆ Y') ⊆ T := Finset.filter_subset _ _

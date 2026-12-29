@@ -5,6 +5,7 @@ public import CoreLean.LAFieldConfig
 public import CoreLean.LADivRestrict
 public import CoreLean.FT2
 public import CoreLean.LAKGaugeReal
+public import CoreLean.WilsonLoop.Core.EvalPairAgree
 
 @[expose] public section
 
@@ -15,7 +16,8 @@ Core (`BALABAN_CORE.tex`), `prop:far-terms-pairs`. A step treats a regular term 
 bounded by Cauchy's estimate on a disc of moves. For a family on the pairs of the constructions the moved pairs have to be pairs of the sets of the
 family.
 
-* `holder0On_congr_config`, `IsMoveField.congr_config`: the numbers of a field of a move read the gauge field on the bonds of the set only.
+* The numbers of a field of a move read the gauge field on the bonds of the set only:
+  `holder0On_congr_config`, `IsMoveField.congr_config` (`Core/EvalPairAgree.lean`).
 * `IsMoveField.line`: the numbers of the fields on a disc of moves.
 * `movedPair_eq_move`: the moved pair over the restriction of a pair has the entries of the moved pair, the second one at the interior bonds.
 * `gaugePair_movedPair`, `IsMoveField.gauge`: the covariance of the moves under the transformations with values in `G`.
@@ -41,34 +43,6 @@ local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 
 /-! ### The gauge field on the bonds of the set -/
-
-omit [NeZero N] in
-/-- The Hölder number of a function reads the gauge field on the bonds of the set only. -/
-theorem holder0On_congr_config {X : Set Torus} {j : ℕ} {U U' : Cfg} {β : ℝ} {ψ : Form0 N (SequenceAverages.N0 S)}
-    (hN : 4 * (S.L ^ j + 2) < SequenceAverages.N0 S) (hUU : ∀ μ x, x ∈ bondsOf (fineSet S X) μ → U μ x = U' μ x) :
-    holder0On S X j U β ψ = holder0On S X j U' β ψ := by
-  have key : ∀ (x x' : Site (SequenceAverages.N0 S)) (γ : List (Bond (SequenceAverages.N0 S))),
-      pairBox S siteOffsets siteOffsets_nonempty x x' ⊆ X → Blocks.d1 x x' ≤ S.L ^ j → Transports.IsShortest x x' γ → U.hol γ = U'.hol γ := by
-    intro x x' γ hP hd hγ
-    have hN' : 4 * Blocks.d1 x x' < SequenceAverages.N0 S := by
-      have := Nat.mul_le_mul_left 4 hd; omega
-    have hpath := shortest_pairBox S siteOffsets_nonempty (by simp [siteOffsets]) hγ hN'
-    exact RetainedUnit.hol_congr U U' γ fun b hb => val_congr_of_ends hUU ⟨hP (hpath b hb).1, hP (hpath b hb).2⟩
-  have hset : holderTermsOn S.L j U β (fun _ : Unit => ψ) (fun _ x x' => pairBox S siteOffsets siteOffsets_nonempty x x' ⊆ X) =
-      holderTermsOn S.L j U' β (fun _ : Unit => ψ) (fun _ x x' => pairBox S siteOffsets siteOffsets_nonempty x x' ⊆ X) := by
-    ext t
-    constructor
-    · rintro ⟨i, x, x', γ, hP, hne, hd, hγ, rfl⟩
-      exact ⟨i, x, x', γ, hP, hne, hd, hγ, by rw [key x x' γ hP hd hγ]⟩
-    · rintro ⟨i, x, x', γ, hP, hne, hd, hγ, rfl⟩
-      exact ⟨i, x, x', γ, hP, hne, hd, hγ, by rw [key x x' γ hP hd hγ]⟩
-  rw [holder0On, holder0On, holderNormOn, holderNormOn, hset]
-
-/-- The conditions on the field of a move read the gauge field on the bonds of the set only. -/
-theorem IsMoveField.congr_config {hG : G.LieInput} {Q : PairSetting hG S} {n : ℕ} {X : Set Torus} {U U' : Cfg} {h : ℝ} {A : Forms}
-    {ψ' : Form0 N (SequenceAverages.N0 S)} (hN : 4 * (S.L ^ n + 2) < SequenceAverages.N0 S)
-    (hUU : ∀ μ x, x ∈ bondsOf (fineSet S X) μ → U μ x = U' μ x) (hA : IsMoveField Q n X U h A ψ') : IsMoveField Q n X U' h A ψ' :=
-  ⟨hA.form_mem, hA.fun_mem, hA.form.congr_config hN hUU, hA.fun_sup, (holder0On_congr_config hN hUU) ▸ hA.fun_holder⟩
 
 /-- **The line of the fields of a move**: if the numbers of `𝐀₀`, `ψ'₀` and of `rδ𝐀`, `rδψ'` are at most `h/3`, those of `𝐀₀ + tδ𝐀`, `ψ'₀ + tδψ'` are at
 most `h` for `|t| < 2r`. -/
@@ -190,7 +164,9 @@ theorem IsMoveField.gauge {hG : G.LieInput} {Q : PairSetting hG S} {n : ℕ} {X 
   have e2 : holder0On S X n (U.gauge u) Q.βd (AdF0 u ψ') = holder0On S X n U Q.βd ψ' :=
     holderNormOn_gauge_unitary S.L n U u hun Q.βd (fun _ : Unit => ψ') _
   exact ⟨fun μ x => G.Ad_mem_lieC_of_mem (hu x) (hA.form_mem μ x), fun x => G.Ad_mem_lieC_of_mem (hu x) (hA.fun_mem x),
-    hA.form.gauge hn (by omega) hu hV, by rw [e1]; exact hA.fun_sup, by rw [holder0On_congr_config hN hV, e2]; exact hA.fun_holder⟩
+    hA.form.gauge hn (by omega) hu hV, by rw [e1]; exact hA.fun_sup,
+                                            by rw [holder0On_congr_config _ (by omega) hV,
+                                                 e2]; exact hA.fun_holder⟩
 
 /-! ### Cauchy's estimate -/
 

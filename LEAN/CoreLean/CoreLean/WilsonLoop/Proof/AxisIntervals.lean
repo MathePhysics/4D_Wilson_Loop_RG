@@ -5,8 +5,6 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Push
 
-@[expose] public section
-
 /-!
 # Axis-parallel intervals with end points in a coarse lattice
 
@@ -30,6 +28,8 @@ point in `x_* + a ℤ^d`, or they are at distance at least `a`.
 * `CoreLean.WilsonLoop.exists_mem_axisInterval`: a line through a point of `o + a ℤ^d` is the
   union of such intervals, so that the claim extends to lines.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

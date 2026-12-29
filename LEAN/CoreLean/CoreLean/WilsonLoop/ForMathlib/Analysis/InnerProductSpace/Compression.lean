@@ -4,8 +4,6 @@ public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.LinearAlgebra.Determinant
 
-@[expose] public section
-
 /-!
 # Compressions of operators, and minima of positive forms on cosets
 
@@ -71,6 +69,8 @@ minima, such as the forms of the levels of the Balaban Supplement (`S-def:level-
 
 A Mathlib candidate, for `Mathlib/Analysis/InnerProductSpace/Positive.lean`.
 -/
+
+@[expose] public section
 
 open Module Submodule
 open scoped InnerProductSpace RealInnerProductSpace

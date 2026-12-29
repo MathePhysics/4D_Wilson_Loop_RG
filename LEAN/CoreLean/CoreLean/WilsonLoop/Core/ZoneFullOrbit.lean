@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ZoneChartOrbit
 public import CoreLean.ZoneFull
 
-@[expose] public section
-
 /-!
 # The minimal configurations of the full torus sequence form one orbit
 
@@ -29,6 +27,8 @@ This file adds the other direction and reads the orbit theorem on `fullSeq`.
 
 * Core `thm:minimiser`(ii), `lem:minimal-sums`.
 -/
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

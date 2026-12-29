@@ -3,8 +3,6 @@ module
 public import Mathlib.Topology.Algebra.Module.Multilinear.Basic
 public import Mathlib.Topology.Homeomorph.Lemmas
 
-@[expose] public section
-
 /-!
 # Relabelling the variables of a continuous multilinear map of a family of spaces
 
@@ -24,6 +22,8 @@ The underlying multilinear map is Mathlib's `MultilinearMap.domDomCongrLinearEqu
 follows from that of `f` and of `Homeomorph.piCongrLeft`.  A Mathlib candidate, next to
 `ContinuousMultilinearMap.domDomCongr` in `Mathlib/Topology/Algebra/Module/Multilinear/Basic.lean`.
 -/
+
+@[expose] public section
 
 namespace ContinuousMultilinearMap
 

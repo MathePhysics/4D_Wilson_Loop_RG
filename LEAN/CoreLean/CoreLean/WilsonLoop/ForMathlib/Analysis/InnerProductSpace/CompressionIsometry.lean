@@ -23,11 +23,6 @@ carries the range of a map `D` to the range of `D'`, it carries `(1 - Π_D) A (1
   `D' ∘ e_F = e ∘ D`.
 * `LinearMap.adjoint_comp_eq_of_comp_eq`: if `D' ∘ e_F = e ∘ D` for linear isometries `e`, `e_F`,
   then `D'ᵀ ∘ e = e_F ∘ Dᵀ`.
-
-## Implementation notes
-
-A Mathlib candidate, with `ProjCompress.lean`, next to `Submodule.starProjection` in
-`Mathlib/Analysis/InnerProductSpace/Projection/Basic.lean`.
 -/
 
 @[expose] public section

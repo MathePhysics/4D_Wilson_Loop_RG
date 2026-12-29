@@ -8,8 +8,6 @@ public import CoreLean.RetainedVariationalSupportedGeometry
 public import CoreLean.WilsonLoop.Lattice.PlaqIn
 public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 
-@[expose] public section
-
 /-!
 # The trivial configuration in the supported variational problem
 
@@ -42,6 +40,8 @@ problem of upstream (`CoreLean/RetainedSupportRestriction.lean`).
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:action`, `thm:minimiser`,
   `lem:critical-membership`.
 -/
+
+@[expose] public section
 
 open Set
 

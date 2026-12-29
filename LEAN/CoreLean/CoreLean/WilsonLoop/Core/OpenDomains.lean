@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.OpenClasses
 public import CoreLean.WilsonLoop.Core.RTermsLink
 public import CoreLean.WilsonLoop.Core.OldTermDomain
 public import CoreLean.WilsonLoop.Core.TorusIsometryCells
+public import CoreLean.WilsonLoop.Core.EvaluationFamilies
 
 @[expose] public section
 
@@ -37,12 +38,8 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 namespace PairOn
 
-/-- The gauge transformation in the ambient space. -/
-def gaugeAmbient (u : Site n → GLN) (a : Ambient N X) : Ambient N X :=
-  (fun b => (u b.1.2 : Mat) * a.1 b * (((u (b.1.2 + unit n b.1.1))⁻¹ : GLN) : Mat), fun b => (u b.1.2 : Mat) * a.2 b * (((u b.1.2)⁻¹ : GLN) : Mat))
-
-theorem toAmbient_gauge (u : Site n → GLN) (q : PairOn N X) : (q.gauge u).toAmbient = gaugeAmbient u q.toAmbient := rfl
-
+/-- The gauge transformation of the ambient space (`gaugeAmbient`, `Core/EvaluationFamilies.lean`)
+is continuous in the point and the transformation. -/
 theorem continuous_gaugeAmbient : Continuous fun p : Ambient N X × (Site n → GLN) => gaugeAmbient p.2 p.1 := by
   have h1 : ∀ x, Continuous fun p : Ambient N X × (Site n → GLN) => (p.2 x : Mat) := fun x =>
     Units.continuous_val.comp ((continuous_apply x).comp continuous_snd)

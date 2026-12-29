@@ -2,11 +2,12 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoundaryChangeProp
 public import CoreLean.WilsonLoop.Core.DensityExpansion
+public import CoreLean.WilsonLoop.Core.EvaluationReference
 public import CoreLean.WilsonLoop.Core.FluctuationChart
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
+public import CoreLean.WilsonLoop.Core.StepRegionDistance
 public import CoreLean.WilsonLoop.Core.StepUnitFormBridge
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Lattice.GlueCast
 
 /-!
 # The field of the step identity — `eq:step-field`
@@ -37,9 +38,15 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
 
 ## Main statements
 
-* `Label.stepBonds_subset_haarBonds`: the bonds of `𝖻(Ω_{n+1})` are Haar distributed bonds of
-  the label (Core, the proof of `thm:step-identity`: `Ω_{n+1} ⊂ D₂`, and the relic regions are
-  not touched).
+* `Label.coarse_stepCoordinateSets`: `𝖼(Ω_{n+1})` is the set of the bonds of `T^{(n+1)}` with an end
+  in `Ω_{n+1}`.
+* `Label.bondsMeeting_subset_haarBonds_of_distGE`: the bonds with an end in a set which keeps the
+  length of a bond from `Z_n` are Haar distributed bonds of the label; so are those of
+  `𝖻(Ω_{n+1})` (`Label.stepBonds_subset_haarBonds`) and those with an end in the points `𝖯'¹` of
+  the gauge fixing (`Label.containsBondsAt_haarBonds_offCentrePoints`; Core, the proof of
+  `thm:step-identity`: `Ω_{n+1} ⊂ D₂`, and the relic regions are not touched).
+* `Label.IsStepGaugeInvariant.of_isGaugeInvariantOn`: a function invariant at every field has the
+  invariance; `.comp`, `.comp₂`: a function of one or two invariant functions is invariant.
 * `HistoryTests.stepReference_apply_of_mem_fine`, `stepReference_apply_of_notMem_fine`,
   `restrict_fine_stepReference`: the reference field on and off `𝖻(Ω_{n+1})`.
 * `HistoryTests.stepField_apply_of_notMem`, `stepField_apply_of_mem_regionUnitBonds`,
@@ -89,6 +96,8 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
   `thm:fluctuation-coordinates`, `lem:old-tests`, `def:density`(iv).
 -/
 
+@[expose] public section
+
 open Finset MeasureTheory
 
 open scoped ENNReal Matrix.Norms.L2Operator
@@ -123,46 +132,62 @@ theorem mem_stepBonds_of_unitBond_mem_regionUnitBonds {Ω : ℓ.newRegions hk}
     b ∈ C.stepBonds hk Ω :=
   (Scales.mem_stepStarBonds.1 (Scales.mem_unitStarBonds.1 hb)).1
 
+/-- **The bonds with an end in a set `X` which keeps from `Z_n` a distance of the length `a_n` of a
+bond of `T^{(n)}` are Haar distributed bonds of the label** (Core, the proof of
+`thm:step-identity`, "The gauge fixing"): a bond which is not Haar distributed has an end in `Z_n`
+(`Label.mem_bondsMeeting_Z_of_notMem_haarBonds`), so that both its ends lie within `a_n` of
+`Z_n`. -/
+theorem bondsMeeting_subset_haarBonds_of_distGE {X : Finset (Site C.size)} {d : ℕ}
+    (hX : DistGE d X (ℓ.Z n)) (hd : C.L ^ n ≤ d) :
+    C.bondsMeeting n ℓ.ord_le X ⊆ ℓ.haarBonds := by
+  intro b hb
+  by_contra hbH
+  have hXZ : Disjoint X (ℓ.Z n) := hX.disjoint ((pow_pos C.L_pos n).trans_le hd)
+  -- the ends of the bond lie within `a_n` of `Z_n`
+  have key (y) (hy : y ∈ bondEnds b) : (C.cells n ℓ.ord_le).centre y ∉ X := by
+    obtain ⟨z, hz, hyz⟩ := mem_siteNbhd.1
+      (Scales.centre_mem_siteNbhd_of_mem_bondsMeeting
+        (mem_bondsMeeting_Z_of_notMem_haarBonds hbH) hy)
+    exact hX.notMem_of_dinf_le hz (disjoint_right.1 hXZ hz) (hyz.trans hd)
+  exact (Scales.mem_bondsMeeting.1 hb).elim (key _ (Sym2.mem_mk_left ..))
+    (key _ (Sym2.mem_mk_right ..))
+
 /-- **The bonds of `𝖻(Ω_{n+1})` are Haar distributed bonds of the label** (Core, the proof of
-`thm:step-identity`: `Ω_{n+1} ⊂ D₂`, and the relic regions are not touched): the region lies in
-`Λ_n ⊆ Ω_n` (`Label.unionSites_subset_Λ_of_mem_newRegions`), and its distance
-`8 M R_{n+1} a_{n+1}` from `Z_n`, which contains the relic regions of the scale `n` (they are
-disjoint from `Λ_n`), exceeds the length `a_n` of a bond. -/
+`thm:step-identity`: `Ω_{n+1} ⊂ D₂`, and the relic regions are not touched): the distance
+`8 M R_{n+1} a_{n+1}` of the region from `Z_n` (`Label.distGE_Z_of_mem_newRegions`) is at least the
+length `a_n` of a bond. -/
 theorem stepBonds_subset_haarBonds (Ω : ℓ.newRegions hk) :
     C.stepBonds hk Ω ⊆ ℓ.haarBonds := by
-  intro b hb
-  have hΛ := unionSites_subset_Λ_of_mem_newRegions Ω.2
-  refine ℓ.mem_haarBonds.2 ⟨Scales.bondsMeeting_mono (hΛ.trans (ℓ.Λ_subset_Ω n)) hb, fun hr ↦ ?_⟩
-  obtain ⟨p, hp, hpn, hbp⟩ := ℓ.mem_relicBonds.1 hr
-  -- the relic region lies in `Z_n`
-  have hZ : p.2 ⊆ ℓ.Z n := fun x hx ↦ mem_compl.2 fun h ↦
-    Finset.disjoint_left.1 (ℓ.relic_disjoint_Λ p hp) hx (hpn ▸ h)
-  have hd := distGE_Z_of_mem_newRegions Ω.2
-  have hside : (C.cells n hk.le).side = C.L ^ n := C.cells_side n hk.le
-  have hlt : C.L ^ n < 8 * C.M * C.R (n + 1) * C.L ^ (n + 1) := by
-    have := C.L_pos
-    have hM : 1 ≤ C.M := Nat.one_le_iff_ne_zero.2 (by simp [CubeSystem.M]; omega)
-    have hR : 1 ≤ C.R (n + 1) := Nat.one_le_iff_ne_zero.2 (by simp [CubeSystem.R]; omega)
-    calc C.L ^ n < C.L ^ (n + 1) :=
-          Nat.pow_lt_pow_right (by have := C.three_le_L; omega) n.lt_succ_self
-      _ ≤ 8 * C.M * C.R (n + 1) * C.L ^ (n + 1) := Nat.le_mul_of_pos_left _ (by positivity)
-  have hnear : Blocks.dinf ((C.cells n hk.le).centre b.2)
-      ((C.cells n hk.le).centre (b.2 + unit (C.cellNum n) b.1)) ≤ C.L ^ n :=
-    hside ▸ (C.cells n hk.le).dinf_centre_add_unit_le b.2 b.1
-  have hpos : 0 < 8 * C.M * C.R (n + 1) * C.L ^ (n + 1) := by omega
-  rcases Scales.mem_bondsMeeting.1 hb with h₁ | h₁ <;>
-    rcases Scales.mem_bondsMeeting.1 hbp with h₂ | h₂
-  · have := hd _ h₁ _ (hZ h₂)
-    rw [Blocks.dinf_self] at this
-    omega
-  · have := hd _ h₁ _ (hZ h₂)
-    omega
-  · have := hd _ h₁ _ (hZ h₂)
-    rw [Blocks.dinf_comm] at this
-    omega
-  · have := hd _ h₁ _ (hZ h₂)
-    rw [Blocks.dinf_self] at this
-    omega
+  refine ℓ.bondsMeeting_subset_haarBonds_of_distGE (distGE_Z_of_mem_newRegions Ω.2)
+    ((C.pow_le_r_side n.le_succ hk).trans ?_)
+  rw [C.r_side hk, mul_assoc (8 * C.M), mul_assoc 8, ← mul_assoc C.M]
+  exact Nat.le_mul_of_pos_left _ (by norm_num)
+
+/-- **The points `𝖯'¹ = ⋃_{y ∈ 𝖯¹} B¹(y) \ {y}` of the gauge fixing lie in `D₂`** (Core, the proof
+of `thm:step-identity`, "The gauge fixing"): `D₂` is a union of cubes of `𝗋_{n+1}`, in which the
+blocks `B¹(y)` are nested. -/
+theorem centre_mem_unionSites_D₂_of_mem_offCentrePoints {P : Finset (C.s (n + 1) hk).Idx}
+    {z : Site (C.cellNum n)} (hz : z ∈ C.offCentrePoints n hk (ℓ.gaugePoints hk P)) :
+    (C.cells n ℓ.ord_le).centre z ∈ (C.r (n + 1) hk).unionSites (ℓ.D₂ hk P) := by
+  have h := (Scales.mem_offCentrePoints.1 hz).1
+  rw [gaugePoints_eq_pointsIn, pointsIn_unionSites (C.cells_side_dvd_r hk), mem_refine] at h
+  rw [mem_unionSites, ← parent_cubeOf (C.cells_side_dvd_r hk)]
+  exact (cubeOf_centre_eq_parent (Scales.cells_side_dvd_cells ℓ.ord_le hk n.le_succ) z).symm ▸ h
+
+/-- **The gauge transformations of the gauge fixing act on Haar distributed bonds only** (Core, the
+proof of `thm:step-identity`, "The gauge fixing": they "do not touch the bonds with an end in a
+relic region `(Y, n) ⊂ Z_n`"): for every set `𝖯` of cubes of `𝗌_{n+1}`, each bond of `T^{(n)}` with
+an end in `𝖯'¹` is a Haar distributed bond of the label.  The points `𝖯'¹` lie in
+`D₂ ⊆ 𝕋 \ Z'^{∼5}_n`, at a distance of five cubes of `𝗋_{n+1}` from `Z_n`.  This is the hypothesis
+on the bonds in `TransportRule.integral_eq_integral_gaugeFixingWeight_smul`. -/
+theorem containsBondsAt_haarBonds_offCentrePoints (P : Finset (C.s (n + 1) hk).Idx) :
+    GField.ContainsBondsAt ℓ.haarBonds
+      (C.offCentrePoints n hk (ℓ.gaugePoints hk P) : Set (Site (C.cellNum n))) := by
+  refine GField.containsBondsAt_iff.2 fun b hb ↦
+    ℓ.bondsMeeting_subset_haarBonds_of_distGE (ℓ.distGE_D₂_Z hk (P := P)) ?_
+      (Scales.mem_bondsMeeting.2 (hb.imp ℓ.centre_mem_unionSites_D₂_of_mem_offCentrePoints
+        ℓ.centre_mem_unionSites_D₂_of_mem_offCentrePoints))
+  exact (C.pow_le_r_side n.le_succ hk).trans (Nat.le_mul_of_pos_left _ (by norm_num))
 
 variable (hLR : 27 < 8 * C.L * C.R (n + 1))
 
@@ -171,6 +196,13 @@ sets `𝖼(Ω_{n+1})` and `𝖻(Ω_{n+1})` of the sequence of the region,
 `DomainSeq.stepCoordinateSets`. -/
 abbrev stepCoordinateSets (Ω : ℓ.newRegions hk) : CoordinateSets C.L (C.cellNum (n + 1)) :=
   (ℓ.stepSeq hLR Ω).stepCoordinateSets n hk
+
+/-- **The coarse coordinates of a step are the bonds of `T^{(n+1)}` with an end in `Ω_{n+1}`**
+(Core, `def:unit-form`, `def:step-operation`). -/
+theorem coarse_stepCoordinateSets (Ω : ℓ.newRegions hk) :
+    (ℓ.stepCoordinateSets hLR Ω).coarse =
+      C.bondsMeeting (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) := by
+  rw [stepCoordinateSets, DomainSeq.coarse_stepCoordinateSets, stepSeq_Ω_succ]
 
 /-- The second set of the coordinates of a step is `𝖻(Ω_{n+1})`, on the unit lattice of
 `T^{(n+1)}`. -/
@@ -185,6 +217,13 @@ theorem starBonds_stepCoordinateSets (Ω : ℓ.newRegions hk) :
     (ℓ.stepCoordinateSets hLR Ω).starBonds = ℓ.regionUnitBonds Ω := by
   rw [stepCoordinateSets, DomainSeq.starBonds_stepCoordinateSets, stepSeq_Ω_succ, regionUnitBonds]
 
+/-- The number of the star bonds of the sets of the coordinates of a step is `#𝖻^*(Ω_{n+1})`. -/
+theorem card_starBonds_stepCoordinateSets (Ω : ℓ.newRegions hk) :
+    Fintype.card (ℓ.stepCoordinateSets hLR Ω).starBonds =
+      (C.stepStarBonds n hk ((C.r (n + 1) hk).unionSites Ω)).card := by
+  rw [Fintype.card_coe, ℓ.starBonds_stepCoordinateSets hLR Ω, regionUnitBonds,
+    Scales.unitStarBonds, Finset.card_map]
+
 /-- **A bond of `T^{(n)}` is, on the unit lattice of `T^{(n+1)}`, a fine bond of the sets of the
 coordinates of a step iff it meets `Ω_{n+1}`.** -/
 theorem unitBond_mem_fine_stepCoordinateSets_iff (Ω : ℓ.newRegions hk)
@@ -195,32 +234,74 @@ theorem unitBond_mem_fine_stepCoordinateSets_iff (Ω : ℓ.newRegions hk)
 
 /-! ### The invariance of `Φ` -/
 
-variable {G : GaugeGroup N}
-
-variable [CompactSpace G.carrier]
+variable {G : GaugeGroup N} [CompactSpace G.carrier]
 
 variable (hk) in
-/-- **The invariance of the factor `Φ` of `thm:step-identity`** (Core): for every set `𝖯` of cubes of `𝗌_{n+1}` and almost every gauge field `V` of
-`T^{(n)}` which equals a fixed field `F` off the Haar distributed bonds of the label (`GField.glue`), `Φ(V^u) = Φ(V)` for almost every gauge
-transformation `u` of `T^{(n)}` which is `id` outside the points `𝖯'` of the blocks of `𝖯¹ = Label.gaugePoints 𝖯`, that is, `id` at the points of
-`T^{(n+1)}` and at the sites outside the blocks of the points of `T^{(n+1)}` in `𝖯¹` (`Scales.extendOne`).
+/-- **The invariance of the factor `Φ` of `thm:step-identity`** (Core): on the gauge fields of
+`T^{(n)}` which equal a fixed field `F` off the Haar distributed bonds of the label
+(`GField.glue`), `Φ` is invariant under the gauge transformations of `T^{(n)}` which equal `id` at
+the points of `T^{(n+1)}` and at the sites outside the blocks `B¹(y)` of the points `y` of
+`T^{(n+1)}` in `𝕋 \ Z'^{∼5}_n`: for every set `𝖯` of cubes of `𝗌_{n+1}`, at almost every such field,
+under almost every gauge transformation which is `id` outside the points `𝖯'¹` of the blocks of
+`𝖯¹ = Label.gaugePoints 𝖯`.
 
-The Core asks the invariance at every field. The proof of the theorem uses it only under the integral over the fields and the transformations, and the
-factor `Φ` of a term is determined up to a null set only, since the history set of a term is. -/
+**Almost everywhere** is the meaning of the Core.  Its `Φ` is the density of the measure of a term
+with respect to the Haar measures of its fields (`def:density`(iv), `lem:stage-invariance`(ii)), a
+class of functions up to null sets, so that an equation between its values has a meaning almost
+everywhere only.  The gauge fixing of the step averages over the transformations under the
+integral over the fields (`TransportRule.integral_eq_integral_gaugeFixingWeight_smul`) and uses no
+more.  The sets `𝖯` stay outside, since the group of the points of a smaller set is a null set in
+that of a larger one.  A function invariant at every field has the property
+(`IsStepGaugeInvariant.of_isGaugeInvariantOn`). -/
 def IsStepGaugeInvariant {α : Type*} (F : GField G (C.cellNum n))
     (Φ : GField G (C.cellNum n) → α) : Prop :=
-  ∀ P : Finset (C.s (n + 1) hk).Idx, ∀ᵐ Vj ∂(Measure.pi fun _ : ℓ.haarBonds ↦ haar G),
-    ∀ᵐ u ∂(Measure.pi fun _ : C.offCentrePoints n hk (ℓ.gaugePoints hk P) ↦ haar G),
-      Φ ((GField.glue ℓ.haarBonds Vj F).gauge (C.extendOne n hk (ℓ.gaugePoints hk P) u)) = Φ (GField.glue ℓ.haarBonds Vj F)
+  ∀ P : Finset (C.s (n + 1) hk).Idx,
+    ∀ᵐ v ∂(Measure.pi fun _ : ℓ.haarBonds ↦ haar G),
+      ∀ᵐ u ∂(Measure.pi fun _ : C.offCentrePoints n hk (ℓ.gaugePoints hk P) ↦ haar G),
+        Φ ((GField.glue ℓ.haarBonds v F).gauge (C.extendOne n hk (ℓ.gaugePoints hk P) u)) =
+          Φ (GField.glue ℓ.haarBonds v F)
 
 variable {ℓ}
+
+/-- **A function invariant at every field has the invariance of `thm:step-identity`**: it is enough
+that `Φ` is invariant, at every extension of `F` into the Haar distributed bonds, under every gauge
+transformation which is `id` outside the points `𝖯'` of the blocks of all the points `y` of
+`T^{(n+1)}` in `𝕋 \ Z'^{∼5}_n` (`Label.gaugePoints` at `𝖯 = ∅`, `mem_gaugePoints_empty`). -/
+theorem IsStepGaugeInvariant.of_isGaugeInvariantOn {α : Type*} {F : GField G (C.cellNum n)}
+    {Φ : GField G (C.cellNum n) → α}
+    (h : GField.IsGaugeInvariantOn
+      (C.offCentrePoints n hk (ℓ.gaugePoints hk ∅) : Set (Site (C.cellNum n)))
+      (GField.extensions ℓ.haarBonds F) Φ) : ℓ.IsStepGaugeInvariant hk F Φ :=
+  fun P ↦ .of_forall fun v ↦ .of_forall fun u ↦ h.gauge_eq
+    (fun _ hz ↦ Scales.extendOne_apply_of_notMem u fun hz' ↦
+      hz (Scales.offCentrePoints_mono (ℓ.gaugePoints_subset_gaugePoints_empty P) hz'))
+    (GField.glue_mem_extensions _ v F)
 
 /-- A gauge-invariant function has the invariance of `thm:step-identity`. -/
 theorem IsStepGaugeInvariant.of_forall {α : Type*} {F : GField G (C.cellNum n)}
     {Φ : GField G (C.cellNum n) → α}
-    (h : ∀ (u : Site (C.cellNum n) → G.carrier) (V : GField G (C.cellNum n)),
-      Φ (V.gauge u) = Φ V) : ℓ.IsStepGaugeInvariant hk F Φ :=
-  fun _ ↦ .of_forall fun _ ↦ .of_forall fun _ ↦ h _ _
+    (h : ∀ (u : GaugeTransform G.carrier (C.cellNum n)) (V : GField G (C.cellNum n)),
+      Φ (u • V) = Φ V) : ℓ.IsStepGaugeInvariant hk F Φ :=
+  .of_isGaugeInvariantOn (.of_forall h)
+
+/-- **A function of an invariant function is invariant** under the gauge transformations of
+`thm:step-identity`. -/
+theorem IsStepGaugeInvariant.comp {α β : Type*} {F : GField G (C.cellNum n)}
+    {Φ : GField G (C.cellNum n) → α} (h : ℓ.IsStepGaugeInvariant hk F Φ) (g : α → β) :
+    ℓ.IsStepGaugeInvariant hk F fun V ↦ g (Φ V) :=
+  fun P ↦ (h P).mono fun _ hv ↦ hv.mono fun _ hu ↦ congrArg g hu
+
+/-- **A function of two invariant functions is invariant** under the gauge transformations of
+`thm:step-identity`: for instance the product `Φ W` of `Φ` and a factor of the integrand ([WL], the
+proof of `prop:step-identity`). -/
+theorem IsStepGaugeInvariant.comp₂ {α β γ : Type*} {F : GField G (C.cellNum n)}
+    {Φ : GField G (C.cellNum n) → α} {Ψ : GField G (C.cellNum n) → β}
+    (h : ℓ.IsStepGaugeInvariant hk F Φ) (h' : ℓ.IsStepGaugeInvariant hk F Ψ) (g : α → β → γ) :
+    ℓ.IsStepGaugeInvariant hk F fun V ↦ g (Φ V) (Ψ V) :=
+  fun P ↦ by
+    filter_upwards [h P, h' P] with v hv hv'
+    filter_upwards [hv, hv'] with u hu hu'
+    rw [hu, hu']
 
 end Label
 
@@ -322,17 +403,15 @@ of a step: `V^{ref}_W = V^{(n)}_W`), on the unit lattice of `T^{(n+1)}`: the fie
 `𝖻(Ω_{n+1})`, completed by the fixed field `V^{out}_n` (here `Vo`) on the other bonds.  The
 coordinates read the reference field on `𝖻(Ω_{n+1})` and on the bonds `𝖿'` of the fixed field.
 On `𝖿'`, `V^{(n)}_W` is `V^{out}_n` for `W ∈ 𝒲` and `ε' ≤ a^v_1` in the setting of
-`thm:minimiser` (`MinimiserSetting`;
-`HistoryTests.stepEvaluationFieldAt_cast_apply_of_mem_fixedBonds`, `Core/StepReferenceFamily.lean`),
+`thm:minimiser` (`MinimiserSetting`; `DomainSeq.fieldAverage_cast_apply_of_mem_fixedBonds`),
 so that there the two agree.  The completion makes the family depend on `W` only through its
 values on `𝖻(Ω_{n+1})`, which is what the continuity in `W` (`thm:background-field`(iii)) is
-about. -/
+about.  It is the field `evaluationReference` of the new sequence at the data `stepNewData`. -/
 def stepReference (w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier)
     (Vo : GField G (C.cellNum n)) : GField G (C.L * C.cellNum (n + 1)) :=
-  GField.glue (ℓ.stepCoordinateSets hLR Ω).fine
-    (GField.restrict _
-      ((H.stepEvaluationFieldAt ℓ hLR Ω W V w Vo).cast (C.L_mul_cellNum_succ (by omega)).symm))
-    (Vo.cast (C.L_mul_cellNum_succ (by omega)).symm)
+  evaluationReference H.cubeTest.hr (ℓ.stepSeq hLR Ω) W H.cubeTest.hG H.𝔱 H.cubeTest.a₀v
+    H.cubeTest.a₁v n hk (ℓ.stepCoordinateSets hLR Ω)
+    (Vo.cast (C.L_mul_cellNum_succ (by omega)).symm) (H.stepNewData ℓ hLR Ω V w Vo)
 
 /-- **The function `B̃ = g_n A` on the star bonds of the coordinates** (Core, the proof of
 `thm:step-identity`), for a fluctuation `A` on `𝖻^*(Ω_{n+1})` with values in `𝔤`
@@ -372,15 +451,15 @@ theorem stepReference_apply_of_mem_fine {b : Fin 4 × Site (C.L * C.cellNum (n +
     (hb : b ∈ (ℓ.stepCoordinateSets hLR Ω).fine) :
     H.stepReference ℓ hLR Ω W V w Vo b.1 b.2 =
       (H.stepEvaluationFieldAt ℓ hLR Ω W V w Vo).cast (C.L_mul_cellNum_succ (by omega)).symm
-        b.1 b.2 := by
-  rw [stepReference, GField.glue_of_mem hb, GField.restrict_apply]
+        b.1 b.2 :=
+  evaluationReference_apply_of_mem hb
 
 /-- **The reference field is `V^{out}_n` off `𝖻(Ω_{n+1})`.** -/
 theorem stepReference_apply_of_notMem_fine {b : Fin 4 × Site (C.L * C.cellNum (n + 1))}
     (hb : b ∉ (ℓ.stepCoordinateSets hLR Ω).fine) :
     H.stepReference ℓ hLR Ω W V w Vo b.1 b.2 =
-      Vo.cast (C.L_mul_cellNum_succ (by omega)).symm b.1 b.2 := by
-  rw [stepReference, GField.glue_of_notMem hb]
+      Vo.cast (C.L_mul_cellNum_succ (by omega)).symm b.1 b.2 :=
+  evaluationReference_apply_of_notMem hb
 
 /-- The reference field restricted to `𝖻(Ω_{n+1})` is `V^{(n)}_W` restricted to it. -/
 @[simp]
@@ -388,17 +467,14 @@ theorem restrict_fine_stepReference :
     GField.restrict (ℓ.stepCoordinateSets hLR Ω).fine (H.stepReference ℓ hLR Ω W V w Vo) =
       GField.restrict (ℓ.stepCoordinateSets hLR Ω).fine
         ((H.stepEvaluationFieldAt ℓ hLR Ω W V w Vo).cast (C.L_mul_cellNum_succ (by omega)).symm) :=
-  GField.restrict_glue _ _
+  restrict_fine_evaluationReference
 
 /-- **The field `eq:step-field` is `V^{out}_n` off `𝖻(Ω_{n+1})`** (Core, `thm:step-identity`). -/
 theorem stepField_apply_of_notMem {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∉ C.stepBonds hk Ω) :
-    H.stepField ℓ hLR Ω W V g A w Vo b.1 b.2 = Vo b.1 b.2 := by
-  have hfine : C.unitBond n hk b ∉ (ℓ.stepCoordinateSets hLR Ω).fine :=
-    (ℓ.unitBond_mem_fine_stepCoordinateSets_iff hLR Ω).not.2 hb
-  rw [C.unitBond_apply] at hfine
-  rw [stepField, GField.cast_apply_eq, GField.glue_of_notMem hfine, GField.cast_apply_eq,
-    Site.cast_symm_cast]
+    H.stepField ℓ hLR Ω W V g A w Vo b.1 b.2 = Vo b.1 b.2 :=
+  GField.cast_glue_mem_extensions (C.L_mul_cellNum_succ (j := n) (by omega)).symm
+    (fun _ ↦ ℓ.unitBond_mem_fine_stepCoordinateSets_iff hLR Ω) _ Vo b hb
 
 variable {H} in
 /-- **The field `eq:step-field` is an extension of `V^{out}_n` into `𝖻(Ω_{n+1})`**
@@ -418,9 +494,9 @@ theorem stepField_apply_of_mem_regionUnitBonds {b : Fin 4 × Site (C.cellNum n)}
     ℓ.starBonds_stepCoordinateSets hLR Ω ▸ hb
   have hfine := (ℓ.stepCoordinateSets hLR Ω).starBonds_subset hstar
   rw [C.unitBond_apply] at hstar hfine
-  rw [stepField, GField.cast_apply_eq, GField.glue_of_mem hfine,
+  rw [stepField, GField.cast_glue_of_mem _ hfine,
     fluctCoord_apply_of_mem_starBonds _ _ _ hstar, stepScaledFluct,
-    H.stepReference_apply_of_mem_fine hfine, GField.cast_apply_eq, Site.cast_symm_cast]
+    H.stepReference_apply_of_mem_fine hfine, GField.cast_apply_cast]
   rfl
 
 /-- **At `A = 0` the field `eq:step-field` is `V^{(n)}_W` on `𝖻^*(Ω_{n+1})`.** -/
@@ -446,8 +522,8 @@ setting of the coordinates with the fixed field, and has the averages `W` on `�
 `thm:step-identity` asks "the hypotheses of `thm:fluctuation-coordinates` and
 `thm:background-field` for the parameters"; here they are this statement at each region and each
 field `V^{out}_n`, the form in which `coarseAverage_glue_fluctCoord`, `exists_fluctCoord_eq` and
-`integral_eq_integral_fluctCoord` take them.  It follows from the Core's conditions on `ε̂`, in the
-setting of `thm:minimiser` with the mean transports (`UsesMeanTransports`), by
+`integral_smul_eq_integral_fluctCoord` take them.  It follows from the Core's conditions on `ε̂`, in
+the setting of `thm:minimiser` with the mean transports (`UsesMeanTransports`), by
 `HistoryTests.exists_isStepReferenceFamily` (`Core/StepReferenceFamily.lean`). -/
 def IsStepReferenceFamily (ε : ℝ) (Vo : GField G (C.cellNum n)) : Prop :=
   IsReferenceFamily H.cubeTest.hr (ℓ.stepCoordinateSets hLR Ω)
@@ -467,10 +543,8 @@ coordinates, for `g_n ≥ 0` and `a ≥ 0`: the domain of the integral over `A` 
 theorem norm_lieForm_stepScaledFluct_le {g a : ℝ} (hg : 0 ≤ g) (ha : 0 ≤ a)
     {A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG}
     (hA : A ∈ fluctDomain H.cubeTest.hG g a) :
-    ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR Ω g A)‖ ≤ a := by
-  refine (norm_lieForm_le_iff ha).2 fun b ↦ ?_
-  rw [stepScaledFluct_apply, map_smul, norm_smul, Real.norm_of_nonneg hg]
-  exact hA _
+    ‖lieForm H.cubeTest.hG _ (H.stepScaledFluct ℓ hLR Ω g A)‖ ≤ a :=
+  (norm_lieForm_le_iff ha).2 fun _ ↦ norm_val_smul_le_of_mem_fluctDomain hg hA _
 
 variable {ℓ hLR Ω W V} in
 /-- **The field `eq:step-field` is continuous** (Core, `thm:fluctuation-coordinates`(iii)) in the
@@ -552,10 +626,8 @@ theorem measurable_stepReference (hS : H.MinimiserSetting K hr hG eMc)
     {heM₁ : K.eM₁ ≤ C.mT + C.k} (W : (ℓ.stepSeq hLR Ω).Support K.eM₁ heM₁ K.R₂) :
     Measurable fun p : ((ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier) ×
         GField G (C.cellNum n) ↦ H.stepReference ℓ hLR Ω W.sites V p.1 p.2 :=
-  (GField.measurable_glue _).comp
-    (((GField.measurable_restrict _).comp ((GField.continuous_cast _).measurable.comp
-      (H.measurable_stepEvaluationFieldAt ℓ hLR Ω V hS W))).prodMk
-      ((GField.continuous_cast _).measurable.comp measurable_snd))
+  measurable_evaluationReference (hS.measurable_axialMinimiser (ℓ.stepSeq hLR Ω) W)
+    ((GField.continuous_cast _).measurable.comp measurable_snd) (H.measurable_stepNewData ℓ hLR Ω V)
 
 end HistoryTests
 

@@ -5,8 +5,6 @@ public import Mathlib.MeasureTheory.Measure.Haar.Unique
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Tilted
 
-@[expose] public section
-
 /-!
 # The Gaussian measure of a positive definite quadratic form
 
@@ -60,6 +58,8 @@ of a positive definite form.
 
 * Core, `def:unit-form`(iii), `lem:complex-gaussian`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped ENNReal

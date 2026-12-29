@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil
 
-@[expose] public section
-
 /-!
 # The Bloch fibres of stencils
 
@@ -43,6 +41,8 @@ The fields on the sites of `G` are the fields on `ι × G` with `ι` a one-point
 of the chart is `ι × Unit`.  The translations act on `ι × G` through the second factor
 (`AddAction.prodSnd`, installed locally as in `Core/TorusStencil.lean`).
 -/
+
+@[expose] public section
 
 open AddAction
 

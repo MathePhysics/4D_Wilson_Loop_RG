@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Normed.Module.Seminorm.Basic
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 public import CoreLean.WilsonLoop.Lattice.Form1Single
 
-@[expose] public section
-
 /-!
 # The supremum norm of a form on the bonds of a set of sites — `‖Y‖_{∞,X}`
 
@@ -60,6 +58,8 @@ a coarse bond (`CoreLean.WilsonLoop.blockNorm`).
 
 * Core, `def:norms`(i), `lem:unit-average-bond`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator ComplexStarModule
 

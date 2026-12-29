@@ -3,8 +3,6 @@ module
 public import CoreLean.RetainedUnitCovariance
 public import CoreLean.WilsonLoop.Core.DirichletTorus
 
-@[expose] public section
-
 /-!
 # Upstream's form of the unit lattice on the torus, in the concrete operators
 
@@ -42,6 +40,8 @@ averages take the first branch on the cones the operators read; that comparison 
 
 * Core, `def:landau-operators`(iv), `def:unit-form`, `eq:unit-form`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

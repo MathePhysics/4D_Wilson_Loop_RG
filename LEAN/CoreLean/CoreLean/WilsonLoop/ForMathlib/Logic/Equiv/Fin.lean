@@ -3,8 +3,6 @@ module
 public import Mathlib.Data.Fin.Basic
 public import Mathlib.Logic.Equiv.Defs
 
-@[expose] public section
-
 /-!
 # The first fibre of a sigma type over `Fin (n + 1)`
 
@@ -14,6 +12,8 @@ family of variables indexed by blocks `i : Fin (n + 1)` into the first block and
 induction over the number of blocks.  A Mathlib candidate, next to `Equiv.sigmaNatSucc` in
 `Mathlib/Logic/Equiv/Basic.lean`.
 -/
+
+@[expose] public section
 
 namespace Equiv
 

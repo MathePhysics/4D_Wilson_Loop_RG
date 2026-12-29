@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Proof.ChordBelowArc
 
-@[expose] public section
-
 /-!
 # Counting the sites of a loop in a small set
 
@@ -26,6 +24,8 @@ shortest arc `I(S)` are not defined here.
   distance `Λ D` of the site (the last step of the proof of [WL] `lem:arcs-around-set`(ii)).
 * `CoreLean.WilsonLoop.Loop.ChordArcLE.half_le_torusDist`: [WL] `lem:long-arcs`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

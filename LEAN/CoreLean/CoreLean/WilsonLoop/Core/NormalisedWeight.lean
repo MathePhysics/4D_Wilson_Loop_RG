@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.SmallOldComponents
 public import CoreLean.WilsonLoop.Proof.PlaquetteTest
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.SmoothStep
 
-@[expose] public section
-
 /-!
 # The weight of the plaquettes of the normalised weight of the box
 
@@ -51,6 +49,8 @@ unit `u` (the Core forms the same weight again with `Z''_{h+1}` and the unit `a_
 
 * Core, `sec:normalised-weight`, `def:box-weight`, `prop:wilson-terms`.
 -/
+
+@[expose] public section
 
 open Finset
 

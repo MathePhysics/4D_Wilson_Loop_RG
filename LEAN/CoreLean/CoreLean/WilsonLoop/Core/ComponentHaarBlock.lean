@@ -20,7 +20,8 @@ and operations keep these variables is the plan of the next steps of the constru
 `DensityTerm.ComponentForm.HaarBlock f X κ bond` records it: a product factor
 (`MeasureTheory.Measure.PiFactor`) of the reference measure `τ_X` for the Haar measure, indexed by a
 finite type `κ`, whose coordinate `k` is the datum of the label on the bond `bond k` at every field.
-The densities of the components (`ComponentForm.weight`) are not in `τ_X`.
+The densities of the term are in its integrand, its weight and the densities `w_X` of its component
+form, not in `τ_X`.
 
 The Haar and local forms of a term on a set of bonds
 (`ExpansionTerm.IsHaarOn`, `ExpansionTerm.IsLocalOn`) are product factors

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.LatticesTorus
 
-@[expose] public section
-
 /-!
 # The lattice vectors of the continuum torus
 
@@ -32,6 +30,8 @@ points touch.  These are the steps of the chains of cubes behind the operations 
 
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `def:lattices`, `def:localisation`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

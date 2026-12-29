@@ -17,6 +17,7 @@ the geometry with which these fields are attached to the connected components of
 For the label `ℓ_{n+1}` of a step:
 
 * `Label.haarBonds_step`: its Haar distributed bonds are `𝖼(Ω_{n+1})`, the bonds of `W`;
+* `Label.densityTestRegion_step`: the region tested by `χ_{n+1}` after a step is `Ω_{n+1}`;
 * `Label.step_Z_of_ne`, `Label.step_largeCubes_of_ne`: a step keeps the regions `Z_j` of large
   fields, and their cubes, for `j ≠ n + 1`;
 * `Label.existsUnique_mem_largeComponents_step`: a component of `Z_n` lies in exactly one component
@@ -69,6 +70,26 @@ namespace Label
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {hk : n < C.k} (σ : ℓ.StepChoice hk)
   (hLR : 27 < 8 * C.L * C.R (n + 1))
 
+/-- **The label of a step has no relic region of its own order**: its relic regions are those of the
+old label, of the scales at most `n`. -/
+theorem relicsAt_step : (ℓ.step σ hLR).relicsAt (n + 1) = ∅ :=
+  filter_eq_empty_iff.2 fun r hr hr' ↦ by have := (ℓ.relic_scale r hr).2; omega
+
+/-- **The Haar distributed bonds of the label of a step are `𝖼(Ω_{n+1})`** (Core, `def:density`(iv)
+for the new term of `lem:step-term`): the bonds of `T^{(n+1)}` with an end in `Ω_{n+1}`, on which
+the block field of the new term is the field `W`. -/
+theorem haarBonds_step :
+    (ℓ.step σ hLR).haarBonds = (ℓ.stepCoordinateSets hLR σ.region).coarse := by
+  rw [haarBonds_eq_innerBonds _ (relicsAt_step σ hLR), innerBonds, step_Ω_succ,
+    coarse_stepCoordinateSets]
+
+variable (ℓ) in
+/-- **The region of the test function of a label formed by a step is `Ω_{n+1}`** (Core,
+`def:density`): it has no relic region of the order `n + 1` (`relicsAt_step`). -/
+theorem densityTestRegion_step :
+    (ℓ.step σ hLR).densityTestRegion = (C.r (n + 1) hk).unionSites σ.region := by
+  rw [densityTestRegion_eq_Ω _ (relicsAt_step σ hLR), step_Ω_succ]
+
 /-- **A step changes the region of large fields only at its new order**: `Z_j` of the new label is
 that of the old one for `j ≠ n + 1`.
 
@@ -88,19 +109,16 @@ theorem Z_subset_Z_step : ℓ.Z n ⊆ (ℓ.step σ hLR).Z (n + 1) :=
   step_Z_of_ne σ hLR n.lt_succ_self.ne ▸ (ℓ.step σ hLR).Z_mono n.le_succ
 
 /-- **A component of `Z_n` lies in exactly one component of `Z_{n+1}`** (Core, `def:density`(iv) for
-the new term of `lem:step-term`): it is connected and lies in `Z_{n+1}`
-(`compAt_eq_of_mem_component`). -/
+the new term of `lem:step-term`): it is touch-connected and lies in `Z_{n+1}`
+(`existsUnique_mem_largeComponents_of_isTouchConn`). -/
 theorem existsUnique_mem_largeComponents_step {Y : Finset (C.pi n ℓ.ord_le).Idx}
     (hY : Y ∈ ℓ.largeComponents) :
     ∃! X, X ∈ (ℓ.step σ hLR).largeComponents ∧
       (C.pi n ℓ.ord_le).unionSites Y ⊆ (C.pi (n + 1) hk).unionSites X :=
-  by
-  obtain ⟨x, hx⟩ := unionSites_nonempty.2 (nonempty_of_mem_largeComponents hY)
-  have hX := compAt_mem_largeComponents (ℓ := ℓ.step σ hLR)
-    (Z_subset_Z_step σ hLR (unionSites_subset_Z_of_mem_largeComponents hY hx))
-  exact ⟨_, ⟨hX, fun y hy ↦ (compAt_eq_iff hX).1
-    (compAt_eq_of_mem_component n.le_succ (Z_subset_Z_step σ hLR) hY hy hx)⟩,
-    fun X' hX' ↦ ((compAt_eq_iff hX'.1).2 (hX'.2 hx)).symm⟩
+  existsUnique_mem_largeComponents_of_isTouchConn (ℓ := ℓ.step σ hLR)
+    (C.grid_side_dvd _ _ (by omega))
+    (isTouchConn_of_mem_largeComponents hY)
+    ((unionSites_subset_Z_of_mem_largeComponents hY).trans (Z_subset_Z_step σ hLR))
 
 /-- **A bond of `T^{(n)}` with no end in `Ω_{n+1}` has both ends in `Z_{n+1}`**, in particular a
 bond of the field `V^{out}_n` (`Label.stepOutBonds`). -/

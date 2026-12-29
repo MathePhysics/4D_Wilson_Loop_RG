@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.StraightAverages
 
 ## Main statements
 
+* `Scales.spacing_eq_pow_mul` gives the spacing of `T^{(j)}` in fine units.
 * `Scales.cubeOf_cellsOn_eq_parent` identifies the block index with the parent cell.
 * `Scales.cubeOf_cellsOn_eq_cubeOf_centre` and `Scales.pointsIn_unionSites_cells` identify the blocks of
   order `j - i` with the intersections of the cells of `T^{(j)}` with `T^{(i)}`.
@@ -27,6 +28,11 @@ public import CoreLean.WilsonLoop.Core.StraightAverages
 namespace CoreLean.WilsonLoop
 
 variable {S : Scales}
+
+/-- `a_j = L^j a₀` in the units of `eq:spacings`. -/
+theorem Scales.spacing_eq_pow_mul (j : ℕ) : S.spacing j = (S.L : ℝ) ^ j * S.spacing 0 := by
+  rw [← div_eq_iff (S.spacing_pos 0).ne', Scales.spacing_div_spacing,
+    Nat.cast_zero, sub_zero, zpow_natCast]
 
 /-- The index of the block of order `j - i` containing `y` is the parent of the cell of `y`
 in the grid of side `L^j` (Core, `def:lattices`(iv), `eq:block`). -/
@@ -56,10 +62,5 @@ theorem Scales.pointsIn_unionSites_cells {n l : ℕ} (hl : l ≤ n) (hn : n ≤ 
   ext (z : Site (S.cellNum l))
   erw [CubeGrid.mem_refine, CubeGrid.mem_unionSites, Scales.cubeOf_cellsOn_eq_parent]
   rfl
-
-/-- `a_j = L^j a₀` in the units of `eq:spacings`. -/
-theorem Scales.spacing_eq_pow_mul (j : ℕ) : S.spacing j = (S.L : ℝ) ^ j * S.spacing 0 := by
-  rw [← div_eq_iff (S.spacing_pos 0).ne', Scales.spacing_div_spacing,
-    Nat.cast_zero, sub_zero, zpow_natCast]
 
 end CoreLean.WilsonLoop

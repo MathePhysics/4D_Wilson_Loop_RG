@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 public import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 
-@[expose] public section
-
 /-!
 # The operators of the unit lattice preserve `𝔤`: locality and the second order
 
@@ -33,6 +31,8 @@ real rays, and the locality of `B̃(y, x)`.  It imports upstream's library,
 * Core, `def:unit-average`, `def:unit-form`, `eq:unit-form`, `prop:relative-average`(i),
   `def:group`(i), `lem:lie-algebra`.
 -/
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix.Norms.L2Operator

@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 
-@[expose] public section
-
 /-!
 # A summation over the scales
 
@@ -32,6 +30,8 @@ The value of this integral is `(2 / c) (e^{-c y_{m-1}} - e^{-c y_m})`, and the c
 inequality `c d ≤ e^{c d} - 1` at `d = y_m - y_{m-1}`, so that the sum telescopes and no integral
 is needed.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

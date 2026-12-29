@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.OldTestsSmallData
 public import CoreLean.WilsonLoop.Core.AxialAveragesCompare
 public import CoreLean.WilsonLoop.Core.OldTestsNeighbourhood
 public import CoreLean.WilsonLoop.Core.SpacingRatio

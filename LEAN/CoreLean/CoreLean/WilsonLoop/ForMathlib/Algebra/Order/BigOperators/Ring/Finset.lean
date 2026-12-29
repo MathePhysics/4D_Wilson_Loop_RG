@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
-@[expose] public section
-
 /-!
 # The difference of two products in an ordered ring
 
@@ -26,6 +24,8 @@ Upstream's CoreLean has two copies of the real case, for functions with values i
 
 A Mathlib candidate, for `Mathlib/Algebra/Order/BigOperators/Ring/Finset.lean`.
 -/
+
+@[expose] public section
 
 namespace Finset
 

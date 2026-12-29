@@ -1,8 +1,11 @@
 module
 
 public import CoreLean.LADivRestrict
+public import CoreLean.LAFieldConfig
 public import CoreLean.LAIVDirect
+public import CoreLean.SS5
 public import CoreLean.WilsonLoop.Core.FinerGauge
+public import CoreLean.WilsonLoop.Core.RangedFieldBounds
 public import Mathlib.Algebra.Group.ForwardDiff
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.InnerProductSpace.NormDet
@@ -15,8 +18,6 @@ public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
 public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 public import Mathlib.MeasureTheory.Measure.Tilted
 
-@[expose] public section
-
 /-!
 # The change of a pair by a move, on a small set
 
@@ -26,6 +27,8 @@ at one bond, one plaquette, and one pair of sites at a time". On a set `X` of th
 five numbers at most `ρ`, the changes of the plaquettes, of `A'`, and of the forms of the second entry are at most multiples of `ρ`,
 without the bounds of the pair (`MoveExcess`, `moveExcess_of_small`). It is upstream's theorem for the pair with second entry `0`.
 -/
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

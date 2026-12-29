@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 public import Mathlib.Analysis.Analytic.Constructions
 
-@[expose] public section
-
 /-!
 # Partial derivatives of analytic maps are analytic
 
@@ -23,6 +21,8 @@ If `f : E × F → G` is analytic at `p`, then so is its partial derivative in t
 
 The names follow `AnalyticAt.curry_right`, the analyticity of `f (p.1, ·)`.
 -/
+
+@[expose] public section
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]

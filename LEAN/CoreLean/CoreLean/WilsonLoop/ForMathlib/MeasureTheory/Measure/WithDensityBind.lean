@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Probability.Kernel.Composition.MeasureComp
 
-@[expose] public section
-
 /-!
 # The composition with a kernel which keeps a density
 
@@ -17,6 +15,8 @@ mass `∫⁻ x, g x * η x s ∂μ`.  No finiteness of `μ` or `η` is needed.
 * `MeasureTheory.Measure.comp_withDensity_of_ae_eq`:
   `η ∘ₘ (μ.withDensity g) = (η ∘ₘ μ).withDensity g` if `η` keeps `g` almost surely.
 -/
+
+@[expose] public section
 
 open ProbabilityTheory
 

@@ -2,10 +2,8 @@ module
 
 public import CoreLean.SequenceAverages
 
-@[expose] public section
-
 /-!
-# The side of a torus in the units of a level
+# The side of a torus and the spacings of the levels in the units of a level
 
 For upstream's sequence of domains `S : SeqDom` (Core `def:lattices`), the side `ℓ_𝕋 = 2L^{m_𝕋}`
 of the torus is `n a_j`, with `n = nn (hS S) m_𝕋 k j` the number of sites per side of the lattice
@@ -14,6 +12,7 @@ of the torus is `n a_j`, with `n = nn (hS S) m_𝕋 k j` the number of sites per
 ## Main statements
 
 * `CoreLean.Lattices.SeqDom.natCast_nn_mul_sp`: `ℓ_𝕋 = n a_j`.
+* `CoreLean.SequenceAverages.sp_div_a0`: `a_j / a_0 = L^j`.
 
 ## Implementation notes
 
@@ -25,6 +24,8 @@ Upstream proves the same identity twice, as `RetainedSmallField.nn_mul_sp` and
 
 * Core `def:lattices`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.Lattices.SeqDom
 
@@ -43,3 +44,10 @@ theorem natCast_nn_mul_sp (S : SeqDom) {j : ℕ} (hj : j ≤ S.k) :
   field_simp
 
 end CoreLean.Lattices.SeqDom
+
+/-- **`a_j / a_0 = L^j`**: the spacing of `T^{(j)}` in the units of the fine lattice (Core
+`def:lattices`). -/
+theorem CoreLean.SequenceAverages.sp_div_a0 (S : Lattices.SeqDom) (j : ℕ) :
+    Lattices.sp S.L S.k j / a0 S = (S.L : ℝ) ^ j := by
+  rw [show Lattices.sp S.L S.k j = (S.L : ℝ) ^ j * a0 S by simp [Lattices.sp, a0], mul_div_assoc,
+    div_self (a0_pos S).ne', mul_one]

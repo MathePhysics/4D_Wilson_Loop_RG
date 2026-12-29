@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToS
 public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
-@[expose] public section
-
 /-!
 # Spherical moments of orders 2 and 4 — sphere measure, rotation invariance, polarisation
 
@@ -72,6 +70,8 @@ A Mathlib candidate, for `Mathlib/MeasureTheory/Constructions/HaarToSphere.lean`
   `⟨ω_μ ω_ν ω_ϱ ω_σ⟩ = (δ_μν δ_ϱσ + δ_μϱ δ_νσ + δ_μσ δ_νϱ) / 24` for the average over `S³`, and
   `(2π)^{-4} |S³| = 1 / (8π²)`; `lem:infrared`, `Σ(ξ) = (2π)^{-4} ∫_{S³} f₂(ω, ξ) dσ(ω)`.
 -/
+
+@[expose] public section
 
 open Set Metric MeasureTheory Measure Real Module
 open scoped RealInnerProductSpace

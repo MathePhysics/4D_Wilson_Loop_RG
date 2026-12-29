@@ -4,8 +4,6 @@ public import Mathlib.Logic.Function.DependsOn
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Prod
 
-@[expose] public section
-
 /-!
 # Integrals over a product measure of functions of disjoint sets of coordinates
 
@@ -45,6 +43,8 @@ These are Mathlib candidates, for `Mathlib/MeasureTheory/Integral/Pi.lean`.
   `lem:fluctuation-identity`(iii): "the component of `v(s; X)` on `S₀(Z₀ⁱ)` depends on `X` only at
   disjoint sets of bonds, the standard Gaussian measure being the product over the bonds".
 -/
+
+@[expose] public section
 
 open Function
 

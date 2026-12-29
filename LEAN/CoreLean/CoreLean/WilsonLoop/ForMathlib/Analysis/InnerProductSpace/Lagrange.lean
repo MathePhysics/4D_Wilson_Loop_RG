@@ -8,8 +8,6 @@ public import Mathlib.LinearAlgebra.CrossProduct
 public import Mathlib.Algebra.Order.Star.Real
 public meta import Mathlib.Tactic.Positivity.Core
 
-@[expose] public section
-
 /-!
 # The squared norm of the wedge of two vectors, and Lagrange's identity
 
@@ -73,6 +71,8 @@ finite family, nor the norm of a wedge in coordinates.  Mathlib candidate, for
   identity.
 * <https://en.wikipedia.org/wiki/Lagrange%27s_identity>
 -/
+
+@[expose] public section
 
 open Finset RCLike
 

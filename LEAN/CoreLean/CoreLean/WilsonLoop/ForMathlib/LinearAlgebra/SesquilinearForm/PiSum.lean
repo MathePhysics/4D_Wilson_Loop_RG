@@ -13,10 +13,6 @@ the inner product of a real inner product space it is the inner product of `PiLp
 ## Main definitions
 
 * `LinearMap.piSum X b`: the form `(f, g) ↦ Σ_x b(f x, g x)` on the functions `X → V`.
-
-## Implementation notes
-
-A Mathlib candidate, for `Mathlib/LinearAlgebra/SesquilinearForm/Basic.lean`.
 -/
 
 @[expose] public section

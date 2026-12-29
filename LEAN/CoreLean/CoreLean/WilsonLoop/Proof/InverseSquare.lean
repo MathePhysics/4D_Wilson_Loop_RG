@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
-@[expose] public section
-
 /-!
 # Inverse squares and their logarithms
 
@@ -32,6 +30,8 @@ for `0 < x ≤ 1`, resp. `0 < x < 1`, are Mathlib's `one_le_zpow_of_nonpos₀` a
 `one_lt_zpow_of_neg₀`.  The lemmas of this file are conveniences
 for the couplings of [WL], not Mathlib candidates.
 -/
+
+@[expose] public section
 
 open Real
 

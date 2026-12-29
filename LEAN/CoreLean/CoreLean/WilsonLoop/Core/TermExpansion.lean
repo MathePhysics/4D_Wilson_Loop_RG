@@ -8,8 +8,6 @@ public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Algebra.Order.Ring.Star
 
-@[expose] public section
-
 /-!
 # Expansions of a measure into terms: masses, weights, term expectations
 
@@ -98,6 +96,8 @@ labels and the local form of their measures, are `CoreLean.WilsonLoop.DensityTer
   contribute nothing to the sums (`TermExpansion.weight_eq_zero_iff`), which is [WL]'s
   restriction of the sums to the terms with `Z_ℓ > 0`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 

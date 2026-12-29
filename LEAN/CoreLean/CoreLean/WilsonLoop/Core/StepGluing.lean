@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CascadePieces
+public import CoreLean.WilsonLoop.Core.SmallFieldRegionComponents
 public import CoreLean.WilsonLoop.Core.StepTermIndex
 public import CoreLean.WilsonLoop.Core.StepZetaComponents
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.GlueOn

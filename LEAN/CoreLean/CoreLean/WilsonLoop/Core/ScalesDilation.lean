@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.SupportFieldCast
 public import CoreLean.WilsonLoop.Core.TorusChain
 public import CoreLean.WilsonLoop.Core.Variational
 
-@[expose] public section
-
 /-!
 # Two readings of the same lattices: `Scales.IsDilation`
 
@@ -37,6 +35,8 @@ upstream's sequences `CoreLean.Lattices.SeqDom`, whose torus is a torus of side 
 * `Scales.IsDilation.size_eq`, `cellNum_eq`: the lattices have the same sizes;
   `IsDilation.spacing_eq`: every spacing is multiplied by `λ`, so that the ratios of spacings are
   the same (`IsDilation.spacing_div_spacing`).
+* `Data.ofLayer_cast`, `Data.background_cast`: the data of one layer and the background of the data
+  are transported.
 * `Scales.IsDilation.centre_cells_cast`, `cubeOf_cells_cast`, `fieldAverage_cast`: the cells and
   the averages `M^j` commute with the transport.
 * `Scales.IsDilation.plaqCornerSites_cast`, `DomainSeq.IsDilation.cast_mem_layerBonds_iff`,
@@ -61,6 +61,8 @@ upstream's sequences `CoreLean.Lattices.SeqDom`, whose torus is a torus of side 
 * Core, `def:lattices`, `def:sequence`, `def:regular-data`, `def:regular-fields`.
 * [WL], the proof of `lem:infinite-volume` (the change of units).
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -145,6 +147,10 @@ theorem size_eq : S.size = S'.size := by
 /-- **The lattices `T^{(j)}` have the same sizes**, for every `j`. -/
 theorem cellNum_eq (j : ℕ) : S.cellNum j = S'.cellNum j := by
   rw [cellNum, cellNum, h.L_eq, h.mT_add_k]
+
+/-- The unit lattices `L T^{(j)}` have the same sizes. -/
+theorem L_mul_cellNum_eq (j : ℕ) : S.L * S.cellNum j = S'.L * S'.cellNum j := by
+  rw [h.L_eq, h.cellNum_eq]
 
 /-- **Every spacing is multiplied by `λ = L^{k-k'}`**: `a'_j = L^{j-k'} = L^{k-k'} a_j`. -/
 theorem spacing_eq (j : ℕ) : S'.spacing j = S.dilationFactor S' * S.spacing j := by
@@ -280,6 +286,15 @@ theorem cast_apply (V : Data G S) (j : ℕ) : V.cast h j = (V j).cast (h.cellNum
 theorem cast_one : (1 : Data G S).cast h = 1 := by
   funext j
   exact GField.cast_one _
+
+/-- **The data of one layer of a transported field are the transported data.** -/
+theorem ofLayer_cast (j : ℕ) (V : GField G (S.cellNum j)) :
+    ofLayer (S := S') j (V.cast (h.cellNum_eq j)) = (ofLayer j V).cast h := by
+  funext i
+  rw [cast_apply]
+  rcases eq_or_ne i j with rfl | hi
+  · rw [ofLayer_same, ofLayer_same]
+  · rw [ofLayer_of_ne _ hi, ofLayer_of_ne _ hi, GField.cast_one]
 
 /-- **The background of the transported data is the transported background.** -/
 theorem background_cast (V : Data G S) : (V.cast h).background = V.background.cast h.size_eq := by

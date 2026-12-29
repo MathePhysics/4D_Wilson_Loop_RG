@@ -3,8 +3,6 @@ module
 public import CoreLean.ActivitySumArith
 public import CoreLean.WilsonLoop.Core.DomainSum
 
-@[expose] public section
-
 /-!
 # The constants and the rates of the bound of the activities — `eq:activity-sum-constant`
 
@@ -37,6 +35,8 @@ higher rate `5/4 κ` of (iv), with the exponents `377` and `393` of `w_P` and th
 
 * Core, `lem:activity-sum`, `eq:activity-sum-constant`, `eq:domain-sum`, `lem:cube-count`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

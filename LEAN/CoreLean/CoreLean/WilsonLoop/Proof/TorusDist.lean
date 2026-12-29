@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
 public import CoreLean.WilsonLoop.Geometry
 
-@[expose] public section
-
 /-!
 # The periodic distance of the torus `ℝ⁴ / N ℤ⁴`
 
@@ -33,6 +31,8 @@ metric API; on the points of the lattice it is upstream's discrete distance
 * `CoreLean.WilsonLoop.torusDist_intCast_eq_dinf`, `CoreLean.WilsonLoop.torusDist_val_eq_dinf`:
   on integer points it is the distance `CoreLean.Blocks.dinf` of their classes in `(ℤ / N ℤ)⁴`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Transport
 
-@[expose] public section
-
 /-!
 # Gaussian integrals over the Bloch blocks
 
@@ -69,6 +67,8 @@ scalar product they form an orthogonal representation (`Representation.translati
 * Supplement (`BALABAN_SUPPLEMENT.tex`), `S-sec:symbols` ("Cosets"), `S-prop:one-loop-window`
   (Step 1).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory Module Real
 open scoped InnerProductSpace RealInnerProductSpace

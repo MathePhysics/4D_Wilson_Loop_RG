@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.FamilyInsertions
 public import CoreLean.WilsonLoop.Core.InsertionCovariance
 public import CoreLean.WilsonLoop.Core.LoopWordConj
 
-@[expose] public section
-
 /-!
 # The word of a family is invariant under the conjugations at the sites
 
@@ -54,6 +52,8 @@ invariance of the word of a family under conjugations with matching endpoints
   `def:dressed-loop`(iii) (`eq:covariance-law`); Section `sec:localisation-expansion`, "The
   expansion of a word".
 -/
+
+@[expose] public section
 
 open Finset PiTensorProduct
 

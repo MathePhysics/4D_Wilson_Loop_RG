@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Analytic.Uniqueness
 public import Mathlib.Analysis.Normed.Group.Quotient
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Quotient
 
-@[expose] public section
-
 /-!
 # The identity theorem for values in a closed subspace, from a neighbourhood
 
@@ -20,6 +18,8 @@ composition with the quotient map `F → F ⧸ S`).  The one-variable form from 
 
 * `AnalyticOnNhd.mapsTo_of_eventually_mem`: the identity theorem for values in a closed submodule.
 -/
+
+@[expose] public section
 
 open Filter Topology
 

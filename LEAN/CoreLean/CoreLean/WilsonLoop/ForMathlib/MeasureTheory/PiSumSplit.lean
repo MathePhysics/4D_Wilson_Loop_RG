@@ -5,8 +5,6 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Topology.Algebra.Module.Equiv.Pi
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
 
-@[expose] public section
-
 /-!
 # Splitting the functions on `σ ⊕ κ`
 
@@ -30,6 +28,8 @@ The splitting carries the product of copies of a measure on `β` to the product 
 These are Mathlib candidates, next to `Equiv.sumPiEquivProdPi` and its versions.  The name avoids
 `Equiv.piSplitAt`, which splits off one coordinate.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

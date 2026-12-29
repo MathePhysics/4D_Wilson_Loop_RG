@@ -60,7 +60,8 @@ theorem weightedAction_isometry {j : ℕ} (hj : j ≤ C.k) (r : TorusIsometry C.
 `lem:collected-terms`(iii), the step of the induction on the order `n + 1`). -/
 theorem CoreTerm.exists_rSum_isometry {t : CoreTerm C G (n + 1)} {c : DensityConstants C G} {S : DensitySpaces N C} {𝔒 : (j : ℕ) → (hj : j ≤ C.k) → PairSetsOver N (C.pi j hj)} {ϱ : Density C G (n + 1)}
     (h : t.label.NoLargeFields) (hϱ : ϱ.IsDensity c S) (hsec : ϱ.SecondOn c 𝔒) (ht : t.IsDensityTerm c ϱ.couplings S)
-    (hK : c.minimiser.IsMinimalOrbit c.hr c.hG) (hM₂ : c.eMc ≤ C.eM₂) (hκ : 0 < c.κs) (hε : 0 < c.ε (n + 1))
+    (hw1 : t.weight = 1) (hK : c.minimiser.IsMinimalOrbit c.hr c.hG) (hM₂ : c.eMc ≤ C.eM₂)
+        (hκ : 0 < c.κs) (hε : 0 < c.ε (n + 1))
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) {R₀ : SeqDom} {P₀ : DerivedConstants c.hG R₀.L}
     (hP₀ : P₀.Good) {Q : PairSetting c.hG C.seqDom} (hSL : C.L = R₀.L) (hSame : Q.P.SameNumbers P₀) (hϱb : Q.P.ϱ ≤ Q.layer.ϱb)
     (hM : 2 * (27 + C.L) * C.L ^ Q.mc ≤ C.L ^ C.eM) (hβ : Q.βd ≤ Q.P.βb) (ch : ZoneChart C.seqDom Q Set.univ (n + 1) t.label.ord_le) {ρ : ℝ} (hρ : 0 < ρ)
@@ -76,7 +77,8 @@ theorem CoreTerm.exists_rSum_isometry {t : CoreTerm C G (n + 1)} {c : DensityCon
   have hRM : 2 * C.L ≤ 27 * C.L ^ C.eM := by
     have h2 : C.L ≤ C.L ^ C.eM := Nat.le_self_pow (by have := c.eMc_add_two_le; omega) _
     omega
-  obtain ⟨ε₀, hε₀, hA⟩ := CoreTerm.exists_trivialAction_isometry h hϱ hsec ht hK hM₂ hκ hε hGc hconn hP₀ hSL hSame hϱb hM hβ (Nat.succ_pos n) ch hρ hread hinv
+  obtain ⟨ε₀, hε₀, hA⟩ := CoreTerm.exists_trivialAction_isometry h hϱ hsec ht hw1 hK hM₂ hκ hε hGc
+      hconn hP₀ hSL hSame hϱb hM hβ (Nat.succ_pos n) ch hρ hread hinv
   -- the small minimal configurations and their images are transforms of configurations of the family
   have hread' : ∃ ε : ℝ, 0 < ε ∧ ∀ (r : TorusIsometry C.seqDom (n + 1)) (U U' : Config N C.size),
       IsSmallMinimal C.seqDom c.hG (n + 1) t.label.ord_le c.a₀v ε (U.cast C.size_eq_N0) →

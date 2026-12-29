@@ -169,7 +169,7 @@ theorem IsSmallStepData.unitTransport_stepReference_eq_one
 transports of `V^{(n)}` being `id`"): in a step with small data, for the mean rule and near `A = 0`,
 `𝐆(Γ_{n+1}, e^{iB'(A)}V^{(n)})` is the real part of `unitGaugeFixing` at `V^{(n)}`, the sites
 `Γ_{n+1}` and the move `B'(A)`.  The points of the blocks are the pairs `(y, x)`
-(`Scales.sum_offCentrePoints_blockPoint`, `IsStepSetting.layer_succ_eq_pointsIn`), the transports of the rule
+(`Scales.sum_offCentrePoints`, `IsStepSetting.layer_succ_eq_pointsIn`), the transports of the rule
 are the mean transports near `0` (`TransportRule.eventually_mean_transport_eq_meanTrans`), those of
 the unit lattice (`Scales.meanTrans_cast_blockPoint`), and `1 - re tr W = re a(W)` for a unitary
 `W` (`RetainedSmallField.re_ntr_reW`). -/
@@ -212,7 +212,7 @@ theorem IsSmallStepData.stepGaugeFixing_eventuallyEq
     (congrArg Complex.re
       (unitGaugeFixing_apply (ys := (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).gaugeSites)
         _)).symm
-  rw [stepGaugeFixing, TransportRule.gaugeFixingFunction, Scales.sum_offCentrePoints_blockPoint, ← hP]
+  rw [stepGaugeFixing, TransportRule.gaugeFixingFunction, Scales.sum_offCentrePoints, ← hP]
   refine Eq.trans ?_ (Complex.re_sum _ _).symm
   refine sum_congr rfl fun y hy ↦ Eq.trans ?_ (Complex.re_sum _ _).symm
   refine sum_congr rfl fun x hx ↦ ?_

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Proof.FourCorners
 
-@[expose] public section
-
 /-!
 # Two adjacent segments of a loop
 
@@ -23,6 +21,8 @@ the `ℓ^∞`-distance is `max(α, β)`, while the arc through the corner has th
   `CoreLean.WilsonLoop.Loop.IsSegment.sub_le_two_mul_dist_point`: the arc through the corner is
   at most twice the `ℓ^∞`-distance, for sites and for points.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.Minimiser
 public import CoreLean.WilsonLoop.Core.ScalesDilation
 public import CoreLean.WilsonLoop.Core.StraightAverages
 public import CoreLean.WilsonLoop.Core.ZeroCouplingStep
+public import CoreLean.WilsonLoop.Core.TrivialFieldTests
 
 @[expose] public section
 
@@ -31,18 +32,7 @@ namespace WilsonLoop
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {C : CubeSystem} {hr : G.IsLogRadius r} {j : ℕ} {hj : j ≤ C.k}
 
-omit [NeZero N] in
-/-- The averages of the straight extension of the trivial field are trivial. -/
-theorem cubeData_one (hr : G.IsLogRadius r) (hj : j ≤ C.k) : cubeData C hr j hj 1 = 1 := by
-  have h1 : straightExt (G := G) C.toScales j hj 1 = 1 := by
-    funext μ x
-    exact ite_self 1
-  funext i
-  unfold cubeData
-  split_ifs with hi
-  · rw [h1, fieldAverage_one]
-    rfl
-  · rfl
+
 
 /-- **The data of a cube are regular with every constant `ε > 0` near the trivial field.** -/
 theorem eventually_isRegularData_cubeData (hr : G.IsLogRadius r) (hj : j ≤ C.k) {e : ℕ} {he : e ≤ C.mT} {R : ℕ} (D : DomainSeq C.toScales e he R)
@@ -58,7 +48,7 @@ theorem eventually_isRegularData_cubeData (hr : G.IsLogRadius r) (hj : j ≤ C.k
     · simp only [hT, hi, ↓reduceIte]
       exact continuous_const
   have hT1 : T 1 = 1 := funext fun i => by
-    simp only [hT, cubeData_one hr hj]
+    simp only [hT, cubeData_one C hr j hj]
     exact ite_self _
   have h1 : ∀ᶠ V' in 𝓝 (T 1), IsRegularData hr D W V' ε := by
     rw [hT1]

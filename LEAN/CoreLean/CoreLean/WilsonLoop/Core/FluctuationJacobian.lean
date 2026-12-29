@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.CentralJacobian
 public import CoreLean.WilsonLoop.Core.FluctuationChart
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityGroupLaw
 
-@[expose] public section
-
 /-!
 # The Jacobian of the coordinates of the fluctuation
 
@@ -34,9 +32,12 @@ theorem are in `Core/FluctuationCoordinates.lean`.
   of one coarse bond, `|det L q_c(Ψ)| σ(B'(b₀(c))) det(I - q⁻¹K_c) = σ₀ |det L q_c|`
   (`eq:central-change`).
 * `CoreLean.WilsonLoop.chartJacobian_eq_fluctJacobian`: the Jacobian of the chart is `𝒥`.
-* `CoreLean.WilsonLoop.integral_eq_integral_fluctCoord`: `thm:fluctuation-coordinates`(iii),
-  `eq:fluctuation-jacobian`, from the change of variables by the adapted chart `Ψ`
-  (`isAdaptedChart_fluctCoord`, `Core/FluctuationChart.lean`).
+* `CoreLean.WilsonLoop.integral_smul_eq_integral_fluctCoord`: `thm:fluctuation-coordinates`(iii),
+  `eq:fluctuation-jacobian`, for functions with values in a real normed space, from the change of
+  variables by the adapted chart `Ψ` (`isAdaptedChart_fluctCoord`, `Core/FluctuationChart.lean`);
+  `integral_eq_integral_fluctCoord` is the case of bounded Borel functions with real values.
+* `CoreLean.WilsonLoop.isChangeOfVariables_fluctCoord`: the same as a change of variables, an
+  identity of measures.
 
 ## Implementation notes
 
@@ -54,6 +55,8 @@ theorem are in `Core/FluctuationCoordinates.lean`.
 * Core, `lem:haar-density`, `thm:fluctuation-coordinates`(iii) and its proof,
   `eq:fluctuation-jacobian`, `eq:jacobian`, `eq:central-jacobian`, `eq:central-change`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 
@@ -434,21 +437,26 @@ theorem chartJacobian_eq_fluctJacobian [NeZero m] (hL : Odd L) (hm : 3 ≤ m)
   have h3 : ∏ c, d c ≠ 0 := Finset.prod_ne_zero_iff.2 fun c _ ↦ (hd c).ne'
   field_simp
 
-/-- **`thm:fluctuation-coordinates`(iii), `eq:fluctuation-jacobian`**: for a bounded Borel function
-`Φ` of the gauge fields on `𝖻'`, with values in a real normed space, which vanishes outside the image
-of `Ψ`, and a bounded Borel function `f` of the gauge fields on `𝖼'`,
+/-- **`thm:fluctuation-coordinates`(iii), `eq:fluctuation-jacobian`**, for vector-valued functions:
+for an integrable function `Φ` of the gauge fields on `𝖻'`, with values in a real normed space,
+which vanishes outside the image of `Ψ`, and a bounded Borel function `f` of the gauge fields on
+`𝖼'`,
 
 `∫ f(M(V_j)) Φ(V_j) dV_j = ∫_𝒲 f(W) ∫_{‖B̃‖_∞ ≤ a_8} 𝒥(W, B̃) Φ(Ψ(W, B̃)) dB̃ dW`,
 
 with the product Haar measures on `𝖻'` and `𝖼'` and the product Lebesgue measure on the functions
-on `𝖻'^*` with values in `𝔤`.  It is the change of variables by the adapted chart `Ψ`
-(`isAdaptedChart_fluctCoord`, `IsAdaptedChart.integral_eq`), whose Jacobian is `𝒥`
-(`chartJacobian_eq_fluctJacobian`). -/
-theorem integral_smul_eq_integral_fluctCoord (hL : Odd L) (hm : 3 ≤ m)
-    (hV : IsReferenceFamily hr S F 𝒲 Vref)
+on `𝖻'^*` with values in `𝔤`.  The Core takes `Φ` real, bounded and Borel, which gives the
+integrability (`Integrable.of_bound`); this case is `integral_eq_integral_fluctCoord`.  The values
+in a normed space are for the Lean form of `thm:step-identity`
+(`HistoryTests.integral_labelTest_eq_sum_step`), which [WL], `prop:step-identity`, needs for the
+complex dressed loop; the Core states the theorem for a scalar `Φ`.  No `CompleteSpace` is assumed,
+as in Mathlib; for a space which is not complete both sides are `0`.  It is the change of variables
+by the adapted chart `Ψ` (`isAdaptedChart_fluctCoord`, `IsAdaptedChart.integral_smul_eq`), whose
+Jacobian is `𝒥` (`chartJacobian_eq_fluctJacobian`). -/
+theorem integral_smul_eq_integral_fluctCoord {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (hL : Odd L) (hm : 3 ≤ m) (hV : IsReferenceFamily hr S F 𝒲 Vref)
     (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L)
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {Φ : (S.fine → G.carrier) → E} (hΦ : StronglyMeasurable Φ) (hΦb : ∃ C, ∀ V, ‖Φ V‖ ≤ C)
+    {Φ : (S.fine → G.carrier) → E} (hΦ : Integrable Φ (Measure.pi fun _ ↦ haar G))
     (hΦ0 : ∀ V, (∀ W ∈ 𝒲, ∀ B : S.starBonds → LieSpace hG, ‖lieForm hG S.starBonds B‖ ≤ a₈ →
       fluctCoord hG r L S (Vref W) B ≠ V) → Φ V = 0)
     {f : (S.coarse → G.carrier) → ℝ} (hf : Measurable f) (hfb : ∃ C, ∀ W, |f W| ≤ C) :
@@ -459,13 +467,19 @@ theorem integral_smul_eq_integral_fluctCoord (hL : Odd L) (hm : 3 ≤ m)
   have : NeZero m := ⟨by omega⟩
   have hΨ := isAdaptedChart_fluctCoord (hG := hG) hL hm hV ha₈'
   change ∫ Vj, f (glueAverage hr S F Vj) • Φ Vj ∂(Measure.pi fun _ ↦ haar G) = _
-  rw [hΨ.integral_smul_eq hf hfb hΦ hΦb fun V hV' ↦
-    hΦ0 V fun W hW B hB he ↦ hV' ⟨(W, B), ⟨hW, hB⟩, he⟩]
+  rw [hΨ.integral_smul_eq hf hfb hΦ fun V hV' ↦ hΦ0 V fun W hW B hB he ↦
+    hV' ⟨(W, B), ⟨hW, hB⟩, he⟩]
   refine setIntegral_congr_fun hV.measurableSet fun W hW ↦ congrArg (f W • ·) ?_
   exact setIntegral_congr_fun hΨ.measurableSet_fiber fun B hB ↦
     congrArg (· • _) (chartJacobian_eq_fluctJacobian hL hm hV ha₈' hW hB)
 
-/-- `integral_smul_eq_integral_fluctCoord` for a real function `Φ`. -/
+/-- **`thm:fluctuation-coordinates`(iii), `eq:fluctuation-jacobian`**: for a bounded Borel function
+`Φ` of the gauge fields on `𝖻'`, with values in a real normed space, which vanishes outside the image
+of `Ψ`, and a bounded Borel function `f` of the gauge fields on `𝖼'`,
+
+`∫ f(M(V_j)) Φ(V_j) dV_j = ∫_𝒲 f(W) ∫_{‖B̃‖_∞ ≤ a_8} Φ(Ψ(W, B̃)) 𝒥(W, B̃) dB̃ dW`.
+
+It is `integral_smul_eq_integral_fluctCoord` for real functions. -/
 theorem integral_eq_integral_fluctCoord (hL : Odd L) (hm : 3 ≤ m)
     (hV : IsReferenceFamily hr S F 𝒲 Vref)
     (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L)
@@ -477,8 +491,54 @@ theorem integral_eq_integral_fluctCoord (hL : Odd L) (hm : 3 ≤ m)
       ∫ W in 𝒲, f W * ∫ B in {B : S.starBonds → LieSpace hG | ‖lieForm hG S.starBonds B‖ ≤ a₈},
         Φ (fluctCoord hG r L S (Vref W) B) * fluctJacobian hG r L S (Vref W).toConfig B
           ∂volume ∂(Measure.pi fun _ ↦ haar G) := by
-  simpa only [smul_eq_mul, mul_comm (fluctJacobian _ _ _ _ _ _)] using
-    integral_smul_eq_integral_fluctCoord hL hm hV ha₈' hΦ.stronglyMeasurable hΦb hΦ0 hf hfb
+  obtain ⟨C, hC⟩ := hΦb
+  simpa only [smul_eq_mul, mul_comm (fluctJacobian hG r L S _ _)] using
+    integral_smul_eq_integral_fluctCoord hL hm hV ha₈'
+      (.of_bound hΦ.aestronglyMeasurable C (.of_forall hC)) hΦ0 hf hfb
+
+/-- On the domain `𝒲 × {‖B‖_∞ ≤ a_8}` the Jacobian of the adapted chart `Ψ` is `𝒥`
+(`chartJacobian_eq_fluctJacobian`), as densities. -/
+theorem ofReal_chartJacobian_ae_eq_fluctJacobian [NeZero m] (hL : Odd L) (hm : 3 ≤ m)
+    (hV : IsReferenceFamily hr S F 𝒲 Vref)
+    (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L) :
+    (fun p ↦ ENNReal.ofReal (chartJacobian hG (S.bondEquiv hL)
+        (fun W B ↦ fluctCoord hG r L S (Vref W) B) (averageChartDeriv hG r S F) p.1 p.2)) =ᵐ[
+      ((Measure.pi fun _ ↦ haar G).prod volume).restrict
+        (𝒲 ×ˢ {B : S.starBonds → LieSpace hG | ‖lieForm hG S.starBonds B‖ ≤ a₈})]
+      fun p ↦ ENNReal.ofReal (fluctJacobian hG r L S (Vref p.1).toConfig p.2) := by
+  have hΨ := isAdaptedChart_fluctCoord (hG := hG) hL hm hV ha₈'
+  filter_upwards [ae_restrict_mem (hV.measurableSet.prod hΨ.measurableSet_fiber)] with p hp
+  rw [chartJacobian_eq_fluctJacobian hL hm hV ha₈' hp.1 hp.2]
+
+/-- **`thm:fluctuation-coordinates`(iii), `eq:fluctuation-jacobian`, as a change of variables**: the
+coordinates `(W, B̃) ↦ Ψ(W, B̃)` carry `𝒥(W, B̃) dB̃ dW` on `𝒲 × {‖B̃‖_∞ ≤ a_8}`, with the product
+Haar measure on `𝖼'` and the product Lebesgue measure on the functions on `𝖻'^*` with values in
+`𝔤`, to the product Haar measure on `𝖻'` restricted to the image of `Ψ`.  It is the measure form of
+`integral_smul_eq_integral_fluctCoord`. -/
+theorem isChangeOfVariables_fluctCoord (hL : Odd L) (hm : 3 ≤ m)
+    (hV : IsReferenceFamily hr S F 𝒲 Vref)
+    (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L) :
+    Measure.IsChangeOfVariables (fun p ↦ fluctCoord hG r L S (Vref p.1) p.2)
+      (((Measure.pi fun _ ↦ haar G).prod volume).restrict
+        (𝒲 ×ˢ {B : S.starBonds → LieSpace hG | ‖lieForm hG S.starBonds B‖ ≤ a₈}))
+      (fun p ↦ ENNReal.ofReal (fluctJacobian hG r L S (Vref p.1).toConfig p.2))
+      ((Measure.pi fun _ ↦ haar G).restrict ((fun p ↦ fluctCoord hG r L S (Vref p.1) p.2) ''
+        𝒲 ×ˢ {B : S.starBonds → LieSpace hG | ‖lieForm hG S.starBonds B‖ ≤ a₈})) :=
+  have : NeZero m := ⟨by omega⟩
+  (isAdaptedChart_fluctCoord (hG := hG) hL hm hV ha₈').isChangeOfVariables.congr_density
+    (ofReal_chartJacobian_ae_eq_fluctJacobian hL hm hV ha₈')
+
+/-- The density `𝒥` of the change of variables `isChangeOfVariables_fluctCoord` is almost
+everywhere measurable. -/
+theorem aemeasurable_ofReal_fluctJacobian (hL : Odd L) (hm : 3 ≤ m)
+    (hV : IsReferenceFamily hr S F 𝒲 Vref)
+    (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L) :
+    AEMeasurable (fun p ↦ ENNReal.ofReal (fluctJacobian hG r L S (Vref p.1).toConfig p.2))
+      (((Measure.pi fun _ ↦ haar G).prod volume).restrict
+        (𝒲 ×ˢ {B : S.starBonds → LieSpace hG | ‖lieForm hG S.starBonds B‖ ≤ a₈})) :=
+  have : NeZero m := ⟨by omega⟩
+  (isAdaptedChart_fluctCoord (hG := hG) hL hm hV ha₈').aemeasurable_chartJacobian.congr
+    (ofReal_chartJacobian_ae_eq_fluctJacobian hL hm hV ha₈')
 
 end Theorem
 

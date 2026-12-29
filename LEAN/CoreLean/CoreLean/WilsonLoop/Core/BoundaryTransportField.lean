@@ -2,10 +2,9 @@ module
 
 public import CoreLean.CubeSmallField
 public import CoreLean.NearLocal
+public import CoreLean.RetainedAdmissiblePairComplete
 public import CoreLean.RetainedAdmissiblePairLocal
 public import CoreLean.WilsonLoop.Core.MovedAverageBond
-
-@[expose] public section
 
 /-!
 # The boundary field along a move, for the configurations of a sequence
@@ -20,6 +19,8 @@ the transformation `u_𝐇` (`pairTransformation`), and a bond `b = (μ, y)` of 
 * `fieldTransport_congr`: part (i), the locality.
 * `fieldTransport_gauge`: part (ii).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open NormedSpace

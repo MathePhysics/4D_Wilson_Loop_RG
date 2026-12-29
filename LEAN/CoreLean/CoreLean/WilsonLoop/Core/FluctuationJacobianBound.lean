@@ -99,6 +99,15 @@ theorem IsCoordinateSetting.linearisedForm_zero {F₀ W : Config N (L * m)}
       (by simpa using (unitFixedRadius_pos hr.pos hL.pos).le) hc
   rw [linearisedForm, map_zero, map_zero, unitLinearising_apply, unitH_congr h0, map_zero, sub_zero]
 
+/-- **`Ψ(V, 0) = V` on `𝖻'`** (Core, `thm:fluctuation-coordinates`): at `B̃ = 0` the coordinates
+are the reference field. -/
+theorem IsCoordinateSetting.fluctCoord_zero (hr : G.IsLogRadius r) (hL : Odd L)
+    (hm : 2 ≤ m) (hS : IsCoordinateSetting G r S F.toConfig V.toConfig) :
+    fluctCoord hG r L S V 0 = GField.restrict S.fine V := by
+  funext b
+  rw [fluctCoord_apply, linearisedField, hS.linearisedForm_zero hr hL hm]
+  simp
+
 /-- **The factor `z` of `𝖼'` at `Ψ(V, B̃)` is at most `(L^{3d} e^{d/3})^{#𝖼'}`** (Core,
 `lem:jacobian-factor`(ii), (iv)), for `‖B̃‖_∞ ≤ a_8`
 (`IsCoordinateSetting.isRealNearTrivial_glue_fluctCoord`). -/
@@ -138,6 +147,25 @@ theorem IsCoordinateSetting.fluctJacobian_eq_mul_centralFactor (hr : G.IsLogRadi
     ← Finset.prod_inv_distrib, Finset.prod_coe_sort S.coarse fun c ↦
       |LinearMap.det (unitQcLie hG r L (GField.glue S.fine (fluctCoord hG r L S V B) F).toConfig
         c)|⁻¹]
+
+/-- **`𝒥|_{A=0} = σ₀^{#𝖻'^*} z(V)`** (Core, the proof of `thm:step-identity`: "At `A = 0` the
+Jacobian is `σ₀^{#𝖻^*(Ω_{n+1})} z^{(n)}`"), for a gauge field `V` forming a setting of the
+coordinates: `𝒥(V, B̃) = ∏_b σ(B̃(b)) z(Ψ(V, B̃) ∪ V)`
+(`IsCoordinateSetting.fluctJacobian_eq_mul_centralFactor`) at `B̃ = 0`, where `Ψ(V, 0) = V`
+(`IsCoordinateSetting.fluctCoord_zero`). -/
+theorem IsCoordinateSetting.fluctJacobian_zero (hr : G.IsLogRadius r) (hL : Odd L) (hm : 3 ≤ m)
+    (hS : IsCoordinateSetting G r S F.toConfig V.toConfig) :
+    fluctJacobian hG r L S V.toConfig 0 =
+      haarDensityZero hG ^ Fintype.card S.starBonds * centralFactor hG r L V.toConfig S.coarse := by
+  have : NeZero m := ⟨by omega⟩
+  -- neither side depends on the fixed field, which may be `V` itself
+  replace hS := hS.self
+  have ha : (2 + 4 * (L : ℝ) ^ 3 * unitConst r L) * 0 ≤ unitFixedRadius r L := by
+    rw [mul_zero]; exact (unitFixedRadius_pos hr.pos hL.pos).le
+  rw [hS.fluctJacobian_eq_mul_centralFactor hr hL hm ha (by rw [map_zero, norm_zero]),
+    hS.fluctCoord_zero hr hL (by omega),
+    GField.glue_restrict_of_mem_extensions (GField.self_mem_extensions _ V)]
+  simp only [Pi.zero_apply, Finset.prod_const, Finset.card_univ, haarDensityZero_def]
 
 variable (hG) in
 /-- **`𝒥(V, B̃)` is bounded uniformly in the reference field and `B̃`** (Core,
@@ -182,34 +210,6 @@ theorem IsCoordinateSetting.fluctJacobian_pos (hr : G.IsLogRadius r) (hL : Odd L
       (hS.le_centralFactor_glue_fluctCoord hr hL (by omega) ha₈' hB))
   exact ((norm_val_le_norm_lieForm B s).trans hB).trans_lt
     (lt_log_two_of_mul_le_unitFixedRadius hr.pos hL.pos ha₈')
-
-/-- **`Ψ(V, 0) = V` on `𝖻'`** (Core, `thm:fluctuation-coordinates`): at `B̃ = 0` the coordinates
-are the reference field. -/
-theorem IsCoordinateSetting.fluctCoord_zero (hr : G.IsLogRadius r) (hL : Odd L)
-    (hm : 2 ≤ m) (hS : IsCoordinateSetting G r S F.toConfig V.toConfig) :
-    fluctCoord hG r L S V 0 = GField.restrict S.fine V := by
-  funext b
-  rw [fluctCoord_apply, linearisedField, hS.linearisedForm_zero hr hL hm]
-  simp
-
-/-- **`𝒥|_{A=0} = σ₀^{#𝖻'^*} z(V)`** (Core, the proof of `thm:step-identity`: "At `A = 0` the
-Jacobian is `σ₀^{#𝖻^*(Ω_{n+1})} z^{(n)}`"), for a gauge field `V` forming a setting of the
-coordinates: `𝒥(V, B̃) = ∏_b σ(B̃(b)) z(Ψ(V, B̃) ∪ V)`
-(`IsCoordinateSetting.fluctJacobian_eq_mul_centralFactor`) at `B̃ = 0`, where `Ψ(V, 0) = V`
-(`IsCoordinateSetting.fluctCoord_zero`). -/
-theorem IsCoordinateSetting.fluctJacobian_zero (hr : G.IsLogRadius r) (hL : Odd L) (hm : 3 ≤ m)
-    (hS : IsCoordinateSetting G r S F.toConfig V.toConfig) :
-    fluctJacobian hG r L S V.toConfig 0 =
-      haarDensityZero hG ^ Fintype.card S.starBonds * centralFactor hG r L V.toConfig S.coarse := by
-  have : NeZero m := ⟨by omega⟩
-  -- neither side depends on the fixed field, which may be `V` itself
-  replace hS := hS.self
-  have ha : (2 + 4 * (L : ℝ) ^ 3 * unitConst r L) * 0 ≤ unitFixedRadius r L := by
-    rw [mul_zero]; exact (unitFixedRadius_pos hr.pos hL.pos).le
-  rw [hS.fluctJacobian_eq_mul_centralFactor hr hL hm ha (by rw [map_zero, norm_zero]),
-    hS.fluctCoord_zero hr hL (by omega),
-    GField.glue_restrict_of_mem_extensions (GField.self_mem_extensions _ V)]
-  simp only [Pi.zero_apply, Finset.prod_const, Finset.card_univ, haarDensityZero_def]
 
 variable (hG) in
 /-- **`𝒥(V, 0)` is bounded below uniformly in the reference field** (Core,

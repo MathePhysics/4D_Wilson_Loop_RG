@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 public import CoreLean.WilsonLoop.Lattice.PlaqIn
 
-@[expose] public section
-
 /-!
 # The determinant terms read the quadruple near the polymer only — `lem:pair-terms`(ii)
 
@@ -35,6 +33,8 @@ the walks with a nonvanishing parameter (`WalkTermFamily.logTrace_congr`).
 * Core `lem:pair-terms`(ii), `lem:determinant-polymers`, `eq:determinant-term`,
   `lem:second-entry`(i), the remark after `lem:walk-expansion-parameters`.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -82,14 +82,13 @@ theorem logTrace_congr {Φ Φ' : Quad T N} {c : LBond T} {s : g.Idx → ℂ}
   · rw [hι, zero_mul, zero_mul]
   · rw [h ι hι]
 
-/-- **`lem:pair-terms`(ii), the function of the pair**: for a family whose terms depend on the
-second entry only (`IsPairFunction`, `lem:second-entry`(i)), `𝖤^d(X)` takes the same value at two
-quadruples which are admissible on `X⁻` (`CubeGrid.innerSites`) and have the same configuration and
-the same second entry at the bonds all of whose plaquettes lie in `X⁻` (these are interior bonds
-of `X`).  A walk with a nonvanishing parameter of `𝗅_{b, σ(X, b)}` lies in `X⁻`
-(`WalkFamilies.RWalk.X_subset_innerSites_of_cubeParam_ne_zero`), where the two quadruples are
-admissible and have the same second entry.  The configurations are asked to agree everywhere, as
-in `SameSecondEntryOn`, through which `IsPairFunction` reads the terms. -/
+/-- **`lem:pair-terms`(ii), the function of the pair**. For a family satisfying
+`lem:second-entry`(i), two quadruples of the Core (`Quad.IsCore G`) admissible on `X⁻` give the same
+`𝖤^d(X)` if their configurations agree everywhere and their second entries agree on the bonds
+whose six incident plaquettes lie in `X⁻`. These are interior bonds of `X`. Every walk with a
+nonvanishing parameter of `𝗅_{b, σ(X, b)}` lies in `X⁻`
+(`WalkFamilies.RWalk.X_subset_innerSites_of_cubeParam_ne_zero`), so the comparison applies
+term by term. -/
 theorem IsPairFunction.determinantPolymerTerm_congr
     {𝔔 : WalkFamilies.DomFamily (S := T) (hM := hM) (hR := hR) (N := N)}
     (hF : F.IsPairFunction G 𝔔) (hρ : 1 ≤ ρ) {Sb : Finset (LBond T)} {X : Finset g.Idx}

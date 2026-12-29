@@ -2,8 +2,6 @@ module
 
 public import CoreLean.HessianExpansion
 
-@[expose] public section
-
 /-!
 # The normalised trace in the operator norm
 
@@ -26,6 +24,8 @@ factors of a word: the traces are normalised (the other, that the transports hav
   trace); [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), `def:loop-ensemble`(iii) (the normalised
   characters) and `lem:word-norm`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

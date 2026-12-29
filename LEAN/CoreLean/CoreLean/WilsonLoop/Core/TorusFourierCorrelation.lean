@@ -2,8 +2,6 @@ module
 
 public import CoreLean.TorusFourier
 
-@[expose] public section
-
 /-!
 # The transform of a correlation on the torus `(ℤ/N)^4`
 
@@ -19,6 +17,8 @@ is upstream's `TorusFourier.parseval`.  The statements are about upstream's
 * `TorusFourier.sum_ch_mul_hat`: `Σ_s χ_s(w) ĝ(s) = N⁴ g(w)`.
 * `TorusFourier.sum_star_hat_mul_mul_hat`: the transform of a correlation.
 -/
+
+@[expose] public section
 
 open Finset
 

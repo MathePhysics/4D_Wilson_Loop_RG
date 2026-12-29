@@ -1,10 +1,12 @@
 module
 
-public import Mathlib.Tactic.Monotonicity.Lemmas
+public import CoreLean.BlockExtensionFinal
+public import CoreLean.BlockWalksLong
 public import CoreLean.GridU17
+public import CoreLean.WalkProductII
 public import CoreLean.WilsonLoop.Core.BlockSeminorm
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.WalkParameterBound
+public import Mathlib.Tactic.Monotonicity.Lemmas
 
 /-!
 # The operator with parameters of a family of walk terms — `lem:walk-expansion-parameters`
@@ -72,6 +74,8 @@ parameters `WalkTermFamily.opParam` of our families, which are upstream's `WalkF
 * Core, `def:parameter-operators`, `def:walk-expansion`, `lem:parameter-walks`,
   `lem:walk-expansion-parameters`, the count before `lem:walk-expansion-product`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

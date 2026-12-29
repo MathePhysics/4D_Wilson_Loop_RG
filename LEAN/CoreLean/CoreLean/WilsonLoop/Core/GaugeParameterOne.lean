@@ -4,8 +4,6 @@ public import CoreLean.Norms
 public import CoreLean.WilsonLoop.Core.HessianNearOne
 public import CoreLean.WilsonLoop.Core.StepOperators
 
-@[expose] public section
-
 /-!
 # The gauge parameter at the trivial configuration
 
@@ -41,6 +39,8 @@ The input is the kernel of the Laplacian of the torus: a `0`-form with `Δ λ = 
 * Supplement `S-sec:symbols` ("Cosets"), `S-eq:hessian-difference`, `S-prop:current-terms`(d).
 * Core `def:differences`, `lem:covariance`(i).
 -/
+
+@[expose] public section
 
 open Matrix
 

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.LatticePaths
 
-@[expose] public section
-
 /-!
 # The plaquettes with corners in a set
 
@@ -18,6 +16,8 @@ symmetric in `μ, ν`.
 * `CoreLean.LatticePaths.PlaqIn.swap`, `CoreLean.LatticePaths.plaqIn_comm`: `p_{μν}(x)` and
   `p_{νμ}(x)` have the same corners.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

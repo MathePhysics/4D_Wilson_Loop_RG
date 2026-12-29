@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
 public import Mathlib.Data.ZMod.ValMinAbs
 
-@[expose] public section
-
 /-!
 # The transport of sites is an isomorphism of groups
 
@@ -24,6 +22,8 @@ coordinates `ZMod.valMinAbs`.
   the sites with integer coordinates.
 * `Site.valMinAbs_cast_apply`: the transport keeps the coordinates `x̃ ∈ (-n/2, n/2]^4`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

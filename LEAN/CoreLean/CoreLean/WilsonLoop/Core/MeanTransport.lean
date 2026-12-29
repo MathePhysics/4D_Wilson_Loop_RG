@@ -6,8 +6,6 @@ public import CoreLean.GroupMeanHolo
 public import CoreLean.WilsonLoop.GaugeGroup.GroupMean
 public import CoreLean.RetainedAdmissibleTransformation
 
-@[expose] public section
-
 /-!
 # The mean transport rule — `def:transports`, the rule `m`
 
@@ -103,6 +101,8 @@ of the mean `CoreLean.RelativeAverage.MeanDomainAt` of `Core/MeanDomain.lean`.
 * Core, `def:group-mean`, `lem:group-mean`, `def:transports`, `def:axial-gauge`,
   `def:block-paths`(i), the start of the subsection of `def:step-setting`.
 -/
+
+@[expose] public section
 
 open Matrix
 

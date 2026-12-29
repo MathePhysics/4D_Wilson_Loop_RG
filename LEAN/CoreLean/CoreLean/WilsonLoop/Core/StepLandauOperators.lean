@@ -1,10 +1,9 @@
 module
 
 public import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
+public import CoreLean.WilsonLoop.Core.RegularFieldsAntitone
 public import CoreLean.WilsonLoop.Core.StepUnitData
 public import CoreLean.WilsonLoop.Core.TorusProblemBridge
-
-@[expose] public section
 
 /-!
 # `thm:landau-operators` at the fields of `𝔘(α)` of a sequence of domains
@@ -51,6 +50,8 @@ of `D`. From the sequence regarded with the block size `L^{m₁}` back to the se
   `lem:plaquette-fields`, the proof of `thm:unit-lattice` ("The background", "The kernel of the
   form").
 -/
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -148,22 +149,6 @@ namespace DomainSeq
 
 variable [NeZero N] {G : GaugeGroup N} {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT}
   {R R' : ℕ}
-
-omit [NeZero N] in
-/-- **`𝔘_W(α)` is antitone in the domains**: a field of the set `𝔘_W(α)` of a sequence of
-domains `D` lies in that of every sequence `D'` of the same scales whose domains are contained in
-those of `D`, in particular of a truncation of `D` (`regularFields_subset_truncate`). -/
-theorem regularFields_subset_of_Ω_subset (D : DomainSeq S e he R) (D' : DomainSeq S e' he' R')
-    (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j) (W : Finset (Site S.size)) (hG : G.LieInput) (α : ℝ) :
-    regularFields D W hG α ⊆ regularFields D' W hG α := fun _ ⟨hp, hb⟩ ↦
-  ⟨fun j hj p hpW ↦ hp j hj p (plaquettesIn_mono (Finset.inter_subset_inter_left (hΩ j)) hpW),
-    fun j hj b hbW hb' ↦ hb j hj b hbW (bondsIn_mono (hΩ j) hb')⟩
-
-omit [NeZero N] in
-/-- A field of the set `𝔘_W(α)` of a sequence of domains lies in that of each truncation. -/
-theorem regularFields_subset_truncate (D : DomainSeq S e he R) (n : ℕ) (W : Finset (Site S.size))
-    (hG : G.LieInput) (α : ℝ) : regularFields D W hG α ⊆ regularFields (D.truncate n) W hG α :=
-  regularFields_subset_of_Ω_subset D _ (D.truncate_Ω_subset n) W hG α
 
 omit [NeZero N] in
 /-- **The current of the data of a step at `(U, J(U))` is the current of its configuration**:

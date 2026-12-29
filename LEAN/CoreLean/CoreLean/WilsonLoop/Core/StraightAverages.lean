@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.CubeProblem
 public import CoreLean.StraightExtension
 
-@[expose] public section
-
 /-!
 # The averages of a straight extension
 
@@ -56,6 +54,8 @@ to the orders `i ≤ j` (`CoreLean.WilsonLoop.fineAvgDomainOn`), where it holds 
 (`straightExt_mem_fineAvgDomainOn`), and the hypothesis is gone: the graph of the problem of a
 cube asks no condition on `V_j` (`CoreLean.WilsonLoop.cubeGraph`).
 -/
+
+@[expose] public section
 
 open Matrix
 

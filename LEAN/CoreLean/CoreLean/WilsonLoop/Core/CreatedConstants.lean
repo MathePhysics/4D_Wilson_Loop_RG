@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.CreatedTerms
 public import CoreLean.WilsonLoop.Core.AdmissibleParams
 
-@[expose] public section
-
 /-!
 # The size of the created terms
 
@@ -16,6 +14,8 @@ public import CoreLean.WilsonLoop.Core.AdmissibleParams
 * `finerConst_le`: `1 + C(Λ, λ, T)` is at most a multiple of `N_s`.
 * `createdStar`: the number `C_⋆`; `created_const_le`: the bound; `createdStar_half`: the bound `½ϱ_{n+1}`.
 -/
+
+@[expose] public section
 
 open Finset
 

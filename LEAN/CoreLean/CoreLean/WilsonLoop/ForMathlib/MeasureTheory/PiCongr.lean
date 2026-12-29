@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCongr
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
-@[expose] public section
-
 /-!
 # Reindexing and fibrewise measure-preserving equivalences preserve the product measure
 
@@ -30,6 +28,8 @@ changes of variables of lattice gauge theory under the symmetries of the lattice
 A Mathlib candidate, for `Mathlib/MeasureTheory/Constructions/Pi.lean` (the first two) and
 `Mathlib/MeasureTheory/Measure/Haar/InnerProductSpace.lean` (the isometric case).
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.StepArgJoined
 public import CoreLean.WilsonLoop.Core.NormsContinuous
+public import CoreLean.WilsonLoop.Core.EvalPairGauge
 
 @[expose] public section
 
@@ -11,7 +12,8 @@ public import CoreLean.WilsonLoop.Core.NormsContinuous
 Core, `def:evaluation-pairs`, (E1)–(E4). The conditions of a pair hold for its transforms by `G`, with the transformed forms; and they hold, with larger bounds, for the pairs
 which have the same gauge field and the same forms `K`, `ψ`, and whose forms `A'` and `p` are close to those of the pair.
 
-* `ExplicitConditions.gauge`, `LayerGauges.gauge`: the transforms by `G`.
+* The transforms by `G` are `ExplicitConditions.gauge` and `LayerGauges.gauge`
+  (`Core/EvalPairGauge.lean`).
 * `ExplicitConditions.eventually`: the pairs near a pair.
 -/
 
@@ -29,78 +31,6 @@ open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators WalkLocal 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {S : SeqDom} {Ω : ℕ → Set (Tor (ellT S.L S.mT))} {j : ℕ} {X : Set (Tor (ellT S.L S.mT))} {βd CJ CJ' Br : ℝ}
   {d d' ρ₀ ρ₁ ρ₀' ρ₁' : ℕ → ℝ} {Ub U : Config N (SequenceAverages.N0 S)} {J A p : Form1 N (SequenceAverages.N0 S)} {K : Form2 N (SequenceAverages.N0 S)}
   {ψ : Form0 N (SequenceAverages.N0 S)}
-
-section Gauge
-
-variable {u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-
-omit [NeZero N] in
-/-- The normalised norm of a plaquette is invariant under `G`. -/
-private theorem hs_plaq_gauge (hu : ∀ x, u x ∈ G.carrier) (V : Config N (SequenceAverages.N0 S)) (μ ν : Fin 4) (x : Site (SequenceAverages.N0 S)) :
-    hs (((CoreLean.plaq (V.gauge u) μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1) =
-      hs (((CoreLean.plaq V μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1) := by
-  have e : (((CoreLean.plaq (V.gauge u) μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1) =
-      Ad (u x) (((CoreLean.plaq V μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1) := by
-    rw [plaq_gauge]
-    simp only [Ad, Units.val_mul, mul_sub, sub_mul, mul_one, Units.mul_inv]
-  rw [e, GaugeGroup.hs_Ad (hu x)]
-
-omit [NeZero N] in
-/-- The differences along a shortest path are invariant under `G`. -/
-private theorem norm_holder_gauge (hu : ∀ x, u x ∈ G.carrier) (V : Config N (SequenceAverages.N0 S)) (f : Form0 N (SequenceAverages.N0 S))
-    {x x' : Site (SequenceAverages.N0 S)} {γ : List (Bond (SequenceAverages.N0 S))} (hγ : Transports.IsShortest x x' γ) :
-    ‖Ad ((V.gauge u).hol γ) (Ad (u x') (f x')) - Ad (u x) (f x)‖ = ‖Ad (V.hol γ) (f x') - f x‖ := by
-  have he : endpt x γ = x' := by rw [SFBounds.endpt_eq_pend]; exact hγ.2.1
-  have hh := RegularAverages.hol_gauge V u γ x (SFBounds.chain_of_isPath γ x hγ.1)
-  rw [he] at hh
-  rw [hh, Ad_gauge, ← Ad_sub, GaugeGroup.opNorm_Ad (hu x)]
-
-/-- **The explicit conditions hold for the transforms by `G`.** -/
-theorem ExplicitConditions.gauge (hG : G.LieInput) (hc : G.carrier ≤ G.complexified) (h : ExplicitConditions S G βd Ω j X d ρ₀ ρ₁ CJ Ub J U A K ψ p)
-    (hu : ∀ x, u x ∈ G.carrier) :
-    ExplicitConditions S G βd Ω j X d ρ₀ ρ₁ CJ (Ub.gauge u) (AdF1 u J) (U.gauge u) (AdF1 u A) (AdF2 u K) (AdF0 u ψ) (AdF1 u p) where
-  rep μ x hx := by
-    change u x * Ub μ x * (u (x + unit _ μ))⁻¹ = expU ((Complex.I * aC S) • Ad (u x) (A μ x)) * (u x * U μ x * (u (x + unit _ μ))⁻¹)
-    rw [h.rep μ x hx, ← Ad_smul, ← expU_conj]
-    group
-  real_mem μ x := G.carrier.mul_mem (G.carrier.mul_mem (hu _) (h.real_mem μ x)) (G.carrier.inv_mem (hu _))
-  pair_mem μ x := G.complexified.mul_mem (G.complexified.mul_mem (hc (hu _)) (h.pair_mem μ x)) (G.complexified.inv_mem (hc (hu _)))
-  form_mem μ x hx := GaugeGroup.Ad_mem_lieC hG (hc (hu x)) (h.form_mem μ x hx)
-  plaq_real i x hi μ ν hμ hP := (hs_plaq_gauge hu U μ ν x).trans_le (h.plaq_real i x hi μ ν hμ hP)
-  plaq_pair i x hi μ ν hμ hP := (hs_plaq_gauge hu Ub μ ν x).trans_le (h.plaq_pair i x hi μ ν hμ hP)
-  form_sup i x hi μ hx := (congrArg (sp S.L S.k i * ·) (GaugeGroup.opNorm_Ad (hu x) (A μ x))).trans_le (h.form_sup i x hi μ hx)
-  form_grad i x hi μ ν hP := by
-    have e : Transports.gradU (aC S) (U.gauge u) (AdF1 u A) (μ, ν) x = Ad (u x) (Transports.gradU (aC S) U A (μ, ν) x) := congrFun (Dfw_gauge (aC S) U u μ (A ν)) x
-    rw [e, GaugeGroup.opNorm_Ad (hu x)]
-    exact h.form_grad i x hi μ ν hP
-  K_mem μ ν x hμ hP := GaugeGroup.Ad_mem_lieC hG (hc (hu x)) (h.K_mem μ ν x hμ hP)
-  ψ_mem x hx := GaugeGroup.Ad_mem_lieC hG (hc (hu x)) (h.ψ_mem x hx)
-  p_mem μ x hx := GaugeGroup.Ad_mem_lieC hG (hc (hu x)) (h.p_mem μ x hx)
-  K_skew μ ν x hμ hP := by
-    change Ad (u x) (K ν μ x) = -Ad (u x) (K μ ν x)
-    rw [h.K_skew μ ν x hμ hP]
-    unfold Ad
-    rw [mul_neg, neg_mul]
-  second μ x hx := by
-    rw [Ds2_gauge, D0_gauge]
-    change Ad (u x) (J μ x) = Ad (u x) _ + Ad (u x) _ + Ad (u x) _
-    rw [h.second μ x hx]
-    unfold Ad
-    rw [mul_add, mul_add, add_mul, add_mul]
-  K_sup i x hi μ ν hμ hP := (congrArg (sp S.L S.k i ^ 2 * ·) (GaugeGroup.opNorm_Ad (hu x) (K μ ν x))).trans_le (h.K_sup i x hi μ ν hμ hP)
-  K_holder i x hi μ ν x' γ hμ hb hx hd hγ :=
-    (congrArg (fun r => sp S.L S.k i ^ 2 * (((Blocks.d1 x x' : ℝ) / (S.L : ℝ) ^ i) ^ (-βd) * r)) (norm_holder_gauge hu U (K μ ν) hγ)).trans_le (h.K_holder i x hi μ ν x' γ hμ hb hx hd hγ)
-  ψ_sup i x hi hx := (congrArg (sp S.L S.k i ^ 2 * ·) (GaugeGroup.opNorm_Ad (hu x) (ψ x))).trans_le (h.ψ_sup i x hi hx)
-  ψ_holder i x hi x' γ hb hx hd hγ :=
-    (congrArg (fun r => sp S.L S.k i ^ 2 * (((Blocks.d1 x x' : ℝ) / (S.L : ℝ) ^ i) ^ (-βd) * r)) (norm_holder_gauge hu U ψ hγ)).trans_le (h.ψ_holder i x hi x' γ hb hx hd hγ)
-  p_sup i x hi μ hx := (congrArg (sp S.L S.k i ^ 3 * ·) (GaugeGroup.opNorm_Ad (hu x) (p μ x))).trans_le (h.p_sup i x hi μ hx)
-
-omit [NeZero N] in
-/-- **The gauges on the cubes exist for the transforms by `G`.** -/
-theorem LayerGauges.gauge {r : ℕ → ℝ} (h : LayerGauges S G Br Ω j X r U) (hu : ∀ x, u x ∈ G.carrier) : LayerGauges S G Br Ω j X r (U.gauge u) :=
-  ⟨fun i hi B hB => (h.box_class i hi B hB).gauge fun _ _ => hu _, fun B hB hB' => (h.box_top B hB hB').gauge fun _ _ => hu _⟩
-
-end Gauge
 
 /-- **The explicit conditions hold for the pairs near a pair**, with larger bounds: the gauge field and the forms `K`, `ψ` are those of the pair, and the forms `A'` and `p`
 depend continuously on a parameter. -/

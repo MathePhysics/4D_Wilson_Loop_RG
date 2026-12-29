@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExpon
 public import CoreLean.WilsonLoop.GaugeGroup.ExpChartGenerates
 public import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
 
-@[expose] public section
-
 /-!
 # Characters near one — `det π = 1`, `|χ(U) - 1| ≤ (3/5) ‖π(U) - 1‖²`
 
@@ -56,6 +54,8 @@ third claim is `Matrix.norm_trace_sub_card_le` for the special unitary matrix `�
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), `lem:near-one` and its proof, `eq:near-one`,
   `eq:near-one-sum`.
 -/
+
+@[expose] public section
 
 open Matrix
 

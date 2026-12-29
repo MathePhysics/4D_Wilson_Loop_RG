@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.FamilyPlaces
 public import CoreLean.WilsonLoop.Core.LoopWordIrrep
 
-@[expose] public section
-
 /-!
 # The word of a family at the transports: the collapsed loops and the splitting of the loops
 
@@ -86,6 +84,8 @@ along the splitting (`ArcSplitting.prod_map_ofTokens`), and the two words agree
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), Section `sec:dressed-loops`(a)–(c); Section
   `sec:localisation-expansion`, the expansion of the word, `lem:word-expansion`.
 -/
+
+@[expose] public section
 
 open Finset PiTensorProduct
 

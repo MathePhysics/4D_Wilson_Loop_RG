@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Topology.Algebra.Module.Multilinear.Basic
 
-@[expose] public section
-
 /-!
 # Composition of continuous multilinear maps
 
@@ -28,6 +26,8 @@ follows from that of `g` and of the `f i`.  A Mathlib candidate, next to
 `ContinuousMultilinearMap.compContinuousLinearMap` in
 `Mathlib/Topology/Algebra/Module/Multilinear/Basic.lean`.
 -/
+
+@[expose] public section
 
 namespace ContinuousMultilinearMap
 

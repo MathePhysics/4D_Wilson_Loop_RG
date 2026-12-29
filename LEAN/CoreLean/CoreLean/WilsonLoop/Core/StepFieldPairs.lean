@@ -1,9 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepFieldTransport
-public import CoreLean.LAFieldDecay
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.BlockGradAtGaugeField
+public import CoreLean.WilsonLoop.Core.LayerDecay
+public import CoreLean.WilsonLoop.Core.StepFieldBlock
 
 /-!
 # The field with parameters over the gauge field of a pair
@@ -13,13 +12,15 @@ the unit `a_n` of the step on a set whose sites may lie in blocks of different s
 differences and the transports of the gauge field `U`, where `𝐔 = e^{ia₀A'}U`.
 
 * `scaleFactor`: `T(s) = L^{2s} ω^{max{0, s-1}}`, with its bounds.
-* `sc_le_succ_of_dinf_le`: the scales of the blocks near a site.
 * `norm_gradU_le_of_yNorm`: the covariant differences of `U` at a site.
-* `norm_gradU_sub_le_near`: the Hölder bound for near sites, in the unit of the block.
+* `norm_gradU_sub_le_near`: the Hölder bound for near sites, in the unit of the block.  Both are
+  cases of the bounds of `Core/BlockGradAtGaugeField.lean`, which do not ask that `A'` be small.
 * `PairFieldBounds`: the three bounds `eq:step-field-pairs`.
 * `fieldBounds_pairs_of_yNorm`: the three bounds from the bounds of the blocks.
 * `step_field_pairs`: `lem:step-field-pairs`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 
@@ -104,34 +105,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 
-/-- **The scales of the blocks near a site**: a site within the distance `a_j` of a site in a block of
-the scale `j` lies in a block of a scale of at least `j - 1` (`eq:separation`). -/
-theorem sc_le_succ_of_dinf_le (hRM : S.L ≤ S.R * S.L ^ S.mM) {x z : Fine}
-    (h : Blocks.dinf z x ≤ S.L ^ S.toDomSeq.sc x) : S.toDomSeq.sc x ≤ S.toDomSeq.sc z + 1 := by
-  by_contra hlt
-  have h1 := S.toDomSeq.far (x := z) (x' := x) (by omega)
-  have h2 : ((S.L : ℝ)) ^ S.toDomSeq.sc x = S.L * (S.L : ℝ) ^ (S.toDomSeq.sc x - 1) := by
-    rw [← pow_succ']; congr 1; omega
-  have h3 : (S.L : ℝ) * (S.L : ℝ) ^ (S.toDomSeq.sc x - 1) ≤
-      S.toDomSeq.RM * (S.L : ℝ) ^ (S.toDomSeq.sc x - 1) := by
-    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-    rw [toDomSeq_RM]; exact_mod_cast hRM
-  have h4 : (Blocks.dinf z x : ℝ) ≤ (S.L : ℝ) ^ S.toDomSeq.sc x := by exact_mod_cast h
-  have h5 : S.toDomSeq.RM * (S.L : ℝ) ^ (S.toDomSeq.sc x - 1) < Blocks.dinf z x := h1
-  linarith only [h2, h3, h4, h5]
-
-/-- The Hölder seminorm of a block in the unit of the block is at most the norm `‖·‖_{y,β}`. -/
-theorem sq_mul_yMod_le_yNorm (V : Config N (SequenceAverages.N0 S)) (β : ℝ) (H : Forms) (x : Fine) :
-    vectorBlockSpacing S x ^ 2 * yMod V β H (blkPt x) ≤ yNorm V β H (blkPt x) := by
-  have h1 := blk_val_nonneg H (blkPt x)
-  have h2 := blk_grad_nonneg V H (blkPt x)
-  have hv : vectorBlockSpacing S (blkPt x).1 = vectorBlockSpacing S x := by
-    rw [vectorBlockSpacing_eq_sp, vectorBlockSpacing_eq_sp, sc_bcB]
-  have h0 := (vectorBlockSpacing_pos S x).le
-  unfold yNorm
-  rw [hv]
-  linarith only [mul_nonneg h0 h1, mul_nonneg (sq_nonneg (vectorBlockSpacing S x)) h2]
-
 /-- **The covariant differences of `U` at a site** (Core, the proof of `lem:step-field-pairs`, "The
 difference of the two covariant differences"): `a_j² ‖(∇_U H)(x)‖ ≤ 2 h_j`. -/
 theorem norm_gradU_le_of_yNorm {U V : Config N (SequenceAverages.N0 S)} (A' H : Forms) {β h α : ℝ}
@@ -139,44 +112,8 @@ theorem norm_gradU_le_of_yNorm {U V : Config N (SequenceAverages.N0 S)} (A' H : 
     (hV : V μ x = expU (Complex.I • (((a0 S : ℝ) : ℂ) • A' μ x)) * U μ x)
     (hA : vectorBlockSpacing S x * ‖A' μ x‖ ≤ α) (hY : yNorm V β H (blkPt x) ≤ h) :
     vectorBlockSpacing S x ^ 2 * ‖Dfw (PairConcrete.aC S) U μ (H ν) x‖ ≤ 2 * h := by
-  have hη := a0_pos S
-  have hv := vectorBlockSpacing_pos S x
-  have hLpos := S.Lpos
-  have hηv : a0 S ≤ vectorBlockSpacing S x := by
-    unfold vectorBlockSpacing
-    exact le_mul_of_one_le_right hη.le (one_le_pow₀ (by exact_mod_cast hLpos))
-  obtain ⟨h1, h2⟩ := site_le_yNorm V β H x
-  have hH : vectorBlockSpacing S x * ‖H ν x‖ ≤ h :=
-    ((mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i ↦ H i x) ν) hv.le).trans h1).trans hY
-  have hf : vectorBlockSpacing S x ^ 2 * ‖Dfw (PairConcrete.aC S) V μ (H ν) x‖ ≤ h :=
-    ((mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i : Fin 4 × Fin 4 ↦
-      Dfw (PairConcrete.aC S) V i.1 (H i.2) x) (μ, ν)) (by positivity)).trans h2).trans hY
-  set f : Mat := Dfw (PairConcrete.aC S) V μ (H ν) x with hfdef
-  set W : Mat := H ν x + ((a0 S : ℝ) : ℂ) • f with hW
-  have hWn : vectorBlockSpacing S x * ‖W‖ ≤ 2 * h := by
-    have h3 : ‖W‖ ≤ ‖H ν x‖ + a0 S * ‖f‖ := by
-      refine (norm_add_le _ _).trans_eq ?_
-      rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hη]
-    have h4 : vectorBlockSpacing S x * (a0 S * ‖f‖) ≤ vectorBlockSpacing S x ^ 2 * ‖f‖ := by
-      rw [sq, mul_assoc]
-      exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hηv (norm_nonneg _)) hv.le
-    linarith only [mul_le_mul_of_nonneg_left h3 hv.le, h4, hH, hf]
-  have hαη : a0 S * ‖-A' μ x‖ ≤ 1 / 32 := by
-    rw [norm_neg]
-    exact (mul_le_mul_of_nonneg_right hηv (norm_nonneg _)).trans (hA.trans hα)
-  have e : Dfw (PairConcrete.aC S) U μ (H ν) x - f =
-      (((a0 S : ℝ) : ℂ)⁻¹) • (Ad (expU (Complex.I • (((a0 S : ℝ) : ℂ) • (-A' μ x)))) W - W) :=
-    dfw_sub_dfw_moved A' H hη μ ν x hV
-  have h5 := norm_E_le hη (-A' μ x) W hαη
-  rw [← e, norm_neg] at h5
-  have h6 := norm_le_norm_add_norm_sub' (Dfw (PairConcrete.aC S) U μ (H ν) x) f
-  have h7 : vectorBlockSpacing S x ^ 2 * (6 * ‖A' μ x‖ * ‖W‖) ≤ 6 * (1 / 32 * (2 * h)) := by
-    calc _ = 6 * ((vectorBlockSpacing S x * ‖A' μ x‖) * (vectorBlockSpacing S x * ‖W‖)) := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left (mul_le_mul (hA.trans hα) hWn (by positivity)
-          (by norm_num)) (by norm_num)
-  have h8 : 0 ≤ h := (by positivity : (0 : ℝ) ≤ vectorBlockSpacing S x * ‖H ν x‖).trans hH
-  have h9 := mul_le_mul_of_nonneg_left (h6.trans (add_le_add le_rfl h5)) (sq_nonneg (vectorBlockSpacing S x))
-  linarith only [h7, h8, h9, hf]
+  refine (norm_gradU_le_one_add_mul_of_yNorm A' H (hα.trans (by norm_num)) hV hA hY).trans ?_
+  exact mul_le_mul_of_nonneg_right (by linarith only [hα]) ((yNorm_nonneg V β H _).trans hY)
 
 /-- **The Hölder bound for near sites** (Core, the proof of `lem:step-field-pairs`), in the unit `a_j`
 of the block of `x`: for `|x - x'|₁ ≤ ½(a_j - a₀)`,
@@ -197,121 +134,18 @@ theorem norm_gradU_sub_le_near (hL : 11 ≤ S.L) (hRM : S.L ≤ S.R * S.L ^ S.mM
     vectorBlockSpacing S x ^ 2 * ‖Ad (U.hol γ) (Dfw (PairConcrete.aC S) U μ (H ν) x') -
       Dfw (PairConcrete.aC S) U μ (H ν) x‖ ≤
         10 * h * ((Blocks.d1 x x' : ℝ) / (S.L : ℝ) ^ S.toDomSeq.sc x) ^ β := by
-  have hη := a0_pos S
-  have hv := vectorBlockSpacing_pos S x
-  have hLpos := S.Lpos
-  have hL11 : (11 : ℝ) ≤ S.L := by exact_mod_cast hL
-  have hL1 : (1 : ℝ) ≤ S.L := by linarith only [hL11]
-  set j := S.toDomSeq.sc x with hj
-  have hva : vectorBlockSpacing S x = a0 S * (S.L : ℝ) ^ j := rfl
-  have hηv : a0 S ≤ vectorBlockSpacing S x := by
-    rw [hva]; exact le_mul_of_one_le_right hη.le (one_le_pow₀ hL1)
-  have hhalf : 2 * Blocks.half S.L j + 1 = S.L ^ j := Blocks.two_half_add_one S.L_odd j
-  have hγne : γ ≠ [] := by
-    rintro rfl
-    exact hne hγ.2.1
-  have hdpos : 1 ≤ Blocks.d1 x x' := by rw [← hγ.2.2]; exact List.length_pos_iff.2 hγne
-  obtain ⟨h1, h2⟩ := site_le_yNorm V β H x
-  have hH : ∀ ν, vectorBlockSpacing S x * ‖H ν x‖ ≤ h := fun ν ↦
-    ((mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i ↦ H i x) ν) hv.le).trans h1).trans hY
-  have hf : ∀ κ ν, vectorBlockSpacing S x ^ 2 * ‖Dfw (PairConcrete.aC S) V κ (H ν) x‖ ≤ h := fun κ ν ↦
-    ((mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i : Fin 4 × Fin 4 ↦
-      Dfw (PairConcrete.aC S) V i.1 (H i.2) x) (κ, ν)) (by positivity)).trans h2).trans hY
-  have hh : 0 ≤ h := (yNorm_nonneg V β H (blkPt x)).trans hY
-  -- the sites near `x` and their scales
-  set X' : Set Fine := {z | z ∈ X ∧ Blocks.d1 x z ≤ S.L ^ j} with hX'
-  have hscale : ∀ z ∈ X', vectorBlockSpacing S x ≤ S.L * vectorBlockSpacing S z := fun z hz ↦ by
-    have h3 : j ≤ S.toDomSeq.sc z + 1 := sc_le_succ_of_dinf_le hRM (by
-      rw [Blocks.dinf_comm]; exact (Blocks.dinf_le_d1 _ _).trans hz.2)
-    calc vectorBlockSpacing S x = a0 S * (S.L : ℝ) ^ j := rfl
-      _ ≤ a0 S * (S.L : ℝ) ^ (S.toDomSeq.sc z + 1) :=
-          mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL1 h3) hη.le
-      _ = _ := by unfold vectorBlockSpacing; ring
-  have hstep : ∀ (z : Fine) (κ : Fin 4), Blocks.d1 z (z + unit _ κ) ≤ 1 := fun z κ ↦ by
-    have := d1_pend_le (s := z) (γ := [⟨z, κ, true⟩]) ⟨rfl, trivial⟩
-    simpa [pend, Bond.plus] using this
-  have hpts : ∀ b ∈ γ, Blocks.d1 x b.site ≤ Blocks.d1 x x' ∧ Blocks.d1 x b.plus ≤ Blocks.d1 x x' :=
-    fun b hb ↦ by
-      obtain ⟨l₁, l₂, rfl⟩ := List.append_of_mem hb
-      have hP := isPath_append.1 hγ.1
-      have hlen := hγ.2.2
-      simp only [List.length_append, List.length_cons] at hlen
-      have h3 := d1_pend_le hP.1
-      have h4 := d1_pend_le (s := x) (γ := l₁ ++ [b]) (isPath_append.2 ⟨hP.1, hP.2.1, trivial⟩)
-      rw [pend_append] at h4
-      simp only [pend, List.length_append, List.length_singleton] at h4
-      rw [← hP.2.1] at h3
-      omega
-  have hnear : ∀ z, Blocks.d1 x z ≤ Blocks.d1 x x' → ∀ κ, Blocks.d1 x (z + unit _ κ) ≤ S.L ^ j :=
-    fun z hz κ ↦ by
-      have h3 := d1_triangle x z (z + unit _ κ)
-      have h4 := hstep z κ
-      omega
-  have hnear' : ∀ z, Blocks.d1 x z ≤ Blocks.d1 x x' → Blocks.d1 x z ≤ S.L ^ j := fun z hz ↦ by omega
-  have hγX' : ∀ b ∈ γ, b.site ∈ X' ∧ b.plus ∈ X' ∧ b.site + unit _ μ ∈ X' ∧ b.plus + unit _ μ ∈ X' :=
-    fun b hb ↦ by
-      obtain ⟨g1, g2, g3, g4⟩ := hγX b hb
-      obtain ⟨d1, d2⟩ := hpts b hb
-      exact ⟨⟨g1, hnear' _ d1⟩, ⟨g2, hnear' _ d2⟩, ⟨g3, hnear _ d1 μ⟩, ⟨g4, hnear _ d2 μ⟩⟩
-  have hd0 : Blocks.d1 x x = 0 := d1_self x
-  have hxX' : x ∈ X' := ⟨hx, by rw [hd0]; exact Nat.zero_le _⟩
-  have hxeX' : x + unit _ μ ∈ X' := ⟨hxe, hnear x (by rw [hd0]; exact Nat.zero_le _) μ⟩
-  -- the numbers `Lα` and `L²α`
-  have hα₁ : (S.L : ℝ) * α ≤ 1 / 100 := by
-    have h3 : (121 : ℝ) * (S.L * α) ≤ (S.L : ℝ) ^ 2 * (S.L * α) :=
-      mul_le_mul_of_nonneg_right (by linarith only [pow_le_pow_left₀ (by norm_num) hL11 2]) (by positivity)
-    linarith only [h3, hα, show (S.L : ℝ) ^ 2 * (S.L * α) = S.L ^ 3 * α by ring]
-  have hα₂ : (S.L : ℝ) ^ 2 * α ≤ 1 / 50 := by
-    have h3 : (11 : ℝ) * (S.L ^ 2 * α) ≤ (S.L : ℝ) * (S.L ^ 2 * α) :=
+  have hhalf : 2 * Blocks.half S.L (S.toDomSeq.sc x) + 1 = S.L ^ S.toDomSeq.sc x :=
+    Blocks.two_half_add_one S.L_odd _
+  refine (norm_gradU_sub_le_of_two_mul_d1_le (by omega) hRM hU A' H hβ0 hβ1 one_pos le_rfl ?_ hV
+    hA1 hA2 hx hxe hne hγ ?_ hγX hY).trans_eq (by rw [one_pow, div_one])
+  · have hL11 : (11 : ℝ) ≤ S.L := by exact_mod_cast hL
+    have h3 : (11 : ℝ) * (S.L ^ 2 * α) ≤ S.L * (S.L ^ 2 * α) :=
       mul_le_mul_of_nonneg_right hL11 (by positivity)
-    linarith only [h3, hα, show (S.L : ℝ) * (S.L ^ 2 * α) = S.L ^ 3 * α by ring]
-  have hratio : ∀ m : ℕ, a0 S * m / vectorBlockSpacing S x = (m : ℝ) / (S.L : ℝ) ^ j := fun m ↦ by
-    rw [hva]; field_simp
-  have hd' : (γ.length : ℝ) = Blocks.d1 x x' := by exact_mod_cast hγ.2.2
-  have key := norm_gradU_sub_le_of_moved (β := β) (α₁ := S.L * α) (α₂ := S.L ^ 2 * α) (μ := μ) (ν := ν)
-    (x := x) (γ := γ) hU A' H (X := X') (fun μ y h3 h4 ↦ hV μ y h3.1 h4.1) hη hηv hh hβ0 hβ1
-    (by positivity) hα₁ (by positivity) hα₂
-    (fun μ y h3 h4 ↦ by
-      have h5 := hA1 μ y h3.1 h4.1
-      calc _ ≤ (S.L * vectorBlockSpacing S y) * ‖A' μ y‖ :=
-            mul_le_mul_of_nonneg_right (hscale y h3) (norm_nonneg _)
-        _ = S.L * (vectorBlockSpacing S y * ‖A' μ y‖) := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left h5 (by positivity))
-    (fun μ κ y h3 h4 h5 h6 ↦ by
-      have h7 := hA2 μ κ y h3.1 h4.1 h5.1 h6.1
-      calc _ ≤ (S.L * vectorBlockSpacing S y) ^ 2 * ‖Dfw (PairConcrete.aC S) U κ (A' μ) y‖ :=
-            mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hv.le (hscale y h3) 2) (norm_nonneg _)
-        _ = S.L ^ 2 * (vectorBlockSpacing S y ^ 2 * ‖Dfw (PairConcrete.aC S) U κ (A' μ) y‖) := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left h7 (by positivity))
-    hγ.1 hγne (by
-      have h3 : (2 : ℝ) * γ.length ≤ (S.L : ℝ) ^ j := by
-        rw [hγ.2.2]; exact_mod_cast (by omega : 2 * Blocks.d1 x x' ≤ S.L ^ j)
-      rw [hva]
-      linarith only [mul_le_mul_of_nonneg_left h3 hη.le])
-    hxX' hxeX' hγX' hH hf (fun κ ν k hk ↦ by
-      rw [hratio]
-      have hs := (shortest_split hγ k).1
-      have hlen : (γ.take k).length = k := by rw [List.length_take]; exact min_eq_left hk
-      have hkd : k ≤ Blocks.half S.L j := by rw [hγ.2.2] at hk; omega
-      by_cases hz : x = pend x (γ.take k)
-      · have hk0 : k = 0 := by rw [← hlen, hs.2.2, ← hz, hd0]
-        subst hk0
-        simp only [List.take_zero, pend, Config.hol, List.map_nil, List.prod_nil, Ad_one, sub_self,
-          norm_zero, mul_zero]
-        exact mul_nonneg hh (Real.rpow_nonneg (by positivity) _)
-      · have hsc : S.toDomSeq.sc (bc S.toDomSeq x) = j := sc_bc S.toDomSeq x
-        have hdk : Blocks.d1 x (pend x (γ.take k)) = k := by rw [← hs.2.2, hlen]
-        have hp := piece_le V (β := β) H (κ, ν) hs hz (by rw [hsc, hdk]; omega) (by rw [hsc, hdk]; omega)
-        rw [hsc, hdk] at hp
-        have h3 := (sq_mul_yMod_le_yNorm V β H x).trans hY
-        have hr : 0 ≤ ((k : ℝ) / (S.L : ℝ) ^ j) ^ β := Real.rpow_nonneg (by positivity) _
-        calc _ ≤ vectorBlockSpacing S x ^ 2 * (((k : ℝ) / (S.L : ℝ) ^ j) ^ β * yMod V β H (blkPt x)) :=
-              mul_le_mul_of_nonneg_left hp (by positivity)
-          _ = ((k : ℝ) / (S.L : ℝ) ^ j) ^ β * (vectorBlockSpacing S x ^ 2 * yMod V β H (blkPt x)) := by ring
-          _ ≤ ((k : ℝ) / (S.L : ℝ) ^ j) ^ β * h := mul_le_mul_of_nonneg_left h3 hr
-          _ = _ := mul_comm _ _)
-  rw [hratio, hd', hγ.2.1] at key
-  exact key
+    have h4 : 0 ≤ (S.L : ℝ) ^ 2 * α := by positivity
+    linarith only [h3, h4, hα, show (S.L : ℝ) * (S.L ^ 2 * α) = S.L ^ 3 * α by ring]
+  · rw [one_mul]
+    exact_mod_cast (by omega : 2 * Blocks.d1 x x' ≤ S.L ^ S.toDomSeq.sc x)
+
 
 /-- The reverse of a shortest path. -/
 theorem isShortest_reverse {n : ℕ} [NeZero n] {x x' : Site n} {γ : List (Bond n)}
@@ -534,71 +368,6 @@ theorem fieldBounds_pairs_of_yNorm (hL : 11 ≤ S.L) (hRM : S.L ≤ S.R * S.L ^ 
 
 /-! ### The field with parameters -/
 
-/-- The sum over the bonds of a layer whose first ends have the weighted distance of at least `D` from
-a point `y` (Core, `eq:step-field-distance`). -/
-theorem step_field_sum_le_of_le_dist (hRM : S.L ≤ S.R * S.L ^ S.mM) {δ₅ : ℝ} (hδ : 0 < δ₅)
-    (hr : S.toContSeq.r1 (1 / 2) δ₅ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) {ι : Type*} [Fintype ι]
-    (bond : ι → SequenceIndex.LBond S) (hinj : Function.Injective bond) (n : ℕ) (F : Finset ι) (g : ι → ℝ)
-    (hlayer : ∀ i ∈ F, (bond i).scale = n) {Bi : ℝ} (hB0 : 0 ≤ Bi)
-    (hB : ∀ i, (bond i).ac * g i ≤ Bi) (y : Bp S) {D : ℝ}
-    (hD : ∀ i ∈ F, D ≤ dB S (layerInitialCenter (bond i)) y) :
-    ∑ i ∈ F, Real.exp (-(δ₅ * dB S (layerInitialCenter (bond i)) y)) * (bond i).ac * g i ≤
-      4 * S.toContSeq.c1 (1 / 2) δ₅ * Bi * Real.exp (-(δ₅ / 2 * D)) := by
-  classical
-  have hterm : ∀ i ∈ F, Real.exp (-(δ₅ * dB S (layerInitialCenter (bond i)) y)) * (bond i).ac * g i ≤
-      Real.exp (-(δ₅ / 2 * D)) * Bi * Real.exp (-(δ₅ / 2 * dB S y (layerInitialCenter (bond i)))) := by
-    intro i hi
-    have hcomm : dB S y (layerInitialCenter (bond i)) = dB S (layerInitialCenter (bond i)) y :=
-      S.dF_comm _ _
-    rw [hcomm]
-    set d := dB S (layerInitialCenter (bond i)) y
-    have e : Real.exp (-(δ₅ * d)) = Real.exp (-(δ₅ / 2 * d)) * Real.exp (-(δ₅ / 2 * d)) := by
-      rw [← Real.exp_add]; ring_nf
-    have hω : Real.exp (-(δ₅ / 2 * d)) ≤ Real.exp (-(δ₅ / 2 * D)) :=
-      Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_left (hD i hi) (by positivity)))
-    rw [e]
-    calc Real.exp (-(δ₅ / 2 * d)) * Real.exp (-(δ₅ / 2 * d)) * (bond i).ac * g i
-        = Real.exp (-(δ₅ / 2 * d)) * (Real.exp (-(δ₅ / 2 * d)) * ((bond i).ac * g i)) := by ring
-      _ ≤ Real.exp (-(δ₅ / 2 * d)) * (Real.exp (-(δ₅ / 2 * D)) * Bi) :=
-          mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_left (hB i) (Real.exp_pos _).le).trans
-            (mul_le_mul_of_nonneg_right hω hB0)) (Real.exp_pos _).le
-      _ = _ := by ring
-  have hfib : ∀ y' : Bp S, ((F.filter fun i ↦ layerInitialCenter (bond i) = y').card : ℝ) ≤ 4 := by
-    intro y'
-    have hsub : (F.filter fun i ↦ layerInitialCenter (bond i) = y').map ⟨bond, hinj⟩ ⊆
-        Finset.univ.filter fun c : SequenceIndex.LBond S ↦ layerInitialCenter c = y' ∧ c.scale = n := by
-      intro c hc
-      obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hc
-      have hi' := Finset.mem_filter.mp hi
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi'.2, hlayer i hi'.1⟩
-    have := (Finset.card_le_card hsub).trans (fiber_scale_card_le hRM y' n)
-    rw [Finset.card_map] at this
-    exact_mod_cast this
-  have hsum := RetainedUnit.block_summation S (δ := δ₅ / 2) (by positivity)
-    (by rw [show 2 * (δ₅ / 2) = δ₅ by ring]; exact hr) y
-  rw [show 2 * (δ₅ / 2) = δ₅ by ring] at hsum
-  have hω0 : 0 ≤ Real.exp (-(δ₅ / 2 * D)) * Bi := mul_nonneg (Real.exp_pos _).le hB0
-  calc _ ≤ ∑ i ∈ F, Real.exp (-(δ₅ / 2 * D)) * Bi *
-          Real.exp (-(δ₅ / 2 * dB S y (layerInitialCenter (bond i)))) := Finset.sum_le_sum hterm
-    _ = Real.exp (-(δ₅ / 2 * D)) * Bi * ∑ y' : Bp S,
-          ∑ i ∈ F.filter (fun i ↦ layerInitialCenter (bond i) = y'),
-            Real.exp (-(δ₅ / 2 * dB S y (layerInitialCenter (bond i)))) := by
-        rw [← Finset.mul_sum, Finset.sum_fiberwise]
-    _ = Real.exp (-(δ₅ / 2 * D)) * Bi * ∑ y' : Bp S,
-          ((F.filter fun i ↦ layerInitialCenter (bond i) = y').card : ℝ) *
-            Real.exp (-(δ₅ / 2 * dB S y y')) := by
-        congr 1
-        refine Finset.sum_congr rfl fun y' _ ↦ ?_
-        rw [Finset.sum_congr rfl (fun i hi ↦ by rw [(Finset.mem_filter.mp hi).2]), Finset.sum_const,
-          nsmul_eq_mul]
-    _ ≤ Real.exp (-(δ₅ / 2 * D)) * Bi * ∑ y' : Bp S, 4 * Real.exp (-(δ₅ / 2 * dB S y y')) :=
-        mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun y' _ ↦
-          mul_le_mul_of_nonneg_right (hfib y') (Real.exp_pos _).le) hω0
-    _ ≤ Real.exp (-(δ₅ / 2 * D)) * Bi * (4 * S.toContSeq.c1 (1 / 2) δ₅) := by
-        rw [← Finset.mul_sum]
-        exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsum (by norm_num)) hω0
-    _ = _ := by ring
-
 variable [NeZero N] {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} {RW : ℕ}
 
@@ -610,14 +379,19 @@ local notation "Q4" => Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAvera
   Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)
 
 open scoped Classical in
-/-- **`lem:step-field-pairs`** (Core): in the setting of `lem:step-field`, for a set `X` of sites in the
-blocks of points of scales of at most `i ≤ n`, on whose bonds `𝐔 = e^{ia₀A'}U` with a gauge field `U`
-and `a_j ‖A'‖, a_j² ‖∇_U A'‖ ≤ α`, `6L³α ≤ 1`, in the unit of the block of each site, the field
-`𝓗° = 𝓗_n(s; 𝔟) - 𝓗_n(s; 0)` satisfies the bounds `eq:step-field-pairs` in the unit `a_n` with the
-factor `(L³ω_M)^{max{0, n-i-1}}`, and with the further factor `e^{-δ₅D₀/2}`, `δ₅ = θ/2`, if the weighted
-distances `d(y)` of the points of these blocks from the bonds of `𝔟` are at least
-`D₀ + RM max{0, n-j-1}`, where `ω_M = e^{-½δ₅RM}` and `RM` is the separation `27M` of the step on the walk sequence.  For `i = n`, `n` the last order of the sequence, the first factor is one and
-the condition on the scales holds at every site. -/
+/-- **`lem:step-field-pairs`** (Core): in the setting of `lem:step-field`, for a set `X` of sites in
+the blocks of points of scales of at most `i ≤ n`, on whose bonds `𝐔 = e^{ia₀A'}U` with a gauge
+field `U` and `a_j ‖A'‖, a_j² ‖∇_U A'‖ ≤ α`, `6L³α ≤ 1`, in the unit of the block of each site, the
+field `𝓗° = 𝓗_n(s; 𝔟) - 𝓗_n(s; 0)` satisfies the bounds `eq:step-field-pairs` in the unit `a_n`
+with the factor `(L³ω)^{max{0, n-i-1}}`, and with the further factor `e^{-δ₅D₀/2}`, `δ₅ = θ/2`, if
+the weighted distances `d(y)` of the points of these blocks from the bonds of `𝔟` are at least
+`D₀ + ρ max{0, n-j-1}`.  Here `ω = e^{-½ δ₅ ρ}` for a rate `ρ` of at most the separation product
+`R L^{m_M}` of the sequence with `L³ω ≤ 1`.  With `ρ = 27M`, `M` the block size of the step
+(`27M ≤ R_w M_w = RM` on the walk sequence of the step, for `R ≥ 27`), this is the source's
+statement, `ω = ω_M = e^{-(27/2)δ₅M}`, margin `27 M`; with
+`ρ = R L^{m_M}`, the product `R M` of the step on its walk sequence, the bounds are the strongest
+that `yNorm_paramField_sub_le` gives.  For `i = n`, `n` the last order of the sequence, the first
+factor is one and the condition on the scales holds at every site. -/
 theorem step_field_pairs {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc : Set Torus}
     {κp β B δ θ ccube cE γ : ℝ} {RX : ℕ} {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad S N → (SequenceIndex.LBond S → Mat) →L[ℂ] F1} {ω0 : I0 → RWalk hD RW}
@@ -626,8 +400,9 @@ theorem step_field_pairs {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc : 
     (hPF : PFConclusions hG m n Yc κp β B δ θ ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅)
     (hC : 0 ≤ C₁₉) (hL : 11 ≤ S.L) (hθ : 0 < θ)
     (hr : S.toContSeq.r1 (1 / 2) (θ / 2) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
-    (hc1 : 0 ≤ S.toContSeq.c1 (1 / 2) (θ / 2)) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
-    (hLω : (S.L : ℝ) ^ 3 * Real.exp (-(1 / 2 * (θ / 2) * (S.R * S.L ^ S.mM : ℕ))) ≤ 1)
+    (hc1 : 0 ≤ S.toContSeq.c1 (1 / 2) (θ / 2)) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) {ρ : ℝ}
+    (hρ : ρ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+    (hLω : (S.L : ℝ) ^ 3 * Real.exp (-(1 / 2 * (θ / 2) * ρ)) ≤ 1)
     (σ : Finset Torus) (hσ : (σ : Set Torus) ⊆ paramCubes (S := S) m n Yc)
     (U₀ : Config N (SequenceAverages.N0 S)) (t : σ → ℂ) (v : Q4) (hv : LieCQuad G v)
     (hanti : ∀ μ ν x, v.2.1 μ ν x = -v.2.1 ν μ x)
@@ -648,14 +423,13 @@ theorem step_field_pairs {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc : 
     (hA2 : ∀ μ κ y, y ∈ X → y + unit _ κ ∈ X → y + unit _ μ ∈ X → y + unit _ κ + unit _ μ ∈ X →
       vectorBlockSpacing S y ^ 2 * ‖Dfw (PairConcrete.aC S) U κ (A' μ) y‖ ≤ α) :
     let η₀ := 20 * C₁₉ * S.toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κp) * Bb
-    let ω := Real.exp (-(1 / 2 * (θ / 2) * (S.R * S.L ^ S.mM : ℕ)))
+    let ω := Real.exp (-(1 / 2 * (θ / 2) * ρ))
     let H : Forms := (paramField hG m n Yc σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t)
         (Quad.move U₀ v) 𝔟).val -
       (paramField hG m n Yc σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t) (Quad.move U₀ v) 0).val
     PairFieldBounds U β (η₀ * (S.L ^ 3 * ω) ^ (n - i - 1)) X n H ∧
       ∀ D₀ : ℝ, 0 ≤ D₀ → (∀ x ∈ X, ∀ c, 𝔟 c ≠ 0 →
-        D₀ + (S.R * S.L ^ S.mM : ℕ) * ((n - S.toDomSeq.sc x - 1 : ℕ) : ℝ) ≤
-          dB S (layerInitialCenter c.val) (blkPt x)) →
+        D₀ + ρ * ((n - S.toDomSeq.sc x - 1 : ℕ) : ℝ) ≤ dB S (layerInitialCenter c.val) (blkPt x)) →
         PairFieldBounds U β (η₀ * Real.exp (-(1 / 2 * (θ / 2) * D₀)) *
           (S.L ^ 3 * ω) ^ (n - i - 1)) X n H := by
   intro η₀ ω H
@@ -667,30 +441,17 @@ theorem step_field_pairs {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc : 
   refine ⟨fieldBounds_pairs_of_yNorm hL hRM hU A' H hin hβ0 hβ1 hη₀ hω0 hLω hα0 hα hsc hUA hA1 hA2
     fun x _ ↦ ?_, fun D₀ _ hdist ↦ fieldBounds_pairs_of_yNorm hL hRM hU A' H hin hβ0 hβ1
       (mul_nonneg hη₀ (Real.exp_pos _).le) hω0 hLω hα0 hα hsc hUA hA1 hA2 fun x hx ↦ ?_⟩
-  · have h1 := (step_field_i hG hPF hC (by omega) hθ hr σ hσ U₀ t v hv hanti hadm ht 𝔟 h𝔟l h𝔟s
-      hlayer hBb0 hBb).2.2.2 (blkPt x)
+  · have h1 := yNorm_paramField_sub_le hG hPF hC (by omega) hθ hr σ hσ U₀ t v hv hanti hadm ht 𝔟
+      h𝔟l h𝔟s hlayer hBb0 hBb (blkPt x)
     rw [sc_bcB] at h1
-    exact h1
+    refine h1.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (Real.exp_pos _).le
+      (Real.exp_le_exp.2 ?_) _) (by positivity))
+    have := mul_le_mul_of_nonneg_left hρ (by positivity : 0 ≤ 1 / 2 * (θ / 2))
+    linarith only [this]
   · obtain ⟨-, -, -, -, hdecay, -, -⟩ := hPF σ hσ U₀ t v hv hanti hadm ht
-    have h0l : ∀ c, (0 : retainedTripleSetRows (S := S) (ZSigma hD m n Yc σ) → Mat) c ∈ G.lieC :=
-      fun _ ↦ (G.lieCSubmodule hG).zero_mem
-    have hnn : ∀ f : retainedTripleSetRows (S := S) (ZSigma hD m n Yc σ) → Mat,
-        0 ≤ retainedTripleSetLayerNorm (ZSigma hD m n Yc σ) (fun _ ↦ 1) f := fun f ↦
-      Real.sSup_nonneg fun x ⟨c, hc⟩ ↦ by
-        rw [hc]
-        exact mul_nonneg (by
-          unfold retainedAverageLayerWeight
-          exact mul_nonneg zero_le_one (Real.rpow_nonneg c.val.ac_pos.le _)) (norm_nonneg _)
-    have hnb0 : Real.exp (112 * κp) * retainedTripleSetLayerNorm (ZSigma hD m n Yc σ) (fun _ ↦ 1)
-        (0 : retainedTripleSetRows (S := S) (ZSigma hD m n Yc σ) → Mat) ≤ c₁₂ := by
-      have hz : retainedTripleSetLayerNorm (ZSigma hD m n Yc σ) (fun _ ↦ 1)
-          (0 : retainedTripleSetRows (S := S) (ZSigma hD m n Yc σ) → Mat) = 0 := by
-        refine le_antisymm ?_ (hnn 0)
-        unfold retainedTripleSetLayerNorm
-        exact Real.sSup_nonpos fun x ⟨c, hc⟩ ↦ by rw [hc]; simp
-      rw [hz, mul_zero]
-      exact (mul_nonneg (Real.exp_pos _).le (hnn 𝔟)).trans h𝔟s
-    have hd := hdecay 𝔟 0 h𝔟l h0l h𝔟s hnb0 (blkPt x)
+    have hd := hdecay 𝔟 0 h𝔟l (fun _ ↦ (G.lieCSubmodule hG).zero_mem) h𝔟s (by
+      simpa using (mul_nonneg (Real.exp_pos _).le
+        (retainedTripleSetLayerNorm_nonneg _ _ (fun _ ↦ zero_le_one) 𝔟)).trans h𝔟s) (blkPt x)
     have hsum := step_field_sum_le_of_le_dist hRM (δ₅ := θ / 2) (by positivity) hr
       (fun c : retainedTripleSetRows (S := S) (ZSigma hD m n Yc σ) ↦ c.val) Subtype.val_injective n
       (Finset.univ.filter fun c ↦ 𝔟 c ≠
@@ -699,8 +460,7 @@ theorem step_field_pairs {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc : 
       (fun c hc ↦ (hlayer c (Finset.mem_filter.1 hc).2).1) hBb0
       (fun c ↦ by rw [Pi.zero_apply, sub_zero]; exact hBb c) (blkPt x)
       (fun c hc ↦ hdist x hx c (Finset.mem_filter.1 hc).2)
-    have hexp : Real.exp (-(θ / 2 / 2 * (D₀ + (S.R * S.L ^ S.mM : ℕ) *
-        ((n - S.toDomSeq.sc x - 1 : ℕ) : ℝ)))) =
+    have hexp : Real.exp (-(θ / 2 / 2 * (D₀ + ρ * ((n - S.toDomSeq.sc x - 1 : ℕ) : ℝ)))) =
         Real.exp (-(1 / 2 * (θ / 2) * D₀)) * ω ^ (n - S.toDomSeq.sc x - 1) := by
       rw [← Real.exp_nat_mul, ← Real.exp_add]; congr 1; ring
     rw [hexp] at hsum

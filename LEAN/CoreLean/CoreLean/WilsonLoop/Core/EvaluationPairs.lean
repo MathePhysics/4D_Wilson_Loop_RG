@@ -1,9 +1,9 @@
 module
 
+public import CoreLean.DT4a
+public import CoreLean.WilsonLoop.Core.BoundaryMoveFn
 public import CoreLean.WilsonLoop.Core.ExplicitStep
 public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
-
-@[expose] public section
 
 /-!
 # The pairs of the constructions and the pairs of the step
@@ -24,6 +24,8 @@ public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 free field and the twisted pairs over them, belong to later sections of the Core. They enter as the class `𝓡`, which is not specified
 here: the sets of the Core are those for the class of the pairs of these four kinds. Section 12 uses the closure under (iii) only.
 -/
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator Topology

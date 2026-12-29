@@ -3,8 +3,6 @@ module
 public import Mathlib.Data.List.GetD
 public import CoreLean.WilsonLoop.Proof.Segments
 
-@[expose] public section
-
 /-!
 # The number of corners of a loop
 
@@ -26,6 +24,8 @@ these segments make up one turn of the loop.
 * `CoreLean.WilsonLoop.Loop.length_corners`, `CoreLean.WilsonLoop.Loop.length_corners_mul_le`:
   the same for the list `Loop.corners`, over which the normalisation sums.
 -/
+
+@[expose] public section
 
 noncomputable section
 

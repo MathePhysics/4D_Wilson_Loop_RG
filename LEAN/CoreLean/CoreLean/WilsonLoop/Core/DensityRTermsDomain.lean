@@ -48,7 +48,7 @@ theorem dom_eq_toTorus (i : FinerIdx (S := D.toSeqDom) hn) : i.dom = C.toScales.
 theorem mem_rSites {i : FinerIdx (S := D.toSeqDom) hn} {x : Site C.size} :
     x ∈ rSites D hn i ↔ (x.cast D.size_eq_N0 : Site (SequenceAverages.N0 D.toSeqDom)) ∈ RetainedSmallField.fineSet D.toSeqDom i.dom := by
   change _ ↔ D.toSeqDom.ef (x.cast D.size_eq_N0) ∈ i.dom
-  rw [dom_eq_toTorus, ef_cast D x]
+  rw [dom_eq_toTorus, DomainSeq.ef_cast_eq_emb D x]
   exact Scales.emb_mem_toTorus.symm
 
 variable {i : FinerIdx (S := D.toSeqDom) hn}
@@ -74,10 +74,10 @@ theorem exists_dinf_le_of_dist {A : Finset (Site C.size)} {j : ℕ} {p z : Tor (
     rw [pow_zero, one_mul]
     rfl
   have h1 : dist p (D.toSeqDom.ef (x.cast D.size_eq_N0)) ≤ SequenceAverages.a0 D.toSeqDom / 2 := by
-    rw [ef_cast D x]
+    rw [DomainSeq.ef_cast_eq_emb D x]
     exact (Metric.mem_closedBall.1 hpx).trans_eq (congrArg (· / 2) hsp)
   have h2 : dist z (D.toSeqDom.ef (w.cast D.size_eq_N0)) ≤ SequenceAverages.a0 D.toSeqDom / 2 := by
-    rw [ef_cast D w]
+    rw [DomainSeq.ef_cast_eq_emb D w]
     exact (Metric.mem_closedBall.1 hzw).trans_eq (congrArg (· / 2) hsp)
   have h3 : dist (D.toSeqDom.ef (x.cast D.size_eq_N0)) (D.toSeqDom.ef (w.cast D.size_eq_N0)) ≤
       20 * ((D.toSeqDom.L : ℝ) ^ D.toSeqDom.mM * sp D.toSeqDom.L D.toSeqDom.k j) + SequenceAverages.a0 D.toSeqDom := by
@@ -124,7 +124,7 @@ variable {X : Finset (C.pi (n + 1) hk).Idx} {i : FinerIdx (S := S.seqDom) (Nat.l
 /-- The sites of an old `𝐑`-term which is contained in `X` lie in the cubes of `X`. -/
 theorem rSites_subset_unionSites (hi : i ∈ S.rIn hj X) : CoreTerm.rSites (t.label.step σ S.hLR).toDomainSeq (Nat.le_of_succ_le hj) i ⊆ (C.pi (n + 1) hk).unionSites X := fun x hx => by
   have h1 := i.dom_subset_coarse (hj := hj) (X' := X) ((coarseSet_eq_activityCentre hj i.hat).trans_subset (Finset.mem_filter.1 hi).2) (CoreTerm.mem_rSites.1 hx)
-  rw [ef_cast, gset_eq_toTorus (t.label.step σ S.hLR).toDomainSeq hk] at h1
+  rw [DomainSeq.ef_cast_eq_emb, gset_eq_toTorus (t.label.step σ S.hLR).toDomainSeq hk] at h1
   exact Scales.emb_mem_toTorus.1 h1
 
 /-- **The sites of an old `𝐑`-term which is contained in `X` lie in `X^♮ ∩ W`.** -/

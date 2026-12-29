@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.BoundaryMembership
 public import CoreLean.WilsonLoop.Core.BoundaryIdentity
 public import CoreLean.WilsonLoop.Core.RealForms
 
-@[expose] public section
-
 /-!
 # The invariance and the holomorphy of the potentials of the boundary terms
 
@@ -15,6 +13,8 @@ public import CoreLean.WilsonLoop.Core.RealForms
 * `BoundarySetting.boundaryPot_transform`, `BoundarySetting.analyticAt_boundaryPot`: the same for the potentials of boundary terms.
 * `boundaryTriple_gauge`, `boundaryMoveFn_gauge`: the arguments and the value of a term at the transformed data.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 
@@ -221,7 +221,8 @@ theorem boundaryPot_transform (h : BoundarySetting O U₁ v₁ g A V A' α T τ 
   have hbi := h.fieldBounds_inner hi hX hp
   have hR := rangedField_mem_lieC O (Quad.move U₁ v₁) g A (τ i).idx.hat (Y \ (τ i).idx.hat) p
   obtain ⟨hw0, hw1⟩ := h.weight_mem i
-  set ε := ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (τ i).lay - 1) * (if near i then nearFactor S n F d₀ else 1) with hε
+  set ε := ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (τ i).lay - 1) *
+    (if near i then nearFactor S n F d₀ else 1) with hε
   have hη : 0 < η * ε := mul_pos h.η_pos hw0
   have hlt : η * ε < ts := (mul_le_of_le_one_right h.η_pos.le hw1).trans_lt h.η_lt
   have hE := h.nearFactor_mem.1

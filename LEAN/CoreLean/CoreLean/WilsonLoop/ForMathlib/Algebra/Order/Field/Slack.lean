@@ -3,8 +3,6 @@ module
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.Linarith
 
-@[expose] public section
-
 /-!
 # The slack of a strict linear inequality
 
@@ -15,6 +13,8 @@ it holds with constants larger than the given ones.
 
 A Mathlib candidate, for `Mathlib/Algebra/Order/Field/Basic.lean`.
 -/
+
+@[expose] public section
 
 variable {α : Type*} [Field α] [LinearOrder α] [IsStrictOrderedRing α]
 

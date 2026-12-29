@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceCompression
 
-@[expose] public section
-
 /-!
 # The norm of the trace of the compression of an endomorphism
 
@@ -22,6 +20,8 @@ bounds so the traces on `𝔤^c` of the diagonal entries of an operator on the d
 * `LinearMap.norm_traceCompression_le`: for `f` mapping `V` into `V` with `‖f x‖ ≤ K ‖x‖` on `V`,
   `‖traceCompression h f‖ ≤ dim V * K`.
 -/
+
+@[expose] public section
 
 open Module
 

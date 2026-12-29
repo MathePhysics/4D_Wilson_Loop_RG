@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.FibreMinimiser
 public import CoreLean.WilsonLoop.Core.LevelSums
 public import CoreLean.WilsonLoop.Core.MomentumScales
 
-@[expose] public section
-
 /-!
 # The minimal form read on a level
 
@@ -54,6 +52,8 @@ minimality, read in momentum space on the fibres: it needs only the minimisation
 * Supplement `S-lem:level-lift`(v), `S-sec:k-step-total`.
 * Core `prop:momentum-space`(iv), `eq:minimal-form`.
 -/
+
+@[expose] public section
 
 open Finset Matrix CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 

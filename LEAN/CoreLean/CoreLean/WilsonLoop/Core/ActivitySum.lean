@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.ActivityAnalytic
 public import CoreLean.WilsonLoop.Core.ActivitySumBounds
 public import CoreLean.WilsonLoop.Core.ParameterCoefficientHolomorphy
 
-@[expose] public section
-
 /-!
 # The bound of the activities — `lem:activity-sum`
 
@@ -101,6 +99,8 @@ of products of weights, the weight `W`) are in `Core/ActivitySumBounds.lean`.
   `lem:parameter-expansion`, `lem:cube-count`, `eq:domain-sum`, `def:fluctuation-activities`(v);
   the consumers `prop:mean-integral`(i),(v).
 -/
+
+@[expose] public section
 
 open Finset
 

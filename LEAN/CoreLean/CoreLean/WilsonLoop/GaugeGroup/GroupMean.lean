@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 public import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 
-@[expose] public section
-
 /-!
 # The mean of elements of the gauge group — `lem:group-mean`, the clause on `G`
 
@@ -56,6 +54,8 @@ and also on the Core's whole domain `‖Y_i‖ ≤ 2ϱ_m` of the mean.
 
 * Core, `def:group-mean`(i), `lem:group-mean`, `lem:logarithm`(i)–(iii), `lem:product`.
 -/
+
+@[expose] public section
 
 open Matrix NormedSpace
 

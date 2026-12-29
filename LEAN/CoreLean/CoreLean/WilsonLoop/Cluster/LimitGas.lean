@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Cluster.ClusterGas
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Comparison
 
-@[expose] public section
-
 /-!
 # Limits of cluster gases — weights along a sequence of tori
 
@@ -46,6 +44,8 @@ consecutive weights are close in the rooted sums, `Σ_{Γ ∋ b} |Φ_m(Γ) - Φ_
   `prop:torus-consistency`, `eq:torus-limit`, `lem:coefficients`, `lem:locality`,
   `lem:root-bound`.
 -/
+
+@[expose] public section
 
 open Filter Topology
 

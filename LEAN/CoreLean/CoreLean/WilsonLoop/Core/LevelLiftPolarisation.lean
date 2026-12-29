@@ -275,8 +275,8 @@ theorem exists_piExtend_linearFineLift_eq_minimiserField [ConnectedSpace G.carri
               bondGradient ℂ ω := by
   filter_upwards [exists_levelAverage_comp_fderiv_fineLift_eq,
     curvaturePairing_fderiv_fineLift_eq_zero] with P hQ hcrit n m B
-  obtain ⟨Λ, hΛ⟩ := hQ n m (P.admitsStep_chainScales n m)
-  exact (P.chainScales n m).exists_piExtend_piScalarPart_eq_minimiserField _ hΛ (hcrit n m (P.admitsStep_chainScales n m)) B
+  obtain ⟨Λ, hΛ⟩ := hQ n m
+  exact (P.chainScales n m).exists_piExtend_piScalarPart_eq_minimiserField _ hΛ (hcrit n m) B
 
 /-- **The derivative of the fine lift is `a₀` times any minimiser, up to a gradient**: in the
 regime, on every torus of the chain, for every complex field `B` of
@@ -438,7 +438,7 @@ theorem comp_chainMinimiser_eventuallyEq [ConnectedSpace G.carrier] :
     with P hgauge hlift n m j α F hF
   have ht : Tendsto (P.levelLift n m j) (𝓝 0) (𝓝 0) := by
     simpa only [P.levelLift_zero m j] using (hlift n m j).continuousAt.tendsto
-  filter_upwards [hgauge n m (P.admitsStep_chainScales n m) j, ht.eventually hF] with B ⟨u, hu, hB⟩ hF'
+  filter_upwards [hgauge n m j, ht.eventually hF] with B ⟨u, hu, hB⟩ hF'
   rw [Function.comp_apply, hB, hF' u hu]
 
 /-- **`B ↦ F(U_{n+1}(e^{iB}))` is of class `C²` at `0`** if `𝔣_{j+1}(B') = F(U_{j+1}(e^{iB'}))`

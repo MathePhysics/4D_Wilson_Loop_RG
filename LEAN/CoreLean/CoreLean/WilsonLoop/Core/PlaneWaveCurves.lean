@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Line
 
-@[expose] public section
-
 /-!
 # The symbol at a plane wave as second derivatives along real curves
 
@@ -31,6 +29,8 @@ second derivatives along the curves `t ↦ t B` of real plane waves, to which th
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-sec:k-step-total`.
 -/
+
+@[expose] public section
 
 open Finset Matrix Filter Module
 open scoped Topology

@@ -29,8 +29,10 @@ supported minimiser, with the uniform constants of its moved chart. The
 cutoff `aV0` may be taken below any `aMax > 0`. The moved chart itself is
 returned on a radius `r' > r`, and for real `B` with `‖B‖ ≤ r` the moved
 data are regular with the uniform constant `ε'` and their critical fields are
-the orbit of one minimiser, which is regular with the constant `B₃ * ε'`. -/
-theorem retained_minimiser_comparison_moved_orbit (R : SeqDom) (hG : G.LieInput)
+the orbit of one minimiser, which is regular with the constant `B₃ * ε'`.
+The moved data are also given with the values of the moved form in the Lie algebra and of
+the principal admissible transformation in the group. -/
+theorem retained_minimiser_comparison_and_two_moves (R : SeqDom) (hG : G.LieInput)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ)) (mMin : ℕ)
     {C_d : ℝ} (hC_d : 1 ≤ C_d) {aMax : ℝ} (haMax : 0 < aMax) :
     ∃ (m₁ R₁ R₂ : ℕ) (aV0 εMax ε' B₃ r δ B₆ ϱ Ctm : ℝ),
@@ -61,7 +63,10 @@ theorem retained_minimiser_comparison_moved_orbit (R : SeqDom) (hG : G.LieInput)
       ∀ B : LBond T → Mat, ‖B‖ ≤ r → (∀ c, B c ∈ G.lie) →
         SupportedRegularData T W (retainedBackgroundMovedData V₀ B) ε' ∧
           RetainedSupportedMinimalOrbitAt hG T W (retainedBackgroundMovedData V₀ B) aV0
-            (B₃ * ε') := by
+            (B₃ * ε') ∧
+        (∀ i x, retainedSupportMovedForm hG W Ω hΩ U₀ V₀ D F₀ B i x ∈ G.lie) ∧
+        ∀ x, principalAdmissibleTransformation T .mean U₀
+          (AverageHolo.moveC U₀ (aC T • retainedSupportMovedForm hG W Ω hΩ U₀ V₀ D F₀ B)) x ∈ G.carrier := by
   let L := R.L
   have hL : 3 ≤ L := R.three_le_L
   have hLp : 0 < (L : ℝ) := by exact_mod_cast R.Lpos
@@ -216,54 +221,10 @@ theorem retained_minimiser_comparison_moved_orbit (R : SeqDom) (hG : G.LieInput)
       (heSmall.trans ((min_le_right _ _).trans (min_le_left _ _)))
       hReg hCrit hNest hSub hOrbitBase hChart
   exact ⟨Ω,Z,Q,hΩ,D,F₀,hRegion,hCdBall,hCompare,hMoves,⟨_,hrLt,hMoved⟩,
-    fun B hB => hMovedOrbit B (hB.trans_lt hrLt)⟩
-
-/-- The comparison proposition and the two-move lemma on the same
-supported minimiser, with the uniform constants of its moved chart. The last
-clause is the orbit of the minimal configurations for the moved data, which
-gives the uniqueness of the moved minimiser in an axial gauge, and the values
-of the form in the Lie algebra and of the transformation in the group. -/
-theorem retained_minimiser_comparison_and_two_moves (R : SeqDom) (hG : G.LieInput)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ)) (mMin : ℕ)
-    {C_d : ℝ} (hC_d : 1 ≤ C_d) :
-    ∃ (m₁ R₁ R₂ : ℕ) (aV0 εMax B₃ r δ B₆ ϱ Ctm : ℝ),
-      mMin ≤ m₁ ∧ 2 ≤ m₁ ∧ 21 * R.L ≤ R₁ ∧ R.L * (20 + 5 * R₁) + 6 ≤ R₂ ∧
-      0 < aV0 ∧ 0 < εMax ∧ 1 ≤ B₃ ∧ 0 < r ∧ 0 < δ ∧ 0 ≤ B₆ ∧ 0 < Ctm ∧
-    ∀ (S T : SeqDom), T.L = R.L → (hL : S.L = T.L) → (hk : S.k = T.k) → (hT : S.mT = T.mT) →
-      T.mM = m₁ → R₂ ≤ T.R → 10 * T.L ^ T.mM < T.L ^ T.mT → ϱ ≤ RM[T] →
-    ∀ (W₁ : Set (Fine[S])) (W₀ : Set (Torus[T])), RetainedSupportWideCollar T m₁ R₂ W₀ →
-      SupportCollar S W₁ → 2 * S.L ≤ S.R * S.L ^ S.mM →
-      (∃ C : Set (Torus[T]), C ⊆ Lat (ellT T.L T.mT) (sM T 0) ∧ W₀ = ⋃ x ∈ C, cell (sM T 0) x) →
-    ∀ U : SupportedConfig S W₁ N, SupportedRegularField S hG W₁ U aV0 → SupportedCriticalField S hG W₁ U →
-    let e := retained_comparison_lattice_size S T hL hk hT
-    let W := T.ef ⁻¹' W₀
-    let W₁' : Set (Fine[T]) := e ▸ W₁
-    let U' : Cfg[T] := e ▸ supportedConfigValue S W₁ U
-    let V₀ := layerData T U'
-    (∀ j (x : Fine[S]), T.ef (e ▸ x) ∈ T.Ω j → S.ef x ∈ S.Ω j) →
-    (∀ x : Fine[T], x ∈ W → (e.symm ▸ x : Fine[S]) ∈ W₁) →
-    ∀ ε : ℝ, 0 ≤ ε → ε ≤ εMax → SupportedRegularData T W V₀ ε →
-    ∃ (Ω : Set (Torus[T])) (Z : Set (Fine[T])) (U₀ : Cfg[T]) (hΩ : T.IsWide Ω)
-      (D : Forms[T] → retainedLayerBonds T Ω → Mat)
-      (F₀ : lieForms (n := SequenceAverages.N0 T) hG → Forms[T]),
-      RetainedBaseNeighbourhood T m₁ R₁ Ω Z ∧
-      C_d * ε ≤ r ∧
-      RetainedSupportComparisonAt T hG W₀ W₁' m₁ R₁ Ω hΩ U' U₀ V₀ D F₀ aV0 (B₃ * ε) r δ B₆ ∧
-      RetainedSupportTwoMovesAt hG W Ω hΩ U₀ V₀ D F₀ r δ (B₆ + 48 * Real.exp (4 * δ)) Ctm ∧
-      ∀ B : LBond T → Mat, ‖B‖ ≤ r → (∀ c, B c ∈ G.lie) →
-        (∃ α : ℝ, RetainedSupportedMinimalOrbitAt hG T W (retainedBackgroundMovedData V₀ B) aV0 α) ∧
-        (∀ i x, retainedSupportMovedForm hG W Ω hΩ U₀ V₀ D F₀ B i x ∈ G.lie) ∧
-        ∀ x, principalAdmissibleTransformation T .mean U₀
-          (AverageHolo.moveC U₀ (aC T • retainedSupportMovedForm hG W Ω hΩ U₀ V₀ D F₀ B)) x ∈ G.carrier := by
-  obtain ⟨m₁, R₁, R₂, aV0, εMax, ε', B₃, r, δ, B₆, ϱ, Ctm, h1, h2, h3, h4, h5, -, h6, -, h7, h8, h9, h10, h11, H⟩ :=
-    retained_minimiser_comparison_moved_orbit R hG hGc hconn mMin hC_d one_pos
-  refine ⟨m₁, R₁, R₂, aV0, εMax, B₃, r, δ, B₆, ϱ, Ctm, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, ?_⟩
-  intro S T hTL hL hk hT a1 a2 a3 a4 W₁ W₀ b1 b2 b3 b4 U c1 c2 e W W₁' U' V₀ n1 n2 ε e1 e2 e3
-  obtain ⟨Ω, Z, U₀, hΩ, D, F₀, g1, g2, g3, g4, ⟨r', hr', g5⟩, g6⟩ :=
-    H S T hTL hL hk hT a1 a2 a3 a4 W₁ W₀ b1 b2 b3 b4 U c1 c2 n1 n2 ε e1 e2 e3
-  refine ⟨Ω, Z, U₀, hΩ, D, F₀, g1, g2, g3, g4, fun B hB hLie => ?_⟩
-  have hReal := (g5.2.2 B (hB.trans_lt hr') fun c => G.lie_subset_lieC (hLie c)).2.2.2.2.2.2.2.2.1 hLie
-  exact ⟨⟨_, (g6 B hB hLie).2⟩, hReal.1, hReal.2.1⟩
+    fun B hB hLie => by
+      have hReal := (hMoved.2.2 B (hB.trans_lt hrLt) fun c => G.lie_subset_lieC (hLie c)).2.2.2.2.2.2.2.2.1 hLie
+      exact ⟨(hMovedOrbit B (hB.trans_lt hrLt) hLie).1, (hMovedOrbit B (hB.trans_lt hrLt) hLie).2, hReal.1,
+        hReal.2.1⟩⟩
 
 end
 

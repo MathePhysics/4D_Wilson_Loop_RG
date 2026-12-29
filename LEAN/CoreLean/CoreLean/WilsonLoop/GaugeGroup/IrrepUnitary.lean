@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
 public import CoreLean.WilsonLoop.GaugeGroup.IrrepRepresentation
 
-@[expose] public section
-
 /-!
 # An irreducible unitary representation on the Euclidean space
 
@@ -63,6 +61,8 @@ stated.
 
 * [WL] `def:loop-ensemble`(iii) (the irreducible unitary representations), `app:conventions`.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

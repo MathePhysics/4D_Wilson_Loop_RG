@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.EffectiveTerms
 
-@[expose] public section
-
 /-!
 # Vanishing families of terms: the classes of terms are satisfiable
 
@@ -43,6 +41,8 @@ neither hosts the background of a step (`TermAction.BackgroundIn`).
   under the gauge transformations with values in `G`, `G ⊂ G^c`, and the support of the label
   contains the domain.
 -/
+
+@[expose] public section
 
 open Finset
 

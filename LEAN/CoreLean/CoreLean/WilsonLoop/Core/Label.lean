@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.Filling
 public import CoreLean.WilsonLoop.Core.GridCounts
 public import CoreLean.WilsonLoop.Core.Sequence
+public import CoreLean.WilsonLoop.Core.TouchGraph
 
 /-!
 # Labels
@@ -566,7 +567,7 @@ variable (ℓ) in
 /-- **There are no components at the order of the label exactly when there are no large fields
 there.** -/
 theorem largeComponents_eq_empty_iff : ℓ.largeComponents = ∅ ↔ ℓ.Z n = ∅ := by
-  rw [largeComponents, Cubes.touchComponents, image_eq_empty, largeCubes,
+  rw [largeComponents, Cubes.touchComponents_eq_empty_iff, largeCubes,
     (ℓ.isUnion_Z le_rfl).inner_eq_empty_iff]
 
 /-- Without large fields at the order `n` there are no components. -/

@@ -3,8 +3,6 @@ module
 public import CoreLean.LatticePaths
 public import CoreLean.WilsonLoop.Lattice.GField
 
-@[expose] public section
-
 /-!
 # The axial gauge in a box — boxes, axial paths, the axial gauge transformation, strips
 
@@ -53,6 +51,8 @@ of the boundary of a strip of at most `3D` plaquettes ([WL] `lem:flat-holonomy`,
 * Upstream's `CoreLean.treeGauge` (`CubeGauge.lean`, Core `lem:cube-gauge`) is the analogous
   construction for the order `3, 2, 1, 0` with the Hilbert–Schmidt norm.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

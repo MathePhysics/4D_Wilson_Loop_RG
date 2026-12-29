@@ -5,8 +5,6 @@ public import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 public import Mathlib.RepresentationTheory.Invariants
 public import CoreLean.WilsonLoop.ForMathlib.RingTheory.Idempotents
 
-@[expose] public section
-
 /-!
 # The character idempotents of the group algebra of a finite abelian group
 
@@ -58,6 +56,8 @@ the averaging idempotent `GroupAlgebra.average` (the case `χ = 0`), but not the
 other characters.  Completeness needs enough characters: it is stated over `ℂ`, where Mathlib has
 Pontryagin duality.  Mathlib candidates for `Mathlib/Analysis/Fourier/FiniteAbelian/`.
 -/
+
+@[expose] public section
 
 open Finset MonoidAlgebra
 

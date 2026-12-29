@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.PairPotentials
 public import CoreLean.WilsonLoop.Core.ConstituentPotTransform
 public import CoreLean.WilsonLoop.Core.ConstituentPotHolo
 
-@[expose] public section
-
 /-!
 # The invariance and the holomorphy of the potentials at pairs
 
@@ -17,6 +15,8 @@ public import CoreLean.WilsonLoop.Core.ConstituentPotHolo
 * `analyticAt_layerPot`: the potentials are holomorphic in a parameter of the quadruple, of the data, and of the terms.
 * `PairPotSetting.pairPot_gauge`: the invariance for terms which are invariant along the family of the moved pairs.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 open Finset MeasureTheory
@@ -171,13 +171,15 @@ theorem layerPot_transform (h : LayerSetting O U₁ v₁ g A V A' α T Φ lay κ
       obtain ⟨⟨i, hi⟩, k⟩ := x
       have hb := h.fieldBounds hi hX hp
       have hR := rangedField_mem_lieC O (Quad.move U₁ v₁) g A i.hat (Y \ i.hat) p
-      have hη : 0 < η * ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - lay i - 1) := mul_pos h.η_pos (h.factor_mem _).1
+      have hη : 0 < η * ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1) :=
+        mul_pos h.η_pos (h.factor_mem _).1
       have hlt := h.lt_ts (n - lay i - 1)
       refine cauchyConstituent_transform (StepCubes.stepZeta S n k) (AdF1 u) (AdF1_scaleForm u) fun t ht => ?_
       have ht1 : ‖((t : ℝ) : ℂ)‖ ≤ 1 := by rw [Complex.norm_real, Real.norm_of_nonneg ht.1]; exact ht.2
       have hc0 := h.cζ_nonneg
-      have hr : 0 < (ts - η * ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - lay i - 1)) /
-          ((1 + 3 * cζ) * (η * ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - lay i - 1))) := div_pos (sub_pos.2 hlt) (by positivity)
+      have hr : 0 < (ts - η * ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1)) /
+          ((1 + 3 * cζ) * (η * ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1))) :=
+        div_pos (sub_pos.2 hlt) (by positivity)
       filter_upwards [Metric.ball_mem_nhds (0 : ℂ) hr] with τ hτ
       obtain ⟨h', h1, h2⟩ := FieldFam.fieldBounds_scaleForm (ts := ts) hj.le h.V_mem h.β_le hη hc0 hb (h.zeta k i.dom) ht1
         (mem_ball_zero_iff.1 hτ)

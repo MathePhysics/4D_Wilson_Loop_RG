@@ -4,8 +4,6 @@ public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import Mathlib.Tactic.LinearCombination
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 
-@[expose] public section
-
 /-!
 # The Schur complement of a quadratic form along a linear map — completing the square
 
@@ -58,6 +56,8 @@ The Gaussian integral over the variable of `E'` is
 
 A Mathlib candidate.
 -/
+
+@[expose] public section
 
 open QuadraticMap
 

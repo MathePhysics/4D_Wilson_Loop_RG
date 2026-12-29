@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
-@[expose] public section
-
 /-!
 # The operator norm is at most the Hilbert–Schmidt norm
 
@@ -28,6 +26,8 @@ entry by the Frobenius norm (`Matrix.norm_apply_le_frobenius_norm`), but not the
 operator norm by the Hilbert–Schmidt norm.  The proof is Cauchy–Schwarz on the expansion
 `f x = Σ_i ⟪b i, x⟫ f (b i)` and Parseval (`OrthonormalBasis.sum_sq_norm_inner_right`).
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

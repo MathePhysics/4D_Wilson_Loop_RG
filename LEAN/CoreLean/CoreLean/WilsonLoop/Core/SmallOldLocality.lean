@@ -121,23 +121,19 @@ theorem FreeCollar.cover_subset_shrink (h : ℓ.FreeCollar K w) (hw : 1 ≤ w)
     cover (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) X ⊆ shrink w K := by
   have hdvd := C.pi_side_dvd_r ℓ.ord_le
   have hXZ := subset_of_mem_touchComponents hX
-  have key : ∀ c ∈ ℓ.largeCubes n ℓ.ord_le, parent (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) c ∈ K →
+  have key : ∀ c ∈ X, parent (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) c ∈ K →
       parent (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) c ∈ shrink w K := fun c hc hcK ↦
-    by_contra fun hc' ↦ h c hc (mem_sdiff.2 ⟨subset_enlargeIter w K hcK, hc'⟩)
+    by_contra fun hc' ↦ h c (hXZ hc) (mem_sdiff.2 ⟨subset_enlargeIter w K hcK, hc'⟩)
   intro Q hQ
   obtain ⟨d, hd, rfl⟩ := mem_cover.1 hQ
   clear hQ
-  have hlink := (mem_touchComponent.1 ((touchComponent_eq_of_mem_touchComponents hX
-    (mem_unionSites.1 hx)).symm ▸ hd)).2
-  clear hd
-  induction hlink with
-  | refl =>
-    refine key _ (hXZ (mem_unionSites.1 hx)) ?_
+  refine (isTouchConn_of_mem_touchComponents hX).induction_on
+    (p := fun c ↦ parent (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) c ∈ shrink w K)
+    (mem_unionSites.1 hx) hd ?_ fun a ha b hb hab ih ↦ ?_
+  · refine key _ (mem_unionSites.1 hx) ?_
     rw [parent_cubeOf hdvd]
     exact mem_unionSites.1 hxK
-  | @tail a b _ hab ih =>
-    exact key b hab.2.2 (mem_shrink.1 (shrink_anti_left hw K ih) _
-      (Touch.parent hdvd hab.1))
+  · exact key b hb (mem_shrink.1 (shrink_anti_left hw K ih) _ (Touch.parent hdvd hab))
 
 /-- **Two labels which agree in `K` have the same small and old components in `K`**, if their
 regions of large fields have no cube in a collar of `3c + 3` layers (Core, the proof of

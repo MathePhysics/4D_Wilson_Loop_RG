@@ -3,8 +3,6 @@ module
 public import CoreLean.ClusterGrid
 public import CoreLean.WilsonLoop.Core.LinearSize
 
-@[expose] public section
-
 /-!
 # The sum over the domains through a cube — `eq:domain-sum`
 
@@ -40,6 +38,8 @@ upstream's `PolymerGrid.kappa2 - 2⁹` (`kappaC_eq`).
 * Core, `def:localisation`, `lem:cube-count`, `eq:domain-sum`, the proof of `lem:activity-term`
   (step D: the sum over the domains through a cube is at most `c_dom`).
 -/
+
+@[expose] public section
 
 open Finset
 

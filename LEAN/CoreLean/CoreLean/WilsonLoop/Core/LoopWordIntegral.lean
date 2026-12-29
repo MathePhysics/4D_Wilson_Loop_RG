@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LoopWordContinuity
 public import CoreLean.WilsonLoop.Lattice.Glue
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
-@[expose] public section
-
 /-!
 # Bounds and integrals of the words of the loops
 
@@ -55,6 +53,8 @@ integral is [WL] `lem:word-norm`).  The insertions need only be measurable, as s
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), `lem:word-norm`, `eq:pre-grouping` and Section
   `sec:large-field-step`.
 -/
+
+@[expose] public section
 
 open Finset PiTensorProduct MeasureTheory
 

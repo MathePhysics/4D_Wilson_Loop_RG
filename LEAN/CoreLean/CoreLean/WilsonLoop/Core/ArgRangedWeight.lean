@@ -111,7 +111,8 @@ include h
 
 /-- **The setting of the coupling weight at an argument** (`prop:weighted-potentials`): at the sites of `Y'` where the weight does not vanish, the plaquettes lie in the zone
 of the bounds. -/
-theorem weightSetting (hle : G.carrier ≤ G.complexified) (hLω : (S.L : ℝ) ^ 4 * layerOmega S mw F ≤ 1 / 2)
+theorem weightSetting (hle : G.carrier ≤ G.complexified) (hLω :
+    (S.L : ℝ) ^ 4 * layerOmega S F ≤ 1 / 2)
     (ht₀ : 0 ≤ t₀) (hn' : 0 ≤ n') (hs : Real.sqrt N * (t₀ + 10 * n') ≤ 1 / 512) {w : Site (SequenceAverages.N0 S) → ℝ} {βw cζ : ℝ} (hβw : 0 ≤ βw)
     (hw : ∀ i ∈ cubeTerms hj.le, i.hat ⊆ Y' → ∀ x ∈ weightSites S n mw hmw' hC i, w x ≠ 0 → x ∈ RetainedSmallField.fineSet S Ys ∧
       ∀ μ ν, μ ≠ ν → PlaqIn (RetainedSmallField.fineSet S Ys) μ ν x ∧ PlaqIn (RetainedSmallField.fineSet S Yt) μ ν x)
@@ -150,7 +151,8 @@ theorem weightSetting (hle : G.carrier ≤ G.complexified) (hLω : (S.L : ℝ) ^
 
 /-- **The potential of the coupling weight with the domain `Y'`** (`prop:weighted-potentials`): at the sites of `Y'` where the weight does not vanish, the plaquettes lie in
 the zone of the bounds, and their corners are sites of `D`. -/
-theorem weight (hle : G.carrier ≤ G.complexified) (hκ : 0 < κp) (hmM : 3 ≤ mw) (hR : IsRowsMap O g t') (hLω : (S.L : ℝ) ^ 4 * layerOmega S mw F ≤ 1 / 2)
+theorem weight (hle : G.carrier ≤ G.complexified) (hκ : 0 < κp) (hmM : 3 ≤ mw)
+    (hR : IsRowsMap O g t') (hLω : (S.L : ℝ) ^ 4 * layerOmega S F ≤ 1 / 2)
     (ht₀ : 0 ≤ t₀) (hn' : 0 ≤ n') (hs : Real.sqrt N * (t₀ + 10 * n') ≤ 1 / 512) {w : Site (SequenceAverages.N0 S) → ℝ} {βw cζ : ℝ} (hβw : 0 ≤ βw)
     (hw : ∀ i ∈ cubeTerms hj.le, i.hat ⊆ Y' → ∀ x ∈ weightSites S n mw hmw' hC i, w x ≠ 0 → x ∈ RetainedSmallField.fineSet S Ys ∧
       (∀ μ ν, μ ≠ ν → PlaqIn (RetainedSmallField.fineSet S Ys) μ ν x ∧ PlaqIn (RetainedSmallField.fineSet S Yt) μ ν x) ∧ x ∈ D ∧ (∀ μ, x + unit _ μ ∈ D) ∧ ∀ μ ν, x + unit _ μ + unit _ ν ∈ D)

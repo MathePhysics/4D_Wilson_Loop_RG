@@ -16,11 +16,6 @@ the range of `Q^*`.
 
 * `LinearMap.apply_eq_zero_of_adjoint_comp_self_apply_mem_orthogonal`: `Qx = 0` and
   `T^*T x ∈ (ker Q)ᗮ` give `Tx = 0`.
-
-## Implementation notes
-
-A Mathlib candidate, for `Mathlib/Analysis/InnerProductSpace/Adjoint.lean`, next to
-`ContinuousLinearMap.ker_adjoint_comp_self`.
 -/
 
 @[expose] public section

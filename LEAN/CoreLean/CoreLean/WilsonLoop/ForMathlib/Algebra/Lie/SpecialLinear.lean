@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.Classical
 public import Mathlib.Algebra.Lie.Semisimple.Defs
 
-@[expose] public section
-
 /-!
 # The Lie ideals of `𝔤𝔩(n)`, and the simplicity of `𝔰𝔩(n)`
 
@@ -47,6 +45,8 @@ The hypothesis `2 ≠ 0 ∨ n ≥ 3` cannot be dropped: for `n = 2` and `2 = 0` 
 The Lie algebra structure of `Matrix n n K` is the commutator one, `LieRing.ofAssociativeRing`,
 a local instance here as in `Mathlib.Algebra.Lie.Classical`.
 -/
+
+@[expose] public section
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 

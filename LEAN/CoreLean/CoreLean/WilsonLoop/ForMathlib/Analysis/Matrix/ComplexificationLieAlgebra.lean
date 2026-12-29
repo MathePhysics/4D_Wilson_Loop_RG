@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearG
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Complex.CauchyIntegral
 
-@[expose] public section
-
 /-!
 # The Lie algebra of the complexification of a compact group of unitary matrices
 
@@ -51,6 +49,8 @@ elements of `H_ℂ` near `1` are the exponentials of the small elements of `𝔨
 
 * C. Chevalley, *Theory of Lie Groups I*, Chapter VI.
 -/
+
+@[expose] public section
 
 open Matrix NormedSpace
 

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LayerPotentials
 public import CoreLean.WilsonLoop.Core.WeightedPotentials
 public import CoreLean.WilsonLoop.Core.BoundaryIdentity
 
-@[expose] public section
-
 /-!
 # The parts of the exponent of the inner integral with the bound of Cauchy
 
@@ -19,6 +17,8 @@ domains `Y`, which are bounded by a multiple of `e^{-(4/5)κd_n(Y)}` and are con
 * `isExponentPart_finer` (`prop:r-potentials`), `isExponentPart_layer` (`cor:layer-r-potentials`), `isExponentPart_weighted`
   (`prop:weighted-potentials`), `isExponentPart_boundary` (`prop:boundary-potentials`).
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 open Finset
@@ -108,7 +108,8 @@ theorem isExponentPart_layer {Φ : FinerIdx hj.le → Form1 N (SequenceAverages.
     (h : ∀ A ∈ 𝒜, ∀ Y, LayerSetting O U' v g A V A' α T Φ lay κ Bb η ts cζ ϱ Y)
     (hrow : ∀ A ∈ 𝒜, ContinuousAt (rowsQ S n mw hmw' hC hG O.σ.cset O.σ.bset rM g (Quad.move U' v)) A)
     (h3L : 3 * S.L ≤ S.L ^ mw) (hR8 : 8 ≤ S.R) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
-    {ε : Fin (n + 1) → ℝ} (hε0 : ∀ j, 0 ≤ ε j) (hε : ∀ i ∈ T, ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - lay i - 1) ≤ ε i.1)
+    {ε : Fin (n + 1) → ℝ} (hε0 : ∀ j, 0 ≤ ε j)
+    (hε : ∀ i ∈ T, ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - lay i - 1) ≤ ε i.1)
     (hκ : 5 * (kappaC + 6) ≤ κ) (hκp : 2 ^ 10 * κ ≤ κp) (hη : 2 * η ≤ ts)
     {ℋ : Form1 N (nn (hS S) S.mT S.k n) → Form1 N (SequenceAverages.N0 S)}
     (hone : ∀ A ∈ 𝒜, ∀ i ∈ T, rangedField O (Quad.move U' v) g A i.hat (univ \ i.hat) (fun _ => 1) = ℋ A) :
@@ -168,7 +169,7 @@ theorem isExponentPart_boundary {ι : Type*} {T : Finset ι} {τ : ι → Bounda
     (h₀ : ∀ i ∈ T, (τ i).Φ 0 = b₀ i) :
     IsExponentPart 𝒜 κ (2 ^ 27 * (1 + 3 * cζ) * (η / ts) *
         (nearFactor S n F d₀ * ∑ i : Fin (n + 1), (S.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-          ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀))
+          ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀))
       (fun A => ∑ i ∈ T, (b₁ A i - b₀ i)) fun Y A => boundaryPot O (Quad.move U' v) g A T τ Y := by
   have hkc : 0 ≤ kappaC := kappaC_pos.le
   have hκ1 : 1 ≤ κp := by linarith only [hκ, hκp, hkc]

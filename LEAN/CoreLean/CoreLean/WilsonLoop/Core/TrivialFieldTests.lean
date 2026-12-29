@@ -1,7 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CubeTestNearOne
-public import CoreLean.WilsonLoop.Core.ComponentField
 public import CoreLean.WilsonLoop.Core.CubeTestContinuity
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
 
@@ -55,11 +53,25 @@ variable {N : ℕ} {G : GaugeGroup N}
 
 /-! ### The data of a cube at the trivial field -/
 
+/-- The straight extension of the trivial field is trivial (Core, `def:cube-minimiser`(i)). -/
+@[simp]
+theorem straightExt_one (S : Scales) (j : ℕ) (hj : j ≤ S.k) :
+    straightExt S j hj (1 : GField G (S.cellNum j)) = 1 := by
+  funext μ x
+  exact ite_self _
+
 /-- The average `M` of the trivial field is trivial (Core, `def:average`). -/
 @[simp]
 theorem stepAverage_one [CompactSpace G.carrier] {r : ℝ} (S : Scales) (hr : G.IsLogRadius r)
     (j : ℕ) (hj : j + 1 ≤ S.k) : stepAverage S hr j hj (1 : GField G (S.cellNum j)) = 1 := by
   rw [stepAverage, GField.cast_one, blockAverage_one]
+
+/-- **The data of a cube at the trivial field are trivial** (Core, `def:cube-minimiser`(i)). -/
+@[simp]
+theorem cubeData_one [CompactSpace G.carrier] {r : ℝ} (C : CubeSystem) (hr : G.IsLogRadius r)
+    (j : ℕ) (hj : j ≤ C.k) : cubeData C hr j hj (1 : GField G (C.cellNum j)) = 1 := by
+  funext i
+  simp [cubeData]
 
 /-- **The plaquette value of the trivial field is zero** (Core, `eq:plaquette-test`). -/
 @[simp]

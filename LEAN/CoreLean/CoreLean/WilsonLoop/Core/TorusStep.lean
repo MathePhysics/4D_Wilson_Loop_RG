@@ -4,8 +4,6 @@ public import Mathlib.Data.ZMod.ValMinAbs
 public import CoreLean.WilsonLoop.Core.MomentumDist
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
-@[expose] public section
-
 /-!
 # Riemann sums over the momenta of a torus
 
@@ -40,6 +38,11 @@ momenta, omitting the momenta of a closed countable set `S` which contains the s
   labels of momentum `p` persist.
 * `CoreLean.WilsonLoop.momentumDist_torusMomentum_pos_iff`: the momentum of a label `q` is
   `≢ 0` modulo `2π` iff `q ≠ 0`.
+* `CoreLean.WilsonLoop.tendsto_toLp_two_pi_mul_div_of_tendsto`,
+  `CoreLean.WilsonLoop.tendsto_toLp_two_pi_mul_div`: momenta `2πw_K/K` of the tori, with `w_K`
+  at bounded distance from `Kx/2π`, tend to `x`.
+* `CoreLean.WilsonLoop.torusMomentum_add_zsmul_sub_mem_cubicLattice`: `p_{q' + kq} ≡ p_{q'} + kp_q`
+  modulo `2πℤ^ι`.
 * `CoreLean.WilsonLoop.tendsto_torusStep_of_continuousAt`: at a point `x` of the open cube at
   which `φ` is continuous, the step functions of `φ` tend to `φ(x)`;
   `CoreLean.WilsonLoop.torusStep_eventually_eq_zero`: off the closed cube they vanish eventually.
@@ -56,6 +59,8 @@ momenta, omitting the momenta of a closed countable set `S` which contains the s
   `prop:one-loop-window`, which use it with three singular points and with further omitted
   momenta.
 -/
+
+@[expose] public section
 
 open Set Metric MeasureTheory Filter Topology EuclideanSpace Function
 open scoped Real
@@ -90,6 +95,12 @@ theorem torusMomentum_apply (q : ι → ZMod N) (i : ι) :
     torusMomentum q i = 2 * π * (q i).valMinAbs / N :=
   rfl
 
+/-- The label `0` has the momentum `0`. -/
+@[simp]
+theorem torusMomentum_zero : torusMomentum (0 : ι → ZMod N) = 0 := by
+  ext
+  simp
+
 /-- The momenta of the torus of side `N` are points of the lattice `(2π/N) ℤ^ι`. -/
 theorem torusMomentum_mem_torusMomenta (q : ι → ZMod N) : torusMomentum q ∈ torusMomenta ι N :=
   mem_cubicLattice.2 fun i ↦ ⟨(q i).valMinAbs, by rw [torusMomentum_apply]; ring⟩
@@ -117,8 +128,7 @@ theorem torusMomentum_injective [NeZero N] : Injective (torusMomentum (ι := ι)
 zone `d(p) = |p|` (`momentumDist_of_mem_cube`), and the momentum determines the label. -/
 theorem momentumDist_torusMomentum_pos_iff [Fintype ι] [NeZero N] {q : ι → ZMod N} :
     0 < momentumDist (torusMomentum q) ↔ q ≠ 0 := by
-  have h0 : torusMomentum (0 : ι → ZMod N) = 0 := by ext; simp
-  rw [momentumDist_of_mem_cube (torusMomentum_mem_cube q), norm_pos_iff, ← h0,
+  rw [momentumDist_of_mem_cube (torusMomentum_mem_cube q), norm_pos_iff, ← torusMomentum_zero,
     torusMomentum_injective.ne_iff]
 
 /-- **The momenta of the labels are the points of `(2π/N) ℤ^ι` in `(-π, π]^ι`.** -/
@@ -203,6 +213,71 @@ theorem mem_cube_of_sub_torusMomentum_mem_cubeIco [NeZero N] {x : EuclideanSpace
     calc |x i| = |(x i - torusMomentum q i) + torusMomentum q i| := by rw [sub_add_cancel]
       _ ≤ |x i - torusMomentum q i| + |torusMomentum q i| := abs_add_le _ _
       _ ≤ 2 * π := by linarith
+
+/-- **The momentum of a label is that of any integer representative modulo `2πℤ^ι`**: if
+`v ∈ ℤ^ι` represents `q`, then `2πv/N - p_q ∈ 2πℤ^ι`. -/
+theorem toLp_sub_torusMomentum_mem_cubicLattice [NeZero N] {q : ι → ZMod N} {v : ι → ℤ}
+    (hv : ∀ i, (v i : ZMod N) = q i) :
+    WithLp.toLp 2 (fun i ↦ 2 * π * v i / N) - torusMomentum q ∈ cubicLattice ι π := by
+  refine mem_cubicLattice.2 fun i ↦ ?_
+  obtain ⟨m, hm⟩ : (N : ℤ) ∣ v i - (q i).valMinAbs := by
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_sub, hv, ZMod.coe_valMinAbs, sub_self]
+  have hN : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne N)
+  have h : (v i : ℝ) - (q i).valMinAbs = N * m := by exact_mod_cast hm
+  refine ⟨m, ?_⟩
+  simp only [PiLp.sub_apply, torusMomentum_apply]
+  rw [div_sub_div_same, ← mul_sub, h]
+  field_simp
+
+/-- **The momentum of `q' + kq` is `p_{q'} + k p_q` modulo `2πℤ^ι`**: the momenta of the labels
+are additive modulo the lattice. -/
+theorem torusMomentum_add_zsmul_sub_mem_cubicLattice [NeZero N] (q' q : ι → ZMod N) (k : ℤ) :
+    torusMomentum (q' + k • q) - (torusMomentum q' + k • torusMomentum q) ∈
+      cubicLattice ι π := by
+  have h := toLp_sub_torusMomentum_mem_cubicLattice (q := q' + k • q)
+    (v := fun i ↦ (q' i).valMinAbs + k * (q i).valMinAbs) fun i ↦ by simp
+  rw [← neg_mem_iff, neg_sub]
+  convert h using 2
+  ext i
+  simp only [PiLp.add_apply, PiLp.smul_apply, torusMomentum_apply, Int.cast_add, Int.cast_mul,
+    zsmul_eq_mul]
+  ring
+
+/-- **The momentum of a sum of labels is the sum of the momenta modulo `2πℤ^ι`**:
+`p_{q + q'} - (p_q + p_{q'}) ∈ 2πℤ^ι`. -/
+theorem torusMomentum_add_sub_mem_cubicLattice [NeZero N] (q q' : ι → ZMod N) :
+    torusMomentum (q + q') - (torusMomentum q + torusMomentum q') ∈ cubicLattice ι π := by
+  simpa using torusMomentum_add_zsmul_sub_mem_cubicLattice q q' 1
+
+/-- **Momenta of growing tori near a given momentum**: if the sides `K_a` of the tori tend to
+infinity along a filter and the integer vectors `w_a` stay at bounded distance from `K_a x / 2π`,
+the momenta `2π w_a / K_a` of the tori tend to `x`. -/
+theorem tendsto_toLp_two_pi_mul_div_of_tendsto {α : Type*} {l : Filter α} {K : α → ℕ}
+    (hK : Tendsto K l atTop) {x : EuclideanSpace ℝ ι} {C : ℝ} {w : α → ι → ℤ}
+    (hw : ∀ a i, |(w a i : ℝ) - K a * x i / (2 * π)| ≤ C) :
+    Tendsto (fun a ↦ WithLp.toLp 2 fun i ↦ 2 * π * w a i / K a) l (𝓝 x) := by
+  rw [← WithLp.toLp_ofLp 2 x]
+  refine ((PiLp.continuous_toLp 2 _).tendsto _).comp (tendsto_pi_nhds.2 fun i ↦ ?_)
+  have hK' : Tendsto (fun a ↦ 2 * π * C / (K a : ℝ)) l (𝓝 0) :=
+    (tendsto_const_div_atTop_nhds_zero_nat (2 * π * C)).comp hK
+  refine tendsto_iff_norm_sub_tendsto_zero.2
+    (squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_ hK')
+  filter_upwards [hK.eventually_gt_atTop 0] with a ha
+  have hK0 : (0 : ℝ) < K a := Nat.cast_pos.2 ha
+  rw [Real.norm_eq_abs, show 2 * π * w a i / K a - x.ofLp i =
+    2 * π / K a * ((w a i : ℝ) - K a * x i / (2 * π)) by field_simp, abs_mul,
+    abs_of_pos (by positivity)]
+  calc 2 * π / K a * |(w a i : ℝ) - K a * x i / (2 * π)| ≤ 2 * π / K a * C :=
+        mul_le_mul_of_nonneg_left (hw a i) (by positivity)
+    _ = 2 * π * C / K a := by ring
+
+/-- **Momenta of the tori near a given momentum**: if the integer vectors `w_K` stay at bounded
+distance from `K x / 2π`, the momenta `2π w_K / K` of the tori tend to `x` as `K → ∞`
+(`tendsto_toLp_two_pi_mul_div_of_tendsto`). -/
+theorem tendsto_toLp_two_pi_mul_div {x : EuclideanSpace ℝ ι} {C : ℝ} {w : ℕ+ → ι → ℤ}
+    (hw : ∀ K i, |(w K i : ℝ) - K * x i / (2 * π)| ≤ C) :
+    Tendsto (fun K : ℕ+ ↦ WithLp.toLp 2 fun i ↦ 2 * π * w K i / K) atTop (𝓝 x) :=
+  tendsto_toLp_two_pi_mul_div_of_tendsto tendsto_PNat_val_atTop_atTop hw
 
 end TorusMomentum
 

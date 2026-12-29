@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.Density
 
-@[expose] public section
-
 /-!
 # The exponent of a term of a density at a configuration
 
@@ -42,6 +40,8 @@ background: at the background `U_n(A)` of the field `eq:step-field`, and at the 
 * Core, `lem:step-term` and its proof ("The Gaussian weight"), `def:inner-integral`,
   `def:density`, `def:other-terms`(ii).
 -/
+
+@[expose] public section
 
 noncomputable section
 

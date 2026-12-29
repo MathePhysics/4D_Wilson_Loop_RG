@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 
-@[expose] public section
-
 /-!
 # The extension by zero of the functions on the first part of `β ≃ σ ⊕ κ`
 
@@ -39,6 +37,8 @@ when upstreamed.
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:fluctuation-identity`(iii): the
   fluctuation field on a union of separated parts is the sum of the fields on the parts.
 -/
+
+@[expose] public section
 
 variable {σ κ β : Type*} (e : σ ⊕ κ ≃ β) (R F : Type*) [Semiring R] [AddCommMonoid F] [Module R F]
   [TopologicalSpace F]

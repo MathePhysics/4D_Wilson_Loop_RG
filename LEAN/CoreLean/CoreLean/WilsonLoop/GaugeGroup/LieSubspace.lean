@@ -4,8 +4,6 @@ public import CoreLean.Algebra
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
-@[expose] public section
-
 /-!
 # `𝔤` and `𝔤^c` are closed subspaces; `e^{i𝔤} ⊆ G`; `𝔤^c = 𝔤 ⊕ i𝔤` by real and imaginary parts
 
@@ -36,6 +34,8 @@ closed for a group whose matrices form a closed set, from the definition of `�
 here asks the first sentence of `lem:lie-algebra` instead, which upstream derives from the same
 hypothesis (`CoreLean.GaugeGroup.lieInput_of_isClosed`).
 -/
+
+@[expose] public section
 
 open scoped ComplexStarModule
 

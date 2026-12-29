@@ -2,11 +2,12 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoundaryChange
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
+public import CoreLean.WilsonLoop.GaugeGroup.PsiDeriv
 public import Mathlib.Analysis.Calculus.Deriv.Pow
-public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Topology.MetricSpace.Contracting
 public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Topology.MetricSpace.Contracting
 
 @[expose] public section
 

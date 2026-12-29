@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepAction
 public import CoreLean.WilsonLoop.Core.Collection
 
 /-!
@@ -216,12 +215,15 @@ theorem sum_apply {ι : Type*} (s : Finset ι) (E : ι → RegularFamily N π c)
 variable {G : GaugeGroup N} (a : ℂ) (hG : G.LieInput) (Λ : Finset (Site n)) (U : Config N n)
   (z : c.Idx)
 
+/-- The sum over the domains in `Λ` is additive in the family. -/
+@[simp]
+theorem sumIn_add (E E' : RegularFamily N π c) :
+    (E + E').sumIn a hG Λ U z = E.sumIn a hG Λ U z + E'.sumIn a hG Λ U z := by
+  simp only [sumIn, add_apply, sum_add_distrib]
+
 @[simp]
 theorem sumIn_zero : (0 : RegularFamily N π c).sumIn a hG Λ U z = 0 := by
   simp [sumIn]
-
-/-- The sum `E + E'` is `RegularFamily.add`. -/
-theorem hAdd_def (E E' : RegularFamily N π c) : E + E' = E.add E' := rfl
 
 @[simp]
 theorem sumIn_sum {ι : Type*} (s : Finset ι) (E : ι → RegularFamily N π c) :
@@ -456,7 +458,7 @@ theorem sum_sumIn_secondFamily {G : GaugeGroup N} (a : ℂ) (hG : G.LieInput) (U
         ∑ j : Fin (n + 1), if 1 ≤ (j : ℕ) ∧ ρ.collectScale C j = n + 1 then
           ∑ X ∈ Cubes.domains (C.pi j (by omega)).num,
             R j (by omega) X (PairOn.ofCurrent a hG ((R j (by omega)).sites X) U) else 0 := by
-  simp only [secondFamily, RegularFamily.hAdd_def, RegularFamily.sumIn_add, RegularFamily.sumIn_sum, sum_add_distrib]
+  simp only [secondFamily, RegularFamily.sumIn_add, RegularFamily.sumIn_sum, sum_add_distrib]
   rw [RegularFamily.sum_sumIn_univ_ofPolymer _ _ _ (C.cells_side_dvd_pi hn), Finset.sum_comm]
   congr 1
   refine sum_congr rfl fun j _ ↦ ?_

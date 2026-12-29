@@ -1,10 +1,9 @@
 module
 
+public import CoreLean.LAExpansion2
 public import CoreLean.ParamLocalisationE
 public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
 public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
-
-@[expose] public section
 
 /-!
 # The parameters which the field with parameters reads
@@ -19,6 +18,8 @@ component of `Y(σ)` depends on the parameters of the cubes of that component on
 * `paramField_congr_reach`: its restriction to the cells joined to `R` inside `Y(ρ)` depends on the parameters of
   these cells only.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 

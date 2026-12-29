@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.ActivityMarks
 public import CoreLean.WilsonLoop.Core.ActivitySumBounds
 public import CoreLean.WilsonLoop.Core.FurtherPotentials
 
-@[expose] public section
-
 /-!
 # Local factors and data with other potentials and marked factors
 
@@ -60,6 +58,8 @@ factors on the same domains.
 
 * Core, `def:fluctuation-data`, `lem:activity-term`, `lem:odd-factors` and its proof.
 -/
+
+@[expose] public section
 
 open Finset Metric
 

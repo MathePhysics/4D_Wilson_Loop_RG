@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 public import CoreLean.WilsonLoop.Core.MeanBaseChange
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
 
-@[expose] public section
-
 /-!
 # The transports of the blocks under the symmetries of the lattice
 
@@ -45,6 +43,8 @@ configurations `e^{iB} V` for `B` near `0`, where the linear parts are derivativ
 * Core, `def:block-paths`, `def:group-mean`, `def:unit-form`(i), `eq:unit-gauge-fixing`,
   `def:grid-maps`(iii) and the remark after it.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator Topology
 

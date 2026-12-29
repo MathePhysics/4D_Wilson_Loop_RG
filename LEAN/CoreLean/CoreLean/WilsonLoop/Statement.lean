@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.GaugeGroup.Killing
 public import CoreLean.WilsonLoop.RGConstruction
 
-@[expose] public section
-
 /-!
 # The statement of Theorem 1.5 of [WL] ("Uniform Bound and Limit")
 
@@ -35,6 +33,8 @@ The statements follow [WL] in the points which tie them to the lattice theory:
   index `j_q ≥ q` ([WL] `eq:normalisation-product`, `eq:mass-and-corner`,
   `Coefficients.ofSteps`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

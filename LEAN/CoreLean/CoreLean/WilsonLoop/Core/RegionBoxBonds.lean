@@ -4,8 +4,6 @@ public import CoreLean.SFCovDischarge
 public import CoreLean.RelativeAverageKernelsCount
 public import CoreLean.RelativeAverageReduce
 
-@[expose] public section
-
 /-!
 # The bonds of the two blocks of a bond of a region
 
@@ -29,6 +27,8 @@ reproves it at each use (in `SFLocalityGeom`, `WalkConstrLocal`, `SFQReal`, …)
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `def:lattices`, `def:bonds` (the blocks
   `B^n(c)`).
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

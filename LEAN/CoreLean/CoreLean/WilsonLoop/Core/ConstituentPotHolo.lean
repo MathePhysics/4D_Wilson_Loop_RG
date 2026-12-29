@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.ConstituentPotTransform
 
-@[expose] public section
-
 /-!
 # The potentials of constituents are holomorphic in parameters
 
@@ -14,6 +12,8 @@ functions `Φ_τ` depend holomorphically on a parameter […], it is holomorphic
   the forms of the quadruple and of the data `𝔟`.
 * `analyticAt_constituentPot`: the potentials are holomorphic in it.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 

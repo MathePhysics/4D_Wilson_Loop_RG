@@ -4,8 +4,6 @@ public import CoreLean.AverageHolo
 public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 public import CoreLean.WilsonLoop.GaugeGroup.ZariskiClosure
 
-@[expose] public section
-
 /-!
 # The logarithm of the complexified group near the identity
 
@@ -44,6 +42,8 @@ definite for `A ∈ 𝔤`.  For a connected `G` the two subgroups agree
 
 * Core `def:group`(i), `lem:logarithm`, `lem:pair-terms`(ii).
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

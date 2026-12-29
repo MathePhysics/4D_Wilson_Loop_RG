@@ -6,8 +6,6 @@ public import Mathlib.LinearAlgebra.Trace
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 
-@[expose] public section
-
 /-!
 # Jacobi's formula and the derivatives of `log det`
 
@@ -54,6 +52,8 @@ A Mathlib candidate.
   each quantity of this section"), `S-prop:top-level` (e): "the coefficient of second order of
   `½ log det(Δ⁰ + V¹ + V²)` is `½ tr((Δ⁰)⁻¹V²) - ¼ tr((Δ⁰)⁻¹V¹(Δ⁰)⁻¹V¹)`".
 -/
+
+@[expose] public section
 
 open Filter Topology
 

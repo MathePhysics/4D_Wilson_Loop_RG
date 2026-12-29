@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.MinimalSequence
 
-@[expose] public section
-
 /-!
 # The bonds of a step: `𝖻(𝒪)`, `𝖼(𝒪)`, the central bonds and `𝖻^*(𝒪)`
 
@@ -68,6 +66,8 @@ of `T^{(n+1)}`, along `cellNum n = L * cellNum (n + 1)`.
 * Core, `def:block-paths`, `def:step-setting`(i), (ii), `def:unit-average`(ii),
   `def:coordinate-setting`(i).
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -1,10 +1,12 @@
 module
 
+public import CoreLean.LAJLocal
+public import CoreLean.LARowsGaugeC
+public import CoreLean.StepActGauge
+public import CoreLean.StepActPairCongr
 public import CoreLean.StepRate
-public import CoreLean.WilsonLoop.Core.RealForms
 public import CoreLean.WilsonLoop.Core.CreatedTerms
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.RealForms
 
 /-!
 # The invariance and the locality of the created terms
@@ -19,6 +21,8 @@ at a quadruple which represents on `X'` the same pair as the transform `q^u` of 
 * `exists_rows_transform`: the rows at a quadruple which agrees with `q^u` on a set.
 * `createdTerm_gauge`: the new terms; for the potentials `𝐕_𝐑` see `CreatedSetting.createdPot_pair` in `PairLocality`.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 open Finset

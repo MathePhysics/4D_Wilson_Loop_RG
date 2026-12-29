@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.InfiniteVolume
 public import CoreLean.WilsonLoop.Core.TorusChain
 
-@[expose] public section
-
 /-!
 # The tori of the chain through the momenta of one torus
 
@@ -35,6 +33,8 @@ chain.
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-lem:infinite-volume`, `S-prop:top-level`,
   `S-prop:one-loop-window` (Step 2); [WL] Section 4.1 (the chain `𝔗_∞`).
 -/
+
+@[expose] public section
 
 open Set Filter Topology EuclideanSpace
 open scoped Real
@@ -77,6 +77,15 @@ theorem cellNum_torusChain_dvd (i : ℕ) {m₀ m : ℕ} (h : m₀ ≤ m) :
     (torusChain L hL h3 n e m₀).cellNum i ∣ (torusChain L hL h3 n e m).cellNum i := by
   simp only [cellNum, torusChain_k, torusChain_mT]
   exact Nat.mul_dvd_mul_left 2 (Nat.pow_dvd_pow L (by omega))
+
+/-- **A momentum of a lattice `T^{(i)}` of a torus of the chain is a momentum of the same lattice
+of every later torus**: for `m₀ ≤ m` and a label `q₀` of `T^{(i)}` of `𝕋_{m₀}`, some label of
+`T^{(i)}` of `𝕋_m` has the momentum of `q₀` (`cellNum_torusChain_dvd`). -/
+theorem exists_torusMomentum_eq_torusChain_of_le (i : ℕ) {m₀ m : ℕ} (h : m₀ ≤ m)
+    (q₀ : ι → ZMod ((torusChain L hL h3 n e m₀).cellNum i)) :
+    ∃ q : ι → ZMod ((torusChain L hL h3 n e m).cellNum i), torusMomentum q = torusMomentum q₀ :=
+  exists_torusMomentum_eq_of_mem_torusMomenta
+    (torusMomenta_le_of_dvd (cellNum_torusChain_dvd i h) (torusMomentum_mem_torusMomenta q₀))
 
 /-- **Along the chain the sides of the lattices `T^{(i)}` tend to infinity.** -/
 theorem tendsto_cellNum_torusChain (i : ℕ) :

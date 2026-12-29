@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.BlockAverageLocality
 
-@[expose] public section
-
 /-!
 # The average is continuous where the loops lie strictly inside the ball
 
@@ -29,6 +27,8 @@ continuity on the closed set on which every loop lies in the closed ball, for `r
 
 * Core `def:average`, `eq:average`, `lem:logarithm`(i).
 -/
+
+@[expose] public section
 
 open Filter
 

@@ -5,8 +5,6 @@ public import CoreLean.RetainedFunctionalData
 public import CoreLean.WilsonLoop.Core.PairConcreteBridge
 public import CoreLean.WilsonLoop.Core.RetainedLayerInverse
 
-@[expose] public section
-
 /-!
 # Upstream's Dirichlet operators through the compressed inverse, and on the torus
 
@@ -59,6 +57,8 @@ others are about operators which upstream defines at `retainedFunctionalData` on
 
 * Core, `def:operators`, `def:dirichlet-domain`, `def:landau-operators`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.Spectrum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Chord
 public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
 
-@[expose] public section
-
 /-!
 # The spectral angles and the argument of a unitary near `1`
 
@@ -41,6 +39,8 @@ A Mathlib candidate, for `Mathlib/Analysis/CStarAlgebra/Unitary/Connected.lean`.
 
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), proof of `lem:near-one`, and `sec:shape-term`.
 -/
+
+@[expose] public section
 
 open Complex Real
 

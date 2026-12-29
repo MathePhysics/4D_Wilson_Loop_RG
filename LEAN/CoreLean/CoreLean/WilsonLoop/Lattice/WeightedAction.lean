@@ -4,8 +4,6 @@ public import CoreLean.Lattice
 public import Mathlib.Topology.Algebra.Group.Units
 public import Mathlib.Topology.Instances.Matrix
 
-@[expose] public section
-
 /-!
 # The weighted actions and the position-dependent coupling
 
@@ -46,6 +44,8 @@ The action is upstream's `CoreLean.action`, with the normalised trace; `plaquett
 its summands `CoreLean.actionTerm`.  A plaquette `p_{μν}(x)` is the triple `(x, μ, ν)`, as in
 `plaquettesIn` and `plaqDev`; only the positive plaquettes, `μ < ν`, enter.
 -/
+
+@[expose] public section
 
 open Finset
 

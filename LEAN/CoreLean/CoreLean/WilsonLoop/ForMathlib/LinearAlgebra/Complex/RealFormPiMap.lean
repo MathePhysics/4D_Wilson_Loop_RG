@@ -24,11 +24,6 @@ with values in `ℓᵖ` and the operator of the `ℓᵖ` functions it reads have
 * `RealForm.piLp_extendHom_apply_eq_sum`: the extension of a map with a kernel at a point.
 * `RealForm.ofLinearEquiv_extendHom`, `RealForm.piLp_extendHom`: extensions through a linear
   equivalence.
-
-## Implementation notes
-
-Goes with `RealForm` (`Complex/RealForm.lean`), and with it a Mathlib candidate, next to the
-complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
 -/
 
 @[expose] public section

@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.EnlargeCount
 public import CoreLean.WilsonLoop.Core.BoundarySupport
 public import CoreLean.WilsonLoop.Core.CollectedTerms
 public import CoreLean.WilsonLoop.Core.TouchConnected

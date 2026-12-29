@@ -105,7 +105,7 @@ theorem IsDensityTerm.oldTerm_anchor_block (h : t.IsDensityTerm c Dc Sp) (hT : o
     obtain ⟨x, hx, hyx⟩ := exists_Z_near_anchor hq hy
     change D.toSeqDom.ef (z.cast D.size_eq_N0) ∈ (h.bdTerm hn1 hL hR hΩ i).inner
     rw [h.bdTerm_eq hi] at b1 ⊢
-    rw [ef_cast] at b1 ⊢
+    rw [DomainSeq.ef_cast_eq_emb] at b1 ⊢
     have h3 : C.L ^ q.1 ≤ C.L ^ n := Nat.pow_le_pow_right C.L_pos (t.label.relic_scale q hq).2
     have h4 := Label.pow_le_reach (C := C) (n := n)
     exact Scales.emb_mem_toTorus.2 (Finset.mem_filter.2 ⟨Scales.emb_mem_toTorus.1 b1, y', ⟨x, hx, by omega⟩, b2⟩)
@@ -130,7 +130,7 @@ theorem IsDensityTerm.mem_inner_of_near_anchorSites (h : t.IsDensityTerm c Dc Sp
     rw [dist_ef_eq, dinf_cast]
   have h3 : dist (D.toSeqDom.ef (x.cast D.size_eq_N0)) (D.toSeqDom.ef (y.cast D.size_eq_N0)) ≤ a0 D.toSeqDom / 2 + 2 * a0 D.toSeqDom + ((Da * C.L ^ q.1 : ℕ) : ℝ) * a0 D.toSeqDom := by
     refine (dist_triangle4 _ w z _).trans (add_le_add_three ?_ hwz hzy)
-    rw [dist_comm, ef_cast]
+    rw [dist_comm, DomainSeq.ef_cast_eq_emb]
     exact h1
   rw [h2] at h3
   have h4 : (dinf x y : ℝ) < ((Da * C.L ^ q.1 + 3 : ℕ) : ℝ) := by

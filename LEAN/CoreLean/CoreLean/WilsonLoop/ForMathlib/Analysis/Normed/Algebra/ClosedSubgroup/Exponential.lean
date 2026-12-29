@@ -6,8 +6,6 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.Projection
 public import Mathlib.Topology.Ultrafilter
 
-@[expose] public section
-
 /-!
 # The closed subgroup theorem for linear groups
 
@@ -50,6 +48,8 @@ product formula.  The statements here need neither, and they cover the closed su
 
 * B. C. Hall, *Lie Groups, Lie Algebras, and Representations*, 2nd ed., Theorem 3.42.
 -/
+
+@[expose] public section
 
 open Filter Topology NormedSpace
 

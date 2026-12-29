@@ -3,8 +3,6 @@ module
 public import Mathlib.Topology.Algebra.Constructions
 public import Mathlib.Topology.Instances.Matrix
 
-@[expose] public section
-
 /-!
 # Second countability of subtypes, `Mᵐᵒᵖ`, `Mˣ` and matrix spaces
 
@@ -36,6 +34,8 @@ These are Mathlib candidates: the subtype instance should replace Mathlib's
 instances for `Mᵐᵒᵖ` and `Mˣ` belong in `Mathlib/Topology/Algebra/Constructions.lean`, and the
 one for matrices in `Mathlib/Topology/Instances/Matrix.lean`.
 -/
+
+@[expose] public section
 
 open TopologicalSpace
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Group.Connected
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 
-@[expose] public section
-
 /-!
 # The exponentials generate a compact connected gauge group
 
@@ -24,6 +22,8 @@ homomorphism on `G` is thus determined by its values on the exponentials.
 
 * [WL] `eq:casimir-number` (proof: "the exponentials, which generate the connected group `G`").
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

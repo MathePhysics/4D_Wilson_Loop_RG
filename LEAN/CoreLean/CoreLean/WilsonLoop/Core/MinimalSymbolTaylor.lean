@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.MinimalSymbol
 public import CoreLean.WilsonLoop.Core.MomentumSigma
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Real
 
-@[expose] public section
-
 /-!
 # The symbol of the action at small momenta
 
@@ -34,6 +32,8 @@ uniformly in `k` (`MomentumSymbols.abs_sigma_sub_one_le`, `Core/MomentumSigma.le
 * Supplement, the proof of `S-prop:gaussian-total`, "The symbols".
 * Core `lem:action-coefficient`, `prop:momentum-space`(iv), `eq:minimal-form`.
 -/
+
+@[expose] public section
 
 open Matrix CoreLean.MomentumSymbols
 open scoped Matrix.Norms.L2Operator

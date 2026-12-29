@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StepInnerOuterIntegral
 public import CoreLean.WilsonLoop.Core.UnitFormOn
 
-@[expose] public section
-
 /-!
 # The Gaussian weight of a step as a split Gaussian — `lem:gaussian-splitting` at a step
 
@@ -31,7 +29,6 @@ variable `A' = A^in + A'^out` of `eq:step-operation`.
 In the namespace `HistoryTests.BoundaryChangeStep`, for a step `S` and a union `Λ` of cubes of
 `𝗋_{n+1}`:
 
-* `S.background`: the background `U_{n+1}` (`stepMinimiser`).
 * `S.unitData`, `S.unitForms`: the data of the form of the unit lattice at the pair `(U_{n+1}, J(U_{n+1}))` on the support, and the form with the
   operators on the Dirichlet domain `Ω_D` of the step.
 * `S.gaussForm`: the form `Γ = C^*Δ^{(n)}C` on the functions on `𝖻^*(Ω_{n+1})`;
@@ -87,6 +84,8 @@ In the namespace `HistoryTests.BoundaryChangeStep`, for a step `S` and a union `
   `prop:boundary-change`(iii).
 -/
 
+@[expose] public section
+
 open Finset MeasureTheory
 
 open scoped ENNReal
@@ -109,7 +108,7 @@ variable {C : CubeSystem}
 
 /-- **`z^{(n)}` of a step is `z^{(n)}_in z^{(n)}_out` at every configuration** (Core,
 `def:step-weights`(iii), the proof of `lem:step-term`: "with `z^{(n)} = z^{(n)}_in z^{(n)}_out`"):
-the product over `𝖼(Ω_{n+1})` (`DomainSeq.coarse_stepCoordinateSets`) of the factors of the
+the product over `𝖼(Ω_{n+1})` (`Label.coarse_stepCoordinateSets`) of the factors of the
 central bonds splits into the bonds with both ends in `Λ` and the others. -/
 theorem centralFactor_coarse_stepCoordinateSets {n : ℕ} (ℓ : Label C n) {hk : n < C.k}
     (hLR : 27 < 8 * C.L * C.R (n + 1)) (Ω : ℓ.newRegions hk) (Λ : Finset (C.r (n + 1) hk).Idx)
@@ -119,8 +118,7 @@ theorem centralFactor_coarse_stepCoordinateSets {n : ℕ} (ℓ : Label C n) {hk 
           ((C.r (n + 1) hk).unionSites Λ) *
         C.centralFactorOut n hk hG r V ((C.r (n + 1) hk).unionSites Ω)
           ((C.r (n + 1) hk).unionSites Λ) := by
-  rw [Scales.centralFactorIn_mul_centralFactorOut, DomainSeq.coarse_stepCoordinateSets,
-    Label.stepSeq_Ω_succ]
+  rw [Scales.centralFactorIn_mul_centralFactorOut, Label.coarse_stepCoordinateSets]
 
 end Label
 
@@ -131,11 +129,6 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : Histo
   {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ)
 
 /-! ### The form `Γ` at the background of the step -/
-
-/-- **The background `U_{n+1}` of a step** (Core, `def:step-setting`(iii), `lem:old-tests`(ii)):
-the axial minimiser on the support `W` for the data of the new sequence (`stepMinimiser`). -/
-abbrev background : GField G C.size :=
-  H.stepMinimiser ℓ σ S.hLR S.W.sites S.V S.Vn
 
 section GaussForm
 
@@ -327,8 +320,8 @@ theorem stepReference_eq :
         (GField.restrict _ ((H.stepEvaluationField ℓ σ S.hLR S.W.sites S.V S.Vn).cast
           (C.L_mul_cellNum_succ (by have := hk; omega)).symm))
         (S.Vn.cast (C.L_mul_cellNum_succ (by have := hk; omega)).symm) := by
-  rw [stepReference, coarseField, HistoryTests.stepReference,
-    stepEvaluationFieldAt_restrict_stepAverage]
+  rw [← stepEvaluationFieldAt_restrict_stepAverage]
+  rfl
 
 variable (Λ)
 

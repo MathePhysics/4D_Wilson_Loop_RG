@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Basic.Complex.BigOperators
 
-@[expose] public section
-
 /-!
 # The cast `ℝ → ℂ` and sums over multisets
 
@@ -13,6 +11,8 @@ with multiplicity ([WL], proof of `lem:near-one`).
 
 A Mathlib candidate, for `Mathlib/Basic/Complex/BigOperators.lean`.
 -/
+
+@[expose] public section
 
 namespace Complex
 

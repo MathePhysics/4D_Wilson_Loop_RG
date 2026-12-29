@@ -5,8 +5,6 @@ public import CoreLean.RetainedHaarDensity
 public import CoreLean.CubeRepCharts
 public import CoreLean.WilsonLoop.Core.BoundaryTransportField
 
-@[expose] public section
-
 /-!
 # The boundary field along a move has its values in `𝔤ᶜ`
 
@@ -19,6 +17,8 @@ public import CoreLean.WilsonLoop.Core.BoundaryTransportField
 * `exists_fieldTransport_mem`: `𝒯_𝐇(h) ∈ 𝔤ᶜ`: at real `A`, `𝐇` the number `𝒯_𝐇(0)` is the logarithm of an element of `G`
   near the identity, and the complex line through the real and the imaginary parts gives the general case.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator Topology
 open NormedSpace

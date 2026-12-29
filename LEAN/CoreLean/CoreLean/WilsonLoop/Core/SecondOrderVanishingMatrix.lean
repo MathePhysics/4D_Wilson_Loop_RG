@@ -4,8 +4,6 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import CoreLean.MomentumFibre
 public import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 
-@[expose] public section
-
 /-!
 # Second-order vanishing for matrix symbols
 
@@ -35,6 +33,8 @@ operator norm of `ℓ²` (`Matrix.Norms.L2Operator`).
 * Balaban supplement, `lem:second-order-vanishing`(b), and step (f) of the proof of
   `prop:current-terms`.
 -/
+
+@[expose] public section
 
 open Matrix CoreLean.MomentumSymbols
 open scoped Matrix.Norms.L2Operator

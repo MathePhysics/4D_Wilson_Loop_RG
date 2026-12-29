@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.FamilyWordExpansion
 public import CoreLean.WilsonLoop.Core.LocalisationLocality
 
-@[expose] public section
-
 /-!
 # The expansion of the words at the configurations moved by a local field
 
@@ -90,6 +88,8 @@ the fluctuation field which `lem:word-expansion` asserts.
   `eq:parameter-expansion` and the remark after it, "Arcs and groups", `lem:word-expansion`,
   `eq:word-expansion`.
 -/
+
+@[expose] public section
 
 open Finset Metric PiTensorProduct SimpleGraph ContinuousMultilinearMap.PartitionSplitting
 

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.FluctuationActivities
 
-@[expose] public section
-
 /-!
 # The integrand of a union of separated parts — `lem:fluctuation-identity`(iii)
 
@@ -49,6 +47,8 @@ This file proves these statements for two parts and a continuous bilinear map `J
 
 * Core, `lem:fluctuation-identity`(iii), `def:fluctuation-activities`(ii), `eq:mayer-resummed`.
 -/
+
+@[expose] public section
 
 open Finset
 

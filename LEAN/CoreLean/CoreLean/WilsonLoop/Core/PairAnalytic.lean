@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.PairFamilies
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 
-@[expose] public section
-
 /-!
 # Functions holomorphic on pairs are analytic along holomorphic families
 
@@ -66,6 +64,8 @@ of equal radii.
   invariant under the renumbering of the parameters is then stated with the numbering of its
   choice.  The standard numbering of a finite type is `Fintype.equivFin ι`.
 -/
+
+@[expose] public section
 
 open Set Filter Topology Metric
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Proof.AxisIntervals
 public import CoreLean.WilsonLoop.Proof.Lift
 
-@[expose] public section
-
 /-!
 # The separation of a loop whose corners lie in a coarse lattice
 
@@ -40,6 +38,8 @@ are equal.
 * `CoreLean.WilsonLoop.Loop.separation_pos`, `CoreLean.WilsonLoop.Loop.cornerIsolation_pos`:
   `δ(C) > 0` and `r(C) > 0`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

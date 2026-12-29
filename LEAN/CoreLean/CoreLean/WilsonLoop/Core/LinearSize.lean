@@ -3,8 +3,6 @@ module
 public import CoreLean.ContractedCoarse
 public import CoreLean.WilsonLoop.Core.Localisation
 
-@[expose] public section
-
 /-!
 # Connected components and the linear size of a union of cubes
 
@@ -56,6 +54,8 @@ components, as in the Core.
 * `CoreLean.Contracted.Grid.d_congr_grid`: the linear size of a grid depends only on the side of its
   cubes and their number per direction.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -267,37 +267,6 @@ theorem touchComponent_eq_of_mem (h : c' ∈ touchComponent X c) : touchComponen
   | refl => rfl
   | tail h2 h3 ih => exact (touchComponent_eq h3.2.1 h3.2.2 h3.1).trans (ih (mem_touchComponent.2 ⟨h3.2.1, h2⟩))
 
-open Classical in
-/-- **The components of a union of cubes for the relation of touching**: the connected components of the union of the closed cubes. -/
-noncomputable def touchComponents (X : Finset (Fin 4 → ZMod m)) : Finset (Finset (Fin 4 → ZMod m)) := X.image (touchComponent X)
-
-omit [NeZero m] in
-theorem mem_touchComponents : Y ∈ touchComponents X ↔ ∃ c ∈ X, touchComponent X c = Y := by
-  classical exact Finset.mem_image
-
-theorem subset_of_mem_touchComponents (h : Y ∈ touchComponents X) : Y ⊆ X := by
-  obtain ⟨c, -, rfl⟩ := mem_touchComponents.1 h
-  exact touchComponent_subset X c
-
-theorem nonempty_of_mem_touchComponents (h : Y ∈ touchComponents X) : Y.Nonempty := by
-  obtain ⟨c, hc, rfl⟩ := mem_touchComponents.1 h
-  exact ⟨c, self_mem_touchComponent hc⟩
-
-/-- A component is the component of each of its cubes. -/
-theorem touchComponent_eq_of_mem_touchComponents (h : Y ∈ touchComponents X) (hc : c ∈ Y) : touchComponent X c = Y := by
-  obtain ⟨d, -, rfl⟩ := mem_touchComponents.1 h
-  exact touchComponent_eq_of_mem hc
-
-/-- Distinct components are disjoint. -/
-theorem disjoint_of_mem_touchComponents (hY : Y ∈ touchComponents X) (hY' : Y' ∈ touchComponents X) (h : Y ≠ Y') : Disjoint Y Y' :=
-  Finset.disjoint_left.2 fun _ hd hd' => h ((touchComponent_eq_of_mem_touchComponents hY hd).symm.trans (touchComponent_eq_of_mem_touchComponents hY' hd'))
-
-/-- No cube of a component touches a cube of another component. -/
-theorem not_touch_of_mem_touchComponents (hY : Y ∈ touchComponents X) (hY' : Y' ∈ touchComponents X) (h : Y ≠ Y') (hc : c ∈ Y) (hc' : c' ∈ Y') :
-    ¬ Touch c c' := fun h1 =>
-  h ((touchComponent_eq_of_mem_touchComponents hY hc).symm.trans
-    ((touchComponent_eq (subset_of_mem_touchComponents hY hc) (subset_of_mem_touchComponents hY' hc') h1).symm.trans
-      (touchComponent_eq_of_mem_touchComponents hY' hc')))
 
 end TouchComponents
 

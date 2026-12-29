@@ -3,8 +3,6 @@ module
 public import CoreLean.CubeCount
 public import CoreLean.WilsonLoop.Core.Grid
 
-@[expose] public section
-
 /-!
 # Unions of cubes: touching, enlargements, connectedness
 
@@ -55,6 +53,8 @@ take these index descriptions as the definitions: `CoreLean.WilsonLoop.Cubes.Tou
 * `CoreLean.WilsonLoop.Cubes.enlargeIter_subset_iff`: `Y^{∼n} ⊆ X ↔ Y ⊆ X^{∼-n}`; in particular
   `(X^{∼-n})^{∼n} ⊆ X ⊆ (X^{∼n})^{∼-n}`.
 -/
+
+@[expose] public section
 
 open Finset
 

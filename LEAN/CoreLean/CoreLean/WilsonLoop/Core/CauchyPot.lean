@@ -1,8 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ConstituentPot
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.ConstituentPotHolo
 
 /-!
 # The potentials of terms with the bound of Cauchy, for terms which read the field outside their centres
@@ -13,6 +12,8 @@ function `Φ_τ` which reads the forms on the cubes of `Y^♮_τ`, and the funct
 * `CauchyTerm`: the terms; `CauchyTerm.constituent`: the constituent `(τ, □)` with `eq:cauchy-constituent`.
 * `cauchyPot`: the potential; `sum_cauchyPot`, `norm_cauchyPot_le`: the parts (i) and (iii).
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 

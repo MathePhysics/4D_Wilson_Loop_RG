@@ -3,8 +3,6 @@ module
 public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.Data.Nat.Cast.Basic
 
-@[expose] public section
-
 /-!
 # The half of an odd natural number
 
@@ -23,6 +21,8 @@ of this identity used for the blocks of side `L = 2h + 1`, `h = L / 2`, of the C
 `Nat.two_mul_cast_div_two_add_one_of_odd` is a candidate for Mathlib's
 `Mathlib/Algebra/Ring/Parity.lean`, next to `Nat.two_mul_div_two_add_one_of_odd`.
 -/
+
+@[expose] public section
 
 namespace Nat
 

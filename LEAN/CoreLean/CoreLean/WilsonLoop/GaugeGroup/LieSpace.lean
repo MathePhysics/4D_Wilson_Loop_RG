@@ -10,8 +10,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 public import CoreLean.WilsonLoop.Lattice
 
-@[expose] public section
-
 /-!
 # The Lie algebra `𝔤` as a Euclidean space — scalar product, Lebesgue measure, exponential chart
 
@@ -82,6 +80,8 @@ space (`measureSpaceOfInnerProductSpace`) on `𝔤` is that Lebesgue measure.
 * Core, `def:group`(i), (ii), `lem:norms`(iii), `lem:logarithm`(i), `lem:haar-density`,
   `thm:fluctuation-coordinates`.
 -/
+
+@[expose] public section
 
 open Matrix Complex MeasureTheory
 

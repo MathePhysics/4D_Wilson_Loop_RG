@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 public import CoreLean.WilsonLoop.RGConstruction
 
-@[expose] public section
-
 /-!
 # The size of the normalisation
 
@@ -23,6 +21,8 @@ number of the corners.
 * `CoreLean.WilsonLoop.RGConstruction.normalisation_ne_zero`: the product of the step factors
   of an RG construction is not zero.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

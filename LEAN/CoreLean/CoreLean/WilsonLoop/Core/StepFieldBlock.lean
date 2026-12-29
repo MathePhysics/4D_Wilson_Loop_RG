@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepFieldPairs
 public import CoreLean.SF2
 
 /-!
@@ -125,6 +124,30 @@ theorem sum_exp_neg_dB_mul_le_of_card_le {δ₅ : ℝ} (hδ : 0 < δ₅)
         rw [← Finset.mul_sum]
         exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsum nb.cast_nonneg) hω0
     _ = _ := by ring
+
+/-- The sum over the bonds of a layer whose first ends have the weighted distance of at least `D`
+from a point `y` (Core, `eq:step-field-distance`). -/
+theorem step_field_sum_le_of_le_dist (hRM : S.L ≤ S.R * S.L ^ S.mM) {δ₅ : ℝ} (hδ : 0 < δ₅)
+    (hr : S.toContSeq.r1 (1 / 2) δ₅ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) {ι : Type*}
+    (bond : ι → SequenceIndex.LBond S) (hinj : Function.Injective bond) (n : ℕ) (F : Finset ι)
+    (g : ι → ℝ)
+    (hlayer : ∀ i ∈ F, (bond i).scale = n) {Bi : ℝ} (hB0 : 0 ≤ Bi)
+    (hB : ∀ i, (bond i).ac * g i ≤ Bi) (y : Bp S) {D : ℝ}
+    (hD : ∀ i ∈ F, D ≤ dB S (layerInitialCenter (bond i)) y) :
+    ∑ i ∈ F, Real.exp (-(δ₅ * dB S (layerInitialCenter (bond i)) y)) * (bond i).ac * g i ≤
+      4 * S.toContSeq.c1 (1 / 2) δ₅ * Bi * Real.exp (-(δ₅ / 2 * D)) := by
+  classical
+  refine mod_cast sum_exp_neg_dB_mul_le_of_card_le hδ hr bond F g (nb := 4) y (fun y' ↦ ?_) hB0
+    (fun i _ ↦ hB i) hD
+  have hsub : (F.filter fun i ↦ layerInitialCenter (bond i) = y').map ⟨bond, hinj⟩ ⊆
+      Finset.univ.filter fun c : SequenceIndex.LBond S ↦
+        layerInitialCenter c = y' ∧ c.scale = n := by
+    intro c hc
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hc
+    have hi' := Finset.mem_filter.mp hi
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi'.2, hlayer i hi'.1⟩
+  have := (Finset.card_le_card hsub).trans (fiber_scale_card_le hRM y' n)
+  rwa [Finset.card_map] at this
 
 /-- **`lem:distance`(ii)** (Core) with the truncated difference of the scales: a point `y'` of the
 scale `n` lies at the weighted distance of at least `R L^{m_M} max(0, n - j - 1)` from a point `y`

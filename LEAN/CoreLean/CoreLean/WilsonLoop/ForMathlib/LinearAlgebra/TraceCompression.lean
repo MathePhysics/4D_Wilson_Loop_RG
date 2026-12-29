@@ -5,8 +5,6 @@ public import Mathlib.LinearAlgebra.Projection
 public import Mathlib.Topology.Algebra.InfiniteSum.Module
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
-@[expose] public section
-
 /-!
 # The trace of the compression of an endomorphism to a subspace
 
@@ -39,6 +37,8 @@ on `𝔤^c` of the diagonal entries `Z ↦ (𝒦(Z 1_b))(b)` of operators on the
 * `LinearMap.hasSum_traceCompression`: the trace of the compression of a series of endomorphisms
   which converges at every vector is the sum of the traces of the compressions of its terms.
 -/
+
+@[expose] public section
 
 open Module
 

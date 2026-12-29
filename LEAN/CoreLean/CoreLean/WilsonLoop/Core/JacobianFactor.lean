@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.RealNearTrivial
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
 
-@[expose] public section
-
 /-!
 # The first factor of the Jacobian at a real configuration — `lem:jacobian-factor`(ii), (iv)
 
@@ -72,6 +70,8 @@ configuration, where the form `A` of the hypothesis has values in `𝔤` (`IsRea
 * Core, `lem:jacobian-factor`(ii), (iv), `eq:jacobian-term`, `eq:jacobian`, `eq:step-constant`,
   `def:step-weights`(iii), `lem:unit-average-bond`(i), (iv).
 -/
+
+@[expose] public section
 
 open Module
 

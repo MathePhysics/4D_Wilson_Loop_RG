@@ -2,8 +2,6 @@ module
 
 public import Mathlib.MeasureTheory.Group.Prod
 
-@[expose] public section
-
 /-!
 # Shears preserve product measures
 
@@ -22,6 +20,8 @@ A Mathlib candidate, for `Mathlib/MeasureTheory/Group/Prod.lean`.  It is used fo
 `(z, y) ↦ (z + D y, y)` of `ker T × F` in the theory of fibre integrals
 (`ForMathlib/MeasureTheory/Integral/FiberIntegral.lean`).
 -/
+
+@[expose] public section
 
 namespace MeasureTheory
 

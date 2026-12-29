@@ -1,12 +1,12 @@
 module
 
+public import CoreLean.CubeField6
+public import CoreLean.LAIII9
 public import CoreLean.PairTerms10
 public import CoreLean.StepActGridSet
-public import CoreLean.WilsonLoop.Core.StepGrid
-public import CoreLean.WilsonLoop.Core.FinerNumbers
 public import CoreLean.WilsonLoop.Core.FinerGeometry
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.FinerNumbers
+public import CoreLean.WilsonLoop.Core.StepGrid
 
 /-!
 # The cubes of the terms of finer scales
@@ -15,6 +15,8 @@ The geometry in the proof of `prop:r-potentials` (Core, `BALABAN_CORE.tex`), in 
 step: the domain `X^{∼3}` of a term at scale `j` as the set `Z` of `prop:finer-second-order`, the `2⁴` cubes of `π_n`
 which contain it if its diameter is at most `Ma_n`, and the number of the functions `ζ_□` which do not vanish on it.
 -/
+
+@[expose] public section
 
 open Finset Set
 
@@ -96,8 +98,7 @@ theorem boxGeom_gset (hn : n ≤ S.k) (hs : 3 ≤ (stepGrid S hn).side) {X : Fin
   chain ν x hx := by
     rw [fineSet_gset hn] at hx ⊢
     obtain ⟨γ, h1, h2, h4, h3⟩ := (bondPathIn_of_isConn hs hX hc₀ ν hx).exists_forall_mem
-    refine ⟨γ, h1, h2, fun t ht ↦
-      ⟨(h3 t ht).1.1, (h3 t ht).2.1, (h3 t ht).1.2, (h3 t ht).2.2⟩, ?_⟩
+    refine ⟨γ, h1, h2, fun b hb => ⟨(h3 b hb).1.1, (h3 b hb).2.1, (h3 b hb).1.2, (h3 b hb).2.2⟩, ?_⟩
     have e : (S.L : ℝ) ^ S.mM * (#X + 2) * (S.L : ℝ) ^ n = (((stepGrid S hn).side * (#X + 2) : ℕ) : ℝ) := by
       rw [Nat.cast_mul, side_eq]; push_cast; ring
     rw [e]

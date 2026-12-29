@@ -1,7 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.TermReducedIntegrand
-public import CoreLean.WilsonLoop.Core.DensityConstants
 public import CoreLean.WilsonLoop.Core.BoxDensityBound
 public import CoreLean.WilsonLoop.Core.ChainOldData
 public import CoreLean.WilsonLoop.Core.LastTestsConditions
@@ -57,7 +55,7 @@ namespace CoreTerm
 
 variable {C : CubeSystem} {n : ℕ} {t : CoreTerm C G n} {P : ROperationParams}
 
-variable [NeZero N] {c : OperationConstants C G}
+variable [NeZero N] {c : DensityConstants C G}
 
 /-- The data of the label are regular, with the constant of the data of `t`, at the fields at which
 the integrand of the term `τ_{t,𝒳}` does not vanish. -/
@@ -131,8 +129,8 @@ it is `ParameterConstants.TubeSetting.HasRegularHistories.historyRegular`), and 
 off the Haar block reads the fields of the components only (`StateLocal`). -/
 theorem exists_isRegularData_chainOldData [NeZero N] (hL : 1 ≤ L) {aStar : ℝ} (ha : 0 < aStar) :
     ∃ γ₀ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ → ĝ S.k ≤ γ₀ →
-      ∀ {c : OperationConstants S.toCubeSystem G},
-      c.historyTests.HistoryRegular (a.cascadeThreshold L ĝ) →
+      ∀ {c : DensityConstants S.toCubeSystem G},
+      c.historyNumbers.HistoryRegular (a.cascadeThreshold L ĝ) →
       ∀ {n : ℕ} {t : CoreTerm S.toCubeSystem G n} {D : DensityCouplings N S.toCubeSystem}
         {Sp : DensitySpaces N S.toCubeSystem}, 1 ≤ n → t.IsDensityTerm c D Sp →
       ∀ {f : t.ComponentForm}, f.StateLocal →

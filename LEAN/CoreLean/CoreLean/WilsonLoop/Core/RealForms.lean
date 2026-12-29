@@ -1,8 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.PairInvariance
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.SmallFieldNormGauge
 
 /-!
 # The continuation from the real forms, and the invariance of the potentials at a real pair
@@ -11,7 +10,6 @@ The terms of a density are invariant under gauge transformations at real argumen
 them at the complex forms `𝓗°(s)`. Two functions which are holomorphic at the forms with small numbers and agree at the real ones
 agree at all of them.
 
-* `fieldBounds_gauge`: the numbers of a form are invariant.
 * `IsGuard`, `eq_of_real_of_guard`: the continuation for the forms which satisfy a guard;
 * `eq_of_real_guarded_map`, `eq_of_real_guarded`: the continuation, with a second set on which the numbers, of the form or of its image under a real
   linear map, are smaller by a factor `E`.
@@ -19,6 +17,8 @@ agree at all of them.
 * `PairPotSetting.pairPot_gauge_real`: `prop:r-potentials-pairs`(i), the invariance at a real pair, from the invariance of the terms at
   real pairs.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix Matrix.Norms.L2Operator
 open Finset
@@ -36,35 +36,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {hG : G.LieInput} {S : SeqDom} {n : ℕ} {V : Config N (SequenceAverages.N0 S)}
   {u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-
-/-- **The numbers of a form are invariant** under a gauge transformation with values in `G` of the form and the gauge field. -/
-theorem fieldBounds_gauge {X : Set (Tor (ellT S.L S.mT))} (hu : ∀ x, u x ∈ G.carrier) {β h : ℝ}
-    {H : Form1 N (SequenceAverages.N0 S)} (hF : FieldBounds S X n V β h H) : FieldBounds S X n (V.gauge u) β h (AdF1 u H) := by
-  have hg : ∀ i y, Transports.gradU (aC S) (V.gauge u) (AdF1 u H) i y = Ad (u y) (Transports.gradU (aC S) V H i y) := fun i y =>
-    congrFun (Dfw_gauge (aC S) V u i.1 (H i.2)) y
-  have hs := Lattices.sp_pos (k := S.k) S.Lpos n
-  have h0 : 0 ≤ h := hF.nonneg
-  refine ⟨?_, ?_, ?_⟩
-  · have e : sup1On S X (AdF1 u H) = sup1On S X H := by
-      unfold sup1On
-      exact congrArg _ (funext fun q => SmallPlaquettes.norm_Ad_unitary G (hu q.2) _)
-    rw [e]; exact hF.sup
-  · have e : supGradOn S X (V.gauge u) (AdF1 u H) = supGradOn S X V H := by
-      unfold supGradOn
-      exact congrArg _ (funext fun q => by rw [hg]; exact SmallPlaquettes.norm_Ad_unitary G (hu q.2.2) _)
-    rw [e]; exact hF.grad
-  · rw [mul_comm, ← le_div_iff₀ (pow_pos hs 2)]
-    refine (holderNormOn_le_iff (by positivity)).2 fun q x x' γ hbox hne hd hγ => ?_
-    have h1 := (holderNormOn_le_iff (by positivity)).1 ((le_div_iff₀' (pow_pos hs 2)).2 hF.holder) q x x' γ hbox hne hd hγ
-    have he : endpt x γ = x' := by rw [SFBounds.endpt_eq_pend]; exact hγ.2.1
-    have hh : (V.gauge u).hol γ = u x * V.hol γ * (u x')⁻¹ := by
-      have := RegularAverages.hol_gauge V u γ x (SFBounds.chain_of_isPath γ x hγ.1)
-      rw [he] at this; exact this
-    have e : Ad ((V.gauge u).hol γ) (Transports.gradU (aC S) (V.gauge u) (AdF1 u H) q x') -
-        Transports.gradU (aC S) (V.gauge u) (AdF1 u H) q x =
-          Ad (u x) (Ad (V.hol γ) (Transports.gradU (aC S) V H q x') - Transports.gradU (aC S) V H q x) := by
-      rw [hg, hg, hh, Ad_gauge, Ad_sub]
-    rw [e, SmallPlaquettes.norm_Ad_unitary G (hu x)]; exact h1
 
 /-- The numbers of the image of a field under a linear map are bounded by a multiple of its coordinates. -/
 theorem exists_fieldBounds_map (hG : G.LieInput) {S' : SeqDom} (T : Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S'))
@@ -226,6 +197,20 @@ lemma matLine_zero {M : Mat} (hM : M ∈ G.lie) : matLine M 0 = M := by
   rw [matLine, h, zero_smul, add_zero, ← two_smul ℂ M, smul_smul]
   norm_num
 
+omit [NeZero N] in
+/-- The line through real forms passes through them at the parameter `0`. -/
+theorem BaseForms.IsReal.line_zero {P : BaseForms N S} (h : P.IsReal G) : P.line 0 = P := by
+  obtain ⟨A, K, ψ, p⟩ := P
+  have e1 : (fun μ x => matLine (A μ x) 0) = A :=
+    funext fun μ => funext fun x => matLine_zero (h.A μ x)
+  have e2 : (fun μ ν x => matLine (K μ ν x) 0) = K :=
+    funext fun μ => funext fun ν => funext fun x => matLine_zero (h.K μ ν x)
+  have e3 : (fun x => matLine (ψ x) 0) = ψ := funext fun x => matLine_zero (h.ψ x)
+  have e4 : (fun μ x => matLine (p μ x) 0) = p :=
+    funext fun μ => funext fun x => matLine_zero (h.p μ x)
+  change BaseForms.mk _ _ _ _ = _
+  rw [e1, e2, e3, e4]
+
 /-- The moved pair over a real pair with a real form is real. -/
 theorem isRealPair_pairMove {q : Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)} (hq : IsRealPair G q)
     {H : Form1 N (SequenceAverages.N0 S)} (hH : ∀ ν x, H ν x ∈ G.lie) : IsRealPair G (pairMove hG q H) := by
@@ -302,8 +287,10 @@ theorem PairTerm.pairFn_gauge {V₂ : Config N (SequenceAverages.N0 S)} {q q' : 
     show Ad ((u x)⁻¹ * u x) (H ν x) = H ν x
     rw [inv_mul_cancel, Ad_one]
   have hto : ∀ {H : Form1 N (SequenceAverages.N0 S)} {t : ℝ}, FieldBounds S i.dom n (V₂.gauge v) β t H → FieldBounds S i.dom n V₂ β t (AdF1 u H) :=
-    fun hb => by have h1 := fieldBounds_gauge hu hb; rwa [huv] at h1
-  have hbv : FieldBounds S i.dom n (V₂.gauge v) β t H := by have h1 := fieldBounds_gauge hvG hb₂; rwa [hvu] at h1
+    fun hb => by have h1 := hb.gauge_of_unitary (fun x => G.unitary _ (hu x)); rwa [huv] at h1
+  have hbv : FieldBounds S i.dom n (V₂.gauge v) β t H := by have h1 := hb₂.gauge_of_unitary
+                                                              (fun x => G.unitary _
+                                                              (hvG x)); rwa [hvu] at h1
   refine eq_of_real_guarded (X := i.dom) (Xs := i.dom) (β := β) (ts := m.ts) (E := 1) hV (V₂ := V₂.gauge v)
     (fun μ x => G.carrier.mul_mem (G.carrier.mul_mem (hvG _) (hV₂ μ x)) (G.carrier.inv_mem (hvG _))) one_pos
     (Φ₁ := fun H => pairFn hG q' f (AdF1 u H)) (Φ₂ := pairFn hG q f)
@@ -387,7 +374,7 @@ theorem PairPotSetting.pairPot_gauge_real {m : MoveNums} {P P' : FinerIdx hj.le 
   refine layerPot_transform h.layerSetting hκ _ hd' hvg hskewg hu (fun x M => ?_) hg hEq h16 hrow fun i hi hX H hH h' hh hb =>
     (h.term i hi).pairFn_gauge (hterm i hi) (hP i hi) (hP' i hi) h.V_mem
       (fun μ x => G.carrier.mul_mem (G.carrier.mul_mem (huG _) (h.V_mem μ x)) (G.carrier.inv_mem (huG _))) huG (hinv i hi) (hcfg i hi hX) (hsec i hi hX) hH hh hb
-        (fieldBounds_gauge huG hb)
+        (hb.gauge_of_unitary (fun x => G.unitary _ (huG x)))
   rw [SmallPlaquettes.norm_Ad_unitary G (huG x)]; linarith only [norm_nonneg M]
 
 end Potentials

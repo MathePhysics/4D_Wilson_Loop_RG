@@ -204,7 +204,7 @@ theorem exists_moveGauge_mem (G : GaugeGroup N) [CompactSpace G.carrier] (L : �
     (mem_determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0))
   refine H hS D U A α hα hαρ _ p.2.1 _ x hx hs
     (hW.plaqDev_le p.2.1 (hU _ p.2.1) hx hs) fun b hb ↦ ⟨hA _ _, ?_⟩
-  have hz := (D.ef_mem_Δy_iff p b.2).2 (CubeGrid.mem_sites.1 (mem_bondsIn.1 hb).1)
+  have hz := (D.ef_mem_Δy_iff p (x := b.2)).2 (mem_bondsIn.1 hb).1
   rw [← (D.sc_eq_and_mem_sites_of_ef_mem_Δy p hz).1]
   exact hAn b.1 b.2
 

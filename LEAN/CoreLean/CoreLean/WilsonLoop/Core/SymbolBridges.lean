@@ -5,8 +5,6 @@ public import CoreLean.RetainedRegularTerms
 public import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
 public import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 
-@[expose] public section
-
 /-!
 # Bridges from the symbols to upstream's momenta and signed permutations
 
@@ -37,6 +35,8 @@ Upstream's `neg μ = true` means `ε_μ = -1`, while the `sign μ = true` of
 `(P x)_{σ μ} = ε_μ x_μ`.  Upstream's type carries no group structure, so `equivSignedPerm` is an
 equivalence of types.
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

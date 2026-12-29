@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.TermReducedIntegrand
 public import CoreLean.WilsonLoop.Core.BoxDenominatorRegime
 public import CoreLean.WilsonLoop.Core.ChainBoxAtTerm
 public import CoreLean.WilsonLoop.Core.TermDataRegular
@@ -265,7 +264,7 @@ theorem HasSupportMovedMinimiser.exists_isInGaugeOfBoxes_rDecompositionTerm {r :
     {c₉ B₈ c₁₀ C₁₄ : ℝ} (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) :
     ∃ C₂₄ : ℝ, 1 ≤ C₂₄ ∧ ∀ (a : AdmissibleConstants) (M : ℕ) {aStar : ℝ}, 0 < aStar →
-      ∃ γ₀ > (0 : ℝ), ∀ {S : ParameterSystem} {ĝ : ℕ → ℝ} {c : OperationConstants S.toCubeSystem G}
+      ∃ γ₀ > (0 : ℝ), ∀ {S : ParameterSystem} {ĝ : ℕ → ℝ} {c : DensityConstants S.toCubeSystem G}
         {g : ℕ → ℝ} {n : ℕ} {t : CoreTerm S.toCubeSystem G n} {P : ROperationParams}
         {ρ : t.label.RChoice} (hρ : ρ.TreatsSmallOld P.toOperationParams) (hL : 28 ≤ S.L),
       DenominatorNumbers K hr hG eMc a γ₀ S ĝ (c.stageNumbers g) n → S.M = M → P.aStar = aStar →

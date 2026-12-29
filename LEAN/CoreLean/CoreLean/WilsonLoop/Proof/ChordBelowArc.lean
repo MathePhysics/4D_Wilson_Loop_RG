@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Proof.Lift
 public import CoreLean.WilsonLoop.Proof.TorusDist
 
-@[expose] public section
-
 /-!
 # The distance on the torus is at most the distance along the loop
 
@@ -21,6 +19,9 @@ after one turn it returns to its initial point translated by a period of the tor
 ## Main results
 
 * `CoreLean.WilsonLoop.Loop.abs_point_sub_le`: the lift is `1`-Lipschitz in each coordinate.
+* `CoreLean.WilsonLoop.Loop.torusDist_point_natCast`: at integer arc lengths the periodic distance
+  of the points of two loops is the distance `dinf` of their sites `Loop.siteAt`;
+  `CoreLean.WilsonLoop.Loop.dinf_siteAt_le`: the sites `x_a`, `x_b` are at most `b - a` apart.
 * `CoreLean.WilsonLoop.Loop.point_add_perimeter`: after one turn the lift is translated by `n`
   times the winding vector.
 * `CoreLean.WilsonLoop.Loop.torusDist_point_le_arcDist`: [WL] `eq:chord-below-arc`.
@@ -33,6 +34,8 @@ after one turn it returns to its initial point translated by a period of the tor
 * `CoreLean.WilsonLoop.Loop.torusDist_point_le_half`: two points of a loop are at periodic
   distance at most `P(C) / 2`, which gives [WL] `lem:arcs-around-set`(iii).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -95,6 +98,26 @@ theorem abs_point_sub_le {t t' : ℝ} (ht : 0 ≤ t) (htt' : t ≤ t') (μ : Fin
     push_cast at hmid
     rw [hp', hp, abs_le]
     constructor <;> nlinarith
+
+/-- **At integer arc lengths the periodic distance of the points of two loops is the distance of
+their sites**: the points `x̃_i` and `x̃'_j` lie over the sites `x_i` and `x'_j`. -/
+theorem torusDist_point_natCast [NeZero n] (C' : Loop n) (i j : ℕ) :
+    torusDist n (C.point i) (C'.point j) = Blocks.dinf (C.siteAt i) (C'.siteAt j) := by
+  have hp : ∀ (D : Loop n) (k : ℕ), D.point k = fun μ ↦ ((D.liftSite k μ : ℤ) : ℝ) :=
+    fun D k ↦ funext fun μ ↦ by simp [Loop.point]
+  rw [hp, hp, torusDist_intCast_eq_dinf, C.cast_liftSite_eq_siteAt, C'.cast_liftSite_eq_siteAt]
+
+/-- **[WL] `eq:chord-below-arc` for the sites**: the sites `x_a` and `x_b`, `a ≤ b`, of a loop are
+at `ℓ^∞`-distance at most `b - a`. -/
+theorem dinf_siteAt_le [NeZero n] {a b : ℕ} (hab : a ≤ b) :
+    Blocks.dinf (C.siteAt a) (C.siteAt b) ≤ b - a := by
+  have h : (Blocks.dinf (C.siteAt a) (C.siteAt b) : ℝ) ≤ (b : ℝ) - a := by
+    rw [← C.torusDist_point_natCast C]
+    refine torusDist_le_of_forall fun μ ↦ ?_
+    rw [abs_sub_comm]
+    exact C.abs_point_sub_le (Nat.cast_nonneg a) (by exact_mod_cast hab) μ
+  rw [← Nat.cast_sub hab] at h
+  exact_mod_cast h
 
 /-- After one turn the lift of a loop is translated by `x̃_P - x̃_0`. -/
 theorem point_add_perimeter' {t : ℝ} (ht : 0 ≤ t) (μ : Fin 4) :

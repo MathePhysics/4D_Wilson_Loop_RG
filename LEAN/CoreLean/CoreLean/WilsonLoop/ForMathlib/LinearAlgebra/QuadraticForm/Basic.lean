@@ -3,8 +3,6 @@ module
 public import Mathlib.LinearAlgebra.Matrix.BilinearForm
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 
-@[expose] public section
-
 /-!
 # Positive definite and anisotropic quadratic forms: restriction and nondegeneracy
 
@@ -25,6 +23,8 @@ public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 A Mathlib candidate, for `Mathlib/LinearAlgebra/QuadraticForm/Basic.lean`.
 -/
+
+@[expose] public section
 
 namespace QuadraticMap
 

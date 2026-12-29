@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Proof.ConstructionConstants
 public import CoreLean.WilsonLoop.Proof.CouplingFlow
 public import CoreLean.WilsonLoop.Proof.CouplingWindow
 
-@[expose] public section
-
 /-!
 # The coupling flow of the construction
 
@@ -61,6 +59,8 @@ The decrease per step at zero coupling is pinned: `A = 2 c₁ ln L` (the field `
 flow does not use its value.  The constants of `ConstructionConstants`, which the lemmas of
 [WL] Section 3 use, keep `A` as a free number with `A > 0`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -162,38 +162,32 @@ theorem invSq_succ (K k : ℕ) :
 end Target
 
 /-- The RG construction with the constants, the stopping index, and the level threshold of
-[WL], the running couplings of the flow, and the given step coefficients. -/
-def rgConstruction {N : ℕ} (G : GaugeGroup N)
+[WL] for the bound `γ_♯` on the coupling of the stopping scale, the running couplings of the flow,
+and the given step coefficients. -/
+def rgConstruction {N : ℕ} (G : GaugeGroup N) (γs : StoppingCouplingBound)
     (stepMass : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → ℂ)
     (stepCorner : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → Fin 4 × Bool → ℂ) :
     RGConstruction G L :=
-  F.toParameters.rgConstruction G F.runningCoupling stepMass stepCorner
+  (F.toParameters γs).rgConstruction G F.runningCoupling stepMass stepCorner
 
 /-- The constants of the window of the RG construction are `b = A - δ' = 2 c₁ ln L - δ'` and
 `b' = A + δ' = 2 c₁ ln L + δ'`, with `0 ≤ δ' ≤ A / 5 = (2/5) c₁ ln L` ([WL] `thm:coupling-flow`,
 `eq:flow-gamma`). -/
-theorem hasOneLoopRate {N : ℕ} (G : GaugeGroup N)
+theorem hasOneLoopRate {N : ℕ} (G : GaugeGroup N) (γs : StoppingCouplingBound)
     (stepMass : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → ℂ)
     (stepCorner : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → Fin 4 × Bool → ℂ) :
-    (F.rgConstruction G stepMass stepCorner).constants.HasOneLoopRate c₁ L := by
-  refine ⟨F.δ, F.δ_nonneg, ?_, ?_, ?_⟩
-  · have := F.δ_le
-    rw [F.A_eq] at this
-    linarith
-  · change F.A - F.δ = _
-    rw [F.A_eq]
-  · change F.A + F.δ = _
-    rw [F.A_eq]
+    (F.rgConstruction G γs stepMass stepCorner).constants.HasOneLoopRate c₁ L :=
+  F.toConstructionConstants.hasOneLoopRate_constants F.A_eq γs
 
 /-- **[WL] `thm:coupling-flow`**: the constants of the window are `b = 2 c₁ ln L - δ'`,
 `b' = 2 c₁ ln L + δ'`, and for every `ḡ ∈ (0, γ₀]` and every `K` the running couplings of the
 target `(K, ḡ)` are positive, `g_K = ḡ`, and they satisfy the window
 [WL] `eq:coupling-window`.  The step coefficients do not enter. -/
-theorem couplingFlow {N : ℕ} (G : GaugeGroup N)
+theorem couplingFlow {N : ℕ} (G : GaugeGroup N) (γs : StoppingCouplingBound)
     (stepMass : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → ℂ)
     (stepCorner : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → Fin 4 × Bool → ℂ) :
-    (F.rgConstruction G stepMass stepCorner).CouplingFlow c₁ :=
-  RGConstruction.couplingFlow_of_histories (F.hasOneLoopRate G stepMass stepCorner)
+    (F.rgConstruction G γs stepMass stepCorner).CouplingFlow c₁ :=
+  RGConstruction.couplingFlow_of_histories (F.hasOneLoopRate G γs stepMass stepCorner)
     fun gbar hg hle K ↦
     ⟨F.toTubeClass, tube hg hle, F.invSq K gbar, rfl, rfl, rfl, rfl, isHistory_invSq hg hle K,
       invSq_self hg hle K, fun _ _ ↦ rfl⟩

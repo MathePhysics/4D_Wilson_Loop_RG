@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.FinerPotentials
 public import CoreLean.RemRowsLocal
 
-@[expose] public section
-
 /-!
 # The potentials read the function `A` in their domain
 
@@ -12,6 +10,8 @@ public import CoreLean.RemRowsLocal
 and the parameters of the cubes of `Z` reads the function `A` at the bonds with both ends in `X ∪ Z` only
 (`rowsQ_local`), so that the potential of a set `Y` reads it at the bonds in `Y`.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 

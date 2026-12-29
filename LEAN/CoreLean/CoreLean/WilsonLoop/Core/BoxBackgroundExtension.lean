@@ -2,8 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoxBackground
 public import CoreLean.WilsonLoop.Core.BoxTests
-public import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
-
+public import CoreLean.WilsonLoop.Core.SmallPlaquetteTestCube
 /-!
 # The background of the box at the fields of the operation
 

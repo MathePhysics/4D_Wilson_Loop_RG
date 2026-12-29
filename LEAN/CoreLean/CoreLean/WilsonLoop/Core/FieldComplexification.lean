@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LevelOperators
 public import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
 
-@[expose] public section
-
 /-!
 # The complex fields of a torus and their translations
 
@@ -31,6 +29,8 @@ of an operator are sums of the traces of its complex Bloch fibres
   complex extension of the compression of a complex linear map which preserves the `𝔤`-valued
   functions is the map itself on the `𝔤^c`-valued functions.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

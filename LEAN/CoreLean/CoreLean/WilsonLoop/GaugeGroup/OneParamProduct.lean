@@ -3,8 +3,6 @@ module
 public import CoreLean.LieAlgebra
 public import CoreLean.WilsonLoop.GaugeGroup
 
-@[expose] public section
-
 /-!
 # The Lie product formula in `G`
 
@@ -23,6 +21,8 @@ representations of `G` (`CoreLean.WilsonLoop.UnitaryRep.IsDifferential.add`).
 
 * B. C. Hall, *Lie Groups, Lie Algebras, and Representations*, Theorem 2.11.
 -/
+
+@[expose] public section
 
 open Complex Filter Topology
 

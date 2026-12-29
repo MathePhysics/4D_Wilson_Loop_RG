@@ -35,11 +35,6 @@ The plane waves `B = e_ν e^{ip·y} T_a` at which the one-loop integrands of Sup
   extensions are `L`.
 * `LinearMap.extendSingle_re_im`: `L̃(w ⊗ X) = L(Re w ⊗ X) + i L(Im w ⊗ X)`.
 
-## Implementation notes
-
-Goes with `RealForm` (`Complex/RealForm.lean`), and with it a Mathlib candidate, next to the
-complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
-
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").

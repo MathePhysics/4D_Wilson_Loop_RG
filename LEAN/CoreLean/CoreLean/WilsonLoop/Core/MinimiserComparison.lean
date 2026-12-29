@@ -9,7 +9,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserComparisonDefs
 
 Upstream proves `prop:comparison` (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`) and
 `lem:two-moves-comparison` on its sequences `SeqDom`, with numbers which depend on `L` and `G` only
-(`RetainedVariational.retained_minimiser_comparison_moved_orbit`,
+(`RetainedVariational.retained_minimiser_comparison_and_two_moves`,
 `RetainedMinimiserComparisonTheorem.lean`), for forms given by their construction.  This file reads
 the theorem at our sequences of domains, for every block size of the second sequence, in the form
 stated in `Core/MinimiserComparisonDefs.lean`.
@@ -185,7 +185,7 @@ theorem isRestrictionComparison_of_retainedSupportComparisonAt (hr : G.IsLogRadi
     ⟨_, _, _, h⟩⟩
 
 /-- `prop:comparison` (`exists_hasRestrictionComparison`) for a second sequence with the block size
-exactly `M₁ = L^{m₁}`, from upstream's `retained_minimiser_comparison_moved_orbit`. -/
+exactly `M₁ = L^{m₁}`, from upstream's `retained_minimiser_comparison_and_two_moves`. -/
 private theorem exists_isRestrictionComparison_of_eq [ConnectedSpace G.carrier]
     (hr : G.IsLogRadius r) {L : ℕ} (hodd : Odd L) (hL : 3 ≤ L) :
     ∃ (m₁ R₂ : ℕ) (Q : ComparisonConstants), 21 * L ≤ R₂ ∧ Q.a₀ ≤ regAvgSmallConst G r L ∧
@@ -194,7 +194,7 @@ private theorem exists_isRestrictionComparison_of_eq [ConnectedSpace G.carrier]
         ⦃heM₁ : m₁ ≤ S.mT + S.k⦄ (W : D'.Support m₁ heM₁ (R₂ + 1)), D'.FitsBlock L m₁ (R₂ + 1) →
         Q.ϱ ≤ ((R' * S.L ^ m₁ : ℕ) : ℝ) → Q.Compares hG hr D' W.sites := by
   obtain ⟨m₁, R₁, R₂, aV0, εMax, ε', B₃, ρ, δ, B₆, ϱ, Ctm, -, hm₂, hR₁, hR₂, haV0, haMax, hεMax,
-    hε', hB₃, hρ, hδ, hB₆, hCtm, hup⟩ := retained_minimiser_comparison_moved_orbit
+    hε', hB₃, hρ, hδ, hB₆, hCtm, hup⟩ := retained_minimiser_comparison_and_two_moves
       (SeqDom.torus L hodd hL) hG G.isClosed_mats G.isConnected_carrier 0 (le_refl (1 : ℝ))
       (regAvgSmallConst_pos G hr.pos (by omega : 0 < L))
   have hR₂' : 21 * L ≤ R₂ := by
@@ -245,7 +245,8 @@ private theorem exists_isRestrictionComparison_of_eq [ConnectedSpace G.carrier]
     (h.ε_le_εMax.trans (min_le_left _ _)) ?_
   · obtain ⟨Ω, Z, U₀, hΩ, F, F₀, -, -, hcomp, htwo, ⟨r', hr', hmove⟩, horb⟩ := key
     exact isRestrictionComparison_of_retainedSupportComparisonAt hG hr hRM'
-      (W.supportCollar hM) hdom hval haMax h.ε_nonneg hr' rfl hcomp htwo hmove horb
+      (W.supportCollar hM) hdom hval haMax h.ε_nonneg hr' rfl hcomp htwo hmove
+      fun B hB hBl ↦ ⟨(horb B hB hBl).1, (horb B hB hBl).2.1⟩
   · exact Scales.toTorus_mono (h.Ω_subset j) hx
   · replace hx := (D'.ef_preimage_toTorus W.sites).subset hx
     exact Set.image_mono (Finset.coe_subset.2 h.W_subset) hx

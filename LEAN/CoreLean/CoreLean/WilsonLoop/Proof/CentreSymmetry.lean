@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Proof.RefineLift
 public import CoreLean.WilsonLoop.RGConstruction
 public import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
 
-@[expose] public section
-
 /-!
 # The centre symmetry and loops which wind around the torus
 
@@ -60,6 +58,8 @@ ensemble vanishes unless the product is `1` ([WL] `eq:centre-condition`).
 * The central character is defined as the normalised character on the centre; by Schur's lemma
   it is the scalar by which the centre acts.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.GaugeGroup.AdSchur
 public import CoreLean.WilsonLoop.GaugeGroup.LieL2Ad
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Gradient.LinearIsometryEquiv
 
-@[expose] public section
-
 /-!
 # The vectors fixed by the adjoint action of a simple group vanish
 
@@ -31,6 +29,8 @@ constant `u`, so each `Θ(1)(b)` is an invariant vector of the simple Lie algebr
 
 * Supplement `S-prop:current-terms`(c), the proof of `S-prop:gaussian-total`.
 -/
+
+@[expose] public section
 
 open scoped Gradient
 

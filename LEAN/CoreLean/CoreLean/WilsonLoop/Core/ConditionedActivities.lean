@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.FluctuationActivities
 public import CoreLean.WilsonLoop.Core.LinearSize
 public import CoreLean.WilsonLoop.Core.ParameterCoefficient
 
-@[expose] public section
-
 /-!
 # The activities of a fluctuation integral — `def:fluctuation-activities`(iv),(v)
 
@@ -67,6 +65,8 @@ term `𝖦` and the integral `f = ∫ 𝖦 dμ₀` at one point are `Conditionin
 * Core, `def:fluctuation-activities`(iv),(v), `def:localisation`(i),(iii), `def:data-mean`(ii),
   `lem:parameter-expansion`, `eq:parameter-expansion`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ContinuousLinearMap
 

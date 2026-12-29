@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.Label
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.Core.StepSetting
 
-@[expose] public section
-
 /-!
 # The sets of a label which its boundary terms read
 
@@ -66,6 +64,8 @@ regions) and the bonds `𝖲_i` on which the boundary fields live (`def:boundary
   are unions of cubes of `π_j`, `j ≥ 1`, this is `Y ∩ Ω₁^∼` itself.  A component meets `Ω_j` if it
   shares a site with it (ledger #114).
 -/
+
+@[expose] public section
 
 open Finset
 

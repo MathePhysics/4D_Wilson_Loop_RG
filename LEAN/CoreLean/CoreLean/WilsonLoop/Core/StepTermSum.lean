@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StepBoundaryChange
 public import CoreLean.WilsonLoop.Core.StepJacobianBound
 
-@[expose] public section
-
 /-!
 # The terms of the step summed over the regions `Λ_{n+1}` — `lem:step-term`, `def:step-operation`
 
@@ -62,13 +60,17 @@ The sum over `Λ` is taken out of the integrals over `W` and `V^{out}_n` in
 * `HistoryTests.StepIdentitySetting.regionChangeTerm_eq_regionChangeIntegral`: the term of
   `(Ω_{n+1}, 𝖱, Λ)` is the integral of the region `Λ` at the step of every choice with the region
   `Ω_{n+1}`, the set `𝖱` and `Λ_{n+1} = Λ`;
-  `StepIdentitySetting.regionChangeTerm_eq_zero_of_not_exists`,
-  `StepIdentitySetting.regionChangeTerm_eq_zero_of_not_subset`: it vanishes for a `Λ` which no
-  failing bonds give, in particular for a `Λ` outside the start of the cascade.
+  `StepIdentitySetting.regionChangeTerm_eq_zero_of_notMem_cascadeRegions`: it vanishes for a `Λ`
+  which is not a region of the cascade.
 * `StepIdentitySetting.norm_fluctIntegrand_le`,
   `StepIdentitySetting.exists_forall_norm_fluctIntegrand_le`,
   `StepIdentitySetting.integrableOn_fluctIntegrand`: the integrand over `A` is bounded uniformly on
   `T₃`, and integrable on its domain.
+* `StepIdentitySetting.exists_forall_abs_stepOuterWeight_le`,
+  `StepIdentitySetting.exists_forall_abs_outerFactor_le`: the outer factors are bounded uniformly on
+  `T₂`; `StepIdentitySetting.integrableOn_outerFactor_smul_setIntegral_smul_fluctIntegrand`,
+  `StepIdentitySetting.integrableOn_integrand`: the integrand over `W`, with a weight of `A` or
+  without, is integrable on `T₂`.
 * `StepIdentitySetting.integral_fluctIntegrand_eq_sum_regionFluctIntegral`: the integral over `A`
   is the sum over the regions of the terms before the change of variables.
 * `StepIdentitySetting.regionFluctIntegral_eq_regionChangeTerm`,
@@ -98,6 +100,8 @@ The sum over `Λ` is taken out of the integrals over `W` and `V^{out}_n` in
   variables"), `thm:step-identity` and its proof ("the grouping by the new region"),
   `prop:boundary-change`, `eq:boundary-change-identity`, `def:step-regions`(i), (vi).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 
@@ -363,20 +367,22 @@ theorem regionChangeTerm_eq_regionChangeIntegral (σ : ℓ.StepChoice hk)
 variable {Ω : ℓ.newRegions hk} {R : Finset (C.s (n + 1) hk).Idx} {Λ : Finset (C.r (n + 1) hk).Idx}
   {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier} {Vout : ℓ.stepOutBonds Ω → G.carrier}
 
-/-- **The term of a union `Λ` which no failing bonds give vanishes** (Core, the remark after
-`def:step-operation`): its indicator `𝟏_Λ` is zero (`regionIndicator_eq_zero_of_not_exists`), so
-that the sum over `Λ` runs in effect over the regions of the cascade. -/
-theorem regionChangeTerm_eq_zero_of_not_exists (h : ¬∃ F, C.cascadeRegion hk Ω R F = Λ) :
+/-- **The term of a union `Λ` which is not a region of the cascade vanishes** (Core, the remark
+after `def:step-operation`): its indicator `𝟏_Λ` is zero
+(`regionIndicator_eq_zero_of_notMem_cascadeRegions`), so that the sum over `Λ` runs in effect over
+the regions of the cascade. -/
+theorem regionChangeTerm_eq_zero_of_notMem_cascadeRegions (h : Λ ∉ C.cascadeRegions hk Ω R) :
     T.regionChangeTerm Ω R t' Λ Φ w Vout = 0 :=
-  (T.fibreStep (.ofCascade Ω R Λ) w Vout).regionChangeIntegral_eq_zero_of_not_exists h ..
+  HistoryTests.BoundaryChangeStep.regionChangeIntegral_eq_zero_of_notMem_cascadeRegions
+    (T.fibreStep (.ofCascade Ω R Λ) w Vout) h ..
 
 /-- **The term of a union `Λ` outside the start of the cascade vanishes** (Core, the remark after
-`def:step-operation`): no failing bonds give it (`regionChangeTerm_eq_zero_of_not_exists`,
-`CubeSystem.cascadeRegion_subset_cascadeStart`). -/
+`def:step-operation`): it is not a region of the cascade
+(`CubeSystem.notMem_cascadeRegions_of_not_subset`). -/
 theorem regionChangeTerm_eq_zero_of_not_subset (h : ¬Λ ⊆ C.cascadeStart hk Ω R) :
     T.regionChangeTerm Ω R t' Λ Φ w Vout = 0 :=
-  T.regionChangeTerm_eq_zero_of_not_exists t' Φ fun ⟨_, hF⟩ ↦
-    h (hF ▸ CubeSystem.cascadeRegion_subset_cascadeStart)
+  T.regionChangeTerm_eq_zero_of_notMem_cascadeRegions t' Φ
+    (CubeSystem.notMem_cascadeRegions_of_not_subset h)
 
 variable {Φ} in
 /-- **The term of `(Ω_{n+1}, 𝖱, Λ)` vanishes where the other factors of the integrand over `A`
@@ -455,6 +461,107 @@ theorem integrableOn_fluctIntegrand (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c,
     (T.aestronglyMeasurable_stepFluctIntegrand hΦ Ω R Vout hw) M
     ((ae_restrict_iff' (measurableSet_fluctDomain _ _)).2
       (Filter.Eventually.of_forall (hM Vout w hw)))
+
+/-! ### Bounds of the outer factors, uniform on `T₂` -/
+
+/-- **The factors `χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` of `eq:step-identity` are bounded uniformly on
+`T₂`** (Core, `def:step-weights`(iii), `eq:step-constant`, `lem:jacobian-factor`(ii),(iv)): the
+test lies in `[0, 1]` (`regionTest_mem_Icc`), `E₀` reads only `g_n`, `ε_n` and `Ω_{n+1}`, and the
+factor `z^{(n)}` of the central bonds at the reference field of a field `W ∈ 𝒲` is at most
+`z̄ = (L^{3d} e^{d/3})^{#𝖼'}` (`stepCentralBound`, `centralFactor_stepReference_le`). -/
+theorem exists_forall_abs_stepOuterWeight_le (Ω : ℓ.newRegions hk) :
+    ∃ c, ∀ (Vout : ℓ.stepOutBonds Ω → G.carrier)
+      (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier), w ∈ T.regularSet Ω Vout →
+      |H.stepOuterWeight ℓ T.hLR Ω (T.W Ω).sites T.V T.g w (T.outField Ω Vout)| ≤ c := by
+  set e := Real.exp (stepConstant H.cubeTest.hG C.toScales n hk T.g (H.ε n).toReal
+    ((C.r (n + 1) hk).unionSites Ω))
+  have he : 0 < e := Real.exp_pos _
+  refine ⟨e * H.stepCentralBound ℓ T.hLR Ω, fun Vout w hw ↦ ?_⟩
+  rw [abs_of_nonneg (stepOuterWeight_nonneg ..), stepOuterWeight]
+  exact mul_le_mul (mul_le_of_le_one_left he.le (H.regionTest_mem_Icc ..).2)
+    (T.centralFactor_stepReference_le Ω hw) (T.centralFactor_stepReference_nonneg Ω Vout w) he.le
+
+/-- **The outer factors `f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` are bounded uniformly on `T₂`**, for a
+bounded function `f` (`exists_forall_abs_stepOuterWeight_le`). -/
+theorem exists_forall_abs_outerFactor_le {f : GField G (C.cellNum (n + 1)) → ℝ}
+    (hfb : ∃ c, ∀ V', |f V'| ≤ c) (Ω : ℓ.newRegions hk) :
+    ∃ c, ∀ (Vout : ℓ.stepOutBonds Ω → G.carrier)
+      (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier), w ∈ T.regularSet Ω Vout →
+      |T.outerFactor Ω f w Vout| ≤ c := by
+  obtain ⟨cf, hcf⟩ := hfb
+  obtain ⟨cO, hcO⟩ := T.exists_forall_abs_stepOuterWeight_le Ω
+  refine ⟨cf * cO, fun Vout w hw ↦ ?_⟩
+  rw [outerFactor, stepOuterFactor, abs_mul]
+  have hcf₀ := (abs_nonneg _).trans (hcf (H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout)))
+  exact mul_le_mul (hcf _) (hcO Vout w hw) (abs_nonneg _) hcf₀
+
+/-! ### The integrand over `W`, with a weight of the fluctuation -/
+
+/-- **The integral over `A` of the integrand of a term, with a weight `ρ(A)` bounded by `1`, is
+bounded uniformly on `T₂`** (Core, tacit in `thm:step-identity` and `lem:step-term`), for a bounded
+function `Φ`: by the volume of the domain of the integral over `A` (compact,
+`isCompact_fluctDomain`) times the uniform bound of the integrand over `A`
+(`exists_forall_norm_fluctIntegrand_le`).  The constant serves every weight; the weights used are
+`1` and the indicators `𝟏_Λ`. -/
+theorem exists_forall_norm_setIntegral_smul_fluctIntegrand_le (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
+    (Ω : ℓ.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) :
+    ∃ c, ∀ ρ : (ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG) → ℝ, (∀ A, ‖ρ A‖ ≤ 1) →
+      ∀ (Vout : ℓ.stepOutBonds Ω → G.carrier)
+        (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier), w ∈ T.regularSet Ω Vout →
+        ‖∫ A in fluctDomain H.cubeTest.hG T.g (H.stepRadius O n),
+          ρ A • T.fluctIntegrand Ω R Φ A w (T.outField Ω Vout)‖ ≤ c := by
+  obtain ⟨M, hM⟩ := T.exists_forall_norm_fluctIntegrand_le hΦb Ω R
+  refine ⟨M * volume.real (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)),
+    fun ρ hρ Vout w hw ↦ norm_setIntegral_le_of_norm_le_const
+      (isCompact_fluctDomain T.hyp.g_pos _).measure_lt_top fun A hA ↦ ?_⟩
+  rw [norm_smul]
+  exact (mul_le_of_le_one_left (norm_nonneg _) (hρ A)).trans (hM Vout w hw A hA)
+
+/-- **The integrand over `W`, with a Borel weight `ρ(A)` bounded by `1` in the integral over `A`,
+is integrable on `T₂`** (Core, tacit in `thm:step-identity` and `lem:step-term`, which take finite
+sums out of the integrals over `V^{out}_n` and `W`), for bounded Borel functions `Φ` and `f`: it is
+Borel on `T₂` (`aestronglyMeasurable_smul_setIntegral_smul_stepFluctIntegrand_comp`) and bounded
+there (`exists_forall_abs_outerFactor_le`,
+`exists_forall_norm_setIntegral_smul_fluctIntegrand_le`), for the finite product of the Haar
+measures.  The weight `1` is the term of `(Ω_{n+1}, 𝖱)` (`integrableOn_integrand`), and `𝟏_Λ` that
+of `(Ω_{n+1}, 𝖱, Λ)`. -/
+theorem integrableOn_outerFactor_smul_setIntegral_smul_fluctIntegrand (hΦ : StronglyMeasurable Φ)
+    (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c) {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f)
+    (hfb : ∃ c, ∀ V', |f V'| ≤ c) (Ω : ℓ.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
+    {ρ : (ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG) → ℝ} (hρ : Measurable ρ)
+    (hρ1 : ∀ A, ‖ρ A‖ ≤ 1) :
+    IntegrableOn (fun p : (ℓ.stepOutBonds Ω → G.carrier) ×
+        ((ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier) ↦
+      T.outerFactor Ω f p.2 p.1 • ∫ A in fluctDomain H.cubeTest.hG T.g (H.stepRadius O n),
+        ρ A • T.fluctIntegrand Ω R Φ A p.2 (T.outField Ω p.1))
+      (T.outerDomain Ω) ((Measure.pi fun _ ↦ haar G).prod (Measure.pi fun _ ↦ haar G)) := by
+  obtain ⟨cO, hcO⟩ := T.exists_forall_abs_outerFactor_le hfb Ω
+  obtain ⟨cI, hcI⟩ := T.exists_forall_norm_setIntegral_smul_fluctIntegrand_le hΦb Ω R
+  refine IntegrableOn.of_bound (measure_lt_top _ _) ?_ (cO * cI)
+    ((ae_restrict_iff' (T.measurableSet_outerDomain Ω)).2
+      (Filter.Eventually.of_forall fun p hp ↦ ?_))
+  · exact (H.aestronglyMeasurable_smul_setIntegral_smul_stepFluctIntegrand_comp T.minimiserSetting
+      T.F (T.W Ω) (T.isStepReferenceFamily Ω) T.hyp.mul_stepRadius_le
+      T.hyp.g_pos.le (H.stepRadius_nonneg O n) le_rfl hf R hΦ hρ
+      (μ := (Measure.pi fun _ ↦ haar G).prod (Measure.pi fun _ ↦ haar G))
+      (T.measurableSet_outerDomain Ω) (ψ := fun p ↦ p) measurable_id' fun _ hp ↦ hp :)
+  rw [norm_smul, Real.norm_eq_abs]
+  exact mul_le_mul (hcO p.1 p.2 hp) (hcI ρ hρ1 p.1 p.2 hp) (norm_nonneg _)
+    ((abs_nonneg _).trans (hcO p.1 p.2 hp))
+
+/-- **The integrand of the term of `(Ω_{n+1}, 𝖱)` is integrable on `T₂`** (Core, tacit in
+`thm:step-identity`): the weight `1` of
+`integrableOn_outerFactor_smul_setIntegral_smul_fluctIntegrand`. -/
+theorem integrableOn_integrand (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
+    {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c)
+    (Ω : ℓ.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) :
+    IntegrableOn (fun p : (ℓ.stepOutBonds Ω → G.carrier) ×
+        ((ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier) ↦
+      T.integrand Ω R f Φ p.2 (T.outField Ω p.1))
+      (T.outerDomain Ω) ((Measure.pi fun _ ↦ haar G).prod (Measure.pi fun _ ↦ haar G)) := by
+  simpa only [one_smul, integrand_outField] using
+    T.integrableOn_outerFactor_smul_setIntegral_smul_fluctIntegrand hΦ hΦb hf hfb Ω R
+      (ρ := fun _ ↦ 1) measurable_const fun _ ↦ norm_one.le
 
 /-! ### The term of a region `Λ` before the change of variables -/
 
@@ -562,8 +669,8 @@ theorem integral_fluctIntegrand_eq_sum_regionChangeTerm {B : BoundaryChangeConst
 /-- **The summand of a region `Λ` of a term of `eq:step-identity`, after the change of variables
 of `Λ`, at every `W ∈ 𝒲`** (Core, `lem:step-term`, "The change of variables"): under the
 hypotheses of `prop:boundary-change` on the numbers (`BoundaryChangeNumbers`, which read no
-choice) and `Λ_n ⊆ W(Ω_{n+1})`, the factors `χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` times the term of
-`(Ω_{n+1}, 𝖱, Λ)` before the change of variables (`regionFluctIntegral`) are these factors times
+choice) and `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, the factors `χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` times the term
+of `(Ω_{n+1}, 𝖱, Λ)` before the change of variables (`regionFluctIntegral`) are these factors times
 the term after it (`regionChangeTerm`); with `f`, `mul_smul`.  Where the plaquette tests of
 `Ω^{∼2}_{n+1}` do not vanish at the reference field of the fibre, the hypotheses of the
 proposition hold at the step of the region (`hyp_toBoundaryChangeStep`), and the terms agree
@@ -573,7 +680,8 @@ and both sides are `0`.  The Core fixes the fibres "at which `ζ(Ω^c_{n+1}) χ_
 not vanish". -/
 theorem smul_regionFluctIntegral_eq_smul_regionChangeTerm {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (Ω : ℓ.newRegions hk) (hΛ : ℓ.stepOuter Ω ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx}
+    (Ω : ℓ.newRegions hk) (hΛ : T.ContainsBoundaryHull Ω)
+    {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     (Λ : Finset (C.r (n + 1) hk).Idx) (Φ : GField G (C.cellNum n) → E)
     (Vout : ℓ.stepOutBonds Ω → G.carrier)
@@ -596,41 +704,6 @@ theorem smul_regionFluctIntegral_eq_smul_regionChangeTerm {B : BoundaryChangeCon
     setIntegral_eq_zero_of_forall_eq_zero fun A hA ↦ ?_]
   rw [fluctIntegrand, stepFluctIntegrand]
   exact smul_eq_zero_of_right _ (smul_eq_zero_of_right _ (h₀ A hA))
-
-/-! ### The bounds of the outer factors -/
-
-/-- **The factors `χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` of `eq:step-identity` are bounded uniformly on
-`T₂`** (Core, `def:step-weights`(iii), `eq:step-constant`, `lem:jacobian-factor`(ii),(iv)): the
-test lies in `[0, 1]` (`regionTest_mem_Icc`), `E₀` reads only `g_n`, `ε_n` and `Ω_{n+1}`, and the
-factor `z^{(n)}` of the central bonds at the reference field of a field `W ∈ 𝒲` is at most
-`(L^{3d} e^{d/3})^{#𝖼'}` (`centralFactor_stepReference_le`). -/
-theorem exists_forall_abs_stepOuterWeight_le (Ω : ℓ.newRegions hk) :
-    ∃ c, ∀ (Vout : ℓ.stepOutBonds Ω → G.carrier)
-      (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier), w ∈ T.regularSet Ω Vout →
-      |H.stepOuterWeight ℓ T.hLR Ω (T.W Ω).sites T.V T.g w (T.outField Ω Vout)| ≤ c := by
-  set d := Module.finrank ℝ (GaugeGroup.LieSpace H.cubeTest.hG)
-  set e := Real.exp (stepConstant H.cubeTest.hG C.toScales n hk T.g (H.ε n).toReal
-    ((C.r (n + 1) hk).unionSites Ω))
-  have he : 0 < e := Real.exp_pos _
-  refine ⟨e * ((C.L : ℝ) ^ (3 * d) * Real.exp (d / 3)) ^ (ℓ.stepCoordinateSets T.hLR Ω).coarse.card,
-    fun Vout w hw ↦ ?_⟩
-  rw [abs_of_nonneg (stepOuterWeight_nonneg ..), stepOuterWeight]
-  exact mul_le_mul (mul_le_of_le_one_left he.le (H.regionTest_mem_Icc ..).2)
-    (T.centralFactor_stepReference_le Ω hw) (T.centralFactor_stepReference_nonneg Ω Vout w) he.le
-
-/-- **The outer factors `f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` are bounded uniformly on `T₂`**, for a
-bounded function `f` (`exists_forall_abs_stepOuterWeight_le`). -/
-theorem exists_forall_abs_outerFactor_le {f : GField G (C.cellNum (n + 1)) → ℝ}
-    (hfb : ∃ c, ∀ V', |f V'| ≤ c) (Ω : ℓ.newRegions hk) :
-    ∃ c, ∀ (Vout : ℓ.stepOutBonds Ω → G.carrier)
-      (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier), w ∈ T.regularSet Ω Vout →
-      |T.outerFactor Ω f w Vout| ≤ c := by
-  obtain ⟨cf, hcf⟩ := hfb
-  obtain ⟨cO, hcO⟩ := T.exists_forall_abs_stepOuterWeight_le Ω
-  refine ⟨cf * cO, fun Vout w hw ↦ ?_⟩
-  rw [outerFactor, stepOuterFactor, abs_mul]
-  have hcf₀ := (abs_nonneg _).trans (hcf (H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout)))
-  exact mul_le_mul (hcf _) (hcO Vout w hw) (abs_nonneg _) hcf₀
 
 end StepIdentitySetting
 

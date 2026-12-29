@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StraightAverages
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 
-@[expose] public section
-
 /-!
 # The plaquette test of a cube at the scale `j`
 
@@ -101,6 +99,8 @@ in `Core/MinimalOrbit.lean`).
   `1` of the average `V₁ = M(V₀)` is the image of the decomposition of `ϱ` by the tests of
   `M(V₀)` (the first step of the Core, `def:step-regions`(i) at `n = 0`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 

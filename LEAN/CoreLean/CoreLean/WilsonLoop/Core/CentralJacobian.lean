@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.RealUnitAverage
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
 public import Mathlib.Analysis.Calculus.LineDeriv.Basic
 
-@[expose] public section
-
 /-!
 # The central bond of one coarse bond — the factor `det(I - (L q_c)⁻¹ K_c)`
 
@@ -58,6 +56,8 @@ identities and the positivity of the factor at a setting of the coordinates.
 * Core, `lem:unit-average-bond`, `prop:unit-linearising`, `eq:unit-linearising`,
   `thm:fluctuation-coordinates`(iii) and its proof, `eq:central-jacobian`, `eq:central-change`.
 -/
+
+@[expose] public section
 
 open Filter Topology
 

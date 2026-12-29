@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.LinkedClasses
 
-@[expose] public section
-
 /-!
 # Families of marked polymers — the bijection behind `eq:marked-polymer-sum`
 
@@ -57,6 +55,8 @@ members of such a pair `(𝔐, 𝒵)` are its members.  This file gives these no
 * Core, `lem:fluctuation-identity` (linked classes, marked polymers, the proof of (iv)),
   `eq:marked-polymer-sum`, `def:polymers`, `lem:marked-expansion` (`Ξ(𝔐)`).
 -/
+
+@[expose] public section
 
 open Finset SimpleGraph
 

@@ -30,11 +30,6 @@ onto the transverse fields.
 * `RealForm.rangeProj_comp_self_of_isUnit`, `RealForm.range_rangeProj`: for `T^* T` invertible it
   fixes the range of `T`, and it is onto that range.
 * `RealForm.isUnit_adjoint_comp_self_iff`: `T^* T` is invertible exactly when `T` is injective.
-
-## Implementation notes
-
-Goes with `RealForm` (`Complex/RealForm.lean`), and with it a Mathlib candidate, next to the
-complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
 -/
 
 @[expose] public section

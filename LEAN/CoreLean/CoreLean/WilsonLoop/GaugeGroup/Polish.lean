@@ -4,8 +4,6 @@ public import CoreLean.Algebra
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
 public import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
 
-@[expose] public section
-
 /-!
 # A compact gauge group is a Polish space
 
@@ -21,6 +19,8 @@ Borel sets of gauge fields are Borel (`CoreLean.WilsonLoop.IsAdaptedChart.measur
 
 * `CoreLean.GaugeGroup.instPolishSpaceCarrier`: a compact gauge group is Polish.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

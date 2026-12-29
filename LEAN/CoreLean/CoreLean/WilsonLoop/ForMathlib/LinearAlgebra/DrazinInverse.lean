@@ -4,8 +4,6 @@ public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.LinearAlgebra.Projection
 public import Mathlib.RingTheory.Artinian.Module
 
-@[expose] public section
-
 /-!
 # The Drazin inverse of an endomorphism
 
@@ -60,6 +58,8 @@ generalised eigenspaces are not.
 * `Module.End.self_mul_drazinInverse_mul_self_of_disjoint`: `f fᴰ f = f` where
   `ker f ⊓ ran f = ⊥` (`fᴰ` is then the group inverse of `f`).
 -/
+
+@[expose] public section
 
 open Submodule LinearMap
 

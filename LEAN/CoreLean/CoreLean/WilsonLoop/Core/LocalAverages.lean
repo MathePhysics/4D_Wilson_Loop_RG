@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.MinimiserExistence
 public import CoreLean.WilsonLoop.Core.AveragePlaquettes
 public import CoreLean.WilsonLoop.Core.SequenceSupport
 
-@[expose] public section
-
 /-!
 # The local iterated averages — `M^j = Mpow` on the backward cone of a bond
 
@@ -97,6 +95,8 @@ of `𝔙_W(V)` therefore read upstream's holomorphic averages.
 * Core, `def:average`, `eq:average`, `def:block-paths`, `lem:average`(ii),
   `lem:average-domain`(i), `def:regular-fields`, `def:support`, `prop:regular-averages`(ii).
 -/
+
+@[expose] public section
 
 noncomputable section
 

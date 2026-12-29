@@ -3,8 +3,6 @@ module
 public import CoreLean.UnitLocalFieldProof
 public import CoreLean.WilsonLoop.Core.BoundaryTransport
 
-@[expose] public section
-
 /-!
 # The average of a moved configuration at a bond
 
@@ -18,6 +16,8 @@ public import CoreLean.WilsonLoop.Core.BoundaryTransport
 The levels of the pair (`admissiblePair_order_levels`) give `m' = v₋e^{iB}m v₊⁻¹` with `‖B‖ ≤ 2t` and `v_± = e^{iZ_±}`,
 `‖Z_±‖ ≤ C₂t`. The forms `A` and `H` contain the spacing `a₀`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open NormedSpace

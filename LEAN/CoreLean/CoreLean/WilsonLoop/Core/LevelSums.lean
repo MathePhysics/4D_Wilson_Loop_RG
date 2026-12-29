@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.SymbolForm
 public import CoreLean.WilsonLoop.Core.MinimalSequence
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
 
-@[expose] public section
-
 /-!
 # The minimiser at the trivial background, its lifts to the levels, and the sums over the levels
 
@@ -77,6 +75,8 @@ to the levels, bounds the curvature of each level, and proves `S-lem:level-sums`
 * Core `def:symbols`, `prop:momentum-space`, `eq:average-symbols`.
 -/
 
+@[expose] public section
+
 open Finset Matrix CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 
 noncomputable section
@@ -120,6 +120,13 @@ theorem castHom_aliasLabel {K K' : ℕ} (h : K ∣ K') (q : Site K) (m : Fin 4 �
   rw [aliasLabel, map_intCast]
   push_cast
   rw [ZMod.natCast_self, zero_mul, add_zero]
+
+/-- **The aliases of a label `q ≠ 0` have labels `≠ 0`**: on a lattice `(ℤ/K')^4` with `K ∣ K'`,
+the label of the alias reduces to `q` (`castHom_aliasLabel`). -/
+theorem aliasLabel_ne_zero {K K' : ℕ} (h : K ∣ K') {q : Site K} (hq : q ≠ 0) (m : Fin 4 → ℤ) :
+    aliasLabel K' q m ≠ 0 := fun h₀ ↦ hq <| funext fun μ ↦ by
+  rw [← castHom_aliasLabel h q m μ, h₀]
+  simp
 
 /-! ### The momenta of the aliases on a finer lattice -/
 
@@ -240,8 +247,7 @@ theorem levelField_zero (S : Scales) {k i : ℕ} (hi : i ≤ k) (hk : k ≤ S.mT
   have hdvd := S.cellNum_dvd_cellNum hi hk
   ext μ
   rw [levelField, Pi.zero_apply, Finset.filter_false_of_mem, Finset.sum_empty, mul_zero]
-  intro m _ hm
-  exact hq (funext fun ν ↦ by rw [← castHom_aliasLabel hdvd q m ν, hm]; simp)
+  exact fun m _ ↦ aliasLabel_ne_zero hdvd hq m
 
 /-! ### The curvature of the field of a level -/
 

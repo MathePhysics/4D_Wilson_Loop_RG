@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Proof.CornerIsolation
 
-@[expose] public section
-
 /-!
 # Loops on a torus: segments, separation, and corner isolation
 
@@ -39,6 +37,8 @@ assumes `N ≥ 4` even, which is not needed.
 * `CoreLean.WilsonLoop.Loop.separation_eq_of_no_corner`: `δ(C) = N` for a loop without corners
   ([WL] `prop:loops-on-torus`(iv)).
 -/
+
+@[expose] public section
 
 noncomputable section
 

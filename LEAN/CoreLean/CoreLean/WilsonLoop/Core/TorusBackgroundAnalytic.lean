@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
-public import CoreLean.WilsonLoop.Core.AxialMinimiserContinuity
+public import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
 public import CoreLean.WilsonLoop.Core.TorusMovedBackground
 
 /-!

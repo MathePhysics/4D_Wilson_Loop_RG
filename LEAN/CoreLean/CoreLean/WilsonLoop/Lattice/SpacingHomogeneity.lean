@@ -3,8 +3,6 @@ module
 public import CoreLean.CubicBound
 public import CoreLean.PairConcrete
 
-@[expose] public section
-
 /-!
 # Homogeneity of the lattice operators in the spacing — dilation, physical dimension
 
@@ -63,6 +61,8 @@ change.  The transport of the index sets along the dilation is a separate step.
   `def:hessian` (`eq:hessian-form`), `def:operators`(iii), `def:landau-operators`.
 * [WL] proof of `lem:infinite-volume` (the change of units).
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

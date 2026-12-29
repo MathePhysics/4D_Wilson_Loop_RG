@@ -4,8 +4,6 @@ public import Mathlib.Algebra.Lie.Classical
 public import Mathlib.Algebra.Lie.TraceForm
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
 
-@[expose] public section
-
 /-!
 # The Killing forms of `𝔤𝔩(n)` and `𝔰𝔩(n)`; double commutators and `star`
 
@@ -34,6 +32,8 @@ which Mathlib does not make a global instance: the statements on `𝔤𝔩(n)` h
 `attribute [local instance 100] LieRing.ofAssociativeRing`, and their users need the same local
 instance (as for Mathlib's `LieAlgebra.SpecialLinear.sl`).
 -/
+
+@[expose] public section
 
 open LinearMap LieAlgebra
 

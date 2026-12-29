@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Proof.SmallLoops
 public import CoreLean.WilsonLoop.Proof.ChordArc
 
-@[expose] public section
-
 /-!
 # The chord–arc constant and the corner isolation; the square properties
 
@@ -40,6 +38,8 @@ not correct for a cube whose corners are not sites (a bond may cross a thin cube
 site in it); here the points of the bonds in the set are used instead, which gives the same
 bound `2 Λ(C) (s + 1)`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

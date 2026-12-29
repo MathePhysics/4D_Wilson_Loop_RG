@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.RegularFields
 
-@[expose] public section
-
 /-!
 # No bonds or plaquettes in the empty set
 
@@ -15,6 +13,8 @@ domain `Ω_j` of a scale beyond the last are therefore vacuous.
 
 * `CoreLean.WilsonLoop.bondsIn_empty`, `CoreLean.WilsonLoop.plaquettesIn_empty`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

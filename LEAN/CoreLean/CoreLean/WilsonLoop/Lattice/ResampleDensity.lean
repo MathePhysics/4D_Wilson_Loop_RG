@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityBind
 public import CoreLean.WilsonLoop.Lattice.Resample
 
-@[expose] public section
-
 /-!
 # The resampling of a gauge field and densities
 
@@ -28,6 +26,8 @@ commute (`Core/RComponentComm.lean`).
 
 * Core, `def:box-weight`(iv), `eq:r-prime`, `def:r-operation`, `eq:r-component`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 

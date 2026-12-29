@@ -1,13 +1,14 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoxWeightSupport
 public import CoreLean.WilsonLoop.Core.CubeTest
 public import CoreLean.WilsonLoop.Core.DeviationTest
 public import CoreLean.WilsonLoop.Core.FieldAverageDomain
+public import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
+public import CoreLean.WilsonLoop.Core.ROperationParams
 public import CoreLean.WilsonLoop.Core.RLabel
 public import CoreLean.WilsonLoop.Core.StepRegions
 public import CoreLean.WilsonLoop.Core.VariationalCovariance
-
-@[expose] public section
 
 /-!
 # Data with a history
@@ -35,10 +36,13 @@ data `V` of the label have a history is defined by induction on the formation:
   (c) no factor of the test functions of `def:step-regions`(i) and (iii) for the cubes of
   `Ω_{n+1}^{∼2}` vanishes at `V_n`;
 * (iii) if the label is formed by an operation of the order `n`, with `𝒵` the union of the
-  components in which the two labels differ, then `V` has a history if there is data `W` of the
-  old label such that (a) `W` has a history and `χ_n(Ω_n)` does not vanish at `W`; (b) `V`
-  equals `W` on the bonds of the layers with no end in `𝒵^{∼-2}`, the operation `∼` being that
-  of `𝗋_n`.
+  small and old components in which the two labels differ, then `V` has a history if there is
+  data `W` of the old label such that (a) `W` has a history and `χ_n(Ω_n)` does not vanish at
+  `W`; (b) `V` equals `W` on the bonds of the layers with no end in `𝒵^{∼-2}`, the operation `∼`
+  being that of `𝗋_n`; (c) for every relic region `(Y, n)` of the new label, a component of `𝒵`
+  which the operation leaves in the region of large fields, the function `χ_{n,Λ}` of `Y`
+  (`def:box-background`(i)) does not vanish at `V`, and there is an isometry `r` for which `V`
+  equals `id` on the bonds of `G_r` and `w^r_Y(V) ≠ 0` (`eq:box-weight`).
 
 ## The definitions here
 
@@ -57,6 +61,14 @@ data `V` of the label have a history is defined by induction on the formation:
   `Ω_{n+1}^{∼2}` vanishes, `def:history`(ii)(c).
 * `CoreLean.WilsonLoop.Data.withStep`: data with given fields on the layers `n` and `n + 1`;
   `Data.afterStep`: the data after a step, the label's below `n`, `V_n` and `M(V_n)`.
+* `CoreLean.WilsonLoop.HistoryNumbers`: the numbers of all the tests of a history, those of the
+  steps (`HistoryTests`), the data of the operations of all orders and the number `boxSmallness`
+  of the critical sets of the backgrounds of the boxes.
+* `CoreLean.WilsonLoop.Label.relicField`: the field `V_n` on the bonds with an end in a component
+  `Y`, and `1` elsewhere, at which the tests of a relic region are read.
+* `CoreLean.WilsonLoop.HistoryNumbers.RelicTestsPass`, `.OperationTestsPass`: `χ_{n,Λ} ≠ 0` and,
+  for some isometry `r`, `V_n = 1` on `G_r` and `w^r_Y(V_n) ≠ 0`, at a relic region `(Y, n)`,
+  respectively at every relic region which an operation forms, `def:history`(iii)(c).
 * `CoreLean.WilsonLoop.Label.Formation.HasHistory`: `def:history`.
 
 ## Main results
@@ -66,6 +78,9 @@ data `V` of the label have a history is defined by induction on the formation:
   the data after the step.
 * `CoreLean.WilsonLoop.Label.Formation.hasHistory_congr`: whether data have a history depends
   only on their values on the bonds of the layers of the label, the data of the label.
+* `HistoryTests.regionTest_succ_unionSites` and `HistoryTests.deviationTestProduct_unionSites`
+  write the plaquette and deviation tests on a union of cubes of `𝗋_{n+1}` as products over
+  the cubes of `𝗌_{n+1}` in the union.
 * `CoreLean.WilsonLoop.HistoryTests.regionTest_gauge`, `.labelTest_gauge`,
   `.plaquetteTestProduct_gauge`: the test functions `χ_j(X)`, `χ_n(Ω_n)` and the plaquette tests
   of a step are invariant under every gauge transformation of `T^{(j)}`, in particular under the
@@ -91,12 +106,27 @@ data `V` of the label have a history is defined by induction on the formation:
 * **The cubes of `Ω_{n+1}^{∼2}`** are the cubes of `𝗌_{n+1}` contained in the union of the cubes
   of `enlargeIter 2 Ω_{n+1}` of `𝗋_{n+1}` (`Label.stepTestRegion`).  Each is a cube of `D₁` and
   of `D₃` outside `𝖯` and `𝖰` (the remark after `def:history`), so that `f'` is defined at it.
+* **The relic regions.**  The tests of (iii)(c) are functions of the field `V_n` on the bonds of
+  `T^{(n)}` with an end in `Y`, the data of the new label in `Y`; the Lean functions
+  (`CubeTestParams.boxTestFactor`, `CubeTestParams.IsBoxWeightSupport`) take a whole field, and
+  are evaluated at the field equal to `V_n` on these bonds and to `1` elsewhere
+  (`Label.relicField`), so that the condition reads the data of the label only
+  (`hasHistory_congr`).  Their numbers, the data of the operation of the order `n` and the
+  number `boxSmallness`, are part of `HistoryNumbers`, as the numbers of the tests of the steps
+  are.
+* **The small and old components.**  The Core's `𝒵` of (iii) is a union of small and old
+  components; `Label.RChoice` does not record that its treated components are, so (iii) asks it
+  of the operation (`Label.RChoice.TreatsSmallOld`, with the data `op n` of `HistoryNumbers`).
+  Without it a relic region could have an empty box `Λ_Y` (at an order at which no component is
+  small and old, e.g. `n = 1`), and (c) would not bound the data in `Y^{∼-6}`.
 * **Measurability.**  The set of the data with a history is analytic, and is not shown to be
   Borel; a term of a density carries a Borel subset of it (see the implementation note "The
   history set of a term" of `Core/Density.lean`).
 * **The group.**  The statements do not assume the group connected; the Core's group is compact
   and connected (`sec:group`).
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -175,6 +205,15 @@ theorem layerBonds_of_lt {n : ℕ} (ℓ : Label C n) {j : ℕ} (hj : j ≤ C.k) 
   rw [DomainSeq.layerBonds_eq_sdiff]
   change C.bondsMeeting j hj (ℓ.Ω j) \ _ = ∅
   rw [ℓ.Ω_of_lt j hnj, Scales.bondsMeeting_empty, empty_sdiff]
+
+/-- **The layer of a label at its own order** is the set of the bonds with an end in `Ω_n`
+(`Ω_{n+1}` is empty). -/
+theorem layerBonds_self {n : ℕ} (ℓ : Label C n) :
+    ℓ.toDomainSeq.layerBonds n ℓ.ord_le = C.bondsMeeting n ℓ.ord_le (ℓ.Ω n) := by
+  rw [DomainSeq.layerBonds_eq_sdiff]
+  change _ \ C.bondsMeeting n ℓ.ord_le (ℓ.Ω (n + 1)) = _
+  rw [ℓ.Ω_of_lt (n + 1) n.lt_succ_self, Scales.bondsMeeting_empty, sdiff_empty]
+  rfl
 
 /-- A step keeps the layers below its order. -/
 theorem layerBonds_step_of_lt {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk)
@@ -395,6 +434,26 @@ theorem deviationTestProduct_ne_zero_iff {n : ℕ} {hk : n < C.k} {X : Finset (S
       ∀ c ∈ (C.s (n + 1) hk).inner X, softChi H.κs (H.deviation n hk c V / (2 * H.ϑ n)) ≠ 0 :=
   prod_ne_zero_iff
 
+variable {n : ℕ} (hk : n < C.k) (Ω : Finset (C.r (n + 1) hk).Idx)
+
+/-- **The test function `χ_{n+1}(Ω)` of a union `Ω` of cubes of `𝗋_{n+1}`** (Core,
+`def:soft-test`) is the product of the soft plaquette tests of the cubes of `𝗌_{n+1}` in `Ω`. -/
+theorem regionTest_succ_unionSites (W : GField G (C.cellNum (n + 1))) :
+    H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) W =
+      softProduct H.κs (H.ε (n + 1)) (fun c ↦ H.cubeTest.test (n + 1) hk c W)
+        (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω) := by
+  rw [H.regionTest_of_ne_zero n.succ_ne_zero, CubeTestParams.testProduct_eq_softProduct,
+    inner_unionSites_of_dvd (C.s_side_dvd_r hk)]
+
+/-- **The deviation tests `χ'_n(Ω)` of a union `Ω` of cubes of `𝗋_{n+1}`** (Core,
+`def:step-weights`(ii)) are the product of the soft deviation tests of the cubes of `𝗌_{n+1}` in
+`Ω`. -/
+theorem deviationTestProduct_unionSites (V : GField G (C.cellNum n)) :
+    H.deviationTestProduct n hk ((C.r (n + 1) hk).unionSites Ω) V =
+      softProduct H.κs (2 * H.ϑ n) (fun c ↦ H.deviation n hk c V)
+        (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω) := by
+  rw [deviationTestProduct, inner_unionSites_of_dvd (C.s_side_dvd_r hk)]
+
 end HistoryTests
 
 /-! ### The data after a step -/
@@ -490,14 +549,128 @@ theorem afterStep_of_succ_lt (hj : n + 1 < j) : afterStep hr n hn V Vn j = V j :
 
 end Data
 
+/-! ### The tests of the relic regions which an operation forms -/
+
+/-- **The numbers of all the tests which a history records** (Core, `def:history`): those of the
+steps (`HistoryTests`: the plaquette tests, the softness `κ_s`, the thresholds `ε_j` and `ϑ_j`, the
+transport rule `𝔱`), and those which the clause (iii)(c) reads at the relic regions `(Y, n)` which
+an operation of the order `n` forms: the data `op n` of that operation (`ROperationParams`; its
+depth and width fix the box `Λ_Y`, `Label.treatedBox`, and its number `M₀` the cut-offs of the
+weight `w^r_Y`), and the number `s` of the critical sets of the backgrounds `V^r_Λ` of the boxes
+(`CubeTestParams.boxBackground`; the Core's `c₉ M^{-10}`, `prop:box-general`).  The stages of
+the operation read the numbers `HistoryTests` (`StageNumbers` extends them) and take the data of
+the operation and the number of the critical sets apart. -/
+structure HistoryNumbers (C : CubeSystem) (G : GaugeGroup N) extends HistoryTests C G where
+  /-- The data of the operation of each order. -/
+  op : ℕ → ROperationParams
+  /-- The number `s` of the critical sets of the backgrounds of the boxes. -/
+  boxSmallness : ℝ
+
+section RelicField
+
+variable {C : CubeSystem} {G : GaugeGroup N}
+
+/-- **The field at which the tests of a relic region are read** (Core, `def:history`(iii)(c)):
+the field `V_n` on the bonds of `T^{(n)}` with an end in the component `Y` of a label `ℓ` of the
+order `n`, the data of the label in `Y`, and `1` on the other bonds. -/
+def Label.relicField {n : ℕ} (ℓ : Label C n) (Y : Finset (C.pi n ℓ.ord_le).Idx)
+    (V : GField G (C.cellNum n)) : GField G (C.cellNum n) :=
+  GField.glue (C.bondsMeeting n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y)) (GField.restrict _ V) 1
+
+/-- **The field of a relic region reads the field on the bonds with an end in it only.** -/
+theorem Label.relicField_congr {n : ℕ} {ℓ : Label C n} {Y : Finset (C.pi n ℓ.ord_le).Idx}
+    {V W : GField G (C.cellNum n)}
+    (h : ∀ b ∈ C.bondsMeeting n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y), V b.1 b.2 = W b.1 b.2) :
+    ℓ.relicField Y V = ℓ.relicField Y W := by
+  rw [relicField, relicField]
+  congr 1
+  exact funext fun b ↦ h b.1 b.2
+
+/-- On a bond with an end in `Y` the field of the relic region is `V_n`. -/
+@[simp]
+theorem Label.relicField_of_mem {n : ℕ} {ℓ : Label C n} {Y : Finset (C.pi n ℓ.ord_le).Idx}
+    {V : GField G (C.cellNum n)} {μ : Fin 4} {x : Site (C.cellNum n)}
+    (h : (μ, x) ∈ C.bondsMeeting n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y)) :
+    ℓ.relicField Y V μ x = V μ x :=
+  GField.glue_of_mem h
+
+/-- Off the bonds with an end in `Y` the field of the relic region is `1`. -/
+@[simp]
+theorem Label.relicField_of_notMem {n : ℕ} {ℓ : Label C n} {Y : Finset (C.pi n ℓ.ord_le).Idx}
+    {V : GField G (C.cellNum n)} {μ : Fin 4} {x : Site (C.cellNum n)}
+    (h : (μ, x) ∉ C.bondsMeeting n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y)) :
+    ℓ.relicField Y V μ x = 1 :=
+  GField.glue_of_notMem h
+
+end RelicField
+
+namespace HistoryNumbers
+
+variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] (H : HistoryNumbers C G)
+
+/-- **The tests of a relic region** (Core, `def:history`(iii)(c)): for a component `Y` of the region
+`Z_n` of large fields of a label `ℓ` of the order `n`, which an operation of the order `n` leaves in
+the region of large fields as the relic region `(Y, n)`, at the field `V_n` on the bonds of
+`T^{(n)}` with an end in `Y`: the test function `χ_{n,Λ}` of the box `Λ_Y` (`def:box-background`(i),
+`CubeTestParams.boxTestFactor` with the plaquettes of `Y \ Ω_n`, the softness `κ_s` and the
+threshold `ε_n`) does not vanish, and there is an isometry `r` (a signed permutation `R` of the
+axes) for which `V_n` equals `1` on the bonds of the gauge tree `G_r` of the box and the weight
+`w^r_Y(V_n)` does not vanish (`CubeTestParams.IsBoxWeightSupport`, with the cut-offs at the scale
+`M₀ ε_n`).  The box `Λ_Y` and `M₀` are those of the data `H.op n` of the operation.
+
+The functions are evaluated at the field equal to `V_n` on the bonds with an end in `Y` and to `1`
+elsewhere (`Label.relicField`): the Core's `χ_{n,Λ}` and `w^r_Y` are functions of the field on
+these bonds, the data of the new label in `Y`.  For a small and old component the box lies in
+`Y`, and the Lean functions read the field on the bonds in `Y` only (`CubeTestParams.IsFreeLocal`,
+`Label.boxWeight_congr`), so that they take the same values at `V_n`. -/
+def RelicTestsPass {n : ℕ} (ℓ : Label C n) (Y : Finset (C.pi n ℓ.ord_le).Idx)
+    (V : GField G (C.cellNum n)) : Prop :=
+  H.cubeTest.boxTestFactor H.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y)
+      (ℓ.treatedBox (H.op n).toOperationParams Y) H.κs (H.ε n).toReal
+      ((C.pi n ℓ.ord_le).unionSites Y \ ℓ.Ω n) (ℓ.relicField Y V) ≠ 0 ∧
+    ∃ R : SignedPerm (Fin 4),
+      (∀ b ∈ gaugeTree (LatticeSymm.ofSignedPerm R)
+          ((C.cells n ℓ.ord_le).pointsIn (ℓ.treatedBox (H.op n).toOperationParams Y)),
+        ℓ.relicField Y V b.1 b.2 = 1) ∧
+      H.cubeTest.IsBoxWeightSupport H.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y)
+        (ℓ.treatedBox (H.op n).toOperationParams Y) H.boxSmallness (LatticeSymm.ofSignedPerm R)
+        H.κs ((H.op n).M₀ * (H.ε n).toReal) (ℓ.relicField Y V)
+
+/-- **The tests of the relic regions of an operation pass** (Core, `def:history`(iii)(c)): the
+tests `RelicTestsPass` of every component of the second class, which the operation leaves in the
+region of large fields as a relic region of the new label. -/
+def OperationTestsPass {n : ℕ} {ℓ : Label C n} (ρ : ℓ.RChoice) (V : GField G (C.cellNum n)) :
+    Prop :=
+  ∀ Y ∈ ρ.treated \ ρ.first, H.RelicTestsPass ℓ Y V
+
+variable {H}
+
+/-- **The tests of a relic region read the field on the bonds with an end in it only.** -/
+theorem relicTestsPass_congr {n : ℕ} {ℓ : Label C n} {Y : Finset (C.pi n ℓ.ord_le).Idx}
+    {V W : GField G (C.cellNum n)}
+    (h : ∀ b ∈ C.bondsMeeting n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y), V b.1 b.2 = W b.1 b.2) :
+    H.RelicTestsPass ℓ Y V ↔ H.RelicTestsPass ℓ Y W := by
+  rw [RelicTestsPass, RelicTestsPass, Label.relicField_congr h]
+
+/-- **The tests of the relic regions of an operation read the field on the bonds with an end in
+the treated components only.** -/
+theorem operationTestsPass_congr {n : ℕ} {ℓ : Label C n} {ρ : ℓ.RChoice}
+    {V W : GField G (C.cellNum n)}
+    (h : ∀ b ∈ C.bondsMeeting n ℓ.ord_le ρ.region, V b.1 b.2 = W b.1 b.2) :
+    H.OperationTestsPass ρ V ↔ H.OperationTestsPass ρ W :=
+  forall₂_congr fun _ hY ↦ relicTestsPass_congr fun b hb ↦
+    h b (Scales.bondsMeeting_mono (ρ.unionSites_subset_region (mem_sdiff.1 hY).1) hb)
+
+end HistoryNumbers
+
 /-! ### Data with a history -/
 
 namespace Label.Formation
 
-variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] (H : HistoryTests C G)
+variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] (H : HistoryNumbers C G)
 
 /-- **Data with a history** (Core, `def:history`): whether data `V` of a formed label have a
-history, by induction on the formation.
+history, by induction on the formation, with the numbers `H` of the tests.
 
 * (i) Every datum of the empty label has a history.
 * (ii) For a label formed by a step from `ℓ` of the order `n`: there is a gauge field `V_n` of
@@ -508,7 +681,13 @@ history, by induction on the formation.
   the cubes of `Ω_{n+1}^{∼2}` vanishes.
 * (iii) For a label formed by an operation from `ℓ` of the order `n`: there are data `W` of `ℓ`
   which (a) have a history, with `χ_n(Ω_n)` nonvanishing at `W`, and (b) equal `V` on the
-  bonds of the layers of the new label with no end in `𝒵^{∼-2}`. -/
+  bonds of the layers of the new label with no end in `𝒵^{∼-2}`, where the treated components,
+  whose union is `𝒵`, are small and old for the data `H.op n` of the operation
+  (`Label.RChoice.TreatsSmallOld`, with `Label.IsSmallOld`, which does not include the condition
+  (iv) of `def:treated-components`, ledger #440); and (c) at every relic region
+  `(Y, n)` of the new label which the operation forms, `χ_{n,Λ}` does not vanish at `V_n` and, for
+  some isometry `r`, `V_n` equals `1` on `G_r` and `w^r_Y(V_n) ≠ 0`
+  (`HistoryNumbers.OperationTestsPass`). -/
 def HasHistory : {n : ℕ} → {ℓ : Label C n} → ℓ.Formation → Data G C.toScales → Prop
   | _, _, .zero, _ => True
   | _, _, @Formation.step _ n ℓ f hk σ hLR, V => ∃ Vn : GField G (C.cellNum n),
@@ -516,10 +695,11 @@ def HasHistory : {n : ℕ} → {ℓ : Label C n} → ℓ.Formation → Data G C.
       (∀ b ∈ (ℓ.step σ hLR).toDomainSeq.layerBonds (n + 1) hk,
         stepAverage C.toScales H.cubeTest.hr n hk Vn b.1 b.2 = V (n + 1) b.1 b.2) ∧
       HasHistory f (Function.update V n Vn) ∧ H.labelTest ℓ Vn ≠ 0 ∧ H.StepTestsPass ℓ σ Vn
-  | _, _, @Formation.operation _ n ℓ f ρ hLR, V => ∃ W : Data G C.toScales,
+  | _, _, @Formation.operation _ n ℓ f ρ hLR, V => (∃ W : Data G C.toScales,
       HasHistory f W ∧ H.labelTest ℓ (W n) ≠ 0 ∧
       ∀ j (hj : j ≤ C.k), ∀ b ∈ (ℓ.rLabel ρ hLR).toDomainSeq.layerBonds j hj \
-        C.bondsMeeting j hj ρ.shrunkRegion, V j b.1 b.2 = W j b.1 b.2
+        C.bondsMeeting j hj ρ.shrunkRegion, V j b.1 b.2 = W j b.1 b.2) ∧
+      ρ.TreatsSmallOld (H.op n).toOperationParams ∧ H.OperationTestsPass ρ (V n)
 
 variable {H}
 
@@ -567,10 +747,11 @@ theorem hasHistory_step_iff_afterStep {n : ℕ} {ℓ : Label C n} (f : ℓ.Forma
 /-- (iii) Data of a label formed by an operation. -/
 theorem hasHistory_operation {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) (ρ : ℓ.RChoice)
     (hLR : 27 < C.L * C.R n) (V : Data G C.toScales) :
-    (f.operation ρ hLR).HasHistory H V ↔ ∃ W : Data G C.toScales,
+    (f.operation ρ hLR).HasHistory H V ↔ (∃ W : Data G C.toScales,
       f.HasHistory H W ∧ H.labelTest ℓ (W n) ≠ 0 ∧
       ∀ j (hj : j ≤ C.k), ∀ b ∈ (ℓ.rLabel ρ hLR).toDomainSeq.layerBonds j hj \
-        C.bondsMeeting j hj ρ.shrunkRegion, V j b.1 b.2 = W j b.1 b.2 :=
+        C.bondsMeeting j hj ρ.shrunkRegion, V j b.1 b.2 = W j b.1 b.2) ∧
+      ρ.TreatsSmallOld (H.op n).toOperationParams ∧ H.OperationTestsPass ρ (V n) :=
   Iff.rfl
 
 /-- **Whether data have a history depends only on the data of the label**: on the values of the
@@ -600,9 +781,14 @@ theorem hasHistory_congr {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) {V W : 
     · exact Iff.rfl
   | @operation n ℓ f ρ hLR _ =>
     simp only [hasHistory_operation]
-    refine exists_congr fun U ↦ and_congr Iff.rfl (and_congr Iff.rfl ?_)
-    refine forall₂_congr fun j hj ↦ forall₂_congr fun b hb ↦ ?_
-    rw [h j hj b (mem_sdiff.1 hb).1]
+    refine and_congr (exists_congr fun U ↦ and_congr Iff.rfl (and_congr Iff.rfl ?_))
+      (and_congr Iff.rfl (HistoryNumbers.operationTestsPass_congr fun b hb ↦ h n ℓ.ord_le b ?_))
+    · refine forall₂_congr fun j hj ↦ forall₂_congr fun b hb ↦ ?_
+      rw [h j hj b (mem_sdiff.1 hb).1]
+    · rw [(ℓ.rLabel ρ hLR).layerBonds_self]
+      refine Scales.bondsMeeting_mono ?_ hb
+      rw [Label.rLabel_Ω_of_le ρ hLR le_rfl]
+      exact subset_union_right
 
 end Label.Formation
 

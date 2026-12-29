@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Prod
 public import Mathlib.Analysis.Calculus.FDeriv.Const
 
-@[expose] public section
-
 /-!
 # Differentiability in each variable of a map on a product
 
@@ -23,6 +21,8 @@ The shapes and names follow `AnalyticAt.curry_left`, `AnalyticWithinAt.curry_lef
 `AnalyticOn.curry_left` (with the aliases `along_fst`, `along_snd`); Mathlib has the product forms
 `ContinuousOn.uncurry_left`, `ContinuousOn.uncurry_right` for continuity.
 -/
+
+@[expose] public section
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]

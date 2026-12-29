@@ -2,7 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.Core.CubeLayers
 public import CoreLean.WilsonLoop.Core.LinearSizeBounds
-public import CoreLean.WilsonLoop.Core.TouchComponentFamilies
+public import CoreLean.WilsonLoop.Core.RLabelComponents
+public import CoreLean.WilsonLoop.Core.TouchConnectedParts
 public import CoreLean.WilsonLoop.Core.TouchComponents
 public import CoreLean.WilsonLoop.Core.WallConnectedSets
 

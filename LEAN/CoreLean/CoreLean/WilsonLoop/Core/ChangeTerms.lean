@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoundaryBondDerivative
+public import CoreLean.WilsonLoop.Core.BoundaryBondMapDerivative
 public import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
@@ -31,7 +32,7 @@ Jacobian of a step to the outer variable.
   the field `δ = Ψ_{n+1}(A') - A'` (`lem:change-terms`(ii)).
 * `exists_norm_val_fderiv_boundaryBondMap_sub_le`: the derivative of `ψ_b` is within
   `C ‖H(b)‖/ϑ` of the identity (the proof of `lem:change-terms`(i) and of
-  `prop:boundary-change`(ii)).
+  `prop:boundary-change`(ii)), from `Core/BoundaryBondMapDerivative.lean`.
 * `exists_pos_det_fderiv_boundaryBondMap_and_abs_boundaryJacobianTerm_le`: the positivity of the
   Jacobians and the bound `eq:change-jacobian` (`lem:change-terms`(i)), from the derivative bound.
 * `exists_abs_det_fderiv_boundaryBondMap_le`, `exists_abs_det_fderiv_boundaryChange_le`: the
@@ -56,12 +57,13 @@ Jacobian of a step to the outer variable.
 * **Complex boundary fields** `h` with values in `𝔤^c` are in `Core/ChangeTermsComplex.lean`:
   `complexJacobianTerm`, holomorphic in `h`, with the bound `eq:change-jacobian`; at values in `𝔤` it
   is `boundaryJacobianTerm`.
-* **The derivative of `ψ_b`.**  `exists_norm_val_fderiv_boundaryBondMap_sub_le` is the bound
-  `‖Dψ_b - 1‖ ≤ C ‖H(b)‖/ϑ` of the Core's proof (`Core/BoundaryBondDerivative.lean`, by difference
-  quotients from `eq:product-lipschitz` and the bound of the derivative of `ω_b`).  The positivity
-  of the Jacobians and the bound of `log |det|` follow from it by
-  `LinearMap.det_one_sub_pos_of_norm_comp_le` and
-  `LinearMap.abs_log_abs_det_one_add_le_of_norm_comp_le`.
+* **Everything rests on the derivative of `ψ_b`.**  `exists_norm_val_fderiv_boundaryBondMap_sub_le`
+  is the bound `‖Dψ_b - 1‖ ≤ C ‖H(b)‖/ϑ` of the Core's proof, from the derivatives of `Ψ` in its
+  two arguments (`eq:product-lipschitz`) and the bound of the derivative of `ω_b`
+  (`Core/BoundaryBondMapDerivative.lean`).  The positivity of the Jacobians, the bound of
+  `log |det|` and the bound of `|det|` follow from it by `LinearMap.det_pos_of_norm_comp_sub_le`,
+  `LinearMap.abs_log_abs_det_le_of_norm_comp_sub_le` and
+  `LinearMap.abs_det_le_of_norm_comp_sub_le`.
 * **The sums run over all bonds.**  The Core sums over `b ∈ 𝖲`; off `𝖲` the map `ψ_b` is the
   identity and `𝗃_b = 0` (`boundaryJacobianTerm_of_notMem`).
 * **The constants.**  The bound (ii) is `g ‖δ(b)‖ ≤ 5 ‖H(b)‖`, weaker than the Core's `2 ‖H(b)‖`:
@@ -218,30 +220,19 @@ of `prop:boundary-change`(ii), at a boundary field with values in `𝔤`): there
 constant `C` such that, for `g > 0`, `0 < ϑ ≤ 1/64`, `‖H(b)‖ ≤ ϑ` and `g ‖X‖ < 1/64`,
 `‖Dψ_b(X) Y - Y‖ ≤ C ‖H(b)‖/ϑ · ‖Y‖` (operator norms of the matrices).
 
-The Core's proof: `ψ_b(X) = g⁻¹ Ψ(g X, -ω_b(X) H(b))`; by `eq:product-lipschitz` the derivative of
-`Ψ` in its first argument differs from the identity by at most `C_Ψ ‖H(b)‖` and that in its second
-argument has a norm of at most `1 + C_Ψ g ‖X‖`, and `|Dω_b(X) Y| ≤ (11/10) ‖φ₁'‖_∞ g ‖Y‖/ϑ`
-(`ρ` is a norm with `ρ ≤ (11/10) ‖·‖`, `C^∞` off `0`, and `ω_b` vanishes near `0` at the bonds of
-`𝖳`); so `C = C_Ψ/64 + (1 + C_Ψ/64)(11/10) ‖φ₁'‖_∞` serves, with `ϑ ≤ 1/64`.  The Core has the
-constant `C_Ψ + (11/5) ‖φ₁'‖_∞/ϑ` in front of `‖H(b)‖`.  Here `C = 5K + 4` with the bound `K` of the
-derivative of the weight (`exists_hasDerivAt_boundaryWeight`). -/
+`C = 4 + (11/2) ‖φ₁'‖_∞` serves (`norm_val_fderiv_boundaryBondMap_sub_le`):
+the Core's `C_Ψ/64 + (1 + C_Ψ/64)(11/10) ‖φ₁'‖_∞` with upstream's `C_Ψ = 256`.  The Core has the
+constant `C_Ψ + (11/5) ‖φ₁'‖_∞/ϑ` in front of `‖H(b)‖`, which is at most `C/ϑ` for `ϑ ≤ 1/64`.
+Off `𝖲` the map `ψ_b` is the identity, so the Core's `b ∈ 𝖲` is not needed. -/
 theorem exists_norm_val_fderiv_boundaryBondMap_sub_le :
     ∃ C : ℝ, 0 < C ∧ ∀ {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput} {β : Type u}
       {g ϑ : ℝ} {Sb Tb : Set β} {H : β → LieSpace hG} {b : β} {X : LieSpace hG},
       0 < g → 0 < ϑ → ϑ ≤ 1 / 64 → ‖val (H b)‖ ≤ ϑ → g * ‖val X‖ < 1 / 64 →
       ∀ Y, ‖val (fderiv ℝ (boundaryBondMap g ϑ Sb Tb H b) X Y - Y)‖ ≤
         C * ‖val (H b)‖ / ϑ * ‖val Y‖ := by
-  obtain ⟨C, hC, h⟩ := exists_norm_val_fderiv_boundaryShift_weight_sub_le.{u}
-  refine ⟨C, hC, fun {_ _ hG _ g ϑ Sb Tb H b _} hg hϑ hϑ' hH hX Y => ?_⟩
-  by_cases hb : b ∉ Sb
-  · have e : boundaryBondMap g ϑ Sb Tb H b = fun X => X := funext fun X => by simp [boundaryBondMap, hb]
-    rw [e, fderiv_fun_id, ContinuousLinearMap.id_apply, sub_self, map_zero, norm_zero]
-    positivity
-  rw [not_not] at hb
-  have e : boundaryBondMap g ϑ Sb Tb H b = fun X => boundaryShift hG g (boundaryWeight g ϑ Tb b X) (H b) X :=
-    funext fun X => by simp [boundaryBondMap, hb]
-  rw [e]
-  exact h hg hϑ hϑ' hH hX Y
+  obtain ⟨M, hM0, hM⟩ := exists_abs_deriv_boundaryCutoff_le
+  exact ⟨4 + 11 / 2 * M, by positivity, fun hg hϑ hϑ' hH hX ↦
+    norm_val_fderiv_boundaryBondMap_sub_le hM hg hϑ hϑ' hH hX⟩
 
 /-- **A map of `𝔤` near the identity** has a positive determinant, and the logarithm of its
 determinant is small: if `‖D Y - Y‖ ≤ ε ‖Y‖` with `0 ≤ ε < 1` (operator norms of the matrices),

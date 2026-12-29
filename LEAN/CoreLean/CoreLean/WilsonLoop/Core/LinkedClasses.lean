@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.FluctuationGeometry
 public import CoreLean.WilsonLoop.Core.PolymerExpansion
 
-@[expose] public section
-
 /-!
 # Linked classes, marked polymers, and unions of cubes as families of polymers
 
@@ -70,6 +68,8 @@ For the data of a fluctuation integral the family `D` is
   polymers, and the proofs of (iii) and (iv)), `eq:marked-polymer-sum`, `eq:fluctuation-polymers`,
   `def:polymers`, `def:localisation`(iii).
 -/
+
+@[expose] public section
 
 open Finset
 

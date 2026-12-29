@@ -83,17 +83,6 @@ variable {H : HistoryTests C G} {eM₁ R₂ : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-/-- **The field `V^{(n)} = M^n(U_{n+1})` of a step** (Core, `def:step-setting`(iii),
-`eq:evaluation-field`): the field of `T^{(n)}` about which the step expands, the average of the
-order `n` of the background `U_{n+1}` (`evaluationField_eq`). -/
-abbrev evaluationField : GField G (C.cellNum n) :=
-  H.stepEvaluationField ℓ σ S.hLR S.W.sites S.V S.Vn
-
-/-- `V^{(n)}` is the average of the order `n` of the background `U_{n+1}` of the step. -/
-theorem evaluationField_eq :
-    S.evaluationField = fieldAverage C.toScales H.cubeTest.hr n hk.le S.background :=
-  H.stepEvaluationField_eq ..
-
 /-- **The block field `e^{iB'}V^{(n)}` of a step** (Core, `prop:action-fluctuation`:
 `V_n = e^{iB'}V^{(n)}` on `𝖻(𝒪)`; [WL] `sec:localisation-expansion`, "the minimal configuration
 of the step `k` at the block field `e^{iB'}V^{(k)}`"): for a field `B'` with values in `𝔤`, the

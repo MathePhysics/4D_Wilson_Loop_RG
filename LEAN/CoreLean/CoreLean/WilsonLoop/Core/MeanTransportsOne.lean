@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.MultiscaleBridge
 public import CoreLean.WilsonLoop.Core.SequenceMeanTransports
 public import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
 
-@[expose] public section
-
 /-!
 # The transports read at the trivial configuration are means
 
@@ -33,6 +31,8 @@ For a field with small plaquettes the same holds under the geometric condition `
 
 * Core, `def:unit-form`, `def:group-mean`, `lem:group-mean`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.MarkedActivityArith
 public import CoreLean.WilsonLoop.Core.ActivitySumConstants
 
-@[expose] public section
-
 /-!
 # The constant `ε_M` of the activity of a marked polymer
 
@@ -51,6 +49,8 @@ which miss `D'`.
 * Core, `lem:marked-activity`, `eq:marked-activity-bound`, `lem:activity-term`, `lem:cube-count`,
   `eq:domain-sum`, `lem:contracted-geometry`(v).
 -/
+
+@[expose] public section
 
 noncomputable section
 

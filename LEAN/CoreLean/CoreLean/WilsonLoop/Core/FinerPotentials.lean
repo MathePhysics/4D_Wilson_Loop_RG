@@ -3,8 +3,6 @@ module
 public import CoreLean.LAA2ConsTerm
 public import CoreLean.WilsonLoop.Core.FinerTerm
 
-@[expose] public section
-
 /-!
 # The potentials of the terms of finer scales in the interior
 
@@ -19,6 +17,8 @@ of `π_n` (`lem:finer-sum`).
 * `finerPot_eq_zero`: part (ii), the vanishing.
 * `norm_finerPot_le`, `norm_finerPot_le_rate`: part (iii).
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 open Finset

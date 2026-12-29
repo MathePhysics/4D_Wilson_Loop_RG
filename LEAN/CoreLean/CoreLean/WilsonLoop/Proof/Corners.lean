@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Geometry
 
-@[expose] public section
-
 /-!
 # The corners of a loop
 
@@ -25,6 +23,8 @@ opposite orientations would make the loop visit a site twice.
 * `CoreLean.WilsonLoop.Loop.count_orients_eq`: [WL] `lem:corners`(i), for a loop which does not
   wind.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

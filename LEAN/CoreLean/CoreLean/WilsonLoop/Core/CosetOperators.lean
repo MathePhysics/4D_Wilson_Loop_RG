@@ -1,9 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BlochLevelZero
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
-
-@[expose] public section
 
 /-!
 # The Feynman and ghost operators of the cosets
@@ -36,12 +35,17 @@ At `U = 1` both operators are positive definite: the `0`-forms in the kernel of 
 
 ## Main statements
 
+* `isSymmetric_cosetGhostOperator`, `isSymmetric_cosetRangeProj`,
+  `isSymmetric_one_sub_cosetRangeProj`: `Γ̃`, `Π̃` and `1 - Π̃` are symmetric.
 * `isUnit_cosetGhostOperator_one`, `isUnit_cosetFeynmanOperator_one`: both are invertible at
-  `U = 1`.
+  `U = 1`; `isPositive_cosetFeynmanOperator_one`: the Feynman operator is positive there.
 * `analyticAt_cosetGhostOperator_apply`, `analyticAt_cosetFeynmanOperator_apply`: they are
   analytic along analytic families of configurations through `1`.
 * `isKerIntertwining_cosetGhostOperator`, `isKerIntertwining_cosetFeynmanOperator`: they commute
   with the translations `T_p` which fix `U`.
+* `isKerIntertwining_compressedHessian`, `blochBlockMap_compressedHessian`: the compressed Hessian
+  `(1 - Π̃)ᵀ 𝐇 (1 - Π̃)` commutes with them, and on the blocks `𝒪 ≠ ℤp` it is the gauge invariant
+  part of the Hessian.
 * `blochBlockMap_cosetGhostOperator`, `blochBlockMap_cosetFeynmanOperator`: on the blocks
   `𝒪 ≠ ℤp` they are `D_𝒪ᵀ D_𝒪` and the Feynman form `h_𝒪 + D_𝒪 D_𝒪ᵀ`;
   `blochBlockMap_one_sub_cosetRangeProj`, `blochBlockMap_gaugeInvariantHessian`: there `1 - Π̃`
@@ -52,14 +56,14 @@ At `U = 1` both operators are positive definite: the `0`-forms in the kernel of 
   `Q₀` vanishes.
 * `isCosetOperator_cosetGhostOperator`, `isCosetOperator_cosetFeynmanOperator`: both are
   operators of the cosets.
-* `blochLevelFunctional_zero_eq_log_det`: **`F_{0,𝒪} = ½ log det Δ̃_𝒪 - log det Γ̃_𝒪`** for the
-  Feynman and ghost operators `Δ̃`, `Γ̃` of the cosets, where their blocks are invertible.
 
 ## References
 
 * Supplement `S-sec:symbols` ("Cosets"), `S-eq:two-brackets`, `S-def:level-functionals`,
   `S-prop:bare-polarisation`.
 -/
+
+@[expose] public section
 
 open Function LinearMap Representation Submodule
 open scoped RealInnerProductSpace Topology Matrix.Norms.L2Operator
@@ -103,30 +107,41 @@ def cosetFeynmanOperator (U : Config N n) : Module.End ℝ (LieSpace.L2 hG (Fin 
     covariantDerivative hG 1 U ∘ₗ (covariantDerivative hG 1 U).adjoint +
     (bondTranslationRep φ hG).realBlochProj ψ₀ (ψ₀.blochPair 0)
 
+/-! ### Symmetry -/
+
+omit [NeZero N] in
+/-- **The ghost operator of the cosets is symmetric**: `Dᵀ D` is, and so is the real Bloch
+projection `P₀` of the unitary translations (`Representation.IsUnitary.isSymmetric_realBlochProj`).
+-/
+theorem isSymmetric_cosetGhostOperator (U : Config N n) :
+    (cosetGhostOperator hG φ ψ₀ U).IsSymmetric :=
+  IsSymmetric.add (fun _ _ ↦ by
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, adjoint_inner_left, adjoint_inner_right])
+    ((isUnitary_siteTranslationRep (φ := φ) (hG := hG)).isSymmetric_realBlochProj ψ₀ _)
+
+omit [NeZero N] in
+/-- **The projection of the cosets is symmetric**: `D Γ̃⁻¹ Dᵀ`, with `Γ̃⁻¹` symmetric
+(`isSymmetric_cosetGhostOperator`, `LinearMap.IsSymmetric.ringInverse`). -/
+theorem isSymmetric_cosetRangeProj (U : Config N n) :
+    (cosetRangeProj hG φ ψ₀ U).IsSymmetric :=
+  (isSymmetric_cosetGhostOperator hG φ ψ₀ U).ringInverse.conj_adjoint _
+
+omit [NeZero N] in
+/-- **`1 - Π̃` is symmetric** (`isSymmetric_cosetRangeProj`). -/
+theorem isSymmetric_one_sub_cosetRangeProj (U : Config N n) :
+    (1 - cosetRangeProj hG φ ψ₀ U).IsSymmetric :=
+  IsSymmetric.sub (fun _ _ ↦ rfl) (isSymmetric_cosetRangeProj hG φ ψ₀ U)
+
 /-! ### Invertibility at `U = 1` -/
 
 omit [NeZero N] in
-/-- **The ghost operator of the cosets is invertible at `U = 1`**: `⟪λ, (Dᵀ D + P₀) λ⟫ =
-‖D λ‖² + ‖P₀ λ‖²`, and a `0`-form in the kernel of `D_1` is translation invariant
-(`ker_compressForm01L2_D0L_one_le_invariants`), so fixed by `P₀`. -/
+/-- **The ghost operator of the cosets is invertible at `U = 1`**: a `0`-form in the kernel of
+`D_1` is translation invariant (`ker_compressForm01L2_D0L_one_le_invariants`), so fixed by `P₀`
+(`Representation.IsUnitary.isUnit_adjoint_comp_add_realBlochProj`). -/
 theorem isUnit_cosetGhostOperator_one : IsUnit (cosetGhostOperator hG φ ψ₀ (1 : Config N n)) := by
-  set D := covariantDerivative hG 1 (1 : Config N n)
-  set P := (siteTranslationRep φ hG).realBlochProj ψ₀ (ψ₀.blochPair 0)
-  refine isUnit_of_forall_inner_self_pos fun f hf ↦ ?_
-  have h : ⟪f, cosetGhostOperator hG φ ψ₀ 1 f⟫ = ‖D f‖ ^ 2 + ‖P f‖ ^ 2 := by
-    rw [cosetGhostOperator, LinearMap.add_apply, inner_add_right, LinearMap.comp_apply,
-      adjoint_inner_right, real_inner_self_eq_norm_sq,
-      isUnitary_siteTranslationRep.inner_realBlochProj_self]
-  rw [h]
-  have hD₀ := sq_nonneg ‖D f‖
-  have hP₀ := sq_nonneg ‖P f‖
-  refine (add_nonneg hD₀ hP₀).lt_of_ne fun h0 ↦ hf ?_
-  have hD : D f = 0 := norm_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 (by linarith))
-  have hP : P f = 0 := norm_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 (by linarith))
   have hinv := ker_compressForm01L2_D0L_one_le_invariants hG (a := 1) one_ne_zero φ
   rw [Complex.ofReal_one] at hinv
-  replace hinv := hinv (mem_ker.2 hD)
-  rwa [realBlochProj_apply_of_mem_invariants hinv, ite_eq_left rfl] at hP
+  exact isUnitary_siteTranslationRep.isUnit_adjoint_comp_add_realBlochProj ψ₀ hinv
 
 /-- **A `1`-form killed by `𝐇(1)`, `D(1)ᵀ` and `Q₀` vanishes**: it is translation invariant
 (`ker_levelHessian_one_inf_ker_adjoint_le_invariants`), so fixed by the real Bloch projection
@@ -168,6 +183,15 @@ theorem isUnit_cosetFeynmanOperator_one :
     simp [T, cosetRangeProj, hD']
   exact eq_zero_of_levelHessian_one_apply_eq_zero hG φ ψ₀
     (hΔ.apply_eq_zero_of_inner_self_eq_zero (by rw [← hTf]; linarith)) hD hQ
+
+/-- **The Feynman operator of the cosets is positive at `U = 1`**: it is the sum of
+`(1 - Π̃)ᵀ 𝐇(1) (1 - Π̃)`, `𝐇(1)` being positive (`isPositive_levelHessian_one`), of `D Dᵀ` and of
+the real Bloch projection `Q₀`, which is positive
+(`Representation.IsUnitary.isPositive_realBlochProj`). -/
+theorem isPositive_cosetFeynmanOperator_one :
+    (cosetFeynmanOperator hG φ ψ₀ (1 : Config N n)).IsPositive :=
+  (((isPositive_levelHessian_one hG).adjoint_conj _).add (isPositive_self_comp_adjoint _)).add
+    (isUnitary_bondTranslationRep.isPositive_realBlochProj _)
 
 /-! ### Analyticity -/
 
@@ -243,16 +267,25 @@ theorem isKerIntertwining_one_sub_cosetRangeProj
       (1 - cosetRangeProj hG φ ψ₀ V) :=
   IsIntertwiningMap.sub (isIntertwiningMap_id _) (isKerIntertwining_cosetRangeProj hG hV)
 
+/-- **The compressed Hessian `(1 - Π̃)ᵀ 𝐇 (1 - Π̃)`** commutes with the translations `T_p` which
+fix `V`. -/
+theorem isKerIntertwining_compressedHessian
+    (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V (φ y) = V) :
+    (bondTranslationRep φ hG).IsKerIntertwining (bondTranslationRep φ hG) ψ₀
+      ((1 - cosetRangeProj hG φ ψ₀ V).adjoint ∘ₗ levelHessian hG V ∘ₗ
+        (1 - cosetRangeProj hG φ ψ₀ V)) :=
+  have hT := isKerIntertwining_one_sub_cosetRangeProj hG hV
+  IsIntertwiningMap.comp
+    (IsKerIntertwining.adjoint hT isUnitary_bondTranslationRep isUnitary_bondTranslationRep)
+    (IsIntertwiningMap.comp (isKerIntertwining_levelHessian (hG := hG) hV) hT)
+
 /-- The Feynman operator of the cosets commutes with the translations `T_p` which fix `V`. -/
 theorem isKerIntertwining_cosetFeynmanOperator
     (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V (φ y) = V) :
     (bondTranslationRep φ hG).IsKerIntertwining (bondTranslationRep φ hG) ψ₀
       (cosetFeynmanOperator hG φ ψ₀ V) := by
   have hD := isKerIntertwining_covariantDerivative (hG := hG) (a := 1) hV
-  have hT := isKerIntertwining_one_sub_cosetRangeProj hG hV
-  exact IsIntertwiningMap.add (IsIntertwiningMap.add (IsIntertwiningMap.comp
-    (IsKerIntertwining.adjoint hT isUnitary_bondTranslationRep isUnitary_bondTranslationRep)
-    (IsIntertwiningMap.comp (isKerIntertwining_levelHessian (hG := hG) hV) hT))
+  exact IsIntertwiningMap.add (IsIntertwiningMap.add (isKerIntertwining_compressedHessian hG hV)
     (IsIntertwiningMap.comp hD (IsKerIntertwining.adjoint hD isUnitary_siteTranslationRep
       isUnitary_bondTranslationRep))) ((isIntertwiningMap_realBlochProj _ ψ₀ _).comp_monoidHom _)
 
@@ -323,10 +356,31 @@ theorem blochBlockMap_one_sub_cosetRangeProj
   rw [ContinuousLinearMap.coe_coe, starProjection_orthogonal_val]
   rfl
 
+/-- **On a block `𝒪 ≠ ℤp` the compressed Hessian `(1 - Π̃)ᵀ 𝐇 (1 - Π̃)` is the gauge invariant part
+of the Hessian**, for `V` fixed by `T_p` and the ghost operator of the cosets invertible: there `Π̃`
+is the projection onto the range of `D_𝒪` (`blochBlockMap_one_sub_cosetRangeProj`).  So the
+operators of the cosets, built on the whole torus with `(1 - Π̃)ᵀ 𝐇 (1 - Π̃)`, have on these blocks
+the meaning which the source gives them. -/
+theorem blochBlockMap_compressedHessian
+    (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V (φ y) = V)
+    (hu : IsUnit (cosetGhostOperator hG φ ψ₀ V))
+    {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
+    blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
+        ((1 - cosetRangeProj hG φ ψ₀ V).adjoint ∘ₗ levelHessian hG V ∘ₗ
+          (1 - cosetRangeProj hG φ ψ₀ V)) O =
+      blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
+        (gaugeInvariantHessian hG V) O := by
+  have hT := isKerIntertwining_one_sub_cosetRangeProj hG hV
+  rw [IsKerIntertwining.blochBlockMap_comp
+      (IsIntertwiningMap.comp (isKerIntertwining_levelHessian (hG := hG) hV) hT),
+    hT.blochBlockMap_comp, ← adjoint_blochBlockMap,
+    blochBlockMap_one_sub_cosetRangeProj hG hV hu hO, (starProjection_isSymmetric _).adjoint_eq,
+    blochBlockMap_gaugeInvariantHessian hG hV O]
+  rfl
+
 /-- **On a block `𝒪 ≠ ℤp` the Feynman operator of the cosets is the Feynman form
 `h_𝒪 + D_𝒪 D_𝒪ᵀ`** (Supplement `S-eq:two-brackets`), for `V` fixed by `T_p` and the ghost
-operator of the cosets invertible: there `Π̃` is the projection onto the range of `D_𝒪`
-(`blochBlockMap_one_sub_cosetRangeProj`). -/
+operator of the cosets invertible (`blochBlockMap_compressedHessian`). -/
 theorem blochBlockMap_cosetFeynmanOperator
     (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V (φ y) = V)
     (hu : IsUnit (cosetGhostOperator hG φ ψ₀ V))
@@ -337,49 +391,14 @@ theorem blochBlockMap_cosetFeynmanOperator
           (covariantDerivative hG 1 V) O)
         (blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
           (gaugeInvariantHessian hG V) O) := by
-  set Dj := blochBlockMap (siteTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
-    (covariantDerivative hG 1 V) O
   have hD := isKerIntertwining_covariantDerivative (hG := hG) (a := 1) hV
   have hDa : (bondTranslationRep φ hG).IsKerIntertwining (siteTranslationRep φ hG) ψ₀
       (covariantDerivative hG 1 V).adjoint :=
     IsKerIntertwining.adjoint hD isUnitary_siteTranslationRep isUnitary_bondTranslationRep
-  have hΔ := isKerIntertwining_levelHessian (hG := hG) hV
-  have hT := isKerIntertwining_one_sub_cosetRangeProj hG hV
-  have hTO : blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
-      (1 - cosetRangeProj hG φ ψ₀ V) O = ((range Dj)ᗮ.starProjection : _ →ₗ[ℝ] _) :=
-    blochBlockMap_one_sub_cosetRangeProj hG hV hu hO
   rw [cosetFeynmanOperator, blochBlockMap_add, blochBlockMap_add,
-    blochBlockMap_realBlochProj_of_ne hO, add_zero,
-    IsKerIntertwining.blochBlockMap_comp (IsIntertwiningMap.comp hΔ hT), hT.blochBlockMap_comp,
-    hDa.blochBlockMap_comp, ← adjoint_blochBlockMap, ← adjoint_blochBlockMap, hTO,
-    (starProjection_isSymmetric _).adjoint_eq, blochBlockMap_gaugeInvariantHessian hG hV O]
+    blochBlockMap_realBlochProj_of_ne hO, add_zero, blochBlockMap_compressedHessian hG hV hu hO,
+    hDa.blochBlockMap_comp, ← adjoint_blochBlockMap]
   rfl
-
-/-- **The functional of the level `0` on a coset `𝒪 ≠ ℤp` is `½ log det Δ̃_𝒪 - log det Γ̃_𝒪`**
-(Supplement `S-eq:two-brackets`, the first bracket, `levelFunctional_id_eq_of_det_ne_zero`), for
-the Feynman and ghost operators `Δ̃`, `Γ̃` of the cosets at `V` fixed by `T_p`, `Γ̃` invertible and
-the block of `Δ̃` on `𝒪` invertible.  The averages `Qs` do not enter at the level `0`. -/
-theorem blochLevelFunctional_zero_eq_log_det
-    (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V (φ y) = V)
-    (hu : IsUnit (cosetGhostOperator hG φ ψ₀ V))
-    (Qs : ∀ _ : ℕ, LieSpace.L2 hG (Fin 4 × Site n) →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site n))
-    {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0)
-    (hΔ : LinearMap.det (blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
-      (cosetFeynmanOperator hG φ ψ₀ V) O) ≠ 0) :
-    blochLevelFunctional (fun _ ↦ bondTranslationRep φ hG) (fun _ ↦ siteTranslationRep φ hG) ψ₀
-        (gaugeInvariantHessian hG V) (fun _ ↦ covariantDerivative hG 1 V) Qs 0 O =
-      Real.log (LinearMap.det (blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG)
-          ψ₀ (cosetFeynmanOperator hG φ ψ₀ V) O)) / 2 -
-        Real.log (LinearMap.det (blochBlockMap (siteTranslationRep φ hG)
-          (siteTranslationRep φ hG) ψ₀ (cosetGhostOperator hG φ ψ₀ V) O)) := by
-  have hinj := injective_blochBlockMap_covariantDerivative hG hV hu hO
-  rw [blochBlockMap_cosetGhostOperator hG hV hO]
-  simp only [blochLevelFunctional, seqComp_zero, blochBlockMap_id]
-  rw [blochBlockMap_cosetFeynmanOperator hG hV hu hO] at hΔ ⊢
-  refine levelFunctional_id_eq_of_det_ne_zero ?_ ?_ hinj hΔ
-  · exact (isSymmetric_gaugeInvariantHessian hG V).blochBlockMap _
-  · rw [blochBlockMap_gaugeInvariantHessian hG hV O]
-    exact projCompress_comp_eq_zero _ _ (le_orthogonal_orthogonal _)
 
 /-! ### Operators of the cosets -/
 
@@ -393,7 +412,7 @@ variable (φ ψ₀) in
 which is analytic along the analytic families of configurations through `1`, invertible at
 `U = 1`, and commutes with the translations `T_p` (`ψ₀.ker`) at the configurations fixed by
 them.  These are the three properties used to read a coset sum of `log det A(U)_𝒪` near
-`U = 1` (`IsCosetOperator.hasPlaneWaveFibreSum_bareFamily`); the ghost, Feynman, Feynman gauge
+`U = 1` (`IsCosetOperator.hasPlaneWaveFibreSum_cosetLogDet`); the ghost, Feynman, Feynman gauge
 and factor operators of the cosets have them (`isCosetOperator_cosetGhostOperator`, …). -/
 structure IsCosetOperator (ρ : Representation ℝ (Multiplicative H) W)
     (A : Config N n → Module.End ℝ W) : Prop where

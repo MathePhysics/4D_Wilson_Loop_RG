@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.ConstantShift
 public import CoreLean.Psi
 public import CoreLean.ChartLocal
 
-@[expose] public section
-
 /-!
 # A gauge transformation with a linear exponent
 
@@ -20,6 +18,8 @@ adjoint action which varies slowly.
 * `mult_linGauge`: the action on forms; `gaugedForm`: the form `𝐁^g`; `norm_gaugedForm_le`,
   `norm_gaugedForm_sub_le` (`eq:linear-gauge`); `norm_Ds2_expMul_sub_le` (`eq:divergence-difference`).
 -/
+
+@[expose] public section
 
 open Set Metric NormedSpace
 open scoped Matrix.Norms.L2Operator

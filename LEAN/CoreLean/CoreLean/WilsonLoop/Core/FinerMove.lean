@@ -6,8 +6,6 @@ public import CoreLean.DT4c
 public import CoreLean.LAIVDirect
 public import CoreLean.LAIIFC4
 
-@[expose] public section
-
 /-!
 # A term of a finer scale along the move of a step
 
@@ -19,6 +17,8 @@ public import CoreLean.LAIIFC4
 * `movePair`: the pair of `e^{ia₀𝐀}U` with its current; `TrivTerm.movePair_le`: the bound at such pairs.
 * `TrivTerm.deriv_cutoff_le`: `eq:r-constituents`.
 -/
+
+@[expose] public section
 
 open Set Filter NormedSpace
 open scoped Matrix.Norms.L2Operator NNReal Topology

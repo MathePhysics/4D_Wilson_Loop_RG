@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
-@[expose] public section
-
 /-!
 # Real powers: bounds on an interval, and powers of square roots
 
@@ -16,6 +14,8 @@ powers of a square root are real powers: `√x ^ n = x ^ (n / 2)`.
 * `Real.rpow_le_max_of_mem_Icc`: `x ^ t ≤ max (a ^ t) (b ^ t)` for `x ∈ [a, b]`, `0 < a`.
 * `Real.sqrt_pow_eq_rpow`: `√x ^ n = x ^ (n / 2)` for `x ≥ 0`.
 -/
+
+@[expose] public section
 
 namespace Real
 

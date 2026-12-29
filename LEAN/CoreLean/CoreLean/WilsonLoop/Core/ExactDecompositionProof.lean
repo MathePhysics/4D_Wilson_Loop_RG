@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Constrai
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
 public import Mathlib.Algebra.Order.Star.Real
 
-@[expose] public section
-
 /-!
 # The proof of the exact decomposition
 
@@ -57,6 +55,8 @@ the splitting `ker Q = W ⊕ D(Y_0)` of the source's proof.  No inverse appears.
 * Supplement `S-sec:exact-decomposition`: `S-eq:linear-setting` and the paragraph after it (`Y_0`,
   `D_0`, `W`), `S-prop:exact-decomposition` and its proof, `S-cor:one-step`.
 -/
+
+@[expose] public section
 
 open Function LinearMap Module Submodule
 open scoped RealInnerProductSpace

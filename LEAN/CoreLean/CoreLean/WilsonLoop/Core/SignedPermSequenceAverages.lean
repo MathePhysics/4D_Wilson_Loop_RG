@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.SignedPermPairTransport
 public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
 
-@[expose] public section
-
 /-!
 # The averages of a sequence under the isometries: `M^j`, `Q'`, `Q` and `𝖢^{(2)}`
 
@@ -61,6 +59,8 @@ the averaged configurations `M^j`, the averages `Q'` of `0`-forms and `Q` of `1`
   `def:landau-operators`(iii), `def:grid-maps`(iii) and the remark after it,
   `lem:permuted-grid-maps`, the proof of `thm:unit-lattice`(iv)(b).
 -/
+
+@[expose] public section
 
 open Filter Topology
 

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.BondLoops
 public import CoreLean.RelativeAverageLinear
 public import CoreLean.RelativeAverageReduce
 
-@[expose] public section
-
 /-!
 # The transports read by the operators of a sequence
 
@@ -91,6 +89,8 @@ of the layers.
   `eq:block-average`, `eq:composite-linear-part`, `def:operators`, `def:landau-operators`,
   `def:unit-form`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

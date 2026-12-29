@@ -22,11 +22,6 @@ kind; with values in a third real form `E'` of `V'` one extends `incl ∘ f`.
 * `RealForm.extendLinear₂_incl_incl`: `f̃ (incl a) (incl b) = f a b`;
   `RealForm.eq_extendLinear₂_of_incl_incl`: the extension is unique.
 * `RealForm.extendLinear₂_incl`: `f̃ (incl a) = (f a)~`.
-
-## Implementation notes
-
-Goes with `RealForm` (`Complex/RealForm.lean`), and with it a Mathlib candidate, next to the
-complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
 -/
 
 @[expose] public section

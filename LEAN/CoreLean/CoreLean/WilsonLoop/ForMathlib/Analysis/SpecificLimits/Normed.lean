@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 
-@[expose] public section
-
 /-!
 # The two-sided geometric series
 
@@ -14,6 +12,8 @@ coefficients of [WL] `lem:coefficients`(ii).
 
 A Mathlib candidate, for `Mathlib/Analysis/SpecificLimits/Normed.lean`.
 -/
+
+@[expose] public section
 
 /-- **The two-sided geometric series**: `Σ_{n ∈ ℤ} r^{|n|} = (1 + r)/(1 - r)` for `|r| < 1`. -/
 theorem hasSum_pow_natAbs_of_abs_lt_one {r : ℝ} (h : |r| < 1) :

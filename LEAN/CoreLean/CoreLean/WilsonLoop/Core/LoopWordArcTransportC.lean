@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LoopWordIrrep
 public import CoreLean.WilsonLoop.Core.LoopWordTransportC
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.ContinuousOn
 
-@[expose] public section
-
 /-!
 # The words of the loops of an ensemble at the configurations of the localisation expansion
 
@@ -71,6 +69,8 @@ This file defines these transports along the arcs, and proves the two analyticit
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), Section `sec:localisation-expansion`,
   `lem:tensor-size`, `lem:tensor-members`, `lem:new-insertions`, `prop:old-regions`(iii).
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory Set Topology
 
@@ -153,6 +153,7 @@ variable {α : Type*} {b : α → Finset (Σ c, Fin (k c))} {𝔐 : Finset α}
   [MeasurableSpace X]
   {μ : Measure X} {U : Set F}
 
+omit [FiniteDimensional ℂ F] in
 /-- **The integral of a word at the configurations of the localisation expansion is holomorphic**
 ([WL] `prop:old-regions`(iii): the outer field enters the tensors of the words through the field
 `B'`, and the insertion of an atom, an integral over the fluctuation field, is holomorphic in it;

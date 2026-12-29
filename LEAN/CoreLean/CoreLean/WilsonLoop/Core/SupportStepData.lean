@@ -88,8 +88,9 @@ def toStepData (heM₁1 : 1 ≤ eM₁) (hR₂ : 2 ≤ R₂) (hRM : 2 * S.L ≤ R
     have hB0 : 0 ≤ B₃ * ε₁ := mul_nonneg (zero_le_one.trans hB₃) hε
     have h1 := (isAxialGaugeOn_congr_of_Ω_one_subset W.Ω_one_subset V 1 _).1 hax
     rw [IsAxialGaugeOn, Data.background_one] at h1
-    exact axialOnBlock_of_isAxialGauge_mean_of_meanChains h1 (meanChains_of_hasSmallPlaquettes hB0 hc fun _ h1 hi ↦
-      HasSmallPlaquettes.of_mem_regularFields hG hB0 hreg 1 hi ((D.Ω_anti h1).trans W.Ω_one_subset))
+    exact (meanChains_of_hasSmallPlaquettes hB0 hc fun _ h1 hi ↦
+      HasSmallPlaquettes.of_mem_regularFields hG hB0 hreg 1 hi
+        ((D.Ω_anti h1).trans W.Ω_one_subset)).isAxialGauge_iff_axialOnBlock.1 h1
 
 end DomainSeq.Support
 

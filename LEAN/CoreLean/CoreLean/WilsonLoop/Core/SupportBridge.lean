@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.FittingSequences
 public import CoreLean.WilsonLoop.Core.MinimalOrbit
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
 
-@[expose] public section
-
 /-!
 # Our supports as upstream's supports — reblocking, the wide collar, regular data
 
@@ -81,6 +79,8 @@ This file provides the bridges between the shapes.
 * Core, `def:sequence`, `def:support`, `thm:minimiser` and the first remark after it,
   `thm:support`.
 -/
+
+@[expose] public section
 
 open Set
 

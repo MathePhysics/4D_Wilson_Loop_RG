@@ -5,8 +5,6 @@ public import Mathlib.MeasureTheory.Integral.Average
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
-@[expose] public section
-
 /-!
 # Averages commute with linear maps and with translations
 
@@ -36,6 +34,8 @@ The hypotheses are those of Mathlib's `integral_comp_comm` and of its other lemm
 `(μ univ)⁻¹ • μ` (`MeasureTheory.Integrable.to_average`).  Mathlib candidates, next to
 `ContinuousLinearMap.integral_comp_comm` and `ContinuousLinearMap.circleAverage_comp_comm`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

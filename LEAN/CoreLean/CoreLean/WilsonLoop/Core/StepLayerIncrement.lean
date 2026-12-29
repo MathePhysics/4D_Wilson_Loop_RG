@@ -1,9 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.NewDataConstantBounds
-public import CoreLean.WilsonLoop.Core.MinimiserSettingLocalised
-public import CoreLean.WilsonLoop.Core.DensityConstants
-public import CoreLean.WilsonLoop.Core.OperationHistory
 public import CoreLean.WilsonLoop.Core.DomSeqNearScales
 public import CoreLean.WilsonLoop.Core.OldTestsNewMinimiser
 public import CoreLean.WilsonLoop.Core.StepComparison
@@ -375,9 +371,9 @@ end OldTestsConstants.NewBackgroundHolds
 
 /-! ### The lower layers after a step -/
 
-namespace OperationConstants
+namespace DensityConstants
 
-variable [NeZero N] [CompactSpace G.carrier] (c : OperationConstants C G)
+variable [NeZero N] [CompactSpace G.carrier] (c : DensityConstants C G)
 
 /-- **The increment of the lower layers at a step from `n ≥ 1`** (Core, the proof of
 `prop:history-regular`(ii), "a step from an order `n ≥ 1`", with `lem:step-plaquettes`): under the
@@ -416,11 +412,11 @@ theorem stepLayerIncrement {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.Old
   have hδ₀ := h.δ_nonneg hk
   have hδε := c.historyTests.self_le_newDataConstant hn.κs_pos.le hδ₀
   have ha₁ : c.historyTests.newDataConstant (δ n) ≤ c.historyTests.cubeTest.a₁v :=
-    (h.isOldTestsChoice.isC₈Choice.newDataConstant_le_a₁v hS.L_eq hn
+    (h.isOldTestsConstants.isC₈Choice.newDataConstant_le_a₁v hS.L_eq hn
       hOR.toOldTestsParams).trans_eq hS.a₁v_eq.symm
   -- the old data are regular on `W⁺` with `δ_n` (the part (i))
   have hreg₁ : IsRegularData c.hr ℓ.toDomainSeq ℓ.supportPlus (Function.update V n Vn) (δ n) :=
-    h.historyRegular.isRegularData hn₁ (h.δ_mono n hk) f hold.hasHistory (by rwa [Function.update_self])
+    h.historyRegular.isRegularData hn₁ (h.δ_mono n hk) f hold (by rwa [Function.update_self])
   -- the new data are regular on `W⁺` with `ε'` (`lem:old-tests`(ii))
   have hVeq : (Data.afterStep c.historyTests.cubeTest.hr n hk V Vn).EqOnLayers
       (ℓ.step σ hLR).toDomainSeq
@@ -503,7 +499,7 @@ theorem stepLayerIncrement {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.Old
   rw [← hU]
   exact hstep.trans (add_le_add hp le_rfl)
 
-end OperationConstants
+end DensityConstants
 
 end WilsonLoop
 

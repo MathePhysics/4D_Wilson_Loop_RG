@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.DeviationSize
-public import CoreLean.WilsonLoop.Core.StepOldBackgroundAction
+public import CoreLean.WilsonLoop.Core.OldSequenceMovedMinimal
 public import CoreLean.WilsonLoop.Core.StepRemainderLocal
 public import CoreLean.WilsonLoop.Core.UnitLattice
 
@@ -46,7 +46,7 @@ at most `C_V ‖B̃‖_∞ β̃² ≤ ¼ γ₀ β̃²` by `lem:remainder-local`,
   of `𝒮` at `g = 1` and `A = B̃`; the last two through
   `HistoryTests.exists_stepMovedField_deviationFluct_eq`, `e^{iB'}V^{(n)} = V_n` on `𝖻(𝒪)`
   (`thm:fluctuation-coordinates`(ii)), and `DomainSeq.IsStepSetting.action_stepOldBackground_eq`
-  (`Core/StepOldBackgroundAction.lean`).
+  (`Core/StepOldBackground.lean`).
 * `HistoryTests.DeviationTestSetting.isCritical_truncate_averages`,
   `HistoryTests.DeviationTestSetting.isRegularData_truncate_averages`,
   `HistoryTests.DeviationTestSetting.isMinimal_truncate_averages`: `U` is critical and minimal for

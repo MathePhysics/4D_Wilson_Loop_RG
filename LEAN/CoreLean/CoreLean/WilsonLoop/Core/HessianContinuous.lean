@@ -3,8 +3,6 @@ module
 public import CoreLean.AverageHoloLogRel
 public import CoreLean.SFAnalyticG
 
-@[expose] public section
-
 /-!
 # The covariant differences and the Hessian are continuous in the configuration
 
@@ -31,6 +29,8 @@ form used by `fun_prop`.
 
 * Core `def:differences`, `def:hessian`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

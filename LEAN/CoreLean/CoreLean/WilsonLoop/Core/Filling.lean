@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.LinearSize
 
-@[expose] public section
-
 /-!
 # Boxes of cubes, the filling of a union of cubes, and the cascade of a step
 
@@ -52,6 +50,8 @@ two different shortest arcs, and "the smallest union of cubes of the form of a p
 intervals" is not unique.  `arcStart` chooses the shortest arc with the least starting index;
 for `m > 2 w` the shortest arc is unique and the choice is the Core's.
 -/
+
+@[expose] public section
 
 open Finset
 

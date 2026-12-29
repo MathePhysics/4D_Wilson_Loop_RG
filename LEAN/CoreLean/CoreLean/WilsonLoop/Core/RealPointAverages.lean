@@ -1,6 +1,9 @@
 module
 
+public import CoreLean.Psi
 public import CoreLean.WilsonLoop.Core.ExplicitRestrict
+public import CoreLean.WilsonLoop.Core.PairLayerAverages
+public import CoreLean.WilsonLoop.Core.RealPointMembership
 
 @[expose] public section
 

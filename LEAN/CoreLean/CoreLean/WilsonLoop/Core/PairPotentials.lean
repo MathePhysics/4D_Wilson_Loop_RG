@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LayerPotentials
 public import CoreLean.WilsonLoop.Core.FinerPotentials
 public import CoreLean.WilsonLoop.Core.EvaluationPairs
 
-@[expose] public section
-
 /-!
 # The potentials of terms of finer scales at a pair
 
@@ -18,6 +16,8 @@ the moved pair over the pair of the quadruple. At a scale `j < n` a term gains `
 * `PairPotSetting`, `PairPotSetting.norm_pairPot_le`: part (iii).
 * `layerPot_background`: part (ii), the value at the background.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 open Finset
@@ -247,7 +247,7 @@ structure PairPotSetting (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁�
   nums : FieldNums O (Quad.move U' v) g A Bb
   L11 : 11 ≤ S.L
   β_le : F.β ≤ 1
-  Lω : (S.L : ℝ) ^ 3 * layerOmega S mw F ≤ 1
+  Lω : (S.L : ℝ) ^ 3 * layerOmega S F ≤ 1
   V_mem : ∀ μ x, V μ x ∈ G.carrier
   α_nonneg : 0 ≤ α
   α_le : 6 * (S.L : ℝ) ^ 3 * α ≤ 1

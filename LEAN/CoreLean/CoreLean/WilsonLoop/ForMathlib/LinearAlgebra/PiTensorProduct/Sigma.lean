@@ -4,8 +4,6 @@ public import Mathlib.Basic.Finite.Sigma
 public import Mathlib.LinearAlgebra.PiTensorProduct.Basis
 public import Mathlib.Order.Partition.Finpartition
 
-@[expose] public section
-
 /-!
 # Tensor products over a dependent sum, and over the parts of a partition
 
@@ -50,6 +48,8 @@ than unfolding the definitions.
   "the tensor product of the spaces of all the factors being identified with the product over the
   classes of the products over `𝔊(C)`".
 -/
+
+@[expose] public section
 
 open Finset Module
 

@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Transport
 
-@[expose] public section
-
 /-!
 # Continuous representations of topological groups
 
@@ -37,6 +35,8 @@ of upstream's library `PeterWeyl` (`LEAN/Libraries/PeterWeyl/PeterWeyl/Basic.lea
 dependency of `CoreLean`), which is `IsContinuous` together with `Representation.IsUnitary`.
 A Mathlib candidate.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

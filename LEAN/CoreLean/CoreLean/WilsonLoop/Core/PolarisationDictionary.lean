@@ -1,6 +1,8 @@
 module
 
 public import CoreLean.PolarisationKernel
+public import CoreLean.PolarisationProp
+public import CoreLean.WilsonLoop.Core.Polarisation
 public import CoreLean.WilsonLoop.Core.PolarisationHolomorphic
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
 public import CoreLean.WilsonLoop.GaugeGroup.AdSchur
@@ -224,7 +226,8 @@ theorem _root_.CoreLean.RetainedSmallField.RegularTerms.contDiffAt_polPhi
     (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) :
     ContDiffAt ℂ 2 (polPhi S c T.E) 0 := by
   obtain ⟨a₆, c₂₀, ha₆, hc₂₀, hWD⟩ := polarisation_ward_data G hG hGc hconn R₀ P₀ hP₀
-  obtain ⟨hAn, -⟩ := hWD S Q hL hSame hϱ hM hβd hj1 hj c (lt_min hα₀ ha₆) (lt_min hα₁ ha₆) (min_le_right _ _) (min_le_right _ _)
+  obtain ⟨hAn, -⟩ := hWD S Q hL hSame hϱ hM hβd hj1
+    hj c (lt_min hα₀ ha₆) (lt_min hα₁ ha₆) (min_le_right _ _) (min_le_right _ _)
     (T.mono (min_le_left _ _) (min_le_left _ _)).toOldFamily
   have hpos : 0 < 2 * c₂₀ * min (min α₀ a₆) (min α₁ a₆) := by
     have := lt_min (lt_min hα₀ ha₆) (lt_min hα₁ ha₆)

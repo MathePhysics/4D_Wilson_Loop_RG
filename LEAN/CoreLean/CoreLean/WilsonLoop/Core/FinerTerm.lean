@@ -1,13 +1,10 @@
 module
 
-public import CoreLean.WilsonLoop.Core.EnlargeCount
 public import CoreLean.WilsonLoop.Core.RangedFieldBounds
 public import CoreLean.WilsonLoop.Core.CauchyPot
 public import CoreLean.WilsonLoop.Core.FinerSum
 public import CoreLean.WilsonLoop.Core.FinerCubes
 public import CoreLean.WilsonLoop.Core.FinerField
-
-@[expose] public section
 
 /-!
 # The terms of finer scales on a domain of the interior
@@ -22,6 +19,8 @@ configuration `e^{ia₀𝐀}U` at the background `U`.
 * `FinerTerm`: the hypotheses on a term.
 * `FinerTerm.norm_constituent_le`: the bound of a constituent.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 open Finset

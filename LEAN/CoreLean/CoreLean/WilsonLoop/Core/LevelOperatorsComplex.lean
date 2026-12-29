@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.FieldComplexification
 public import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 
-@[expose] public section
-
 /-!
 # The operators of the levels at `U = 1` on the complex fields
 
@@ -14,11 +12,11 @@ which fix a background (`isIntertwiningMap_chainLevelStep_one`,
 `isIntertwiningMap_chainLevelGaugeAction_one`, `isIntertwiningMap_chainGaugeInvariantHessian_one`).
 Their complex linear extensions to the `𝔤^c`-valued fields (`RealForm.extendHom` along
 `RealForm.piLp` of `LieSpace.realForm`) then commute with the translations of the complex fields
-(`isIntertwiningMap_extendHom_chainLevelStep_one`, …), so that they act on the Bloch waves of each
-quasi-momentum through their Bloch fibres (`Representation.IsIntertwiningMap.apply_blochWave`), the
-fibre of a composite is the composite of the fibres
-(`Representation.IsIntertwiningMap.blochFibre_comp`), and the fibre traces are the traces of the
-fibres (`Representation.IsIntertwiningMap.fibreTrace_translation`).
+(`isIntertwiningMap_extendHom_chainLevelGaugeAction_one`, …), so that they act on the Bloch
+waves of each quasi-momentum through their Bloch fibres
+(`Representation.IsIntertwiningMap.apply_blochWave`), the fibre of a composite is the composite
+of the fibres (`Representation.IsIntertwiningMap.blochFibre_comp`), and the fibre traces are the
+traces of the fibres (`Representation.IsIntertwiningMap.fibreTrace_translation`).
 
 This is Supplement `S-sec:symbols`, "Symbols": "At `U = 1` every operator commutes with the
 translations of the coarse lattice, and its Bloch fibre at quasi-momentum `q` is its *symbol*".
@@ -36,9 +34,11 @@ translations of the coarse lattice, and its Bloch fibre at quasi-momentum `q` is
 * `ZeroCouplingSetting.isIntertwiningMap_chainLevelStep_one`, `…GaugeAction_one`,
   `…GaugeInvariantHessian_one`: the operators of the levels at `U = 1` commute with the
   translations `ψ_j ∘ θ`.
-* `ZeroCouplingSetting.isIntertwiningMap_extendHom_chainLevelStep_one`, `…GaugeAction_one`,
+* `ZeroCouplingSetting.isIntertwiningMap_extendHom_chainLevelGaugeAction_one`,
   `…GaugeInvariantHessian_one`: so do their complex linear extensions, on the complex fields.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 
@@ -123,19 +123,6 @@ theorem isIntertwiningMap_chainGaugeInvariantHessian_one :
   P.isIntertwiningMap_chainGaugeInvariantHessian fun _ ↦ P.isTopTranslationInvariant_one n m _
 
 /-! ### Their complex extensions commute with the translations of the complex fields -/
-
-/-- **The complex extension of `Q̃_j(1)` commutes with the translations of the complex fields**
-(Supplement `S-sec:symbols`, "Symbols": the symbols are read on the complex fields): the complex
-linear extension of `Q̃_j(1)` to the `𝔤^c`-valued `1`-forms intertwines the translations
-`ψ_j ∘ θ` and `ψ_{j+1} ∘ θ` of the complex fields of the levels. -/
-theorem isIntertwiningMap_extendHom_chainLevelStep_one {j : ℕ} (hj : j ≤ n) :
-    (complexBondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace).IsIntertwiningMap
-      (complexBondTranslationRep ((P.towerTranslationHom n m (j + 1)).comp θ)
-        G.lieInput_of_compactSpace)
-      (P.complexChainLevelStep n m 1 j) :=
-  (isComplexification_bondTranslationRep _ _).isIntertwiningMap_extendHom
-    (isComplexification_bondTranslationRep _ _) (P.isIntertwiningMap_chainLevelStep_one θ hj)
 
 /-- **The complex extension of `D̄_j(1)` commutes with the translations of the complex fields**
 (Supplement `S-sec:symbols`, "Symbols"), at every level `j ≤ n + 1`. -/

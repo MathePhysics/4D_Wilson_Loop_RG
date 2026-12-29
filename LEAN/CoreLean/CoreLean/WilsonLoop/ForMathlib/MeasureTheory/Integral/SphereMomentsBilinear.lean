@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BilinTrace
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMoments
 
-@[expose] public section
-
 /-!
 # Spherical moments of linear and bilinear maps — vector-valued moments, trace
 
@@ -40,6 +38,8 @@ of scalar moments times the vectors `L bᵢ` and `B bᵢ bⱼ`.  The statements 
 * Balaban supplement, `lem:angular-coefficient`, step "Angular averages": the averages of the
   convective numerator `(2ℓ + ξ)_μ (2ℓ + ξ)_ν B_μν` over `S³`.
 -/
+
+@[expose] public section
 
 open Set Metric MeasureTheory Measure Module
 open scoped RealInnerProductSpace

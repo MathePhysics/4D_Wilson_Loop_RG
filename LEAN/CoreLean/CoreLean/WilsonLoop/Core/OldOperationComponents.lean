@@ -1,8 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.TouchComponentFamilies
-public import CoreLean.WilsonLoop.Core.ComponentStep
-public import CoreLean.WilsonLoop.Core.LabelComponents
 public import CoreLean.WilsonLoop.Core.OldOperationMarks
 public import CoreLean.WilsonLoop.Core.StepComponents
 
@@ -20,27 +17,28 @@ The reason is that the regions of large fields increase with the order.  A step 
 (`Z_n ⊆ Z_{n+1}`, `def:step-regions`), and an operation removes from it only the components of the
 first class (the new label after `lem:r-integrals`), in which the condition (iv) excludes remaining
 components.  So the remaining components of the order `j` stay in the region of large fields, and,
-being connected, each lies in one component of it.  The Core has the statement inside the proof of
-`prop:large-field-factors`, step (2) ("the regions increasing with the order"), not as a lemma.
+being touch-connected, each lies in one component of it.  The Core has the statement inside the
+proof of `prop:large-field-factors`, step (2) ("the regions increasing with the order"), not as a
+lemma.
 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.CubeSystem.remainingCubes`: the cubes of `𝗋_j` with a mark of a remaining
-  component; its connected components are the remaining components of the order `j`.
+  component; its components for the touching are the remaining components of the order `j`.
 * `CoreLean.WilsonLoop.CubeSystem.RemainingMarksIn`: the remaining components of the orders `j ≥ H`
   lie in a set, the region `Z_n` of a term in the use below.
 
 ## Main statements
 
-* `Label.mem_components_remainingCubes_operationIndex`: after the operation of the order `n`, the
-  components of `remainingCubes` at `n` are the components which the operation may treat and which
-  are not of the first class.
+* `Label.mem_touchComponents_remainingCubes_operationIndex`: after the operation of the order `n`,
+  the components of `remainingCubes` at `n` are the components which the operation may treat and
+  which are not of the first class.
 * `Label.StepTermIndex.remainingCubes_index`, `Label.remainingCubes_operationIndex_of_lt`: the later
   steps and operations do not change them.
 * `Label.StepTermIndex.remainingMarksIn_index`, `Label.remainingMarksIn_operationIndex`: they stay
   in the region of large fields of the terms.
-* `Label.IsSmallOld.unionSites_subset_of_isConn`: a connected part of `Z_n` which meets a small and
-  old component lies in it.
+* `Label.IsSmallOld.unionSites_subset_of_isTouchConn`: a touch-connected part of `Z_n` which meets a
+  small and old component lies in it.
 * `CubeSystem.RemainingMarksIn.unionSites_subset`: a remaining component of the order `j ≥ h` which
   meets a small and old component `X` lies in `X`.
 * `CubeSystem.RemainingMarksIn.hasNoRemainingMarks_iff`: the condition on the marks is the condition
@@ -88,10 +86,10 @@ theorem unionSites_cover (hX : ℓ.IsSmallOld P X) :
       (C.pi n ℓ.ord_le).unionSites X := by
   rw [← unionSites_refine (C.pi_side_dvd_r ℓ.ord_le), hX.refine_cover]
 
-/-- A small and old component as a union of cubes of `𝗋_n` is connected. -/
-theorem isConn_cover (hX : ℓ.IsSmallOld P X) :
-    IsTouchConn (cover (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) X) :=
-  IsTouchConn.cover (C.pi_side_dvd_r ℓ.ord_le) (isTouchConn_of_mem_touchComponents hX.mem_largeComponents)
+/-- A small and old component as a union of cubes of `𝗋_n` is touch-connected. -/
+theorem isTouchConn_cover (hX : ℓ.IsSmallOld P X) :
+    Cubes.IsTouchConn (cover (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) X) :=
+  (isTouchConn_of_mem_largeComponents hX.mem_largeComponents).cover (C.pi_side_dvd_r ℓ.ord_le)
 
 /-- **A small and old component lies in a cube of `100` cubes of `𝗋_n` per side** (Core,
 `def:treated-components`(i)), as a union of cubes of `𝗋_n`. -/
@@ -104,12 +102,12 @@ theorem isSmall_cover (hX : ℓ.IsSmallOld P X) :
 
 /-- **A small and old component is a component in the grid `𝗋_n`** of every union of cubes between
 it and the cover of `Z_n`, by the freeness (v). -/
-theorem cover_mem_components (hX : ℓ.IsSmallOld P X) {W : Finset (C.r n ℓ.ord_le).Idx}
+theorem cover_mem_touchComponents (hX : ℓ.IsSmallOld P X) {W : Finset (C.r n ℓ.ord_le).Idx}
     (hXW : cover (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) X ⊆ W)
     (hW : W ⊆ cover (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) (ℓ.largeCubes n ℓ.ord_le)) :
     cover (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) X ∈ touchComponents W := by
   refine mem_touchComponents_of_forall_mem_enlarge_iff
-    (by rw [isTouchConn_iff_touchComponents_eq.1 hX.isConn_cover, mem_singleton])
+    (by rw [isTouchConn_iff_touchComponents_eq.1 hX.isTouchConn_cover, mem_singleton])
     fun c hc ↦ ⟨fun h ↦ hXW h, fun h ↦ ?_⟩
   obtain ⟨d, hd, rfl⟩ := mem_cover.1 (hW h)
   have hd' := self_mem_touchComponent hd
@@ -119,9 +117,10 @@ theorem cover_mem_components (hX : ℓ.IsSmallOld P X) {W : Finset (C.r n ℓ.or
       (enlargeIter_mono_left (by omega : 1 ≤ 2 * P.width + 2) _ hc)
       (subset_enlargeIter _ _ (mem_cover.2 ⟨d, hd', rfl⟩))).elim
 
-/-- **A connected part of `Z_n` which meets a small and old component lies in it**, for the cubes of
+/-- **A touch-connected part of `Z_n` which meets a small and old component lies in it**, for the
+cubes of
 a grid which refines `𝗋_n`. -/
-theorem unionSites_subset_of_isConn (hX : ℓ.IsSmallOld P X) {g : CubeGrid C.size}
+theorem unionSites_subset_of_isTouchConn (hX : ℓ.IsSmallOld P X) {g : CubeGrid C.size}
     (hg : g.side ∣ (C.r n ℓ.ord_le).side) {Y : Finset g.Idx} (hY : IsTouchConn Y)
     (hYZ : g.unionSites Y ⊆ ℓ.Z n)
     (hYX : ¬Disjoint (g.unionSites Y) ((C.pi n ℓ.ord_le).unionSites X)) :
@@ -135,7 +134,7 @@ theorem unionSites_subset_of_isConn (hX : ℓ.IsSmallOld P X) {g : CubeGrid C.si
     conv_lhs => rw [← (ℓ.isUnion_Z le_rfl).unionSites_inner]
     exact unionSites_subset_cover hπ _
   rw [← hX.unionSites_cover, ← cover_subset_iff_unionSites hg]
-  exact (IsTouchConn.cover hg hY).subset_of_mem_touchComponents hcov (hX.cover_mem_components
+  exact (hY.cover hg).subset_of_mem_touchComponents hcov (hX.cover_mem_touchComponents
     (cover_mono (subset_of_mem_touchComponents hX.mem_largeComponents)) Subset.rfl)
     ⟨_, mem_inter.2 ⟨mem_unionSites.1 (unionSites_subset_cover hg Y hxY),
       mem_unionSites.1 (unionSites_subset_cover hπ X hxX)⟩⟩
@@ -152,8 +151,8 @@ open Classical in
 /-- **The cubes of `𝗋_j` in the remaining components of the order `j`** of an index `𝔥` (Core,
 `def:treated-components`(iv)): those with a cube of `𝗌_j` which has the mark of a component left
 untreated or made a component of the second class by the operation of the order `j`.  The remaining
-components of the order `j` are the connected components of this union
-(`Label.mem_components_remainingCubes_operationIndex`). -/
+components of the order `j` are the components of this union for the touching
+(`Label.mem_touchComponents_remainingCubes_operationIndex`). -/
 noncomputable def remainingCubes (m : Density.OperationMarks A a₀) (𝔥 : C.HistorySlot n hn → A)
     (j : ℕ) (hj : j ≤ C.k) : Finset (C.r j hj).Idx :=
   univ.filter fun c ↦ ∃ q : C.HistorySlot n hn,
@@ -206,13 +205,14 @@ variable {ℓ : Label C n} {X : Finset (C.pi n ℓ.ord_le).Idx} {𝔥 : C.Histor
 
 /-- **A remaining component of the order `j` which meets a small and old component `X` lies in
 `X`** (Core, `def:treated-components`(iv); the proof of `prop:large-field-factors`, step (2)): it is
-a connected part of `Z_n`. -/
+a touch-connected part of `Z_n`. -/
 theorem unionSites_subset (h : C.RemainingMarksIn m H 𝔥 (ℓ.Z n)) (hX : ℓ.IsSmallOld P X)
     (hH : H ≤ j) (hjn : j ≤ n) {Y : Finset (C.r j hj).Idx}
     (hY : Y ∈ touchComponents (C.remainingCubes m 𝔥 j hj))
     (hYX : ¬Disjoint ((C.r j hj).unionSites Y) ((C.pi n ℓ.ord_le).unionSites X)) :
     (C.r j hj).unionSites Y ⊆ (C.pi n ℓ.ord_le).unionSites X :=
-  hX.unionSites_subset_of_isConn (C.r_side_dvd_r_of_le hjn ℓ.ord_le) (isTouchConn_of_mem_touchComponents hY)
+  hX.unionSites_subset_of_isTouchConn (C.r_side_dvd_r_of_le hjn ℓ.ord_le)
+    (isTouchConn_of_mem_touchComponents hY)
     ((unionSites_mono (subset_of_mem_touchComponents hY)).trans (h j hj hH)) hYX
 
 /-- **The condition (iv) of `def:treated-components`** (Core) for a small and old component `X`:
@@ -295,13 +295,13 @@ theorem mem_remainingCubes_operationIndex {c : (C.r n hn).Idx} :
 /-- **The remaining components of the operation of the order `n`** (Core,
 `def:treated-components`(iv)): the components of `CubeSystem.remainingCubes` at the order `n` are
 the components which the operation may treat and which are untreated or of the second class. -/
-theorem mem_components_remainingCubes_operationIndex {Y : Finset (C.r n hn).Idx} :
+theorem mem_touchComponents_remainingCubes_operationIndex {Y : Finset (C.r n hn).Idx} :
     Y ∈ touchComponents (C.remainingCubes m (ℓ.operationIndex m 𝔥 p) n hn) ↔
       ∃ X ∈ S, X ∉ p.2.choice.first ∧ cover (C.pi n hn) (C.r n hn) X = Y := by
   have key : ∀ X ∈ S, X ∉ p.2.choice.first →
       cover (C.pi n hn) (C.r n hn) X ∈
         touchComponents (C.remainingCubes m (ℓ.operationIndex m 𝔥 p) n hn) := fun X hX hXf ↦ by
-    refine (mem_smallOldComponents.1 (hS hX)).cover_mem_components
+    refine (mem_smallOldComponents.1 (hS hX)).cover_mem_touchComponents
       (fun c hc ↦ (mem_remainingCubes_operationIndex hS h𝔥).2 ⟨X, hX, hXf, hc⟩) fun c hc ↦ ?_
     obtain ⟨X', hX', -, hc⟩ := (mem_remainingCubes_operationIndex hS h𝔥).1 hc
     exact cover_mono (subset_of_mem_touchComponents

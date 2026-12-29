@@ -1,13 +1,14 @@
 module
 
+public import CoreLean.DW2a
+public import CoreLean.KindSeminorm
 public import CoreLean.KindsBlockNorm
 public import CoreLean.LocalUnitsIIIFamily
 public import CoreLean.WilsonLoop.Core.BlockNormParts
+public import CoreLean.WilsonLoop.Core.BlockPoint
 public import CoreLean.WilsonLoop.Core.BlockSeminorm
 public import CoreLean.WilsonLoop.Core.DeterminingSet
 public import CoreLean.WilsonLoop.Core.StepData
-
-@[expose] public section
 
 /-!
 # The block norms of the sources, the fields and the data — `def:block-bounds`
@@ -41,9 +42,12 @@ properties of `Core/BlockSeminorm.lean` which the statements on operators with p
 
 * `fieldKind1_isLocallyUniform`, `fieldKind_isLocallyUniform`, `fieldLapKind_isLocallyUniform`,
   `divKind_isLocallyUniform`, and the same for `dataKind`, `sourceKind`, `sourceKind1`.
-* `fieldKind_isBlockSeminorm`, `fieldLapKind_isBlockSeminorm`, `divKind_isBlockSeminorm`,
-  `sourceKind_isBlockSeminorm`: the block norms which upstream does not treat are seminorms which
-  dominate the norm.
+* `ObjKind.IsSeminormKind.isBlockSeminorm`, `.isUniformlyDominating`, `.restCompat`: upstream's
+  notion of a kind whose block norms are seminorms gives ours.  `fieldKind1_isBlockSeminorm` and
+  `divKind_isBlockSeminorm` follow from upstream's `fieldKind1_isSeminormKind` and
+  `divKind_isSeminormKind`.
+* `fieldKind_isBlockSeminorm`, `fieldLapKind_isBlockSeminorm`, `sourceKind_isBlockSeminorm`: the
+  block norms which upstream does not treat are seminorms which dominate the norm.
 * `*_isContinuousBlockSeminorm`, `*_restCompat`, `*_isLinearAction`, `*_isMulAction` for every
   kind (except the first for `pointDataKind`).
 * `pointDataKind_isBlockNorm_iff`, `pointDataKind_isLocallyUniform_iff`,
@@ -53,6 +57,8 @@ properties of `Core/BlockSeminorm.lean` which the statements on operators with p
 
 * Core, `def:block-bounds`, `def:divergence-kinds`, `lem:walk-expansion-parameters`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 
@@ -66,6 +72,31 @@ variable {N : ℕ} {S : SeqDom}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
+
+/-! ### Upstream's seminorm kinds -/
+
+section IsSeminormKind
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {κ : ObjKind (N := N) (S := S) E}
+
+/-- The block norms of a seminorm kind of upstream's (`ObjKind.IsSeminormKind`) which dominate the
+norm are block seminorms (`ObjKind.IsBlockSeminorm`). -/
+theorem ObjKind.IsSeminormKind.isBlockSeminorm (h : κ.IsSeminormKind) (hκ : κ.IsBlockNorm) :
+    κ.IsBlockSeminorm where
+  toIsBlockNorm := hκ
+  add_le := h.add_le
+
+/-- The block norms of a seminorm kind of upstream's dominate the norm with a constant which does
+not depend on the configuration. -/
+theorem ObjKind.IsSeminormKind.isUniformlyDominating (h : κ.IsSeminormKind) :
+    κ.IsUniformlyDominating :=
+  h.dom
+
+/-- The restrictions of a seminorm kind of upstream's are compatible with the inclusions. -/
+theorem ObjKind.IsSeminormKind.restCompat (h : κ.IsSeminormKind) : κ.RestCompat :=
+  h.rest_rest
+
+end IsSeminormKind
 
 /-! ### Families of matrices at sites -/
 
@@ -224,7 +255,7 @@ theorem dataKind_isContinuousBlockSeminorm :
 `max_{x ∈ Δ(y)}|f(x)|`). -/
 theorem sourceKind1_isBlockSeminorm : (sourceKind1 (N := N) (S := S)).IsBlockSeminorm where
   toIsBlockNorm := sourceKind1_isBlockNorm
-  add_le _ f g y := supSet_add_le_add f g (blockOf y)
+  add_le _ f g y := supSet_add_le f g (blockOf y)
 
 theorem sourceKind1_isContinuousBlockSeminorm :
     (sourceKind1 (N := N) (S := S)).IsContinuousBlockSeminorm :=
@@ -238,7 +269,7 @@ theorem sourceKind_isBlockSeminorm : (sourceKind (N := N) (S := S)).IsBlockSemin
   dominates _ := (sourceKind_isPointwise.isUniformlyDominating (fun _ _ _ ↦ supSet_nonneg' _ _)
     (fun _ ↦ 1) fun _ f x ↦ ⟨blockPoint x, by
       rw [one_mul]; exact le_supSet (fun _ : Unit ↦ f) _ () (mem_blockOf_blockPoint x)⟩).dominates _
-  add_le _ f g y := supSet_add_le_add (fun _ : Unit ↦ f) (fun _ ↦ g) _
+  add_le _ f g y := supSet_add_le (fun _ : Unit ↦ f) (fun _ ↦ g) _
 
 theorem sourceKind_isContinuousBlockSeminorm :
     (sourceKind (N := N) (S := S)).IsContinuousBlockSeminorm :=
@@ -246,22 +277,19 @@ theorem sourceKind_isContinuousBlockSeminorm :
 
 /-- **The block norms of the fields are seminorms** (`def:block-bounds`(ii): `N_y(u)`, a maximum
 of the values, the covariant differences and their local Hölder moduli). -/
-theorem fieldKind1_isBlockSeminorm (β : ℝ) : (fieldKind1 (N := N) (S := S) β).IsBlockSeminorm where
-  toIsBlockNorm := fieldKind1_isBlockNorm β
-  add_le U u u' y := retainedBlockNorm_field_add_le U β u u' y
+theorem fieldKind1_isBlockSeminorm (β : ℝ) : (fieldKind1 (N := N) (S := S) β).IsBlockSeminorm :=
+  (fieldKind1_isSeminormKind β).isBlockSeminorm (fieldKind1_isBlockNorm β)
 
 theorem fieldKind1_isContinuousBlockSeminorm (β : ℝ) :
     (fieldKind1 (N := N) (S := S) β).IsContinuousBlockSeminorm :=
   (fieldKind1_isBlockSeminorm β).isContinuousBlockSeminorm
 
+omit [NeZero N] in
 /-- **The norm of a field is dominated by its block norms with a constant which does not depend on
 the configuration**: `‖u(x)‖ ≤ a₀a_y N_y(u)` at the point `y` of `𝐁` whose block contains `x`. -/
 theorem fieldKind1_isUniformlyDominating (β : ℝ) :
     (fieldKind1 (N := N) (S := S) β).IsUniformlyDominating :=
-  (fieldKind1_isPointwise β).isUniformlyDominating (retainedBlockNorm_field_nonneg · β)
-    (fun y ↦ a0 S * aB S y) fun U u c ↦ ⟨blockPoint c.2,
-      (norm_le_pi_norm (fun i ↦ u i c.2) c.1).trans
-        (norm_le_retainedBlockNorm_field U β u (mem_blockOf_blockPoint c.2))⟩
+  (fieldKind1_isSeminormKind β).isUniformlyDominating
 
 theorem fieldKind_isUniformlyDominating (β : ℝ) :
     (fieldKind (N := N) (S := S) β).IsUniformlyDominating :=
@@ -328,7 +356,7 @@ theorem fieldLapKind_isBlockSeminorm : (fieldLapKind (N := N) (S := S) β).IsBlo
         (fun _ ↦ Lap (PairConcrete.aC S) U u) + fun _ ↦ Lap (PairConcrete.aC S) U u' from rfl,
       add_add_add_comm, ← mul_add]
     exact add_le_add (retainedBlockNorm_field_add_le U β (fun _ ↦ u) (fun _ ↦ u') y)
-      (mul_le_mul_of_nonneg_left (supSet_add_le_add _ _ _) (mul_pos (a0_pos S) (aB_pos S y)).le)
+      (mul_le_mul_of_nonneg_left (supSet_add_le _ _ _) (mul_pos (a0_pos S) (aB_pos S y)).le)
 
 theorem fieldLapKind_isContinuousBlockSeminorm :
     (fieldLapKind (N := N) (S := S) β).IsContinuousBlockSeminorm :=
@@ -355,46 +383,14 @@ theorem divKind_blk (U : Config N (SequenceAverages.N0 S))
         supSet (fun _ : Unit ↦ s.2.1) (blockTilde y) + localHolder U β (fun _ : Unit ↦ s.2.1) y) :=
   rfl
 
-theorem divKind_isUniformlyDominating : (divKind (N := N) (S := S) β).IsUniformlyDominating := by
-  refine (divKind_isPointwise β).isUniformlyDominating (divKind_blk_nonneg β)
-    (fun y ↦ max 1 (a0 S * aB S y)) fun U s c ↦ ?_
-  have hparts (x : Fine) := divKind_parts β U s (blockPoint x) le_rfl
-  have h0 (x : Fine) := divKind_blk_nonneg β U s (blockPoint x)
-  rcases c with ⟨μ, ν, x⟩ | x | ⟨μ, x⟩
-  · exact ⟨blockPoint x, ((hparts x).2.1 μ ν x (mem_blockTilde_blockPoint x)).trans
-      (mul_le_mul_of_nonneg_right (le_max_right _ _) (h0 x))⟩
-  · exact ⟨blockPoint x, ((hparts x).2.2.1 x (mem_blockTilde_blockPoint x)).trans
-      (mul_le_mul_of_nonneg_right (le_max_right _ _) (h0 x))⟩
-  · exact ⟨blockPoint x, ((hparts x).1 μ x (mem_blockOf_blockPoint x)).trans
-      (le_mul_of_one_le_left (h0 x) (le_max_left _ _))⟩
+theorem divKind_isUniformlyDominating : (divKind (N := N) (S := S) β).IsUniformlyDominating :=
+  (divKind_isSeminormKind β).isUniformlyDominating
 
 /-- **The block norms of the sources in divergence form are seminorms which dominate the norm**
 (`def:divergence-kinds`(iv): `‖p'‖_{∞,Δ(y)} + a_j⁻¹(‖K'‖_{∞,Δ̃(y)} + [K']_{β;y} + ‖ψ'‖_{∞,Δ̃(y)} +
 [ψ']_{β;y})`). -/
-theorem divKind_isBlockSeminorm : (divKind (N := N) (S := S) β).IsBlockSeminorm where
-  nonneg := divKind_blk_nonneg β
-  smul U c s y := by
-    simp only [divKind_blk]
-    rw [show (c • s).2.2 = c • s.2.2 from rfl, show (fun _ : Unit ↦ (c • s).2.1) =
-        c • fun _ ↦ s.2.1 from rfl, show (fun i : Fin 4 × Fin 4 ↦ (c • s).1 i.1 i.2) =
-        c • fun i : Fin 4 × Fin 4 ↦ s.1 i.1 i.2 from rfl, supSet_smul, supSet_smul, supSet_smul,
-      localHolder_smul, localHolder_smul]
-    ring
-  dominates := (divKind_isUniformlyDominating β).dominates
-  add_le U s s' y := by
-    simp only [divKind_blk]
-    rw [show (s + s').2.2 = s.2.2 + s'.2.2 from rfl, show (fun _ : Unit ↦ (s + s').2.1) =
-        (fun _ ↦ s.2.1) + fun _ ↦ s'.2.1 from rfl,
-      show (fun i : Fin 4 × Fin 4 ↦ (s + s').1 i.1 i.2) =
-        (fun i : Fin 4 × Fin 4 ↦ s.1 i.1 i.2) + fun i : Fin 4 × Fin 4 ↦ s'.1 i.1 i.2 from rfl]
-    have hw := inv_nonneg.2 (mul_pos (a0_pos S) (aB_pos S y)).le
-    have := supSet_add_le_add s.2.2 s'.2.2 (blockOf y)
-    have := mul_le_mul_of_nonneg_left (add_le_add (add_le_add (add_le_add
-      (supSet_add_le_add (fun i : Fin 4 × Fin 4 ↦ s.1 i.1 i.2) (fun i ↦ s'.1 i.1 i.2) (blockTilde y))
-      (localHolder_add_le_add U β (fun i : Fin 4 × Fin 4 ↦ s.1 i.1 i.2) (fun i ↦ s'.1 i.1 i.2) y))
-      (supSet_add_le_add (fun _ : Unit ↦ s.2.1) (fun _ ↦ s'.2.1) (blockTilde y)))
-      (localHolder_add_le_add U β (fun _ : Unit ↦ s.2.1) (fun _ ↦ s'.2.1) y)) hw
-    linarith
+theorem divKind_isBlockSeminorm : (divKind (N := N) (S := S) β).IsBlockSeminorm :=
+  (divKind_isSeminormKind β).isBlockSeminorm (divKind_isBlockNorm β)
 
 theorem divKind_isContinuousBlockSeminorm :
     (divKind (N := N) (S := S) β).IsContinuousBlockSeminorm :=
@@ -433,7 +429,7 @@ theorem fieldLapKind_isLocallyUniform (β : ℝ) :
     (fieldLapKind (N := N) (S := S) β).IsLocallyUniform :=
   (fieldLapKind_isBlockSeminorm β).isLocallyUniform_of_continuous
     (fun u y ↦ (continuous_retainedBlockNorm_field β (fun _ ↦ u) y).add (continuous_const.mul
-      (continuous_supSet_of (fun _ x ↦ continuous_Lap _ u x) _)))
+      (continuous_supSet _ (fun _ x ↦ continuous_Lap _ u x) _)))
     (fieldLapKind_isUniformlyDominating β)
 
 /-- **The block norms of the sources in divergence form have locally uniform constants**: only
@@ -442,12 +438,12 @@ theorem divKind_isLocallyUniform (β : ℝ) : (divKind (N := N) (S := S) β).IsL
   (divKind_isBlockSeminorm β).isLocallyUniform_of_continuous
     (fun s y ↦ by
       simp only [divKind_blk]
-      have hK := continuous_localHolder_fun β
-        (F := fun (_ : Config N (SequenceAverages.N0 S)) (i : Fin 4 × Fin 4) ↦ s.1 i.1 i.2)
-        (fun _ _ ↦ continuous_const) y
-      have hψ := continuous_localHolder_fun β
-        (F := fun (_ : Config N (SequenceAverages.N0 S)) (_ : Unit) ↦ s.2.1)
-        (fun _ _ ↦ continuous_const) y
+      have hK := continuous_localHolder β y _ continuous_id
+        (fun (_ : Config N (SequenceAverages.N0 S)) (i : Fin 4 × Fin 4) ↦ s.1 i.1 i.2)
+        fun _ _ ↦ continuous_const
+      have hψ := continuous_localHolder β y _ continuous_id
+        (fun (_ : Config N (SequenceAverages.N0 S)) (_ : Unit) ↦ s.2.1)
+        fun _ _ ↦ continuous_const
       exact continuous_const.add (continuous_const.mul
         (((continuous_const.add hK).add continuous_const).add hψ)))
     (divKind_isUniformlyDominating β)

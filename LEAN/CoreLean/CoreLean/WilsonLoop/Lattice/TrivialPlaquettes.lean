@@ -4,8 +4,6 @@ public import CoreLean.SupportContinuation
 public import CoreLean.WilsonLoop.Lattice.ConfigHol
 public import CoreLean.WilsonLoop.Lattice.WeightedAction
 
-@[expose] public section
-
 /-!
 # Trivial plaquettes — the action term, the curvature and the current
 
@@ -33,6 +31,8 @@ configuration `U = 1` has trivial plaquettes, curvature and current.
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `def:action`, `eq:action`, `lem:action`,
   `eq:current`.
 -/
+
+@[expose] public section
 
 open Matrix
 

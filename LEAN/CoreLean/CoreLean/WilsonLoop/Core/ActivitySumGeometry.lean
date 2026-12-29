@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LinearSizeBounds
 public import CoreLean.WilsonLoop.Core.ParentGrid
 public import CoreLean.WilsonLoop.Core.StepFluctuationGeometry
 
-@[expose] public section
-
 /-!
 # The geometry of the bound of the activities — `eq:activity-sum-counts`,
 `eq:activity-sum-geometry`
@@ -77,6 +75,8 @@ This file proves both, for unions of cubes of nested grids and for the cube geom
   `eq:activity-sum-counts`, `eq:activity-sum-geometry`, `lem:contracted-geometry`,
   `def:fluctuation-activities`(ii),(iii).
 -/
+
+@[expose] public section
 
 open Finset
 

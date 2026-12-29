@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.RealUnitAverage
 public import CoreLean.WilsonLoop.Core.UnitAverageContinuity
 
-@[expose] public section
-
 /-!
 # Continuity of `det(L q_c)` in the configuration
 
@@ -38,6 +36,8 @@ not continuous where a determinant vanishes, but it is Borel.
 
 * Core, `def:unit-average`(ii), `eq:jacobian`, `eq:step-constant`, `def:step-weights`(iii).
 -/
+
+@[expose] public section
 
 open Function MeasureTheory Topology Set
 

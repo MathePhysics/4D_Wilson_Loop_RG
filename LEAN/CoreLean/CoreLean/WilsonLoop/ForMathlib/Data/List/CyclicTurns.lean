@@ -3,8 +3,6 @@ module
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.Data.List.Rotate
 
-@[expose] public section
-
 /-!
 # The cyclic turns of a list
 
@@ -27,6 +25,8 @@ turns of the orientations of its bonds ([WL], before `lem:corners`;
 
 A Mathlib candidate, for `Mathlib/Data/List/Rotate.lean`.
 -/
+
+@[expose] public section
 
 namespace List
 

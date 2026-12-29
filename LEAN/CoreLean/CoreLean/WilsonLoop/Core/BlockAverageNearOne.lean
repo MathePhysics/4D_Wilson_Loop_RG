@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.BlockAverageLocality
 public import BakerCampbellHausdorff.ExpBounds
 
-@[expose] public section
-
 /-!
 # The average of a field near the trivial field
 
@@ -50,6 +48,8 @@ bound, against the trivial field, for complex fields whose values need not be un
 
 * Core, `def:average`, `eq:average-exponent`, `lem:unit-average-bond` (proof).
 -/
+
+@[expose] public section
 
 open Matrix NormedSpace
 

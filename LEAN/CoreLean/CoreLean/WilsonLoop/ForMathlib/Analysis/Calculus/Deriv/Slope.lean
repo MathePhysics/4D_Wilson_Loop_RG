@@ -8,8 +8,6 @@ public import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 
-@[expose] public section
-
 /-!
 # Derivatives of curves in a closed subspace
 
@@ -28,6 +26,8 @@ its derivative.
   submodule for all small real `t`, so does `Df(x) v`.
 * `fderiv_fderiv_apply_mem_of_eventually_ofReal_smul_mem`: and so does `D²f(x)(v, v)`.
 -/
+
+@[expose] public section
 
 open Filter Topology
 

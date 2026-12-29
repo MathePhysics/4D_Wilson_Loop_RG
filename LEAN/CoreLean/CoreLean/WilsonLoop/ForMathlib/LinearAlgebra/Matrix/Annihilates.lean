@@ -4,8 +4,6 @@ public import Mathlib.Algebra.Star.Pi
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 
-@[expose] public section
-
 /-!
 # Matrices which annihilate a vector on both sides
 
@@ -28,6 +26,8 @@ operations on `r`.
   `(w + v)^* r (w + v) = w^* r w` (the blindness of the forms to the gradients, Supplement
   `S-lem:level-sums`).
 -/
+
+@[expose] public section
 
 namespace Matrix
 

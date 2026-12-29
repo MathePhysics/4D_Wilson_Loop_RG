@@ -227,10 +227,8 @@ theorem one_le_of_mem {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treate
 /-- Distinct treated components are disjoint. -/
 theorem disjoint_unionSites {X X' : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated)
     (hX' : X' ∈ ρ.treated) (h : X ≠ X') :
-    Disjoint ((C.pi n ℓ.ord_le).unionSites X) ((C.pi n ℓ.ord_le).unionSites X') := by
-  have hd := Cubes.disjoint_of_mem_touchComponents (ρ.treated_subset hX) (ρ.treated_subset hX') h
-  exact disjoint_left.2 fun x hx hx' ↦ disjoint_left.1 hd (mem_unionSites.1 hx)
-    (mem_unionSites.1 hx')
+    Disjoint ((C.pi n ℓ.ord_le).unionSites X) ((C.pi n ℓ.ord_le).unionSites X') :=
+  disjoint_unionSites_of_mem_largeComponents (ρ.treated_subset hX) (ρ.treated_subset hX') h
 
 /-- `𝒵` is at an `ℓ^∞`-distance of at least `M R_n a_n` from the rest of `Z_n`. -/
 theorem distGE_region : DistGE (C.M * C.R n * C.L ^ n) ρ.region (ℓ.Z n \ ρ.region) := by

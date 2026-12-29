@@ -1,9 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoundaryIdentity
+public import CoreLean.WilsonLoop.Core.BoundaryInvariance
 public import CoreLean.WilsonLoop.Core.RealForms
-
-@[expose] public section
 
 /-!
 # The move of a boundary term over two representatives of related pairs
@@ -19,6 +18,8 @@ the arguments of a term are defined by the pair, the rotation, and the boundary 
 * `MoveRel.triple_U`, `.triple_J`, `.triple_rotation`, `.triple_field`: the arguments of a term over related data are related.
 * `MoveBase.fn`, `MoveBase.IsRead`, `MoveBase.fn_eq_of_rel`: the functions `Φ_𝐁` over related data correspond, at the complex forms of the family.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix Matrix.Norms.L2Operator
 open Finset

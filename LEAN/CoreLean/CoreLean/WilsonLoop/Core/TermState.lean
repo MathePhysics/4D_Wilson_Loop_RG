@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.EffectiveTerms
 public import CoreLean.WilsonLoop.Core.Variational
 
-@[expose] public section
-
 /-!
 # The state of a term of a density — data, background, fluctuation, pending and boundary fields
 
@@ -44,6 +42,8 @@ components (`TermState.toProd`), the Mathlib pattern for the measurable space of
 equivalent.  The data, the background and the fields are countable products of second countable
 Borel spaces, and the pending variables carry any measurable space.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

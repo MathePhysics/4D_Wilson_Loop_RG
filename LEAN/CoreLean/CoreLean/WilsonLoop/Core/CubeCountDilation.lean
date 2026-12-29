@@ -3,8 +3,6 @@ module
 public import CoreLean.CubeCountTorus
 public import CoreLean.WilsonLoop.Core.TorusDilation
 
-@[expose] public section
-
 /-!
 # The linear size of a union of cubes does not depend on the unit of length
 
@@ -27,6 +25,8 @@ of side `ℓ_𝕋` and with the side `M L^j` on the fine lattice; this file iden
 
 * Core, `def:localisation`(iii), `eq:contracted-size`, `lem:cube-count`.
 -/
+
+@[expose] public section
 
 open Set
 open scoped Pointwise

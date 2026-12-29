@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.ActivitySumFactors
 public import CoreLean.WilsonLoop.Core.FluctuationIdentity
 public import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
 
-@[expose] public section
-
 /-!
 # The activities of the case (b) — `lem:activity-term`(b), `lem:activity-sum`(i)–(iii)(b)
 
@@ -95,6 +93,8 @@ activity (`activity_activityRestrict`, `ActivityConditions.activity_pairSum_rest
   terms"), `lem:fluctuation-identity`(i), `def:fluctuation-activities`(v),
   `lem:parameter-expansion`.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -1,8 +1,14 @@
 module
 
-public import CoreLean.WilsonLoop.Core.TwistProfile
-public import CoreLean.WilsonLoop.Core.MembershipTwist
 public import CoreLean.CentralBond
+public import CoreLean.WilsonLoop.Core.CellCentreDistance
+public import CoreLean.WilsonLoop.Core.CellsOn
+public import CoreLean.WilsonLoop.Core.LinfDist
+public import CoreLean.WilsonLoop.Core.MembershipTwist
+public import CoreLean.WilsonLoop.Core.PointTwist
+public import CoreLean.WilsonLoop.Core.TwistBounds
+public import CoreLean.WilsonLoop.Core.TwistProfile
+public import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 
 @[expose] public section
 

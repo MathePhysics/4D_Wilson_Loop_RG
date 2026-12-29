@@ -68,17 +68,20 @@ theorem exists_gamma_oldTerms (D : ThresholdData) (hp₀ : 0 ≤ D.p₀) (hq : D
     (hf : 0 < f) (hc : 0 < c) (hcζ : 0 ≤ cζ) (hβw : 0 ≤ βw) (hB₀ : 0 ≤ B₀) (hCη : 0 ≤ Cη) (hct : 0 < ct) (hτ : 0 < τ) :
     ∃ γ₅ : ℝ, 0 < γ₅ ∧ γ₅ < 1 ∧ ∀ (γ : ℝ) (hγ : 0 < γ), γ ≤ γ₅ → ∀ {s : StepNumbers} {C : CubeSystem}, s.IsAdmissible { D with γ := γ, γ_pos := hγ } C → C.L = L → C.eM = e →
       (∀ j, j + 2 ≤ C.k → C.eR j ≤ C.eR (j + 2) + 1) ∧ ∀ {n : ℕ}, n + 1 ≤ C.k → ∀ {S : SeqDom}, S.L = C.L → ∀ {F : RetainedUnit.WalkNums}, F.δ = δ →
-        ∀ {mw : ℕ}, (L : ℝ) ^ 12 * layerOmega S mw F ≤ 1 / 2 →
+        (L : ℝ) ^ 12 * layerOmega S F ≤ 1 / 2 →
         ∀ {R : CollectionRadii}, R.depthConstant { D with γ := γ, γ_pos := hγ } C f c ≤ KD → (∀ j ≤ n, R.ρ₀ j = s.α₀ j / f) → (∀ j ≤ n, R.ρ₁ j = s.α₁ j / f) →
           (∀ j ≤ n, R.ρ₂ j = c * R.ρ₀ j) →
         ∀ {ϱ : ℕ → ℝ}, (∀ j ≤ n, 0 ≤ ϱ j ∧ ϱ j ≤ s.ĝ j ^ κ₀) → ∀ (T : Finset (Fin (n + 1))) {η₀ η ts : ℝ}, 0 < η₀ → η₀ ≤ Cη * s.ϑ n → η = 2 * (S.L : ℝ) ^ 3 * η₀ → ct * s.α₀ n ≤ ts →
           0 < η ∧ 2 * η ≤ ts ∧ weightRho S cζ η₀ ≤ 1 / 512 ∧
           ∀ {x : ℝ}, 0 ≤ x → x ≤ 1 / 512 → ∀ {Kb : ℕ → ℝ}, (∀ i, Kb i ≤ 2 * B₀ * relicCount C s.ĝ i) → ∃ ε₃ ε₄ ε₅ : ℝ,
-            2 ^ 39 * PolymerGrid.D7 * (1 + 3 * cζ) * (η / ts) * (∑ j ∈ T, (C.L : ℝ) ^ (4 * (n - (j : ℕ))) * ((C.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - min n ((j : ℕ) + R.depth C j - 1) - 1) *
+            2 ^ 39 * PolymerGrid.D7 * (1 + 3 * cζ) * (η / ts) * (∑ j ∈ T, (C.L : ℝ) ^ (4 * (n -
+                (j : ℕ))) * ((C.L : ℝ) ^ 3 * layerOmega S F) ^ (n - min n
+                ((j : ℕ) + R.depth C j - 1) - 1) *
               ϱ j) ≤ ε₃ ∧
             2 ^ 50 * PolymerGrid.D7 * ((C.L : ℝ) ^ C.eM) ^ 4 * (C.L : ℝ) ^ 8 * βw * weightRho S cζ η₀ * (x + 10 * weightRho S cζ η₀) ≤ ε₄ ∧
             2 ^ 27 * (1 + 3 * cζ) * (η / ts) * (nearFactor S n F (4 * Label.reach C n) * ∑ i : Fin (n + 1), (C.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-              ((C.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (i : ℕ) - 1) * (B₀ * (2 * PolymerGrid.D7) + (Kb i + (C.L : ℝ) ^ 4 * Kb ((i : ℕ) - 1))) + PolymerGrid.D7 * B₀) ≤ ε₅ ∧
+              ((C.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (i : ℕ) - 1) * (B₀ * (2 * PolymerGrid.D7) +
+                  (Kb i + (C.L : ℝ) ^ 4 * Kb ((i : ℕ) - 1))) + PolymerGrid.D7 * B₀) ≤ ε₅ ∧
             0 ≤ ε₃ + ε₄ + ε₅ ∧ ε₃ + ε₄ + ε₅ ≤ τ := by
   have hD := PolymerGrid.D7_pos
   have hA₀ := D.A₀_pos
@@ -107,13 +110,14 @@ theorem exists_gamma_oldTerms (D : ThresholdData) (hp₀ : 0 ≤ D.p₀) (hq : D
   refine ⟨min γ₁ (min γ₂ (Real.exp (-(1 / 2)))), by positivity, (min_le_left _ _).trans_lt g1', fun γ hγ hγ5 {s C} hs hCL hCe => ?_⟩
   have hγe : γ ≤ Real.exp (-(1 / 2)) := hγ5.trans ((min_le_right _ _).trans (min_le_right _ _))
   obtain ⟨hRR, -, H₂⟩ := H₂ γ hγ (hγ5.trans ((min_le_right _ _).trans (min_le_left _ _))) hs hCL
-  refine ⟨hRR, fun {n} hn {S} hSL {F} hF {mw} hω {R} hKD hρ₀ hρ₁ hρ₂ {ϱ} hϱ T {η₀ η ts} hη₀ hη₀' hη hts => ?_⟩
+  refine ⟨hRR, fun {n} hn {S} hSL {F} hF hω {R} hKD hρ₀ hρ₁ hρ₂ {ϱ} hϱ T
+      {η₀ η ts} hη₀ hη₀' hη hts => ?_⟩
   obtain ⟨⟨p1, p2, -, -⟩, -, -, -, s1, -, -, -, -, s2, -, -⟩ := H₁ γ hγ (hγ5.trans (min_le_left _ _)) hs hn
   have hL3 : (3 : ℝ) ≤ C.L := by exact_mod_cast C.three_le_L
   have hLL : (L : ℝ) = C.L := by rw [hCL]
   have hSL' : (S.L : ℝ) = C.L := by rw [hSL]
   have hL0 : (0 : ℝ) < C.L := by linarith only [hL3]
-  have hw0 : 0 < layerOmega S mw F := Real.exp_pos _
+  have hw0 : 0 < layerOmega S F := Real.exp_pos _
   -- the source against the radius
   have hts0 : 0 < ts := (mul_pos hct p2).trans_le hts
   have hη0 : 0 < η := by rw [hη, hSL']; positivity
@@ -138,12 +142,13 @@ theorem exists_gamma_oldTerms (D : ThresholdData) (hp₀ : 0 ≤ D.p₀) (hq : D
   · have h1 := (div_le_iff₀ hts0).1 (hηts.trans hKσ)
     linarith only [h1]
   -- the factor of a layer
-  have hq4 : (C.L : ℝ) ^ 4 * ((C.L : ℝ) ^ 3 * layerOmega S mw F) ≤ 1 / 2 := by
-    refine le_trans (le_of_eq_of_le (by ring : _ = (C.L : ℝ) ^ 7 * layerOmega S mw F) ?_) (hLL ▸ hω)
+  have hq4 : (C.L : ℝ) ^ 4 * ((C.L : ℝ) ^ 3 * layerOmega S F) ≤ 1 / 2 := by
+    refine le_trans (le_of_eq_of_le (by ring : _ = (C.L : ℝ) ^ 7 * layerOmega S F) ?_) (hLL ▸ hω)
     exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by linarith only [hL3]) (by norm_num)) hw0.le
-  have hq00 : 0 ≤ (C.L : ℝ) ^ 3 * layerOmega S mw F := by positivity
+  have hq00 : 0 ≤ (C.L : ℝ) ^ 3 * layerOmega S F := by positivity
   -- the `𝐑`-terms
-  have hS3 : ∑ j ∈ T, (C.L : ℝ) ^ (4 * (n - (j : ℕ))) * ((C.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - min n ((j : ℕ) + R.depth C j - 1) - 1) * ϱ j ≤ KD' ^ 5 * 2 := by
+  have hS3 : ∑ j ∈ T, (C.L : ℝ) ^ (4 * (n - (j : ℕ))) * ((C.L : ℝ) ^ 3 * layerOmega S F) ^
+      (n - min n ((j : ℕ) + R.depth C j - 1) - 1) * ϱ j ≤ KD' ^ 5 * 2 := by
     refine le_trans (sum_le_sum fun j _ => ?_) (le_of_eq_of_le (mul_sum T (fun j : Fin (n + 1) => (1 / 2 : ℝ) ^ (n - (j : ℕ))) (KD' ^ 5)).symm
       (mul_le_mul_of_nonneg_left (sum_half_pow_le n T) (by positivity)))
     have hjn : (j : ℕ) ≤ n := Nat.lt_succ_iff.1 j.2
@@ -162,7 +167,8 @@ theorem exists_gamma_oldTerms (D : ThresholdData) (hp₀ : 0 ≤ D.p₀) (hq : D
             rw [mul_comm 5, pow_mul]
             exact mul_le_mul (pow_le_pow_left₀ (by positivity) hdep 5) (hϱ1.trans h3) hϱ0 (by positivity)
         _ = KD' ^ 5 := by rw [div_pow]; field_simp
-    calc (C.L : ℝ) ^ (4 * (n - (j : ℕ))) * ((C.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - min n ((j : ℕ) + R.depth C j - 1) - 1) * ϱ j
+    calc (C.L : ℝ) ^ (4 * (n - (j : ℕ))) * ((C.L : ℝ) ^ 3 * layerOmega S F) ^ (n - min n
+        ((j : ℕ) + R.depth C j - 1) - 1) * ϱ j
         ≤ (C.L : ℝ) ^ (5 * R.depth C j) * (1 / 2) ^ (n - (j : ℕ)) * ϱ j := mul_le_mul_of_nonneg_right h1 hϱ0
       _ = (C.L : ℝ) ^ (5 * R.depth C j) * ϱ j * (1 / 2) ^ (n - (j : ℕ)) := by ring
       _ ≤ KD' ^ 5 * (1 / 2) ^ (n - (j : ℕ)) := mul_le_mul_of_nonneg_right h2 (by positivity)

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.GridSymmetry
 public import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 public import CoreLean.WilsonLoop.Core.LogInverseGerm
 
-@[expose] public section
-
 /-!
 # The symmetry of the average at complex configurations: `lem:average`(iv)
 
@@ -73,6 +71,8 @@ invariant under `(k, ℓ) ↦ (k⁻¹, k⁻¹ℓ⁻¹k)` (`Average.reversibleLoo
 * Core `def:average`, `lem:average`(i), (iv) and their proofs, `lem:average-domain`(ii),
   `def:unit-average`; [WL], the paragraph before `cor:symmetries`.
 -/
+
+@[expose] public section
 
 open Matrix Filter
 

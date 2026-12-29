@@ -3,8 +3,6 @@ module
 public import CoreLean.CubicCauchy
 public import CoreLean.SFAnalyticG
 
-@[expose] public section
-
 /-!
 # The current of an analytic family of configurations is analytic
 
@@ -51,6 +49,8 @@ after Core `def:current`), on every lattice and for every `N`.
 * Core, `def:current`, `eq:current`, the remark after `def:current`, `lem:current-expansion`.
 * [WL], `sec:localisation-expansion`, `lem:tensor-members`.
 -/
+
+@[expose] public section
 
 open Finset
 

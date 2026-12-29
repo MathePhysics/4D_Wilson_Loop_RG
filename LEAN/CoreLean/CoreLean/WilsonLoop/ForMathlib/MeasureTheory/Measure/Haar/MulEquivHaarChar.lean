@@ -3,8 +3,6 @@ module
 public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.ContinuousMonoidHom
 
-@[expose] public section
-
 /-!
 # The Haar scalar factor of a continuous isomorphism between two groups
 
@@ -55,6 +53,8 @@ Mathlib reserves it for the derivative matrix.
 * [WL] `lem:zero-coupling-family` (proof): the factor `∏_c |det(L q_c)|` of the map
   `B ↦ (B̃, μ)`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Measure
 open scoped ENNReal NNReal

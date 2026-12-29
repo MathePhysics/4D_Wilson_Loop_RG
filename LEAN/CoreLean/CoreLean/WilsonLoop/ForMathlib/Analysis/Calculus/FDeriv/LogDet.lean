@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
 
-@[expose] public section
-
 /-!
 # The Hessian of `log det` and its bound
 
@@ -65,6 +63,8 @@ A Mathlib candidate.
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), the proof of `lem:jacobian-factor`(ii): "the
   trace of a linear map … is at most `d` times its norm".
 -/
+
+@[expose] public section
 
 open Filter Module ContinuousLinearMap
 open scoped Topology

@@ -5,8 +5,6 @@ public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
-@[expose] public section
-
 /-!
 # The exponential of an operator: eigenvectors and symmetry for a bilinear form
 
@@ -45,6 +43,8 @@ the scalar lemmas for `Mathlib/Analysis/SpecialFunctions/Exponential.lean`, the 
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:logarithm-walks`: the logarithm of the
   spectral decomposition, the symmetric operator whose exponential is the given one.
 -/
+
+@[expose] public section
 
 open NormedSpace
 

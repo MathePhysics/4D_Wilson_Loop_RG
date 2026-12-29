@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.StepBackground
 public import CoreLean.WilsonLoop.Core.StepSetting
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Order.Lattice
 
-@[expose] public section
-
 /-!
 # The deviation test of a step
 
@@ -76,6 +74,8 @@ of the cube, on the support `□'^{∼4}` and in the axial gauge (`def:cube-mini
 * **The norm** is the operator norm of matrices (`Matrix.Norms.L2Operator`), the norm of the
   Core's estimates on group elements (`eq:anchor-rotation`, `AnchorBound`).
 -/
+
+@[expose] public section
 
 open scoped ENNReal Matrix.Norms.L2Operator
 

@@ -6,8 +6,6 @@ public import CoreLean.RetainedStraddlingRegularity
 public import CoreLean.RetainedUnitLatticeFinal
 public import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 
-@[expose] public section
-
 /-!
 # Upstream's conditions on a step for `thm:unit-lattice`
 
@@ -41,6 +39,8 @@ theorem in upstream's terms, `Core/UnitLatticeKernel.lean` ((i)) and `Core/UnitL
 
 * Core, `def:step-setting`, `def:coordinate-setting`, `def:regular-fields`, `thm:unit-lattice`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

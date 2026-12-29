@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.TouchComponents
 public import CoreLean.WilsonLoop.Core.CubeTestLocality
 public import CoreLean.WilsonLoop.Core.ReducedRegions
 public import CoreLean.WilsonLoop.Core.ShortBox
@@ -382,35 +381,6 @@ theorem exists_near_sites_subset_inter_Ω {x : Site C.size}
 end IsSmallOld
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
-
-namespace RChoice
-
-/-- **The components of the second class of an operation lie in short boxes**: the sites of each
-component `Y ∈ 𝒳 \ 𝒳₁` lie in a box shorter than the torus (`Cubes.InShortBox`).  The proof of
-`lem:box-tests` takes `W_{n-1}` to be a product of intervals and reads
-`(W_{n-1}^{∼10})^{∼-6} = W_{n-1}^{∼4}` off it; this holds only if `Y = W_{n-1}^{∼10}` does not wrap
-around the torus, which the Core leaves implicit (ledger #481).  Without it the step is false:
-if, in one direction, `W_{n-1}` has `w` cubes of `𝗋_n` and the torus `m` with
-`w + 16 < m ≤ w + 20`, then `Y` wraps around and `Y^{∼-6}` is the whole circle there, while
-`W_{n-1}^{∼8} = Y \ Ω_n` does not, so `Y^{∼-6}` meets `Ω_n`.  It follows from a size condition on
-the torus (`secondClassInShortBox_of_size`). -/
-def SecondClassInShortBox (ρ : ℓ.RChoice) : Prop :=
-  ∀ Y ∈ ρ.treated \ ρ.first, InShortBox ((C.pi n ℓ.ord_le).unionSites Y)
-
-/-- **The components of the second class lie in short boxes if `100 M R_n a_n` is shorter than the
-torus**: each is a box of at most `100` cubes of `𝗋_n` per side (`RChoice.isRelicBox`). -/
-theorem secondClassInShortBox_of_size (ρ : ℓ.RChoice)
-    (hsize : 100 * (C.M * C.R n * C.L ^ n) < C.size) : ρ.SecondClassInShortBox := by
-  intro Y hY
-  obtain ⟨hm, c, l, hl, he⟩ := ρ.isRelicBox Y hY
-  rw [he]
-  refine inShortBox_unionSites_box c fun μ ↦ ?_
-  rw [C.r_side hm]
-  calc C.M * C.R n * C.L ^ n * l μ ≤ C.M * C.R n * C.L ^ n * 100 :=
-        Nat.mul_le_mul_left _ (hl μ).2
-    _ < C.size := by rw [mul_comm]; exact hsize
-
-end RChoice
 
 variable {P : OperationParams} {ρ : ℓ.RChoice}
 

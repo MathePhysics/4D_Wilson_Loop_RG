@@ -21,13 +21,12 @@ the layers near `W_h` with their number, and the weighted distances.
 
 ## Main statements
 
-* `CubeSystem.InCube.card_pointsIn_le`: the points of the lattice `T^{(i)}` in a set in a cube.
-
-The others are in the namespace `CoreLean.WilsonLoop.Label.IsSmallOld`.
+All in the namespace `CoreLean.WilsonLoop.Label.IsSmallOld`.
 
 * `sc_stageLocalSeq_zero_le`, `sc_stageLocalSeq_zero_eq`: the layers in `W_h^{∼8}`.
 * `eq_oldOrder_of_mem_layerBonds_stageLocalSeq_zero`: the bonds of the layers near `W_h` with no end
   in `W_h^{∼1}` belong to the layer `h`.
+* `CubeSystem.InCube.card_pointsIn_le`: the points of the lattice `T^{(i)}` in a set in a cube.
 * `card_oldCollarBonds_le`: at most `4 (100 L M R_{h+1})⁴` bonds of the layer `h` start in
   `W_h^{∼7}`.
 * `mul_le_siteDist_of_notMem_oldNbhd`: `r L M R_{h+1} ≤ d(x, y)` for `x ∈ W_h^{∼k}` and

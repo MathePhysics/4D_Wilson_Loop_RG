@@ -1,8 +1,6 @@
 module
 
-public import CoreLean.RetainedRegularTerms
-
-@[expose] public section
+public import CoreLean.RegularTermsMono
 
 /-!
 # The clauses of a family of regular terms one term at a time, and the covariance of the sum
@@ -33,6 +31,8 @@ an identity of the sum with a function invariant under the isometries.
   `def:regular-terms`.
 * `CoreLean.WilsonLoop.LocalRegularTerms.toRegularTerms`: with (iv), a family of regular terms;
   `CoreLean.RetainedSmallField.RegularTerms.toLocalRegularTerms`: conversely.
+* `CoreLean.WilsonLoop.LocalRegularTerms.mono`: the same family with smaller radii `α₀`, `α₁` and a
+  larger bound `E₀` (upstream's `RegularTerms.mono` has the radii); `SumCovariant.mono`.
 
 ## Main statements
 
@@ -51,6 +51,8 @@ pair spaces: it gives the invariance of the sum at all the minimal configuration
 * Core `def:regular-terms`, `lem:pair-terms`; [WL] `lem:zero-coupling-family`; Supplement
   `S-lem:zero-order-family`.
 -/
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -84,6 +86,14 @@ def SumCovariant (Q : PairSetting hG S) (j : ℕ) (α₀ α₁ : ℝ) (E : TermF
         currentPair S hG X (isometryConfig S r U) ∈ pairSpace₂ Q j X α₀ α₁) →
       ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j E (isometryConfig S r U) z =
         ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j E U z
+
+/-- `def:regular-terms`(iv) passes to smaller radii of the pair spaces. -/
+theorem SumCovariant.mono {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ α₀' α₁' : ℝ}
+    {E : TermFamily (N := N) S} (h : SumCovariant Q j α₀ α₁ E) (h₀ : α₀' ≤ α₀) (h₁ : α₁' ≤ α₁) :
+    SumCovariant Q j α₀' α₁' E := fun hj ↦
+  let ⟨ε, hε, h⟩ := h hj
+  ⟨ε, hε, fun r B hB hBε U hU hX hrX ↦ h r B hB hBε U hU
+    (fun X hXj ↦ pairSpace_mono h₀ h₁ (hX X hXj)) fun X hXj ↦ pairSpace_mono h₀ h₁ (hrX X hXj)⟩
 
 variable (S) (hG) in
 /-- **A minimal configuration for small real data** (the configurations of
@@ -128,7 +138,8 @@ structure LocalRegularTerms (Q : PairSetting hG S) (j : ℕ) (α₀ α₁ E₀ �
       E _ (translatePair S t q) (z + S.ef t) = E X q z
   /-- (vi) Covariance of the terms under the permutations of the coordinates (all signs positive),
   at the real pairs. -/
-  perm_covariant : ∀ P : SignedPerm, (∀ μ, P.neg μ = false) → ∀ X, IsLocDomain S j X → ∀ z ∈ S.TL j ∩ X,
+  perm_covariant : ∀ P : SignedPerm, (∀ μ, P.neg μ = false) → ∀ X, IsLocDomain S j X →
+    ∀ z ∈ S.TL j ∩ X,
     ∀ q ∈ pairSpace₂ Q j X α₀ α₁, (∀ b, q.1 b ∈ G.carrier) → (∀ b, q.2 b ∈ G.lie) →
       permutePair S P q ∈ pairSpace₂ Q j _ α₀ α₁ →
       E _ (permutePair S P q) (P.applyT z) = E X q z
@@ -159,6 +170,27 @@ def toRegularTerms (T : LocalRegularTerms Q j α₀ α₁ E₀ κ) (h : SumCovar
 @[simp]
 theorem toRegularTerms_E (T : LocalRegularTerms Q j α₀ α₁ E₀ κ) (h : SumCovariant Q j α₀ α₁ T.E) :
     (T.toRegularTerms h).E = T.E :=
+  rfl
+
+/-- **The same family with other constants**: smaller radii `α₀`, `α₁` of the pair spaces and a
+larger bound `E₀`. -/
+def mono {α₀' α₁' E₀' : ℝ} (T : LocalRegularTerms Q j α₀ α₁ E₀ κ) (h₀ : α₀' ≤ α₀) (h₁ : α₁' ≤ α₁)
+    (hE : E₀ ≤ E₀') : LocalRegularTerms Q j α₀' α₁' E₀' κ where
+  E := T.E
+  holo X hX z hz := (T.holo X hX z hz).mono (pairSpace_mono h₀ h₁)
+  gauge_inv X hX z hz q hq := T.gauge_inv X hX z hz q (pairSpace_mono h₀ h₁ hq)
+  bound X hX z hz q hq := (T.bound X hX z hz q (pairSpace_mono h₀ h₁ hq)).trans
+    (mul_le_mul_of_nonneg_right hE (Real.exp_pos _).le)
+  grid_covariant t ht X hX hs z hz q hq hq' :=
+    T.grid_covariant t ht X hX hs z hz q (pairSpace_mono h₀ h₁ hq) (pairSpace_mono h₀ h₁ hq')
+  perm_covariant p hp X hX z hz q hq h h' hq' :=
+    T.perm_covariant p hp X hX z hz q (pairSpace_mono h₀ h₁ hq) h h' (pairSpace_mono h₀ h₁ hq')
+  interior_local X hX z hz q hq q' hq' :=
+    T.interior_local X hX z hz q (pairSpace_mono h₀ h₁ hq) q' (pairSpace_mono h₀ h₁ hq')
+
+@[simp]
+theorem mono_E {α₀' α₁' E₀' : ℝ} (T : LocalRegularTerms Q j α₀ α₁ E₀ κ) (h₀ : α₀' ≤ α₀)
+    (h₁ : α₁' ≤ α₁) (hE : E₀ ≤ E₀') : (T.mono h₀ h₁ hE).E = T.E :=
   rfl
 
 end LocalRegularTerms

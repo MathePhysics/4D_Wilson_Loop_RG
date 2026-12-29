@@ -57,9 +57,6 @@ products on the tensor products `E ⊗[𝕜] F` of inner product spaces over the
 (`Mathlib/Analysis/InnerProductSpace/TensorProduct.lean`), not on the complexification
 `ℂ ⊗[ℝ] E` of a real one.
 
-Goes with `RealForm` (`Complex/RealForm.lean`), and with it a Mathlib candidate, next to the
-complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
-
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"): the fibres of the operators

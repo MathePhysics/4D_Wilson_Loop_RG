@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 public import CoreLean.WilsonLoop.Core.StepUnitData
 
-@[expose] public section
-
 /-!
 # The covariance of the background of a step
 
@@ -35,6 +33,8 @@ the regular data both minimisers are the junk value `1`, which a constant transf
   after `def:polarisation` ("the terms and the minimiser are covariant under constant gauge
   transformations").
 -/
+
+@[expose] public section
 
 noncomputable section
 

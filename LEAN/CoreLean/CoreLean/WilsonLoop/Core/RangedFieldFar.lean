@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.LayerPotentials
 public import CoreLean.WilsonLoop.Core.LayerDistance
 
-@[expose] public section
-
 /-!
 # The field with parameters away from the region of the step
 
@@ -18,6 +16,8 @@ a cube with a first end of such a bond (`prop:parameter-field`(iv)), and it is e
 * `rangedField_eq_zero_of_inactive`: the form vanishes at the cubes which are not linked to an active one.
 * `rangedField_pairBounds_far`: the bounds of the form with the factor `e^{-δ₅D₀/2}`.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 
@@ -178,7 +178,7 @@ further factor `e^{-δ₅d₀/(2L^n)}`. -/
 theorem rangedField_pairBounds_far {X₀ Z₀ : Finset (scaleGrid S n).Idx} {V : Config N (SequenceAverages.N0 S)}
     {A' : Form1 N (SequenceAverages.N0 S)} {α : ℝ} (h : FieldData O U' v g A X₀ Z₀)
     (hnum : FieldNums O (Quad.move U' v) g A Bb) (hL : 11 ≤ S.L) (hβ1 : F.β ≤ 1)
-    (hLω : (S.L : ℝ) ^ 3 * layerOmega S mw F ≤ 1) (hV : V.IsGaugeField)
+    (hLω : (S.L : ℝ) ^ 3 * layerOmega S F ≤ 1) (hV : V.IsGaugeField)
     {W : Set (Tor (ellT S.L S.mT))} {i : ℕ} (hin : i ≤ n)
     (hsc : ∀ x ∈ RetainedSmallField.fineSet S W, oldScale S n mw hmw' hC x ≤ i) (hα0 : 0 ≤ α)
     (hα : 6 * (S.L : ℝ) ^ 3 * α ≤ 1)
@@ -189,7 +189,8 @@ theorem rangedField_pairBounds_far {X₀ Z₀ : Finset (scaleGrid S n).Idx} {V :
       ((d₀ + 2 * S.L ^ n : ℕ) : ℝ) * eta S.L S.k ≤ dist (S.ef x) z) :
     FieldBounds S W n V F.β (2 * S.L ^ 3 * (FieldNums.η₀ hmw' hC F κp C₁₉ Bb *
       Real.exp (-(1 / 2 * (F.δ / 4 / 2) * ((d₀ : ℝ) / (S.L : ℝ) ^ n))) *
-        ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - i - 1))) (rangedField O (Quad.move U' v) g A X₀ Z₀ p) := by
+        ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - i - 1)))
+      (rangedField O (Quad.move U' v) g A X₀ Z₀ p) := by
   have hadm := h.adm
   rw [← YSigma_gcells X₀ Z₀] at hadm
   have hη₀ : 0 ≤ FieldNums.η₀ hmw' hC F κp C₁₉ Bb := by
@@ -201,7 +202,8 @@ theorem rangedField_pairBounds_far {X₀ Z₀ : Finset (scaleGrid S n).Idx} {V :
   have hsp : sp S.L S.k n = (S.L : ℝ) ^ n * eta S.L S.k := rfl
   have key : ∀ x ∈ RetainedSmallField.fineSet S W, ∀ c : LBond (TT),
       rowsQ S n mw hmw' hC hG O.σ.cset O.σ.bset rM g (Quad.move U' v) A c ≠ 0 →
-      (d₀ : ℝ) / (S.L : ℝ) ^ n + ((TT).R * (TT).L ^ (TT).mM : ℕ) * ((n - (TT).toDomSeq.sc x - 1 : ℕ) : ℝ) ≤
+      (d₀ : ℝ) / (S.L : ℝ) ^ n +
+          (((TT).R * (TT).L ^ (TT).mM : ℕ) : ℝ) * ((n - (TT).toDomSeq.sc x - 1 : ℕ) : ℝ) ≤
         dB (TT) (layerInitialCenter c) (blkPt x) := fun x hx c hc => by
     -- the first end of the bond lies within `a_n` of a point of `Ω_{n+1}`
     obtain ⟨b, hb, hbe⟩ := fromBO_center (hmw' := hmw') (hC := hC) hnum.RMT (rowsQ_fromBO hj hG O.σ.cset O.σ.bset
@@ -248,11 +250,13 @@ theorem rangedField_pairBounds_far {X₀ Z₀ : Finset (scaleGrid S n).Idx} {V :
     have hge := (TT).dF_ge_ball_add_layers hΩs hj.le (y := SmallFieldBlocks.bc (TT).toDomSeq x) (z := z₀) (r := d₀)
       (fun w hw => by rw [hΩn]; exact hin' w hw) (by rw [hΩn]; exact hz₀n) hyz
     rw [show dB (TT) (layerInitialCenter c) (blkPt x) = (TT).dF (SmallFieldBlocks.bc (TT).toDomSeq x) z₀ from (TT).dF_comm _ _]
-    have hscb : (TT).toDomSeq.sc (SmallFieldBlocks.bc (TT).toDomSeq x) = (TT).toDomSeq.sc x := sc_bcB (S := TT) x
-    rw [hscb] at hge
-    exact hge
-  have hF := (step_field_pairs hG (O.pf _) hnum.C₁₉_nonneg hL (div_pos hnum.δ_pos (by norm_num)) hnum.r1 hnum.c1
-    hnum.β_nonneg hβ1 hLω (gT Z₀) h.gcells_subset U' (fun c => p (Function.invFun (gctr S n) c.1)) v h.lie h.skew hadm
+    have hscb : (TT).toDomSeq.sc (SmallFieldBlocks.bc (TT).toDomSeq x) = (TT).toDomSeq.sc x :=
+      sc_bcB (S := TT) x
+    rwa [hscb] at hge
+  rw [layerOmega_eq_walkSeq S n mw hmw' hC F] at hLω ⊢
+  have hF := (step_field_pairs hG (O.pf _) hnum.C₁₉_nonneg hL (div_pos hnum.δ_pos (by norm_num))
+    hnum.r1 hnum.c1 hnum.β_nonneg hβ1 le_rfl hLω (gT Z₀) h.gcells_subset U'
+    (fun c => p (Function.invFun (gctr S n) c.1)) v h.lie h.skew hadm
     (fun c => hp _) _ (fun c => rowsProj_mem hG _ _) (h.small Z₀ subset_rfl)
     (rowsQ_support S n mw hmw' hC hj hnum.RM hnum.RMT hG O.σ.cset O.σ.bset (fun c hc => (O.σ_c c).1 hc)
       (fun b hb => (O.σ_b b).1 hb) rM g _ A)

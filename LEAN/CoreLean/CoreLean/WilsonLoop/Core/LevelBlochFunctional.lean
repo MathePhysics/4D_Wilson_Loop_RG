@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.BlochNormalisation
 public import CoreLean.WilsonLoop.Core.LevelOperators
 
-@[expose] public section
-
 /-!
 # The functionals of the levels of the chain on the Bloch cosets
 
@@ -54,6 +52,8 @@ factors (`blochCurrentTerm_eq_sub_log_oneLoopFactor`).
 * Supplement `S-prop:one-loop-window` (Step 1), `S-sec:symbols`, `S-def:level-functionals`,
   `S-eq:current-term`, `S-eq:window-identity`.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -123,6 +123,22 @@ def levelBlochFunctional (n m : ℕ) (ψ : ∀ j, H →+ Site (P.levelSize n m j
     (fun j ↦ siteTranslationRep (ψ j) G.lieInput_of_compactSpace) ψ₀
     (P.chainGaugeInvariantHessian n m U) (P.chainLevelGaugeAction n m U) (P.chainLevelStep n m U)
     j O
+
+/-- **The functional of the level `0` of the chain on a Bloch block** (Supplement
+`S-def:level-functionals` at `j = 0`) is that of the fine lattice of the tower: at the level `0`
+the averages do not enter (`seqComp_zero`), the coarse gauge action is the covariant derivative
+`D_U` (`levelGaugeAction_zero`), and only the translations `ψ 0` of the fine lattice are read. -/
+theorem levelBlochFunctional_zero (n m : ℕ) (ψ : ∀ j, H →+ Site (P.levelSize n m j))
+    (ψ₀ : AddChar H ℂ) (U : Config N (P.chainScales n m).size)
+    (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    P.levelBlochFunctional n m ψ ψ₀ U 0 O =
+      blochLevelFunctional (fun _ ↦ bondTranslationRep (ψ 0) G.lieInput_of_compactSpace)
+        (fun _ ↦ siteTranslationRep (ψ 0) G.lieInput_of_compactSpace) ψ₀
+        (gaugeInvariantHessian G.lieInput_of_compactSpace (P.towerConfig n m U))
+        (fun _ ↦ covariantDerivative G.lieInput_of_compactSpace 1 (P.towerConfig n m U))
+        (fun _ ↦ LinearMap.id) 0 O := by
+  simp only [levelBlochFunctional, blochLevelFunctional, seqComp_zero, chainLevelGaugeAction,
+    levelGaugeAction_zero]
 
 /-- **The term `𝒥^{(j)}_𝒪(U)` of the current of the level `j` of the chain on the Bloch block `O`**
 (Supplement `S-eq:current-term` on the cosets): `log Z^{(j)}_O - (F_{j+1,O} - F_{j,O})`, with the

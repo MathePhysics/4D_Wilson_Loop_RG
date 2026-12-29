@@ -1,11 +1,10 @@
 module
 
-public import CoreLean.WilsonLoop.Core.NearbyClause
 public import CoreLean.WilsonLoop.Core.ActionFluctuationChart
 public import CoreLean.WilsonLoop.Core.ActionFluctuationField
 public import CoreLean.WilsonLoop.Core.LayerBondRows
 public import CoreLean.WilsonLoop.Core.StepDataBridge
-public import CoreLean.WilsonLoop.Core.StepOldBackgroundAction
+public import CoreLean.WilsonLoop.Core.OldSequenceMovedMinimal
 
 /-!
 # The moved configuration of a step is the moved configuration of the chart

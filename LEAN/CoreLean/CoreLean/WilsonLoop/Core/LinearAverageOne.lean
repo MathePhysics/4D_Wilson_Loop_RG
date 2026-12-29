@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LayerBondBridge
 public import CoreLean.WilsonLoop.Core.LevelAverage
 public import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
 
-@[expose] public section
-
 /-!
 # The linear average at the trivial configuration is the average `Q_j`
 
@@ -30,6 +28,8 @@ annihilated by `Q(1)` (`DomainSeq.Qseq_oneC_eq_zero_of_levelAverage_eq_zero`).
 
 * Core `def:operators`(i), `prop:momentum-space`(i), `def:linear-part`.
 -/
+
+@[expose] public section
 
 open Finset
 

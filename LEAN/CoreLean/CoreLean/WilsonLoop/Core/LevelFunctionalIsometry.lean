@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.OneLoopCosets
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
 
-@[expose] public section
-
 /-!
 # The functionals of the levels are invariant under linear isometries
 
@@ -29,14 +27,18 @@ under the gauge transformations which commute with `T_p` in Step 4 of `S-prop:ba
   when `Δ` is a form of the level of the datum.
 * `levelForm_of_isometry`, `levelFunctional_of_isometry`: **the form of a level is transported,
   and the functional of a level is invariant**.
-* `blochLevelFunctional_of_isometry`, `sumBlochLevelFunctional_of_isometry`: **the functionals of
-  the levels on the blocks are invariant** under isometries which commute with `T_p`.
+* `blochLevelFunctional_eq_of_isometry`: **the functionals of the levels on the blocks agree** for
+  data carried to each other by isometries which intertwine the translations of two families of
+  representations; `blochLevelFunctional_of_isometry`, `sumBlochLevelFunctional_of_isometry`: **they
+  are invariant** under isometries which commute with `T_p`.
 
 ## References
 
 * Supplement `S-def:level-functionals`, `S-sec:symbols` ("Cosets"), `S-prop:bare-polarisation`
   (Step 4).
 -/
+
+@[expose] public section
 
 open Function LinearMap Module Submodule Representation
 open scoped RealInnerProductSpace
@@ -167,6 +169,40 @@ variable {H : Type*} [AddCommGroup H] [Fintype H] {ψ₀ : AddChar H ℂ} {Zs Ys
   {Qs Qs' : ∀ j, Zs j →ₗ[ℝ] Zs (j + 1)} {j : ℕ}
   {e₀ : Zs 0 ≃ₗᵢ[ℝ] Zs 0} {eZ : Zs j ≃ₗᵢ[ℝ] Zs j} {eY : Ys j ≃ₗᵢ[ℝ] Ys j}
 
+/-- **The functionals of the levels on a block agree for data carried to each other by isometries
+which intertwine the translations** (Supplement `S-def:level-functionals` on the blocks of
+`S-sec:symbols`, "Cosets"): if the linear isometries `e₀ : Z_0 ≃ Z'_0`, `e_Z : Z_j ≃ Z'_j` and
+`e_Y : Ȳ_j ≃ Ȳ'_j` intertwine the translations `T_p` of the two families of orthogonal
+representations and carry `(h, Q_j, D̄_j)` to `(h', Q'_j, D̄'_j)`, then `F_{j,𝒪}` is the same for
+both data on every block `𝒪`.  The data need not commute with `T_p`.  The families may differ: for
+the change of units of the chain (the lattices of the levels of two chains, equal only
+propositionally) as well as for the gauge transformations
+(`blochLevelFunctional_of_isometry`). -/
+theorem blochLevelFunctional_eq_of_isometry {Zs' Ys' : ℕ → Type*}
+    [∀ j, NormedAddCommGroup (Zs' j)] [∀ j, InnerProductSpace ℝ (Zs' j)]
+    [∀ j, FiniteDimensional ℝ (Zs' j)]
+    [∀ j, NormedAddCommGroup (Ys' j)] [∀ j, InnerProductSpace ℝ (Ys' j)]
+    [∀ j, FiniteDimensional ℝ (Ys' j)]
+    {ρZ' : ∀ j, Representation ℝ (Multiplicative H) (Zs' j)}
+    {ρY' : ∀ j, Representation ℝ (Multiplicative H) (Ys' j)}
+    {h' : Zs' 0 →ₗ[ℝ] Zs' 0} {Dbar' : ∀ j, Ys' j →ₗ[ℝ] Zs' j} {Qs' : ∀ j, Zs' j →ₗ[ℝ] Zs' (j + 1)}
+    {e₀ : Zs 0 ≃ₗᵢ[ℝ] Zs' 0} {eZ : Zs j ≃ₗᵢ[ℝ] Zs' j} {eY : Ys j ≃ₗᵢ[ℝ] Ys' j}
+    (hZ₀ : (ρZ 0).IsUnitary) (hZ : (ρZ j).IsUnitary) (hZ₀' : (ρZ' 0).IsUnitary)
+    (hZ' : (ρZ' j).IsUnitary)
+    (he₀ : (ρZ 0).IsKerIntertwining (ρZ' 0) ψ₀ (e₀.toLinearEquiv : Zs 0 →ₗ[ℝ] Zs' 0))
+    (heZ : (ρZ j).IsKerIntertwining (ρZ' j) ψ₀ (eZ.toLinearEquiv : Zs j →ₗ[ℝ] Zs' j))
+    (heY : (ρY j).IsKerIntertwining (ρY' j) ψ₀ (eY.toLinearEquiv : Ys j →ₗ[ℝ] Ys' j))
+    (hh : ∀ x, h' (e₀ x) = e₀ (h x)) (hQ : ∀ x, seqComp Qs' j (e₀ x) = eZ (seqComp Qs j x))
+    (hD : ∀ y, Dbar' j (eY y) = eZ (Dbar j y))
+    (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    blochLevelFunctional ρZ' ρY' ψ₀ h' Dbar' Qs' j O =
+      blochLevelFunctional ρZ ρY ψ₀ h Dbar Qs j O :=
+  levelFunctional_of_isometry (eX := blochBlockIsometry e₀ he₀ O)
+    (eZ := blochBlockIsometry eZ heZ O) (eY := blochBlockIsometry eY heY O)
+    (blochBlockMap_apply_of_apply_eq he₀ he₀ hZ₀ hZ₀' hh O)
+    (blochBlockMap_apply_of_apply_eq he₀ heZ hZ hZ' hQ O)
+    (blochBlockMap_apply_of_apply_eq heY heZ hZ hZ' hD O)
+
 /-- **The functional of a level on a block is invariant under isometries which commute with `T_p`**
 (Supplement `S-def:level-functionals` on the blocks of `S-sec:symbols`, "Cosets"): if the linear
 isometries `e₀` of `Z_0`, `e_Z` of `Z_j` and `e_Y` of `Ȳ_j` commute with `T_p` and carry
@@ -180,11 +216,7 @@ theorem blochLevelFunctional_of_isometry (hZ₀ : (ρZ 0).IsUnitary) (hZ : (ρZ 
     (hD : ∀ y, Dbar' j (eY y) = eZ (Dbar j y))
     (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
     blochLevelFunctional ρZ ρY ψ₀ h' Dbar' Qs' j O = blochLevelFunctional ρZ ρY ψ₀ h Dbar Qs j O :=
-  levelFunctional_of_isometry (eX := blochBlockIsometry e₀ he₀ O)
-    (eZ := blochBlockIsometry eZ heZ O) (eY := blochBlockIsometry eY heY O)
-    (blochBlockMap_apply_of_apply_eq he₀ he₀ hZ₀ hZ₀ hh O)
-    (blochBlockMap_apply_of_apply_eq he₀ heZ hZ hZ hQ O)
-    (blochBlockMap_apply_of_apply_eq heY heZ hZ hZ hD O)
+  blochLevelFunctional_eq_of_isometry hZ₀ hZ hZ₀ hZ he₀ heZ heY hh hQ hD O
 
 /-- **The functional of a level on the cosets `𝒪 ≠ ℤp` is invariant under isometries which
 commute with `T_p`** (`blochLevelFunctional_of_isometry`, summed over the blocks). -/

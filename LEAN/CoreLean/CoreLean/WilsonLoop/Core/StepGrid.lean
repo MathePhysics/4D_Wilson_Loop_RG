@@ -5,8 +5,6 @@ public import CoreLean.GridDG3
 public import CoreLean.ParamLocalisationB
 public import CoreLean.WilsonLoop.Core.LocDomainGrid
 
-@[expose] public section
-
 /-!
 # The cubes of `π_n` as a grid of cubes of the lattice
 
@@ -18,6 +16,8 @@ of the lattice. The indices of the two are the same.
 * `gcells`: the centres of the cubes of a finite set of indices; `gctr_injective`, `mem_gset`, `gset_eq_gcells`.
 * `linked_of_mem_reachCells`: a cube joined to `R` inside `X` through the walls is linked to a cube of `R` in `X`.
 -/
+
+@[expose] public section
 
 open scoped Classical
 

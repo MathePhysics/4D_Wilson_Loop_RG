@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Calculus.SmoothSeries
 public import Mathlib.Analysis.Calculus.UniformLimitsDeriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 
-@[expose] public section
-
 /-!
 # Limits and series of holomorphic maps of several variables
 
@@ -41,6 +39,8 @@ parameters (`thm:polymer-logarithm`, e.g. the pair `(A', J)` of the step).
 
 A Mathlib candidate, for `Mathlib/Analysis/Complex/LocallyUniformLimit.lean`.
 -/
+
+@[expose] public section
 
 open Filter Metric Set Topology
 

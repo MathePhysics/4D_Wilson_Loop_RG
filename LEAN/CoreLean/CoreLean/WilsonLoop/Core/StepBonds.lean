@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.MinimalSequence
 
-@[expose] public section
-
 /-!
 # The bonds `𝖻(Ω_{n+1})` of a step to a region
 
@@ -35,6 +33,8 @@ off `𝖻(Ω_{n+1})` need not import the combinatorics of the central bonds.
 
 * Core, `def:step-setting`, `thm:step-identity`, `eq:step-field`.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -77,7 +77,8 @@ inner variable at which `A` lies in the domain and `χ_n(Ω_n)` does not vanish,
 
 `stepTermIntegrand Φ = χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}_out 𝟏_{𝒜'_out} (outer factor) ζ χ_n e^{𝒲(U_{n+1}) − E} e^{-½ S(A^out)} 𝖨(A^out)`. -/
 theorem stepTermIntegrand_eq_of_ae_inner {B : BoundaryChangeConstants} (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    {Ω : ℓ.newRegions hk} (hΛn : ℓ.stepOuter Ω ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx} (hR : R ⊆ ℓ.regionInnerCubes Ω) (t' : ℝ≥0∞)
+    {Ω : ℓ.newRegions hk} (hΛn : T.ContainsBoundaryHull Ω) {R : Finset (C.s (n + 1) hk).Idx}
+        (hR : R ⊆ ℓ.regionInnerCubes Ω) (t' : ℝ≥0∞)
     (Λ : Finset (C.r (n + 1) hk).Idx) {Vout : ℓ.stepOutBonds Ω → G.carrier} {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
     (hw : w ∈ T.regularSet Ω Vout) (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
     (hΓ : Λ ⊆ C.cascadeStart hk Ω R → ((T.fibreStep (.ofCascade Ω R Λ) w Vout).innerGaussForm Λ).PosDef) {t : CoreTerm C G n}
@@ -121,9 +122,11 @@ theorem stepTermIntegrand_eq_of_ae_inner {B : BoundaryChangeConstants} (hB : K.I
     rw [T.zetaTestWeight_eq_zero_of_plaquetteTestProduct_eq_zero (σ := .ofCascade Ω R Λ) hw hP hχ hA, Complex.ofReal_zero, zero_mul, zero_mul, zero_mul]
   by_cases hΛ : Λ ⊆ C.cascadeStart hk Ω R
   swap
-  · rw [stepTermIntegrand_eq_zero_of_not_subset hΛ Φ Aout]
+  · rw [stepTermIntegrand_eq_zero_of_notMem_cascadeRegions
+      (CubeSystem.notMem_cascadeRegions_of_not_subset hΛ)]
     refine (smul_eq_zero_of_right _ (smul_eq_zero_of_right _ (Set.indicator_apply_eq_zero.2 fun _ => ?_))).symm
-    exact smul_eq_zero_of_left (S.regionOuterFactor_eq_zero_of_not_subset hΛ _ _ _ _ _) _
+    exact smul_eq_zero_of_left (S.regionOuterFactor_eq_zero_of_notMem_cascadeRegions
+      (CubeSystem.notMem_cascadeRegions_of_not_subset hΛ) _ _ _ _ _) _
   have hS : S.Hyp B O := T.hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) (T.boundaryChangeParams hN _ hΛn) hw hP
   have hσR : (Label.StepChoice.ofCascade (ℓ := ℓ) Ω R Λ).R = R := Label.StepChoice.ofCascade_R_of_subset hR
   rw [stepTermIntegrand_eq_indicator hw hϑ]

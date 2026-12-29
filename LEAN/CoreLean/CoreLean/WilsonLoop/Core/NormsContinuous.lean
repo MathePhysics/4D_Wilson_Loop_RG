@@ -5,8 +5,6 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Topology.Instances.Matrix
 
-@[expose] public section
-
 /-!
 # The continuity of the normalised Hilbert–Schmidt norm
 
@@ -19,6 +17,8 @@ matrices.  This file proves that `hs2` and `hs` are continuous, as `fun_prop` le
 Upstream proves the continuity of `hs` in a private lemma (`continuous_hs_matrix`), which the
 results built on it cannot use.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

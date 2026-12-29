@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Proof.ChordArcBound
 
-@[expose] public section
-
 /-!
 # The neighbourhood of a corner
 
@@ -33,6 +31,8 @@ other end, at distance at least half its length from `x̃`.
   `CoreLean.WilsonLoop.Loop.IsSegment.corner_isolation_out`: [WL] `lem:corner-isolation` for
   the bonds assigned to the corner.
 -/
+
+@[expose] public section
 
 noncomputable section
 

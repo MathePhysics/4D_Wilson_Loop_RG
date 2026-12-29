@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.WalkParametersHolomorphy
 
-@[expose] public section
-
 /-!
 # `lem:walk-expansion-parameters` in the form of upstream's statement
 
@@ -54,6 +52,8 @@ Against upstream's `WalkExpansionParametersStatement`:
 
 * Core, `def:parameter-operators`, `def:walk-expansion`, `lem:walk-expansion-parameters`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

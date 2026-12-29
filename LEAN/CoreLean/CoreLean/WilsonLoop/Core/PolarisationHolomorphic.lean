@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Calculus.ContDiff.RestrictScalars
 public import Mathlib.Analysis.Complex.RealDeriv
 public import CoreLean.WilsonLoop.Core.Polarisation
 
-@[expose] public section
-
 /-!
 # The polarisation of the real restriction of a holomorphic function
 
@@ -27,6 +25,8 @@ derivative, `polarisation`) `Π_F(B₁, B₂) = D²Φ(0)[ι B₁, ι B₂]`.
 
 * Core `def:polarisation`, `prop:polarisation`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

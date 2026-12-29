@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Algebra.Order.GroupWithZero.Basic
 
-@[expose] public section
-
 /-!
 # Nonpositive integer powers are antitone
 
@@ -20,6 +18,8 @@ the monotonicity of the inverse square `g ↦ g⁻²` of a coupling in [WL].
 A Mathlib candidate, for `Mathlib/Algebra/Order/GroupWithZero/Basic.lean`, next to
 `zpow_le_zpow_left₀`.
 -/
+
+@[expose] public section
 
 variable {G₀ : Type*} [GroupWithZero G₀] [PartialOrder G₀] [PosMulReflectLT G₀]
   [MulPosReflectLT G₀] [MulPosMono G₀] [ZeroLEOneClass G₀] {a b : G₀} {n : ℤ}

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.Density
 
-@[expose] public section
-
 /-!
 # Building terms of a density — from the components of the state, and by changing the integrand
 
@@ -32,9 +30,11 @@ components of the state.
   nonnegative factor.
 -/
 
+@[expose] public section
+
 open MeasureTheory
 
-open scoped ComplexOrder
+open scoped ComplexOrder NNReal
 
 noncomputable section
 
@@ -75,9 +75,9 @@ theorem boundaryField_apply (x : t.Field) : t.boundaryField x = (t.state x).boun
 /-- **The term with the given components of its state**: the labelled term `T`, the type of the
 pending variables with its σ-algebra, the action, the data, the background on `W⁺`, the fluctuation
 fields, the pending variables and the boundary fields as measurable functions of the fields, the
-formation of the label and a measurable history set.  The state is measurable by
-`Measurable.termStateMk`. -/
-@[simps -fullyApplied toDensityTerm action state formation history]
+formation of the label, a measurable history set and a measurable weight.  The state is measurable
+by `Measurable.termStateMk`. -/
+@[simps -fullyApplied toDensityTerm action state formation history weight]
 def ofComponents (T : DensityTerm C G n) (P : Type) [MeasurableSpace P]
     (action : TermAction N C P) (data : T.Field → Data G C.toScales)
     (background : T.Field → SupportField G T.label.supportPlus)
@@ -85,7 +85,8 @@ def ofComponents (T : DensityTerm C G n) (P : Type) [MeasurableSpace P]
     (boundaryField : T.Field → ScaleForms N C.size) (hdata : Measurable data)
     (hbackground : Measurable background) (hfluct : Measurable fluct)
     (hpending : Measurable pending) (hboundaryField : Measurable boundaryField)
-    (formation : T.label.Formation) (history : Set T.Field) (hhistory : MeasurableSet history) :
+    (formation : T.label.Formation) (history : Set T.Field) (hhistory : MeasurableSet history)
+    (weight : T.Field → ℝ≥0) (hweight : Measurable weight) :
     CoreTerm C G n where
   toDensityTerm := T
   Pending := P
@@ -95,6 +96,8 @@ def ofComponents (T : DensityTerm C G n) (P : Type) [MeasurableSpace P]
   formation := formation
   history := history
   measurableSet_history := hhistory
+  weight := weight
+  measurable_weight := hweight
 
 section ofComponents
 
@@ -107,35 +110,41 @@ variable (T : DensityTerm C G n) (P : Type) [MeasurableSpace P] (action : TermAc
   (hbackground : Measurable background) (hfluct : Measurable fluct)
   (hpending : Measurable pending) (hboundaryField : Measurable boundaryField)
   (formation : T.label.Formation) (history : Set T.Field) (hhistory : MeasurableSet history)
+  (weight : T.Field → ℝ≥0) (hweight : Measurable weight)
 
 @[simp]
 theorem data_ofComponents :
     (ofComponents T P action data background fluct pending boundaryField hdata hbackground hfluct
-      hpending hboundaryField formation history hhistory).data = data :=
+      hpending hboundaryField formation history hhistory weight
+      hweight).data = data :=
   rfl
 
 @[simp]
 theorem background_ofComponents :
     (ofComponents T P action data background fluct pending boundaryField hdata hbackground hfluct
-      hpending hboundaryField formation history hhistory).background = background :=
+      hpending hboundaryField formation history hhistory weight
+      hweight).background = background :=
   rfl
 
 @[simp]
 theorem fluct_ofComponents :
     (ofComponents T P action data background fluct pending boundaryField hdata hbackground hfluct
-      hpending hboundaryField formation history hhistory).fluct = fluct :=
+      hpending hboundaryField formation history hhistory weight
+      hweight).fluct = fluct :=
   rfl
 
 @[simp]
 theorem pending_ofComponents :
     (ofComponents T P action data background fluct pending boundaryField hdata hbackground hfluct
-      hpending hboundaryField formation history hhistory).pending = pending :=
+      hpending hboundaryField formation history hhistory weight
+      hweight).pending = pending :=
   rfl
 
 @[simp]
 theorem boundaryField_ofComponents :
     (ofComponents T P action data background fluct pending boundaryField hdata hbackground hfluct
-      hpending hboundaryField formation history hhistory).boundaryField = boundaryField :=
+      hpending hboundaryField formation history hhistory weight
+      hweight).boundaryField = boundaryField :=
   rfl
 
 end ofComponents
@@ -175,6 +184,11 @@ theorem history_withIntegrand (F : t.Field → ℂ) (hF : Measurable F) :
 @[simp]
 theorem formation_withIntegrand (F : t.Field → ℂ) (hF : Measurable F) :
     (t.withIntegrand F hF).formation = t.formation :=
+  rfl
+
+@[simp]
+theorem weight_withIntegrand (F : t.Field → ℂ) (hF : Measurable F) :
+    (t.withIntegrand F hF).weight = t.weight :=
   rfl
 
 /-- Replacing the integrand by itself leaves the term as it is. -/
@@ -222,6 +236,11 @@ theorem history_mulIntegrand (f : t.Field → ℂ) (hf : Measurable f) :
 @[simp]
 theorem formation_mulIntegrand (f : t.Field → ℂ) (hf : Measurable f) :
     (t.mulIntegrand f hf).formation = t.formation :=
+  rfl
+
+@[simp]
+theorem weight_mulIntegrand (f : t.Field → ℂ) (hf : Measurable f) :
+    (t.mulIntegrand f hf).weight = t.weight :=
   rfl
 
 /-- The term with a multiplied integrand depends on the factor only. -/

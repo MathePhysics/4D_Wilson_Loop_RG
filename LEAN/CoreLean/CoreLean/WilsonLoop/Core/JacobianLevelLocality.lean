@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.LocalAverages
 public import CoreLean.WilsonLoop.Core.PairSpace
 public import CoreLean.WilsonLoop.Core.StepCascade
 
-@[expose] public section
-
 /-!
 # The locality of the Jacobian terms — `𝖹(X; ·)` reads the pair on the bonds of `X` only
 
@@ -69,6 +67,8 @@ group mean, and deduces the locality and the gauge invariance of `𝖹(X; ·)`.
 * Core, `def:average`, `lem:average`(ii), (iii), `lem:pair-terms`(ii), `eq:jacobian-polymer`,
   `lem:jacobian-factor`(v).
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -2,8 +2,6 @@ module
 
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 
-@[expose] public section
-
 /-!
 # The operator of a bilinear form relative to a nondegenerate one is invertible
 
@@ -23,6 +21,8 @@ over any field (real forms, or the complex bilinear forms of the Core's Landau o
 
 A Mathlib candidate, for `Mathlib/LinearAlgebra/BilinearForm/Properties.lean`.
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

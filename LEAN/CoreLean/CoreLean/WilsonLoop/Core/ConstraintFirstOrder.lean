@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.CubeRepCharts
-public import CoreLean.WilsonLoop.Core.ComparisonAverageDerivative
+public import CoreLean.WilsonLoop.Core.LinearisedMoveAverages
 public import CoreLean.WilsonLoop.Core.TransportFirstOrder
 
 /-!

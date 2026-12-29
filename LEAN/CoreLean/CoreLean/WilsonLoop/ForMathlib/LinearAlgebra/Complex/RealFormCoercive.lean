@@ -23,11 +23,6 @@ with an inverse of norm at most `c⁻¹` for the norm of `b`.  This is the inequ
 * `RealForm.isUnit_of_mul_re_sesqExtend_le`, `RealForm.sq_mul_re_sesqExtend_ringInverse_le`: a
   coercive operator is invertible in finite dimension, with `‖T⁻¹‖ ≤ c⁻¹`.
 
-## Implementation notes
-
-Goes with `RealForm` (`Complex/RealForm.lean`), and with it a Mathlib candidate, next to the
-complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
-
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-lem:coercive-step`.

@@ -2,8 +2,6 @@ module
 
 public import Mathlib.MeasureTheory.Order.Lattice
 
-@[expose] public section
-
 /-!
 # Measurability of the supremum of a finite family
 
@@ -19,6 +17,8 @@ finset is measurable as well: the supremum over the empty finset is the constant
 A Mathlib candidate, for `Mathlib/MeasureTheory/Order/Lattice.lean`, after
 `Finset.measurable_sup'`.
 -/
+
+@[expose] public section
 
 variable {α δ ι : Type*} [MeasurableSpace α] [MeasurableSpace δ] [SemilatticeSup α] [OrderBot α]
   [MeasurableSup₂ α] {s : Finset ι} {f : ι → δ → α}

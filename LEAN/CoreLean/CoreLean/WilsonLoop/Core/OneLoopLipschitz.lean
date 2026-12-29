@@ -5,8 +5,6 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 public import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMoments
 
-@[expose] public section
-
 /-!
 # The one-loop Lipschitz bound
 
@@ -35,11 +33,8 @@ For `h : IsOneLoopIntegrand a b M f`, `a, b ≥ 0`:
 * `IsOneLoopIntegrand.norm_integral_le`: `|I(p)| ≤ C_I M` for all `p`, when `a + b ≤ d - 2`.
 * `IsOneLoopIntegrand.norm_integral_sub_integral_le`: `|I(p) - I(0)| ≤ C_I M |p|` for `|p| ≤ π`,
   when `a + b ≤ d - 2`.
-* `IsOneLoopIntegrand.norm_integral_sum_le`,
-  `IsOneLoopIntegrand.norm_integral_sum_sub_integral_sum_le`: for a sum of such functions
-  `f_j`, with `(a_j, b_j, M_j)` varying, the bounds hold with `C_I ∑_j M_j`; with the same `M`
-  for the `n` terms this is `n C_I M` (`norm_integral_sum_le_card`,
-  `norm_integral_sum_sub_integral_sum_le_card`).
+* For a sum of such functions `f_j`, with `(a_j, b_j, M_j)` varying, the bounds hold with
+  `C_I ∑_j M_j` (`IsOneLoopIntegrandSum`, in `Core/OneLoopIntegrandSum.lean`).
 * `IsOneLoopIntegrand.norm_le_add`: `|f(q, p)| ≤ M (d(q)^{-(a + b)} + d(q + p)^{-(a + b)})`.
 * `IsOneLoopIntegrand.isInfiniteVolumeIntegrand`: a one-loop integrand which is jointly
   continuous off its singular points is an integrand of `S-lem:infinite-volume`
@@ -64,6 +59,8 @@ For `h : IsOneLoopIntegrand a b M f`, `a, b ≥ 0`:
 * Balaban supplement, `lem:one-loop-lipschitz`, `eq:lipschitz-hypotheses`,
   `lem:infinite-volume` and `prop:one-loop-window`.
 -/
+
+@[expose] public section
 
 open Set Metric MeasureTheory EuclideanSpace Module
 open scoped Real
@@ -258,19 +255,23 @@ private theorem setIntegral_cube_rpow_norm_le {s : ℝ} (hs : s < Fintype.card �
 
 end Integrals
 
+/-- The Brillouin zone has a point off the lattice `2πℤ^ι`, `(π, …, π)`, when `ι` is nonempty. -/
+theorem exists_mem_cube_momentumDist_pos [Nonempty ι] :
+    ∃ q ∈ cube ι π, 0 < momentumDist q := by
+  set q : EuclideanSpace ℝ ι := WithLp.toLp 2 fun _ ↦ π with hq
+  have hmem : q ∈ cube ι π := fun i ↦ by simp [hq, abs_of_pos Real.pi_pos]
+  refine ⟨q, hmem, momentumDist_pos_iff.2
+    (notMem_cubicLattice_of_mem_cube hmem fun h0 ↦ ?_)⟩
+  have h1 := congrArg (fun x : EuclideanSpace ℝ ι ↦ x (Classical.arbitrary ι)) h0
+  simp [hq, Real.pi_ne_zero] at h1
+
 namespace IsOneLoopIntegrand
 
 variable {a b M : ℝ} {f : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F}
 
 /-- The constant `M` of a one-loop integrand is nonnegative. -/
 theorem nonneg [Nonempty ι] (h : IsOneLoopIntegrand a b M f) : 0 ≤ M := by
-  set q : EuclideanSpace ℝ ι := WithLp.toLp 2 fun _ ↦ π with hq
-  have hmem : q ∈ cube ι π := fun i ↦ by simp [hq, abs_of_pos Real.pi_pos]
-  have hpos : 0 < momentumDist q := by
-    rw [momentumDist_of_mem_cube hmem, norm_pos_iff]
-    intro h0
-    have h1 := congrArg (fun x : EuclideanSpace ℝ ι ↦ x (Classical.arbitrary ι)) h0
-    simp [hq, Real.pi_ne_zero] at h1
+  obtain ⟨q, hmem, hpos⟩ := exists_mem_cube_momentumDist_pos (ι := ι)
   have hle := h.norm_le q hmem 0 hpos (by rwa [add_zero])
   rw [add_zero, mul_assoc] at hle
   exact nonneg_of_mul_nonneg_left ((norm_nonneg _).trans hle)
@@ -560,65 +561,6 @@ theorem norm_integral_sub_integral_le (h : IsOneLoopIntegrand a b M f) (ha : 0 �
     _ = oneLoopConst ι * M * ‖p‖ := by
         rw [oneLoopConst, Real.rpow_natCast]
         ring
-
-/-! ### Sums of one-loop integrands -/
-
-section Sum
-
-variable {κ : Type*} {s : Finset κ} {a b M : κ → ℝ}
-  {f : κ → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F}
-
-/-- **`lem:one-loop-lipschitz` for a sum, the uniform bound**: for a sum of one-loop integrands
-`f_j`, with `(a_j, b_j, M_j)` varying, `|I(p)| ≤ C_I ∑_j M_j`. -/
-theorem norm_integral_sum_le (h : ∀ j ∈ s, IsOneLoopIntegrand (a j) (b j) (M j) (f j))
-    (ha : ∀ j ∈ s, 0 ≤ a j) (hb : ∀ j ∈ s, 0 ≤ b j)
-    (hab : ∀ j ∈ s, a j + b j ≤ Fintype.card ι - 2) (p : EuclideanSpace ℝ ι) :
-    ‖∫ q in cube ι π, ∑ j ∈ s, f j q p‖ ≤ oneLoopConst ι * ∑ j ∈ s, M j := by
-  rw [integral_finsetSum s fun j hj ↦ (h j hj).integrableOn (ha j hj) (hb j hj)
-    (by linarith [hab j hj]) p, Finset.mul_sum]
-  exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun j hj ↦
-    (h j hj).norm_integral_le (ha j hj) (hb j hj) (hab j hj) p)
-
-/-- **`lem:one-loop-lipschitz` for a sum, the Lipschitz bound**: for a sum of one-loop
-integrands `f_j`, with `(a_j, b_j, M_j)` varying, `|I(p) - I(0)| ≤ C_I (∑_j M_j) |p|` for
-`|p| ≤ π`. -/
-theorem norm_integral_sum_sub_integral_sum_le
-    (h : ∀ j ∈ s, IsOneLoopIntegrand (a j) (b j) (M j) (f j))
-    (ha : ∀ j ∈ s, 0 ≤ a j) (hb : ∀ j ∈ s, 0 ≤ b j)
-    (hab : ∀ j ∈ s, a j + b j ≤ Fintype.card ι - 2) {p : EuclideanSpace ℝ ι} (hp : ‖p‖ ≤ π) :
-    ‖(∫ q in cube ι π, ∑ j ∈ s, f j q p) - ∫ q in cube ι π, ∑ j ∈ s, f j q 0‖ ≤
-      oneLoopConst ι * (∑ j ∈ s, M j) * ‖p‖ := by
-  have hint (p : EuclideanSpace ℝ ι) : ∀ j ∈ s, IntegrableOn (fun q ↦ f j q p) (cube ι π) :=
-    fun j hj ↦ (h j hj).integrableOn (ha j hj) (hb j hj) (by linarith [hab j hj]) p
-  rw [integral_finsetSum s (hint p), integral_finsetSum s (hint 0), ← Finset.sum_sub_distrib,
-    Finset.mul_sum, Finset.sum_mul]
-  exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun j hj ↦
-    (h j hj).norm_integral_sub_integral_le (ha j hj) (hb j hj) (hab j hj) hp)
-
-/-- **`lem:one-loop-lipschitz` for a sum of `n` functions**: "for a sum of `n` such functions,
-with `(a, b)` varying, the bounds hold with `n C_I` in place of `C_I`"; the uniform bound. -/
-theorem norm_integral_sum_le_card {M : ℝ}
-    (h : ∀ j ∈ s, IsOneLoopIntegrand (a j) (b j) M (f j))
-    (ha : ∀ j ∈ s, 0 ≤ a j) (hb : ∀ j ∈ s, 0 ≤ b j)
-    (hab : ∀ j ∈ s, a j + b j ≤ Fintype.card ι - 2) (p : EuclideanSpace ℝ ι) :
-    ‖∫ q in cube ι π, ∑ j ∈ s, f j q p‖ ≤ s.card * oneLoopConst ι * M := by
-  refine (norm_integral_sum_le h ha hb hab p).trans_eq ?_
-  rw [Finset.sum_const, nsmul_eq_mul]
-  ring
-
-/-- **`lem:one-loop-lipschitz` for a sum of `n` functions**, the Lipschitz bound with `n C_I` in
-place of `C_I`. -/
-theorem norm_integral_sum_sub_integral_sum_le_card {M : ℝ}
-    (h : ∀ j ∈ s, IsOneLoopIntegrand (a j) (b j) M (f j))
-    (ha : ∀ j ∈ s, 0 ≤ a j) (hb : ∀ j ∈ s, 0 ≤ b j)
-    (hab : ∀ j ∈ s, a j + b j ≤ Fintype.card ι - 2) {p : EuclideanSpace ℝ ι} (hp : ‖p‖ ≤ π) :
-    ‖(∫ q in cube ι π, ∑ j ∈ s, f j q p) - ∫ q in cube ι π, ∑ j ∈ s, f j q 0‖ ≤
-      s.card * oneLoopConst ι * M * ‖p‖ := by
-  refine (norm_integral_sum_sub_integral_sum_le h ha hb hab hp).trans_eq ?_
-  rw [Finset.sum_const, nsmul_eq_mul]
-  ring
-
-end Sum
 
 /-- **A one-loop integrand which is jointly continuous off its singular points is an integrand of
 `S-lem:infinite-volume`**, with the singular points `{0, -p}` and the degree `max(a, b)`

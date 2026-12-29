@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.InsertionGroups
 public import CoreLean.WilsonLoop.Core.LoopWordExpansion
 
-@[expose] public section
-
 /-!
 # The places of a family of groups: the loops with the intervals of the members collapsed
 
@@ -95,6 +93,8 @@ places and the dependence sets `X^+_W` of the members.
   `sec:dressed-loops`(a)–(c); Section `sec:localisation-expansion`, "The expansion of a word", the
   remarks after `eq:parameter-expansion` and "Arcs and groups", `lem:word-expansion`.
 -/
+
+@[expose] public section
 
 open Finset
 

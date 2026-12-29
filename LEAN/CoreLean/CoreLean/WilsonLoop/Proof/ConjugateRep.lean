@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
 public import CoreLean.WilsonLoop.Proof.LoopSymmetry
 
-@[expose] public section
-
 /-!
 # The conjugate representation and the conjugate ensemble
 
@@ -28,6 +26,8 @@ with the conjugate characters, and `W_{𝒞̄}` is the complex conjugate of `W_�
 * `CoreLean.WilsonLoop.Ensemble.expect_observable_conj`: `𝔼[W_{𝒞̄}]` is the complex conjugate of
   `𝔼[W_𝒞]`.
 -/
+
+@[expose] public section
 
 open scoped ComplexConjugate
 

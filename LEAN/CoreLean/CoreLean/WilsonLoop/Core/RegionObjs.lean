@@ -169,7 +169,8 @@ structure RegionObjs {T : Φ.c.historyTests.StepIdentitySetting 𝒲.O Φ.c.mini
   𝒞 : StepCouplings Φ.ref ((hst ω₀).toStepGeometry 𝒲.L_eq Qp hQp OD hNt) Φ.c.ᾱ₀ Φ.c.ᾱ₁ 𝒲.E₁
   𝒞_g : 𝒞.g = Φ.s.g n
   𝒞_β : ∀ j, 1 ≤ j → j ≤ n → 𝒞.β j = D.β j + D.βc j
-  𝒞_T : ∀ j, 1 ≤ j → j ≤ n → (𝒞.T j).E = regularTermFamily (ℓn).toDomainSeq (fun j hj => (D.E j hj).add (D.Ec j hj)) j
+  𝒞_T : ∀ j, 1 ≤ j → j ≤ n → (𝒞.T j).E = regularTermFamily (ℓn).toDomainSeq (fun j hj =>
+      (D.E j hj + D.Ec j hj)) j
   /-- The arguments of the old regular terms are those of the step on the torus. -/
   𝒞_arg : ∀ j, 1 ≤ j → j ≤ n → (fun X => (𝒞.T j).dom.arg X) =
     moveArgs Qp j (min Φ.c.ᾱ₀ Φ.c.ᾱ₁) (pairClass Qp (min Φ.c.ᾱ₀ Φ.c.ᾱ₁) (Φ.collected Rf : ℕ → RealPairSets (fieldStep hT ω₀.1).seqDom N) j)

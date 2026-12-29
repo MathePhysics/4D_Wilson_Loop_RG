@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.PairAction
 public import CoreLean.WilsonLoop.Core.WordGauge
 
-@[expose] public section
-
 /-!
 # Covariant insertions and the gauge invariance of the word of a family
 
@@ -83,6 +81,8 @@ of the minimal configuration.
   expansion of a word"; the proof of `prop:one-carried`, "(ii), the gauge".
 * The Core (`BALABAN_CORE.tex`), `def:current`(ii), `eq:current-covariance`.
 -/
+
+@[expose] public section
 
 open Finset PiTensorProduct
 

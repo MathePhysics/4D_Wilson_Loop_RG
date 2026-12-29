@@ -3,8 +3,6 @@ module
 public import Mathlib.Algebra.Order.Sub.Basic
 public import Mathlib.Data.Nat.Dist
 
-@[expose] public section
-
 /-!
 # The absolute difference in a canonically ordered monoid
 
@@ -36,6 +34,8 @@ lemmas assume a canonically ordered additive monoid with an ordered subtraction.
 A Mathlib candidate, for `Mathlib/Algebra/Order/Sub/Basic.lean`; `Nat.dist` could then be
 defined as `absDiff`.
 -/
+
+@[expose] public section
 
 /-- The absolute difference `(a - b) + (b - a)`.  It is meant for canonically ordered additive
 monoids with an ordered subtraction, such as `ℕ`, `ℝ≥0` and `ℝ≥0∞`, where `-` is the truncated

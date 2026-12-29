@@ -132,7 +132,7 @@ structure ActionStage (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) (κ 
   hK : K.IsMinimalOrbit hr hG
   eMc : ℕ
   eMc_le : eMc + 6 ≤ e
-  L_mul_le : L * K.R₂ * K.M₁ ≤ L ^ eMc
+  L_mul_le : L * (K.R₂ + 1) * K.M₁ ≤ L ^ eMc
   O : OldTestsConstants
   B : BoundaryChangeConstants
   isOldTests : K.IsOldTestsConstants hr hG eMc O
@@ -150,7 +150,7 @@ structure ActionStage (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) (κ 
   cb_le : cb ≤ cp
   cr : ℝ
   cr_pos : 0 < cr
-  isReference : K.IsReferenceConst hr hG cr
+  isReference : K.IsStepReferenceConstant hr hG cr
   cd : ℝ
   cd_pos : 0 < cd
   isBoundaryDefined : K.IsBoundaryDefinedConst eMc cd

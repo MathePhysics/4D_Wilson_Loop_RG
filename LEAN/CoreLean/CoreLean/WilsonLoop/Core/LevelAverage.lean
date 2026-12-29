@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.BlockLineAverage
 public import CoreLean.WilsonLoop.Core.MinimalSequence
 public import CoreLean.WilsonLoop.Core.PolarisationFourier
 
-@[expose] public section
-
 /-!
 # The average `Q_i = Q_i(id)` of the `1`-forms at the trivial background
 
@@ -66,6 +64,8 @@ with values in any real vector space, as the straight average `blockLineAverage`
 * Supplement `S-lem:level-lift`(iii).
 * Core `def:operators`(i), `prop:momentum-space`(i), `eq:average-symbols`.
 -/
+
+@[expose] public section
 
 open Finset
 

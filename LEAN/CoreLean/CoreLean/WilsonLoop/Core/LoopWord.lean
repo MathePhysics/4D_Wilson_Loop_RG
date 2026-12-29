@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.PartitionSplitting
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.MultilinearExt
 
-@[expose] public section
-
 /-!
 # The words of the loops and their bound by the projective norms of the insertions
 
@@ -82,6 +80,8 @@ contracted with the other insertions, is such a word.
   `eq:projective-norm`, `lem:word-norm` and the remark after it; Section `sec:groups-of-step`,
   `eq:pre-grouping`.
 -/
+
+@[expose] public section
 
 open Finset PiTensorProduct
 

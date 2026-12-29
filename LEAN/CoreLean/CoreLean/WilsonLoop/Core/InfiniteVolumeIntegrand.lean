@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.MomentumDist
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Real
 
-@[expose] public section
-
 /-!
 # The integrands of the infinite-volume limit
 
@@ -24,6 +22,8 @@ integrands and its API; the limit itself is in `Core/InfiniteVolume.lean`.
   sets (`HasLocalBoundOn K s M L` on one set `L`).
 * `CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand.SingularPointsSeparated K L`: the singular points
   are distinct modulo `2π` for `p ∈ L`.
+* `CoreLean.WilsonLoop.regularPairs K L`: the pairs `(p', p)` with `p ∈ L` and `p'` off the
+  singular points, on which the bounds are asked.
 
 ## Main statements
 
@@ -35,8 +35,20 @@ integrands and its API; the limit itself is in `Core/InfiniteVolume.lean`.
   `CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand.hasLocalBoundOn`,
   `CoreLean.WilsonLoop.isInfiniteVolumeIntegrand_iff_local`: the local bound gives the global one,
   and conversely for `s ≥ 0` when the singular points are separated.
-* `CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand.of_pair_rpow`: a bound
-  `‖𝓜(p', p)‖ ≤ C_L d(p')^{-a} d(p' + p)^{-b}` gives singularities of degree `max(a, b)`.
+* `CoreLean.WilsonLoop.exists_rpow_neg_mul_rpow_neg_le`,
+  `CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand.of_pair_rpow`: a bound
+  `‖𝓜(p', p)‖ ≤ C_L d(p' + jp)^{-a} d(p' + kp)^{-b}` at separated points gives singularities of
+  degree `max(a, b)`.
+* Counting degrees with `Asymptotics.IsBigO` on the regular pairs:
+  `CoreLean.WilsonLoop.isBigO_rpow_neg_momentumDist_sum`,
+  `CoreLean.WilsonLoop.isBigO_rpow_neg_mul_rpow_neg_sum` (a singular factor, and a product of two
+  at separated points, have the degree of the larger factor), and
+  `CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand.of_isBigO`,
+  `CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand.isBigO` and
+  `CoreLean.WilsonLoop.isInfiniteVolumeIntegrand_iff_isBigO` (the bound of the definition as
+  `IsBigO`).
+* `IsInfiniteVolumeIntegrand.congr`: the hypotheses only see the function off its singular
+  points.
 * The class is closed under sums, differences, scalar multiples and enlarging `K` or `s`
   (`IsInfiniteVolumeIntegrand.add`, `.sub`, `.const_smul`, `.sum`, `.mono`, `.mono_degree`).
 * `IsInfiniteVolumeIntegrand.continuousAt`, `.aestronglyMeasurable`, `.integrableOn_cube`: the
@@ -47,6 +59,8 @@ integrands and its API; the limit itself is in `Core/InfiniteVolume.lean`.
 * Balaban supplement, `lem:infinite-volume`, and "Bloch norms" (a singular factor of degree `s`
   has fibre norm at most `C d(q)^{-s}`).
 -/
+
+@[expose] public section
 
 open Set Metric MeasureTheory Filter Topology EuclideanSpace Function
 open scoped Real
@@ -75,6 +89,20 @@ structure IsInfiniteVolumeIntegrand (K : Finset ℤ) (s : ℝ)
         ‖M q p‖ ≤ C * ∑ k ∈ K, momentumDist (q + k • p) ^ (-s)
 
 variable {K K' : Finset ℤ} {s s' : ℝ} {M N : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E}
+
+/-- **The hypotheses of `S-lem:infinite-volume` only see the function off its singular points**:
+an infinite-volume integrand is one for every function that agrees with it where `p ≢ 0` and
+`p' ≢ -kp` for `k ∈ K`; the continuity is asked there, and the bound at the regular points. -/
+theorem IsInfiniteVolumeIntegrand.congr (h : IsInfiniteVolumeIntegrand K s M)
+    (hMN : Set.EqOn (uncurry M) (uncurry N)
+      {x | 0 < momentumDist x.2 ∧ ∀ k ∈ K, 0 < momentumDist (x.1 + k • x.2)}) :
+    IsInfiniteVolumeIntegrand K s N where
+  continuousOn := h.continuousOn.congr hMN.symm
+  exists_norm_le L hL hL0 := by
+    obtain ⟨C, hC⟩ := h.exists_norm_le L hL hL0
+    refine ⟨C, fun p hp q hq hqp ↦ ?_⟩
+    rw [show N q p = M q p from (hMN (x := (q, p)) ⟨hL0 p hp, hqp⟩).symm]
+    exact hC p hp q hq hqp
 
 /-! ### The source's form -/
 
@@ -129,14 +157,61 @@ theorem IsInfiniteVolumeIntegrand.of_pair
     IsInfiniteVolumeIntegrand {0, 1} s M :=
   isInfiniteVolumeIntegrand_pair_iff.2 ⟨hc, hb⟩
 
+/-- **A product of singular factors at two separated points has the larger degree**: if the
+points `p' ≡ -jp` and `p' ≡ -kp` are separated on the compact set `L` of external momenta,
+`d((j - k)p) > 0` for `p ∈ L`, then for `a, b ≤ s` there is `C` with
+`d(p' + jp)^{-a} d(p' + kp)^{-b} ≤ C (d(p' + jp)^{-s} + d(p' + kp)^{-s})` for `p ∈ L` and every
+`p'` off the two points: the degree is `max(a, b)`, not `a + b`, since near one point the factor
+of the other is bounded, the two being at distance at least `min_L d((j - k)p) > 0`. -/
+theorem exists_rpow_neg_mul_rpow_neg_le {a b : ℝ} (has : a ≤ s) (hbs : b ≤ s) {j k : ℤ}
+    {L : Set (EuclideanSpace ℝ ι)} (hL : IsCompact L)
+    (hjk : ∀ p ∈ L, 0 < momentumDist ((j - k) • p)) :
+    ∃ C, ∀ p ∈ L, ∀ q, 0 < momentumDist (q + j • p) → 0 < momentumDist (q + k • p) →
+      momentumDist (q + j • p) ^ (-a) * momentumDist (q + k • p) ^ (-b) ≤
+        C * (momentumDist (q + j • p) ^ (-s) + momentumDist (q + k • p) ^ (-s)) := by
+  obtain ⟨δ, hδ, hδL⟩ := hL.exists_forall_le'
+    (continuous_momentumDist.comp (continuous_const_smul (j - k))).continuousOn hjk
+  set D := π * √(Fintype.card ι : ℝ)
+  set A₁ := max ((δ / 2) ^ (-a)) (D ^ (-a))
+  set A₂ := max ((δ / 2) ^ (-b)) (D ^ (-b))
+  refine ⟨A₁ * D ^ (s - b) + D ^ (s - a) * A₂, fun p hp q hu hv ↦ ?_⟩
+  set u := momentumDist (q + j • p)
+  set v := momentumDist (q + k • p)
+  have hsep : δ ≤ u + v := by
+    have h := momentumDist_add_le (q + j • p) (-(q + k • p))
+    rw [momentumDist_neg, show q + j • p + -(q + k • p) = (j - k) • p by rw [sub_smul]; abel] at h
+    exact (hδL p hp).trans h
+  have hw := Real.rpow_nonneg hu.le (-s)
+  have hz := Real.rpow_nonneg hv.le (-s)
+  rcases le_or_gt (δ / 2) u with hfar | hnear
+  · -- far from `p' ≡ -jp`: the factor `d(p' + jp)^{-a}` is bounded
+    have h₁ := Real.rpow_le_max_of_mem_Icc (half_pos hδ) ⟨hfar, momentumDist_le _⟩ (-a)
+    have h₂ := rpow_neg_momentumDist_le_mul_rpow_neg hv hbs
+    calc u ^ (-a) * v ^ (-b) ≤ A₁ * (D ^ (s - b) * v ^ (-s)) := by gcongr
+      _ ≤ (A₁ * D ^ (s - b) + D ^ (s - a) * A₂) * (u ^ (-s) + v ^ (-s)) := by
+          rw [← mul_assoc A₁]
+          gcongr
+          · exact le_add_of_nonneg_right (by positivity)
+          · exact le_add_of_nonneg_left hw
+  · -- near `p' ≡ -jp`: the factor `d(p' + kp)^{-b}` is bounded
+    have h₁ := Real.rpow_le_max_of_mem_Icc (half_pos hδ)
+      ⟨(by linarith : δ / 2 ≤ v), momentumDist_le _⟩ (-b)
+    have h₂ := rpow_neg_momentumDist_le_mul_rpow_neg hu has
+    calc u ^ (-a) * v ^ (-b) ≤ D ^ (s - a) * u ^ (-s) * A₂ := by gcongr
+      _ ≤ (A₁ * D ^ (s - b) + D ^ (s - a) * A₂) * (u ^ (-s) + v ^ (-s)) := by
+          rw [mul_right_comm _ _ A₂]
+          gcongr
+          · exact le_add_of_nonneg_left (by positivity)
+          · exact le_add_of_nonneg_right hz
+
 /-- **Products of singular factors of the degrees `a` at `p' ≡ 0` and `b` at `p' ≡ -p` are
 integrands of `S-lem:infinite-volume` of every degree `s ≥ a, b`**: if `𝓜` is jointly continuous
 off the singular points and `‖𝓜(p', p)‖ ≤ C_L d(p')^{-a} d(p' + p)^{-b}` uniformly for `p` in
 compact sets `L` of momenta `p ≢ 0`, then `𝓜` has singularities of degree `max(a, b)`, not
-`a + b`: near one singular point the other factor is bounded, since the two are `d(p) ≥ δ_L > 0`
-apart.  This is the form of the symbols of `prop:current-terms` (`a + b ≤ 2`) and of
-`prop:bare-polarisation` (terms `d^{-a} d'^{-b}` with `a, b ≤ 3`, `a + b = 4`, Steps 2 and 3 of
-`prop:one-loop-window`) to which the Balaban supplement applies the lemma. -/
+`a + b` (`exists_rpow_neg_mul_rpow_neg_le`).  This is the form of the symbols of
+`prop:current-terms` (`a + b ≤ 2`) and of `prop:bare-polarisation` (terms `d^{-a} d'^{-b}` with
+`a, b ≤ 3`, `a + b = 4`, Steps 2 and 3 of `prop:one-loop-window`) to which the Balaban supplement
+applies the lemma. -/
 theorem IsInfiniteVolumeIntegrand.of_pair_rpow {a b : ℝ} (has : a ≤ s) (hbs : b ≤ s)
     (hc : ContinuousOn (uncurry M)
       {x | 0 < momentumDist x.1 ∧ 0 < momentumDist (x.1 + x.2) ∧ 0 < momentumDist x.2})
@@ -146,43 +221,15 @@ theorem IsInfiniteVolumeIntegrand.of_pair_rpow {a b : ℝ} (has : a ≤ s) (hbs 
     IsInfiniteVolumeIntegrand {0, 1} s M := by
   refine .of_pair hc fun L hL hL₀ ↦ ?_
   obtain ⟨C, hC⟩ := hb L hL hL₀
-  obtain ⟨δ, hδ, hδL⟩ := hL.exists_forall_le' continuous_momentumDist.continuousOn hL₀
-  set D := π * √(Fintype.card ι : ℝ)
-  set c := max C 0
-  set A₁ := max ((δ / 2) ^ (-a)) (D ^ (-a))
-  set A₂ := max ((δ / 2) ^ (-b)) (D ^ (-b))
-  refine ⟨c * (A₁ * D ^ (s - b) + D ^ (s - a) * A₂), fun p hp q hq hq₀ hqp ↦ ?_⟩
-  have hsep : δ ≤ momentumDist q + momentumDist (q + p) := by
-    have h := momentumDist_add_le (-q) (q + p)
-    rw [neg_add_cancel_left, momentumDist_neg] at h
-    linarith [hδL p hp]
-  have hw := Real.rpow_nonneg (momentumDist_nonneg q) (-s)
-  have hz := Real.rpow_nonneg (momentumDist_nonneg (q + p)) (-s)
-  have hM : ‖M q p‖ ≤ c * (momentumDist q ^ (-a) * momentumDist (q + p) ^ (-b)) :=
-    (hC p hp q hq hq₀ hqp).trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
-      (mul_nonneg (Real.rpow_nonneg hq₀.le _) (Real.rpow_nonneg hqp.le _)))
-  rcases le_or_gt (δ / 2) (momentumDist q) with hfar | hnear
-  · -- far from `p' ≡ 0`: the factor `d(p')^{-a}` is bounded
-    have h₁ := Real.rpow_le_max_of_mem_Icc (half_pos hδ) ⟨hfar, momentumDist_le q⟩ (-a)
-    have h₂ := rpow_neg_momentumDist_le_mul_rpow_neg hqp hbs
-    calc ‖M q p‖ ≤ c * (A₁ * (D ^ (s - b) * momentumDist (q + p) ^ (-s))) := hM.trans <| by gcongr
-      _ ≤ c * (A₁ * D ^ (s - b) + D ^ (s - a) * A₂) *
-          (momentumDist q ^ (-s) + momentumDist (q + p) ^ (-s)) := by
-          rw [← mul_assoc A₁, mul_assoc c]
-          gcongr
-          · exact le_add_of_nonneg_right (by positivity)
-          · exact le_add_of_nonneg_left hw
-  · -- near `p' ≡ 0`: the factor `d(p' + p)^{-b}` is bounded
-    have h₁ := Real.rpow_le_max_of_mem_Icc (half_pos hδ)
-      ⟨by linarith, momentumDist_le (q + p)⟩ (-b)
-    have h₂ := rpow_neg_momentumDist_le_mul_rpow_neg hq₀ has
-    calc ‖M q p‖ ≤ c * (D ^ (s - a) * momentumDist q ^ (-s) * A₂) := hM.trans <| by gcongr
-      _ ≤ c * (A₁ * D ^ (s - b) + D ^ (s - a) * A₂) *
-          (momentumDist q ^ (-s) + momentumDist (q + p) ^ (-s)) := by
-          rw [mul_right_comm _ _ A₂, mul_assoc c]
-          gcongr
-          · exact le_add_of_nonneg_left (by positivity)
-          · exact le_add_of_nonneg_right hz
+  obtain ⟨C', hC'⟩ := exists_rpow_neg_mul_rpow_neg_le has hbs (j := 0) (k := 1) hL
+    fun p hp ↦ by simpa using hL₀ p hp
+  refine ⟨max C 0 * C', fun p hp q hq hq₀ hqp ↦ ?_⟩
+  have h := hC' p hp q (by simpa using hq₀) (by simpa using hqp)
+  simp only [zero_smul, add_zero, one_smul] at h
+  calc ‖M q p‖ ≤ max C 0 * (momentumDist q ^ (-a) * momentumDist (q + p) ^ (-b)) :=
+        (hC p hp q hq hq₀ hqp).trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
+          (mul_nonneg (Real.rpow_nonneg hq₀.le _) (Real.rpow_nonneg hqp.le _)))
+    _ ≤ _ := by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left h (le_max_right _ _)
 
 /-! ### The local form of the bound -/
 
@@ -494,5 +541,122 @@ theorem integrableOn_cube (hM : IsInfiniteVolumeIntegrand K s M) (hs : s < Finty
   exact hC p rfl q hq hqK
 
 end IsInfiniteVolumeIntegrand
+
+/-! ### Counting degrees with `IsBigO`
+
+The bounds of `S-lem:infinite-volume` are bounds `=O[𝓟 S]` on the regular pairs `S`
+(`regularPairs`), so that Mathlib's calculus of `Asymptotics.IsBigO` (products, sums,
+compositions with continuous linear maps) counts the degrees of the singular factors of an
+integrand; `isBigO_rpow_neg_momentumDist_sum` and `isBigO_rpow_neg_mul_rpow_neg_sum` reduce the
+resulting monomials to the bound of the definition. -/
+
+/-- **The regular pairs** `(p', p)` with `p ∈ L` and `p'` off the singular points `p' ≡ -kp`,
+`k ∈ K`, modulo `2π`: the sets on which the bounds of `S-lem:infinite-volume` are asked. -/
+def regularPairs (K : Finset ℤ) (L : Set (EuclideanSpace ℝ ι)) :
+    Set (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) :=
+  {x | x.2 ∈ L ∧ ∀ k ∈ K, 0 < momentumDist (x.1 + k • x.2)}
+
+@[simp]
+theorem mem_regularPairs {L : Set (EuclideanSpace ℝ ι)}
+    {x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι} :
+    x ∈ regularPairs K L ↔ x.2 ∈ L ∧ ∀ k ∈ K, 0 < momentumDist (x.1 + k • x.2) :=
+  Iff.rfl
+
+theorem regularPairs_mono {L L' : Set (EuclideanSpace ℝ ι)} (hK : K ⊆ K') (hL : L' ⊆ L) :
+    regularPairs K' L' ⊆ regularPairs K L :=
+  fun _ hx ↦ ⟨hL hx.1, fun k hk ↦ hx.2 k (hK hk)⟩
+
+/-- **A singular factor at one of the singular points has degree at most `s`**:
+`d(p' + kp)^{-a} = O(Σ_{i ∈ K} d(p' + ip)^{-s})` on the regular pairs, for `k ∈ K` and `a ≤ s`
+(`rpow_neg_momentumDist_le_mul_rpow_neg`). -/
+theorem isBigO_rpow_neg_momentumDist_sum {a : ℝ} {k : ℤ} (hk : k ∈ K) (has : a ≤ s)
+    (L : Set (EuclideanSpace ℝ ι)) :
+    (fun x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦ momentumDist (x.1 + k • x.2) ^ (-a))
+      =O[𝓟 (regularPairs K L)] fun x ↦ ∑ i ∈ K, momentumDist (x.1 + i • x.2) ^ (-s) := by
+  refine Asymptotics.IsBigO.of_bound ((π * √(Fintype.card ι : ℝ)) ^ (s - a)) ?_
+  filter_upwards [mem_principal_self _] with x hx
+  have hsum : 0 ≤ ∑ i ∈ K, momentumDist (x.1 + i • x.2) ^ (-s) :=
+    Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (momentumDist_nonneg _) _
+  rw [Real.norm_of_nonneg (Real.rpow_nonneg (momentumDist_nonneg _) _), Real.norm_of_nonneg hsum]
+  exact (rpow_neg_momentumDist_le_mul_rpow_neg (hx.2 k hk) has).trans
+    (mul_le_mul_of_nonneg_left (Finset.single_le_sum
+      (f := fun i ↦ momentumDist (x.1 + i • x.2) ^ (-s))
+      (fun _ _ ↦ Real.rpow_nonneg (momentumDist_nonneg _) _) hk) (by positivity))
+
+/-- **A product of singular factors at two separated singular points has the larger degree**:
+`d(p' + jp)^{-a} d(p' + kp)^{-b} = O(Σ_{i ∈ K} d(p' + ip)^{-s})` on the regular pairs with `p` in
+a compact set `L` on which `-jp` and `-kp` are separated, for `j, k ∈ K` and `a, b ≤ s`
+(`exists_rpow_neg_mul_rpow_neg_le`). -/
+theorem isBigO_rpow_neg_mul_rpow_neg_sum {a b : ℝ} {j k : ℤ} (hj : j ∈ K) (hk : k ∈ K)
+    (has : a ≤ s) (hbs : b ≤ s) {L : Set (EuclideanSpace ℝ ι)} (hL : IsCompact L)
+    (hjk : ∀ p ∈ L, 0 < momentumDist ((j - k) • p)) :
+    (fun x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦
+      momentumDist (x.1 + j • x.2) ^ (-a) * momentumDist (x.1 + k • x.2) ^ (-b))
+      =O[𝓟 (regularPairs K L)] fun x ↦ ∑ i ∈ K, momentumDist (x.1 + i • x.2) ^ (-s) := by
+  obtain ⟨C, hC⟩ := exists_rpow_neg_mul_rpow_neg_le has hbs hL hjk
+  refine Asymptotics.IsBigO.of_bound (max C 0) ?_
+  filter_upwards [mem_principal_self _] with x hx
+  have hjk' : j ≠ k := by
+    rintro rfl
+    simpa using hjk x.2 hx.1
+  have hnn (i : ℤ) : 0 ≤ momentumDist (x.1 + i • x.2) ^ (-s) :=
+    Real.rpow_nonneg (momentumDist_nonneg _) _
+  rw [Real.norm_of_nonneg (mul_nonneg (Real.rpow_nonneg (momentumDist_nonneg _) _)
+    (Real.rpow_nonneg (momentumDist_nonneg _) _)),
+    Real.norm_of_nonneg (Finset.sum_nonneg fun i _ ↦ hnn i)]
+  have hpair := Finset.sum_le_sum_of_subset_of_nonneg
+    (f := fun i ↦ momentumDist (x.1 + i • x.2) ^ (-s))
+    (Finset.insert_subset hj (Finset.singleton_subset_iff.2 hk)) fun i _ _ ↦ hnn i
+  rw [Finset.sum_pair hjk'] at hpair
+  exact (hC x.2 hx.1 x.1 (hx.2 j hj) (hx.2 k hk)).trans
+    (mul_le_mul (le_max_left _ _) hpair (add_nonneg (hnn j) (hnn k)) (le_max_right _ _))
+
+namespace IsInfiniteVolumeIntegrand
+
+/-- **The bounds of `S-lem:infinite-volume` as `IsBigO`**: an integrand jointly continuous off the
+singular points with `𝓜 = O(Σ_{k ∈ K} d(p' + kp)^{-s})` on the regular pairs of the Brillouin
+zone with `p` in each compact set `L` of momenta `p ≢ 0` is an integrand of the lemma. -/
+theorem of_isBigO
+    (hc : ContinuousOn (uncurry M)
+      {x | 0 < momentumDist x.2 ∧ ∀ k ∈ K, 0 < momentumDist (x.1 + k • x.2)})
+    (hb : ∀ L : Set (EuclideanSpace ℝ ι), IsCompact L → (∀ p ∈ L, 0 < momentumDist p) →
+      uncurry M =O[𝓟 (regularPairs K L ∩ Prod.fst ⁻¹' cube ι π)]
+        fun x ↦ ∑ k ∈ K, momentumDist (x.1 + k • x.2) ^ (-s)) :
+    IsInfiniteVolumeIntegrand K s M where
+  continuousOn := hc
+  exists_norm_le L hL hL₀ := by
+    obtain ⟨C, hC⟩ := Asymptotics.isBigO_principal.1 (hb L hL hL₀)
+    refine ⟨C, fun p hp q hq hqK ↦ ?_⟩
+    have h := hC (q, p) ⟨⟨hp, hqK⟩, hq⟩
+    rwa [Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ ↦
+      Real.rpow_nonneg (momentumDist_nonneg _) _)] at h
+
+/-- **The bounds of `S-lem:infinite-volume` as `IsBigO`**, the converse of `of_isBigO`: an
+integrand of the lemma is `O(Σ_{k ∈ K} d(p' + kp)^{-s})` on the regular pairs of the Brillouin
+zone with `p` in each compact set `L` of momenta `p ≢ 0`. -/
+theorem isBigO (h : IsInfiniteVolumeIntegrand K s M) {L : Set (EuclideanSpace ℝ ι)}
+    (hL : IsCompact L) (hL₀ : ∀ p ∈ L, 0 < momentumDist p) :
+    uncurry M =O[𝓟 (regularPairs K L ∩ Prod.fst ⁻¹' cube ι π)]
+      fun x ↦ ∑ k ∈ K, momentumDist (x.1 + k • x.2) ^ (-s) := by
+  obtain ⟨C, hC⟩ := h.exists_norm_le L hL hL₀
+  refine Asymptotics.isBigO_principal.2 ⟨C, fun x hx ↦ ?_⟩
+  rw [Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ ↦
+    Real.rpow_nonneg (momentumDist_nonneg _) _)]
+  exact hC x.2 hx.1.1 x.1 hx.2 hx.1.2
+
+end IsInfiniteVolumeIntegrand
+
+/-- **The hypotheses of `S-lem:infinite-volume` with the bound as `IsBigO`**: joint continuity off
+the singular points, and `𝓜 = O(Σ_{k ∈ K} d(p' + kp)^{-s})` on the regular pairs of the
+Brillouin zone with `p` in each compact set `L` of momenta `p ≢ 0`. -/
+theorem isInfiniteVolumeIntegrand_iff_isBigO :
+    IsInfiniteVolumeIntegrand K s M ↔
+      ContinuousOn (uncurry M)
+          {x | 0 < momentumDist x.2 ∧ ∀ k ∈ K, 0 < momentumDist (x.1 + k • x.2)} ∧
+        ∀ L : Set (EuclideanSpace ℝ ι), IsCompact L → (∀ p ∈ L, 0 < momentumDist p) →
+          uncurry M =O[𝓟 (regularPairs K L ∩ Prod.fst ⁻¹' cube ι π)]
+            fun x ↦ ∑ k ∈ K, momentumDist (x.1 + k • x.2) ^ (-s) :=
+  ⟨fun h ↦ ⟨h.continuousOn, fun _ hL hL₀ ↦ h.isBigO hL hL₀⟩,
+    fun h ↦ .of_isBigO h.1 h.2⟩
 
 end CoreLean.WilsonLoop

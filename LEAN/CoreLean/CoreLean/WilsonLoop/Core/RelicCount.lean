@@ -1,8 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoundaryCounts
 public import CoreLean.WilsonLoop.Core.FinerSum
-
-@[expose] public section
 
 /-!
 # The count of the relic terms
@@ -12,6 +11,8 @@ scale `m` is one cube of `π_m`, different regions have different cubes, and the
 `Δ` of `π_i` the terms of the layer `i` with their cube in `Δ` have `m = i` or `m = i - 1`, and their weights have a sum of at most
 `W_i + L⁴W_{i-1}` (`sum_relic_count_le`). This is the hypothesis `near_count` of `BoundarySetting` for these terms.
 -/
+
+@[expose] public section
 
 open Finset Real
 open scoped Classical

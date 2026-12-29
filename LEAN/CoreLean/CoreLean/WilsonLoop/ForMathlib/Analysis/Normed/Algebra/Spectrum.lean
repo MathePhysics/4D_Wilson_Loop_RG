@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
 
-@[expose] public section
-
 /-!
 # The spectrum lies within `‖a - c‖` of `c`
 
@@ -24,6 +22,8 @@ A Mathlib candidate, for `Mathlib/Analysis/Normed/Algebra/Spectrum.lean`.
 
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), proof of `lem:near-one`.
 -/
+
+@[expose] public section
 
 namespace spectrum
 

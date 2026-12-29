@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 
-@[expose] public section
-
 /-!
 # The value of a predecessor in `ZMod`, the reflection of an initial segment, and countability
 
@@ -24,6 +22,8 @@ For `a ≠ 0` in `ZMod m` the value of `a - 1` is one less than that of `a`.  Th
 These are candidates for `Mathlib/Data/ZMod/Basic.lean`, next to `ZMod.val_sub` and
 `ZMod.val_neg_of_ne_zero`, and to `ZMod.fintype` for the countability.
 -/
+
+@[expose] public section
 
 namespace ZMod
 

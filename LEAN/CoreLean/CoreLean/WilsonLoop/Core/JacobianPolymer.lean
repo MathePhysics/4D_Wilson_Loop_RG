@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.BallCubes
 public import CoreLean.WilsonLoop.Core.JacobianTermHolomorphy
 public import CoreLean.WilsonLoop.Core.StraightAverages
 
-@[expose] public section
-
 /-!
 # The Jacobian as a sum over polymers — `lem:pair-terms`, `eq:jacobian-polymer`
 
@@ -78,6 +76,8 @@ With the determinant terms `𝖤^d(X)` of `lem:determinant-polymers`
 * Core, `lem:pair-terms` and its proof, `eq:jacobian-polymer`, `eq:pair-terms-bounds`,
   `lem:jacobian-factor`(ii), (iii), (v).
 -/
+
+@[expose] public section
 
 open Finset Module
 

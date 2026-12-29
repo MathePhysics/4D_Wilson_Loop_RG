@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
 
-@[expose] public section
-
 /-!
 # The trace of a complex-linear map on a real form, and on the self-adjoint elements
 
@@ -48,6 +46,8 @@ complex linear map of `𝔤^c` which preserves `𝔤` (Core `lem:jacobian-factor
 * `Matrix.IsHermitian.im_trace`, `Matrix.IsHermitian.im_trace_mul`: the trace of a complex
   Hermitian matrix, and that of a product of two, is real.
 -/
+
+@[expose] public section
 
 open scoped ComplexStarModule
 

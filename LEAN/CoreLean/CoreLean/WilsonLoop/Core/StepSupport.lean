@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepRegionSupport
 public import CoreLean.WilsonLoop.Core.Density
 public import CoreLean.WilsonLoop.Core.EnlargeSites
+public import CoreLean.WilsonLoop.Core.LabelBoundaryRegion
 public import CoreLean.WilsonLoop.Core.SupportEnlarge
 
 /-!
@@ -45,6 +45,8 @@ of them.
 * `Label.unionSites_enlarge_subset_stepSupport`, `Label.Λ_subset_stepSupport`: it contains
   `Ω^∼_{n+1}`, and `Λ_n` at the orders `n ≥ 1`: the clauses of `lem:old-tests` and of
   `prop:boundary-change`.
+* `Label.boundaryHull_subset_stepSupport`: it contains `Λ_n ∩ Ω₁^∼`, the region of the boundary
+  field; at the order `0` the two are equal (`Label.boundaryHull_eq_stepSupport`).
 * `Label.stepSupport_subset_supportPlus`: it lies in `W⁺`.
 * `Label.supportPlus_step_subset_stepSupport`: it contains the support `W⁺` of the new label.
 * `Label.stepSupport_zero_eq_empty`: the support of the first step to the region `Ω₁ = ∅`
@@ -115,6 +117,16 @@ namespace Label
 variable {n : ℕ}
 
 /-! ### The support `W⁺` and the regions of a label -/
+
+/-- **`Λ_n ⊆ W⁺`** (Core, the proof of `lem:step-term`: "the support `W⁺`, which contains
+`Ω^∼_{n+1}` and `Λ_n`"): `Λ_n ⊆ Ω_n ⊆ Ω₁ ⊆ W ⊆ W⁺` at the orders `n ≥ 1`, and `W⁺ = 𝕋` at the
+order `0`. -/
+theorem Λ_subset_supportPlus (ℓ : Label C n) : ℓ.Λ n ⊆ ℓ.supportPlus := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · rw [ℓ.supportPlus_of_ord_eq_zero rfl]
+    exact subset_univ _
+  exact (ℓ.Λ_subset_Ω_one hn).trans <|
+    (ℓ.Ω_one_subset_support (by omega)).trans ℓ.support_subset_supportPlus
 
 /-- **`Ω^∼_{n+1} ⊆ W⁺`** for every region `Ω_{n+1}` of a step (Core, the proof of
 `lem:step-term`): `Ω^∼_{n+1} ⊆ Λ_n` (`unionSites_enlarge_newΩ_subset_Λ`) and
@@ -253,10 +265,25 @@ theorem unionSites_enlarge_subset_stepSupport (ℓ : Label C n) (Ω : ℓ.newReg
       (ℓ.stepSupport_of_one_le hn Ω).superset
 
 /-- **`Λ_n ⊆ W(Ω_{n+1})` at the orders `n ≥ 1`**, the clause of `prop:boundary-change` (Core) on the
-support.  At the order `0` it fails unless `Ω₁^∼ = 𝕋`. -/
+support (`Label.boundaryHull_subset_iff`).  At the order `0` it fails unless `Ω₁^∼ = 𝕋`. -/
 theorem Λ_subset_stepSupport (ℓ : Label C n) (hn : 1 ≤ n) (Ω : ℓ.newRegions hk) :
     ℓ.Λ n ⊆ ℓ.stepSupport Ω :=
   ℓ.Λ_subset_supportPlus.trans (ℓ.stepSupport_of_one_le hn Ω).superset
+
+/-- **`Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`** for every region `Ω_{n+1}` of a step (`Label.boundaryHull`): the
+support of a step satisfies the clause of `prop:boundary-change`
+(`unionSites_enlarge_subset_stepSupport`, `Λ_subset_stepSupport`). -/
+theorem boundaryHull_subset_stepSupport (ℓ : Label C n) {hLR : 27 < 8 * C.L * C.R (n + 1)}
+    (Ω : ℓ.newRegions hk) : ℓ.boundaryHull hLR Ω ⊆ ℓ.stepSupport Ω :=
+  (boundaryHull_subset_iff (ℓ.unionSites_enlarge_subset_stepSupport Ω)).2 fun hn ↦
+    ℓ.Λ_subset_stepSupport hn Ω
+
+/-- **At the order `0` the region `Λ₀ ∩ Ω₁^∼` of the boundary field is the support of the step**:
+both are `Ω₁^∼`. -/
+theorem boundaryHull_eq_stepSupport {hk : 0 < C.k} (ℓ : Label C 0)
+    {hLR : 27 < 8 * C.L * C.R (0 + 1)} (Ω : ℓ.newRegions hk) :
+    ℓ.boundaryHull hLR Ω = ℓ.stepSupport Ω :=
+  (boundaryHull_zero Ω).trans (ℓ.stepSupport_zero Ω).symm
 
 /-- **The support of a step contains the support `W⁺` of the new label**, on which the background of
 the new term lives, for `R_{n+1} ≥ 2`.  At the orders `n ≥ 1` the two are equal, since the step

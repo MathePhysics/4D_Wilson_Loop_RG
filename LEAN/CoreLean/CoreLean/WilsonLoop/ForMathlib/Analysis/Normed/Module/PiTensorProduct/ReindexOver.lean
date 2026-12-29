@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.Isometry
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.ReindexOver
 
-@[expose] public section
-
 /-!
 # Reindexing over a base preserves the projective norm
 
@@ -29,6 +27,8 @@ its norm.  A Mathlib candidate.
 
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), Section `sec:dressed-loops`(b), `eq:projective-norm`.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct
 

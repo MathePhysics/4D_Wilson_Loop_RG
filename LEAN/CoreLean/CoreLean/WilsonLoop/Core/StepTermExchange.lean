@@ -1,9 +1,9 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StepIdentityProof
+public import CoreLean.WilsonLoop.Core.StepIdentityDecomposition
 public import CoreLean.WilsonLoop.Core.StepTermSum
 
-@[expose] public section
 
 /-!
 # The sum over the regions `Λ_{n+1}` outside the integrals over `V^{out}_n` and `W` — `eq:step-term`
@@ -17,17 +17,15 @@ without comment; the exchange needs each summand to be integrable on the domain
 `T₂ = {(V^{out}_n, W) | W ∈ 𝒲(V^{out}_n)}` of the two integrals, which this file proves.
 
 * **Bounds uniform on `T₂`.**  The outer factors `f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}`
-  (`outerFactor`) are bounded for a bounded `f`: the test lies in `[0, 1]`, `E₀` does not depend on
-  the fibre, and `z^{(n)}` at the reference field is at most `(L^{3d} e^{d/3})^{#𝖼'}`
-  (`lem:jacobian-factor`(ii),(iv), `centralFactor_stepReference_le`).  The term of
-  `(Ω_{n+1}, 𝖱, Λ)` before the change of variables is at most the volume of the domain of the
-  integral over `A` times the uniform bound of the integrand over `A`
-  (`exists_forall_norm_fluctIntegrand_le`).
-* **Integrability.**  The summand of `Λ` is Borel on `T₂`
-  (`aestronglyMeasurable_smul_setIntegral_smul_stepFluctIntegrand_comp`, with the weight `𝟏_Λ`)
-  and bounded, and the product of the Haar measures is finite.  After the change of variables it
-  is the same function on `T₂` (`integrableOn_smul_regionChangeTerm`).
-* **The exchange.**  Fubini on the Borel set `T₂` (`integral_setIntegral_finsetSum`) takes the sum
+  (`outerFactor`) are bounded for a bounded `f` (`exists_forall_abs_outerFactor_le`,
+  `Core/StepTermSum.lean`).  The term of `(Ω_{n+1}, 𝖱, Λ)` before the change of variables is at most
+  the volume of the domain of the integral over `A` times the uniform bound of the integrand over
+  `A` (`exists_forall_norm_setIntegral_smul_fluctIntegrand_le`).
+* **Integrability.**  The summand of `Λ` is Borel on `T₂` and bounded, and the product of the Haar
+  measures is finite (`integrableOn_outerFactor_smul_setIntegral_smul_fluctIntegrand`, with the
+  weight `𝟏_Λ`).  After the change of variables it is the same function on `T₂`
+  (`integrableOn_smul_regionChangeTerm`).
+* **The exchange.**  Fubini on the Borel set `T₂` (`integral_setIntegral_eq_sum`) takes the sum
   out of both integrals at once.  This needs no hypothesis of `prop:boundary-change`: it holds for
   the terms before the change of variables (`term_eq_sum_integral_regionFluctIntegral`).  The
   change of variables of each region is then applied fibre by fibre
@@ -63,6 +61,8 @@ without comment; the exchange needs each summand to be integrable on the domain
   variables"), `eq:step-term`, the remark after `def:step-operation`, `thm:step-identity`,
   `lem:jacobian-factor`(ii),(iv).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 
@@ -114,11 +114,12 @@ theorem exists_forall_norm_regionFluctIntegral_le (hΦb : ∃ c, ∀ V', ‖Φ V
 /-- **The summand of a region `Λ` after the change of variables, at every `W ∈ 𝒲`** (Core,
 `lem:step-term`, "The change of variables"): the outer factors `f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}`
 times the terms of `(Ω_{n+1}, 𝖱, Λ)` before and after the change of variables agree, under the
-hypotheses of `prop:boundary-change` on the numbers and `Λ_n ⊆ W(Ω_{n+1})`
+hypotheses of `prop:boundary-change` on the numbers and `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`
 (`smul_regionFluctIntegral_eq_smul_regionChangeTerm`, `mul_smul`). -/
 theorem outerFactor_smul_regionFluctIntegral_eq {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (Ω : ℓ.newRegions hk) (hΛ : ℓ.stepOuter Ω ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx}
+    (Ω : ℓ.newRegions hk) (hΛ : T.ContainsBoundaryHull Ω)
+    {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     (Λ : Finset (C.r (n + 1) hk).Idx) (Φ : GField G (C.cellNum n) → E)
     (f : GField G (C.cellNum (n + 1)) → ℝ) (Vout : ℓ.stepOutBonds Ω → G.carrier)
@@ -133,10 +134,9 @@ theorem outerFactor_smul_regionFluctIntegral_eq {B : BoundaryChangeConstants}
 /-- **The summand of a region `Λ` is integrable on `T₂`** (Core, tacit in the proof of
 `lem:step-term`, which takes the sum over `Λ_{n+1}` out of the integrals over `V^{out}_n` and
 `W`), for bounded Borel functions `Φ` and `f`: the outer factors `f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}`
-times the term of `(Ω_{n+1}, 𝖱, Λ)` before the change of variables is Borel on `T₂`
-(`aestronglyMeasurable_smul_setIntegral_smul_stepFluctIntegrand_comp` with the weight `𝟏_Λ`,
-`measurable_regionIndicator_fluctOnBonds`), and bounded there (`exists_forall_abs_outerFactor_le`,
-`exists_forall_norm_regionFluctIntegral_le`), for the finite product of the Haar measures. -/
+times the term of `(Ω_{n+1}, 𝖱, Λ)` before the change of variables, which is
+`integrableOn_outerFactor_smul_setIntegral_smul_fluctIntegrand` with the weight `𝟏_Λ`
+(`measurable_regionIndicator_fluctOnBonds`). -/
 theorem integrableOn_smul_regionFluctIntegral (Ω : ℓ.newRegions hk)
     (R : Finset (C.s (n + 1) hk).Idx) (t' : ℝ≥0∞) (Λ : Finset (C.r (n + 1) hk).Idx)
     (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
@@ -144,30 +144,20 @@ theorem integrableOn_smul_regionFluctIntegral (Ω : ℓ.newRegions hk)
     IntegrableOn (fun p : (ℓ.stepOutBonds Ω → G.carrier) ×
         ((ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier) ↦
       T.outerFactor Ω f p.2 p.1 • T.regionFluctIntegral Ω R t' Λ Φ p.2 p.1)
-      (T.outerDomain Ω) ((Measure.pi fun _ ↦ haar G).prod (Measure.pi fun _ ↦ haar G)) := by
-  obtain ⟨cO, hcO⟩ := T.exists_forall_abs_outerFactor_le hfb Ω
-  obtain ⟨cI, hcI⟩ := T.exists_forall_norm_regionFluctIntegral_le hΦb Ω R t'
-  refine IntegrableOn.of_bound (measure_lt_top _ _) ?_ (cO * cI)
-    ((ae_restrict_iff' (T.measurableSet_outerDomain Ω)).2
-      (Filter.Eventually.of_forall fun p hp ↦ ?_))
-  · exact (H.aestronglyMeasurable_smul_setIntegral_smul_stepFluctIntegrand_comp T.minimiserSetting
-      T.F (T.W Ω) (T.isStepReferenceFamily Ω) T.hyp.mul_stepRadius_le
-      T.hyp.g_pos.le (H.stepRadius_nonneg O n) le_rfl hf R hΦ
-      (CubeSystem.measurable_regionIndicator_fluctOnBonds _ R T.g t' Λ)
-      (μ := (Measure.pi fun _ ↦ haar G).prod (Measure.pi fun _ ↦ haar G))
-      (T.measurableSet_outerDomain Ω) (ψ := fun p ↦ p) measurable_id' fun _ hp ↦ hp :)
-  rw [norm_smul, Real.norm_eq_abs]
-  exact mul_le_mul (hcO p.1 p.2 hp) (hcI Λ p.1 p.2 hp) (norm_nonneg _)
-    ((abs_nonneg _).trans (hcO p.1 p.2 hp))
+      (T.outerDomain Ω) ((Measure.pi fun _ ↦ haar G).prod (Measure.pi fun _ ↦ haar G)) :=
+  T.integrableOn_outerFactor_smul_setIntegral_smul_fluctIntegrand hΦ hΦb hf hfb Ω R
+    (CubeSystem.measurable_regionIndicator_fluctOnBonds _ R T.g t' Λ)
+    fun _ ↦ CubeSystem.norm_regionIndicator_le_one
 
 /-- **The summand of a region `Λ` after the change of variables is integrable on `T₂`** (Core,
 tacit in the proof of `lem:step-term`), under the hypotheses of `prop:boundary-change` on the
-numbers and `Λ_n ⊆ W(Ω_{n+1})`, for bounded Borel functions `Φ` and `f`: on `T₂` it is the summand
-before the change of variables (`outerFactor_smul_regionFluctIntegral_eq`), which is integrable
-there (`integrableOn_smul_regionFluctIntegral`). -/
+numbers and `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, for bounded Borel functions `Φ` and `f`: on `T₂` it is the
+summand before the change of variables (`outerFactor_smul_regionFluctIntegral_eq`), which is
+integrable there (`integrableOn_smul_regionFluctIntegral`). -/
 theorem integrableOn_smul_regionChangeTerm {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (Ω : ℓ.newRegions hk) (hΛ : ℓ.stepOuter Ω ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx}
+    (Ω : ℓ.newRegions hk) (hΛ : T.ContainsBoundaryHull Ω)
+    {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     (Λ : Finset (C.r (n + 1) hk).Idx) (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
     {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c) :
@@ -190,7 +180,7 @@ of `(Ω_{n+1}, 𝖱, Λ)` before the change of variables** (Core, the remark aft
 
 At every fibre the integral over `A` is the sum over `Λ`
 (`integral_fluctIntegrand_eq_sum_regionFluctIntegral`, with `integrableOn_fluctIntegrand`), and
-Fubini on `T₂` (`integral_setIntegral_finsetSum`) takes the sum out of both integrals, each summand
+Fubini on `T₂` (`integral_setIntegral_eq_sum`) takes the sum out of both integrals, each summand
 being integrable on `T₂` (`integrableOn_smul_regionFluctIntegral`).  It needs no hypothesis of
 `prop:boundary-change`. -/
 theorem term_eq_sum_integral_regionFluctIntegral (Ω : ℓ.newRegions hk)
@@ -201,25 +191,21 @@ theorem term_eq_sum_integral_regionFluctIntegral (Ω : ℓ.newRegions hk)
       ∑ Λ, ∫ Vout : ℓ.stepOutBonds Ω → G.carrier, ∫ w in T.regularSet Ω Vout,
         T.outerFactor Ω f w Vout • T.regionFluctIntegral Ω R t' Λ Φ w Vout
         ∂(Measure.pi fun _ ↦ haar G) ∂(Measure.pi fun _ ↦ haar G) := by
-  have hfib : ∀ Vout, ∀ w ∈ T.regularSet Ω Vout, T.integrand Ω R f Φ w (T.outField Ω Vout) =
-      ∑ Λ, T.outerFactor Ω f w Vout • T.regionFluctIntegral Ω R t' Λ Φ w Vout :=
-    fun Vout w hw ↦ by
-      rw [integrand_outField, ← Finset.smul_sum,
-        ← T.integral_fluctIntegrand_eq_sum_regionFluctIntegral Ω R t' Vout
-          (T.integrableOn_fluctIntegrand hΦ hΦb Ω R Vout hw)]
-  refine (integral_congr_ae (Filter.Eventually.of_forall fun Vout ↦
-    setIntegral_congr_fun (measurable_prodMk_left (T.measurableSet_outerDomain Ω))
-      (hfib Vout))).trans ?_
-  exact integral_setIntegral_finsetSum _ (T.measurableSet_outerDomain Ω)
+  refine integral_setIntegral_eq_sum Finset.univ (T.measurableSet_outerDomain Ω)
+    (g := fun Vout w ↦ T.integrand Ω R f Φ w (T.outField Ω Vout))
     (f := fun Λ p ↦ T.outerFactor Ω f p.2 p.1 • T.regionFluctIntegral Ω R t' Λ Φ p.2 p.1)
-    fun Λ _ ↦ T.integrableOn_smul_regionFluctIntegral Ω R t' Λ hΦ hΦb hf hfb
+    ?_ fun Λ _ ↦ T.integrableOn_smul_regionFluctIntegral Ω R t' Λ hΦ hΦb hf hfb
+  intro Vout w hw
+  rw [integrand_outField, ← Finset.smul_sum,
+    ← T.integral_fluctIntegrand_eq_sum_regionFluctIntegral Ω R t' Vout
+      (T.integrableOn_fluctIntegrand hΦ hΦb Ω R Vout hw)]
 
 /-- **A term of `eq:step-identity` after the change of variables of every region `Λ`, with the sum
 over `Λ` outside the integrals** (Core, `lem:step-term` and its proof, "The change of variables",
 "We insert `1 = Σ_{Λ_{n+1}} 𝟏_{Λ_{n+1}}`"; the sum over `Λ_{n+1}` of `eq:step-term`): at a region
 `Ω_{n+1}` and a set `𝖱` of cubes of `Ω^{∼-1}_{n+1}`, under the hypotheses of `prop:boundary-change`
-on the numbers (`BoundaryChangeNumbers`) and `Λ_n ⊆ W(Ω_{n+1})`, for a threshold `t' ≤ ϑ_n` of the
-regions and bounded Borel functions `Φ` and `f`,
+on the numbers (`BoundaryChangeNumbers`) and `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, for a threshold `t' ≤ ϑ_n`
+of the regions and bounded Borel functions `Φ` and `f`,
 
 `term(Ω_{n+1}, 𝖱) = Σ_Λ ∫∫ f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)} · regionChangeTerm dW dV^{out}_n`,
 
@@ -227,7 +213,8 @@ the sum over the unions `Λ` of cubes of `𝗋_{n+1}`: `term_eq_sum_integral_reg
 at every fibre, `outerFactor_smul_regionFluctIntegral_eq`. -/
 theorem term_eq_sum_integral_regionChangeTerm {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (Ω : ℓ.newRegions hk) (hΛ : ℓ.stepOuter Ω ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx}
+    (Ω : ℓ.newRegions hk) (hΛ : T.ContainsBoundaryHull Ω)
+    {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
     {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c) :
@@ -247,9 +234,10 @@ end StepIdentitySetting
 /-- **`eq:step-identity` followed by the change of variables of every region `Λ`, in the form of
 `eq:step-term`** (Core, `lem:step-term` and its proof, "The change of variables", the remark after
 `def:step-operation`): under the hypotheses of `thm:step-identity`
-(`integral_labelTest_eq_sum_step`) and those of `prop:boundary-change` on the numbers
-(`BoundaryChangeNumbers`) with `Λ_n ⊆ W(Ω_{n+1})` at every region, taken once, for a threshold
-`t' ≤ ϑ_n` of the regions,
+(`integral_labelTest_eq_sum_step`, with the regularity of the data asked only where the weight of
+the region does not vanish) and those of `prop:boundary-change` on the numbers
+(`BoundaryChangeNumbers`) with `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` at every region, taken once, for a
+threshold `t' ≤ ϑ_n` of the regions,
 
 `∫ f(M(V_n)) χ_n(Ω_n) Φ(V_n) dV_n = Σ_{Ω_{n+1}} Σ_𝖱 Σ_{Λ_{n+1}}
   ∫∫ f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)} · regionChangeTerm dW dV^{out}_n`,
@@ -263,14 +251,12 @@ integrals rests on the integrability of each summand, which is proved
 `𝐓_{n+1}` and the exponent `𝒩` of `eq:step-term` are later steps. -/
 theorem integral_labelTest_eq_sum_regionChangeTerm (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
     {B : BoundaryChangeConstants} (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
-    (hN : H.BoundaryChangeNumbers B O n T.ε) (hΛ : ∀ Ω : ℓ.newRegions hk, ℓ.stepOuter Ω ⊆ (T.W Ω).sites)
+    (hN : H.BoundaryChangeNumbers B O n T.ε)
+    (hΛ : ∀ Ω, T.ContainsBoundaryHull Ω)
     {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Φ : GField G (C.cellNum n) → E} (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
     (hΦu : ℓ.IsStepGaugeInvariant hk T.F Φ)
-    (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
-      H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
-        H.StepTestsPass ℓ σ (GField.glue ℓ.haarBonds Vj T.F) → IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
-          (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε))
+    (hreg : T.StepRegionRegular Φ)
     {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c) :
     ∫ Vj : ℓ.haarBonds → G.carrier,
         (f (stepAverage C.toScales H.cubeTest.hr n hk (GField.glue ℓ.haarBonds Vj T.F)) *

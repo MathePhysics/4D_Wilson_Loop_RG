@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
 public import CoreLean.WilsonLoop.Proof.SoftTestFunction
 public import CoreLean.WilsonLoop.Core.TermExpansion
 
-@[expose] public section
-
 /-!
 # The plaquette test of the fine field and the soft decomposition of the bare density
 
@@ -133,6 +131,8 @@ decomposition of `ϱ₀` by the tests composed with the average
   (`CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition`), from which its properties are
   derived.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

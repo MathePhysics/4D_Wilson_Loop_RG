@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 public import CoreLean.WilsonLoop.Core.JacobianTerm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLogRestrict
 
-@[expose] public section
-
 /-!
 # The holomorphy of `𝗓_c` — `lem:jacobian-factor`(iii)
 
@@ -61,6 +59,8 @@ gauge of `e^{iB}V` (`IsNearTrivialWith.isJacobianGauge_moveC`), and `q_c(e^{iB}V
 
 * Core, `lem:jacobian-factor`(i), (iii), `lem:unit-average-bond`(i), `lem:product`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

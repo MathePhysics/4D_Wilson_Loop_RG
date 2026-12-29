@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
-@[expose] public section
-
 /-!
 # Sums over the blocks of a partition, twisted by isometries, and their adjoints
 
@@ -26,6 +24,8 @@ the block sum after the spread is `|β|` times the identity, so that the block s
 * `PiLp.blockSum_comp_blockSpread`, `PiLp.blockSum_comp_adjoint`: the block sum after its
   adjoint is `|β|` times the identity.
 -/
+
+@[expose] public section
 
 open Finset
 

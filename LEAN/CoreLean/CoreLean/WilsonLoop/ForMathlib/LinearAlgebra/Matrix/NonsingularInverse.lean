@@ -2,8 +2,6 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
-@[expose] public section
-
 /-!
 # The inverse of the image of a matrix under a ring homomorphism
 
@@ -15,6 +13,8 @@ determinant is a unit, the inverse of `A.map f` is `A⁻¹.map f`.
 * `Matrix.map_nonsing_inv`: `A⁻¹.map f = (A.map f)⁻¹` where `det A` is a unit.
 * `Matrix.map_nonsing_inv₀`: the same for every matrix, for a homomorphism of fields.
 -/
+
+@[expose] public section
 
 namespace Matrix
 

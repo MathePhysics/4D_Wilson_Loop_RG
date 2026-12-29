@@ -16,7 +16,8 @@ Core (`BALABAN_CORE.tex`) `eq:gauge-fixing-function`, `def:fluctuation-remainder
 layer `Γ_{n+1}`, with trivial mean transports of `V` there, the gauge-fixing function `𝐆(Γ_{n+1}, F)` of the mean rule
 (`TransportRule.gaugeFixingFunction`) is the function `gaugeFix` of the pair `(V, B)` in the relative variables.
 
-* `Scales.sum_offCentrePoints`: a sum over the points of the blocks other than the centres, in the coordinates of the blocks.
+* `Scales.sum_offCentrePoints_eq_sum_ite`: a sum over the points of the blocks other than the
+  centres, in the coordinates of the blocks.
 * `DomainSeq.gaugeFixingFunction_eq_gaugeFix`: the two functions agree.
 * `BoundaryChangeStep.gaugeFixing_eq_gaugeFix`: the case of the field `eq:step-field` of a step, for a background in the axial gauge.
 -/
@@ -56,7 +57,8 @@ namespace Scales
 variable {S : Scales} {n : ℕ} (hn : n + 1 ≤ S.k)
 
 /-- **The points of the blocks of `𝖯` other than the centres** are the pairs of a point `y ∈ 𝖯` and a point `x ≠ 0` of the block `[-h, h]⁴`. -/
-theorem sum_offCentrePoints {M : Type*} [AddCommMonoid M] (P : Finset (S.cells (n + 1) hn).Idx)
+theorem sum_offCentrePoints_eq_sum_ite {M : Type*} [AddCommMonoid M] (P : Finset
+    (S.cells (n + 1) hn).Idx)
     (f : (S.cells (n + 1) hn).Idx → Pts ((S.L - 1) / 2) → M) :
     ∑ z ∈ S.offCentrePoints n hn P, f (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z) (S.blockPt hn z) =
       ∑ y ∈ P, ∑ x : Pts ((S.L - 1) / 2), if offP _ x ≠ 0 then f y x else 0 := by
@@ -140,7 +142,7 @@ theorem gaugeFixingFunction_eq_gaugeFix (hr : G.IsLogRadius r) (hG : G.LieInput)
       ← TransportRule.mean_transport_of_meanDomain hr hG hn (hF z hzP)]
     exact (aTerm_of_mem (SetLike.coe_mem _)).symm
   rw [TransportRule.gaugeFixingFunction, Complex.ofReal_sum, Finset.sum_congr rfl hterm]
-  refine (S.sum_offCentrePoints hn (D.layer (n + 1) hn) fun y x ↦
+  refine (S.sum_offCentrePoints_eq_sum_ite hn (D.layer (n + 1) hn) fun y x ↦
     aTerm (trans (moveC (V.cast hcell) (Form1.cast hcell B))
         (up (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n (Site.cast (D.cellNum_eq_nn hn) y)) (hS D.toSeqDom) x *
       (trans (V.cast hcell) (up (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n (Site.cast (D.cellNum_eq_nn hn) y)) (hS D.toSeqDom) x)⁻¹)).trans ?_

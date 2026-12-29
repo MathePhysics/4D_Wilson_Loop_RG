@@ -25,8 +25,8 @@ and the least exponent of the block size `M_w = L^{m_w}`; then, for each `m_w`, 
 together with `β`, so that `C_I` and `γ_U` depend on `L`, `G`, and `β` only.
 
 `ActStep` has the families at one choice of `c_cube`, `c_E`, `c_Γ`, `c'_Γ`, `a_w`.  The local domains
-increase with these numbers (`qGam_subset`, `qGamXT_subset`), so that the same families serve for all
-smaller numbers; the threshold `c` is therefore the smallest of them, `c'_Γ`.
+increase with these numbers (`qGam_subset`, `WalkFamilies.qGamXT_subset_of_le`), so that the same
+families serve for all smaller numbers; the threshold `c` is therefore the smallest of them, `c'_Γ`.
 
 ## Main definitions
 
@@ -37,7 +37,8 @@ smaller numbers; the threshold `c` is therefore the smallest of them, `c'_Γ`.
 
 ## Main statements
 
-* `exists_isStepWalks`: the walk families of all steps, with the existence of the coordinate settings
+* `exists_isStepWalks`: the walk families of all steps with `10 M a_k < ℓ_𝕋` (upstream's condition,
+  not the Core's), with the existence of the coordinate settings
   (`lem:unit-form-walks`(i)) and the bound `‖Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)‖₂ ≤ ½` of
   `lem:unit-second-entry`(ii).
 
@@ -131,9 +132,12 @@ end WalkNumbers
 /-- **The conditions of the Core on a step** (`def:step-setting`, `def:parameter-operators`(i),
 `def:unit-walks`), for the walks with the block size `M_w = L^{m_w}`: the new sequence `S` has the
 size `L`, the scale `n` is below `k` and `Ω_{n+2} = ∅`, the separation is `R ≥ 27`, the block size
-`M = L^{m_M}` is at least `(20 + 2R_W)LM_w` with `R_W = 200L` and at least `ϱ`, and the torus has more
-than ten cubes of the side `M a_k` in each direction. -/
-structure IsWalkStep (L mw : ℕ) (ϱ : ℝ) (S : SeqDom) (n : ℕ) : Prop where
+`M = L^{m_M}` is at least `(20 + 2R_W)LM_w` with `R_W = 200L` and at least `ϱ`, and the separation
+`27M/M_w` of the sequence of the walks is at least `R_w`.  (The Core's `20 M_w a_k < ℓ_𝕋` follows
+from the bound on `M` and `m_M ≤ m_𝕋`.)  Upstream's families (`WalkFamilies.ActStep`) also need
+`10 M a_k < ℓ_𝕋`, which the Core does not ask; the theorems which use them take it as a separate
+hypothesis. -/
+structure IsWalkStep (L mw : ℕ) (ϱ : ℝ) (Rw : ℕ) (S : SeqDom) (n : ℕ) : Prop where
   /-- The size of the sequence is `L`. -/
   L_eq : S.L = L
   /-- The scale is below `k`. -/
@@ -146,8 +150,8 @@ structure IsWalkStep (L mw : ℕ) (ϱ : ℝ) (S : SeqDom) (n : ℕ) : Prop where
   walkBlock_le : (20 + 2 * (200 * L)) * L * L ^ mw ≤ L ^ S.mM
   /-- `M ≥ ϱ`. -/
   le_blockSize : ϱ ≤ ((L ^ S.mM : ℕ) : ℝ)
-  /-- `10 M a_k < ℓ_𝕋`. -/
-  lt_torus : 10 * L ^ S.mM < L ^ S.mT
+  /-- The separation `27M/M_w` of the sequence of the walks is at least `R_w`. -/
+  separation : Rw * L ^ mw ≤ 27 * L ^ S.mM
 
 /-- A choice of a witness of an implication: if `p` gives an `a` with `q a`, there is an `a` which
 has `q a` whenever `p` holds. -/
@@ -164,34 +168,55 @@ section Mono
 
 variable {N : ℕ} {G : GaugeGroup N} {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R}
 
+variable (G) in
+/-- **`𝔔_Y` is monotone in its numbers** `c_cube` and `c_E` (`lem:block-extension`); upstream's
+`QY_mono_cE` is the case of `c_E`. -/
+theorem _root_.CoreLean.WalkFamilies.qY_subset_of_le {ccube ccube' cE cE' : ℝ} (hc : ccube ≤ ccube')
+    (hE : cE ≤ cE') (RX : ℕ) (q : Cube T hM hR) (r : ℕ) :
+    QY (N := N) G ccube cE RX q r ⊆ QY G ccube' cE' RX q r := by
+  intro Φ hΦ
+  unfold QY at hΦ ⊢
+  split_ifs at hΦ ⊢
+  · exact ⟨qSmall_mono_c hc hΦ.1, qSmall_mono_c hE hΦ.2⟩
+  · exact qSmall_mono_c hE hΦ
+  · trivial
+
 /-- `𝔔_Γ` increases with `c_cube`, `c_E`, `c_Γ`. -/
 theorem qGam_subset {c c' cE cE' cG cG' : ℝ} (h₁ : c ≤ c') (h₂ : cE ≤ cE') (h₃ : cG ≤ cG') (RX : ℕ)
     (q : Cube T hM hR) (r : ℕ) :
     QGam (hM := hM) (hR := hR) (N := N) G c cE RX cG q r ⊆ QGam G c' cE' RX cG' q r := by
-  have hY : ∀ r, QY (hM := hM) (hR := hR) (N := N) G c cE RX q r ⊆ QY G c' cE' RX q r := by
-    intro r Φ hΦ
-    unfold QY at hΦ ⊢
-    split_ifs at hΦ ⊢
-    · exact ⟨qSmall_mono_c h₁ hΦ.1, qSmall_mono_c h₂ hΦ.2⟩
-    · exact qSmall_mono_c h₂ hΦ
-    · trivial
+  have hY := qY_subset_of_le (hM := hM) (hR := hR) (N := N) G h₁ h₂ RX q
   intro Φ hΦ
   unfold QGam at hΦ ⊢
   split_ifs at hΦ ⊢
   · exact ⟨hY 0 hΦ.1, qSmall_mono_c h₃ hΦ.2⟩
   · exact hY r hΦ
 
-/-- `𝔔_{ΓX}` increases with `c_cube`, `c_E`, `c_Γ`, `c'_Γ`. -/
-theorem qGamXT_subset {c c' cE cE' cG cG' c₁ c₁' : ℝ} (h₁ : c ≤ c') (h₂ : cE ≤ cE') (h₃ : cG ≤ cG')
-    (h₄ : c₁ ≤ c₁') (RX RW n : ℕ) (γ β : ℝ) (q : Cube T hM hR) (r : ℕ) :
-    QGamXT (hM := hM) (hR := hR) (N := N) G c cE RX cG RW n c₁ γ β q r ⊆
-      QGamXT G c' cE' RX cG' RW n c₁' γ β q r := by
-  rintro Φ ⟨hΦ, hv⟩
-  refine ⟨?_, QvT_mono G h₁ γ β q r hv⟩
+variable (G) in
+/-- **`𝔔'_Γ` is monotone in its numbers** `c_cube`, `c_E`, `c_Γ` and `c'_Γ` (here `cP`,
+`def:unit-walks`(ii)); generalises upstream's `qGam'_mono`, the case of `c_E`, `c_Γ` and `c'_Γ`, to
+`c_cube`. -/
+theorem _root_.CoreLean.WalkFamilies.qGam'_subset_of_le {ccube ccube' cE cE' cGam cGam' cP cP' : ℝ}
+    (hc : ccube ≤ ccube') (hE : cE ≤ cE') (hΓ : cGam ≤ cGam') (hP : cP ≤ cP') (RX RW n : ℕ)
+    (q : Cube T hM hR) (r : ℕ) :
+    QGam' (N := N) G ccube cE RX cGam RW n cP q r ⊆ QGam' G ccube' cE' RX cGam' RW n cP' q r := by
+  intro Φ hΦ
   unfold QGam' at hΦ ⊢
   split_ifs at hΦ ⊢
-  · exact qSmall_mono_c h₄ hΦ
-  · exact qGam_subset h₁ h₂ h₃ RX q r hΦ
+  · exact qSmall_mono_c hP hΦ
+  · exact qGam_subset hc hE hΓ RX q r hΦ
+
+variable (G) in
+/-- **`𝔔_{ΓX}` is monotone in its numbers** `c_cube`, `c_E`, `c_Γ`, `c'_Γ` (here `cP`) and `γ`
+(`lem:unit-second-entry`); upstream's `QGamXT_mono_γ` is the case of `γ`. -/
+theorem _root_.CoreLean.WalkFamilies.qGamXT_subset_of_le
+    {ccube ccube' cE cE' cGam cGam' cP cP' γ γ' : ℝ} (hc : ccube ≤ ccube') (hE : cE ≤ cE')
+    (hΓ : cGam ≤ cGam') (hP : cP ≤ cP') (hγ : γ ≤ γ') (RX RW n : ℕ) (β : ℝ) (q : Cube T hM hR)
+    (r : ℕ) :
+    QGamXT (N := N) G ccube cE RX cGam RW n cP γ β q r ⊆
+      QGamXT G ccube' cE' RX cGam' RW n cP' γ' β q r :=
+  fun _ hΦ ↦ QGamXT_mono_γ hγ q r
+    ⟨qGam'_subset_of_le G hc hE hΓ hP RX RW n q r hΦ.1, QvT_mono G hc γ β q r hΦ.2⟩
 
 end Mono
 
@@ -370,8 +395,8 @@ theorem stepWalks_of_actStep {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide �
   have hsub : ∀ q r Φ,
       Φ ∈ QGamXT (hM := A.hM) (hR := A.hR) (N := N) G d.ccube d.cE F.RX d.cGam F.RW n d.cGam' γ F.β q r →
       Φ ∈ F.dom G γ (T := walkSeq S n mw hmw hC) n (hM := A.hM) (hR := A.hR) q r := fun q r Φ h ↦
-    qGamXT_subset (hd₁.trans (h₁.trans (h₂.trans h₃))) (hd₂.trans (h₁.trans h₂)) (hd₃.trans h₁)
-      (hd.cGam'_le.trans hd₃) F.RX F.RW n γ F.β q r h
+    qGamXT_subset_of_le G (hd₁.trans (h₁.trans (h₂.trans h₃))) (hd₂.trans (h₁.trans h₂))
+      (hd₃.trans h₁) (hd.cGam'_le.trans hd₃) le_rfl F.RX F.RW n F.β q r h
   have hgood : ∀ Φ, IsWalkQuad G A.hD F.RW
       (QGamXT G d.ccube d.cE F.RX d.cGam F.RW n d.cGam' γ F.β) d.aw Φ →
       stGood (G := G) A.hD F.RW (F.dom G γ (T := walkSeq S n mw hmw hC) n (hM := A.hM) (hR := A.hR)) F.aw Φ :=
@@ -443,8 +468,8 @@ theorem stepWalks_of_actStep {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide �
       exact ⟨X, isInvSqrtOn_restrS hG h4 fun μ hμ ↦
         ⟨(h6 μ hμ).1, (h6 μ hμ).2.1, (h6 μ hμ).2.2.2.1, (h6 μ hμ).2.2.2.2⟩, h5⟩
     · obtain ⟨h1, h2, h3⟩ := real_of_isSymmPosDefOn hG hpos
-      obtain ⟨X, h4, h5, h6, h7⟩ := Q.expL Φ (hgood Φ hΦ) σ hσ h1 h2 h3
-      exact ⟨X, isLogOn_restrS hG hγr hpos h4 h6 h7, h5⟩
+      obtain ⟨X, h4, h5, -, h7⟩ := Q.expL Φ (hgood Φ hΦ) σ hσ h1 h2 h3
+      exact ⟨X, isLogOn_restrS hG hγr hpos h4 h7, h5⟩
   choose F₀ F₁ F₂ F₃ F₄ h using key
   exact ⟨⟨F₀, F₁, F₂, F₃, F₄⟩, fun Sb hSb ↦ (h Sb hSb).1, fun Sb hSb ↦ (h Sb hSb).2.1,
     fun Sb hSb ↦ (h Sb hSb).2.2.1, fun Sb hSb ↦ (h Sb hSb).2.2.2.1, fun Sb hSb ↦ (h Sb hSb).2.2.2.2⟩
@@ -455,8 +480,8 @@ end Step
 
 /-- **The walk families of all steps** (Core, `lem:unit-form-walks`(i), `lem:unit-second-entry`(ii),
 (iii), `lem:square-root-walks`, `lem:logarithm-walks`, `thm:unit-lattice`(v)), with the quantifiers of the
-module documentation.  At every step as in the Core and for all numbers `d` of the local domains below
-the thresholds:
+module documentation.  At every step as in the Core with `10 M a_k < ℓ_𝕋` (a condition of upstream's
+families, not of the Core) and for all numbers `d` of the local domains below the thresholds:
 * there are families with the properties `StepWalks.IsStepWalks`, with `R_X = 50L` and `R_W = 200L`;
 * at every quadruple admissible for `𝔔_Γ` whose configuration is as in `thm:walks` there is a coordinate
   setting of the step;
@@ -470,7 +495,7 @@ theorem exists_isStepWalks {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieIn
       0 < δI ∧ δI ≤ δU / 2 ∧ 0 ≤ Cinv ∧ 0 ≤ Csqrt ∧ 0 ≤ Clog ∧
     ∀ mw, mw₀ ≤ mw → ∃ CI γU ϱ : ℝ, 0 ≤ CI ∧ 0 < γU ∧
     ∀ d : WalkNumbers, d.IsSmall c a → ∀ γ : ℝ, 0 < γ → γ ≤ γU →
-    ∀ (S : SeqDom) (n : ℕ), IsWalkStep R₀.L mw ϱ S n →
+    ∀ (S : SeqDom) (n : ℕ) (Rw : ℕ), IsWalkStep R₀.L mw ϱ Rw S n → 10 * R₀.L ^ S.mM < R₀.L ^ S.mT →
     ∀ (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) hM hR
       {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)]
       (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD),
@@ -498,10 +523,10 @@ theorem exists_isStepWalks {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieIn
     have h5 := F.cS_nonneg
     rw [hX]; positivity
   refine ⟨CI, min γU (1 / (2 * (X + 1))), M₀, hCI, lt_min hγU (by positivity),
-    fun d hd γ hγ hγ' S n hs hmw hC hM hR ΩD _ hD ↦ ?_⟩
+    fun d hd γ hγ hγ' S n _ hs hT hmw hC hM hR ΩD _ hD ↦ ?_⟩
   have hL : S.L = R₀.L := hs.L_eq
   have A : ActStep hG rM F hs.lt_k hmw hC ΩD γ (CI * γ) := H γ hγ (hγ'.trans (min_le_left _ _)) S n hL
-    hs.lt_k (by have h := hs.lt_torus; rw [← hL] at h; exact h) hs.le_R hs.Ω_eq_empty
+    hs.lt_k (by rw [hL]; exact hT) hs.le_R hs.Ω_eq_empty
     (by have h := hs.le_blockSize; rw [← hL] at h; exact_mod_cast h) hmw hC ΩD fun _ _ ↦ hD
   have hRW' : 200 * S.L = F.RW := by rw [hRW, hL]
   have hRX' : 50 * S.L = F.RX := by rw [hRX, hL]

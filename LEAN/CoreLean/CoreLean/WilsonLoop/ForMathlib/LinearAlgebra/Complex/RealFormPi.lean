@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.Normed.Lp.WithLp
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
 
-@[expose] public section
-
 /-!
 # Real forms of function spaces
 
@@ -20,6 +18,8 @@ are the real forms of the `𝔤^c`-valued fields (`LieSpace.realForm`).
 * `RealForm.pi e`: the functions `∀ x, E x` as a real form of the functions `∀ x, V x`.
 * `RealForm.piLp e p`: the `ℓᵖ` functions `WithLp p (∀ x, E x)` as a real form of `∀ x, V x`.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

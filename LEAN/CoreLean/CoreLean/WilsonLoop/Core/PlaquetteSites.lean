@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.CubeUnion
 public import CoreLean.WilsonLoop.Proof.PlaquetteTest
 
-@[expose] public section
-
 /-!
 # The sets of sites of `PlaquetteTest` as unions of cubes
 
@@ -24,6 +22,8 @@ of side `s'`.
 * `CoreLean.WilsonLoop.enlargedSites_eq_unionSites`: `enlargedSites (L s') s' l c` is the set of
   sites of `□^{∼l}` in the grid of side `s'`.
 -/
+
+@[expose] public section
 
 open Finset
 

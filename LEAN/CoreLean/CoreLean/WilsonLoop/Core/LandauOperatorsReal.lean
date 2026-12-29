@@ -8,8 +8,6 @@ public import CoreLean.RetainedLandauOperatorsMovedPlaquettes
 public import CoreLean.WilsonLoop.Core.ReblockInvariance
 public import CoreLean.WilsonLoop.GaugeGroup.Connected
 
-@[expose] public section
-
 /-!
 # The operators of the Landau gauge preserve `𝔤` at a gauge field — `thm:landau-operators`(iv)
 
@@ -43,6 +41,8 @@ at every pair which is regular on the wide class with a small constant, where th
 * Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`): `thm:landau-operators`(i), (iv) and the
   proof of (iv) ("A gauge field"), `def:landau-operators`, `def:group`(i), `lem:lie-algebra`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

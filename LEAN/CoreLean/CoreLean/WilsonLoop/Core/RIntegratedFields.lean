@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LabelComponentBonds
 public import CoreLean.WilsonLoop.Core.ComponentIntegral
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiWithDensity
 

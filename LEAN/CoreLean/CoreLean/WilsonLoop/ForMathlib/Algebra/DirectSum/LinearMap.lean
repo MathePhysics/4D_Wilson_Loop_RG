@@ -4,8 +4,6 @@ public import Mathlib.Algebra.DirectSum.LinearMap
 public import Mathlib.LinearAlgebra.Determinant
 public import Mathlib.LinearAlgebra.Matrix.Block
 
-@[expose] public section
-
 /-!
 # The determinant of a linear map which respects a direct sum decomposition
 
@@ -31,6 +29,8 @@ Mathlib candidates: `Matrix.det_blockDiagonal'` for `Mathlib/LinearAlgebra/Matri
 of a translation-covariant operator over the Bloch cosets (Supplement `S-sec:symbols`,
 "Cosets").
 -/
+
+@[expose] public section
 
 open DirectSum Module Set
 

@@ -55,7 +55,7 @@ lattice (`def:unit-form`): `⟨H₁𝔟, J⟩` is the pairing with the current
 * **The two embeddings.**  The Core's `𝔟 = a_n⁻¹ B'` on the bonds of the layers is upstream's
   `constraintRowL` (`stepChartRows`), the form of the unit lattice reads `B'` through our
   `layerEmbed`; on the forms vanishing off `𝖻(𝒪)` both are upstream's `embB`
-  (`RetainedUnit.embB_eq_extend`, `RetainedUnit.embB_eq_layerEmbed`).  This settles the
+  (`RetainedUnit.embB_eq_extend_univ`, `RetainedUnit.embB_eq_layerEmbed`).  This settles the
   normalisation: the constraint field of the move `B'` is `a_n⁻¹ B'` on `𝖻(𝒪)`.
 * **The averages.**  The form of the unit lattice is built with the Core's averages (the logarithm
   on the ball of radius `r_G`), upstream's operators with the holomorphic ones; they agree at the
@@ -80,6 +80,63 @@ open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators RetainedGa
   RetainedVariational MultiscaleAverages WalkLocal BlockFormDirichlet PairConcrete
   ConcretePairing
 
+/-! ### The two embeddings on the torus -/
+
+namespace RetainedUnit
+
+variable {N : ℕ} [NeZero N]
+
+/-- **`embB B = ΛB` on the torus** (`def:unit-form`, `prop:action-fluctuation`): for `B` vanishing
+off `𝖻(𝒪)`, the embedding `embB B` is the constraint field `ΛB` on the bonds of the layers of the
+torus, extended by zero.  Upstream's `embB_eq_extend` states this on a wide Dirichlet domain `Ω`
+under the separation `2L ≤ R L^{m_M}`; on the torus every bond of the layers is retained, and the
+separation is not needed. -/
+theorem embB_eq_extend_univ (S : SeqDom) {n : ℕ} (hn : n ≤ S.k)
+    (B : Form1 N (nn (hS S) S.mT S.k n)) (hB : ∀ μ x, (μ, x) ∉ bO S n → B μ x = 0) :
+    embB S n B = WalkLocal.retainedLayerExtendL (S := oldSeq S n) Set.univ
+      (constraintRowL S n B) := by
+  classical
+  funext c
+  rw [WalkLocal.retainedLayerExtendL_eq]
+  have hcL : c ∈ retainedLayerBonds (oldSeq S n) Set.univ := ⟨Set.mem_univ _, Set.mem_univ _⟩
+  simp only [extendLayerData, dite_eq_left hcL]
+  rw [constraintRowL_apply]
+  have hTL : c.scale = n → c.1.2.1 ∈ S.TL n := fun h ↦ by
+    have key : c.1.2.1 ∈ S.TL c.1.1 := c.property.2.1
+    exact cast (congrArg (fun j ↦ c.1.2.1 ∈ S.TL j) h) key
+  unfold embB
+  by_cases hex : ∃ b ∈ bO S n,
+      ((n, levelPoint S n b.2, b.1) : ℕ × Tor (ellT S.L S.mT) × Fin 4) = c.1
+  · rw [dite_eq_left hex]
+    obtain ⟨hb, he⟩ := hex.choose_spec
+    have hsc : c.scale = n := (congrArg Prod.fst he).symm
+    rw [ite_eq_left hsc]
+    have h2 : c.1.2.2 = hex.choose.1 := (congrArg (fun p ↦ p.2.2) he).symm
+    have h1 : crd S n c.1.2.1 = hex.choose.2 := by
+      apply levelPoint_injective S hn
+      rw [levelPoint_crd S hn (hTL hsc)]
+      exact (congrArg (fun p ↦ p.2.1) he).symm
+    change _ = (((c.ac : ℝ) : ℂ))⁻¹ • B c.1.2.2 (crd S n c.1.2.1)
+    rw [h1, h2]
+  · rw [dite_eq_right hex]
+    split_ifs with hsc
+    · have hnot : (c.1.2.2, crd S n c.1.2.1) ∉ bO S n := by
+        intro hmem
+        apply hex
+        refine ⟨(c.1.2.2, crd S n c.1.2.1), hmem, ?_⟩
+        change ((n, levelPoint S n (crd S n c.1.2.1), c.1.2.2) : ℕ × Tor (ellT S.L S.mT) × Fin 4) =
+          c.1
+        rw [levelPoint_crd S hn (hTL hsc)]
+        ext
+        · exact hsc.symm
+        · rfl
+        · rfl
+      change (0 : Matrix (Fin N) (Fin N) ℂ) = (((c.ac : ℝ) : ℂ))⁻¹ • B c.1.2.2 (crd S n c.1.2.1)
+      rw [hB _ _ hnot, smul_zero]
+    · rfl
+
+end RetainedUnit
+
 /-! ### `eq:unit-first-term` at a chart -/
 
 namespace RetainedUnit.ChartFacts
@@ -95,23 +152,23 @@ vanishing off `𝖻(𝒪)` with values in `𝔤^c`,
 `⟨ΛB, ((QG₁Q^*)⁻¹ - 𝖺) ΛB⟩ = ⟨H₁ΛB, ΓH₁ΛB⟩`, twice upstream's `quadPart` at the constraint field
 `ΛB` (`constraintRowL`).  Upstream's `firstForm_eq_gamma`, whose hypotheses (`G₁` and the inverse
 of the layer kernel exist, `RD^*H₁ = 0`, `QH₁ = 1` on `𝔤^c`) are facts of the chart
-(`ChartFacts.fine`, `layer`, `cur`, `qlie`; `RDs_H1_zero`, `WalkLocal.QH1_self`). -/
+(`ChartFacts.fine`, `layer`, `cur`, `qlie`, `wideDom`, `size`; `RDs_H1_zero`, `QH1_self`). -/
 theorem pairLB_firstOp_embB_eq_two_mul_quadPart (hd : ChartFacts d a₅ B₅) (hn : n ≤ S.k)
     {B : Form1 N (nn (hS S) S.mT S.k n)} (hB : ∀ μ x, (μ, x) ∉ bO S n → B μ x = 0)
     (hBl : ∀ μ x, B μ x ∈ G.lieC) :
     pairLB (oldSeq S n) N (embB S n B)
         (firstOp hG S n Set.univ U (current (aC (oldSeq S n)) hG U) (embB S n B)) =
       2 * quadPart (Ω := Set.univ) hG U (constraintRowL S n B) := by
-  have hext := embB_eq_extend S (Ω := Set.univ) hn B hd.size (Or.inl rfl) hB
+  have hext := embB_eq_extend_univ S hn B hB
   have hQH : ∀ c, Qseq (oldSeq S n) (fun _ ↦ True) (fun W ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)) U
       (dirichletH1 hG Set.univ U (current (aC (oldSeq S n)) hG U) (embB S n B)) c =
         embB S n B c := by
-    refine QH1_self hG U _ hd.wideDom hd.size hd.layer hd.qlie (embB S n B) (fun c ↦ ?_) (fun c hc ↦ ?_)
+    refine QH1_self hG U _ hd.wideDom hd.size hd.layer hd.qlie (embB S n B) (fun c ↦ ?_)
+      (fun c hc ↦ (hc ⟨Set.mem_univ _, Set.mem_univ _⟩).elim)
     · unfold embB
       split_ifs
       · exact (G.lieCSubmodule hG).smul_mem _ (hBl _ _)
       · exact (G.lieCSubmodule hG).zero_mem
-    · exact absurd ⟨Set.mem_univ _, Set.mem_univ _⟩ hc
   refine (firstForm_eq_gamma hG (oldSeq S n) U hd.fine hd.layer (RDs_H1_zero hG rfl hd.cur)
     (embB S n B) hQH).trans ?_
   rw [quadPart, hext, ← mul_assoc, show (2 : ℂ) * (1 / 2) = 1 by norm_num, one_mul]
@@ -141,16 +198,17 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} 
 /-- **The linear term at the constraint field of a form** (Core, `prop:action-fluctuation`): for a
 form `B` of `T^{(n)}` vanishing off `𝖻(𝒪)`, upstream's `⟨H₁ΛB, J(U)⟩` of the old sequence regarded
 with the block size `L^m` is the pairing of `H₁ embB(B)` of the old sequence on the torus with the
-current (upstream's `RetainedUnit.linPart_reblock`, `RetainedUnit.embB_eq_extend`). -/
-theorem linPart_constraintRowL_reblock {m : ℕ} (hm : m ≤ S.mM) (hn : n ≤ S.k) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+current (upstream's `RetainedUnit.linPart_reblock`, `RetainedUnit.embB_eq_extend_univ`). -/
+theorem linPart_constraintRowL_reblock {m : ℕ} (hm : m ≤ S.mM) (hn : n ≤ S.k)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {B : Form1 N (nn (hS S) S.mT S.k n)}
     (hB : ∀ μ x, (μ, x) ∉ bO S n → B μ x = 0) :
-    linPart (S := oldSeq (reblockOf S m hm) n) (Ω := Set.univ) hG U (constraintRowL (reblockOf S m hm) n B) =
+    linPart (S := oldSeq (reblockOf S m hm) n) (Ω := Set.univ) hG U
+        (constraintRowL (reblockOf S m hm) n B) =
       pairForm1 (aC (oldSeq S n))
         (dirichletH1 (S := oldSeq S n) hG Set.univ U (current (aC (oldSeq S n)) hG U) (embB S n B))
         (current (aC (oldSeq S n)) hG U) := by
-  refine (linPart_reblock hG S (Ω := Set.univ) n m hm U _).trans ?_
-  rw [embB_eq_extend S (Ω := Set.univ) hn B hRM (Or.inl rfl) hB]
+  refine (linPart_reblock hG S n m hm U _).trans ?_
+  rw [embB_eq_extend_univ S hn B hB]
   rfl
 
 end RetainedUnit
@@ -241,7 +299,7 @@ and the constraint field `𝔟 = a_n⁻¹ B'` (`stepChartRows`), the right side 
 current of the data of the step at the background (`UnitFormData.currentPairing`).  The operators
 of the two sides agree (`stepBackgroundData_pair_agreesWithHolomorphic`; the block size does not
 enter, `RetainedUnit.linPart_reblock`), and `𝔟` is lifted to `embed(B')`
-(`RetainedUnit.embB_eq_extend`). -/
+(`RetainedUnit.embB_eq_extend_univ`). -/
 theorem IsStepSetting.linPart_stepChartRows_eq
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc)
     (hsmall : 2 * (max B₃ 0 * ε₁) ≤ meanTransportConst G r S.L) {m : ℕ}
@@ -255,7 +313,7 @@ theorem IsStepSetting.linPart_stepChartRows_eq
     (TransportRule.mean S hr hG)
   rw [stepBackgroundData] at h ⊢
   rw [currentPairing_stepData_lieForm h, stepCurrent, D.cast_current_spacing_zero]
-  exact linPart_constraintRowL_reblock hG hm (by rw [toSeqDom_k]; omega) (hset.two_mul_L_le hLMc) _
+  exact linPart_constraintRowL_reblock hG hm (by rw [toSeqDom_k]; omega) _
     fun _ _ hb ↦ D.stepLayerForm_apply_of_notMem hG hn Y hb
 
 variable {hG D hn hr} in

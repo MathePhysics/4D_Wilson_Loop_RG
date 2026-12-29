@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Prod
 
-@[expose] public section
-
 /-!
 # Partial derivatives of a map of two variables
 
@@ -14,6 +12,8 @@ is its derivative restricted to the second factor: `∂_y f (x, y) = D f (x, y) 
 
 * `DifferentiableAt.fderiv_comp_prodMk_right`.
 -/
+
+@[expose] public section
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.ParameterCoefficient
 
-@[expose] public section
-
 /-!
 # The coefficient of a multilinear map of factors in separate parameters
 
@@ -43,6 +41,8 @@ the sign of a corner is the product of the signs of its parts, so the identity i
 * Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:parameter-expansion`,
   `lem:fluctuation-identity`(iii).
 -/
+
+@[expose] public section
 
 open Function Finset
 

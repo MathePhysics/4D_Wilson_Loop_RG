@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.PairMeanTransports
 public import CoreLean.WilsonLoop.Core.StepFieldMeasurability
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Prod
 
-@[expose] public section
-
 /-!
 # The identity of the step — `thm:step-identity`, `eq:step-identity`
 
@@ -67,8 +65,8 @@ the factors and the terms of the right side and the hypotheses; the theorem is
   depend on the inner fluctuation `A^in` of `def:step-operation` for `Λ ⊆ Ω^{∼-1}_{n+1}`; the
   weight of the gauge fixing stays under the integral over `A^in`
   (`HistoryTests.stepFieldWeight_stepField_innerOuterFluct`, `Core/StepFieldLocality.lean`).  The
-  integral over `W` is over `𝒲`, as in the Core's proof (and in `integral_eq_integral_fluctCoord`);
-  the field `V^{(n)}_W` of the Core is defined there only.
+  integral over `W` is over `𝒲`, as in the Core's proof (and in
+  `integral_smul_eq_integral_fluctCoord`); the field `V^{(n)}_W` of the Core is defined there only.
 * **The test functions of the order `n`.**  `χ_n(Ω_n)` and `χ_n(Ω_n \ Ω^∼_{n+1})` are those of
   `def:density`: they omit the cubes of `𝗌_n` in the sets `Y^{∼-6}` of the relic regions `(Y, n)`
   of the label (`labelTest`, `Label.densityTestRegion`).  These cubes lie in `Ω_n \ Ω^∼_{n+1}`
@@ -109,11 +107,14 @@ the factors and the terms of the right side and the hypotheses; the theorem is
   `OldTestsParams`, a field of the setting at every choice of the step (`oldTestsParams`).  The
   reading which attaches the where-clause to the hypothesis on the regularity differs from this
   one only if `χ_n(Ω_n) Φ` vanishes at every field (ledger #646).  The hypothesis on the regularity
-  of the data is the Core's, at the fields where `χ_n(Ω_n) Φ ≠ 0`.  At
-  the passage to `χ'_n(S_{n+1})` the Core applies `lem:old-tests`(iii) where that regularity may
-  fail; its proof uses only the regularity of the layers below `n` and of the layer `n` of the new
-  sequence, which the step's `W ∈ 𝒲` gives (the Core says so in the proof of `lem:step-term`), so
-  the passage is expected to hold as written.
+  of the data is weaker than the Core's: the Core asks it at the fields where `χ_n(Ω_n) Φ ≠ 0`, the
+  theorem only at those of them where the weight of the region does not vanish
+  (`Core/StepIdentityProof.lean`).  At the passage to `χ'_n(S_{n+1})` the Core applies
+  `lem:old-tests`(iii) where that regularity may fail; its proof uses only the regularity of the
+  layers below `n` and of the layer `n` of the new sequence, which the step's `W ∈ 𝒲` gives (the
+  Core says so in the proof of `lem:step-term`), so the passage holds as written
+  (`StepIdentitySetting.regionTest_smul_sum_fluctIntegrand`,
+  `Core/StepIdentityProof.lean`).
 
 ## References
 
@@ -121,6 +122,8 @@ the factors and the terms of the right side and the hypotheses; the theorem is
   `def:step-setting`, `thm:fluctuation-coordinates`, `lem:old-tests`, `thm:minimiser`,
   `def:density`(iv).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 
@@ -237,6 +240,23 @@ theorem stepOuterWeight_nonneg (g : ℝ) (w : (ℓ.stepCoordinateSets hLR Ω).co
     (Vo : GField G (C.cellNum n)) : 0 ≤ H.stepOuterWeight ℓ hLR Ω W V g w Vo :=
   mul_nonneg (mul_nonneg (H.regionTest_mem_Icc ..).1 (Real.exp_pos _).le)
     (centralFactor_nonneg _ _)
+
+variable {H ℓ hLR Ω W V} in
+/-- **`χ_{n+1}(Ω_{n+1})` is a factor of `χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}`**: where the product does
+not vanish, neither does the test function of `Ω_{n+1}` at the field `(W, M(V^{out}_n))`. -/
+theorem regionTest_ne_zero_of_stepOuterWeight_ne_zero {g : ℝ}
+    {w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier} {Vo : GField G (C.cellNum n)}
+    (h : H.stepOuterWeight ℓ hLR Ω W V g w Vo ≠ 0) :
+    H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (H.stepNewField ℓ hLR Ω w Vo) ≠ 0 :=
+  left_ne_zero_of_mul (left_ne_zero_of_mul h)
+
+variable {H ℓ} in
+/-- **`ζ(Ω^c_{n+1})` is a factor of `ζ χ_n e^{-g_n^{-2} 𝐆}`**: where the product does not vanish,
+neither does `ζ(Ω^c_{n+1})`. -/
+theorem stepZeta_ne_zero_of_stepFieldWeight_ne_zero {Ω : Finset (C.r (n + 1) hk).Idx} {g : ℝ}
+    {Vn : GField G (C.cellNum n)} {Vn' : GField G (C.cellNum (n + 1))}
+    (h : H.stepFieldWeight ℓ Ω g Vn Vn' ≠ 0) : H.stepZeta ℓ hk g Ω Vn Vn' ≠ 0 :=
+  left_ne_zero_of_mul (left_ne_zero_of_mul h)
 
 /-! ### The integrands and the terms -/
 
@@ -592,9 +612,14 @@ theorem hLR : 27 < 8 * C.L * C.R (n + 1) :=
   T.hyp.numbers.lt_eight_mul_L_mul_R
 
 include T in
+/-- The tests use the mean transports, a hypothesis on the parameters. -/
+theorem usesMeanTransports : H.UsesMeanTransports :=
+  (T.oldTestsParams default).usesMeanTransports
+
+include T in
 /-- The conclusion of `lem:old-tests` holds in the setting. -/
 theorem holds : O.Holds H K.eM₁ K.R₂ K.B₃ :=
-  T.minimiserSetting.holds T.isOldTestsConstants
+  T.minimiserSetting.holds T.isOldTestsConstants T.usesMeanTransports.usesAxialOrMeanTransports
 
 /-- **The support of the new sequence of a choice**: that of its region, `W(Ω_{n+1})`. -/
 def support (σ : ℓ.StepChoice hk) :

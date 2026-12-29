@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.UnitAverageEstimates
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 
-@[expose] public section
-
 /-!
 # A real invertible average on the unit lattice, and a real setting of the coordinates
 
@@ -52,6 +50,8 @@ packages these two conclusions at the bonds of a set `cs` (`IsRealUnitAverage`) 
   `def:unit-average`, `prop:unit-linearising`(ii), `lem:logarithm`, `eq:jacobian`,
   `eq:step-constant`, `lem:jacobian-factor`(iv).
 -/
+
+@[expose] public section
 
 open Function
 

@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 
-@[expose] public section
-
 /-!
 # Annihilators in the Pontryagin duality of finite abelian groups
 
@@ -40,6 +38,8 @@ Mathlib candidates for `Mathlib/Analysis/Fourier/FiniteAbelian/PontryaginDuality
 uses the characters of the quotient `AddChar G ℂ ⧸ Z` (`AddChar.exists_apply_ne_zero`) and the
 double duality `AddChar.doubleDualEmb_bijective`.
 -/
+
+@[expose] public section
 
 namespace AddChar
 

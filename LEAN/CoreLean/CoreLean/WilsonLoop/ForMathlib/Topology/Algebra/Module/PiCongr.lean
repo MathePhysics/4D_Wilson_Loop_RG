@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCongr
 public import Mathlib.Topology.Algebra.Module.Equiv.Pi
 
-@[expose] public section
-
 /-!
 # Reindexing and fibrewise continuous linear equivalences of dependent functions
 
@@ -46,6 +44,8 @@ of `Equiv.piCongr'` and `LinearEquiv.piCongr'`: the values
 `piCongr' h₁ w B b = w b (B (h₁.symm b))` hold without a cast.  `Homeomorph.piCongr` and
 `UniformEquiv.piCongr` follow `Equiv.piCongr` instead, with the fibres indexed by the old indices.
 -/
+
+@[expose] public section
 
 namespace ContinuousLinearEquiv
 

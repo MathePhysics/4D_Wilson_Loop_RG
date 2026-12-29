@@ -1,8 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComponentSupport
-public import CoreLean.WilsonLoop.Core.LabelComponentBonds
-public import CoreLean.WilsonLoop.Core.GridParentCentre
+public import CoreLean.WilsonLoop.Core.ComponentForm
 public import CoreLean.WilsonLoop.Core.BoxWeightLocality
 public import CoreLean.WilsonLoop.Core.DataLocality
 public import CoreLean.WilsonLoop.Core.GridParentCentre

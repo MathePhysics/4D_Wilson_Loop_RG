@@ -3,8 +3,6 @@ module
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Pi
 
-@[expose] public section
-
 /-!
 # Sums over the functions which agree with a given one away from a point
 
@@ -14,6 +12,8 @@ them is `|β i|` times the constant (`Fintype.sum_ite_forall_ne_eq`).
 
 A Mathlib candidate, for `Mathlib/Data/Fintype/BigOperators.lean`.
 -/
+
+@[expose] public section
 
 namespace Fintype
 

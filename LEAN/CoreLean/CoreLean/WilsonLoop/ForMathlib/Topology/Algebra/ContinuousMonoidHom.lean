@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Topology.Algebra.ContinuousMonoidHom
 
-@[expose] public section
-
 /-!
 # The product of two continuous multiplicative equivalences
 
@@ -22,6 +20,8 @@ scalar factor of an equivalence on products (`ContinuousMulEquiv.haarScalarFacto
 
 The additive names are given explicitly: `to_additive` would translate `prod` to `sum`.
 -/
+
+@[expose] public section
 
 namespace ContinuousMulEquiv
 

@@ -51,10 +51,6 @@ The hypothesis on `e` is `ρ.IsKerIntertwining (ρ' ∘ R) ψ₀ e`: `e` intertw
 `ker ψ₀` of `ρ` and of `ρ'` along `R`.  It is weaker than intertwining the whole group, which
 fails for the isometries which depend on a configuration fixed only by `ker ψ₀`.
 
-Goes with the real Bloch blocks of `Bloch.lean` (the isotypic components of the characters of a
-finite abelian group, paired into real blocks); with them, a Mathlib candidate for a new file in
-`Mathlib/RepresentationTheory/`, next to `Mathlib/RepresentationTheory/Invariants.lean`.
-
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`), `S-sec:symbols` ("Cosets"); the invariance of `B_F` under

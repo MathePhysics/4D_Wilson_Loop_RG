@@ -4,8 +4,6 @@ public import Mathlib.MeasureTheory.Integral.Prod
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
-@[expose] public section
-
 /-!
 # Complex Gaussian integrals of block-diagonal forms, and linear changes of variables
 
@@ -76,6 +74,8 @@ is the second topic of this file.
 
 * Core, `lem:fluctuation-identity`(iii), `lem:complex-gaussian`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Complex
 

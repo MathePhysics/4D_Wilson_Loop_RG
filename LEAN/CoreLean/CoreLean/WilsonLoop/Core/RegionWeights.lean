@@ -77,7 +77,8 @@ variable {h : IsRegionStep 𝒲 D f T t' Ω R Λ} {hn₀ : n ≤ Φ.D₀.toSeqDo
 omit [ConnectedSpace G.carrier] [Fact ((refStep T Ω R Λ).seqDom.IsWide (refStep T Ω R Λ).seqDom.collarDomain)] in
 /-- **At almost every field the old term has a history at almost every inner variable.** -/
 theorem ae_mem (h : IsRegionStep 𝒲 D f T t' Ω R Λ) (ht : Φ.IsStepTerm hn₀ Rf D t) : ∀ᵐ y ∂t.stepTermMeasure Φ.c f T Ω R Λ, ∀ᵐ Ain, (y, Ain) ∉ badInner f h.split.reference Ω R Λ :=
-  ht.isTerm.ae_mem_history h.split.reference h.split.isBoundaryChange h.split.numbers (h.split.outer Ω) h.R_sub h.Λ_sub
+  ht.isTerm.ae_mem_history h.split.reference ht.weight_one h.split.isBoundaryChange h.split.numbers
+      (h.split.outer Ω) h.R_sub h.Λ_sub
 
 /-- **The weights vanish at the fields which are not good.** -/
 theorem weight_eq_zero {y : t.stepTermField Φ.c f T Ω R Λ} (hy : y ∈ Q) (hy' : y ∉ goodFields f h.split.reference Ω R Λ t' Q) :
@@ -143,13 +144,9 @@ theorem exp_eq (i : o.Inner) (hi : o.IsGoodInner i) (hP : ∀ y, o.IsInnerPot i 
     (Ed := fun X => (i.X y).detPolymer 𝒲.Br_eq X) (b := fun Y => o.Vb y Y (Ao y)) (V := fun Y => o.Vr i y Y (Ao y))
     (Tl := fun Y => ba.A.tailOuterPot ((S₀).innerSet Λ) ba.u.rr Y ⟨(o.Dy y).U, 0, 0, _root_.CoreLean.current (aC ba.walk) (S₀).P.hG (o.Dy y).U⟩
       (ba.A.dataOf (S₀).size_eq ((Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).outerBonds Λ) ((fieldStep h.split.reference y.1).outerField Λ (stepTermAout y.1))))
-    (vR := i.vR y) (vW := i.vW y) (𝒥 := o.innerExp i hP y) ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m h.split.reference (isRealUnitAverage (h := h) y) (o.tail_eq_zero (h := h) y i hi) hcd (hi.weightR y) (hi.weightW y) (by
-      unfold innerExp
-      refine congrArg₂ (fun a b : ℂ => a + b) ?_ ?_
-      · refine congrArg₂ (fun a b : ℂ => a + b) ?_ ?_
-        · rfl
-        · rfl
-      · rfl)
+    (vR := i.vR y) (vW := i.vW y) (𝒥 := o.innerExp i hP y) ba.A ba.γr_nonneg ba.innerSet_subset
+        ba.u.m h.split.reference (isRealUnitAverage (h := h) y) (o.tail_eq_zero (h :=
+        h) y i hi) hcd (hi.weightR y) (hi.weightW y) (by unfold innerExp; congr 1)
 
 include hQ in
 /-- **The integrand of the new term at a good field** (`thm:step-density`): the product of the local weights times the exponential of the old exponent at the new background, of the real parts of the numbers `P(X)`, and
@@ -157,7 +154,7 @@ of a constant. The integrand is real and nonnegative, and so is the product of t
 theorem integrand_eq (hwn : RegionWeightNums 𝒲 n ba.u) (i : o.Inner) (hba : ba.IsGood) (hcb : ∀ j < n, |(D.coupling j ^ 2)⁻¹ - (D.coupling (j + 1) ^ 2)⁻¹| ≤ b) (hD : D.IsRealOnReal G (Φ.Sp.regularPairs Φ.c) Φ.Sp.derived n)
     (hgD : Φ.s.g n ^ 2 = D.coupling n ^ 2) (hf : RegionFieldNums 𝒲 n) {Bb εb η : ℝ} (hw' : RegionWalkNums 𝒲 n ba.u Bb εb η) (hi : o.IsGoodInner i) (hP : ∀ y, o.IsInnerPot i y) {cd : ℝ}
     (hcd : ((Real.log (∫ Z, Real.exp (-(fieldStep h.split.reference y.1).innerGaussForm Λ Z / 2)) : ℝ) : ℂ) = cd + ∑ X ∈ domains (C.pi (n + 1) hk).num, (i.X y).detPolymer 𝒲.Br_eq X) :
-    t.stepTermIntegrand Φ.c D f T h.split.reference Ω R t' Λ y.1 =
+    t.stepTermIntegrand Φ.c f T h.split.reference Ω R t' Λ y.1 =
       (Φ.c.historyTests.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (t.stepTermToBlock Φ.c f T Ω R Λ y.1) *
         (((stepLocalWeights ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m 𝒲.gap h.split.numbers.M_le h.newΛ_eq h.stateLocal t').toStepWeights h.newΛ_eq).total h.newΛ_eq y.1 : ℝ≥0) : ℝ) •
           Complex.exp (t.exponentAt Φ.c D (t.stepTermBase Φ.c f T Ω R Λ y.1) (fieldStep h.split.reference y.1).background +
@@ -166,14 +163,17 @@ theorem integrand_eq (hwn : RegionWeightNums 𝒲 n ba.u) (i : o.Inner) (hba : b
   have hl : IsFormLink (S₀).P.hG (S₀).size_eq (S₀).seqDom.collarDomain (fieldStep h.split.reference y.1).unitForms (⟨(o.Dy y).U, 0, 0, _root_.CoreLean.current (aC ba.walk) (S₀).P.hG (o.Dy y).U⟩ : Quad ba.walk N).U
       (⟨(o.Dy y).U, 0, 0, _root_.CoreLean.current (aC ba.walk) (S₀).P.hG (o.Dy y).U⟩ : Quad ba.walk N).J (i.X y).σ :=
     Eq.mpr (congrArg (fun J => IsFormLink (S₀).P.hG (S₀).size_eq (S₀).seqDom.collarDomain (fieldStep h.split.reference y.1).unitForms (o.Dy y).U J (i.X y).σ) (quad_J_of_zero (S := ba.walk) (o.Dy y).U _)) (hi.link y)
-  have k := exists_stepTermIntegrand_eq_weight_smul.choose_spec.2 ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m 𝒲.gap ht.isTerm ht.axial h.stateLocal h.split.reference h.split.isBoundaryChange 𝒲.fieldClose 𝒲.c_bc_le h.split.numbers
+  have k := exists_stepTermIntegrand_eq_weight_smul.choose_spec.2 ba.A ba.γr_nonneg
+      ba.innerSet_subset ba.u.m 𝒲.gap ht.isTerm ht.axial ht.weight_one h.stateLocal
+      h.split.reference h.split.isBoundaryChange 𝒲.fieldClose 𝒲.c_bc_le h.split.numbers
     (h.split.outer Ω) h.split.threshold h.split.threshold_le h.R_sub h.newΛ_eq h.Λ_sub (D := D) (by rw [h.g_eq, hgD]) (𝒲.thr_small n hk).1 (𝒲.thr_small n hk).2 (hQ y.1 y.2.1)
     (fun _ _ _ _ _ => ba.A.posDef_unitRealForm (S₀).size_eq hl ba.innerSet_subset (hi.bg y _ ba.innerSet_subset))
     (fun _ _ _ _ _ b _ => (mul_le_mul_of_nonneg_left (h.boundaryField_lt hQ y ht b).le exists_stepTermIntegrand_eq_weight_smul.choose_spec.1.le).trans hf.weight_le)
     (fun _ _ _ _ _ X => o.weight_lower (h := h) hQ hwn y (hi.bg y) (stepTermAout y.1) X)
     (𝒥 := o.innerExp i hP y) (fun _ _ _ _ _ => o.innerIntegral_eq (h := h) hQ y i hba hcb hf hw' hi hP)
   rw [mul_comm (stepTermConstant h.split.reference y.1), mul_smul, o.exp_eq (h := h) y i hi hP hcd] at k
-  obtain ⟨q, hq, hq'⟩ := stepTermIntegrand_eq_ofReal h.split.reference (R := R) (t' := t') (Λ := Λ) ht.isTerm (ht.isTerm.isPositive hD) y.1
+  obtain ⟨q, hq, hq'⟩ := stepTermIntegrand_eq_ofReal h.split.reference (R := R) (t' := t') (Λ :=
+      Λ) (ht.isTerm.isPositive hD) y.1
   have hw0 : 0 ≤ Φ.c.historyTests.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (t.stepTermToBlock Φ.c f T Ω R Λ y.1) *
       (((stepLocalWeights ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m 𝒲.gap h.split.numbers.M_le h.newΛ_eq h.stateLocal t').toStepWeights h.newΛ_eq).total h.newΛ_eq y.1 : ℝ≥0) :=
     mul_nonneg (regionTest_mem_Icc ..).1 (NNReal.coe_nonneg _)

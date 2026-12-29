@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.ActivitySumConstants
 public import CoreLean.WilsonLoop.Core.ActivitySumGeometry
 public import CoreLean.WilsonLoop.Core.ActivityTerm
 
-@[expose] public section
-
 /-!
 # The numbers of the summation of `lem:activity-sum`
 
@@ -44,6 +42,8 @@ cubes.  The summation itself, for the families of terms of the lemma, is in
 * Core, `lem:activity-sum`, `eq:activity-sum-terms`, `eq:activity-sum-counts`,
   `eq:activity-sum-geometry`, `eq:activity-term-general`, `lem:cube-count`, `eq:domain-sum`.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Cluster.Expansion
 public import Mathlib.Data.Multiset.Functor
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Real
 
-@[expose] public section
-
 /-!
 # Gases of weighted clusters — cluster densities
 
@@ -61,6 +59,8 @@ reference gas on a torus; the line and corner coefficients are in
   `eq:line-coefficient`, `lem:coefficients`, `eq:allocation` (proof of `thm:flat-part`),
   `lem:locality`, `lem:root-bound`, `eq:cluster-tail`.
 -/
+
+@[expose] public section
 
 open Finset
 

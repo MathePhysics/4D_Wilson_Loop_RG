@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.GaugeGroup.Representation
 public import CoreLean.WilsonLoop.GaugeGroup.TraceOpNorm
 public import CoreLean.WilsonLoop.Lattice.GField
 
-@[expose] public section
-
 /-!
 # The words of the loops at the data of [WL]: normalised traces and unitary transports
 
@@ -77,6 +75,8 @@ intervals, the word of the empty family is the observable ([WL] `sec:dressed-loo
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), `def:loop-ensemble`(iii), `eq:ensemble-observable`,
   Section `sec:dressed-loops`(c), `eq:projective-norm`, `lem:word-norm` and `def:dressed-loop`.
 -/
+
+@[expose] public section
 
 open Finset PiTensorProduct
 

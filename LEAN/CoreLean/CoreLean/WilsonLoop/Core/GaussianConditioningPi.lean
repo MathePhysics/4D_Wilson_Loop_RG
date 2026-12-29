@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.GaussianConditioning
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplitInl
 
-@[expose] public section
-
 /-!
 # Conditioning a Gaussian measure on the functions on a set — `lem:gaussian-conditioning`
 
@@ -35,6 +33,8 @@ are then written back on the functions on `T`, with `1_{S₁} Y = S₀ᶜ.piecew
 * Core, `lem:gaussian-conditioning`, `eq:gaussian-conditioning`, the proof of
   `lem:fluctuation-identity`(i).
 -/
+
+@[expose] public section
 
 open MeasureTheory ContinuousLinearMap
 

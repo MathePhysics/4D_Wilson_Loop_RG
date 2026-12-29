@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Algebra.GroupWithZero.Units.Basic
 
-@[expose] public section
-
 /-!
 # `Ring.inverse` of a conjugate
 
@@ -13,6 +11,8 @@ defined totally, as the covariances and the compressed inverses of the Core are.
 
 A Mathlib candidate, for `Mathlib/Algebra/GroupWithZero/Units/Basic.lean`.
 -/
+
+@[expose] public section
 
 namespace Ring
 

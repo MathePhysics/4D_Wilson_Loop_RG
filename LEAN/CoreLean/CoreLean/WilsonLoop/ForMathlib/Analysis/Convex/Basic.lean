@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.Convex.Basic
 
-@[expose] public section
-
 /-!
 # The parameters of a line which lie in a convex set
 
@@ -17,6 +15,8 @@ preconnected, the hypothesis of the identity theorem.
 
 * `Convex.setOf_add_smul_mem`: `{z | x + z • y ∈ s}` is convex.
 -/
+
+@[expose] public section
 
 /-- **The parameters of a line in a convex set form a convex set**: for a convex subset `s` of
 `E` over `R`, `{z : 𝕜 | x + z • y ∈ s}` is convex over `R`, the map `z ↦ x + z • y` being

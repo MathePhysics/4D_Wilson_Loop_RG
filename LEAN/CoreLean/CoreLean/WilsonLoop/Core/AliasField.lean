@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LevelAverage
 public import CoreLean.WilsonLoop.Core.LevelLift
 public import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
 
-@[expose] public section
-
 /-!
 # The minimiser at the trivial background in position space, and the fields of the levels
 
@@ -59,6 +57,8 @@ up to a gradient).
 * Supplement `S-lem:alias-summability`(ii), `S-lem:level-sums`, `S-lem:level-lift`(iii).
 * Core `def:symbols`, `prop:momentum-space`(i), `eq:average-symbols`.
 -/
+
+@[expose] public section
 
 open Finset CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 
@@ -147,6 +147,17 @@ theorem planeWave_cast {n n' : ℕ} [NeZero n] [NeZero n'] (h : n = n') (q x : S
     planeWave (q.cast h) (x.cast h) = planeWave q x := by
   subst h
   rfl
+
+/-- **The plane wave of a transported label** is the plane wave read along the transport back
+(`planeWave_cast`). -/
+theorem planeWave_cast_eq_compAddMonoidHom {n n' : ℕ} [NeZero n] [NeZero n'] (h : n = n')
+    (s : Site n) :
+    planeWave (s.cast h) =
+      (planeWave s).compAddMonoidHom (Site.castAddEquiv h.symm).toAddMonoidHom := by
+  ext x
+  obtain ⟨y, rfl⟩ := Site.cast_surjective h x
+  rw [AddChar.compAddMonoidHom_apply, AddEquiv.coe_toAddMonoidHom, Site.castAddEquiv_apply,
+    Site.cast_cast, Site.cast_rfl, planeWave_cast]
 
 section PlaneWave
 

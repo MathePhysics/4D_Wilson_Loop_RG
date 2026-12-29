@@ -2,8 +2,6 @@ module
 
 public import CoreLean.CriticalConcrete
 
-@[expose] public section
-
 /-!
 # Weighted pairings along an equivalence of the index sets
 
@@ -25,6 +23,8 @@ of domains, `Core/SeqDomDilation.lean`), the pairing is multiplied by `t⁴`.
 
 * Core, `def:operators`(iii).
 -/
+
+@[expose] public section
 
 noncomputable section
 

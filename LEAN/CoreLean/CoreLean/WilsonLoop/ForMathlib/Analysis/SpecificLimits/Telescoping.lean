@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.SpecificLimits.Normed
 
-@[expose] public section
-
 /-!
 # Telescoping series
 
@@ -21,6 +19,8 @@ This is the telescoping by which [WL] (the paragraph before `eq:recover-step`) r
 Mathlib candidates, for `Mathlib/Topology/Algebra/InfiniteSum/NatInt.lean` and
 `Mathlib/Analysis/SpecificLimits/Normed.lean`.
 -/
+
+@[expose] public section
 
 open Filter Topology
 

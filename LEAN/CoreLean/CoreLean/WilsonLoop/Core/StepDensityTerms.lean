@@ -42,6 +42,9 @@ structure IsStepTerm {n : ℕ} (hn : n ≤ Φ.D₀.toSeqDom.k) (Rf : ∀ j (hj :
   rTerms_eq : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → t.action.R j hj = Rf j hj
   stateLocal : ∃ f : t.ComponentForm, f.StateLocal
   integrable : MeasureTheory.Integrable t.integrand t.measure
+  /-- **The weight of the term is `1`** (`CoreTerm.weight`; the stop-gap of
+  `IsStepDensity.weight_one`). -/
+  weight_one : t.weight = 1
   countable : t.HasCountableBoundaryTerms
   confined : t.label.ConfinedRelics
   nested : t.label.IsNested
@@ -64,6 +67,7 @@ theorem IsStepDensity.isStepTerm {n : ℕ} {Rf : ∀ j (hj : j ≤ C.k), RTermFa
   rTerms_eq := h.rTerms_eq ℓ
   stateLocal := h.stateLocal ℓ
   integrable := h.integrable ℓ
+  weight_one := h.weight_one ℓ
   countable := h.countable ℓ
   confined := h.confined ℓ
   nested := h.nested ℓ
@@ -177,7 +181,10 @@ theorem stepHolds_of_terms {n : ℕ} {hk : n < C.k} {Rf Rf' : ∀ j (hj : j ≤ 
     fun ⟨ℓ, h0⟩ => (hex ℓ h0).elim fun i hi => ⟨⟨ℓ, i⟩, hi⟩, fun hs i hi => (hsym i.1 i.2 hi).2 (hs _ (hsym i.1 i.2 hi).1)⟩
   · refine ⟨hk₀, ⟨fun j hj h1 hjn => ?_, fun j hj h1 hjn => ?_, fun j hj h1 hjn => ?_, fun j hj h1 hjn => ?_, ⟨fun j hj h1 hjn => ?_, fun j hj h1 hjn => ?_⟩,
       fun i => (hterm i.1 i.2).1.isTerm⟩, h.coupling_eq, fun j hjn h1 => ?_, fun j hjn h1 => ?_, fun i => (hterm i.1 i.2).1.rTerms_eq, fun j hj h1 hjn => ?_, fun j hj h1 hjn => ?_, fun j hj hjn => ?_, fun i => (hterm i.1 i.2).1.stateLocal,
-      fun i => (hterm i.1 i.2).1.integrable, fun i => (hterm i.1 i.2).1.countable, fun i => (hterm i.1 i.2).1.confined, fun i => (hterm i.1 i.2).1.nested, fun i => (hterm i.1 i.2).1.axial, fun i => (hterm i.1 i.2).1.regularLayers, fun i => (hterm i.1 i.2).1.fluct_mem,
+      fun i => (hterm i.1 i.2).1.integrable, fun i => (hterm i.1 i.2).1.weight_one,
+      fun i => (hterm i.1 i.2).1.countable, fun i => (hterm i.1 i.2).1.confined, fun i =>
+          (hterm i.1 i.2).1.nested, fun i => (hterm i.1 i.2).1.axial, fun i =>
+          (hterm i.1 i.2).1.regularLayers, fun i => (hterm i.1 i.2).1.fluct_mem,
       fun i => (hterm i.1 i.2).1.rTerms_defined, fun i => (hterm i.1 i.2).1.defined, fun i => (hterm i.1 i.2).1.evalFamilies⟩
     · obtain ⟨hne, hjn⟩ | rfl := hsplit hjn
       · rw [hEo hj hne]; exact h.isDensity.regular j hj h1 hjn

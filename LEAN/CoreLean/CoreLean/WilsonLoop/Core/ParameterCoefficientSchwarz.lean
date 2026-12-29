@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.ParameterCoefficientHolomorphy
 public import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 
-@[expose] public section
-
 /-!
 # The coefficients of the expansion in parameters: Cauchy and Schwarz on closed polydiscs
 
@@ -55,6 +53,8 @@ holomorphic in `t` (`ParamExp.differentiableOn_coeff`).  The bound is the same.
   `lem:tensor-size` and `lem:tensor-members`.
 * Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:parameter-expansion`.
 -/
+
+@[expose] public section
 
 open Metric Set Function
 

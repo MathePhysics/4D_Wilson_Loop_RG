@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.List
 public import CoreLean.WilsonLoop.Proof.FlowData
 public import CoreLean.WilsonLoop.Proof.ReferenceGas
 
-@[expose] public section
-
 /-!
 # The step factor and the normalisation
 
@@ -97,6 +95,8 @@ factors of `def:step-factor` is the normalisation `Coefficients.kappa` with the 
   `def:normalisation`, `eq:normalisation-product`, `prop:normalisation-structure`,
   `eq:mass-and-corner`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -456,6 +456,7 @@ end DepthConstants
 namespace FlowData
 
 variable {c₁ : ℝ} {L : ℕ} {b : ℕ → ℝ} (F : FlowData c₁ L b) {N : ℕ} (G : GaugeGroup N)
+  (γs : StoppingCouplingBound)
 
 /-- **The RG construction of step coefficients**: the RG construction of the `FlowData` `F`
 (`FlowData.rgConstruction`) whose coefficients per traversal and per corner are those of the step
@@ -465,17 +466,17 @@ the step factors of `def:step-factor`
 (`RGConstruction.HasStepCoefficients.normalisation_eq_prod_exp_logStepFactor`). -/
 def rgConstructionOfSteps (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool)) :
     RGConstruction G L :=
-  F.rgConstruction G (fun K gbar j χ ↦ (c K gbar j χ).stepMass)
+  F.rgConstruction G γs (fun K gbar j χ ↦ (c K gbar j χ).stepMass)
     (fun K gbar j χ ↦ (c K gbar j χ).stepCorner)
 
 @[simp] theorem rgConstructionOfSteps_stepMass
     (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool)) :
-    (F.rgConstructionOfSteps G c).stepMass = fun K gbar j χ ↦ (c K gbar j χ).stepMass :=
+    (F.rgConstructionOfSteps G γs c).stepMass = fun K gbar j χ ↦ (c K gbar j χ).stepMass :=
   rfl
 
 @[simp] theorem rgConstructionOfSteps_stepCorner
     (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool)) :
-    (F.rgConstructionOfSteps G c).stepCorner = fun K gbar j χ ↦ (c K gbar j χ).stepCorner :=
+    (F.rgConstructionOfSteps G γs c).stepCorner = fun K gbar j χ ↦ (c K gbar j χ).stepCorner :=
   rfl
 
 /-- The RG construction of step coefficients has them (`RGConstruction.HasStepCoefficients`), so
@@ -485,7 +486,7 @@ has the coefficients of `eq:mass-and-corner`
 (`RGConstruction.HasStepCoefficients.sum_logStepFactor_eq_logKappa`). -/
 theorem hasStepCoefficients_rgConstructionOfSteps
     (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool)) :
-    (F.rgConstructionOfSteps G c).HasStepCoefficients c :=
+    (F.rgConstructionOfSteps G γs c).HasStepCoefficients c :=
   ⟨rfl, rfl⟩
 
 /-- **Step coefficients do not restrict the RG construction**: every RG construction of a
@@ -495,7 +496,7 @@ coefficients of `F` says no more than the same statement about those of arbitrar
 theorem exists_rgConstructionOfSteps_eq
     (μ : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → ℂ)
     (ζ : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → Fin 4 × Bool → ℂ) :
-    ∃ c, F.rgConstructionOfSteps G c = F.rgConstruction G μ ζ :=
+    ∃ c, F.rgConstructionOfSteps G γs c = F.rgConstruction G γs μ ζ :=
   ⟨fun K gbar j χ ↦ .ofMassCorner (μ K gbar j χ) (ζ K gbar j χ), by
     simp [rgConstructionOfSteps]⟩
 

@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.Normed.Module.PiTensorProduct.ProjectiveSeminorm
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Sigma
 
-@[expose] public section
-
 /-!
 # The projective norm under reindexing and regrouping
 
@@ -56,6 +54,8 @@ Mathlib candidate.
   their insertions), and `eq:pre-grouping`, where the tensors `Ĥ(M)` of `prop:marked-polymers` are
   contracted into words and bounded by `Π_M ‖Ĥ(M)‖`.
 -/
+
+@[expose] public section
 
 open Finset
 

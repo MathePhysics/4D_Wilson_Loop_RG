@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.Polarisation
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
-@[expose] public section
-
 /-!
 # The symbols of decaying kernels at small momenta
 
@@ -52,6 +50,8 @@ up to `(1 + |p|_1 + |p|_1²/2) ε + C|p|_1³ Σ_v |v|_∞³ e^{-δ|v|_∞} / 6`.
 * Supplement, the proof of `S-prop:gaussian-total`, "The symbols".
 * Core `prop:polarisation`(iv), `eq:polarisation-moments`.
 -/
+
+@[expose] public section
 
 open Complex Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -224,20 +224,31 @@ theorem sum_abs_mul_norm_pow_le_expMoment {K : (Fin d → ZMod n) → ℝ} {C δ
         (sum_le_tsum_valMinAbs (fun _ ↦ by positivity)
           (summable_norm_pow_mul_exp_neg_norm k hδ)) hC
 
-/-- **The second moments of a decaying kernel are bounded uniformly in the torus**: if
-`|K(x)| ≤ C e^{-δ|x̃|_∞}`, then `|Σ_x K(x) x̃_κ x̃_λ| ≤ C Σ_{v ∈ ℤ^d} |v|_∞² e^{-δ|v|_∞}` (for the
-coefficient `β`, the bound `C_b` of Supplement `S-lem:zero-order-family`). -/
-theorem abs_sum_mul_valMinAbs_mul_valMinAbs_le {K : (Fin d → ZMod n) → ℝ} {C δ : ℝ} (hδ : 0 < δ)
-    (hK : IsExpDecay C δ K) (κ l : Fin d) :
-    |∑ x, K x * ((x κ).valMinAbs * (x l).valMinAbs)| ≤ C * expMoment d 2 δ := by
-  refine (Finset.abs_sum_le_sum_abs _ _).trans
+/-- **The second moments of a decaying kernel are bounded uniformly in the torus**, for a kernel
+with values in any normed space: if `‖K(x)‖ ≤ C e^{-δ|x̃|_∞}`, then
+`‖Σ_x x̃_κ x̃_λ K(x)‖ ≤ C Σ_{v ∈ ℤ^d} |v|_∞² e^{-δ|v|_∞}` (for the coefficient `β`, the bound `C_b`
+of Supplement `S-lem:zero-order-family` and the proof of [WL] `prop:coefficients`(i)). -/
+theorem norm_sum_valMinAbs_mul_valMinAbs_smul_le {W : Type*} [SeminormedAddCommGroup W]
+    [NormedSpace ℝ W] {K : (Fin d → ZMod n) → W} {C δ : ℝ} (hδ : 0 < δ)
+    (hK : IsExpDecay C δ fun x ↦ ‖K x‖) (κ l : Fin d) :
+    ‖∑ x, (((x κ).valMinAbs : ℝ) * (x l).valMinAbs) • K x‖ ≤ C * expMoment d 2 δ := by
+  refine (norm_sum_le _ _).trans
     ((Finset.sum_le_sum fun x _ ↦ ?_).trans (sum_abs_mul_norm_pow_le_expMoment hδ hK 2))
   have h (i : Fin d) : |((x i).valMinAbs : ℝ)| ≤ ‖fun i ↦ (x i).valMinAbs‖ := by
     rw [← Int.norm_eq_abs]
     exact norm_le_pi_norm (fun i ↦ (x i).valMinAbs) i
-  rw [abs_mul, abs_mul, sq]
+  rw [norm_smul, Real.norm_eq_abs, abs_norm, abs_mul, mul_comm, sq]
   gcongr
   exacts [h κ, h l]
+
+/-- **The second moments of a decaying kernel are bounded uniformly in the torus**: if
+`|K(x)| ≤ C e^{-δ|x̃|_∞}`, then `|Σ_x K(x) x̃_κ x̃_λ| ≤ C Σ_{v ∈ ℤ^d} |v|_∞² e^{-δ|v|_∞}`, the real
+case of `norm_sum_valMinAbs_mul_valMinAbs_smul_le`. -/
+theorem abs_sum_mul_valMinAbs_mul_valMinAbs_le {K : (Fin d → ZMod n) → ℝ} {C δ : ℝ} (hδ : 0 < δ)
+    (hK : IsExpDecay C δ K) (κ l : Fin d) :
+    |∑ x, K x * ((x κ).valMinAbs * (x l).valMinAbs)| ≤ C * expMoment d 2 δ := by
+  simpa [mul_comm (K _)] using
+    norm_sum_valMinAbs_mul_valMinAbs_smul_le hδ (fun x ↦ (abs_norm (K x)).trans_le (hK x)) κ l
 
 /-- `|p|² ≤ dπ²` at the momenta of the torus, `|p_i| ≤ π` (`sum_sq_le_of_abs_le_pi`). -/
 theorem sum_momentum_sq_le (q : Fin d → ZMod n) : ∑ i, momentum q i ^ 2 ≤ d * Real.pi ^ 2 :=

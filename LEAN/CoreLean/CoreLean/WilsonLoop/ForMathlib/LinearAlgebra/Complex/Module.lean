@@ -2,8 +2,6 @@ module
 
 public import Mathlib.LinearAlgebra.Complex.Module
 
-@[expose] public section
-
 /-!
 # The real and imaginary parts: of `a + i b`, of a function, and of a complex span
 
@@ -20,6 +18,8 @@ consists of the elements whose real and imaginary parts lie in `J`.
 * `Submodule.mem_span_complex_iff_of_le_selfAdjoint`: the complex span of a real subspace `J` of
   self-adjoint elements is `J + iJ`: `z` lies in it if and only if `ℜ z, ℑ z ∈ J`.
 -/
+
+@[expose] public section
 
 open scoped ComplexStarModule
 

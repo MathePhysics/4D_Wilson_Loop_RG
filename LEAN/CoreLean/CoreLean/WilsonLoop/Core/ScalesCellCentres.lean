@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.MinimalSequence
 public import CoreLean.WilsonLoop.Core.MultiscaleBridge
 public import CoreLean.WilsonLoop.Core.VariationalCovariance
 
-@[expose] public section
-
 /-!
 # The centres of the cells of the scales, on upstream's tower
 
@@ -41,6 +39,8 @@ records that the lattices of the tower below the top hold the boxes of the relat
 
 * Core `def:lattices`, `def:average`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

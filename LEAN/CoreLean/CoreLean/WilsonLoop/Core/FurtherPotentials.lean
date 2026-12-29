@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.MeanActivityTerm
 
-@[expose] public section
-
 /-!
 # Data at pulled-back parameters and with further potentials — `prop:mean-integral`(iv)
 
@@ -55,6 +53,8 @@ applies the lemma of Schwarz in `s`.  This file provides the data and their sett
 * Core, `prop:mean-integral`(iv) and its proof, `def:fluctuation-data`, `def:data-mean`,
   `lem:data-mean`(i).
 -/
+
+@[expose] public section
 
 open Metric Set
 

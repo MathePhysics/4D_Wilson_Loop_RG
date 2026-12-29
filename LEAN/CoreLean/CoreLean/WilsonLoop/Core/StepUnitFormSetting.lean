@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 public import CoreLean.WilsonLoop.Core.PairConeAverages
 public import CoreLean.WilsonLoop.Core.StepUnitFormBridge
 
-@[expose] public section
-
 /-!
 # Upstream's setting of a step is the coordinate setting of our form
 
@@ -104,6 +102,8 @@ functions on `𝖻(𝒪)`, the background of a step being a case.
   `lem:layer-bonds`(i), `thm:minimiser`(i), `def:step-setting`, `def:coordinate-setting`,
   `prop:unit-linearising`(iv), `def:unit-form`, `eq:unit-form`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

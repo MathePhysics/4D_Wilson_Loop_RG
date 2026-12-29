@@ -367,15 +367,19 @@ the regularity of the data, `prop:history-regular`(i), at the orders `n ≥ 1`),
 
 For almost every `V_n` and almost every `u`, the fields of the term with `V_n` and `V_n^u` both lie in the history set where `χ_n(Ω_n)` does not
 vanish: `χ_n(Ω_n)` is invariant, the product of the Haar measures is invariant under the action of `u`, and almost every field at which `χ_n(Ω_n)` does
-not vanish lies in the history set (`IsDensityTerm.ae_history`). There the exponents agree (`IsDensityTerm.exponent_eq_of_gauge`). -/
+not vanish lies in the history set (`IsDensityTerm.ae_history`). There the exponents agree
+(`IsDensityTerm.exponent_eq_of_gauge`). The weight of the term (`CoreTerm.weight`) is `1`: the
+densities of the measures `τ_X` are those of the component form, which the transformations do not
+change (`totalWeight_congr`). -/
 theorem IsDensityTerm.isStepGaugeInvariant (ht : t.IsDensityTerm c D S)
     (hE : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → (D.E j hj).IsRegular G (S.regularPairs c j hj) c.E₀ c.κ)
     (hEc : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → (D.Ec j hj).IsRegularAlong G (S.derivedOver j hj) (c.Ec j) c.κ)
     {f : t.ComponentForm} (hf : f.StateLocal) {𝔱 : TransportRule G C.toScales} (hax : t.HasAxialBackground c 𝔱)
-    (hWL : t.label.toDomainSeq.ContainsLayerBlocks t.label.supportPlus) {B₃ : ℝ}
+    (hw1 : t.weight = 1) (hWL : t.label.toDomainSeq.ContainsLayerBlocks
+        t.label.supportPlus) {B₃ : ℝ}
     (H : MinimalOrbit c.hr t.label.toDomainSeq t.label.supportPlus c.hG c.a₀v c.a₁v B₃) (hreg : 1 ≤ n → t.DataRegular c c.a₁v)
     (hbd : ∀ x ∈ t.history, t.testFunction c x ≠ 0 → t.formation.IsBoundaryDefined c.boundaryParams (t.backgroundField x)) (hk : n < C.k) :
-    f.IsStepGaugeInvariant c D hk := by
+    f.IsStepGaugeInvariant c hk := by
   have hRM : 2 * C.L ≤ 27 * C.L ^ c.eMc := by
     have h1 : C.L * 1 * 1 ≤ C.L * c.minimiser.R₂ * c.minimiser.M₁ :=
       Nat.mul_le_mul (Nat.mul_le_mul_left _ c.minimiser.R₂_pos) c.minimiser.M₁_pos
@@ -383,6 +387,7 @@ theorem IsDensityTerm.isStepGaugeInvariant (ht : t.IsDensityTerm c D S)
     omega
   -- almost every point of almost every fibre at which `χ_n(Ω_n)` does not vanish lies in the history set
   refine (f.ae_ae_fibrePoint ht.ae_history).mono fun φ hφ P ↦ ?_
+  replace hφ := hφ.mono fun Vj h h1 h2 ↦ h h1 (by rw [hw1]; exact one_ne_zero) h2
   have hms : MeasurableSet {Vj | f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) ≠ 0 → t.testFunction c (f.fibrePoint φ Vj) ≠ 0 → f.fibrePoint φ Vj ∈ t.history} := by
     have h1 := f.measurable_fibrePoint_right φ (t.measurable_testFunction c (measurableSet_singleton 0).compl)
     have h2 : MeasurableSet {Vj | f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) ≠ 0} :=
@@ -406,7 +411,8 @@ theorem IsDensityTerm.isStepGaugeInvariant (ht : t.IsDensityTerm c D S)
     (GField.glue_smul (Scales.ofFun_extendOne_mem_trivialOff _ u) (t.label.containsBondsAt_haarBonds hk P) Vj (f.rest φ)).symm
   have htest : t.testFunction c (f.fibrePoint φ (GaugeTransform.ofFun e • Vj)) = t.testFunction c (f.fibrePoint φ Vj) := by
     rw [CoreTerm.testFunction, CoreTerm.testFunction, toBlock_fibrePoint, toBlock_fibrePoint, ← hgl, HistoryTests.labelTest_gauge]
-  change f.fibreExpExponent c D φ ((GField.glue t.haarBonds Vj (f.rest φ)).gauge e) = _
+  change f.fibreReducedIntegrand c φ ((GField.glue t.haarBonds Vj (f.rest φ)).gauge e) = _
+  rw [ht.fibreReducedIntegrand_eq f]
   rw [hgl, fibreExpExponent_glue, fibreExpExponent_glue]
   -- the densities of the components are unchanged
   have hwt : f.totalWeight φ (GField.glue t.haarBonds (GaugeTransform.ofFun e • Vj) (f.rest φ)) =
@@ -439,6 +445,7 @@ theorem IsDensityTerm.isStepGaugeInvariant (ht : t.IsDensityTerm c D S)
     rw [Blocks.dinf_self] at h1
     exact Nat.not_lt_zero _ h1
   rw [expExponent_of_mem hx h0, expExponent_of_mem hx' h0']
+  simp only [hw1, Pi.one_apply, NNReal.coe_one, Complex.ofReal_one, one_mul]
   refine congrArg Complex.exp (ht.exponent_eq_of_gauge hE hEc hx h0 hx' h0' (hf.fluct_fibrePoint φ _ _) (hf.pending_fibrePoint φ _ _) _ hfar hU
     fun i μ y hy ↦ ?_)
   rw [ht.boundaryField_eq, ht.boundaryField_eq, hU]

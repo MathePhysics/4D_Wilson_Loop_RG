@@ -2,8 +2,6 @@ module
 
 public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
 
-@[expose] public section
-
 /-!
 # Multilinear maps of tensor products are determined by their values on pure tensors
 
@@ -19,6 +17,8 @@ candidate, for `Mathlib/LinearAlgebra/PiTensorProduct/Basic.lean`.
 * `PiTensorProduct.multilinearMap_ext`: two multilinear maps of tensor products that agree on the
   tuples of pure tensors are equal.
 -/
+
+@[expose] public section
 
 open Finset
 

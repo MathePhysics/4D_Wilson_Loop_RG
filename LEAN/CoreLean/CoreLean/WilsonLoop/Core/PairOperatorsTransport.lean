@@ -4,8 +4,6 @@ public import CoreLean.UnitLatticeIVLandau
 public import CoreLean.WilsonLoop.Core.CompressedInverseConj
 public import CoreLean.WilsonLoop.Core.PairConcreteBridge
 
-@[expose] public section
-
 /-!
 # The operators of a pair along linear equivalences: `def:landau-operators` transported
 
@@ -61,6 +59,8 @@ isometry of the sequence (`Core/SignedPermPairTransport.lean`).
 * Core, `def:landau-operators`, `def:operators`, `thm:propagators`(iii), `def:grid-maps`(iii), the
   proof of `thm:unit-lattice`(iv).
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

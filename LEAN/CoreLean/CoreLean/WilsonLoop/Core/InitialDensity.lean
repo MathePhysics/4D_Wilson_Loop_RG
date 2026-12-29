@@ -1,8 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.Density
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.DensityWithCouplings
 
 /-!
 # The density `ϱ₀` of the order `0` — the first density of the Core
@@ -23,8 +21,13 @@ that it is a density of the order `0` (`Core/Density.lean`, `def:density`).
 
 * `CoreLean.WilsonLoop.Density.isDensityTerm_initialTerm`,
   `CoreLean.WilsonLoop.Density.isDensity_initial`: `ϱ₀` is a density of the order `0`, for every
-  choice of numbers and spaces (Core, the proof of `thm:inductive`).
+  choice of numbers and spaces (Core, the proof of `thm:inductive`);
+  `CoreLean.WilsonLoop.Density.isDensity_initial_withCouplings`: so it is with all shared data with
+  the coupling `g₀`.
+* `CoreLean.WilsonLoop.Density.initialWeight_smul`: the weight of `ϱ₀` is gauge invariant.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 
@@ -42,10 +45,35 @@ namespace Density
 def initialWeight (g₀ : ℝ) (V : GField G (C.cellNum 0)) : ℂ :=
   Complex.exp (-weightedAction (fun _ ↦ (g₀ ^ 2)⁻¹) (V.cast C.cellNum_zero).toConfig)
 
+/-- The weight of `ϱ₀` is a continuous function of the gauge field. -/
+theorem continuous_initialWeight (g₀ : ℝ) : Continuous (initialWeight (C := C) (G := G) g₀) :=
+  Complex.continuous_exp.comp ((continuous_weightedAction _).neg.comp
+    (GField.continuous_toConfig.comp (GField.continuous_cast _)))
+
 /-- The weight of `ϱ₀` is a measurable function of the gauge field. -/
 theorem measurable_initialWeight (g₀ : ℝ) : Measurable (initialWeight (C := C) (G := G) g₀) :=
-  (Complex.continuous_exp.comp ((continuous_weightedAction _).neg.comp
-    (GField.continuous_toConfig.comp (GField.continuous_cast _)))).measurable
+  (continuous_initialWeight g₀).measurable
+
+/-- **The weight of `ϱ₀` is at most `1`**: the action of a gauge field with values in `G` has a
+nonnegative real part (`re_plaquetteAction_nonneg`, `lem:action`(i)). -/
+theorem norm_initialWeight_le_one [NeZero N] (g₀ : ℝ) (V : GField G (C.cellNum 0)) :
+    ‖initialWeight g₀ V‖ ≤ 1 := by
+  rw [initialWeight, Complex.norm_exp, Real.exp_le_one_iff, Complex.neg_re, neg_nonpos]
+  exact re_plaquetteAction_nonneg (fun _ ↦ inv_nonneg.2 (sq_nonneg _))
+    (GField.isGaugeField_toConfig _)
+
+/-- The weight of `ϱ₀` is integrable for the product of the Haar measures: it is bounded. -/
+theorem integrable_initialWeight [CompactSpace G.carrier] [NeZero N] (g₀ : ℝ) :
+    Integrable (initialWeight (C := C) (G := G) g₀) (haarField G (C.cellNum 0)) :=
+  .of_bound (measurable_initialWeight g₀).aestronglyMeasurable 1
+    (.of_forall (norm_initialWeight_le_one g₀))
+
+/-- **The weight of `ϱ₀` is gauge invariant** (Core `lem:action`(ii)). -/
+@[simp]
+theorem initialWeight_smul (g₀ : ℝ) (u : GaugeTransform G.carrier (C.cellNum 0))
+    (V : GField G (C.cellNum 0)) : initialWeight g₀ (u • V) = initialWeight g₀ V := by
+  simp only [initialWeight, GField.toConfig_cast, GField.toConfig_smul_eq_gauge,
+    Config.cast_gauge, weightedAction_gauge]
 
 end Density
 
@@ -57,10 +85,10 @@ namespace Density
 
 omit [NeZero N] in
 /-- **The term of the density `ϱ₀`** (Core, the proof of `thm:inductive`): the label of the order
-`0`, the gauge field `V₀` of `T^{(0)}` as its field with the product of the Haar measures, the
-identity map, the integrand `e^{−g₀⁻² A(V₀)}`, the background `V₀`, and no terms besides the
-action. -/
-@[simps -fullyApplied measure toBlock integrand label action state formation history]
+`0`, the gauge field `V₀` of `T^{(0)}` as its field with the product of the Haar measures (the
+weight `CoreTerm.weight` of the measure is `1`), the identity map, the integrand
+`e^{−g₀⁻² A(V₀)}`, the background `V₀`, and no terms besides the action. -/
+@[simps -fullyApplied measure toBlock integrand label action state formation history weight]
 def initialTerm (g₀ : ℝ) : CoreTerm C G 0 where
   Field := GField G (C.cellNum 0)
   measure := haarField G (C.cellNum 0)
@@ -81,6 +109,8 @@ def initialTerm (g₀ : ℝ) : CoreTerm C G 0 where
   formation := .zero
   history := Set.univ
   measurableSet_history := MeasurableSet.univ
+  weight _ := 1
+  measurable_weight := measurable_const
 
 omit [NeZero N] in
 /-- The data of the term of `ϱ₀` at `V₀` are the data `Data.ofZero V₀` of the order `0`. -/
@@ -127,6 +157,32 @@ def initial (g : ℕ → ℝ) : Density C G 0 where
   couplings := DensityCouplings.ofCoupling g
 
 omit [NeZero N] in
+/-- The term of `ϱ₀` is `initialTerm g₀`. -/
+@[simp]
+theorem term_initial (g : ℕ → ℝ) (i : (initial (C := C) (G := G) g).Index) :
+    (initial g).term i = initialTerm (g 0) :=
+  rfl
+
+omit [NeZero N] in
+/-- `ϱ₀` has exactly one term. -/
+instance (g : ℕ → ℝ) : Unique (initial (C := C) (G := G) g).Index :=
+  inferInstanceAs (Unique PUnit)
+
+omit [NeZero N] in
+open scoped ComplexOrder in
+/-- **`ϱ₀` is positive** (Core, `thm:inductive`(i), at the order `0`): its weight
+`e^{−g₀⁻² A(V₀)}` is a positive real number, the action being real on a gauge field with values in
+`G` (`im_weightedAction_eq_zero`). -/
+theorem isPositive_initial (g : ℕ → ℝ) :
+    (initial (C := C) (G := G) g).toDensityExpansion.IsPositive := fun _ V ↦ by
+  change 0 ≤ Complex.exp (-weightedAction (fun _ ↦ (g 0 ^ 2)⁻¹) (V.cast C.cellNum_zero).toConfig)
+  set A := weightedAction (fun _ ↦ (g 0 ^ 2)⁻¹) (V.cast C.cellNum_zero).toConfig
+  have hA : A = (A.re : ℂ) := Complex.ext rfl (by
+    rw [Complex.ofReal_im, im_weightedAction_eq_zero _ (GField.isGaugeField_toConfig _)])
+  rw [hA, ← Complex.ofReal_neg, ← Complex.ofReal_exp]
+  exact Complex.zero_le_real.2 (Real.exp_pos _).le
+
+omit [NeZero N] in
 /-- The background of the term of `ϱ₀` is its field `V₀`. -/
 theorem backgroundConfig_initialTerm (g₀ : ℝ) :
     (initialTerm g₀).backgroundConfig =
@@ -147,17 +203,18 @@ theorem isDensityTerm_initialTerm (g : ℕ → ℝ) (c : DensityConstants C G)
       CoreTerm.exponent, TermAction.eval_of_ord_zero, TermAction.relicPart_of_ord_zero,
       backgroundConfig_initialTerm]
     simp [initialWeight, coreIntegrand]
+  bddAbove_weight := ⟨1, by rintro _ ⟨V, rfl⟩; simp⟩
   cutoff _ _ h1 h0 := absurd (h1.trans h0) (by norm_num)
   background_isMinimal h := absurd h (by norm_num)
   background_eq_data _ _ := rfl
   data_eq_toBlock V b _ := by
     rw [initialTerm_data, initialTerm_toBlock]
     exact congrFun (congrFun (Data.ofZero_zero V) b.1) b.2
-  hasHistory_of_mem _ _ := trivial
+  hasHistories _ _ := trivial
   boundaryField_eq _ := rfl
   componentForm := ⟨DensityTerm.ComponentForm.ofOrdZero _ (MeasurableEquiv.refl _)
     (MeasurePreserving.id _) fun _ ↦ rfl⟩
-  ae_history := Filter.Eventually.of_forall fun _ _ ↦ Set.mem_univ _
+  ae_history := Filter.Eventually.of_forall fun _ _ _ ↦ Set.mem_univ _
   collection := TermAction.isCollection_of_ord_zero _ _
   rTerm j := j.elim0
   boundary j := j.elim0
@@ -180,17 +237,27 @@ theorem isDensityTerm_initialTerm (g : ℕ → ℝ) (c : DensityConstants C G)
   fluct_mem _ _ _ _ _ := G.zero_mem_lie
   boundaryField_mem _ _ _ _ _ := G.zero_mem_lie
 
-/-- **`ϱ₀` is a density of the order `0`** (Core, the proof of `thm:inductive`: "it has one term,
-with the empty label, the background `V₀`, the Haar measure as its operation, and no terms in the
-exponent besides the action"), for every choice of numbers and spaces. -/
-theorem isDensity_initial (g : ℕ → ℝ) (c : DensityConstants C G) (S : DensitySpaces N C) :
-    (initial (C := C) (G := G) g).IsDensity c S where
+/-- **`ϱ₀` is a density of the order `0` for all shared data with its coupling `g₀`** (Core, the
+proof of `thm:inductive`: "it has one term, with the empty label, the background `V₀`, the Haar
+measure as its operation, and no terms in the exponent besides the action"), for every choice of
+numbers and spaces: the families and coefficients are read at the scales `1 ≤ j ≤ 0` only, of
+which there are none. -/
+theorem isDensity_initial_withCouplings (g : ℕ → ℝ) (c : DensityConstants C G)
+    (S : DensitySpaces N C) {D : DensityCouplings N C} (hD : D.coupling 0 = g 0) :
+    ((initial (C := C) (G := G) g).withCouplings D).IsDensity c S where
   regular _ _ h1 h0 := absurd (h1.trans h0) (by norm_num)
   regular_sum _ _ h1 h0 := absurd (h1.trans h0) (by norm_num)
   regularC _ _ h1 h0 := absurd (h1.trans h0) (by norm_num)
   regularC_sum _ _ h1 h0 := absurd (h1.trans h0) (by norm_num)
   real := DensityCouplings.isRealOnReal_zero _ _
-  term _ := isDensityTerm_initialTerm g c S
+  term _ := (isDensityTerm_initialTerm g c S).of_exponent_eq
+    (CoreTerm.exponent_congr_of_ord_zero _ hD.symm)
+
+/-- **`ϱ₀` is a density of the order `0`**, with its own shared data, for every choice of numbers
+and spaces. -/
+theorem isDensity_initial (g : ℕ → ℝ) (c : DensityConstants C G) (S : DensitySpaces N C) :
+    (initial (C := C) (G := G) g).IsDensity c S :=
+  isDensity_initial_withCouplings g c S (D := _) rfl
 
 end Density
 

@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Probability.Kernel.Defs
 
-@[expose] public section
-
 /-!
 # The kernel of a family of measures
 
@@ -25,6 +23,8 @@ measures `ν_X` of the Balaban Core) as a kernel, with the hypotheses entering o
 
 Mathlib candidate.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 

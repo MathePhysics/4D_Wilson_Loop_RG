@@ -1,10 +1,10 @@
 module
 
+public import CoreLean.DT2
+public import CoreLean.DT3
 public import CoreLean.LR3
 public import CoreLean.SS4a
-public import CoreLean.DT2
-
-@[expose] public section
+public import CoreLean.ShortestExists
 
 /-!
 # The numbers of forms with the trivial gauge field
@@ -17,6 +17,8 @@ of the matrices, as `Ad_{g(x)}` in `lem:linear-gauge`(i).
   `FieldBounds` at the trivial gauge field.
 * `Mult`: the bounds of a multiplier; `Flat1.mult`, `Flat0.mult`, `Flat2.mult`.
 -/
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

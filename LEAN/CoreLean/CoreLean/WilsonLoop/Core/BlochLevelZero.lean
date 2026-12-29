@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.OneLoopCosets
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAnalytic
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochInvariants
 
-@[expose] public section
-
 /-!
 # The functional of the level `0` on the Bloch cosets is analytic near `U = 1`
 
@@ -47,6 +45,8 @@ positivity at `U = 1` comes from the harmonic `1`-forms being translation invari
 * Supplement `S-sec:symbols` ("Cosets"), `S-def:level-functionals`, `S-eq:linear-setting`,
   `S-eq:two-brackets`, `S-prop:bare-polarisation`.
 -/
+
+@[expose] public section
 
 open Filter Function LinearMap Representation Submodule
 open scoped Topology RealInnerProductSpace Matrix.Norms.L2Operator

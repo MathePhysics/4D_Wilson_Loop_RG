@@ -5,8 +5,6 @@ public import Mathlib.Analysis.CStarAlgebra.Exponential
 public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 
-@[expose] public section
-
 /-!
 # The distance from `1` of the exponential of a skew-adjoint element
 
@@ -34,6 +32,8 @@ a C⋆-algebra.  For a self-adjoint `a` with `‖a‖ ≤ π` the distance is ex
 
 A Mathlib candidate, for `Mathlib/Analysis/CStarAlgebra/Unitary/Connected.lean`.
 -/
+
+@[expose] public section
 
 open Complex
 

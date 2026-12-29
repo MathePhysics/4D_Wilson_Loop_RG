@@ -3,8 +3,6 @@ module
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Logic.Equiv.Fin.Basic
 
-@[expose] public section
-
 /-!
 # Products over `range (m * n)` as double products
 
@@ -17,6 +15,8 @@ theory use it to cut a straight path of `m n` bonds into `m` paths of `n` bonds.
 * `Finset.prod_range_mul_eq_prod_prod`, `Finset.sum_range_mul_eq_sum_sum`:
   `∏_{t < m n} f t = ∏_{t₁ < m} ∏_{t₂ < n} f (n t₁ + t₂)`.
 -/
+
+@[expose] public section
 
 namespace Finset
 

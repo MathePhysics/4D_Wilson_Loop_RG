@@ -3,8 +3,6 @@ module
 public import CoreLean.ClusterDobrushin
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 
-@[expose] public section
-
 /-!
 # The groups of insertions of a dressed loop: intervals, domains, dependence sets, families
 
@@ -85,6 +83,8 @@ run of consecutive positions of its list (`CoreLean.WilsonLoop.CyclicArc`).
 * [WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`), Section
   `sec:dressed-loops`(a), (d), the paragraph before `def:dressed-loop`, and `def:dressed-loop`.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Lattice
 
-@[expose] public section
-
 /-!
 # The measure `dU` is a probability measure
 
@@ -17,6 +15,8 @@ that this Haar measure is the normalised one, so that `dU` is a probability meas
 * `CoreLean.WilsonLoop.isProbabilityMeasure_haar`
 * `CoreLean.WilsonLoop.isProbabilityMeasure_haarField`
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

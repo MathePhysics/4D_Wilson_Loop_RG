@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.LinearSizeCard
 public import CoreLean.WilsonLoop.Core.CubeLayers
 public import CoreLean.WilsonLoop.Core.WeightedAction
 
-@[expose] public section
-
 /-!
 # The potentials of the action with a weight
 
@@ -22,6 +20,8 @@ their block in the old sequence and by the cube `Q` of `π_i` which contains the
 * `WeightSetting`, `WeightSetting.norm_constituent_le`, `WeightSetting.norm_weightedPot_le`,
   `WeightSetting.sum_weightedPot`, `weightedPot_congr_data`: the proposition.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 open Finset
@@ -60,24 +60,29 @@ theorem rangedField_block {X₀ Z₀ : Finset (scaleGrid S n).Idx} (h : FieldDat
     (hnum : FieldNums O (Quad.move U' v) g A Bb) {p : (scaleGrid S n).Idx → ℂ} (hp : ∀ c, ‖p c‖ < Real.exp κp)
     (x : Site (SequenceAverages.N0 S)) :
     (∀ μ, vectorBlockSpacing (TT) x * ‖rangedField O (Quad.move U' v) g A X₀ Z₀ p μ x‖ ≤
-      1 / 5 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb * layerOmega S mw F ^ (n - oldScale S n mw hmw' hC x - 1)) ∧
+      1 / 5 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb *
+        layerOmega S F ^ (n - oldScale S n mw hmw' hC x - 1)) ∧
     ∀ μ ν, vectorBlockSpacing (TT) x ^ 2 *
         ‖Dfw (PairConcrete.aC (TT)) (Quad.move U' v).U μ (rangedField (S := S) O (Quad.move U' v) g A X₀ Z₀ p ν) x‖ ≤
-      1 / 5 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb * layerOmega S mw F ^ (n - oldScale S n mw hmw' hC x - 1) := by
+      1 / 5 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb *
+        layerOmega S F ^ (n - oldScale S n mw hmw' hC x - 1) := by
   have hadm := h.adm
   rw [← YSigma_gcells X₀ Z₀] at hadm
   have e : ((TT).toDomSeq).sc (blkPt (S := TT) x).1 = oldScale S n mw hmw' hC x := sc_bcB (S := TT) x
   have h1 : yNorm (S := TT) (Quad.move U' v).U F.β (rangedField (S := S) O (Quad.move U' v) g A X₀ Z₀ p) (blkPt x) ≤
       1 / 5 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb *
-        layerOmega S mw F ^ (n - ((TT).toDomSeq).sc (blkPt (S := TT) x).1 - 1) :=
-    (step_field_i hG (O.pf _) hnum.C₁₉_nonneg (le_trans (by norm_num) hnum.L9)
-      (div_pos hnum.δ_pos (by norm_num)) hnum.r1 (gT Z₀) h.gcells_subset U' (fun c => p (Function.invFun (gctr S n) c.1)) v
-      h.lie h.skew hadm (fun c => hp _) _ (fun c => rowsProj_mem hG _ _) (h.small Z₀ subset_rfl)
-      (rowsQ_support S n mw hmw' hC hj hnum.RM hnum.RMT hG O.σ.cset O.σ.bset (fun c hc => (O.σ_c c).1 hc)
-        (fun b hb => (O.σ_b b).1 hb) rM g _ A)
-      hnum.Bb_nonneg (hnum.data X₀ Z₀ h.adm)).2.2.2 (blkPt x)
+        layerOmega S F ^ (n - ((TT).toDomSeq).sc (blkPt (S := TT) x).1 - 1) :=
+    layerOmega_eq_walkSeq S n mw hmw' hC F ▸
+    yNorm_paramField_sub_le hG (O.pf _) hnum.C₁₉_nonneg (le_trans (by norm_num) hnum.L9)
+      (div_pos hnum.δ_pos (by norm_num)) hnum.r1 (gT Z₀) h.gcells_subset U'
+      (fun c => p (Function.invFun (gctr S n) c.1)) v h.lie h.skew hadm (fun c => hp _) _
+      (fun c => rowsProj_mem hG _ _) (h.small Z₀ subset_rfl)
+      (rowsQ_support S n mw hmw' hC hj hnum.RM hnum.RMT hG O.σ.cset O.σ.bset
+        (fun c hc => (O.σ_c c).1 hc) (fun b hb => (O.σ_b b).1 hb) rM g _ A)
+      hnum.Bb_nonneg (hnum.data X₀ Z₀ h.adm) (blkPt x)
   rw [e] at h1
-  generalize 1 / 5 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb * layerOmega S mw F ^ (n - oldScale S n mw hmw' hC x - 1) = K at h1 ⊢
+  generalize 1 / 5 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb *
+    layerOmega S F ^ (n - oldScale S n mw hmw' hC x - 1) = K at h1 ⊢
   generalize rangedField (S := S) O (Quad.move U' v) g A X₀ Z₀ p = H at h1 ⊢
   obtain ⟨h2, h3⟩ := site_le_yNorm (S := TT) (Quad.move U' v).U F.β H x
   have hv := (vectorBlockSpacing_pos (TT) x).le
@@ -253,7 +258,7 @@ structure WeightSetting (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁�
     (Y : Finset (scaleGrid S n).Idx) : Prop where
   data : ∀ i ∈ cubeTerms hj.le, i.hat ⊆ Y → FieldData O U' v g A i.hat (Y \ i.hat)
   nums : FieldNums O (Quad.move U' v) g A Bb
-  Lω : (S.L : ℝ) ^ 4 * layerOmega S mw F ≤ 1 / 2
+  Lω : (S.L : ℝ) ^ 4 * layerOmega S F ≤ 1 / 2
   Ad_le : ∀ i ∈ cubeTerms hj.le, i.hat ⊆ Y → ∀ x ∈ weightSites S n mw hmw' hC i, w x ≠ 0 → ∀ μ, ∀ Z : Mat,
     ‖Ad ((Quad.move U' v).U μ x) Z‖ ≤ 2 * ‖Z‖
   plaq_le : ∀ i ∈ cubeTerms hj.le, i.hat ⊆ Y → ∀ x ∈ weightSites S n mw hmw' hC i, w x ≠ 0 → ∀ μ ν, μ ≠ ν →
@@ -282,7 +287,7 @@ theorem η₀_nonneg : 0 ≤ FieldNums.η₀ hmw' hC F κp C₁₉ Bb := by
   have h3 := h.nums.Bb_nonneg
   unfold FieldNums.η₀; positivity
 
-theorem omega_mem : 0 ≤ layerOmega S mw F ∧ layerOmega S mw F ≤ 1 := by
+theorem omega_mem : 0 ≤ layerOmega S F ∧ layerOmega S F ≤ 1 := by
   refine ⟨(Real.exp_pos _).le, Real.exp_le_one_iff.2 (neg_nonpos.2 ?_)⟩
   have := h.nums.δ_pos
   positivity
@@ -292,12 +297,13 @@ theorem omega_mem : 0 ≤ layerOmega S mw F ∧ layerOmega S mw F ≤ 1 := by
 theorem field_le {i : FinerIdx hj.le} (hi : i ∈ cubeTerms hj.le) (hY : i.hat ⊆ Y) {p : (scaleGrid S n).Idx → ℂ}
     (hp : ∀ Δ, ‖p Δ‖ < Real.exp κp) {x : Site (SequenceAverages.N0 S)} (hx : x ∈ weightSites S n mw hmw' hC i) :
     (∀ μ, sp S.L S.k i.1 * ‖rangedField O (Quad.move U' v) g A i.hat (Y \ i.hat) p μ x‖ ≤
-      1 / 5 * (S.L : ℝ) ^ 2 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb * layerOmega S mw F ^ (n - i.1 - 2)) ∧
+      1 / 5 * (S.L : ℝ) ^ 2 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb * layerOmega S F ^ (n - i.1 - 2)) ∧
     (∀ μ ν, sp S.L S.k i.1 * ‖rangedField O (Quad.move U' v) g A i.hat (Y \ i.hat) p ν (x + unit _ μ)‖ ≤
-      1 / 5 * (S.L : ℝ) ^ 2 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb * layerOmega S mw F ^ (n - i.1 - 2)) ∧
+      1 / 5 * (S.L : ℝ) ^ 2 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb * layerOmega S F ^ (n - i.1 - 2)) ∧
     ∀ μ ν, sp S.L S.k i.1 ^ 2 * ‖Dfw (PairConcrete.aC (TT)) (Quad.move U' v).U μ
         (rangedField (S := S) O (Quad.move U' v) g A i.hat (Y \ i.hat) p ν) x‖ ≤
-      1 / 5 * (S.L : ℝ) ^ 2 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb * layerOmega S mw F ^ (n - i.1 - 2) := by
+      1 / 5 * (S.L : ℝ) ^ 2 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb *
+        layerOmega S F ^ (n - i.1 - 2) := by
   obtain ⟨hω0, hω1⟩ := h.omega_mem
   have hη := h.η₀_nonneg
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
@@ -309,9 +315,11 @@ theorem field_le {i : FinerIdx hj.le} (hi : i ∈ cubeTerms hj.le) (hY : i.hat �
   -- the comparison of the units
   have key : ∀ (y : Site (SequenceAverages.N0 S)) (z : Mat), (i.1 : ℕ) ≤ oldScale S n mw hmw' hC y + 1 →
       oldScale S n mw hmw' hC y ≤ i.1 + 1 → vectorBlockSpacing (TT) y * ‖z‖ ≤
-        1 / 5 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb * layerOmega S mw F ^ (n - oldScale S n mw hmw' hC y - 1) →
+        1 / 5 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb *
+          layerOmega S F ^ (n - oldScale S n mw hmw' hC y - 1) →
       sp S.L S.k i.1 * ‖z‖ ≤
-        1 / 5 * (S.L : ℝ) ^ 2 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb * layerOmega S mw F ^ (n - i.1 - 2) := by
+        1 / 5 * (S.L : ℝ) ^ 2 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb *
+          layerOmega S F ^ (n - i.1 - 2) := by
     intro y z h1 h2 h3
     rw [hvb y] at h3
     have hsp := Lattices.sp_pos (k := S.k) S.Lpos (oldScale S n mw hmw' hC y)
@@ -324,19 +332,21 @@ theorem field_le {i : FinerIdx hj.le} (hi : i ∈ cubeTerms hj.le) (hY : i.hat �
     calc sp S.L S.k i.1 * ‖z‖ ≤ (S.L : ℝ) ^ 2 * sp S.L S.k (oldScale S n mw hmw' hC y) * ‖z‖ :=
           mul_le_mul_of_nonneg_right h4 (norm_nonneg _)
       _ = (S.L : ℝ) ^ 2 * (sp S.L S.k (oldScale S n mw hmw' hC y) * ‖z‖) := mul_assoc _ _ _
-      _ ≤ (S.L : ℝ) ^ 2 * (1 / 5 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb * layerOmega S mw F ^ (n - (i.1 : ℕ) - 2)) :=
+      _ ≤ (S.L : ℝ) ^ 2 * (1 / 5 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb *
+          layerOmega S F ^ (n - (i.1 : ℕ) - 2)) :=
           mul_le_mul_of_nonneg_left (h3.trans (mul_le_mul_of_nonneg_left h7 (by positivity))) (by positivity)
       _ = _ := by ring
-  have hω2 : layerOmega S mw F ^ (n - (i.1 : ℕ) - 1) ≤ layerOmega S mw F ^ (n - (i.1 : ℕ) - 2) :=
+  have hω2 : layerOmega S F ^ (n - (i.1 : ℕ) - 1) ≤ layerOmega S F ^ (n - (i.1 : ℕ) - 2) :=
     pow_le_pow_of_le_one hω0 hω1 (by omega)
   refine ⟨fun μ => key x _ (by omega) (by omega) ((hb x).1 μ), fun μ ν => ?_, fun μ ν => ?_⟩
   · have hRM : (TT).L ≤ (TT).R * (TT).L ^ (TT).mM := h.nums.RMT
     have hd : ∀ y : Site (SequenceAverages.N0 S), 1 ≤ (TT).L ^ ((TT).toDomSeq).sc y := fun y => Nat.one_le_pow _ _ S.Lpos
     have hd1 := dinf_add_unit x μ
     have h1 : oldScale S n mw hmw' hC x ≤ oldScale S n mw hmw' hC (x + unit _ μ) + 1 :=
-      sc_le_succ_of_dinf_le (S := TT) hRM (hd1.trans (hd x))
+      ((TT).toDomSeq).sc_le_succ_of_dinf_le_pow (L_le_toDomSeq_RM hRM) (hd1.trans (hd x))
     have h2 : oldScale S n mw hmw' hC (x + unit _ μ) ≤ oldScale S n mw hmw' hC x + 1 :=
-      sc_le_succ_of_dinf_le (S := TT) hRM ((Blocks.dinf_comm _ _).trans_le (hd1.trans (hd _)))
+      ((TT).toDomSeq).sc_le_succ_of_dinf_le_pow (L_le_toDomSeq_RM hRM)
+        ((Blocks.dinf_comm _ _).trans_le (hd1.trans (hd _)))
     exact key _ _ (by omega) (by omega) ((hb _).1 ν)
   · have h1 := (hb x).2 μ ν
     rw [hvb x, hscx] at h1
@@ -352,7 +362,7 @@ theorem norm_constituent_le {i : FinerIdx hj.le} (hi : i ∈ cubeTerms hj.le) (h
         (rangedField O (Quad.move U' v) g A i.hat (Y \ i.hat) p)‖ ≤
       180 * ((S.L : ℝ) ^ S.mM) ^ 4 * βw * weightRho S cζ (FieldNums.η₀ hmw' hC F κp C₁₉ Bb) *
         (Real.sqrt N * α + 10 * weightRho S cζ (FieldNums.η₀ hmw' hC F κp C₁₉ Bb)) *
-          (((n - i.1 : ℕ) + 1) * layerOmega S mw F ^ (n - i.1 - 2)) := by
+          (((n - i.1 : ℕ) + 1) * layerOmega S F ^ (n - i.1 - 2)) := by
   obtain ⟨hω0, hω1⟩ := h.omega_mem
   have hη := h.η₀_nonneg
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
@@ -361,7 +371,7 @@ theorem norm_constituent_le {i : FinerIdx hj.le} (hi : i ∈ cubeTerms hj.le) (h
   have hβw := h.βw_nonneg
   have hα := h.α_nonneg
   set H := rangedField O (Quad.move U' v) g A i.hat (Y \ i.hat) p with hH
-  set ε := layerOmega S mw F ^ (n - (i.1 : ℕ) - 2) with hε
+  set ε := layerOmega S F ^ (n - (i.1 : ℕ) - 2) with hε
   have hε0 : 0 ≤ ε := pow_nonneg hω0 _
   have hε1 : ε ≤ 1 := pow_le_one₀ hω0 hω1
   set η₀ := FieldNums.η₀ hmw' hC F κp C₁₉ Bb with hη₀
@@ -457,7 +467,7 @@ theorem norm_weightedPot_le (hY : Cubes.IsConn Y) {κ' : ℝ} (hκ' : 0 ≤ κ')
   have hρ0 : 0 ≤ ρ := by rw [hρ, weightRho]; positivity
   set c₀ := 180 * ((S.L : ℝ) ^ S.mM) ^ 4 * βw * ρ * (Real.sqrt N * α + 10 * ρ) with hc₀
   have hc₀0 : 0 ≤ c₀ := by positivity
-  set f : ℕ → ℝ := fun m => ((m : ℝ) + 1) * layerOmega S mw F ^ (m - 2) with hf
+  set f : ℕ → ℝ := fun m => ((m : ℝ) + 1) * layerOmega S F ^ (m - 2) with hf
   have hf0 : ∀ m, 0 ≤ f m := fun m => mul_nonneg (by positivity) (pow_nonneg hω0 _)
   set Bd : FinerIdx hj.le → ℝ := fun i => c₀ * f (n - i.1) with hBd
   have hBd0 : ∀ i, 0 ≤ Bd i := fun i => mul_nonneg hc₀0 (hf0 _)

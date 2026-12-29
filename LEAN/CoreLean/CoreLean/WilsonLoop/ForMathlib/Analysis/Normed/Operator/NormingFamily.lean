@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Analysis.Normed.Module.DoubleDual
 
-@[expose] public section
-
 /-!
 # Norming families of continuous linear maps
 
@@ -40,6 +38,8 @@ file has no completeness, no complex structure, and no function `q`.
 
 A Mathlib candidate, for `Mathlib/Analysis/Normed/Operator/`.
 -/
+
+@[expose] public section
 
 open Metric
 

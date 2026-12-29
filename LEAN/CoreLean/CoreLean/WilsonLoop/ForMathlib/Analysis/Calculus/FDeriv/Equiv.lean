@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Equiv
 public import Mathlib.Analysis.Calculus.FDeriv.Congr
 
-@[expose] public section
-
 /-!
 # The derivatives of a function conjugated by continuous linear equivalences
 
@@ -25,6 +23,8 @@ The derivative of a covariant map is covariant: if `f ∘ e = e' ∘ f` near a p
 `e`, then `Df(x) ∘ e = e' ∘ Df(x)` (`fderiv_apply_of_comp_eventuallyEq`), as for the derivatives at
 `0` of the maps of the fields which commute with the constant gauge transformations.
 -/
+
+@[expose] public section
 
 open scoped Topology
 

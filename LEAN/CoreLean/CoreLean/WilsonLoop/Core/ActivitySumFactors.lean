@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ActivitySum
 public import CoreLean.WilsonLoop.Core.ActivityFactorisation
 
-@[expose] public section
-
 /-!
 # `lem:activity-sum` for the terms of `lem:activity-term`
 
@@ -59,6 +57,8 @@ form a bounded family of terms
 * Core, `lem:activity-sum`, `eq:activity-sum`, `eq:activity-sum-constant`, `lem:activity-term`,
   `eq:activity-term-general`, `eq:mayer-resummed`.
 -/
+
+@[expose] public section
 
 open Finset
 

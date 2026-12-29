@@ -6,8 +6,6 @@ public import CoreLean.SequenceOperators
 public import CoreLean.SupportContinuation
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
 
-@[expose] public section
-
 /-!
 # Upstream's local predicates along an equality of sizes
 
@@ -31,6 +29,8 @@ folder but that file, so that they can be offered upstream as they are.
 * `CoreLean.Site.cast_ofs`, `CoreLean.RelativeAverage.trans_cast`: the shift by offsets and the
   mean transports commute with the transport.
 -/
+
+@[expose] public section
 
 open Set
 

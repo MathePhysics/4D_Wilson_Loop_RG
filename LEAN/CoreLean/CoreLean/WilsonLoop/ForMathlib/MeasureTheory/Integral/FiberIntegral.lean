@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Prod
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
-@[expose] public section
-
 /-!
 # Integrals over the fibres of a linear surjection: `∫ δ(Tx − y) f(x) dx`
 
@@ -78,6 +76,8 @@ is a multiple of `ν`.
 
 * [WL] `eq:gaussian-normalisation`, `lem:zero-coupling-family` (proof).
 -/
+
+@[expose] public section
 
 open MeasureTheory Measure Function
 open scoped ENNReal NNReal

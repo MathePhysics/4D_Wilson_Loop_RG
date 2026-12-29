@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Proof.ChordArcBound
 public import CoreLean.WilsonLoop.Proof.EnsembleDistance
 
-@[expose] public section
-
 /-!
 # Admissible loops
 
@@ -24,6 +22,8 @@ hypothesis `CoreLean.WilsonLoop.Loop.ChordArcLE` of the theorem.
 * `CoreLean.WilsonLoop.Ensemble.admissible_of_perimeter_le`: an ensemble whose loops have at
   most `B` bonds is admissible for `Λ_* = max(2, B/2)`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.Core.UnitFormCovariance
 public import CoreLean.WilsonLoop.Core.UnitLatticeDecay
 public import CoreLean.WilsonLoop.Core.UnitLatticeKernel
 
-@[expose] public section
-
 /-!
 # The covariance of the unit lattice of a step: `thm:unit-lattice`(i), (ii), (iv)
 
@@ -132,6 +130,8 @@ step (`StepPoint`, `Core/StepPoint.lean`), and proves from (i) that the covarian
 * Core, `def:step-setting`, `def:minimal-sequence`, `def:block-size`, `def:unit-form`,
   `def:unit-walks`(iii), `thm:unit-lattice`, `thm:minimiser`, `lem:group-mean`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 

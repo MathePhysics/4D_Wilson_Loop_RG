@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
-@[expose] public section
-
 /-!
 # Exponential bounds on the norms of products in a normed ring
 
@@ -16,6 +14,8 @@ matrices of size `0`).
 
 * `List.norm_prod_map_le_exp_sum`: `‖(l.map f).prod‖ ≤ exp (l.map g).sum`.
 -/
+
+@[expose] public section
 
 namespace List
 

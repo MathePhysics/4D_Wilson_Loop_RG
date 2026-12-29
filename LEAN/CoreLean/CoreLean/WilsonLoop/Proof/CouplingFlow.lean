@@ -6,8 +6,6 @@ public import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Topology.Algebra.Order.Field
 public import CoreLean.WilsonLoop.Proof.Tube
 
-@[expose] public section
-
 /-!
 # The proof of the coupling flow
 
@@ -30,6 +28,7 @@ This file proves that these three give the flow, by the intermediate value theor
 
 * `CoreLean.WilsonLoop.Tube.histories`: the set `H_k` of the histories ([WL] `def:tube`).
 * `CoreLean.WilsonLoop.flow`: the sequence `y₀ = x₀`, `y_{k+1} = y_k - β_k(y₀, …, y_k)`.
+* `CoreLean.WilsonLoop.IsCausalCoeff`: the coefficient `β_k` reads `y₀, …, y_k` only.
 * `CoreLean.WilsonLoop.Tube.flowSolutions`: the set of the initial values `x₀` whose flow is a
   history of the tube and ends at `t = ḡ⁻²`.
 * `CoreLean.WilsonLoop.Tube.bareInvSq`: the smallest of them, the inverse square
@@ -40,6 +39,8 @@ This file proves that these three give the flow, by the intermediate value theor
 * `CoreLean.WilsonLoop.Tube.isClosed_histories`: `H_k` is closed.
 * `CoreLean.WilsonLoop.flowState_congr`: the flow of a family of coefficients depends only on
   the values of the coefficients along the flow.
+* `CoreLean.WilsonLoop.IsCausalCoeff.eq_flow`: a sequence with the steps of a causal flow is the
+  flow of its first entry.
 * `CoreLean.WilsonLoop.Tube.bareInvSq_mem`: the set of solutions contains its infimum.  The flow
   `y` which starts there is a history `(y₀, …, y_K)` of the tube with `y_K = t = ḡ⁻²` and
   `y_{k+1} = y_k - β_k(y₀, …, y_k)` for `k < K`.  The bounds [WL] `eq:coupling-window` on the
@@ -63,6 +64,8 @@ This file proves that these three give the flow, by the intermediate value theor
   solution the extended flow is a history, on which the extension is not active.  So
   `bareInvSq` is the number `g₀(K, ḡ)⁻²` of [WL], the smallest solution for the projected flow.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -167,6 +170,40 @@ theorem continuous_flow (hβ : ∀ k, Continuous (β k)) (k : ℕ) :
   (continuous_apply k).comp (continuous_flowState hβ k)
 
 end Flow
+
+/-! ### Causal coefficients -/
+
+/-- **A family of coefficients of a flow reads the history up to its step**: `β k x` depends on
+the entries `x₀, …, x_k` only.  The coefficients `β_{k+1}(h) + β^c_{k+1}(h)` of [WL] are functions
+of the history `h = (x₀, …, x_k)` (`def:construction`, `prop:coefficients`). -/
+def IsCausalCoeff (β : ℕ → (ℕ → ℝ) → ℝ) : Prop :=
+  ∀ (k : ℕ) (x x' : ℕ → ℝ), (∀ j ≤ k, x j = x' j) → β k x = β k x'
+
+namespace IsCausalCoeff
+
+variable {β β' : ℕ → (ℕ → ℝ) → ℝ}
+
+theorem add (h : IsCausalCoeff β) (h' : IsCausalCoeff β') :
+    IsCausalCoeff fun k x ↦ β k x + β' k x :=
+  fun k x x' hx ↦ by
+    change β k x + β' k x = β k x' + β' k x'
+    rw [h k x x' hx, h' k x x' hx]
+
+/-- **A sequence with the steps of a causal flow is its flow**: if `x_{k+1} = x_k - β_k(x)` for
+`k < K`, then `x_k` is the flow of `β` from `x₀` for `k ≤ K`. -/
+theorem eq_flow (h : IsCausalCoeff β) {x : ℕ → ℝ} {K : ℕ}
+    (hx : ∀ k < K, x (k + 1) = x k - β k x) : ∀ k ≤ K, x k = flow β (x 0) k := by
+  intro k hk
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    rcases k with _ | k
+    · rfl
+    · rw [hx k (by omega), ih k (by omega) (by omega), flow_succ]
+      congr 1
+      exact h k _ _ fun j hj ↦
+        (ih j (by omega) (by omega)).trans (flowState_apply_of_le β (x 0) hj).symm
+
+end IsCausalCoeff
 
 namespace Tube
 

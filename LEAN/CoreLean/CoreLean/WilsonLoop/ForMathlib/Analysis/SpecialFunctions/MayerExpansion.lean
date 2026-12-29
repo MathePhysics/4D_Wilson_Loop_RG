@@ -4,8 +4,6 @@ public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.MeasureTheory.Integral.Pi
 
-@[expose] public section
-
 /-!
 # The Mayer expansion of the exponential of a sum
 
@@ -36,6 +34,8 @@ also holds at `z = 0`.
 * Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `def:fluctuation-activities`(i),
   `eq:mayer-term`, and the proof of `lem:fluctuation-identity`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 

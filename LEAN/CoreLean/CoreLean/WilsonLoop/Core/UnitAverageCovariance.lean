@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 
-@[expose] public section
-
 /-!
 # Covariance and locality of the average on the unit lattice: `eq:unit-average-gauge`
 
@@ -43,7 +41,7 @@ of `B^1(c)`, `u(c_-) = 1`), these two facts move `F`, `Q̃` and `q_c` at `V` to 
 
 * The covariance asks only `u(c_-) ∈ G`, as `Config.blockAverage_gauge` does: the values of `u`
   elsewhere are any invertible matrices.  The Core uses it with `u(c_-) = 1`.
-* The logarithm commutes with every conjugation (upstream's `LogM_conj`, the logarithm series), so
+* The logarithm commutes with every conjugation (upstream's `LogM_Ad`, the logarithm series), so
   that no bound on the matrix under the logarithm is needed for the covariance.
 * The covariance of `Q̃` is that of the derivative at `0`, through the continuous linear
   equivalences `Ad_u` of the forms and `Ad_{u(c_-)}` of the matrices; it needs no
@@ -54,6 +52,8 @@ of `B^1(c)`, `u(c_-) = 1`), these two facts move `F`, `Q̃` and `q_c` at `V` to 
 * Core, `lem:average`(ii), (iii), `def:unit-average`, `lem:unit-average-bond` (its proof,
   `eq:unit-average-gauge`).
 -/
+
+@[expose] public section
 
 open Matrix
 
@@ -199,7 +199,7 @@ theorem unitProj_congr_config (hL : Odd L) (hm : 2 ≤ m) {V V' : Config N (L * 
 /-- **Covariance of `F`** (Core, the proof of `lem:unit-average-bond`, `eq:unit-average-gauge`,
 from `lem:average`(iii)): for a gauge transformation `u` whose value at `c_-` lies in `G`,
 `F(V^u; Ad_u B)(c) = Ad_{u(c_-)} F(V; B)(c)`.  The matrix under the logarithm is conjugated by
-`u(c_-)`, and the logarithm series commutes with conjugations (`LogM_conj`). -/
+`u(c_-)`, and the logarithm series commutes with conjugations (`CoreLean.LogM_Ad`). -/
 theorem unitAvgLog_gauge {G : GaugeGroup N} (V : Config N (L * m)) (u : Site (L * m) → GLN)
     (B : Form1 N (L * m)) (μ : Fin 4) (y : Site m) (hu : u (scaleSite L y) ∈ G.carrier) :
     unitAvgLog r L (V.gauge u) (AdF u B) μ y = Ad (u (scaleSite L y)) (unitAvgLog r L V B μ y) := by

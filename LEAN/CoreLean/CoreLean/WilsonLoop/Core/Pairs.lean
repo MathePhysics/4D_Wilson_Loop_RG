@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.RegularFields
 public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 
-@[expose] public section
-
 /-!
 # Pairs on the bonds of a set of sites
 
@@ -60,6 +58,8 @@ bounded, and the holomorphic families of pairs, are in `Core/PairFamilies.lean` 
   of the pair; it is not part of the pair (the remark after `def:pair-space`), and the conditions
   of the spaces of pairs which use it are conditions on the existence of such a representation.
 -/
+
+@[expose] public section
 
 open Finset Matrix Complex
 

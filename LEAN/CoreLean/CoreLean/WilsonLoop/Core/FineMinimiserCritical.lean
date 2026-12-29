@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.CurvaturePairing
 public import CoreLean.WilsonLoop.Core.FineMinimiser
 
-@[expose] public section
-
 /-!
 # The critical points of `⟨∂A, ∂A⟩` under the constraint `Q_k A = B`
 
@@ -40,6 +38,8 @@ being `E = ℂ`.
   parameter").
 * Core `prop:momentum-space`(iv), `prop:relative-average-order`(v).
 -/
+
+@[expose] public section
 
 open Finset LinearMap
 open scoped InnerProductSpace

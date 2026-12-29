@@ -3,8 +3,6 @@ module
 public import Mathlib.Topology.Algebra.Constructions
 public import Mathlib.Topology.MetricSpace.Polish
 
-@[expose] public section
-
 /-!
 # Compact metrizable spaces are Polish; the units of a metrizable monoid are metrizable
 
@@ -26,6 +24,8 @@ These are Mathlib candidates: the first for `Mathlib/Topology/MetricSpace/Polish
 for `Mathlib/Topology/Algebra/Constructions.lean`.  `PolishSpace.of_compactSpace` is not an
 instance, since `PolishSpace` itself provides metrizability.
 -/
+
+@[expose] public section
 
 open TopologicalSpace
 

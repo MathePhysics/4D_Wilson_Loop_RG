@@ -1,13 +1,13 @@
 module
 
 public import CoreLean.LAA2Final
-public import CoreLean.LAStepGridGeo
-public import CoreLean.LAStepLift
 public import CoreLean.LAIIF13
 public import CoreLean.LAIIFC13
+public import CoreLean.LAStepGridGeo
+public import CoreLean.LAStepGridPV
+public import CoreLean.LAStepLift
 public import CoreLean.WilsonLoop.Core.RangedField
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.RangedFieldBounds
 
 /-!
 # The field of the potentials under a grid map
@@ -21,6 +21,8 @@ function of the carried forms.
 * `centreField_eq_fieldQ`: the field with a centre as the field of a lift.
 * `StepGrid.rangedField_carried`: the transport.
 -/
+
+@[expose] public section
 
 open Set
 open scoped Classical Matrix.Norms.L2Operator

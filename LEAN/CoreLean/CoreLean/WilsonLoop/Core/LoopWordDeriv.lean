@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Multilinea
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.FiniteDimensional
 
-@[expose] public section
-
 /-!
 # Holomorphy of the words of the loops and of their integrals in parameters
 
@@ -31,11 +29,11 @@ This file proves both at the generality of the words of `Core/LoopWord.lean`: fo
 
 * the word `w_{T z x}(Y z x)` is differentiable, resp. analytic, in `z` where `T · x` and `Y · x`
   are (over any nontrivially normed field);
-* for a complex parameter in a finite-dimensional space, `T · x` and `Y · x` holomorphic on an
-  open set `U` for almost every `x`, measurable in `x`, and bounded locally uniformly in `z` by
-  functions of `x` whose products are integrable, the integral `z ↦ ∫ w_{T z x}(Y z x) dμ(x)` is
-  holomorphic and analytic on `U`; over a finite measure constant bounds suffice, and the
-  derivative is the integral of the derivatives.
+* for a parameter in a complex normed space, `T · x` and `Y · x` holomorphic on an open set `U` for
+  almost every `x`, measurable in `x`, and bounded locally uniformly in `z` by functions of `x`
+  whose products are integrable, the integral `z ↦ ∫ w_{T z x}(Y z x) dμ(x)` is holomorphic on `U`,
+  and analytic if the space has finite dimension; over a finite measure constant bounds suffice, and
+  the derivative is the integral of the derivatives.
 
 No bound on the derivatives is asked: the Cauchy estimate of order one bounds them by the bound
 of the word (`hasFDerivAt_integral_of_dominated_of_differentiableOn`).
@@ -60,6 +58,8 @@ The transports at the complexified configurations `e^{iB¹}⋯e^{iBᵐ}V` of [WL
 `CoreLean.WilsonLoop.UnitaryRep.transportC` (`Lattice/ComplexTransport.lean`), and these
 statements are read at them in `Core/LoopWordTransportC.lean`.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory Set Topology
 
@@ -149,6 +149,7 @@ theorem hasFDerivAt_integral_familyLoopsWord_apply [IsFiniteMeasure μ] (τ : �
       (h.2 z hz)) (integrable_const _)
     (hT_diff.and hY_diff |>.mono fun _ h ↦ h.1.familyLoopsWord_apply τ h.2)
 
+omit [FiniteDimensional ℂ E] in
 /-- **The integral of the words of the loops is holomorphic in the parameters, under a
 dominating function** (towards [WL] `prop:old-regions`(iii), (iv), where the measure also depends
 on the parameter): for transports `T z x` and insertions `Y z x` almost everywhere strongly
@@ -193,6 +194,7 @@ theorem analyticOnNhd_integral_familyLoopsWord_apply_of_dominated (τ : ∀ c, �
   (differentiableOn_integral_familyLoopsWord_apply_of_dominated τ hU hT_meas hY_meas h_bound
     hT_diff hY_diff).analyticOnNhd_of_finiteDimensional hU
 
+omit [FiniteDimensional ℂ E] in
 /-- **The integral of the words of the loops is holomorphic in the parameters** (towards [WL]
 `prop:old-regions`(iii), (iv), where the measure also depends on the parameter): for
 transports `T z x` and insertions `Y z x` almost everywhere strongly measurable in `x` for `z` in

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.FamilyWord
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.ReindexOver
 
-@[expose] public section
-
 /-!
 # The word of a family with arbitrary insertions: the collapsed loops and the splitting
 
@@ -91,6 +89,8 @@ word of the collapsed loops at the transports along the free bonds and at the in
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), Section `sec:dressed-loops`(a)–(c),
   `eq:projective-norm`; Section `sec:localisation-expansion`, `lem:word-expansion`.
 -/
+
+@[expose] public section
 
 open Finset PiTensorProduct
 
@@ -547,7 +547,8 @@ open CyclicArc
 open scoped Matrix.Norms.L2Operator
 
 variable {N n r : ℕ} {G : GaugeGroup N} (E : Ensemble n G) (V : GField G (r * n)) {Q : Type*}
-  {ints : Q → Finset (Σ c : Fin E.loops.length, CyclicArc (refinePath r (E.loops[c]'c.2).1.bonds).length)}
+  {ints : Q → Finset (Σ c : Fin E.loops.length,
+    CyclicArc (refinePath r (E.loops[c]'c.2).1.bonds).length)}
 
 /-- **The observable is the product of the leading words** ([WL] `eq:ensemble-observable`,
 `sec:dressed-loops`(c)): `W_𝒞(U) = Π_c ntr π_c(U(C_c))`, the loops read on the lattice of the

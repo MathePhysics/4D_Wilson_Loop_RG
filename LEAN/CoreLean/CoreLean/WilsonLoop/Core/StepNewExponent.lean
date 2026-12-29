@@ -149,13 +149,15 @@ theorem exponent_stepNewTerm_eq {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c
     (hB : ∀ X ∈ (stepLabel T Ω R Λ).boundaryDomains (Fin.last n), (B hk X (PairOn.ofCurrent (C.spacing 0) c.hG _ (fieldStep hT y).background.toConfig)
         (t.stepFluct c f T Ω R Λ y) (t.pending (t.stepTermBase c f T Ω R Λ y)) 1
         fun i ↦ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields c.boundaryParams (fieldStep hT y).background (i + 1)) =
-      newBoundaryTerm Pt ((E hk).add Eg) (Rn hk) (C.spacing 0) c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
+      newBoundaryTerm Pt (E hk + Eg) (Rn hk) (C.spacing 0) c.hG ((stepLabel T Ω R Λ).Λ (n + 1))
+          ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
           (fieldStep hT y).background.toConfig X +
         ∑ j : Fin n, if h' : (j + 1 : ℕ) + ρ.depth C (j + 1) = n + 1 then
           (t.action.R (j + 1) (t.label.succ_le_k j)).collectedBoundaryInto (stepLabel T Ω R Λ) h' hk X
             (PairOn.ofCurrent (C.spacing 0) c.hG _ (fieldStep hT y).background.toConfig) else 0)
     (hv : ∀ X ∈ domains (C.pi (n + 1) hk).num, X ∉ (stepLabel T Ω R Λ).boundaryDomains (Fin.last n) →
-      newBoundaryTerm Pt ((E hk).add Eg) (Rn hk) (C.spacing 0) c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
+      newBoundaryTerm Pt (E hk + Eg) (Rn hk) (C.spacing 0) c.hG ((stepLabel T Ω R Λ).Λ (n + 1))
+          ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
         (fieldStep hT y).background.toConfig X = 0) :
     t.exponentAt c D (t.stepTermBase c f T Ω R Λ y) (fieldStep hT y).background +
         (((D.coupling n ^ 2)⁻¹ - (D.coupling (n + 1) ^ 2)⁻¹ - β - βc : ℝ) : ℂ) * weightedAction φ (fieldStep hT y).background.toConfig +
@@ -163,7 +165,7 @@ theorem exponent_stepNewTerm_eq {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c
       (stepNewTerm hΛ w I hI (t.action.extend (stepLabel T Ω R Λ) ρ φ Rn B e) S hS).exponent c (D.extend n β βc E Ec) y +
         ((e : ℂ) - t.action.const +
           (∑ z ∈ (C.cells (n + 1) hk).pointsIn ((stepLabel T Ω R Λ).innerΛ (n + 1) hk),
-              ((E hk).add Eg).sumIn (C.spacing 0) c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) 1 z +
+              (E hk + Eg).sumIn (C.spacing 0) c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) 1 z +
             ∑ X ∈ (domains (C.pi (n + 1) hk).num).filter (fun X => (C.pi (n + 1) hk).unionSites X ⊆ (stepLabel T Ω R Λ).innerΛ (n + 1) hk),
               Rn hk X (PairOn.ofCurrent (C.spacing 0) c.hG _ 1) -
             ∑ j : Fin n, if h' : (j + 1 : ℕ) + ρ.depth C (j + 1) = n + 1 then

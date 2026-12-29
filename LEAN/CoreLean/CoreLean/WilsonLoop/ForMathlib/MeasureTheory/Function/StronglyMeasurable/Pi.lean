@@ -2,8 +2,6 @@ module
 
 public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 
-@[expose] public section
-
 /-!
 # Strong measurability of functions into finite products
 
@@ -21,6 +19,8 @@ follows.
 * `MeasureTheory.aestronglyMeasurable_pi_iff`, with `MeasureTheory.AEStronglyMeasurable.eval` and
   `MeasureTheory.AEStronglyMeasurable.of_eval`.
 -/
+
+@[expose] public section
 
 namespace MeasureTheory
 

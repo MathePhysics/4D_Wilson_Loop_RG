@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProd
 public import Mathlib.Analysis.Calculus.ContDiff.CPolynomial
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 
-@[expose] public section
-
 /-!
 # Continuity and smoothness of continuous multilinear maps in their data
 
@@ -54,6 +52,8 @@ next to `ContinuousMultilinearMap.compContinuousLinearMapLRight`.  No finite dim
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), Section `sec:dressed-loops`(c) and `eq:pre-grouping`:
   the words are integrated over the fields.
 -/
+
+@[expose] public section
 
 open Finset PiTensorProduct
 

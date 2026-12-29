@@ -177,18 +177,6 @@ theorem subset_cascadeStart_of_regionIndicator_ne_zero (h : C.regionIndicator hk
     Λ ⊆ C.cascadeStart hk Ω R :=
   regionIndicator_ne_zero_iff.1 h ▸ cascadeRegion_subset_cascadeStart
 
-/-- **`𝟏_Λ ≡ 0` for a region `Λ` which no set of failing bonds gives** (Core, the remark after
-`def:step-operation`): the sum `1 = Σ_Λ 𝟏_Λ` runs in effect over the regions of the cascade. -/
-theorem regionIndicator_eq_zero_of_not_exists
-    (h : ¬∃ F, C.cascadeRegion hk Ω R F = Λ) : C.regionIndicator hk Ω R t Λ a = 0 :=
-  not_not.1 fun h' ↦ h ⟨_, regionIndicator_ne_zero_iff.1 h'⟩
-
-/-- **`𝟏_Λ ≡ 0` for a union `Λ` outside the start `Ω^{∼-2}_{n+1} \ 𝖱'^∼` of the cascade**: no
-failing bonds give it. -/
-theorem regionIndicator_eq_zero_of_not_subset (hΛ : ¬Λ ⊆ C.cascadeStart hk Ω R) :
-    C.regionIndicator hk Ω R t Λ a = 0 :=
-  regionIndicator_eq_zero_of_not_exists fun ⟨_, hF⟩ ↦ hΛ (hF ▸ cascadeRegion_subset_cascadeStart)
-
 theorem regionIndicator_nonneg : 0 ≤ C.regionIndicator hk Ω R t Λ a := by
   unfold regionIndicator
   split_ifs <;> norm_num
@@ -495,26 +483,6 @@ theorem regionChangeIntegral_zero (t t' : ℝ≥0∞) (X R : Finset (C.s (n + 1)
     (Λ : Finset (C.r (n + 1) hk).Idx) :
     S.regionChangeIntegral t t' X R Λ (0 : (S.unitBonds → LieSpace S.P.hG) → E) = 0 := by
   simp [regionChangeIntegral, regionChangeIntegrand]
-
-/-- **The integral of a region `Λ` which no failing bonds give vanishes**: its indicator is zero
-(`CubeSystem.regionIndicator_eq_zero_of_not_exists`). -/
-theorem regionChangeIntegral_eq_zero_of_not_exists {R : Finset (C.s (n + 1) hk).Idx}
-    {Λ : Finset (C.r (n + 1) hk).Idx}
-    (h : ¬∃ F, C.cascadeRegion hk σ.region R F = Λ) (t t' : ℝ≥0∞)
-    (X : Finset (C.s (n + 1) hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E) :
-    S.regionChangeIntegral t t' X R Λ F = 0 := by
-  simp [regionChangeIntegral, regionChangeIntegrand, regionChangeWeight,
-    CubeSystem.regionIndicator_eq_zero_of_not_exists h]
-
-/-- **The integral of a union `Λ` outside the start of the cascade vanishes**: no failing bonds give
-it. So the facts of the split into inner and outer variables (`Core/StepInnerOuter.lean`), which
-hold for the unions in the start, cover every term of the sum over `Λ`. -/
-theorem regionChangeIntegral_eq_zero_of_not_subset {R : Finset (C.s (n + 1) hk).Idx}
-    {Λ : Finset (C.r (n + 1) hk).Idx} (hΛ : ¬Λ ⊆ C.cascadeStart hk σ.region R)
-    (t t' : ℝ≥0∞) (X : Finset (C.s (n + 1) hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E) :
-    S.regionChangeIntegral t t' X R Λ F = 0 :=
-  S.regionChangeIntegral_eq_zero_of_not_exists
-    (fun ⟨_, hF⟩ ↦ hΛ (hF ▸ CubeSystem.cascadeRegion_subset_cascadeStart)) t t' X F
 
 /-- **The integral of a union `Λ` which is not a region of the cascade vanishes**: its indicator is
 zero (`CubeSystem.regionIndicator_eq_zero_of_notMem_cascadeRegions`). -/

@@ -109,7 +109,7 @@ structure CreatedStage.Fits (K : CreatedStage) (X : FluctStep 𝔫 𝒢 𝒞) (�
   g_eq : 𝒞.g = g
   sharp : X.Sharp
   βd_eq : 𝒢.Q.βd = K.F.β
-  Lω : (𝒢.S.L : ℝ) ^ 4 * WilsonLoop.layerOmega 𝒢.S 𝔫.mw K.F ≤ 1 / 2
+  Lω : (𝒢.S.L : ℝ) ^ 4 * WilsonLoop.layerOmega 𝒢.S K.F ≤ 1 / 2
 
 namespace FluctStep
 

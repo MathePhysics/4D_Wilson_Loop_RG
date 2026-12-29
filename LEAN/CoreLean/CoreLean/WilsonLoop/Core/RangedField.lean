@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.CauchyPotentials
 public import CoreLean.WilsonLoop.Core.ParamFieldRead
 public import CoreLean.WilsonLoop.Core.StepGrid
 
-@[expose] public section
-
 /-!
 # The field with parameters of the cubes of the step
 
@@ -21,6 +19,8 @@ of cubes of `π_n` and the parameters of the cubes of a set `Z`, both given by t
   in `X ∪ Z` only.
 * `analyticAt_rangedField`: it is holomorphic in the parameters.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 

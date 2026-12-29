@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.LevelFunctionalClosedForm
 public import CoreLean.WilsonLoop.Core.LevelLinearSetting
 
-@[expose] public section
-
 /-!
 # The functionals of the levels of the chain on the Bloch cosets in closed form
 
@@ -38,6 +36,8 @@ operators of the levels at `U(B)` and of the inverses and determinants of invert
 * Supplement `S-sec:symbols` ("Cosets"), `S-eq:linear-setting`, `S-def:level-functionals`,
   `S-eq:two-brackets`, `S-prop:one-loop-window` (Step 1).
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology
@@ -93,8 +93,8 @@ theorem levelBlochFunctional_eq_levelBlochFeynmanFunctional {n m : ℕ}
 end ZeroCouplingSetting
 
 /-- **The functionals of the levels on the cosets at `U(B)` in closed form** (Supplement
-`S-sec:symbols`, "Cosets", with `S-eq:two-brackets`): in the regime, on every torus of the chain
-which admits the step `n + 1`, for the real fields `B` of `T^{(n+1)}` near `0`, for every finite
+`S-sec:symbols`, "Cosets", with `S-eq:two-brackets`): in the regime, on every torus of the chain,
+for the real fields `B` of `T^{(n+1)}` near `0`, for every finite
 group `H` acting on `T^{(n+1)}` by the translations `θ` and every character `ψ₀` of `H` whose kernel
 `T_p` fixes `B`, on every block `O = {𝒪, -𝒪}` with `𝒪 ≠ ℤp` and at every level `j ≤ n + 1`,
 `F_{j,𝒪}(U(B)) = -½ log det S - ½ log det(D̄_jᵀ S⁻¹ D̄_j)`, `S = Q_j (h + D Dᵀ)⁻¹ Q_jᵀ`
@@ -102,7 +102,6 @@ group `H` acting on `T^{(n+1)}` by the translations `θ` and every character `ψ
 `eventually_isLinearGaugeSetting_chainLandauConfig`). -/
 theorem eventually_levelBlochFunctional_chainLandauConfig_eq [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
           (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
           (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
@@ -111,8 +110,8 @@ theorem eventually_levelBlochFunctional_chainLandauConfig_eq [ConnectedSpace G.c
                   (P.chainLandauConfig n m B) j O =
                 P.levelBlochFeynmanFunctional n m (fun j ↦ (P.towerTranslationHom n m j).comp θ)
                   ψ₀ (P.chainLandauConfig n m B) j O := by
-  filter_upwards [eventually_isLinearGaugeSetting_chainLandauConfig] with P hset n m hm
-  filter_upwards [hset n m hm] with B hB H _ _ θ ψ₀ hθ O hO j hj
+  filter_upwards [eventually_isLinearGaugeSetting_chainLandauConfig] with P hset n m
+  filter_upwards [hset n m] with B hB H _ _ θ ψ₀ hθ O hO j hj
   exact ZeroCouplingSetting.levelBlochFunctional_eq_levelBlochFeynmanFunctional
     (hB θ ψ₀ hθ O hO j hj)
 

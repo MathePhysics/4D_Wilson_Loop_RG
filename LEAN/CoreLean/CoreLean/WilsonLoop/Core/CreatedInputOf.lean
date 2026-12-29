@@ -96,7 +96,7 @@ structure CreatedNums (F : WalkNums) (κp c₁₂ C₁₉ : ℝ) (T : Finset (Fi
   εW_le : εW ≤ 1 / 2 * εV'
   εW_ge : createdConst 𝒢.S m η cζ (∑ j ∈ T.image Sigma.fst, ϱ j) ≤ E₀ * εW
   βd_eq : 𝒢.Q.βd = F.β
-  Lω : (𝒢.S.L : ℝ) ^ 4 * WilsonLoop.layerOmega 𝒢.S 𝔫.mw F ≤ 1 / 2
+  Lω : (𝒢.S.L : ℝ) ^ 4 * WilsonLoop.layerOmega 𝒢.S F ≤ 1 / 2
   α_nonneg : 0 ≤ α
   α_le : 6 * (𝒢.S.L : ℝ) ^ 3 * α ≤ 1
   good : m.GoodPair

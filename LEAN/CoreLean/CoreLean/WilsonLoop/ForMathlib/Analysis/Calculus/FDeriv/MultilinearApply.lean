@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 
-@[expose] public section
-
 /-!
 # Differentiability of the evaluation of continuous multilinear maps
 
@@ -19,6 +17,8 @@ one, as `DifferentiableAt.continuousMultilinear_apply_const` is for constant arg
   `DifferentiableOn.continuousMultilinearMap_apply`,
   `Differentiable.continuousMultilinearMap_apply`.
 -/
+
+@[expose] public section
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {ι : Type*} [Finite ι] {E : ι → Type*}
   [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace 𝕜 (E i)] {F : Type*} [NormedAddCommGroup F]

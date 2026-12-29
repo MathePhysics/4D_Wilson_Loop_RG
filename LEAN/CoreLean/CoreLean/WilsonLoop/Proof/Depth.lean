@@ -1,9 +1,7 @@
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.Base
 public import CoreLean.WilsonLoop.Proof.TubeCubes
-
-@[expose] public section
 
 /-!
 # The depth of the `R`-operation
@@ -53,6 +51,8 @@ The exponent `ν = ν_L` of `N'_k` is a parameter of the definitions; the lemmas
 `pow_depthZero_succ_le`, the bound `pow_depth_le` uses the condition `b' ĝ² ≤ 1 / L` in the
 place of the fifth condition of [WL] `eq:gamma-conditions`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -372,10 +372,7 @@ theorem depth_le_cubeSize (hL : 3 ≤ L) {β₀ : ℝ} (hβ0 : 0 ≤ β₀) (hβ
   have h2 : (L : ℝ) ^ D.depth gbar ν n ≤
       16 * (L : ℝ) ^ 4 * ((L : ℝ) + 1) ^ 2 * Real.log (D.upper gbar n) ^ ν :=
     h1.trans (mul_le_mul_of_nonneg_right hC' (Real.rpow_nonneg hlog0.le ν))
-  have h3 := Real.logb_le_logb_of_le hL1 (pow_pos hL0 _) h2
-  rw [Real.logb_pow, Real.logb_self_eq_one hL1, mul_one,
-    Real.logb_mul hC.ne' (Real.rpow_pos_of_pos hlog0 ν).ne',
-    Real.logb_rpow_eq_mul_logb_of_pos hlog0] at h3
+  have h3 := Real.natCast_le_logb_add_mul_logb hL1 hC hlog0 h2
   have h4 : (D.depth gbar ν n : ℝ) ≤ D.cubeSize gbar n :=
     (h3.trans hdepth).trans (log_pow_le_cubeSize n)
   exact_mod_cast h4

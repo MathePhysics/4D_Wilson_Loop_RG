@@ -111,7 +111,11 @@ local notation "𝗍" => Φ.s.ϑ n / Φ.s.g n
 omit [ConnectedSpace G.carrier] [Fact ((refStep T Ω R Λ).seqDom.IsWide (refStep T Ω R Λ).seqDom.collarDomain)] in
 /-- The hypotheses of the boundary change at a good field. -/
 theorem hyp_fieldStep (y : goodFields f h.split.reference Ω R Λ t' Q) : (fieldStep h.split.reference y.1).Hyp 𝒲.B 𝒲.O :=
-  (T.componentFibre h.split.reference f (stepTermFibre y.1)).hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) ((T.componentFibre h.split.reference f (stepTermFibre y.1)).boundaryChangeParams h.split.numbers _ (h.split.outer Ω))
+  (T.componentFibre h.split.reference f (stepTermFibre y.1)).hyp_toBoundaryChangeStep
+      (.ofCascade Ω R Λ) ((T.componentFibre h.split.reference f
+      (stepTermFibre y.1)).boundaryChangeParams h.split.numbers _
+    (((T.componentFibre h.split.reference f
+        (stepTermFibre y.1)).containsBoundaryHull_iff_stepOuter_subset _).2 (h.split.outer Ω)))
     y.2.2.1.1 y.2.2.1.2.1
 
 omit [ConnectedSpace G.carrier] [Fact ((refStep T Ω R Λ).seqDom.IsWide (refStep T Ω R Λ).seqDom.collarDomain)] in
@@ -139,9 +143,15 @@ theorem regular_outerRegion (hw : RegionWeightNums 𝒲 n ba.u) (y : goodFields 
   · -- the bound of the minimiser on its support
     obtain ⟨-, -, -, h2⟩ := (fieldStep h.split.reference y.1).background_facts (usesMean (T := T) (Ω := Ω) (R := R) (Λ := Λ)) (o.hst y)
     have hB : 𝒲.B₃ * Φ.c.historyTests.newDataConstant T.ε ≤ ba.u.t₀ := (mul_le_mul_of_nonneg_left (h.le_zero h0) (zero_le_one.trans (o.hst y).one_le_B₃)).trans (hw.zero_le h0)
-    have h3 := SupportField.restrict_mem_regularFields_of_subset (hyp_fieldStep (h := h) y).Λ_subset (regularFields_mono hB h2)
+    have h3 := SupportField.restrict_mem_regularFields_of_subset
+        ((Label.outerRegion_step_eq_boundaryHull _ _).trans_subset (hyp_fieldStep (h :=
+        h) y).boundaryHull_subset) (regularFields_mono hB h2)
     rwa [show SupportField.restrict ((ℓn).outerRegion n) (fieldStep h.split.reference y.1).background = SupportField.restrict ((ℓn).outerRegion n) (fieldStep h.split.reference y.1).supportBackground from
-      funext fun b => ((fieldStep h.split.reference y.1).supportBackground_apply ((hyp_fieldStep (h := h) y).Λ_subset (mem_bondsIn.1 b.2).1) ((hyp_fieldStep (h := h) y).Λ_subset (mem_bondsIn.1 b.2).2)).symm] at h3
+      funext fun b => ((fieldStep h.split.reference y.1).supportBackground_apply
+          (((Label.outerRegion_step_eq_boundaryHull _ _).trans_subset (hyp_fieldStep (h :=
+          h) y).boundaryHull_subset) (mem_bondsIn.1 b.2).1)
+          (((Label.outerRegion_step_eq_boundaryHull _ _).trans_subset (hyp_fieldStep (h :=
+          h) y).boundaryHull_subset) (mem_bondsIn.1 b.2).2)).symm] at h3
   · have k := isRegularIn_of_isLayerCritical 𝒲 (h.isLayerCritical_supportBackground hQ y ht)
     have k1 : RetainedBaseFieldBounds (S := (ℓn).toDomainSeq.toSeqDom) Φ.c.hG (Site.cast eN '' ((ℓn).supportPlus : Set (Site C.size))) ((fieldStep h.split.reference y.1).supportBackground.toConfig.cast eN) ba.u.t₀ :=
       IsRegularIn.baseFieldBounds (S := (ℓn).toDomainSeq.toSeqDom) (τ := Φ.τr) (j := n + 1) ht₀.le ⟨k.plaq, k.current⟩ hu.τr_le ((o.geo ω₀).step.empty)

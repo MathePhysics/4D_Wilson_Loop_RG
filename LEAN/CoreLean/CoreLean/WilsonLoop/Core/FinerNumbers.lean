@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.FinerGauge
 
-@[expose] public section
-
 /-!
 # The numbers of the transformed quintuple
 
@@ -14,6 +12,8 @@ of the quintuple `P₁` of `Quint.fin` are at most `2^{14}M`, `2^{16}M`, `2^{30}
 * `Quint.Num`: the hypotheses `eq:finer-hypothesis`; `Quint.Num.near`.
 * `Quint.Num.fin_A`, `fin_ψ`, `fin_B`, `fin_K`, `fin_p`: the numbers.
 -/
+
+@[expose] public section
 
 open Set NormedSpace
 open scoped Matrix.Norms.L2Operator NNReal

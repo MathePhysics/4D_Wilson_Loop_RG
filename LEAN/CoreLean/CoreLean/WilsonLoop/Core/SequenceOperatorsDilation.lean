@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.CompressedInverseConj
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
 public import CoreLean.WilsonLoop.Core.SeqDomDilation
 
-@[expose] public section
-
 /-!
 # The operators of a sequence under a dilation — covariance of `Q`, `Q^*`, `G'`, `R`, `Δ_𝖺`, `G`
 
@@ -59,6 +57,8 @@ spacing on a fixed lattice (`Lattice/SpacingHomogeneity.lean`).
 * Core `def:operators`, `def:dirichlet-domain`(i), `eq:constraint-forms`, `def:hessian`.
 * [WL] proof of `lem:infinite-volume` (the change of units); ledger rows 430, 1020, 1260.
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

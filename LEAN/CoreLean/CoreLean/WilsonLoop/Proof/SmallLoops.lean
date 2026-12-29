@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 
-@[expose] public section
-
 /-!
 # Loops of small diameter: the lengths of the loop in `ℤ⁴`
 
@@ -55,6 +53,8 @@ loop of small diameter is injective on `[0, P(C))`, these pairs have `d_C = 0`; 
 from `CoreLean.WilsonLoop.Loop.chordArcLE_max` and
 `CoreLean.WilsonLoop.Loop.chordArcLE_iff_liftChordArcLE`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

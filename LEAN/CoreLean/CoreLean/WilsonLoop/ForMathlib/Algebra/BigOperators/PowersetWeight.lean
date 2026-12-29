@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 
-@[expose] public section
-
 /-!
 # The partition of unity of a powerset
 
@@ -57,6 +55,8 @@ The terms depend continuously on the weights: for weights in `[0, 1]` the term `
 * A Mathlib candidate, for `Mathlib/Algebra/BigOperators/Ring/Finset.lean`, next to
   `Finset.prod_add` (its name to be settled there).
 -/
+
+@[expose] public section
 
 namespace Finset
 

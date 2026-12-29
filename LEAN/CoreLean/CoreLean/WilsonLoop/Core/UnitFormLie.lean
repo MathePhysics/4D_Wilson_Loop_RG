@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.UnitFormLieLocal
 public import CoreLean.RetainedUnitPairSum
 public import CoreLean.RelativeAverageGc
 
-@[expose] public section
-
 /-!
 # The operators `h C̃^{(2)}` and `B̃(y, x)` of the unit lattice of a step preserve `𝔤`
 
@@ -45,6 +43,8 @@ Core (upstream's `IsStepSequence.mono`).
   `lem:unit-average-bond`(iv), `prop:unit-linearising`(iv), `prop:relative-average`(i),
   `prop:regular-averages`(ii), `def:group`(i), `lem:lie-algebra`.
 -/
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix.Norms.L2Operator

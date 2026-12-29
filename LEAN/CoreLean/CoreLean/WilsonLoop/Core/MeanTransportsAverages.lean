@@ -3,8 +3,6 @@ module
 public import CoreLean.RelativeAverageLocal
 public import CoreLean.WilsonLoop.Core.UnitForm
 
-@[expose] public section
-
 /-!
 # Where the operators read means, the averages are upstream's holomorphic averages
 
@@ -44,6 +42,8 @@ scale, where `PairConcrete.Data.AgreesWithHolomorphic` stops below the scale of 
 
 * Core, `def:average`, `eq:average`, `lem:average`(ii), `def:unit-form`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

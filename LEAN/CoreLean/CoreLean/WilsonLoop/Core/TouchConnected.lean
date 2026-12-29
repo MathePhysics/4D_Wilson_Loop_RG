@@ -28,6 +28,8 @@ count of the coarse cubes which it meets is in `CoreLean.WilsonLoop.Core.CoarseC
 * `CoreLean.WilsonLoop.Cubes.isTouchConn_singleton`, `CoreLean.WilsonLoop.Cubes.IsTouchConn.union`:
   a cube is touch-connected, and so is the union of two touch-connected unions with touching
   cubes.
+* `CoreLean.WilsonLoop.Cubes.IsTouchConn.induction_on`: a property which passes along touching
+  cubes holds on a touch-connected union if it holds at one of its cubes.
 * `CoreLean.WilsonLoop.Cubes.isTouchConn_of_mem_touchComponents`,
   `CoreLean.WilsonLoop.Cubes.isTouchConn_iff_touchComponents_eq`: the components of a union are
   touch-connected, and a union is touch-connected iff it is its only component.
@@ -64,34 +66,10 @@ theorem isTouchConn_iff :
     IsTouchConn X ↔ ((touchGraph m).induce (X : Set (Fin 4 → ZMod m))).Connected :=
   Iff.rfl
 
-/-- The component of a cube of a part of `U` in the graph of the touching cubes is this part. -/
-theorem touchComponent_eq_of_mem_parts [NeZero m] (hX : X ∈ ((touchGraph m).componentsIn U).parts)
-    (hc : c ∈ X) : touchComponent U c = X := by
-  have hcl : IsTouchClosed X U := isTouchClosed_iff_separated.2
-    ⟨((touchGraph m).componentsIn U).le hX, SimpleGraph.separated_sdiff_of_mem_parts hX le_rfl⟩
-  refine Subset.antisymm (fun d hd ↦ ?_) fun d hd ↦ mem_touchComponent.2 ⟨hcl.subset hd, ?_⟩
-  · obtain ⟨-, h1⟩ := mem_touchComponent.1 hd
-    clear hd
-    induction h1 with
-    | refl => exact hc
-    | tail _ h3 ih => exact hcl.mem_of_touch ih h3.2.2 h3.1
-  · have h := (SimpleGraph.connected_induce_of_mem_parts hX).preconnected
-      ⟨c, mem_coe.2 hc⟩ ⟨d, mem_coe.2 hd⟩
-    rw [SimpleGraph.reachable_iff_reflTransGen] at h
-    exact h.lift Subtype.val fun u v huv ↦
-      ⟨(touchGraph_adj.1 huv).2, hcl.subset (mem_coe.1 u.2), hcl.subset (mem_coe.1 v.2)⟩
-
 /-- The components of a union for the touching cubes are those of the graph of the touching
 cubes. -/
-theorem touchComponents_eq [NeZero m] :
-    touchComponents U = ((touchGraph m).componentsIn U).parts := by
-  ext Y
-  rw [mem_touchComponents]
-  refine ⟨fun ⟨c, hc, h⟩ ↦ ?_, fun hY ↦ ?_⟩
-  · obtain ⟨X, hX, hcX⟩ := ((touchGraph m).componentsIn U).exists_mem hc
-    rwa [← h, touchComponent_eq_of_mem_parts hX hcX]
-  · obtain ⟨c, hc⟩ := ((touchGraph m).componentsIn U).nonempty_of_mem_parts hY
-    exact ⟨c, ((touchGraph m).componentsIn U).le hY hc, touchComponent_eq_of_mem_parts hY hc⟩
+theorem touchComponents_eq : touchComponents U = ((touchGraph m).componentsIn U).parts :=
+  rfl
 
 theorem IsTouchConn.nonempty (h : IsTouchConn X) : X.Nonempty := by
   obtain ⟨c⟩ := SimpleGraph.Connected.nonempty h
@@ -108,14 +86,12 @@ theorem isTouchConn_of_le {G : SimpleGraph (Fin 4 → ZMod m)} (hG : G ≤ touch
   h.mono fun _ _ hcd ↦ hG hcd
 
 /-- The components of a union for the touching cubes are touch-connected. -/
-theorem isTouchConn_of_mem_touchComponents [NeZero m] (hX : X ∈ touchComponents U) :
-    IsTouchConn X :=
-  SimpleGraph.connected_induce_of_mem_parts (touchComponents_eq (U := U) ▸ hX)
+theorem isTouchConn_of_mem_touchComponents (hX : X ∈ touchComponents U) : IsTouchConn X :=
+  SimpleGraph.connected_induce_of_mem_parts hX
 
 /-- **A union is touch-connected iff it is its only component** for the touching cubes. -/
-theorem isTouchConn_iff_touchComponents_eq [NeZero m] :
-    IsTouchConn X ↔ touchComponents X = {X} :=
-  ⟨fun h ↦ touchComponents_eq.trans (SimpleGraph.parts_componentsIn_eq_singleton h), fun h ↦
+theorem isTouchConn_iff_touchComponents_eq : IsTouchConn X ↔ touchComponents X = {X} :=
+  ⟨SimpleGraph.parts_componentsIn_eq_singleton, fun h ↦
     isTouchConn_of_mem_touchComponents (U := X) (h ▸ mem_singleton_self X)⟩
 
 variable [NeZero m]
@@ -135,6 +111,17 @@ theorem IsTouchConn.union (hX : IsTouchConn X) (hY : IsTouchConn Y) (hc : c ∈ 
   · exact SimpleGraph.induce_union_connected hX.preconnected hY.preconnected ⟨c, hc, hd⟩
   · exact SimpleGraph.connected_induce_union hX.preconnected hY.preconnected hc hd
       (touchGraph_adj.2 ⟨hne, hcd⟩)
+
+/-- **Induction along the chains of touching cubes**: a property of the cubes of a
+touch-connected union which holds at one of its cubes and passes from a cube to every cube of the
+union which touches it holds at every cube of the union. -/
+theorem IsTouchConn.induction_on {p : (Fin 4 → ZMod m) → Prop} (hX : IsTouchConn X) (ha : a ∈ X)
+    (hb : b ∈ X) (h₀ : p a) (h : ∀ c ∈ X, ∀ d ∈ X, Touch c d → p c → p d) : p b := by
+  suffices ∀ y : (X : Set (Fin 4 → ZMod m)), p y from this ⟨b, hb⟩
+  intro y
+  induction (SimpleGraph.reachable_iff_reflTransGen _ _).1 (hX.preconnected ⟨a, ha⟩ y) with
+  | refl => exact h₀
+  | tail _ hcd ih => exact h _ (Subtype.prop _) _ (Subtype.prop _) (touchGraph_adj.1 hcd).2 ih
 
 /-- On a touch-connected union the distance from a cube grows by at most one along the chains. -/
 theorem dinf_le_add_one_of_touchGraph_adj (h : (touchGraph m).Adj c d) :

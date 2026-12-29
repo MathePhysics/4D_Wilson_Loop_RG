@@ -59,10 +59,11 @@ theorem outer_bounds {B : BoundaryChangeConstants} (hB : K.IsBoundaryChangeConst
     (h0 : (T.fibreStep (.ofCascade Ω R Λ) w Vout).outerTests Λ (H.ϑ n) t' (ℓ.regionInnerCubes Ω \ R) R (H.stepRadius O n) Aout ≠ 0) (u : (Label.StepChoice.ofCascade Ω R Λ).outerBonds Λ) :
     T.g * ‖val (Aout u)‖ < 1 / 64 ∧ T.g * ‖val (Aout u)‖ ≤ H.stepRadius O n + (H.ϑ n).toReal ∧
       ∀ b, C.unitBond n hk b = u.1 → b ∈ C.bondsAtBoundary hk Ω Λ → ENNReal.ofReal (T.g * ‖val (Aout u)‖) < t' := by
-  have hS := T.hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) (T.boundaryChangeParams hN _ hΛn) hw hP
+  have hS := T.hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) (T.boundaryChangeParams hN _
+      ((T.containsBoundaryHull_iff_stepOuter_subset _).2 hΛn)) hw hP
   set S := T.fibreStep (.ofCascade Ω R Λ) w Vout with hSdef
   have hst := T.minimiserSetting
-  have hHolds : B.Holds O H K.eM₁ K.R₂ := hB C H hst.L_eq hst.eMc_le_mT hst.cubeTest_eq
+  have hHolds : B.Holds O H K.eM₁ K.R₂ := hB C H hst
   -- the domain of the change of variables
   have hsub := (Label.StepChoice.ofCascade Ω R Λ).outerBonds_subset_stepUnitBonds Λ
   let v : ℓ.stepUnitBonds (.ofCascade Ω R Λ) := ⟨u.1, hsub u.2⟩
@@ -119,12 +120,14 @@ variable [NeZero N] {n : ℕ} {t : CoreTerm C G n} {c : DensityConstants C G} {D
 
 /-- Where the function under the operation of the new term does not vanish the outer tests do not vanish. -/
 theorem outerTests_ne_zero {y : t.stepTermField c f T Ω R Λ} (hw : stepTermW y ∈ (T.componentFibre hT f (stepTermFibre y)).regularSet Ω (stepTermVout y))
-    (h : t.stepTermIntegrand c D f T hT Ω R t' Λ y ≠ 0) :
+    (h : t.stepTermIntegrand c f T hT Ω R t' Λ y ≠ 0) :
     ((T.componentFibre hT f (stepTermFibre y)).fibreStep (.ofCascade Ω R Λ) (stepTermW y) (stepTermVout y)).outerTests Λ (c.historyTests.ϑ n) t' (t.label.regionInnerCubes Ω \ R) R
       (c.historyTests.stepRadius O n) (stepTermAout y) ≠ 0 := by
   have hAo := by_contra fun hA => h (StepIdentitySetting.stepTermIntegrand_of_notMem_outerPreDomain (T := T.componentFibre hT f (stepTermFibre y)) (Ω := Ω) (R := R) (t' := t')
     (w := stepTermW y) hA)
-  have h1 : (T.componentFibre hT f (stepTermFibre y)).stepTermIntegrand Ω R t' Λ (f.fibreExpExponent c D (stepTermFibre y)) (stepTermW y) (stepTermVout y) (stepTermAout y) ≠ 0 := h
+  have h1 : (T.componentFibre hT f (stepTermFibre y)).stepTermIntegrand Ω R t' Λ
+      (f.fibreReducedIntegrand c (stepTermFibre y)) (stepTermW y) (stepTermVout y)
+      (stepTermAout y) ≠ 0 := h
   rw [StepIdentitySetting.stepTermIntegrand_of_mem hw hAo] at h1
   exact right_ne_zero_of_mul (ne_of_eq_of_ne (((T.componentFibre hT f (stepTermFibre y)).fibreStep (.ofCascade Ω R Λ) (stepTermW y) (stepTermVout y)).regionOuterFactor_eq
     (Λ := Λ) (c.historyTests.ϑ n) t' (t.label.regionInnerCubes Ω \ R) R (c.historyTests.stepRadius O n) (stepTermAout y)).symm (right_ne_zero_of_mul (smul_ne_zero_iff.1 h1).1))

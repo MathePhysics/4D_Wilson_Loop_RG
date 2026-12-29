@@ -1,11 +1,10 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LabelBoundaryRegion
 public import CoreLean.WilsonLoop.Core.MeanTransportTests
 public import CoreLean.WilsonLoop.Core.Minimiser
 public import CoreLean.WilsonLoop.Core.StepBonds
 public import CoreLean.WilsonLoop.Core.StepTests
-
-@[expose] public section
 
 /-!
 # The old test functions on the new region — `lem:old-tests`
@@ -46,8 +45,11 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
 * `CoreLean.WilsonLoop.CubeTestParams.plaquetteTest`: `f_□(V_j)` of `eq:plaquette-test` at every
   scale, with the Core's convention at `j = 0`.
 * `CoreLean.WilsonLoop.OldTestsConstants`: the numbers `c₈`, `C₁₂` and the rate `δ₂`;
-  `OldTestsConstants.tailBound`: `C₁₂ e^{-¼ δ₂ M₂ R_j}`; `OldTestsConstants.withδ₂`: the numbers
-  with a smaller rate.
+  `OldTestsConstants.tailBound`: `C₁₂ e^{-¼ δ₂ M₂ R_j}`; `OldTestsConstants.withδ₂`: the
+  numbers with another rate; the order of the numbers (`O' ≤ O`: smaller `c₈` and `δ₂`, larger
+  `C₁₂`), at which the hypotheses of the lemma are stronger and its conclusion weaker;
+  `OldTestsConstants.atSmall`: the filter of the numbers with a small `c₈` and a large `C₁₂`, at
+  any rate.
 * `CoreLean.WilsonLoop.HistoryTests.OldTestsNumbers`: the hypotheses of the lemma on the numbers
   (with `OldTestsParams`, the hypotheses "for the parameters" which `thm:step-identity` asks).
 * `CoreLean.WilsonLoop.HistoryTests.newDataConstant`: `ε' = 2 L² (1 + κ_s) ε̂`;
@@ -55,27 +57,31 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
   `ε̂` and the rule `m`; `HistoryTests.OldTestsRegular`: with them, the hypothesis of the lemma on
   the regularity of the data of the label; `HistoryTests.OldTestsNewRegular`: with them, the
   regularity of the data of the new sequence, which the proof of (iii) uses.
+* `CoreLean.WilsonLoop.HistoryTests.LocalisedBackgroundHyp`: the hypotheses of
+  `lem:localised-background` at a step, at the numbers of the lemma.
 * `CoreLean.WilsonLoop.HistoryTests.stepMinimiser`, `HistoryTests.stepEvaluationField`:
   `U_{n+1}` and `V^{(n)} = M^n(U_{n+1})` for the data of the new sequence (`Data.afterStep`).
-* `CoreLean.WilsonLoop.OldTestsConstants.Holds`: the conclusion of the lemma at the numbers, for
-  the tests of one cube system.
-* `CoreLean.WilsonLoop.MinimiserConstants.IsOldTestsConstants`: the numbers are those of the lemma
-  for the numbers of `thm:minimiser` and the block size `M_c`: the conclusion holds for the tests
-  of every cube system with these numbers.
+
+The conclusion of the lemma is in two files: its five parts in `Core/OldTestsParts.lean`, and their
+conjunction `OldTestsConstants.Holds`, the numbers of the lemma
+(`MinimiserConstants.IsOldTestsConstants`) and the consequences in `Core/OldTestsHolds.lean`.
 
 ## Main statements
 
-* `OldTestsConstants.Holds.plaquetteTest_le`, `Holds.transport_lt`: (i);
-  `Holds.softChi_plaquetteTest_eq_one`: the factors of `χ_n` equal one on the cubes of
-  `Ω^∼_{n+1}`.
-* `OldTestsConstants.Holds.isRegularData`, `Holds.hasSmallPlaquettes`, `Holds.bondDeviation_le`:
-  (ii); `Holds.oldTestsNewRegular`: its first assertion as the hypothesis of (iii).
-* `OldTestsConstants.Holds.bondDeviation_cubeReferenceField_le`: (iii), first claim, under the
-  regularity of the new data;
-  `Holds.bondDeviation_reference_le_of_mem_innerCubes`: its case of the cubes in
-  `Ω^{∼-1}_{n+1}`; `Holds.deviation_le_two_mul`: (iii), second claim, proved from the first.
-* `OldTestsConstants.Holds.of_δ₂_le`, `MinimiserConstants.IsOldTestsConstants.of_δ₂_le`: the
-  lemma holds with every smaller rate `δ₂`.
+* `CoreLean.WilsonLoop.HistoryTests.OldTestsNumbers.mono` and the `mono` lemmas of the other
+  hypotheses: the hypotheses of the lemma are weaker at larger numbers.
+* `CoreLean.WilsonLoop.OldTestsConstants.tailBound_le_of_le`: the factor `C₁₂ e^{-¼ δ₂ M₂ R_j}` is
+  larger at smaller numbers.
+* `CoreLean.WilsonLoop.OldTestsConstants.eventually_mul_c₈_le`, `eventually_le_C₁₂`: "`c₈` is
+  taken so small and `C₁₂` so large that the inequalities which are used hold": each such
+  inequality holds at all small numbers, whatever the rate (`∀ᶠ O in atSmall, …`).
+* `CoreLean.WilsonLoop.OldTestsConstants.atSmallLE`: the small numbers with a rate at most a given
+  `δ`, at which the parts of the lemma which read the rate hold; `eventually_atSmallLE_iff`: a
+  statement at them is a statement at all small numbers with a rate at most `δ`;
+  `atBot_le_atSmallLE`, `exists_δ₂_eq_of_atSmallLE`: statements at them hold at all small numbers
+  of the order and at numbers with the rate `δ`.
+* `CoreLean.WilsonLoop.OldTestsConstants.tendsto_c₈_atSmall`, `tendsto_C₁₂_atSmall`,
+  `tendsto_atSmall_iff`: the filter of small numbers through `c₈` and `C₁₂`.
 
 ## Implementation notes
 
@@ -83,14 +89,14 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
   `thm:minimiser` (`MinimiserConstants`) are chosen for `G`, `r_G` and `L`, and so is the block
   size `M_c = L^{eMc}` of the minimal sequences of the cubes, which the Core defines as the least
   power of `L` with the conditions of `eq:layer-condition` (rates and numbers which are not
-  formalised): the existence theorem (`OldTestsExist`) gives the numbers for every `eMc`
+  formalised): `IsMinimalOrbit.exists_isOldTestsConstants` gives the numbers for every `eMc`
   beyond a bound.
   The numbers are then uniform in the scales (the cube system `C`, its `k`, the size of the torus
-  and the parameters `M`, `M₂`, `R_j`) and in the numbers `κ_s`, `ε_j`, `ϑ_j` and the rule `𝔱` of
-  the tests.  The rate `δ₂` of `thm:background-field` (`prop:linearising`), which enters the
-  hypotheses and (iii), is not formalised; it is a third number of `OldTestsConstants`, so that
-  the statements which use the lemma can name it; the lemma holds with every smaller rate
-  (`Holds.of_δ₂_le`).
+  and the parameters `M`, `M₂`, `R_j`), in the numbers `κ_s`, `ε_j`, `ϑ_j` of the tests and in the
+  rule `𝔱 ∈ {ax, m}` (`HistoryTests.UsesAxialOrMeanTransports`).  The rate `δ₂` of
+  `thm:background-field` (`prop:linearising`), which enters the hypotheses and (iii), is not
+  formalised; it is a third number of `OldTestsConstants`, so that the statements which use the
+  lemma can name it; the lemma holds with every smaller rate (`Holds.mono`, `withδ₂_le`).
 * **The standing conditions** of a system of parameters (`def:parameters`) which the lemma reads
   and which `CubeSystem` and `HistoryTests` do not carry are hypotheses of `OldTestsNumbers`:
   `M_c ≤ M₂`, `κ_s > 0`, `ε_n > 0` and `ϑ_n > 0`.  The numbers `ε_j`, `ϑ_j` are in `[0, ∞]`, as in
@@ -111,11 +117,6 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
   is more general, and `Holds.oldTestsNewRegular` recovers the lemma's form.  In the fibre of
   `(V^{out}_n, W)` of `thm:step-identity` the new data do not read `V_n` on `𝖻(Ω_{n+1})`, and
   their regularity is `W ∈ 𝒲`.
-* **(iii), second claim.**  The field `V_n` of the step has the coordinates `A` about `V^{(n)}`
-  (`thm:fluctuation-coordinates`), `V_n(b) = e^{i g_n A(b)} V^{(n)}(b)` on the bonds of
-  `(□'^{∼2})^*`, and the Core uses only `‖V_n(b) V^{(n)}(b)⁻¹ - 1‖ ≤ g_n ‖A(b)‖`.  The statement
-  here is for any magnitudes `a(b) ≥ ‖V_n(b) V^{(n)}(b)⁻¹ - 1‖` on `(□'^{∼2})^*`, the test
-  `f''_{□'}` being `fluctuationTest` of the magnitudes (`def:step-regions`(v)).
 
 ## References
 
@@ -125,9 +126,15 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
   `prop:boundary-change`.
 -/
 
+@[expose] public section
+
+open Filter (atBot eventually_le_atBot)
+
+open scoped Topology
+
 open Finset
 
-open scoped ENNReal Matrix.Norms.L2Operator
+open scoped ENNReal
 
 noncomputable section
 
@@ -138,10 +145,6 @@ namespace WilsonLoop
 open Cubes CubeGrid
 
 variable {N : ℕ}
-
-local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-! ### The plaquette test at every scale -/
 
@@ -167,6 +170,24 @@ theorem plaquetteTest_zero {hj : 0 ≤ C.k} (c : (C.s 0 hj).Idx) (V : GField G (
       plaqTest (fun c ↦ cubeSupport C 0 hj c 1) (V.cast C.cellNum_zero) c :=
   dite_eq_left rfl
 
+/-- **The plaquette test at the scale `0` is at most `t`** exactly when every plaquette of the fine
+lattice with its corners in `□^∼` is, read on `T^{(0)}` (`plaquetteTest_zero`). -/
+theorem plaquetteTest_zero_le_iff {hj : 0 ≤ C.k} (c : (C.s 0 hj).Idx)
+    (V : GField G (C.cellNum 0)) {t : ℝ≥0∞} :
+    P.plaquetteTest 0 hj c V ≤ t ↔ ∀ (x : Site C.size) (μ ν : Fin 4), μ < ν →
+      plaqCorners x μ ν ⊆ cubeSupport C 0 hj c 1 →
+        (plaqDev V (x.cast C.cellNum_zero.symm, μ, ν) : ℝ≥0∞) ≤ t := by
+  rw [plaquetteTest_zero, plaqTest, ENNReal.coe_finset_sup, Finset.sup_le_iff]
+  refine ⟨fun h x μ ν hμν hx ↦ ?_, fun h ⟨x, μ, ν⟩ hp ↦ ?_⟩
+  · have := h (x, μ, ν) (mem_plaquettesIn.2 ⟨hμν, hx⟩)
+    rw [plaqDev_cast] at this
+    rwa [Site.cast_eq_natCast_val]
+  · obtain ⟨hμν, hx⟩ := mem_plaquettesIn.1 hp
+    rw [plaqDev_cast]
+    dsimp only
+    rw [← Site.cast_eq_natCast_val C.cellNum_zero.symm]
+    exact h x μ ν hμν hx
+
 /-- At the scales `j ≥ 1` the plaquette test is the test of the minimiser of the cube. -/
 @[simp]
 theorem plaquetteTest_of_ne_zero {j : ℕ} (hj0 : j ≠ 0) (hj : j ≤ C.k) (c : (C.s j hj).Idx)
@@ -182,10 +203,11 @@ only, and the rate `δ₂ > 0` of the factor `e^{-¼ δ₂ M₂ R_{n+1}}` of the
 of `thm:background-field` and `prop:linearising`.  That rate depends on `L` and `G` only and is
 not formalised; it is carried here, with the numbers of the lemma, so that the statements which
 use the lemma (`thm:step-identity`, `prop:boundary-change`) can name it.  The lemma holds with
-every smaller rate (`OldTestsConstants.Holds.of_δ₂_le`); `prop:boundary-change` uses a rate
+every smaller rate (`OldTestsConstants.Holds.mono`); `prop:boundary-change` uses a rate
 `δ₂' ≤ δ₂` (ledger #513).  The property of the numbers is `OldTestsConstants.Holds` and
 `MinimiserConstants.IsOldTestsConstants`, and their existence is
-proved in `OldTestsExist`. -/
+`MinimiserConstants.IsMinimalOrbit.exists_isOldTestsConstants`. -/
+@[ext]
 structure OldTestsConstants where
   /-- The number `c₈` of the smallness conditions. -/
   c₈ : ℝ
@@ -205,8 +227,25 @@ variable (O : OldTestsConstants)
 def tailBound (C : CubeSystem) (j : ℕ) : ℝ :=
   O.C₁₂ * Real.exp (-(O.δ₂ * C.M₂ * C.R j) / 4)
 
+/-- `C₁₂ e^{-¼ δ₂ M₂ R_j}` as a tail with the rate `δ₂ / 4` at `M₂ R_j`. -/
+theorem tailBound_eq_mul_exp_neg_mul (C : CubeSystem) (j : ℕ) :
+    O.tailBound C j = O.C₁₂ * Real.exp (-(O.δ₂ / 4 * (C.M₂ * C.R j))) := by
+  rw [tailBound]
+  congr 2
+  ring
+
 theorem tailBound_nonneg (C : CubeSystem) (j : ℕ) : 0 ≤ O.tailBound C j :=
   mul_nonneg O.C₁₂_nonneg (Real.exp_pos _).le
+
+/-- **A faster tail at a larger distance**: `e^{-¼ δ x} C₁₂ ≤ C₁₂ e^{-¼ δ₂ M₂ R_j}` for a rate
+`δ ≥ δ₂` and a distance `x ≥ M₂ R_j`. -/
+theorem exp_mul_C₁₂_le_tailBound (C : CubeSystem) (j : ℕ) {δ x : ℝ} (hδ : O.δ₂ ≤ δ)
+    (hx : (C.M₂ : ℝ) * C.R j ≤ x) : Real.exp (-(1 / 4) * δ * x) * O.C₁₂ ≤ O.tailBound C j := by
+  rw [tailBound, mul_comm]
+  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) O.C₁₂_nonneg
+  have : O.δ₂ * (C.M₂ * C.R j) ≤ δ * x :=
+    mul_le_mul hδ hx (by positivity) (O.δ₂_pos.le.trans hδ)
+  linarith
 
 /-- The factor `C₁₂ e^{-¼ δ₂ M₂ R_j}` decreases as `M₂ R_j` grows. -/
 theorem tailBound_le_tailBound {C C' : CubeSystem} {j j' : ℕ}
@@ -218,20 +257,217 @@ theorem tailBound_le_tailBound {C C' : CubeSystem} {j j' : ℕ}
   exact div_le_div_of_nonneg_right (neg_le_neg (mul_le_mul_of_nonneg_left h' O.δ₂_pos.le))
     zero_le_four
 
-/-- **The numbers with a smaller rate**: `c₈` and `C₁₂` with the rate `δ` in place of `δ₂`. -/
+/-- **The numbers with another rate**: `c₈` and `C₁₂` with the rate `δ` in place of `δ₂`. -/
 def withδ₂ (δ : ℝ) (hδ : 0 < δ) : OldTestsConstants :=
   { O with δ₂ := δ, δ₂_pos := hδ }
 
+@[simp]
+theorem withδ₂_δ₂ (δ : ℝ) (hδ : 0 < δ) : (O.withδ₂ δ hδ).δ₂ = δ := rfl
+
+/-- **The order of the numbers of `lem:old-tests`**: `O' ≤ O` if `O'` has a smaller `c₈`, a smaller
+rate `δ₂` and a larger `C₁₂`.  The hypotheses of the lemma are then stronger at `O'` and its
+conclusion weaker (`HistoryTests.OldTestsNumbers.mono`, `OldTestsConstants.Holds.mono`), so that
+numbers of the lemma stay numbers of the lemma when they decrease
+(`MinimiserConstants.IsOldTestsConstants.mono`). -/
+instance : PartialOrder OldTestsConstants where
+  le O' O := O'.c₈ ≤ O.c₈ ∧ O'.δ₂ ≤ O.δ₂ ∧ O.C₁₂ ≤ O'.C₁₂
+  le_refl O := ⟨le_rfl, le_rfl, le_rfl⟩
+  le_trans _ _ _ h h' := ⟨h.1.trans h'.1, h.2.1.trans h'.2.1, h'.2.2.trans h.2.2⟩
+  le_antisymm _ _ h h' :=
+    OldTestsConstants.ext (le_antisymm h.1 h'.1) (le_antisymm h'.2.2 h.2.2)
+      (le_antisymm h.2.1 h'.2.1)
+
 variable {O}
 
-/-- A smaller rate makes the factor `C₁₂ e^{-¼ δ₂ M₂ R_j}` larger. -/
-theorem tailBound_le_withδ₂ {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂) (C : CubeSystem) (j : ℕ) :
-    O.tailBound C j ≤ (O.withδ₂ δ hδ).tailBound C j := by
-  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) O.C₁₂_nonneg
+theorem le_def {O' : OldTestsConstants} : O' ≤ O ↔ O'.c₈ ≤ O.c₈ ∧ O'.δ₂ ≤ O.δ₂ ∧ O.C₁₂ ≤ O'.C₁₂ :=
+  Iff.rfl
+
+/-- **The numbers of `lem:old-tests` form a semilattice**: the infimum of `O` and `O'` has the
+smaller `c₈`, the smaller rate `δ₂` and the larger `C₁₂`.  A statement which holds at all numbers
+below `O` and another which holds at all numbers below `O'` both hold at `O ⊓ O'`: so are the
+numbers of the parts of the lemma combined ("`c₈` is taken so small and `C₁₂` so large that the
+inequalities which are used hold").  A statement which holds at all small numbers is written
+`∀ᶠ O in atBot, …`. -/
+instance instSemilatticeInf : SemilatticeInf OldTestsConstants :=
+  { (inferInstance : PartialOrder OldTestsConstants) with
+    inf := fun O O' ↦
+      { c₈ := min O.c₈ O'.c₈
+        C₁₂ := max O.C₁₂ O'.C₁₂
+        δ₂ := min O.δ₂ O'.δ₂
+        c₈_pos := lt_min O.c₈_pos O'.c₈_pos
+        C₁₂_nonneg := O.C₁₂_nonneg.trans (le_max_left _ _)
+        δ₂_pos := lt_min O.δ₂_pos O'.δ₂_pos }
+    inf_le_left := fun _ _ ↦ ⟨min_le_left _ _, min_le_left _ _, le_max_left _ _⟩
+    inf_le_right := fun _ _ ↦ ⟨min_le_right _ _, min_le_right _ _, le_max_right _ _⟩
+    le_inf := fun _ _ _ h h' ↦ ⟨le_min h.1 h'.1, le_min h.2.1 h'.2.1, max_le h.2.2 h'.2.2⟩ }
+
+/-- There are numbers `c₈ > 0`, `C₁₂ ≥ 0` and `δ₂ > 0`; with the infimum, the filter `atBot` of all
+small numbers is then proper (`Filter.atBot_neBot`). -/
+instance : Inhabited OldTestsConstants :=
+  ⟨{ c₈ := 1, C₁₂ := 0, δ₂ := 1, c₈_pos := one_pos, C₁₂_nonneg := le_rfl, δ₂_pos := one_pos }⟩
+
+@[simp]
+theorem inf_c₈ (O O' : OldTestsConstants) : (O ⊓ O').c₈ = min O.c₈ O'.c₈ := rfl
+
+@[simp]
+theorem inf_C₁₂ (O O' : OldTestsConstants) : (O ⊓ O').C₁₂ = max O.C₁₂ O'.C₁₂ := rfl
+
+@[simp]
+theorem inf_δ₂ (O O' : OldTestsConstants) : (O ⊓ O').δ₂ = min O.δ₂ O'.δ₂ := rfl
+
+/-- The numbers with a smaller rate are smaller. -/
+theorem withδ₂_le {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂) : O.withδ₂ δ hδ ≤ O :=
+  ⟨le_rfl, hle, le_rfl⟩
+
+/-! ### The choice of small numbers -/
+
+/-- **Small numbers at any rate** (Core, the proof of `lem:old-tests`: "`c₈` is taken so small and
+`C₁₂` so large that the inequalities which are used hold"): the filter of the numbers with a small
+`c₈ > 0` and a large `C₁₂`, whatever their rate `δ₂`.  The rate is not chosen in the proof of the
+lemma: it is that of `thm:background-field`, and a bound on it is the filter `atSmallLE`. -/
+def atSmall : Filter OldTestsConstants :=
+  Filter.comap c₈ (𝓝[>] 0) ⊓ Filter.comap C₁₂ Filter.atTop
+
+/-- At small numbers `c₈` tends to `0` from above. -/
+theorem tendsto_c₈_atSmall : Filter.Tendsto c₈ atSmall (𝓝[>] 0) :=
+  Filter.tendsto_comap.mono_left inf_le_left
+
+/-- At small numbers `C₁₂` tends to infinity. -/
+theorem tendsto_C₁₂_atSmall : Filter.Tendsto C₁₂ atSmall Filter.atTop :=
+  Filter.tendsto_comap.mono_left inf_le_right
+
+/-- **A map tends to the small numbers** if and only if `c₈` tends to `0` from above and `C₁₂` to
+infinity along it. -/
+theorem tendsto_atSmall_iff {α : Type*} {l : Filter α} {f : α → OldTestsConstants} :
+    Filter.Tendsto f l atSmall ↔
+      Filter.Tendsto (c₈ ∘ f) l (𝓝[>] 0) ∧ Filter.Tendsto (C₁₂ ∘ f) l Filter.atTop := by
+  simp [atSmall, Filter.tendsto_inf, Filter.tendsto_comap_iff]
+
+/-- **"`c₈` is taken so small that `a c₈ ≤ b`"**, for `b > 0`: this holds at all small numbers.
+With `eventually_le_C₁₂` it is how the numbers of the lemma are chosen: each of the finitely many
+inequalities which are used holds at all small numbers, and they are combined by
+`filter_upwards`. -/
+theorem eventually_mul_c₈_le (a : ℝ) {b : ℝ} (hb : 0 < b) :
+    ∀ᶠ O : OldTestsConstants in atSmall, a * O.c₈ ≤ b := by
+  have ha : 0 < |a| + 1 := by positivity
+  filter_upwards [tendsto_c₈_atSmall.eventually (eventually_nhdsWithin_of_eventually_nhds
+    (eventually_le_nhds (div_pos hb ha)))] with O hO
+  have := (le_div_iff₀' ha).1 hO
+  nlinarith [le_abs_self a, O.c₈_pos]
+
+/-- **"`C₁₂` is taken so large that `c ≤ C₁₂`"**: this holds at all small numbers. -/
+theorem eventually_le_C₁₂ (c : ℝ) : ∀ᶠ O : OldTestsConstants in atSmall, c ≤ O.C₁₂ :=
+  tendsto_C₁₂_atSmall.eventually (Filter.eventually_ge_atTop c)
+
+/-- **All small numbers in the order of the numbers are small numbers**: they have a small `c₈`
+and a large `C₁₂` (and a small rate). -/
+theorem atBot_le_atSmall : atBot ≤ atSmall := by
+  refine Filter.tendsto_id'.1 (tendsto_atSmall_iff.2 ⟨?_, ?_⟩)
+  · refine tendsto_nhdsWithin_iff.2 ⟨?_, Filter.Eventually.of_forall fun O ↦ O.c₈_pos⟩
+    refine Metric.tendsto_nhds.2 fun ε hε ↦ ?_
+    filter_upwards [eventually_le_atBot
+      { (default : OldTestsConstants) with c₈ := ε / 2, c₈_pos := half_pos hε }] with O hO
+    have h₁ : O.c₈ ≤ ε / 2 := hO.1
+    rw [Function.comp_apply, id, Real.dist_0_eq_abs, abs_of_pos O.c₈_pos]
+    linarith
+  · refine Filter.tendsto_atTop.2 fun c ↦ ?_
+    filter_upwards [eventually_le_atBot
+      { (default : OldTestsConstants) with C₁₂ := max c 0, C₁₂_nonneg := le_max_right _ _ }]
+      with O hO
+    exact (le_max_left _ _).trans hO.2.2
+
+instance : atSmall.NeBot :=
+  Filter.NeBot.mono Filter.atBot_neBot atBot_le_atSmall
+
+/-- **The rate of small numbers can be changed**: the numbers `c₈`, `C₁₂` with the rate `δ` are
+small if `c₈` and `C₁₂` are. -/
+theorem tendsto_withδ₂_atSmall {δ : ℝ} (hδ : 0 < δ) :
+    Filter.Tendsto (fun O : OldTestsConstants ↦ O.withδ₂ δ hδ) atSmall atSmall :=
+  tendsto_atSmall_iff.2 ⟨tendsto_c₈_atSmall, tendsto_C₁₂_atSmall⟩
+
+/-- The rate `δ₂` is at most a given positive number at all small numbers in the order of the
+numbers. -/
+theorem eventually_δ₂_le {δ : ℝ} (hδ : 0 < δ) : ∀ᶠ O : OldTestsConstants in atBot, O.δ₂ ≤ δ := by
+  filter_upwards [eventually_le_atBot
+    { (default : OldTestsConstants) with δ₂ := δ, δ₂_pos := hδ }] with O hO
+  exact hO.2.1
+
+/-! ### Small numbers at a bounded rate -/
+
+/-- **Small numbers with a rate at most `δ`** (Core, the proof of `lem:old-tests`, whose rate is
+that of `thm:background-field`): the numbers with a small `c₈ > 0`, a large `C₁₂` and a rate
+`δ₂ ≤ δ`.  The parts of the lemma which read the rate hold at all such numbers, for the rate `δ` of
+numbers of `prop:comparison`; a statement at them is a statement at all small numbers with the
+hypothesis `δ₂ ≤ δ` (`eventually_atSmallLE_iff`). -/
+def atSmallLE (δ : ℝ) : Filter OldTestsConstants :=
+  atSmall ⊓ Filter.principal {O | O.δ₂ ≤ δ}
+
+/-- A statement holds at all small numbers with a rate at most `δ` if and only if it holds at all
+small numbers whose rate is at most `δ`. -/
+theorem eventually_atSmallLE_iff {δ : ℝ} {p : OldTestsConstants → Prop} :
+    (∀ᶠ O in atSmallLE δ, p O) ↔ ∀ᶠ O in atSmall, O.δ₂ ≤ δ → p O :=
+  Filter.eventually_inf_principal
+
+/-- Small numbers with a rate at most `δ` are small numbers. -/
+theorem atSmallLE_le_atSmall {δ : ℝ} : atSmallLE δ ≤ atSmall :=
+  inf_le_left
+
+/-- At small numbers with a rate at most `δ` the rate is at most `δ`. -/
+theorem eventually_δ₂_le_atSmallLE (δ : ℝ) : ∀ᶠ O in atSmallLE δ, O.δ₂ ≤ δ :=
+  Filter.mem_inf_of_right (Filter.mem_principal_self _)
+
+/-- Small numbers with a rate at most `δ` have a rate at most every `δ' ≥ δ`. -/
+@[gcongr]
+theorem atSmallLE_mono {δ δ' : ℝ} (h : δ ≤ δ') : atSmallLE δ ≤ atSmallLE δ' :=
+  inf_le_inf_left _ (Filter.principal_mono.2 fun _ hO ↦ le_trans hO h)
+
+/-- The filter of small numbers with a rate at most `δ` is monotone in `δ`. -/
+theorem monotone_atSmallLE : Monotone atSmallLE :=
+  fun _ _ ↦ atSmallLE_mono
+
+/-- **All small numbers in the order of the numbers have a small `c₈`, a large `C₁₂` and a rate at
+most a given `δ > 0`.** -/
+theorem atBot_le_atSmallLE {δ : ℝ} (hδ : 0 < δ) : atBot ≤ atSmallLE δ :=
+  le_inf atBot_le_atSmall (Filter.le_principal_iff.2 (eventually_δ₂_le hδ))
+
+/-- There are small numbers with a rate at most a given `δ > 0`. -/
+theorem atSmallLE_neBot {δ : ℝ} (hδ : 0 < δ) : (atSmallLE δ).NeBot :=
+  Filter.NeBot.mono Filter.atBot_neBot (atBot_le_atSmallLE hδ)
+
+/-- **The rate of small numbers can be set**: the numbers `c₈`, `C₁₂` with the rate `δ` are small
+numbers with a rate at most `δ' ≥ δ` if `c₈` and `C₁₂` are small. -/
+theorem tendsto_withδ₂_atSmallLE {δ δ' : ℝ} (hδ : 0 < δ) (h : δ ≤ δ') :
+    Filter.Tendsto (fun O : OldTestsConstants ↦ O.withδ₂ δ hδ) atSmall (atSmallLE δ') :=
+  Filter.tendsto_inf.2 ⟨tendsto_withδ₂_atSmall hδ,
+    Filter.tendsto_principal.2 (Filter.Eventually.of_forall fun _ ↦ h)⟩
+
+/-- **A statement at all small numbers with a rate at most `δ` holds at numbers with the rate
+`δ`.** -/
+theorem exists_δ₂_eq_of_atSmallLE {p : OldTestsConstants → Prop} {δ : ℝ} (hδ : 0 < δ)
+    (h : ∀ᶠ O in atSmallLE δ, p O) : ∃ O, O.δ₂ = δ ∧ p O :=
+  let ⟨O, hO⟩ := ((tendsto_withδ₂_atSmallLE hδ le_rfl).eventually h).exists
+  ⟨O.withδ₂ δ hδ, rfl, hO⟩
+
+/-! ### The factor of the tails at smaller numbers -/
+
+/-- **The factor `C₁₂ e^{-¼ δ₂ M₂ R_j}` is larger at smaller numbers.** -/
+theorem tailBound_le_of_le {O' : OldTestsConstants} (h : O' ≤ O) (C : CubeSystem) (j : ℕ) :
+    O.tailBound C j ≤ O'.tailBound C j := by
+  refine mul_le_mul h.2.2 (Real.exp_le_exp.2 ?_) (Real.exp_pos _).le O'.C₁₂_nonneg
   have hMR : (0 : ℝ) ≤ C.M₂ * C.R j := by positivity
   rw [mul_assoc, mul_assoc]
-  exact div_le_div_of_nonneg_right (neg_le_neg (mul_le_mul_of_nonneg_right hle hMR))
+  exact div_le_div_of_nonneg_right (neg_le_neg (mul_le_mul_of_nonneg_right h.2.1 hMR))
     zero_le_four
+
+/-- The bound `C₁₂ e^{-¼ δ₂ M₂ R_j} ε̂` of `lem:old-tests` is larger at smaller numbers (for
+`ε̂ < 0` both sides are `0`). -/
+theorem ofReal_tailBound_mul_le_of_le {O' : OldTestsConstants} (h : O' ≤ O) (C : CubeSystem)
+    (j : ℕ) (ε : ℝ) :
+    ENNReal.ofReal (O.tailBound C j * ε) ≤ ENNReal.ofReal (O'.tailBound C j * ε) := by
+  rcases le_total 0 ε with hε | hε
+  · exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (tailBound_le_of_le h C j) hε)
+  · rw [ENNReal.ofReal_of_nonpos (mul_nonpos_of_nonneg_of_nonpos (O.tailBound_nonneg C j) hε)]
+    exact zero_le
 
 end OldTestsConstants
 
@@ -266,9 +502,6 @@ structure OldTestsNumbers (n : ℕ) : Prop where
   fifty_le_R : 50 ≤ C.R (n + 1)
   /-- `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ≤ ϑ_n / ε_n`. -/
   tailBound_mul_le : ENNReal.ofReal (O.tailBound C (n + 1)) * H.ε n ≤ H.ϑ n
-  /-- The minimisers of the cubes are in the axial gauge of the mean transports. The assertion (i) of the
-  lemma holds for the two rules of the Core, but not for every `TransportRule`. -/
-  usesMean : H.UsesMeanTransports
 
 variable {H O}
 
@@ -279,10 +512,63 @@ theorem OldTestsNumbers.ε_succ_ne_top {n : ℕ} (h : H.OldTestsNumbers O n) :
   ne_top_of_le_ne_top ENNReal.ofReal_ne_top (h.ε_succ_le.trans h.two_mul_ε_le)
 
 omit [CompactSpace G.carrier] in
+/-- Under the hypotheses on the numbers, `ε_{n+1}` does not vanish: `0 < ε_n ≤ 2 ε_{n+1}`. -/
+theorem OldTestsNumbers.ε_succ_ne_zero {n : ℕ} (h : H.OldTestsNumbers O n) :
+    H.ε (n + 1) ≠ 0 := by
+  intro h0
+  have := h.ε_le_two_mul_succ
+  rw [h0, mul_zero, nonpos_iff_eq_zero] at this
+  exact h.ε_pos.ne' this
+
+omit [CompactSpace G.carrier] in
 /-- Under the hypotheses on the numbers, `ε_n` is finite. -/
 theorem OldTestsNumbers.ε_ne_top {n : ℕ} (h : H.OldTestsNumbers O n) : H.ε n ≠ ⊤ :=
   ne_top_of_le_ne_top ENNReal.ofReal_ne_top (le_mul_of_one_le_left' one_le_two |>.trans
     h.two_mul_ε_le)
+
+omit [CompactSpace G.carrier] in
+/-- Under the hypotheses on the numbers, `ϑ_n` is finite. -/
+theorem OldTestsNumbers.ϑ_ne_top {n : ℕ} (h : H.OldTestsNumbers O n) : H.ϑ n ≠ ⊤ :=
+  ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top h.ε_ne_top) h.ϑ_le
+
+omit [CompactSpace G.carrier] in
+/-- `ε_n > 0`, in `ℝ`. -/
+theorem OldTestsNumbers.toReal_ε_pos {n : ℕ} (h : H.OldTestsNumbers O n) : 0 < (H.ε n).toReal :=
+  ENNReal.toReal_pos h.ε_pos.ne' h.ε_ne_top
+
+omit [CompactSpace G.carrier] in
+/-- `2 ε_n ≤ c₈`, in `ℝ`. -/
+theorem OldTestsNumbers.two_mul_toReal_ε_le {n : ℕ} (h : H.OldTestsNumbers O n) :
+    2 * (H.ε n).toReal ≤ O.c₈ := by
+  have h := ENNReal.toReal_le_of_le_ofReal O.c₈_pos.le h.two_mul_ε_le
+  rwa [ENNReal.toReal_mul, ENNReal.toReal_ofNat] at h
+
+omit [CompactSpace G.carrier] in
+/-- `ε_{n+1} ≤ 2 ε_n`, in `ℝ`. -/
+theorem OldTestsNumbers.toReal_ε_succ_le {n : ℕ} (h : H.OldTestsNumbers O n) :
+    (H.ε (n + 1)).toReal ≤ 2 * (H.ε n).toReal := by
+  have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofNat_ne_top h.ε_ne_top) h.ε_succ_le
+  rwa [ENNReal.toReal_mul, ENNReal.toReal_ofNat] at h
+
+omit [CompactSpace G.carrier] in
+/-- `ϑ_n ≤ c₈ ε_n`, in `ℝ`. -/
+theorem OldTestsNumbers.toReal_ϑ_le {n : ℕ} (h : H.OldTestsNumbers O n) :
+    (H.ϑ n).toReal ≤ O.c₈ * (H.ε n).toReal := by
+  have h' := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top h.ε_ne_top) h.ϑ_le
+  rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal O.c₈_pos.le] at h'
+
+omit [CompactSpace G.carrier] in
+/-- **The tail factor is at most `1`** for `c₈ ≤ 1`: `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε_n ≤ ϑ_n ≤ c₈ ε_n`
+(`tailBound_mul_le`, `ϑ_le`) and `ε_n > 0`. -/
+theorem OldTestsNumbers.tailBound_le_one {n : ℕ} (h : H.OldTestsNumbers O n) (hc₈ : O.c₈ ≤ 1) :
+    O.tailBound C (n + 1) ≤ 1 := by
+  have hε := h.toReal_ε_pos
+  have h₁ := ENNReal.toReal_mono h.ϑ_ne_top h.tailBound_mul_le
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (O.tailBound_nonneg C _)] at h₁
+  have h₂ := h.toReal_ϑ_le
+  refine le_of_mul_le_mul_right (h₁.trans (h₂.trans ?_)) hε
+  rw [one_mul]
+  exact mul_le_of_le_one_left hε.le hc₈
 
 omit [CompactSpace G.carrier] in
 /-- **The separation `27 < 8 L R_{n+1}` of the step** follows from `R_{n+1} ≥ 50`: it is the
@@ -295,12 +581,15 @@ theorem OldTestsNumbers.lt_eight_mul_L_mul_R {n : ℕ} (h : H.OldTestsNumbers O 
   omega
 
 omit [CompactSpace G.carrier] in
-/-- The hypotheses on the numbers hold with a larger rate `δ₂` if they hold with a smaller one. -/
-theorem OldTestsNumbers.of_withδ₂ {n : ℕ} {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂)
-    (h : H.OldTestsNumbers (O.withδ₂ δ hδ) n) : H.OldTestsNumbers O n :=
+/-- **The hypotheses on the numbers are weaker at larger numbers**: they hold at `O` if they hold
+at numbers `O' ≤ O`, with a smaller `c₈`, a smaller rate `δ₂` and a larger `C₁₂`. -/
+theorem OldTestsNumbers.mono {O' : OldTestsConstants} {n : ℕ} (h : H.OldTestsNumbers O' n)
+    (hle : O' ≤ O) : H.OldTestsNumbers O n :=
   { h with
+    ϑ_le := h.ϑ_le.trans (mul_le_mul_left (ENNReal.ofReal_le_ofReal hle.1) _)
+    two_mul_ε_le := h.two_mul_ε_le.trans (ENNReal.ofReal_le_ofReal hle.1)
     tailBound_mul_le := (mul_le_mul_left (ENNReal.ofReal_le_ofReal
-      (OldTestsConstants.tailBound_le_withδ₂ hle C (n + 1))) _).trans h.tailBound_mul_le }
+      (OldTestsConstants.tailBound_le_of_le hle C (n + 1))) _).trans h.tailBound_mul_le }
 
 variable (H)
 
@@ -380,15 +669,13 @@ theorem OldTestsParams.pos {O' : OldTestsConstants} (hnum : H.OldTestsNumbers O'
   ENNReal.ofReal_pos.1 (hnum.ε_pos.trans_le h.ε_le)
 
 omit [CompactSpace G.carrier] in
-/-- The hypotheses hold with a larger rate `δ₂` if they hold with a smaller one. -/
-theorem OldTestsParams.of_withδ₂ {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂)
-    (hnum : H.OldTestsNumbers (O.withδ₂ δ hδ) n)
-    (h : H.OldTestsParams (O.withδ₂ δ hδ) ℓ σ hLR W ε) : H.OldTestsParams O ℓ σ hLR W ε :=
+/-- **The hypotheses on the parameters are weaker at larger numbers** (`OldTestsNumbers.mono`). -/
+theorem OldTestsParams.mono {O' : OldTestsConstants} (h : H.OldTestsParams O' ℓ σ hLR W ε)
+    (hle : O' ≤ O) : H.OldTestsParams O ℓ σ hLR W ε :=
   { h with
-    le_c₈ := h.le_c₈
-    tailBound_mul_le := (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right
-      (OldTestsConstants.tailBound_le_withδ₂ hle C (n + 1)) (h.pos hnum).le)).trans
-      h.tailBound_mul_le }
+    le_c₈ := h.le_c₈.trans hle.1
+    tailBound_mul_le :=
+      (OldTestsConstants.ofReal_tailBound_mul_le_of_le hle C (n + 1) ε).trans h.tailBound_mul_le }
 
 omit [CompactSpace G.carrier] in
 /-- **The hypotheses read a choice through its region and a support through its sites**: they
@@ -407,12 +694,11 @@ theorem OldTestsParams.of_region_eq {σ' : ℓ.StepChoice hk} (hσ : σ.region =
   tailBound_mul_le := h.tailBound_mul_le
   usesMeanTransports := h.usesMeanTransports
 
-/-- The hypothesis on the data holds with a larger rate `δ₂` if it holds with a smaller one. -/
-theorem OldTestsRegular.of_withδ₂ {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂)
-    (hnum : H.OldTestsNumbers (O.withδ₂ δ hδ) n)
-    (h : H.OldTestsRegular (O.withδ₂ δ hδ) ℓ σ hLR Vn V W ε) :
+/-- The hypothesis on the data is weaker at larger numbers (`OldTestsParams.mono`). -/
+theorem OldTestsRegular.mono {O' : OldTestsConstants}
+    (h : H.OldTestsRegular O' ℓ σ hLR Vn V W ε) (hle : O' ≤ O) :
     H.OldTestsRegular O ℓ σ hLR Vn V W ε :=
-  ⟨h.toOldTestsParams.of_withδ₂ hle hnum, h.isRegularData⟩
+  ⟨h.toOldTestsParams.mono hle, h.isRegularData⟩
 
 /-- The hypothesis on the data moves between two choices with the same region and two supports with
 the same sites (`OldTestsParams.of_region_eq`). -/
@@ -421,13 +707,11 @@ theorem OldTestsRegular.of_region_eq {σ' : ℓ.StepChoice hk} (hσ : σ.region 
     (h : H.OldTestsRegular O ℓ σ hLR Vn V W ε) : H.OldTestsRegular O ℓ σ' hLR Vn V W' ε :=
   ⟨h.toOldTestsParams.of_region_eq hσ hW, hW ▸ h.isRegularData⟩
 
-/-- The regularity of the new data holds with a larger rate `δ₂` if it holds with a smaller
-one. -/
-theorem OldTestsNewRegular.of_withδ₂ {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂)
-    (hnum : H.OldTestsNumbers (O.withδ₂ δ hδ) n)
-    (h : H.OldTestsNewRegular (O.withδ₂ δ hδ) ℓ σ hLR Vn V W ε) :
+/-- The regularity of the new data is weaker at larger numbers (`OldTestsParams.mono`). -/
+theorem OldTestsNewRegular.mono {O' : OldTestsConstants}
+    (h : H.OldTestsNewRegular O' ℓ σ hLR Vn V W ε) (hle : O' ≤ O) :
     H.OldTestsNewRegular O ℓ σ hLR Vn V W ε :=
-  ⟨h.toOldTestsParams.of_withδ₂ hle hnum, h.isRegularData⟩
+  ⟨h.toOldTestsParams.mono hle, h.isRegularData⟩
 
 /-- The regularity of the new data moves between two choices with the same region, whose sequences
 are equal (`Label.toDomainSeq_step_eq_of_region_eq`), and two supports with the same sites. -/
@@ -472,236 +756,54 @@ theorem stepEvaluationField_eq {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : 
       fieldAverage C.toScales H.cubeTest.hr n hk.le (H.stepMinimiser ℓ σ hLR W V Vn) :=
   evaluationField_eq_fieldAverage ..
 
+variable (O)
+
+/-- **The hypotheses of `prop:boundary-change` which its proof of (i) reads** (Core), for the
+numbers `O` of `lem:old-tests`, at the step of the label `ℓ` with the choice `σ`, the field `V_n`,
+the data `V` of the label, the support `W` of the new sequence and the number `ε̂`: the regularity
+of the data of the new sequence with the constant `ε' = 2 L² (1 + κ_s) ε̂` on `W`
+(`OldTestsNewRegular`), the hypotheses of `lem:old-tests` on the numbers, and `Λ_n ∩ Ω₁^∼ ⊆ W`
+(`Label.boundaryHull`), which is `𝖸 ⊆ W` for the region `𝖸 = (Λ_n ∩ Ω₁^∼) \ Λ_{n+1}` of the boundary
+field (`Label.boundaryRegion_step_subset_iff`).  The Core asks `Λ_n ⊆ W`; for `n ≥ 1` this is the
+same, and for `n = 0` the clause has no content (`Label.boundaryHull_subset_iff`), as
+`Ω^∼_{n+1} ⊆ W`: `Λ₀ = 𝕋` cannot lie in a support on which a field `V₀` with large plaquettes is
+regular (see `Label.boundaryRegion`).  They read neither the numbers of `prop:boundary-change` nor
+the coupling; `BoundaryChangeHyp` extends them. -/
+structure LocalisedBackgroundHyp {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk)
+    (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n)) (V : Data G C.toScales)
+    {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
+    (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε : ℝ) : Prop
+    extends H.OldTestsNewRegular O ℓ σ hLR Vn V W ε where
+  /-- The hypotheses of `lem:old-tests` on the numbers. -/
+  numbers : H.OldTestsNumbers O n
+  /-- The support contains `Λ_n ∩ Ω₁^∼`, and so the region `𝖸` of the boundary field
+  (`LocalisedBackgroundHyp.boundaryRegion_subset`). -/
+  boundaryHull_subset : ℓ.boundaryHull hLR σ.region ⊆ W.sites
+
+variable {H O}
+
+section LocalisedBackgroundHyp
+
+variable {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
+  {hLR : 27 < 8 * C.L * C.R (n + 1)} {Vn : GField G (C.cellNum n)} {V : Data G C.toScales} {eM₁ : ℕ}
+  {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ} {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ}
+
+/-- **The support contains the region `𝖸 = (Λ_n ∩ Ω₁^∼) \ Λ_{n+1}` of the boundary field** (Core,
+the proof of `prop:boundary-change`(i): `lem:localised-background` with `Y = 𝖸`). -/
+theorem LocalisedBackgroundHyp.boundaryRegion_subset
+    (h : H.LocalisedBackgroundHyp O ℓ σ hLR Vn V W ε) :
+    (ℓ.step σ hLR).boundaryRegion n ⊆ W.sites :=
+  Label.boundaryRegion_step_subset.trans h.boundaryHull_subset
+
+/-- The hypotheses of `prop:boundary-change` which (i) reads are weaker at larger numbers. -/
+theorem LocalisedBackgroundHyp.mono {O' : OldTestsConstants}
+    (h : H.LocalisedBackgroundHyp O' ℓ σ hLR Vn V W ε) (hle : O' ≤ O) :
+    H.LocalisedBackgroundHyp O ℓ σ hLR Vn V W ε :=
+  ⟨h.toOldTestsNewRegular.mono hle, h.numbers.mono hle, h.boundaryHull_subset⟩
+
+end LocalisedBackgroundHyp
+
 end HistoryTests
-
-/-! ### The statement -/
-
-namespace OldTestsConstants
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem}
-
-/-- **The conclusion of `lem:old-tests` at the numbers `O`** (Core), for the tests `H` of a cube
-system, the numbers `M₁ = L^{eM₁}` and `R₂` of the supports and the number `B₃` of
-`thm:minimiser`.  For every step `n + 1` of a label `ℓ` of the order `n`, with the choice `σ`, and
-every gauge field `V_n` of `T^{(n)}` under the hypotheses on the numbers (`OldTestsNumbers`), at
-which the factors of the tests of `def:step-regions`(i) for the cubes of `Ω^{∼2}_{n+1}` do not
-vanish:
-
-* (i) if also the factors of the tests of `def:step-regions`(iii) do not vanish
-  (`HistoryTests.StepTestsPass`), then `f_□(V_n) ≤ ε_n` for the cubes `□` of `𝗌_n` in
-  `Ω^∼_{n+1}` (`plaquetteTest_le`) and `‖V_{n,𝔱}(y, x) - 1‖ < ε_n` for the points `x` of `T^{(n)}`
-  whose block of order one has its centre `y` in `Ω^∼_{n+1}` (`transport_lt`);
-* (ii) under the hypothesis `OldTestsRegular` on the data of the label, the data of the new
-  sequence are regular with the constant `ε'` on `W` (`isRegularData`); if also the tests of the
-  step pass, the minimal configuration `U_{n+1}` of the new data has
-  `|U_{n+1}(∂p) - 1| ≤ 2 B₃ ε_{n+1} (a₀/a_{n+1})²` on `Ω_{n+1}` (`hasSmallPlaquettes`), and
-  `‖V_n(b) V^{(n)}(b)⁻¹ - 1‖ ≤ C₁₂ ε_n` on `𝖻(Ω_{n+1})` (`bondDeviation_le`);
-* (iii) under the regularity of the new data (`OldTestsNewRegular`, which (ii) gives under
-  `OldTestsRegular`), for a cube `□'` of `𝗌_{n+1}` with
-  `□'^{∼4} ⊂ Ω_{n+1}` and `b ∈ (□'^{∼2})^*`,
-  `‖V^{(n)}(b) V^{(n)}_{□'}(b)⁻¹ - 1‖ ≤ C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂`
-  (`bondDeviation_cubeReferenceField_le`).
-
-The second claim of (iii) follows (`Holds.deviation_le_two_mul`). -/
-structure Holds (O : OldTestsConstants) (H : HistoryTests C G) (eM₁ R₂ : ℕ) (B₃ : ℝ) :
-    Prop where
-  /-- (i): `f_□(V_n) ≤ ε_n` for the cubes `□` of `𝗌_n` in `Ω^∼_{n+1}`. -/
-  plaquetteTest_le : ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
-    (Vn : GField G (C.cellNum n)), H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn →
-    ∀ c ∈ (C.s n hk.le).inner ((C.r (n + 1) hk).unionSites (enlarge ↑σ.region)),
-      H.cubeTest.plaquetteTest n hk.le c Vn ≤ H.ε n
-  /-- (i): `‖V_{n,𝔱}(y, x) - 1‖ < ε_n` for `y ∈ T^{(n+1)} ∩ Ω^∼_{n+1}` and `x ∈ B^1(y)`. -/
-  transport_lt : ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
-    (Vn : GField G (C.cellNum n)), H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn →
-    ∀ z : Site (C.cellNum n),
-      (C.cells (n + 1) hk).centre (parent (C.cells n hk.le) (C.cells (n + 1) hk) z) ∈
-        (C.r (n + 1) hk).unionSites (enlarge ↑σ.region) →
-      (‖((H.𝔱.transport n hk Vn z : GLN) : Mat) - 1‖₊ : ℝ≥0∞) < H.ε n
-  /-- (ii), first assertion: the data of the new sequence are regular with the constant `ε'` on
-  `W`.  The tests of `def:step-regions`(iii) are not needed. -/
-  isRegularData : ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
-    (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n)) (V : Data G C.toScales)
-    (heM₁ : eM₁ ≤ C.mT + C.k) (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε : ℝ),
-    H.OldTestsNumbers O n → H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region) Vn ≠ 0 →
-    H.OldTestsRegular O ℓ σ hLR Vn V W ε →
-    IsRegularData H.cubeTest.hr (ℓ.step σ hLR).toDomainSeq W.sites
-      (Data.afterStep H.cubeTest.hr n hk V Vn) (H.newDataConstant ε)
-  /-- (ii), second assertion: `|U_{n+1}(∂p) - 1| ≤ 2 B₃ ε_{n+1} (a₀/a_{n+1})²` on `Ω_{n+1}`. -/
-  hasSmallPlaquettes : ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
-    (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n)) (V : Data G C.toScales)
-    (heM₁ : eM₁ ≤ C.mT + C.k) (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε : ℝ),
-    H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn → H.OldTestsRegular O ℓ σ hLR Vn V W ε →
-    (ℓ.step σ hLR).toDomainSeq.HasSmallPlaquettes (n + 1)
-      (H.stepMinimiser ℓ σ hLR W.sites V Vn) (2 * B₃ * (H.ε (n + 1)).toReal)
-  /-- (ii), third assertion: `‖V_n(b) V^{(n)}(b)⁻¹ - 1‖ ≤ C₁₂ ε_n` for `b ∈ 𝖻(Ω_{n+1})`. -/
-  bondDeviation_le : ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
-    (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n)) (V : Data G C.toScales)
-    (heM₁ : eM₁ ≤ C.mT + C.k) (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε : ℝ),
-    H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn → H.OldTestsRegular O ℓ σ hLR Vn V W ε →
-    ∀ b ∈ C.stepBonds hk σ.region,
-      bondDeviation Vn (H.stepEvaluationField ℓ σ hLR W.sites V Vn) b ≤
-        ENNReal.ofReal O.C₁₂ * H.ε n
-  /-- (iii), first claim: `‖V^{(n)}(b) V^{(n)}_{□'}(b)⁻¹ - 1‖ ≤ C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂` for
-  the cubes `□'` of `𝗌_{n+1}` with `□'^{∼4} ⊂ Ω_{n+1}` and `b ∈ (□'^{∼2})^*`.  The tests of
-  `def:step-regions`(iii) are not needed, and of the regularity only that of the new data
-  (`OldTestsNewRegular`), as the Core says in the proofs of (iii) and of `lem:step-term`.  The
-  tests (i) are needed: the proof takes the cube minimiser `U'` of `eq:old-tests-regular`. -/
-  bondDeviation_cubeReferenceField_le : ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n)
-    (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n))
-    (V : Data G C.toScales) (heM₁ : eM₁ ≤ C.mT + C.k)
-    (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε : ℝ),
-    H.OldTestsNumbers O n → H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region) Vn ≠ 0 →
-    H.OldTestsNewRegular O ℓ σ hLR Vn V W ε →
-    ∀ c : (C.s (n + 1) hk).Idx,
-      cubeSupport C (n + 1) hk c 4 ⊆ (C.r (n + 1) hk).unionSites σ.region →
-      ∀ b ∈ deviationBonds n hk c,
-        bondDeviation (H.stepEvaluationField ℓ σ hLR W.sites V Vn)
-            (H.cubeTest.cubeReferenceField H.𝔱 n hk c
-              (stepAverage C.toScales H.cubeTest.hr n hk Vn)) b ≤
-          ENNReal.ofReal (O.tailBound C (n + 1) * ε)
-
-end OldTestsConstants
-
-namespace MinimiserConstants
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
-
-/-- **The numbers of `lem:old-tests` for the numbers `K` of `thm:minimiser` and the block size
-`M_c = L^{eMc}`** (Core): the conclusion of the lemma (`OldTestsConstants.Holds`) holds at `O` for
-the tests of every cube system with the scale factor `L` whose plaquette tests are those of `K`
-and `M_c` (`H.cubeTest = K.cubeTestParams hr hG C eMc heMc`: the radius `r_G`, the block size
-`M_c` and the numbers `M₁`, `a^v_0`, `a^v_1`, `MinimiserConstants.eq_cubeTestParams_iff`), with
-the numbers `M₁`, `R₂` of the supports and `B₃` of `K`.  The numbers are uniform in the cube system
-(its `k`, the size of the torus, `M`, `M₂` and `R_j`) and in the numbers `κ_s`, `ε_j`, `ϑ_j` and
-the rule `𝔱` of the tests. -/
-def IsOldTestsConstants (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (eMc : ℕ) (O : OldTestsConstants) : Prop :=
-  ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
-    H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.Holds H K.eM₁ K.R₂ K.B₃
-
-end MinimiserConstants
-
-/-! ### Consequences -/
-
-namespace OldTestsConstants.Holds
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
-  {O : OldTestsConstants} {eM₁ R₂ : ℕ} {B₃ : ℝ}
-
-/-- **`lem:old-tests` with a smaller rate**: if the conclusion holds at the numbers `O`, it holds
-with the same `c₈` and `C₁₂` and every smaller rate `δ ≤ δ₂`, at which the hypotheses are
-stronger and the bound of (iii) is weaker. -/
-theorem of_δ₂_le (h : O.Holds H eM₁ R₂ B₃) {δ : ℝ} (hδ : 0 < δ) (hle : δ ≤ O.δ₂) :
-    (O.withδ₂ δ hδ).Holds H eM₁ R₂ B₃ where
-  plaquetteTest_le n hk ℓ σ Vn hnum := h.plaquetteTest_le n hk ℓ σ Vn (hnum.of_withδ₂ hle)
-  transport_lt n hk ℓ σ Vn hnum := h.transport_lt n hk ℓ σ Vn (hnum.of_withδ₂ hle)
-  isRegularData n hk ℓ σ hLR Vn V heM₁ W ε hnum hP hreg :=
-    h.isRegularData n hk ℓ σ hLR Vn V heM₁ W ε (hnum.of_withδ₂ hle) hP
-      (hreg.of_withδ₂ hle hnum)
-  hasSmallPlaquettes n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg :=
-    h.hasSmallPlaquettes n hk ℓ σ hLR Vn V heM₁ W ε (hnum.of_withδ₂ hle) hT
-      (hreg.of_withδ₂ hle hnum)
-  bondDeviation_le n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg :=
-    h.bondDeviation_le n hk ℓ σ hLR Vn V heM₁ W ε (hnum.of_withδ₂ hle) hT
-      (hreg.of_withδ₂ hle hnum)
-  bondDeviation_cubeReferenceField_le n hk ℓ σ hLR Vn V heM₁ W ε hnum hP hreg c hc b hb :=
-    (h.bondDeviation_cubeReferenceField_le n hk ℓ σ hLR Vn V heM₁ W ε (hnum.of_withδ₂ hle) hP
-      (hreg.of_withδ₂ hle hnum) c hc b hb).trans (ENNReal.ofReal_le_ofReal
-        (mul_le_mul_of_nonneg_right (tailBound_le_withδ₂ hle C (n + 1)) (hreg.pos hnum).le))
-
-/-- **`lem:old-tests`(ii), first assertion, as the hypothesis of (iii)**: under the hypothesis
-`OldTestsRegular` on the data of the label and the tests of `def:step-regions`(i), the data of the
-new sequence are regular (`OldTestsNewRegular`). -/
-theorem oldTestsNewRegular (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} {hk : n < C.k} {ℓ : Label C n}
-    {σ : ℓ.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} {Vn : GField G (C.cellNum n)}
-    {V : Data G C.toScales} {heM₁ : eM₁ ≤ C.mT + C.k}
-    {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ}
-    (hnum : H.OldTestsNumbers O n)
-    (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region) Vn ≠ 0)
-    (hreg : H.OldTestsRegular O ℓ σ hLR Vn V W ε) : H.OldTestsNewRegular O ℓ σ hLR Vn V W ε :=
-  ⟨hreg.toOldTestsParams, h.isRegularData n hk ℓ σ hLR Vn V heM₁ W ε hnum hP hreg⟩
-
-/-- **`lem:old-tests`(i), the factors of `χ_n`**: at the scales `n ≥ 1` the factors
-`χ̄(f_□(V_n)/ε_n)` of the test function `χ_n` of the label equal one on the cubes of `𝗌_n` in
-`Ω^∼_{n+1}`. -/
-theorem softChi_plaquetteTest_eq_one (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} (hn : n ≠ 0)
-    {hk : n < C.k} {ℓ : Label C n} {σ : ℓ.StepChoice hk} {Vn : GField G (C.cellNum n)}
-    (hnum : H.OldTestsNumbers O n) (hT : H.StepTestsPass ℓ σ Vn) {c : (C.s n hk.le).Idx}
-    (hc : c ∈ (C.s n hk.le).inner ((C.r (n + 1) hk).unionSites (enlarge ↑σ.region))) :
-    softChi H.κs (H.cubeTest.test n hk.le c Vn / H.ε n) = 1 := by
-  have hle := h.plaquetteTest_le n hk ℓ σ Vn hnum hT c hc
-  rw [CubeTestParams.plaquetteTest_of_ne_zero _ hn] at hle
-  exact softChi_eq_one hnum.κs_pos (ENNReal.div_le_of_le_mul (by rwa [one_mul]))
-
-/-- **`lem:old-tests`(iii), first claim, for the cubes of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}`**: their
-sets `□'^{∼4}` lie in `Ω_{n+1}` (`CubeSystem.cubeSupport_four_subset_unionSites`). -/
-theorem bondDeviation_reference_le_of_mem_innerCubes (h : O.Holds H eM₁ R₂ B₃) {n : ℕ}
-    {hk : n < C.k} {ℓ : Label C n} {σ : ℓ.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)}
-    {Vn : GField G (C.cellNum n)} {V : Data G C.toScales} {heM₁ : eM₁ ≤ C.mT + C.k}
-    {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ}
-    (hnum : H.OldTestsNumbers O n)
-    (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region) Vn ≠ 0)
-    (hreg : H.OldTestsNewRegular O ℓ σ hLR Vn V W ε) {c : (C.s (n + 1) hk).Idx}
-    (hc : c ∈ C.innerCubes hk σ.region)
-    {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ deviationBonds n hk c) :
-    bondDeviation (H.stepEvaluationField ℓ σ hLR W.sites V Vn)
-        (H.cubeTest.cubeReferenceField H.𝔱 n hk c (stepAverage C.toScales H.cubeTest.hr n hk Vn))
-        b ≤
-      ENNReal.ofReal (O.tailBound C (n + 1) * ε) :=
-  h.bondDeviation_cubeReferenceField_le n hk ℓ σ hLR Vn V heM₁ W ε hnum hP hreg c
-    (CubeSystem.cubeSupport_four_subset_unionSites hc) b hb
-
-/-- **`lem:old-tests`(iii), second claim** (Core): for a cube `□'` of `𝗌_{n+1}` in
-`Ω^{∼-1}_{n+1}`, if the field `V_n` deviates from `V^{(n)}` by at most `a(b)` at the bonds `b` of
-`(□'^{∼2})^*` and the test of the fluctuation `f''_{□'}` of the magnitudes `a` is below `ϑ_n`, then
-`f'_{□'}(V_n) ≤ 2 ϑ_n`.  For the field `V_n = e^{i g_n A} V^{(n)}` of the coordinates `A` the
-magnitudes `a(b) = g_n ‖A(b)‖` bound the deviation.  Proved from the first claim (with
-`C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`) and the triangle inequality of the deviation
-(`CubeTestParams.deviationTest_le_add`); the tests of `def:step-regions`(i) make the plaquette
-test of `□'` finite. -/
-theorem deviation_le_two_mul (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} {hk : n < C.k} {ℓ : Label C n}
-    {σ : ℓ.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} {Vn : GField G (C.cellNum n)}
-    {V : Data G C.toScales} {heM₁ : eM₁ ≤ C.mT + C.k}
-    {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ}
-    (hnum : H.OldTestsNumbers O n)
-    (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region) Vn ≠ 0)
-    (hreg : H.OldTestsNewRegular O ℓ σ hLR Vn V W ε) {c : (C.s (n + 1) hk).Idx}
-    (hc : c ∈ C.innerCubes hk σ.region)
-    {a : Fin 4 × Site (C.cellNum n) → ℝ≥0∞}
-    (ha : ∀ b ∈ deviationBonds n hk c,
-      bondDeviation Vn (H.stepEvaluationField ℓ σ hLR W.sites V Vn) b ≤ a b)
-    (hf : fluctuationTest hk a c < H.ϑ n) :
-    H.deviation n hk c Vn ≤ 2 * H.ϑ n := by
-  -- the plaquette test of `□'` is finite: its factor of the tests of `def:step-regions`(i) is not
-  -- zero
-  have htest :
-      H.cubeTest.test (n + 1) hk c (stepAverage C.toScales H.cubeTest.hr n hk Vn) ≠ ⊤ := by
-    intro htop
-    refine H.plaquetteTestProduct_ne_zero_iff.1 hP c
-      (Label.mem_inner_stepTestRegion_of_mem_innerCubes hc) ?_
-    rw [htop, ENNReal.top_div_of_ne_top hnum.ε_succ_ne_top, softChi_top]
-  rw [two_mul]
-  refine H.cubeTest.deviationTest_le_add (W := H.stepEvaluationField ℓ σ hLR W.sites V Vn) htest
-    (fun b hb ↦ ?_) fun b hb ↦ ?_
-  · exact ((ha b hb).trans_lt ((fluctuationTest_lt_iff (bot_lt_iff_ne_bot.2
-      hnum.ϑ_pos.ne')).1 hf b hb)).le
-  · exact (h.bondDeviation_reference_le_of_mem_innerCubes hnum hP hreg hc hb).trans
-      hreg.tailBound_mul_le
-
-end OldTestsConstants.Holds
-
-namespace MinimiserConstants.IsOldTestsConstants
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
-  {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
-  {O : OldTestsConstants}
-
-/-- The numbers of `lem:old-tests` with every smaller rate `δ ≤ δ₂` are numbers of the lemma. -/
-theorem of_δ₂_le (hO : K.IsOldTestsConstants hr hG eMc O) {δ : ℝ} (hδ : 0 < δ)
-    (hle : δ ≤ O.δ₂) : K.IsOldTestsConstants hr hG eMc (O.withδ₂ δ hδ) :=
-  fun C H hL heMc hP ↦ (hO C H hL heMc hP).of_δ₂_le hδ hle
-
-end MinimiserConstants.IsOldTestsConstants
 
 end WilsonLoop
 

@@ -3,8 +3,6 @@ module
 public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
-@[expose] public section
-
 /-!
 # The operators of a representation as continuous linear equivalences
 
@@ -17,6 +15,8 @@ statements: averages over the group, and the covariance of the derivatives of co
 
 * `Representation.toContinuousLinearEquiv ρ g`: `ρ g` as `V ≃L[𝕜] V`.
 -/
+
+@[expose] public section
 
 namespace Representation
 

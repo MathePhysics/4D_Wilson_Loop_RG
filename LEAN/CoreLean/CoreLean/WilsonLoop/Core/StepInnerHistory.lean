@@ -1,7 +1,11 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepTermPointwise
+public import CoreLean.WilsonLoop.Core.StepChangeMeasurability
 public import CoreLean.WilsonLoop.Core.StepTermDensity
+public import CoreLean.WilsonLoop.Core.StepTermIntegrand
+public import CoreLean.WilsonLoop.Core.StepTermMeasurable
+public import CoreLean.WilsonLoop.Core.StepTermPointwise
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.Constructions
 
 @[expose] public section
 
@@ -171,7 +175,9 @@ theorem ae_ae_notMem_badInner {B : BoundaryChangeConstants} (hB : K.IsBoundaryCh
   · refine Filter.Eventually.of_forall fun Aout => Filter.Eventually.of_forall fun Ain hb => ?_
     exact hb.1.2.1 hP
   have hS : ((T.componentFibre hT f φ).fibreStep (.ofCascade Ω R Λ) w Vout).Hyp B O :=
-    (T.componentFibre hT f φ).hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) ((T.componentFibre hT f φ).boundaryChangeParams hN _ hΛn) hw hP
+    (T.componentFibre hT f φ).hyp_toBoundaryChangeStep (.ofCascade Ω R Λ)
+        ((T.componentFibre hT f φ).boundaryChangeParams hN _
+      (((T.componentFibre hT f φ).containsBoundaryHull_iff_stepOuter_subset _).2 hΛn)) hw hP
   have hΛ' : Λ ⊆ C.cascadeStart hk Ω (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).R := by
     rw [Label.StepChoice.ofCascade_R_of_subset hR]
     exact hΛ
@@ -189,8 +195,10 @@ theorem ae_ae_notMem_badInner {B : BoundaryChangeConstants} (hB : K.IsBoundaryCh
     ((totalWeight_stepField T hT φ Ω Vout hw _).trans_ne h5) h6)
 
 /-- **For almost every field of the new term the old data have a history at almost every inner variable** (Core, the proof of `thm:step-density`, "The
-history"), at which the old term has a density and `χ_n(Ω_n) ≠ 0`. -/
-theorem IsDensityTerm.ae_mem_history {S : DensitySpaces N C} (ht : t.IsDensityTerm c D S) {B : BoundaryChangeConstants}
+history"), at which the old term has a density and `χ_n(Ω_n) ≠ 0`.  The weight of the old term
+is `1` (the merge stop-gap: the step tests are carried by the component densities, ledger). -/
+theorem IsDensityTerm.ae_mem_history {S : DensitySpaces N C} (ht : t.IsDensityTerm c D S)
+    (hw1 : t.weight = 1) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.stepOuter Ω ⊆ (T.W Ω).sites)
     (hR : R ⊆ t.label.regionInnerCubes Ω) (hΛ : Λ ⊆ C.cascadeStart hk Ω R) :
     ∀ᵐ y ∂t.stepTermMeasure c f T Ω R Λ, ∀ᵐ Ain, (y, Ain) ∉ badInner f hT Ω R Λ := by
@@ -208,7 +216,9 @@ theorem IsDensityTerm.ae_mem_history {S : DensitySpaces N C} (ht : t.IsDensityTe
     have hp := (T.componentFibre hT f φ).ae_stepField Ω (p := fun V ↦
       f.totalWeight φ (GField.glue t.haarBonds (GField.restrict t.haarBonds V) (f.rest φ)) ≠ 0 →
         t.testFunction c (f.fibrePoint φ (GField.restrict t.haarBonds V)) ≠ 0 → f.fibrePoint φ (GField.restrict t.haarBonds V) ∈ t.history)
-      (hφ.mono fun Vj hVj ↦ by rwa [fibrePoint_restrict_glue, GField.restrict_glue])
+      (hφ.mono fun Vj hVj h0 ↦ by
+        rw [fibrePoint_restrict_glue, GField.restrict_glue] at *
+        exact hVj h0 (by rw [hw1]; exact one_ne_zero))
     refine hp.mono fun Vout hVout => ?_
     exact ((ae_restrict_iff' ((T.componentFibre hT f φ).isStepReferenceFamily Ω Vout).measurableSet).1 hVout).mono fun w hwA =>
       ae_ae_notMem_badInner hT hB hN hΛn hR hΛ φ Vout w hwA

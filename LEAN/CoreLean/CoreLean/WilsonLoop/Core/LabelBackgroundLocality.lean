@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ComponentSupport
 public import CoreLean.WilsonLoop.Core.LabelBackground
 public import CoreLean.WilsonLoop.Core.RegularDataLayers
 public import CoreLean.WilsonLoop.Core.SupportPlusNeighbourhood

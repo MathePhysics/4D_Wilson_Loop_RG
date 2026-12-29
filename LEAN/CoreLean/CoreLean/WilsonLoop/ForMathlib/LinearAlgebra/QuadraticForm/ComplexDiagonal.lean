@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.OrthonormalEigenbasisOn
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricEigenspaces
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 
 /-!

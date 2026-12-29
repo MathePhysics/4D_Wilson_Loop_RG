@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-@[expose] public section
-
 /-!
 # Exchanging a list product with a `Finset` product
 
@@ -16,6 +14,8 @@ A Mathlib candidate, for `Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean`.
 Upstream's `RGConstruction.lean` proves the additive case as a private lemma
 (`RGConstruction.sum_list_map_sum`).
 -/
+
+@[expose] public section
 
 /-- **Exchanging a list product with a `Finset` product**:
 `∏_{x ∈ l} ∏_{i ∈ s} f x i = ∏_{i ∈ s} ∏_{x ∈ l} f x i`. -/

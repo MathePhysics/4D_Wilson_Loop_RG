@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Proof.LatticeInvariance
 public import CoreLean.WilsonLoop.Sanity.Gauge
 public import CoreLean.WilsonLoop.Geometry
 
-@[expose] public section
-
 /-!
 # The image of a loop under a symmetry of the lattice
 
@@ -27,6 +25,8 @@ expectations of the observables of an ensemble and of its image agree at every c
 * `CoreLean.WilsonLoop.Ensemble.observable_map`: `W_{h𝒞}(U) = W_𝒞(hU)`.
 * `CoreLean.WilsonLoop.Ensemble.expect_observable_map`: `𝔼[W_{h𝒞}] = 𝔼[W_𝒞]`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

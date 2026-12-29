@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.MultiscaleBridge
 public import CoreLean.WilsonLoop.Core.SequenceMeanTransports
 public import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 
-@[expose] public section
-
 /-!
 # Gauge covariance of the averages of a sequence: `M^j`, `Q'`, `Q` and `𝖢^{(2)}`
 
@@ -53,6 +51,8 @@ proof of `thm:unit-lattice`(iv).  The covariance of the operators built on them 
 * Core, `lem:average`(iii), `def:operators`, `def:relative-average-order`, `prop:relative-average`,
   `def:landau-operators`(iii), `thm:propagators`(iii), the proof of `thm:unit-lattice`(iv).
 -/
+
+@[expose] public section
 
 open Filter Topology
 

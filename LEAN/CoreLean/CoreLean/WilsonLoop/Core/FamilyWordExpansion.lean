@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.FamilyInsertions
 
-@[expose] public section
-
 /-!
 # The expansion of the word of a family in the localisation parameters, at its factors
 
@@ -78,6 +76,8 @@ local analytic factors (`IsArcFamily.dependsOnTouching_factorTensor`,
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), Section `sec:localisation-expansion`,
   `lem:word-expansion`, `eq:word-expansion`; Section `sec:dressed-loops`(b), (c).
 -/
+
+@[expose] public section
 
 open Finset Metric PiTensorProduct SimpleGraph ContinuousMultilinearMap.PartitionSplitting
 

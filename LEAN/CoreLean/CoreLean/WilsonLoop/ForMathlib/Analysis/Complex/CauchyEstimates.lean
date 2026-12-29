@@ -5,8 +5,6 @@ public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 
-@[expose] public section
-
 /-!
 # Cauchy estimates for the iterated derivatives of holomorphic maps of several variables
 
@@ -66,6 +64,8 @@ derivatives of positive order vanish on the diagonal.
 * A Mathlib candidate, for `Mathlib/Analysis/Complex/Liouville.lean`, next to
   `Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le`.
 -/
+
+@[expose] public section
 
 open Metric Set Filter Topology
 

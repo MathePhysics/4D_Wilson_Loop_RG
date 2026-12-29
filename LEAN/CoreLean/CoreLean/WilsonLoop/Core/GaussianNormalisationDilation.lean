@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.GaussianNormalisationLatticeSymm
 public import CoreLean.WilsonLoop.Core.TorusSequenceDilation
 public import CoreLean.WilsonLoop.Core.UnitDataDilation
 
-@[expose] public section
-
 /-!
 # `Z^{(n)}` of a torus in two readings of its lattices
 
@@ -34,6 +32,8 @@ form being invariant (`UnitFormData.IsDilation.unitForm_eq`), the normalisation
 * [WL] `eq:gaussian-normalisation`, the proof of `lem:infinite-volume` (the change of units).
 * Core, `def:unit-form`, `def:step-setting`, `eq:current`.
 -/
+
+@[expose] public section
 
 open Finset
 

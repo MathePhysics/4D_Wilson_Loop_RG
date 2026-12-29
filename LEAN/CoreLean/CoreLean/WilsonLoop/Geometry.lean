@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Lattice
 
-@[expose] public section
-
 /-!
 # The shape of a loop on the torus
 
@@ -38,6 +36,8 @@ are read on the preimage of the loop in `ℝ⁴`.
 * The chord–arc constant is not defined as a number: only the bound `Λ(C) ≤ Λ` is used.
 * The distance on `Fin 4 → ℝ` is the `ℓ^∞`-distance, which is the distance of [WL].
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -6,8 +6,6 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 
-@[expose] public section
-
 /-!
 # The Gaussian integral of a positive definite operator: `(2π)^{n/2} det(A)^{-1/2}`
 
@@ -42,6 +40,8 @@ A Mathlib candidate, for `Mathlib/Analysis/SpecialFunctions/Gaussian/`.
 * Core `lem:determinant-polymers`, through [WL] `lem:zero-coupling-family`: the Gaussian
   integrals `(2π)^{n/2} det(Γ)^{-1/2}` of the fluctuation field.
 -/
+
+@[expose] public section
 
 open MeasureTheory Real Module
 open scoped RealInnerProductSpace

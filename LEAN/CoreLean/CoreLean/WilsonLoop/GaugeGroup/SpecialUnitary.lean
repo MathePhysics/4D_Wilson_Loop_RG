@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
 public import CoreLean.WilsonLoop.GaugeGroup.Killing
 
-@[expose] public section
-
 /-!
 # The gauge group `SU(N)`: compact, connected, simple, with Killing constant `κ = 2N²`
 
@@ -69,6 +67,8 @@ for every group whose Lie algebra contains these matrices.
 * [WL] `sec:lattice-theory`, `lem:invariant-forms`, `eq:killing-constant`,
   `eq:one-loop-coefficient`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

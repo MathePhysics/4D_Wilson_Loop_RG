@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.ListProdExp
 public import CoreLean.WilsonLoop.GaugeGroup.ComplexRepresentation
 public import CoreLean.WilsonLoop.Lattice.GFieldConfig
 
-@[expose] public section
-
 /-!
 # Transports of a representation at the moved configurations `e^{iB¹}⋯e^{iBᵐ}V`
 
@@ -87,6 +85,8 @@ the ordered product over the bonds.
 * [WL] `lem:tensor-size` and its proof (the paragraph before `eq:tensor-size-condition`),
   `lem:tensor-members`.
 -/
+
+@[expose] public section
 
 open Complex
 

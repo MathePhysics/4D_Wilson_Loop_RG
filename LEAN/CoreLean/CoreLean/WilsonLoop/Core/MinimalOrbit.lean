@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.CriticalFields
 
-@[expose] public section
-
 /-!
 # The minimal orbit on a support, and the plaquette test of a cube at a minimiser
 
@@ -76,6 +74,8 @@ of this file at those numbers without hypothesis.
 * Core, `def:regular-fields`, `def:minimal`, `thm:minimiser`(i), (ii), `thm:support`,
   `def:cube-minimiser`(ii), `eq:plaquette-test`.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

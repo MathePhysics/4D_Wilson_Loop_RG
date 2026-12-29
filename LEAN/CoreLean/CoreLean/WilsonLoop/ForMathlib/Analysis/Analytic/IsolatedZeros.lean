@@ -5,8 +5,6 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Group.Quotient
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Quotient
 
-@[expose] public section
-
 /-!
 # The identity theorem for values in a closed subspace
 
@@ -31,6 +29,8 @@ reality of a function, to the complex plane.
   its form from values at real points.
 * `RCLike.tendsto_ofReal_nhdsNE`: the real points accumulate at a real point of `ℂ` (or `ℝ`).
 -/
+
+@[expose] public section
 
 open Filter Topology
 

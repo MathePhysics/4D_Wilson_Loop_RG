@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LabelComponentBonds
 public import CoreLean.WilsonLoop.Core.RLabelComponents
 public import CoreLean.WilsonLoop.Core.StageHaarBonds
 

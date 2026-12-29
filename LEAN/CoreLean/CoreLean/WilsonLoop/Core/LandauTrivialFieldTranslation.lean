@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LandauFamilyMap
+public import CoreLean.WilsonLoop.Core.LandauTrivialField
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
 
 /-!

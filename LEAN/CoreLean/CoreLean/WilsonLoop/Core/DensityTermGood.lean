@@ -276,7 +276,7 @@ theorem IsDensityTerm.oldTerm_isGoodAt (h : t.IsDensityTerm c Dc Sp) (hM : (C.L 
   -- the sites of the blocks
   have hblk : ∀ y ∈ blockSet (oldSeq D.toSeqDom n) (t.oldTerm c D (Nat.le_of_succ_le hn1) lam Ωb i).𝔅, D.toSeqDom.ef y ∈ C.toScales.toTorus Xn := fun y hy => by
     obtain ⟨y, rfl⟩ := exists_cast_eq D y
-    rw [ef_cast]
+    rw [DomainSeq.ef_cast_eq_emb]
     exact Scales.emb_mem_toTorus.2 (hsites y hy)
   have hdom : (h.bdTerm hn1 hL hR hΩ i).dom ⊆ P.X := by rw [hPX]; exact h.bdTerm_dom_subset (hn1 := hn1) hi hsites
   have hmove : ∀ {U : Config N (SequenceAverages.N0 D.toSeqDom)} {A p : Form1 N (SequenceAverages.N0 D.toSeqDom)} {K : Form2 N (SequenceAverages.N0 D.toSeqDom)}

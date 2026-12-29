@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LocDomainGrid
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 public import CoreLean.WilsonLoop.Core.SupportBridge
 
-@[expose] public section
-
 /-!
 # Families of terms of upstream from terms of the unions of cubes
 
@@ -52,6 +50,8 @@ the vanishing for large domains, the gauge invariance and the dependence on the 
 
 * Core `lem:pair-terms`, `def:localisation`(i), (iii), (iv); upstream's `def:regular-terms`.
 -/
+
+@[expose] public section
 
 open Set
 

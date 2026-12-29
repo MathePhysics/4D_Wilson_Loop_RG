@@ -27,11 +27,6 @@ injective symbol of the gradient (`RealForm.isPosDef_adjoint_comp_self`).
   `ι × X` is the sum of those of the slices.
 * `RealForm.adjoint_prodSndMap`, `RealForm.IsPosDef.prodSndMap`: the adjoint of a map acting on
   each slice acts on each slice, and it is positive definite when the map of one slice is.
-
-## Implementation notes
-
-Goes with `RealForm` (`LinearAlgebra/Complex/RealForm.lean`), and with it a Mathlib candidate,
-next to the complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
 -/
 
 @[expose] public section

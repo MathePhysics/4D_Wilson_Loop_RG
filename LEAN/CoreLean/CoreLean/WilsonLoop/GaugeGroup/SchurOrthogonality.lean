@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.SchurOrthogona
 public import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
 public import CoreLean.WilsonLoop.GaugeGroup.IrrepUnitary
 
-@[expose] public section
-
 /-!
 # Schur orthogonality for the irreducible unitary representations of the gauge group
 
@@ -57,6 +55,8 @@ is a probability measure.  With Mathlib's (unnormalised) characters the latter r
 * [WL] `def:loop-ensemble`(iii) (the irreducible unitary representations and their normalised
   characters), `eq:lattice-measure` (the normalised Haar measure).
 -/
+
+@[expose] public section
 
 open MeasureTheory Module
 open scoped InnerProductSpace ComplexConjugate

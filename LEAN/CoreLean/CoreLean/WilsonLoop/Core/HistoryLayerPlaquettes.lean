@@ -1,7 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.OperationHistory
-public import CoreLean.WilsonLoop.Core.HistoryNumbersRegular
 public import CoreLean.WilsonLoop.Core.HistoryRegular
 public import CoreLean.WilsonLoop.Core.LabelBackground
 
@@ -156,7 +154,7 @@ formation `F` at which `χ_m(Ω_m)` does not vanish, `A_j(U) ≤ β_j` for `j �
 `U` of `V` (`Label.LayerPlaquettesLE`).  `HistoryLayerPlaquettes` asks it of every formation
 (`historyLayerPlaquettes_iff`). -/
 def FormationLayerPlaquettes {m : ℕ} {ℓ : Label C m} (F : ℓ.Formation) (β : ℕ → ℝ) : Prop :=
-  1 ≤ m → ∀ V : Data G C.toScales, F.HasOperationHistory H V → H.labelTest ℓ (V m) ≠ 0 →
+  1 ≤ m → ∀ V : Data G C.toScales, F.HasHistory H V → H.labelTest ℓ (V m) ≠ 0 →
     ℓ.LayerPlaquettesLE (ℓ.backgroundField H.cubeTest H.𝔱 V) β
 
 /-- **A step keeps the bound of the background** (Core, the proof of `prop:history-regular`(ii), "a

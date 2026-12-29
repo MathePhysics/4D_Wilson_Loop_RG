@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Average
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
 public import Mathlib.RingTheory.DedekindDomain.Basic
 
-@[expose] public section
-
 /-!
 # Schur orthogonality for representations of compact groups
 
@@ -66,6 +64,8 @@ With no unitarity, the rank-one operator `x ↦ ℓ' x v` gives the relation aga
 * [WL] `def:loop-ensemble`(iii) (irreducible unitary representations of the compact gauge group and
   the normalised Haar measure, after `eq:lattice-measure`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Module
 open scoped InnerProductSpace ComplexConjugate

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.BoundaryTransportLie
 public import CoreLean.WilsonLoop.Core.EffectiveTerms
 
-@[expose] public section
-
 /-!
 # The rotation and the boundary field of a move
 
@@ -18,6 +16,8 @@ one for a term at scale `n + 1`.
 * `moveGauge`, `moveRotation`, `moveField`: the transformation on the support, the rotation `u_𝐇⁻¹r`, and the boundary field `𝒯_𝐇h`.
 * `isRotation_moveRotation`, `anchorBound_moveRotation`, `isBoundaryField_moveField`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator Topology
 open NormedSpace

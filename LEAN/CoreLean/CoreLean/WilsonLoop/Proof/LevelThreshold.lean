@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.RGConstruction
 public import CoreLean.WilsonLoop.Proof.InverseSquare
 
-@[expose] public section
-
 /-!
 # The level threshold `q_♯`
 
@@ -29,6 +27,8 @@ each argument and, for every `c`, equal to `0` for all sufficiently small `ḡ`.
   `ḡ⁻² + b q - C_W ≥ γ_♯(c)⁻²` for `q ≥ q_♯(c, ḡ)`.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace CoreLean
@@ -45,13 +45,18 @@ section
 
 variable {b CW : ℝ} {γsharp : ℝ → ℝ}
 
-/-- `q_♯` is nondecreasing in `c`, because `γ_♯` does not increase. -/
-theorem levelThreshold_mono_left (hb : 0 < b) {c c' : ℝ} (gbar : ℝ)
-    (hpos : 0 < γsharp c') (hle : γsharp c' ≤ γsharp c) :
-    levelThreshold b CW γsharp c gbar ≤ levelThreshold b CW γsharp c' gbar := by
+/-- **`q_♯` does not decrease when the value of the bound decreases**: if
+`0 < γ_♯'(c') ≤ γ_♯(c)`, then `q_♯(c, ḡ)` with the bound `γ_♯` is at most `q_♯(c', ḡ)` with the
+bound `γ_♯'`.  With one bound `γ_♯`, which does not increase, `q_♯` is nondecreasing in `c`. -/
+theorem levelThreshold_le_levelThreshold (hb : 0 < b) {γsharp' : ℝ → ℝ} {c c' : ℝ} (gbar : ℝ)
+    (hpos : 0 < γsharp' c') (hle : γsharp' c' ≤ γsharp c) :
+    levelThreshold b CW γsharp c gbar ≤ levelThreshold b CW γsharp' c' gbar := by
   unfold levelThreshold
   have := zpow_le_zpow_left_of_nonpos₀ (n := -2) (by norm_num) hpos hle
   gcongr
+
+@[deprecated (since := "2026-12-26")]
+alias levelThreshold_mono_left := levelThreshold_le_levelThreshold
 
 /-- `q_♯` is nondecreasing in `ḡ`. -/
 theorem levelThreshold_mono_right (hb : 0 < b) (c : ℝ) {g g' : ℝ} (hg : 0 < g) (hgg' : g ≤ g') :
@@ -110,7 +115,7 @@ def Constants.ofThreshold (γ₀ b b' CW : ℝ) (γsharp : ℝ → ℝ) (hγ₀ 
   b_le := hbb'
   CW_nonneg := hCW
   qsharp_mono_left c c' g hc hcc' _ _ :=
-    levelThreshold_mono_left hb g (hpos c' (hc.trans hcc')) (hanti c c' hc hcc')
+    levelThreshold_le_levelThreshold hb g (hpos c' (hc.trans hcc')) (hanti c c' hc hcc')
   qsharp_mono_right c _ _ _ hg hgg' _ := levelThreshold_mono_right hb c hg hgg'
   qsharp_eq_zero c hc := exists_levelThreshold_eq_zero hb hCW (hpos c hc)
 

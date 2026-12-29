@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.InfiniteVolume
 
-@[expose] public section
-
 /-!
 # Families of integrands of the infinite-volume limit with uniform bounds
 
@@ -37,6 +35,8 @@ is finite and independent of `k`".  The uniform bounds are asked on the compact 
 
 * Supplement `S-lem:infinite-volume`, `S-prop:top-level` (e).
 -/
+
+@[expose] public section
 
 open Set MeasureTheory EuclideanSpace
 open scoped Real

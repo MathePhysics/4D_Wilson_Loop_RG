@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.Core.MeanTransportsAverages
 public import CoreLean.WilsonLoop.Core.SymbolBridges
 public import CoreLean.WilsonLoop.Core.UnitForm
 
-@[expose] public section
-
 /-!
 # The symmetries of the lattice as upstream's isometries `(P, t)`
 
@@ -87,6 +85,8 @@ The two conventions differ in one respect: upstream transports a configuration f
 * [WL], the paragraphs before `cor:symmetries` and `lem:lattice-invariance`; Core
   `def:grid-maps`(iii), `thm:unit-lattice`(iv)(b), `lem:permuted-grid-maps`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

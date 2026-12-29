@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 public import CoreLean.WilsonLoop.Core.UnitForm
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
 
-@[expose] public section
-
 /-!
 # Covariance of the maps of the unit lattice: `C̃`, `C̃^{(2)}`, `h`, `C` and `𝐆^{(2)}`
 
@@ -56,6 +54,8 @@ mean transports (upstream's `RelativeAverage.trans_gauge`).
 * Core, `def:unit-average`, `lem:unit-maps`(iv), `def:unit-form`(i) and the remark after it,
   `def:group-mean`, `lem:group-mean`, the proof of `thm:unit-lattice`(iv).
 -/
+
+@[expose] public section
 
 open Filter Topology
 

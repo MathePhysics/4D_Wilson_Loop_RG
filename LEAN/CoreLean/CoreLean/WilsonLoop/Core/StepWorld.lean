@@ -262,7 +262,7 @@ structure StepWorld (Φ : StepFrame C G) where
   isOldTests : Φ.c.minimiser.IsOldTestsConstants Φ.c.hr Φ.c.hG Φ.c.eMc O
   mean : Φ.c.historyTests.UsesMeanTransports
   cr : ℝ
-  isReference : Φ.c.minimiser.IsReferenceConst Φ.c.hr Φ.c.hG cr
+  isReference : Φ.c.minimiser.IsStepReferenceConstant Φ.c.hr Φ.c.hG cr
   cd : ℝ
   isBoundaryDefined : Φ.c.minimiser.IsBoundaryDefinedConst Φ.c.eMc cd
   /-- The bound `cs` of the constants of the data of a step in the support of its region, against the numbers of the geometry of a step. -/
@@ -383,7 +383,8 @@ structure TorusStep {Φ : StepFrame C G} (𝒲 : StepWorld Φ) {n : ℕ} (hk : n
   β₀ : ∀ j, 1 ≤ j → j ≤ n → 𝒞₀.β j = Dc.β j
   β₁ : ∀ j, 1 ≤ j → j ≤ n → 𝒞₁.β j = Dc.β j + Dc.βc j
   T₀ : ∀ j, 1 ≤ j → j ≤ n → (𝒞₀.T j).E = regularTermFamily Φ.D₀ Dc.E j
-  T₁ : ∀ j, 1 ≤ j → j ≤ n → (𝒞₁.T j).E = regularTermFamily Φ.D₀ (fun j hj => (Dc.E j hj).add (Dc.Ec j hj)) j
+  T₁ : ∀ j, 1 ≤ j → j ≤ n → (𝒞₁.T j).E = regularTermFamily Φ.D₀ (fun j hj =>
+      (Dc.E j hj + Dc.Ec j hj)) j
   /-- The terms of the first family are defined on the full spaces, those of the sum on the moved pairs of the classes. -/
   full₀ : ∀ j, (𝒞₀.T j).IsFull
   args₁ : ∀ j, 1 ≤ j → j ≤ n → (fun X => (𝒞₁.T j).dom.arg X) = moveArgs Φ.Q₀ j (min Φ.c.ᾱ₀ Φ.c.ᾱ₁) (pairClass Φ.Q₀ (min Φ.c.ᾱ₀ Φ.c.ᾱ₁) (Φ.collected Rf) j)
@@ -445,7 +446,8 @@ def Eg : RegularFamily N (C.pi (n + 1) hk) (C.cells (n + 1) hk) := (regularFamil
 
 /-- **The new regular terms `𝐄_c^{(n+1)}`**: the gain and the `𝐑`-terms which the step collects. -/
 def Ec : RegularFamily N (C.pi (n + 1) hk) (C.cells (n + 1) hk) :=
-  𝒯.Eg.add (RegularFamily.sum fun j : Fin n => if h : (j + 1 : ℕ) + Φ.c.collection.depth C (j + 1) = n + 1 then (Rf (j + 1) (j.2.trans hk)).collectedInto h hk else ⟨fun _ _ _ => 0⟩)
+  𝒯.Eg + RegularFamily.sum fun j : Fin n => if h : (j + 1 : ℕ) + Φ.c.collection.depth C
+      (j + 1) = n + 1 then (Rf (j + 1) (j.2.trans hk)).collectedInto h hk else ⟨fun _ _ _ => 0⟩
 
 include 𝒯 in
 /-- The radii of the pairs of the constructions are half of the radii of the sets at which the new `𝐑`-terms are formed. -/

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvo
 public import CoreLean.WilsonLoop.GaugeGroup.SchurOrthogonality
 public import CoreLean.WilsonLoop.Sanity.Gauge
 
-@[expose] public section
-
 /-!
 # The Haar integrals of a link variable which occurs twice
 
@@ -63,6 +61,8 @@ For a probability measure, such as `haar G`, the mean `⨍` is the integral
   characters), `eq:lattice-measure` (the normalised Haar measure), `eq:pre-grouping` (the words of
   the loops, integrated over the link variables).
 -/
+
+@[expose] public section
 
 open MeasureTheory Module
 open scoped ComplexConjugate Matrix.Norms.L2Operator

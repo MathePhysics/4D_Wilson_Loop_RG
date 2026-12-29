@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.Core.JacobianLevelLocality
 public import CoreLean.WilsonLoop.Core.SmallCubeAverages
 public import CoreLean.WilsonLoop.Lattice.ConfigCastMove
 
-@[expose] public section
-
 /-!
 # The complex part of `lem:pair-terms`(i) from upstream's `unitLocalField`, for `28 ≤ L`
 
@@ -75,6 +73,8 @@ derives the complex part from `unitLocalField`.
 * Core, `lem:pair-terms`(i), `lem:unit-local-field`, `lem:unit-objects`, `def:walk-cubes`,
   `def:pair-space`, `lem:space-admissible`, `eq:space-admissible`, `lem:jacobian-factor`.
 -/
+
+@[expose] public section
 
 open Finset
 

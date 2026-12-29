@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LoopWordDeriv
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.Pi
 public import CoreLean.WilsonLoop.Lattice.ComplexTransport
 
-@[expose] public section
-
 /-!
 # The words of the loops at the complexified transports, and their integrals
 
@@ -61,6 +59,8 @@ cut-offs restricting the fields to a bounded set, so do the lemmas with constant
 * [WL] `lem:tensor-size`, `lem:tensor-members`, `prop:old-regions`(iii), and the analyticity part
   of the proof of `lem:new-insertions`.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory Set Topology
 
@@ -121,6 +121,7 @@ theorem differentiableOn_familyLoopsWord_transportC
 
 variable [FiniteDimensional ℂ F] {X : Type*} [MeasurableSpace X] {μ : Measure X} {U : Set F}
 
+omit [FiniteDimensional ℂ F] in
 /-- **The integral of the word at the transports of holomorphic moves is holomorphic, under a
 dominating function** ([WL] `prop:old-regions`(iii) and the analyticity part of the proof of
 `lem:new-insertions`: the insertions made at the step, integrals over the fields of words at the
@@ -213,6 +214,7 @@ theorem analyticOnNhd_integral_familyLoopsWord_transportC_of_dominated
   (differentiableOn_integral_familyLoopsWord_transportC_of_dominated hG π τ hU γ hV hBs_meas
     hBs_mem hBs_diff hY_meas hY_diff h_bound).analyticOnNhd_of_finiteDimensional hU
 
+omit [FiniteDimensional ℂ F] in
 /-- **The integral of the word at the transports of locally bounded moves is holomorphic**: under
 the hypotheses of
 `CoreLean.WilsonLoop.differentiableOn_integral_familyLoopsWord_transportC_of_dominated` with the
@@ -262,6 +264,7 @@ theorem analyticOnNhd_integral_familyLoopsWord_transportC_of_bounded_moves
 
 variable [IsFiniteMeasure μ]
 
+omit [FiniteDimensional ℂ F] in
 /-- **The integral of the word at the transports of holomorphic moves is holomorphic, over a
 finite measure** ([WL] `prop:old-regions`(iii), `lem:new-insertions`, with the cut-offs restricting
 the fields to a bounded set): for a gauge field `V x` and moves `Bʲ(z, x)` depending on a point `x`

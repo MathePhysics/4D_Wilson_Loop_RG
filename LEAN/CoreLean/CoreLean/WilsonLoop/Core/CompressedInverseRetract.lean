@@ -2,8 +2,6 @@ module
 
 public import CoreLean.CompressedInverse
 
-@[expose] public section
-
 /-!
 # The compressed inverse through a model of the range of the projection
 
@@ -36,6 +34,8 @@ The general statements take `u : (Module.End ℂ W)ˣ`; the `_of_eq` versions ar
 model of the range (`r i = 1`, `i r = Π`), from which the general ones follow.  The idempotence of
 `Π` is not a hypothesis: it follows from `i u r = Π` and `r i u = 1`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

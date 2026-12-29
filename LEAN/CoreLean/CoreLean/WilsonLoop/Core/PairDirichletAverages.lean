@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.DirichletTorus
 public import CoreLean.WilsonLoop.Core.PairConeAverages
 
-@[expose] public section
-
 /-!
 # Upstream's Dirichlet operators at the Core's pairs on the torus
 
@@ -35,6 +33,8 @@ torus are therefore the Core's operators of the pair.
 
 * Core, `def:average`, `def:dirichlet-domain`, `def:landau-operators`(iv), `def:unit-form`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -4,8 +4,6 @@ public import CoreLean.BlockPartition
 public import CoreLean.Lattice
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
 
-@[expose] public section
-
 /-!
 # The `ℓ^∞`-distance of the discrete torus and its balls
 
@@ -44,6 +42,8 @@ can be moved to `CoreLean/BlockPartition.lean` unchanged.  `Blocks.Pt N` and `Co
 are both `Fin 4 → ZMod N`.  The balls are `Finset`s of the finite torus, so `siteBox` and its
 lemmas assume `[NeZero n]` (for `n = 0`, `ZMod 0 = ℤ` is infinite).
 -/
+
+@[expose] public section
 
 open Finset
 

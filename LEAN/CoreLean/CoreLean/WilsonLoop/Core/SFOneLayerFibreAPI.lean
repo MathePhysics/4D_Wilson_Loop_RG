@@ -3,8 +3,6 @@ module
 public import CoreLean.SFOneLayerFibre
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 
-@[expose] public section
-
 /-!
 # Upstream's one-layer fibre energy through the wedge norm
 
@@ -22,6 +20,8 @@ file reads it through `wedgeNormSq` (`ForMathlib/Analysis/InnerProductSpace/Lagr
 An upstream candidate, for `CoreLean/SFOneLayerFibre.lean`, where `fibre_energy` would be stated
 through `wedgeNormSq`; upstream's file is not edited here.
 -/
+
+@[expose] public section
 
 namespace CoreLean.SFOneLayer
 

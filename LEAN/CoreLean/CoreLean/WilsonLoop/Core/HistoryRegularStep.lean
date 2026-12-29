@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.OldTestsSmallData
 public import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
 public import CoreLean.WilsonLoop.Core.FirstStepRegular
 public import CoreLean.WilsonLoop.Core.LabelBackground

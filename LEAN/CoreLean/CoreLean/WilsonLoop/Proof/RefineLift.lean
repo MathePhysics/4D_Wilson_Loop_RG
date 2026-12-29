@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Proof.ChordBelowArc
 public import CoreLean.WilsonLoop.Proof.Refine
 public import CoreLean.WilsonLoop.Proof.Separation
 
-@[expose] public section
-
 /-!
 # The lengths of a loop read on a finer lattice
 
@@ -42,6 +40,8 @@ so that the chord–arc constant `Λ(C)` and the ratio `P(C)/r(C)`, on which the
 * `CoreLean.WilsonLoop.Loop.isolationRatio_refine_le`: `P(C)/r(C) ≤ max(2 P_q(C), 8)` on every
   finer lattice.
 -/
+
+@[expose] public section
 
 noncomputable section
 

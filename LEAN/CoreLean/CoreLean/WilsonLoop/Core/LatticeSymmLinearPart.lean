@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
 public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 
-@[expose] public section
-
 /-!
 # The linear part of a symmetry of the lattice
 
@@ -35,6 +33,8 @@ symmetries are covariant under them (Balaban supplement, `lem:second-order-vanis
 Both structures use the convention `(O x)_{σ μ} = ε_μ x_μ`, with the signs `ε_μ` indexed by the
 source axis, and the composition `(h k).ε_μ = h.ε_{k.σ μ} k.ε_μ`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop.LatticeSymm
 

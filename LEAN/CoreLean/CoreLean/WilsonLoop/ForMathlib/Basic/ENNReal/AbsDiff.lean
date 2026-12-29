@@ -5,8 +5,6 @@ public import Mathlib.Basic.ENNReal.Inv
 public import Mathlib.Basic.ENNReal.Real
 public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
 
-@[expose] public section
-
 /-!
 # The absolute difference of two extended nonnegative reals
 
@@ -33,6 +31,8 @@ The definition and the general API of `absDiff` are in
 `Mathlib/Topology/Instances/NNReal` (`NNReal.absDiff_eq_nndist`) and
 `Mathlib/Topology/Instances/ENNReal` (the rest).
 -/
+
+@[expose] public section
 
 open scoped ENNReal NNReal
 

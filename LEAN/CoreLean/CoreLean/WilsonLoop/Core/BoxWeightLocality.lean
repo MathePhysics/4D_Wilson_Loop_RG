@@ -318,10 +318,8 @@ theorem treatedBoxBonds_subset_bondsWithin (hX : ℓ.IsSmallOld P X) :
 
 /-- **Distinct small and old components are disjoint.** -/
 theorem disjoint_unionSites (hX : ℓ.IsSmallOld P X) (hY : ℓ.IsSmallOld P Y) (hXY : X ≠ Y) :
-    Disjoint ((C.pi n ℓ.ord_le).unionSites X) ((C.pi n ℓ.ord_le).unionSites Y) := by
-  have hd := Cubes.disjoint_of_mem_touchComponents hX.mem_largeComponents hY.mem_largeComponents hXY
-  exact disjoint_left.2 fun x hx hx' ↦ disjoint_left.1 hd (CubeGrid.mem_unionSites.1 hx)
-    (CubeGrid.mem_unionSites.1 hx')
+    Disjoint ((C.pi n ℓ.ord_le).unionSites X) ((C.pi n ℓ.ord_le).unionSites Y) :=
+  disjoint_unionSites_of_mem_largeComponents hX.mem_largeComponents hY.mem_largeComponents hXY
 
 /-- **The bonds with an end in the box of a second component `Y` are not bonds in `X`.** -/
 theorem disjoint_treatedBoxBonds_bondsWithin (hX : ℓ.IsSmallOld P X) (hY : ℓ.IsSmallOld P Y)

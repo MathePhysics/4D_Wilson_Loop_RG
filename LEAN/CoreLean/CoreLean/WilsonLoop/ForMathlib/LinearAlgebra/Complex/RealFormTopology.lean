@@ -24,11 +24,6 @@ Gram family `x ↦ t(x)^* t(x)` of a continuous family `t` (`Continuous.linearMa
 * `ZeroCouplingSetting.exists_hasFibreSymbol_chainLandauGramOne` (`LandauSymbolsKernel`, the local
   `hadj`) and `ZeroCouplingSetting.continuous_hessianSymbol` (`TowerCurvatureSymbol`) prove
   instances of `Continuous.realFormAdjoint_comp_self` by hand; rewire them to it.
-
-## Implementation notes
-
-Goes with `RealForm` (`Complex/RealForm.lean`), and with it a Mathlib candidate, next to the
-complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
 -/
 
 @[expose] public section

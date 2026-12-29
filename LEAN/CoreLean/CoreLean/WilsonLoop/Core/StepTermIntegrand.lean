@@ -91,6 +91,65 @@ variable {H : HistoryTests C G} [NeZero N] {r : ℝ} {L : ℕ} {O : OldTestsCons
   {σ : ℓ.StepChoice hk} {Vout : ℓ.stepOutBonds σ.region → G.carrier}
   {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
 
+/-- **At the inner fields which the integrand of a region reads, the fluctuation lies in the domain
+and the tests of the step pass** (Core, the proof of `lem:step-term`, "The Gaussian weight" and
+"The history"), at a choice `σ`, a field `W ∈ 𝒲` at which `χ_{n+1}(Ω_{n+1}) ≠ 0` and the hypotheses
+of `prop:boundary-change` hold at the step of the fibre, and a union `Λ` in the start of the
+cascade: where `A'^{out} ∈ 𝒜'_out`, the outer factor and `χ^{(n)}(Λ)` at `A^in + A'^{out}` do not
+vanish, the fluctuation `A = A^in + A^{out}` satisfies `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`, and if
+`ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) ≠ 0` at `V_n(A)`, then `χ_n(Ω_n) ≠ 0` and the tests of the step
+pass there (`labelTest_stepField_change_ne_zero`, `stepTestsPass_stepField_change`, at
+`Ψ_{n+1}(A^in + A'^{out}) = A`, `change_innerOuterFluct`). -/
+theorem innerOuterFluct_mem_fluctDomain_and_stepTestsPass {B : BoundaryChangeConstants}
+    (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hw : w ∈ T.regularSet σ.region Vout)
+    (hS : (T.fibreStep σ w Vout).Hyp B O)
+    (hχ : H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites σ.region)
+      (H.stepNewField ℓ T.hLR σ.region w (T.outField σ.region Vout)) ≠ 0)
+    (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n)) {R : Finset (C.s (n + 1) hk).Idx}
+    (hR : σ.R = R) {Λ : Finset (C.r (n + 1) hk).Idx} (hΛ : Λ ⊆ C.cascadeStart hk σ.region R)
+    {t' : ℝ≥0∞} {Aout : σ.outerBonds Λ → LieSpace H.cubeTest.hG}
+    (hAout : Aout ∈ (T.fibreStep σ w Vout).outerPreDomain Λ)
+    (h0 : (T.fibreStep σ w Vout).regionOuterFactor Λ (H.ϑ n) t' (ℓ.stepInnerCubes σ \ R) R
+      (H.stepRadius O n) Aout ≠ 0)
+    {Ain : σ.innerBonds Λ → LieSpace H.cubeTest.hG}
+    (hχΛ : fluctPassProduct hk (H.ϑ n) (fluctMagnitude (T.fibreStep σ w Vout).g
+      ((T.fibreStep σ w Vout).fluct (σ.innerOuterFluct (T.fibreStep σ w Vout).P.hG Λ Ain Aout)))
+      (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) ≠ 0) :
+    σ.innerOuterFluct H.cubeTest.hG Λ Ain ((T.fibreStep σ w Vout).outerField Λ Aout) ∈
+        fluctDomain H.cubeTest.hG T.g (H.stepRadius O n) ∧
+      (T.zetaTestWeight σ w Vout
+          (σ.innerOuterFluct H.cubeTest.hG Λ Ain ((T.fibreStep σ w Vout).outerField Λ Aout)) ≠ 0 →
+        H.labelTest ℓ ((T.fibreStep σ w Vout).stepField
+          (σ.innerOuterFluct H.cubeTest.hG Λ Ain ((T.fibreStep σ w Vout).outerField Λ Aout))) ≠ 0 ∧
+        H.StepTestsPass ℓ σ ((T.fibreStep σ w Vout).stepField
+          (σ.innerOuterFluct H.cubeTest.hG Λ Ain
+            ((T.fibreStep σ w Vout).outerField Λ Aout)))) := by
+  subst hR
+  have hX : refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ ⊆ ℓ.stepInnerCubes σ \ σ.R :=
+    CubeSystem.refine_subset_innerCubes_sdiff hΛ
+  -- at the variable `A' = A^in + A'^out`, the weight of the region and `𝟏_dom(Ψ_{n+1}(A'))` do not
+  -- vanish
+  have hne := ne_of_eq_of_ne ((T.fibreStep σ w Vout).regionChangeIntegrand_innerOuterFluct hΛ Ain
+    Aout hϑ t' hX σ.R fun _ ↦ (1 : ℝ)) (smul_ne_zero h0 (smul_ne_zero hχΛ one_ne_zero))
+  obtain ⟨-, hrest⟩ := smul_ne_zero_iff.1 hne
+  obtain ⟨hrcw, hind⟩ := smul_ne_zero_iff.1 hrest
+  have hAdom := Set.mem_of_indicator_ne_zero hind
+  have hAin : Ain ∈ boundaryDomain T.g := hS.fluctDomain_subset_boundaryDomain
+    (CubeSystem.mem_fluctDomain_of_fluctPassProduct_ne_zero hϑ hχΛ)
+  have hmem := (Set.ext_iff.1 ((T.fibreStep σ w Vout).innerOuterEquiv_preimage_preDomain hΛ)
+    (Aout, Ain)).2 ⟨hAout, hAin⟩
+  have hA' : σ.innerOuterFluct (T.fibreStep σ w Vout).P.hG Λ Ain Aout ∈
+      (T.fibreStep σ w Vout).preDomain :=
+    (congrArg (· ∈ (T.fibreStep σ w Vout).preDomain)
+      (Label.StepChoice.innerOuterEquiv_apply _ (Aout, Ain))).mp hmem
+  have hch := (T.fibreStep σ w Vout).change_innerOuterFluct hΛ Ain Aout
+  refine ⟨hch ▸ hAdom, fun hz ↦ ?_⟩
+  have hz' := (congrArg (T.zetaTestWeight σ w Vout · ≠ 0) hch).mpr hz
+  exact ⟨(congrArg (fun A ↦ H.labelTest ℓ ((T.fibreStep σ w Vout).stepField A) ≠ 0) hch).mp
+      (T.labelTest_stepField_change_ne_zero hB hw hS hχ hA' hAdom hrcw hz'),
+    (congrArg (fun A ↦ H.StepTestsPass ℓ σ ((T.fibreStep σ w Vout).stepField A)) hch).mp
+      (T.stepTestsPass_stepField_change hB hw hS hχ hA' hAdom hrcw hz').1⟩
+
 /-- **The integral over the inner variable at an outer variable is the inner integral** (Core, the proof of `lem:step-term`, "The Gaussian weight": "the
 integral over `A^in` at a fixed outer variable is therefore the inner integral `𝖨` of `def:inner-integral`"), at a choice `σ`, a field `W ∈ 𝒲` at which
 `χ_{n+1}(Ω_{n+1}) ≠ 0` and the hypotheses of `prop:boundary-change` hold at the step of the fibre, an outer variable of `𝒜'_out`, and a union `Λ` in the start
@@ -317,7 +376,7 @@ fibre (`hyp_toBoundaryChangeStep`), `z^{(n)} = z^{(n)}_in z^{(n)}_out`
 (`outerFactor_eq_fibreStep`), and `centralFactorIn_smul_regionChangeIntegral_eq`. -/
 theorem outerFactor_smul_regionChangeTerm_eq {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    {Ω : ℓ.newRegions hk} (hΛn : ℓ.stepOuter Ω ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx}
+    {Ω : ℓ.newRegions hk} (hΛn : T.ContainsBoundaryHull Ω) {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) (t' : ℝ≥0∞) (Λ : Finset (C.r (n + 1) hk).Idx)
     {Vout : ℓ.stepOutBonds Ω → G.carrier} {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
     (hw : w ∈ T.regularSet Ω Vout) (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
@@ -381,7 +440,8 @@ theorem outerFactor_smul_regionChangeTerm_eq {B : BoundaryChangeConstants}
     have h₂ : T.regionInnerTerm Ω R t' Λ t c D x w Vout = 0 :=
       smul_eq_zero_of_right _ (integral_eq_zero_of_ae (ae_of_all _ fun Aout ↦
         smul_eq_zero_of_left ((T.fibreStep (.ofCascade Ω R Λ) w
-          Vout).regionOuterFactor_eq_zero_of_not_subset hΛ _ _ _ _ _) _))
+          Vout).regionOuterFactor_eq_zero_of_notMem_cascadeRegions
+      (CubeSystem.notMem_cascadeRegions_of_not_subset hΛ) _ _ _ _ _) _))
     rw [h₁, h₂, smul_zero, smul_zero]
 
 open Classical in
@@ -391,7 +451,8 @@ open Classical in
 domain, where `χ_n(Ω_n)` does not vanish. The term before the change of variables of the region is an integral over `A`, so that `Φ` may be replaced
 there by a function with the property at every `A` (`outerFactor_smul_regionFluctIntegral_eq`, which holds for every function). -/
 theorem outerFactor_smul_regionChangeTerm_eq_of_ae {B : BoundaryChangeConstants}
-    (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε) {Ω : ℓ.newRegions hk} (hΛn : ℓ.stepOuter Ω ⊆ (T.W Ω).sites)
+    (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
+        {Ω : ℓ.newRegions hk} (hΛn : T.ContainsBoundaryHull Ω)
     {R : Finset (C.s (n + 1) hk).Idx} (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n) (Λ : Finset (C.r (n + 1) hk).Idx)
     {Vout : ℓ.stepOutBonds Ω → G.carrier} {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier} (hw : w ∈ T.regularSet Ω Vout)
     (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
@@ -478,8 +539,12 @@ proof of `lem:step-term`, "The Gaussian weight"), for a term of a density whose 
 Haar block reads the fields of the components (`StateLocal`). The field `V_n(A)` is `rest φ` off the Haar bonds (`stepField_fibreStep_mem_extensions`), so that
 the data of the term there are those of the step (`StateLocal.data_fibrePoint_restrict`), the background is `U_n(A)`
 (`IsDensityTerm.exponent_eq_exponentAt_oldBackground`), and the fluctuation fields and pending variables are those of the fibre
-(`StateLocal.exponentAt_fibrePoint`). -/
-theorem IsDensityTerm.fibreTermExp_stepField (ht : t.IsDensityTerm c D Sp) (hax : t.HasAxialBackground c c.historyTests.𝔱) {f : t.ComponentForm}
+(`StateLocal.exponentAt_fibrePoint`). The weight of the term
+(`CoreTerm.weight`) is `1`: the densities of the measures `τ_X` are those of the component form
+(`ComponentForm.weight`), which are constant in the fluctuation (`totalWeight_stepField`). -/
+theorem IsDensityTerm.fibreTermExp_stepField (ht : t.IsDensityTerm c D Sp)
+    (hax : t.HasAxialBackground c c.historyTests.𝔱)
+    (hw1 : t.weight = 1) {f : t.ComponentForm}
     (hf : f.StateLocal) (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk) (hT : T.HasReferenceFamilies) (φ : f.Fields)
     (Ω : t.label.newRegions hk) (Vout : t.label.stepOutBonds Ω → G.carrier) {w : (t.label.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
     (hw : w ∈ (T.componentFibre hT f φ).regularSet Ω Vout) (A : t.label.regionUnitBonds Ω → LieSpace c.historyTests.cubeTest.hG)
@@ -504,7 +569,9 @@ theorem IsDensityTerm.fibreTermExp_stepField (ht : t.IsDensityTerm c D Sp) (hax 
         ((T.componentFibre hT f φ).outField Ω Vout)))) ≠ 0 := by
     rw [CoreTerm.testFunction, toBlock_fibrePoint]
     exact fun h0 ↦ hlab ((congrArg (c.historyTests.labelTest t.label) (GField.glue_restrict_of_mem_extensions hext)).symm.trans h0)
-  refine (expExponent_of_mem (hA hχ) hχ).trans (congrArg Complex.exp ?_)
+  refine (expExponent_of_mem (hA hχ) hχ).trans ?_
+  rw [hw1, Pi.one_apply, NNReal.coe_one, Complex.ofReal_one, one_mul]
+  refine congrArg Complex.exp ?_
   have hold := (ht.exponent_eq_exponentAt_oldBackground (S := (T.componentFibre hT f φ).fibreStep σ w Vout) (A := A) hax rfl rfl
     ((hf.data_fibrePoint_restrict φ hext).trans (congrArg _ hfield.symm))).trans (hf.exponentAt_fibrePoint c D φ _ 1 _)
   exact hold.trans (congrArg (fun V ↦ t.exponentAt c D (f.fibrePoint φ 1)
@@ -517,9 +584,12 @@ every `φ`, `V^{out}_n`, `W ∈ 𝒲`, and `A`. Almost every field at which `χ_
 (`IsDensityTerm.ae_history`), and the change of variables of the step maps null sets onto null sets (`StepIdentitySetting.ae_stepField`). The field
 `V_n(A)` is `rest φ` off the Haar bonds (`stepField_fibreStep_mem_extensions`), so that the data of the term there are those of the step
 (`StateLocal.data_fibrePoint_restrict`), the background is `U_n(A)` (`IsDensityTerm.exponent_eq_exponentAt_oldBackground`), and the fluctuation fields
-and pending variables are those of the fibre (`StateLocal.exponentAt_fibrePoint`). -/
+and pending variables are those of the fibre (`StateLocal.exponentAt_fibrePoint`). The weight of the
+term (`CoreTerm.weight`) is `1`: the densities of the measures `τ_X` are those of the component form
+(`ComponentForm.weight`), which are constant in the fluctuation (`totalWeight_stepField`). -/
 theorem IsDensityTerm.ae_fibreExpExponent_stepField (ht : t.IsDensityTerm c D Sp)
-    (hax : t.HasAxialBackground c c.historyTests.𝔱) {f : t.ComponentForm} (hf : f.StateLocal)
+    (hax : t.HasAxialBackground c c.historyTests.𝔱) (hw1 : t.weight = 1) {f : t.ComponentForm}
+        (hf : f.StateLocal)
     (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk) (hT : T.HasReferenceFamilies) :
     ∀ᵐ φ ∂f.componentMeasure, ∀ Ω : t.label.newRegions hk, ∀ᵐ Vout : t.label.stepOutBonds Ω → G.carrier ∂(Measure.pi fun _ ↦ haar G),
       ∀ᵐ w ∂(Measure.pi fun _ ↦ haar G).restrict ((T.componentFibre hT f φ).regularSet Ω Vout),
@@ -535,19 +605,22 @@ theorem IsDensityTerm.ae_fibreExpExponent_stepField (ht : t.IsDensityTerm c D Sp
                   w ((T.componentFibre hT f φ).outField Ω Vout))))) := by
   refine (f.ae_ae_fibrePoint ht.ae_history).mono fun φ hφ Ω ↦ ?_
   have hp := (T.componentFibre hT f φ).ae_stepField Ω (p := fun V ↦
-    f.totalWeight φ (GField.glue t.haarBonds (GField.restrict t.haarBonds V) (f.rest φ)) ≠ 0 → t.testFunction c (f.fibrePoint φ (GField.restrict t.haarBonds V)) ≠ 0 →
+    f.totalWeight φ (GField.glue t.haarBonds (GField.restrict t.haarBonds V) (f.rest φ)) ≠ 0 →
+    t.weight (f.fibrePoint φ (GField.restrict t.haarBonds V)) ≠ 0 →
+    t.testFunction c (f.fibrePoint φ (GField.restrict t.haarBonds V)) ≠ 0 →
     f.fibrePoint φ (GField.restrict t.haarBonds V) ∈ t.history) (hφ.mono fun Vj hVj ↦ by rwa [fibrePoint_restrict_glue, GField.restrict_glue])
   filter_upwards [hp] with Vout hVout
   filter_upwards [hVout, ae_restrict_mem ((T.componentFibre hT f φ).isStepReferenceFamily Ω Vout).measurableSet] with w hwA hw
   filter_upwards [hwA] with A hA h0 hlab
   replace hA := hA ((totalWeight_stepField T hT φ Ω Vout hw A).trans_ne h0)
-  exact ht.fibreTermExp_stepField hax hf T hT φ Ω Vout hw A hA hlab
+    (by rw [hw1]; exact one_ne_zero)
+  exact ht.fibreTermExp_stepField hax hw1 hf T hT φ Ω Vout hw A hA hlab
 
 /-- **The step of a term of a density: each term of a region is the operation of the step on the
 inner integral** (Core, `lem:step-term` and its proof, "The integrand as a function of `V_n`" to
 "The Gaussian weight"; `eq:step-term` in the form of `def:step-operation`, before
 `prop:inner-background` and `lem:change-terms`): under the hypotheses of the identity of the step
-for a term (`IsDensityTerm.complexIntegral_eq_integral_regionChangeSum`), for a term whose
+for a term (`HasHistorySupport.complexIntegral_eq_integral_regionChangeSum`), for a term whose
 background is that of its label (`HasAxialBackground`), with `ϑ_n ≤ (π/2) C₁₂ ε_n`, the coupling `g_n` of the density
 in the setting, and `Γ` positive definite on the inner fields at almost every fibre
 (`InnerFormsPosDef`, from `thm:unit-lattice`(i) at backgrounds in `𝔘(α)`:
@@ -563,17 +636,19 @@ of the fibre, `StateLocal`).  The identity of the step for a term and, at every 
 (`ae_fibreExpExponent_stepField`).  The sums stay inside the integral over the fields of
 the components (ledger #890); the inner integral `𝖨` is not yet written as in
 `prop:inner-background`, nor the Gaussian weight and the Jacobian in the local form of
-`lem:change-terms`. -/
+`lem:change-terms`. The weight of the term
+(`CoreTerm.weight`) is `1`: the densities of the measures `τ_X` are those of the component form
+(`ComponentForm.weight`), which are constant in the fluctuation (`totalWeight_stepField`). -/
 theorem IsDensityTerm.complexIntegral_eq_integral_regionInnerTerm
     (ht : t.IsDensityTerm c D Sp) {f : t.ComponentForm} (hf : f.StateLocal)
     (hint : Integrable t.integrand t.measure) (hΦb : ∃ M, ∀ x, ‖t.expExponent c D x‖ ≤ M)
-    (hΦu : f.IsStepGaugeInvariant c D hk) (hax : t.HasAxialBackground c c.historyTests.𝔱)
-    (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
-    (hT : T.HasReferenceFamilies) (hreg : t.DataRegularAtStep c (fun Ω => (T.W Ω).sites) (c.historyTests.newDataConstant T.ε))
+    (hΦu : f.IsStepGaugeInvariant c hk) (hax : t.HasAxialBackground c c.historyTests.𝔱)
+    (hw1 : t.weight = 1) (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
+    (hT : T.HasReferenceFamilies) (hreg : t.StepDataRegular c T)
     (hΓ : ∀ᵐ φ ∂f.componentMeasure, (T.componentFibre hT f φ).InnerFormsPosDef)
     {B : BoundaryChangeConstants} (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.stepOuter Ω ⊆ (T.W Ω).sites)
+    (hΛ : ∀ Ω, T.ContainsBoundaryHull Ω)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n))
     (hg : T.g ^ 2 = D.coupling n ^ 2) {t' : ℝ≥0∞} (ht' : t' ≤ c.historyTests.ϑ n)
     {F : GField G (C.cellNum (n + 1)) → ℝ} (hF : Measurable F) (hFb : ∃ c, ∀ V', |F V'| ≤ c) :
@@ -591,10 +666,11 @@ theorem IsDensityTerm.complexIntegral_eq_integral_regionInnerTerm
               f.totalWeight φ ((T.componentFibre hT f φ).outField Ω Vout) •
                 (T.componentFibre hT f φ).regionInnerTerm Ω R t' Λ t c D (f.fibrePoint φ 1) w Vout
           ∂(Measure.pi fun _ ↦ haar G) ∂(Measure.pi fun _ ↦ haar G) ∂f.componentMeasure := by
-  rw [ht.complexIntegral_eq_integral_regionChangeSum hf hint hΦb hΦu T hT hreg hB hN hΛ
-    ht' hF hFb]
+  rw [ht.hasHistorySupport.complexIntegral_eq_integral_regionChangeSum hf hint
+    (by rw [ht.reducedIntegrand_eq]; exact hΦb) hΦu T hT hreg hB hN hΛ ht' hF hFb,
+    ht.fibreReducedIntegrand_eq f]
   refine integral_congr_ae ?_
-  filter_upwards [ht.ae_fibreExpExponent_stepField hax hf T hT, hΓ] with φ hφ hΓφ
+  filter_upwards [ht.ae_fibreExpExponent_stepField hax hw1 hf T hT, hΓ] with φ hφ hΓφ
   rw [StepIdentitySetting.regionChangeSum]
   refine Finset.sum_congr rfl fun Ω _ ↦ Finset.sum_congr rfl fun R hR ↦ Finset.sum_congr rfl fun Λ _ ↦
     integral_congr_ae ((hφ Ω).mono fun Vout hVout ↦ integral_congr_ae ?_)

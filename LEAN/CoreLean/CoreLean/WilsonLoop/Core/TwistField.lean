@@ -1,7 +1,11 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LinearGauge
 public import CoreLean.SS2
+public import CoreLean.WilsonLoop.Core.FieldSize
+public import CoreLean.WilsonLoop.Core.LinearGauge
+public import CoreLean.WilsonLoop.Core.MovedPairConfig
+public import CoreLean.WilsonLoop.Core.TwistBounds
+public import CoreLean.WilsonLoop.GaugeGroup.TwistFunction
 
 @[expose] public section
 
@@ -220,8 +224,10 @@ theorem norm_twistForm_le {Ub U : Config N (SequenceAverages.N0 S)} {A' : Form1 
   rw [aC_smul_twistForm, twist_delta_eq l h]
   exact (norm_twistFun_le (hl.sup.trans hm) (h1.trans (by linarith only [h2]))).trans (by linarith only [h1])
 
+omit [NeZero N] in
 /-- The covariant difference of a `1`-form between two neighbouring bonds, in the unit of the bond. -/
-lemma norm_transport_sub_le {U : Config N (SequenceAverages.N0 S)} {B : Form1 N (SequenceAverages.N0 S)} {s c : ℝ} (hs0 : 0 < s)
+lemma norm_Ad_smul_sub_le_of_gradU {U : Config N (SequenceAverages.N0 S)}
+    {B : Form1 N (SequenceAverages.N0 S)} {s c : ℝ} (hs0 : 0 < s)
     {μ ν : Fin 4} {x : Fine} (h : s ^ 2 * ‖Transports.gradU (aC S) U B (μ, ν) x‖ ≤ c) :
     ‖Ad (U μ x) (aC S • B ν (x + unit _ μ)) - aC S • B ν x‖ ≤ (a0 S / s) ^ 2 * c := by
   have ha := a0_pos S
@@ -254,13 +260,13 @@ theorem norm_grad_twistForm_le {Ub U : Config N (SequenceAverages.N0 S)} (hU : L
   have hqm1 : q * m ≤ 1 / 128 := (mul_le_of_le_one_left hm0 hq).trans hm
   have hq2 : q ^ 2 * ρ ≤ q * ρ := mul_le_mul_of_nonneg_right (pow_le_of_le_one hq0 hq (by norm_num)) hρ0
   have a1 := hu hA
-  have a2 := norm_transport_sub_le hs0 hgA
+  have a2 := norm_Ad_smul_sub_le_of_gradU hs0 hgA
   have a3 : ‖Ad (U μ x) (aC S • A' ν (x + unit _ μ))‖ ≤ 2 * (q * ρ) := by
     have := norm_le_insert' (Ad (U μ x) (aC S • A' ν (x + unit _ μ))) (aC S • A' ν x)
     linarith only [this, a1, a2, hq2]
   have hy1 : ‖aC S • A' ν x‖ ≤ 2 * (q * ρ) := a1.trans (by linarith only [mul_nonneg hq0 hρ0])
   have b1 := hu hl.der
-  have b2 := norm_transport_sub_le hs0 hgl
+  have b2 := norm_Ad_smul_sub_le_of_gradU hs0 hgl
   have b3 : ‖Ad (U μ x) (aC S • D0 (aC S) U l ν (x + unit _ μ))‖ ≤ q * m := (hn _).trans_le (hu hl'.der)
   have hw : ‖Ad (U μ x) (l (x + unit _ μ)) - l x‖ ≤ q * m := by
     rw [Ad_next_eq, add_sub_cancel_left]; exact hu hlμ

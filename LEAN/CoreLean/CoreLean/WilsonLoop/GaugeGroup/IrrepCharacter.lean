@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.GaugeGroup.Schur
 
-@[expose] public section
-
 /-!
 # The normalised characters of irreducible unitary representations
 
@@ -37,6 +35,8 @@ file which does not import Mathlib's representation theory.  `|χ_π(g)| ≤ 1` 
 
 * [WL] `def:loop-ensemble`(iii) (the normalised characters).
 -/
+
+@[expose] public section
 
 open ComplexConjugate
 

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.LabelBlocks
 
-@[expose] public section
-
 /-!
 # The boundary terms of a label in the proposition on their potentials
 
@@ -15,6 +13,8 @@ public import CoreLean.WilsonLoop.Core.LabelBlocks
 * `Label.TermData.near`: the near terms.
 * `Label.boundarySetting`: the hypotheses of the proposition.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical Matrix.Norms.L2Operator
@@ -117,7 +117,8 @@ theorem boundarySetting (ℓ : Label C n) (hL : 15 ≤ C.L) (hR : ∀ i ≤ n + 
     {Y : Finset (scaleGrid D.toSeqDom n).Idx}
     (hdata : ∀ i ∈ T, ((τ i).toTerm hL (hR _ le_rfl) hΩ).idx.hat ⊆ Y → FieldData O U' v g A ((τ i).toTerm hL (hR _ le_rfl) hΩ).idx.hat
       (Y \ ((τ i).toTerm hL (hR _ le_rfl) hΩ).idx.hat))
-    (hnums : FieldNums O (Quad.move U' v) g A Bb) (hβ : F.β ≤ 1) (hLω : (C.L : ℝ) ^ 3 * layerOmega D.toSeqDom mw F ≤ 1)
+    (hnums : FieldNums O (Quad.move U' v) g A Bb) (hβ : F.β ≤ 1)
+    (hLω : (C.L : ℝ) ^ 3 * layerOmega D.toSeqDom F ≤ 1)
     (hV : ∀ μ x, V μ x ∈ G.carrier) (hα : 0 ≤ α) (hα1 : 6 * (C.L : ℝ) ^ 3 * α ≤ 1)
     (hpair : ∀ i ∈ T, PairOver (n := n) (mw := mw) (hmw' := hmw') (hC := hC) (Quad.move U' v).U V A' α
       (fineSet D.toSeqDom (C.toScales.toTorus (τ i).dom)))
@@ -148,7 +149,7 @@ theorem boundarySetting (ℓ : Label C n) (hL : 15 ≤ C.L) (hR : ∀ i ≤ n + 
   pair := hpair
   layer i _ x hx := by
     obtain ⟨y, rfl⟩ := exists_cast_eq D x
-    have h0 : y ∈ (τ i).dom := Scales.emb_mem_toTorus.1 (ef_cast D y ▸ hx)
+    have h0 : y ∈ (τ i).dom := Scales.emb_mem_toTorus.1 (D.ef_cast_eq_emb y ▸ hx)
     have h1 := (τ i).dom_subset h0
     exact DomainSeq.oldScale_le_topLayer hmw' hC h1
   term := hterm

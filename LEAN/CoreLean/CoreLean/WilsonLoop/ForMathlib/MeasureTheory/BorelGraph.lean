@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
 public import Mathlib.MeasureTheory.Constructions.Polish.Basic
 
-@[expose] public section
-
 /-!
 # The Borel graph theorem
 
@@ -41,6 +39,8 @@ In the project the theorem gives the measurability of a unique minimiser,
 Core (`CoreLean.WilsonLoop.measurable_axialMinimiser`).
 -/
 
+@[expose] public section
+
 open Set
 
 variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] {f : X → Y}
@@ -68,7 +68,9 @@ theorem measurable_iff_measurableSet_graph [StandardBorelSpace X] [StandardBorel
 
 /-- **Measurability of a unique selection.**  Let `Γ ⊆ X × Y` and `E ⊆ X` be measurable, `X`, `Y`
 standard Borel.  If over every `x ∈ E` the section of `Γ` is the single point `f x`, and `f` is a
-constant `y₀` off `E`, then `f` is measurable: its graph is `(Γ ∩ E × Y) ∪ (Eᶜ × {y₀})`. -/
+constant `y₀` off `E`, then `f` is measurable: its graph is `(Γ ∩ E × Y) ∪ (Eᶜ × {y₀})`.  The
+topological twin, for `Y` compact and `Γ` closed, is `continuousOn_of_unique_mem_isClosed`
+(`ForMathlib/Topology/ClosedGraph.lean`). -/
 theorem measurable_of_unique_mem_measurableSet [StandardBorelSpace X] [StandardBorelSpace Y]
     {Γ : Set (X × Y)} (hΓ : MeasurableSet Γ) {E : Set X} (hE : MeasurableSet E) {y₀ : Y}
     (hf : ∀ x ∈ E, (x, f x) ∈ Γ) (huniq : ∀ x ∈ E, ∀ y, (x, y) ∈ Γ → y = f x)

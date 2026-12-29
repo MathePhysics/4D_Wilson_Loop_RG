@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.UnitAverageReal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.IsolatedZeros
 public import Mathlib.Analysis.Convex.PathConnected
 
-@[expose] public section
-
 /-!
 # The average on the unit lattice on `𝔤^c`: `lem:unit-average-bond` for complex forms
 
@@ -57,6 +55,8 @@ the remainder `C̃(B)(c)`, while `q_c` maps `𝔤^c` into itself.
 
 * Core, `lem:unit-average-bond`(i), (ii), (iv), `def:group`(i), `lem:lie-algebra`.
 -/
+
+@[expose] public section
 
 open Filter Topology
 

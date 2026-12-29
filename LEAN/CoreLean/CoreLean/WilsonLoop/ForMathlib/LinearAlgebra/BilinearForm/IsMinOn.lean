@@ -6,8 +6,6 @@ public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 
-@[expose] public section
-
 /-!
 # The minimisers of a positive semidefinite quadratic form on an affine subspace
 
@@ -23,6 +21,8 @@ when `x₀` is a critical point there: `b x₀ v = 0` for every `v` in the kerne
 * `LinearMap.BilinForm.isMinOn_iff_forall_apply_eq_zero`: `x₀` minimises `b x x` on
   `{x | f x = f x₀}` iff `b x₀ v = 0` for all `v ∈ ker f`.
 -/
+
+@[expose] public section
 
 namespace LinearMap.BilinForm
 

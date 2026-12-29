@@ -1,7 +1,9 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StepGaugeFixing
+public import CoreLean.WilsonLoop.Core.StepTests
 public import CoreLean.WilsonLoop.Core.StepTestsPass
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetBiUnion
 
 @[expose] public section
 
@@ -60,12 +62,6 @@ theorem softTerm_eq_softProduct_mul_sdiff {ι : Type*} [DecidableEq ι] (κ : �
     disjoint_left.2 fun i hi hi' ↦ (mem_sdiff.1 (mem_sdiff.1 hi').1).2 hi
   rw [h1, softTerm_eq_softProduct_mul, softTerm_eq_softProduct_mul, h2, softProduct_union _ _ _ h3,
     mul_assoc]
-
-namespace TransportRule
-
-variable {G : GaugeGroup N} {S : Scales} (𝔱 : TransportRule G S) {n : ℕ} {hn : n + 1 ≤ S.k}
-
-end TransportRule
 
 /-! ### The gauge fixing does not touch the relic regions -/
 

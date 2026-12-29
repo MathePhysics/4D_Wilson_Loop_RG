@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Proof.LoopSymmetry
 public import CoreLean.WilsonLoop.RGConstruction
 
-@[expose] public section
-
 /-!
 # Symmetries of the renormalised expectations
 
@@ -24,6 +22,8 @@ The translations of the lattice are `CoreLean.WilsonLoop.LatticeSymm.translation
 * `CoreLean.WilsonLoop.RGConstruction.renormExpect_congr_perm`: `W_K(𝒞)` does not depend on the
   order of the loops.
 -/
+
+@[expose] public section
 
 noncomputable section
 

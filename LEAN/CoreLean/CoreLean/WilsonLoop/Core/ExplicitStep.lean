@@ -3,8 +3,6 @@ module
 public import CoreLean.BGA2
 public import CoreLean.WilsonLoop.Core.ExplicitConditions
 
-@[expose] public section
-
 /-!
 # The explicit conditions for the pairs of a step
 
@@ -16,6 +14,8 @@ At a site `x` of the layer `i` of `X`, which lies in a layer `m ≥ i` of `Y`, t
 `c⁺_{n+1,i}r_i` if `m = i` and `r_i/16` if `m > i`; the move changes them by at most `¼θβ2^{-(n-i)}r_i` (`MoveExcess` on the ball of the
 radius `3a_i` about `x`); and the sum is at most `θc_{j,i}r_i` (`layer_sum_le`).
 -/
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

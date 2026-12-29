@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 public import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
 
-@[expose] public section
-
 /-!
 # The background field at the trivial base — `thm:background-field`(iii), `thm:minimiser`(ii)
 
@@ -80,6 +78,8 @@ rows of norm at most `r`, with `W(0) = 1`, and for real rows `Y` of norm at most
 * Core, `thm:background-field`(iii), `eq:moved-minimiser`, `thm:minimiser`(ii), `def:minimal`,
   `def:axial-gauge`, `lem:axial-representative`, `lem:action`(i).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

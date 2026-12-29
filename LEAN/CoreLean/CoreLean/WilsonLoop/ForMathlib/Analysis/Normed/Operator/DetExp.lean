@@ -3,8 +3,6 @@ module
 public import Mathlib.LinearAlgebra.Trace
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 
-@[expose] public section
-
 /-!
 # `det (exp X) = exp (tr X)` for an operator of a finite-dimensional space
 
@@ -37,6 +35,8 @@ A Mathlib candidate, next to `Matrix.det_exp`.
 
 * Core `lem:determinant-polymers`(iii): `log det Γ = Tr log Γ`.
 -/
+
+@[expose] public section
 
 open NormedSpace
 

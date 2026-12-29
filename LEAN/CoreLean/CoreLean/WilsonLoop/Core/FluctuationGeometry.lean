@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.FluctuationIntegral
 public import CoreLean.WilsonLoop.Core.RegularFields
 public import CoreLean.WilsonLoop.Core.StepRegions
 
-@[expose] public section
-
 /-!
 # The cube geometry of the data of a fluctuation integral — `def:fluctuation-activities`(ii),(iii)
 
@@ -81,6 +79,8 @@ supplies their cubes.
 * Core, `def:fluctuation-data`, `def:fluctuation-activities`(i)–(iii), `eq:mayer-term`,
   `eq:mayer-resummed`, `def:step-regions`(vi) (the cubes containing an end of a bond).
 -/
+
+@[expose] public section
 
 open Finset
 

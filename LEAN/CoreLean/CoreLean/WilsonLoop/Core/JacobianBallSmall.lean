@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.JacobianCubesBox
 public import CoreLean.WilsonLoop.Core.SmallOn
 
-@[expose] public section
-
 /-!
 # The pairs of the space of `X_c` are small on the ball about `c_-`
 
@@ -38,6 +36,8 @@ This file proves it on the ball of radius `M a_n` about `c_-`, which contains `â
 * Core, `lem:pair-terms`(i), `lem:space-admissible`, `def:pair-space`, `def:walk-cubes`(iv),
   `eq:cube-setting`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

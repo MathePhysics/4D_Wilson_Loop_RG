@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.LinearSizeBounds
 
-@[expose] public section
-
 /-!
 # The linear size of a union of `k` cubes is at most `k` minus its number of components
 
@@ -43,6 +41,8 @@ wall lies in `X`, meets every cube, and is connected".
 * Core, `def:localisation`(iii), `eq:contracted-size`, `lem:pair-terms` (the first step of its
   proof, "The sets `X_c`").
 -/
+
+@[expose] public section
 
 open Set
 

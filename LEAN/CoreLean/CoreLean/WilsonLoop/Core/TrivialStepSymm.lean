@@ -52,7 +52,8 @@ theorem NoLargeFields.univ_mem_newRegions (h : ℓ.NoLargeFields) : (univ : Fins
 
 /-- The region `Λ_{n+1}` of the choice `(𝕋, ∅, 𝕋)` is `𝕋`. -/
 theorem newΛ_ofCascade_univ {Ω : ℓ.newRegions hk} (hΩ : Ω.1 = univ) : (StepChoice.ofCascade (ℓ := ℓ) Ω ∅ univ).newΛ = univ :=
-  StepChoice.newΛ_ofCascade (CubeSystem.mem_cascadeRegions.2 ⟨∅, by rw [empty_inter, hΩ]; exact C.cascadeRegion_univ ∅⟩)
+  StepChoice.newΛ_ofCascade <| CubeSystem.mem_cascadeRegions.2
+    ⟨∅, by rw [empty_inter, hΩ]; exact C.cascadeRegion_univ ∅⟩
 
 /-- The choice `(𝕋, ∅, 𝕋)` gives a label without large fields. -/
 theorem noLargeFields_step_univ {Ω : ℓ.newRegions hk} (hΩ : Ω.1 = univ) {hLR : 27 < 8 * C.L * C.R (n + 1)} : (ℓ.step (.ofCascade Ω ∅ univ) hLR).NoLargeFields := by
@@ -106,7 +107,8 @@ theorem IsNewSummandTerm.carriesSymmetry (ht : Φ.IsStepTerm hn₀ Rf D t) (hf :
     (hpos' : Dc'.IsRealOnReal G (Φ.Sp.regularPairs Φ.c) Φ.Sp.derived (n + 1))
     (hε : (C.L : ℝ) ^ 2 * (Φ.c.historyTests.ε n).toReal ≤ regAvgSmallConst G Φ.c.r C.L)
     (hu : Φ.IsNewSummandTerm hk hk₀ Rf' Dc' a t (.ofCascade Ω R Λ) (fun F =>
-      ∫ y, t.stepTermIntegrand Φ.c D f T hs.reference Ω R t' Λ y • (F (t.stepTermToBlock Φ.c f T Ω R Λ y) : ℂ) ∂t.stepTermMeasure Φ.c f T Ω R Λ) u) :
+      ∫ y, t.stepTermIntegrand Φ.c f T hs.reference Ω R t' Λ y • (F (t.stepTermToBlock Φ.c f T Ω R Λ
+          y) : ℂ) ∂t.stepTermMeasure Φ.c f T Ω R Λ) u) :
     CarriesSymmetry a t u := by
   intro h0
   obtain ⟨⟨hLR, hlab⟩, hint, hterm, -, -⟩ := hu
@@ -132,10 +134,10 @@ theorem IsNewSummandTerm.carriesSymmetry (ht : Φ.IsStepTerm hn₀ Rf D t) (hf :
     have h5 : u.historyFactor a x * u.historyFactor (-a) x = 1 := (congrFun (u.historyFactor_add a (-a)) x).symm.trans (by rw [add_neg_cancel, historyFactor_zero]; rfl)
     exact (mul_assoc _ _ _).trans ((congrArg (u.integrand x * ·) h5).trans (mul_one _))
   have hS := T.minimiserSetting
-  have hO := T.isOldTestsConstants C Φ.c.historyTests hS.L_eq hS.eMc_le_mT hS.cubeTest_eq
-  have hm := t.measurable_stepTermIntegrand Φ.c D f T hs.reference Ω ∅ t' univ ht.isTerm hs.isBoundaryChange hs.numbers (hs.outer Ω)
-  have hI := ht.isTerm.integrable_stepTermIntegrand hf ht.integrable hs.bounded hs.invariant T hs.reference hs.regular hs.isBoundaryChange hs.numbers hs.outer hs.threshold hs.threshold_le Ω
-    (Finset.mem_powerset.2 hR) univ
+  have hO := hS.holds T.isOldTestsConstants hmean.usesAxialOrMeanTransports
+  have hm := t.measurable_stepTermIntegrand Φ.c f T hs.reference Ω ∅ t' univ hs.isBoundaryChange
+      hs.numbers (hs.containsBoundaryHull Ω)
+  have hI := hs.integrable_stepTermIntegrand ht.isTerm ht.integrable hR univ
   have hL0 : (0 : ℝ) < (C.L : ℝ) ^ 2 := pow_pos (by exact_mod_cast C.L_pos) 2
   have hL2 : 2 ≤ C.L := C.three_le_L.trans' (by norm_num)
   have ha₀ : Φ.c.historyTests.cubeTest.a₀v ≤ regAvgSmallConst G Φ.c.historyTests.cubeTest.r C.L := by

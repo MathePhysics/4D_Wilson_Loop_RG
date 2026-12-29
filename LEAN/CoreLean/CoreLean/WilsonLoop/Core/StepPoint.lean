@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.StepUnitData
 
-@[expose] public section
-
 /-!
 # The setting of a step and the points of a step
 
@@ -99,6 +97,8 @@ filters on the points of a step of the steps with small data.
 * Core, `def:step-setting`, `def:minimal-sequence`, `def:block-size`, `thm:minimiser`,
   `prop:unit-linearising`(iv), `thm:unit-lattice`.
 -/
+
+@[expose] public section
 
 open Finset
 

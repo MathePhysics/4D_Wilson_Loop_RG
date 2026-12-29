@@ -4,8 +4,6 @@ public import CoreLean.RetainedFluctuationPropagatorRealLayer
 public import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 public import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 
-@[expose] public section
-
 /-!
 # The retained layer inverse and `H₁` preserve `𝔤` at the regular fields of a step
 
@@ -38,6 +36,8 @@ upstream only (`Core/CoordSettingStepAt.lean`, `Core/RegularFieldLandauOperators
 * Core, `def:unit-form`, `eq:unit-form`, `thm:landau-operators`(iv) and its proof ("A gauge
   field"), `lem:plaquette-fields`, `def:group`(i), `lem:lie-algebra`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

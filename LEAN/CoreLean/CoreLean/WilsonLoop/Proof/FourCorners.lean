@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Proof.ChordBelowArc
 public import CoreLean.WilsonLoop.Proof.CornerCount
 public import CoreLean.WilsonLoop.Proof.Separation
 
-@[expose] public section
-
 /-!
 # A loop with corners has at least four
 
@@ -29,6 +27,8 @@ corners.
 * `CoreLean.WilsonLoop.Loop.four_le_card_cornerIndices`,
   `CoreLean.WilsonLoop.Loop.four_le_length_corners`: a loop with a corner has at least four.
 -/
+
+@[expose] public section
 
 noncomputable section
 

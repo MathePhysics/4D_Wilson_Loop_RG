@@ -1,9 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.GaugeParameterBridge
+public import CoreLean.WilsonLoop.Core.HessianDifferenceOperator
 public import CoreLean.SFTUReal
-
-@[expose] public section
 
 /-!
 # `h` and `K(U, j)` of the step on the `𝔤`-valued forms
@@ -46,10 +45,14 @@ have the same compression to the `𝔤^c`-valued forms as soon as their pairings
   in `G` and a real spacing.
 * `WilsonLoop.pair1_valForm1L2_hessLin`: `⟨val f, Δ(U) val g⟩_a = a² ⟪f, 𝐇 g⟫` at a configuration
   in `G`.
+* `WilsonLoop.half_pairForm1_defect1_valForm1L2`: `½ ⟨X_λ(A), j⟩_a = a⁴ T(j, λ, A)` for `𝔤`-valued
+  forms at a configuration in `G`.
 * `PairConcrete.Data.piF1_gaugeInvariantHessian_valForm1L2`: **the complex `h` is `a₀⁻² h`** on
   the `𝔤`-valued forms.
 * `PairConcrete.Data.piF1_hessianDifference_valForm1L2`: **the complex `K(U, j)` is
-  `a₀ K(U, j)`** on the `𝔤`-valued forms, at a `𝔤`-valued current `j`.
+  `a₀ K(U, j)`** on the `𝔤`-valued forms, at a `𝔤`-valued current `j`;
+  `PairConcrete.Data.piF1_hessianDifferenceWith_valForm1L2`: the same for `K_φ(U, j)` and
+  `hessianDifferenceOperator`, for a gauge parameter `φ` which is `a₀ Λ` there.
 
 ## References
 
@@ -57,6 +60,8 @@ have the same compression to the `𝔤^c`-valued forms as soon as their pairings
   `S-sec:symbols` ("The operators").
 * Core `def:hessian`, `def:group`(i), `eq:pairing`.
 -/
+
+@[expose] public section
 
 open LinearMap
 open scoped RealInnerProductSpace
@@ -213,6 +218,24 @@ theorem pair1_valForm1L2_hessLin (hU : LatticeKappa.IsGField G U) (a : ℝ) (ha 
   rw [← mul_one (a : ℂ), pair1_mul_spacing, hessOp_mul_spacing, pair1_smul_right, h1, mul_one]
   field_simp
 
+omit [NeZero N] in
+/-- **The complex form `½ ⟨X_λ(A), j⟩_a` is `a⁴` times the real form `T(j, λ, A)`** on the
+`𝔤`-valued forms (Supplement `S-eq:hessian-defect`), at a configuration with values in `G` on any
+lattice: the gauge defect of `𝔤`-valued forms is `𝔤`-valued (`defect1_mem_lie`). -/
+theorem half_pairForm1_defect1_valForm1L2 (hU : LatticeKappa.IsGField G U) (a : ℂ)
+    (j : LieSpace.L2 hG (Fin 4 × Site n)) (l : LieSpace.L2 hG (Site n))
+    (A : LieSpace.L2 hG (Fin 4 × Site n)) :
+    2⁻¹ * ConcretePairing.pairForm1 a
+        (PairConcrete.defect1 U (LieSpace.valL2 hG _ l) (LieSpace.valForm1L2 hG _ A))
+        (LieSpace.valForm1L2 hG _ j) =
+      a ^ 4 * (hessianDefectForm hG U j l A : ℂ) := by
+  have hX := LieSpace.valForm1L2_projForm1L2_of_mem (hG := hG) (PairConcrete.defect1_mem_lie hG hU
+    (LieSpace.valL2_apply_mem l) (LieSpace.valForm1L2_apply_mem A))
+  rw [ConcretePairing.pairForm1_apply, ← hX, LieSpace.pair1_valForm1L2, hessianDefectForm_apply,
+    inner_hessianDefect, gaugeDefectL2_apply]
+  push_cast
+  ring
+
 end WilsonLoop
 
 namespace PairConcrete.Data
@@ -292,12 +315,79 @@ theorem hessianDefectForm_valForm1L2 (hU : LatticeKappa.IsGField G d.U)
     d.hessianDefectForm (LieSpace.valForm1L2 hG _ j) (LieSpace.valL2 hG _ l)
         (LieSpace.valForm1L2 hG _ A) =
       aC S ^ 4 * (WilsonLoop.hessianDefectForm hG d.U j l A : ℂ) := by
-  have hX := LieSpace.valForm1L2_projForm1L2_of_mem (hG := hG)
-    (defect1_mem_lie hG hU (LieSpace.valL2_apply_mem l) (LieSpace.valForm1L2_apply_mem A))
-  rw [hessianDefectForm_apply, pairForm1_apply, ← hX, LieSpace.pair1_valForm1L2,
-    WilsonLoop.hessianDefectForm_apply, inner_hessianDefect, gaugeDefectL2_apply]
+  rw [hessianDefectForm_apply]
+  exact half_pairForm1_defect1_valForm1L2 hG hU _ j l A
+
+section With
+
+variable {φ : Form1 N (SequenceAverages.N0 S) →ₗ[ℂ] Form0 N (SequenceAverages.N0 S)}
+  {Λ : LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 S)) →ₗ[ℝ]
+    LieSpace.L2 hG (Site (SequenceAverages.N0 S))}
+
+omit [NeZero N] in
+/-- **The form of `K_φ(U, j)` of a step is `a₀⁵` times the real one** on the `𝔤`-valued forms, for
+a gauge parameter `φ` which is `a₀ Λ` there (Supplement `S-eq:hessian-difference`). -/
+theorem hessianDifferenceFormWith_valForm1L2 (hU : LatticeKappa.IsGField G d.U)
+    (hφ : ∀ A, φ (LieSpace.valForm1L2 hG _ A) = aC S • LieSpace.valL2 hG _ (Λ A))
+    (j A' A : LieSpace.L2 hG (Fin 4 × Site n₀)) :
+    WilsonLoop.hessianDifferenceForm (D0L (aC S) d.U) φ
+        (d.hessianDefectForm (LieSpace.valForm1L2 hG _ j)) (LieSpace.valForm1L2 hG _ A')
+        (LieSpace.valForm1L2 hG _ A) =
+      aC S ^ 5 * (WilsonLoop.hessianDifferenceForm (covariantDerivative hG 1 d.U) Λ
+        (WilsonLoop.hessianDefectForm hG d.U j) A' A : ℂ) := by
+  have hDφ (X) : D0L (aC S) d.U (φ (LieSpace.valForm1L2 hG _ X)) =
+      LieSpace.valForm1L2 hG _ (covariantDerivative hG 1 d.U (Λ X)) := by
+    have hD := valForm1L2_covariantDerivative hG hU 1 (Λ X)
+    have hs : D0L (aC S) d.U = (aC S)⁻¹ • D0L 1 d.U := by simpa using D0L_mul_spacing (aC S) 1 d.U
+    rw [Complex.ofReal_one] at hD
+    rw [hφ, map_smul, hs, LinearMap.smul_apply, smul_inv_smul₀ (aC_ne S), hD]
+  rw [WilsonLoop.hessianDifferenceForm_apply, hDφ]
+  simp only [WilsonLoop.hessianDifferenceForm_apply, hφ, map_smul, LinearMap.smul_apply,
+    smul_eq_mul, hessianDefectForm_valForm1L2 hG hU]
   push_cast
   ring
+
+omit [NeZero N] in
+/-- **The form of `K_φ(U, j)` of a step is `a₀⁵` times that of the real `K_Λ(U, j)`** on the
+`𝔤`-valued forms (Supplement `S-eq:hessian-difference`), for a gauge parameter `φ` which is
+`a₀ Λ` there. -/
+theorem pairForm1_valForm1L2_hessianDifferenceWith (hU : LatticeKappa.IsGField G d.U)
+    (hφ : ∀ A, φ (LieSpace.valForm1L2 hG _ A) = aC S • LieSpace.valL2 hG _ (Λ A))
+    (j A' A : LieSpace.L2 hG (Fin 4 × Site n₀)) :
+    pairForm1 (aC S) (LieSpace.valForm1L2 hG _ A')
+        (d.hessianDifferenceWith φ (LieSpace.valForm1L2 hG _ j) (LieSpace.valForm1L2 hG _ A)) =
+      aC S ^ 5 * (⟪A', hessianDifferenceOperator (covariantDerivative hG 1 d.U) Λ
+        (WilsonLoop.hessianDefect hG d.U j) A⟫ : ℂ) := by
+  have h : ⟪A', hessianDifferenceOperator (covariantDerivative hG 1 d.U) Λ
+        (WilsonLoop.hessianDefect hG d.U j) A⟫ =
+      2⁻¹ * (WilsonLoop.hessianDifferenceForm (covariantDerivative hG 1 d.U) Λ
+          (WilsonLoop.hessianDefectForm hG d.U j) A' A +
+        WilsonLoop.hessianDifferenceForm (covariantDerivative hG 1 d.U) Λ
+          (WilsonLoop.hessianDefectForm hG d.U j) A A') :=
+    inner_hessianDifferenceOperator _ _ _ A' A
+  rw [pairForm1_symm, hessianDifferenceWith, LinearMap.comp_apply, LinearMap.comp_apply,
+    symOpLinear_apply, PairConcrete.symOp_spec, hessianDifferenceFormWith_valForm1L2 hG hU hφ,
+    hessianDifferenceFormWith_valForm1L2 hG hU hφ, h]
+  push_cast
+  ring
+
+/-- **`K_φ(U, j)` of a step is `a₀ K_Λ(U, j)` on the `𝔤`-valued forms** (Supplement
+`S-eq:hessian-difference`, `S-eq:g-one-inverse`): on a pair whose `Ω_D` is the whole lattice and
+whose configuration has values in `G`, for a gauge parameter `φ` which is `a₀ Λ` on the
+`𝔤`-valued forms. -/
+theorem piF1_hessianDifferenceWith_valForm1L2 (hΩ : d.ΩD = Set.univ)
+    (hU : LatticeKappa.IsGField G d.U)
+    (hφ : ∀ A, φ (LieSpace.valForm1L2 hG _ A) = aC S • LieSpace.valL2 hG _ (Λ A))
+    (j A : LieSpace.L2 hG (Fin 4 × Site n₀)) :
+    piF1 hG d.ΩD
+        (d.hessianDifferenceWith φ (LieSpace.valForm1L2 hG _ j) (LieSpace.valForm1L2 hG _ A)) =
+      aC S • LieSpace.valForm1L2 hG _ (hessianDifferenceOperator (covariantDerivative hG 1 d.U) Λ
+        (WilsonLoop.hessianDefect hG d.U j) A) := by
+  rw [hΩ]
+  refine piF1_univ_eq_smul_valForm1L2 hG (a0_pos S) fun B ↦ ?_
+  rw [pairForm1_valForm1L2_hessianDifferenceWith hG hU hφ, ← pow_succ]
+
+end With
 
 omit [NeZero N] in
 /-- **The form of `S-eq:hessian-difference` of the step is `a₀⁵` times the real one** on the
@@ -311,18 +401,8 @@ theorem hessianDifferenceForm_valForm1L2 (hΩ : d.ΩD = Set.univ)
         (d.hessianDefectForm (LieSpace.valForm1L2 hG _ j)) (LieSpace.valForm1L2 hG _ A')
         (LieSpace.valForm1L2 hG _ A) =
       aC S ^ 5 * (WilsonLoop.hessianDifferenceForm (covariantDerivative hG 1 d.U)
-        (WilsonLoop.gaugeParameter hG d.U) (WilsonLoop.hessianDefectForm hG d.U j) A' A : ℂ) := by
-  have hDφ (X) : D0L (aC S) d.U (d.gaugeParameter hG (LieSpace.valForm1L2 hG _ X)) =
-      LieSpace.valForm1L2 hG _
-        (covariantDerivative hG 1 d.U (WilsonLoop.gaugeParameter hG d.U X)) := by
-    rw [← gaugeProjection_apply, gaugeProjection_valForm1L2 hG hΩ hU,
-      ← LinearMap.comp_apply (covariantDerivative hG 1 d.U),
-      covariantDerivative_comp_gaugeParameter, ContinuousLinearMap.coe_coe]
-  rw [WilsonLoop.hessianDifferenceForm_apply, hDφ]
-  simp only [WilsonLoop.hessianDifferenceForm_apply, gaugeParameter_valForm1L2 hG hΩ hU, map_smul,
-    LinearMap.smul_apply, smul_eq_mul, hessianDefectForm_valForm1L2 hG hU]
-  push_cast
-  ring
+        (WilsonLoop.gaugeParameter hG d.U) (WilsonLoop.hessianDefectForm hG d.U j) A' A : ℂ) :=
+  hessianDifferenceFormWith_valForm1L2 hG hU (gaugeParameter_valForm1L2 hG hΩ hU) j A' A
 
 omit [NeZero N] in
 /-- **The form of `K(U, j)` of the step is `a₀⁵` times that of the real `K(U, j)`** on the
@@ -335,10 +415,7 @@ theorem pairForm1_valForm1L2_hessianDifference (hΩ : d.ΩD = Set.univ)
     pairForm1 (aC S) (LieSpace.valForm1L2 hG _ A')
         (d.hessianDifference hG (LieSpace.valForm1L2 hG _ j) (LieSpace.valForm1L2 hG _ A)) =
       aC S ^ 5 * (⟪A', WilsonLoop.hessianDifference hG d.U j A⟫ : ℂ) := by
-  rw [hessianDifference_form, hessianDifferenceForm_valForm1L2 hG hΩ hU,
-    hessianDifferenceForm_valForm1L2 hG hΩ hU, inner_hessianDifference]
-  push_cast
-  ring
+  exact pairForm1_valForm1L2_hessianDifferenceWith hG hU (gaugeParameter_valForm1L2 hG hΩ hU) j A' A
 
 /-- **The Hessian difference `K(U, j)` of the step is `a₀ K(U, j)` on the `𝔤`-valued forms**
 (Supplement `S-eq:hessian-difference`, `S-eq:g-one-inverse`): on a pair whose `Ω_D` is the whole
@@ -351,9 +428,7 @@ theorem piF1_hessianDifference_valForm1L2 (hΩ : d.ΩD = Set.univ)
     piF1 hG d.ΩD
         (d.hessianDifference hG (LieSpace.valForm1L2 hG _ j) (LieSpace.valForm1L2 hG _ A)) =
       aC S • LieSpace.valForm1L2 hG _ (WilsonLoop.hessianDifference hG d.U j A) := by
-  rw [hΩ]
-  refine piF1_univ_eq_smul_valForm1L2 hG (a0_pos S) fun B ↦ ?_
-  rw [pairForm1_valForm1L2_hessianDifference hG hΩ hU, ← pow_succ]
+  exact piF1_hessianDifferenceWith_valForm1L2 hG hΩ hU (gaugeParameter_valForm1L2 hG hΩ hU) j A
 
 end PairConcrete.Data
 

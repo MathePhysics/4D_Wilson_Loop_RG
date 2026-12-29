@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.Pairs
 
-@[expose] public section
-
 /-!
 # The gauge action on the pairs
 
@@ -52,6 +50,8 @@ under the `G`-valued gauge transformations"), and so are the sets `𝒟_W` of
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), `def:dressed-loop`(iii), `eq:production-space`,
   `eq:covariance-law`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

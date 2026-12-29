@@ -5,8 +5,6 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Topology.Algebra.Module.Determinant
 
-@[expose] public section
-
 /-!
 # Analyticity of determinants
 
@@ -35,6 +33,8 @@ in any normed commutative algebra), and upstream's lemma should become a wrapper
 * [WL] `lem:zero-coupling-family`: the factors `|det(L q_c)|⁻¹` and the determinant
   `det(Γ)^{-1/2}` of `log Z^{(k)}(U_{k+1}(e^{iB}))` are analytic in `B`.
 -/
+
+@[expose] public section
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
   [NormedSpace 𝕜 E] {t₀ : E}

@@ -4,8 +4,6 @@ public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 
-@[expose] public section
-
 /-!
 # Gaussian measures are invariant under the reflection `x ↦ -x`
 
@@ -29,6 +27,8 @@ reflected.  This is the step of the Balaban Core's proof of `lem:activity-parame
 
 * Core, `lem:activity-parameters`(i) and its proof, `eq:conditioned-term`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

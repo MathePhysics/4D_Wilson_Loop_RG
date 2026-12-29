@@ -4,8 +4,6 @@ public import CoreLean.RetainedMinimalSequence
 public import CoreLean.WilsonLoop.Core.SequenceSupport
 public import CoreLean.WilsonLoop.Core.SeqDomBridge
 
-@[expose] public section
-
 /-!
 # The minimal sequences on the torus — our `minimalSeq` is upstream's
 
@@ -60,6 +58,8 @@ sends ours to upstream's, so that upstream's results on its minimal sequences ho
 * Core, `def:minimal-sequence` and the remark after it, `eq:layer-condition`, `def:support`,
   `def:grids`, `def:lattices`.
 -/
+
+@[expose] public section
 
 open Set
 

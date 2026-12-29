@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Data.List.CyclicTurns
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
 public import CoreLean.WilsonLoop.Proof.RefineLift
 
-@[expose] public section
-
 /-!
 # Elementary loops: squares and axis circuits — [WL] `eq:recover-step`
 
@@ -50,6 +48,8 @@ depends.
 * [WL] `Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`: `def:loop-ensemble`,
   `sec:coefficients` (the squares `C'`), the paragraph before `eq:recover-step`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

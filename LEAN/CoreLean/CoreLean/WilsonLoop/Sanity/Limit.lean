@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Statement
 
-@[expose] public section
-
 /-!
 # The limit follows from the conclusions of `BoundAndLimit`
 
@@ -18,6 +16,8 @@ from the corresponding cutoff estimates.
 * `CoreLean.WilsonLoop.MainBound.norm_le_of_tendsto`: the limit is bounded by `B`.
 * `CoreLean.WilsonLoop.half_le_norm_of_tendsto`: the lower bound `1/2` passes to the limit.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

@@ -58,6 +58,7 @@ theorem isStepDensity_initial (Φ : StepFrame C G) (Rf : ∀ j (hj : j ≤ C.k),
   second_sum _ _ h0 := absurd h0 (by norm_num)
   stateLocal _ := ⟨_, Density.stateLocal_initialTerm _⟩
   integrable _ := integrable_initialWeight _
+  weight_one _ := rfl
   countable := Density.hasCountableBoundaryTerms_initial _
   confined _ := ⟨fun _ h0 h1 => absurd (h1.trans h0) (by norm_num), fun _ hr => absurd hr (Finset.notMem_empty _)⟩
   nested _ _ hj := absurd hj (Nat.not_lt_zero _)
@@ -255,7 +256,8 @@ theorem Ec_isRealOnReal : 𝒯.Ec.IsRealOnReal G (overPairs (torusOver Φ.D₀ h
 include hRf in
 /-- **The sum of the new terms and of the gain** has the properties which a boundary term reads, at the pairs of the spaces of the regular terms which lie in the open class with a
 neighbourhood. -/
-theorem E_add_Eg_isReadRegular : (𝒯.E.add 𝒯.Eg).IsReadRegular G (fun X => Φ.Sp.regularPairs Φ.c (n + 1) hk X ∩ innerPairs G (torusOver Φ.D₀ hk (Φ.openOver Rf (n + 1))) X)
+theorem E_add_Eg_isReadRegular : (𝒯.E + 𝒯.Eg).IsReadRegular G (fun X => Φ.Sp.regularPairs Φ.c
+    (n + 1) hk X ∩ innerPairs G (torusOver Φ.D₀ hk (Φ.openOver Rf (n + 1))) X)
     (Φ.c.E₀ + Φ.c.Ec (n + 1) / 2) (23 / 20 * Φ.c.κ) :=
   (𝒯.E_isRegular.isReadRegular 𝒯.E_readsInner).add ((𝒯.Eg_isRegularAlong hRf).isReadRegular fun F _ _ hq _ hw =>
     𝒲.classes.overPairs_gauge hk (fun j hj h1 h2 => hRf j hj h1 (Nat.lt_succ_iff.1 h2)) F hq hw)
@@ -410,10 +412,15 @@ theorem StepWorld.exists_splitSetting (𝒲 : StepWorld Φ) (hk : n < C.k) {ϱ :
   · -- the exponent is bounded: the density with the single term `t`
     exact Density.IsDensity.exists_norm_expExponent_le (ϱ := { Index := Unit, term := fun _ => t, couplings := ϱ.couplings })
       ⟨h.isDensity.regular, h.isDensity.regular_sum, h.isDensity.regularC, h.isDensity.regularC_sum, h.isDensity.real, fun _ => ht.isTerm⟩ ()
-  · exact CoreTerm.isStepGaugeInvariant_of_setting ht.isTerm h.isDensity.regular h.isDensity.regularC hf ht.axial hS 𝒲.isOldTests (𝒲.oldTests₀ (Nat.zero_lt_of_lt hk)) 𝒲.isBoundaryDefined hd0 d4 d1
+  · exact CoreTerm.isStepGaugeInvariant_of_setting ht.isTerm h.isDensity.regular
+      h.isDensity.regularC hf ht.axial
+      ht.weight_one hS 𝒲.isOldTests 𝒲.mean.usesAxialOrMeanTransports (𝒲.oldTests₀
+          (Nat.zero_lt_of_lt hk)) 𝒲.isBoundaryDefined hd0 d4 d1
       P.bare_le hdat hk
   · rcases Nat.eq_zero_or_pos n with h0 | hn
-    · refine CoreTerm.dataRegularAtStep_zero hS 𝒲.isOldTests h0 P.hyp.numbers (fun Ω => (t.label.regionSupport_sites_zero (hLR := hLR) (h1 := heM) (h2 := hRM) h0).le) ?_
+    · refine CoreTerm.dataRegularAtStep_zero hS 𝒲.isOldTests
+        𝒲.mean.usesAxialOrMeanTransports h0 P.hyp.numbers (fun Ω =>
+            (t.label.regionSupport_sites_zero (hLR := hLR) (h1 := heM) (h2 := hRM) h0).le) ?_
       exact (congrArg (fun m => 2 * (Φ.c.historyTests.ε m).toReal) h0).trans_le P.bare_le
     · exact (hdat hn).atStep fun Ω => t.label.regionSupport_subset (hLR := hLR) (h1 := heM) (h2 := hRM)
   · have key : ∀ D D' : DomainSeq C.toScales C.eM C.eM_le_mT 27, D = D' → (show Set (Tor (Lattices.ellT C.L C.mT)) from D.toSeqDom.collarDomain) = D'.toSeqDom.collarDomain := by
@@ -428,8 +435,9 @@ variable {D : DensityCouplings N C} {t : CoreTerm C G n} {f : t.ComponentForm} {
 
 /-- **The regions which the cascade does not give**: there the function under the integral vanishes. -/
 theorem stepTermIntegrand_eq_zero_or (hT : T.HasReferenceFamilies) (hR : R ⊆ t.label.regionInnerCubes Ω) :
-    (∀ y, t.stepTermIntegrand Φ.c D f T hT Ω R t' Λ y = 0) ∨ (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).newΛ = Λ ∧ Λ ⊆ C.cascadeStart hk Ω R := by
-  by_cases h0 : ∀ y, t.stepTermIntegrand Φ.c D f T hT Ω R t' Λ y = 0
+    (∀ y, t.stepTermIntegrand Φ.c f T hT Ω R t' Λ y = 0) ∨ (Label.StepChoice.ofCascade (ℓ :=
+        t.label) Ω R Λ).newΛ = Λ ∧ Λ ⊆ C.cascadeStart hk Ω R := by
+  by_cases h0 : ∀ y, t.stepTermIntegrand Φ.c f T hT Ω R t' Λ y = 0
   · exact Or.inl h0
   push Not at h0
   obtain ⟨y, hy⟩ := h0
@@ -447,10 +455,12 @@ theorem stepTermIntegrand_eq_zero_or (hT : T.HasReferenceFamilies) (hR : R ⊆ t
 
 /-- The new families and the collected boundary terms are real at the trivial background. -/
 theorem TorusStep.trivialSum_im (𝒯 : TorusStep 𝒲 hk Rf D) {hn₀ : n ≤ Φ.D₀.toSeqDom.k} (ht : Φ.IsStepTerm hn₀ Rf D t)
-    (T : Φ.c.historyTests.StepIdentitySetting 𝒲.O Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.c.eMc t.label hk) : (trivialSum T Ω R Λ Φ.c.collection (𝒯.E.add 𝒯.Eg) 𝒯.Rn).im = 0 := by
+    (T : Φ.c.historyTests.StepIdentitySetting 𝒲.O Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.c.eMc t.label hk) :
+        (trivialSum T Ω R Λ Φ.c.collection (𝒯.E + 𝒯.Eg) 𝒯.Rn).im = 0 := by
   have h1 : ∀ Y : Finset (Site C.size), (PairOn.ofCurrent (C.spacing 0) Φ.c.hG Y (1 : Config N C.size)).IsReal G := fun Y => by
     rw [PairOn.ofCurrent_one]; exact PairOn.trivial_isReal
-  have h2 : ∀ z, ((𝒯.E.add 𝒯.Eg).sumIn (C.spacing 0) Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) 1 z).im = 0 := fun z => by
+  have h2 : ∀ z, ((𝒯.E + 𝒯.Eg).sumIn (C.spacing 0) Φ.c.hG ((stepLabel T Ω R Λ).Λ
+      (n + 1)) 1 z).im = 0 := fun z => by
     rw [RegularFamily.sumIn_add, Complex.add_im]
     unfold RegularFamily.sumIn
     rw [Complex.im_sum, Complex.im_sum, Finset.sum_eq_zero fun X _ => 𝒯.E_im (h1 _) z, Finset.sum_eq_zero fun X _ => 𝒯.Eg_im (h1 _) z, add_zero]
@@ -465,19 +475,24 @@ theorem TorusStep.trivialSum_im (𝒯 : TorusStep 𝒲 hk Rf D) {hn₀ : n ≤ �
   · rfl
 
 /-- There is a field of the old term over the fields of the history of the new term. -/
-theorem hasOldField_of_mem (hs : StepFrame.IsSplitSetting Φ.c D f T 𝒲.B t') {Q : Set (t.stepTermField Φ.c f T Ω R Λ)} (hR : R ⊆ t.label.regionInnerCubes Ω) {hT : T.HasReferenceFamilies}
-    {y : t.stepTermField Φ.c f T Ω R Λ} (hy : y ∈ stepNewHistory D hT t' Q) : HasOldField hT y :=
-  exists_old_field hs.isBoundaryChange hs.numbers (hs.outer Ω) hR hs.threshold (mem_of_mem_stepNewHistory hy).1
+theorem hasOldField_of_mem {S : DensitySpaces N C} (ht : t.IsDensityTerm Φ.c D S)
+    (hs : StepFrame.IsSplitSetting Φ.c D f T 𝒲.B t') {Q : Set (t.stepTermField Φ.c f T Ω R Λ)}
+    (hR : R ⊆ t.label.regionInnerCubes Ω) {hT : T.HasReferenceFamilies}
+    {y : t.stepTermField Φ.c f T Ω R Λ} (hy : y ∈ stepNewHistory hT t' Q) : HasOldField hT y :=
+  exists_old_field ht hs.isBoundaryChange hs.numbers (hs.outer Ω) hR hs.threshold
+      (mem_of_mem_stepNewHistory hy).1
 
 /-- **The boundary fields of the new label at the backgrounds of the step** have their values in `𝔤`, and on the bonds of `𝖲_i` they are smaller than half the radius of the class. -/
 theorem boundaryFields_step_lt {hT : T.HasReferenceFamilies} {Q : Set (t.stepTermField Φ.c f T Ω R Λ)} {hn₀ : n ≤ Φ.D₀.toSeqDom.k} (ht : Φ.IsStepTerm hn₀ Rf D t) (hf : f.StateLocal)
     (hs : StepFrame.IsSplitSetting Φ.c D f T 𝒲.B t') (hR : R ⊆ t.label.regionInnerCubes Ω) (hεb : Φ.c.historyTests.newDataConstant T.ε ≤ 𝒲.cb) :
-    ∀ y ∈ stepNewHistory D hT t' Q, ∀ i μ x, (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams (fieldStep hT y).background i μ x ∈ G.lie ∧
+    ∀ y ∈ stepNewHistory hT t' Q, ∀ i μ x, (t.formation.step hk
+        (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams
+        (fieldStep hT y).background i μ x ∈ G.lie ∧
       ((μ, x) ∈ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryBonds i → 1 ≤ i → i ≤ C.k →
         ‖(t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams (fieldStep hT y).background i μ x‖ < Φ.c.boundaryFieldRadius i / 2) := by
   intro y hy i μ x
   have h1 := boundaryFields_fieldStep (hT := hT) 𝒲.isBoundaryField ht.isTerm hf hs.isBoundaryChange hs.numbers (hs.outer Ω) hR hs.threshold hεb (𝒲.oldTests₀ ((Nat.zero_le n).trans_lt hk))
-    𝒲.ε₀_le 𝒲.R50 (hasOldField_of_mem hs hR hy) i μ x
+    𝒲.ε₀_le 𝒲.R50 (hasOldField_of_mem ht.isTerm hs hR hy) i μ x
   refine ⟨?_, fun hx hi hi' => (h1 hx).2.1.trans_lt (𝒲.field_lt i hi hi')⟩
   by_cases hx : (μ, x) ∈ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryBonds i
   · exact (h1 hx).1
@@ -489,10 +504,12 @@ the tests of the new cubes; the background is compared with that of the old term
 theorem regularLayers_newTerm {hs : StepFrame.IsSplitSetting Φ.c D f T 𝒲.B t'} {hΛ : (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).newΛ = Λ} {w : StepWeights (f := f) T (Ω := Ω) (R := R) (Λ := Λ)}
     {Q : Set (t.stepTermField Φ.c f T Ω R Λ)} {hn₀ : n ≤ Φ.D₀.toSeqDom.k} (ht : Φ.IsStepTerm hn₀ Rf D t) (hf : f.StateLocal) (hR : R ⊆ t.label.regionInnerCubes Ω)
     (hW : (stepLabel T Ω R Λ).supportPlus ⊆ (T.W Ω).sites) (hε : Φ.c.historyTests.newDataConstant T.ε ≤ Φ.c.cubeTest.a₁v) (hεb : Φ.c.historyTests.newDataConstant T.ε ≤ 𝒲.cb)
-    (h0 : n = 0 → Φ.c.historyTests.newDataConstant T.ε ≤ Φ.δd 0) (hm : Measurable (t.stepTermIntegrand Φ.c D f T hs.reference Ω R t' Λ)) (φ : Site C.size → ℝ) (Rn : (hj : n + 1 ≤ C.k) → RTermFamily N (C.pi (n + 1) hj))
+    (h0 : n = 0 → Φ.c.historyTests.newDataConstant T.ε ≤ Φ.δd 0) (hm : Measurable
+        (t.stepTermIntegrand Φ.c f T hs.reference Ω R t' Λ)) (φ : Site C.size → ℝ) (Rn :
+        (hj : n + 1 ≤ C.k) → RTermFamily N (C.pi (n + 1) hj))
     (Bn : (hj : n + 1 ≤ C.k) → BoundaryFamily N (C.pi (n + 1) hj) (n + 1) t.Pending) (e a : ℝ) : (newTerm hΛ hm φ Rn Bn e a w Q).HasRegularLayers Φ.c Φ.δd (Φ.layNew (n + 1)) := by
   intro _ y hy _
-  have hy' := hasOldField_of_mem hs hR hy
+  have hy' := hasOldField_of_mem ht.isTerm hs hR hy
   have hwr := hy'.1
   refine ⟨plaqDev_stepTermData_le (X := (stepLabel T Ω R Λ).supportPlus) hf hs.isBoundaryChange hs.numbers (hs.outer Ω) hR hs.threshold (fun x hx hχ hTP j hj hjn p hp hpX => ?_)
     (𝒲.data_new n hk) hy', ?_⟩

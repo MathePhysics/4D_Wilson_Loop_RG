@@ -27,11 +27,6 @@ derivatives at the complex fields of the transposes of a family of maps
 
 * `RealForm.conjₛₗ_equiv`, `RealForm.conjₛₗ_incl`, `RealForm.conjₛₗ_conjₛₗ`,
   `RealForm.pi_conjₛₗ_apply`.
-
-## Implementation notes
-
-Goes with `RealForm` (`Complex/RealForm.lean`), and with it a Mathlib candidate, next to the
-complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
 -/
 
 @[expose] public section

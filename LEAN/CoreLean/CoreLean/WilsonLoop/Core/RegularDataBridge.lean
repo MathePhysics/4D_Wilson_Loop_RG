@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LayerBondBridge
 public import CoreLean.WilsonLoop.Core.RetainedSupportUniv
 public import CoreLean.WilsonLoop.Core.RetainedVariationalData
 
-@[expose] public section
-
 /-!
 # Regular data on a support and on the torus as upstream's regular data
 
@@ -102,6 +100,8 @@ of `T^{(1)}` (every support for `M₁ ≥ L`, and the torus), for a sequence wit
 * Core, `def:regular-data` and the remark after it, `def:average`, `lem:average`(ii),
   `lem:average-domain`(i), `lem:layer-bonds`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

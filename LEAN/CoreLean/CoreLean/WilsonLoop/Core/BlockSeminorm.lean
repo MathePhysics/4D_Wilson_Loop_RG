@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
 public import CoreLean.WilsonLoop.Core.WalkTermFamily
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
 
-@[expose] public section
-
 /-!
 # Continuous block seminorms and linear gauge actions — `def:block-bounds`
 
@@ -44,6 +42,10 @@ terms use, each as its own predicate, so that every statement takes only what it
 
 ## Main statements
 
+* `WalkFamilies.ObjKind.IsBlockNorm.isBlockSeminorm_of_isSeminormKind`,
+  `WalkFamilies.ObjKind.IsSeminormKind.isLinearAction` extract the block seminorm and
+  linear action from upstream's hypotheses in `lem:real-walk-families`(ii).
+
 * `WalkFamilies.ObjKind.IsContinuousBlockSeminorm.blk_tsum_le`: `[Σ_ι f_ι]_y ≤ Σ_ι [f_ι]_y`.
 * `WalkFamilies.ObjKind.IsBlockNorm.summable_of_summable_blk`: a series converges if the series of
   its block norms converge, in a complete space.
@@ -69,6 +71,8 @@ terms use, each as its own predicate, so that every statement takes only what it
 
 * Core, `def:block-bounds`, `lem:walk-expansion-parameters`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 
@@ -274,6 +278,19 @@ theorem map_tsum {ι : Type*} {f : ι → E} (hf : Summable f) :
   (h.actCLM u).map_tsum hf
 
 end IsLinearAction
+
+/-- **The block seminorm in `lem:real-walk-families`(ii)**. The triangle inequality is
+the only further property of the block norms needed for the mean in (W1). -/
+theorem IsBlockNorm.isBlockSeminorm_of_isSeminormKind (h : κ.IsBlockNorm)
+    (hs : κ.IsSeminormKind) : κ.IsBlockSeminorm where
+  toIsBlockNorm := h
+  add_le := hs.add_le
+
+/-- **The linear action in `lem:real-walk-families`(ii)**, supplied by upstream's
+`IsSeminormKind.act_clm`. -/
+theorem IsSeminormKind.isLinearAction (h : κ.IsSeminormKind) : κ.IsLinearAction := by
+  choose L hL using h.act_clm
+  exact IsLinearAction.of_continuousLinearMap L fun u ↦ (funext (hL u)).symm
 
 /-! ### Gauge transformations acting by a group action -/
 

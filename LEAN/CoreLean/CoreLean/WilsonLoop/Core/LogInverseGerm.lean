@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.AverageCovariance
 
-@[expose] public section
-
 /-!
 # The logarithm of the inverse near a point where it is odd
 
@@ -36,6 +34,8 @@ the direction of a bond, `Core/AverageLatticeSymmComplex.lean`).  Upstream's
 
 * Core `def:chart`, `lem:logarithm`(i), (ii), `lem:average`(i).
 -/
+
+@[expose] public section
 
 open NormedSpace Filter
 open scoped Matrix.Norms.L2Operator Topology

@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.MarkedActivity
 public import CoreLean.WilsonLoop.Core.MeanIntegral
 public import CoreLean.WilsonLoop.Core.VacuumActivityBound
 
-@[expose] public section
-
 /-!
 # The activity of a marked polymer — the forms of `lem:marked-activity`
 
@@ -62,6 +60,8 @@ of terms bounded by `e^{θ #(Z₀)}` times the right side of `eq:activity-term-g
 * Core, `lem:marked-activity`, `lem:activity-term`, `lem:activity-sum`, `lem:data-mean`,
   `lem:fluctuation-identity` (marked polymers, `𝔊(M)`), `lem:contracted-geometry`(v).
 -/
+
+@[expose] public section
 
 open Finset
 

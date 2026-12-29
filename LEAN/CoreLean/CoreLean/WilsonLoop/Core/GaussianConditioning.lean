@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
 public import Mathlib.Probability.Distributions.Gaussian.Fernique
 
-@[expose] public section
-
 /-!
 # Conditioning a Gaussian measure: `lem:gaussian-conditioning`
 
@@ -96,6 +94,8 @@ covariance `C = Γ⁻¹`, `C₁ = Γ₁₁⁻¹`, a linear map `T : E' → E` of
   (`ProbabilityTheory.map_gaussianOfForm_eq_multivariateGaussian`,
   `CoreLean/WilsonLoop/Core/GaussianFormBridge.lean`), is owed.
 -/
+
+@[expose] public section
 
 open MeasureTheory Complex ContinuousLinearMap
 

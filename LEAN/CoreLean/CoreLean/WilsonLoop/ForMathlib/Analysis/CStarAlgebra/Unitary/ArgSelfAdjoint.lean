@@ -4,8 +4,6 @@ public import Mathlib.Algebra.Star.UnitaryStarAlgAut
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unique
 public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
 
-@[expose] public section
-
 /-!
 # The argument of a unitary is natural
 
@@ -22,6 +20,8 @@ particular `arg (w u w⋆) = w (arg u) w⋆` for unitaries `u` and `w`.
   of C⋆-algebras (automatically continuous).
 * `Unitary.argSelfAdjoint_conj`: `arg (w u w⋆) = w (arg u) w⋆`.
 -/
+
+@[expose] public section
 
 open Complex
 open scoped CStarAlgebra

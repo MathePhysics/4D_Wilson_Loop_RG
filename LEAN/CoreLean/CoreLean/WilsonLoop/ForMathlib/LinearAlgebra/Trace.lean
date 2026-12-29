@@ -6,8 +6,6 @@ public import Mathlib.LinearAlgebra.StdBasis
 public import Mathlib.RingTheory.Trace.Defs
 public import Mathlib.LinearAlgebra.FreeModule.PID
 
-@[expose] public section
-
 /-!
 # The trace: restriction of scalars, nested invariant submodules, traces on matrices
 
@@ -23,6 +21,8 @@ public import Mathlib.LinearAlgebra.FreeModule.PID
   `Tr A · Tr B`.
 * `Matrix.IsHermitian.isSelfAdjoint_trace`: the trace of a Hermitian matrix is self-adjoint.
 -/
+
+@[expose] public section
 
 open Module
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.CubeCount
 public import CoreLean.Lattice
 
-@[expose] public section
-
 /-!
 # A cube and its neighbour in a direction share a wall
 
@@ -24,6 +22,8 @@ direction `μ`).  This is the adjacency used for the connectedness of a cube and
 * Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `def:localisation`(i) (cubes sharing
   a wall of dimension `d - 1`).
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

@@ -4,8 +4,6 @@ public import CoreLean.ComponentWeight
 public import Mathlib.LinearAlgebra.QuadraticForm.Prod
 public import Mathlib.Analysis.Complex.Exponential
 
-@[expose] public section
-
 /-!
 # The algebra of the weights of the components — `eq:weight-remainder`, `eq:component-weight`,
 `eq:weight-change`, `eq:change-terms`
@@ -78,6 +76,8 @@ family: `eq:component-weight` (`lem:component-weight`(ii)) and the algebraic par
 * Core, `def:component-weight`, `eq:weight-remainder`, `lem:component-weight`(ii) and its proof,
   `lem:change-terms`(iii), (iv) and their proofs, `eq:weight-change`, `eq:change-terms`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

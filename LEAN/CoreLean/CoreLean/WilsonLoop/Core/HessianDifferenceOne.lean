@@ -4,8 +4,6 @@ public import CoreLean.RetainedUnitForm
 public import CoreLean.WilsonLoop.Core.StepOperators
 public import CoreLean.WilsonLoop.Lattice.TrivialGradient
 
-@[expose] public section
-
 /-!
 # The Hessian annihilates the gradients at the trivial configuration
 
@@ -31,6 +29,8 @@ with an independent current is the source's along the leg.
 * Supplement `S-prop:current-terms`(c) (`j₁ = 𝐇(1) A₁`), `S-eq:hessian-difference`.
 * Core `lem:covariance`(i), (iii), `def:hessian`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

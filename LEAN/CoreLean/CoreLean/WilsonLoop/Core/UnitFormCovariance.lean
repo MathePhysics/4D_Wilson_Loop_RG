@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.UnitCovariance
 public import CoreLean.WilsonLoop.Core.UnitMapsCovariance
 public import CoreLean.WilsonLoop.Core.UnitFormWith
 
-@[expose] public section
-
 /-!
 # Gauge covariance of the form of the unit lattice, `Γ_T` and `C^{(n)}`: `thm:unit-lattice`(iv)
 
@@ -72,6 +70,8 @@ covariance `C^{(n)}` on the functions on every set of bonds.
 * Core, `thm:unit-lattice`(iv) and its proof, `def:unit-form`, `lem:average`(iii),
   `thm:propagators`(iii), `def:landau-operators`, `lem:unit-maps`(iv), `eq:current-covariance`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

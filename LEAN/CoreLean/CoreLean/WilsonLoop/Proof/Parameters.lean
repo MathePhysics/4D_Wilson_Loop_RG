@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Proof.LevelThreshold
 public import CoreLean.WilsonLoop.Proof.StoppingIndex
 
-@[expose] public section
-
 /-!
 # The parameters of the construction which enter the statement
 
@@ -16,6 +14,9 @@ running couplings and step coefficients.
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.StoppingCouplingBound`: a positive nonincreasing bound `γ_♯(c)` on the
+  coupling of the stopping scale, with the pointwise order, minimum and maximum, and the constant
+  bounds `StoppingCouplingBound.const`.
 * `CoreLean.WilsonLoop.Parameters`: the constants `M = L^m`, `r`, `b ≤ b'`, `C_W`, `γ₀`, and
   the bound `γ_♯` on the coupling of the stopping scale.
 * `CoreLean.WilsonLoop.Parameters.constants`: the constants of Theorem 1.5.
@@ -29,17 +30,134 @@ running couplings and step coefficients.
   `eq:level-threshold-consequence`).
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace CoreLean
 
 namespace WilsonLoop
 
+/-- **A bound `γ_♯(c)` on the coupling of the stopping scale** ([WL] `sec:cauchy-proof`, before
+`eq:level-threshold`): a function of the constant `c ≥ 0` of an ensemble which is positive and
+nonincreasing.  [WL] takes for `γ_♯(c)` the least of the requirements of the second kind in the
+proof of `thm:main`, "a nonincreasing function of `c` which depends only on the constants of the
+construction and on `Λ_*`": it is a threshold derived from these constants, not one of them.  With
+the constants of the construction it determines the level threshold `q_♯` of `eq:level-threshold`
+(`ConstructionConstants.toParameters`). -/
+structure StoppingCouplingBound where
+  /-- The bound `γ_♯(c)`. -/
+  toFun : ℝ → ℝ
+  /-- `γ_♯(c) > 0` for `c ≥ 0`. -/
+  pos' : ∀ c, 0 ≤ c → 0 < toFun c
+  /-- `γ_♯` is nonincreasing on `c ≥ 0`. -/
+  antitoneOn' : AntitoneOn toFun (Set.Ici 0)
+
+namespace StoppingCouplingBound
+
+instance : FunLike StoppingCouplingBound ℝ ℝ where
+  coe := toFun
+  coe_injective γs γs' h := by
+    obtain ⟨f, _, _⟩ := γs
+    obtain ⟨f', _, _⟩ := γs'
+    obtain rfl : f = f' := h
+    rfl
+
+variable (γs : StoppingCouplingBound)
+
+@[simp]
+theorem toFun_eq_coe : γs.toFun = ⇑γs :=
+  rfl
+
+@[simp]
+theorem coe_mk (f : ℝ → ℝ) (hpos : ∀ c, 0 ≤ c → 0 < f c) (hanti : AntitoneOn f (Set.Ici 0)) :
+    ⇑(⟨f, hpos, hanti⟩ : StoppingCouplingBound) = f :=
+  rfl
+
+@[ext]
+theorem ext {γs γs' : StoppingCouplingBound} (h : ∀ c, γs c = γs' c) : γs = γs' :=
+  DFunLike.ext _ _ h
+
+/-- `γ_♯(c) > 0` for `c ≥ 0`. -/
+theorem pos {c : ℝ} (hc : 0 ≤ c) : 0 < γs c :=
+  γs.pos' c hc
+
+/-- `γ_♯` is nonincreasing on `c ≥ 0`. -/
+theorem antitoneOn : AntitoneOn γs (Set.Ici 0) :=
+  γs.antitoneOn'
+
+/-- The constant bound `γ_♯(c) = a` for a number `a > 0`. -/
+def const (a : ℝ) (ha : 0 < a) : StoppingCouplingBound :=
+  ⟨fun _ ↦ a, fun _ _ ↦ ha, antitoneOn_const⟩
+
+@[simp]
+theorem const_apply (a : ℝ) (ha : 0 < a) (c : ℝ) : const a ha c = a :=
+  rfl
+
+/-- `γ_♯(c') ≤ γ_♯(c)` for `0 ≤ c ≤ c'`. -/
+theorem anti {c c' : ℝ} (hc : 0 ≤ c) (hcc' : c ≤ c') : γs c' ≤ γs c :=
+  γs.antitoneOn hc (Set.mem_Ici.2 (hc.trans hcc')) hcc'
+
+/-! ### The pointwise order
+
+The requirements which [WL] collects in `γ_♯` are upper bounds on the coupling `γ_q` of the stopping
+scale (`sec:cauchy-proof`), so every bound below one which meets them meets them too, and the least
+of two bounds meets the requirements of both.  The bounds are ordered pointwise, and form a lattice
+with the pointwise minimum and maximum. -/
+
+/-- The pointwise minimum of two bounds on the coupling of the stopping scale is one. -/
+instance : Min StoppingCouplingBound where
+  min γs γs' :=
+    ⟨fun c ↦ min (γs c) (γs' c), fun _ hc ↦ lt_min (γs.pos hc) (γs'.pos hc),
+      fun _ hc _ hc' h ↦ min_le_min (γs.antitoneOn hc hc' h) (γs'.antitoneOn hc hc' h)⟩
+
+/-- The pointwise maximum of two bounds on the coupling of the stopping scale is one. -/
+instance : Max StoppingCouplingBound where
+  max γs γs' :=
+    ⟨fun c ↦ max (γs c) (γs' c), fun _ hc ↦ lt_max_of_lt_left (γs.pos hc),
+      fun _ hc _ hc' h ↦ max_le_max (γs.antitoneOn hc hc' h) (γs'.antitoneOn hc hc' h)⟩
+
+/-- The bounds on the coupling of the stopping scale are ordered pointwise. -/
+instance : PartialOrder StoppingCouplingBound :=
+  PartialOrder.lift (⇑) DFunLike.coe_injective
+
+/-- The bounds on the coupling of the stopping scale form a lattice, with the pointwise minimum
+and maximum. -/
+instance : Lattice StoppingCouplingBound :=
+  DFunLike.coe_injective.lattice _ Iff.rfl Iff.rfl (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
+theorem le_def {γs γs' : StoppingCouplingBound} : γs ≤ γs' ↔ ∀ c, γs c ≤ γs' c :=
+  Iff.rfl
+
+@[simp, norm_cast]
+theorem coe_le_coe {γs γs' : StoppingCouplingBound} : (⇑γs : ℝ → ℝ) ≤ ⇑γs' ↔ γs ≤ γs' :=
+  Iff.rfl
+
+@[simp, norm_cast]
+theorem coe_inf (γs γs' : StoppingCouplingBound) : ⇑(γs ⊓ γs') = ⇑γs ⊓ ⇑γs' :=
+  rfl
+
+@[simp, norm_cast]
+theorem coe_sup (γs γs' : StoppingCouplingBound) : ⇑(γs ⊔ γs') = ⇑γs ⊔ ⇑γs' :=
+  rfl
+
+theorem inf_apply (γs γs' : StoppingCouplingBound) (c : ℝ) : (γs ⊓ γs') c = γs c ⊓ γs' c :=
+  rfl
+
+theorem sup_apply (γs γs' : StoppingCouplingBound) (c : ℝ) : (γs ⊔ γs') c = γs c ⊔ γs' c :=
+  rfl
+
+end StoppingCouplingBound
+
 /-- The constants of the construction of [WL] which enter the statement of Theorem 1.5, for the
 blocking factor `L`: those of the stopping index, the constant `b` of the lower bound of the
 window, the bound `γ₀` on the coupling, and the bound `γ_♯(c)` on the coupling `γ_q` of the
 stopping scale which collects the requirements on the representations ([WL] `sec:cauchy-proof`,
-before `eq:level-threshold`). -/
+before `eq:level-threshold`).
+
+The bound `γ_♯` is held by the three fields `γsharp`, `γsharp_pos`, `γsharp_anti`, bundled by
+`Parameters.stoppingCouplingBound`.  The structure enters the statement of the main theorem, so
+their replacement by one field of type `StoppingCouplingBound` is left to a change of its own. -/
 structure Parameters (L : ℕ) extends StoppingData L where
   /-- The bound `γ₀` on the coupling `ḡ`. -/
   γ₀ : ℝ
@@ -63,6 +181,14 @@ structure Parameters (L : ℕ) extends StoppingData L where
 namespace Parameters
 
 variable {L : ℕ} (P : Parameters L)
+
+/-- The bound `γ_♯` of the parameters, bundled. -/
+def stoppingCouplingBound : StoppingCouplingBound :=
+  ⟨P.γsharp, P.γsharp_pos, fun _ hc _ _ hcc' ↦ P.γsharp_anti _ _ hc hcc'⟩
+
+@[simp]
+theorem coe_stoppingCouplingBound : ⇑P.stoppingCouplingBound = P.γsharp :=
+  rfl
 
 /-- The constants of [WL] Theorem 1.5, with the level threshold of `eq:level-threshold`. -/
 def constants : Constants :=

@@ -5,8 +5,6 @@ public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import Mathlib.Algebra.Order.Group.Indicator
 
-@[expose] public section
-
 /-!
 # A bound on a convex combination with one distinguished term
 
@@ -41,6 +39,8 @@ sums are finite sums (`tsum_fintype`).  The sum over `ℓ ≠ ℓ₀` is written
 `∑' ℓ, ({ℓ₀}ᶜ : Set ι).indicator (fun ℓ ↦ Z ℓ * ω ℓ) ℓ`, which needs no decidable equality on
 the index type; `Summable.tsum_eq_add_tsum_indicator_compl_singleton` splits off the term `ℓ₀`.
 -/
+
+@[expose] public section
 
 /-- A summable family is its term at `b` plus the sum of the others. -/
 theorem Summable.tsum_eq_add_tsum_indicator_compl_singleton {α β : Type*} [AddCommGroup α]

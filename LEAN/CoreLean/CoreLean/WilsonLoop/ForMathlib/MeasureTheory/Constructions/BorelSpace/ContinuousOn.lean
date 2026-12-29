@@ -2,8 +2,6 @@ module
 
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 
-@[expose] public section
-
 /-!
 # Maps measurable on a set, and maps continuous on a set, composed
 
@@ -25,6 +23,8 @@ Mathlib has the case `g = id` (`ContinuousOn.domRestrict` with `Continuous.measu
 * `ContinuousOn.measurable_domRestrict_comp`: the same, for a map continuous on `s`.
 * `ContinuousOn.aemeasurable_comp`: its form for the measure restricted to a measurable `t`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 

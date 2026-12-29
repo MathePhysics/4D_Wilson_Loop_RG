@@ -7,8 +7,6 @@ public import CoreLean.WalkCommutators
 public import CoreLean.WilsonLoop.Core.HessianContinuous
 public import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
 
-@[expose] public section
-
 /-!
 # The Hessian at and near the trivial configuration: the harmonic `1`-forms are constant
 
@@ -47,6 +45,8 @@ cosets `𝒪 ≠ ℤp` to the configurations near `1`
 * Supplement `S-sec:symbols` ("Cosets").
 * Core `def:hessian`, `def:differences`, `lem:covariance`(i), `lem:current-expansion`(ii).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix

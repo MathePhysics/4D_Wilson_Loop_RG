@@ -2,8 +2,6 @@ module
 
 public import CoreLean.RetainedBasePairSetting
 
-@[expose] public section
-
 /-!
 # The operators of a sequence of domains do not depend on its block size
 
@@ -62,6 +60,8 @@ operator of the chain, while the files of the operators do not import the rebloc
   `def:landau-operators`, `thm:landau-operators`, the proof of `thm:unit-lattice` ("The
   background").
 -/
+
+@[expose] public section
 
 open Set
 

@@ -358,9 +358,9 @@ structure IsPairSpaceConfigRep (C : CubeSystem) (G : GaugeGroup N) (Br : ℝ) (j
   /-- (ii) `a_j² ‖∇_U A'‖_∞ ≤ α₁` on `X`. -/
   grad_le : ∀ x μ ν, plaqCorners x μ ν ⊆ X →
     C.spacing j ^ 2 * ‖Dfw (C.spacing 0 : ℂ) (U.extend 1).toConfig μ (A' ν) x‖ ≤ α₁
-  /-- (iii) The plaquettes of the pair: the plaquettes `p_{μν}(x)`, `μ ≠ ν`, of `X` in both
-  orientations (Core, `def:bonds`); for a complex configuration the plaquette of the opposite
-  orientation is the inverse, whose distance from `1` is not that of the plaquette. -/
+  /-- (iii) The plaquettes `p_{μν}(x)`, `μ ≠ ν`, of the pair, of both orientations (the Core's
+  plaquettes `S_p`, `def:bonds`(iii), (v)); for a complex configuration the plaquette of the
+  opposite orientation is the inverse `V⁻¹` of `V = 𝐔(∂p)`, and `|V⁻¹ - 1| ≤ ‖V⁻¹‖ |V - 1|`. -/
   plaq_pair_le : ∀ x μ ν, μ ≠ ν → plaqCorners x μ ν ⊆ X →
     hs (((plaq q.toConfig μ ν x : GLN) : Mat) - 1) ≤ α₀ * (C.spacing 0 / C.spacing j) ^ 2
 
@@ -503,7 +503,8 @@ theorem IsPairSpaceConfigRep.mono (h : IsPairSpaceConfigRep C G Br j α₀ α₁
   form_mem := h.form_mem
   form_le b hb := (h.form_le b hb).trans h₁
   grad_le x μ ν hp := (h.grad_le x μ ν hp).trans h₁
-  plaq_pair_le x μ ν hμν hp := (h.plaq_pair_le x μ ν hμν hp).trans (mul_le_mul_of_nonneg_right h₀ (sq_nonneg _))
+  plaq_pair_le x μ ν hμν hp :=
+    (h.plaq_pair_le x μ ν hμν hp).trans (mul_le_mul_of_nonneg_right h₀ (sq_nonneg _))
 
 /-- The conditions (i)–(iii) weaken as the constants grow, for `B_r ≥ 0`. -/
 theorem IsPairSpaceRep.mono (h : IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ q U A') (hBr : 0 ≤ Br)

@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BlockPoint
 public import CoreLean.DW2a
 public import CoreLean.KindSeminorm
 public import CoreLean.KindsBlockNorm
@@ -25,12 +24,6 @@ on the block `Δ(y)` times the spacing `a₀a_y`.
 
 ## Main statements
 
-* `mem_blockOf_blockPoint`, `mem_blockTilde_blockPoint`: a site lies in the block and in the
-  enlarged block of its point of `𝐁`.
-* `supSet_add_le_add`, `continuous_supSet_of` (the homogeneity is upstream's `supSet_smul`).
-* `localHolder_eq_sSup_image`: the local Hölder modulus as the supremum of a finite family;
-  `localHolder_add_le_add`, `continuous_localHolder_fun` (the homogeneity is upstream's
-  `localHolder_smul`).
 * `retainedBlockNorm_field_nonneg`, `retainedBlockNorm_field_add_le`,
   `retainedBlockNorm_field_smul`, `continuous_retainedBlockNorm_field`: `N_y` is a seminorm,
   continuous in the configuration.
@@ -72,102 +65,6 @@ variable {N : ℕ} {S : SeqDom}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
 
-/-! ### The block of a site -/
-
-/-! ### The norms of the values on a set -/
-
-section SupSet
-
-variable {ι : Type*} [Fintype ι]
-
-theorem supSet_eq_sSup_image (F : ι → Fine → Mat) (X : Set Fine) :
-    supSet F X = sSup ((fun x ↦ ‖fun i ↦ F i x‖) '' X) :=
-  congrArg sSup (Set.setOf_exists_mem_and_eq X _)
-
-/-- `‖F + F'‖_{∞,X} ≤ ‖F‖_{∞,X} + ‖F'‖_{∞,X}`. -/
-theorem supSet_add_le_add (F F' : ι → Fine → Mat) (X : Set Fine) :
-    supSet (F + F') X ≤ supSet F X + supSet F' X := by
-  simp only [supSet_eq_sSup_image]
-  exact Real.sSup_image_le_add ((Set.toFinite _).image _).bddAbove
-    ((Set.toFinite _).image _).bddAbove (fun _ _ ↦ norm_nonneg _) (fun _ _ ↦ norm_nonneg _)
-    fun x _ ↦ norm_add_le (fun i ↦ F i x) (fun i ↦ F' i x)
-
-/-- **`‖F‖_{∞,X}` is continuous in a parameter** in which the values are continuous. -/
-theorem continuous_supSet_of {X' : Type*} [TopologicalSpace X'] {F : X' → ι → Fine → Mat}
-    (hF : ∀ i x, Continuous fun p ↦ F p i x) (X : Set Fine) :
-    Continuous fun p ↦ supSet (F p) X := by
-  simp only [supSet_eq_sSup_image]
-  exact (Set.toFinite X).continuous_sSup_image fun x _ ↦ (continuous_pi fun i ↦ hF i x).norm
-
-end SupSet
-
-/-! ### The local Hölder moduli -/
-
-section LocalHolder
-
-/-- The pairs of distinct sites `x, x'` of `Δ̃(y)` with a shortest path `γ` from `x` to `x'`: the
-index set of the local Hölder modulus `[F]_{β;y}`. -/
-def holderTriples (y : Bp S) : Set (Fine × Fine × List (Bond (SequenceAverages.N0 S))) :=
-  {q | q.1 ∈ blockTilde y ∧ q.2.1 ∈ blockTilde y ∧ q.1 ≠ q.2.1 ∧ IsShortest q.1 q.2.1 q.2.2}
-
-/-- There are finitely many triples: the shortest paths have the length `|x - x'|₁`. -/
-theorem holderTriples_finite (y : Bp S) : (holderTriples y).Finite := by
-  classical
-  let B : ℕ := (Finset.univ : Finset (Fine × Fine)).sup fun p ↦ Blocks.d1 p.1 p.2
-  refine ((Set.finite_univ (α := Fine)).prod ((Set.finite_univ (α := Fine)).prod
-    (List.finite_length_le (Bond (SequenceAverages.N0 S)) B))).subset ?_
-  rintro ⟨x, x', γ⟩ ⟨-, -, -, hγ⟩
-  refine ⟨Set.mem_univ _, Set.mem_univ _, ?_⟩
-  change γ.length ≤ B
-  rw [hγ.2.2]
-  exact Finset.le_sup (f := fun p : Fine × Fine ↦ Blocks.d1 p.1 p.2) (Finset.mem_univ (x, x'))
-
-variable {ι : Type*}
-
-/-- **The local Hölder modulus as the supremum of a finite family**, indexed by the components and
-the `holderTriples`. -/
-theorem localHolder_eq_sSup_image (U : Config N (SequenceAverages.N0 S)) (β : ℝ)
-    (F : ι → Fine → Mat) (y : Bp S) :
-    localHolder U β F y = sSup ((fun q : ι × Fine × Fine × List (Bond (SequenceAverages.N0 S)) ↦
-      ((Blocks.d1 q.2.1 q.2.2.1 : ℝ) / aB S y) ^ (-β) *
-        ‖Ad (U.hol q.2.2.2) (F q.1 q.2.2.1) - F q.1 q.2.1‖) '' (Set.univ ×ˢ holderTriples y)) := by
-  refine congrArg sSup (Set.ext fun t ↦ ⟨?_, ?_⟩)
-  · rintro ⟨j, x, x', γ, hx, hx', hne, hγ, rfl⟩
-    exact ⟨(j, x, x', γ), ⟨Set.mem_univ _, hx, hx', hne, hγ⟩, rfl⟩
-  · rintro ⟨⟨j, x, x', γ⟩, ⟨-, hx, hx', hne, hγ⟩, rfl⟩
-    exact ⟨j, x, x', γ, hx, hx', hne, hγ, rfl⟩
-
-/-- **The local Hölder modulus is subadditive**: `[F + F']_{β;y} ≤ [F]_{β;y} + [F']_{β;y}`. -/
-theorem localHolder_add_le_add [Finite ι] (U : Config N (SequenceAverages.N0 S)) (β : ℝ)
-    (F F' : ι → Fine → Mat) (y : Bp S) :
-    localHolder U β (F + F') y ≤ localHolder U β F y + localHolder U β F' y := by
-  have hfin := (Set.finite_univ (α := ι)).prod (holderTriples_finite y)
-  simp only [localHolder_eq_sSup_image]
-  refine Real.sSup_image_le_add (hfin.image _).bddAbove (hfin.image _).bddAbove
-    (fun q _ ↦ mul_nonneg (Real.rpow_nonneg (div_nonneg (Nat.cast_nonneg _) (aB_pos S y).le) _)
-      (norm_nonneg _))
-    (fun q _ ↦ mul_nonneg (Real.rpow_nonneg (div_nonneg (Nat.cast_nonneg _) (aB_pos S y).le) _)
-      (norm_nonneg _)) fun q _ ↦ ?_
-  have e : Ad (U.hol q.2.2.2) ((F + F') q.1 q.2.2.1) - (F + F') q.1 q.2.1 =
-      (Ad (U.hol q.2.2.2) (F q.1 q.2.2.1) - F q.1 q.2.1) +
-        (Ad (U.hol q.2.2.2) (F' q.1 q.2.2.1) - F' q.1 q.2.1) := by
-    simp only [Pi.add_apply, Ad_add]; abel
-  rw [e, ← mul_add]
-  exact mul_le_mul_of_nonneg_left (norm_add_le _ _)
-    (Real.rpow_nonneg (div_nonneg (Nat.cast_nonneg _) (aB_pos S y).le) _)
-
-/-- **The local Hölder modulus is continuous in the configuration**, the components depending
-continuously on it. -/
-theorem continuous_localHolder_fun [Finite ι] (β : ℝ)
-    {F : Config N (SequenceAverages.N0 S) → ι → Fine → Mat} (hF : ∀ j x, Continuous fun U ↦ F U j x)
-    (y : Bp S) : Continuous fun U ↦ localHolder U β (F U) y := by
-  simp only [localHolder_eq_sSup_image]
-  exact ((Set.finite_univ (α := ι)).prod (holderTriples_finite y)).continuous_sSup_image
-    fun q _ ↦ continuous_const.mul
-      (((RetainedUnit.continuous_hol q.2.2.2).Ad (hF _ _)).sub (hF _ _)).norm
-
-end LocalHolder
-
 /-! ### The norms of the fields -/
 
 section Field
@@ -207,7 +104,7 @@ theorem retainedBlockNorm_field_add_le (u u' : Fin k → Fine → Mat) (y : Bp S
     add_add_add_comm]
   refine add_le_add (Real.sSup_image_le_add ((Finset.finite_toSet _).image _).bddAbove
     ((Finset.finite_toSet _).image _).bddAbove (fun x _ ↦ hnn u x) (fun x _ ↦ hnn u' x)
-    fun x _ ↦ ?_) (localHolder_add_le_add U β _ _ y)
+    fun x _ ↦ ?_) (localHolder_add_le U β _ _ y)
   rw [add_add_add_comm, ← mul_add, show (fun j : Fin k × Fin 4 ↦ Dfw (a0 S : ℂ) U j.2
     ((u + u') j.1) x) = (fun j ↦ Dfw (a0 S : ℂ) U j.2 (u j.1) x) +
       fun j ↦ Dfw (a0 S : ℂ) U j.2 (u' j.1) x from funext fun j ↦ congrFun (congrFun hD j) x]

@@ -60,11 +60,6 @@ adjoint of the extension of a real map is the extension of its adjoint
 * `RealForm.sesqExtend_piLp_inner`: on the functions with values in a real form, the extension of
   the inner product of `PiLp 2` is the sum over the points of the extended inner product
   (`LinearMap.piSum`).
-
-## Implementation notes
-
-Goes with `RealForm` (`Complex/RealForm.lean`), and with it a Mathlib candidate, next to the
-complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
 -/
 
 @[expose] public section

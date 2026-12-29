@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.LinfDist
 public import Mathlib.Algebra.Group.Action.Pointwise.Finset
 
-@[expose] public section
-
 /-!
 # The grids of cubes of the torus
 
@@ -86,6 +84,8 @@ at all scales are grids of this kind on the same fine lattice.
   `CoreLean.WilsonLoop.CubeGrid.blockConst_comp_parent`: a function constant on the cubes is
   determined by its values at the centres, and on nested grids it is constant on the finer cubes.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -2,8 +2,6 @@ module
 
 public import Mathlib.LinearAlgebra.Pi
 
-@[expose] public section
-
 /-!
 # Reindexing and fibrewise linear equivalences of dependent functions
 
@@ -42,6 +40,8 @@ indices instead, and their forward values carry a cast; no linear version of tho
 here.  The measure preservation is in `CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiCongr`,
 the continuous version in `CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.PiCongr`.
 -/
+
+@[expose] public section
 
 namespace LinearEquiv
 

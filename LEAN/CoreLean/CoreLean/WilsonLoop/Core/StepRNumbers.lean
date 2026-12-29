@@ -86,7 +86,7 @@ structure StepRNumbers {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSyst
   cGam_le : 𝔫.F.cGam' ≤ F.cE
   one_le_mw : 1 ≤ 𝔫.mw
   RWM : (20 + 2 * F.RW) * C.L * C.L ^ 𝔫.mw ≤ C.L ^ C.eM
-  omega_le : (C.L : ℝ) ^ 4 * layerOmega Φ.D₀.toSeqDom 𝔫.mw F ≤ 1 / 2
+  omega_le : (C.L : ℝ) ^ 4 * layerOmega Φ.D₀.toSeqDom F ≤ 1 / 2
   walk_low : (StepGrid.exists_walksCorr Φ.c.hG G.isClosed_mats hconn R₀ h28 P₀ 𝔫.rM F.β F.β_pos F.β_lt F.RW F.hRW).choose ≤ F.m'
   walk_mw : (StepGrid.exists_walksCorr Φ.c.hG G.isClosed_mats hconn R₀ h28 P₀ 𝔫.rM F.β F.β_pos F.β_lt F.RW F.hRW).choose_spec.choose ≤ 𝔫.mw
   walk_c : F.ccube ≤ (StepGrid.exists_walksCorr Φ.c.hG G.isClosed_mats hconn R₀ h28 P₀ 𝔫.rM F.β F.β_pos F.β_lt F.RW F.hRW).choose_spec.choose_spec.choose

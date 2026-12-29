@@ -3,8 +3,6 @@ module
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
 
-@[expose] public section
-
 /-!
 # Left inverses of linear maps which preserve a finite-dimensional subspace
 
@@ -22,6 +20,8 @@ linear map which preserves a finite-dimensional subspace preserves it.
   which preserves a finite-dimensional subspace, over a possibly smaller division ring, preserves
   it.
 -/
+
+@[expose] public section
 
 open Function Set
 

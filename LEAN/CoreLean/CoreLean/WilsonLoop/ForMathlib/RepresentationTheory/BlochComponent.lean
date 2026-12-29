@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 
-@[expose] public section
-
 /-!
 # The Bloch components of an operator, and the trace of a product
 
@@ -55,6 +53,8 @@ that the second-order coefficient of `log det` has the integrand
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets", "Symbols").
 -/
+
+@[expose] public section
 
 open AddAction Module
 

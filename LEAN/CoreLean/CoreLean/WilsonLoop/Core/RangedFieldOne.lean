@@ -1,6 +1,8 @@
 module
 
 public import CoreLean.LAFourthConcrete4
+public import CoreLean.LAOneCentre
+public import CoreLean.WilsonLoop.Core.PotentialData
 public import CoreLean.WilsonLoop.Core.RangedField
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
 public import Mathlib.Analysis.Calculus.ContDiff.RestrictScalars
@@ -8,8 +10,6 @@ public import Mathlib.Analysis.Convex.Continuous
 public import Mathlib.Analysis.InnerProductSpace.Trace
 public import Mathlib.RingTheory.Complex
 public import Mathlib.RingTheory.TensorProduct.IsBaseChangeHom
-
-@[expose] public section
 
 /-!
 # The form with the parameters one
@@ -21,6 +21,8 @@ old sequence, by which the minimal configuration `U_n(A)` is `(e^{ia₀𝓗}U_{n
 * `centreSigma0_gcells`: the parameters of the centre `X` are those of the cubes outside `X`.
 * `StepObjs.rangedField_one`: the statement for the objects of a step (from `param_one_centre`).
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 

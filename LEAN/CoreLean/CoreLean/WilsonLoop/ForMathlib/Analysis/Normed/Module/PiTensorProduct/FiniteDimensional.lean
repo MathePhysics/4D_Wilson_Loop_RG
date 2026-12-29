@@ -5,8 +5,6 @@ public import Mathlib.Analysis.Normed.Module.PiTensorProduct.ProjectiveSeminorm
 public import Mathlib.LinearAlgebra.PiTensorProduct.Basis
 public import Mathlib.LinearAlgebra.PiTensorProduct.Finite
 
-@[expose] public section
-
 /-!
 # The projective norm on a tensor product of finite-dimensional spaces
 
@@ -38,6 +36,8 @@ finite-dimensional case.  A Mathlib candidate.
   marked factors take values in the tensor product of finite-dimensional spaces with the
   projective norm.
 -/
+
+@[expose] public section
 
 open Module
 

@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral
 
-@[expose] public section
-
 /-!
 # Fibre measures on inner product spaces: the factor `det(T T^*)^{-1/2}`
 
@@ -37,6 +35,8 @@ whose two parts are orthogonal.
 
 * [WL] `eq:gaussian-normalisation`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Measure Function Real Module
 open scoped RealInnerProductSpace

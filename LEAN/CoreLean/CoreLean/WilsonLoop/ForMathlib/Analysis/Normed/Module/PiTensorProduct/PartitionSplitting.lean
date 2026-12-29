@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Multi
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Comp
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.PartitionSplitting
 
-@[expose] public section
-
 /-!
 # The tensor product splits over the partitions of its factors
 
@@ -56,6 +54,8 @@ normed and complete (`Analysis/Normed/Module/PiTensorProduct/FiniteDimensional.l
   are tensors with one factor for each piece, the projective norm `eq:projective-norm`, and the
   bound `lem:word-norm` of the words in which they are contracted (`eq:pre-grouping`).
 -/
+
+@[expose] public section
 
 open Finset PiTensorProduct
 

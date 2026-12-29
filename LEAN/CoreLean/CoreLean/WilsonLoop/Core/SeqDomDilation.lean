@@ -4,8 +4,6 @@ public import CoreLean.RetainedGaugeTruncation
 public import CoreLean.WilsonLoop.Core.PairingReindex
 public import CoreLean.WilsonLoop.Core.TorusDilation
 
-@[expose] public section
-
 /-!
 # The dilation of a sequence of domains — `SeqDom.IsDilation`, the transport of the index sets
 
@@ -78,6 +76,8 @@ This file defines the relation and transports the index sets of upstream's opera
 * Core, `def:lattices`, `def:sequence`, `def:operators`.
 * [WL], the proof of `lem:infinite-volume` (the change of units); ledger rows 430, 1020, 1260.
 -/
+
+@[expose] public section
 
 open Set
 

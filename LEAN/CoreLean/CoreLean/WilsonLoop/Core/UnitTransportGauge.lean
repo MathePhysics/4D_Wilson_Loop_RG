@@ -4,8 +4,6 @@ public import CoreLean.RelativeAverageGaugeDir
 public import CoreLean.RetainedUnitPairSum
 public import Mathlib.RingTheory.PicardGroup
 
-@[expose] public section
-
 /-!
 # The linear parts of the transports on the gauge directions
 
@@ -47,6 +45,8 @@ Upstream's `RelativeAverage.Qpl_D` and `RelativeAverage.Lam_D` run the same argu
 * Core `def:unit-form`(i), `prop:relative-average`(iv) and its proof, `eq:block-average`,
   `lem:unit-form-trivial`.
 -/
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix.Norms.L2Operator

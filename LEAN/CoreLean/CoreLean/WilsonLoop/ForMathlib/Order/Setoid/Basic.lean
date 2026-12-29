@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Order.Setoid.Basic
 
-@[expose] public section
-
 /-!
 # The kernel of a map with decidable equality is decidable
 
@@ -15,6 +13,8 @@ is, so that, for instance, `Finpartition.ofSetoid (Setoid.ker f)` (the partition
 
 * `Setoid.decidableRelKer`: the instance `DecidableRel (Setoid.ker f)` from `DecidableEq β`.
 -/
+
+@[expose] public section
 
 /-- The kernel of a map to a type with decidable equality is decidable. -/
 instance Setoid.decidableRelKer {α β : Type*} [DecidableEq β] (f : α → β) :

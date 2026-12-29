@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.ParameterCoefficientMultilinear
 
-@[expose] public section
-
 /-!
 # The coefficient of a product in separate parameters — Core `lem:fluctuation-identity`(iii)
 
@@ -42,6 +40,8 @@ the analyticity is asked of each factor on its own box only.
 
 * Core, `lem:fluctuation-identity`(iii), `lem:parameter-expansion`.
 -/
+
+@[expose] public section
 
 open Set Function
 

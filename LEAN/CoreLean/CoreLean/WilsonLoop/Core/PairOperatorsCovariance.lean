@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.GaugeActionEquiv
 public import CoreLean.WilsonLoop.Core.PairOperatorsTransport
 public import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
 
-@[expose] public section
-
 /-!
 # Gauge covariance of the operators of a pair: `thm:propagators`(iii) for `def:landau-operators`
 
@@ -72,6 +70,8 @@ statement for transports.
 * Core, `def:landau-operators`, `thm:propagators`(iii), `eq:gauge-defect`, the proof of
   `thm:unit-lattice`(iv).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

@@ -37,11 +37,6 @@ Bloch blocks are sums of complex fibre traces (`Representation.fibreTrace`,
   `RealForm.IsComplexification.isUnitary_of_translation`: a real representation complexified to
   the translations of the complex functions is the translation of the real `ℓ²` functions, so it
   is unitary.
-
-## Implementation notes
-
-Goes with `RealForm` (`LinearAlgebra/Complex/RealForm.lean`), and with it a Mathlib candidate,
-next to the complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
 -/
 
 @[expose] public section

@@ -3,8 +3,6 @@ module
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 
-@[expose] public section
-
 /-!
 # The first marginal of a composition product
 
@@ -35,6 +33,8 @@ generalise `Measure.fst_compProd` from Markov kernels, and
 the support; `Measure.compProd_restrict_left` is the measure form of
 `Kernel.compProd_restrict_left`.
 -/
+
+@[expose] public section
 
 open ProbabilityTheory Set
 

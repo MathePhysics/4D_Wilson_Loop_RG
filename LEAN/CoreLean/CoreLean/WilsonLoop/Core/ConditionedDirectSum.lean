@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplitInl
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
 public import CoreLean.WilsonLoop.ForMathlib.Probability.StdGaussianPi
 
-@[expose] public section
-
 /-!
 # The conditioned integral of a direct sum of operators — `lem:fluctuation-identity`(iii)
 
@@ -53,6 +51,8 @@ This file proves that step at one point, for any conditioning operators
 
 * Core, `lem:fluctuation-identity`(iii), `def:fluctuation-activities`(iv), `eq:conditioned-term`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory ContinuousLinearMap Function
 

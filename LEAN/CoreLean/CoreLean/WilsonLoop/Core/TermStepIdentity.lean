@@ -1,11 +1,10 @@
 module
 
+public import CoreLean.WilsonLoop.Core.DensityExponentBound
 public import CoreLean.WilsonLoop.Core.HistoryRegular
 public import CoreLean.WilsonLoop.Core.TermFibre
 public import CoreLean.WilsonLoop.Core.StepReferenceFamily
 public import CoreLean.WilsonLoop.Core.StepTermExchange
-
-@[expose] public section
 
 /-!
 # The identity of the step for a term of a density
@@ -32,21 +31,32 @@ at the fibre.
   integrals over `V^{out}_n` and `W ∈ 𝒲` of the terms of `(Ω_{n+1}, 𝖱, Λ_{n+1})`.
 * `DensityTerm.ComponentForm.IsStepGaugeInvariant`: `Φ` is invariant on almost every fibre under
   the gauge transformations of `thm:step-identity` (a named property).
+* `CoreTerm.StepDataRegular`: the data of a term are regular on the support `W(Ω_{n+1})` of each
+  region of the step at the fields at which its weight does not vanish.
 
 ## Main statements
 
 * `HistoryTests.StepIdentitySetting.exists_forall_hasReferenceFamilies`: the reference families
   exist for every data and fixed field when `ε' = 2 L² (1 + κ_s) ε̂` is small
   (`exists_isStepReferenceFamily`).
-* `CoreTerm.IsDensityTerm.complexIntegral_eq_integral_regionChangeSum`: **the identity of the
-  step for a term** of a density, at almost every fibre, under the hypotheses of
-  `thm:step-identity` on `Φ` (bounded, gauge invariant) and on the data (regular on `W⁺`).
-* `CoreTerm.IsDensityTerm.dataRegular`: the data of a term of a density of an order `n ≥ 1` are
-  regular on `W⁺` by `prop:history-regular`(i).
+* `DensityTerm.ComponentForm.isStepGaugeInvariant_of_ord_zero`: at the order `0` a gauge-invariant
+  function of the block field is invariant on every fibre, in every component form.
+* `CoreTerm.HasHistorySupport.complexIntegral_eq_integral_regionChangeSum`: **the identity of the
+  step for a term** whose integrand is carried by its history set and the support of `χ_n(Ω_n)`
+  (a term of a density, or one with a further factor in its integrand, as the numerator of [WL]
+  `eq:carried-step`), at almost every fibre, under the hypotheses of `thm:step-identity` on the
+  reduced integrand `Φ` (bounded, gauge invariant) and on the data (regular on the support of
+  every region whose weight does not vanish, `CoreTerm.StepDataRegular`).
+* `CoreTerm.DataRegular.stepDataRegular`: data regular on `W⁺` are regular on the supports of the
+  regions, for supports in `W⁺`.
+* `CoreTerm.dataRegular_of_hasHistory`, `CoreTerm.IsDensityTerm.dataRegular`: the data of a term
+  of an order `n ≥ 1` whose data have a history (a term of a density) are regular on `W⁺` by
+  `prop:history-regular`(i).
 * `Density.IsDensity.complexIntegral_term_eq_integral_regionChangeSum`: the identity of the step
   for a term of a density of an order `n ≥ 1`, with `Φ` bounded and the data regular by
   `prop:history-regular`(i).
-* `Density.IsDensity.exists_norm_expExponent_le`: `Φ` is bounded.
+* `Density.IsDensity.exists_norm_expExponent_le` (`Core/DensityExponentBound.lean`): `Φ` is
+  bounded.
 
 ## Implementation notes
 
@@ -83,6 +93,8 @@ at the fibre.
   `prop:boundary-change`, `thm:fluctuation-coordinates`.
 -/
 
+@[expose] public section
+
 open MeasureTheory
 
 open scoped ENNReal
@@ -113,6 +125,15 @@ def HasReferenceFamilies : Prop :=
   ∀ (V : Data G C.toScales) (F : GField G (C.cellNum n)) (Ω : ℓ.newRegions hk)
     (Vout : ℓ.stepOutBonds Ω → G.carrier),
     H.IsStepReferenceFamily ℓ T.hLR Ω (T.W Ω).sites V T.ε (GField.glue (ℓ.stepOutBonds Ω) Vout F)
+
+variable {T} in
+/-- **The reference families of a step** (Core, `thm:fluctuation-coordinates`). With the mean
+transports, the bound on `ε'` applies to every choice of the data and the exterior field. -/
+theorem _root_.CoreLean.WilsonLoop.MinimiserConstants.IsStepReferenceConstant.hasReferenceFamilies
+    {c : ℝ} (h : K.IsStepReferenceConstant hr hG c) (hm : H.UsesMeanTransports)
+    (hε : H.newDataConstant T.ε ≤ c) : T.HasReferenceFamilies :=
+  fun V F Ω Vout ↦ h H T.minimiserSetting hm ℓ T.hLR Ω (T.W Ω) V
+    (GField.glue (ℓ.stepOutBonds Ω) Vout F) hε
 
 /-- **The setting with the data `V` and the fixed field `F`**, the numbers, the supports and the
 hypotheses on the parameters being those of `T`, for reference families at `V` and `F`. -/
@@ -178,15 +199,13 @@ end HistoryTests.StepIdentitySetting
 numbers `K` of `thm:minimiser` there is `c > 0` such that every setting of `thm:step-identity`
 with the mean transports and `ε' = 2 L² (1 + κ_s) ε̂ ≤ c` has the reference families. -/
 theorem HistoryTests.StepIdentitySetting.exists_forall_hasReferenceFamilies [NeZero N]
-    [ConnectedSpace G.carrier] {r : ℝ}
-    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
-    ∃ e₀ R₀ : ℕ, ∀ K : MinimiserConstants G r L, ∃ c > (0 : ℝ), e₀ ≤ K.eM₁ → R₀ ≤ K.R₂ → ∀ {eMc : ℕ} {C : CubeSystem} {H : HistoryTests C G} {O : OldTestsConstants}
+    [ConnectedSpace G.carrier] {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L)
+    (hr : G.IsLogRadius r) (hG : G.LieInput) :
+    ∃ c > (0 : ℝ), ∀ {eMc : ℕ} {C : CubeSystem} {H : HistoryTests C G} {O : OldTestsConstants}
       {n : ℕ} {ℓ : Label C n} {hk : n < C.k} (T : H.StepIdentitySetting O K hr hG eMc ℓ hk),
       H.UsesMeanTransports → H.newDataConstant T.ε ≤ c → T.HasReferenceFamilies := by
-  obtain ⟨e₀, R₀, h⟩ := HistoryTests.exists_isStepReferenceFamily hr hG L
-  refine ⟨e₀, R₀, fun K ↦ ?_⟩
-  obtain ⟨c, hc, h⟩ := h K
-  exact ⟨c, hc, fun he hR _ _ _ _ _ _ _ T hm hε V F Ω Vout ↦ h he hR _ T.minimiserSetting hm _ T.hLR Ω (T.W Ω) V _ hε⟩
+  obtain ⟨c, hc, h⟩ := HistoryTests.exists_isStepReferenceFamily K hr hG
+  exact ⟨c, hc, fun T ↦ h.hasReferenceFamilies (T := T)⟩
 
 /-! ### `Φ` on the fibres -/
 
@@ -217,7 +236,6 @@ end Label
 namespace DensityTerm.ComponentForm
 
 variable [NeZero N] {n : ℕ} {t : CoreTerm C G n} (f : t.ComponentForm) (c : DensityConstants C G)
-  (D : DensityCouplings N C)
 
 /-- **`Φ` is invariant on almost every fibre under the gauge transformations of
 `thm:step-identity`** (Core, the proof of `lem:step-term`, "The identity of the step": "So
@@ -228,9 +246,36 @@ the points of `T^{(n+1)}` and outside the blocks of the points off `Z'^{∼5}_n`
 (`Label.IsStepGaugeInvariant`).  It is proved for the terms with the axial background in
 `CoreTerm.IsDensityTerm.isStepGaugeInvariant` (`Core/TermGaugeInvariance.lean`). -/
 def IsStepGaugeInvariant (hk : n < C.k) : Prop :=
-  ∀ᵐ φ ∂f.componentMeasure, t.label.IsStepGaugeInvariant hk (f.rest φ) (f.fibreExpExponent c D φ)
+  ∀ᵐ φ ∂f.componentMeasure, t.label.IsStepGaugeInvariant hk (f.rest φ) (f.fibreReducedIntegrand c φ)
+
+/-- **At the order `0` an integrand which is a gauge-invariant function of the block field is
+invariant on every fibre under the gauge transformations of the step** ([WL], the proof of
+`prop:step-identity`, at `k = 0`: "the word is the product of the Wilson loops of `V_0`, which is
+invariant under every gauge transformation"), in every component form: every bond is a Haar bond
+(`DensityTerm.haarBonds_of_ord_zero`), so every block field is in the fibre, and the test function
+is one (`CoreTerm.testFunction_of_ord_zero`). -/
+theorem isStepGaugeInvariant_of_ord_zero {t : CoreTerm C G 0} (f : t.ComponentForm)
+    (c : DensityConstants C G) (hk : 0 < C.k) {F : GField G (C.cellNum 0) → ℂ}
+    (hF : ∀ x, t.integrand x = F (t.toBlock x))
+    (hFu : ∀ (u : GaugeTransform G.carrier (C.cellNum 0)) V, F (u • V) = F V) :
+    f.IsStepGaugeInvariant c hk := by
+  refine .of_forall fun φ ↦ Label.IsStepGaugeInvariant.of_forall fun u V ↦ ?_
+  have key : ∀ V, f.fibreReducedIntegrand c φ V = F V := fun V ↦ by
+    have hV : V ∈ GField.extensions t.haarBonds (f.rest φ) := fun b hb ↦
+      absurd (by rw [haarBonds_of_ord_zero]; exact Finset.mem_univ b) hb
+    rw [fibreReducedIntegrand, CoreTerm.reducedIntegrand, CoreTerm.testFunction_of_ord_zero,
+      Complex.ofReal_one, div_one, hF, toBlock_fibrePoint_restrict_of_mem_extensions φ hV,
+      totalWeight_of_ord_zero, one_smul]
+  rw [key, key, hFu]
 
 end DensityTerm.ComponentForm
+
+/-- **The initial weight is invariant on the fibres of every component form** in the first
+step of `lem:step-term`, by gauge invariance of the Wilson action. -/
+theorem Density.isStepGaugeInvariant_initialTerm [NeZero N] (g₀ : ℝ) (c : DensityConstants C G)
+    (hk : 0 < C.k) (f : (Density.initialTerm (C := C) (G := G) g₀).ComponentForm) :
+    f.IsStepGaugeInvariant c hk :=
+  f.isStepGaugeInvariant_of_ord_zero c hk (fun _ ↦ rfl) (Density.initialWeight_smul g₀)
 
 namespace CoreTerm
 
@@ -239,93 +284,195 @@ open DensityTerm.ComponentForm HistoryTests
 variable [NeZero N] {n : ℕ} {t : CoreTerm C G n} {c : DensityConstants C G}
   {D : DensityCouplings N C} {S : DensitySpaces N C}
 
+variable {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
+  {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}
+
 /-- Where `Φ` does not vanish, the field lies in the history set and `χ_n(Ω_n)` does not vanish
 there. -/
 theorem mem_history_of_expExponent_ne_zero {x : t.Field} (hx : t.expExponent c D x ≠ 0) :
     x ∈ t.history ∧ t.testFunction c x ≠ 0 :=
   Set.mem_of_indicator_ne_zero hx
 
-/-- **The data of a fibre are regular where `χ_n(Ω_n) Φ` does not vanish and the tests of the step pass** (Core, the proof of `lem:step-term`, "The identity of the step"): if the data of the term are
-regular where the tests of a step pass (`DataRegularAtStep`) and the state reads the fields of the components only (`StateLocal`), then at every field `V_n = V_j ∪ rest φ` of the fibre of `φ` at which
-`χ_n(Ω_n) Φ ≠ 0` and the tests of `σ` pass the data `fibreData φ` with `V_n` on the layer `n` are regular on the support of `σ`: the hypothesis of `thm:step-identity` on the regularity. -/
-theorem DataRegularAtStep.isRegularData_fibre {ε₁ : ℝ} {hk : n < C.k} {W : t.label.newRegions hk → Finset (Site C.size)} (h : t.DataRegularAtStep c W ε₁) {f : t.ComponentForm}
-    (hf : f.StateLocal) (φ : f.Fields) (Vj : t.haarBonds → G.carrier)
+variable (t c) in
+/-- **The data of a term are regular on the support of each region of the step** (Core, the proof of
+`lem:step-term`, "The identity of the step"; the hypothesis of `lem:old-tests` on the data), for a
+setting `T` of `thm:step-identity`: at a field `x` of the history set with `χ_n(Ω_n) ≠ 0`, for
+every region `Ω_{n+1}` of the step whose weight `HistoryTests.stepRegionWeight` does not vanish at
+the block field `V_n` of `x`, the data are regular with `ε' = 2 L² (1 + κ_s) ε̂` on the support
+`W(Ω_{n+1})` of the setting.
+
+The weight is the factor of the region in the step identity, in which the integrand is
+`Σ_{Ω_{n+1}} χ_n(Ω_n) · stepRegionWeight · Φ`
+(`HistoryTests.sum_stepPairWeight_eq_sum_stepRegionWeight`): where it vanishes the region does not
+contribute, and nothing is asked of the data. At the orders `n ≥ 1` this follows from the regularity
+on `W⁺` (`DataRegular.stepDataRegular`); at the order `0`, where the data `V₀` need not be regular,
+from the tests of the step, which are factors of the weight. -/
+def StepDataRegular (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk) : Prop :=
+  ∀ x ∈ t.history, t.testFunction c x ≠ 0 → ∀ Ω : t.label.newRegions hk,
+    c.historyTests.stepRegionWeight t.label Ω T.g (t.toBlock x) ≠ 0 →
+      IsRegularData c.hr t.label.toDomainSeq (T.W Ω).sites (t.data x)
+        (c.historyTests.newDataConstant T.ε)
+
+/-- **Data regular on `W⁺` are regular on the support of each region of the step**, for a setting
+whose supports lie in `W⁺` (Core, the proof of `lem:step-term`: "regular with the constant
+`δ̄_n ≤ 2 L² (1 + κ_s) ε̂` on the support `W⁺`"). -/
+theorem DataRegular.stepDataRegular
+    {T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk}
+    (h : t.DataRegular c (c.historyTests.newDataConstant T.ε))
+    (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus) : t.StepDataRegular c T :=
+  fun x hx hχ Ω _ ↦ (h x hx hχ).mono_set (hW Ω)
+
+/-- **Data regular where the tests of the step pass are regular on the support of every region
+whose weight does not vanish**: the weight of `Ω_{n+1}` carries the tests of the choice
+`(Ω_{n+1}, ∅, ∅)` (`HistoryTests.stepTestsPass_of_stepRegionWeight_ne_zero`), for a state which
+reads the block field at the layer `n` (`StateLocal`). -/
+theorem DataRegularAtStep.stepDataRegular
+    {T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk}
+    (h : t.DataRegularAtStep c (fun Ω ↦ (T.W Ω).sites) (c.historyTests.newDataConstant T.ε))
+    {f : t.ComponentForm} (hf : f.StateLocal) : t.StepDataRegular c T := by
+  intro x hx hχ Ω hΩ
+  rw [← hf.data_self x] at hΩ
+  exact h x hx hχ ⟨Ω, ∅, Finset.empty_subset _, ∅⟩
+    (HistoryTests.stepTestsPass_of_stepRegionWeight_ne_zero (σ := ⟨Ω, ∅,
+        Finset.empty_subset _, ∅⟩) hΩ)
+
+/-- **The data of a fibre are regular on the support of a region where `χ_n(Ω_n) Φ` and the weight
+of the region do not vanish** (Core, the proof of `lem:step-term`, "The identity of the step"): if
+the data of the term are regular on the supports of the regions (`StepDataRegular`), the state reads
+the fields of the components only (`StateLocal`), and the integrand is carried by the history set
+(`HasHistorySupport`), then at every field `V_n = V_j ∪ rest φ` of the fibre of `φ` at which
+`χ_n(Ω_n) Φ` and the weight of `Ω` do not vanish the data `fibreData φ` with `V_n` on the layer `n`
+are regular with `ε'` on `W(Ω)`: the hypothesis of `thm:step-identity` on the regularity. -/
+theorem StepDataRegular.isRegularData_fibre
+    {T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk} (h : t.StepDataRegular c T)
+    (hs : t.HasHistorySupport c) {f : t.ComponentForm} (hf : f.StateLocal) (φ : f.Fields)
+    (Vj : t.haarBonds → G.carrier)
     (hne : c.historyTests.labelTest t.label (GField.glue t.haarBonds Vj (f.rest φ)) •
-      f.fibreExpExponent c D φ (GField.glue t.haarBonds Vj (f.rest φ)) ≠ 0) (σ : t.label.StepChoice hk)
+      f.fibreReducedIntegrand c φ (GField.glue t.haarBonds Vj (f.rest φ)) ≠ 0)
+    (Ω : t.label.newRegions hk)
+    (hΩ : c.historyTests.stepRegionWeight t.label Ω T.g
+      (GField.glue t.haarBonds Vj (f.rest φ)) ≠ 0) :
+    IsRegularData c.hr t.label.toDomainSeq (T.W Ω).sites
+      (Function.update (f.fibreData φ) n (GField.glue t.haarBonds Vj (f.rest φ)))
+      (c.historyTests.newDataConstant T.ε) := by
+  rw [fibreReducedIntegrand_glue] at hne
+  obtain ⟨hx, hχ⟩ := hs.mem_history_of_reducedIntegrand_ne_zero
+    (right_ne_zero_of_smul (right_ne_zero_of_smul hne))
+  rw [← hf.data_fibrePoint]
+  exact h _ hx hχ Ω (by rwa [toBlock_fibrePoint])
+
+/-- **The data of a fibre are regular where `χ_n(Ω_n) Φ` does not vanish and the tests of the step
+pass** (Core, the proof of `lem:step-term`, "The identity of the step"): if the data of the term are
+regular where the tests of a step pass (`DataRegularAtStep`), the state reads the fields of the
+components only (`StateLocal`) and the integrand is carried by the history set
+(`HasHistorySupport`), then at every field `V_n = V_j ∪ rest φ` of the fibre of `φ` at which
+`χ_n(Ω_n) Φ ≠ 0` and the tests of `σ` pass, the data `fibreData φ` with `V_n` on the layer `n` are
+regular on the support of `σ`: the hypothesis of `thm:step-identity` on the regularity, in the form
+of `StepIdentitySetting.term_univ_eq_integral`. -/
+theorem DataRegularAtStep.isRegularData_fibre {ε₁ : ℝ}
+    {W : t.label.newRegions hk → Finset (Site C.size)} (h : t.DataRegularAtStep c W ε₁)
+    (hs : t.HasHistorySupport c) {f : t.ComponentForm} (hf : f.StateLocal) (φ : f.Fields)
+    (Vj : t.haarBonds → G.carrier)
+    (hne : c.historyTests.labelTest t.label (GField.glue t.haarBonds Vj (f.rest φ)) •
+      f.fibreReducedIntegrand c φ (GField.glue t.haarBonds Vj (f.rest φ)) ≠ 0)
+    (σ : t.label.StepChoice hk)
     (hP : c.historyTests.StepTestsPass t.label σ (GField.glue t.haarBonds Vj (f.rest φ))) :
     IsRegularData c.hr t.label.toDomainSeq (W σ.region)
       (Function.update (f.fibreData φ) n (GField.glue t.haarBonds Vj (f.rest φ))) ε₁ := by
-  rw [fibreExpExponent_glue] at hne
-  obtain ⟨hx, hχ⟩ := mem_history_of_expExponent_ne_zero (right_ne_zero_of_smul (right_ne_zero_of_smul hne))
+  rw [fibreReducedIntegrand_glue] at hne
+  obtain ⟨hx, hχ⟩ := hs.mem_history_of_reducedIntegrand_ne_zero
+    (right_ne_zero_of_smul (right_ne_zero_of_smul hne))
   have e := hf.data_fibrePoint φ Vj
   rw [← e]
   exact h _ hx hχ σ (by rwa [e, Function.update_self])
 
-/-- **The data of a term of a density of an order `n ≥ 1` are regular on `W⁺` with the constant
-`δ̄_n`** (Core, the proof of `lem:step-term`, "The identity of the step", from
-`prop:history-regular`(i)): at the fields of the history set the data have a history
-(`IsDensityTerm.hasHistory_of_mem`), and the datum of the layer `n` is the block field
+/-- **Regularity on a component fibre** in the form used by `thm:step-identity` and its
+norm estimate (`lem:step-term`). For a choice `σ`, the data need only be regular on
+`W(σ.region)` where the region weight and the weighted integrand are nonzero. -/
+theorem StepDataRegular.stepRegionRegular_componentFibre
+    {T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk} (h : t.StepDataRegular c T)
+    (hs : t.HasHistorySupport c) {f : t.ComponentForm} (hf : f.StateLocal)
+    (hT : T.HasReferenceFamilies) (φ : f.Fields) :
+    (T.componentFibre hT f φ).StepRegionRegular (f.fibreReducedIntegrand c φ) :=
+  fun σ Vj hne ↦ h.isRegularData_fibre hs hf φ Vj hne σ.region
+
+/-- **The data of a term of an order `n ≥ 1` whose data have a history are regular on `W⁺` with
+the constant `δ̄_n`** (Core, the proof of `lem:step-term`, "The identity of the step", from
+`prop:history-regular`(i)): at the fields of the history set the data have a history (for a term
+of a density, `IsDensityTerm.hasHistories`), and the datum of the layer `n` is the block field
 (`DensityTerm.ComponentForm.StateLocal.data_self`), at which `χ_n(Ω_n)` does not vanish. -/
+theorem dataRegular_of_hasHistory {f : t.ComponentForm} (hf : f.StateLocal)
+    (hhist : t.HasHistories c) {δ : ℕ → ℝ} (h : c.historyNumbers.HistoryRegular δ) (hn : 1 ≤ n)
+    (hδ : ∀ j ≤ n, δ j ≤ δ n) :
+    t.DataRegular c (δ n) := fun x hx hχ ↦
+  h.isRegularData hn hδ t.formation (hhist x hx) (by rwa [hf.data_self x])
+
+/-- **The data of a term of a density of an order `n ≥ 1` are regular on `W⁺` with the constant
+`δ̄_n`** (Core, the proof of `lem:step-term`, from `prop:history-regular`(i);
+`dataRegular_of_hasHistory`). -/
 theorem IsDensityTerm.dataRegular (ht : t.IsDensityTerm c D S) {f : t.ComponentForm}
     (hf : f.StateLocal) {δ : ℕ → ℝ}
-    (h : c.historyTests.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n) :
-    t.DataRegular c (δ n) := fun x hx hχ ↦
-  h.isRegularData hn hδ t.formation (ht.hasHistory_of_mem x hx)
-    (by rwa [hf.data_self x])
-
-variable {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
-  {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}
+    (h : c.historyNumbers.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n) :
+    t.DataRegular c (δ n) :=
+  dataRegular_of_hasHistory hf ht.hasHistories h hn hδ
 
 /-- **The identity of the step for a term of a density** (Core, `lem:step-term` and its proof,
 "The integrand as a function of `V_n`", "The identity of the step", "The change of variables"):
-for a term of a density whose state off the Haar block reads the fields of the components only
-(`StateLocal`), with an integrable integrand, at which `Φ` is bounded and invariant on the fibres
+for a term whose integrand is carried by its history set and the support of `χ_n(Ω_n)`
+(`HasHistorySupport`: a term of a density, `IsDensityTerm.hasHistorySupport`, or such a term with
+a further factor in its integrand, `HasHistorySupport.mulIntegrand`), whose state off the Haar
+block reads the fields of the components only (`StateLocal`), with an integrable integrand, at
+which the reduced integrand `Φ` is bounded and invariant on the fibres
 under the gauge transformations of the step (`IsStepGaugeInvariant`), and whose data are regular
-on the supports of the setting with the constant `ε' = 2 L² (1 + κ_s) ε̂` where the tests of the
-step pass (`DataRegularAtStep`), for a setting `T` of `thm:step-identity` with the reference
-families at every data (`HasReferenceFamilies`); under the hypotheses of `prop:boundary-change` on the numbers with
-`Λ_n ⊆ W(Ω_{n+1})`, a threshold `t' ≤ ϑ_n` of the regions, and a bounded Borel function `F` of the
-gauge fields of `T^{(n+1)}`:
+with the constant `ε' = 2 L² (1 + κ_s) ε̂` on the supports of the regions whose weights do not
+vanish (`StepDataRegular`), for a setting `T` of `thm:step-identity` with the reference families at
+every data (`HasReferenceFamilies`); under the hypotheses of `prop:boundary-change` on the numbers
+with `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, a threshold `t' ≤ ϑ_n` of the regions, and a bounded Borel function
+`F` of the gauge fields of `T^{(n+1)}`:
 
-`∫ F(M(V_n)) d𝐓_n[χ_n(Ω_n) e^{𝒲(U_n) − E}] = ∫ Σ_{Ω_{n+1}} Σ_𝖱 Σ_{Λ_{n+1}}
+`∫ F(M(V_n)) d𝐓_n[χ_n(Ω_n) Φ] = ∫ Σ_{Ω_{n+1}} Σ_𝖱 Σ_{Λ_{n+1}}
   ∫∫ F χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)} · regionChangeTerm dW dV^{out}_n d∏_X τ_X(φ)`
 
 (`StepIdentitySetting.regionChangeSum`), the right side at the setting of the fibre of `φ`
 (`StepIdentitySetting.componentFibre`) and with the
-function `Φ` of the fibre (`fibreExpExponent`).  The Fubini identity of the fibres
-(`IsDensityTerm.complexIntegral_eq_integral_fibre`) and, at every fibre, `eq:step-identity` with
-the change of variables of every region (`integral_labelTest_eq_sum_regionChangeTerm`), at the
-fibres where `Φ` is invariant.  The sums stay inside the integral over the fields of the
+function `Φ` of the fibre (`fibreReducedIntegrand`; on a term of a density
+`Φ = e^{𝒲(U_n) − E}`).  For a term of the numerator of [WL] this is the identity of the step with
+the dressed loop under the integral (`prop:step-identity`, `eq:carried-step`): the Core's
+identity applies to every bounded Borel `Φ` invariant under the gauge transformations of the step.
+The Fubini identity of the fibres (`HasHistorySupport.complexIntegral_eq_integral_fibre`) and, at
+every fibre, `eq:step-identity` with the change of variables of every region
+(`integral_labelTest_eq_sum_regionChangeTerm`), at the fibres where `Φ` is invariant.  The sums
+stay inside the integral over the fields of the
 components (see the module docstring). -/
-theorem IsDensityTerm.complexIntegral_eq_integral_regionChangeSum
-    (ht : t.IsDensityTerm c D S) {f : t.ComponentForm} (hf : f.StateLocal)
-    (hint : Integrable t.integrand t.measure) (hΦb : ∃ M, ∀ x, ‖t.expExponent c D x‖ ≤ M)
-    (hΦu : f.IsStepGaugeInvariant c D hk)
+theorem HasHistorySupport.complexIntegral_eq_integral_regionChangeSum
+    (hs : t.HasHistorySupport c) {f : t.ComponentForm} (hf : f.StateLocal)
+    (hint : Integrable t.integrand t.measure) (hΦb : ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M)
+    (hΦu : f.IsStepGaugeInvariant c hk)
     (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
-    (hT : T.HasReferenceFamilies) (hreg : t.DataRegularAtStep c (fun Ω => (T.W Ω).sites) (c.historyTests.newDataConstant T.ε))
-    {B : BoundaryChangeConstants}
+    (hT : T.HasReferenceFamilies) (hreg : t.StepDataRegular c T) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.stepOuter Ω ⊆ (T.W Ω).sites) {t' : ℝ≥0∞}
+    (hΛ : ∀ Ω, T.ContainsBoundaryHull Ω) {t' : ℝ≥0∞}
     (ht' : t' ≤ c.historyTests.ϑ n) {F : GField G (C.cellNum (n + 1)) → ℝ} (hF : Measurable F)
     (hFb : ∃ c, ∀ V', |F V'| ≤ c) :
     t.complexIntegral (fun V ↦ (F (stepAverage C.toScales c.hr n hk V) : ℂ)) =
-      ∫ φ, (T.componentFibre hT f φ).regionChangeSum t' F (f.fibreExpExponent c D φ)
+      ∫ φ, (T.componentFibre hT f φ).regionChangeSum t' F (f.fibreReducedIntegrand c φ)
         ∂f.componentMeasure := by
   obtain ⟨cF, hcF⟩ := hFb
   have hFM : Measurable fun V ↦ (F (stepAverage C.toScales c.hr n hk V) : ℂ) :=
     Complex.measurable_ofReal.comp (hF.comp (measurable_stepAverage _ _ _ _))
-  rw [ht.complexIntegral_eq_integral_fibre f (t.integrable_smul_comp_toBlock hint
+  rw [hs.complexIntegral_eq_integral_fibre f (t.integrable_smul_comp_toBlock hint
     hFM.stronglyMeasurable (c := cF) fun V ↦ by simpa using hcF _)]
   refine integral_congr_ae ?_
   filter_upwards [hΦu] with φ hφ
   refine Eq.trans ?_ (integral_labelTest_eq_sum_regionChangeTerm (T.componentFibre hT f φ) hB hN
-    hΛ ht' (ht.measurable_fibreExpExponent_right f φ).stronglyMeasurable
-    (f.exists_norm_fibreExpExponent_le hΦb φ) hφ (fun σ Vj hne hP ↦ ?_) hF ⟨cF, hcF⟩)
-  · refine integral_congr_ae (Filter.Eventually.of_forall fun Vj ↦ ?_)
-    simp only [StepIdentitySetting.withData_F, Complex.real_smul, smul_eq_mul, Complex.ofReal_mul]
-    exact (mul_comm _ _).trans (mul_assoc _ _ _).symm
-  · exact hreg.isRegularData_fibre hf φ Vj hne σ hP
+    hΛ ht' (f.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable
+    (DensityTerm.ComponentForm.exists_norm_fibreReducedIntegrand_le (f :=
+        f) hΦb φ) hφ (hreg.stepRegionRegular_componentFibre hs hf hT φ) hF
+    ⟨cF, hcF⟩)
+  refine integral_congr_ae (Filter.Eventually.of_forall fun Vj ↦ ?_)
+  simp only [StepIdentitySetting.withData_F, Complex.real_smul, smul_eq_mul, Complex.ofReal_mul]
+  exact (mul_comm _ _).trans (mul_assoc _ _ _).symm
 
 end CoreTerm
 
@@ -337,139 +484,42 @@ open DensityTerm.ComponentForm HistoryTests
 
 variable [NeZero N] {n : ℕ} {ϱ : Density C G n} {c : DensityConstants C G} {S : DensitySpaces N C}
 
-/-- **`Φ` is bounded** (Core, the proof of `lem:step-term`, "The identity of the step": "It is
-bounded, the terms being bounded, the relic terms bounded above (`def:other-terms`(iii)), and the
-action of a configuration on the finite torus being bounded"), for every term of a density: `Φ`
-vanishes off the fields of the history set at which `χ_n(Ω_n) ≠ 0`, and there the real part of
-the exponent is bounded above, the background lying in the domains of the terms
-(`IsDensityTerm.backgroundIn`), the regular families of the density being bounded on their sets
-(`IsDensity.regular`, `IsDensity.regularC`), the `𝐑`-terms and the boundary terms on their domains
-(`IsDensityTerm.rTerm`, `IsDensityTerm.boundary`), the relic terms bounded above at the real
-arguments (`IsDensityTerm.relic`, `IsDensityTerm.fluct_mem`, `IsDensityTerm.boundaryField_mem`),
-and the action of a configuration with values in the compact group bounded on the finite torus. -/
-theorem IsDensity.exists_norm_expExponent_le (hϱ : ϱ.IsDensity c S) (i : ϱ.Index) :
-    ∃ M, ∀ x, ‖(ϱ.term i).expExponent c ϱ.couplings x‖ ≤ M := by
-  classical
-  have ht := hϱ.term i
-  set t := ϱ.term i with ht'
-  let s : Set t.Field := t.history ∩ {x | t.testFunction c x ≠ 0}
-  -- the functions which are bounded on the fields of the term
-  let B : (t.Field → ℂ) → Prop := fun f ↦ ∃ M, ∀ x ∈ s, ‖f x‖ ≤ M
-  have hadd : ∀ {f g : t.Field → ℂ}, B f → B g → B fun x ↦ f x + g x :=
-    fun ⟨M, hM⟩ ⟨M', hM'⟩ ↦ ⟨M + M', fun x hx ↦ norm_add_le_of_le (hM x hx) (hM' x hx)⟩
-  have hsub : ∀ {f g : t.Field → ℂ}, B f → B g → B fun x ↦ f x - g x :=
-    fun ⟨M, hM⟩ ⟨M', hM'⟩ ↦ ⟨M + M', fun x hx ↦ norm_sub_le_of_le (hM x hx) (hM' x hx)⟩
-  have hsum : ∀ {ι : Type} (I : Finset ι) {f : ι → t.Field → ℂ}, (∀ i ∈ I, B (f i)) →
-      B fun x ↦ ∑ i ∈ I, f i x := fun I f hf ↦ by
-    choose! M hM using hf
-    exact ⟨∑ i ∈ I, M i, fun x hx ↦ norm_sum_le_of_le _ fun i hi ↦ hM i hi x hx⟩
-  have hconst : ∀ z : ℂ, B fun _ ↦ z := fun z ↦ ⟨‖z‖, fun _ _ ↦ le_rfl⟩
-  have hbg : ∀ x ∈ s, _ := fun x hx ↦ ht.backgroundIn x hx.1 hx.2
-  -- the action on the compact space of the gauge fields
-  have hact : ∀ w : Site C.size → ℝ, B fun x ↦ weightedAction w (t.backgroundConfig x) := fun w ↦ by
-    have hc : Continuous fun F : GField G C.size ↦ weightedAction w F.toConfig :=
-      (continuous_weightedAction w).comp GField.continuous_toConfig
-    obtain ⟨M, hM⟩ := isCompact_univ.exists_bound_of_continuousOn hc.continuousOn
-    exact ⟨M, fun x _ ↦ hM (t.backgroundField x) (Set.mem_univ _)⟩
-  -- the regular part
-  have hreg : B fun x ↦ t.action.regularPart ϱ.couplings t.label (C.spacing 0) c.hG
-      (t.backgroundConfig x) := by
-    refine hsum _ fun j _ ↦ hsub (hsum _ fun z _ ↦ ?_)
-      (g := fun x ↦ ((ϱ.couplings.β (j + 1) + ϱ.couplings.βc (j + 1) : ℝ) : ℂ) *
-        weightedAction (t.action.cutoff (j + 1)) (t.backgroundConfig x)) ?_
-    · have hj := t.label.succ_le_k j
-      have hE : ∀ V : t.Field → Config N C.size,
-          (∀ x ∈ s, V x ∈ ({t.backgroundConfig x, 1} : Set _)) →
-          B (fun x ↦ (ϱ.couplings.E (j + 1) hj).sumIn (C.spacing 0) c.hG (t.label.Λ (j + 1)) (V x) z) ∧
-          B (fun x ↦ (ϱ.couplings.Ec (j + 1) hj).sumIn (C.spacing 0) c.hG (t.label.Λ (j + 1)) (V x) z) :=
-        fun V hV ↦ by
-        constructor
-        · refine hsum _ fun X hX ↦ ⟨c.E₀
-              * Real.exp (-c.κ * (C.pi (j + 1) (t.label.succ_le_k j)).linSize X), fun x hx ↦ ?_⟩
-          obtain ⟨hXd, hz, hXΛ⟩ := by simpa only [Finset.mem_filter] using hX
-          exact (hϱ.regular _ hj (Nat.succ_pos _) j.isLt).norm_le X hXd z hz _
-            ((hbg x hx).regular j X hXd hXΛ (V x) (hV x hx)).1
-        · refine hsum _ fun X hX ↦ ⟨c.Ec (j + 1)
-              * Real.exp (-c.κ * (C.pi (j + 1) (t.label.succ_le_k j)).linSize X), fun x hx ↦ ?_⟩
-          obtain ⟨hXd, hz, hXΛ⟩ := by simpa only [Finset.mem_filter] using hX
-          exact (hϱ.regularC _ hj (Nat.succ_pos _) j.isLt).norm_le X hXd z hz _
-            ((hbg x hx).regular j X hXd hXΛ (V x) (hV x hx)).2
-      have h1 := hE (fun x ↦ t.backgroundConfig x) fun x _ ↦ Or.inl rfl
-      have h2 := hE (fun _ ↦ 1) fun x _ ↦ Or.inr rfl
-      exact hadd (hsub h1.1 h2.1) (hsub h1.2 h2.2)
-    · obtain ⟨M, hM⟩ := hact (t.action.cutoff (j + 1))
-      exact ⟨_, fun x hx ↦ norm_mul_le_of_le le_rfl (hM x hx)⟩
-  -- the `𝐑`-part and the boundary part
-  have hR : B fun x ↦ t.action.rPart t.label (C.spacing 0) c.hG (t.backgroundConfig x) := by
-    refine hsum _ fun j _ ↦ hsum _ fun X hX ↦ hsub ⟨c.ϱ (j + 1)
-      * Real.exp (-c.κ * (C.pi (j + 1) (t.label.succ_le_k j)).linSize X), fun x hx ↦ ?_⟩ (hconst _)
-    exact (ht.rTerm j).norm_le X (Finset.mem_filter.1 hX).1 _
-      ((hbg x hx).rTerm j X hX _ (Or.inl rfl))
-  have hB : B fun x ↦ t.action.boundaryPart t.label (C.spacing 0) c.hG (t.backgroundConfig x)
-      (t.fluct x) (t.pending x) (t.boundaryField x) := by
-    refine hsum _ fun j _ ↦ hsum _ fun X hX ↦ ⟨c.B₀
-      * Real.exp (-c.κ * (C.pi (j + 1) (t.label.succ_le_k j)).linSize X), fun x hx ↦ ?_⟩
-    obtain ⟨ρ, hρ, -⟩ := ht.boundary j
-    exact hρ.norm_le X hX (t.fluct x) (t.pending x) _ ((hbg x hx).boundary j X hX)
-  obtain ⟨M₁, hM₁⟩ := hsub (hadd (hadd (hadd (hsub (hconst 0)
-    (hact (invCouplingSq ϱ.couplings.coupling t.action.cutoff n))) hreg) hR) hB)
-    (hconst t.action.const)
-  -- the relic terms at the real arguments
-  have hrel : ∀ r ∈ t.label.relics.attach, ∃ M : ℝ, ∀ x ∈ s,
-      ((t.action.relic r.1 (t.label.relic_scale_le_k r.2)).term
-        {(t.action.relic r.1 (t.label.relic_scale_le_k r.2)).cube}
-        (PairOn.ofCurrent (C.spacing 0) c.hG _ (t.backgroundConfig x)) (t.fluct x) (t.pending x) 1
-        fun i ↦ t.boundaryField x (i + 1)).re ≤ M := fun r _ ↦ by
-    obtain ⟨ρ, hρ, -⟩ := ht.relic r.1 r.2
-    obtain ⟨M, hM⟩ := hρ.bddAbove
-    exact ⟨M, fun x hx ↦ hM (t.fluct x) (t.pending x) _ ((hbg x hx).relic r.1 r.2)
-      ⟨PairOn.isReal_ofCurrent c.hG (Complex.ofReal_im _) (t.isGField_backgroundConfig x),
-        ht.fluct_mem x hx.1, fun _ ↦ G.carrier.one_mem,
-        fun i ↦ ht.boundaryField_mem x hx.1 (i + 1)⟩⟩
-  choose! M₂ hM₂ using hrel
-  refine ⟨Real.exp (M₁ + ∑ r ∈ t.label.relics.attach, M₂ r), fun x ↦ ?_⟩
-  by_cases hx : x ∈ s
-  · rw [CoreTerm.expExponent_of_mem hx.1 hx.2, Complex.norm_exp, CoreTerm.exponent, Complex.add_re]
-    refine Real.exp_le_exp.2 (add_le_add ((Complex.re_le_norm _).trans ?_) ?_)
-    · rw [TermAction.eval, ← zero_sub (weightedAction _ _)]
-      exact hM₁ x hx
-    · rw [TermAction.relicPart, Complex.re_sum]
-      exact Finset.sum_le_sum fun r hr ↦ hM₂ r hr x hx
-  · rw [CoreTerm.expExponent, Set.indicator_of_notMem hx, norm_zero]
-    exact (Real.exp_pos _).le
-
 variable {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
   {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}
 
 /-- **The identity of the step for a term of a density of an order `n ≥ 1`** (Core, `lem:step-term`
 and its proof, "The identity of the step"):
-`IsDensityTerm.complexIntegral_eq_integral_regionChangeSum` with `Φ` bounded
-(`IsDensity.exists_norm_expExponent_le`) and the data regular on `W⁺` with the constant `δ̄_n`
-by `prop:history-regular`(i) (`HistoryTests.HistoryRegular`, `IsDensityTerm.dataRegular`),
+`HasHistorySupport.complexIntegral_eq_integral_regionChangeSum` with `Φ` bounded
+(`IsDensity.exists_norm_reducedIntegrand_le`) and the data regular on `W⁺` with the constant `δ̄_n`
+by `prop:history-regular`(i) (`HistoryNumbers.HistoryRegular`, `IsDensityTerm.dataRegular`),
 under `δ̄_j ≤ δ̄_n` for `j ≤ n` and `δ̄_n ≤ 2 L² (1 + κ_s) ε̂` (the Core: "regular with the
 constant `δ̄_n ≤ 2 L² (1 + κ_s) ε̂` on the support `W⁺`", with `ε̂ = max {ε_n, δ̄_n}`).
 
-For `n = 0` the regularity comes from the tests of the step on the supports `Ω_1^∼` (`CoreTerm.DataRegularAtStep`); the term-level identity
-`IsDensityTerm.complexIntegral_eq_integral_regionChangeSum` holds for every order. -/
+The Core states `lem:step-term` for every order `n`, the step from `ϱ₀` included, but its proof
+cites `prop:history-regular`(i), which holds for the orders `m ≥ 1` only.  At `n = 0`, where
+`χ₀ = 1`, the regularity of `V₀` on the support `Ω₁^∼` is `lem:old-tests`(i) (the third remark after
+that lemma): the term-level identity `HasHistorySupport.complexIntegral_eq_integral_regionChangeSum`
+covers `n = 0` under the hypothesis `StepDataRegular`, which holds there
+(`CoreTerm.stepDataRegular_of_ord_zero`). -/
 theorem IsDensity.complexIntegral_term_eq_integral_regionChangeSum (hϱ : ϱ.IsDensity c S)
     (i : ϱ.Index) {f : (ϱ.term i).ComponentForm} (hf : f.StateLocal)
     (hint : Integrable (ϱ.term i).integrand (ϱ.term i).measure)
-    (hΦu : f.IsStepGaugeInvariant c ϱ.couplings hk) {δ : ℕ → ℝ}
-    (hH : c.historyTests.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n)
+    (hΦu : f.IsStepGaugeInvariant c hk) {δ : ℕ → ℝ}
+    (hH : c.historyNumbers.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n)
     (T : c.historyTests.StepIdentitySetting O K hr hG eMc (ϱ.term i).label hk)
     (hT : T.HasReferenceFamilies) (hW : ∀ Ω, (T.W Ω).sites ⊆ (ϱ.term i).label.supportPlus)
     (hε : δ n ≤ c.historyTests.newDataConstant T.ε) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : (ϱ.term i).label.newRegions hk, (ϱ.term i).label.stepOuter Ω ⊆ (T.W Ω).sites)
+    (hΛ : ∀ Ω, T.ContainsBoundaryHull Ω)
     {t' : ℝ≥0∞} (ht' : t' ≤ c.historyTests.ϑ n) {F : GField G (C.cellNum (n + 1)) → ℝ}
     (hF : Measurable F) (hFb : ∃ c, ∀ V', |F V'| ≤ c) :
     (ϱ.term i).complexIntegral (fun V ↦ (F (stepAverage C.toScales c.hr n hk V) : ℂ)) =
-      ∫ φ, (T.componentFibre hT f φ).regionChangeSum t' F (f.fibreExpExponent c ϱ.couplings φ)
+      ∫ φ, (T.componentFibre hT f φ).regionChangeSum t' F (f.fibreReducedIntegrand c φ)
         ∂f.componentMeasure :=
-  (hϱ.term i).complexIntegral_eq_integral_regionChangeSum hf hint
-    (hϱ.exists_norm_expExponent_le i) hΦu T hT ((((hϱ.term i).dataRegular hf hH hn hδ).mono hε).atStep hW)
-    hB hN hΛ ht' hF hFb
+  (hϱ.term i).hasHistorySupport.complexIntegral_eq_integral_regionChangeSum hf hint
+    (hϱ.exists_norm_reducedIntegrand_le i) hΦu T hT
+    ((((hϱ.term i).dataRegular hf hH hn hδ).mono hε).stepDataRegular hW) hB hN hΛ ht' hF hFb
 
 end Density
 

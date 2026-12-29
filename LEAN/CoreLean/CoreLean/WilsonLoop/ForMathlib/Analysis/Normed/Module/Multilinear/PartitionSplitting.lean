@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.PartitionSplitting
 
-@[expose] public section
-
 /-!
 # Norms of the maps of a splitting over the partitions of the variables
 
@@ -28,6 +26,8 @@ its variables (`ContinuousMultilinearMap.PartitionSplitting`), the map `J` of an
   which the tensors of the marked polymers are contracted are bounded by the products of their
   norms.
 -/
+
+@[expose] public section
 
 open Finset
 

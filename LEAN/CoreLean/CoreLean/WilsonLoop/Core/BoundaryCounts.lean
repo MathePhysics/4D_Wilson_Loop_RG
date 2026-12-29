@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.FinerSum
 
-@[expose] public section
-
 /-!
 # The counts of the boundary terms
 
@@ -16,6 +14,8 @@ public import CoreLean.WilsonLoop.Core.FinerSum
 * `sum_far_count_le` (`eq:boundary-geometry-far`): the sum of `e^{-κd_j(X)}` over the pairs `(j, X)` with
   `d_j(X) ≥ 6L^{n+1-j}` and `X̂ ⊂ Y` is at most `D₇ #(Y)`.
 -/
+
+@[expose] public section
 
 open Finset Real
 open scoped Classical

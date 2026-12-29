@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.RGConstruction
 public import CoreLean.WilsonLoop.Proof.Tube
 
-@[expose] public section
-
 /-!
 # The coupling flow of an RG construction from histories of tubes
 
@@ -19,6 +17,8 @@ public import CoreLean.WilsonLoop.Proof.Tube
 
 * `CoreLean.WilsonLoop.RGConstruction.couplingFlow_of_histories`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

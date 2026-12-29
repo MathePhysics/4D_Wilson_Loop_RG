@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.GaugeGroup
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 
-@[expose] public section
-
 /-!
 # The Lie algebra `𝔤`, its Killing form, and the one-loop coefficient
 
@@ -72,6 +70,8 @@ scalar product is an invariant inner product, and specialises to it the general 
 * [WL] `lem:invariant-forms`, `eq:killing-constant`, `eq:one-loop-coefficient`; Appendix,
   "The Lie algebra".
 -/
+
+@[expose] public section
 
 noncomputable section
 

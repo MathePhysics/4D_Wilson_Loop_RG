@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Proof.BlockAverage
 
-@[expose] public section
-
 /-!
 # The iterated average and the integrals of the densities after `k` steps
 
@@ -43,6 +41,8 @@ the two images at every step ([WL] `eq:two-integrals`, `eq:numerator-integral`).
   total mass (Core, `lem:r-integrals`), but they are not defined here.  The densities of this
   file are therefore those of the pure block-spin transformation.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.StepIdentity
 public import CoreLean.WilsonLoop.Core.StepOuterFactors
 public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 
-@[expose] public section
-
 /-!
 # The field `eq:step-field` near a union `Λ`, and the factors of the step which do not see it
 
@@ -67,6 +65,8 @@ from them, for `Λ ⊆ Ω^{∼-1}_{n+1}`.
   `def:step-regions`(iii), `eq:fluctuation-coordinates`, `def:unit-average`,
   `prop:unit-linearising`, `def:soft-test`.
 -/
+
+@[expose] public section
 
 open Finset
 

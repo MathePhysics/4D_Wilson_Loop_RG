@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.Normed.Lp.PiLp
 public import Mathlib.Analysis.Complex.Norm
 
-@[expose] public section
-
 /-!
 # Two inequalities of finite `ℓ²` sums
 
@@ -23,6 +21,8 @@ Mathlib candidates, for `Mathlib/Analysis/Normed/Lp/PiLp.lean` and
 * `Finset.sqrt_sum_norm_sum_sq_le`: the triangle inequality of `ℓ²` in coordinates.
 * `Complex.sum_mul_norm_sub_div_mul_sq_le`: the weighted projection is a contraction.
 -/
+
+@[expose] public section
 
 open Finset
 

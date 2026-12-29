@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLine
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Equiv
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
 
-@[expose] public section
-
 /-!
 # The average of a representation over a measure on the group
 
@@ -77,6 +75,8 @@ lemma, over `ℂ`, are in `ForMathlib/RepresentationTheory/SchurOrthogonality.le
 * [WL] `def:loop-ensemble`(iii) (the characters of irreducible unitary representations, integrated
   against the normalised Haar measure of the compact gauge group).
 -/
+
+@[expose] public section
 
 open MeasureTheory Module
 

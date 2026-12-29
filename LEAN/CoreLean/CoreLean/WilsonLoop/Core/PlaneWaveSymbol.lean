@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.Average
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.StarDotProduct
 
-@[expose] public section
-
 /-!
 # The symbol of a polarisation at one plane wave
 
@@ -95,6 +93,8 @@ linear algebra which read such polarisations at the plane wave of `p`:
 * Supplement `S-sec:symbols` ("Cosets", "Symbols"), `S-sec:k-step-total`
   (`S-eq:symbol-plane-wave`), `S-prop:one-loop-window` (Step 1).
 -/
+
+@[expose] public section
 
 open Finset Matrix Filter
 open scoped Topology
@@ -193,6 +193,14 @@ theorem fieldMatrixMap_single (A : Matrix β β ℝ) (c : β) (X : E) :
     fieldMatrixMap E A (Pi.single c X) = ∑ b, A b c • Pi.single b X := by
   funext b'
   simp [fieldMatrixMap_apply, Pi.single_apply, Finset.sum_apply]
+
+/-- **A weighted permutation of the fields is a matrix acting on the bonds**: `permField σ ε` is
+`fieldMatrixMap` of the matrix `A_{bc} = ε(b)` if `c = σ⁻¹ b` and `0` otherwise. -/
+theorem permField_eq_fieldMatrixMap (σ : Equiv.Perm β) (ε : β → ℝˣ) :
+    (permField E σ ε : (β → E) →L[ℝ] (β → E)) =
+      fieldMatrixMap E (Matrix.of fun b c ↦ if c = σ.symm b then (ε b : ℝ) else 0) := by
+  ext B b
+  simp [fieldMatrixMap_apply, ite_smul]
 
 variable {W W' : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedAddCommGroup W']
   [NormedSpace ℝ W']
@@ -434,6 +442,12 @@ theorem fieldEquiv_translation_planeWaveAverage {E : Type*} [NormedAddCommGroup 
     (B : Fin 4 × Site K → E) :
     (LatticeSymm.translation y).fieldEquiv E (planeWaveAverage E q B) = planeWaveAverage E q B :=
   fieldEquiv_translation_fieldMatrixMap_translationAverage hy B
+
+/-- The average over `T_p` tends to `0` at `0`: it is a continuous linear map. -/
+theorem tendsto_planeWaveAverage_nhds_zero (E : Type*) [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (q : Site K) :
+    Tendsto (planeWaveAverage E q) (𝓝 0) (𝓝 0) :=
+  (planeWaveAverage E q).continuous.tendsto' 0 0 (map_zero _)
 
 /-- **The average over `S` does not increase the supremum norm of a field**: its values are
 means of values of the field. -/
@@ -693,6 +707,26 @@ theorem planeWaveSymbol_sum {ι : Type*} (s : Finset ι) {F : ι → (Fin 4 × S
     simp only [star_dotProduct_planeWaveSymbol_mulVec, polarisationForm_sum s hF, Matrix.sum_mulVec,
       dotProduct_sum, Finset.mul_sum]
 
+/-- **A matrix which maps the plane waves of `q` to those of `q'` moves a form read at them**: if
+`A W_q = W_{q'} M` for a `4 × 4` matrix `M`, that is, `A` maps the plane wave `c e^{ip·y}` of `q`
+to the plane wave `(Mc) e^{ip'·y}` of `q'`, then `W_q^* Aᵀ C A W_q = M^* (W_{q'}^* C W_{q'}) M`
+for every matrix `C` of the bonds, `A` being read as a complex matrix. -/
+theorem conjTranspose_planeWaveMatrix_mul_transpose_mul_mul_planeWaveMatrix_of_mul_eq
+    {A : Matrix (Fin 4 × Site K) (Fin 4 × Site K) ℝ} {q q' : Site K} {M : Matrix (Fin 4) (Fin 4) ℂ}
+    (hA : (A.map (↑) : Matrix _ _ ℂ) * planeWaveMatrix q = planeWaveMatrix q' * M)
+    (C : Matrix (Fin 4 × Site K) (Fin 4 × Site K) ℂ) :
+    (planeWaveMatrix q)ᴴ * ((A.map (↑) : Matrix _ _ ℂ)ᵀ * C * A.map (↑)) * planeWaveMatrix q =
+      Mᴴ * ((planeWaveMatrix q')ᴴ * C * planeWaveMatrix q') * M := by
+  have hA' : (A.map (↑) : Matrix _ _ ℂ)ᵀ = (A.map (↑) : Matrix _ _ ℂ)ᴴ := by
+    ext b c
+    simp
+  have h : (planeWaveMatrix q)ᴴ * ((A.map (↑) : Matrix _ _ ℂ)ᴴ * C * A.map (↑)) *
+      planeWaveMatrix q = ((A.map (↑) : Matrix _ _ ℂ) * planeWaveMatrix q)ᴴ * C *
+        ((A.map (↑) : Matrix _ _ ℂ) * planeWaveMatrix q) := by
+    simp only [conjTranspose_mul, Matrix.mul_assoc]
+  rw [hA', h, hA, conjTranspose_mul]
+  simp only [Matrix.mul_assoc]
+
 /-- **A matrix which fixes the plane waves of `q` drops out of a form read at them**: if `A` fixes
 the plane waves `c e^{ip·y}` of `q`, then `W_q^* Aᵀ C A W_q = W_q^* C W_q` for every matrix `C` of
 the bonds, `A` being read as a complex matrix. -/
@@ -702,18 +736,26 @@ theorem conjTranspose_planeWaveMatrix_mul_transpose_mul_mul_planeWaveMatrix
     (C : Matrix (Fin 4 × Site K) (Fin 4 × Site K) ℂ) :
     (planeWaveMatrix q)ᴴ * ((A.map (↑) : Matrix _ _ ℂ)ᵀ * C * A.map (↑)) * planeWaveMatrix q =
       (planeWaveMatrix q)ᴴ * C * planeWaveMatrix q := by
-  have hW : (A.map (↑) : Matrix _ _ ℂ) * planeWaveMatrix q = planeWaveMatrix q := by
+  have hW : (A.map (↑) : Matrix _ _ ℂ) * planeWaveMatrix q =
+      planeWaveMatrix q * (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
     ext b μ
     have := congrFun (hA (Pi.single μ 1)) b
-    rw [Matrix.mul_apply]
+    rw [Matrix.mul_one, Matrix.mul_apply]
     simpa [mulVec, dotProduct, planeWaveMatrix] using this
-  have hWt : (planeWaveMatrix q)ᴴ * (A.map (↑) : Matrix _ _ ℂ)ᵀ = (planeWaveMatrix q)ᴴ := by
-    have hA' : (A.map (↑) : Matrix _ _ ℂ)ᵀ = (A.map (↑) : Matrix _ _ ℂ)ᴴ := by
-      ext b c
-      simp
-    rw [hA', ← conjTranspose_mul, hW]
-  simp only [Matrix.mul_assoc]
-  rw [hW, ← Matrix.mul_assoc (planeWaveMatrix q)ᴴ, hWt]
+  simpa using conjTranspose_planeWaveMatrix_mul_transpose_mul_mul_planeWaveMatrix_of_mul_eq hW C
+
+/-- **The symbol at the plane wave along a matrix which maps the plane waves of `q` to those of
+`q'`**: if `A W_q = W_{q'} M`, then `Π̂_{F ∘ A}(q) = M^* Π̂_F(q') M`, for `F` of class `C²` at `0`
+(`polarisationMatrix_comp_fieldMatrixMap`).  The symmetries of the lattice act in this way
+(`LatticeSymm.planeWaveSymbol_comp_fieldEquiv`). -/
+theorem planeWaveSymbol_comp_fieldMatrixMap_of_mul_eq {F : (Fin 4 × Site K → E) → ℝ}
+    (hF : ContDiffAt ℝ 2 F 0) {A : Matrix (Fin 4 × Site K) (Fin 4 × Site K) ℝ} {q q' : Site K}
+    {M : Matrix (Fin 4) (Fin 4) ℂ}
+    (hA : (A.map (↑) : Matrix _ _ ℂ) * planeWaveMatrix q = planeWaveMatrix q' * M) :
+    planeWaveSymbol (F ∘ fieldMatrixMap E A) q = Mᴴ * planeWaveSymbol F q' * M := by
+  rw [planeWaveSymbol, planeWaveSymbol, polarisationMatrix_comp_fieldMatrixMap hF,
+    conjTranspose_planeWaveMatrix_mul_transpose_mul_mul_planeWaveMatrix_of_mul_eq hA,
+    Matrix.mul_smul, Matrix.smul_mul]
 
 /-- **The symbol at the plane wave along a matrix which fixes the plane waves**: if `A` fixes the
 plane waves `c e^{ip·y}` of `q`, then `Π̂_{F ∘ A}(q) = Π̂_F(q)`, for `F` of class `C²` at `0`

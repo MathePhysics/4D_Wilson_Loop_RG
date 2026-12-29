@@ -4,8 +4,6 @@ public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.Algebra.Group.Units.Equiv
 public import Mathlib.Data.List.OfFn
 
-@[expose] public section
-
 /-!
 # Telescoping products of conjugated factors in a monoid
 
@@ -22,6 +20,8 @@ transports under a gauge transformation.
   `g_i` of a monoid.
 * `List.prod_ofFn_mul_mul_inv`: the same in a group.
 -/
+
+@[expose] public section
 
 namespace List
 

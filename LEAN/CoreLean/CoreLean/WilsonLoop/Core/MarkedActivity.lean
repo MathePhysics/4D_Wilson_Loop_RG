@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.ActivitySum
 public import CoreLean.WilsonLoop.Core.MarkedActivityConstants
 public import CoreLean.WilsonLoop.Core.MarkedActivityGeometry
 
-@[expose] public section
-
 /-!
 # The bound of the activity of a marked polymer — the summation of `lem:marked-activity`
 
@@ -69,6 +67,8 @@ case `θ > 0`.
   `eq:marked-activity-geometry`, `lem:activity-term`, `eq:activity-term-general`,
   `lem:parameter-expansion`, `lem:cube-count`, `eq:domain-sum`, `lem:contracted-geometry`(v).
 -/
+
+@[expose] public section
 
 open Finset
 

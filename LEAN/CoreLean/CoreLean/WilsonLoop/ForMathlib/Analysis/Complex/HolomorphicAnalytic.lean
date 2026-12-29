@@ -5,8 +5,6 @@ public import Mathlib.Analysis.Complex.TaylorSeries
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
 
-@[expose] public section
-
 /-!
 # Holomorphic maps of several complex variables are analytic
 
@@ -82,6 +80,8 @@ The Core (`BALABAN_CORE.tex`) calls "holomorphic" maps of several complex variab
 `ℂ^σ` (lem:parameter-expansion) and on complexified fields (lem:complex-gaussian(iii),
 lem:remainder-local, def:fluctuation-activities); this file joins the two conventions of the Lean.
 -/
+
+@[expose] public section
 
 open Filter Metric Set Topology
 open scoped Nat

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.RealUnitAverage
 
-@[expose] public section
-
 /-!
 # The hypothesis of `lem:unit-average-bond` with a real form
 
@@ -35,6 +33,8 @@ hypothesis and gathers its first consequences.
 
 * Core, `lem:unit-average-bond`(i), (iv), `lem:jacobian-factor`(iv), `def:coordinate-setting`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LieForm
 public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiCongr
 
-@[expose] public section
-
 /-!
 # The pull-back of `1`-forms along the symmetries of the lattice
 
@@ -76,6 +74,8 @@ symmetries of the lattice (the proof of Core `prop:polarisation`(ii)).
 * Core `def:grid-maps`(iii), `eq:current`, `lem:norms`(iii), the proof of `prop:polarisation`(ii);
   [WL] `eq:gaussian-normalisation`, `lem:lattice-invariance`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

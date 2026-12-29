@@ -1,8 +1,9 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoundaryMembership
 public import CoreLean.WilsonLoop.Core.BoundaryMoveFn
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.BoundaryPotentials
+public import CoreLean.WilsonLoop.Core.FinerGauge
 
 /-!
 # The identity for the potentials of the boundary terms
@@ -21,6 +22,8 @@ public import CoreLean.WilsonLoop.Core.BoundaryMoveFn
 not. The remark after `def:regular-terms` shows for the regular terms, whose domain is a whole space of pairs, that these values do not
 enter. The domain of a boundary term is not a whole space, so that this is a condition on the term here.
 -/
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

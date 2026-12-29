@@ -1,12 +1,9 @@
 module
 
-public import CoreLean.WilsonLoop.Core.DensityMinimiserSetting
 public import CoreLean.WilsonLoop.Core.LabelExtension
 public import CoreLean.WilsonLoop.Core.OldRegionStages
 public import CoreLean.WilsonLoop.Core.OperationLocality
-public import CoreLean.WilsonLoop.Core.StepReferenceConstant
-public import CoreLean.WilsonLoop.Core.StepReferenceFamily
-public import CoreLean.WilsonLoop.Core.WLRegime
+public import CoreLean.WilsonLoop.Core.StepConstants
 
 /-!
 # The configurations of the label and the factor of the old region
@@ -216,17 +213,6 @@ end Label.IsSmallOld
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r}
   {hG : G.LieInput} {L eMc : ℕ} {K : MinimiserConstants G r L} {Kd Kd' : BackgroundFieldNumbers}
   {c₉ B₈ c₁₀ C₁₄ : ℝ} {Q : LocalisedBackgroundConstants}
-
-/-- **A property of the log radius and the numbers of `thm:minimiser` holds at equal pairs.**  The
-type of the numbers depends on the log radius, so run data share them with a setting by an equality
-of pairs `(r_G, K)`. -/
-theorem MinimiserConstants.of_sigma_eq {L : ℕ}
-    {p : ∀ r : ℝ, G.IsLogRadius r → MinimiserConstants G r L → Prop} {r r' : ℝ}
-    {K : MinimiserConstants G r L} {K' : MinimiserConstants G r' L}
-    (e : (⟨r, K⟩ : Σ r, MinimiserConstants G r L) = ⟨r', K'⟩) {hr' : G.IsLogRadius r'}
-    (h : p r' hr' K') (hr : G.IsLogRadius r) : p r hr K := by
-  cases e
-  exact h
 
 /-- **The numbers of the stages of densities with the numbers `K`**: for constants of densities
 whose numbers of `thm:minimiser` are `K`, with the block size `M_c ≤ M₂`, the numbers of the stages

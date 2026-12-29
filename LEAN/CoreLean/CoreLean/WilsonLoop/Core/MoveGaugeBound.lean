@@ -547,7 +547,7 @@ theorem forall_cast_of_forall_mem_bondsIn {S : Scales} {e : ℕ} {he : e ≤ S.m
   obtain ⟨z, rfl⟩ := Site.cast_surjective D.size_eq_N0 z
   rw [← Site.cast_add_unit] at hz'
   rw [Form1.cast_apply_cast]
-  exact hA (μ, z) (mem_bondsIn.2 ⟨CubeGrid.mem_sites.2 ((D.ef_mem_Δy_iff p _).1 hz), CubeGrid.mem_sites.2 ((D.ef_mem_Δy_iff p _).1 hz')⟩)
+  exact hA (μ, z) (mem_bondsIn.2 ⟨(D.ef_mem_Δy_iff p).1 hz, (D.ef_mem_Δy_iff p).1 hz'⟩)
 
 omit [NeZero N] in
 /-- The plaquettes of the block of a point of the determining set, on upstream's lattice. -/
@@ -564,8 +564,8 @@ theorem hs_plaq_cast_le_of_forall_mem_plaquettesIn {S : Scales} {e : ℕ} {he : 
     obtain ⟨h₀, h₁, h₂, h₃⟩ := hz
     simp only [← Site.cast_add_unit] at h₁ h₂ h₃
     simp only [plaqCorners, insert_subset_iff, singleton_subset_iff]
-    exact ⟨CubeGrid.mem_sites.2 ((D.ef_mem_Δy_iff p _).1 h₀), CubeGrid.mem_sites.2 ((D.ef_mem_Δy_iff p _).1 h₁), CubeGrid.mem_sites.2 ((D.ef_mem_Δy_iff p _).1 h₂),
-      CubeGrid.mem_sites.2 ((D.ef_mem_Δy_iff p _).1 h₃)⟩
+    exact ⟨(D.ef_mem_Δy_iff p).1 h₀, (D.ef_mem_Δy_iff p).1 h₁, (D.ef_mem_Δy_iff p).1 h₂,
+      (D.ef_mem_Δy_iff p).1 h₃⟩
   have h := plaqDev_le_of_forall_mem_plaquettesIn (by positivity) hU hq
   rw [← plaqDev_cast_apply_cast D.size_eq_N0] at h
   rw [D.a0_toSeqDom, D.sp_toSeqDom, ← GField.toConfig_cast]

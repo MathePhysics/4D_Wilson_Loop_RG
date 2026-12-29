@@ -4,8 +4,6 @@ public import CoreLean.RetainedUnitLatticeIIFinal
 public import CoreLean.WilsonLoop.Core.UnitLatticeConditions
 public import CoreLean.WilsonLoop.GaugeGroup.Connected
 
-@[expose] public section
-
 /-!
 # The decay of the matrix of the unit lattice of a step, in upstream's terms
 
@@ -49,6 +47,8 @@ kernels are read from these matrices in `Core/UnitLattice.lean`
 * Core, `thm:unit-lattice`(ii) and its proof, `lem:kernel-inverse`, `def:unit-form`(iii),
   `def:step-setting`, `def:coordinate-setting`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

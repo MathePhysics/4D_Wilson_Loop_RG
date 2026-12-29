@@ -2,8 +2,6 @@ module
 
 public import CoreLean.SFCovariance
 
-@[expose] public section
-
 /-!
 # The adjoint action of a gauge transformation as linear equivalences
 
@@ -29,6 +27,8 @@ statements written in upstream's conventions are instances of statements about t
 
 * Core, `thm:propagators`(iii), the proof of `thm:unit-lattice`(iv).
 -/
+
+@[expose] public section
 
 noncomputable section
 

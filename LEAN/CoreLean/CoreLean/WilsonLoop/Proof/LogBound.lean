@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 
-@[expose] public section
-
 /-!
 # The size of a logarithm of a unitary close to `1` — [WL] `eq:log-bound`
 
@@ -30,6 +28,8 @@ lie in `(-π, π]`; the statement here asks only `‖X‖ ≤ π`.  Since
 numerical argument of [WL]: `e^s - 1 ≤ 1.053 s` for `s ≤ 1/10`, and the inverse of
 `x ↦ 2 sin (x/2)` is at most `1.002` times its argument there.
 -/
+
+@[expose] public section
 
 open Real
 

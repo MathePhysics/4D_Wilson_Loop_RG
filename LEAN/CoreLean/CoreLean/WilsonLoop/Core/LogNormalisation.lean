@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.ZeroCoupling
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.LogDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiLp
 
-@[expose] public section
-
 /-!
 # The logarithm of the normalisation of a step — the proof of [WL] `lem:zero-coupling-family`
 
@@ -64,6 +62,8 @@ levels on the tori of the chain.
 * [WL] `lem:zero-coupling-family` and its proof, `eq:gaussian-normalisation`.
 * Core `lem:jacobian-factor`(iv), `lem:determinant-polymers`(iii), `thm:small-field-step`(iii).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory Module
 

@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.EnlargeSites
 public import CoreLean.WilsonLoop.Core.LabelBoundaryField
 public import CoreLean.WilsonLoop.Core.LastTestsConditions
 public import CoreLean.WilsonLoop.Core.LocalDeviationTest

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
 
-@[expose] public section
-
 /-!
 # Schur's lemma for a simple real Lie algebra with an invariant inner product
 
@@ -19,6 +17,8 @@ complex Lie algebra, which is the step from the simplicity of `L` to that of its
 * `LieAlgebra.IsInvariantInner.exists_eq_smul_of_lie_comm`: `A x = c • x`.
 * `LieAlgebra.IsInvariantInner.not_forall_apply_apply_eq_neg`: `A ∘ A ≠ -1`.
 -/
+
+@[expose] public section
 
 namespace LieAlgebra.IsInvariantInner
 

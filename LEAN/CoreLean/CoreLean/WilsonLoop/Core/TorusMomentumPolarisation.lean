@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.Polarisation
 public import CoreLean.WilsonLoop.Core.TorusStep
 
-@[expose] public section
-
 /-!
 # The momenta of the torus of `Core/Polarisation.lean` as points of the Euclidean space
 
@@ -23,6 +21,8 @@ the two imports the other.
 * `CoreLean.WilsonLoop.torusSides_momentum_neBot`: the momentum of a label is a momentum of the
   tori of a sequence of sides.
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

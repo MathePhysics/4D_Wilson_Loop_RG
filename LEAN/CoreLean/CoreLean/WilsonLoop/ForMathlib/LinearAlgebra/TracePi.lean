@@ -17,10 +17,6 @@ one-loop bubbles (`oneLoopBubbleNumerator`) are of this form when the fibre has 
 * `LinearMap.single_comp_comp_proj_mul_single_comp_comp_proj`:
   `(single i ∘ T ∘ proj i) (single i ∘ S ∘ proj i) = single i ∘ T S ∘ proj i`.
 * `LinearMap.trace_single_comp_comp_proj`: `Tr (single i ∘ T ∘ proj i) = Tr T`.
-
-## Implementation notes
-
-A Mathlib candidate, for `Mathlib/LinearAlgebra/Trace.lean`, next to `LinearMap.trace_comp_comm`.
 -/
 
 @[expose] public section

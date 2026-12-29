@@ -65,7 +65,10 @@ theorem hasOldField_of_ae {B : BoundaryChangeConstants} (hB : K.IsBoundaryChange
     (hH : ∀ᵐ Ain, (y, Ain) ∉ badInner f hT Ω R Λ) : HasOldField hT y := by
   obtain ⟨hw, hP, hAo⟩ := hy
   have hσR : (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).R = R := Label.StepChoice.ofCascade_R_of_subset hR
-  have hS := (T.componentFibre hT f (stepTermFibre y)).hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) ((T.componentFibre hT f (stepTermFibre y)).boundaryChangeParams hN _ hΛn) hw hP
+  have hS := (T.componentFibre hT f (stepTermFibre y)).hyp_toBoundaryChangeStep (.ofCascade Ω R Λ)
+      ((T.componentFibre hT f (stepTermFibre y)).boundaryChangeParams hN _
+    (((T.componentFibre hT f (stepTermFibre y)).containsBoundaryHull_iff_stepOuter_subset _).2 hΛn))
+        hw hP
   have hΛσ : Λ ⊆ C.cascadeStart hk (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).region (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).R := hσR.symm ▸ hΛR
   obtain ⟨ho1, ho2⟩ := mul_ne_zero_iff.1 ho
   have hAd := Set.mem_of_indicator_ne_zero ho2

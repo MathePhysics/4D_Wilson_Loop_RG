@@ -1,11 +1,11 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LinearisingLink
 public import CoreLean.RAF28
 public import CoreLean.WilsonLoop.Core.StepUnitFormSetting
 public import CoreLean.WilsonLoop.Core.TorusMovedField
 public import CoreLean.WilsonLoop.Core.TorusStepMeasurable
 public import CoreLean.WilsonLoop.Core.UnitCovarianceBridge
+public import CoreLean.WilsonLoop.Core.LinearisingLink
 public import CoreLean.WilsonLoop.Lattice.ConfigCastMove
 
 /-!
@@ -143,6 +143,8 @@ theorem bZero_cast (y : Site n) (μ : Fin 4) (h : ℕ) :
     bZero (y.cast e) μ h = Site.bondCastEquiv e (bZero y μ h) := by
   subst e
   rfl
+
+
 
 end Cast
 

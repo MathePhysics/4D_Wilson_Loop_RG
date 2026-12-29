@@ -5,8 +5,6 @@ public import Mathlib.Topology.Instances.EReal.Lemmas
 public import Mathlib.Topology.Maps.Proper.Basic
 public import Mathlib.Topology.Semicontinuity.Basic
 
-@[expose] public section
-
 /-!
 # Minimisation over the fibres of a relation: marginal infimum and minimisers
 
@@ -67,6 +65,8 @@ In the project they serve the plaquette test of the Balaban Core
 the largest value of a gauge-invariant observable over the minimisers of the action on the
 configurations with prescribed averages, `CoreLean.WilsonLoop.cubeTest`.
 -/
+
+@[expose] public section
 
 open Set
 

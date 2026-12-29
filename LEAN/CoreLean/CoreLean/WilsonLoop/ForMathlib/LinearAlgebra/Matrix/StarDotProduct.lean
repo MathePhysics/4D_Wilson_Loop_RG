@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
-@[expose] public section
-
 /-!
 # The form of a complex matrix
 
@@ -19,6 +17,8 @@ The form of a conjugate `Aᴴ B A` is the form of `B` at `A x`.  The form of a s
 * `Matrix.star_dotProduct_mulVec_eq_add_re_im`: `x^* M x = (ℜx)^* M (ℜx) + (ℑx)^* M (ℑx)` for
   `Mᵀ = M`.
 -/
+
+@[expose] public section
 
 namespace Matrix
 

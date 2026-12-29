@@ -2,8 +2,6 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
-@[expose] public section
-
 /-!
 # Change of variables along a measure-preserving map, and averages of products
 
@@ -32,6 +30,8 @@ operation `𝐑` (`lem:r-decomposition`).
 
 Mathlib candidates, for `Mathlib/MeasureTheory/Integral/Bochner/Basic.lean`.
 -/
+
+@[expose] public section
 
 namespace MeasureTheory
 

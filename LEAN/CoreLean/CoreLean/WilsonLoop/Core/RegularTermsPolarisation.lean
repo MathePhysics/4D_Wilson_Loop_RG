@@ -4,8 +4,6 @@ public import CoreLean.CoverInfinite
 public import CoreLean.WilsonLoop.Core.KernelSymbol
 public import CoreLean.WilsonLoop.Core.PolarisationDictionary
 
-@[expose] public section
-
 /-!
 # Core `prop:polarisation` for the functions given by regular terms
 
@@ -51,6 +49,8 @@ gradients (`prop:polarisation`(iii)).  The constants depend on the numbers of th
 
 * Core `prop:polarisation`(i), (iii), (iv), `eq:polarisation-moments`, `def:polarisation`.
 -/
+
+@[expose] public section
 
 open Set Filter
 open scoped Topology Matrix.Norms.L2Operator

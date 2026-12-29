@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.GaugeGroup
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
 
-@[expose] public section
-
 /-!
 # The logarithm of the gauge group near the identity
 
@@ -48,6 +46,8 @@ The chart is upstream's `CoreLean.RegularAverages.ChartR`, and its existence is 
 `CoreLean.chart_ii`.  The bridge to `Unitary.argSelfAdjoint` connects it with Mathlib's
 C⋆-algebraic logarithm of unitaries (`Mathlib/Analysis/CStarAlgebra/Unitary/Connected.lean`).
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

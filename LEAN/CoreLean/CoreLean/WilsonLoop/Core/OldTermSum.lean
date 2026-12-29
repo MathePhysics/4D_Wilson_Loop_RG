@@ -1,7 +1,10 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepExponentLink
+public import CoreLean.LACubeSplit
+public import CoreLean.WilsonLoop.Core.OldActionTotals
+public import CoreLean.WilsonLoop.Core.OldTermData
 public import CoreLean.WilsonLoop.Core.StepAction
+public import CoreLean.WilsonLoop.Core.StepExponentLink
 public import CoreLean.WilsonLoop.Core.StepTorusFamilies
 
 @[expose] public section
@@ -79,9 +82,13 @@ theorem HistoryTests.BoundaryChangeStep.innerExponent_eq_sum (S : H.BoundaryChan
       S.oldBackground A μ x = S.background μ x) :
     S.innerExponent t c Dc x A =
       (S.fluctRemainder A + ∑ᶠ (τ : RetainedSmallField.OldTerm S.seqDom) (_ : τ.Mem (t.label.oldTermData h σ S.hLR hφ Nt)),
-        (τ.value S.P.hG (t.label.oldTermData h σ S.hLR hφ Nt) (regularTermFamily (t.label.step σ S.hLR).toDomainSeq fun j hj => (Dc.E j hj).add (Dc.Ec j hj)) (fun j => Dc.β j + Dc.βc j)
+        (τ.value S.P.hG (t.label.oldTermData h σ S.hLR hφ Nt) (regularTermFamily
+            (t.label.step σ S.hLR).toDomainSeq fun j hj =>
+            (Dc.E j hj + Dc.Ec j hj)) (fun j => Dc.β j + Dc.βc j)
             ((S.oldBackground A).toConfig.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0) -
-          τ.value S.P.hG (t.label.oldTermData h σ S.hLR hφ Nt) (regularTermFamily (t.label.step σ S.hLR).toDomainSeq fun j hj => (Dc.E j hj).add (Dc.Ec j hj)) (fun j => Dc.β j + Dc.βc j)
+          τ.value S.P.hG (t.label.oldTermData h σ S.hLR hφ Nt) (regularTermFamily
+              (t.label.step σ S.hLR).toDomainSeq fun j hj =>
+              (Dc.E j hj + Dc.Ec j hj)) (fun j => Dc.β j + Dc.βc j)
             (S.supportBackground.toConfig.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0))) +
       ((-weightedAction (nearWeight ((t.label.step σ S.hLR).toDomainSeq.Ω 1) (couplingWeight Dc.coupling t.action.cutoff n)) (S.oldBackground A).toConfig +
           weightedAction (nearWeight ((t.label.step σ S.hLR).toDomainSeq.Ω 1) (couplingWeight Dc.coupling t.action.cutoff n)) S.background.toConfig) +
@@ -94,7 +101,8 @@ theorem HistoryTests.BoundaryChangeStep.innerExponent_eq_sum (S : H.BoundaryChan
               (t.formation.boundaryFields c.boundaryParams S.background) +
             t.action.relicPart t.label (C.spacing 0) c.hG S.background.toConfig (t.fluct x) (t.pending x)
               (t.formation.boundaryFields c.boundaryParams S.background)))) := by
-  have hreg : regularTermFamily (t.label.step σ S.hLR).toDomainSeq (fun j hj => (Dc.E j hj).add (Dc.Ec j hj)) =
+  have hreg : regularTermFamily (t.label.step σ S.hLR).toDomainSeq (fun j hj =>
+      (Dc.E j hj + Dc.Ec j hj)) =
       fun j X q z => regularTermFamily (t.label.step σ S.hLR).toDomainSeq Dc.E j X q z + regularTermFamily (t.label.step σ S.hLR).toDomainSeq Dc.Ec j X q z :=
     funext fun j => regularTermFamily_add _ _ _ j
   rw [S.innerExponent_eq c Dc h hφ Nt hW x hA, hreg, ← RetainedSmallField.OldTerm.sum_sub_add S.P.hG (hk.le : n ≤ S.seqDom.k)]
@@ -107,7 +115,9 @@ theorem HistoryTests.BoundaryChangeStep.innerExponent_eq_sum_of (S : H.BoundaryC
     (x : t.Field) {A : S.unitBonds → LieSpace S.P.hG}
     (hA : ∀ (μ : Fin 4) (x : Site C.size), x ∉ (t.label.step σ S.hLR).toDomainSeq.Ω 1 → x + unit _ μ ∉ (t.label.step σ S.hLR).toDomainSeq.Ω 1 → S.oldBackground A μ x = S.background μ x)
     {OD : OldTermData S.seqDom n} (hOD : OD = t.label.oldTermData h σ S.hLR hφ Nt) {E : ℕ → TermFamily (N := N) S.seqDom} {β : ℕ → ℝ}
-    (hE : ∀ j, 1 ≤ j → j ≤ n → E j = regularTermFamily (t.label.step σ S.hLR).toDomainSeq (fun j hj => (Dc.E j hj).add (Dc.Ec j hj)) j) (hβ : ∀ j, 1 ≤ j → j ≤ n → β j = Dc.β j + Dc.βc j) :
+    (hE : ∀ j, 1 ≤ j → j ≤ n → E j = regularTermFamily (t.label.step σ S.hLR).toDomainSeq
+        (fun j hj => (Dc.E j hj + Dc.Ec j hj)) j) (hβ : ∀ j,
+        1 ≤ j → j ≤ n → β j = Dc.β j + Dc.βc j) :
     S.innerExponent t c Dc x A =
       (S.fluctRemainder A + ∑ᶠ (τ : RetainedSmallField.OldTerm S.seqDom) (_ : τ.Mem OD),
         (τ.value S.P.hG OD E β ((S.oldBackground A).toConfig.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0) - τ.value S.P.hG OD E β (S.supportBackground.toConfig.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0))) +

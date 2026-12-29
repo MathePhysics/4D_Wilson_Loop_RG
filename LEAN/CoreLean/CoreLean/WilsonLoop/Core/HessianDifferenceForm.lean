@@ -4,8 +4,6 @@ public import Mathlib.LinearAlgebra.BilinearForm.Basic
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Ring
 
-@[expose] public section
-
 /-!
 # The form of the Hessian difference
 
@@ -47,6 +45,8 @@ of its symmetric part, in both settings; at the current of the Ward identity thi
 
 * Supplement `S-eq:gauge-invariant-hessian`, `S-eq:hessian-defect`, `S-eq:hessian-difference`.
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

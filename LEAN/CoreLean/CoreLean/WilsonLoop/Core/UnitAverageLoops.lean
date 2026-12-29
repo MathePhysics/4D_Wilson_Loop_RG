@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.UnitAverageBridge
 public import CoreLean.WilsonLoop.GaugeGroup.Adjoint
 public import BakerCampbellHausdorff.ExpBounds
 
-@[expose] public section
-
 /-!
 # The loops of a bond of a field near a gauge transform of the trivial field
 
@@ -41,6 +39,8 @@ nor of the size of `A` and `B`: the smallness enters only through the constant.
 * Core, `def:average`, `def:block-paths`, `lem:unit-average-bond` (proof, "A bounded holomorphic
   function"), `lem:average`(iii).
 -/
+
+@[expose] public section
 
 open Matrix NormedSpace
 

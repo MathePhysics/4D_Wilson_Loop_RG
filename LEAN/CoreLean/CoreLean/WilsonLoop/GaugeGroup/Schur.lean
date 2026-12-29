@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.GaugeGroup.IrrepRepresentation
 
-@[expose] public section
-
 /-!
 # Schur's lemma for an irreducible representation
 
@@ -45,6 +43,8 @@ first written for the centre of `G`, whose case is `Irrep.toHom_center_eq_charac
 * [WL] `rem:winding` (the centre), `eq:casimir-number` (the Casimir operator),
   `sec:small-field-map` (the flat parts) and `sec:reference-gas` (the flat values `c_W`).
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

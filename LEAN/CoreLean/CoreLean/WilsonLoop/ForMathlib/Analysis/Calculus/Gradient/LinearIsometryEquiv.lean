@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Equiv
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 
-@[expose] public section
-
 /-!
 # The gradient along a linear isometry equivalence
 
@@ -20,6 +18,8 @@ gradient at a symmetric point.
 * `LinearIsometryEquiv.map_gradient_of_comp_eq`: if `f ∘ A = f` and `A x = x`, then
   `A (∇ f x) = ∇ f x`.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace Gradient
 

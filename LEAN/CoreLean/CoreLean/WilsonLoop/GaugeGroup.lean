@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Lattice
 
-@[expose] public section
-
 /-!
 # The assumptions on the gauge group and the representation constant
 
@@ -53,6 +51,8 @@ The API of the differential and of `c_π` is in `CoreLean.WilsonLoop.GaugeGroup.
 * The norms are the operator norms of matrices acting on the Hermitian spaces `ℂ^N` and
   `ℂ^{dim π}` ([WL], after `eq:representation-constant`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

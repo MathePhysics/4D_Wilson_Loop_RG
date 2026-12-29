@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.UnitAverageLoops
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
 public import CoreLean.WilsonLoop.GaugeGroup
 
-@[expose] public section
-
 /-!
 # The hypothesis of `lem:unit-average-bond`: a field near a gauge transform of the trivial field
 
@@ -84,6 +82,8 @@ logarithm of `eq:unit-average` lies within `1/4` of `1` (the first statement of
 * Core, `lem:average`(iii), `lem:average-domain`, `lem:unit-average-bond`,
   `def:coordinate-setting`, `def:unit-average`.
 -/
+
+@[expose] public section
 
 open Matrix
 

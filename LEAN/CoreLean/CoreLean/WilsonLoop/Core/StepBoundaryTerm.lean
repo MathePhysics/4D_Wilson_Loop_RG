@@ -133,7 +133,8 @@ theorem StepWalkField.fieldBounds_univ (h : StepWalkField O g 𝒜 Bb ε ℋ) {m
     {A : 𝒢.Fld} (hA : A ∈ 𝒜) : FieldBounds 𝒢.S Set.univ n 𝒢.D.U F.β (2 * (𝒢.S.L : ℝ) ^ 3 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb) (ℋ A) := by
   have hdat := StepObjs.fieldData_background O (X := Finset.univ) (Z := Finset.univ \ Finset.univ) (h.rows A hA) Finset.sdiff_disjoint
   have hb := rangedField_pairBounds (W := Set.univ) (V := 𝒢.D.U) (A' := 0) (α := 0) (i := n) (p := fun _ => 1) hdat
-    (StepObjs.fieldNums_background O hsz hC₁₉ hβ (by omega) (h.rows_le A hA)) hL hβ1 (cube_layerOmega_le hsz.exp4)
+    (StepObjs.fieldNums_background O hsz hC₁₉ hβ (by omega) (h.rows_le A hA)) hL hβ1
+        (cube_layerOmega_le (layerOmega_eq_walkSeq 𝒢.S n mw hmw' hC F ▸ hsz.exp4))
     (fun μ x => G.unitary _ (𝒢.D.U_G μ x)) le_rfl (fun x _ => (mem_Omega_sc_walk 𝒢.S n mw hmw' hC x).2) le_rfl (by rw [mul_zero]; exact zero_le_one)
     (by rw [O.bg.conf]; exact pairOver_zero _ _) fun _ => by rw [norm_one]; exact Real.one_lt_exp_iff.2 hκp
   rw [h.one A hA Finset.univ] at hb
@@ -225,7 +226,7 @@ theorem StepWalkField.isExponentPart_boundaryTerms (h : StepWalkField O g 𝒜 B
       ((geo t).boundaryBondsIn Sb ((𝔅 t).support (idx t).2)) 1 (fun i : Fin (idx t).1 => b i) H - z) :
     IsExponentPart 𝒜 κ' (2 ^ 27 * (1 + 3 * cζ) * (η / ts) *
         (nearFactor 𝒢.S n F d₀ * ∑ i : Fin (n + 1), (𝒢.S.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-          ((𝒢.S.L : ℝ) ^ 3 * layerOmega 𝒢.S mw F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀))
+          ((𝒢.S.L : ℝ) ^ 3 * layerOmega 𝒢.S F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀))
       (fun A => ∑ t ∈ T, (𝔅 t (idx t).2 (pairRestrict _ (Un A, current (aC 𝒢.S) hG (Un A))) Fl p 1 (fun i => b' A i) -
         𝔅 t (idx t).2 (pairRestrict _ (𝒢.D.U, current (aC 𝒢.S) hG 𝒢.D.U)) Fl p 1 fun i => b i))
       fun Y A => boundaryPot O (WalkFamilies.Quad.move 𝒢.D.U (WalkFamilies.bgV hG (WalkFamilies.walkSeq 𝒢.S n mw hmw' hC) 𝒢.D.U)) g A T τ Y := by

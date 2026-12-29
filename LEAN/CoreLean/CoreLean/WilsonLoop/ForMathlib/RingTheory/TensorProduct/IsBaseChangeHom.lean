@@ -3,8 +3,6 @@ module
 public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.RingTheory.TensorProduct.IsBaseChangeHom
 
-@[expose] public section
-
 /-!
 # Base change of linear maps: the lift as an equivalence, and the endomorphism algebra
 
@@ -24,6 +22,8 @@ For a real form `E` of a complex vector space `V` (`RealForm`, `IsBaseChange ℂ
 complex linear extensions of real linear maps
 (`ForMathlib/LinearAlgebra/Complex/RealFormExtend.lean`).
 -/
+
+@[expose] public section
 
 open LinearMap TensorProduct Module
 

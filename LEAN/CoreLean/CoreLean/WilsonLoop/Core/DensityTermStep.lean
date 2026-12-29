@@ -36,8 +36,8 @@ variable {C : CubeSystem} {n : ℕ}
 theorem Label.mem_support_of_block (ℓ : Label C n) {T : SeqDom} (hT : T = ℓ.toDomainSeq.toSeqDom) (e₀ : C.size = SequenceAverages.N0 T) (p : BPt T) {x y : Site C.size}
     (hx : T.ef (x.cast e₀) ∈ T.Δy p.val) (hy : T.ef (y.cast e₀) ∈ T.Δy p.val) (hW : x ∈ ℓ.support) : y ∈ ℓ.support := by
   subst hT
-  have h1 := (ℓ.toDomainSeq.ef_mem_Δy_iff p x).1 hx
-  have h2 := (ℓ.toDomainSeq.ef_mem_Δy_iff p y).1 hy
+  have h1 := (ℓ.toDomainSeq.ef_mem_Δy_iff_cubeOf_eq p x).1 hx
+  have h2 := (ℓ.toDomainSeq.ef_mem_Δy_iff_cubeOf_eq p y).1 hy
   rcases Nat.eq_zero_or_pos p.val.1 with h0 | h0
   · have key : ∀ (m : ℕ) (hm : m ≤ C.k), m = 0 → (C.cells m hm).cubeOf y = (C.cells m hm).cubeOf x → y = x := by
       rintro m hm rfl h
@@ -86,7 +86,7 @@ theorem IsDensityTerm.mem_bdTerm_dom (h : t.IsDensityTerm c Dc Sp) {hL : 15 ≤ 
   have h1 := (mem_oldTerm_support (c := c) (lam := lam) (Ωb := Ωb) x).1 hx
   have h2 := DomainSeq.mem_blockHull_of_mem_Δy (determiningBlockOfFine (oldSeq D.toSeqDom n) (y.cast D.size_eq_N0)) (Finset.mem_inter.2 h1) hxp
     (mem_determiningBlockOfFine (oldSeq D.toSeqDom n) (y.cast D.size_eq_N0))
-  rw [ef_cast]
+  rw [DomainSeq.ef_cast_eq_emb]
   refine Scales.emb_mem_toTorus.2 ?_
   change y ∈ D.blockHull n ((h.termData hn1 hi).supp ∩ t.label.support)
   rw [h.termData_supp hi]
@@ -139,7 +139,7 @@ theorem IsDensityTerm.oldTerm_bondBlocks (h : t.IsDensityTerm c Dc Sp) (hM : (C.
     obtain ⟨q', hq', b2⟩ := DomainSeq.dinf_le_of_mem_blockHull (DomainSeq.mem_blockHull_of_mem_Δy p (Finset.mem_singleton_self q) a1 a2)
     obtain rfl := Finset.mem_singleton.1 hq'
     rw [h.bdTerm_eq hi] at b1 ⊢
-    rw [ef_cast] at b1 ⊢
+    rw [DomainSeq.ef_cast_eq_emb] at b1 ⊢
     exact Scales.emb_mem_toTorus.2 (Finset.mem_filter.2 ⟨Scales.emb_mem_toTorus.1 b1, q', ⟨q', hq, by rw [dinf_self]; exact Nat.zero_le _⟩, b2⟩)
   exact hz.elim (key p₁ x (hZ n1) m1 k3) (key p₂ _ (hZ n2) m2 k4)
 

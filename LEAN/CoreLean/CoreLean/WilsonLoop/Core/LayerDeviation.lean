@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ActivitySumGeometry
 public import CoreLean.WilsonLoop.Core.BoundaryField
 public import CoreLean.WilsonLoop.Core.BoundarySupport
+public import CoreLean.WilsonLoop.Core.CellsOn
 public import CoreLean.WilsonLoop.Core.JacobianLevelLocality
 public import CoreLean.WilsonLoop.Core.MeanChainsRegular
 public import CoreLean.WilsonLoop.Core.StraightDeviation
@@ -89,15 +90,6 @@ namespace Scales
 
 variable (S : Scales) {i j : ℕ}
 
-/-- The cube of the grid of the blocks `B^j` on `T^{(i)}` of a point is the point of `T^{(j)}`
-whose block contains the block of the point. -/
-theorem cubeOf_cellsOn (hij : i ≤ j) (hj : j ≤ S.k) (x : Site (S.cellNum i)) :
-    (S.cellsOn hij hj).cubeOf x = CubeGrid.parent (S.cells i (hij.trans hj)) (S.cells j hj) x := by
-  funext σ
-  show blockIdx (S.L ^ (j - i)) _ _ = blockIdx (S.L ^ j / S.L ^ i) _ _
-  rw [Nat.pow_div hij S.L_pos]
-  rfl
-
 /-- **The ends of a bond of `T^{(i)}` lie in the two blocks of a bond of `T^{(j)}`**, `i ≤ j` (Core,
 the proof of `lem:localised-background`: "if they coincide we replace `y_+` by a neighbour of `y_-`
 whose block lies in `Ω_{n+1}`"): if both ends lie in a union `W` of cubes of a grid whose cubes
@@ -109,7 +101,8 @@ theorem exists_bondCells_of_isUnion (hij : i ≤ j) (hj : j ≤ S.k) {g : CubeGr
     ∃ b : Fin 4 × Site (S.cellNum j), S.bondCells hj b ⊆ W ∧ (S.cells i (hij.trans hj)).centre x ∈ S.bondCells hj b ∧
       (S.cells i (hij.trans hj)).centre (x + unit _ ν) ∈ S.bondCells hj b := by
   have hc : ∀ w : Site (S.cellNum i), (S.cells j hj).cubeOf ((S.cells i (hij.trans hj)).centre w) = (S.cellsOn hij hj).cubeOf w := fun w =>
-    (CubeGrid.cubeOf_centre_eq_parent (S.cells_side_dvd_cells (hij.trans hj) hj hij) w).trans (S.cubeOf_cellsOn hij hj w).symm
+    (CubeGrid.cubeOf_centre_eq_parent (S.cells_side_dvd_cells (hij.trans hj) hj hij) w).trans
+        (S.cubeOf_cellsOn_eq_parent hij hj w).symm
   have hWj : (S.cells j hj).IsUnion W := hW.of_dvd hg
   set y : Site (S.cellNum j) := (S.cellsOn hij hj).cubeOf x with hy
   have hy' : y - unit (S.cellNum j) 0 + unit (S.cellNum j) 0 = y := sub_add_cancel _ _
@@ -245,7 +238,7 @@ theorem exists_norm_fieldAverage_sub_straightExt_le [NeZero N] (hG : G.LieInput)
   have hparent : ∀ {l : ℕ} (hl : l ≤ j) (w : Site (S.cellNum l)),
       ((S.cellsOn hl hj).cast (Scales.cellNum_eq_nn (hl.trans hj))).cubeOf (w.cast (Scales.cellNum_eq_nn (hl.trans hj))) =
         (S.cells j hj).cubeOf ((S.cells l (hl.trans hj)).centre w) := fun hl w => by
-    rw [CubeGrid.cubeOf_cast_cast, S.cubeOf_cellsOn hl hj]
+    rw [CubeGrid.cubeOf_cast_cast, S.cubeOf_cellsOn_eq_parent hl hj]
     exact (CubeGrid.cubeOf_centre_eq_parent (S.cells_side_dvd_cells (hl.trans hj) hj hl) w).symm
   have hreg : ∀ {l : ℕ} (hl : l ≤ j) (w : Site (S.cellNum l)),
       w.cast (Scales.cellNum_eq_nn (hl.trans hj)) ∈ Reg S.blockRadius j μ l (baseOf S.blockRadius S.mT S.k z j l) →

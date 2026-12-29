@@ -75,7 +75,8 @@ theorem StepWalkField.isExponentPart_layerTerm (h : StepWalkField O g 𝒜 Bb ε
     {ϱ : Fin (n + 1) → ℝ} (hϱ : ∀ j, 0 ≤ ϱ j)
     (hlay : ∀ i ∈ T, lay i ≤ n ∧ ∀ x ∈ fineSet 𝒢.S i.dom, oldScale 𝒢.S n mw hmw' hC x ≤ lay i)
     (hterm : ∀ i ∈ T, LayerTerm hG 𝒢.D.U F.β ts i (𝔇 i) (f i) (ϱ i.1 * Real.exp (-(κ' * i.size)))) (hW : ∀ i ∈ T, fineSet 𝒢.S i.dom ⊆ 𝒢.W)
-    {ε' : Fin (n + 1) → ℝ} (hε0 : ∀ j, 0 ≤ ε' j) (hε : ∀ i ∈ T, ((𝒢.S.L : ℝ) ^ 3 * layerOmega 𝒢.S mw F) ^ (n - lay i - 1) ≤ ε' i.1)
+    {ε' : Fin (n + 1) → ℝ} (hε0 : ∀ j, 0 ≤ ε' j) (hε : ∀ i ∈ T, ((𝒢.S.L : ℝ) ^ 3 * layerOmega 𝒢.S F)
+        ^ (n - lay i - 1) ≤ ε' i.1)
     {V : 𝒢.Fld → Config N (SequenceAverages.N0 𝒢.S)}
     (hV : ∀ A ∈ 𝒜, ∃ u : Site (SequenceAverages.N0 𝒢.S) → Matˣ, (∀ x, u x ∈ G.carrier) ∧
       ∀ μ x, x ∈ bondsOf 𝒢.W μ → V A μ x = (expMul (PairConcrete.aC 𝒢.S) (ℋ A) 𝒢.D.U).gauge u μ x)
@@ -186,7 +187,7 @@ theorem HistoryTests.BoundaryChangeStep.isExponentPart_rPart (h𝔱 : H.𝔱 = T
         ((t.action.rFam (t.label.step σ S.hLR).toDomainSeq hj.le i).onPairs i.2) (ϱ i.1 * Real.exp (-(κ' * i.size))) ∧
       lay i ≤ n ∧ ∀ x ∈ fineSet S.seqDom i.dom, oldScale S.seqDom n mw hmw' hC x ≤ lay i)
     {ε' : Fin (n + 1) → ℝ} (hε0 : ∀ j, 0 ≤ ε' j) (hε : ∀ i ∈ t.action.rIdx t.label (t.label.step σ S.hLR).toDomainSeq hj.le, ¬ p i →
-      ((C.L : ℝ) ^ 3 * layerOmega S.seqDom mw F) ^ (n - lay i - 1) ≤ ε' i.1)
+      ((C.L : ℝ) ^ 3 * layerOmega S.seqDom F) ^ (n - lay i - 1) ≤ ε' i.1)
     (hW : ∀ i ∈ t.action.rIdx t.label (t.label.step σ S.hLR).toDomainSeq hj.le,
       fineSet S.seqDom i.dom ⊆ (hst.toStepGeometry hL Q hQ OD hNt).W)
     (hmem : ∀ B ∈ 𝒜, ∀ i ∈ t.action.rIdx t.label (t.label.step σ S.hLR).toDomainSeq hj.le,

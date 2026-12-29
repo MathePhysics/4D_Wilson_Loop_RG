@@ -3,8 +3,6 @@ module
 public import CoreLean.PairDirichletMinimiser
 public import CoreLean.WilsonLoop.Core.CompressedInverseRetract
 
-@[expose] public section
-
 /-!
 # Upstream's retained layer inverse is the compressed inverse on the retained bonds
 
@@ -62,6 +60,8 @@ by `a_c²` (a private unit) corrects this, which is the form in which
 
 * Core, `def:dirichlet-domain`(i), `def:landau-operators`(ii), (iv).
 -/
+
+@[expose] public section
 
 noncomputable section
 

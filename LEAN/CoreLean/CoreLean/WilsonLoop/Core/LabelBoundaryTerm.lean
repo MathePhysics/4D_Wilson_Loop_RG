@@ -3,8 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BoundaryPotentials
 public import CoreLean.WilsonLoop.Core.BoundarySupport
 public import CoreLean.WilsonLoop.Core.ScalesDilation
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.SequenceSiteDistance
 
 /-!
 # The boundary terms of a label as terms with links
@@ -18,6 +17,8 @@ order `n` and a sequence of domains `D` with the block size `M` whose domain `Ω
 * `Label.boundaryTerm`: the term.
 * `Label.ball_subset`, `Label.IsNear.dist_le`, `Label.linSize_of_not_isNear`: the distances.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical
@@ -35,10 +36,6 @@ theorem cubeOf_stepGrid {i : ℕ} (hi : i ≤ C.k) (x : Site C.size) :
     (stepGrid D.toSeqDom hi).cubeOf (x.cast D.size_eq_N0) = (C.pi i hi).cubeOf x :=
   CubeGrid.cubeOf_cast (g := C.pi i hi) (g' := stepGrid D.toSeqDom hi) D.size_eq_N0 rfl rfl x
 
-/-- The torus point of a transported site. -/
-theorem ef_cast (x : Site C.size) : D.toSeqDom.ef (x.cast D.size_eq_N0) = C.toScales.emb x := by
-  rw [DomainSeq.ef_eq_emb, Site.cast_cast, Site.cast_rfl]
-
 /-- Every site of upstream's lattice is a transported one. -/
 theorem exists_cast_eq (x : Site (SequenceAverages.N0 D.toSeqDom)) : ∃ y : Site C.size, y.cast D.size_eq_N0 = x :=
   ⟨x.cast D.size_eq_N0.symm, by rw [Site.cast_cast, Site.cast_rfl]⟩
@@ -52,10 +49,11 @@ theorem activeCubes_subset (hn : n < C.k) :
       levelPoint D.toSeqDom n z = C.toScales.emb y := fun z => by
     have h1 := BlockFormDirichlet.LayerBump.ef_crd0 D.toSeqDom (SFBounds.T_zero_of_mem D.toSeqDom (levelPoint_mem_lattice D.toSeqDom hn.le z))
     obtain ⟨y, hy⟩ := exists_cast_eq D (crd D.toSeqDom 0 (levelPoint D.toSeqDom n z))
-    exact ⟨y, by rw [← ef_cast D y, hy, h1]⟩
+    exact ⟨y, by rw [← D.ef_cast_eq_emb y, hy, h1]⟩
   obtain ⟨y, hy⟩ := hsite b.2
   have hyc : (C.pi n hn.le).cubeOf y = c := by
-    rw [hy, ← ef_cast D y, ef_mem_gset_iff (S := D.toSeqDom) hn.le, cubeOf_stepGrid D hn.le] at hbc
+    rw [hy, ← D.ef_cast_eq_emb y, ef_mem_gset_iff (S := D.toSeqDom) hn.le,
+      cubeOf_stepGrid D hn.le] at hbc
     exact Finset.mem_singleton.1 hbc
   have hsp : sp C.L C.k n = (C.L : ℝ) ^ n * eta C.L C.k := rfl
   have he : 0 < eta C.L C.k := eta_pos C.L_pos
@@ -107,7 +105,7 @@ def boundaryTerm {N : ℕ} [NeZero N] (hn : n + 1 ≤ C.k) (hL : 15 ≤ C.L) (hR
   isConn := hX
   dom_subset x hx := by
     obtain ⟨y, rfl⟩ := exists_cast_eq D x
-    rw [ef_cast] at hx
+    rw [DomainSeq.ef_cast_eq_emb] at hx
     obtain ⟨z, hz, hyz⟩ := hdom y (Scales.emb_mem_toTorus.1 hx)
     refine (ef_mem_gset_iff (S := D.toSeqDom) (Nat.le_of_succ_le hn)).2 ?_
     rw [cubeOf_stepGrid D (Nat.le_of_succ_le hn), hyz]
@@ -199,8 +197,8 @@ theorem IsNear.dist_le {ℓ : Label C n} (hΩ : DistGE (8 * reach C n) (D.Ω (n 
       ((4 * reach C n + 2 * C.L ^ n : ℕ) : ℝ) * eta C.L C.k ≤ dist (D.toSeqDom.ef x) z := by
   intro x hx (z : Tor (ellT C.L C.mT)) hz
   obtain ⟨x', rfl⟩ := exists_cast_eq D x
-  have hx' : x' ∈ dom := Scales.emb_mem_toTorus.1 (ef_cast D x' ▸ hx)
-  rw [ef_cast]
+  have hx' : x' ∈ dom := Scales.emb_mem_toTorus.1 (D.ef_cast_eq_emb x' ▸ hx)
+  rw [DomainSeq.ef_cast_eq_emb]
   have he : 0 < eta C.L C.k := eta_pos C.L_pos
   obtain ⟨z', hz', hzz⟩ := Scales.mem_toTorus.1 hz
   obtain ⟨y, hy, hxy⟩ := hdom x' hx'

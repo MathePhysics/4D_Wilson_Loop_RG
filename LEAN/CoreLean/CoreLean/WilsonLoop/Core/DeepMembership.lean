@@ -1,6 +1,12 @@
 module
 
+public import CoreLean.WilsonLoop.Core.EvaluationRoots
 public import CoreLean.WilsonLoop.Core.Formations
+public import CoreLean.WilsonLoop.Core.InteriorReading
+public import CoreLean.WilsonLoop.Core.MovedPairConfig
+public import CoreLean.WilsonLoop.Core.MovedPairForms
+public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
+public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
 
 @[expose] public section
 

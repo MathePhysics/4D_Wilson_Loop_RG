@@ -4,8 +4,6 @@ public import Mathlib.Analysis.InnerProductSpace.CanonicalTensor
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import Mathlib.LinearAlgebra.Matrix.Trace
 
-@[expose] public section
-
 /-!
 # The trace of a vector-valued bilinear map on a real inner product space
 
@@ -40,6 +38,8 @@ of `f` at `x` (`InnerProductSpace.laplacian_apply_eq_bilinTrace`).
 * Balaban supplement, `lem:angular-coefficient`: the trace `δ_μν B_μν` of the form
   `B_μν = ⟨b̄_μ, b_ν⟩` of a mode of the background, in `⟨f₂⟩ = -⅓ (|ξ|² δ_μν - ξ_μ ξ_ν) B_μν`.
 -/
+
+@[expose] public section
 
 open InnerProductSpace TensorProduct
 open scoped InnerProductSpace

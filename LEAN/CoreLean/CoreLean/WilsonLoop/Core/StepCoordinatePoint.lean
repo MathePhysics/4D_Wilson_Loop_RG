@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.StepFibre
 public import CoreLean.WilsonLoop.Core.StepMoveField
 public import CoreLean.WilsonLoop.Core.StepReferenceFamily
 
-@[expose] public section
-
 /-!
 # The coordinate setting of a step at `a_8`: congruences and constructors
 
@@ -60,6 +58,8 @@ settings in which the Core works.
 * Core, `thm:fluctuation-coordinates` (the case of a step), `eq:coordinates-constant`,
   `def:step-setting`, `thm:step-identity`, `prop:boundary-change`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -201,9 +201,9 @@ coordinate setting at `a_8` for the number `ε̂` (`BoundaryChangeStep.IsCoordin
 support (`def:step-setting`(iii)), and `(2 + 4L³C_ul)a_8 ≤ a_7`.  The case of a step is
 `exists_isStepReferenceFamily` at `V^{out}_n = V_n`, and `M(V_n) ∈ 𝒲` is the regularity
 (`BoundaryChangeStep.coarseField_mem_stepRegularSet_iff`). -/
-theorem exists_isCoordinateStep
-    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
-    ∃ e₀ R₀ : ℕ, ∀ K : MinimiserConstants G r L, ∃ c > (0 : ℝ), e₀ ≤ K.eM₁ → R₀ ≤ K.R₂ → ∀ {eMc : ℕ} {C : CubeSystem} (H : HistoryTests C G),
+theorem exists_isCoordinateStep (K : MinimiserConstants G r L)
+    (hr : G.IsLogRadius r) (hG : G.LieInput) :
+    ∃ c > (0 : ℝ), ∀ {eMc : ℕ} {C : CubeSystem} (H : HistoryTests C G),
       H.MinimiserSetting K hr hG eMc → H.UsesMeanTransports →
       ∀ {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
         (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ) {ε a₈ : ℝ}, H.newDataConstant ε ≤ c →
@@ -211,11 +211,9 @@ theorem exists_isCoordinateStep
           (Data.afterStep H.cubeTest.hr n hk S.V S.Vn) (H.newDataConstant ε) →
         (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤ unitFixedRadius H.cubeTest.r C.L →
         S.IsCoordinateStep ε a₈ := by
-  obtain ⟨e₀, R₀, h⟩ := exists_isStepReferenceFamily hr hG L
-  refine ⟨e₀, R₀, fun K ↦ ?_⟩
-  obtain ⟨c, hc, hfam⟩ := h K
-  exact ⟨c, hc, fun he hR _ _ H hS hm n ℓ hk σ S ε a₈ hε hreg ha₈ ↦
-    ⟨hfam he hR H hS hm ℓ S.hLR σ.region (S.W.congr (ℓ.toDomainSeq_step σ)) S.V S.Vn hε,
+  obtain ⟨c, hc, hfam⟩ := exists_isStepReferenceFamily K hr hG
+  exact ⟨c, hc, fun H hS hm n ℓ hk σ S ε a₈ hε hreg ha₈ ↦
+    ⟨hfam H hS hm ℓ S.hLR σ.region (S.W.congr (ℓ.toDomainSeq_step σ)) S.V S.Vn hε,
       S.coarseField_mem_stepRegularSet_iff.2 hreg, ha₈⟩⟩
 
 /-! ### The setting of the step identity -/
@@ -278,7 +276,7 @@ under the hypotheses of `lem:old-tests`(ii)** (Core, `thm:step-identity`, `lem:o
 `thm:fluctuation-coordinates`): for `V_n` which carries the fixed fields of the setting, passes
 the plaquette tests of `Ω^∼_{n+1}` (`plaquetteTestProduct ≠ 0`) and has regular data of the label
 on the support of the region (`oldTestsRegular`), the data after the step are regular with the
-constant `ε'` (the first assertion of `lem:old-tests`(ii), `OldTestsConstants.Holds.isRegularData`,
+constant `ε'` (the first assertion of `lem:old-tests`(ii), `OldTestsConstants.NewDataRegular`,
 which holds in the setting), and `isCoordinateStep_toBoundaryChangeStep` applies. -/
 theorem isCoordinateStep_toBoundaryChangeStep_of_oldTestsRegular (σ : ℓ.StepChoice hk)
     {Vn : GField G (C.cellNum n)} (hVn : Vn ∈ GField.extensions ℓ.haarBonds T.F)

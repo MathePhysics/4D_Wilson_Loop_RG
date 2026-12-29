@@ -1,8 +1,12 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CoarseAverage
-public import CoreLean.WilsonLoop.Core.TransportedData
 public import CoreLean.LP5a
+public import CoreLean.WilsonLoop.Core.CoarseAverage
+public import CoreLean.WilsonLoop.Core.ComplexAverage
+public import CoreLean.WilsonLoop.Core.DataRows
+public import CoreLean.WilsonLoop.Core.GridParentCentre
+public import CoreLean.WilsonLoop.Core.StraightRows
+public import CoreLean.WilsonLoop.Core.TransportedData
 
 /-!
 # The data of the configurations of the walks at a complex configuration
@@ -146,7 +150,8 @@ theorem exists_cData_moved [NeZero N] (hG : G.LieInput) (hcx : G.carrier ≤ G.c
       exact norm_sub_eq_zero_iff.2 rfl
     · simp only [ite_eq_right hcub]
       have hc : ∀ w : Site (S.cellNum i), (S.cells j hj).cubeOf ((S.cells i hik).centre w) = (S.cellsOn hij hj).cubeOf w := fun w =>
-        (CubeGrid.cubeOf_centre_eq_parent (S.cells_side_dvd_cells hik hj hij) w).trans (S.cubeOf_cellsOn hij hj w).symm
+        (CubeGrid.cubeOf_centre_eq_parent (S.cells_side_dvd_cells hik hj hij) w).trans
+            (S.cubeOf_cellsOn_eq_parent hij hj w).symm
       have hst := ((S.cellsOn hij hj).cubeOf_add_unit y μ).resolve_left fun h => hcub h.symm
       have hsub : S.bondCells hj (μ, (S.cellsOn hij hj).cubeOf y) ⊆ S.bondCells hn b := by
         refine S.bondCells_subset hj hWj ?_ ?_

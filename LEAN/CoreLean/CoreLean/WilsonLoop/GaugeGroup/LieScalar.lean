@@ -2,8 +2,6 @@ module
 
 public import CoreLean.Algebra
 
-@[expose] public section
-
 /-!
 # `𝔤` is stable under the natural numbers and their inverses as complex scalars
 
@@ -18,6 +16,8 @@ take them in that form, so that no cast `(n : ℂ) = ((n : ℝ) : ℂ)` has to b
 * `CoreLean.GaugeGroup.natCast_smul_mem_lie`: `(n : ℂ) • A ∈ 𝔤` for `A ∈ 𝔤`.
 * `CoreLean.GaugeGroup.inv_natCast_smul_mem_lie`: `(n : ℂ)⁻¹ • A ∈ 𝔤` for `A ∈ 𝔤`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.GaugeGroup
 

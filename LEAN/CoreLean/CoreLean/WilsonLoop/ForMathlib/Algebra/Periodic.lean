@@ -3,8 +3,6 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Ring.Periodic
 
-@[expose] public section
-
 /-!
 # Sums of a periodic function over several periods
 
@@ -15,6 +13,8 @@ coefficients of [WL] `eq:line-coefficient` and `eq:r-coefficients`.
 
 A Mathlib candidate, for `Mathlib/Algebra/Ring/Periodic.lean`.
 -/
+
+@[expose] public section
 
 open Finset
 

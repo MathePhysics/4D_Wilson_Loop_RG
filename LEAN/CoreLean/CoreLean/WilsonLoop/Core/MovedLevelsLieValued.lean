@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Lattice.Form1CutOff
 public import CoreLean.P3B27b
 public import CoreLean.RetainedUnitCircSum
 public import CoreLean.WilsonLoop.Core.MovedLevelsOnBlocks

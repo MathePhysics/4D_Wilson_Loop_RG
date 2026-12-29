@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 public import CoreLean.WilsonLoop.Core.TorusStencil
 
-@[expose] public section
-
 /-!
 # The cells of the levels as fundamental domains of the top lattice
 
@@ -32,6 +30,8 @@ Core `def:grids`), on the indices of the cubes, from the arcs of `ℤ / s m ℤ`
 * `Scales.cellChart S hji hi`: the chart of `T^{(i)}` acting on `T^{(j)}`, `j ≤ i`.
 * `ZeroCouplingSetting.towerSiteAction`, `ZeroCouplingSetting.towerBondAction`: the actions of
   `T^{(n+1)}` on the sites and the bonds of the level `j`, instances in the scope `TowerAction`.
+* `ZeroCouplingSetting.towerFieldRep`: the translations of `T^{(n+1)}` on the fields of the bonds
+  of the level `j`.
 * `ZeroCouplingSetting.towerChart P n m j hj`, `ZeroCouplingSetting.towerBondChart`: the charts of
   `T^{(n+1)}` acting on the sites and the bonds of the level `j` of the chain, through `ψ_j`.
 
@@ -50,6 +50,8 @@ Core `def:grids`), on the indices of the cubes, from the arcs of `ℤ / s m ℤ`
 
 * Core `def:grids`, `def:lattices`; Supplement `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open AddAction
 
@@ -242,6 +244,16 @@ abbrev towerBondAction (n m j : ℕ) :
     AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Fin 4 × Site (P.levelSize n m j)) :=
   bondAddAction (P.towerTranslationHom n m j)
 
+/-- **The translations of the top lattice `T^{(n+1)}` on the fields of the bonds of the level
+`j`** (Supplement `S-sec:symbols`, "Symbols"): `(τ_a z)(μ, x) = z(μ, ψ_j a + x)`, the translations
+`Representation.translation` of the action `towerBondAction`. -/
+noncomputable abbrev towerFieldRep (n m j : ℕ) : Representation ℝ
+    (Multiplicative (Site ((P.chainScales n m).cellNum (n + 1))))
+    (Fin 4 × Site (P.levelSize n m j) → GaugeGroup.LieSpace G.lieInput_of_compactSpace) :=
+  letI := P.towerBondAction n m j
+  Representation.translation ℝ (GaugeGroup.LieSpace G.lieInput_of_compactSpace) _
+    (Fin 4 × Site (P.levelSize n m j))
+
 /-- **The cells of the top lattice as fundamental domains of the level `j`** (Supplement
 `S-sec:symbols`, "Symbols"): on the torus `𝕋_m` of the chain for the step `n + 1`, the
 translations `ψ_j` of `T^{(n+1)}` on the lattice `T^{(j)}`, `j ≤ n + 1`, of upstream's tower
@@ -284,6 +296,12 @@ theorem pow_mul_cellNum_eq_levelSize (n m j : ℕ) (hj : j ≤ n + 1) :
   simpa only [chainScales_L] using
     (P.chainScales n m).L_pow_sub_mul_cellNum hj
       ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _))
+
+/-- The lattice of a level has at least as many sites per side as the top lattice. -/
+theorem cellNum_le_levelSize {n m j : ℕ} (hj : j ≤ n + 1) :
+    (P.chainScales n m).cellNum (n + 1) ≤ P.levelSize n m j := by
+  rw [← P.pow_mul_cellNum_eq_levelSize n m j hj]
+  exact Nat.le_mul_of_pos_left _ (pow_pos P.odd_L.pos _)
 
 /-- **The chart of the level `j` is affine in integer coordinates**: `(a, t) ↦ L^{n+1-j} ã + o(t)`,
 with the representatives `ã` of the coordinates of `a` and the offsets

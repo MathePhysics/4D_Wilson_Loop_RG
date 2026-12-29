@@ -52,7 +52,7 @@ structure CreatedInput.IsReady (I : X.CreatedInput O) : Prop where
   βd_eq : 𝒢.Q.βd = F.β
   β_nonneg : 0 ≤ F.β
   β_le : F.β ≤ 1
-  Lω : (𝒢.S.L : ℝ) ^ 3 * layerOmega 𝒢.S 𝔫.mw F ≤ 1
+  Lω : (𝒢.S.L : ℝ) ^ 3 * layerOmega 𝒢.S F ≤ 1
   α_nonneg : 0 ≤ I.α
   α_le : 6 * (𝒢.S.L : ℝ) ^ 3 * I.α ≤ 1
   good : I.m.GoodPair

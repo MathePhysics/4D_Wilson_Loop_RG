@@ -32,11 +32,6 @@ real representation `ρ` is carried to the conjugation by its complexification `
   `RealForm.IsComplexification.extend_linHom_apply`: `(σ(g) S ρ(g)⁻¹)~ = σ̃(g) S̃ ρ̃(g)⁻¹` for maps
   between two complexified representations, and its case of operators.
 
-## Implementation notes
-
-Goes with `RealForm` (`LinearAlgebra/Complex/RealForm.lean`), and with it a Mathlib candidate,
-next to the complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
-
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").

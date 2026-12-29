@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.ActivityTerm
 
-@[expose] public section
-
 /-!
 # Relabelling the marks of the activities — `lem:fluctuation-identity`, `lem:odd-factors`
 
@@ -42,6 +40,8 @@ passes to every relabelling of the marks.
 * Core, `lem:fluctuation-identity` (the data `𝔊(C)`), the proof of `lem:odd-factors`,
   `def:fluctuation-activities`(ii)–(iv), `def:fluctuation-data`(iii), `lem:activity-term`.
 -/
+
+@[expose] public section
 
 open Finset Function
 

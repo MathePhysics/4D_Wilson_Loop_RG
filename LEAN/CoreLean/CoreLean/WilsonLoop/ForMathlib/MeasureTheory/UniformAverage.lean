@@ -2,8 +2,6 @@ module
 
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 
-@[expose] public section
-
 /-!
 # Uniform averages of finitely many measures
 
@@ -23,6 +21,8 @@ Mathlib candidates, for `Mathlib/MeasureTheory/Measure/Typeclasses/Probability.l
 project they give the measures `ν^r_X` and `ν_X` of the Core (`def:box-weight`(ii), (iii)), the
 normalised weight of the box and its average over the `384` isometries `r`.
 -/
+
+@[expose] public section
 
 open Set Finset
 

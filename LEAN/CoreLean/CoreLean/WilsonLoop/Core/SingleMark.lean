@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ActivityMarks
 public import CoreLean.WilsonLoop.Core.ActivityParity
 
-@[expose] public section
-
 /-!
 # A single marked factor — the proof of `lem:odd-factors`
 
@@ -50,6 +48,8 @@ sets `Y₀(𝐃)`, `Z₀`, and `Z` nor the terms."  This file formalises the two
 
 * Core, the proof of `lem:odd-factors`, `def:fluctuation-activities`, `def:fluctuation-data`(iii).
 -/
+
+@[expose] public section
 
 open MeasureTheory ContinuousLinearMap Finset
 

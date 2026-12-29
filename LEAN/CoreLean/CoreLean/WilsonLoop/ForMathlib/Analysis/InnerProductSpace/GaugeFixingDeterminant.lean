@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
 
-@[expose] public section
-
 /-!
 # The Faddeev–Popov determinant of a gauge fixing
 
@@ -45,6 +43,8 @@ Sylvester's identity (`LinearMap.det_one_add_comp_comm`).
 
 * Supplement `S-prop:current-terms`, step (b) of its proof (`BALABAN_SUPPLEMENT.tex`).
 -/
+
+@[expose] public section
 
 open Function Module Submodule
 open scoped InnerProductSpace ComplexConjugate

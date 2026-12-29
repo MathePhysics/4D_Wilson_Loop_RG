@@ -1,12 +1,13 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
+public import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
 public import CoreLean.WilsonLoop.Core.LevelLift
 public import CoreLean.WilsonLoop.Core.OneLoopTotal
+public import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
+public import CoreLean.WilsonLoop.Core.WindowIdentity
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Curl
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.Annihilates
-
-@[expose] public section
 
 /-!
 # The bare polarisation
@@ -38,16 +39,17 @@ sides of which `ξ` is a momentum (`torusSides`, `S-lem:infinite-volume`).
   tori of large side the coset sums are the means over the momenta of one integrand with
   singularities of degree at most `3` (`S-sec:symbols`, "Symbols"; `S-prop:bare-polarisation`,
   Step 2), from the closed form of the bare functional near `0` and
-  `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand` (from two **sorried**
-  leaves in `Core/BareFeynmanGaugeIntegrand.lean`).
+  `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand` (from **sorried**
+  leaves in `Core/BareFeynmanGaugeIntegrand.lean` and `Core/BareFeynmanGaugeVertices.lean`).
 * `tendsto_bareCosetSymbol`: the coset sums converge (`S-lem:infinite-volume` for `F_0`), from the
   last statement (`IsInfiniteVolumeIntegrand.tendsto_atMomentum_limUnder`).
 * `annihilates_bareSymbol`: Step 4 of `S-prop:bare-polarisation`, `Ψ_0 v = 0` and `v^* Ψ_0 = 0`,
   the limit of the same on each torus (`annihilates_bareCosetSymbol`).
 * `half_smul_conjTranspose_curlMatrix_mul_bareCurlSymbol_mul_curlMatrix`: `Ψ_0 = ½ d̂^* Ψ̃_0 d̂`
   at every momentum `ξ ≠ 0` of a torus in `[-π, π]⁴`, from Step 4.
-* `isBarePolarisationSymbol_bareCurlSymbol`: `S-prop:bare-polarisation`, `S-eq:bare-polarisation`;
-  **sorried**.
+* `isBarePolarisationSymbol_bareCurlSymbol` (`S-prop:bare-polarisation`,
+  `S-eq:bare-polarisation`) is proved in `Core/BarePolarisationBubbles.lean`, from the bubbles of
+  the Feynman gauge.
 * `inv_cellNum_pow_mul_symbolForm_levelField_zero`: the bare form of the fields `a_0 H_k B` is the
   alias sum `bareFromTopForm` (`S-prop:bare-from-top`, "The lift"), for every symbol `Ψ̃`.
 * `inv_cellNum_pow_mul_symbolForm_bareSymbol_levelField_zero`: the same for `Ψ_0` and `Ψ̃_0`.
@@ -79,6 +81,8 @@ sides of which `ξ` is a momentum (`torusSides`, `S-lem:infinite-volume`).
   `S-prop:bare-from-top`, `S-sec:symbols`, `S-lem:infinite-volume`,
   `S-def:level-functionals`.
 -/
+
+@[expose] public section
 
 open Filter Finset Matrix CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 open scoped Topology Matrix.Norms.L2Operator
@@ -205,16 +209,6 @@ theorem half_smul_conjTranspose_curlMatrix_mul_bareCurlSymbol_momentum_mul_curlM
     (torusSides_momentum_neBot θ)
     (abs_momentum_le θ) fun h ↦ hθ (momentum_eq_zero_iff.1 h)
 
-/-- **The bare polarisation** (Supplement `S-prop:bare-polarisation`, `S-eq:bare-polarisation`):
-`Ψ̃_0(ξ) = c ln(1/|ξ|²) · 1 + R_0(ξ)` with `R_0` bounded on `[-π, π]^4 \ 0`, `c` the one-loop
-coefficient of `G`. -/
-theorem isBarePolarisationSymbol_bareCurlSymbol [ConnectedSpace G.carrier]
-    (hsimple : G.IsSimple) :
-    IsBarePolarisationSymbol G.oneLoopCoefficient (bareCurlSymbol G) := by
-  have _ := @tendsto_bareCosetSymbol
-  have _ := @half_smul_conjTranspose_curlMatrix_mul_bareCurlSymbol_mul_curlMatrix
-  sorry
-
 /-! ### The bare form of the fields of the bare level -/
 
 /-- The row `(μ, ν)` of the curl matrix of `∂¹(p) = d1sym p` is the curvature vector
@@ -271,9 +265,8 @@ theorem inv_cellNum_pow_mul_symbolForm_levelField_zero (S : Scales) {k : ℕ}
       mul_zero]
   have hsub : (MomentumSymbols.box r).image α ⊆ univ.filter (· ≠ 0) := fun θ hθ ↦ by
     obtain ⟨m, -, rfl⟩ := mem_image.1 hθ
-    refine mem_filter.2 ⟨mem_univ _, fun h ↦ hq (funext fun ν ↦ ?_)⟩
-    rw [← castHom_aliasLabel (S.cellNum_dvd_cellNum (Nat.zero_le k) hk) q m ν]
-    simp [α, h]
+    exact mem_filter.2 ⟨mem_univ _,
+      aliasLabel_ne_zero (S.cellNum_dvd_cellNum (Nat.zero_le k) hk) hq m⟩
   have hform (θ : Site (S.cellNum 0)) :
       star (W θ) ⬝ᵥ (((2⁻¹ : ℂ) • ((curlMatrix (d1sym (momentum θ)))ᴴ * Ψ (momentum θ) *
         curlMatrix (d1sym (momentum θ)))) *ᵥ W θ) =

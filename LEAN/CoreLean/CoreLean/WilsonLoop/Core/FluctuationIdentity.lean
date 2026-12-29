@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ActivityAnalytic
 public import CoreLean.WilsonLoop.Core.BackgroundConditioning
 
-@[expose] public section
-
 /-!
 # The polymer representation of the fluctuation integral — `lem:fluctuation-identity`(i),(ii)
 
@@ -59,6 +57,8 @@ of `Z'₀ ∪ ⋃σ` contains one of `Z'₀` (`lem:fluctuation-identity`(ii)).
 * Core, `lem:fluctuation-identity`, `lem:activity-term`, `lem:parameter-expansion`,
   `lem:gaussian-conditioning`, `def:fluctuation-activities`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory ContinuousLinearMap Finset Function
 

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LevelOperators
 public import CoreLean.WilsonLoop.GaugeGroup.LieL2Ad
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
 
-@[expose] public section
-
 /-!
 # The operators of the levels are gauge covariant
 
@@ -29,13 +27,15 @@ These hold at every configuration `U` with values in `GL(N, ℂ)`, not only at t
 * `covariantDerivative_gauge`, `levelHessian_gauge`, `gaugeInvariantHessian_gauge`: **the gauge
   covariance of `D_U`, `𝐇` and `h`**.
 * `isKerIntertwining_adL2_bond`, `isKerIntertwining_adL2_site`: `Ad_u` commutes with the
-  translations `T_p` when `Ad_u` is invariant under them.
+  translations `T_p = φ(ker ψ₀)` when `Ad_u` is invariant under them.
 
 ## References
 
 * Supplement `S-prop:bare-polarisation` (Step 4), `S-eq:gauge-invariant-hessian`.
 * Core `lem:covariance`(ii), `def:hessian`.
 -/
+
+@[expose] public section
 
 open LinearMap
 open CoreLean.SequenceOperators
@@ -86,29 +86,30 @@ theorem gaugeInvariantHessian_gauge [NeZero N] (U : Config N n) (u : Site n → 
 variable {hG}
 
 /-- **`Ad_u` commutes with the translations `T_p` of the bonds** when `Ad_u` is invariant under
-them: when `u` is, or more generally when the translations change `u` by central elements. -/
-theorem isKerIntertwining_adL2_bond {ψ₀ : AddChar (Site n) ℂ} {u : Site n → G.carrier}
-    (hu : ∀ t ∈ ψ₀.ker, ∀ x, adHom hG (u (x + t)) = adHom hG (u x)) :
-    (bondTranslationRep (AddMonoidHom.id (Site n)) hG).IsKerIntertwining
-      (bondTranslationRep (AddMonoidHom.id (Site n)) hG) ψ₀
+them: when `u` is, or more generally when the translations change `u` by central elements.  The
+translations are those of a group `H` acting through `φ : H → Site n`, `T_p = φ(ker ψ₀)`. -/
+theorem isKerIntertwining_adL2_bond {H : Type*} [AddCommGroup H] {φ : H →+ Site n}
+    {ψ₀ : AddChar H ℂ} {u : Site n → G.carrier}
+    (hu : ∀ t ∈ ψ₀.ker, ∀ x, adHom hG (u (x + φ t)) = adHom hG (u x)) :
+    (bondTranslationRep φ hG).IsKerIntertwining (bondTranslationRep φ hG) ψ₀
       ((adL2 hG fun b : Fin 4 × Site n ↦ u b.2).toLinearEquiv :
         LieSpace.L2 hG (Fin 4 × Site n) →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site n)) :=
-  letI := bondAddAction (AddMonoidHom.id (Site n))
+  letI := bondAddAction φ
   isIntertwiningMap_adL2 _ fun k b ↦ by
-    change adHom hG (u ((Multiplicative.toAdd k : ψ₀.ker) + b.2)) = adHom hG (u b.2)
+    change adHom hG (u (φ (Multiplicative.toAdd k : ψ₀.ker) + b.2)) = adHom hG (u b.2)
     rw [add_comm]
     exact hu _ (Multiplicative.toAdd k).2 _
 
 /-- **`Ad_u` commutes with the translations `T_p` of the sites** when `Ad_u` is invariant under
-them. -/
-theorem isKerIntertwining_adL2_site {ψ₀ : AddChar (Site n) ℂ} {u : Site n → G.carrier}
-    (hu : ∀ t ∈ ψ₀.ker, ∀ x, adHom hG (u (x + t)) = adHom hG (u x)) :
-    (siteTranslationRep (AddMonoidHom.id (Site n)) hG).IsKerIntertwining
-      (siteTranslationRep (AddMonoidHom.id (Site n)) hG) ψ₀
+them, the translations acting through `φ : H → Site n`. -/
+theorem isKerIntertwining_adL2_site {H : Type*} [AddCommGroup H] {φ : H →+ Site n}
+    {ψ₀ : AddChar H ℂ} {u : Site n → G.carrier}
+    (hu : ∀ t ∈ ψ₀.ker, ∀ x, adHom hG (u (x + φ t)) = adHom hG (u x)) :
+    (siteTranslationRep φ hG).IsKerIntertwining (siteTranslationRep φ hG) ψ₀
       ((adL2 hG u).toLinearEquiv : LieSpace.L2 hG (Site n) →ₗ[ℝ] LieSpace.L2 hG (Site n)) :=
-  letI := siteAddAction (AddMonoidHom.id (Site n))
+  letI := siteAddAction φ
   isIntertwiningMap_adL2 _ fun k x ↦ by
-    change adHom hG (u ((Multiplicative.toAdd k : ψ₀.ker) + x)) = adHom hG (u x)
+    change adHom hG (u (φ (Multiplicative.toAdd k : ψ₀.ker) + x)) = adHom hG (u x)
     rw [add_comm]
     exact hu _ (Multiplicative.toAdd k).2 _
 

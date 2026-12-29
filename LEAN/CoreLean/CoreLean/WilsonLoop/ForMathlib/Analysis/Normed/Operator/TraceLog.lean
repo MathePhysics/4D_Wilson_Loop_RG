@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExpon
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
 
-@[expose] public section
-
 /-!
 # The trace of the logarithm of `1 + T`, by its series
 
@@ -80,6 +78,8 @@ A Mathlib candidate, next to `Matrix.det_exp`.
   series, `exp tr log (I + T) = det (I + T)`, `|tr log (I + T)| ≤ d ‖T‖/(1 - ‖T‖)`, the
   independence of the gauge, the holomorphy, and the real case.
 -/
+
+@[expose] public section
 
 open Module NormedSpace Filter Topology
 

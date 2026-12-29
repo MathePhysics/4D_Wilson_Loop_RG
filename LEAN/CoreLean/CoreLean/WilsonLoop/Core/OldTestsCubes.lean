@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.OldTestsSmallData
 public import CoreLean.WilsonLoop.Core.FreeData
 public import CoreLean.WilsonLoop.Core.OldTestsPlaquettes
 public import CoreLean.WilsonLoop.Core.StraightPlaquettes

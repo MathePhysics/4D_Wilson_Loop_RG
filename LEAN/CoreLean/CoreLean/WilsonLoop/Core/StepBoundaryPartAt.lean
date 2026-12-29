@@ -198,7 +198,10 @@ theorem HistoryTests.BoundaryChangeStep.exists_isExponentPart_oldBoundary (h𝔱
     have hL11' : 11 ≤ (hst.toStepGeometry hL Q hQ OD hNt).S.L := hL11
     have hnum := StepObjs.fieldNums_background O hsz hC₁₉ hβ (by omega) (h.rows_le B hB)
     have hb := rangedField_pairBounds_far (S := (hst.toStepGeometry hL Q hQ OD hNt).S) (W := (hden.bdTerm hj h15 h11 hΩ i).inner) (V := (hst.toStepGeometry hL Q hQ OD hNt).D.U) (A' := 0) (α := 0) (i := n) (p := fun _ => 1) (d₀ := 4 * Label.reach C n) hdat hnum hL11 hβ1
-      (cube_layerOmega_le hsz.exp4) (fun μ x => G.unitary _ (hUG μ x)) le_rfl (fun x _ => (mem_Omega_sc_walk S.seqDom n mw hmw' hC x).2) le_rfl (by rw [mul_zero]; exact zero_le_one)
+      (cube_layerOmega_le (by
+        have h := hsz.exp4; rw [← layerOmega_eq_walkSeq _ n mw hmw' hC F] at h; exact h))
+            (fun μ x => G.unitary _ (hUG μ x)) le_rfl (fun x _ => (mem_Omega_sc_walk S.seqDom n mw
+            hmw' hC x).2) le_rfl (by rw [mul_zero]; exact zero_le_one)
       (by rw [O.bg.conf]; exact pairOver_zero _ _) (fun _ => by rw [norm_one]; exact Real.one_lt_exp_iff.2 hκp0) geo.d₀_pos geo.ball (geo.inner_dist i hi)
     rw [h.one B hB Finset.univ] at hb
     have hδ := hnum.δ_pos

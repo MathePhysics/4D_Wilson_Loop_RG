@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
 
-@[expose] public section
-
 /-!
 # Closed real subspaces preserved by the average on the unit lattice
 
@@ -35,6 +33,8 @@ complex subspace seen as a real one) prove the statement on `F` and derive the o
 
 * Core, `lem:unit-average-bond`(iv) and its proof, `def:unit-average`.
 -/
+
+@[expose] public section
 
 open Filter Topology
 

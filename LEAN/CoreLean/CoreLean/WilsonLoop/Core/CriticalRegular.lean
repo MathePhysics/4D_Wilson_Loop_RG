@@ -3,8 +3,6 @@ module
 public import CoreLean.CriticalRegularArith
 public import CoreLean.WilsonLoop.Core.SupportedTheorems
 
-@[expose] public section
-
 /-!
 # The bound of a critical configuration — `lem:critical-regular` of the Core
 
@@ -54,6 +52,8 @@ bound `U ∈ 𝔘(B_lc ε₁)` at the last step, and, in the proof of (ii), plac
 * Core, `lem:critical-regular` and its proof, `thm:support` (the paragraph on
   `lem:critical-regular`), `def:minimal`, `def:regular-data`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

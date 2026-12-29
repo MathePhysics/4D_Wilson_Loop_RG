@@ -136,7 +136,9 @@ theorem _root_.CoreLean.WilsonLoop.IsRegionStep.plaqDev_bare_le (ht : Φ.IsStepT
   have hhist := hasHistory_stepTermData (hT := h.split.reference) ht.isTerm h.stateLocal h.split.isBoundaryChange h.split.numbers (h.split.outer Ω) h.R_sub h.split.threshold (h.hasOldField hQ y)
   have e1 : (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).stepSets 1 = t.formation.stepSets 1 := Function.update_of_ne (by omega) ..
   have e2 : (t.label.step (.ofCascade Ω R Λ) T.hLR).Ω 1 = t.label.Ω 1 := t.label.step_Ω_of_ne _ _ (by omega)
-  have k := Label.Formation.HasHistory.plaqDev_zero_le (𝒲.setting.holds 𝒲.isOldTests) (𝒲.oldTests₀ ((Nat.zero_le n).trans_lt hk)) Φ.c.M₁_le Φ.c.minimiser.a₀v_pos.le Φ.c.minimiser.a₀v_le_regAvgSmallConst _ hhist hp
+  have k := Label.Formation.HasHistory.plaqDev_zero_le (𝒲.setting.holds 𝒲.isOldTests
+      𝒲.mean.usesAxialOrMeanTransports) (𝒲.oldTests₀ ((Nat.zero_le n).trans_lt hk)) Φ.c.M₁_le
+      Φ.c.minimiser.a₀v_pos.le Φ.c.minimiser.a₀v_le_regAvgSmallConst _ hhist hp
     (e1.symm ▸ h1) (e2.symm ▸ h2)
   rw [stepTermData_of_lt y.1 (Nat.pos_of_ne_zero hn)] at k
   exact k
@@ -272,7 +274,8 @@ theorem exists_exponentPart (hba : ba.IsGood) (hcb : ∀ j < n, |(D.coupling j ^
   refine ⟨ε₁ + _ + ε₃, IsExponentPart.sum_congr_pot ⟨fun B hB => ((((k₁.add k₂).add k₃).sum B hB).trans ?_), ((k₁.add k₂).add k₃).bound, ((k₁.add k₂).add k₃).cont, ((k₁.add k₂).add k₃).congr⟩ hV⟩
   obtain ⟨hc₁, hc₂⟩ := couplings_cast (o.geo_eq y) (o.𝒞.withBg (o.Dy y) (o.small y))
   have hT₁ : ∀ j, @Eq (TermFamily (N := N) (S₀).seqDom) ((o.coup y).T j).E (o.𝒞.T j).E := fun j => congrFun (eq_of_heq (α := ℕ → TermFamily (N := N) (S₀).seqDom) hc₁) j
-  have hT₀ : ∀ j, 1 ≤ j → j ≤ n → @Eq (TermFamily (N := N) (S₀).seqDom) (o.𝒞.T j).E (regularTermFamily (ℓn).toDomainSeq (fun j hj => (D.E j hj).add (D.Ec j hj)) j) := o.𝒞_T
+  have hT₀ : ∀ j, 1 ≤ j → j ≤ n → @Eq (TermFamily (N := N) (S₀).seqDom) (o.𝒞.T j).E
+      (regularTermFamily (ℓn).toDomainSeq (fun j hj => (D.E j hj + D.Ec j hj)) j) := o.𝒞_T
   have hb₁ := HistoryTests.BoundaryChangeStep.innerExponent_eq_sum_of (fieldStep h.split.reference y.1) Φ.c D ht.nested ht.isTerm.cutoff (Nt := o.OD.Nt)
     ((fieldStep h.split.reference y.1).W.supportCollar ((o.hst y).two_le_R₂.trans (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)))) (t.stepTermBase Φ.c f T Ω R Λ y.1) (A := (fieldStep h.split.reference y.1).ofForm B)
     (fun μ x => (fieldStep h.split.reference y.1).oldBackground_eq_background_of_notMem (fun hn => h.sites_eq hn) ((fieldStep h.split.reference y.1).background_facts h𝔱 (o.hst y)).2.1.1.2 (hid B hB).2.2.1.1.2) (OD := o.OD) o.OD_eq

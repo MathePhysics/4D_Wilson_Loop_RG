@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Normed.Module.Multilinear.Curry
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Comp
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.DomDomCongr
 
-@[expose] public section
-
 /-!
 # Norms of compositions, relabellings and curried values of continuous multilinear maps
 
@@ -28,6 +26,8 @@ in `Mathlib/Analysis/Normed/Module/Multilinear/Basic.lean`, the others in
 * `ContinuousMultilinearMap.norm_domDomCongr'`: `‖f.domDomCongr' e‖ = ‖f‖`.
 * `ContinuousMultilinearMap.norm_curryLeft_apply_le`: `‖f.curryLeft x‖ ≤ ‖f‖ ‖x‖`.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.CascadeFactor
 public import CoreLean.WilsonLoop.Proof.InverseSquare
 
-@[expose] public section
-
 /-!
 # The tube of a target
 
@@ -39,6 +37,7 @@ does not contain the integer `K`, which enters with the histories.
 * `CoreLean.WilsonLoop.Tube.one_le_ratio`, `CoreLean.WilsonLoop.Tube.ratio_le`:
   `1 ≤ ρ ≤ 3/2` ([WL] `eq:tube-ratio-bound`).
 * `CoreLean.WilsonLoop.Tube.upper_le_ratio_mul_lower`: `u ≤ ρ ℓ` ([WL] `eq:tube-mediant`).
+* `CoreLean.WilsonLoop.Tube.ref_le_gbar`: the reference couplings are at most `ḡ`.
 * `CoreLean.WilsonLoop.Tube.ref_le_coupling`, `CoreLean.WilsonLoop.Tube.coupling_le_ref`,
   `CoreLean.WilsonLoop.Tube.coupling_le_gamma`: `ĝ_j ≤ g_j ≤ ρ^{1/2} ĝ_j` and `g_j ≤ γ`
   ([WL] `eq:tube-coupling-ratio`).
@@ -63,6 +62,8 @@ The couplings of a history are `g_j = x_j^{-1/2}`, written `(√x_j)⁻¹`.  The
 `x_n ≤ (1 + β₀ / 3) x_m`, and `g_n ≤ (1 + β₀) (n - m)^{1/2} g_m` from
 `x_m ≤ (1 + β₀) (n - m) x_n`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -218,6 +219,16 @@ reference couplings `ĝ_k` increase with `k` ([WL], after `eq:tube-ratio-bound`)
 theorem upper_mono {n n' : ℕ} (h : n ≤ n') : T.upper n ≤ T.upper n' := by
   have h1 : (n : ℝ) ≤ n' := by exact_mod_cast h
   have h2 := mul_le_mul_of_nonneg_left h1 T.b'_pos.le
+  unfold upper
+  linarith
+
+/-- **The reference couplings are at most the coupling `ḡ` of the unit scale**:
+`ĝ = u^{-1/2} ≤ t^{-1/2} = ḡ`, since `u = t + b' n + C_W ≥ t`. -/
+theorem ref_le_gbar (n : ℕ) : T.ref n ≤ T.gbar := by
+  rw [← T.inv_sqrt_t]
+  refine inv_anti₀ (Real.sqrt_pos.2 T.t_pos) (Real.sqrt_le_sqrt ?_)
+  have := T.CW_nonneg
+  have := mul_nonneg T.b'_pos.le (Nat.cast_nonneg (α := ℝ) n)
   unfold upper
   linarith
 

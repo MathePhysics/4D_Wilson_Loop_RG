@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.InteriorReading
 public import CoreLean.ComponentWeight
 public import CoreLean.WilsonLoop.Core.DataActionBracket
 public import CoreLean.WilsonLoop.Core.FreeHessianDisc

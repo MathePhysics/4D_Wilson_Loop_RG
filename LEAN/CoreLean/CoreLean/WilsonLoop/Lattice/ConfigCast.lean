@@ -2,8 +2,6 @@ module
 
 public import CoreLean.Differences
 
-@[expose] public section
-
 /-!
 # Configurations along an equality of sizes
 
@@ -55,6 +53,8 @@ The file imports upstream's `CoreLean.Differences` (which imports `CoreLean.Latt
 `CoreLean.Lattice` alone, for the `1`-forms `Form1` and their conjugation `AdF1` by a gauge
 transformation, which `Form1.cast` and `Form1.cast_adF1` use.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

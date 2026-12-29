@@ -3,8 +3,6 @@ module
 public import CoreLean.AverageHolo
 public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 
-@[expose] public section
-
 /-!
 # Connected gauge groups — `ConnectedSpace G.carrier`, connectedness, complexification
 
@@ -62,6 +60,8 @@ realisation; compactness is the typeclass
 * [WL] `sec:lattice-theory`; the Core `sec:group`, `lem:logarithm`(ii), `def:group`(i) (for
   `G^c`).
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

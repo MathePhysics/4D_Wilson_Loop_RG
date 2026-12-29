@@ -3,8 +3,6 @@ module
 public import Mathlib.Algebra.Order.Round
 public import Mathlib.Tactic.Linarith
 
-@[expose] public section
-
 /-!
 # Nearest integers and representatives of least absolute value
 
@@ -18,6 +16,8 @@ public import Mathlib.Tactic.Linarith
 Mathlib candidates, for `Mathlib/Algebra/Order/Round.lean`, next to `round_le` and
 `abs_sub_round`.
 -/
+
+@[expose] public section
 
 variable {α : Type*} [Field α] [LinearOrder α] [IsStrictOrderedRing α]
 

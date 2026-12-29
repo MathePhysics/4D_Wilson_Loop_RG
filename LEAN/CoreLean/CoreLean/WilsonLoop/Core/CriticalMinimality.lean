@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.DeterminingSetBridge
 public import CoreLean.WilsonLoop.Core.SupportedTheorems
 
-@[expose] public section
-
 /-!
 # A critical configuration with small plaquettes is the strict minimum up to `𝒢_𝐁`
 
@@ -68,6 +66,8 @@ uniqueness of the admissible transformation (`lem:admissible-explicit`(iii)).
   `lem:plaquette-fields`, `thm:landau-gauge`, `lem:axial-representative`,
   `lem:admissible-explicit`(iii), `thm:support`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

@@ -1,8 +1,12 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepTermDensity
 public import CoreLean.WilsonLoop.Core.ComponentSites
+public import CoreLean.WilsonLoop.Core.DensityStep
+public import CoreLean.WilsonLoop.Core.StepComponents
+public import CoreLean.WilsonLoop.Core.StepTermDensity
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdLeftComm
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiFiberwise
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiRegroup
 
 @[expose] public section
 

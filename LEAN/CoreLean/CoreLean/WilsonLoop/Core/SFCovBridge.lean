@@ -3,8 +3,6 @@ module
 public import CoreLean.WalkAverageCharts
 public import CoreLean.WilsonLoop.Core.SequenceMeanTransports
 
-@[expose] public section
-
 /-!
 # The cone conditions of the transports as upstream's
 
@@ -44,6 +42,8 @@ of the first end of the bond.
 
 * Core, `def:group-mean`, `lem:group-mean`, `prop:relative-average`, `thm:propagators`(iii).
 -/
+
+@[expose] public section
 
 noncomputable section
 

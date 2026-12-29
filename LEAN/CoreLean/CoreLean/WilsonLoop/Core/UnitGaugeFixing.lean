@@ -7,8 +7,6 @@ public import CoreLean.RelativeAverageTrivial
 public import CoreLean.WilsonLoop.Core.UnitAverage
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 
-@[expose] public section
-
 /-!
 # The gauge-fixing form of the unit lattice: the transports of the blocks and `𝐆^{(2)}`
 
@@ -86,6 +84,8 @@ configuration `V` (complex, in `GL(N, ℂ)`) and any finite set `ys` of sites of
 * Core, `def:group`(ii), `def:block-paths`, `def:group-mean`, `lem:group-mean`,
   `def:unit-form`(i), `eq:unit-gauge-fixing`, the remark after `def:unit-form`.
 -/
+
+@[expose] public section
 
 open Matrix
 

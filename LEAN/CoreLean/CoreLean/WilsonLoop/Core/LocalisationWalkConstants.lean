@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepWalkWidths
 public import CoreLean.WilsonLoop.Core.StepLocalisationGrid
 public import CoreLean.WilsonLoop.Core.StepWalksUpstream
 public import CoreLean.RetainedBlockSize
@@ -151,7 +150,7 @@ theorem intermediate_size (hb : (W.data eMc).IsBlockSize κ (L ^ (m + 1))) :
 `L`, the order `n < k`, `Ω_{n+2} = ∅` and the separation `R ≥ 27`. -/
 theorem isWalkStep_of_walkBlock_le {S : SeqDom} (hL : S.L = L) (hn : n < S.k)
     (hΩ : S.Ω (n + 2) = ∅) (hR : 27 ≤ S.R) (hb : W.walkBlock ≤ L ^ S.mM) :
-    IsSeparatedWalkStep L W.w 1 W.P.size.R_sf S n := by
+    IsWalkStep L W.w 1 W.P.size.R_sf S n := by
   have hp : 0 < L := lt_of_lt_of_le (by decide) W.hL
   rw [walkBlock, max_mul_of_nonneg _ _ (Nat.zero_le _), max_le_iff] at hb
   refine ⟨hL, hn, hΩ, hR, hb.1, ?_, hb.2.trans (Nat.le_mul_of_pos_left _ (by decide))⟩

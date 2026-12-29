@@ -3,8 +3,6 @@ module
 public import CoreLean.CubicNorms
 public import CoreLean.WilsonLoop.Core.Sequence
 
-@[expose] public section
-
 /-!
 # The spacings of a sequence of domains in upstream's weighted norms
 
@@ -28,6 +26,8 @@ files, and `CoreLean.CubicNorms` brings in `CoreLean.CubicBound` and the files b
 nothing else there needs.  It is the place for further bridges to the weighted norms of
 `CoreLean.CubicNorms`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

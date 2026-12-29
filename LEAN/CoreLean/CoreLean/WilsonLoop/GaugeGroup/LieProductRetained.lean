@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 public import CoreLean.WilsonLoop.GaugeGroup.LieProduct
 
-@[expose] public section
-
 /-!
 # The function `Ψ` on `𝔤` and upstream's `RetainedUnit.psiL` — derivative and inverse
 
@@ -29,6 +27,8 @@ uses them.
 
 * Core, `lem:product`, the proof of `prop:boundary-change`(ii).
 -/
+
+@[expose] public section
 
 open Filter Topology
 

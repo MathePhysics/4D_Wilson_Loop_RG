@@ -118,8 +118,9 @@ theorem exists_comparison_form [NeZero N] (R : SeqDom) {G : GaugeGroup N} (hG : 
   have hh : 1 ≤ hS R := by
     change 1 ≤ (R.L - 1) / 2
     have := R.three_le_L; omega
-  obtain ⟨m₁, R₁, R₂, aV0, εMax, B₃, r, δ, B₆, ϱ, Ctm, hm₁, hm₂, hR₁, hR₂, haV0, hεMax, hB₃, hr, hδ, hB₆, -, hCmp⟩ :=
-    retained_minimiser_comparison_and_two_moves R hG hGc hconn mMin le_rfl
+  obtain ⟨m₁, R₁, R₂, aV0, εMax, ε', B₃, r, δ, B₆, ϱ, Ctm, hm₁, hm₂, hR₁, hR₂, haV0, -,
+      hεMax, -, hB₃, hr, hδ,
+    hB₆, -, hCmp⟩ := retained_minimiser_comparison_and_two_moves R hG hGc hconn mMin le_rfl one_pos
   obtain ⟨cV, CV, hcV, hCV, hAvg⟩ := exists_averaged_gauged_move hG hGc (hS R) hh
   obtain ⟨cW, CW, hcW, hCW, hGau⟩ := exists_gauged_move_sub_one_le hG hGc (hS R) hh
   set cA := min cV cW with hcAdef
@@ -143,12 +144,12 @@ theorem exists_comparison_form [NeZero N] (R : SeqDom) {G : GaugeGroup N} (hG : 
   intro S T hTL hL hk hT hM hRT hLarge hϱ W₁ W₀ hW hW₁ hRM₁ hGrid U hReg hCrit e W U' V₀ hNest hSub ε hε hεMax' hData B hBlie hBr
     X hXdata hXreg hXcrit hXax
   have hhT : hS T = hS R := by unfold hS; rw [hTL]
-  obtain ⟨Ω, Z, U₀, hΩ, D, F₀, -, -, hC, -, hOrb⟩ := hCmp S T hTL hL hk hT hM hRT hLarge hϱ W₁ W₀ hW hW₁ hRM₁ hGrid U
+  obtain ⟨Ω, Z, U₀, hΩ, D, F₀, -, -, hC, -, -, hOrb⟩ := hCmp S T hTL hL hk hT hM hRT hLarge hϱ W₁ W₀
+      hW hW₁ hRM₁ hGrid U
     (retained_supported_regularField_mono hG S W₁ U (min_le_left _ _) hReg) hCrit hNest hSub ε hε (hεMax'.trans (min_le_left _ _)) hData
   replace hOrb := hOrb B (hBr.trans (min_le_left _ _)) hBlie
-  obtain ⟨hAlie, hwG⟩ := hOrb.2
-  replace hOrb := hOrb.1
-  obtain ⟨α, hOrb⟩ := hOrb
+  obtain ⟨hAlie, hwG⟩ := hOrb.2.2
+  replace hOrb := hOrb.2.1
   obtain ⟨-, hU'reg, hU₀, hMove⟩ := hC
   subst hU₀
   obtain ⟨-, -, hDecay, hReal⟩ := hMove B (fun c => G.lie_subset_lieC (hBlie c)) (hBr.trans (min_le_left _ _))

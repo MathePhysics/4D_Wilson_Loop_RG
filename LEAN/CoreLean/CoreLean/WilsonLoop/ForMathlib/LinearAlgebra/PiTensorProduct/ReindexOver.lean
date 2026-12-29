@@ -2,8 +2,6 @@ module
 
 public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
 
-@[expose] public section
-
 /-!
 # Reindexing a tensor product of a family pulled back from a base
 
@@ -47,6 +45,8 @@ proved by substituting `f`.
   `sec:dressed-loops`(b): a tensor `Y_W ∈ ⨂_{I ∈ 𝓘(W)} End V_{π_{i(I)}}`, the factor at an interval
   depending on the loop which carries it, read on the places of the word.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct
 

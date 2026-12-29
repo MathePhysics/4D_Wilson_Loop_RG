@@ -4,8 +4,6 @@ public import Mathlib.RepresentationTheory.Character
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible
 public import CoreLean.WilsonLoop.GaugeGroup.UnitaryRep
 
-@[expose] public section
-
 /-!
 # An irreducible unitary representation as a Mathlib representation
 
@@ -68,6 +66,8 @@ their normalised characters are the characters of Mathlib divided by the dimensi
 * [WL] `def:loop-ensemble`(iii) (the irreducible unitary representations and their normalised
   characters).
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

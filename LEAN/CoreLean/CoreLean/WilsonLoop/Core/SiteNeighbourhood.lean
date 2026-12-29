@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.SiteSets
 public import CoreLean.WilsonLoop.Core.WallGraph
 
-@[expose] public section
-
 /-!
 # Neighbourhoods of sets of sites, and the cubes which meet a set or a bond
 
@@ -64,6 +62,8 @@ before `def:dressed-loop`, on the fine lattice `(ℤ / n ℤ)⁴`:
   dependence set `X^+_W`).
 * Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `def:grids`, `def:localisation`(ii).
 -/
+
+@[expose] public section
 
 open Finset
 

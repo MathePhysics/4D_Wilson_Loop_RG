@@ -1,13 +1,13 @@
 module
 
+public import CoreLean.AnalyticIntegral
+public import CoreLean.LAActionFamily
+public import CoreLean.LocalUnitsUnits
+public import CoreLean.ParamLocA
+public import CoreLean.ParamLocE
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
 public import CoreLean.WilsonLoop.Lattice.GaugeTransform
-public import CoreLean.AnalyticIntegral
-public import CoreLean.ParamLocA
-public import CoreLean.LocalUnitsUnits
 public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-
-@[expose] public section
 
 /-!
 # The constituents of a term with the bound of Cauchy
@@ -25,6 +25,8 @@ public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 * `cauchyConstituent_congr`, `cauchyConstituent_eq_zero`, `cauchyConstituent_gauge`: the sites which it
   reads, its vanishing, and the invariance under gauge transformations.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

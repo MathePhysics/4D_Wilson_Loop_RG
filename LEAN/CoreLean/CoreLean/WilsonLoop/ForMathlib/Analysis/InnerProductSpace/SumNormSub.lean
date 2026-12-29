@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Basic
 
-@[expose] public section
-
 /-!
 # The sum of the squares of the distances to a point
 
@@ -18,6 +16,8 @@ zero on the block (`WilsonLoop.norm_unitGaugeFixingMap_oneC_covariantDerivative_
 * `Finset.sum_norm_sub_sq_real`: `Σ_i ‖v i - w‖² = Σ_i ‖v i‖² - 2 ⟪Σ_i v i, w⟫ + n ‖w‖²`.
 * `Finset.sum_norm_sub_sq_of_sum_eq_zero`: `Σ_i ‖v i - w‖² = Σ_i ‖v i‖² + n ‖w‖²` if `Σ_i v i = 0`.
 -/
+
+@[expose] public section
 
 open scoped RealInnerProductSpace
 

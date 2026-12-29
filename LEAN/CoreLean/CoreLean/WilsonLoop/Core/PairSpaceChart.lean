@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.Core.PairSpace
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 public import CoreLean.WilsonLoop.GaugeGroup.ComplexifiedLogarithm
 
-@[expose] public section
-
 /-!
 # The chart of the pairs at a representative — holomorphy in the forms is holomorphy on pairs
 
@@ -56,6 +54,8 @@ continuous functions".  This file proves both steps.
 * Core, `lem:pair-terms`(ii) ("the holomorphy"), `lem:logarithm`, `def:group`(iii),
   `def:pair-space`, sec:terms.
 -/
+
+@[expose] public section
 
 open Set Filter Topology Complex
 

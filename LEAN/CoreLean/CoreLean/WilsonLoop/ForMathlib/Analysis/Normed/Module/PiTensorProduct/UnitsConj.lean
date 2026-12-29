@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Normed.Module.PiTensorProduct.ProjectiveSeminorm
 public import Mathlib.Analysis.Normed.Operator.Mul
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.ReindexOver
 
-@[expose] public section
-
 /-!
 # Factorwise conjugation of a projective tensor product of normed algebras by units
 
@@ -40,6 +38,8 @@ loops by conjugating the factor of each interval by its values at the endpoints 
 * `PiTensorProduct.reindexOver_unitsConjL`: reindexing over a base commutes with the conjugations
   by units given over the base.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct
 

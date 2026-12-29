@@ -4,8 +4,6 @@ public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Order.Partition.Finpartition
 public import Mathlib.Order.Setoid.Partition
 
-@[expose] public section
-
 /-!
 # The finite partition of an indexed partition
 
@@ -31,6 +29,8 @@ A Mathlib candidate, for `Mathlib/Order/Partition/Finpartition.lean`.
 * `Finpartition.toIndexedPartition_index`: in the indexed partition of a finite partition, the
   index of an element is its part.
 -/
+
+@[expose] public section
 
 open Finset
 

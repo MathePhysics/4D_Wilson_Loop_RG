@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.Collection
 
-@[expose] public section
-
 /-!
 # The collected terms
 
@@ -17,6 +15,8 @@ of `𝐑`-terms at the scale `j` collected into terms of the scale `m = j + D`.
 * `Label.collectedWeight`, `RTermFamily.collectedBoundary`: the collected boundary term
   (`def:collection`(ii)).
 -/
+
+@[expose] public section
 
 open Finset
 

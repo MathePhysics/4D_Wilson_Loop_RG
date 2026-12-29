@@ -4,8 +4,6 @@ public import CoreLean.ClusterMarked
 public import CoreLean.WilsonLoop.Core.FluctuationPolymers
 public import CoreLean.WilsonLoop.Core.MarkedFamilies
 
-@[expose] public section
-
 /-!
 # The polymer representation with marked factors — `eq:marked-polymer-sum`
 
@@ -96,6 +94,8 @@ which vanish unless `C` meets `Λ`.  The bijection between the unions `Z` and th
 * Core, `lem:fluctuation-identity`(iii), (iv) and its proof, `eq:marked-polymer-sum`,
   `eq:fluctuation-polymers`, `lem:marked-expansion` and its proof, `def:polymers`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Finset SimpleGraph
 

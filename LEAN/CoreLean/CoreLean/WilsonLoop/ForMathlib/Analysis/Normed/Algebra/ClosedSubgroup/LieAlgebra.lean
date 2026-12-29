@@ -9,8 +9,6 @@ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Topology.Algebra.Group.ClosedSubgroup
 
-@[expose] public section
-
 /-!
 # The Lie algebra of a closed subgroup of the units of a Banach algebra
 
@@ -77,6 +75,8 @@ complex Banach algebra with `‖1‖ ≤ 1`).
 * J. von Neumann, *Über die analytischen Eigenschaften von Gruppen linearer Transformationen und
   ihrer Darstellungen*, Math. Z. 30 (1929).
 -/
+
+@[expose] public section
 
 open Filter Topology NormedSpace
 

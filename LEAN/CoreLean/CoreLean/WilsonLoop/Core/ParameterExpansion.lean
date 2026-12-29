@@ -2,8 +2,6 @@ module
 
 public import CoreLean.ParameterExpansion
 
-@[expose] public section
-
 /-!
 # The expansion in parameters on the open polydisc — Core `lem:parameter-expansion`
 
@@ -50,6 +48,8 @@ analyticity at each of its points (`AnalyticOnNhd`). The bound is upstream's at 
 * Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:parameter-expansion`,
   `eq:parameter-expansion`.
 -/
+
+@[expose] public section
 
 open Metric Filter Topology
 

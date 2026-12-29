@@ -3,8 +3,6 @@ module
 public import CoreLean.RetainedUnitForm
 public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 
-@[expose] public section
-
 /-!
 # The values of a field at the oriented bonds: the bridge to upstream
 
@@ -19,6 +17,8 @@ as the continuous linear map `CoreLean.RelativeAverage.bondL` on the matrix-valu
 
 * `CoreLean.WilsonLoop.orientedVal_uncurry`: `orientedVal (uncurry B) b = RetainedUnit.bval B b`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

@@ -1,10 +1,16 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoundaryChangeStep
 public import CoreLean.WilsonLoop.Core.BoundaryField
 public import CoreLean.WilsonLoop.Core.LocalisedComparison
 public import CoreLean.WilsonLoop.Core.LocalisedSequence
 public import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
 public import CoreLean.WilsonLoop.Core.Minimiser
+public import CoreLean.WilsonLoop.Core.MinimiserSetting
+public import CoreLean.WilsonLoop.Core.NewDataConstant
+public import CoreLean.WilsonLoop.Core.SmallerSupport
+public import CoreLean.WilsonLoop.Core.StepInnerOuter
+public import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
 /-!
 # The localised minimiser and the minimiser

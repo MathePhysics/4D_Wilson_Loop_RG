@@ -111,7 +111,9 @@ theorem measurable_rPending : Measurable (D.rPending hL (ρ := ρ)) :=
   (t.measurable_pending.comp (D.measurable_basePoint hL ρ)).prodMk (measurable_pi_iff.2 fun _ => (measurable_pi_apply _).comp measurable_snd)
 
 /-- **The new term of the operation** (Core, `thm:r-operation`(i), (v)), for a choice without a first class, with the densities `w` of the components, the function `F` under the operation, the action `𝒜`, and the
-history set `S`. Its data are the new data of the old ones, its background is that of the new label at them, and its fluctuation fields are the old ones. -/
+history set `S`. Its data are the new data of the old ones, its background is that of the new label
+at them, and its fluctuation fields are the old ones. Its weight (`CoreTerm.weight`) is `1`, as that
+of `rCoreTerm`: the densities are those `w` of the components. -/
 def rNewTerm (w : f.RWeights P ρ) (F : f.RSpace P hL ρ → ℂ) (hF : Measurable F) (𝒜 : TermAction N C (RPending f P ρ)) (S : Set (f.RSpace P hL ρ)) (hS : MeasurableSet S) : CoreTerm C G n :=
   let T := D.rNewDensityTerm hL r w F hF
   let data : T.Field → Data G C.toScales := fun y => ρ.newData (t.data (D.basePoint y)) (D.rBlock y)
@@ -119,7 +121,8 @@ def rNewTerm (w : f.RWeights P ρ) (F : f.RSpace P hL ρ → ℂ) (hF : Measurab
   CoreTerm.ofComponents T (RPending f P ρ) 𝒜 data (fun y => T.label.background c.cubeTest c.historyTests.𝔱 (data y)) (fun y => t.fluct (D.basePoint y)) (D.rPending hL)
     (fun y => (t.formation.operation ρ (C.lt_L_mul_R_of_le_L hL n)).boundaryFields c.boundaryParams (T.label.backgroundField c.cubeTest c.historyTests.𝔱 (data y)))
     hdata ((T.label.measurable_background _ _).comp hdata) (t.measurable_fluct.comp (D.measurable_basePoint hL ρ)) (D.measurable_rPending hL)
-    ((Label.Formation.measurable_boundaryFields _).comp ((T.label.measurable_backgroundField _ _).comp hdata)) (t.formation.operation ρ (C.lt_L_mul_R_of_le_L hL n)) S hS
+    ((Label.Formation.measurable_boundaryFields _).comp ((T.label.measurable_backgroundField _
+        _).comp hdata)) (t.formation.operation ρ (C.lt_L_mul_R_of_le_L hL n)) S hS 1 measurable_one
 
 /-- The component form of the new term. -/
 def rNewForm (w : f.RWeights P ρ) (F : f.RSpace P hL ρ → ℂ) (hF : Measurable F) (𝒜 : TermAction N C (RPending f P ρ)) (S : Set (f.RSpace P hL ρ)) (hS : MeasurableSet S) :

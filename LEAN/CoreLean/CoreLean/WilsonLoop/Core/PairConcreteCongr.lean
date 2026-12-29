@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ConeAveragesCongr
 public import CoreLean.WilsonLoop.Core.PairConcreteBridge
 
-@[expose] public section
-
 /-!
 # The operators of a pair depend on the averages only on the cones of the layers
 
@@ -37,22 +35,27 @@ cones on which `M` takes the first branch of `eq:average` the two agree
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.AgreeOnLayerCones.Qseq_eq`, `Qpseq_eq`, `remMap_eq`: the averages `Q`, `Q'`
-  and the forms `B^{(j)}` read at the layers agree; the operators of a sequence built on them agree
-  (`QseqStar_eq`, `constraintOp_eq`, `QpseqStar_eq`, `constraintOp0_eq`, `DeltaP_eq`, `Gp_eq`,
-  `Ps_eq`, `Rs_eq`, `DeltaA_eq`, `Gs_eq`, `C2_eq`).
-* `CoreLean.PairConcrete.lamL_withAverages`, …, `G1_withAverages`, `H1_withAverages`,
-  `blockFormInverse_withAverages`, `blockOperator_withAverages`: every operator of a pair is
+* `CoreLean.WilsonLoop.AgreeOnLayerCones.Qseq_eq`,
+  `CoreLean.WilsonLoop.AgreeOnLayerCones.Qpseq_eq` and
+  `CoreLean.WilsonLoop.AgreeOnLayerCones.remMap_eq` give equality of the averages `Q`, `Q'`
+  and the forms `B^{(j)}` read at the layers. This gives equality of the operators of a sequence
+  built on them, including the adjoints, constraint operators and compressed inverses.
+* `CoreLean.PairConcrete.lamL_withAverages`, …, `CoreLean.PairConcrete.G1_withAverages`,
+  `CoreLean.PairConcrete.H1_withAverages`, `CoreLean.PairConcrete.blockFormInverse_withAverages`
+  and `CoreLean.PairConcrete.blockOperator_withAverages` show that every operator of a pair is
   unchanged when the group mean of its averages is replaced by one whose iterated averages agree
   with it on the cones of the layers.
 
 ## Implementation notes
 
-* **Cones as sets of sites.**  The cone below a bond or a point of the layers is given by a family
-  of sets of sites closed under the blocks (`MultiscaleAverages.IsBlockClosed`), the form in which
-  the step produces it (`Scales.centresIn` of the blocks of a bond and of the domains,
-  `Core/PairMeanTransports.lean`); the condition asks for some such family, so that any geometry
-  which contains the true cone serves.
+* **Cones as sets of sites.** For each layer bond or point, `AgreeOnLayerCones` asks for a
+  family closed under blocks on which the averages agree. It must contain both ends of the
+  bond or the given point.
+  `DomainSeq.agreeOnLayerCones_pairData` in `Core/PairConeAverages.lean` uses `sitesWithBlocksIn`
+  for the blocks of a bond and for the domains. At the background of a step,
+  `DomainSeq.IsStepSetting.agreeCone_stepBackground` in `Core/StepUnitFormSetting.lean` still
+  gives agreement on `Scales.centresIn`. On unions of cells, `Scales.centresIn_eq_sitesWithBlocksIn`
+  and `MultiscaleAverages.AgreeCone.congr_family` transfer agreement through the given order.
 * **Equalities of operators.**  The operators are total (compressed inverses,
   `CompressedInverse.cinv`), so the conclusions are equalities of linear maps, with no hypothesis
   of invertibility.
@@ -62,6 +65,8 @@ cones on which `M` takes the first branch of `eq:average` the two agree
 * Core, `def:average`, `def:operators`, `def:relative-average-order`, `def:landau-operators`,
   `eq:fluctuation-propagator`, `eq:second-operators`, `eq:unit-form`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

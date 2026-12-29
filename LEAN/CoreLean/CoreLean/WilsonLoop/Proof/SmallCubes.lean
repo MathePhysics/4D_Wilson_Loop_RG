@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Proof.LoopDistance
 
-@[expose] public section
-
 /-!
 # Small cubes
 
@@ -41,6 +39,8 @@ this case is not treated here.  The other assertions of [WL] `lem:small-cubes` (
 intersection with the cube is an arc, and the count `2 t + 2` of the bonds which meet the cube)
 are not proved here.
 -/
+
+@[expose] public section
 
 noncomputable section
 

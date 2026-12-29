@@ -2,8 +2,6 @@ module
 
 public import Mathlib.MeasureTheory.Measure.Sum
 
-@[expose] public section
-
 /-!
 # The sum of a family of measures indexed by a sigma type
 
@@ -12,6 +10,8 @@ public import Mathlib.MeasureTheory.Measure.Sum
 * `MeasureTheory.Measure.sum_sigma`: the sum of a family of measures indexed by `Σ i, κ i` is the
   sum over `i` of the sums over `κ i`.
 -/
+
+@[expose] public section
 
 namespace MeasureTheory.Measure
 

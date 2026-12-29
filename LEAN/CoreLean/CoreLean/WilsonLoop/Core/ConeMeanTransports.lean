@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.BlockMeanTransports
 public import CoreLean.WilsonLoop.Core.IsBlockClosed
 public import CoreLean.WilsonLoop.Core.SequenceMeanTransports
 
-@[expose] public section
-
 /-!
 # The cone conditions from the blocks: mean transports below a set of sites
 
@@ -61,6 +59,8 @@ is `RelativeAverage.loopsIn_of_plaqBoundHS` (`Core/AverageDomain.lean`).
 * Core, `def:average`, `def:operators`, `def:landau-operators`, `def:group-mean`,
   `lem:group-mean`, `lem:average-domain`(i), `lem:block-holonomies`, `lem:moved-transports`(iii).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

@@ -142,6 +142,8 @@ theorem IsMinimalOrbit.cubeTest_pullback (hK : K.IsMinimalOrbit hr hG) (hL : C.L
   · unfold cubeTest
     exact (ite_eq_right (mt (H.isRegularData_iff hr).1 hreg)).trans (ite_eq_right hreg).symm
 
+
+
 variable {n : ℕ} {hk : n < C.k} {h' : LatticeSymm (C.cellNum (n + 1))} {σ' : LatticeSymm (C.s (n + 1) hk).num}
 
 /-- **The deviation tests are permuted.** -/

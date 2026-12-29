@@ -3,8 +3,6 @@ module
 public import Mathlib.Data.Finset.Update
 public import Mathlib.Topology.Constructions
 
-@[expose] public section
-
 /-!
 # Continuity of `Function.updateFinset`
 
@@ -18,6 +16,8 @@ indices. This file adds it.
   and `g`.
 * `continuous_updateFinset`: `y ↦ updateFinset x s y` is continuous.
 -/
+
+@[expose] public section
 
 open Function
 

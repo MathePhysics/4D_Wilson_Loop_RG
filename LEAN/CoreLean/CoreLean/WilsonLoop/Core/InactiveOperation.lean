@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.SmallOldComponents
 public import CoreLean.WilsonLoop.Core.History
 
 /-!

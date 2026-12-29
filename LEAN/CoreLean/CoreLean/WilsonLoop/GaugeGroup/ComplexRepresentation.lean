@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 public import CoreLean.WilsonLoop.GaugeGroup.OneParamProduct
 public import CoreLean.WilsonLoop.GaugeGroup.Representation
 
-@[expose] public section
-
 /-!
 # The complexified differential of a representation and its exponential
 
@@ -84,6 +82,8 @@ differential and the bound `‖π_*(X)‖ ≤ c_π(‖X₁‖ + ‖X₂‖)`, `X
   in `sec:coarse-loop`; the proofs of `lem:lasso` and of `eq:casimir-number`.
 * B. C. Hall, *Lie Groups, Lie Algebras, and Representations*, Theorems 2.11, 2.14, 3.28.
 -/
+
+@[expose] public section
 
 open Complex Filter Topology
 

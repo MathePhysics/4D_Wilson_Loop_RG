@@ -1,26 +1,25 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepTermIndex
-public import CoreLean.WilsonLoop.Core.StepTermIdentity
 public import CoreLean.WilsonLoop.Core.CubeRadii
 public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
+public import CoreLean.WilsonLoop.Core.DensityStep
 public import CoreLean.WilsonLoop.Core.LocalDensity
 public import CoreLean.WilsonLoop.Core.StepGluing
 
 /-!
-# The marks of a step in the indices of the terms
+# The density after a step is indexed by histories and local
 
-Preparations for `lem:step-gluing` and `prop:step-locality` (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`).
+`lem:step-gluing` and `prop:step-locality` (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`).
 
 A density `ϱ_n` whose terms are indexed by histories (Core,
-`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:local-density`) gives an index to the terms of
+`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:local-density`) gives an indexing of the terms of
 `T ϱ_n`: the index of the old term, and at the cubes of `𝗌_{n+1}` the marks of the step, whether the
 cube lies in `Ω_{n+1}`, in `𝖱`, and in `Λ_{n+1}`.
 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Density.StepMarks`: the marks of a step among the marks of the indices.
-* `CoreLean.WilsonLoop.Density.HistoryIndexing.stepIndex`: the index of a term of `T ϱ_n`.
+* `CoreLean.WilsonLoop.Density.HistoryIndexing.step`: the indexing of `T ϱ_n`.
 * `CoreLean.WilsonLoop.CubeSystem.stepWidth`: the width `max {⌈c ρ_n⌉, 10} + 2` of
   `prop:step-locality`.
 * `CoreLean.WilsonLoop.operationWidth`: the width `max {3c + 3, 101}` after an operation.
@@ -33,8 +32,30 @@ cube lies in `Ω_{n+1}`, in `𝖱`, and in `Λ_{n+1}`.
   those of the fresh densities at most `103`, and `31` after an ordinary step;
   `CubeSystem.le_stepWidth_of_R_eq_mul`, `CubeSystem.stepWidth_le_stepWidth_succ`: at a rare step
   the width of the fresh density does not decrease.
-* `HistoryIndexing.stepIndex_last_eq_iff`: two new indices agree at a cube of `𝗌_{n+1}` if and only
-  if the three sets of the step agree there.
+* `HistoryIndexing.glues_step`: `lem:step-gluing`, (G₀) for `T ϱ_n`.
+* `HistoryIndexing.labelsLocal_step`: the clause of (L) on the labels
+  (`HistoryIndexing.LabelsLocal`) for `T ϱ_n`.
+* `HistoryIndexing.labelsLocal_initialIndexing`: the clause for `ϱ₀`.
+* `HistoryIndexing.glues_and_labelsLocal_step`, `IsLocal.glues_and_labelsLocal_step`: the two, with
+  the width of `prop:step-locality`.
+
+## Implementation notes
+
+* **`lem:step-gluing` reads the labels.**  The Core states the lemma with (G₀) for `ϱ_n` only; its
+  proof uses that the region of large fields of the glued term equals that of the first term in `K`
+  and that of the second outside.  An indexing which satisfies (G₀) alone does not give this: the
+  label is a function of the whole index.  The clause of (L) on the sets of the labels, with a width
+  `c`, gives it, and holds in `prop:step-locality`; it is a hypothesis here.
+* **The parts of (L) which are missing.**  `prop:step-locality` is stated for (G₀) and for the
+  clause of (L) on the sets of the labels.  The other clauses (measures of the components,
+  `𝐑`-terms, boundary and relic terms, `Ẽ`) read the action and the measures of the new terms: the
+  condition (L) of `def:local-density` is partial in the library, and the action of a new term is
+  still that of the old one.
+* **The width in `lem:step-gluing`.**  The Core asks `c' ≥ max {c, 10}`, but `prop:step-locality`
+  uses the lemma with `c' = max {⌈c ρ_n⌉, 10} + 2`, which is less than `c` for `ρ_n = 1/L` and a
+  large `c`.  What the proof needs is that the collar of `c'` layers of cubes of `𝗋_{n+1}` contains
+  the collar of `c` layers of cubes of `𝗋_n`, which is `c' ≥ ⌈c ρ_n⌉`: so it is stated here.
+  This and the hypothesis on the labels are filed as `MathePhysics/4D_Wilson_Loop_RG#48`.
 
 ## References
 
@@ -330,6 +351,7 @@ namespace HistoryIndexing
 variable {ϱ : Density C G n} {hk : n < C.k} {A : Type}
 
 variable (I : ϱ.HistoryIndexing hk.le A) (m : StepMarks A I.trivialMark)
+  {c : DensityConstants C G} (σ : ϱ.StepData c hk)
 
 section StepIndex
 
@@ -361,6 +383,244 @@ theorem stepIndex_last_eq_iff {t t' : ϱ.Index} {p : (ϱ.term t).label.StepTermI
   simp only [Label.StepTermIndex.answers, Prod.mk.injEq, decide_eq_decide]
 
 end StepIndex
+
+/-- **The indexing of the density after a step** (Core, `lem:step-gluing`, `def:local-density`): the
+index of the term of `T ϱ_n` formed from the term `t` with `Ω_{n+1}`, `𝖱` and `Λ_{n+1}` is the index
+of `t` at the cubes of `𝗌_i`, `i ≤ n`, and the marks of the step at those of `𝗌_{n+1}`. -/
+def step : (ϱ.step σ).HistoryIndexing hk A where
+  trivialMark := I.trivialMark
+  index p := I.stepIndex m p.1 p.2
+  injective_index := by
+    rintro ⟨t, p⟩ ⟨t', p'⟩ h
+    have hq := fun q ↦ congrFun h q
+    obtain ⟨h₁, h₂⟩ := CubeSystem.HistorySlot.forall_succ_iff.1 hq
+    obtain rfl : t = t' := I.injective_index (funext fun q ↦ by simpa using h₁ q)
+    have h₂ := fun b ↦ (I.stepIndex_last_eq_iff m).1 (h₂ b)
+    have hs := C.s_side_dvd_r hk
+    refine congrArg _ (Label.StepTermIndex.ext (refine_injective hs ?_) (Finset.ext fun b ↦
+      (h₂ b).2.1) (refine_injective hs ?_)) <;> ext b <;> rw [mem_refine, mem_refine]
+    exacts [(h₂ b).1, (h₂ b).2.2]
+
+@[simp]
+theorem trivialMark_step : (I.step m σ).trivialMark = I.trivialMark := rfl
+
+theorem index_step (t : ϱ.Index) (p : (ϱ.term t).label.StepTermIndex hk) :
+    (I.step m σ).index ⟨t, p⟩ = I.stepIndex m t p := rfl
+
+variable {I}
+
+/-- The refinement to `𝗋_n` of a union of cubes of `𝗋_{n+1}`. -/
+local notation "rn" => refine (C.r n hk.le) (C.r (n + 1) hk)
+
+/-- An enlargement in the grid `𝗋_n` of a union of cubes of `𝗋_{n+1}` lies in one of `𝗋_{n+1}`. -/
+private theorem enlarge_subset {w w' : ℕ} (hw : ⌈(w : ℝ) * C.sideRatio n⌉₊ ≤ w')
+    (K : Finset (C.r (n + 1) hk).Idx) :
+    (C.r n hk.le).unionSites (enlargeIter w (rn K)) ⊆
+      (C.r (n + 1) hk).unionSites (enlargeIter w' K) :=
+  unionSites_enlargeIter_refine_subset (C.r_side_dvd_r_of_le n.le_succ hk)
+    ((C.mul_side_le_ceil_mul_side hk w).trans (Nat.mul_le_mul_right _ hw)) K
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- The label of a term whose index is that of `t₁` in `K` and trivial on the collar outside agrees
+with the label of `t₁` in `K`. -/
+private theorem agreeIn_of_agree {w w' : ℕ} (hL : I.LabelsLocal w)
+    (hw : ⌈(w : ℝ) * C.sideRatio n⌉₊ ≤ w') {K : Finset (C.r (n + 1) hk).Idx} {t t₁ : ϱ.Index}
+    (hin : ∀ q : C.HistorySlot n hk.le, q.sites ⊆ (C.r (n + 1) hk).unionSites K →
+      I.index t q = I.index t₁ q)
+    (hout : ∀ q : C.HistorySlot n hk.le,
+      q.sites ⊆ (C.r (n + 1) hk).unionSites (enlargeIter w' K \ K) →
+        I.index t q = I.trivialMark ∧ I.index t₁ q = I.trivialMark) :
+    (ϱ.term t).label.AgreeIn (ϱ.term t₁).label ((C.r (n + 1) hk).unionSites K) := by
+  have hK := unionSites_refine (C.r_side_dvd_r_of_le n.le_succ hk) K
+  rw [← hK] at hin ⊢
+  refine hL.agreeIn hin fun q hq ↦ hout q (hq.trans ?_)
+  rw [unionSites_sdiff, unionSites_sdiff, hK]
+  exact sdiff_subset_sdiff (enlarge_subset hw K) Subset.rfl
+
+/-- **`lem:step-gluing`** (Core): if the terms of `ϱ_n` are indexed by histories, (G₀) holds with
+the width `w ≥ 1` and the sets of the labels are local with the width `w`, then the indices of
+`T ϱ_n`, the index of the term of `ϱ_n` with the marks of the step, satisfy (G₀) with every width
+`w' ≥ ⌈w ρ_n⌉`, so that the collar of `w'` layers of cubes of `𝗋_{n+1}` contains that of `w` layers
+of cubes of `𝗋_n`.  The Core asks `w' ≥ max {w, 10}` (`glues_step_of_le`), and the hypothesis on the
+labels, a clause of the condition (L), is used in its proof; see the implementation notes. -/
+theorem glues_step {w w' : ℕ} (hG : I.Glues w) (hL : I.LabelsLocal w) (hw1 : 1 ≤ w)
+    (hw : ⌈(w : ℝ) * C.sideRatio n⌉₊ ≤ w') : (I.step m σ).Glues w' := by
+  classical
+  rintro ⟨t₁, p₁⟩ ⟨t₂, p₂⟩ K htriv
+  have hw' : 1 ≤ w' := (Nat.one_le_ceil_iff.2 (mul_pos (by exact_mod_cast hw1)
+    CubeSystem.sideRatio_pos)).trans hw
+  have hdvd := C.r_side_dvd_r_of_le n.le_succ hk
+  have hs := C.s_side_dvd_r hk
+  simp only [index_step, trivialMark_step] at htriv ⊢
+  obtain ⟨hold, hnew⟩ := CubeSystem.HistorySlot.forall_succ_iff.1 htriv
+  simp only [stepIndex_castSucc] at hold
+  -- the old term with the glued index
+  obtain ⟨t, ht⟩ := hG t₁ t₂ (rn K) fun q hq ↦ hold q (hq.trans fun x hx ↦ by
+    rw [unionSites_sdiff, mem_sdiff] at hx ⊢
+    refine ⟨enlarge_subset hw K hx.1, fun h ↦ hx.2 ?_⟩
+    have h' : x ∉ (C.r n hk.le).unionSites (enlargeIter w (rn Kᶜ)) := fun hc ↦ by
+      have := enlarge_subset hw Kᶜ hc
+      rw [← compl_shrink, unionSites_compl, mem_compl] at this
+      exact this h
+    rwa [refine_compl, ← compl_shrink, unionSites_compl, mem_compl, not_not] at h')
+  rw [unionSites_refine hdvd] at ht
+  -- its label agrees with the first one in `K` and with the second one outside
+  have hcol : ∀ q : C.HistorySlot n hk.le,
+      (q.sites ⊆ (C.r (n + 1) hk).unionSites (enlargeIter w' K \ K) ∨
+        q.sites ⊆ (C.r (n + 1) hk).unionSites (enlargeIter w' Kᶜ \ Kᶜ)) →
+      I.index t₁ q = I.trivialMark ∧ I.index t₂ q = I.trivialMark := fun q hq ↦ by
+    refine hold q (hq.elim (fun h ↦ h.trans (unionSites_mono ?_))
+      fun h ↦ h.trans (unionSites_mono ?_))
+    · exact sdiff_subset_sdiff Subset.rfl (shrink_subset _ _)
+    · intro c hc
+      obtain ⟨hc, hcK⟩ := mem_sdiff.1 hc
+      rw [← compl_shrink, mem_compl] at hc
+      exact mem_sdiff.2 ⟨subset_enlargeIter _ _ (by simpa using hcK), hc⟩
+  have htq : ∀ q : C.HistorySlot n hk.le,
+      I.index t q = I.trivialMark ∨ I.index t q = I.index t₁ q ∨ I.index t q = I.index t₂ q :=
+    fun q ↦ by rw [ht]; dsimp only; split_ifs <;> simp
+  have h₁ : (ϱ.term t).label.AgreeIn (ϱ.term t₁).label ((C.r (n + 1) hk).unionSites K) :=
+    agreeIn_of_agree hL hw (fun q hq ↦ by rw [ht]; exact ite_eq_left hq) fun q hq ↦ by
+      obtain ⟨a, b⟩ := hcol q (.inl hq)
+      exact ⟨by rcases htq q with h | h | h <;> simp [h, a, b], a⟩
+  have h₂ : (ϱ.term t).label.AgreeIn (ϱ.term t₂).label ((C.r (n + 1) hk).unionSites Kᶜ) :=
+    agreeIn_of_agree hL hw (fun q hq ↦ by
+      rw [ht]
+      refine ite_eq_right ?_
+      have hd := q.side_dvd.trans hdvd
+      rw [CubeSystem.HistorySlot.sites, sites_subset_unionSites_iff hd] at hq ⊢
+      exact mem_compl.1 hq) fun q hq ↦ by
+      obtain ⟨a, b⟩ := hcol q (.inr hq)
+      exact ⟨by rcases htq q with h | h | h <;> simp [h, a, b], b⟩
+  -- the collar lies in the two regions `Λ`
+  have hfree : ∀ (t : ϱ.Index) (p : (ϱ.term t).label.StepTermIndex hk),
+      (∀ b, (CubeSystem.HistorySlot.last hk b).sites ⊆
+        (C.r (n + 1) hk).unionSites (enlargeIter w' K \ shrink w' K) →
+          I.stepIndex m t p (.last hk b) = I.trivialMark) → HasFreeCollar K p.newΛᶜ := by
+    refine fun t p h ↦ disjoint_right.2 fun Q hQ ↦ ?_
+    obtain ⟨b, rfl⟩ := parent_surjective hs Q
+    obtain ⟨hb, hb'⟩ := mem_sdiff.1 hQ
+    have hb := h b (CubeSystem.HistorySlot.sites_subset_iff.2 (mem_sdiff.2
+      ⟨enlargeIter_mono_left hw' K hb, fun h ↦ hb' (shrink_anti_left hw' K h)⟩))
+    rw [stepIndex_last] at hb
+    simpa using (Prod.mk.inj (Prod.mk.inj (m.mark.injective (hb.trans m.mark_trivial.symm))).2).2
+  obtain ⟨p, hΩ, hR, hΛ⟩ := Label.StepTermIndex.exists_glueOn h₁ h₂ p₁ p₂
+    (hfree t₁ p₁ fun b hb ↦ (hnew b hb).1) (hfree t₂ p₂ fun b hb ↦ (hnew b hb).2)
+  refine ⟨⟨t, p⟩, funext (CubeSystem.HistorySlot.forall_succ_iff.2 ⟨fun q ↦ ?_, fun b ↦ ?_⟩)⟩
+  · rw [index_step, stepIndex_castSucc, stepIndex_castSucc, stepIndex_castSucc, ht]
+    rfl
+  · have hiff : (CubeSystem.HistorySlot.last hk b).sites ⊆ (C.r (n + 1) hk).unionSites K ↔
+        parent (C.s (n + 1) hk) (C.r (n + 1) hk) b ∈ K := CubeSystem.HistorySlot.sites_subset_iff
+    rw [index_step]
+    by_cases hb : parent (C.s (n + 1) hk) (C.r (n + 1) hk) b ∈ K
+    · rw [ite_eq_left (hiff.2 hb), stepIndex_last_eq_iff, hΩ, hR, hΛ, mem_glueOn_of_mem hb,
+        mem_glueOn_of_mem hb, mem_glueOn_of_mem (mem_refine.2 hb)]
+      simp
+    · rw [ite_eq_right (mt hiff.1 hb), stepIndex_last_eq_iff, hΩ, hR, hΛ, mem_glueOn_of_notMem hb,
+        mem_glueOn_of_notMem hb, mem_glueOn_of_notMem (mt mem_refine.1 hb)]
+      simp
+
+/-- **`lem:step-gluing`** (Core) for the widths `w' ≥ w`.  The Core asks `w' ≥ max {w, 10}`; the
+bound `10` is not needed, since the regions of the step are glued along one layer of cubes of
+`𝗋_{n+1}` on either side of the boundary of `K` (`Cubes.HasFreeCollar`). -/
+theorem glues_step_of_le {w w' : ℕ} (hG : I.Glues w) (hL : I.LabelsLocal w) (hw1 : 1 ≤ w)
+    (hw : w ≤ w') : (I.step m σ).Glues w' :=
+  glues_step m σ hG hL hw1 ((C.ceil_mul_sideRatio_le hk w).trans hw)
+
+/-! ### The labels after a step -/
+
+/-- **The sets of the labels after a step are local** (Core, `prop:step-locality`, the clause of the
+condition (L) on the sets of the labels): if the clause holds for `ϱ_n` with the width `w ≥ 1`, it
+holds for `T ϱ_n` with the width `max {⌈w ρ_n⌉, 10} + 2`. -/
+theorem labelsLocal_step {w : ℕ} (hL : I.LabelsLocal w) (hw : 1 ≤ w) :
+    (I.step m σ).LabelsLocal (C.stepWidth n w) := by
+  rintro K ⟨t, p⟩ ⟨t', p'⟩ h
+  have hs := C.s_side_dvd_r hk
+  set q := ⌈(w : ℝ) * C.sideRatio n⌉₊ with hqdef
+  set w' := C.stepWidth n w with hw'
+  have hqw : q + 2 ≤ w' := by
+    rw [hw', CubeSystem.stepWidth]
+    exact Nat.add_le_add_right (le_max_left _ _) 2
+  obtain ⟨h₁, h₂⟩ := CubeSystem.HistorySlot.forall_succ_iff
+    (p := fun q ↦ q.sites ⊆ (C.r (n + 1) hk).unionSites (enlargeIter w' K) →
+      I.stepIndex m t p q = I.stepIndex m t' p' q) |>.1 fun q hq ↦ h (Set.mem_ofPred.2 hq)
+  -- the old sets
+  have hdvd := C.r_side_dvd_r_of_le n.le_succ hk
+  have hq1 : 1 ≤ q :=
+    Nat.one_le_ceil_iff.2 (mul_pos (by exact_mod_cast hw) CubeSystem.sideRatio_pos)
+  have hup := enlarge_subset (hk := hk) (w := w) le_rfl (enlargeIter (w' - q) K)
+  have hlow := unionSites_enlargeIter_subset_refine hdvd (C.ceil_sub_one_mul_side_le hk w)
+    (enlargeIter (w' - q) K)
+  have hold : (ϱ.term t).label.AgreeIn (ϱ.term t').label
+      ((C.r (n + 1) hk).unionSites (enlargeIter (w' - 1) K)) := by
+    refine (hL _ t t' fun b hb ↦ ?_).mono ((unionSites_mono ?_).trans hlow)
+    · have := h₁ b ((Set.mem_ofPred.1 hb).trans (hup.trans (unionSites_mono ?_)))
+      · simpa using this
+      · rw [enlargeIter_enlargeIter, ← hqdef, Nat.sub_add_cancel (by omega)]
+    · rw [enlargeIter_enlargeIter, ← hqdef]
+      exact enlargeIter_mono_left (by omega) K
+  -- the sets of the step agree in `K^{∼w'}`
+  have hnew := fun b (hb : parent (C.s (n + 1) hk) (C.r (n + 1) hk) b ∈ enlargeIter w' K) ↦
+    (I.stepIndex_last_eq_iff m).1 (h₂ b (CubeSystem.HistorySlot.sites_subset_iff.2 hb))
+  have hΩ : ∀ Q ∈ enlargeIter w' K, (Q ∈ (p.region : Finset (C.r (n + 1) hk).Idx) ↔
+      Q ∈ (p'.region : Finset (C.r (n + 1) hk).Idx)) := fun Q hQ ↦ by
+    obtain ⟨b, rfl⟩ := parent_surjective hs Q
+    exact (hnew b hQ).1
+  have hΛ : ∀ Q ∈ enlargeIter w' K, (Q ∈ p.newΛ ↔ Q ∈ p'.newΛ) := fun Q hQ ↦ by
+    obtain ⟨b, rfl⟩ := parent_surjective hs Q
+    exact (hnew b hQ).2.2
+  have hR : ∀ b, parent (C.s (n + 1) hk) (C.r (n + 1) hk) b ∈ enlargeIter w' K →
+      (b ∈ p.R ↔ b ∈ p'.R) := fun b hb ↦ (hnew b hb).2.1
+  have hsub : enlargeIter (w' - 1) K ⊆ enlargeIter w' K := enlargeIter_mono_left (by omega) K
+  have hshrink : ∀ Q ∈ enlargeIter (w' - 1) K,
+      (Q ∈ shrink 1 (p.region : Finset (C.r (n + 1) hk).Idx) ↔
+        Q ∈ shrink 1 (p'.region : Finset (C.r (n + 1) hk).Idx)) := fun Q hQ ↦ by
+    rw [mem_shrink, mem_shrink]
+    refine forall₂_congr fun Q' hQ' ↦ hΩ Q' ?_
+    rw [show w' = w' - 1 + 1 by omega, enlargeIter_succ]
+    exact mem_enlarge.2 ⟨Q, hQ, hQ'⟩
+  intro j
+  rw [label_term_step, label_term_step]
+  by_cases hj : j = n + 1
+  · subst hj
+    simp only [Label.step_Ω_succ, Label.step_Λ_succ, Label.step_S_succ, Label.StepChoice.newS,
+      Label.StepTermIndex.newΛ_choice, Label.StepTermIndex.R_choice,
+      Label.StepChoice.ofCascade_region]
+    refine ⟨?_, ?_, ?_⟩ <;> ext x <;>
+      simp only [mem_inter, mem_unionSites, mem_union, mem_sdiff] <;>
+      refine and_congr_left fun hx ↦ ?_
+    · exact hΩ _ (hsub hx)
+    · exact hΛ _ (hsub hx)
+    · rw [hΩ _ (hsub hx), hshrink _ hx, hR _ (by rw [parent_cubeOf hs]; exact hsub hx)]
+  · rw [Label.step_Ω_of_ne _ _ hj, Label.step_Ω_of_ne _ _ hj, Label.step_Λ_of_ne _ _ hj,
+      Label.step_Λ_of_ne _ _ hj]
+    have hS : ∀ {t : ϱ.Index} (p : (ϱ.term t).label.StepTermIndex hk),
+        ((ϱ.term t).label.step p.choice (σ.setting t).hLR).S j = (ϱ.term t).label.S j :=
+      fun p ↦ Function.update_of_ne hj ..
+    rw [hS, hS]
+    exact hold j
+
+/-- **`prop:step-locality`** (Core), for the condition (G₀) and the clause of the condition (L) on
+the sets of the labels: if they hold for `ϱ_n` with the width `w ≥ 1`, they hold for `T ϱ_n`,
+indexed as in `lem:step-gluing`, with the width `max {⌈w ρ_n⌉, 10} + 2`. -/
+theorem glues_and_labelsLocal_step {w : ℕ} (hG : I.Glues w) (hL : I.LabelsLocal w) (hw : 1 ≤ w) :
+    (I.step m σ).Glues (C.stepWidth n w) ∧ (I.step m σ).LabelsLocal (C.stepWidth n w) :=
+  ⟨glues_step m σ hG hL hw ((le_max_left _ _).trans (Nat.le_add_right _ 2)),
+    labelsLocal_step m σ hL hw⟩
+
+/-- **`prop:step-locality`** (Core) from the locality of `ϱ_n` (`IsLocal`), for the same two
+conditions on `T ϱ_n`; the other clauses of (L) for `T ϱ_n` are not proved here. -/
+theorem IsLocal.glues_and_labelsLocal_step {c' : DensityConstants C G}
+    {f : ∀ t, (ϱ.term t).ComponentForm} {w : ℕ} (h : I.IsLocal c' f w) :
+    (I.step m σ).Glues (C.stepWidth n w) ∧ (I.step m σ).LabelsLocal (C.stepWidth n w) :=
+  HistoryIndexing.glues_and_labelsLocal_step m σ h.2.2 h.2.1.labelsLocal h.1
+
+omit [NeZero N] in
+/-- The sets of the label of `ϱ₀`, which has one term, are local with every width; with
+`Density.glues_initialIndexing` this is the start of the induction over the orders. -/
+theorem labelsLocal_initialIndexing (g : ℕ → ℝ) (A : Type) (a : A) (w : ℕ) :
+    (initialIndexing (C := C) (G := G) g A a).LabelsLocal w :=
+  fun _ _ _ _ ↦ Label.AgreeIn.refl _ _
 
 end HistoryIndexing
 

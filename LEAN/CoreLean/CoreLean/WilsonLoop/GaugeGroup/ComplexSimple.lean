@@ -4,8 +4,6 @@ public import CoreLean.InvariantForm
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInnerSchur
 public import CoreLean.WilsonLoop.GaugeGroup.Killing
 
-@[expose] public section
-
 /-!
 # The complexification of a simple Lie algebra of a gauge group is irreducible
 
@@ -33,6 +31,8 @@ form `𝔤`, whose scalar product `tr XY` is positive definite and invariant
 * Core `def:group`(i) (`𝔤^c = 𝔤 ⊕ i𝔤`), `prop:polarisation` (`𝔤` simple).
 * [WL] `sec:lattice-theory` (the simple gauge group).
 -/
+
+@[expose] public section
 
 open Complex
 

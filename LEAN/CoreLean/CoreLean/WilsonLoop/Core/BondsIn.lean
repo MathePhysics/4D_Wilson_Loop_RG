@@ -4,8 +4,6 @@ public import CoreLean.SequenceOperators
 public import CoreLean.WilsonLoop.Core.RegularFields
 public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 
-@[expose] public section
-
 /-!
 # The bonds of a set of sites: the three descriptions
 
@@ -27,6 +25,8 @@ This file identifies them.
 * `CoreLean.Form1.mem_bondsIn_iff_mem_bondsOf`: `(μ, x) ∈ Form1.bondsIn (· ∈ Ω)` if and only
   if `x ∈ bondsOf Ω μ`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

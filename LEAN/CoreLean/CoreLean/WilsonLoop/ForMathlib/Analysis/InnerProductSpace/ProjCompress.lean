@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
 
-@[expose] public section
-
 /-!
 # The compression of an operator by an orthogonal projection, as an operator of the whole space
 
@@ -39,6 +37,8 @@ invariant part `h = (1 - Π_D) 𝐇 (1 - Π_D)` of the Hessian `𝐇` (Supplemen
 A Mathlib candidate, next to `Submodule.starProjection` in
 `Mathlib/Analysis/InnerProductSpace/Projection/Basic.lean`.
 -/
+
+@[expose] public section
 
 open LinearMap
 open scoped InnerProductSpace

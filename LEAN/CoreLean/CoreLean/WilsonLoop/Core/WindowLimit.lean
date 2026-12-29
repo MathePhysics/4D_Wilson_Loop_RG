@@ -1,11 +1,12 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BarePolarisation
-public import CoreLean.WilsonLoop.Core.CurrentSplit
+public import CoreLean.WilsonLoop.Core.CurrentStepOneLoop
+public import CoreLean.WilsonLoop.Core.CurrentWindowLimit
 public import CoreLean.WilsonLoop.Core.CurrentDeterminant
 public import CoreLean.WilsonLoop.Core.WindowCosetTerm
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.WindowLevelOmitted
+public import CoreLean.WilsonLoop.Core.WindowLift
 
 /-!
 # The limit of the window identity along the chain
@@ -42,25 +43,28 @@ of the source.
 * `ZeroCouplingSetting.exists_windowTopFunctional_symbol_sub_le`: the top level, from
   `tendsto_topWindowSymbol`.
 * `ZeroCouplingSetting.exists_windowCurrentTerm_symbol_sub_symbolForm_le`: one term of the current,
-  read on its level (`S-lem:level-lift`(iv), `S-lem:infinite-volume`); **sorried**.
+  read on its level (`S-lem:level-lift`(iv), `S-lem:infinite-volume`), from the lift and the
+  convergence at the aliases of `Core/WindowLevelOmitted.lean`.
 * `ZeroCouplingSetting.exists_windowCurrent_symbol_sub_currentTotalForm_le`: the current, the sum
   over the levels.
 * `ZeroCouplingSetting.exists_windowBareFunctional_symbol_sub_symbolForm_le`: the bare part, read
-  on the bare level (`S-lem:level-lift`(iv) at `j = 0`, `S-lem:infinite-volume`); **sorried**.
+  on the bare level (`S-lem:level-lift`(iv) at `j = 0`, `S-lem:infinite-volume`), in the same way.
 * `exists_windowBareFunctional_symbol_sub_bareFromTopForm_le`: the limit of the bare part is the
   form of `Ψ̃_0`, from the former and `S-prop:bare-from-top`, "The lift".
 * `exists_gaussianTotal_symbol_sub_windowForms_le`: **Steps 1–2**.
 
 ## Implementation notes
 
-* The term of the current is read on its level as one statement,
-  `exists_windowCurrentTerm_symbol_sub_symbolForm_le`, and so is the bare part
-  (`exists_windowBareFunctional_symbol_sub_symbolForm_le`); each contains both
-  `S-lem:level-lift`(iv) and the limit along the chain: on a torus the coset sum of `𝒥^{(j)}` (or
-  of `-F_0`) over the cosets of `p` in `T^{(k)}` is the sum over the aliases `p + l` of the sums of
-  the level over the cosets of `T^{(k)}` lying above the cosets `𝒪 ≠ ℤp`, which omit, besides
-  `ℤ(p + l)`, a set of points of the level independent of `m` (Step 2); only in the limit is it the
-  form of the symbol of the level.
+* The term of the current read on its level,
+  `exists_windowCurrentTerm_symbol_sub_symbolForm_le`, and the bare part
+  (`exists_windowBareFunctional_symbol_sub_symbolForm_le`) each contain `S-lem:level-lift`(iv) and
+  the limit along the chain: on a torus the coset sum of `𝒥^{(j)}` (or of `-F_0`) over the cosets
+  of `p` in `T^{(k)}` is exactly the form of the level on the field of the level, with the symbols
+  of the functional of the level on the cosets of `p` (the lift); at the aliases `p + l` these
+  symbols omit, besides `ℤ(p + l)`, a set of points of the level independent of `m` (Step 2), so
+  that only in the limit are they the symbol of the level.  The steps are the named statements of
+  `Core/WindowLevelLift.lean` and `Core/WindowLevelOmitted.lean`, and the limit of the forms is
+  `exists_tendsto_inv_cellNum_pow_mul_symbolForm_levelField_sub_le` (`Core/AliasForm.lean`).
 
 ## References
 
@@ -68,6 +72,8 @@ of the source.
   `S-prop:current-total`, `S-prop:bare-polarisation`, `S-prop:bare-from-top`,
   `S-lem:level-lift`(iv), `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Finset Matrix
 open scoped Topology Matrix.Norms.L2Operator
@@ -139,7 +145,7 @@ of `ℤp₀` modulo `2π`, whose number does not depend on `m`, and its polarisa
 `|T^{(k)}|` is at most a constant times this number divided by `ℓ_{𝕋_m}^4`"): in the regime, for
 every step `n + 1` and every momentum `p`, there are numbers `ε(m) → 0` with
 `|c^* Π̂_{ℤp}(q) c| ≤ ε(m) |c|²` for the symbol at the plane wave of the term of `ℤp`
-(`windowCosetTerm`) on every torus `𝕋_m` of the chain which admits the step, at the label `q` of
+(`windowCosetTerm`) on every torus `𝕋_m` of the chain, at the label `q` of
 momentum `p`.  The argument of the source uses neither `p ≢ 0` nor `2p ≢ 0` modulo `2π`, and the
 statement assumes neither.  It follows from the bound of the source,
 `exists_windowCosetTerm_polarisationForm_le`, as the side of the top lattice grows
@@ -147,8 +153,7 @@ statement assumes neither.  It follows from the bound of the source,
 theorem exists_windowCosetTerm_symbol_le [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∀ p : Fin 4 → ℝ,
       ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-        ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-          ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
+        ∀ m : ℕ, ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
             ‖star c ⬝ᵥ (planeWaveSymbol (P.windowCosetTerm n m q) q *ᵥ c)‖ ≤ ε m * nsq c := by
   filter_upwards [exists_windowCosetTerm_polarisationForm_le (L := L)] with P hP n p
   obtain ⟨C, hC⟩ := hP n
@@ -193,25 +198,45 @@ sums converge to the alias sums of the symbols of `S-prop:current-terms`"; `S-pr
 and every level `j ≤ n`, there are numbers `ε(m) → 0` with
 `|c^* Π̂_{𝒥^{(j)}}(q) c - |T^{(k)}|⁻¹ R_{j+1}(V_{j+1})| ≤ ε(m) |c|²`, for the symbol at the plane
 wave of the coset sum of `𝒥^{(j)}` (`windowCurrentTerm`) at the label `q` of momentum `p` on every
-torus `𝕋_m` of the chain which admits the step, and the form `R_{j+1}` (`symbolForm`) of the
+torus `𝕋_m` of the chain, and the form `R_{j+1}` (`symbolForm`) of the
 symbol `Π^{(j)}_𝒥` (`currentTermSymbol`) read at the momenta `θ` of `T^{(j+1)}`, on the field
 `V_{j+1}` of the level which the plane wave `c e^{ip·y}` induces (`levelField`).  The lattice
 `T^{(j+1)}` of `𝕋_m` is the top lattice of the torus `𝕋_{m + n - j}` of the chain of the step
-`j + 1`, on which `Π^{(j)}_𝒥` is the limit of the coset sums. -/
+`j + 1`, on which `Π^{(j)}_𝒥` is the limit of the coset sums.
+
+The proof is the source's: on each torus the coset sum is `|T^{(k)}|⁻¹` times the form of the level
+with the symbols of `𝒥^{(j)}` on the cosets of `p`, read on the level `j + 1` (the lift,
+`star_dotProduct_planeWaveSymbol_windowCurrentTerm_mulVec_eq`); these symbols converge to
+`Π^{(j)}_𝒥` at the momenta of the aliases
+(`tendsto_windowLevelCurrentSymbol_reducedAliasMomentum`), the only momenta at which the field of
+the level lives, so that the forms converge uniformly on the amplitudes of norm one
+(`exists_tendsto_inv_cellNum_pow_mul_symbolForm_levelField_sub_le`). -/
 theorem exists_windowCurrentTerm_symbol_sub_symbolForm_le [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∀ p : Fin 4 → ℝ,
       IsWindowMomentum p →
         ∀ j ≤ n, ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-          ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+          ∀ m : ℕ,
             ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
               ‖star c ⬝ᵥ (planeWaveSymbol (P.windowCurrentTerm n m q j) q *ᵥ c) -
                   (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
                     symbolForm (fun θ ↦ P.currentTermSymbol j (momentum θ))
                       (levelField (P.chainScales n m) (n + 1) (j + 1) q c)‖ ≤ ε m * nsq c := by
-  -- the symbol of the level is the limit of the coset sums of the chain of the step `j + 1`
-  have _ := @tendsto_currentWindowSymbol
-  sorry
+  filter_upwards [star_dotProduct_planeWaveSymbol_windowCurrentTerm_mulVec_eq hsimple,
+    tendsto_windowLevelCurrentSymbol_reducedAliasMomentum hsimple] with P hlift hconv n p hp j hj
+  by_cases h : ∃ m₀, ∃ q₀ : Site ((P.chainScales n m₀).cellNum (n + 1)), momentum q₀ = p
+  · obtain ⟨m₀, q₀, hq₀⟩ := h
+    -- the symbols of the level converge at the aliases, and so do the forms
+    obtain ⟨ε, hε, hbound⟩ := exists_tendsto_inv_cellNum_pow_mul_symbolForm_levelField_sub_le
+      (L := L) (k := n + 1) (i := j + 1) (ρ := fun m ↦ P.windowLevelCurrentSymbol n m j hj p)
+      (ρ' := P.currentTermSymbol j) fun l _ ↦ by
+        simpa only [Nat.add_sub_add_right] using hconv n j hj p hp m₀ q₀ hq₀ l
+    refine ⟨ε, hε, fun m q hq c ↦ ?_⟩
+    have hb := hbound m (P.chainScales n m) rfl (Nat.succ_le_succ hj) (Nat.le_add_left _ _) q hq c
+    subst hq
+    simp only [windowLevelCurrentSymbol_momentum] at hb
+    rwa [hlift n m q (hp.label_ne_zero rfl) j hj c]
+  · exact ⟨0, tendsto_const_nhds, fun m q hq ↦ (h ⟨m, q, hq⟩).elim⟩
 
 /-- **The bare part, read on the bare level** (Supplement `S-prop:one-loop-window`, Step 2:
 "`-F_0` … by `S-lem:level-lift`(iv) … evaluated on the lifts `a_0 H_k B` …; by
@@ -220,34 +245,52 @@ theorem exists_windowCurrentTerm_symbol_sub_symbolForm_le [ConnectedSpace G.carr
 `2p ≢ 0` modulo `2π`, there are numbers `ε(m) → 0` with
 `|c^* Π̂_{-F_0}(q) c - |T^{(k)}|⁻¹ R_0(V_0)| ≤ ε(m) |c|²`, for the symbol at the plane wave of the
 bare part (`windowBareFunctional`) at the label `q` of momentum `p` on every torus `𝕋_m` of the
-chain which admits the step, and the form `R_0` (`symbolForm`) of the bare symbol `Ψ_0`
+chain, and the form `R_0` (`symbolForm`) of the bare symbol `Ψ_0`
 (`bareSymbol`) read at the momenta `θ` of the bare lattice `T^{(0)}`, on the field `V_0` of the
 level `0` which the plane wave `c e^{ip·y}` induces (`levelField`).  At the level `0` the lift of
 `S-lem:level-lift`(iv) is exact on the Landau configuration, `U(B) = e^{i a_0 𝓗(B)}`; the coset sum
 over the cosets of `p` in `T^{(k)}` is the sum over the aliases `p + l` of the sums of the bare
 lattice over the cosets lying above the cosets `𝒪 ≠ ℤp`, which omit a set of points independent
-of `m`, so that only the limit is the form of `Ψ_0`. -/
+of `m`, so that only the limit is the form of `Ψ_0`.
+
+The proof: the lift on each torus
+(`star_dotProduct_planeWaveSymbol_windowBareFunctional_mulVec_eq`), the convergence of the
+symbols of the bare level at the aliases (`tendsto_windowBareLevelSymbol_reducedAliasMomentum`),
+and the convergence of the forms
+(`exists_tendsto_inv_cellNum_pow_mul_symbolForm_levelField_sub_le`). -/
 theorem exists_windowBareFunctional_symbol_sub_symbolForm_le [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∀ p : Fin 4 → ℝ,
       IsWindowMomentum p →
         ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-          ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+          ∀ m : ℕ,
             ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
               ‖star c ⬝ᵥ (planeWaveSymbol (P.windowBareFunctional n m q) q *ᵥ c) -
                   (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
                     symbolForm (fun θ ↦ bareSymbol G (momentum θ))
                       (levelField (P.chainScales n m) (n + 1) 0 q c)‖ ≤ ε m * nsq c := by
-  -- the bare symbol is the limit of the coset sums of the bare tori
-  have _ := @tendsto_bareCosetSymbol
-  sorry
+  filter_upwards [star_dotProduct_planeWaveSymbol_windowBareFunctional_mulVec_eq hsimple,
+    tendsto_windowBareLevelSymbol_reducedAliasMomentum] with P hlift hconv n p hp
+  by_cases h : ∃ m₀, ∃ q₀ : Site ((P.chainScales n m₀).cellNum (n + 1)), momentum q₀ = p
+  · obtain ⟨m₀, q₀, hq₀⟩ := h
+    -- the symbols of the bare level converge at the aliases, and so do the forms
+    obtain ⟨ε, hε, hbound⟩ := exists_tendsto_inv_cellNum_pow_mul_symbolForm_levelField_sub_le
+      (L := L) (k := n + 1) (i := 0) (ρ := fun m ↦ P.windowBareLevelSymbol n m p)
+      (ρ' := bareSymbol G) fun l _ ↦ by
+        simpa only [Nat.sub_zero] using hconv n p hp m₀ q₀ hq₀ l
+    refine ⟨ε, hε, fun m q hq c ↦ ?_⟩
+    have hb := hbound m (P.chainScales n m) rfl (Nat.zero_le _) (Nat.le_add_left _ _) q hq c
+    subst hq
+    simp only [windowBareLevelSymbol_momentum] at hb
+    rwa [hlift n m q (hp.label_ne_zero rfl) c]
+  · exact ⟨0, tendsto_const_nhds, fun m q hq ↦ (h ⟨m, q, hq⟩).elim⟩
 
 /-- **The current tends to the total of its symbols** (Supplement `S-prop:one-loop-window`, Step 2,
 and `S-prop:current-total`, "The lift": "the sum over `j` is `Π_{𝒥_k}`"): in the regime, for every
 step `n + 1` and every momentum `p ≢ 0`, `2p ≢ 0` modulo `2π`, there are numbers `ε(m) → 0` with
 `|c^* Π̂_{𝒥_k}(q) c - |T^{(k)}|⁻¹ Π_{𝒥_k}(B_+^*, B_+)| ≤ ε(m) |c|²` for the symbol at the plane wave
-of the current (`windowCurrent`) at the label `q` of momentum `p` on every torus `𝕋_m` of the chain
-which admits the step, with the form `currentTotalForm` of the symbols `Π^{(j)}_𝒥`
+of the current (`windowCurrent`) at the label `q` of momentum `p` on every torus `𝕋_m` of the chain,
+with the form `currentTotalForm` of the symbols `Π^{(j)}_𝒥`
 (`currentTermSymbol`): the sum over the levels `j ≤ n` of
 `exists_windowCurrentTerm_symbol_sub_symbolForm_le`. -/
 theorem exists_windowCurrent_symbol_sub_currentTotalForm_le [ConnectedSpace G.carrier]
@@ -255,7 +298,7 @@ theorem exists_windowCurrent_symbol_sub_currentTotalForm_le [ConnectedSpace G.ca
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∀ p : Fin 4 → ℝ,
       IsWindowMomentum p →
         ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-          ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+          ∀ m : ℕ,
             ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
               ‖star c ⬝ᵥ (planeWaveSymbol (P.windowCurrent n m q) q *ᵥ c) -
                   currentTotalForm (P.chainScales n m) (n + 1) P.currentTermSymbol q c‖ ≤
@@ -266,13 +309,13 @@ theorem exists_windowCurrent_symbol_sub_currentTotalForm_le [ConnectedSpace G.ca
   have hε' : Tendsto (fun m ↦ ∑ j : Fin (n + 1), ε j (Nat.lt_succ_iff.1 j.2) m) atTop (𝓝 0) := by
     simpa using tendsto_finsetSum (univ : Finset (Fin (n + 1)))
       fun j _ ↦ hε j (Nat.lt_succ_iff.1 j.2)
-  refine ⟨_, hε', fun m hm q hq c ↦ ?_⟩
+  refine ⟨_, hε', fun m q hq c ↦ ?_⟩
   have hsum : P.windowCurrent n m q = ∑ j ∈ range (n + 1), P.windowCurrentTerm n m q j := by
     funext B
     simp only [windowCurrent, Finset.sum_apply]
   have h₁ : star c ⬝ᵥ (planeWaveSymbol (P.windowCurrent n m q) q *ᵥ c) =
       ∑ j : Fin (n + 1), star c ⬝ᵥ (planeWaveSymbol (P.windowCurrentTerm n m q j) q *ᵥ c) := by
-    rw [hsum, planeWaveSymbol_sum _ fun j hj ↦ hJ n m hm q j
+    rw [hsum, planeWaveSymbol_sum _ fun j hj ↦ hJ n m q j
       (Nat.lt_succ_iff.1 (mem_range.1 hj)), sum_mulVec, dotProduct_sum]
     exact Finset.sum_range fun j ↦ star c ⬝ᵥ (planeWaveSymbol (P.windowCurrentTerm n m q j) q *ᵥ c)
   have h₂ : currentTotalForm (P.chainScales n m) (n + 1) P.currentTermSymbol q c =
@@ -281,7 +324,7 @@ theorem exists_windowCurrent_symbol_sub_currentTotalForm_le [ConnectedSpace G.ca
           (levelField (P.chainScales n m) (n + 1) (j + 1) q c) := by
     rw [currentTotalForm, Finset.mul_sum]
   rw [h₁, h₂, ← Finset.sum_sub_distrib, Finset.sum_mul]
-  exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ hbound j _ m hm q hq c)
+  exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ hbound j _ m q hq c)
 
 end ZeroCouplingSetting
 
@@ -292,7 +335,7 @@ are `|T^{(k)}|⁻¹` times the forms `Π_{-F_0}(B_+^*, B_+)` of `S-prop:bare-fro
 for every step `n + 1` and every momentum `p ≢ 0`, `2p ≢ 0` modulo `2π`, there are numbers
 `ε(m) → 0` with `|c^* Π̂_{-F_0}(q) c - Π_{-F_0}[c]| ≤ ε(m) |c|²` for the symbol at the plane wave of
 the bare part (`windowBareFunctional`) at the label `q` of momentum `p` on every torus `𝕋_m` of the
-chain which admits the step, with the form `bareFromTopForm` of the bare symbol `Ψ̃_0`
+chain, with the form `bareFromTopForm` of the bare symbol `Ψ̃_0`
 (`bareCurlSymbol`), which has the properties of `S-prop:bare-polarisation`
 (`isBarePolarisationSymbol_bareCurlSymbol`).
 
@@ -305,8 +348,7 @@ theorem exists_windowBareFunctional_symbol_sub_bareFromTopForm_le [ConnectedSpac
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∀ p : Fin 4 → ℝ,
       IsWindowMomentum p →
         ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-          ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-            ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p →
+          ∀ m : ℕ, ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p →
               ∀ c : Fin 4 → ℂ,
                 ‖star c ⬝ᵥ (planeWaveSymbol (P.windowBareFunctional n m q) q *ᵥ c) -
                     bareFromTopForm (bareCurlSymbol G) (Blocks.half L (n + 1)) p c‖ ≤
@@ -314,7 +356,7 @@ theorem exists_windowBareFunctional_symbol_sub_bareFromTopForm_le [ConnectedSpac
   filter_upwards [ZeroCouplingSetting.exists_windowBareFunctional_symbol_sub_symbolForm_le
     hsimple] with P hP n p hp
   obtain ⟨ε, hε, h⟩ := hP n p hp
-  refine ⟨ε, hε, fun m hm q hq c ↦ ?_⟩
+  refine ⟨ε, hε, fun m q hq c ↦ ?_⟩
   have hk : n + 1 ≤ (P.chainScales n m).mT + (P.chainScales n m).k :=
     (P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)
   have e : (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
@@ -324,7 +366,7 @@ theorem exists_windowBareFunctional_symbol_sub_bareFromTopForm_le [ConnectedSpac
     inv_cellNum_pow_mul_symbolForm_bareSymbol_levelField_zero G hsimple _ hk
       (hp.label_ne_zero hq) c
   rw [← hq, ← e]
-  exact h m hm q hq c
+  exact h m q hq c
 
 /-- **Steps 1–2 of the one-loop window** (Supplement `S-prop:one-loop-window`, Step 1:
 `S-eq:window-identity` on each torus; Step 2: its limit along the chain), with the symbols of the
@@ -336,7 +378,7 @@ of the terms of the current (`ZeroCouplingSetting.currentTermSymbol`) have the b
 (`ZeroCouplingSetting.topLevelSymbol`) has `‖Π_{F_{n+1}}(p)‖ ≤ C_T`, and there are numbers
 `ε(m) → 0` with
 `|c^* Π̂_ℒ(p) c - (c^* Π_{F_{n+1}}(p) c + Π_{-F_0}[c] + Π_{𝒥}[c])| ≤ ε(m) |c|²`
-on every torus `𝕋_m` of the chain which admits the step and on which `p` is a momentum, for every
+on every torus `𝕋_m` of the chain and on which `p` is a momentum, for every
 amplitude `c`, with the forms `bareFromTopForm` of the bare symbol `Ψ̃_0` (`bareCurlSymbol`) and
 `currentTotalForm` of the source.  The properties of `Ψ̃_0` are those of
 `S-prop:bare-polarisation` (`isBarePolarisationSymbol_bareCurlSymbol`).
@@ -359,8 +401,7 @@ theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier
           (∀ p ∈ 𝒦, IsWindowMomentum p) →
           ∃ CT : ℝ, 0 ≤ CT ∧ ∀ n : ℕ, ∀ p ∈ 𝒦, ‖P.topLevelSymbol n p‖ ≤ CT ∧
             ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-              ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-                ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p →
+              ∀ m : ℕ, ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p →
                   ∀ c : Fin 4 → ℂ,
                     ‖star c ⬝ᵥ (polarisationSymbol (P.gaussianTotal n m) (planeWave q) *ᵥ c) -
                         (star c ⬝ᵥ (P.topLevelSymbol n p *ᵥ c) +
@@ -386,8 +427,8 @@ theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier
   obtain ⟨εB, hεB, hB⟩ := hB n p hp0
   obtain ⟨εC, hεC, hC⟩ := hC n p hp0
   refine ⟨fun m ↦ εZ m + εT m + εB m + εC m, by
-    simpa using ((hεZ.add hεT).add hεB).add hεC, fun m hm q hq c ↦ ?_⟩
-  rw [hwin n m hm q]
+    simpa using ((hεZ.add hεT).add hεB).add hεC, fun m q hq c ↦ ?_⟩
+  rw [hwin n m q]
   set Z := planeWaveSymbol (P.windowCosetTerm n m q) q
   set A := planeWaveSymbol (P.windowTopFunctional n m q) q
   set T := P.topLevelSymbol n p
@@ -413,7 +454,7 @@ theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier
           currentTotalForm (P.chainScales n m) (n + 1) P.currentTermSymbol q c‖ :=
         norm_add₄_le
     _ ≤ εZ m * nsq c + εT m * nsq c + εB m * nsq c + εC m * nsq c :=
-        add_le_add (add_le_add (add_le_add (hZ m hm q hq c) hA) (hB m hm q hq c)) (hC m hm q hq c)
+        add_le_add (add_le_add (add_le_add (hZ m q hq c) hA) (hB m q hq c)) (hC m q hq c)
     _ = _ := by ring
 
 end CoreLean.WilsonLoop

@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.BlockMeanTransports
 public import CoreLean.RetainedChainTransport
 public import CoreLean.RetainedMeanTransportCovariance
 
-@[expose] public section
-
 /-!
 # The domain of the mean — `def:group-mean`(i)
 
@@ -59,6 +57,8 @@ it.
 
 * Core, `def:group-mean`, `lem:group-mean`, `lem:moved-transports`(i).
 -/
+
+@[expose] public section
 
 open Matrix
 

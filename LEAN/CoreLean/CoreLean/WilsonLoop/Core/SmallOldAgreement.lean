@@ -1,10 +1,10 @@
 module
 
-public import CoreLean.WilsonLoop.Core.TouchComponentFamilies
 public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
 public import CoreLean.WilsonLoop.Core.LinearSizeBounds
 public import CoreLean.WilsonLoop.Core.LocalDensity
 public import CoreLean.WilsonLoop.Core.SmallOldComponents
+public import CoreLean.WilsonLoop.Core.TouchConnectedParts
 
 /-!
 # Small and old components of labels which agree near them

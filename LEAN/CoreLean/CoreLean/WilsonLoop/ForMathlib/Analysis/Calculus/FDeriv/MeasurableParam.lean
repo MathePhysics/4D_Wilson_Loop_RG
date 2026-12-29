@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Measurable
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousLinearMap
 
-@[expose] public section
-
 /-!
 # The derivative of a measurable family of maps is measurable where it exists
 
@@ -34,6 +32,8 @@ the data).
   Borel along a Borel map, and on a set of pairs, at which it exists.
 * `measurable_det_fderiv_comp`, `measurable_domRestrict_det_fderiv`: so is its determinant.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Set Topology
 

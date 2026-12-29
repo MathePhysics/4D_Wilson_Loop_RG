@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LocalFactor
 public import CoreLean.WilsonLoop.Core.MarkedActivityCases
 public import CoreLean.WilsonLoop.Core.SingleMark
 
-@[expose] public section
-
 /-!
 # Odd marked factors — `lem:odd-factors`
 
@@ -74,6 +72,8 @@ is odd by `lem:activity-parameters`(i) with `ι(λ, u) = (λ, -u)` and the sign 
 * Core, `lem:odd-factors` and its proof, `lem:marked-activity`, `lem:activity-parameters`(i),
   `def:fluctuation-data`, `def:fluctuation-activities`.
 -/
+
+@[expose] public section
 
 open Finset Metric
 

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.Minimiser
 public import CoreLean.WilsonLoop.Core.SequenceTruncate
 public import CoreLean.WilsonLoop.Core.StepPoint
 
-@[expose] public section
-
 /-!
 # Steps exist — the filters of the steps with small data are nontrivial
 
@@ -44,6 +42,8 @@ rule in the setting of `def:step-setting` with small data.  The witness is the t
 * Core, `def:step-setting`, `def:sequence`, `def:regular-data`, `thm:minimiser`,
   `thm:small-field-step` (the torus setting).
 -/
+
+@[expose] public section
 
 open Finset Filter
 

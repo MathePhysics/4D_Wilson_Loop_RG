@@ -1,8 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BlockPoint
-public import CoreLean.WilsonLoop.Core.ComparisonAverageDerivative
 public import CoreLean.WilsonLoop.Core.ComparisonNumbers
+public import CoreLean.WilsonLoop.Core.LinearisedMoveAverages
 public import CoreLean.WilsonLoop.Core.PlaquetteActionExpansion
 public import CoreLean.WilsonLoop.Core.WeightedActionGradient
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MemSubmodule
@@ -13,7 +13,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MemSubmodu
 For the family of moves `φ(B)` of `prop:comparison`(ii), (iii) on a support, the first order
 `K = Dφ(0)[b]` at rows `b` of `𝔤^c` is bounded by the right side of `eq:comparison` at `b`, without
 a restriction on the size of `b`; it takes its values in `𝔤` for rows of `𝔤`; and its linearised
-averages vanish where `b` vanishes (`Core/ComparisonAverageDerivative.lean`).
+averages vanish where `b` vanishes (`Core/ComparisonAverages.lean`).
 
 ## Main statements
 

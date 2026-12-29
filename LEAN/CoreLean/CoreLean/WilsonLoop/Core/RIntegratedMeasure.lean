@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.OperationHistory
 public import CoreLean.WilsonLoop.Core.RelicDensity
 public import CoreLean.WilsonLoop.Core.RIntegratedFields
 

@@ -5,8 +5,6 @@ public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
-@[expose] public section
-
 /-!
 # Continuous one-parameter groups in a Banach algebra are exponentials
 
@@ -53,6 +51,8 @@ as the literature axiom `LieGroupExponential.Literature.exists_isDifferential`
 
 * B. Hall, *Lie Groups, Lie Algebras, and Representations*, 2nd ed., Theorem 2.14.
 -/
+
+@[expose] public section
 
 open Filter Topology NormedSpace
 

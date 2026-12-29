@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Basic.Rel
 
-@[expose] public section
-
 /-!
 # The preimage under a relation as a projection
 
@@ -20,6 +18,8 @@ the Lusin–Souslin theorem for an injective projection.
 
 A Mathlib candidate, for `Mathlib/Basic/Rel.lean`.
 -/
+
+@[expose] public section
 
 open Set
 

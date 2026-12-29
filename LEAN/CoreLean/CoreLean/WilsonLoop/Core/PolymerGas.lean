@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Cluster.Expansion
 public import CoreLean.WilsonLoop.Core.PolymerExpansion
 
-@[expose] public section
-
 /-!
 # The polymers of a grid of cubes as a hard-core gas
 
@@ -53,6 +51,8 @@ Core, `X ≁ X'` if the unions share a cube or a wall of a cube (upstream's
 * Core, `def:polymers`, `eq:polymer-sum`, `eq:polymer-logarithm`, `thm:polymer-logarithm`.
 * [WL] `Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`, `sec:reference-gas`.
 -/
+
+@[expose] public section
 
 open Finset
 

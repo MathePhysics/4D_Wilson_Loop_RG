@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Cluster.ClusterGas
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Periodic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
 
-@[expose] public section
-
 /-!
 # The line and corner coefficients
 
@@ -47,6 +45,8 @@ This file defines them for arbitrary cluster gases on `ℤ` and proves the bound
   `eq:line-coefficient`, `eq:corner-coefficient`, `lem:coefficients`, `def:r-coefficients`,
   `def:step-factor`, `lem:locality`, `eq:root-bound`, `eq:network-diameter`.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.AdmissibleParams
 public import CoreLean.WilsonLoop.Core.Collection
 
-@[expose] public section
-
 /-!
 # The depths of the collection
 
@@ -17,6 +15,8 @@ collected, for an admissible system of parameters.
 * `CollectionRadii.depthConstant`, `CollectionRadii.pow_depth_le`, `CollectionRadii.sub_le_of_lt_depth`,
   `CollectionRadii.card_filter_lt_depth_le`: `lem:collection-depth`.
 -/
+
+@[expose] public section
 
 open Finset
 

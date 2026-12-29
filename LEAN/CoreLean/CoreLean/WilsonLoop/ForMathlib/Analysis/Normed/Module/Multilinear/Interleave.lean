@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Normed.Module.Multilinear.Curry
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Mul
 
-@[expose] public section
-
 /-!
 # The ordered product with fixed factors interleaved
 
@@ -33,6 +31,8 @@ norms is the remark after `lem:word-norm`, and the words of the loops are its no
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), Section `sec:dressed-loops`(c) and the remark after
   `lem:word-norm`.
 -/
+
+@[expose] public section
 
 open Finset
 

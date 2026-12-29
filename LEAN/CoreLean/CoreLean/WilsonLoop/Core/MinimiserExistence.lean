@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.Variational
 
-@[expose] public section
-
 /-!
 # Closedness of the constraint sets and existence of minimal fields on a support
 
@@ -41,6 +39,8 @@ constraint set is nonempty and lies in `𝒪_W`; the nonemptiness for regular da
 * Core, `def:average`, `def:regular-fields`(ii), `def:minimal`, `def:support`,
   `thm:minimiser`(i), `thm:support`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

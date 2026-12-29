@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.Polarisation
 
-@[expose] public section
-
 /-!
 # The polarisation is linear
 
@@ -17,11 +15,14 @@ polarisations are the sums of the polarisations of the terms.
 
 * `polarisation_const`, `polarisation_neg`: `Π_c = 0`, `Π_{-F} = -Π_F`.
 * `polarisation_sum`: `Π_{Σ_i F_i} = Σ_i Π_{F_i}` for functions `F_i` of class `C²` at `0`.
+* `polarisationBeta_const`, `polarisationBeta_zero`: the coefficient `β` of a constant is `0`.
 
 ## References
 
 * Core `def:polarisation`; Supplement `S-prop:one-loop-window`.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -58,5 +59,24 @@ theorem polarisation_sum {ι : Type*} (s : Finset ι) {F : ι → V → W}
     rw [← ih fun j hj ↦ hF j (mem_insert_of_mem hj)]
     exact polarisation_add (hF i (mem_insert_self i s))
       (ContDiffAt.sum fun j hj ↦ hF j (mem_insert_of_mem hj))
+
+section Torus
+
+variable {d n : ℕ} [NeZero n] {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E]
+
+/-- **The coefficient `β` of a constant vanishes.** -/
+@[simp]
+theorem polarisationBeta_const (w : W) :
+    polarisationBeta (fun _ : Fin (d + 2) × (Fin (d + 2) → ZMod n) → E ↦ w) = 0 := by
+  simp [polarisationBeta, polarisationMoment, polarisationKernel, polarisationCoeff]
+
+/-- **The coefficient `β` of `0` vanishes.** -/
+@[simp]
+theorem polarisationBeta_zero :
+    polarisationBeta (0 : (Fin (d + 2) × (Fin (d + 2) → ZMod n) → E) → W) = 0 :=
+  polarisationBeta_const 0
+
+end Torus
 
 end CoreLean.WilsonLoop

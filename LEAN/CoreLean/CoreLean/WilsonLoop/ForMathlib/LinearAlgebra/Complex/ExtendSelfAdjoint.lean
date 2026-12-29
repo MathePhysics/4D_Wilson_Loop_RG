@@ -2,8 +2,6 @@ module
 
 public import Mathlib.LinearAlgebra.Complex.Module
 
-@[expose] public section
-
 /-!
 # The complex-linear extension of a real-linear map from the self-adjoint elements
 
@@ -28,6 +26,8 @@ its complex-linear extension to `𝔤^c = 𝔤 ⊕ i𝔤`.
 * `LinearMap.extendSelfAdjoint_unique`: it is the only complex-linear map agreeing with `f` on the
   self-adjoint elements.
 -/
+
+@[expose] public section
 
 open Complex
 

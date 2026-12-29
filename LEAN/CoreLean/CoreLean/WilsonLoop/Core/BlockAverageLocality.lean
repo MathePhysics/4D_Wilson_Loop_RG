@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.Grid
 public import CoreLean.WilsonLoop.Core.BondLoops
 public import CoreLean.StraightExtension
 
-@[expose] public section
-
 /-!
 # The domain of the block average and its locality
 
@@ -81,6 +79,8 @@ constraints read.
 
 * Core, `def:average`, `eq:average`, `def:block-paths`, `lem:average`(ii).
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -6,8 +6,6 @@ public import Mathlib.Topology.Algebra.GroupWithZero
 public import Mathlib.Topology.Algebra.Ring.Real
 public import Mathlib.Analysis.SpecificLimits.Basic
 
-@[expose] public section
-
 /-!
 # Fixed points of maps which contract on a set
 
@@ -28,6 +26,8 @@ None of these statements needs completeness: the fixed points are given, not con
 * `LipschitzOnWith.mem_of_isFixedPt`: a fixed point in `s` of a map which contracts `s` lies in
   every nonempty closed subset of `s` which the map preserves.
 -/
+
+@[expose] public section
 
 open Filter Function Set
 

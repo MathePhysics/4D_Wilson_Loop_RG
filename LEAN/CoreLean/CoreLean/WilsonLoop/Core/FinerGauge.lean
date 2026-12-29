@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.TrivialCoordinates
 public import CoreLean.WilsonLoop.Core.LinearGauge
 public import CoreLean.WilsonLoop.Core.RegularFields
 
-@[expose] public section
-
 /-!
 # The transform of the pair of a finer scale
 
@@ -17,6 +15,8 @@ forms are nearly constant on `Z`, is carried by the gauge transformation `g` of 
 * `Quint.hatA`, `Quint.hatp`: the quintuple `P̂`; `Quint.fin`: the quintuple `P₁`, cut to `Z`.
 * `Quint.fin_cfg`, `Quint.fin_second`: the pair of `P₁` is the transform of the pair of `Q` on `Z`.
 -/
+
+@[expose] public section
 
 open Set NormedSpace
 open scoped Matrix.Norms.L2Operator NNReal

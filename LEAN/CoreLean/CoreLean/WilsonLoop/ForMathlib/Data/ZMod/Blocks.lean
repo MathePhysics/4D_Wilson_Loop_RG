@@ -4,8 +4,6 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.Order.Group.Unbundled.Int
 public import Mathlib.Tactic.LinearCombination
 
-@[expose] public section
-
 /-!
 # Blocks of residues
 
@@ -18,6 +16,8 @@ not depend on the representative of `a`: it is that of `L z` for every integer `
 
 A Mathlib candidate, for `Mathlib/Data/ZMod/Basic.lean`.
 -/
+
+@[expose] public section
 
 namespace ZMod
 

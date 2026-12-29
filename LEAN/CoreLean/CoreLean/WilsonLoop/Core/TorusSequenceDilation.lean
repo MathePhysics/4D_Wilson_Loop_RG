@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.SeqDomDilation
 public import CoreLean.WilsonLoop.Core.SequenceTruncate
 public import CoreLean.WilsonLoop.Core.TorusChain
 
-@[expose] public section
-
 /-!
 # The torus sequences of two readings of a torus are dilations of each other
 
@@ -23,8 +21,6 @@ the dilation.
 
 ## Main statements
 
-* `CoreLean.RetainedUnit.oldSeq_eq_truncate`: upstream's old sequence of a step is its truncation
-  `SeqDom.truncate`.
 * `CoreLean.Lattices.SeqDom.IsDilation.oldSeq`: the old sequences of two dilated sequences are
   dilated.
 * `CoreLean.WilsonLoop.DomainSeq.isDilation_torus`: on two readings of the same lattices
@@ -43,17 +39,13 @@ the dilation.
 * Core `thm:small-field-step` (the torus setting), `def:unit-form` (the old sequence).
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace CoreLean
 
 open Lattices
-
-/-- **Upstream's old sequence of a step is the truncation** `SeqDom.truncate` after the order of
-the step. -/
-theorem RetainedUnit.oldSeq_eq_truncate (S : SeqDom) (n : ℕ) :
-    RetainedUnit.oldSeq S n = S.truncate n :=
-  rfl
 
 /-- **The old sequences of a step of two dilated sequences are dilated** (Core `def:unit-form`:
 the operators `G₁`, `H₁` of the form of the unit lattice are those of the old sequence). -/

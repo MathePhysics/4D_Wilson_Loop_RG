@@ -1,8 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.FreeData
-public import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
 public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
+public import CoreLean.WilsonLoop.Core.SmallPlaquetteTestCube
 
 /-!
 # The enlargements of a cube lie in those of the cube which contains it

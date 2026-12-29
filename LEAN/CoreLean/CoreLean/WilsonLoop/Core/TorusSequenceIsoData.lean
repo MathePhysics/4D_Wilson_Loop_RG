@@ -3,8 +3,6 @@ module
 public import CoreLean.UnitLatticeIVLandau
 public import CoreLean.WilsonLoop.Core.SequenceTruncate
 
-@[expose] public section
-
 /-!
 # The isometries of a sequence which ends at a given level, and of the torus sequence
 
@@ -28,6 +26,8 @@ translation in `T^{(p)}` is an isometry (`DomainSeq.isoData_torus`).
 
 * Core `thm:unit-lattice`(iv)(b), `def:sequence`.
 -/
+
+@[expose] public section
 
 open Set
 

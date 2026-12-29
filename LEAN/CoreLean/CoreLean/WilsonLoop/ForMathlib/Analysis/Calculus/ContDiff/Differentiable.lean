@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Comp
 public import Mathlib.Analysis.Calculus.FDeriv.Mul
 
-@[expose] public section
-
 /-!
 # Differentiability near a point of a function of class `Cⁿ` at the point
 
@@ -15,6 +13,8 @@ compute a second derivative `D²f(x)` by the chain rule, for instance as a mixed
 derivative, or as the second derivative of a composite (`fderiv_fderiv_comp_apply`).  Mathlib
 candidates, for `Mathlib/Analysis/Calculus/ContDiff/Comp.lean`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

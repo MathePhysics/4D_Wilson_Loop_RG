@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.FluctuationJacobianChange
 public import CoreLean.WilsonLoop.Core.FluctuationJacobian
 
 /-!

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.RangedField
 public import CoreLean.WilsonLoop.Core.RangedConstituents
 
-@[expose] public section
-
 /-!
 # The potentials of constituents which read the field outside their centres
 
@@ -19,6 +17,8 @@ the cubes of a set `S`. The potential of `Y` is the number `𝐕(Y)` of `lem:ran
 * `norm_constituentPot_le`: the part (iii); `sum_constituentPot`: the part (i).
 * `constituentPot_eq_zero`: the potential vanishes unless `Y` contains a centre.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 

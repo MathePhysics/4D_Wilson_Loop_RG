@@ -374,15 +374,6 @@ theorem MeanChains.isAxialGauge_iff_axialOnBlock {F : GField G S.size} (hF : D.M
   rw [← TransportRule.mean_chainStep_eq_transportFromParent D hr hG (hF x) hn]
   exact Subtype.ext_iff
 
-/-- **Our axial gauge of the mean rule is upstream's** (Core, `def:axial-gauge` for the rule `m`):
-a fine field in the axial gauge of `TransportRule.mean` with `DomainSeq.MeanChains` satisfies
-upstream's axial equations `CoreLean.RetainedGaugedBound.AxialOnBlock` on every block of the
-determining set. -/
-theorem axialOnBlock_of_isAxialGauge_mean_of_meanChains {F : GField G S.size}
-    (hax : D.IsAxialGauge (TransportRule.mean S hr hG) hr F) (hF : D.MeanChains hr F)
-    (p : BPt D.toSeqDom) : AxialOnBlock D.toSeqDom p (F.toConfig.cast D.size_eq_N0) :=
-  hF.isAxialGauge_iff_axialOnBlock.1 hax p
-
 /-- **Our axial gauge of the mean rule relative to a field is upstream's** (Core, `def:axial-gauge`
 for the rule `m`): for fine fields `F₀` and `F` with `DomainSeq.MeanChains`, `F` is in the axial
 gauge of `F₀` for `TransportRule.mean` (`DomainSeq.IsAxialGaugeOf`) iff it is so for upstream's

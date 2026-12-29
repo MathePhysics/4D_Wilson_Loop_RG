@@ -3,8 +3,6 @@ module
 public import CoreLean.OpNorm
 public import CoreLean.RelativeAverageLinear
 
-@[expose] public section
-
 /-!
 # The norm of the adjoint action
 
@@ -30,6 +28,8 @@ norm is at most `1`.  This is the bound `‖Ad_{u}⁻¹‖ ≤ 1` behind the inv
 needs only `CoreLean.OpNorm`; Mathlib has no lemma for the value of the inverse of a unit with a
 unitary value, hence `coe_inv_eq_star_of_mem_unitaryGroup`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

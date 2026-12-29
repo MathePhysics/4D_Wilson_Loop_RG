@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.UnitForm
 
-@[expose] public section
-
 /-!
 # The data of the form of the unit lattice along an equality of sizes
 
@@ -50,6 +48,8 @@ the one at hand.  The bonds and the sites are transported by `Site.bondCastEquiv
 
 * Core, `def:unit-form`, `def:coordinate-setting`(i).
 -/
+
+@[expose] public section
 
 noncomputable section
 

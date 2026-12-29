@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.GaugeGroup.ExpChartGenerates
 public import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
 public import CoreLean.WilsonLoop.GaugeGroup.Schur
 
-@[expose] public section
-
 /-!
 # The Casimir operator of a representation, and the Casimir number
 
@@ -54,6 +52,8 @@ nontrivial `π`.
 
 * [WL] `eq:casimir-number` and its proof.
 -/
+
+@[expose] public section
 
 open Complex
 

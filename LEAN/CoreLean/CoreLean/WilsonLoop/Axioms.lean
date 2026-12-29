@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.Sanity.Measure
 public import CoreLean.WilsonLoop.Sanity.Square
 public import CoreLean.WilsonLoop.Sanity.SpecialUnitary
 
-@[expose] public section
-
 /-!
 # Axioms used
 
@@ -19,6 +17,8 @@ checks are proved from the three standard axioms of Lean and Mathlib.
 Each `#guard_msgs` below fails the build if the list of axioms of
 the declaration changes.
 -/
+
+@[expose] public section
 
 /--
 info: 'CoreLean.WilsonLoop.boundAndLimit' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

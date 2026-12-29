@@ -3,8 +3,6 @@ module
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import Mathlib.LinearAlgebra.Trace
 
-@[expose] public section
-
 /-!
 # The trace of a bilinear form relative to a nondegenerate one
 
@@ -40,6 +38,8 @@ Killing form.
 
 A Mathlib candidate, for `Mathlib/LinearAlgebra/BilinearForm/Properties.lean`.
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

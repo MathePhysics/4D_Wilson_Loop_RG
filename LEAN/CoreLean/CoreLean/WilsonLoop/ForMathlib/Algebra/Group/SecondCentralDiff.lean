@@ -6,8 +6,6 @@ public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Abel
 
-@[expose] public section
-
 /-!
 # The central second difference
 
@@ -41,6 +39,8 @@ the style of Mathlib's `fwdDiff_smul`, and, in a field, a quotient rule for `f�
   `Δ²G(ℓ) = G(ℓ, ξ) + G(ℓ, -ξ) - 2 G(ℓ, 0)` in the step `ξ`, at the base point `0`;
   `eq:product-difference` and the identity for reciprocals in "A calculus of second differences".
 -/
+
+@[expose] public section
 
 open fwdDiff
 

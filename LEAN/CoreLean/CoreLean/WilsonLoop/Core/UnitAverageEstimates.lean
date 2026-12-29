@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.GaugeGroup.Adjoint
 public import CoreLean.UnitAverageQ
 public import CoreLean.UnitRemainder
 
-@[expose] public section
-
 /-!
 # The average on the unit lattice at one bond: `lem:unit-average-bond`(i), (ii), (iv)
 
@@ -70,6 +68,8 @@ themselves are in `Core/UnitAverage.lean`; the fixed point `D̃` of part (iii) i
 
 * Core, `lem:average-domain`, `lem:unit-average-bond`, `def:coordinate-setting`.
 -/
+
+@[expose] public section
 
 open Matrix
 

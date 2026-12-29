@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.ParameterCoefficientMultilinear
 public import CoreLean.WilsonLoop.ForMathlib.Order.Setoid.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.PartitionSplitting
 
-@[expose] public section
-
 /-!
 # The factorisation of the coefficients over the groups of factors
 
@@ -80,6 +78,8 @@ two linkings agree when the sets of the factors other than the members are cliqu
 * Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:fluctuation-identity`(iii), the
   same factorisation for the marked factors of the activities.
 -/
+
+@[expose] public section
 
 open Function Finset Metric SimpleGraph
 

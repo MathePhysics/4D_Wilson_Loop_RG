@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
 public import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SumSq
 
-@[expose] public section
-
 /-!
 # The minimiser at the trivial background, and the summability of its curvatures at the aliases
 
@@ -29,6 +27,8 @@ curvatures at the aliases are summable against `|p + l|^α` (`S-eq:alias-summabi
 
 ## Main statements
 
+* `aliasMinimiser_add`, `aliasMinimiser_smul`, `aliasMinimiserLinearMap`: the minimiser is linear
+  in the amplitude `c`.
 * `aliasCurvature_eq`: `ĉ(l)` is the curvature of `â_*(l)`.
 * `nsq_aliasAmplitude_le`: `‖λ̂‖ ≤ γ_0⁻¹ |p|² ‖B̂‖`, the projection `(1 - P_x)` being a contraction.
 * `aliasCurvatureNorm_le`: `‖ĉ(l)‖ ≤ π/2 |p + l|⁻¹ |u_k(p + l)| γ_0⁻¹ |p|² ‖B̂‖`.
@@ -51,6 +51,8 @@ curvatures at the aliases are summable against `|p + l|^α` (`S-eq:alias-summabi
 * Supplement `S-lem:alias-summability` (`S-eq:minimiser-curvature`, `S-eq:alias-summability`).
 * Core `def:symbols`, `prop:momentum-space`(ii), (iii), `eq:phi-symbol`.
 -/
+
+@[expose] public section
 
 open Finset CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 
@@ -132,6 +134,54 @@ theorem sq_aliasCurvatureNorm (m : Fin 4 → ℤ) :
   rw [aliasCurvatureNorm_eq_sqrt_wedgeNormSq, Real.sq_sqrt (wedgeNormSq_nonneg _ _)]
 
 end Alias
+
+/-! ### The minimiser is linear in the amplitude -/
+
+section Linear
+
+variable (r : ℕ) (p : Fin 4 → ℝ)
+
+/-- `σ` is additive in the amplitude `c`. -/
+theorem aliasSigma_add (c c' : Fin 4 → ℂ) :
+    aliasSigma r p (c + c') = aliasSigma r p c + aliasSigma r p c' := by
+  simp only [aliasSigma, Pi.add_apply, mul_add, add_div, Finset.sum_add_distrib]
+
+/-- `σ` is homogeneous in the amplitude `c`. -/
+theorem aliasSigma_smul (z : ℂ) (c : Fin 4 → ℂ) :
+    aliasSigma r p (z • c) = z * aliasSigma r p c := by
+  have h : ∑ l, starRingEnd ℂ (d1sym p l) * (z * c l) / phi r l p =
+      z * ∑ l, starRingEnd ℂ (d1sym p l) * c l / phi r l p := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun l _ ↦ by ring
+  simp only [aliasSigma, Pi.smul_apply, smul_eq_mul]
+  rw [h, mul_div_assoc]
+
+/-- **The minimiser is additive in the amplitude `c`** (Supplement `S-lem:alias-summability`(ii):
+the minimiser of a quadratic form under a linear constraint is linear in the constraint). -/
+theorem aliasMinimiser_add (c c' : Fin 4 → ℂ) (m : Fin 4 → ℤ) (μ : Fin 4) :
+    aliasMinimiser r p (c + c') m μ = aliasMinimiser r p c m μ + aliasMinimiser r p c' m μ := by
+  simp only [aliasMinimiser, aliasAmplitude, aliasSigma_add, Pi.add_apply]
+  split_ifs <;> ring
+
+/-- **The minimiser is homogeneous in the amplitude `c`.** -/
+theorem aliasMinimiser_smul (z : ℂ) (c : Fin 4 → ℂ) (m : Fin 4 → ℤ) (μ : Fin 4) :
+    aliasMinimiser r p (z • c) m μ = z * aliasMinimiser r p c m μ := by
+  simp only [aliasMinimiser, aliasAmplitude, aliasSigma_smul, Pi.smul_apply, smul_eq_mul]
+  split_ifs <;> ring
+
+/-- **The amplitude of the minimiser at the alias `p + 2πm`, as a linear map of the amplitude
+`c`** (`aliasMinimiser_add`, `aliasMinimiser_smul`). -/
+def aliasMinimiserLinearMap (m : Fin 4 → ℤ) : (Fin 4 → ℂ) →ₗ[ℂ] (Fin 4 → ℂ) where
+  toFun c := aliasMinimiser r p c m
+  map_add' c c' := funext (aliasMinimiser_add r p c c' m)
+  map_smul' z c := funext (aliasMinimiser_smul r p z c m)
+
+@[simp]
+theorem aliasMinimiserLinearMap_apply (m : Fin 4 → ℤ) (c : Fin 4 → ℂ) :
+    aliasMinimiserLinearMap r p m c = aliasMinimiser r p c m :=
+  rfl
+
+end Linear
 
 /-- `Z(α) = Σ_{n ∈ ℤ} (1 + |n|)^{-1-(1-α)/4}` of Supplement `S-lem:alias-summability`(iii). -/
 def aliasZeta (α : ℝ) : ℝ :=

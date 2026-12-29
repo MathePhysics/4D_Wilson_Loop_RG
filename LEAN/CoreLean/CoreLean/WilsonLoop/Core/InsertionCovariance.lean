@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.InsertionGroups
 public import CoreLean.WilsonLoop.Core.PathFlatten
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.UnitsConj
 
-@[expose] public section
-
 /-!
 # The endpoints of the arcs of a loop and the conjugation of the insertions
 
@@ -63,6 +61,8 @@ written with.
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), Section `sec:dressed-loops`(a)–(c),
   `def:dressed-loop`(iii), `eq:covariance-law`, `eq:projective-norm`.
 -/
+
+@[expose] public section
 
 open PiTensorProduct
 

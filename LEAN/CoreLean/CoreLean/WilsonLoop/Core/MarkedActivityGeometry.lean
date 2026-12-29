@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ActivitySumGeometry
 public import CoreLean.WilsonLoop.Core.MarkedFamilies
 
-@[expose] public section
-
 /-!
 # The geometry of the activity of a marked polymer — `eq:marked-activity-geometry`
 
@@ -75,6 +73,8 @@ This file proves them, for unions of cubes of nested grids and for the cube geom
   `eq:marked-activity-geometry`, `lem:contracted-geometry`, `lem:cube-count`,
   `lem:fluctuation-identity` (marked polymers), `eq:marked-polymer-sum`.
 -/
+
+@[expose] public section
 
 open Finset
 

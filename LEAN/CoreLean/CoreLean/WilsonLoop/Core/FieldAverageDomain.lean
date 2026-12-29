@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.BlockAverageLocality
 public import CoreLean.WilsonLoop.Core.MinimalSequence
 
-@[expose] public section
-
 /-!
 # The averages of the fine lattice and the domain read by the constraints of the layers
 
@@ -91,6 +89,8 @@ statements of `fieldAverage_succ` and `fineAvgDomainOn_succ` share with it would
 * Core, `def:average`, `eq:average`, `def:block-paths`, `def:regular-fields`(ii),
   `def:support`, `lem:average-domain`.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -5,8 +5,6 @@ public import CoreLean.RetainedSupportedCriticalRegular
 public import CoreLean.RetainedSupportedMinimalOrbit
 public import CoreLean.WilsonLoop.Core.SupportBridge
 
-@[expose] public section
-
 /-!
 # Upstream's theorems on a support, in the form used here
 
@@ -46,6 +44,8 @@ upstream statements apart by position.
 
 * Core, `lem:critical-regular`, `thm:minimiser`, `def:support`, `thm:support`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

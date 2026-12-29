@@ -34,7 +34,8 @@ region of large fields of `t₀` enlarged by `w` layers.
 * `IsSeedTerm.nonempty_sameOn_component`, `IsSeedTerm.nonempty_sameOn_base`:
   `lem:local-density-seeds`(ii).
 * `IsSeedTerm.mem_rDomains_and_sameTermAt`: `lem:local-density-seeds`(iii) for the `𝐑`-terms;
-  `IsSeedTerm.exists_agreeNear`: for all the terms.
+  `IsSeedTerm.mem_boundaryDomains`, `IsSeedTerm.mem_relics`: the domains of the boundary terms and
+  the relic regions.
 * `IsSeedTerm.agreeOn_component`, `IsSeedTerm.exists_agreeOn_base`, `IsSeedTerm.agreeOn_cover`: the
   indices agree on the sets to which the proof applies (L).
 
@@ -43,7 +44,9 @@ region of large fields of `t₀` enlarged by `w` layers.
 * **The hypotheses.**  Part (i) uses of the condition (L) of `def:local-density` the clause on the
   sets of the labels only, `LabelsLocal`.  The parts (ii) and (iii) take (L) in the form
   `Density.HistoryIndexing.SatisfiesL`, of which they use the clauses on the measures of the
-  components, on the `𝐑`-terms, on the boundary and relic terms, and on the collected boundary terms.
+  components, on the `𝐑`-terms and on the domains of the boundary and relic terms.  The equality of
+  the functions of the boundary and relic terms, and of the collected boundary terms, is in (L)
+  (`AgreeNear.fields`, `AgreeNear.collected`) but this part of (iii) is not yet derived from it.
 * **Condition (iv)** of `def:treated-components`, on the operations of the lower orders, is not part
   of `Label.IsSmallOld`.  It is decided by the marks at the cubes of the component, so it is here
   the membership of a seed in a set `𝒮` of seeds.  The set of the Core is
@@ -233,7 +236,8 @@ theorem mem_largeCubes_iff (hL : I.LabelsLocal P.width) (h : I.IsSeedTerm P 𝒮
     have hcσ' := enlargeIter_mono_left (by omega : P.width ≤ 2 * P.width + 2) _ hcσ
     constructor
     · refine fun hc ↦ Or.inr ⟨σ, hσ, by_contra fun hcc ↦ ?_⟩
-      have hfree := (h.isSmallOld σ hσ).free (touchComponent _ c) (mem_touchComponents.2 ⟨c, hc, rfl⟩)
+      have hfree := (h.isSmallOld σ hσ).free (touchComponent _ c)
+        (mem_touchComponents.2 ⟨c, hc, rfl⟩)
         fun he ↦ hcc (CubeSystem.HistorySeed.mem_component.1 (he ▸ self_mem_touchComponent hc))
       rw [CubeSystem.HistorySeed.cover_component] at hfree
       exact disjoint_left.1 hfree hcσ' (subset_enlargeIter _ _
@@ -576,7 +580,12 @@ theorem nonempty_sameOn_base (h : I.IsSeedTerm P 𝒮 t₀ F t) {X : Finset (C.p
 `Y` of cubes of `π_n`, every `𝐑`-term of `t_F`, `F = F₁ ∪ F₂`, whose support `X^{∼w}` lies in `Y` is
 a term of `t_{F₁}`, with the same function.  The Core takes `Y` connected, which is not needed.
 
-The other terms are in `exists_agreeNear`. -/
+**Debt**: the Core states this also for the boundary terms, the relic terms and the collected
+boundary terms.  Here only their domains are carried (`mem_boundaryDomains`, `mem_relics`); the
+condition (L) (`Density.HistoryIndexing.SatisfiesL`) compares their functions at fields which
+correspond at the components in `Y` (`AgreeNear.fields`, `AgreeNear.collected`), from which this
+part is still to be derived.  The agreement of the indices, to which (L) is applied, is
+`agreeOn_cover`. -/
 theorem mem_rDomains_and_sameTermAt [DecidableEq (C.HistorySeed n hn A)]
     (h : I.IsSeedTerm P 𝒮 t₀ (F₁ ∪ F₂) t) (h₁ : I.IsSeedTerm P 𝒮 t₀ F₁ t')
     {Y : Finset (C.pi n hn).Idx} (hY : ∀ ρ ∈ F₂, ¬NotSim Y (ρ.body P.width)) {j : Fin n}
@@ -588,9 +597,39 @@ theorem mem_rDomains_and_sameTermAt [DecidableEq (C.HistorySeed n hn A)]
   hL.mem_rDomains_and_sameTermAt (h.agreeOn_cover h₁ hY) hX
     (hXY.trans (unionSites_subset_cover (C.pi_side_dvd_r hn) Y))
 
-/-- **`lem:local-density-seeds`(iii)** (Core): if no body of `F₂` is `≁` a union `Y` of cubes of `π_n`, the terms `t_F`, `F = F₁ ∪ F₂`, and `t_{F₁}` agree near the
-union of the cubes of `𝗋_n` which contain a cube of `Y` (`Density.HistoryIndexing.AgreeNear`): the `𝐑`-terms, the boundary terms, the relic terms and the collected
-boundary terms of `t_F` with support in `Y` are terms of `t_{F₁}`, with the same functions. -/
+/-- **`lem:local-density-seeds`(iii)** (Core) for the domains of the boundary terms: if no body of
+`F₂` is `≁` a union `Y` of cubes of `π_n`, the domain of every boundary term of `t_F`,
+`F = F₁ ∪ F₂`, whose support lies in `Y` is the domain of a boundary term of `t_{F₁}`.  That the
+functions are the same is the debt of `mem_rDomains_and_sameTermAt`. -/
+theorem mem_boundaryDomains [DecidableEq (C.HistorySeed n hn A)]
+    (h : I.IsSeedTerm P 𝒮 t₀ (F₁ ∪ F₂) t) (h₁ : I.IsSeedTerm P 𝒮 t₀ F₁ t')
+    {Y : Finset (C.pi n hn).Idx} (hY : ∀ ρ ∈ F₂, ¬NotSim Y (ρ.body P.width)) {j : Fin n}
+    {X : Finset (C.pi ((j : ℕ) + 1) ((ϱ.term t).label.succ_le_k j)).Idx}
+    (hX : X ∈ (ϱ.term t).label.boundaryDomains j)
+    (hXY : ((ϱ.term t).bFamily j).support X ⊆ (C.pi n hn).unionSites Y) :
+    X ∈ (ϱ.term t').label.boundaryDomains j :=
+  hL.mem_boundaryDomains (h.agreeOn_cover h₁ hY) hX
+    (hXY.trans (unionSites_subset_cover (C.pi_side_dvd_r hn) Y))
+
+/-- **`lem:local-density-seeds`(iii)** (Core) for the relic regions: if no body of `F₂` is `≁` a
+union `Y` of cubes of `π_n`, every relic region of `t_F`, `F = F₁ ∪ F₂`, whose relic term has its
+support in `Y` is a relic region of `t_{F₁}`.  That the relic terms are the same is the debt of
+`mem_rDomains_and_sameTermAt`. -/
+theorem mem_relics [DecidableEq (C.HistorySeed n hn A)]
+    (h : I.IsSeedTerm P 𝒮 t₀ (F₁ ∪ F₂) t) (h₁ : I.IsSeedTerm P 𝒮 t₀ F₁ t')
+    {Y : Finset (C.pi n hn).Idx} (hY : ∀ ρ ∈ F₂, ¬NotSim Y (ρ.body P.width))
+    {r : ℕ × Finset (Site C.size)} (hr : r ∈ (ϱ.term t).label.relics)
+    (hrY : ((ϱ.term t).relicTerm r hr).term.support {((ϱ.term t).relicTerm r hr).cube} ⊆
+      (C.pi n hn).unionSites Y) :
+    r ∈ (ϱ.term t').label.relics :=
+  hL.mem_relics (h.agreeOn_cover h₁ hY) hr
+    (hrY.trans (unionSites_subset_cover (C.pi_side_dvd_r hn) Y))
+
+/-- **`lem:local-density-seeds`(iii)** (Core): if no body of `F₂` is `≁` a union `Y` of cubes of
+`π_n`, the terms `t_F`, `F = F₁ ∪ F₂`, and `t_{F₁}` agree near the union of the cubes of `𝗋_n`
+which contain a cube of `Y` (`Density.HistoryIndexing.AgreeNear`): the `𝐑`-terms, the boundary
+terms, the relic terms and the collected boundary terms of `t_F` with support in `Y` are terms of
+`t_{F₁}`, with the same functions. -/
 theorem exists_agreeNear [DecidableEq (C.HistorySeed n hn A)]
     (h : I.IsSeedTerm P 𝒮 t₀ (F₁ ∪ F₂) t) (h₁ : I.IsSeedTerm P 𝒮 t₀ F₁ t')
     {Y : Finset (C.pi n hn).Idx} (hY : ∀ ρ ∈ F₂, ¬NotSim Y (ρ.body P.width)) :

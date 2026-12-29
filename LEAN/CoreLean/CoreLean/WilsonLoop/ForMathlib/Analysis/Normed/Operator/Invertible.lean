@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Normed.Operator.NormedSpace
 public import Mathlib.Analysis.Normed.Ring.Units
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
-@[expose] public section
-
 /-!
 # Perturbations of the identity by operators of norm less than one are invertible
 
@@ -17,6 +15,8 @@ of continuous linear endomorphisms).
 
 * `ContinuousLinearMap.isInvertible_id_sub_of_norm_lt_one`.
 -/
+
+@[expose] public section
 
 namespace ContinuousLinearMap
 

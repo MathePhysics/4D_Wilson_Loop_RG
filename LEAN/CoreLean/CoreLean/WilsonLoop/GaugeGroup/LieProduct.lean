@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 
-@[expose] public section
-
 /-!
 # Products of exponentials on `𝔤` — `lem:product` read on the Euclidean space `𝔤`
 
@@ -52,6 +50,8 @@ derivative and the inverse of upstream apply to `LieSpace.psi`.
 
 * Core, `lem:logarithm`, `lem:product`, `eq:product-lipschitz`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

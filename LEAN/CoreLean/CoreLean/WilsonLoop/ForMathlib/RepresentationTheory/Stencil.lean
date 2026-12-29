@@ -4,8 +4,6 @@ public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Algebra.Module.BigOperators
 public import Mathlib.LinearAlgebra.Pi
 
-@[expose] public section
-
 /-!
 # Stencils — finite difference operators on the functions on a group
 
@@ -34,6 +32,8 @@ additive map).
   sums of the shifts.
 * `scalarStencilOp_apply_mem`: a scalar stencil preserves the submodules of values.
 -/
+
+@[expose] public section
 
 open Finset
 

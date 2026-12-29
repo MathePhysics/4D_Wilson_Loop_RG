@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Multis
 public import Mathlib.Analysis.Normed.Group.FunctionSeries
 public import Mathlib.Analysis.Normed.Group.Tannery
 
-@[expose] public section
-
 /-!
 # The cluster expansion of a hard-core gas
 
@@ -65,6 +63,8 @@ convergence of its right-hand side.
 * [FV] S. Friedli, Y. Velenik, *Statistical Mechanics of Lattice Systems*, Chapter 5.
 * Core, `lem:cluster-bounds`, `eq:kotecky-preiss`, `eq:cluster-sum`, `thm:polymer-logarithm`.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology
 

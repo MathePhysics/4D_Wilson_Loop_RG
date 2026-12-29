@@ -4,8 +4,6 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Group.Integral
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
 
-@[expose] public section
-
 /-!
 # The Gaussian integral over a subspace, by completing the square
 
@@ -44,6 +42,8 @@ coordinates (`QuadraticMap.PosDef.integral_exp_neg_div_two_eq`, `Gaussian/Analyt
 
 A Mathlib candidate.
 -/
+
+@[expose] public section
 
 open MeasureTheory QuadraticMap
 

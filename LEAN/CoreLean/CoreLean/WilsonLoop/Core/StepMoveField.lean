@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StepBlockField
 public import CoreLean.WilsonLoop.Core.StepCoordinatePointDefs
 
-@[expose] public section
-
 /-!
 # The field `B'(A)` of a fluctuation, and the configuration of integration as a block field
 
@@ -77,6 +75,8 @@ expands the words of the dressed loop.
   (`eq:fluctuation-coordinates`), `def:step-setting`, `prop:action-fluctuation`.
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), `sec:localisation-expansion`.
 -/
+
+@[expose] public section
 
 open Finset
 

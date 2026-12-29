@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 
-@[expose] public section
-
 /-!
 # The lattice theory is invariant under the symmetries of the lattice
 
@@ -33,6 +31,8 @@ function `F` of the gauge field, `𝔼[F ∘ h] = 𝔼[F]`.
   identity holds for every `F`, with the convention that the integral of a function which is
   not integrable is zero.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

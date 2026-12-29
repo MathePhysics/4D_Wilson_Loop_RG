@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ROperationLift
 public import CoreLean.WilsonLoop.Core.ChainCentres
 public import CoreLean.WilsonLoop.Core.DomainComplexAverages
 public import CoreLean.WilsonLoop.Core.FreeMinimiserRegular

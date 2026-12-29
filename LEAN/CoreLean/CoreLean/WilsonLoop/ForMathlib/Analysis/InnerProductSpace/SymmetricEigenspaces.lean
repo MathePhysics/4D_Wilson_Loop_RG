@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 
-@[expose] public section
-
 /-!
 # Symmetric operators are determined by the orthogonality of their eigenspaces
 
@@ -15,14 +13,23 @@ eigenvalues of `T` and of `S` and `f(T) = f(S) = P` is symmetric, an eigenvector
 `a` and an eigenvector `w` of `S` for `b` are eigenvectors of `P` for `f a` and `f b`, hence
 orthogonal for `a ≠ b`.
 
+The spectral theorem is also stated for a map which is self-adjoint for a symmetric positive
+definite real bilinear form `b` in the place of the scalar product: it has an eigenbasis
+orthonormal for `b`.
+
+## Main definitions
+
+* `LinearMap.BilinForm.innerProductSpaceCore`: the inner product given by a symmetric positive
+  definite real bilinear form.
+
 ## Main statements
 
 * `LinearMap.IsSymmetric.eq_iff_forall_isOrtho_eigenspace`,
   `LinearMap.IsSymmetric.eq_of_forall_isOrtho_eigenspace`: `T = S` if and only if
   `eigenspace T a ⟂ eigenspace S b` for all real `a ≠ b`.
-* `LinearMap.IsSelfAdjoint.eq_of_forall_apply_eq_zero`: the same (the direction "if"), on a
-  finite-dimensional real vector space with a positive definite symmetric bilinear form `b` in the
-  place of the scalar product, for maps which are self-adjoint for `b`.
+* `LinearMap.IsSelfAdjoint.exists_orthonormal_eigenbasis`: the spectral theorem for a map which is
+  self-adjoint for a positive definite symmetric bilinear form `b`: an eigenbasis orthonormal for
+  `b`.
 * `LinearMap.BilinForm.apply_eq_zero_of_apply_eq_smul`: eigenvectors for distinct eigenvalues of
   a map which is symmetric for a bilinear form `B` are `B`-orthogonal.
 
@@ -40,6 +47,8 @@ A Mathlib candidate, for `Mathlib/Analysis/InnerProductSpace/Spectrum.lean`.
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:square-root-walks`,
   `lem:logarithm-walks`: the square root and the logarithm of the spectral decomposition.
 -/
+
+@[expose] public section
 
 open Module.End
 
@@ -95,32 +104,40 @@ end BilinForm
 
 section SelfAdjoint
 
-variable {V : Type*} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
-  {b : LinearMap.BilinForm ℝ V}
+variable {V : Type*} [AddCommGroup V] [Module ℝ V] {b : LinearMap.BilinForm ℝ V}
 
-/-- **Two self-adjoint maps for a positive definite symmetric bilinear form `b` are equal if their
-eigenvectors for distinct eigenvalues are `b`-orthogonal**: the form version of
-`LinearMap.IsSymmetric.eq_of_forall_isOrtho_eigenspace`, for `b` in the place of the scalar
-product. -/
-theorem IsSelfAdjoint.eq_of_forall_apply_eq_zero (hb : b.IsSymm) (hpos : ∀ v, v ≠ 0 → 0 < b v v)
-    {T S : V →ₗ[ℝ] V} (hT : b.IsSelfAdjoint T) (hS : b.IsSelfAdjoint S)
-    (h : ∀ a c : ℝ, a ≠ c → ∀ v, T v = a • v → ∀ w, S w = c • w → b v w = 0) : T = S := by
-  let _ : InnerProductSpace.Core ℝ V :=
-    { inner := fun v w ↦ b v w
-      conj_inner_symm := fun v w ↦ hb.eq w v
-      re_inner_nonneg := fun v ↦ by
-        rcases eq_or_ne v 0 with rfl | hv
-        · simp
-        · exact (hpos v hv).le
-      add_left := fun u v w ↦ by simp
-      smul_left := fun v w r ↦ by simp
-      definite := fun v hv ↦ by_contra fun h0 ↦ (hpos v h0).ne' hv }
+/-- **The inner product given by a symmetric positive definite real bilinear form** `b`, as an
+`InnerProductSpace.Core`: `⟪v, w⟫ = b v w`.  It makes the spectral theorem available for the maps
+which are self-adjoint for `b`, on a type with no norm of its own. -/
+abbrev BilinForm.innerProductSpaceCore (b : LinearMap.BilinForm ℝ V) (hb : b.IsSymm)
+    (hpos : b.toQuadraticMap.PosDef) : InnerProductSpace.Core ℝ V where
+  inner v w := b v w
+  conj_inner_symm v w := hb.eq w v
+  re_inner_nonneg v := by
+    rcases eq_or_ne v 0 with rfl | hv
+    · simp
+    · exact (hpos v hv).le
+  add_left u v w := by simp
+  smul_left v w r := by simp
+  definite v hv := by_contra fun h0 ↦ (hpos v h0).ne' hv
+
+variable [FiniteDimensional ℝ V]
+
+/-- **The spectral theorem for a symmetric positive definite bilinear form**: a map `T` which is
+self-adjoint for `b` has an eigenbasis which is orthonormal for `b`, a family `v` with
+`T (v i) = t i • v i`, `b (v i) (v j) = δᵢⱼ` and `∑ i, b (v i) x • v i = x` for every `x`.  This is
+`LinearMap.IsSymmetric.eigenvectorBasis` for the scalar product `b`. -/
+theorem IsSelfAdjoint.exists_orthonormal_eigenbasis (hb : b.IsSymm)
+    (hpos : b.toQuadraticMap.PosDef) {T : V →ₗ[ℝ] V} (hT : b.IsSelfAdjoint T) :
+    ∃ (n : ℕ) (v : Fin n → V) (t : Fin n → ℝ), (∀ i, T (v i) = t i • v i) ∧
+      (∀ i j, b (v i) (v j) = if i = j then 1 else 0) ∧ ∀ x, ∑ i, b (v i) x • v i = x := by
+  let _ := b.innerProductSpaceCore hb hpos
   let _ : NormedAddCommGroup V := InnerProductSpace.Core.toNormedAddCommGroup (𝕜 := ℝ)
   let _ : InnerProductSpace ℝ V := InnerProductSpace.ofCore _
-  refine IsSymmetric.eq_of_forall_isOrtho_eigenspace (𝕜 := ℝ) (fun v w ↦ hT v w)
-    (fun v w ↦ hS v w) fun a c hac ↦ Submodule.isOrtho_iff_inner_eq.2 fun v hv w hw ↦ ?_
-  exact h a c hac v (by simpa using mem_eigenspace_iff.1 hv) w
-    (by simpa using mem_eigenspace_iff.1 hw)
+  have hT' : T.IsSymmetric := fun v w ↦ hT v w
+  let e := hT'.eigenvectorBasis rfl
+  refine ⟨_, e, hT'.eigenvalues rfl, fun i ↦ (hT'.apply_eigenvectorBasis rfl i).trans rfl,
+    orthonormal_iff_ite.1 e.orthonormal, e.sum_repr'⟩
 
 end SelfAdjoint
 

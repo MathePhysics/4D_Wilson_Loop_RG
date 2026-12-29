@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.MeanTransport
 public import CoreLean.WilsonLoop.Core.MinimiserDilation
 
-@[expose] public section
-
 /-!
 # The transport rules in two readings of the lattices
 
@@ -35,6 +33,8 @@ what `axialMinimiser_cast` needs of the rule of the step (`TransportRule.mean`).
 * Core, `def:transports`, `def:group-mean`(ii), `def:block-paths`(i), `sec:axial-gauge`.
 * [WL], the proof of `lem:infinite-volume` (the change of units).
 -/
+
+@[expose] public section
 
 noncomputable section
 

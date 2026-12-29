@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Proof.Corners
 public import CoreLean.WilsonLoop.Statement
 
-@[expose] public section
-
 /-!
 # The signs of the lengths of loops and ensembles
 
@@ -24,6 +22,8 @@ its proof uses.
 * [WL] `def:torus-lengths`, `eq:torus-lengths`, `eq:representation-constant`,
   `eq:nonvanishing-length`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.GaugeFixingLink
 public import CoreLean.WilsonLoop.Core.MeanTransportDilation
 public import CoreLean.WilsonLoop.Core.RetainedTransportRule
 public import CoreLean.WilsonLoop.Core.StepWeights
@@ -33,7 +32,7 @@ the points as `blockPts L = Pts (L / 2)`); this file identifies them.
   `Scales.blockCentre_blockPoint_eq_iff`: it is the centre iff `x` is the centre.
 * `Scales.blockPoint_inj`, `Scales.exists_blockPoint_parent_eq`: `(y, x) ↦ blockPoint y x` is a
   bijection onto `T^{(n)}`, inverse to `z ↦ (parent z, offsets of z)`.
-* `Scales.sum_offCentrePoints_blockPoint`: **a sum over the points `𝖯'` of the blocks of `𝖯` but their
+* `Scales.sum_offCentrePoints`: **a sum over the points `𝖯'` of the blocks of `𝖯` but their
   centres is a sum over the pairs `(y, x)`, `y ∈ 𝖯`, `x ∈ B¹(y) \ {y}`** of `eq:unit-gauge-fixing`.
 * `Scales.meanTrans_cast_blockPoint`: **the mean transport `V(y, x)` of a configuration of
   `T^{(n)}` is the transport `unitTransport L V y x` of the unit lattice**;
@@ -151,7 +150,7 @@ theorem exists_blockPoint_parent_eq (z : Site (S.cellNum n)) :
 /-- **The sum over the points `𝖯'` of the blocks of `𝖯` but their centres** (Core,
 `lem:gauge-fixing`, `eq:gauge-fixing-function`) **is the sum over the pairs `(y, x)`** of
 `eq:unit-gauge-fixing`, `y ∈ 𝖯` and `x ∈ B¹(y) \ {y}` (`blockPtsNonCentre`). -/
-theorem sum_offCentrePoints_blockPoint {M : Type*} [AddCommMonoid M] (P : Finset (S.cells (n + 1) hn).Idx)
+theorem sum_offCentrePoints {M : Type*} [AddCommMonoid M] (P : Finset (S.cells (n + 1) hn).Idx)
     (f : Site (S.cellNum n) → M) :
     ∑ z ∈ S.offCentrePoints n hn P, f z =
       ∑ y ∈ P, ∑ x ∈ blockPtsNonCentre S.L, f (S.blockPoint hn y x) := by

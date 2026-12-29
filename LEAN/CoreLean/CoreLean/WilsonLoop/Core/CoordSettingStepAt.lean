@@ -3,8 +3,6 @@ module
 public import CoreLean.RetainedUnitForm
 public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 
-@[expose] public section
-
 /-!
 # The setting of the coordinates of a step at a field
 
@@ -44,6 +42,8 @@ setting of a step (`Core/UnitLatticeKernel.lean`) can be worked on inside it.
 * Core, `def:step-setting`, `def:coordinate-setting`, `def:unit-average`, `def:unit-form`,
   `eq:unit-form`, `prop:unit-linearising`(iv).
 -/
+
+@[expose] public section
 
 noncomputable section
 

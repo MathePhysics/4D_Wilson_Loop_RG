@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.HessianDifference
 public import CoreLean.WilsonLoop.Core.StepOperators
 public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 
-@[expose] public section
-
 /-!
 # The gauge parameter of the step is the pseudo-inverse of `D` on the `𝔤`-valued forms
 
@@ -52,6 +50,8 @@ there the compressions are the restrictions.
 * Supplement `S-eq:hessian-difference`, `S-sec:symbols` ("The operators", "Symbols").
 * Core `def:differences`, `lem:covariance`(i), `eq:pairing`.
 -/
+
+@[expose] public section
 
 open LinearMap
 open scoped RealInnerProductSpace
@@ -142,6 +142,30 @@ theorem adjoint_covariantDerivative (a : ℂ) :
   change (pairForm0 1 _ (_ • _)).re = _
   rw [map_smul]
   rfl
+
+/-- **The values of `D_U` on the `𝔤`-valued forms** at a configuration with values in `G` and a
+real spacing (Core `def:differences`(i)): `(D_U λ)_μ(x) = a⁻¹ (Ad_{U_μ(x)} λ(x + e_μ) - λ(x))`,
+with the adjoint action of `G` on `𝔤` (`LieSpace.adIsometry`). -/
+theorem ofLp_covariantDerivative_apply (hU : LatticeKappa.IsGField G U) (a : ℝ)
+    (l : LieSpace.L2 hG (Site n)) (μ : Fin 4) (x : Site n) :
+    (covariantDerivative hG (a : ℂ) U l).ofLp (μ, x) =
+      a⁻¹ • (LieSpace.adIsometry hG (hU μ x) (l.ofLp (x + unit n μ)) - l.ofLp x) := by
+  apply LieSpace.ext
+  rw [← LieSpace.valForm1L2_apply, valForm1L2_covariantDerivative hG hU, D0L_apply]
+  simp [D0, Dfw, ← Complex.ofReal_inv, Complex.coe_smul]
+
+/-- **The values of `D^*_U` on the `𝔤`-valued forms** at a configuration with values in `G` and a
+real spacing (Core `def:differences`(i)):
+`(D^*_U A)(x) = a⁻¹ Σ_μ (Ad_{U_μ(x - e_μ)}⁻¹ A_μ(x - e_μ) - A_μ(x))`. -/
+theorem ofLp_covariantDivergence_apply (hU : LatticeKappa.IsGField G U) (a : ℝ)
+    (A : LieSpace.L2 hG (Fin 4 × Site n)) (x : Site n) :
+    (covariantDivergence hG U a A).ofLp x = a⁻¹ • ∑ μ,
+      ((LieSpace.adIsometry hG (hU μ (x - unit n μ))).symm (A.ofLp (μ, x - unit n μ)) -
+        A.ofLp (μ, x)) := by
+  apply LieSpace.ext
+  rw [← LieSpace.valL2_apply, valL2_covariantDivergence hG hU, Ds1L_apply]
+  simp [Ds1, Dbw, Config.val, ← Complex.ofReal_inv, Complex.coe_smul, ← Finset.smul_sum,
+    Finset.sum_sub_distrib]
 
 end WilsonLoop
 

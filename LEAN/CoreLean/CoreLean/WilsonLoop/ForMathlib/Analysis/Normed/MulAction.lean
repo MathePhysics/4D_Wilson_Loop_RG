@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.Normed.MulAction
 
-@[expose] public section
-
 /-!
 # Bounds on the norm of a scalar multiple
 
@@ -11,6 +9,8 @@ public import Mathlib.Analysis.Normed.MulAction
 `norm_mul_le_of_le`.  A Mathlib candidate, for `Mathlib/Analysis/Normed/MulAction.lean`, next to
 `norm_smul_le`.
 -/
+
+@[expose] public section
 
 variable {α β : Type*} [SeminormedRing α] [SeminormedAddGroup β] [SMulZeroClass α β]
   [IsBoundedSMul α β]

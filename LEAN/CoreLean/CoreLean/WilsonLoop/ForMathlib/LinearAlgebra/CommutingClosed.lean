@@ -18,10 +18,6 @@ family has no cohomology in degree one.  On the lattice, with the twisted differ
 * `Module.End.apply_apply_comm_of_forall_eq`: exact families are closed.
 * `Module.End.exists_forall_apply_eq_of_isUnit`: if `D μ₀` is invertible, families closed with
   respect to `μ₀` are exact.
-
-## Implementation notes
-
-A Mathlib candidate, for `Mathlib/Algebra/Module/LinearMap/End.lean`.
 -/
 
 @[expose] public section

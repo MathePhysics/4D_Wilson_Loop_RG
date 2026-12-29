@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.Normed.Ring.Basic
 public import Mathlib.Topology.Algebra.Constructions
 
-@[expose] public section
-
 /-!
 # Families of units near `1`
 
@@ -12,6 +10,8 @@ A family of units of a normed ring, continuous at a point where it takes the val
 within any `ε > 0` of `1` near that point
 (`ContinuousAt.eventually_norm_units_val_sub_one_lt`).  A Mathlib candidate.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

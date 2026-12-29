@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 public import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 public import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 
-@[expose] public section
-
 /-!
 # The normalisations of the levels on the Bloch cosets are analytic at `U(B)`
 
@@ -49,6 +47,8 @@ at `U = 1`, where it is automatic.
 * [WL] `lem:zero-coupling-family`, `eq:gaussian-normalisation`.
 * Core `def:unit-form`, `thm:unit-lattice`(iii), `lem:unit-average-bond`(i).
 -/
+
+@[expose] public section
 
 open Filter Finset Representation
 open scoped Topology RealInnerProductSpace Matrix.Norms.L2Operator
@@ -159,10 +159,8 @@ theorem analyticAt_levelBlochLogNormalisation [ConnectedSpace G.carrier] :
       fun y _ ↦ isInvariant_torusUnitData _ P.isLogRadius hU₁ hR₀.avgLoopsLtIn
         hR₀.hasMeanTransports (by rw [h1]; funext μ x; simp [AverageHolo.act])
   have hunit :
-      IsUnit ((P.levelUnitData n m j hj (U p₀)).centralMap G.lieInput_of_compactSpace) := by
-    have h := hR₀.isRealUnitAverage.centralFactor_pos G.lieInput_of_compactSpace
-    rw [UnitFormData.centralFactor_eq_inv_abs_det_centralMap] at h
-    exact (LinearMap.isUnit_iff_isUnit_det _).2 (abs_pos.1 (inv_pos.1 h)).isUnit
+      IsUnit ((P.levelUnitData n m j hj (U p₀)).centralMap G.lieInput_of_compactSpace) :=
+    hR₀.isRealUnitAverage.isUnit_centralMap _
   have hne := ((LinearMap.isUnit_iff_isUnit_det _).1 (hD.isUnit_blochBlockMap hunit O)).ne_zero
   exact ((analyticAt_log (abs_pos.2 hne)).comp_of_eq (hdet.abs hne) rfl).neg.add
     ((analyticAt_log hIpos).comp_of_eq hI rfl)
@@ -176,8 +174,8 @@ last level, every finite group `H` acting by the translations `φ` of `T^{(j+1)}
 `0`.
 
 The configuration `U(B)` in the Landau gauge (`chainLandauConfig`) is `1` at `0`, analytic, and
-with values in `G` near `0` (`eventually_analyticAt_chainLandauConfig`,
-`eventually_isGField_levelLandauConfig`), so this is `analyticAt_levelBlochLogNormalisation`. -/
+with values in `G` near `0` (`analyticAt_chainLandauConfig`,
+`eventually_isGField_chainLandauConfig`), so this is `analyticAt_levelBlochLogNormalisation`. -/
 theorem eventually_analyticAt_levelBlochLogNormalisation_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m : ℕ,
@@ -188,15 +186,14 @@ theorem eventually_analyticAt_levelBlochLogNormalisation_chainLandauConfig
         (φ : H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ),
         ∀ O ∈ univ.image ψ₀.blochPair, AnalyticAt ℝ (fun x ↦
           P.levelBlochLogNormalisation n m j hj φ ψ₀ (P.chainLandauConfig n m (ℓ x)) O) 0 := by
-  filter_upwards [analyticAt_levelBlochLogNormalisation,
-    eventually_analyticAt_chainLandauConfig] with P hL hA n m F _ _ ℓ j hj H _ _ φ ψ₀ O hO
+  filter_upwards [analyticAt_levelBlochLogNormalisation] with P hL n m F _ _ ℓ j hj H _ _ φ ψ₀ O hO
   refine hL n m j hj (fun x ↦ P.chainLandauConfig n m (ℓ x)) 0 ?_ ?_
-    (fun σ w ↦ ((hA n m).2 σ w).comp_of_eq (ℓ.analyticAt 0) (map_zero ℓ)) φ ψ₀ O hO
-  · exact (ℓ.continuous.tendsto' 0 0 (map_zero ℓ)).eventually 
-      (P.eventually_isGField_levelLandauConfig n m n le_rfl) |>.mono
+    (fun σ w ↦ (P.analyticAt_chainLandauConfig n m σ w).comp_of_eq (ℓ.analyticAt 0)
+      (map_zero ℓ)) φ ψ₀ O hO
+  · exact (ℓ.continuous.tendsto' 0 0 (map_zero ℓ)).eventually
+      (P.eventually_isGField_chainLandauConfig n m) |>.mono
       fun x hx σ w ↦ hx σ w
-  · simp only [map_zero]
-    exact (hA n m).1
+  · rw [map_zero, P.chainLandauConfig_zero]
 
 end ZeroCouplingSetting
 

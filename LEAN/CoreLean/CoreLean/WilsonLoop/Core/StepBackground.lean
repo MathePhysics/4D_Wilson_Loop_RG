@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.AxialMinimiser
 public import CoreLean.WilsonLoop.Core.UnitAverage
 
-@[expose] public section
-
 /-!
 # The field about which a step expands
 
@@ -57,6 +55,8 @@ the unit lattice are the central bonds `Scales.centralBondAt n hn c`.
 * Core, `def:step-setting`(iii), `eq:evaluation-field`, `def:unit-average`, `thm:minimiser`,
   `thm:support`, `def:axial-gauge`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

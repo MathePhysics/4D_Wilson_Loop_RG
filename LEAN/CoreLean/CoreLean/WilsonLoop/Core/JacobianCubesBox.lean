@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.CoverBoxHull
 public import CoreLean.WilsonLoop.Core.JacobianLevelLocality
 
-@[expose] public section
-
 /-!
 # The ball about a bond in `X_c`, and its box of the covering space
 
@@ -44,6 +42,8 @@ the lift of the ball, and the sites of the ball lift into it (`liftNear`).
 * Core, `lem:pair-terms`, `lem:space-admissible`, `def:pair-space`(i), `def:lattices`,
   `def:grids`.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -2,11 +2,10 @@ module
 
 public import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 public import CoreLean.WilsonLoop.Core.PairAnalytic
+public import CoreLean.WilsonLoop.Core.PairCurrentAnalytic
 public import CoreLean.WilsonLoop.Core.StepWordExpansion
 public import CoreLean.WilsonLoop.GaugeGroup.Connected
 public import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
-
-@[expose] public section
 
 /-!
 # The moved pairs are analytic in the parameters
@@ -23,7 +22,9 @@ constructions, and in the pair on the sets `𝒮_k(U)`), and the moved pairs lie
 (l.1527, from `eq:expansion-condition`).
 
 This file proves the remaining part: the moved pairs are an analytic family of points of the
-complex manifold `(G^c)^𝖻 × (𝔤^c)^𝖻` of the pairs.  With it, the structure
+complex manifold `(G^c)^𝖻 × (𝔤^c)^𝖻` of the pairs (from `Core/PairCurrentAnalytic.lean`: the pair
+of a configuration with its current is analytic along analytic families, and lies in the
+manifold for a configuration with values in `G^c`).  With it, the structure
 `LocalisationField.AnalyticOnMovedPairs` which `lem:word-expansion` takes as its hypothesis follows
 from the holomorphy of an insertion, in either of the two senses of the Core, and from the
 membership of the moved pairs in its domain.
@@ -35,10 +36,6 @@ membership of the moved pairs in its domain.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.PairOn.analyticAt_toAmbient_ofCurrent`: the pair `(U, J(U))|_X` of an
-  analytic family of configurations is analytic in the ambient space.
-* `CoreLean.WilsonLoop.PairOn.memComplexified_ofCurrent`: the pair of a configuration with values
-  in `G^c` lies in `(G^c)^𝖻 × (𝔤^c)^𝖻`.
 * `CoreLean.WilsonLoop.LocalisationField.analyticOnNhd_toAmbient_movedPair`: the moved pairs are
   analytic in `s` on the polydisc `‖s‖ < R` of the field.
 * `CoreLean.WilsonLoop.LocalisationField.movedPair_memComplexified`: for a compact connected `G`
@@ -86,6 +83,8 @@ membership of the moved pairs in its domain.
   `def:pair-families`, `def:evaluation-pairs`, `lem:logarithm`(ii).
 -/
 
+@[expose] public section
+
 open Set Metric
 
 open scoped Matrix.Norms.L2Operator
@@ -99,31 +98,6 @@ section Pairs
 variable {N n : ℕ} [NeZero n] {G : GaugeGroup N}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-/-! ### The pairs of configurations with their current -/
-
-namespace PairOn
-
-variable (a : ℂ) (hG : G.LieInput) (X : Finset (Site n))
-
-/-- **The pair of an analytic family of configurations with its current is analytic** in the
-ambient space `M_N(ℂ)^𝖻 × M_N(ℂ)^𝖻` (Core, `def:current`; `CoreLean.analyticAt_current`). -/
-theorem analyticAt_toAmbient_ofCurrent {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    {U : E → Config N n} {p₀ : E} (hU : ∀ μ x, AnalyticAt ℂ (fun p ↦ (U p μ x : Mat)) p₀) :
-    AnalyticAt ℂ (fun p ↦ (ofCurrent a hG X (U p)).toAmbient) p₀ := by
-  have hJ := analyticAt_current a hG hU
-  refine AnalyticAt.prod (analyticAt_pi_iff.2 fun b ↦ hU b.1.1 b.1.2)
-    (analyticAt_pi_iff.2 fun b ↦ ?_)
-  exact analyticAt_pi_iff.1 (analyticAt_pi_iff.1 hJ b.1.1) b.1.2
-
-variable {X} in
-/-- **The pair of a configuration with values in `G^c` lies in `(G^c)^𝖻 × (𝔤^c)^𝖻`** (Core, the
-remark after `def:current`: the current has its values in `𝔤^c`). -/
-theorem memComplexified_ofCurrent {U : Config N n} (hU : ∀ μ x, U μ x ∈ G.complexified) :
-    (ofCurrent a hG X U).MemComplexified G :=
-  fun b ↦ ⟨hU b.1.1 b.1.2, current_mem_lieC a hG hU b.1.1 b.1.2⟩
-
-end PairOn
 
 /-! ### The moved pairs -/
 
@@ -350,7 +324,7 @@ families which contain the families of the moved pairs, and the moved pairs in t
 insertions on the polydisc `‖s‖ < ρ` (`CovariantInsertionFamily.MovedPairsMemDomains`, [WL]
 l.1527, a debt), the word of `𝔅` with its insertions at the configuration of integration and its
 pairs is `Σ_𝔜 w(𝔅, 𝔜)`.  The field `B'(A)` has values in `𝔤` (`moveField_mem_lie`) and is within
-the radius of `𝐇` (`StepIdentitySetting.norm_moveField_fibreStep_lt`). -/
+both the analytic and real move radii (`StepIdentitySetting.norm_moveField_fibreStep_lt`). -/
 theorem HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong
     (hw : w ∈ T.regularSet σ.region Vout)
     (hF : (T.fibreStep σ w Vout).IsLocalisationField R ε εᵣ CH F)
@@ -376,7 +350,8 @@ theorem HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_
           (ℐ.atMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ (T.fibreStep σ w Vout).background
             ((T.fibreStep σ w Vout).moveField A)) 𝔜 :=
   T.word_oldBackground_fibreStep_eq_sum π hγ h hτ a ℐ hρ hw hF hε hA <|
-    .of_holomorphicAlong hρR (hF.fieldRadius_eq ▸ T.norm_moveField_fibreStep_lt hw (lt_min_iff.1 hε).1 hA)
+    .of_holomorphicAlong hρR
+      (hF.fieldRadius_eq ▸ T.norm_moveField_fibreStep_lt hw (lt_min_iff.mp hε).1 hA)
       (fun μ x ↦ lie_subset_lieC ((T.fibreStep σ w Vout).moveField_mem_lie A μ x)) hY h𝔉 hD
 
 end Settings

@@ -63,7 +63,7 @@ theorem extSet_subset_fieldZone {G : GaugeGroup N} [CompactSpace G.carrier] {C :
   obtain ⟨x, hx, w, hdw, hB⟩ := CoreTerm.exists_dinf_le_of_dist (D := (ℓ.step σ S.hLR).toDomainSeq) (j := n) hp h20
   have hy : y = w := by
     have h1 := hB {w} (Finset.mem_singleton_self w)
-    rw [← hx', ef_cast] at h1
+    rw [← hx', DomainSeq.ef_cast_eq_emb] at h1
     exact Finset.mem_singleton.1 (Scales.emb_mem_toTorus.1 h1)
   rw [hy]
   refine ⟨w, Finset.mem_coe.2 ?_, rfl⟩

@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import CoreLean.WilsonLoop.Proof.InverseSquare
 
-@[expose] public section
-
 /-!
 # The stopping index
 
@@ -54,6 +52,8 @@ infimum of the natural numbers gives `0`.  The results assume `0 < ḡ ≤ 1`, w
 `log (ḡ⁻² + b' n + C_W)` nonnegative; in [WL] this logarithm is larger than one, by the
 conditions `eq:gamma-conditions` on the bound `γ ≥ ḡ`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.UnitLatticeIVIso
 
-@[expose] public section
-
 /-!
 # The mean of group elements does not depend on its base — `lem:group-mean`
 
@@ -78,6 +76,8 @@ ball of `meanV`, where the solution is unique as soon as `256 M < 1`
 * Core, `def:group-mean`, `lem:group-mean` ("does not depend on the order"), `lem:product`, and the
   remark after `def:grid-maps` (the permuted grid maps carry the mean transports).
 -/
+
+@[expose] public section
 
 open NormedSpace
 

@@ -7,8 +7,6 @@ public import Mathlib.Analysis.Normed.Affine.AddTorsor
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 
-@[expose] public section
-
 /-!
 # First-order Taylor estimates by the second derivative; central second differences
 
@@ -42,6 +40,8 @@ A Mathlib candidate, for `Mathlib/Analysis/Calculus/MeanValue.lean`, next to
 * Balaban supplement, `lem:second-order-vanishing`(a): "Taylor's theorem gives the bound"
   `‖T(p)‖ ≤ (C / 2)|p|²` from `‖D²T(q)[u, u]‖ ≤ C|u|²`.
 -/
+
+@[expose] public section
 
 open Set
 

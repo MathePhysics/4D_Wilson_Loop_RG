@@ -43,8 +43,8 @@ include h hS in
 theorem average_eq_of_mem_boundaryRegion {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ (ℓ.step σ S.hLR).toDomainSeq.layerBonds i hi)
     (h1 : (C.cells i hi).centre b.2 ∈ (ℓ.step σ S.hLR).boundaryRegion n) (h2 : (C.cells i hi).centre (b.2 + unit _ b.1) ∈ (ℓ.step σ S.hLR).boundaryRegion n) :
     fieldAverage C.toScales S.P.hr i hi (H.stepMinimiser ℓ σ S.hLR S.W.sites S.V S.Vn) b.1 b.2 = Data.afterStep H.cubeTest.hr n hk S.V S.Vn i b.1 b.2 :=
-  h.average_eq S hS i hi b hb (hS.Λ_subset ((ℓ.step σ S.hLR).boundaryRegion_subset_outerRegion n h1))
-    (hS.Λ_subset ((ℓ.step σ S.hLR).boundaryRegion_subset_outerRegion n h2))
+  h.average_eq S hS i hi b hb (hS.boundaryHull_subset (Label.boundaryRegion_step_subset h1))
+    (hS.boundaryHull_subset (Label.boundaryRegion_step_subset h2))
 
 section Data
 

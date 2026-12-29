@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Det
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
 public import Mathlib.RingTheory.DedekindDomain.Basic
 
-@[expose] public section
-
 /-!
 # The one-loop coefficient of a coset sum of `log det`
 
@@ -49,6 +47,8 @@ this section, restricted to `X_𝒪`, is …"), a vertex term and a bubble term 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets", "Symbols"), `S-prop:top-level`
   (e), `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Topology Finset ContinuousLinearMap
 

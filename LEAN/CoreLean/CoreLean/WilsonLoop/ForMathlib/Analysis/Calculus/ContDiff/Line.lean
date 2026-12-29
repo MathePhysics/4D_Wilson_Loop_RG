@@ -5,8 +5,6 @@ public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
 
-@[expose] public section
-
 /-!
 # The derivatives of a function of class `C²` along a line
 
@@ -23,6 +21,8 @@ along every line (`Filter.Eventually.comp_add_smul_nhds`).  The forms at `x₀ =
 `Filter.Eventually.comp_smul_nhds_zero`.  Mathlib candidates, for
 `Mathlib/Analysis/Calculus/ContDiff/Comp.lean`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

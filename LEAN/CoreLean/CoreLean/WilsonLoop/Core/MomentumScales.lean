@@ -3,8 +3,6 @@ module
 public import CoreLean.BlockLattice
 public import CoreLean.MomentumFibre
 
-@[expose] public section
-
 /-!
 # The symbols of two scales
 
@@ -45,6 +43,8 @@ alias on `T^{(i)}` and `l` the alias of that momentum on `T^{(0)}`.
 * Core `def:symbols`, `prop:momentum-space`(i), `eq:average-symbols`.
 * Supplement `S-lem:level-lift`, `S-eq:plaquette-average`.
 -/
+
+@[expose] public section
 
 open Finset
 

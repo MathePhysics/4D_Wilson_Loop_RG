@@ -186,6 +186,8 @@ def contractIter (j : ℕ) : (D : ℕ) → (h : j + D ≤ C.k) → Finset (C.pi 
   | D + 1, h, X =>
     CubeGrid.meet (C.pi (j + D) (by omega)) (C.pi (j + D + 1) h) (contractIter j D (by omega) X)
 
+variable {C} {j : ℕ}
+
 @[simp]
 theorem contractIter_zero (h : j + 0 ≤ C.k) (X : Finset (C.pi j (by omega)).Idx) :
     C.contractIter j 0 h X = X := rfl
@@ -194,8 +196,6 @@ theorem contractIter_succ {D : ℕ} (h : j + (D + 1) ≤ C.k) (X : Finset (C.pi 
     C.contractIter j (D + 1) h X =
       CubeGrid.meet (C.pi (j + D) (by omega)) (C.pi (j + D + 1) h)
         (C.contractIter j D (by omega) X) := rfl
-
-variable {C} {j : ℕ}
 
 /-- `X^{(D)}` indexed by the depth is `contractTo` to the scale `j + D`. -/
 theorem contractIter_eq_contractTo {D : ℕ} (h : j + D ≤ C.k)
@@ -372,6 +372,14 @@ def collectSites {j : ℕ} (hj : R.collectScale C j ≤ n) (X : Finset (C.pi j (
     Finset (Site C.size) :=
   (C.pi (R.collectScale C j) (hj.trans ℓ.ord_le)).unionSites
     (C.contractTo _ (R.self_le_collectScale C j) (hj.trans ℓ.ord_le) X)
+
+/-- `X^{(D_j)}` through the iterated contraction `contractIter` (upstream's form of
+`collectSites`). -/
+theorem collectSites_eq_contractIter {j : ℕ} (hj : R.collectScale C j ≤ n)
+    (X : Finset (C.pi j (by have := R.le_collectScale (C := C) j; have := ℓ.ord_le; omega)).Idx) :
+    ℓ.collectSites R hj X = (C.pi (R.collectScale C j) (hj.trans ℓ.ord_le)).unionSites
+      (C.contractIter j (R.depth C j) (hj.trans ℓ.ord_le) X) :=
+  congrArg _ (CubeSystem.contractIter_eq_contractTo (hj.trans ℓ.ord_le) X).symm
 
 /-- **A domain is collected** for the label (Core, `def:collection`): `m_j ≤ n` and `X^{(D_j)}`
 meets `Ω_{m_j}`; that is, it is collected in the interior or at the boundary

@@ -3,8 +3,6 @@ module
 public import Mathlib.Algebra.Group.Conj
 public import Mathlib.LinearAlgebra.Matrix.Trace
 
-@[expose] public section
-
 /-!
 # Class functions on a monoid
 
@@ -32,6 +30,8 @@ the operators: this is what makes a word around a closed loop gauge invariant.
   class function.
 * `Matrix.isClassFunction_trace`: the trace is a class function.
 -/
+
+@[expose] public section
 
 variable {M X Y : Type*} [Monoid M]
 

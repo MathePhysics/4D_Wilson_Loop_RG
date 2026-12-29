@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.VariationalCovariance
 
-@[expose] public section
-
 /-!
 # The gauge action on data: compositions
 
@@ -32,6 +30,8 @@ changed elsewhere.
 
 * Core, `lem:average`(iii), `lem:problem-covariance`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

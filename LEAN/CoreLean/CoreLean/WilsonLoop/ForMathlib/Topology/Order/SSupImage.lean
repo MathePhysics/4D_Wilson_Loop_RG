@@ -5,8 +5,6 @@ public import Mathlib.Topology.Order.Basic
 public import Mathlib.Topology.Order.Lattice
 public import Mathlib.Order.ConditionallyCompleteLattice.Finset
 
-@[expose] public section
-
 /-!
 # Suprema of images of finite sets
 
@@ -23,6 +21,8 @@ function (for real functions), and its continuity in a parameter when the set is
 * `Set.Finite.continuous_sSup_image`: `x ↦ sup_{a ∈ s} g a x` is continuous if `s` is finite and
   each `g a` is continuous.
 -/
+
+@[expose] public section
 
 /-- The set `{b | ∃ a, P a ∧ b = g a}` is the image of `{a | P a}` under `g`. -/
 theorem Set.setOf_exists_and_eq {α β : Type*} (P : α → Prop) (g : α → β) :

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.HessianDifference
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
 
-@[expose] public section
-
 /-!
 # The operators of the `𝔤`-valued forms along an equality of sizes
 
@@ -42,6 +40,8 @@ Every statement is proved by `subst`: the operators are defined uniformly in the
   `S-eq:hessian-difference`.
 * Core `def:differences`, `def:hessian`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -77,8 +77,8 @@ def ParameterFieldData.Expands (E : ParameterFieldData T hG m n κ) : Prop :=
   E.toParameterFamilies.ExpandsAt (Quad.move (S := T) E.U E.v)
 
 /-- `10 M_w < L^{m_𝕋}` for the walk sequence of a step. -/
-theorem IsSeparatedWalkStep.ten_mul_pow_lt_pow_mT {mw Rw : ℕ} {ϱ : ℝ} {S : SeqDom}
-    (h : IsSeparatedWalkStep L mw ϱ Rw S n) (hL : 28 ≤ L) : 10 * S.L ^ mw < S.L ^ S.mT := by
+theorem IsWalkStep.ten_mul_pow_lt_pow_mT {mw Rw : ℕ} {ϱ : ℝ} {S : SeqDom}
+    (h : IsWalkStep L mw ϱ Rw S n) (hL : 28 ≤ L) : 10 * S.L ^ mw < S.L ^ S.mT := by
   rw [h.L_eq]
   refine lt_of_lt_of_le ?_ (h.walkBlock_le.trans (Nat.pow_le_pow_right (by omega) S.mM_le))
   exact Nat.mul_lt_mul_of_pos_right (by nlinarith only [hL]) (pow_pos (by omega) mw)
@@ -160,7 +160,7 @@ theorem SuppliesFamiliesWith.suppliesFamilies {W : LocalisationWalkConstants L}
 /-- On a configuration of Core `thm:walks` with admissible quadruple `(U,0,0,J)`,
 supply the families of Core `prop:parameter-field` for the empty centre. -/
 def Supplies (W : LocalisationWalkConstants L) (hG : G.LieInput) : Prop :=
-  ∀ {S : SeqDom} {n m : ℕ} {κ γ : ℝ}, IsSeparatedWalkStep L W.w 1 W.P.size.R_sf S n →
+  ∀ {S : SeqDom} {n m : ℕ} {κ γ : ℝ}, IsWalkStep L W.w 1 W.P.size.R_sf S n →
     ∀ hw : W.w ≤ S.mM,
     let T := walkSeq S n W.w hw (retained_base_cells hw)
     W.Estimates T m κ → m + n ≤ T.mT + T.k → 0 ≤ κ →

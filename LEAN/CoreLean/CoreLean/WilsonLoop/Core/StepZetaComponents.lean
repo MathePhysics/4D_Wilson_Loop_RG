@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ZetaComponents
-public import CoreLean.WilsonLoop.Core.StepGroupingUnion
+public import CoreLean.WilsonLoop.Core.StepGroupingFactors
 public import CoreLean.WilsonLoop.Core.TouchComponents
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetBiUnion
 
@@ -63,16 +62,20 @@ local notation "rf" => refine (C.s (ord + 1) hk) (C.r (ord + 1) hk)
 
 variable {P Q : Finset (C.s (ord + 1) hk).Idx} {Ω X : Finset (C.r (ord + 1) hk).Idx}
 
+/-- The complement of `D₂` is `𝖯'^∼ ∪ Z'^{∼5}_n`. -/
+theorem compl_D₂ : (ℓ.D₂ hk P)ᶜ = enlarge (pr P) ∪ enlargeIter 5 (ℓ.Zp hk) :=
+  compl_compl _
+
 /-- The complement of `D₃` is `𝖯'^{∼2} ∪ Z'^{∼6}_n` (Core, `lem:step-weight-components`). -/
 theorem compl_D₃ : (ℓ.D₃ hk P)ᶜ = enlargeIter 2 (pr P) ∪ enlargeIter 6 (ℓ.Zp hk) := by
-  rw [D₃, compl_shrink, compl_D₂, enlargeIter_union,
+  rw [D₃, compl_shrink, compl_D₂, enlargeIter_union, ← enlargeIter_one (pr P),
     enlargeIter_enlargeIter, enlargeIter_enlargeIter]
 
 /-- **The complement of the region `Ω_{n+1}`** (Core, `eq:new-omega`): it is
 `𝖰'^{∼2} ∪ 𝖯'^{∼4} ∪ Z'^{∼8}_n`. -/
 theorem compl_newΩ : (ℓ.newΩ hk P Q)ᶜ =
     enlargeIter 2 (pr Q) ∪ (enlargeIter 4 (pr P) ∪ enlargeIter 8 (ℓ.Zp hk)) := by
-  rw [newΩ, compl_compl, compl_D₂, enlargeIter_union,
+  rw [newΩ, compl_compl, compl_D₂, enlargeIter_union, ← enlargeIter_one (pr P),
     enlargeIter_enlargeIter, enlargeIter_enlargeIter]
 
 /-- **The pairs of a component** (Core, `lem:step-weight-components`): `𝖯_k` and `𝖰_k` are unions of

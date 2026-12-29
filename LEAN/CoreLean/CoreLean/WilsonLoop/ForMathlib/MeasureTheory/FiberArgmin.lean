@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 public import Mathlib.Topology.Separation.GDelta
 
-@[expose] public section
-
 /-!
 # Measurability of the observable at the minimisers over the fibres of a closed relation
 
@@ -44,6 +42,8 @@ In the project they give the Borel measurability of the plaquette test of the Ba
 space of configurations, `R` the closed graph of the constraints, `A` the action and `φ` the
 plaquette observable.
 -/
+
+@[expose] public section
 
 open Set
 

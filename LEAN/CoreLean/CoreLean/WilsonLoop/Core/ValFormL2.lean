@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.FieldAverageLinear
 public import CoreLean.WilsonLoop.GaugeGroup.LieL2
 
-@[expose] public section
-
 /-!
 # The `𝔤`-valued `ℓ²` forms and the `𝔤`-valued forms of the field averages
 
@@ -18,6 +16,8 @@ The two readings agree through `WithLp.ofLp`.
 * `CoreLean.WilsonLoop.valForm1L2_apply_eq_valForm`: `valForm1L2 hG n f = valForm hG f.ofLp`.
 * `CoreLean.WilsonLoop.valForm1L2_eq_valForm_comp`: the same identity of real linear maps.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,8 +3,6 @@ module
 public import Mathlib.Data.List.FinRange
 public import Mathlib.Data.List.Rotate
 
-@[expose] public section
-
 /-!
 # Rotating a list and replacing its elements by lists
 
@@ -30,6 +28,8 @@ A Mathlib candidate, for `Mathlib/Data/List/Rotate.lean` (`List.flatMap_flatten`
   intervals, [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), before `def:loop-ensemble` and Section
   `sec:dressed-loops`.
 -/
+
+@[expose] public section
 
 namespace List
 

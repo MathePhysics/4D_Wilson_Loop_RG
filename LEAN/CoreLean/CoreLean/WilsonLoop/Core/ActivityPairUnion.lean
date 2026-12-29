@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.ConditionedActivities
 public import CoreLean.WilsonLoop.Core.ResummedTermUnion
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 
-@[expose] public section
-
 /-!
 # The pairs `(Z, Z₀)` of a union of separated parts — `lem:fluctuation-identity`(iii)
 
@@ -57,6 +55,8 @@ connected.
 * Core, `lem:fluctuation-identity`(iii) (the proof, "Two facts on components" and "(iii)"),
   `def:fluctuation-activities`(iii),(v).
 -/
+
+@[expose] public section
 
 open Finset SimpleGraph
 

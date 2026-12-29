@@ -34,7 +34,7 @@ proposition in `Core/MinimiserComparison.lean`; this file reads its statement on
   own in `minimiserFloors` and a lemma like `hasRestrictionComparison_of_minimiserFloors_le`.  The
   definitions are choices, and are to be used through these lemmas only.
 * **The relation `R₂ ≥ R₁`** of the Core.  Upstream proves `prop:comparison`
-  (`RetainedVariational.retained_minimiser_comparison_moved_orbit`) at a width `R₂` with
+  (`RetainedVariational.retained_minimiser_comparison_and_two_moves`) at a width `R₂` with
   `L(20 + 5R₁) + 6 ≤ R₂`, for its number `R₁`, which exists inside that theorem only.  The floors
   ask for the conclusion, the proposition at `(m₁, R₂)`, and not for the relation: the number `R₁`
   has no name to which a lemma could refer.

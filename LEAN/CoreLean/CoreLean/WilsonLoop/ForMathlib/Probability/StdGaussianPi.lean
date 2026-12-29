@@ -3,8 +3,6 @@ module
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.PiDependsOn
 
-@[expose] public section
-
 /-!
 # The standard Gaussian measure of a product of Euclidean spaces
 
@@ -35,6 +33,8 @@ takes them.  `map_pi_stdGaussian` is a Mathlib candidate, next to
   `lem:fluctuation-identity`(iii): "the component of `v(s; X)` on `S₀(Z₀ⁱ)` depends on `X` only at
   disjoint sets of bonds, the standard Gaussian measure being the product over the bonds".
 -/
+
+@[expose] public section
 
 open MeasureTheory WithLp Function
 

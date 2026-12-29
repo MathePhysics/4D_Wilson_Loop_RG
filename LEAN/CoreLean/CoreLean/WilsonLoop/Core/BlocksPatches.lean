@@ -4,8 +4,6 @@ public import CoreLean.BlockPartition
 public import CoreLean.WideClassCover
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
 
-@[expose] public section
-
 /-!
 # Additions to upstream's lattice model of the sequences of domains
 
@@ -31,6 +29,8 @@ Lemmas in upstream's namespace `CoreLean.Blocks` (`CoreLean/BlockLattice.lean`,
 * `CoreLean.Blocks.DomSeq.RegWide.of_two_true`: the regularity on the wide class to the second
   order (`def:regular-pairs`(ii)) implies the regularity to the first order.
 -/
+
+@[expose] public section
 
 open Finset
 

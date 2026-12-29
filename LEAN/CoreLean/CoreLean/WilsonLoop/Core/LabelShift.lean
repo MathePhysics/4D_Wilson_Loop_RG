@@ -34,7 +34,7 @@ This file states these relations for the cube systems and the labels of the Core
 ## Main statements
 
 * `blockSite_surjective`, `blockSite_scaleSite`: the blocking is onto, and it inverts the inclusion
-  `scaleSite` of the coarse lattice.
+  `scaleSite` of the coarse lattice; `blockPreimage_injective`: so the preimage is injective.
 * `Label.AgreeShifted.Z_succ`: the regions of large fields of run B at the scale `j + 1` are the
   preimages of those of run A at the scale `j`, for `j ≥ 1`.
 * `Label.exists_mem_largeComponents_of_mem_Z`: the components cover the region of large fields.
@@ -46,7 +46,7 @@ This file states these relations for the cube systems and the labels of the Core
   sizes (`blockIdx` is), and its properties use the equation.
 * The extra step of run B is not part of `Label.AgreeShifted`: the matched terms are those whose
   extra step is trivial, and [WL] `lem:matched-decomposition` characterises them by the labels
-  (`TwoRunTerms.matching_Z_one_eq_empty`, `TwoRunTerms.mem_range_matching_of_Z_one_eq_empty`).
+  (`StoppingTerms.Matching.Z_one_eq_empty`, `StoppingTerms.Matching.mem_range_of_Z_one_eq_empty`).
 * The exponent `e_R(0)` of run B, of its extra step, is not determined by run A and is left free
   in `CubeSystem.IsShift`; `CubeSystem.succ` takes `e_R(0)` of run A.
 
@@ -152,6 +152,19 @@ theorem blockPreimage_nonempty (h : s * m = n) (hs : Odd s) {Y : Finset (Site m)
 theorem blockPreimage_eq_empty (h : s * m = n) (hs : Odd s) {Y : Finset (Site m)} :
     blockPreimage s n Y = ∅ ↔ Y = ∅ := by
   simpa only [not_nonempty_iff_eq_empty] using (blockPreimage_nonempty h hs).not
+
+/-- **The preimage under the blocking is injective**: the blocking is onto
+(`blockSite_surjective`). -/
+theorem blockPreimage_injective (h : s * m = n) (hs : Odd s) :
+    Function.Injective (blockPreimage (m := m) s n) := fun Y Y' hY ↦ by
+  ext y
+  obtain ⟨x, rfl⟩ := blockSite_surjective h hs y
+  rw [← mem_blockPreimage, hY, mem_blockPreimage]
+
+@[simp]
+theorem blockPreimage_empty : blockPreimage (m := m) s n ∅ = ∅ := by
+  ext x
+  simp
 
 end Blocking
 

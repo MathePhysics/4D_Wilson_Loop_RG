@@ -45,11 +45,6 @@ representative `S-eq:top-split` of the functional of the top level at `U = 1`
 * `LinearMap.IsPositive.isUnit_comp_comp_add_comp_comp_adjoint`: `(1 - Q) X (1 - Q) + Q` is
   invertible.
 
-## Implementation notes
-
-A Mathlib candidate, with `SchurComplementOperator.lean`, for
-`Mathlib/Analysis/InnerProductSpace/Positive.lean`.
-
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets"), `S-prop:top-level` (a),

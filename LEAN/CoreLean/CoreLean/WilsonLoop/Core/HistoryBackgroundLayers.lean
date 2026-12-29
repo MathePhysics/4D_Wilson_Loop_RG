@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.OperationHistory
 public import CoreLean.WilsonLoop.Core.HistoryBlockLayers
 public import CoreLean.WilsonLoop.Core.MinimiserSupport
 

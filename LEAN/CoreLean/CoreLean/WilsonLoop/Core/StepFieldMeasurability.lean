@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
 public import CoreLean.WilsonLoop.Core.StepField
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.BorelSpace.ContinuousOn
 
-@[expose] public section
-
 /-!
 # The field of the step identity is Borel in all its variables
 
@@ -70,6 +68,8 @@ domain of the integrals, in the setting of `thm:minimiser`.
 * Core, `thm:step-identity` and its proof, `thm:fluctuation-coordinates`(iii), `eq:jacobian`,
   `eq:step-constant`, `def:step-weights`(iii), `def:coordinate-setting`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 

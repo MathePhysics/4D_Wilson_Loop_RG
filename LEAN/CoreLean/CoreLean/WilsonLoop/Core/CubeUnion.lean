@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.LinearSize
 
-@[expose] public section
-
 /-!
 # Unions of cubes of nested grids and their enlargements
 
@@ -47,6 +45,8 @@ those of `cover (Y^∼)` (`CoreLean.WilsonLoop.CubeGrid.meet`), which is the `X'
 * `CoreLean.WilsonLoop.CubeGrid.linSizeRel_meet_le`: `t d(Z'; D') ≤ (1 + 486 / t) d(Z; D)`
   (`lem:contracted-geometry`(iii), from upstream's `CoreLean.Contracted.Grid.contracted_iii`).
 -/
+
+@[expose] public section
 
 open Finset
 

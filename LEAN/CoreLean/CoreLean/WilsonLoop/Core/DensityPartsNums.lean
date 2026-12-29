@@ -70,7 +70,7 @@ def StepPartsHold {N : ℕ} [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrie
       -- the block sizes
       (_ : 8 ≤ C.M) (_ : ∀ i ≤ n + 1, 24 ≤ C.R i) (_ : (24 + 2 * F.RW) * C.L ^ mw * C.L ≤ C.L ^ C.eM) (_ : 6 * C.L * (21 * C.L) * C.L ^ m₁ ≤ C.L ^ mw) (_ : 10 * C.L ^ C.eM < C.L ^ C.mT)
       {m₂ R₁ : ℕ} {CS δ₀ : ℝ} (_ : StepSizes S.seqDom n mw hmw' hC (F.δ / 4) m₂ R₁ CS δ₀) (_ : MoveSeq (hS R₀) (oldSeq S.seqDom n)) (_ : 3 ≤ mw)
-      (_ : (C.L : ℝ) ^ 12 * layerOmega S.seqDom mw F ≤ 1 / 2)
+      (_ : (C.L : ℝ) ^ 12 * layerOmega S.seqDom F ≤ 1 / 2)
       -- the constants of the density
       (_ : κ ≤ c.κ) (_ : 5 * (kappaC + 7) ≤ c.κ) (_ : 2 ^ 10 * c.κ ≤ κp) (_ : F.β ≤ Q.βd) (_ : Q.βd < 1) (_ : c.B₀ = B₀) (_ : ∀ i ≤ n, 0 ≤ c.ϱ i ∧ c.ϱ i ≤ s.ĝ i ^ κ₀)
       (_ : c.collection.depthConstant { D with γ := γ, γ_pos := hγ } C f cρ ≤ KD) (_ : ∀ i ≤ n, c.collection.ρ₀ i = s.α₀ i / f) (_ : ∀ i ≤ n, c.collection.ρ₁ i = s.α₁ i / f)
@@ -223,7 +223,7 @@ theorem exists_gamma_stepParts {N : ℕ} [NeZero N] (G : GaugeGroup N) [CompactS
       exact (mul_le_mul h4 (h4.trans hd2) h5 hd0.le).trans_eq (mul_one d)
     refine le_of_eq_of_le (congrArg₂ (fun x y : ℝ => x * y ^ 2) gc g3) ?_
     exact ((mul_le_mul_of_nonneg_left h6 hCul).trans hd3).trans_eq ga.symm
-  have hLω4 : (C.L : ℝ) ^ 4 * layerOmega S.seqDom mw F ≤ 1 / 2 := by
+  have hLω4 : (C.L : ℝ) ^ 4 * layerOmega S.seqDom F ≤ 1 / 2 := by
     have h1 : (C.L : ℝ) ^ 4 ≤ (C.L : ℝ) ^ 12 := pow_le_pow_right₀ (by exact_mod_cast C.L_pos) (by norm_num)
     exact (mul_le_mul_of_nonneg_right h1 (by unfold layerOmega; positivity)).trans hLω
   rw [← hLC] at w2 w3 w5

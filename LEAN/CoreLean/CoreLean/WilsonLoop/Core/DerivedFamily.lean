@@ -130,7 +130,8 @@ structure IsDerivedNumbers (S : SeqDom) (N : ℕ) (ρ : StepRadii) (r₀ r₁ c 
   min_le : min α₀ α₁ ≤ c * r₀
 
 /-- **The moves over a base**: the moved pair is a pair of `𝔓_m(X̂)`, if it is a representative over the gauge field of the base. -/
-theorem IsMoveBase.move_mem (hComplex : G.carrier ≤ G.complexified) (hn : IsDerivedNumbers S N ρ r₀ r₁ c m α₀ α₁) {P : PairData S N}
+theorem IsMoveBase.move_mem {X : Set Torus} (hComplex : G.carrier ≤ G.complexified)
+    (hn : IsDerivedNumbers S N ρ r₀ r₁ c m α₀ α₁) {P : PairData S N}
     (hP : IsMoveBase Q ρ r₀ r₁ c 𝓡 𝓡₀ m X P) {q : RetainedSmallField.PairOn (N := N) S X} (hq1 : q.1 = restrictSupport S (fineSet S X) P.Ub)
     (hq2 : ∀ b : XBonds S X, IsInteriorBond S (fineSet S X) b.val.1 b.val.2 → q.2 b = P.J b.val.1 b.val.2) {A : Forms}
     {ψ' : Form0 N (SequenceAverages.N0 S)} (hA : IsMoveField Q m X P.U (c * r₀) A ψ') {A'' : XBonds S X → Mat}
@@ -161,7 +162,8 @@ def baseArgs (Q : PairSetting hG S) (ρ : StepRadii) (r₀ r₁ c : ℝ) (𝓡 �
         supportGauge p.2 w = restrictSupport S (fineSet S X) P.U}
 
 /-- The restriction of a base is an argument. -/
-theorem mem_baseArgs {P : PairData S N} (hP : IsMoveBase Q ρ r₀ r₁ c 𝓡 𝓡₀ m X P ∨ P = trivialData hG m X) :
+theorem mem_baseArgs {X : Set Torus} {P : PairData S N} (hP : IsMoveBase Q ρ r₀ r₁ c 𝓡 𝓡₀ m X P ∨ P
+    = trivialData hG m X) :
     (restrictPair S X P.Ub P.J, restrictSupport S (fineSet S X) P.U) ∈ baseArgs Q ρ r₀ r₁ c 𝓡 𝓡₀ m X :=
   ⟨fun _ => 1, fun _ => G.carrier.one_mem, P, hP, by rw [RetainedUnit.gaugePair_one]; rfl, fun b _ => by rw [RetainedUnit.gaugePair_one]; rfl,
     supportGauge_id _⟩
@@ -218,7 +220,8 @@ def derivedDomain (𝓡 𝓡₀ : Set (Root S N)) (hComplex : G.carrier ≤ G.co
       _, A'', h4⟩
 
 /-- **The bases are arguments of the class**, with their gauge fields. -/
-theorem IsMoveBase.mem_arg (hComplex : G.carrier ≤ G.complexified) (hn : IsDerivedNumbers S N ρ r₀ r₁ c m α₀ α₁)
+theorem IsMoveBase.mem_arg {X : Set Torus} (hComplex : G.carrier ≤ G.complexified)
+    (hn : IsDerivedNumbers S N ρ r₀ r₁ c m α₀ α₁)
     (hgr : RepGauge Q m α₀ α₁)
     (htr : ∀ X, IsLocDomain S m X → IsMoveBase Q ρ r₀ r₁ c 𝓡 𝓡₀ m X (trivialData hG m X)) {P : PairData S N}
     (hP : IsMoveBase Q ρ r₀ r₁ c 𝓡 𝓡₀ m X P) :
@@ -227,7 +230,8 @@ theorem IsMoveBase.mem_arg (hComplex : G.carrier ≤ G.complexified) (hn : IsDer
 
 /-- **The restriction of a real root of the first two forms** to an interior domain of the scale `m` is a base of the moves, if its gauge field satisfies (E2)
 with the number `θ` and its restriction is a representative of `𝔘^c_m(X̂; α₀, α₁)` over it (`lem:minimiser-moves`). -/
-theorem isMoveBase_of_root (hComplex : G.carrier ≤ G.complexified) (hn : IsDerivedNumbers S N ρ r₀ r₁ c m α₀ α₁) {rt : Root S N} (hrt : rt ∈ 𝓡₀)
+theorem isMoveBase_of_root {X : Set Torus} (hComplex : G.carrier ≤ G.complexified)
+    (hn : IsDerivedNumbers S N ρ r₀ r₁ c m α₀ α₁) {rt : Root S N} (hrt : rt ∈ 𝓡₀)
     {Ω : ℕ → Set Torus} (hb : IsBelow rt.P m Ω X) (hint : (rt.P.restrict m Ω X).IsInterior) (hsep : (rt.P.restrict m Ω X).IsSeparated)
     (hU : ∀ μ x, rt.P.U μ x ∈ G.carrier) (hUb : rt.P.Ub = rt.P.U) (hJ : ∀ μ x, rt.P.J μ x ∈ G.lie)
     (hE2 : LayerGauges S G Q.Br Ω m X (fun _ => ρ.θ * r₀) rt.P.U) {A' : XBonds S X → Mat}
@@ -238,7 +242,8 @@ theorem isMoveBase_of_root (hComplex : G.carrier ≤ G.complexified) (hn : IsDer
 
 /-- **The background is an argument of the class** on the interior domains, where it satisfies (E2) with the number `θ` and is a representative of the
 space (`prop:localised-action`, the last paragraph). -/
-theorem background_mem_arg (hComplex : G.carrier ≤ G.complexified) (hn : IsDerivedNumbers S N ρ r₀ r₁ c m α₀ α₁)
+theorem background_mem_arg {X : Set Torus} (hComplex : G.carrier ≤ G.complexified)
+    (hn : IsDerivedNumbers S N ρ r₀ r₁ c m α₀ α₁)
     (hgr : RepGauge Q m α₀ α₁)
     (htr : ∀ X, IsLocDomain S m X → IsMoveBase Q ρ r₀ r₁ c 𝓡 𝓡₀ m X (trivialData hG m X)) {rt : Root S N} (hrt : rt ∈ 𝓡₀) {U : Cfg}
     (hPb : rt.P.Ub = U) (hPJ : rt.P.J = current (aC S) hG U) (hPU : rt.P.U = U) (hU : ∀ μ x, U μ x ∈ G.carrier) {Ω : ℕ → Set Torus}

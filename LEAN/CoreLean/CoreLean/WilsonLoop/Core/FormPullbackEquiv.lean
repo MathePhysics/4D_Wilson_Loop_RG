@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
 public import CoreLean.WilsonLoop.Core.FormPullback
 
-@[expose] public section
-
 /-!
 # The pull-back of the complex `1`-forms is an equivalence
 
@@ -40,6 +38,8 @@ under the symmetries of the lattice (`unitQ_pullback`).
 
 * Core `def:grid-maps`(iii), `lem:permuted-grid-maps`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

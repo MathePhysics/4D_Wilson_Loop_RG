@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.UnitAverageSubspace
 public import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
 
-@[expose] public section
-
 /-!
 # The reality of the average on the unit lattice: `lem:unit-average-bond`(iv)
 
@@ -62,6 +60,8 @@ real: they take values in `𝔤`.
 * Core, `lem:unit-average-bond`(iv) and its proof, `lem:logarithm`(ii), `lem:lie-algebra`,
   `lem:average`(i).
 -/
+
+@[expose] public section
 
 open Matrix Filter Topology
 

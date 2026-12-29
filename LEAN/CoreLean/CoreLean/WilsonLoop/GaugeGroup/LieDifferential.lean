@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
 public import CoreLean.WilsonLoop.GaugeGroup.ComplexRepresentation
 public import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
 
-@[expose] public section
-
 /-!
 # The differential of a representation as a Lie-algebra homomorphism, and its trace form
 
@@ -79,6 +77,8 @@ For a unitary representation `π` of `G`, [WL] uses three properties of the diff
   `lem:invariant-forms`.
 * B. C. Hall, *Lie Groups, Lie Algebras, and Representations*, Theorem 3.28.
 -/
+
+@[expose] public section
 
 open Complex
 

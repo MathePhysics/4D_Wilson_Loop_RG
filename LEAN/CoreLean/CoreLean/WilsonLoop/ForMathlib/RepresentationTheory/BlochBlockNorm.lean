@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.LogDet
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 
-@[expose] public section
-
 /-!
 # Norms of the blocks, and the Hessian of `log det` of a block
 
@@ -51,6 +49,8 @@ derivatives, uniformly in the torus.
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:one-loop-window` (Step 2), `S-lem:coercive-step`.
 -/
+
+@[expose] public section
 
 open Filter Module
 open scoped RealInnerProductSpace Topology

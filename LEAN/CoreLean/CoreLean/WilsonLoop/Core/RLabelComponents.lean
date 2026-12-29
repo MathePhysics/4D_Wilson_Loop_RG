@@ -1,7 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.TouchComponentFamilies
-public import CoreLean.WilsonLoop.Core.LabelComponentBonds
 public import CoreLean.WilsonLoop.Core.BoxWeightLocality
 public import CoreLean.WilsonLoop.Core.LabelComponents
 public import CoreLean.WilsonLoop.Core.ROperationOrder
@@ -63,6 +61,51 @@ namespace CoreLean
 namespace WilsonLoop
 
 open Cubes CubeGrid
+
+/-! ### The components of a union of cubes without some of its components -/
+
+namespace Cubes
+
+variable {m : ℕ} {X : Finset (Fin 4 → ZMod m)} {F : Finset (Finset (Fin 4 → ZMod m))}
+
+/-- **The components of `X` without the components `F` are the components of `X` not in `F`**
+(`SimpleGraph.parts_componentsIn_sdiff_sup` in the graph of the walls);
+`touchComponents_sdiff_biUnion` for the touch components. -/
+theorem components_sdiff_biUnion (hF : F ⊆ components X) :
+    components (X \ F.biUnion id) = components X \ F := by
+  rw [components_eq_parts_componentsIn] at hF ⊢
+  rw [← sup_eq_biUnion, components_eq_parts_componentsIn]
+  exact SimpleGraph.parts_componentsIn_sdiff_sup hF
+
+/-- **Removing components keeps the others**: a cube which lies in none of the components `F` of `X`
+has the same component in `X` and in `X` without the components `F`. -/
+theorem component_sdiff_biUnion (hF : F ⊆ components X) {c : Fin 4 → ZMod m}
+    (hc : c ∈ X \ F.biUnion id) : component (X \ F.biUnion id) c = component X c := by
+  obtain ⟨hcX, hcF⟩ := mem_sdiff.1 hc
+  have h : component X c ∈ components X \ F := mem_sdiff.2 ⟨mem_components.2 ⟨c, hcX, rfl⟩,
+    fun h ↦ hcF (mem_biUnion.2 ⟨_, h, self_mem_component hcX⟩)⟩
+  exact (component_eq_iff (components_sdiff_biUnion hF ▸ h)).2 (self_mem_component hcX)
+
+/-- **The touch components of `X` without the touch components `F` are the touch components of `X`
+not in `F`** (`SimpleGraph.parts_componentsIn_sdiff_sup` in the graph of the touching cubes). -/
+theorem touchComponents_sdiff_biUnion (hF : F ⊆ touchComponents X) :
+    touchComponents (X \ F.biUnion id) = touchComponents X \ F := by
+  unfold touchComponents at hF ⊢
+  rw [← sup_eq_biUnion]
+  exact SimpleGraph.parts_componentsIn_sdiff_sup hF
+
+/-- **Removing touch components keeps the others**: a cube which lies in none of the touch
+components `F` of `X` has the same touch component in `X` and in `X` without the components `F`. -/
+theorem touchComponent_sdiff_biUnion [NeZero m] (hF : F ⊆ touchComponents X) {c : Fin 4 → ZMod m}
+    (hc : c ∈ X \ F.biUnion id) : touchComponent (X \ F.biUnion id) c = touchComponent X c := by
+  obtain ⟨hcX, hcF⟩ := mem_sdiff.1 hc
+  have hX : touchComponent X c ∈ touchComponents X := mem_touchComponents.2 ⟨c, hcX, rfl⟩
+  have hcc : c ∈ touchComponent X c := (touchComponent_eq_iff hX).1 rfl
+  have h : touchComponent X c ∈ touchComponents X \ F :=
+    mem_sdiff.2 ⟨hX, fun h ↦ hcF (mem_biUnion.2 ⟨_, h, hcc⟩)⟩
+  exact (touchComponent_eq_iff (touchComponents_sdiff_biUnion hF ▸ h)).2 hcc
+
+end Cubes
 
 namespace Label
 

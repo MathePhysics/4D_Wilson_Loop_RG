@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Add
 
-@[expose] public section
-
 /-!
 # The derivative of a map which commutes with a translation
 
@@ -25,6 +23,8 @@ A Mathlib candidate, for `Mathlib/Analysis/Calculus/FDeriv/Add.lean`, next to
   derivative `f'` at `x + v` iff it has it at `x`.
 * `fderiv_add_eq_of_forall_add`: `D f (x + v) = D f x`.
 -/
+
+@[expose] public section
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E F : Type*} [NormedAddCommGroup E]
   [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f : E → F} {f' : E →L[𝕜] F}

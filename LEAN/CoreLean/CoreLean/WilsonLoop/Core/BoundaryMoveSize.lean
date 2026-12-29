@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoundaryMoveFn
 
-@[expose] public section
-
 /-!
 # The size of the form of a move on the blocks of a boundary term
 
@@ -12,6 +10,8 @@ term, and at most `tE` on its inner set, the size in the unit of a block of the 
 move is small (`smallMove_cutForm`), `u_𝐇⁻¹r` is a rotation for the term, and `𝒯_𝐇h` is a boundary field for it
 (`rotation_field_of_fieldBounds`), under the conditions `16C t_* ≤ θ_i (L/2)^{n-i}` and `8C t_*E ≤ 3·2^{-1}𝔡_i (L/2)^{n-i}`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator Topology
 open NormedSpace

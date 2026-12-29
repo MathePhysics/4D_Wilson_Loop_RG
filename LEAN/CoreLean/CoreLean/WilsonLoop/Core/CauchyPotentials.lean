@@ -6,8 +6,6 @@ public import CoreLean.LAIII39
 public import CoreLean.LAConn6
 public import CoreLean.WilsonLoop.Core.CauchyConstituents
 
-@[expose] public section
-
 /-!
 # The potentials of terms with the bound of Cauchy
 
@@ -23,6 +21,8 @@ construction of `prop:localised-action`.
 * `sum_cauchyPotential`, `cauchyPotential_eq_zero`: the part (i), and the sets with the potential zero.
 * `norm_cauchyPotential_le`: the part (iii).
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 open Filter Topology Metric

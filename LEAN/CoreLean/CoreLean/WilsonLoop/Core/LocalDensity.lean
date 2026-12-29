@@ -1,8 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoundarySupport
-public import CoreLean.WilsonLoop.Core.CollectedTerms
 public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
+public import CoreLean.WilsonLoop.Core.CollectedTerms
 public import CoreLean.WilsonLoop.Core.InitialDensity
 
 /-!
@@ -31,6 +31,8 @@ from `def:density`:
 * `CoreLean.WilsonLoop.Density.HistoryIndexing.Glues`: the condition (G₀).
 * `CoreLean.WilsonLoop.BoundaryFamily.SameTermAt`, `RTermFamily.collectedDomain`: two boundary terms are the
   same function; the domain of a collected boundary term.
+* `CoreLean.WilsonLoop.Density.HistoryIndexing.LabelsLocal`: the clause of the condition (L) on the
+  sets of the labels.
 * `CoreLean.WilsonLoop.Density.HistoryIndexing.SatisfiesL`: the condition (L);
   `Density.HistoryIndexing.IsLocal`: (L) and (G₀), "local with the width `w`".
 * `CoreLean.WilsonLoop.CoreTerm.boundaryCount`, `CoreTerm.HasCountableBoundaryTerms`,
@@ -40,6 +42,8 @@ from `def:density`:
 
 * `CoreLean.WilsonLoop.Density.HistoryIndexing.label_eq_of_index_eq`: the label of a term is a
   function of its index.
+* `CoreLean.WilsonLoop.Label.AgreeIn.mem_largeCubes_iff`: labels which agree in a set have the same
+  cubes of their regions of large fields in it.
 * `CoreLean.WilsonLoop.Density.hasCountableBoundaryTerms_initial`,
   `Density.isLocal_initialIndexing`: the density `ϱ₀` has countable boundary terms, and with its
   indexing by the empty history it is local with every width.
@@ -478,8 +482,7 @@ theorem SatisfiesL.nonempty_sameOn (h : I.SatisfiesL c f w)
     (hXK : (C.pi n hn).unionSites X ⊆ (C.r n hn).unionSites K) :
     Nonempty ((f t).SameOn (f t') X) :=
   let ⟨_, _, h⟩ := h
-  let ⟨e, _⟩ := (h K t t' hK).fields
-  ⟨e X hX hXK⟩
+  ⟨(h K t t' hK).fields.choose X hX hXK⟩
 
 /-- **The condition (L) for the `𝐑`-terms**: the `𝐑`-terms with support in `K` of a term are terms,
 with the same function, of every term whose index agrees with that of the first on `K^{∼w}`. -/
@@ -492,6 +495,32 @@ theorem SatisfiesL.mem_rDomains_and_sameTermAt (h : I.SatisfiesL c f w)
       ((ϱ.term t).rFamily j).SameTermAt ((ϱ.term t').rFamily j) X :=
   let ⟨_, _, h⟩ := h
   (h K t t' hK).rTerm j X hX hXK
+
+/-- **The condition (L) for the domains of the boundary terms**: the domains of the boundary terms
+with support in `K` of a term are domains of boundary terms of every term whose index agrees with
+that of the first on `K^{∼w}`.  That the terms are the same functions, at fields which correspond
+at the components in `K`, is the clause `AgreeNear.fields`. -/
+theorem SatisfiesL.mem_boundaryDomains (h : I.SatisfiesL c f w)
+    (hK : C.AgreeOn ((C.r n hn).unionSites (Cubes.enlargeIter w K)) (I.index t) (I.index t'))
+    {j : Fin n} {X : Finset (C.pi ((j : ℕ) + 1) ((ϱ.term t).label.succ_le_k j)).Idx}
+    (hX : X ∈ (ϱ.term t).label.boundaryDomains j)
+    (hXK : ((ϱ.term t).bFamily j).support X ⊆ (C.r n hn).unionSites K) :
+    X ∈ (ϱ.term t').label.boundaryDomains j :=
+  let ⟨_, _, h⟩ := h
+  (h K t t' hK).boundary j X hX hXK
+
+/-- **The condition (L) for the relic regions**: the relic regions of a term whose relic terms have
+their support in `K` are relic regions of every term whose index agrees with that of the first on
+`K^{∼w}`.  That the relic terms have the same marked cube and are the same functions, at fields
+which correspond at the components in `K`, is the clause `AgreeNear.fields`. -/
+theorem SatisfiesL.mem_relics (h : I.SatisfiesL c f w)
+    (hK : C.AgreeOn ((C.r n hn).unionSites (Cubes.enlargeIter w K)) (I.index t) (I.index t'))
+    {r : ℕ × Finset (Site C.size)} (hr : r ∈ (ϱ.term t).label.relics)
+    (hrK : ((ϱ.term t).relicTerm r hr).term.support {((ϱ.term t).relicTerm r hr).cube} ⊆
+      (C.r n hn).unionSites K) :
+    r ∈ (ϱ.term t').label.relics :=
+  let ⟨_, _, h⟩ := h
+  (h K t t' hK).relic r hr hrK
 
 end Clauses
 
@@ -590,6 +619,14 @@ variable {C : CubeSystem} {G : GaugeGroup N} {n : ℕ} [CompactSpace G.carrier]
 `eq:countable`; a hypothesis of `thm:step-density`): those of every term. -/
 def HasCountableBoundaryTerms (ϱ : Density C G n) : Prop :=
   ∀ t, (ϱ.term t).HasCountableBoundaryTerms
+
+omit [CompactSpace G.carrier] in
+/-- The boundary terms of `ϱ` with other shared data are countable iff those of `ϱ` are: the count
+reads the terms only. -/
+@[simp]
+theorem hasCountableBoundaryTerms_withCouplings (ϱ : Density C G n) (D : DensityCouplings N C) :
+    (ϱ.withCouplings D).HasCountableBoundaryTerms ↔ ϱ.HasCountableBoundaryTerms :=
+  Iff.rfl
 
 /-- The boundary terms of the density `ϱ₀` are countable. -/
 theorem hasCountableBoundaryTerms_initial (g : ℕ → ℝ) :

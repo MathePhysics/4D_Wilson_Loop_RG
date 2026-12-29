@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepGaussian
 public import CoreLean.WilsonLoop.Core.FluctuationGaussian
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCompress
 
@@ -44,6 +43,15 @@ namespace CoreLean.WilsonLoop
 
 variable {T T' F : Type*} [Fintype T] [Fintype T'] [NormedAddCommGroup F]
   [InnerProductSpace ℝ F] {f : T' → T}
+
+/-- **The pairing with a function extended by zero**:
+`⟨B, ext x⟩_T = ⟨B ∘ f, x⟩_{T'}` for an injective `f`. -/
+theorem fluctPairing_extendByZero (hf : Injective f) (B : T → F) (x : T' → F) :
+    fluctPairing T F B (ExtendByZero.linearMap ℝ F f x) = fluctPairing T' F (B ∘ f) x := by
+  rw [fluctPairing_apply, fluctPairing_apply]
+  refine (Fintype.sum_of_injective f hf _ _ (fun b hb ↦ ?_) fun b ↦ ?_).symm
+  · rw [ExtendByZero.linearMap_apply, extend_apply' _ _ _ hb, Pi.zero_apply, inner_zero_right]
+  · rw [ExtendByZero.linearMap_apply, hf.extend_apply, comp_apply]
 
 /-- **The restriction along an injective `f` is the adjoint of the extension by zero** for the
 pairings (`fluctPairing_extendByZero`). -/

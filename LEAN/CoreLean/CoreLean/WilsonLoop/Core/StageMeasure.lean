@@ -25,6 +25,8 @@ the tests `φ_m χ'_j χ'^{(j)}`, is bounded by a power of `δ'_j` times the int
   `‖g_j B_j‖_∞ < δ'_j` on the support of `χ'^{(j)}` (part (i)).
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageNumbers.stageDensity_le`: the bound of the Jacobian
   of the stage (part (i); its positivity is `IsStageNumbers.stageDensity_pos`).
+* `CoreLean.WilsonLoop.MinimiserConstants.IsStageNumbers.exists_stageChainWeight_le`: the density
+  of the composite of the stages is bounded uniformly in the data.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageNumbers.lintegral_stageTests_mul_le`: the bound of
   the integral (part (iii)).
 
@@ -165,6 +167,35 @@ theorem IsStageNumbers.stageDensity_le {m : ℕ} (hm : P.oldOrder n + m < n)
     haarDensity_le_haarDensitySup (lt_log_two_of_mul_le_unitFixedRadius hr'.pos C.L_pos ha)
       ((norm_val_le_norm_lieForm _ s).trans hp.2)).trans_eq ?_
   rw [Finset.prod_const, Finset.card_univ, Fintype.card_coe, card_starBonds_stageCoordinateSets]
+
+include hN hc in
+/-- **The density of a stage, as a step of the chain, is bounded uniformly in the data**
+(`stageDensity_le`, whose bound does not depend on the data; zero off the domain and beyond the
+last stage). -/
+theorem IsStageNumbers.exists_stageStepWeight_le (m : ℕ) :
+    ∃ M : NNReal, ∀ V₀ y, hX.stageStepWeight hL 𝔫 V₀ m y ≤ M := by
+  classical
+  by_cases hm : P.oldOrder n + m < n
+  · obtain ⟨M, hM⟩ : ∃ M, ∀ V p, p ∈ hX.stageCoordinateDomain hL 𝔫 m hm V →
+        hX.stageDensity hL 𝔫 m hm V p ≤ M := ⟨_, fun _ _ ↦ hN.stageDensity_le hc hX hL hm⟩
+    refine ⟨M.toNNReal, fun V₀ y ↦ ?_⟩
+    rw [hX.stageStepWeight_of_lt hL 𝔫 V₀ hm, Function.comp_apply]
+    simp only [Function.uncurry, stageStepDensity, Function.curry_apply, Set.piecewise]
+    split_ifs with hd
+    · exact ENNReal.ofReal_le_ofReal (hM _ _ hd)
+    · exact zero_le
+  · exact ⟨0, fun V₀ y ↦ by simp [stageStepWeight, hm]⟩
+
+include hN hc in
+/-- **The density of the composite of the stages is bounded uniformly in the data** (Core,
+`eq:stage-jacobian` at the stages `h, …, n - 1`): the product of the bounds of the stages
+(`exists_stageStepWeight_le`). -/
+theorem IsStageNumbers.exists_stageChainWeight_le :
+    ∃ M : NNReal, ∀ V₀ x, hX.stageChainWeight hL 𝔫 V₀ x ≤ M := by
+  choose M hM using hN.exists_stageStepWeight_le hc hX hL
+  refine ⟨∏ k ∈ range (n - P.oldOrder n), M k, fun V₀ x ↦ ?_⟩
+  push_cast
+  exact prod_le_prod fun k _ ↦ hM k V₀ _
 
 include hN hc in
 /-- **The tests at the field with given coordinates** (Core, the proof of

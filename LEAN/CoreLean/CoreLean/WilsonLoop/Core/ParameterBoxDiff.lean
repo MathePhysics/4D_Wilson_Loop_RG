@@ -7,8 +7,6 @@ public import Mathlib.Data.Finset.Piecewise
 public import Mathlib.LinearAlgebra.Multilinear.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
 
-@[expose] public section
-
 /-!
 # The alternating sum over the corners of a box — Core `lem:parameter-expansion`
 
@@ -46,6 +44,8 @@ take values in any type `R` with `0` and `1` (the Core's parameters are complex)
 
 * Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:parameter-expansion`.
 -/
+
+@[expose] public section
 
 open Function
 

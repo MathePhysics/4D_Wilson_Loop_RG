@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 public import CoreLean.WilsonLoop.Core.StepSetting
 
-@[expose] public section
-
 /-!
 # The central bonds and the forms carried by one bond under the symmetries of the lattice
 
@@ -34,6 +32,8 @@ These are the lattice facts behind the covariance of the map `h` of Core `def:un
 * Core `def:grid-maps`(iii), `def:step-setting`(ii), `def:unit-average`(ii),
   `lem:permuted-grid-maps`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

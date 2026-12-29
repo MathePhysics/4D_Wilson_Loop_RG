@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.JacobianLevelUnitLocalField
 public import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 
-@[expose] public section
-
 /-!
 # The passage of the pairs to the hypotheses of `lem:jacobian-factor` — `lem:pair-terms`(i)
 
@@ -68,6 +66,8 @@ holomorphy of the terms `𝖹(X; ·)` in the representatives.
   `prop:unit-linearising`(iv), `lem:unit-objects`, `lem:unit-local-field`, `def:pair-space`,
   `eq:space-admissible`.
 -/
+
+@[expose] public section
 
 open Finset
 

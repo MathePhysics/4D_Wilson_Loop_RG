@@ -3,14 +3,13 @@ module
 public import CoreLean.WilsonLoop.Core.ActivitySumGeometry
 public import CoreLean.WilsonLoop.Core.DomainSum
 public import CoreLean.WilsonLoop.Core.LinearSizeBounds
-
-@[expose] public section
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.FinsetCover
 
 /-!
 # Potentials collected into terms of the next scale
 
-Core (`BALABAN_CORE.tex`) `lem:potential-collection`: numbers `v(Y)` on connected unions `Y` of cubes
-of a grid `g`, of the size `ε e^{-κ_a d(Y)}`, are collected by the sets `Y' = Y'_3`
+Core (`BALABAN_CORE.tex`) `lem:potential-collection`: numbers `v(Y)` on connected unions `Y` of
+cubes of a grid `g`, of the size `ε e^{-κ_a d(Y)}`, are collected by the sets `Y' = Y'_3`
 (`CubeGrid.activityCentre`) of cubes of the coarser grid `G`; the rate becomes
 `κ_b = 2(κ_a - κ_c) - 1`.
 
@@ -18,6 +17,8 @@ of a grid `g`, of the size `ε e^{-κ_a d(Y)}`, are collected by the sets `Y' = 
 * `sum_collectedPotential`, `norm_collectedPotential_le` (`eq:potential-collection`).
 * `rate_le_collectedRate`: the last statement, `κ_b ≥ 23κ/20` for `κ_a = 4κ/5`.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -72,13 +73,6 @@ theorem norm_collectedPotential_le (h : g.side ∣ G.side) (hL : 49 ≤ G.side /
     rw [hA, mul_assoc ε, ← Real.exp_add, ← Real.exp_add]
     refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) hε
     linarith only [mul_le_mul_of_nonneg_left h1 (show 0 ≤ 2 * (κa - kappaC) by linarith only [hκ])]
-  -- each set `Y` contains one of the cubes of `g` in `X'`
-  have hsub : 𝒴.filter (CubeGrid.activityCentre g G · = X') ⊆
-      (CubeGrid.refine g G X').biUnion fun q ↦ (domains g.num).filter (q ∈ ·) := fun Y hY ↦ by
-    obtain ⟨hY, hYX⟩ := mem_filter.1 hY
-    obtain ⟨q, hq⟩ := (h𝒴 Y hY).nonempty
-    exact mem_biUnion.2 ⟨q, hYX ▸ CubeGrid.subset_refine_activityCentre Y hq,
-      mem_filter.2 ⟨mem_domains.2 (h𝒴 Y hY), hq⟩⟩
   have hcard : (#(CubeGrid.refine g G X') : ℝ) ≤
       2 ^ 9 * Real.exp (G.linSize X') * ((G.side / g.side : ℕ) : ℝ) ^ 4 := by
     rw [CubeGrid.card_refine h, Nat.cast_mul, Nat.cast_pow]
@@ -88,12 +82,14 @@ theorem norm_collectedPotential_le (h : g.side ∣ G.side) (hL : 49 ≤ G.side /
   calc ‖collectedPotential G 𝒴 v X'‖
       ≤ ∑ Y ∈ 𝒴 with CubeGrid.activityCentre g G Y = X', A * Real.exp (-(kappaC * g.linSize Y)) :=
         (norm_sum_le _ _).trans (sum_le_sum hterm)
-    _ ≤ ∑ Y ∈ (CubeGrid.refine g G X').biUnion fun q ↦ (domains g.num).filter (q ∈ ·),
-          A * Real.exp (-(kappaC * g.linSize Y)) :=
-        sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ ↦ by positivity
     _ ≤ ∑ q ∈ CubeGrid.refine g G X', ∑ Y ∈ domains g.num with q ∈ Y,
-          A * Real.exp (-(kappaC * g.linSize Y)) :=
-        Contracted.Grid.sum_biUnion_le' _ _ fun _ ↦ by positivity
+          A * Real.exp (-(kappaC * g.linSize Y)) := by
+        -- each set `Y` contains one of the cubes of `g` in `X'`
+        refine sum_le_sum_sum_of_forall_exists_mem (fun Y hY ↦ ?_) fun _ _ _ _ ↦ by positivity
+        obtain ⟨hY, hYX⟩ := mem_filter.1 hY
+        obtain ⟨q, hq⟩ := (h𝒴 Y hY).nonempty
+        exact ⟨q, hYX ▸ CubeGrid.subset_refine_activityCentre Y hq,
+          mem_filter.2 ⟨mem_domains.2 (h𝒴 Y hY), hq⟩⟩
     _ ≤ ∑ _q ∈ CubeGrid.refine g G X', A * PolymerGrid.D7 := sum_le_sum fun q _ ↦ by
         rw [← mul_sum]
         exact mul_le_mul_of_nonneg_left (CubeGrid.sum_exp_neg_linSize_le_D7 g le_rfl q) hA0

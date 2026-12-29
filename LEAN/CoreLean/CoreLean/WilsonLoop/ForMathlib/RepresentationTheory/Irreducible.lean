@@ -7,8 +7,6 @@ public import Mathlib.RepresentationTheory.Submodule
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Subrepresentation
 
-@[expose] public section
-
 /-!
 # Irreducible representations through their invariant submodules
 
@@ -53,6 +51,8 @@ in particular for an endomorphism which is invariant under the conjugation by ev
 Mathlib candidates, next to `Representation.irreducible_iff_isSimpleModule_asModule` and
 `Representation.mapSubmodule`.
 -/
+
+@[expose] public section
 
 namespace Representation
 

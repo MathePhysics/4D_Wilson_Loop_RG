@@ -339,6 +339,8 @@ theorem exists_eventually_mul_sum_norm_sq_le_unitRealForm_levelMinimiser
     DomainSeq.exists_unitLattice_positivity G.lieInput_of_compactSpace L
   refine ⟨γ₀, hγ₀, Mc, fun P hMc n m j hj ↦ ?_⟩
   obtain ⟨a₉, ha₉, h⟩ := h P.isLogRadius
+  -- the bound at the point of a step, in the real form, before the point is specialised
+  have h' := fun p hS hset hα T hT ↦ mul_sum_norm_sq_le_unitRealForm_of_le (h p hS hset hα T hT)
   obtain ⟨ε, -, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hj hMc ha₉
   filter_upwards [hε] with B hB
   -- the data of the point of the step are the data of the level: the forms are compared as data, before they are evaluated

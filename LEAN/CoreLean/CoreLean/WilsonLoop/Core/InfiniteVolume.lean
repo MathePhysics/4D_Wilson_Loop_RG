@@ -4,8 +4,6 @@ public import Mathlib.MeasureTheory.Group.Integral
 public import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
 public import CoreLean.WilsonLoop.Core.TorusStep
 
-@[expose] public section
-
 /-!
 # Sums over the momenta of a torus and their limit in infinite volume
 
@@ -80,6 +78,8 @@ compact sets; the source's case is `K = {0, 1}`.
   terms, which is a different statement
   (`CoreLean.WilsonLoop.exists_tendsto_zeroCouplingMoment`).
 -/
+
+@[expose] public section
 
 open Set Metric MeasureTheory Filter Topology EuclideanSpace Function
 open scoped Real

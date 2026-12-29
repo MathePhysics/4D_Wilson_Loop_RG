@@ -1,10 +1,9 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepGrid
-public import CoreLean.WilsonLoop.Core.LinearSizeBounds
+public import CoreLean.WilsonLoop.Core.CauchyPot
 public import CoreLean.WilsonLoop.Core.DomainSum
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.LinearSizeBounds
+public import CoreLean.WilsonLoop.Core.StepGrid
 
 /-!
 # The sum over the domains of the finer scales
@@ -15,6 +14,8 @@ public import CoreLean.WilsonLoop.Core.DomainSum
 * `FinerIdx`: the pairs `(j, X)` of a scale `j ≤ n` and a set of cubes of `π_j`.
 * `sum_finer_le`: the sum in the proof of `prop:r-potentials`(iii).
 -/
+
+@[expose] public section
 
 open Finset Real
 open scoped Classical

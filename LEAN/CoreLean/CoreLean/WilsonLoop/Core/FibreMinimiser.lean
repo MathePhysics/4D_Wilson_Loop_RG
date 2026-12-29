@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.AliasMinimiser
 public import CoreLean.WilsonLoop.Core.MinimalSymbol
 
-@[expose] public section
-
 /-!
 # The minimiser on one fibre
 
@@ -65,6 +63,8 @@ elements, against upstream's `fibre_minimum`, rather than from `σ_{μν} = (S �
 * Core `prop:momentum-space`(iv), `eq:minimal-form`.
 * Supplement `S-lem:alias-summability`(ii).
 -/
+
+@[expose] public section
 
 open Finset Matrix CoreLean.MomentumSymbols
 

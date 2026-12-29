@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
-@[expose] public section
-
 /-!
 # The mean of exponentials with small imaginary parts — `lem:box-mean`
 
@@ -32,6 +30,8 @@ the family is indexed by the `384` isometries of `ℝ⁴` which permute and refl
 
 * Core, `lem:box-mean`.
 -/
+
+@[expose] public section
 
 open Finset
 

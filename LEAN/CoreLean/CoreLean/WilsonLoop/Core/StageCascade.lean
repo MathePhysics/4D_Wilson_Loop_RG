@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ROperationParams
 public import CoreLean.WilsonLoop.Core.ComponentInterior
 public import CoreLean.WilsonLoop.Core.StageData
 

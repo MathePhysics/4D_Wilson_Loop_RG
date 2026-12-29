@@ -4,8 +4,6 @@ public import Mathlib.Data.List.GetD
 public import CoreLean.WilsonLoop.Proof.Corners
 public import CoreLean.WilsonLoop.Proof.Segments
 
-@[expose] public section
-
 /-!
 # The lift of a loop to `ℤ⁴`
 
@@ -15,7 +13,8 @@ geometry is read on its lift `CoreLean.WilsonLoop.Loop.liftSite` to `ℤ⁴`
 
 ## Main results
 
-* `CoreLean.WilsonLoop.Loop.liftSite_cast`: the lifted site `x̃_i` lies over the initial site of
+* `CoreLean.WilsonLoop.Loop.liftSite_cast`, `CoreLean.WilsonLoop.Loop.cast_liftSite_eq_siteAt`:
+  the lifted site `x̃_i` lies over the initial site `x_i = CoreLean.WilsonLoop.Loop.siteAt` of
   the bond `i`, the index being read modulo the perimeter.
 * `CoreLean.WilsonLoop.Loop.mod_eq_of_liftSite_add_eq`: two lifted sites which differ by a period
   of the torus have the same index modulo the perimeter, because the loop visits no site twice.
@@ -32,6 +31,8 @@ geometry is read on its lift `CoreLean.WilsonLoop.Loop.liftSite` to `ℤ⁴`
   length.
 * `CoreLean.WilsonLoop.Loop.IsSegment.sub_lt`: a segment has fewer than `n` bonds.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -93,6 +94,33 @@ theorem liftSite_cast [NeZero n] (i : ℕ) (μ : Fin 4) :
     rw [C.liftSite_succ, Pi.add_apply, Int.cast_add, ih, C.orientAt_eq_getElem,
       ← Bond.plus_apply, C.plus_getElem _ hlt,
       C.getElem_congr (Nat.mod_lt _ C.perimeter_pos) hidx]
+
+/-- **The site `x_i` of a loop at an index**: the initial site of its bond `i`, the index read
+modulo the perimeter. -/
+def siteAt (i : ℕ) : Site n :=
+  (C.bonds[i % C.bonds.length]'(Nat.mod_lt _ C.perimeter_pos)).site
+
+/-- The site at an index depends only on the index modulo the perimeter. -/
+@[simp]
+theorem siteAt_mod (i : ℕ) : C.siteAt (i % C.bonds.length) = C.siteAt i := by
+  simp only [siteAt, Nat.mod_mod]
+
+/-- The initial site of the bond `q` (the index read modulo the perimeter) is `x_q`. -/
+theorem site_getElem_mod (q : ℕ) :
+    (C.bonds[q % C.bonds.length]'(Nat.mod_lt _ C.perimeter_pos)).site = C.siteAt q :=
+  rfl
+
+/-- The final site of the bond `q` (the index read modulo the perimeter) is `x_{q+1}`. -/
+theorem plus_getElem_mod (q : ℕ) :
+    (C.bonds[q % C.bonds.length]'(Nat.mod_lt _ C.perimeter_pos)).plus = C.siteAt (q + 1) := by
+  rw [C.plus_getElem _ (Nat.mod_lt _ C.perimeter_pos),
+    C.getElem_congr _ (Nat.mod_add_mod _ _ _)]
+  rfl
+
+/-- The lifted site `x̃_i` lies over the site `x_i`. -/
+theorem cast_liftSite_eq_siteAt [NeZero n] (i : ℕ) :
+    (fun μ ↦ ((C.liftSite i μ : ℤ) : ZMod n)) = C.siteAt i :=
+  funext fun μ ↦ C.liftSite_cast i μ
 
 /-- A lifted site translated by a period of the torus lies over a site of the loop. -/
 theorem cast_liftSite_add_mem_sites [NeZero n] (m : ℕ) (k : Fin 4 → ℤ) :

@@ -1,14 +1,12 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LevelBlockOperators
 public import CoreLean.WilsonLoop.Core.CurrentDeterminantGauge
 public import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 public import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 public import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
+public import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+public import CoreLean.WilsonLoop.Core.LevelBlockOperators
 public import CoreLean.WilsonLoop.Core.MeanTransportsOne
-public import CoreLean.WilsonLoop.Core.WindowIdentity
-
-@[expose] public section
 
 /-!
 # The currents of the levels of the chain and their invariant subspace
@@ -31,7 +29,8 @@ the step commute with `T_p`, `𝓕_𝒪` is a determinant on the coset `𝒪`, a
 
 * `ZeroCouplingSetting.levelSeq`, `LevelCurrents`: the old sequence of the level, and the real
   currents of its fine lattice.
-* `ZeroCouplingSetting.levelCurrent`, `levelCurrentLogDet`: `J(U)` and `𝓕_𝒪(U, c)` at the level.
+* `ZeroCouplingSetting.levelCurrent`, `levelStepGamma`, `levelCurrentLogDet`: `J(U)`,
+  `Γ^{(j)}(U, c)` and `𝓕_𝒪(U, c)` at the level.
 * `ZeroCouplingSetting.levelFineTranslationHom`: the translations of `T^{(n+1)}` on the fine
   lattice of the level; `invariantLevelCurrents`: the currents invariant under `T_p`.
 * `ZeroCouplingSetting.levelCurrentGradient`, `levelCurrentHessian`, `levelCurrentPairing`:
@@ -40,18 +39,18 @@ the step commute with `T_p`, `𝓕_𝒪` is a determinant on the coset `𝒪`, a
 ## Main statements
 
 * `ZeroCouplingSetting.levelCurrent_one`, `levelCurrentLogDet_zero`: `J(1) = 0`, `𝓕_𝒪(U, 0) = 0`.
-* `ZeroCouplingSetting.levelCurrent_mem_invariantLevelCurrents`: the current of a gauge field
+* `ZeroCouplingSetting.levelCurrent_mem_invariantLevelCurrents`: the current of a configuration
   invariant under the lifts of `T_p` is invariant; `eventually_levelCurrent_windowConfig_mem`:
   the currents of the levels at `U(B)` are, for `B` near `0`.
 * `ZeroCouplingSetting.levelCurrentPairing_levelCurrentGradient`: `⟨c, Θ_𝒪(U)⟩ = ∂_c 𝓕_𝒪(U, 0)[c]`.
 * `ZeroCouplingSetting.levelCurrentGradient_one`: `Θ_𝒪(1) = 0` for a simple group.
-* `ZeroCouplingSetting.eventually_landauInvertible_levelUnitData_chainLandauConfig`: the
-  inverses of Core `def:landau-operators`(iv) exist at the levels at `U(B)`; **sorried**.
 
 ## References
 
 * Supplement `S-prop:current-terms` (steps (b), (c)), `S-sec:symbols` ("Cosets").
 -/
+
+@[expose] public section
 
 open Filter Finset
 open scoped Topology
@@ -74,8 +73,7 @@ variable (P : ZeroCouplingSetting G L)
 the sequence of the data of the form of the level at every configuration (`levelUnitData_S`), whose
 fine lattice carries the currents. -/
 abbrev levelSeq (n m j : ℕ) (hj : j ≤ n) : SeqDom :=
-  RetainedUnit.oldSeq (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-    (Nat.succ_le_succ hj)).toSeqDom j
+  RetainedUnit.oldSeq (P.levelTorus n m j hj).toSeqDom j
 
 @[simp]
 theorem levelUnitData_S (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
@@ -107,6 +105,35 @@ theorem size_eq_N0_levelSeq (n m j : ℕ) (hj : j ≤ n) :
     (P.chainScales n m).size = SequenceAverages.N0 (P.levelSeq n m j hj) :=
   DomainSeq.size_eq_N0_oldSeq _ j
 
+/-- The radius of the logarithm of the data of a level is that of the setting. -/
+@[simp]
+theorem levelUnitData_r (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
+    (P.levelUnitData n m j hj U).r = P.r :=
+  rfl
+
+/-- **The average `V^{(j)}` of the data of a level at `U`** is `M^j` of `U` read on the fine
+lattice of the old sequence of the level (`unitConfig`), as in the data of every step
+(`DomainSeq.config_stepData`); `levelUnitData_config` reads it on the tower of the chain. -/
+@[simp]
+theorem levelUnitData_config_eq_unitConfig (n m j : ℕ) (hj : j ≤ n)
+    (U : Config N (P.chainScales n m).size) :
+    (P.levelUnitData n m j hj U).config =
+      unitConfig (P.levelSeq n m j hj) P.r (U.cast (P.size_eq_N0_levelSeq n m j hj)) j
+        ((DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
+          (Nat.succ_le_succ hj)).nn_toSeqDom_eq_L_mul_cellNum (Nat.succ_le_succ hj)) :=
+  rfl
+
+/-- **The embedding of the data of a level** is that of the forms of the unit lattice into the
+functions on the bonds of the layers of the old sequence of the level (`layerEmbed`); it does not
+depend on the configuration. -/
+@[simp]
+theorem levelUnitData_embed (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
+    (P.levelUnitData n m j hj U).embed =
+      layerEmbed (P.levelSeq n m j hj) j
+        ((DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
+          (Nat.succ_le_succ hj)).nn_toSeqDom_eq_L_mul_cellNum (Nat.succ_le_succ hj)) :=
+  rfl
+
 /-- **The lattice `T^{(0)}` of the tower is the fine lattice of the level**: upstream's level `0`
 (`levelSize n m 0`), on which the operators of the chain act, and the fine lattice of the old
 sequence of the level `j` are both the fine lattice of the torus, with sizes equal only
@@ -124,6 +151,25 @@ projection onto `𝔤` of the current of the data of the form of the level. -/
 def levelCurrent (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
     P.LevelCurrents n m j hj :=
   LieSpace.projForm1L2 _ _ (P.levelUnitData n m j hj U).J
+
+/-- **`Γ^{(j)}(U, c)` at the level `j`** (Supplement `S-prop:current-terms`(b)): the operator
+`C^* Δ^{(j)}(U, c) C` of the form of the step with the independent real current `c`
+(`UnitFormData.stepGamma` at the data `levelUnitData`), the current read as one of upstream's
+`1`-forms. -/
+def levelStepGamma (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size)
+    (c : P.LevelCurrents n m j hj) :
+    Module.End ℝ (PiLp 2 fun _ : (P.levelSets n m j hj).starBonds ↦
+      LieSpace G.lieInput_of_compactSpace) :=
+  (P.levelUnitData n m j hj U).stepGamma G.lieInput_of_compactSpace
+    (LieSpace.valForm1L2 G.lieInput_of_compactSpace (SequenceAverages.N0 (P.levelSeq n m j hj)) c)
+
+/-- **`Γ^{(j)}(U, c)` at the current `0`** is `UnitFormData.stepGamma` at the current `0`. -/
+@[simp]
+theorem levelStepGamma_zero (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
+    P.levelStepGamma n m j hj U 0 =
+      (P.levelUnitData n m j hj U).stepGamma G.lieInput_of_compactSpace 0 := by
+  rw [levelStepGamma, map_zero]
+  rfl
 
 variable {H : Type*} [AddCommGroup H] [Fintype H]
 
@@ -166,6 +212,26 @@ theorem levelCurrentLogDet_zero (n m j : ℕ) (hj : j ≤ n)
     P.levelCurrentLogDet n m j hj φ ψ₀ O U 0 = 0 :=
   UnitFormData.currentLogDet_zero (d := P.levelUnitData n m j hj U)
 
+/-- **`𝓕_𝒪(U, c)` through `Γ^{(j)}(U, c)`**: the difference of the log-determinants of the blocks
+of `Γ^{(j)}(U, c)` (`levelStepGamma`) and `Γ^{(j)}(U, 0)` on `O`. -/
+theorem levelCurrentLogDet_eq (n m j : ℕ) (hj : j ≤ n)
+    (φ : H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ)
+    (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) (U : Config N (P.chainScales n m).size)
+    (c : P.LevelCurrents n m j hj) :
+    P.levelCurrentLogDet n m j hj φ ψ₀ O U c = -(2 : ℝ)⁻¹ *
+      (Real.log (LinearMap.det (Representation.blochBlockMap
+          ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj) φ
+            (LieSpace G.lieInput_of_compactSpace))
+          ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj) φ
+            (LieSpace G.lieInput_of_compactSpace)) ψ₀ (P.levelStepGamma n m j hj U c) O)) -
+        Real.log (LinearMap.det (Representation.blochBlockMap
+          ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj) φ
+            (LieSpace G.lieInput_of_compactSpace))
+          ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj) φ
+            (LieSpace G.lieInput_of_compactSpace)) ψ₀ (P.levelStepGamma n m j hj U 0) O))) := by
+  rw [levelStepGamma_zero]
+  rfl
+
 /-! ### The currents invariant under `T_p` -/
 
 /-- **The translations of `T^{(n+1)}` on the fine lattice of the level `j`**: `a` moves the fine
@@ -204,13 +270,13 @@ theorem mem_invariantLevelCurrents {n m j : ℕ} {hj : j ≤ n}
   · exact congrFun (congrArg WithLp.ofLp (h (Multiplicative.ofAdd ⟨y, hy⟩))) (μ, x)
   · exact WithLp.ofLp_injective 2 <| funext fun b ↦ h _ (Multiplicative.toAdd g).2 b.1 b.2
 
-/-- **The current of an invariant gauge field is invariant** (Core `eq:current`,
-`def:grid-maps`(iii)): if the gauge field `U` with values in `G` is fixed by the lifts of the
-translations `y ∈ T_p`, then the current `J(U)` of every level is invariant under `T_p`
-(`LatticeSymm.current_act`, `LatticeSymm.formPullback_translation`). -/
+/-- **The current of an invariant configuration is invariant** (Core `eq:current`,
+`def:grid-maps`(iii)): if the configuration `U` is fixed by the lifts of the translations
+`y ∈ T_p`, then the current `J(U)` of every level is invariant under `T_p`.  The current commutes
+with the translations at every configuration (`current_translate`), so `U` need not take its
+values in `G`. -/
 theorem levelCurrent_mem_invariantLevelCurrents {n m j : ℕ} (hj : j ≤ n)
     {q : Site ((P.chainScales n m).cellNum (n + 1))} {U : Config N (P.chainScales n m).size}
-    (hU : LatticeKappa.IsGField G U)
     (hinv : ∀ y ∈ (planeWave q).ker, AverageHolo.act (((P.chainScales n m).cells (n + 1)
       (P.succ_le_chainScales_k m (Fin.last n))).liftSymm (LatticeSymm.translation y)).bond U = U) :
     P.levelCurrent n m j hj U ∈ P.invariantLevelCurrents n m j hj q := by
@@ -220,10 +286,10 @@ theorem levelCurrent_mem_invariantLevelCurrents {n m j : ℕ} (hj : j ≤ n)
   have hJ : ∀ z, current ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace U μ
       (z + c) = current ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace U μ z :=
     fun z ↦ by
-      have e := LatticeSymm.current_act (LatticeSymm.translation c)
-        ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace hU
-      rw [hc, LatticeSymm.formPullback_translation] at e
-      exact ((congrFun (congrFun e μ) z).trans (by simp [sub_neg_eq_add])).symm
+      have e := current_translate ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace
+        U (-c)
+      rw [← LatticeSymm.act_translation, hc, translateForm_neg] at e
+      exact (congrFun (congrFun e μ) z).symm
   obtain ⟨x, rfl⟩ : ∃ x' : Site (P.chainScales n m).size,
       x'.cast (P.size_eq_N0_levelSeq n m j hj) = x := ⟨x.cast (P.size_eq_N0_levelSeq n m j hj).symm,
     by simp⟩
@@ -233,24 +299,20 @@ theorem levelCurrent_mem_invariantLevelCurrents {n m j : ℕ} (hj : j ≤ n)
   rw [Form1.cast_apply_cast, Form1.cast_apply_cast, add_comm, hJ]
 
 /-- **The currents of the levels at `U(B)` are invariant under `T_p`**, for `B` near `0`, in the
-regime, on every torus of the chain which admits the step `n + 1`: `U(B)` is a gauge field with
-values in `G` (`eventually_isGField_levelLandauConfig`) fixed by the lifts of the translations
-of `T_p`, which fix the average of `B` over `T_p` (`eventually_act_levelLandauConfig_eq_self`,
+regime, on every torus of the chain: `U(B)` is fixed by the lifts of the translations of `T_p`,
+which fix the average of `B` over `T_p` (`eventually_act_levelLandauConfig_eq_self`,
 `fieldEquiv_translation_planeWaveAverage`). -/
 theorem eventually_levelCurrent_windowConfig_mem [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
-          ∀ᶠ B in 𝓝 0, P.levelCurrent n m j hj (P.windowConfig n m q B) ∈
-            P.invariantLevelCurrents n m j hj q := by
-  filter_upwards [eventually_act_levelLandauConfig_eq_self] with P hinv n m hm j hj q
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n)
+      (q : Site ((P.chainScales n m).cellNum (n + 1))),
+        ∀ᶠ B in 𝓝 0, P.levelCurrent n m j hj (P.windowConfig n m q B) ∈
+          P.invariantLevelCurrents n m j hj q := by
+  filter_upwards [eventually_act_levelLandauConfig_eq_self] with P hinv n m j hj q
   have ht : Tendsto (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q) (𝓝 0) (𝓝 0) := by
     simpa using (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).continuous.tendsto 0
-  filter_upwards [ht.eventually (hinv n m n le_rfl),
-    ht.eventually (P.eventually_isGField_levelLandauConfig n m n le_rfl)]
-    with B hBinv hBU
-  exact P.levelCurrent_mem_invariantLevelCurrents hj hBU fun y hy ↦
-    hBinv y (fieldEquiv_translation_planeWaveAverage hy B)
+  filter_upwards [ht.eventually (hinv n m n le_rfl)] with B hB
+  exact P.levelCurrent_mem_invariantLevelCurrents hj fun y hy ↦
+    hB y (fieldEquiv_translation_planeWaveAverage hy B)
 
 /-! ### `Θ_𝒪` and `𝓕_{jj,𝒪}` along the invariant currents -/
 
@@ -338,33 +400,6 @@ theorem levelCurrentGradient_one (hsimple : G.IsSimple) (n m j : ℕ) (hj : j �
     simp [AdF1, Ad]
   · refine P.mem_invariantLevelCurrents.2 fun y hy μ x ↦ ?_
     exact congrArg (LieSpace.adHom _ w) (P.mem_invariantLevelCurrents.1 hc y hy μ x)
-
-/-! ### The inverses of the step near `U = 1` -/
-
-/-- **The inverses of Core `def:landau-operators`(iv) exist at the levels at `U(B)`, for `B` near
-`0`** (Supplement `S-prop:current-terms`(a): "at a gauge field `G_1` is symmetric and positive
-definite", Core `thm:landau-operators`(iv); (c): at `(1, 0)` the form is "`G(1)⁻¹`", positive):
-in the regime, on every torus of the chain which admits the step `n + 1`, at every level
-`i ≤ n`, the compressed `G_1⁻¹ = Δ_𝖺 - Δ'_π - Δ^{(2)}_π` and `Q G_1 Q^*` of the data of the level at
-`U(B)` are invertible (`PairConcrete.Data.LandauInvertible`), for `B` near `0`.
-
-At `B = 0` the configuration is `1` and the current `J(1) = 0`, so that `G_1⁻¹` is
-`Δ_𝖺(1) = G(1)⁻¹ = 𝐇(1) + DRD^* + Q^*Q`, positive definite on the torus (the constants carry the
-mass of `Q^*Q`), and `Q G(1) Q^*` is positive definite since `Q` is onto.  The inner inverses of
-upstream's operators exist there as well: the data have `Ω_D` the whole torus and `𝖺 = 1`, and
-`G' = (D^*D + Q'^* 𝖺 Q')⁻¹` (`Gp`, `constraintOp0`, with the weights `𝖺_j > 0`) is positive
-definite, the constants carrying the mass of `Q'^* 𝖺 Q'`; then `R`, `G_π = G(1)` and its `H`
-exist.  All the operators are built from `U(B)` and `J(U(B))`, continuous in `B`, by compositions
-and inverses which are units at `B = 0`, so they are continuous at `B = 0` and stay invertible
-near it.  Core `thm:landau-operators` is stated on Dirichlet domains; on the torus of the chain the
-argument is the one above. -/
-theorem eventually_landauInvertible_levelUnitData_chainLandauConfig [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ i : Fin (n + 1),
-        ∀ᶠ B in 𝓝 0, (P.levelUnitData n m i i.is_le
-          (P.chainLandauConfig n m B)).pair.LandauInvertible G.lieInput_of_compactSpace := by
-  have _ := @eventually_analyticAt_chainLandauConfig
-  sorry
 
 end ZeroCouplingSetting
 

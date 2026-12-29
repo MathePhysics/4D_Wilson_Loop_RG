@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.OfFun
 public import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.SmulAverage
 public import CoreLean.WilsonLoop.Lattice.Glue
 
-@[expose] public section
-
 /-!
 # Resampling a gauge field on a set of bonds
 
@@ -69,6 +67,8 @@ uniformly bounded mass, measurable or not (`sFinite_resample`, `isFiniteMeasure_
 `resample_congr_outer_of_le`), are one case split onto the kernel statements: such a family is a
 finite kernel or resamples to `0` (`resample_eq_zero_or_exists_isFiniteKernel`).
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
 

@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.SupportRestriction
 public import CoreLean.WilsonLoop.Core.BaseNeighbourhoodSites
 public import CoreLean.WilsonLoop.Core.ChainSupports
 public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance

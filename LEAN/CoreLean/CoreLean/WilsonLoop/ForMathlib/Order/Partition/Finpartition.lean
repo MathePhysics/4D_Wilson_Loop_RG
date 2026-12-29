@@ -3,8 +3,6 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Order.Partition.Finpartition
 
-@[expose] public section
-
 /-!
 # Counting and multiplying by the parts of a finite partition
 
@@ -20,6 +18,8 @@ A Mathlib candidate, for `Mathlib/Order/Partition/Finpartition.lean`.
 * `Finpartition.sum_card_sdiff`: `∑_{p ∈ P} #(p \ t) = #(s \ t)`.
 * `Finpartition.prod_prod_parts`: `∏_{p ∈ P} ∏_{i ∈ p} f i = ∏_{i ∈ s} f i`.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.PairFamilies
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 public import Mathlib.RingTheory.PicardGroup
 
-@[expose] public section
-
 /-!
 # Holomorphy on upstream's sets of pairs — the API of `HolomorphicOnPairs`
 
@@ -41,6 +39,8 @@ gives the notion its API.
 
 * Core, sec:terms, `def:pair-families`, `def:regular-terms`(i), `lem:pair-terms`(ii).
 -/
+
+@[expose] public section
 
 open Set Filter Topology
 

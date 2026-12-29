@@ -33,6 +33,8 @@ eigenvalues; two operators agree on `V` if they agree on the eigenbasis.
   `ContinuousLinearMap.IsOrthonormalEigenbasisOn.re_apply_apply_pos_of_apply_eq_smul`: the
   function `f(A)` of `A` maps `V` to `V` for a real `f`, is symmetric for `B` if `A` is, and is
   positive definite for `re B` if `f` is positive on the eigenvalues.
+* `ContinuousLinearMap.eqOn_of_forall_re_apply_eq_zero`: two operators which are symmetric on `V`
+  agree there if their eigenvectors in `V` for distinct real eigenvalues are orthogonal.
 
 ## Implementation notes
 
@@ -49,51 +51,6 @@ everything else is derived from the eigenbasis.
 -/
 
 @[expose] public section
-
-open Module.End
-
-namespace LinearMap
-
-section SelfAdjoint
-
-variable {V : Type*} [AddCommGroup V] [Module ℝ V] {b : LinearMap.BilinForm ℝ V}
-
-/-- **The inner product given by a symmetric positive definite real bilinear form** `b`, as an
-`InnerProductSpace.Core`: `⟪v, w⟫ = b v w`.  It makes the spectral theorem available for the maps
-which are self-adjoint for `b`, on a type with no norm of its own. -/
-abbrev BilinForm.innerProductSpaceCore (b : LinearMap.BilinForm ℝ V) (hb : b.IsSymm)
-    (hpos : b.toQuadraticMap.PosDef) : InnerProductSpace.Core ℝ V where
-  inner v w := b v w
-  conj_inner_symm v w := hb.eq w v
-  re_inner_nonneg v := by
-    rcases eq_or_ne v 0 with rfl | hv
-    · simp
-    · exact (hpos v hv).le
-  add_left u v w := by simp
-  smul_left v w r := by simp
-  definite v hv := by_contra fun h0 ↦ (hpos v h0).ne' hv
-
-variable [FiniteDimensional ℝ V]
-
-/-- **The spectral theorem for a symmetric positive definite bilinear form**: a map `T` which is
-self-adjoint for `b` has an eigenbasis which is orthonormal for `b`, a family `v` with
-`T (v i) = t i • v i`, `b (v i) (v j) = δᵢⱼ` and `∑ i, b (v i) x • v i = x` for every `x`.  This is
-`LinearMap.IsSymmetric.eigenvectorBasis` for the scalar product `b`. -/
-theorem IsSelfAdjoint.exists_orthonormal_eigenbasis (hb : b.IsSymm)
-    (hpos : b.toQuadraticMap.PosDef) {T : V →ₗ[ℝ] V} (hT : b.IsSelfAdjoint T) :
-    ∃ (n : ℕ) (v : Fin n → V) (t : Fin n → ℝ), (∀ i, T (v i) = t i • v i) ∧
-      (∀ i j, b (v i) (v j) = if i = j then 1 else 0) ∧ ∀ x, ∑ i, b (v i) x • v i = x := by
-  let _ := b.innerProductSpaceCore hb hpos
-  let _ : NormedAddCommGroup V := InnerProductSpace.Core.toNormedAddCommGroup (𝕜 := ℝ)
-  let _ : InnerProductSpace ℝ V := InnerProductSpace.ofCore _
-  have hT' : T.IsSymmetric := fun v w ↦ hT v w
-  let e := hT'.eigenvectorBasis rfl
-  refine ⟨_, e, hT'.eigenvalues rfl, fun i ↦ (hT'.apply_eigenvectorBasis rfl i).trans rfl,
-    orthonormal_iff_ite.1 e.orthonormal, e.sum_repr'⟩
-
-end SelfAdjoint
-
-end LinearMap
 
 open Set
 
@@ -305,5 +262,34 @@ theorem re_apply_apply_pos_of_apply_eq_smul (hv : IsOrthonormalEigenbasisOn V B 
     exact mul_pos (mul_self_pos.2 hi) (hc i)
 
 end IsOrthonormalEigenbasisOn
+
+/-- **Two operators which are symmetric on a real part `V` of the space are equal there if their
+eigenvectors in `V` for distinct real eigenvalues are orthogonal**: in finite dimension, for a set
+`V` closed under real linear combinations on which the real part of `B` is a symmetric positive
+definite form.  The real subspace `V` with this form is a Euclidean space, on which `X` and `X'`
+have orthonormal eigenbases (`exists_isOrthonormalEigenbasisOn`); an eigenvector `w` of `X'` for
+`c` is a combination of eigenvectors of `X` for `c` only, hence an eigenvector of `X` for `c`.
+Only the real parts of the symmetry conditions are used.  This is how the functions of a symmetric
+operator (its inverse square root, its logarithm) are shown to be unique. -/
+theorem eqOn_of_forall_re_apply_eq_zero [FiniteDimensional 𝕜 E]
+    (hV : V.IsRealSpanClosed 𝕜)
+    (hBsymm : ∀ μ ∈ V, ∀ ν ∈ V, RCLike.re (B μ ν) = RCLike.re (B ν μ))
+    (hBpos : ∀ μ ∈ V, μ ≠ 0 → 0 < RCLike.re (B μ μ)) {X X' : E →L[𝕜] E}
+    (hX : MapsTo X V V) (hX' : MapsTo X' V V)
+    (hXB : ∀ μ ∈ V, ∀ ν ∈ V, RCLike.re (B μ (X ν)) = RCLike.re (B (X μ) ν))
+    (hX'B : ∀ μ ∈ V, ∀ ν ∈ V, RCLike.re (B μ (X' ν)) = RCLike.re (B (X' μ) ν))
+    (h : ∀ a b : ℝ, a ≠ b → ∀ μ ∈ V, X μ = (a : 𝕜) • μ → ∀ ν ∈ V, X' ν = (b : 𝕜) • ν →
+      RCLike.re (B μ ν) = 0) :
+    EqOn X X' V := by
+  obtain ⟨n, v, a, hv⟩ := exists_isOrthonormalEigenbasisOn hV hBsymm hBpos hX hXB
+  obtain ⟨m, w, c, hw⟩ := exists_isOrthonormalEigenbasisOn hV hBsymm hBpos hX' hX'B
+  refine hw.eqOn_of_forall_apply_eq fun j ↦ ?_
+  rw [hv.apply_eq_sum X (hw.mem j), hw.apply_eq j]
+  conv_rhs => rw [← hv.sum_eq _ (hw.mem j), Finset.smul_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [hv.apply_eq i, smul_comm]
+  rcases eq_or_ne (a i) (c j) with hij | hij
+  · rw [hij]
+  · simp [h _ _ hij _ (hv.mem i) (hv.apply_eq i) _ (hw.mem j) (hw.apply_eq j)]
 
 end ContinuousLinearMap

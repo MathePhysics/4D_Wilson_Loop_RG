@@ -18,10 +18,6 @@ averages, stencils) are seen to preserve the functions with values in a subspace
 
 * `Submodule.mapsTo_univ_pi_of_comp_comm`: a map commuting with the pointwise linear maps
   preserves the functions with values in a subspace.
-
-## Implementation notes
-
-A Mathlib candidate, for `Mathlib/LinearAlgebra/Pi.lean`.
 -/
 
 @[expose] public section

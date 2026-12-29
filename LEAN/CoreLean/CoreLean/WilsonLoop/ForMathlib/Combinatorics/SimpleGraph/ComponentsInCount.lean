@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
 
-@[expose] public section
-
 /-!
 # Counting the connected components of a finite set of vertices
 
@@ -29,6 +27,8 @@ A Mathlib candidate, for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
   bound of `eq:activity-sum-counts`: every component of `Z₀` contains a domain or an end of a
   bond), `lem:contracted-geometry`(i) (the number `n_D` of the components of `D`).
 -/
+
+@[expose] public section
 
 open Finset
 

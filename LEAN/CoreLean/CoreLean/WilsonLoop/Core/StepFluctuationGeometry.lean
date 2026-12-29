@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.DomainSum
 public import CoreLean.WilsonLoop.Core.FluctuationGeometry
 
-@[expose] public section
-
 /-!
 # The geometry of the fluctuation integral of a step — domains, `eq:domain-sum`, bond count
 
@@ -56,6 +54,8 @@ of the bonds in a union of cubes.
   `def:fluctuation-data`, `def:fluctuation-activities`, the proof of `lem:activity-term` (the
   dimension of `E₁` and step D).
 -/
+
+@[expose] public section
 
 open Finset
 

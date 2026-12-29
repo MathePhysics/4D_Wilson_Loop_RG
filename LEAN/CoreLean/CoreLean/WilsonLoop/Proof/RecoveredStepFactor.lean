@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Telescoping
 public import CoreLean.WilsonLoop.Proof.ElementaryLoops
 public import CoreLean.WilsonLoop.Proof.StepFactor
 
-@[expose] public section
-
 /-!
 # The recovery of the step factor from the words — [WL] `eq:recover-step`
 
@@ -76,8 +74,10 @@ whose word ratios factorise with them (`FlowData.hasRecoveredStepFactorsAt_rgCon
 ## Implementation notes
 
 * **The ratios are an argument.**  [WL] takes `D` from the conditional words of the run on the
-  flat trivial label `ℓ₀` at its reference data.  Those words are not defined in Lean yet; the
-  recovery here holds for any `D`, and is to be applied to their ratios once they are.
+  flat trivial label `ℓ₀` at its reference data.  The recovery here holds for any `D`;
+  `ParameterConstants.ChainRun.wordRatio` (`Proof/ConditionalWord.lean`) is the ratio of the run,
+  and `RGConstruction.HasRunRecoveredStepFactorsAt` the predicate with the ratios and the units
+  pinned to the run's.
 * **What the recovery determines.**  It determines `κ_j(C, χ)` loop by loop, not the coefficients:
   `a_{+μ}` is determined only modulo `2πi / p` by the ratios on the torus of period `p`, and adding
   `φ(w) - φ(v)` to `ζ_{v,w}` does not change `B(C)` on any closed loop (the corners of a closed loop
@@ -102,6 +102,8 @@ whose word ratios factorise with them (`FlowData.hasRecoveredStepFactorsAt_rgCon
 * [WL] `eq:exact-factorisation`, `thm:flat-part`, `prop:r-flat-part`, `def:step-factor`,
   `eq:step-factor`, `lem:coefficients`, `eq:recover-step` and the paragraph before it.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -534,8 +536,9 @@ on the lattice of the step `j`, `L^{K-q-j}` times finer (`Loop.refine`).  The pr
 for one representation, because [WL] asserts the recovery for the loops and representations of
 the ensembles of `thm:main`, at the levels `q ≥ q_♯(c_π, ḡ)`.
 
-The ratios `D` and the units `d` are arguments.  In [WL] they are the ratios of the conditional
-words of the run on the flat trivial label `ℓ₀` at the reference data ([WL], the paragraph before
+The ratios `D` and the units `d` are arguments; `RGConstruction.HasRunRecoveredStepFactorsAt`
+(`Proof/ConditionalWord.lean`) pins them to those of [WL]: the ratios of the conditional words of
+the run on the flat trivial label `ℓ₀` at the reference data ([WL], the paragraph before
 `eq:recover-step`), and `d K ḡ j = L⁴ M R_{j-1}` in traversals of the order `j - 1`.  [WL] defines
 the coefficients `μ`, `ζ` explicitly from the gases (`eq:line-coefficient`,
 `eq:corner-coefficient`, `eq:r-coefficients`) and asserts the recovery for the loops of the
@@ -556,6 +559,7 @@ end RGConstruction
 namespace FlowData
 
 variable {c₁ : ℝ} {L : ℕ} [NeZero L] {b : ℕ → ℝ} (F : FlowData c₁ L b) {N : ℕ} (G : GaugeGroup N)
+  (γs : StoppingCouplingBound)
 
 /-- **The step coefficients are recovered from word ratios which factorise with them** ([WL]
 `eq:recover-step`): if, at every step `j + 1` with `1 ≤ j + 1 ≤ K - j_q` and for a
@@ -575,15 +579,15 @@ theorem hasRecoveredStepFactorsAt_rgConstructionOfSteps
     (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool))
     (D : ℕ → ℝ → Irrep G → ℕ → LoopFunctional) (d : ℕ → ℝ → ℕ → ℕ) (hL : 2 ≤ L)
     (hd : ∀ K gbar j, 0 < d K gbar j) {K q : ℕ} {gbar : ℝ}
-    (hq : q ≤ (F.rgConstructionOfSteps G c).stoppingIndex gbar q) {n : ℕ} [NeZero n] (C : Loop n)
-    (π : Irrep G) (hD : ∀ j < K - (F.rgConstructionOfSteps G c).stoppingIndex gbar q,
+    (hq : q ≤ (F.rgConstructionOfSteps G γs c).stoppingIndex gbar q) {n : ℕ} [NeZero n] (C : Loop n)
+    (π : Irrep G) (hD : ∀ j < K - (F.rgConstructionOfSteps G γs c).stoppingIndex gbar q,
       ∃ E : LoopFunctional,
         (D K gbar π j).IsFlatFactorisation L (d K gbar (j + 1)) (L ^ (K - q - j) * n)
           (c K gbar (j + 1) π.character).stepMass (c K gbar (j + 1) π.character).stepCorner E ∧
         (D K gbar π j).IsFlatOnDilations L (L ^ (K - q - j) * n)
           (c K gbar (j + 1) π.character).stepMass (c K gbar (j + 1) π.character).stepCorner E
           (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
-    (F.rgConstructionOfSteps G c).HasRecoveredStepFactorsAt D d K q gbar C π := by
+    (F.rgConstructionOfSteps G γs c).HasRecoveredStepFactorsAt D d K q gbar C π := by
   intro j hj
   have hjq : j < K - q := hj.trans_le (by omega)
   have hp : 3 ≤ L ^ (K - q - j) * n := by

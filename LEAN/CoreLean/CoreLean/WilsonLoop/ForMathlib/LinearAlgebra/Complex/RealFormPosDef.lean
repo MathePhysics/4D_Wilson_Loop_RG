@@ -22,11 +22,6 @@ with `Re b(A v, v) ≥ 0` (`RealForm.isPositive_conj_iff`).
   when it is self-adjoint and `Re b(A v, v) ≥ 0`.
 * `RealForm.IsPosDef.isPositive`: a positive definite operator is `LinearMap.IsPositive`.
 
-## Implementation notes
-
-Goes with `RealForm` (`Complex/RealForm.lean`), and with it a Mathlib candidate, next to the
-complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
-
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"); Core `thm:propagators`(i):

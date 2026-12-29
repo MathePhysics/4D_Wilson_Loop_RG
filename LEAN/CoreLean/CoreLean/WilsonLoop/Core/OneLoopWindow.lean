@@ -1,9 +1,8 @@
 module
 
 public import CoreLean.MomentumTorus
+public import CoreLean.WilsonLoop.Core.BarePolarisationBubbles
 public import CoreLean.WilsonLoop.Core.WindowLimit
-
-@[expose] public section
 
 /-!
 # The one-loop window: the reduction to the estimates of the symbols
@@ -82,6 +81,8 @@ proves the window from (a), (b), (c) by the arithmetic of Steps 3–4 (`S-eq:win
   `S-prop:one-loop-window` (`S-eq:window-identity`, `S-eq:window-estimate`).
 * Core `def:symbols`, `prop:momentum-space`(iv), `eq:minimal-form`.
 -/
+
+@[expose] public section
 
 open Filter Matrix CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 open scoped Topology
@@ -287,7 +288,7 @@ for every compact set `𝒦` of momenta with `p ≢ 0` and `2p ≢ 0` modulo `2�
 `C ≥ 0`, independent of the step, such that for every step `n + 1` and `p ∈ 𝒦` there are numbers
 `ε(m) → 0` along the chain with
 `|star c ⬝ᵥ (Π̂(p) - c ln(1/η_{n+1}²) Δ̂_{n+1}(p)) c| ≤ (C + ε(m)) |c|²`, `η_{n+1} = L^{-(n+1)}`,
-on every torus `𝕋_m` of the chain which admits the step and on which `p` is a momentum of
+on every torus `𝕋_m` of the chain and on which `p` is a momentum of
 `T^{(n+1)}`, for every amplitude `c ∈ ℂ^4`, with `Π̂` and `Δ̂_{n+1}` as in
 `exists_gaussianTotal_symbol_sub_le` and the one-loop coefficient `c = 11κ/(48π²)`
 (`GaugeGroup.oneLoopCoefficient`).
@@ -308,8 +309,7 @@ theorem exists_gaussianTotal_symbol_sub_oneLoop_le [ConnectedSpace G.carrier]
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ 𝒦 : Set (Fin 4 → ℝ), IsCompact 𝒦 →
       (∀ p ∈ 𝒦, IsWindowMomentum p) →
       ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, ∀ p ∈ 𝒦, ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-        ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-          ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
+        ∀ m : ℕ, ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
             ‖star c ⬝ᵥ ((polarisationSymbol (P.gaussianTotal n m) (planeWave q) -
                 (2 * G.oneLoopCoefficient * Real.log L * (n + 1)) •
                   minimalSymbol (Blocks.half L (n + 1)) p) *ᵥ c)‖ ≤
@@ -325,7 +325,7 @@ theorem exists_gaussianTotal_symbol_sub_oneLoop_le [ConnectedSpace G.carrier]
   refine ⟨CT + CF + currentTotalConst L CJ,
     add_nonneg (add_nonneg hCT hCF) (currentTotalConst_nonneg hL hCJ), fun n p hp ↦ ?_⟩
   obtain ⟨hT, ε, hε, hdec⟩ := hP n p hp
-  refine ⟨ε, hε, fun m hm q hq c ↦ ?_⟩
+  refine ⟨ε, hε, fun m q hq c ↦ ?_⟩
   have hq0 : q ≠ 0 := (hp𝒦 p hp).label_ne_zero hq
   -- `ln(1/η_{n+1}²) = 2(n + 1) ln L`
   have hlog : Real.log (((2 * Blocks.half L (n + 1) + 1 : ℕ) : ℝ) ^ 2) =
@@ -347,7 +347,7 @@ theorem exists_gaussianTotal_symbol_sub_oneLoop_le [ConnectedSpace G.carrier]
     rw [sub_mulVec, dotProduct_sub, smul_mulVec, dotProduct_smul, hlog, Complex.real_smul]
     push_cast
     ring
-  have h₁ := hdec m hm q hq c
+  have h₁ := hdec m q hq c
   have h₂ : ‖y‖ ≤ CT * nsq c :=
     (norm_star_dotProduct_mulVec_le _ c).trans (mul_le_mul_of_nonneg_right hT (nsq_nonneg c))
   have h₃ := hbare (Blocks.half L (n + 1)) p hp (fun μ ↦ hq ▸ abs_momentum_le q μ) c
@@ -403,20 +403,18 @@ theorem exists_abs_sum_zeroCouplingCoeff_sub_le [ConnectedSpace G.carrier] (hsim
           star windowAmplitude ⬝ᵥ (X *ᵥ windowAmplitude) - ((a * δ : ℝ) : ℂ) := by
       rw [sub_mulVec, dotProduct_sub, smul_mulVec, dotProduct_smul, hδ, Complex.real_smul,
         Complex.ofReal_mul]
-    have hadm := Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L)
-      (h3 := P.three_le_L) (n := n) (e := P.e)
     have hx₁ : ∀ᶠ m in atTop, ‖star windowAmplitude ⬝ᵥ (polarisationSymbol (P.gaussianTotal n m)
         (planeWave (P.windowLabel n m)) *ᵥ windowAmplitude) -
           (((∑ j ∈ Finset.range (n + 1), zeroCouplingCoeff P j) * δ : ℝ) : ℂ)‖ ≤
         CG + (L : ℝ) ^ (2 * (n + 1)) * ε₁ m / ∑ i, P.windowMomentum i ^ 2 := by
-      filter_upwards [hadm] with m hm
-      have := h₁ n m hm (P.windowLabel n m) (P.windowLabel_ne_zero n m) windowAmplitude
+      filter_upwards with m
+      have := h₁ n m (P.windowLabel n m) (P.windowLabel_ne_zero n m) windowAmplitude
       rwa [P.momentum_windowLabel, hform, hc, mul_one] at this
     have hx₂ : ∀ᶠ m in atTop, ‖star windowAmplitude ⬝ᵥ (polarisationSymbol (P.gaussianTotal n m)
         (planeWave (P.windowLabel n m)) *ᵥ windowAmplitude) -
           (((2 * G.oneLoopCoefficient * Real.log L * (n + 1)) * δ : ℝ) : ℂ)‖ ≤ CT + ε₂ m := by
-      filter_upwards [hadm] with m hm
-      have := h₂ m hm (P.windowLabel n m) (P.momentum_windowLabel n m) windowAmplitude
+      filter_upwards with m
+      have := h₂ m (P.windowLabel n m) (P.momentum_windowLabel n m) windowAmplitude
       rwa [hform, hc, mul_one] at this
     have hε₁' : Tendsto (fun m ↦ (L : ℝ) ^ (2 * (n + 1)) * ε₁ m / ∑ i, P.windowMomentum i ^ 2)
         atTop (𝓝 0) := by

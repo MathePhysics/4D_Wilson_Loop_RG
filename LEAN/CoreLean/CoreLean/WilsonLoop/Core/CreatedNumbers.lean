@@ -107,7 +107,8 @@ variable {X}
 /-- **The numbers of the new terms** for a step with sharp cut-offs, from inequalities on its threshold. The number `δ` makes the bound `ε_W` positive. -/
 theorem exists_createdNums_of (hS : X.Sharp) (hE : 1 ≤ E₀) {F : WalkNums} {κp c₁₂ C₁₉ : ℝ} {T : Finset (FinerIdx 𝒢.step.lt_k.le)} {m : MoveNums} {Bb : ℝ}
     {ϱ : Fin (n + 1) → ℝ} {α b₀ b₁ cζ δ η Cr : ℝ} (hκ : 5 * (kappaC + 6) ≤ κ) (hκp : 2 ^ 10 * κ ≤ κp) (hβ : 𝒢.Q.βd = F.β)
-    (hω : (𝒢.S.L : ℝ) ^ 4 * WilsonLoop.layerOmega 𝒢.S 𝔫.mw F ≤ 1 / 2) (hα : 0 ≤ α) (hα' : 6 * (𝒢.S.L : ℝ) ^ 3 * α ≤ 1) (hm : m.GoodPair) (hts : 0 < m.ts)
+    (hω : (𝒢.S.L : ℝ) ^ 4 * WilsonLoop.layerOmega 𝒢.S F ≤ 1 / 2) (hα : 0 ≤ α) (hα' : 6 *
+        (𝒢.S.L : ℝ) ^ 3 * α ≤ 1) (hm : m.GoodPair) (_hts : 0 < m.ts)
     (hϱ : ∀ j, 0 ≤ ϱ j) (hη : η = 2 * (𝒢.S.L : ℝ) ^ 3 * WilsonLoop.FieldNums.η₀ X.hmw X.hC F κp C₁₉ Bb) (hη0 : 0 < η) (hηs : 2 * η ≤ m.ts)
     (hcζ : 0 ≤ cζ) (hζ : ∀ (k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S n)) W, ZetaBounds 𝒢.S W n cζ (StepCubes.stepZeta 𝒢.S n k))
     (hrows : 16 * Real.exp (112 * κp) * Bb ≤ c₁₂) (hδ : 0 < δ)

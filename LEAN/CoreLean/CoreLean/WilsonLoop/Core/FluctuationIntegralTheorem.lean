@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.FluctuationConstants
 public import CoreLean.WilsonLoop.Core.MeanIntegral
 public import CoreLean.WilsonLoop.Core.VacuumActivityBound
 
-@[expose] public section
-
 /-!
 # The fluctuation integral — `thm:fluctuation-integral` and `cor:step-kp` for data
 
@@ -70,6 +68,8 @@ number `γ^f` of `eq:fluctuation-radius`, and the step's data (the potentials of
 * Core, `thm:fluctuation-integral` and its proof, `eq:fluctuation-polymers`, `cor:step-kp`,
   `lem:activity-sum`, `lem:fluctuation-identity`, `thm:polymer-logarithm`, `lem:marked-expansion`.
 -/
+
+@[expose] public section
 
 open Finset
 

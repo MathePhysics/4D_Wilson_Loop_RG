@@ -2,8 +2,6 @@ module
 
 public import Mathlib.RepresentationTheory.Intertwining
 
-@[expose] public section
-
 /-!
 # Images and preimages of subrepresentations
 
@@ -32,6 +30,8 @@ representations `φ : ρ ≃ σ` therefore identifies the lattices of subreprese
 Mathlib candidates, next to `Submodule.map`, `Submodule.comap` and `Submodule.orderIsoMapComap`,
 whose statements these follow on the underlying submodules.
 -/
+
+@[expose] public section
 
 namespace Subrepresentation
 

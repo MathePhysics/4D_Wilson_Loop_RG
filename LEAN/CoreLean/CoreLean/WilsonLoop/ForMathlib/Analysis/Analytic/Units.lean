@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.Analytic.Constructions
 
-@[expose] public section
-
 /-!
 # The inverses of an analytic family of units are analytic
 
@@ -21,6 +19,8 @@ A Mathlib candidate, for `Mathlib/Analysis/Analytic/Constructions.lean`.
 * `AnalyticAt.ringInverse`: `p ↦ Ring.inverse (g p)` is analytic where `g` is and `g x` is a unit.
 * `AnalyticAt.val_units_inv`: `p ↦ ((g p)⁻¹ : A)` is analytic where `p ↦ (g p : A)` is.
 -/
+
+@[expose] public section
 
 variable {𝕜 E A : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   [NormedRing A] [NormedAlgebra 𝕜 A] [HasSummableGeomSeries A]

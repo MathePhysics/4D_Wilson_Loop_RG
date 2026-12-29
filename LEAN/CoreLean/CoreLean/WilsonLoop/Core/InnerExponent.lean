@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.ExponentParts
 public import CoreLean.WilsonLoop.Core.OuterPotentials
 public import CoreLean.RemRowsMemBall
 
-@[expose] public section
-
 /-!
 # The exponent of the inner integral at the background
 
@@ -21,6 +19,8 @@ be the sum of the potentials of the regular terms of the first family and of a f
 * `StepObjs.continuousAt_rowsQ`: at the background the rows `𝔟(A)` are continuous in `A` where `‖gA‖ < a₈`, the hypothesis of the
   instances of `IsExponentPart` on the rows.
 -/
+
+@[expose] public section
 
 open Set MeasureTheory
 open scoped Classical Matrix Matrix.Norms.L2Operator

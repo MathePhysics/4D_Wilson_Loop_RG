@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.MinimiserSettingLocalised
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
 public import CoreLean.WilsonLoop.Core.MinimiserSupport
 public import CoreLean.WilsonLoop.Core.BoxLastTest

@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.Normed.Module.Seminorm.Basic
 
-@[expose] public section
-
 /-!
 # Seminorms on finite-dimensional normed spaces
 
@@ -23,6 +21,8 @@ at each vector, eventually along a filter, is eventually bounded by one multiple
 * `Seminorm.exists_eventually_le_mul_norm`: a family of seminorms bounded at each vector eventually
   along a filter is eventually bounded by one multiple of the norm.
 -/
+
+@[expose] public section
 
 open Filter
 

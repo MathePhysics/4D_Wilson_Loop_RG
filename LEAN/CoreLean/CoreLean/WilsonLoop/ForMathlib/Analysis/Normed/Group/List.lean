@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.Normed.Group.Basic
 
-@[expose] public section
-
 /-!
 # The norm of the sum of a list
 
@@ -22,6 +20,8 @@ A sum of `k` terms of norm at most `B` has norm at most `k B`: the list analogue
 A Mathlib candidate, for `Mathlib/Analysis/Normed/Group/Basic.lean`, next to
 `norm_multiset_sum_le`.
 -/
+
+@[expose] public section
 
 namespace List
 

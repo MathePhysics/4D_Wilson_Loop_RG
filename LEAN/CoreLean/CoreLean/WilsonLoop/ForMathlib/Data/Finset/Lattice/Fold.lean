@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Data.Finset.Lattice.Fold
 
-@[expose] public section
-
 /-!
 # Suprema of families which agree above a threshold
 
@@ -16,6 +14,8 @@ the suprema are equal or both at most `t`.  A Mathlib candidate, for
 
 * `Finset.sup_sup_le_sup_sup_of_forall_eq_or_le`, `Finset.sup_sup_eq_sup_sup_of_forall_eq_or_le`.
 -/
+
+@[expose] public section
 
 namespace Finset
 

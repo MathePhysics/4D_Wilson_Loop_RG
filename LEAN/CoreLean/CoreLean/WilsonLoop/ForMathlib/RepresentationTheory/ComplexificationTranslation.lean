@@ -42,11 +42,6 @@ intertwining such representations intertwines them in the other direction
   the complex translations.
 * `Representation.IsIntertwiningMap.extendHom_adjoint_translationL2`: so does the extension of
   `fᵀ`.
-
-## Implementation notes
-
-Goes with `RealForm` (`LinearAlgebra/Complex/RealForm.lean`), and with it a Mathlib candidate,
-next to the complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
 -/
 
 @[expose] public section

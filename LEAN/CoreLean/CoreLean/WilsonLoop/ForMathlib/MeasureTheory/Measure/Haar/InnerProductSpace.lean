@@ -3,8 +3,6 @@ module
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 
-@[expose] public section
-
 /-!
 # The Haar scalar factor of a linear isometry is `1`
 
@@ -20,6 +18,8 @@ volumes, so its Haar scalar factor relative to them (`ContinuousAddEquiv.addHaar
 
 A Mathlib candidate, for `Mathlib/MeasureTheory/Measure/Haar/InnerProductSpace.lean`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

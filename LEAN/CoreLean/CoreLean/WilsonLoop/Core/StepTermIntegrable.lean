@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StepTermDensity
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Lebesgue.Add
 
-@[expose] public section
-
 /-!
 # The integrand of a new term is integrable — `lem:step-term`
 
@@ -34,8 +32,9 @@ over the regions of the integrals of the norms of the new integrands by `∫ ‖
 * **Over the fields of the components** (Tonelli's theorem, `lintegral_prod_le`, and
   `DensityTerm.ComponentForm.lintegral_eq_lintegral_fibrePoint`), the new integrands of a term of a
   density have lower integrals of their norms summing to at most `∫⁻ ‖t.integrand‖`
-  (`CoreTerm.IsDensityTerm.sum_lintegral_enorm_stepTermIntegrand_le`), and each is integrable when
-  the old integrand is (`CoreTerm.IsDensityTerm.integrable_stepTermIntegrand`).
+  (`CoreTerm.HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le`).  That each is integrable
+  when the old integrand is needs less, and is `CoreTerm.integrable_stepTermIntegrand`
+  (`Core/StepTermLintegral.lean`).
 
 ## Main statements
 
@@ -50,19 +49,17 @@ over the regions of the integrals of the norms of the new integrands by `∫ ‖
   region is the integral over the outer variable of the integrand of the new term.
 * `HistoryTests.StepIdentitySetting.sum_lintegral_enorm_stepTermIntegrand_le`: the bound at a
   fibre.
-* `CoreTerm.IsDensityTerm.sum_lintegral_enorm_stepTermIntegrand_le`,
-  `CoreTerm.IsDensityTerm.integrable_stepTermIntegrand`: the bound and the integrability for the
-  terms of a density.
+* `CoreTerm.HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le`: the bound for the terms
+  whose integrand is carried by the history set and the support of `χ_n(Ω_n)` (the terms of a
+  density and those of the numerator).
 
 ## Implementation notes
 
 * `StepIdentitySetting.stepTermIntegrand` takes `Φ` with values in any real normed space, so that
   the comparison function `‖Φ‖` is real; the new terms use the complex `Φ` of the old term.
-* `Label.IsStepGaugeInvariant.comp` and
-  `DensityTerm.ComponentForm.lintegral_eq_lintegral_fibrePoint` belong next to
-  `Label.IsStepGaugeInvariant` (`Core/StepField.lean`) and
-  `ComponentForm.integral_eq_integral_fibrePoint` (`Core/TermFibre.lean`); they are stated here to
-  keep those widely imported files unchanged.
+* `DensityTerm.ComponentForm.lintegral_eq_lintegral_fibrePoint` belongs next to
+  `ComponentForm.integral_eq_integral_fibrePoint` (`Core/TermFibre.lean`); it is stated here to
+  keep that widely imported file unchanged.
 
 ## References
 
@@ -70,6 +67,8 @@ over the regions of the integrals of the norms of the new integrands by `∫ ‖
   `thm:inductive`(i) and its proof ("The positivity of the terms"), `def:density`(iv),
   `def:step-operation`, `prop:boundary-change`(ii).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 
@@ -84,21 +83,6 @@ namespace WilsonLoop
 open Cubes CubeGrid GaugeGroup GaugeGroup.LieSpace
 
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier]
-
-/-! ### Functions of an invariant function -/
-
-namespace Label
-
-variable {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
-
-/-- **A function of an invariant function is invariant** under the gauge transformations of
-`thm:step-identity`. -/
-theorem IsStepGaugeInvariant.comp {α β : Type*} {F : GField G (C.cellNum n)}
-    {Φ : GField G (C.cellNum n) → α} (h : ℓ.IsStepGaugeInvariant hk F Φ) (g : α → β) :
-    ℓ.IsStepGaugeInvariant hk F fun V ↦ g (Φ V) :=
-  fun P ↦ (h P).mono fun _ hV ↦ hV.mono fun _ hu ↦ congrArg g hu
-
-end Label
 
 /-! ### Bounded functions -/
 
@@ -152,22 +136,6 @@ section Pointwise
 variable {T} {Ω : ℓ.newRegions hk} {R : Finset (C.s (n + 1) hk).Idx} {t' : ℝ≥0∞}
   {Λ : Finset (C.r (n + 1) hk).Idx} {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
   {Vout : ℓ.stepOutBonds Ω → G.carrier}
-
-/-- **For a union outside the start of the cascade the integrand of the new term vanishes**: its
-outer factor carries `𝟏_Λ = 0` (`regionOuterFactor_eq_zero_of_not_subset`). -/
-theorem stepTermIntegrand_eq_zero_of_not_subset (hΛ : ¬Λ ⊆ C.cascadeStart hk Ω R)
-    (Φ : GField G (C.cellNum n) → E)
-    (Aout : (Label.StepChoice.ofCascade Ω R Λ).outerBonds Λ → LieSpace H.cubeTest.hG) :
-    T.stepTermIntegrand Ω R t' Λ Φ w Vout Aout = 0 := by
-  by_cases hw : w ∈ T.regularSet Ω Vout
-  swap
-  · exact stepTermIntegrand_of_notMem_regularSet hw
-  by_cases hA : Aout ∈ (T.fibreStep (.ofCascade Ω R Λ) w Vout).outerPreDomain Λ
-  swap
-  · exact stepTermIntegrand_of_notMem_outerPreDomain hA
-  exact (stepTermIntegrand_of_mem hw hA).trans (smul_eq_zero_of_left (mul_eq_zero_of_right _
-    ((T.fibreStep (.ofCascade Ω R Λ) w Vout).regionOuterFactor_eq_zero_of_not_subset hΛ _ _ _ _ _))
-    _)
 
 /-- **The integrand of a new term on `𝒜'_out`**: at a field `W ∈ 𝒲`, for a threshold
 `ϑ_n ≤ (π/2) C₁₂ ε_n`, the integrand of the new term is, on `𝒜'_out`, the factors
@@ -281,12 +249,58 @@ theorem norm_stepTermIntegrand_le (Φ : GField G (C.cellNum n) → E)
 
 end Pointwise
 
+/-! ### The integrand of a new term at a real function -/
+
+section OfReal
+
+open scoped ComplexOrder
+
+variable (Ω : ℓ.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) (t' : ℝ≥0∞)
+  (Λ : Finset (C.r (n + 1) hk).Idx)
+
+/-- `p • 𝟏_s (c • Φ)` commutes with `ℝ → ℂ`. -/
+private theorem smul_indicator_smul_ofReal {α : Type*} (p : ℝ) (s : Set α) (c Φ : α → ℝ)
+    (x : α) : p • s.indicator (fun A ↦ c A • (Φ A : ℂ)) x =
+      ((p • s.indicator (fun A ↦ c A • Φ A) x : ℝ) : ℂ) := by
+  by_cases hx : x ∈ s <;> simp [hx, Complex.real_smul]
+
+/-- **The integrand of a new term commutes with `ℝ → ℂ`**: at the complex function `Φ` of a real
+function, it is the real integrand at `Φ` (the factors other than `Φ` are real, and the integral
+over the inner variable commutes with `Complex.ofReal`, `integral_ofReal`). -/
+theorem stepTermIntegrand_ofReal (Φ : GField G (C.cellNum n) → ℝ)
+    (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier) (Vout : ℓ.stepOutBonds Ω → G.carrier)
+    (Aout : (Label.StepChoice.ofCascade Ω R Λ).outerBonds Λ → LieSpace H.cubeTest.hG) :
+    T.stepTermIntegrand Ω R t' Λ (fun V ↦ (Φ V : ℂ)) w Vout Aout =
+      (T.stepTermIntegrand (E := ℝ) Ω R t' Λ Φ w Vout Aout : ℂ) := by
+  simp only [stepTermIntegrand]
+  split_ifs
+  · simp only [BoundaryChangeStep.regionInnerIntegral, fluctFactor, stepFluctFactor]
+    rw [smul_eq_mul, Complex.ofReal_mul, Complex.real_smul]
+    congr 1
+    refine Eq.trans (integral_congr_ae (.of_forall fun Ain ↦ ?_)) integral_ofReal
+    exact smul_indicator_smul_ofReal ..
+  · simp
+
+/-- **The integrand of a new term at a nonnegative complex function is nonnegative**
+(`stepTermIntegrand_nonneg`, through `stepTermIntegrand_ofReal`). -/
+theorem stepTermIntegrand_nonneg_of_complex {Φ : GField G (C.cellNum n) → ℂ} (hΦ : ∀ V, 0 ≤ Φ V)
+    (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier) (Vout : ℓ.stepOutBonds Ω → G.carrier)
+    (Aout : (Label.StepChoice.ofCascade Ω R Λ).outerBonds Λ → LieSpace H.cubeTest.hG) :
+    0 ≤ T.stepTermIntegrand Ω R t' Λ Φ w Vout Aout := by
+  have hre : Φ = fun V ↦ ((Φ V).re : ℂ) :=
+    funext fun V ↦ Complex.eq_re_of_ofReal_le (r := 0) (by simpa using hΦ V)
+  rw [hre, stepTermIntegrand_ofReal]
+  exact Complex.zero_le_real.2
+    (stepTermIntegrand_nonneg (fun V ↦ (Complex.nonneg_iff.1 (hΦ V)).1) w Vout Aout)
+
+end OfReal
+
 /-! ### The integrand of a new term over the outer variable -/
 
 /-- **The integrand of a new term is integrable over the outer variable** (Core, implicit in the
 proof of `lem:step-term`), at a field `W ∈ 𝒲` and a field `V^{out}_n`, under the hypotheses of
-`prop:boundary-change` on the numbers with `Λ_n ⊆ W(Ω_{n+1})` and `ϑ_n ≤ (π/2) C₁₂ ε_n`, for a set
-`𝖱` of cubes of `Ω^{∼-1}_{n+1}` and a bounded Borel function `Φ`: where the plaquette tests of
+`prop:boundary-change` on the numbers with `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` and `ϑ_n ≤ (π/2) C₁₂ ε_n`, for
+a set `𝖱` of cubes of `Ω^{∼-1}_{n+1}` and a bounded Borel function `Φ`: where the plaquette tests of
 `Ω^{∼2}_{n+1}` fail, or `Λ` lies outside the start of the cascade, it vanishes; elsewhere it is
 `χ_{n+1} e^{E₀} z^{(n)}` times the integrand over the outer variable of the term of the region on
 `𝒜'_out` (`stepTermIntegrand_eq_indicator`), which is integrable there
@@ -295,7 +309,8 @@ the factors of the integrand over `A` being integrable on the domain
 (`integrableOn_fluctFactor`). -/
 theorem integrable_stepTermIntegrand {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    {Ω : ℓ.newRegions hk} (hΛn : ℓ.stepOuter Ω ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx}
+    {Ω : ℓ.newRegions hk} (hΛn : T.ContainsBoundaryHull Ω)
+    {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) (t' : ℝ≥0∞) (Λ : Finset (C.r (n + 1) hk).Idx)
     {Vout : ℓ.stepOutBonds Ω → G.carrier} {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
     (hw : w ∈ T.regularSet Ω Vout) (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
@@ -309,7 +324,8 @@ theorem integrable_stepTermIntegrand {B : BoundaryChangeConstants}
   by_cases hΛ : Λ ⊆ C.cascadeStart hk Ω R
   swap
   · rw [show T.stepTermIntegrand Ω R t' Λ Φ w Vout = 0 from
-      funext fun _ ↦ stepTermIntegrand_eq_zero_of_not_subset hΛ Φ _]
+      funext fun _ ↦ stepTermIntegrand_eq_zero_of_notMem_cascadeRegions
+        (CubeSystem.notMem_cascadeRegions_of_not_subset hΛ)]
     exact integrable_zero _ _ _
   have hS : (T.fibreStep (.ofCascade Ω R Λ) w Vout).Hyp B O :=
     T.hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) (T.boundaryChangeParams hN _ hΛn) hw hP
@@ -326,7 +342,7 @@ theorem integrable_stepTermIntegrand {B : BoundaryChangeConstants}
 /-- **The term of a region of the identity of the step is the integral over the outer variable of
 the integrand of the new term** (Core, the proof of `lem:step-term`, "The change of variables"), at
 a field `W ∈ 𝒲` and a field `V^{out}_n`, under the hypotheses of `prop:boundary-change` on the
-numbers with `Λ_n ⊆ W(Ω_{n+1})` and `ϑ_n ≤ (π/2) C₁₂ ε_n`, for a set `𝖱` of cubes of
+numbers with `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` and `ϑ_n ≤ (π/2) C₁₂ ε_n`, for a set `𝖱` of cubes of
 `Ω^{∼-1}_{n+1}`, a bounded Borel function `Φ` and every function `f` of the gauge fields of
 `T^{(n+1)}`:
 
@@ -343,7 +359,8 @@ factor times the integral over the inner variable
 there (`stepTermIntegrand_eq_indicator`). -/
 theorem outerFactor_smul_regionChangeTerm_eq_integral {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    {Ω : ℓ.newRegions hk} (hΛn : ℓ.stepOuter Ω ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx}
+    {Ω : ℓ.newRegions hk} (hΛn : T.ContainsBoundaryHull Ω)
+    {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) (t' : ℝ≥0∞) (Λ : Finset (C.r (n + 1) hk).Idx)
     {Vout : ℓ.stepOutBonds Ω → G.carrier} {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
     (hw : w ∈ T.regularSet Ω Vout) (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
@@ -365,9 +382,10 @@ theorem outerFactor_smul_regionChangeTerm_eq_integral {B : BoundaryChangeConstan
       T.fluctFactor_eq_zero_of_plaquetteTestProduct_eq_zero Ω hw hP hχ Φ hA, smul_zero]
   by_cases hΛ : Λ ⊆ C.cascadeStart hk Ω R
   swap
-  · rw [T.regionChangeTerm_eq_zero_of_not_subset t' Φ hΛ, smul_zero,
-      integral_eq_zero_of_ae (Filter.Eventually.of_forall fun Aout ↦
-        stepTermIntegrand_eq_zero_of_not_subset hΛ Φ Aout), smul_zero]
+  · have hΛ := CubeSystem.notMem_cascadeRegions_of_not_subset hΛ
+    rw [T.regionChangeTerm_eq_zero_of_notMem_cascadeRegions t' Φ hΛ, smul_zero,
+      integral_eq_zero_of_ae (Filter.Eventually.of_forall fun _ ↦
+        stepTermIntegrand_eq_zero_of_notMem_cascadeRegions hΛ), smul_zero]
   have hS : (T.fibreStep (.ofCascade Ω R Λ) w Vout).Hyp B O :=
     T.hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) (T.boundaryChangeParams hN _ hΛn) hw hP
   have h := T.boundaryChangeHolds hB
@@ -394,7 +412,7 @@ theorem outerFactor_smul_regionChangeTerm_eq_integral {B : BoundaryChangeConstan
 region at `‖Φ‖`** (implicit in the Core; the argument here applies
 `thm:step-identity` to `‖Φ‖`, the norm form of the positivity of the terms (proof of
 `thm:inductive`(i))), at a fibre, under the hypotheses of
-`prop:boundary-change` on the numbers with `Λ_n ⊆ W(Ω_{n+1})`, `ϑ_n ≤ (π/2) C₁₂ ε_n` and a
+`prop:boundary-change` on the numbers with `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, `ϑ_n ≤ (π/2) C₁₂ ε_n` and a
 threshold `t' ≤ ϑ_n`, for a set `𝖱` of cubes of `Ω^{∼-1}_{n+1}` and a bounded Borel `Φ`:
 
 `∫⁻∫⁻∫⁻ ‖stepTermIntegrand Φ‖ dA'^{out} dW dV^{out}_n ≤
@@ -407,7 +425,8 @@ integrable over `A'^{out}` (`integrable_stepTermIntegrand`) with integral the te
 (`lintegral_lintegral_indicator_ofReal`). -/
 theorem lintegral_enorm_stepTermIntegrand_le {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    {Ω : ℓ.newRegions hk} (hΛn : ℓ.stepOuter Ω ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx}
+    {Ω : ℓ.newRegions hk} (hΛn : T.ContainsBoundaryHull Ω)
+    {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     (Λ : Finset (C.r (n + 1) hk).Idx) (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
     {Φ : GField G (C.cellNum n) → E} (hΦm : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V, ‖Φ V‖ ≤ c) :
@@ -444,7 +463,8 @@ theorem lintegral_enorm_stepTermIntegrand_le {B : BoundaryChangeConstants}
 integral of the norm of `χ_n(Ω_n) Φ`** (implicit in the Core; the argument here applies
 `thm:step-identity` to `‖Φ‖`, the norm form of the positivity of the terms (proof of
 `thm:inductive`(i))), under the hypotheses of `integral_labelTest_eq_sum_regionChangeTerm` with
-`ϑ_n ≤ (π/2) C₁₂ ε_n`, for a bounded Borel `Φ`:
+`ϑ_n ≤ (π/2) C₁₂ ε_n`, with the regularity of the data asked where the weight of the region does
+not vanish, for a bounded Borel `Φ`:
 
 `Σ_{Ω_{n+1}} Σ_𝖱 Σ_{Λ_{n+1}} ∫⁻∫⁻∫⁻ ‖stepTermIntegrand Φ‖ dA'^{out} dW dV^{out}_n ≤
   ∫⁻ ‖χ_n(Ω_n) Φ(V_n)‖ dV_n`.
@@ -455,14 +475,11 @@ these terms are nonnegative, and their sum is the left side of `eq:step-identity
 hypotheses of `thm:step-identity` where `Φ` does. -/
 theorem sum_lintegral_enorm_stepTermIntegrand_le {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : ℓ.newRegions hk, ℓ.stepOuter Ω ⊆ (T.W Ω).sites)
+    (hΛ : ∀ Ω, T.ContainsBoundaryHull Ω)
     (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n)) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     {Φ : GField G (C.cellNum n) → E} (hΦm : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
     (hΦu : ℓ.IsStepGaugeInvariant hk T.F Φ)
-    (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
-      H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
-        H.StepTestsPass ℓ σ (GField.glue ℓ.haarBonds Vj T.F) → IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
-          (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε)) :
+    (hreg : T.StepRegionRegular Φ) :
     ∑ Ω : ℓ.newRegions hk, ∑ R ∈ (ℓ.regionInnerCubes Ω).powerset, ∑ Λ,
         ∫⁻ Vout, ∫⁻ w, ∫⁻ Aout, ‖T.stepTermIntegrand Ω R t' Λ Φ w Vout Aout‖ₑ
           ∂volume ∂(Measure.pi fun _ ↦ haar G) ∂(Measure.pi fun _ ↦ haar G) ≤
@@ -487,8 +504,7 @@ theorem sum_lintegral_enorm_stepTermIntegrand_le {B : BoundaryChangeConstants}
     rw [ENNReal.ofReal_sum_of_nonneg fun R _ ↦ sum_nonneg fun Λ _ ↦ hI Ω R Λ]
     exact Finset.sum_congr rfl fun R _ ↦ (ENNReal.ofReal_sum_of_nonneg fun Λ _ ↦ hI Ω R Λ).symm
   have hid := integral_labelTest_eq_sum_regionChangeTerm T hB hN hΛ ht' hΨm hΨb (hΦu.comp _)
-    (fun σ Vj hne ↦ hreg σ Vj (smul_ne_zero (left_ne_zero_of_smul hne)
-      (norm_ne_zero_iff.1 (right_ne_zero_of_smul hne)))) (f := fun _ ↦ 1) measurable_const
+    hreg.norm (f := fun _ ↦ 1) measurable_const
     ⟨1, fun _ ↦ by simp⟩
   refine (sum_le_sum fun Ω _ ↦ sum_le_sum fun R hR ↦ sum_le_sum fun Λ _ ↦
     T.lintegral_enorm_stepTermIntegrand_le hB hN (hΛ Ω) (mem_powerset.1 hR) ht' Λ hϑ hΦm
@@ -531,7 +547,7 @@ namespace CoreTerm
 open DensityTerm.ComponentForm HistoryTests
 
 variable [NeZero N] {n : ℕ} {t : CoreTerm C G n} {c : DensityConstants C G}
-  {D : DensityCouplings N C} {S : DensitySpaces N C} {f : t.ComponentForm} {r : ℝ} {L : ℕ}
+  {f : t.ComponentForm} {r : ℝ} {L : ℕ}
   {O : OldTestsConstants} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
   {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}
 
@@ -543,9 +559,9 @@ most the iterated lower integral over the fields `φ` of the components and the 
 `(V^{out}_n, W, A'^{out})` of the step of the integrand at the fibre of `φ`
 (`lintegral_prod_le`). -/
 theorem lintegral_enorm_stepTermIntegrand_le_lintegral_fibre :
-    ∫⁻ y, ‖t.stepTermIntegrand c D f T hT Ω R t' Λ y‖ₑ ∂(t.stepTermMeasure c f T Ω R Λ) ≤
+    ∫⁻ y, ‖t.stepTermIntegrand c f T hT Ω R t' Λ y‖ₑ ∂(t.stepTermMeasure c f T Ω R Λ) ≤
       ∫⁻ φ, ∫⁻ Vout, ∫⁻ w, ∫⁻ Aout,
-        ‖(T.componentFibre hT f φ).stepTermIntegrand Ω R t' Λ (f.fibreExpExponent c D φ) w Vout
+        ‖(T.componentFibre hT f φ).stepTermIntegrand Ω R t' Λ (f.fibreReducedIntegrand c φ) w Vout
           Aout‖ₑ ∂volume ∂(Measure.pi fun _ ↦ haar G) ∂(Measure.pi fun _ ↦ haar G)
         ∂f.componentMeasure :=
   (lintegral_prod_le _).trans (lintegral_mono fun _ ↦ (lintegral_prod_le _).trans
@@ -555,7 +571,7 @@ theorem lintegral_enorm_stepTermIntegrand_le_lintegral_fibre :
 integrand** (implicit in the Core; the argument here applies
 `thm:step-identity` to `‖Φ‖`, the norm form of the positivity of the terms (proof of
 `thm:inductive`(i))), under the hypotheses of the identity of the step for a term
-(`IsDensityTerm.complexIntegral_eq_integral_regionChangeSum`) with `ϑ_n ≤ (π/2) C₁₂ ε_n`, but no
+(`HasHistorySupport.complexIntegral_eq_integral_regionChangeSum`) with `ϑ_n ≤ (π/2) C₁₂ ε_n`, but no
 integrability:
 
 `Σ_{Ω_{n+1}} Σ_𝖱 Σ_{Λ_{n+1}} ∫⁻ ‖stepTermIntegrand‖ d𝐓_{n+1} ≤ ∫⁻ ‖χ_n(Ω_n) Φ‖ dτ`.
@@ -565,19 +581,18 @@ Tonelli's theorem over the fields `φ` of the components and the variables of th
 bound at almost every fibre (`StepIdentitySetting.sum_lintegral_enorm_stepTermIntegrand_le`, where
 `Φ` is invariant), and Tonelli's theorem for the splitting of the fields of the term
 (`lintegral_eq_lintegral_fibrePoint`). -/
-theorem IsDensityTerm.sum_lintegral_enorm_stepTermIntegrand_le (ht : t.IsDensityTerm c D S)
-    (hf : f.StateLocal) (hΦb : ∃ M, ∀ x, ‖t.expExponent c D x‖ ≤ M)
-    (hΦu : f.IsStepGaugeInvariant c D hk)
+theorem HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le (hs : t.HasHistorySupport c)
+    (hf : f.StateLocal) (hΦb : ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M)
+    (hΦu : f.IsStepGaugeInvariant c hk)
     (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
-    (hT : T.HasReferenceFamilies) (hreg : t.DataRegularAtStep c (fun Ω => (T.W Ω).sites) (c.historyTests.newDataConstant T.ε))
-    {B : BoundaryChangeConstants}
+    (hT : T.HasReferenceFamilies) (hreg : t.StepDataRegular c T) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.stepOuter Ω ⊆ (T.W Ω).sites)
+    (hΛ : ∀ Ω, T.ContainsBoundaryHull Ω)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) {t' : ℝ≥0∞}
     (ht' : t' ≤ c.historyTests.ϑ n) :
     ∑ Ω : t.label.newRegions hk, ∑ R ∈ (t.label.regionInnerCubes Ω).powerset, ∑ Λ,
-        ∫⁻ y, ‖t.stepTermIntegrand c D f T hT Ω R t' Λ y‖ₑ ∂(t.stepTermMeasure c f T Ω R Λ) ≤
+        ∫⁻ y, ‖t.stepTermIntegrand c f T hT Ω R t' Λ y‖ₑ ∂(t.stepTermMeasure c f T Ω R Λ) ≤
       ∫⁻ x, ‖t.integrand x‖ₑ ∂t.measure := by
   refine (sum_le_sum fun Ω _ ↦ sum_le_sum fun R _ ↦ sum_le_sum fun Λ _ ↦
     lintegral_enorm_stepTermIntegrand_le_lintegral_fibre).trans ?_
@@ -586,44 +601,18 @@ theorem IsDensityTerm.sum_lintegral_enorm_stepTermIntegrand_le (ht : t.IsDensity
   rw [f.lintegral_eq_lintegral_fibrePoint t.measurable_integrand.eNorm.aemeasurable]
   refine lintegral_mono_ae ?_
   filter_upwards [hΦu] with φ hφ
-  have he : ∀ Vj : t.haarBonds → G.carrier, (f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) : ℝ≥0∞) * ‖t.integrand (f.fibrePoint φ Vj)‖ₑ =
-      ‖c.historyTests.labelTest t.label (GField.glue t.haarBonds Vj (f.rest φ)) •
-        f.fibreExpExponent c D φ (GField.glue t.haarBonds Vj (f.rest φ))‖ₑ := fun Vj ↦ by
-    rw [← ht.integrand_fibrePoint f, NNReal.smul_def, eNorm_smul, Real.eNorm_eq_ofReal (NNReal.coe_nonneg _), ENNReal.ofReal_coe_nnreal]
+  have he : ∀ Vj : t.haarBonds → G.carrier,
+      (f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) : ℝ≥0∞) * ‖t.integrand
+          (f.fibrePoint φ Vj)‖ₑ =
+        ‖c.historyTests.labelTest t.label (GField.glue t.haarBonds Vj (f.rest φ)) •
+          f.fibreReducedIntegrand c φ (GField.glue t.haarBonds Vj (f.rest φ))‖ₑ := fun Vj ↦ by
+    rw [← hs.integrand_fibrePoint f, NNReal.smul_def, eNorm_smul,
+      Real.eNorm_eq_ofReal (NNReal.coe_nonneg _), ENNReal.ofReal_coe_nnreal]
   simp_rw [he]
   exact (T.componentFibre hT f φ).sum_lintegral_enorm_stepTermIntegrand_le hB hN hΛ hϑ ht'
-    (ht.measurable_fibreExpExponent_right f φ).stronglyMeasurable (f.exists_norm_fibreExpExponent_le hΦb φ) hφ
-    fun σ Vj hne hP ↦ hreg.isRegularData_fibre hf φ Vj hne σ hP
-
-/-- **The integrand of each new term is integrable** (Core, `lem:step-term`, `def:density`(iv) and
-`thm:inductive`(i) with its proof, "The positivity of the terms": the new terms are terms of
-`ϱ_{n+1}`, whose measures `F 𝐓_{n+1}` are finite for bounded Borel `F`), under the
-hypotheses of the identity of the step for a term
-(`IsDensityTerm.complexIntegral_eq_sum_complexIntegral_stepTerm`), for a set `𝖱` of cubes of
-`Ω^{∼-1}_{n+1}`: it is Borel (`measurable_stepTermIntegrand`), and the lower integral of its norm is
-at most that of the old integrand (`IsDensityTerm.sum_lintegral_enorm_stepTermIntegrand_le`), which
-is finite (`hint`). -/
-theorem IsDensityTerm.integrable_stepTermIntegrand (ht : t.IsDensityTerm c D S)
-    (hf : f.StateLocal) (hint : Integrable t.integrand t.measure)
-    (hΦb : ∃ M, ∀ x, ‖t.expExponent c D x‖ ≤ M) (hΦu : f.IsStepGaugeInvariant c D hk)
-    (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
-    (hT : T.HasReferenceFamilies) (hreg : t.DataRegularAtStep c (fun Ω => (T.W Ω).sites) (c.historyTests.newDataConstant T.ε))
-    {B : BoundaryChangeConstants}
-    (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
-    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.stepOuter Ω ⊆ (T.W Ω).sites)
-    (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) {t' : ℝ≥0∞}
-    (ht' : t' ≤ c.historyTests.ϑ n) (Ω : t.label.newRegions hk) {R : Finset (C.s (n + 1) hk).Idx}
-    (hR : R ∈ (t.label.regionInnerCubes Ω).powerset) (Λ : Finset (C.r (n + 1) hk).Idx) :
-    Integrable (t.stepTermIntegrand c D f T hT Ω R t' Λ) (t.stepTermMeasure c f T Ω R Λ) := by
-  refine ⟨(t.measurable_stepTermIntegrand c D f T hT Ω R t' Λ ht hB hN (hΛ Ω)).aestronglyMeasurable,
-    lt_of_le_of_lt ?_ hint.2⟩
-  refine le_trans ?_
-    (ht.sum_lintegral_enorm_stepTermIntegrand_le hf hΦb hΦu T hT hreg hB hN hΛ hϑ ht')
-  refine le_trans ?_ (single_le_sum (fun _ _ ↦ (zero_le : (0 : ℝ≥0∞) ≤ _)) (mem_univ Ω))
-  refine le_trans ?_ (single_le_sum (fun _ _ ↦ (zero_le : (0 : ℝ≥0∞) ≤ _)) hR)
-  exact single_le_sum (f := fun Λ ↦ ∫⁻ y, ‖t.stepTermIntegrand c D f T hT Ω R t' Λ y‖ₑ
-    ∂(t.stepTermMeasure c f T Ω R Λ)) (fun _ _ ↦ zero_le) (mem_univ Λ)
+    (f.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable
+    (f.exists_norm_fibreReducedIntegrand_le hΦb φ) hφ
+    (hreg.stepRegionRegular_componentFibre hs hf hT φ)
 
 end CoreTerm
 

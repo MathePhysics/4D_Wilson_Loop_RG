@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral.InnerProductSpace
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 
-@[expose] public section
-
 /-!
 # The δ-constrained Gaussian integral `∫ δ(Tx) e^{-Q(x)/2} dx`
 
@@ -53,6 +51,8 @@ for `Q` positive definite on `ker T` (`LinearMap.constrainedGaussianIntegral_eq_
 * [WL] `eq:gaussian-normalisation`, `lem:zero-coupling-family` (proof).
 * Core, `def:unit-form`(iii) (the Gaussian measure `μ_C`, `ProbabilityTheory.gaussianOfForm`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Measure Function Real Module
 open scoped NNReal RealInnerProductSpace

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.CoordinateSetting
 public import CoreLean.AverageHoloLogRel
 
-@[expose] public section
-
 /-!
 # The maps of `def:unit-average` depend continuously on the configuration
 
@@ -55,6 +53,8 @@ The maps `Q̃`, `q_c`, `h` and `C` of `def:unit-average`, the map `Φ_c` and the
 * Core, `def:unit-average`, `lem:unit-average-bond`(i), (iii), `prop:unit-linearising`, the proof
   of `thm:fluctuation-coordinates`(iii).
 -/
+
+@[expose] public section
 
 open Filter Topology Set Metric
 

@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 
-@[expose] public section
-
 /-!
 # The Gaussian measure of a form: bridges to upstream and to `multivariateGaussian`
 
@@ -43,6 +41,8 @@ The identification with `multivariateGaussian` rests on upstream's characteristi
 computation; a proof within Mathlib would compute it directly, after which this file reduces to
 the bridges to upstream.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix WithLp
 open scoped ENNReal

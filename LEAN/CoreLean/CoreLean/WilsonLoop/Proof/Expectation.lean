@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Lattice.WeightedAction
 public import CoreLean.WilsonLoop.Proof.Haar
 
-@[expose] public section
-
 /-!
 # The lattice theory as a probability measure
 
@@ -35,6 +33,8 @@ measure* `Z⁻¹ exp (-β A(U)) dU`, and derives the elementary properties of th
 * No sign is required of `β`: the action is continuous on the compact space of the gauge
   fields, so that the weight is bounded and bounded away from zero for every real `β`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Geometry
 
-@[expose] public section
-
 /-!
 # Sanity check: the geometry of the unit square
 
@@ -34,6 +32,8 @@ square.
   `CoreLean.WilsonLoop.squareSideSet`: the four sides of the square, translated by the period
   vectors (`CoreLean.WilsonLoop.unitSquare_unfoldingSegments`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -110,8 +110,9 @@ variable {S} (𝔱 : TransportRule G S) {hn} {E : Type*} [NormedAddCommGroup E] 
 
 /-- **The gauge fixing in the integral of an invariant function** (Core, `thm:step-identity`,
 proof, the paragraph on the gauge fixing): let `B` be a set of bonds of `T^{(n)}` such that no
-bond off `B` has an end in `𝖯'`, and let `Φ` be invariant, at almost every extension of `V` into `B`, under
-almost every gauge transformation which is `id` outside `𝖯'`.  Then, with the product `dv` of the Haar
+bond off `B` has an end in `𝖯'`, and let `Φ` be invariant under the gauge transformations which are
+`id` outside `𝖯'`, on the extensions of `V` into `B`: at almost every extension, under almost every
+transformation.  Then, with the product `dv` of the Haar
 measures over `B`,
 `∫ Φ(glue B v V) dv = ∫ z(g, ε)^{-(L⁴-1)#𝖯} χ_Ax(𝖯, ·) e^{-g^{-2}𝐆(𝖯, ·)} Φ (glue B v V) dv`,
 where the normalisation `z(g, ε)^{(L⁴-1)#𝖯}` does not vanish. -/
@@ -121,8 +122,9 @@ theorem integral_eq_integral_gaugeFixingWeight_smul {g ε : ℝ}
     {B : Finset (Fin 4 × Site (S.cellNum n))}
     (hB : GField.ContainsBondsAt B (S.offCentrePoints n hn P : Set (Site (S.cellNum n))))
     (V : GField G (S.cellNum n)) {Φ : GField G (S.cellNum n) → E}
-    (hΦ : ∀ᵐ v ∂(Measure.pi fun _ : B ↦ haar G), ∀ᵐ u ∂(Measure.pi fun _ : S.offCentrePoints n hn P ↦ haar G),
-      Φ ((GField.glue B v V).gauge (S.extendOne n hn P u)) = Φ (GField.glue B v V))
+    (hΦ : ∀ᵐ v ∂(Measure.pi fun _ : B ↦ haar G),
+      ∀ᵐ u ∂(Measure.pi fun _ : S.offCentrePoints n hn P ↦ haar G),
+        Φ ((GField.glue B v V).gauge (S.extendOne n hn P u)) = Φ (GField.glue B v V))
     (hint : Integrable (fun v ↦ Φ (GField.glue B v V)) (Measure.pi fun _ ↦ haar G)) :
     ∫ v, Φ (GField.glue B v V) ∂(Measure.pi fun _ ↦ haar G) =
       ∫ v, 𝔱.gaugeFixingWeight n hn g ε P (GField.glue B v V) • Φ (GField.glue B v V)
@@ -143,8 +145,7 @@ theorem integral_eq_integral_gaugeFixingWeight_smul {g ε : ℝ}
       (.of_forall fun v ↦ ⟨𝔱.gaugeFixingWeight_nonneg .., 𝔱.gaugeFixingWeight_le ..⟩))
   · simp_rw [hT]
     exact 𝔱.integral_gaugeFixingWeight_gauge_extendOne hz _
-  · rw [hT]
-    exact hu
+  · rwa [hT]
 
 /-- **The gauge fixing in the integral of an invariant function**, for `ε > 0`
 (`gaugeNormalisation_pos`), the case of the Core, where `0 < ε_n`. -/
@@ -152,8 +153,9 @@ theorem integral_eq_integral_gaugeFixingWeight_smul_of_pos (g : ℝ) {ε : ℝ} 
     (P : Finset (S.cells (n + 1) hn).Idx) {B : Finset (Fin 4 × Site (S.cellNum n))}
     (hB : GField.ContainsBondsAt B (S.offCentrePoints n hn P : Set (Site (S.cellNum n))))
     (V : GField G (S.cellNum n)) {Φ : GField G (S.cellNum n) → E}
-    (hΦ : ∀ᵐ v ∂(Measure.pi fun _ : B ↦ haar G), ∀ᵐ u ∂(Measure.pi fun _ : S.offCentrePoints n hn P ↦ haar G),
-      Φ ((GField.glue B v V).gauge (S.extendOne n hn P u)) = Φ (GField.glue B v V))
+    (hΦ : ∀ᵐ v ∂(Measure.pi fun _ : B ↦ haar G),
+      ∀ᵐ u ∂(Measure.pi fun _ : S.offCentrePoints n hn P ↦ haar G),
+        Φ ((GField.glue B v V).gauge (S.extendOne n hn P u)) = Φ (GField.glue B v V))
     (hint : Integrable (fun v ↦ Φ (GField.glue B v V)) (Measure.pi fun _ ↦ haar G)) :
     ∫ v, Φ (GField.glue B v V) ∂(Measure.pi fun _ ↦ haar G) =
       ∫ v, 𝔱.gaugeFixingWeight n hn g ε P (GField.glue B v V) • Φ (GField.glue B v V)

@@ -14,9 +14,6 @@ linear in `f`; for a real multiple it is the complex multiple: `(r f)~ = (r : â„
 This belongs in `RealFormMap.lean`, next to `RealForm.extendHom`.  It is in a file of its own
 because that file is upstream of most of the folder, so that an edit to it rebuilds every slot;
 it is to be moved there with the next batched move.
-
-Goes with `RealForm` (`Complex/RealForm.lean`), and with it a Mathlib candidate, next to the
-complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
 -/
 
 @[expose] public section

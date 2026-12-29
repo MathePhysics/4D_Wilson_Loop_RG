@@ -2,8 +2,6 @@ module
 
 public import Mathlib.MeasureTheory.Measure.Haar.Unique
 
-@[expose] public section
-
 /-!
 # Haar measures on compact groups are bi-invariant and inversion invariant
 
@@ -43,6 +41,8 @@ Mathlib version; that library is not a dependency of `CoreLean`.  The proofs her
 uniqueness of Haar measure on compact groups.  Upstream's module `CoreLean.HaarCompact`, which had
 a copy of PeterWeyl's two instances, now only imports this file.
 -/
+
+@[expose] public section
 
 open Set
 open scoped ENNReal

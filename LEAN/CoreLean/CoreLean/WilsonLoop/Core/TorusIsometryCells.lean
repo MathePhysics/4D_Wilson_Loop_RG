@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
 public import CoreLean.RetainedRegularTerms
 
-@[expose] public section
-
 /-!
 # Upstream's isometries of the torus as symmetries of the lattice of the cells
 
@@ -44,6 +42,8 @@ symmetries of the lattice of its cells (`LatticeSymm (S.cellNum j)`), lifted to 
 * Core `def:regular-terms`(iv), `def:grid-maps`(iii), `def:grids`; [WL] before `cor:symmetries`
   and `lem:lattice-invariance`.
 -/
+
+@[expose] public section
 
 open Set
 

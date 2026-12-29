@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Topology.Algebra.InfiniteSum.Order
 
-@[expose] public section
-
 /-!
 # Finite sums over a subset bounded by the sum over the subset
 
@@ -12,6 +10,8 @@ nonnegative on `s`, is at most the sum over `s`.
 
 A Mathlib candidate, for `Mathlib/Topology/Algebra/InfiniteSum/Order.lean`.
 -/
+
+@[expose] public section
 
 variable {ι M : Type*} [AddCommMonoid M] [PartialOrder M] [IsOrderedAddMonoid M]
   [TopologicalSpace M] [OrderClosedTopology M]

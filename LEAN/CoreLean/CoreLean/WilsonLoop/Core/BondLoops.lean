@@ -4,8 +4,6 @@ public import CoreLean.AverageCanonical
 public import CoreLean.RelativeAverageDefs
 public import CoreLean.RelativeAverageLinear
 
-@[expose] public section
-
 /-!
 # The loops of a bond lie in a set
 
@@ -49,6 +47,8 @@ upstream's `RelativeAverage.LoopsGood`), so that both the Core's averages on the
 
 * Core, `def:average`, `eq:average`, `def:block-paths`, `lem:average-domain`(i).
 -/
+
+@[expose] public section
 
 noncomputable section
 

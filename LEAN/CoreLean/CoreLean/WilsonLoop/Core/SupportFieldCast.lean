@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.RegularFields
 
-@[expose] public section
-
 /-!
 # Fields on a support along an equality of sizes
 
@@ -44,6 +42,8 @@ rewrite of the type `SupportField G W'`.
 
 * Core, `def:support`(i), (iii), `eq:action`.
 -/
+
+@[expose] public section
 
 open Finset
 

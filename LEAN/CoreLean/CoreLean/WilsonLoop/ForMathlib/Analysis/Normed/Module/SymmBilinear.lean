@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 
-@[expose] public section
-
 /-!
 # A symmetric continuous bilinear map is determined by its values on the diagonal
 
@@ -21,6 +19,8 @@ bounds the norm of `B` by twice the supremum of `‖B(x, x)‖` on the unit ball
 (`ContinuousLinearMap.opNorm_le_two_mul_of_isSymm`), over `ℝ` or `ℂ`.  Mathlib candidates, for
 `Mathlib/Analysis/Normed/Operator/BoundedLinearMaps.lean`.
 -/
+
+@[expose] public section
 
 namespace ContinuousLinearMap
 

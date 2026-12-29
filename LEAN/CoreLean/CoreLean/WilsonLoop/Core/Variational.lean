@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.FieldAverageDomain
 public import CoreLean.WilsonLoop.Core.RegularFields
 
-@[expose] public section
-
 /-!
 # The variational problem on a support: data, constraint sets, minimal fields
 
@@ -95,6 +93,8 @@ identified with upstream's supported problem (`RetainedSupportRestriction.lean`)
 * Core, `def:regular-fields`(ii), `def:regular-data`, `def:minimal`, `def:support`,
   `thm:minimiser`(i), `thm:support`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

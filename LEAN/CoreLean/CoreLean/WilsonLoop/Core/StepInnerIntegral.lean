@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.DensityAxialBackground
 public import CoreLean.WilsonLoop.Core.StepGaussianWeight
 public import CoreLean.WilsonLoop.Core.TermExponent
 
-@[expose] public section
-
 /-!
 # The inner exponent and the inner integral of a step — `def:inner-integral`
 
@@ -88,6 +86,8 @@ In the namespace `HistoryTests.BoundaryChangeStep`, for a step `S`:
   its proof ("The Gaussian weight"), `def:density`, `def:other-terms`(ii), `eq:step-field`,
   `eq:jacobian`, `lem:remainder-local`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

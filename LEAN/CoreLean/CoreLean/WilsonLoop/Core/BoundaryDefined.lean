@@ -355,6 +355,7 @@ theorem exists_isBoundaryDefined (hr : G.IsLogRadius r) (hG : G.LieInput) (L : �
         (fun hg => by
           have hdvd : ∀ j (hj : j ≤ n + 1), n ≤ j → (C.grid (eMc + (n + 1)) hg).side ∣ (C.pi j (hj.trans hk)).side := fun j hj hj' =>
             Scales.grid_side_dvd _ _ (by omega)
+          rw [Label.boundaryRegion_step_eq_outerRegion_sdiff]
           refine ((ℓ.step σ hLR).isUnion_outerRegion n.le_succ (hdvd n n.le_succ le_rfl) fun h0 h1 =>
             Scales.grid_side_dvd _ _ (by omega)).sdiff
             (((ℓ.step σ hLR).isUnion_Λ (n + 1) le_rfl).of_dvd (hdvd (n + 1) le_rfl n.le_succ)))

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.Char
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
 public import Mathlib.LinearAlgebra.FreeModule.PID
 
-@[expose] public section
-
 /-!
 # Isotypic components of a representation of a finite abelian group
 
@@ -68,6 +66,8 @@ candidates.  They carry the
 decomposition of the fields on a torus into Bloch cosets (Supplement `S-sec:symbols`, "Cosets";
 `ForMathlib/RepresentationTheory/Bloch.lean`).
 -/
+
+@[expose] public section
 
 open Finset MonoidAlgebra
 

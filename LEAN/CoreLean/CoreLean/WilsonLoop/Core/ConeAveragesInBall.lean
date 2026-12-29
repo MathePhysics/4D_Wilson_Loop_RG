@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ConeAveragesCongr
 public import CoreLean.WilsonLoop.Core.LocalAverages
 
-@[expose] public section
-
 /-!
 # The Core's averages are the holomorphic averages on a cone of loops in the ball
 
@@ -29,6 +27,8 @@ The hypothesis is on the holomorphic averages, which the estimates of upstream c
 
 * Core, `def:average`, `eq:average`, `lem:average`(ii).
 -/
+
+@[expose] public section
 
 noncomputable section
 

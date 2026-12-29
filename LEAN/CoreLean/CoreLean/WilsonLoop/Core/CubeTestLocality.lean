@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.History
 public import CoreLean.WilsonLoop.Core.MinimiserLocality
 public import CoreLean.WilsonLoop.Core.StepBonds
 
-@[expose] public section
-
 /-!
 # The plaquette test of a cube reads the field on `□^{∼4}` only
 
@@ -68,6 +66,8 @@ on the field at all.
 * Core, `def:average`, `lem:average`(ii), `def:cube-minimiser`(ii), `def:soft-test`,
   `lem:box-tests`.
 -/
+
+@[expose] public section
 
 open Finset
 

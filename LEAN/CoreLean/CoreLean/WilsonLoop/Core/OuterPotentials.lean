@@ -3,8 +3,6 @@ module
 public import CoreLean.StepFluct
 public import CoreLean.StepActMeanW
 
-@[expose] public section
-
 /-!
 # The potentials of the regular terms at an outer field
 
@@ -20,6 +18,8 @@ sum of the potentials splits into the part of the domains which do not meet `Λ'
 * `Potential.Bounds.outer_form`: the form and the bounds of a potential at the sum of two fields.
 * `outer_potentials_isPot`: the form and the bounds of the potentials of the domains which meet `Λ'`.
 -/
+
+@[expose] public section
 
 open Set MeasureTheory
 open scoped Classical Matrix Matrix.Norms.L2Operator

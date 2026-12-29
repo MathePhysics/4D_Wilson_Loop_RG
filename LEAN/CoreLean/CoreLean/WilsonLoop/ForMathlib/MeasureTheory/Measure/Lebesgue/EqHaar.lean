@@ -3,8 +3,6 @@ module
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 
-@[expose] public section
-
 /-!
 # The Haar scalar factor of a linear equivalence: `|det|` and block-triangular maps
 
@@ -44,6 +42,8 @@ multiplicativity of the Haar scalar factor (`ContinuousMulEquiv.haarScalarFactor
 factor of a block-triangular linear equivalence between two different spaces, as in the change of
 variables of [WL] `lem:zero-coupling-family`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Measure
 

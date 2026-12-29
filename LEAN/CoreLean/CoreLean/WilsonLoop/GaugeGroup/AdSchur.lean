@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Trace
 public import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
 
-@[expose] public section
-
 /-!
 # Schur's lemma for the adjoint representation of a simple group
 
@@ -35,6 +33,8 @@ proof of `S-prop:gaussian-total`: an invariant linear form `Σ_b tr(Y_b B'(b))` 
 * [WL] `lem:invariant-forms`.
 * Supplement, the proof of `S-prop:gaussian-total` ("The reduction").
 -/
+
+@[expose] public section
 
 open Module
 

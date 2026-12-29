@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.Analytic.Linear
 public import Mathlib.Analysis.Analytic.Constructions
 
-@[expose] public section
-
 /-!
 # Analyticity of the application and the composition of continuous linear maps
 
@@ -20,6 +18,8 @@ is `p ↦ T p (v p)` (resp. `p ↦ T p ∘L S p`).  Both are compositions with a
 * `AnalyticAt.abs`: the absolute value of a real analytic function is analytic where the function
   does not vanish.
 -/
+
+@[expose] public section
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {D : Type*} [NormedAddCommGroup D] [NormedSpace 𝕜 D]

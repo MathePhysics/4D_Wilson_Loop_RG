@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.CubeCountDilation
 public import CoreLean.WilsonLoop.Core.GridCentresTorus
 public import CoreLean.WilsonLoop.Core.LinearSize
 
-@[expose] public section
-
 /-!
 # The domains of `𝐃_j` as connected sets of cubes of a grid
 
@@ -53,6 +51,8 @@ the torus of the side `ℓ_𝕋 = a_e · num` (`Scales.sp_mul_grid_num`).
 
 * Core, `def:grids`, `def:localisation`(i), (iii), (iv), `eq:contracted-size`, `lem:cube-count`.
 -/
+
+@[expose] public section
 
 open Set
 

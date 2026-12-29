@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.OldTestsSmallData
 public import CoreLean.WilsonLoop.Core.AveragesRegularData
 public import CoreLean.WilsonLoop.Core.CubeCollar
 public import CoreLean.WilsonLoop.Core.FieldAverageLocality

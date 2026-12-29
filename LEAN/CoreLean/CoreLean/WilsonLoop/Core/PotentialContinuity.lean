@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.PotentialData
 public import CoreLean.WilsonLoop.Core.BoundaryPotentials
 public import CoreLean.LAIVTerm
 
-@[expose] public section
-
 /-!
 # The potentials are continuous functions of the field `A`
 
@@ -21,6 +19,8 @@ real fields below the threshold.
 * `continuous_constituentPot_data`, `continuous_reachPot_data`: the two kinds of potentials.
 * `reachPot_congr_data`, `boundaryPot_congr_data`: the potential of `Y` reads `A` at the bonds in `Y`.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 

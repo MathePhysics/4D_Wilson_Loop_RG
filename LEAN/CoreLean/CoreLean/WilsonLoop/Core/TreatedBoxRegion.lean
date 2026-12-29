@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity
 public import CoreLean.WilsonLoop.Core.BoxWeight
-public import CoreLean.WilsonLoop.Core.GridCounts
+public import CoreLean.WilsonLoop.Core.FreeDataRegion
+public import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
 
 /-!
@@ -55,28 +55,6 @@ namespace CoreLean
 
 namespace WilsonLoop
 
-/-! ### Boxes of cubes -/
-
-namespace Cubes
-
-variable {m : ℕ} [NeZero m]
-
-end Cubes
-
-namespace CubeGrid
-
-variable {n : ℕ} [NeZero n] {g : CubeGrid n}
-
-end CubeGrid
-
-/-! ### The box of a region of `prop:free-data` -/
-
-namespace CubeSystem.IsFreeDataRegion
-
-variable {C : CubeSystem} {n : ℕ} {hn : n ≤ C.k} {Z Λ : Finset (Site C.size)}
-
-end CubeSystem.IsFreeDataRegion
-
 namespace CubeTestParams
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem}
@@ -100,18 +78,6 @@ theorem BoxBackgroundProperty.hasBoxBackground_of_isFreeDataRegion {εp εb α :
   H.orbit.hasBoxBackground_of_isFreeDataRegion hR h
 
 end CubeTestParams
-
-/-! ### The box of a small and old component -/
-
-namespace Label.IsSmallOld
-
-open Cubes CubeGrid
-
-variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
-  {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
-include hX
-
-end Label.IsSmallOld
 
 /-! ### The continuity of `U_{n,Z}` in the setting of `thm:minimiser` -/
 

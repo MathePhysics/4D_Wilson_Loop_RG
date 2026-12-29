@@ -2,8 +2,6 @@ module
 
 public import CoreLean.RetainedVariationalProblem
 
-@[expose] public section
-
 /-!
 # Upstream's data of the variational problem on and off the layers
 
@@ -33,6 +31,8 @@ and the dependence of `layerConfig` on the data of its layer only as the public
 
 * Core, `def:regular-data`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

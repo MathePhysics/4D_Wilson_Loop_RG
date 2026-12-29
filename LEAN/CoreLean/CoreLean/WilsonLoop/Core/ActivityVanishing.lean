@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.ActivityPairUnion
 
-@[expose] public section
-
 /-!
 # The vanishing of the activities — `lem:fluctuation-identity`(iii)
 
@@ -35,6 +33,8 @@ a set `Z₀(𝐃, P)`.
 * Core, `lem:fluctuation-identity`(iii) and its proof, `def:fluctuation-data`,
   `def:fluctuation-activities`(ii)–(v).
 -/
+
+@[expose] public section
 
 open Finset SimpleGraph
 

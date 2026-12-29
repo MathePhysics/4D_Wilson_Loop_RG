@@ -2,8 +2,6 @@ module
 
 public import Mathlib.GroupTheory.GroupAction.Quotient
 
-@[expose] public section
-
 /-!
 # The inverse of the decomposition of a free action into orbits
 
@@ -17,6 +15,8 @@ choice `φ` of a point in each orbit).  Its inverse is `(ω, g) ↦ g • φ ω`
   `MulAction.selfEquivOrbitsQuotientProd_symm_apply`, and their additive versions (named
   explicitly: `to_additive` would translate `Prod` to `Sum`).
 -/
+
+@[expose] public section
 
 namespace MulAction
 

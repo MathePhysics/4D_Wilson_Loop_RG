@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.DomDomCongr
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.PartitionSplitting
 
-@[expose] public section
-
 /-!
 # The activity of separated parts — `lem:fluctuation-identity`(iii)
 
@@ -92,6 +90,8 @@ the tensor products.  The product in a commutative algebra `𝔸` is the case `J
 
 * Core, `lem:fluctuation-identity`(iii) and its proof, (iv), `eq:marked-polymer-sum`.
 -/
+
+@[expose] public section
 
 open Finset SimpleGraph
 

@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Logic.Relation
 
-@[expose] public section
-
 /-!
 # A chain which leaves a set crosses its boundary
 
@@ -13,6 +11,8 @@ point of `p` to a point outside `p` (`Relation.ReflTransGen.exists_boundary`): t
 
 A Mathlib candidate, for `Mathlib/Logic/Relation.lean`.
 -/
+
+@[expose] public section
 
 namespace Relation.ReflTransGen
 

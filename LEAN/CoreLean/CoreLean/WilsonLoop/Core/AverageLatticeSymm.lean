@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
 
-@[expose] public section
-
 /-!
 # The symmetry of the average: `lem:average`(iv)
 
@@ -69,6 +67,8 @@ configurations in `UnitLatticeIVIso.lean` (`RetainedSmallField.SignedPerm.config
 * Core `def:average`, `lem:average`(i), (iv) and their proofs; [WL], the paragraph before
   `cor:symmetries`.
 -/
+
+@[expose] public section
 
 open Matrix
 

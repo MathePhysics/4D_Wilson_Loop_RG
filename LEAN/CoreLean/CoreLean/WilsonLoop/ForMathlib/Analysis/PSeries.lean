@@ -4,8 +4,6 @@ public import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Algebra.Order.Ring.Star
 
-@[expose] public section
-
 /-!
 # Powers of a logarithm times a summable power
 
@@ -16,6 +14,8 @@ public import Mathlib.Algebra.Order.Ring.Star
 
 Mathlib candidates, for `Mathlib/Analysis/PSeries.lean`.
 -/
+
+@[expose] public section
 
 open Filter
 

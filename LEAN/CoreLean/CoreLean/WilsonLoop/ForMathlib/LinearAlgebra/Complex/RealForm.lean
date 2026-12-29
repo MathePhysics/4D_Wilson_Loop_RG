@@ -3,8 +3,6 @@ module
 public import Mathlib.LinearAlgebra.Complex.Module
 public import Mathlib.LinearAlgebra.Prod
 
-@[expose] public section
-
 /-!
 # Real forms of a complex vector space
 
@@ -27,6 +25,8 @@ A complex linear map `T` of `V` *extends* a real linear map `S` of `E` if
 * `RealForm.equiv_apply`: `e (a, b) = incl a + i incl b`.
 * `RealForm.incl_injective`: the inclusion is injective.
 -/
+
+@[expose] public section
 
 /-- **A real form of a complex vector space** `V`: a real vector space `E` with a real linear
 equivalence `E × E ≃ₗ[ℝ] V` which is `(a, b) ↦ a + i b` for the inclusion `a ↦ (a, 0)` of `E`,

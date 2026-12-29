@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.SequenceTruncate
 public import CoreLean.WilsonLoop.Core.SupportBridge
 public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 
-@[expose] public section
-
 /-!
 # The torus of a cube system as upstream's sequence of domains
 
@@ -48,6 +46,8 @@ of upstream's condition (iv) (`DerivedBounds`) along this equality is not done h
 
 * Core, `def:lattices`, `def:grids`, `def:sequence`, `def:block-size`.
 -/
+
+@[expose] public section
 
 open Set
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ChainPairSetting
 public import CoreLean.WilsonLoop.Core.LocDomainGrid
 
-@[expose] public section
-
 /-!
 # The cube system of a level of the chain, and its domains
 
@@ -48,6 +46,8 @@ block size `M`.  The parameters `M₂` and `R_j` of `def:parameters` fix the gri
 * Core, `def:parameters`, `sec:labels`, `def:grids`, `def:localisation`, `def:block-size`; [WL]
   `lem:infinite-volume`, `def:tube-parameters`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

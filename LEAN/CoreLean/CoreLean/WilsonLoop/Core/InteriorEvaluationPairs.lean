@@ -56,7 +56,7 @@ general sequence of domains `Ω` of the label and a family `D` of admissible dom
   the `G`-transforms, and the trivial pair.
 * `CoreLean.WilsonLoop.EvaluationRadii.IsConstant.deepRestriction`: constant radii satisfy
   `eq:deep-restriction`, the hypothesis of **`prop:deep-membership`**
-  (`IsEvaluationPair.exists_restrict`, `Core/DeepSpaceMembership.lean`): the restriction of a pair of
+  (`IsEvaluationPair.exists_restrict`, `Core/DeepMembership.lean`): the restriction of a pair of
   `𝔈°_m(X̂; ρ̄)` to `X ⊆ X̂` at a scale `j < m` is a pair of `𝔈°_j(X; θρ̄)` with the restricted
   gauge field of its base.
 
@@ -88,7 +88,7 @@ general sequence of domains `Ω` of the label and a family `D` of admissible dom
   every bond (`PairOn.move`), where the Core defines the second entry at the interior bonds only; so
   the restriction of a moved pair agrees with the moved pair of the restriction at the interior
   bonds only (`PairOn.restrict_move_J`), and `IsEvaluationPair.exists_restrict`
-  (`Core/DeepSpaceMembership.lean`) states the
+  (`Core/DeepMembership.lean`) states the
   restriction up to the second entry at the bonds which are not interior.
 * The requirement of `def:evaluation-pairs` on the current of the base of the pairs of the kinds
   (iv) and (v) concerns the pairs over which a chain is formed, and `𝔈°` is formed without it.

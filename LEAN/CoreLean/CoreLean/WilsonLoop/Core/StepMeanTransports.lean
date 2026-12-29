@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.BlockMeanTransports
 public import CoreLean.WilsonLoop.Core.PairMeanTransports
 public import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 
-@[expose] public section
-
 /-!
 # The transports read by the form of a step are means: `lem:group-mean` at the background
 
@@ -70,6 +68,8 @@ small plaquettes; this is how it applies to the steps `j ≤ n` at the backgroun
   `lem:block-holonomies`, `lem:layer-bonds`, `prop:unit-linearising`(iv) (proof),
   `thm:minimiser`(i), `prop:regular-averages`(ii), `def:step-setting`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

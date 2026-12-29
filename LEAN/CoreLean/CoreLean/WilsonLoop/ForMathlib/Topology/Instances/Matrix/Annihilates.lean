@@ -3,8 +3,6 @@ module
 public import Mathlib.Topology.Instances.Matrix
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
 
-@[expose] public section
-
 /-!
 # The matrices which annihilate a vector form a closed set
 
@@ -17,6 +15,8 @@ limit along the tori.
 
 * `Matrix.isClosed_setOf_annihilates`: `{r | r.Annihilates v}` is closed.
 -/
+
+@[expose] public section
 
 namespace Matrix
 

@@ -149,7 +149,8 @@ theorem rangedField_block_far {X₀ Z₀ : Finset (scaleGrid S n).Idx} (h : Fiel
     (hball : ∀ w, ∀ z ∈ S.Ω (n + 1), dist w z < ((d₀ + S.L ^ n : ℕ) : ℝ) * eta S.L S.k → w ∈ S.Ω n)
     (hfar : ∀ z ∈ S.Ω (n + 1), ((d₀ + 2 * S.L ^ n : ℕ) : ℝ) * eta S.L S.k ≤ dist (S.ef x) z) (μ : Fin 4) :
     vectorBlockSpacing (TT) x * ‖rangedField O (Quad.move U' v) g A X₀ Z₀ p μ x‖ ≤
-      1 / 5 * (FieldNums.η₀ hmw' hC F κp C₁₉ Bb * Real.exp (-(1 / 2 * (F.δ / 4 / 2) * ((d₀ : ℝ) / (S.L : ℝ) ^ n)))) * layerOmega S mw F ^ (n - oldScale S n mw hmw' hC x - 1) := by
+      1 / 5 * (FieldNums.η₀ hmw' hC F κp C₁₉ Bb * Real.exp (-(1 / 2 * (F.δ / 4 / 2) * ((d₀ : ℝ) /
+          (S.L : ℝ) ^ n)))) * layerOmega S F ^ (n - oldScale S n mw hmw' hC x - 1) := by
   have hadm := h.adm
   rw [← YSigma_gcells X₀ Z₀] at hadm
   have he : 0 < eta S.L S.k := eta_pos S.Lpos
@@ -209,8 +210,10 @@ theorem rangedField_block_far {X₀ Z₀ : Finset (scaleGrid S n).Idx} (h : Fiel
   have e : ((TT).toDomSeq).sc (blkPt (S := TT) x).1 = oldScale S n mw hmw' hC x := sc_bcB (S := TT) x
   have h1 : yNorm (S := TT) (Quad.move U' v).U F.β (rangedField (S := S) O (Quad.move U' v) g A X₀ Z₀ p) (blkPt x) ≤
       1 / 5 * (FieldNums.η₀ hmw' hC F κp C₁₉ Bb * Real.exp (-(1 / 2 * (F.δ / 4 / 2) * ((d₀ : ℝ) / (S.L : ℝ) ^ n)))) *
-        layerOmega S mw F ^ (n - ((TT).toDomSeq).sc (blkPt (S := TT) x).1 - 1) :=
-    step_field_i_far hG (O.pf _) hnum.C₁₉_nonneg (div_pos hnum.δ_pos (by norm_num)) hnum.r1 (gT Z₀) h.gcells_subset U' (fun c => p (Function.invFun (gctr S n) c.1)) v
+        layerOmega S F ^ (n - ((TT).toDomSeq).sc (blkPt (S := TT) x).1 - 1) := by
+    rw [layerOmega_eq_walkSeq S n mw hmw' hC F]
+    exact step_field_i_far hG (O.pf _) hnum.C₁₉_nonneg (div_pos hnum.δ_pos (by norm_num)) hnum.r1
+        (gT Z₀) h.gcells_subset U' (fun c => p (Function.invFun (gctr S n) c.1)) v
       h.lie h.skew hadm (fun c => hp _) _ (fun c => rowsProj_mem hG _ _) (h.small Z₀ subset_rfl)
       (rowsQ_support S n mw hmw' hC hj hnum.RM hnum.RMT hG O.σ.cset O.σ.bset (fun c hc => (O.σ_c c).1 hc)
         (fun b hb => (O.σ_b b).1 hb) rM g _ A)
@@ -292,7 +295,8 @@ theorem rangedField_le_of_mem_boundaryBonds (hM : (C.L + 9) * C.M₂ ≤ C.M) (f
     {i : ℕ} (hi : i ≤ n) {b : Fin 4 × Site C.size} (hb : b ∈ f.boundaryBonds i) {e : Site C.size} (he : e = b.2 ∨ e = b.2 + C.L ^ (i - 1) • unit _ b.1) {j : ℕ} (hjk : j ≤ C.k)
     (hj' : oldScale D.toSeqDom n mw hmw' hC (e.cast D.size_eq_N0) = j) {w : Site C.size} (hw : (C.cells j hjk).cubeOf w = (C.cells j hjk).cubeOf e) (μ : Fin 4) :
     vectorBlockSpacing (TT) (w.cast D.size_eq_N0) * ‖rangedField O (Quad.move U' v) g A X₀ Z₀ p μ (w.cast D.size_eq_N0)‖ ≤
-      1 / 5 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb * layerOmega D.toSeqDom mw F ^ (n - i - 1) * Real.exp (-(3 * (F.δ / 4 / 2) * (C.L * C.M * C.R (n + 1) : ℕ))) := by
+      1 / 5 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb * layerOmega D.toSeqDom F ^ (n - i - 1) * Real.exp
+          (-(3 * (F.δ / 4 / 2) * (C.L * C.M * C.R (n + 1) : ℕ))) := by
   -- the domains of the old sequence
   have hmem : ∀ (x : Site C.size) (m : ℕ), m ≤ oldScale D.toSeqDom n mw hmw' hC (x.cast D.size_eq_N0) ↔ m ≤ n ∧ x ∈ D.Ω m := fun x m => by
     refine (((TT).toDomSeq.mem_iff (x.cast D.size_eq_N0) m).symm.trans (SeqDom.mem_toDomSeq_Ω (TT))).trans ?_
@@ -355,14 +359,15 @@ theorem rangedField_le_of_mem_boundaryBonds (hM : (C.L + 9) * C.M₂ ≤ C.M) (f
       ring
     rw [h1]
     ring
-  have hω1 : layerOmega D.toSeqDom mw F ≤ 1 := by
+  have hω1 : layerOmega D.toSeqDom F ≤ 1 := by
     have h1 := hnum.δ_pos
     unfold layerOmega
     exact Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity))
   refine key.trans ?_
   change 1 / 5 * (FieldNums.η₀ hmw' hC F κp C₁₉ Bb * Real.exp (-(1 / 2 * (F.δ / 4 / 2) * (((6 * Label.reach C n : ℕ) : ℝ) / (C.L : ℝ) ^ n)))) * _ ≤ _
   rw [hexp]
-  have h9 : layerOmega D.toSeqDom mw F ^ (n - oldScale D.toSeqDom n mw hmw' hC (w.cast D.size_eq_N0) - 1) ≤ layerOmega D.toSeqDom mw F ^ (n - i - 1) :=
+  have h9 : layerOmega D.toSeqDom F ^ (n - oldScale D.toSeqDom n mw hmw' hC
+      (w.cast D.size_eq_N0) - 1) ≤ layerOmega D.toSeqDom F ^ (n - i - 1) :=
     pow_le_pow_of_le_one (Real.exp_pos _).le hω1 (by omega)
   refine (mul_le_mul_of_nonneg_left h9 (mul_nonneg (by norm_num) (mul_nonneg hη₀ (Real.exp_pos _).le))).trans_eq ?_
   ring

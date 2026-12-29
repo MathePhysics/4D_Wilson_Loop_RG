@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.SupportedTheorems
 
-@[expose] public section
-
 /-!
 # A critical configuration for regular data — the induction in the proof of `thm:minimiser`
 
@@ -49,6 +47,8 @@ the node of the proof of `thm:minimiser` on which the minimality and the uniquen
   `lem:critical-regular`, `lem:plaquette-fields`, `lem:landau-constraint`(ii),
   `lem:current-plaquettes`, `thm:support`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

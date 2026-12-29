@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.Core.UnitLatticeConditions
 public import CoreLean.WilsonLoop.Core.UnitFormLie
 public import CoreLean.WilsonLoop.Core.UnitFormLieLayer
 
-@[expose] public section
-
 /-!
 # The form of the unit lattice of a step on the kernel of `Q̃`, in upstream's terms
 
@@ -117,6 +115,8 @@ Together they give the positivity in the order of `ℂ`, our
   `thm:landau-operators`(iv), `def:group`(i)(ii), `lem:lie-algebra`.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 noncomputable section
@@ -203,8 +203,8 @@ theorem UnitFormPreservesLie.im_unitForm_eq_zero {S : SeqDom} {n : ℕ}
   have hν := embB_mem_lie (G := G) S n hX
   -- the first term
   have h1 : (pairLB (oldSeq S n) N (embB S n X) (firstOp hG S n ΩD U J (embB S n X))).im = 0 := by
-    refine CoreLean.BlockFormDirichlet.wpair_real (fun c : LBond (oldSeq S n) ↦ c.ac ^ 4) _ _ (fun c ↦ (hν c).1)
-      fun c ↦ ?_
+    refine CoreLean.BlockFormDirichlet.wpair_real (fun c : LBond (oldSeq S n) ↦ c.ac ^ 4) _ _
+      (fun c ↦ (hν c).1) fun c ↦ ?_
     simp only [firstOp, LinearMap.sub_apply, Pi.sub_apply, ConcretePairing.mulW, LinearMap.coe_mk,
       AddHom.coe_mk, Matrix.conjTranspose_sub, Matrix.conjTranspose_smul,
       (h.layerInverse_mem _ hν c).1, (hν c).1]

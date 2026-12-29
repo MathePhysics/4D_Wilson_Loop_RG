@@ -3,8 +3,6 @@ module
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 public import Mathlib.Topology.Algebra.Module.Equiv.Prod
 
-@[expose] public section
-
 /-!
 # Invertible continuous linear endomorphisms are the units
 
@@ -24,6 +22,8 @@ complete normed ring (`Units.oneSub`, the series of Neumann).
   and `g` are**, with `ContinuousLinearMap.IsInvertible.prodMap`,
   `ContinuousLinearMap.IsInvertible.of_prodMap_left` and `…of_prodMap_right`.
 -/
+
+@[expose] public section
 
 namespace ContinuousLinearEquiv
 

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Lattice
 
-@[expose] public section
-
 /-!
 # Sanity checks: gauge invariance of the loop observables
 
@@ -38,6 +36,8 @@ Checks on the definitions of `CoreLean.WilsonLoop.Lattice`.
 
 The gauge invariance of the action is `CoreLean.action_gauge`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

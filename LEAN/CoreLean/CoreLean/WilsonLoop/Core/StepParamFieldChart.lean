@@ -323,8 +323,8 @@ theorem exists_isStepMoveField_localisationChart [ConnectedSpace G.carrier] (hG 
             (c * Real.exp (-(112 * κ₁))) B₆ δ
             (fun B ↦ (((S.spacing n)⁻¹ : ℝ) : ℂ) •
               X.field 1 (lieCBondForm hG _ B)) := by
-  -- the block size: above `L`, `L^{w+2}` (so `w + 2 ≤ e`) and `ρ` (the separation of the balls)
-  refine ⟨fun _ ↦ max L (max (L ^ (W.w + 2)) ⌈ρ⌉₊), fun {r} hr a₀v a₁v B₃ h₀ h₁ ↦ ?_⟩
+  -- the block size: above `L`, `L^{w+1}` (so `w < e`) and `ρ` (the separation of the balls)
+  refine ⟨fun _ ↦ max L (max (L ^ (W.w + 1)) ⌈ρ⌉₊), fun {r} hr a₀v a₁v B₃ h₀ h₁ ↦ ?_⟩
   -- the regularity of the critical balls, below `a^v_0` and the threshold `c₂` of the classes
   have hc₂ := regAvgSmallConst_pos G hr.pos (show 0 < L by omega)
   obtain ⟨a, ha, ball⟩ := hs (min a₀v (regAvgSmallConst G r L)) (lt_min h₀ hc₂)
@@ -352,9 +352,9 @@ theorem exists_isStepMoveField_localisationChart [ConnectedSpace G.carrier] (hG 
   have hεc : max B₃ 0 * ε₁ ≤ regAvgSmallConst G r S.L := by
     rw [hSL]
     exact hε₀.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _)))
-  have hLMc : S.L ≤ max L (max (L ^ (W.w + 2)) ⌈ρ⌉₊) := hSL.le.trans (le_max_left _ _)
+  have hLMc : S.L ≤ max L (max (L ^ (W.w + 1)) ⌈ρ⌉₊) := hSL.le.trans (le_max_left _ _)
   have hL1 : 1 < L := by omega
-  have hwe : W.w + 2 ≤ e := (Nat.pow_le_pow_iff_right hL1).1
+  have hwe : W.w < e := Nat.succ_le_iff.1 <| (Nat.pow_le_pow_iff_right hL1).1
     (((le_max_left _ _).trans (le_max_right _ _)).trans he)
   have h10 : 10 * S.L ^ W.w < S.L ^ S.mT := by
     rw [hSL]
@@ -393,16 +393,8 @@ theorem exists_isStepMoveField_localisationChart [ConnectedSpace G.carrier] (hG 
       min (c * Real.exp (-(112 * κ₁))) a :=
     (norm_lieCBondForm B).le.trans_lt (lt_min (mem_ball_zero_iff.1 hB)
       ((mem_ball_zero_iff.1 hB).trans_le (hc'.trans ((min_le_left _ _).trans (min_le_right _ _)))))
-  -- the sizes of the sequence of the chart
-  have hRM : 2 * X.T.L ≤ X.T.R * X.T.L ^ X.T.mM := by
-    rw [hX]
-    exact (hset.two_mul_L_le hLMc).trans_eq (StepLocalisationGrid.ofDomainSeq_separation D (by omega) hw (by omega)).symm
-  have hmT : 2 ≤ X.T.mT := by
-    rw [hX]
-    change 2 ≤ S.mT
-    omega
   beta_reduce
-  rw [hat.field_one hκ hRM hmT A hradius (B := lieCBondForm hG _ B) (fun μ x ↦ (B (μ, x)).2) hBa,
+  rw [hat.field_one hκ A hradius (B := lieCBondForm hG _ B) (fun μ x ↦ (B (μ, x)).2) hBa,
     Form1.cast_smul, smul_smul,
     X.inv_spacing_mul_sp_eq_one hn hw hX, one_smul]
 

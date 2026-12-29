@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Topology.Algebra.Module.Determinant
 
-@[expose] public section
-
 /-!
 # The determinant of a block diagonal map
 
@@ -17,6 +15,8 @@ form `pi fun i ↦ f i ∘ proj i`, in the form of the bundled `Pi.map`.  A Math
 
 * `LinearMap.det_piMap`, `ContinuousLinearMap.det_piMap`: `det (piMap f) = ∏ i, det (f i)`.
 -/
+
+@[expose] public section
 
 variable {ι R M : Type*} [Fintype ι] [CommRing R] [AddCommGroup M] [Module R M] [Module.Free R M]
   [Module.Finite R M]

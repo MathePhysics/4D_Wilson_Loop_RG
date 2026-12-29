@@ -72,7 +72,8 @@ theorem isArgPotential_boundaryPot (hle : G.carrier ≤ G.complexified) (hκ : 0
                 Φ x' i (AdF1 u H) = Φ x i H)
     (hκ₂ : 5 * (kappaC + 7) ≤ κ) (hκp : 2 ^ 10 * κ ≤ κp) (hη : 2 * η ≤ ts)
     (hb : 2 ^ 27 * (1 + 3 * cζ) * (η / ts) * (nearFactor S n F d₀ * ∑ i : Fin (n + 1), (S.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-      ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀) * Real.exp (-(4 / 5 * κ * linearSize S n (gset S n Y'))) ≤ b) :
+      ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀) * Real.exp
+          (-(4 / 5 * κ * linearSize S n (gset S n Y'))) ≤ b) :
     IsArgPotential hG Y D Rb An fl 𝒟 R t (fun x B => boundaryPot O (RepArgs.quad (T := TT) x) g (B + a x) T (fun i => (τ i).withΦ (Φ x i) (hr x i)) Y') b := by
   refine isArgPotential_argPot (O := O) (T := T.sigma fun i => stepActive S n (τ i).nat) (Ac := activeCubes S n) (X := fun c => (τ c.1).idx.hat) (Yn := fun c => (τ c.1).nat)
     (P := fun c => (τ c.1).P) (K := fun x c => cauchyConstituent (Φ x c.1) (StepCubes.stepZeta S n c.2)) (Y' := Y') hle hκ hmM hR ha hsub hat
@@ -106,7 +107,8 @@ theorem isArgPotential_boundaryPot (hle : G.carrier ≤ G.complexified) (hκ : 0
     have e₂ : rangedField O (Quad.move (S := TT) x'.U (x'.A, x'.K, x'.ψ, RepArgs.second (T := TT) x')) g (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) B + a x')
         (τ i).idx.hat (Y' \ (τ i).idx.hat) p = AdF1 u (rangedField O (RepArgs.quad (T := TT) x) g (B + a x) (τ i).idx.hat (Y' \ (τ i).idx.hat) p) := hfull
     have hH := rangedField_mem_lieC O (RepArgs.quad (T := TT) x) g (B + a x) (τ i).idx.hat (Y' \ (τ i).idx.hat) p
-    set ε := ((S.L : ℝ) ^ 3 * layerOmega S mw F) ^ (n - (τ i).lay - 1) * (if near i then nearFactor S n F d₀ else 1) with hε
+    set ε := ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (τ i).lay - 1) * (if near i then nearFactor S n
+        F d₀ else 1) with hε
     change FieldBounds S (τ i).dom n (V x') F.β (η * ε) (rangedField O (Quad.move (S := TT) x'.U (x'.A, x'.K, x'.ψ, RepArgs.second (T := TT) x')) g _
       (τ i).idx.hat (Y' \ (τ i).idx.hat) p) at hb₂
     change FieldBounds S (τ i).inner n (V x') F.β (η * ε * nearFactor S n F d₀) (rangedField O (Quad.move (S := TT) x'.U (x'.A, x'.K, x'.ψ, RepArgs.second (T := TT) x')) g _

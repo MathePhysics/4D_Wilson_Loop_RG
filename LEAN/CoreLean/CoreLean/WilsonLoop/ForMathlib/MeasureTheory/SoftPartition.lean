@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 
-@[expose] public section
-
 /-!
 # Soft partitions of a measure
 
@@ -40,6 +38,8 @@ with values in `[0, 1]`, only for the indices of `s`.
 A Mathlib candidate, for `Mathlib/MeasureTheory/Measure/WithDensity.lean` and
 `Mathlib/MeasureTheory/VectorMeasure/WithDensity.lean`, after `Finset.powersetWeight`.
 -/
+
+@[expose] public section
 
 open Finset Filter
 

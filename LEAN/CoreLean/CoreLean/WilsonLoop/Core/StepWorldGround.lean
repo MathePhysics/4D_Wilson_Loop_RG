@@ -9,7 +9,7 @@ public import CoreLean.WilsonLoop.Core.StepClassHolds
 public import CoreLean.WilsonLoop.Core.BoundaryMove
 public import CoreLean.WilsonLoop.Core.DensityStepRegular
 public import CoreLean.WilsonLoop.Core.MinimiserRoots
-public import CoreLean.WilsonLoop.Core.OldTestsExist
+public import CoreLean.WilsonLoop.Core.OldTestsExistence
 
 @[expose] public section
 
@@ -87,7 +87,7 @@ structure GroundStage {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpac
   K : MinimiserConstants G r R₀.L
   hK : K.IsMinimalOrbit hr hG
   eMc : ℕ
-  L_mul_le : R₀.L * K.R₂ * K.M₁ ≤ R₀.L ^ eMc
+  L_mul_le : R₀.L * (K.R₂ + 1) * K.M₁ ≤ R₀.L ^ eMc
   O : OldTestsConstants
   B : BoundaryChangeConstants
   isOldTests : K.IsOldTestsConstants hr hG eMc O
@@ -100,7 +100,7 @@ structure GroundStage {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpac
   isLayerPlaq : K.IsLayerPlaqConstants hr hG eMc cp Cp
   cb_le : cb ≤ cp
   cr_pos : 0 < cr
-  isReference : K.IsReferenceConst hr hG cr
+  isReference : K.IsStepReferenceConstant hr hG cr
   cd_pos : 0 < cd
   isBoundaryDefined : K.IsBoundaryDefinedConst eMc cd
   -- the numbers of the walks
@@ -247,12 +247,11 @@ theorem exists_groundStage {G : GaugeGroup N} [CompactSpace G.carrier] [Connecte
   -- the activities and the minimiser
   obtain ⟨e1, R1, HBC⟩ := exists_isBoundaryChangeConstants hr hG R₀.L
   obtain ⟨e2, R2, HBF⟩ := MinimiserConstants.exists_isBoundaryFieldConstants hr hG R₀.L
-  obtain ⟨e4, R4, HRF⟩ := MinimiserConstants.exists_isReferenceConst (r := r) hr hG R₀.L
-  obtain ⟨e5, R5, HOT⟩ := MinimiserConstants.exists_oldTests hr hG R₀.L
   obtain ⟨e3, R3, HLP⟩ := MinimiserConstants.exists_isLayerPlaqConstants hr hG R₀.L
   obtain ⟨mU, HU⟩ := exists_gamma_uncutTerms.{0, 0} hr hG R₀.L L49 R₀.L_odd
   obtain ⟨c5', B2', mW, hc5', hB2', HWt⟩ := exists_weightHolds hr hG R₀.L h28 R₀.L_odd
-  obtain ⟨eM₁, R₂, ā, Bo, k1, k2, hā, HK⟩ := exists_isMinimalOrbit_of_orbitBound hr hG R₀.three_le_L (e1 + e2 + e3 + e4 + e5) (R1 + R2 + R3 + R4 + R5)
+  obtain ⟨eM₁, R₂, ā, Bo, k1, k2, hā, HK⟩ := exists_isMinimalOrbit_of_orbitBound hr hG R₀.three_le_L
+      (e1 + e2 + e3) (R1 + R2 + R3)
   have hpol : 0 < polymerConst hG conn hr R₀ h28 P₀ hP₀ hh hPG := polymerConst_pos hG conn hr R₀ h28 P₀ hP₀ hh hPG
   obtain ⟨Fa, cA, CA, a₆, b, C₁₈, aV0, aV1, B₃, εBF, RW₀, hFa, ha₆, hb, hC₁₈, haV1, hB₃, hεBF, hOB, hSD, hFE, HS⟩ :=
     HS (min (polymerConst hG conn hr R₀ h28 P₀ hP₀ hh hPG) (min (jacFactorConst.{0, 0} hG R₀ h28) F.cE)) (lt_min hpol (lt_min (jacFactorConst_pos hG R₀ h28) F.cE_pos)) ā hā Bo
@@ -262,18 +261,24 @@ theorem exists_groundStage {G : GaugeGroup N} [CompactSpace G.carrier] [Connecte
   obtain ⟨m2, HBF⟩ := HBF K hK (by omega) (by omega)
   obtain ⟨m3, HLP⟩ := HLP K hK (by omega) (by omega)
   obtain ⟨m4, HBD⟩ := K.exists_isBoundaryDefinedConst hr hG hK
-  obtain ⟨m5, HOT⟩ : ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ O : OldTestsConstants, 0 < O.C₁₂ ∧ K.IsOldTestsConstants hr hG eMc O := HOT K hK (by omega) (by omega)
+  obtain ⟨m5, HOT⟩ : ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ O : OldTestsConstants,
+      0 < O.C₁₂ ∧ K.IsOldTestsConstants hr hG eMc O :=
+    Filter.eventually_atTop.1 (hK.eventually_isOldTestsConstants.mono fun _ h ↦
+      (((OldTestsConstants.eventually_le_C₁₂ 1).filter_mono
+          OldTestsConstants.atBot_le_atSmall).and h).exists.imp
+        fun _ hO ↦ ⟨one_pos.trans_le hO.1, hO.2⟩)
   obtain ⟨m6, HU⟩ := HU K hK
   obtain ⟨m7, HWt⟩ := HWt K hK
-  obtain ⟨eMc, n1, n2, n3, n4, n5, n6, n7, n8⟩ : ∃ m, m1 ≤ m ∧ m2 ≤ m ∧ m3 ≤ m ∧ m4 ≤ m ∧ m5 ≤ m ∧ m6 ≤ m ∧ m7 ≤ m ∧ R₀.L * K.R₂ * K.M₁ ≤ m :=
-    ⟨m1 + m2 + m3 + m4 + m5 + m6 + m7 + R₀.L * K.R₂ * K.M₁, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+  obtain ⟨eMc, n1, n2, n3, n4, n5, n6, n7, n8⟩ : ∃ m, m1 ≤ m ∧ m2 ≤ m ∧ m3 ≤ m ∧ m4 ≤ m ∧ m5 ≤ m ∧
+      m6 ≤ m ∧ m7 ≤ m ∧ R₀.L * (K.R₂ + 1) * K.M₁ ≤ m :=
+    ⟨m1 + m2 + m3 + m4 + m5 + m6 + m7 + R₀.L * (K.R₂ + 1) * K.M₁,
+        by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
   obtain ⟨O₀, hO₀, hOT⟩ := HOT eMc n5
   obtain ⟨O, -, o2, -, hO, B, hB, o3, o4⟩ := HBC eMc n1 O₀ hOT
   obtain ⟨cb, Cb', δb, hcb, hBF⟩ := HBF eMc n2
   obtain ⟨cp, Cp, hLP⟩ := HLP eMc n3
   obtain ⟨cd, hcd, hBD⟩ := HBD eMc n4
-  obtain ⟨cr, hcr, hRef⟩ := HRF K
-  replace hRef : K.IsReferenceConst hr hG cr := fun {_ _} => hRef (by omega) (by omega)
+  obtain ⟨cr, hcr, hRef⟩ := HistoryTests.exists_isStepReferenceFamily K hr hG
   obtain ⟨Cu, cu, -, -, HU⟩ := HU eMc n6
   obtain ⟨cw, Cw, hcw, hCw, HWt, HWl⟩ := HWt eMc n7
   -- the walks of the fields, and the block size of the walks of the activities

@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil
 
-@[expose] public section
-
 /-!
 # Limit kernels, and the kernels of stencils on tori in fundamental charts
 
@@ -31,6 +29,8 @@ fibre of each operator at `U = 1` is its infinite-volume symbol".
 ## Main definitions
 
 * `FundamentalChart.IsAffineIntChart s o`: the chart is `(h, t) ↦ s h̃ + o(t)`.
+* `FundamentalChart.IsAffineIntOver cc cf s o π`: the coarse chart `cc` is
+  `(h, b) ↦ cf(s h̃ + o(b), π(b))` in the fine chart `cf`.
 * `HasLimitKernel l c c' T κ`: eventually along `l`, the kernel of `T m` in the charts is `κ` at
   the representatives of the translations.
 * `stencilKernel s o π o' v A`: the kernel of the stencil `stencilOp v A` from the cells of the
@@ -50,6 +50,8 @@ fibre of each operator at `U = 1` is its infinite-volume symbol".
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Filter Representation
 
@@ -78,6 +80,67 @@ theorem IsAffineIntChart.prodSnd_equiv_zero
     letI := AddAction.prodSnd (Fin d → ZMod K) ι (Fin d → ZMod N)
     (c.prodSnd ι).equiv (0, b) = (b.1, fun μ ↦ ((o b.2 μ : ℤ) : ZMod N)) := by
   rw [prodSnd_equiv_apply, hc.equiv_zero]
+
+end AddAction.FundamentalChart
+
+/-! ### Charts affine over a fine chart -/
+
+namespace AddAction.FundamentalChart
+
+variable {d K N : ℕ} {Dc D Y : Type*} [AddAction (Fin d → ZMod K) Y]
+  [AddAction (Fin d → ZMod N) Y]
+
+/-- **A chart of the coarse translations affine over a fine chart**: the point `cc(h, b)` is the
+point `cf(s h̃ + o(b), π(b))` of the fine chart, `h̃` the representative of `h` in
+`(-K/2, K/2]^d` (`ZMod.valMinAbs`), `o(b)` the integer offset and `π(b)` the component of the
+point `b` of the cell.  An affine chart (`FundamentalChart.IsAffineIntChart`) is of this kind over
+the chart of the torus itself (`IsAffineIntChart.isAffineIntOver_self`), and so are the charts of
+the fields with components (`IsAffineIntChart.prodSnd_isAffineIntOver`). -/
+def IsAffineIntOver (cc : FundamentalChart (Fin d → ZMod K) Dc Y)
+    (cf : FundamentalChart (Fin d → ZMod N) D Y) (s : ℕ) (o : Dc → Fin d → ℤ) (π : Dc → D) :
+    Prop :=
+  ∀ h b, cc.equiv (h, b) = cf.equiv ((fun μ ↦ ((s * (h μ).valMinAbs + o b μ : ℤ) : ZMod N)), π b)
+
+variable {cc : FundamentalChart (Fin d → ZMod K) Dc Y} {cf : FundamentalChart (Fin d → ZMod N) D Y}
+  {s : ℕ} {o : Dc → Fin d → ℤ} {π : Dc → D}
+
+/-- **The chart at an integer translation**: `cc(k, b) = cf(s k + o(b), π(b))` for every
+`k ∈ ℤ^d`, `N = sK`. -/
+theorem IsAffineIntOver.equiv_intCast (hc : cc.IsAffineIntOver cf s o π) (hN : s * K = N)
+    (k : Fin d → ℤ) (b : Dc) :
+    cc.equiv ((fun μ ↦ (k μ : ZMod K)), b) =
+      cf.equiv ((fun μ ↦ ((s * k μ + o b μ : ℤ) : ZMod N)), π b) := by
+  rw [hc]
+  congr 2
+  funext μ
+  obtain ⟨m, hm⟩ := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ K).1
+    (ZMod.coe_valMinAbs (k μ : ZMod K))
+  refine (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ N).2 ⟨m, ?_⟩
+  rw [← hN]
+  push_cast
+  linear_combination (s : ℤ) * hm
+
+/-- **The origin of the coarse chart**: `cc(0, b) = cf(o(b), π(b))`. -/
+theorem IsAffineIntOver.equiv_zero (hc : cc.IsAffineIntOver cf s o π) (b : Dc) :
+    cc.equiv (0, b) = cf.equiv ((fun μ ↦ ((o b μ : ℤ) : ZMod N)), π b) := by
+  simp [hc 0 b]
+
+/-- **An affine chart of a torus is affine over the chart of the torus itself**
+(`FundamentalChart.self`). -/
+theorem IsAffineIntChart.isAffineIntOver_self [AddAction (Fin d → ZMod K) (Fin d → ZMod N)]
+    {c : FundamentalChart (Fin d → ZMod K) Dc (Fin d → ZMod N)} (hc : c.IsAffineIntChart s o) :
+    c.IsAffineIntOver (FundamentalChart.self (Fin d → ZMod N)) s o fun _ ↦ () :=
+  fun h b ↦ hc h b
+
+attribute [local instance] AddAction.prodSnd in
+/-- **The chart of the fields with components of an affine chart is affine over the chart of the
+fields with components of the torus itself** (`FundamentalChart.prodSnd`). -/
+theorem IsAffineIntChart.prodSnd_isAffineIntOver [AddAction (Fin d → ZMod K) (Fin d → ZMod N)]
+    {c : FundamentalChart (Fin d → ZMod K) Dc (Fin d → ZMod N)} (hc : c.IsAffineIntChart s o)
+    (ι : Type*) :
+    (c.prodSnd ι).IsAffineIntOver ((FundamentalChart.self (Fin d → ZMod N)).prodSnd ι) s
+      (fun b ↦ o b.2) fun b ↦ (b.1, ()) := fun h b ↦ by
+  rw [prodSnd_equiv_apply, prodSnd_equiv_apply, hc h b.2, self_equiv_apply]
 
 end AddAction.FundamentalChart
 

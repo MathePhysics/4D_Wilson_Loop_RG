@@ -1,10 +1,11 @@
 module
 
+public import CoreLean.CurrentRemainder
+public import CoreLean.HolomorphicEstimates
+public import CoreLean.RetainedPairGeometry
+public import CoreLean.SS6c
 public import CoreLean.UnitFormInverse
 public import CoreLean.VW4e2
-public import CoreLean.SS6c
-
-@[expose] public section
 
 /-!
 # The current under a constant change of the field
@@ -16,6 +17,8 @@ form `c` which is constant in each direction, is at most `K_J|c|(‖∇𝐁‖ +
 * `norm_plaqFun_second_diff_le`, `norm_plaqFun_sub_le`: `eq:plaquette-function`.
 * `norm_current_shift_le`: `eq:constant-shift`.
 -/
+
+@[expose] public section
 
 open Set Metric NormedSpace
 open scoped Matrix.Norms.L2Operator

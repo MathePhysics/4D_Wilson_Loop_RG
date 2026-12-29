@@ -1,9 +1,9 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComponentFactor
-public import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
 public import CoreLean.WilsonLoop.Core.OldTestsCubes
+public import CoreLean.WilsonLoop.Core.SmallPlaquetteTestCube
 
 /-!
 # The action of a failed plaquette test — `lem:plaquette-test-action`

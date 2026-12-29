@@ -1,10 +1,14 @@
 module
 
+public import CoreLean.CloseTransports
+public import CoreLean.CubeBall
+public import CoreLean.LAPermDirect2
+public import CoreLean.SA2d
+public import CoreLean.SA2g
+public import CoreLean.SS4e
 public import CoreLean.SecondEntry25
 public import CoreLean.WilsonLoop.Core.FinerField
 public import CoreLean.WilsonLoop.GaugeGroup.LieProduct
-
-@[expose] public section
 
 /-!
 # A term of a finer scale at the moved pairs over a general pair
@@ -20,6 +24,8 @@ lines `𝓗₁ + z𝓗₂` through the Hermitian parts of the forms `A'`, `K`, `
 * `liftQuint`, `BaseNums.num`: the quintuple of the moved pair in the gauge `v`, and its numbers.
 * `PairFam`: a function which is holomorphic and bounded along the family; `PairFam.norm_sub_le`: `prop:finer-explicit`.
 -/
+
+@[expose] public section
 
 open Set Filter NormedSpace
 open scoped Matrix.Norms.L2Operator NNReal Topology Matrix

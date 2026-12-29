@@ -4,8 +4,7 @@ public import CoreLean.ClusterDobrushin
 public import Mathlib.Analysis.SpecialFunctions.Log.Summable
 public import Mathlib.Order.Filter.AtTopBot.Finset
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
-
-@[expose] public section
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ConnectedSum
 
 /-!
 # Hard-core gases — partition functions and the condition of Kotecký and Preiss
@@ -70,6 +69,8 @@ it is then the limit of the partition functions of the finite sub-gases
 * Core, `eq:kotecky-preiss`.
 -/
 
+@[expose] public section
+
 open Finset Filter Topology
 
 noncomputable section
@@ -100,6 +101,10 @@ structure HardCoreGas (Q : Type*) where
 namespace HardCoreGas
 
 variable {Q Q' : Type*} (G : HardCoreGas Q)
+
+/-- The incompatibility of a gas is symmetric. -/
+instance : Std.Symm G.Incompatible :=
+  ⟨G.incompatible_symm⟩
 
 /-! ### Operations on gases -/
 
@@ -385,6 +390,14 @@ theorem comap (h : G.KP w a) (hw : ∀ q, 0 ≤ w q) {f : Q' → Q} (hf : Functi
     exact Summable.tsum_subtype_le g (Set.range i) h0 hs
   have hs' : Summable (g ∘ i) := hs.comp_injective hi
   exact ⟨hs', hle.trans (h (f q)).2⟩
+
+/-- **The condition of Kotecký and Preiss of a gas on the graph of its incompatibility**: with
+`w ≥ 0` it is the condition `SimpleGraph.IsKP` on the graph whose adjacency is the incompatibility
+of distinct polymers, which the tree bound uses
+(`SimpleGraph.tsum_prod_erase_le_exp_of_tree_condition`). -/
+theorem isKP_fromRel (h : G.KP w a) (hw : ∀ q, 0 ≤ w q) :
+    (SimpleGraph.fromRel G.Incompatible).IsKP w a :=
+  SimpleGraph.isKP_fromRel fun q _ hs ↦ h.sum_le hw q hs
 
 end KP
 

@@ -2,8 +2,6 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 
-@[expose] public section
-
 /-!
 # The lower integral of a finite sum
 
@@ -15,6 +13,8 @@ sum, with no measurability: the finite form of Mathlib's `le_lintegral_add`.  Ma
 
 * `MeasureTheory.le_lintegral_finsetSum`.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

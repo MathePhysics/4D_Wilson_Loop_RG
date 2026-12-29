@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Data.Int.Notation
 
-@[expose] public section
-
 /-!
 # The quotient of a successor
 
@@ -22,6 +20,8 @@ For `b > 0` the Euclidean quotient `(a + 1) / b` exceeds `a / b` by one exactly 
 `Int.add_one_ediv` is a candidate for Lean core's `Init/Data/Int/DivMod/Lemmas.lean`, next to
 the lemmas on `Int.ediv`, or for Mathlib's `Mathlib/Data/Int/Init.lean`.
 -/
+
+@[expose] public section
 
 namespace Int
 

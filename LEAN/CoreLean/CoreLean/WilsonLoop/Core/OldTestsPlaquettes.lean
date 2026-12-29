@@ -1,8 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.OldTestsSmallData
-public import CoreLean.WilsonLoop.Core.CentralBondNear
 public import CoreLean.WilsonLoop.Core.CentralBondPlaquettes
+public import CoreLean.WilsonLoop.Core.CloseFieldAverages
 public import CoreLean.WilsonLoop.Core.CubeSupportParent
 public import CoreLean.WilsonLoop.Core.OldTestsTestedCube
 

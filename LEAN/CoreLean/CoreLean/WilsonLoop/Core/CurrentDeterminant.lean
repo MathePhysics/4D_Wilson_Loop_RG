@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.StepForm
 public import CoreLean.WilsonLoop.GaugeGroup.LieL2Pairing
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 
-@[expose] public section
-
 /-!
 # The determinant of a step with an independent current
 
@@ -61,9 +59,11 @@ and proves that the restriction of `log Z` to a coset is that of the normalisati
 
 ## Implementation notes
 
-* **`Θ` and `𝓕_{jj}` are taken along a space of currents.**  In the source `𝓕_𝒪` is analytic on
-  the currents invariant under `T_p` (`S-prop:current-terms`(c), "on `X_𝒪`"): off them the block
-  of `ℤp` of the gauge parameter, of order `1/t`, enters.  So the gradient and the second
+* **`Θ` and `𝓕_{jj}` are taken along a space of currents.**  `𝓕_𝒪` is analytic on the currents
+  invariant under `T_p` (`S-prop:current-terms`(c), "on `X_𝒪`"), for the corrected form of the step
+  (`stepUnitForm`, whose current term keeps `H₁` at `(U, J(U))`; with the source's `H₁(U, j)` it
+  is not, a tentative source error): off them the block of `ℤp` of the gauge parameter, of order
+  `1/t`, enters.  So the gradient and the second
   derivative are those of the restriction to a submodule `C`, which the use site takes to be the
   invariant currents (`ZeroCouplingSetting.invariantLevelCurrents`).
 * **The current is real.**  The source's `j` is a fine `1`-form with values in `𝔤`; here it is an
@@ -80,8 +80,11 @@ and proves that the restriction of `log Z` to a coset is that of the normalisati
 * **`K(U, j)` is symmetric.**  `Δ^{(k)}(U, j)` is built with the symmetric operator of the form of
   `S-eq:hessian-difference` (`PairConcrete.Data.hessianDifference`).  At `j = J(U)` this is the
   source's `K` (`stepGamma_current`, where the inverses exist: `PairConcrete.Data.LandauInvertible`,
-  `stepUnitForm_current_eq_unitForm`), so `𝓕_𝒪(U, J(U))` and `Θ` do not depend on the choice; the
-  antisymmetric part of the source's form is `⟨D(i[φ_{A'}, φ_A]), j⟩`
+  `stepUnitForm_current_eq_unitForm`), so `𝓕_𝒪(U, J(U))` does not depend on the choice; `Θ` and
+  `𝓕_{jj}` are those of the corrected form (`stepUnitForm`): `Θ(U)` reads `H₁(U, J(U))`, `Θ₁` gains
+  the term of `∂_j H₁[𝐇(1) A₁]`, and `𝓕_{jj}` lacks the contribution of the quadratic part
+  `-2 ⟨∂_j H₁[j] h C̃^{(2)}(B'), j⟩` of `Δ(1, j)`; the antisymmetric part of the source's form is
+  `⟨D(i[φ_{A'}, φ_A]), j⟩`
   (`PairConcrete.Data.hessianDifferenceForm_apply_sub_apply_swap`).  At `U = 1` it vanishes on
   the currents `𝐇(1) A₁` (`PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one`, in
   `Core/HessianDifferenceOne.lean`), among which the leg `j₁` of step (c) along which the source
@@ -93,6 +96,8 @@ and proves that the restriction of `log Z` to a coset is that of the normalisati
   `S-eq:current-term-determinant`.
 * Core `def:unit-average`(iii), `def:unit-form`(iii), `def:unit-walks`(iii).
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 open Representation

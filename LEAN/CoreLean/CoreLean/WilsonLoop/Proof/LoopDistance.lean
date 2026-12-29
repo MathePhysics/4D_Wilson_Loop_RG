@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Proof.SmallLoops
 
-@[expose] public section
-
 /-!
 # The distance between two loops whose corners lie in a coarse lattice
 
@@ -50,6 +48,8 @@ from the hypothesis on the corners, a corner being a site.  An earlier version o
 statements assumed instead that both loops have corners (deviation ledger #12, settled by the
 correction, and debt #423, removed here).
 -/
+
+@[expose] public section
 
 noncomputable section
 

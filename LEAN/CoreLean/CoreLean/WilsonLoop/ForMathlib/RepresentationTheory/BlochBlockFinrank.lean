@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
 
-@[expose] public section
-
 /-!
 # The dimensions of the real Bloch blocks
 
@@ -49,6 +47,8 @@ coset `ℤψ₀` itself the characters are the multiples of `ψ₀`
 * Supplement (`BALABAN_SUPPLEMENT.tex`), `S-sec:symbols` ("Cosets"), `S-prop:one-loop-window`
   (Step 2).
 -/
+
+@[expose] public section
 
 open Finset Module
 

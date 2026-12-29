@@ -1,8 +1,10 @@
 module
 
-public import CoreLean.WilsonLoop.Core.TouchComponents
-public import CoreLean.WilsonLoop.Core.StepTests
+public import CoreLean.WilsonLoop.Core.BoundaryChangeRegion
 public import CoreLean.WilsonLoop.Core.ComponentSites
+public import CoreLean.WilsonLoop.Core.LayerCubes
+public import CoreLean.WilsonLoop.Core.StepTests
+public import CoreLean.WilsonLoop.Core.TouchComponents
 
 @[expose] public section
 

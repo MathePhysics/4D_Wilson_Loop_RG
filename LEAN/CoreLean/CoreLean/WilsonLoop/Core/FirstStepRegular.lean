@@ -1,12 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepRegionWeight
-public import CoreLean.WilsonLoop.Core.StepDataRegular
-public import CoreLean.WilsonLoop.Core.OldTestsSmallData
-public import CoreLean.WilsonLoop.Core.NewDataConstantBounds
-public import CoreLean.WilsonLoop.Core.OldTestsParts
-public import CoreLean.WilsonLoop.Core.StepSeqLayers
-public import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
+public import CoreLean.WilsonLoop.Core.SmallPlaquetteTestCube
 public import CoreLean.WilsonLoop.Core.SupportFieldCast
 public import CoreLean.WilsonLoop.Core.TermStepIdentity
 

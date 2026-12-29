@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Lattice.GaugeTransform
 public import CoreLean.WilsonLoop.Sanity.Gauge
 
-@[expose] public section
-
 /-!
 # Gauge fields with values in `G` — values, parallel transport, gauge action, continuity
 
@@ -55,6 +53,8 @@ gauge action: gauge transformations are always of type `GaugeTransform G.carrier
 `GField.gauge`, `hol_append`, `GField.hol_append` and `GField.hol_gauge` are core API living in
 upstream's `Sanity/Gauge.lean`; they belong with this file.
 -/
+
+@[expose] public section
 
 noncomputable section
 

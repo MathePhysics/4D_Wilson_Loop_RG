@@ -5,8 +5,6 @@ public import CoreLean.RetainedDataExtensionStatement
 public import CoreLean.RetainedSupportCovariance
 public import CoreLean.RetainedVariationalSupportedGeometry
 
-@[expose] public section
-
 /-!
 # Upstream's supported problem on the support `univ` is its torus problem
 
@@ -63,6 +61,8 @@ former name `restrictSupport_supportedConfigValue` is a deprecated alias.
 
 * Core, `def:regular-fields`, `def:minimal`, `def:support`, the remark after `thm:support`.
 -/
+
+@[expose] public section
 
 open Set
 

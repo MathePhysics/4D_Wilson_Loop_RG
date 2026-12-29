@@ -4,8 +4,6 @@ public import Mathlib.Data.Sym.Card
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import CoreLean.WilsonLoop.ForMathlib.Data.Sym.Basic
 
-@[expose] public section
-
 /-!
 # Sums over multisets
 
@@ -31,6 +29,8 @@ A Mathlib candidate, for `Mathlib/Topology/Algebra/InfiniteSum/`. These are used
 expansion of a hard-core gas, whose clusters are multisets of polymers
 (`CoreLean.WilsonLoop.HardCoreGas`).
 -/
+
+@[expose] public section
 
 open Finset
 

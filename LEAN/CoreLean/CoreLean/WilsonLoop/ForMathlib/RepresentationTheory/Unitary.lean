@@ -4,8 +4,6 @@ public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Transport
 
-@[expose] public section
-
 /-!
 # Unitary representations on inner product spaces
 
@@ -42,6 +40,8 @@ C⋆-algebra (`unitary`), but no predicate for a representation by isometries.  
 unbundled and asks no continuity; `IsContinuousUnitary` of the library `PeterWeyl`
 (`LEAN/Libraries/PeterWeyl`, not a dependency of `CoreLean`) is its complex, continuous form.
 -/
+
+@[expose] public section
 
 open Finset LinearMap
 open scoped InnerProductSpace ComplexConjugate

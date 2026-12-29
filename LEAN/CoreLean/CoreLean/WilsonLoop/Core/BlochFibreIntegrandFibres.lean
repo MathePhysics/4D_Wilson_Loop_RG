@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ExtendSingle
 
-@[expose] public section
-
 /-!
 # The one-loop integrand of a covariant family through the Bloch fibres
 
@@ -35,7 +33,8 @@ integrand to functions of the momenta `p'` and `p' + p`.
 
 ## Main definitions
 
-* `planeWaveForm Φ q`: the matrix `W_q^* [Φ] W_q` of a bilinear form at the plane waves of `q`.
+* `complexVertex e e' A X w`, `complexVertex₂ e e' A X w w'`: the vertices `Ã₁[w ⊗ X]` and
+  `Ã₂[w ⊗ X, w' ⊗ X]` of a family at the complex fields, between real forms `e` and `e'`.
 
 ## Main statements
 
@@ -52,6 +51,8 @@ integrand to functions of the momenta `p'` and `p' + p`.
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Filter Finset Matrix Module Representation
 open scoped Topology
@@ -91,14 +92,6 @@ theorem star_planeWaveField_mem_isotypic (q : Site K) (c : Fin 4 → ℂ) :
 section PlaneWaveForm
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-
-/-- **The form of a bilinear map at the plane waves of `q`**: `W_q^* [Φ] W_q`, with the
-coefficients `[Φ]` of `Φ` (`bilinearCoeff`) and the plane waves `W_q` (`planeWaveMatrix`).  The
-one-loop integrand of the Bloch form is that of the one-loop form
-(`blochFibreIntegrand_eq_planeWaveForm`). -/
-def planeWaveForm (Φ : (Fin 4 × Site K → E) →L[ℝ] (Fin 4 × Site K → E) →L[ℝ] ℂ) (q : Site K) :
-    Matrix (Fin 4) (Fin 4) ℂ :=
-  (planeWaveMatrix q)ᴴ * Matrix.of (bilinearCoeff Φ) * planeWaveMatrix q
 
 /-- **The entries of the form at the plane waves**: `(dim E)⁻¹ Σ_a Φ̃(B̄_{μa}, B_{νa})` at the
 complex plane waves `B_{νa} = e_ν e^{ip·y} T_a`, `T_a` the orthonormal basis of `E` of
@@ -270,6 +263,73 @@ theorem extendSingle₂_fibreOneLoopForm_eq_trace_blochFibre (c : AddAction.Fund
 
 end Covariant
 
+/-! ### The vertices at the complex fields -/
+
+section Vertex
+
+variable {β E V W V₁ W₁ : Type*} [Fintype β] [DecidableEq β] [NormedAddCommGroup E]
+  [NormedSpace ℝ E] [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup W]
+  [NormedSpace ℝ W] [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup W₁] [Module ℂ W₁]
+
+/-- **The vertex of first order of a family at a complex field** (Supplement
+`S-eq:vertex-symbols`, `V¹[m_ξ β]`): `Ã₁[w ⊗ X]`, the complex extension of `DA(0)` in the
+direction of the field `b ↦ w(b) X`, as a map between the complex spaces `V₁`, `W₁` of which `V`,
+`W` are real forms (`RealForm.extendHom`, `LinearMap.extendSingle`).  For a family of operators
+`A : (β → E) → V →L[ℝ] V` it is `complexVertex e e A`; families between different spaces, such as
+the covariant derivative `b ↦ D_{e^{ib}}` from the `0`-forms to the `1`-forms, are the factors of
+the families of the operators of the cosets (`complexVertex_comp`). -/
+def complexVertex (e : RealForm V V₁) (e' : RealForm W W₁) (A : (β → E) → V →L[ℝ] W) (X : E)
+    (w : β → ℂ) : V₁ →ₗ[ℂ] W₁ :=
+  ((e.extendHom e' ∘ₗ ContinuousLinearMap.coeLM ℝ) ∘ₗ
+    (fderiv ℝ A 0 : (β → E) →ₗ[ℝ] V →L[ℝ] W)).extendSingle X w
+
+/-- **The vertex of second order of a family at two complex fields** (Supplement
+`S-eq:vertex-symbols`, `V²[m_{-ξ} β', m_ξ β]`): `Ã₂[w ⊗ X, w' ⊗ X]`, the complex extension of
+`D²A(0)` in the directions of the fields `b ↦ w(b) X` and `b ↦ w'(b) X`
+(`LinearMap.extendSingle₂`). -/
+def complexVertex₂ (e : RealForm V V₁) (e' : RealForm W W₁) (A : (β → E) → V →L[ℝ] W) (X : E)
+    (w w' : β → ℂ) : V₁ →ₗ[ℂ] W₁ :=
+  LinearMap.extendSingle₂
+    ((fderiv ℝ (fderiv ℝ A) 0).toLinearMap₁₂.compr₂ (e.extendHom e' ∘ₗ ContinuousLinearMap.coeLM ℝ))
+    X w w'
+
+/-- The vertex of first order is `Σ_b w(b) (DA(0)[X 𝟙_b])~`. -/
+theorem complexVertex_apply (e : RealForm V V₁) (e' : RealForm W W₁) (A : (β → E) → V →L[ℝ] W)
+    (X : E) (w : β → ℂ) :
+    complexVertex e e' A X w =
+      ∑ b, w b • e.extendHom e' (fderiv ℝ A 0 (Pi.single b X) : V →ₗ[ℝ] W) :=
+  LinearMap.extendSingle_apply _ X w
+
+/-- The vertex of second order is `Σ_{b, b'} w(b) w'(b') (D²A(0)[X 𝟙_b, X 𝟙_{b'}])~`. -/
+theorem complexVertex₂_apply (e : RealForm V V₁) (e' : RealForm W W₁) (A : (β → E) → V →L[ℝ] W)
+    (X : E) (w w' : β → ℂ) :
+    complexVertex₂ e e' A X w w' = ∑ b, ∑ b', (w b * w' b') •
+      e.extendHom e' (fderiv ℝ (fderiv ℝ A) 0 (Pi.single b X) (Pi.single b' X) : V →ₗ[ℝ] W) :=
+  rfl
+
+/-- For a family of operators the vertex of first order is the extension along the algebra
+homomorphism `RealForm.extendContinuousAlgHom`. -/
+theorem complexVertex_self (e : RealForm V V₁) (A : (β → E) → V →L[ℝ] V) (X : E) (w : β → ℂ) :
+    complexVertex e e A X w =
+      (e.extendContinuousAlgHom.toLinearMap ∘ₗ
+        (fderiv ℝ A 0 : (β → E) →ₗ[ℝ] V →L[ℝ] V)).extendSingle X w := by
+  simp only [complexVertex, LinearMap.extendSingle_apply, LinearMap.comp_apply,
+    ContinuousLinearMap.coeLM_apply, RealForm.extendHom_self, AlgHom.toLinearMap_apply,
+    RealForm.extendContinuousAlgHom_apply]
+
+/-- For a family of operators the vertex of second order is the extension along the algebra
+homomorphism `RealForm.extendContinuousAlgHom`. -/
+theorem complexVertex₂_self (e : RealForm V V₁) (A : (β → E) → V →L[ℝ] V) (X : E)
+    (w w' : β → ℂ) :
+    complexVertex₂ e e A X w w' = LinearMap.extendSingle₂
+      ((fderiv ℝ (fderiv ℝ A) 0).toLinearMap₁₂.compr₂ e.extendContinuousAlgHom.toLinearMap)
+      X w w' := by
+  simp only [complexVertex₂, LinearMap.extendSingle₂, LinearMap.compr₂_apply,
+    LinearMap.comp_apply, ContinuousLinearMap.coeLM_apply, RealForm.extendHom_self,
+    AlgHom.toLinearMap_apply, RealForm.extendContinuousAlgHom_apply]
+
+end Vertex
+
 section Family
 
 variable {D Y E V V' : Type*} [AddAction (Site K) Y] [Finite Y] [NormedAddCommGroup E]
@@ -281,32 +341,29 @@ variable {D Y E V V' : Type*} [AddAction (Site K) Y] [Finite Y] [NormedAddCommGr
 of the torus, `A(τ_g x) = ρ(g) A(x) ρ(g)⁻¹` for `x` near `0`, and `b` commutes with them, then the
 entry `(μ, ν)` of the integrand at the fibre `χ` is
 `(dim E)⁻¹ Σ_a [tr(b̂(χ) Ã₂[B̄_{μa}, B_{νa}]^(χ)) -
-tr(b̂(χ) Ã₁[B̄_{μa}]^(ψ_q + χ) b̂(ψ_q + χ) Ã₁[B_{νa}]^(χ))]`, with `Ã₁`, `Ã₂` the complex
-extensions of `DA(0)`, `D²A(0)`: the internal lines of the bubble are the fibres at `χ` and
-`ψ_q + χ` (`extendSingle₂_fibreOneLoopForm_eq_trace_blochFibre`). -/
+tr(b̂(χ) Ã₁[B̄_{μa}]^(ψ_q + χ) b̂(ψ_q + χ) Ã₁[B_{νa}]^(χ))]`, with `Ã₁ = complexVertex e e A`,
+`Ã₂ = complexVertex₂ e e A` the complex extensions of `DA(0)`, `D²A(0)`: the internal lines of the
+bubble are the fibres at `χ` and `ψ_q + χ` (`extendSingle₂_fibreOneLoopForm_eq_trace_blochFibre`).
+-/
 theorem blochFibreIntegrand_apply_eq_trace_blochFibre (c : AddAction.FundamentalChart (Site K) D Y)
     {ρ : Representation ℝ (Multiplicative (Site K)) V}
     {e : RealForm V (Y → V')} (hρσ : e.IsComplexification ρ (translation ℂ V' (Site K) Y))
     {A : (Fin 4 × Site K → E) → V →L[ℝ] V}
-    (hA : ∀ g, ∀ᶠ x in 𝓝 0, (A (translation ℝ E (Site K) (Fin 4 × Site K) g x) : V →ₗ[ℝ] V) =
-      ρ.linHom ρ g (A x))
+    (hA : (translation ℝ E (Site K) (Fin 4 × Site K)).IsCovariantNear ρ ρ A 0)
     {b : V →L[ℝ] V} (hb : ρ.IsIntertwiningMap ρ (b : V →ₗ[ℝ] V)) (q : Site K)
     (χ : AddChar (Site K) ℂ) (μ ν : Fin 4) :
     blochFibreIntegrand (translation ℂ V' (Site K) Y) e b A q χ μ ν =
       (finrank ℝ E : ℂ)⁻¹ * ∑ a,
-      (LinearMap.trace ℂ (D → V') (blochFibre c c χ (e.extend (b : V →ₗ[ℝ] V)) ∘ₗ
-          blochFibre c c χ (LinearMap.extendSingle₂
-            ((fderiv ℝ (fderiv ℝ A) 0).toLinearMap₁₂.compr₂ e.extendContinuousAlgHom.toLinearMap)
-            (stdOrthonormalBasis ℝ E a) (star (planeWaveField q (Pi.single μ 1)))
-            (planeWaveField q (Pi.single ν 1)))) -
-        LinearMap.trace ℂ (D → V') (blochFibre c c χ (e.extend (b : V →ₗ[ℝ] V)) ∘ₗ
-          blochFibre c c (planeWave q + χ) ((e.extendContinuousAlgHom.toLinearMap ∘ₗ
-            (fderiv ℝ A 0 : (Fin 4 × Site K → E) →ₗ[ℝ] V →L[ℝ] V)).extendSingle
-            (stdOrthonormalBasis ℝ E a) (star (planeWaveField q (Pi.single μ 1)))) ∘ₗ
-          blochFibre c c (planeWave q + χ) (e.extend (b : V →ₗ[ℝ] V)) ∘ₗ
-          blochFibre c c χ ((e.extendContinuousAlgHom.toLinearMap ∘ₗ
-            (fderiv ℝ A 0 : (Fin 4 × Site K → E) →ₗ[ℝ] V →L[ℝ] V)).extendSingle
-            (stdOrthonormalBasis ℝ E a) (planeWaveField q (Pi.single ν 1))))) := by
+      (LinearMap.trace ℂ (D → V') (blochFibre c c χ (e.extend (b : V →ₗ[ℝ] V)) *
+          blochFibre c c χ (complexVertex₂ e e A (stdOrthonormalBasis ℝ E a)
+            (star (planeWaveField q (Pi.single μ 1))) (planeWaveField q (Pi.single ν 1)))) -
+        LinearMap.trace ℂ (D → V') (blochFibre c c χ (e.extend (b : V →ₗ[ℝ] V)) *
+          blochFibre c c (planeWave q + χ) (complexVertex e e A (stdOrthonormalBasis ℝ E a)
+            (star (planeWaveField q (Pi.single μ 1)))) *
+          blochFibre c c (planeWave q + χ) (e.extend (b : V →ₗ[ℝ] V)) *
+          blochFibre c c χ (complexVertex e e A (stdOrthonormalBasis ℝ E a)
+            (planeWaveField q (Pi.single ν 1))))) := by
+  simp only [complexVertex_self, complexVertex₂_self]
   rw [blochFibreIntegrand_apply]
   congr 1
   refine sum_congr rfl fun a _ ↦ ?_

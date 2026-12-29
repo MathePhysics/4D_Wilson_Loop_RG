@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.OuterLayerBonds
 public import CoreLean.WilsonLoop.Core.BoundaryChangeRegion
 
 /-!

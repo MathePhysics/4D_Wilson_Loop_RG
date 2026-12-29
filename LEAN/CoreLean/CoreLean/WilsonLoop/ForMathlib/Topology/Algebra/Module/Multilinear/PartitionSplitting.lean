@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.Finpartition
 public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.FinpartitionOfIndexed
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.DomDomCongr
 
-@[expose] public section
-
 /-!
 # Splitting a continuous multilinear map over the partitions of its variables
 
@@ -67,6 +65,8 @@ arise from the marked polymers of the Balaban Core; the map `PartitionSplitting.
   ("the tensor product of the spaces of all the factors being identified with the product over
   the classes of the products over `𝔊(C)`") and (iv).
 -/
+
+@[expose] public section
 
 open Finset
 

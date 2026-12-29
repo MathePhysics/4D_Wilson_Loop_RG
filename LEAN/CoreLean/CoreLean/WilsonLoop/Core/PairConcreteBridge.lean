@@ -2,8 +2,6 @@ module
 
 public import CoreLean.PairConcrete
 
-@[expose] public section
-
 /-!
 # Upstream's symmetric operator of a bilinear form is Mathlib's `symmCompOfNondegenerate`
 
@@ -38,6 +36,8 @@ lemmas on `symmCompOfNondegenerate` (`LinearMap.BilinForm.isUnit_symmCompOfNonde
 
 * Core, `def:landau-operators`(i), (iii), (iv), `eq:constraint-forms`, `eq:unit-form`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

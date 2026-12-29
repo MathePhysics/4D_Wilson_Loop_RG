@@ -41,8 +41,6 @@ Paired with a form of `𝔤`, `D^*D` at `1` is the pairing `⟨∂A, ∂A'⟩` o
 
 @[expose] public section
 
-open Asymptotics
-
 open Filter
 open scoped Topology Matrix.Norms.L2Operator
 
@@ -143,55 +141,6 @@ theorem norm_current_expMul_oneC_sub_le (ha : a ≠ 0) {A : Form1 N n}
   have ha' : ‖a‖ ≠ 0 := norm_ne_zero_iff.2 ha
   field_simp
   ring
-
-/-- **The derivative of the current at `1`** (Core `lem:current-expansion`(i) at `U = 1`): for a
-continuous real linear map `ι` into the `1`-forms with values in `𝔤^c`, the derivative at `0` of
-`v ↦ J(e^{ia ι(v)})` is `D^*D ∘ ι`; the remainder is `O(‖v‖²)`
-(`norm_current_expMul_oneC_sub_le`). -/
-theorem hasFDerivAt_current_expMul_oneC (ha : a ≠ 0) {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] (ι : E →L[ℝ] Form1 N n) (hι : ∀ v μ x, ι v μ x ∈ G.lieC) :
-    HasFDerivAt (fun v ↦ current a hG (expMul a (ι v) oneC))
-      (((dStarD a oneC).restrictScalars ℝ).comp ι) 0 := by
-  rw [hasFDerivAt_iff_isLittleO_nhds_zero]
-  set C : ℝ := 512 * N * (6 * ‖a‖⁻¹ + 1)
-  have hsmall : ∀ᶠ v in 𝓝 (0 : E),
-      ‖a‖ * ‖ι v‖ ≤ 1 / (48 * Real.sqrt N) ∧ ‖ι v‖ ≤ 1 := by
-    have hc : Tendsto (fun v ↦ ‖ι v‖) (𝓝 0) (𝓝 0) := by
-      simpa using (ι.continuous.norm.tendsto 0)
-    have hN : 0 < Real.sqrt N :=
-      Real.sqrt_pos.2 (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N))
-    have hpos : 0 < 1 / (48 * Real.sqrt N) / (‖a‖ + 1) := by positivity
-    filter_upwards [hc.eventually (Iio_mem_nhds hpos), hc.eventually (Iio_mem_nhds one_pos)]
-      with v hv hv₁
-    refine ⟨?_, hv₁.le⟩
-    rw [lt_div_iff₀ (by positivity)] at hv
-    nlinarith [norm_nonneg (ι v), norm_nonneg a]
-  have hO : (fun v ↦ current a hG (expMul a (ι (0 + v)) oneC) -
-      current a hG (expMul a (ι 0) oneC) - ((dStarD a oneC).restrictScalars ℝ).comp ι v) =O[𝓝 0]
-        fun v ↦ ‖v‖ ^ 2 := by
-    refine IsBigO.of_bound (C * ‖ι‖ ^ 2) ?_
-    filter_upwards [hsmall] with v ⟨hv, hv₁⟩
-    have h0 : expMul a (0 : Form1 N n) oneC = oneC := by
-      funext μ x
-      simp [expMul]
-    rw [zero_add, map_zero, h0, current_oneC, sub_zero, norm_pow, norm_norm]
-    refine pi_norm_le_iff_of_nonneg (by positivity) |>.2 fun μ ↦
-      pi_norm_le_iff_of_nonneg (by positivity) |>.2 fun x ↦ ?_
-    have h := norm_current_expMul_oneC_sub_le a hG ha (hι v) hv μ x
-    have h₂ : ‖ι v‖ ^ 2 ≤ ‖ι‖ ^ 2 * ‖v‖ ^ 2 := by
-      rw [← mul_pow]
-      exact pow_le_pow_left₀ (norm_nonneg _) (ι.le_opNorm v) 2
-    have h₃ : ‖ι v‖ ^ 3 ≤ ‖ι v‖ ^ 2 := by
-      rw [pow_succ]
-      exact mul_le_of_le_one_right (by positivity) hv₁
-    calc _ ≤ 512 * N * (6 * ‖a‖⁻¹ * ‖ι v‖ ^ 2 + ‖ι v‖ ^ 3) := h
-      _ ≤ C * ‖ι v‖ ^ 2 := by
-          simp only [C]
-          have : 0 ≤ (512 * N : ℝ) := by positivity
-          nlinarith
-      _ ≤ C * (‖ι‖ ^ 2 * ‖v‖ ^ 2) := by gcongr
-      _ = _ := by ring
-  exact hO.trans_isLittleO (isLittleO_norm_pow_id one_lt_two)
 
 /-- **The weighted remainder of the current at `1`** (Core `lem:current-expansion`(i),
 `eq:current-remainder`, in the weights of `def:regular-pairs`): if `w ≥ |a|`, the values of `A`

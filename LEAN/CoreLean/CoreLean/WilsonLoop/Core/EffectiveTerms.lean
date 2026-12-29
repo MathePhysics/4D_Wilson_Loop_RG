@@ -1,11 +1,9 @@
 module
 
+public import CoreLean.WilsonLoop.Core.InteriorReading
 public import CoreLean.WilsonLoop.Core.LatticeTransport
 public import CoreLean.WilsonLoop.Core.LinearSize
-public import CoreLean.WilsonLoop.Core.PairFamilies
 public import CoreLean.WilsonLoop.Core.SiteSets
-
-@[expose] public section
 
 /-!
 # The terms of an effective action: regular terms, `𝐑`-terms, boundary terms and relic terms
@@ -24,7 +22,8 @@ families:
   families of the constructions (Core, `def:derived-terms`);
 * a **family of `𝐑`-terms** at scale `j` (Core, `def:other-terms`(i)): a width `w ∈ {0, 3}` and
   functions `𝐑(X, ·)` on a domain of pairs on `X^{∼w}`, holomorphic along its families, invariant
-  under the gauge transformations with values in `G` at the real pairs, bounded by `ϱ_j e^{-κ d_j(X)}` ([WL] `eq:r-bound`),
+  under the gauge transformations with values in `G` at the real pairs, bounded by
+  `ϱ_j e^{-κ d_j(X)}` ([WL] `eq:r-bound`),
   and covariant under the translations of the grid `𝗋_j` and, at the real pairs, under the
   isometries of the torus which preserve `𝗋_j`;
 * a **family of boundary terms** at scale `j` (Core, `def:other-terms`(ii)): functions
@@ -104,6 +103,8 @@ families.  The Core calls a rotation `g`; it is `r` here, the letter `π` being 
   (`IsBoundaryShape.boundary_local`).  So one boundary field of the background serves all the
   domains of a density, as in the Core (`h_i = 𝐇^{(i-1)}(U)`).
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -326,18 +327,44 @@ theorem permutationCovariant_zero (𝔘 : PairSets N π) :
     (0 : RegularFamily N π c).PermutationCovariant G 𝔘 :=
   fun _ _ _ _ _ _ _ _ _ _ _ ↦ rfl
 
+/-- **A family of regular terms reads the second entry at the interior bonds only** (Core, the
+remark after `def:regular-terms`), on spaces `𝔘` whose membership depends on the second entry at
+the interior bonds only, as that of the spaces `𝔘^c_j(X; α₀, α₁)` of the Core does: by holomorphy,
+the bound and Liouville's theorem (`PairOn.HolomorphicOn.interiorLocalOn`). -/
+theorem IsRegular.interiorLocalOn (hG : G.LieInput) {𝔘 : PairSets N π} {E₀ κ : ℝ}
+    (hE : E.IsRegular G 𝔘 E₀ κ) (h𝔘 : ∀ X ∈ Cubes.domains π.num, PairOn.InteriorSaturated G (𝔘 X))
+    {X : Finset π.Idx} (hX : X ∈ Cubes.domains π.num) {z : c.Idx}
+    (hz : z ∈ c.pointsIn (π.unionSites X)) : PairOn.InteriorLocalOn G (𝔘 X) fun q ↦ E X q z :=
+  (hE.holomorphicNear X hX z hz).holomorphicOn.interiorLocalOn hG (h𝔘 X hX) (hE.norm_le X hX z hz)
+
 /-- **A family of regular terms is a family of regular terms on the pairs of the constructions**
 for every family of sets inside its spaces (Core, the remark after
 `def:derived-terms`: "a family of regular terms with the constants `(α₀, α₁, E'₀, κ)` is such a
-family for every `ρ̄`"), if its terms depend on the second entry at the interior bonds only. -/
+family for every `ρ̄`"), if its terms depend on the second entry at the interior bonds only, on the
+pairs of the constructions. -/
 theorem IsRegular.isRegularAlong {𝔘 : PairSets N π} {𝔒 : PairSetsOver N π} {E₀ κ : ℝ} (hE : E.IsRegular G 𝔘 E₀ κ) (h𝔒 : ∀ X, overPairs 𝔒 X ⊆ 𝔘 X)
-    (hI : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X), ∀ q ∈ 𝔘 X, ∀ q' ∈ 𝔘 X, q.EqInner q' → E X q z = E X q' z) : E.IsRegularAlong G 𝔒 E₀ κ where
+    (hI : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X), ∀ q ∈ overPairs 𝔒 X,
+        ∀ q' ∈ overPairs 𝔒 X,
+      q.EqInner q' → E X q z = E X q' z) : E.IsRegularAlong G 𝔒 E₀ κ where
   holomorphicAlong X hX z hz U := ((hE.holomorphicNear X hX z hz).holomorphicOn.mono fun q hq => h𝔒 X ⟨U, hq⟩).holomorphicAlong
-  interior_local X hX z hz q hq q' hq' h := hI X hX z hz q (h𝔒 X hq) q' (h𝔒 X hq') h
+  interior_local := hI
   gauge_invariant X hX z hz q hq _ w hw _ := hE.gauge_invariant X hX z hz q (h𝔒 X hq) w hw
   norm_le X hX z hz q hq := hE.norm_le X hX z hz q (h𝔒 X hq)
   translationCovariant X hX hs u z hz z' hz' q U hq hq' := hE.translationCovariant X hX hs u z hz z' hz' q (h𝔒 X ⟨U, hq⟩) (h𝔒 _ ⟨_, hq'⟩)
   permutationCovariant σ X hX z hz z' hz' q U hq hr hq' := hE.permutationCovariant σ X hX z hz z' hz' q (h𝔒 X ⟨U, hq⟩) hr (h𝔒 _ ⟨_, hq'⟩)
+
+/-- **A family of regular terms on saturated spaces is a family of regular terms on the pairs of
+the constructions** inside them (Core, the remark after `def:derived-terms`), if these pairs take
+their values in `G^c` and `𝔤^c`: on spaces whose membership depends on the second entry at the
+interior bonds only, as that of the spaces `𝔘^c_j(X; α₀, α₁)` of the Core does, the terms read
+the second entry at the interior bonds only (`IsRegular.interiorLocalOn`). -/
+theorem IsRegular.isRegularAlong_of_interiorSaturated (hG : G.LieInput) {𝔘 : PairSets N π}
+    {𝔒 : PairSetsOver N π} {E₀ κ : ℝ} (hE : E.IsRegular G 𝔘 E₀ κ)
+    (h𝔘 : ∀ X ∈ Cubes.domains π.num, PairOn.InteriorSaturated G (𝔘 X))
+    (h𝔒 : ∀ X, overPairs 𝔒 X ⊆ 𝔘 X)
+    (h𝔒c : ∀ X, ∀ q ∈ overPairs 𝔒 X, q.MemComplexified G) : E.IsRegularAlong G 𝔒 E₀ κ :=
+  hE.isRegularAlong h𝔒 fun X hX _ hz q hq q' hq' h ↦
+    (hE.interiorLocalOn hG h𝔘 hX hz q (h𝔒 X hq) (h𝔒c X q hq) q' (h𝔒c X q' hq') h).symm
 
 /-- The terms are holomorphic along the families whose pairs have one gauge field. -/
 theorem IsRegularAlong.along {𝔒 : PairSetsOver N π} {E₀ κ : ℝ} (hE : E.IsRegularAlong G 𝔒 E₀ κ) {X : Finset π.Idx} (hX : X ∈ Cubes.domains π.num) {z : c.Idx}
@@ -597,7 +624,8 @@ theorem PairOn.EqOff.refl (K : Finset (Site n)) {X : Finset (Site n)} (q : PairO
 /-- **The sets of a label which the families of boundary terms at the scale `j` read** (Core,
 `def:other-terms`(ii)), on the grid `π = π_j`: the support `X^♮` of the term of a domain `X` for a
 width `w` and a range `k`; the part of the support at whose bonds of `𝖲_i` a term reads the
-boundary field (`X^{∼w}`, `(X^{∼w} ∩ Z_j^{[k]})^{[k]}` and the sets `(X̂^+_{r,j})^{∼1}`); the bound `⌊R_j/8⌋ + 4` of the range; and the lengths
+boundary field (`X^{∼w}`, `(X^{∼w} ∩ Z_j^{[k]})^{[k]}` and the sets `(X̂^+_{r,j})^{∼1}`); the
+bound `⌊R_j/8⌋ + 4` of the range; and the lengths
 `L^{i-1}` of the bonds of `T^{(i-1)}`, which carry the fields of the scale `i`.  The sets of a
 label are `Label.boundaryGeometry` (`Core/BoundaryGeometry.lean`).
 

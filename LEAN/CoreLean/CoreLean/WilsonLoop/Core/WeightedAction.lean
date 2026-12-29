@@ -3,8 +3,6 @@ module
 public import CoreLean.DA3
 public import CoreLean.DA4
 
-@[expose] public section
-
 /-!
 # The action with a weight on a set at a moved configuration
 
@@ -15,6 +13,8 @@ Core (`BALABAN_CORE.tex`) `lem:weighted-action`: the derivative `𝖣^w(t)` at `
 
 * `weighted_action_bound`: `eq:weighted-action`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open Metric

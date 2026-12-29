@@ -24,11 +24,6 @@ lattices of the tower), and their extensions to the `𝔤^c`-valued fields are o
 * `RealForm.extendHom_self`: for `E' = E` it is `RealForm.extend`.
 * `RealForm.extendHom_comp`, `RealForm.extendHom_id`: it is functorial.
 * `RealForm.extendHom_injective`, `RealForm.extend_injective`: it preserves injectivity.
-
-## Implementation notes
-
-Goes with `RealForm` (`Complex/RealForm.lean`), and with it a Mathlib candidate, next to the
-complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
 -/
 
 @[expose] public section

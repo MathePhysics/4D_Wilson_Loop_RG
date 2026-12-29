@@ -4,8 +4,6 @@ public import CoreLean.StepKP
 public import CoreLean.WilsonLoop.Core.ActivitySumFactors
 public import CoreLean.WilsonLoop.Core.MarkedExpansion
 
-@[expose] public section
-
 /-!
 # The activities of `lem:activity-sum` satisfy the vacuum bound — the mechanism of `cor:step-kp`
 
@@ -62,6 +60,8 @@ with marked factors of `lem:marked-expansion`, this applies to the data without 
   `lem:marked-expansion`, `lem:activity-sum`(i), (iv), `eq:activity-sum`,
   `eq:activity-sum-conditions`, `eq:step-activity-constant`.
 -/
+
+@[expose] public section
 
 open Finset
 

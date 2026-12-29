@@ -4,8 +4,6 @@ public import Mathlib.MeasureTheory.Integral.Prod
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 
-@[expose] public section
-
 /-!
 # Reflection positivity for a product of probability measures
 
@@ -32,6 +30,8 @@ from the coordinates outside `P` and `Z`, is a *reflection*.  For a bounded meas
 The proof exchanges coordinates of two independent points
 (`MeasureTheory.measurePreserving_prodMk_piecewise_self`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 

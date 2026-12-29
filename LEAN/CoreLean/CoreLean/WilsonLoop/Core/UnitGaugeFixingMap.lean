@@ -4,14 +4,15 @@ public import CoreLean.RetainedUnitPairSum
 public import CoreLean.UnitInverseReal
 public import CoreLean.WilsonLoop.Core.CurrentLinearPart
 public import CoreLean.WilsonLoop.Core.LevelGaugeAverage
+public import CoreLean.WilsonLoop.Core.MeanDomain
 public import CoreLean.WilsonLoop.Core.MeanTransport
+public import CoreLean.WilsonLoop.Core.StarGammaFactor
 public import CoreLean.WilsonLoop.Core.UnitFormBridge
 public import CoreLean.WilsonLoop.Core.UnitFormLie
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixing
 public import CoreLean.WilsonLoop.Core.UnitTransportGauge
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SumNormSub
-
-@[expose] public section
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsNearOne
 
 /-!
 # The gauge-fixing map of the unit lattice: `𝐆^{(2)}(B) = |A B|²`
@@ -65,11 +66,15 @@ axial slice of the source, the `ω` which vanish at the centres, it is `a⁻² �
 * `CoreLean.WilsonLoop.unitTransportsPreserveLie_oneC`: the transports of the trivial field
   preserve `𝔤`.
 * `CoreLean.WilsonLoop.exists_unitTransportsPreserveLie`: so do those of a field with values in
-  `G` whose quotients of the paths of the blocks are near `1` (upstream's `Btil_mem_lie`), and
+  `G` whose quotients of the paths of the blocks are near `1` (upstream's `Btil_mem_lie`), hence
+  at every configuration with values in `G` near `1`
+  (`eventually_unitTransportsPreserveLie_nhds_one`), and
   `exists_unitTransportsPreserveLie_of_regularField`: those of the averaged field `V^{(n)}` of a
   step at the points of `Ω_{n+1}` (upstream's `exists_Btil_mem_of_regularField`).
 * `CoreLean.WilsonLoop.unitGaugeForm_valForm1L2`: **`𝐆^{(2)}(B, B') = ⟨A B, A B'⟩`** where the
   transports preserve `𝔤`, and `unitGaugeForm_valForm1L2_self`: `𝐆^{(2)}(B) = |A B|²`.
+* `CoreLean.WilsonLoop.reFormL2Operator_unitGaugeForm`: **`M_gauge = Aᵀ A`** where the transports
+  preserve `𝔤`: the operator of the real part of `𝐆^{(2)}` is the Gram operator of `A`.
 * `CoreLean.Config.hasBlockTransportsIn_of_norm_quotG_sub_one_le`: the transports of a field with
   values in `G` whose quotients of the paths of the blocks lie within the Core's radius of the mean
   `ϱ_m` of `1` lie in `G`.
@@ -106,8 +111,10 @@ axial slice of the source, the `ω` which vanish at the centres, it is `a⁻² �
 * Supplement `S-prop:current-terms` (step (b)).
 -/
 
+@[expose] public section
+
 open Finset
-open scoped RealInnerProductSpace Matrix.Norms.L2Operator
+open scoped RealInnerProductSpace Matrix.Norms.L2Operator Topology
 
 noncomputable section
 
@@ -158,6 +165,28 @@ theorem exists_unitTransportsPreserveLie [NeZero N] (hGc : IsClosed G.mats) :
       UnitTransportsPreserveLie G L V ys := by
   obtain ⟨r, hr, h⟩ := RetainedUnit.Btil_mem_lie G hGc
   exact ⟨r, hr, fun V ys hV hq y hy x hx B hB ↦ h V hV _ x B hB (hq y hy x hx)⟩
+
+open Filter in
+/-- **The transports of a configuration with values in `G` near `1` preserve `𝔤`** (Core
+`def:unit-form`(i), `eq:unit-gauge-fixing`): for a closed gauge group `G`, every configuration `V`
+of the unit lattice near `1` with values in `G` has transports of the blocks of every set `ys` which
+preserve `𝔤`.  At `V = 1` the quotients `V(Γ_i) V(Γ_0)⁻¹` of the paths of the blocks are `1`; they
+are finitely many continuous functions of `V` (`RelativeAverage.continuous_quotG`), and near `1`
+they lie within the radius of `exists_unitTransportsPreserveLie`. -/
+theorem eventually_unitTransportsPreserveLie_nhds_one [NeZero N] (hGc : IsClosed G.mats) (L : ℕ)
+    {m : ℕ} [NeZero (L * m)] (ys : Finset (Site m)) :
+    ∀ᶠ V in 𝓝 (1 : Config N (L * m)), LatticeKappa.IsGField G V →
+      UnitTransportsPreserveLie G L V ys := by
+  obtain ⟨r, hr, h⟩ := exists_unitTransportsPreserveLie (G := G) hGc
+  have hq (y : Site m) (x : Pts (L / 2)) (i : Fin (nG (L / 2) x)) :
+      ∀ᶠ V in 𝓝 (1 : Config N (L * m)),
+        ‖((quotG V (scaleSite L y) (L / 2) x i : Matˣ) : Mat) - 1‖ < r :=
+    (continuous_quotG _ _ x i).continuousAt.eventually_norm_units_val_sub_one_lt
+      (by simp [quotG, holG]) hr
+  filter_upwards [(eventually_all_finset ys).2 fun y _ ↦
+    (eventually_all_finset (blockPtsNonCentre L)).2 fun x _ ↦ eventually_all.2 (hq y x)]
+    with V hV hGV
+  exact h V ys hGV fun y hy x hx i ↦ hV y hy x hx i
 
 open Lattices MultiscaleAverages SequenceAverages RetainedGauge in
 /-- **The transports of the averaged field of a step preserve `𝔤` at the points of `Ω_{n+1}`**
@@ -252,6 +281,17 @@ theorem unitGaugeForm_valForm1L2_self (hV : UnitTransportsPreserveLie G L V ys)
     unitGaugeForm L V ys (LieSpace.valForm1L2 hG _ f) (LieSpace.valForm1L2 hG _ f) =
       ((‖unitGaugeFixingMap hG L V ys f‖ ^ 2 : ℝ) : ℂ) := by
   rw [unitGaugeForm_valForm1L2 hG hV, real_inner_self_eq_norm_sq]
+
+/-- **`M_gauge = Aᵀ A`** (Core `eq:unit-gauge-fixing`): where the transports of the blocks preserve
+`𝔤`, the operator of the real part of the gauge-fixing form `𝐆^{(2)}` on the `𝔤`-valued `ℓ²`
+`1`-forms (`reFormL2Operator`) is the Gram operator of the gauge-fixing map `A`
+(`unitGaugeForm_valForm1L2`). -/
+theorem reFormL2Operator_unitGaugeForm [NeZero (L * m)] (hV : UnitTransportsPreserveLie G L V ys) :
+    reFormL2Operator hG (unitGaugeForm L V ys) =
+      (unitGaugeFixingMap hG L V ys).adjoint ∘ₗ unitGaugeFixingMap hG L V ys :=
+  LinearMap.ext fun f ↦ ext_inner_right ℝ fun f' ↦ by
+    rw [inner_reFormL2Operator_apply, unitGaugeForm_valForm1L2 hG hV, Complex.ofReal_re,
+      LinearMap.comp_apply, LinearMap.adjoint_inner_left]
 
 /-! ### Transports in `G` -/
 
@@ -404,8 +444,10 @@ theorem norm_unitGaugeFixingMap_covariantDerivative_sq_eq_sum [NeZero (L * m)]
         (lam.ofLp (ofs (scaleSite L y) (offP (L / 2) x))) - lam.ofLp (scaleSite L y)‖ ^ 2]
 
 /-- **The Gram form of the gauge fixing on the kernel of the block average** (Supplement
-`S-prop:current-terms`(b), item (v) of the reduction of
-`eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma`): at a field `V` with values in
+`S-prop:current-terms`(b), for the gauge fixing of the residual gauge directions `ker P̃_j` of the
+relative setting; library content off the path of `boundAndLimit`, which goes through the axial
+slice of the plain setting, `norm_unitGaugeFixingMap_covariantDerivative_sq_of_centre_eq_zero`):
+at a field `V` with values in
 `G` whose transports `V(y, x)` from the points `L y`, `y ∈ ys`, are holomorphic and covariant and
 lie in `G`, for the covariant derivative `D_a` at `V` at the real spacing `a` and a `𝔤`-valued
 `0`-form `λ` whose block average `Q'(V)λ` (Core `eq:block-average`, upstream's
@@ -461,7 +503,11 @@ The source writes the shift as `-i Ad(V^{(k)}(y, x)) ω(x)`; the factor `i` is a
 expression drops the `1/i` of Core `def:unit-form`(i), which the same sentence quotes.
 `B̃(y, x)(D_V ω) = Ad_{V(y, x)} ω(x) - ω(y)` (`RetainedUnit.Btil_Dfine`), so that along
 `u_t = e^{itω}`, where `B_t = -t D_V ω + O(t²)`, the shift is `-t Ad_{V(y, x)} ω(x)`, in `𝔤` at real
-`V`. -/
+`V`.
+
+This is the source's route, on the axial slice.  The Faddeev–Popov determinant of the levels is
+taken on the kernel of the coarse gauge average instead, where it is constant by the block
+rotation (`det_faddeevPopovOperator_levelBloch_eq`), so this lemma is not used there. -/
 theorem norm_unitGaugeFixingMap_covariantDerivative_sq_of_centre_eq_zero [NeZero (L * m)]
     (hV : V.IsBlockRegular G L ys) (a : ℝ) (ω : LieSpace.L2 hG (Site (L * m)))
     (hω : ∀ y ∈ ys, ω.ofLp (scaleSite L y) = 0) :

@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.CubeRepCharts
 public import CoreLean.ParamOneCritical
 public import CoreLean.RemSmallRows
 public import CoreLean.WilsonLoop.Core.CriticalBall
@@ -68,7 +67,7 @@ private theorem radii_pos (D : LocalisationChart S e hn g hG κ E) (hκ : 0 < κ
 /-- Equality of the germs in Core `lem:remainder-local`, at the quadruple
 `(U,0,0,J(U))`. The radius of this comparison may depend on the step. -/
 private theorem AtBackground.eventually_solution_one (hD : D.AtBackground W U)
-    (hκ : 0 < κ) (hRM : 2 * D.T.L ≤ D.T.R * D.T.L ^ D.T.mM) (hmT : 2 ≤ D.T.mT) (A : CriticalBall D.T hG (Φ).U a₀ a) :
+    (hκ : 0 < κ) (A : CriticalBall D.T hG (Φ).U a₀ a) :
     ∀ᶠ B : Coarse in 𝓝 0, (D.solution D.cells 1 B).val =
       retainedCriticalSolution A.d (fun c ↦ rows B c.val) := by
   have hJ : (Φ).J = current (aC D.T) hG (Φ).U := by
@@ -95,7 +94,10 @@ private theorem AtBackground.eventually_solution_one (hD : D.AtBackground W U)
       SeqDom.ac_mul_norm_localisationRows_le hG D.layer_eq E B c.val
   obtain ⟨-, hb₅, hb₄, hbr⟩ := hsmall _ (layerNorm_nonneg' _ _) (hb.trans_lt hB)
   obtain ⟨hH, hHid, ⟨I, h₀, hid⟩, hT, hTid⟩ := hD.expands
-  exact paramField_one_eq_critical hG (D.pf ∅) hκ D.hmn hRM (RetainedSmallField.level_size_all D.T hmT) D.cells D.centres D.U D.v D.lie D.skew
+  have hRM : 2 * D.T.L ≤ D.T.R * D.T.L ^ D.T.mM :=
+    le_trans (by have := D.hR; omega) (Nat.le_mul_of_pos_right D.T.R (pow_pos D.T.Lpos D.T.mM))
+  exact paramField_one_eq_critical hG (D.pf ∅) hκ D.hmn hRM
+    (WalkLocal.nn_ge_of D.T D.T.three_le_L hD.two_le_mT) D.cells D.centres D.U D.v D.lie D.skew
     (D.adm.mono (Set.subset_univ _)) hH hHid I h₀ hid hT hTid hJ hsrc A.projected A.d
     (rowsOf Z (rows B)) (fun c ↦ SeqDom.localisationRows_mem _ _ _ B c.val) hb₅ hb₄ hbr hγ.le
 
@@ -111,11 +113,11 @@ theorem layerNorm_rows_le
 
 /-- **Identification on the common ball** of Core `eq:parameter-step-field` and
 `thm:critical`, for any chart at a background `U` (`LocalisationChart.AtBackground`) and a
-critical ball at it, on any grid with `2L ≤ RM` and `m_𝕋 ≥ 2` and with any selection of bonds. At parameters one the
+critical ball at it, on any grid and with any selection of bonds. At parameters one the
 subtraction of the value at zero disappears. Holomorphy along the complex line through each input
 extends the germ comparison. -/
 theorem AtBackground.field_one (hD : D.AtBackground W U) (hκ : 0 < κ)
-    (hRM : 2 * D.T.L ≤ D.T.R * D.T.L ^ D.T.mM) (hmT : 2 ≤ D.T.mT) (A : CriticalBall D.T hG (Φ).U a₀ a) {ε : ℝ}
+    (A : CriticalBall D.T hG (Φ).U a₀ a) {ε : ℝ}
     (hr : Real.exp (112 * κ) * (Real.sqrt N * ε) ≤ D.c₁₂)
     {B : Coarse} (hb : ∀ μ x, B μ x ∈ G.lieC) (hB : ‖B‖ < min ε a) :
     D.field 1 B = Form1.cast D.size_eq.symm ((sp D.T.L D.T.k n : ℂ) •
@@ -164,7 +166,7 @@ theorem AtBackground.field_one (hD : D.AtBackground W U) (hκ : 0 < κ)
     have hv := (ha.comp (j.analyticAt z)).const_smul (c := (sp D.T.L D.T.k n : ℂ))
     have hcast := (castF.analyticAt _).comp hv
     exact hcast
-  have he := hD.eventually_solution_one hκ hRM hmT A
+  have he := hD.eventually_solution_one hκ A
   have hnear : f =ᶠ[𝓝 0] φ := by
     have hzero := he.self_of_nhds
     rw [map_zero] at hzero

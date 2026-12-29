@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ArcIndex
 public import CoreLean.WilsonLoop.Core.PairSpace
 
-@[expose] public section
-
 /-!
 # The cube hull of a box of the covering space
 
@@ -39,6 +37,8 @@ The cubes of the preimage of a grid of side `σ` are the sets of the points with
 
 * Core, `def:pair-space`(i), `lem:space-admissible`, `def:grids`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

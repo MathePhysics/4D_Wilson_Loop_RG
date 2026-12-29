@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.OperationHistory
 public import CoreLean.WilsonLoop.Core.BoxDensityBound
 public import CoreLean.WilsonLoop.Core.History
 

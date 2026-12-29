@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.RangedField
 public import CoreLean.LAConsGoodBg
 public import CoreLean.RemRowsSupport
 
-@[expose] public section
-
 /-!
 # The bounds of the field with parameters in the interior
 
@@ -13,6 +11,8 @@ For the form `𝓗°(s)` of `rangedField` (Core, `BALABAN_CORE.tex`, `lem:step-f
 `𝔤^c`, and at the background it satisfies the bounds in the unit `a_n` with the number `η₀` on the sets of sites of the
 layer `n` of the old sequence, with the differences and the transports of the background.
 -/
+
+@[expose] public section
 
 open scoped Classical Matrix.Norms.L2Operator
 

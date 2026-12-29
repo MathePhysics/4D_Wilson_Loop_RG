@@ -6,8 +6,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant.PiMap
 public import Mathlib.Analysis.Calculus.FDeriv.Const
 
-@[expose] public section
-
 /-!
 # The derivative of a coordinatewise map and its determinant
 
@@ -34,6 +32,8 @@ diagonal map (`ContinuousLinearMap.det_pi`, in the form of `piMap` `ContinuousLi
   Jacobian is the exponential of the sum of the logarithms of the absolute values of the Jacobians
   of the coordinates (convenience forms, not Mathlib material).
 -/
+
+@[expose] public section
 
 open ContinuousLinearMap
 

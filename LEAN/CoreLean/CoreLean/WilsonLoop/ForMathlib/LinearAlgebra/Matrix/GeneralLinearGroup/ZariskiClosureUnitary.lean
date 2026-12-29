@@ -10,8 +10,6 @@ public import Mathlib.MeasureTheory.Measure.Haar.Basic
 public import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 public import Mathlib.Topology.LocallyConstant.Algebra
 
-@[expose] public section
-
 /-!
 # Compact groups of unitary matrices are algebraic
 
@@ -51,6 +49,8 @@ Mathlib does not have this statement; a Mathlib candidate.
 * C. Chevalley, *Theory of Lie Groups I*, Chapter VI, §VIII–IX.
 * A. L. Onishchik, E. B. Vinberg, *Lie Groups and Algebraic Groups*, Chapter 3, §4, Theorem 5.
 -/
+
+@[expose] public section
 
 open Matrix MeasureTheory
 

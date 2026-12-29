@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.JacobianPolymer
 public import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
 
-@[expose] public section
-
 /-!
 # The Jacobian terms as functions of the fine configuration — `lem:pair-terms`
 
@@ -59,6 +57,8 @@ holomorphy of `𝖹(X; ·)` in the representatives of the pairs, are in
 * Core, `def:average`, `lem:average`(iii), `lem:pair-terms`(ii), `eq:jacobian-polymer`,
   `lem:jacobian-factor`.
 -/
+
+@[expose] public section
 
 open Finset Module
 

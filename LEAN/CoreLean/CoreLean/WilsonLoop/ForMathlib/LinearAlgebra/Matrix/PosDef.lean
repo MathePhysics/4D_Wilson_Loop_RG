@@ -3,8 +3,6 @@ module
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 
-@[expose] public section
-
 /-!
 # The matrix of a positive definite quadratic form in a basis
 
@@ -14,6 +12,8 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 
 A Mathlib candidate, for `Mathlib/LinearAlgebra/Matrix/PosDef.lean`.
 -/
+
+@[expose] public section
 
 variable {ι V : Type*} [Fintype ι] [DecidableEq ι] [AddCommGroup V] [Module ℝ V]
 

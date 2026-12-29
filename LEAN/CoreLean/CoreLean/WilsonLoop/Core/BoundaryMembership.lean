@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.JoinedPairs
 public import CoreLean.FieldBoundsCongr
 public import CoreLean.LAIVReal
 
-@[expose] public section
-
 /-!
 # The boundary terms at the pairs of the step
 
@@ -24,6 +22,8 @@ the pairs which leave room near the anchors and satisfy the anchor condition, an
 * `AnchorMove`: the anchor condition `eq:anchor-move`.
 * `EvalFamily`: the families of pairs of `𝔈_j(X; θρ)` along which two values of a relic term are compared.
 -/
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

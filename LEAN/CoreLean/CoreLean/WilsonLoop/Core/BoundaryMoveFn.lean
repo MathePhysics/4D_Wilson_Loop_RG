@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.BoundaryPotentials
 public import CoreLean.WilsonLoop.Core.PairAnalytic
 public import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 
-@[expose] public section
-
 /-!
 # A boundary term as a function of the move
 
@@ -19,6 +17,8 @@ public import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 * `boundaryTriple`, `boundaryMoveFn`: the arguments of the term, and `Φ_𝐁`.
 * `boundaryMoveFn_analyticAt`: the holomorphy; `guardedFam_boundaryMoveFn`: the hypothesis `term` of `BoundarySetting`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator Topology
 open NormedSpace

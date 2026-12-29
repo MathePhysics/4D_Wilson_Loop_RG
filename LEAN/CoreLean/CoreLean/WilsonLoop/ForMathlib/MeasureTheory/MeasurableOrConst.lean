@@ -2,8 +2,6 @@ module
 
 public import Mathlib.MeasureTheory.MeasurableSpace.Defs
 
-@[expose] public section
-
 /-!
 # A map made measurable by a junk value
 
@@ -33,6 +31,8 @@ Bochner integral for an integrable function and as `0` otherwise.
   no measurability of `φ`.
 * `measurableOrConst_apply_congr`: it takes equal values where `f` does.
 -/
+
+@[expose] public section
 
 variable {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
 

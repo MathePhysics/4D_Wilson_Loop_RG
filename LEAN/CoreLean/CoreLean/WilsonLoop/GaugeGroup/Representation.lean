@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.OneParamete
 public import CoreLean.WilsonLoop.GaugeGroup
 public import CoreLean.WilsonLoop.GaugeGroup.UnitaryRep
 
-@[expose] public section
-
 /-!
 # The differential of a representation and the constant `c_π`
 
@@ -83,6 +81,8 @@ of Lie theory are behind this.
   (`UnitaryRep.IsDifferential.add`, by the Lie product formula; `UnitaryRep.differentialₗ` on
   `𝔤`).
 -/
+
+@[expose] public section
 
 open Complex
 

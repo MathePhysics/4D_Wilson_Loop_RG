@@ -4,8 +4,6 @@ public import CoreLean.SFOneLayerTorus
 public import CoreLean.WilsonLoop.Core.AliasField
 public import CoreLean.WilsonLoop.Core.BondCurvature
 
-@[expose] public section
-
 /-!
 # The minimiser at the trivial background on the whole fine lattice
 
@@ -34,8 +32,9 @@ two minimisers differ by a gradient (`Core/BondCurvature.lean`).
 * `MomentumTorus.energy0_cast`: upstream's `energy0` on `(ℤ/(2r + 1)K)^4` is `(2r + 1)⁻²` times
   `curvatureEnergy` (its spacing `a₀ = (2r + 1)⁻¹` against the units of the lattice).
 * `MomentumTorus.hat_Qop_zero`: the transform of `Q_k A` at `0` is `n⁻⁴` times that of `A`.
-* `Scales.sum_levelAverage_complex`: **the average preserves the sums**,
-  `Σ_y (Q_i A)(μ, y) = L^{-4i} Σ_x A(μ, x)`.
+* `Scales.sum_levelAverage_complex`, `Scales.sum_levelAverage`: **the average preserves the
+  sums**, `Σ_y (Q_i A)(μ, y) = L^{-4i} Σ_x A(μ, x)`, for the complex fields and for the fields with
+  values in a finite-dimensional real vector space; `Scales.sum_eq_zero_of_levelAverage_eq_zero`.
 * `Scales.fam_sum_aliasField`: the families of amplitudes of the sums of fields of amplitudes at
   the aliases of the labels.
 * `Scales.weightedWedgeNormSq_le_Fq_fam`, `Scales.curvatureEnergy_le_of_forall_Fq_fam_le`: the
@@ -50,6 +49,10 @@ two minimisers differ by a gradient (`Core/BondCurvature.lean`).
   `Q_k A = c e^{ip·y}`.
 * `Scales.exists_eq_add_bondGradient_of_isMinOn`: two minimisers under `Q_k A = B` differ by a
   gradient.
+* `re_symbolForm_minimalSymbol_eq_rhs`: the form of the minimal symbol `Δ̂_k` is upstream's right
+  side of Core `eq:minimal-form`; `Scales.re_symbolForm_minimalSymbol_levelAverage_le`,
+  `minimalFormLowerConst_mul_curvatureEnergy_le_re_symbolForm`: it is at most the energy of every
+  `A` with `Q_k A = B`, and at least `γ'_0 ⟨∂¹B, ∂¹B⟩` for a real `B`.
 
 ## References
 
@@ -61,6 +64,8 @@ two minimisers differ by a gradient (`Core/BondCurvature.lean`).
 * Core `prop:momentum-space`(i), (iv), `eq:average-symbols`, `eq:minimal-form`,
   `thm:landau-operators`(iv).
 -/
+
+@[expose] public section
 
 open Finset CoreLean.MomentumSymbols
 
@@ -225,6 +230,32 @@ theorem Fq_smul_single_zero (z : ℂ) (c : Fin 4 → ℂ) :
 
 end Fibre
 
+/-! ### The form of the minimal symbol on a torus -/
+
+/-- The Fourier sum for the minimal symbol is upstream's right side of
+Core `eq:minimal-form`, with zero momentum omitted on both sides. -/
+theorem re_symbolForm_minimalSymbol_eq_rhs {K : ℕ} [NeZero K] (r : ℕ)
+    (B : Fin 4 × Site K → ℂ) :
+    (symbolForm (fun q ↦ minimalSymbol r (momentum q)) (bondTransform B)).re =
+      MomentumTorus.rhs r K (fun μ y ↦ B (μ, y)) := by
+  rw [MomentumTorus.rhs_spec, symbolForm, ← Complex.ofReal_natCast,
+    ← Complex.ofReal_pow, ← Complex.ofReal_inv, Complex.re_ofReal_mul, Complex.re_sum]
+  simp only [re_minimalSymbol_form]
+  rfl
+
+/-- **The lower bound of `S-eq:coarse-action-bounds`** for a real field on the torus:
+`γ'_0 ⟨∂¹B, ∂¹B⟩ ≤ ⟨B, Δ_k B⟩`, the sum of `minimalFormLowerConst_mul_curvatureNormSq_le` over the
+momenta (upstream's `MomentumTorus.minimal_comparison`). -/
+theorem minimalFormLowerConst_mul_curvatureEnergy_le_re_symbolForm
+    {K : ℕ} [NeZero K] (r : ℕ) (B : Fin 4 × Site K → ℝ) :
+    minimalFormLowerConst * curvatureEnergy B ≤
+      (symbolForm (fun q ↦ minimalSymbol r (momentum q))
+        (bondTransform (fun b ↦ (B b : ℂ)))).re := by
+  rw [re_symbolForm_minimalSymbol_eq_rhs]
+  have h := (MomentumTorus.minimal_comparison r K (fun μ y ↦ (B (μ, y) : ℂ))).1
+  simpa only [MomentumTorus.energy1, MomentumTorus.d1, ← Complex.ofReal_sub,
+    Complex.norm_real, curvatureEnergy, bondCurvature_apply, minimalFormLowerConst] using h
+
 namespace Scales
 
 variable (S : Scales) {i k : ℕ}
@@ -242,15 +273,30 @@ theorem sum_levelAverage_complex (hi : i ≤ S.mT + S.k) (A : Fin 4 × Site S.si
     Blocks.two_half_add_one S.odd_L, ← bondTransform_zero]
   rfl
 
-/-- `Q_i A = 0` makes the sums of `A` vanish (`sum_levelAverage_complex`): the solutions of
-`Q_i A = B` differ by fields without zero mode. -/
-theorem sum_eq_zero_of_levelAverage_eq_zero (hi : i ≤ S.mT + S.k) {A : Fin 4 × Site S.size → ℂ}
-    (hA : S.levelAverage ℂ i hi A = 0) (μ : Fin 4) : ∑ x, A (μ, x) = 0 := by
-  have h := S.sum_levelAverage_complex hi A μ
+/-- **The average preserves the sums of the fields**, for the fields with values in a
+finite-dimensional real vector space `E`: `Σ_y (Q_i A)(μ, y) = L^{-4i} Σ_x A(μ, x)`.  In the
+coordinates of a basis of `E` this is `sum_levelAverage_complex`, `Q_i` acting on the components
+alike (`comp_levelAverage`). -/
+theorem sum_levelAverage (hi : i ≤ S.mT + S.k) {E : Type*} [AddCommGroup E] [Module ℝ E]
+    [FiniteDimensional ℝ E] (A : Fin 4 × Site S.size → E) (μ : Fin 4) :
+    ∑ y, S.levelAverage E i hi A (μ, y) = (((S.L ^ i : ℕ) : ℝ) ^ 4)⁻¹ • ∑ x, A (μ, x) := by
+  let b := Module.finBasis ℝ E
+  refine b.ext_elem fun j ↦ Complex.ofReal_injective ?_
+  let f : E →ₗ[ℝ] ℂ := Complex.ofRealCLM.toLinearMap ∘ₗ b.coord j
+  have h := S.sum_levelAverage_complex hi (f ∘ A) μ
+  rw [← Scales.comp_levelAverage] at h
+  simpa [f, map_sum] using h
+
+/-- **`Q_i A = 0` makes the sums of the fields vanish** (`sum_levelAverage`), for the fields with
+values in a finite-dimensional real vector space: the solutions of `Q_i A = B` differ by fields
+without zero mode. -/
+theorem sum_eq_zero_of_levelAverage_eq_zero (hi : i ≤ S.mT + S.k) {E : Type*} [AddCommGroup E]
+    [Module ℝ E] [FiniteDimensional ℝ E] {A : Fin 4 × Site S.size → E}
+    (hA : S.levelAverage E i hi A = 0) (μ : Fin 4) : ∑ x, A (μ, x) = 0 := by
+  have h := S.sum_levelAverage hi A μ
   simp only [hA, Pi.zero_apply, sum_const_zero] at h
-  have hL : (((S.L ^ i : ℕ) : ℂ) ^ 4)⁻¹ ≠ 0 :=
-    inv_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.2 (pow_pos S.L_pos _).ne'))
-  exact ((mul_eq_zero.1 h.symm).resolve_left hL)
+  exact (smul_eq_zero.1 h.symm).resolve_left
+    (inv_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.2 (pow_pos S.L_pos _).ne')))
 
 /-- **The families of amplitudes of a field of the fine lattice are its transforms at the labels
 of the aliases**: read on upstream's fine lattice, the family of the fibre of `q`
@@ -457,6 +503,20 @@ theorem exists_eq_add_bondGradient_of_isMinOn (hk : k ≤ S.mT + S.k)
   have := S.sum_eq_zero_of_levelAverage_eq_zero hk (A := A₂ - A₁)
     (by rw [map_sub, h₁, h₂, sub_self]) μ
   simpa only [Pi.sub_apply, sum_sub_distrib, sub_eq_zero] using this
+
+/-- Core `eq:minimal-form` as a bound on an arbitrary lift. The alias minimiser
+of `isMinOn_curvatureEnergy_aliasMinimiserField` is one possible lift of a wave. -/
+theorem re_symbolForm_minimalSymbol_levelAverage_le (hk : k ≤ S.mT + S.k)
+    (A : Fin 4 × Site S.size → ℂ) :
+    (symbolForm (fun q ↦ minimalSymbol (Blocks.half S.L k) (momentum q))
+      (bondTransform (S.levelAverage ℂ k hk A))).re ≤
+        (((S.L : ℝ) ^ k) ^ 2)⁻¹ * curvatureEnergy A := by
+  rw [re_symbolForm_minimalSymbol_eq_rhs]
+  have h := MomentumTorus.minimal_lower (Blocks.half S.L k) (S.cellNum k)
+    (fun μ y ↦ S.levelAverage ℂ k hk A (μ, y))
+    (fun μ z ↦ A (μ, Site.cast (S.nn_half_cellNum hk) z))
+    (fun μ ↦ funext fun y ↦ (S.levelAverage_complex_apply hk A (μ, y)).symm)
+  rwa [MomentumTorus.energy0_cast, Blocks.two_half_add_one S.odd_L, Nat.cast_pow] at h
 
 end Scales
 

@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CascadePieces
 public import CoreLean.WilsonLoop.Core.RegionsOfCubes
+public import CoreLean.WilsonLoop.Core.SmallFieldRegionComponents
 public import CoreLean.WilsonLoop.Core.SmallOldComponents
 public import CoreLean.WilsonLoop.Core.StepInnerOuter
 
@@ -41,7 +41,7 @@ component `X` contains "the indicator `𝟏_{Λ_{j+1}}`" on the bonds of the out
 
 * **The condition on the label stays a factor.**  The factor of a part reads the data near it only
   if `Z^{(0)} ⊆ 𝕋 \ Λ`; without this the last clause of `lem:region-components` is false (see
-  `Core/CascadePieces.lean`).  In the product the condition is a factor, so that the locality of
+  `Core/CascadeComponents.lean`).  In the product the condition is a factor, so that the locality of
   the factors may be used where it holds.
 * **A family of parts** is indexed, `𝒳 : ι → Finset _`, so that the treated components of a label,
   which are unions of cubes of `π_n`, index the parts.  The parts need not be distinct.

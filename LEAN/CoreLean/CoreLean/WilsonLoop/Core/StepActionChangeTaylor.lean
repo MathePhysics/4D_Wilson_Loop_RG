@@ -318,8 +318,9 @@ theorem exists_fderiv_fderiv_stepActionChange_one_zero [ConnectedSpace G.carrier
           (unitC2Bilin d.r S.L d.config x x))) + unitGaugeForm S.L d.config d.gaugeSites x x := by
     rw [UnitFormData.unitForm_self_eq_currentPairing, map_neg, map_smul, unitC2Bilin_self,
       smul_eq_mul, sub_eq_add_neg]
-  rw [stepGaussForm, unitRealForm_apply, key, Complex.add_re, Complex.add_re,
-    UnitFormData.proj_apply, hconf]
+  rw [stepGaussForm, unitRealForm, lieQuadForm_apply]
+  rw [UnitFormData.forms_form, UnitFormData.forms_proj, key, Complex.add_re, Complex.add_re,
+      UnitFormData.proj_apply, hconf]
   rfl
 
 /-- **The Taylor polynomial of degree two of `E(1; ·)` at `0` is `½ ⟨A, C^*Δ^{(n)}C A⟩`** (Core, the

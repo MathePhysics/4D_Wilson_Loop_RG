@@ -1,7 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.OldTests
-public import CoreLean.WilsonLoop.Core.MinimiserTests
 public import CoreLean.WilsonLoop.Core.MinimiserCollar
 public import CoreLean.WilsonLoop.Core.NewDataConstant
 
@@ -202,10 +200,10 @@ include hS
 
 /-- **`lem:old-tests` in the setting**: numbers of the lemma for `K` and `M_c`
 (`MinimiserConstants.IsOldTestsConstants`) give its conclusion for the tests, with the numbers
-`M₁`, `R₂`, `B₃` of `K`. -/
-theorem holds {O : OldTestsConstants} (hO : K.IsOldTestsConstants hr hG eMc O) :
-    O.Holds H K.eM₁ K.R₂ K.B₃ :=
-  hO C H hS.L_eq hS.eMc_le_mT hS.cubeTest_eq
+`M₁`, `R₂`, `B₃` of `K`, if their transport rule is one of the Core's, `ax` or `m`. -/
+theorem holds {O : OldTestsConstants} (hO : K.IsOldTestsConstants hr hG eMc O)
+    (h𝔱 : H.UsesAxialOrMeanTransports) : O.Holds H K.eM₁ K.R₂ K.B₃ :=
+  hO.holds C H hS.toUsesMinimiserConstants h𝔱
 
 /-- `M₁ ≤ L^{m_𝕋 + k}`: by `R₂ M₁ ≤ M_c ≤ L^{m_𝕋}`. -/
 theorem eM₁_le : K.eM₁ ≤ C.mT + C.k :=
@@ -337,6 +335,40 @@ variable {e : ℕ} {he : e ≤ C.mT} {R : ℕ} {D : DomainSeq C.toScales e he R}
   {heMc' : eMc' ≤ C.mT} {heMc'_le : eMc' ≤ e} {hR : 27 ≤ R} {p : ℕ} {hp : p ≤ C.k}
   {X : Finset (Site C.size)}
 
+/-- **A union `X` of cubes of the side `L M_c'`, `M_c' ≥ M_c`, is a support of the sequences
+localised to it with the block size `M_c'`** (Core, the remark after `def:minimal-sequence` and
+`def:localised-sequence`; `DomainSeq.localisedSeqSupport`), for the numbers `M₁`, `R₂` of `K`; the
+distance `M₁ > 0` of the localised sequence is arbitrary.  Cases are the support `𝖸` of a boundary
+field (`MinimiserSetting.boundarySupport`) and a component as a support of the localised sequences
+of its stages (`MinimiserSetting.stageSupport`). -/
+def localisedSupport (hle : eMc ≤ eMc') (hM₁ : 0 < M₁) {hg : eMc' + 1 ≤ C.mT + C.k}
+    (hX : (C.grid (eMc' + 1) hg).IsUnion X) :
+    (D.localisedSeq eMc' M₁ X heMc' heMc'_le hR p hp).Support K.eM₁ hS.eM₁_le K.R₂ :=
+  DomainSeq.localisedSeqSupport
+    (hX.of_dvd (Scales.grid_side_dvd _ _
+      (((K.eM₁_le_of_mul_le (hS.L_eq ▸ hS.R₂_mul_M₁_le)).trans hle).trans (Nat.le_succ _))))
+    (fun _ ↦ hX) hM₁
+    (le_trans (by rw [hS.L_eq]; exact hS.L_eq ▸ hS.R₂_mul_M₁_le)
+      (Nat.pow_le_pow_right C.L_pos hle))
+
+/-- The sites of the support `localisedSupport` are `X`. -/
+@[simp]
+theorem localisedSupport_sites (hle : eMc ≤ eMc') (hM₁ : 0 < M₁) {hg : eMc' + 1 ≤ C.mT + C.k}
+    (hX : (C.grid (eMc' + 1) hg).IsUnion X) :
+    (hS.localisedSupport (D := D) (heMc' := heMc') (heMc'_le := heMc'_le) (hR := hR) (hp := hp)
+      hle hM₁ hX).sites = X :=
+  rfl
+
+/-- **The hypotheses of `thm:minimiser` hold for the localised sequences on their supports** (Core,
+`def:localised-sequence`, `thm:support`), at the numbers of the tests: for a union `X` of cubes of
+the side `L M_c'`, `M_c' ≥ M_c`, and the sequences localised to it with the block size `M_c'`
+(`localisedSupport`). -/
+theorem minimiserHyp_localisedSeq (hle : eMc ≤ eMc') (hM₁ : 0 < M₁) {hg : eMc' + 1 ≤ C.mT + C.k}
+    (hX : (C.grid (eMc' + 1) hg).IsUnion X) :
+    (D.localisedSeq eMc' M₁ X heMc' heMc'_le hR p hp).MinimiserHyp H.cubeTest.hr X H.cubeTest.hG
+      H.cubeTest.a₀v H.cubeTest.a₁v K.B₃ :=
+  hS.minimiserHyp hle _ (hS.localisedSupport hle hM₁ hX)
+
 end Localised
 
 /-- **The minimiser on a support of a sequence of a label is a Borel function of the data**, at
@@ -411,6 +443,20 @@ theorem axialMinimiser_eq {R : ℕ} (D : DomainSeq C.toScales C.eM C.eM_le_mT R)
     axialMinimiser H.cubeTest.hr D W H.cubeTest.hG 𝔱 H.cubeTest.a₀v H.cubeTest.a₁v =
       axialMinimiser hr D W hG 𝔱 K.a₀v K.a₁v := by
   rw [hS.cubeTest_eq]; rfl
+
+/-- **`ε' ≤ a^v_1` in the setting** (`MinimiserConstants.IsC₈Choice.newDataConstant_le_a₁v`): for
+numbers `O` of `lem:old-tests`, under the hypotheses `LocalisedBackgroundHyp` of a step, the
+constant `ε' = 2 L² (1 + κ_s) ε̂` of the regularity of the new data is at most the number `a^v_1`
+of the tests. -/
+theorem newDataConstant_le_a₁v {O : OldTestsConstants} (hO : K.IsOldTestsConstants hr hG eMc O)
+    {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
+    {hLR : 27 < 8 * C.L * C.R (n + 1)} {Vn : GField G (C.cellNum n)} {V : Data G C.toScales}
+    {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
+    {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ}
+    (hB : H.LocalisedBackgroundHyp O ℓ σ hLR Vn V W ε) :
+    H.newDataConstant ε ≤ H.cubeTest.a₁v :=
+  (hO.isC₈Choice.newDataConstant_le_a₁v hS.L_eq hB.numbers hB.toOldTestsParams).trans_eq
+    hS.a₁v_eq.symm
 
 end MinimiserSetting
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.CubeGridTorus
 public import CoreLean.WilsonLoop.Core.SeqDomBridge
 
-@[expose] public section
-
 /-!
 # The centres of the cubes of a grid on the torus
 
@@ -27,6 +25,8 @@ are the two cases used.
 
 * Core, `def:lattices`, `def:grids`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

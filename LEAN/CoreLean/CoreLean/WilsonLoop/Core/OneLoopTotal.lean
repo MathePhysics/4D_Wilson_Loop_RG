@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.GaussianTotal
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.DotProduct
 public import CoreLean.GridU17
 public import CoreLean.WilsonLoop.Core.FibreMinimiser
 public import CoreLean.WilsonLoop.Core.LevelSums
@@ -19,8 +21,6 @@ public import Mathlib.RepresentationTheory.Submodule
 public import Mathlib.RingTheory.Complex
 public import Mathlib.RingTheory.TensorProduct.IsBaseChangeHom
 public import Mathlib.Topology.LocallyConstant.Algebra
-
-@[expose] public section
 
 /-!
 # The one-loop total: the forms of the window and their estimates
@@ -92,6 +92,8 @@ the one-loop total (`exists_gaussianTotal_symbol_sub_oneLoop_le`).
   `S-lem:alias-summability`, `S-lem:infinite-volume`.
 -/
 
+@[expose] public section
+
 open Filter Matrix CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 open scoped Topology Matrix.Norms.L2Operator
 
@@ -119,21 +121,6 @@ def IsBarePolarisationSymbol (c : ℝ)
     (Ψ : (Fin 4 → ℝ) → Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ) : Prop :=
   ∃ C : ℝ, ∀ ξ : Fin 4 → ℝ, ξ ≠ 0 → (∀ μ, |ξ μ| ≤ Real.pi) →
     ‖Ψ ξ - ((c * Real.log (1 / ∑ μ, ξ μ ^ 2) : ℝ) : ℂ) • 1‖ ≤ C
-
-/-- `|x^* A x| ≤ ‖A‖ |x|²` for a square matrix `A` over any finite index type, with the operator
-norm of `ℓ²`. -/
-theorem norm_star_dotProduct_mulVec_le_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A : Matrix ι ι ℂ) (x : ι → ℂ) :
-    ‖star x ⬝ᵥ (A *ᵥ x)‖ ≤ ‖A‖ * ∑ i, ‖x i‖ ^ 2 := by
-  set e := (EuclideanSpace.equiv ι ℂ).symm
-  have hx : ∑ i, ‖x i‖ ^ 2 = ‖e x‖ ^ 2 := by rw [EuclideanSpace.norm_sq_eq]; rfl
-  have hip : star x ⬝ᵥ (A *ᵥ x) = inner ℂ (e x) (e (A *ᵥ x)) := by
-    rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
-    rfl
-  rw [hip, hx, sq, ← mul_assoc]
-  refine (norm_inner_le_norm _ _).trans ?_
-  rw [mul_comm ‖e x‖]
-  exact mul_le_mul_of_nonneg_right (l2_opNorm_mulVec A (e x)) (norm_nonneg _)
 
 /-- `|ln x| ≤ 8 x^{1/8} + ln C` for `x > 0` with `x⁻¹ ≤ C`, `C ≥ 1`: the logarithm grows more
 slowly than any power at infinity, and is bounded below by `-ln C`. -/
@@ -327,7 +314,8 @@ theorem exists_norm_bareFromTopForm_sub_le {c₀ : ℝ}
     rw [hsplit]
     have hNm : 0 ≤ N m := sq_nonneg _
     have hEa : ‖star (a m) ⬝ᵥ (E *ᵥ a m)‖ ≤ C' * (2 * N m) := by
-      refine (norm_star_dotProduct_mulVec_le_sum E (a m)).trans ?_
+      refine (Matrix.norm_star_dotProduct_mulVec_le E (a m) (a m)).trans ?_
+      rw [mul_assoc, ← sq, EuclideanSpace.norm_sq_eq]
       rw [show ∑ y, ‖a m y‖ ^ 2 = 2 * N m from sum_norm_sq_aliasCurvature c m]
       exact mul_le_mul_of_nonneg_right hE (by positivity)
     have hl := abs_log_le_rpow_add_log hxm hD' hxD

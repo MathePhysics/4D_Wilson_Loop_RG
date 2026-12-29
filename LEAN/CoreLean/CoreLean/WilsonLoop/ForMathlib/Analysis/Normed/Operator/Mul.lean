@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.Normed.Operator.Mul
 
-@[expose] public section
-
 /-!
 # The norm of right multiplication
 
@@ -16,6 +14,8 @@ operator norm at most `‖a‖`: the right-hand companion of Mathlib's
 
 * `ContinuousLinearMap.opNorm_mul_flip_apply_le`: `‖x ↦ x * a‖ ≤ ‖a‖`.
 -/
+
+@[expose] public section
 
 namespace ContinuousLinearMap
 

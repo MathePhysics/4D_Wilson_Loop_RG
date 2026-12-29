@@ -4,8 +4,6 @@ public import CoreLean.MultiscaleAverages
 public import CoreLean.WilsonLoop.Core.AverageCovariance
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
 
-@[expose] public section
-
 /-!
 # The block averages and upstream's multiscale averages — `M = Mcfg`, `M^j = Mpow`, `𝒪`
 
@@ -97,6 +95,8 @@ This file proves that they are the same map.
 * Core, `def:average`, `eq:average-exponent`, `eq:average`, `def:block-paths`,
   `def:lattices`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

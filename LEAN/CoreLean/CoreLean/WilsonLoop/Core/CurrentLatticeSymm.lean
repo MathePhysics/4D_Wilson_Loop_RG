@@ -4,8 +4,6 @@ public import CoreLean.Hessian
 public import CoreLean.WilsonLoop.Core.LatticeTransport
 public import CoreLean.WilsonLoop.Proof.LatticeInvariance
 
-@[expose] public section
-
 /-!
 # The current and the plaquettes under the symmetries of the lattice
 
@@ -44,6 +42,8 @@ covariance, together with that of the plaquettes, for the invariance of the regu
 * Core `def:current`, `eq:current`, `eq:backward-difference`, `lem:current-plaquettes`,
   `def:grid-maps`(iii), the proof of `prop:polarisation`(ii); [WL] `lem:lattice-invariance`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

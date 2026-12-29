@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.LocalAverages
 
-@[expose] public section
-
 /-!
 # The locality of the iterated average — `M^i(U)(c)` reads `U` on the cone of `c` only
 
@@ -44,6 +42,8 @@ every union of backward cones (`CoreLean.MultiscaleAverages.Mpow_apply_congr_of_
 
 * Core, `def:average`, `eq:average`, `def:block-paths`, `lem:average`(ii), `def:regular-fields`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

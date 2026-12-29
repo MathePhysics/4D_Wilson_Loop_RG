@@ -4,8 +4,6 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import CoreLean.Algebra
 public import CoreLean.Norms
 
-@[expose] public section
-
 /-!
 # The normalised trace of a unitary matrix
 
@@ -20,6 +18,8 @@ gauge group, so that the terms `1 - re tr v` of the Wilson action and of the gau
 * `CoreLean.norm_ntr_le_one`: `|tr U| ≤ 1` for a unitary matrix `U`.
 * `CoreLean.GaugeGroup.re_ntr_le_one`: `re tr v ≤ 1` for `v ∈ G`.
 -/
+
+@[expose] public section
 
 open Matrix
 

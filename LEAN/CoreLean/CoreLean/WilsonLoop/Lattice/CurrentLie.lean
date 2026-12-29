@@ -3,8 +3,6 @@ module
 public import CoreLean.Hessian
 public import CoreLean.LatticeKappa
 
-@[expose] public section
-
 /-!
 # The curvature and the current of a gauge field lie in `𝔤`
 
@@ -22,6 +20,8 @@ The file imports upstream's library only.
 
 * Core, `def:current` and the remark after it, `lem:norms`(iv).
 -/
+
+@[expose] public section
 
 noncomputable section
 

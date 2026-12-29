@@ -7,8 +7,6 @@ public import Mathlib.Analysis.Complex.Schwarz
 public import Mathlib.Analysis.Complex.TaylorSeries
 public import Mathlib.Analysis.Convex.Continuous
 
-@[expose] public section
-
 /-!
 # The second order at the trivial pair
 
@@ -21,6 +19,8 @@ transformations at the functions with values in `𝔤`, has no first order at `0
 * `fderiv_eq_zero_of_adInvariant`: the first derivative at zero.
 * `norm_add_sub_le_of_adInvariant` (`eq:second-order`), `norm_sub_zero_le_of_adInvariant`.
 -/
+
+@[expose] public section
 
 open Set Metric Filter
 open scoped Topology Matrix.Norms.L2Operator Nat

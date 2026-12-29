@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.DataBonds
 public import CoreLean.WilsonLoop.Core.MinimiserLocality
 
-@[expose] public section
-
 /-!
 # The minimiser and the regularity on a union of cells read the bonds in it only
 
@@ -27,6 +25,8 @@ do its measurable form and the regularity of the data on `W` (`def:regular-data`
 
 * Core, `thm:minimiser`, `lem:average`(ii), `def:support`, `def:regular-data`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

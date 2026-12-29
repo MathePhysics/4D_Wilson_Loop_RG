@@ -47,6 +47,8 @@ least `L⁴ M⁴` times it).
 
 * `Label.one_le_attachedWeight`, `Label.attachedWeight_le_exp_mul_historyVolume`: `1 ≤ ω_A(X)`,
   and `ω_A(X) ≤ e^{C_w P(X)}` if `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` (the proof of [WL] `lem:term-bound`).
+* `Scales.pointCount_biUnion`, `Label.historyVolume_biUnion`: `|Y|_n` and the history volume are
+  additive over disjoint sets.
 * `Label.nonempty_inter_Z_iff`: a nonempty set meets the region of large fields exactly at the
   scales from its birth scale on, since the regions grow.
 * `Label.mul_le_historyVolume`, `Label.sub_birthScale_le_historyVolume`: **the count of [WL]
@@ -90,6 +92,13 @@ namespace WilsonLoop
 
 /-! ### The counts `|Y|_n` and `#_n(Y)` -/
 
+/-- The points of a lattice in a union of sets are those in one of them. -/
+theorem CubeGrid.pointsIn_biUnion {n : ℕ} [NeZero n] {ι : Type*} (c : CubeGrid n) (s : Finset ι)
+    (f : ι → Finset (Site n)) :
+    c.pointsIn (s.biUnion f) = s.biUnion fun i ↦ c.pointsIn (f i) := by
+  ext z
+  simp
+
 namespace Scales
 
 variable (S : Scales)
@@ -116,6 +125,17 @@ theorem pointCount_mono {n : ℕ} {Y Y' : Finset (Site S.size)} (h : Y ⊆ Y') :
 @[simp]
 theorem pointCount_empty (n : ℕ) : S.pointCount n ∅ = 0 := by
   simp [pointCount, CubeGrid.pointsIn]
+
+/-- **`|Y|_n` is additive over disjoint sets.** -/
+theorem pointCount_biUnion {ι : Type*} (n : ℕ) {s : Finset ι} {f : ι → Finset (Site S.size)}
+    (hf : (s : Set ι).PairwiseDisjoint f) :
+    S.pointCount n (s.biUnion f) = ∑ i ∈ s, S.pointCount n (f i) := by
+  unfold pointCount
+  split_ifs with hn
+  · rw [CubeGrid.pointsIn_biUnion, card_biUnion]
+    exact fun i hi j hj hij ↦ disjoint_left.2 fun z hz hz' ↦
+      disjoint_left.1 (hf hi hj hij) (CubeGrid.mem_pointsIn.1 hz) (CubeGrid.mem_pointsIn.1 hz')
+  · simp
 
 end Scales
 
@@ -188,10 +208,10 @@ def historyVolume (X : Finset (Site C.size)) : ℕ :=
 def attachedExponent (c : ℕ → ℝ) (X : Finset (Site C.size)) : ℝ :=
   ∑ n ∈ range (ord + 1), c n * C.rCubeCount n (ℓ.Z n ∩ X)
 
-/-- **The attached weight** `ω_A(X) = exp(∑_{n ≤ ord} C_{A,n} #_n(Z_n ∩ X))` of a set `X` of fine
-sites, for given constants `C_{A,n} = c n`: the costs of the history of a component, collected per
-cube of side `M R_n` of its regions of large fields.  [WL] `eq:attached-weight` bounds these costs
-by `e^{C_w P(X)}` (`attachedWeight_le_exp_mul_historyVolume`). -/
+/-- **The costs per cube in the proof of [WL] `eq:term-bound` for `ℓ ≠ ℓ₀`.**  For a set `X` of fine
+sites, collect the costs `C_{A,n} = c n` per cube of side `M R_n` in the large-field regions as
+`exp(∑_{n ≤ ord} C_{A,n} #_n(Z_n ∩ X))`.  The bound by `ω_A(X) = e^{C_w P(X)}` of
+`eq:attached-weight` is `attachedWeight_le_exp_mul_historyVolume`. -/
 noncomputable def attachedWeight (c : ℕ → ℝ) (X : Finset (Site C.size)) : ℝ :=
   Real.exp (ℓ.attachedExponent c X)
 
@@ -202,6 +222,17 @@ theorem historyVolume_mono {X Y : Finset (Site C.size)} (h : X ⊆ Y) :
     ℓ.historyVolume X ≤ ℓ.historyVolume Y :=
   sum_le_sum fun _ _ ↦ Nat.mul_le_mul_left _ (Scales.pointCount_mono (inter_subset_inter_left h))
 
+variable (ℓ) in
+/-- **The history volume is additive over disjoint sets.** -/
+theorem historyVolume_biUnion {ι : Type*} {s : Finset ι} {f : ι → Finset (Site C.size)}
+    (hf : (s : Set ι).PairwiseDisjoint f) :
+    ℓ.historyVolume (s.biUnion f) = ∑ i ∈ s, ℓ.historyVolume (f i) := by
+  unfold historyVolume
+  rw [sum_comm]
+  refine sum_congr rfl fun n _ ↦ ?_
+  rw [← mul_sum, inter_biUnion, Scales.pointCount_biUnion]
+  exact hf.mono_on fun i _ ↦ inter_subset_right
+
 @[simp]
 theorem historyVolume_empty : ℓ.historyVolume ∅ = 0 := by
   simp [historyVolume]
@@ -209,8 +240,8 @@ theorem historyVolume_empty : ℓ.historyVolume ∅ = 0 := by
 theorem attachedWeight_pos (c : ℕ → ℝ) (X : Finset (Site C.size)) : 0 < ℓ.attachedWeight c X :=
   Real.exp_pos _
 
-/-- `ω_A(X) ≥ 1` for nonnegative constants `C_{A,n}` ([WL], the end of the proof of
-`lem:term-bound`). -/
+/-- Nonnegative costs `C_{A,n}` give a product at least one in the proof of [WL] `eq:term-bound`
+for `ℓ ≠ ℓ₀` (`lem:term-bound`, “The other terms”). -/
 theorem one_le_attachedWeight {c : ℕ → ℝ} (hc : ∀ n, 0 ≤ c n) (X : Finset (Site C.size)) :
     1 ≤ ℓ.attachedWeight c X :=
   Real.one_le_exp (sum_nonneg fun n _ ↦ mul_nonneg (hc n) (Nat.cast_nonneg _))

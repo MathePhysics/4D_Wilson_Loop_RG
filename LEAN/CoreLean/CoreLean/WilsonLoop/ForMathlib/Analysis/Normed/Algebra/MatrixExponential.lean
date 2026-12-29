@@ -12,8 +12,6 @@ public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 
-@[expose] public section
-
 /-!
 # The matrix exponential: `det (exp A) = exp (Tr A)`, and `exp` of a skew-Hermitian matrix
 
@@ -38,6 +36,8 @@ norm is a local instance only in a section of private lemmas behind
 `Matrix.hasDerivAt_det_exp_smul`.  Jacobi's formula `Matrix.hasDerivAt_det_one_add_smul` holds
 over any nontrivially normed field.
 -/
+
+@[expose] public section
 
 open NormedSpace Polynomial
 

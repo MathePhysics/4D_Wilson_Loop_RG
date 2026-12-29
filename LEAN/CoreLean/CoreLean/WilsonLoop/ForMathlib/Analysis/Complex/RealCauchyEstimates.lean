@@ -2,12 +2,11 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Star
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NormingFamily
-
-@[expose] public section
 
 /-!
 # Cauchy estimates at a real point, from holomorphic extensions of the tests
@@ -30,6 +29,9 @@ norm, on the discs `τ ↦ τ B`.
 
 * `HasBoundedHolomorphicExtension f x ρ M`: `f : ℝ → F` agrees near `x` with the restriction to
   `ℝ` of a map complex differentiable on the disc `ball (x : ℂ) ρ`, of norm at most `M` there.
+* `HasBoundedHolomorphicMatrixElements f x ρ M`: the matrix elements
+  `t ↦ ⟪u, f (x + t • v) w⟫`, `‖v‖, ‖u‖, ‖w‖ ≤ 1`, of a family of operators between real inner
+  product spaces have bounded holomorphic extensions to the disc of radius `ρ`, with the bound `M`.
 
 ## Main statements
 
@@ -42,9 +44,14 @@ norm, on the discs `τ ↦ τ B`.
 * `norm_fderiv_fderiv_le_of_hasBoundedHolomorphicExtension`: `‖D²f(x)‖ ≤ 4 M / ρ²` for `f` of
   class `C²` at `x`: the diagonal estimate and the polarisation bound
   (`ContinuousLinearMap.opNorm_le_two_mul_of_isSymm`).
-* `norm_fderiv_le_of_inner_hasBoundedHolomorphicExtension` and
-  `norm_fderiv_fderiv_le_of_inner_hasBoundedHolomorphicExtension`: the two estimates for a family
-  of operators between real inner product spaces, from the extensions of its matrix elements.
+* `HasBoundedHolomorphicMatrixElements.norm_fderiv_le` and
+  `HasBoundedHolomorphicMatrixElements.norm_fderiv_fderiv_le`: the two estimates for a family of
+  operators between real inner product spaces, from the extensions of its matrix elements.
+* `HasBoundedHolomorphicMatrixElements.of_re`: the matrix elements have extensions if they are,
+  near `x`, the real parts of bounded holomorphic functions on the disc.
+* `HasBoundedHolomorphicMatrixElements.sub_const`,
+  `HasBoundedHolomorphicMatrixElements.comp_contraction`: the matrix elements of a family minus a
+  constant operator, and of a family between two contractions.
 
 ## Implementation notes
 
@@ -61,6 +68,8 @@ norm, on the discs `τ ↦ τ B`.
 * Supplement `S-lem:top-taylor`(i), (ii), proofs: "Cauchy's estimate on the circle
   `|τ| = ρ₀ / ‖b‖` bounds the kernels of their coefficients".
 -/
+
+@[expose] public section
 
 open Metric Filter
 open scoped Topology ComplexConjugate
@@ -215,7 +224,7 @@ section InnerProduct
 
 variable {X E E' : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup E]
   [InnerProductSpace ℝ E] [NormedAddCommGroup E'] [InnerProductSpace ℝ E']
-  {f : X → E →L[ℝ] E'} {x : X} {ρ M : ℝ}
+  {f g : X → E →L[ℝ] E'} {x : X} {ρ ρ' M M' : ℝ}
 
 open scoped InnerProductSpace
 
@@ -227,31 +236,107 @@ private theorem isNormingFamily_matrixElement :
         (ContinuousLinearMap.apply ℝ E' (p.2 : E))) :=
   (isNormingFamily_inner_apply ℝ E E').comp_left _ fun y ↦ by simp
 
-/-- **Cauchy's estimate of order one for a family of operators**: let `f : X → (E →L[ℝ] E')` be a
-family of operators between real inner product spaces.  If every matrix element
-`t ↦ ⟪u, f (x + t • v) w⟫`, `‖v‖, ‖u‖, ‖w‖ ≤ 1`, extends holomorphically to the disc of radius `ρ`
-with the bound `M`, then `‖Df(x)‖ ≤ M / ρ`. -/
-theorem norm_fderiv_le_of_inner_hasBoundedHolomorphicExtension (hρ : 0 < ρ)
-    (hext : ∀ v : X, ‖v‖ ≤ 1 → ∀ u : E', ‖u‖ ≤ 1 → ∀ w : E, ‖w‖ ≤ 1 →
-      HasBoundedHolomorphicExtension (fun t : ℝ ↦ (⟪u, f (x + t • v) w⟫_ℝ : ℂ)) 0 ρ M) :
+/-- **Bounded holomorphic extensions of the matrix elements** of a family of operators
+`f : X → (E →L[ℝ] E')` between real inner product spaces at `x`: along every line
+`t ↦ x + t • v`, `‖v‖ ≤ 1`, every matrix element `t ↦ ⟪u, f (x + t • v) w⟫`, `‖u‖, ‖w‖ ≤ 1`,
+extends holomorphically to the disc of radius `ρ` about `0` with the bound `M`
+(`HasBoundedHolomorphicExtension`).  The radius and the bound do not depend on the line nor on
+the matrix element.  This is the hypothesis of Cauchy's estimates for the family
+(`HasBoundedHolomorphicMatrixElements.norm_fderiv_le`,
+`HasBoundedHolomorphicMatrixElements.norm_fderiv_fderiv_le`). -/
+def HasBoundedHolomorphicMatrixElements (f : X → E →L[ℝ] E') (x : X) (ρ M : ℝ) : Prop :=
+  ∀ v : X, ‖v‖ ≤ 1 → ∀ u : E', ‖u‖ ≤ 1 → ∀ w : E, ‖w‖ ≤ 1 →
+    HasBoundedHolomorphicExtension (fun t : ℝ ↦ (⟪u, f (x + t • v) w⟫_ℝ : ℂ)) 0 ρ M
+
+namespace HasBoundedHolomorphicMatrixElements
+
+/-- The extensions on a smaller disc, with a larger bound. -/
+theorem mono (h : HasBoundedHolomorphicMatrixElements f x ρ M) (hρ : ρ' ≤ ρ) (hM : M ≤ M') :
+    HasBoundedHolomorphicMatrixElements f x ρ' M' :=
+  fun v hv u hu w hw ↦ (h v hv u hu w hw).mono hρ hM
+
+/-- The bound of the extensions on a nonempty disc is nonnegative. -/
+theorem nonneg (h : HasBoundedHolomorphicMatrixElements f x ρ M) (hρ : 0 < ρ) : 0 ≤ M :=
+  (h 0 (by simp) 0 (by simp) 0 (by simp)).nonneg hρ
+
+/-- The extensions of a family which agrees with `f` near `x`. -/
+theorem congr (h : HasBoundedHolomorphicMatrixElements f x ρ M) (hfg : f =ᶠ[𝓝 x] g) :
+    HasBoundedHolomorphicMatrixElements g x ρ M := by
+  refine fun v hv u hu w hw ↦ (h v hv u hu w hw).congr ?_
+  have hl : Tendsto (fun t : ℝ ↦ x + t • v) (𝓝 0) (𝓝 x) :=
+    (Continuous.tendsto' (by fun_prop) 0 x (by simp))
+  filter_upwards [hl.eventually hfg] with t ht
+  rw [ht]
+
+/-- **Matrix elements which are real parts of bounded holomorphic functions**: if along every
+line `t ↦ x + t • v`, `‖v‖ ≤ 1`, there is a function `β z u w`, holomorphic in `z` on the disc of
+radius `ρ` about `0` and of modulus at most `M` there for `‖u‖, ‖w‖ ≤ 1`, whose real part at the
+real points `t` near `0` is the matrix element `⟪u, f (x + t • v) w⟫`, then the matrix elements of
+`f` have bounded holomorphic extensions (`HasBoundedHolomorphicExtension.ofReal_re`).  This is the
+form in which the extensions arise from the kernels of operators of complex fields: the matrix
+elements are the real parts of complex bilinear forms, which need not be real on the real line. -/
+theorem of_re (h : ∀ v : X, ‖v‖ ≤ 1 → ∃ β : ℂ → E' → E → ℂ,
+      (∀ u w, DifferentiableOn ℂ (fun z ↦ β z u w) (ball 0 ρ)) ∧
+      (∀ z ∈ ball (0 : ℂ) ρ, ∀ u : E', ‖u‖ ≤ 1 → ∀ w : E, ‖w‖ ≤ 1 → ‖β z u w‖ ≤ M) ∧
+      ∀ᶠ t : ℝ in 𝓝 0, ∀ u w, (β t u w).re = ⟪u, f (x + t • v) w⟫_ℝ) :
+    HasBoundedHolomorphicMatrixElements f x ρ M := by
+  intro v hv u hu w hw
+  obtain ⟨β, hd, hb, hre⟩ := h v hv
+  have H : HasBoundedHolomorphicExtension (fun t : ℝ ↦ β t u w) 0 ρ M := by
+    refine ⟨fun z ↦ β z u w, ?_, fun z hz ↦ hb z ?_ u hu w hw, EventuallyEq.rfl⟩
+    · simpa using hd u w
+    · simpa using hz
+  refine H.ofReal_re.congr ?_
+  filter_upwards [hre] with t ht
+  rw [ht u w]
+
+/-- **The extensions of a family minus a constant operator**, with the norm of the operator added to
+the bound. -/
+theorem sub_const (h : HasBoundedHolomorphicMatrixElements f x ρ M) {C : E →L[ℝ] E'} {K : ℝ}
+    (hC : ‖C‖ ≤ K) : HasBoundedHolomorphicMatrixElements (fun y ↦ f y - C) x ρ (M + K) := by
+  intro v hv u hu w hw
+  obtain ⟨g, hg, hgM, hfg⟩ := h v hv u hu w hw
+  refine ⟨fun z ↦ g z - (⟪u, C w⟫_ℝ : ℂ), hg.sub_const _, fun z hz ↦
+    (norm_sub_le _ _).trans (add_le_add (hgM z hz) ?_), hfg.mono fun t ht ↦ ?_⟩
+  · rw [Complex.norm_real]
+    refine (norm_inner_le_norm _ _).trans ((mul_le_of_le_one_left (norm_nonneg _) hu).trans ?_)
+    exact ((C.le_opNorm w).trans (mul_le_of_le_one_right (norm_nonneg _) hw)).trans hC
+  · simp only at ht ⊢
+    rw [ht, _root_.sub_apply, inner_sub_right, Complex.ofReal_sub]
+
+/-- **The extensions of a family between contractions**: if `f` has them, so has `R ∘ f ∘ S` for
+operators `R`, `S` of norm at most `1`, with the same radius and bound. -/
+theorem comp_contraction {E₁ E₁' : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℝ E₁]
+    [NormedAddCommGroup E₁'] [InnerProductSpace ℝ E₁'] [CompleteSpace E'] [CompleteSpace E₁']
+    (h : HasBoundedHolomorphicMatrixElements f x ρ M) {R : E' →L[ℝ] E₁'} (hR : ‖R‖ ≤ 1)
+    {S : E₁ →L[ℝ] E} (hS : ‖S‖ ≤ 1) :
+    HasBoundedHolomorphicMatrixElements (fun y ↦ R ∘L f y ∘L S) x ρ M := fun v hv u hu w hw ↦ by
+  simp only [ContinuousLinearMap.comp_apply, ← ContinuousLinearMap.adjoint_inner_left R]
+  exact h v hv _ (((ContinuousLinearMap.adjoint R).le_opNorm u).trans
+    ((mul_le_of_le_one_left (norm_nonneg _) (by rwa [LinearIsometryEquiv.norm_map])).trans hu)) _
+    ((S.le_opNorm w).trans ((mul_le_of_le_one_left (norm_nonneg _) hS).trans hw))
+
+/-- **Cauchy's estimate of order one for a family of operators**: if the matrix elements of
+`f : X → (E →L[ℝ] E')` along the lines through `x` extend holomorphically to the disc of radius
+`ρ` with the bound `M`, then `‖Df(x)‖ ≤ M / ρ`. -/
+theorem norm_fderiv_le (h : HasBoundedHolomorphicMatrixElements f x ρ M) (hρ : 0 < ρ) :
     ‖fderiv ℝ f x‖ ≤ M / ρ :=
   norm_fderiv_le_of_hasBoundedHolomorphicExtension isNormingFamily_matrixElement hρ
     fun v hv p ↦ by
-      simpa using hext v hv p.1 (mem_closedBall_zero_iff.1 p.1.2) p.2
+      simpa using h v hv p.1 (mem_closedBall_zero_iff.1 p.1.2) p.2
         (mem_closedBall_zero_iff.1 p.2.2)
 
-/-- **Cauchy's estimate of order two for a family of operators**: let `f : X → (E →L[ℝ] E')` be a
-family of operators between real inner product spaces, of class `C²` at `x`.  If every matrix
-element `t ↦ ⟪u, f (x + t • v) w⟫`, `‖v‖, ‖u‖, ‖w‖ ≤ 1`, extends holomorphically to the disc of
-radius `ρ` with the bound `M`, then `‖D²f(x)‖ ≤ 4 M / ρ²`. -/
-theorem norm_fderiv_fderiv_le_of_inner_hasBoundedHolomorphicExtension (hf : ContDiffAt ℝ 2 f x)
-    (hρ : 0 < ρ)
-    (hext : ∀ v : X, ‖v‖ ≤ 1 → ∀ u : E', ‖u‖ ≤ 1 → ∀ w : E, ‖w‖ ≤ 1 →
-      HasBoundedHolomorphicExtension (fun t : ℝ ↦ (⟪u, f (x + t • v) w⟫_ℝ : ℂ)) 0 ρ M) :
+/-- **Cauchy's estimate of order two for a family of operators**: if `f : X → (E →L[ℝ] E')` is of
+class `C²` at `x` and its matrix elements along the lines through `x` extend holomorphically to
+the disc of radius `ρ` with the bound `M`, then `‖D²f(x)‖ ≤ 4 M / ρ²`. -/
+theorem norm_fderiv_fderiv_le (h : HasBoundedHolomorphicMatrixElements f x ρ M)
+    (hf : ContDiffAt ℝ 2 f x) (hρ : 0 < ρ) :
     ‖fderiv ℝ (fderiv ℝ f) x‖ ≤ 4 * M / ρ ^ 2 :=
   norm_fderiv_fderiv_le_of_hasBoundedHolomorphicExtension isNormingFamily_matrixElement hf hρ
     fun v hv p ↦ by
-      simpa using hext v hv p.1 (mem_closedBall_zero_iff.1 p.1.2) p.2
+      simpa using h v hv p.1 (mem_closedBall_zero_iff.1 p.1.2) p.2
         (mem_closedBall_zero_iff.1 p.2.2)
+
+end HasBoundedHolomorphicMatrixElements
 
 end InnerProduct

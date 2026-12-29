@@ -3,8 +3,6 @@ module
 public import CoreLean.LAA2StepIII
 public import CoreLean.DPA1
 
-@[expose] public section
-
 /-!
 # The covariant differences of the real part along one path
 
@@ -17,6 +15,8 @@ of the bonds passed, then those of `U` vary along `γ` by at most `10 h (η |γ|
 * `path_cov_sum_moved`: the sum of the transported covariant differences of `𝐔` along a path.
 * `norm_gradU_sub_le_of_moved`: the estimate.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

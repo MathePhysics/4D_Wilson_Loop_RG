@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.ArcIndex
 public import CoreLean.WilsonLoop.Core.PairSpace
 public import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 
-@[expose] public section
-
 /-!
 # Configurations small on a set of the torus, and the gauges of the boxes of the covering space
 
@@ -44,6 +42,8 @@ covering map").
 * Core, `def:walk-cubes`(iv), `eq:cube-setting`, `lem:unit-local-field`, `def:pair-space`(i),
   `lem:space-admissible`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

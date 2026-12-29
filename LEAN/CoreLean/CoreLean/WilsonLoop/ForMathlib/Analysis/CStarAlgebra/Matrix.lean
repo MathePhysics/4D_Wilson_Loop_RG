@@ -4,8 +4,6 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Topology.Algebra.Star.Unitary
 public import Mathlib.Topology.Instances.Matrix
 
-@[expose] public section
-
 /-!
 # The unitary and special unitary groups of matrices are compact
 
@@ -21,6 +19,8 @@ public import Mathlib.Topology.Instances.Matrix
 (`Matrix.entry_norm_bound_of_unitary`), so `U(n)` lies in the compact set of matrices with entries
 in the closed unit ball.  No norm on matrices is chosen.
 -/
+
+@[expose] public section
 
 namespace Matrix
 

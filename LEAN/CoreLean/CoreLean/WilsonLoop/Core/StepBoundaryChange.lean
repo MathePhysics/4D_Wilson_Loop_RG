@@ -4,8 +4,7 @@ public import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 public import CoreLean.WilsonLoop.Core.BoundaryChangeRegion
 public import CoreLean.WilsonLoop.Core.StepCoordinatePointDefs
 public import CoreLean.WilsonLoop.Core.StepIdentity
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.StepSeqLayers
 
 /-!
 # The step identity and the change of variables at the boundary
@@ -34,6 +33,8 @@ variables `Ψ_{n+1}`.  This file makes that composition.
 * `HistoryTests.StepIdentitySetting.fibreStep`: the step of `prop:boundary-change` at a choice and
   the reference field of the fibre of `(W, V^{out}_n)`, the step at which the terms of a region are
   formed (`StepIdentitySetting.regionChangeTerm`).
+* `HistoryTests.StepIdentitySetting.ContainsBoundaryHull`: the clause `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` on
+  the support of a region, for `n ≥ 1` the Core's `Λ_n ⊆ W`.
 * `HistoryTests.StepIdentitySetting.fluctFactor`: the factor `stepFluctFactor` (`StepIdentity.lean`)
   in the setting: the function `F` of `eq:boundary-change-identity`.
 
@@ -97,6 +98,8 @@ variables `Ψ_{n+1}`.  This file makes that composition.
   `thm:fluctuation-coordinates`(i), `def:step-operation`.
 -/
 
+@[expose] public section
+
 open Finset MeasureTheory
 
 open scoped ENNReal Matrix.Norms.L2Operator
@@ -130,7 +133,7 @@ def boundaryParams (hS : H.MinimiserSetting K hr hG eMc) : BoundaryParams C G wh
   toCubeTestParams := H.cubeTest
   𝔱 := H.𝔱
   eMc_add_two_le := hS.cubeTest_eq ▸ hS.eMc_add_two_le
-  M₁_le := hS.cubeTest_eq ▸ (Nat.le_mul_of_pos_left _ K.R₂_pos).trans hS.R₂_mul_M₁_le
+  M₁_le := hS.M₁_le
 
 end MinimiserSetting
 
@@ -153,7 +156,7 @@ theorem stepAverage_apply_congr_of_notMem_coarse {Vo' : GField G (C.cellNum n)}
       stepAverage C.toScales H.cubeTest.hr n hk Vo μ y := by
   have hU := (ℓ.stepSeq hLR Ω).isUnion_cells (j := n + 1) hk
   rw [Label.stepSeq_Ω_succ] at hU
-  rw [Label.stepCoordinateSets, DomainSeq.coarse_stepCoordinateSets, Label.stepSeq_Ω_succ] at hy
+  rw [Label.coarse_stepCoordinateSets] at hy
   exact stepAverage_apply_congr_of_notMem_bondsMeeting H.cubeTest.hr hk hU h hy
 
 /-- **`thm:fluctuation-coordinates`(i) on the torus** (Core, `thm:step-identity`): the average
@@ -201,7 +204,7 @@ theorem dataPlaqField_stepNewData_succ :
   have hc : (μ, y) ∈ (ℓ.stepCoordinateSets hLR Ω).coarse ↔
       (C.cells (n + 1) hk).centre y ∈ (ℓ.stepSeq hLR Ω).Ω (n + 1) ∨
         (C.cells (n + 1) hk).centre (y + unit _ μ) ∈ (ℓ.stepSeq hLR Ω).Ω (n + 1) := by
-    rw [Label.stepCoordinateSets, DomainSeq.coarse_stepCoordinateSets, Scales.mem_bondsMeeting]
+    rw [Label.coarse_stepCoordinateSets, Label.stepSeq_Ω_succ, Scales.mem_bondsMeeting]
   simp only [dataPlaqField, stepNewData, Data.withStep_self, Data.withStep_succ, stepNewField]
   split_ifs with hy
   · rw [GField.glue_of_mem (hc.2 hy), GField.glue_of_mem (hc.2 hy)]
@@ -209,8 +212,9 @@ theorem dataPlaqField_stepNewData_succ :
 
 /-- **The regularity of the new data reads `V^{out}_n` off `𝖻(Ω_{n+1})` only** (Core, the proof
 of `thm:step-identity`): the plaquettes of the data of the layers up to `n` have no corner in
-`Ω_{n+1}`, those of the layer `n + 1` read `W` and `M(V^{out}_n)` off `𝖼(Ω_{n+1})`
-(`dataPlaqField_stepNewData_succ`), and the layers above have no plaquettes. -/
+`Ω_{n+1}` (`Label.notMem_unionSites_of_mem_layerPlaquettes_stepSeq`), those of the layer `n + 1`
+read `W` and `M(V^{out}_n)` off `𝖼(Ω_{n+1})` (`dataPlaqField_stepNewData_succ`), and the layers
+above have no plaquettes (`Label.layerPlaquettes_stepSeq_eq_empty`). -/
 theorem isRegularData_stepNewData_iff {ε₁ : ℝ} :
     IsRegularData H.cubeTest.hr (ℓ.stepSeq hLR Ω) W (H.stepNewData ℓ hLR Ω V w Vo') ε₁ ↔
       IsRegularData H.cubeTest.hr (ℓ.stepSeq hLR Ω) W (H.stepNewData ℓ hLR Ω V w Vo) ε₁ := by
@@ -221,16 +225,15 @@ theorem isRegularData_stepNewData_iff {ε₁ : ℝ} :
     rcases (Nat.lt_succ_iff.1 hjn).lt_or_eq with hjn | rfl
     · rw [stepNewData, stepNewData, Data.withStep_of_lt hjn, Data.withStep_of_lt hjn]
     rw [stepNewData, stepNewData, Data.withStep_self, Data.withStep_self]
-    have hp' := ((ℓ.stepSeq hLR Ω).mem_layerPlaquettes.1 hp).2.2
-    rw [Label.stepSeq_Ω_succ] at hp'
     rw [mem_bondsIn] at hb
     exact h b (Scales.mem_bondsMeeting.not.2 (not_or.2
-      ⟨hp' _ (DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb.1),
-        hp' _ (DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb.2)⟩))
+      ⟨Label.notMem_unionSites_of_mem_layerPlaquettes_stepSeq Ω hp
+          (DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb.1),
+        Label.notMem_unionSites_of_mem_layerPlaquettes_stepSeq Ω hp
+          (DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb.2)⟩))
   · rw [H.dataPlaqField_stepNewData_succ h]
-  · obtain ⟨-, ⟨x, -, hx⟩, -⟩ := (ℓ.stepSeq hLR Ω).mem_layerPlaquettes.1 hp
-    rw [Label.stepSeq_Ω_of_ne Ω hjn.ne', ℓ.Ω_of_lt j (by omega)] at hx
-    exact absurd hx (notMem_empty x)
+  · rw [Label.layerPlaquettes_stepSeq_eq_empty Ω hjn] at hp
+    exact absurd hp (notMem_empty p)
 
 /-- **The new data agree where the problem of the new sequence reads them** (Core, the proof of
 `thm:step-identity`; `Data.EqOnProblem`), on a support which contains the bonds with an end in
@@ -554,15 +557,36 @@ theorem oldTestsNewRegular_fibreField (σ : ℓ.StepChoice hk)
       (T.support σ) T.ε :=
   T.oldTestsNewRegular_stepField σ hw (zero_mem_fluctDomain (H.stepRadius_nonneg O n))
 
+/-- **The support of a region contains `Λ_n ∩ Ω₁^∼`**, the clause `Λ_n ⊆ W(Ω_{n+1})` of
+`prop:boundary-change` (Core) for the support of the setting, with `Label.boundaryHull` in place of
+`Λ_n`.  It is the Core's clause at the orders `n ≥ 1` and has no content at the order `0`, as
+`Ω^∼_{n+1} ⊆ W(Ω_{n+1})` in the setting (`Label.boundaryHull_subset_iff`).  The supports of the
+construction satisfy it (`Label.boundaryHull_subset_stepSupport`). -/
+def ContainsBoundaryHull (Ω : ℓ.newRegions hk) : Prop :=
+  ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites
+
+/-- The boundary clause of `prop:boundary-change` for a region says that its support
+contains the boundary hull `Λ_n ∩ Ω₁^∼`. -/
+theorem containsBoundaryHull_iff (Ω : ℓ.newRegions hk) :
+    T.ContainsBoundaryHull Ω ↔ ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites :=
+  Iff.rfl
+
+/-- The boundary clause of `prop:boundary-change` for a region in the form `Λ_n ⊆ W(Ω_{n+1})` of
+the Core at the orders `n ≥ 1` (`Label.stepOuter`, which is `Label.boundaryHull`). -/
+theorem containsBoundaryHull_iff_stepOuter_subset (Ω : ℓ.newRegions hk) :
+    T.ContainsBoundaryHull Ω ↔ ℓ.stepOuter Ω ⊆ (T.W Ω).sites := by
+  rw [ContainsBoundaryHull, Label.stepOuter_eq_boundaryHull T.hLR]
+
 /-- **The hypotheses of `prop:boundary-change` on the parameters in the setting** (Core,
 `lem:step-term`: "Proposition `prop:boundary-change`, whose hypotheses on the parameters are among
 ours"): at a choice `σ`, those of the setting (`StepIdentityHyp`, `oldTestsParams`) with the
 hypotheses of the proposition on the numbers (`BoundaryChangeNumbers`), which read no choice, and
-`Λ_n ⊆ W(Ω_{n+1})`, for `n = 0` with `Ω₁^∼` in the place of `Λ₀` (`Label.stepOuter`). -/
+`Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` (`ContainsBoundaryHull`), which reads the region of the choice only. -/
 theorem boundaryChangeParams {B : BoundaryChangeConstants} (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (σ : ℓ.StepChoice hk) (hΛ : ℓ.stepOuter σ.region ⊆ (T.W σ.region).sites) :
+    (σ : ℓ.StepChoice hk) (hΛ : T.ContainsBoundaryHull σ.region) :
     H.BoundaryChangeParams B O ℓ σ T.hLR (T.support σ) T.ε T.g T.a₈ :=
-  { T.hyp.toFluctuationScaleHyp, T.oldTestsParams σ, hN with Λ_subset := (Label.outerRegion_step σ T.hLR).subset.trans hΛ }
+  { T.hyp.toFluctuationScaleHyp, T.oldTestsParams σ, hN with
+    boundaryHull_subset := (T.containsBoundaryHull_iff σ.region).1 hΛ }
 
 /-- **The step of the fibre of `(W, V^{out}_n)`** (Core, the proof of `lem:step-term`, "The change
 of variables"): the step of `prop:boundary-change` at a choice `σ` and the reference field of the
@@ -607,7 +631,7 @@ proposition for the constants `K` of `thm:minimiser`
 setting. -/
 theorem boundaryChangeHolds {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) : B.Holds O H K.eM₁ K.R₂ :=
-  hB C H T.minimiserSetting.L_eq T.minimiserSetting.eMc_le_mT T.minimiserSetting.cubeTest_eq
+  hB C H T.minimiserSetting
 
 /-- **The integrand over `A` of a term of `eq:step-identity` is that of the left side of
 `eq:boundary-change-identity`** (Core, the proof of `lem:step-term`, "The change of variables":

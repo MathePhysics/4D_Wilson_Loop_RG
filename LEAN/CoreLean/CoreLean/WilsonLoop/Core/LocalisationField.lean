@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Lattice.ComplexTransport
 
-@[expose] public section
-
 /-!
 # The field of the localisation expansion — [WL] `sec:localisation-expansion`
 
@@ -81,6 +79,8 @@ with the cube `Δ_b` of the initial site of `b` (`CoreLean.WilsonLoop.Localisati
 * Core (`BALABAN_CORE.tex`), `def:block-size`, `def:parameter-operators`, `prop:parameter-field`,
   `lem:step-field`.
 -/
+
+@[expose] public section
 
 open Metric
 

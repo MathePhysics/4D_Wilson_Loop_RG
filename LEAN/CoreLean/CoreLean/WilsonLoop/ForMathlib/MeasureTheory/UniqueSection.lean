@@ -4,8 +4,6 @@ public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 public import Mathlib.Topology.GDelta.MetrizableSpace
 public import Mathlib.Topology.Maps.Proper.Basic
 
-@[expose] public section
-
 /-!
 # The unique points of the sections of a closed relation
 
@@ -35,6 +33,8 @@ the set of uniqueness to be measurable and the spaces to be standard Borel.
 In the project this gives the measurability of the background of the box `V^r_Λ`
 (`CubeTestParams.measurable_boxBackground_of_isClosed`).
 -/
+
+@[expose] public section
 
 open Set Function TopologicalSpace
 

@@ -4,8 +4,6 @@ public import CoreLean.PairConcrete
 public import CoreLean.SFOpBridge
 public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 
-@[expose] public section
-
 /-!
 # The compressed inverses and the transposes along linear equivalences — conjugation, scaling
 
@@ -48,6 +46,8 @@ is not the inverse of anything.
 * [WL] proof of `lem:infinite-volume` (the change of units): the operators of a sequence and of its
   dilation are conjugate up to powers of the factor.
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

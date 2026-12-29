@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Data.List.SplitLengths
 
-@[expose] public section
-
 /-!
 # The pieces of `List.splitLengths`
 
@@ -18,6 +16,8 @@ A Mathlib candidate, for `Mathlib/Data/List/SplitLengths.lean`.
 * Used for the arcs of a loop between its intervals at given positions, [WL]
   (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), Section `sec:dressed-loops`.
 -/
+
+@[expose] public section
 
 namespace List
 

@@ -2,8 +2,6 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
-@[expose] public section
-
 /-!
 # The number of eigenvalues of a matrix over an algebraically closed field
 
@@ -26,6 +24,8 @@ A Mathlib candidate, for `Mathlib/LinearAlgebra/Matrix/Charpoly/Eigs.lean`.
 
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), proof of `lem:near-one`.
 -/
+
+@[expose] public section
 
 namespace Matrix
 

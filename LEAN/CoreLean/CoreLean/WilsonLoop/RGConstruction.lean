@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Geometry
 public import CoreLean.WilsonLoop.GaugeGroup
 
-@[expose] public section
-
 /-!
 # RG construction data and Wilson loop normalisation
 
@@ -32,6 +30,8 @@ indexed by the characters `χ : G → ℂ`.
   because the proof of the coupling flow does not use its value.  [WL] `thm:coupling-flow` is
   `CouplingFlow c` with `c = 11 κ / (48 π²)` (`CoreLean.GaugeGroup.oneLoopCoefficient`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

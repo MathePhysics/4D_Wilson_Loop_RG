@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
 
-@[expose] public section
-
 /-!
 # The conjugation of linear maps by representations
 
@@ -24,6 +22,8 @@ to their sums, composites, inverses and adjoints.
 * `Representation.ringInverse_linHom_apply`: `(ρ(g) f ρ(g)⁻¹)⁻¹ʳ = ρ(g) f⁻¹ʳ ρ(g)⁻¹`.
 * `Representation.IsUnitary.adjoint_linHom_apply`: `(σ(g) f ρ(g)⁻¹)^* = ρ(g) f^* σ(g)⁻¹`.
 -/
+
+@[expose] public section
 
 namespace Representation
 

@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Algebra.Group.Action.Defs
 
-@[expose] public section
-
 /-!
 # The action on a product through its second factor
 
@@ -20,6 +18,8 @@ translations of a torus act in this way on its bonds `(μ, x)`.
 
 A definition, not an instance, to be installed locally with `letI`.
 -/
+
+@[expose] public section
 
 namespace AddAction
 

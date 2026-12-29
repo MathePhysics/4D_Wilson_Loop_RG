@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.SequenceTranslation
 
-@[expose] public section
-
 /-!
 # The constraint of the data commutes with the translations of a sequence
 
@@ -32,6 +30,8 @@ commutes with the translations (`retainedBackgroundConstraint_translate`).
 
 * Core, `def:constraint-field`, `thm:background-field`; Supplement `S-lem:top-taylor`(i).
 -/
+
+@[expose] public section
 
 noncomputable section
 

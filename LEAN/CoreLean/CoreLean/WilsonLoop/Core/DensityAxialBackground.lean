@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.Density
 public import CoreLean.WilsonLoop.Core.LabelBackground
 
-@[expose] public section
-
 /-!
 # The background of a term of a density is the axial minimiser of its data
 
@@ -59,6 +57,8 @@ predicate.
   connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`, which
   `exists_isMinimalOrbit` proves for a connected group.
 -/
+
+@[expose] public section
 
 noncomputable section
 

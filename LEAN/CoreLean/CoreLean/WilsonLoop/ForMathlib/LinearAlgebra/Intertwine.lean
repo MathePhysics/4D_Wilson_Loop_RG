@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Algebra.Module.Submodule.Equiv
 
-@[expose] public section
-
 /-!
 # Linear maps carried to one another by linear equivalences
 
@@ -21,6 +19,8 @@ the image of the range of `D` under `e_M`.
 Both are Mathlib candidates: the first for `Mathlib/Algebra/Module/Equiv/Basic.lean`, the second
 for `Mathlib/Algebra/Module/Submodule/Range.lean`, next to `LinearMap.range_comp`.
 -/
+
+@[expose] public section
 
 variable {R F F' M M' : Type*} [Semiring R] [AddCommMonoid F] [Module R F] [AddCommMonoid F']
   [Module R F'] [AddCommMonoid M] [Module R M] [AddCommMonoid M'] [Module R M']

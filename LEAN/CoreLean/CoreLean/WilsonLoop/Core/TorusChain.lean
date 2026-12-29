@@ -43,8 +43,6 @@ does not change limits along it; the shift makes `e ≤ m_𝕋` and `1 ≤ m_�
 
 @[expose] public section
 
-open Filter
-
 namespace CoreLean.WilsonLoop
 
 namespace Scales
@@ -126,32 +124,12 @@ theorem AdmitsStep.mono_blockSize {S : Scales} {M M' j : ℕ} (h : S.AdmitsStep 
     S.AdmitsStep M' j :=
   (Nat.mul_le_mul_left 64 hM).trans h
 
-/-- A torus of the chain which admits a step admits it on every larger torus of the chain: the
-number of points per side of `T^{(j)}` grows with `m`. -/
-theorem AdmitsStep.torusChain_mono {M j m' : ℕ} (h : (torusChain L hL h3 n e m).AdmitsStep M j)
-    (hm : m ≤ m') : (torusChain L hL h3 n e m').AdmitsStep M j :=
-  h.trans <| Nat.mul_le_mul_left 2 <| Nat.pow_le_pow_right (L_pos _) <| by
-    simp only [torusChain_k, torusChain_mT]
-    omega
-
 /-- On a torus which admits the step `j` for the block size `M = L^e`,
 `32 L^e ≤ L^{m_𝕋 + k - j}`, the side of the torus in the units of `a_j` halved. -/
 theorem AdmitsStep.thirtyTwo_mul_le {S : Scales} {e j : ℕ} (h : S.AdmitsStep (S.L ^ e) j) :
     32 * S.L ^ e ≤ S.L ^ (S.mT + S.k - j) := by
   unfold AdmitsStep cellNum at h
   omega
-
-/-- **The tori of the chain eventually admit the step `n + 1`**, for the block size `L^e`. -/
-theorem eventually_admitsStep_torusChain :
-    ∀ᶠ m in atTop, (torusChain L hL h3 n e m).AdmitsStep (L ^ e) (n + 1) := by
-  refine eventually_atTop.2 ⟨5, fun m hm ↦ ?_⟩
-  have h32 : 32 ≤ L ^ (m + 1) :=
-    le_trans (by norm_num) ((Nat.pow_le_pow_left h3 5).trans (Nat.pow_le_pow_right (by omega)
-      (by omega)))
-  rw [AdmitsStep, cellNum_succ_torusChain]
-  calc 64 * L ^ e = 2 * (L ^ e * 32) := by ring
-    _ ≤ 2 * (L ^ e * L ^ (m + 1)) := by gcongr
-    _ = 2 * L ^ (e + m + 1) := by ring
 
 end Scales
 

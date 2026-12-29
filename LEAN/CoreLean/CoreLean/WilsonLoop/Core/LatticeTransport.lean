@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.Pairs
 public import CoreLean.WilsonLoop.Core.Localisation
 
-@[expose] public section
-
 /-!
 # The transport of pairs along the symmetries of the lattice
 
@@ -69,6 +67,8 @@ on the pairs.
   side are the maps `x ↦ O x + t` with `t` a centre of the grid; they are the lifts
   `CubeGrid.liftSymm` of the symmetries of the lattice of the cubes.
 -/
+
+@[expose] public section
 
 open Finset
 

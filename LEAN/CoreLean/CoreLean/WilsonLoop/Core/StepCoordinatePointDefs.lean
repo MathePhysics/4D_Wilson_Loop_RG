@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.StepField
 
-@[expose] public section
-
 /-!
 # The coordinate setting of a step at `a_8`: the predicate
 
@@ -46,6 +44,8 @@ constructors from the settings of the Core are in `Core/StepCoordinatePoint.lean
 * Core, `thm:fluctuation-coordinates` (the case of a step), `eq:coordinates-constant`,
   `def:step-setting`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

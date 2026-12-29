@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 
-@[expose] public section
-
 /-!
 # The average on the unit lattice: `Q̃`, `C̃`, `C̃^{(2)}`, `q_c`, `h` and `C`
 
@@ -98,6 +96,8 @@ background `V = V^{(n)}` and `cs = 𝖼(𝒪)` (`Core/StepBackground.lean`), the
 
 * Core, `def:average`, `lem:average`(ii), `def:unit-average`, `def:relative-average`.
 -/
+
+@[expose] public section
 
 open Matrix
 

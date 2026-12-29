@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Statement
 public import CoreLean.WilsonLoop.Proof.Observable
 
-@[expose] public section
-
 /-!
 # Negative control: the existential bound without nonvanishing
 
@@ -36,6 +34,8 @@ couplings where its function `ℓ(c_χ, ḡ)`, which is existential, vanishes (`
 * `CoreLean.WilsonLoop.trivialConstants`, `CoreLean.WilsonLoop.trivialCoupling`: the constants
   and the bare couplings used in the proof.
 -/
+
+@[expose] public section
 
 noncomputable section
 

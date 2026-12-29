@@ -17,11 +17,6 @@ not see a linear isometry `e` composed on the target: `(e A)ᴴ (e A) = Aᴴ A`,
   for real spaces.
 * `LinearMap.adjoint_adjoint_apply_of_comp_eq_smul`: `Hᵀ Sᵀ = r Φ⁻¹` if `S H = r Φ`,
   for real spaces.
-
-## Implementation notes
-
-A Mathlib candidate, for `Mathlib/Analysis/InnerProductSpace/Adjoint.lean`, next to
-`LinearIsometry.adjoint_comp_self'`.
 -/
 
 @[expose] public section

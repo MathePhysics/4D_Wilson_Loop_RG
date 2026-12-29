@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Proof.StoppingIndex
 public import CoreLean.WilsonLoop.Proof.Tube
 
-@[expose] public section
-
 /-!
 # The cube sizes of two scales
 
@@ -34,6 +32,8 @@ In terms of the number `a` of steps between the scale `n` and the unit scale and
   `CoreLean.WilsonLoop.StoppingData.cubeSize_add_le_succ_mul_rpow`: the two inequalities.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace CoreLean
@@ -62,18 +62,14 @@ theorem upper_toStoppingData (m r : ℕ) (hL : 2 ≤ L) (n : ℕ) :
     (T.toStoppingData m r hL).upper T.gbar n = T.upper n :=
   rfl
 
+/-- `ḡ ≤ γ` for the coupling of a tube: `ḡ⁻² ≥ γ⁻² + C_W ≥ γ⁻²` ([WL] `eq:tube-class`). -/
+theorem gbar_le_gamma : T.gbar ≤ 𝔠.γ := by
+  have h := T.coupling_le_gamma (n := 0) (x := T.t) (by simp [Tube.lower, T.CW_nonneg])
+  rwa [T.inv_sqrt_t] at h
+
 /-- `ḡ ≤ 1` for the coupling of a tube with `γ ≤ 1`. -/
-theorem gbar_le_one (hγ : 𝔠.γ ≤ 1) : T.gbar ≤ 1 := by
-  have h1 : (1 : ℝ) ≤ T.gbar ^ (-2 : ℤ) :=
-    (one_le_zpow_of_nonpos₀ (n := -2) 𝔠.γ_pos hγ (by norm_num)).trans
-      (by linarith [T.gamma_le, T.CW_nonneg])
-  by_contra hcon
-  have h2 := one_lt_zpow_of_neg₀ (n := -2) (inv_pos.2 T.gbar_pos)
-    (inv_lt_one_of_one_lt₀ (not_le.1 hcon)) (by norm_num)
-  rw [zpow_neg_two_eq_inv_sq, inv_pow, inv_inv] at h2
-  rw [zpow_neg_two_eq_inv_sq] at h1
-  have h3 : (T.gbar ^ 2)⁻¹ < 1 := inv_lt_one_of_one_lt₀ h2
-  linarith
+theorem gbar_le_one (hγ : 𝔠.γ ≤ 1) : T.gbar ≤ 1 :=
+  T.gbar_le_gamma.trans hγ
 
 end Tube
 
@@ -86,6 +82,17 @@ theorem upper_add (a s : ℕ) : D.upper gbar (a + s) = D.upper gbar a + D.b' * s
   unfold upper
   push_cast
   ring
+
+/-- The cube sizes are at least `L` if `log u > 1` and `r ≥ 1`: then `(log u)^r > 1 = L^0`
+([WL] `lem:tube-cubes`(i), where `log u ≥ log γ⁻² > 1`). -/
+theorem one_le_cubeExp_of_one_lt_log (hr : 1 ≤ D.r) {n : ℕ}
+    (hlog : 1 < Real.log (D.upper gbar n)) : 1 ≤ D.cubeExp gbar n := by
+  by_contra hcon
+  have h1 := StoppingData.log_pow_le_cubeSize (D := D) (gbar := gbar) n
+  rw [StoppingData.cubeSize, show D.cubeExp gbar n = 0 by omega, pow_zero, Nat.cast_one] at h1
+  have h2 : Real.log (D.upper gbar n) ≤ Real.log (D.upper gbar n) ^ D.r :=
+    le_self_pow₀ hlog.le (by omega)
+  linarith
 
 variable (hg : 0 < gbar) (hg1 : gbar ≤ 1)
 include hg hg1

@@ -6,8 +6,6 @@ public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.Algebra.CharZero.Defs
 public import Mathlib.Algebra.Field.Defs
 
-@[expose] public section
-
 /-!
 # The average of a function over the translations of a finite subgroup
 
@@ -30,6 +28,8 @@ translations of the fields of the cosets `ℤp` (Supplement `S-sec:symbols`, "Co
 * `AddSubgroup.average_average`: it is idempotent.
 * `AddSubgroup.average_comp_add_right`: in a commutative group it commutes with the translations.
 -/
+
+@[expose] public section
 
 open Finset
 

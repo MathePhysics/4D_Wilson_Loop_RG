@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity
 public import CoreLean.WilsonLoop.Core.BondDeviationNorm
 public import CoreLean.WilsonLoop.Core.BoxDenominatorDefs
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOnFinset

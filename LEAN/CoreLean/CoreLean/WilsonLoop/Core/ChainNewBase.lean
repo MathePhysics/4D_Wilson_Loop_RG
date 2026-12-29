@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepRegionSupport
 public import CoreLean.WilsonLoop.Core.BaseNeighbourhoodSites
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainSupports

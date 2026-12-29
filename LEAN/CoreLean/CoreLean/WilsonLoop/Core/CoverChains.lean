@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.CubeUnion
 public import CoreLean.WilsonLoop.Core.LinearSizeBounds
 public import CoreLean.WilsonLoop.Core.WallConnectedSets
 
-@[expose] public section
-
 /-!
 # Chains of cubes and the cubes of a coarser grid which they meet
 
@@ -19,6 +17,8 @@ coordinates.
 * `exists_coordinate_chain`: the chain between two cubes with given integer coordinates.
 * `exists_chain_cover_of_near`: the chain between two cubes with a distance of at most `r`.
 -/
+
+@[expose] public section
 
 open Finset
 

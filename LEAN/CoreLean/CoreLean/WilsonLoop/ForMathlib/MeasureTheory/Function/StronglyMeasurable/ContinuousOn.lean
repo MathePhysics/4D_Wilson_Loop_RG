@@ -3,8 +3,6 @@ module
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
 public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 
-@[expose] public section
-
 /-!
 # A function continuous on a set, composed with an almost everywhere measurable map
 
@@ -21,6 +19,8 @@ introduced in the proof.  Its forms for measurable maps and restricted measures 
 
 * `ContinuousOn.comp_aestronglyMeasurable`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 

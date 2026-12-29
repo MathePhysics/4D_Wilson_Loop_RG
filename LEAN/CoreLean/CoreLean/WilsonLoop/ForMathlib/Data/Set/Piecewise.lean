@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Data.Set.Piecewise
 
-@[expose] public section
-
 /-!
 # Agreement of two functions defined piecewise
 
@@ -13,6 +11,8 @@ agree on `s ∩ t` and their second pieces on `s \ t`.  Mathlib has the one-side
 
 A Mathlib candidate, for `Mathlib/Data/Set/Piecewise.lean`.
 -/
+
+@[expose] public section
 
 namespace Set
 

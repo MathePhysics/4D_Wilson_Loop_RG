@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.Analytic.Constructions
 public import Mathlib.Analysis.Normed.Ring.Units
 
-@[expose] public section
-
 /-!
 # A total map to the units, analytic at the units
 
@@ -30,6 +28,8 @@ A Mathlib candidate, for `Mathlib/Analysis/Normed/Ring/Units.lean`.
   `Units.unitOrOne` are the identity.
 * `analyticAt_val_unitOrOne`: they are analytic at a unit of a complete normed algebra.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

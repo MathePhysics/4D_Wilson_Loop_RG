@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Proof.BentPath
 
-@[expose] public section
-
 /-!
 # The segments of the unfolding of a loop: periodicity and parametrisation
 
@@ -28,6 +26,8 @@ are used for the upper bound on the chord–arc constant.
 * `CoreLean.WilsonLoop.Loop.IsSegment.exists_nat_of_point_eq`: the points of a segment with
   integer coordinates are sites.
 -/
+
+@[expose] public section
 
 noncomputable section
 

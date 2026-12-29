@@ -125,7 +125,8 @@ theorem StepWorld.exists_step_torus (𝒲 : StepWorld Φ) (hk : n < C.k) (𝒯 :
 
 /-- The family over the reference sequence of a sum of two families is the sum. -/
 theorem regularTermFamily_add {R : ℕ} [NeZero R] {he : C.eM ≤ C.mT} (D : DomainSeq C.toScales C.eM he R) (E E' : (j : ℕ) → (hj : j ≤ C.k) → RegularFamily N (C.pi j hj) (C.cells j hj)) (j : ℕ) :
-    regularTermFamily D (fun j hj => (E j hj).add (E' j hj)) j = fun X q z => regularTermFamily D E j X q z + regularTermFamily D E' j X q z := by
+    regularTermFamily D (fun j hj => (E j hj + E' j hj)) j = fun X q z => regularTermFamily D E j X
+        q z + regularTermFamily D E' j X q z := by
   have key : ∀ {ι : Type} {τ : Type} (f : ι → τ) (a b : ι → ℂ) (z : τ), Function.extend f (fun c => a c + b c) 0 z = Function.extend f a 0 z + Function.extend f b 0 z := by
     intro ι τ f a b z
     unfold Function.extend
@@ -160,7 +161,8 @@ theorem StepWorld.exists_gain_torus (𝒲 : StepWorld Φ) (hk : n < C.k) {ϱ : D
     (hT : ∀ j, 𝒞.T j = (T j).toOldFamily) (hTE : ∀ j, 1 ≤ j → j ≤ n → (T j).E = regularTermFamily Φ.D₀ ϱ.couplings.E j) (hE : Φ.c.E₀ ≤ 𝒲.E₁)
     (X₀ : FluctStep (𝒲.𝔫.withThreshold (5 / 3 * Φ.s.ϑ n)) 𝒯.geo (𝒞.weaken 𝒲.E₀_pos hE)) (hgain : GainTheorem X₀ (𝒲.pot hk)) (hself : SelfReps 𝒯.geo Φ.c.ᾱ₀ Φ.c.ᾱ₁) :
     ∃ 𝒞₁ : StepCouplings Φ.ref 𝒯.geo Φ.c.ᾱ₀ Φ.c.ᾱ₁ 𝒲.E₁, 𝒞₁.g = 𝒞.g ∧ (∀ j, 𝒞₁.β j = ϱ.couplings.β j + ϱ.couplings.βc j) ∧
-      (∀ j, 1 ≤ j → j ≤ n → (𝒞₁.T j).E = regularTermFamily Φ.D₀ (fun j hj => (ϱ.couplings.E j hj).add (ϱ.couplings.Ec j hj)) j) ∧
+      (∀ j, 1 ≤ j → j ≤ n → (𝒞₁.T j).E = regularTermFamily Φ.D₀ (fun j hj =>
+          (ϱ.couplings.E j hj + ϱ.couplings.Ec j hj)) j) ∧
       (∀ j, 1 ≤ j → j ≤ n → (fun X => (𝒞₁.T j).dom.arg X) = moveArgs Φ.Q₀ j (min Φ.c.ᾱ₀ Φ.c.ᾱ₁) (pairClass Φ.Q₀ (min Φ.c.ᾱ₀ Φ.c.ᾱ₁) (Φ.collected Rf) j)) ∧
       (∀ j, 1 ≤ j → j ≤ n → (fun X => (𝒞₁.T j).dom.over X) = Φ.openOver Rf j) ∧
       (∀ j, 1 ≤ j → j ≤ n → ∀ X, ∀ p ∈ (𝒞₁.T j).dom.set X, ∃ U, (p, U) ∈ (𝒞₁.T j).dom.over X) ∧

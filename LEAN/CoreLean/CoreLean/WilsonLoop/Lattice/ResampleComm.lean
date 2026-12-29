@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Lattice.Resample
 
-@[expose] public section
-
 /-!
 # The resamplings of disjoint sets of bonds commute
 
@@ -27,6 +25,8 @@ does not read the field on the other's set, the two resamplings commute.
   kernels; with `resampleKernel_comp_comm`, the resamplings of the terms of an expansion commute
   (`ExpansionTerm.complexIntegral_resample_resample_comm`, `Core/TermResample.lean`).
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
 

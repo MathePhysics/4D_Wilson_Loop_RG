@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.ConditionedActivities
 
-@[expose] public section
-
 /-!
 # Fluctuation integrals with a mean — `def:data-mean`, `lem:data-mean`(i),(ii)
 
@@ -64,6 +62,8 @@ a modified source (`lem:data-mean`(ii)).
 
 * Core, `def:data-mean`, `lem:data-mean`, `def:fluctuation-data`, `eq:data-mean-integral`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Complex
 

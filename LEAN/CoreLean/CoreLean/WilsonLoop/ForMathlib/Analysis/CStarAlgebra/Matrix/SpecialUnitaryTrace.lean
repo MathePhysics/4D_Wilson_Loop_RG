@@ -8,8 +8,6 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 
-@[expose] public section
-
 /-!
 # The trace of a special unitary matrix near `1` is quadratically close to its size
 
@@ -51,6 +49,8 @@ No diagonalisation is needed.
 
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), `lem:near-one` and its proof, `eq:near-one-sum`.
 -/
+
+@[expose] public section
 
 open Complex Real Polynomial
 

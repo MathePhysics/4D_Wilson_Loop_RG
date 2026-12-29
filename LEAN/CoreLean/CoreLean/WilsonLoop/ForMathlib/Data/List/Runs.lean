@@ -3,8 +3,6 @@ module
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.Data.List.OfFn
 
-@[expose] public section
-
 /-!
 # Runs of a list: the runs of `inl`s between the `inr`s, and a list cut at marked elements
 
@@ -40,6 +38,8 @@ A Mathlib candidate, for `Mathlib/Data/List/` (the second statement next to `Lis
   a loop with the intervals of a family collapsed is a sequence of bonds and intervals, and the
   arcs of the word are the runs of bonds between the intervals.
 -/
+
+@[expose] public section
 
 namespace List
 

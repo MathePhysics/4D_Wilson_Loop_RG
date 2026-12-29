@@ -1,8 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.OldTestsHolds
-public import CoreLean.WilsonLoop.Core.OldTestsSmallData
-public import CoreLean.WilsonLoop.Core.NewDataConstantBounds
 public import CoreLean.WilsonLoop.Core.LocalisedBackgroundStep
 public import CoreLean.WilsonLoop.Core.MinimiserLocality
 public import CoreLean.WilsonLoop.Core.NewDataConstant
@@ -305,7 +302,7 @@ theorem IsLocalisedBackgroundConstants.bondDeviation_cubeReferenceField_le
   exact fun _ hV ↦ hQ.bondDeviation_cubeMinimiser_le hL hMc hM₂
     (fits_of_le hL heMc hMc (by norm_num) heM _) heM le_rfl
     ((ℓ.step σ hLR).Ω_of_lt _ (by omega)) hnum.fifty_le_R hV
-    (H.newDataConstant_nonneg (by linarith only [hnum.κs_pos]) (hreg.toOldTestsParams.pos hnum).le) h4 hεQ
+    (hreg.toOldTestsParams.newDataConstant_nonneg hnum) h4 hεQ
     (by rw [Data.afterStep_succ]) (by rw [Data.afterStep_self]) rfl hcW (hc.trans hΩ.superset) hb
 
 /-- **`lem:old-tests`(iii), first claim, at small numbers** (Core, the proof of (iii)): at

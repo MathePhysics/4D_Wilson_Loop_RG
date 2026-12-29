@@ -9,11 +9,6 @@ public import Mathlib.LinearAlgebra.Complex.Module
 
 * `LinearMap.restrictScalars_ofReal_smul`:
   `((r : ℂ) • T).restrictScalars ℝ = r • T.restrictScalars ℝ`.
-
-## Implementation notes
-
-A Mathlib candidate, for `Mathlib/Algebra/Module/LinearMap/Defs.lean`, next to
-`LinearMap.restrictScalars_smul`.
 -/
 
 @[expose] public section

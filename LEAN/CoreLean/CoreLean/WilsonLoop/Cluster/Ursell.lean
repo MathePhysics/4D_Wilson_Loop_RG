@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Cluster.HardCoreGas
 public import CoreLean.WilsonLoop.Cluster.TreeGraph
 public import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
 
-@[expose] public section
-
 /-!
 # Clusters of a hard-core gas and their Ursell weights
 
@@ -56,6 +54,8 @@ Upstream's abstract cluster expansion (`CoreLean.TreeGraph`, `ClusterLogXi.lean`
   `lem:locality`, `lem:reference-gas-term`.
 * [FV] S. Friedli, Y. Velenik, *Statistical Mechanics of Lattice Systems*, Chapter 5.
 -/
+
+@[expose] public section
 
 open Finset
 

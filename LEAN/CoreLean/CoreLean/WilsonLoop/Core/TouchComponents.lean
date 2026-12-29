@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.CubeLayers
 public import CoreLean.WilsonLoop.Core.CubeUnion
 public import CoreLean.WilsonLoop.Core.Filling
 public import CoreLean.WilsonLoop.Core.LinkedClasses
+public import CoreLean.WilsonLoop.Core.TouchGraph
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 
 /-!
@@ -18,10 +19,9 @@ wall.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Cubes.touchGraph m`: the graph on the cubes of a grid whose edges are the
-  pairs of distinct cubes which touch.
-* `CoreLean.WilsonLoop.Cubes.touchComponents U`: the components of `U` in this graph
-  (`SimpleGraph.componentsIn`), the unions of cubes joined by chains of touching cubes.
+The graph `Cubes.touchGraph` and the components `Cubes.touchComponents` are in
+`Core/TouchGraph.lean`.
+
 * `CoreLean.WilsonLoop.Cubes.IsTouchClosed X U`: `X ⊆ U`, and a cube of `U` which touches a cube of
   `X` lies in `X`.
 
@@ -30,8 +30,7 @@ wall.
 * `Cubes.isClique_touchGraph_iff`: a clique of the graph is a set of cubes any two of which touch.
 * `Cubes.isTouchClosed_iff_separated`: `X ⊆ U` is touch-closed iff it is separated in the graph from
   the rest of `U` (`SimpleGraph.Separated`).
-* `Cubes.isTouchClosed_of_mem_touchComponents`, `biUnion_touchComponents`,
-  `disjoint_of_mem_touchComponents`: the components are touch-closed, cover `U`, and are disjoint.
+* `Cubes.isTouchClosed_of_mem_touchComponents`: the components are touch-closed.
 * `IsTouchClosed.enlargeIter_inter`, `IsTouchClosed.meet_inter`: the enlargements and the
   contraction of a union commute with the intersection with a touch-closed part, if the result
   lies in `U`.
@@ -66,18 +65,6 @@ namespace Cubes
 variable {m : ℕ} [NeZero m] {X U A Y : Finset (Fin 4 → ZMod m)} {c d : Fin 4 → ZMod m}
 
 /-! ### The graph of the touching cubes -/
-
-omit [NeZero m] in
-variable (m) in
-/-- **The graph of the touching cubes** of a grid of `m⁴` cubes: two distinct cubes are joined if
-they touch (`Cubes.Touch`).  The graph `wallGraph` of the walls is a part of it
-(`wallGraph_le_touchGraph`). -/
-def touchGraph : SimpleGraph (Fin 4 → ZMod m) :=
-  SimpleGraph.fromRel Touch
-
-@[simp]
-theorem touchGraph_adj : (touchGraph m).Adj c d ↔ c ≠ d ∧ Touch c d := by
-  rw [touchGraph, SimpleGraph.fromRel_adj, or_iff_left_of_imp fun h ↦ Near.symm h]
 
 theorem wallGraph_le_touchGraph : wallGraph (ZMod m) ≤ touchGraph m := fun _ _ h ↦
   touchGraph_adj.2 ⟨h.ne, touch_of_adj h⟩
@@ -189,24 +176,10 @@ theorem mem_enlargeIter_iff_of_notMem_layer {W Z A : Finset (Fin 4 → ZMod m)} 
 
 /-! ### The components -/
 
-/-- The components (`Cubes.touchComponents`) are touch-closed. -/
-theorem isTouchClosed_of_mem_touchComponents (hX : X ∈ touchComponents U) : IsTouchClosed X U where
-  subset := subset_of_mem_touchComponents hX
-  mem_of_touch c hc d hd h := by
-    rw [← touchComponent_eq_of_mem_touchComponents hX hc,
-      ← touchComponent_eq (subset_of_mem_touchComponents hX hc) hd h]
-    exact self_mem_touchComponent hd
-
-/-- Every cube of the union lies in a component. -/
-theorem exists_mem_touchComponents (hc : c ∈ U) : ∃ X ∈ touchComponents U, c ∈ X :=
-  ⟨_, mem_touchComponents.2 ⟨c, hc, rfl⟩, self_mem_touchComponent hc⟩
-
-/-- The components cover the union. -/
-theorem biUnion_touchComponents (U : Finset (Fin 4 → ZMod m)) :
-    (touchComponents U).biUnion id = U := by
-  ext c
-  simp only [mem_biUnion, id]
-  exact ⟨fun ⟨X, hX, hc⟩ ↦ subset_of_mem_touchComponents hX hc, exists_mem_touchComponents⟩
+/-- The components are touch-closed. -/
+theorem isTouchClosed_of_mem_touchComponents (hX : X ∈ touchComponents U) : IsTouchClosed X U :=
+  isTouchClosed_iff_separated.2
+    ⟨((touchGraph m).componentsIn U).le hX, SimpleGraph.separated_sdiff_of_mem_parts hX le_rfl⟩
 
 /-- **A nonempty box which is separated from the rest of a union of cubes is a component** of the
 union, for the chains of touching cubes. -/
@@ -215,15 +188,14 @@ theorem IsBox.mem_touchComponents {X U : Finset (Fin 4 → ZMod m)} (hX : IsBox 
   obtain ⟨c, hc⟩ := hne
   obtain ⟨Y, hY, hcY⟩ := exists_mem_touchComponents (h.subset hc)
   suffices X = Y from this ▸ hY
-  refine Subset.antisymm ?_ fun d hd ↦ ?_
+  refine Subset.antisymm ?_ ?_
   · obtain ⟨a, l, rfl⟩ := hX
     exact (isTouchClosed_of_mem_touchComponents hY).box_subset h.subset hcY hc
-  · rw [← touchComponent_eq_of_mem_touchComponents hY hcY] at hd
-    obtain ⟨-, h1⟩ := mem_touchComponent.1 hd
-    clear hd
-    induction h1 with
-    | refl => exact hc
-    | tail _ h3 ih => exact h.mem_of_touch ih h3.2.2 h3.1
+  · have hpart := SimpleGraph.part_componentsIn_inter (Γ := touchGraph m) (s := U) (t := X)
+      (a := c) ((isTouchClosed_iff_separated.1 h).2.mono le_rfl
+        (coe_subset.2 inter_subset_right) Subset.rfl) (mem_inter.2 ⟨h.subset hc, hc⟩)
+    rw [← ((touchGraph m).componentsIn U).part_eq_of_mem hY hcY, ← hpart]
+    exact (Finpartition.part_subset _ _).trans inter_subset_right
 
 end Cubes
 

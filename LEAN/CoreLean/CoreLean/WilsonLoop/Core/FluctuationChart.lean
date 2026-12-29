@@ -6,15 +6,13 @@ public import CoreLean.WilsonLoop.GaugeGroup.AdaptedChart
 public import CoreLean.WilsonLoop.Core.UnitAverageContinuity
 public import CoreLean.WilsonLoop.Core.RealNearTrivial
 
-@[expose] public section
-
 /-!
 # The coordinates of the fluctuation are a chart adapted to the averages
 
 The proof of `thm:fluctuation-coordinates`(iii) of the Core
 (`Continuum Limit Drafts/BALABAN_CORE.tex`) changes variables from the gauge field `V_j` on `𝖻'` to
 its averages `W` on `𝖼'` and the coordinates `B̃` on `𝖻'^*`.  The general change of variables is
-`IsAdaptedChart.integral_eq` (`GaugeGroup/AdaptedChart.lean`), for any map `M` of the fields on
+`IsAdaptedChart.integral_smul_eq` (`GaugeGroup/AdaptedChart.lean`), for any map `M` of the fields on
 `β ≃ σ ⊕ κ` and coordinates `Ψ` adapted to it.  This file instantiates it on the unit lattice:
 `β = 𝖻'`, `σ = 𝖻'^*`, `κ = 𝖼'` through the central bonds (`CoordinateSets.bondEquiv`), `M` the
 averages on `𝖼'` completed by the fixed field (`glueAverage`), `Ψ = fluctCoord` on
@@ -88,6 +86,8 @@ averages on `𝖼'` completed by the fixed field (`glueAverage`), `Ψ = fluctCoo
   `def:unit-average`(i), (ii), `lem:average-domain`(ii), `lem:unit-average-bond`(i), (iv),
   `eq:central-jacobian`, `eq:central-change`.
 -/
+
+@[expose] public section
 
 open Function MeasureTheory Filter Topology Set
 

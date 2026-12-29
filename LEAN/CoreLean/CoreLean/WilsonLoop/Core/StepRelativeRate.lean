@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StepRelativeFactor
+public import Mathlib.Analysis.PSeries
 
 /-!
 # The relative factor after a step, with the power of the logarithm

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.BoundaryDataCovariance
 public import CoreLean.WilsonLoop.Core.LabelBoundaryField
 
-@[expose] public section
-
 /-!
 # The gauge covariance of the boundary field of a step — `lem:boundary-covariance`(i)
 
@@ -42,6 +40,8 @@ The general sequence-of-domains part of the argument is in `Core/BoundaryDataCov
 * Core, `def:boundary-field`, `eq:covariant-boundary-field`, `lem:boundary-covariance`(i),
   `lem:problem-covariance`, `thm:minimiser`, `lem:chain-transport`(iii), `lem:average`(iii).
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -230,9 +230,9 @@ theorem background_boundaryData_gauge_of_notMem {ℓ₀ : Label C n} {hk : n < C
         fun z ↦ w ((ℓ₀.step σ hLR).toDomainSeq.stepCentre n hk z)).background b.1 b.2 := by
   rw [boundaryData_gauge]
   refine DomainSeq.background_boundaryData_gauge_apply _ _ w ?_
-  have hd : Blocks.dinf b.2 (b.2 + unit _ b.1) ≤ C.L ^ (n + 1) := by
+  have hd : Blocks.dinf b.2 (b.2 + unit _ b.1) ≤ (C.r (n + 1) hk).side := by
     rw [Blocks.dinf_comm]
-    exact (dinf_add_unit _ _).trans (Nat.one_le_pow _ _ C.L_pos)
+    exact (dinf_add_unit _ _).trans (by have := (C.r (n + 1) hk).side_pos; omega)
   by_contra hne
   by_cases h1 : b.2 ∈ (ℓ₀.step σ hLR).Ω (n + 1)
   · have h2 : b.2 + unit _ b.1 ∉ (ℓ₀.step σ hLR).Ω (n + 1) := fun h2 ↦ hne (iff_of_true h1 h2)

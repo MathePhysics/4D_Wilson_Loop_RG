@@ -3,8 +3,6 @@ module
 public import CoreLean.LatticeKappa
 public import CoreLean.WilsonLoop.Lattice.GFieldCast
 
-@[expose] public section
-
 /-!
 # Gauge fields as configurations with values in `G` — `GField G n ≃ {U // IsGField G U}`
 
@@ -33,6 +31,8 @@ configurations satisfying `IsGField G`.
 
 * [WL], the paragraph after `eq:lattice-spacing` (the gauge fields with values in `G`).
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

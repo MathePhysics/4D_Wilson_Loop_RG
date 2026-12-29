@@ -29,9 +29,10 @@ its domain and its density, uniformly in the data from which the chain starts.
 * `Label.IsSmallOld.abs_g_mul_norm_val_le_of_mem_stageChainDomain`: `g_j ‖B_j(b)‖ ≤ a_8` on the
   domain of the composite.
 * `MinimiserConstants.IsStageNumbers.stageDensity_pos`,
-  `MinimiserConstants.IsStageNumbers.exists_stageDensity_le`,
-  `MinimiserConstants.IsStageNumbers.exists_stageChainWeight_le`: the densities of the stages are
-  positive on their domains, and they and their composite are bounded uniformly in the data.
+  `MinimiserConstants.IsStageNumbers.stageChainWeight_pos`: the densities of the stages and of their
+  composite are positive on their domains.  Their bounds, uniform in the data, are
+  `IsStageNumbers.stageDensity_le` and `IsStageNumbers.exists_stageChainWeight_le`
+  (`Core/StageMeasure.lean`).
 
 ## References
 
@@ -192,49 +193,6 @@ theorem IsStageNumbers.stageDensity_pos {m : ℕ} (hm : P.oldOrder n + m < n)
     (((hN.isReferenceFamily hc hX hL hm V).isCoordinateSetting p.1 hp.1).fluctJacobian_pos
       𝔫.cubeTest.hr C.odd_L (C.three_le_cellNum_succ (hm.trans_le ℓ.ord_le))
       (mul_fluctCoordRadius_le 𝔫.cubeTest.hr.pos C.L_pos) hp.2)
-
-include hN hc in
-/-- **The density of the coordinates of a stage is bounded on its domain, uniformly in the data**
-(Core, `eq:stage-jacobian`, `lem:jacobian-factor`(ii), (iv)): `g_j^{𝖽 #D*_j} 𝒥(W, g_j B)` with
-`g_j ‖B‖_∞ ≤ a_8` and the reference fields `V^ref_W` forming settings of the coordinates
-(`lem:stage-coordinates`(i)), where `𝒥` is bounded uniformly in the reference field
-(`exists_fluctJacobian_le`). -/
-theorem IsStageNumbers.exists_stageDensity_le {m : ℕ} (hm : P.oldOrder n + m < n) :
-    ∃ M, ∀ V p, p ∈ hX.stageCoordinateDomain hL 𝔫 m hm V → hX.stageDensity hL 𝔫 m hm V p ≤ M := by
-  obtain ⟨M, hM⟩ := exists_fluctJacobian_le 𝔫.cubeTest.hG 𝔫.cubeTest.hr C.odd_L
-    (C.three_le_cellNum_succ (hm.trans_le ℓ.ord_le))
-    (mul_fluctCoordRadius_le 𝔫.cubeTest.hr.pos C.L_pos)
-    (S := ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm)
-  exact ⟨_, fun V p hp ↦ mul_le_mul_of_nonneg_left
-    (hM _ _ ((hN.isReferenceFamily hc hX hL hm V).isCoordinateSetting p.1 hp.1) _ hp.2).2
-    (pow_nonneg (hN.g_pos hm).le _)⟩
-
-include hN hc in
-/-- **The density of a stage, as a step of the chain, is bounded uniformly in the data**
-(`exists_stageDensity_le`; zero off the domain and beyond the last stage). -/
-theorem IsStageNumbers.exists_stageStepWeight_le (m : ℕ) :
-    ∃ M : ℝ≥0, ∀ V₀ y, hX.stageStepWeight hL 𝔫 V₀ m y ≤ M := by
-  classical
-  by_cases hm : P.oldOrder n + m < n
-  · obtain ⟨M, hM⟩ := hN.exists_stageDensity_le hc hX hL hm
-    refine ⟨M.toNNReal, fun V₀ y ↦ ?_⟩
-    rw [hX.stageStepWeight_of_lt hL 𝔫 V₀ hm, comp_apply]
-    simp only [uncurry, stageStepDensity, curry_apply, Set.piecewise]
-    split_ifs with hd
-    · exact ENNReal.ofReal_le_ofReal (hM _ _ hd)
-    · exact zero_le
-  · exact ⟨0, fun V₀ y ↦ by simp [stageStepWeight, hm]⟩
-
-include hN hc in
-/-- **The density of the composite of the stages is bounded uniformly in the data** (Core,
-`eq:stage-jacobian` at the stages `h, …, n - 1`): the product of the bounds of the stages
-(`exists_stageStepWeight_le`). -/
-theorem IsStageNumbers.exists_stageChainWeight_le :
-    ∃ M : ℝ≥0, ∀ V₀ x, hX.stageChainWeight hL 𝔫 V₀ x ≤ M := by
-  choose M hM using hN.exists_stageStepWeight_le hc hX hL
-  refine ⟨∏ k ∈ range (n - P.oldOrder n), M k, fun V₀ x ↦ ?_⟩
-  push_cast
-  exact prod_le_prod fun k _ ↦ hM k V₀ _
 
 include hN hc in
 /-- **The density of the composite of the stages is positive on its domain** (Core,

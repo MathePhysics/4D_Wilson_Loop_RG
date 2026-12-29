@@ -1,9 +1,9 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ExactDecompositionProof
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Congruence
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
-
-@[expose] public section
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GramDeterminant
 
 /-!
 # The one-loop factor from a gauge-fixed parametrisation of the constraint
@@ -41,15 +41,26 @@ Jacobian `det(Cᵀ C)` of the parametrisation and the Faddeev–Popov determinan
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.faddeevPopovOperator_eq_of_norm_eq`: the Faddeev–Popov operator depends on
+  the gauge fixing only through the norms `‖A x‖`.
+* `CoreLean.WilsonLoop.det_faddeevPopovOperator_eq_of_linearIsometryEquiv`: an isometry of the
+  gauge parameters which matches the residual gauge parameters and the norms of the gauge fixings
+  matches the Faddeev–Popov determinants.
 * `CoreLean.WilsonLoop.IsLinearGaugeSetting.det_mul_det_of_isGaugeFixedParametrisation`,
   `IsLinearGaugeSetting.log_oneLoopFactor_of_isGaugeFixedParametrisation`: the one-loop factor
   from `Γ`.
+* `CoreLean.WilsonLoop.IsLinearGaugeSetting.exists_isGaugeFixedParametrisation`: every positive
+  definite `Γ` of the dimension of `ker Q` has a gauge-fixed parametrisation, since the
+  gauge-fixed form is positive definite on `ker Q`
+  (`IsLinearGaugeSetting.inner_add_adjoint_comp_self_pos`).
 
 ## References
 
 * Supplement `S-prop:current-terms` (step (b)), `S-eq:linear-setting`, `S-eq:one-loop-factor`.
 * Core `def:unit-average`(iii), `def:unit-form`, `eq:unit-gauge-fixing`.
 -/
+
+@[expose] public section
 
 open Function LinearMap Module Submodule
 open scoped RealInnerProductSpace
@@ -89,6 +100,34 @@ determinant of the gauge fixing is `det((A D_0)ᵀ (A D_0)) / det(D_0ᵀ D_0)`. 
 abbrev faddeevPopovOperator (D : Y →ₗ[ℝ] X) (P : Y →ₗ[ℝ] Ybar) (A : X →ₗ[ℝ] V) :
     ker P →ₗ[ℝ] ker P :=
   (A ∘ₗ residualGauge D P).adjoint ∘ₗ (A ∘ₗ residualGauge D P)
+
+omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ Ybar] in
+/-- **The Faddeev–Popov operator depends on the gauge fixing only through its norms**:
+`(A D_0)ᵀ (A D_0) = (A' D_0)ᵀ (A' D_0)` when `‖A x‖ = ‖A' x‖` for every `x`
+(`LinearMap.adjoint_comp_self_eq_of_norm_eq`); for instance for `A' = f A`, `f` an isometry. -/
+theorem faddeevPopovOperator_eq_of_norm_eq {V' : Type*} [NormedAddCommGroup V']
+    [InnerProductSpace ℝ V'] [FiniteDimensional ℝ V'] (D : Y →ₗ[ℝ] X) (P : Y →ₗ[ℝ] Ybar)
+    {A : X →ₗ[ℝ] V} {A' : X →ₗ[ℝ] V'} (h : ∀ x, ‖A x‖ = ‖A' x‖) :
+    faddeevPopovOperator D P A = faddeevPopovOperator D P A' :=
+  adjoint_comp_self_eq_of_norm_eq fun _ ↦ h _
+
+omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ Ybar] in
+/-- **Isometric gauge fixings have the same Faddeev–Popov determinant**: for an isometry `F` of
+the gauge parameters which maps the residual gauge parameters `ker P` onto `ker P'` and carries
+the norms of the gauge fixing, `‖A' D' (F ω)‖ = ‖A D ω‖` on `ker P`,
+`det((A D_0)ᵀ (A D_0)) = det((A' D'_0)ᵀ (A' D'_0))`
+(`LinearMap.det_adjoint_comp_self_eq_of_norm_eq`). -/
+theorem det_faddeevPopovOperator_eq_of_linearIsometryEquiv {X' Y' Ybar' V' : Type*}
+    [NormedAddCommGroup X'] [InnerProductSpace ℝ X'] [NormedAddCommGroup Y']
+    [InnerProductSpace ℝ Y'] [FiniteDimensional ℝ Y'] [NormedAddCommGroup Ybar']
+    [InnerProductSpace ℝ Ybar'] [NormedAddCommGroup V'] [InnerProductSpace ℝ V']
+    [FiniteDimensional ℝ V'] {D : Y →ₗ[ℝ] X} {P : Y →ₗ[ℝ] Ybar} {A : X →ₗ[ℝ] V}
+    {D' : Y' →ₗ[ℝ] X'} {P' : Y' →ₗ[ℝ] Ybar'} {A' : X' →ₗ[ℝ] V'} (F : Y ≃ₗᵢ[ℝ] Y')
+    (hF : (ker P).map (F.toLinearEquiv : Y →ₗ[ℝ] Y') = ker P')
+    (h : ∀ ω ∈ ker P, ‖A (D ω)‖ = ‖A' (D' (F ω))‖) :
+    LinearMap.det (faddeevPopovOperator D P A) = LinearMap.det (faddeevPopovOperator D' P' A') :=
+  det_adjoint_comp_self_eq_of_norm_eq
+    ((F.submoduleMap (ker P)).trans (LinearIsometryEquiv.ofEq _ _ hF)) fun ω ↦ h ω ω.2
 
 namespace IsLinearGaugeSetting
 
@@ -142,6 +181,59 @@ theorem log_oneLoopFactor_of_isGaugeFixedParametrisation
     Real.log_mul hc.ne' hf.ne'] at hlog
   rw [hS.log_oneLoopFactor_eq_log_det]
   linarith
+
+omit [FiniteDimensional ℝ Z] in
+/-- **The gauge-fixed form is positive definite on the constraint** (Supplement
+`S-prop:current-terms`(b)): `0 < ⟪x, (h + Aᵀ A) x⟫` for `0 ≠ x ∈ ker Q` when `A D_0` is
+injective.  A zero of the form is a zero of `h`, a gauge direction `D ω`
+(`mem_range_D_of_inner_eq_zero`); in `ker Q` it is a residual one, `P ω = 0`
+(`Q D = D̄ P`, `D̄` injective), and `A` detects it. -/
+theorem inner_add_adjoint_comp_self_pos (hS : IsLinearGaugeSetting D h Q P Dbar)
+    (hA : Injective (A ∘ₗ residualGauge D P)) {x : X} (hx : x ∈ ker Q) (hx0 : x ≠ 0) :
+    0 < ⟪x, (h + A.adjoint ∘ₗ A) x⟫ := by
+  have hh := hS.isPositive_h.inner_nonneg_right x
+  rw [LinearMap.add_apply, inner_add_right, LinearMap.comp_apply, adjoint_inner_right,
+    real_inner_self_eq_norm_sq]
+  refine (add_nonneg hh (sq_nonneg _)).lt_of_ne fun h0 ↦ hx0 ?_
+  obtain ⟨hx', hAx⟩ := (add_eq_zero_iff_of_nonneg hh (sq_nonneg _)).1 h0.symm
+  rw [sq_eq_zero_iff, norm_eq_zero] at hAx
+  obtain ⟨ω, rfl⟩ := hS.mem_range_D_of_inner_eq_zero hx'
+  have hω : ω ∈ ker P := by
+    refine mem_ker.2 (hS.injective_Dbar ?_)
+    rw [map_zero, ← LinearMap.comp_apply Dbar P, ← hS.Q_comp_D, LinearMap.comp_apply,
+      mem_ker.1 hx]
+  have : (⟨ω, hω⟩ : ker P) = 0 :=
+    hA (by rw [map_zero, LinearMap.comp_apply, residualGauge_apply, hAx])
+  rw [show ω = 0 from congrArg Subtype.val this, map_zero]
+
+omit [FiniteDimensional ℝ Z] in
+/-- **A positive definite form of the dimension of the constraint has a parametrisation of the
+constraint through the gauge-fixed form** (Supplement `S-prop:current-terms`(b)): for a gauge
+fixing `A` with `A D_0` injective and `Γ` symmetric and positive definite on a space `S` of the
+dimension of `ker Q`, there is `C : S → X`, injective with range `ker Q`, with
+`Γ = Cᵀ (h + Aᵀ A) C`: the gauge-fixed form is positive definite on `ker Q`
+(`inner_add_adjoint_comp_self_pos`), and positive definite forms of the same dimension are
+congruent (`LinearMap.IsSymmetric.exists_eq_adjoint_comp_comp_of_range_eq`).  With `C`
+existential, `Γ = Cᵀ (h + Aᵀ A) C` is therefore no constraint beyond positivity; the content of a
+parametrisation is its Jacobian `det(Cᵀ C)`, which
+`log_oneLoopFactor_of_isGaugeFixedParametrisation` fixes. -/
+theorem exists_eq_adjoint_comp_comp (hS : IsLinearGaugeSetting D h Q P Dbar)
+    (hA : Injective (A ∘ₗ residualGauge D P)) (hΓ : Γ.IsSymmetric)
+    (hΓ' : ∀ s, s ≠ 0 → 0 < ⟪s, Γ s⟫) (hd : finrank ℝ S = finrank ℝ (ker Q)) :
+    ∃ C : S →ₗ[ℝ] X, Injective C ∧ range C = ker Q ∧ Γ = C.adjoint ∘ₗ (h + A.adjoint ∘ₗ A) ∘ₗ C :=
+  hΓ.exists_eq_adjoint_comp_comp_of_range_eq hΓ'
+    (hS.isPositive_h.isSymmetric.add (isPositive_adjoint_comp_self A).isSymmetric)
+    (fun _ hx hx0 ↦ hS.inner_add_adjoint_comp_self_pos hA hx hx0) hd
+
+omit [FiniteDimensional ℝ Z] in
+/-- **Every positive definite form of the dimension of the constraint has a gauge-fixed
+parametrisation** for a gauge fixing `A` with `A D_0` bijective (`exists_eq_adjoint_comp_comp`). -/
+theorem exists_isGaugeFixedParametrisation (hS : IsLinearGaugeSetting D h Q P Dbar)
+    (hA : Bijective (A ∘ₗ residualGauge D P)) (hΓ : Γ.IsSymmetric)
+    (hΓ' : ∀ s, s ≠ 0 → 0 < ⟪s, Γ s⟫) (hd : finrank ℝ S = finrank ℝ (ker Q)) :
+    ∃ C, IsGaugeFixedParametrisation D h Q P C A Γ := by
+  obtain ⟨C, hCi, hCr, hΓC⟩ := hS.exists_eq_adjoint_comp_comp hA.1 hΓ hΓ' hd
+  exact ⟨C, hCi, hCr, hA, hΓC⟩
 
 end IsLinearGaugeSetting
 

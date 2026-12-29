@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 
-@[expose] public section
-
 /-!
 # The exponential of a Banach algebra as a map into the group of units
 
@@ -39,6 +37,8 @@ Mathlib has the statement `NormedSpace.isUnit_exp` and the instance-like
 `NormedSpace.invertibleExp`; the bundled map is a Mathlib candidate, next to them in
 `Mathlib/Analysis/Normed/Algebra/Exponential.lean`.
 -/
+
+@[expose] public section
 
 open Filter Topology
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceHom
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.SchurOrthogonality
 
-@[expose] public section
-
 /-!
 # Haar integrals of traces: the convolution of characters
 
@@ -64,6 +62,8 @@ convolution of class functions, and `0` for the characters of inequivalent repre
   integrated against the normalised Haar measure of the compact gauge group, after
   `eq:lattice-measure`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Module
 

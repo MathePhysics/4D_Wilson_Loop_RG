@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
 
-@[expose] public section
-
 /-!
 # Bloch cosets: the decomposition along the translations which fix a character
 
@@ -65,6 +63,8 @@ fundamental domain they are the Bloch waves (`ForMathlib/RepresentationTheory/Bl
   `Representation.isKerIntertwining_iff_commute` unfold this.
 * The convention of `Representation.translation` is discussed in its docstring.
 -/
+
+@[expose] public section
 
 open Finset
 

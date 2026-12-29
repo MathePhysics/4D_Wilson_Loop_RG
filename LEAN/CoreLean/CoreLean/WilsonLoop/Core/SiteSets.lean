@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.Localisation
 
-@[expose] public section
-
 /-!
 # Unions of cubes as sets of sites, and their distances
 
@@ -63,6 +61,8 @@ sites.
 * `CoreLean.WilsonLoop.CubeGrid.dinf_le_side_sub_one_of_mem_sites`: two sites of a cube of side
   `s` lie within the distance `s - 1`.
 -/
+
+@[expose] public section
 
 open Finset
 

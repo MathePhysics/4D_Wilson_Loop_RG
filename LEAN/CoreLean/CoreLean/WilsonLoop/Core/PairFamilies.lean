@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.Pairs
 public import Mathlib.Analysis.Calculus.FDeriv.Pi
 
-@[expose] public section
-
 /-!
 # Holomorphic families of pairs, and holomorphy on sets of pairs
 
@@ -72,6 +70,8 @@ arguments.
   values in `M`; with `D ⊆ M` the condition of lying in `M` is that of lying in `D`, and
   `PairOn.HolomorphicAlong G 𝒜 D f` is stated with `D ∩ M`.
 -/
+
+@[expose] public section
 
 open Set Filter Topology
 

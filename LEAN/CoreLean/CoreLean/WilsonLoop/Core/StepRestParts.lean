@@ -47,10 +47,12 @@ theorem samePair_current (hG : G.LieInput) {S : SeqDom} {X : Set (Tor (ellT S.L 
   ⟨h, fun _ _ hx => current_congr_interior hG h hx⟩
 
 /-- `L³ω_M ≤ 1` from `L⁴ω_M ≤ ½`. -/
-theorem cube_layerOmega_le {S : SeqDom} {mw : ℕ} {F : WalkNums} (h : (S.L : ℝ) ^ 4 * layerOmega S mw F ≤ 1 / 2) :
-    (S.L : ℝ) ^ 3 * layerOmega S mw F ≤ 1 := by
+theorem cube_layerOmega_le {S : SeqDom} {F : WalkNums} (h :
+    (S.L : ℝ) ^ 4 * layerOmega S F ≤ 1 / 2) :
+    (S.L : ℝ) ^ 3 * layerOmega S F ≤ 1 := by
   have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
-  have h1 := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hL (by norm_num : 3 ≤ 4)) (Real.exp_pos (-(1 / 2 * (F.δ / 4 / 2) * (S.R * S.L ^ (S.mM - mw) * S.L ^ mw : ℕ)))).le
+  have h1 := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hL (by norm_num : 3 ≤ 4))
+    (Real.exp_pos _).le (a := layerOmega S F)
   exact h1.trans (h.trans (by norm_num))
 
 /-- A configuration is the pair of itself and the form `0`. -/
@@ -127,7 +129,8 @@ theorem StepWalkField.isExponentPart_layer (h : StepWalkField O g 𝒜 Bb ε ℋ
     {Φ : FinerIdx hj.le → Form1 N (SequenceAverages.N0 𝒢.S) → ℂ} {lay : FinerIdx hj.le → ℕ} {ϱ : Fin (n + 1) → ℝ} (hϱ : ∀ j, 0 ≤ ϱ j)
     (hlay : ∀ i ∈ T, lay i ≤ n ∧ ∀ x ∈ fineSet 𝒢.S i.dom, oldScale 𝒢.S n mw hmw' hC x ≤ lay i) (hconn : ∀ i ∈ T, Cubes.IsConn i.2)
     (hreads : ∀ i ∈ T, FormReads i.dom (Φ i)) (hterm : ∀ i ∈ T, FormFam hG 𝒢.S i.dom n F.β 𝒢.D.U ts (Φ i) (ϱ i.1 * Real.exp (-(κ' * i.size))))
-    {ε' : Fin (n + 1) → ℝ} (hε0 : ∀ j, 0 ≤ ε' j) (hε : ∀ i ∈ T, ((𝒢.S.L : ℝ) ^ 3 * layerOmega 𝒢.S mw F) ^ (n - lay i - 1) ≤ ε' i.1)
+    {ε' : Fin (n + 1) → ℝ} (hε0 : ∀ j, 0 ≤ ε' j) (hε : ∀ i ∈ T, ((𝒢.S.L : ℝ) ^ 3 * layerOmega 𝒢.S F)
+        ^ (n - lay i - 1) ≤ ε' i.1)
     {b₀ : FinerIdx hj.le → ℂ} {b₁ : 𝒢.Fld → FinerIdx hj.le → ℂ} (h₁ : ∀ A ∈ 𝒜, ∀ i ∈ T, Φ i (ℋ A) = b₁ A i) (h₀ : ∀ i ∈ T, Φ i 0 = b₀ i) :
     IsExponentPart 𝒜 κ' (2 ^ 39 * PolymerGrid.D7 * (1 + 3 * cζ) * (η / ts) *
         ∑ j ∈ T.image Sigma.fst, (𝒢.S.L : ℝ) ^ (4 * (n - (j : ℕ))) * ε' j * ϱ j) (fun A => ∑ i ∈ T, (b₁ A i - b₀ i))
@@ -138,7 +141,7 @@ theorem StepWalkField.isExponentPart_layer (h : StepWalkField O g 𝒜 Bb ε ℋ
       nums := StepObjs.fieldNums_background O hsz hC₁₉ hβ (by omega) (h.rows_le A hA)
       L11 := hL
       β_le := hβ1
-      Lω := cube_layerOmega_le hsz.exp4
+      Lω := cube_layerOmega_le (layerOmega_eq_walkSeq 𝒢.S n mw hmw' hC F ▸ hsz.exp4)
       V_mem := 𝒢.D.U_G
       α_nonneg := le_rfl
       α_le := by rw [mul_zero]; exact zero_le_one
@@ -183,7 +186,7 @@ theorem StepWalkField.isExponentPart_boundary (h : StepWalkField O g 𝒜 Bb ε 
     {b₀ : ι → ℂ} {b₁ : 𝒢.Fld → ι → ℂ} (h₁ : ∀ A ∈ 𝒜, ∀ i ∈ T, (τ i).Φ (ℋ A) = b₁ A i) (h₀ : ∀ i ∈ T, (τ i).Φ 0 = b₀ i) :
     IsExponentPart 𝒜 κ' (2 ^ 27 * (1 + 3 * cζ) * (η / ts) *
         (nearFactor 𝒢.S n F d₀ * ∑ i : Fin (n + 1), (𝒢.S.L : ℝ) ^ (4 * (n - (i : ℕ))) *
-          ((𝒢.S.L : ℝ) ^ 3 * layerOmega 𝒢.S mw F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀))
+          ((𝒢.S.L : ℝ) ^ 3 * layerOmega 𝒢.S F) ^ (n - (i : ℕ) - 1) * Nc i + PolymerGrid.D7 * B₀))
       (fun A => ∑ i ∈ T, (b₁ A i - b₀ i))
       fun Y A => boundaryPot O (Quad.move 𝒢.D.U (bgV hG (WalkFamilies.walkSeq 𝒢.S n mw hmw' hC) 𝒢.D.U)) g A T τ Y := by
   have hset : ∀ A ∈ 𝒜, ∀ Y, BoundarySetting O 𝒢.D.U (bgV hG (WalkFamilies.walkSeq 𝒢.S n mw hmw' hC) 𝒢.D.U) g A 𝒢.D.U 0 0 T τ near w d₀ Nc κ' B₀
@@ -192,7 +195,7 @@ theorem StepWalkField.isExponentPart_boundary (h : StepWalkField O g 𝒜 Bb ε 
       nums := StepObjs.fieldNums_background O hsz hC₁₉ hβ (by omega) (h.rows_le A hA)
       L11 := hL
       β_le := hβ1
-      Lω := cube_layerOmega_le hsz.exp4
+      Lω := cube_layerOmega_le (layerOmega_eq_walkSeq 𝒢.S n mw hmw' hC F ▸ hsz.exp4)
       V_mem := 𝒢.D.U_G
       α_nonneg := le_rfl
       α_le := by rw [mul_zero]; exact zero_le_one

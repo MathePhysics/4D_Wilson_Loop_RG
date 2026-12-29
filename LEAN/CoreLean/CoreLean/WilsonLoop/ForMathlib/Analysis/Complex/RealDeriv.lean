@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Calculus.ContDiff.RestrictScalars
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 
-@[expose] public section
-
 /-!
 # The iterated derivatives of the restriction of a holomorphic map to the real line
 
@@ -26,6 +24,8 @@ slice `t ↦ g (x + t • 1)` (`ContDiffAt.iteratedDeriv_comp_line`), and over `
 derivatives of a map of class `C^k` over `ℂ`.  Compare Mathlib's `HasDerivAt.comp_ofReal`
 (order one, values in `ℂ`).  A Mathlib candidate, for `Mathlib/Analysis/Complex/RealDeriv.lean`.
 -/
+
+@[expose] public section
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
 

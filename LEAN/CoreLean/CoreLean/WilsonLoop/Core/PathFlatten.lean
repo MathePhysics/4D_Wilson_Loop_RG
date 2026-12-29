@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Sanity.Gauge
 
-@[expose] public section
-
 /-!
 # Paths: concatenations, flattens, and products along a path under conjugations
 
@@ -42,6 +40,8 @@ the operators `π(U(b))` of a representation).
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), Section `sec:dressed-loops`(a), (c),
   def:dressed-loop(iii) (`eq:covariance-law`).
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

@@ -83,7 +83,7 @@ theorem exists_oldPotentials {R₀ : SeqDom} {m₁ : ℕ} {Dt : ThresholdData} {
     {hΩ : DistGE (8 * (C.M * C.R (n + 1) * C.L ^ (n + 1))) ((t.label.step σ S.hLR).toDomainSeq.Ω (n + 1)) (t.label.Z n)}
     (hR24' : ∀ i ≤ n + 1, 24 ≤ C.R i) (hMw : (24 + 2 * F.RW) * C.L ^ 𝔫.mw * C.L ≤ C.L ^ C.eM) (hm₁ : 6 * C.L * (21 * C.L) * C.L ^ m₁ ≤ C.L ^ 𝔫.mw) (hMT : 10 * C.L ^ C.eM < C.L ^ C.mT)
     {m₂ R₁' : ℕ} {CS δ₀ : ℝ} (hsz : StepSizes S.seqDom n 𝔫.mw hmw' hC (F.δ / 4) m₂ R₁' CS δ₀) (hSq : MoveSeq (hS R₀) (oldSeq S.seqDom n)) (hmw3 : 3 ≤ 𝔫.mw)
-    (hLω : (C.L : ℝ) ^ 12 * layerOmega S.seqDom 𝔫.mw F ≤ 1 / 2)
+    (hLω : (C.L : ℝ) ^ 12 * layerOmega S.seqDom F ≤ 1 / 2)
     (hκc : κ ≤ c.κ) (hκ7 : 5 * (kappaC + 7) ≤ c.κ) (hκp : 2 ^ 10 * c.κ ≤ κp) (hβQ1 : Q.βd < 1) (hB : c.B₀ = B₀) (hϱ : ∀ i ≤ n, 0 ≤ c.ϱ i ∧ c.ϱ i ≤ s.ĝ i ^ κ₀)
     (hdep : c.collection.depthConstant { Dt with γ := γ, γ_pos := hγ } C f cρ ≤ KD) (hρ₀ : ∀ i ≤ n, c.collection.ρ₀ i = s.α₀ i / f) (hρ₁ : ∀ i ≤ n, c.collection.ρ₁ i = s.α₁ i / f)
     (hρ₂ : ∀ i ≤ n, c.collection.ρ₂ i = cρ * c.collection.ρ₀ i) (hβc : ∀ j < n, |(Dc.coupling j ^ 2)⁻¹ - (Dc.coupling (j + 1) ^ 2)⁻¹| ≤ βw)

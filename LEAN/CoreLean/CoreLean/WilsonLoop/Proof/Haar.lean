@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Lattice.GField
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
 public import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
 
-@[expose] public section
-
 /-!
 # The Haar measure of the gauge group and of the gauge fields
 
@@ -33,6 +31,8 @@ instances which the later files use about these measures.
   fields form a Borel space (`CoreLean.WilsonLoop.GField.instBorelSpace`): continuous functions of
   several gauge fields are measurable.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

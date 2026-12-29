@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.ActivityRestrict
 
-@[expose] public section
-
 /-!
 # The operators of the walk families at the background
 
@@ -56,6 +54,8 @@ factorisation.  This file bundles them, at one parameter `λ` and at all of them
 * Core, `def:fluctuation-activities`(iii), `lem:fluctuation-identity`(i)–(iii) and their proofs,
   `lem:activity-term` (the steps A–C), `lem:walk-expansion-parameters`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.BlocksPatches
 public import CoreLean.WilsonLoop.Core.Scales
 
-@[expose] public section
-
 /-!
 # Sequences of domains
 
@@ -77,6 +75,8 @@ there.  A map from `DomainSeq` to `SeqDom` (needed to use `lem:summation` and th
 stated on `SeqDom`, such as `CoreLean.SFBounds.Xc`) is not formalised: it needs the comparison of
 `CoreLean.Blocks.dinf` with the real distance of the closed cells.
 -/
+
+@[expose] public section
 
 open Finset
 

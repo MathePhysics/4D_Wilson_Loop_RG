@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.ScaleSite
 public import CoreLean.WilsonLoop.Proof.Corners
 public import CoreLean.WilsonLoop.Sanity.Gauge
 
-@[expose] public section
-
 /-!
 # A loop read on a finer lattice
 
@@ -27,6 +25,8 @@ twice, and defines the loop `CoreLean.WilsonLoop.Loop.refine` which it forms.
 * `CoreLean.WilsonLoop.Loop.nodup_refinePath`: a loop read on the finer lattice visits no site
   twice.
 -/
+
+@[expose] public section
 
 noncomputable section
 

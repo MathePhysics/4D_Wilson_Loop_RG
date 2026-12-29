@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.Analytic.Constructions
 public import Mathlib.Data.Finset.Piecewise
 
-@[expose] public section
-
 /-!
 # Analyticity of a piecewise family of points of a finite product
 
@@ -25,6 +23,8 @@ parameters `s(Δ)` (`lem:parameter-expansion`), when some of the parameters are 
 base point: `p ↦ t.piecewise p s` is analytic.  A Mathlib candidate, next to
 `AnalyticAt.pi` in `Mathlib/Analysis/Analytic/Constructions.lean`.
 -/
+
+@[expose] public section
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {D : Type*} [NormedAddCommGroup D] [NormedSpace 𝕜 D] {ι : Type*} [Fintype ι]

@@ -1,9 +1,10 @@
 module
 
-public import CoreLean.WilsonLoop.Core.FlatNumbers
+public import CoreLean.DT3
+public import CoreLean.SmallPlaquettes
 public import CoreLean.WilsonLoop.Core.ConstantShift
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.FlatNumbers
+public import CoreLean.WilsonLoop.Core.LinearGauge
 
 /-!
 # The numbers of a field in a gauge
@@ -17,6 +18,8 @@ field `U`.
 * `GaugeOn.norm_sub_le`: the differences of `Ad_vf` from the covariant differences of `f`.
 * `GaugeOn.flat1`: the lemma for a `1`-form.
 -/
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

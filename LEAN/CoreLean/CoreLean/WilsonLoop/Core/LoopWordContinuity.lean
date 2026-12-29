@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.
 public import CoreLean.WilsonLoop.Lattice.GField
 public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 
-@[expose] public section
-
 /-!
 # Continuity and smoothness of the words of the loops in the transports and the insertions
 
@@ -64,6 +62,8 @@ insertions which are only measurable, as some are in [WL] `sec:large-field-step`
 
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), Section `sec:dressed-loops`(c) and `eq:pre-grouping`.
 -/
+
+@[expose] public section
 
 open Finset PiTensorProduct
 
