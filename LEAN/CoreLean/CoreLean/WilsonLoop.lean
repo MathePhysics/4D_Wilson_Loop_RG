@@ -217,6 +217,7 @@ public import CoreLean.WilsonLoop.Core.BoxExpansionFamily
 public import CoreLean.WilsonLoop.Core.BoxExpansionNumbers
 public import CoreLean.WilsonLoop.Core.BoxExponentBounds
 public import CoreLean.WilsonLoop.Core.BoxExponentFamily
+public import CoreLean.WilsonLoop.Core.BoxExtension
 public import CoreLean.WilsonLoop.Core.BoxExtensionNumbers
 public import CoreLean.WilsonLoop.Core.BoxFactorCovariance
 public import CoreLean.WilsonLoop.Core.BoxFieldLocality
@@ -235,6 +236,7 @@ public import CoreLean.WilsonLoop.Core.BoxHessianPureGauge
 public import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 public import CoreLean.WilsonLoop.Core.BoxLandauGauge
 public import CoreLean.WilsonLoop.Core.BoxLastTest
+public import CoreLean.WilsonLoop.Core.BoxLastTestExtension
 public import CoreLean.WilsonLoop.Core.BoxNormaliserChart
 public import CoreLean.WilsonLoop.Core.BoxOldAction
 public import CoreLean.WilsonLoop.Core.BoxPair
@@ -2105,6 +2107,7 @@ public import CoreLean.WilsonLoop.Core.TransportedGauge
 public import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 public import CoreLean.WilsonLoop.Core.TreatedCoupling
 public import CoreLean.WilsonLoop.Core.TreeLoops
+public import CoreLean.WilsonLoop.Core.TreeLoopsTorus
 public import CoreLean.WilsonLoop.Core.TrivialActionFamily
 public import CoreLean.WilsonLoop.Core.TrivialActionInvariance
 public import CoreLean.WilsonLoop.Core.TrivialBackgroundField
