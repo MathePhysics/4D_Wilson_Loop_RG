@@ -2632,6 +2632,7 @@ public import CoreLean.WilsonLoop.Core.StageStepComparison
 public import CoreLean.WilsonLoop.Core.StageTestAction
 public import CoreLean.WilsonLoop.Core.StageTestExponents
 public import CoreLean.WilsonLoop.Core.StageTests
+public import CoreLean.WilsonLoop.Core.StageZeroRegular
 public import CoreLean.WilsonLoop.Core.StarFormOperator
 public import CoreLean.WilsonLoop.Core.StarGammaFactor
 public import CoreLean.WilsonLoop.Core.StationaryTest
@@ -3376,8 +3377,12 @@ public import CoreLean.WilsonLoop.Core.UnitTransportTransfer
 public import CoreLean.WilsonLoop.Core.UntreatedChain
 public import CoreLean.WilsonLoop.Core.UntreatedChainConfigs
 public import CoreLean.WilsonLoop.Core.UntreatedChainCosts
+public import CoreLean.WilsonLoop.Core.UntreatedFactor
+public import CoreLean.WilsonLoop.Core.UntreatedLineage
 public import CoreLean.WilsonLoop.Core.UntreatedMass
+public import CoreLean.WilsonLoop.Core.UntreatedNumbers
 public import CoreLean.WilsonLoop.Core.UntreatedPointwise
+public import CoreLean.WilsonLoop.Core.UntreatedRegular
 public import CoreLean.WilsonLoop.Core.VacuumActivityBound
 public import CoreLean.WilsonLoop.Core.VacuumBound
 public import CoreLean.WilsonLoop.Core.VacuumClusters

@@ -101,6 +101,8 @@ structure StepTermData (K : StepConsts G) (D : DensityCouplings N C) (t : Formed
   t' : ℝ≥0∞
   threshold_eq : t' = ENNReal.ofReal (Φ.K₁ * Φ.s.ϑ n)
   isRegionStep : IsRegionStep 𝒲 D t.2 T t' p.region p.R p.newΛ
+  /-- The constant of the regular data of the step is at most that of the layer `n`. -/
+  data_le : Φ.c.historyTests.newDataConstant T.ε ≤ Φ.δd n
   hj : n + 1 ≤ (refStep T p.region p.R p.newΛ).seqDom.k
   hmw : 𝒲.𝔫.mw ≤ (oldSeq (refStep T p.region p.R p.newΛ).seqDom n).mM
   hC : RetainedBaseCells (oldSeq (refStep T p.region p.R p.newΛ).seqDom n) 𝒲.𝔫.mw
