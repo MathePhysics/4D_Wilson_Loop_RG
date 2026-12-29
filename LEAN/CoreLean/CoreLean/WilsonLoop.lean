@@ -81,6 +81,7 @@ public import CoreLean.WilsonLoop.Core.AverageDefinedGauge
 public import CoreLean.WilsonLoop.Core.AverageDomain
 public import CoreLean.WilsonLoop.Core.AverageLatticeSymm
 public import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
+public import CoreLean.WilsonLoop.Core.AverageNearOne
 public import CoreLean.WilsonLoop.Core.AverageOrderMoved
 public import CoreLean.WilsonLoop.Core.AveragePlaquetteEnergy
 public import CoreLean.WilsonLoop.Core.AveragePlaquettes
@@ -89,6 +90,7 @@ public import CoreLean.WilsonLoop.Core.AverageStencil
 public import CoreLean.WilsonLoop.Core.AverageTranslation
 public import CoreLean.WilsonLoop.Core.AveragedData
 public import CoreLean.WilsonLoop.Core.AveragedPlaquettes
+public import CoreLean.WilsonLoop.Core.AveragedPlaquettesLocal
 public import CoreLean.WilsonLoop.Core.AveragesRegularData
 public import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 public import CoreLean.WilsonLoop.Core.AwayFromOldPlaquettes
@@ -201,6 +203,7 @@ public import CoreLean.WilsonLoop.Core.BlockAverageLocality
 public import CoreLean.WilsonLoop.Core.BlockAverageNearOne
 public import CoreLean.WilsonLoop.Core.BlockBondFields
 public import CoreLean.WilsonLoop.Core.BlockCentre
+public import CoreLean.WilsonLoop.Core.BlockCirculation
 public import CoreLean.WilsonLoop.Core.BlockClosedAverages
 public import CoreLean.WilsonLoop.Core.BlockFieldLog
 public import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
@@ -359,6 +362,7 @@ public import CoreLean.WilsonLoop.Core.BoxFirstOrderComparison
 public import CoreLean.WilsonLoop.Core.BoxFluctuation
 public import CoreLean.WilsonLoop.Core.BoxFluctuationAction
 public import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
+public import CoreLean.WilsonLoop.Core.BoxFormBound
 public import CoreLean.WilsonLoop.Core.BoxFrameCover
 public import CoreLean.WilsonLoop.Core.BoxFrameField
 public import CoreLean.WilsonLoop.Core.BoxFrames
@@ -377,8 +381,11 @@ public import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 public import CoreLean.WilsonLoop.Core.BoxLandauGauge
 public import CoreLean.WilsonLoop.Core.BoxLastTest
 public import CoreLean.WilsonLoop.Core.BoxLastTestExtension
+public import CoreLean.WilsonLoop.Core.BoxLayerPoints
 public import CoreLean.WilsonLoop.Core.BoxNormaliserChart
 public import CoreLean.WilsonLoop.Core.BoxOldAction
+public import CoreLean.WilsonLoop.Core.BoxOutwardBonds
+public import CoreLean.WilsonLoop.Core.BoxOutwardLayer
 public import CoreLean.WilsonLoop.Core.BoxPair
 public import CoreLean.WilsonLoop.Core.BoxPairBackgroundNear
 public import CoreLean.WilsonLoop.Core.BoxPairBase
@@ -726,6 +733,7 @@ public import CoreLean.WilsonLoop.Core.ConstituentPotHolo
 public import CoreLean.WilsonLoop.Core.ConstituentPotTransform
 public import CoreLean.WilsonLoop.Core.ConstituentPotentials
 public import CoreLean.WilsonLoop.Core.ConstrainedMinimiserVertices
+public import CoreLean.WilsonLoop.Core.ConstraintFirstOrder
 public import CoreLean.WilsonLoop.Core.ConstraintJacobian
 public import CoreLean.WilsonLoop.Core.ConstraintLocality
 public import CoreLean.WilsonLoop.Core.ConstructionCredit
@@ -2418,6 +2426,7 @@ public import CoreLean.WilsonLoop.Core.RetainedVariationalData
 public import CoreLean.WilsonLoop.Core.RotatedFamilies
 public import CoreLean.WilsonLoop.Core.RotatedPair
 public import CoreLean.WilsonLoop.Core.RotationTwist
+public import CoreLean.WilsonLoop.Core.RowMeanLayers
 public import CoreLean.WilsonLoop.Core.RunWidths
 public import CoreLean.WilsonLoop.Core.SFCovBridge
 public import CoreLean.WilsonLoop.Core.SFOneLayerFibreAPI
@@ -3008,6 +3017,8 @@ public import CoreLean.WilsonLoop.Core.StrictRoot
 public import CoreLean.WilsonLoop.Core.SuccessiveSequences
 public import CoreLean.WilsonLoop.Core.SummationNumbers
 public import CoreLean.WilsonLoop.Core.SupportActionExpansion
+public import CoreLean.WilsonLoop.Core.SupportAverageDerivative
+public import CoreLean.WilsonLoop.Core.SupportAverageLayers
 public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
 public import CoreLean.WilsonLoop.Core.SupportBackgroundField
 public import CoreLean.WilsonLoop.Core.SupportBackgroundReblock

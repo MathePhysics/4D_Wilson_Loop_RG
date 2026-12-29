@@ -182,7 +182,7 @@ theorem isHoleRefinement (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc 
   · obtain ⟨Q, hQ⟩ := isUnion_iff_exists.1 (IsUnion.biUnion hu)
     refine ⟨Q, hQ, fun q hq ↦ ?_⟩
     obtain ⟨w, hw⟩ := unionSites_nonempty.2 (singleton_nonempty q)
-    have hwW : w ∈ ℓ.chainNbhd P 𝒳 2 := 
+    have hwW : w ∈ ℓ.chainNbhd P 𝒳 2 :=
       hQ.subset (unionSites_mono (singleton_subset_iff.2 hq) hw)
     obtain ⟨X, hX, hwX⟩ := mem_chainNbhd.1 hwW
     refine h𝒳.subset_and_distGE_or_distGE hY hX (by norm_num : 2 ≤ 10) ?_

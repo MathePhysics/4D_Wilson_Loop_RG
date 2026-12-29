@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComponentSupport
+public import CoreLean.WilsonLoop.Core.MinimiserSetting
 public import CoreLean.WilsonLoop.Core.DomainPlaquettes
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.StageBoundaryRegion
