@@ -118,14 +118,6 @@ theorem IsStepGaugeInvariant.mulIntegrand (hf : f.IsStepGaugeInvariant c hk)
   have h := hφ.1.comp₂ hφ.2 (· * ·)
   rwa [← funext (f.fibreReducedIntegrand_mulIntegrand W hW c φ)] at h
 
-variable (f) in
-/-- **The reduced integrand at fixed fields of the components is nonnegative** for a positive term:
-the densities of the components are, and so is `Φ` (`CoreTerm.reducedIntegrand_nonneg`). -/
-theorem fibreReducedIntegrand_nonneg (ht : t.IsPositive) (φ : f.Fields)
-    (V : GField G (C.cellNum n)) : 0 ≤ f.fibreReducedIntegrand c φ V := by
-  rw [fibreReducedIntegrand, NNReal.smul_def]
-  exact smul_nonneg NNReal.zero_le_coe (CoreTerm.reducedIntegrand_nonneg ht _)
-
 end DensityTerm.ComponentForm
 
 /-! ### The step of a term with a factor -/

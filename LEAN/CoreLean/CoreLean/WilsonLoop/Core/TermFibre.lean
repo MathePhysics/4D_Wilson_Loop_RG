@@ -499,12 +499,13 @@ theorem fibreReducedIntegrand_glue (φ : f.Fields) (Vj : t.haarBonds → G.carri
   rw [fibreReducedIntegrand, fibrePoint_restrict_glue, GField.restrict_glue]
 
 open scoped ComplexOrder in
-/-- The reduced integrand of a positive term on the fibres is nonnegative: the densities are, and
-so is the reduced integrand (`CoreTerm.reducedIntegrand_nonneg`). -/
-theorem fibreReducedIntegrand_nonneg (h : t.IsPositive) (φ : f.Fields) (V : GField G (C.cellNum n)) :
-    0 ≤ f.fibreReducedIntegrand c φ V := by
-  rw [fibreReducedIntegrand, NNReal.smul_def, Complex.real_smul]
-  exact mul_nonneg (Complex.zero_le_real.2 (NNReal.coe_nonneg _)) (CoreTerm.reducedIntegrand_nonneg h _)
+variable (f) in
+/-- **The reduced integrand at fixed fields of the components is nonnegative** for a positive term:
+the densities of the components are, and so is `Φ` (`CoreTerm.reducedIntegrand_nonneg`). -/
+theorem fibreReducedIntegrand_nonneg (ht : t.IsPositive) (φ : f.Fields)
+    (V : GField G (C.cellNum n)) : 0 ≤ f.fibreReducedIntegrand c φ V := by
+  rw [fibreReducedIntegrand, NNReal.smul_def]
+  exact smul_nonneg NNReal.zero_le_coe (CoreTerm.reducedIntegrand_nonneg ht _)
 
 theorem fibreReducedIntegrand_toBlock (x : t.Field) :
     f.fibreReducedIntegrand c (f.split x).2 (t.toBlock x) =

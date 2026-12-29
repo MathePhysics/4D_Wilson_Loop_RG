@@ -298,7 +298,7 @@ theorem isPositive_newStepTerm (hpos : t.IsPositive) :
   rw [integrand_newStepTerm]
   split_ifs
   · exact StepIdentitySetting.stepTermIntegrand_nonneg_of_complex _ _ _ _ _
-      (fibreReducedIntegrand_nonneg hpos _) _ _ _
+      (f.fibreReducedIntegrand_nonneg hpos _) _ _ _
   · exact le_rfl
 
 /-! ### `eq:step-term` -/
