@@ -1683,6 +1683,7 @@ public import CoreLean.WilsonLoop.Core.StageChainOpenPos
 public import CoreLean.WilsonLoop.Core.StageChainStep
 public import CoreLean.WilsonLoop.Core.StageChainVariables
 public import CoreLean.WilsonLoop.Core.StageChangeOfVariables
+public import CoreLean.WilsonLoop.Core.StageCoercive
 public import CoreLean.WilsonLoop.Core.StageCoordinateField
 public import CoreLean.WilsonLoop.Core.StageCoordinateSets
 public import CoreLean.WilsonLoop.Core.StageCoordinates
