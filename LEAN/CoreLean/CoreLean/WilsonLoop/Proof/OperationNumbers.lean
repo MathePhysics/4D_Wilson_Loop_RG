@@ -99,6 +99,11 @@ structure IsOperationNumbers : Prop where
     ∀ x, S.tube.IsHistory S.K S.k x → ∀ n ≤ S.k,
       𝔇.c.minimiser.IsStageNumbers 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc c
         (𝔇.c.stageNumbers (S.parameterSystem x).coupling) (𝔇.op n) n
+  /-- `2a_⋆ ≤ a^v_1` (Core `eq:a-star`: `a_⋆ ≤ a_∘ ≤ C_s a^v_1 / (8 C_s B₃)`): the data of the
+  stages lie where the minimiser in the axial gauge is known to be continuous
+  (`thm:background-field`(iii)), which the openness of the domain of the stages reads
+  (`lem:stage-coordinates`, `MinimiserConstants.IsStageNumbers.mem_interior_stageChainDomain`). -/
+  two_mul_aStar_le_a₁v : ∀ n ≤ S.k, 2 * (𝔇.op n).aStar ≤ 𝔇.c.minimiser.a₁v
   /-- The bound `γ` of the couplings is below a number `γ₀` of `prop:box-denominator` ([WL]
   `app:constants`, stage 6: `γ` is chosen after the other constants of the construction).  The
   proposition itself is not a clause (`IsOperationNumbers.hasBoxDensityBounds` derives its
@@ -209,7 +214,7 @@ boxes have thresholds of the couplings (`MinimiserConstants.HasBoxDensityThresho
 for `K` beyond some thresholds and every large `M_c`), and numbers `b` of the box there is a block
 size `Mmin` such that this holds for all constants `C` chosen before `γ` which fit the numbers `Q`
 of the Core on a step, with `M ≥ Mmin` and `p₀ > 0`, and every `a_⋆` with `2 a_⋆ ≤ c` for a number
-`c` of `lem:stage-coordinates`.
+`c` of `lem:stage-coordinates` and `2 a_⋆ ≤ a^v_1` (`eq:a-star`).
 
 * The sizes follow from `ℓ_𝕋 ≥ 2 L⁴ M R_i a_i` (`TubeSetting.Admits`), as `2 · 49⁴ ≥ 516`.
 * `Mmin` and `p₀ > 0` are the hypotheses of `prop:box-denominator` on the constants.
@@ -218,14 +223,14 @@ theorem exists_eventually_isOperationNumbers (hL : 49 ≤ L) (hK : K.IsMinimalOr
     (hbox : K.HasBoxDensityThresholds hrG hG eMc) (b : K.BoxConstants hrG hG eMc) :
     ∃ Mmin : ℕ, ∀ (Q : StepConstants) (C : PreCouplingConstants L), K.IsStepConstants hrG hG eMc Q →
       C.FitsStepConstants eMc Q → Mmin ≤ L ^ C.m → 0 < C.p₀ →
-      ∀ {c aStar : ℝ}, 0 < c → K.IsStageConstant hrG hG c → 2 * aStar ≤ c →
+      ∀ {c aStar : ℝ}, 0 < c → K.IsStageConstant hrG hG c → 2 * aStar ≤ c → 2 * aStar ≤ K.a₁v →
         C.EventuallyForallTubeSettings fun _ S ↦ ∀ 𝔇 : RunData S.cubeSystem G,
           S.IsRunData 𝔇 → 𝔇.HasPreCouplingNumbers K eMc Q.O →
             𝔇.c.HasOperationNumbers (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar →
               𝔇.HasCoreNumbers → 𝔇.s = b.smallness ((L ^ C.m : ℕ) : ℝ) → S.Admits →
                 S.IsOperationNumbers 𝔇 := by
   obtain ⟨Mmin, ρmin, h⟩ := hbox _ _ b.isFreeDataConstants b.isCriticalClosedConstants
-  refine ⟨Mmin, fun Q C hQ hC hM hp c aStar hc₀ hc ha ↦ ?_⟩
+  refine ⟨Mmin, fun Q C hQ hC hM hp c aStar hc₀ hc ha ha₁ ↦ ?_⟩
   by_cases hex : ∃ γ₁, C.IsSmallCoupling γ₁
   swap
   · exact .of_forall fun γ hγ ↦ (hex ⟨γ, hγ⟩).elim
@@ -256,6 +261,8 @@ theorem exists_eventually_isOperationNumbers (hL : 49 ≤ L) (hK : K.IsMinimalOr
       exists_isStageConstant :=
         ⟨c, hnum.transport (p := fun _ hr K _ _ ↦ K.IsStageConstant hr hG c) hc,
           hstage hγ S 𝔇 h𝔇 hnum hop⟩
+      two_mul_aStar_le_a₁v := fun n _ ↦ (hop n).2.symm ▸
+        hnum.transport (p := fun _ _ K _ _ ↦ 2 * aStar ≤ K.a₁v) ha₁
       gamma_le_boxDensityThreshold := fun n _ ↦ by
         refine ⟨γ₀, hγle.trans (min_le_left _ _), ?_⟩
         rw [hs, (hop n).1]

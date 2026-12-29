@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Core.ComponentNearData
 public import CoreLean.WilsonLoop.Core.RLabelFirstClassTest
 public import CoreLean.WilsonLoop.Core.StageChainEnds
 public import CoreLean.WilsonLoop.Core.StageChainImage
-public import CoreLean.WilsonLoop.Core.StageChainInterior
+public import CoreLean.WilsonLoop.Core.StageChainContinuity
 public import CoreLean.WilsonLoop.Core.StageChainLocalData
 public import CoreLean.WilsonLoop.Core.StageChainOpenPos
 public import CoreLean.WilsonLoop.Core.StageComponentIntegral
@@ -413,7 +413,7 @@ theorem exists_nonempty_interior_stageChainDomain_historyDensity [ConnectedSpace
   -- a point at which every stage holds with room is an interior point of the domain
   exact preimage_interior_subset_interior_preimage
     ((hXo.continuous_stageSlabEquiv_symm _ hℓ).comp (Continuous.prodMk_right _))
-    (hN.mem_interior_stageChainDomain hc hXo 𝔇.hL _
+    (hN.mem_interior_stageChainDomain hc (hop.two_mul_aStar_le_a₁v (n + 1) hn) hXo 𝔇.hL _
       (fun j _ ↦ (hR.ε_eq j).trans_ne (ENNReal.ofReal_pos.2
         (S.couplingThreshold_ref_pos PC.A₀_pos PC.p₀ j)).ne') ho)
 

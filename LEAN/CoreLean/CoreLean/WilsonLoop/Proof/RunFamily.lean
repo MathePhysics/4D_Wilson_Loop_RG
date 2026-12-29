@@ -545,15 +545,16 @@ theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZer
   choose Mmin hop using fun b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc ↦
     exists_eventually_isOperationNumbers P.fortyNine_le_L P.isMinimalOrbit hbox b
   choose a₂ ha₂ Mtest htest using fun b ↦ exists_eventually_isTestedOperationNumbers b (htest b)
-  refine ⟨min a₁ (c / 2), lt_min ha₁ (half_pos hc₀), a₂, fun b ↦ max (Mmin b) (Mtest b), ha₂,
-    fun Q hQ ↦ ?_⟩
+  refine ⟨min a₁ (min (c / 2) (P.K.a₁v / 2)), lt_min ha₁ (lt_min (half_pos hc₀)
+    (half_pos P.K.a₁v_pos)), a₂, fun b ↦ max (Mmin b) (Mtest b), ha₂, fun Q hQ ↦ ?_⟩
   obtain ⟨ht, hreg⟩ := h Q hQ
-  refine ⟨ht.of_le (lt_min ha₁ (half_pos hc₀)) (min_le_left _ _),
+  refine ⟨ht.of_le (lt_min ha₁ (lt_min (half_pos hc₀) (half_pos P.K.a₁v_pos))) (min_le_left _ _),
     fun C hC hp hκ b aStar hM ha ha' ha₂' ↦ ?_⟩
   refine ((((eventually_isStepNumbers_runData hL hQ hC).and
     (hreg C hC (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ha (ha'.trans (min_le_left _ _)))).and
       (hop b Q C hQ hC ((le_max_left _ _).trans hM) hp hc₀ hc
-        ((le_div_iff₀' two_pos).1 (ha'.trans (min_le_right _ _))))).and
+        ((le_div_iff₀' two_pos).1 (ha'.trans ((min_le_right _ _).trans (min_le_left _ _))))
+        ((le_div_iff₀' two_pos).1 (ha'.trans ((min_le_right _ _).trans (min_le_right _ _)))))).and
           (htest b C ((le_max_right _ _).trans hM) hp.le hκ Q.O ha ha₂')).eventually_forall ?_
   intro γ hγ h T R
   -- the constants of the densities, with the bounds of the families of terms
