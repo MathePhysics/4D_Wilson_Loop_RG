@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoxActionCriticalLabel
+public import CoreLean.WilsonLoop.Core.StageActionSupport
 public import CoreLean.WilsonLoop.Core.BoxShellActionGradient
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrder
 
@@ -79,8 +81,11 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_box_le_card
   simp only [max_le_iff] at hϱ
   obtain ⟨hϱ₁, hϱ₂, hϱ₃⟩ := hϱ
   obtain ⟨Kc, c₁, hKc, hc₁, H₁⟩ := H₁ hMc hϱ₁ hc₁₄ hC₂₄ hbox
-  refine ⟨Kc, min c₁ c₂, hKc, by positivity, fun a ha hac ↦ ?_⟩
+  refine ⟨Kc, min (min c₁ c₂) (K.a₁v / Kd.Cd'), hKc,
+    lt_min (lt_min hc₁ hc₂) (div_pos K.a₁v_pos Kd.Cd'_pos), fun a ha hac ↦ ?_⟩
+  obtain ⟨hac, haK⟩ := le_min_iff.1 hac
   obtain ⟨hac₁, hac₂⟩ := le_min_iff.1 hac
+  rw [le_div_iff₀' Kd.Cd'_pos] at haK
   obtain ⟨c, hc, H₁⟩ := H₁ a ha hac₁
   refine ⟨c, hc, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX R ε rd V F Z hZ hrd hrdε hM₇ hsm 𝔠 h𝔠 B' ζ w₀ hw₀ hζ
@@ -119,9 +124,17 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_box_le_card
     refine le_trans (le_of_eq ?_) (single_le_sum (fun _ _ ↦ by positivity) hmem)
     rw [← Real.exp_add, (hX.stageLocalSeq hL 𝔫 P.depth).siteDist_comm]
     exact ((Real.exp_eq_one_iff _).2 (by ring)).symm
-  refine (H₂ hMc hϱ₂ h𝔫 h𝔱 (by positivity) hac₂ hZ.isRegularCentre le_rfl hs hsa h hw₀ hζ
+  rw [hS.plaquetteActionOn_pairMinimiser_sub_eq hMc h𝔫 (by positivity) haK
+    hZ.isRegularCentre (by have := hX.isActive.depth_lt; unfold OperationParams.oldOrder; omega)
+    ((by linarith : s ≤ 2 * a).trans (le_mul_of_one_le_left (by positivity) Kd.one_le_Cd))
+    (by linarith [Real.log_two_gt_d9]) (DomainSeq.exists_rows_of_isMoveOn hs hs₁ h.isMoveOn_left)
+    (DomainSeq.exists_rows_of_isMoveOn hs hs₁ h.isMoveOn_right)
+    (fun b _ _ _ ↦ by_contra fun hne ↦ by
+      have h₀ := hX.oldOrder_le_of_mem_boxBonds hL (hdiff 0 (Nat.zero_le _) _ hne).1
+      exact (Nat.not_lt_of_ge h₀) hX.isActive.one_le_oldOrder) ζ]
+  refine (H₂ hMc hϱ₂ h𝔫 h𝔱 (by positivity) hac₂ hZ.isRegularCentre le_rfl hs hsa h hw₀ (fun p hp ↦ hζ p (plaquettesIn_mono (ℓ.componentSupport_subset X) hp))
     (Q := (C.pi n ℓ.ord_le).unionSites X)
-    (fun p hp _ ↦ (mem_plaquettesIn.1 hp).2 (mem_plaqCorners_self ..))
+    (fun p hp _ ↦ ℓ.componentSupport_subset X ((mem_plaquettesIn.1 hp).2 (mem_plaqCorners_self ..)))
     (fun x _ ↦ mul_nonneg (by positivity) (hg₀ _)) fun x _ ↦ hrow x).trans ?_
   -- the sum over the sites
   have hsum : ∑ x ∈ (C.pi n ℓ.ord_le).unionSites X,
