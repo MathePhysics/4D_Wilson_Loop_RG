@@ -358,8 +358,16 @@ theorem norm_couplingError_le (hsep : ℓ.Separated) {φ : ℕ → Site C.size �
   have hX := h𝒳 X h.mem
   refine hX.norm_wilsonCouplingError_le hsep hφ hβ (ℓ.wilsonLayer 𝔟 X) c₁ c₀ ?_ ?_
   · intro p hp hx _
+    have hΩ : p.1 ∈ ℓ.Ω 1 := by
+      by_cases hxX : p.1 ∈ (C.pi n ℓ.ord_le).unionSites X
+      · exact by_contra fun h' ↦ (mem_sdiff.1 hx).2 (hX.sdiff_Ω_one_subset_oldNbhd 0
+          (mem_sdiff.2 ⟨hxX, h'⟩))
+      · exact ℓ.toDomainSeq.Ω_anti (Nat.one_le_of_lt hX.oldOrder_lt)
+          (hX.mem_Ω_of_mem_componentNbhd_of_notMem (mem_sdiff.1 hx).1 hxX)
     have ht := h.body_plaq p (mem_plaquettesIn.2 ⟨hp,
-      plaqCorners_subset_bodyDomain (mem_sdiff.1 hx).1 hp.ne⟩) (mem_sdiff.1 hx).2
+      subset_inter (plaqCorners_subset_bodyDomain (mem_sdiff.1 hx).1 hp.ne) fun z hz ↦
+        by_contra fun hzW ↦ ℓ.hasCollar_supportPlus.notMem_Ω_one_of_mem_plaqCorners hp.ne hz hzW
+          (mem_plaqCorners_self _ _ _) hΩ⟩) (mem_sdiff.1 hx).2
     have hs := C.spacing_pos
     have ht₀ := nonneg_of_mul_nonneg_left ((plaqDev c₁ p).coe_nonneg.trans ht)
       (pow_pos (div_pos (hs _) (hs _)) _)
@@ -369,7 +377,11 @@ theorem norm_couplingError_le (hsep : ℓ.Separated) {φ : ℕ → Site C.size �
   · intro p hp hx hw
     have hc := (hX.mem_sdiff_of_indicator_sub_wilsonInnerWeight_ne_zero (p := p) id hp hw).1
     rw [wilsonLayer, ite_eq_left (mem_sdiff.1 hx).1]
-    exact h.label_plaq p (mem_plaquettesIn.2 ⟨hp, hc⟩) (mem_sdiff.1 hx).2
+    have hΩ : p.1 ∈ ℓ.Ω 1 := by_contra fun h' ↦
+      (mem_sdiff.1 hx).2 (hX.sdiff_Ω_one_subset_oldNbhd 0 (mem_sdiff.2 ⟨(mem_sdiff.1 hx).1, h'⟩))
+    exact h.label_plaq p (mem_plaquettesIn.2 ⟨hp, subset_inter hc fun z hz ↦
+      by_contra fun hzW ↦ ℓ.hasCollar_supportPlus.notMem_Ω_one_of_mem_plaqCorners hp.ne hz hzW
+        (mem_plaqCorners_self _ _ _) hΩ⟩) (mem_sdiff.1 hx).2
 
 end AreSmallOld.IsWilsonTailAt
 
@@ -567,7 +579,7 @@ theorem exists_norm_wilsonPart_sub_local_le (hr : G.IsLogRadius r) (hG : G.LieIn
   · exact H₁ 𝔟 hK hcomp (hnum.mono (by simp) (by simp))
       hδ h𝒳 h.mem hsep hφ hs hβ hdepth hγ (V := V₁) (V' := V₀)
       (h.innerBonds hX hnum.le_L b).1 (h.innerBonds hX hnum.le_L b).2 h.innerData
-      m₁ m₀ ax₁ ax₀ j (fun x hx ↦ ((hj x).2.2 hx).1)
+      m₁ m₀ ax₁ ax₀ h.layerZero_eq j (fun x hx ↦ ((hj x).2.2 hx).1)
   · exact H₂ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff]))
       h𝒳 h.mem (fun _ _ _ ↦ by rw [cubeData_self])
       (fun _ _ _ _ _ ↦ (bondDeviation_self _ _).trans_le zero_le) h.freeData
