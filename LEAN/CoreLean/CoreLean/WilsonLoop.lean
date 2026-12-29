@@ -2020,6 +2020,7 @@ public import CoreLean.WilsonLoop.Core.SupportMovedMinimiser
 public import CoreLean.WilsonLoop.Core.SupportMovedMinimiserExists
 public import CoreLean.WilsonLoop.Core.SupportNumbers
 public import CoreLean.WilsonLoop.Core.SupportNumbersHessian
+public import CoreLean.WilsonLoop.Core.SupportParts
 public import CoreLean.WilsonLoop.Core.SupportPlusNeighbourhood
 public import CoreLean.WilsonLoop.Core.SupportReach
 public import CoreLean.WilsonLoop.Core.SupportReferenceFamily
