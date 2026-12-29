@@ -3736,6 +3736,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimi
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Norm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.PolydiscBounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ProductDefect
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesDiagonal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesMatrix
