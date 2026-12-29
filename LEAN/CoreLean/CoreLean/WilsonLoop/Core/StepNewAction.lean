@@ -92,7 +92,7 @@ theorem stepTermConstant_smul_exp_mul_eq {Sp : DensitySpaces N C} (ht : t.IsDens
     (hB : ∀ X ∈ (stepLabel T Ω R Λ).boundaryDomains (Fin.last n), (B hk X (PairOn.ofCurrent (C.spacing 0) c.hG _ (fieldStep hT y).background.toConfig)
         (t.stepFluct c f T Ω R Λ y) (t.pending (t.stepTermBase c f T Ω R Λ y)) 1
         fun i ↦ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields c.boundaryParams (fieldStep hT y).background (i + 1)) =
-      newBoundaryTerm Pt ((E hk).add Eg) (Rn hk) (C.spacing 0) c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
+      newBoundaryTerm Pt (E hk + Eg) (Rn hk) (C.spacing 0) c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
           (fieldStep hT y).background.toConfig X +
         ∑ j : Fin n, if h' : (j + 1 : ℕ) + ρ.depth C (j + 1) = n + 1 then
           (t.action.R (j + 1) (t.label.succ_le_k j)).collectedBoundaryInto (stepLabel T Ω R Λ) h' hk X
@@ -101,17 +101,17 @@ theorem stepTermConstant_smul_exp_mul_eq {Sp : DensitySpaces N C} (ht : t.IsDens
     (hout : ∀ X, IsConn X → Disjoint ((C.pi (n + 1) hk).unionSites X) ((C.r (n + 1) hk).unionSites (Ω : Finset _)) → Pt X = 0)
     (hin : ∀ X, IsConn X → (C.pi (n + 1) hk).unionSites X ⊆ (C.r (n + 1) hk).unionSites (shrink 1 Λ) →
       Pt X = ∑ z ∈ (C.cells (n + 1) hk).pointsIn ((C.pi (n + 1) hk).unionSites X),
-        ((E hk).add Eg) X (PairOn.ofCurrent (C.spacing 0) c.hG _ (fieldStep hT y).background.toConfig) z +
+        (E hk + Eg) X (PairOn.ofCurrent (C.spacing 0) c.hG _ (fieldStep hT y).background.toConfig) z +
           Rn hk X (PairOn.ofCurrent (C.spacing 0) c.hG _ (fieldStep hT y).background.toConfig))
     -- the values at the trivial pair are real
-    (hreal : (trivialSum T Ω R Λ ρ ((E hk).add Eg) (Rn hk)).im = 0) :
+    (hreal : (trivialSum T Ω R Λ ρ (E hk + Eg) (Rn hk)).im = 0) :
     𝒵 * Complex.exp ((((D.coupling n ^ 2)⁻¹ - (D.coupling (n + 1) ^ 2)⁻¹ - β - βc : ℝ) : ℂ) * weightedAction φ (fieldStep hT y).background.toConfig) =
-      Complex.exp ((stepNewTerm hΛ w I hI (t.action.extend (stepLabel T Ω R Λ) ρ φ Rn B (stepNewConst T Ω R Λ ρ ((E hk).add Eg) (Rn hk) cd)) S hS).exponent c
+      Complex.exp ((stepNewTerm hΛ w I hI (t.action.extend (stepLabel T Ω R Λ) ρ φ Rn B (stepNewConst T Ω R Λ ρ (E hk + Eg) (Rn hk) cd)) S hS).exponent c
         (D.extend n β βc E Ec) y) := by
-  have h1 := exponent_stepNewTerm_eq hΛ ρ φ Rn B (stepNewConst T Ω R Λ ρ ((E hk).add Eg) (Rn hk) cd) β βc E Ec (w := w) (I := I) (hI := hI) (S := S) (hS := hS) ht hW hε hcol hw
+  have h1 := exponent_stepNewTerm_eq hΛ ρ φ Rn B (stepNewConst T Ω R Λ ρ (E hk + Eg) (Rn hk) cd) β βc E Ec (w := w) (I := I) (hI := hI) (S := S) (hS := hS) ht hW hε hcol hw
     hy Eg hEc Pt hB fun X hX hXb => newBoundaryTerm_eq_zero (.ofCascade Ω R Λ) T.hLR hΛ hout hin hX hXb
-  have h2 : ((stepNewConst T Ω R Λ ρ ((E hk).add Eg) (Rn hk) cd : ℝ) : ℂ) =
-      t.action.const - trivialSum T Ω R Λ ρ ((E hk).add Eg) (Rn hk) - (stepExponentConstant T Ω cd : ℝ) := by
+  have h2 : ((stepNewConst T Ω R Λ ρ (E hk + Eg) (Rn hk) cd : ℝ) : ℂ) =
+      t.action.const - trivialSum T Ω R Λ ρ (E hk + Eg) (Rn hk) - (stepExponentConstant T Ω cd : ℝ) := by
     unfold stepNewConst
     rw [Complex.ofReal_sub, Complex.ofReal_sub, Complex.conj_eq_iff_re.1 (Complex.conj_eq_iff_im.2 hreal)]
   rw [h𝒵, ← Complex.exp_add]

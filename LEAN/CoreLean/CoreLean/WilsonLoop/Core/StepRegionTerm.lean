@@ -59,7 +59,7 @@ theorem isNewSummand_of_polymers {hn₀ : n ≤ Φ.D₀.toSeqDom.k} (ht : Φ.IsS
     (hB : ∀ y ∈ stepNewHistory hT t' Q, ∀ X ∈ (stepLabel T Ω R Λ).boundaryDomains (Fin.last n), (Bn hk X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep hT y).background.toConfig)
         (t.stepFluct Φ.c f T Ω R Λ y) (t.pending (t.stepTermBase Φ.c f T Ω R Λ y)) 1
         fun i ↦ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams (fieldStep hT y).background (i + 1)) =
-      newBoundaryTerm (Pt y) ((E hk).add Eg) (Rf' (n + 1) hk) (C.spacing 0) Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
+      newBoundaryTerm (Pt y) (E hk + Eg) (Rf' (n + 1) hk) (C.spacing 0) Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
           (fieldStep hT y).background.toConfig X +
         ∑ j : Fin n, if h' : (j + 1 : ℕ) + Φ.c.collection.depth C (j + 1) = n + 1 then
           (t.action.R (j + 1) (t.label.succ_le_k j)).collectedBoundaryInto (stepLabel T Ω R Λ) h' hk X
@@ -67,22 +67,22 @@ theorem isNewSummand_of_polymers {hn₀ : n ≤ Φ.D₀.toSeqDom.k} (ht : Φ.IsS
     (hout : ∀ y ∈ stepNewHistory hT t' Q, ∀ X, IsConn X → Disjoint ((C.pi (n + 1) hk).unionSites X) ((C.r (n + 1) hk).unionSites (Ω : Finset _)) → Pt y X = 0)
     (hin : ∀ y ∈ stepNewHistory hT t' Q, ∀ X, IsConn X → (C.pi (n + 1) hk).unionSites X ⊆ (C.r (n + 1) hk).unionSites (shrink 1 Λ) →
       Pt y X = ∑ z ∈ (C.cells (n + 1) hk).pointsIn ((C.pi (n + 1) hk).unionSites X),
-        ((E hk).add Eg) X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep hT y).background.toConfig) z +
+        (E hk + Eg) X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep hT y).background.toConfig) z +
           Rf' (n + 1) hk X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep hT y).background.toConfig))
-    (hreal : (trivialSum T Ω R Λ Φ.c.collection ((E hk).add Eg) (Rf' (n + 1) hk)).im = 0)
+    (hreal : (trivialSum T Ω R Λ Φ.c.collection (E hk + Eg) (Rf' (n + 1) hk)).im = 0)
     -- the clauses of the class at the last scale
-    (hlast : (newTerm hΛ hm φ (Rf' (n + 1)) Bn (stepNewConst T Ω R Λ Φ.c.collection ((E hk).add Eg) (Rf' (n + 1) hk) cd) a w Q).LastClauses Φ.c Φ.Sp)
-    (hbg : ∀ y ∈ stepNewHistory hT t' Q, (t.action.extend (stepLabel T Ω R Λ) Φ.c.collection φ (Rf' (n + 1)) Bn (stepNewConst T Ω R Λ Φ.c.collection ((E hk).add Eg) (Rf' (n + 1) hk) cd)).BackgroundIn
+    (hlast : (newTerm hΛ hm φ (Rf' (n + 1)) Bn (stepNewConst T Ω R Λ Φ.c.collection (E hk + Eg) (Rf' (n + 1) hk) cd) a w Q).LastClauses Φ.c Φ.Sp)
+    (hbg : ∀ y ∈ stepNewHistory hT t' Q, (t.action.extend (stepLabel T Ω R Λ) Φ.c.collection φ (Rf' (n + 1)) Bn (stepNewConst T Ω R Λ Φ.c.collection (E hk + Eg) (Rf' (n + 1) hk) cd)).BackgroundIn
       (stepLabel T Ω R Λ) (C.spacing 0) Φ.c.hG (Φ.Sp.regularPairs Φ.c) Φ.Sp.derived (fieldStep hT y).background.toConfig (t.stepFluct Φ.c f T Ω R Λ y) (t.pending (t.stepTermBase Φ.c f T Ω R Λ y))
         ((t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams (fieldStep hT y).background))
     (hlie : ∀ y ∈ stepNewHistory hT t' Q, ∀ i μ x, (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams (fieldStep hT y).background i μ x ∈ G.lie)
-    (hlay : (newTerm hΛ hm φ (Rf' (n + 1)) Bn (stepNewConst T Ω R Λ Φ.c.collection ((E hk).add Eg) (Rf' (n + 1) hk) cd) a w Q).HasRegularLayers Φ.c Φ.δd (Φ.layNew (n + 1)))
+    (hlay : (newTerm hΛ hm φ (Rf' (n + 1)) Bn (stepNewConst T Ω R Λ Φ.c.collection (E hk + Eg) (Rf' (n + 1) hk) cd) a w Q).HasRegularLayers Φ.c Φ.δd (Φ.layNew (n + 1)))
     (hle : ∀ l ≤ n + 1, Φ.layNew (n + 1) l ≤ Φ.lay (n + 1) l)
     (hfl : ∀ y ∈ stepNewHistory hT t' Q, t.stepFluct Φ.c f T Ω R Λ y ∈ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).fluctClass G Φ.s Φ.K₁ Φ.K₂)
     (hRdef : ∃ r, ((Rf' (n + 1) hk).castGrid Φ.D₀.size_eq_N0 (stepGrid Φ.D₀.toSeqDom hk₀) rfl).IsDefinedOnJoined (hj := hk₀) r Φ.Q₀ Φ.ρ Φ.roots)
     (hBdef : ∀ X ∈ (stepLabel T Ω R Λ).boundaryDomains (Fin.last n), ∃ lam : ℝ, (lam = 7 / 8 ∨ lam = 1) ∧
       (t.newFamilyData (.ofCascade Ω R Λ) T.hLR (Bn hk) X).IsDefined Φ.D₀ Φ.c Φ.Q₀ Φ.ρ Φ.roots Φ.Da Φ.θmv Φ.τr (Φ.fluct (t.formation.step hk (.ofCascade Ω R Λ) T.hLR)) (stepLabel T Ω R Λ).Ω (n + 1) lam)
-    (hfresh : Φ.HasFreshBoundary hk (newTerm hΛ hm φ (Rf' (n + 1)) Bn (stepNewConst T Ω R Λ Φ.c.collection ((E hk).add Eg) (Rf' (n + 1) hk) cd) a w Q)) :
+    (hfresh : Φ.HasFreshBoundary hk (newTerm hΛ hm φ (Rf' (n + 1)) Bn (stepNewConst T Ω R Λ Φ.c.collection (E hk + Eg) (Rf' (n + 1) hk) cd) a w Q)) :
     Φ.IsNewSummand hk hk₀ Rf' (D.extend n β βc E Ec) a t (.ofCascade Ω R Λ) fun F =>
       ∫ y, t.stepTermIntegrand Φ.c f T hT Ω R t' Λ y • (F (t.stepTermToBlock Φ.c f T Ω R Λ y) : ℂ) ∂t.stepTermMeasure Φ.c f T Ω R Λ := by
   have hreg : ∀ y ∈ stepNewHistory hT t' Q, stepTermW y ∈ (T.componentFibre hT f (stepTermFibre y)).regularSet Ω (stepTermVout y) := fun y hy =>

@@ -135,11 +135,11 @@ theorem exists_eventually_hasLocalRegularValues (G : GaugeGroup N) [NeZero N]
           P.ForallWLConstructionsBelow T C eMc O Hc
             (fun w ↦ ∀ S, (w.runFamily.runData S).c.IsConstructionConstants K S.ref)
             (fun w ↦ ∀ S : w.PC.TubeSetting, S.Admits →
-              ∀ (Pp : PairSpaceParams N S.cubeSystem G) derived families relicFamilies,
+              ∀ (Pp : PairSpaceParams N S.cubeSystem G) derivedOver relicFamilies,
               Pp.HasNumbers P₀ βd Br eMc →
               ∀ β₁ βc x, S.tube.IsHistory S.K S.k x → ∀ D : DensityCouplings N S.cubeSystem,
                 S.IsHistoryDensities (w.runFamily.runData S)
-                  (DensitySpaces.core Pp S.ref derived families relicFamilies) K.refCoeff
+                  (DensitySpaces.core Pp S.ref derivedOver relicFamilies) K.refCoeff
                   (S.cubeSystem.size / 2) β₁ βc x D →
                 ∀ n (hn : n ≤ S.k) i, ∀ β' ∈ Set.Ioc 0 βd,
                   CoreTerm.HasLocalRegularValues
@@ -198,8 +198,8 @@ theorem exists_eventually_hasRegularValues (G : GaugeGroup N) [CompactSpace G.ca
   have ht := regularTailBound_nonneg L K.terms.E₀_pos.le hκ
   refine ⟨fun β' ↦ regularTailBound L K.terms.E₀ K.κ + B β' + B β',
     fun β' ↦ add_nonneg (add_nonneg ht (hB β')) (hB β'), hlocal.mono ?_⟩
-  intro w hw hw' S hS Pp derived families relicFamilies hp β₁ βc x hx D hD n hn i β' hβ y hy hχ
-  obtain ⟨hr, hl⟩ := hw' S hS Pp derived families relicFamilies hp β₁ βc x hx D hD n hn i β' hβ
+  intro w hw hw' S hS Pp derivedOver relicFamilies hp β₁ βc x hx D hD n hn i β' hβ y hy hχ
+  obtain ⟨hr, hl⟩ := hw' S hS Pp derivedOver relicFamilies hp β₁ βc x hx D hD n hn i β' hβ
     y hy hχ
   have hs := (S.isSpaced_label_historyDensity (w.runFamily.runData S) (β₁ + βc) x n hn i).separated
   have hβ' := hβ.2.trans (hp.βd_eq ▸ Pp.βd_lt_one.le)
