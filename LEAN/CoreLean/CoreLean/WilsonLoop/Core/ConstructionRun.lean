@@ -97,8 +97,9 @@ structure StepTermData (K : StepConsts G) (D : DensityCouplings N C) (t : Formed
   𝒲 : StepWorld (Φ.atStep hk)
   consts_eq : 𝒲.consts = K
   T : Φ.c.historyTests.StepIdentitySetting 𝒲.O Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.c.eMc t.1.label hk
-  /-- The threshold `ϑ_n / K_m` of the tests of the fluctuation. -/
+  /-- The threshold `ϑ_n / K_m` of the tests of the fluctuation, with `K₁ = 1 / K_m`. -/
   t' : ℝ≥0∞
+  threshold_eq : t' = ENNReal.ofReal (Φ.K₁ * Φ.s.ϑ n)
   isRegionStep : IsRegionStep 𝒲 D t.2 T t' p.region p.R p.newΛ
   hj : n + 1 ≤ (refStep T p.region p.R p.newΛ).seqDom.k
   hmw : 𝒲.𝔫.mw ≤ (oldSeq (refStep T p.region p.R p.newΛ).seqDom n).mM
@@ -114,6 +115,11 @@ structure StepTermData (K : StepConsts G) (D : DensityCouplings N C) (t : Formed
   𝒜 : TermAction N C t.1.Pending
   S : Set (t.1.stepTermField Φ.c t.2 T p.region p.R p.newΛ)
   measurableSet_S : MeasurableSet S
+  /-- The action of the new term is that of the old one with a cut-off function, `𝐑`-terms, boundary terms, and a constant of the order `n + 1`. -/
+  action_eq : ∃ φ Rn Bn e, (stepLabel T p.region p.R p.newΛ).IsCutoff (n + 1) hk φ ∧
+    𝒜 = t.1.action.extend (stepLabel T p.region p.R p.newΛ) Φ.c.collection φ Rn Bn e
+  /-- The fields of the old components of a field of the history set are those of a field of the old history set. -/
+  history_old : ∀ y ∈ S, ∃ x ∈ t.1.history, (t.2.split x).2 = stepTermFibre y
 
 namespace StepTermData
 
