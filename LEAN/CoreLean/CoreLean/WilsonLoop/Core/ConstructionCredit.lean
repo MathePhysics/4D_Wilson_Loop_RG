@@ -88,10 +88,10 @@ def factor {n : ℕ} (t : FormedTerm C G n) (X : t.1.label.largeComponents) : �
 
 variable {n : ℕ} {hn : n ≤ C.k}
 
-/-- **The bound of the factors of the components of a density** (Core, `prop:large-field-factors`, `eq:large-field-factor`), with the clocks `clk`: every component has one clock, and its relative factor is at most the
-exponential of minus its credit. -/
+/-- **The bound of the factors of the components of a density** (Core, `prop:large-field-factors`, `eq:large-field-factor`), with the clocks `clk`: every component has a clock, and its relative factor is at most the
+exponential of minus its credit for every clock which it has, whatever the data of the steps are from which the clock is formed. -/
 def HasFactorBounds (ϱ : IndexedDensity C G n hn) (clk : Clocks ϱ) : Prop :=
-  ∀ (i : ϱ.density.Index) (X : (ϱ.density.term i).label.largeComponents), (∃! b, clk i X b) ∧
+  ∀ (i : ϱ.density.Index) (X : (ϱ.density.term i).label.largeComponents), (∃ b, clk i X b) ∧
     ∀ b, clk i X b → Φ.factor op K heM₁ E₁ β' (ϱ.formed i) X ≤ ENNReal.ofReal (Real.exp (-𝔠.credit C Φ.s op hn X b))
 
 /-- **The bound of the sum of the factors over the histories** (Core, `prop:summed-factors`, `eq:summed-factors`): for every union `U` of cubes of `𝗋_n`, the sum over the terms with the region `U` of large fields of the products

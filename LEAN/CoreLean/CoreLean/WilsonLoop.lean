@@ -811,6 +811,8 @@ public import CoreLean.WilsonLoop.Core.CreatedSymm
 public import CoreLean.WilsonLoop.Core.CreatedTerms
 public import CoreLean.WilsonLoop.Core.CreatedTermsCorr
 public import CoreLean.WilsonLoop.Core.CreatedTransport
+public import CoreLean.WilsonLoop.Core.CreditRunStep
+public import CoreLean.WilsonLoop.Core.CreditStep
 public import CoreLean.WilsonLoop.Core.CriticalActionComparison
 public import CoreLean.WilsonLoop.Core.CriticalBall
 public import CoreLean.WilsonLoop.Core.CriticalCovariance
@@ -2088,6 +2090,7 @@ public import CoreLean.WilsonLoop.Core.OpenStepClass
 public import CoreLean.WilsonLoop.Core.OperationAverageFailure
 public import CoreLean.WilsonLoop.Core.OperationBareDensity
 public import CoreLean.WilsonLoop.Core.OperationChain
+public import CoreLean.WilsonLoop.Core.OperationFactor
 public import CoreLean.WilsonLoop.Core.OperationFactorLocality
 public import CoreLean.WilsonLoop.Core.OperationFactors
 public import CoreLean.WilsonLoop.Core.OperationFactorsSupport
