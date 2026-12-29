@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoxCentreChange
+public import CoreLean.WilsonLoop.Core.LabelFieldOffSupport
 public import CoreLean.WilsonLoop.Core.OperationTestsBox
 public import CoreLean.WilsonLoop.Core.WilsonTailAtConstructionPairs
 public import CoreLean.WilsonLoop.Core.WilsonTailAtNewBackground
@@ -175,30 +176,14 @@ theorem IsNewBackgroundBodyCentre.isWilsonPartCentreAt {r : ℝ} {L : ℕ}
   exact { H' with
     chain_base := hchain ▸ H.chain.base_eq
     chain_labelData := by rw [hchain, H.chain.hasLabelData X hXc, hdata, hcoord]
-    body_off := by
-      intro b hb hbW
-      have hbx : b ∉ bondsIn (ℓ.componentSupport X) :=
-        fun hh ↦ hbW (bondsIn_mono (ℓ.componentSupport_subset_supportPlus X) hh)
-      have hby : b ∉ bondsIn (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) :=
-        fun hh ↦ hbW (bondsIn_mono inter_subset_right hh)
-      have h₀ := ℓ.hasCollar_supportPlus.notMem_Ω_one_of_notMem_bondsIn hbW
-      have hl : (b.1, b.2.cast C.cellNum_zero.symm) ∈
-          ((hρ X hX).stageLocalSeq hL 𝔫 0).layerBonds 0 (Nat.zero_le _) := by
-        rw [(hρ X hX).stageLocalSeq_zero hL 𝔫]
-        exact DomainSeq.mem_layerBonds_zero_cast_iff.2
-          ⟨fun h ↦ h₀.1 (DomainSeq.localisedSeq_Ω_subset 1 h),
-           fun h ↦ h₀.2 (DomainSeq.localisedSeq_Ω_subset 1 h)⟩
-      have hm := (Scales.mem_bondsMeeting_zero_cast_iff (S := C.toScales) (μ := b.1)
-        (X := ℓ.oldNbhd X (P.oldOrder n) 1)).2 (.inl
-          ((hρ X hX).sdiff_Ω_one_subset_oldNbhd 1 (mem_sdiff.2 ⟨(mem_bondsIn.1 hb).1, h₀.1⟩)))
-      have hw := Scales.bondsWithin_mono (Label.oldNbhd_mono (by norm_num : 2 ≤ 3))
-        (Label.bondsMeeting_oldNbhd_subset_bondsWithin (Nat.zero_le C.k) (by omega) 1 hm)
-      rw [hchain, H.chain.field₁_eq, SupportField.extend_of_notMem _ _ hby, Label.backgroundField,
-        SupportField.extend_of_notMem _ _ hbW, H'.label.isRegularCentre.field_eq 0 (P.oldOrder_le n),
-        IsSmallOld.realLabelField, SupportField.extend_of_notMem _ _ hbx, ← hdata, ← hcoord,
-        Data.background_apply, Data.background_apply]
-      exact (Label.IsSmallOld.realLabelData_apply_of_mem_bondsMeeting hc.data_eq
-        (𝒵.label X).coord hl hw hm).symm
+    body_off := fun b hb hbP ↦ by
+      -- off `W⁺` both are the field `V₀` of the label
+      rw [hchain, H.chain.field₁_eq,
+        SupportField.extend_of_notMem _ _ fun h ↦ hbP (bondsIn_mono inter_subset_right h),
+        backgroundField_eq, SupportField.extend_of_notMem _ _ hbP,
+        H'.label.isRegularCentre.field_eq 0 ((hρ X hX).oldOrder_lt.le),
+        IsSmallOld.realLabelField_apply_eq_background H'.label.data_eq _ 0 hb hbP, hf]
+      rfl
     body_isRegularData := by rwa [AreSmallOld.bodyCentre, hchainAt]
     body :=
       { data_eq := rfl

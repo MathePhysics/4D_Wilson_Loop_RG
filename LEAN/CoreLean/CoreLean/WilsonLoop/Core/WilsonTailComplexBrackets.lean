@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CentredMinimiserOffSupport
 public import CoreLean.WilsonLoop.Core.WilsonTailAtCentre
 public import CoreLean.WilsonLoop.Core.WilsonTailComplexLayers
 public import CoreLean.WilsonLoop.Core.WilsonTailComplexTop
@@ -55,41 +56,15 @@ private theorem centred_layer_zero {S : Scales} {e : ℕ} {he : e ≤ S.mT}
       D.layerBonds 0 (Nat.zero_le _)) :
     D.centredMinimiser hG W Z V b.1 b.2 =
       if b ∈ bondsIn W then V 0 b.1 (b.2.cast S.cellNum_zero.symm) else Z.field.toConfig b.1 b.2 := by
-  obtain ⟨μ, x⟩ := b
-  have hcollar : D.HasCollar W := by
-    obtain ⟨_, W', heq⟩ := h.support
-    exact heq ▸ (hK.minimiserHyp h.fits W').hasCollar
-  have hd := h.defined
-  unfold DomainSeq.IsCentredMinimiserDefined at hd
+  obtain ⟨_, W', rfl⟩ := h.support
+  have H := hK.minimiserHyp h.fits W'
   split_ifs with hb
-  swap
-  · exact hd.isSupportBackgroundBase.complexAxialMinimiser_apply_of_notMem_bondsIn
-      hcollar hd.layerRows_mem hb
-  obtain ⟨_, hZ⟩ := h.centre
-  have hpos := mul_nonneg (zero_le_one.trans Kd.one_le_Cd) hε
-  let U := ComplexData.piecewise (fun i hi ↦ S.bondsWithin i hi W) V Z.data.toComplex
-  have hmove (i) (hi : i ≤ S.k) : G.IsMoveOn (D.layerBonds i hi) (Z.data.toComplex i)
-      (Kd.Cd * ε) (U i) := by
-    refine GaugeGroup.IsMoveOn.piecewise (s := fun i hi ↦ S.bondsWithin i hi W) (hi := hi) ?_ hG hpos
-    rw [hZ.data_eq]
-    exact (h.move i hi).mono (h.layerBonds_subset i hi) le_rfl
-  have hsmall := ComplexData.layerRows_toLayer_mem_rowPolydiscC hpos hε' hmove
-  rw [ComplexData.toLayer_toComplex] at hsmall
-  let B := layerRows (U.toLayer D) (Z.data.toLayer D)
-  have hrows : B ∈ rowPolydiscC G (LBond D.toSeqDom) (min Z.radius (Kd.Cd * ε)) :=
-    ⟨hd.layerRows_mem.1, le_min hd.layerRows_mem.2 hsmall.2⟩
-  have heq : retainedBackgroundMovedData (Z.data.toLayer D) B = U.toLayer D :=
-    funext fun c ↦ expU_I_smul_layerRows_mul (hd.norm_mul_inv_sub_one_lt c)
-  have h₀ := DomainSeq.mem_layerBonds_zero_cast_iff.1 hl
-  have hval := hd.isSupportBackgroundBase.complexAxialMinimiser_apply_eq_datum
-    hr h.fits.two_mul_L_le K.a₀v_pos.le h.fits.a₀v_le_regAvgSmallConst
-    hcollar (min_le_left ..) (lt_of_le_of_lt (min_le_right ..) hε') hrows hb h₀.1 h₀.2 hl
-  rw [heq, ComplexData.toLayer_toLBond] at hval
-  have hw : (μ, x.cast S.cellNum_zero.symm) ∈ S.bondsWithin 0 (Nat.zero_le _) W :=
-    Scales.mem_bondsWithin.2
-      ⟨Eq.subst (motive := (· ∈ W)) (S.centre_cells_zero_cast x).symm (mem_bondsIn.1 hb).1,
-       Eq.subst (motive := (· ∈ W)) (S.centre_cells_zero_cast_add_unit x μ).symm (mem_bondsIn.1 hb).2⟩
-  exact hval.trans (ComplexData.piecewise_apply_of_mem _ hw)
+  · obtain ⟨_, hZ⟩ := h.centre
+    obtain ⟨h₁, h₂⟩ := DomainSeq.mem_layerBonds_zero_cast_iff.1 hl
+    exact h.defined.apply_eq_datum hr H.two_mul_L_le H.a₀v_nonneg H.a₀v_le H.hasCollar
+      (mul_nonneg (zero_le_one.trans Kd.one_le_Cd) hε) hε'
+      (fun i hi ↦ hZ.data_eq ▸ (h.move i hi).mono (h.layerBonds_subset i hi) le_rfl) hb h₁ h₂
+  · exact h.defined.apply_of_notMem_bondsIn H.hasCollar hb
 
 /-- **The brackets of the Wilson tail at a complex pair** (Core, `lem:wilson-tail-complex`): there
 are `c > 0`, `C₀`, a bound `ϱ` of the block size and the thresholds `C_s`, `c_s`, which depend on

@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BodyDataRegular
 public import CoreLean.WilsonLoop.Core.CentredMinimiserReal
+public import CoreLean.WilsonLoop.Core.CentredMinimiserOffSupport
 public import CoreLean.WilsonLoop.Core.LabelConfigRealPair
 public import CoreLean.WilsonLoop.Core.WilsonPartMoves
 public import CoreLean.WilsonLoop.Core.WilsonTailAtMinimisers
@@ -541,9 +542,8 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
       apply Subtype.ext
       refine (congrFun₂ hc₁ b.1 b.2).symm.trans ?_
       rw [AreSmallOld.bodyConfig_eq_centredMinimiser]
-      unfold AreSmallOld.IsBodyConfigDefined DomainSeq.IsCentredMinimiserDefined at hdef
-      refine (hdef.isSupportBackgroundBase.complexAxialMinimiser_apply_of_notMem_bondsIn
-        H₁'.hasCollar hdef.layerRows_mem hbB).trans ?_
+      refine (DomainSeq.IsCentredMinimiserDefined.apply_of_notMem_bondsIn hdef H₁'.hasCollar
+        hbB).trans ?_
       refine (congrArg Subtype.val (h𝒵.body_off b hb hw)).trans ?_
       exact (hlab.isSupportBackgroundBase.complexAxialMinimiser_apply_of_notMem_bondsIn
         hd.hasCollar hlab.layerRows_mem hbX).symm.trans (HL.labelConfig_eq b hb)

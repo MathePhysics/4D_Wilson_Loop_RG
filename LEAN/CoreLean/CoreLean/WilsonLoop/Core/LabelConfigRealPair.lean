@@ -1,8 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LabelDataNearRealPair
+public import CoreLean.WilsonLoop.Core.LabelFieldOffSupport
 public import CoreLean.WilsonLoop.Core.LabelDataRealExists
-public import CoreLean.WilsonLoop.Core.OldRegionStages
 public import CoreLean.WilsonLoop.Core.PairBoxRealSlice
 public import CoreLean.WilsonLoop.Core.WilsonConfigurationsTwoPairs
 public import CoreLean.WilsonLoop.Core.WilsonTailAtData
@@ -117,8 +117,9 @@ theorem lastStageDataAt_eq_of_box_eq {r : ℝ} {L : ℕ} {K : MinimiserConstants
 configuration `U^r_0[𝐔]` is on the bonds in `X` the background of the box at a field `V'` of
 `T^{(n)}`; the data `𝖵^{(N)}_X[𝐔]` are data `W` with values in `G`; the data `𝖵^{(0)}_X[𝐔]` are the
 real data of the label for `W` and the coordinates of the centre, and `c^{(0)}_X[𝐔]` is on the bonds
-in `X` their minimal configuration.  The plaquettes of the background `V^r_Λ` at `V'` in `X` are at
-most `a`, and the data of the label are regular with the constant `a`. -/
+in `X` their minimal configuration on `X ∩ W⁺`, continued by the data of the layer zero.  The
+plaquettes of the background `V^r_Λ` at `V'` in `X` are at most `a`, and the data of the label are
+regular on `X ∩ W⁺` with the constant `a`. -/
 structure IsRealLabelAt (U : Config N C.size) (a : ℝ) (V' : GField G (C.cellNum n))
     (W : Data G C.toScales) : Prop where
   /-- `U^r_0[𝐔]` is the background of the box at `V'`. -/
@@ -285,7 +286,7 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelStagesAt
   obtain ⟨t, ht⟩ := h𝔫.exists_ofRetained_eq h𝔱.usesAxialOrMeanTransports
   obtain ⟨-, hδn, hδj⟩ := Label.le_of_labelDataSize_le hε.le hs₁
   obtain ⟨-, -, hδj'⟩ := Label.le_of_labelDataSize_le hε.le hs₃
-  obtain ⟨hdefined, hstage⟩ := (Hcomplex C hL 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ t ht.symm n ℓ P X
+  have hlabel := Hcomplex C hL 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ t ht.symm n ℓ P X
     (h𝒳 X hX) ε rc hrc hrcε (h16.trans (by linarith)) (h5.trans (by linarith)) hsm₁ V hF.plaqSmallOn
     (R X) (f X).old.toComplex (f X).box
     (fun i hi b hb ↦ ⟨(hF.box i hi b hb).1, (hF.box i hi b hb).2.trans hδn⟩) (𝒵.label X) h𝒵.data_eq
@@ -302,7 +303,8 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelStagesAt
         exact G.lie_subset_lieC (lieForm_apply_mem _ _ _)
       norm_coord_sub_le := fun m hm ↦ by
         rw [h𝒵.coord_eq, sub_self, norm_zero]
-        positivity })
+        positivity }
+  have hstage := hlabel.2
   have hlast : (h𝒳 X hX).lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε (R X) V (C.complexAverages U n)
       (f X).box (f X).old.toComplex = W.toComplex :=
     (h𝒳.lastStageDataAt_eq_of_box_eq hL 𝔫 R hX 𝒵 f hcentre U).symm.trans hdata.symm
@@ -342,33 +344,22 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelStagesAt
       (h5'.trans (by linarith)) V' hplaq
     rw [Label.boxBackgroundAt, h𝔫.cubeTest_eq]
     exact (hprop.plaqSmallOn _ _).mono hεp
-  · by_cases hbW : b ∈ bondsIn (ℓ.componentSupport X)
-    · have h := (hkeyc (P.oldOrder_le n)).2 b hbW
+  · by_cases hbS : b ∈ bondsIn (ℓ.componentSupport X)
+    · have h := (hkeyc (P.oldOrder_le n)).2 b hbS
       rw [h𝒵.coord_eq, hdata] at h
-      exact h.trans (congrArg Subtype.val (extend_of_mem _ _ hbW).symm)
-    have hM := h𝔫.minimiserHyp_stageLocalSeq (h𝒳 X hX) hL 0
-    have hd := hdefined.config 0 (P.oldOrder_le n)
-    rw [hlast, hdata] at hd
-    refine (hd.isSupportBackgroundBase.complexAxialMinimiser_apply_of_notMem_bondsIn
-      hM.hasCollar hd.layerRows_mem hbW).trans ?_
-    have hl := DomainSeq.mem_layerBonds_zero_cast_iff.2
-      (hM.hasCollar.notMem_Ω_one_of_notMem_bondsIn hbW)
-    have hm : (b.1, b.2.cast C.cellNum_zero.symm) ∈
-        C.bondsMeeting 0 (Nat.zero_le _) (ℓ.oldNbhd X (P.oldOrder n) 1) := by
-      rw [Scales.mem_bondsMeeting_zero_cast_iff]
-      by_contra h
-      obtain ⟨h₀, h₁⟩ := not_or.1 h
-      exact hbW (mem_bondsIn.2
-        ⟨(h𝒳 X hX).mem_componentSupport_of_notMem_oldNbhd (mem_bondsIn.1 hb).1 h₀,
-         (h𝒳 X hX).mem_componentSupport_of_notMem_oldNbhd (mem_bondsIn.1 hb).2 h₁⟩)
-    have hw := Scales.bondsWithin_mono (Label.oldNbhd_mono (by norm_num : 2 ≤ 3))
-      (Label.bondsMeeting_oldNbhd_subset_bondsWithin (Nat.zero_le C.k) (by omega) 1 hm)
-    rw [h𝒵.isRegularCentre.field_eq 0 (P.oldOrder_le n), Label.IsSmallOld.realLabelField,
-      Label.IsSmallOld.realLabelField, GField.toConfig_apply, GField.toConfig_apply,
-      extend_of_notMem _ _ hbW, extend_of_notMem _ _ hbW, Data.background_apply, Data.background_apply]
-    exact congrArg Subtype.val
-      ((Label.IsSmallOld.realLabelData_apply_of_mem_bondsMeeting h𝒵.data_eq (𝒵.label X).coord hl hw hm).trans
-        (Label.IsSmallOld.realLabelData_apply_of_mem_bondsMeeting hW (𝒵.label X).coord hl hw hm).symm)
+      exact h.trans (congrArg Subtype.val (extend_of_mem _ _ hbS).symm)
+    -- off `W⁺` both are the field of the label on the layer zero
+    have hbP : b ∉ bondsIn ℓ.supportPlus := fun h ↦ hbS (mem_bondsIn.2
+      ⟨Label.mem_componentSupport.2 ⟨(mem_bondsIn.1 hb).1, (mem_bondsIn.1 h).1⟩,
+        Label.mem_componentSupport.2 ⟨(mem_bondsIn.1 hb).2, (mem_bondsIn.1 h).2⟩⟩)
+    have hold := hlabel.1.config 0 (P.oldOrder_le n)
+    rw [hlast, ← hdata.symm] at hold
+    have hoff := hold.isSupportBackgroundBase.complexAxialMinimiser_apply_of_notMem_bondsIn
+      (h𝔫.minimiserHyp_stageLocalSeq (h𝒳 X hX) hL 0).hasCollar hold.layerRows_mem hbS
+    refine hoff.trans (congrArg Subtype.val ?_)
+    rw [h𝒵.isRegularCentre.field_eq 0 (P.oldOrder_le n)]
+    exact (Label.IsSmallOld.realLabelField_apply_eq_background h𝒵.data_eq _ 0 hb hbP).trans
+      (Label.IsSmallOld.realLabelField_apply_eq_background hW _ 0 hb hbP).symm
   · have h := (Hreal 0 (P.oldOrder_le n)).1
     rw [hPa] at h
     exact (h𝒳 X hX).stageLocalSeq_zero hL 𝔫 ▸ h
