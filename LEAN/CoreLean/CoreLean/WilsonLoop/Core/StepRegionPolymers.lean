@@ -201,12 +201,13 @@ theorem TorusStep.exists_regionPolymers (𝒯 : TorusStep 𝒲 hk Rf D) (h : IsR
   let Q : Set (t.stepTermField Φ.c f T Ω R Λ) := {y | ∀ᵐ Ain, (y, Ain) ∉ badInner f h.split.reference Ω R Λ}
   have hQ : ∀ y ∈ Q, ∀ᵐ Ain, (y, Ain) ∉ badInner f h.split.reference Ω R Λ := fun _ hy => hy
   let ba := RegionBase.ofNums h ht hu (sInf {m : ℕ | ((C.L : ℝ) ^ m)⁻¹ ≤ Φ.c.ᾱ₀}) lam
-  let w := (stepLocalWeights ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m h.split.numbers.M_le h.newΛ_eq h.stateLocal t').toStepWeights h.newΛ_eq
+  let w := (stepLocalWeights ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m 𝒲.gap h.split.numbers.M_le h.newΛ_eq h.stateLocal t').toStepWeights h.newΛ_eq
   -- the function under the integral vanishes at the fields which are not good
   have h0 : ∀ y ∈ Q, y ∉ goodFields f h.split.reference Ω R Λ t' Q → t.stepTermIntegrand Φ.c D f T h.split.reference Ω R t' Λ y = 0 := fun y hy hy' => by
-    have k := exists_stepTermIntegrand_eq_weight_smul.choose_spec.2 ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m ht.isTerm ht.axial h.stateLocal h.split.reference h.split.isBoundaryChange 𝒲.fieldClose 𝒲.c_bc_le h.split.numbers
+    have k := exists_stepTermIntegrand_eq_weight_smul.choose_spec.2 ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m 𝒲.gap ht.isTerm ht.axial h.stateLocal h.split.reference h.split.isBoundaryChange 𝒲.fieldClose 𝒲.c_bc_le h.split.numbers
       (h.split.outer Ω) h.split.threshold h.split.threshold_le h.R_sub h.newΛ_eq h.Λ_sub (D := D) (by rw [h.g_eq, hgD]) (𝒲.thr_small n hk).1 (𝒲.thr_small n hk).2 (hQ y hy)
-      (fun h1 h2 h3 h4 h5 => absurd ⟨hy, h1, h2, h3, h4, h5⟩ hy') (fun h1 h2 h3 h4 h5 => absurd ⟨hy, h1, h2, h3, h4, h5⟩ hy') (𝒥 := 0) (fun h1 h2 h3 h4 h5 => absurd ⟨hy, h1, h2, h3, h4, h5⟩ hy')
+      (fun h1 h2 h3 h4 h5 => absurd ⟨hy, h1, h2, h3, h4, h5⟩ hy') (fun h1 h2 h3 h4 h5 => absurd ⟨hy, h1, h2, h3, h4, h5⟩ hy')
+      (fun h1 h2 h3 h4 h5 => absurd ⟨hy, h1, h2, h3, h4, h5⟩ hy') (𝒥 := 0) (fun h1 h2 h3 h4 h5 => absurd ⟨hy, h1, h2, h3, h4, h5⟩ hy')
     rw [k, IsRegionStep.weight_eq_zero (h := h) ba hy hy', mul_zero, zero_smul]
   have hin' : ∀ y ∈ stepNewHistory D h.split.reference t' Q, y ∈ goodFields f h.split.reference Ω R Λ t' Q := fun y hy => by
     obtain ⟨h1, h2⟩ := mem_of_mem_stepNewHistory hy
@@ -236,7 +237,7 @@ theorem TorusStep.exists_regionPolymers (𝒯 : TorusStep 𝒲 hk Rf D) (h : IsR
       obtain ⟨i, hi⟩ := o.exists_isGoodInner (h := h) hQ hba hon hin hww
       have hP := fun y => o.isInnerPot (h := h) hQ y i hba hcb hi
       obtain ⟨cd, hcd⟩ := o.exists_cd (h := h) i hi
-      exact ⟨cd, o.polymer i hP, fun y => o.integrand_eq (h := h) hQ y i hba hcb hD hgD hf hw' hi hP (hcd y), fun y X hX hXΩ => o.outside_eq (h := h) hQ y hba i hi hP hX hXΩ,
+      exact ⟨cd, o.polymer i hP, fun y => o.integrand_eq (h := h) hQ y hww i hba hcb hD hgD hf hw' hi hP (hcd y), fun y X hX hXΩ => o.outside_eq (h := h) hQ y hba i hi hP hX hXΩ,
         fun y X hX hXΛ => o.inside_eq (h := h) hQ y hba 𝒯 hRf h.R_sub h.Λ_sub i hi hP hX hXΛ, fun X hX => RegionObjs.IsPart.background (h := h) o hQ hba (o.part (h := h) i hQ hba hcb hP hi hX)⟩
     · have hem : IsEmpty (goodFields f h.split.reference Ω R Λ t' Q) := ⟨fun y => hne ⟨y.1, y.2⟩⟩
       exact ⟨0, fun _ _ => 0, fun y => hem.elim y, fun y => hem.elim y, fun y => hem.elim y, fun X _ =>

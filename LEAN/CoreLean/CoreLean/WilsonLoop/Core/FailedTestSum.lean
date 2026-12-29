@@ -86,31 +86,43 @@ theorem card_gaugePointsIn_failedTestNbhd_le (c : (C.s (n + 1) hk).Idx) :
   refine Nat.mul_le_mul_right _ ?_
   simpa using card_enlargeIter_le_two_mul_add_one 1 ({sCube hk c} : Finset (C.r (n + 1) hk).Idx)
 
+/-- A constant coupling function is a factor of the action. -/
+theorem mul_regionAction_one {m : ℕ} [NeZero m] {N : ℕ} (κ : ℝ) (S : Finset (Site m × Fin 4 × Fin 4))
+    (U : Config N m) : κ * regionAction (fun _ ↦ 1) S U = regionAction (fun _ ↦ κ) S U := by
+  rw [regionAction, regionAction, ← Complex.re_ofReal_mul]
+  refine congrArg Complex.re ?_
+  simp only [plaquetteAction, mul_sum]
+  refine sum_congr rfl fun x _ ↦ sum_congr rfl fun μ _ ↦ sum_congr rfl fun ν _ ↦ ?_
+  split_ifs <;> simp
+
 variable [CompactSpace G.carrier] {σ : ℓ.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)}
   {X : Finset (C.pi (n + 1) hk).Idx}
 
 open Classical in
 /-- **The action of a component at its failed tests** (Core, the proof of
-`lem:step-component-factor`): let `(𝖯, 𝖰)` be a pair of a component `X` of the region `Z_{n+1}` of a
-step, `𝒦` a set of configurations, and `m` a number such that each `U ∈ 𝒦` has at each cube of `𝖯` or
-`𝖰`, with the summands of the gauge fixing at a field `V` near the cube, an action of at least `m`.
-Then there is a set `𝖯₀` of points of the gauge fixing in `X`, at most `(3MR_{n+1})⁴` for each cube of
-`𝗋_{n+1}` which contains a cube of `𝖯` or `𝖰`, such that each `U ∈ 𝒦` has, with the summands of `𝖯₀`,
-an action of at least `9⁻⁴ m` for each of these cubes on the plaquettes of `X` which are plaquettes
-of no component of `Z_n`. -/
+`lem:step-component-factor`): for a pair `(𝖯, 𝖰)` of a component `X` of the region `Z_{n+1}` of a
+step there is a set `𝖯₀` of points of the gauge fixing in `X`, at most `(3MR_{n+1})⁴` for each cube of
+`𝗋_{n+1}` which contains a cube of `𝖯` or `𝖰`, with the following property. Let `𝒦` be a set of
+configurations, `V` a field, and `m` a number such that each `U ∈ 𝒦` has at each cube of `𝖯` or `𝖰`,
+with the summands of the gauge fixing at `V` near the cube, an action of at least `m`, and let `w ≥ 0`
+be a coupling function with the value `κ` near these cubes. Then each `U ∈ 𝒦` has, with the summands
+of `𝖯₀`, an action of at least `9⁻⁴ κ m` for each of the cubes of `𝗋_{n+1}`, on the plaquettes of `X`
+which are plaquettes of no component of `Z_n`. -/
 theorem exists_gaugePoints_mul_card_le (hX : X ∈ (ℓ.step σ hLR).largeComponents)
-    (hpair : (P, Q) ∈ ℓ.zetaPairs hk σ.region (compCubes σ hLR X)) (𝔱 : TransportRule G C.toScales)
-    (V : GField G (C.cellNum n)) {𝒦 : Set (GField G C.size)} {m : ℝ}
-    (h : ∀ c ∈ P ∪ Q, ∀ U ∈ 𝒦, m ≤
-      regionAction (fun _ ↦ 1) (plaquettesBasedIn (failedTestNbhd hk c)) U.toConfig +
-        𝔱.gaugeFixingFunction n hk (gaugePointsIn ℓ hk P Q (failedTestNbhd hk c)) V) (hm : 0 ≤ m)
-    (Zs : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (hZs : ∀ Z ∈ Zs, Z ∈ ℓ.largeComponents) :
+    (hpair : (P, Q) ∈ ℓ.zetaPairs hk σ.region (compCubes σ hLR X)) :
     ∃ P₀ ⊆ (ℓ.gaugePointsOff hk P σ.region).filter (cellCube hk · ∈ compCubes σ hLR X),
       #P₀ ≤ (3 * (C.M * C.R (n + 1))) ^ 4 * #((P ∪ Q).image (sCube hk)) ∧
-      ∀ U ∈ 𝒦, m / 9 ^ 4 * #((P ∪ Q).image (sCube hk)) ≤
-        regionAction (fun _ ↦ 1) (plaquettesIn ((C.pi (n + 1) hk).unionSites X) \
-          Zs.biUnion fun Z ↦ plaquettesIn ((C.pi n ℓ.ord_le).unionSites Z)) U.toConfig +
-          𝔱.gaugeFixingFunction n hk P₀ V := by
+      ∀ (𝔱 : TransportRule G C.toScales) (V : GField G (C.cellNum n)) {𝒦 : Set (GField G C.size)} {m : ℝ}
+        (_ : ∀ c ∈ P ∪ Q, ∀ U ∈ 𝒦, m ≤
+          regionAction (fun _ ↦ 1) (plaquettesBasedIn (failedTestNbhd hk c)) U.toConfig +
+            𝔱.gaugeFixingFunction n hk (gaugePointsIn ℓ hk P Q (failedTestNbhd hk c)) V) (_ : 0 ≤ m)
+        {w : Site C.size → ℝ} {κ : ℝ} (_ : 0 ≤ κ) (_ : ∀ c ∈ P ∪ Q, ∀ x ∈ failedTestNbhd hk c, w x = κ)
+        (_ : ∀ x ∈ (C.pi (n + 1) hk).unionSites X, 0 ≤ w x)
+        (Zs : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (_ : ∀ Z ∈ Zs, Z ∈ ℓ.largeComponents),
+        ∀ U ∈ 𝒦, κ * (m / 9 ^ 4 * #((P ∪ Q).image (sCube hk))) ≤
+          regionAction w (plaquettesIn ((C.pi (n + 1) hk).unionSites X) \
+            Zs.biUnion fun Z ↦ plaquettesIn ((C.pi n ℓ.ord_le).unionSites Z)) U.toConfig +
+            κ * 𝔱.gaugeFixingFunction n hk P₀ V := by
   obtain ⟨hPX, hQX, hP4, hQ2, hΩ⟩ := mem_zetaPairs.1 hpair
   have hPD : P ⊆ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₁ hk) := fun c hc ↦
     mem_refine.2 (hPX c hc).2
@@ -149,7 +161,7 @@ theorem exists_gaugePoints_mul_card_le (hX : X ∈ (ℓ.step σ hLR).largeCompon
     disjoint_left.2 fun p hp hp' ↦
       disjoint_left.1 (hdisj q q' hne) (mem_filter.1 hp).2 (mem_filter.1 hp').2
   have hSle : #S ≤ #((P ∪ Q).image (sCube hk)) := card_le_card hSF
-  refine ⟨P₀, fun y hy ↦ ?_, ?_, fun U hU ↦ ?_⟩
+  refine ⟨P₀, fun y hy ↦ ?_, ?_, fun 𝔱 V 𝒦 m h hm w κ hκ hw hw₀ Zs hZs U hU ↦ ?_⟩
   · obtain ⟨q, -, hq⟩ := mem_biUnion.1 hy
     obtain ⟨h1, h2⟩ := mem_filter.1 hq
     obtain ⟨h3, h4⟩ := mem_filter.1 h1
@@ -165,11 +177,19 @@ theorem exists_gaugePoints_mul_card_le (hX : X ∈ (ℓ.step σ hLR).largeCompon
       𝔱.gaugeFixingFunction n hk P₀ V := by
     rw [𝔱.gaugeFixingFunction_eq_sum P₀, hP₀, sum_biUnion hdG]
     exact sum_congr rfl fun q _ ↦ 𝔱.gaugeFixingFunction_eq_sum _ V
-  have hA : ∑ q : S, regionAction (fun _ ↦ 1) (plaquettesBasedIn (failedTestNbhd hk (e q)))
-      U.toConfig ≤ regionAction (fun _ ↦ 1) (plaquettesIn ((C.pi (n + 1) hk).unionSites X) \
+  have hA : ∑ q : S, κ * regionAction (fun _ ↦ 1) (plaquettesBasedIn (failedTestNbhd hk (e q)))
+      U.toConfig ≤ regionAction w (plaquettesIn ((C.pi (n + 1) hk).unionSites X) \
           Zs.biUnion fun Z ↦ plaquettesIn ((C.pi n ℓ.ord_le).unionSites Z)) U.toConfig := by
+    have h0 : ∀ q : S, κ * regionAction (fun _ ↦ 1) (plaquettesBasedIn (failedTestNbhd hk (e q)))
+        U.toConfig = regionAction w (plaquettesBasedIn (failedTestNbhd hk (e q))) U.toConfig :=
+      fun q ↦ by
+        rw [mul_regionAction_one]
+        exact regionAction_congr fun p hp ↦ (hw _ (he q) _ (mem_filter.1 hp).2).symm
+    simp only [h0]
     rw [← regionAction_biUnion univ _ hdA]
-    refine regionAction_le_of_subset (fun p hp ↦ ?_) (fun _ _ ↦ zero_le_one) U.isGaugeField_toConfig
+    refine regionAction_le_of_subset (fun p hp ↦ ?_) (fun p hp ↦ hw₀ _ ((mem_plaquettesIn.1
+      (mem_sdiff.1 (mem_sdiff.1 hp).1).1).2 (mem_plaqCorners_self p.1 p.2.1 p.2.2)))
+      U.isGaugeField_toConfig
     obtain ⟨q, -, hq⟩ := mem_biUnion.1 hp
     obtain ⟨h1, h2⟩ := mem_filter.1 hq
     refine mem_sdiff.2 ⟨mem_plaquettesIn.2 ⟨(mem_plaquettesIn.1 h1).1, fun w hw ↦ ?_⟩, fun h3 ↦ ?_⟩
@@ -207,7 +227,9 @@ theorem exists_gaugePoints_mul_card_le (hX : X ∈ (ℓ.step σ hLR).largeCompon
   have h3 : m / 9 ^ 4 * #((P ∪ Q).image (sCube hk)) ≤ #S * m := by
     rw [div_mul_eq_mul_div, div_le_iff₀ (by norm_num)]
     linarith only [h2]
-  linarith only [h3, hsum, hA]
+  have h4 := mul_le_mul_of_nonneg_left (h3.trans hsum) hκ
+  rw [mul_add, mul_sum] at h4
+  linarith only [h4, hA]
 
 end Label
 

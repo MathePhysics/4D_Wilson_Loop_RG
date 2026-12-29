@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.OldOperationMarks
 public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.RegionFields
+public import CoreLean.WilsonLoop.Core.GammaLower
 public import CoreLean.WilsonLoop.Core.ROperationMean
 public import CoreLean.WilsonLoop.Core.ROperationNewTerm
 public import CoreLean.WilsonLoop.Core.StepLocality
@@ -121,7 +122,7 @@ variable {Φ hk} {K : StepConsts G} {D : DensityCouplings N C} {t : FormedTerm C
 /-- **The densities of the components of the new term**: those of the operation of the step with the Gaussian weights of the outer variable (`stepLocalWeights`). -/
 def weights : StepWeights (f := t.2) d.T (Ω := p.region) (R := p.R) (Λ := p.newΛ) :=
   haveI := d.isWide
-  (stepLocalWeights d.A₀ d.γr_nonneg d.innerSet_subset d.m d.M_le d.isRegionStep.newΛ_eq d.isRegionStep.stateLocal d.t').toStepWeights d.isRegionStep.newΛ_eq
+  (stepLocalWeights d.A₀ d.γr_nonneg d.innerSet_subset d.m (WalkFamilies.gammaGap Φ.c.hG d.𝒲.R₀ d.𝒲.𝔫.rM) d.M_le d.isRegionStep.newΛ_eq d.isRegionStep.stateLocal d.t').toStepWeights d.isRegionStep.newΛ_eq
 
 /-- The new term, multiplied by the factor of `a`, with its component form. -/
 def formed (a : ℝ) : FormedTerm C G (n + 1) :=

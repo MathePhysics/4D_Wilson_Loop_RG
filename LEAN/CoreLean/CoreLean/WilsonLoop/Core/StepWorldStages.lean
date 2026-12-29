@@ -453,6 +453,8 @@ structure RegionAction {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpa
   cloc_move : (L : ℝ) ^ 2 * S.cloc ≤ c₀
   cloc_le : Real.sqrt N * ((L : ℝ) ^ 2 * S.cloc) ≤ 1 / 512
   weight : WeightSumHolds S.hr S.hG S.K S.eMc c5' B2' mW cw Cw
+  weight_low : WeightLowerHolds S.hr S.hG S.K S.eMc c5' B2' mW cw Cw
+  gap : ∃ (Mc : ℕ) (M₁ a₉ : ℝ), WalkFamilies.IsGammaGap S.hG S.R₀ S.𝔫.rM (WalkFamilies.gammaGap S.hG S.R₀ S.𝔫.rM) Mc M₁ a₉ ∧ Mc ≤ L ^ S.𝔫.mw ∧ M₁ ≤ (L : ℝ) ^ e ∧ (L : ℝ) ^ e * S.cloc ≤ a₉
   c5'_pos : 0 < c5'
   B2'_nonneg : 0 ≤ B2'
   cw_pos : 0 < cw
@@ -494,6 +496,7 @@ def RegionAction.thr {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace
 structure RegionStage {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier] {L : ℕ} {κ : ℝ} {e : ℕ} {S : ActionStage G L κ e} {D : ThresholdData} {κ₀ b : ℝ} (T : ThresholdStage S D κ₀ b)
     (Z : RegionAction S) where
   (cA CA Cr cR Crr Kj c₂ β τ η ε' ct c₃ k₁ k₃ a : ℝ)
+  cR_nonneg : 0 ≤ cR
   cR_le : cR ≤ S.𝔫.F.δI / 256
   Crr_ge : Real.exp (S.𝔫.F.δI / 16) ≤ Crr
   Kj_ge : 8 * ((L : ℝ) ^ (e + 1)) ^ 4 * (jacConst.{0, 0} * Module.finrank ℝ (GaugeGroup.LieSpace S.hG)) ≤ Kj
@@ -519,6 +522,8 @@ structure RegionStage {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpac
   a_γ : 64 * (L : ℝ) ^ 6 * a ≤ S.𝔫.γ
   a_N : a ≤ 1 / (48 * Real.sqrt N)
   a_curr : Z.Cw * a < min (1 / (48 * Real.sqrt N)) (min (S.𝔫.F.cGam' / (8 * (L : ℝ) ^ 4)) (S.𝔫.γ / (64 * (L : ℝ) ^ 6 * (1 + 2560 * N))))
+  a_gap : S.𝔫.F.gapFactor N S.R₀ S.𝔫.CD * CoreTerm.stayCost Z.Cw a (min (1 / (48 * Real.sqrt N)) (min (S.𝔫.F.cGam' / (8 * (L : ℝ) ^ 4)) (S.𝔫.γ / (64 * (L : ℝ) ^ 6 * (1 + 2560 * N))))) ≤ 1 / 4 * WalkFamilies.gammaGap S.hG S.R₀ S.𝔫.rM
+  cut : S.𝔫.F.gapFactor N S.R₀ S.𝔫.CD * (S.𝔫.F.gapDiam S.R₀.L S.𝔫.mw * (Crr * Real.exp (-(cR * T.Rm)))) ≤ 1 / 4 * WalkFamilies.gammaGap S.hG S.R₀ S.𝔫.rM
   -- the bounds of the numbers `P(X)`, for small `γ`
   parts : ∃ γ₅ : ℝ, 0 < γ₅ ∧ ∀ (γ : ℝ) (hγ : 0 < γ), γ ≤ γ₅ → ∀ {s : StepNumbers} {C : CubeSystem}, s.IsAdmissible { D with γ := γ, γ_pos := hγ } C → C.L = L → ∀ {n : ℕ}, n < C.k →
     ∀ {E A t₀ n' γ₀ θ δ y εf Rr : ℝ}, E = s.ϑ n / s.g n → A = s.α₀ (n + 1) + s.α₁ (n + 1) → t₀ = k₁ * A → n' = 2 * A + A → γ₀ = k₃ * A + A → θ = s.turnRadius C.k (2 * T.cθ) (n + 1) →

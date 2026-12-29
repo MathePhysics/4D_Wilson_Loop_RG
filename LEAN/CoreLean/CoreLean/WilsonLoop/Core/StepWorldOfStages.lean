@@ -359,8 +359,12 @@ theorem exists_stepWorld_of_facts [ConnectedSpace G.carrier] {Z : RegionAction S
                 show 2 * C.L ≤ 27 * C.L ^ S.eMc
                 exact Nat.mul_le_mul (by norm_num) (Nat.le_self_pow h1.ne' _), eR_le := fun m hm => hY.near m (hm.trans hk.le), B₀_nonneg := hB0.le }
     · exact { zero_le := fun h0 => by subst h0; rw [hA]; exact hY.zero hk
-              hold := ⟨Z.c5', Z.B2', Z.mW, Z.cw, Z.Cw, Z.weight, (by have := S.eMc_le; omega : S.eMc + 5 ≤ C.eM), Z.exp_weight, hta.trans Y.a_cw, (mul_le_mul_of_nonneg_left hq1 hq0).trans Y.a_reg, (mul_le_mul_of_nonneg_left hq1 (mul_nonneg (mul_nonneg (mul_nonneg zero_le_two hL2.le) Z.B2'_nonneg) hq0)).trans Y.a_der, (mul_le_mul_of_nonneg_left hta (by positivity)).trans Y.a_γ, hta.trans Y.a_N,
-                (mul_le_mul_of_nonneg_left hta Z.Cw_pos.le).trans_lt Y.a_curr⟩ }
+              hold := ⟨Z.c5', Z.B2', Z.mW, Z.cw, Z.Cw, Z.weight, Z.weight_low, (by have := S.eMc_le; omega : S.eMc + 5 ≤ C.eM), Z.exp_weight, hta.trans Y.a_cw, (mul_le_mul_of_nonneg_left hq1 hq0).trans Y.a_reg, (mul_le_mul_of_nonneg_left hq1 (mul_nonneg (mul_nonneg (mul_nonneg zero_le_two hL2.le) Z.B2'_nonneg) hq0)).trans Y.a_der, (mul_le_mul_of_nonneg_left hta (by positivity)).trans Y.a_γ, hta.trans Y.a_N,
+                (mul_le_mul_of_nonneg_left hta Z.Cw_pos.le).trans_lt Y.a_curr, le_trans (mul_le_mul_of_nonneg_left (CoreTerm.stayCost_le_of_le Z.Cw_pos.le hta (lt_min (div_pos one_pos (mul_pos (by norm_num) (Real.sqrt_pos.2 (Nat.cast_pos.2 (NeZero.pos N))))) (lt_min (div_pos Z.actGood.cGam'_pos (by positivity)) (div_pos S.γF_pos (by positivity)))).le) (S.𝔫.F.gapFactor_nonneg N S.R₀ S.𝔫.CD)) Y.a_gap, Z.Cw_pos.le⟩
+              cut := le_trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_left (Nat.cast_le.2 (hF.R_ge (n + 1) hk)) Y.cR_nonneg))) ((Real.exp_pos _).le.trans Y.Crr_ge)) (Real.exp_pos _).le) (S.𝔫.F.gapFactor_nonneg N S.R₀ S.𝔫.CD)) Y.cut
+              gap := by
+                obtain ⟨Mc, M₁, a₉, g1, g2, g3, g4⟩ := Z.gap
+                exact ⟨Mc, M₁, a₉, g1, g2, g3, g4, S.cloc_pos⟩ }
 
 end ThresholdStage
 

@@ -52,6 +52,7 @@ theorem GroundStage.exists_actionStage {G : GaugeGroup N} [CompactSpace G.carrie
   obtain ⟨X₂, c₂, hc₂, H2⟩ := W.second
   obtain ⟨crd, hcrd, HR⟩ := W.reads
   obtain ⟨Cu, cu, HU⟩ := W.uncut
+  obtain ⟨Mc, Mg, a₉, ha₉, HGap, hMc⟩ := W.gap
   obtain ⟨hrG, hγR, -⟩ := id W.newR
   have hB₃ : 0 < W.K.B₃ := zero_lt_one.trans_le W.K.one_le_B₃
   -- the rate
@@ -123,9 +124,9 @@ theorem GroundStage.exists_actionStage {G : GaugeGroup N} [CompactSpace G.carrie
     (((evα 1 hbeta).and ((evα 1 hcoll).and ((evα ((R₀.L : ℝ) ^ 2) hpair).and ((evα ((R₀.L : ℝ) ^ 2) (lt_min W.hasClass.1 W.reps.2.2.2.1)).and ((evα ((R₀.L : ℝ) ^ 2) W.cag_pos).and ((evα ((R₀.L : ℝ) ^ 2) hcrd).and
       ((evα ((R₀.L : ℝ) ^ 3) hrep).and ((evα 1 hroom).and (evα 1 hroom'))))))))).and
     ((evα (20 * R₀.L) (Real.log_pos (by linarith only [W.hr.pos] : (1 : ℝ) < 1 + W.r))).and ((evα ((R₀.L : ℝ) ^ 2 * W.cs) W.moves.c_pos).and ((evα (Real.sqrt N * (R₀.L : ℝ) ^ 2 * W.cs) (by norm_num : (0 : ℝ) < 1 / 512)).and
-      ((evα W.cs hc₂).and (evα W.cs (mul_pos hcα (lt_min one_pos hγF)))))))))
+      ((evα W.cs hc₂).and ((evα W.cs (mul_pos hcα (lt_min one_pos hγF))).and ((evL Mg).and (evα W.cs ha₉)))))))))
   refine ⟨e₀, fun e he => ?_⟩
-  obtain ⟨⟨⟨w1, w2, w3, w4, w5, w6, w7, w8⟩, w9, w10, w11, w12, w13, w15⟩, ⟨x1, x2, x3, x4, x5, x6, x7, x8, x9⟩, x10, x11, x12, x13, x14⟩ := he₀ e he
+  obtain ⟨⟨⟨w1, w2, w3, w4, w5, w6, w7, w8⟩, w9, w10, w11, w12, w13, w15⟩, ⟨x1, x2, x3, x4, x5, x6, x7, x8, x9⟩, x10, x11, x12, x13, x14, x15, x16⟩ := he₀ e he
   rw [one_mul] at x1 x2 x8 x9
   replace w12 := (div_le_iff₀' W.F.δ_pos).1 w12
   -- the decay from layer to layer is small against `L¹²`
@@ -145,7 +146,7 @@ theorem GroundStage.exists_actionStage {G : GaugeGroup N} [CompactSpace G.carrie
   obtain ⟨a₁, ha₁⟩ : ∃ a₁, a₁ = α₁ e := ⟨_, rfl⟩
   have ha₁0 : 0 < a₁ := ha₁ ▸ hα₁0 e
   have ha₁g := hα₁g e
-  rw [← ha₁] at x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 ha₁g
+  rw [← ha₁] at x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x16 ha₁g
   obtain ⟨a₀, ha₀⟩ : ∃ a₀, a₀ = stepα₀ a₁ W.C₁₈ ((R₀.L : ℝ) ^ e) 1 := ⟨_, rfl⟩
   have hm18 : 1 ≤ max 1 W.C₁₈ := le_max_left _ _
   have ha₀0 : 0 < a₀ := by rw [ha₀, stepα₀]; positivity
@@ -250,7 +251,7 @@ theorem GroundStage.exists_actionStage {G : GaugeGroup N} [CompactSpace G.carrie
   refine ⟨S, ⟨
     { c₀ := W.c₀, C₀ := W.C₀, Cb := W.Cb, c5' := W.c5', B2' := W.B2', cw := W.cw, Cw := W.Cw, mP := W.mP, mW := W.mW, md := W.md, R₂ := W.R₂, Nw := W.Nw
       actGood := by show W.Fa.IsGood R₀.L A.βd _; rw [A1, W.ν_β]; exact W.actGood, κM := w13, block_act := w6, exp_adm := W.exp_adm, exp_parts := W.exp_parts, exp_weight := W.exp_weight, moves := W.moves, c₀_le := W.c₀_le, c₀_log := W.c₀_log
-      cloc_move := (mul_le_mul_of_nonneg_left hcloc1 (by positivity)).trans (by rw [← mul_assoc]; exact x11), cloc_le := by rw [← mul_assoc]; exact (mul_le_mul_of_nonneg_left hcloc1 (by positivity)).trans (by rw [← mul_assoc]; exact x12), weight := W.weight, c5'_pos := W.c5'_pos, B2'_nonneg := W.B2'_nonneg, cw_pos := W.cw_pos, Cw_pos := W.Cw_pos, a₃_pos := (hR35 _).1, a₅_pos := (hR35 _).2
+      cloc_move := (mul_le_mul_of_nonneg_left hcloc1 (by positivity)).trans (by rw [← mul_assoc]; exact x11), cloc_le := by rw [← mul_assoc]; exact (mul_le_mul_of_nonneg_left hcloc1 (by positivity)).trans (by rw [← mul_assoc]; exact x12), weight := W.weight, weight_low := W.weight_low, gap := ⟨Mc, Mg, a₉, HGap, hMc, x15, hclocM.trans x16⟩, c5'_pos := W.c5'_pos, B2'_nonneg := W.B2'_nonneg, cw_pos := W.cw_pos, Cw_pos := W.Cw_pos, a₃_pos := (hR35 _).1, a₅_pos := (hR35 _).2
       walk := W.walk, Cb_pos := W.Cb_pos, md_le := W.md_le, Nw_le := W.Nw_le, R₂_le := (by omega : W.R₂ ≤ e - W.md).trans ((Nat.lt_pow_self hL2).le.trans (Nat.le_mul_of_pos_left _ (by norm_num)))
       actConst := hact, cly_pos := hcly, act_exp := w14, stepParts := fun D d1 d2 d3 => W.stepParts D d1 d2 d3 hγF hκp hc₁₂ hC₁₉'.le
       uncut := ⟨Cu, cu, fun D d1 d2 => HU D d1 d2 hγF hunc (by omega) hκc w15⟩

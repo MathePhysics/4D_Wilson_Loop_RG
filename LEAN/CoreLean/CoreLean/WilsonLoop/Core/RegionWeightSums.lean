@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.ComponentMatch
 public import CoreLean.WilsonLoop.Core.DensityStepUncut
 public import CoreLean.WilsonLoop.Core.StepAxialGauge
 public import CoreLean.WilsonLoop.Core.StepRemainderSum
+public import CoreLean.WilsonLoop.Core.BackgroundGap
 
 @[expose] public section
 
@@ -84,14 +85,19 @@ theorem IsRegularIn.baseFieldBounds {S : SeqDom} {hG : G.LieInput} {τ : ℕ →
       exact h1
     exact ⟨fun μ ν x hP => absurd hP.1.2 (h0 x), fun μ x hx _ _ => absurd hx.2 (h0 x)⟩
 
-/-- **The conditions on the numbers for the sums of the terms of the weights**: the constants of `exists_weightRemainder_eq_sum` at the radius `t₀` of the arguments, and the bound of the background at the order `0`. -/
+/-- **The conditions on the numbers for the sums of the terms of the weights and for their lower bound**: the constants of `exists_weightHolds` at the radius `t₀` of the arguments, the bound of the background at the order `0`, and
+the conditions under which the form of the unit lattice is at least `γ₀` (`IsGammaGap`) and the walks which are cut and the moves are small with respect to `γ₀`. -/
 structure RegionWeightNums [ConnectedSpace G.carrier] {Φ : StepFrame C G} (𝒲 : StepWorld Φ) (n : ℕ) (u : RegionNums) : Prop where
   zero_le : n = 0 → 𝒲.B₃ * Φ.δd 0 ≤ u.t₀
-  hold : ∃ (c5' B2' : ℝ) (m₁ : ℕ) (c₀ C₀ : ℝ), CoreTerm.WeightSumHolds Φ.c.hr Φ.c.hG Φ.c.minimiser Φ.c.eMc c5' B2' m₁ c₀ C₀ ∧ Φ.c.eMc + 5 ≤ C.eM ∧ 6 * C.L * (21 * C.L) * C.L ^ m₁ ≤ C.L ^ 𝒲.𝔫.mw ∧ u.t₀ ≤ c₀ ∧
+  hold : ∃ (c5' B2' : ℝ) (m₁ : ℕ) (c₀ C₀ : ℝ), CoreTerm.WeightSumHolds Φ.c.hr Φ.c.hG Φ.c.minimiser Φ.c.eMc c5' B2' m₁ c₀ C₀ ∧ CoreTerm.WeightLowerHolds Φ.c.hr Φ.c.hG Φ.c.minimiser Φ.c.eMc c5' B2' m₁ c₀ C₀ ∧ Φ.c.eMc + 5 ≤ C.eM ∧ 6 * C.L * (21 * C.L) * C.L ^ m₁ ≤ C.L ^ 𝒲.𝔫.mw ∧ u.t₀ ≤ c₀ ∧
     ((2 * 𝒲.𝔫.F.RW + 20) * C.L * (C.L : ℝ) ^ 𝒲.𝔫.mw + 2 * (C.L : ℝ) ^ m₁) * ((C.L : ℝ) ^ 3 * u.t₀) ≤ c5' ∧
     2 * (C.L : ℝ) ^ 2 * B2' * ((2 * 𝒲.𝔫.F.RW + 20) * C.L * (C.L : ℝ) ^ 𝒲.𝔫.mw + 2 * (C.L : ℝ) ^ m₁) * ((C.L : ℝ) ^ 3 * u.t₀) ≤ 𝒲.𝔫.F.cGam' / 2 ∧
     64 * (C.L : ℝ) ^ 6 * u.t₀ ≤ 𝒲.𝔫.γ ∧ u.t₀ ≤ 1 / (48 * Real.sqrt N) ∧
-    C₀ * u.t₀ < min (1 / (48 * Real.sqrt N)) (min (𝒲.𝔫.F.cGam' / (8 * (C.L : ℝ) ^ 4)) (𝒲.𝔫.γ / (64 * (C.L : ℝ) ^ 6 * (1 + 2560 * N))))
+    C₀ * u.t₀ < min (1 / (48 * Real.sqrt N)) (min (𝒲.𝔫.F.cGam' / (8 * (C.L : ℝ) ^ 4)) (𝒲.𝔫.γ / (64 * (C.L : ℝ) ^ 6 * (1 + 2560 * N)))) ∧
+    𝒲.𝔫.F.gapFactor N 𝒲.R₀ 𝒲.𝔫.CD * CoreTerm.stayCost C₀ u.t₀ (min (1 / (48 * Real.sqrt N)) (min (𝒲.𝔫.F.cGam' / (8 * (C.L : ℝ) ^ 4)) (𝒲.𝔫.γ / (64 * (C.L : ℝ) ^ 6 * (1 + 2560 * N))))) ≤
+      1 / 4 * WalkFamilies.gammaGap Φ.c.hG 𝒲.R₀ 𝒲.𝔫.rM ∧ 0 ≤ C₀
+  cut : 𝒲.𝔫.F.gapFactor N 𝒲.R₀ 𝒲.𝔫.CD * (𝒲.𝔫.F.gapDiam 𝒲.R₀.L 𝒲.𝔫.mw * (u.Crr * Real.exp (-(u.cR * C.R (n + 1))))) ≤ 1 / 4 * WalkFamilies.gammaGap Φ.c.hG 𝒲.R₀ 𝒲.𝔫.rM
+  gap : ∃ (Mc : ℕ) (M₁ a₉ : ℝ), WalkFamilies.IsGammaGap Φ.c.hG 𝒲.R₀ 𝒲.𝔫.rM (WalkFamilies.gammaGap Φ.c.hG 𝒲.R₀ 𝒲.𝔫.rM) Mc M₁ a₉ ∧ Mc ≤ C.L ^ 𝒲.𝔫.mw ∧ M₁ ≤ (C.L : ℝ) ^ C.eM ∧ (C.L : ℝ) ^ C.eM * 𝒲.cloc ≤ a₉ ∧ 0 < 𝒲.cloc
 
 variable [ConnectedSpace G.carrier] [Fact ((refStep T Ω R Λ).seqDom.IsWide (refStep T Ω R Λ).seqDom.collarDomain)] {b : ℝ}
 
@@ -208,7 +214,7 @@ theorem exists_weightPots (hw : RegionWeightNums 𝒲 n ba.u) {σs : goodFields 
     (fun X => PartsNums.stepAdm ((by norm_num : 28 ≤ 49).trans 𝒲.L49) hP (fieldStep h.split.reference ω₀.1) ba.A 𝒲.L_eq 𝒲.wide hu.exp_adm hu.block_act hu.cGam'_pos hu.cGam'_le hu.cGam_le hu.cE_le hu.ccube_le hu.γ_pos hu.β_pos hu.β_le hu.βd_lt kR X)
     (fun y => o.outerArgs (h := h) hQ y) (fun y => o.Dy_U y)
   -- the sums
-  obtain ⟨c5', B2', m₁, c₀, C₀, H, n0, n1, n2, n3, n4, n5, n6, n7⟩ := hw.hold
+  obtain ⟨c5', B2', m₁, c₀, C₀, H, -, n0, n1, n2, n3, n4, n5, n6, n7, -⟩ := hw.hold
   have hsum := fun y : goodFields f h.split.reference Ω R Λ t' Q => H.sum (T := T) (Ω := Ω) (R := R) (Λ := Λ) hmT n0 𝒲.wide (hj := ba.hj) (hmw := ba.hmw) (hC := ba.hC) ba.A n1 hu.cGam'_pos hu.cGam'_le hu.cGam_le hu.cE_le hu.ccube_le
     hu.γ_pos hu.β_pos (hu.β_le.trans_lt hu.βd_lt) (α := ba.u.t₀) hP.t₀_pos n2 n3 n4 n5 n6 n7 ba.γr_nonneg ba.innerSet_subset h.split.reference (φ := stepTermFibre y.1) (v := stepTermVout y.1) (w := stepTermW y.1) y.2.2.1.1
     (B := 𝒲.B) 𝒲.fieldClose (hyp_fieldStep (h := h) y) (Fb := (fieldStep h.split.reference y.1).supportBackground) (fun μ x hx hx' => (fieldStep h.split.reference y.1).supportBackground_apply hx hx') h.newΛ_eq (m := ba.u.m) hu.m_le

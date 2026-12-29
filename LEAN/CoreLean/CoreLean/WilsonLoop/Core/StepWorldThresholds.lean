@@ -149,16 +149,17 @@ theorem exists_thresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] [Conne
   obtain ⟨ct, hct, hct0⟩ := ((eventually_mul_le_nhdsGT 2 (div_pos hcρ hf0)).and self_mem_nhdsWithin).exists
   have hct0 : 0 < ct := hct0
   -- the length of the collars
-  obtain ⟨Rm, ⟨hR50, R1, R2, R3⟩⟩ : ∃ Rm : ℕ, 50 ≤ Rm ∧ 12 * S.O.C₁₂ * Real.exp (-(S.O.δ₂ * Rm) / 4) ≤ D.A₁ / D.A₀ ∧ S.B.C₁₃ * S.B.C₁₃ * Real.exp (-(S.O.δ₂ * Rm)) ≤ D.A₁ / D.A₀ ∧
-      S.O.C₁₂ * Real.exp (-(S.O.δ₂ * Rm) / 4) ≤ D.A₁ / D.A₀ := by
-    have k : ∀ (K : ℝ) {δ : ℝ}, 0 < δ → ∀ᶠ m : ℕ in atTop, K * Real.exp (-(δ * m)) ≤ D.A₁ / D.A₀ := fun K δ hδ => by
+  have hgap : 0 < 1 / 4 * WalkFamilies.gammaGap S.hG S.R₀ S.𝔫.rM := mul_pos (by norm_num) (WalkFamilies.gammaGap_pos _ _ _)
+  obtain ⟨Rm, ⟨hR50, R1, R2, R3, R4⟩⟩ : ∃ Rm : ℕ, 50 ≤ Rm ∧ 12 * S.O.C₁₂ * Real.exp (-(S.O.δ₂ * Rm) / 4) ≤ D.A₁ / D.A₀ ∧ S.B.C₁₃ * S.B.C₁₃ * Real.exp (-(S.O.δ₂ * Rm)) ≤ D.A₁ / D.A₀ ∧
+      S.O.C₁₂ * Real.exp (-(S.O.δ₂ * Rm) / 4) ≤ D.A₁ / D.A₀ ∧ S.𝔫.F.gapFactor N S.R₀ S.𝔫.CD * S.𝔫.F.gapDiam S.R₀.L S.𝔫.mw * Crr * Real.exp (-(cR * Rm)) ≤ 1 / 4 * WalkFamilies.gammaGap S.hG S.R₀ S.𝔫.rM := by
+    have k : ∀ (K : ℝ) {δ B : ℝ}, 0 < δ → 0 < B → ∀ᶠ m : ℕ in atTop, K * Real.exp (-(δ * m)) ≤ B := fun K δ B hδ hB => by
       have h : Tendsto (fun m : ℕ => K * Real.exp (-(δ * m))) atTop (𝓝 (K * 0)) :=
         (Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_natCast_atTop_atTop.const_mul_atTop hδ)).const_mul K
       rw [mul_zero] at h
-      exact h.eventually (eventually_le_nhds (div_pos hA₁ hA₀))
+      exact h.eventually (eventually_le_nhds hB)
     have q4 : ∀ m : ℕ, -(S.O.δ₂ * m) / 4 = -(S.O.δ₂ / 4 * m) := fun m => by ring
     simp only [q4]
-    exact ((eventually_ge_atTop 50).and ((k _ (by positivity)).and ((k _ hδ₂).and (k _ (by positivity))))).exists
+    exact ((eventually_ge_atTop 50).and ((k _ (by positivity) (div_pos hA₁ hA₀)).and ((k _ hδ₂ (div_pos hA₁ hA₀)).and ((k _ (by positivity) (div_pos hA₁ hA₀)).and (k _ hcR0 hgap))))).exists
   -- the bound of the thresholds
   have hMe : 0 < (L : ℝ) ^ e := by positivity
   obtain ⟨τ, ⟨t1, t2, t3, t4, t5, t6, t7, t8, t9, t10⟩, ⟨t11, t12, t13, t14, t15, t16, t17, t18, t19, t20⟩, hτ⟩ :=
@@ -206,17 +207,18 @@ theorem exists_thresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] [Conne
   have hcG := Z.actGood.cGam'_pos
   have hγF := S.γF_pos
   have hcurr : 0 < min (1 / (48 * Real.sqrt N)) (min (S.𝔫.F.cGam' / (8 * (L : ℝ) ^ 4)) (S.𝔫.γ / (64 * (L : ℝ) ^ 6 * (1 + 2560 * N)))) := by positivity
-  obtain ⟨a, ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩, ha⟩ := (((eventually_mul_le_nhdsGT 1 hc₃).and ((eventually_mul_le_nhdsGT 1 (by norm_num : (0 : ℝ) < 1 / 2048)).and ((eventually_mul_le_nhdsGT ((L : ℝ) ^ 2) Z.moves.c_pos).and
+  obtain ⟨a, ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10⟩, ha⟩ := (((eventually_mul_le_nhdsGT 1 hc₃).and ((eventually_mul_le_nhdsGT 1 (by norm_num : (0 : ℝ) < 1 / 2048)).and ((eventually_mul_le_nhdsGT ((L : ℝ) ^ 2) Z.moves.c_pos).and
     ((eventually_mul_le_nhdsGT 1 Z.cw_pos).and ((eventually_mul_le_nhdsGT (((2 * S.𝔫.F.RW + 20) * L * (L : ℝ) ^ S.𝔫.mw + 2 * (L : ℝ) ^ Z.mW) * (L : ℝ) ^ 3) Z.c5'_pos).and
     ((eventually_mul_le_nhdsGT (2 * (L : ℝ) ^ 2 * Z.B2' * ((2 * S.𝔫.F.RW + 20) * L * (L : ℝ) ^ S.𝔫.mw + 2 * (L : ℝ) ^ Z.mW) * (L : ℝ) ^ 3) (half_pos hcG)).and ((eventually_mul_le_nhdsGT (64 * (L : ℝ) ^ 6) hγF).and
-    ((eventually_mul_le_nhdsGT 1 (by positivity : 0 < 1 / (48 * Real.sqrt N))).and (eventually_mul_le_nhdsGT Z.Cw (half_pos hcurr)))))))))).and self_mem_nhdsWithin).exists
+    ((eventually_mul_le_nhdsGT 1 (by positivity : 0 < 1 / (48 * Real.sqrt N))).and ((eventually_mul_le_nhdsGT Z.Cw (half_pos hcurr)).and (eventually_mul_le_nhdsGT (S.𝔫.F.gapFactor N S.R₀ S.𝔫.CD * (2 * Z.Cw / (min (1 / (48 * Real.sqrt N)) (min (S.𝔫.F.cGam' / (8 * (L : ℝ) ^ 4)) (S.𝔫.γ / (64 * (L : ℝ) ^ 6 * (1 + 2560 * N))))) + 4 * Z.Cw)) hgap)))))))))).and self_mem_nhdsWithin).exists
   have ha : 0 < a := ha
   rw [one_mul] at a1 a2 a4 a8
   exact ⟨
     { cA := S.𝔫.cA, CA := S.𝔫.CA, Cr := S.𝔫.Cr, cR := cR, Crr := Crr, Kj := Kj, c₂ := min c₂p c₂u, β := 1, τ := τp, η := η, ε' := ε', ct := ct, c₃ := c₃, k₁ := k₁, k₃ := k₁ + 1, a := a
-      cR_le := hcR.le, Crr_ge := hCrr.ge, Kj_ge := hKj.ge, bP_nonneg := hbP ▸ hbP0, bP_le := hbP.ge, τ_nonneg := hτp.le, ct_pos := hct0, ct_le := hct, ct_half := t20, Da_le := Nat.zero_le _, reads := hreads
+      cR_nonneg := hcR0.le, cR_le := hcR.le, Crr_ge := hCrr.ge, Kj_ge := hKj.ge, bP_nonneg := hbP ▸ hbP0, bP_le := hbP.ge, τ_nonneg := hτp.le, ct_pos := hct0, ct_le := hct, ct_half := t20, Da_le := Nat.zero_le _, reads := hreads
       a_pos := ha, k₁_pos := hk₁0, k₁_ge := hk₁.ge, k₃_ge := le_rfl, a_c₃ := a1, a_lt := a2.trans_lt (by norm_num), a_move := a3, a_cw := a4, a_reg := by rw [← mul_assoc]; exact a5, a_der := by rw [← mul_assoc]; exact a6, a_γ := a7, a_N := a8
-      a_curr := a9.trans_lt (half_lt_self hcurr)
+      a_curr := a9.trans_lt (half_lt_self hcurr), a_gap := by rw [CoreTerm.stayCost_eq, ← mul_assoc]; exact a10
+      cut := le_of_eq_of_le (by ring) R4
       parts := ⟨γq, hγq, fun γ hγ h {s C} hs hL' {n} hn {E A t₀ n' γ₀ θ δ y εf Rr} e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 => HP γ hγ h hs hL' hn e1 e2 e3 e4 e5 e6 e7 e8 e9 e10⟩
       stepParts := ⟨γp, hγp, fun γ hγ h => StepPartsHold.mono (HS γ hγ h) (min_le_left _ _)⟩
       uncut := ⟨Cu, cu, γu, hγu, fun γ hγ h => UncutTermsHold.mono (HU γ hγ h) (min_le_right _ _)⟩ }⟩

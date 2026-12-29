@@ -21,7 +21,8 @@ Core (`BALABAN_CORE.tex`), `def:component-factor`: `𝔗_j(Z) = ∫ e^{-a_Z} dτ
 
 If `Z` is a relic region of the scale `j`, the field `V_j` on the bonds of `Z` with no end in the box is Haar distributed, and `𝔗_j(Z)` is the supremum over its values of the integral over the other fields. We say this
 without a splitting of the fields: `𝔗_j(Z)` is the least `M` such that the integral of the density times a function `q` of these values is at most `M ∫ q`. If there are no such bonds, `q` is a number and `M` bounds the
-integral. The density is bounded by measurable functions, since the infimum `a_Z` and the supremum `Ĉ` need not be measurable.
+integral. The density is bounded by measurable functions, since the infimum `a_Z` and the supremum `Ĉ` need not be measurable;
+they are measurable in the fields of the component and those outside it together, so that the bounds of several components can be integrated one after the other.
 -/
 
 @[expose] public section
@@ -37,6 +38,15 @@ namespace CoreLean.WilsonLoop
 open Cubes CubeGrid
 
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {n : ℕ}
+
+/-- **The sites within half a cube of `𝗋_n` of a component `X`**: the part of `X^{∼1}` near which the density `w_X` reads the field `V_n` (`CubeSystem.bondsNear`). The tests of the
+cubes in it read no field of another component. -/
+def Label.testNbhd (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx) : Finset (Site C.size) :=
+  univ.filter fun x => ∃ y ∈ (C.pi n ℓ.ord_le).unionSites X, 2 * Blocks.dinf x y ≤ (C.r n ℓ.ord_le).side
+
+theorem Label.mem_testNbhd {ℓ : Label C n} {X : Finset (C.pi n ℓ.ord_le).Idx} {x : Site C.size} :
+    x ∈ ℓ.testNbhd X ↔ ∃ y ∈ (C.pi n ℓ.ord_le).unionSites X, 2 * Blocks.dinf x y ≤ (C.r n ℓ.ord_le).side := by
+  rw [testNbhd, mem_filter, and_iff_right (mem_univ x)]
 
 namespace DensityTerm.ComponentForm
 
@@ -90,16 +100,16 @@ def relicsIn (t : CoreTerm C G n) (X : Finset (C.pi n t.label.ord_le).Idx) : Fin
 def freeBonds (t : CoreTerm C G n) (P : ROperationParams) (X : Finset (C.pi n t.label.ord_le).Idx) : Finset (Fin 4 × Site (C.cellNum n)) :=
   (t.label.componentBonds X ∩ t.label.toDomainSeq.layerBonds n t.label.ord_le) \ t.label.treatedBoxBonds P X
 
-/-- **The function under the integral `𝔗_n(X)`** (Core, `def:component-factor`), at the fields `ψ` of `X` and the fields of `x` elsewhere: `e^{-a_X} w_X e^{∑ Ĉ}`, where the test function `χ_n(Ω_n)` of the term does not vanish.
-The number `a_X` is formed with the coupling function of the term and the constant `2a_⋆ = a`. -/
+/-- **The function under the integral `𝔗_n(X)`** (Core, `def:component-factor`), at the fields `ψ` of `X` and the fields of `x` elsewhere: `e^{-a_X} w_X e^{∑ Ĉ}`, where the factors of the test function
+`χ_n(Ω_n)` of the term do not vanish on the cubes of `𝗌_n` within half a cube of `𝗋_n` of `X`, where `w_X` reads `V_n` (`Label.testNbhd`; without the cubes of the sets `Y^{∼-6}` of the relic regions of the scale `n`, `Label.densityTestRegion`). The number `a_X` is formed with the coupling function of the term and the constant `2a_⋆ = a`. -/
 def massDensity (heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k) (a : ℝ) (g : ℕ → ℝ) (X : t.label.largeComponents) (x : t.Field) (ψ : f.Φ X) : ℝ≥0∞ :=
   let y := f.replace X x ψ
-  if c.historyTests.regionTest n t.label.ord_le (t.label.Ω n) (t.toBlock y) = 0 then 0 else
+  if c.historyTests.regionTest n t.label.ord_le (t.label.densityTestRegion ∩ t.label.testNbhd X) (t.toBlock y) = 0 then 0 else
     EReal.exp (-(ENNReal.toEReal (t.label.componentFactorExponent X c heM₁ a (invCouplingSq g t.action.cutoff n) (t.data y)))) * f.weight X (t.toBlock y) ψ * ∏ r ∈ t.relicsIn X, t.relicSup Sp f X r ψ
 
 /-- **The factor `𝔗_n(X)` of a component** (Core, `def:component-factor`). -/
 def componentMass (P : ROperationParams) (heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k) (a : ℝ) (g : ℕ → ℝ) (X : t.label.largeComponents) : ℝ≥0∞ :=
-  sInf {M | ∃ F : t.Field → f.Φ X → ℝ≥0∞, (∀ x, Measurable (F x)) ∧ (∀ x ψ, t.massDensity c Sp f heM₁ a g X x ψ ≤ F x ψ) ∧
+  sInf {M | ∃ F : t.Field → f.Φ X → ℝ≥0∞, Measurable (Function.uncurry F) ∧ (∀ x ψ, t.massDensity c Sp f heM₁ a g X x ψ ≤ F x ψ) ∧
     ∀ (x : t.Field) (q : (t.freeBonds P X → G.carrier) → ℝ≥0∞), Measurable q →
       ∫⁻ ψ, q (GField.restrict (t.freeBonds P X) (t.toBlock (f.replace X x ψ))) * F x ψ ∂f.τ X ≤ M * ∫⁻ v, q v ∂Measure.pi fun _ => haar G}
 
