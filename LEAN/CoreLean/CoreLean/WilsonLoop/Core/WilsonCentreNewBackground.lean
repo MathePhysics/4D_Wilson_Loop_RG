@@ -148,7 +148,7 @@ theorem IsNewBackgroundBodyCentre.isWilsonPartCentreAt {r : ℝ} {L : ℕ}
       (ℓ.treatedBox P.toOperationParams X),
         C.complexAverages U.toConfig n b.1 b.2 = (z X).outer.toConfig b.1 b.2)
     (hreg : IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-      (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport ρ.treated)
+      (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
         (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)
           𝒵.chain).data εs) :
     hρ.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵' f K Kd c₉ B₈ ε εs U := by
@@ -175,6 +175,30 @@ theorem IsNewBackgroundBodyCentre.isWilsonPartCentreAt {r : ℝ} {L : ℕ}
   exact { H' with
     chain_base := hchain ▸ H.chain.base_eq
     chain_labelData := by rw [hchain, H.chain.hasLabelData X hXc, hdata, hcoord]
+    body_off := by
+      intro b hb hbW
+      have hbx : b ∉ bondsIn (ℓ.componentSupport X) :=
+        fun hh ↦ hbW (bondsIn_mono (ℓ.componentSupport_subset_supportPlus X) hh)
+      have hby : b ∉ bondsIn (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) :=
+        fun hh ↦ hbW (bondsIn_mono inter_subset_right hh)
+      have h₀ := ℓ.hasCollar_supportPlus.notMem_Ω_one_of_notMem_bondsIn hbW
+      have hl : (b.1, b.2.cast C.cellNum_zero.symm) ∈
+          ((hρ X hX).stageLocalSeq hL 𝔫 0).layerBonds 0 (Nat.zero_le _) := by
+        rw [(hρ X hX).stageLocalSeq_zero hL 𝔫]
+        exact DomainSeq.mem_layerBonds_zero_cast_iff.2
+          ⟨fun h ↦ h₀.1 (DomainSeq.localisedSeq_Ω_subset 1 h),
+           fun h ↦ h₀.2 (DomainSeq.localisedSeq_Ω_subset 1 h)⟩
+      have hm := (Scales.mem_bondsMeeting_zero_cast_iff (S := C.toScales) (μ := b.1)
+        (X := ℓ.oldNbhd X (P.oldOrder n) 1)).2 (.inl
+          ((hρ X hX).sdiff_Ω_one_subset_oldNbhd 1 (mem_sdiff.2 ⟨(mem_bondsIn.1 hb).1, h₀.1⟩)))
+      have hw := Scales.bondsWithin_mono (Label.oldNbhd_mono (by norm_num : 2 ≤ 3))
+        (Label.bondsMeeting_oldNbhd_subset_bondsWithin (Nat.zero_le C.k) (by omega) 1 hm)
+      rw [hchain, H.chain.field₁_eq, SupportField.extend_of_notMem _ _ hby, Label.backgroundField,
+        SupportField.extend_of_notMem _ _ hbW, H'.label.isRegularCentre.field_eq 0 (P.oldOrder_le n),
+        IsSmallOld.realLabelField, SupportField.extend_of_notMem _ _ hbx, ← hdata, ← hcoord,
+        Data.background_apply, Data.background_apply]
+      exact (Label.IsSmallOld.realLabelData_apply_of_mem_bondsMeeting hc.data_eq
+        (𝒵.label X).coord hl hw hm).symm
     body_isRegularData := by rwa [AreSmallOld.bodyCentre, hchainAt]
     body :=
       { data_eq := rfl
@@ -355,10 +379,10 @@ theorem exists_isRegularData_thirdLink {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ
         ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀ (V.gauge v)
         (ρ.boxesBackground 𝔫 R s P Vt) Vn U X 𝒵 →
       IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport ρ.treated)
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
         (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)
           𝒵.chain).data ε := by
-  obtain ⟨c₁, A, _, hc₁, hA, -, Hthird⟩ := ChainHyp.exists_isCentreFor_thirdLink (G := G) hr L
+  obtain ⟨c₁, A, hc₁, hA, Hthird⟩ := ChainHyp.exists_isCentreFor_thirdLink (G := G) hr L
   obtain ⟨c₂, hc₂, Hlabel⟩ := IsChainRegularTerm.exists_labelDataHyp (G := G) hr L
   refine ⟨min c₁ c₂, A, lt_min hc₁ hc₂, hA, ?_⟩
   intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd Kc eMc ε₁ α₀ α₁ a c' R s B₃ ϑ εp εb α z Vt V W₀ v Θ hn ha haε
@@ -378,18 +402,16 @@ theorem exists_isRegularData_thirdLink {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ
     rw [← H𝒵.chain.base_eq]
     exact H𝒵.chain.restrict_base.trans H.chainNewMember_gauge
   refine (Hthird hCL h𝔫 Hc H₀ hα₀ hα₁ hn (hN.of_B₃_mul_a₁v_le
-    (hN.B₃_mul_a₁v_le.trans (min_le_left _ _))) hCd hO
+    (hN.B₃_mul_a₁v_le.trans (min_le_left _ _))) hO
     (hρ.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams)
-    (hρ.bodyDomain_subset_chainNewSupport hX le_rfl) ?_
+    ?_
     (hε.trans_eq Hc.isOfMinimiser.a₁v_eq.symm) H𝒵.chain.toIsNewBackgroundCentre H𝒵.chain.field₁_eq
     (R := R) (s := s) (z := z) (Θ := Θ) (ZX := 𝒵.label) (fun X' hX' b hb ↦ ?_) (fun X' hX' ↦ ?_)
     (fun X' hX' ↦ ?_) H𝒵.chain.hasLabelData).2
   · refine (mul_le_mul_of_nonneg_left ?_ (by linarith)).trans hAε
-    have h₁ : K'.B₃ * (2 * P.aStar) ≤ K'.B₃ * c' :=
-      mul_le_mul_of_nonneg_left hO.two_mul_aStar_le K'.B₃_nonneg
-    have h₂ := hO.δ'_le (m := 0) (hρ X hX).oldOrder_lt
-    rw [add_zero] at h₂
-    linarith
+    have hpos := K'.B₃_pos
+    have hc' := (mul_pos two_pos P.aStar_pos).trans_le hO.two_mul_aStar_le
+    exact le_add_of_nonneg_right (by positivity)
   · have hb' := hρ.notMem_bondsMeeting_treatedBoxRegion (hXc hX') hb
     rw [stageData_gauge, Data.gauge_apply_of_notMem_bondsMeeting H.isGaugeOfBoxes.eq_one_of_notMem _
       hb', Data.gauge_apply_of_notMem_bondsMeeting H.isGaugeOfBoxes.eq_one_of_notMem _ hb']
