@@ -143,7 +143,8 @@ This is `exists_isEnsembleDressedAt` on the chain run of the construction: the r
 `def:stopping-index` (`IsWLConstruction.stoppingIndex_eq`), and `k ≤ K - j_q`.  The construction
 is given by its components, so that its constants are `C.toParameterConstants γ hγ` on the nose
 (the constants of the class `c(c_𝒞)` are typed by them). -/
-theorem exists_isEnsembleDressedAt_levelChainRunSetting (C : PreCouplingConstants L)
+theorem exists_isEnsembleDressedAt_levelChainRunSetting [ConnectedSpace G.carrier]
+    (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (eMc : ℕ) (O : OldTestsConstants)
     (Hc : HistoryPlaquetteConstants) (Λstar : ℝ)
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :

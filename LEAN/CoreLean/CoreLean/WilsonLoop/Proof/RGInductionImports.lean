@@ -114,11 +114,14 @@ public import CoreLean.WilsonLoop.Core.ComplexComparisonExistence
 public import CoreLean.WilsonLoop.Core.ComplexComparisonRegion
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserAverages
 public import CoreLean.WilsonLoop.Core.ComplexStageData
+public import CoreLean.WilsonLoop.Core.ComponentBoxCost
 public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.ComponentFactorIntegral
 public import CoreLean.WilsonLoop.Core.ComponentFactorStages
+public import CoreLean.WilsonLoop.Core.ComponentNumbers
 public import CoreLean.WilsonLoop.Core.ComponentSizes
+public import CoreLean.WilsonLoop.Core.ComponentStageCost
 public import CoreLean.WilsonLoop.Core.ComponentStep
 public import CoreLean.WilsonLoop.Core.ConnectedPieces
 public import CoreLean.WilsonLoop.Core.ConstructionPairKinds
@@ -161,6 +164,7 @@ public import CoreLean.WilsonLoop.Core.HolomorphicRealSlice
 public import CoreLean.WilsonLoop.Core.GluedNearAtPair
 public import CoreLean.WilsonLoop.Core.InnerRegular
 public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
+public import CoreLean.WilsonLoop.Core.LabelConfigAction
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataBackground
 public import CoreLean.WilsonLoop.Core.LabelDataComplexFamily
@@ -185,6 +189,7 @@ public import CoreLean.WilsonLoop.Core.LayerLiftTrivial
 public import CoreLean.WilsonLoop.Core.LinearisedMoveAverages
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRestriction
+public import CoreLean.WilsonLoop.Core.LocalPartInequality
 public import CoreLean.WilsonLoop.Core.LocalReference
 public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
@@ -198,6 +203,7 @@ public import CoreLean.WilsonLoop.Core.MoveGaugeBlock
 public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.OldOperationComponents
 public import CoreLean.WilsonLoop.Core.OldOperationMarks
+public import CoreLean.WilsonLoop.Core.OldRegionActionBound
 public import CoreLean.WilsonLoop.Core.OldRegionBoxAction
 public import CoreLean.WilsonLoop.Core.OldRegionCollar
 public import CoreLean.WilsonLoop.Core.OldRegionFactor
@@ -212,6 +218,7 @@ public import CoreLean.WilsonLoop.Core.OperationFieldAtTerm
 public import CoreLean.WilsonLoop.Core.OperationGluing
 public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.OperationTestsOfFactor
+public import CoreLean.WilsonLoop.Core.OuterActionComparison
 public import CoreLean.WilsonLoop.Core.OuterExpansion
 public import CoreLean.WilsonLoop.Core.PairData
 public import CoreLean.WilsonLoop.Core.PairRealPointAverages
@@ -279,6 +286,8 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.TreatedBoxFrame
 public import CoreLean.WilsonLoop.Core.TreatedMeasureLocality
+public import CoreLean.WilsonLoop.Core.TreatedMeasureMass
+public import CoreLean.WilsonLoop.Core.TreatedMeasureMassBound
 public import CoreLean.WilsonLoop.Core.TwistMembership
 public import CoreLean.WilsonLoop.Core.TwoAverages
 public import CoreLean.WilsonLoop.Core.TwoGaugesOfBox

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BaseSmooth
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 
 /-!
@@ -31,6 +32,7 @@ namespace CoreLean.WilsonLoop
 /-- **Bookkeeping**: the proof cites the results built for the RG induction which no stated step
 uses yet.  See the module docstring. -/
 theorem coreAttachments : True := by
+  have _ := @IsBaseRep.isSmoothPair_cellBox -- lem:base-smooth for prop:lower-scale-chain
   -- iterating the step needs the terms of `𝐑 F T ϱ` carried by their history sets (`StepTermHyp`),
   -- from those of `T ϱ` and the tests of `lem:box-tests` which the step leaves in them
   have _ := @RunData.hasHistorySupport_term_next

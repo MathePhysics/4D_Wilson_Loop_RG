@@ -111,7 +111,8 @@ end WLConstruction
 and a small `γ`, for `Λ_* ≥ 2` and `L ≥ L₀(Λ_*)`: there are constants `c(c_𝒞)` of the class,
 nondecreasing in `c_𝒞`, with which the construction has
 `ZeroCouplingSetting.WLConstruction.IsDressedAtStopping`. -/
-theorem forallWLConstructionsBelow_isDressedAtStopping (P : ZeroCouplingSetting G L)
+theorem forallWLConstructionsBelow_isDressedAtStopping [ConnectedSpace G.carrier]
+    (P : ZeroCouplingSetting G L)
     (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :

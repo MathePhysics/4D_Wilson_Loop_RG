@@ -28,6 +28,7 @@ is continuous on the region which the fluctuations reach
 
 ## Main statements
 
+* `ExpansionTerm.HasContinuousRepresentativeOn.of_isBigO`: extend across zeros of a soft test.
 * `DensityTerm.hasContinuousRepresentativeOn_iff`: for a term without large fields, in its block
   coordinate.
 * `CoreTerm.hasContinuousRepresentativeOn_mulFactor_newStepTerm_univ`,
@@ -97,8 +98,6 @@ theorem DensityTerm.hasContinuousRepresentativeOn_of_continuousAt {n : ℕ} (t :
   (t.hasContinuousRepresentativeOn_iff h hf U).2
     ⟨_, t.measurable_integrand.comp (MeasurableEquiv.measurable _), .rfl, hc⟩
 
-/-! ### The step -/
-
 /-- The complex numbers have a continuous retraction to the ball of radius `M > 0`. -/
 private theorem exists_continuous_retraction_closedBall {M : ℝ} (hM : 0 < M) :
     ∃ ρ : ℂ → ℂ, Continuous ρ ∧ (∀ z, ‖ρ z‖ ≤ M) ∧ ∀ z, ‖z‖ ≤ M → ρ z = z := by
@@ -111,6 +110,41 @@ private theorem exists_continuous_retraction_closedBall {M : ℝ} (hM : 0 < M) :
     exact mul_le_mul_of_nonneg_left (le_max_right _ _) hM.le
   · dsimp only
     rw [max_eq_left hz, div_self hM.ne', one_smul]
+
+open Asymptotics in
+/-- **Extend continuity across the zeros of a soft test** (Supplement `S-prop:flat-values`,
+Core `def:r-operation`). Divide the representative by the test, retract to a fixed ball and
+multiply back. The bound at every field of the term preserves the representative almost
+everywhere, and the bound at every block field gives continuity at zeros of the test. -/
+theorem ExpansionTerm.HasContinuousRepresentativeOn.of_isBigO {X : Type*} [TopologicalSpace X]
+    [MeasurableSpace X] [OpensMeasurableSpace X] {t : ExpansionTerm X} {U : Set X} {χ : X → ℝ}
+    (hχ : Continuous χ) (hO : t.integrand =O[⊤] fun z ↦ χ (t.toBlock z))
+    (h : t.HasContinuousRepresentativeOn (U ∩ {V | χ V ≠ 0})) :
+    t.HasContinuousRepresentativeOn U := by
+  obtain ⟨g, hg, he, hc⟩ := h
+  obtain ⟨M, hM, hbound⟩ := hO.exists_pos
+  obtain ⟨ρ, hρ, hρM, hfix⟩ := exists_continuous_retraction_closedBall hM
+  refine ⟨fun V ↦ χ V • ρ ((χ V)⁻¹ • g V),
+    hχ.measurable.smul (hρ.measurable.comp (hχ.measurable.inv.smul hg)), ?_, fun V hV ↦ ?_⟩
+  · filter_upwards [he] with z hz
+    have hb := isBigOWith_top.mp hbound z
+    simp only [hz, Function.comp_apply] at hb ⊢
+    by_cases h₀ : χ (t.toBlock z) = 0
+    · simpa [h₀] using hb
+    rw [hfix, smul_inv_smul₀ h₀]
+    rw [norm_smul, norm_inv, inv_mul_le_iff₀ (norm_pos_iff.mpr h₀), mul_comm]
+    exact hb
+  · by_cases h₀ : χ V = 0
+    · unfold ContinuousAt
+      simp only [h₀, zero_smul]
+      apply squeeze_zero_norm (a := fun W ↦ ‖χ W‖ * M)
+      · exact fun W ↦ (norm_smul_le _ _).trans
+          (mul_le_mul_of_nonneg_left (hρM _) (norm_nonneg _))
+      · simpa [h₀] using (hχ.norm.continuousAt (x := V)).tendsto.mul_const M
+    exact hχ.continuousAt.smul (hρ.continuousAt.comp
+      ((hχ.continuousAt.inv₀ h₀).smul (hc V ⟨hV, h₀⟩)))
+
+/-! ### The step -/
 
 namespace CoreTerm
 

@@ -24,9 +24,11 @@ Together all the sites of `X` count at most `L⁸ (100 L M R_n)⁴`.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.Label.pathsMeet_of_shell`,
+  `CoreLean.WilsonLoop.Label.le_siteDist_of_shell`: the paths out of an outer collar of `m/2` sides
+  of the cubes of `𝗋_n`, and their weighted length.
 * `CoreLean.WilsonLoop.Label.pathsMeet_of_collar`,
-  `CoreLean.WilsonLoop.Label.le_siteDist_of_collar`: the paths out of the outer collar, and their
-  weighted length.
+  `CoreLean.WilsonLoop.Label.le_siteDist_of_collar`: the case `m = 1`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.mem_stageLocalSeq_Ω_of_collar`: the sequences of the stages
   have the shell in `Ω_n`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.sum_spacing_pow_mul_inv_le`: the count of the sites of `X`
@@ -78,22 +80,24 @@ local notation "width" => C.M * C.R n * C.L ^ n
 section Paths
 
 variable {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R] {D : DomainSeq C.toScales e he R}
-  {z u : Site C.size}
+  {z u : Site C.size} {m : ℕ}
 
-/-- The set of the sites within three quarters of the side of the cubes of the complement. -/
-private def collarSites (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx) :
+/-- The set of the sites within `(2m + 1)/4` sides of the cubes of `𝗋_n` of the complement. -/
+private def outerSites (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx) (m : ℕ) :
     Finset (Site C.size) :=
-  {x | ∃ y ∉ (C.pi n ℓ.ord_le).unionSites X, 4 * dinf x y ≤ 3 * width}
+  {x | ∃ y ∉ (C.pi n ℓ.ord_le).unionSites X, 4 * dinf x y ≤ (2 * m + 1) * width}
 
 omit [NeZero R] in
-private theorem mem_Ω_of_collarSites
+private theorem mem_Ω_of_outerSites
     (hD : ∀ v ∈ (C.pi n ℓ.ord_le).unionSites X,
-      (∀ y ∉ (C.pi n ℓ.ord_le).unionSites X, 3 * width < 4 * dinf v y) →
-      (∃ y ∉ (C.pi n ℓ.ord_le).unionSites X, 4 * dinf v y ≤ 3 * width + 4) → v ∈ D.Ω n) :
-    ∀ x ∈ ℓ.collarSites X, ∀ v ∉ ℓ.collarSites X, dinf x v ≤ 1 → v ∈ D.Ω n := by
+      (∀ y ∉ (C.pi n ℓ.ord_le).unionSites X, (2 * m + 1) * width < 4 * dinf v y) →
+      (∃ y ∉ (C.pi n ℓ.ord_le).unionSites X, 4 * dinf v y ≤ (2 * m + 1) * width + 4) →
+        v ∈ D.Ω n) :
+    ∀ x ∈ ℓ.outerSites X m, ∀ v ∉ ℓ.outerSites X m, dinf x v ≤ 1 → v ∈ D.Ω n := by
   intro x hx v hv hxv
   obtain ⟨y, hy, hxy⟩ := (mem_filter.1 hx).2
-  have hfar (w) (hw : w ∉ (C.pi n ℓ.ord_le).unionSites X) : 3 * width < 4 * dinf v w := by
+  have hfar (w) (hw : w ∉ (C.pi n ℓ.ord_le).unionSites X) :
+      (2 * m + 1) * width < 4 * dinf v w := by
     by_contra h
     exact hv (mem_filter.2 ⟨mem_univ _, w, hw, not_lt.1 h⟩)
   refine hD v (by_contra fun h ↦ ?_) hfar ⟨y, hy, ?_⟩
@@ -105,9 +109,9 @@ private theorem mem_Ω_of_collarSites
     omega
 
 omit [NeZero R] in
-private theorem bc_mem_collarSites (hL : 28 ≤ C.L) (hn : D.Ω (n + 1) = ∅)
-    {y : Site C.size} (hzy : 2 * dinf z y ≤ width + 2) :
-    4 * dinf (SmallFieldBlocks.bc D.toDomSeq z) y ≤ 3 * width := by
+private theorem bc_mem_outerSites (hL : 28 ≤ C.L) (hn : D.Ω (n + 1) = ∅)
+    {y : Site C.size} (hzy : 2 * dinf z y ≤ m * width + 2) :
+    4 * dinf (SmallFieldBlocks.bc D.toDomSeq z) y ≤ (2 * m + 1) * width := by
   have h₁ := SmallFieldBlocks.dinf_bc_lt (S := D.toDomSeq) z
   have h₂ : C.L ^ D.toDomSeq.sc z ≤ C.L ^ n :=
     Nat.pow_le_pow_right C.L_pos (D.le_of_mem_Ω hn ((D.toDomSeq.mem_iff z _).2 le_rfl))
@@ -119,7 +123,67 @@ private theorem bc_mem_collarSites (hL : 28 ≤ C.L) (hn : D.Ω (n + 1) = ∅)
   have h₅ := pow_pos C.L_pos n
   rw [dinf_comm (SmallFieldBlocks.bc D.toDomSeq z) z] at h₄
   change dinf _ _ < C.L ^ _ at h₁
+  rw [add_mul, one_mul, mul_assoc 2]
   omega
+
+omit [NeZero R] in
+/-- **A path from an outer collar of `X` into its interior meets `Ω_n`** (Core, `lem:layer-gain`):
+let `D` be a sequence whose domains above `n` are empty, and let `Ω_n` contain the sites of `X`
+whose distance from the complement of `X` lies between `(2m + 1)/4` sides `M R_n a_n` of the cubes
+of `𝗋_n` and one step more.  Then every path from the centre of the block of a site `z` at a
+distance of at most `m/2` sides from the complement (one step more is allowed) to a site `u` at a
+distance of at least `(m + 1)/2` sides meets `Ω_n`. -/
+theorem pathsMeet_of_shell (hL : 28 ≤ C.L) (hn : D.Ω (n + 1) = ∅)
+    (hD : ∀ v ∈ (C.pi n ℓ.ord_le).unionSites X,
+      (∀ y ∉ (C.pi n ℓ.ord_le).unionSites X, (2 * m + 1) * width < 4 * dinf v y) →
+      (∃ y ∉ (C.pi n ℓ.ord_le).unionSites X, 4 * dinf v y ≤ (2 * m + 1) * width + 4) →
+        v ∈ D.Ω n)
+    (hz : ∃ y ∉ (C.pi n ℓ.ord_le).unionSites X, 2 * dinf z y ≤ m * width + 2)
+    (hu : ∀ y ∉ (C.pi n ℓ.ord_le).unionSites X, (m + 1) * width ≤ 2 * dinf u y) :
+    D.PathsMeet n (SmallFieldBlocks.bc D.toDomSeq z) u := by
+  obtain ⟨y, hy, hzy⟩ := hz
+  refine .of_neighbours (mem_Ω_of_outerSites (ℓ := ℓ) (X := X) hD)
+    (mem_filter.2 ⟨mem_univ _, y, hy, bc_mem_outerSites hL hn hzy⟩) fun h ↦ ?_
+  obtain ⟨y', hy', h'⟩ := (mem_filter.1 h).2
+  have h₁ := hu y' hy'
+  have := C.one_le_M_mul_R_mul_pow n
+  rw [add_mul, one_mul] at h₁
+  rw [add_mul, one_mul, mul_assoc 2] at h'
+  omega
+
+/-- **The weighted distance from an outer collar of `X` to its interior** (Core,
+`lem:distance`(ii), `lem:wilson-tail`(5)): in the setting of `Label.pathsMeet_of_shell`, from the
+block of a site `z` of the layer `i` it is at least `¼ M R_n + (1 - L⁻¹) RM (n - i - 1)`. -/
+theorem le_siteDist_of_shell (hL : 28 ≤ C.L) (hn : D.Ω (n + 1) = ∅)
+    (hD : ∀ v ∈ (C.pi n ℓ.ord_le).unionSites X,
+      (∀ y ∉ (C.pi n ℓ.ord_le).unionSites X, (2 * m + 1) * width < 4 * dinf v y) →
+      (∃ y ∉ (C.pi n ℓ.ord_le).unionSites X, 4 * dinf v y ≤ (2 * m + 1) * width + 4) →
+        v ∈ D.Ω n)
+    (hz : ∃ y ∉ (C.pi n ℓ.ord_le).unionSites X, 2 * dinf z y ≤ m * width + 2)
+    (hu : ∀ y ∉ (C.pi n ℓ.ord_le).unionSites X, (m + 1) * width ≤ 2 * dinf u y) :
+    (C.M * C.R n : ℝ) / 4 + (1 - (C.L : ℝ)⁻¹) *
+        (((R * C.L ^ e : ℕ) : ℝ) * ((n - D.toDomSeq.sc z - 1 : ℕ) : ℝ)) ≤
+      D.siteDist (SmallFieldBlocks.bc D.toDomSeq z) u := by
+  obtain ⟨y, hy, hzy⟩ := hz
+  have hb := bc_mem_outerSites hL hn hzy
+  refine le_trans ?_ (D.dinf_div_pow_add_le_siteDist (j := D.toDomSeq.sc z) ℓ.ord_le hn
+    (mem_Ω_of_outerSites (ℓ := ℓ) (X := X) hD) (mem_filter.2 ⟨mem_univ _, y, hy, hb⟩) (fun h ↦ ?_)
+      (D.bc_notMem_Ω_sc_succ z))
+  · refine add_le_add ?_ le_rfl
+    rw [le_div_iff₀ (pow_pos (by exact_mod_cast C.L_pos) _), div_mul_eq_mul_div,
+      div_le_iff₀ (by norm_num), mul_comm _ (4 : ℝ)]
+    have h₁ := hu y hy
+    have h₂ := dinf_triangle u (SmallFieldBlocks.bc D.toDomSeq z) y
+    rw [dinf_comm u (SmallFieldBlocks.bc D.toDomSeq z)] at h₂
+    rw [add_mul, one_mul] at h₁
+    rw [add_mul, one_mul, mul_assoc 2] at hb
+    exact_mod_cast (show width ≤ 4 * dinf (SmallFieldBlocks.bc D.toDomSeq z) u by omega)
+  · obtain ⟨y', hy', h'⟩ := (mem_filter.1 h).2
+    have h₁ := hu y' hy'
+    have := C.one_le_M_mul_R_mul_pow n
+    rw [add_mul, one_mul] at h₁
+    rw [add_mul, one_mul, mul_assoc 2] at h'
+    omega
 
 omit [NeZero R] in
 /-- **A path from the outer collar of `X` into its interior meets `Ω_n`** (Core, `lem:layer-gain`):
@@ -134,14 +198,9 @@ theorem pathsMeet_of_collar (hL : 28 ≤ C.L) (hn : D.Ω (n + 1) = ∅)
       (∃ y ∉ (C.pi n ℓ.ord_le).unionSites X, 4 * dinf v y ≤ 3 * width + 4) → v ∈ D.Ω n)
     (hz : ∃ y ∉ (C.pi n ℓ.ord_le).unionSites X, 2 * dinf z y ≤ width + 2)
     (hu : ∀ y ∉ (C.pi n ℓ.ord_le).unionSites X, width ≤ dinf u y) :
-    D.PathsMeet n (SmallFieldBlocks.bc D.toDomSeq z) u := by
-  obtain ⟨y, hy, hzy⟩ := hz
-  refine .of_neighbours (mem_Ω_of_collarSites (ℓ := ℓ) (X := X) hD)
-    (mem_filter.2 ⟨mem_univ _, y, hy, bc_mem_collarSites hL hn hzy⟩) fun h ↦ ?_
-  obtain ⟨y', hy', h'⟩ := (mem_filter.1 h).2
-  have := hu y' hy'
-  have := C.one_le_M_mul_R_mul_pow n
-  omega
+    D.PathsMeet n (SmallFieldBlocks.bc D.toDomSeq z) u :=
+  pathsMeet_of_shell (ℓ := ℓ) (X := X) (m := 1) hL hn (by simpa using hD) (by simpa using hz)
+    (by simpa [← two_mul] using hu)
 
 /-- **The weighted distance from the outer collar of `X` to its interior** (Core,
 `lem:distance`(ii), `lem:wilson-tail`(5)): in the setting of `Label.pathsMeet_of_collar`, from the
@@ -154,23 +213,9 @@ theorem le_siteDist_of_collar (hL : 28 ≤ C.L) (hn : D.Ω (n + 1) = ∅)
     (hu : ∀ y ∉ (C.pi n ℓ.ord_le).unionSites X, width ≤ dinf u y) :
     (C.M * C.R n : ℝ) / 4 + (1 - (C.L : ℝ)⁻¹) *
         (((R * C.L ^ e : ℕ) : ℝ) * ((n - D.toDomSeq.sc z - 1 : ℕ) : ℝ)) ≤
-      D.siteDist (SmallFieldBlocks.bc D.toDomSeq z) u := by
-  obtain ⟨y, hy, hzy⟩ := hz
-  have hb := bc_mem_collarSites hL hn hzy
-  refine le_trans ?_ (D.dinf_div_pow_add_le_siteDist (j := D.toDomSeq.sc z) ℓ.ord_le hn
-    (mem_Ω_of_collarSites (ℓ := ℓ) (X := X) hD) (mem_filter.2 ⟨mem_univ _, y, hy, hb⟩) (fun h ↦ ?_)
-      (D.bc_notMem_Ω_sc_succ z))
-  · refine add_le_add ?_ le_rfl
-    rw [le_div_iff₀ (pow_pos (by exact_mod_cast C.L_pos) _), div_mul_eq_mul_div,
-      div_le_iff₀ (by norm_num), mul_comm _ (4 : ℝ)]
-    have h₁ := hu y hy
-    have h₂ := dinf_triangle u (SmallFieldBlocks.bc D.toDomSeq z) y
-    rw [dinf_comm u (SmallFieldBlocks.bc D.toDomSeq z)] at h₂
-    exact_mod_cast (show width ≤ 4 * dinf (SmallFieldBlocks.bc D.toDomSeq z) u by omega)
-  · obtain ⟨y', hy', h'⟩ := (mem_filter.1 h).2
-    have := hu y' hy'
-    have := C.one_le_M_mul_R_mul_pow n
-    omega
+      D.siteDist (SmallFieldBlocks.bc D.toDomSeq z) u :=
+  le_siteDist_of_shell (ℓ := ℓ) (X := X) (m := 1) hL hn (by simpa using hD) (by simpa using hz)
+    (by simpa [← two_mul] using hu)
 
 end Paths
 

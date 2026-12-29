@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Cluster.WeightSums
 public import CoreLean.WilsonLoop.Core.PolymerGas
+public import CoreLean.WilsonLoop.Core.PolymerIncompatibility
 public import CoreLean.WilsonLoop.Core.VacuumBound
 
 /-!
@@ -73,9 +74,9 @@ namespace Cubes
 variable {m : ℕ} [NeZero m]
 
 /-- **The unions of cubes as a hard-core gas** (Core `def:polymers`): two unions are incompatible if
-they share a cube or a wall of a cube (`CoreLean.PolymerGrid.NotSim`), or are equal; the
-activities are `0`, and the weights of a set of polymers are those of
-`unionGas.withActivity` (`Cubes.clusterWeight`). -/
+they share a cube or a wall of a cube (`CoreLean.PolymerGrid.NotSim`), or are equal.  The
+activity `0` is a placeholder: the gas is used only through `HardCoreGas.withActivity`, which
+gives it the activities of a set of polymers (`Cubes.clusterWeight`). -/
 def unionGas : HardCoreGas (Finset (Fin 4 → ZMod m)) where
   Incompatible X Y := NotSim X Y ∨ X = Y
   incompatible_refl _ := .inr rfl
@@ -176,7 +177,7 @@ private theorem clTerm_eq_sum_sym (S : Set (Multiset (Finset g.Idx))) (k : ℕ) 
 `lem:fluctuation-kp`(ii), over the multisets): for vacuum-bounded activities with `κ ≥ κ_vac` and
 a set `S` of multisets each of which has a union incompatible with `M`. -/
 theorem summable_norm_indicator_clusterWeight (S : Set (Multiset (Finset g.Idx)))
-    (M : Finset g.Idx) (hS : ∀ Γ ∈ S, ∃ Z ∈ Γ, NotSim Z M) :
+    (M : Finset g.Idx) (hS : ∀ Γ ∈ S, Cubes.ClusterNotSim Γ M) :
     Summable fun Γ ↦ ‖S.indicator (Cubes.clusterWeight P H) Γ‖ := by
   classical
   have hP' := Cubes.empty_notMem_of_isConn hP
@@ -217,7 +218,7 @@ set `S` of multisets each of which has a union incompatible with `M`, the series
 sums of `φ^T` over the sequences of `k + 1` polymers whose multiset lies in `S` is the sum of the
 weights `φ^T(Γ)` of the multisets `Γ ∈ S`. -/
 theorem tsum_clTerm_eq_tsum_clusterWeight (S : Set (Multiset (Finset g.Idx)))
-    (M : Finset g.Idx) (hS : ∀ Γ ∈ S, ∃ Z ∈ Γ, NotSim Z M) :
+    (M : Finset g.Idx) (hS : ∀ Γ ∈ S, Cubes.ClusterNotSim Γ M) :
     ∑' k, clTerm P H (fun _ Z ↦ univ.val.map (fun i ↦ (Z i).1) ∈ S) k =
       ∑' Γ, S.indicator (Cubes.clusterWeight P H) Γ := by
   classical
@@ -256,10 +257,11 @@ theorem tsum_clTerm_eq_tsum_clusterWeight (S : Set (Multiset (Finset g.Idx)))
 `lem:marked-expansion`, [WL] `prop:marked-polymers`(ii)), for vacuum-bounded activities with
 `κ ≥ κ_vac`. -/
 theorem psi_eq_tsum_clusterWeight (M : Finset g.Idx) :
-    Psi P H M = ∑' Γ, {Γ | ∃ Z ∈ Γ, NotSim Z M}.indicator (Cubes.clusterWeight P H) Γ := by
+    Psi P H M = ∑' Γ, {Γ | Cubes.ClusterNotSim Γ M}.indicator (Cubes.clusterWeight P H) Γ := by
   rw [← h.tsum_clTerm_eq_tsum_clusterWeight hP hκ _ M fun _ hΓ ↦ hΓ, Psi]
   congr! with k j Z
-  simp only [Set.mem_ofPred_eq, Multiset.mem_map, Finset.mem_val, Finset.mem_univ, true_and]
+  simp only [Set.mem_ofPred_eq, Cubes.clusterNotSim_iff, Multiset.mem_map, Finset.mem_val,
+    Finset.mem_univ, true_and]
   exact ⟨fun ⟨i, hi⟩ ↦ ⟨_, ⟨i, rfl⟩, hi⟩, fun ⟨_, ⟨i, rfl⟩, hi⟩ ↦ ⟨i, hi⟩⟩
 
 /-- **`Ψ_≥(T) = Σ φ^T(𝒞)` over the multisets incompatible with every member of `T`** (Core
@@ -267,12 +269,13 @@ theorem psi_eq_tsum_clusterWeight (M : Finset g.Idx) :
 `κ ≥ κ_vac` and a nonempty family `T`. -/
 theorem psiGe_eq_tsum_clusterWeight {T : Finset (Finset g.Idx)} (hT : T.Nonempty) :
     PsiGe P H T =
-      ∑' Γ, {Γ | ∀ M ∈ T, ∃ Z ∈ Γ, NotSim Z M}.indicator (Cubes.clusterWeight P H) Γ := by
+      ∑' Γ, {Γ | ∀ M ∈ T, Cubes.ClusterNotSim Γ M}.indicator (Cubes.clusterWeight P H) Γ := by
   obtain ⟨M, hM⟩ := hT
   rw [← h.tsum_clTerm_eq_tsum_clusterWeight hP hκ _ M
-    fun Γ (hΓ : ∀ M ∈ T, ∃ Z ∈ Γ, NotSim Z M) ↦ hΓ M hM, PsiGe]
+    fun Γ (hΓ : ∀ M ∈ T, Cubes.ClusterNotSim Γ M) ↦ hΓ M hM, PsiGe]
   congr! with k j Z
-  simp only [Set.mem_ofPred_eq, Multiset.mem_map, Finset.mem_val, Finset.mem_univ, true_and]
+  simp only [Set.mem_ofPred_eq, Cubes.clusterNotSim_iff, Multiset.mem_map, Finset.mem_val,
+    Finset.mem_univ, true_and]
   exact forall₂_congr fun M _ ↦
     ⟨fun ⟨i, hi⟩ ↦ ⟨_, ⟨i, rfl⟩, hi⟩, fun ⟨_, ⟨i, rfl⟩, hi⟩ ↦ ⟨i, hi⟩⟩
 

@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.LinkExpansion
-public import CoreLean.WilsonLoop.Proof.PreGroupingTerms
+public import CoreLean.WilsonLoop.Proof.PreGroupingRegrouping
 
 /-!
 # The numerical factors of a term of the step — [WL] `def:groups-of-step`, `prop:regrouping`
@@ -89,7 +89,7 @@ open scoped Classical in
 constituents: the number of its marked polymers with which the cluster `𝒞` is incompatible. -/
 def vacuumCount (s : Finset (TermConstituent γ hk hk'))
     (𝒞 : Multiset (Finset (C.pi (k + 1) hk').Idx)) : ℕ :=
-  #{M ∈ s.toRight | ∃ Z ∈ 𝒞, PolymerGrid.NotSim Z M.polymer}
+  #{M ∈ s.toRight | Cubes.ClusterNotSim 𝒞 M.polymer}
 
 variable {K : Type*} [Field K]
   (u : Finset (Finset (C.pi (k + 1) hk').Idx) × Multiset (Finset (C.pi (k + 1) hk').Idx) → K)

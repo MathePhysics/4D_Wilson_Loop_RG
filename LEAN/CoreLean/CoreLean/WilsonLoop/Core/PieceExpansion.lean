@@ -82,6 +82,16 @@ theorem stagesCoeff_succ (σ : Fin (k + 1) → Finset ι) (f : (Fin (k + 1) → 
     stagesCoeff N σ f = stagesCoeff N (Fin.tail σ) fun t ↦
       outerCoeff N (σ 0) (fun s ↦ f (Fin.cons s t)) 1 := rfl
 
+/-- **The coefficient without outer parameters is the value** at the inner parameters one and the
+others zero. -/
+theorem stagesCoeff_empty [CompleteSpace E] (f : (Fin k → ι → ℂ) → E) :
+    stagesCoeff N (fun _ ↦ ∅) f = f fun _ ↦ N.piecewise 1 0 := by
+  induction k with
+  | zero => exact congrArg f (Subsingleton.elim _ _)
+  | succ k ih =>
+    refine (ih _).trans ((coeff_empty _ _).trans (congrArg f (funext fun i ↦ ?_)))
+    exact Fin.cases rfl (fun _ ↦ rfl) i
+
 /-- The parameters which the coefficient of `σ` reads: in the open polydisc, and zero outside the
 inner cubes and the cubes of `σ`. -/
 def admissibleParams (N : Finset ι) (σ : Fin k → Finset ι) (r : ℝ) : Set (Fin k → ι → ℂ) :=

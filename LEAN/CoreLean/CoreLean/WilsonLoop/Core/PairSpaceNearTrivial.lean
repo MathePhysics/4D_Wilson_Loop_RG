@@ -1,9 +1,12 @@
 module
 
 public import CoreLean.NearActionAnalytic
+public import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
 public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.EvaluationRoots
+public import CoreLean.WilsonLoop.Core.FormPullback
 public import CoreLean.WilsonLoop.Core.PairCurrentAnalytic
+public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 public import CoreLean.WilsonLoop.Core.SpaceStabilityII
 
 /-!
@@ -30,6 +33,8 @@ everything, also on the torus and the scale.
   pairs** for small `A` with values in `𝔤^c`.
 * `eventually_ofCurrent_zoneE_mem_pairSpace`: the pairs of the minimal configurations of a chart
   lie in the space for data near the trivial data.
+* `eventually_ofCurrent_act_zoneE_mem_pairSpace`: the same for their images under the symmetries of
+  the lattice.
 * `RegularFamily.IsRegular.analyticAt_term_expMul`,
   `RegularFamily.IsRegular.analyticAt_cellSum_expMul`: the terms and the sum of a cell are
   holomorphic at `s = 0` along the line `s ↦ e^{i a₀ s A}`.
@@ -157,18 +162,34 @@ theorem eventually_ofCurrent_expMul_mem_pairSpace (hP₀ : P₀.Good)
   exact pairSpace_mono (min_le_left _ _) (min_le_left _ _) (min_le_left _ _) <|
     H P rfl hP hL hj X h₀.le h₁.le (min_le_right _ _) (min_le_right _ _) hAl hA
 
-/-- **The pairs of the minimal configurations lie in the spaces of pairs near the trivial data**
-(Core `lem:cell-energy`, "The kernel of the cell"; `prop:near-derivatives`(v)): for a chart of
-the minimal configurations of a sequence and `B` near `0` with values in `𝔤^c`, the pair of
-`U_j(e^{iB})` on `X` lies in `𝔘^c_j(X; α₀, α₁)`. -/
-theorem eventually_ofCurrent_zoneE_mem_pairSpace (hP₀ : P₀.Good)
+omit [NeZero N] in
+/-- **The image of `e^{iaA}` under a symmetry of the lattice is `e^{i a hA}`**, with the action
+`LatticeSymm.fieldEquiv` on the fields. -/
+theorem LatticeSymm.act_inv_expMul_one {n : ℕ} [NeZero n] (h : LatticeSymm n) (a : ℂ)
+    (A : Form1 N n) : AverageHolo.act h⁻¹.bond (expMul a A 1) =
+      expMul a
+        (fun μ x ↦ h.fieldEquiv (Matrix (Fin N) (Fin N) ℂ) (fun b ↦ A b.1 b.2) (μ, x)) 1 := by
+  funext μ x
+  change _ = expU ((Complex.I * a) • h.fieldEquiv (Matrix (Fin N) (Fin N) ℂ) _ (μ, x)) * 1
+  rw [h⁻¹.act_bond_apply _ (μ, x), LatticeSymm.imageBond_inv, LatticeSymm.sign_inv,
+    LatticeSymm.fieldEquiv_apply, LatticeSymm.bondSign]
+  by_cases hs : h.sign (h.perm.symm μ)
+  · simp [expMul, hs]
+  · simp [expMul, hs, expU_neg]
+
+/-- **The images of the minimal configurations under the symmetries of the lattice lie in the spaces
+of pairs near the trivial data** (Core `lem:cell-energy`, "The kernel of the cell"): for a chart of
+the minimal configurations of a sequence, a symmetry `h` of the lattice and `B` near `0` with values
+in `𝔤^c`, the pair of `h⁻¹ U_j(e^{iB})` on `X` lies in `𝔘^c_j(X; α₀, α₁)`.  Near the trivial field
+the spaces contain all small fields, so their covariance is not needed. -/
+theorem eventually_ofCurrent_act_zoneE_mem_pairSpace (hP₀ : P₀.Good)
     (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L) {j : ℕ} (hj : j ≤ C.k)
     {Z : Set (Tor (Lattices.ellT C.seqDom.L C.seqDom.mT))} {m : ℕ} {hm : m ≤ C.seqDom.k}
-    (c : ZoneChart C.seqDom P.setting.pair Z m hm) (X : Finset (Site C.size)) {α₀ α₁ : ℝ}
-    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) :
+    (c : ZoneChart C.seqDom P.setting.pair Z m hm) (h : LatticeSymm C.size)
+    (X : Finset (Site C.size)) {α₀ α₁ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) :
     ∀ᶠ B in 𝓝 (0 : LBond (zoneT C.seqDom P.setting.pair Z m hm) → G.lieCSubmodule P.setting.hG),
-      PairOn.ofCurrent (C.spacing 0 : ℂ) P.setting.hG X
-          ((zoneE c (dataL P.setting.hG _ B)).cast C.size_eq_N0.symm) ∈
+      PairOn.ofCurrent (C.spacing 0 : ℂ) P.setting.hG X (AverageHolo.act h⁻¹.bond
+          ((zoneE c (dataL P.setting.hG _ B)).cast C.size_eq_N0.symm)) ∈
         pairSpace P j X α₀ α₁ α₀ := by
   have hr : 0 < P.setting.consts.C_d * cubeEps C.seqDom P.setting.pair := by
     have := P.setting.consts.one_le_C_d
@@ -187,12 +208,40 @@ theorem eventually_ofCurrent_zoneE_mem_pairSpace (hP₀ : P₀.Good)
     refine tendsto_pi_nhds.2 fun μ ↦ tendsto_pi_nhds.2 fun x ↦ ?_
     simp only [zoneForm, Form1.cast_apply_eq]
     exact tendsto_pi_nhds.1 (tendsto_pi_nhds.1 h μ) _
-  filter_upwards [hlim.eventually
+  -- and so does its image under `h`
+  have hact : Tendsto (fun A : Form1 N C.size ↦ (fun μ x ↦
+      h.fieldEquiv (Matrix (Fin N) (Fin N) ℂ) (fun b ↦ A b.1 b.2) (μ, x) : Form1 N C.size))
+      (𝓝 0) (𝓝 0) := by
+    refine Continuous.tendsto' ?_ _ _ ?_
+    · exact continuous_pi fun μ ↦ continuous_pi fun x ↦ (continuous_apply (μ, x)).comp
+        ((h.fieldEquiv _).continuous.comp (by fun_prop))
+    · funext μ x
+      exact congrFun (map_zero (h.fieldEquiv (Matrix (Fin N) (Fin N) ℂ))) (μ, x)
+  filter_upwards [(hact.comp hlim).eventually
     (eventually_ofCurrent_expMul_mem_pairSpace hP₀ hP hL hj X hα₀ hα₁),
     Metric.ball_mem_nhds 0 hr] with B hB hBr
-  rw [ofCurrent_zoneE_eq_trivial_move, PairOn.trivial_move_eq_ofCurrent]
-  exact hB fun μ x ↦ zoneForm_mem_lieC c (B := dataL P.setting.hG _ B) (fun b ↦ (B b).2)
-    ((norm_dataL P.setting.hG _ B).trans_lt (by simpa using hBr)) μ x
+  rw [cast_zoneE_eq_expMul, h.act_inv_expMul_one]
+  refine hB fun μ x ↦ ?_
+  have hmem := zoneForm_mem_lieC c (B := dataL P.setting.hG _ B) (fun b ↦ (B b).2)
+    ((norm_dataL P.setting.hG _ B).trans_lt (by simpa using hBr))
+  simp only [Function.comp_apply, LatticeSymm.fieldEquiv_apply]
+  exact (G.lieCSubmodule P.setting.hG).smul_of_tower_mem _ (hmem _ _)
+
+/-- **The pairs of the minimal configurations lie in the spaces of pairs near the trivial data**
+(Core `lem:cell-energy`, "The kernel of the cell"; `prop:near-derivatives`(v)): for a chart of
+the minimal configurations of a sequence and `B` near `0` with values in `𝔤^c`, the pair of
+`U_j(e^{iB})` on `X` lies in `𝔘^c_j(X; α₀, α₁)`. -/
+theorem eventually_ofCurrent_zoneE_mem_pairSpace (hP₀ : P₀.Good)
+    (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L) {j : ℕ} (hj : j ≤ C.k)
+    {Z : Set (Tor (Lattices.ellT C.seqDom.L C.seqDom.mT))} {m : ℕ} {hm : m ≤ C.seqDom.k}
+    (c : ZoneChart C.seqDom P.setting.pair Z m hm) (X : Finset (Site C.size)) {α₀ α₁ : ℝ}
+    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) :
+    ∀ᶠ B in 𝓝 (0 : LBond (zoneT C.seqDom P.setting.pair Z m hm) → G.lieCSubmodule P.setting.hG),
+      PairOn.ofCurrent (C.spacing 0 : ℂ) P.setting.hG X
+          ((zoneE c (dataL P.setting.hG _ B)).cast C.size_eq_N0.symm) ∈
+        pairSpace P j X α₀ α₁ α₀ := by
+  simpa only [inv_one, LatticeSymm.act_one] using
+    eventually_ofCurrent_act_zoneE_mem_pairSpace hP₀ hP hL hj c 1 X hα₀ hα₁
 
 namespace RegularFamily
 

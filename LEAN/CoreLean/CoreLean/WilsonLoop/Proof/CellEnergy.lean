@@ -2,14 +2,18 @@ module
 
 public import CoreLean.WilsonLoop.Core.ActionFamily
 public import CoreLean.WilsonLoop.Core.CellEnergy
+public import CoreLean.WilsonLoop.Core.CellMoments
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
 public import CoreLean.WilsonLoop.Core.PairSettingNumbers
 public import CoreLean.WilsonLoop.Core.PairSpaceNearTrivial
+public import CoreLean.WilsonLoop.Core.PartialCovariance
 public import CoreLean.WilsonLoop.Core.PartialPolarisation
+public import CoreLean.WilsonLoop.Core.PartialTotal
 public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 public import CoreLean.WilsonLoop.Core.RegularValues
 public import CoreLean.WilsonLoop.Core.SmoothPair
 public import CoreLean.WilsonLoop.Core.TwoPointMoments
+public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
 
 /-!
@@ -63,17 +67,27 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   (`Core/PartialPolarisation.lean`).  The Core takes the kernel of all the domains with a base point
   in the cell and says that it is invariant under the permutations of the coordinates about the
   centre.  Clause (v) of `def:regular-terms`, which this needs, holds for the domains in less than
-  half the torus only.  So the part to take is that of the domains in `Q_c`, as in `𝔈_□`: `Q_c` is
-  invariant, and its domains lie in less than half the torus.  The other domains then enter in the
-  sum over the translations of the grid, where the Core has their error anyway.
+  half the torus only.  So the part to take is that of the domains in `Q'_c`, the sites within
+  `¼ ℓ_𝕋 - a₀` of `c`: `Q'_c` is invariant, and its domains lie in less than half the torus
+  (`Scales.fitsHalfTorus_siteBox`), which those of the Core's `Q_c` of the statement need not (its
+  closed cells fill a cube of the side `½ ℓ_𝕋`); the domains of `Q_c` not in `Q'_c` leave `Q'_c` and
+  are large (`CubeSystem.le_linearSize_of_mem_outerDomains`), so they join the error.  The kernel
+  has the property (Perm) without an error (`RegularFamily.IsRegular.isCellKernel_partialKernel`).
+  The other domains then enter in the sum over the translations of the grid, where the Core has
+  their error anyway.  That
+  sum bounds the second moments of the kernel by those of the polarisation of the family
+  (`RegularFamily.IsRegular.norm_polarisationPairMoment_cellTotal_le`, `Core/CellMoments.lean`).
   The family of the lemma has the facts of the single terms which this step uses
   (`exists_hasNearBounds_toTermFamily`, Core `prop:near-derivatives`), with constants which depend
   on `α₀`, `α₁` through `min{α₀, α₁, a}`: the lemma asks no smallness of `α₀`, `α₁`, and
-  `prop:near-derivatives` asks `α₀, α₁ ≤ a₆`.
+  `prop:near-derivatives` asks `α₀, α₁ ≤ a₆`.  The sum of the terms of the cell at the minimal
+  configurations is the function whose polarisation that file bounds
+  (`RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi`).
 * **The counterterm** is a part of the family.  The functions `β_j A(h_z, ·)` form a family of
   regular terms on the smaller spaces with `√N α₀ ≤ ½`, and so does the family of the lemma less its
-  counterterm (`RegularFamily.IsRegular.subAction_pairSpace`); the sum of the cell is the sum of the
-  terms of this family (`RegularFamily.cellSum_siteBox_eq_sum_sumIn`).
+  counterterm, with a multiple of `E₀` as its bound, since `|β_j| ≤ C E₀` by `prop:polarisation`(i)
+  (`DensityConstants.exists_isRegular_subAction`); the sum of the cell is the sum of the terms of
+  this family (`RegularFamily.cellSum_siteBox_eq_sum_sumIn`).
 * **The step "The moments"** of the proof is `IsCellKernel.norm_pairMoment_le`
   (`Core/TwoPointMoments.lean`).
 
@@ -182,11 +196,14 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
   have _ := @eventually_ofCurrent_zoneE_mem_pairSpace
   -- the sum of the cell is that of the terms of one family of regular terms
   have _ := @RegularFamily.cellSum_siteBox_eq_sum_sumIn
-  have _ := @RegularFamily.IsRegular.subAction_pairSpace
+  have _ := @DensityConstants.exists_isRegular_subAction
   -- the step "The kernel of the cell"
   have _ := @exists_hasNearBounds_toTermFamily
+  have _ := @RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi
   have _ := @exists_coefficients
-  have _ := @IsDecayingCoeff.isCellKernel
+  have _ := @RegularFamily.IsRegular.isCellKernel_partialKernel
+  have _ := @RegularFamily.IsRegular.norm_polarisationPairMoment_cellTotal_le
+  have _ := @HasNearBounds.sum_partialKernel_eq
   -- the step "The moments"
   have _ := @IsCellKernel.norm_pairMoment_le (V := ℂ)
   sorry

@@ -1,7 +1,8 @@
 module
 
+public import CoreLean.WilsonLoop.Core.StageComponentIntegralContinuity
 public import CoreLean.WilsonLoop.Core.TrivialTermRepresentative
-public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
+public import CoreLean.WilsonLoop.Proof.BoxContinuity
 public import CoreLean.WilsonLoop.Proof.TrivialTermValue
 
 /-!
@@ -188,6 +189,16 @@ theorem hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top
   -- defined there (`lem:operation-tests`, `prop:box-background`)
   have _ := @IsTestedOperationNumbers.operationFactorsEqOne _ _ _ _ _ _ S 𝔇 htest hR hop x hx
   have _ := IsTestedOperationNumbers.exists_boxBackgroundProperty htest hR hop hx
+  -- the box factors are continuous where the new soft tests do not vanish; after the integration
+  -- the representative is extended across the zeros of the tests
+  have _ := @IsTestedOperationNumbers.continuousAt_boxTestFactorAt
+  have _ := @IsTestedOperationNumbers.continuousAt_boxDensity
+  have _ := @ExpansionTerm.HasContinuousRepresentativeOn.of_isBigO.{0, 0}
+  -- the coordinates of the stages, the old fields and their density are continuous in the new field
+  have _ := @MinimiserConstants.IsStageNumbers.continuousAt_stageMap_of_le
+  have _ := @MinimiserConstants.IsStageNumbers.continuousOn_stageChain_uncurry
+  have _ := @MinimiserConstants.IsStageNumbers.continuousOn_stagePoint
+  have _ := @MinimiserConstants.IsStageNumbers.continuousOn_stageJacobian
   sorry
 
 /-- **The terms of `ϱ^h_n` with the label of `ℓ₀` have representatives continuous on the region of
