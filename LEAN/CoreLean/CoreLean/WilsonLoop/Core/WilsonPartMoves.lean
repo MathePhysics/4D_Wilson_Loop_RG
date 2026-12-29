@@ -290,7 +290,7 @@ theorem IsWilsonCentreAt.exists_isWilsonPartCentreAt {r : ℝ} {L : ℕ}
       chain_labelData := hlabel
       body_isRegularData := hreg
       body := ⟨rfl, SupportField.restrict_extend _ _, rfl, rfl⟩
-      body_field := fun b _ hb _ _ ↦
+      body_field := fun _ _ hb _ _ ↦
         SupportField.extend_of_notMem _ _ fun h ↦ hb (bondsIn_mono inter_subset_right h) }⟩
 
 end Label.AreSmallOld

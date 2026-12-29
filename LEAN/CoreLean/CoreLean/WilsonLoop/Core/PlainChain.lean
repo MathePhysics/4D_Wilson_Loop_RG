@@ -391,11 +391,11 @@ theorem AreSmallOld.exists_isPlainChainOf [NeZero N] {r : ℝ} (hr : G.IsLogRadi
 /-- **The centre of the plain chain at a background** (Core, `def:plain-chain` with the last
 sentence of `def:chain-pair`): there are `c > 0` and `A ≥ 1`, depending on `G`, `r` and `L`, with
 the following property. Let the numbers be those of `thm:minimiser` and
-`lem:support-moved-minimiser`, and suppose `B₃a^v_1 ≤ c`. Let `F` be on `W⁺ ∪ 𝒵` the axial minimiser for the mean
-transport of the new sequence for regular data, in `𝔘(α)` with `0 ≤ α`, `Aα ≤ ε` and
-`C'_dε ≤ a^v_1`. Then `F` itself, in the place of the four fields of the centre, with the radius
-`C_dε` and the bound `B₆`, is a centre for `F`, whose averages are regular with `2L²α`, for all
-domains of `def:chain-pair` with `Y ⊆ W⁺ ∪ 𝒵`. -/
+`lem:support-moved-minimiser`, and suppose `B₃a^v_1 ≤ c`. Let `F` be on `W⁺ ∪ 𝒵` the axial
+minimiser for the mean transport of the new sequence for regular data, in `𝔘(α)` with `0 ≤ α`,
+`Aα ≤ ε` and `C'_dε ≤ a^v_1`. Then `F` itself, in the place of the four fields of the centre, with
+the radius `C_dε` and the bound `B₆`, is a centre for `F`, whose averages are regular with `2L²α`,
+for all domains of `def:chain-pair` with `Y ⊆ W⁺ ∪ 𝒵`. -/
 theorem AreSmallOld.exists_isPlainCentreFor [NeZero N] {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n}
       {P : OperationParams} {𝔟 : BoundaryParams C G}, 𝔟.r = r → ∀ {hL : 28 ≤ C.L}

@@ -119,7 +119,8 @@ theorem MinimiserConstants.exists_norm_outerAction_sub_le (hr : G.IsLogRadius r)
     (fun i hi ↦ hX.minimalDomain_sdiff_subset_stageLocalSeq_Ω hnum.le_L 𝔫 (by norm_num) hi)
     (fun _ ↦ by exact ⟨hS.stageSupport hX hnum.le_L P.depth, rfl⟩)
     (fun x hx ↦ hX.mem_componentSupport_of_notMem_oldNbhd (k := 1) (mem_sdiff.1 hx).1 fun h ↦
-      (mem_sdiff.1 hx).2 (hX.oldNbhd_subset_componentInterior le_rfl hX.oldOrder_lt (by norm_num) h))
+      (mem_sdiff.1 hx).2
+        (hX.oldNbhd_subset_componentInterior le_rfl hX.oldOrder_lt (by norm_num) h))
     (fun i hi c hc hcX hcI ↦ (hX.lastStageData_eq_cubeData hnum.le_L 𝔫 (by norm_num) hW
       (fun b hb ↦ congrArg Subtype.val (CubeTestParams.boxBackground_mem_extensions b
         (Scales.mem_outerBonds.1 hb).2).symm) hc hcX hcI).symm)

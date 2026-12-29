@@ -344,9 +344,9 @@ variable [NeZero N] {t : CoreTerm C G n} (f : t.ComponentForm) (Z : t.label.larg
 
 /-- **The number `a_Z` at the fields `φ` of the component** (Core, `def:component-factor`), with
 the coupling function of the term, for the couplings `g`: the infimum of
-`Label.componentFactorExponent` over the fields of the label which are `φ` in `Z`.  It is at most the
-value at each of them (`componentExponent_le`).  The value reads also the block field `V_n` near `Z`
-(`componentFactorExponent_eq_of_eq`), so the infimum is over these values. -/
+`Label.componentFactorExponent` over the fields of the label which are `φ` in `Z`.  It is at most
+the value at each of them (`componentExponent_le`).  The value reads also the block field `V_n`
+near `Z` (`componentFactorExponent_eq_of_eq`), so the infimum is over these values. -/
 def componentExponent (φ : f.Φ Z) : ℝ≥0∞ :=
   ⨅ (x : t.Field) (_ : (f.split x).2 Z = φ),
     t.label.componentFactorExponent Z.1 c heM₁ a (invCouplingSq g t.action.cutoff n) (t.data x)
@@ -382,12 +382,12 @@ theorem isComponentData_iff_of_eq (hf : f.ComponentLocal) (hs : f.StateLocal) {x
   · rw [h₁ k hk b hb]
   · rw [hs.data_self, hs.data_self, hV b hb]
 
-/-- **`a_Z` is a function of the fields of `Z` and of `V_n` near `Z`** (Core, `def:component-factor`,
-with the data of `Label.IsComponentData`, which read the block field `V_n` on the bonds of `Γ_n`
-with an end in `Z`), for a term whose state is local component by component.  So
-`componentExponent`, the infimum over the fibre of the fields of `Z`, is at most the value at each
-field (`componentExponent_le`), and equal to it when the block field near `Z` is the same on the
-fibre. -/
+/-- **`a_Z` is a function of the fields of `Z` and of `V_n` near `Z`** (Core,
+`def:component-factor`, with the data of `Label.IsComponentData`, which read the block field `V_n`
+on the bonds of `Γ_n` with an end in `Z`), for a term whose state is local component by component.
+So `componentExponent`, the infimum over the fibre of the fields of `Z`, is at most the value at
+each field (`componentExponent_le`), and equal to it when the block field near `Z` is the same on
+the fibre. -/
 theorem componentFactorExponent_eq_of_eq (hf : f.ComponentLocal) (hs : f.StateLocal)
     {x y : t.Field} (hxy : (f.split x).2 Z = (f.split y).2 Z)
     (hV : ∀ b ∈ t.label.toDomainSeq.layerBonds n t.label.ord_le ∩

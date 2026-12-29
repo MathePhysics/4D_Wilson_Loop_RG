@@ -254,10 +254,10 @@ variable [CompactSpace G.carrier] {r : ℝ}
 outside `X^{∼-k}`, with a support `W₁` which contains `X \ X^{∼-k}`, such as `X` or `X ∩ W⁺`.  Let
 `V`, `V'` be data which are regular with `2a_⋆` on `W₁` for `B` and on `X` for `D`, and which agree
 on the bonds of `B` within `X` with no end in `X^{∼-k}`; and let `U`, `U'` be their minimal
-configurations in the axial gauge on `W₁` and on `X`.  Let `w` be a weight with values in `[0, 1]` which vanishes
-unless the corners of the plaquette are in `X` and at a distance of at most `m/2` sides `M R_n a_n`
-from the complement of `X` (one step more is allowed), `m + 3 ≤ 2k`.  Then the weighted actions of
-`U` and `U'` over the plaquettes based in the layer `l` of `D` differ by at most
+configurations in the axial gauge on `W₁` and on `X`.  Let `w` be a weight with values in `[0, 1]`
+which vanishes unless the corners of the plaquette are in `X` and at a distance of at most `m/2`
+sides `M R_n a_n` from the complement of `X` (one step more is allowed), `m + 3 ≤ 2k`.  Then the
+weighted actions of `U` and `U'` over the plaquettes based in the layer `l` of `D` differ by at most
 
 `A a_⋆² ∑_x (a₀/a_{j(x)})⁴ e^{-½δ₂(¼MR_n + ½ 27M_c(n - l - 2))}`,
 

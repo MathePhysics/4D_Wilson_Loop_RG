@@ -78,7 +78,8 @@ theorem IsSmallOld.norm_wilsonOuterCoupling_sub_le {P : OperationParams}
     {φ : ℕ → Site C.size → ℝ} (hφ : ℓ.AreCutoffs φ) {g : ℕ → ℝ} {β : ℝ}
     (hβ : ∀ i, P.oldOrder n ≤ i → i ≤ n → |(g (i - 1) ^ 2)⁻¹ - (g i ^ 2)⁻¹| ≤ β)
     {e : ℕ} {he : e ≤ C.mT} {R : ℕ} {D : DomainSeq C.toScales e he R} {W : Finset (Site C.size)}
-    (hW : ℓ.bodyDomain X 0 ∩ ℓ.supportPlus ⊆ W) {c : GField G C.size} {t : Site C.size → ℝ} {H : Form1 N C.size}
+    (hW : ℓ.bodyDomain X 0 ∩ ℓ.supportPlus ⊆ W) {c : GField G C.size} {t : Site C.size → ℝ}
+    {H : Form1 N C.size}
     {w : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {c' : Config N C.size}
     (hc : D.IsSmoothLayerMove G W c.toConfig t H w c') {s α : ℝ} (hs₀ : 0 ≤ s) (hs : s < 1 / 8192)
     (ht : ∀ x ∈ ℓ.componentNbhd X 1, t x ≤ s) (hα : 0 ≤ α) (hαs : Real.sqrt N * α ≤ 1 / 512)
