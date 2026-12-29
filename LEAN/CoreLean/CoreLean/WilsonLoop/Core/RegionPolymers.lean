@@ -69,7 +69,7 @@ structure RegionPolymers {Φ : StepFrame C G} {𝒲 : StepWorld Φ} {n : ℕ} {h
   Pt_eq : ∀ y ∈ stepNewHistory hT t' Q, ∀ X, Pt y X = ((Pc y X).re : ℂ)
   outside : ∀ y ∈ stepNewHistory hT t' Q, ∀ X, IsConn X → Disjoint ((C.pi (n + 1) hk).unionSites X) ((C.r (n + 1) hk).unionSites (Ω : Finset _)) → Pt y X = 0
   inside : ∀ y ∈ stepNewHistory hT t' Q, ∀ X, IsConn X → (C.pi (n + 1) hk).unionSites X ⊆ (C.r (n + 1) hk).unionSites (shrink 1 Λ) →
-    Pt y X = ∑ z ∈ (C.cells (n + 1) hk).pointsIn ((C.pi (n + 1) hk).unionSites X), (𝒯.E.add 𝒯.Eg) X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep hT y).background.toConfig) z +
+    Pt y X = ∑ z ∈ (C.cells (n + 1) hk).pointsIn ((C.pi (n + 1) hk).unionSites X), (𝒯.E + 𝒯.Eg) X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep hT y).background.toConfig) z +
       𝒯.Rn X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep hT y).background.toConfig)
   /-- The numbers of the arguments. -/
   hmw : 𝒲.𝔫.mw ≤ (oldSeq (S₀).seqDom n).mM

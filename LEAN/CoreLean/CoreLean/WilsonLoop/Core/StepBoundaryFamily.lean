@@ -205,18 +205,18 @@ theorem RegionPolymers.exists_boundaryFamily {𝒯 : TorusStep 𝒲 hk Rf D} {hs
     (hfl : ∀ y ∈ stepNewHistory hs.reference t' P.Q, t.stepFluct Φ.c f T Ω R Λ y ∈ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).fluctClass G Φ.s Φ.K₁ Φ.K₂)
     (hm : Measurable (t.stepTermIntegrand Φ.c f T hs.reference Ω R t' Λ)) (a : ℝ) :
     ∃ (φ : Site C.size → ℝ) (Bn : (hj : n + 1 ≤ C.k) → BoundaryFamily N (C.pi (n + 1) hj) (n + 1) t.Pending),
-      let u := newTerm hΛ hm φ (fun _ => 𝒯.Rn) Bn (stepNewConst T Ω R Λ Φ.c.collection (𝒯.E.add 𝒯.Eg) 𝒯.Rn P.cd) a P.w P.Q
+      let u := newTerm hΛ hm φ (fun _ => 𝒯.Rn) Bn (stepNewConst T Ω R Λ Φ.c.collection (𝒯.E + 𝒯.Eg) 𝒯.Rn P.cd) a P.w P.Q
       (∀ y ∈ stepNewHistory hs.reference t' P.Q, ∀ X ∈ (stepLabel T Ω R Λ).boundaryDomains (Fin.last n), (Bn hk X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep hs.reference y).background.toConfig)
           (t.stepFluct Φ.c f T Ω R Λ y) (t.pending (t.stepTermBase Φ.c f T Ω R Λ y)) 1
           fun i ↦ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams (fieldStep hs.reference y).background (i + 1)) =
-        newBoundaryTerm (P.Pt y) (𝒯.E.add 𝒯.Eg) 𝒯.Rn (C.spacing 0) Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
+        newBoundaryTerm (P.Pt y) (𝒯.E + 𝒯.Eg) 𝒯.Rn (C.spacing 0) Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
             (fieldStep hs.reference y).background.toConfig X +
           ∑ j : Fin n, if h' : (j + 1 : ℕ) + Φ.c.collection.depth C (j + 1) = n + 1 then
             (t.action.R (j + 1) (t.label.succ_le_k j)).collectedBoundaryInto (stepLabel T Ω R Λ) h' hk X
               (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep hs.reference y).background.toConfig) else 0) ∧
       u.LastClauses Φ.c Φ.Sp ∧ Φ.HasFreshBoundary hk u ∧
       (∀ y ∈ stepNewHistory hs.reference t' P.Q, (t.action.extend (stepLabel T Ω R Λ) Φ.c.collection φ (fun _ => 𝒯.Rn) Bn
-        (stepNewConst T Ω R Λ Φ.c.collection (𝒯.E.add 𝒯.Eg) 𝒯.Rn P.cd)).BackgroundIn (stepLabel T Ω R Λ) (C.spacing 0) Φ.c.hG (Φ.Sp.regularPairs Φ.c) Φ.Sp.derived
+        (stepNewConst T Ω R Λ Φ.c.collection (𝒯.E + 𝒯.Eg) 𝒯.Rn P.cd)).BackgroundIn (stepLabel T Ω R Λ) (C.spacing 0) Φ.c.hG (Φ.Sp.regularPairs Φ.c) Φ.Sp.derived
           (fieldStep hs.reference y).background.toConfig (t.stepFluct Φ.c f T Ω R Λ y) (t.pending (t.stepTermBase Φ.c f T Ω R Λ y))
           ((t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams (fieldStep hs.reference y).background)) ∧
       ∀ X ∈ (stepLabel T Ω R Λ).boundaryDomains (Fin.last n), ∃ lam : ℝ, (lam = 7 / 8 ∨ lam = 1) ∧
@@ -307,7 +307,7 @@ theorem RegionPolymers.exists_boundaryFamily {𝒯 : TorusStep 𝒲 hk Rf D} {hs
       PairOn.ofCurrent (aC Φ.D₀.toSeqDom) Φ.c.hG ((t.rFamily i).sites X) (fieldStep hs.reference y).background.toConfig ∈ (t.rFamily i).domain X := fun y hy i X hX hXΛ =>
     mem_rTerm_fieldStep hs ht hf hR hW hε hεb h0 (hold₁ _ hy) (Nat.succ_pos _) (Nat.succ_le_succ i.2.le) (hdeep i) (by rcases (ht.isTerm.rTerm i).width_eq with h | h <;> omega) hX hXΛ
   -- the sum is real at the backgrounds
-  have him : ∀ y ∈ stepNewHistory hs.reference t' P.Q, ∀ X, (newBoundaryTerm (P.Pt y) (𝒯.E.add 𝒯.Eg) 𝒯.Rn (aC (S₀).seqDom) Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
+  have him : ∀ y ∈ stepNewHistory hs.reference t' P.Q, ∀ X, (newBoundaryTerm (P.Pt y) (𝒯.E + 𝒯.Eg) 𝒯.Rn (aC (S₀).seqDom) Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
       (fieldStep hs.reference y).background.toConfig X + ∑ i : Fin n, if hD : ((i : ℕ) + 1) + Φ.c.collection.depth C (i + 1) = n + 1 then
         (t.rFamily i).collectedBoundaryInto (stepLabel T Ω R Λ) hD hk X (PairOn.ofCurrent (aC (S₀).seqDom) Φ.c.hG ((C.pi (n + 1) hk).unionSites X) (fieldStep hs.reference y).background.toConfig) else 0).im = 0 := fun y hy X => by
     have hr : ∀ Y, (PairOn.ofCurrent (aC (S₀).seqDom) Φ.c.hG Y (fieldStep hs.reference y).background.toConfig).IsReal G := fun Y => PairOn.isReal_ofCurrent Φ.c.hG (Complex.ofReal_im _) (hU y)
@@ -315,7 +315,7 @@ theorem RegionPolymers.exists_boundaryFamily {𝒯 : TorusStep 𝒲 hk Rf D} {hs
     · unfold newBoundaryTerm
       rw [Complex.sub_im, Complex.sub_im, P.Pt_eq y hy X, Complex.ofReal_im]
       have a1 : (if (C.pi (n + 1) hk).unionSites X ⊆ (stepLabel T Ω R Λ).Λ (n + 1) then ∑ z ∈ (C.cells (n + 1) hk).pointsIn ((C.pi (n + 1) hk).unionSites X ∩ (stepLabel T Ω R Λ).innerΛ (n + 1) hk),
-          (𝒯.E.add 𝒯.Eg) X (PairOn.ofCurrent (aC (S₀).seqDom) Φ.c.hG ((C.pi (n + 1) hk).unionSites X) (fieldStep hs.reference y).background.toConfig) z else 0).im = 0 := by
+          (𝒯.E + 𝒯.Eg) X (PairOn.ofCurrent (aC (S₀).seqDom) Φ.c.hG ((C.pi (n + 1) hk).unionSites X) (fieldStep hs.reference y).background.toConfig) z else 0).im = 0 := by
         split_ifs
         · rw [Complex.im_sum]
           refine Finset.sum_eq_zero fun z _ => ?_
@@ -331,8 +331,8 @@ theorem RegionPolymers.exists_boundaryFamily {𝒯 : TorusStep 𝒲 hk Rf D} {hs
       · exact Complex.zero_im
   rw [e] at him
   -- the numbers `P(X)` are the real parts of the parts
-  have hre : ∀ y ∈ stepNewHistory hs.reference t' P.Q, ∀ (a : ℂ) X (q : ℂ), (newBoundaryTerm (P.Pc y) (𝒯.E.add 𝒯.Eg) 𝒯.Rn a Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
-      (fieldStep hs.reference y).background.toConfig X + q).re = (newBoundaryTerm (P.Pt y) (𝒯.E.add 𝒯.Eg) 𝒯.Rn a Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
+  have hre : ∀ y ∈ stepNewHistory hs.reference t' P.Q, ∀ (a : ℂ) X (q : ℂ), (newBoundaryTerm (P.Pc y) (𝒯.E + 𝒯.Eg) 𝒯.Rn a Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
+      (fieldStep hs.reference y).background.toConfig X + q).re = (newBoundaryTerm (P.Pt y) (𝒯.E + 𝒯.Eg) 𝒯.Rn a Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
         (fieldStep hs.reference y).background.toConfig X + q).re := fun y hy a X q => by
     unfold newBoundaryTerm
     rw [Complex.add_re, Complex.add_re, Complex.sub_re, Complex.sub_re, Complex.sub_re, Complex.sub_re, P.Pt_eq y hy X, Complex.ofReal_re]

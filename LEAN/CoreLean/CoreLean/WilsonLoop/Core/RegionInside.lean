@@ -421,7 +421,7 @@ include hQ hba in
 theorem inside_eq (𝒯 : TorusStep 𝒲 hk Rf D) (hRf : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → Φ.IsRFamily hj (Rf j hj)) (hR : R ⊆ t.label.regionInnerCubes Ω) (hΛc : Λ ⊆ C.cascadeStart hk Ω R) (i : o.Inner) (hi : o.IsGoodInner i) (hP : ∀ y, o.IsInnerPot i y)
     {X : Finset (C.pi (n + 1) hk).Idx} (hX : IsConn X) (hXΛ : (C.pi (n + 1) hk).unionSites X ⊆ (C.r (n + 1) hk).unionSites (shrink 1 Λ)) :
     ((o.polymer i hP y X).re : ℂ) = ∑ z ∈ (C.cells (n + 1) hk).pointsIn ((C.pi (n + 1) hk).unionSites X),
-        (𝒯.E.add 𝒯.Eg) X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep h.split.reference y.1).background.toConfig) z +
+        (𝒯.E + 𝒯.Eg) X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep h.split.reference y.1).background.toConfig) z +
       𝒯.Rn X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep h.split.reference y.1).background.toConfig) := by
   classical
   have hXΛ' : (C.pi (n + 1) hk).unionSites X ⊆ (stepLabel T Ω R Λ).Λ (n + 1) := by

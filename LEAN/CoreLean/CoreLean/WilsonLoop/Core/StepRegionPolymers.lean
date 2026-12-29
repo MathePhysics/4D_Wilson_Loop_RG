@@ -220,7 +220,7 @@ theorem TorusStep.exists_regionPolymers (𝒯 : TorusStep 𝒲 hk Rf D) (h : IsR
             ∑ X ∈ domains (C.pi (n + 1) hk).num, ((P y X).re : ℂ) + (stepExponentConstant T Ω cd : ℝ))) ∧
       (∀ y X, IsConn X → Disjoint ((C.pi (n + 1) hk).unionSites X) ((C.r (n + 1) hk).unionSites (Ω : Finset _)) → P y X = 0) ∧
       (∀ y X, IsConn X → (C.pi (n + 1) hk).unionSites X ⊆ (C.r (n + 1) hk).unionSites (shrink 1 Λ) →
-        ((P y X).re : ℂ) = ∑ z ∈ (C.cells (n + 1) hk).pointsIn ((C.pi (n + 1) hk).unionSites X), (𝒯.E.add 𝒯.Eg) X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep h.split.reference y.1).background.toConfig) z +
+        ((P y X).re : ℂ) = ∑ z ∈ (C.cells (n + 1) hk).pointsIn ((C.pi (n + 1) hk).unionSites X), (𝒯.E + 𝒯.Eg) X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep h.split.reference y.1).background.toConfig) z +
           𝒯.Rn X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep h.split.reference y.1).background.toConfig)) ∧
       ∀ X ∈ (ℓn).boundaryDomains (Fin.last n), HasPart G (S₀).labelSites ((S₀).readRecs Sbn kR X) (((ℓn).bdRelics (Fin.last n) X).biUnion C.relicAnchors |>.image (Site.cast eN))
         (stepSet Φ.c.hG (S₀).seqDom (S₀).labelSites ((S₀).fieldZone kR X) ((S₀).formZone kR X) Φ.Q₀.βd ba.u.t₀ (2 * ba.u.ν₁ + ba.u.ε) (ba.u.γ₀ + ba.u.ε) ba.u.θ ((S₀).outerRecs Λ ba.hmw ba.hC)

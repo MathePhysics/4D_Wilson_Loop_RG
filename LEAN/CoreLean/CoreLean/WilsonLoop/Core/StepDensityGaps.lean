@@ -256,7 +256,7 @@ theorem Ec_isRealOnReal : 𝒯.Ec.IsRealOnReal G (overPairs (torusOver Φ.D₀ h
 include hRf in
 /-- **The sum of the new terms and of the gain** has the properties which a boundary term reads, at the pairs of the spaces of the regular terms which lie in the open class with a
 neighbourhood. -/
-theorem E_add_Eg_isReadRegular : (𝒯.E.add 𝒯.Eg).IsReadRegular G (fun X => Φ.Sp.regularPairs Φ.c (n + 1) hk X ∩ innerPairs G (torusOver Φ.D₀ hk (Φ.openOver Rf (n + 1))) X)
+theorem E_add_Eg_isReadRegular : (𝒯.E + 𝒯.Eg).IsReadRegular G (fun X => Φ.Sp.regularPairs Φ.c (n + 1) hk X ∩ innerPairs G (torusOver Φ.D₀ hk (Φ.openOver Rf (n + 1))) X)
     (Φ.c.E₀ + Φ.c.Ec (n + 1) / 2) (23 / 20 * Φ.c.κ) :=
   (𝒯.E_isRegular.isReadRegular 𝒯.E_readsInner).add ((𝒯.Eg_isRegularAlong hRf).isReadRegular fun F _ _ hq _ hw =>
     𝒲.classes.overPairs_gauge hk (fun j hj h1 h2 => hRf j hj h1 (Nat.lt_succ_iff.1 h2)) F hq hw)
@@ -450,10 +450,10 @@ theorem stepTermIntegrand_eq_zero_or (hT : T.HasReferenceFamilies) (hR : R ⊆ t
 
 /-- The new families and the collected boundary terms are real at the trivial background. -/
 theorem TorusStep.trivialSum_im (𝒯 : TorusStep 𝒲 hk Rf D) {hn₀ : n ≤ Φ.D₀.toSeqDom.k} (ht : Φ.IsStepTerm hn₀ Rf D t)
-    (T : Φ.c.historyTests.StepIdentitySetting 𝒲.O Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.c.eMc t.label hk) : (trivialSum T Ω R Λ Φ.c.collection (𝒯.E.add 𝒯.Eg) 𝒯.Rn).im = 0 := by
+    (T : Φ.c.historyTests.StepIdentitySetting 𝒲.O Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.c.eMc t.label hk) : (trivialSum T Ω R Λ Φ.c.collection (𝒯.E + 𝒯.Eg) 𝒯.Rn).im = 0 := by
   have h1 : ∀ Y : Finset (Site C.size), (PairOn.ofCurrent (C.spacing 0) Φ.c.hG Y (1 : Config N C.size)).IsReal G := fun Y => by
     rw [PairOn.ofCurrent_one]; exact PairOn.trivial_isReal
-  have h2 : ∀ z, ((𝒯.E.add 𝒯.Eg).sumIn (C.spacing 0) Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) 1 z).im = 0 := fun z => by
+  have h2 : ∀ z, ((𝒯.E + 𝒯.Eg).sumIn (C.spacing 0) Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) 1 z).im = 0 := fun z => by
     rw [RegularFamily.sumIn_add, Complex.add_im]
     unfold RegularFamily.sumIn
     rw [Complex.im_sum, Complex.im_sum, Finset.sum_eq_zero fun X _ => 𝒯.E_im (h1 _) z, Finset.sum_eq_zero fun X _ => 𝒯.Eg_im (h1 _) z, add_zero]
