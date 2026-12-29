@@ -15,6 +15,7 @@ small, at every order at which a component can be small and old.  With `x = log 
 
 ## Main statements
 
+* `AdmissibleConstants.exists_isLastTestsCouplings`: the conditions for small couplings, at every block size `M`.
 * `AdmissibleConstants.exists_isLastTestsSmall`: `lem:last-tests-conditions`.
 * `MinimiserConstants.IsLastTestsConstants.exists_cascadeFunction_eq_one`: `prop:last-tests` at
   small couplings.
@@ -56,18 +57,14 @@ namespace AdmissibleConstants
 
 variable (a : AdmissibleConstants)
 
-/-- **The conditions of the last tests at small couplings** (Core, `lem:last-tests-conditions`): for
-constants `a` of `def:admissible` with `p₀ ≥ 0`, the numbers `L`, `M`, `a_⋆` and the constants `A`,
-`δ`, `c` of `IsLastTestsSmall` with `A M⁶ e^{-δM} ≤ 1` there is `γ₀ > 0` such that the conditions
-hold for every admissible system with `ĝ_k ≤ γ₀`, at every order `n` at which some component can be
-small and old, for the operation with the thresholds `δ'_n` and the depth of `def:admissible`. -/
-theorem exists_isLastTestsSmall (ha : 0 ≤ a.p₀) {L M : ℕ} (hL : 1 < L) {A δ c aStar : ℝ}
-    (hA : 0 ≤ A) (hδ : 0 < δ) (hc : 0 < c) (haStar : 0 < aStar)
-    (hM : A * (M : ℝ) ^ 6 * Real.exp (-(δ * M)) ≤ 1) :
+/-- **The conditions for small couplings** (Core, `lem:last-tests-conditions`): for constants `a` of `def:admissible` with `p₀ ≥ 0`, the numbers `L`, `M`, `a_⋆` and the constants `A`, `δ`, `c` of `IsLastTestsCouplings` there is `γ₀ > 0` such that the conditions
+hold for every admissible system with `ĝ_k ≤ γ₀`, at every order `n` at which some component can be small and old, for the operation with the thresholds `δ'_n` and the depth of `def:admissible`. -/
+theorem exists_isLastTestsCouplings (ha : 0 ≤ a.p₀) {L M : ℕ} (hL : 1 < L) {A δ c aStar : ℝ}
+    (hA : 0 ≤ A) (hδ : 0 < δ) (hc : 0 < c) (haStar : 0 < aStar) :
     ∃ γ₀ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ → S.L = L → S.M = M →
       ĝ S.k ≤ γ₀ → ∀ P : ROperationParams, P.aStar = aStar → ∀ n ≤ S.k,
         P.IsActive S.toCubeSystem n → P.depth = S.depth a ĝ n → P.δ' n = a.opThreshold ĝ n →
-          S.IsLastTestsSmall P A δ c n := by
+          S.IsLastTestsCouplings P A δ c n := by
   have hr : 1 < a.r := one_lt_two.trans_le a.two_le_r
   have hr0 : 0 < a.r := one_pos.trans hr
   have hL' : (1 : ℝ) < L := by exact_mod_cast hL
@@ -214,10 +211,25 @@ theorem exists_isLastTestsSmall (ha : 0 ≤ a.p₀) {L M : ℕ} (hL : 1 < L) {A 
         have h4 := one_add_mul_le_pow (a := (3 : ℝ)) (by norm_num) m
         rw [show (1 : ℝ) + 3 = 2 ^ 2 by norm_num, ← pow_mul, mul_comm 2 m, pow_mul] at h4
         linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
-      K5_exp := hM
       K5_startDepth := by
         refine hT.le.trans (pow_le_pow_right₀ (by norm_num) ?_)
         exact (pow_le_pow_iff_right₀ hL').1 (hx₃.trans hbase) }
+
+/-- **The conditions of the last tests at small couplings** (Core, `lem:last-tests-conditions`): for
+constants `a` of `def:admissible` with `p₀ ≥ 0`, the numbers `L`, `M`, `a_⋆` and the constants `A`,
+`δ`, `c` of `IsLastTestsSmall` with `A M⁶ e^{-δM} ≤ 1` there is `γ₀ > 0` such that the conditions
+hold for every admissible system with `ĝ_k ≤ γ₀`, at every order `n` at which some component can be
+small and old, for the operation with the thresholds `δ'_n` and the depth of `def:admissible`. -/
+theorem exists_isLastTestsSmall (ha : 0 ≤ a.p₀) {L M : ℕ} (hL : 1 < L) {A δ c aStar : ℝ}
+    (hA : 0 ≤ A) (hδ : 0 < δ) (hc : 0 < c) (haStar : 0 < aStar)
+    (hM : A * (M : ℝ) ^ 6 * Real.exp (-(δ * M)) ≤ 1) :
+    ∃ γ₀ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ → S.L = L → S.M = M →
+      ĝ S.k ≤ γ₀ → ∀ P : ROperationParams, P.aStar = aStar → ∀ n ≤ S.k,
+        P.IsActive S.toCubeSystem n → P.depth = S.depth a ĝ n → P.δ' n = a.opThreshold ĝ n →
+          S.IsLastTestsSmall P A δ c n := by
+  obtain ⟨γ₀, hγ₀, H⟩ := a.exists_isLastTestsCouplings ha (L := L) (M := M) hL hA hδ hc haStar
+  refine ⟨γ₀, hγ₀, fun S ĝ hS hSL hSM hγ P hPa n hn hact hN hδ' ↦ ⟨H hS hSL hSM hγ P hPa n hn hact hN hδ', ?_⟩⟩
+  rwa [hSM]
 
 end AdmissibleConstants
 

@@ -22,7 +22,7 @@ give the numbers of these parts.
 
 * `CoreLean.WilsonLoop.ParameterSystem.IsLastTestsSmall.lastStageRoom`: (K4) and (K5) in the form of
   the comparison with the thresholds.
-* `CoreLean.WilsonLoop.ParameterSystem.IsLastTestsSmall.comparison_le`: (K2) and (K3) bound the
+* `CoreLean.WilsonLoop.ParameterSystem.IsLastTestsCouplings.comparison_le`: (K2) and (K3) bound the
   errors of the two comparisons.
 * `CoreLean.WilsonLoop.MinimiserConstants.TwoMinimisersComparison.exists_isLastTestsConstants`: the
   proposition for given numbers of the lemmas.
@@ -83,7 +83,7 @@ theorem lastStageRoom (h : S.IsLastTestsSmall P A δ c n) (hn : n ≤ S.k) {C₁
 /-- **(K2) and (K3) bound the errors of the two comparisons** (Core, the proof of `prop:last-tests`,
 `eq:last-tests-near`, `eq:last-tests-away`), for `ϖ = δ'_n + C₀ M⁷ L^{-N} ε_n`, a constant
 `A ≥ 1920 C_c (1 + C₀) + 1280 C_c C_s B₃` and a rate `δ ≤ ρ`. -/
-theorem comparison_le (h : S.IsLastTestsSmall P A δ c n) (hn : n ≤ S.k) {Cc C₀ Cs B₃ ρ : ℝ}
+theorem _root_.CoreLean.WilsonLoop.ParameterSystem.IsLastTestsCouplings.comparison_le (h : S.IsLastTestsCouplings P A δ c n) (hn : n ≤ S.k) {Cc C₀ Cs B₃ ρ : ℝ}
     (hCc : 0 ≤ Cc) (hC₀ : 0 ≤ C₀) (hCs : 0 ≤ Cs) (hB₃ : 0 ≤ B₃) (hρ : 0 ≤ ρ)
     (hA : 1920 * (Cc * (1 + C₀)) + 1280 * (Cc * Cs * B₃) ≤ A) (hδ : δ ≤ ρ) {ϖ : ℝ}
     (hϖ : ϖ = P.δ' n + C₀ * ((S.M : ℝ) ^ 7 * ((S.L : ℝ) ^ P.depth)⁻¹ * S.ε n)) {i : ℕ}

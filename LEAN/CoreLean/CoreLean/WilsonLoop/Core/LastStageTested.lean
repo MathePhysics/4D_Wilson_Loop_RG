@@ -256,6 +256,111 @@ theorem Label.IsBoxTested.exists_plaqSmallOn {C : CubeSystem} {𝔫 : StageNumbe
     hS.eMc_le_eM₂ 𝔫.𝔱 n ℓ P.toOperationParams X hX 𝔫.κs hκ₀ hκ hR ε hε₀ h16 h5 V h1 h2
   exact ⟨V', fun b hb ↦ hV' b (mem_sdiff.1 hb).2, hsm⟩
 
+/-- **The data of the last stage where the test `χ'` of the box is one** (Core, the proof of `prop:last-tests`, "The gauge", "The reference field", "The data is regular"), without a hypothesis on the test `χ_{h,1/2}`, as in the proof of `prop:operation-failures`, step (h):
+`U^♮_0` is a reference field for the data of the last stage in the gauge of the box, and where the data `D_h` are regular with the constant `a_⋆` the conclusions of `exists_lastStage_of_boxFactor_ne_zero` hold. -/
+theorem HasSupportMovedMinimiser.exists_lastStage_of_boxFluctuationTest_eq_one (hL28 : 28 ≤ L)
+    (hK : K.IsMinimalOrbit hr hG)
+    (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
+    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
+    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) :
+    ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ a : ℝ, 0 < a → ∃ c : ℝ, 0 < c ∧ c ≤ c₁₀ ∧
+      ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),
+        𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports → 0 < 𝔫.κs → 𝔫.κs ≤ 1 / 4 →
+      ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
+        (hX : ℓ.IsSmallOld P.toOperationParams X), P.aStar = a → 7 ≤ C.R n →
+      ∀ ε : ℝ, 0 < ε → 𝔫.ε n = ENNReal.ofReal ε → (C.M : ℝ) ^ 16 * ε ≤ c →
+        (C.M : ℝ) ^ 5 * C.R n * ε ≤ c → P.δ' n ≤ c →
+      ∀ (R : SignedPerm (Fin 4)) (W V' : Data G C.toScales),
+        ℓ.IsBoxDefinedAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) (W n) →
+        hX.boxFluctuationTest hL R (ℓ.boxReferenceData P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) (W n)) W = 1 → ℓ.IsBoxTested P X 𝔫 (W n) →
+        V' = ℓ.boxGaugedData P.toOperationParams X R
+          (ℓ.boxReferenceData P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) (W n)) W →
+        hX.LastStageFields hL 𝔫 (5 * (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε)) (P.δ' n)
+            (C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε))
+            (ℓ.boxFluctuation P.toOperationParams X R
+              (ℓ.boxReferenceData P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) (W n)) W)
+            (hX.stageLocalData hL 𝔫 P.depth V')
+            (ℓ.boxReferenceField P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) (W n)) ∧
+        (IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X) (ℓ.boxHalfData P X V') P.aStar →
+        hX.LastStageReference hL 𝔫 (5 * (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε)) (2 * P.aStar) (P.δ' n)
+            (C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε))
+            (ℓ.boxFluctuation P.toOperationParams X R
+              (ℓ.boxReferenceData P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) (W n)) W)
+            (hX.stageLocalData hL 𝔫 P.depth V')
+            (ℓ.boxReferenceField P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) (W n)) ∧
+          hX.LastStageNear hL 𝔫 (2 * P.aStar) P.aStar
+            (P.δ' n + C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε)) V'
+            (hX.stageLocalData hL 𝔫 P.depth V')) := by
+  obtain ⟨c₁, C₁, hc₁, hc₁', hC₁, H₁⟩ := hS.exists_lastStageFields hL28 hK hMc hc hb
+  obtain ⟨c₂, A, hc₂, hA, H₂⟩ := Label.IsSmallOld.LastStageFields.exists_isRegularData hr hG L
+  have hB₃ := K.B₃_pos
+  have hB₈ : 0 < B₈ := zero_lt_one.trans_le hc.one_le
+  have hA₀ : 0 < A := zero_lt_one.trans_le hA
+  refine ⟨5 * C₁, by positivity, fun a ha ↦ ?_⟩
+  obtain ⟨c, hc₀, h₁, h₂, h₃, h₄, h₅, h₆⟩ :=
+    ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <|
+      (eventually_const_mul_le_nhdsGT_zero 1 hc₁).and <|
+      (eventually_const_mul_le_nhdsGT_zero 1 hr.pos).and <|
+      (eventually_const_mul_le_nhdsGT_zero (5 * (K.B₃ * B₈)) hc₂).and <|
+      (eventually_const_mul_le_nhdsGT_zero 1 hc₂).and <|
+      (eventually_const_mul_le_nhdsGT_zero (A * (5 * (K.B₃ * B₈) + 1))
+        (by positivity : 0 < 2 * a)).and
+      (eventually_const_mul_le_nhdsGT_zero (4 * (1 + 5 * C₁)) ha)).exists
+  rw [one_mul] at h₁ h₂ h₄
+  refine ⟨c, hc₀, h₁.trans hc₁', ?_⟩
+  intro C hL 𝔫 h𝔫 h𝔱 hκ₀ hκ n ℓ P X hX hPa hR ε hε hεn h16 h5 hδ R W V' hdef htest hbox hV'
+  have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
+  have hpow {k : ℕ} (hk : k ≤ 16) : (C.M : ℝ) ^ k * ε ≤ c :=
+    (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hM hk) hε.le).trans h16
+  obtain ⟨V, hV, hsm⟩ := hbox.exists_plaqSmallOn hX h𝔫
+    ((Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ (by omega))).trans hMc) hb hκ₀ hκ hR hε hεn
+    (h16.trans (h₁.trans hc₁')) (h5.trans (h₁.trans hc₁'))
+  -- the background of the box reads the outer field only
+  have hUr := hX.boxMinimiserAt_congr_of_outerBonds
+    hdef hV
+  have hU : ℓ.boxReferenceField P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V =
+      ℓ.boxReferenceField P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) (W n) := by
+    rw [Label.boxReferenceField, Label.boxReferenceField, hUr]
+  obtain ⟨-, H₁⟩ := H₁ C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX (5 * ε) (by positivity) (by linarith)
+    (by linarith) V hsm R
+  rw [Label.boxReferenceData, hU] at H₁
+  -- the fields in the gauge of the box
+  have hD {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
+      (hb : b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi) :=
+    hX.stageLocalData_boxGaugedData_eq hL htest hV hi hb
+  rw [← hV'] at hD
+  have hLN : ((C.L : ℝ) ^ P.depth)⁻¹ ≤ 1 :=
+    inv_le_one_of_one_le₀ (one_le_pow₀ (by exact_mod_cast C.L_pos))
+  have hδ₀ : 0 ≤ P.δ' n := (P.δ'_pos n).le
+  have hF := H₁ (ℓ.boxFluctuation P.toOperationParams X R
+      (ℓ.boxReferenceData P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) (W n)) W) hδ₀
+    (fun i hi b hb ↦
+      (hX.boxFluctuation_mem_lie_and_norm_lt hL hr (hδ.trans h₂) htest hi hb).imp_right le_of_lt)
+    (hX.stageLocalData hL 𝔫 P.depth V') (fun i hi b hb ↦ (hD hi hb).1)
+    (fun i hi b hb ↦ (hD hi hb).2.1)
+  have hVW : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi,
+      b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) →
+        hX.stageLocalData hL 𝔫 P.depth V' i b.1 b.2 = V' i b.1 b.2 :=
+    fun i hi b hb ↦ (hD hi hb).2.2
+  rw [show K.B₃ * B₈ * (C.M : ℝ) ^ 6 * (5 * ε) = 5 * (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) by ring,
+    show C₁ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * (5 * ε)) =
+      5 * C₁ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε) by ring] at hF
+  refine ⟨hF, fun hDh ↦ ?_⟩
+  -- the numbers
+  have hα : 5 * (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) ≤ 5 * (K.B₃ * B₈) * c := by
+    linarith [mul_le_mul_of_nonneg_left (hpow (k := 6) (by norm_num))
+      (by positivity : 0 ≤ 5 * (K.B₃ * B₈))]
+  have hϑ : 5 * C₁ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε) ≤ 5 * C₁ * c := by
+    refine mul_le_mul_of_nonneg_left (le_trans ?_ (hpow (k := 7) (by norm_num))) (by positivity)
+    exact mul_le_mul_of_nonneg_right (mul_le_of_le_one_right (by positivity) hLN) hε.le
+  have hreg := (H₂ h𝔫 hF (hα.trans h₃) (hδ.trans h₄) hDh hVW).mono (ε₁' := 2 * P.aStar) <|
+    max_le ((mul_le_mul_of_nonneg_left (add_le_add hα hδ) hA₀.le).trans (by rw [hPa]; linarith))
+      (by rw [hPa]; linarith)
+  have href : hX.LastStageReference hL 𝔫 _ (2 * P.aStar) _ _ _ _ _ :=
+    { hF with a_nonneg := by have := P.aStar_pos; positivity
+              isRegularData := hreg }
+  exact ⟨href, href.lastStageNear P.aStar_pos.le hDh hVW⟩
+
 /-- **The data of the last stage where the tests of the box do not vanish** (Core, the proof of
 `prop:last-tests`, "The gauge", "The reference field", "The data is regular").  Let `K` and
 `Kd` be numbers of `thm:minimiser` and `lem:support-moved-minimiser`,
@@ -297,80 +402,14 @@ theorem HasSupportMovedMinimiser.exists_lastStage_of_boxFactor_ne_zero (hL28 : 2
           hX.LastStageNear hL 𝔫 (2 * P.aStar) P.aStar
             (P.δ' n + C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε)) V'
             (hX.stageLocalData hL 𝔫 P.depth V') := by
-  obtain ⟨c₁, C₁, hc₁, hc₁', hC₁, H₁⟩ := hS.exists_lastStageFields hL28 hK hMc hc hb
-  obtain ⟨c₂, A, hc₂, hA, H₂⟩ := Label.IsSmallOld.LastStageFields.exists_isRegularData hr hG L
-  have hB₃ := K.B₃_pos
-  have hB₈ : 0 < B₈ := zero_lt_one.trans_le hc.one_le
-  have hA₀ : 0 < A := zero_lt_one.trans_le hA
-  refine ⟨5 * C₁, by positivity, fun a ha ↦ ?_⟩
-  obtain ⟨c, hc₀, h₁, h₂, h₃, h₄, h₅, h₆⟩ :=
-    ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <|
-      (eventually_const_mul_le_nhdsGT_zero 1 hc₁).and <|
-      (eventually_const_mul_le_nhdsGT_zero 1 hr.pos).and <|
-      (eventually_const_mul_le_nhdsGT_zero (5 * (K.B₃ * B₈)) hc₂).and <|
-      (eventually_const_mul_le_nhdsGT_zero 1 hc₂).and <|
-      (eventually_const_mul_le_nhdsGT_zero (A * (5 * (K.B₃ * B₈) + 1))
-        (by positivity : 0 < 2 * a)).and
-      (eventually_const_mul_le_nhdsGT_zero (4 * (1 + 5 * C₁)) ha)).exists
-  rw [one_mul] at h₁ h₂ h₄
-  refine ⟨c, hc₀, h₁.trans hc₁', ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 hκ₀ hκ n ℓ P X hX hPa hR hεh ε hε hεn h16 h5 hδ R W V' hφ hbox hV'
-  have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
-  have hpow {k : ℕ} (hk : k ≤ 16) : (C.M : ℝ) ^ k * ε ≤ c :=
-    (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hM hk) hε.le).trans h16
-  obtain ⟨V, hV, hsm⟩ := hbox.exists_plaqSmallOn hX h𝔫
-    ((Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ (by omega))).trans hMc) hb hκ₀ hκ hR hε hεn
-    (h16.trans (h₁.trans hc₁')) (h5.trans (h₁.trans hc₁'))
-  -- the background of the box reads the outer field only
-  have hUr := hX.boxMinimiserAt_congr_of_outerBonds
-    (Label.IsSmallOld.isBoxDefinedAt_of_boxFactor_ne_zero hφ) hV
-  have hU : ℓ.boxReferenceField P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V =
-      ℓ.boxReferenceField P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) (W n) := by
-    rw [Label.boxReferenceField, Label.boxReferenceField, hUr]
-  obtain ⟨-, H₁⟩ := H₁ C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX (5 * ε) (by positivity) (by linarith)
-    (by linarith) V hsm R
-  rw [Label.boxReferenceData, hU] at H₁
-  -- the fields in the gauge of the box
-  have htest := Label.IsSmallOld.boxFluctuationTest_eq_one_of_boxFactor_ne_zero hφ
-  have hD {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
-      (hb : b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi) :=
-    hX.stageLocalData_boxGaugedData_eq hL htest hV hi hb
-  rw [← hV'] at hD
-  have hLN : ((C.L : ℝ) ^ P.depth)⁻¹ ≤ 1 :=
-    inv_le_one_of_one_le₀ (one_le_pow₀ (by exact_mod_cast C.L_pos))
-  have hδ₀ : 0 ≤ P.δ' n := (P.δ'_pos n).le
-  have hF := H₁ (ℓ.boxFluctuation P.toOperationParams X R
-      (ℓ.boxReferenceData P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) (W n)) W) hδ₀
-    (fun i hi b hb ↦
-      (hX.boxFluctuation_mem_lie_and_norm_lt hL hr (hδ.trans h₂) htest hi hb).imp_right le_of_lt)
-    (hX.stageLocalData hL 𝔫 P.depth V') (fun i hi b hb ↦ (hD hi hb).1)
-    (fun i hi b hb ↦ (hD hi hb).2.1)
-  -- the data `D_h`
-  have hDh : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
-      (ℓ.boxHalfData P X V') P.aStar := by
-    rw [hV']
-    exact hX.isRegularData_boxHalfData_boxGaugedData hL hεh hφ
-  have hVW : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi,
-      b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) →
-        hX.stageLocalData hL 𝔫 P.depth V' i b.1 b.2 = V' i b.1 b.2 :=
-    fun i hi b hb ↦ (hD hi hb).2.2
-  rw [show K.B₃ * B₈ * (C.M : ℝ) ^ 6 * (5 * ε) = 5 * (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) by ring,
-    show C₁ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * (5 * ε)) =
-      5 * C₁ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε) by ring] at hF
-  -- the numbers
-  have hα : 5 * (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) ≤ 5 * (K.B₃ * B₈) * c := by
-    linarith [mul_le_mul_of_nonneg_left (hpow (k := 6) (by norm_num))
-      (by positivity : 0 ≤ 5 * (K.B₃ * B₈))]
-  have hϑ : 5 * C₁ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε) ≤ 5 * C₁ * c := by
-    refine mul_le_mul_of_nonneg_left (le_trans ?_ (hpow (k := 7) (by norm_num))) (by positivity)
-    exact mul_le_mul_of_nonneg_right (mul_le_of_le_one_right (by positivity) hLN) hε.le
-  have hreg := (H₂ h𝔫 hF (hα.trans h₃) (hδ.trans h₄) hDh hVW).mono (ε₁' := 2 * P.aStar) <|
-    max_le ((mul_le_mul_of_nonneg_left (add_le_add hα hδ) hA₀.le).trans (by rw [hPa]; linarith))
-      (by rw [hPa]; linarith)
-  have href : hX.LastStageReference hL 𝔫 _ (2 * P.aStar) _ _ _ _ _ :=
-    { hF with a_nonneg := by have := P.aStar_pos; positivity
-              isRegularData := hreg }
-  exact ⟨href, href.lastStageNear P.aStar_pos.le hDh hVW⟩
+  obtain ⟨C₀, hC₀, H⟩ := hS.exists_lastStage_of_boxFluctuationTest_eq_one hL28 hK hMc hc hb
+  refine ⟨C₀, hC₀, fun a ha ↦ ?_⟩
+  obtain ⟨c, hc₀, hc₁, H⟩ := H a ha
+  refine ⟨c, hc₀, hc₁, fun C hL 𝔫 h𝔫 h𝔱 hκ₀ hκ n ℓ P X hX hPa hR hεh ε hε hεn h16 h5 hδ R W V' hφ hbox hV' ↦ ?_⟩
+  refine (H C hL 𝔫 h𝔫 h𝔱 hκ₀ hκ n ℓ P X hX hPa hR ε hε hεn h16 h5 hδ R W V' (Label.IsSmallOld.isBoxDefinedAt_of_boxFactor_ne_zero hφ)
+    (Label.IsSmallOld.boxFluctuationTest_eq_one_of_boxFactor_ne_zero hφ) hbox hV').2 ?_
+  rw [hV']
+  exact hX.isRegularData_boxHalfData_boxGaugedData hL hεh hφ
 
 end Main
 

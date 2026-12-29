@@ -17,6 +17,7 @@ Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) proves in `prop:last-tests` tha
 
 ## Main definitions
 
+* `ParameterSystem.IsLastTestsCouplings`: the conditions which hold for small couplings, (K1)--(K4), (K5) on the start depth, and those of `prop:box-background`.
 * `ParameterSystem.IsLastTestsSmall`: the conditions (K1)--(K5) and those of `prop:box-background`.
 * `MinimiserConstants.IsLastTestsConstants`: `prop:last-tests` holds with given constants.  It is
   proved in `Core/LastTestsExists.lean` (`eventually_exists_isLastTestsConstants`).
@@ -63,8 +64,8 @@ variable {N : ℕ} {G : GaugeGroup N}
 /-- **The conditions of `prop:last-tests` on the numbers** (Core) at the order `n`, with the old
 order `h`, the depth `N` and the start depth `N₀` of the operation `P`: those of
 `prop:box-background`, with the condition of its part (ii), and (K1)--(K5), each with a constant
-`A`, a rate `δ` and a bound `c` in the place of the constants of the Core. -/
-structure ParameterSystem.IsLastTestsSmall (S : ParameterSystem) (P : ROperationParams)
+`A`, a rate `δ` and a bound `c` in the place of the constants of the Core, but for the condition (K5) on the block size `M`. They hold for small couplings at every `M`. -/
+structure ParameterSystem.IsLastTestsCouplings (S : ParameterSystem) (P : ROperationParams)
     (A δ c : ℝ) (n : ℕ) : Prop where
   /-- `R_n ≥ 7` and `eq:box-smallness`. -/
   isBoxSmall : S.IsBoxSmall c n
@@ -80,10 +81,14 @@ structure ParameterSystem.IsLastTestsSmall (S : ParameterSystem) (P : ROperation
     A * P.aStar * Real.exp (-(δ * S.M * S.R (P.oldOrder n))) ≤ S.ε i
   /-- (K4). -/
   K4 : ∀ i, P.oldOrder n ≤ i → i < n → S.ε n ≤ (S.L : ℝ) ^ (n - i) * S.ε i
-  /-- (K5), the condition on the block size `M`. -/
-  K5_exp : A * (S.M : ℝ) ^ 6 * Real.exp (-(δ * S.M)) ≤ 1
   /-- (K5), the condition on the start depth. -/
   K5_startDepth : A * (S.M : ℝ) ^ 6 ≤ 4 ^ (P.startDepth S.toCubeSystem n - 1)
+
+/-- **The conditions of `prop:last-tests` on the numbers** (Core): those of `IsLastTestsCouplings`, and the condition (K5) on the block size `M`. -/
+structure ParameterSystem.IsLastTestsSmall (S : ParameterSystem) (P : ROperationParams)
+    (A δ c : ℝ) (n : ℕ) : Prop extends S.IsLastTestsCouplings P A δ c n where
+  /-- (K5), the condition on the block size `M`. -/
+  K5_exp : A * (S.M : ℝ) ^ 6 * Real.exp (-(δ * S.M)) ≤ 1
 
 /-! ### The proposition -/
 
