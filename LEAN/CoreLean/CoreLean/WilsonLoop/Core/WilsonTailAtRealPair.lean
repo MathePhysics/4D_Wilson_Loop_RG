@@ -459,14 +459,14 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
   -- the configuration `c₁`
   have hY₁ := 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (isUnion_bodyDomain (ℓ := ℓ) (X := X)
     (k := 0))
-  have H₁' := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL hY₁
+  have H₁' := h𝔟.minimiserHyp_labelSeqOn (ℓ := ℓ) hK hY₁
   obtain ⟨V₁, hV₁, hV₁reg, hchain⟩ := hbody.exists_chain hX H₁' HL.labelData_eq havgY
   obtain ⟨c₁, hc₁, hc₁'⟩ : ∃ c : GField G C.size,
       h𝒳.bodyConfig hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 F.toConfig f H₁ H₂ H₃ = c.toConfig ∧
-      restrict (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) c = axialMinimiser 𝔫.cubeTest.hr
+      restrict (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) c = axialMinimiser 𝔫.cubeTest.hr
         (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)) _ 𝔫.cubeTest.hG
           (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) K.a₀v K.a₁v V₁ := by
-    obtain ⟨W₁, hW₁⟩ := h𝔟.exists_support_labelSeqOn_chainNewSupport h𝒳 hL hY₁
+    obtain ⟨W₁, hW₁⟩ := h𝔟.exists_support_labelSeqOn_supportPlus (ℓ := ℓ) hY₁
     have hcentre := h𝒵.body
     have hreg₁ := h𝒵.body_isRegularData
     rw [AreSmallOld.IsBodyConfigDefined, h𝔫.a₀v_eq] at hdef
@@ -500,8 +500,53 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
     (by rw [h𝔱.transport_eq, h𝔫.a₀v_eq, h𝔫.a₁v_eq]; exact hc₁')
     (by rw [h𝔱.transport_eq, h𝔫.a₀v_eq, h𝔫.a₁v_eq]; exact hc₃')
   refine ⟨c₁, c₃, _, _, _, V₁, _, _, hregular.isWilsonTailAt h𝔟 hK ha.le ha₁ hagree hM' hX
+    (fun b hb h₀ h₁ ↦ ?_)
     (fun b _ ↦ congrFun₂ hc₁ b.1 b.2) (fun b _ ↦ congrFun₂ hc₃ b.1 b.2) HL.box_eq
     fun b hb ↦ (congrFun₂ hUₙ b.1 b.2).trans (congrArg Subtype.val ?_), fun _ ↦ HL.labelConfig_eq⟩
+  · by_cases hw : b ∈ bondsIn ℓ.supportPlus
+    · have hbc : b ∈ bondsIn (ℓ.componentSupport X) :=
+        mem_bondsIn.2 ⟨mem_inter.2 ⟨(mem_bondsIn.1 hb).1, (mem_bondsIn.1 hw).1⟩,
+          mem_inter.2 ⟨(mem_bondsIn.1 hb).2, (mem_bondsIn.1 hw).2⟩⟩
+      have hbB := bondsIn_mono (inter_subset_inter (unionSites_subset_bodyDomain (ℓ := ℓ) (k := 0))
+        (Subset.rfl : ℓ.supportPlus ⊆ ℓ.supportPlus)) hbc
+      have h₀' := (DomainSeq.mem_layerBonds_zero_cast_iff (D := ℓ.toDomainSeq)).2 ⟨h₀, h₁⟩
+      have hD : (b.1, b.2.cast C.cellNum_zero.symm) ∈
+          (ℓ.labelSeqOn 𝔫.toBoundaryParams ((C.pi n ℓ.ord_le).unionSites X)).layerBonds 0
+            (Nat.zero_le _) := DomainSeq.mem_layerBonds_zero_cast_iff.2
+        ⟨fun h ↦ h₀ (DomainSeq.localisedSeq_Ω_subset 1 h),
+          fun h ↦ h₁ (DomainSeq.localisedSeq_Ω_subset 1 h)⟩
+      have hwX : (b.1, b.2.cast C.cellNum_zero.symm) ∈
+          C.bondsWithin 0 (Nat.zero_le _) ((C.pi n ℓ.ord_le).unionSites X) := by
+        exact Scales.mem_bondsWithin.2
+          ⟨Eq.subst (motive := (· ∈ (C.pi n ℓ.ord_le).unionSites X))
+            (C.centre_cells_zero_cast b.2).symm (mem_bondsIn.1 hb).1,
+           Eq.subst (motive := (· ∈ (C.pi n ℓ.ord_le).unionSites X))
+            (C.centre_cells_zero_cast_add_unit b.2 b.1).symm (mem_bondsIn.1 hb).2⟩
+      have he := (hagree.innerBonds (h𝒳 X hX) hL 0).1 0 (Nat.zero_le _) _ hD hwX h₀'
+      have hfield := extend_background_apply_of_notMem_Ω_one hM'.body_min.1.2
+        (μ := b.1) (y := b.2) (fun h ↦ h₀ (DomainSeq.localisedSeq_Ω_subset 1 h))
+        (fun h ↦ h₁ (DomainSeq.localisedSeq_Ω_subset 1 h))
+      rw [extend_of_mem _ _ hbB, Data.background_apply] at hfield
+      have hlabel := extend_background_apply_of_notMem_Ω_one hM'.label_min.1.2
+        (μ := b.1) (y := b.2) (fun h ↦ h₀ (DomainSeq.localisedSeq_Ω_subset 1 h))
+        (fun h ↦ h₁ (DomainSeq.localisedSeq_Ω_subset 1 h))
+      rw [extend_of_mem _ _ hbc, Data.background_apply] at hlabel
+      exact hfield.trans (he.trans hlabel.symm)
+    · have hbB : b ∉ bondsIn (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) :=
+        fun hh ↦ hw (bondsIn_mono inter_subset_right hh)
+      have hbX : b ∉ bondsIn (ℓ.componentSupport X) :=
+        fun hh ↦ hw (bondsIn_mono (ℓ.componentSupport_subset_supportPlus X) hh)
+      have hlab := hdefs.label_defined.config 0 (P.oldOrder_le n)
+      have hd := h𝔫.minimiserHyp_stageLocalSeq (h𝒳 X hX) hL 0
+      apply Subtype.ext
+      refine (congrFun₂ hc₁ b.1 b.2).symm.trans ?_
+      rw [AreSmallOld.bodyConfig_eq_centredMinimiser]
+      unfold AreSmallOld.IsBodyConfigDefined DomainSeq.IsCentredMinimiserDefined at hdef
+      refine (hdef.isSupportBackgroundBase.complexAxialMinimiser_apply_of_notMem_bondsIn
+        H₁'.hasCollar hdef.layerRows_mem hbB).trans ?_
+      refine (congrArg Subtype.val (h𝒵.body_off b hb hw)).trans ?_
+      exact (hlab.isSupportBackgroundBase.complexAxialMinimiser_apply_of_notMem_bondsIn
+        hd.hasCollar hlab.layerRows_mem hbX).symm.trans (HL.labelConfig_eq b hb)
   rw [extend_of_mem 1 _ hb, CubeTestParams.freeMinimiser, h𝔱.transport_eq, h𝔫.a₀v_eq, h𝔫.a₁v_eq]
   exact congrFun hUₙ' ⟨b, hb⟩
 
