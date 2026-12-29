@@ -106,7 +106,7 @@ theorem unitGaugeFixing_re_eq_gaugeFixingFunction (hr : G.IsLogRadius r) (hG : G
     (unitGaugeFixing S.L Vu P A).re = (TransportRule.mean S hr hG).gaugeFixingFunction n hn P V := by
   refine (congrArg Complex.re (unitGaugeFixing_apply (ys := P) _)).trans ?_
   symm
-  refine (Scales.sum_offCentrePoints_blockPoint P _).trans (Eq.trans ?_ (Complex.re_sum _ _).symm)
+  refine (Scales.sum_offCentrePoints P _).trans (Eq.trans ?_ (Complex.re_sum _ _).symm)
   refine sum_congr rfl fun y hy ↦ Eq.trans ?_ (Complex.re_sum _ _).symm
   refine sum_congr rfl fun x hx ↦ ?_
   have hz : S.blockPoint hn y x ∈ S.offCentrePoints n hn P :=
