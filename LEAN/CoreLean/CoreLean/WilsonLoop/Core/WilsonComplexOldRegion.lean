@@ -98,10 +98,26 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_label [ConnectedSpace G.car
     have h₂ := p.invCouplingSq_le j hj _ hqj
     have h₃ := p.lastWeight_le_oldCouplingBound j
     exact abs_sub_le_iff.2 ⟨by linarith, by linarith⟩
-  · refine hsm.labelAction_le hd hC₂₄ (hKc₁.trans hKc) hκ hεh hβ p.ε_pos.le p.rd_pos p.ρ_pos.le
+  · have hrow : labelRowBound p.C p.P.toOperationParams C₁ C₂₄ Kc₁ p.rd p.ρ ‖p.x‖
+        ((p.C.L : ℝ) ^ p.P.depth)⁻¹ ≤
+        labelRowBound p.C p.P.toOperationParams C₁ C₂₄ Kc₁ p.rd p.ρ ‖p.x‖ 1 := by
+      have hρ := p.ρ_pos
+      have hC := zero_le_one.trans hC₁
+      have hC' := zero_le_one.trans hC₂₄
+      unfold labelRowBound
+      gcongr
+      exact inv_le_one_of_one_le₀ (one_le_pow₀ (by exact_mod_cast p.C.L_pos))
+    refine le_trans ?_ (hsm.labelAction_le (u₀ := (1 + p.𝔫.κs) / 2 * p.εh)
+      (q := ∑ j : Fin (p.P.oldOrder p.n + 1),
+        (#(p.ℓ.oldLayerPoints p.P.toOperationParams p.X j) : ℝ) *
+        oldLayerDecay p.C.L (p.P.oldOrder p.n) j *
+        oldCouplingBound (p.𝔫.g p.n) p.P.depth (p.P.oldOrder p.n) j) hd hC₂₄ (hKc₁.trans hKc) hκ hεh hβ p.ε_pos.le p.rd_pos p.ρ_pos.le
       p.ρ_lt.le hδ hC₀ hC₁ hKc₁ hKc (hp.aStar_eq.trans_le ha1) (norm_nonneg _) hp.norm_le
       ?_ hD (sum_nonneg fun j _ ↦ mul_nonneg (mul_nonneg (Nat.cast_nonneg _) ?_)
-        (oldCouplingBound_nonneg _ _ _ _)) ?_
+        (oldCouplingBound_nonneg _ _ _ _)) ?_)
+    · unfold WilsonComplexPoint.lastWeight
+      linear_combination C₀ * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1) : ℝ) ^ 4 *
+        (p.𝔫.g p.n ^ 2)⁻¹ * Real.exp (-(δ₁ * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)))) * hrow
     · linarith [mul_nonneg (by linarith : (0 : ℝ) ≤ 1 + p.𝔫.κs) hεh]
     · unfold oldLayerDecay; positivity
     · rw [show Label.treatedCouplingConst L = Label.treatedCouplingConst p.C.L from
