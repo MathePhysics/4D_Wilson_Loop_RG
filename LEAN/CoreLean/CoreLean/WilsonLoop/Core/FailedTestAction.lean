@@ -15,16 +15,10 @@ part "the failed tests of the plaquettes and of the deviation" of the proof of
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.quarter_sq_sub_le_regionAction_of_mem_componentConfigs`: a failed test
-  of the plaquettes.
-* `CoreLean.WilsonLoop.Label.sub_le_regionAction_add_of_mem_componentConfigs`: a failed test
-  of the deviation.
-
-## Implementation notes
-
-* The Core compares the configurations of `𝒦_𝒳` with the background for both tests.  For the
-  plaquettes the comparison is not needed: `lem:plaquette-test-action` holds for every regular field
-  with the averages `V_{n+1}`, so for every configuration of `𝒦_𝒳`.
+* `CoreLean.WilsonLoop.Label.sub_le_regionAction_add_of_mem_componentConfigs`: a lower bound of the
+  action of a background on the torus near a failed test holds, with a small loss, for every
+  configuration of `𝒦_𝒳`.  It is used for the tests of the plaquettes (`FailedPlaquetteTest`) and for
+  those of the deviation (`FailedDeviationTest`).
 
 ## References
 
@@ -127,85 +121,9 @@ variable [NeZero N] [CompactSpace G.carrier] {κ : DensityConstants C G} {hk : n
   {ℓ : Label C (n + 1)} {c : (C.s (n + 1) hk).Idx} {a : ℝ} {heM₁ : κ.minimiser.eM₁ ≤ C.mT + C.k}
   {V : Data G C.toScales} {X : Finset (C.pi (n + 1) hk).Idx}
 
-/-- **The action at a failed test of the plaquettes** (Core, `lem:component-configurations`(iii) for
-`□' ∈ 𝖯`): if the plaquette test of `□'` exceeds `ε` at a field `V'` which is the average of `V_n`
-near `□'`, then every configuration of `𝒦_X` has an action of at least
-`¼ (ε/B₃)² - ½ C_A (L² B₃ a)⁴`, `C_A = 81 (2²⁷ N)²`, on the plaquettes in `□'^{∼4}`. -/
-theorem quarter_sq_sub_le_regionAction_of_mem_componentConfigs [ConnectedSpace G.carrier]
-    (hS : κ.historyTests.MinimiserSetting κ.minimiser κ.hr κ.hG κ.eMc) (ha : 0 ≤ a)
-    (ha' : a ≤ κ.minimiser.a₁v)
-    (hα : (C.L : ℝ) ^ 2 * (κ.minimiser.B₃ * a) ≤ regAvgSmallConst G κ.r C.L / 2)
-    (hR : 50 ≤ C.R (n + 1)) (hHX : deviationHull hk c ⊆ (C.pi (n + 1) hk).unionSites X)
-    (hHn : deviationHull hk c ⊆ ℓ.Ω n) (hHn' : Disjoint (deviationHull hk c) (ℓ.Ω (n + 1)))
-    {U : GField G C.size} (hU : U ∈ ℓ.componentConfigs X κ heM₁ a V) {ε : ℝ} (hε : 0 ≤ ε)
-    (hε₁ : ε / κ.minimiser.B₃ ≤ κ.a₁v) {V' : GField G (C.cellNum (n + 1))}
-    (hV' : EqOnBondsIn ((C.cells (n + 1) hk).pointsIn (cubeSupport C (n + 1) hk c 4)) V'
-      (stepAverage C.toScales κ.hr n hk (V n)))
-    (h : ENNReal.ofReal ε < κ.cubeTest.test (n + 1) hk c V') :
-    (ε / κ.minimiser.B₃) ^ 2 / 4 -
-        81 * (2 ^ 27 * N) ^ 2 * ((C.L : ℝ) ^ 2 * (κ.minimiser.B₃ * a)) ^ 4 / 2 ≤
-      regionAction (fun _ ↦ 1) (plaquettesIn (cubeSupport C (n + 1) hk c 4)) U.toConfig := by
-  obtain ⟨e, he, D, W, V₂, U', hMc, hXW, hagree, hreg, hdata, hmin, -, rfl⟩ := hU
-  have hB0 := κ.minimiser.B₃_nonneg
-  set T := cubeSupport C (n + 1) hk c 4 with hT
-  have hTu : (C.cells (n + 1) hk).IsUnion T := isUnion_cubeSupport C (n + 1) hk c 4
-  have hTH : T ⊆ deviationHull hk c :=
-    (cubeSupport_subset_failedTestNbhd c hR).trans (failedTestNbhd_subset_deviationHull hk c)
-  have hTX : T ⊆ ℓ.componentNbhd X 1 :=
-    (hTH.trans hHX).trans (ℓ.unionSites_subset_componentNbhd X)
-  have hiff : ∀ j, ∀ z ∈ T, z ∈ D.Ω j ↔ z ∈ ℓ.Ω j := fun j z hz ↦ by
-    have h := Finset.ext_iff.1 (hagree j) z
-    rw [mem_inter, mem_inter, and_iff_left (hTX hz), and_iff_left (hTX hz)] at h
-    exact h
-  have hTn : ∀ z ∈ T, z ∈ ℓ.Ω n ∧ z ∉ ℓ.Ω (n + 1) := fun z hz ↦
-    ⟨hHn (hTH hz), disjoint_left.1 hHn' (hTH hz)⟩
-  -- the regularity of the configuration
-  have h0 : κ.minimiser.R₂ * C.L ^ κ.minimiser.eM₁ ≤ C.L ^ κ.eMc := hS.R₂_mul_M₁_le
-  have hR2 := κ.minimiser.twentyOne_mul_le_R₂
-  have hL3 := C.three_le_L
-  have hp := Nat.pow_pos (n := κ.minimiser.eM₁) C.L_pos
-  have h10 : 10 * C.L ^ κ.minimiser.eM₁ < C.L ^ κ.eMc :=
-    (Nat.mul_lt_mul_of_pos_right (by omega : 10 < κ.minimiser.R₂) hp).trans_le h0
-  have h1e : κ.minimiser.eM₁ ≤ κ.eMc := (Nat.pow_le_pow_iff_right (by omega : 1 < C.L)).1 (by omega)
-  have hpe : C.L ^ κ.eMc ≤ C.L ^ e := Nat.pow_le_pow_right C.L_pos hMc
-  have hfit : κ.minimiser.Fits D := ⟨rfl, h1e.trans hMc,
-    (h0.trans hpe).trans (Nat.le_mul_of_pos_left _ (by norm_num)),
-    h10.trans_le (Nat.pow_le_pow_right C.L_pos κ.heMc)⟩
-  have hUreg : U' ∈ regularFields D W.sites κ.hG (κ.minimiser.B₃ * a) :=
-    (hS.isMinimalOrbit D hfit heM₁ W).mem_regularFields_of_isMinimal ha ha' hreg hmin
-  -- the average of the configuration
-  have hav : EqOnBondsIn ((C.cells (n + 1) hk).pointsIn T)
-      (fieldAverage C.toScales κ.hr (n + 1) hk (U'.extend V₂.background)) V' := fun b hb ↦ by
-    rw [hV' b hb, fieldAverage_succ]
-    obtain ⟨hb1, hb2⟩ := mem_bondsIn.1 hb
-    refine stepAverage_apply_congr κ.hr hk hTu le_rfl (mem_pointsIn.1 hb1) (mem_pointsIn.1 hb2)
-      (eqOnBondsIn_toConfig_iff.2 fun d hd ↦ ?_)
-    obtain ⟨hd1, hd2⟩ := mem_bondsIn.1 hd
-    have h1 := hTn _ (mem_pointsIn.1 hd1)
-    have h2 := hTn _ (mem_pointsIn.1 hd2)
-    have h3 := hdata.1 n n.lt_succ_self d (mem_inter.2 ⟨ℓ.toDomainSeq.mem_layerBonds.2
-      ⟨Or.inl h1.1, h1.2, h2.2⟩,
-      Scales.mem_bondsMeeting.2 (Or.inl (hHX (hTH (mem_pointsIn.1 hd1))))⟩)
-    refine (hmin.1.2 n hk.le d (D.mem_layerBonds.2 ⟨Or.inl ((hiff n _ (mem_pointsIn.1 hd1)).2 h1.1),
-      mt (hiff (n + 1) _ (mem_pointsIn.1 hd1)).1 h1.2,
-      mt (hiff (n + 1) _ (mem_pointsIn.1 hd2)).1 h2.2⟩) (hXW (hTX (mem_pointsIn.1 hd1)))
-      (hXW (hTX (mem_pointsIn.1 hd2)))).trans h3
-  obtain ⟨p', hp', -, hact⟩ := hS.plaquetteTestAction hε hε₁ (by omega : 7 ≤ C.R (n + 1)) hα h
-  have hpT := Scales.plaqCorners_subset_pointsIn_iff.1 (mem_plaquettesIn.1 hp').2
-  refine hact T hTu hpT _ (fun x ν ρ hx ↦ ?_) (plaqDev_congr (eqOnBondsIn_toConfig_iff.2
-    (hav.mono (mem_plaquettesIn.1 hp').2)))
-  refine (plaqDev_extend_le_of_mem_regularFields D κ.hG (mul_nonneg hB0 ha) hUreg V₂.background hk.le
-    fun w hw ↦ mem_inter.2 ⟨hXW (hTX (hx hw)), (hiff n _ (hx hw)).2 (hTn _ (hx hw)).1⟩).trans_eq ?_
-  have hL0 : (C.L : ℝ) ≠ 0 := by exact_mod_cast C.L_pos.ne'
-  rw [Scales.spacing_div_spacing, Scales.spacing_div_spacing, Nat.cast_zero, zero_sub, zero_sub,
-    zpow_neg, zpow_neg, zpow_natCast, zpow_natCast]
-  field_simp
-  ring
-
-/-- **The action at a failed test of the deviation** (Core, `lem:component-configurations`(iii) for
-`□' ∈ 𝖰`): let `U₁` be the background, on the torus, of data `V₁` which are regular with the constant
+/-- **The action at a failed test** (Core, `lem:component-configurations`(iii)): let `U₁` be the background, on the torus, of data `V₁` which are regular with the constant
 `a₁` and equal `V_n` near `□'`.  If `U₁` satisfies the lower bound `m` of
-`lem:deviation-test-action` with the plaquettes and the points of the gauge fixing in a set `T`
+`lem:plaquette-test-action` or `lem:deviation-test-action` with the plaquettes and the points of the gauge fixing in a set `T`
 which lies within `¾ M R_{n+1} a_{n+1}` of `□'`, then every configuration of `𝒦_X` satisfies it there
 with the loss of `abs_regionAction_sub_le_of_mem_componentConfigs`. -/
 theorem sub_le_regionAction_add_of_mem_componentConfigs {c₀ Cα δ a₁ : ℝ}

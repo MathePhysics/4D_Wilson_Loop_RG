@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.ComponentSites
 public import CoreLean.WilsonLoop.Core.DeviationTestSetting
 public import CoreLean.WilsonLoop.Core.EnlargeCount
+public import CoreLean.WilsonLoop.Core.LabelBackgroundLocality
 public import CoreLean.WilsonLoop.Core.LayerComparison
 public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
 public import CoreLean.WilsonLoop.Core.SupportRestriction
@@ -198,6 +199,61 @@ theorem abs_regionAction_sub_le_of_mem_componentConfigs
   have ha₁ : 0 ≤ a₁ := ha.trans haa
   obtain ⟨hc0, hca, hCα, hδ, -⟩ := id H
   have hL1 : 1 ≤ C.L := C.L_pos
+  have hsite : siteNbhd ((C.s (n + 1) hk).unionSites {c}) ρ ⊆ deviationHull hk c :=
+    siteNbhd_mono Subset.rfl (by
+      have h : 2 * C.M * C.R (n + 1) * C.L ^ (n + 1) = 2 * (C.M * C.R (n + 1) * C.L ^ (n + 1)) := by
+        ring
+      omega)
+  have hiffH : ∀ j, ∀ z ∈ deviationHull hk c, z ∈ D₂.Ω j ↔ z ∈ ℓ.Ω j := fun j z hz ↦ by
+    have hz' : z ∈ ℓ.componentNbhd X 1 := ℓ.unionSites_subset_componentNbhd X (hHX hz)
+    have h := Finset.ext_iff.1 (hagree j) z
+    rw [mem_inter, mem_inter, and_iff_left hz', and_iff_left hz'] at h
+    exact h
+  have hpos : ∀ p ∈ Pl, p.2.1 < p.2.2 := fun p hp ↦
+    (mem_plaquettesIn.1 (mem_filter.1 (hPl hp)).1).1
+  rcases Nat.eq_zero_or_pos n with rfl | hn1
+  · -- at the order `0` both configurations are the field `V₀` near the cube
+    have hbond : ∀ μ x, x ∈ deviationHull hk c → x + unit _ μ ∈ deviationHull hk c →
+        U'.extend V₂.background μ x = U₁.extend V₁.background μ x := fun μ x h1 h2 ↦ by
+      have hc1 : (C.cells 0 hk.le).centre (x.cast C.cellNum_zero.symm) = x :=
+        C.toScales.centre_cells_zero_cast x
+      have hc2 : (C.cells 0 hk.le).centre (x.cast C.cellNum_zero.symm + unit _ μ) = x + unit _ μ :=
+        C.toScales.centre_cells_zero_cast_add_unit x μ
+      have h1' := disjoint_left.1 hHn' h1
+      have h2' := disjoint_left.1 hHn' h2
+      rw [DomainSeq.extend_eq_background hmin₂.1.2 (mt (hiffH 1 x h1).1 h1')
+          (mt (hiffH 1 _ h2).1 h2'),
+        DomainSeq.extend_eq_background hU₁.1.2 (disjoint_left.1 hD₁' h1) (disjoint_left.1 hD₁' h2),
+        Data.background_apply, Data.background_apply]
+      refine (hdata.1 0 zero_lt_one (μ, x.cast C.cellNum_zero.symm) (mem_inter.2
+        ⟨DomainSeq.mem_layerBonds_zero_cast_iff.2 ⟨h1', h2'⟩,
+          Scales.mem_bondsMeeting.2 (Or.inl (hc1.symm ▸ hHX h1))⟩)).trans
+        (hVV₁ (μ, x.cast C.cellNum_zero.symm) (Scales.mem_bondsWithin.2
+          ⟨hc1.symm ▸ h1, hc2.symm ▸ h2⟩)).symm
+    have hA : 96 ≤ C.M * C.R (0 + 1) * C.L ^ (0 + 1) := by
+      have h1 : C.M * C.R (0 + 1) * C.L ^ (0 + 1) = C.M * (C.L * C.R (0 + 1)) := by ring
+      rw [h1]
+      exact hLR.trans (Nat.le_mul_of_pos_left _ (Nat.pow_pos C.L_pos))
+    have heq : regionAction (fun _ ↦ 1) Pl (U'.extend V₂.background).toConfig =
+        regionAction (fun _ ↦ 1) Pl (U₁.extend V₁.background).toConfig := by
+      rw [regionAction_eq_sum _ hpos, regionAction_eq_sum _ hpos]
+      refine sum_congr rfl fun p hp ↦ ?_
+      have hcor : plaqCorners p.1 p.2.1 p.2.2 ⊆ deviationHull hk c := fun w hw ↦ by
+        obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 (mem_filter.1 (hPl hp)).2
+        refine mem_siteNbhd.2 ⟨y, hy, ?_⟩
+        have h2 := dinf_triangle w p.1 y
+        have h3 := dinf_le_two_of_mem_plaqCorners hw
+        have h4 : 2 * C.M * C.R (0 + 1) * C.L ^ (0 + 1) =
+          2 * (C.M * C.R (0 + 1) * C.L ^ (0 + 1)) := by ring
+        omega
+      rw [plaqDev_congr (eqOnBondsIn_toConfig_iff.2 fun b hb ↦
+        hbond b.1 b.2 (hcor (mem_bondsIn.1 hb).1) (hcor (mem_bondsIn.1 hb).2))]
+    rw [heq, sub_self, abs_zero]
+    positivity
+  have hHW : deviationHull hk c ⊆ W₂.sites := fun z hz ↦
+    hXW (mem_inter.2 ⟨ℓ.unionSites_subset_componentNbhd X (hHX hz),
+      ℓ.support_subset_supportPlus (ℓ.Ω_one_subset_support n.succ_pos
+        (ℓ.toDomainSeq.Ω_anti hn1 (hHn hz)))⟩)
   have hn : n ≤ C.k := hk.le
   have heMc : κ.eMc ≤ C.eM := by have := κ.eMc_add_two_le; omega
   set A := C.M * C.R (n + 1) * C.L ^ (n + 1) with hA
@@ -213,14 +269,9 @@ theorem abs_regionAction_sub_le_of_mem_componentConfigs
   have hY₁ : Y ⊆ (DomainSeq.Support.univ D₁ κ.minimiser.eM₁ heM₁ κ.minimiser.R₂).sites ∩
       (D₁.Ω n \ D₁.Ω (n + 1)) := fun z hz ↦
     mem_inter.2 ⟨mem_univ z, mem_sdiff.2 ⟨hD₁ (hYH hz), disjoint_left.1 hD₁' (hYH hz)⟩⟩
-  have hYX : Y ⊆ ℓ.componentNbhd X 1 :=
-    (hYH.trans hHX).trans (ℓ.unionSites_subset_componentNbhd X)
-  have hiff : ∀ j, ∀ z ∈ Y, z ∈ D₂.Ω j ↔ z ∈ ℓ.Ω j := fun j z hz ↦ by
-    have h := Finset.ext_iff.1 (hagree j) z
-    rw [mem_inter, mem_inter, and_iff_left (hYX hz), and_iff_left (hYX hz)] at h
-    exact h
+  have hiff : ∀ j, ∀ z ∈ Y, z ∈ D₂.Ω j ↔ z ∈ ℓ.Ω j := fun j z hz ↦ hiffH j z (hYH hz)
   have hY₂ : Y ⊆ W₂.sites ∩ (D₂.Ω n \ D₂.Ω (n + 1)) := fun z hz ↦
-    mem_inter.2 ⟨hXW (hYX hz), mem_sdiff.2 ⟨(hiff n z hz).2 (hHn (hYH hz)),
+    mem_inter.2 ⟨hHW (hYH hz), mem_sdiff.2 ⟨(hiff n z hz).2 (hHn (hYH hz)),
       mt (hiff (n + 1) z hz).1 (disjoint_left.1 hHn' (hYH hz))⟩⟩
   have hVV : EqOnBondsIn ((C.cells n hn).pointsIn Y) (V₂ n) (V₁ n) := fun b hb ↦ by
     obtain ⟨h1, h2⟩ := mem_bondsIn.1 hb
@@ -316,8 +367,6 @@ theorem abs_regionAction_sub_le_of_mem_componentConfigs
     refine Nat.mul_le_mul (by simp) (Nat.mul_le_mul_right _ ?_)
     simpa using card_enlargeIter_le_two_mul_add_one 1
       ({parent (C.s (n + 1) hk) (C.r (n + 1) hk) c} : Finset (C.r (n + 1) hk).Idx)
-  have hpos : ∀ p ∈ Pl, p.2.1 < p.2.2 := fun p hp ↦
-    (mem_plaquettesIn.1 (mem_filter.1 (hPl hp)).1).1
   rw [regionAction_eq_sum _ hpos, regionAction_eq_sum _ hpos, ← sum_sub_distrib]
   refine (abs_sum_le_sum_abs _ _).trans ((sum_le_sum hplaq).trans ?_)
   rw [sum_const, nsmul_eq_mul]

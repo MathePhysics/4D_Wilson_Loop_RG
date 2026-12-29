@@ -432,6 +432,7 @@ public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
 public import CoreLean.WilsonLoop.Core.ComponentInterior
 public import CoreLean.WilsonLoop.Core.ComponentMass
 public import CoreLean.WilsonLoop.Core.ComponentMassBound
+public import CoreLean.WilsonLoop.Core.ComponentMassLocal
 public import CoreLean.WilsonLoop.Core.ComponentMatch
 public import CoreLean.WilsonLoop.Core.ComponentRegion
 public import CoreLean.WilsonLoop.Core.ComponentRemainder
@@ -701,6 +702,7 @@ public import CoreLean.WilsonLoop.Core.FaceLift
 public import CoreLean.WilsonLoop.Core.FaceSpread
 public import CoreLean.WilsonLoop.Core.FaceWeight
 public import CoreLean.WilsonLoop.Core.FailedDeviationTest
+public import CoreLean.WilsonLoop.Core.FailedPlaquetteTest
 public import CoreLean.WilsonLoop.Core.FailedTestAction
 public import CoreLean.WilsonLoop.Core.FailedTestBackground
 public import CoreLean.WilsonLoop.Core.FailedTestSum
