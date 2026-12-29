@@ -157,7 +157,7 @@ def IsWilsonTailTerm (c : DensityConstants C G) {ρ : ℓ.RChoice}
   hρ.IsWilsonTailAt hL 𝔫.toBoundaryParams X (c.op n).aStar 0
     (2 * (C.L : ℝ) ^ 2 * B₃ * (c.op n).aStar) U
     ((ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V).gauge (ℓ.toDomainSeq.cellGauge v)) U
-    (((hρ X hX).realLabelConfig hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0).extend 1)
+    ((hρ X hX).realLabelField hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0)
     ((ℓ.boxMinimiserAt (c.op n) X 𝔫 (R X) s Vn).extend 1)
     ((𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) Vn).extend 1)
     (Data.averages 𝔫.cubeTest.hr
