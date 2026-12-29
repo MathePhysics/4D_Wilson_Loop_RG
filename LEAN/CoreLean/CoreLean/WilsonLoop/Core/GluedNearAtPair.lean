@@ -183,19 +183,19 @@ theorem IsRealLabelStagesAt.exists_isGluedNear {r : ℝ} {hr : G.IsLogRadius r} 
           𝔫.cubeTest.hG (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG)
             𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v (Data.averages 𝔫.cubeTest.hr F₂)) :
     ∃ V : Data G C.toScales,
-      W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth V) ∧
       h𝒳.IsGluedNear hX hL 𝔫 k V F (Data.averages 𝔫.cubeTest.hr F₂) F₂ a (δ + ϑ) := by
   obtain ⟨V, W₀, hWV, hVn, hVF, hW₀, hVW₀⟩ :=
     (h𝒳 X hX).exists_stageData_of_lastStageData hL 𝔫 𝔫.cubeTest.hG h.data_eq hV' hB
-  have hW : W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+  have hW : W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
       ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth V) :=
     hWV ▸ (h𝒳 X hX).supportStageData_eqOnLayers hL 𝔫 P.depth V
   have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel (h𝒳 X hX).isActive.depth_lt.le
   have HS := hS.minimiserHyp_stageLocalSeq (h𝒳 X hX) hL P.depth
   -- the last stage
   have hstage : IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth V) a := by
+      (ℓ.componentSupport X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth V) a := by
     have := h.isRegularData_stage P.depth hdepth.le
     rw [(h𝒳 X hX).realLabelData_of_not_lt hL 𝔫 (by omega)] at this
     exact (hW.isRegularData_iff HS.toMinimiserUniquenessHyp.two_mul_L_le HS.hasCollar).1 this
@@ -279,7 +279,7 @@ theorem exists_forall_isGluedNear_of_isRealMinimiser {r : ℝ} (hr : G.IsLogRadi
             (h𝒳.bodySecondData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃) F₂ α →
       0 ≤ α → (L : ℝ) ^ 2 * α ≤ c → 2 * ((L : ℝ) ^ 2 * α) ≤ a →
       ∃ V : Data G C.toScales,
-        W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+        W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
           ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth V) ∧
         h𝒳.IsGluedNear hX hL 𝔫 1 V F (Data.averages 𝔫.cubeTest.hr F₂) F₂ a (δ + ϑ) := by
   obtain ⟨c, hc, Hreg⟩ :=
