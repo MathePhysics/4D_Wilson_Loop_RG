@@ -277,6 +277,7 @@ public import CoreLean.WilsonLoop.Core.BoxWeightSupport
 public import CoreLean.WilsonLoop.Core.BoxWeightSupportBounds
 public import CoreLean.WilsonLoop.Core.BubbleIntegrand
 public import CoreLean.WilsonLoop.Core.CascadeComponents
+public import CoreLean.WilsonLoop.Core.CascadeCount
 public import CoreLean.WilsonLoop.Core.CascadeExponent
 public import CoreLean.WilsonLoop.Core.CascadeFactor
 public import CoreLean.WilsonLoop.Core.CascadePieces
@@ -1750,6 +1751,7 @@ public import CoreLean.WilsonLoop.Core.StepComponentCubes
 public import CoreLean.WilsonLoop.Core.StepComponentFactor
 public import CoreLean.WilsonLoop.Core.StepComponentFields
 public import CoreLean.WilsonLoop.Core.StepComponentForm
+public import CoreLean.WilsonLoop.Core.StepComponentPieces
 public import CoreLean.WilsonLoop.Core.StepComponents
 public import CoreLean.WilsonLoop.Core.StepConstantLocality
 public import CoreLean.WilsonLoop.Core.StepCoordinatePoint
