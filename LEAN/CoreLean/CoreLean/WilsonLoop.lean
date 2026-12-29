@@ -1870,6 +1870,7 @@ public import CoreLean.WilsonLoop.Core.StepLocalisationRows
 public import CoreLean.WilsonLoop.Core.StepLocalisationSolution
 public import CoreLean.WilsonLoop.Core.StepLocalisationWords
 public import CoreLean.WilsonLoop.Core.StepLocality
+public import CoreLean.WilsonLoop.Core.StepLowerBound
 public import CoreLean.WilsonLoop.Core.StepMeanTransports
 public import CoreLean.WilsonLoop.Core.StepMembers
 public import CoreLean.WilsonLoop.Core.StepMissingRegion
@@ -2073,6 +2074,7 @@ public import CoreLean.WilsonLoop.Core.SupportReferenceFamily
 public import CoreLean.WilsonLoop.Core.SupportRestrictAverages
 public import CoreLean.WilsonLoop.Core.SupportRestriction
 public import CoreLean.WilsonLoop.Core.SupportStep
+public import CoreLean.WilsonLoop.Core.SupportStepCoercive
 public import CoreLean.WilsonLoop.Core.SupportStepData
 public import CoreLean.WilsonLoop.Core.SupportUnitForm
 public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
