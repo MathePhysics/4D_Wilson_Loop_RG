@@ -254,7 +254,8 @@ theorem partialForm_coeff_imageBond (hsimple : G.IsSimple) (hP₀ : P₀.Good)
 
 /-- **The kernel of a cell** (Core `lem:cell-energy`, the proof, "The kernel of the cell"): let `□`
 be the cell of the cube `a` of `π_{j+1}`, `c` its centre and `Q_c` the set of the sites within
-`¼ ℓ_𝕋` of `c`, and let `T` be the coefficients of the second derivative of
+`¼ ℓ_𝕋 - a₀` of `c` (one site less than the Core's, so that it fits in less than half the torus),
+and let `T` be the coefficients of the second derivative of
 `B ↦ ∑_{z ∈ □} 𝐄(Q_c, U_{j+1}(e^{iB}), z)` at `0`.  If they satisfy the Ward identity, are symmetric
 and decay from `c` (`IsDecayingCoeff`, which `exists_coefficients` provides), then the kernel about
 `c` has the properties (W), (S), (Perm), (Dec) of `IsCellKernel`.  Here (Perm) holds without an
@@ -270,7 +271,7 @@ theorem isCellKernel_partialKernel (hsimple : G.IsSimple) (hP₀ : P₀.Good)
     {T : LBond (zoneT C.seqDom P.setting.pair univ (j + 1) hj) →
       LBond (zoneT C.seqDom P.setting.pair univ (j + 1) hj) → ℂ}
     (hT : ∀ B₁ B₂, partialForm C.seqDom c E.toTermFamily (C.cellDomains hj
-        (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4)) ((C.pi (j + 1) hj).sites a)) B₁ B₂ =
+        (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4 - 1)) ((C.pi (j + 1) hj).sites a)) B₁ B₂ =
       ∑ b, ∑ b', T b b' * Matrix.trace
         ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
     {C₁ ρ : ℝ} (hC₁ : 0 ≤ C₁) (hρ : 0 ≤ ρ)
@@ -281,9 +282,9 @@ theorem isCellKernel_partialKernel (hsimple : G.IsSimple) (hP₀ : P₀.Good)
   refine hdec.isCellKernel hC₁ hρ fun σ b b' ↦ ?_
   have hd := C.cells_side_dvd_pi hj
   -- the permutation about the centre maps the cell and `Q_c` onto themselves
-  have hΛ : (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4)).image
+  have hΛ : (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4 - 1)).image
       ((C.pi (j + 1) hj).liftSymm (.permAbout σ a)).site =
-        siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4) := by
+        siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4 - 1) := by
     rw [LatticeSymm.image_siteBox, CubeGrid.liftSymm_permAbout, LatticeSymm.permAbout_site_self]
   have hS : ((C.pi (j + 1) hj).sites a).image
       ((C.pi (j + 1) hj).liftSymm (.permAbout σ a)).site = (C.pi (j + 1) hj).sites a := by

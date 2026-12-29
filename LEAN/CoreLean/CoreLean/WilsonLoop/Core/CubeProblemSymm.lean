@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.AxialMinimiserSymm
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
+public import CoreLean.WilsonLoop.Core.SymmetryAboutSite
 
 @[expose] public section
 
@@ -41,10 +42,6 @@ theorem isPreimage_of_eq_image (hX : X = X'.image k.site) : k.IsPreimage X' X :=
 
 theorem IsPreimage.enlargeIter (hX : k.IsPreimage X' X) (l : ℕ) : k.IsPreimage (enlargeIter l X') (enlargeIter l X) :=
   isPreimage_of_eq_image (by rw [hX.eq_image, enlargeIter_image_site])
-
-/-- The symmetries preserve the distances of the sites. -/
-theorem dinf_site (x y : Site n) : dinf (k.site x) (k.site y) = dinf x y :=
-  eq_of_forall_ge_iff fun r => near_site_iff (r := r) k
 
 end LatticeSymm
 
@@ -94,7 +91,7 @@ theorem isPreimage_deep (hγ : g.liftSymm γ = k) {X X' : Finset (Site n)} (hX :
     refine h _ (mem_compl.2 fun h2 => mem_compl.1 hy ?_) w hw
     have h3 := (hX _).1 h2
     rwa [k.site_invSite] at h3
-  · rw [← LatticeSymm.dinf_site (k := k)]
+  · rw [← LatticeSymm.dinf_site (h := k)]
     exact h _ (mem_compl.2 fun h2 => mem_compl.1 hx ((hX x).2 h2)) _ ((h1 _).2 ⟨z, hz, rfl⟩)
 
 end CubeGrid

@@ -106,7 +106,7 @@ def RegularFamily.cellTotal (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j +
     (hG : G.LieInput) {V : Type*} (U : V → Config N C.size) (a : (C.pi (j + 1) hj).Idx) (B : V) :
     ℂ :=
   ∑ z ∈ (C.cells (j + 1) hj).pointsIn ((C.pi (j + 1) hj).sites a),
-    E.sumIn s hG (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4)) (U B) z
+    E.sumIn s hG (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4 - 1)) (U B) z
 
 namespace RegularFamily.IsRegular
 
@@ -131,9 +131,9 @@ theorem exists_cellTotal_translate (hP₀ : P₀.Good) (hP : P.setting.consts.Sa
         (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj) a := by
   have hsite : (LatticeSymm.translation (a' - a)).site a = a' := by
     rw [LatticeSymm.translation_site, add_sub_cancel]
-  have hΛ : (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4)).image
+  have hΛ : (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4 - 1)).image
       ((C.pi (j + 1) hj).liftSymm (.translation (a' - a))).site =
-        siteBox ((C.pi (j + 1) hj).centre a') (C.size / 4) := by
+        siteBox ((C.pi (j + 1) hj).centre a') (C.size / 4 - 1) := by
     rw [LatticeSymm.image_siteBox, ← CubeGrid.centre_site, hsite]
   have hS : ((C.pi (j + 1) hj).sites a).image
       ((C.pi (j + 1) hj).liftSymm (.translation (a' - a))).site = (C.pi (j + 1) hj).sites a' := by
@@ -200,7 +200,7 @@ theorem norm_polarisationPairMoment_cellTotal_le (hP₀ : P₀.Good)
   have hsum : ∀ᶠ B in 𝓝 0, E.torusTotal (C.spacing 0 : ℂ) P.setting.hG U B =
       ∑ a, E.cellTotal (C.spacing 0 : ℂ) P.setting.hG U a B + F' B := by
     filter_upwards [hpart Finset.univ Finset.univ, eventually_all.2 fun a : (C.pi (j + 1) hj).Idx ↦
-      hpart (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4)) ((C.pi (j + 1) hj).sites a)]
+      hpart (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4 - 1)) ((C.pi (j + 1) hj).sites a)]
       with B h₁ h₂
     rw [show E.torusTotal (C.spacing 0 : ℂ) P.setting.hG U B = _ by
       simpa [RegularFamily.torusTotal, CubeGrid.pointsIn] using h₁, CubeSystem.cellDomains_univ,

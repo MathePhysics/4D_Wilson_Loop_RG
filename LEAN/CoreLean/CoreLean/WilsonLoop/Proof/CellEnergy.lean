@@ -67,10 +67,14 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   (`Core/PartialPolarisation.lean`).  The Core takes the kernel of all the domains with a base point
   in the cell and says that it is invariant under the permutations of the coordinates about the
   centre.  Clause (v) of `def:regular-terms`, which this needs, holds for the domains in less than
-  half the torus only.  So the part to take is that of the domains in `Q_c`, as in `𝔈_□`: `Q_c` is
-  invariant, and its domains lie in less than half the torus; the kernel has the property (Perm)
-  without an error (`RegularFamily.IsRegular.isCellKernel_partialKernel`).  The other domains then
-  enter in the sum over the translations of the grid, where the Core has their error anyway.  That
+  half the torus only.  So the part to take is that of the domains in `Q'_c`, the sites within
+  `¼ ℓ_𝕋 - a₀` of `c`: `Q'_c` is invariant, and its domains lie in less than half the torus
+  (`Scales.fitsHalfTorus_siteBox`), which those of the Core's `Q_c` of the statement need not (its
+  closed cells fill a cube of the side `½ ℓ_𝕋`); the domains of `Q_c` not in `Q'_c` leave `Q'_c` and
+  are large (`CubeSystem.le_linearSize_of_mem_outerDomains`), so they join the error.  The kernel
+  has the property (Perm) without an error (`RegularFamily.IsRegular.isCellKernel_partialKernel`).
+  The other domains then enter in the sum over the translations of the grid, where the Core has
+  their error anyway.  That
   sum bounds the second moments of the kernel by those of the polarisation of the family
   (`RegularFamily.IsRegular.norm_polarisationPairMoment_cellTotal_le`, `Core/CellMoments.lean`).
   The family of the lemma has the facts of the single terms which this step uses

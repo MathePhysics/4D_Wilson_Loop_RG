@@ -115,8 +115,9 @@ theorem CubeGrid.refineSymm_translation {n : ℕ} [NeZero n] {g G : CubeGrid n}
     rw [liftSymm_refineSymm _ hd, liftSymm_translation, liftSymm_translation,
       centre_cubeOf_centre hd]
 
-/-- **The ball of radius `ρ < n/4` fits in half the torus.** -/
-theorem fitsHalfTorus_siteBox [NeZero n] (c : Site n) {ρ : ℕ} (h : 4 * ρ < n) :
+/-- **The ball of radius `ρ` fits in half the torus if `2(2ρ + 1) < n`**: its sites lie in a box of
+`2ρ + 1` sites, whose closed cells lie in a cube of a side of less than half the period. -/
+theorem fitsHalfTorus_siteBox [NeZero n] (c : Site n) {ρ : ℕ} (h : 4 * ρ + 2 < n) :
     FitsHalfTorus (siteBox c ρ) := by
   refine ⟨fun μ ↦ c μ - (ρ : ZMod n), 2 * ρ, by omega, fun y hy μ ↦ ?_⟩
   have h₁ : (y μ - c μ).valMinAbs.natAbs ≤ ρ := (Blocks.cd_le_dinf y c μ).trans (mem_siteBox.1 hy)
@@ -129,14 +130,16 @@ theorem fitsHalfTorus_siteBox [NeZero n] (c : Site n) {ρ : ℕ} (h : 4 * ρ < n
   rw [h₃, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]
   omega
 
-/-- **The cube `Q_c` of the side `½ ℓ_𝕋` fits in half the torus** (Core `lem:cell-energy`): the size
-`2 L^{m_𝕋 + k}` of the torus is not divisible by `4`, so that the sites within `¼ ℓ_𝕋` of `c` lie in
-a cube of a side of less than half the period. -/
+/-- **The cube `Q'_c` fits in half the torus** (Core `lem:cell-energy`): the size `2 L^{m_𝕋 + k}`
+of the torus is not divisible by `4`, so that the sites within `¼ ℓ_𝕋 - a₀` of `c` lie in a cube of
+`½ ℓ_𝕋 - 2 a₀` sites.  The Core's cube `Q_c` of the side `½ ℓ_𝕋`, the sites within `¼ ℓ_𝕋` of `c`,
+does not: its closed cells fill a cube of the side `½ ℓ_𝕋`, and `def:regular-terms`(v) asks less. -/
 theorem Scales.fitsHalfTorus_siteBox (S : Scales) (c : Site S.size) :
-    FitsHalfTorus (siteBox c (S.size / 4)) := by
+    FitsHalfTorus (siteBox c (S.size / 4 - 1)) := by
   refine WilsonLoop.fitsHalfTorus_siteBox c ?_
   obtain ⟨a, ha⟩ := S.odd_L.pow (n := S.mT + S.k)
   have : S.size = 2 * S.L ^ (S.mT + S.k) := rfl
+  have h4 : 4 < S.size := by simpa using S.four_mul_pow_lt_size (j := 0) (Nat.zero_le _)
   omega
 
 end WilsonLoop

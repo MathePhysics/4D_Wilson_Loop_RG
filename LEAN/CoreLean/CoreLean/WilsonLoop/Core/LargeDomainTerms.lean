@@ -8,11 +8,14 @@ public import CoreLean.WilsonLoop.Core.PartialTotal
 
 The sum `𝔈_□` of Core `lem:cell-energy` (`Continuum Limit Drafts/BALABAN_CORE.tex`) contains, for
 the points of the cell `□`, the terms of the domains in the cube `Q_c` of the side `½ ℓ_𝕋` about the
-centre `c` of `□`.  The property (P) of the proof compares the sum over the translates of the cell
-with the total of the family, and "the other domains contribute `ε`, by
-`def:regular-terms`(iii)".  This file has this estimate: a domain which contains a point of `□` and
-leaves `Q_c` has a linear size of order `ℓ_𝕋/(M a_j)`, and a part of the rate `κ` gives a factor
-which is exponentially small in it.
+centre `c` of `□`.  Here `Q_c` is the set of the sites within `¼ ℓ_𝕋 - a₀` of `c`, one site less on
+each side than the Core's: the closed cells of the Core's cube fill a cube of the side `½ ℓ_𝕋`, and
+`def:regular-terms`(v), which the proof of the lemma applies to the domains in `Q_c`, asks for less
+than half the torus (`Scales.fitsHalfTorus_siteBox`).  The property (P) of the proof compares the
+sum over the translates of the cell with the total of the family, and "the other domains contribute
+`ε`, by `def:regular-terms`(iii)".  This file has this estimate: a domain which contains a point of
+`□` and leaves `Q_c` has a linear size of order `ℓ_𝕋/(M a_j)`, and a part of the rate `κ` gives a
+factor which is exponentially small in it.
 
 ## Main definitions
 
@@ -136,7 +139,8 @@ variable (C) in
 def innerDomains (a : (C.pi (j + 1) hj).Idx) :
     Site (nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1)) →
       Finset (Set (Tor (ellT C.seqDom.L C.seqDom.mT))) :=
-  C.cellDomains hj (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4)) ((C.pi (j + 1) hj).sites a)
+  C.cellDomains hj (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4 - 1))
+    ((C.pi (j + 1) hj).sites a)
 
 variable (C) in
 open Classical in
@@ -189,7 +193,7 @@ theorem le_linearSize_of_mem_outerDomains
       ((C.pi (j + 1) hj).sites (levelCube hj y)) :=
     CubeGrid.mem_pointsIn.2 (CubeGrid.mem_sites_cubeOf _)
   have hsub : ¬(C.pi (j + 1) hj).unionSites F ⊆
-      siteBox ((C.pi (j + 1) hj).centre (levelCube hj y)) (C.size / 4) := fun h ↦ hX' <| by
+      siteBox ((C.pi (j + 1) hj).centre (levelCube hj y)) (C.size / 4 - 1) := fun h ↦ hX' <| by
     rw [innerDomains, cellDomains, ite_eq_left hy]
     exact Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨hF, hyF, h⟩)
   have hconn := Cubes.mem_domains.1 hF
@@ -215,13 +219,29 @@ theorem le_linearSize_of_mem_outerDomains
     rw [← h₁] at h₂
     push_cast at h₂ ⊢
     linarith
-  · have hs := (C.pi (j + 1) hj).side_mul_num
-    rw [Nat.sub_add_cancel (by omega), Nat.le_div_iff_mul_le four_pos]
-    calc (C.pi (j + 1) hj).num / 4 * (C.pi (j + 1) hj).side * 4 =
-          (C.pi (j + 1) hj).side * ((C.pi (j + 1) hj).num / 4 * 4) := by ring
-      _ ≤ (C.pi (j + 1) hj).side * (C.pi (j + 1) hj).num :=
-          Nat.mul_le_mul_left _ (Nat.div_mul_le_self _ _)
-      _ = C.size := hs
+  · -- `ℓ_𝕋 = 2 L^{m_𝕋 + k}` and the side `s = M L^{j+1} ≥ 3` is odd, so that the number of the
+    -- cubes in a direction is `m = 4b + 2`, and `(m / 4) s = b s ≤ ¼ ℓ_𝕋 - 1`
+    rw [Nat.sub_add_cancel (by omega)]
+    have key (s m e : ℕ) (hs : Odd s) (h3 : 3 ≤ s) (he : Odd e) (h : s * m = 2 * e) :
+        m / 4 * s ≤ 2 * e / 4 - 1 := by
+      obtain ⟨t, rfl⟩ : Even m :=
+        (Nat.even_mul.1 (by rw [h]; exact even_two_mul e)).resolve_left (Nat.not_even_iff_odd.2 hs)
+      have hst : s * t = e := by
+        have : 2 * (s * t) = 2 * e := by rw [← h]; ring
+        omega
+      obtain ⟨b, rfl⟩ := (Nat.odd_mul.1 (by rw [hst]; exact he)).2
+      obtain ⟨a, rfl⟩ := he
+      rw [show (2 * b + 1 + (2 * b + 1)) / 4 = b by omega]
+      have hbs : 2 * (b * s) + s = 2 * a + 1 := by rw [← hst]; ring
+      generalize b * s = P at hbs ⊢
+      omega
+    refine key _ _ _ ?_ ?_ C.odd_L.pow (C.pi (j + 1) hj).side_mul_num
+    · rw [C.pi_side]
+      exact C.odd_L.pow.mul C.odd_L.pow
+    · rw [C.pi_side]
+      calc 3 ≤ C.L := C.three_le_L
+        _ ≤ C.L ^ (j + 1) := Nat.le_self_pow (Nat.succ_ne_zero j) _
+        _ ≤ C.M * C.L ^ (j + 1) := Nat.le_mul_of_pos_left _ (pow_pos C.L_pos _)
 
 end CubeSystem
 
