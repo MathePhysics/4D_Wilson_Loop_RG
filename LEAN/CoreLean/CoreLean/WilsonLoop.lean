@@ -4096,6 +4096,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Average
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Bounds
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.ExpWeight
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Weighted
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.CubeLineDeriv
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral
