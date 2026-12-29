@@ -76,7 +76,7 @@ theorem bondDeviation_realStageStep_le_of_isCoordinateSetting
     (hS : 𝔫.MinimiserSetting K hr hG eMc) {m : ℕ} (hm : P.oldOrder n + m < n)
     {V : Data G C.toScales} (ha : 0 ≤ a) (haK : a ≤ K.a₁v)
     (hV : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
-      ((C.pi n ℓ.ord_le).unionSites X) V a)
+      (ℓ.componentSupport X) V a)
     {F : GField G (C.L * C.cellNum (P.oldOrder n + m + 1))}
     (hset : IsCoordinateSetting G 𝔫.cubeTest.r (ℓ.stageCoordinateSets P X _ hm) F.toConfig
       ((hX.localReferenceField hL 𝔫 m hm V).cast (ℓ.cellNum_eq_of_lt hm)).toConfig)
@@ -85,7 +85,7 @@ theorem bondDeviation_realStageStep_le_of_isCoordinateSetting
       unitFixedRadius 𝔫.cubeTest.r C.L)
     {b : Fin 4 × Site (C.cellNum (P.oldOrder n + m))}
     (hb : b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds _ (hm.trans_le ℓ.ord_le).le)
-    (hbX : b ∈ C.bondsWithin _ (hm.trans_le ℓ.ord_le).le ((C.pi n ℓ.ord_le).unionSites X)) :
+    (hbX : b ∈ C.bondsWithin _ (hm.trans_le ℓ.ord_le).le (ℓ.componentSupport X)) :
     bondDeviation (hX.realStageStep hL 𝔫 m hm B V (P.oldOrder n + m))
       (hX.localReferenceField hL 𝔫 m hm V) b ≤
         ENNReal.ofReal (7 / 6 * (1 + 2 * C.L ^ 3 * unitConst 𝔫.cubeTest.r C.L) *
@@ -170,7 +170,13 @@ theorem exists_isGaugeFixingCentre_isRealNearTrivial (hr : G.IsLogRadius r) (hG 
   have H := hS.minimiserHyp_stageLocalSeq hX hL (m + 1)
   have hpart := hX.isPartOfStep_stageLocalSeq hL 𝔫 hm
   have hV := hZ.isRegularData (m + 1) hm'
-  have hW := ℓ.oldFarSites_subset P X
+  have hW : ℓ.oldFarSites P X ⊆ ℓ.componentSupport X := by
+    intro x hx
+    obtain ⟨hxX, hfar⟩ := mem_oldFarSites.1 hx
+    refine hX.mem_componentSupport_of_notMem_oldNbhd (k := 2) hxX fun h ↦ ?_
+    have := hfar x h
+    rw [Blocks.dinf_self, mul_zero] at this
+    exact Nat.not_lt_zero _ this
   have hU : ∀ p ∈ plaquettesIn (ℓ.oldFarSites P X), (plaqDev U p : ℝ) ≤
       t * (C.spacing 0 / C.spacing (D.plaqMinLayer p)) ^ 2 := by
     intro p h
@@ -200,7 +206,7 @@ theorem exists_isGaugeFixingCentre_isRealNearTrivial (hr : G.IsLogRadius r) (hG 
     · obtain ⟨w, B, hw, -⟩ := hnear rfl hk c U ht htb (hpair hc)
       exact ⟨w, B, hw⟩
   have hdev {b} (hl : b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds _ hk.le)
-      (hx : b ∈ C.bondsWithin _ hk.le ((C.pi n ℓ.ord_le).unionSites X)) :
+      (hx : b ∈ C.bondsWithin _ hk.le (ℓ.componentSupport X)) :
       bondDeviation (hX.realLabelData hL 𝔫 Z.data Z.coord m (P.oldOrder n + m)) A b ≤
         ENNReal.ofReal d := by
     rw [hX.realLabelData_of_lt hL 𝔫 hm]
@@ -236,8 +242,9 @@ theorem exists_isGaugeFixingCentre_isRealNearTrivial (hr : G.IsLogRadius r) (hG 
       (Scales.mem_blockPts.1 (mem_bondsIn.1 hb).2)
     · have hdv := (bondDeviation_le_ofReal_iff_norm_sub_le hd.le).1
         (hdev (hX.mem_layerBonds_of_mem_stageBlock hL 𝔫 hz hb).2
-          (Scales.mem_bondsWithin.2 ⟨(mem_inter.1 (hmem (mem_bondsIn.1 hb).1)).1,
-            (mem_inter.1 (hmem (mem_bondsIn.1 hb).2)).1⟩))
+          (Scales.bondsWithin_mono ((hX.stageDomain_subset_oldFarSites
+            (Nat.le_add_right (P.oldOrder n) m)).trans hW)
+            (Scales.mem_bondsWithin.2 ⟨hmem (mem_bondsIn.1 hb).1, hmem (mem_bondsIn.1 hb).2⟩)))
       refine (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans
         ((add_le_add hdv (hav.trans htu.2)).trans ?_)
       linarith [show d ≤ blockTransportRadius C.L / 16 from min_le_left _ _]
