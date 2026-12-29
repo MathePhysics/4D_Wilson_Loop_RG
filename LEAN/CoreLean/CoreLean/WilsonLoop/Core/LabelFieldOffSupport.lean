@@ -42,15 +42,8 @@ variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {n : ℕ} {ℓ : Label C 
 /-- **A bond which leaves `W⁺` has no end in `Ω₁`** (Core, `def:support`(ii)): the collar of `Ω₁`
 lies in `W⁺`. -/
 theorem notMem_Ω_one_of_notMem_bondsIn_supportPlus {b : Fin 4 × Site C.size}
-    (hb : b ∉ bondsIn ℓ.supportPlus) : b.2 ∉ ℓ.Ω 1 ∧ b.2 + unit _ b.1 ∉ ℓ.Ω 1 := by
-  have h2 : 1 ≤ 2 * (C.M * C.L) :=
-    Nat.succ_le_of_lt (Nat.mul_pos two_pos (Nat.mul_pos (pow_pos C.L_pos _) C.L_pos))
-  have h (x y : Site C.size) (hxy : Blocks.dinf x y ≤ 1) (hy : y ∈ ℓ.Ω 1) : x ∈ ℓ.supportPlus :=
-    ℓ.mem_supportPlus_of_dinf_le hy (hxy.trans h2)
-  refine ⟨fun h₀ ↦ hb (mem_bondsIn.2 ⟨h _ _ (by simp) h₀, h _ _ (dinf_add_unit ..) h₀⟩),
-    fun h₁ ↦ hb (mem_bondsIn.2 ⟨h _ _ ?_ h₁, h _ _ (by simp) h₁⟩)⟩
-  rw [Blocks.dinf_comm]
-  exact dinf_add_unit ..
+    (hb : b ∉ bondsIn ℓ.supportPlus) : b.2 ∉ ℓ.Ω 1 ∧ b.2 + unit _ b.1 ∉ ℓ.Ω 1 :=
+  ℓ.hasCollar_supportPlus.notMem_Ω_one_of_notMem_bondsIn hb
 
 namespace IsSmallOld
 
