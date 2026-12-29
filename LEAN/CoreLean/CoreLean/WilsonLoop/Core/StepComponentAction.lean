@@ -189,14 +189,19 @@ theorem toBlock_oldPoint {φ : f.Fields} {v : t.label.stepOutBonds Ω → G.carr
 /-- **The data of the new term are data of the components of `Z_n`** at the old point. -/
 theorem isComponentData_stepTermData (hf : f.StateLocal) (Z : t.label.largeComponents) (y : t.stepTermField c f T Ω R Λ) :
     t.label.IsComponentData Z.1 (t.data (oldPoint f Ω (stepTermFibre y) (stepTermVout y))) (t.stepTermData c f T Ω R Λ y) := by
-  refine ⟨fun k hkn b _ ↦ ?_, fun b hb ↦ ?_⟩
+  intro k hkn b hb
+  rcases hkn.lt_or_eq with hkn | rfl
   · have h1 : t.stepTermData c f T Ω R Λ y k = f.fibreData (stepTermFibre y) k := Data.withStep_of_lt hkn
     rw [h1, oldPoint, hf.data_fibrePoint, Function.update_of_ne hkn.ne]
-  · have h1 : t.stepTermData c f T Ω R Λ y n = stepTermOutField y := Data.withStep_self
-    obtain ⟨μ, x⟩ := b
-    have hb' : (μ, x) ∉ t.haarBonds := (mem_componentBonds.1 (mem_inter.1 hb).1).2
-    rw [h1, hf.data_self, oldPoint, toBlock_fibrePoint]
-    exact (GField.glue_of_notMem fun h' ↦ hb' (t.label.mem_stepOutBonds.1 h').1).trans (GField.glue_of_notMem hb').symm
+  · have h1 : t.stepTermData c f T Ω R Λ y k = stepTermOutField y := Data.withStep_self
+    -- the bond has no end in the new domain
+    have hbS : b ∉ C.stepBonds hk (Ω : Finset _) := fun hbS ↦ by
+      have hZ := Label.unionSites_subset_Z_of_mem_largeComponents Z.2
+      have hd := CubeGrid.disjoint_enlargeSites_of_distGE ((t.label.distGE_Z_of_mem_newRegions Ω.2).mono le_rfl Subset.rfl hZ) (CubeSystem.two_mul_r_side_le hk)
+      have hw := Scales.mem_bondsWithin.1 (Scales.mem_bondsWithin_enlargeSites_of_mem_bondsMeeting (g := C.r k t.label.ord_le)
+        (Nat.le_of_dvd (C.r k t.label.ord_le).side_pos (C.cells_side_dvd_r _)) (mem_inter.1 hb).2)
+      exact (C.mem_stepBonds.1 hbS).elim (fun h ↦ disjoint_left.1 hd h hw.1) fun h ↦ disjoint_left.1 hd h hw.2
+    rw [h1, hf.data_self, toBlock_oldPoint hbS]
 
 variable {Q : LocalisedBackgroundConstants} {c₀ Cα δ γ₀ C₄ a η : ℝ} {heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k} {g : ℕ → ℝ} {φ' : Site C.size → ℝ}
 

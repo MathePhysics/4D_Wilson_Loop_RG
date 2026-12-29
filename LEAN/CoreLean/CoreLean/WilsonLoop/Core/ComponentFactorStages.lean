@@ -175,9 +175,7 @@ theorem isComponentData_of_stage (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) {m 
     have hb₂ := bondsMeeting_oldNbhd_subset_bondsWithin (hi.trans ℓ₀.ord_le) (by omega) 1 hb₁
     exact hV i _ b (((hX.stageLocalSeq_agreeIn_of_extendsIn hA hL 𝔫 m).mem_layerBonds_iff hb₂).2 hb)
       (Scales.bondsWithin_mono (Label.oldNbhd_mono (by norm_num)) hb₂) hb₁
-  refine ⟨fun k hk b hb ↦ ?_, fun b hb ↦ ?_⟩
-  · exact key hk.le (mem_inter.1 hb).1 (mem_inter.1 hb).2
-  · exact key le_rfl (mem_inter.1 hb).2 (mem_componentBonds.1 (mem_inter.1 hb).1).1
+  exact fun k hk b hb ↦ key hk (mem_inter.1 hb).1 (mem_inter.1 hb).2
 
 variable [NeZero N] [CompactSpace G.carrier]
 

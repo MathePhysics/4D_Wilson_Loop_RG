@@ -44,6 +44,7 @@ section Geometry
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
 
+omit [NeZero N] [CompactSpace G.carrier] in
 /-- **The new part of the domain of the index `j + 1` is `D_j`** (Core, `def:successive-sequences`(ii)), for the sequences localised to `X`. -/
 theorem stageLocalSeq_succ_Ω_sdiff {m : ℕ} (hm : P.oldOrder n + m < n) :
     (hX.stageLocalSeq hL 𝔫 (m + 1)).Ω (P.oldOrder n + m + 1) \ (hX.stageLocalSeq hL 𝔫 m).Ω (P.oldOrder n + m + 1) = ℓ.stageDomain P X (P.oldOrder n + m) := by
@@ -54,6 +55,7 @@ theorem stageLocalSeq_succ_Ω_sdiff {m : ℕ} (hm : P.oldOrder n + m < n) :
   simp only [mem_sdiff, mem_inter, mem_union]
   exact ⟨fun h ↦ h.1.1.resolve_left fun h' ↦ h.2 ⟨h', h.1.2⟩, fun h ↦ ⟨⟨.inr h, hD h⟩, fun h' ↦ hdisj x h h'.1⟩⟩
 
+omit [NeZero N] [CompactSpace G.carrier] in
 /-- The bonds of `𝖻(D_j)` are bonds of the layer `j` of the `m`-th sequence localised to `X` which meet the domain of the index `j + 1` of the `(m+1)`-th. -/
 theorem mem_layerBonds_of_mem_stageFineBonds {m : ℕ} (hm : P.oldOrder n + m < n) {b : Fin 4 × Site (C.cellNum (P.oldOrder n + m))} (hb : b ∈ ℓ.stageFineBonds P X (P.oldOrder n + m) hm) :
     b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds _ (hm.trans_le ℓ.ord_le).le ∧ b ∈ C.bondsMeeting _ (hm.trans_le ℓ.ord_le).le ((hX.stageLocalSeq hL 𝔫 (m + 1)).Ω (P.oldOrder n + m + 1)) := by

@@ -441,6 +441,7 @@ public import CoreLean.WilsonLoop.Core.ComponentRegion
 public import CoreLean.WilsonLoop.Core.ComponentRemainder
 public import CoreLean.WilsonLoop.Core.ComponentSites
 public import CoreLean.WilsonLoop.Core.ComponentSizes
+public import CoreLean.WilsonLoop.Core.ComponentStageComparison
 public import CoreLean.WilsonLoop.Core.ComponentStep
 public import CoreLean.WilsonLoop.Core.ComponentSupport
 public import CoreLean.WilsonLoop.Core.ComponentWalkForm
@@ -859,6 +860,7 @@ public import CoreLean.WilsonLoop.Core.GrowthCoordinates
 public import CoreLean.WilsonLoop.Core.GrowthData
 public import CoreLean.WilsonLoop.Core.GrowthFields
 public import CoreLean.WilsonLoop.Core.GrowthStep
+public import CoreLean.WilsonLoop.Core.GrowthTwoMinimisers
 public import CoreLean.WilsonLoop.Core.HessianContinuous
 public import CoreLean.WilsonLoop.Core.HessianDifference
 public import CoreLean.WilsonLoop.Core.HessianDifferenceForm
@@ -1703,10 +1705,13 @@ public import CoreLean.WilsonLoop.Core.StageLayerSupport
 public import CoreLean.WilsonLoop.Core.StageLocality
 public import CoreLean.WilsonLoop.Core.StageMapMeasurability
 public import CoreLean.WilsonLoop.Core.StageMeasure
+public import CoreLean.WilsonLoop.Core.StageNearPlaquettes
 public import CoreLean.WilsonLoop.Core.StageNewBackground
 public import CoreLean.WilsonLoop.Core.StageOuterVariables
 public import CoreLean.WilsonLoop.Core.StageReadBonds
 public import CoreLean.WilsonLoop.Core.StageReferenceContinuity
+public import CoreLean.WilsonLoop.Core.StageStepComparison
+public import CoreLean.WilsonLoop.Core.StageTestAction
 public import CoreLean.WilsonLoop.Core.StageTests
 public import CoreLean.WilsonLoop.Core.StarGammaFactor
 public import CoreLean.WilsonLoop.Core.StationaryTest
