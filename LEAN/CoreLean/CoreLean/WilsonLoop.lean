@@ -1509,6 +1509,8 @@ public import CoreLean.WilsonLoop.Core.LaplacianFibreSymbol
 public import CoreLean.WilsonLoop.Core.LaplacianSymbolJetBounds
 public import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
+public import CoreLean.WilsonLoop.Core.LargeFieldInduction
+public import CoreLean.WilsonLoop.Core.LargeFieldInductionSmall
 public import CoreLean.WilsonLoop.Core.LargePlaquetteData
 public import CoreLean.WilsonLoop.Core.LastStageNear
 public import CoreLean.WilsonLoop.Core.LastStageOutside
