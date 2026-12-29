@@ -295,6 +295,12 @@ theorem hasAveragedData_historyDensity (n : ℕ) (hn : n ≤ S.k)
     ((S.historyDensity 𝔇 β x n hn).term i).HasAveragedData 𝔇.c.cubeTest.hr :=
   𝔇.hasAveragedData_run _ _ (Density.hasAveragedData_initial _ _) n hn i
 
+/-- **The densities of the components of the terms of `ϱ^h_n` are bounded**: those of `ϱ₀` and of
+the later terms are `1` (`RunData.hasBoundedWeight_runForm`). -/
+theorem hasBoundedWeight_historyForm (n : ℕ) (hn : n ≤ S.k)
+    (i : (S.historyDensity 𝔇 β x n hn).Index) : (S.historyForm 𝔇 β x n hn i).HasBoundedWeight :=
+  𝔇.hasBoundedWeight_runForm _ _ (Density.hasBoundedWeight_initialForm _) n hn i
+
 /-- **The state of the terms of `ϱ^h_n` is local on the fibres** (Core `def:density`(iv), the proof
 of `lem:step-term`, "The integrand as a function of `V_n`": off the Haar block the state reads the
 fields of the components only, `DensityTerm.ComponentForm.StateLocal`; the Core takes it tacitly for

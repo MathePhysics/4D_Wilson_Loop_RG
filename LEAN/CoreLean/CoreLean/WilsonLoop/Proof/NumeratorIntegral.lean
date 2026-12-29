@@ -155,14 +155,15 @@ of `ϱ` are averages off the domains, and the densities of the boxes are bounded
 new test functions (`Density.isBigO_integrand_term_rCoreMeanOn`). -/
 theorem isBigO_integrand_term_next {n : ℕ} {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm}
     {hk : n < C.k} {𝔥 : ϱ.TermMarks hk.le}
-    (hσ : ∀ σ ∈ 𝔇.stepData f hk, σ.FactorHyp)
+    (hσ : ∀ σ ∈ 𝔇.stepData f hk, σ.FactorHyp) (hw : ∀ i, (f i).HasBoundedWeight)
     (hd : ∀ i, (ϱ.term i).HasAveragedData 𝔇.c.cubeTest.hr)
     (hbox : 𝔇.HasBoxDensityBounds ϱ.couplings.coupling (n + 1)) (a : ℝ)
     (p : (𝔇.next f hk 𝔥 a).Index) :
     ((𝔇.next f hk 𝔥 a).term p).integrand =O[⊤] ((𝔇.next f hk 𝔥 a).term p).testFunction 𝔇.c :=
   Density.isBigO_integrand_term_rCoreMeanOn
     (Density.isConstruction_constructionROperationData _ _ _ _ _ _)
-    (𝔇.hasFreshTests_fresh hσ a) rfl (𝔇.hasStageField_fresh hd a _ _) p
+    (𝔇.hasFreshTests_fresh hσ hw a) rfl (𝔇.hasStageField_fresh hd a _ _)
+    (Density.hasBoundedWeight_stepOptComponentForm a _) p
     (hbox _ _ _ fun X hX ↦ p.2.2.treatsSmallOld X (p.2.2.choice.first_subset hX))
 
 variable {f₀} in
@@ -176,6 +177,7 @@ averages off the domains, the numbers of the steps below `n` satisfy the Core's 
 (`isBigO_integrand_term_next`). -/
 theorem isBigO_integrand_run
     (h₀ : ∀ i, (ϱ₀.term i).integrand =O[⊤] (ϱ₀.term i).testFunction 𝔇.c)
+    (hw₀ : ∀ i, (f₀ i).HasBoundedWeight)
     (hd : ∀ i, (ϱ₀.term i).HasAveragedData 𝔇.c.cubeTest.hr) {g : ℕ → ℝ} :
     ∀ (n : ℕ) (h : n ≤ C.k), (∀ j < n, 𝔇.IsStepNumbers g j) →
       (∀ j < n, 𝔇.HasBoxDensityBounds ϱ₀.couplings.coupling (j + 1)) →
@@ -185,8 +187,9 @@ theorem isBigO_integrand_run
     isBigO_integrand_term_next
       (fun _ hσ ↦ (hnum n n.lt_succ_self).factorHyp hσ fun i ↦
         CoreTerm.exists_norm_reducedIntegrand_le_of_isBigO
-          (isBigO_integrand_run h₀ hd n _ (fun j hj ↦ hnum j (hj.trans n.lt_succ_self))
+          (isBigO_integrand_run h₀ hw₀ hd n _ (fun j hj ↦ hnum j (hj.trans n.lt_succ_self))
             (fun j hj ↦ hbox j (hj.trans n.lt_succ_self)) i))
+      (𝔇.hasBoundedWeight_runForm f₀ a hw₀ n _)
       (𝔇.hasAveragedData_run f₀ a hd n _)
       (by rw [couplings_run]; exact hbox n n.lt_succ_self) _ p
 
@@ -202,7 +205,7 @@ theorem isIntegratedOutSetting_fresh {n : ℕ} {ϱ : Density C G n} {f : ∀ i, 
     {hk : n < C.k}
     (hN : 𝔇.HasCoreNumbers)
     (hS : 𝔇.c.historyTests.MinimiserSetting 𝔇.c.minimiser 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc)
-    (hσ : ∀ σ ∈ 𝔇.stepData f hk, σ.FactorHyp)
+    (hσ : ∀ σ ∈ 𝔇.stepData f hk, σ.FactorHyp) (hw : ∀ i, (f i).HasBoundedWeight)
     (hd : ∀ i, (ϱ.term i).HasAveragedData 𝔇.c.cubeTest.hr)
     (hint : ∀ i, Integrable (ϱ.term i).integrand (ϱ.term i).measure) (a : ℝ)
     (S : (𝔇.fresh f hk a).ComponentSets) :
@@ -210,7 +213,7 @@ theorem isIntegratedOutSetting_fresh {n : ℕ} {ϱ : Density C G n} {f : ∀ i, 
       (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c := fun i _ ↦
   { toHistoryTests_eq := rfl
     hasStageField := 𝔇.hasStageField_fresh hd a _ _ i
-    freshTest_ne_zero := (𝔇.hasFreshTests_fresh hσ a i).freshTest_ne_zero
+    freshTest_ne_zero := (𝔇.hasFreshTests_fresh hσ hw a i).freshTest_ne_zero
     isBoxWeightMeasurable := fun _ _ hX ↦ hN.isBoxWeightMeasurable hS hX _ _
     integrable := Density.integrable_integrand_mulFactor_stepOpt hσ hint a i }
 
@@ -227,6 +230,7 @@ variables, keep the integrability (`Density.integrable_integrand_term_rCoreMeanO
 such integrals is dropped (`next`), so their existence is not asked. -/
 theorem integrable_integrand_run
     (h₀ : ∀ i, (ϱ₀.term i).integrand =O[⊤] (ϱ₀.term i).testFunction 𝔇.c)
+    (hw₀ : ∀ i, (f₀ i).HasBoundedWeight)
     (hd : ∀ i, (ϱ₀.term i).HasAveragedData 𝔇.c.cubeTest.hr)
     (hint : ∀ i, Integrable (ϱ₀.term i).integrand (ϱ₀.term i).measure)
     (hN : 𝔇.HasCoreNumbers) {g : ℕ → ℝ} :
@@ -243,9 +247,9 @@ theorem integrable_integrand_run
       (isIntegratedOutSetting_fresh hN (hnum n n.lt_succ_self).minimiserSetting
         (fun _ hσ ↦ (hnum n n.lt_succ_self).factorHyp hσ fun i ↦
           CoreTerm.exists_norm_reducedIntegrand_le_of_isBigO
-            (𝔇.isBigO_integrand_run a h₀ hd n _ hnum' hbox' i))
-        (𝔇.hasAveragedData_run f₀ a hd n _)
-        (integrable_integrand_run h₀ hd hint hN n _ hnum' hbox') _ _) p
+            (𝔇.isBigO_integrand_run a h₀ hw₀ hd n _ hnum' hbox' i))
+        (𝔇.hasBoundedWeight_runForm f₀ a hw₀ n _) (𝔇.hasAveragedData_run f₀ a hd n _)
+        (integrable_integrand_run h₀ hw₀ hd hint hN n _ hnum' hbox') _ _) p
 
 /-! #### The first step -/
 
@@ -301,7 +305,7 @@ theorem isBigO_integrand_historyDensity (hR : S.IsRunData 𝔇) (hop : S.IsOpera
   𝔇.isBigO_integrand_run _ (fun _ ↦ isBigO_top.2 ⟨1, fun y ↦ by
     rw [CoreTerm.testFunction_of_ord_zero, norm_one, one_mul]
     exact Density.norm_initialWeight_le_one _ y⟩)
-    (Density.hasAveragedData_initial _ _) n hn hnum
+    (Density.hasBoundedWeight_initialForm _) (Density.hasAveragedData_initial _ _) n hn hnum
     (fun _ hj ↦ hop.hasBoxDensityBounds hR hx ((Nat.succ_le_of_lt hj).trans hn)) i
 
 /-- **`Φ` is bounded on the terms of the run of a history** (Core, the proof of `lem:step-term`,
@@ -345,7 +349,8 @@ theorem integrable_historyDensity (hR : S.IsRunData 𝔇) (hop : S.IsOperationNu
   𝔇.integrable_integrand_run _
     (S.isBigO_integrand_historyDensity 𝔇 β x hR hop hx (Nat.zero_le _)
       fun _ hj ↦ absurd hj (Nat.not_lt_zero _))
-    (Density.hasAveragedData_initial _ _) (fun _ ↦ Density.integrable_initialWeight _)
+    (Density.hasBoundedWeight_initialForm _) (Density.hasAveragedData_initial _ _)
+    (fun _ ↦ Density.integrable_initialWeight _)
     hop.hasCoreNumbers n hn hnum
     (fun _ hj ↦ hop.hasBoxDensityBounds hR hx ((Nat.succ_le_of_lt hj).trans hn)) i
 
@@ -412,6 +417,7 @@ theorem exists_isRunInvariant_historyForm (hR : S.IsRunData 𝔇) (hop : S.IsOpe
     (fun j hj ↦ (hnum j hj).minimiserSetting)
     (fun j hj ↦ RunData.isIntegratedOutSetting_fresh hop.hasCoreNumbers
       (hnum j hj).minimiserSetting (hσ j hj)
+      (𝔇.hasBoundedWeight_runForm _ _ (Density.hasBoundedWeight_initialForm _) j _)
       (𝔇.hasAveragedData_run _ _ (Density.hasAveragedData_initial _ _) j _)
       (S.integrable_historyDensity 𝔇 β x hR hop hx (hj.le.trans hn)
         fun m hm ↦ hnum m (hm.trans hj)) _ _) i
@@ -756,6 +762,7 @@ theorem isIntegratedOutSetting_fresh_historyDensity (hR : S.IsRunData 𝔇)
       𝔇.s 𝔇.c :=
   RunData.isIntegratedOutSetting_fresh hop.hasCoreNumbers (hnum n le_rfl).minimiserSetting
     (S.stepData_factorHyp_historyDensity 𝔇 β x hR hop hx hn hnum)
+    (S.hasBoundedWeight_historyForm 𝔇 β x n hn.le)
     (S.hasAveragedData_historyDensity 𝔇 β x n hn.le)
     (S.integrable_historyDensity 𝔇 β x hR hop hx hn.le fun j hj ↦ hnum j hj.le) _ _
 

@@ -467,9 +467,9 @@ theorem TorusStep.trivialSum_im (𝒯 : TorusStep 𝒲 hk Rf D) {hn₀ : n ≤ �
   · rfl
 
 /-- There is a field of the old term over the fields of the history of the new term. -/
-theorem hasOldField_of_mem (hs : StepFrame.IsSplitSetting Φ.c D f T 𝒲.B t') {Q : Set (t.stepTermField Φ.c f T Ω R Λ)} (hR : R ⊆ t.label.regionInnerCubes Ω) {hT : T.HasReferenceFamilies}
+theorem hasOldField_of_mem {S : DensitySpaces N C} (ht : t.IsDensityTerm Φ.c D S) (hs : StepFrame.IsSplitSetting Φ.c D f T 𝒲.B t') {Q : Set (t.stepTermField Φ.c f T Ω R Λ)} (hR : R ⊆ t.label.regionInnerCubes Ω) {hT : T.HasReferenceFamilies}
     {y : t.stepTermField Φ.c f T Ω R Λ} (hy : y ∈ stepNewHistory hT t' Q) : HasOldField hT y :=
-  exists_old_field hs.isBoundaryChange hs.numbers (hs.outer Ω) hR hs.threshold (mem_of_mem_stepNewHistory hy).1
+  exists_old_field ht hs.isBoundaryChange hs.numbers (hs.outer Ω) hR hs.threshold (mem_of_mem_stepNewHistory hy).1
 
 /-- **The boundary fields of the new label at the backgrounds of the step** have their values in `𝔤`, and on the bonds of `𝖲_i` they are smaller than half the radius of the class. -/
 theorem boundaryFields_step_lt {hT : T.HasReferenceFamilies} {Q : Set (t.stepTermField Φ.c f T Ω R Λ)} {hn₀ : n ≤ Φ.D₀.toSeqDom.k} (ht : Φ.IsStepTerm hn₀ Rf D t) (hf : f.StateLocal)
@@ -479,7 +479,7 @@ theorem boundaryFields_step_lt {hT : T.HasReferenceFamilies} {Q : Set (t.stepTer
         ‖(t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams (fieldStep hT y).background i μ x‖ < Φ.c.boundaryFieldRadius i / 2) := by
   intro y hy i μ x
   have h1 := boundaryFields_fieldStep (hT := hT) 𝒲.isBoundaryField ht.isTerm hf hs.isBoundaryChange hs.numbers (hs.outer Ω) hR hs.threshold hεb (𝒲.oldTests₀ ((Nat.zero_le n).trans_lt hk))
-    𝒲.ε₀_le 𝒲.R50 (hasOldField_of_mem hs hR hy) i μ x
+    𝒲.ε₀_le 𝒲.R50 (hasOldField_of_mem ht.isTerm hs hR hy) i μ x
   refine ⟨?_, fun hx hi hi' => (h1 hx).2.1.trans_lt (𝒲.field_lt i hi hi')⟩
   by_cases hx : (μ, x) ∈ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryBonds i
   · exact (h1 hx).1
@@ -494,7 +494,7 @@ theorem regularLayers_newTerm {hs : StepFrame.IsSplitSetting Φ.c D f T 𝒲.B t
     (h0 : n = 0 → Φ.c.historyTests.newDataConstant T.ε ≤ Φ.δd 0) (hm : Measurable (t.stepTermIntegrand Φ.c f T hs.reference Ω R t' Λ)) (φ : Site C.size → ℝ) (Rn : (hj : n + 1 ≤ C.k) → RTermFamily N (C.pi (n + 1) hj))
     (Bn : (hj : n + 1 ≤ C.k) → BoundaryFamily N (C.pi (n + 1) hj) (n + 1) t.Pending) (e a : ℝ) : (newTerm hΛ hm φ Rn Bn e a w Q).HasRegularLayers Φ.c Φ.δd (Φ.layNew (n + 1)) := by
   intro _ y hy _
-  have hy' := hasOldField_of_mem hs hR hy
+  have hy' := hasOldField_of_mem ht.isTerm hs hR hy
   have hwr := hy'.1
   refine ⟨plaqDev_stepTermData_le (X := (stepLabel T Ω R Λ).supportPlus) hf hs.isBoundaryChange hs.numbers (hs.outer Ω) hR hs.threshold (fun x hx hχ hTP j hj hjn p hp hpX => ?_)
     (𝒲.data_new n hk) hy', ?_⟩

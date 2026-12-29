@@ -172,7 +172,7 @@ theorem backgroundIn_newTerm (hs : StepFrame.IsSplitSetting Φ.c D f T 𝒲.B t'
   -- the boundary terms and the relic terms
   have hdef : (newTerm hΛ hm φ Rn Bn e a w Q).IsDefinedOnMoves Φ.c Φ.D₀ hk Φ.Q₀ Φ.ρ Φ.roots Φ.Da Φ.θmv Φ.τr (Φ.fluct (t.formation.step hk (.ofCascade Ω R Λ) T.hLR)) :=
     isDefinedOnMoves_stepNewTerm hΛ Φ.c.collection φ Rn Bn e (fun _ h => h.1) ht.defined hBd
-  have hyo := hasOldField_of_mem hs hR hy
+  have hyo := hasOldField_of_mem ht.isTerm hs hR hy
   have hJ := fun j (hj : j ≤ n + 1) A => strict_fieldStep_below (Λ := Λ) hs ht hf hR hW hε hεb h0 hyo hj A
   have hB := hdef.background_mem (U := (fieldStep hs.reference y).background.toConfig) (F := F) (h := h) (Ω := (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω)
     (fun j => by
@@ -224,7 +224,7 @@ theorem RegionPolymers.exists_boundaryFamily {𝒯 : TorusStep 𝒲 hk Rf D} {hs
   have hU : ∀ y : t.stepTermField Φ.c f T Ω R Λ, LatticeKappa.IsGField G (fieldStep hs.reference y).background.toConfig := fun _ => GField.isGField_toConfig _
   have hϑ := hs.threshold
   have hb := boundaryFields_step_lt (hT := hs.reference) (Q := P.Q) (Λ := Λ) ht hf hs hR hεb
-  have hold₁ : ∀ y ∈ stepNewHistory hs.reference t' P.Q, HasOldField hs.reference y := fun y hy => hasOldField_of_mem hs hR hy
+  have hold₁ : ∀ y ∈ stepNewHistory hs.reference t' P.Q, HasOldField hs.reference y := fun y hy => hasOldField_of_mem ht.isTerm hs hR hy
   have hbg := fun y hy => strict_fieldStep (Λ := Λ) hs ht hf hR hW hε hεb h0 (hold₁ y hy)
   have hreg := fun y hy => isRegularIn_fieldStep (Λ := Λ) hs ht hf hR hW hε hεb h0 (hold₁ y hy)
   have hRn := 𝒯.Rn_isBounded hRf hk

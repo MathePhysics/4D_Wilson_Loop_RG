@@ -142,7 +142,7 @@ theorem ParameterFamilies.ef_mem_ZSigma_of_forall_dinf_le {hG : G.LieInput} {T :
     {Yc σ : Set (Tor (ellT T.L T.mT))} {x : Site (SequenceAverages.N0 T)}
     (hx : ∀ z, dinf z x ≤ 11 * (T.L ^ T.mM * T.L ^ n) → z ∈ YSigma (S := T) m n Yc σ) :
     T.ef x ∈ ZSigma E.hD m n Yc σ := by
-  obtain ⟨q, hq, hxq⟩ := exists_inD_enl0 E.hD x
+  obtain ⟨q, hq, hxq⟩ := exists_inD_enl0 E.hD x (Set.mem_univ _)
   refine ⟨q, hq, fun z hz ↦ hx z ?_, x, WalkFamilies.enl_mono q (by norm_num) hxq, rfl⟩
   have hs : sM T q.1 ≤ sM T n := by
     have : (1 : ℝ) ≤ T.L := by exact_mod_cast T.Lpos

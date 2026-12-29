@@ -59,7 +59,7 @@ theorem gset_eq_toTorus {i : ℕ} (hi : i ≤ C.k) (F : Finset (C.pi i hi).Idx) 
     ext x
     obtain ⟨y, rfl⟩ := exists_cast_eq D x
     refine (ef_mem_gset_iff (S := D.toSeqDom) hi).trans ((iff_of_eq (congrArg (· ∈ F) (cubeOf_stepGrid D hi y))).trans (mem_unionSites.symm.trans ?_))
-    rw [← Scales.emb_mem_toTorus, ← ef_cast D y]
+    rw [← Scales.emb_mem_toTorus, ← DomainSeq.ef_cast_eq_emb D y]
     rfl
   exact (cubeUnion_sub hmn h1 h2 h3.subset).antisymm (cubeUnion_sub hmn h2 h1 h3.ge)
 

@@ -42,7 +42,7 @@ theorem Label.termGeometry (ℓ : Label C n) (hL : 15 ≤ C.L) (hR : ∀ i ≤ n
   layer i hi x hx := by
     rw [hτ i hi] at hx ⊢
     obtain ⟨y, rfl⟩ := exists_cast_eq D x
-    have h0 : y ∈ (τ i hi).dom := Scales.emb_mem_toTorus.1 (ef_cast D y ▸ hx)
+    have h0 : y ∈ (τ i hi).dom := Scales.emb_mem_toTorus.1 (DomainSeq.ef_cast_eq_emb D y ▸ hx)
     have h1 := (τ i hi).dom_subset h0
     exact DomainSeq.oldScale_le_topLayer hmw' hC h1
   w_nonneg := hw

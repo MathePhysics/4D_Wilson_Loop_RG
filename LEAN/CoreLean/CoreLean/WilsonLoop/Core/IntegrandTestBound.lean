@@ -222,12 +222,13 @@ theorem StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le {r : ℝ} {L :
     {T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk}
     (h : t.StepFactorHyp c T) (f : t.ComponentForm) (hT : T.HasReferenceFamilies)
     (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) (t' : ℝ≥0∞)
-    (Λ : Finset (C.r (n + 1) hk).Idx) {F : GField G (C.cellNum (n + 1)) → ℝ}
+    (Λ : Finset (C.r (n + 1) hk).Idx) (hwb : f.HasBoundedWeight)
+    {F : GField G (C.cellNum (n + 1)) → ℝ}
     (hF : ∀ V W, c.historyTests.stepZeta t.label hk T.g Ω V W ≤ F W) :
     (t.newStepTerm c f T hT Ω R t' Λ).integrand =O[⊤] fun y ↦
       (t.newStepTerm c f T hT Ω R t' Λ).testFunction c y *
         F ((t.newStepTerm c f T hT Ω R t' Λ).toBlock y) := by
-  obtain ⟨cΦ, hΦ⟩ := h.bounded
+  obtain ⟨cΦ, hΦ⟩ := hwb.exists_norm_fibreReducedIntegrand_le h.bounded
   obtain ⟨B, hB, hN⟩ := h.boundaryChange
   obtain ⟨cJ, hcJ, hJ⟩ := T.exists_forall_setting_abs_stepJacobianRatio_le Ω
   obtain ⟨cD, hcD, hD⟩ := (T.boundaryChangeHolds hB).exists_abs_det_fderiv_change_le
@@ -235,7 +236,7 @@ theorem StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le {r : ℝ} {L :
   refine isBigO_iff.2 ⟨T.stepTermConstant Ω R Λ cD cJ cΦ, Eventually.of_forall fun y ↦ ?_⟩
   let y' : t.stepTermField c f T Ω R Λ := y
   have hM0 := T.stepTermConstant_nonneg Ω R Λ hcD hcJ
-    ((norm_nonneg _).trans (hΦ (f.fibrePoint (stepTermFibre y') fun _ ↦ 1)))
+    ((norm_nonneg _).trans (hΦ (stepTermFibre y') 1))
   have hR : 0 ≤ T.stepTermConstant Ω R Λ cD cJ cΦ *
       ‖(t.newStepTerm c f T hT Ω R t' Λ).testFunction c y *
         F ((t.newStepTerm c f T hT Ω R t' Λ).toBlock y)‖ :=
@@ -257,7 +258,7 @@ theorem StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le {r : ℝ} {L :
   have hS := T'.hyp_toBoundaryChangeStep (.ofCascade Ω R Λ)
     (T'.boundaryChangeParams hN _ (h.boundaryHull_subset Ω)) hw hP
   refine (HistoryTests.StepIdentitySetting.norm_stepTermIntegrand_le_mul hw h.ϑ_le
-    (fun V ↦ hΦ _) (hJ T' _ _ hw) hcD (hD _ hS) (fun V ↦ hF V _) (stepTermAout y')).trans
+    (hΦ (stepTermFibre y')) (hJ T' _ _ hw) hcD (hD _ hS) (fun V ↦ hF V _) (stepTermAout y')).trans
     (mul_le_mul_of_nonneg_left ?_ hM0)
   rw [testFunction, HistoryTests.labelTest, label_newStepTerm, Label.densityTestRegion_step]
   exact le_abs_self _
@@ -274,11 +275,11 @@ theorem StepFactorHyp.hasFreshTests_newStepTerm {r : ℝ} {L : ℕ} {O : OldTest
     {hk : n < C.k} {T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk}
     (h : t.StepFactorHyp c T) (f : t.ComponentForm) (hT : T.HasReferenceFamilies)
     (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) (t' : ℝ≥0∞)
-    (Λ : Finset (C.r (n + 1) hk).Idx) (P : OperationParams) :
+    (Λ : Finset (C.r (n + 1) hk).Idx) (hwb : f.HasBoundedWeight) (P : OperationParams) :
     (t.newStepTerm c f T hT Ω R t' Λ).HasFreshTests c P := by
   obtain ⟨M, hM⟩ := c.historyTests.exists_stepZeta_le_mul_regionTest_freshTestRegion
     (Label.StepChoice.ofCascade Ω R Λ) T.hLR P T.g
-  refine (h.isBigO_integrand_newStepTerm_of_stepZeta_le f hT Ω R t' Λ hM).trans
+  refine (h.isBigO_integrand_newStepTerm_of_stepZeta_le f hT Ω R t' Λ hwb hM).trans
     (isBigO_of_le' (c := |M|) _ fun y ↦ ?_)
   rw [freshTest, norm_mul, norm_mul, norm_mul, Real.norm_eq_abs M, mul_left_comm]
   rfl
@@ -290,13 +291,14 @@ namespace Density
 variable {ϱ : Density C G n} {c : DensityConstants C G} {hk : n < C.k}
 
 /-- **The terms of `T ϱ` are dominated by the tests of a fresh density** when the step carries a
-bounded factor (`CoreTerm.StepFactorHyp.hasFreshTests_newStepTerm`); the density without terms
-has none. -/
+bounded factor and the forms of the terms of `ϱ` have bounded densities
+(`CoreTerm.StepFactorHyp.hasFreshTests_newStepTerm`); the density without terms has none. -/
 theorem hasFreshTests_term_stepOpt {σ : Option (ϱ.StepData c hk)}
-    (hσ : ∀ σ' ∈ σ, σ'.FactorHyp) (P : OperationParams) (p : (ϱ.stepOpt σ).Index) :
-    ((ϱ.stepOpt σ).term p).HasFreshTests c P :=
+    (hσ : ∀ σ' ∈ σ, σ'.FactorHyp)
+    (hw : ∀ σ' ∈ σ, ∀ i, (σ'.componentForm i).HasBoundedWeight) (P : OperationParams)
+    (p : (ϱ.stepOpt σ).Index) : ((ϱ.stepOpt σ).term p).HasFreshTests c P :=
   forall_term_stepOpt (p := (·.HasFreshTests c P))
-    (fun σ' h i ↦ (hσ σ' h i.1).hasFreshTests_newStepTerm _ _ _ _ _ _ P) p
+    (fun σ' h i ↦ (hσ σ' h i.1).hasFreshTests_newStepTerm _ _ _ _ _ _ (hw σ' h i.1) P) p
 
 end Density
 

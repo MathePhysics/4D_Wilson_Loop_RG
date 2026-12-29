@@ -78,9 +78,9 @@ theorem readsClass_classArgs {R₀ : SeqDom} {P₀ : DerivedConstants S.P.hG R�
 theorem sites_subset_of_coarse {Y : Finset (scaleGrid S.seqDom n).Idx} (hY : coarseSet S.seqDom hj Y ⊆ (X : Finset (stepGrid S.seqDom hj).Idx)) {A : Finset (Site C.size)}
     (hA : C.toScales.toTorus A ⊆ gset S.seqDom n Y) : A ⊆ (C.pi (n + 1) hk).unionSites X := fun x hx => by
   have h1 : S.seqDom.ef (x.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0) ∈ gset S.seqDom n (Cubes.enlargeIter 3 Y) :=
-    (gset_subset_iff (Nat.le_of_succ_le hj)).2 (Cubes.subset_enlargeIter 3 Y) (hA (by rw [ef_cast]; exact Scales.emb_mem_toTorus.2 hx))
+    (gset_subset_iff (Nat.le_of_succ_le hj)).2 (Cubes.subset_enlargeIter 3 Y) (hA (by rw [DomainSeq.ef_cast_eq_emb]; exact Scales.emb_mem_toTorus.2 hx))
   have h2 := (gset_subset_iff hj).2 hY (gset_enlarge_subset hj _ h1)
-  rw [ef_cast, gset_eq_toTorus (t.label.step σ S.hLR).toDomainSeq hk] at h2
+  rw [DomainSeq.ef_cast_eq_emb, gset_eq_toTorus (t.label.step σ S.hLR).toDomainSeq hk] at h2
   exact Scales.emb_mem_toTorus.1 h2
 
 /-- **Near the joined pairs of a new boundary term the arguments have their pairs on the domains of the old terms in the classes**, if the classes are open and contain the bases of the moves. -/
@@ -151,7 +151,7 @@ theorem isGoodAt_classArgs {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toScal
     refine isGoodAt_classRead (S := S.seqDom) (R' := D₀.toSeqDom.R) (hR' := D₀.toSeqDom.one_le_R) (Ω' := D₀.toSeqDom.Ω) (h0 := D₀.toSeqDom.Ω_zero) (h1 := D₀.toSeqDom.Ω_succ) (h2 := D₀.toSeqDom.Ω_top)
       (h3 := D₀.toSeqDom.cubes) (h4 := D₀.toSeqDom.sep) hle (h𝒪 j hj1 hjn) hXP (fun y hy => ?_) (hbase j hj1 hjn _ (P.restrict j P.Ω (C.toScales.toTorus A)) hB)
     obtain ⟨y, rfl⟩ := exists_cast_eq (t.label.step σ S.hLR).toDomainSeq y
-    have hyA : y ∈ A := Scales.emb_mem_toTorus.1 ((ef_cast (t.label.step σ S.hLR).toDomainSeq y).subst (motive := fun p => p ∈ C.toScales.toTorus A) hy)
+    have hyA : y ∈ A := Scales.emb_mem_toTorus.1 ((DomainSeq.ef_cast_eq_emb (t.label.step σ S.hLR).toDomainSeq y).subst (motive := fun p => p ∈ C.toScales.toTorus A) hy)
     obtain ⟨k1, k2⟩ := Finset.mem_inter.1 (hAt hyA)
     exact Finset.mem_inter.2 ⟨Finset.mem_image_of_mem _ k1, Finset.mem_image_of_mem _ k2⟩
   intro r f hr hrot hf u hu hur x hx hst hxr hxh hxU

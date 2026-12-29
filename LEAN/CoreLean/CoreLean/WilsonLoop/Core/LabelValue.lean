@@ -244,9 +244,13 @@ theorem measurePreserving_blockEquiv :
     MeasurePreserving (t.blockEquiv h hf) t.measure (haarField G (C.cellNum n)) := by
   have := Label.isEmpty_largeComponents_of_Z_eq_empty h
   have := Label.isEmpty_notMem_haarBonds_of_Z_eq_empty h
+  -- with no components the density `∏_X w_X` is `1`
+  have hs := hf.some.measurePreserving_split
+  simp only [Finset.univ_eq_empty, Finset.prod_empty, ENNReal.coe_one] at hs
+  rw [show (fun _ ↦ (1 : ENNReal)) = 1 from rfl, withDensity_one] at hs
   refine (GField.measurePreserving_splitEquiv G t.haarBonds).symm.comp
     (((MeasurePreserving.id _).prod ⟨(MeasurableEquiv.ofUniqueOfUnique _ _).measurable, ?_⟩).comp
-      hf.some.measurePreserving_split)
+      hs)
   rw [Measure.pi_of_empty, Measure.pi_of_empty, Measure.map_dirac'
     (MeasurableEquiv.ofUniqueOfUnique _ _).measurable]
   exact congrArg _ (Subsingleton.elim _ _)

@@ -92,7 +92,7 @@ theorem rTerm_oldScale_le (hcol : t.action.IsCollection t.label c.collection) (h
   · refine C.unionSites_enlargeIter_subset_contractIter (.inr ⟨le_rfl, hd⟩) _ i.2 (CubeGrid.mem_unionSites.2
       ((TermAction.sameCubes_grid D hn ⟨i.1, Cubes.enlargeIter 3 i.2⟩ x).1 ((i.mem_dom_iff).1 hx)))
   · have h2 : D.toSeqDom.ef (x.cast D.size_eq_N0) ∈ D.toSeqDom.Ω (oldScale D.toSeqDom n mw hmw' hC (x.cast D.size_eq_N0)) := hm
-    rw [ef_cast] at h2
+    rw [DomainSeq.ef_cast_eq_emb] at h2
     have h3 := Scales.emb_mem_toTorus.1 h2
     refine t.label.toDomainSeq.Ω_anti (?_ : c.collection.collectScale C i.1 ≤ oldScale D.toSeqDom n mw hmw' hC (x.cast D.size_eq_N0)) ?_
     · change (i.1 : ℕ) + c.collection.depth C i.1 ≤ _

@@ -86,7 +86,7 @@ theorem isNewSummand_of_polymers {hn₀ : n ≤ Φ.D₀.toSeqDom.k} (ht : Φ.IsS
     Φ.IsNewSummand hk hk₀ Rf' (D.extend n β βc E Ec) a t (.ofCascade Ω R Λ) fun F =>
       ∫ y, t.stepTermIntegrand Φ.c f T hT Ω R t' Λ y • (F (t.stepTermToBlock Φ.c f T Ω R Λ y) : ℂ) ∂t.stepTermMeasure Φ.c f T Ω R Λ := by
   have hreg : ∀ y ∈ stepNewHistory hT t' Q, stepTermW y ∈ (T.componentFibre hT f (stepTermFibre y)).regularSet Ω (stepTermVout y) := fun y hy =>
-    (exists_old_field hs.isBoundaryChange hs.numbers (hs.outer Ω) hR hs.threshold (mem_of_mem_stepNewHistory hy).1).1
+    (exists_old_field ht.isTerm hs.isBoundaryChange hs.numbers (hs.outer Ω) hR hs.threshold (mem_of_mem_stepNewHistory hy).1).1
   have hw0 : ∀ y ∈ Q, w.total hΛ y = 0 → t.stepTermIntegrand Φ.c f T hT Ω R t' Λ y = 0 := fun y hy h0 => by
     rw [hA y hy, h0, NNReal.coe_zero, mul_zero, zero_smul]
   have hbgF : ∀ y ∈ stepNewHistory hT t' Q, (stepLabel T Ω R Λ).backgroundField Φ.c.cubeTest Φ.c.historyTests.𝔱 (t.stepTermData Φ.c f T Ω R Λ y) = (fieldStep hT y).background := fun y hy =>

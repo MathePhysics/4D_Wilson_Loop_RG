@@ -211,18 +211,19 @@ theorem hasHistories_term_rCoreMeanOn (hD : ∀ i : J, (D i).IsConstruction (S i
 
 /-- **The new terms are dominated by their test functions** (Core, `lem:box-tests`,
 `thm:r-operation`(v), `def:density`(iv)), for the integrals of the construction, terms dominated by
-the tests of a fresh density, stages reading the tests of the constants, and bounded densities of
-the boxes (`prop:box-denominator`). -/
+the tests of a fresh density, stages reading the tests of the constants, bounded densities of
+the boxes (`prop:box-denominator`) and bounded densities of the components
+(`ComponentForm.HasBoundedWeight`). -/
 theorem isBigO_integrand_term_rCoreMeanOn (hD : ∀ i : J, (D i).IsConstruction (S i) hL 𝔫 s)
     (h : ∀ i, (ϱ.term i).HasFreshTests c P.toOperationParams)
     (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (ht : ∀ i, (ϱ.term i).HasStageField P 𝔫)
-    (p : (rCoreMeanOn D S hL 𝔫 s c 𝔱).Index)
+    (hw : ∀ i, (F i).HasBoundedWeight) (p : (rCoreMeanOn D S hL 𝔫 s c 𝔱).Index)
     (hk : ∃ k, (ϱ.term p.1).label.HasBoxDensityBound P 𝔫 p.2.1.extend s p.2.2.choice.first k) :
     ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).integrand =O[⊤]
       ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).testFunction c := by
   obtain ⟨k, hk⟩ := hk
   have h := (hD p.1).isBigO_integrand_rCoreTerm (𝔱 := 𝔱) p.2.2.treated_subset (h p.1) h𝔫
-    p.2.2.treatsSmallOld (ht p.1) hk
+    p.2.2.treatsSmallOld (ht p.1) hk (hw p.1)
   exact h.mul_of_norm_le (h := fun _ ↦
     ((ϱ.term p.1).label.orientationWeight (S p.1) : ℂ)) fun _ ↦ le_rfl
 

@@ -167,7 +167,7 @@ theorem StepWorld.isSymmetricSum_last (𝒲 : StepWorld Φ) {ϱ : Density C G (n
         exact h.second_sum j hj hjn }
   have e : ∀ (j : Fin (n + 1)) (U : Config N C.size), (ϱ.term ℓ).rSum Φ.c j U = (Rf (j + 1) (((ϱ.term ℓ).label.succ_le_k j))).total Φ.c.hG U := fun j U =>
     congrArg (fun R => RTermFamily.total R Φ.c.hG U) (h.rTerms_eq ℓ (j + 1) _ (Nat.succ_pos _) j.isLt)
-  obtain ⟨ε, hε', H⟩ := CoreTerm.exists_rSum_isometry (c := Φ.c) hℓ h.isDensity hsec ht 𝒲.setting.isMinimalOrbit 𝒲.setting.eMc_le_eM₂ (𝒲.split n hk).hyp.numbers.κs_pos hε G.isClosed_mats 𝒲.connected 𝒲.good
+  obtain ⟨ε, hε', H⟩ := CoreTerm.exists_rSum_isometry (c := Φ.c) hℓ h.isDensity hsec ht (h.weight_one ℓ) 𝒲.setting.isMinimalOrbit 𝒲.setting.eMc_le_eM₂ (𝒲.split n hk).hyp.numbers.κs_pos hε G.isClosed_mats 𝒲.connected 𝒲.good
     (Q := Φ.Pd.setting.pair) 𝒲.L_eq hP k2 k3 k4 ch hρ hread (h2 ℓ hℓ) fun j hj _ => by
       obtain ⟨ε, hε, H⟩ := h3 (j + 1) ((ϱ.term ℓ).label.succ_le_k j) (Nat.succ_pos _) hj
       exact ⟨ε, hε, fun r U U' hr hU hU' => by rw [e, e]; exact H r U U' hr hU hU'⟩

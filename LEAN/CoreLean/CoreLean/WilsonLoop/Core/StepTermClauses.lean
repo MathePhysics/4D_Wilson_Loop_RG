@@ -177,7 +177,13 @@ theorem isDensityTerm_newTerm {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c D
   have old := fun j : Fin n => key j _ (eB j) _ (eD j) _ (eG j.2 _) _ (eL j.2 _) _ (eS (Nat.one_le_of_lt j.2))
   have hr1 : ∀ r ∈ t.label.relics, 1 ≤ n := fun r hr => (t.label.relic_scale r hr).1.trans (t.label.relic_scale r hr).2
   exact {
-    integrand_eq := hint
+    integrand_eq := fun y ↦ by
+      rw [hint y]
+      congr 2
+      funext y
+      change _ = coreIntegrand (((1 : ℝ≥0) : ℝ) * _) _
+      rw [NNReal.coe_one, one_mul]
+    bddAbove_weight := ⟨1, by rintro _ ⟨y, rfl⟩; exact le_rfl⟩
     cutoff := fun j hj h1 hjn => by
       rcases eq_or_ne j (n + 1) with rfl | h
       · exact hlast.cutoff
@@ -191,9 +197,9 @@ theorem isDensityTerm_newTerm {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c D
     background_eq_data := fun h => absurd h (Nat.succ_ne_zero n)
     data_eq_toBlock := fun y b _ => congrFun (congrFun (Data.withStep_succ (V := f.fibreData (stepTermFibre y)) (Vn := stepTermOutField y)) b.1) b.2
     componentForm := ⟨(stepNewForm hΛ).mulFactor a⟩
-    hasHistory_of_mem := fun y hy => hasHistory_of_mem_stepNewHistory ht hf hB hN hΛn hR hϑ hy
+    hasHistories := fun y hy => hasHistory_of_mem_stepNewHistory ht hf hB hN hΛn hR hϑ hy
     boundaryField_eq := fun _ => rfl
-    ae_history := hhist
+    ae_history := hhist.mono fun _ h _ ↦ h
     collection := fun _ _ _ _ => rfl
     rTerm := fun j => by
       rcases Fin.eq_castSucc_or_eq_last j with ⟨j, rfl⟩ | rfl

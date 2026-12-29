@@ -105,7 +105,7 @@ theorem sitesIn_formZone : SitesIn S.seqDom (S.formZone k X) (C.toTorus (S.termS
   site x hx := by
     obtain ⟨x, rfl⟩ := exists_cast_eq (ℓ.step σ S.hLR).toDomainSeq x
     show S.seqDom.ef _ ∈ C.toTorus (S.termSet k X)
-    rw [ef_cast]
+    rw [DomainSeq.ef_cast_eq_emb]
     exact Scales.emb_mem_toTorus.2 (ef_mem_formZone_iff.1 hx)
   box O hO x x' h := by
     obtain ⟨x, rfl⟩ := exists_cast_eq (ℓ.step σ S.hLR).toDomainSeq x
@@ -150,7 +150,7 @@ theorem isReadBy_termZones {ρ : StepRadii} {τ : ℕ → ℝ} {Ω : ℕ → Set
     exact ⟨h5.le, by rw [hΩ _ h5.le]; exact h5.mem, fun hl => by rw [hΩ _ hl]; exact h5.notMem hl⟩
   sites x hx := by
     obtain ⟨x, rfl⟩ := exists_cast_eq (ℓ.step σ S.hLR).toDomainSeq x
-    rw [ef_cast]
+    rw [DomainSeq.ef_cast_eq_emb]
     refine Scales.emb_mem_toTorus.2 (Finset.mem_inter.2 ⟨?_, ?_⟩)
     · have h5 := mem_termSites.1 (Finset.mem_inter.1 hx).1
       rwa [Site.cast_cast_symm] at h5

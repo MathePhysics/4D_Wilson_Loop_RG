@@ -149,7 +149,7 @@ theorem HasHistorySupport.mem_stepTermHistory (hs : t.HasHistorySupport c)
     (T := T.componentFibre hT f (stepTermFibre y)) hB hN h.ϑ_le (h.boundaryHull_subset Ω) hR hy
   have hsub : Function.support (f.fibreReducedIntegrand c (stepTermFibre y)) ⊆
       {V | f.fibrePoint (stepTermFibre y) (GField.restrict t.haarBonds V) ∈ t.history} :=
-    fun V hV ↦ (hs.mem_history_of_reducedIntegrand_ne_zero hV).1
+    fun V hV ↦ (hs.mem_history_of_reducedIntegrand_ne_zero (right_ne_zero_of_smul hV)).1
   exact ⟨⟨hw, fun h0 ↦ hv (measure_mono_null ((T.componentFibre hT f
     (stepTermFibre y)).historyInnerFields_mono (.ofCascade Ω R Λ) Λ _ _ _ hsub) h0)⟩, hχ⟩
 

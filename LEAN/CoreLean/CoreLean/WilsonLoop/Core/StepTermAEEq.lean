@@ -197,37 +197,48 @@ theorem integrand_newStepTerm_withIntegrand_ae_eq (h : t.StepFactorHyp c T)
     exact congrArg (fun Φ ↦ (T.componentFibre hT f (stepTermFibre y)).stepTermIntegrand Ω R t' Λ Φ
       (stepTermW y) (stepTermVout y) (stepTermAout y)) (funext fun _ ↦ by
         simp only [DensityTerm.ComponentForm.fibreReducedIntegrand]
-        rw [hred, smul_sub]
-        rfl)
+        exact (congrArg (_ • ·) (hred _)).trans (smul_sub _ _ _))
   -- it vanishes almost everywhere
   have hzero : ∫⁻ y, ‖u.stepTermIntegrand c fu T hT Ω R t' Λ y‖ₑ
       ∂(t.stepTermMeasure c f T Ω R Λ) = 0 := by
     have hrm : Measurable fun x : t.Field ↦ u.reducedIntegrand c x :=
       u.measurable_reducedIntegrand c
-    have h0 : ∫⁻ φ, ∫⁻ Vj, ‖u.reducedIntegrand c (f.fibrePoint φ Vj)‖ₑ
+    have hwm : Measurable fun p : f.Fields × (t.haarBonds → G.carrier) ↦
+        (f.totalWeight p.1 (GField.glue t.haarBonds p.2 (f.rest p.1)) : ℝ≥0∞) *
+          ‖u.reducedIntegrand c (f.fibrePoint p.1 p.2)‖ₑ :=
+      (f.measurable_totalWeight.comp (measurable_fst.prodMk ((GField.measurable_glue _).comp
+        (measurable_snd.prodMk (f.measurable_rest.comp measurable_fst))))).coe_nnreal_ennreal.mul
+        (hrm.eNorm.comp f.measurable_fibrePoint)
+    have h0 : ∫⁻ φ, ∫⁻ Vj, (f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) : ℝ≥0∞) *
+        ‖u.reducedIntegrand c (f.fibrePoint φ Vj)‖ₑ
         ∂(Measure.pi fun _ ↦ haar G) ∂f.componentMeasure = 0 := by
-      rw [← f.lintegral_eq_lintegral_fibrePoint hrm.eNorm.aemeasurable]
+      refine (f.lintegral_eq_lintegral_fibrePoint (F := fun x ↦ ‖u.reducedIntegrand c x‖ₑ)
+        hrm.eNorm.aemeasurable).symm.trans ?_
       refine (lintegral_congr_ae ?_).trans lintegral_zero
       filter_upwards [hae] with x hx
       rw [hred, hx, sub_self, eNorm_zero]
     refine le_antisymm (le_trans (lintegral_enorm_stepTermIntegrand_le_lintegral_fibre (t := u)
       (f := fu) (T := T) (hT := hT)) ?_) zero_le
     have hm : Measurable fun φ : f.Fields ↦ ∫⁻ Vj,
-        ‖u.reducedIntegrand c (f.fibrePoint φ Vj)‖ₑ ∂(Measure.pi fun _ ↦ haar G) :=
-      (hrm.eNorm.comp f.measurable_fibrePoint).lintegral_prod_right'
+        (f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) : ℝ≥0∞) *
+          ‖u.reducedIntegrand c (f.fibrePoint φ Vj)‖ₑ ∂(Measure.pi fun _ ↦ haar G) :=
+      hwm.lintegral_prod_right'
     refine (lintegral_congr_ae ?_).trans_le (lintegral_zero (μ := f.componentMeasure)).le
     filter_upwards [(lintegral_eq_zero_iff hm).1 h0] with φ hφ
-    have hφ' := (lintegral_eq_zero_iff
-      (hrm.eNorm.comp (f.measurable_fibrePoint_right φ))).1 hφ
+    have hφ' := (lintegral_eq_zero_iff (hwm.comp measurable_prodMk_left)).1 hφ
     refine le_antisymm (((T.componentFibre hT f φ)
       |>.lintegral_enorm_stepTermIntegrand_le_lintegral_stepReducedWeight hB hN
         (h.boundaryHull_subset Ω) hR ht' Λ h.ϑ_le
         (fu.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable
-        (hu.bounded.imp fun _ h ↦ fun _ ↦ h _)).trans ?_) zero_le
+        (fu.exists_norm_fibreReducedIntegrand_le hu.bounded φ)).trans ?_) zero_le
     refine (lintegral_congr_ae ?_).trans_le (lintegral_zero).le
     filter_upwards [hφ'] with Vj hVj
-    have hV : fu.fibreReducedIntegrand c φ (GField.glue t.haarBonds Vj (f.rest φ)) = 0 :=
-      (fibreReducedIntegrand_glue (f := fu) (c := c) φ Vj (f.rest φ)).trans (eNorm_eq_zero.1 hVj)
+    have hV : fu.fibreReducedIntegrand c φ (GField.glue t.haarBonds Vj (f.rest φ)) = 0 := by
+      refine eNorm_eq_zero.1 ?_
+      refine (congrArg (‖·‖ₑ)
+        (fibreReducedIntegrand_glue (f := fu) (c := c) φ Vj (f.rest φ))).trans ?_
+      rw [NNReal.smul_def, enorm_smul, Real.enorm_eq_ofReal (NNReal.coe_nonneg _), ENNReal.ofReal_coe_nnreal]
+      exact hVj
     exact (congrArg (fun z ↦ ‖_ • z‖ₑ) hV).trans (by rw [smul_zero, eNorm_zero])
   have hum : Measurable (u.stepTermIntegrand c fu T hT Ω R t' Λ) := hu.measurable hT Ω R Λ
   have hae' := (lintegral_eq_zero_iff hum.eNorm).1 hzero

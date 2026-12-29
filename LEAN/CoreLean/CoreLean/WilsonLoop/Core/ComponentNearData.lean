@@ -106,7 +106,7 @@ theorem agreeAt_of_notMem_otherComponentBonds (h : (f.split x).2 X = (f.split y)
   · exact h
   refine absurd (Scales.bondsMeeting_mono (fun z hz ↦ mem_sdiff.2
     ⟨Label.unionSites_subset_Z_of_mem_largeComponents Y.2 hz, fun hzX ↦ ?_⟩) hbY) hb
-  exact disjoint_left.1 (Cubes.disjoint_of_mem_components Y.2 X.2 (Subtype.coe_ne_coe.2 hXY))
+  exact disjoint_left.1 (Cubes.disjoint_of_mem_touchComponents Y.2 X.2 (Subtype.coe_ne_coe.2 hXY))
     (CubeGrid.mem_unionSites.1 hz) (CubeGrid.mem_unionSites.1 hzX)
 
 /-- **The data of a term on the bonds `𝖣_X` read the fields near `X` only** (Core,

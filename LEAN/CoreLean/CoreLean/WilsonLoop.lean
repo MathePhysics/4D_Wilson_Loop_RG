@@ -1940,8 +1940,6 @@ public import CoreLean.WilsonLoop.Core.OldTermsLink
 public import CoreLean.WilsonLoop.Core.OldTests
 public import CoreLean.WilsonLoop.Core.OldTestsComparison
 public import CoreLean.WilsonLoop.Core.OldTestsCubes
-public import CoreLean.WilsonLoop.Core.OldTestsData
-public import CoreLean.WilsonLoop.Core.OldTestsExist
 public import CoreLean.WilsonLoop.Core.OldTestsExistence
 public import CoreLean.WilsonLoop.Core.OldTestsHolds
 public import CoreLean.WilsonLoop.Core.OldTestsLowerLayers

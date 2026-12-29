@@ -177,7 +177,7 @@ theorem stepHolds [ConnectedSpace G.carrier] (hk₀ : n + 1 ≤ Φ.D₀.toSeqDom
   have key : ∀ (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx), R ⊆ t.label.regionInnerCubes Ω → ∀ Λ : Finset (C.r (n + 1) hk).Idx,
       (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).newΛ = Λ → Λ ⊆ C.cascadeStart hk Ω R →
       ∃ u, Φ.IsNewSummandTerm hk hk₀ (newRf Rf (n + 1) hk 𝒯.Rn) (ϱ.couplings.extend n β βc (fun _ => 𝒯.E) fun _ => 𝒯.Ec) ((Φ.s.g n ^ 2)⁻¹ - (Φ.s.g (n + 1) ^ 2)⁻¹ - β - βc) t (.ofCascade Ω R Λ)
-        (fun F => ∫ y, t.stepTermIntegrand Φ.c ϱ.couplings f T hs.reference Ω R t' Λ y • (F (t.stepTermToBlock Φ.c f T Ω R Λ y) : ℂ) ∂t.stepTermMeasure Φ.c f T Ω R Λ) u ∧
+        (fun F => ∫ y, t.stepTermIntegrand Φ.c f T hs.reference Ω R t' Λ y • (F (t.stepTermToBlock Φ.c f T Ω R Λ y) : ℂ) ∂t.stepTermMeasure Φ.c f T Ω R Λ) u ∧
           StepFrame.CarriesSymmetry ((Φ.s.g n ^ 2)⁻¹ - (Φ.s.g (n + 1) ^ 2)⁻¹ - β - βc) t u := by
     intro Ω R hR Λ hΛ hΛc
     have hreg : IsRegionStep 𝒲 ϱ.couplings f T t' Ω R Λ :=
@@ -186,15 +186,15 @@ theorem stepHolds [ConnectedSpace G.carrier] (hk₀ : n + 1 ≤ Φ.D₀.toSeqDom
       (fun j hj => by
         rw [h.coupling_eq j (hj.le.trans hk.le), h.coupling_eq (j + 1) (hj.trans hk)]
         exact hb (j + 1) (Nat.succ_le_succ (Nat.zero_le _)) hj) hN
-    have hm := t.measurable_stepTermIntegrand Φ.c ϱ.couplings f T hs.reference Ω R t' Λ ht.isTerm hs.isBoundaryChange hs.numbers (hs.outer Ω)
-    have hfl := fun (y) (hy : y ∈ stepNewHistory ϱ.couplings hs.reference t' P.Q) =>
+    have hm := t.measurable_stepTermIntegrand Φ.c f T hs.reference Ω R t' Λ hs.isBoundaryChange hs.numbers ((containsBoundaryHull_iff_stepOuter_subset _ Ω).2 (hs.outer Ω))
+    have hfl := fun (y) (hy : y ∈ stepNewHistory hs.reference t' P.Q) =>
       have hy0 := (CoreTerm.mem_of_mem_stepNewHistory hy).1
       have hyS := by_contra fun h => hy0 (CoreTerm.stepTermIntegrand_eq_zero_of_notMem h)
       CoreTerm.stepFluct_mem_fluctClass hf hΛ hs.isBoundaryChange hs.numbers (hs.outer Ω) hR hs.threshold ht.fluct_mem hg (𝒲.split n hk).hyp.g_pos
-      (𝒲.split n hk).region_nonneg ht'.le (𝒲.split n hk).outer_le (hasOldField_of_mem hs hR hy) hyS (CoreTerm.outerTests_ne_zero hyS.1 hy0)
+      (𝒲.split n hk).region_nonneg ht'.le (𝒲.split n hk).outer_le (hasOldField_of_mem ht.isTerm hs hR hy) hyS (CoreTerm.outerTests_ne_zero hyS.1 hy0)
     obtain ⟨φ, Bn, b1, b2, b3, b4, b5⟩ := P.exists_boundaryFamily (hs := hs) ht hf hF hR hεb (hW Ω R Λ) hε h0 hfl hm ((Φ.s.g n ^ 2)⁻¹ - (Φ.s.g (n + 1) ^ 2)⁻¹ - β - βc)
     suffices hsum : Φ.IsNewSummand hk hk₀ (newRf Rf (n + 1) hk 𝒯.Rn) (ϱ.couplings.extend n β βc (fun _ => 𝒯.E) fun _ => 𝒯.Ec) ((Φ.s.g n ^ 2)⁻¹ - (Φ.s.g (n + 1) ^ 2)⁻¹ - β - βc) t (.ofCascade Ω R Λ)
-        fun F => ∫ y, t.stepTermIntegrand Φ.c ϱ.couplings f T hs.reference Ω R t' Λ y • (F (t.stepTermToBlock Φ.c f T Ω R Λ y) : ℂ) ∂t.stepTermMeasure Φ.c f T Ω R Λ by
+        fun F => ∫ y, t.stepTermIntegrand Φ.c f T hs.reference Ω R t' Λ y • (F (t.stepTermToBlock Φ.c f T Ω R Λ y) : ℂ) ∂t.stepTermMeasure Φ.c f T Ω R Λ by
       obtain ⟨u, hu⟩ := hsum
       exact ⟨u, hu, hu.carriesSymmetry ht hf hs hR hΛ hΛc 𝒲.mean h.isDensity.real
         (h.isDensity.real.extend (fun _ => RegularFamily.realPart_isRealOnReal _ _) fun _ X z q hq hr => 𝒯.Ec_isRealOnReal hF X z q (hsub' X hq) hr) hεn⟩
@@ -216,7 +216,7 @@ theorem stepHolds [ConnectedSpace G.carrier] (hk₀ : n + 1 ≤ Φ.D₀.toSeqDom
     · rw [hRnf]; exact b4
     · rw [hRnf]; exact b3
   refine StepFrame.termSplits_of_setting ht.isTerm ht.integrable hf hs
-    (fun Ω R hR Λ => (stepTermIntegrand_eq_zero_or (Λ := Λ) (t' := t') (D := ϱ.couplings) (f := f) hs.reference hR).imp_right fun h1 => key Ω R hR Λ h1.1 h1.2) fun h1 => ?_
+    (fun Ω R hR Λ => (stepTermIntegrand_eq_zero_or (Λ := Λ) (t' := t') (f := f) hs.reference hR).imp_right fun h1 => key Ω R hR Λ h1.1 h1.2) fun h1 => ?_
   let Ω : t.label.newRegions hk := ⟨Finset.univ, h1.univ_mem_newRegions⟩
   have h2 : (C.cascadeStart hk Ω ∅) = Finset.univ := Finset.univ_subset_iff.1 ((C.cascadeRegion_univ ∅).symm.subset.trans CubeSystem.cascadeRegion_subset_cascadeStart)
   exact ⟨Ω, ∅, Finset.univ, Finset.empty_subset _, key Ω ∅ (Finset.empty_subset _) Finset.univ (Label.newΛ_ofCascade_univ rfl) h2.symm.subset, fun _ => Label.noLargeFields_step_univ rfl⟩

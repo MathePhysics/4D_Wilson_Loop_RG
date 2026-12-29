@@ -236,37 +236,9 @@ def lawOldFields (q : (∀ X : ρ.first,
 
 end ROperationData
 
-/-! ### The density of the measure of `τ_t` -/
+/-! ### The density of the measure of `τ_t`
 
-variable (f) in
-/-- **The density of the measure of a term at a field** (Core, `def:density`(iv) with the remark
-after it): the product `∏_X w_X(V_n, φ_X)` of the densities of the components (`totalWeight`) at the
-fields `φ_X` of the components and the field `V_n` of the term.  The splitting `f.split` carries the
-measure of the term to the product of the Haar measures and of the measures `τ_X` with this
-density (`measurePreserving_split`). -/
-def weightAt (x : t.Field) : ℝ≥0 :=
-  f.totalWeight (f.split x).2 (t.toBlock x)
-
-variable (f) in
-@[fun_prop]
-theorem measurable_weightAt : Measurable f.weightAt :=
-  f.measurable_totalWeight.comp
-    ((measurable_snd.comp f.split.measurable).prodMk t.measurable_toBlock)
-
-/-- The density at the field with given split fields. -/
-theorem weightAt_split_symm (p : (t.haarBonds → G.carrier) × f.Fields) :
-    f.weightAt (f.split.symm p) = f.totalWeight p.2 (GField.glue t.haarBonds p.1 (f.rest p.2)) := by
-  rw [weightAt, f.toBlock_eq, MeasurableEquiv.apply_symm_apply]
-
-variable (f) in
-/-- **One number bounds the density of the measure of a term**: `weightAt ≤ w` at every field.  This
-is not a clause of the Core, which bounds the density `w_X(V_n, φ_X)` of a component at fixed fields
-`φ_X` only (`def:density`(iv) and the remark after it, `ComponentForm.weight_bounded`); it is what
-the pointwise bound of a new integrand of `𝐑` asks of a term whose fields of the first class the
-operation integrates out, when the densities of all its components are in the integrand
-(`ROperationData.lintegral_lawDensity_le`). -/
-def HasBoundedWeight : Prop :=
-  ∃ w : ℝ≥0, ∀ x, f.weightAt x ≤ w
+`DensityTerm.ComponentForm.weightAt` and `HasBoundedWeight` are in `Core/TermFibre.lean`. -/
 
 variable (f ρ P hL) in
 /-- **The fields of `τ_t`, split along the first class**: the old fields near each component of the

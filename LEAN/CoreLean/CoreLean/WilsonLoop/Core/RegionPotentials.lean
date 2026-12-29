@@ -123,7 +123,7 @@ theorem sites_subset_of_hat (hY : coarseSet S.seqDom hj Y ⊆ (X : Finset (stepG
   have h1 : S.seqDom.ef (x.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0) ∈ gset S.seqDom n (Cubes.enlargeIter 3 Y) :=
     (gset_subset_iff (Nat.le_of_succ_le hj)).2 (Cubes.subset_enlargeIter 3 Y) ((ef_mem_gset_iff (Nat.le_of_succ_le hj)).2 hxY)
   have h2 := (gset_subset_iff hj).2 hY (gset_enlarge_subset hj _ h1)
-  rw [ef_cast, gset_eq_toTorus (t.label.step σ S.hLR).toDomainSeq hk] at h2
+  rw [DomainSeq.ef_cast_eq_emb, gset_eq_toTorus (t.label.step σ S.hLR).toDomainSeq hk] at h2
   exact Scales.emb_mem_toTorus.1 h2
 
 /-- `Ω_{n+1} ⊂ Λ_j^{∼-1}` for `j ≤ n`. -/

@@ -302,11 +302,14 @@ theorem hasStageField_fresh {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).Compone
 
 /-- **The terms of `F T ϱ` carry the tests of a fresh density** (Core, `lem:box-tests`, "`Φ` is
 bounded"; `CoreTerm.HasFreshTests`) when the step carries bounded factors
+and the densities of the components of the terms of `ϱ` are bounded
 (`Density.hasFreshTests_term_stepOpt`): the factor `F` is bounded. -/
 theorem hasFreshTests_fresh {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm} {hk : n < C.k}
-    (h : ∀ σ ∈ 𝔇.stepData f hk, σ.FactorHyp) (a : ℝ) {P : OperationParams}
-    (i : (𝔇.fresh f hk a).Index) : ((𝔇.fresh f hk a).term i).HasFreshTests 𝔇.c P :=
-  (Density.hasFreshTests_term_stepOpt h P i).mulFactor a
+    (h : ∀ σ ∈ 𝔇.stepData f hk, σ.FactorHyp) (hw : ∀ i, (f i).HasBoundedWeight) (a : ℝ)
+    {P : OperationParams} (i : (𝔇.fresh f hk a).Index) :
+    ((𝔇.fresh f hk a).term i).HasFreshTests 𝔇.c P :=
+  (Density.hasFreshTests_term_stepOpt h
+    (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hw i) P i).mulFactor a
 
 /-- **The component forms of the terms of `𝐑 F T ϱ`** (Core `def:density`(iv), `thm:r-operation`(i),
 (v)), from those of the terms of `ϱ`: the step, the factor and the operation make them
@@ -326,6 +329,13 @@ theorem stateLocal_nextForm {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).Compone
     (p : (𝔇.next f hk 𝔥 a).Index) : (𝔇.nextForm f hk 𝔥 a p).StateLocal :=
   Density.stateLocal_rCoreMeanFormOn (Density.stateLocal_stepOptComponentForm a _
     fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hs i) p
+
+/-- **The densities of the components of the terms of `𝐑 F T ϱ` are bounded**: they are all `1`
+(`Density.rCoreMeanFormOn`, whose densities are those of `rComponentForm`). -/
+theorem hasBoundedWeight_nextForm {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm)
+    (hk : n < C.k) (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) (p : (𝔇.next f hk 𝔥 a).Index) :
+    (𝔇.nextForm f hk 𝔥 a p).HasBoundedWeight :=
+  DensityTerm.ComponentForm.hasBoundedWeight_of_weight_le_one _ fun _ _ _ ↦ le_rfl
 
 /-- **The state of the terms of `𝐑 F T ϱ` is local component by component** (Core
 `def:density`(iv), `thm:r-operation`(i), (v)) if that of the terms of `ϱ` is. -/
@@ -481,6 +491,13 @@ theorem stateLocal_runForm (h₀ : ∀ i, (f₀ i).StateLocal) :
     ∀ (n : ℕ) (h : n ≤ C.k) (i : (𝔇.run f₀ a n h).Index), (𝔇.runForm f₀ a n h i).StateLocal
   | 0, _ => h₀
   | n + 1, h => 𝔇.stateLocal_nextForm (stateLocal_runForm h₀ n (Nat.le_of_succ_le h)) h _ (a n)
+
+/-- **The densities of the components of the terms of the run are bounded** if those of the terms
+of `ϱ₀` are: the later ones are all `1` (`hasBoundedWeight_nextForm`). -/
+theorem hasBoundedWeight_runForm (h₀ : ∀ i, (f₀ i).HasBoundedWeight) :
+    ∀ (n : ℕ) (h : n ≤ C.k) (i : (𝔇.run f₀ a n h).Index), (𝔇.runForm f₀ a n h i).HasBoundedWeight
+  | 0, _ => h₀
+  | n + 1, h => 𝔇.hasBoundedWeight_nextForm _ h _ (a n)
 
 /-- **The state of the terms of the run is local component by component** if that of the terms of
 `ϱ₀` is (`componentLocal_nextForm`). -/

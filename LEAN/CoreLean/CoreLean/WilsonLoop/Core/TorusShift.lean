@@ -215,7 +215,7 @@ theorem regularTermFamily_shift (τ : LocalShift C₁.size C₂.size d Y) (hL : 
     regularTermFamily D₂ E₂ (j + 1) X' q' (D₂.toSeqDom.ef ((τ.toGridMap D₁ D₂ n hd h₀).map x)) = regularTermFamily D₁ E₁ (j + 1) X q (D₁.toSeqDom.ef x) := by
   obtain ⟨F, hF, rfl, c, hc, hxc⟩ := exists_domain_point (D := D₁) hj₁ hX ⟨hxT, hx⟩
   obtain ⟨y, rfl⟩ : ∃ y : Site C₁.size, y.cast D₁.size_eq_N0 = x := ⟨_, Site.cast_cast_symm _ x⟩
-  have hyc : y = (C₁.cells (j + 1) hj₁).centre c := Scales.emb_injective ((ef_cast (D := D₁) y).symm.trans hxc)
+  have hyc : y = (C₁.cells (j + 1) hj₁).centre c := Scales.emb_injective ((DomainSeq.ef_cast_eq_emb (D := D₁) y).symm.trans hxc)
   have hfs := D₁.ef_preimage_toTorus ((C₁.pi (j + 1) hj₁).unionSites F)
   have hyU : y ∈ (C₁.pi (j + 1) hj₁).unionSites F := hyc ▸ mem_pointsIn.1 hc
   have hyY : y ∈ Y := by
@@ -224,15 +224,15 @@ theorem regularTermFamily_shift (τ : LocalShift C₁.size C₂.size d Y) (hL : 
   -- the image of the point
   have hdvd : C₁.L ^ (j + 1) ∣ d := (pow_dvd_pow _ (by omega)).trans hd
   have hlat : Blocks.InLat C₁.L (j + 1) (τ.map y) := by
-    refine τ.inLat ?_ hdvd hyY (Scales.emb_mem_T_iff.1 ((ef_cast (D := D₁) y).symm ▸ hxT))
+    refine τ.inLat ?_ hdvd hyY (Scales.emb_mem_T_iff.1 ((DomainSeq.ef_cast_eq_emb (D := D₁) y).symm ▸ hxT))
     exact (pow_dvd_pow _ (hj₁.trans (Nat.le_add_left _ _))).trans (Dvd.intro_left _ rfl)
   have hxT' : D₂.toSeqDom.ef ((τ.toGridMap D₁ D₂ n hd h₀).map (y.cast D₁.size_eq_N0)) ∈ D₂.toSeqDom.TL (j + 1) := by
-    rw [τ.toGridMap_cast, ef_cast]
+    rw [τ.toGridMap_cast, DomainSeq.ef_cast_eq_emb]
     exact Scales.emb_mem_T_iff.2 (hL.symm ▸ hlat)
   have hx' : (τ.toGridMap D₁ D₂ n hd h₀).map (y.cast D₁.size_eq_N0) ∈ fineSet D₂.toSeqDom X' := hXX ▸ Set.mem_image_of_mem _ hx
   obtain ⟨F', hF', rfl, c', hc', hxc'⟩ := exists_domain_point (D := D₂) hj₂ hX' ⟨hxT', hx'⟩
   have hyc' : τ.map y = (C₂.cells (j + 1) hj₂).centre c' := by
-    rw [τ.toGridMap_cast, ef_cast] at hxc'
+    rw [τ.toGridMap_cast, DomainSeq.ef_cast_eq_emb] at hxc'
     exact Scales.emb_injective hxc'
   have hfs' := D₂.ef_preimage_toTorus ((C₂.pi (j + 1) hj₂).unionSites F')
   rw [regularTermFamily_apply D₂ hj₂ E₂ hF' rfl hfs' q' c' hxc', regularTermFamily_apply D₁ hj₁ E₁ hF rfl hfs q c hxc]

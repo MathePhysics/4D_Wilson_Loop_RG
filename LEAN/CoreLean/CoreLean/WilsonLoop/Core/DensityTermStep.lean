@@ -86,7 +86,7 @@ theorem IsDensityTerm.mem_bdTerm_dom (h : t.IsDensityTerm c Dc Sp) {hL : 15 ≤ 
   have h1 := (mem_oldTerm_support (c := c) (lam := lam) (Ωb := Ωb) x).1 hx
   have h2 := DomainSeq.mem_blockHull_of_mem_Δy (determiningBlockOfFine (oldSeq D.toSeqDom n) (y.cast D.size_eq_N0)) (Finset.mem_inter.2 h1) hxp
     (mem_determiningBlockOfFine (oldSeq D.toSeqDom n) (y.cast D.size_eq_N0))
-  rw [ef_cast]
+  rw [DomainSeq.ef_cast_eq_emb]
   refine Scales.emb_mem_toTorus.2 ?_
   change y ∈ D.blockHull n ((h.termData hn1 hi).supp ∩ t.label.support)
   rw [h.termData_supp hi]
@@ -139,7 +139,7 @@ theorem IsDensityTerm.oldTerm_bondBlocks (h : t.IsDensityTerm c Dc Sp) (hM : (C.
     obtain ⟨q', hq', b2⟩ := DomainSeq.dinf_le_of_mem_blockHull (DomainSeq.mem_blockHull_of_mem_Δy p (Finset.mem_singleton_self q) a1 a2)
     obtain rfl := Finset.mem_singleton.1 hq'
     rw [h.bdTerm_eq hi] at b1 ⊢
-    rw [ef_cast] at b1 ⊢
+    rw [DomainSeq.ef_cast_eq_emb] at b1 ⊢
     exact Scales.emb_mem_toTorus.2 (Finset.mem_filter.2 ⟨Scales.emb_mem_toTorus.1 b1, q', ⟨q', hq, by rw [dinf_self]; exact Nat.zero_le _⟩, b2⟩)
   exact hz.elim (key p₁ x (hZ n1) m1 k3) (key p₂ _ (hZ n2) m2 k4)
 

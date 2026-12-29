@@ -54,7 +54,7 @@ theorem site_mem_termSet (hL : 11 ≤ C.L) {Y' : Finset (scaleGrid S.seqDom n).I
       rw [dinf_cast, dinf_comm]
       exact hzx.trans (Nat.le_mul_of_pos_right _ (CubeGrid.side_pos _))
     have h2 := (gset_subset_iff hj).2 hY (gset_enlarge_subset hj _ h1)
-    rw [ef_cast, gset_eq_toTorus (t.label.step σ S.hLR).toDomainSeq hk] at h2
+    rw [DomainSeq.ef_cast_eq_emb, gset_eq_toTorus (t.label.step σ S.hLR).toDomainSeq hk] at h2
     exact Scales.emb_mem_toTorus.1 h2
   · exact (dinf_triangle z x y).trans ((Nat.add_le_add hzx hxy).trans ((by omega : 2 + 2 ≤ C.L).trans (Nat.le_mul_of_pos_left _ (Nat.pow_pos C.L_pos))))
 
@@ -98,7 +98,7 @@ theorem isArgPotential_couplingWeight (h : t.IsDensityTerm c Dc Sp)
       have k2 := key z hz
       refine ⟨?_, Finset.mem_inter.2 ⟨Finset.mem_image_of_mem _ (Finset.mem_inter.1 k2).1, Finset.mem_image_of_mem _ (Finset.mem_inter.1 k2).2⟩⟩
       change S.seqDom.ef _ ∈ S.formZone k X
-      rw [ef_cast]
+      rw [DomainSeq.ef_cast_eq_emb]
       exact toTorus_termSet_subset (Scales.emb_mem_toTorus.2 k2)
     obtain ⟨a1, a2, a3⟩ := corners_mem_of_dinf_le (A := RetainedSmallField.fineSet S.seqDom (S.formZone k X)) fun z hz => (k1 z hz).1
     obtain ⟨b1, b2, b3⟩ := corners_mem_of_dinf_le (A := {z | z ∈ S.termSites k X ∩ S.labelSites}) fun z hz => (k1 z hz).2

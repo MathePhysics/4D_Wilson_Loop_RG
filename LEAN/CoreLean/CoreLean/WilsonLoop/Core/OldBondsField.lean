@@ -209,8 +209,9 @@ theorem rangedField_block_far {X₀ Z₀ : Finset (scaleGrid S n).Idx} (h : Fiel
   have e : ((TT).toDomSeq).sc (blkPt (S := TT) x).1 = oldScale S n mw hmw' hC x := sc_bcB (S := TT) x
   have h1 : yNorm (S := TT) (Quad.move U' v).U F.β (rangedField (S := S) O (Quad.move U' v) g A X₀ Z₀ p) (blkPt x) ≤
       1 / 5 * (FieldNums.η₀ hmw' hC F κp C₁₉ Bb * Real.exp (-(1 / 2 * (F.δ / 4 / 2) * ((d₀ : ℝ) / (S.L : ℝ) ^ n)))) *
-        layerOmega S F ^ (n - ((TT).toDomSeq).sc (blkPt (S := TT) x).1 - 1) :=
-    step_field_i_far hG (O.pf _) hnum.C₁₉_nonneg (div_pos hnum.δ_pos (by norm_num)) hnum.r1 (gT Z₀) h.gcells_subset U' (fun c => p (Function.invFun (gctr S n) c.1)) v
+        layerOmega S F ^ (n - ((TT).toDomSeq).sc (blkPt (S := TT) x).1 - 1) := by
+    rw [layerOmega_eq_walkSeq S n mw hmw' hC F]
+    exact step_field_i_far hG (O.pf _) hnum.C₁₉_nonneg (div_pos hnum.δ_pos (by norm_num)) hnum.r1 (gT Z₀) h.gcells_subset U' (fun c => p (Function.invFun (gctr S n) c.1)) v
       h.lie h.skew hadm (fun c => hp _) _ (fun c => rowsProj_mem hG _ _) (h.small Z₀ subset_rfl)
       (rowsQ_support S n mw hmw' hC hj hnum.RM hnum.RMT hG O.σ.cset O.σ.bset (fun c hc => (O.σ_c c).1 hc)
         (fun b hb => (O.σ_b b).1 hb) rM g _ A)

@@ -115,8 +115,8 @@ theorem hasHistory_of_mem_stepNewHistory {S : DensitySpaces N C} (ht : t.IsDensi
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
     (hΛn : t.label.stepOuter Ω ⊆ (T.W Ω).sites) (hR : R ⊆ t.label.regionInnerCubes Ω)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) {y : t.stepTermField c f T Ω R Λ} (hy : y ∈ stepNewHistory hT t' Q) :
-    (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).HasHistory c.historyTests (t.stepTermData c f T Ω R Λ y) :=
-  hasHistory_stepTermData ht hf hB hN hΛn hR hϑ (exists_old_field hB hN hΛn hR hϑ hy.1)
+    (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).HasHistory c.historyNumbers (t.stepTermData c f T Ω R Λ y) :=
+  hasHistory_stepTermData ht hf hB hN hΛn hR hϑ (exists_old_field ht hB hN hΛn hR hϑ hy.1)
 
 /-- **The integral of the new term is that of the function under the operation of the step**, against every function of the block field. -/
 theorem complexIntegral_stepNewTerm (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ)) (hQ : ∀ᵐ y ∂t.stepTermMeasure c f T Ω R Λ, y ∈ Q)

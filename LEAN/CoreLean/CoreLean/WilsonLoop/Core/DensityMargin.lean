@@ -82,7 +82,7 @@ theorem Label.exists_layerGauges_of_margin (hG : G.LieInput) {L m₁ R₁ : ℕ}
     rw [e] at h
     exact_mod_cast le_of_mul_le_mul_right h ha
   have hmem : ∀ l ≤ j, ∀ x : Site C.size, D.toSeqDom.ef (x.cast D.size_eq_N0) ∈ Ω l ↔ x ∈ ℓ.Ω l := fun l hl x => by
-    rw [hΩ l hl, ef_cast D x]
+    rw [hΩ l hl, DomainSeq.ef_cast_eq_emb D x]
     exact Scales.emb_mem_toTorus
   have hM1 : 1 ≤ C.M := Nat.one_le_pow _ _ C.L_pos
   refine H D.toSeqDom hCL hm hRM hk hjk hU hreg hτ ?_ ?_ ?_ hbud hr
@@ -99,13 +99,13 @@ theorem Label.exists_layerGauges_of_margin (hG : G.LieInput) {L m₁ R₁ : ℕ}
     obtain ⟨q, rfl⟩ := Site.cast_surjective D.size_eq_N0 q
     obtain ⟨y, rfl⟩ := Site.cast_surjective D.size_eq_N0 y
     have hq' : q ∈ A ∩ ℓ.support := by
-      rw [ef_cast D q] at hq
+      rw [DomainSeq.ef_cast_eq_emb D q] at hq
       exact Scales.emb_mem_toTorus.1 hq
     have h1 := hdist 21 l w q (by exact_mod_cast hwq)
     have h2 := hdist 1 l w y (by rw [Nat.cast_one, one_mul]; exact hwy)
     have hy' := (hmem l hl y).1 hy
     refine ⟨⟨_, ?_, hwq.trans ?_⟩, ef_mem_latSupport.2 ⟨w, ?_, rfl⟩⟩
-    · rw [ef_cast D q]
+    · rw [DomainSeq.ef_cast_eq_emb D q]
       exact Scales.emb_mem_toTorus.2 (Finset.mem_inter.1 hq').1
     · exact mul_le_mul (by norm_num) (mul_le_mul_of_nonneg_left (sp_mono (S := D.toSeqDom) hl) (by positivity))
         (mul_nonneg (by positivity) (Lattices.sp_pos (k := D.toSeqDom.k) D.toSeqDom.Lpos l).le) (by norm_num)
