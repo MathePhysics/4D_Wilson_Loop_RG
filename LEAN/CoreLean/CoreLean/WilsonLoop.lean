@@ -603,6 +603,7 @@ public import CoreLean.WilsonLoop.Core.Locality
 public import CoreLean.WilsonLoop.Core.LogInverseGerm
 public import CoreLean.WilsonLoop.Core.LogNormalisation
 public import CoreLean.WilsonLoop.Core.LoopArcs
+public import CoreLean.WilsonLoop.Core.LoopFilling
 public import CoreLean.WilsonLoop.Core.LoopWord
 public import CoreLean.WilsonLoop.Core.LoopWordArcTransportC
 public import CoreLean.WilsonLoop.Core.LoopWordConj
@@ -1297,6 +1298,7 @@ public import CoreLean.WilsonLoop.Core.TranslationCovariance
 public import CoreLean.WilsonLoop.Core.TransportedData
 public import CoreLean.WilsonLoop.Core.TransportedGauge
 public import CoreLean.WilsonLoop.Core.TreatedBoxRegion
+public import CoreLean.WilsonLoop.Core.TreeLoops
 public import CoreLean.WilsonLoop.Core.TrivialActionFamily
 public import CoreLean.WilsonLoop.Core.TrivialActionInvariance
 public import CoreLean.WilsonLoop.Core.TrivialBackgroundField
@@ -1314,6 +1316,9 @@ public import CoreLean.WilsonLoop.Core.TrivialSumInvariance
 public import CoreLean.WilsonLoop.Core.TwistField
 public import CoreLean.WilsonLoop.Core.TwistInterpolation
 public import CoreLean.WilsonLoop.Core.TwistProfile
+public import CoreLean.WilsonLoop.Core.TwoBoxLoops
+public import CoreLean.WilsonLoop.Core.TwoBoxSeam
+public import CoreLean.WilsonLoop.Core.TwoBoxTree
 public import CoreLean.WilsonLoop.Core.TwoMinimisers
 public import CoreLean.WilsonLoop.Core.UncutFamily
 public import CoreLean.WilsonLoop.Core.UncutMembers
