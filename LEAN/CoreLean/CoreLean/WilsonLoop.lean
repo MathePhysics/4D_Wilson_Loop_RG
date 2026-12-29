@@ -3374,6 +3374,10 @@ public import CoreLean.WilsonLoop.Core.UnitSizeLayers
 public import CoreLean.WilsonLoop.Core.UnitTransportGauge
 public import CoreLean.WilsonLoop.Core.UnitTransportTransfer
 public import CoreLean.WilsonLoop.Core.UntreatedChain
+public import CoreLean.WilsonLoop.Core.UntreatedChainConfigs
+public import CoreLean.WilsonLoop.Core.UntreatedChainCosts
+public import CoreLean.WilsonLoop.Core.UntreatedMass
+public import CoreLean.WilsonLoop.Core.UntreatedPointwise
 public import CoreLean.WilsonLoop.Core.VacuumActivityBound
 public import CoreLean.WilsonLoop.Core.VacuumBound
 public import CoreLean.WilsonLoop.Core.VacuumClusters

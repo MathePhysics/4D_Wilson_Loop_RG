@@ -102,6 +102,54 @@ variable {C : CubeSystem} {Φ : StepFrame C G} {n : ℕ} {hk : n < C.k} {K : Ste
   {p : t.1.label.StepTermIndex hk} (d : Φ.StepTermData hk K D t p)
   {Q : LocalisedBackgroundConstants} {c₀ Cα δ γ₀ C₄ η A₀ A₁ rσ : ℝ} {heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k}
 
+/-- **The costs of a component at a step** (Core, the proof of `lem:step-relative-factor`): the costs of the numbers, of the boundary terms, and of the cells are those of the old components in it, with
+a multiple of the number of its cubes. -/
+theorem costs_formed_le {op : ℕ → ROperationParams} {E₁ β' CE b : ℝ} (hB₀ : 0 ≤ Φ.c.B₀) (hE₁ : 0 ≤ E₁)
+    (hcoef : ∀ i ≤ n + 1, 0 ≤ 1 / (1 - (C.L : ℝ) ^ (-β')) + ∑ l ∈ Icc 1 i, (Φ.s.ĝ l ^ 2)⁻¹ * (Φ.c.Ec l + Φ.c.ϱ l) ∧
+      1 / (1 - (C.L : ℝ) ^ (-β')) + ∑ l ∈ Icc 1 i, (Φ.s.ĝ l ^ 2)⁻¹ * (Φ.c.Ec l + Φ.c.ϱ l) ≤ CE)
+    (hb0 : 0 ≤ b) (hb : ∀ (q : (C.s (n + 1) hk).Idx) (Ω' Λ' : Finset (Site C.size)),
+      |stepNumber Φ.c Φ.s.g K.𝔫.F.γr hk q Ω' Λ' - stepNumber Φ.c Φ.s.g K.𝔫.F.γr hk q univ univ| ≤
+        b * #((C.cells (n + 1) hk).pointsIn ((C.s (n + 1) hk).sites q)))
+    (b₁ : ℝ) (X : (stepLabel d.T p.region p.R p.newΛ).largeComponents) :
+    (d.formed b₁).1.numbersCost Φ.c Φ.s.g op K.𝔫.F.γr ((C.pi (n + 1) (stepLabel d.T p.region p.R p.newΛ).ord_le).unionSites X.1) +
+        (d.formed b₁).1.boundaryCost Φ.c ((C.pi (n + 1) (stepLabel d.T p.region p.R p.newΛ).ord_le).unionSites X.1) +
+          (d.formed b₁).1.cellCost Φ.c ((C.pi (n + 1) (stepLabel d.T p.region p.R p.newΛ).ord_le).unionSites X.1) E₁ β' Φ.s.ĝ ≤
+      ∑ Z : OldIn d.T p.region p.R p.newΛ X.1, (t.1.numbersCost Φ.c Φ.s.g op K.𝔫.F.γr ((C.pi n t.1.label.ord_le).unionSites Z.1.1) + t.1.boundaryCost Φ.c ((C.pi n t.1.label.ord_le).unionSites Z.1.1) +
+          t.1.cellCost Φ.c ((C.pi n t.1.label.ord_le).unionSites Z.1.1) E₁ β' Φ.s.ĝ) +
+        (81 * b + 2 * 104 ^ 4 * PolymerGrid.D7 * Φ.c.B₀ * 5 ^ 4 + E₁ * (2 * (CE + 1))) * ((C.L * (C.M * C.R (n + 1)) : ℕ) : ℝ) ^ 4 * #(compCubes (.ofCascade p.region p.R p.newΛ) d.T.hLR X.1) := by
+  obtain ⟨q, hq⟩ : ∃ q, q = #(compCubes (.ofCascade p.region p.R p.newΛ) d.T.hLR X.1) := ⟨_, rfl⟩
+  obtain ⟨W, hW⟩ : ∃ W, W = C.L * (C.M * C.R (n + 1)) := ⟨_, rfl⟩
+  have hN := d.isRegionStep.newΛ_eq
+  have h1 := numbersCost_step_le (hΛ := hN) (w := d.weights) (hF := d.measurable_F) (𝒜 := d.𝒜) (hS := d.measurableSet_S) (op := op) hb0 hb X
+  have h2 := boundaryCost_step_le (hΛ := hN) (w := d.weights) (hF := d.measurable_F) (𝒜 := d.𝒜) (hS := d.measurableSet_S) hB₀ X
+  have h3 := cellCost_step_le (hΛ := hN) (w := d.weights) (hF := d.measurable_F) (𝒜 := d.𝒜) (hS := d.measurableSet_S) (β' := β') hE₁ hcoef X
+  have hM1 : 1 ≤ C.M := pow_pos C.L_pos C.eM
+  have hL1 : 1 ≤ C.L := C.L_pos
+  -- the powers of the scales
+  have hMR : C.M * C.R (n + 1) ≤ W := hW ▸ Nat.le_mul_of_pos_left _ hL1
+  have w1 : ((C.R (n + 1) : ℕ) : ℝ) ^ 4 ≤ (W : ℝ) ^ 4 := pow_le_pow_left₀ (Nat.cast_nonneg _) (Nat.cast_le.2 ((Nat.le_mul_of_pos_left _ hM1).trans hMR)) 4
+  have w2 : ((C.M * C.R (n + 1) : ℕ) : ℝ) ^ 4 ≤ (W : ℝ) ^ 4 := pow_le_pow_left₀ (Nat.cast_nonneg _) (Nat.cast_le.2 hMR) 4
+  have hq0 : (0 : ℝ) ≤ q := Nat.cast_nonneg _
+  have hD7 := PolymerGrid.D7_pos.le
+  -- the costs of the cubes
+  have e1 : b * (3 ^ 4 * q * (C.M * C.R (n + 1)) ^ 4 : ℕ) ≤ 81 * b * (W : ℝ) ^ 4 * q := by
+    have h := mul_le_mul_of_nonneg_left w2 (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 81) hb0) hq0)
+    push_cast at h ⊢
+    linarith only [h]
+  have e2 : 2 * 104 ^ 4 * PolymerGrid.D7 * Φ.c.B₀ * ((C.R (n + 1) : ℝ) ^ 4 * (5 ^ 4 * q : ℕ)) ≤ 2 * 104 ^ 4 * PolymerGrid.D7 * Φ.c.B₀ * 5 ^ 4 * (W : ℝ) ^ 4 * q := by
+    have h := mul_le_mul_of_nonneg_left w1 (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2 * 104 ^ 4 * 5 ^ 4) hD7) hB₀) hq0)
+    push_cast at h ⊢
+    linarith only [h]
+  have e3 : E₁ * (2 * (CE + 1) * (q * W ^ 4 : ℕ)) = E₁ * (2 * (CE + 1)) * (W : ℝ) ^ 4 * q := by
+    push_cast
+    ring
+  rw [← hW, ← hq]
+  rw [← hq] at h1 h2 h3
+  rw [← hW] at h3
+  refine (add_le_add (add_le_add h1 h2) h3).trans ?_
+  rw [sum_add_distrib, sum_add_distrib]
+  linarith only [e1, e2, e3]
+
 open Classical in
 /-- **The relative factor after a step** (Core, `lem:step-relative-factor`), with the cost `C (LMR_{n+1})⁴` of a cube of the component. -/
 theorem factor_formed_le [ConnectedSpace G.carrier] {op : ℕ → ROperationParams} {E₁ β' CE b : ℝ}
@@ -134,9 +182,6 @@ theorem factor_formed_le [ConnectedSpace G.carrier] {op : ℕ → ROperationPara
   set W := C.L * (C.M * C.R (n + 1)) with hW
   have hmass := d.componentMass_formed_le (heM₁ := heM₁) num hγ₀ hη hL ht hrσ hg0 hgε hε hA₀ hA₁ hB₃ hK₁ hϑ0 hϑc hϑ hε2 hgain (op (n + 1)) (op n) b₁ X
   have hN := d.isRegionStep.newΛ_eq
-  have h1 := numbersCost_step_le (hΛ := hN) (w := d.weights) (hF := d.measurable_F) (𝒜 := d.𝒜) (hS := d.measurableSet_S) (op := op) hb0 hb X
-  have h2 := boundaryCost_step_le (hΛ := hN) (w := d.weights) (hF := d.measurable_F) (𝒜 := d.𝒜) (hS := d.measurableSet_S) hB₀ X
-  have h3 := cellCost_step_le (hΛ := hN) (w := d.weights) (hF := d.measurable_F) (𝒜 := d.𝒜) (hS := d.measurableSet_S) (β' := β') hE₁ hcoef X
   have hR : 1 ≤ C.R (n + 1) := Nat.pos_of_ne_zero fun h ↦ by
     have h' := d.T.hLR
     rw [h, mul_zero] at h'
@@ -145,26 +190,11 @@ theorem factor_formed_le [ConnectedSpace G.carrier] {op : ℕ → ROperationPara
   have hL1 : 1 ≤ C.L := C.L_pos
   -- the powers of the scales
   have hMR : C.M * C.R (n + 1) ≤ W := Nat.le_mul_of_pos_left _ hL1
-  have w1 : ((C.R (n + 1) : ℕ) : ℝ) ^ 4 ≤ (W : ℝ) ^ 4 := pow_le_pow_left₀ (Nat.cast_nonneg _) (Nat.cast_le.2 ((Nat.le_mul_of_pos_left _ hM1).trans hMR)) 4
-  have w2 : ((C.M * C.R (n + 1) : ℕ) : ℝ) ^ 4 ≤ (W : ℝ) ^ 4 := pow_le_pow_left₀ (Nat.cast_nonneg _) (Nat.cast_le.2 hMR) 4
   have w3 : ((C.M : ℕ) : ℝ) ^ 4 ≤ (W : ℝ) ^ 4 := pow_le_pow_left₀ (Nat.cast_nonneg _) (Nat.cast_le.2 ((Nat.le_mul_of_pos_right _ hR).trans hMR)) 4
   have hq0 : (0 : ℝ) ≤ q := Nat.cast_nonneg _
-  have hD7 := PolymerGrid.D7_pos.le
   set mx := max 0 (Real.log (Real.sqrt (8 * Real.pi / γ))) with hmx
   have hmx0 : 0 ≤ mx := le_max_left _ _
   have hlog4 : 0 ≤ Real.log 4 := Real.log_nonneg (by norm_num)
-  -- the costs of the cubes
-  have e1 : b * (3 ^ 4 * q * (C.M * C.R (n + 1)) ^ 4 : ℕ) ≤ 81 * b * (W : ℝ) ^ 4 * q := by
-    have h := mul_le_mul_of_nonneg_left w2 (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 81) hb0) hq0)
-    push_cast at h ⊢
-    linarith only [h]
-  have e2 : 2 * 104 ^ 4 * PolymerGrid.D7 * Φ.c.B₀ * ((C.R (n + 1) : ℝ) ^ 4 * (5 ^ 4 * q : ℕ)) ≤ 2 * 104 ^ 4 * PolymerGrid.D7 * Φ.c.B₀ * 5 ^ 4 * (W : ℝ) ^ 4 * q := by
-    have h := mul_le_mul_of_nonneg_left w1 (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2 * 104 ^ 4 * 5 ^ 4) hD7) hB₀) hq0)
-    push_cast at h ⊢
-    linarith only [h]
-  have e3 : E₁ * (2 * (CE + 1) * (q * W ^ 4 : ℕ)) = E₁ * (2 * (CE + 1)) * (W : ℝ) ^ 4 * q := by
-    push_cast
-    ring
   -- the number of the pairs
   have e4 : (4 : ℝ≥0∞) ^ #(univ.filter fun e : (C.s (n + 1) hk).Idx ↦ sCube hk e ∈ compCubes (.ofCascade p.region p.R p.newΛ) d.T.hLR X.1) ≤
       ENNReal.ofReal (Real.exp (Real.log 4 * (W : ℝ) ^ 4 * q)) := by
@@ -197,9 +227,7 @@ theorem factor_formed_le [ConnectedSpace G.carrier] {op : ℕ → ROperationPara
   set aZ : OldIn d.T p.region p.R p.newΛ X.1 → ℝ := fun Z ↦
     t.1.numbersCost Φ.c Φ.s.g op K.𝔫.F.γr (zs Z) + t.1.boundaryCost Φ.c (zs Z) + t.1.cellCost Φ.c (zs Z) E₁ β' Φ.s.ĝ with haZ
   set cK := (81 * b + 2 * 104 ^ 4 * PolymerGrid.D7 * Φ.c.B₀ * 5 ^ 4 + E₁ * (2 * (CE + 1))) * (W : ℝ) ^ 4 * q with hcK
-  have hcost := le_trans (c := ∑ Z, aZ Z + cK) (add_le_add (add_le_add h1 h2) h3) (by
-    rw [haZ, sum_add_distrib, sum_add_distrib, hcK]
-    linarith only [e1, e2, e3])
+  have hcost := d.costs_formed_le (op := op) hB₀ hE₁ hcoef hb0 hb b₁ X
   have hfac : (∏ Z : OldIn d.T p.region p.R p.newΛ X.1, Φ.factor op K heM₁ E₁ β' t Z.1) =
       (∏ Z, ENNReal.ofReal (Real.exp (aZ Z))) * ∏ Z : OldIn d.T p.region p.R p.newΛ X.1, t.1.componentMass Φ.c Φ.Sp t.2 (op n) heM₁ (2 * (op n).aStar) Φ.s.g Z.1 :=
     prod_mul_distrib
