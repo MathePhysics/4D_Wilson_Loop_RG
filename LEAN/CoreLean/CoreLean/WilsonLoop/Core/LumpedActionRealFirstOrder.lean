@@ -1,7 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StageActionSupport
-public import CoreLean.WilsonLoop.Core.BoxActionCriticalLabel
 public import CoreLean.WilsonLoop.Core.FarPlaquetteSlice
 public import CoreLean.WilsonLoop.Core.FirstOrderRealPair
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Expansion
@@ -20,6 +18,10 @@ derivative is the first order of the action at the base `W` (`Core/FirstOrderRea
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.expMul_boxLieField_apply`: the data of the last stage at
   a field `B'` with values in `𝔤`.
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.pairMinimiser_apply_of_notMem_bondsIn`: the
+  configuration of a stage off the support.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.plaquetteActionOn_localMinimiser_sub_eq`: the plaquettes off
+  the support cancel for two minimal configurations.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le_real`.
 
 ## References
@@ -94,6 +96,31 @@ end Label.IsSmallOld
 variable [NeZero N] [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {L : ℕ} {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
 
+/-- **The configuration of a stage off the support** (Core, `def:label`, the convention after
+`def:successive-sequences`): at complex data which on the layers of the stage `m` are those of the
+centre moved by at most `s`, it is at the bonds which are not in `X ∩ W⁺` the field of the centre,
+the datum of the layer zero. -/
+theorem HasSupportMovedMinimiser.pairMinimiser_apply_of_notMem_bondsIn
+    (hS : HasSupportMovedMinimiser K hr hG Kd) {eMc : ℕ} (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
+    {C : CubeSystem} {𝔫 : StageNumbers C G} (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc) {n : ℕ}
+    {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : ℓ.IsSmallOld P X}
+    {hL : 28 ≤ C.L} {a : ℝ} (ha : 0 ≤ a) (haK : Kd.Cd' * a ≤ K.a₁v)
+    {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG} (hZ : hX.IsRegularCentre hL 𝔫 Kd a Z) {m : ℕ}
+    (hm : P.oldOrder n + m ≤ n) {W : ComplexData N C.toScales} {s : ℝ} (hs₀ : 0 ≤ s)
+    (hs : s ≤ 1 / 9) (hsa : s ≤ Kd.Cd * a)
+    (hW : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds i hi)
+      ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex i) s (W i))
+    {b : Fin 4 × Site C.size} (hb : b ∉ bondsIn (ℓ.componentSupport X)) :
+    hX.pairMinimiser hL 𝔫 Z m W b.1 b.2 = (Z.field m).toConfig b.1 b.2 := by
+  have h := ComplexData.layerRows_toLayer_mem_rowPolydiscC (D := hX.stageLocalSeq hL 𝔫 m) (V := W)
+    (V' := (hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex) hs₀
+    (by linarith [Real.log_two_gt_d9]) hW
+  rw [ComplexData.toLayer_toComplex] at h
+  exact ((hS.isBackgroundCentre hMc h𝔫 ha haK hZ).isBase m
+    hm).complexAxialMinimiser_apply_of_notMem_bondsIn
+      (h𝔫.minimiserHyp_stageLocalSeq hX hL m).hasCollar
+      ⟨h.1, h.2.trans (hZ.radius_eq ▸ hsa)⟩ hb
+
 /-- **The lumped action at a real field `B'`** (Core, `prop:wilson-local-complex`, Step B, (B1);
 `def:label-data`): there are `K_⋄ ≥ 1` and `c₀ > 0`, and for every `a > 0` with `2a ≤ c₀` a number
 `c_⋄ > 0`, chosen before the lattice, the label and the fields, with the following property.  Let
@@ -101,7 +128,8 @@ variable [NeZero N] [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {h
 `C₂₄M⁷ε ≤ c_⋄`, let `0 < r_⋄ ≤ ε` with `K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄ ≤ c_⋄`, and `‖𝔠‖_∞ ≤ r_⋄`.  Let the
 data of the last stage at `(𝔠, 0)` have values `W` in `G`, and let `B'` have values in `𝔤`,
 `‖B'‖_∞ ≤ r_⋄`, with regular data `e^{iB'}W`.  Then for every weight the lumped action at
-`(𝔠, (B', 0))` is the action of the minimal configuration for `e^{iB'}W`. -/
+`(𝔠, (B', 0))` is the action of the minimal configuration for `e^{iB'}W` on the support `X ∩ W⁺`,
+continued by the field of the centre, the datum of the layer zero. -/
 theorem HasSupportMovedMinimiser.exists_lumpedAction_eq_action_localMinimiser
     (hS : HasSupportMovedMinimiser K hr hG Kd) {eMc : ℕ} (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     {c₉ B₈ c₁₀ c₁₄ C₂₄ : ℝ} (hc₁₄ : 0 < c₁₄) (hC₂₄ : 1 ≤ C₂₄)
@@ -122,12 +150,10 @@ theorem HasSupportMovedMinimiser.exists_lumpedAction_eq_action_localMinimiser
       IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
         (ℓ.componentSupport X)
         (Data.expMul 𝔫.cubeTest.hG (hX.boxLieField hL 𝔫.cubeTest.hG B'.toField) W) K.a₁v →
-      ∀ w, hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V) F w (𝔠, (B', 0)) -
-        plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w (hX.pairMinimiser hL 𝔫 Z P.depth W.toComplex) =
-        plaquetteActionOn (ℓ.componentSupport X) w ((hX.localMinimiser hL 𝔫 P.depth
+      ∀ w, hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V) F w (𝔠, (B', 0)) =
+        plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w ((hX.localMinimiser hL 𝔫 P.depth
           (Data.expMul 𝔫.cubeTest.hG (hX.boxLieField hL 𝔫.cubeTest.hG B'.toField)
-            W)).extend 1).toConfig -
-        plaquetteActionOn (ℓ.componentSupport X) w (hX.pairMinimiser hL 𝔫 Z P.depth W.toComplex) := by
+            W)).extend (Z.field P.depth)).toConfig := by
   obtain ⟨c₁, hc₁, hlast⟩ := hbox.exists_isMoveOn_of_isPairCentre hc₁₄ hC₂₄
   obtain ⟨Kc, c₀, hKc, hc₀, hconf⟩ := hS.exists_plaquetteActionOn_pairLabelConfig_zero_eq hMc
   have ha₁ := K.a₁v_pos
@@ -175,32 +201,62 @@ theorem HasSupportMovedMinimiser.exists_lumpedAction_eq_action_localMinimiser
         (hX.pairLabelConfig hL 𝔫 Z (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V (𝔠.move V)
           B'.toField F) (0 : ℓ.ComplexStageCoordinates P.toOperationParams X hG).toForms 0) := rfl
   rw [hlump, hA0, hconf h𝔫 h𝔱 hZ.isRegularCentre hZ.coord_eq hy₀ (hyK.trans hs) hmove w]
-  have hmove₀ := (hlast h𝔫 h𝔱 hZ (hsm.trans (min_le_left _ _)) hrd hrdε h𝔠).1
-    (B' := 0) (by rw [norm_zero]; exact hrd.le)
-  rw [← hy, Label.IsSmallOld.BoxCoordinates.toField_zero] at hmove₀
-  rw [hW]
-  rw [hS.plaquetteActionOn_pairMinimiser_sub_eq hMc h𝔫 (by positivity) (by linarith)
-    hZ.isRegularCentre hdepth.le (s := y) (by nlinarith) (by linarith [Real.log_two_gt_d9])
-    (DomainSeq.exists_rows_of_isMoveOn hy₀.le (by linarith) (by rw [hZd]; exact hmove₀))
-    (DomainSeq.exists_rows_of_isMoveOn hy₀.le (by linarith) (by rw [hZd]; exact hmove))
-    (fun b _ _ _ ↦ by
-      have hnb : (b.1, b.2.cast C.cellNum_zero.symm) ∉ hX.boxBonds hL 0 (Nat.zero_le _) :=
-        fun hb ↦ (Nat.not_lt_of_ge (hX.oldOrder_le_of_mem_boxBonds hL hb)) hX.isActive.one_le_oldOrder
-      unfold Label.IsSmallOld.lastStageDataAt Label.IsSmallOld.lastStageData
-      by_cases hh : (b.1, b.2.cast C.cellNum_zero.symm) ∈ hX.stageDataBonds hL 𝔫 P.depth 0 (Nat.zero_le _)
-      · rw [ComplexData.piecewise_apply_of_mem _ hh, ComplexData.piecewise_apply_of_mem _ hh,
-          ComplexData.piecewise_apply_of_notMem _ hnb, ComplexData.piecewise_apply_of_notMem _ hnb]
-      · rw [ComplexData.piecewise_apply_of_notMem _ hh, ComplexData.piecewise_apply_of_notMem _ hh]) w]
-  refine congrArg (· - _) ?_
-  refine plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := 1) fun b hb ↦ ?_
-  change b ∈ bondsIn (ℓ.componentSupport X) at hb
-  rw [Config.gauge_one, GField.toConfig_apply, SupportField.extend_of_mem 1 _ hb,
-    ← hS.pairMinimiser_toComplex_eq hMc h𝔫 h𝔱 (by positivity) (by linarith) hZ.isRegularCentre
-      hdepth.le hreg (η := y) hy₀.le (by linarith) (by nlinarith) (fun i hi b hb ↦ by
-        rw [hZd, hlayer hi hb]
-        exact hmove i hi b hb) hb]
-  rw [Label.IsSmallOld.pairMinimiser, Label.IsSmallOld.pairMinimiser,
-    Label.IsSmallOld.complexLocalMinimiser, Label.IsSmallOld.complexLocalMinimiser, ← hlayer']
+  have hmove' i (hi : i ≤ C.k) : G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi)
+      ((hX.realLabelData hL 𝔫 Z.data Z.coord P.depth).toComplex i) y
+      ((Data.expMul 𝔫.cubeTest.hG (hX.boxLieField hL 𝔫.cubeTest.hG B'.toField) W).toComplex i) :=
+    fun b hb ↦ by
+      rw [hZd, hlayer hi hb]
+      exact hmove i hi b hb
+  refine plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := 1) fun b _ ↦ ?_
+  rw [Config.gauge_one, GField.toConfig_apply]
+  have hya : y ≤ Kd.Cd * (2 * a) := by nlinarith
+  rw [Label.IsSmallOld.pairMinimiser, Label.IsSmallOld.complexLocalMinimiser, ← hlayer']
+  by_cases hbW : b ∈ bondsIn (ℓ.componentSupport X)
+  · rw [SupportField.extend_of_mem _ _ hbW]
+    exact hS.pairMinimiser_toComplex_eq hMc h𝔫 h𝔱 (by positivity) (by linarith) hZ.isRegularCentre
+      hdepth.le hreg hy₀.le (by linarith) hya hmove' hbW
+  · rw [SupportField.extend_of_notMem _ _ hbW]
+    exact hS.pairMinimiser_apply_of_notMem_bondsIn hMc h𝔫 (by positivity) (by linarith)
+      hZ.isRegularCentre hdepth.le hy₀.le (by linarith) hya hmove' hbW
+
+/-- **The plaquettes off the support cancel for two minimal configurations** (Core, the convention
+after `def:successive-sequences`): if the data `V` and `V'` of a stage agree on the layer zero, the
+difference of the actions on `X` of the two minimal configurations, continued by the same field off
+`X ∩ W⁺`, is that of the plaquettes in `X ∩ W⁺`. -/
+theorem Label.IsSmallOld.plaquetteActionOn_localMinimiser_sub_eq {eMc : ℕ} {C : CubeSystem}
+    {𝔫 : StageNumbers C G} (hS : 𝔫.MinimiserSetting K hr hG eMc) {n : ℕ} {ℓ : Label C n}
+    {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
+    (hL : 28 ≤ C.L) {m : ℕ} {V V' : Data G C.toScales} {a : ℝ} (ha : 0 ≤ a) (haK : a ≤ K.a₁v)
+    (hV : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X) V a)
+    (hV' : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X) V' a)
+    (h₀ : V'.background = V.background) (F : GField G C.size)
+    (ζ : Site C.size × Fin 4 × Fin 4 → ℝ) :
+    plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ
+          ((hX.localMinimiser hL 𝔫 m V').extend F).toConfig -
+        plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ
+          ((hX.localMinimiser hL 𝔫 m V).extend F).toConfig =
+      plaquetteActionOn (ℓ.componentSupport X) ζ
+          ((hX.localMinimiser hL 𝔫 m V').extend 1).toConfig -
+        plaquetteActionOn (ℓ.componentSupport X) ζ
+          ((hX.localMinimiser hL 𝔫 m V).extend 1).toConfig := by
+  have hext (U : SupportField G (ℓ.componentSupport X)) :
+      plaquetteActionOn (ℓ.componentSupport X) ζ (U.extend F).toConfig =
+        plaquetteActionOn (ℓ.componentSupport X) ζ (U.extend 1).toConfig :=
+    sum_congr rfl fun p hp ↦ congrArg _ (actionTerm_congr_of_bondsIn hp fun b hb ↦ by
+      rw [GField.toConfig_apply, GField.toConfig_apply, SupportField.extend_of_mem _ _ hb,
+        SupportField.extend_of_mem _ _ hb])
+  rw [(hS.minimiserHyp_stageLocalSeq hX hL m).hasCollar.plaquetteActionOn_sub_eq ζ
+    fun b _ h₁ h₂ ↦ ?_, inter_eq_right.2 (ℓ.componentSupport_subset X), hext, hext]
+  rw [GField.toConfig_apply, GField.toConfig_apply]
+  by_cases hb : b ∈ bondsIn (ℓ.componentSupport X)
+  · have key {U : Data G C.toScales} (hU : IsRegularData 𝔫.cubeTest.hr
+        (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X) U a) :=
+      extend_background_apply_of_notMem_Ω_one
+        (localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL ha haK hU).2 h₁ h₂
+    have h := (key hV').trans ((congrFun₂ h₀ _ _).trans (key hV).symm)
+    rw [SupportField.extend_of_mem _ _ hb, SupportField.extend_of_mem _ _ hb] at h
+    rw [SupportField.extend_of_mem _ _ hb, SupportField.extend_of_mem _ _ hb, h]
+  · rw [SupportField.extend_of_notMem _ _ hb, SupportField.extend_of_notMem _ _ hb]
 
 /-- **The first order of the lumped action at real averages** (Core, `prop:wilson-local-complex`,
 Step B, (B1)(ii), on the real slice): there are `δ > 0` and `ϱ`, depending on the numbers `K` and
@@ -384,9 +440,21 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le_real
       (t : ℂ) • (hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β := by
     rw [map_smul, Complex.coe_smul]
   rw [hrow] at hexp
-  have hdiffval := congrArg₂ (· - ·) hv hv₀
-  rw [sub_sub_sub_cancel_right, sub_sub_sub_cancel_right] at hdiffval
-  replace hexp := (congrArg norm (congrArg₂ (· - ·) hdiffval
+  -- the plaquettes off the support cancel, as `B'` does not enter the data of the layer zero
+  have hsub := Label.IsSmallOld.plaquetteActionOn_localMinimiser_sub_eq h𝔫 hX hL ha₁v.le le_rfl hWv
+    (hreg.mono hreg₁) (funext₂ fun μ x ↦ by
+      have h₁ := hX.isActive.one_le_oldOrder
+      have hβ₀ : LieSpace.val ((t • β) 0 (μ, x.cast C.cellNum_zero.symm)) = 0 := by
+        by_contra h
+        rw [Pi.smul_apply, Pi.smul_apply, map_smul] at h
+        have := hX.oldOrder_le_of_mem_boxBonds hL
+          (hβfar 0 (Nat.zero_le _) _ (right_ne_zero_of_smul h)).1
+        omega
+      rw [Data.background_apply, Data.background_apply, Data.expMul_apply,
+        LieSpace.val_injective (hβ₀.trans (map_zero _).symm)]
+      simp) (Z.field P.depth) 1
+  rw [← hsub] at hexp
+  replace hexp := (congrArg norm (congrArg₂ (· - ·) (congrArg₂ (· - ·) hv hv₀)
     (DomainSeq.actionFirstOrder_smul 1 (t : ℂ) _).symm)).trans_le hexp
   rw [zero_add, smul_eq_mul, htB]
   refine hexp.trans_eq ?_
