@@ -140,7 +140,7 @@ def Label.RChoice.IsThirdLinkRegularTerm {C : CubeSystem} {n : ℕ} {ℓ : Label
     ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀ (V.gauge v)
     (ρ.boxesBackground 𝔫 R s P Vt) Vn U X 𝒵 →
   IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-    (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport ρ.treated)
+    (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
     (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams (ℓ.bodyDomain X 0) 𝒵.chain).data ε
 
 namespace ParameterConstants.TubeSetting
@@ -289,7 +289,7 @@ theorem exists_hasBodyCentreTerms [ConnectedSpace G.carrier] {r : ℝ}
     (by rw [← mul_assoc, mul_comm _ (2 : ℝ)]; exact mul_le_mul_of_nonneg_right hC₀ ha.le)
     (by positivity) h (hthird β x hx hn t ht hρ hy h)
     (hPN.toIsChainNumbers.of_B₃_mul_a₁v_le
-      (hN₁.trans (min_le_left _ _))) hCd hstage hdata.isSmall
+      (hN₁.trans (min_le_left _ _))) hstage hdata.isSmall
     (hbound ((le_max_left _ _).trans hA₁₂) hA₁ le_rfl) hε
   have hε₀ : c ≤ ε := (le_mul_of_one_le_left hc.le hA₁).trans
     (hbound ((le_max_left _ _).trans hA₁₂) hA₁ (by
