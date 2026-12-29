@@ -76,7 +76,7 @@ variable {h : IsRegionStep 𝒲 D f T t' Ω R Λ} {hn₀ : n ≤ Φ.D₀.toSeqDo
 omit [ConnectedSpace G.carrier] [Fact ((refStep T Ω R Λ).seqDom.IsWide (refStep T Ω R Λ).seqDom.collarDomain)] in
 /-- **At almost every field the old term has a history at almost every inner variable.** -/
 theorem ae_mem (h : IsRegionStep 𝒲 D f T t' Ω R Λ) (ht : Φ.IsStepTerm hn₀ Rf D t) : ∀ᵐ y ∂t.stepTermMeasure Φ.c f T Ω R Λ, ∀ᵐ Ain, (y, Ain) ∉ badInner f h.split.reference Ω R Λ :=
-  ht.isTerm.ae_mem_history ht.weight_one h.split.reference h.split.isBoundaryChange h.split.numbers (h.split.outer Ω) h.R_sub h.Λ_sub
+  ht.isTerm.ae_mem_history h.split.reference ht.weight_one h.split.isBoundaryChange h.split.numbers (h.split.outer Ω) h.R_sub h.Λ_sub
 
 /-- **The weights vanish at the fields which are not good.** -/
 theorem weight_eq_zero {y : t.stepTermField Φ.c f T Ω R Λ} (hy : y ∈ Q) (hy' : y ∉ goodFields f h.split.reference Ω R Λ t' Q) :
@@ -142,7 +142,7 @@ theorem exp_eq (i : o.Inner) (hi : o.IsGoodInner i) (hP : ∀ y, o.IsInnerPot i 
     (Ed := fun X => (i.X y).detPolymer 𝒲.Br_eq X) (b := fun Y => o.Vb y Y (Ao y)) (V := fun Y => o.Vr i y Y (Ao y))
     (Tl := fun Y => ba.A.tailOuterPot ((S₀).innerSet Λ) ba.u.rr Y ⟨(o.Dy y).U, 0, 0, _root_.CoreLean.current (aC ba.walk) (S₀).P.hG (o.Dy y).U⟩
       (ba.A.dataOf (S₀).size_eq ((Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).outerBonds Λ) ((fieldStep h.split.reference y.1).outerField Λ (stepTermAout y.1))))
-    (vR := i.vR y) (vW := i.vW y) (𝒥 := o.innerExp i hP y) ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m h.split.reference (isRealUnitAverage (h := h) y) (o.tail_eq_zero (h := h) y i hi) hcd (hi.weightR y) (hi.weightW y) (by unfold innerExp; rfl)
+    (vR := i.vR y) (vW := i.vW y) (𝒥 := o.innerExp i hP y) ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m h.split.reference (isRealUnitAverage (h := h) y) (o.tail_eq_zero (h := h) y i hi) hcd (hi.weightR y) (hi.weightW y) (by unfold innerExp; congr 1)
 
 include hQ in
 /-- **The integrand of the new term at a good field** (`thm:step-density`): the product of the local weights times the exponential of the old exponent at the new background, of the real parts of the numbers `P(X)`, and
