@@ -2576,6 +2576,7 @@ public import CoreLean.WilsonLoop.Core.StageCascade
 public import CoreLean.WilsonLoop.Core.StageCascadeContinuity
 public import CoreLean.WilsonLoop.Core.StageCascadeStep
 public import CoreLean.WilsonLoop.Core.StageCellGauge
+public import CoreLean.WilsonLoop.Core.StageChainAction
 public import CoreLean.WilsonLoop.Core.StageChainBonds
 public import CoreLean.WilsonLoop.Core.StageChainBounds
 public import CoreLean.WilsonLoop.Core.StageChainChangeOfVariables

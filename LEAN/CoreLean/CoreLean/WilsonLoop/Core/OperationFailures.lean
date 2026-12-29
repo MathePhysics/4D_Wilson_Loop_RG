@@ -265,7 +265,7 @@ theorem HasSupportMovedMinimiser.exists_le_action_of_failsFirst (hL28 : 28 ≤ L
       have h4 : (0 : ℝ) ≤ (S.L : ℝ) ^ κ.eMc := by positivity
       linarith only [h3, h4]
     obtain ⟨p, hp, hdev⟩ := hX.exists_plaqDev_of_boxTestFactorAt_lt_one hL hlp hS h𝔱 (S.κs_pos.trans_eq hnum.κs_eq.symm) hCΛ hεn0 hεn hε₁0 f₂ f₆ (by positivity) hdR f₃ hV h
-    have key := hX.le_regionAction_of_boxTestFactorAt_lt_one hL (g := g) (by positivity) hU (fun q hq ↦ (hX.plaqDev_le_of_mem_componentConfigs_of_mem_Ω hL hS h𝔱 hQ hs hacs hsm₀ hε₁0 hεε hreg₀ hU hq).trans (mul_le_mul_of_nonneg_right hα (sq_nonneg _)))
+    have key := hX.le_regionAction_of_boxTestFactorAt_lt_one hL (g := g) (by positivity) hU (fun q hq ↦ (hX.plaqDev_le_of_mem_componentConfigs_of_mem_Ω hL hS h𝔱 hQ hs hacs hsm₀ hε₁0 hεε hreg₀ hU fun x hx ↦ ⟨Label.componentInterior_subset_wilsonInnerSites (hq x hx).1, (hq x hx).2⟩).trans (mul_le_mul_of_nonneg_right hα (sq_nonneg _)))
       (f₄.trans (min_le_right _ _)) hp hdev.le
     rw [show g n = S.coupling n from hnum.g_eq n le_rfl, add_zero]
     exact f₅ _ key
