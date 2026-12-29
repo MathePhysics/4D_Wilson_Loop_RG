@@ -416,7 +416,7 @@ theorem StepWorld.exists_splitSetting (𝒲 : StepWorld Φ) (hk : n < C.k) {ϱ :
       P.bare_le hdat hk
   · rcases Nat.eq_zero_or_pos n with h0 | hn
     · refine CoreTerm.dataRegularAtStep_zero hS 𝒲.isOldTests
-      𝒲.mean.usesAxialOrMeanTransports h0 P.hyp.numbers (fun Ω => (t.label.regionSupport_sites_zero (hLR := hLR) (h1 := heM) (h2 := hRM) h0).le) ?_
+        𝒲.mean.usesAxialOrMeanTransports h0 P.hyp.numbers (fun Ω => (t.label.regionSupport_sites_zero (hLR := hLR) (h1 := heM) (h2 := hRM) h0).le) ?_
       exact (congrArg (fun m => 2 * (Φ.c.historyTests.ε m).toReal) h0).trans_le P.bare_le
     · exact (hdat hn).atStep fun Ω => t.label.regionSupport_subset (hLR := hLR) (h1 := heM) (h2 := hRM)
   · have key : ∀ D D' : DomainSeq C.toScales C.eM C.eM_le_mT 27, D = D' → (show Set (Tor (Lattices.ellT C.L C.mT)) from D.toSeqDom.collarDomain) = D'.toSeqDom.collarDomain := by
