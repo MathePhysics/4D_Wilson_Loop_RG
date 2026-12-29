@@ -158,25 +158,31 @@ end Step
 section Comparison
 
 variable [NeZero N] [CompactSpace G.carrier] {κ : DensityConstants C G} {hk : n < C.k}
-  {ℓ : Label C (n + 1)} {c : (C.s (n + 1) hk).Idx} {c₀ Cα δ a : ℝ}
+  {ℓ : Label C (n + 1)} {c : (C.s (n + 1) hk).Idx} {c₀ Cα δ a a₁ : ℝ}
 
 /-- **The configurations of a component near a failed test** (Core,
-`lem:component-configurations`(ii)): let `V` be data of a label `ℓ` of the order `n + 1` which are
-regular with the constant `a ≤ c₀`, `U₁` a minimal configuration in the axial gauge for them on the
-torus, `X` a region such that the points `H` within the distance `2MR_{n+1}a_{n+1}` of a cube `□'` of
-`𝗌_{n+1}` lie in `X` and in `Ω_n ∖ Ω_{n+1}`, and `U₂ ∈ 𝒦_X` at the fields of `X`.  Then for every set
+`lem:component-configurations`(ii)): let `X` be a region of a label `ℓ` of the order `n + 1` such
+that the points `H` within the distance `2MR_{n+1}a_{n+1}` of a cube `□'` of `𝗌_{n+1}` lie in `X` and
+in `Ω_n ∖ Ω_{n+1}`, and `U₂ ∈ 𝒦_X` at the fields `V` of `X`.  Let `U₁` be a minimal configuration in the
+axial gauge, on the torus, of a sequence whose layer `n` contains `H`, for data `V₁` which are
+regular with a constant `a₁ ≥ a` and equal `V_n` on the bonds of `T^{(n)}` in `H`.  Then for every set
 `Pl` of positive plaquettes based within a distance `ρ ≤ ¾MR_{n+1}a_{n+1}` of `□'`, the actions of
-`U₁` and `U₂` on `Pl` differ by at most `C_𝒦 (LMR_{n+1})⁴ a² e^{-δLMR_{n+1}}`,
-`C_𝒦 = 2592 Cα (B₃ + Cα)`. -/
+`U₁` and `U₂` on `Pl` differ by at most `C_𝒦 (LMR_{n+1})⁴ a₁² e^{-δLMR_{n+1}}`,
+`C_𝒦 = 2592 Cα (B₃ + Cα)`.
+
+In the Core `U₁` is the background of the term, whose data is regular if the fields outside `X` are;
+here it may be the background of any other field which equals `V_n` near `□'`. -/
 theorem abs_regionAction_sub_le_of_mem_componentConfigs
     (H : κ.minimiser.IsLayerComparisonConstants κ.hr κ.hG κ.eMc c₀ Cα δ)
-    (hK : κ.minimiser.IsMinimalOrbit κ.hr κ.hG) (hfit : κ.minimiser.Fits ℓ.toDomainSeq)
-    (h𝔱 : κ.𝔱 = TransportRule.mean C.toScales κ.hr κ.hG)
-    {heM₁ : κ.minimiser.eM₁ ≤ C.mT + C.k} (ha : 0 ≤ a) (hac : a ≤ c₀) {V : Data G C.toScales}
-    (hV : IsRegularData κ.hr ℓ.toDomainSeq univ V a)
+    (hK : κ.minimiser.IsMinimalOrbit κ.hr κ.hG) (h𝔱 : κ.𝔱 = TransportRule.mean C.toScales κ.hr κ.hG)
+    {heM₁ : κ.minimiser.eM₁ ≤ C.mT + C.k} (ha : 0 ≤ a) (haa : a ≤ a₁) (hac : a₁ ≤ c₀)
+    {D₁ : DomainSeq C.toScales C.eM C.eM_le_mT 27} (hfit : κ.minimiser.Fits D₁)
+    (hD₁ : deviationHull hk c ⊆ D₁.Ω n) (hD₁' : Disjoint (deviationHull hk c) (D₁.Ω (n + 1)))
+    {V V₁ : Data G C.toScales} (hV₁ : IsRegularData κ.hr D₁ univ V₁ a₁)
+    (hVV₁ : ∀ b ∈ C.bondsWithin n hk.le (deviationHull hk c), V₁ n b.1 b.2 = V n b.1 b.2)
     {U₁ : SupportField G (univ : Finset (Site C.size))}
-    (hU₁ : IsMinimal κ.hr ℓ.toDomainSeq univ κ.hG κ.a₀v V U₁)
-    (hax₁ : ℓ.toDomainSeq.IsAxialGaugeOn univ κ.𝔱 κ.hr V U₁) {X : Finset (C.pi (n + 1) hk).Idx}
+    (hU₁ : IsMinimal κ.hr D₁ univ κ.hG κ.a₀v V₁ U₁) (hax₁ : D₁.IsAxialGaugeOn univ κ.𝔱 κ.hr V₁ U₁)
+    {X : Finset (C.pi (n + 1) hk).Idx}
     (hHX : deviationHull hk c ⊆ (C.pi (n + 1) hk).unionSites X)
     (hHn : deviationHull hk c ⊆ ℓ.Ω n) (hHn' : Disjoint (deviationHull hk c) (ℓ.Ω (n + 1)))
     {U₂ : GField G C.size} (hU₂ : U₂ ∈ ℓ.componentConfigs X κ heM₁ a V)
@@ -184,11 +190,12 @@ theorem abs_regionAction_sub_le_of_mem_componentConfigs
     {Pl : Finset (Site C.size × Fin 4 × Fin 4)}
     (hPl : Pl ⊆ plaquettesBasedIn (siteNbhd ((C.s (n + 1) hk).unionSites {c}) ρ)) :
     |regionAction (fun _ ↦ 1) Pl U₂.toConfig -
-        regionAction (fun _ ↦ 1) Pl (U₁.extend V.background).toConfig| ≤
-      2592 * Cα * (κ.minimiser.B₃ + Cα) * ((C.L * C.M * C.R (n + 1) : ℕ) : ℝ) ^ 4 * a ^ 2 *
+        regionAction (fun _ ↦ 1) Pl (U₁.extend V₁.background).toConfig| ≤
+      2592 * Cα * (κ.minimiser.B₃ + Cα) * ((C.L * C.M * C.R (n + 1) : ℕ) : ℝ) ^ 4 * a₁ ^ 2 *
         Real.exp (-δ * (C.L * C.M * C.R (n + 1) : ℕ)) := by
   obtain ⟨e, he, D₂, W₂, V₂, U', hMc, hXW, hagree, hreg₂, hdata, hmin₂, hax₂, rfl⟩ := hU₂
   have hB0 := κ.minimiser.B₃_nonneg
+  have ha₁ : 0 ≤ a₁ := ha.trans haa
   obtain ⟨hc0, hca, hCα, hδ, -⟩ := id H
   have hL1 : 1 ≤ C.L := C.L_pos
   have hn : n ≤ C.k := hk.le
@@ -203,9 +210,9 @@ theorem abs_regionAction_sub_le_of_mem_componentConfigs
   have hYH : Y ⊆ deviationHull hk c := deep_subset _ _
   have hYu : (C.grid (κ.eMc + n) (by have := κ.heMc; omega)).IsUnion Y :=
     (isUnion_deep _ _).of_dvd (Scales.grid_side_dvd _ _ (by omega))
-  have hY₁ : Y ⊆ (DomainSeq.Support.univ ℓ.toDomainSeq κ.minimiser.eM₁ heM₁ κ.minimiser.R₂).sites ∩
-      (ℓ.toDomainSeq.Ω n \ ℓ.toDomainSeq.Ω (n + 1)) := fun z hz ↦
-    mem_inter.2 ⟨mem_univ z, mem_sdiff.2 ⟨hHn (hYH hz), disjoint_left.1 hHn' (hYH hz)⟩⟩
+  have hY₁ : Y ⊆ (DomainSeq.Support.univ D₁ κ.minimiser.eM₁ heM₁ κ.minimiser.R₂).sites ∩
+      (D₁.Ω n \ D₁.Ω (n + 1)) := fun z hz ↦
+    mem_inter.2 ⟨mem_univ z, mem_sdiff.2 ⟨hD₁ (hYH hz), disjoint_left.1 hD₁' (hYH hz)⟩⟩
   have hYX : Y ⊆ ℓ.componentNbhd X 1 :=
     (hYH.trans hHX).trans (ℓ.unionSites_subset_componentNbhd X)
   have hiff : ∀ j, ∀ z ∈ Y, z ∈ D₂.Ω j ↔ z ∈ ℓ.Ω j := fun j z hz ↦ by
@@ -215,10 +222,11 @@ theorem abs_regionAction_sub_le_of_mem_componentConfigs
   have hY₂ : Y ⊆ W₂.sites ∩ (D₂.Ω n \ D₂.Ω (n + 1)) := fun z hz ↦
     mem_inter.2 ⟨hXW (hYX hz), mem_sdiff.2 ⟨(hiff n z hz).2 (hHn (hYH hz)),
       mt (hiff (n + 1) z hz).1 (disjoint_left.1 hHn' (hYH hz))⟩⟩
-  have hVV : EqOnBondsIn ((C.cells n hn).pointsIn Y) (V₂ n) (V n) := fun b hb ↦ by
+  have hVV : EqOnBondsIn ((C.cells n hn).pointsIn Y) (V₂ n) (V₁ n) := fun b hb ↦ by
     obtain ⟨h1, h2⟩ := mem_bondsIn.1 hb
     have h1' := hYH (mem_pointsIn.1 h1)
     have h2' := hYH (mem_pointsIn.1 h2)
+    rw [hVV₁ b (Scales.mem_bondsWithin.2 ⟨h1', h2'⟩)]
     exact hdata.1 n n.lt_succ_self b (mem_inter.2 ⟨ℓ.toDomainSeq.mem_layerBonds.2
       ⟨Or.inl (hHn h1'), disjoint_left.1 hHn' h1', disjoint_left.1 hHn' h2'⟩,
       Scales.mem_bondsMeeting.2 (Or.inl (hHX h1'))⟩)
@@ -252,45 +260,45 @@ theorem abs_regionAction_sub_le_of_mem_componentConfigs
   have hE0 : 0 < E := Real.exp_pos _
   have hE1 : E ≤ 1 := Real.exp_le_one_iff.2 (mul_nonpos_of_nonpos_of_nonneg (by linarith only [hδ])
     (Nat.cast_nonneg _))
-  have hUreg : U₁ ∈ regularFields ℓ.toDomainSeq univ κ.hG (κ.minimiser.B₃ * a) :=
-    (hK ℓ.toDomainSeq hfit heM₁ (DomainSeq.Support.univ ..)).mem_regularFields_of_isMinimal ha
-      (hac.trans hca) hV hU₁
+  have hUreg : U₁ ∈ regularFields D₁ univ κ.hG (κ.minimiser.B₃ * a₁) :=
+    (hK D₁ hfit heM₁ (DomainSeq.Support.univ ..)).mem_regularFields_of_isMinimal ha₁
+      (hac.trans hca) hV₁ hU₁
   have hplaq : ∀ p ∈ Pl, |1 * ((plaqDev (U'.extend V₂.background) p : ℝ) ^ 2 / 2) -
-      1 * ((plaqDev (U₁.extend V.background) p : ℝ) ^ 2 / 2)| ≤
-        2 * Cα * (κ.minimiser.B₃ + Cα) * a ^ 2 * E * q ^ 2 := by
+      1 * ((plaqDev (U₁.extend V₁.background) p : ℝ) ^ 2 / 2)| ≤
+        2 * Cα * (κ.minimiser.B₃ + Cα) * a₁ ^ 2 * E * q ^ 2 := by
     rintro ⟨x, μ, ν⟩ hp
     have hx := (mem_filter.1 (hPl hp)).2
     have h1 : |(plaqDev (U'.extend V₂.background) (x, μ, ν) : ℝ) -
-        plaqDev (U₁.extend V.background) (x, μ, ν)| ≤ 2 * (Cα * E * a * q) :=
+        plaqDev (U₁.extend V₁.background) (x, μ, ν)| ≤ 2 * (Cα * E * a₁ * q) :=
       H.abs_sub_le (S := C.toScales) rfl heMc hMc le_rfl le_rfl
-      (DomainSeq.Support.univ ℓ.toDomainSeq κ.minimiser.eM₁ heM₁ κ.minimiser.R₂) W₂ ha hac hV hreg₂
+      (DomainSeq.Support.univ D₁ κ.minimiser.eM₁ heM₁ κ.minimiser.R₂) W₂ ha₁ hac hV₁ (hreg₂.mono haa)
       hU₁ hmin₂ (h𝔱 ▸ hax₁) (h𝔱 ▸ hax₂) hn hYu hY₁ hY₂ hVV μ ν x (Nat.cast_nonneg _)
       (hdist x hx μ ν)
-    have hcor : plaqCorners x μ ν ⊆ univ ∩ ℓ.toDomainSeq.Ω n := fun w hw ↦ by
+    have hcor : plaqCorners x μ ν ⊆ univ ∩ D₁.Ω n := fun w hw ↦ by
       refine mem_inter.2 ⟨mem_univ w, by_contra fun h ↦ ?_⟩
-      have h2 := hdist x hx μ ν w hw w fun h' ↦ h (hHn (hYH h'))
+      have h2 := hdist x hx μ ν w hw w fun h' ↦ h (hD₁ (hYH h'))
       rw [dinf_self, Nat.cast_zero] at h2
       have h3 : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
       have h4 : 0 < (d + 22 * (C.L : ℝ) ^ κ.eMc) * (C.L : ℝ) ^ n := by positivity
       exact absurd h2 (not_le.2 h4)
-    have h2 : (plaqDev (U₁.extend V.background) (x, μ, ν) : ℝ) ≤ κ.minimiser.B₃ * a * q :=
-      plaqDev_extend_le_of_mem_regularFields ℓ.toDomainSeq κ.hG (mul_nonneg hB0 ha) hUreg
-        V.background hn hcor
+    have h2 : (plaqDev (U₁.extend V₁.background) (x, μ, ν) : ℝ) ≤ κ.minimiser.B₃ * a₁ * q :=
+      plaqDev_extend_le_of_mem_regularFields D₁ κ.hG (mul_nonneg hB0 ha₁) hUreg
+        V₁.background hn hcor
     set u : ℝ := ((plaqDev (U'.extend V₂.background) (x, μ, ν) : NNReal) : ℝ)
-    set v : ℝ := ((plaqDev (U₁.extend V.background) (x, μ, ν) : NNReal) : ℝ)
+    set v : ℝ := ((plaqDev (U₁.extend V₁.background) (x, μ, ν) : NNReal) : ℝ)
     have hv0 : 0 ≤ v := NNReal.coe_nonneg _
     have hu0 : 0 ≤ u := NNReal.coe_nonneg _
-    set η : ℝ := 2 * (Cα * E * a * q) with hη
-    have hη1 : η ≤ 2 * (Cα * a * q) := by
-      have h := mul_le_mul_of_nonneg_right hE1 (mul_nonneg (mul_nonneg hCα.le ha) hq0)
+    set η : ℝ := 2 * (Cα * E * a₁ * q) with hη
+    have hη1 : η ≤ 2 * (Cα * a₁ * q) := by
+      have h := mul_le_mul_of_nonneg_right hE1 (mul_nonneg (mul_nonneg hCα.le ha₁) hq0)
       rw [hη]; linarith only [h]
     have hη0 : 0 ≤ η := by positivity
-    have huv : u + v ≤ 2 * (κ.minimiser.B₃ + Cα) * a * q := by
+    have huv : u + v ≤ 2 * (κ.minimiser.B₃ + Cα) * a₁ * q := by
       have h3 := (abs_le.1 h1).2
       linarith only [h3, h2, hη1]
     have e1 : 1 * (u ^ 2 / 2) - 1 * (v ^ 2 / 2) = (u - v) * ((u + v) / 2) := by ring
     rw [e1, abs_mul, abs_of_nonneg (by positivity : 0 ≤ (u + v) / 2)]
-    calc |u - v| * ((u + v) / 2) ≤ η * (2 * (κ.minimiser.B₃ + Cα) * a * q / 2) :=
+    calc |u - v| * ((u + v) / 2) ≤ η * (2 * (κ.minimiser.B₃ + Cα) * a₁ * q / 2) :=
           mul_le_mul h1 (by linarith only [huv]) (by positivity) hη0
       _ = _ := by rw [hη]; ring
   -- the number of the plaquettes
@@ -323,10 +331,10 @@ theorem abs_regionAction_sub_le_of_mem_componentConfigs
     rw [hq, h1, h2]
     field_simp
   have hcard' : (#Pl : ℝ) ≤ 16 * (81 * (A : ℝ) ^ 4) := by exact_mod_cast hcard
-  calc (#Pl : ℝ) * (2 * Cα * (κ.minimiser.B₃ + Cα) * a ^ 2 * E * q ^ 2)
-      ≤ 16 * (81 * (A : ℝ) ^ 4) * (2 * Cα * (κ.minimiser.B₃ + Cα) * a ^ 2 * E * q ^ 2) :=
+  calc (#Pl : ℝ) * (2 * Cα * (κ.minimiser.B₃ + Cα) * a₁ ^ 2 * E * q ^ 2)
+      ≤ 16 * (81 * (A : ℝ) ^ 4) * (2 * Cα * (κ.minimiser.B₃ + Cα) * a₁ ^ 2 * E * q ^ 2) :=
         mul_le_mul_of_nonneg_right hcard' (by positivity)
-    _ = 2592 * Cα * (κ.minimiser.B₃ + Cα) * ((A : ℝ) ^ 4 * q ^ 2) * a ^ 2 * E := by ring
+    _ = 2592 * Cα * (κ.minimiser.B₃ + Cα) * ((A : ℝ) ^ 4 * q ^ 2) * a₁ ^ 2 * E := by ring
     _ = _ := by rw [hqA]
 
 end Comparison
