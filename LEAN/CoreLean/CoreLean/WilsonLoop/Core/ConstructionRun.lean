@@ -160,10 +160,11 @@ section Operation
 
 variable {n : ℕ} {hn : n ≤ C.k}
 
-/-- **A term is the new term of an operation** (Core, `thm:r-operation`(i), (v)), for the orientations `r` and a choice `ρ` without a first class: a new term with the densities of the operation. -/
+/-- **A term is the new term of an operation** (Core, `thm:r-operation`(i), (v)), for the orientations `r` and a choice `ρ` without a first class: a new term with the densities of the operation, which keeps the
+functions `φ_j` and the relic terms of the untreated components, and whose history set lies over the old one. -/
 def IsOperationTermOf (hL : 28 ≤ C.L) (P : ROperationParams) (s : ℝ) (t : FormedTerm C G n) (r : Finset (C.pi n t.1.label.ord_le).Idx → SignedPerm (Fin 4)) (ρ : t.1.label.RChoice) (u : FormedTerm C G n) : Prop :=
   ∃ (D : t.2.ROperationData P) (w : t.2.RWeights P ρ) (F : t.2.RSpace P hL ρ → ℂ) (hF : Measurable F) (𝒜 : TermAction N C (ROperationData.RPending t.2 P ρ)) (S : Set (t.2.RSpace P hL ρ)) (hS : MeasurableSet S),
-    D.IsOperationWeights hL r (Φ.c.stageNumbers Φ.s.g) s w ∧ u = ⟨D.rNewTerm hL r Φ.c w F hF 𝒜 S hS, D.rNewForm hL r Φ.c w F hF 𝒜 S hS⟩
+    D.IsOperationWeights hL r (Φ.c.stageNumbers Φ.s.g) s w ∧ D.IsKept hL 𝒜 S ∧ u = ⟨D.rNewTerm hL r Φ.c w F hF 𝒜 S hS, D.rNewForm hL r Φ.c w F hF 𝒜 S hS⟩
 
 /-- **The index of a part of the operation** (Core, `lem:operation-gluing`, the proof of `thm:r-operation`(iii), (iv)): that of the old term with the marks of the operation, and the trivial marks in the components of the
 first class. The orientation is recorded for the components of the second class only. -/

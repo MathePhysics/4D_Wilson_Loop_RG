@@ -16,6 +16,9 @@ new label (`RSpace`); its measure has a density for every component, which may r
 * `ComponentForm.RWeights`: the densities of the components of the new label.
 * `ROperationData.rNewDensityTerm`, `rNewDensityForm`: the labelled term with these densities, and its component form.
 * `ROperationData.rNewTerm`, `rNewForm`: the term with its state; the fields of the components of the second class are pending variables.
+* `BoundaryFamily.mapPending`, `RelicTerm.mapPending`: the old terms as functions of the new pending variables.
+* `ROperationData.IsKept`: the parts of the state of the new term which are those of the old one: the functions `φ_j` on the untreated components, the relic terms of the regions in them, and the old
+  fields under the history set.
 * `ROperationData.IsOperationWeights`: the densities of `thm:r-operation`(v). An untreated component keeps its density, with the mean of `1 - P_X` over the orientations if the operation may treat it. For a component
   `Y` of the second class the density is that of the old fields times `(1 - χ_n(Y^{∼-6})) k^r_Y Π_Y / 384`; the product `Π_Y` contains `χ_{n,Λ}`.
 
@@ -34,6 +37,19 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 variable {N : ℕ} {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
+
+/-- **A family of boundary terms read at the images of other pending variables** under a map `φ`. -/
+def BoundaryFamily.mapPending {s : ℕ} [NeZero s] {π : CubeGrid s} {j : ℕ} {P P' : Type*} (B : BoundaryFamily N π j P) (φ : P' → P) : BoundaryFamily N π j P' where
+  width := B.width
+  range := B.range
+  support := B.support
+  domain X F p := B.domain X F (φ p)
+  toFun X q F p := B.toFun X q F (φ p)
+
+/-- A relic term read at the images of other pending variables under a map `φ`. -/
+def RelicTerm.mapPending {P P' : Type*} {m : ℕ} {hm : m ≤ C.k} (T : RelicTerm N C P m hm) (φ : P' → P) : RelicTerm N C P' m hm where
+  cube := T.cube
+  term := BoundaryFamily.mapPending T.term φ
 
 namespace DensityTerm.ComponentForm
 
@@ -128,6 +144,40 @@ def rNewTerm (w : f.RWeights P ρ) (F : f.RSpace P hL ρ → ℂ) (hF : Measurab
 def rNewForm (w : f.RWeights P ρ) (F : f.RSpace P hL ρ → ℂ) (hF : Measurable F) (𝒜 : TermAction N C (RPending f P ρ)) (S : Set (f.RSpace P hL ρ)) (hS : MeasurableSet S) :
     (D.rNewTerm hL r c w F hF 𝒜 S hS).ComponentForm :=
   D.rNewDensityForm hL r w F hF
+
+section State
+
+variable (w : f.RWeights P ρ) (F : f.RSpace P hL ρ → ℂ) (hF : Measurable F) (𝒜 : TermAction N C (RPending f P ρ)) (S : Set (f.RSpace P hL ρ)) (hS : MeasurableSet S)
+
+variable (y : f.RSpace P hL ρ)
+
+/-- The data of the new term are the new data of the old ones. -/
+theorem data_rNewTerm : (D.rNewTerm hL r c w F hF 𝒜 S hS).data y = ρ.newData (t.data (D.basePoint y)) (D.rBlock y) :=
+  rfl
+
+theorem state_rNewTerm : (D.rNewTerm hL r c w F hF 𝒜 S hS).state y =
+    ⟨(D.rNewTerm hL r c w F hF 𝒜 S hS).data y, (D.rNewTerm hL r c w F hF 𝒜 S hS).background y, t.fluct (D.basePoint y), D.rPending hL y,
+      (D.rNewTerm hL r c w F hF 𝒜 S hS).boundaryField y⟩ :=
+  rfl
+
+/-- The fluctuation fields of the new term are the old ones. -/
+theorem fluct_rNewTerm : (D.rNewTerm hL r c w F hF 𝒜 S hS).fluct y = t.fluct (D.basePoint y) :=
+  (CoreTerm.fluct_apply _ _).trans (congrArg (·.fluct) (D.state_rNewTerm hL r c w F hF 𝒜 S hS y))
+
+/-- The pending variables of the new term are the old ones and the fields of the components of the second class. -/
+theorem pending_rNewTerm : (D.rNewTerm hL r c w F hF 𝒜 S hS).pending y = D.rPending hL y :=
+  (CoreTerm.pending_apply _ _).trans (congrArg (·.pending) (D.state_rNewTerm hL r c w F hF 𝒜 S hS y))
+
+end State
+
+/-- **What the new term keeps of the old one** (Core, `thm:r-operation`(iv), (v), `def:history`(iii)(a)), for a choice without a first class. -/
+structure IsKept (𝒜 : TermAction N C (RPending f P ρ)) (S : Set (f.RSpace P hL ρ)) : Prop where
+  /-- The functions `φ_j` of the position-dependent coupling are the old ones on the untreated components. -/
+  cutoff : ∀ Y ∈ t.label.largeComponents, Y ∉ ρ.treated → ∀ j ≤ n, ∀ x ∈ (C.pi n t.label.ord_le).unionSites Y, 𝒜.cutoff j x = t.action.cutoff j x
+  /-- The relic terms of the regions which stay are the old ones, functions of the old pending variables. -/
+  relic : ∀ q (hq : q ∈ t.label.relics), ¬ q.2 ⊆ ρ.region → 𝒜.relic q (t.label.relic_scale_le_k hq) = (t.relicTerm q hq).mapPending Prod.fst
+  /-- The old fields under a field of the history set lie in the old history set. -/
+  history : ∀ y ∈ S, D.basePoint y ∈ t.history
 
 /-- **The densities of the components after the operation** (Core, `thm:r-operation`(v), `def:r-operation`(ii), (iv)), with the numbers `𝔫` of the stages and the smallness `s` of the boxes. -/
 structure IsOperationWeights (𝔫 : StageNumbers C G) (s : ℝ) (w : f.RWeights P ρ) : Prop where

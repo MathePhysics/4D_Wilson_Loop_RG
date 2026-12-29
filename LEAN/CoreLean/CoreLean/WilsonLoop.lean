@@ -137,6 +137,7 @@ public import CoreLean.WilsonLoop.Core.BallCubes
 public import CoreLean.WilsonLoop.Core.BareCosetConfigSymmetry
 public import CoreLean.WilsonLoop.Core.BareCosetFunctional
 public import CoreLean.WilsonLoop.Core.BareCosetTranslation
+public import CoreLean.WilsonLoop.Core.BareDensity
 public import CoreLean.WilsonLoop.Core.BareFamilyCovariance
 public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeBounds
 public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
@@ -2084,6 +2085,7 @@ public import CoreLean.WilsonLoop.Core.OpenMove
 public import CoreLean.WilsonLoop.Core.OpenRead
 public import CoreLean.WilsonLoop.Core.OpenStepClass
 public import CoreLean.WilsonLoop.Core.OperationAverageFailure
+public import CoreLean.WilsonLoop.Core.OperationBareDensity
 public import CoreLean.WilsonLoop.Core.OperationChain
 public import CoreLean.WilsonLoop.Core.OperationFactorLocality
 public import CoreLean.WilsonLoop.Core.OperationFactors
@@ -2098,6 +2100,7 @@ public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
 public import CoreLean.WilsonLoop.Core.OperationLocality
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
+public import CoreLean.WilsonLoop.Core.OperationRelicSupport
 public import CoreLean.WilsonLoop.Core.OperationTests
 public import CoreLean.WilsonLoop.Core.OperationTestsBox
 public import CoreLean.WilsonLoop.Core.OperationTestsConstants
