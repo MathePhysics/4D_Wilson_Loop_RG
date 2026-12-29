@@ -390,8 +390,9 @@ theorem sum_commonTerms_add_sum_ownTerms (f : TermIndex C → ℂ) :
 
 /-- **The families are invariant under `u` at the pairs which a term reads.**  For a transformation
 `u` with values in `G` this is a clause of the classes of the families (Core
-`def:regular-terms`(ii), `def:derived-terms`(ii), `def:other-terms`(i), (ii)); for a complex one it
-holds along the families of the constructions, by continuation. -/
+`def:regular-terms`(ii), `def:derived-terms`(ii), `def:other-terms`(i), (ii)).  For a complex `u`
+it is a hypothesis wherever it is used: it is proved so far only for the regular and the cell terms
+and a `u` with values in `G`. -/
 def IsFamilyInvariantAt (u : Site C.size → GLN) : TermIndex C → TermArgument N C.size P → Prop
   | .cell j hj Q, A => ∀ z ∈ (C.cells j hj).pointsIn ((C.pi j hj).sites Q),
       (C.cells j hj).centre z ∈ ℓ.innerΛ j hj → ∀ X ∈ ℓ.nearDomains hj Q z,

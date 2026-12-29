@@ -12,8 +12,12 @@ The local part `W^loc_X` of the Wilson part of a small and old component `X` is 
 action of the configuration `U^r_0` of the box.  In the proof of `prop:lumped-real` it is bounded
 above by minus the action `A(g''(·)⁻²χ_{W_h}, U_{h,1/2}(F))` of the old region, up to small numbers.
 This file has the part of that proof which is about weights only: the split of `X` into `W_h` and
-the rest, step (3), and the arithmetic.  The steps (1), (2), (4), (5), (6) are hypotheses here; they
-are supplied in `Core/LocalPartReal.lean`.
+the rest, step (3), and the arithmetic.  The steps (1), (2), (4), (5), (6) are hypotheses here.
+At a real pair, step (1) is `HasSupportMovedMinimiser.exists_action_realLabelConfig_le`
+(`Core/LabelConfigAction.lean`), steps (2) and (6) are
+`HasSupportMovedMinimiser.exists_norm_oldRegionAction_sub_le` (`Core/OldRegionActionBound.lean`)
+and step (5) is `HasSupportMovedMinimiser.exists_norm_outerAction_sub_le`
+(`Core/OuterActionComparison.lean`); their assembly into the hypotheses here is still open.
 
 ## Main statements
 

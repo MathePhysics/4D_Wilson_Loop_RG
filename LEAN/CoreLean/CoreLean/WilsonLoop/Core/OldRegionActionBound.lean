@@ -119,7 +119,12 @@ of `U_{h,1/2}(F)` differ by at most `g_n²ω'`, and those with the weight `g''(�
 `ω'`, with `ω' = C_o N g_n⁻² (L M R_{h+1})⁴ a_⋆ ω_o`, `ω_o = Cω a_⋆ e^{-½ δ₂ L M R_{h+1}}`.
 
 `C_o` and `Cω` depend on the numbers `K` and `Q'` only.  They are chosen before the block size
-`M_c`, before `a_⋆`, and before the lattice, the label and the fields. -/
+`M_c`, before `a_⋆`, and before the lattice, the label and the fields.
+
+The first bound, for the weight `1`, has the factor `N` of `ω'`, which the bound of
+`lem:old-region-configuration` for that weight does not have: the sharp bound is
+`Label.HasOldRegionActionBounds.one`.  It is written with `ω'` so that both bounds have one
+number, as in the proof of `prop:lumped-real`. -/
 theorem HasSupportMovedMinimiser.exists_norm_oldRegionAction_sub_le (hL28 : 28 ≤ L)
     (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hQ' : Q'.ComparesAt hG hr L K.eM₁ K.R₂) :
