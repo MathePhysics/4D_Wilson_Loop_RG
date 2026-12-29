@@ -69,8 +69,8 @@ theorem r_sites_subset_unionSites {X : Finset (C.pi ord ℓ.ord_le).Idx}
   rw [CubeGrid.unionSites_singleton] at hsites
   have hconn := CubeGrid.IsConn.refine hdvd (Cubes.isConn_singleton c)
   intro y hy
-  rw [← componentAt_eq_iff hX, ← (componentAt_eq_iff hX).2 hxX]
-  exact componentAt_eq_of_isConn (C.pi_side_dvd_pi_of_le hn ℓ.ord_le) hconn
+  rw [← compAt_eq_iff hX, ← (compAt_eq_iff hX).2 hxX]
+  exact compAt_eq_of_isConn (C.pi_side_dvd_pi_of_le hn ℓ.ord_le) hconn
     (hsites.trans_subset (hc.trans (ℓ.Z_mono hn))) (hsites ▸ hy) (hsites ▸ hxc)
 
 namespace ConfinedRelics

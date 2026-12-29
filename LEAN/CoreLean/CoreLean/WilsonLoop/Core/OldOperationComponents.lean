@@ -1,8 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.TouchComponentFamilies
-public import CoreLean.WilsonLoop.Core.ComponentStep
-public import CoreLean.WilsonLoop.Core.LabelComponents
 public import CoreLean.WilsonLoop.Core.OldOperationMarks
 public import CoreLean.WilsonLoop.Core.StepComponents
 

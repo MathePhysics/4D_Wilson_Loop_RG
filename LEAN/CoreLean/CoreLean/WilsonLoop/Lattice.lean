@@ -1,15 +1,17 @@
 module
 
+public import CoreLean.Algebra
+public import CoreLean.Lattice
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.FiniteDimensionalTendsto
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.MeasurableSpace
-public import Mathlib.MeasureTheory.Group.Arithmetic
 public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Group.Arithmetic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.Basic
 public import Mathlib.Topology.Algebra.Group.Units
-public import CoreLean.Lattice
-public import CoreLean.Algebra
-public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.FiniteDimensionalTendsto
+
+@[expose] public section
 
 /-!
 # The lattice theory, loops, and loop ensembles
@@ -58,8 +60,6 @@ beyond them.
   the intended map.  The action and the measure require `NeZero n`, and the main statement uses
   `n = 2 * L ^ k` with `L ≠ 0` only.
 -/
-
-@[expose] public section
 
 open MeasureTheory
 
@@ -139,13 +139,17 @@ end GField
 
 section Measure
 
+open scoped Matrix.Norms.L2Operator in
+/-- The topology of `GL(N, ℂ)` is its topology as a subset of the matrices. -/
+theorem isInducing_units_val :
+    Topology.IsInducing (Units.val : GLN → Matrix (Fin N) (Fin N) ℂ) :=
+  Units.isOpenEmbedding_val.isInducing
+
 /-- The σ-algebra of `GL(N, ℂ)` is the Borel σ-algebra of its topology.  Hence so is that of
-the subgroup `G.carrier` (`Subtype.borelSpace`): the topology of `GL(N, ℂ)` is its topology as
-a subset of the matrices (`Matrix.isEmbedding_units_val`). -/
+the subgroup `G.carrier` (`Subtype.borelSpace`). -/
 instance : BorelSpace GLN := by
   constructor
-  rw [(Matrix.isEmbedding_units_val (n := Fin N) (R := ℂ)).eq_induced, borel_comap,
-    ← BorelSpace.measurable_eq]
+  rw [(isInducing_units_val (N := N)).eq_induced, borel_comap, ← BorelSpace.measurable_eq]
   rfl
 
 variable (G : GaugeGroup N) [CompactSpace G.carrier]

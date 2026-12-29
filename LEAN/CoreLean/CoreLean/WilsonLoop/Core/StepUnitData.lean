@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.TorusSequenceDilation
 public import CoreLean.Hessian
 public import CoreLean.RetainedUnitForm
 public import CoreLean.WilsonLoop.Core.CoordinateSetting
@@ -90,6 +89,13 @@ namespace WilsonLoop
 open Lattices SequenceAverages MultiscaleAverages
 
 /-! ### The old sequence -/
+
+/-- **Upstream's old sequence of a step is upstream's truncation**: `RetainedUnit.oldSeq S n`
+(`RetainedUnitForm.lean`) and `Lattices.SeqDom.truncate S n` (`RetainedGaugeTruncation.lean`),
+both `Ω'_j = Ω_j` for `j ≤ n` and `Ω'_j = ∅` for `j > n`, are the same sequence. -/
+theorem _root_.CoreLean.RetainedUnit.oldSeq_eq_truncate (S : SeqDom) (n : ℕ) :
+    RetainedUnit.oldSeq S n = S.truncate n :=
+  rfl
 
 /-! ### The sets of the coordinates of a pair of sets of bonds -/
 

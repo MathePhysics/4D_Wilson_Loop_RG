@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.TouchComponents
 public import CoreLean.WilsonLoop.Core.CubeTestLocality
 public import CoreLean.WilsonLoop.Core.ReducedRegions
 public import CoreLean.WilsonLoop.Core.ShortBox

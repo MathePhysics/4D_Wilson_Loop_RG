@@ -58,18 +58,7 @@ namespace Label
 
 variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n)
 
-/-- **The component of `Z_n` which contains a site.** -/
-def compAt (x : Site C.size) : Finset (C.pi n ℓ.ord_le).Idx := Cubes.touchComponent (ℓ.largeCubes n ℓ.ord_le) ((C.pi n ℓ.ord_le).cubeOf x)
-
 variable {ℓ} {x y : Site C.size}
-
-
-
-theorem compAt_mem_largeComponents (hx : x ∈ ℓ.Z n) : ℓ.compAt x ∈ ℓ.largeComponents :=
-  Cubes.mem_touchComponents.2 ⟨_, cubeOf_mem_largeCubes hx, rfl⟩
-
-theorem mem_unionSites_compAt (hx : x ∈ ℓ.Z n) : x ∈ (C.pi n ℓ.ord_le).unionSites (ℓ.compAt x) :=
-  mem_unionSites.2 (Cubes.self_mem_touchComponent (cubeOf_mem_largeCubes hx))
 
 /-- The component of a site of a component. -/
 theorem compAt_eq_of_mem {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ℓ.largeComponents) (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X) : ℓ.compAt x = X :=

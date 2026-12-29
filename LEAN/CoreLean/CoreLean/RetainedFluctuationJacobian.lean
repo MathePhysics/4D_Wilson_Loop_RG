@@ -6,7 +6,6 @@ public import CoreLean.RetainedCentralJacobian
 public import HaarChartDensity.ChangeOfVariables
 public import CoreLean.RetainedAdmissiblePairChartBounds
 public import CoreLean.AverageHoloLogRel
-public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.FiniteDimensionalTendsto
 
 @[expose] public section
 
@@ -1131,8 +1130,7 @@ theorem continuousAt_Phi {w : ↥F.cset → G.carrier} (hw : w ∈ F.W) {B : ↥
           ((avgM V' (cm h m k j c.1) c.1.1 h : GLN) : Mat))
         (f := fun V : ↥F.bset → G.carrier => F.toConfig fun b => ((V b : G.carrier) : GLN)) (x := V₀) h1
         F.continuous_toConfig.continuousAt
-    rw [Topology.IsInducing.subtypeVal.continuousAt_iff,
-      (Matrix.isEmbedding_units_val (n := Fin N) (R := ℂ)).isInducing.continuousAt_iff]
+    rw [Topology.IsInducing.subtypeVal.continuousAt_iff, WilsonLoop.isInducing_units_val.continuousAt_iff]
     refine hval.congr ?_
     filter_upwards [hmem] with V hV
     simp only [Function.comp_apply, avgG, dif_pos hV]
@@ -2275,7 +2273,7 @@ lemma continuousAt_avgOf {w : ↥F.cset → G.carrier} (hw : w ∈ F.W) {B : ↥
     (hB : B ∈ F.ballB hG a8) :
     ContinuousAt (fun V : ↥F.bset → G.carrier => F.avgOf fun b => ((V b : G.carrier) : GLN)) (F.PsiG hG w B) := by
   refine continuousAt_pi.2 fun c => ?_
-  rw [(Matrix.isEmbedding_units_val (n := Fin N) (R := ℂ)).isInducing.continuousAt_iff]
+  rw [WilsonLoop.isInducing_units_val.continuousAt_iff]
   have hloop : ∀ x Γ Γ', ‖(((F.toConfig fun b => ((F.PsiG hG w B b : G.carrier) : GLN)).hol (lpath (ι := Pts h)
       (P := fun x => Ords (offP h x)) (cm h m k j c.1) c.1.1 (2 * h + 1) (offP h) (ordG h) x Γ Γ') : GLN) : Mat) - 1‖
         < 1 := fun x Γ Γ' => by

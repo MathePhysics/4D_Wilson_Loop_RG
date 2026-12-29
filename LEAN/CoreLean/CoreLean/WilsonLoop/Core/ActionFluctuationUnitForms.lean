@@ -313,7 +313,7 @@ theorem IsStepSetting.linPart_stepChartRows_eq
     (TransportRule.mean S hr hG)
   rw [stepBackgroundData] at h ⊢
   rw [currentPairing_stepData_lieForm h, stepCurrent, D.cast_current_spacing_zero]
-  exact linPart_constraintRowL_reblock hG hm (by rw [toSeqDom_k]; omega) (hset.two_mul_L_le hLMc) _
+  exact linPart_constraintRowL_reblock hG hm (by rw [toSeqDom_k]; omega) _
     fun _ _ hb ↦ D.stepLayerForm_apply_of_notMem hG hn Y hb
 
 variable {hG D hn hr} in

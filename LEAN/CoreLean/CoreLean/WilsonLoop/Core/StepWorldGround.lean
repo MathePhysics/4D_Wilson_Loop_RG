@@ -87,7 +87,7 @@ structure GroundStage {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpac
   K : MinimiserConstants G r R₀.L
   hK : K.IsMinimalOrbit hr hG
   eMc : ℕ
-  L_mul_le : R₀.L * K.R₂ * K.M₁ ≤ R₀.L ^ eMc
+  L_mul_le : R₀.L * (K.R₂ + 1) * K.M₁ ≤ R₀.L ^ eMc
   O : OldTestsConstants
   B : BoundaryChangeConstants
   isOldTests : K.IsOldTestsConstants hr hG eMc O
@@ -264,8 +264,8 @@ theorem exists_groundStage {G : GaugeGroup N} [CompactSpace G.carrier] [Connecte
         fun _ hO ↦ ⟨one_pos.trans_le hO.1, hO.2⟩)
   obtain ⟨m6, HU⟩ := HU K hK
   obtain ⟨m7, HWt⟩ := HWt K hK
-  obtain ⟨eMc, n1, n2, n3, n4, n5, n6, n7, n8⟩ : ∃ m, m1 ≤ m ∧ m2 ≤ m ∧ m3 ≤ m ∧ m4 ≤ m ∧ m5 ≤ m ∧ m6 ≤ m ∧ m7 ≤ m ∧ R₀.L * K.R₂ * K.M₁ ≤ m :=
-    ⟨m1 + m2 + m3 + m4 + m5 + m6 + m7 + R₀.L * K.R₂ * K.M₁, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+  obtain ⟨eMc, n1, n2, n3, n4, n5, n6, n7, n8⟩ : ∃ m, m1 ≤ m ∧ m2 ≤ m ∧ m3 ≤ m ∧ m4 ≤ m ∧ m5 ≤ m ∧ m6 ≤ m ∧ m7 ≤ m ∧ R₀.L * (K.R₂ + 1) * K.M₁ ≤ m :=
+    ⟨m1 + m2 + m3 + m4 + m5 + m6 + m7 + R₀.L * (K.R₂ + 1) * K.M₁, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
   obtain ⟨O₀, hO₀, hOT⟩ := HOT eMc n5
   obtain ⟨O, -, o2, -, hO, B, hB, o3, o4⟩ := HBC eMc n1 O₀ hOT
   obtain ⟨cb, Cb', δb, hcb, hBF⟩ := HBF eMc n2

@@ -46,7 +46,7 @@ the layer `n`), `stepLayerForm_apply_of_notMem`, `stepLayerForm_apply_mem`, `ste
 
 ## Implementation notes
 
-* **The chart.**  The chart is that of `CriticalChartNumbers.IsUniform` (`Core/StepCriticalChart.lean`),
+* **The chart.**  The chart is that of `CriticalChartNumbers.IsUniform` (`Core/StepChart.lean`),
   on the old sequence regarded with the block size `L^m`.  The linear and the quadratic terms do
   not depend on the chart, only on the configuration `U_{n+1}`; the remainder `𝖶` does.
 * **The rows.**  The constraint field of the move is upstream's `constraintRowL`, so that

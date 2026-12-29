@@ -1,10 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepBlockField
-public import CoreLean.WilsonLoop.Core.LabelBoundaryRegion
-public import CoreLean.WilsonLoop.Core.NewDataConstantBounds
-public import CoreLean.WilsonLoop.Core.MinimiserSettingLocalised
-public import CoreLean.WilsonLoop.Core.StepRegionDistance
 public import CoreLean.WilsonLoop.Core.BondDeviationNorm
 public import CoreLean.WilsonLoop.Core.CubeSystemSides
 public import CoreLean.WilsonLoop.Core.LocalisedBoundaryBackground
@@ -18,7 +13,7 @@ field of a step by `lem:localised-background`(iii) "with `Y = 𝖸` and the loca
 `{Ω_i ∩ Ω_i(𝖸)}_{i ≤ n+1}`, whose minimiser is `U_𝖸`".  This file reads a step as a setting of the
 lemma (`MinimiserConstants.IsLocalisedBackgroundSetting`, `Core/SmallerSupport.lean`) and derives
 the bound `‖V^{(n)}(b) V^{(n)}_𝖸(b)⁻¹ - 1‖ ≤ C₀ ε̂ e^{-δ M₂ R_{n+1}}` at the bonds `b ∈ 𝖲`
-(`OldTestsConstants.LocalisedFieldDeviationLe`, `Core/LocalisedBackgroundBounds.lean`).
+(`OldTestsConstants.LocalisedFieldDeviationLe`, `Core/LocalisedBackground.lean`).
 
 ## Main statements
 
@@ -39,7 +34,7 @@ the bound `‖V^{(n)}(b) V^{(n)}_𝖸(b)⁻¹ - 1‖ ≤ C₀ ε̂ e^{-δ M₂ R
 * `HistoryTests.BoundaryChangeStep.localisedField_apply_eq_evaluationField`,
   `HistoryTests.MinimiserSetting.localisedFieldEqOfNotMem`: `V^{(n)}_𝖸 = V^{(n)} = V_n` on the
   layer `Γ_n` of the localised sequence off `Ω_{n+1}`.
-* `MinimiserConstants.IsOldTestsChoice.exists_localisedFieldDeviationLe`: the bound with a
+* `MinimiserConstants.IsOldTestsConstants.exists_localisedFieldDeviationLe`: the bound with a
   constant `C₀` and a rate `δ ≤ δ₂` which depend on `L`, `G`, `K` and `M_c` only.
 
 ## Implementation notes
@@ -272,7 +267,7 @@ sequence localised to `𝖸 = (Λ_n ∩ Ω₁^∼) \ Λ_{n+1}` with the support 
 * The background `U_{n+1}` has the data of the new sequence as averages on the bonds of the
   layers with ends in `W` (`thm:minimiser`(i), `MinimiserSetting.axialMinimiser_mem`). -/
 theorem isLocalisedBackgroundSetting (hS : H.MinimiserSetting K hr hG eMc)
-    (hO : K.IsOldTestsChoice hr hG eMc O) (hB : S.LocalisedBackgroundHyp O) :
+    (hO : K.IsOldTestsConstants hr hG eMc O) (hB : S.LocalisedBackgroundHyp O) :
     K.IsLocalisedBackgroundSetting hr S.P.eMc (ℓ.step σ S.hLR).toDomainSeq
       ((ℓ.step σ S.hLR).boundarySeq S.P n hk) S.W
       (hS.boundarySupport (ℓ.step σ S.hLR) le_rfl S.toCubeTestParams_eq) hk
@@ -300,8 +295,7 @@ theorem isLocalisedBackgroundSetting (hS : H.MinimiserSetting K hr hG eMc)
       mem_or_le_dinf := fun x _ hx ↦
         Label.mem_step_Ω_succ_or_le_dinf hx (by omega)
       isRegularData := (hS.isRegularData_iff _ _ _ _).1 hB.isRegularData
-      ε_nonneg := H.newDataConstant_nonneg (by linarith only [hB.numbers.κs_pos])
-        (hB.toOldTestsParams.pos hB.numbers).le
+      ε_nonneg := hB.toOldTestsParams.newDataConstant_nonneg hB.numbers
       four_mul_B₃_mul_le := hO.isC₈Choice.four_mul_B₃_mul_newDataConstant_le hS.L_eq hB.numbers
         hB.toOldTestsParams
       eqOnLayer_succ := (hdata (n + 1) hk).symm
@@ -321,7 +315,7 @@ lemma for the block size of the boundary field with `ε' ≤ a_∘`: those of th
 (`MinimiserConstants.IsC₈Choice.exists_three_mul_le_aCirc`), with
 `ε' ≤ 3 L² c₈ ≤ a_∘` (`newDataConstant_le_of_three_mul_le`). -/
 theorem exists_isLocalisedBackgroundConstants (hS : H.MinimiserSetting K hr hG eMc)
-    (hO : K.IsOldTestsChoice hr hG eMc O) (hB : S.LocalisedBackgroundHyp O) :
+    (hO : K.IsOldTestsConstants hr hG eMc O) (hB : S.LocalisedBackgroundHyp O) :
     ∃ Q : LocalisedBackgroundConstants, K.IsLocalisedBackgroundConstants hr hG S.P.eMc Q ∧
       H.newDataConstant S.ε ≤ Q.aCirc := by
   obtain ⟨Q, hQ, hQc⟩ := hO.isC₈Choice.exists_three_mul_le_aCirc
@@ -338,7 +332,7 @@ of the lemma of the choice of `c₈` (`exists_isLocalisedBackgroundConstants`), 
 of `U_Y` are regular
 (`MinimiserConstants.IsLocalisedBackgroundConstants.mixedDataRegular`). -/
 theorem isRegularData_mixedData (hS : H.MinimiserSetting K hr hG eMc)
-    (hO : K.IsOldTestsChoice hr hG eMc O) (hB : S.LocalisedBackgroundHyp O) :
+    (hO : K.IsOldTestsConstants hr hG eMc O) (hB : S.LocalisedBackgroundHyp O) :
     IsRegularData H.cubeTest.hr ((ℓ.step σ S.hLR).boundarySeq S.P n hk)
       ((ℓ.step σ S.hLR).boundaryRegion n)
       (mixedData C.toScales H.cubeTest.hr ((ℓ.step σ S.hLR).Ω (n + 1)) n hk
@@ -393,7 +387,7 @@ theorem localisedField_eq (hS : H.MinimiserSetting K hr hG eMc) :
 `V^{(n)} = M^n(U_{n+1})`, and the ends of the bonds of `𝖲` are points of (ii) with
 `d'(y, S) ≥ 2 M₂ R_{n+1}` (`Label.isDeep_of_mem_stepBoundaryBonds`). -/
 theorem bondDeviation_evaluationField_localisedField_le (hS : H.MinimiserSetting K hr hG eMc)
-    (hO : K.IsOldTestsChoice hr hG eMc O) (hB : S.LocalisedBackgroundHyp O)
+    (hO : K.IsOldTestsConstants hr hG eMc O) (hB : S.LocalisedBackgroundHyp O)
     {Q : LocalisedBackgroundConstants} (hQ : K.IsLocalisedBackgroundConstants hr hG eMc Q)
     (hε : H.newDataConstant S.ε ≤ Q.aCirc) {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∈ S.boundaryBonds) :
@@ -415,7 +409,7 @@ datum `M^n(Q^{s*}_n M^n(U_{n+1}))(b) = M^n(U_{n+1})(b) = V^{(n)}(b)` of the loca
 `U_𝖸` is the minimiser, its data being regular with `a^v_1` (`isRegularData_mixedData`), and has
 its data as averages. -/
 theorem localisedField_apply_eq_evaluationField (hS : H.MinimiserSetting K hr hG eMc)
-    (hO : K.IsOldTestsChoice hr hG eMc O) (hB : S.LocalisedBackgroundHyp O)
+    (hO : K.IsOldTestsConstants hr hG eMc O) (hB : S.LocalisedBackgroundHyp O)
     {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∈ ((ℓ.step σ S.hLR).boundarySeq S.P n hk).layerBonds n hk.le)
     (h₁ : (C.cells n hk.le).centre b.2 ∈ (ℓ.step σ S.hLR).boundaryRegion n)
@@ -454,7 +448,7 @@ sequence.  The minimisers `U_𝖸` and `U_{n+1}` have their data as averages the
 because its data are regular with `a^v_1` by the choice of `c₈`
 (`BoundaryChangeStep.isRegularData_mixedData`, the consequence of `3 L² c₈ ≤ a_∘`). -/
 theorem localisedFieldEqOfNotMem (hS : H.MinimiserSetting K hr hG eMc)
-    (hO : K.IsOldTestsChoice hr hG eMc O) : O.LocalisedFieldEqOfNotMem H K.eM₁ K.R₂ := by
+    (hO : K.IsOldTestsConstants hr hG eMc O) : O.LocalisedFieldEqOfNotMem H K.eM₁ K.R₂ := by
   intro n ℓ hk σ S hB c hc b hb hbΩ
   have hx := fun x hx ↦ mem_inter.1
     (S.mem_boundaryRegion_inter_minimalDomain_of_mem_deviationBonds
@@ -485,7 +479,7 @@ end HistoryTests.MinimiserSetting
 
 /-! ### The bound at the steps -/
 
-namespace MinimiserConstants.IsOldTestsChoice
+namespace MinimiserConstants.IsOldTestsConstants
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
@@ -507,7 +501,7 @@ numbers `Q` of the lemma are taken here).  `eq:localised-background` with `d = 2
 `ε' ≤ 3 L² ε̂` gives the bound with `C₀ = 4 K₃ C_c C_s B₃ · 3 L²` and the smaller of the rate of
 the lemma and the rate `δ₂` of `lem:old-tests`
 (`IsLocalisedBackgroundConstants.withδ₂`). -/
-theorem exists_localisedFieldDeviationLe (hO : K.IsOldTestsChoice hr hG eMc O) :
+theorem exists_localisedFieldDeviationLe (hO : K.IsOldTestsConstants hr hG eMc O) :
     ∃ C₀ δ : ℝ, 0 ≤ C₀ ∧ 0 < δ ∧ δ ≤ O.δ₂ ∧
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.MinimiserSetting K hr hG eMc →
         O.LocalisedFieldDeviationLe H K.eM₁ K.R₂ C₀ δ := by
@@ -543,7 +537,7 @@ theorem exists_localisedFieldDeviationLe (hO : K.IsOldTestsChoice hr hG eMc O) :
     _ = Q.K₃ * (4 * Q.Cc * Q.Cs * K.B₃ * (3 * (L : ℝ) ^ 2)) * S.ε *
         Real.exp (-(min Q.δ₂ O.δ₂ * C.M₂ * C.R (n + 1))) := by ring
 
-end MinimiserConstants.IsOldTestsChoice
+end MinimiserConstants.IsOldTestsConstants
 
 end WilsonLoop
 

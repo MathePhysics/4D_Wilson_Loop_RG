@@ -87,21 +87,6 @@ theorem IsMinimalOrbit.continuousOn_axialMinimiser (h : K.IsMinimalOrbit hr hG)
   · -- a critical field in the axial gauge is the minimiser
     exact eq_axialMinimiser_of_isCritical hRM hWL hW H ha₁ hx hUc ((hax _ _).2 hUax)
 
-/-- **The minimiser in the axial gauge is continuous in the data** (Core,
-`thm:background-field`(iii)): there is a number `c > 0` such that on every support of every sequence
-of domains which fits `K`, the minimiser in the axial gauge of the mean transports is continuous on
-the data which are regular with the constant `c`.  The Core has `c = a^v_1 / C'_d`, with `C'_d`
-depending on `L` and `G` only; here `c = a^v_1` (`IsMinimalOrbit.continuousOn_axialMinimiser`). -/
-theorem IsMinimalOrbit.exists_continuousOn_axialMinimiser (h : K.IsMinimalOrbit hr hG)
-    [ConnectedSpace G.carrier] :
-    ∃ c > (0 : ℝ), ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R]
-      (D : DomainSeq S e he R), K.Fits D → ∀ {heM₁ : K.eM₁ ≤ S.mT + S.k}
-      (W : D.Support K.eM₁ heM₁ K.R₂),
-      ContinuousOn (axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v)
-        {V | IsRegularData hr D W.sites V c} :=
-  ⟨K.a₁v, K.a₁v_pos, fun S _ _ _ _ D hK _ W ↦ h.continuousOn_axialMinimiser hK W (d := id)
-    (D.Ω_eq_empty _ S.k.lt_succ_self) fun i _ ↦ continuous_apply i⟩
-
 end MinimiserConstants
 
 end WilsonLoop

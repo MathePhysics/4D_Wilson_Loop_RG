@@ -81,7 +81,7 @@ theorem analyticAt_layerRows {ι E : Type*} [NormedAddCommGroup E] [NormedSpace 
     {V : E → ι → GLN} {V₀ : ι → GLN} {e₀ : E} {c : ι}
     (hV : AnalyticAt ℂ (fun e ↦ (V e c : Mat)) e₀)
     (h : ‖((V e₀ c * (V₀ c)⁻¹ : GLN) : Mat) - 1‖ < 1) :
-    AnalyticAt ℂ (fun e ↦ WilsonLoop.layerRows (V e) V₀ c) e₀ := by
+    AnalyticAt ℂ (fun e ↦ layerRows (V e) V₀ c) e₀ := by
   have h₁ : AnalyticAt ℂ (fun e ↦ ((V e c * (V₀ c)⁻¹ : GLN) : Mat)) e₀ := by
     simp only [Units.val_mul]
     exact hV.fun_mul analyticAt_const
@@ -120,7 +120,7 @@ lattice of the scales. -/
 def complexAxialForm [NeZero N] (hG : G.LieInput) (W : Finset (Site S.size)) (V₀ : Data G S)
     (U₀ : GField G S.size) (r B₆ : ℝ) (V : LBond D.toSeqDom → GLN) : Form1 N S.size :=
   Form1.cast D.size_eq_N0.symm
-    (D.supportBackgroundField hG W V₀ U₀ r B₆ (WilsonLoop.layerRows V (V₀.toLayer D)))
+    (D.supportBackgroundField hG W V₀ U₀ r B₆ (layerRows V (V₀.toLayer D)))
 
 /-- **The minimiser in the axial gauge at complex data** `U^{ax}(V) = 𝒢(𝓗(𝔟); U₀)` (Core,
 `def:chain-pair`(ii)): the gauged move of the base `U₀` by the background field at the rows of `V`
@@ -138,7 +138,7 @@ variable {D} {hG : G.LieInput} {W : Finset (Site S.size)} {a₀v a₁v B₃ : �
 
 theorem cast_complexAxialForm (V : LBond D.toSeqDom → GLN) :
     Form1.cast D.size_eq_N0 (D.complexAxialForm hG W V₀ U₀ ρ B₆ V) =
-      D.supportBackgroundField hG W V₀ U₀ ρ B₆ (WilsonLoop.layerRows V (V₀.toLayer D)) := by
+      D.supportBackgroundField hG W V₀ U₀ ρ B₆ (layerRows V (V₀.toLayer D)) := by
   rw [complexAxialForm, Form1.cast_cast, Form1.cast_rfl]
 
 /-- At the regular data of the base the background field vanishes. -/
@@ -155,10 +155,10 @@ theorem IsSupportBackgroundBase.analyticAt_complexAxialForm {E : Type*} [NormedA
     [NormedSpace ℂ E] (h : D.IsSupportBackgroundBase hG W a₀v V₀ U₀ ρ B₆)
     {V : E → LBond D.toSeqDom → GLN} {e₀ : E}
     (hVV₀ : ∀ c, ‖((V e₀ c * (V₀.toLayer D c)⁻¹ : GLN) : Mat) - 1‖ < 1)
-    (hB : WilsonLoop.layerRows (V e₀) (V₀.toLayer D) ∈ rowPolydiscC G (LBond D.toSeqDom) ρ)
+    (hB : layerRows (V e₀) (V₀.toLayer D) ∈ rowPolydiscC G (LBond D.toSeqDom) ρ)
     (hV : ∀ c, AnalyticAt ℂ (fun e ↦ (V e c : Mat)) e₀) :
     AnalyticAt ℂ (fun e ↦ D.complexAxialForm hG W V₀ U₀ ρ B₆ (V e)) e₀ := by
-  have hrows : AnalyticAt ℂ (fun e ↦ WilsonLoop.layerRows (V e) (V₀.toLayer D)) e₀ :=
+  have hrows : AnalyticAt ℂ (fun e ↦ layerRows (V e) (V₀.toLayer D)) e₀ :=
     analyticAt_pi_iff.2 fun c ↦ analyticAt_layerRows (hV c) (hVV₀ c)
   exact ((Form1.castL (N := N) D.size_eq_N0.symm).analyticAt _).comp_of_eq
     ((h.isLandauFamilyOn_supportBackgroundField.analyticOnNhd _ hB).comp_of_eq hrows rfl) rfl
@@ -166,7 +166,7 @@ theorem IsSupportBackgroundBase.analyticAt_complexAxialForm {E : Type*} [NormedA
 theorem cast_complexAxialMinimiser (V : LBond D.toSeqDom → GLN) :
     (D.complexAxialMinimiser hG W V₀ U₀ ρ B₆ V).cast D.size_eq_N0 =
       constraintChartMove D.toSeqDom (U₀.toConfig.cast D.size_eq_N0)
-        (D.supportBackgroundField hG W V₀ U₀ ρ B₆ (WilsonLoop.layerRows V (V₀.toLayer D))) := by
+        (D.supportBackgroundField hG W V₀ U₀ ρ B₆ (layerRows V (V₀.toLayer D))) := by
   rw [complexAxialMinimiser, cast_gaugedMove, cast_complexAxialForm]
 
 /-- **At the regular data of the base the minimiser is the base.** -/
@@ -285,14 +285,14 @@ structure IsComplexAxialMinimiserDefined (hG : G.LieInput) (W : Finset (Site S.s
   /-- The logarithms of the rows are defined. -/
   norm_mul_inv_sub_one_lt : ∀ c, ‖((V c * (V₀.toLayer D c)⁻¹ : GLN) : Mat) - 1‖ < 1
   /-- The rows lie in the polydisc of the background field. -/
-  layerRows_mem : WilsonLoop.layerRows V (V₀.toLayer D) ∈ rowPolydiscC G (LBond D.toSeqDom) ρ
+  layerRows_mem : layerRows V (V₀.toLayer D) ∈ rowPolydiscC G (LBond D.toSeqDom) ρ
   /-- The averages, transports and logarithms of the gauged move are in their charts. -/
   chart : ∀ p : BPt D.toSeqDom,
     (∃ x ∈ W, D.toSeqDom.ef (x.cast D.size_eq_N0) ∈ D.toSeqDom.Δy p.val) →
       PrincipalAdmissibleTransformationAnalyticChart D.toSeqDom .mean
         (U₀.toConfig.cast D.size_eq_N0)
         (AverageHolo.moveC (U₀.toConfig.cast D.size_eq_N0) (aC D.toSeqDom •
-          D.supportBackgroundField hG W V₀ U₀ ρ B₆ (WilsonLoop.layerRows V (V₀.toLayer D)))) p
+          D.supportBackgroundField hG W V₀ U₀ ρ B₆ (layerRows V (V₀.toLayer D)))) p
 
 /-- **The minimiser is a holomorphic function of the data** (Core, the remark after
 `def:chain-pair`: "in general it is the continuation of this configuration as a holomorphic function
