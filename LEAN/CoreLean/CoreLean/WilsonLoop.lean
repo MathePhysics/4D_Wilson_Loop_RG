@@ -425,6 +425,7 @@ public import CoreLean.WilsonLoop.Core.BoxSecondOrder
 public import CoreLean.WilsonLoop.Core.BoxShellActionGradient
 public import CoreLean.WilsonLoop.Core.BoxShellCount
 public import CoreLean.WilsonLoop.Core.BoxShellWeight
+public import CoreLean.WilsonLoop.Core.BoxSides
 public import CoreLean.WilsonLoop.Core.BoxSlice
 public import CoreLean.WilsonLoop.Core.BoxStageInvariance
 public import CoreLean.WilsonLoop.Core.BoxStencilSymbol
@@ -432,6 +433,7 @@ public import CoreLean.WilsonLoop.Core.BoxStencilTwist
 public import CoreLean.WilsonLoop.Core.BoxSurfaceForm
 public import CoreLean.WilsonLoop.Core.BoxSymbolBounds
 public import CoreLean.WilsonLoop.Core.BoxTestAction
+public import CoreLean.WilsonLoop.Core.BoxTestExponents
 public import CoreLean.WilsonLoop.Core.BoxTestSmall
 public import CoreLean.WilsonLoop.Core.BoxTests
 public import CoreLean.WilsonLoop.Core.BoxTorusExtension
