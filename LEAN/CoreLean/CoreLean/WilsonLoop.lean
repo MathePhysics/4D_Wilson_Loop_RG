@@ -965,6 +965,7 @@ public import CoreLean.WilsonLoop.Core.LandauTrivialFieldAd
 public import CoreLean.WilsonLoop.Core.LandauTrivialFieldTranslation
 public import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
+public import CoreLean.WilsonLoop.Core.LargePlaquetteData
 public import CoreLean.WilsonLoop.Core.LastStageNear
 public import CoreLean.WilsonLoop.Core.LastStageOutside
 public import CoreLean.WilsonLoop.Core.LastStagePair
