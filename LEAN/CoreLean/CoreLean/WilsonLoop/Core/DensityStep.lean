@@ -289,8 +289,8 @@ theorem hasAxialBackground_newStepTerm :
 
 variable {t c f T hT Ω R t' Λ} in
 /-- **The new terms of a positive term are positive** (Core, `thm:inductive`(i), "The positivity
-of the terms"): the reduced integrand `Φ` of a positive term is nonnegative
-(`reducedIntegrand_nonneg`), and the other factors of the integrand are nonnegative
+of the terms"): the reduced integrand `Φ` of a positive term on the fibres is nonnegative
+(`fibreReducedIntegrand_nonneg`), and the other factors of the integrand are nonnegative
 (`stepTermIntegrand_nonneg_of_complex`). -/
 theorem isPositive_newStepTerm (hpos : t.IsPositive) :
     (t.newStepTerm c f T hT Ω R t' Λ).IsPositive := by
@@ -298,7 +298,7 @@ theorem isPositive_newStepTerm (hpos : t.IsPositive) :
   rw [integrand_newStepTerm]
   split_ifs
   · exact StepIdentitySetting.stepTermIntegrand_nonneg_of_complex _ _ _ _ _
-      (fun _ ↦ reducedIntegrand_nonneg hpos _) _ _ _
+      (fibreReducedIntegrand_nonneg hpos _) _ _ _
   · exact le_rfl
 
 /-! ### `eq:step-term` -/

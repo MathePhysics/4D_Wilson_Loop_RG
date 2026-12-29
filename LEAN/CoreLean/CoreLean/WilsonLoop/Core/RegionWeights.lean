@@ -76,7 +76,7 @@ variable {h : IsRegionStep 𝒲 D f T t' Ω R Λ} {hn₀ : n ≤ Φ.D₀.toSeqDo
 omit [ConnectedSpace G.carrier] [Fact ((refStep T Ω R Λ).seqDom.IsWide (refStep T Ω R Λ).seqDom.collarDomain)] in
 /-- **At almost every field the old term has a history at almost every inner variable.** -/
 theorem ae_mem (h : IsRegionStep 𝒲 D f T t' Ω R Λ) (ht : Φ.IsStepTerm hn₀ Rf D t) : ∀ᵐ y ∂t.stepTermMeasure Φ.c f T Ω R Λ, ∀ᵐ Ain, (y, Ain) ∉ badInner f h.split.reference Ω R Λ :=
-  ht.isTerm.ae_mem_history h.split.reference h.split.isBoundaryChange h.split.numbers (h.split.outer Ω) h.R_sub h.Λ_sub
+  ht.isTerm.ae_mem_history ht.weight_one h.split.reference h.split.isBoundaryChange h.split.numbers (h.split.outer Ω) h.R_sub h.Λ_sub
 
 /-- **The weights vanish at the fields which are not good.** -/
 theorem weight_eq_zero {y : t.stepTermField Φ.c f T Ω R Λ} (hy : y ∈ Q) (hy' : y ∉ goodFields f h.split.reference Ω R Λ t' Q) :

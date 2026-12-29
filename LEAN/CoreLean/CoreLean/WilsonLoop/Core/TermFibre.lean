@@ -498,6 +498,14 @@ theorem fibreReducedIntegrand_glue (φ : f.Fields) (Vj : t.haarBonds → G.carri
       f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) • t.reducedIntegrand c (f.fibrePoint φ Vj) := by
   rw [fibreReducedIntegrand, fibrePoint_restrict_glue, GField.restrict_glue]
 
+open scoped ComplexOrder in
+/-- The reduced integrand of a positive term on the fibres is nonnegative: the densities are, and
+so is the reduced integrand (`CoreTerm.reducedIntegrand_nonneg`). -/
+theorem fibreReducedIntegrand_nonneg (h : t.IsPositive) (φ : f.Fields) (V : GField G (C.cellNum n)) :
+    0 ≤ f.fibreReducedIntegrand c φ V := by
+  rw [fibreReducedIntegrand, NNReal.smul_def, Complex.real_smul]
+  exact mul_nonneg (Complex.zero_le_real.2 (NNReal.coe_nonneg _)) (CoreTerm.reducedIntegrand_nonneg h _)
+
 theorem fibreReducedIntegrand_toBlock (x : t.Field) :
     f.fibreReducedIntegrand c (f.split x).2 (t.toBlock x) =
       f.totalWeight (f.split x).2 (t.toBlock x) • t.reducedIntegrand c x := by
