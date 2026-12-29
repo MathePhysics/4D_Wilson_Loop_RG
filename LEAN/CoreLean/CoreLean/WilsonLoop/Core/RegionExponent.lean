@@ -136,7 +136,7 @@ theorem _root_.CoreLean.WilsonLoop.IsRegionStep.plaqDev_bare_le (ht : Φ.IsStepT
   have hhist := hasHistory_stepTermData (hT := h.split.reference) ht.isTerm h.stateLocal h.split.isBoundaryChange h.split.numbers (h.split.outer Ω) h.R_sub h.split.threshold (h.hasOldField hQ y)
   have e1 : (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).stepSets 1 = t.formation.stepSets 1 := Function.update_of_ne (by omega) ..
   have e2 : (t.label.step (.ofCascade Ω R Λ) T.hLR).Ω 1 = t.label.Ω 1 := t.label.step_Ω_of_ne _ _ (by omega)
-  have k := Label.Formation.HasHistory.plaqDev_zero_le (𝒲.setting.holds 𝒲.isOldTests) (𝒲.oldTests₀ ((Nat.zero_le n).trans_lt hk)) Φ.c.M₁_le Φ.c.minimiser.a₀v_pos.le Φ.c.minimiser.a₀v_le_regAvgSmallConst _ hhist hp
+  have k := Label.Formation.HasHistory.plaqDev_zero_le (𝒲.setting.holds 𝒲.isOldTests 𝒲.mean.usesAxialOrMeanTransports) (𝒲.oldTests₀ ((Nat.zero_le n).trans_lt hk)) Φ.c.M₁_le Φ.c.minimiser.a₀v_pos.le Φ.c.minimiser.a₀v_le_regAvgSmallConst _ hhist hp
     (e1.symm ▸ h1) (e2.symm ▸ h2)
   rw [stepTermData_of_lt y.1 (Nat.pos_of_ne_zero hn)] at k
   exact k

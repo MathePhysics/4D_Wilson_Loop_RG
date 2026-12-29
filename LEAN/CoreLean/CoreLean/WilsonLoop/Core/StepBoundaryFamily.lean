@@ -57,7 +57,9 @@ theorem collected_mem_of_newTermPairs {n : ℕ} {hk : n < C.k} {ρ : CollectionR
   have hk' : ((i : ℕ) + 1) + ρ.depth C (i + 1) ≤ C.k := h.le.trans hk
   have h1 : (Ro i).sites X ⊆ (C.pi (n + 1) hk).unionSites Xh := by
     rw [hXh]
-    exact CubeSystem.unionSites_enlargeIter_subset_contractIter ((hw i).imp id fun e => ⟨e.le, hD _ (Nat.succ_pos _) hk'⟩) hk' X
+    refine (CubeSystem.unionSites_enlargeIter_subset_contractIter ((hw i).imp id fun e => ⟨e.le, hD _ (Nat.succ_pos _) hk'⟩) hk' X).trans_eq ?_
+    rw [CubeSystem.contractIter_eq_contractTo]
+    rfl
   exact ⟨h1.trans hY, mem_iInter.1 (mem_iInter.1 hq.2 i) X (h1.trans hY) ⟨h, hX, hXΛ, h1⟩⟩
 
 end Collected

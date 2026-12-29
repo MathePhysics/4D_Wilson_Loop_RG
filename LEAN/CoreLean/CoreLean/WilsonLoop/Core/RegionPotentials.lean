@@ -191,7 +191,7 @@ theorem mem_rIdx_inside {ρ : CollectionRadii} (hcol : t.action.IsCollection t.l
   obtain ⟨c, hc⟩ := h1.nonempty
   have hx : (C.pi i.1 ((Nat.lt_succ_iff.1 i.1.2).trans hk.le)).centre c ∈ (C.pi i.1 ((Nat.lt_succ_iff.1 i.1.2).trans hk.le)).unionSites i.2 :=
     CubeGrid.mem_unionSites.2 (Set.mem_of_eq_of_mem (s := {c | c ∈ i.2}) (CubeGrid.cubeOf_centre (g := C.pi i.1 ((Nat.lt_succ_iff.1 i.1.2).trans hk.le)) c) hc)
-  exact Finset.not_disjoint_iff.2 ⟨_, C.unionSites_subset_contractIter (hle.trans hk.le) i.2 hx, t.label.Λ_subset_Ω _ (CubeGrid.shrinkSites_subset _ _ (S.Ω_subset_innerΛ hnest hle (key hx)))⟩
+  exact Finset.not_disjoint_iff.2 ⟨_, C.unionSites_subset_contractTo (ρ.self_le_collectScale C _) (hle.trans hk.le) i.2 hx, t.label.Λ_subset_Ω _ (CubeGrid.shrinkSites_subset _ _ (S.Ω_subset_innerΛ hnest hle (key hx)))⟩
 
 section Rest
 
