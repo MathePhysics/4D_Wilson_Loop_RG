@@ -301,7 +301,7 @@ theorem created_eq (𝒯 : TorusStep 𝒲 hk Rf D) (hRf : ∀ j (hj : j ≤ C.k)
   have hg : 𝒯.𝒞₁.g = (i.𝒞' y).g := 𝒯.g₁.trans (hi.g_eq y).symm
   have hχ : ∀ b b', 𝒯.X₁.cut.χ b' = (i.X y).cut.χ b := fun b b' => funext fun s => (𝒯.cut₁ b' s).trans (hi.cut y b s).symm
   have hβ : ∀ j, 1 ≤ j → j ≤ n → 𝒯.𝒞₁.β j = (i.𝒞' y).β j := fun j h1 h2 => (𝒯.β₁ j h1 h2).trans (hi.β_eq y j h1 h2).symm
-  have hT : ∀ j, 1 ≤ j → j ≤ n → ((i.𝒞' y).T j).E = regularTermFamily (ℓn).toDomainSeq (fun j hj => (D.E j hj).add (D.Ec j hj)) j := fun j h1 h2 =>
+  have hT : ∀ j, 1 ≤ j → j ≤ n → ((i.𝒞' y).T j).E = regularTermFamily (ℓn).toDomainSeq (fun j hj => (D.E j hj + D.Ec j hj)) j := fun j h1 h2 =>
     (congrArg OldFamily.E (hi.T_eq y j)).trans (o.𝒞_T j h1 h2)
   have hΛF : (i.X y).ΛF = ba.Λ' := cubesIn_gset (S := (S₀).seqDom) ba.hj ba.Λ'
   have hXF : (X : Finset (scaleGrid (S₀).seqDom (n + 1)).Idx) ⊆ (i.X y).ΛF := by
@@ -437,7 +437,7 @@ theorem inside_eq (𝒯 : TorusStep 𝒲 hk Rf D) (hRf : ∀ j (hj : j ≤ C.k),
   obtain ⟨-, H⟩ := (HistoryTests.BoundaryChangeStep.exists_stepPolymer_eq_families (G := G) Φ.c.hG Φ.c.hr 𝒲.R₀ hR₀ 𝒲.P₀ 𝒲.good 𝒲.one_le_hS 𝒲.gridGood).choose_spec.2.choose_spec
   have k0 := H (fieldStep h.split.reference y.1) (Λ := Λ) rfl 𝒲.mean (o.hst y) 𝒲.L_eq o.Qp o.hQp o.OD o.hNt 𝒯.isSupport Φ.Q₀ 𝒲.numbers 𝒯.OD 𝒯.isLeast i.inner (i.X y) 𝒯.X₀ 𝒯.X₁ (𝒲.pot hk) (𝒲.cGam_le.trans (min_le_left _ _)) (𝒲.γ_le.trans (min_le_left _ _)) 𝒲.rM_eq 𝒲.ϱ_le
     (𝒲.L_eq ▸ 𝒲.block_le) (Br := Φ.Q₀.Br) 𝒲.Br_eq o.Qp_Br.ge (a₀ := Φ.c.ᾱ₀) (a₁ := Φ.c.ᾱ₁) hsp (by linarith only [𝒲.ᾱ₀_pos]) ba.mem_Λ' hτ hτc hτl o.Qp_Br.symm (𝒯.g₁.trans (hi.g_eq y).symm)
-    (fun j h1 h2 => (𝒯.β₁ j h1 h2).trans (hi.β_eq y j h1 h2).symm) (fun b b' => funext fun s => (𝒯.cut₁ b' s).trans (hi.cut y b s).symm) (fun j hj => (D.E j hj).add (D.Ec j hj)) (fun j h1 h2 => (congrArg OldFamily.E (hi.T_eq y j)).trans (o.𝒞_T j h1 h2)) 𝒯.T₁ hargs 𝒯.top h.Λ_sub_shrink
+    (fun j h1 h2 => (𝒯.β₁ j h1 h2).trans (hi.β_eq y j h1 h2).symm) (fun b b' => funext fun s => (𝒯.cut₁ b' s).trans (hi.cut y b s).symm) (fun j hj => (D.E j hj + D.Ec j hj)) (fun j h1 h2 => (congrArg OldFamily.E (hi.T_eq y j)).trans (o.𝒞_T j h1 h2)) 𝒯.T₁ hargs 𝒯.top h.Λ_sub_shrink
     ((Label.StepChoice.ofCascade_R_of_subset (Λ := Λ) hR).symm ▸ hΛc) hX hXΛ (h.pairArgs_background hQ y ht hRf 𝒯.args₁ 𝒯.OD hXΛ' (gset_eq_toTorus Φ.D₀ hk X) hU) (hj := ba.hj) (hmw := ba.hmw) (hC := ba.hC) (ΩD := (S₀).seqDom.collarDomain) ba.A
     (fun X => ba.A.innerE ((S₀).innerSet Λ) ba.u.rr Finset.univ (o.Dy y).U (i.w y) (i.fd y) i.t_pos (hP y) (i.l y) (X : Finset (stepGrid (S₀).seqDom ba.hj).Idx)) (Λ₀ := ba.Λ₀)
     (fun Y => o.Vb y Y (Ao y)) (fun Y => o.Vr i y Y (Ao y))

@@ -360,6 +360,31 @@ theorem StepDataRegular.isRegularData_fibre
   rw [← hf.data_fibrePoint]
   exact h _ hx hχ Ω (by rwa [toBlock_fibrePoint])
 
+/-- **The data of a fibre are regular where `χ_n(Ω_n) Φ` does not vanish and the tests of the step
+pass** (Core, the proof of `lem:step-term`, "The identity of the step"): if the data of the term are
+regular where the tests of a step pass (`DataRegularAtStep`), the state reads the fields of the
+components only (`StateLocal`) and the integrand is carried by the history set
+(`HasHistorySupport`), then at every field `V_n = V_j ∪ rest φ` of the fibre of `φ` at which
+`χ_n(Ω_n) Φ ≠ 0` and the tests of `σ` pass, the data `fibreData φ` with `V_n` on the layer `n` are
+regular on the support of `σ`: the hypothesis of `thm:step-identity` on the regularity, in the form
+of `StepIdentitySetting.term_univ_eq_integral`. -/
+theorem DataRegularAtStep.isRegularData_fibre {ε₁ : ℝ}
+    {W : t.label.newRegions hk → Finset (Site C.size)} (h : t.DataRegularAtStep c W ε₁)
+    (hs : t.HasHistorySupport c) {f : t.ComponentForm} (hf : f.StateLocal) (φ : f.Fields)
+    (Vj : t.haarBonds → G.carrier)
+    (hne : c.historyTests.labelTest t.label (GField.glue t.haarBonds Vj (f.rest φ)) •
+      f.fibreReducedIntegrand c φ (GField.glue t.haarBonds Vj (f.rest φ)) ≠ 0)
+    (σ : t.label.StepChoice hk)
+    (hP : c.historyTests.StepTestsPass t.label σ (GField.glue t.haarBonds Vj (f.rest φ))) :
+    IsRegularData c.hr t.label.toDomainSeq (W σ.region)
+      (Function.update (f.fibreData φ) n (GField.glue t.haarBonds Vj (f.rest φ))) ε₁ := by
+  rw [fibreReducedIntegrand_glue] at hne
+  obtain ⟨hx, hχ⟩ := hs.mem_history_of_reducedIntegrand_ne_zero
+    (right_ne_zero_of_smul (right_ne_zero_of_smul hne))
+  have e := hf.data_fibrePoint φ Vj
+  rw [← e]
+  exact h _ hx hχ σ (by rwa [e, Function.update_self])
+
 /-- **Regularity on a component fibre** in the form used by `thm:step-identity` and its
 norm estimate (`lem:step-term`). For a choice `σ`, the data need only be regular on
 `W(σ.region)` where the region weight and the weighted integrand are nonzero. -/

@@ -67,6 +67,7 @@ theorem boundaryFields_fieldStep {ch Ch δh : ℝ} (hK : K.IsBoundaryFieldConsta
   obtain ⟨hc0, -, -, H⟩ := hK
   have hcube : c.cubeTest = K.cubeTestParams hr hG C eMc hs.eMc_le_mT := hs.cubeTest_eq
   have hO := hs.holds T.isOldTestsConstants
+    (T.oldTestsParams (.ofCascade Ω R Λ)).usesMeanTransports.usesAxialOrMeanTransports
   have ha₀ : c.cubeTest.a₀v = K.a₀v := congrArg CubeTestParams.a₀v hcube
   have hc : c.cubeTest.a₀v ≤ regAvgSmallConst G c.cubeTest.r C.L := by
     have h : ∀ P : CubeTestParams C G, P = K.cubeTestParams hr hG C eMc hs.eMc_le_mT → P.a₀v ≤ regAvgSmallConst G P.r C.L := by

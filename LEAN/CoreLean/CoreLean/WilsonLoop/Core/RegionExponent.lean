@@ -272,7 +272,7 @@ theorem exists_exponentPart (hba : ba.IsGood) (hcb : ∀ j < n, |(D.coupling j ^
   refine ⟨ε₁ + _ + ε₃, IsExponentPart.sum_congr_pot ⟨fun B hB => ((((k₁.add k₂).add k₃).sum B hB).trans ?_), ((k₁.add k₂).add k₃).bound, ((k₁.add k₂).add k₃).cont, ((k₁.add k₂).add k₃).congr⟩ hV⟩
   obtain ⟨hc₁, hc₂⟩ := couplings_cast (o.geo_eq y) (o.𝒞.withBg (o.Dy y) (o.small y))
   have hT₁ : ∀ j, @Eq (TermFamily (N := N) (S₀).seqDom) ((o.coup y).T j).E (o.𝒞.T j).E := fun j => congrFun (eq_of_heq (α := ℕ → TermFamily (N := N) (S₀).seqDom) hc₁) j
-  have hT₀ : ∀ j, 1 ≤ j → j ≤ n → @Eq (TermFamily (N := N) (S₀).seqDom) (o.𝒞.T j).E (regularTermFamily (ℓn).toDomainSeq (fun j hj => (D.E j hj).add (D.Ec j hj)) j) := o.𝒞_T
+  have hT₀ : ∀ j, 1 ≤ j → j ≤ n → @Eq (TermFamily (N := N) (S₀).seqDom) (o.𝒞.T j).E (regularTermFamily (ℓn).toDomainSeq (fun j hj => (D.E j hj + D.Ec j hj)) j) := o.𝒞_T
   have hb₁ := HistoryTests.BoundaryChangeStep.innerExponent_eq_sum_of (fieldStep h.split.reference y.1) Φ.c D ht.nested ht.isTerm.cutoff (Nt := o.OD.Nt)
     ((fieldStep h.split.reference y.1).W.supportCollar ((o.hst y).two_le_R₂.trans (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)))) (t.stepTermBase Φ.c f T Ω R Λ y.1) (A := (fieldStep h.split.reference y.1).ofForm B)
     (fun μ x => (fieldStep h.split.reference y.1).oldBackground_eq_background_of_notMem (fun hn => h.sites_eq hn) ((fieldStep h.split.reference y.1).background_facts h𝔱 (o.hst y)).2.1.1.2 (hid B hB).2.2.1.1.2) (OD := o.OD) o.OD_eq
