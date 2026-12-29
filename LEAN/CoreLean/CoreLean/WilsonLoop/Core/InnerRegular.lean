@@ -9,15 +9,17 @@ public import CoreLean.WilsonLoop.Core.SupportMovedMinimiser
 
 The third field of the chain is formed at a pair whose configuration is, outside the outer region
 `𝒴`, the configuration `U₂` of the fields of the term: the minimal configuration of the inner part
-of the cut sequence, on the support `𝒲₂`, for the data which are the fields of the term on the bonds
-with an end in `𝒲₁` and `1` on the others.  It lies in the set `𝔘` of the inner part, whose domains
-are finer next to the surface `∂𝒲₂` than those of the old sequence.  This file proves that the gauge
-field `𝖢₂`, which is `U₂` on the bonds of `𝒲₂` and `1` on the others, lies in the set `𝔘(C a)` of
-the *old* sequence on the whole lattice, if in every component the data `D_h` of
-`def:box-fluctuation`(v) are regular with `a`.
+of the cut sequence, for the data which are the fields of the term on the bonds with an end in `𝒲₁`
+and `1` on the others.  By the convention after `def:successive-sequences` its support is
+`𝒲₂ ∩ W⁺`, and it is continued by its data of layer zero, which are `1` outside `𝒲₂`.  It lies in
+the set `𝔘` of the inner part, whose domains are finer next to the surface `∂𝒲₂` than those of the
+old sequence.  This file proves that the gauge field `𝖢₂`, which is `U₂` on the bonds of `𝒲₂` and
+`1` on the others, lies in the set `𝔘(C a)` of the *old* sequence on `W⁺`, if in every component the
+data `D_h` of `def:box-fluctuation`(v) are regular with `a`.
 
 ## Main definitions
 
+* `Label.chainInnerSites`: the support `𝒲₂ ∩ W⁺`.
 * `Label.AreSmallOld.chainInnerMinimiser`: the configuration `U₂`.
 * `Label.AreSmallOld.chainInnerField`: the gauge field `𝖢₂`.
 * `Label.AreSmallOld.IsInnerRegular`: the three conclusions of `lem:inner-regular`.
@@ -33,9 +35,9 @@ the *old* sequence on the whole lattice, if in every component the data `D_h` of
 ## Implementation notes
 
 * The Core states the conditions `eq:plaquette-regular` at the plaquettes with a corner in `𝒲₂` and
-  the bonds with an end in `𝒲₂`.  At the others `𝖢₂` is trivial, so the bounds are stated on the
-  whole lattice, in the form `𝔘_𝕋(C a)`; `restrict_mem_regularFields_of_subset` gives them on every
-  set.
+  the bonds with an end in `𝒲₂`, with the convention that a set `𝔘_Y` is read on `Y ∩ W⁺`.  At the
+  others `𝖢₂` is trivial, so the bounds are stated on `W⁺`, in the form `𝔘_{W⁺}(C a)`;
+  `restrict_mem_regularFields_of_subset` gives them on every subset.
 * A bond counts for the bound `C a a_j⁻³` if both its ends lie in `Ω''_j`, as in
   `def:regular-fields`; for a bond with its ends in two layers this is the unit of the finer one.
 * `Label.AreSmallOld.chainInnerMember` is the restriction of `U_{1,2}` to `𝒲₂`, for fields of the
@@ -52,7 +54,8 @@ the *old* sequence on the whole lattice, if in every component the data `D_h` of
 ## References
 
 * Core: `lem:inner-regular`, `prop:chain-regular`, `lem:chain-sequences`, `def:chain-fields`,
-  `def:regular-fields`, `def:box-fluctuation`(v).
+  `def:regular-fields`, `def:box-fluctuation`(v), the convention after
+  `def:successive-sequences`.
 -/
 
 @[expose] public section
@@ -85,6 +88,12 @@ theorem extend_apply_eq_one_of_data_eq_one {S : Scales} {e R : ℕ}
     Data.background_one]
   rfl
 
+/-- **The support `𝒲₂ ∩ W⁺` of the configuration `U₂`** (Core, `lem:inner-regular`, with the
+convention after `def:successive-sequences`). -/
+def Label.chainInnerSites {C : CubeSystem} {n : ℕ} (ℓ : Label C n) (P : OperationParams)
+    (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) : Finset (Site C.size) :=
+  ℓ.chainNbhd P 𝒳 2 ∩ ℓ.supportPlus
+
 namespace Label.AreSmallOld
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
@@ -96,31 +105,33 @@ variable (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L) (F : Data G C.toScales)
 
 /-- **The configuration `U₂` of the fields of the term** (Core, `lem:inner-regular`,
 `def:chain-fields`): the minimal configuration of the inner part of the cut sequence, on the support
-`𝒲₂`, for the data equal to the fields `F` of the term on the bonds with an end in `𝒲₁` and to `1`
-on the others, in the axial gauge of the rule of `𝔟`, in its measurable form. -/
-def chainInnerMinimiser : SupportField G (ℓ.chainNbhd P 𝒳 2) :=
-  measurableAxialMinimiser 𝔟.hr (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) (ℓ.chainNbhd P 𝒳 2) 𝔟.hG
+`𝒲₂ ∩ W⁺`, for the data equal to the fields `F` of the term on the bonds with an end in `𝒲₁` and to
+`1` on the others, in the axial gauge of the rule of `𝔟`, in its measurable form. -/
+def chainInnerMinimiser : SupportField G (ℓ.chainInnerSites P 𝒳) :=
+  measurableAxialMinimiser 𝔟.hr (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) (ℓ.chainInnerSites P 𝒳) 𝔟.hG
     𝔟.𝔱 𝔟.a₀v 𝔟.a₁v (ℓ.chainInnerData P 𝒳 F)
 
 /-- **The gauge field `𝖢₂` of `T^{(0)}`** (Core, `lem:inner-regular`): `U₂` on the bonds of `𝒲₂`,
-and `1` on the other bonds. -/
+and `1` on the other bonds.  On the bonds of `𝒲₂` which are not bonds of `W⁺` the configuration `U₂`
+is its prescribed data of layer zero (the convention after `def:successive-sequences`); outside `𝒲₂`
+these data are `1`. -/
 def chainInnerField : GField G C.size :=
-  (h𝒳.chainInnerMinimiser 𝔟 hL F).extend 1
+  (h𝒳.chainInnerMinimiser 𝔟 hL F).extend (ℓ.chainInnerData P 𝒳 F).background
 
 /-- **The conclusions of `lem:inner-regular`** (Core) for the fields `F` of the term, with a
 constant `α`. -/
 structure IsInnerRegular (α : ℝ) : Prop where
   /-- `U₂` is defined: it is minimal for its data. -/
-  isMinimal : IsMinimal 𝔟.hr (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) (ℓ.chainNbhd P 𝒳 2) 𝔟.hG
-    𝔟.a₀v (ℓ.chainInnerData P 𝒳 F) (h𝒳.chainInnerMinimiser 𝔟 hL F)
+  isMinimal : IsMinimal 𝔟.hr (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) (ℓ.chainInnerSites P 𝒳)
+    𝔟.hG 𝔟.a₀v (ℓ.chainInnerData P 𝒳 F) (h𝒳.chainInnerMinimiser 𝔟 hL F)
   /-- `𝖢₂ = 1` on the bonds whose ends lie within `M_c a₁ ≥ M₁ a₀` of the complement of `𝒲₂`. -/
   eq_one : ∀ b : Fin 4 × Site C.size,
     (∃ z ∉ ℓ.chainNbhd P 𝒳 2, dinf b.2 z ≤ C.L ^ (𝔟.eMc + 1)) →
     (∃ z ∉ ℓ.chainNbhd P 𝒳 2, dinf (b.2 + unit _ b.1) z ≤ C.L ^ (𝔟.eMc + 1)) →
       h𝒳.chainInnerField 𝔟 hL F b.1 b.2 = 1
-  /-- `𝖢₂` satisfies `eq:plaquette-regular` of the old sequence with `α`, on the whole lattice. -/
-  mem_regularFields : SupportField.restrict univ (h𝒳.chainInnerField 𝔟 hL F) ∈
-    regularFields (h𝒳.chainOldSeq hL) univ 𝔟.hG α
+  /-- `𝖢₂` satisfies `eq:plaquette-regular` of the old sequence with `α`, on `W⁺`. -/
+  mem_regularFields : SupportField.restrict ℓ.supportPlus (h𝒳.chainInnerField 𝔟 hL F) ∈
+    regularFields (h𝒳.chainOldSeq hL) ℓ.supportPlus 𝔟.hG α
 
 end Defs
 
@@ -139,18 +150,75 @@ theorem notMem_chainNbhd_one_of_dinf_le {x z : Site C.size} (hz : z ∉ ℓ.chai
     exact Nat.pow_le_pow_right C.L_pos (by omega)
   omega
 
-/-- The support `𝒲₂` of the inner part, at the numbers of `thm:minimiser`. -/
+omit [NeZero N] in
+/-- Outside `𝒲₂` the gauge field `𝖢₂` is `1`: there its data of layer zero are `1`. -/
+theorem chainInnerField_of_notMem {b : Fin 4 × Site C.size} (hb : b ∉ bondsIn (ℓ.chainNbhd P 𝒳 2)) :
+    h𝒳.chainInnerField 𝔟 hL F b.1 b.2 = 1 := by
+  refine (SupportField.extend_of_notMem _ _ fun h ↦ hb (bondsIn_mono inter_subset_left h)).trans ?_
+  rw [Data.background_apply]
+  refine chainInnerData_of_notMem (Nat.zero_le _) fun h ↦ ?_
+  have hd : dinf (b.2 + unit _ b.1) b.2 ≤ C.L ^ (𝔟.eMc + 1) :=
+    (dinf_add_unit b.2 b.1).trans (Nat.one_le_pow _ _ C.L_pos)
+  have h1 : b.2 ∉ ℓ.chainNbhd P 𝒳 2 ∨ b.2 + unit _ b.1 ∉ ℓ.chainNbhd P 𝒳 2 := by
+    by_contra! h
+    exact hb (mem_bondsIn.2 h)
+  have h0 : dinf b.2 b.2 ≤ C.L ^ (𝔟.eMc + 1) := (dinf_self _).trans_le (Nat.zero_le _)
+  have h0' : dinf (b.2 + unit _ b.1) (b.2 + unit _ b.1) ≤ C.L ^ (𝔟.eMc + 1) :=
+    (dinf_self _).trans_le (Nat.zero_le _)
+  rcases Scales.mem_bondsMeeting.1 h with h | h
+  · replace h := Eq.subst (motive := (· ∈ ℓ.chainNbhd P 𝒳 1)) (C.centre_cells_zero_cast b.2) h
+    rcases h1 with h1 | h1
+    · exact h𝒳.notMem_chainNbhd_one_of_dinf_le h1 h0 h
+    · exact h𝒳.notMem_chainNbhd_one_of_dinf_le h1 (by rwa [dinf_comm]) h
+  · replace h := Eq.subst (motive := (· ∈ ℓ.chainNbhd P 𝒳 1))
+      (C.centre_cells_zero_cast_add_unit b.2 b.1) h
+    rcases h1 with h1 | h1
+    · exact h𝒳.notMem_chainNbhd_one_of_dinf_le h1 hd h
+    · exact h𝒳.notMem_chainNbhd_one_of_dinf_le h1 h0' h
+
+omit [CompactSpace G.carrier] [NeZero N] in
+include h𝒳 in
+/-- **The collar of `∂𝒲₂` in a component lies in `W⁺`** (Core, the convention after
+`def:successive-sequences`): `X ∖ W⁺ ⊆ W_h`, and the collar has no site of `W_h^{∼1}`. -/
+theorem chainCollar_inter_unionSites_subset_componentSupport {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : X ∈ 𝒳) :
+    ℓ.chainCollar P 𝒳 ∩ (C.pi n ℓ.ord_le).unionSites X ⊆ ℓ.componentSupport X := fun _ hx ↦
+  (h𝒳 X hX).mem_componentSupport_of_notMem_oldNbhd (k := 1) (mem_inter.1 hx).2 fun h ↦
+    (mem_chainCollar.1 (mem_inter.1 hx).1).2 (mem_chainNbhd.2 ⟨X, hX, h⟩)
+
+omit [CompactSpace G.carrier] [NeZero N] in
+include h𝒳 in
+/-- **The part of `𝒲₂` off `𝒲₁` lies in `W⁺`** (Core, the convention after
+`def:successive-sequences`): `X ∖ W⁺ ⊆ W_h` in every component `X`. -/
+theorem compl_chainNbhd_one_inter_chainInnerSites :
+    (ℓ.chainNbhd P 𝒳 1)ᶜ ∩ ℓ.chainInnerSites P 𝒳 =
+      (ℓ.chainNbhd P 𝒳 1)ᶜ ∩ ℓ.chainNbhd P 𝒳 2 := by
+  refine (inter_subset_inter subset_rfl inter_subset_left).antisymm fun x hx ↦ ?_
+  obtain ⟨hx₁, hx₂⟩ := mem_inter.1 hx
+  obtain ⟨X, hX, hxX⟩ := mem_chainNbhd.1 hx₂
+  have hXs := h𝒳 X hX
+  exact mem_inter.2 ⟨hx₁, mem_inter.2 ⟨hx₂, ℓ.componentSupport_subset_supportPlus X
+    (hXs.mem_componentSupport_of_notMem_oldNbhd (k := 1)
+      (hXs.oldNbhd_subset_unionSites le_rfl hXs.oldOrder_lt (by norm_num) hxX)
+      fun h ↦ mem_compl.1 hx₁ (mem_chainNbhd.2 ⟨X, hX, h⟩))⟩⟩
+
+/-- The support `𝒲₂ ∩ W⁺` of the inner part, at the numbers of `thm:minimiser`. -/
 theorem exists_support_chainInnerSeq (h : 𝔟.IsOfMinimiser K) :
     ∃ W : (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM).Support K.eM₁ h.eM₁_le K.R₂,
-      W.sites = ℓ.chainNbhd P 𝒳 2 :=
-  ⟨h𝒳.chainInnerSupport hL (by have := 𝔟.eMc_add_two_le; omega) (h.M₁_eq.symm ▸ K.M₁_pos)
-    h.eM₁_le_eM h.R₂_mul_M₁_le, rfl⟩
+      W.sites = ℓ.chainInnerSites P 𝒳 := by
+  have hc := 𝔟.eMc_add_two_le
+  obtain ⟨W, hW⟩ := h.exists_support_toDomainSeq_eq_supportPlus ℓ
+  have hΩ : (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM).Ω 1 ⊆ ℓ.toDomainSeq.Ω 1 := by
+    rw [h𝒳.chainInnerSeq_Ω hL 𝔟.eMc_le_eM le_rfl]
+    exact inter_subset_left.trans (h𝒳.chainCutSeq_Ω_one_subset hL 𝔟.M₁_le hc)
+  exact ⟨(h𝒳.chainInnerSupport hL (by omega) (h.M₁_eq.symm ▸ K.M₁_pos) h.eM₁_le_eM
+    h.R₂_mul_M₁_le).inter (W.ofΩOneSubset hΩ), congrArg (ℓ.chainNbhd P 𝒳 2 ∩ ·) hW⟩
 
-/-- **The hypotheses of `thm:minimiser` hold for the inner part of the cut sequence on `𝒲₂`** (Core,
-the proof of `lem:inner-regular`, "The data"). -/
+/-- **The hypotheses of `thm:minimiser` hold for the inner part of the cut sequence on `𝒲₂ ∩ W⁺`**
+(Core, the proof of `lem:inner-regular`, "The data"). -/
 theorem _root_.CoreLean.WilsonLoop.BoundaryParams.IsOfMinimiser.minimiserHyp_chainInnerSeq
     (h : 𝔟.IsOfMinimiser K) (hK : K.IsMinimalOrbit 𝔟.hr 𝔟.hG) :
-    (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM).MinimiserHyp 𝔟.hr (ℓ.chainNbhd P 𝒳 2) 𝔟.hG 𝔟.a₀v
+    (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM).MinimiserHyp 𝔟.hr (ℓ.chainInnerSites P 𝒳) 𝔟.hG 𝔟.a₀v
       𝔟.a₁v K.B₃ := by
   obtain ⟨W, hW⟩ := h𝒳.exists_support_chainInnerSeq hL h
   rw [← hW]
@@ -171,30 +239,30 @@ omit [NeZero N] in
 /-- **`𝖢₂ = 1` next to the surface** (Core, `lem:inner-regular`): the bonds of `𝒲₂` whose ends lie
 within `M_c a₁` of `∂𝒲₂` are bonds of the layer `0` of the inner part, with the datum `1`. -/
 theorem chainInnerField_eq_one (hM₁ : 0 < 𝔟.M₁)
-    (hU : IsMinimal 𝔟.hr (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) (ℓ.chainNbhd P 𝒳 2) 𝔟.hG
+    (hU : IsMinimal 𝔟.hr (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) (ℓ.chainInnerSites P 𝒳) 𝔟.hG
       𝔟.a₀v (ℓ.chainInnerData P 𝒳 F) (h𝒳.chainInnerMinimiser 𝔟 hL F)) {b : Fin 4 × Site C.size}
     (h₁ : ∃ z ∉ ℓ.chainNbhd P 𝒳 2, dinf b.2 z ≤ C.L ^ (𝔟.eMc + 1))
     (h₂ : ∃ z ∉ ℓ.chainNbhd P 𝒳 2, dinf (b.2 + unit _ b.1) z ≤ C.L ^ (𝔟.eMc + 1)) :
     h𝒳.chainInnerField 𝔟 hL F b.1 b.2 = 1 := by
   obtain ⟨z₁, hz₁, hd₁⟩ := h₁
   obtain ⟨z₂, hz₂, hd₂⟩ := h₂
-  by_cases hb : (b.1, b.2) ∈ bondsIn (ℓ.chainNbhd P 𝒳 2)
-  swap
-  · exact SupportField.extend_of_notMem _ _ hb
   have hΩ₁ := h𝒳.notMem_chainInnerSeq_Ω_one hL hM₁ hz₁ hd₁
   have hΩ₂ := h𝒳.notMem_chainInnerSeq_Ω_one hL hM₁ hz₂ hd₂
   have hdata : (ℓ.chainInnerData P 𝒳 F).EqOnLayers (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM)
       (ℓ.chainNbhd P 𝒳 1)ᶜ 1 := ⟨fun j hj b _ hb₁ hb₂ ↦ chainInnerData_of_notMem hj fun h ↦
     (Scales.mem_bondsMeeting.1 h).elim (mem_compl.1 hb₁) (mem_compl.1 hb₂)⟩
-  exact extend_apply_eq_one_of_data_eq_one hU.1.2 hdata hb (mem_bondsIn.2
-    ⟨mem_compl.2 (h𝒳.notMem_chainNbhd_one_of_dinf_le hz₁ hd₁),
-      mem_compl.2 (h𝒳.notMem_chainNbhd_one_of_dinf_le hz₂ hd₂)⟩) hΩ₁ hΩ₂ 1
+  rw [chainInnerField, extend_background_apply_of_notMem_Ω_one hU.1.2 hΩ₁ hΩ₂,
+    hdata.background_apply_eq (mem_bondsIn.2
+      ⟨mem_compl.2 (h𝒳.notMem_chainNbhd_one_of_dinf_le hz₁ hd₁),
+        mem_compl.2 (h𝒳.notMem_chainNbhd_one_of_dinf_le hz₂ hd₂)⟩) ⟨hΩ₁, hΩ₂⟩,
+    Data.background_one]
+  rfl
 
 omit [NeZero N] in
 /-- **The two cases at a site**: its neighbours lie in `𝒲₂`, or `𝖢₂` is trivial on the bonds between
 them. -/
 theorem siteNbhd_subset_or_chainInnerField_eqOnBondsIn_one (hM₁ : 0 < 𝔟.M₁)
-    (hU : IsMinimal 𝔟.hr (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) (ℓ.chainNbhd P 𝒳 2) 𝔟.hG
+    (hU : IsMinimal 𝔟.hr (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) (ℓ.chainInnerSites P 𝒳) 𝔟.hG
       𝔟.a₀v (ℓ.chainInnerData P 𝒳 F) (h𝒳.chainInnerMinimiser 𝔟 hL F)) (x : Site C.size) :
     siteNbhd {x} 1 ⊆ ℓ.chainNbhd P 𝒳 2 ∨
       EqOnBondsIn (siteNbhd {x} 1) (h𝒳.chainInnerField 𝔟 hL F).toConfig
@@ -221,9 +289,9 @@ to the surface"): `U₂ = (e^{ia₀H})^w` on the bonds in `𝒲₂ \ 𝒲₁`, w
 theorem exists_chainInnerMinimiser_eq_spacingMove_one (h : 𝔟.IsOfMinimiser K)
     (hT : K.HasTrivialDataBound 𝔟.hr 𝔟.hG Q Cs a₁) (hQ : Q.LayerCondition C.L 𝔟.eMc)
     (ha₀ : 0 ≤ a) (ha : a ≤ a₁)
-    (hV : IsRegularData 𝔟.hr (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) (ℓ.chainNbhd P 𝒳 2)
+    (hV : IsRegularData 𝔟.hr (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) (ℓ.chainInnerSites P 𝒳)
       (ℓ.chainInnerData P 𝒳 F) a)
-    (hU : IsMinimal 𝔟.hr (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) (ℓ.chainNbhd P 𝒳 2) 𝔟.hG
+    (hU : IsMinimal 𝔟.hr (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) (ℓ.chainInnerSites P 𝒳) 𝔟.hG
       𝔟.a₀v (ℓ.chainInnerData P 𝒳 F) (h𝒳.chainInnerMinimiser 𝔟 hL F)) :
     ∃ (H : Form1 N C.size) (hH : ∀ μ x, H μ x ∈ G.lie) (w : Site C.size → G.carrier),
       EqOnBondsIn ((ℓ.chainNbhd P 𝒳 1)ᶜ ∩ ℓ.chainNbhd P 𝒳 2)
@@ -256,7 +324,7 @@ theorem exists_chainInnerMinimiser_eq_spacingMove_one (h : 𝔟.IsOfMinimiser K)
         ⟨chainNbhd_mono (by norm_num) hx₂, mem_compl.1 hx⟩)) le_rfl
       fun hs ↦ hxB (mem_inter.1 hs).2, hx₂⟩
   have hdata : ∀ j (hj : j ≤ C.k), ∀ b ∈ (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM).layerBonds j hj,
-      b ∈ C.bondsWithin j hj ((ℓ.chainNbhd P 𝒳 1)ᶜ ∩ ℓ.chainNbhd P 𝒳 2) →
+      b ∈ C.bondsWithin j hj ((ℓ.chainNbhd P 𝒳 1)ᶜ ∩ ℓ.chainInnerSites P 𝒳) →
         ℓ.chainInnerData P 𝒳 F j b.1 b.2 = 1 := fun j hj b _ hbY ↦
     chainInnerData_of_notMem hj fun hb ↦ by
       obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbY
@@ -272,7 +340,13 @@ theorem exists_chainInnerMinimiser_eq_spacingMove_one (h : 𝔟.IsOfMinimiser K)
       obtain ⟨z, hz, hxz⟩ := mem_siteNbhd.1 hx
       exact mem_siteNbhd.2 ⟨z, hz, (dinf_triangle y x z).trans (add_le_add hxy hxz)⟩)
     hfar hΩ hdata
-  exact ⟨H, hH, w, fun b hb ↦ congrArg Subtype.val (congrFun heq ⟨b, hb⟩), hsize⟩
+  refine ⟨H, hH, w, ?_, hsize⟩
+  rw [← h𝒳.compl_chainNbhd_one_inter_chainInnerSites]
+  intro b hb
+  have hbS := bondsIn_mono inter_subset_right hb
+  exact (congrArg Subtype.val ((SupportField.extend_of_mem _ _ hbS).trans
+    (SupportField.extend_of_mem 1 _ hbS).symm)).trans
+      (congrArg Subtype.val (congrFun heq ⟨b, hb⟩))
 
 /-- **The inner configuration in the units of the old sequence** (Core, `lem:inner-regular`), at
 given numbers, for data regular on the inner part with a constant `0 ≤ a ≤ a₁` and `1536 N θ ≤ 1`,
@@ -281,7 +355,7 @@ theorem isInnerRegular (h : 𝔟.IsOfMinimiser K) (hK : K.IsMinimalOrbit 𝔟.hr
     (hT : K.HasTrivialDataBound 𝔟.hr 𝔟.hG Q Cs a₁) (ha₁ : a₁ ≤ K.a₁v)
     (hQ : Q.LayerCondition C.L 𝔟.eMc) (ha₀ : 0 ≤ a) (ha : a ≤ a₁)
     (hθ : 1536 * N * ((C.L : ℝ) ^ 8 * Q.Cc C.L * (4 * Cs * K.B₃ * a)) ≤ 1)
-    (hV : IsRegularData 𝔟.hr (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) (ℓ.chainNbhd P 𝒳 2)
+    (hV : IsRegularData 𝔟.hr (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) (ℓ.chainInnerSites P 𝒳)
       (ℓ.chainInnerData P 𝒳 F) a) :
     h𝒳.IsInnerRegular 𝔟 hL F (K.cutFactor Q Cs * a) := by
   have hUn := (h.minimiserHyp_chainInnerSeq h𝒳 hL hK).toMinimiserUniquenessHyp
@@ -293,13 +367,13 @@ theorem isInnerRegular (h : 𝔟.IsOfMinimiser K) (hK : K.IsMinimalOrbit 𝔟.hr
     h𝒳.exists_chainInnerMinimiser_eq_spacingMove_one hL h hT hQ ha₀ ha hV hU
   refine ⟨hU, fun b h₁ h₂ ↦ h𝒳.chainInnerField_eq_one hL hM₁ hU h₁ h₂,
     h𝒳.restrict_mem_regularFields_of_chainCutSeq hL (𝔟 := 𝔟)
-      (D := h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) (S := ℓ.chainNbhd P 𝒳 2) hα ?_ (fun _ ↦ id)
+      (D := h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) (S := ℓ.chainInnerSites P 𝒳) hα ?_ (fun _ ↦ id)
       (fun {j x} _ hx _ hxj ↦ ?_)
       (fun x _ ↦ (h𝒳.siteNbhd_subset_or_chainInnerField_eqOnBondsIn_one hL hM₁ hU x).imp
-        inter_subset_left.trans fun h ↦ h.mono inter_subset_left) hθ
+        (fun h ↦ inter_subset_inter h subset_rfl) fun h ↦ h.mono inter_subset_left) hθ
       (K.ten_mul_le_cutFactor_mul Q Cs ha₀) ⟨H, hH, w, heq.mono fun z hz ↦ mem_inter.2
         ⟨mem_compl.2 (mem_chainCollar.1 (h𝒳.chainStrip_subset_chainCollar (Nat.div_le_self _ _)
-          (mem_inter.1 hz).2)).2, (mem_inter.1 hz).1⟩,
+          (mem_inter.1 hz).2)).2, (mem_inter.1 (mem_inter.1 hz).1).1⟩,
         fun z hz ↦ hsize z (mem_inter.1 (mem_inter.1 hz).2).2⟩⟩
   · rw [chainInnerField, SupportField.restrict_extend, chainInnerMinimiser,
       hUn.measurableAxialMinimiser_eq]
@@ -308,7 +382,7 @@ theorem isInnerRegular (h : 𝔟.IsOfMinimiser K) (hK : K.IsMinimalOrbit 𝔟.hr
   · rcases j.eq_zero_or_pos with rfl | hj
     · simp [DomainSeq.Ω_zero]
     · rw [h𝒳.chainInnerSeq_Ω hL 𝔟.eMc_le_eM hj]
-      exact mem_inter.2 ⟨hxj, hx⟩
+      exact mem_inter.2 ⟨hxj, (mem_inter.1 hx).1⟩
 
 end Label.AreSmallOld
 
@@ -332,7 +406,7 @@ def IsInnerConstant (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : 
     ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ ⦃P : ROperationParams⦄
       ⦃𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
       (hL : 28 ≤ C.L) ⦃F : Data G C.toScales⦄ ⦃a : ℝ⦄, 0 ≤ a → a ≤ a₂ →
-      (∀ X ∈ 𝒳, IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+      (∀ X ∈ 𝒳, IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
         (ℓ.boxHalfData P X F) a) →
       h𝒳.IsInnerRegular 𝔫.toBoundaryParams hL F (Cu * a)
 
@@ -352,8 +426,8 @@ theorem IsMinimalOrbit.exists_eventually_isInnerConstant (hK : K.IsMinimalOrbit 
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
-  have hF' := h𝒳.isRegularData_chainInnerData (𝔟 := 𝔫.toBoundaryParams) hL rfl ha₀ hF
-    (ℓ.chainNbhd P.toOperationParams 𝒳 2)
+  have hF' := h𝒳.isRegularData_chainInnerData_on (Y := ℓ.supportPlus) (𝔟 := 𝔫.toBoundaryParams)
+    hL rfl ha₀ hF (W := ℓ.chainInnerSites P.toOperationParams 𝒳) inter_subset_right
   exact h𝒳.isInnerRegular hL (K := K) ⟨h𝔫.cubeTest_eq, hRM⟩ hK hT ha₂v hMc ha₀ ha
     (hθ a ha₀ ha) hF'
 
