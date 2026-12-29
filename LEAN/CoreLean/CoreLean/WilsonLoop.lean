@@ -2072,6 +2072,7 @@ public import CoreLean.WilsonLoop.Core.SupportRestrictAverages
 public import CoreLean.WilsonLoop.Core.SupportRestriction
 public import CoreLean.WilsonLoop.Core.SupportStep
 public import CoreLean.WilsonLoop.Core.SupportStepData
+public import CoreLean.WilsonLoop.Core.SupportUnitForm
 public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 public import CoreLean.WilsonLoop.Core.SupportedCriticalClosed
 public import CoreLean.WilsonLoop.Core.SupportedFibreBridge

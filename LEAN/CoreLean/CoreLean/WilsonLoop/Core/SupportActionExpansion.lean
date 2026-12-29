@@ -220,6 +220,8 @@ theorem SupportNumbers.exists_action_expansion [ConnectedSpace G.carrier] {L : �
     ∃ ℓ : (Fin 4 × Site (S.cellNum n) → LieSpace hG) →ₗ[ℝ] ℝ, (∀ δ, |ℓ δ| ≤ C * ε * ∑ b, ‖LieSpace.val (δ b)‖) ∧
       ∀ δ : Fin 4 × Site (S.cellNum n) → LieSpace hG,
         (∀ b, δ b ≠ 0 → (S.cells n hn).centre b.2 ∈ D.Ω n ∧ (S.cells n hn).centre (b.2 + unit _ b.1) ∈ D.Ω n) →
+        ℓ δ = (pairForm1 (aC D.toSeqDom) (dirichletH1 (S := D.toSeqDom) hG (retainedSupportInner D.toSeqDom s.m₁ s.R₁ (S.toTorus W)) ((U₀.extend 1).toConfig.cast D.size_eq_N0)
+          (current (aC D.toSeqDom) hG ((U₀.extend 1).toConfig.cast D.size_eq_N0)) (D.layerConstraint hG n δ)) (current (aC D.toSeqDom) hG ((U₀.extend 1).toConfig.cast D.size_eq_N0))).re ∧
         ‖Q δ‖ ≤ C * ∑ b, ‖LieSpace.val (δ b)‖ ^ 2 ∧
         ∀ {t : ℝ}, 0 ≤ t → t ≤ R₀ → (∀ b, ‖LieSpace.val (δ b)‖ ≤ t) →
         ∀ {V' : Data G S} {U' : SupportField G W} {ε' : ℝ}, 0 ≤ ε' → ε' ≤ εₛ → IsRegularData hr D W V' ε' → IsMinimal hr D W hG K.a₀v V' U' →
@@ -349,13 +351,14 @@ theorem SupportNumbers.exists_action_expansion [ConnectedSpace G.carrier] {L : �
         ⟨by rcases hy with rfl | rfl; exacts [(hδ b hb).1, (hδ b hb).2], by rw [hΩ]; exact Finset.notMem_empty _⟩
     have hE := hexp n _ hdir fun c hc ↦ absurd (D.scale_le_of_Ω_succ hΩ c) (by omega)
     have hμ : (sp D.toSeqDom.L D.toSeqDom.k n)⁻¹ • D.layerRows hG n δ = D.layerConstraint hG n δ := congrArg (fun x : ℝ ↦ x⁻¹ • D.layerRows hG n δ) (S.sp_eq_spacing n)
-    have hE' : ∃ a : ℂ, (fun x : ℝ ↦ Φ ((x : ℂ) • B) - ((x : ℂ) * a + (x : ℂ) ^ 2 / 2 * Q δ)) =O[𝓝 0] fun x ↦ ‖x‖ ^ 3 := by
+    have hE' : ∃ a : ℂ, a = pairForm1 (aC D.toSeqDom) (dirichletH1 (S := D.toSeqDom) hG (retainedSupportInner D.toSeqDom s.m₁ s.R₁ (S.toTorus W)) ((U₀.extend 1).toConfig.cast D.size_eq_N0)
+        (current (aC D.toSeqDom) hG ((U₀.extend 1).toConfig.cast D.size_eq_N0)) (D.layerConstraint hG n δ)) (current (aC D.toSeqDom) hG ((U₀.extend 1).toConfig.cast D.size_eq_N0)) ∧ (fun x : ℝ ↦ Φ ((x : ℂ) • B) - ((x : ℂ) * a + (x : ℂ) ^ 2 / 2 * Q δ)) =O[𝓝 0] fun x ↦ ‖x‖ ^ 3 := by
       refine ⟨pairForm1 (aC D.toSeqDom) (dirichletH1 (S := D.toSeqDom) hG (retainedSupportInner D.toSeqDom s.m₁ s.R₁ (S.toTorus W)) ((U₀.extend 1).toConfig.cast D.size_eq_N0)
         (current (aC D.toSeqDom) hG ((U₀.extend 1).toConfig.cast D.size_eq_N0)) (D.layerConstraint hG n δ)) (current (aC D.toSeqDom) hG ((U₀.extend 1).toConfig.cast D.size_eq_N0)),
-        (order_iff_isBigO.1 hE).congr_left fun x ↦ ?_⟩
+        rfl, (order_iff_isBigO.1 hE).congr_left fun x ↦ ?_⟩
       rw [hμ, ← hΦ, ← hBd, Complex.coe_smul]
       rfl
-    obtain ⟨a, hE'⟩ := hE'
+    obtain ⟨a, haJ, hE'⟩ := hE'
     have hq := (norm_le_of_isBigO_of_norm_le hE' ha').2
     obtain ⟨ha, hQ⟩ := eq_of_isBigO_of_norm_le (F := fun x : ℝ ↦ Φ ((x : ℂ) • B)) (a' := fderiv ℂ Φ 0 B) (q' := fderiv ℂ (fderiv ℂ Φ) 0 B B) (K := C₃ * ‖B‖ * ∑ c, ‖B c‖ ^ 2) hE' (by
       have h4 : Tendsto (fun x : ℝ ↦ ‖(x : ℂ)‖ * ‖B‖) (𝓝 0) (𝓝 0) := (Continuous.mul Complex.continuous_ofReal.norm continuous_const).tendsto' 0 0 (by simp)
@@ -366,7 +369,9 @@ theorem SupportNumbers.exists_action_expansion [ConnectedSpace G.carrier] {L : �
         exact sum_congr rfl fun c _ ↦ by rw [Pi.smul_apply, norm_smul, mul_pow, Complex.norm_real, Real.norm_eq_abs]
       rw [h6, norm_smul, Complex.norm_real, Real.norm_eq_abs, map_smul, map_smul, map_smul, _root_.smul_apply, smul_eq_mul, smul_eq_mul, smul_eq_mul] at h5
       refine (le_of_eq (congrArg _ (by ring))).trans (h5.trans_eq (by ring))) (by positivity)
-    refine ⟨?_, fun {t} ht ht' hδt {V' U' ε'} hε' hεs' hV' hU' hVi hVn ↦ ?_⟩
+    refine ⟨?_, ?_, fun {t} ht ht' hδt {V' U' ε'} hε' hεs' hV' hU' hVi hVn ↦ ?_⟩
+    · rw [← haJ, ha, hBd]
+      rfl
     · calc ‖Q δ‖ ≤ 2 * (C₂ * ∑ c, ‖B c‖ ^ 2) := hq
         _ ≤ 2 * (C₂ * ∑ b, ‖LieSpace.val (δ b)‖ ^ 2) := by gcongr
         _ = (2 * C₂) * ∑ b, ‖LieSpace.val (δ b)‖ ^ 2 := by ring
