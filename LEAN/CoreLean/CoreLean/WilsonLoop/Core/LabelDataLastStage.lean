@@ -193,12 +193,13 @@ def supportStageData [CompactSpace G.carrier] (m : ℕ) (W : Data G C.toScales) 
 variable [CompactSpace G.carrier]
 
 /-- `supportStageData` agrees with the data of `U^{(m)}_{n,X}` on the bonds of the layers of `𝒮^X_m`
-with both ends in `X`. -/
+with both ends in `X ∩ W⁺`. -/
 theorem supportStageData_eqOnLayers (m : ℕ) (W : Data G C.toScales) :
     (hX.supportStageData hL 𝔫 m W).EqOnLayers (hX.stageLocalSeq hL 𝔫 m)
-      ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 m W) :=
+      (ℓ.componentSupport X) (hX.stageLocalData hL 𝔫 m W) :=
   ⟨fun _ hi _ hb hb₁ hb₂ ↦ Data.piecewise_apply_of_mem hi
-    (mem_inter.2 ⟨hb, Scales.mem_bondsWithin.2 ⟨hb₁, hb₂⟩⟩)⟩
+    (mem_inter.2 ⟨hb, Scales.mem_bondsWithin.2 ⟨ℓ.componentSupport_subset X hb₁,
+      ℓ.componentSupport_subset X hb₂⟩⟩)⟩
 
 omit [CompactSpace G.carrier] in
 /-- **The bonds on which the data of the last stage are `F`** (Core, `def:label-data`(i)): a bond of

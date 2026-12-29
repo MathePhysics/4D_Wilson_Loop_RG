@@ -11,8 +11,9 @@ For a small and old component the action of `c^{(0)}_X` on the plaquettes in `W_
 coupling function `g''(·)⁻²` as the weight, is compared at the averages `e^{i𝔠}V` and at `V`, with
 the same real fields `B'`, `B_j` and `F`.  This is Step A of the proof of
 `prop:wilson-local-complex` of the Core, for the actions of `c^{(0)}_X`.  The weight is
-`g_n⁻² + e`: for the constant part the plaquettes of the real configuration outside `W_h^{∼1}`
-(Step 0) are a factor of the first order, and for `e` the bound of `lem:treated-coupling` suffices.
+`g_n⁻² + e`: for the constant part the plaquettes of the real configuration at the distance of at
+least `½ M R_{h+1} a_{h+1}` from `W_h` (Step 0) are a factor of the first order, and for `e` the
+bound of `lem:treated-coupling` suffices.  The plaquettes which are not in `W⁺` cancel.
 
 ## Main statements
 
@@ -48,31 +49,40 @@ private theorem plaquetteActionOn_eq_mul_add {m : ℕ} [NeZero m] (Y : Finset (S
   push_cast [Pi.one_apply]
   ring
 
-/-- The sum of the two parts of Step A: `T = L M R_{h+1}`, `s` is the size of the real fields and
-`e₂`, `e₃` are the two decays. -/
-private theorem stepA_sum_le {C₂ C₃ C₀ T β s τ σ E e₂ e₃ γ w₁ S : ℝ} (hC₂ : 0 ≤ C₂) (hC₃ : 0 ≤ C₃)
-    (hC₀ : 1 ≤ C₀) (hβ : 0 ≤ β) (hs : 0 ≤ s) (hτ : 0 ≤ τ) (hσ : 0 ≤ σ) (h₂ : e₂ ≤ E)
-    (h₃ : e₃ ≤ E) (hE : 0 ≤ E) (hγ : 0 ≤ γ) (hw₁ : 0 ≤ w₁) (hS : 0 ≤ S) :
-    γ * (C₂ * T ^ 4 * ((β + C₀ * s + τ) * τ + e₂ * σ)) + C₃ * τ * (w₁ * T ^ 4 + e₃ * S) ≤
-      (C₂ * C₀ + C₃) * (T ^ 4 * (γ * ((β + s + τ) * τ + E * σ) + w₁ * τ) + E * τ * S) := by
+/-- The sum of the two parts of Step A: `T = L M R_{h+1}`, `s` is the size of the real fields, `e₃`
+the decay, and `c₈ T⁴` the bound of the sum `S₁` over the layers. -/
+private theorem stepA_sum_le {C₃ C₀ c₈ T β s τ E e₃ γ w₁ S₁ S : ℝ} (hC₃ : 0 ≤ C₃) (hC₀ : 1 ≤ C₀)
+    (hc₈ : 0 ≤ c₈) (hβ : 0 ≤ β) (hs : 0 ≤ s) (hτ : 0 ≤ τ) (he₃ : 0 ≤ e₃) (h₃ : e₃ ≤ E)
+    (hsm : β + C₀ * s + τ + e₃ ≤ 3) (hγ : 0 ≤ γ) (hw₁ : 0 ≤ w₁) (hS₁ : S₁ ≤ c₈ * T ^ 4)
+    (hS : 0 ≤ S) :
+    γ * (C₃ * τ * (1 * T ^ 4 * (β + C₀ * s + τ + e₃) + e₃ * S₁)) +
+        C₃ * τ * (w₁ * T ^ 4 * (β + C₀ * s + τ + e₃) + e₃ * S) ≤
+      C₃ * (C₀ + c₈ + 3) * τ * (T ^ 4 * (γ * (β + s + τ + E) + w₁) + E * S) := by
   have hT : 0 ≤ T ^ 4 := by positivity
-  have h1 : (β + C₀ * s + τ) * τ + e₂ * σ ≤ C₀ * ((β + s + τ) * τ + E * σ) := by
-    have a1 : e₂ * σ ≤ C₀ * (E * σ) :=
-      (mul_le_mul_of_nonneg_right h₂ hσ).trans (le_mul_of_one_le_left (by positivity) hC₀)
-    have a2 : β + C₀ * s + τ ≤ C₀ * (β + s + τ) := by nlinarith
-    have a3 := mul_le_mul_of_nonneg_right a2 hτ
+  have hE : 0 ≤ E := he₃.trans h₃
+  obtain ⟨q, hq⟩ : ∃ q, q = β + s + τ + E := ⟨_, rfl⟩
+  have hqE : E ≤ q := by linarith
+  have a₁ : β + C₀ * s + τ + e₃ ≤ C₀ * q := by
+    have h1 : 0 ≤ (C₀ - 1) * (β + τ + E) := mul_nonneg (by linarith) (by positivity)
+    rw [hq]
     linarith
-  have h2 : γ * (C₂ * T ^ 4 * ((β + C₀ * s + τ) * τ + e₂ * σ)) ≤
-      C₂ * C₀ * (T ^ 4 * (γ * ((β + s + τ) * τ + E * σ))) := by
-    calc _ ≤ γ * (C₂ * T ^ 4 * (C₀ * ((β + s + τ) * τ + E * σ))) := by gcongr
-      _ = _ := by ring
-  have h3 : C₃ * τ * (w₁ * T ^ 4 + e₃ * S) ≤ C₃ * (T ^ 4 * (w₁ * τ) + E * τ * S) := by
-    calc _ ≤ C₃ * τ * (w₁ * T ^ 4 + E * S) := by gcongr
-      _ = _ := by ring
-  have hX : 0 ≤ T ^ 4 * (γ * ((β + s + τ) * τ + E * σ)) := by positivity
-  have hY : 0 ≤ T ^ 4 * (w₁ * τ) + E * τ * S := by positivity
-  have h4 := mul_nonneg hC₃ hX
-  have h5 := mul_nonneg (mul_nonneg hC₂ (zero_le_one.trans hC₀)) hY
+  have a₂ : e₃ * S₁ ≤ q * (c₈ * T ^ 4) := (mul_le_mul_of_nonneg_left hS₁ he₃).trans
+    (mul_le_mul_of_nonneg_right (h₃.trans hqE) (by positivity))
+  have b₁ : γ * (1 * T ^ 4 * (β + C₀ * s + τ + e₃) + e₃ * S₁) ≤
+      γ * (T ^ 4 * (C₀ * q) + q * (c₈ * T ^ 4)) := by
+    refine mul_le_mul_of_nonneg_left (add_le_add ?_ a₂) hγ
+    rw [one_mul]
+    exact mul_le_mul_of_nonneg_left a₁ hT
+  have b₂ : w₁ * T ^ 4 * (β + C₀ * s + τ + e₃) + e₃ * S ≤ w₁ * T ^ 4 * 3 + E * S :=
+    add_le_add (mul_le_mul_of_nonneg_left hsm (by positivity)) (mul_le_mul_of_nonneg_right h₃ hS)
+  have hq₀ : 0 ≤ q := hE.trans hqE
+  have c₁ : 0 ≤ γ * (T ^ 4 * q) := by positivity
+  have c₂ : 0 ≤ (C₀ + c₈) * (w₁ * T ^ 4) := mul_nonneg (by linarith) (by positivity)
+  have c₃ : 0 ≤ (C₀ + c₈ + 2) * (E * S) := mul_nonneg (by linarith) (by positivity)
+  have key : γ * (T ^ 4 * (C₀ * q) + q * (c₈ * T ^ 4)) + (w₁ * T ^ 4 * 3 + E * S) ≤
+      (C₀ + c₈ + 3) * (T ^ 4 * (γ * q + w₁) + E * S) := by linarith
+  have h := mul_le_mul_of_nonneg_left ((add_le_add b₁ b₂).trans key) (mul_nonneg hC₃ hτ)
+  rw [← hq]
   linarith
 
 variable [NeZero N] [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
@@ -121,15 +131,11 @@ plaquettes based outside `W_h` and by at most `w_j` at those based in the layer 
 Then the change of the action with the weight `w` on the plaquettes in `W_h^{∼3}` is, with
 `T = L M R_{h+1}`, at most
 
-`C₀ (T⁴ (γ ((β + s + τ) τ + e^{-δT} σ) + w₁ τ) + e^{-δT} τ ∑_{j ≤ h} N_j λ_j w_j)`,
+`C₀ τ (T⁴ (γ (β + s + τ + e^{-δT}) + w₁) + e^{-δT} ∑_{j ≤ h} N_j λ_j w_j)`,
 
-with the bound `τ` of Step 1 at the layer `h` (`labelRowBound` at `θ = L^{-N}`), that `σ` at the
-layer `n` (`θ = 1`), and the size `s` of the fields for `L^{-N}ε` in the place of `ε`. So `β + s` is
-a `β_h` of the Core.
-
-The term `γ T⁴ e^{-δT} σ` has the bound `b_+` of the rows at the layer `n`, without the factor
-`L^{-N}`. The Core has `ω b_+` there, with `b_+` at the layer `h`. With the factor `e^{-δT}` it is
-still one of the exponentially small terms `ω'` of `η_c`. -/
+with the bound `τ` of Step 1 at the layer `h` (`labelRowBound` at `θ = L^{-N}`) and the size `s` of
+the fields for `L^{-N}ε` in the place of `ε`.  So `β + s` is a `β_h` of the Core, and `τ` its `b_+`.
+-/
 theorem HasSupportMovedMinimiser.exists_norm_action_labelConfigFamily_sub_le
     [ConnectedSpace G.carrier] (hL28 : 28 ≤ L) (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hK : K.IsMinimalOrbit hr hG) :
@@ -168,56 +174,63 @@ theorem HasSupportMovedMinimiser.exists_norm_action_labelConfigFamily_sub_le
           plaquetteActionOn (ℓ.oldNbhd X (P.oldOrder n) 3) w
             (hX.labelConfigFamily hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F.toComplex 0
               (0, x))‖ ≤
-        C₀ * ((C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4 *
-            (γ * ((β + Label.labelDataSize C P n δ (((C.L : ℝ) ^ P.depth)⁻¹ * ε) +
-                labelRowBound C P.toOperationParams C₁ C₂₄ Kc rd ρ ‖x‖ ((C.L : ℝ) ^ P.depth)⁻¹) *
-              labelRowBound C P.toOperationParams C₁ C₂₄ Kc rd ρ ‖x‖ ((C.L : ℝ) ^ P.depth)⁻¹ +
-              Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1)))) *
-                labelRowBound C P.toOperationParams C₁ C₂₄ Kc rd ρ ‖x‖ 1) +
-              w₁ * labelRowBound C P.toOperationParams C₁ C₂₄ Kc rd ρ ‖x‖ ((C.L : ℝ) ^ P.depth)⁻¹) +
+        C₀ * labelRowBound C P.toOperationParams C₁ C₂₄ Kc rd ρ ‖x‖ ((C.L : ℝ) ^ P.depth)⁻¹ *
+          ((C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4 *
+            (γ * (β + Label.labelDataSize C P n δ (((C.L : ℝ) ^ P.depth)⁻¹ * ε) +
+                labelRowBound C P.toOperationParams C₁ C₂₄ Kc rd ρ ‖x‖ ((C.L : ℝ) ^ P.depth)⁻¹ +
+              Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1))))) + w₁) +
           Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1)))) *
-            labelRowBound C P.toOperationParams C₁ C₂₄ Kc rd ρ ‖x‖ ((C.L : ℝ) ^ P.depth)⁻¹ *
               ∑ j : Fin (P.oldOrder n + 1), (#(ℓ.oldLayerPoints P.toOperationParams X j) : ℝ) *
                 oldLayerDecay C.L (P.oldOrder n) j * wl j) := by
   obtain ⟨C₁, ϱ₁, hC₁, H₁⟩ := hS.exists_isFirstStageMove hK
-  obtain ⟨δ₂, C₂, ϱ₂, c₂, hδ₂, hC₂, hc₂, H₂⟩ := hS.exists_norm_plaquetteActionOn_oldNbhd_sub_le hK
   obtain ⟨δ₃, C₃, ϱ₃, c₃, hδ₃, hC₃, hc₃, H₃⟩ :=
     hS.exists_norm_plaquetteActionOn_oldNbhd_weight_sub_le hK
-  refine ⟨C₁, max ϱ₁ (max ϱ₂ ϱ₃), hC₁, fun {eMc c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄} hMc hϱ hc hb hc₁₀' hc₁₄
+  refine ⟨C₁, max ϱ₁ ϱ₃, hC₁, fun {eMc c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄} hMc hϱ hc hb hc₁₀' hc₁₄
     hC₂₄ hbox Kd' Q hQ ↦ ?_⟩
   simp only [max_le_iff] at hϱ
-  obtain ⟨hϱ₁, hϱ₂, hϱ₃⟩ := hϱ
+  obtain ⟨hϱ₁, hϱ₃⟩ := hϱ
   obtain ⟨Kc, a₁, δ₁, hKc, ha₁, hδ₁, H₁⟩ := H₁ hMc hϱ₁ hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
   obtain ⟨a₄, δ₄, C₄, ha₄, hδ₄, hC₄, H₄⟩ :=
     hS.exists_plaqDev_realLabelConfig_le hL28 hK hMc hc hb hQ
   obtain ⟨c₅, hc₅, -, H₅⟩ := hS.exists_lastStageData_pairReference_eq hL28 hK hMc hc hb
-  have hδ : 0 < min (min δ₁ δ₂) (min δ₃ δ₄) := by positivity
-  refine ⟨Kc, min (min a₁ a₄) (min (c₂ / 2) (c₃ / 2)), min (min δ₁ δ₂) (min δ₃ δ₄), C₂ * C₄ + C₃,
-    hKc, by positivity, hδ, by positivity, fun a ha haa ↦ ?_⟩
+  have hδ : 0 < min δ₁ (min δ₃ δ₄) := by positivity
+  have hCd' := Kd.Cd'_pos
+  have ha₁v := K.a₁v_pos
+  have hr₀ := hr.pos
+  obtain ⟨c₂, hc₂e⟩ : ∃ c₂, c₂ = min c₃ 1 := ⟨_, rfl⟩
+  have hc₂ : 0 < c₂ := by rw [hc₂e]; positivity
+  have hc₂₃ : c₂ ≤ c₃ := hc₂e ▸ min_le_left _ _
+  have hc₂₁ : c₂ ≤ 1 := hc₂e ▸ min_le_right _ _
+  obtain ⟨c₈, hc₈e⟩ : ∃ c₈ : ℝ, c₈ = 16 * 100 ^ 4 * (L : ℝ) ^ 8 := ⟨_, rfl⟩
+  have hc₈ : 0 ≤ c₈ := by rw [hc₈e]; positivity
+  refine ⟨Kc, min (min a₁ a₄) (min (c₃ / 2) (min (1 / 64) (min (r / 2) (K.a₁v / (2 * Kd.Cd'))))),
+    min δ₁ (min δ₃ δ₄), C₃ * (C₄ + c₈ + 3), hKc, by positivity, hδ, by positivity,
+    fun a ha haa ↦ ?_⟩
   simp only [le_min_iff] at haa
-  obtain ⟨⟨haa₁, haa₄⟩, haa₂, haa₃⟩ := haa
+  obtain ⟨⟨haa₁, haa₄⟩, haa₃, haa₅, haa₆, haa₇⟩ := haa
+  rw [le_div_iff₀ (by positivity)] at haa₇
   obtain ⟨c₁, cX₁, c, hc₁, hc₁', hc₁'', hcX₁, hc₀, H₁⟩ := H₁ a ha haa₁
   obtain ⟨c₆, cX₄, hc₆, -, hcX₄, H₄⟩ := H₄ a ha haa₄
   have hC₄₀ : 0 < C₄ := by linarith
   refine ⟨min c₁ (min c₅ c₆), min (min cX₁ cX₄) (c₂ / (2 * C₄)),
-    min (min c (c₂ / 2)) (min (c₂ / (2 * C₁)) (c₃ / (2 * C₁))), by positivity,
+    min (min c (c₂ / 2)) (c₂ / (2 * C₁)), by positivity,
     (min_le_left _ _).trans hc₁', (min_le_left _ _).trans hc₁'', by positivity, by positivity, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε rd hε hεrd h16 h5 hsize hsm R V F Z x B W hF hpt hx β hβ hβc
     hhalf 𝔠 ρ hρ hρrd h𝔠 w γ w₁ wl hγ hw₁ hwl hζ₁ hζ₂
   have hrd := hε.trans_le hεrd
   simp only [le_min_iff] at hsize hsm hβc
   obtain ⟨⟨hsize₁, hsize₄⟩, hsize₂⟩ := hsize
-  obtain ⟨⟨hsm₁, -⟩, hsm₂, hsm₃⟩ := hsm
+  obtain ⟨⟨hsm₁, -⟩, hsm₂⟩ := hsm
   have hmin : min c₁ (min c₅ c₆) ≤ min c₁ (min c₅ c₆) := le_rfl
   simp only [le_min_iff] at hmin
   obtain ⟨hm₁, hm₅, hm₆⟩ := hmin
-  set δ := min (min δ₁ δ₂) (min δ₃ δ₄) with hδdef
-  have hδle : δ ≤ min (min δ₁ δ₂) (min δ₃ δ₄) := le_rfl
+  set δ := min δ₁ (min δ₃ δ₄) with hδdef
+  have hδle : δ ≤ min δ₁ (min δ₃ δ₄) := le_rfl
   simp only [le_min_iff] at hδle
-  obtain ⟨⟨hδl₁, hδl₂⟩, hδl₃, hδl₄⟩ := hδle
+  obtain ⟨hδl₁, hδl₃, hδl₄⟩ := hδle
   have hF' : hX.IsRealFields hL 𝔫 rd V F x.1.toField B :=
     { hF with plaqSmallOn := hF.plaqSmallOn.mono hεrd }
-  obtain ⟨hconf, hmove⟩ := H₁ hL h𝔫 h𝔱 hX hPa hrd (h16.trans (by linarith))
+  obtain ⟨hdata₀, hconf, hmove⟩ := H₁ hL h𝔫 h𝔱 hX hPa hrd (h16.trans (by linarith))
     (h5.trans (by linarith)) ((Label.labelDataSize_antitone hδl₁).trans hsize₁) hsm₁ hF' hpt hx
   obtain ⟨t, hmove⟩ := hmove hρ hρrd h𝔠
   -- the plaquettes of the real configuration
@@ -253,57 +266,73 @@ theorem HasSupportMovedMinimiser.exists_norm_action_labelConfigFamily_sub_le
   obtain ⟨T, hT⟩ : ∃ T : ℝ, T = C.L * C.M * C.R (P.oldOrder n + 1) := ⟨_, rfl⟩
   set θ := ((C.L : ℝ) ^ P.depth)⁻¹
   set τ := labelRowBound C P.toOperationParams C₁ C₂₄ Kc rd ρ ‖x‖ θ with hτ
-  set σ := labelRowBound C P.toOperationParams C₁ C₂₄ Kc rd ρ ‖x‖ 1 with hσ
   have hτ₀ : 0 ≤ τ := labelRowBound_nonneg (by linarith) (by linarith) (by linarith) hrd.le hρ.le
     (norm_nonneg _) hθ₀.le
-  have hσ₀ : 0 ≤ σ := labelRowBound_nonneg (by linarith) (by linarith) (by linarith) hrd.le hρ.le
-    (norm_nonneg _) zero_le_one
   have hτb := labelRowBound_le (C := C) (P := P.toOperationParams) (by linarith : 0 ≤ C₁)
     (by linarith : 0 ≤ C₂₄) hKc hrd hρ.le hρrd.le hx.le hθ₁
-  rw [le_div_iff₀ (by positivity)] at hsm₂ hsm₃ hsc
+  rw [le_div_iff₀ (by positivity)] at hsm₂ hsc
   have hsn := C.spacing_pos n
   have hτe : C₁ * (C₂₄ * (C.M : ℝ) ^ 7 * ρ) / C.spacing n * C.spacing (P.oldOrder n) +
       labelRowBound C P.toOperationParams C₁ C₂₄ Kc rd ρ ‖x‖ 0 = τ := by
     rw [hτ, labelRowBound_eq_add (θ := θ), div_mul_eq_mul_div, mul_div_assoc,
       hX.spacing_oldOrder_div]
-  have hσe : C₁ * (C₂₄ * (C.M : ℝ) ^ 7 * ρ) / C.spacing n * C.spacing n +
-      labelRowBound C P.toOperationParams C₁ C₂₄ Kc rd ρ ‖x‖ 0 = σ := by
-    rw [hσ, labelRowBound_eq_add (θ := 1), mul_one, div_mul_cancel₀ _ hsn.ne']
   have h2a : 0 ≤ 2 * a := by linarith
-  have key₂ := H₂ hMc hϱ₂ h𝔫 h𝔱 h2a (by linarith) hpt.isRegularCentre hmove
-    (by positivity : 0 ≤ β + C₄ * s) (by linarith)
+  have hτc : τ ≤ c₂ := by linarith
+  have hεc : β + C₄ * s ≤ c₂ := by linarith
+  have key {ζ : Site C.size × Fin 4 × Fin 4 → ℝ} {w₁ : ℝ} {wl : ℕ → ℝ} (hw₁ : 0 ≤ w₁)
+      (hwl : ∀ j, 0 ≤ wl j) := H₃ hMc hϱ₃ h𝔫 h𝔱 h2a (by linarith) hpt.isRegularCentre hmove
+    (by rw [hτe]; linarith) (by positivity : 0 ≤ β + C₄ * s) (by linarith)
     (fun p hp ↦ (hplaq p hp).trans (mul_le_mul_of_nonneg_right hs₄ (by positivity)))
-    (by rw [hτe]; linarith)
-  have key₃ := H₃ hMc hϱ₃ h𝔫 h𝔱 h2a (by linarith) hpt.isRegularCentre hmove
-    (by rw [hτe]; linarith) hw₁ hwl hζ₁ hζ₂
-  rw [hτe] at key₂ key₃
-  rw [hσe] at key₂
-  -- the configuration at the real averages
-  have hact (ζ : Site C.size × Fin 4 × Fin 4 → ℝ) :
+    (ζ := ζ) (w₁ := w₁) (w := wl) hw₁ hwl
+  -- the plaquettes off `W⁺` cancel, and in `W⁺` the configuration at the real averages has values
+  -- in `G`
+  obtain ⟨Y, hY⟩ : ∃ Y, Y = ℓ.oldNbhd X (P.oldOrder n) 3 ∩ ℓ.supportPlus := ⟨_, rfl⟩
+  have hYX : Y ⊆ ℓ.componentSupport X := hY ▸ inter_subset_inter
+    (hX.oldNbhd_subset_unionSites le_rfl hX.oldOrder_lt (by norm_num)) subset_rfl
+  have hfam₀ : hX.labelConfigFamily hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V)
+      F.toComplex 0 (0, x) =
+        hX.pairMinimiser hL 𝔫 Z 0 (hX.realLabelData hL 𝔫 W' B 0).toComplex := by
+    rw [← hdata₀]
+    rfl
+  have hoff (ζ : Site C.size × Fin 4 × Fin 4 → ℝ) :
       plaquetteActionOn (ℓ.oldNbhd X (P.oldOrder n) 3) ζ
           (hX.labelConfigFamily hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F.toComplex 0
-            (0, x)) =
+            (𝔠, x)) -
         plaquetteActionOn (ℓ.oldNbhd X (P.oldOrder n) 3) ζ
+          (hX.labelConfigFamily hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F.toComplex 0
+            (0, x)) =
+      plaquetteActionOn Y ζ (hX.complexLocalMinimiser hL 𝔫 0 (hX.stageCentre hL 𝔫 Z 0)
+          (hX.labelDataFamily hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F.toComplex 0
+            (𝔠, x))) -
+        plaquetteActionOn Y ζ
           ((hX.localMinimiser hL 𝔫 0 (hX.realLabelData hL 𝔫 W' B 0)).extend 1).toConfig := by
-    refine plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := 1) fun b hb ↦ ?_
-    have hbX := bondsIn_mono (hX.oldNbhd_subset_unionSites le_rfl hX.oldOrder_lt (by norm_num)) hb
-    rw [Config.gauge_one, hconf b hbX, SupportField.toConfig_extend_of_mem _ hbX]
+    have h := hS.plaquetteActionOn_oldNbhd_sub_eq hMc h𝔫 h2a (by linarith) (by linarith)
+      (by linarith) hpt.isRegularCentre hmove ζ
+    rw [← hY, ← hfam₀] at h
+    refine h.trans (congrArg (_ - ·) (plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := 1)
+      fun b hb ↦ ?_))
+    rw [Config.gauge_one, hconf b (bondsIn_mono hYX hb),
+      SupportField.toConfig_extend_of_mem _ (bondsIn_mono hYX hb)]
     rfl
-  have hfam : hX.labelConfigFamily hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V)
-      F.toComplex 0 (𝔠, x) = hX.complexLocalMinimiser hL 𝔫 0 (hX.stageCentre hL 𝔫 Z 0)
-        (hX.labelDataFamily hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F.toComplex 0
-          (𝔠, x)) := rfl
-  rw [← hact, ← hfam, ← hT] at key₂ key₃
+  have key₂ := key (ζ := 1) zero_le_one (fun _ ↦ zero_le_one)
+    (fun p _ _ ↦ by rw [Pi.one_apply, abs_one]) fun j _ p _ _ ↦ by rw [Pi.one_apply, abs_one]
+  have key₃ := key hw₁ hwl hζ₁ hζ₂
+  rw [hτe, ← hY, ← hoff, ← hT] at key₂ key₃
   rw [← hT]
   have hT₀ : 0 ≤ T := hT ▸ by positivity
-  have hexp {δ' : ℝ} (h : δ ≤ δ') : Real.exp (-(δ' * T)) ≤ Real.exp (-(δ * T)) := by gcongr
+  have hexp : Real.exp (-(δ₃ * T)) ≤ Real.exp (-(δ * T)) := by gcongr
+  have hexp₁ : Real.exp (-(δ₃ * T)) ≤ 1 :=
+    Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity))
+  have hcount := hX.sum_card_oldLayerPoints_mul_decay_le
+  rw [h𝔫.L_eq, ← hc₈e, ← h𝔫.L_eq, ← hT] at hcount
   rw [plaquetteActionOn_eq_mul_add _ w γ, plaquetteActionOn_eq_mul_add _ w γ, add_sub_add_comm,
     ← mul_sub]
-  refine (norm_add_le _ _).trans (le_trans (add_le_add ?_ key₃) (stepA_sum_le hC₂ hC₃ hC₄ hβ hs₀
-    hτ₀ hσ₀ (hexp hδl₂) (hexp hδl₃) (Real.exp_nonneg _) hγ hw₁
+  refine (norm_add_le _ _).trans (le_trans (add_le_add ?_ key₃) (stepA_sum_le hC₃ hC₄ hc₈ hβ hs₀
+    hτ₀ (Real.exp_nonneg _) hexp (by linarith) hγ hw₁ hcount
     (sum_nonneg fun j _ ↦ mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (oldLayerDecay_nonneg _ _ _))
       (hwl j))))
   rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hγ]
-  exact mul_le_mul_of_nonneg_left key₂ hγ
+  simp only [mul_one] at key₂
+  exact mul_le_mul_of_nonneg_left (key₂.trans_eq (by ring)) hγ
 
 end CoreLean.WilsonLoop

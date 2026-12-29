@@ -134,7 +134,7 @@ and `U^{(0)}_n` on the layers of the localised sequences be regular with constan
 regular centres of the links in whose polydiscs they lie (`DomainSeq.IsCentreFor`); the constants
 are then at most `a^v_1`.  At the arguments of the new background, with the data of `def:label-data`
 in the components, `c₃`, `c₂` and `c₁` are the restrictions of `U_{n,Λ}`, `U_1` and `U^{(0)}_n`, to
-`Y₃ ∩ (W⁺ ∪ 𝒵)`, `Y₂ ∩ (𝒴 ∩ W⁺)` and `Y₁ ∩ (W⁺ ∪ 𝒵)`.  The isometry `R X` is one for each component;
+`Y₃ ∩ (W⁺ ∪ 𝒵)`, `Y₂ ∩ (𝒴 ∩ W⁺)` and `Y₁ ∩ W⁺`.  The isometry `R X` is one for each component;
 a constant family gives the statement with one. -/
 theorem RChoice.ChainHyp.exists_chainConfig_eq_of_isCentreFor {r : ℝ} (hr : G.IsLogRadius r)
     (L : ℕ) :
@@ -163,9 +163,11 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq_of_isCentreFor {r : ℝ} (hr : G.
         𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v (hρ.secondLink 𝔫.toBoundaryParams hL Z)
         (hρ.chainCutField 𝔫.toBoundaryParams hL V W₀) ε₂ →
       (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreFor 𝔫.cubeTest.hr 𝔫.cubeTest.hG
-        (Y₁ ∩ ℓ.chainNewSupport ρ.treated) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
+        (Y₁ ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
         (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams Y₁ Z)
         (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀) ε →
+      (∀ b ∉ bondsIn (Y₁ ∩ ℓ.supportPlus),
+        Z.field₁ b.1 b.2 = ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀ b.1 b.2) →
       -- the fields of the term in the components
       ∀ {U : GField G C.size},
       restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔫.toBoundaryParams hL hρ V Vn →
@@ -199,7 +201,8 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq_of_isCentreFor {r : ℝ} (hr : G.
   obtain ⟨c₄, hc₄, h₄⟩ := RChoice.ChainHyp.exists_labelData_apply_eq hr L
   refine ⟨min (min c₁ c₂) (min c₃ c₄), lt_min (lt_min hc₁ hc₂) (lt_min hc₃ hc₄),
     fun {C} hCL {n ℓ P 𝔫} h𝔫 {hL ρ hρ K' Kd K ε₁ α₀ α₁ c' V W₀ V₀ VΛ Vn eMc} H H₀ hα₀ hα₁ hn
-      {PN} hN hO {Y₁ Y₂ Y₃ Y} hY {ε ε₂ ε₃ Z} hZ₃ hZ₂ hZ₁ {U} hU {R s z Θ ZX} hV hD hZX {A} hA hAX ↦
+      {PN} hN hO {Y₁ Y₂ Y₃ Y} hY {ε ε₂ ε₃ Z} hZ₃ hZ₂ hZ₁ hoff {U} hU {R s z Θ ZX} hV hD hZX {A} hA
+        hAX ↦
       ?_⟩
   -- the constants of the data are at most `a^v_1`, hence small
   have hsmall {ε : ℝ} (hε : ε ≤ 𝔫.cubeTest.a₁v) :
@@ -217,10 +220,10 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq_of_isCentreFor {r : ℝ} (hr : G.
     hU hZ₃ hZ₂ hA.config_eq hA.boxField_eq hA.cutReference_eq hA.form₃_eq hA.form₂_eq
   have hF := hρ.oldField_eq_of_labelDataHyp hD
   refine ⟨h₁ hCL h𝔫 H hK' hS h𝔱 hY.isUnion₃ hε₁c.1.1 hε₃c.1.1 hU hZ₃ hA.config_eq hA.boxField_eq
-    hA.form₃_eq, hsec, h₃ hCL h𝔫 H H₀ hα₀ hα₁ hn hK'
+    hA.form₃_eq, hsec, fun b _ ↦ congrFun₂ (h₃ hCL h𝔫 H H₀ hα₀ hα₁ hn hK'
     hN.toIsExpansionNumbers h𝔱 hY.isUnion₁ hY.unionSites_subset hY.subset₁₂ hε₁c.2.1 hεc.2.1 hU hZ₁
-    hF hA.config_eq
-    (fun X hXY i hi b hb hbX ↦ ?_) hsec hA.form₁_eq⟩
+    hoff hF hA.config_eq
+    (fun X hXY i hi b hb hbX ↦ ?_) hsec hA.form₁_eq) b.1 b.2⟩
   -- the data of the label in a component
   rw [hAX X hXY]
   exact h₄ hCL h𝔫 H hN.isStageFieldConstant hN.isLabelPairConstant hO.minimiserSetting h𝔱 hO.κs_pos

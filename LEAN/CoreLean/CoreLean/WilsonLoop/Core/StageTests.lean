@@ -357,7 +357,7 @@ open Classical in
 `def:preparatory-tests`(i)): the data of `U^{(m+1)}_{n,X}`, formed with
 `V^{(m+1)} = stageNext W`, `W = V^{(m)}`, are regular on `X` with the constant `2a_⋆`. -/
 def stageRegularIndicator (m : ℕ) (hm : P.oldOrder n + m < n) (W : Data G C.toScales) : ℝ :=
-  if IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) ((C.pi n ℓ.ord_le).unionSites X)
+  if IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) (ℓ.componentSupport X)
       (hX.stageLocalData hL 𝔫 (m + 1)
         (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm W)) (2 * P.aStar)
   then 1 else 0
@@ -454,11 +454,11 @@ def stageGaugeAverage (m : ℕ) (hm : P.oldOrder n + m < n) (W : Data G C.toScal
 under `DomainSeq.MinimiserUniquenessHyp` on it (`stageMinimiser_eq`). -/
 theorem stageReferenceField_eq_evaluationField [NeZero N] {m : ℕ} (hm : P.oldOrder n + m < n)
     {B₃ : ℝ} (H : (hX.stageLocalSeq hL 𝔫 (m + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (W : Data G C.toScales) :
     hX.stageReferenceField hL 𝔫 m hm W =
       evaluationField 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
-        ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.𝔱 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
+        (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.𝔱 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
         (P.oldOrder n + m) (hm.trans_le ℓ.ord_le) (hX.stageLocalData hL 𝔫 (m + 1)
           (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm W)) := by
   rw [stageReferenceField, hX.stageMinimiser_eq hL 𝔫 H]

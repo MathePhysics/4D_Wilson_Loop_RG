@@ -54,9 +54,9 @@ variable [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieIn
 `prop:wilson-terms`, steps (3), (4), (5a) and (6)).  Let `K` and `Kd` be numbers of `thm:minimiser`
 and `lem:support-moved-minimiser`.  There are `ε₀ > 0`, `s₀ > 0` and `C₀ ≥ 0`, which depend on none
 of `M`, the lattice, the label and the fields, with the following property.  Let the data `W₀` and
-`W` be regular on `X` with the constant `ε ≤ ε₀`, `W = e^{iB'}W₀` on the bonds of the layers for a
-field `B'` on `𝐁_0` with `‖B'‖ ≤ δ ≤ s₀`, let `U₀` be minimal on `X` for `W₀`, and let its
-plaquettes with `ζ(p) ≠ 0` be at most `α (a₀/a_{j(p)})²`.  Then, with the part `K` of the first
+`W` be regular on `X ∩ W⁺` with the constant `ε ≤ ε₀`, `W = e^{iB'}W₀` on the bonds of the layers
+for a field `B'` on `𝐁_0` with `‖B'‖ ≤ δ ≤ s₀`, let `U₀` be minimal on `X ∩ W⁺` for `W₀`, and let
+its plaquettes with `ζ(p) ≠ 0` be at most `α (a₀/a_{j(p)})²`.  Then, with the part `K` of the first
 order at the base `(W₀, U₀)` for the rows of `B'`,
 
 `|A(ζ, U(W)) - A(ζ, U₀) - d/dt A(ζ, e^{ia₀tK}U₀)|_{t=0} - ½ Σ_p ζ(p)|a₀²(D_{U₀}K)(p)|²| ≤
@@ -70,14 +70,14 @@ theorem HasSupportMovedMinimiser.exists_norm_boxShellAction_expansion_le
         (hX : ℓ.IsSmallOld P.toOperationParams X),
       ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ → ∀ (W₀ W : Data G C.toScales) (U₀ : GField G C.size),
       IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) W₀ ε →
+        (ℓ.componentSupport X) W₀ ε →
       IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) W ε →
-      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.componentSupport X) W ε →
+      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         𝔫.cubeTest.hG 𝔫.cubeTest.a₀v W₀ (SupportField.restrict _ U₀) →
       ∀ (B' : ∀ i, Fin 4 × Site (C.cellNum i) → Mat) (δ : ℝ), 0 < δ → δ ≤ s₀ →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, B' i b ∈ G.lie ∧ ‖B' i b‖ ≤ δ) →
-      W.EqOnLayers (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      W.EqOnLayers (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         (Data.expMul 𝔫.cubeTest.hG (hX.boxLieField hL 𝔫.cubeTest.hG B') W₀) →
       ∀ α : ℝ, 0 ≤ α → Real.sqrt N * α ≤ 1 / 512 →
       (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
@@ -89,13 +89,13 @@ theorem HasSupportMovedMinimiser.exists_norm_boxShellAction_expansion_le
           plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X)
             (ℓ.boxShellActionWeight P.toOperationParams X) U₀.toConfig -
           (hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-            ((C.pi n ℓ.ord_le).unionSites X) W₀ U₀ (Kd.Cd * ε) Kd.B₆
+            (ℓ.componentSupport X) W₀ U₀ (Kd.Cd * ε) Kd.B₆
             (ℓ.boxShellActionWeight P.toOperationParams X) (hX.boxFieldRows hL 𝔫 B') -
           ((1 / 2 * ∑ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
             ℓ.boxShellActionWeight P.toOperationParams X p * (C.spacing 0 ^ 2 *
               hs (D1 ((C.spacing 0 : ℝ) : ℂ) U₀.toConfig
                 ((hX.stageLocalSeq hL 𝔫 P.depth).supportBackgroundDeriv 𝔫.cubeTest.hG
-                  ((C.pi n ℓ.ord_le).unionSites X) W₀ U₀ (Kd.Cd * ε) Kd.B₆
+                  (ℓ.componentSupport X) W₀ U₀ (Kd.Cd * ε) Kd.B₆
                   (hX.boxFieldRows hL 𝔫 B')) p.2.1 p.2.2 p.1)) ^ 2 : ℝ) : ℂ)‖ ≤
         C₀ * (C.M * C.R (P.oldOrder n + 1)) ^ 4 * P.depth * (δ ^ 3 + α * δ ^ 2) := by
   have hB₆ := Kd.B₆_nonneg
@@ -118,9 +118,9 @@ theorem HasSupportMovedMinimiser.exists_norm_boxShellAction_expansion_le
   have H := h𝔫.minimiserHyp_stageLocalSeq hX hL P.depth
   have base {ε' : ℝ} (hε' : 0 ≤ ε') (h : Kd.Cd' * ε' ≤ K.a₁v)
       (hreg : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) W₀ ε') :
+        (ℓ.componentSupport X) W₀ ε') :
       (hX.stageLocalSeq hL 𝔫 P.depth).IsSupportBackgroundBase 𝔫.cubeTest.hG
-        ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.a₀v W₀ U₀ (Kd.Cd * ε') Kd.B₆ :=
+        (ℓ.componentSupport X) 𝔫.cubeTest.a₀v W₀ U₀ (Kd.Cd * ε') Kd.B₆ :=
     hS.isSupportBackgroundBase_of_isMinimal hMc h𝔫 h𝔫.eMc_eq.ge le_rfl
       (h𝔫.stageSupport hX hL P.depth) hε' h hreg hU₀
   have hεa : Kd.Cd' * ε ≤ K.a₁v := (mul_le_mul_of_nonneg_left hεε₁ hCd'.le).trans hε₁'
@@ -129,7 +129,10 @@ theorem HasSupportMovedMinimiser.exists_norm_boxShellAction_expansion_le
   have hεa₁ : ε ≤ K.a₁v :=
     (le_mul_of_one_le_left hε.le (by linarith [Kd.one_add_four_mul_Cd_le])).trans hεa
   set D := hX.stageLocalSeq hL 𝔫 P.depth with hD
-  set Z := (C.pi n ℓ.ord_le).unionSites X with hZ
+  rw [hX.plaquetteActionOn_boxShellActionWeight_eq, hX.plaquetteActionOn_boxShellActionWeight_eq,
+    hX.sum_boxShellActionWeight_mul_eq]
+  replace hP := fun p hp ↦ hP p (plaquettesIn_mono (ℓ.componentSupport_subset X) hp)
+  set Z := ℓ.componentSupport X with hZ
   set β := hX.boxLieField hL 𝔫.cubeTest.hG B' with hβ
   have hrows : D.lieRows 𝔫.cubeTest.hG β = hX.boxFieldRows hL 𝔫 B' :=
     hX.lieRows_boxLieField hL 𝔫 fun i hi b hb ↦ (hB' i hi b hb).1

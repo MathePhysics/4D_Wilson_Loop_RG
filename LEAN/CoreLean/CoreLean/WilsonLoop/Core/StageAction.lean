@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StageCascade
+public import CoreLean.WilsonLoop.Core.ComponentSupport
 public import CoreLean.WilsonLoop.Core.StageCoordinateSets
 public import CoreLean.WilsonLoop.Core.StepComponents
 public import CoreLean.WilsonLoop.Core.ConstraintLocality
@@ -430,32 +430,33 @@ section Action
 variable [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
 
 /-- **The action along the stages** (Core, `lem:stage-action`): let `X` be small and old,
-`j = h + m < n`, and `Y ⊇ X` a set which contains the blocks of the bonds of the layers of the
-`m`-th and the `(m+1)`-th sequences localised to `Y` which it reads.  Let `V'` be data of the
-localised `(m+1)`-th sequence and `V` data of the localised `m`-th sequence which equal `V'` on the
-bonds of the layers of both in `Y` and have the averages `M(V_j)(c) = V'(c)` at the bonds
-`c ∈ 𝖼(D_j)`; let `U ∈ 𝔘_Y(α) ∩ 𝔙_Y(V)` for the `m`-th sequence and `U'` minimal in
-`𝔘_Y(a^v_0) ∩ 𝔙_Y(V')` for the `(m+1)`-th.  If `L³ α ≤ a^v_0`, then `A_Y(U) ≥ A_Y(U')`.
+`j = h + m < n`, `Y ⊇ X`, and `W` a set, the common support `Y ∩ W⁺` in the Core, which contains the
+blocks of the bonds of the layers of the `m`-th and the `(m+1)`-th sequences localised to `Y` which
+it reads.  Let `V'` be data of the localised `(m+1)`-th sequence and `V` data of the localised
+`m`-th sequence which equal `V'` on the bonds of the layers of both in `Y` and have the averages
+`M(V_j)(c) = V'(c)` at the bonds `c ∈ 𝖼(D_j)`; let `U ∈ 𝔘_Y(α) ∩ 𝔙_Y(V)` for the `m`-th sequence and
+`U'` minimal in `𝔘_Y(a^v_0) ∩ 𝔙_Y(V')` for the `(m+1)`-th.  If `L³ α ≤ a^v_0`, then
+`A_Y(U) ≥ A_Y(U')`.
 
 For minimal configurations `U`, `U'` on `Y` for data regular with the constant `ε₁ ≤ a^v_1`
 (`thm:minimiser`(i), `thm:support`), `U ∈ 𝔘_Y(B₃ ε₁)`, and `α = B₃ ε₁` with `L³ B₃ ε₁ ≤ a^v_0` is
 the Core's condition.  The proof is `DomainSeq.IsGrowthAt.action_le`, the new bonds of the localised
 sequences being bonds of `𝖼(D_j)` (`mem_stageCoarseBonds_of_mem_layerBonds`). -/
-theorem action_le_of_stage {m : ℕ} (hm : P.oldOrder n + m < n) {Y : Finset (Site C.size)}
+theorem action_le_of_stage {m : ℕ} (hm : P.oldOrder n + m < n) {Y W : Finset (Site C.size)}
     (hXY : (C.pi n ℓ.ord_le).unionSites X ⊆ Y)
-    (hY : (hX.stageLocalSeqOn hL 𝔫 Y m).ContainsLayerBlocks Y)
-    (hY' : (hX.stageLocalSeqOn hL 𝔫 Y (m + 1)).ContainsLayerBlocks Y) {V V' : Data G C.toScales}
+    (hY : (hX.stageLocalSeqOn hL 𝔫 Y m).ContainsLayerBlocks W)
+    (hY' : (hX.stageLocalSeqOn hL 𝔫 Y (m + 1)).ContainsLayerBlocks W) {V V' : Data G C.toScales}
     (hV : ∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.stageLocalSeqOn hL 𝔫 Y m).layerBonds i hi,
       b ∈ (hX.stageLocalSeqOn hL 𝔫 Y (m + 1)).layerBonds i hi →
-        (C.cells i hi).centre b.2 ∈ Y → (C.cells i hi).centre (b.2 + unit _ b.1) ∈ Y →
+        (C.cells i hi).centre b.2 ∈ W → (C.cells i hi).centre (b.2 + unit _ b.1) ∈ W →
           V i b.1 b.2 = V' i b.1 b.2)
     (havg : ∀ c ∈ ℓ.stageCoarseBonds P X (P.oldOrder n + m) hm,
       stepAverage C.toScales hr (P.oldOrder n + m) (hm.trans_le ℓ.ord_le) (V (P.oldOrder n + m))
         c.1 c.2 = V' (P.oldOrder n + m + 1) c.1 c.2)
-    {α a₀v : ℝ} (hα : 0 ≤ α) (hαa : C.L ^ 3 * α ≤ a₀v) {U U' : SupportField G Y}
-    (hU : U ∈ regularFields (hX.stageLocalSeqOn hL 𝔫 Y m) Y hG α)
-    (hUV : U ∈ fieldsWithData hr (hX.stageLocalSeqOn hL 𝔫 Y m) Y V)
-    (hU' : IsMinimal hr (hX.stageLocalSeqOn hL 𝔫 Y (m + 1)) Y hG a₀v V' U') :
+    {α a₀v : ℝ} (hα : 0 ≤ α) (hαa : C.L ^ 3 * α ≤ a₀v) {U U' : SupportField G W}
+    (hU : U ∈ regularFields (hX.stageLocalSeqOn hL 𝔫 Y m) W hG α)
+    (hUV : U ∈ fieldsWithData hr (hX.stageLocalSeqOn hL 𝔫 Y m) W V)
+    (hU' : IsMinimal hr (hX.stageLocalSeqOn hL 𝔫 Y (m + 1)) W hG a₀v V' U') :
     U'.action ≤ U.action :=
   (hX.isGrowthAt_stageLocalSeqOn hL 𝔫 Y m).action_le 𝔫.two_mul_L_le_mul_pow_eMc
     (hm.trans_le ℓ.ord_le) hY hY' (fun i hi b hb hb' h₁ h₂ ↦ (hV i hi b hb hb' h₁ h₂).symm)
@@ -576,7 +577,7 @@ theorem stepAverage_stageLocalData {m : ℕ} (hm : P.oldOrder n + m < n) (V : Da
 variable {hG : G.LieInput}
 
 /-- **The action along the stages, at the data of the stages** (Core, `lem:stage-action` on the
-support `X`, as `lem:stage-test-action` applies it): for `h + m + 1 < n`, a field
+support `X ∩ W⁺`, as `lem:stage-test-action` applies it): for `h + m + 1 < n`, a field
 `U ∈ 𝔘_X(α) ∩ 𝔙_X` of the data of `U^{(m)}_{n,X}` (`stageLocalData` of `V^{(m)}`) for the `m`-th
 sequence localised to `X`, and a field `U'` minimal in `𝔘_X(a^v_0) ∩ 𝔙_X` of the data of
 `U^{(m+1)}_{n,X}` for the `(m+1)`-th, with `L³ α ≤ a^v_0`: `A_X(U') ≤ A_X(U)`
@@ -586,17 +587,16 @@ The last stage `h + m + 1 = n` is excluded, as in `stageLocalData_stageData_succ
 by `lem:stage-test-action`, and the general `action_le_of_stage` covers every stage at data which
 satisfy its hypotheses. -/
 theorem action_le_of_stageData {m : ℕ} (hm : P.oldOrder n + m + 1 < n)
-    (hY : (hX.stageLocalSeq hL 𝔫 m).ContainsLayerBlocks ((C.pi n ℓ.ord_le).unionSites X))
-    (hY' : (hX.stageLocalSeq hL 𝔫 (m + 1)).ContainsLayerBlocks ((C.pi n ℓ.ord_le).unionSites X))
     (V : Data G C.toScales) {α a₀v : ℝ} (hα : 0 ≤ α) (hαa : C.L ^ 3 * α ≤ a₀v)
-    {U U' : SupportField G ((C.pi n ℓ.ord_le).unionSites X)}
+    {U U' : SupportField G (ℓ.componentSupport X)}
     (hU : U ∈ regularFields (hX.stageLocalSeq hL 𝔫 m) _ hG α)
     (hUV : U ∈ fieldsWithData hr (hX.stageLocalSeq hL 𝔫 m) _
       (hX.stageLocalData hL 𝔫 m (ℓ.stageData P X hr V m)))
     (hU' : IsMinimal hr (hX.stageLocalSeq hL 𝔫 (m + 1)) _ hG a₀v
       (hX.stageLocalData hL 𝔫 (m + 1) (ℓ.stageData P X hr V (m + 1))) U') :
     U'.action ≤ U.action :=
-  hX.action_le_of_stage hL 𝔫 (by omega) subset_rfl hY hY'
+  hX.action_le_of_stage hL 𝔫 (by omega) subset_rfl (hX.containsLayerBlocks_componentSupport hL 𝔫 m)
+    (hX.containsLayerBlocks_componentSupport hL 𝔫 (m + 1))
     (fun _ hi _ hb hb' _ _ ↦ (hX.stageLocalData_stageData_succ hL 𝔫 hr hm V hi hb hb').symm)
     (fun _ hc ↦ hX.stepAverage_stageLocalData hL 𝔫 hr (by omega) V hc) hα hαa hU hUV hU'
 

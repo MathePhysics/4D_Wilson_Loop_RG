@@ -65,7 +65,7 @@ depending on the numbers `K` and `Kd` only, with the following property.  Let `M
 data at the real centre `Z` be regular with the constant `a ≤ c₀`, and let `W₁`, `W₂` be data of the
 stage `m` near those of the centre (`Label.IsSmallOld.IsStageMovePair`), whose rows differ by a
 function which has from every `x` in `Q` the growth `δ` with the number `κ_x`.  Let `|ζ| ≤ w₀` be a
-weight which vanishes at the plaquettes of `X` based outside `Q`.  Then
+weight which vanishes at the plaquettes of `X ∩ W⁺` based outside `Q`.  Then
 
 `|A(ζ, U^{ax}_X(W₂)) - A(ζ, U^{ax}_X(W₁))| ≤ C₂ w₀ ∑_{x ∈ Q} κ_x (a₀/a_i)⁴`, `i` the layer of `x`.
 
@@ -83,15 +83,15 @@ theorem HasSupportMovedMinimiser.exists_norm_action_pairMinimiser_sub_le_sum
       ∀ {W₁ W₂ : ComplexData N C.toScales} {s κ : ℝ}, 0 ≤ s → 9 * s ≤ a →
       hX.IsStageMovePair hL 𝔫 Z m W₁ W₂ s κ →
       ∀ {ζ : Site C.size × Fin 4 × Fin 4 → ℝ} {w₀ : ℝ}, 0 ≤ w₀ →
-      (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), |ζ p| ≤ w₀) →
+      (∀ p ∈ plaquettesIn (ℓ.componentSupport X), |ζ p| ≤ w₀) →
       ∀ {Q : Finset (Site C.size)},
-      (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), ζ p ≠ 0 → p.1 ∈ Q) →
+      (∀ p ∈ plaquettesIn (ℓ.componentSupport X), ζ p ≠ 0 → p.1 ∈ Q) →
       ∀ {κ' : Site C.size → ℝ}, (∀ x ∈ Q, 0 ≤ κ' x) →
       (∀ x ∈ Q, (hX.stageLocalSeq hL 𝔫 m).RowGrowthLE (hX.stageRows hL 𝔫 Z m W₂ -
         hX.stageRows hL 𝔫 Z m W₁) δ (κ' x)
             (SmallFieldBlocks.bc (hX.stageLocalSeq hL 𝔫 m).toDomSeq x)) →
-      ‖plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ (hX.pairMinimiser hL 𝔫 Z m W₂) -
-          plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ (hX.pairMinimiser hL 𝔫 Z m W₁)‖ ≤
+      ‖plaquetteActionOn (ℓ.componentSupport X) ζ (hX.pairMinimiser hL 𝔫 Z m W₂) -
+          plaquetteActionOn (ℓ.componentSupport X) ζ (hX.pairMinimiser hL 𝔫 Z m W₁)‖ ≤
         C₂ * w₀ * ∑ x ∈ Q, κ' x *
           (C.spacing 0 / C.spacing ((hX.stageLocalSeq hL 𝔫 m).toDomSeq.sc x)) ^ 4 := by
   obtain ⟨δ, C₂, ϱ, c₁, hδ, hC₂, hc₁, H₁⟩ := hS.exists_norm_action_pairMinimiser_sub_le hK
@@ -237,7 +237,15 @@ theorem HasSupportMovedMinimiser.exists_norm_action_away_sub_le
           rw [← hT, DomainSeq.siteDist_comm] at h₁
           linarith
     rwa [add_halves] at key
-  have key := H₁ hMc hϱ h𝔫 h𝔱 ha hac.1 hZ hm hs hsa h hw₀ hζ (Q := Q) (fun p hp h0 ↦ ?_)
+  -- the plaquettes off the support lie in `Y_h`
+  have hsupp := plaquettesIn_mono (ℓ.componentSupport_subset X)
+  have hzero (p) (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X))
+      (hp' : p ∉ plaquettesIn (ℓ.componentSupport X)) : ζ p = 0 := by_contra fun h0 ↦
+    hp' (hX.mem_plaquettesIn_componentSupport (k := 2) hp (hζY p hp h0))
+  rw [plaquetteActionOn_eq_of_subset (ℓ.componentSupport_subset X) hzero,
+    plaquetteActionOn_eq_of_subset (ℓ.componentSupport_subset X) hzero]
+  have key := H₁ hMc hϱ h𝔫 h𝔱 ha hac.1 hZ hm hs hsa h hw₀ (fun p hp ↦ hζ p (hsupp hp)) (Q := Q)
+    (fun p hp h0 ↦ ?_)
     (fun _ _ ↦ by positivity) hrow
   · refine key.trans ?_
     have hEe : Real.exp (-(δ / 2 * (T / 3 - 2))) = Real.exp δ * Real.exp (-(δ / 6 * T)) := by
@@ -255,6 +263,7 @@ theorem HasSupportMovedMinimiser.exists_norm_action_away_sub_le
           (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount A) := by gcongr
       _ = _ := by ring
   · -- a plaquette outside `Y_h` has a corner outside `W_h^{∼3}`
+    replace hp := hsupp hp
     obtain ⟨hlt, hpX⟩ := mem_plaquettesIn.1 hp
     obtain ⟨y, hy, hy₃⟩ := not_subset.1 fun h' ↦ hζY p hp h0 (mem_plaquettesIn.2 ⟨hlt, h'⟩)
     rw [hQ, mem_filter]

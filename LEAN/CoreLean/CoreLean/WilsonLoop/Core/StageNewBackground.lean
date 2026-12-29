@@ -90,40 +90,40 @@ structure StageNewBackground (α ν : ℝ) (m : ℕ) (hm : P.oldOrder n + m < n)
     (W : Data G C.toScales) : Prop where
   /-- `Û` is critical on `X` for its sequence, in `𝔘_X(a^v_0)`. -/
   isCritical : IsCritical 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
-    ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v
+    (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v
     (hX.stageLocalData hL 𝔫 (m + 1)
       (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm W))
     (SupportField.restrict _ (hX.stageNewField hL 𝔫 m hm W))
   /-- `Û` is in the axial gauge of its sequence. -/
   isAxialGaugeOn : (hX.stageLocalSeq hL 𝔫 (m + 1)).IsAxialGaugeOn
-    ((C.pi n ℓ.ord_le).unionSites X) 𝔫.𝔱 𝔫.cubeTest.hr
+    (ℓ.componentSupport X) 𝔫.𝔱 𝔫.cubeTest.hr
     (hX.stageLocalData hL 𝔫 (m + 1)
       (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm W))
     (SupportField.restrict _ (hX.stageNewField hL 𝔫 m hm W))
   /-- `|Û(∂p) - 1| ≤ α (a₀/a_l)²` for the plaquettes `p` in the domain of the index `l` of the
   sequence of `Û` in `X`. -/
-  plaqDev_le : ∀ l ≤ C.k, ∀ x μ ρ, plaqCorners x μ ρ ⊆ (C.pi n ℓ.ord_le).unionSites X ∩
+  plaqDev_le : ∀ l ≤ C.k, ∀ x μ ρ, plaqCorners x μ ρ ⊆ ℓ.componentSupport X ∩
       (hX.stageLocalSeq hL 𝔫 (m + 1)).Ω l →
     (plaqDev (hX.stageNewField hL 𝔫 m hm W) (x, μ, ρ) : ℝ) ≤
       α * (C.spacing 0 / C.spacing l) ^ 2
   /-- `Û` is critical on `X` for the `m`-th sequence and the data `V'`. -/
   isCritical_averages : IsCritical 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m)
-    ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v
+    (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v
     (Data.averages 𝔫.cubeTest.hr (hX.stageNewField hL 𝔫 m hm W))
     (SupportField.restrict _ (hX.stageNewField hL 𝔫 m hm W))
   /-- The data `V'` are regular for the `m`-th sequence, with the constant `2 L² α`. -/
   isRegularData_averages : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m)
-    ((C.pi n ℓ.ord_le).unionSites X)
+    (ℓ.componentSupport X)
     (Data.averages 𝔫.cubeTest.hr (hX.stageNewField hL 𝔫 m hm W)) (2 * ((C.L : ℝ) ^ 2 * α))
   /-- `U^{(m)}_{n,X}` is defined: its data `𝖣` are regular with the constant `a^v_1`. -/
   isStageRegular : hX.IsStageRegular hL 𝔫 m W
   /-- The data `𝖣` are within `ν` of `V'` on the layers of the `m`-th sequence in `X`. -/
   deviationOnLayersLe : (hX.stageLocalData hL 𝔫 m W).DeviationOnLayersLe
-    (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+    (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
     (Data.averages 𝔫.cubeTest.hr (hX.stageNewField hL 𝔫 m hm W)) ν
   /-- The data `𝖣` are `V'` on the bonds of these layers off `𝖻(D_j)`. -/
   apply_eq_averages : ∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds i hi,
-    b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
+    b ∈ C.bondsWithin i hi (ℓ.componentSupport X) →
     (⟨i, b⟩ : C.toScales.Bond) ∉
       ℓ.stageVariableBonds P.toOperationParams X (P.oldOrder n + m) hm →
     hX.stageLocalData hL 𝔫 m W i b.1 b.2 =
@@ -139,7 +139,7 @@ theorem StageNewBackground.exists_eqOnLayers_expMul {α ν : ℝ} {m : ℕ} {hm 
     (hνr : ν ≤ 𝔫.cubeTest.r) :
     ∃ B : (i : ℕ) → Fin 4 × Site (C.cellNum i) → LieSpace 𝔫.cubeTest.hG,
       (hX.stageLocalData hL 𝔫 m W).EqOnLayers (hX.stageLocalSeq hL 𝔫 m)
-        ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.componentSupport X)
         (Data.expMul 𝔫.cubeTest.hG B
           (Data.averages 𝔫.cubeTest.hr (hX.stageNewField hL 𝔫 m hm W))) ∧
       (∀ i b, ‖LieSpace.val (B i b)‖ ≤ Real.pi / 2 * ν) ∧
@@ -212,7 +212,7 @@ theorem MinimiserConstants.exists_stageNewBackground [ConnectedSpace G.carrier]
   -- the coordinates of the stage, and the data of `Û`
   have hB := hX.norm_lieForm_stageScaledCoordinate_le_δ' (hL := hL) h.κs_pos h.κs_le hδf h₂
   have hV : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
-      ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 (m + 1) V) (2 * P.aStar) := by
+      (ℓ.componentSupport X) (hX.stageLocalData hL 𝔫 (m + 1) V) (2 * P.aStar) := by
     by_contra h
     exact h₁ (by rw [Label.IsSmallOld.stageFactor, Label.IsSmallOld.stageRegularIndicator,
       ite_eq_right h, mul_zero])

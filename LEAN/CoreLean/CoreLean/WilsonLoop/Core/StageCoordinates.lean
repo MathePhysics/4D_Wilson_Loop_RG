@@ -194,7 +194,7 @@ constant `ε₁`** (Core, `def:preparatory-tests`(i), `lem:stage-coordinates`(i)
 def stageRegularSet (m : ℕ) (hm : P.oldOrder n + m < n) (V : Data G C.toScales) (ε₁ : ℝ) :
     Set ((ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).coarse → G.carrier) :=
   {w | IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
-    ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 (m + 1)
+    (ℓ.componentSupport X) (hX.stageLocalData hL 𝔫 (m + 1)
       (ℓ.stageNewData P.toOperationParams X (P.oldOrder n + m) hm V w)) ε₁}
 
 /-- **The set `𝒲`** of the gauge fields `W` on `𝖼(D_j)` for which `φ_m ≠ 0` (Core,
@@ -345,11 +345,11 @@ theorem continuous_stageLocalData_stageNewData (V : Data G C.toScales) {i : ℕ}
 its data, under `DomainSeq.MinimiserUniquenessHyp` on the localised sequence. -/
 theorem stageReference_eq_evaluationReference [NeZero N] {B₃ : ℝ}
     (H : (hX.stageLocalSeq hL 𝔫 (m + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (w : (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).coarse → G.carrier) :
     hX.stageReference hL 𝔫 m hm V w =
       evaluationReference 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
-        ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.𝔱 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
+        (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.𝔱 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
         (P.oldOrder n + m) (hm.trans_le ℓ.ord_le)
         (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm)
         ((V (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm))

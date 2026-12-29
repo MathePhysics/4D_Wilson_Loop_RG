@@ -413,10 +413,9 @@ theorem exists_deviationOnLayersLe_firstLink_secondLink {r : ℝ} (hr : G.IsLogR
 
 /-- **One regular centre for the first two links of the chain** (Core, `def:chain-pair`(iii), (iv),
 `prop:chain-real`).  There are `c > 0` and `A ≥ 1`, depending on `G`, `r_G` and `L` only, with the
-following property.  Let (H1)–(H3) hold, with `thm:minimiser` and `thm:background-field` at numbers
-with `B₃a^v_1 ≤ c` and `15 N ≤ C'_d`.  Let `Y₂, Y₃` be unions of cubes of `π_n`, with the layers of
-`def:chain-pair` (`HasChainCollars`) and `Y ⊂ W⁺ ∪ 𝒵`, as the pair "on the bonds of `Y`" is there
-the restriction of that of `U_n`, which is given on `W⁺ ∪ 𝒵`.  Let
+following property.  Let (H1)–(H3) hold, with `thm:minimiser` and `lem:support-moved-minimiser` at
+numbers with `B₃a^v_1 ≤ c`.  Let `Y₂, Y₃` be unions of cubes of `π_n`, with the layers of
+`def:chain-pair` (`HasChainCollars`).  Let
 `A (B₃ + B₆C_d(1 + B₆))ε₁ ≤ ε` and `C'_dε ≤ a^v_1`, and let `Z` be formed at the new background with
 the radius `C_dε` (`IsNewBackgroundCentre`).  Then the first link of `Z` is a centre for `U_{n,Λ}`
 and the second one for `U_{1,2}` (`DomainSeq.IsCentreFor`), whose averages are regular with
@@ -427,12 +426,11 @@ theorem exists_isCentreFor_firstLink_secondLink {r : ℝ} (hr : G.IsLogRadius r)
       {hρ : ρ.TreatsSmallOld P} {K' : MinimiserConstants G 𝔟.r C.L} {Kd : BackgroundFieldNumbers}
       {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ} {V W₀ : Data G C.toScales}
       {VΛ Vn : GField G (C.cellNum n)}
-      (_ : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) {PN : PropagatorNumbers C.L K'.R₂},
-      K'.IsMinimalOrbit 𝔟.hr 𝔟.hG → HasSupportBackgroundField K' 𝔟.hr 𝔟.hG PN Kd →
-      𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG → K'.B₃ * 𝔟.a₁v ≤ c → 15 * N ≤ Kd.Cd' →
+      (_ : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) (_ : PropagatorNumbers C.L K'.R₂),
+      K'.IsMinimalOrbit 𝔟.hr 𝔟.hG → HasSupportMovedMinimiser K' 𝔟.hr 𝔟.hG Kd →
+      𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG → K'.B₃ * 𝔟.a₁v ≤ c →
       ∀ {Y₁ Y₂ Y₃ Y : Finset (Site C.size)}, (C.pi n ℓ.ord_le).IsUnion Y₂ →
       (C.pi n ℓ.ord_le).IsUnion Y₃ → ℓ.HasChainCollars 𝔟 Y₁ Y₂ Y₃ Y →
-      Y ⊆ ℓ.chainNewSupport ρ.treated →
       ∀ {ε : ℝ}, A * ((K'.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆)) * ε₁) ≤ ε → Kd.Cd' * ε ≤ 𝔟.a₁v →
       ∀ {Z : ℓ.ChainCentre G}, ρ.IsNewBackgroundCentre 𝔟 hL hρ Kd ε V W₀ VΛ Vn Y₂ Y₃ Z →
       (hρ.newSeqOn 𝔟 hL Y₃).IsCentreFor 𝔟.hr 𝔟.hG (Y₃ ∩ ℓ.chainNewSupport ρ.treated) 𝔟.a₀v 𝔟.a₁v
@@ -445,8 +443,8 @@ theorem exists_isCentreFor_firstLink_secondLink {r : ℝ} (hr : G.IsLogRadius r)
   obtain ⟨c₀, A₀, hc₀, hA₀, hcentre⟩ := exists_isCentreFor_localisedSeq (G := G) hr L
   obtain ⟨c₁, A₁, hc₁, hA₁, hdev⟩ := exists_deviationOnLayersLe_firstLink_secondLink (G := G) hr L
   refine ⟨min c₀ c₁, A₀ * A₁, by positivity, one_le_mul_of_one_le_of_one_le hA₀ hA₁, ?_⟩
-  intro C hCL n ℓ P 𝔟 h𝔟 hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn H PN hK hS h𝔱 hBc hN Y₁ Y₂ Y₃ Y hY₂ hY₃
-    hY hYW ε hAε hε Z hZ
+  intro C hCL n ℓ P 𝔟 h𝔟 hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn H PN hK hS h𝔱 hBc Y₁ Y₂ Y₃ Y hY₂ hY₃
+    hY ε hAε hε Z hZ
   subst h𝔟
   have hO := H.isOfMinimiser
   simp only [le_min_iff] at hBc
@@ -476,9 +474,8 @@ theorem exists_isCentreFor_firstLink_secondLink {r : ℝ} (hr : G.IsLogRadius r)
   have hεa : ε ≤ K'.B₃ * 𝔟.a₁v :=
     (Kd.le_of_Cd'_mul_le hε₀ hε).trans (le_mul_of_one_le_left
       (H.ε₁_pos.le.trans H.ε₁_le_a₁v) K'.one_le_B₃)
-  have hεa₀ : 30 * N * K'.B₃ * ε ≤ 𝔟.a₀v :=
-    hO.a₀v_eq ▸ K'.thirty_mul_B₃_mul_le_a₀v hN hε₀ (hO.a₁v_eq ▸ hε)
-  obtain ⟨hdev₃, hdev₂⟩ := hdev hCL rfl H hK hS h𝔱 hBc.2 hY₂ hY₃ hY.second hT.ge
+  obtain ⟨hdev₃, hdev₂⟩ := hdev hCL rfl H hK (hS.hasSupportBackgroundField PN) h𝔱 hBc.2 hY₂ hY₃
+      hY.second hT.ge
     (hδε.trans (hεa.trans hBc.2)) (ε₃ := 2 * ((L : ℝ) ^ 2 * (K'.B₃ * ε₁))) hZ
   -- the first link
   have hfirst : (hρ.newSeqOn 𝔟 hL Y₃).IsCentreFor 𝔟.hr 𝔟.hG (Y₃ ∩ ℓ.chainNewSupport ρ.treated)
@@ -487,23 +484,23 @@ theorem exists_isCentreFor_firstLink_secondLink {r : ℝ} (hr : G.IsLogRadius r)
     obtain ⟨W, hW⟩ := hO.exists_support_chainNewSeq_eq_chainNewSupport hρ hL
     rw [← hW]
     exact (hcentre hCL rfl hO hK hS W 𝔟.eMc_le_eM ℓ.ord_le (𝔟.isUnion_grid_of_isUnion_pi hY₃) hε₀
-      (hεa.trans hBc.1) hε hεa₀ (𝔟.eMc_le_eM.trans (Nat.le_add_right _ n))
-      ((CubeGrid.enlargeSites_mono _ 1 inter_subset_left).trans (hY.third.trans hYW)) hB₃₁ hδ₃ h₃ε
-      (H.restrict_chainBoxField_mem_regularFields hK) (by rw [hW]; exact hdev₃)
+      (hεa.trans hBc.1) hε hB₃₁ hδ₃ h₃ε
+        (by rw [hW]; exact H.restrict_chainBoxField_mem_regularFields hK)
+      (by rw [hW]; exact hdev₃)
       (by rw [hW]; exact hZ.field₃_eq) hZ.radius_eq hZ.bound_eq).1
   refine ⟨hfirst, ?_⟩
   -- the second link
   have hdev₂ := hdev₂ hfirst
-  have hnbhd := hρ.enlargeSites_inter_chainOuterRegion_subset 𝔟.eMc_add_two_le
-    (hm := 𝔟.eMc_le_eM.trans (C.eM_le_mT.trans (Nat.le_add_right _ _)))
-    (hY.second.trans ((CubeGrid.subset_enlargeSites _ 1 _).trans (hY.third.trans hYW)))
   obtain ⟨W, hW⟩ := hO.exists_support_toDomainSeq_eq_supportPlus ℓ
   rw [← hW]
   exact (hcentre hCL rfl hO hK hS (hρ.chainOuterInterSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le
       (hO.M₁_eq.symm ▸ K'.M₁_pos) hO.eM₁_le_eM hO.R₂_mul_M₁_le W) le_rfl ℓ.ord_le
-    (𝔟.isUnion_grid_of_isUnion_pi hY₂) hε₀ (hεa.trans hBc.1) hε hεa₀ le_rfl
-    (by rw [← hW] at hnbhd; exact hnbhd.trans hW.le)
-    hB₃₁ hδ₂ h₂ε (H.restrict_chainCutField_mem_regularFields hK)
+    (𝔟.isUnion_grid_of_isUnion_pi hY₂) hε₀ (hεa.trans hBc.1) hε hB₃₁ hδ₂ h₂ε
+    (restrict_mem_regularFields_of_subset inter_subset_right
+      (by
+        change SupportField.restrict W.sites _ ∈ regularFields _ W.sites _ _
+        rw [hW]
+        exact H.restrict_chainCutField_mem_regularFields hK))
     (by rw [← hW] at hdev₂; exact hdev₂)
     (by have h := hZ.field₂_eq; rw [← hW] at h; exact h) hZ.radius_eq hZ.bound_eq).1
 

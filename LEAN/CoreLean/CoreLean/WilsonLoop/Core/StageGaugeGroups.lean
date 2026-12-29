@@ -103,7 +103,7 @@ assertion): `ũ` of `𝒢_j` has the same value at the points of `T^{(i)}` of a 
 case `i = j` needs no hypothesis on the minimisers (`isStageInvariant_stageGaugeAverage_self`). -/
 theorem isStageInvariant_stageGaugeAverage [NeZero N] {l : ℕ} {B₃ : ℝ}
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (j : ℕ) (hj : j < n) (hl : P.oldOrder n + l < n)
     (A : Form1 N (C.cellNum (P.oldOrder n + l))) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦

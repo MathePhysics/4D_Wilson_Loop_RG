@@ -277,15 +277,13 @@ namespace Label.IsSmallOld
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N} [CompactSpace G.carrier]
 
 /-- **The minimiser of the sequence of a stage reads the data on the bonds of the layers with both
-ends in `X` only** (Core, `def:label-data`(ii), `thm:minimiser` on a support). -/
+ends in `X ∩ W⁺` only** (Core, `def:label-data`(ii), `thm:minimiser` on a support). -/
 theorem localMinimiser_congr {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
     (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) {m : ℕ}
     {V V' : Data G C.toScales} (h : V.EqOnLayers (hX.stageLocalSeq hL 𝔫 m)
-      ((C.pi n ℓ.ord_le).unionSites X) V') :
+      (ℓ.componentSupport X) V') :
     hX.localMinimiser hL 𝔫 m V = hX.localMinimiser hL 𝔫 m V' :=
-  h.measurableAxialMinimiser_eq 𝔫.two_mul_L_le_mul_pow_eMc ℓ.ord_le
-    ((CubeGrid.isUnion_unionSites X).of_dvd (C.cells_side_dvd_pi ℓ.ord_le))
-    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) DomainSeq.localisedSeq_Ω_one_subset
+  h.measurableAxialMinimiser_stage_eq
 
 /-- **The data of a stage on the common bonds** (Core, `def:label-data`(iii)): a bond of a layer of
 `𝒮^X_m` is a bond of `𝖻(D_j)`, `j = h + m`, or it is a bond of the same layer of `𝒮^X_{m+1}`, on
@@ -394,17 +392,17 @@ theorem IsStageCoordinate.realStageStep_eqOnLayers [NeZero N] {r : ℝ} {L : ℕ
       GaugeGroup.LieSpace 𝔫.cubeTest.hG}
     (hB : hX.IsStageCoordinate hL 𝔫 m hm V B)
     {W : Data G C.toScales} (hW : W.EqOnLayers (hX.stageLocalSeq hL 𝔫 (m + 1))
-      ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 (m + 1)
+      (ℓ.componentSupport X) (hX.stageLocalData hL 𝔫 (m + 1)
         (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm V))) :
     (hX.realStageStep hL 𝔫 m hm B W).EqOnLayers (hX.stageLocalSeq hL 𝔫 m)
-      ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 m V) := by
+      (ℓ.componentSupport X) (hX.stageLocalData hL 𝔫 m V) := by
   have h3 : 3 ≤ C.cellNum (P.oldOrder n + m + 1) := C.three_le_cellNum_succ (hm.trans_le ℓ.ord_le)
   have : NeZero (C.cellNum (P.oldOrder n + m + 1)) := ⟨by omega⟩
   have H := hS.minimiserHyp_stageLocalSeq hX hL (m + 1)
   have hpart := hX.isPartOfStep_stageLocalSeq hL 𝔫 hm
   have hj := (hm.trans_le ℓ.ord_le).le
   have hF {b : Fin 4 × Site (C.cellNum (P.oldOrder n + m))}
-      (hb : C.bondCells hj b ⊆ (C.pi n ℓ.ord_le).unionSites X) :
+      (hb : C.bondCells hj b ⊆ ℓ.componentSupport X) :
       hX.localReferenceField hL 𝔫 m hm W b.1 b.2 = hX.stageReferenceField hL 𝔫 m hm V b.1 b.2 := by
     rw [localReferenceField, hX.localMinimiser_congr hL 𝔫 hW, ← stageMinimiser_eq_localMinimiser]
     exact fieldAverage_apply_congr_of_bondCells C.toScales _ hj b fun μ x hx hx' ↦
@@ -446,15 +444,15 @@ theorem eqOnLayers_realLabelData_of_isStageCoordinate [NeZero N] {r : ℝ} {L : 
     (hS : 𝔫.MinimiserSetting K hr hG eMc) {V W : Data G C.toScales}
     {B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG}
     (hB : ∀ m hm, (hX.realLabelData hL 𝔫 W B (m + 1)).EqOnLayers (hX.stageLocalSeq hL 𝔫 (m + 1))
-        ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 (m + 1)
+        (ℓ.componentSupport X) (hX.stageLocalData hL 𝔫 (m + 1)
           (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V (m + 1))) →
       hX.IsStageCoordinate hL 𝔫 m hm (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) (B m hm))
     (hW : ∀ m, P.oldOrder n + m = n → W.EqOnLayers (hX.stageLocalSeq hL 𝔫 m)
-      ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.componentSupport X)
       (hX.stageLocalData hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)))
     {m : ℕ} (hm : P.oldOrder n + m ≤ n) :
     (hX.realLabelData hL 𝔫 W B m).EqOnLayers (hX.stageLocalSeq hL 𝔫 m)
-      ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.componentSupport X)
       (hX.stageLocalData hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)) := by
   rcases hm.eq_or_lt with hm | hm
   · rw [hX.realLabelData_of_not_lt hL 𝔫 hm.not_lt]
@@ -503,10 +501,10 @@ theorem realStageStep_eqOnLayers {m : ℕ} (hm : P.oldOrder n + m < n) (V : Data
     (hs : K.IsStageSettingAt hr hG eMc c 𝔫 P (P.oldOrder n + m))
     (h₁ : hX.stageFactor hL 𝔫 m hm V ≠ 0) (h₂ : hX.stageDeviationTest hL 𝔫 m hm V ≠ 0)
     {W : Data G C.toScales} (hW : W.EqOnLayers (hX.stageLocalSeq hL 𝔫 (m + 1))
-      ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 (m + 1)
+      (ℓ.componentSupport X) (hX.stageLocalData hL 𝔫 (m + 1)
         (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm V))) :
     (hX.realStageStep hL 𝔫 m hm (hX.stageScaledCoordinate hL 𝔫 m hm V) W).EqOnLayers
-      (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+      (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
       (hX.stageLocalData hL 𝔫 m V) :=
   (hc.isStageCoordinate_stageScaledCoordinate hX hL hm V hs h₁ h₂).realStageStep_eqOnLayers
     hs.minimiserSetting hW
@@ -519,7 +517,7 @@ variable (V : Data G C.toScales) (hP : 2 * P.aStar ≤ c)
     (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) ≠ 0)
   {W : Data G C.toScales}
   (hW : ∀ m, P.oldOrder n + m = n → W.EqOnLayers (hX.stageLocalSeq hL 𝔫 m)
-    ((C.pi n ℓ.ord_le).unionSites X)
+    (ℓ.componentSupport X)
     (hX.stageLocalData hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)))
 include hS h𝔱 hκ hκ' hP hδ h₁ h₂ hW
 
@@ -531,7 +529,7 @@ with both ends in `X`, then for every `m` the data `𝖵^{(m)}_X` formed with th
 at `V` agree there with the data of `U^{(m)}_{n,X}`. -/
 theorem realLabelData_eqOnLayers {m : ℕ} (hm : P.oldOrder n + m ≤ n) :
     (hX.realLabelData hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) m).EqOnLayers
-      (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+      (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
       (hX.stageLocalData hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)) := by
   have hs : K.IsStageSetting hr hG eMc c 𝔫 P n :=
     { minimiserSetting := hS

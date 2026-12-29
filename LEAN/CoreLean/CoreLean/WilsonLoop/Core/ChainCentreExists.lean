@@ -140,7 +140,7 @@ structure RChoice.IsNewBackgroundChainCentre (ρ : ℓ.RChoice) (𝔫 : StageNum
     (fun X hX ↦ hρ X (mem_componentsIn.1 hX).1) hL 𝔫 ZX
   /-- The configuration of the third link, continued by `U^{(0)}_n`. -/
   field₁_eq : Z.field₁ = (axialMinimiser 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁)
-    (Y₁ ∩ ℓ.chainNewSupport ρ.treated) 𝔫.cubeTest.hG
+    (Y₁ ∩ ℓ.supportPlus) 𝔫.cubeTest.hG
       (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
         (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams Y₁ Z).data).extend
           (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀)
@@ -194,7 +194,7 @@ theorem RChoice.exists_isNewBackgroundChainCentre {𝔫 : StageNumbers C G} {hL 
               (hρ.chainCutField 𝔫.toBoundaryParams hL V W₀) }
   exact ⟨{ Z₂ with
       field₁ := (axialMinimiser 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁)
-        (Y₁ ∩ ℓ.chainNewSupport ρ.treated) 𝔫.cubeTest.hG
+        (Y₁ ∩ ℓ.supportPlus) 𝔫.cubeTest.hG
           (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
             (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams Y₁ Z₂).data).extend
               (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀) },
@@ -230,10 +230,10 @@ theorem RChoice.ChainHyp.exists_isCentreFor_links {r : ℝ} (hr : G.IsLogRadius 
       (_ : ρ.ChainHyp 𝔫.toBoundaryParams hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
       (_ : ThirdLinkHyp hρ 𝔫.toBoundaryParams hL ε₁ α₀ α₁ V W₀ V₀), 0 < α₀ → 0 ≤ α₁ → n ≠ 0 →
       ∀ {PN : PropagatorNumbers C.L K'.R₂},
-      K'.IsChainNumbers 𝔫.cubeTest.hr 𝔫.cubeTest.hG PN Kd K c c' → 15 * N ≤ Kd.Cd' →
+      K'.IsChainNumbers 𝔫.cubeTest.hr 𝔫.cubeTest.hG PN Kd K c c' →
       K'.IsStageSetting 𝔫.cubeTest.hr 𝔫.cubeTest.hG eMc c' 𝔫 P n →
       ∀ {Y₁ Y₂ Y₃ Y : Finset (Site C.size)},
-      ℓ.IsChainDomains 𝔫.toBoundaryParams ρ.treated Y₁ Y₂ Y₃ Y → Y ⊆ ℓ.chainNewSupport ρ.treated →
+      ℓ.IsChainDomains 𝔫.toBoundaryParams ρ.treated Y₁ Y₂ Y₃ Y →
       ∀ {ε : ℝ}, A * ((K'.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2) * ε₁ + α₀ +
         K.B₂ * (K.Cpf * α₀ + α₁) + (K'.B₃ + 4) * c') ≤ ε → Kd.Cd' * ε ≤ 𝔫.cubeTest.a₁v →
       ∀ {U : GField G C.size},
@@ -261,27 +261,26 @@ theorem RChoice.ChainHyp.exists_isCentreFor_links {r : ℝ} (hr : G.IsLogRadius 
           𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v (hρ.secondLink 𝔫.toBoundaryParams hL Z)
           (hρ.chainCutField 𝔫.toBoundaryParams hL V W₀) ε₂) ∧
         ∃ ε₀, (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreFor 𝔫.cubeTest.hr 𝔫.cubeTest.hG
-          (Y₁ ∩ ℓ.chainNewSupport ρ.treated) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
+          (Y₁ ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
           (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams Y₁ Z)
           (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀) ε₀ := by
   by_cases hG : G.LieInput
   swap
   · exact ⟨1, 1, one_pos, le_rfl, fun {_} _ {_ _ _ 𝔫} ↦ absurd 𝔫.cubeTest.hG hG⟩
   obtain ⟨c₁, A₁, hc₁, hA₁, hlinks⟩ := exists_isCentreFor_firstLink_secondLink (G := G) hr L
-  obtain ⟨c₂, A₂, _, hc₂, hA₂, -, hthird⟩ := exists_isCentreFor_thirdLink (G := G) hr L
-  obtain ⟨c₃, A₃, hc₃, hA₃, hthird'⟩ := exists_isCentreFor_thirdLink_of_plaqDev_le (G := G) hr L
+  obtain ⟨c₂, A₂, hc₂, hA₂, hthird⟩ := exists_isCentreFor_thirdLink (G := G) hr L
   obtain ⟨c₄, A₄, hc₄, hA₄, hlabel⟩ := IsSmallOld.exists_isLabelDataCentre hr hG L
   obtain ⟨c₅, hc₅, havg⟩ := exists_complexAverages_eq_stageData (G := G) hr L
-  refine ⟨min (min c₁ c₂) (min c₃ (min c₄ c₅)), A₁ + A₂ + A₃ + A₄, by positivity, by linarith, ?_⟩
-  intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd K ε₁ α₀ α₁ c' V W₀ V₀ VΛ Vn eMc H H₀ hα₀ hα₁ hn PN hN hCd hO
-    Y₁ Y₂ Y₃ Y hD hYW ε hAε hε U hU R s z Θ F hV hDX
+  refine ⟨min (min c₁ c₂) (min c₄ c₅), A₁ + A₂ + A₄, by positivity, by linarith, ?_⟩
+  intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd K ε₁ α₀ α₁ c' V W₀ V₀ VΛ Vn eMc H H₀ hα₀ hα₁ hn PN hN hO
+    Y₁ Y₂ Y₃ Y hD ε hAε hε U hU R s z Θ F hV hDX
   subst h𝔫 hCL
   have hK := hO.minimiserSetting.isMinimalOrbit
   have h𝔱 := hO.usesMeanTransports
   have ha₁ : 𝔫.cubeTest.a₁v = K'.a₁v := H.isOfMinimiser.a₁v_eq
   have hBc := hN.B₃_mul_a₁v_le
   simp only [le_min_iff] at hBc
-  obtain ⟨⟨hBc₁, hBc₂⟩, hBc₃, hBc₄, hBc₅⟩ := hBc
+  obtain ⟨⟨hBc₁, hBc₂⟩, hBc₄, hBc₅⟩ := hBc
   -- the numbers: every summand is at most the sum `t`, and `A t ≤ ε`
   have hB₆ := Kd.B₆_nonneg
   have hB₃ := K'.one_le_B₃
@@ -296,7 +295,7 @@ theorem RChoice.ChainHyp.exists_isCentreFor_links {r : ℝ} (hr : G.IsLogRadius 
     K.B₂ * (K.Cpf * α₀ + α₁) + (K'.B₃ + 4) * c' := ⟨_, rfl⟩
   rw [← ht] at hAε
   have ht₀ : 0 ≤ t := by linarith
-  have hle {k x : ℝ} (hk : 0 ≤ k) (hkA : k ≤ A₁ + A₂ + A₃ + A₄) (hx : x ≤ t) : k * x ≤ ε :=
+  have hle {k x : ℝ} (hk : 0 ≤ k) (hkA : k ≤ A₁ + A₂ + A₄) (hx : x ≤ t) : k * x ≤ ε :=
     ((mul_le_mul_of_nonneg_left hx hk).trans (mul_le_mul_of_nonneg_right hkA ht₀)).trans hAε
   have hwε : (K'.B₃ + 4) * c' ≤ ε := by
     have h := hle zero_le_one (by linarith) (by linarith : (K'.B₃ + 4) * c' ≤ t)
@@ -337,40 +336,32 @@ theorem RChoice.ChainHyp.exists_isCentreFor_links {r : ℝ} (hr : G.IsLogRadius 
   obtain ⟨Z, hZ⟩ := RChoice.exists_isNewBackgroundChainCentre Kd ε W₀ VΛ hU Y₂ Y₃ hZX
   have h₀ := hZ.toIsNewBackgroundCentre
   -- the first two links
-  have h₁₂ := hlinks rfl rfl H hK hN.hasSupportBackgroundField h𝔱 (ha₁ ▸ hBc₁) hCd hD.isUnion₂
-    hD.isUnion₃ hD.toHasChainCollars hYW (hle (by linarith) (by linarith) (by
+  have h₁₂ := hlinks rfl rfl H PN hK hN.hasSupportMovedMinimiser h𝔱 (ha₁ ▸ hBc₁) hD.isUnion₂
+    hD.isUnion₃ hD.toHasChainCollars (hle (by linarith) (by linarith) (by
       have h : Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ≤ Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2 :=
         mul_le_mul_of_nonneg_left (le_self_pow₀ (by linarith) two_ne_zero) (by positivity)
       have := mul_le_mul_of_nonneg_right (add_le_add_right h K'.B₃) hε₁.le
       linarith)) hε h₀
   refine ⟨ZX, Z, hZ, ⟨_, h₁₂.1⟩, ⟨_, h₁₂.2⟩, ?_⟩
-  -- the third link, with the data in the components if there are any
+  -- the third link
   have hDZ : ∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁),
       (hρ X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 (R X) s V₀ Z.oldField (Θ X)
         (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages Z.base.toConfig n)) := by
     rw [hZ.oldField_eq, hZ.base_eq]
     exact hDX
-  by_cases hh : P.oldOrder n < n
-  · refine ⟨_, (hthird rfl rfl H H₀ hα₀ hα₁ hn (hN.of_B₃_mul_a₁v_le hBc₂) hCd hO hD hYW
-      (hle (by linarith) (by linarith) (by linarith [hwc' hh])) hε h₀ hZ.field₁_eq hV hDZ
-        ?_ hZ.hasLabelData).1⟩
-    rw [hZ.oldField_eq, hZ.base_eq]
-    exact hZ.isLabelDataCentre
-  · have hno (X) : X ∉ ℓ.componentsIn ρ.treated Y₁ := fun hX ↦
-      hh (hρ X (mem_componentsIn.1 hX).1).oldOrder_lt
-    exact ⟨_, (hthird' rfl rfl H H₀ hα₀ hα₁ hn hK hN.toIsExpansionNumbers
-      hN.hasSupportBackgroundField h𝔱 (ha₁ ▸ hBc₃) hCd hD hYW le_rfl
-      (hle (by linarith) (by linarith) (by linarith)) hε h₀ hZ.field₁_eq
-      (hρ.oldField_eq_of_labelDataHyp hDZ) (fun X hX ↦ absurd hX (hno X))
-      fun X hX ↦ absurd hX (hno X)).1⟩
+  refine ⟨_, (hthird rfl rfl H H₀ hα₀ hα₁ hn (hN.of_B₃_mul_a₁v_le hBc₂) hO hD
+    (hle (by linarith) (by linarith) (by linarith)) hε h₀ hZ.field₁_eq hV hDZ
+      ?_ hZ.hasLabelData).1⟩
+  rw [hZ.oldField_eq, hZ.base_eq]
+  exact hZ.isLabelDataCentre
 
 /-- **The chain at the new background** (Core, `prop:chain-real`).  There are `c > 0` and `A ≥ 1`,
 depending on `G`, `r_G` and `L` only, with the following property.  Let
 
 * the hypotheses of `lem:third-link-identity` hold (`ChainHyp`, `ThirdLinkHyp`);
-* the numbers be those of the chain (`IsChainNumbers`, with `B₃a^v_1 ≤ c`), with `15 N ≤ C'_d`, and
-  those of the operation (`IsStageSetting`, with `thm:minimiser`), for a number `c'` of the stages;
-* the domains be as in `def:chain-pair`, with `Y ⊂ W⁺ ∪ 𝒵`;
+* the numbers be those of the chain (`IsChainNumbers`, with `B₃a^v_1 ≤ c`), and those of
+  the operation (`IsStageSetting`, with `thm:minimiser`), for a number `c'` of the stages;
+* the domains be as in `def:chain-pair`;
 * `A ((B₃ + B₆C_d(1 + B₆)²)ε₁ + α₀ + B₂(C_pf α₀ + α₁) + (B₃ + 4)c') ≤ ε` and `C'_dε ≤ a^v_1`;
 * `U` be a continuation of `U_n`, and `Π^Θ_X` not vanish in the components `X ⊆ Y₁`, with the
   hypotheses of `lem:label-data-background` (`LabelDataHyp`) for the field `F` of the label.
@@ -378,7 +369,7 @@ depending on `G`, `r_G` and `L` only, with the following property.  Let
 Then there is a centre `Z` of the chain, formed at the new background with the radius `C_dε`
 (`IsNewBackgroundChainCentre`), such that at the arguments of the new background, with the data of
 `def:label-data` in the components, `c₃`, `c₂` and `c₁` are the restrictions of `U_{n,Λ}`, `U_1` and
-`U^{(0)}_n`, to `Y₃ ∩ (W⁺ ∪ 𝒵)`, `Y₂ ∩ (𝒴 ∩ W⁺)` and `Y₁ ∩ (W⁺ ∪ 𝒵)`.
+`U^{(0)}_n`, to `Y₃ ∩ (W⁺ ∪ 𝒵)`, `Y₂ ∩ (𝒴 ∩ W⁺)` and `Y₁ ∩ W⁺`.
 
 There is such an `ε` at the numbers of
 `MinimiserConstants.eventually_exists_isChainCentreNumbers`.  For
@@ -396,11 +387,11 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
       (_ : ThirdLinkHyp hρ 𝔫.toBoundaryParams hL ε₁ α₀ α₁ V W₀ V₀), 0 < α₀ → 0 ≤ α₁ → n ≠ 0 →
       -- the theorems at the numbers, and the numbers of the operation
       ∀ {PN : PropagatorNumbers C.L K'.R₂},
-      K'.IsChainNumbers 𝔫.cubeTest.hr 𝔫.cubeTest.hG PN Kd K c c' → 15 * N ≤ Kd.Cd' →
+      K'.IsChainNumbers 𝔫.cubeTest.hr 𝔫.cubeTest.hG PN Kd K c c' →
       K'.IsStageSetting 𝔫.cubeTest.hr 𝔫.cubeTest.hG eMc c' 𝔫 P n →
       -- the domains, and the size of the data
       ∀ {Y₁ Y₂ Y₃ Y : Finset (Site C.size)},
-      ℓ.IsChainDomains 𝔫.toBoundaryParams ρ.treated Y₁ Y₂ Y₃ Y → Y ⊆ ℓ.chainNewSupport ρ.treated →
+      ℓ.IsChainDomains 𝔫.toBoundaryParams ρ.treated Y₁ Y₂ Y₃ Y →
       ∀ {ε : ℝ}, A * ((K'.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2) * ε₁ + α₀ +
         K.B₂ * (K.Cpf * α₀ + α₁) + (K'.B₃ + 4) * c') ≤ ε → Kd.Cd' * ε ≤ 𝔫.cubeTest.a₁v →
       -- the fields of the term in the components
@@ -432,13 +423,14 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
   obtain ⟨c₁, A, hc₁, hA, hlinks⟩ := exists_isCentreFor_links (G := G) hr L
   obtain ⟨c₂, hc₂, hchain⟩ := exists_chainConfig_eq_of_isCentreFor (G := G) hr L
   refine ⟨min c₁ c₂, A, lt_min hc₁ hc₂, hA, ?_⟩
-  intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd K ε₁ α₀ α₁ c' V W₀ V₀ VΛ Vn eMc H H₀ hα₀ hα₁ hn PN hN hCd hO
-    Y₁ Y₂ Y₃ Y hD hYW ε hAε hε U hU R s z Θ F hV hDX
+  intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd K ε₁ α₀ α₁ c' V W₀ V₀ VΛ Vn eMc H H₀ hα₀ hα₁ hn PN hN hO
+    Y₁ Y₂ Y₃ Y hD ε hAε hε U hU R s z Θ F hV hDX
   obtain ⟨ZX, Z, hZ, ⟨ε₃, h₃⟩, ⟨ε₂, h₂⟩, ε₀, h₁⟩ := hlinks hCL h𝔫 H H₀ hα₀ hα₁ hn
-    (hN.of_B₃_mul_a₁v_le (hN.B₃_mul_a₁v_le.trans (min_le_left _ _))) hCd hO hD hYW hAε hε hU hV hDX
+    (hN.of_B₃_mul_a₁v_le (hN.B₃_mul_a₁v_le.trans (min_le_left _ _))) hO hD hAε hε hU hV hDX
   obtain rfl := hZ.oldField_eq
   exact ⟨ZX, Z, hZ, fun hA hAX ↦ hchain hCL h𝔫 H H₀ hα₀ hα₁ hn
-    (hN.of_B₃_mul_a₁v_le (hN.B₃_mul_a₁v_le.trans (min_le_right _ _))) hO hD h₃ h₂ h₁ hU hV hDX
+    (hN.of_B₃_mul_a₁v_le (hN.B₃_mul_a₁v_le.trans (min_le_right _ _))) hO hD h₃ h₂ h₁
+      (fun b hb ↦ by rw [hZ.field₁_eq]; exact extend_of_notMem _ _ hb) hU hV hDX
       hZ.isLabelDataCentre hA hAX⟩
 
 end CoreLean.WilsonLoop.Label

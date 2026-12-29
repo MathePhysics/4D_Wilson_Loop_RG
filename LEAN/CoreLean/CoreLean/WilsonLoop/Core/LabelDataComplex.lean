@@ -111,7 +111,7 @@ structure IsLabelDataDefined (Z : ℓ.RealCentre P X 𝔫.cubeTest.hG) (W : Comp
   /-- The minimiser of every stage is defined. -/
   config : ∀ m, P.oldOrder n + m ≤ n →
     (hX.stageLocalSeq hL 𝔫 m).IsComplexAxialMinimiserDefined 𝔫.cubeTest.hG
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.a₀v (hX.realLabelData hL 𝔫 Z.data Z.coord m)
+      (ℓ.componentSupport X) 𝔫.cubeTest.a₀v (hX.realLabelData hL 𝔫 Z.data Z.coord m)
       (Z.field m) Z.radius Z.bound ((hX.pairLabelData hL 𝔫 Z W A m).toLayer _)
   /-- The step to every stage below the last one is defined. -/
   step : ∀ m (hm : P.oldOrder n + m < n), ℓ.IsStageStepDefined P X G 𝔫.cubeTest.r

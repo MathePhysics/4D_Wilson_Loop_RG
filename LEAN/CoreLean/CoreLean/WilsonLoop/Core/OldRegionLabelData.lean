@@ -242,13 +242,13 @@ theorem HasSupportMovedMinimiser.exists_labelDataFamily_zero_eq
         W → ‖x‖ < rd → ∀ m, P.oldOrder n + m ≤ n →
       hX.labelDataFamily hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F.toComplex m (0, x) =
           (hX.realLabelData hL 𝔫 W B m).toComplex ∧
-        IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+        IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
           (hX.realLabelData hL 𝔫 W B m) (2 * a) ∧
         (∀ i (hi : i ≤ C.k), G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds i hi)
           ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex i)
           (Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd))
           ((hX.realLabelData hL 𝔫 W B m).toComplex i)) ∧
-        ∀ b (hb : b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X)),
+        ∀ b (hb : b ∈ bondsIn (ℓ.componentSupport X)),
           hX.labelConfigFamily hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F.toComplex m
             (0, x) b.1 b.2 = (hX.realLabelConfig hL 𝔫 W B m ⟨b, hb⟩ : GLN) := by
   obtain ⟨Kc, Cgm, c₂, hKc, -, hc₂, hdata⟩ := hS.exists_labelData_complex hK hMc hc₁₄ hC₂₄ hbox
@@ -334,7 +334,7 @@ private theorem Label.IsSmallOld.isFirstStageMove_of_rows {C : CubeSystem} {n : 
     {V' : Data G C.toScales} {W : ComplexData N C.toScales} (hs : 0 ≤ s) (hβ₂ : 0 ≤ β₂)
     (hy : 0 ≤ y) (hy₁ : y ≤ 1) (hsum : 2 * (2 * y) + 9 * (s + β₂) ≤ a)
     (hreg : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 0)
-      ((C.pi n ℓ.ord_le).unionSites X) V' a)
+      (ℓ.componentSupport X) V' a)
     (hmove : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 0).layerBonds i hi)
       ((hX.realLabelData hL 𝔫 Z.data Z.coord 0).toComplex i) y (V'.toComplex i))
     (hrow : ∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.stageLocalSeq hL 𝔫 0).layerBonds i hi,
@@ -374,7 +374,8 @@ with `c₁₀''` and `K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄ ≤ c_⋄`, let the plaq
 and let `(B', gB)` be a real point with `‖(B', gB)‖_∞ < r_⋄` and the bounds of
 `lem:label-data-real`, of a size of at most `c_X`.  Then
 
-* `c^{(0)}_X` at `𝔠 = 0` is on the bonds in `X` the minimal configuration with values in `G`;
+* the data of the stage `0` at `𝔠 = 0` have values in `G`, and `c^{(0)}_X` is there on the bonds in
+  the support `X ∩ W⁺` the minimal configuration with values in `G`;
 * for `‖𝔠‖_∞ ≤ ρ < r_⋄` the data of the stage `0` at `e^{i𝔠}V` are a move of those at `V`, which
   have values in `G` and are regular with the constant `2a_⋆` (`Label.IsSmallOld.IsFirstStageMove`),
   with `β a_i + β₂` the bound `b_+` of the layer `i` (`labelRowBound`). -/
@@ -401,7 +402,9 @@ theorem HasSupportMovedMinimiser.exists_isFirstStageMove [ConnectedSpace G.carri
       hX.IsRealFields hL 𝔫 rd V F x.1.toField B →
       hX.IsRealPoint hL 𝔫 Kd (2 * a) V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F.toComplex Z x B
         W → ‖x‖ < rd →
-      (∀ b (hb : b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X)),
+      hX.labelDataFamily hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F.toComplex 0 (0, x) =
+          (hX.realLabelData hL 𝔫 W B 0).toComplex ∧
+      (∀ b (hb : b ∈ bondsIn (ℓ.componentSupport X)),
         hX.labelConfigFamily hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F.toComplex 0 (0, x)
           b.1 b.2 = (hX.realLabelConfig hL 𝔫 W B 0 ⟨b, hb⟩ : GLN)) ∧
       ∀ {𝔠 : ℓ.OuterCoordinates P.toOperationParams X hG} {ρ : ℝ}, 0 < ρ → ρ < rd → ‖𝔠‖ ≤ ρ →
@@ -446,7 +449,7 @@ theorem HasSupportMovedMinimiser.exists_isFirstStageMove [ConnectedSpace G.carri
   have hy₀ : 0 < y := hy ▸ by positivity
   have key := hreal hL h𝔫 h𝔱 hX hPa hrd h16 h5 hsize (hκc₂.trans hsm₅) hF hpt hx 0
     (P.oldOrder_le n)
-  refine ⟨key.2.2.2, fun {𝔠 ρ} hρ hρrd h𝔠 ↦ ⟨2 * y, ?_⟩⟩
+  refine ⟨key.1, key.2.2.2, fun {𝔠 ρ} hρ hρrd h𝔠 ↦ ⟨2 * y, ?_⟩⟩
   -- the numbers of the move
   obtain ⟨ω, hω⟩ : ∃ ω, ω = κ * ((1 + q) * ρ) * (‖x‖ / rd) := ⟨_, rfl⟩
   have hω₀ : 0 ≤ ω := hω ▸ by positivity

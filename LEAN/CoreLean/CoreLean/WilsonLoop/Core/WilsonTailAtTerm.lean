@@ -140,8 +140,8 @@ sequence of the label localised to a treated component `X`: let `v` be a transfo
 gauge of the boxes, let `Π^Θ_X` and the test function `χ_n` in `X` not vanish at the data `V` of the
 label, and let the recursion of `def:label-data` from the data `W` give the data of the stages at
 `V^v` (`RecoversStages`, `lem:label-data-background`).  Then the data `𝖵^{(0)}_X` formed with `W`
-and the coordinates at `V^v` are regular with `2a_⋆` on `X`; the constant is that of the data of the
-first stage in `lem:operation-tests` (`isRegularData_stageLocalData`). -/
+and the coordinates at `V^v` are regular with `2a_⋆` on `X ∩ W⁺`; the constant is that of the data
+of the first stage in `lem:operation-tests` (`isRegularData_stageLocalData`). -/
 theorem MinimiserConstants.IsOperationTestsConstants.isRegularData_labelSeqOn
     (h : K.IsOperationTestsConstants hr hG eMc c₉ aStar a β M γ₀)
     (hadm : S.IsAdmissible a ĝ) (hM : S.M = M) (hγ : ĝ S.k ≤ γ₀) {hL : 28 ≤ S.L}
@@ -162,8 +162,7 @@ theorem MinimiserConstants.IsOperationTestsConstants.isRegularData_labelSeqOn
       (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n) ≠ 0)
     {W : Data G S.toScales} (hW : (hρ X hX).RecoversStages hL 𝔫 (V.gauge v) W) :
     IsRegularData 𝔫.cubeTest.hr
-      (ℓ.labelSeqOn 𝔫.toBoundaryParams ((S.pi n ℓ.ord_le).unionSites X))
-      ((S.pi n ℓ.ord_le).unionSites X)
+      (ℓ.labelSeqOn 𝔫.toBoundaryParams ((S.pi n ℓ.ord_le).unionSites X)) (ℓ.componentSupport X)
       ((hρ X hX).realLabelData hL 𝔫 W ((hρ X hX).labelCoordinates hL 𝔫 (V.gauge v)) 0)
       (2 * P.aStar) := by
   have H := hO.minimiserSetting.minimiserHyp_stageLocalSeq (hρ X hX) hL 0

@@ -194,7 +194,7 @@ the reference field transforms by the values of `v` at the points of `T^{(j)}`, 
 theorem IsStageCoordinate.gauge [NeZero N] {B : ℓ.StageCoordinates P.toOperationParams X
       𝔫.cubeTest.hG} {B₃ : ℝ}
     (H : (hX.stageLocalSeq hL 𝔫 (m + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (h : hX.IsStageCoordinate hL 𝔫 m hm V (B m hm))
     (hreg : hX.IsStageRegular hL 𝔫 (m + 1)
       (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm V))
@@ -228,21 +228,21 @@ theorem isRegularData_stageLocalData_of_realLabelData [NeZero N] {r : ℝ} {L : 
       (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) (B m hm))
     {v : Site C.size → G.carrier} (hv : (hX.stageSeq hL P.depth).cellGauge v = v)
     (hvX : ∀ x ∉ (C.pi n ℓ.ord_le).unionSites X, v x = 1)
-    (hW : W.EqOnLayers (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+    (hW : W.EqOnLayers (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
       (hX.stageLocalData hL 𝔫 P.depth
         (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge v) P.depth)))
     (hreg : ∀ m, P.oldOrder n + m ≤ n →
-      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
         (hX.realLabelData hL 𝔫 W (B.gauge v) m) a) {m : ℕ} (hm : P.oldOrder n + m ≤ n) :
-    IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+    IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
       (hX.stageLocalData hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)) a := by
   have H := hS.minimiserHyp_stageLocalSeq hX hL
   -- where the data `𝖵^{(m)}_X` are those of the stage at `V^v`
   have key (m : ℕ) (hm : P.oldOrder n + m ≤ n)
       (h : (hX.realLabelData hL 𝔫 W (B.gauge v) m).EqOnLayers (hX.stageLocalSeq hL 𝔫 m)
-        ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 m
+        (ℓ.componentSupport X) (hX.stageLocalData hL 𝔫 m
           (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge v) m))) :
-      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
         (hX.stageLocalData hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)) a := by
     have h' := (h.isRegularData_iff (H m).two_mul_L_le (H m).hasCollar).1 (hreg m hm)
     rw [stageData_gauge] at h'

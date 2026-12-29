@@ -183,10 +183,10 @@ variable [CompactSpace G.carrier] [NeZero N] {hX hL 𝔫} {a : ℝ} {W : Data G 
 gauge (Core, `thm:minimiser`, `lem:label-data-real`); for the last stage it is `U''`. -/
 theorem isCritical_localMinimiser {m : ℕ} (hS : 𝔫.MinimiserSetting K hr hG eMc)
     (ha : a ≤ K.a₁v) (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m)
-      ((C.pi n ℓ.ord_le).unionSites X) W a) :
-    IsCritical 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.componentSupport X) W a) :
+    IsCritical 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
         𝔫.cubeTest.hG 𝔫.cubeTest.a₀v W (hX.localMinimiser hL 𝔫 m W) ∧
-      (hX.stageLocalSeq hL 𝔫 m).IsAxialGaugeOn ((C.pi n ℓ.ord_le).unionSites X) 𝔫.𝔱
+      (hX.stageLocalSeq hL 𝔫 m).IsAxialGaugeOn (ℓ.componentSupport X) 𝔫.𝔱
         𝔫.cubeTest.hr W (hX.localMinimiser hL 𝔫 m W) := by
   have H := hS.minimiserHyp_stageLocalSeq hX hL m
   have hreg := hW.mono (ha.trans hS.a₁v_eq.ge)
@@ -195,18 +195,19 @@ theorem isCritical_localMinimiser {m : ℕ} (hS : 𝔫.MinimiserSetting K hr hG 
     (H.isMinimal_axialMinimiser 𝔫.𝔱 hreg), H.isAxialGaugeOn_axialMinimiser 𝔫.𝔱 hreg⟩
 
 /-- The averages of a continuation of `U''` are the data of the last stage, on the bonds of its
-layers in `X`. -/
+layers in `X ∩ W⁺`. -/
 theorem averages_lastStage_eq (hS : 𝔫.MinimiserSetting K hr hG eMc) (ha₀ : 0 ≤ a)
     (ha : a ≤ K.a₁v) (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) W a)
+      (ℓ.componentSupport X) W a)
     (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W) {i : ℕ} {hi : i ≤ C.k}
-    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi) :
+    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi)
+    (hbP : b ∈ C.bondsWithin i hi ℓ.supportPlus) :
     Data.averages 𝔫.cubeTest.hr F i b.1 b.2 = W i b.1 b.2 := by
   obtain ⟨hl, hbX⟩ := mem_inter.1 hb
-  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbX
+  obtain ⟨h₁, h₂⟩ := mem_bondsWithin_componentSupport.1 ⟨hbX, hbP⟩
   have H := hS.minimiserHyp_stageLocalSeq hX hL P.depth
   have := H.containsLayerBlocks.averages_extend_eqOnLayers (hr := 𝔫.cubeTest.hr) Subset.rfl
-    (SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) F) F W.background
+    (SupportField.restrict (ℓ.componentSupport X) F) F W.background
   refine Eq.trans ?_ ((this.layer i hi b hl h₁ h₂).trans ?_)
   · rw [SupportField.extend_restrict]
   · rw [hF, Data.averages_apply_of_le _ _ hi]
@@ -220,7 +221,7 @@ straight extension of the data of the layer `h` by at most `C_s B₃ a`. -/
 theorem bondDeviation_straightExt_averages_le (hS : 𝔫.MinimiserSetting K hr hG eMc)
     (h𝔱 : 𝔫.UsesMeanTransports) (hs : IsAxialStraightConstants hr hG Cs cs) (ha₀ : 0 ≤ a)
     (ha : a ≤ K.a₁v) (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) W a) (hacs : K.B₃ * a ≤ cs)
+      (ℓ.componentSupport X) W a) (hacs : K.B₃ * a ≤ cs)
     (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W)
     {hh : P.oldOrder n ≤ C.k} {Y : Finset (Site C.size)}
     (hY : (C.cells (P.oldOrder n) hh).IsUnion Y)
@@ -238,9 +239,9 @@ theorem bondDeviation_straightExt_averages_le (hS : 𝔫.MinimiserSetting K hr h
   have ht : TransportRule.ofRetained C.toScales hr hG .mean = 𝔫.𝔱 := by
     rw [TransportRule.ofRetained_mean]
     exact h𝔱.symm
-  have hYX : Y ⊆ (C.pi n ℓ.ord_le).unionSites X :=
-    (hYA.trans sdiff_subset).trans (hX.oldNbhd_subset_unionSites le_rfl hX.oldOrder_lt
-      (by norm_num))
+  have hYX : Y ⊆ ℓ.componentSupport X := fun x hx ↦
+    hX.mem_componentSupport_of_notMem_oldNbhd (hX.oldNbhd_subset_unionSites le_rfl hX.oldOrder_lt
+      (by norm_num) (mem_sdiff.1 (hYA hx)).1) (mem_sdiff.1 (hYA hx)).2
   have hYΩ := hYA.trans (hX.oldNbhd_sdiff_subset_stageLocalSeq_depth_Ω hL 𝔫)
   -- the averages of `F` are those of the continuation by the data
   have hcells : C.bondCells (hih.trans hh) b ⊆ Y :=
@@ -251,7 +252,7 @@ theorem bondDeviation_straightExt_averages_le (hS : 𝔫.MinimiserSetting K hr h
         ((hX.localMinimiser hL 𝔫 P.depth W).extend W.background) b.1 b.2 := by
     rw [Data.averages_apply_of_le _ _ (hih.trans hh)]
     refine fieldAverage_apply_congr_of_bondCells _ _ _ b fun μ x hx hx' ↦ ?_
-    have hm : (μ, x) ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X) :=
+    have hm : (μ, x) ∈ bondsIn (ℓ.componentSupport X) :=
       mem_bondsIn.2 ⟨hYX (hcells hx), hYX (hcells hx')⟩
     rw [SupportField.extend_of_mem _ _ hm, ← hF]
     rfl
@@ -276,7 +277,7 @@ ends in the blocks `B^h(c')` of a bond `c'` of `T^{(h)}` there the averages of `
 theorem bondDeviation_averages_one_le (hS : 𝔫.MinimiserSetting K hr hG eMc)
     (h𝔱 : 𝔫.UsesMeanTransports) (hs : IsAxialStraightConstants hr hG Cs cs) (ha₀ : 0 ≤ a)
     (ha : a ≤ K.a₁v) (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) W a) (hacs : K.B₃ * a ≤ cs)
+      (ℓ.componentSupport X) W a) (hacs : K.B₃ * a ≤ cs)
     (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W) {ϖ : ℝ} (hϖ : 0 ≤ ϖ)
     (hWϖ : ∀ b : Fin 4 × Site (C.cellNum (P.oldOrder n)),
       C.bondCells ((P.oldOrder_le n).trans ℓ.ord_le) b ⊆
@@ -303,7 +304,7 @@ theorem bondDeviation_averages_one_le (hS : 𝔫.MinimiserSetting K hr hG eMc)
 the old region"; `prop:comparison`(i)). -/
 theorem isCritical_restrict_lastStage (hS : 𝔫.MinimiserSetting K hr hG eMc) (ha : a ≤ K.a₁v)
     (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) W a)
+      (ℓ.componentSupport X) W a)
     (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W) :
     IsCritical 𝔫.cubeTest.hr (hX.boxHoleSeq hL 𝔫)
       ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ) 𝔫.cubeTest.hG
@@ -311,14 +312,14 @@ theorem isCritical_restrict_lastStage (hS : 𝔫.MinimiserSetting K hr hG eMc) (
   have H := hS.minimiserHyp_stageLocalSeq hX hL P.depth
   have H' := hS.minimiserHyp hS.eMc_eq.ge _ (hS.boxHoleSupport hX hL)
   IsCritical.restrict_averages_of_Ω_subset (hX.boxHoleSeq_Ω_subset hL 𝔫) H.two_mul_L_le
-    H'.two_mul_L_le H.hasCollar H'.hasCollar inter_subset_left
+    H'.two_mul_L_le H.hasCollar H'.hasCollar (hX.inter_compl_oldNbhd_subset_componentSupport 1)
     (hF ▸ (isCritical_localMinimiser hS ha hW).1)
 
 /-- **The averages of `U''` are regular on `Y`** with the constant `2 L² B₃ a` (Core, the proof of
 `prop:last-tests`, "Away from the old region"; `lem:two-minimisers`(i)). -/
 theorem isRegularData_averages_lastStage (hS : 𝔫.MinimiserSetting K hr hG eMc) (ha₀ : 0 ≤ a)
     (ha : a ≤ K.a₁v) (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) W a)
+      (ℓ.componentSupport X) W a)
     (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W)
     (hα : (C.L : ℝ) ^ 2 * (K.B₃ * a) ≤ regAvgSmallConst G 𝔫.cubeTest.r C.L) :
     IsRegularData 𝔫.cubeTest.hr (hX.boxHoleSeq hL 𝔫)
@@ -329,19 +330,20 @@ theorem isRegularData_averages_lastStage (hS : 𝔫.MinimiserSetting K hr hG eMc
   rw [← hF] at hU
   have hα₀ := mul_nonneg K.B₃_nonneg ha₀
   exact (DomainSeq.HasSmallPlaquettesOn.of_restrict_mem_regularFields hα₀ hU).isRegularData_averages
-    𝔫.cubeTest.hr H'.two_mul_L_le (hX.boxHoleSeq_Ω_subset hL 𝔫) inter_subset_left
+    𝔫.cubeTest.hr H'.two_mul_L_le (hX.boxHoleSeq_Ω_subset hL 𝔫)
+      (hX.inter_compl_oldNbhd_subset_componentSupport 1)
     H'.hasCollar hα₀ hα
 
 /-- `U'' ∈ 𝔘_Y(B₃ a)` for the sequence `{Ω^Y_i}` (Core, `eq:operation-class`). -/
 theorem restrict_lastStage_mem_regularFields (hS : 𝔫.MinimiserSetting K hr hG eMc) (ha₀ : 0 ≤ a)
     (ha : a ≤ K.a₁v) (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) W a)
+      (ℓ.componentSupport X) W a)
     (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W) :
     SupportField.restrict
         ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ) F ∈
       regularFields (hX.boxHoleSeq hL 𝔫) _ 𝔫.cubeTest.hG (K.B₃ * a) :=
   DomainSeq.regularFields_subset_of_Ω_subset _ _ (hX.boxHoleSeq_Ω_subset hL 𝔫) _ _ _
-    (restrict_mem_regularFields_of_subset inter_subset_left
+    (restrict_mem_regularFields_of_subset (hX.inter_compl_oldNbhd_subset_componentSupport 1)
       (hF ▸ (localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL ha₀ ha hW).1))
 
 end LastStage
@@ -445,7 +447,7 @@ structure LastStageReference (α a δ ϑ : ℝ)
   a_nonneg : 0 ≤ a
   /-- The data of the last stage are regular with the constant `a`. -/
   isRegularData : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-    ((C.pi n ℓ.ord_le).unionSites X) W a
+    (ℓ.componentSupport X) W a
 
 omit [CompactSpace G.carrier] in
 /-- The domains of the last sequence lie in those of the minimal sequence of `X` (Core,
@@ -593,7 +595,8 @@ theorem averages_lastStage_eq_expChart_mul
     (hbW : b ∉ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)) :
     Data.averages 𝔫.cubeTest.hr F i b.1 b.2 = LieSpace.expChart (hX.boxLieField hL hG B' i b) *
       Data.averages 𝔫.cubeTest.hr U₀ i b.1 b.2 := by
-  rw [averages_lastStage_eq hS h.a_nonneg ha h.isRegularData hF hb]
+  rw [averages_lastStage_eq hS h.a_nonneg ha h.isRegularData hF hb
+    (hX.mem_bondsWithin_supportPlus_of_notMem_oldNbhd (mem_inter.1 hb).2 hbW)]
   by_cases hbB : b ∈ hX.boxBonds hL i hi
   · exact h.data_eq_expChart_mul hG hb hbB
   · rw [hX.boxLieField_of_notMem hL hbB, LieSpace.expChart_zero, one_mul]

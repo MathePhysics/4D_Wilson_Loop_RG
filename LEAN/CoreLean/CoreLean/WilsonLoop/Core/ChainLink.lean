@@ -291,8 +291,8 @@ the localised sequence `D'`, and let the regular data of the centre have the min
 of the centre in the axial gauge.  Let `F` be a gauge field whose averages are regular on `Y'` with
 the constant `ε₁`, `B₃ε₁ ≤ c`, and which on `Y'` is the minimal configuration in the axial gauge of
 `D'` for them.  If the given data are the averages of `F` on the inner bonds, and the gauged move
-`𝒢(H; U)` is `F` on the cells of the outer bonds, then the configuration of the link is `F` on the
-bonds of `Y'`. -/
+`𝒢(H; U)` is `F` on the cells of the outer bonds, then the configuration of the link is the
+minimiser at the averages of `F`, and it is `F` on the bonds of `Y'`. -/
 theorem exists_linkMinimiser_eq [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT}
       {R R' : ℕ} [NeZero R] [NeZero R'] {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'}
@@ -313,10 +313,13 @@ theorem exists_linkMinimiser_eq [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLog
         V i b.1 b.2 = Data.averages hr F i b.1 b.2) →
       (∀ i hi, ∀ b ∈ D'.layerBonds i hi, b ∈ S.bondsWithin i hi Y' → b ∉ D.layerBonds i hi →
         EqOnBondsIn (S.bondCells hi b) (D.gaugedMove H U) F.toConfig) →
-      ∀ b ∈ bondsIn Y', D.linkMinimiser D' hG Y' Z V H U b.1 b.2 = F b.1 b.2 := by
+      D.linkMinimiser D' hG Y' Z V H U = D'.complexAxialMinimiser hG Y' Z.data Z.field Z.radius
+          Z.bound ((Data.piecewise (fun i hi ↦ S.bondsWithin i hi Y') (Data.averages hr F)
+            Z.data).toLayer D') ∧
+        ∀ b ∈ bondsIn Y', D.linkMinimiser D' hG Y' Z V H U b.1 b.2 = F b.1 b.2 := by
   obtain ⟨c, hc, havg⟩ := exists_fieldAverage_extend_eq_complexAverage hr L
   refine ⟨c, hc, fun {S} hS {e e' he he' R R' _ _ D D' hG Y' a₀v a₁v B₃ ε₁} hM hW {Z} hZ {F}
-    hε₀ hε₁ hεc hB₃ hreg hFmin hrow hrow' {V H U} hin hout b hb ↦ ?_⟩
+    hε₀ hε₁ hεc hB₃ hreg hFmin hrow hrow' {V H U} hin hout ↦ ?_⟩
   have hFreg := hM.axialMinimiser_mem_regularFields (TransportRule.mean S hr hG) hε₀ hε₁ hreg
   rw [← hFmin] at hFreg
   have hblocks := hW.containsLayerBlocks hM.two_mul_L_le
@@ -342,8 +345,12 @@ theorem exists_linkMinimiser_eq [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLog
     (𝔱 := TransportRule.mean S hr hG) (a₀v := a₀v) (a₁v := a₁v) hiff
     hblocks hW.Ω_one_subset
   rw [← hFmin] at hmin
-  rw [linkMinimiser_eq_of_eqOn hdata, ← Data.toComplex_piecewise, ComplexData.toLayer_toComplex,
-    complexAxialMinimiser_toLayer hM hW hZ.isBase hZ.isRegularData
+  have hlink : D.linkMinimiser D' hG Y' Z V H U = D'.complexAxialMinimiser hG Y' Z.data Z.field
+      Z.radius Z.bound ((Data.piecewise (fun i hi ↦ S.bondsWithin i hi Y') (Data.averages hr F)
+        Z.data).toLayer D') := by
+    rw [linkMinimiser_eq_of_eqOn hdata, ← Data.toComplex_piecewise, ComplexData.toLayer_toComplex]
+  refine ⟨hlink, fun b hb ↦ ?_⟩
+  rw [hlink, complexAxialMinimiser_toLayer hM hW hZ.isBase hZ.isRegularData
       hZ.restrict_field (hiff.2 (hreg.mono hε₁)) hrow hrow' hb, hmin]
   rfl
 

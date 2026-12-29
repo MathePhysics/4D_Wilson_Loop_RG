@@ -205,8 +205,8 @@ variable [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L eMc : ℕ} {K : Minimi
 /-- **The plaquettes of `U^{(m)}_{n,X}` and of `Û`** (Core, `eq:preparatory-plaquettes`): let
 `Û = U^{(m+1)}_{n,X}` have the properties `StageNewBackground` with the bounds `α` of its plaquettes
 and `ν` of the deviation of the data, small as in `lem:cube-comparison`
-(`MinimiserConstants.IsCubeComparisonSmall`).  Then for a plaquette `p` of `X` with corners in the
-layers `i` and `i + 1` of the localised sequence of the stage `m`, `j = h + m`,
+(`MinimiserConstants.IsCubeComparisonSmall`).  Then for a plaquette `p` of `X ∩ W⁺` with corners in
+the layers `i` and `i + 1` of the localised sequence of the stage `m`, `j = h + m`,
 
 `|U^{(m)}_{n,X}(∂p) - 1| ≤ |Û(∂p) - 1| + 40 C_c ν L^{-16 max {j-i-2, 0}} (a₀/a_i)²`.
 
@@ -217,7 +217,7 @@ theorem StageNewBackground.plaqDev_stageMinimiser_le (hU : hX.StageNewBackground
     (hδ : 32 * Real.log L ≤ 27 * Q.δ₂ * (L : ℝ) ^ eMc)
     (hs : IsAxialStraightConstants hr hG Cs cs)
     (hsm : K.IsCubeComparisonSmall Kd eMc Q Cs cs α (2 * ν)) {i : ℕ} (hi : i ≤ C.k)
-    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X))
+    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn (ℓ.componentSupport X))
     (hcor : ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2,
       i ≤ (hX.stageLocalSeq hL 𝔫 m).toDomSeq.sc z ∧
         (hX.stageLocalSeq hL 𝔫 m).toDomSeq.sc z ≤ i + 1) :
@@ -258,11 +258,13 @@ theorem StageNewBackground.plaqDev_stageMinimiser_le (hU : hX.StageNewBackground
       (Scales.mem_bondsWithin.2 ⟨hb₁, hb₂⟩) hbO)
     (C₁₂ := 1) (ε := ν) (by linarith)
     (fun q hq b hb hbO ↦ by
-      obtain ⟨b, hb', ⟨⟩⟩ := hbO
-      obtain ⟨hb₁, hb₂⟩ := Scales.mem_bondsWithin.1
-        (hX.stageFineBonds_subset_bondsWithin _ hm hb')
+      obtain ⟨b, -, ⟨⟩⟩ := hbO
+      have hcells := H.hasCollar.bondCells_subset H.two_mul_L_le hq
+        (hX.isActive.one_le_oldOrder.trans (Nat.le_add_right _ _)) le_rfl
+        (Scales.mem_bondsMeeting.2 ((hX.stageLocalSeq hL 𝔫 m).mem_layerBonds.1 hb).1)
       rw [one_mul, bondDeviation_comm]
-      exact hU.deviationOnLayersLe _ hq _ hb hb₁ hb₂)
+      exact hU.deviationOnLayersLe _ hq _ hb (hcells (C.centre_mem_bondCells_left hq _))
+        (hcells (C.centre_mem_bondCells_right hq _)))
     (by linarith [hsm.le_r]) (by linarith [hsm.le_aCirc]) hpX hcor
     ((congrArg (fun V ↦ ((C.L : ℝ) ^ i) ^ 2 * (plaqDev V (p.1, p.2.1, p.2.2) : ℝ)) hÛe).trans_le
       (hÛ.trans hsm.le_twoMinimisersThreshold))
@@ -288,7 +290,7 @@ theorem StageNewBackground.cascadeFunction_eq_one (hU : hX.StageNewBackground hL
       (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm W) ≠ 0) :
     hX.cascadeFunction hL 𝔫 m W = 1 := by
   refine hX.cascadeFunction_eq_one_of_succ_ne_zero hL hκ hm (hε _ (Nat.le_add_right _ _) le_rfl)
-    hχ hU.isStageRegular fun p hp _ x hx l h₁ h₂ h₃ h₄ ↦ ?_
+    hχ hU.isStageRegular fun p hp hT x hx l h₁ h₂ h₃ h₄ ↦ ?_
   have hpX := (mem_plaquettesIn.1 hp).2
   set D := hX.stageLocalSeq hL 𝔫 m
   have hsc {z : Site C.size} {i : ℕ} : i ≤ D.toDomSeq.sc z ↔ z ∈ D.Ω i :=
@@ -309,8 +311,8 @@ theorem StageNewBackground.cascadeFunction_eq_one (hU : hX.StageNewBackground hL
   have hil := hxl ▸ hnear hx
   have hik : i ≤ C.k := by have := ℓ.ord_le; omega
   have hν : 0 ≤ ν := by linarith [hsm.ν_nonneg]
-  have hp' : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X) :=
-    mem_plaquettesIn.2 ⟨(mem_plaquettesIn.1 hp).1, hpX.trans (CubeGrid.shrinkSites_subset _ _)⟩
+  have hp' : p ∈ plaquettesIn (ℓ.componentSupport X) :=
+    mem_plaquettesIn.2 ⟨(mem_plaquettesIn.1 hp).1, hX.plaqCorners_subset_componentSupport hT⟩
   have key := hU.plaqDev_stageMinimiser_le hS h hδ hs hsm hik hp' fun z hz ↦ hnear hz
   have hroom := CubeSystem.ofReal_le_cascadeNumber (C := C) (ε := 𝔫.ε) (j := P.oldOrder n + m)
     (by omega) (mul_nonneg Q.Cc_nonneg hν) P.β_pos.le hil.1 hil.2 h₂

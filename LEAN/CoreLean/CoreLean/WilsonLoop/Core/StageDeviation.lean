@@ -209,7 +209,8 @@ theorem StageNewBackground.bondDeviation_cubeReferenceField_le
   have hYΩ := hX.cubeSupport_subset_stageLocalSeq_Ω hL 𝔫 hS.eMc_le_eM₂ hm hR hc
   have hY : cubeSupport C _ hj c 4 ⊆ ℓ.oldNbhd X (P.oldOrder n + m) 10 :=
     (cubeSupport_subset_oldNbhd_sdiff hm hc (by nlinarith)).trans sdiff_subset
-  have hYX := hY.trans (hX.oldNbhd_subset_unionSites (Nat.le_add_right _ _) hm le_rfl)
+  have hYX := (hYΩ.trans (DomainSeq.Ω_anti _ (Nat.succ_pos _))).trans
+    (hX.stageLocalSeq_Ω_one_subset hL 𝔫 (m + 1))
   have hp (x : Site C.size) (μ ρ : Fin 4) (hx : plaqCorners x μ ρ ⊆ cubeSupport C _ hj c 4) :=
     hU.plaqDev_le _ hj x μ ρ (hx.trans (subset_inter hYX hYΩ))
   have key := h.cubeComparison hS.isMinimalOrbit hs rfl (by omega)

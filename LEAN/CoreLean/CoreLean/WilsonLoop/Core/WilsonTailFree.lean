@@ -197,11 +197,11 @@ theorem mem_and_sc_freeSeq_eq_and_le_siteDist (𝔟 : BoundaryParams C G) (hL : 
 
 /-- **The full configuration against a minimiser with matching top data** (Core,
 `lem:wilson-tail`(2),(4)). The data `V₁` of the full configuration and `V` of the second problem
-are arbitrary data. On `Z` the second problem either has layer `n` throughout, and the data agree on
-the bonds of `T^{(n)}` in `Z`, or it is the free problem, the data agree on the bonds of its layer
-`n`, and its data on the lower layers are within `b` of the straight extension of the top data. The
-weights lie in `[0, 1]`, the corners have a half-width margin, and the count is that of a set `E`
-which holds the base points. -/
+are arbitrary data; the second problem lives on any support `W` of its sequence. On `Z` it either
+has layer `n` throughout, and the data agree on the bonds of `T^{(n)}` in `Z`, or it is the free
+problem, the data agree on the bonds of its layer `n`, and its data on the lower layers are within
+`b` of the straight extension of the top data. The weights lie in `[0, 1]`, the corners have a
+half-width margin, and the count is that of a set `E` which holds the base points. -/
 theorem exists_norm_wilsonTop_sub_le_sum [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
     {L : ℕ} (K : MinimiserConstants G r L) :
     ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
@@ -211,10 +211,9 @@ theorem exists_norm_wilsonTop_sub_le_sum [NeZero N] (hr : G.IsLogRadius r) (hG :
     ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
       {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳), X ∈ 𝒳 →
     ∀ {V₁ V : Data G C.toScales} {D : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27}
-      {W Z : Finset (Site C.size)} {hg : 𝔟.eMc + n ≤ C.mT + C.k},
-      (C.pi n ℓ.ord_le).IsUnion W → (C.grid (𝔟.eMc + n) hg).IsUnion Z →
-      D.Ω 1 ⊆ (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le W).Ω 1 → D.Ω (n + 1) = ∅ →
-      Z ⊆ ℓ.bodyDomain X 2 → Z ⊆ W → Z ⊆ (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)).Ω n →
+      {heM₁ : K.eM₁ ≤ C.mT + C.k} (W : D.Support K.eM₁ heM₁ K.R₂) {Z : Finset (Site C.size)}
+      {hg : 𝔟.eMc + n ≤ C.mT + C.k}, (C.grid (𝔟.eMc + n) hg).IsUnion Z → D.Ω (n + 1) = ∅ →
+      Z ⊆ ℓ.bodyDomain X 2 → Z ⊆ W.sites → Z ⊆ (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)).Ω n →
       ((Z ⊆ D.Ω n ∧ ∀ c ∈ C.bondsWithin n ℓ.ord_le Z, V n c.1 c.2 = V₁ n c.1 c.2) ∨
         (D = 𝔟.toCubeTestParams.freeSeq n ℓ.ord_le Z ∧
           (∀ c ∈ D.layerBonds n ℓ.ord_le, c ∈ C.bondsWithin n ℓ.ord_le Z →
@@ -225,19 +224,19 @@ theorem exists_norm_wilsonTop_sub_le_sum [NeZero N] (hr : G.IsLogRadius r) (hG :
       (∀ p, p.2.1 < p.2.2 → w p ≠ 0 → p.1 ∈ E ∧ w p ∈ Set.Icc (0 : ℝ) 1 ∧
         ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ y ∈ Zᶜ, C.M * C.R n * C.L ^ n ≤ 2 * dinf z y) →
       ℓ.IsWilsonTailData X hr hG aStar b (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)) D
-        (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) W
+        (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) W.sites
         V₁ V →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
       IsMinimal hr (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2))
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
         hG K.a₀v V₁ (restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) U) →
-      IsMinimal hr D W hG K.a₀v V (restrict W U') →
+      IsMinimal hr D W.sites hG K.a₀v V (restrict W.sites U') →
       (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)).IsAxialGaugeOn
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
         (TransportRule.ofRetained C.toScales hr hG t) hr V₁
         (restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) U) →
-      D.IsAxialGaugeOn W (TransportRule.ofRetained C.toScales hr hG t') hr
-        V (restrict W U') →
+      D.IsAxialGaugeOn W.sites (TransportRule.ofRetained C.toScales hr hG t') hr
+        V (restrict W.sites U') →
     ∀ g : ℝ,
       ‖((g ^ 2)⁻¹ : ℝ) * (plaquetteAction w U.toConfig -
         plaquetteAction w U'.toConfig)‖ ≤
@@ -249,7 +248,7 @@ theorem exists_norm_wilsonTop_sub_le_sum [NeZero N] (hr : G.IsLogRadius r) (hG :
   obtain ⟨A, hA, hbr⟩ := exists_wilsonBracket_le K Q
   refine ⟨A, hA, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum
-    n ℓ P X 𝒳 h𝒳 hX V₁ V D W Z hg hW hZ hD ht hY hZW htop hcase w E hw
+    n ℓ P X 𝒳 h𝒳 hX V₁ V D heM₁ W Z hg hZ ht hY hZW htop hcase w E hw
     hdata U U' t t' hU hU' hax hax' g
   obtain rfl := hnum.L_eq
   have hMc := hnum.R₂_mul_M₁_le
@@ -267,7 +266,6 @@ theorem exists_norm_wilsonTop_sub_le_sum [NeZero N] (hr : G.IsLogRadius r) (hG :
   let Y := (T.freeSeqSupport (heM₁ := he') K.R₂_pos hM₁ hMc hM₂
     (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 2))).ofΩOneSubset
       (D := B) (DomainSeq.localisedSeq_Ω_subset_minimalSeq 1)
-  let Y' := (T.freeSeqSupport (heM₁ := he') K.R₂_pos hM₁ hMc hM₂ hW).ofΩOneSubset (D := D) hD
   have hn := (h𝒳 X hX).oldOrder_lt
   have hg' : 𝔟.eMc + 1 ≤ C.mT + C.k := by omega
   let R := minimalSeqSupport (heMc := 𝔟.heMc) (hn := ℓ.ord_le)
@@ -284,7 +282,7 @@ theorem exists_norm_wilsonTop_sub_le_sum [NeZero N] (hr : G.IsLogRadius r) (hG :
     mem_plaquettesIn.2 ⟨(mem_filter.1 h).2.1, fun z hz ↦ (hd p h z hz).1⟩
   have hle := H hK hcomp hnum.Cs_le hnum.aStar_nonneg hnum.two_mul_le_a₁v
     hnum.two_mul_B₃_mul_le hnum.operationClass hdata.nonneg hnum.le_aCirc hnum.le_radius
-    R Y Y' (fits S) le_rfl le_rfl
+    R Y W (fits S) le_rfl le_rfl
     (fits B) (fits D) (minimalSeq_Ω_subset_of_subset htop) hΩ hY hZW
     hdata.regular_left hdata.regular_right hU hU' hax hax' (fun i hi c hc hz ↦ ?_)
     hPl (w := w) (w₀ := 1) (fun p h ↦ (hp p h).2.1.1)
@@ -322,7 +320,7 @@ theorem exists_norm_wilsonTop_sub_le_sum [NeZero N] (hr : G.IsLogRadius r) (hG :
       exact (hb.averages_eqOnLayers_of_restrict_mem hm.1.2).layer n hi c hco hx hy'
     have heq : V n c.1 c.2 = V₁ n c.1 c.2 := hcase.elim (fun h ↦ h.2 c hZc) fun h ↦
       h.2.1 c (h.1 ▸ hc) hZc
-    exact hne ((key Y' (hΩ n) ht hZW hU').trans (heq.trans
+    exact hne ((key W (hΩ n) ht hZW hU').trans (heq.trans
       (key Y (minimalSeq_Ω_subset_of_subset htop n) hBt hY hU).symm))
 
 /-- **The full configuration against a minimiser with matching top data** (Core,
@@ -337,10 +335,9 @@ theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
     ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
       {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳), X ∈ 𝒳 →
     ∀ {V₁ V : Data G C.toScales} {D : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27}
-      {W Z : Finset (Site C.size)} {hg : 𝔟.eMc + n ≤ C.mT + C.k},
-      (C.pi n ℓ.ord_le).IsUnion W → (C.grid (𝔟.eMc + n) hg).IsUnion Z →
-      D.Ω 1 ⊆ (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le W).Ω 1 → D.Ω (n + 1) = ∅ →
-      Z ⊆ ℓ.bodyDomain X 2 → Z ⊆ W → Z ⊆ (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)).Ω n →
+      {heM₁ : K.eM₁ ≤ C.mT + C.k} (W : D.Support K.eM₁ heM₁ K.R₂) {Z : Finset (Site C.size)}
+      {hg : 𝔟.eMc + n ≤ C.mT + C.k}, (C.grid (𝔟.eMc + n) hg).IsUnion Z → D.Ω (n + 1) = ∅ →
+      Z ⊆ ℓ.bodyDomain X 2 → Z ⊆ W.sites → Z ⊆ (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)).Ω n →
       ((Z ⊆ D.Ω n ∧ ∀ c ∈ C.bondsWithin n ℓ.ord_le Z, V n c.1 c.2 = V₁ n c.1 c.2) ∨
         (D = 𝔟.toCubeTestParams.freeSeq n ℓ.ord_le Z ∧
           (∀ c ∈ D.layerBonds n ℓ.ord_le, c ∈ C.bondsWithin n ℓ.ord_le Z →
@@ -351,19 +348,19 @@ theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
       (∀ p, p.2.1 < p.2.2 → w p ≠ 0 → p.1 ∈ ℓ.componentNbhd X 1 ∧ w p = 1 ∧
         ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ y ∈ Zᶜ, C.M * C.R n * C.L ^ n ≤ 2 * dinf z y) →
       ℓ.IsWilsonTailData X hr hG aStar b (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)) D
-        (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) W
+        (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) W.sites
         V₁ V →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
       IsMinimal hr (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2))
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
         hG K.a₀v V₁ (restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) U) →
-      IsMinimal hr D W hG K.a₀v V (restrict W U') →
+      IsMinimal hr D W.sites hG K.a₀v V (restrict W.sites U') →
       (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)).IsAxialGaugeOn
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
         (TransportRule.ofRetained C.toScales hr hG t) hr V₁
         (restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) U) →
-      D.IsAxialGaugeOn W (TransportRule.ofRetained C.toScales hr hG t') hr
-        V (restrict W U') →
+      D.IsAxialGaugeOn W.sites (TransportRule.ofRetained C.toScales hr hG t') hr
+        V (restrict W.sites U') →
     ∀ (j : Site C.size → ℕ), (∀ x, j x ≤ n) → ∀ g : ℝ,
       ‖((g ^ 2)⁻¹ : ℝ) * (plaquetteAction w U.toConfig -
         plaquetteAction w U'.toConfig)‖ ≤
@@ -374,9 +371,9 @@ theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
   obtain ⟨A, hA, H⟩ := H Q
   refine ⟨A * (100 ^ 4 + 1), by positivity, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum
-    n ℓ P X 𝒳 h𝒳 hX V₁ V D W Z hg hW hZ hD ht hY hZW htop hcase w hw
+    n ℓ P X 𝒳 h𝒳 hX V₁ V D heM₁ W Z hg hZ ht hY hZW htop hcase w hw
     hdata U U' t t' hU hU' hax hax' j hj g
-  refine (H 𝔟 hK hcomp hnum h𝒳 hX hW hZ hD ht hY hZW htop hcase (w := w)
+  refine (H 𝔟 hK hcomp hnum h𝒳 hX W hZ ht hY hZW htop hcase (w := w)
     (fun p hp hne ↦ have h := hw p hp hne
       ⟨h.1, by simp [h.2.1], h.2.2⟩) hdata hU hU' hax hax' g).trans ?_
   calc _ ≤ A * (g ^ 2)⁻¹ * ((100 ^ 4 + 1) * ℓ.wilsonCount P X j) * (a + b) ^ 2 *
@@ -441,14 +438,41 @@ theorem exists_norm_wilsonFree_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.
   have hZ := CubeGrid.isUnion_unionSites X
   have hgrid := hZ.of_dvd (Scales.grid_side_dvd (Nat.add_le_add 𝔟.heMc ℓ.ord_le)
     (Nat.add_le_add C.eM_le_mT ℓ.ord_le) (Nat.add_le_add_right 𝔟.eMc_le_eM n))
+  obtain rfl := hnum.L_eq
+  have hMc := hnum.R₂_mul_M₁_le
+  have he := (K.eM₁_le_of_mul_le hMc).trans (𝔟.heMc.trans (Nat.le_add_right _ C.k))
   refine H 𝔟 hK hcomp hnum h𝒳 hX
-    hZ hgrid subset_rfl minimalSeq_Ω_succ unionSites_subset_bodyDomain subset_rfl
+    (𝔟.toCubeTestParams.freeSeqSupport (heM₁ := he) K.R₂_pos hnum.M₁_pos hMc hnum.eMc_le_eM₂ hZ)
+    hgrid minimalSeq_Ω_succ unionSites_subset_bodyDomain subset_rfl
     (h𝒳.unionSites_subset_newSeqOn_Ω hX 𝔟 hnum.le_L) (.inr ⟨rfl, heq, hlow⟩)
     (w := ℓ.wilsonInnerWeight X) ?_ hdata hU hU' hax hax' j hj g
   intro p _ hp
   have h := of_not_not (fun hn ↦ hp (ite_eq_right hn))
   exact ⟨ℓ.unionSites_subset_componentNbhd X (by_contra fun ho ↦
     hp (wilsonInnerWeight_eq_zero_of_notMem (mem_plaqCorners_self _ _ _) ho)), ite_eq_left h, h⟩
+
+/-- **The set `Y ∩ W⁺` is a support of the sequence of the label localised to `Y`** (Core, the
+convention after `def:successive-sequences`, `def:density`(i)), for a union `Y` of cubes of `π_n`,
+at the numbers of the Wilson tail. -/
+def IsWilsonTailNumbers.supportPlusOn [NeZero N] {C : CubeSystem} {K : MinimiserConstants G r C.L}
+    {Q : LocalisedBackgroundConstants} {Kd : BackgroundFieldNumbers} {𝔟 : BoundaryParams C G}
+    {Cs cs aStar b : ℝ} (h : K.IsWilsonTailNumbers Q Kd C 𝔟.eMc 𝔟.M₁ Cs cs aStar b) {n : ℕ}
+    (ℓ : Label C n) {Y : Finset (Site C.size)} (hY : (C.pi n ℓ.ord_le).IsUnion Y)
+    (heM₁ : K.eM₁ ≤ C.mT + C.k) : (ℓ.labelSeqOn 𝔟 Y).Support K.eM₁ heM₁ K.R₂ :=
+  ((𝔟.toCubeTestParams.freeSeqSupport (heM₁ := heM₁) K.R₂_pos h.M₁_pos h.R₂_mul_M₁_le
+    h.eMc_le_eM₂ hY).ofΩOneSubset (DomainSeq.localisedSeq_Ω_subset_minimalSeq 1)).inter
+    ((ℓ.supportPlusSupport heM₁ ((K.eM₁_le_of_mul_le h.R₂_mul_M₁_le).trans 𝔟.eMc_le_eM)
+      (h.R₂_mul_M₁_le.trans (Nat.pow_le_pow_right C.L_pos h.eMc_le_eM₂) |>.trans
+        (Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)))).ofΩOneSubset
+          (DomainSeq.localisedSeq_Ω_subset 1))
+
+theorem IsWilsonTailNumbers.supportPlusOn_sites [NeZero N] {C : CubeSystem}
+    {K : MinimiserConstants G r C.L} {Q : LocalisedBackgroundConstants}
+    {Kd : BackgroundFieldNumbers} {𝔟 : BoundaryParams C G} {Cs cs aStar b : ℝ}
+    (h : K.IsWilsonTailNumbers Q Kd C 𝔟.eMc 𝔟.M₁ Cs cs aStar b) {n : ℕ} (ℓ : Label C n)
+    {Y : Finset (Site C.size)} (hY : (C.pi n ℓ.ord_le).IsUnion Y)
+    (heM₁ : K.eM₁ ≤ C.mT + C.k) : (h.supportPlusOn ℓ hY heM₁).sites = Y ∩ ℓ.supportPlus :=
+  rfl
 
 end MinimiserConstants
 

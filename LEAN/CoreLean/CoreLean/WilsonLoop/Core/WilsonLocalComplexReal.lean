@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.LastTestsSmall
 public import CoreLean.WilsonLoop.Core.NearOldRegion
+public import CoreLean.WilsonLoop.Core.OldRegionOuter
 public import CoreLean.WilsonLoop.Core.ScalesPlaquetteFactor
 public import CoreLean.WilsonLoop.Core.StageCubes
 public import CoreLean.WilsonLoop.Core.WilsonBasePlaquettes
@@ -24,21 +25,9 @@ the background of the box outside of it, and at `B' = 0`, `B_j = 0` they are at 
 
 ## Implementation notes
 
-* **The plaquettes of the first bound** are those of `Y_h` with no corner in `W_h^{∼1}`.  The Core
-  claims the bound at the distance `½ σ`, `σ = M R_{h+1} a_{h+1}`, from `W_h`.  The set `W_h^{∼1}`
-  contains the points within `σ` of `W_h`, and the test `f_{h,1/2}` of `def:box-fluctuation`(v) is
-  the supremum over the plaquettes of `W_h^{∼2}` with no corner in `W_h^{∼1}`, so that it says
-  nothing on the plaquettes between `½ σ` and `σ`.  For these the bound does not follow from the
-  hypotheses of the proposition: the data in `W_h^{∼1}` are regular with the constant `a_⋆` only.
-  For example take any admissible `F` and move its value at one bond `c₀` of `T^{(h)}` with both
-  ends in `W_h^{∼1}`, at a distance of about `¾ σ` from `W_h`, by a multiple of `a_⋆`.  By the decay
-  of `lem:two-minimisers`(ii) the tested plaquettes change by at most
-  `C a_⋆ e^{-c L M R_{h+1}} (a₀/a_h)²`.  But a plaquette of the averages at `c₀` changes by a
-  multiple of `a_⋆`, so that by `prop:regular-averages`(ii) a plaquette of the configuration near
-  `c₀` is at least a constant times `a_⋆ (a₀/a_h)²` for one of the two fields, while `β_h + ω` tends
-  to zero with the coupling.  The example concerns this step only, not the conclusion of the
-  proposition.  The proof of the proposition here does not use the bound of the Core between `½ σ`
-  and `σ`; see the upstream issue MathePhysics/4D_Wilson_Loop_RG#67.
+* **The plaquettes of the first bound** are those of `Y_h` with every corner at the distance of at
+  least `½ M R_{h+1} a_{h+1}` from `W_h` (`Label.oldOuter`), as in the Core: in `W_h^{∼2}` these are
+  the plaquettes of the test `f_{h,1/2}` of `def:box-fluctuation`(v).
 * **The proof.**  In `W_h^{∼2}` the configuration of the last stage is compared with `U_{h,1/2}`
   (`LastStageNear.plaqDev_le`), at the plaquettes with a corner outside `W_h^{∼2}` with the
   background of the box (`LastStageReference.abs_plaqDev_sub_le`), both by `lem:two-minimisers`(ii),
@@ -78,26 +67,23 @@ variable [CompactSpace G.carrier] [NeZero N] {r : ℝ} {hr : G.IsLogRadius r} {h
   {Q : LocalisedBackgroundConstants} {c₉ B₈ c₁₀ C₁₄ : ℝ}
 
 /-- **The plaquettes of the real configurations near the old region** (Core,
-`prop:wilson-local-complex`, Step 0, for the plaquettes with no corner in `W_h^{∼1}`).  Let `K` and
-`Kd` be numbers of `thm:minimiser` and `lem:support-moved-minimiser`, `c₉`, `B₈`, `c₁₀` numbers of
-`prop:free-data` and `prop:box-general`, and let `lem:two-minimisers`(ii) hold at `Kd'`, `Q`.  There
-are `a₀, δ > 0` and `C₀ ≥ 1`, and for every `a_⋆ ≤ a₀` numbers `0 < c₁₀' ≤ c₁₀` and `c_X > 0`, which
-do not depend on `M`, the lattice, the label and the fields, with the following property.  Let `X`
-be small and old, let `ε` satisfy `eq:box-general-smallness` with `c₁₀'`, and let the fields have
-the bounds of `lem:label-data-real` (`IsRealFields`) and the size at most `c_X`.  Let
-`‖B'‖_∞ ≤ δ_B ≤ δ'_n`, and let the coordinates of the stage of the scale `j` have the bound
-`δ_j ≤ δ'_j`.  With `ω = a_⋆ e^{-δ L M R_{h+1}}`, for the data `W` of the last stage and every stage
-`m`:
+`prop:wilson-local-complex`, Step 0).  Let `K` and `Kd` be numbers of `thm:minimiser` and
+`lem:support-moved-minimiser`, `c₉`, `B₈`, `c₁₀` numbers of `prop:free-data` and `prop:box-general`,
+and let `lem:two-minimisers`(ii) hold at `Kd'`, `Q`.  There are `a₀, δ > 0` and `C₀ ≥ 1`, and for
+every `a_⋆ ≤ a₀` numbers `0 < c₁₀' ≤ c₁₀` and `c_X > 0`, which do not depend on `M`, the lattice,
+the label and the fields, with the following property.  Let `X` be small and old, let `ε` satisfy
+`eq:box-general-smallness` with `c₁₀'`, and let the fields have the bounds of `lem:label-data-real`
+(`IsRealFields`) and the size at most `c_X`.  Let `‖B'‖_∞ ≤ δ_B ≤ δ'_n`, and let the coordinates of
+the stage of the scale `j` have the bound `δ_j ≤ δ'_j`.  With `ω = a_⋆ e^{-δ L M R_{h+1}}`, for the
+data `W` of the last stage and every stage `m`:
 
-* if the test `f_{h,1/2}` is at most `β`, then the plaquettes `p` of `W_h^{∼3}` with no corner in
-  `W_h^{∼1}` have
+* if the test `f_{h,1/2}` is at most `β`, then the plaquettes `p` of `W_h^{∼3}` with every corner at
+  the distance of at least `½ M R_{h+1} a_{h+1}` from `W_h` have
   `|c^{(m)}_X(∂p) - 1| ≤ (β + C₀ (M⁷ L^{-N} ε + δ_B + ω + ∑_{h + m ≤ j < n} δ_j)) (a₀/a_h)²`;
 * the plaquettes `p` of `W_h^{∼3}` with a corner outside `W_h^{∼2}` have
   `|c^{(m)}_X(∂p) - 1| ≤ C₀ (M⁷ L^{-2N} ε + δ_B + ω + ∑_{h + m ≤ j < n} δ_j) (a₀/a_h)²`.
 
-Where `χ_{h,1/2}(F) ≠ 0`, `β = ½ (1 + κ_s) ε_h` (`Label.boxHalfTest_le_half_of_softChi_ne_zero`).
-The Core claims the first bound also for plaquettes with a corner in `W_h^{∼1}`, at the distance
-`½ M R_{h+1} a_{h+1}` from `W_h`; see the implementation notes. -/
+Where `χ_{h,1/2}(F) ≠ 0`, `β = ½ (1 + κ_s) ε_h` (`Label.boxHalfTest_le_half_of_softChi_ne_zero`). -/
 theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_le (hL28 : 28 ≤ L)
     (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
@@ -123,7 +109,7 @@ theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_le (hL28 : 28 �
           (∀ j, P.oldOrder n ≤ j → j < n → δs j ≤ P.δ' j) →
         ∀ m, P.oldOrder n + m ≤ n →
           (∀ β : ℝ, 0 ≤ β → ℓ.boxHalfTest P X 𝔫 F ≤ ENNReal.ofReal β →
-            ∀ p ∈ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 1),
+            ∀ p ∈ plaquettesIn (ℓ.oldOuter P.toOperationParams X),
               (plaqDev ((hX.realLabelConfig hL 𝔫 W B m).extend 1) p : ℝ) ≤
                 (β + C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε + δB +
                   P.aStar * Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1)))) +
@@ -236,7 +222,10 @@ theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_le (hL28 : 28 �
   have hW₃ := hX.oldNbhd_oldOrder_three_subset_unionSites
   have hΩ := hX.stageLocalSeq_Ω_eq_depth hL 𝔫 (Nat.le_add_right (P.oldOrder n) m)
     hX.oldOrder_lt.le
-  have hlayer := (hX.oldNbhd_sdiff_subset_stageLocalSeq_depth_Ω hL 𝔫).trans sdiff_subset
+  have hlayer := hX.oldNbhd_sdiff_zero_subset_stageLocalSeq_depth_Ω hL 𝔫
+  have hsupp : (hX.stageLocalSeq hL 𝔫 P.depth).Ω (P.oldOrder n) ⊆ ℓ.componentSupport X :=
+    ((hX.stageLocalSeq hL 𝔫 P.depth).Ω_anti hX.isActive.one_le_oldOrder).trans
+      (hX.stageLocalSeq_Ω_one_subset hL 𝔫 P.depth)
   -- the plaquettes with a corner outside `W_h^{∼2}`
   have haway : ∀ p ∈ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 3),
       ¬ plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.oldNbhd X (P.oldOrder n) 2 →
@@ -251,9 +240,11 @@ theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_le (hL28 : 28 �
     have hpS := hp₃.trans hX.oldNbhd_oldOrder_three_subset_componentInterior
     have hpΩ : plaqCorners p.1 p.2.1 p.2.2 ⊆
         (hX.stageLocalSeq hL 𝔫 P.depth).Ω (P.oldOrder n) := fun z hz ↦
-      hlayer (mem_sdiff.2 ⟨hp₃ hz, mem_compl.1 (hX.siteNbhd_compl_oldNbhd_two_subset
-        (Label.IsSmallOld.plaqCorners_subset_siteNbhd_compl_oldNbhd hp'.ne hp₂ hz))⟩)
-    have k₁ := (abs_le.1 (hstage p hpX _ (hpΩ.trans hΩ.superset))).2
+      hlayer (mem_sdiff.2 ⟨hp₃ hz, fun h ↦ mem_compl.1 (hX.siteNbhd_compl_oldNbhd_two_subset
+        (Label.IsSmallOld.plaqCorners_subset_siteNbhd_compl_oldNbhd hp'.ne hp₂ hz))
+          (Label.oldNbhd_mono zero_le_one h)⟩)
+    have k₁ := (abs_le.1 (hstage p (mem_plaquettesIn.2 ⟨hp', hpΩ.trans hsupp⟩) _
+      (hpΩ.trans hΩ.superset))).2
     have k₂ := (abs_le.1 (Hr.abs_plaqDev_sub_le h𝔫 h𝔱 hQ hs hsm hrest hpX hp₂
       (hX.plaqCorners_subset_boxHoleSeq_Ω hL 𝔫 hp'.ne hpS hp₂ hX.oldOrder_lt.le hpΩ))).2
     have k₃ := Hr.plaqDev_reference_le hpS
@@ -298,7 +289,7 @@ theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_le (hL28 : 28 �
   have hsp := sq_nonneg (C.spacing 0 / C.spacing (P.oldOrder n))
   by_cases hp₂ : plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.oldNbhd X (P.oldOrder n) 2
   swap
-  · refine (haway p (plaquettesIn_mono sdiff_subset hp) hp₂).trans
+  · refine (haway p (plaquettesIn_mono Label.oldOuter_subset hp) hp₂).trans
       (mul_le_mul_of_nonneg_right ?_ hsp)
     refine le_add_of_nonneg_of_le hβ (mul_le_mul_of_nonneg_left ?_ (by positivity))
     have hL₁ : ((C.L : ℝ) ^ P.depth)⁻¹ ≤ 1 :=
@@ -307,13 +298,17 @@ theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_le (hL28 : 28 �
       pow_le_of_le_one (by positivity) hL₁ two_ne_zero
     rw [hx]
     gcongr
-  -- the plaquettes of `W_h^{∼2} \ W_h^{∼1}`
+  -- the plaquettes of the test
   have hnear := (Hr.lastStageNear P.aStar_pos.le hF.isRegularData
     fun i hi b hb hbW ↦ hX.eq_of_toComplex_eq_lastStageData hW hb hbW).plaqDev_le h𝔫 h𝔱 hQ hs
       (by linarith) hsm' hrest hβ htest (p := p)
-      (mem_plaquettesIn.2 ⟨hp', fun z hz ↦ mem_sdiff.2 ⟨hp₂ hz, (mem_sdiff.1 (hpA hz)).2⟩⟩)
-  have k₁ := (abs_le.1 (hstage p (plaquettesIn_mono (sdiff_subset.trans hW₃) hp) _
-    ((hpA.trans hlayer).trans hΩ.superset))).2
+      (mem_plaquettesIn.2 ⟨hp', fun z hz ↦
+        Label.mem_boxHalfRegion_of_mem_oldOuter (hpA hz) (hp₂ hz)⟩)
+  have hpΩ : plaqCorners p.1 p.2.1 p.2.2 ⊆ (hX.stageLocalSeq hL 𝔫 P.depth).Ω (P.oldOrder n) :=
+    fun z hz ↦ hlayer (mem_sdiff.2 ⟨Label.oldOuter_subset (hpA hz),
+      Label.notMem_oldNbhd_of_mem_oldOuter (hpA hz)⟩)
+  have k₁ := (abs_le.1 (hstage p (mem_plaquettesIn.2 ⟨hp', hpΩ.trans hsupp⟩) _
+    (hpΩ.trans hΩ.superset))).2
   have k₅ : 2 * (δB + C₁ * x) + E * (2 * (Cs * (K.B₃ * (2 * P.aStar)) + 2 * (δB + C₁ * x))) ≤
       6 * D * (x + δB + P.aStar * e) := by
     have t₂ := mul_le_of_le_one_left (by positivity : 0 ≤ 4 * (δB + C₁ * x)) hE₁

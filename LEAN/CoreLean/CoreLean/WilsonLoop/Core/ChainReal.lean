@@ -312,9 +312,9 @@ theorem exists_firstConfig_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
   have hmin := H.restrict_chainBoxField_eq_axialMinimiser hK hY₃ hZ.nonneg hZ.le
     hZ.isRegularData
   rw [h𝔱] at hmin
-  refine hlink hCL HY.toMinimiserUniquenessHyp HY.hasCollar hZ.isRegularCentre hZ.nonneg hZ.le
+  refine (hlink hCL HY.toMinimiserUniquenessHyp HY.hasCollar hZ.isRegularCentre hZ.nonneg hZ.le
     (hεc.trans (min_le_left _ _)) K'.B₃_nonneg hZ.isRegularData hmin hZ.dataRows_mem hZ.norm_lt
-    (fun i hi b hb hbY hbD ↦ ?_) (fun i hi b hb hbY hbD ↦ ?_) b hb
+    (fun i hi b hb hbY hbD ↦ ?_) (fun i hi b hb hbY hbD ↦ ?_)).2 b hb
   · -- the inner bonds
     have hbW := Scales.bondsWithin_mono inter_subset_right hbY
     have hav := H.averages_chainBoxField_of_mem HU hi hbD hbW
@@ -466,9 +466,9 @@ theorem exists_secondConfig_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
   have HY₂ := H.isOfMinimiser.minimiserHyp_outerSeqOn hK hρ hL hY₂
   have hmin := H.restrict_chainCutField_eq_axialMinimiser hK hY₂ hZ₂.nonneg hZ₂.le hZ₂.isRegularData
   rw [h𝔱] at hmin
-  refine hlink hCL HY₂.toMinimiserUniquenessHyp HY₂.hasCollar hZ₂.isRegularCentre hZ₂.nonneg hZ₂.le
+  refine (hlink hCL HY₂.toMinimiserUniquenessHyp HY₂.hasCollar hZ₂.isRegularCentre hZ₂.nonneg hZ₂.le
     hε₂c.1 K'.B₃_nonneg hZ₂.isRegularData hmin hZ₂.dataRows_mem hZ₂.norm_lt
-    (fun i hi b hb hbY hbD ↦ ?_) (fun i hi b hb hbY hbD ↦ ?_) b hb
+    (fun i hi b hb hbY hbD ↦ ?_) (fun i hi b hb hbY hbD ↦ ?_)).2 b hb
   · -- the inner bonds
     rw [hconf, hcut]
     exact H.pairCutData_eq_averages_chainCutField hK (havg hCL rfl H hK hε₁c.2.2 hU) hbD

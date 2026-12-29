@@ -18,6 +18,7 @@ public import CoreLean.WilsonLoop.Core.ActionFluctuationField
 public import CoreLean.WilsonLoop.Core.ActionFluctuationMove
 public import CoreLean.WilsonLoop.Core.ActionFluctuationUnitForms
 public import CoreLean.WilsonLoop.Core.ActionGradientDecay
+public import CoreLean.WilsonLoop.Core.ActionOffSupport
 public import CoreLean.WilsonLoop.Core.ActionTermLocality
 public import CoreLean.WilsonLoop.Core.ActivityAnalytic
 public import CoreLean.WilsonLoop.Core.ActivityFactorisation
@@ -413,6 +414,7 @@ public import CoreLean.WilsonLoop.Core.ComplexLayerData
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserDefined
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserMove
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserNear
+public import CoreLean.WilsonLoop.Core.ComplexMinimiserOffSupport
 public import CoreLean.WilsonLoop.Core.ComplexMove
 public import CoreLean.WilsonLoop.Core.ComplexSecondOrderForm
 public import CoreLean.WilsonLoop.Core.ComplexStageData
@@ -440,6 +442,7 @@ public import CoreLean.WilsonLoop.Core.ComponentRemainder
 public import CoreLean.WilsonLoop.Core.ComponentSites
 public import CoreLean.WilsonLoop.Core.ComponentSizes
 public import CoreLean.WilsonLoop.Core.ComponentStep
+public import CoreLean.WilsonLoop.Core.ComponentSupport
 public import CoreLean.WilsonLoop.Core.ComponentWalkForm
 public import CoreLean.WilsonLoop.Core.ComponentWalkQuad
 public import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
@@ -1268,6 +1271,7 @@ public import CoreLean.WilsonLoop.Core.OldRegionField
 public import CoreLean.WilsonLoop.Core.OldRegionFields
 public import CoreLean.WilsonLoop.Core.OldRegionLabelAction
 public import CoreLean.WilsonLoop.Core.OldRegionLabelData
+public import CoreLean.WilsonLoop.Core.OldRegionOuter
 public import CoreLean.WilsonLoop.Core.OldRegionRowGrowth
 public import CoreLean.WilsonLoop.Core.OldRegionStageAction
 public import CoreLean.WilsonLoop.Core.OldRegionStageLayers
@@ -1652,6 +1656,7 @@ public import CoreLean.WilsonLoop.Core.SplitUncut
 public import CoreLean.WilsonLoop.Core.SplittingPath
 public import CoreLean.WilsonLoop.Core.SplittingPlaquettes
 public import CoreLean.WilsonLoop.Core.StageAction
+public import CoreLean.WilsonLoop.Core.StageActionSupport
 public import CoreLean.WilsonLoop.Core.StageAverageGauge
 public import CoreLean.WilsonLoop.Core.StageBoundaryData
 public import CoreLean.WilsonLoop.Core.StageBoundaryDeviation
@@ -1685,6 +1690,7 @@ public import CoreLean.WilsonLoop.Core.StageGaugeGroups
 public import CoreLean.WilsonLoop.Core.StageHaarBonds
 public import CoreLean.WilsonLoop.Core.StageInvariance
 public import CoreLean.WilsonLoop.Core.StageLayer
+public import CoreLean.WilsonLoop.Core.StageLayerSupport
 public import CoreLean.WilsonLoop.Core.StageLocality
 public import CoreLean.WilsonLoop.Core.StageMapMeasurability
 public import CoreLean.WilsonLoop.Core.StageMeasure

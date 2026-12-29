@@ -54,10 +54,9 @@ of the gauged move of the configuration before it on the outer ones.
   the bare field and no background is formed (the remark after `def:label`), and the objects on a
   set `X` are those on `X ∩ W` (`def:label`).  So the configurations take a set `Wp` on which the
   pair is given (`W⁺`, `Label.supportPlus`, in the use), and are formed on `Y₃ ∩ (Wp ∪ 𝒵)`,
-  `Y₂ ∩ (𝒴 ∩ Wp)` and `Y₁ ∩ (Wp ∪ 𝒵)`.  The treated components `𝒵` (`Label.treatedRegion`) are in
-  the support since the data of the boxes and of the label are given there: `prop:third-inside` uses
-  the third configuration on `W_h^{∼3} ⊂ X`.  For `Wp = univ` the supports are those of the text
-  (`firstConfig_univ`, `secondConfig_univ`, `thirdConfig_univ`).
+  `Y₂ ∩ (𝒴 ∩ Wp)` and `Y₁ ∩ Wp`.  The treated components `𝒵` (`Label.treatedRegion`) are in the
+  support of the first configuration since the data of the boxes are given there.  For `Wp = univ`
+  the supports are those of the text (`firstConfig_univ`, `secondConfig_univ`, `thirdConfig_univ`).
 
 ## References
 
@@ -433,11 +432,12 @@ def secondConfig : Config N C.size :=
 
 /-- **The third configuration** `c₁ = U^{ax}_{Y₁}(𝖣₁)` of the chain at a pair (Core,
 `def:chain-pair`(v)): the link of the sequence of the label, with `𝖵^{(0)}[𝐔]` on the inner bonds
-and the averages of the gauged move `𝒢(𝐇₁; c₂)` on the outer ones; on the support `Y₁ ∩ (W⁺ ∪ 𝒵)`.
-The treated components belong to it, as `prop:third-inside` describes `c₁` on the bonds of
-`W_h^{∼3} ⊂ X`, and a component `X` may leave `W⁺`. -/
+and the averages of the gauged move `𝒢(𝐇₁; c₂)` on the outer ones; on the support `Y₁ ∩ W⁺`, as
+the data of the label are regular on `W⁺` only (Core, the convention after
+`def:successive-sequences`).  A treated component may leave `W⁺`; there `c₁` is the continuation of
+the centre, the prescribed data of layer zero. -/
 def thirdConfig : Config N C.size :=
-  ℓ.toDomainSeq.linkMinimiser (ℓ.labelSeqOn 𝔟 Y₁) 𝔟.hG (Y₁ ∩ (Wp ∪ ℓ.treatedRegion 𝒳))
+  ℓ.toDomainSeq.linkMinimiser (ℓ.labelSeqOn 𝔟 Y₁) 𝔟.hG (Y₁ ∩ Wp)
     (ℓ.thirdLink P 𝒳 𝔟 Y₁ Z)
     (Z.pairLabelData P 𝒳 A Y₁) A.form₁ (h𝒳.secondConfig 𝔟 hL Wp Y₂ Y₃ Z A)
 
@@ -463,7 +463,7 @@ theorem thirdConfig_univ : h𝒳.thirdConfig 𝔟 hL univ Y₁ Y₂ Y₃ Z A =
 /-- **The three configurations of the chain are the restrictions of gauge fields** `U₃`, `U₂`, `U₁`
 to their domains (Core, the conclusion of `prop:chain-real`, for `U_{n,Λ}`, `U_1`, `U^{(0)}_n`).
 The domains are `Y₃`, `Y₂ ∩ 𝒴` and `Y₁` of the Core, cut with the supports: `Y₃ ∩ (W⁺ ∪ 𝒵)`,
-`Y₂ ∩ (𝒴 ∩ W⁺)` and `Y₁ ∩ (W⁺ ∪ 𝒵)`, for the set `Wp` (`W⁺`) of the pair.  In the use `U₂` is
+`Y₂ ∩ (𝒴 ∩ W⁺)` and `Y₁ ∩ W⁺`, for the set `Wp` (`W⁺`) of the pair.  In the use `U₂` is
 `U_{1,2}` (`AreSmallOld.chainCutField`), whose restriction to `𝒴` is the `U_1` of the Core. -/
 structure IsChainOf (U₃ U₂ U₁ : GField G C.size) : Prop where
   /-- `c₃` is the restriction of `U₃`. -/
@@ -472,8 +472,9 @@ structure IsChainOf (U₃ U₂ U₁ : GField G C.size) : Prop where
   /-- `c₂` is the restriction of `U₂`. -/
   secondConfig_eq : EqOnBondsIn (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ Wp))
     (h𝒳.secondConfig 𝔟 hL Wp Y₂ Y₃ Z A) U₂.toConfig
-  /-- `c₁` is the restriction of `U₁`. -/
-  thirdConfig_eq : EqOnBondsIn (Y₁ ∩ (Wp ∪ ℓ.treatedRegion 𝒳))
+  /-- `c₁` is `U₁` on the bonds in `Y₁`: the restriction of `U₁` on `Y₁ ∩ Wp`, and the continuation
+  by the data of layer zero off `Wp`. -/
+  thirdConfig_eq : EqOnBondsIn Y₁
     (h𝒳.thirdConfig 𝔟 hL Wp Y₁ Y₂ Y₃ Z A) U₁.toConfig
 
 /-! ### The chain at its centre -/
@@ -491,7 +492,7 @@ structure IsChainCentre : Prop where
   base₂ : (h𝒳.outerSeqOn 𝔟 hL Y₂).IsSupportBackgroundBase 𝔟.hG
     (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ Wp)) 𝔟.a₀v (h𝒳.secondLink 𝔟 hL Z).data Z.field₂ Z.radius Z.bound
   /-- The base of the third configuration. -/
-  base₁ : (ℓ.labelSeqOn 𝔟 Y₁).IsSupportBackgroundBase 𝔟.hG (Y₁ ∩ (Wp ∪ ℓ.treatedRegion 𝒳))
+  base₁ : (ℓ.labelSeqOn 𝔟 Y₁).IsSupportBackgroundBase 𝔟.hG (Y₁ ∩ Wp)
     𝔟.a₀v (ℓ.thirdLink P 𝒳 𝔟 Y₁ Z).data Z.field₁ Z.radius Z.bound
   /-- The averages of `U` on the support of `c₃`. -/
   averages₃ : (h𝒳.newSeqOn 𝔟 hL Y₃).AveragesAgree 𝔟.hr (Y₃ ∩ (Wp ∪ ℓ.treatedRegion 𝒳)) Z.base
@@ -499,13 +500,13 @@ structure IsChainCentre : Prop where
   averages₂ :
     (h𝒳.outerSeqOn 𝔟 hL Y₂).AveragesAgree 𝔟.hr (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ Wp)) Z.base
   /-- The averages of `U` on the support of `c₁`. -/
-  averages₁ : (ℓ.labelSeqOn 𝔟 Y₁).AveragesAgree 𝔟.hr (Y₁ ∩ (Wp ∪ ℓ.treatedRegion 𝒳)) Z.base
+  averages₁ : (ℓ.labelSeqOn 𝔟 Y₁).AveragesAgree 𝔟.hr (Y₁ ∩ Wp) Z.base
   /-- The averages of `c₃` on the support of `c₂`. -/
   averages_field₃ :
     (h𝒳.outerSeqOn 𝔟 hL Y₂).AveragesAgree 𝔟.hr (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ Wp)) Z.field₃
   /-- The averages of `c₂` on the support of `c₁`. -/
   averages_field₂ :
-    (ℓ.labelSeqOn 𝔟 Y₁).AveragesAgree 𝔟.hr (Y₁ ∩ (Wp ∪ ℓ.treatedRegion 𝒳)) Z.field₂
+    (ℓ.labelSeqOn 𝔟 Y₁).AveragesAgree 𝔟.hr (Y₁ ∩ Wp) Z.field₂
 
 variable {h𝒳 𝔟 hL Wp Y₁ Y₂ Y₃ Z}
 

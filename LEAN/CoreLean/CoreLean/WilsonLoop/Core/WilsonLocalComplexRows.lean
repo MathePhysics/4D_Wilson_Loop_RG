@@ -236,7 +236,7 @@ theorem HasSupportMovedMinimiser.isRegularCentre_stageCentre
     {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG} (hZ : hX.IsRegularCentre hL 𝔫 Kd a Z) {m : ℕ}
     (hm : P.oldOrder n + m ≤ n) :
     (hX.stageLocalSeq hL 𝔫 m).IsRegularCentre 𝔫.cubeTest.hr 𝔫.cubeTest.hG
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
+      (ℓ.componentSupport X) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
       (hX.stageCentre hL 𝔫 Z m) where
   isRegularData := (hZ.isRegularData m hm).mono (by
     rw [h𝔫.a₁v_eq]
@@ -250,7 +250,8 @@ theorem HasSupportMovedMinimiser.isRegularCentre_stageCentre
   isBase := (hS.isBackgroundCentre hMc h𝔫 ha haK hZ).isBase m hm
 
 /-- **The bonds of `𝖻(D_j)` for the sequence of the last stage** (Core, `lem:layer-bonds`(i),
-`def:support`): they meet the domain `Ω_j` of `𝒮^X_N`, and their blocks lie in `X`. -/
+`def:support`): they meet the domain `Ω_j` of `𝒮^X_N`, and their blocks lie in the support
+`X ∩ W⁺`. -/
 theorem HistoryTests.MinimiserSetting.bondCells_subset_of_mem_stageFineBonds {C : CubeSystem}
     {𝔫 : StageNumbers C G} (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc) {n : ℕ} {ℓ : Label C n}
     {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
@@ -259,7 +260,7 @@ theorem HistoryTests.MinimiserSetting.bondCells_subset_of_mem_stageFineBonds {C 
     (hb : b ∈ ℓ.stageFineBonds P X (P.oldOrder n + m) hm) :
     b ∈ C.bondsMeeting _ (hm.trans_le ℓ.ord_le).le
         ((hX.stageLocalSeq hL 𝔫 P.depth).Ω (P.oldOrder n + m)) ∧
-      C.bondCells (hm.trans_le ℓ.ord_le).le b ⊆ (C.pi n ℓ.ord_le).unionSites X := by
+      C.bondCells (hm.trans_le ℓ.ord_le).le b ⊆ ℓ.componentSupport X := by
   have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
   have hb' : (b.1, b.2.cast (ℓ.cellNum_eq_of_lt hm)) ∈
       (ℓ.stageCoordinateSets P X (P.oldOrder n + m) hm).fine := by
@@ -337,7 +338,7 @@ theorem HasSupportMovedMinimiser.exists_complexAverage_pairMinimiser_eq [Connect
   have hcen := hS.isRegularCentre_stageCentre hMc h𝔫 h𝔱 ha hac₂ hZ (m := P.depth) hdepth.le
   have hreal : hX.realLabelData hL 𝔫 Z.data Z.coord P.depth = Z.data :=
     hX.realLabelData_of_not_lt hL 𝔫 (by omega)
-  have hregU : SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) (Z.field P.depth) ∈
+  have hregU : SupportField.restrict (ℓ.componentSupport X) (Z.field P.depth) ∈
       regularFields (hX.stageLocalSeq hL 𝔫 P.depth) _ hG (K.B₃ * a) := by
     rw [hZ.restrict_field P.depth hdepth.le]
     exact h𝔫.realLabelConfig_mem_regularFields ha (by
@@ -368,13 +369,13 @@ theorem HasSupportMovedMinimiser.exists_complexAverage_pairMinimiser_eq [Connect
     (fun c ↦ (congrArg (fun u : GLN ↦ ‖(u : Mat) - 1‖) (mul_inv_cancel _)).trans_le (by simp)) _
     hmem
   rw [hdata] at hF
-  -- the minimiser at the data of the centre is the field of the centre on `X`
+  -- the minimiser at the data of the centre is the field of the centre on `X ∩ W⁺`
   obtain ⟨U₁, hU₁⟩ : ∃ U₁, U₁ = SupportField.extend 1 (axialMinimiser hr D
       (h𝔫.stageSupport hX hL P.depth).sites hG (TransportRule.mean C.toScales hr hG) K.a₀v K.a₁v
       (hX.realLabelData hL 𝔫 Z.data Z.coord P.depth)) := ⟨_, rfl⟩
   rw [← hU₁] at hF
-  have hU₁r : SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) U₁ =
-      SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) (Z.field P.depth) := by
+  have hU₁r : SupportField.restrict (ℓ.componentSupport X) U₁ =
+      SupportField.restrict (ℓ.componentSupport X) (Z.field P.depth) := by
     rw [hU₁]
     exact (SupportField.restrict_extend _ _).trans hcen.restrict_field.symm
   -- the rows seen from the neighbourhood of `Z''_n`
@@ -391,7 +392,7 @@ theorem HasSupportMovedMinimiser.exists_complexAverage_pairMinimiser_eq [Connect
     hC₂e ▸ hF.size_le_of_rowGrowthLE (x := x) hδ hC₀ hRM₁ (hr1.trans hRM) hβ' h
   have hgauge {x : Site C.size} {β' : ℝ} (hβ' : 0 ≤ β') (h : D.RowGrowthLE _ (δ / 2) β' _) :=
     hC₂e ▸ hF.norm_gauge_sub_one_le_of_rowGrowthLE (x := x) hδ hC₀ hC₃ hRM₁ (hr1.trans hRM) hβ' h
-  -- the blocks of `b` lie in `X`, and `b` meets `Ω_j`
+  -- the blocks of `b` lie in `X ∩ W⁺`, and `b` meets `Ω_j`
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hhj
   obtain ⟨hbΩ, hbX⟩ := h𝔫.bondCells_subset_of_mem_stageFineBonds hX hL hj hb
   -- the bounds on the blocks of `b`
@@ -538,7 +539,8 @@ theorem HasSupportMovedMinimiser.exists_pairLabelData_zero_eq [ConnectedSpace G.
     rw [hX.pairLabelData_apply_of_mem hL 𝔫 Z hm hb, linearisedMove_zero, Config.cast_apply_cast]
     refine Scales.complexAverage_congr fun c hc ↦
       hzero h𝔫 h𝔱 hZ hy hβc hZc hU (m + 1) (by omega) c (bondsIn_mono
-        (h𝔫.bondCells_subset_of_mem_stageFineBonds hX hL hm hb).2 hc)
+        ((h𝔫.bondCells_subset_of_mem_stageFineBonds hX hL hm hb).2.trans
+          (ℓ.componentSupport_subset X)) hc)
   have hsc := C.spacing_monotone
   induction hm using Nat.decreasingInduction with
   | self =>

@@ -96,6 +96,21 @@ theorem lieRows_boxLieField [CompactSpace G.carrier] {P : ROperationParams}
   · exact hX.val_boxLieField hL h.2 (hB i h.1 b h.2)
   · rw [boxLieField, dite_eq_right fun h' ↦ h h'.1, map_zero]
 
+/-- **The bonds of `𝐁_0` belong to the layers from `h` on** (Core, `def:box-fluctuation`(iii)): the
+layers below `h` lie in `W_h`. -/
+theorem oldOrder_le_of_mem_boxBonds {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
+    (hb : b ∈ hX.boxBonds hL i hi) : P.oldOrder n ≤ i := by
+  obtain ⟨h₁, h₂, -⟩ := (hX.mem_boxBonds hL).1 hb
+  have hN := hX.isActive.depth_lt
+  rw [DomainSeq.mem_layerBonds, stageSeq_Ω, stageΩ_depth hN.le, stageΩ_depth hN.le] at h₁
+  by_contra hlt
+  rw [reducedΩ_of_le_oldOrder (by omega : i + 1 ≤ P.oldOrder n)] at h₁
+  have key {x : Site C.size} (hx : x ∉ ℓ.Ω (i + 1)) (hx' : x ∈ ℓ.treatedBoxShell P X) : False := by
+    obtain ⟨hx₁, hx₂⟩ := mem_sdiff.1 hx'
+    exact hx₂ (oldNbhd_mono (Nat.zero_le 1) (hX.sdiff_Ω_oldOrder_subset (mem_sdiff.2
+      ⟨hX.treatedBox_subset_unionSites hx₁, fun h ↦ hx (ℓ.toDomainSeq.Ω_anti (by omega) h)⟩)))
+  exact (Scales.mem_bondsMeeting.1 h₂).elim (key h₁.2.1) (key h₁.2.2)
+
 end Label.IsSmallOld
 
 variable [CompactSpace G.carrier] [NeZero N] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
@@ -134,11 +149,12 @@ and the fields, with the following property.  Let `X` be small and old, let `ε`
 `Λ_X`; the Core's `u` is the `u₀` of `prop:box-general`(iii).  With `α = B₃B₈M⁶ε` and a number
 `a ≥ 2L²α`, `C'_d a ≤ a^v_1`:
 
-* `U^♮_0 ∈ 𝔘_X(α)`, for the sequence `{Ω^X_i}` of the last stage;
-* `U^♮_0` is with its averages `V^♮` a base of the background field of `{Ω^X_i}` on `X`, with the
+* `U^♮_0` is in `𝔘(α)` on the support `X ∩ W⁺`, for the sequence `{Ω^X_i}` of the last stage;
+* `U^♮_0` is with its averages `V^♮` a base of the background field of `{Ω^X_i}` there, with the
   radius `C_d a` and the bound `B₆`, at which the gauged move of the base is analytic
   (`DomainSeq.IsComplexAxialMinimiserDefined`);
-* for every `B'` on `𝐁_0` with values in `𝔤`, `d/dt A_X(e^{ia₀tK^♮}U^♮_0)|_{t=0} = 0`, where
+* for every `B'` on `𝐁_0` with values in `𝔤`, `d/dt A(e^{ia₀tK^♮}U^♮_0)|_{t=0} = 0` for
+  the action of the support, where
   `K^♮` is the part of the first order at this base for the rows of `B'`. -/
 theorem HasSupportMovedMinimiser.exists_fderiv_action_boxFieldRows_eq_zero
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
@@ -156,18 +172,18 @@ theorem HasSupportMovedMinimiser.exists_fderiv_action_boxFieldRows_eq_zero
       SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) F =
         ℓ.boxMinimiserAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V →
       ∀ u : Site C.size → G.carrier, (∀ x ∉ ℓ.treatedBox P.toOperationParams X, u x = 1) →
-      SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) (F.gauge u) ∈
-          regularFields (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      SupportField.restrict (ℓ.componentSupport X) (F.gauge u) ∈
+          regularFields (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
             𝔫.cubeTest.hG (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) ∧
         ∀ a : ℝ, 2 * ((C.L : ℝ) ^ 2 * (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε)) ≤ a → Kd.Cd' * a ≤ K.a₁v →
           (hX.stageLocalSeq hL 𝔫 P.depth).IsComplexAxialMinimiserDefined 𝔫.cubeTest.hG
-              ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.a₀v
+              (ℓ.componentSupport X) 𝔫.cubeTest.a₀v
               (Data.averages 𝔫.cubeTest.hr (F.gauge u)) (F.gauge u) (Kd.Cd * a) Kd.B₆
               ((Data.averages 𝔫.cubeTest.hr (F.gauge u)).toLayer _) ∧
             ∀ B' : ∀ i, Fin 4 × Site (C.cellNum i) → Mat,
               (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, B' i b ∈ G.lie) →
               (hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-                ((C.pi n ℓ.ord_le).unionSites X) (Data.averages 𝔫.cubeTest.hr (F.gauge u))
+                (ℓ.componentSupport X) (Data.averages 𝔫.cubeTest.hr (F.gauge u))
                 (F.gauge u) (Kd.Cd * a) Kd.B₆ 1 (hX.boxFieldRows hL 𝔫 B') = 0 := by
   obtain ⟨c₁, hc₁, hA⟩ :=
     CubeTestParams.exists_fderiv_action_supportBackgroundDeriv_eq_zero (N := N) hr L
@@ -248,23 +264,25 @@ theorem HasSupportMovedMinimiser.exists_fderiv_action_boxFieldRows_eq_zero
         ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG α := by
     rw [SupportField.restrict_gauge, hF]
     exact gauge_mem_regularFields hregF _
-  have hregu' := regularFields_subset_of_Ω_subset hΩ hregu
+  have hregu' := regularFields_subset_of_Ω_subset hΩ
+    (restrict_mem_regularFields_of_subset (ℓ.componentSupport_subset X) hregu)
   refine ⟨hregu', fun a ha haK ↦ ?_⟩
   have ha₂ : 0 < a := lt_of_lt_of_le (by have := C.L_pos; positivity) ha
   have hav : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) (Data.averages 𝔫.cubeTest.hr (F.gauge u)) a := by
+      (ℓ.componentSupport X) (Data.averages 𝔫.cubeTest.hr (F.gauge u)) a := by
     have := isRegularData_averages_extend_of_mem_regularFields 𝔫.cubeTest.hr
-      (hX.stageLocalSeq hL 𝔫 P.depth) H'.two_mul_L_le H'.hasCollar _ hΩ Subset.rfl 𝔫.cubeTest.hG
+      (hX.stageLocalSeq hL 𝔫 P.depth) H'.two_mul_L_le H'.hasCollar _ hΩ
+        (ℓ.componentSupport_subset X) 𝔫.cubeTest.hG
         hα₀.le hαr' hregu (F.gauge u)
     rw [SupportField.extend_restrict] at this
     exact this.mono ha
   have hmin : IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v
       (Data.averages 𝔫.cubeTest.hr (F.gauge u)) (SupportField.restrict _ (F.gauge u)) :=
     H'.minimalOrbit.isMinimal_of_isCritical H'.two_mul_L_le H'.containsLayerBlocks ha₂.le
       (by rw [h𝔫.a₁v_eq]; nlinarith) hav
       ((hd.isCritical_averages_gauge H hF u).restrict_averages_of_Ω_subset hΩ H.two_mul_L_le
-        H'.two_mul_L_le H.hasCollar H'.hasCollar Subset.rfl)
+        H'.two_mul_L_le H.hasCollar H'.hasCollar (ℓ.componentSupport_subset X))
   have hbase := hS.isSupportBackgroundBase_of_isMinimal hMc h𝔫 h𝔫.eMc_eq.ge le_rfl
     (h𝔫.stageSupport hX hL P.depth) ha₂.le haK hav hmin
   have hinv (c : LBond (hX.stageLocalSeq hL 𝔫 P.depth).toSeqDom) :
@@ -284,10 +302,13 @@ theorem HasSupportMovedMinimiser.exists_fderiv_action_boxFieldRows_eq_zero
   rw [← hX.lieRows_boxLieField hL 𝔫 (hG := 𝔫.cubeTest.hG) hB']
   refine hA h𝔫.L_eq h𝔫.r_eq hL (h𝔫.eMc_eq ▸ h𝔫.eMc_le_eM₂) h𝔫.M₁_le hR hdiff
     (Label.isCriticalOn_boxBackgroundAt hback) hαc₁ (by rw [h𝔫.a₀v_eq]; linarith) hregF
-    H'.two_mul_L_le H'.hasCollar H'.a₀v_nonneg (h𝔫.r_eq ▸ H'.a₀v_le) (by positivity)
-    hdefd hu ?_ fun i hi b hb hbX hbΛ ↦
+    H'.two_mul_L_le H'.hasCollar (ℓ.componentSupport_subset X) H'.a₀v_nonneg (h𝔫.r_eq ▸ H'.a₀v_le)
+      (by positivity)
+    hdefd hu ?_ (fun i hi b hb hbX hbΛ ↦
       ⟨hX.mem_layerBonds_stageLocalSeq hL 𝔫 hb hbX hbΛ, hX.boxLieField_of_notMem hL (hi := hi)
-        fun h ↦ hbΛ (Scales.bondsMeeting_mono sdiff_subset ((hX.mem_boxBonds hL).1 h).2.1)⟩
+        fun h ↦ hbΛ (Scales.bondsMeeting_mono sdiff_subset ((hX.mem_boxBonds hL).1 h).2.1)⟩)
+    fun b _ ↦ hX.boxLieField_of_notMem hL (hi := Nat.zero_le _) fun h ↦
+      absurd (hX.oldOrder_le_of_mem_boxBonds hL h) (Nat.not_le.2 hX.isActive.one_le_oldOrder)
   rw [SupportField.restrict_gauge, hF]
   rfl
 

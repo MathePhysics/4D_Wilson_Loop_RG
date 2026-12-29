@@ -136,28 +136,6 @@ theorem disjoint_oldNbhd_stageDomain {j : ℕ} (hj : P.oldOrder n ≤ j) :
 
 variable [CompactSpace G.carrier]
 
-/-- **The recursion leaves the real data at a bond which belongs to no `𝖻(D_j)`** (Core,
-`def:label-data`(iii)): if a bond is in none of the sets `𝖻(D_j)`, `j ≥ h + m`, the datum of the
-stage `m` there is that of the last stage. -/
-theorem realLabelData_apply_of_forall_notMem (W : Data G C.toScales)
-    (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG) (m : ℕ) {i : ℕ}
-    {b : Fin 4 × Site (C.cellNum i)}
-    (hb : ∀ m' (hm' : P.oldOrder n + m' < n) (e : i = P.oldOrder n + m'),
-      (b.1, b.2.cast (congrArg C.cellNum e)) ∉
-        ℓ.stageFineBonds P.toOperationParams X (P.oldOrder n + m') hm') :
-    hX.realLabelData hL 𝔫 W B m i b.1 b.2 = W i b.1 b.2 := by
-  by_cases hm : P.oldOrder n + m < n
-  · rw [hX.realLabelData_of_lt hL 𝔫 hm, realStageStep]
-    refine Eq.trans ?_ (realLabelData_apply_of_forall_notMem W B (m + 1) hb)
-    rcases eq_or_ne i (P.oldOrder n + m) with rfl | hij
-    · refine stageFieldData_apply_of_notMem fun hmem ↦ ?_
-      rw [hX.fine_stageCoordinateSets] at hmem
-      exact hb m hm rfl ((mem_map' _).1 hmem)
-    · exact congrFun₂ (stageFieldData_of_ne hij) _ _
-  · rw [hX.realLabelData_of_not_lt hL 𝔫 hm]
-termination_by n - m
-decreasing_by omega
-
 /-- **The data of every stage are those of the last one within `W_h^{∼3}`** (Core,
 `def:label-data`(iii), the proof of `lem:old-region-configuration`): the step to the stage `m`
 changes the data on `𝖻(D_j)` only, `j = h + m`, and these bonds have an end in `D_j`. -/
@@ -204,14 +182,15 @@ hypothesis (b) of `prop:third-inside`).  There are numbers `C_s ≥ 1` and `c_s 
 and `r_G` only, with the following property.
 
 Let `D` be a sequence of domains which agrees on `Y_h = W_h^{∼3}` with the sequence of the last
-stage, `W₁ ⊇ Y_h` a set with the collar of `D`, and `U ∈ 𝔘_{W₁}(α)`, `α ≤ c_s`, critical on `W₁` for
-its data `V₁` and in the axial gauge.  Let `V₁` agree with `V` on the bonds of the layers within
-`Y_h` with an end in `W_h^{∼1}`, and be within `ϖ` of `1` on the bonds of `T^{(h)}` with their
-blocks in `W_h^{∼3} \ W_h^{∼1}`.  Then `U` has the three properties of the lemma for the data `D_h`
-formed with `V`, with `‖B‖ ≤ 2 (C_s α + ϖ)`, if `C_s α + ϖ ≤ r_G`: those of `IsOldRegionConfig`, the
-axial gauge, which is a hypothesis, and `B = 0` at the bonds with either end in `W_h^{∼1}`.
+stage, `W₁` a set with the collar of `D` and `Y_h ∩ W⁺ ⊆ W₁ ⊆ W⁺`, and `U ∈ 𝔘_{W₁}(α)`, `α ≤ c_s`,
+critical on `W₁` for its data `V₁` and in the axial gauge.  Let `V₁` agree with `V` on the bonds of
+the layers within `Y_h` with an end in `W_h^{∼1}`, and be within `ϖ` of `1` on the bonds of
+`T^{(h)}` with their blocks in `W_h^{∼3} \ W_h^{∼1}`.  Then `U` has the three properties of the
+lemma for the data `D_h` formed with `V`, with `‖B‖ ≤ 2 (C_s α + ϖ)`, if `C_s α + ϖ ≤ r_G`: those of
+`IsOldRegionConfig`, the axial gauge, which is a hypothesis, and `B = 0` at the bonds with either
+end in `W_h^{∼1}`.
 
-On a bond of a layer of `𝒮` within `Y_h` which is not a boundary bond the average of `U` is the
+On a bond of a layer of `𝒮` within `Y_h ∩ W⁺` which is not a boundary bond the average of `U` is the
 datum `V₁`; this is `D_h` if the bond has an end in `W_h^{∼1}`, and within `ϖ` of `D_h = 1`
 otherwise.  A boundary bond has no end in `W_h^{∼1}`, and there the average is within `C_s α` of
 that of the straight extension of the data of the layer `h`. -/
@@ -224,7 +203,7 @@ theorem exists_isOldRegionConfig_of_agreeIn (hr : G.IsLogRadius r) (hG : G.LieIn
         ⦃e : ℕ⦄ ⦃he : e ≤ C.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq C.toScales e he R⦄
         ⦃W₁ : Finset (Site C.size)⦄ ⦃V V₁ : Data G C.toScales⦄ ⦃a₀ α ϖ : ℝ⦄
         ⦃U : SupportField G W₁⦄,
-      2 * C.L ≤ R * C.L ^ e → D.HasCollar W₁ → ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ W₁ →
+      2 * C.L ≤ R * C.L ^ e → D.HasCollar W₁ → ℓ.boxHalfSites P X ⊆ W₁ → W₁ ⊆ ℓ.supportPlus →
       D.AgreeIn (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.oldNbhd X (P.oldOrder n) 3) →
       IsCritical 𝔫.cubeTest.hr D W₁ 𝔫.cubeTest.hG a₀ V₁ U →
       U ∈ regularFields D W₁ 𝔫.cubeTest.hG α → 0 ≤ α → α ≤ cs →
@@ -243,14 +222,19 @@ theorem exists_isOldRegionConfig_of_agreeIn (hr : G.IsLogRadius r) (hG : G.LieIn
   obtain ⟨Cs, hCs, cs, hcs, H⟩ :=
     exists_bondDeviation_fieldAverage_straightExt_le_of_mem_constraintSet hr hG
   refine ⟨Cs, hCs, cs, hcs, ?_⟩
-  intro C hL 𝔫 hr𝔫 h𝔱 n ℓ P X hX e he R _ D W₁ V V₁ a₀ α ϖ U hRM hcol hW₁ hD hcrit hU hα hαs hax
+  intro C hL 𝔫 hr𝔫 h𝔱 n ℓ P X hX e he R _ D W₁ V V₁ a₀ α ϖ U hRM hcol hW₁ hWP hD hcrit hU hα hαs hax
     hV hϖ hV₁ hsm
   subst hr𝔫
   have hh : P.oldOrder n ≤ C.k := (P.oldOrder_le n).trans ℓ.ord_le
   have hCα : 0 ≤ Cs * α := mul_nonneg (zero_le_one.trans hCs) hα
   have hu (k : ℕ) := Label.isUnion_cells_oldNbhd_oldOrder (ℓ := ℓ) (X := X) P.toOperationParams k
-  have hlay : (ℓ.boxHalfSeq P X 𝔫).ContainsLayerBlocks (ℓ.oldNbhd X (P.oldOrder n) 3) :=
-    DomainSeq.containsLayerBlocks_of_isUnion hh (hu 3) (Label.boxHalfSeq_Ω_succ_oldOrder ..)
+  have hlay : (ℓ.boxHalfSeq P X 𝔫).ContainsLayerBlocks (ℓ.boxHalfSites P X) :=
+    ℓ.containsLayerBlocks_boxHalfSites P X 𝔫
+  -- a bond within `Y_h ∩ W⁺` lies within `Y_h`
+  have hYs {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
+      (hb : b ∈ C.bondsWithin i hi (ℓ.boxHalfSites P X)) :
+      b ∈ C.bondsWithin i hi (ℓ.oldNbhd X (P.oldOrder n) 3) :=
+    Scales.bondsWithin_mono inter_subset_left hb
   have hc : U ∈ constraintSet 𝔫.cubeTest.hr D W₁ 𝔫.cubeTest.hG α V₁ :=
     ⟨hU, hcrit.mem_constraintSet.2⟩
   have ht : TransportRule.ofRetained C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG .mean = 𝔫.𝔱 := by
@@ -259,7 +243,7 @@ theorem exists_isOldRegionConfig_of_agreeIn (hr : G.IsLogRadius r) (hG : G.LieIn
   -- the averages of `U` do not see its continuation at the bonds of the layers of `𝒮`
   have hext {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
       (hb : b ∈ (ℓ.boxHalfSeq P X 𝔫).layerBonds i hi)
-      (hbY : b ∈ C.bondsWithin i hi (ℓ.oldNbhd X (P.oldOrder n) 3)) :
+      (hbY : b ∈ C.bondsWithin i hi (ℓ.boxHalfSites P X)) :
       Data.averages 𝔫.cubeTest.hr (U.extend 1) i b.1 b.2 =
         fieldAverage C.toScales 𝔫.cubeTest.hr i hi (U.extend V₁.background) b.1 b.2 := by
     obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbY
@@ -268,37 +252,39 @@ theorem exists_isOldRegionConfig_of_agreeIn (hr : G.IsLogRadius r) (hG : G.LieIn
   -- the averages on the bonds of the layers of `D`
   have hon {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
       (hb : b ∈ (ℓ.boxHalfSeq P X 𝔫).layerBonds i hi)
-      (hbY : b ∈ C.bondsWithin i hi (ℓ.oldNbhd X (P.oldOrder n) 3))
+      (hbY : b ∈ C.bondsWithin i hi (ℓ.boxHalfSites P X))
       (hbD : b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi) :
       Data.averages 𝔫.cubeTest.hr (U.extend 1) i b.1 b.2 = V₁ i b.1 b.2 := by
     obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbY
     exact (hext hb hbY).trans
-      (hc.2 i hi b ((hD.mem_layerBonds_iff hbY).2 hbD) (hW₁ h₁) (hW₁ h₂))
+      (hc.2 i hi b ((hD.mem_layerBonds_iff (hYs hbY)).2 hbD) (hW₁ h₁) (hW₁ h₂))
   -- at the bonds with an end in `W_h^{∼1}` the averages are the data `D_h`
   have hnear {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
       (hb : b ∈ (ℓ.boxHalfSeq P X 𝔫).layerBonds i hi)
-      (hbY : b ∈ C.bondsWithin i hi (ℓ.oldNbhd X (P.oldOrder n) 3))
+      (hbY : b ∈ C.bondsWithin i hi (ℓ.boxHalfSites P X))
       (hbW : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)) :
       bondDeviation (Data.averages 𝔫.cubeTest.hr (U.extend 1) i) (ℓ.boxHalfData P X V i) b =
         0 := by
-    have hl := (hX.mem_layerBonds_or_isBoundaryBond_boxHalfSeq hL 𝔫 hb hbY).resolve_right
+    have hl := (hX.mem_layerBonds_or_isBoundaryBond_boxHalfSeq hL 𝔫 hb (hYs hbY)).resolve_right
       fun h ↦ Label.IsSmallOld.notMem_bondsMeeting_of_isBoundaryBond_boxHalfRim 𝔫 h hbW
     rw [bondDeviation_congr ((hon hb hbY hl).trans
-      (hV i hi b ((hD.mem_layerBonds_iff hbY).2 hl) hbY hbW)) (Label.boxHalfData_of_mem hi hbW),
+      (hV i hi b ((hD.mem_layerBonds_iff (hYs hbY)).2 hl) (hYs hbY) hbW))
+        (Label.boxHalfData_of_mem hi hbW),
       bondDeviation_self]
   have hdev : (Data.averages 𝔫.cubeTest.hr (U.extend 1)).DeviationOnLayersLe
-      (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3) (ℓ.boxHalfData P X V)
+      (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X) (ℓ.boxHalfData P X V)
         (Cs * α + ϖ) := by
     intro i hi b hb h₁ h₂
     have hbY := Scales.mem_bondsWithin.2 ⟨h₁, h₂⟩
     by_cases hbW : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)
     · exact (hnear hb hbY hbW).trans_le zero_le
-    rcases hX.mem_layerBonds_or_isBoundaryBond_boxHalfSeq hL 𝔫 hb hbY with hl | hl
+    rcases hX.mem_layerBonds_or_isBoundaryBond_boxHalfSeq hL 𝔫 hb (hYs hbY) with hl | hl
     · -- a bond of the layer `h` between `W_h^{∼1}` and `W_h^{∼3}`
       have hbW' := not_or.1 (mt Scales.mem_bondsMeeting.2 hbW)
       have hbA : b ∈ C.bondsWithin i hi
           (ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 1) :=
-        Scales.mem_bondsWithin.2 ⟨mem_sdiff.2 ⟨h₁, hbW'.1⟩, mem_sdiff.2 ⟨h₂, hbW'.2⟩⟩
+        Scales.mem_bondsWithin.2 ⟨mem_sdiff.2 ⟨(mem_inter.1 h₁).1, hbW'.1⟩,
+          mem_sdiff.2 ⟨(mem_inter.1 h₂).1, hbW'.2⟩⟩
       obtain rfl := hX.eq_oldOrder_of_mem_layerBonds_stageLocalSeq hL 𝔫 hl hbA
       rw [bondDeviation_congr (W' := 1) (hon hb hbY hl) (Label.boxHalfData_of_notMem hi hbW)]
       exact ((bondDeviation_le_ofReal_iff_norm_sub_le (W := 1) hϖ).2 (hV₁ hi b
@@ -315,7 +301,11 @@ theorem exists_isOldRegionConfig_of_agreeIn (hr : G.IsLogRadius r) (hG : G.LieIn
         have hx' := mem_sdiff.1 (hX.oldNbhd_sdiff_subset_stageLocalSeq_depth_Ω hL 𝔫 (hcA hx))
         have key (j : ℕ) : x ∈ D.Ω j ↔ x ∈ (hX.stageLocalSeq hL 𝔫 P.depth).Ω j := by
           simpa [hx₃] using Finset.ext_iff.1 (hD j) x
-        exact mem_inter.2 ⟨hW₁ hx₃, mem_sdiff.2 ⟨(key _).2 hx'.1, fun h ↦ hx'.2 ((key _).1 h)⟩⟩
+        have hxP : x ∈ ℓ.supportPlus := ℓ.hasCollar_supportPlus.Ω_one_subset
+          ((hX.stageΩ_one P.depth).subset (DomainSeq.Ω_anti _ hX.isActive.one_le_oldOrder
+            (DomainSeq.localisedSeq_Ω_subset _ hx'.1)))
+        exact mem_inter.2 ⟨hW₁ (mem_inter.2 ⟨hx₃, hxP⟩), mem_sdiff.2 ⟨(key _).2 hx'.1, fun h ↦ hx'.2
+            ((key _).1 h)⟩⟩
       obtain ⟨hb₁, hb₂⟩ := Scales.mem_bondsWithin.1 hbc
       have e₁ := H .mean D hcol.Ω_one_subset hα hαs U hc (ht ▸ hax) hh
         (A := V₁ (P.oldOrder n)) (fun _ _ _ _ ↦ rfl) hih.le b (hΩ hb₁) (hΩ hb₂)
@@ -325,22 +315,23 @@ theorem exists_isOldRegionConfig_of_agreeIn (hr : G.IsLogRadius r) (hG : G.LieIn
             (Scales.mem_bondsWithin.1 he).2).trans hcA)) hih.le hbc)
       exact (bondDeviation_le_add _ _ _ b).trans
         ((add_le_add e₁ e₂).trans_eq (ENNReal.ofReal_add hCα hϖ).symm)
-  obtain ⟨B, hEq, hB, hBd, -⟩ := hdev.exists_eqOnLayers_expMul_bondDeviation 𝔫.cubeTest.hr
+  obtain ⟨B, hEq, hB, hBd, hBn⟩ := hdev.exists_eqOnLayers_expMul_bondDeviation 𝔫.cubeTest.hr
     𝔫.cubeTest.hG (add_nonneg hCα hϖ) hsm
   have hB₀ : ∀ j (hj : j ≤ C.k), ∀ b ∈ (ℓ.boxHalfSeq P X 𝔫).layerBonds j hj,
       b ∈ C.bondsMeeting j hj (ℓ.oldNbhd X (P.oldOrder n) 1) → B j b = 0 := by
     intro j hj b hb hbW
-    have hjh : j ≤ P.oldOrder n := not_lt.1 fun h ↦
-      DomainSeq.notMem_layerBonds_of_lt (Label.boxHalfSeq_Ω_succ_oldOrder ..) hj h b hb
+    by_cases hbY : (C.cells j hj).centre b.2 ∈ ℓ.boxHalfSites P X ∧
+        (C.cells j hj).centre (b.2 + unit _ b.1) ∈ ℓ.boxHalfSites P X
+    swap
+    · exact hBn j hj b hbY
     have h₀ := hBd j b
-    rw [hnear hb (Scales.bondsWithin_mono (Label.oldNbhd_mono (by norm_num))
-      (Label.bondsMeeting_oldNbhd_subset_bondsWithin hj (by omega) 1 hbW)) hbW,
-      ENNReal.toReal_zero, mul_zero] at h₀
+    rw [hnear hb (Scales.mem_bondsWithin.2 hbY) hbW, ENNReal.toReal_zero, mul_zero] at h₀
     exact LieSpace.val_injective ((norm_le_zero_iff.1 h₀).trans (map_zero _).symm)
   refine ⟨B, { two_mul_L_le := hRM
                Ω_subset := fun j x hx ↦ ?_
                hasCollar := hcol
-               oldNbhd_subset := hW₁
+               boxHalfSites_subset := hW₁
+               subset_supportPlus := hWP
                isCritical := hcrit
                norm_le := fun j b ↦ (hB j b).trans ?_
                eq_zero := fun j hj b hb hbW ↦
@@ -372,7 +363,7 @@ variable {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ} {K : MinimiserConsta
 last stage formed with the fields `V`, `F`, `B'` and `B`, every configuration `c^{(m)}_X`,
 `h + m ≤ n`,
 
-* is critical on `X ⊇ Y_h` in the class `𝔘(2 B₃ a_⋆)` for its sequence;
+* is critical on `X ∩ W⁺ ⊇ Y_h ∩ W⁺` in the class `𝔘(2 B₃ a_⋆)` for its sequence;
 * is in the axial gauge of its sequence for its data;
 * has on the layers of the sequence of the box the averages `e^{iB_m}D_h`, with `D_h` formed with
   `F`, `B_m = 0` at the bonds with an end in `W_h^{∼1}` and
@@ -405,7 +396,7 @@ theorem HasSupportMovedMinimiser.exists_isOldRegionConfig_realLabelConfig
           ∃ Bm, ℓ.IsOldRegionConfig P X 𝔫 F (hX.stageLocalSeq hL 𝔫 m)
               (hX.realLabelData hL 𝔫 W B m) (2 * (K.B₃ * P.aStar)) (hX.realLabelConfig hL 𝔫 W B m)
               Bm (Label.oldRegionDeviation C P n K.B₃ Cs C₀ ε) ∧
-            (hX.stageLocalSeq hL 𝔫 m).IsAxialGaugeOn ((C.pi n ℓ.ord_le).unionSites X) 𝔫.𝔱
+            (hX.stageLocalSeq hL 𝔫 m).IsAxialGaugeOn (ℓ.componentSupport X) 𝔫.𝔱
               𝔫.cubeTest.hr (hX.realLabelData hL 𝔫 W B m) (hX.realLabelConfig hL 𝔫 W B m) ∧
             ∀ j (hj : j ≤ C.k), ∀ b ∈ (ℓ.boxHalfSeq P X 𝔫).layerBonds j hj,
               b ∈ C.bondsMeeting j hj (ℓ.oldNbhd X (P.oldOrder n) 1) → Bm j b = 0 := by
@@ -447,7 +438,8 @@ theorem HasSupportMovedMinimiser.exists_isOldRegionConfig_realLabelConfig
     ha₀' ha' (hreg m hm)
   obtain ⟨hcrit, hax⟩ := Label.IsSmallOld.isCritical_localMinimiser h𝔫 ha' (hreg m hm)
   rw [hα] at hmem
-  have h3X := hX.oldNbhd_oldOrder_three_subset_unionSites
+  have h3X : ℓ.boxHalfSites P X ⊆ ℓ.componentSupport X :=
+    inter_subset_inter_right hX.oldNbhd_oldOrder_three_subset_unionSites
   have hdat (hh : P.oldOrder n ≤ C.k) (b : Fin 4 × Site (C.cellNum (P.oldOrder n)))
       (hbA : C.bondCells hh b ⊆ ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 1) :
       ‖((hX.realLabelData hL 𝔫 W B m (P.oldOrder n) b.1 b.2 : GLN) : Mat) - 1‖ ≤
@@ -457,7 +449,8 @@ theorem HasSupportMovedMinimiser.exists_isOldRegionConfig_realLabelConfig
         (mem_sdiff.1 (hbA (C.centre_mem_bondCells_right hh b))).1⟩)]
     exact href.norm_data_sub_one_le hbA
   obtain ⟨Bm, hBm, hBm₀⟩ := Hconf hL h𝔫.r_eq h𝔱 hX Hm.two_mul_L_le Hm.hasCollar h3X
-    (hX.stageLocalSeq_agreeIn_depth hL 𝔫 m) (hcrit.of_mem_regularFields hmem.1) hmem.1
+    (ℓ.componentSupport_subset_supportPlus X) (hX.stageLocalSeq_agreeIn_depth hL 𝔫 m)
+      (hcrit.of_mem_regularFields hmem.1) hmem.1
     (by positivity) (by linarith) hax (fun i hi b hb hbY hbW ↦
       Label.IsSmallOld.realLabelData_apply_of_mem_bondsMeeting hW B hb hbY hbW) hϖ
     hdat (by linarith)
@@ -466,7 +459,8 @@ theorem HasSupportMovedMinimiser.exists_isOldRegionConfig_realLabelConfig
 /-- **The configurations of the label in the old region** (Core, `lem:old-region-configuration`):
 `eq:old-region-field` and `eq:old-region-action` for the configurations `c^{(m)}_X` of
 `def:label-data`, under the hypotheses of `lem:label-data-real`, at numbers `Q'` at which
-`prop:comparison` holds.  On `Y_h` the configuration of every stage is a gauge transform of
+`prop:comparison` holds.  The configurations are continued off their supports by the prescribed data
+`F` of layer zero.  On `Y_h ∩ W⁺` the configuration of every stage is a gauge transform of
 `e^{ia₀𝓗''}U_{h,1/2}`, with `U_{h,1/2}` formed with `F`, and their weighted actions in `W_h` differ
 by at most the bounds of `eq:old-region-action`, with `ω_o = C β e^{-½ δ₂ L M R_{h+1}}`,
 `β` the number `Label.oldRegionDeviation`. -/
@@ -494,13 +488,14 @@ theorem HasSupportMovedMinimiser.exists_oldRegionAction_realLabelConfig [Connect
         W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig B'
               F.toComplex ∧
         ∀ m, P.oldOrder n + m ≤ n →
-          ℓ.HasOldRegionForm P.toOperationParams X ((hX.realLabelConfig hL 𝔫 W B m).extend 1)
-              ((ℓ.boxHalfMinimiser P X 𝔫 F).extend 1) ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
+          ℓ.HasOldRegionForm P.toOperationParams X ((hX.realLabelConfig hL 𝔫 W B m).extend
+            F.background)
+              ((ℓ.boxHalfMinimiser P X 𝔫 F).extend F.background) ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
               (C₁ * Label.oldRegionDeviation C P n K.B₃ Cs C₀ ε *
                 Real.exp (-(Q'.δ₂ / 2 * (L * C.M * C.R (P.oldOrder n + 1))))) ∧
             ℓ.HasOldRegionActionBounds P.toOperationParams X
-              ((hX.realLabelConfig hL 𝔫 W B m).extend 1)
-              ((ℓ.boxHalfMinimiser P X 𝔫 F).extend 1) ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
+              ((hX.realLabelConfig hL 𝔫 W B m).extend F.background)
+              ((ℓ.boxHalfMinimiser P X 𝔫 F).extend F.background) ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
               (C₁ * Label.oldRegionDeviation C P n K.B₃ Cs C₀ ε *
                 Real.exp (-(Q'.δ₂ / 2 * (L * C.M * C.R (P.oldOrder n + 1))))) := by
   obtain ⟨a', ρ, C₁, eMc₀, ha', ha₁', hBa', hρ, hC₁, Hact⟩ := hK.exists_oldRegionAction hQ'

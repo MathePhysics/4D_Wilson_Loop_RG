@@ -116,6 +116,46 @@ theorem componentNbhd_subset_oldNbhd
     Label.oldNbhd_of_lt hX.oldOrder_lt]
   exact Subset.rfl
 
+/-- **The set `W⁺` of the label of the order `h` near the old region** (Core, `def:label`,
+`def:component-measure`): its part in `W_h^{∼1}` lies in the support `X ∩ W⁺`, as the two labels
+have the same `Ω₁` in `X`, and `W⁺ = Ω₁^{∼2}` with the cubes of `π₁`. -/
+theorem oldNbhd_inter_supportPlus_subset :
+    ℓ.oldNbhd X (P.oldOrder n) 1 ∩ ℓ₀.supportPlus ⊆ ℓ.componentSupport X := fun x hx ↦ by
+  obtain ⟨hx₁, hx₀⟩ := mem_inter.1 hx
+  have hh := hX.oldOrder_lt
+  have h₁ := hX.isActive.one_le_oldOrder
+  have hn : 1 ≤ n := h₁.trans hh.le
+  have hside : (C.pi 1 (h₁.trans ℓ₀.ord_le)).side = C.M * C.L := by rw [C.pi_side, pow_one]
+  rw [ℓ₀.supportPlus_of_one_le h₁, CubeGrid.mem_unionSites, Cubes.mem_enlargeIter] at hx₀
+  obtain ⟨c, hc, hcx⟩ := hx₀
+  -- the centre of a cube of `Ω₁` near `x` lies in `X`, where the domains agree
+  set y := (C.pi 1 (h₁.trans ℓ₀.ord_le)).centre c with hy
+  have hcy : (C.pi 1 (h₁.trans ℓ₀.ord_le)).cubeOf y = c := CubeGrid.cubeOf_centre _
+  have hyΩ : y ∈ ℓ₀.Ω 1 := by
+    rw [← (ℓ₀.isUnion_Ω 1 h₁).unionSites_inner, CubeGrid.mem_unionSites, hcy]
+    exact hc
+  have hxy : Blocks.dinf x y ≤ C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) := by
+    have h := CubeGrid.near_cubeOf_iff_dinf_centre_le.1 hcx.symm
+    have h₂ : 3 * (C.M * C.L) ≤ C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) := by
+      have hR : 1 ≤ C.R (P.oldOrder n + 1) := Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne'
+      have hL₂ : C.L * C.L ≤ C.L ^ (P.oldOrder n + 1) := by
+        rw [← pow_two]
+        exact Nat.pow_le_pow_right C.L_pos (by omega)
+      calc 3 * (C.M * C.L) ≤ C.L * (C.M * C.L) := Nat.mul_le_mul_right _ C.three_le_L
+        _ = C.M * 1 * (C.L * C.L) := by ring
+        _ ≤ _ := Nat.mul_le_mul (Nat.mul_le_mul_left _ hR) hL₂
+    rw [hside] at h
+    exact h.trans (by omega)
+  have hyX : y ∈ (C.pi n ℓ.ord_le).unionSites X :=
+    hX.oldNbhd_subset_unionSites le_rfl hh (by norm_num)
+      (Label.mem_oldNbhd_succ_of_dinf_le hh hx₁ hxy)
+  have hyΩ' : y ∈ ℓ.Ω 1 :=
+    (mem_inter.1 ((hA.sets 1 h₁).1.superset (mem_inter.2 ⟨hyΩ, hyX⟩))).1
+  refine mem_componentSupport.2 ⟨hX.oldNbhd_subset_unionSites le_rfl hh (by norm_num) hx₁, ?_⟩
+  rw [← (ℓ.isUnion_Ω 1 hn).unionSites_inner, CubeGrid.mem_unionSites] at hyΩ'
+  rw [ℓ.supportPlus_of_one_le hn, CubeGrid.mem_unionSites, Cubes.mem_enlargeIter]
+  exact ⟨c, by rwa [← hcy], hcx⟩
+
 /-- **Data which are `F` at the bonds of the layers with an end in `W_h^{∼1}` equal the data of the
 fields of `Z`** (`Label.IsComponentData`; Core, the proof of
 `lem:component-factor-monotone`(iii)). -/
@@ -145,15 +185,15 @@ variable [NeZero N] [CompactSpace G.carrier]
 `lem:component-factor-monotone`(iii)): for `Z ⊆ Z_h ∩ X`, the numbers of the stages being those of
 the densities, and data `V` on `X` which are regular with the constant `a ≤ a^v_1` and equal to `F`
 at the bonds of the layers with an end in `W_h^{∼1}`, the minimal configuration in the axial gauge
-of the sequence of the stage `m`, on the support `X ⊇ Z^{∼1}`, belongs to the set `𝒦_Z` at the data
-`F` of the fields of `Z`. -/
+of the sequence of the stage `m`, on the support `X ∩ W⁺ ⊇ Z^{∼1} ∩ W⁺`, belongs to the set `𝒦_Z` at
+the data `F` of the fields of `Z`. -/
 theorem localMinimiser_mem_componentConfigs (hL : 28 ≤ C.L) {c : DensityConstants C G} {g : ℕ → ℝ}
     (hS : (c.stageNumbers g).MinimiserSetting c.minimiser c.hr c.hG c.eMc)
     {heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k} {a : ℝ} (ha : a ≤ c.minimiser.a₁v)
     (hZ : (C.pi _ ℓ₀.ord_le).unionSites Z ⊆ ℓ₀.Z (P.oldOrder n) ∩ (C.pi n ℓ.ord_le).unionSites X)
     {m : ℕ} {F V : Data G C.toScales}
     (hreg : IsRegularData c.hr (hX.stageLocalSeq hL (c.stageNumbers g) m)
-      ((C.pi n ℓ.ord_le).unionSites X) V a)
+      (ℓ.componentSupport X) V a)
     (hV : ∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.stageLocalSeq hL (c.stageNumbers g) m).layerBonds i hi,
       b ∈ C.bondsWithin i hi (ℓ.oldNbhd X (P.oldOrder n) 3) →
       b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → V i b.1 b.2 = F i b.1 b.2) :
@@ -164,11 +204,9 @@ theorem localMinimiser_mem_componentConfigs (hL : 28 ≤ C.L) {c : DensityConsta
   have hsub := hX.componentNbhd_subset_oldNbhd hA hZ
   have h₁₂ : ℓ.oldNbhd X (P.oldOrder n) 1 ⊆ ℓ.oldNbhd X (P.oldOrder n) 2 :=
     Label.oldNbhd_mono (by norm_num)
-  have h₁X : ℓ.oldNbhd X (P.oldOrder n) 1 ⊆ (C.pi n ℓ.ord_le).unionSites X :=
-    (Label.oldNbhd_mono (by norm_num)).trans hX.oldNbhd_oldOrder_three_subset_unionSites
   rw [localMinimiser, H.toMinimiserUniquenessHyp.measurableAxialMinimiser_eq]
   exact mem_componentConfigs (le_refl c.eMc) (hS.stageSupport hX hL m)
-    (inter_subset_left.trans (hsub.trans h₁X))
+    ((inter_subset_inter hsub subset_rfl).trans (hX.oldNbhd_inter_supportPlus_subset hA))
     ((hX.stageLocalSeq_agreeIn_of_extendsIn hA hL _ m).mono (hsub.trans h₁₂)) hreg
     (hX.isComponentData_of_stage hA hL _ hZ hV) (H.isMinimal_axialMinimiser c.𝔱 hreg')
     (H.isAxialGaugeOn_axialMinimiser c.𝔱 hreg')

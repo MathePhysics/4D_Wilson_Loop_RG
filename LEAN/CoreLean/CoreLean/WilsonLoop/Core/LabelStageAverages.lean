@@ -66,16 +66,16 @@ theorem exists_bondDeviation_averages_realStageStep_le (hr : G.IsLogRadius r) (h
       {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) {m : ℕ}
       (hm : P.oldOrder n + m < n) {V : Data G C.toScales} {a δ : ℝ}, 0 ≤ a →
       Kd.Cd' * (A * (K.B₃ * a + (1 + Kd.B₆) * δ)) ≤ K.a₁v →
-      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) ((C.pi n ℓ.ord_le).unionSites X)
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) (ℓ.componentSupport X)
         V a →
       ∀ {B : (ℓ.stageCoordinateSets P X (P.oldOrder n + m) hm).starBonds →
         LieSpace 𝔫.cubeTest.hG}, ‖lieForm 𝔫.cubeTest.hG _ B‖ ≤ δ →
       ∀ {U U' : GField G C.size},
-      restrict ((C.pi n ℓ.ord_le).unionSites X) U =
+      restrict (ℓ.componentSupport X) U =
         hX.localMinimiser hL 𝔫 m (hX.realStageStep hL 𝔫 m hm B V) →
-      restrict ((C.pi n ℓ.ord_le).unionSites X) U' = hX.localMinimiser hL 𝔫 (m + 1) V →
+      restrict (ℓ.componentSupport X) U' = hX.localMinimiser hL 𝔫 (m + 1) V →
       ∀ {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)},
-        C.bondCells hi b ⊆ (C.pi n ℓ.ord_le).unionSites X →
+        C.bondCells hi b ⊆ ℓ.componentSupport X →
         b ∈ C.bondsMeeting i hi ((hX.stageLocalSeq hL 𝔫 m).Ω i) →
         bondDeviation (Data.averages 𝔫.cubeTest.hr U i) (Data.averages 𝔫.cubeTest.hr U' i) b ≤
           ENNReal.ofReal (A * ((1 + Kd.B₆) * δ)) := by
@@ -125,7 +125,7 @@ theorem exists_bondDeviation_averages_realStageStep_le (hr : G.IsLogRadius r) (h
   have hfits (m : ℕ) := hS.fits hS.eMc_eq.ge (by norm_num) (hX.stageLocalSeq hL 𝔫 m)
   have he : L * K.R₂ * K.M₁ ≤ C.L ^ 𝔫.cubeTest.eMc := by rwa [hS.eMc_eq, hS.L_eq]
   have hW (m : ℕ) (V : Data G C.toScales) : hX.localMinimiser hL 𝔫 m V =
-      axialMinimiser 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+      axialMinimiser 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
         𝔫.cubeTest.hG (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) K.a₀v
           K.a₁v V := by
     rw [localMinimiser, (hS.minimiserHyp_stageLocalSeq hX hL
@@ -175,7 +175,7 @@ and `Kd` be numbers of `thm:minimiser` and `lem:support-moved-minimiser` with `B
 with the constant `a ≥ 0`, the coordinates of the stage be at most `δ_i`, and
 `C'_d A (B₃a + (1 + B₆)δ_i) ≤ a^v_1`.  Then the averages of continuations of `c^{(m)}_X` and
 `c^{(m')}_X` are within `A(1 + B₆) ∑_{m ≤ i < m'} δ_i` of each other at every bond with an end in
-the domain of its scale of `𝒮^X_m` whose blocks lie in `X`. -/
+the domain of its scale of `𝒮^X_m` whose blocks lie in `X ∩ W⁺`. -/
 theorem exists_bondDeviation_averages_realLabelConfig_le (hr : G.IsLogRadius r) (hG : G.LieInput)
     (L : ℕ) :
     ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
@@ -186,15 +186,15 @@ theorem exists_bondDeviation_averages_realLabelConfig_le (hr : G.IsLogRadius r) 
       {W : Data G C.toScales} {B : ℓ.StageCoordinates P X 𝔫.cubeTest.hG} {a : ℝ} {δ : ℕ → ℝ},
       0 ≤ a → ∀ {m m' : ℕ}, m ≤ m' → P.oldOrder n + m' ≤ n →
       (∀ i, m ≤ i → i < m' → IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (i + 1))
-        ((C.pi n ℓ.ord_le).unionSites X) (hX.realLabelData hL 𝔫 W B (i + 1)) a) →
+        (ℓ.componentSupport X) (hX.realLabelData hL 𝔫 W B (i + 1)) a) →
       (∀ i hi, m ≤ i → i < m' → ‖B.toForms i hi‖ ≤ δ i) →
       (∀ i, m ≤ i → i < m' →
         Kd.Cd' * (A * (K.B₃ * a + (1 + Kd.B₆) * δ i)) ≤ K.a₁v) →
       ∀ {U U' : GField G C.size},
-      restrict ((C.pi n ℓ.ord_le).unionSites X) U = hX.realLabelConfig hL 𝔫 W B m →
-      restrict ((C.pi n ℓ.ord_le).unionSites X) U' = hX.realLabelConfig hL 𝔫 W B m' →
+      restrict (ℓ.componentSupport X) U = hX.realLabelConfig hL 𝔫 W B m →
+      restrict (ℓ.componentSupport X) U' = hX.realLabelConfig hL 𝔫 W B m' →
       ∀ {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)},
-        C.bondCells hi b ⊆ (C.pi n ℓ.ord_le).unionSites X →
+        C.bondCells hi b ⊆ ℓ.componentSupport X →
         b ∈ C.bondsMeeting i hi ((hX.stageLocalSeq hL 𝔫 m).Ω i) →
         bondDeviation (Data.averages 𝔫.cubeTest.hr U i) (Data.averages 𝔫.cubeTest.hr U' i) b ≤
           ENNReal.ofReal (A * ((1 + Kd.B₆) * ∑ j ∈ Ico m m', δ j)) := by
@@ -240,15 +240,16 @@ theorem realLabelData_zero_eq_averages {hr : G.IsLogRadius r} {hG : G.LieInput} 
     {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
     {W : Data G C.toScales} {B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG} {a : ℝ}
     (ha : 0 ≤ a) (haK : a ≤ K.a₁v)
-    (hreg : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 0) ((C.pi n ℓ.ord_le).unionSites X)
+    (hreg : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 0) (ℓ.componentSupport X)
       (hX.realLabelData hL 𝔫 W B 0) a) {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi)
-    (hbX : b ∈ C.bondsWithin i hi (ℓ.componentInterior X)) :
+    (hbX : b ∈ C.bondsWithin i hi (ℓ.componentInterior X))
+    (hbP : b ∈ C.bondsWithin i hi ℓ.supportPlus) :
     hX.realLabelData hL 𝔫 W B 0 i b.1 b.2 = Data.averages 𝔫.cubeTest.hr
       ((hX.realLabelConfig hL 𝔫 W B 0).extend (hX.realLabelData hL 𝔫 W B 0).background) i b.1
         b.2 := by
-  obtain ⟨hb₁, hb₂⟩ := Scales.mem_bondsWithin.1
-    (Scales.bondsWithin_mono (componentInterior_subset X) hbX)
+  obtain ⟨hb₁, hb₂⟩ := mem_bondsWithin_componentSupport.1
+    ⟨Scales.bondsWithin_mono (componentInterior_subset X) hbX, hbP⟩
   rw [Data.averages_apply_of_le _ _ hi]
   exact ((localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL ha haK hreg).2 i hi b
     (hX.mem_layerBonds_stageLocalSeq_zero hL 𝔫 hb hbX) hb₁ hb₂).symm
@@ -275,10 +276,10 @@ theorem exists_bondDeviation_averages_lastStage_le (hr : G.IsLogRadius r) (hG : 
       ∀ {R : SignedPerm (Fin 4)} {s : ℝ} {V W : Data G C.toScales}
       {F : (j : ℕ) → Form1 N (C.cellNum j)}, hX.operationGaugeProduct hL 𝔫 R s V F ≠ 0 →
       hX.RecoversStages hL 𝔫 V W → ∀ {U : GField G C.size},
-      restrict ((C.pi n ℓ.ord_le).unionSites X) U = hX.stageMinimiser hL 𝔫 P.depth
+      restrict (ℓ.componentSupport X) U = hX.stageMinimiser hL 𝔫 P.depth
         (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth) →
       ∀ {i : ℕ} (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-        b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
+        b ∈ C.bondsWithin i hi (ℓ.componentInterior X) → b ∈ C.bondsWithin i hi ℓ.supportPlus →
         bondDeviation (V i) (Data.averages 𝔫.cubeTest.hr U i) b ≤
           ENNReal.ofReal (A * ((1 + Kd.B₆) * ∑ j ∈ Ico (P.oldOrder n) n, P.δ' j)) := by
   obtain ⟨c₁, A₁, hc₁, hA₁, hsum⟩ := exists_bondDeviation_averages_realLabelConfig_le hr hG L
@@ -290,7 +291,7 @@ theorem exists_bondDeviation_averages_lastStage_le (hr : G.IsLogRadius r) (hG : 
   refine ⟨min c₁ (min c₂ (fluctCoordRadius r L / (5 * Real.pi))), 4 * (A₁ + A₂), by positivity,
     by linarith, ?_⟩
   intro K Kd eMc C 𝔫 hS h𝔱 hκ hκ' hKd hMc hBa n ℓ P X hX hL hsmall R s V W F hΘ hW U hU i hi b hb
-    hbX
+    hbX hbP
   simp only [le_min_iff] at hBa
   obtain ⟨hBc₁, hBc₂, hBr⟩ := hBa
   have hB₆ := Kd.B₆_nonneg
@@ -324,28 +325,22 @@ theorem exists_bondDeviation_averages_lastStage_le (hr : G.IsLogRadius r) (hG : 
   have hδ₀ := (P.δ'_pos (P.oldOrder n)).le
   -- the data of the stage `0` are regular, and are the field of the label
   have hreg₀ : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 0)
-      ((C.pi n ℓ.ord_le).unionSites X) (hX.realLabelData hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) 0)
+      (ℓ.componentSupport X) (hX.realLabelData hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) 0)
       K.a₁v := by
     refine (hreg hS hκ hκ' (by linarith) (by linarith) (by linarith) hΘ hW h0.le).mono ?_
     refine le_trans ?_ (key _ le_rfl hX.oldOrder_lt).1
     have hBδ : 0 ≤ Kd.B₆ * P.δ' (P.oldOrder n) := by positivity
     exact mul_le_mul (by linarith) (by linarith) (by positivity) (by linarith)
-  have hbX' := Scales.bondsWithin_mono (componentInterior_subset X) hbX
-  obtain ⟨hb₁, hb₂⟩ := Scales.mem_bondsWithin.1 hbX'
+  obtain ⟨hb₁, hb₂⟩ := mem_bondsWithin_componentSupport.1
+    ⟨Scales.bondsWithin_mono (componentInterior_subset X) hbX, hbP⟩
   have hb₀ := hX.mem_layerBonds_stageLocalSeq_zero hL 𝔫 hb hbX
-  have hin : i ≤ n := by
-    by_contra h
-    have h0 : ℓ.toDomainSeq.Ω i = ∅ := ℓ.Ω_of_lt i (not_le.1 h)
-    rw [DomainSeq.mem_layerBonds] at hb
-    simp [h0] at hb
-  have hcells : C.bondCells hi b ⊆ (C.pi n ℓ.ord_le).unionSites X :=
-    C.bondCells_subset hi ((CubeGrid.isUnion_unionSites X).of_dvd
-      ((Scales.cells_side_dvd_cells hi ℓ.ord_le hin).trans (C.cells_side_dvd_pi ℓ.ord_le))) hb₁ hb₂
+  have hcells : C.bondCells hi b ⊆ ℓ.componentSupport X :=
+    hX.containsLayerBlocks_componentSupport hL 𝔫 0 i hi b hb₀ hb₁ hb₂
   have hV : V i b.1 b.2 = Data.averages 𝔫.cubeTest.hr
       ((hX.realLabelConfig hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) 0).extend
         (hX.realLabelData hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) 0).background) i b.1 b.2 :=
     (hW.data_zero_eq i hi b hb hbX).symm.trans
-      (realLabelData_zero_eq_averages hS hX hL K.a₁v_pos.le le_rfl hreg₀ hi hb hbX)
+      (realLabelData_zero_eq_averages hS hX hL K.a₁v_pos.le le_rfl hreg₀ hi hb hbX hbP)
   rw [bondDeviation_congr hV rfl]
   refine (hsum hS h𝔱 hKd hMc hBc₁ hX hL (by linarith) (Nat.zero_le P.depth) hN.le
     (δ := fun m ↦ 4 * P.δ' (P.oldOrder n + m))

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.OldRegionAction
+public import CoreLean.WilsonLoop.Core.OldRegionOuter
 public import CoreLean.WilsonLoop.Core.OldRegionStepA
 
 /-!
@@ -10,11 +11,13 @@ The Wilson part of a small and old component carries the coupling `g''(x)⁻²`,
 `j ≤ h` of the old region is as large as `w_j` and differs from `g_n⁻²` by a bounded amount outside
 `W_h` (`lem:treated-coupling`).  For a weight with such bounds we compare the actions on the
 plaquettes in `W_h^{∼3}` of the configuration of the first stage at complex data, which agree with
-the real ones on the bonds with an end in `W_h^{∼1}`, and at real data.  Outside `W_h` the change
-is of the first order in the rows.  In `W_h` the rows are seen from the distance `L M R_{h+1}`,
-and from a site of the layer `j` across the layers between `j` and `h`; so the factor
-`λ_j = L^{-16 max{h-j-2, 0}}` pays for the number of the sites, and an exponentially small number
-for the coupling.
+the real ones on the bonds with an end in `W_h^{∼1}`, and at real data.  At the distance of at least
+`½ M R_{h+1} a_{h+1}` from `W_h` the plaquettes of the real configuration are small by the test and
+are the factor of the first order in the rows.  Nearer to `W_h` the paths to the bonds where the
+rows do not vanish cross half the collar, so that the move decays.  In `W_h` the rows are seen from
+the distance `L M R_{h+1}`, and from a site of the layer `j` across the layers between `j` and `h`;
+so the factor `λ_j = L^{-16 max{h-j-2, 0}}` pays for the number of the sites, and an exponentially
+small number for the coupling.
 
 ## Main statements
 
@@ -23,7 +26,7 @@ for the coupling.
 * `HasSupportMovedMinimiser.exists_isComplexComparisonMove_oldNbhd`: the move of the configuration,
   with the growth of its rows seen from the sites of `W_h^{∼3}`.
 * `HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_weight_sub_le`: the change of the
-  weighted action.
+  weighted action on the part of `W_h^{∼3}` in `W⁺`.
 
 ## References
 
@@ -144,14 +147,18 @@ variable [NeZero N] [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- **The decay of the move in `W_h`** (Core, `prop:wilson-local-complex`, Step A): the number
-`e^{-κ(L M R_{h+1} - 2)} λ_j` at a site of the layer `j` of `W_h`, and `1` outside `W_h`. -/
+/-- **The decay of the move near `W_h`** (Core, `prop:wilson-local-complex`, Step A), with
+`T = L M R_{h+1}`: the number `e^{-κ(T - 2)} λ_j` at a site of the layer `j` of `W_h`, the number
+`e^{-κ(T/2 - 2)}` at the other sites within `½ M R_{h+1} a_{h+1}` of `W_h` (`Label.oldInnerPart`),
+and `1` elsewhere. -/
 def Label.IsSmallOld.oldDecay {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
     {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
     (𝔫 : StageNumbers C G) (κ : ℝ) (x : Site C.size) : ℝ :=
   open Classical in if x ∈ ℓ.oldNbhd X (P.oldOrder n) 0 then
     Real.exp (-(κ * (C.L * C.M * C.R (P.oldOrder n + 1) - 2))) *
-      oldLayerDecay C.L (P.oldOrder n) ((hX.stageLocalSeq hL 𝔫 0).toDomSeq.sc x) else 1
+      oldLayerDecay C.L (P.oldOrder n) ((hX.stageLocalSeq hL 𝔫 0).toDomSeq.sc x)
+  else if x ∈ ℓ.oldInnerPart P X then
+    Real.exp (-(κ * (C.L * C.M * C.R (P.oldOrder n + 1) / 2 - 2))) else 1
 
 omit [NeZero N] [CompactSpace G.carrier] in
 theorem Label.IsSmallOld.oldDecay_nonneg {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
@@ -160,39 +167,42 @@ theorem Label.IsSmallOld.oldDecay_nonneg {C : CubeSystem} {n : ℕ} {ℓ : Label
     0 ≤ hX.oldDecay hL 𝔫 κ x := by
   unfold Label.IsSmallOld.oldDecay
   split_ifs
-  exacts [mul_nonneg (Real.exp_nonneg _) (oldLayerDecay_nonneg _ _ _), zero_le_one]
+  exacts [mul_nonneg (Real.exp_nonneg _) (oldLayerDecay_nonneg _ _ _), Real.exp_nonneg _,
+    zero_le_one]
 
 omit [NeZero N] [CompactSpace G.carrier] in
 theorem Label.IsSmallOld.oldDecay_le_one {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
     {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
     (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) {κ : ℝ} (hκ : 0 ≤ κ) (x : Site C.size) :
     hX.oldDecay hL 𝔫 κ x ≤ 1 := by
-  unfold Label.IsSmallOld.oldDecay
-  split_ifs
-  swap
-  · exact le_rfl
   have h₁ : (28 : ℝ) ≤ C.L := by exact_mod_cast hL
   have h₂ : (1 : ℝ) ≤ C.M := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne'
   have h₃ : (1 : ℝ) ≤ C.R (P.oldOrder n + 1) := by
     exact_mod_cast Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne'
   have h₄ := one_le_mul_of_one_le_of_one_le h₂ h₃
-  refine (mul_le_of_le_one_right (Real.exp_nonneg _)
-    (inv_le_one_of_one_le₀ (one_le_pow₀ (by linarith)))).trans ?_
-  rw [Real.exp_le_one_iff, neg_nonpos]
-  refine mul_nonneg hκ (sub_nonneg.2 ?_)
-  rw [mul_assoc]
-  nlinarith
+  have h₅ : (28 : ℝ) ≤ C.L * C.M * C.R (P.oldOrder n + 1) := by
+    rw [mul_assoc]
+    exact h₁.trans (le_mul_of_one_le_right (by linarith) h₄)
+  unfold Label.IsSmallOld.oldDecay
+  split_ifs
+  · refine (mul_le_of_le_one_right (Real.exp_nonneg _)
+      (inv_le_one_of_one_le₀ (one_le_pow₀ (by linarith)))).trans ?_
+    rw [Real.exp_le_one_iff, neg_nonpos]
+    exact mul_nonneg hκ (by linarith)
+  · rw [Real.exp_le_one_iff, neg_nonpos]
+    exact mul_nonneg hκ (by linarith)
+  · exact le_rfl
 
 /-- **The move near the old region at complex data** (Core, `prop:wilson-local-complex`, Step 1, the
 field, and Step A): there are `δ > 0`, `C₂, C' ≥ 0`, `ϱ` and `c₀ > 0`, depending on the numbers `K`
 and `Kd` only, with the following property.  Let the centre, the data `V'` and `W` and the numbers
-`β` and `β₂` be as in `exists_norm_plaquetteActionOn_oldNbhd_sub_le`, and let `τ = β a_h + β₂`.
-Then the configuration at `W` is on the bonds in `X` a move `(e^{ia₀H}U')^u` of the one at `V'`
-(`IsComplexComparisonMove`), by rows which have, from every site `x` of `W_h^{∼3}`, the growth `δ/2`
-with the number `L³ τ`, and in the layer `j` of `W_h` with the further factor
-`e^{-(δ/6)(L M R_{h+1} - 2)} λ_j` (`oldDecay`).  By `HasComparisonBounds.size_le_of_rowGrowthLE` the
-field `H` and its gradient are at most a constant times this number at `x` in the unit of its
-layer. -/
+`β` and `β₂` be as in `Label.IsSmallOld.IsFirstStageMove`, and let `τ = β a_h + β₂`.
+Then the configuration at `W` is on the bonds in the support `X ∩ W⁺` a move `(e^{ia₀H}U')^u` of the
+one at `V'` (`IsComplexComparisonMove`), by rows which have, from every site `x` of `W_h^{∼3}`, the
+growth `δ/2` with the number `L³ τ`, and with the further factor `e^{-(δ/6)(L M R_{h+1} - 2)} λ_j`
+in the layer `j` of `W_h`, and `e^{-(δ/6)(½ L M R_{h+1} - 2)}` elsewhere near `W_h` (`oldDecay`).
+By `HasComparisonBounds.size_le_of_rowGrowthLE` the field `H` and its gradient are at most a
+constant times this number at `x` in the unit of its layer. -/
 theorem HasSupportMovedMinimiser.exists_isComplexComparisonMove_oldNbhd
     [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hK : K.IsMinimalOrbit hr hG) :
@@ -204,7 +214,7 @@ theorem HasSupportMovedMinimiser.exists_isComplexComparisonMove_oldNbhd
       hX.IsRegularCentre hL 𝔫 Kd a Z →
       ∀ {V' : Data G C.toScales} {W : ComplexData N C.toScales} {β β₂ : ℝ},
       hX.IsFirstStageMove hL 𝔫 Z a t V' W β β₂ →
-      ∃ b H u, IsComplexComparisonMove (hX.stageLocalSeq hL 𝔫 0) ((C.pi n ℓ.ord_le).unionSites X)
+      ∃ b H u, IsComplexComparisonMove (hX.stageLocalSeq hL 𝔫 0) (ℓ.componentSupport X)
           ((hX.localMinimiser hL 𝔫 0 V').extend 1) δ C₂ C' b
           (hX.complexLocalMinimiser hL 𝔫 0 (hX.stageCentre hL 𝔫 Z 0) W) H u ∧
         ∀ x ∈ ℓ.oldNbhd X (P.oldOrder n) 3, (hX.stageLocalSeq hL 𝔫 0).RowGrowthLE b (δ / 2)
@@ -272,24 +282,42 @@ theorem HasSupportMovedMinimiser.exists_isComplexComparisonMove_oldNbhd
     rw [← hq, hτ]
     linarith
   unfold Label.IsSmallOld.oldDecay
-  split_ifs with hx₀
+  split_ifs with hx₀ hx₁
   · have h := hX.rowGrowthLE_stageLocalSeq_zero_of_mem_oldNbhd_zero hL 𝔫 (by positivity) hlog₁
       (by positivity) hb₀ hx₀ (hgrow le_rfl)
     rwa [show 3 * (δ / 6) = δ / 2 by ring] at h
+  · -- the paths to the bonds where the rows do not vanish cross half the collar
+    have h := (hgrow (by linarith : δ / 6 ≤ δ / 3)).of_le_siteDist (by positivity)
+      (by positivity : 0 ≤ δ / 6) (ρ := C.L * C.M * C.R (P.oldOrder n + 1) / 2 - 2) fun c hbc ↦ by
+        have h₁ := hX.half_mul_le_siteDist_of_mem_oldInnerPart hL 𝔫 ‹_› (y :=
+          (hX.stageLocalSeq hL 𝔫 0).lbondCentre c) fun h ↦
+            hbc (hb₀ c (Scales.mem_bondsMeeting.2 (.inl h)))
+        have h₂ := (hX.stageLocalSeq hL 𝔫 0).siteDist_triangle x
+          (SmallFieldBlocks.bc (hX.stageLocalSeq hL 𝔫 0).toDomSeq x)
+          ((hX.stageLocalSeq hL 𝔫 0).lbondCentre c)
+        have h₃ := (hX.stageLocalSeq hL 𝔫 0).siteDist_bc_le x
+        linarith
+    rwa [show δ / 3 + δ / 6 = δ / 2 by ring] at h
   · rw [mul_one]
     exact hgrow (by linarith)
 
-/-- **The weighted action near the old region at complex data** (Core, `prop:wilson-local-complex`,
-Step A, the term with the weight `e`): there are `δ > 0`, `C₁ ≥ 0`, `ϱ` and `c₀ > 0`, depending on
-the numbers `K` and `Kd` only, with the following property.  Let the centre, the data `V'` and `W`
-and the numbers `β` and `β₂` be as in `exists_norm_plaquetteActionOn_oldNbhd_sub_le`, and let
-`τ = β a_h + β₂`.  Let `ζ` be a weight on the plaquettes in `W_h^{∼3}`, at most `w₁` at those based
-outside `W_h` and at most `w_j` at those based in the layer `j ≤ h` of `W_h`.  Then
+/-- **The action near the old region at complex data** (Core, `prop:wilson-local-complex`, Step A):
+there are `δ > 0`, `C₁ ≥ 0`, `ϱ` and `c₀ > 0`, depending on the numbers `K` and `Kd` only, with the
+following property.  Let `M_c ≥ ϱ`, let the data at the real centre `Z` be regular with the constant
+`a ≤ c₀` at the stage `0`, and let `W` be a move of real data `V'` with the numbers `β` and `β₂`
+(`IsFirstStageMove`).  Let the plaquettes of `W_h^{∼3}` with every corner at the distance of at
+least `½ M R_{h+1} a_{h+1}` from `W_h` of the minimiser `U'` at `V'` be at most `ε (a₀/a_h)²`,
+`ε ≤ c₀`, and let `τ = β a_h + β₂ ≤ c₀`.  Let `ζ` be a weight on the plaquettes in `W_h^{∼3}`, at
+most `w₁` at those based outside `W_h` and at most `w_j` at those based in the layer `j ≤ h` of
+`W_h`.  Then, with `T = L M R_{h+1}` and the numbers `N_j` and `λ_j` of `lem:treated-coupling`(ii),
+the actions on the plaquettes in `W_h^{∼3} ∩ W⁺` satisfy
 
 `|A(ζ, U^{ax}_X(W)) - A(ζ, U')| ≤
-  C₁ τ (w₁ (L M R_{h+1})⁴ + e^{-δ L M R_{h+1}} ∑_{j ≤ h} N_j λ_j w_j)`,
+  C₁ τ (w₁ T⁴ (ε + τ + e^{-δT}) + e^{-δT} ∑_{j ≤ h} N_j λ_j w_j)`.
 
-with the numbers `N_j` and `λ_j` of `lem:treated-coupling`(ii). -/
+The move and the plaquettes of `U'` are the factors of the first term; within the distance
+`½ M R_{h+1} a_{h+1}` of `W_h` the plaquettes are bounded by the regularity only, and the move
+decays. -/
 theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_weight_sub_le
     [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hK : K.IsMinimalOrbit hr hG) :
@@ -302,17 +330,23 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_weight_su
       ∀ {V' : Data G C.toScales} {W : ComplexData N C.toScales} {β β₂ : ℝ},
       hX.IsFirstStageMove hL 𝔫 Z a t V' W β β₂ →
       β * C.spacing (P.oldOrder n) + β₂ ≤ c₀ →
+      ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ c₀ →
+      (∀ p ∈ plaquettesIn (ℓ.oldOuter P X),
+        (plaqDev ((hX.localMinimiser hL 𝔫 0 V').extend 1) p : ℝ) ≤
+          ε * (C.spacing 0 / C.spacing (P.oldOrder n)) ^ 2) →
       ∀ {ζ : Site C.size × Fin 4 × Fin 4 → ℝ} {w₁ : ℝ} {w : ℕ → ℝ}, 0 ≤ w₁ → (∀ j, 0 ≤ w j) →
       (∀ p ∈ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 3), p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
         |ζ p| ≤ w₁) →
       (∀ j ≤ P.oldOrder n, ∀ p ∈ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 3),
         p.1 ∈ ℓ.oldLayer P X j → |ζ p| ≤ w j) →
-      ‖plaquetteActionOn (ℓ.oldNbhd X (P.oldOrder n) 3) ζ
+      ‖plaquetteActionOn (ℓ.oldNbhd X (P.oldOrder n) 3 ∩ ℓ.supportPlus) ζ
             (hX.complexLocalMinimiser hL 𝔫 0 (hX.stageCentre hL 𝔫 Z 0) W) -
-          plaquetteActionOn (ℓ.oldNbhd X (P.oldOrder n) 3) ζ
+          plaquetteActionOn (ℓ.oldNbhd X (P.oldOrder n) 3 ∩ ℓ.supportPlus) ζ
             ((hX.localMinimiser hL 𝔫 0 V').extend 1).toConfig‖ ≤
         C₁ * (β * C.spacing (P.oldOrder n) + β₂) *
-          (w₁ * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4 +
+          (w₁ * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4 *
+              (ε + (β * C.spacing (P.oldOrder n) + β₂) +
+                Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1))))) +
             Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1)))) *
               ∑ j : Fin (P.oldOrder n + 1), (#(ℓ.oldLayerPoints P X j) : ℝ) *
                 oldLayerDecay C.L (P.oldOrder n) j * w j) := by
@@ -322,17 +356,18 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_weight_su
   have hC₂ : 0 ≤ C₂ := hC₂e ▸ mul_nonneg (by positivity) (summationC1_nonneg _ _ _)
   have ha₁v := K.a₁v_pos
   have hB₃ := K.B₃_pos
-  refine ⟨δ / 6, 252 * C₂ * L ^ 3 * (100 ^ 4 + Real.exp (δ / 6 * 2)),
+  refine ⟨δ / 12, 252 * C₂ * L ^ 3 * (100 ^ 4 * (Real.sqrt N + 80 * (C₂ * L ^ 3) +
+      Real.exp (δ / 6 * 2)) + Real.exp (δ / 6 * 2)),
     max ϱ (summationR1 L (1 / 2) (δ / 2)),
     min (min c₁ K.a₁v) (min (1 / (4097 * (C₂ + 1) * (L ^ 3 + 1)))
-      (1 / (512 * (Real.sqrt N + 1) * (L ^ 2 + 1) * K.B₃))), by positivity, by positivity,
-    by positivity, ?_⟩
-  intro eMc hMc hϱ C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX Z a t ha hac hZ V' W β β₂ h hτc ζ w₁ w hw₁ hw hζ₁
-    hζ₂
+      (min (1 / (512 * (Real.sqrt N + 1) * (L ^ 2 + 1) * K.B₃)) (1 / (512 * (Real.sqrt N + 1))))),
+    by positivity, by positivity, by positivity, ?_⟩
+  intro eMc hMc hϱ C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX Z a t ha hac hZ V' W β β₂ h hτc ε hε hεc
+    hplaq ζ w₁ w hw₁ hw hζ₁ hζ₂
   obtain ⟨hϱ, hr1⟩ := max_le_iff.1 hϱ
   have hβ := h.nonneg_left
   have hβ₂ := h.nonneg_right
-  simp only [le_min_iff] at hac hτc
+  simp only [le_min_iff] at hac hτc hεc
   have hh := hX.oldOrder_lt
   have hL₁ : (1 : ℝ) ≤ L := by
     rw [← h𝔫.L_eq]
@@ -361,12 +396,18 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_weight_su
   obtain ⟨E, hE⟩ : ∃ E, E = Real.exp (-(δ / 6 * (C.L * C.M * C.R (P.oldOrder n + 1) - 2))) :=
     ⟨_, rfl⟩
   have hE₀ : 0 ≤ E := hE ▸ Real.exp_nonneg _
+  obtain ⟨E', hE'⟩ : ∃ E', E' =
+      Real.exp (-(δ / 6 * (C.L * C.M * C.R (P.oldOrder n + 1) / 2 - 2))) := ⟨_, rfl⟩
+  have hE'₀ : 0 ≤ E' := hE' ▸ Real.exp_nonneg _
   have hα : 0 ≤ (C.L : ℝ) ^ 2 * (K.B₃ * a) := by positivity
   have hαs : Real.sqrt N * ((C.L : ℝ) ^ 2 * (K.B₃ * a)) ≤ 1 / 512 := by
-    have h := (le_div_iff₀ (by positivity)).1 hac.2.2
+    have h := (le_div_iff₀ (by positivity)).1 hac.2.2.1
     have : 0 ≤ K.B₃ * a := by positivity
     have : 0 ≤ Real.sqrt N * (K.B₃ * a) := by positivity
     have : 0 ≤ (C.L : ℝ) ^ 2 * (K.B₃ * a) := by positivity
+    linarith
+  have hεs : Real.sqrt N * ε ≤ 1 / 512 := by
+    have h := (le_div_iff₀ (by positivity)).1 hεc.2.2.2
     linarith
   have hqτ : C₂ * (q * τ) < 1 / 4096 := by
     have h := (le_div_iff₀ (by positivity)).1 hτc.2.1
@@ -382,11 +423,13 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_weight_su
   have hκin {x} (hx : x ∈ ℓ.oldNbhd X (P.oldOrder n) 0) : κ x =
       E * oldLayerDecay C.L (P.oldOrder n) ((hX.stageLocalSeq hL 𝔫 0).toDomSeq.sc x) := by
     rw [hκ, hE, Label.IsSmallOld.oldDecay, ite_eq_left hx]
-  have hκout {x} (hx : x ∉ ℓ.oldNbhd X (P.oldOrder n) 0) : κ x = 1 := by
-    rw [hκ, Label.IsSmallOld.oldDecay, ite_eq_right hx]
+  have hκmid {x} (hx : x ∉ ℓ.oldNbhd X (P.oldOrder n) 0) (hx₁ : x ∈ ℓ.oldInnerPart P X) :
+      κ x = E' := by
+    rw [hκ, hE', Label.IsSmallOld.oldDecay, ite_eq_right hx, ite_eq_left hx₁]
   rw [← hκ] at hrow
-  have hY₃ : ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ (C.pi n ℓ.ord_le).unionSites X :=
-    hX.oldNbhd_subset_unionSites le_rfl hh (by norm_num)
+  have hY₃ : ℓ.oldNbhd X (P.oldOrder n) 3 ∩ ℓ.supportPlus ⊆ ℓ.componentSupport X :=
+    inter_subset_inter (hX.oldNbhd_subset_unionSites le_rfl hh (by norm_num)) subset_rfl
+  let α (x : Site C.size) : ℝ := if x ∈ ℓ.oldInnerPart P X then (C.L : ℝ) ^ 2 * (K.B₃ * a) else ε
   let v (x : Site C.size) : ℝ := if x ∈ ℓ.oldNbhd X (P.oldOrder n) 0 then
     w ((hX.stageLocalSeq hL 𝔫 0).toDomSeq.sc x) else w₁
   have hv₀ (x) : 0 ≤ v x := by
@@ -394,6 +437,7 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_weight_su
     split_ifs
     exacts [hw _, hw₁]
   have key := hF.norm_plaquetteActionOn_sub_le hY₃ (ζ := ζ) (w₀ := v) hv₀ (fun p hp ↦ by
+      replace hp := plaquettesIn_mono inter_subset_left hp
       dsimp only [v]
       split_ifs with hp₀
       · obtain ⟨j, -, hj⟩ := mem_biUnion.1 (hX.biUnion_oldLayer.symm.subset hp₀)
@@ -402,12 +446,18 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_weight_su
         exact hζ₂ _ hjh p hp hj
       · exact hζ₁ p hp hp₀)
     (Q := ℓ.oldNbhd X (P.oldOrder n) 3)
-    (fun p hp _ ↦ (mem_plaquettesIn.1 hp).2 (mem_plaqCorners_self ..))
-    (α := fun _ ↦ (C.L : ℝ) ^ 2 * (K.B₃ * a)) (ρ := fun x ↦ C₂ * (q * τ * κ x))
-    (fun _ _ ↦ hα) (fun _ _ ↦ hαs) (fun p hp _ ↦ by
-      have h := DomainSeq.plaqDev_extend_le_of_mem_regularFields_sc _ _ (by positivity) hUreg 1
-        (plaquettesIn_mono hY₃ hp)
-      exact h)
+    (fun p hp _ ↦ (mem_inter.1 ((mem_plaquettesIn.1 hp).2 (mem_plaqCorners_self ..))).1)
+    (α := α) (ρ := fun x ↦ C₂ * (q * τ * κ x))
+    (fun x _ ↦ by dsimp only [α]; split_ifs <;> assumption)
+    (fun x _ ↦ by dsimp only [α]; split_ifs <;> assumption) (fun p hp _ ↦ by
+      dsimp only [α]
+      split_ifs with hp₁
+      · exact DomainSeq.plaqDev_extend_le_of_mem_regularFields_sc _ _ (by positivity) hUreg 1
+          (plaquettesIn_mono hY₃ hp)
+      · have hp₃ := plaquettesIn_mono inter_subset_left hp
+        rw [hX.sc_stageLocalSeq_zero_eq hL 𝔫 (hsub ((mem_plaquettesIn.1 hp₃).2
+          (mem_plaqCorners_self ..))) fun h ↦ hp₁ (Label.oldNbhd_zero_subset_oldInnerPart h)]
+        exact hplaq p (Label.mem_plaquettesIn_oldOuter hp₃ hp₁))
     (fun x hx ↦ hC₂e ▸ hF.size_le_of_rowGrowthLE hδ hC₀ (by have := H.two_mul_L_le; omega)
       (hr1.trans hRM) (mul_nonneg (by positivity) (hκ₀ x)) (hrow x hx))
     (fun x _ ↦ lt_of_le_of_lt (mul_le_mul_of_nonneg_left
@@ -417,32 +467,71 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_weight_su
   obtain ⟨f, hf⟩ : ∃ f : Site C.size → ℝ, f = fun x ↦
       (C.spacing 0 / C.spacing ((hX.stageLocalSeq hL 𝔫 0).toDomSeq.sc x)) ^ 4 := ⟨_, rfl⟩
   have hf₀ (x) : 0 ≤ f x := by rw [hf]; positivity
-  have hterm : ∀ x ∈ ℓ.oldNbhd X (P.oldOrder n) 3, v x * (C₂ * (q * τ * κ x) *
-      (Real.sqrt N * ((C.L : ℝ) ^ 2 * (K.B₃ * a)) + 80 * (C₂ * (q * τ * κ x))) *
-        (C.spacing 0 / C.spacing ((hX.stageLocalSeq hL 𝔫 0).toDomSeq.sc x)) ^ 4) ≤
-      C₂ * q * τ * (v x * κ x * f x) := fun x _ ↦ by
-    have h₁ : C₂ * (q * τ * κ x) ≤ C₂ * (q * τ) := mul_le_mul_of_nonneg_left
-      (mul_le_of_le_one_right (by positivity) (hκ₁ x)) hC₂
-    have h₂ : 0 ≤ C₂ * (q * τ * κ x) := mul_nonneg hC₂ (mul_nonneg (by positivity) (hκ₀ x))
-    have h₃ := mul_le_of_le_one_right h₂ (by linarith :
-      Real.sqrt N * ((C.L : ℝ) ^ 2 * (K.B₃ * a)) + 80 * (C₂ * (q * τ * κ x)) ≤ 1)
-    have h₄ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h₃ (hf₀ x)) (hv₀ x)
-    rw [hf] at h₄ ⊢
-    linarith
-  have hout : ∑ x ∈ ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 0,
-      v x * κ x * f x ≤ w₁ * (100 ^ 4 * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4) := by
-    rw [sum_congr rfl fun x hx ↦ show v x * κ x * f x =
-        w₁ * (C.spacing 0 / C.spacing (P.oldOrder n)) ^ 4 by
+  obtain ⟨μ, hμ⟩ : ∃ μ, μ = Real.sqrt N * ε + 80 * (C₂ * (q * τ)) + E' := ⟨_, rfl⟩
+  have hμ₀ : 0 ≤ μ := by rw [hμ]; positivity
+  obtain ⟨φ, hφ⟩ : ∃ φ : Site C.size → ℝ, φ = fun x ↦ v x * (C₂ * (q * τ * κ x) *
+      (Real.sqrt N * α x + 80 * (C₂ * (q * τ * κ x))) * f x) := ⟨_, rfl⟩
+  have hκC (x) : C₂ * (q * τ * κ x) ≤ C₂ * (q * τ) := mul_le_mul_of_nonneg_left
+    (mul_le_of_le_one_right (by positivity) (hκ₁ x)) hC₂
+  have hκC₀ (x) : 0 ≤ C₂ * (q * τ * κ x) := mul_nonneg hC₂ (mul_nonneg (by positivity) (hκ₀ x))
+  -- outside `W_h` the plaquettes are small, or the move has the decay of half the collar
+  have hout : ∑ x ∈ ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 0, φ x ≤
+      C₂ * q * τ * (w₁ * (100 ^ 4 * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4) * μ) := by
+    have hle : ∀ x ∈ ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 0,
+        φ x ≤ C₂ * q * τ * w₁ * μ * (C.spacing 0 / C.spacing (P.oldOrder n)) ^ 4 := fun x hx ↦ by
       obtain ⟨hx₃, hx₀⟩ := mem_sdiff.1 hx
-      simp only [v, hκout hx₀, hf, ite_eq_right hx₀,
-        hX.sc_stageLocalSeq_zero_eq hL 𝔫 (hsub hx₃) hx₀, mul_one],
-      sum_const, nsmul_eq_mul, mul_left_comm, ← mul_pow]
-    refine mul_le_mul_of_nonneg_left (le_trans ?_ (hX.card_oldNbhd_mul_le (k := 3) (by norm_num)))
-      hw₁
-    exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 (card_le_card sdiff_subset)) (by positivity)
-  have hin : ∑ x ∈ ℓ.oldNbhd X (P.oldOrder n) 0, v x * κ x * f x ≤
-      E * ∑ j : Fin (P.oldOrder n + 1), (#(ℓ.oldLayerPoints P X j) : ℝ) *
-        oldLayerDecay C.L (P.oldOrder n) j * w j := by
+      have hfx : f x = (C.spacing 0 / C.spacing (P.oldOrder n)) ^ 4 := by
+        rw [hf]
+        dsimp only
+        rw [hX.sc_stageLocalSeq_zero_eq hL 𝔫 (hsub hx₃) hx₀]
+      have hvx : v x = w₁ := ite_eq_right hx₀
+      have key : C₂ * (q * τ * κ x) * (Real.sqrt N * α x + 80 * (C₂ * (q * τ * κ x))) ≤
+          C₂ * (q * τ) * μ := by
+        by_cases hx₁ : x ∈ ℓ.oldInnerPart P X
+        · have h₁ : Real.sqrt N * α x + 80 * (C₂ * (q * τ * κ x)) ≤ 1 := by
+            have : α x = (C.L : ℝ) ^ 2 * (K.B₃ * a) := ite_eq_left hx₁
+            rw [this]
+            linarith [hκC x]
+          refine (mul_le_of_le_one_right (hκC₀ x) h₁).trans ?_
+          rw [hκmid hx₀ hx₁, ← mul_assoc]
+          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+          have : 0 ≤ Real.sqrt N * ε + 80 * (C₂ * (q * τ)) := by positivity
+          linarith
+        · have : α x = ε := ite_eq_right hx₁
+          rw [this]
+          exact mul_le_mul (hκC x) (by linarith [hκC x])
+            (by have := hκC₀ x; positivity) (by positivity)
+      have h := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right key (hf₀ x)) hw₁
+      rw [hφ]
+      simp only [hvx]
+      rw [hfx] at h ⊢
+      linarith
+    refine (sum_le_sum hle).trans ?_
+    rw [sum_const, nsmul_eq_mul, mul_left_comm, ← mul_pow]
+    have h := (hX.card_oldNbhd_mul_le (k := 3) (by norm_num)).trans' (mul_le_mul_of_nonneg_right
+      (Nat.cast_le.2 (card_le_card (sdiff_subset (s := ℓ.oldNbhd X (P.oldOrder n) 3)
+        (t := ℓ.oldNbhd X (P.oldOrder n) 0)))) (by positivity :
+          0 ≤ (C.spacing 0 / C.spacing (P.oldOrder n)) ^ 4))
+    have h' := mul_le_mul_of_nonneg_left h (by positivity : 0 ≤ C₂ * q * τ * w₁ * μ)
+    linarith
+  -- in `W_h` the move has the decay of the collar and of the layers
+  have hin : ∑ x ∈ ℓ.oldNbhd X (P.oldOrder n) 0, φ x ≤ C₂ * q * τ *
+      (E * ∑ j : Fin (P.oldOrder n + 1), (#(ℓ.oldLayerPoints P X j) : ℝ) *
+        oldLayerDecay C.L (P.oldOrder n) j * w j) := by
+    have hle : ∀ x ∈ ℓ.oldNbhd X (P.oldOrder n) 0, φ x ≤ C₂ * q * τ * (v x * κ x * f x) :=
+      fun x hx ↦ by
+        have h₁ : Real.sqrt N * α x + 80 * (C₂ * (q * τ * κ x)) ≤ 1 := by
+          have : α x = (C.L : ℝ) ^ 2 * (K.B₃ * a) :=
+            ite_eq_left (Label.oldNbhd_zero_subset_oldInnerPart hx)
+          rw [this]
+          linarith [hκC x]
+        have h := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
+          (mul_le_of_le_one_right (hκC₀ x) h₁) (hf₀ x)) (hv₀ x)
+        rw [hφ]
+        linarith
+    refine (sum_le_sum hle).trans ?_
+    rw [← mul_sum]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
     rw [← hX.biUnion_oldLayer, sum_biUnion (by
       simpa using Label.pairwiseDisjoint_oldLayer (ℓ := ℓ) (P := P) (X := X) Set.univ), mul_sum]
     refine sum_le_sum fun j _ ↦ ?_
@@ -454,34 +543,52 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_weight_su
     have h := mul_le_mul_of_nonneg_left (hX.card_oldLayer_mul_le j)
       (mul_nonneg (hw j) (mul_nonneg hE₀ (oldLayerDecay_nonneg C.L (P.oldOrder n) j)))
     linarith
-  have hEe : E = Real.exp (δ / 6 * 2) *
-      Real.exp (-(δ / 6 * (C.L * C.M * C.R (P.oldOrder n + 1)))) := by
-    rw [hE, ← Real.exp_add]
-    ring_nf
   have hsum := sum_sdiff (Label.oldNbhd_mono (ℓ := ℓ) (X := X) (j := P.oldOrder n)
-    (Nat.zero_le 3)) (f := fun x ↦ v x * κ x * f x)
+    (Nat.zero_le 3)) (f := φ)
+  -- the numbers
+  obtain ⟨T, hT⟩ : ∃ T : ℝ, T = C.L * C.M * C.R (P.oldOrder n + 1) := ⟨_, rfl⟩
+  have hT₀ : 0 ≤ T := by rw [hT]; positivity
   obtain ⟨J, hJ⟩ : ∃ J, J = ∑ j : Fin (P.oldOrder n + 1), (#(ℓ.oldLayerPoints P X j) : ℝ) *
       oldLayerDecay C.L (P.oldOrder n) j * w j := ⟨_, rfl⟩
   have hJ₀ : 0 ≤ J := hJ ▸ sum_nonneg fun j _ ↦ mul_nonneg (mul_nonneg (Nat.cast_nonneg _)
     (oldLayerDecay_nonneg _ _ _)) (hw _)
-  rw [← hJ, hEe] at hin
-  rw [← hJ, ← hq]
-  obtain ⟨ω, hω⟩ : ∃ ω, ω = Real.exp (-(δ / 6 * (C.L * C.M * C.R (P.oldOrder n + 1)))) := ⟨_, rfl⟩
+  obtain ⟨ω, hω⟩ : ∃ ω, ω = Real.exp (-(δ / 12 * T)) := ⟨_, rfl⟩
   have hω₀ : 0 ≤ ω := hω ▸ Real.exp_nonneg _
-  rw [← hω] at hin ⊢
-  obtain ⟨κ₄, hκ₄⟩ : ∃ κ₄, κ₄ = (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4 := ⟨_, rfl⟩
-  have hκ₄₀ : 0 ≤ κ₄ := by rw [hκ₄]; positivity
-  rw [← hκ₄] at hout ⊢
-  calc _ ≤ 252 * ∑ x ∈ ℓ.oldNbhd X (P.oldOrder n) 3, C₂ * q * τ * (v x * κ x * f x) :=
-        mul_le_mul_of_nonneg_left (sum_le_sum hterm) (by norm_num)
-    _ = 252 * C₂ * q * τ * ∑ x ∈ ℓ.oldNbhd X (P.oldOrder n) 3, v x * κ x * f x := by
-        rw [← mul_sum]; ring
-    _ ≤ 252 * C₂ * q * τ * ((100 ^ 4 + Real.exp (δ / 6 * 2)) * (w₁ * κ₄ + ω * J)) := by
-        refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-        have h₁ : 0 ≤ Real.exp (δ / 6 * 2) * (w₁ * κ₄) := by positivity
-        have h₂ : 0 ≤ ω * J := by positivity
-        linarith
-    _ = _ := by ring
+  obtain ⟨e₂, he₂⟩ : ∃ e₂, e₂ = Real.exp (δ / 6 * 2) := ⟨_, rfl⟩
+  have he₂₀ : 0 ≤ e₂ := he₂ ▸ Real.exp_nonneg _
+  have hEe' : E' = e₂ * ω := by
+    rw [hE', he₂, hω, ← hT, ← Real.exp_add]
+    ring_nf
+  have hEe : E ≤ e₂ * ω := by
+    rw [hE, he₂, hω, ← hT, ← Real.exp_add]
+    refine Real.exp_le_exp.2 ?_
+    have : 0 ≤ δ * T := by positivity
+    linarith
+  rw [← hJ, ← hT, ← hq, ← hω, ← he₂]
+  rw [← hT] at hout
+  rw [← hJ] at hin
+  have hμe : μ ≤ (Real.sqrt N + 80 * (C₂ * q) + e₂) * (ε + τ + ω) := by
+    rw [hμ, hEe']
+    have h₁ : 0 ≤ Real.sqrt N * (τ + ω) := by positivity
+    have h₂ : 0 ≤ 80 * (C₂ * q) * (ε + ω) := by positivity
+    have h₃ : 0 ≤ e₂ * (ε + τ) := by positivity
+    linarith
+  obtain ⟨ν, hν⟩ : ∃ ν, ν = Real.sqrt N + 80 * (C₂ * q) + e₂ := ⟨_, rfl⟩
+  have hν₀ : 0 ≤ ν := by rw [hν]; positivity
+  rw [← hν] at hμe ⊢
+  have hA := mul_le_mul_of_nonneg_left hμe (by positivity : 0 ≤ w₁ * (100 ^ 4 * T ^ 4))
+  have hB := mul_le_mul_of_nonneg_right hEe hJ₀
+  have hfin : ∑ x ∈ ℓ.oldNbhd X (P.oldOrder n) 3, φ x ≤ C₂ * q * τ *
+      ((100 ^ 4 * ν + e₂) * (w₁ * T ^ 4 * (ε + τ + ω) + ω * J)) := by
+    rw [← hsum]
+    refine (add_le_add hout hin).trans ?_
+    rw [← mul_add]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    have h₁ : 0 ≤ e₂ * (w₁ * T ^ 4 * (ε + τ + ω)) := by positivity
+    have h₂ : 0 ≤ 100 ^ 4 * ν * (ω * J) := by positivity
+    linarith
+  rw [hφ, hf] at hfin
+  exact (mul_le_mul_of_nonneg_left hfin (by norm_num)).trans_eq (by ring)
 
 end Weight
 

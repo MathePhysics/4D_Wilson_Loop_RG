@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ComponentSupport
 public import CoreLean.WilsonLoop.Core.MinimiserSettingLocalised
 public import CoreLean.WilsonLoop.Core.DomainPlaquettes
 public import CoreLean.WilsonLoop.Core.LinkRestriction
@@ -101,18 +102,27 @@ namespace Label.IsSmallOld
 variable {P : ROperationParams} {hX : ℓ.IsSmallOld P.toOperationParams X} {hL : 28 ≤ C.L} {m : ℕ}
   {α ν : ℝ} {hm : P.oldOrder n + m < n} {W : Data G C.toScales} {Cs cs : ℝ}
 
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **The region `𝖸_X` lies in the support `X ∩ W⁺`**: it lies in `Ω_j`, `j ≥ h ≥ 1`. -/
+theorem stageBoundaryRegion_subset_componentSupport (hX : ℓ.IsSmallOld P.toOperationParams X)
+    {j : ℕ} (hj : P.oldOrder n ≤ j) (hjn : j < n) :
+    ℓ.stageBoundaryRegion X j ⊆ ℓ.componentSupport X := fun x hx ↦
+  mem_componentSupport.2 ⟨hX.stageBoundaryRegion_subset_unionSites hj hjn hx,
+    ℓ.hasCollar_supportPlus.Ω_one_subset (ℓ.toDomainSeq.Ω_anti
+      (hX.isActive.one_le_oldOrder.trans hj) (hX.stageBoundaryRegion_subset_Ω hj hjn hx))⟩
+
 /-! ### The data in a layer -/
 
 /-- **The averages of the straight extension of a datum of the stage near those of `Û`** (Core, the
-proof of `prop:preparatory-tests`(v); `cor:axial-straight`): let `Y ⊂ X` be a union of blocks of
-points of `T^{(l)}` in the domain of the index `l` of the localised `m`-th sequence which does not
-meet the next domain of the `m`-th sequence.  Then `M^i(Q^{s*}_l V^{(m)}_l)`, `i ≤ l`, deviates from
-`M^i(Û)` by at most `C_s α + ν` at the bonds in `Y`. -/
+proof of `prop:preparatory-tests`(v); `cor:axial-straight`): let `Y ⊂ X ∩ W⁺` be a union of blocks
+of points of `T^{(l)}` in the domain of the index `l` of the localised `m`-th sequence which does
+not meet the next domain of the `m`-th sequence.  Then `M^i(Q^{s*}_l V^{(m)}_l)`, `i ≤ l`, deviates
+from `M^i(Û)` by at most `C_s α + ν` at the bonds in `Y`. -/
 theorem StageNewBackground.bondDeviation_straightExt_le
     (hU : hX.StageNewBackground hL 𝔫 α ν m hm W) (hS : 𝔫.MinimiserSetting K hr hG eMc)
     (h𝔱 : 𝔫.UsesMeanTransports) (hs : IsAxialStraightConstants hr hG Cs cs) (hα₀ : 0 ≤ α)
     (hα : α ≤ cs) (hν : 0 ≤ ν) {l : ℕ} {hl : l ≤ C.k} {Y : Finset (Site C.size)}
-    (hY : (C.cells l hl).IsUnion Y) (hYX : Y ⊆ (C.pi n ℓ.ord_le).unionSites X)
+    (hY : (C.cells l hl).IsUnion Y) (hYX : Y ⊆ ℓ.componentSupport X)
     (hYΩ : Y ⊆ (hX.stageLocalSeq hL 𝔫 m).Ω l)
     (hYΩ' : ∀ x ∈ Y, x ∉ (hX.stageSeq hL m).Ω (l + 1)) {i : ℕ} (hi : i ≤ l)
     {c : Fin 4 × Site (C.cellNum i)} (hc : c ∈ C.bondsWithin i (hi.trans hl) Y) :
@@ -163,7 +173,7 @@ theorem StageNewBackground.bondDeviation_stageBoundaryData_le_of_mem_layerBonds
     (hcX : c ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds i hi) :
     bondDeviation (ℓ.stageBoundaryData 𝔫 (P.oldOrder n + m) hm W i)
       (Data.averages 𝔫.cubeTest.hr (hX.stageNewField hL 𝔫 m hm W) i) c ≤ ENNReal.ofReal ν := by
-  have hYX := hX.stageBoundaryRegion_subset_unionSites (Nat.le_add_right _ _) hm
+  have hYX := hX.stageBoundaryRegion_subset_componentSupport (Nat.le_add_right _ _) hm
   exact (bondDeviation_congr (hX.stageBoundaryData_eq_stageLocalData hL 𝔫 hm W h₁ h₂ hcX)
     rfl).trans_le (hU.deviationOnLayersLe i hi c hcX (hYX h₁) (hYX h₂))
 
@@ -183,7 +193,7 @@ theorem StageNewBackground.bondDeviation_stageBoundaryData_le_of_notMem_layerBon
       (Data.averages 𝔫.cubeTest.hr (hX.stageNewField hL 𝔫 m hm W) i) c ≤
         ENNReal.ofReal (Cs * α + ν) := by
   have hk := hm.trans_le ℓ.ord_le
-  have hYX := hX.stageBoundaryRegion_subset_unionSites (Nat.le_add_right _ _) hm
+  have hYX := hX.stageBoundaryRegion_subset_componentSupport (Nat.le_add_right _ _) hm
   have hYc : (C.cells (P.oldOrder n + m + 1) hk).IsUnion
       (ℓ.stageBoundaryRegion X (P.oldOrder n + m)) :=
     (isUnion_stageBoundaryRegion hm).of_dvd
@@ -247,7 +257,7 @@ theorem StageNewBackground.isCritical_restrict_stageBoundaryRegion
   have H' := hS.minimiserHyp_stageBoundarySeq ℓ X hm
   hU.isCritical_averages.restrict_averages_of_Ω_subset (hX.stageBoundarySeq_Ω_subset hL 𝔫 hm)
     H.two_mul_L_le H'.two_mul_L_le H.hasCollar H'.hasCollar
-    (hX.stageBoundaryRegion_subset_unionSites (Nat.le_add_right _ _) hm)
+    (hX.stageBoundaryRegion_subset_componentSupport (Nat.le_add_right _ _) hm)
 
 /-- **`Û` is on `𝖸_X` in the axial gauge of the sequence of `𝖸_X`** (Core, the proof of
 `prop:preparatory-tests`(v)), for any data off `𝖸_X`. -/
@@ -275,7 +285,7 @@ theorem StageNewBackground.isRegularData_averages_stageBoundaryRegion
     (D := hX.stageLocalSeq hL 𝔫 (m + 1)) hU.plaqDev_le 𝔫.cubeTest.hr H'.two_mul_L_le
     (fun i ↦ (hX.stageBoundarySeq_Ω_subset hL 𝔫 hm i).trans
       (hX.stageLocalSeq_Ω_subset_succ hL 𝔫 m i))
-    (hX.stageBoundaryRegion_subset_unionSites (Nat.le_add_right _ _) hm) H'.hasCollar hα₀ hα
+    (hX.stageBoundaryRegion_subset_componentSupport (Nat.le_add_right _ _) hm) H'.hasCollar hα₀ hα
 
 /-- **The data of `U_{𝖸_X}` are regular** (Core, `prop:preparatory-tests`(v)): there are `c > 0` and
 `A ≥ 1`, which depend on `G`, `r_G` and `L` only, such that under the properties

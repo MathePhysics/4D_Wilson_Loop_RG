@@ -145,8 +145,8 @@ theorem le_oldOrder_of_mem_layerPlaquettes_stageLocalSeq {j : ℕ} {hj : j ≤ C
 most `a' + 4 ϖ`. -/
 theorem plaqDev_le_of_mem_oldNbhd_one (hϖ : 0 ≤ ϖ)
     (hc : (hX.stageLocalSeq hL 𝔫 P.depth).ContainsPlaquetteBlocks
-      ((C.pi n ℓ.ord_le).unionSites X)) (hRM : 2 * C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc)
-    (hD : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+      (ℓ.componentSupport X)) (hRM : 2 * C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc)
+    (hD : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
       (ℓ.boxHalfData P X V) a')
     (hV : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi,
       b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → W i b.1 b.2 = V i b.1 b.2)
@@ -155,12 +155,13 @@ theorem plaqDev_le_of_mem_oldNbhd_one (hϖ : 0 ≤ ϖ)
         ‖((W (P.oldOrder n) b.1 b.2 : GLN) : Mat) - 1‖ ≤ ϖ) {j : ℕ} {hj : j ≤ C.k}
     {p : Site (C.cellNum j) × Fin 4 × Fin 4}
     (hp : p ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerPlaquettes j hj)
-    (hpX : DomainSeq.plaqCornerSites j hj p ⊆ (C.pi n ℓ.ord_le).unionSites X) {z : Site C.size}
+    (hpX : DomainSeq.plaqCornerSites j hj p ⊆ ℓ.componentSupport X) {z : Site C.size}
     (hz : z ∈ C.plaqCells hj p) (hzW : z ∈ ℓ.oldNbhd X (P.oldOrder n) 1) :
     (plaqDev (dataPlaqField 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) W j hj) p : ℝ) ≤
       a' + 4 * ϖ := by
   obtain ⟨hlt, -, hno⟩ := (DomainSeq.mem_layerPlaquettes _).1 hp
-  have hjh := hX.le_oldOrder_of_mem_layerPlaquettes_stageLocalSeq hL 𝔫 hp hpX hz hzW
+  have hjh := hX.le_oldOrder_of_mem_layerPlaquettes_stageLocalSeq hL 𝔫 hp
+    (hpX.trans (ℓ.componentSupport_subset X)) hz hzW
   have hpW₂ : C.plaqCells hj p ⊆ ℓ.oldNbhd X (P.oldOrder n) 2 := fun y hy ↦
     hX.mem_oldNbhd_two_of_dinf_le hzW ((Scales.dinf_le_two_mul_of_mem_plaqCells hlt.ne hy hz).trans
       (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos hjh)))
@@ -174,7 +175,8 @@ theorem plaqDev_le_of_mem_oldNbhd_one (hϖ : 0 ≤ ϖ)
         x ∈ (hX.stageLocalSeq hL 𝔫 P.depth).Ω i ↔ x ∈ (ℓ.boxHalfSeq P X 𝔫).Ω i := by
       rw [hX.mem_boxHalfSeq_Ω_iff_mem_reducedΩ hL 𝔫 hi (hpW₂ (hpc hx)), reducedΩ_of_le_oldOrder hi,
         hX.mem_stageLocalSeq_depth_Ω_iff hL 𝔫 hi (h23 (hpW₂ (hpc hx)))]
-    refine hD.plaqDev_le_of_eqOn_plaqCells hp (hpc.trans (hpW₂.trans h23)) (fun x hx ↦ hΩ hjh hx)
+    refine hD.plaqDev_le_of_eqOn_plaqCells hp (subset_inter (hpc.trans (hpW₂.trans h23))
+      (hpX.trans (ℓ.componentSupport_subset_supportPlus X))) (fun x hx ↦ hΩ hjh hx)
       (fun x hx hxΩ ↦ (hΩ (not_lt.1 fun h ↦ ?_) hx).2 hxΩ) fun _ _ _ _ _ ↦ rfl
     rw [show (ℓ.boxHalfSeq P X 𝔫).Ω (j + 1) = ∅ from DomainSeq.localisedSeq_Ω_of_lt h] at hxΩ
     exact notMem_empty _ hxΩ
@@ -201,7 +203,7 @@ theorem plaqDev_le_of_mem_oldNbhd_one (hϖ : 0 ≤ ϖ)
   have hbb : b ∈ C.bondsWithin j hj (C.bondCells hj b) := Scales.mem_bondsWithin.2
     ⟨C.centre_mem_bondCells_left hj b, C.centre_mem_bondCells_right hj b⟩
   have hlow : ∀ i (hi : i ≤ C.k), i < j → ∀ c ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi,
-      c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
+      c ∈ C.bondsWithin i hi (ℓ.componentSupport X) →
       c ∈ C.bondsWithin i hi (C.bondCells hj b) →
         W i c.1 c.2 = ℓ.boxHalfData P X V i c.1 c.2 := fun i hi hij c hc _ hcb ↦
     (key hc hcb).resolve_right fun h ↦ absurd h.1 (hij.trans_le hjh).ne
@@ -248,12 +250,12 @@ theorem exists_isRegularData {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) 
       {hX : ℓ.IsSmallOld P.toOperationParams X} {hL : 28 ≤ C.L} {α δ ϑ a' : ℝ}
       {B' : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ} {V W : Data G C.toScales}
       {U₀ : GField G C.size}, hX.LastStageFields hL 𝔫 α δ ϑ B' W U₀ → α ≤ c → δ ≤ c →
-      IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+      IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
         (ℓ.boxHalfData P X V) a' →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi,
         b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → W i b.1 b.2 = V i b.1 b.2) →
       IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) W (max (A * (α + δ)) (a' + 4 * (δ + ϑ))) := by
+        (ℓ.componentSupport X) W (max (A * (α + δ)) (a' + 4 * (δ + ϑ))) := by
   obtain ⟨c₀, C₀, hc₀, hC₀, hpert⟩ := exists_isRegularData_of_deviationOnLayersLe hr hG L
   by_cases hL0 : 0 < L
   swap
@@ -279,13 +281,14 @@ theorem exists_isRegularData {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) 
     if ∃ hi : i ≤ C.k, (μ, y) ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) then
       Data.averages 𝔫.cubeTest.hr U₀ i μ y else W i μ y
   have hdev : W₁.DeviationOnLayersLe (hX.stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) (Data.averages 𝔫.cubeTest.hr U₀) δ := by
+      (ℓ.componentSupport X) (Data.averages 𝔫.cubeTest.hr U₀) δ := by
     intro i hi b hb hb₁ hb₂
     by_cases hbW : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)
     · rw [bondDeviation_congr (V' := Data.averages 𝔫.cubeTest.hr U₀ i) (ite_eq_left ⟨hi, hbW⟩) rfl,
         bondDeviation_self]
       exact zero_le
-    have hbX := mem_inter.2 ⟨hb, Scales.mem_bondsWithin.2 ⟨hb₁, hb₂⟩⟩
+    have hbX := mem_inter.2 ⟨hb, Scales.mem_bondsWithin.2
+      ⟨ℓ.componentSupport_subset X hb₁, ℓ.componentSupport_subset X hb₂⟩⟩
     rw [bondDeviation_congr (V' := W i) (ite_eq_right fun h ↦ hbW h.2) rfl]
     by_cases hbB : b ∈ hX.boxBonds hL i hi
     · exact h.bondDeviation_data_le hbX hbB
@@ -297,7 +300,8 @@ theorem exists_isRegularData {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) 
     (by have := K.two_le_eM₁; omega)
     (by have := K.twentyOne_mul_le_R₂; have := C.L_pos; omega)
     (by positivity : 0 ≤ 2 * (C.L : ℝ) ^ 2 * (α + δ)) (by linarith)
-    ((h.isRegularData_averages_of_Ω_subset H.two_mul_L_le H.hasCollar Subset.rfl
+    ((h.isRegularData_averages_of_Ω_subset H.two_mul_L_le H.hasCollar
+      (ℓ.componentSupport_subset X)
       (hX.stageLocalSeq_depth_Ω_subset_freeSeq_Ω hL 𝔫) has).mono h₁) (hdev.mono h₂ subset_rfl)
   rw [← mul_assoc, HistoryTests.MinimiserSetting.stageSupport_sites] at hW₁
   intro j hj p hp hpX

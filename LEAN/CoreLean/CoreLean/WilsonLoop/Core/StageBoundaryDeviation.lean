@@ -347,7 +347,8 @@ theorem StageNewBackground.bondDeviation_localisedField_le
   · obtain ⟨x, μ, ρ⟩ := p
     rw [Data.background_averages, SupportField.extend_restrict]
     exact (hU.plaqDev_le _ hk x μ ρ (((mem_plaquettesIn.1 hp).2.trans hcells).trans (subset_inter
-      ((hcube.trans sdiff_subset).trans (hX.oldNbhd_subset_unionSites hj hm le_rfl))
+      ((hcube.trans (oldNbhd_sdiff_subset_stageBoundaryRegion hm)).trans
+        (hX.stageBoundaryRegion_subset_componentSupport hj hm))
       (hX.cubeSupport_subset_stageLocalSeq_Ω hL 𝔫 hM₂ hm hR hc)))).trans
         (mul_le_mul_of_nonneg_left (C.toScales.antitone_spacing_div_sq (Nat.le_succ _))
           hsm.α_nonneg)

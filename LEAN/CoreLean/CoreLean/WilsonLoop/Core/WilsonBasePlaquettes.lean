@@ -177,13 +177,13 @@ theorem HasSupportMovedMinimiser.exists_isTwoMinimisersSetting_realLabelConfig
         W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig B'
               V'.toComplex ∧
         (∀ m, P.oldOrder n + m ≤ n →
-          IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+          IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
             (hX.realLabelData hL 𝔫 W B m) (2 * P.aStar)) ∧
         hX.LastStageReference hL 𝔫 (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) (2 * P.aStar) (P.δ' n)
             (C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε)) B' W
             (ℓ.boxReferenceField P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V) ∧
         ∀ F : GField G C.size,
-          SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) F =
+          SupportField.restrict (ℓ.componentSupport X) F =
             hX.realLabelConfig hL 𝔫 W B P.depth →
           ∃ BY : (i : ℕ) → Fin 4 × Site (C.cellNum i) → LieSpace hG,
             K.IsTwoMinimisersSetting hr hG eMc Kd (h𝔫.boxHoleSupport hX hL)
@@ -376,7 +376,7 @@ theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_zero_le
         ∀ F₀ F : GField G C.size,
           SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) F₀ =
             ℓ.boxMinimiserAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V →
-          SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) F =
+          SupportField.restrict (ℓ.componentSupport X) F =
             hX.realLabelConfig hL 𝔫 W B P.depth →
           (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
             plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.componentInterior X →

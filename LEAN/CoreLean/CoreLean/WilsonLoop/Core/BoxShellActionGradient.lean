@@ -213,21 +213,21 @@ theorem MinimiserConstants.TwoMinimisersComparison.norm_fderiv_boxFieldRows_le
     {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
     (hX : ℓ.IsSmallOld P.toOperationParams X) {V₀ : Data G C.toScales} {U₀ : GField G C.size}
     {ρ B₆ α α' : ℝ} (h : (hX.stageLocalSeq hL 𝔫 P.depth).IsComplexAxialMinimiserDefined
-      𝔫.cubeTest.hG ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.a₀v V₀ U₀ ρ B₆ (V₀.toLayer _))
-    (hρ : 0 < ρ) (hU₀ : SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) U₀ ∈
-      regularFields (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      𝔫.cubeTest.hG (ℓ.componentSupport X) 𝔫.cubeTest.a₀v V₀ U₀ ρ B₆ (V₀.toLayer _))
+    (hρ : 0 < ρ) (hU₀ : SupportField.restrict (ℓ.componentSupport X) U₀ ∈
+      regularFields (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         𝔫.cubeTest.hG α) (hα : α < α') (hα' : K.IsOperationClass Kd eMc α')
     (hα'₁ : α' ≤ K.B₃ * K.a₁v) {B' : ∀ i, Fin 4 × Site (C.cellNum i) → Mat} {δ : ℝ} (hδ : 0 ≤ δ)
     (hB' : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, B' i b ∈ G.lie ∧ ‖B' i b‖ ≤ δ)
     {w : Site C.size × Fin 4 × Fin 4 → ℝ} (hw : ∀ p, |w p| ≤ 1) {β D₀ : ℝ} (hβ : 0 ≤ β)
-    (hU₀β : ∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), w p ≠ 0 → (plaqDev U₀ p : ℝ) ≤
+    (hU₀β : ∀ p ∈ plaquettesIn (ℓ.componentSupport X), w p ≠ 0 → (plaqDev U₀ p : ℝ) ≤
       β * (C.spacing 0 / C.spacing ((hX.stageLocalSeq hL 𝔫 P.depth).plaqMinLayer p)) ^ 2)
-    (hfar : ∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), w p ≠ 0 →
+    (hfar : ∀ p ∈ plaquettesIn (ℓ.componentSupport X), w p ≠ 0 →
       ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ y ∈ hX.boxBondEnds hL,
         D₀ ≤ (hX.stageLocalSeq hL 𝔫 P.depth).siteDist
           (SmallFieldBlocks.bc (hX.stageLocalSeq hL 𝔫 P.depth).toDomSeq z) y) :
     ‖(hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-        ((C.pi n ℓ.ord_le).unionSites X) V₀ U₀ ρ B₆ w (hX.boxFieldRows hL 𝔫 B')‖ ≤
+        (ℓ.componentSupport X) V₀ U₀ ρ B₆ w (hX.boxFieldRows hL 𝔫 B')‖ ≤
       240 * (L : ℝ) ^ 4 * Q.Cc * summationC1 L (1 / 2) (Q.δ₂ / 2) *
         (2 * P.depth * (100 * (C.L * C.M * C.R (P.oldOrder n + 1)) : ℝ) ^ 4) * β * δ *
           Real.exp (-(Q.δ₂ / 4 * D₀)) := by
@@ -330,7 +330,7 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_le
       ∀ (B' : ∀ i, Fin 4 × Site (C.cellNum i) → Mat) (δ : ℝ), 0 ≤ δ →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, B' i b ∈ G.lie ∧ ‖B' i b‖ ≤ δ) →
       ‖(hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-          ((C.pi n ℓ.ord_le).unionSites X) (Data.averages 𝔫.cubeTest.hr (F.gauge u)) (F.gauge u)
+          (ℓ.componentSupport X) (Data.averages 𝔫.cubeTest.hr (F.gauge u)) (F.gauge u)
           (Kd.Cd * a) Kd.B₆ (ℓ.boxShellActionWeight P.toOperationParams X)
           (hX.boxFieldRows hL 𝔫 B')‖ ≤
         C₀ * (C.M * C.R (P.oldOrder n + 1)) ^ 4 * P.depth * δ *
@@ -372,7 +372,7 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_le
     (h5.trans (by linarith)) V hV R F hF u hu
   obtain ⟨hdefd, hzero⟩ := hbase a ha haK
   set D := hX.stageLocalSeq hL 𝔫 P.depth with hD
-  set Z := (C.pi n ℓ.ord_le).unionSites X with hZ
+  set Z := ℓ.componentSupport X with hZ
   set α := K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε with hαdef
   have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
   have hα₀ : 0 ≤ α := by positivity

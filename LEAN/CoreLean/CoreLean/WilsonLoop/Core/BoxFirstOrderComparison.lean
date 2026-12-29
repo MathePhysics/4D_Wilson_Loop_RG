@@ -173,14 +173,14 @@ variable [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
 `thm:minimiser`(i′), `lem:action`(ii)), for regular data of the last stage and every weight. -/
 theorem plaquetteActionOn_eq_localMinimiser (hS : 𝔫.MinimiserSetting K hr hG eMc) (ha : a ≤ K.a₁v)
     (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) W a)
-    {U : SupportField G ((C.pi n ℓ.ord_le).unionSites X)}
-    (hU : IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.componentSupport X) W a)
+    {U : SupportField G (ℓ.componentSupport X)}
+    (hU : IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
       𝔫.cubeTest.hG 𝔫.cubeTest.a₀v W U) {F : Config N C.size}
-    (hF : ∀ b (hb : b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X)), (U ⟨b, hb⟩ : Matˣ) = F b.1 b.2)
+    (hF : ∀ b (hb : b ∈ bondsIn (ℓ.componentSupport X)), (U ⟨b, hb⟩ : Matˣ) = F b.1 b.2)
     (ζ : Site C.size × Fin 4 × Fin 4 → ℝ) :
-    plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ F =
-      plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ
+    plaquetteActionOn (ℓ.componentSupport X) ζ F =
+      plaquetteActionOn (ℓ.componentSupport X) ζ
         ((hX.localMinimiser hL 𝔫 P.depth W).extend 1).toConfig := by
   obtain ⟨u, hu⟩ := exists_gauge_eq_localMinimiser hS ha hW hU
   refine (plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := fun x ↦ (u x : Matˣ)) fun b hb ↦ ?_).symm
@@ -196,21 +196,21 @@ and the moved configuration at the base has the action of the minimal configurat
 theorem plaquetteActionOn_localMinimiser_expMul (hS : 𝔫.MinimiserSetting K hr hG eMc)
     (ha : a ≤ K.a₁v) {V : Data G C.toScales} {U : GField G C.size} {ρ B₆ s : ℝ}
     (hbase : (hX.stageLocalSeq hL 𝔫 P.depth).IsSupportBackgroundBase 𝔫.cubeTest.hG
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.a₀v V U ρ B₆)
+      (ℓ.componentSupport X) 𝔫.cubeTest.a₀v V U ρ B₆)
     {β : ∀ i, Fin 4 × Site (C.cellNum i) → LieSpace 𝔫.cubeTest.hG}
     (hβ : ‖(hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β‖ ≤ s) (hsρ : s ≤ ρ)
     (hs₄ : s ≤ 1 / 4)
     (hreg : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) (Data.expMul 𝔫.cubeTest.hG β V) a)
+      (ℓ.componentSupport X) (Data.expMul 𝔫.cubeTest.hG β V) a)
     (ζ : Site C.size × Fin 4 × Fin 4 → ℝ) :
     WilsonLoop.layerRows ((Data.expMul 𝔫.cubeTest.hG β V).toLayer (hX.stageLocalSeq hL 𝔫 P.depth))
         (V.toLayer (hX.stageLocalSeq hL 𝔫 P.depth)) =
       (hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β ∧
-    plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ
+    plaquetteActionOn (ℓ.componentSupport X) ζ
         ((hX.stageLocalSeq hL 𝔫 P.depth).complexAxialMinimiser 𝔫.cubeTest.hG
-          ((C.pi n ℓ.ord_le).unionSites X) V U ρ B₆
+          (ℓ.componentSupport X) V U ρ B₆
           ((Data.expMul 𝔫.cubeTest.hG β V).toLayer (hX.stageLocalSeq hL 𝔫 P.depth))) =
-      plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ
+      plaquetteActionOn (ℓ.componentSupport X) ζ
         ((hX.localMinimiser hL 𝔫 P.depth (Data.expMul 𝔫.cubeTest.hG β V)).extend 1).toConfig := by
   have H := hS.minimiserHyp_stageLocalSeq hX hL P.depth
   set D := hX.stageLocalSeq hL 𝔫 P.depth with hD
@@ -257,24 +257,24 @@ theorem HasSupportMovedMinimiser.exists_norm_action_expMul_sub_fderiv_le
         (hX : ℓ.IsSmallOld P.toOperationParams X),
       ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ → ∀ (V : Data G C.toScales) (U : GField G C.size),
       IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) V ε →
-      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.componentSupport X) V ε →
+      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         𝔫.cubeTest.hG 𝔫.cubeTest.a₀v V (SupportField.restrict _ U) →
       ∀ (β : ∀ i, Fin 4 × Site (C.cellNum i) → LieSpace 𝔫.cubeTest.hG) (s : ℝ), 0 < s → s < ε →
       (∀ i b, ‖LieSpace.val (β i b)‖ ≤ s) →
       IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) (Data.expMul 𝔫.cubeTest.hG β V) (Cr * ε) ∧
+        (ℓ.componentSupport X) (Data.expMul 𝔫.cubeTest.hG β V) (Cr * ε) ∧
       ∀ ζ : Site C.size × Fin 4 × Fin 4 → ℝ,
-      plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ U.toConfig =
-        plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ
+      plaquetteActionOn (ℓ.componentSupport X) ζ U.toConfig =
+        plaquetteActionOn (ℓ.componentSupport X) ζ
           ((hX.localMinimiser hL 𝔫 P.depth V).extend 1).toConfig ∧
-      ‖plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ ((hX.localMinimiser hL 𝔫 P.depth
+      ‖plaquetteActionOn (ℓ.componentSupport X) ζ ((hX.localMinimiser hL 𝔫 P.depth
             (Data.expMul 𝔫.cubeTest.hG β V)).extend 1).toConfig -
-          plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ U.toConfig -
+          plaquetteActionOn (ℓ.componentSupport X) ζ U.toConfig -
           (hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-            ((C.pi n ℓ.ord_le).unionSites X) V U (Kd.Cd * ε) Kd.B₆ ζ
+            (ℓ.componentSupport X) V U (Kd.Cd * ε) Kd.B₆ ζ
             ((hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β)‖ ≤
-        C₁ * s ^ 2 * ∑ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), |ζ p| *
+        C₁ * s ^ 2 * ∑ p ∈ plaquettesIn (ℓ.componentSupport X), |ζ p| *
           (C.spacing 0 / C.spacing ((hX.stageLocalSeq hL 𝔫 P.depth).plaqMinLayer p)) ^ 4 := by
   obtain ⟨c₁, Cr, hc₁, hCr, hdata⟩ := exists_isRegularData_expMul hr hG L
   have hB₃ := K.B₃_pos
@@ -315,7 +315,7 @@ theorem HasSupportMovedMinimiser.exists_norm_action_expMul_sub_fderiv_le
   obtain rfl := h𝔫.r_eq
   have H := h𝔫.minimiserHyp_stageLocalSeq hX hL P.depth
   set D := hX.stageLocalSeq hL 𝔫 P.depth with hD
-  set Z := (C.pi n ℓ.ord_le).unionSites X with hZ
+  set Z := ℓ.componentSupport X with hZ
   have hβn : ‖D.lieRows 𝔫.cubeTest.hG β‖ ≤ s := (pi_norm_le_iff_of_nonneg hs₁.le).2 fun c ↦ hβ _ _
   have hreg : IsRegularData 𝔫.cubeTest.hr D Z (Data.expMul 𝔫.cubeTest.hG β V) (Cr * ε) :=
     hdata rfl D H.two_mul_L_le (h𝔫.stageSupport hX hL P.depth) (by linarith [K.two_le_eM₁])
@@ -394,22 +394,22 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_sub_le
       ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
       ∀ (V₁ V₂ : Data G C.toScales) (U₁ U₂ : GField G C.size),
       IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) V₁ ε →
+        (ℓ.componentSupport X) V₁ ε →
       IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) V₂ ε →
+        (ℓ.componentSupport X) V₂ ε →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi,
         b ∉ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → V₂ i b.1 b.2 = V₁ i b.1 b.2) →
-      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         𝔫.cubeTest.hG 𝔫.cubeTest.a₀v V₁ (SupportField.restrict _ U₁) →
-      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         𝔫.cubeTest.hG 𝔫.cubeTest.a₀v V₂ (SupportField.restrict _ U₂) →
       ∀ (B' : ∀ i, Fin 4 × Site (C.cellNum i) → Mat) (δ : ℝ), 0 ≤ δ →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, B' i b ∈ G.lie ∧ ‖B' i b‖ ≤ δ) →
       ‖(hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-          ((C.pi n ℓ.ord_le).unionSites X) V₁ U₁ (Kd.Cd * ε) Kd.B₆
+          (ℓ.componentSupport X) V₁ U₁ (Kd.Cd * ε) Kd.B₆
           (ℓ.boxShellActionWeight P.toOperationParams X) (hX.boxFieldRows hL 𝔫 B') -
           (hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-            ((C.pi n ℓ.ord_le).unionSites X) V₂ U₂ (Kd.Cd * ε) Kd.B₆
+            (ℓ.componentSupport X) V₂ U₂ (Kd.Cd * ε) Kd.B₆
             (ℓ.boxShellActionWeight P.toOperationParams X) (hX.boxFieldRows hL 𝔫 B')‖ ≤
         C₀ * (C.M * C.R (P.oldOrder n + 1)) ^ 4 * P.depth * ε * δ *
           Real.exp (-(Q.δ₂ / 8 * (C.M * C.R (P.oldOrder n)))) := by
@@ -446,7 +446,7 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_sub_le
   obtain rfl := h𝔫.r_eq
   have H := h𝔫.minimiserHyp_stageLocalSeq hX hL P.depth
   set D := hX.stageLocalSeq hL 𝔫 P.depth with hD
-  set Z := (C.pi n ℓ.ord_le).unionSites X with hZ
+  set Z := ℓ.componentSupport X with hZ
   set ζ := ℓ.boxShellActionWeight P.toOperationParams X
   set β := hX.boxLieField hL 𝔫.cubeTest.hG B' with hβ
   set x : ℝ := C.M * C.R (P.oldOrder n) with hx
@@ -504,12 +504,14 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_sub_le
   have hpair {W₁ W₂ : Data G C.toScales} (hW₁ : IsRegularData 𝔫.cubeTest.hr D Z W₁ (Cr * ε))
       (hW₂ : IsRegularData 𝔫.cubeTest.hr D Z W₂ (Cr * ε))
       (hW : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi,
-        b ∉ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → W₂ i b.1 b.2 = W₁ i b.1 b.2) :=
-    Label.IsSmallOld.IsLastStagePair.norm_action_boxShellActionWeight_sub_le
+        b ∉ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → W₂ i b.1 b.2 = W₁ i b.1 b.2) := by
+    have h := Label.IsSmallOld.IsLastStagePair.norm_action_boxShellActionWeight_sub_le
       (F₁ := (hX.localMinimiser hL 𝔫 P.depth W₁).extend 1)
       (F₂ := (hX.localMinimiser hL 𝔫 P.depth W₂).extend 1)
       ⟨by positivity, hW₁, hW₂, hW, SupportField.restrict_extend _ _,
         SupportField.restrict_extend _ _⟩ h𝔫 h𝔱 hQ hs hsm
+    rwa [hX.plaquetteActionOn_boxShellActionWeight_eq,
+      hX.plaquetteActionOn_boxShellActionWeight_eq] at h
   have hd₀ := hpair (hV₁.mono hεCr) (hV₂.mono hεCr) hV
   have hd₁ := hpair hreg₁ hreg₂ fun i hi b hb hbW ↦ by
     rw [Data.expMul_apply, Data.expMul_apply, hV i hi b hb hbW]
@@ -551,7 +553,7 @@ theorem Label.IsSmallOld.LastStageFields.isMinimal_averages {C : CubeSystem} {n 
     (h : hX.LastStageFields hL 𝔫 α δ ϑ B' W U₀) (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc)
     (hα : (C.L : ℝ) ^ 2 * α ≤ regAvgSmallConst G 𝔫.cubeTest.r C.L)
     (hα₁ : 2 * ((C.L : ℝ) ^ 2 * α) ≤ K.a₁v) :
-    IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+    IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
       𝔫.cubeTest.hG 𝔫.cubeTest.a₀v (Data.averages 𝔫.cubeTest.hr U₀)
       (SupportField.restrict _ U₀) :=
   have H := h𝔫.minimiserHyp_freeSeq ℓ.ord_le (CubeGrid.isUnion_unionSites X)
@@ -559,9 +561,10 @@ theorem Label.IsSmallOld.LastStageFields.isMinimal_averages {C : CubeSystem} {n 
   have hΩ := hX.stageLocalSeq_depth_Ω_subset_freeSeq_Ω hL 𝔫
   H'.minimalOrbit.isMinimal_of_isCritical H'.two_mul_L_le H'.containsLayerBlocks
     (by have := h.α_nonneg; positivity) (hα₁.trans h𝔫.a₁v_eq.ge)
-    (h.isRegularData_averages_of_Ω_subset H'.two_mul_L_le H'.hasCollar Subset.rfl hΩ hα)
+    (h.isRegularData_averages_of_Ω_subset H'.two_mul_L_le H'.hasCollar
+      (ℓ.componentSupport_subset X) hΩ hα)
     (h.isCritical.restrict_averages_of_Ω_subset hΩ H.two_mul_L_le H'.two_mul_L_le H.hasCollar
-      H'.hasCollar Subset.rfl)
+      H'.hasCollar (ℓ.componentSupport_subset X))
 
 /-- **The comparison of the first orders at the base of the Wilson terms and at the background of
 the box** (Core, the proof of `prop:wilson-terms`, step (5b), "The comparison on `Y`").  In the
@@ -586,10 +589,10 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_reference_sub
       ∀ (B' : ∀ i, Fin 4 × Site (C.cellNum i) → Mat) (δ : ℝ), 0 ≤ δ →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, B' i b ∈ G.lie ∧ ‖B' i b‖ ≤ δ) →
       ‖(hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-          ((C.pi n ℓ.ord_le).unionSites X) W₀ U₀ (Kd.Cd * ε) Kd.B₆
+          (ℓ.componentSupport X) W₀ U₀ (Kd.Cd * ε) Kd.B₆
           (ℓ.boxShellActionWeight P.toOperationParams X) (hX.boxFieldRows hL 𝔫 B') -
           (hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-            ((C.pi n ℓ.ord_le).unionSites X) (Data.averages 𝔫.cubeTest.hr U') U' (Kd.Cd * ε)
+            (ℓ.componentSupport X) (Data.averages 𝔫.cubeTest.hr U') U' (Kd.Cd * ε)
             Kd.B₆ (ℓ.boxShellActionWeight P.toOperationParams X) (hX.boxFieldRows hL 𝔫 B')‖ ≤
         C₀ * (C.M * C.R (P.oldOrder n + 1)) ^ 4 * P.depth * ε * δ *
           Real.exp (-(Q.δ₂ / 8 * (C.M * C.R (P.oldOrder n)))) := by
@@ -603,7 +606,8 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_reference_sub
     linarith
   have H₀ := h𝔫.minimiserHyp_stageLocalSeq hX hL P.depth
   refine H C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX ε hε hε₁ W₀ _ U₀ U' h.isRegularData
-    ((h.isRegularData_averages_of_Ω_subset H₀.two_mul_L_le H₀.hasCollar Subset.rfl
+    ((h.isRegularData_averages_of_Ω_subset H₀.two_mul_L_le H₀.hasCollar
+      (ℓ.componentSupport_subset X)
       (hX.stageLocalSeq_depth_Ω_subset_freeSeq_Ω hL 𝔫) hα).mono hαε) (fun i hi b hb hbW ↦ ?_)
     (hU₀ ▸ H₀.minimalOrbit.isMinimal_of_isCritical H₀.two_mul_L_le H₀.containsLayerBlocks hε.le
       (hε₃.trans h𝔫.a₁v_eq.ge) h.isRegularData

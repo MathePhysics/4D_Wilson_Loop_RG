@@ -182,29 +182,30 @@ of `V` and of `M^n(F)`, each for its sequence and on its support. -/
 structure AreSmallOld.WilsonTailMinimisers (F c₁ c₃ c₀ U₀ Uₙ : GField G C.size)
     (V₁ V₀ : Data G C.toScales) (V : GField G (C.cellNum n)) : Prop where
   /-- Minimality of the third link. -/
-  body_min : IsMinimal 𝔟.hr B (Y₁ ∩ ℓ.chainNewSupport 𝒳) 𝔟.hG 𝔟.a₀v V₁
-    (restrict (Y₁ ∩ ℓ.chainNewSupport 𝒳) c₁)
+  body_min : IsMinimal 𝔟.hr B (Y₁ ∩ ℓ.supportPlus) 𝔟.hG 𝔟.a₀v V₁
+    (restrict (Y₁ ∩ ℓ.supportPlus) c₁)
   /-- Minimality for the full averages. -/
   full_min : IsMinimal 𝔟.hr E (Y₃ ∩ ℓ.chainNewSupport 𝒳) 𝔟.hG 𝔟.a₀v (Data.averages 𝔟.hr F)
     (restrict (Y₃ ∩ ℓ.chainNewSupport 𝒳) c₃)
   /-- Minimality for the data of the label in the component. -/
-  label_min : IsMinimal 𝔟.hr D W 𝔟.hG 𝔟.a₀v V₀ (restrict W c₀)
+  label_min : IsMinimal 𝔟.hr D (ℓ.componentSupport X) 𝔟.hG 𝔟.a₀v V₀
+    (restrict (ℓ.componentSupport X) c₀)
   /-- Minimality for the box datum. -/
   box_min : IsMinimal 𝔟.hr S W 𝔟.hG 𝔟.a₀v (cubeData C 𝔟.hr n ℓ.ord_le V) (restrict W U₀)
   /-- Minimality for the free datum. -/
   free_min : IsMinimal 𝔟.hr S W 𝔟.hG 𝔟.a₀v
     (cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n)) (restrict W Uₙ)
   /-- Axial gauge of the third link. -/
-  body_ax : ∃ τ, (B).IsAxialGaugeOn (Y₁ ∩ ℓ.chainNewSupport 𝒳)
+  body_ax : ∃ τ, (B).IsAxialGaugeOn (Y₁ ∩ ℓ.supportPlus)
     (TransportRule.ofRetained C.toScales 𝔟.hr 𝔟.hG τ) 𝔟.hr V₁
-    (restrict (Y₁ ∩ ℓ.chainNewSupport 𝒳) c₁)
+    (restrict (Y₁ ∩ ℓ.supportPlus) c₁)
   /-- Axial gauge of the full configuration. -/
   full_ax : ∃ τ, (E).IsAxialGaugeOn (Y₃ ∩ ℓ.chainNewSupport 𝒳)
     (TransportRule.ofRetained C.toScales 𝔟.hr 𝔟.hG τ) 𝔟.hr (Data.averages 𝔟.hr F)
     (restrict (Y₃ ∩ ℓ.chainNewSupport 𝒳) c₃)
   /-- Axial gauge of the label minimiser. -/
-  label_ax : ∃ τ, (D).IsAxialGaugeOn W (TransportRule.ofRetained C.toScales 𝔟.hr 𝔟.hG τ)
-    𝔟.hr V₀ (restrict W c₀)
+  label_ax : ∃ τ, (D).IsAxialGaugeOn (ℓ.componentSupport X)
+    (TransportRule.ofRetained C.toScales 𝔟.hr 𝔟.hG τ) 𝔟.hr V₀ (restrict (ℓ.componentSupport X) c₀)
   /-- Axial gauge of the box minimiser. -/
   box_ax : ∃ τ, (S).IsAxialGaugeOn W (TransportRule.ofRetained C.toScales 𝔟.hr 𝔟.hG τ)
     𝔟.hr (cubeData C 𝔟.hr n ℓ.ord_le V) (restrict W U₀)
@@ -219,9 +220,9 @@ minimiser, `c₀` of `def:label-data`, enters only the local part. Each `IsWilso
 records regularity with `2a_⋆` and discrepancy at most `b` on the common layer bonds in
 the shell on the grid `𝗋_n`. Only the five pairs used by the proof are needed.
 
-Outside `W_h` the plaquettes of `c₁` have the bound `t` everywhere on the body, and those of
-`c_X^{(0)}` everywhere on `X`, as in the Core. The Wilson tail uses the first in `X^{∼1}` only, and
-the terms of the cubes of `def:left-behind`(K4) outside `X^{∼1}` use it there (`ω'_T` of
+Outside `W_h` the plaquettes of `c₁` have the bound `t` everywhere on the body in `W⁺`, and those of
+`c_X^{(0)}` everywhere on `X ∩ W⁺`, as in the Core. The Wilson tail uses the first in `X^{∼1}` only,
+and the terms of the cubes of `def:left-behind`(K4) outside `X^{∼1}` use it there (`ω'_T` of
 `prop:lumped-real`).  The second is a hypothesis of the lemma which its proof does not use. -/
 structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
     (F c₁ c₃ c₀ U₀ Uₙ : GField G C.size) (V₁ V₀ : Data G C.toScales)
@@ -239,7 +240,8 @@ structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
   /-- The free configuration at the top averages of `F`. -/
   free_eq : EqOnBondsIn W free Uₙ.toConfig
   /-- Data of (1) on the two localisations of the label. -/
-  innerData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b B D (Y₁ ∩ ℓ.chainNewSupport 𝒳) W V₁ V₀
+  innerData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b B D (Y₁ ∩ ℓ.supportPlus)
+    (ℓ.componentSupport X) V₁ V₀
   /-- Data of (2) for the full and free minimisers. -/
   freeData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b E S (Y₃ ∩ ℓ.chainNewSupport 𝒳) W
     (Data.averages 𝔟.hr F) (cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n))
@@ -248,14 +250,20 @@ structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
     (cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n))
   /-- Data of (4) on the two body supports. -/
   outerData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b E B (Y₃ ∩ ℓ.chainNewSupport 𝒳)
-    (Y₁ ∩ ℓ.chainNewSupport 𝒳) (Data.averages 𝔟.hr F) V₁
+    (Y₁ ∩ ℓ.supportPlus) (Data.averages 𝔟.hr F) V₁
   /-- Data of (5) on the component. -/
-  collarData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b D S W W V₀ (cubeData C 𝔟.hr n ℓ.ord_le V)
+  collarData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b D S (ℓ.componentSupport X) W V₀
+    (cubeData C 𝔟.hr n ℓ.ord_le V)
+  /-- At the bonds of `X` with no end in `Ω₁` the third link and the configuration of the label have
+  one value: these are bonds of the layer `0`, where both are the prescribed datum `V₀` of the
+  label, in `W⁺` by the constraint and off `W⁺` by the continuation. -/
+  layerZero_eq : ∀ b ∈ bondsIn W, b.2 ∉ ℓ.Ω 1 → b.2 + unit _ b.1 ∉ ℓ.Ω 1 →
+    c₁ b.1 b.2 = c₀ b.1 b.2
   /-- Plaquettes of `c₁` on the body outside the old region, in the layer of the base point. -/
-  body_plaq : ∀ p ∈ plaquettesIn Y₁, p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
+  body_plaq : ∀ p ∈ plaquettesIn (Y₁ ∩ ℓ.supportPlus), p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
     (plaqDev c₁ p : ℝ) ≤ t * (C.spacing 0 / C.spacing ((B).toDomSeq.sc p.1)) ^ 2
   /-- Plaquettes of `c_X^{(0)}` on `X` outside the old region, in its own layer units. -/
-  label_plaq : ∀ p ∈ plaquettesIn W, p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
+  label_plaq : ∀ p ∈ plaquettesIn (ℓ.componentSupport X), p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
     (plaqDev c₀ p : ℝ) ≤ t * (C.spacing 0 / C.spacing ((D).toDomSeq.sc p.1)) ^ 2
 
 /-- **The trivial field** (Core, `lem:wilson-tail`). For any positive regularity
@@ -281,6 +289,7 @@ theorem AreSmallOld.isWilsonTailAt_one (hX : X ∈ 𝒳) {aStar : ℝ} (ha : 0 <
     | exact isMinimal_one 𝔟.hr _ _ 𝔟.hG hv
     | exact ⟨τ, ax _ _⟩
     | intros; exact le_rfl
+    | intros; trivial
     | trivial
 
 end Label

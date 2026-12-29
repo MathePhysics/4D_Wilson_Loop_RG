@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ComplexComparisonPair
 public import CoreLean.WilsonLoop.Core.OldRegionWeight
+public import CoreLean.WilsonLoop.Core.StageActionSupport
 
 /-!
 # The response of the action of a stage to its data — `prop:wilson-local-complex`, Step B
@@ -58,11 +59,11 @@ by `prop:comparison`(ii) and `lem:weighted-action`): there are `δ > 0`, `C ≥ 
 depending on the numbers `K` and `Kd` only, with the following property.  Let `M_c ≥ ϱ`, let the
 data at the real centre `Z` be regular with the constant `a ≤ c₀`, and let `W₁`, `W₂` be complex
 data which on the bonds of the layers of the stage `m` are moves of those of the centre by at most
-`s`, `9s ≤ a`.  Let `|ζ| ≤ ω_x` be a weight on the plaquettes in `Y ⊆ X` based at `x` which vanishes
-unless `x` lies in `Q`, and let the plaquettes `p` of nonzero weight of the configuration `c^{(m)}`
-of the centre have `|c^{(m)}(∂p) - 1| ≤ α_x (a₀/a_i)²`, `i` the layer of `x`.  Let the rows `b₁`,
-`b₂` of `W₁`, `W₂` against the data of the centre have from every `x` in `Q` the growth `δ` with the
-number `β_x`, `C β_x < 1/4096`, and `b₂ - b₁` with the number `κ_x`.  Then
+`s`, `9s ≤ a`.  Let `|ζ| ≤ ω_x` be a weight on the plaquettes in `Y ⊆ X ∩ W⁺` based at `x` which
+vanishes unless `x` lies in `Q`, and let the plaquettes `p` of nonzero weight of the configuration
+`c^{(m)}` of the centre have `|c^{(m)}(∂p) - 1| ≤ α_x (a₀/a_i)²`, `i` the layer of `x`.  Let the
+rows `b₁`, `b₂` of `W₁`, `W₂` against the data of the centre have from every `x` in `Q` the growth
+`δ` with the number `β_x`, `C β_x < 1/4096`, and `b₂ - b₁` with the number `κ_x`.  Then
 
 `|A(ζ, U^{ax}_X(W₂)) - A(ζ, U^{ax}_X(W₁))| ≤
   252 ∑_{x ∈ Q} ω_x C κ_x (√𝗇 α_x + 80 C β_x)(a₀/a_i)⁴`. -/
@@ -80,7 +81,7 @@ theorem HasSupportMovedMinimiser.exists_norm_action_pairMinimiser_sub_le
         ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex i) s (W₁ i)) →
       (∀ i (hi : i ≤ C.k), G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds i hi)
         ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex i) s (W₂ i)) →
-      ∀ {Y : Finset (Site C.size)}, Y ⊆ (C.pi n ℓ.ord_le).unionSites X →
+      ∀ {Y : Finset (Site C.size)}, Y ⊆ ℓ.componentSupport X →
       ∀ {ζ : Site C.size × Fin 4 × Fin 4 → ℝ} {w₀ : Site C.size → ℝ}, (∀ x, 0 ≤ w₀ x) →
       (∀ p ∈ plaquettesIn Y, |ζ p| ≤ w₀ p.1) →
       ∀ {Q : Finset (Site C.size)}, (∀ p ∈ plaquettesIn Y, ζ p ≠ 0 → p.1 ∈ Q) →
@@ -358,11 +359,13 @@ theorem HasSupportMovedMinimiser.exists_norm_action_oldNbhd_sub_le
   obtain ⟨δ, C₂, ϱ, c₁, hδ, hC₂, hc₁, H₁⟩ := hS.exists_norm_action_pairMinimiser_sub_le hK
   have hB₃ := K.B₃_pos
   have ha₁v := K.a₁v_pos
+  have hCd' : 1 ≤ Kd.Cd' := by linarith [Kd.one_add_four_mul_Cd_le, Kd.one_le_Cd]
+  have hCd₀ : 0 < Kd.Cd' := by linarith
   have hL₀ : (0 : ℝ) < L := Nat.cast_pos.2 K.L_pos
   have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (Nat.cast_pos.2 (NeZero.pos N))
   refine ⟨252 * C₂ * 48 * L ^ 8 * 100 ^ 4 * (Real.sqrt N + 80 * C₂ * (L ^ 3 + 48) + Real.exp δ),
     δ / 6, max ϱ (Real.log L * (8 / δ)),
-    min (min c₁ K.a₁v) (min (1 / 16) (min (1 / 512 / (Real.sqrt N * (L ^ 2 * K.B₃ + 1)))
+    min (min c₁ (K.a₁v / Kd.Cd')) (min (1 / 16) (min (1 / 512 / (Real.sqrt N * (L ^ 2 * K.B₃ + 1)))
       (1 / 16384 / (C₂ * (L ^ 3 + 48) + 1)))), by positivity, by positivity, by positivity, ?_⟩
   intro eMc hMc hϱ C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX Z a ha hac hZ m hm W₁ W₂ s β κ hs hsa h h₁ hβc hκc J hJ
     hdiff α hα hαc hP ζ w₀ hw₀ hζ hζY
@@ -373,13 +376,15 @@ theorem HasSupportMovedMinimiser.exists_norm_action_oldNbhd_sub_le
   simp only [le_min_iff] at hac hβc hκc hαc
   simp only [max_le_iff] at hϱ
   obtain ⟨hϱ₁, hϱ₂⟩ := hϱ
+  have haK := (le_div_iff₀' hCd₀).1 hac.1.2
+  have ha₁ : a ≤ K.a₁v := (le_mul_of_one_le_left ha hCd').trans haK
   have hL₁ : (1 : ℝ) ≤ L := by exact_mod_cast K.L_pos
   have H := h𝔫.minimiserHyp_stageLocalSeq hX hL m
   have hU' := h𝔫.localMinimiser_eq_axialMinimiser h𝔱 hX hL m
     (hX.realLabelData hL 𝔫 Z.data Z.coord m)
   have hUreg := H.axialMinimiser_mem_regularFields
     (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) ha
-    (hac.1.2.trans h𝔫.a₁v_eq.ge) (hZ.isRegularData m (by omega))
+    (ha₁.trans h𝔫.a₁v_eq.ge) (hZ.isRegularData m (by omega))
   rw [← hU'] at hUreg
   have hRM : (L : ℝ) ^ eMc ≤ ((27 * L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ) := by
     rw [h𝔫.eMc_eq]
@@ -459,10 +464,21 @@ theorem HasSupportMovedMinimiser.exists_norm_action_oldNbhd_sub_le
               exact_mod_cast (by omega : J - 2 - (hX.stageLocalSeq hL 𝔫 m).toDomSeq.sc x +
                 (hX.stageLocalSeq hL 𝔫 m).toDomSeq.sc x + 1 ≤ c.scale - 1)
             linarith
+  -- the data agree on the layer zero, so that the plaquettes off the support cancel
+  have hsupp := plaquettesIn_mono (ℓ.componentSupport_subset X)
+  have hs9 : s ≤ 1 / 9 := by linarith [hac.2.1]
+  rw [hS.plaquetteActionOn_pairMinimiser_sub_eq hMc h𝔫 ha haK hZ (by omega)
+    ((by linarith : s ≤ a).trans (le_mul_of_one_le_left ha Kd.one_le_Cd))
+    (by linarith [Real.log_two_gt_d9]) (DomainSeq.exists_rows_of_isMoveOn hs hs9 h.isMoveOn_left)
+    (DomainSeq.exists_rows_of_isMoveOn hs hs9 h.isMoveOn_right)
+    (fun b _ _ hb ↦ by_contra fun hne ↦ by
+      have h₀ := (hdiff 0 (Nat.zero_le _) _ hb hne).1
+      have h₁ := hX.isActive.one_le_oldOrder
+      omega) ζ]
   have key := H₁ hMc hϱ₁ h𝔫 h𝔱 ha hac.1.1 hZ (m := m) (by omega) hs hsa h.isMoveOn_left
-    h.isMoveOn_right subset_rfl (w₀ := fun _ ↦ w₀) (fun _ ↦ hw₀) hζ
+    h.isMoveOn_right subset_rfl (w₀ := fun _ ↦ w₀) (fun _ ↦ hw₀) (fun p hp ↦ hζ p (hsupp hp))
     (Q := ℓ.oldNbhd X (P.oldOrder n) 3)
-    (fun p hp h0 ↦ (mem_plaquettesIn.1 (hζY p hp h0)).2 (mem_plaqCorners_self ..))
+    (fun p hp h0 ↦ (mem_plaquettesIn.1 (hζY p (hsupp hp) h0)).2 (mem_plaqCorners_self ..))
     (α := fun x ↦ if x ∈ ℓ.oldNbhd X (P.oldOrder n) 2 then (C.L : ℝ) ^ 2 * (K.B₃ * a) else α)
     (β := fun _ ↦ β') (fun x _ ↦ by split_ifs; exacts [hαin₀, hα])
     (fun x _ ↦ by split_ifs; exacts [hαin, hαs]) (fun p hp h0 ↦ ?_) (fun _ _ ↦ hβ'₀)
@@ -511,10 +527,10 @@ theorem HasSupportMovedMinimiser.exists_norm_action_oldNbhd_sub_le
       _ = _ := by ring
   · split_ifs with hx₂
     · exact DomainSeq.plaqDev_extend_le_of_mem_regularFields_sc _ _ (by positivity) hUreg 1 hp
-    · refine (hP p (hζY p hp h0) fun h' ↦ hx₂ ((mem_plaquettesIn.1 h').2
+    · refine (hP p (hζY p (hsupp hp) h0) fun h' ↦ hx₂ ((mem_plaquettesIn.1 h').2
         (mem_plaqCorners_self ..))).trans ?_
       have hsc := C.spacing_monotone (hX.sc_stageLocalSeq_le hL 𝔫 hm
-        ((mem_plaquettesIn.1 (hζY p hp h0)).2 (mem_plaqCorners_self ..)))
+        ((mem_plaquettesIn.1 (hζY p (hsupp hp) h0)).2 (mem_plaqCorners_self ..)))
       have h₀ := C.spacing_pos 0
       have h₁ := C.spacing_pos ((hX.stageLocalSeq hL 𝔫 m).toDomSeq.sc p.1)
       gcongr

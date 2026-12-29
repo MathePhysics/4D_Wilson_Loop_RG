@@ -239,11 +239,38 @@ theorem isUnion_cells_oldNbhd_oldOrder (P : OperationParams) (k : ℕ) :
       (hj.trans_le ℓ.ord_le) (Nat.le_succ _)).trans (C.cells_side_dvd_r _))
   · simpa [oldNbhd, hj] using CubeGrid.isUnion_empty
 
+variable (P X) in
+/-- The support `Y_h ∩ W⁺` contains the blocks of the bonds of the layers of the sequence of the
+box (Core, `def:box-fluctuation`(v)). -/
+theorem containsLayerBlocks_boxHalfSites (𝔫 : StageNumbers C G) :
+    (ℓ.boxHalfSeq P X 𝔫).ContainsLayerBlocks (ℓ.boxHalfSites P X) :=
+  ℓ.hasCollar_supportPlus.containsLayerBlocks_inter C.two_mul_L_le_mul_pow_eM
+    (fun i ↦ DomainSeq.localisedSeq_Ω_subset i)
+    (isUnion_cells_oldNbhd_oldOrder P.toOperationParams 3)
+    (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self _))
+
+variable (P X) in
+/-- The support `Y_h ∩ W⁺` contains the blocks of the data plaquettes of the sequence of the
+box (Core, `def:box-fluctuation`(v)). -/
+theorem containsPlaquetteBlocks_boxHalfSites (𝔫 : StageNumbers C G) :
+    (ℓ.boxHalfSeq P X 𝔫).ContainsPlaquetteBlocks (ℓ.boxHalfSites P X) :=
+  ℓ.hasCollar_supportPlus.containsPlaquetteBlocks_inter C.two_mul_L_le_mul_pow_eM
+    (fun i ↦ DomainSeq.localisedSeq_Ω_subset i)
+    (isUnion_cells_oldNbhd_oldOrder P.toOperationParams 3)
+    (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self _))
+
+variable (P X) in
+/-- The first domain of the sequence of the box lies in `Y_h ∩ W⁺`. -/
+theorem boxHalfSeq_Ω_one_subset (𝔫 : StageNumbers C G) :
+    (ℓ.boxHalfSeq P X 𝔫).Ω 1 ⊆ ℓ.boxHalfSites P X :=
+  subset_inter DomainSeq.localisedSeq_Ω_one_subset
+    ((DomainSeq.localisedSeq_Ω_subset 1).trans ℓ.hasCollar_supportPlus.Ω_one_subset)
+
 /-- **`f_{h,1/2}` reads a set `B` of bonds only if the regularity of `D_h` and the minimiser
 `U_{h,1/2}` do** (Core, `def:box-fluctuation`(v)). -/
 theorem dependsOnBonds_boxHalfTest_of {𝔫 : StageNumbers C G} {B : Set C.Bond}
     (hreg : ∀ ε₁, Data.DependsOnBonds (fun W ↦ IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫)
-      (ℓ.oldNbhd X (P.oldOrder n) 3) (ℓ.boxHalfData P X W) ε₁) B)
+      (ℓ.boxHalfSites P X) (ℓ.boxHalfData P X W) ε₁) B)
     (hU : Data.DependsOnBonds (ℓ.boxHalfMinimiser P X 𝔫) B) :
     Data.DependsOnBonds (ℓ.boxHalfTest P X 𝔫) B := by
   classical
@@ -258,14 +285,19 @@ variable (P X) in
 theorem dependsOnBonds_boxHalfTest (𝔫 : StageNumbers C G) :
     Data.DependsOnBonds (ℓ.boxHalfTest P X 𝔫)
       (C.bondsUpTo (P.oldOrder n) (ℓ.oldNbhd X (P.oldOrder n) 2)) :=
-  have hW := isUnion_cells_oldNbhd_oldOrder (ℓ := ℓ) (X := X) P.toOperationParams 3
-  have hΩ : (ℓ.boxHalfSeq P X 𝔫).Ω (P.oldOrder n + 1) = ∅ :=
-    DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self _)
+  have hRM := 𝔫.two_mul_L_le_mul_pow_eMc
+  have h {W W' : Data G C.toScales} (h : Set.EqOn W.toBond W'.toBond
+      (C.bondsUpTo (P.oldOrder n) (ℓ.oldNbhd X (P.oldOrder n) 2))) :
+      (ℓ.boxHalfData P X W).EqOnLayers (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
+        (ℓ.boxHalfData P X W') :=
+    ((eqOn_boxHalfData h).eqOnLayers
+      (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self _))).mono_set inter_subset_left
   dependsOnBonds_boxHalfTest_of
-    (fun ε₁ ↦ (Data.dependsOnBonds_isRegularData (hr := 𝔫.cubeTest.hr) _ hW hΩ ε₁).comp_data
-      fun _ _ ↦ eqOn_boxHalfData)
-    ((Data.dependsOnBonds_measurableAxialMinimiser _ hW DomainSeq.localisedSeq_Ω_one_subset
-      hΩ).comp_data fun _ _ ↦ eqOn_boxHalfData)
+    (fun ε₁ _ _ h' ↦ propext ((h h').isRegularData_iff_of_containsPlaquetteBlocks hRM
+      (containsPlaquetteBlocks_boxHalfSites P X 𝔫)))
+    fun _ _ h' ↦ (h h').measurableAxialMinimiser_eq_of_containsBlocks hRM
+      (containsPlaquetteBlocks_boxHalfSites P X 𝔫) (containsLayerBlocks_boxHalfSites P X 𝔫)
+      (boxHalfSeq_Ω_one_subset P X 𝔫)
 
 section DataBonds
 
@@ -324,7 +356,7 @@ omit [CompactSpace G.carrier] in
 are `1`. -/
 theorem IsSmallOld.eqOnLayers_boxHalfData {W W' : Data G C.toScales}
     (h : Set.EqOn W.toBond W'.toBond (ℓ.dataBonds X)) :
-    (ℓ.boxHalfData P X W).EqOnLayers (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+    (ℓ.boxHalfData P X W).EqOnLayers (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
       (ℓ.boxHalfData P X W') := by
   refine ⟨fun j hj b hb _ _ ↦ ?_⟩
   by_cases hbW : b ∈ C.bondsMeeting j hj (ℓ.oldNbhd X (P.oldOrder n) 1)
@@ -338,15 +370,14 @@ regularity of `D_h` and the minimiser `U_{h,1/2}` read `D_h` on the layers of th
 (`StageNumbers.two_mul_L_le_mul_pow_eMc`). -/
 theorem IsSmallOld.dependsOnBonds_boxHalfTest_dataBonds :
     Data.DependsOnBonds (ℓ.boxHalfTest P X 𝔫) (ℓ.dataBonds X) := by
-  have hW := isUnion_cells_oldNbhd_oldOrder (ℓ := ℓ) (X := X) P.toOperationParams 3
-  have hΩ : (ℓ.boxHalfSeq P X 𝔫).Ω (P.oldOrder n + 1) = ∅ :=
-    DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self _)
   have hRM := 𝔫.two_mul_L_le_mul_pow_eMc
   exact dependsOnBonds_boxHalfTest_of
-    (fun ε₁ _ _ h ↦ propext
-      ((hX.eqOnLayers_boxHalfData hL h).isRegularData_iff_of_isUnion hRM _ hW hΩ))
-    fun _ _ h ↦ (hX.eqOnLayers_boxHalfData hL h).measurableAxialMinimiser_eq hRM _ hW hΩ
-      DomainSeq.localisedSeq_Ω_one_subset
+    (fun ε₁ _ _ h ↦ propext ((hX.eqOnLayers_boxHalfData hL
+      h).isRegularData_iff_of_containsPlaquetteBlocks hRM
+        (containsPlaquetteBlocks_boxHalfSites P X 𝔫)))
+    fun _ _ h ↦ (hX.eqOnLayers_boxHalfData hL h).measurableAxialMinimiser_eq_of_containsBlocks hRM
+      (containsPlaquetteBlocks_boxHalfSites P X 𝔫) (containsLayerBlocks_boxHalfSites P X 𝔫)
+      (boxHalfSeq_Ω_one_subset P X 𝔫)
 
 end DataBonds
 

@@ -58,7 +58,7 @@ variable [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieIn
 
 omit [NeZero N] [CompactSpace G.carrier] in
 /-- **The data of the last stage at `B'` are `e^{iB'}` times those at `0`** in the place of `B'`, on
-the bonds of the layers in `X` (Core, `def:label-data`(i)), with `B'` extended by zero. -/
+the bonds of the layers in `X ∩ W⁺` (Core, `def:label-data`(i)), with `B'` extended by zero. -/
 theorem Label.IsSmallOld.eqOnLayers_expMul_boxLieField {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
     {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
     {hX : ℓ.IsSmallOld P.toOperationParams X}
@@ -67,11 +67,12 @@ theorem Label.IsSmallOld.eqOnLayers_expMul_boxLieField {C : CubeSystem} {n : ℕ
     {W W₀ : Data G C.toScales} (hW : W.toComplex = hX.lastStageData hL 𝔫 Vn V₀ B' F)
     (hW₀ : W₀.toComplex = hX.lastStageData hL 𝔫 Vn V₀ (fun _ _ ↦ 0) F)
     (hB' : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, B' i b ∈ G.lie) :
-    W.EqOnLayers (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+    W.EqOnLayers (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
       (Data.expMul hG (hX.boxLieField hL hG B') W₀) := by
   refine ⟨fun i hi b hb hb₁ hb₂ ↦ Subtype.ext ?_⟩
   have hbS : b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi :=
-    mem_inter.2 ⟨hb, Scales.mem_bondsWithin.2 ⟨hb₁, hb₂⟩⟩
+    mem_inter.2 ⟨hb, Scales.mem_bondsWithin.2
+      ⟨ℓ.componentSupport_subset X hb₁, ℓ.componentSupport_subset X hb₂⟩⟩
   have e : (W i b.1 b.2 : Matˣ) = hX.lastStageData hL 𝔫 Vn V₀ B' F i b.1 b.2 :=
     congrFun₂ (congrFun hW i) b.1 b.2
   have e₀ : (W₀ i b.1 b.2 : Matˣ) = hX.lastStageData hL 𝔫 Vn V₀ (fun _ _ ↦ 0) F i b.1 b.2 :=
@@ -309,10 +310,10 @@ theorem HasSupportMovedMinimiser.exists_wilsonTerms (hK : K.IsMinimalOrbit hr hG
         W₀.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig
           (fun _ _ ↦ 0) F.toComplex ∧
         ∀ U₀ : GField G C.size,
-          SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) U₀ =
+          SupportField.restrict (ℓ.componentSupport X) U₀ =
             hX.realLabelConfig hL 𝔫 W₀ B P.depth →
           (hX.stageLocalSeq hL 𝔫 P.depth).IsSupportBackgroundBase 𝔫.cubeTest.hG
-              ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.a₀v W₀ U₀ (Kd.Cd * (2 * P.aStar)) Kd.B₆ ∧
+              (ℓ.componentSupport X) 𝔫.cubeTest.a₀v W₀ U₀ (Kd.Cd * (2 * P.aStar)) Kd.B₆ ∧
             |(𝔫.g n)⁻¹ ^ 2 * (plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X)
                   (ℓ.boxActionWeight X)
                   ((ℓ.boxMinimiserAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V).extend 1).toConfig).re -
@@ -323,7 +324,7 @@ theorem HasSupportMovedMinimiser.exists_wilsonTerms (hK : K.IsMinimalOrbit hr hG
                   ℓ.boxShellActionWeight P.toOperationParams X p * (C.spacing 0 ^ 2 *
                     hs (D1 ((C.spacing 0 : ℝ) : ℂ) U₀.toConfig
                       ((hX.stageLocalSeq hL 𝔫 P.depth).supportBackgroundDeriv 𝔫.cubeTest.hG
-                        ((C.pi n ℓ.ord_le).unionSites X) W₀ U₀ (Kd.Cd * (2 * P.aStar)) Kd.B₆
+                        (ℓ.componentSupport X) W₀ U₀ (Kd.Cd * (2 * P.aStar)) Kd.B₆
                         (hX.boxFieldRows hL 𝔫 B')) p.2.1 p.2.2 p.1)) ^ 2| ≤
               wilsonTermsBound C P n C₀ c (𝔫.g n) ε := by
   obtain ⟨Cs, cs, hs⟩ := exists_isAxialStraightConstants hr hG
@@ -422,7 +423,7 @@ theorem HasSupportMovedMinimiser.exists_wilsonTerms (hK : K.IsMinimalOrbit hr hG
   obtain ⟨hpl, hact⟩ := H₂ Fr U₀ hFrZ hU₀
   rw [hX.realLabelConfig_depth hL 𝔫] at hU₀ ⊢
   have hmin : IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v W₀'
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v W₀'
       (SupportField.restrict _ U₀) :=
     hU₀ ▸ hMS.minimalOrbit.isMinimal_of_isCritical hMS.two_mul_L_le hMS.containsLayerBlocks
       hr₀.a_nonneg (hεa₁.trans h𝔫.a₁v_eq.ge) hr₀.isRegularData

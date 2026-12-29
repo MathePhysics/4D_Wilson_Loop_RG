@@ -78,7 +78,7 @@ theorem isRegularData_boxHalfData_of_boxHalfFactor_ne_zero (hε : 𝔫.ε (P.old
     (hW : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.boxTree P.toOperationParams X R i hi,
       W i b.1 b.2 = W₀ i b.1 b.2)
     (h : ℓ.boxHalfFactor P X 𝔫 R W₀ W ≠ 0) :
-    IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+    IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
       (ℓ.boxHalfData P X W) P.aStar := by
   have hreg : ℓ.IsBoxHalfRegular P X 𝔫 (ℓ.boxGaugedData P.toOperationParams X R W₀ W) :=
     not_not.1 fun h' ↦ h (boxHalfFactor_of_not_isBoxHalfRegular hε h')

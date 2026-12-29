@@ -122,24 +122,26 @@ theorem mem_stageLocalSeq_depth_iff (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) 
 
 /-- **The regularity of the data of `U^{(N)}_{n,X}` is that of the data of the last stage, away from
 the boundary of `X`** (Core, `def:successive-sequences`(iii)): if the data of the localised
-configuration formed with `W` are regular on `X` with the constant `a`, then so is `W` on
-`W_{n-1}^{∼9}`, for the same sequence.  The data `M^i(Q^{s*}_n W_n)` of the localisation are on
+configuration formed with `W` are regular on `X ∩ W⁺` with the constant `a`, then so is `W` on
+`W_{n-1}^{∼9} ∩ W⁺`, for the same sequence.  The data `M^i(Q^{s*}_n W_n)` of the localisation are on
 bonds next to the boundary of `X` only. -/
 theorem isRegularData_oldNbhd_nine (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
     {𝔫 : StageNumbers C G} {W : Data G C.toScales} {a : ℝ}
     (h : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 P.depth W) a) :
-    IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.oldNbhd X (n - 1) 9) W a := by
+      (ℓ.componentSupport X) (hX.stageLocalData hL 𝔫 P.depth W) a) :
+    IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
+      (ℓ.oldNbhd X (n - 1) 9 ∩ ℓ.supportPlus) W a := by
   have hn := hX.one_le
   have heq : (hX.stageLocalData hL 𝔫 P.depth W).EqOnLayers (hX.stageLocalSeq hL 𝔫 P.depth)
-      (ℓ.oldNbhd X (n - 1) 9) W := by
+      (ℓ.oldNbhd X (n - 1) 9 ∩ ℓ.supportPlus) W := by
     refine ⟨fun i hi b hb h₁ h₂ ↦ hX.stageLocalData_of_mem hL 𝔫 hi ?_⟩
     rw [DomainSeq.mem_layerBonds] at hb ⊢
-    simpa only [hX.mem_stageLocalSeq_depth_iff hL 𝔫 h₁, hX.mem_stageLocalSeq_depth_iff hL 𝔫 h₂,
+    simpa only [hX.mem_stageLocalSeq_depth_iff hL 𝔫 (mem_inter.1 h₁).1,
+      hX.mem_stageLocalSeq_depth_iff hL 𝔫 (mem_inter.1 h₂).1,
       stageSeq_Ω, stageΩ_depth hX.isActive.depth_lt.le] using hb
-  refine (heq.isRegularData_iff_of_isUnion 𝔫.two_mul_L_le_mul_pow_eMc ℓ.ord_le ?_
-    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self)).1
-      (h.mono_set hX.oldNbhd_nine_subset_unionSites)
+  refine (heq.isRegularData_iff_of_containsPlaquetteBlocks 𝔫.two_mul_L_le_mul_pow_eMc
+      (hX.containsPlaquetteBlocks_inter_supportPlus hL 𝔫 _ ?_)).1
+      (h.mono_set (inter_subset_inter hX.oldNbhd_nine_subset_unionSites subset_rfl))
   refine (isUnion_oldNbhd (by omega) 9).of_dvd ?_
   exact Scales.cells_side_dvd_cells _ _ (by omega) |>.trans
     ((C.cells_side_dvd_pi _).trans (C.pi_side_dvd_r_of_le le_rfl _))
@@ -203,19 +205,19 @@ theorem chainOldData_gauge (u : Site C.size → G.carrier) :
 /-! ### The regularity -/
 
 /-- **The data `V''` are regular for the old sequence** (Core, `lem:term-data` and its proof), on
-any set `W`: if the data of the label are regular on `W` with the constant `a`, and in every
-component `X ∈ 𝒳` the data of `U^{(N)}_{n,X}` are regular on `X` with the constant `a'`, then `V''`
-is regular on `W` with the constant `max a a'`.
+any set `W ⊆ W⁺`: if the data of the label are regular on `W` with the constant `a`, and in every
+component `X ∈ 𝒳` the data of `U^{(N)}_{n,X}` are regular on `X ∩ W⁺` with the constant `a'`, then
+`V''` is regular on `W` with the constant `max a a'`.
 
 If a block of a plaquette meets `X \ Ω_n = W_{n-1}^{∼8}` for an `X ∈ 𝒳`, the blocks lie in
 `W_{n-1}^{∼9}`, where the old sequence is the last localised sequence of `X` and `V''` the data of
 the last stage.  Otherwise the plaquette is one of the data of the label: outside `X \ Ω_n` the
 stages change neither the domains nor the data. -/
 theorem AreSmallOld.isRegularData_chainOldData (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
-    {𝔫 : StageNumbers C G} {W : Finset (Site C.size)} {a a' : ℝ}
+    {𝔫 : StageNumbers C G} {W : Finset (Site C.size)} (hW : W ⊆ ℓ.supportPlus) {a a' : ℝ}
     (hV : IsRegularData 𝔫.cubeTest.hr ℓ.toDomainSeq W V a)
     (h : ∀ X (hX : X ∈ 𝒳), IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth
+      (ℓ.componentSupport X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth
         (ℓ.stageData P X 𝔫.cubeTest.hr V P.depth)) a') :
     IsRegularData 𝔫.cubeTest.hr (h𝒳.chainOldSeq hL) W
       (ℓ.chainOldData P 𝒳 𝔫.cubeTest.hr V) (max a a') := by
@@ -246,7 +248,8 @@ theorem AreSmallOld.isRegularData_chainOldData (h𝒳 : ℓ.AreSmallOld P 𝒳) 
       rw [hX'.mem_stageLocalSeq_depth_iff hL 𝔫 (hp₉ (hcell hx)), chainOldSeq_Ω,
         h𝒳.mem_chainOldΩ_iff hX (hpX (hcell hx))]
     exact ((hX'.isRegularData_oldNbhd_nine hL (h X hX)).plaqDev_le_of_eqOn_plaqCells hp
-      (fun x hx ↦ hp₉ (hcell hx)) (hΩ j) (fun x hx ↦ (hΩ (j + 1) x hx).2) fun i hi _ b hb ↦
+      (fun x hx ↦ mem_inter.2 ⟨hp₉ (hcell hx), hW (hpW hx)⟩) (hΩ j) (fun x hx ↦ (hΩ (j + 1) x hx).2)
+        fun i hi _ b hb ↦
         h𝒳.chainOldData_of_mem_bondsMeeting hX hi (Scales.bondsWithin_subset_bondsMeeting _
           (Scales.bondsWithin_mono hpX hb))).trans (le_max_right _ _)
   -- the plaquette is one of the data of the label
@@ -283,14 +286,14 @@ shown equal to one.  Here the indicator is a factor of `φ_{N-1}`, hence of `Π^
 gauge. -/
 theorem AreSmallOld.isRegularData_chainOldData_of_operationGaugeProduct_ne_zero
     {P : ROperationParams} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L)
-    {𝔫 : StageNumbers C G} {W : Finset (Site C.size)} {a : ℝ}
+    {𝔫 : StageNumbers C G} {W : Finset (Site C.size)} (hW : W ⊆ ℓ.supportPlus) {a : ℝ}
     {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
     {A : (j : ℕ) → Form1 N (C.cellNum j)}
     (hV : IsRegularData 𝔫.cubeTest.hr ℓ.toDomainSeq W V a) (ha : a ≤ 2 * P.aStar)
     (h : ∀ X (hX : X ∈ 𝒳), (h𝒳 X hX).operationGaugeProduct hL 𝔫 (R X) s V A ≠ 0) :
     IsRegularData 𝔫.cubeTest.hr (h𝒳.chainOldSeq hL) W
       (ℓ.chainOldData P.toOperationParams 𝒳 𝔫.cubeTest.hr V) (2 * P.aStar) := by
-  refine (h𝒳.isRegularData_chainOldData hL hV fun X hX ↦ ?_).mono (max_le ha le_rfl)
+  refine (h𝒳.isRegularData_chainOldData hL hW hV fun X hX ↦ ?_).mono (max_le ha le_rfl)
   have h₁ := P.one_le_depth
   have hN := (h𝒳 X hX).isActive.depth_lt
   obtain ⟨m, hm⟩ : ∃ m, P.depth = m + 1 := ⟨P.depth - 1, by omega⟩

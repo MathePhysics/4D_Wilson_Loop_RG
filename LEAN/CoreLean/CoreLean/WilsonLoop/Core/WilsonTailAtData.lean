@@ -181,14 +181,15 @@ theorem chain_eq_averages (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
 
 /-- **The pair (1) of the Wilson tail**: `c₁` and `c^{(0)}_X` (Core,
 `lem:component-hypotheses`(ii)). -/
-theorem inner (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) {aStar : ℝ} {W₁ : Finset (Site C.size)}
-    (h₁ : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) W₁ V₁ (2 * aStar))
-    (h₂ : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 W) W V₀ (2 * aStar)) :
-    ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar 0 (ℓ.labelSeqOn 𝔟 Y₁) (ℓ.labelSeqOn 𝔟 W) W₁ W V₁ V₀ :=
+theorem inner (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) {aStar : ℝ} {W₁ W₂ : Finset (Site C.size)}
+    (hW₂ : W₂ ⊆ W) (h₁ : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) W₁ V₁ (2 * aStar))
+    (h₂ : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 W) W₂ V₀ (2 * aStar)) :
+    ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar 0 (ℓ.labelSeqOn 𝔟 Y₁) (ℓ.labelSeqOn 𝔟 W) W₁ W₂ V₁ V₀ :=
   .of_eq h₁ h₂ fun i hi c hc₁ hc₂ _ hw hs ↦ by
     obtain rfl := DomainSeq.eq_of_mem_layerBonds_of_subset_Ω
       (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) (hX.shell_subset_labelSeqOn_Ω 𝔟 hL) hc₁ hs
-    rw [h.chain_eq_averages hX hL hs, h.label _ hi c hc₂ hw (notMem_bondsMeeting_of_mem_shell hs),
+    rw [h.chain_eq_averages hX hL hs, h.label _ hi c hc₂ (Scales.bondsWithin_mono hW₂ hw)
+      (notMem_bondsMeeting_of_mem_shell hs),
       cubeData_self]
 
 /-- **The pair (3) of the Wilson tail**: `U^r_0` and `U_{n,X}` (Core,
@@ -221,13 +222,14 @@ theorem body {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSm
 `lem:component-hypotheses`(ii)).  On the outer bonds of the localisations to `X`, of lower layers,
 both data are the straight extension of `M^n(F)`. -/
 theorem collar (hX : ℓ.IsSmallOld P X) {aStar : ℝ} {e R : ℕ} {he : e ≤ C.mT}
-    {S : DomainSeq C.toScales e he R}
-    (h₁ : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 W) W V₀ (2 * aStar))
+    {S : DomainSeq C.toScales e he R} {W₁ : Finset (Site C.size)} (hW₁ : W₁ ⊆ W)
+    (h₁ : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 W) W₁ V₀ (2 * aStar))
     (h₂ : IsRegularData 𝔟.hr S W (cubeData C 𝔟.hr n ℓ.ord_le V) (2 * aStar)) :
-    ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar 0 (ℓ.labelSeqOn 𝔟 W) S W W V₀
+    ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar 0 (ℓ.labelSeqOn 𝔟 W) S W₁ W V₀
       (cubeData C 𝔟.hr n ℓ.ord_le V) :=
   .of_eq h₁ h₂ fun i hi c hc _ hw _ hs ↦
-    (h.collarBonds hX i hi c hc hw (notMem_bondsMeeting_of_mem_shell hs)).symm
+    (h.collarBonds hX i hi c hc (Scales.bondsWithin_mono hW₁ hw) (notMem_bondsMeeting_of_mem_shell
+      hs)).symm
 
 end WilsonTailDataAgree
 
@@ -362,12 +364,31 @@ theorem RChoice.ChainHyp.exists_wilsonTailDataAgree {r : ℝ} (hr : G.IsLogRadiu
   refine ⟨fun i hi c hc hcY ↦ ?_, fun i hi c hc hcX hcI ↦ ?_, fun c hc ↦ ?_⟩
   · have h₀ := H₀.background_mem_regularFields H.isOfMinimiser hK hn H.ε₁_pos.le H.ε₁_le_a₁v
     obtain ⟨W₁, -⟩ := H.isOfMinimiser.exists_support_toDomainSeq_eq_supportPlus ℓ
+    have hRM := (H.isOfMinimiser.minimiserHyp hK 𝔫.eMc_le_eM _ W₁).two_mul_L_le
     refine (DomainSeq.averages_extend_background_of_mem_layerBonds h₀.2 ℓ.hasCollar_supportPlus
-      (H.isOfMinimiser.minimiserHyp hK 𝔫.eMc_le_eM _ W₁).two_mul_L_le hc).trans ?_
+      hRM hc).trans ?_
     split_ifs with hI
     · exact (hlabel i hi c hc hI).symm
-    · refine (H.averages_eq_label_of_notMem_componentInterior H₀ hK hY.unionSites_subset hU hc
-        (Scales.bondsWithin_mono (subset_inter subset_rfl hYW) hcY) fun X' hX' ↦ ?_).symm
+    · -- a bond of the layer `0` leaves `Ω₁`, so that it lies in `W_h`; the others lie in `W⁺`
+      have hcP : c ∈ C.bondsWithin i hi ℓ.supportPlus := by
+        obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hcY
+        obtain ⟨hcΩ, h₃, h₄⟩ := (DomainSeq.mem_layerBonds _).1 hc
+        rcases Nat.eq_zero_or_pos i with rfl | hi0
+        · have key {x : Site C.size} (hx : x ∈ ℓ.bodyDomain X 0) (hxΩ : x ∉ ℓ.Ω 1) :
+              x ∈ ℓ.componentInterior X :=
+            (hρ X hX).oldNbhd_subset_componentInterior le_rfl (hρ X hX).oldOrder_lt (m := 1)
+              (by norm_num) ((hρ X hX).sdiff_Ω_one_subset_oldNbhd 1 (mem_sdiff.2 ⟨by_contra fun h ↦
+                hxΩ (ℓ.toDomainSeq.Ω_anti (Nat.one_le_iff_ne_zero.2 hn)
+                  ((hρ X hX).mem_Ω_of_mem_bodyDomain_of_notMem (Nat.zero_le 3) hx h)), hxΩ⟩))
+          exact absurd (Scales.mem_bondsWithin.2 ⟨key h₁ h₃, key h₂ h₄⟩) hI
+        · have hcell := ℓ.hasCollar_supportPlus.bondCells_subset hRM hi hi0 le_rfl
+            (Scales.mem_bondsMeeting.2 hcΩ)
+          exact Scales.mem_bondsWithin.2 ⟨hcell (C.centre_mem_bondCells_left hi c),
+            hcell (C.centre_mem_bondCells_right hi c)⟩
+      refine (H.averages_eq_label_of_notMem_componentInterior H₀ hK hY.unionSites_subset hU hc
+        (Scales.mem_bondsWithin.2 ⟨mem_inter.2 ⟨(Scales.mem_bondsWithin.1 hcY).1,
+          (Scales.mem_bondsWithin.1 hcP).1⟩, mem_inter.2 ⟨(Scales.mem_bondsWithin.1 hcY).2,
+            (Scales.mem_bondsWithin.1 hcP).2⟩⟩) fun X' hX' ↦ ?_).symm
       rw [hρ.componentsIn_bodyDomain hX (Nat.zero_le 3), mem_singleton] at hX'
       exact hX' ▸ hI
   · rw [← (hρ X hX).stageLocalSeq_zero hL 𝔫] at hc

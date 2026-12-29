@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ComponentSupport
 public import CoreLean.WilsonLoop.Core.LabelComponentBonds
 public import CoreLean.WilsonLoop.Core.GridParentCentre
 public import CoreLean.WilsonLoop.Core.BoxWeightLocality
@@ -630,12 +631,12 @@ theorem eqOn_stageLocalData_bondsUpTo (m : ℕ) {Z : Finset (Site C.size)}
 `𝖣_X` only** (Core, `def:regular-data`, `lem:average`(ii)). -/
 theorem dependsOnBonds_isRegularData_stageLocalData (m : ℕ) (ε₁ : ℝ) :
     Data.DependsOnBonds (fun W ↦ IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m)
-        ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 m W) ε₁)
+        (ℓ.componentSupport X) (hX.stageLocalData hL 𝔫 m W) ε₁)
       (ℓ.dataBonds X) :=
-  have hU := (CubeGrid.isUnion_unionSites _).of_dvd (C.cells_side_dvd_pi ℓ.ord_le)
-  (Data.dependsOnBonds_isRegularData ℓ.ord_le hU
-    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) ε₁).comp_data
-    fun _ _ ↦ hX.eqOn_stageLocalData_bondsUpTo hL 𝔫 m hU
+  fun _ _ h ↦ propext (((hX.eqOn_stageLocalData_bondsUpTo hL 𝔫 m (ℓ.isUnion_cells_unionSites X)
+    h).eqOnLayers
+    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self)).mono_set
+      (ℓ.componentSupport_subset X)).isRegularData_stage_iff
 
 /-- **Whether `U^{(m)}_{n,X}` is defined reads the data on `𝖣_X` only.** -/
 theorem dependsOnBonds_isStageRegular (m : ℕ) :
@@ -646,10 +647,9 @@ theorem dependsOnBonds_isStageRegular (m : ℕ) :
 `def:successive-sequences`(iii), `thm:minimiser` on a support, `lem:average`(ii)). -/
 theorem dependsOnBonds_stageMinimiser (m : ℕ) :
     Data.DependsOnBonds (hX.stageMinimiser hL 𝔫 m) (ℓ.dataBonds X) :=
-  have hU := (CubeGrid.isUnion_unionSites _).of_dvd (C.cells_side_dvd_pi ℓ.ord_le)
-  (Data.dependsOnBonds_measurableAxialMinimiser ℓ.ord_le hU DomainSeq.localisedSeq_Ω_one_subset
-    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self)).comp_data
-      fun _ _ h ↦ hX.eqOn_stageLocalData_bondsUpTo hL 𝔫 m hU h
+  fun _ _ h ↦ ((hX.eqOn_stageLocalData_bondsUpTo hL 𝔫 m (ℓ.isUnion_cells_unionSites X) h).eqOnLayers
+    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self)).mono_set (ℓ.componentSupport_subset X)
+      |>.measurableAxialMinimiser_stage_eq
 
 end LocalData
 
@@ -713,7 +713,10 @@ theorem dependsOnBonds_stageReferenceField_apply (m : ℕ) (hm : P.oldOrder n + 
   obtain ⟨hb₁, hb₂⟩ := Scales.mem_bondsWithin.1 hb
   simp only [stageReferenceField, hX.dependsOnBonds_comp_stageNext Set.inter_subset_left
     (hX.dependsOnBonds_stageMinimiser hL 𝔫 (m + 1)) h]
-  exact SupportField.fieldAverage_extend_apply_eq _ ℓ.ord_le hU _ _ _ hm.le _ _ hb₁ hb₂
+  have hd := hX.eqOn_stageLocalData_bondsUpTo hL 𝔫 (m + 1) hU
+      (hX.eqOn_stageNext (hr := 𝔫.cubeTest.hr) (hj := hm) Set.inter_subset_left h)
+  exact fieldAverage_apply_congr C.toScales _ ℓ.ord_le hU (fun _ _ hx hx' ↦ hd.extend_background_eq
+      _ hx hx') hm.le _ _ hb₁ hb₂
 
 /-- **The deviation `f'_j` of a stage reads the data on `𝖣_X` only** (Core,
 `def:preparatory-tests`(iii)): it reads `V^{(m)}_j` and `V^{(j)}_X` on `D*_j`, which lies within

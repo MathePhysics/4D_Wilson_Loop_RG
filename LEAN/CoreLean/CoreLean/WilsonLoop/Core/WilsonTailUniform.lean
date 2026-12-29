@@ -186,8 +186,18 @@ theorem norm_outerCoupling_le [NeZero N]
       ℓ.wilsonCount P X (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).toDomSeq.sc * t ^ 2 := by
   refine (h𝒳 X h.mem).norm_wilsonOuterCoupling_le hsep hφ hβ _ c₁ fun p hp hx _ ↦ ?_
   obtain ⟨hx, hx'⟩ := mem_sdiff.1 hx
-  have hY : p ∈ plaquettesIn (ℓ.bodyDomain X 0) :=
-    mem_plaquettesIn.2 ⟨hp, plaqCorners_subset_bodyDomain hx hp.ne⟩
+  have hn := (h𝒳 X h.mem).oldOrder_lt
+  -- the base point lies in `Ω₁`, so that the plaquette lies in `W⁺`
+  have hΩ : p.1 ∈ ℓ.Ω 1 := by
+    by_cases hxX : p.1 ∈ (C.pi n ℓ.ord_le).unionSites X
+    · exact by_contra fun h' ↦ hx' ((h𝒳 X h.mem).sdiff_Ω_one_subset_oldNbhd 0
+        (mem_sdiff.2 ⟨hxX, h'⟩))
+    · exact ℓ.toDomainSeq.Ω_anti (Nat.one_le_of_lt hn)
+        ((h𝒳 X h.mem).mem_Ω_of_mem_componentNbhd_of_notMem hx hxX)
+  have hY : p ∈ plaquettesIn (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) := mem_plaquettesIn.2 ⟨hp,
+    subset_inter (plaqCorners_subset_bodyDomain hx hp.ne) fun z hz ↦ by_contra fun hzW ↦
+      ℓ.hasCollar_supportPlus.notMem_Ω_one_of_mem_plaqCorners hp.ne hz hzW
+        (mem_plaqCorners_self _ _ _) hΩ⟩
   apply h.body_plaq p <;> assumption
 
 end AreSmallOld.IsWilsonTailAt
@@ -364,7 +374,7 @@ theorem exists_norm_wilsonPart_sub_localInner_le (hr : G.IsLogRadius r) (hG : G.
   · exact H₁ 𝔟 hK hcomp (hnum.mono (by simp) (by simp))
       hδ h𝒳 h.mem hsep hφ hs hβ hdepth hγ (V := V₁) (V' := V₀)
       (h.innerBonds hX hnum.le_L b).1 (h.innerBonds hX hnum.le_L b).2 h.innerData
-      m₁ m₀ ax₁ ax₀ j fun x _ ↦ hjℓ x
+      m₁ m₀ ax₁ ax₀ h.layerZero_eq j fun x _ ↦ hjℓ x
   · exact H₂ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff]))
       h𝒳 h.mem (fun _ _ _ ↦ by rw [cubeData_self])
       (fun _ _ _ _ _ ↦ (bondDeviation_self _ _).trans_le zero_le) h.freeData

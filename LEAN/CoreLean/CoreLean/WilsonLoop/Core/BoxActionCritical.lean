@@ -1,6 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ActionFirstOrder
+public import CoreLean.WilsonLoop.Core.ActionOffSupport
+public import CoreLean.WilsonLoop.Core.ComponentSupport
 public import CoreLean.WilsonLoop.Core.FinerSecondOrder
 public import CoreLean.WilsonLoop.Core.FreeActionStationary
 public import CoreLean.WilsonLoop.Core.WeightedActionGradient
@@ -252,11 +254,12 @@ step (5b), Claim A).  There is `c > 0`, depending on `G`, `r` and `L` only, with
 property.  Let `V` be a critical point of `prop:free-data` at the regions `Z ⊃ Λ`, with
 `U_{n,Z}(V)` in `𝔘_Z(α')`, `α' ≤ c`, `α' < a^v_0`, and `U₀` a gauge field which on `Z` is the
 transform of `U_{n,Z}(V)` by `u`, `u = 1` off `Λ`.  Let `(V₀, U₀)` be a base of the background field
-of a sequence `D` on `Z`, and `B` a field with values in `𝔤` such that a bond of a layer of the
-minimal sequence of `Z`, in `Z` and with no end in `Λ`, is a bond of the same layer of `D`, with
-`B = 0` there.  Then `d/dt A_Z(e^{ia₀tK}U₀)|_{t=0} = 0` for the part `K` of the first order in `B`
-of the background field.  The derivative is that of `A_Z` along `(e^{ia₀𝓗(tB)}U₀)^{w_t}`, by the
-gauge invariance. -/
+of a sequence `D` on a support `W ⊆ Z`, and `B` a field with values in `𝔤`, `B = 0` on the layer
+zero of `D`, such that a bond of a layer of the minimal sequence of `Z`, in `Z` and with no end in
+`Λ`, is a bond of the same layer of `D`, with `B = 0` there.  Then
+`d/dt A_W(e^{ia₀tK}U₀)|_{t=0} = 0` for the part `K` of the first order in `B` of the background
+field.  The derivative is that of `A_W` along `(e^{ia₀𝓗(tB)}U₀)^{w_t}`, by the gauge invariance, and
+that of `A_Z` along this curve continued by `U₀`, as the plaquettes of `Z` off `W` do not move. -/
 theorem exists_fderiv_action_supportBackgroundDeriv_eq_zero {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {P : CubeTestParams C G}, P.r = r →
       28 ≤ C.L → P.eMc ≤ C.eM₂ → P.M₁ ≤ C.L ^ P.eMc → ∀ {𝔱 : TransportRule G C.toScales} {n : ℕ}
@@ -266,31 +269,81 @@ theorem exists_fderiv_action_supportBackgroundDeriv_eq_zero {r : ℝ} (hr : G.Is
       ∀ {α' : ℝ}, α' ≤ c → α' < P.a₀v →
       P.freeMinimiser 𝔱 n hn Z V ∈ regularFields (P.freeSeq n hn Z) Z P.hG α' →
       ∀ {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R] {D : DomainSeq C.toScales e he R},
-      2 * C.L ≤ R * C.L ^ e → D.HasCollar Z → ∀ {V₀ : Data G C.toScales} {U₀ : GField G C.size}
+      2 * C.L ≤ R * C.L ^ e → ∀ {W : Finset (Site C.size)}, D.HasCollar W → W ⊆ Z →
+      ∀ {V₀ : Data G C.toScales} {U₀ : GField G C.size}
         {a₀v ρ B₆ : ℝ}, 0 ≤ a₀v → a₀v ≤ regAvgSmallConst G r C.L → 0 < ρ →
-      D.IsComplexAxialMinimiserDefined P.hG Z a₀v V₀ U₀ ρ B₆ (V₀.toLayer D) →
+      D.IsComplexAxialMinimiserDefined P.hG W a₀v V₀ U₀ ρ B₆ (V₀.toLayer D) →
       ∀ {u : Site C.size → G.carrier}, (∀ x ∉ Λ, u x = 1) →
       restrict Z U₀ = (P.freeMinimiser 𝔱 n hn Z V).gauge u →
       ∀ {B : (i : ℕ) → Fin 4 × Site (C.cellNum i) → LieSpace P.hG},
       (∀ i (hi : i ≤ C.k), ∀ b ∈ (P.freeSeq n hn Z).layerBonds i hi, b ∈ C.bondsWithin i hi Z →
         b ∉ C.bondsMeeting i hi Λ → b ∈ D.layerBonds i hi ∧ B i b = 0) →
-      D.actionFirstOrder P.hG Z V₀ U₀ ρ B₆ 1 (D.lieRows P.hG B) = 0 := by
+      (∀ b ∈ D.layerBonds 0 (Nat.zero_le _), B 0 b = 0) →
+      D.actionFirstOrder P.hG W V₀ U₀ ρ B₆ 1 (D.lieRows P.hG B) = 0 := by
   obtain ⟨c, hc, hstat⟩ := exists_hasDerivAt_action_eq_zero hr L
   refine ⟨c, hc, fun {C} hCL {P} hPr hL hMc hM₁ {𝔱 n hn Z Λ} hR {V} hΦ hV
-    {α'} hα'c hα' hreg {e he R} _ {D} hRM hW {V₀ U₀ a₀v ρ B₆} ha₀ ha₀c hρ h {u} hu hU₀ {B} hB ↦ ?_⟩
+    {α'} hα'c hα' hreg {e he R} _ {D} hRM {W} hW hWZ {V₀ U₀ a₀v ρ B₆} ha₀ ha₀c hρ h {u} hu hU₀ {B}
+    hB hB₀ ↦ ?_⟩
   subst hPr
   obtain ⟨F, hF₀, hF, hO, hact⟩ := h.exists_curve P.hr hRM ha₀ ha₀c hW hρ B
   obtain ⟨a, ha, hder⟩ := hact 1
   rw [ha, Complex.ofReal_eq_zero]
-  refine hstat hCL rfl hL hMc hM₁ hR hΦ hV hα'c hα' hreg (F := fun t ↦ (F t).gauge u⁻¹)
-    ?_ (fun b hb ↦ ?_) ?_ (hder.congr_of_eventuallyEq (.of_forall fun t ↦ ?_))
-  · rw [restrict_gauge, hF₀, hU₀, SupportField.gauge_gauge, inv_mul_cancel, SupportField.gauge_one]
+  -- the curve, continued off `W` by `U₀`
+  obtain ⟨E, hE⟩ : ∃ E : ℝ → GField G C.size, E = fun t ↦ (restrict W (F t)).extend U₀ := ⟨_, rfl⟩
+  have hEin (t : ℝ) {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn W) :
+      E t b.1 b.2 = F t b.1 b.2 := by
+    rw [hE]
+    exact extend_of_mem _ _ hb
+  have hEout (t : ℝ) {b : Fin 4 × Site C.size} (hb : b ∉ bondsIn W) :
+      E t b.1 b.2 = U₀ b.1 b.2 := by
+    rw [hE]
+    exact extend_of_notMem _ _ hb
+  -- the averages of the curve on the layers of `D` within `W`
+  have havg {s : ℝ} (hs : ∀ i (hi : i ≤ C.k), ∀ b ∈ D.layerBonds i hi, b ∈ C.bondsWithin i hi W →
+      fieldAverage C.toScales P.hr i hi (F s) b.1 b.2 = Data.expMul P.hG (s • B) V₀ i b.1 b.2)
+      {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ D.layerBonds i hi)
+      (hbW : b ∈ C.bondsWithin i hi W) : fieldAverage C.toScales P.hr i hi (E s) b.1 b.2 =
+        Data.expMul P.hG (s • B) V₀ i b.1 b.2 := by
+    obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbW
+    have hcells := hW.containsLayerBlocks hRM i hi b hb h₁ h₂
+    rw [← hs i hi b hb hbW]
+    exact fieldAverage_apply_congr_of_bondCells C.toScales P.hr hi b fun μ x hx hx' ↦
+      hEin s (b := (μ, x)) (mem_bondsIn.2 ⟨hcells hx, hcells hx'⟩)
+  -- the bonds with no end in `Ω₁` do not move
+  have hstay {s : ℝ} (hs : ∀ i (hi : i ≤ C.k), ∀ b ∈ D.layerBonds i hi,
+      b ∈ C.bondsWithin i hi W →
+      fieldAverage C.toScales P.hr i hi (F s) b.1 b.2 = Data.expMul P.hG (s • B) V₀ i b.1 b.2)
+      {b : Fin 4 × Site C.size} (h₁ : b.2 ∉ D.Ω 1) (h₂ : b.2 + unit _ b.1 ∉ D.Ω 1)
+      (hbW : b ∈ bondsIn W) : E s b.1 b.2 = V₀.background b.1 b.2 := by
+    have hl := DomainSeq.mem_layerBonds_zero_cast_iff.2 ⟨h₁, h₂⟩
+    have h := havg hs (Nat.zero_le _) hl (Scales.mem_bondsWithin.2
+      ⟨(congrArg (· ∈ W) (C.centre_cells_zero_cast b.2)).mpr (mem_bondsIn.1 hbW).1,
+        (congrArg (· ∈ W) (C.centre_cells_zero_cast_add_unit b.2 b.1)).mpr (mem_bondsIn.1 hbW).2⟩)
+    rw [C.toScales.fieldAverage_zero_apply P.hr (Nat.zero_le _) C.cellNum_zero, Data.expMul_apply,
+      Pi.smul_apply, Pi.smul_apply, hB₀ _ hl, smul_zero, expChart_zero, one_mul] at h
+    rw [Data.background_apply]
+    exact (congrArg (E s b.1) (by simp)).trans h
+  have hF0 := hF.self_of_nhds.2
+  refine hstat hCL rfl hL hMc hM₁ hR hΦ hV hα'c hα' hreg (F := fun t ↦ (E t).gauge u⁻¹)
+    ?_ (fun b hb ↦ ?_) ?_ ((hder.add_const ((plaquetteActionOn Z 1 (E 0).toConfig).re -
+      (plaquetteActionOn W 1 (E 0).toConfig).re)).congr_of_eventuallyEq ?_)
+  · have hE₀ : restrict Z (E 0) = restrict Z U₀ := funext fun b ↦ by
+      by_cases hbW : b.1 ∈ bondsIn W
+      · exact (hEin 0 hbW).trans (congrFun hF₀ ⟨b.1, hbW⟩)
+      · exact hEout 0 hbW
+    rw [restrict_gauge, hE₀, hU₀, SupportField.gauge_gauge, inv_mul_cancel, SupportField.gauge_one]
   · -- the transform by `u⁻¹` conjugates the motion of a bond by a constant
     set v := u⁻¹ b.2
-    have hO' : (fun t ↦ ((v : GLN) : Mat) * (((F t b.1 b.2 * (F 0 b.1 b.2)⁻¹ : G.carrier) : GLN) -
+    have hOE : (fun t ↦ ((E t b.1 b.2 * (E 0 b.1 b.2)⁻¹ : G.carrier) : GLN) - (1 : Mat))
+        =O[𝓝 0] fun t : ℝ ↦ t := by
+      by_cases hbW : b ∈ bondsIn W
+      · simpa only [hEin _ hbW] using hO b hbW
+      · simp only [hEout _ hbW, mul_inv_cancel, Subgroup.coe_one, Units.val_one, sub_self]
+        exact isBigO_zero _ _
+    have hO' : (fun t ↦ ((v : GLN) : Mat) * (((E t b.1 b.2 * (E 0 b.1 b.2)⁻¹ : G.carrier) : GLN) -
         (1 : Mat)) * (((v⁻¹ : G.carrier) : GLN) : Mat)) =O[𝓝 0] fun t : ℝ ↦ t := by
       refine .trans (.of_bound (‖((v : GLN) : Mat)‖ * ‖(((v⁻¹ : G.carrier) : GLN) : Mat)‖)
-        (.of_forall fun t ↦ ?_)) (hO b hb)
+        (.of_forall fun t ↦ ?_)) hOE
       refine (norm_mul_le _ _).trans ((mul_le_mul_of_nonneg_right (norm_mul_le _ _)
         (norm_nonneg _)).trans_eq (by ring))
     refine hO'.congr_left fun t ↦ ?_
@@ -302,22 +355,54 @@ theorem exists_fderiv_action_supportBackgroundDeriv_eq_zero {r : ℝ} (hr : G.Is
     simp only [GField.gauge, v]
     group
   · filter_upwards [hF] with t ht i hi b hb hbZ hbΛ
-    obtain ⟨hbD, hB₀⟩ := hB i hi b hb hbZ hbΛ
-    have key {s : ℝ} (hs : ∀ i (hi : i ≤ C.k), ∀ b ∈ D.layerBonds i hi, b ∈ C.bondsWithin i hi Z →
-        fieldAverage C.toScales P.hr i hi (F s) b.1 b.2 =
-          Data.expMul P.hG (s • B) V₀ i b.1 b.2) :
-        fieldAverage C.toScales P.hr i hi ((F s).gauge u⁻¹) b.1 b.2 = V₀ i b.1 b.2 := by
-      rw [Scales.mem_bondsMeeting, not_or] at hbΛ
-      rw [fieldAverage_gauge, GField.gauge]
-      simp only [Pi.inv_apply, hu _ hbΛ.1, hs i hi b hbD hbZ, Data.expMul_apply, Pi.smul_apply,
-        hB₀, smul_zero, expChart_zero, inv_one, one_mul, inv_inv]
-      exact mul_eq_left.2 (hu _ hbΛ.2)
-    rw [key ht.2, key hF.self_of_nhds.2]
-  · beta_reduce
-    rw [restrict_gauge, SupportField.action_gauge, ← re_plaquetteActionOn_one]
-    exact congrArg Complex.re (plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := 1) fun b hb ↦ by
-      rw [Config.gauge_one]
-      exact congrArg Subtype.val (extend_of_mem 1 (restrict Z (F t)) hb))
+    obtain ⟨hbD, hBb⟩ := hB i hi b hb hbZ hbΛ
+    rw [Scales.mem_bondsMeeting, not_or] at hbΛ
+    rw [fieldAverage_gauge, fieldAverage_gauge, GField.gauge, GField.gauge]
+    congr 2
+    by_cases hbW : b ∈ C.bondsWithin i hi W
+    · rw [havg ht.2 hi hbD hbW, havg hF0 hi hbD hbW, Data.expMul_apply, Data.expMul_apply,
+        Pi.smul_apply, Pi.smul_apply, Pi.smul_apply, Pi.smul_apply, hBb, smul_zero, smul_zero]
+    -- a bond which is not in `W` belongs to the layer zero, where the curve is `U₀`
+    obtain rfl : i = 0 := by
+      by_contra h0
+      have hc := hW.bondCells_subset hRM hi (Nat.one_le_iff_ne_zero.2 h0) le_rfl
+        (Scales.mem_bondsMeeting.2 (D.mem_layerBonds.1 hbD).1)
+      exact hbW (Scales.mem_bondsWithin.2 ⟨hc (C.centre_mem_bondCells_left hi b),
+        hc (C.centre_mem_bondCells_right hi b)⟩)
+    have hout : (b.1, b.2.cast C.cellNum_zero) ∉ bondsIn W := fun h ↦ by
+      obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 h
+      refine hbW (Scales.mem_bondsWithin.2 ⟨?_, ?_⟩)
+      · have := (congrArg (· ∈ W) (C.centre_cells_zero_cast (b.2.cast C.cellNum_zero))).mpr h₁
+        simpa using this
+      · have := (congrArg (· ∈ W) (C.centre_cells_zero_cast_add_unit (b.2.cast C.cellNum_zero)
+          b.1)).mpr h₂
+        rw [Site.cast_cast, Site.cast_rfl] at this
+        exact this
+    rw [C.toScales.fieldAverage_zero_apply P.hr hi C.cellNum_zero,
+      C.toScales.fieldAverage_zero_apply P.hr hi C.cellNum_zero]
+    exact (hEout t hout).trans (hEout 0 hout).symm
+  · filter_upwards [hF] with t ht
+    have hoff := hW.plaquetteActionOn_sub_eq (X := Z) 1 (U := (E t).toConfig)
+      (U' := (E 0).toConfig) fun b _ h₁ h₂ ↦ congrArg Subtype.val (by
+        by_cases hbW : b ∈ bondsIn W
+        · exact (hstay ht.2 h₁ h₂ hbW).trans (hstay hF0 h₁ h₂ hbW).symm
+        · exact (hEout t hbW).trans (hEout 0 hbW).symm)
+    rw [inter_eq_right.2 hWZ] at hoff
+    have hre := congrArg Complex.re hoff
+    rw [Complex.sub_re, Complex.sub_re] at hre
+    have h₁ : (restrict Z ((E t).gauge u⁻¹)).action = (plaquetteActionOn Z 1 (E t).toConfig).re :=
+        by
+      rw [restrict_gauge, SupportField.action_gauge, ← re_plaquetteActionOn_one]
+      exact congrArg Complex.re (plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := 1) fun b hb ↦ by
+        rw [Config.gauge_one]
+        exact congrArg Subtype.val (extend_of_mem 1 (restrict Z (E t)) hb))
+    have h₂ : plaquetteActionOn W 1 (E t).toConfig = plaquetteActionOn W 1 (F t).toConfig :=
+      plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := 1) fun b hb ↦ by
+        rw [Config.gauge_one]
+        exact congrArg Subtype.val (hEin t hb)
+    beta_reduce
+    rw [h₁, ← h₂]
+    linarith
 
 end CubeTestParams
 

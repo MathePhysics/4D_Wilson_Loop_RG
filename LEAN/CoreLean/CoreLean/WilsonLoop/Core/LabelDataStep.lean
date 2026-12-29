@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.OldRegionDistance
 public import CoreLean.WilsonLoop.Core.PlaquetteCells
 public import CoreLean.WilsonLoop.Core.PlaquetteCorners
 public import CoreLean.WilsonLoop.Core.StageLayer
+public import CoreLean.WilsonLoop.Core.StageLayerSupport
 public import CoreLean.WilsonLoop.Core.TwoMinimisersNear
 
 /-!
@@ -72,7 +73,7 @@ theorem exists_stepAverage_realStageStep (hr : G.IsLogRadius r) (L : ℕ) :
       {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
       (hL : 28 ≤ C.L) {m : ℕ} (hm : P.oldOrder n + m < n) {V : Data G C.toScales} {a : ℝ},
       0 ≤ a → a ≤ K.a₁v → K.B₃ * a ≤ c →
-      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) ((C.pi n ℓ.ord_le).unionSites X)
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) (ℓ.componentSupport X)
         V a →
       ∀ {B : (ℓ.stageCoordinateSets P X (P.oldOrder n + m) hm).starBonds →
         LieSpace 𝔫.cubeTest.hG}, ‖lieForm 𝔫.cubeTest.hG _ B‖ ≤ c →
@@ -306,7 +307,7 @@ most `t (a₀/a_j)²`, `0 ≤ t ≤ c₂`.  Then the plaquette is at most `2t + 
 `M^j(c^{(m+1)}_X)` is at most `2t` (`prop:regular-averages`(ii)). -/
 theorem plaqDev_realStageStep_le_of_mem_stageFineBonds
     (hη : 0 ≤ η) (hdev : (hX.realStageStep hL 𝔫 m hm B V).DeviationOnLayersLe
-      (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X) (Data.averages 𝔫.cubeTest.hr
+      (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X) (Data.averages 𝔫.cubeTest.hr
         ((hX.localMinimiser hL 𝔫 (m + 1) V).extend V.background)) η)
     {t : ℝ} (ht : 0 ≤ t) (htc : t ≤ regAvgSmallConst G 𝔫.cubeTest.r C.L)
     (hq : ∀ q ∈ plaquettesIn (ℓ.cascadeLayer P X (P.oldOrder n + m)),
@@ -332,8 +333,7 @@ theorem plaqDev_realStageStep_le_of_mem_stageFineBonds
     · exact ⟨_, DomainSeq.centre_mem_plaqCornerSites_of_mem (hm.trans_le ℓ.ord_le).le h₂, h⟩
   obtain ⟨hcells, hnear⟩ := hX.plaqCells_subset_cascadeLayer_of_notMem hL hm hlt.ne
     (hX.notMem_Ω_of_mem_layerPlaquettes hL 𝔫 hm hp hw hwD) hb₀ hb₁
-  have hcX : ℓ.cascadeLayer P X (P.oldOrder n + m) ⊆ (C.pi n ℓ.ord_le).unionSites X :=
-    sdiff_subset.trans sdiff_subset
+  have hcX := hX.cascadeLayer_subset_componentSupport hL (Nat.le_add_right _ m)
   -- the plaquette of the averages
   have hsc : 0 ≤ t * (C.spacing 0 / C.spacing (P.oldOrder n + m)) ^ 2 :=
     mul_nonneg ht (sq_nonneg _)
@@ -379,13 +379,13 @@ The plaquettes without a bond of `𝖻(D_j)` have the data of the stage `m + 1`.
 `4η` of plaquettes of `M^j(c^{(m+1)}_X)`, which are at most `2t` (`prop:regular-averages`(ii)). -/
 theorem isRegularData_realStageStep_max
     (hV : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
-      ((C.pi n ℓ.ord_le).unionSites X) V a)
+      (ℓ.componentSupport X) V a)
     (havg : ∀ b ∈ ℓ.stageCoarseBonds P.toOperationParams X (P.oldOrder n + m) hm,
       stepAverage C.toScales 𝔫.cubeTest.hr (P.oldOrder n + m) (hm.trans_le ℓ.ord_le)
         (hX.realStageStep hL 𝔫 m hm B V (P.oldOrder n + m)) b.1 b.2 =
           V (P.oldOrder n + m + 1) b.1 b.2)
     (hη : 0 ≤ η) (hdev : (hX.realStageStep hL 𝔫 m hm B V).DeviationOnLayersLe
-      (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X) (Data.averages 𝔫.cubeTest.hr
+      (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X) (Data.averages 𝔫.cubeTest.hr
         ((hX.localMinimiser hL 𝔫 (m + 1) V).extend V.background)) η)
     {t : ℝ} (ht : 0 ≤ t) (htc : t ≤ regAvgSmallConst G 𝔫.cubeTest.r C.L)
     (hq : ∀ q ∈ plaquettesIn (ℓ.cascadeLayer P X (P.oldOrder n + m)),
@@ -394,7 +394,7 @@ theorem isRegularData_realStageStep_max
           dinf x w ≤ 2 * C.L ^ (P.oldOrder n + m)) →
       (plaqDev ((hX.localMinimiser hL 𝔫 (m + 1) V).extend 1) q : ℝ) ≤
         t * (C.spacing 0 / C.spacing (P.oldOrder n + m)) ^ 2) :
-    IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+    IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
       (hX.realStageStep hL 𝔫 m hm B V) (max a (2 * t + 4 * η)) := by
   intro i hi p hp hpX
   by_cases hpD : ∀ b ∈ bondsIn (plaqCorners p.1 p.2.1 p.2.2),
@@ -430,14 +430,14 @@ theorem abs_plaqDev_realStageStep_sub_le {hr : G.IsLogRadius r} {hG : G.LieInput
     (hS : 𝔫.MinimiserSetting K hr hG eMc) (ha : 0 ≤ a) (haK : a ≤ K.a₁v)
     (hα : K.IsOperationClass Kd eMc (K.B₃ * a))
     (hV : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
-      ((C.pi n ℓ.ord_le).unionSites X) V a)
-    (hV' : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.componentSupport X) V a)
+    (hV' : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
       (hX.realStageStep hL 𝔫 m hm B V) a)
     (hη : 0 ≤ η) (hηr : η ≤ r) (hηQ : Real.pi / 2 * η ≤ 8 * Q.Cs * K.B₃ * Q.aCirc)
     (hdev : (hX.realStageStep hL 𝔫 m hm B V).DeviationOnLayersLe
-      (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X) (Data.averages 𝔫.cubeTest.hr
+      (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X) (Data.averages 𝔫.cubeTest.hr
         ((hX.localMinimiser hL 𝔫 (m + 1) V).extend V.background)) η)
-    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X))
+    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn (ℓ.componentSupport X))
     {i : ℕ} (hi : ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2,
       i ≤ (hX.stageLocalSeq hL 𝔫 m).toDomSeq.sc z) :
     |(plaqDev ((hX.localMinimiser hL 𝔫 m (hX.realStageStep hL 𝔫 m hm B V)).extend 1) p : ℝ) -
@@ -450,13 +450,13 @@ theorem abs_plaqDev_realStageStep_sub_le {hr : G.IsLogRadius r} {hG : G.LieInput
   have hcr := (isCritical_localMinimiser (hX := hX) (hL := hL) hS haK hV).1
   have hcr' := (isCritical_localMinimiser (hX := hX) (hL := hL) hS haK hV').1
   have hΩ := hX.stageLocalSeq_Ω_subset_succ hL 𝔫 m
-  have hcr := IsCritical.restrict_averages_of_Ω_subset (W₁ := (C.pi n ℓ.ord_le).unionSites X)
+  have hcr := IsCritical.restrict_averages_of_Ω_subset (W₁ := ℓ.componentSupport X)
     (U := (hX.localMinimiser hL 𝔫 (m + 1) V).extend V.background) hΩ H'.two_mul_L_le H.two_mul_L_le
     H'.hasCollar H.hasCollar Subset.rfl
       ((restrict_extend V.background (hX.localMinimiser hL 𝔫 (m + 1) V)).symm ▸ hcr)
   rw [restrict_extend] at hcr
   have hmem : hX.localMinimiser hL 𝔫 (m + 1) V ∈ regularFields (hX.stageLocalSeq hL 𝔫 m)
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG (K.B₃ * a) :=
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG (K.B₃ * a) :=
     DomainSeq.regularFields_subset_of_Ω_subset _ _ hΩ _ _ _ hU.1
   obtain rfl := hS.L_eq
   obtain rfl := hS.r_eq

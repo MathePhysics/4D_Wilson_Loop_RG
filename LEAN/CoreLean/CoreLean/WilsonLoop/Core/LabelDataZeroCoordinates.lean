@@ -70,9 +70,9 @@ theorem exists_realLabelConfig_eq_succ (hr : G.IsLogRadius r) (hG : G.LieInput) 
       {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : ℓ.IsSmallOld P X}
       {hL : 28 ≤ C.L} {V : Data G C.toScales} {B : ℓ.StageCoordinates P X 𝔫.cubeTest.hG} {m : ℕ}
       (hm : P.oldOrder n + m < n) {a : ℝ}, 0 ≤ a → a ≤ K.a₁v → K.B₃ * a ≤ c →
-      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) ((C.pi n ℓ.ord_le).unionSites X)
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) (ℓ.componentSupport X)
         (hX.realLabelData hL 𝔫 V B (m + 1)) a →
-      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
         (hX.realLabelData hL 𝔫 V B m) K.a₁v → B m hm = 0 →
       hX.realLabelConfig hL 𝔫 V B m = hX.realLabelConfig hL 𝔫 V B (m + 1) := by
   obtain ⟨c, A, hc, -, hdev⟩ := exists_deviationOnLayersLe_realStageStep hr hG L
@@ -195,6 +195,21 @@ theorem Label.IsSmallOld.pairLabelData_congr {C : CubeSystem} {𝔫 : StageNumbe
       rw [e, (hX.pairLabelData_apply_of_notMem hL Z W' A hm' hb h').2]
       exact ih i hi b hb'
 
+/-- **The field of the centre off the support** (Core, `def:label`): at the bonds of `X` which leave
+`W⁺` it is the datum of the layer zero, which the steps of the recursion do not change. -/
+theorem Label.IsSmallOld.IsRegularCentre.field_apply_eq_succ
+    {C : CubeSystem} {𝔫 : StageNumbers C G} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : ℓ.IsSmallOld P X} {hL : 28 ≤ C.L}
+    {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG} {Kd : BackgroundFieldNumbers} {a : ℝ}
+    (hZ : hX.IsRegularCentre hL 𝔫 Kd a Z) {m : ℕ} (hm : P.oldOrder n + m < n)
+    {b : Fin 4 × Site C.size} (hb : b ∉ bondsIn (ℓ.componentSupport X)) :
+    Z.field m b.1 b.2 = Z.field (m + 1) b.1 b.2 := by
+  have h₁ := hX.isActive.one_le_oldOrder
+  rw [hZ.field_eq m hm.le, hZ.field_eq (m + 1) hm, realLabelField, realLabelField,
+    SupportField.extend_of_notMem _ _ hb, SupportField.extend_of_notMem _ _ hb,
+    Data.background_apply, Data.background_apply, hX.realLabelData_of_lt hL 𝔫 hm,
+    realStageStep, stageFieldData, Function.update_of_ne (by omega : 0 ≠ P.oldOrder n + m)]
+
 /-- **At `B_j = 0` the configurations of the stages `m` and `m + 1` agree, for complex data** (Core,
 `prop:wilson-local-complex`, Step 1; `j = h + m`): for the mean transports there are `K_⋄ ≥ 1` and
 `c₀ > 0`, and for every `a > 0` with `2a ≤ c₀` a number `c_⋄ > 0`, chosen before the lattice, the
@@ -252,6 +267,18 @@ theorem HasSupportMovedMinimiser.exists_pairLabelConfig_eq_succ {K : MinimiserCo
   obtain ⟨v, hv, hvW⟩ := hVall y hy.le W hW
   have hstage (v) (hv : v ∈ rowPolydiscC G ι y) :=
     hrec h𝔫 hZ (fun m hm ↦ (hZc m hm).1) hy hyc (hVmove y hy.le v hv) hBl hB
+  by_cases hbW : b ∈ bondsIn (ℓ.componentSupport X)
+  swap
+  · -- off the support both are the field of the centre
+    have hoff {k : ℕ} (hk : P.oldOrder n + k ≤ n) :
+        hX.pairLabelConfig hL 𝔫 Z (V v) B.toForms k b.1 b.2 = (Z.field k).toConfig b.1 b.2 :=
+      have h := (hstage v hv).1.config k hk
+      h.isSupportBackgroundBase.complexAxialMinimiser_apply_of_notMem_bondsIn
+        (h𝔫.minimiserHyp_stageLocalSeq hX hL k).hasCollar h.layerRows_mem hbW
+    rw [← (hX.pairLabelData_congr hL Z B.toForms hvW (by omega : m ≤ P.depth)).2,
+      ← (hX.pairLabelData_congr hL Z B.toForms hvW (by omega : m + 1 ≤ P.depth)).2, hoff hm.le,
+      hoff hm]
+    exact congrArg Subtype.val (hZ.field_apply_eq_succ hm hbW)
   have hana (m : ℕ) (hm : m ≤ P.depth) : AnalyticOnNhd ℂ
       (fun v ↦ (hX.pairLabelConfig hL 𝔫 Z (V v) B.toForms m b.1 b.2 : Mat))
       (rowPolydiscC G ι y) := fun v hv ↦
@@ -270,7 +297,7 @@ theorem HasSupportMovedMinimiser.exists_pairLabelConfig_eq_succ {K : MinimiserCo
     fun m hm i hi ↦ ((hmove m (by omega)).isMoveOn i hi).mono subset_rfl
       (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hKc (Nat.sub_le _ _)) hy.le)
   · dsimp only
-    rw [hV', ((key m).2 hm.le).2 b hb, ((key (m + 1)).2 hm).2 b hb,
+    rw [hV', ((key m).2 hm.le).2 b hbW, ((key (m + 1)).2 hm).2 b hbW,
       hzero h𝔫 hm (by positivity) ha₃ ha₄ ((key (m + 1)).2 hm).1
         (((key m).2 hm.le).1.mono ha₃) hBm]
   · calc ‖B.toForms m hm‖ ≤ ‖B.toForms m hm - Z.coord.toForms m hm‖ + ‖Z.coord.toForms m hm‖ := by

@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.CloseTransports
 public import CoreLean.WilsonLoop.Core.DeviationBlockBounds
 public import CoreLean.WilsonLoop.Core.StageLayer
+public import CoreLean.WilsonLoop.Core.StageLayerSupport
 
 /-!
 # The tests of the data at a stage — `prop:preparatory-tests`(iv), (vi)
@@ -60,8 +61,8 @@ theorem StageNewBackground.bondDeviation_le (hU : hX.StageNewBackground hL 𝔫 
   obtain ⟨h₁, h₂⟩ := hX.mem_layerBonds_of_mem_bondsWithin hL 𝔫 hm sdiff_subset
     (hX.cascadeLayer_subset_reducedΩ (Nat.le_add_right _ _)) hb
   obtain ⟨hb₁, hb₂⟩ := Scales.mem_bondsWithin.1 hb
-  have h := hU.deviationOnLayersLe _ hj b h₂ (mem_sdiff.1 (mem_sdiff.1 hb₁).1).1
-    (mem_sdiff.1 (mem_sdiff.1 hb₂).1).1
+  have hsub := hX.cascadeLayer_subset_componentSupport hL (Nat.le_add_right _ m)
+  have h := hU.deviationOnLayersLe _ hj b h₂ (hsub hb₁) (hsub hb₂)
   rwa [bondDeviation_congr (hX.stageLocalData_of_mem hL 𝔫 hj h₁)
     (congrFun₂ (Data.averages_apply_of_le _ _ hj) _ _)] at h
 
@@ -88,7 +89,8 @@ theorem plaqDev_stageNewField_le (hκ : 0 < 𝔫.κs)
   have h₂ := h₁.trans (mul_le_mul_right
     (hX.cascadeThreshold_succ_le_of_subset_cascadeLayer hL hm hε hpL) _)
   rw [stageNewField, SupportField.plaqDev_extend_congr _ 1 _
-    (plaquettesIn_mono (sdiff_subset.trans sdiff_subset) hp)]
+    (plaquettesIn_mono
+    (hX.cascadeLayer_subset_componentSupport hL (Nat.le_add_right _ m)) hp)]
   rw [CubeSystem.cascadeNumber, ← ENNReal.ofReal_toReal hε', ← ENNReal.ofReal_mul (by positivity),
     ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
     ← ENNReal.ofReal_coe_nnreal] at h₂
@@ -135,7 +137,9 @@ theorem StageNewBackground.axialCutoff_eq_one (hU : hX.StageNewBackground hL �
     exact key.trans_lt hνε
   · refine (plaqDev_fieldAverage_le_two_mul_of_le C.toScales 𝔫.cubeTest.hr hj hD le_rfl hα hα'
       (fun x μ ρ hx ↦ hU.plaqDev_le _ hj x μ ρ
-        (hx.trans (subset_inter inter_subset_left hDΩ))) (Nat.le_succ _) _ fun y hy ↦ ?_).trans hαt
+        (hx.trans (subset_inter
+          (hX.stageDomain_subset_componentSupport hL (Nat.le_add_right _ m) hm) hDΩ)))
+            (Nat.le_succ _) _ fun y hy ↦ ?_).trans hαt
     obtain ⟨w, hw, rfl⟩ := DomainSeq.exists_centre_eq_of_mem_plaqCornerSites hy
     exact (hmem w).2 (hx w hw ▸ hz')
   · have h := hU.bondDeviation_le (b := (μ, x)) (Scales.bondsWithin_mono

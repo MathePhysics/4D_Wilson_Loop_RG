@@ -107,7 +107,7 @@ structure OperationFactorsEqOne [NeZero N] (T : ℕ → ℝ) (R : SignedPerm (Fi
     (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n)
   /-- The data of `U^{(m)}_{n,X}` are regular with the constant `2a_⋆` for `m ≤ N`. -/
   isRegularData : ∀ m ≤ P.depth, IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m)
-    ((C.pi n ℓ.ord_le).unionSites X)
+    (ℓ.componentSupport X)
       (hX.stageLocalData hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)) (2 * P.aStar)
   /-- `U^{(m)}_{n,X}` is defined for `m ≤ N`. -/
   isStageRegular : ∀ m ≤ P.depth, hX.IsStageRegular hL 𝔫 m
@@ -195,7 +195,7 @@ theorem operationFactorsEqOne [NeZero N] {T : ℕ → ℝ}
     (hdef : ℓ.IsBoxDefinedAt P X 𝔫 R s
       (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n))
     (hreg : ∀ m, P.oldOrder n + m ≤ n →
-      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
         (hX.stageLocalData hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m))
           (2 * P.aStar))
     (hlast : hX.cascadeFunction hL 𝔫 P.depth

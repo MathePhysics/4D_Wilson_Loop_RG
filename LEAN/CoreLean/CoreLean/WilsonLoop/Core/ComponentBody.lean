@@ -61,11 +61,6 @@ def bodyDomain (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx) (k : ℕ) 
 variable {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
   {X X' : Finset (C.pi n ℓ.ord_le).Idx} {k l : ℕ}
 
-variable (ℓ X) in
-/-- A component is a union of cells of `T^{(n)}`. -/
-theorem isUnion_cells_unionSites : (C.cells n ℓ.ord_le).IsUnion ((C.pi n ℓ.ord_le).unionSites X) :=
-  (CubeGrid.isUnion_unionSites X).of_dvd (C.cells_side_dvd_pi ℓ.ord_le)
-
 theorem componentNbhd_two_subset_bodyDomain : ℓ.componentNbhd X 2 ⊆ ℓ.bodyDomain X k :=
   CubeGrid.subset_enlargeSites _ k _
 

@@ -80,12 +80,12 @@ theorem localMinimiser_mem_regularFields_inter_fieldsWithData {hr : G.IsLogRadiu
     (hS : 𝔫.MinimiserSetting K hr hG eMc) {P : OperationParams}
     {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) {m : ℕ}
     {V : Data G C.toScales} {a : ℝ} (ha : 0 ≤ a) (haK : a ≤ K.a₁v)
-    (hV : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+    (hV : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
       V a) :
     hX.localMinimiser hL 𝔫 m V ∈
-      regularFields (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG
+      regularFields (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X) 𝔫.cubeTest.hG
         (K.B₃ * a) ∩ fieldsWithData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m)
-          ((C.pi n ℓ.ord_le).unionSites X) V := by
+          (ℓ.componentSupport X) V := by
   have H := hS.minimiserHyp_stageLocalSeq hX hL m
   have hU := H.axialMinimiser_mem 𝔫.𝔱 (haK.trans hS.a₁v_eq.ge) hV
   rwa [← H.toMinimiserUniquenessHyp.measurableAxialMinimiser_eq, max_eq_left ha] at hU
@@ -101,11 +101,11 @@ theorem realStageStep_apply_eq_averages {hr : G.IsLogRadius r} {hG : G.LieInput}
     {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) {m : ℕ}
     (hm : P.oldOrder n + m < n) {V : Data G C.toScales} {a : ℝ} (ha : 0 ≤ a) (haK : a ≤ K.a₁v)
     (hV : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
-      ((C.pi n ℓ.ord_le).unionSites X) V a)
+      (ℓ.componentSupport X) V a)
     (B : (ℓ.stageCoordinateSets P X (P.oldOrder n + m) hm).starBonds → LieSpace 𝔫.cubeTest.hG)
     {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds i hi)
-    (hbX : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X))
+    (hbX : b ∈ C.bondsWithin i hi (ℓ.componentSupport X))
     (hbD : (⟨i, b⟩ : C.toScales.Bond) ∉ ℓ.stageVariableBonds P X (P.oldOrder n + m) hm) :
     hX.realStageStep hL 𝔫 m hm B V i b.1 b.2 = Data.averages 𝔫.cubeTest.hr
       ((hX.localMinimiser hL 𝔫 (m + 1) V).extend V.background) i b.1 b.2 := by
@@ -120,8 +120,8 @@ theorem realStageStep_apply_eq_averages {hr : G.IsLogRadius r} {hG : G.LieInput}
 /-- **The reference field of a stage at a real pair is a setting of the coordinates** (Core,
 `lem:stage-coordinates`(i), the proof of `lem:label-data-real`(i)).  There is `c > 0`, depending on
 `G`, `r_G` and `L` only, with the following property.  Let `thm:minimiser` hold at the numbers of
-the tests, and let `V` be data with values in `G` which are regular on `X` for `𝒮^X_{m+1}` with a
-constant `0 ≤ a ≤ a^v_1`, `B₃a ≤ c`.  Then `M^j(U^{ax}_X(V))`, `j = h + m`, is in the setting of
+the tests, and let `V` be data with values in `G` which are regular on `X ∩ W⁺` for `𝒮^X_{m+1}` with
+a constant `0 ≤ a ≤ a^v_1`, `B₃a ≤ c`.  Then `M^j(U^{ax}_X(V))`, `j = h + m`, is in the setting of
 `thm:fluctuation-coordinates` on the sets of the stage, with the fixed field `V_j`. -/
 theorem exists_isCoordinateSetting_localReferenceField (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c : ℝ, 0 < c ∧ ∀ {hG : G.LieInput} {K : MinimiserConstants G r L} {eMc : ℕ} {C : CubeSystem}
@@ -129,7 +129,7 @@ theorem exists_isCoordinateSetting_localReferenceField (hr : G.IsLogRadius r) (L
       {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
       (hL : 28 ≤ C.L) {m : ℕ} (hm : P.oldOrder n + m < n) {V : Data G C.toScales} {a : ℝ},
       0 ≤ a → a ≤ K.a₁v → K.B₃ * a ≤ c →
-      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) ((C.pi n ℓ.ord_le).unionSites X)
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) (ℓ.componentSupport X)
         V a →
       IsCoordinateSetting G 𝔫.cubeTest.r (ℓ.stageCoordinateSets P X (P.oldOrder n + m) hm)
         ((V (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)).toConfig
@@ -150,7 +150,7 @@ theorem exists_isCoordinateSetting_localReferenceField (hr : G.IsLogRadius r) (L
 /-- **One step changes the averages of the minimal configuration by the size of the coordinates**
 (Core, `eq:label-data`, `prop:unit-linearising`(ii)).  There are `c > 0` and `A ≥ 1`, depending on
 `G`, `r_G` and `L` only, with the following property.  Let `thm:minimiser` hold at the numbers of
-the tests, let `V` be data with values in `G` which are regular on `X` for `𝒮^X_{m+1}` with a
+the tests, let `V` be data with values in `G` which are regular on `X ∩ W⁺` for `𝒮^X_{m+1}` with a
 constant `0 ≤ a ≤ a^v_1`, `B₃a ≤ c`, and let the coordinates `B = g_jB_j` of the stage have
 `‖B‖_∞ ≤ δ ≤ c`.  Then the data `eq:label-data` of the stage `m` deviate from the averages of the
 minimal configuration for `V` by at most `Aδ` on the bonds of the layers of `𝒮^X_m` in `X`.  Off the
@@ -161,12 +161,12 @@ theorem exists_deviationOnLayersLe_realStageStep (hr : G.IsLogRadius r) (hG : G.
       {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
       (hL : 28 ≤ C.L) {m : ℕ} (hm : P.oldOrder n + m < n) {V : Data G C.toScales} {a δ : ℝ},
       0 ≤ a → a ≤ K.a₁v → K.B₃ * a ≤ c → δ ≤ c →
-      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) ((C.pi n ℓ.ord_le).unionSites X)
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) (ℓ.componentSupport X)
         V a →
       ∀ {B : (ℓ.stageCoordinateSets P X (P.oldOrder n + m) hm).starBonds →
         LieSpace 𝔫.cubeTest.hG}, ‖lieForm 𝔫.cubeTest.hG _ B‖ ≤ δ →
       (hX.realStageStep hL 𝔫 m hm B V).DeviationOnLayersLe (hX.stageLocalSeq hL 𝔫 m)
-        ((C.pi n ℓ.ord_le).unionSites X) (Data.averages 𝔫.cubeTest.hr
+        (ℓ.componentSupport X) (Data.averages 𝔫.cubeTest.hr
           ((hX.localMinimiser hL 𝔫 (m + 1) V).extend V.background)) (A * δ) := by
   obtain ⟨β, hβ, hset⟩ := exists_isCoordinateSetting_localReferenceField hr L
   by_cases hL0 : 0 < L
@@ -223,21 +223,21 @@ theorem exists_deviationOnLayersLe_realStageStep (hr : G.IsLogRadius r) (hG : G.
 /-- **One step of the data of the label at a real pair gives regular data** (Core,
 `lem:label-data-real`(i), from `m + 1` to `m`).  There are `c > 0` and `A ≥ 1`, depending on `G`,
 `r_G` and `L` only, with the following property.  Let `thm:minimiser` hold at the numbers of the
-tests, let `V` be data with values in `G` which are regular on `X` for `𝒮^X_{m+1}` with a constant
-`0 ≤ a ≤ a^v_1`, `B₃a ≤ c`, and let the coordinates `B = g_jB_j` of the stage have `‖B‖_∞ ≤ δ ≤ c`.
-Then the data `eq:label-data` of the stage `m` are regular on `X` for `𝒮^X_m` with the constant
-`A(B₃a + δ)`. -/
+tests, let `V` be data with values in `G` which are regular on `X ∩ W⁺` for `𝒮^X_{m+1}` with a
+constant `0 ≤ a ≤ a^v_1`, `B₃a ≤ c`, and let the coordinates `B = g_jB_j` of the stage have
+`‖B‖_∞ ≤ δ ≤ c`. Then the data `eq:label-data` of the stage `m` are regular on `X` for `𝒮^X_m` with
+the constant `A(B₃a + δ)`. -/
 theorem exists_isRegularData_realStageStep (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {K : MinimiserConstants G r L} {eMc : ℕ} {C : CubeSystem}
       {𝔫 : StageNumbers C G}, 𝔫.MinimiserSetting K hr hG eMc → ∀ {n : ℕ} {ℓ : Label C n}
       {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
       (hL : 28 ≤ C.L) {m : ℕ} (hm : P.oldOrder n + m < n) {V : Data G C.toScales} {a δ : ℝ},
       0 ≤ a → a ≤ K.a₁v → K.B₃ * a ≤ c → δ ≤ c →
-      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) ((C.pi n ℓ.ord_le).unionSites X)
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) (ℓ.componentSupport X)
         V a →
       ∀ {B : (ℓ.stageCoordinateSets P X (P.oldOrder n + m) hm).starBonds →
         LieSpace 𝔫.cubeTest.hG}, ‖lieForm 𝔫.cubeTest.hG _ B‖ ≤ δ →
-      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
         (hX.realStageStep hL 𝔫 m hm B V) (A * (K.B₃ * a + δ)) := by
   obtain ⟨c₁, Q, hc₁, hQ, hstep⟩ := exists_deviationOnLayersLe_realStageStep hr hG L
   obtain ⟨c₀, C₀, hc₀, hC₀, hpert⟩ := exists_isRegularData_of_deviationOnLayersLe hr hG L
@@ -292,7 +292,7 @@ theorem RecoversStages.isRegularData_realLabelData_succ {hr : G.IsLogRadius r} {
     {V W : Data G C.toScales} {F : (j : ℕ) → Form1 N (C.cellNum j)}
     (hW : hX.RecoversStages hL 𝔫 V W) (hS : 𝔫.MinimiserSetting K hr hG eMc)
     (hΘ : hX.operationGaugeProduct hL 𝔫 R s V F ≠ 0) {m : ℕ} (hm : P.oldOrder n + m < n) :
-    IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) ((C.pi n ℓ.ord_le).unionSites X)
+    IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) (ℓ.componentSupport X)
       (hX.realLabelData hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) (m + 1)) (2 * P.aStar) := by
   have H := hS.minimiserHyp_stageLocalSeq hX hL (m + 1)
   rw [(hW.data_eqOnLayers (m + 1) hm).isRegularData_iff H.two_mul_L_le H.hasCollar]
@@ -322,7 +322,7 @@ theorem exists_isRegularData_realLabelData (hr : G.IsLogRadius r) (hG : G.LieInp
       ∀ {R : SignedPerm (Fin 4)} {s : ℝ} {V W : Data G C.toScales}
       {F : (j : ℕ) → Form1 N (C.cellNum j)}, hX.operationGaugeProduct hL 𝔫 R s V F ≠ 0 →
       hX.RecoversStages hL 𝔫 V W → ∀ {m : ℕ}, P.oldOrder n + m ≤ n →
-      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
         (hX.realLabelData hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) m)
           (A * (K.B₃ * (2 * P.aStar) + 4 * P.δ' (P.oldOrder n))) := by
   obtain ⟨c, A, hc, hA, hstep⟩ := exists_isRegularData_realStageStep hr hG L

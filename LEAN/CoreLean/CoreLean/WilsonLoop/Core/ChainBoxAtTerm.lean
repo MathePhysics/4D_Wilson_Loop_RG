@@ -187,7 +187,7 @@ structure IsInGaugeOfBoxes : Prop where
   /-- The data `D_h` of `V''` are regular with `a` on `W_h^{∼3}`, the hypothesis `hh` of
   `AreSmallOld.isRegularData_chainCutData`. -/
   isRegularData_boxHalfData : ∀ X ∈ ρ.treated, IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫)
-    (ℓ.oldNbhd X (P.oldOrder n) 3)
+    (ℓ.boxHalfSites P X)
       (ℓ.boxHalfData P X (ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V)) a
 
 variable {hρ hL 𝔫 R s B₃ ϑ εp εb α z Vt V a}
