@@ -413,6 +413,7 @@ public import CoreLean.WilsonLoop.Core.ComplexSecondOrderForm
 public import CoreLean.WilsonLoop.Core.ComplexStageData
 public import CoreLean.WilsonLoop.Core.ComplexStepTransport
 public import CoreLean.WilsonLoop.Core.ComponentBody
+public import CoreLean.WilsonLoop.Core.ComponentClock
 public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.ComponentFactorStages
@@ -424,6 +425,7 @@ public import CoreLean.WilsonLoop.Core.ComponentHaarBonds
 public import CoreLean.WilsonLoop.Core.ComponentIntegral
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
 public import CoreLean.WilsonLoop.Core.ComponentInterior
+public import CoreLean.WilsonLoop.Core.ComponentMass
 public import CoreLean.WilsonLoop.Core.ComponentMatch
 public import CoreLean.WilsonLoop.Core.ComponentRegion
 public import CoreLean.WilsonLoop.Core.ComponentRemainder
@@ -453,7 +455,9 @@ public import CoreLean.WilsonLoop.Core.ConstituentPotHolo
 public import CoreLean.WilsonLoop.Core.ConstituentPotTransform
 public import CoreLean.WilsonLoop.Core.ConstituentPotentials
 public import CoreLean.WilsonLoop.Core.ConstraintLocality
+public import CoreLean.WilsonLoop.Core.ConstructionCredit
 public import CoreLean.WilsonLoop.Core.ConstructionRun
+public import CoreLean.WilsonLoop.Core.ConstructionSequence
 public import CoreLean.WilsonLoop.Core.ConstructionTheorem
 public import CoreLean.WilsonLoop.Core.ContractedLayers
 public import CoreLean.WilsonLoop.Core.CoordSettingStepAt
@@ -1514,6 +1518,7 @@ public import CoreLean.WilsonLoop.Core.RegularSumCovariant
 public import CoreLean.WilsonLoop.Core.RegularTermsLink
 public import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
 public import CoreLean.WilsonLoop.Core.RelativeAverageContinuous
+public import CoreLean.WilsonLoop.Core.RelativeFactor
 public import CoreLean.WilsonLoop.Core.RelicAnchors
 public import CoreLean.WilsonLoop.Core.RelicCount
 public import CoreLean.WilsonLoop.Core.RelicDensity

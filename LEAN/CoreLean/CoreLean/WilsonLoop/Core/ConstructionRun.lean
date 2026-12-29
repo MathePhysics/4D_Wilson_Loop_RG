@@ -18,7 +18,7 @@ proof uses the densities of all earlier orders: a small and old component of the
 from the one before it by a step and an operation, with the index of every term.
 
 * `IndexedDensity`: a density with its families of `𝐑`-terms, the component forms of its terms, and the index of each term.
-* `StepFrame.IsStepTermOf`: a term is the new term of a step at the regions `(Ω_{n+1}, 𝖱, Λ_{n+1})`, with the weights of the construction.
+* `StepFrame.StepTermData`, `StepFrame.IsStepTermOf`: a term is the new term of a step at the regions `(Ω_{n+1}, 𝖱, Λ_{n+1})`, with the weights of the construction.
 * `StepFrame.IsStepOf`: a density is formed from another one by a step. The index of a new term is that of the old one with the marks of the regions.
 * `IndexedDensity.oldComponents`: the small and old components with the condition (iv) of `def:treated-components`.
 * `StepFrame.IsOperationTermOf`: a term is the new term of an operation, for a choice without a first class.
@@ -90,16 +90,48 @@ variable {n : ℕ} (hk : n < C.k)
 /-- The frame with the reference sequence of the step to the order `n + 1`. -/
 abbrev atStep : StepFrame C G := Φ.withSeq (.torus C.toScales C.eM C.eM_le_mT Φ.R₁ (n + 1) hk)
 
-/-- **A term is the new term of a step** (Core, `lem:step-term`): the new term of the regions `p` of the term `t`, multiplied by the factor of `a`, in a setting with the constants `K`. The densities of its
-components are those of the operation of the step with the Gaussian weights of the outer variable (`stepLocalWeights`). -/
+/-- **The data of a new term of a step** (Core, `lem:step-term`), for the term `t` and the regions `p`, in a setting with the constants `K`: the setting of the step, the data of the Gaussian weights of the outer variable,
+and the function under the operation, the action, and the history set of the new term. -/
+structure StepTermData (K : StepConsts G) (D : DensityCouplings N C) (t : FormedTerm C G n) (p : t.1.label.StepTermIndex hk) where
+  𝒲 : StepWorld (Φ.atStep hk)
+  consts_eq : 𝒲.consts = K
+  T : Φ.c.historyTests.StepIdentitySetting 𝒲.O Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.c.eMc t.1.label hk
+  /-- The threshold `ϑ_n / K_m` of the tests of the fluctuation. -/
+  t' : ℝ≥0∞
+  isRegionStep : IsRegionStep 𝒲 D t.2 T t' p.region p.R p.newΛ
+  hj : n + 1 ≤ (refStep T p.region p.R p.newΛ).seqDom.k
+  hmw : 𝒲.𝔫.mw ≤ (oldSeq (refStep T p.region p.R p.newΛ).seqDom n).mM
+  hC : RetainedBaseCells (oldSeq (refStep T p.region p.R p.newΛ).seqDom n) 𝒲.𝔫.mw
+  isWide : Fact ((refStep T p.region p.R p.newΛ).seqDom.IsWide (refStep T p.region p.R p.newΛ).seqDom.collarDomain)
+  A₀ : ActStep (refStep T p.region p.R p.newΛ).P.hG 𝒲.𝔫.rM 𝒲.𝔫.F hj hmw hC (refStep T p.region p.R p.newΛ).seqDom.collarDomain 𝒲.𝔫.γ 𝒲.𝔫.CD
+  γr_nonneg : 0 ≤ 𝒲.𝔫.F.γr
+  innerSet_subset : (refStep T p.region p.R p.newΛ).innerSet p.newΛ ⊆ bStarO (refStep T p.region p.R p.newΛ).seqDom n
+  m : ℕ
+  M_le : (C.L + 9) * C.M₂ ≤ C.M
+  F : t.1.stepTermField Φ.c t.2 T p.region p.R p.newΛ → ℂ
+  measurable_F : Measurable F
+  𝒜 : TermAction N C t.1.Pending
+  S : Set (t.1.stepTermField Φ.c t.2 T p.region p.R p.newΛ)
+  measurableSet_S : MeasurableSet S
+
+namespace StepTermData
+
+variable {Φ hk} {K : StepConsts G} {D : DensityCouplings N C} {t : FormedTerm C G n} {p : t.1.label.StepTermIndex hk} (d : Φ.StepTermData hk K D t p)
+
+/-- **The densities of the components of the new term**: those of the operation of the step with the Gaussian weights of the outer variable (`stepLocalWeights`). -/
+def weights : StepWeights (f := t.2) d.T (Ω := p.region) (R := p.R) (Λ := p.newΛ) :=
+  haveI := d.isWide
+  (stepLocalWeights d.A₀ d.γr_nonneg d.innerSet_subset d.m d.M_le d.isRegionStep.newΛ_eq d.isRegionStep.stateLocal d.t').toStepWeights d.isRegionStep.newΛ_eq
+
+/-- The new term, multiplied by the factor of `a`, with its component form. -/
+def formed (a : ℝ) : FormedTerm C G (n + 1) :=
+  ⟨(stepNewTerm d.isRegionStep.newΛ_eq d.weights d.F d.measurable_F d.𝒜 d.S d.measurableSet_S).mulFactor a, (stepNewForm d.isRegionStep.newΛ_eq).mulFactor a⟩
+
+end StepTermData
+
+/-- **A term is the new term of a step** (Core, `lem:step-term`): the new term of the regions `p` of the term `t`, multiplied by the factor of `a`, in a setting with the constants `K`. -/
 def IsStepTermOf (K : StepConsts G) (D : DensityCouplings N C) (a : ℝ) (t : FormedTerm C G n) (p : t.1.label.StepTermIndex hk) (u : FormedTerm C G (n + 1)) : Prop :=
-  ∃ (𝒲 : StepWorld (Φ.atStep hk)) (T : Φ.c.historyTests.StepIdentitySetting 𝒲.O Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.c.eMc t.1.label hk) (t' : ℝ≥0∞)
-    (h : IsRegionStep 𝒲 D t.2 T t' p.region p.R p.newΛ) (hj : n + 1 ≤ (refStep T p.region p.R p.newΛ).seqDom.k) (hmw : 𝒲.𝔫.mw ≤ (oldSeq (refStep T p.region p.R p.newΛ).seqDom n).mM)
-    (hC : RetainedBaseCells (oldSeq (refStep T p.region p.R p.newΛ).seqDom n) 𝒲.𝔫.mw) (_ : Fact ((refStep T p.region p.R p.newΛ).seqDom.IsWide (refStep T p.region p.R p.newΛ).seqDom.collarDomain))
-    (A₀ : ActStep (refStep T p.region p.R p.newΛ).P.hG 𝒲.𝔫.rM 𝒲.𝔫.F hj hmw hC (refStep T p.region p.R p.newΛ).seqDom.collarDomain 𝒲.𝔫.γ 𝒲.𝔫.CD) (hγr : 0 ≤ 𝒲.𝔫.F.γr)
-    (hSb : (refStep T p.region p.R p.newΛ).innerSet p.newΛ ⊆ bStarO (refStep T p.region p.R p.newΛ).seqDom n) (m : ℕ) (hM : (C.L + 9) * C.M₂ ≤ C.M)
-    (F : t.1.stepTermField Φ.c t.2 T p.region p.R p.newΛ → ℂ) (hF : Measurable F) (𝒜 : TermAction N C t.1.Pending) (S : Set (t.1.stepTermField Φ.c t.2 T p.region p.R p.newΛ)) (hS : MeasurableSet S),
-    𝒲.consts = K ∧ u = ⟨(stepNewTerm h.newΛ_eq ((stepLocalWeights A₀ hγr hSb m hM h.newΛ_eq h.stateLocal t').toStepWeights h.newΛ_eq) F hF 𝒜 S hS).mulFactor a, (stepNewForm h.newΛ_eq).mulFactor a⟩
+  ∃ d : Φ.StepTermData hk K D t p, u = d.formed a
 
 /-- **A density is formed from another one by a step** (Core, `thm:step-density`, `lem:step-gluing`), the measure `F_{n+1} T ϱ_n`: its terms belong to different pairs of an old term and regions of a step, they are
 the new terms of these pairs, their indices are the old ones with the marks of the regions, and the integral of a function of the average against an old term is the sum of the integrals against its new terms without
