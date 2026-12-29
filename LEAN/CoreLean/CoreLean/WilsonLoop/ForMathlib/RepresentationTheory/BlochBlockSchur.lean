@@ -24,6 +24,12 @@ range of the block of `D` (`IsKerIntertwining.blochBlockMap_regularisedSchurComp
 * `Representation.IsKerIntertwining.blochBlockMap_regularisedSchurComplement_of_eq_zero`: on a
   block where `P` vanishes and `D` is injective, the Schur complement of the block.
 
+## Implementation notes
+
+Goes with the real Bloch blocks of `Bloch.lean` (the isotypic components of the characters of a
+finite abelian group, paired into real blocks); with them, a Mathlib candidate for a new file in
+`Mathlib/RepresentationTheory/`, next to `Mathlib/RepresentationTheory/Invariants.lean`.
+
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets"), `S-prop:top-level` (a).

@@ -401,7 +401,10 @@ theorem IsLayerPairRep.of_explicitConditions_cast
     IsLayerPairRep C G βd Br Ω j (LayerBounds.explicit ρ₀ ρ₁ CJ d ϑ) q U
       (Form1.cast D.size_eq_N0.symm A') (F.cast D.size_eq_N0.symm).offDiag := by
   refine IsLayerPairRep.of_explicitConditions D ?_ ((layerGauges_toTorus_iff D).2 hG) hJ hbd
-  rw [Form1.cast_cast, Form1.cast_rfl, SecondEntryForms.cast_cast_symm]
+  have hF : ∀ {a b : ℕ} (h : a = b) (F : SecondEntryForms N b), (F.cast h.symm).cast h = F := by
+    rintro a _ rfl F
+    rfl
+  rw [Form1.cast_cast, Form1.cast_rfl, hF]
   exact hE
 /-- **Our explicit conditions are upstream's (E1)–(E4)** (Core `def:evaluation-pairs`): a pair with
 `𝐔 ∈ G^c` satisfies our explicit conditions with the nonnegative bounds

@@ -52,7 +52,7 @@ on the torus and the configuration is small for the walk expansion (Core
 `lem:background-admissible`). Here `S` is the new sequence, possibly reblocked. -/
 def LocalisationWalkConstants.AdmitsBackground (W : LocalisationWalkConstants L) (hG : G.LieInput)
     (c : ℝ) : Prop :=
-  ∀ {S : SeqDom} {n : ℕ}, IsWalkStep L W.w 1 W.P.size.R_sf S n →
+  ∀ {S : SeqDom} {n : ℕ}, IsSeparatedWalkStep L W.w 1 W.P.size.R_sf S n →
     10 * S.L ^ S.mM < S.L ^ S.mT →
     ∀ hw : W.w ≤ S.mM,
     let T := walkSeq S n W.w hw (retained_base_cells hw)

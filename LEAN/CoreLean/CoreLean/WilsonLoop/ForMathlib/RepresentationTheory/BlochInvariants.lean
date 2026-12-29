@@ -27,6 +27,12 @@ uses this when it observes that the constants, of momentum `0`, do not meet the 
 * `Representation.IsUnitary.isUnit_adjoint_comp_comp_add_realBlochProj`,
   `Representation.IsUnitary.isUnit_adjoint_comp_add_realBlochProj`: `Dᵀ M D + P₀` is invertible
   for `M` positive definite and `ker D` invariant, `P₀` the real Bloch projection of `ℤψ₀`.
+
+## Implementation notes
+
+Goes with the real Bloch blocks of `Bloch.lean` (the isotypic components of the characters of a
+finite abelian group, paired into real blocks); with them, a Mathlib candidate for a new file in
+`Mathlib/RepresentationTheory/`, next to `Mathlib/RepresentationTheory/Invariants.lean`.
 -/
 
 @[expose] public section

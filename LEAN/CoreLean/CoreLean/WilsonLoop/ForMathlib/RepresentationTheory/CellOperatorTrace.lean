@@ -23,6 +23,12 @@ algebra.
 * `Representation.trace_cellOperator_smul`: `Tr (M ⊗ T) = Tr M · Tr T`.
 * `Representation.cellOperator_smul_comp_fst`, `Representation.trace_cellOperator_smul_fst`: the
   same on the cells with components `ι × Unit`, with matrices on the components.
+
+## Implementation notes
+
+Goes with the Bloch fibres of `BlochFibre.lean` (the fundamental charts
+`AddAction.FundamentalChart` of a free action and the Bloch waves); with them, a Mathlib
+candidate for a new file in `Mathlib/RepresentationTheory/`.
 -/
 
 @[expose] public section

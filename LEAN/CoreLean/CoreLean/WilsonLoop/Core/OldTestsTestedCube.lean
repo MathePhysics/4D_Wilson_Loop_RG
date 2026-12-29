@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.OldTestsSmallData
 public import CoreLean.OldTestsArith
 public import CoreLean.WilsonLoop.Core.AxialStraightAverages
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
@@ -115,6 +116,18 @@ namespace HistoryTests
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
 
 /-! ### The numbers -/
+
+omit [CompactSpace G.carrier] in
+/-- `ϑ_n < ∞`, from `ϑ_n ≤ c₈ ε_n`. -/
+theorem OldTestsNumbers.ϑ_ne_top {O : OldTestsConstants} {n : ℕ} (h : H.OldTestsNumbers O n) : H.ϑ n ≠ ⊤ :=
+  ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top h.ε_ne_top) h.ϑ_le
+
+omit [CompactSpace G.carrier] in
+/-- `ϑ_n ≤ c₈ ε_n`, in `ℝ`. -/
+theorem OldTestsNumbers.toReal_ϑ_le {O : OldTestsConstants} {n : ℕ} (h : H.OldTestsNumbers O n) :
+    (H.ϑ n).toReal ≤ O.c₈ * (H.ε n).toReal := by
+  have h' := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top h.ε_ne_top) h.ϑ_le
+  rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal O.c₈_pos.le] at h'
 
 omit [CompactSpace G.carrier] in
 /-- `(1 + κ_s) 2 ϑ_n ≤ 3 ϑ_n`, by `κ_s ≤ ¼` (Core, the proof of `lem:old-tests`(i); upstream's

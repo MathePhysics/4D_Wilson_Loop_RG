@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.TermReducedIntegrand
+public import CoreLean.WilsonLoop.Core.DensityConstants
 public import CoreLean.WilsonLoop.Core.BoxDensityBound
 public import CoreLean.WilsonLoop.Core.ChainOldData
 public import CoreLean.WilsonLoop.Core.LastTestsConditions
@@ -130,7 +132,7 @@ off the Haar block reads the fields of the components only (`StateLocal`). -/
 theorem exists_isRegularData_chainOldData [NeZero N] (hL : 1 ≤ L) {aStar : ℝ} (ha : 0 < aStar) :
     ∃ γ₀ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ → ĝ S.k ≤ γ₀ →
       ∀ {c : DensityConstants S.toCubeSystem G},
-      c.historyNumbers.HistoryRegular (a.cascadeThreshold L ĝ) →
+      c.historyTests.HistoryRegular (a.cascadeThreshold L ĝ) →
       ∀ {n : ℕ} {t : CoreTerm S.toCubeSystem G n} {D : DensityCouplings N S.toCubeSystem}
         {Sp : DensitySpaces N S.toCubeSystem}, 1 ≤ n → t.IsDensityTerm c D Sp →
       ∀ {f : t.ComponentForm}, f.StateLocal →

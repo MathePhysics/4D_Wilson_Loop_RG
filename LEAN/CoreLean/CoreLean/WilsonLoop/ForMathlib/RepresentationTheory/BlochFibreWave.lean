@@ -14,6 +14,12 @@ Bloch waves are read through it (Supplement `S-sec:symbols`, "Symbols").
 ## Main definitions
 
 * `Representation.blochFibreWaveₗ c c' cz χ' χ`: `T ↦ (u ↦ T̂[u_χ](χ'))`.
+
+## Implementation notes
+
+Goes with the Bloch fibres of `BlochFibre.lean` (the fundamental charts
+`AddAction.FundamentalChart` of a free action and the Bloch waves); with them, a Mathlib
+candidate for a new file in `Mathlib/RepresentationTheory/`.
 -/
 
 @[expose] public section

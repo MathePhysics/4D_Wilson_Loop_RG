@@ -625,6 +625,20 @@ theorem mem_relics [DecidableEq (C.HistorySeed n hn A)]
   hL.mem_relics (h.agreeOn_cover h₁ hY) hr
     (hrY.trans (unionSites_subset_cover (C.pi_side_dvd_r hn) Y))
 
+/-- **`lem:local-density-seeds`(iii)** (Core): if no body of `F₂` is `≁` a union `Y` of cubes of
+`π_n`, the terms `t_F`, `F = F₁ ∪ F₂`, and `t_{F₁}` agree near the union of the cubes of `𝗋_n`
+which contain a cube of `Y` (`Density.HistoryIndexing.AgreeNear`): the `𝐑`-terms, the boundary
+terms, the relic terms and the collected boundary terms of `t_F` with support in `Y` are terms of
+`t_{F₁}`, with the same functions. -/
+theorem exists_agreeNear [DecidableEq (C.HistorySeed n hn A)]
+    (h : I.IsSeedTerm P 𝒮 t₀ (F₁ ∪ F₂) t) (h₁ : I.IsSeedTerm P 𝒮 t₀ F₁ t')
+    {Y : Finset (C.pi n hn).Idx} (hY : ∀ ρ ∈ F₂, ¬NotSim Y (ρ.body P.width)) :
+    ∃ e : C.HistorySlot n hn → (C.HistorySlot n hn → A) → ℂ,
+      (∀ q 𝔥 𝔥', C.AgreeOn (q.nbhd P.width) 𝔥 𝔥' → e q 𝔥 = e q 𝔥') ∧
+        I.AgreeNear c f P.width e (cover (C.pi n hn) (C.r n hn) Y) t t' :=
+  let ⟨e, he, H⟩ := hL
+  ⟨e, he, H _ t t' (h.agreeOn_cover h₁ hY)⟩
+
 end Local
 
 end IsSeedTerm

@@ -1,0 +1,830 @@
+% !TeX program = pdflatex
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[a4paper,margin=26mm,headheight=14pt]{geometry}
+\usepackage{microtype,enumitem,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The multiscale variational problem in a small-field region}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small The multiscale variational problem}
+\fancyhead[R]{\small Small fields}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlist{leftmargin=*,itemsep=3pt,topsep=3pt}
+\allowdisplaybreaks
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\core}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\begin{center}
+    {\LARGE\bfseries The multiscale variational problem\\[3pt]
+    in a small-field region\par}
+    \medskip
+    {\small Research note \quad 26 December 2026}
+\end{center}
+
+Given a field at the resolution of each layer, what fine field of least
+action realises all these data at once? The useful linear information about
+a reblocking is a lift of the data and an inverse of the second variation
+on the fluctuations left by the data. The second variation contains a
+term from the curvature of the reblocking. Even at a constrained critical
+point this term can be present.
+
+We give a conditional theorem for arbitrary finite sequences of maps.
+Theorem~\ref{thm:local} constructs the field near a reference, with a
+quantitative estimate for its dependence on distant data.
+Theorem~\ref{thm:layers} gives the additional hypotheses needed to start
+with the data alone and obtain one minimal orbit, with constants independent
+of the number of layers. Section~\ref{sec:release} treats a further
+reblocking and a box of free data. Two meanings of criticality matter.
+Stationarity of the reference on the current fibre can be dispensed with,
+and often fails during the construction. A spectral gap of the unconstrained
+theory changes how one proves the estimates.
+
+\section{Data at different resolutions}
+
+Fix a finite support $W$ and nested regions
+$W=\Omega_0\supseteq\Omega_1\supseteq\cdots\supseteq\Omega_k
+\supseteq\Omega_{k+1}=\varnothing$. At depth $m\leq k$ truncate by
+setting $\Omega_{m+1}=\varnothing$ for purposes of forming that sequence.
+Use scales $a_0<\cdots<a_k$. Denote by $I_j^{(m)}$ the retained variables
+at scale $j$ in this sequence. For site variables these can be the sites
+in $\Omega_j\setminus\Omega_{j+1}$ at resolution $a_j$. For bonds take
+those with an end in $\Omega_j$ and no end in $\Omega_{j+1}$.
+Include the necessary collar in $W$. The variables in the exterior
+layer at resolution $a_0$ are prescribed too.
+
+Let $\cB_j$ take fields at resolution $a_{j-1}$ to resolution $a_j$,
+and put $\cB_{j:1}=\cB_j\circ\cdots\circ\cB_1$, with
+$\cB_{0:1}=\Id$. Write $R_j^{(m)}$ for restriction to $I_j^{(m)}$.
+The simultaneous constraint map and the variational problem are
+\begin{align}
+    P_m(U)&=\bigl(R_j^{(m)}\cB_{j:1}(U)\bigr)_{0\leq j\leq m}\;,
+    \label{eq:layers}\\
+    \cE_m(V)&=\inf\bigl\{S_W(U)\,\big|\,P_m(U)=V,\ 
+                       \cR_m(U)\leq\delta\bigr\}\;.
+    \label{eq:value}
+\end{align}
+Here $S_W$ is the real fine action. The nonnegative local size
+$\cR_m$ specifies the small-field class. Write $\cD_m(V)$ for the
+size of the data, including compatibility tests at changes of resolution.
+Neither size need be a norm. In particular, small curvature need not mean
+that the links in a given gauge are close to the identity. At $m=0$
+all fine variables are given.
+
+The following conventions are part of the problem.
+\begin{itemize}
+    \item Every retained row is determined on $W$, including any boundary
+    values used in forming it. Nonlocal rules require their tails to be
+    specified. A choice of continuation cannot enter the value unnoticed.
+    \item In a model with symmetries the maps are equivariant, and the
+    action and sizes are invariant under simultaneous changes of
+    representative. At fixed data use the chosen group of transformations
+    trivial on the determining variables. All uniqueness assertions are
+    modulo this group. With no symmetries the group is trivial.
+    \item Criticality means stationarity along the smooth fibre $P_m=V$,
+    before imposing the size cutoff. A minimum on the cutoff boundary need
+    not be critical. We compare directly with such fields below.
+\end{itemize}
+
+The choice of retained rows is essential. If the constraints are redundant,
+use independent coordinates on the attainable data manifold and check its
+compatibility conditions first. Smoothness of each $\cB_j$ does not ensure
+a uniform right inverse for \eqref{eq:layers}. For example, $k$ scalar
+maps $u\mapsto u/2$, with only the last output retained in fixed units,
+require a lift of norm $2^k$.
+
+\section{The calculation on a fibre}\label{sec:local}
+
+\subsection{Relative coordinates and estimates}
+
+Fix a depth and a real reference $\bar U$, with data $\bar V=P_m(\bar U)$.
+In finite-dimensional real spaces $E$ of variations and $Y$ of data suppose
+we have relative coordinates
+\begin{equation}\label{eq:chart}
+    X(a)=b(V,\bar V)\;,\qquad X(0)=b(\bar V,\bar V)=0\;,\qquad
+    S(a)=S_W(U(a))\;,\qquad U(0)=\bar U\;.
+\end{equation}
+The equation must realise the prescribed data exactly. In a gauge theory
+$E$ is a slice, and $U(a)$ may include a restoring gauge transformation.
+Require that it preserves the action and that fibre tangents in these
+coordinates give all physical variations modulo symmetry. Equivalently,
+for the argument it suffices that criticality transfers in both directions
+and equality of coordinates determines one orbit. Coverage of distant
+competitors is a separate hypothesis. Use holomorphic extensions near
+the balls below, real on real arguments. Transposes and derivatives use
+the bilinear dual pairing.
+
+Choose scaled norms on $E,Y$ and, for locality, weighted versions
+$\norm{\cdot}_w$ including $w=1$. For example, for local seminorms
+$p_x$ take $\norm{a}_w=\max_x w(x)p_x(a)$, and use the analogous data
+norm. Write $\norm{\cdot}$ for $w=1$. Useful weights have
+$\abs{\log w(x)-\log w(y)}\leq \mu d(x,y)$, where $d$ measures a path
+in units of the local cell size, with line element $|\dd x|/a_j$ in
+layer $j$. The point of a weighted operator estimate is that only the
+direction being differentiated carries the weight.
+
+Fix $r>0$. All bounds below are to hold uniformly in the support, depth
+and admissible reference, in the chosen units. They can depend on fixed
+geometric parameters. The first two tests concern only the constraint.
+\begin{enumerate}[label=\textbf{A\arabic*.}]
+    \item $X(a)=Qa+C(a)$ with $Q=DX(0)$, $C(0)=DC(0)=0$.
+    There is a real linear $H\colon Y\to E$ with $QH=I$.
+    \item On $\norm{a}\leq 2r$ the functions $S,X$ are defined and, for
+    each weight and direction $v$,
+    \begin{equation}\label{eq:constraint}
+        \norm{HDC(a)v}_w\leq\eta\norm{v}_w\;,\qquad 0\leq\eta<1/2\;.
+    \end{equation}
+\end{enumerate}
+
+\begin{lemma}[Straightening the constraint]\label{lem:straight}
+For $\norm{y}\leq r$ the equation $T(y)=y-HC(T(y))$ has a unique
+solution in $\norm{a}\leq 2r$. It is holomorphic, with
+\begin{equation}\label{eq:straight}
+    X(T(y))=Qy\;,\qquad T^{-1}(a)=a+HC(a)\;,\qquad
+    \norm{DT(y)v}_w\leq (1-\eta)^{-1}\norm{v}_w\;.
+\end{equation}
+The inverse formula holds on the image, which contains
+$\norm{a}\leq r/(1+\eta)$.
+\end{lemma}
+\begin{proof}
+The right side has norm at most $r+2\eta r<2r$ and Lipschitz constant
+$\eta$. Iteration gives the holomorphic solution. Apply $Q$ to its
+equation. Substitution gives the inverse and the asserted inclusion.
+The derivative is $(I+HDC(T(y)))^{-1}$, with the bound from the
+geometric series.
+\end{proof}
+
+Put $F=S\circ T$, $J=DS(0)$ and $K=\ker Q$ in the slice $E$.
+The symmetric form $A=D^2F(0)$ is obtained without solving the
+nonlinear variational problem. For all $u,v\in E$ it is
+\begin{equation}\label{eq:curvature}
+    A[u,v]=D^2S(0)[u,v]-(H^*J)\bigl(D^2X(0)[u,v]\bigr)\;.
+\end{equation}
+Indeed $DT(0)=I$ and $D^2T(0)=-HD^2X(0)$. At a critical reference
+$J=Q^*\lambda$ and $H^*J=\lambda$ for every lift. Away from criticality
+the split depends on the lift, as does the straightened coordinate.
+
+\begin{enumerate}[label=\textbf{A\arabic*.},start=3]
+    \item $A$ is positive definite on the real space $K$. For a covector
+    $f$ define $Gf\in K$ by $A[Gf,h]=f(h)$ for every $h\in K$. Define
+    \begin{equation}\label{eq:linear}
+        L=H-GAH\;,\qquad g=GJ\;,\qquad
+        N(y)=G\bigl(DF(y)-J-Ay\bigr)\;.
+    \end{equation}
+    Here $Av=A[v,\cdot]$. For every weight require
+    $\norm{Lb}_w\leq B\norm{b}_w$. Thus $QL=I$ and $A[Lb,K]=0$.
+    \item For $\norm{y}\leq r$ and all directions and weights require
+    \begin{equation}\label{eq:n}
+        \norm{G(D^2F(y)-A)v}_w\leq q\norm{v}_w\;,\qquad 0\leq q<1\;.
+    \end{equation}
+\end{enumerate}
+
+Only the smoothed derivative occurs in A4. One sufficient test is
+$\norm{G D^3F(z)[u,v,\cdot]}_w\leq C_3\norm{u}\norm{v}_w$ on
+the ball and $C_3r<1$, by integration on the radius. To check this
+directly in the original variables, put $D=(I+HDC(a))^{-1}$ with
+$a=T(y)$. For $u,v\in E$ one has
+\begin{equation}\label{eq:test}
+    D^2F(y)[u,v]=D^2S(a)[Du,Dv]
+     -DS(a)\bigl(DH D^2X(a)[Du,Dv]\bigr)\;.
+\end{equation}
+This follows by differentiating the equation for $T$ twice. Equations
+\eqref{eq:curvature} and \eqref{eq:test} make A3--A4 tests of the
+action, the reblocking and linear operators. One need not bound the
+bare Hessian in a norm that loses two powers of the mesh.
+
+\subsection{A local theorem, including the residual}
+
+\begin{theorem}\label{thm:local}
+Assume A1--A4. For $b=b(V,\bar V)$ suppose
+\begin{equation}\label{eq:room}
+    \norm{Lb-g}<(1-q)r\;.
+\end{equation}
+There is exactly one stationary point of $F$ on $Qy=b$ in
+$\norm{y}\leq r$. It is interior to the ball and depends holomorphically
+on $b$. For real data it is the unique minimum in this part of the
+fibre. Its coordinate $a_*=T(y_*)$ satisfies
+\begin{align}
+    y_*&=Lb-g-N(y_*)\;,\label{eq:solve}\\
+    \norm{y_*}_w&\leq (1-q)^{-1}\norm{Lb-g}_w\;,\qquad
+    \norm{a_*}_w\leq \frac{\norm{Lb-g}_w}{(1-\eta)(1-q)}\;,
+    \label{eq:estimate}\\
+    \norm{D_ba_*[\dot b]}_w
+       &\leq \frac{B}{(1-\eta)(1-q)}\norm{\dot b}_w\;.
+    \label{eq:response}
+\end{align}
+For real $y$ in the same ball with $Qy=b$, put $h=y-y_*$. Then
+\begin{equation}\label{eq:cost}
+    \frac{1-q}{2}A[h,h]\leq F(y)-F(y_*)
+    \leq\frac{1+q}{2}A[h,h]\;.
+\end{equation}
+\end{theorem}
+\begin{proof}
+The definitions give $GA|_K=I_K$ and $GA=I-LQ$ by splitting any
+$y$ as $HQy+(y-HQy)$. Thus $GDF(y)=0$ on $Qy=b$ is
+\eqref{eq:solve}. Conversely its right side has data $b$, and $G$
+annihilates precisely the covectors vanishing on $K$. By A4,
+$DN$ has norm at most $q$, and $N(0)=DN(0)=0$. The right side maps
+the closed ball strictly into itself by \eqref{eq:room}. Iteration
+gives uniqueness, reality and locally uniform holomorphic convergence.
+Integrate $DN$ along $[0,y_*]$ and apply Lemma~\ref{lem:straight}
+to get \eqref{eq:estimate}. Differentiation gives
+$D_by_*=(I+DN(y_*))^{-1}L$, which proves \eqref{eq:response}.
+
+For real $z$ in the ball, $DN(z)|_K$ is self-adjoint for the inner
+product $A|_K$, since $A[DN(z)u,v]=(D^2F(z)-A)[u,v]$ on $K$.
+Its eigenvalues have modulus at most $q$ by the unweighted bound in
+A4, even if that norm is a supremum norm. Hence $D^2F(z)|_K$ lies
+between $(1-q)A|_K$ and $(1+q)A|_K$. Integrate twice on the segment
+from $y_*$ to $y$, using $DF(y_*)h=0$.
+\end{proof}
+
+For a direction whose data seminorms vanish off a set $D_0$, use
+$w(x)=\exp(\mu d(x,D_0))$ and the local maximum norms above.
+Equation~\eqref{eq:response} gives decay at $x$ with
+$\exp(-\mu d(x,D_0))$ and no sum over the volume. For data in the
+original coordinates one also needs a weighted bound for $D_V b$.
+For a representative after restoring the gauge one needs the analogous
+estimate for the reconstruction, or one can estimate invariant local
+observables directly. No locality of an arbitrary gauge choice follows.
+
+The term $g$ is the displacement produced by the first variation on
+the fibre. It vanishes exactly when the reference is constrained
+critical. In that case $a_*(0)=0$ and $D_ba_*(0)=L$. For a
+noncritical reference and $b=0$ satisfying \eqref{eq:room}, the gain
+in action obeys
+\begin{equation}\label{eq:gain}
+    \frac{A[g,g]}{2(1+q)}
+    \leq F(0)-F(y_*(0))
+    \leq \frac{A[g,g]}{2(1-q)}\;.
+\end{equation}
+Indeed on $K$ the linear term is $A[g,y]$. Use the upper Hessian
+bound at the allowed trial point $-g/(1+q)$ and minimise the lower
+quadratic bound over all of $K$. A bound on the full current $J$
+can be much more expensive than a bound on $g$.
+
+\subsection{Changing the reblocking while keeping a known inverse}
+
+There is a useful alternative to recomputing $G$ for each map. Fix
+on the same spaces a surjection $Q_0$, a right inverse $H_0$ and a
+real symmetric form $A_0$ positive on $K_0=\ker Q_0$. Let $G_0,L_0$
+be their operators from A3, with $\norm{L_0}_w\leq B_0$. They could
+come from a different averaging rule. The following test compares
+derivatives on a ball before any new stationary point is known.
+
+\begin{proposition}\label{prop:change}
+Keep the coordinate and analytic hypotheses of Section~\ref{sec:local}.
+Suppose in place of A1--A2 that for every weight on $\norm{a}\leq 2r$,
+\begin{equation}\label{eq:pert}
+    \norm{H_0(DX(a)-Q_0)}_w\leq\eta<1/2\;.
+\end{equation}
+Define $T_0(y)$ by $T_0(y)=y-H_0(X(T_0(y))-Q_0T_0(y))$ and put
+$F_0=S\circ T_0$. Suppose for $\norm{y}\leq r$ and every weight,
+\begin{equation*}
+    \norm{G_0(D^2F_0(y)-A_0)}_w\leq q<1\;.
+\end{equation*}
+Then the conclusions of Theorem~\ref{thm:local} hold with
+$T_0,Q_0,K_0,A_0,G_0,L_0,B_0$ in the corresponding places, $J$
+replaced by $DF_0(0)$, and $N_0(y)=G_0(DF_0(y)-DF_0(0)-A_0y)$.
+\end{proposition}
+\begin{proof}
+Lemma~\ref{lem:straight} uses just the vanishing of $X-Q_0$ at zero
+and \eqref{eq:pert}. Thus $X(T_0(y))=Q_0y$ exactly and
+\begin{equation*}
+    DF_0(0)=\bigl[(I+H_0(DX(0)-Q_0))^{-1}\bigr]^*J\;.
+\end{equation*}
+The equation on the affine fibre is
+$y=L_0b-G_0DF_0(0)-N_0(y)$. Now $DN_0(0)$ need not vanish.
+The contraction and both Hessian bounds in the proof use only
+$N_0(0)=0$ and $\norm{DN_0}_w\leq q$. The same proof applies.
+\end{proof}
+
+For example a comparison error $q_0$ at $y=0$ in the second test and
+a bound $C_3$ for the smoothed third derivative suffice if
+$q_0+C_3r<1$. Formula~\eqref{eq:test} applies with $H_0$ and
+$C=X-Q_0$. Even when $DX(0)=Q_0$, a change in $D^2X(0)$ can use up
+the entire allowance for the comparison at zero. These tests concern
+the simultaneous map. If the new rules enlarge a stencil or change
+the gauge slice, the support, coordinates, and hypotheses of the
+depth argument must be checked again.
+
+\section{Uniformity in the number of layers}\label{sec:layers}
+
+There are two ways to start. If the model provides a reference for the
+entire sequence with small $Lb-g$, Theorem~\ref{thm:local} applies once.
+More often we can extend the data downwards but can only produce good
+reference fields one scale at a time. A constant loss at each upward
+step would make the admissible radius tend to zero. We give a local
+criterion which prevents that loss.
+
+\subsection{An estimate at a single cell}
+
+Write $\cR_m(U)=\max_x R_{m,x}(U)$ in terms of nonnegative local
+quantities. A \emph{patch} at $x$ is an auxiliary constrained problem
+on a neighbourhood of $x$, possibly with finer layers outside a central
+part. Stars on its data and operators will be suppressed. The following
+are sufficient patch hypotheses for every critical $U$ with
+$\alpha=\cR_m(U)\leq\delta$ and $e=\cD_m(V)$ small.
+
+\begin{enumerate}[label=\textbf{P\arabic*.}]
+    \item The field near $x$ has a representative in the patch problem
+    which is stationary there and has straightened coordinate
+    $\norm{y}\leq r$. The patch satisfies A1--A4. Stationarity follows,
+    for instance, if every patch fibre variation extends to an allowed
+    variation of the original field with the same first variation of the
+    action. This is the place to check the rows which cross the patch.
+    \item Use $w_x(z)=\exp(-\mu d(x,z))$, $\mu>0$, and local maximum
+    norms. For constants $C_0,C_b,C_f$ and a distance $s$, assume
+    \begin{align}
+        R_{m,x}(U)&\leq C_0\bigl(e+\norm{T(y)}_{w_x}\bigr)\;,
+          \label{eq:readout}\\
+        \norm{b}_{w_x}&\leq C_b e+C_f e^{-\mu s}\alpha\;,\qquad
+        \norm{g}_{w_x}\leq C_b e+C_f e^{-\mu s}\alpha\;.
+          \label{eq:patch}
+    \end{align}
+    For instance the second line holds if the respective inputs have
+    local size at most $C_b e$ within distance $s$ and $C_f\alpha$
+    elsewhere. At a flat stationary patch reference $g=0$. If the
+    residual is given before applying $G$, a weighted estimate of $G$
+    on that source space gives the corresponding bound.
+\end{enumerate}
+
+\begin{lemma}[Uniform regularity of critical fields]\label{lem:patch}
+Put $D=[(1-\eta)(1-q)]^{-1}$ and
+\begin{equation}\label{eq:patchconstants}
+    c=C_0(1+D(B+1)C_b)\;,\qquad
+    \theta=C_0D(B+1)C_f e^{-\mu s}\;.
+\end{equation}
+If $\theta<1$, then $\cR_m(U)\leq C_* \cD_m(V)$ with
+$C_*=c/(1-\theta)$ at every depth where P1--P2 hold.
+\end{lemma}
+\begin{proof}
+The stationary point in P1 already exists. Its equation
+\eqref{eq:solve} gives \eqref{eq:estimate} directly, without a
+smallness test for existence. Apply \eqref{eq:patch} and
+\eqref{eq:readout}, then take the maximum over $x$ to obtain
+$\alpha\leq ce+\theta\alpha$.
+\end{proof}
+
+The constants in \eqref{eq:patchconstants} are evaluated at the chosen
+patch size. Increasing $s$ only helps if the other constants permit it.
+In a gauge model \eqref{eq:readout} may use a separate estimate of
+the current of a stationary field from its curvature. This requirement
+cannot be inferred from control of the field in a supremum norm alone.
+
+\subsection{From regular data to a single minimal orbit}
+
+The next theorem uses the conclusion of Lemma~\ref{lem:patch}, however
+proved. Fix $\delta>0$, a data threshold $e_0>0$ and constants
+$E_0,C_*,C_t,C_r\geq1$. Assume the following uniformly.
+
+\begin{enumerate}[label=\textbf{M\arabic*.}]
+    \item \emph{Extension.} For $\cD_k(V)=\varepsilon$ with
+    $e=E_0\varepsilon\leq e_0$, construct data $V_m$ down to depth zero,
+    with $V_k=V$ and $\cD_m(V_m)\leq e$. The fine field $V_0$ has
+    $\cR_0(V_0)\leq C_*e$. The extension can be made up to changes of
+    gauge. Use aligned representatives in M2 and undo the alignment
+    after each step.
+    \item \emph{Change of constraints.} If $U$ is critical for $V_{m-1}$
+    with $\cR_{m-1}(U)\leq C_*e$, it can be used as reference for the
+    depth $m$ problem with A1--A4 and the fibre property of
+    \eqref{eq:chart}. For $b=b(V_m,P_m(U))$, assume
+    \begin{align}
+        \norm{b}+\norm{GJ}
+            &\leq C_t\bigl(e+\cR_{m-1}(U)\bigr)\;,\label{eq:transition}\\
+        \cR_m(U(a))&\leq C_r\bigl(e+\cR_{m-1}(U)+\norm{a}\bigr)
+            \label{eq:transfer}
+    \end{align}
+    for real reconstructed fields with $X(a)=b$ in the chart.
+    A change of units by one scale is allowed in $C_t,C_r$.
+    \item \emph{Interior estimate.} Every critical field of depth $m$
+    in $\cR_m\leq\delta$ with $\cD_m(V_m)\leq e_0$ satisfies
+    $\cR_m\leq C_*\cD_m(V_m)$. P1--P2 are one test for this hypothesis.
+    \item \emph{Coverage.} In the chart used in M2 every competitor for
+    $V_m$ with $\cR_m\leq\delta$ has a representative $T(y)$ with
+    $Qy=b$ and $\norm{y}\leq r$, preserving action and criticality.
+    For example a gauge comparison giving $\norm{a}\leq r/(1+\eta)$
+    suffices by Lemma~\ref{lem:straight}. It suffices to impose M4 at
+    the final depth if only the final minimum is wanted.
+\end{enumerate}
+
+\begin{theorem}[Multiscale minimum]\label{thm:layers}
+Under M1--M4 let $P=(B+1)C_t(1+C_*)$ and take
+$e=E_0\varepsilon\leq e_0$ so small that
+\begin{equation}\label{eq:radius}
+    Pe<(1-q)r\;,\qquad C_r(1+C_*+DP)e<\delta\;.
+\end{equation}
+For $k\geq1$ the infimum \eqref{eq:value} is attained. In the small
+class its minima and its critical fields form the same single orbit.
+Its representatives $U_k$ satisfy
+$\cR_k(U_k)\leq C_*\varepsilon$. The threshold in
+\eqref{eq:radius} is independent of $k$.
+\end{theorem}
+\begin{proof}
+At depth zero the fibre has no variations. Suppose the critical field
+$U_{m-1}$ has been constructed with size at most $C_*e$. In the new
+chart \eqref{eq:transition} gives $\norm{Lb-g}\leq Pe$. The local
+theorem gives a critical field with $\norm{a_*}\leq DPe$, hence
+$\cR_m<\delta$ by \eqref{eq:transfer} and \eqref{eq:radius}.
+M3 now gives $\cR_m\leq C_*\cD_m(V_m)\leq C_*e$, irrespective of
+the preceding size. At the last step use $\cD_k(V)=\varepsilon$.
+M4 and \eqref{eq:cost} compare all competitors, including those at
+the cutoff. Equality forces $y=y_*$ and therefore one orbit.
+Any critical competitor satisfies \eqref{eq:solve} in the same ball,
+so belongs to that orbit as well.
+\end{proof}
+
+It is useful to separate the two uniformities. M1 requires control of
+all the downward extensions together. It follows, for example, if a
+step changes tests only near its interface, replaces them by tests of
+size at most $E_0\varepsilon$, and the next step reads unchanged
+original tests there. Then the maximum is preserved by induction.
+M3 controls the upward solutions. Either estimate with a multiplicative
+loss repeated at every depth would be insufficient. M4 cannot be dropped
+from a global assertion. For $P(u)=u^2$ and $S(u)=(u^2-1)^2$, the
+two points over $1$ lie in separate regular charts and tie in action
+if both are admitted and no symmetry is imposed.
+
+Once the minimum is known, one may recenter at it. At a reference
+with A1--A4, $g=0$ gives a holomorphic branch for $B\norm{b}<(1-q)r$.
+For nearby real data it is the minimal orbit whenever it remains in
+the small class and Theorem~\ref{thm:layers} applies to those data.
+This argument for analyticity needs no analytic choice of the downward
+extensions. For a second sequence with more constraints, restriction
+of the first critical field to its own finer data is critical whenever
+every finer tangent extends as in P1. If admissible, it gives a
+stationary reference for comparison by \eqref{eq:response}.
+
+\section{Reblocking again and freeing data}\label{sec:release}
+
+\subsection{The least action and its second derivative}
+
+In the chart of Theorem~\ref{thm:local} write
+$\phi(b)=F(y_*(b))$. Since $DF(y_*)$ vanishes on $K$ and $Q$ is
+onto, there is a unique $\lambda_b$ with $DF(y_*)=Q^*\lambda_b$.
+Differentiating $Qy_*=b$ and using the chain rule gives
+\begin{equation}\label{eq:envelope}
+    D\phi(b)=\lambda_b\;,\qquad
+    D^2\phi(b)[u,v]=D^2F(y_*)[D_by_*u,D_by_*v]\;.
+\end{equation}
+The term with $D_b^2y_*$ vanishes because it takes values in $K$.
+At a stationary reference the two derivatives at zero are $H^*J$ and
+$L^*AL$. For data parametrised by $b=\beta(t)$ the actual Hessian is
+\begin{equation}\label{eq:pullback}
+    D^2(\phi\circ\beta)
+       =(D\beta)^*D^2\phi(\beta)D\beta
+                  +D\phi(\beta)\,D^2\beta\;.
+\end{equation}
+The last term matters, for instance, for rows which depend on data
+from another layer. A positive form added to invert the Hessian must
+also be removed from the least action. If $A_+=A+Q^*W_0 Q$ is positive
+definite, then
+\begin{equation}\label{eq:schur}
+    L=A_+^{-1}Q^*(QA_+^{-1}Q^*)^{-1}\;,\qquad
+    L^*AL=(QA_+^{-1}Q^*)^{-1}-W_0\;.
+\end{equation}
+Indeed the displayed lift is a right inverse orthogonal to $K$ for
+$A_+$, hence for $A$. Such a lift is unique by positivity on $K$.
+Pulling $A_+$ back by it proves the second formula.
+
+\subsection{Which part of the old first variation survives?}
+
+Suppose, in compatible representatives and coordinates, that the next
+map factors as $P_{m+1}=p\circ P_m$. The map $p$ copies the untouched
+rows and reblocks the released ones, including any required neighbouring
+data. This factorisation needs to be checked on the support. In
+particular it can fail for stencils which read discarded variables.
+For this paragraph use a common admissible fine set $\cU$ and define
+$\cE_m^{\cU}$ by \eqref{eq:value} on that set. Partitioning the fibre
+gives the exact identity
+\begin{equation}\label{eq:tower}
+    \cE_{m+1}^{\cU}(v)=
+       \inf_{u\in P_m(\cU),\ p(u)=v}\cE_m^{\cU}(u)\;.
+\end{equation}
+If the cutoffs at the two depths differ, one must use the new admissible
+set in the inner problem or justify the replacement. For example, at
+each retained $u$ it suffices that each inner minimum has a representative
+allowed by the other cutoff. The proof of Theorem~\ref{thm:layers}
+does not invoke \eqref{eq:tower}.
+
+Now work locally at an old minimum and centre both data charts at its
+outputs. Write $Q=DP_m$, $R=Dp$ there, acting on the independent
+coordinates, and assume both are onto. The old current is $J=Q^*\lambda$
+with $\lambda=D\phi(0)$. The new tangent is $\ker RQ$. Since $Q$ maps
+it onto $\ker R$, the old field is critical for the new problem at
+its own data precisely when
+\begin{equation}\label{eq:release}
+    \lambda|_{\ker R}=0
+       \quad\Longleftrightarrow\quad \lambda=R^*\nu
+       \text{ for some }\nu\;.
+\end{equation}
+In particular even exact agreement of the blocked data need not kill
+the residual in \eqref{eq:transition}. For any right inverse $M$ of
+$R$, with $G_{\mathrm{new}}$ formed for the new chart, one has
+\begin{equation}\label{eq:residual}
+    g_{\mathrm{new}}=G_{\mathrm{new}}Q^*(I-MR)^*\lambda\;.
+\end{equation}
+The subtracted term is in the range of $(RQ)^*$ and is killed by
+$G_{\mathrm{new}}$. Thus a bound on the old data derivative on just
+the released directions, together with the indicated linear operator
+bound, suffices for this part of M2.
+
+\begin{proposition}[Composition at a common critical field]\label{prop:compose}
+Assume \eqref{eq:release}. Write $A,G,L$ for the old operators at this
+field and put
+\begin{equation}\label{eq:coarse}
+    A_c=L^*AL-\nu D^2p(0)\;.
+\end{equation}
+If $A|_{\ker Q}>0$, positivity of the new constrained second variation
+is equivalent to $A_c|_{\ker R}>0$. Under these conditions let $G_c,L_c$
+be given by A3 for $A_c,R$. Then the new lift and constrained inverse
+are
+\begin{equation}\label{eq:add}
+    L_{\mathrm{new}}=LL_c\;,\qquad
+    G_{\mathrm{new}}=G+LG_cL^*\;.
+\end{equation}
+\end{proposition}
+\begin{proof}
+The chain rule in \eqref{eq:curvature} and $\lambda=R^*\nu$ give
+$A_{\mathrm{new}}=A-Q^*(\nu D^2p(0))Q$. Every fine variation is
+uniquely $h+Lu$ with $h\in\ker Q$. The new constraint on this
+variation is $Ru$ and
+\begin{equation*}
+    A_{\mathrm{new}}[h+Lu,h+Lu]=A[h,h]+A_c[u,u]\;.
+\end{equation*}
+The two summands prove the positivity test. Orthogonality to the new
+kernel for prescribed data selects $h=0$ and $u=L_c v$ for data $v$.
+Testing a covector $f$ on the two summands of the kernel gives
+$h=Gf$ and $u=G_cL^*f$. This proves \eqref{eq:add}.
+\end{proof}
+
+These identities also give a way of checking linear bounds scale by
+scale. For a chain of compatible reductions at a common critical field,
+index the successive lifts and inverses by $i=1,\ldots,n$ and put
+$T_0=I$, $T_i=L_1\cdots L_i$. Iteration gives total lift $T_n$ and
+inverse $\sum_{i=1}^n T_{i-1}G_iT_{i-1}^*$. A sufficient test in any
+fixed weighted input and output norms is a uniform bound on $T_n$ and
+a summable bound on the transported summands in those norms. Merely
+bounding each $L_i$ and $G_i$ by the same constant does not prove this.
+
+\subsection{A small box with the outer data prescribed}
+
+Suppose a local problem has first been solved for \emph{all} its data.
+Let $z$ vary the free bonds in a box in a fixed gauge and $t$ the
+exterior data. Let $\beta(z,t)$ supply all the layers to the inner
+problem, including those obtained by extension. Put
+$f(z,t)=\phi(\beta(z,t))$. This formulation also applies when the
+allowable data are a submanifold, in which case dropping rows in
+\eqref{eq:layers} could change the problem.
+
+\begin{corollary}[Free data]\label{cor:box}
+Let $f$ be holomorphic near $\norm{z}\leq\rho$ for $t$ in an open
+parameter domain containing $0$, real on real arguments. Suppose
+$D_0=D_z^2 f(0,0)>0$ on the real free slice. Assume throughout that
+domain and ball, in the free variable norm,
+\begin{equation}\label{eq:box}
+    \norm{D_0^{-1}D_z f(0,t)}<(1-q_b)\rho\;,\qquad
+    \norm{D_0^{-1}(D_z^2 f(z,t)-D_0)}\leq q_b<1\;.
+\end{equation}
+There is one holomorphic stationary solution $z(t)$ in the ball,
+bounded by $\norm{D_0^{-1}D_z f(0,t)}/(1-q_b)$. For real data it is
+the strict minimum there. If all small extensions have representatives
+in the ball and the solution is a small extension, it gives the
+minimal orbit among them, provided the slice represents physical
+variations as in \eqref{eq:chart}.
+\end{corollary}
+\begin{proof}
+Iterate $z\mapsto z-D_0^{-1}D_zf(z,t)$. The two bounds in
+\eqref{eq:box} give a contraction into the ball. The self-adjointness
+argument of Theorem~\ref{thm:local} with $D_0$ gives
+$D_z^2f\geq (1-q_b)D_0$ for real arguments. Compare representatives
+and use the inner minimum at the selected data.
+\end{proof}
+
+The operator $D_0$ is computed by \eqref{eq:pullback}. Its inverse
+may grow with the box diameter. Positivity on $\ker Q$ at the inner
+stage does not control this new inverse. For example $S(x,y)=x^2-y^2$
+with $Q(x,y)=y$ has an excellent inner minimum at $x=0$ for every $y$,
+but freeing $y$ gives a negative second variation.
+
+\section{When is a noncritical version useful?}
+
+\subsection{A reference which is not stationary}
+
+Take the old data to be $(x,z)$ themselves, the new map and the action
+to be
+\begin{equation*}
+    X(x,z)=x+\frac{\kappa}{2}z^2\;,\qquad
+    S(x,z)=\frac{1}{2}(x+c)^2+\frac{1}{2}(z-d)^2\;.
+\end{equation*}
+The origin is the minimum at the old data $(0,0)$ and has exactly the
+new datum $0$. At this new datum the action along the fibre is
+\begin{equation*}
+    S\Bigl(-\frac{\kappa}{2}z^2,z\Bigr)
+       =S(0,0)-dz+\frac{1-c\kappa}{2}z^2
+         +\frac{\kappa^2}{8}z^4\;.
+\end{equation*}
+With $H b=(b,0)$ and $1-c\kappa>0$, the new residual $g$ is
+$(0,-d/(1-c\kappa))$. The minimising $z$ is
+$d/(1-c\kappa)+O(d^3)$ as $d\to0$ with $c,\kappa$ fixed. Thus a
+bound proportional only to the change of data would fail even for a
+strictly convex fine action. Conversely take $d=0$. The origin is now
+critical, but for $c\kappa>1$ it is a local maximum on the fibre.
+The ambient Hessian is the identity in both cases.
+
+This is why it is worth stating the local theorem at a general
+reference. It includes the induction from an old solution, local
+extensions and the free-data problem. There is no need for a second
+notion of a nonstationary minimum in the interior. If an independent
+source $j$ replaces $J$, the function with that first derivative can
+be taken to be $S(a)+(j-J)(a)$. Its second variation in straightened
+coordinates uses $H^*j$ in \eqref{eq:curvature}. Its critical point
+solves a modified problem. For the original minimum one must use the
+actual derivative, or show that the added function is constant on the
+fibre. In a gauge theory an arbitrary linear source on a slice need
+not define an invariant action.
+
+\subsection{A theory with a gap}
+
+Here is a multiscale example in which all linear bounds can be checked
+without a patch argument. On a finite periodic $d$-dimensional lattice
+in lattice units let $A=m^2 I-\Delta$, where $m>0$ and
+$-\Delta$ is the nearest-neighbour graph Laplacian. Use
+$S(u)=\tfrac12\langle u,Au\rangle-\langle f,u\rangle$. Partition
+the sites into disjoint cells $C$ at possibly different depths of a
+block hierarchy. For each cell choose any real unit vector $q_C$
+supported there and put $(Qu)_C=\langle q_C,u\rangle$.
+Such rows arise by composing normalised linear combinations of
+disjoint children, stopping at different scales. The identity
+$QQ^*=I$ follows from disjointness and normalisation.
+
+Use the $\ell^2$ norm with weights $w_C$ constant on each cell and
+ratios in $[e^{-\mu},e^\mu]$ on adjacent cells. Write
+$\Pi=I-Q^*Q$, $M=m^2+4d$ and
+$B_0=\Pi(I-A/M)\Pi$. The projection commutes with the weights.
+On $\ker Q$ the spectrum of $A$ compressed to this space lies in
+$[m^2,M]$, by the sum of squared differences. Consequently
+\begin{equation}\label{eq:mass}
+    G=\frac{1}{M}\sum_{n\geq0}B_0^n\Pi\;,\qquad
+    L=Q^*-GAQ^*\;,\qquad u_*=Lb+Gf\;.
+\end{equation}
+Indeed the series inverts $\Pi A\Pi$ on $\ker Q$. Conjugating $A$
+by $w$ changes each nearest-neighbour translation by an operator of
+norm at most $e^\mu-1$. Hence
+\begin{equation*}
+    \norm{w B_0 w^{-1}}_2\leq 1-\frac{m^2-2d(e^\mu-1)}{M}\;.
+\end{equation*}
+Choose $\mu>0$ with $\sigma=m^2-2d(e^\mu-1)>0$. Then
+$\norm{G}_w\leq1/\sigma$ and
+$\norm{L}_w\leq1+(M+2d(e^\mu-1))/\sigma$. These bounds are independent
+of cell sizes, number of scales and volume. Here A2 and A4 hold with
+$\eta=q=0$. There is a global minimum on every fibre, by positivity,
+and the series gives exponential response in cell adjacency distance
+in the stated norms. This is a direct construction for this quadratic
+model. It asserts no uniform maximum-norm estimate for general data.
+
+\paragraph{A nonlinear family with the same inverse.}
+For a real $\gamma$ change the first blocking by applying
+$u_i\mapsto u_i+\gamma u_i^2/2$ at each fine site before averaging.
+For this example take the cells to be blocked at least once, so that
+the new simultaneous map is $X(u)=Q(u+\gamma u^2/2)$, with componentwise
+squares. In Proposition~\ref{prop:change} use $Q_0=Q$, $H_0=Q^*$,
+$A_0=A$, and the inverse from \eqref{eq:mass}. Thus $\Pi_0=Q^*Q$
+is a cellwise orthogonal projection. Take the origin as reference.
+For $\norm{a}_2\leq 2r$ set
+\begin{equation*}
+    t=2\abs{\gamma}r<1/2\;,\qquad
+    D=(I+\gamma\Pi_0\operatorname{diag}(a))^{-1}\;,\qquad
+    M_w=M+2d(e^\mu-1)\;.
+\end{equation*}
+The first test holds with $\eta=t$, since diagonal multiplication
+has norm bounded by the largest entry in modulus and $\Pi_0$ commutes
+with $w$. For the same reason both $D$ and its transpose have weighted
+norm at most $(1-t)^{-1}$ and distance at most $t/(1-t)$ from $I$.
+For $a=T_0(y)$, formula~\eqref{eq:test} gives
+\begin{equation*}
+    D^2F_0(y)=D^*\bigl[A-\gamma\operatorname{diag}
+       \bigl(\Pi_0 D^*(Aa-f)\bigr)\bigr]D\;.
+\end{equation*}
+Expand $D^*AD-A=(D^*-I)AD+A(D-I)$, and bound the diagonal
+entries by the unweighted Euclidean norm of their vector. Consequently
+\begin{equation*}
+    \norm{G(D^2F_0(y)-A)}_w
+    \leq\frac{1}{\sigma}\left[
+        M_w\bigl((1-t)^{-2}-1\bigr)
+        +\frac{\abs{\gamma}(2Mr+\norm{f}_2)}{(1-t)^3}\right]\;.
+\end{equation*}
+At fixed mass, rate and $\gamma$, choose $r$ small and then
+$\norm{f}_2$ small to make this at most $1/2$.
+Since $DF_0(0)=-f$, the remaining test is $\norm{Lb+Gf}_2<r/2$.
+This proves a depth-independent local result for a nonlinear map
+with a potentially nonstationary reference. No new inverse has to
+be constructed.
+
+\paragraph{Limits of the gap estimate.}
+
+A gap alone cannot repair a poorly conditioned reblocking. And if
+$m=m_{\rm phys}a_0$ tends to zero in lattice units, the displayed
+estimate supplies no positive uniform rate. At $m=0$ on a periodic
+chain of $N\geq3$ sites, prescribing just the normalised mean leaves
+the first sine mode with eigenvalue $4\sin^2(\pi/N)$. In fixed units
+the inverse on the kernel grows at least as $N^2/(4\pi^2)$. This is
+where scale-dependent norms and a Poincar\'e estimate on the fibres
+can do work even though the full operator is singular.
+
+More generally, if a noncritical scaling gives a direct one-step
+estimate $\alpha_m\leq \tau\alpha_{m-1}+Ce$ with $0\leq\tau<1$ for
+the sizes of the constructed fields, then
+$\alpha_m\leq\tau^m\alpha_0+Ce/(1-\tau)$. Taking the resulting
+invariant bound in M2 suffices for the induction in place of M3.
+At $\tau=1$ the same argument gives a loss $mCe$. Power counting
+by itself does not establish a contraction or a gap. The distinction
+affects the proof of uniformity, not the definition of the fibre.
+
+\clearpage
+\section{Use with the small-field construction in the Core}
+
+Here is a dictionary for \core{BALABAN_CORE.tex}. Labels refer to
+the source, so they do not depend on the numbering of the sections.
+These identifications describe the estimates to look for when changing
+the map. They do not verify them for a new map.
+
+\begin{description}[style=nextline,leftmargin=1em,font=\normalfont\bfseries]
+    \item[Layers and support.]
+    In \core{def:sequence}, \core{def:regular-fields},
+    \core{def:regular-data} and \core{def:support}, take
+    $\cB_{j:1}=M^j$ and $S_W=A_W$. The field size is the maximum of
+    $(a_j/a_0)^2\abs{U(\partial p)-I}$ and $a_j^3\norm{J(U)(b)}$
+    over the specified plaquettes and bonds of the domains.
+    The data size uses the layer plaquettes with any missing edges
+    supplied from the preceding layer. The fixed group consists of
+    transformations trivial on the determining sites.
+    \item[Relative coordinates.]
+    The map $X$ and the data coordinate $b$ correspond to
+    $\mathsf X$ and $\mathsf b$ of \core{def:constraint-field}.
+    At an interface $b$ includes the endpoint factors. Dropping them
+    can change the fibre. Use \core{prop:constraint-chart} and
+    \core{lem:landau-constraint} for the relation to physical fields.
+    On the Landau slice $RD^*a=0$, $K$ also requires $Qa=0$.
+    The natural local sizes of $a$ and its first difference are
+    $a_j\abs{a}$ and $a_j^2\abs{\nabla_U a}$, with $a_j\abs{b}$
+    on the data side and distance as in \core{def:distance}.
+    \item[Linear and nonlinear estimates.]
+    The lift for straightening is $H$ of \core{prop:linearising}.
+    The correction in \eqref{eq:curvature} is the term
+    $-\Delta^{(2)}$ in \core{lem:functional}. On the real slice at
+    the actual current, the roles of $L,G$ are played by
+    $H_1,\mathfrak G$. Equation~\eqref{eq:solve} is the first equation
+    of \core{prop:fixed-points} with the lift included in $y$.
+    The positivity argument is that of \core{lem:slice-convexity}.
+    The Core also uses a second equation and separate regularity
+    estimates. A4 in a full weighted norm is a sufficient test here.
+    A contraction on the kernel alone does not prove all the weighted
+    mixed derivatives or second differences of \core{thm:background-field}.
+    \item[Depth and comparison.]
+    M1 corresponds to \core{lem:data-extension}. At the upward step
+    of \core{thm:minimiser} the old field is used at a new sequence.
+    Even the elementary change of units costs $L^2$ for the plaquettes
+    and $L^3$ for the current, with $L$ here denoting the lattice scale
+    factor. The role of M3 is played by \core{lem:critical-regular}
+    together with \core{lem:critical-current}. The gauge comparison
+    and real preimage in \core{lem:plaquette-fields} and
+    \core{lem:real-preimage} supply the comparison used in M4.
+    \item[Direction of the step.]
+    For the upward construction the old minimum may have a residual
+    on the new fibre. In \core{def:step-setting} the new minimum is
+    already known. One reads its old data $V^{(n)}=M^n(U_{n+1})$.
+    Fixing those data restricts the admissible variations, so the new
+    minimum is stationary for the old problem whenever the old tangents
+    are admissible new tangents. This is the direction in which the
+    critical special case suffices.
+    \item[Least action in a box.]
+    The negative term in \core{eq:data-expansion} has the form
+    given by \eqref{eq:schur}. The problem of \core{prop:free-data}
+    uses the last field, which
+    supplies all layers via $M^i(Q_n^{s*}V_n)$, so one must insert this
+    data map in $\beta$. The free Hessian estimate of
+    \core{lem:free-hessian} and the gauge comparison of the small
+    extensions are additional inputs to Corollary~\ref{cor:box}.
+\end{description}
+
+The variational result concerns the classical least action. The
+conditional integration measure, gauge Jacobian, fluctuation determinant
+and large-field tests of an RG step require separate arguments for a
+changed reblocking rule.
+\end{document}

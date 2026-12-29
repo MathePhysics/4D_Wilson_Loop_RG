@@ -36,6 +36,13 @@ such as the bonds which are not central, on the symbols of the operators on all 
   fibre.
 * `Representation.blochFibre_map`: the fibre in charts transported along equivalences of the sets
   (`AddAction.FundamentalChart.map`) is the fibre of the operator read back along them.
+
+## Implementation notes
+
+Goes with the Bloch fibres of `BlochFibre.lean` (the fundamental charts
+`AddAction.FundamentalChart` of a free action and the Bloch waves); with them, a Mathlib
+candidate for a new file in `Mathlib/RepresentationTheory/`.
+The compressions `LinearMap.piCompress` are in `LinearAlgebra/PiCompress.lean`.
 -/
 
 @[expose] public section

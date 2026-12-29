@@ -25,6 +25,12 @@ an average (`IsKerIntertwining.blochBlockMap_averageCovariance`, in
 * `Representation.IsKerIntertwining.blochBlockMap_ringInverse_adjoint_conj`: the block of
   `Dᵀ S⁻¹ D` is `D_𝒪ᵀ S_𝒪⁻¹ D_𝒪`.
 
+## Implementation notes
+
+Goes with the real Bloch blocks of `Bloch.lean` (the isotypic components of the characters of a
+finite abelian group, paired into real blocks); with them, a Mathlib candidate for a new file in
+`Mathlib/RepresentationTheory/`, next to `Mathlib/RepresentationTheory/Invariants.lean`.
+
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets"), `S-eq:two-brackets`.

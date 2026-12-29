@@ -337,7 +337,14 @@ gauge is holomorphic in the data near regular data, `thm:background-field`(iii);
 `IsMinimalOrbit.continuousOn_restrict_evaluationField` give it in the data), and the coordinates
 `Ψ(W, B̃) = e^{i B'_W(B̃)} V^ref_W` are continuous in the reference field and in `B̃`
 (`thm:fluctuation-coordinates`: `C_W`, `h_W` and `D̃_W` are continuous in the reference field on
-the settings of the coordinates).  `sorry`, a debt. -/
+the settings of the coordinates).
+
+What is still missing: `Core/StageChainContinuity.lean` derives this
+(`IsStageNumbers.continuousAt_stageMap_of_le`) from
+`IsStageNumbers.eventually_mem_stageCoordinateDomain` under two conditions which are not
+hypotheses here: `2 a_⋆ ≤ a^v_1`, the domain of the minimiser on which its continuity is known
+(`IsStageNumbers` gives `2 a_⋆ ≤ c` only), and `ε_i ≠ 0` for `i ≤ n`, which that input asks.
+`sorry`, a debt. -/
 theorem IsStageNumbers.continuousAt_stageMap
     (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n) (hc : K.IsStageConstant hr hG c)
     (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (hm : P.oldOrder n + m < n)

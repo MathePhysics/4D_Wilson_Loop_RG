@@ -39,6 +39,12 @@ configuration.
   `Representation.IsBlochPosDef.eventually_nhds_of_blochBlockMap`: **positive definiteness on a
   block is an open condition**, along a family whose forms, or whose blocks, are continuous.
 
+## Implementation notes
+
+Goes with the real Bloch blocks of `Bloch.lean` (the isotypic components of the characters of a
+finite abelian group, paired into real blocks); with them, a Mathlib candidate for a new file in
+`Mathlib/RepresentationTheory/`, next to `Mathlib/RepresentationTheory/Invariants.lean`.
+
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`), `S-sec:symbols` ("Cosets"), `S-prop:one-loop-window`

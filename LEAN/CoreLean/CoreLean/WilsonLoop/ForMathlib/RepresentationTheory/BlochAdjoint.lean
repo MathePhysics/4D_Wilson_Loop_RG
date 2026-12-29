@@ -29,6 +29,12 @@ the conjugate transposes of the symbols.
   operators which shift the quasi-momenta are adjoint, at the shifted characters.
 * `Representation.IsIntertwiningMap.isAdjointPair_blochFibre`: the fibres of adjoint operators
   which commute with the translations are adjoint.
+
+## Implementation notes
+
+Goes with the Bloch fibres of `BlochFibre.lean` (the fundamental charts
+`AddAction.FundamentalChart` of a free action and the Bloch waves); with them, a Mathlib
+candidate for a new file in `Mathlib/RepresentationTheory/`.
 -/
 
 @[expose] public section

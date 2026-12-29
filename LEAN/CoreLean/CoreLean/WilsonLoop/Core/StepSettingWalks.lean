@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.StepWalkWidths
 public import CoreLean.SeqDomExponents
 public import CoreLean.WilsonLoop.Core.LocalisationAdmissible
 public import CoreLean.WilsonLoop.Core.StepDataBridge
@@ -9,7 +10,7 @@ public import CoreLean.WilsonLoop.Core.StepDataBridge
 
 The setting of a step of a sequence of domains (`DomainSeq.IsStepSetting`, Core
 `def:step-setting`) is upstream's setting of the walks of Core `prop:parameter-field` and
-`lem:background-admissible` (`IsWalkStep`) for the sequence regarded with the block size `M/L`, as
+`lem:background-admissible` (`IsSeparatedWalkStep`) for the sequence regarded with the block size `M/L`, as
 soon as `M/L` is at least the walk block of the constants of the walks
 (`LocalisationWalkConstants.walkBlock`); the background of the step is then small for the walks
 and its quadruple is admissible on the torus.
@@ -83,7 +84,7 @@ namespace LocalisationWalkConstants
 variable {L : ℕ} (W : LocalisationWalkConstants L) {ϱ : ℝ} {S : SeqDom} {n : ℕ}
 
 /-- **The block size of the grid of the walk sequence is at least `12`**: it is `M_w = L^{w}`. -/
-theorem twelve_le_walkSeq (h : IsWalkStep L W.w ϱ W.P.size.R_sf S n) (hw : W.w ≤ S.mM) :
+theorem twelve_le_walkSeq (h : IsSeparatedWalkStep L W.w ϱ W.P.size.R_sf S n) (hw : W.w ≤ S.mM) :
     12 ≤ (walkSeq S n W.w hw (retained_base_cells hw)).L ^
       (walkSeq S n W.w hw (retained_base_cells hw)).mM := by
   change 12 ≤ S.L ^ W.w
@@ -91,8 +92,8 @@ theorem twelve_le_walkSeq (h : IsWalkStep L W.w ϱ W.P.size.R_sf S n) (hw : W.w 
   exact W.twelve_le
 
 /-- **The separation of the walk sequence is at least `12 L`**: it is at least `R_sf ≥ 21 L`
-(`IsWalkStep.le_walkR`). -/
-theorem twelve_mul_le_walkSeq_R (h : IsWalkStep L W.w ϱ W.P.size.R_sf S n) (hw : W.w ≤ S.mM) :
+(`IsSeparatedWalkStep.le_walkR`). -/
+theorem twelve_mul_le_walkSeq_R (h : IsSeparatedWalkStep L W.w ϱ W.P.size.R_sf S n) (hw : W.w ≤ S.mM) :
     12 * (walkSeq S n W.w hw (retained_base_cells hw)).L ≤
       (walkSeq S n W.w hw (retained_base_cells hw)).R := by
   refine le_trans ?_ (W.P.size.R_sf_ge.trans (h.le_walkR hw (retained_base_cells hw)))
@@ -112,10 +113,10 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 /-- **The setting of a step is a walk step at the block size `M/L`** (Core `def:step-setting`,
 `def:parameter-operators`(i), `def:unit-walks`): in the setting of a step of the order `n < k`
 with `L·M_walk ≤ M = L^e`, the sequence regarded with the block size `L^{e-1}` is upstream's walk
-step `IsWalkStep L w 1 R_sf`. -/
+step `IsSeparatedWalkStep L w 1 R_sf`. -/
 theorem IsStepSetting.isWalkStep_reblock (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁)
     (hL : S.L = L) (hn : n < S.k) (hb : W.walkBlock * L ≤ L ^ e) :
-    IsWalkStep L W.w 1 W.P.size.R_sf (D.reblock (e - 1) (Nat.sub_le e 1)).toSeqDom n := by
+    IsSeparatedWalkStep L W.w 1 W.P.size.R_sf (D.reblock (e - 1) (Nat.sub_le e 1)).toSeqDom n := by
   have hL1 : 1 < L := lt_of_lt_of_le (by decide) W.hL
   have he1 : 1 ≤ e := by
     by_contra h0

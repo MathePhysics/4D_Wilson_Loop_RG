@@ -22,6 +22,12 @@ the adjoint action of a simple group.
 
 * `LinearMap.eq_piScalarPart_smul_of_forall_comp`: `D(v X) = (A v) X` with `A = piScalarPart D`.
 * `LinearMap.eq_piExtend_piScalarPart_of_forall_comp`: `D = piExtend E (piScalarPart D)`.
+
+## Implementation notes
+
+Goes with `LinearMap.piScalarPart` (`PiScalarPart.lean`).  The step from commuting with every
+endomorphism to a scalar is Mathlib's `Module.End.mem_center_iff`
+(`Mathlib/LinearAlgebra/FreeModule/Basic.lean`).
 -/
 
 @[expose] public section

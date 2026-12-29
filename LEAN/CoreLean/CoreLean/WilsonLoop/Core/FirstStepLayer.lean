@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.WilsonLoop.Core.NewDataConstantBounds
+public import CoreLean.WilsonLoop.Core.MinimiserSettingLocalised
+public import CoreLean.WilsonLoop.Core.DensityConstants
 public import CoreLean.WilsonLoop.Core.StepLayerIncrement
 
 /-!
@@ -151,7 +154,7 @@ theorem firstStepLayer {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.OldTest
   have hδ₀ := h.δ_nonneg hk
   have hδε := c.historyTests.self_le_newDataConstant hn.κs_pos.le hδ₀
   have ha₁ : c.historyTests.newDataConstant (δ 0) ≤ c.historyTests.cubeTest.a₁v :=
-    (h.isOldTestsConstants.isC₈Choice.newDataConstant_le_a₁v hS.L_eq hn
+    (h.isOldTestsChoice.isC₈Choice.newDataConstant_le_a₁v hS.L_eq hn
       hOR.toOldTestsParams).trans_eq hS.a₁v_eq.symm
   -- `W⁺ ⊆ Ω^∼_1`, on which the old data are regular with `ε_0 ≤ δ_0` (`lem:old-tests`(i))
   have hWW : Wn ⊆ W.sites :=

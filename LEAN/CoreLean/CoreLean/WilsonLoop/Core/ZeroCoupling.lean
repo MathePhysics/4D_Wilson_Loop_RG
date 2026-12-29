@@ -558,6 +558,39 @@ theorem fitsBlock_chainScales {n m : ℕ}
         change 10 * L ^ P.K.eM₁ < L ^ (P.e + m + 1)
         omega }
 
+/-- **Every torus of the chain of a setting admits the step**: `64 L^e ≤ 2L^{e+m+1}`, the number of
+points per side of `T^{(n+1)}` on `𝕋_m`, because `L ≥ 49` and the chain is shifted by `e + 1`
+(`Scales.torusChain`).  This is the bound used in the proof of [WL] `lem:infinite-volume`. -/
+theorem admitsStep_chainScales (n m : ℕ) : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) := by
+  have h49 := P.fortyNine_le_L
+  rw [Scales.AdmitsStep, chainScales, Scales.cellNum_succ_torusChain]
+  calc 64 * L ^ P.e = 2 * (L ^ P.e * 32) := by ring
+    _ ≤ 2 * (L ^ P.e * L ^ (m + 1)) := by
+      gcongr
+      exact (by omega : 32 ≤ L).trans (Nat.le_self_pow m.succ_ne_zero L)
+    _ = 2 * L ^ (P.e + m + 1) := by ring
+
+/-- **The sequences of domains of a torus of the chain fit the numbers of `thm:minimiser`** of
+the setting (`DomainSeq.FitsBlock`, `MinimiserConstants.Fits`).
+`64 L^e ≤ 2L^{m_𝕋}` gives the condition `10 M₁ < L^{m_𝕋}` on the size of the torus, and the other
+conditions are those of the setting. -/
+theorem fitsBlock_chainScales {n m : ℕ}
+    (D : DomainSeq (P.chainScales n m) P.e Scales.le_mT_torusChain P.R) :
+    D.FitsBlock L P.K.eM₁ P.K.R₂ := by
+  have h32 := (P.admitsStep_chainScales n m).thirtyTwo_mul_le
+  simp only [chainScales, Scales.torusChain_L, Scales.torusChain_k, Scales.torusChain_mT,
+    Nat.add_sub_cancel] at h32
+  have hL : 0 < L := by have := P.three_le_L; omega
+  have hle : L ^ P.K.eM₁ ≤ L ^ P.e := Nat.pow_le_pow_right hL P.eM₁_le
+  have hpos : 0 < L ^ P.K.eM₁ := pow_pos hL _
+  exact
+    { L_eq := rfl
+      eM₁_le := P.eM₁_le
+      R₂_mul_le := P.R₂_mul_le
+      ten_mul_lt := by
+        change 10 * L ^ P.K.eM₁ < L ^ (P.e + m + 1)
+        omega }
+
 variable (G L)
 
 /-- **The settings with `a^v_1` small and `M` large**: `2 B₃ a^v_1 → 0` and `M = L^e → ∞`, the

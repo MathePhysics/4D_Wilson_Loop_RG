@@ -29,6 +29,12 @@ identification of two lattices of equal sizes.
 
 * `AddAction.FundamentalChart.ext`: charts are equal when their identifications are.
 * `AddAction.FundamentalChart.map_prodSnd`: the chart of the bonds commutes with `map`.
+
+## Implementation notes
+
+Goes with the Bloch fibres of `BlochFibre.lean` (the fundamental charts
+`AddAction.FundamentalChart` of a free action and the Bloch waves); with them, a Mathlib
+candidate for a new file in `Mathlib/RepresentationTheory/`.
 -/
 
 @[expose] public section

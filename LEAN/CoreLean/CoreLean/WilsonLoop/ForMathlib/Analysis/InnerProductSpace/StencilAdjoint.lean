@@ -19,6 +19,12 @@ difference `λ ↦ λ(· + e_μ) - λ` is the backward difference `A ↦ Σ_μ (
 
 * `sum_inner_stencilOp_apply`: summation by parts for a stencil with adjoint coefficients.
 * `sum_inner_scalarStencilOp_apply`: the same for real scalar coefficients.
+
+## Implementation notes
+
+Goes with `stencilOp` (`RepresentationTheory/Stencil.lean`).  The summation by parts itself is a
+reindexing of a sum over the group (`Equiv.sum_comp` along a translation), so the file has no
+Mathlib home of its own before `stencilOp` has one.
 -/
 
 @[expose] public section

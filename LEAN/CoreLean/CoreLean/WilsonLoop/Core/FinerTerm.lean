@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.EnlargeCount
 public import CoreLean.WilsonLoop.Core.RangedFieldBounds
 public import CoreLean.WilsonLoop.Core.CauchyPot
 public import CoreLean.WilsonLoop.Core.FinerSum

@@ -9810,3 +9810,294 @@ $$
 **Къде спира това.** Второто неравенство в (588) не следва от положителност при отражение. В кутията от (479) с къса страна $L_2=N$ центърът е нарушен и вихърът се събира в стена с фиксирана дебелина (евристика). Тогава $F$ е от ред $L_3L_4$ и не намалява с $L_1$. За куба то казва, че вихърът може да се разстеле. Доказателство на това при връзка от ред единица нямаме. Дори $F\to0$ в куба дава само закон за площта, а не (60).
 
 **Състояние.** (587) и (589) са доказани, без рецензия. (588) е отворено. С това и двете съставки след (586) са сведени до точни неравенства, (581) и (588), но нито едното не е доказано. За (581) имаме само еднопримковата сметка (584), а за (588) само класическото равенство.
+
+## The exchange on one box and a spatial half
+
+Use the common rectangular continuum traces of (242), with all sectors included. Write $F_{\mathbf b}(s)$ for the trace in vacuum units on the spatial section $\mathbf b$. The target is to find one $t>0$ with
+$$
+ P(t)=\frac{Z(2t,4t,4t,4t)}{Z(t,4t,4t,4t)^2}\ge\frac{81}{100}. \tag{590}
+$$
+
+**Why this suffices for (280).** Put $s(t)=F_{(4t,4t,4t)}(t)-1$. By the scalar bound in [the finite-volume manuscript](FINITE_VOLUME_MASS_GAP.tex#L574), (590) gives $s(t)\le19/(81+10\sqrt{62})<0.119$. For $s(t)\le0.119$ we show that
+$$
+ s(3t)\le 0.490^3\left(\frac{s(t)}{0.119}\right)^3. \tag{591}
+$$
+Take $T=3t$, $R=4t$, $q=R/T=4/3$ and suppress two fixed spectator periods. Let $1+u=F_R(T)$ and $1+v=F_{3R}(T)$, where the subscript gives the remaining spatial length. Since $J=\log Z$ is linear in time plus the log trace in vacuum units, transfer in the second direction gives
+$$
+ J(T,3R)\le 3J(T,R),\qquad
+ J(R,3R)\ge3[J(R,R)-\log F_R(R)].
+$$
+The second trace on the right cancels on taking the difference with coefficients $q,-1$. Thus
+$$
+ \max\left((1+v)^{q-1},f(v)\right)\le
+ \frac{F_{3R}(T)^q}{F_{3R}(R)}\le(1+u)^4,\qquad
+ f(v)=\frac{(1+v)^q}{1+v^q}.
+$$
+The two lower bounds use $\sum x_i^q\le\min(v,v^q)$ for the excited weights $x_i$. On $[0,1]$ the function $f$ is increasing and concave, since $f'(v)=q(1+v)^{1/3}(1-v^{1/3})/(1+v^{4/3})^2$ decreases there. For $(a_0,a_1,a_2,a_3)=(119,181,285,490)/1000$ each successive pair satisfies
+$$
+ (1+a_j^3)^4>(1+a_j^4)^3(1+a_{j-1}^3)^{12}.
+$$
+Hence $f(\lambda a_j^3)\ge(1+\lambda a_{j-1}^3)^4$ for $0\le\lambda\le1$, by concavity on the left and convexity on the right. The first lower bound ensures $v<1$ since $(1+a_2^3)^4<2^{1/3}$. Tripling time first bounds the excited sum by $s(t)^3$. Enlarge the sides successively with $\lambda=(s(t)/a_0)^3$ to obtain (591).
+
+Since $a_3^3<a_0$, iteration gives $s(t)\to0$ along these scales. By (235), $D(R)\le30\log(1+s(t)^2)$. For $\mathbf b\in[R,4R]^3$ pressure monotonicity gives $\log F_{\mathbf b}(R)\le64D(R)$, so $d_2(R;\mathbf b)\le1-e^{-128D(R)}$ uniformly. This supplies the initial estimate in (280) for $k=2$.
+
+**A single reflection.** Let $\rho=e^{-tH_R}/F_{(R,R,R)}(t)$ with $R=4t$, and take the unit vector $\sqrt\rho$ on the two time faces as in (368). For an open half of the $x$ circle let $\mathcal N$ be the face algebra of (357). For each finite output $\sigma$ of separate channels on $\mathcal N$ and its conjugate, let $f_2(\sigma)$ be the root fidelity in (385) for exchanging the first outputs of two copies. Then
+$$
+ \inf_\sigma f_2(\sigma)^2\le P(t). \tag{592}
+$$
+In particular no value of the field on a spatial section is prescribed.
+
+To see this take $0<r'<r<R/2$ and consider the exchange on the strip of width $r$ in the defining transfers. In the variational formula (385) the contraction on the complement may act jointly on both faces of both copies. Split the $x$ transfer at the ends of the inner strip of width $r'$. The interior kernel is the ordinary transfer on the joined circle of circumference $2t$. Its squared Hilbert–Schmidt norm is $Z(2t,2r')$, suppressing the two fixed periods $R$. For the complementary kernel $K$ use the reflected integral in (386) with **one** pair. Its two insertions are contractions on disjoint factors of the two copies of the time kernel. Thus $\operatorname{Tr}K^*K\le Z(t,2(R-r'))^2$. Cauchy–Schwarz bounds the squared fidelity by
+$$
+ \frac{Z(2t,2r')Z(t,2(R-r'))^2}{Z(t,R)^4}. \tag{593}
+$$
+The bulk constants cancel. At fixed widths the bound passes to the infimum over finite outputs in the open half by (374)–(375). Indeed the two reduced faces can first be compressed to finite rank with lost mass sent to a flag. On a fixed input energy block (375) gives trace norm convergence of the output on every matrix unit uniformly in the output dimension. The omitted part of the heat vector tends to zero in norm and root fidelity is uniformly continuous in trace distance. Let $r',r\uparrow R/2$ to obtain (592).
+
+**An estimate by individual contractions.** For $A$ in the unit ball of $\mathcal N$ put $A^\circ=A-\operatorname{Tr}(\rho A)1$ and
+$$
+ c=\sup_A\operatorname{Tr}(\sqrt\rho\, A^{\circ *}\sqrt\rho\, A^\circ).
+$$
+These are unconditioned correlations on opposite time faces. With $p_i$ the eigenvalues of $\rho$, for $0<a<1/2$ we have
+$$
+ 1-\sqrt{P(t)}\le 2\sum_{i,j}\min(c,4\sqrt{p_ip_j})
+       \le 2\cdot4^{2a}c^{1-2a}(\operatorname{Tr}\rho^a)^2. \tag{594}
+$$
+Indeed if the first channel sends $|i\rangle\langle j|$ to $X_{ij}$, put $X^\circ_{ij}=X_{ij}-\delta_{ij}\sigma_1$ and likewise $Y^\circ_{ij}$ on the conjugate face. By duality and the individual summands defining $c$, both trace norms are at most $\min(2,\sqrt c\,(p_ip_j)^{-1/4})$. The difference $\sigma-\sigma_1\otimes\sigma_2$ is $\sum_{ij}\sqrt{p_ip_j}X^\circ_{ij}\otimes Y^\circ_{ij}$, so its trace norm is bounded by the sum in (594). The product of the marginals is unchanged under the exchange of two copies. Comparing through this product gives $1-f_2(\sigma)\le2\|\sigma-\sigma_1\otimes\sigma_2\|_1$ by the trace distance bound on root fidelity. Use (592) and interpolate the minimum. The part of the first bound with either energy above $E$ costs at most $16e^{-tE/4}(\operatorname{Tr}\rho^{1/4})^2$, since $p_i\le e^{-tE_i}$.
+
+**Open.** At $a=1/4$ it would suffice to have $c(\operatorname{Tr}\rho^{1/4})^4\le1/1600$ at one size. The trace moment is finite, but there is no estimate here giving this smallness. The clustering bound in [the infinite-volume manuscript](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L133) is for fixed Wilson lists in a selected state. It does not bound these contractions on a growing half-section in the periodic state. A second reflection in a different axis would split the support of the joint complementary contraction in (593), so its norm alone does not justify another application.
+
+**An obstruction to the exchange at fixed flux.** For a quotient with $q=|\Gamma|>1$ there is a reason to sum the fluxes before estimating an exchange. Put $X=(t,R,R,R)$ with $R=4t$ and $Y=(2t,R,R,R)$. On a common extraction let $p_0(X)$ be the probability of zero for all six corrected periods, and likewise for $Y$. Write $P_{\rm lift}$ for the quotient of the mass at $Y$ by the square of the mass at $X$ for the zero-twist integral $J_0$ of [the finite-volume manuscript](FINITE_VOLUME_MASS_GAP.tex#L313). Then
+$$
+ P(t)\ge 81/100\quad\Longrightarrow\quad
+ p_0(X)>3/5,\qquad P_{\rm lift}=\frac{P(t)p_0(Y)}{q^3p_0(X)^2}<\frac{25}{9q^3}\le\frac{25}{72}.       \tag{595}
+$$
+In particular even an exchange giving a ratio below two in the opposite convention for $J_0$ would be incompatible with the desired bound at this geometry.
+
+Indeed the common bulk subtraction gives
+$$
+ Z(X)=(1+s(t))e^{C_3(R)/4}\le(1+s(t))(1+s(t)^2)^{15/2}<5/4
+$$
+by $C_3\le D$, (235) and $s(t)<0.119$. In any of the four transfer directions the vacuum-normalised trace is at most $Z(X)$ since the subtracted pressure is nonnegative. The probability that all three tangential periods vanish is at least the reciprocal of this trace.
+
+For the last assertion use the [flux argument](FINITE_VOLUME_MASS_GAP.tex#L276) with the chosen normal. One can take compatible grids with even tile counts in each direction, approaching the prescribed periods. The sparse estimate uses only these counts and the union bound at fixed volume. The half-period transfer divided by its Hilbert–Schmidt norm differs in that norm by $o(1)$ from its block diagonal part in the tangential classes, since the squared error is the probability of unequal labels on opposite faces. Its limiting squared operator norm is the reciprocal trace. Thus some block has at least this squared Hilbert–Schmidt mass. The zero block has largest mass by the two-coordinate Fourier positivity of [the same argument](FINITE_VOLUME_MASS_GAP.tex#L299), which uses opposite cuts without interchanging unequal periods.
+
+Each of the four triples therefore fails with probability less than $1/5$. A nonzero period belongs to two triples, giving $2(1-p_0(X))<4/5$. Finally the lift count gives $J_0=q^3 Z p_0$ in common volume units. This proves (595) for the constrained lift, without identifying it with a separately tuned simply connected theory.
+
+## A flux obstruction to (590) and to uniform fidelity
+
+Suppose $G$ has a central involution $z$ with no involution in its inverse image under the universal covering $\pi:\widetilde G\to G$. For example, take $G=SU(4)/\{\pm I\}$ in the faithful exterior square representation. The two lifts of $z$ are $iI$ and $-iI$. With the full trace of (590), at every $R=4t$ we have
+$$
+ F_{(R,R,R)}(R/2)-1\ge\frac13,\qquad
+ P(t)\le 4-2\sqrt3,\qquad
+ \inf_\sigma f_2(\sigma)\le\sqrt3-1<0.9.                         \tag{596}
+$$
+The twist below is an auxiliary comparison. The state in (596) includes every flux sector.
+
+**The twisted cube.** Give direction zero length $s$ and the others length $R$. Write $Z_z(s)$ for the integral with a factor $z$ multiplying the holonomy of each $12$ plaquette crossing both coordinate seams. We use the defining Wilson integrals at compatible periods, in common volume units. The two estimates we need are
+$$
+ Z_z(R)\le \tfrac12 Z_z(R/2)^2+o(Z(R)),\qquad
+ Z_z(R/2)\le Z(R/2).                                             \tag{597}
+$$
+The error is taken at fixed physical $R$. To see the second estimate, take direction one as time. Multiplication of the bonds crossing the seam in direction two by $z$ gives a unitary involution $D$ commuting with the ordinary transfer. The spatial action is unchanged and gluing with $D$ inserts exactly the indicated twist. Positivity of the ordinary transfer gives the bound. The section in this direction has sides $s,R,R$, and is cubic only for $s=R$.
+
+**Conservation of the lifted period.** Write $B_p=z$ on the indicated plaquettes and $1$ elsewhere. This is a central two-cocycle. Apply the [sparse plaquette estimate and correction](FINITE_VOLUME_MASS_GAP.tex#L228) to defects of $B_p^{-1}U(\partial p)$. We give the two changes needed.
+
+First, the exceptional mass on the twisted cube is $o(Z(R))$ in *untwisted* units. For an event $E$ that a specified small box contains at least $k$ marks, move the seam normal to direction one away from this box by multiplying the bonds crossing the second seam in the intervening layers by $z$. This preserves Haar measure and carries the defects exactly. Place the box strictly inside one half in direction one and put the seam at the closing face. If $K_E$ is the ordinary half-period kernel with this event and $K$ the empty kernel, then
+$$
+ Z_z(R;E)=\operatorname{Tr}(K_E K D)
+ \le \|K_E\|_2\|K\|_2
+ =Z(R)\Pr(\theta E\cap E)^{1/2}\le Z(R)\Pr(E)^{1/2}.
+$$
+Here the norm is Hilbert–Schmidt. The ordinary estimate for $k$ marks absorbs the square root and the count of boxes by choosing $k$ large enough before fixing the correction ranges. We may check all translates of the fixed boxes. No lower bound on the twisted mass is needed.
+
+Second, for arbitrary bond lifts let $b_p$ be the element of $\pi^{-1}(B_p)$ nearest the lifted plaquette. These fibres are central since $\widetilde G$ is connected and $\ker\pi$ discrete. Ties are null. Changing lifts multiplies $b$ by a coboundary, and $db$ takes values in $\ker\pi$ and vanishes on unmarked three-cells by the transported Bianchi identity. The same local filling therefore gives a correction $c$ in $\ker\pi$ with $dc=db$. Equivalently divide $b$ by a fixed central lift of the sheet, which is itself a cocycle, before applying the correction lemma. The period of $bc^{-1}$ on a $12$ torus lies in $\pi^{-1}(z)$ and agrees on all parallel tori. On each spatial face it is read from that face alone by the face construction in the lemma. The period is independent of the local choices since differences of fillings bound in boxes.
+
+Reflect direction one about the middle of its seam. The sheet is fixed since $z=z^{-1}$, and the period is inverted. Inversion has no fixed point on $\pi^{-1}(z)$. Split this finite set into two parts interchanged by inversion and denote their face projections by $P_+,P_-$. Use the reflection-invariant domain on which the face correction exists and the period is unique, assigning its complement to neither part. The projections are gauge invariant.
+
+**Pairing under reflection.** In direction zero the twist changes only the spatial action. The transfer remains positive since it has the same positive temporal kernel between two identical positive multiplication operators. Let $A$ be its transfer over $R/2$. It commutes with the reflection, so the two diagonal compressions $P_\pm A P_\pm$ have equal traces. Their squared Hilbert–Schmidt norms sum to $Z_z(R)$ up to $o(Z(R))$, since the omitted integral has invalid or unequal labels on the opposite faces. Consequently
+$$
+ Z_z(R)\le\sum_\pm(\operatorname{Tr}P_\pm A)^2+o(Z(R))
+         \le\tfrac12(\operatorname{Tr}A)^2+o(Z(R)).
+$$
+This gives (597). The argument works on cubes with even tile counts tending to the required periods as in the [common rectangular construction](LATTICE_MASS_GAP.md#L8904).
+
+**The untwisted trace.** On the cube, taking direction one as time again, $D$ fixes the positive vacuum by simplicity of the largest eigenvalue. Thus in vacuum units $Z_z(R)$ is at least one minus the sum of the excited weights at $R$. Divide (597) by the ordinary vacuum multiplier over $R$ and pass to the limit. Writing $F=F_{(R,R,R)}$, we get
+$$
+ 2-F(R)\le\tfrac12 F(R/2)^2.
+$$
+If $a=F(R/2)-1$, then $F(R)-1\le a^2$. Hence $1-a^2\le(1+a)^2/2$, giving $a\ge1/3$. At time $t=R/4$ the excited sum $s(t)$ is at least $\sqrt a$. For $s(t)\le1$,
+$$
+ P(t)\le\frac{1+s(t)^2}{(1+s(t))^2}
+ \le\frac{1+1/3}{(1+1/\sqrt3)^2}=4-2\sqrt3 .
+$$
+For $s(t)\ge1$ use $P(t)\le1/(1+s(t))$. Equation (592) now gives (596).
+
+The obstruction cannot be attributed to a large number of high energies in the only case that could approach the target. If $P(t)>1/2$, then $s(t)<1$, so
+$$
+ \sum_{tE_i>\log 6} e^{-2tE_i}\le s(t)/6<1/6,\qquad
+ \sum_{0<tE_i\le\log 6}e^{-2tE_i}>1/6 .
+$$
+Here the vacuum is simple since $P(t)>1/2$. In fact $1/3\le a\le e^{-tE_1}s(t)$ implies $tE_1<\log 3$. If $P(t)\le1/2$, (592) already gives an upper bound $1/\sqrt2$.
+
+This excludes the proposed single-state starting bound for these groups. It leaves open (280) with several leading states and the fidelity question for simply connected groups.
+
+## How many leading states are needed?
+
+I rechecked (596)–(597) with the directions kept separate. The reflection exchanging the lifts acts on a spatial slice before the direction is changed. For the second comparison the transfer acts on a rectangular section. Only the lower bound for $Z_z(R)$ uses the vacuum on a cube.
+
+In fact for the groups in (596), a starting estimate in (280) requires
+$$
+                         k\ge9.                                      \tag{598}
+$$
+We prove this using the same $z$ in several planes. Write $Z_B$ for the mass with $z$ on the seam intersections of the pairs of axes in $B$, in the same bulk units as $Z$. With any axis as time, the sheets involving that axis give a product of commuting unitary involutions in the trace. They commute also with the spatially twisted transfer since they preserve every spatial plaquette. Thus removing the time sheets increases the mass weakly, and $0<Z_B\le Z$ before passage to the limit.
+
+The exceptional mass estimate of (597) holds for these sheets together. Indeed remove the time sheets by the same Cauchy–Schwarz argument in the presence of the remaining spatial twist $B'$. This bounds the mass of a local bad event by $\sqrt{Z_{B'}Z_{B'}(E)}$. Moving each time sheet away from the box leaves the tangential plaquettes unchanged. Iterate using a different normal until all sheets have been removed, choosing the initial count of marks to absorb the finitely many square roots. The correction works with the product of the lifted sheets.
+
+Suppose (280) starts. By the argument of (290) and (241)–(243), on boxes with fixed positive side ratios the full bulk-subtracted masses tend to an integer $m$, with $1\le m\le k-1$. Indeed at the iterated times (284) excludes more than $k-1$ surviving weights. On any such spatial section the weights $w$ at a fixed time ratio satisfy $\sum w(w-1)^2=o(1)$ by the first three time multiples. Thus $m$ weights tend to one and the others have total mass $o(1)$.
+
+On a cube take direction zero as time. Split these $m$ states according to the signs of the three centre operations. On an extraction, let $a,b,c,d$ be their counts **per sign pattern** with $0,1,2,3$ minus signs respectively. Spatial permutations preserve the counts. Write $u_j$ for the limiting mass with $j$ different time sheets. Then
+$$
+ m=a+3b+3c+d,\qquad u_2=m-4(b+c),\qquad u_3=a-3b+3c-d.
+$$
+Also $0\le u_3\le u_2\le u_1\le m$, by removing one sheet using its unshared axis as time.
+
+For the double twist $B=\{01,02\}$ the mass tends to $u_2$ also on changing length three to $sR$ for $s=2,3$. To see this, take the limit first at rational $1/2\le s\le4$ on a common extraction. With direction zero as time the limits are integers, by the preceding weight estimate. In direction three the transfer is positive, so the masses are convex in $s$ and locally bounded by the ordinary masses. The limiting function extends continuously in the interior and is therefore constant.
+
+The two lifted periods are inverted independently by reflections in directions one and two, giving four equally weighted classes by choosing one element of each inverse pair in $\pi^{-1}(z)$. In direction three compress the transfer over $R$ to any of the four classes. The traces of its first three powers tend to $u_2/4$: gluing inserts the same class at each join, and inconsistent or invalid labels have negligible mass as in (597). This argument uses first the defining transfers, choosing the cutoffs on a diagonal for the three moments. The same rounding by $\sum w(w-1)^2$ gives $u_2/4\in\mathbb Z$. Hence $4$ divides $m$.
+
+If $m=4$ and $u_2=0$, then $b+c=a+d=1$, so $u_3\ne0$, contradicting $0\le u_3\le u_2$. The only other possibility at $m=4$ is $u_1=u_2=4$. Take direction two as time on the cube with spatial twist $01$. The two centre operations giving $02$ and $12$ each preserve the limiting mass $4$, since each double twist is equivalent to $\{01,02\}$ by permuting axes. Their product does too, by $1-xy\le(1-x)+(1-y)$ for signs. Thus the triangle $B=\{01,02,12\}$ has limiting mass $4$.
+
+In direction three record the three signs of the lifts of the cyclically oriented periods $01,12,20$, using the same choice of representatives for each. The eight sign patterns have equal masses. Indeed reflections flip any two signs, and a transposition of two axes permutes the signs and reverses all three. These actions are transitive with the seams placed symmetrically on the three equal circles. Applying (597) with the eight projections bounds the triangle mass in the limit by $m^2/8=2$, a contradiction. This proves (598).
+
+## The distinct-state probability with all magnetic classes
+
+Let $g=|\Gamma|^3$ and $X=(t,b_1,b_2,b_3)$, with $Y=2_0X$ obtained by doubling time. Use a common extraction at compatible periods. For a six-tuple of periods $b$ put
+$$
+ W_X(b)=g Z(X)\Pr_X(b),\qquad L(X)=W_X(0),\qquad
+ r_i(X)=\frac{L(2_iX)}{L(X)^2},
+$$
+where $2_i$ doubles side $i$. Thus $L$ is precisely the zero-twist mass of (595) in bulk units. The following estimate is for draws from the **whole** ordinary trace. Set
+$$
+ \eta=1-r_0(X)\bigl(r_1(Y)+r_2(Y)-1\bigr).
+$$
+For $\eta<1$ we have
+$$
+ d_{g+1}(t;\mathbf b)\le\frac{g+1}{2}\frac{\eta}{(1-\eta)^2}.       \tag{599}
+$$
+One may use any two of the three spatial directions.
+
+**Summing the character blocks.** With any chosen normal $i$, write $\alpha$ for the three tangential periods and $\tau$ for the other three. Write $L_\alpha(X)=W_X(\alpha,0)$ and $Z_\alpha(X)=g^{-1}\sum_\tau W_X(\alpha,\tau)$. For $X'=2_iX$,
+$$
+ \begin{aligned}
+ Z_\alpha(X)^2-Z_\alpha(X')&\le L_\alpha(X)^2-L_\alpha(X'),\\
+ L_\alpha(X')&\le L_\alpha(X) Z_\alpha(X),\qquad L_\alpha(X)\le L(X).
+ \end{aligned}                                                     \tag{600}
+$$
+Indeed the [character kernels](FINITE_VOLUME_MASS_GAP.tex#L557) give a positive operator $C$ with traces of $C,C^2$ tending to $L_\alpha(X),L_\alpha(X')$. Its trivial block has limits $Z_\alpha(X),Z_\alpha(X')$. This uses the actual side as the period and its half for the kernel, sharing the face data and labels at the joins. The bulk multiplier is the same per unit volume. Adding the other blocks increases $(\operatorname{Tr}C)^2-\operatorname{Tr}C^2$ by nonnegative products of eigenvalues, proving the first line. For the second use $\operatorname{Tr}C^2\le\|C\|\operatorname{Tr}C$ and domination of every character kernel in modulus by the trivial kernel. Finally the [reflection comparison](FINITE_VOLUME_MASS_GAP.tex#L267) can set the periods to zero one normal at a time. In particular $Z_0(X)\ge r_i(X)L(X)$ in direction $i$.
+
+**Averaging over the three spatial periods.** On $Y$ set the temporal periods to zero and write $w(a,b,c)$ for $W_Y$ on the spatial periods $12,13,23$. Use uniform averages in these three variables. At fixed $a$ the transform in $(b,c)$ is nonnegative by reflection in direction three. Consequently
+$$
+ \mathbb E_{b,c} w(a,b,c)\ge
+ \mathbb E_b w(a,b,0)+\mathbb E_c w(a,0,c)-w(a,0,0).
+$$
+The difference is the sum of the Fourier coefficients with both characters nontrivial. By reflection in direction one, averaging $w(a,b,0)$ also over the period $10$ can only decrease its average in $a,b$, since it discards nonnegative Fourier coefficients. The resulting average is $Z_0(Y)$ for normal one. Use direction two for $w(a,0,c)$. Averaging the preceding display in $a$ gives, with normal zero on the left,
+$$
+ \sum_\alpha L_\alpha(Y)\ge gL(Y)(r_1(Y)+r_2(Y)-1)=gL(X)^2(1-\eta).
+$$
+By (600), $Z(X)\ge gL(X)(1-\eta)$ and
+$$
+ \sum_\alpha\bigl(Z_\alpha(X)^2-Z_\alpha(Y)\bigr)
+ \le gL(X)^2\eta .
+$$
+Dividing by $Z(X)^2$ bounds the probability that two draws have the same magnetic class and distinct indices. Indeed the [face projections](FINITE_VOLUME_MASS_GAP.tex#L276) commute with the limiting transfer and split its spectrum with multiplicities. Among $g+1$ distinct indices some pair has this property. The union bound gives (599).
+
+**One box for several leading states.** The initial estimate in (280) for $k=g+1$ follows if, at one length $t_0$, the *lifted* exchange satisfies
+$$
+              r_0(t_0,4t_0,4t_0,4t_0)\ge81/100.                     \tag{601}
+$$
+The projection onto a specified class is used only in the comparison. No sector is removed from $d_k$.
+
+Here are the details needed to apply the tripling argument to $L$. Work on the positive rational multiples of $t_0$, using simultaneous compatible approximations as above and the same correction at every period. In a given direction and at fixed transverse lengths the values of $L$ at positive integer multiples of a length $h$ are the limits of the power traces of the direct sum of the character blocks for the zero tangential class. Use $h/2$ as the base length. The bounded trace there bounds the ordered eigenvalues by $C/i$ for $i\ge1$, so every power at $h,2h,\ldots$ passes to the limit with integer multiplicities. Taking a common divisor covers any finite set of commensurable lengths. In particular the log mass per volume decreases in each side. Since $Z/g\le L\le gZ$ by maximality of $W_X(0)$ and summation over the $g^2$ classes, $L$ and $Z$ have the same slope of the log mass at infinity in each direction. This fixes the vacuum multiplier, which is at least one in bulk units, and the bulk pressure of $L$ vanishes.
+
+Thus (591) holds for the excited sum $s_L(t)$ of this transfer, and the proof of (235) applies to $\log L$ in place of $J$. At $R=4\cdot3^jt_0$ put $Q=30(2k)^3\log(1+s_L(R/4)^2)$. The excited weights at $R/2$ are squares of those at $R/4$, so (235) gives $\log L(C_R)\le Q/(2k)^3$. For time $R$ and spatial sides in $[R,2kR]$, pressure monotonicity gives
+$$
+    1\le L(X)\le e^Q,\qquad 1\le L(Y)\le e^{2Q}.
+$$
+Hence $1-r_0(X)\le2Q$, $1-r_i(Y)\le4Q$, and $\eta\le10Q$. The bound (599) applies uniformly once $10Q<1$. It suffices that $Q\le1/(40kB_k)$, which (591) gives at a finite $j$ under (601). Rational sides suffice by (283) and continuity of the ordinary masses. In fact along these sizes $Z(X)\to g$ uniformly, by $gL(X)(1-\eta)\le Z(X)\le gL(X)$.
+
+## Exchanging two copies on the constrained lift
+
+The [exchange at fixed spatial size](FINITE_VOLUME_MASS_GAP.tex#L530) gives the constant in (601) for a time period much longer than the spatial side. At the required aspect ratio one might try to let the location of the cut vary over space, choosing it after seeing both fields.
+
+At the [fixed physical stop](FINITE_VOLUME_MASS_GAP.tex#L431) view the separate and joined circles as double covers of the same box with $n$ time steps and $S=4n$ spatial steps per direction. Draw $V$ from the normalised constrained integral on either cover at this stop. For any field $U$ on the other cover, pair the two lifts of each elementary four-cube $c$ by either bijection $\sigma_c$. Let $e_c$ be the largest absolute difference of the normalised real plaquette traces on corresponding faces of paired cubes, in the faithful representation of $G$ after projection. For constants $a,b>0$ depending only on the fixed stops,
+$$
+ \Pr\left(\inf_{U,\sigma}\sum_c e_c<aS^3\right)\le C e^{-bS^3}.      \tag{602}
+$$
+Thus even separate gauge choices on each cube allow only exponentially little mass to be exchanged while preserving these traces to this accuracy.
+
+Indeed, mark an edge of the dual grid if the pairings disagree on the common three-face. The marks form a mod-two cocycle with odd period in time, since the two covers differ by a transposition around time. Join marks on a common dual square. Each component is itself a cocycle, so some component of size $m$ meets every time column and $m\ge S^3$. For each marked edge choose a plaquette of the common face by a fixed rule. The two traces of $V$ there differ by at most $e_c+e_{c'}$ since both are compared to the same trace of $U$. Summing costs at most $8\sum_c e_c$. On the event in (602) at least half these differences are at most $16a$, whence at least $m/K_1$ on plaquettes with disjoint bonds by bounded incidence.
+
+Write $\omega(h)$ for the largest Haar probability that the normalised real trace lies in an interval of radius $h$. It tends to zero since the trace is nonconstant and real analytic on the connected group. For any fixed such selection, condition on the centres of the last independent noises and all bonds except one in one lift of each selected plaquette. The remaining densities are uniformly bounded relative to Haar. Hence the probability of the required agreements is at most $(K_2\omega(16a))^{m/K_1}$. Traversing a spanning tree in a graph of bounded degree and allowing $2^m$ subsets gives at most $nS^3 K_3^m$ choices. Choosing $a$ small and summing over $m\ge S^3$ proves (602).
+
+**A lower bound without a restriction at the cut.** Write $A(t)=-\log r_0(t,4t,4t,4t)$ and $D_L(t)=\log L(C_t)$ for the cube. We use the common extraction in (601) for commensurable lengths. For $s\ge1$ define, with the ordinary pressures of (256),
+$$
+ H_s(t)=D_L(t)+(s^3-1)C_1(t)
+ +3(2s-3+s^{-1})(C_2(t)-C_1(t))
+ +3(1-s^{-1})(C_3(t)-C_2(t)).
+$$
+Then the full integrals on the constrained lift satisfy
+$$
+ 128 C_1(t)-H_2(2t)\le A(t)
+ \le 2H_4(t)-\max\left(8 C_1(2t),\tfrac12 C_3(4t),
+                         D_L(4t)-\tfrac12 C_3(4t)\right).           \tag{603}
+$$
+
+Indeed, write $J=\log L$. By the power traces used in (601), the increment of $J$ in any one side is bounded above by the increment in length times the limiting slope. Since $|J-\log Z|\le\log g$, the slope is the transverse volume times the ordinary pressure with that side infinite. Increasing the three spatial lengths together from $t$ to $st$ therefore gives
+$$
+ s^3 C_1(t)\le J(t,st,st,st)\le D_L(t)+
+                3t^4\int_1^s v^2 p(\infty,t,vt,vt)\,dv.
+$$
+The lower bound follows by sending the three spatial sides to infinity in the pressure. For the upper bound one may increase the sides successively on a rational partition and take the limit by monotonicity of the pressure. By (299) in each of the two variable periods, with $q=v^{-2}$,
+$$
+ t^4p(\infty,t,vt,vt)
+ \le (1-q)^2 C_1(t)+2q(1-q)C_2(t)+q^2 C_3(t).
+$$
+Integration gives $H_s(t)$. On the joined circle the vacuum contributes $\exp(C_3(4t)/2)$, and increasing time to $4t$ adds at most $C_3(4t)/2$ to the logarithm. This proves (603).
+
+In particular, with $b_*=\lim_{u\to\infty}u^2 P_1(u)$ as in (303),
+$$
+ 52 b_*\le\liminf_{t\to\infty}\frac{A(t)}{t^2}
+ \le\limsup_{t\to\infty}\frac{A(t)}{t^2}\le142 b_* .                \tag{604}
+$$
+Indeed (300) gives $\limsup C_j(t)/t^2\le j b_*$ for $j=2,3$. Increasing the four sides of the cube together gives
+$D_L(t)\le D_L(u)+4\int_u^t C_3(v)\,dv/v$ for $t\ge u$, so $\limsup D_L(t)/t^2\le6 b_*$. The coefficients of the three $C_j$ in $H_s$ are nonnegative by the integral formula. Thus $H_4(t)$ and $H_2(2t)$ divided by $t^2$ have upper limits at most $87 b_*$ and $76 b_*$ respectively. Subtracting the one-period lower bounds gives (604).
+
+For a bound using only two fixed cubes, choose $u\le t$ on the same rational ray, write $x=t/u$ and set
+$$
+ B=\log\frac{L(C_u)^{16}}{L(C_{2u})},\qquad
+ f(x)=87x^2-12\log x-\frac{93}{4}+\frac{1}{4x^2}.
+$$
+The bulk subtraction cancels in $B$. Uniformly for $x\ge1$,
+$$
+ r_0(t,4t,4t,4t)\ge
+ \exp\left(-\frac{2f(x)}{12\log2-9/2}\,B\right).                  \tag{605}
+$$
+Indeed, for $a_i\ge1$, by (299) in the three finite directions,
+$$
+ u^4p(\infty,ua_1,ua_2,ua_3)
+ \le D_L(u)\left(1-\prod_{i=1}^3(1-a_i^{-2})\right).
+$$
+The term with three infinite replacements vanishes, and each other pressure is at most $D_L(u)/u^4$ by monotonicity. Increasing the four sides from $u$ to $xu$ thus gives $D_L(xu)\le d(x)D_L(u)$, where
+$$
+ d(x)=1+4\int_1^x v^3[1-(1-v^{-2})^3]\,dv
+     =6x^2-3-12\log x-2x^{-2}.
+$$
+In particular $B\ge(16-d(2))D_L(u)$. Increasing just the spatial sides from $xu$ to $4xu$ now gives
+$$
+ J(t,4t,4t,4t)
+ \le D_L(u)\left(d(x)+3x\int_x^{4x}v^2[1-(1-x^{-2})(1-v^{-2})^2]\,dv\right)
+ =D_L(u)f(x).
+$$
+The joined mass is at least one, proving (605).
+
+For fixed $u$ and compatible boxes, $S$ is proportional to $t$. By (602) and (605) the mass of the separate circles admitting a pairing with $\sum_c e_c<aS^3$, divided by the joined mass, is at most $C\exp(-bS^3+O_u(S^2))$. Thus almost the entire joined mass must be accounted for by exchanges that change the local traces. The upper bound on $A(t)$ still grows quadratically for fixed $B>0$. Neither (601) nor the initial estimate in (280) follows.

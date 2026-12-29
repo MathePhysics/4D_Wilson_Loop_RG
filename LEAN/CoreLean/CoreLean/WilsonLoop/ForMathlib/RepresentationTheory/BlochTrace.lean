@@ -55,6 +55,12 @@ of each quantity of this section, restricted to `X_𝒪`, is `Σ_{p' ∈ 𝒪 �
   inverse `b` of `A` (it exists: `differentiableAt_deriv_sum_log_det_blochBlockMap`), and
   `…_of_eventually` for a curve which commutes with `T_p` near `t`.
 
+## Implementation notes
+
+Goes with the real Bloch blocks of `Bloch.lean` (the isotypic components of the characters of a
+finite abelian group, paired into real blocks); with them, a Mathlib candidate for a new file in
+`Mathlib/RepresentationTheory/`, next to `Mathlib/RepresentationTheory/Invariants.lean`.
+
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets", "Symbols").

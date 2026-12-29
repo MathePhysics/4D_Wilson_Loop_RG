@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.OperationHistory
 public import CoreLean.WilsonLoop.Core.BoxTests
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainOldData
@@ -26,7 +27,7 @@ of the gauge field at the new background, which `lem:component-hypotheses`(ii) u
 * `Label.RChoice.TreatsSmallOld.supportPlus_rLabel`: the support `W⁺` of the new label is `W⁺ ∪ 𝒵`.
 * `Label.RChoice.TreatsSmallOld.restrict_backgroundField_rLabel`: the background of the new label at
   the new data is the member `U_n` of the chain.
-* `Label.Formation.HasHistory.operation`: the new data have a history.
+* `Label.Formation.HasOperationHistory.operation`: the new data have a history.
 * `HistoryNumbers.HistoryLayerPlaquettes.of_chainNewMember`: the bound of the plaquettes of `U_n`.
 
 ## References
@@ -161,13 +162,13 @@ theorem RChoice.TreatsSmallOld.restrict_backgroundField_rLabel {𝔟 : BoundaryP
 the old label have one, with `χ_n(Ω_n) ≠ 0`, the field `V_n` is `V''` off the boxes, and the tests
 of the relic regions pass at it.  The bonds off `𝒵^{∼-2}` on which (iii)(b) compares the data have
 no end in a box. -/
-theorem Formation.HasHistory.operation {H : HistoryNumbers C G} {F : ℓ.Formation}
-    (hV : F.HasHistory H V) (hχ : H.labelTest ℓ (V n) ≠ 0) (hLR : 27 < C.L * C.R n)
+theorem Formation.HasOperationHistory.operation {H : HistoryNumbers C G} {F : ℓ.Formation}
+    (hV : F.HasOperationHistory H V) (hχ : H.labelTest ℓ (V n) ≠ 0) (hLR : 27 < C.L * C.R n)
     (hρ : ρ.TreatsSmallOld (H.op n).toOperationParams)
     (hVn : ℓ.EqOffTreatedBoxes (H.op n).toOperationParams ρ.treated
       (ℓ.chainOldData (H.op n).toOperationParams ρ.treated H.cubeTest.hr V) Vn)
-    (hT : H.OperationTestsPass ρ Vn) : (F.operation ρ hLR).HasHistory H (ρ.newData V Vn) := by
-  refine (hasHistory_operation F ρ hLR _).2 ⟨⟨V, hV, hχ, fun i hi b hb ↦ ?_⟩, hρ,
+    (hT : H.OperationTestsPass ρ Vn) : (F.operation ρ hLR).HasOperationHistory H (ρ.newData V Vn) := by
+  refine (hasOperationHistory_operation F ρ hLR _).2 ⟨⟨V, hV, hχ, fun i hi b hb ↦ ?_⟩, hρ,
     (HistoryNumbers.operationTestsPass_congr fun b hb ↦ RChoice.newData_self_of_mem hb).2 hT⟩
   obtain ⟨-, hbS⟩ := mem_sdiff.1 hb
   rcases eq_or_ne i n with rfl | hin
@@ -196,7 +197,7 @@ theorem HistoryNumbers.HistoryLayerPlaquettes.of_chainNewMember [CompactSpace G.
     {ρ : ℓ.RChoice} {V : Data G C.toScales} {Vn : GField G (C.cellNum n)}
     {𝔫 : StageNumbers C G} {H : HistoryNumbers C G} {β : ℕ → ℝ} (hH : H.HistoryLayerPlaquettes β)
     (h𝔫 : 𝔫.toHistoryTests = H.toHistoryTests) (hL : 28 ≤ C.L) (hn : n ≠ 0) {F : ℓ.Formation}
-    (hV : F.HasHistory H V) (hχ : H.labelTest ℓ (V n) ≠ 0)
+    (hV : F.HasOperationHistory H V) (hχ : H.labelTest ℓ (V n) ≠ 0)
     (hρ : ρ.TreatsSmallOld (H.op n).toOperationParams)
     (hVn : ℓ.EqOffTreatedBoxes (H.op n).toOperationParams ρ.treated
       (ℓ.chainOldData (H.op n).toOperationParams ρ.treated 𝔫.cubeTest.hr V) Vn)

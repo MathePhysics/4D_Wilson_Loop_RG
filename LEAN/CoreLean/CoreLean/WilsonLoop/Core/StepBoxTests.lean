@@ -1,11 +1,15 @@
 module
 
+public import CoreLean.WilsonLoop.Core.StepWeightTests
+public import CoreLean.WilsonLoop.Core.StepNewIntegrand
 public import CoreLean.WilsonLoop.Core.BoxTests
-public import CoreLean.WilsonLoop.Core.DensityStep
+public import CoreLean.WilsonLoop.Core.TermReducedIntegrand
+public import CoreLean.WilsonLoop.Core.StepTermIdentity
+public import CoreLean.WilsonLoop.Core.StepTermIndex
 public import CoreLean.WilsonLoop.Core.StepComponents
 
 /-!
-# The tests of `lem:box-tests` which the new terms of a step carry
+# The tests of `lem:box-tests` which the weight of a step carries
 
 Core `lem:box-tests` (`Continuum Limit Drafts/BALABAN_CORE.tex`) starts from a term of a fresh
 density: "the function under the operation of a term of a fresh density contains the factor
@@ -20,7 +24,7 @@ formed the term.  This file names these tests and shows that the weight carries 
   term of `ζ(Ω^c_{n+1})` carries their factors
   (`HistoryTests.exists_stepZeta_le_mul_regionTest_freshTestRegion`);
 * the qualitative form of the tests, that the integrand vanishes where one of them does, is
-  `CoreTerm.HasBoxTests`, which the new terms of a step have (`CoreTerm.hasBoxTests_newStepTerm`).
+  `CoreTerm.HasBoxTests`.
 
 ## Main definitions
 
@@ -42,15 +46,11 @@ formed the term.  This file names these tests and shows that the weight carries 
 * `HistoryTests.StepIdentitySetting.regionTest_ne_zero_and_exists_stepZeta_ne_zero`: where the
   integrand of a new term does not vanish at a fibre, neither does `χ_{n+1}(Ω_{n+1})`, nor
   `ζ(Ω^c_{n+1})` at some field `V_n`, both at the block field.
-* `CoreTerm.hasBoxTests_newStepTerm`, `Density.hasBoxTests_term_step`: the new terms of a step carry
-  the tests of `lem:box-tests`.
 
 ## Implementation notes
 
 The cubes of `X \ W_{n-1}^{∼4}` in `Ω_n` are tested by `χ_n(Ω_n)` and are left out of
-`freshTestCubes`, so that no cube is tested twice.  The quantitative form of the tests, the
-domination of the integrand by them, is `CoreTerm.StepFactorHyp.hasFreshTests_newStepTerm`
-(`Core/IntegrandTestBound.lean`).
+`freshTestCubes`, so that no cube is tested twice.
 
 ## References
 
@@ -362,7 +362,7 @@ of a fresh density contains the factor `χ̄(f_□(V_n)/ε_n)` of every cube `�
 the cubes of `𝗌_n` in `X \ W_{n-1}^{∼4}` does not vanish at the block field, for every small and
 old component `X` of the label.  The Core takes the factors of the cubes in `Ω_n` from
 `χ_n(Ω_n)` and those of the cubes in `X \ Ω_n = W_{n-1}^{∼8}` from the weight `ζ(Ω^c_n)` of the
-step which formed the term (`hasBoxTests_newStepTerm`); a term which has passed through an
+step which formed the term; a term which has passed through an
 operation of its order need not carry them.  The operation `𝐑` needs them to carry the new terms
 by their test function
 (`DensityTerm.ComponentForm.ROperationData.hasHistorySupport_rCoreTerm`). -/
@@ -383,57 +383,7 @@ theorem hasBoxTests_of_ord_zero (t : CoreTerm C G 0) : t.HasBoxTests c P := fun 
   rw [HistoryTests.regionTest_zero]
   exact one_ne_zero
 
-variable (t c) {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
-  {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}
-
-/-- **The new terms of a step carry the tests of `lem:box-tests`** (Core, `lem:box-tests` and its
-proof, for the terms of a fresh density): for a small and old component `X` of the new label of the
-order `n + 1`, the step `n → n + 1` has `D₁ ∩ X = X \ W_n^{∼4}` (`def:step-regions`(i),
-`def:treated-components`(iii)), and `X \ Ω_{n+1} = W_n^{∼8}` (`eq:old-component`) holds exactly
-when no cube of `𝖯` or `𝖰` contributes in `X` (`eq:new-omega`; with `X` not wrapping around the
-torus, our reading of `def:treated-components`(i), ledger #481, tentative).  So in every term of
-`ζ(Ω^c_{n+1})` (`HistoryTests.zetaTerm`) the cubes of `𝗌_{n+1}` in `X \ W_n^{∼4}` outside
-`Ω_{n+1}` carry the factor `χ̄(f_□(V_{n+1})/ε_{n+1})`, and those in `Ω_{n+1}` carry it in
-`χ_{n+1}(Ω_{n+1})`, both factors of the integrand of the new term (`stepTermIntegrand`), for every
-data of the operation.  Both are read at the block field of the new term: the integrand evaluates
-`ζ(V, W)` (`stepFieldWeight`) at `V` the field `eq:step-field` of the inner variable `A` and at
-`W = (W, M(V^{out}_n))` (`stepNewField`), which does not depend on `A` and is the block field
-`stepTermToBlock`; the plaquette tests of `ζ` read `W`, only its deviation tests read `V`.  So a
-nonzero integral over `A` has a nonzero term of `ζ` at some `A`, whose plaquette tests are those
-of the claim at the block field
-(`HistoryTests.StepIdentitySetting.regionTest_ne_zero_and_exists_stepZeta_ne_zero`,
-`HistoryTests.regionTest_freshTestRegion_ne_zero`, `HistoryTests.regionTest_sdiff_oldNbhd_ne_zero`).
--/
-theorem hasBoxTests_newStepTerm (f : t.ComponentForm)
-    (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
-    (hT : T.HasReferenceFamilies) (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
-    (t' : ℝ≥0∞) (Λ : Finset (C.r (n + 1) hk).Idx) (P : OperationParams) :
-    (t.newStepTerm c f T hT Ω R t' Λ).HasBoxTests c P := by
-  intro y hy X hX
-  by_cases hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ)
-  swap
-  · exact absurd (integrand_newStepTerm_of_not_measurable hm y) hy
-  rw [integrand_newStepTerm_of_measurable hm] at hy
-  obtain ⟨hχ, V, hζ⟩ :=
-    (T.componentFibre hT f (stepTermFibre y)).regionTest_ne_zero_and_exists_stepZeta_ne_zero hy
-  refine c.historyTests.regionTest_sdiff_oldNbhd_ne_zero hX ?_
-    (c.historyTests.regionTest_freshTestRegion_ne_zero (.ofCascade Ω R Λ) T.hLR P hζ)
-  rw [HistoryTests.labelTest, label_newStepTerm, Label.densityTestRegion_step]
-  exact hχ
-
 end CoreTerm
-
-namespace Density
-
-variable [NeZero N] {ϱ : Density C G n} {c : DensityConstants C G} {hk : n < C.k}
-
-/-- **The terms of `T ϱ` carry the tests of `lem:box-tests`** (`CoreTerm.hasBoxTests_newStepTerm`).
--/
-theorem hasBoxTests_term_step (σ : ϱ.StepData c hk) (P : OperationParams) (p : (ϱ.step σ).Index) :
-    ((ϱ.step σ).term p).HasBoxTests c P :=
-  CoreTerm.hasBoxTests_newStepTerm _ _ _ _ _ _ _ _ _ P
-
-end Density
 
 end WilsonLoop
 

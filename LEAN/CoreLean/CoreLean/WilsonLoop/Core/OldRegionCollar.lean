@@ -21,7 +21,9 @@ the layers near `W_h` with their number, and the weighted distances.
 
 ## Main statements
 
-All in the namespace `CoreLean.WilsonLoop.Label.IsSmallOld`.
+* `CubeSystem.InCube.card_pointsIn_le`: the points of the lattice `T^{(i)}` in a set in a cube.
+
+The others are in the namespace `CoreLean.WilsonLoop.Label.IsSmallOld`.
 
 * `sc_stageLocalSeq_zero_le`, `sc_stageLocalSeq_zero_eq`: the layers in `W_h^{∼8}`.
 * `eq_oldOrder_of_mem_layerBonds_stageLocalSeq_zero`: the bonds of the layers near `W_h` with no end
@@ -58,6 +60,20 @@ theorem CubeGrid.IsUnion.card_pointsIn_mul {m : ℕ} [NeZero m] {g : CubeGrid m}
     (hA : g.IsUnion A) : #(g.pointsIn A) * g.side ^ 4 = #A := by
   conv_rhs => rw [← hA.unionSites_inner]
   rw [CubeGrid.card_unionSites, hA.card_pointsIn dvd_rfl, Nat.div_self g.side_pos, one_pow, mul_one]
+
+/-- **The points of a lattice in a set in a cube** (Core, `lem:component-cost`, `prop:wilson-terms`,
+step (0)): a union of cells of `T^{(i)}` in a cube of the side `w M R_j a_j` has at most
+`(w L M R_m)⁴` points of `T^{(i)}`, for `m ≤ j ≤ i + 1`. -/
+theorem CubeSystem.InCube.card_pointsIn_le {C : CubeSystem} {i j m w : ℕ} {A : Finset (Site C.size)}
+    (h : C.InCube j w A) (hi : i ≤ C.k) (hA : (C.cells i hi).IsUnion A) (hmj : m ≤ j)
+    (hji : j ≤ i + 1) :
+    (#((C.cells i hi).pointsIn A) : ℝ) ≤ (w * (C.L * C.M * C.R m) : ℝ) ^ 4 := by
+  have hL₀ : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
+  refine le_of_eq_of_le ?_ (h.card_mul_le hmj hji)
+  rw [← hA.card_pointsIn_mul, Scales.spacing_div_spacing, Scales.cells_side, Nat.cast_zero,
+    zero_sub, zpow_neg, zpow_natCast]
+  push_cast
+  rw [mul_assoc, ← mul_pow, mul_inv_cancel₀ (by positivity), one_pow, mul_one]
 
 /-- **The number of bonds of one layer with the first end in a set**: at most four for every point
 of the lattice `T^{(j)}` in the set. -/
@@ -113,12 +129,9 @@ theorem card_pointsIn_oldNbhd_le {k : ℕ} (hk : k ≤ 10) (hhk : P.oldOrder n �
   have hU : (C.cells _ hhk).IsUnion (ℓ.oldNbhd X (P.oldOrder n) k) :=
     (isUnion_oldNbhd hX.oldOrder_lt k).of_dvd ((C.cells_side_dvd_r hhk).trans
       (C.r_side_dvd_r_of_le (Nat.le_succ _) _))
-  have hL₀ : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
-  refine le_of_eq_of_le ?_ (hX.card_oldNbhd_mul_le hk)
-  rw [← hU.card_pointsIn_mul, Scales.spacing_div_spacing, Scales.cells_side, Nat.cast_zero,
-    zero_sub, zpow_neg, zpow_natCast]
-  push_cast
-  rw [mul_assoc, ← mul_pow, mul_inv_cancel₀ (by positivity), one_pow, mul_one]
+  have h := hX.inCube_inter (P.oldOrder n + 1) (Nat.le_succ _) hX.oldOrder_lt
+  rw [hX.Z_inter _ le_rfl hX.oldOrder_lt] at h
+  exact_mod_cast (h.mono (oldNbhd_mono hk)).card_pointsIn_le hhk hU le_rfl le_rfl
 
 /-! ### The layers of the stage `0` -/
 

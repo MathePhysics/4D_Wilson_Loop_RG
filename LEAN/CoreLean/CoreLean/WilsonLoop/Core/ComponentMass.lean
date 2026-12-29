@@ -1,0 +1,110 @@
+module
+
+public import CoreLean.WilsonLoop.Core.BoxDenominatorDefs
+public import CoreLean.WilsonLoop.Core.ComponentFactor
+public import CoreLean.WilsonLoop.Core.ComponentForm
+public import CoreLean.WilsonLoop.Core.History
+public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
+
+/-!
+# The factor of a component
+
+Core (`BALABAN_CORE.tex`), `def:component-factor`: `𝔗_j(Z) = ∫ e^{-a_Z} dτ_Z`, with the relic terms of the relic regions in `Z` replaced by their suprema.
+
+* `CoreTerm.relicSup`: the number `e^{Ĉ}` of a relic region at given fields of the component. The supremum is over the real arguments of the relic term at the rotation `1`, over the arguments on the families of the
+  constructions which contain a real argument, and over the fields of the term outside the component.
+* `DensityTerm.ComponentForm.replace`: the field of the term with other fields in one component.
+* `CoreTerm.ComponentForm.massDensity`: the function under the integral.
+* `CoreTerm.ComponentForm.componentMass`: the number `𝔗_j(Z)`.
+
+## The exceptional case
+
+If `Z` is a relic region of the scale `j`, the field `V_j` on the bonds of `Z` with no end in the box is Haar distributed, and `𝔗_j(Z)` is the supremum over its values of the integral over the other fields. We say this
+without a splitting of the fields: `𝔗_j(Z)` is the least `M` such that the integral of the density times a function `q` of these values is at most `M ∫ q`. If there are no such bonds, `q` is a number and `M` bounds the
+integral. The density is bounded by measurable functions, since the infimum `a_Z` and the supremum `Ĉ` need not be measurable.
+-/
+
+@[expose] public section
+
+open Finset MeasureTheory
+
+open scoped Classical ENNReal NNReal Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+open Cubes CubeGrid
+
+variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {n : ℕ}
+
+namespace DensityTerm.ComponentForm
+
+variable [CompactSpace G.carrier] {t : DensityTerm C G n} (f : t.ComponentForm)
+
+/-- The field of the term with the fields `ψ` in the component `X`, and those of `x` elsewhere. -/
+def replace (X : t.label.largeComponents) (x : t.Field) (ψ : f.Φ X) : t.Field :=
+  f.split.symm ((f.split x).1, Function.update (f.split x).2 X ψ)
+
+@[simp]
+theorem split_replace (X : t.label.largeComponents) (x : t.Field) (ψ : f.Φ X) : f.split (f.replace X x ψ) = ((f.split x).1, Function.update (f.split x).2 X ψ) :=
+  f.split.apply_symm_apply _
+
+@[simp]
+theorem replace_self (X : t.label.largeComponents) (x : t.Field) : f.replace X x ((f.split x).2 X) = x := by
+  rw [replace, Function.update_eq_self]
+  exact f.split.symm_apply_apply x
+
+theorem measurable_replace (X : t.label.largeComponents) (x : t.Field) : Measurable (f.replace X x) :=
+  f.split.symm.measurable.comp (measurable_const.prodMk (measurable_update _))
+
+end DensityTerm.ComponentForm
+
+namespace CoreTerm
+
+variable [CompactSpace G.carrier] [NeZero N] (t : CoreTerm C G n) (c : DensityConstants C G) (Sp : DensitySpaces N C)
+
+/-- **The arguments at which the constructions read a relic term** (Core, `def:component-factor`), at the rotation `1`, for the fluctuation fields `F` and the pending variables `p`: the real arguments of its domain, and the
+arguments on a holomorphic family of the class of the relic terms in its domain which contains a real argument. -/
+def relicArguments (r : ℕ × Finset (Site C.size)) (hr : r ∈ t.label.relics) (F : ScaleForms N C.size) (p : t.Pending) :
+    Set (PairOn N ((t.relicTerm r hr).term.support {(t.relicTerm r hr).cube}) × (Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) × (Fin r.1 → Form1 N C.size)) :=
+  let B := (t.relicTerm r hr).term
+  let X := {(t.relicTerm r hr).cube}
+  {q | q ∈ B.domain X F p ∧ q.2.1 = 1 ∧ (BoundaryFamily.IsRealArg G q.1 F q.2.1 q.2.2 ∨
+    ∃ φ ∈ Sp.relicFamiliesIn r.1 t.label.support (B.support X), φ.IsHolomorphic (B.tripleEmbedding X) ∧ Set.MapsTo φ.toFun φ.domain (B.domain X F p) ∧
+      (∃ s ∈ φ.domain, φ.toFun s = q) ∧ ∃ s ∈ φ.domain, (φ.toFun s).2.1 = 1 ∧ BoundaryFamily.IsRealArg G (φ.toFun s).1 F (φ.toFun s).2.1 (φ.toFun s).2.2)}
+
+variable {t} (f : t.ComponentForm)
+
+/-- **The number `e^{Ĉ}`** of the relic region `r` at the fields `ψ` of the component `X` (Core, `def:component-factor`): the supremum of `e^{Re 𝖢}` over the arguments at which the constructions read the relic term, and over
+the fields of the history set which equal `ψ` in `X`. -/
+def relicSup (X : t.label.largeComponents) (r : t.label.relics) (ψ : f.Φ X) : ℝ≥0∞ :=
+  ⨆ x ∈ t.history, ⨆ (_ : (f.split x).2 X = ψ), ⨆ q ∈ t.relicArguments Sp r.1 r.2 (t.fluct x) (t.pending x),
+    ENNReal.ofReal (Real.exp ((t.relicTerm r.1 r.2).term {(t.relicTerm r.1 r.2).cube} q.1 (t.fluct x) (t.pending x) q.2.1 q.2.2).re)
+
+/-- The relic regions in the component `X`. -/
+def relicsIn (t : CoreTerm C G n) (X : Finset (C.pi n t.label.ord_le).Idx) : Finset t.label.relics :=
+  univ.filter fun r => r.1.2 ⊆ (C.pi n t.label.ord_le).unionSites X
+
+/-- **The bonds of `X` on which `V_n` is Haar distributed as a field of `X`** (Core, `def:component-factor`, the exceptional case): the bonds of the layer `n` in a relic region of the scale `n`, with no end in its box. -/
+def freeBonds (t : CoreTerm C G n) (P : ROperationParams) (X : Finset (C.pi n t.label.ord_le).Idx) : Finset (Fin 4 × Site (C.cellNum n)) :=
+  (t.label.componentBonds X ∩ t.label.toDomainSeq.layerBonds n t.label.ord_le) \ t.label.treatedBoxBonds P X
+
+/-- **The function under the integral `𝔗_n(X)`** (Core, `def:component-factor`), at the fields `ψ` of `X` and the fields of `x` elsewhere: `e^{-a_X} w_X e^{∑ Ĉ}`, where the test function `χ_n(Ω_n)` of the term does not vanish.
+The number `a_X` is formed with the coupling function of the term and the constant `2a_⋆ = a`. -/
+def massDensity (heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k) (a : ℝ) (g : ℕ → ℝ) (X : t.label.largeComponents) (x : t.Field) (ψ : f.Φ X) : ℝ≥0∞ :=
+  let y := f.replace X x ψ
+  if c.historyTests.regionTest n t.label.ord_le (t.label.Ω n) (t.toBlock y) = 0 then 0 else
+    EReal.exp (-(ENNReal.toEReal (t.label.componentFactorExponent X c heM₁ a (invCouplingSq g t.action.cutoff n) (t.data y)))) * f.weight X (t.toBlock y) ψ * ∏ r ∈ t.relicsIn X, t.relicSup Sp f X r ψ
+
+/-- **The factor `𝔗_n(X)` of a component** (Core, `def:component-factor`). -/
+def componentMass (P : ROperationParams) (heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k) (a : ℝ) (g : ℕ → ℝ) (X : t.label.largeComponents) : ℝ≥0∞ :=
+  sInf {M | ∃ F : t.Field → f.Φ X → ℝ≥0∞, (∀ x, Measurable (F x)) ∧ (∀ x ψ, t.massDensity c Sp f heM₁ a g X x ψ ≤ F x ψ) ∧
+    ∀ (x : t.Field) (q : (t.freeBonds P X → G.carrier) → ℝ≥0∞), Measurable q →
+      ∫⁻ ψ, q (GField.restrict (t.freeBonds P X) (t.toBlock (f.replace X x ψ))) * F x ψ ∂f.τ X ≤ M * ∫⁻ v, q v ∂Measure.pi fun _ => haar G}
+
+end CoreTerm
+
+end CoreLean.WilsonLoop
+
+end

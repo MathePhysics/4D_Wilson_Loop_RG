@@ -176,7 +176,9 @@ theorem ExplicitConditions.isLayerPairRep (hG : G.LieInput) (hj : j ≤ D.toSeqD
       rcases eq_or_ne μ ν with rfl | hμ
       · rw [hdiag, norm_zero, mul_zero]
         exact hα i hi
-      · exact hc1 i ▸ hsp i ▸ hE.K_sup i _ (hlay i hi _ hx) μ ν hμ (hplaq hp)
+      · have k := hE.K_sup i _ (hlay i hi _ hx) μ ν hμ (hplaq hp)
+        rw [hc1, hsp] at k
+        exact k
     · have hne : x ≠ x' := by
         rintro rfl
         exact absurd hpos (by simp [Blocks.d1, Blocks.cd])
@@ -199,7 +201,9 @@ theorem ExplicitConditions.isLayerPairRep (hG : G.LieInput) (hj : j ≤ D.toSeqD
         push_cast
         rwa [mul_comm] at k
     · rw [eψ]
-      exact hc1 i ▸ hsp i ▸ hE.ψ_sup i _ (hlay i hi _ hx) ((hsite _).2 hx')
+      have k := hE.ψ_sup i _ (hlay i hi _ hx) ((hsite _).2 hx')
+      rw [hc1, hsp] at k
+      exact k
     · have hne : x ≠ x' := by
         rintro rfl
         exact absurd hpos (by simp [Blocks.d1, Blocks.cd])

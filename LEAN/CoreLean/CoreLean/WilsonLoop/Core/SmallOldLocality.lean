@@ -123,7 +123,7 @@ theorem FreeCollar.cover_subset_shrink (h : ℓ.FreeCollar K w) (hw : 1 ≤ w)
   have hXZ := subset_of_mem_touchComponents hX
   have key : ∀ c ∈ X, parent (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) c ∈ K →
       parent (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) c ∈ shrink w K := fun c hc hcK ↦
-    by_contra fun hc' ↦ h c (hXZ hc) (mem_sdiff.2 ⟨subset_enlargeIter w K hcK, hc'⟩)
+    by_contra fun hc' ↦ h c hc (mem_sdiff.2 ⟨subset_enlargeIter w K hcK, hc'⟩)
   intro Q hQ
   obtain ⟨d, hd, rfl⟩ := mem_cover.1 hQ
   clear hQ

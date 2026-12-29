@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.OldTestsSmallData
 public import CoreLean.WilsonLoop.Core.OldTests
 
 /-!
@@ -196,6 +197,19 @@ variable {O : OldTestsConstants} {H : HistoryTests C G} {eM₁ R₂ : ℕ} {B₃
 /-! ### The parts at smaller numbers -/
 
 variable {O' : OldTestsConstants}
+
+/-- The first statement of `lem:old-tests`(i), from the lemma. -/
+theorem Holds.toPlaquetteTestsHold (h : O.Holds H eM₁ R₂ B₃) : O.PlaquetteTestsHold H :=
+  ⟨h.plaquetteTest_le⟩
+
+/-- The first assertion of `lem:old-tests`(ii), from the lemma. -/
+theorem Holds.toNewDataRegular (h : O.Holds H eM₁ R₂ B₃) : O.NewDataRegular H eM₁ R₂ :=
+  ⟨h.isRegularData⟩
+
+/-- The second and third assertions of `lem:old-tests`(ii), from the lemma. -/
+theorem Holds.toNewBackgroundHolds (h : O.Holds H eM₁ R₂ B₃) : O.NewBackgroundHolds H eM₁ R₂ B₃ where
+  hasSmallPlaquettes := h.hasSmallPlaquettes
+  bondDeviation_le := h.bondDeviation_le
 
 /-- The first statement of `lem:old-tests`(i) holds at smaller numbers, at which the hypotheses
 on the numbers are stronger (`HistoryTests.OldTestsNumbers.mono`). -/

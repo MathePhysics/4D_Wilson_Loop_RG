@@ -70,6 +70,11 @@ projections, and Schur complements are taken fibrewise".
   the fibre `0` at `χ ≠ 1`.
 * `Representation.trace_isotypicProj_comp_eq_trace_blochFibre`: `tr(Q_χ T) = tr (Q_χ T)^(χ)`;
   `Representation.IsIntertwiningMap.trace_isotypicProj_comp`: `tr(Q_χ T) = tr T̂(χ)`.
+
+## Implementation notes
+
+A Mathlib candidate, with the isotypic components of `Isotypic.lean`, for a new file in
+`Mathlib/RepresentationTheory/`.
 -/
 
 @[expose] public section

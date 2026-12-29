@@ -188,14 +188,15 @@ theorem IsBox.mem_touchComponents {X U : Finset (Fin 4 → ZMod m)} (hX : IsBox 
   obtain ⟨c, hc⟩ := hne
   obtain ⟨Y, hY, hcY⟩ := exists_mem_touchComponents (h.subset hc)
   suffices X = Y from this ▸ hY
-  refine Subset.antisymm ?_ ?_
+  refine Subset.antisymm ?_ fun d hd ↦ ?_
   · obtain ⟨a, l, rfl⟩ := hX
     exact (isTouchClosed_of_mem_touchComponents hY).box_subset h.subset hcY hc
-  · have hpart := SimpleGraph.part_componentsIn_inter (Γ := touchGraph m) (s := U) (t := X)
-      (a := c) ((isTouchClosed_iff_separated.1 h).2.mono le_rfl
-        (coe_subset.2 inter_subset_right) Subset.rfl) (mem_inter.2 ⟨h.subset hc, hc⟩)
-    rw [← ((touchGraph m).componentsIn U).part_eq_of_mem hY hcY, ← hpart]
-    exact (Finpartition.part_subset _ _).trans inter_subset_right
+  · rw [← touchComponent_eq_of_mem_touchComponents hY hcY] at hd
+    obtain ⟨-, h1⟩ := mem_touchComponent.1 hd
+    clear hd
+    induction h1 with
+    | refl => exact hc
+    | tail _ h3 ih => exact h.mem_of_touch ih h3.2.2 h3.1
 
 end Cubes
 

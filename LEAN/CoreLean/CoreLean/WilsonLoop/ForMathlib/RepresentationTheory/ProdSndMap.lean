@@ -25,6 +25,12 @@ Bloch waves of `X` on each slice (`Representation.blochWave_prodSnd_apply`).
 * `LinearMap.prodSndMap_id`, `LinearMap.prodSndMap_comp`: it preserves the identity and the
   composition.
 * `Representation.blochFibre_prodSndMap`: its Bloch fibres are the slice maps of those of `T`.
+
+## Implementation notes
+
+Goes with the Bloch fibres of `BlochFibre.lean` (the fundamental charts
+`AddAction.FundamentalChart` of a free action and the Bloch waves); with them, a Mathlib
+candidate for a new file in `Mathlib/RepresentationTheory/`.
 -/
 
 @[expose] public section

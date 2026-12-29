@@ -37,6 +37,10 @@ open conditions of `OpenConditions.lean`).
   on `(ker H₀ ⊓ ker D₀^*)ᗮ` for a positive `H₀`.
 * `LinearMap.eventually_inner_apply_pos_of_tendsto`: **positivity transversally to the range is
   an open condition**.
+
+## Implementation notes
+
+A Mathlib candidate, for `Mathlib/Analysis/InnerProductSpace/Positive.lean`.
 -/
 
 @[expose] public section

@@ -26,6 +26,12 @@ them is a linear isometry of the blocks.
 * `Representation.det_blochBlockMap_of_apply_eq` (`BlochBlockAddEquiv.lean`): the blocks of
   operators conjugate by such an isometry have the same determinant.
 
+## Implementation notes
+
+Goes with the real Bloch blocks of `Bloch.lean` (the isotypic components of the characters of a
+finite abelian group, paired into real blocks); with them, a Mathlib candidate for a new file in
+`Mathlib/RepresentationTheory/`, next to `Mathlib/RepresentationTheory/Invariants.lean`.
+
 ## References
 
 * Supplement `S-sec:symbols` ("Cosets"), `S-prop:bare-polarisation` (Step 4).

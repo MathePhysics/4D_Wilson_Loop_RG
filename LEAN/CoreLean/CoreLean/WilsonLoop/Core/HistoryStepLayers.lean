@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.OperationHistory
 public import CoreLean.WilsonLoop.Core.HistoryLayerPlaquettes
 public import CoreLean.WilsonLoop.Core.TreatedCoupling
 
@@ -58,7 +59,7 @@ corners lie in the layer `n + 1`.  In the Core `b_{n+1} = 2 B₃ ε_{n+1}`. -/
 def StepTopLayer (b : ℕ → ℝ) : Prop :=
   ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ (f : ℓ.Formation) (hk : n < C.k) (σ : ℓ.StepChoice hk)
     (hLR : 27 < 8 * C.L * C.R (n + 1)) (V : Data G C.toScales),
-    (f.step hk σ hLR).HasHistory H V → H.labelTest (ℓ.step σ hLR) (V (n + 1)) ≠ 0 →
+    (f.step hk σ hLR).HasOperationHistory H V → H.labelTest (ℓ.step σ hLR) (V (n + 1)) ≠ 0 →
     ∀ (x : Site C.size) (μ ν : Fin 4), μ ≠ ν → plaqCorners x μ ν ⊆ (ℓ.step σ hLR).supportPlus →
       (∀ z ∈ plaqCorners x μ ν, n + 1 ≤ (ℓ.step σ hLR).toDomainSeq.toDomSeq.sc z) →
         ((C.L : ℝ) ^ (n + 1)) ^ 2 *
@@ -80,7 +81,7 @@ old plaquette. -/
 def StepLayerIncrement (c C₃₄ : ℝ) : Prop :=
   ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ (f : ℓ.Formation) (hk : n < C.k) (σ : ℓ.StepChoice hk)
     (hLR : 27 < 8 * C.L * C.R (n + 1)) (β : ℕ → ℝ), 1 ≤ n → (∀ j ≤ n, β j ≤ c) →
-    H.FormationLayerPlaquettes f β → ∀ V : Data G C.toScales, (f.step hk σ hLR).HasHistory H V →
+    H.FormationLayerPlaquettes f β → ∀ V : Data G C.toScales, (f.step hk σ hLR).HasOperationHistory H V →
       H.labelTest (ℓ.step σ hLR) (V (n + 1)) ≠ 0 →
       ∀ j ≤ n, ∀ (x : Site C.size) (μ ν : Fin 4), μ ≠ ν →
         plaqCorners x μ ν ⊆ (ℓ.step σ hLR).supportPlus →
@@ -103,7 +104,7 @@ statements agree definitionally there (`stepIncrement_of_layers`). -/
 def FirstStepLayer (b₀ : ℝ) : Prop :=
   ∀ ⦃ℓ : Label C 0⦄ (f : ℓ.Formation) (hk : 0 < C.k) (σ : ℓ.StepChoice hk)
     (hLR : 27 < 8 * C.L * C.R (0 + 1)) (V : Data G C.toScales),
-    (f.step hk σ hLR).HasHistory H V → H.labelTest (ℓ.step σ hLR) (V (0 + 1)) ≠ 0 →
+    (f.step hk σ hLR).HasOperationHistory H V → H.labelTest (ℓ.step σ hLR) (V (0 + 1)) ≠ 0 →
     ∀ (x : Site C.size) (μ ν : Fin 4), μ ≠ ν → plaqCorners x μ ν ⊆ (ℓ.step σ hLR).supportPlus →
       (∃ z ∈ plaqCorners x μ ν, (ℓ.step σ hLR).toDomainSeq.toDomSeq.sc z = 0) →
         (plaqDev ((ℓ.step σ hLR).backgroundField H.cubeTest H.𝔱 V) (x, μ, ν) : ℝ) ≤ b₀

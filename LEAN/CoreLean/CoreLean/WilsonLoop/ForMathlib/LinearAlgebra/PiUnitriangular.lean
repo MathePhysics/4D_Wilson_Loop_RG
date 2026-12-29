@@ -27,6 +27,12 @@ identity plus a strictly lower triangular map, hence invertible, and `Q` is onto
   `Module.End.isNilpotent_of_strictLowerTriangular`: a strictly lower triangular endomorphism for a
   bounded grading is nilpotent.
 * `LinearMap.surjective_of_unitriangular`: a linear map with a unitriangular lift is onto.
+
+## Implementation notes
+
+A Mathlib candidate, for `Mathlib/LinearAlgebra/Pi.lean`; the nilpotence of strictly lower
+triangular endomorphisms could go next to the nilpotent endomorphisms of
+`Mathlib/RingTheory/Nilpotent/Basic.lean`.
 -/
 
 @[expose] public section

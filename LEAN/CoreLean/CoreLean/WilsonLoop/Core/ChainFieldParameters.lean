@@ -22,6 +22,8 @@ parameters live.
 
 ## Main statements
 
+* `Label.IsSmallOld.oldNbhd_subset_componentInterior`: `W_j^{∼m} ⊂ X^{∼-k}` for `m + k ≤ 10`, and
+  `Label.IsSmallOld.treatedBox_subset_componentInterior`: `Λ_X ⊂ X^{∼-k}` for `k ≤ 6`.
 * `Label.AreSmallOld.chainFieldCentre_subset`: the centre of the third field contains that of the
   first two ("which contains the boxes"); `Label.AreSmallOld.exists_mem_componentInterior_two`: the
   sites of `𝒲₃` lie in the sets `X^{∼-2}`.
@@ -93,23 +95,36 @@ structure IsChainParameters (s₃ s₂ s₁ : (C.pi n ℓ.ord_le).Idx → ℂ) :
 
 variable {ℓ P 𝒳 κ Y Y₃ Y₂} {s₃ s₂ s₁ : (C.pi n ℓ.ord_le).Idx → ℂ}
 
-/-- **`W_j^{∼k} ⊂ X^{∼-2}`** for `h ≤ j < n` and `k ≤ 8` (Core, `lem:reduced-regions`(ii)), with the
-operation of `𝗋_n`, as `W_{n-1}^{∼8} ⊂ X^{∼-2}`. -/
-theorem IsSmallOld.oldNbhd_subset_componentInterior_two {X : Finset (C.pi n ℓ.ord_le).Idx}
-    (hX : ℓ.IsSmallOld P X) {j k : ℕ} (hj : P.oldOrder n ≤ j) (hjn : j < n) (hk : k ≤ 8) :
-    ℓ.oldNbhd X j k ⊆ ℓ.componentInterior X 2 := by
-  refine Subset.trans ?_ (hX.oldNbhd_subset_shrinkSites_of_add_eq (k := 8) (by norm_num))
+/-- **`W_j^{∼m} ⊂ X^{∼-k}`** for `h ≤ j < n` and `m + k ≤ 10` (Core, `lem:reduced-regions`(ii)),
+with the operation of `𝗋_n`, as `W_{n-1}^{∼(10-k)} ⊂ X^{∼-k}`. -/
+theorem IsSmallOld.oldNbhd_subset_componentInterior {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P X) {j m k : ℕ} (hj : P.oldOrder n ≤ j) (hjn : j < n) (hmk : m + k ≤ 10) :
+    ℓ.oldNbhd X j m ⊆ ℓ.componentInterior X k := by
+  refine Subset.trans ?_
+    (hX.oldNbhd_subset_shrinkSites_of_add_eq (k := 10 - k) (l := k) (by omega))
   rcases (Nat.le_sub_one_of_lt hjn).eq_or_lt with h | h
-  · exact h ▸ oldNbhd_mono hk
+  · exact h ▸ oldNbhd_mono (by omega)
   · exact (hX.oldNbhd_subset_oldNbhd hj h (by omega) (by omega)).trans
       (oldNbhd_mono (Nat.zero_le _))
 
-/-- **The box `Λ_X` lies in `X^{∼-2}`** (Core, `def:chain-fields`: "which contains the boxes"). -/
+/-- `W_j^{∼k} ⊂ X^{∼-2}` for `h ≤ j < n` and `k ≤ 8`
+(`IsSmallOld.oldNbhd_subset_componentInterior`). -/
+theorem IsSmallOld.oldNbhd_subset_componentInterior_two {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P X) {j k : ℕ} (hj : P.oldOrder n ≤ j) (hjn : j < n) (hk : k ≤ 8) :
+    ℓ.oldNbhd X j k ⊆ ℓ.componentInterior X 2 :=
+  hX.oldNbhd_subset_componentInterior hj hjn (by omega)
+
+/-- **The box `Λ_X` lies in `X^{∼-k}` for `k ≤ 6`** (Core, `def:chain-fields`: "which contains the
+boxes", and `prop:lumped-real`, "The local part", (5)). -/
+theorem IsSmallOld.treatedBox_subset_componentInterior {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P X) {k : ℕ} (hk : k ≤ 6) : ℓ.treatedBox P X ⊆ ℓ.componentInterior X k :=
+  hX.oldNbhd_subset_componentInterior hX.isActive.oldOrder_lt_baseOrder.le
+    (by have := hX.isActive.baseOrder_add_one_lt; omega) (by omega)
+
+/-- The box `Λ_X` lies in `X^{∼-2}` (`IsSmallOld.treatedBox_subset_componentInterior`). -/
 theorem IsSmallOld.treatedBox_subset_componentInterior_two {X : Finset (C.pi n ℓ.ord_le).Idx}
-    (hX : ℓ.IsSmallOld P X) : ℓ.treatedBox P X ⊆ ℓ.componentInterior X 2 := by
-  have h := hX.oldOrder_lt
-  exact hX.treatedBox_subset_oldNbhd.trans
-    (hX.oldNbhd_subset_componentInterior_two (by omega) (by omega) (Nat.zero_le _))
+    (hX : ℓ.IsSmallOld P X) : ℓ.treatedBox P X ⊆ ℓ.componentInterior X 2 :=
+  hX.treatedBox_subset_componentInterior (by norm_num)
 
 /-- **A site of `𝒲₃` lies in a set `X^{∼-2}`** (Core `def:chain-fields`: these sets contain "the
 boxes and the sets `D_j` of the stages"). -/

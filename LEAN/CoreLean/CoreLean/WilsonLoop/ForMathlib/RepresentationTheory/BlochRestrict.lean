@@ -54,6 +54,12 @@ fine pairs above the coarse pairs `𝒪 ≠ ℤ(ψ₀ ∘ φ)` are pairs `𝒪' 
   `log_det_blochBlockMap_comp`, `log_abs_det_blochBlockMap_comp`: it does not vanish when they do
   not, and the logarithms are sums.
 
+## Implementation notes
+
+Goes with the real Bloch blocks of `Bloch.lean` (the isotypic components of the characters of a
+finite abelian group, paired into real blocks); with them, a Mathlib candidate for a new file in
+`Mathlib/RepresentationTheory/`, next to `Mathlib/RepresentationTheory/Invariants.lean`.
+
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets"), `S-prop:one-loop-window`

@@ -220,19 +220,30 @@ of `prop:boundary-change`(ii), at a boundary field with values in `𝔤`): there
 constant `C` such that, for `g > 0`, `0 < ϑ ≤ 1/64`, `‖H(b)‖ ≤ ϑ` and `g ‖X‖ < 1/64`,
 `‖Dψ_b(X) Y - Y‖ ≤ C ‖H(b)‖/ϑ · ‖Y‖` (operator norms of the matrices).
 
-`C = 4 + (11/2) ‖φ₁'‖_∞` serves (`norm_val_fderiv_boundaryBondMap_sub_le`):
-the Core's `C_Ψ/64 + (1 + C_Ψ/64)(11/10) ‖φ₁'‖_∞` with upstream's `C_Ψ = 256`.  The Core has the
-constant `C_Ψ + (11/5) ‖φ₁'‖_∞/ϑ` in front of `‖H(b)‖`, which is at most `C/ϑ` for `ϑ ≤ 1/64`.
-Off `𝖲` the map `ψ_b` is the identity, so the Core's `b ∈ 𝖲` is not needed. -/
+The Core's proof: `ψ_b(X) = g⁻¹ Ψ(g X, -ω_b(X) H(b))`; by `eq:product-lipschitz` the derivative of
+`Ψ` in its first argument differs from the identity by at most `C_Ψ ‖H(b)‖` and that in its second
+argument has a norm of at most `1 + C_Ψ g ‖X‖`, and `|Dω_b(X) Y| ≤ (11/10) ‖φ₁'‖_∞ g ‖Y‖/ϑ`
+(`ρ` is a norm with `ρ ≤ (11/10) ‖·‖`, `C^∞` off `0`, and `ω_b` vanishes near `0` at the bonds of
+`𝖳`); so `C = C_Ψ/64 + (1 + C_Ψ/64)(11/10) ‖φ₁'‖_∞` serves, with `ϑ ≤ 1/64`.  The Core has the
+constant `C_Ψ + (11/5) ‖φ₁'‖_∞/ϑ` in front of `‖H(b)‖`.  Here `C = 5K + 4` with the bound `K` of the
+derivative of the weight (`exists_hasDerivAt_boundaryWeight`). -/
 theorem exists_norm_val_fderiv_boundaryBondMap_sub_le :
     ∃ C : ℝ, 0 < C ∧ ∀ {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput} {β : Type u}
       {g ϑ : ℝ} {Sb Tb : Set β} {H : β → LieSpace hG} {b : β} {X : LieSpace hG},
       0 < g → 0 < ϑ → ϑ ≤ 1 / 64 → ‖val (H b)‖ ≤ ϑ → g * ‖val X‖ < 1 / 64 →
       ∀ Y, ‖val (fderiv ℝ (boundaryBondMap g ϑ Sb Tb H b) X Y - Y)‖ ≤
         C * ‖val (H b)‖ / ϑ * ‖val Y‖ := by
-  obtain ⟨M, hM0, hM⟩ := exists_abs_deriv_boundaryCutoff_le
-  exact ⟨4 + 11 / 2 * M, by positivity, fun hg hϑ hϑ' hH hX ↦
-    norm_val_fderiv_boundaryBondMap_sub_le hM hg hϑ hϑ' hH hX⟩
+  obtain ⟨C, hC, h⟩ := exists_norm_val_fderiv_boundaryShift_weight_sub_le.{u}
+  refine ⟨C, hC, fun {_ _ hG _ g ϑ Sb Tb H b _} hg hϑ hϑ' hH hX Y => ?_⟩
+  by_cases hb : b ∉ Sb
+  · have e : boundaryBondMap g ϑ Sb Tb H b = fun X => X := funext fun X => by simp [boundaryBondMap, hb]
+    rw [e, fderiv_fun_id, ContinuousLinearMap.id_apply, sub_self, map_zero, norm_zero]
+    positivity
+  rw [not_not] at hb
+  have e : boundaryBondMap g ϑ Sb Tb H b = fun X => boundaryShift hG g (boundaryWeight g ϑ Tb b X) (H b) X :=
+    funext fun X => by simp [boundaryBondMap, hb]
+  rw [e]
+  exact h hg hϑ hϑ' hH hX Y
 
 /-- **A map of `𝔤` near the identity** has a positive determinant, and the logarithm of its
 determinant is small: if `‖D Y - Y‖ ≤ ε ‖Y‖` with `0 ≤ ε < 1` (operator norms of the matrices),

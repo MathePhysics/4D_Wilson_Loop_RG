@@ -54,6 +54,13 @@ identity `S-eq:top-split` between the second bracket of `S-eq:two-brackets` and 
 * `LinearMap.det_mul_det_mul_det_projCompress`: the identity `S-eq:top-split`.
 * `LinearMap.neg_log_det_sub_log_det_eq_log_det_projCompress`: its logarithmic form over `ℝ`.
 
+## Implementation notes
+
+A Mathlib candidate, with `ProjCompress.lean`, next to `Submodule.starProjection` in
+`Mathlib/Analysis/InnerProductSpace/Projection/Basic.lean`; the congruence lemmas
+(`LinearMap.equiv_comp_comp_equiv_eq_mul` and the next two) are for
+`Mathlib/Algebra/Module/Equiv/Basic.lean`.
+
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:top-level` (a), `S-eq:top-split`,

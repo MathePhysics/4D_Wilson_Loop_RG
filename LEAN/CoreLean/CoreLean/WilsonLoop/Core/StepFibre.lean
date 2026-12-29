@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.EvaluationReference
 public import CoreLean.WilsonLoop.Core.StepInnerIntegral
 
 /-!

@@ -42,6 +42,11 @@ self-adjoint elements of a complex star module the extension is `LinearMap.exten
   determined by its values on `E`.
 * `RealForm.extend_eq_conj_baseChange`: `S̃` is `ℂ ⊗ S` read through `tensorEquiv`.
 * `RealForm.trace_extend`: `Tr_ℂ S̃ = Tr_ℝ S`.
+
+## Implementation notes
+
+Goes with `RealForm` (`Complex/RealForm.lean`), and with it a Mathlib candidate, next to the
+complex modules seen as real ones of `Mathlib/LinearAlgebra/Complex/Module.lean`.
 -/
 
 @[expose] public section

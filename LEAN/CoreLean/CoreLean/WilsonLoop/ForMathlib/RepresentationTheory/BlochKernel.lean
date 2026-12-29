@@ -36,6 +36,12 @@ in the quasi-momentum (Supplement `S-sec:symbols`, "Symbols").
   `Representation.cellOperator_fun_sum` for kernels written pointwise: the cell operator is linear
   in the kernel.
 * `Representation.cellOperator_comp`: cell operators compose as their kernels.
+
+## Implementation notes
+
+Goes with the Bloch fibres of `BlochFibre.lean` (the fundamental charts
+`AddAction.FundamentalChart` of a free action and the Bloch waves); with them, a Mathlib
+candidate for a new file in `Mathlib/RepresentationTheory/`.
 -/
 
 @[expose] public section

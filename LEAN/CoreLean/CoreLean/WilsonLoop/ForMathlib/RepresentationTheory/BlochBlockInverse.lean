@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 
 /-!
 # Inverses and range projections on the Bloch blocks
@@ -25,6 +26,12 @@ The last statement is how the projection `Π_D` onto the range of the covariant 
 jumps at the trivial configuration (where `D` has the constants, of momentum `0`, as kernel), is
 replaced by an operator analytic there with the same blocks off the coset `ℤp` of the momentum
 `0` (Supplement `S-sec:symbols`, "Cosets": only the cosets `𝒪 ≠ ℤp` enter).
+
+## Implementation notes
+
+Goes with the real Bloch blocks of `Bloch.lean` (the isotypic components of the characters of a
+finite abelian group, paired into real blocks); with them, a Mathlib candidate for a new file in
+`Mathlib/RepresentationTheory/`, next to `Mathlib/RepresentationTheory/Invariants.lean`.
 
 ## References
 

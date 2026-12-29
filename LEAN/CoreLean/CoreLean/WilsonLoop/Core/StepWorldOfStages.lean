@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.DensityMinimiserSetting
 public import CoreLean.WilsonLoop.Core.StepWorldFrame
 public import CoreLean.WilsonLoop.Core.TorusNewTerms
 
@@ -217,7 +218,7 @@ theorem exists_stepWorld_of_facts [ConnectedSpace G.carrier] {Z : RegionAction S
         linarith only [h1, h2], lay_root := fun m hm l i hli him => T.layerBound_le hF hm hli him, αr_pos := fun l hl => mul_pos T.Kα_pos (hF.pos _ (min_le_right _ _)).2.2.1
       simple := S.simple, Ct_nonneg := S.Ct_pos.le, Cs_nonneg := zero_le_one.trans S.Cs_ge, ℓr_le := hℓ.2, ᾱ₀_pos := S.ᾱ₀_pos, ᾱ₁_pos := S.ᾱ₁_pos, ᾱ_le_beta := S.ᾱ_le_beta
       hL := S.hL, L_half := S.L_half, one_le_hL := S.one_le_hL, pairGrid := S.pairGrid, pair_le₀ := S.pair_le₀, pair_le₁ := S.pair_le₁
-      pair_exp := by have h := S.pair_exp; rwa [← (pd_spec S).2.2.2.2.2.2.1] at h, regularPairs_eq := fun _ _ _ _ => rfl, Ec_pos := fun j hj _ => mul_pos T.E₀c_pos (Real.rpow_pos_of_pos (hF.pos j hj).1 _), θr₀_pos := mul_pos one_half_pos T.r₀_pos, setting := ⟨S.hK, rfl, (T.consts s hα).heMc, rfl, by have h := S.L_mul_le; exact (by rw [mul_assoc] at h; exact (Nat.le_mul_of_pos_left _ C.L_pos).trans h), hM₂⟩
+      pair_exp := by have h := S.pair_exp; rwa [← (pd_spec S).2.2.2.2.2.2.1] at h, regularPairs_eq := fun _ _ _ _ => rfl, Ec_pos := fun j hj _ => mul_pos T.E₀c_pos (Real.rpow_pos_of_pos (hF.pos j hj).1 _), θr₀_pos := mul_pos one_half_pos T.r₀_pos, setting := (T.consts s hα).minimiserSetting S.hK hM₂
       isOldTests := S.isOldTests, mean := rfl, cr := S.cr, isReference := S.isReference, cd := S.cd, isBoundaryDefined := S.isBoundaryDefined, cs := S.cs, cs_a₁v := S.cs_a₁v, cs_avg := S.cs_avg, cs_εBF := S.cs_εBF, cs_cloc := S.cs_cloc
       split := fun n hn => T.splitNums hF hs hα 𝓕 ℓr hκs hM₂ hMM _ hn, thrO_pos := fun n hn => mul_pos hK₂p (hF.pos n hn.le).2.2.2.1, thrO_le := fun n hn => (mul_le_mul_of_nonneg_left (hF.le n hn.le).2.2.1 hK₂p.le).trans T.τ_εmax, thr_small := fun n hn => by
         show 0 < (ENNReal.ofReal (s.ϑ n)).toReal ∧ (ENNReal.ofReal (s.ϑ n)).toReal ≤ 1 / 64

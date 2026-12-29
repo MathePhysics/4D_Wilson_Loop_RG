@@ -31,6 +31,12 @@ from the coercivity of a form on the torus to that of its symbol.
   `Representation.isUnit_blochFibre_extend`: the fibres of the extension of a coercive real
   operator are coercive and invertible.
 
+## Implementation notes
+
+Goes with the Bloch fibres of `BlochFibre.lean` (the fundamental charts
+`AddAction.FundamentalChart` of a free action and the Bloch waves); with them, a Mathlib
+candidate for a new file in `Mathlib/RepresentationTheory/`.
+
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-lem:coercive-step`.

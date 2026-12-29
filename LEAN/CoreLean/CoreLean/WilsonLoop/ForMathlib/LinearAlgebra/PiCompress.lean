@@ -26,6 +26,12 @@ zero compose along injective maps (`Function.ExtendByZero.linearMap_comp`).
 * `LinearMap.piCompress_id`: the compression of the identity along an injective map.
 * `LinearMap.piCompress_apply_single`: the matrix entries of the compression.
 * `Function.ExtendByZero.linearMap_comp`: the extensions by zero along injective maps compose.
+
+## Implementation notes
+
+A Mathlib candidate, for `Mathlib/LinearAlgebra/Pi.lean`, next to
+`Function.ExtendByZero.linearMap`; `LinearMap.funLeft` is in
+`Mathlib/Algebra/Module/Equiv/Basic.lean`.
 -/
 
 @[expose] public section

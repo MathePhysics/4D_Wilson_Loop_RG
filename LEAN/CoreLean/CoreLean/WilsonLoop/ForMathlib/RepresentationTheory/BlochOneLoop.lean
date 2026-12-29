@@ -50,6 +50,12 @@ blocks of these pairs.
   `Σ_χ Φ_χ(x, x)` over the characters of the pairs of `s`**, for a family which commutes with
   `T_p = ker ψ₀` near `0`; for the pairs `𝒪 ≠ ℤψ₀`, over the characters `χ ∉ ℤψ₀`.
 
+## Implementation notes
+
+Goes with the real Bloch blocks of `Bloch.lean` (the isotypic components of the characters of a
+finite abelian group, paired into real blocks); with them, a Mathlib candidate for a new file in
+`Mathlib/RepresentationTheory/`, next to `Mathlib/RepresentationTheory/Invariants.lean`.
+
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets", "Symbols"),

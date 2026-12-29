@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.StepWalkWidths
 public import CoreLean.WilsonLoop.Core.GaugeYAdmissible
 public import CoreLean.WilsonLoop.Core.LocalisationFamilies
 public import CoreLean.WilsonLoop.Core.StepGaugeFixingSetting
@@ -157,7 +158,8 @@ theorem exists_analyticOnNhd_and_norm_le_stepGaugeFixingPointTerm [ConnectedSpac
     fun q ↦ (qXT_zero_subset_qSmall G _ _ _ _ _ q).trans fun _ hΦ ↦
       qSmall_mono_c (min_le_right _ _) hΦ
   have hcO : ∀ c ∈ σ.cset, c ∈ cO A n := fun c hc ↦ (hσ.mem_cset_iff c).1 hc
-  have Hy := H A hs.hS_eq hn' W'.w hw (retained_base_cells hw) hD hs.four_mul_hS_add_four_le_nn
+  have hhS : hS A = (S.L - 1) / 2 := by rw [hS, hs.L_eq]
+  have Hy := H A hhS hn' W'.w hw (retained_base_cells hw) hD (WalkLocal.nn_ge_of A A.three_le_L hs.two_le_mT)
     hR2 hRM hML hR8 hs.twentyTwo_mul_pow_lt _ h𝔔 _ _ hadmU σ.cset σ.bset hcO
     (Site.cast (D.cellNum_eq_nn hn) y) 1
   -- `G_y` is `gaugeYW` at `V^{(n)}`, along the extension by zero, of the same norm
@@ -175,7 +177,7 @@ theorem exists_analyticOnNhd_and_norm_le_stepGaugeFixingPointTerm [ConnectedSpac
     rw [stepGaugeFixingPointTerm, gaugeY_eq_W, hσ.Vref_eq, averaged_eq_Vq]
     rfl
   have hL4 : 3 * (2 * (hS A : ℝ) + 1) ^ 4 = 3 * (S.L : ℝ) ^ 4 := by
-    have : 2 * hS A + 1 = S.L := by rw [hs.hS_eq]; omega
+    have : 2 * hS A + 1 = S.L := by rw [hhS]; omega
     rw [← this]
     push_cast
     ring
