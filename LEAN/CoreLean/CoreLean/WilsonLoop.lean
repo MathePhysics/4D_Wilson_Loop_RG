@@ -2077,6 +2077,7 @@ public import CoreLean.WilsonLoop.Core.OpenDomains
 public import CoreLean.WilsonLoop.Core.OpenMove
 public import CoreLean.WilsonLoop.Core.OpenRead
 public import CoreLean.WilsonLoop.Core.OpenStepClass
+public import CoreLean.WilsonLoop.Core.OperationChain
 public import CoreLean.WilsonLoop.Core.OperationFactorLocality
 public import CoreLean.WilsonLoop.Core.OperationFactors
 public import CoreLean.WilsonLoop.Core.OperationFactorsSupport
@@ -2614,6 +2615,7 @@ public import CoreLean.WilsonLoop.Core.StageReferenceContinuity
 public import CoreLean.WilsonLoop.Core.StageRegularStep
 public import CoreLean.WilsonLoop.Core.StageStepComparison
 public import CoreLean.WilsonLoop.Core.StageTestAction
+public import CoreLean.WilsonLoop.Core.StageTestExponents
 public import CoreLean.WilsonLoop.Core.StageTests
 public import CoreLean.WilsonLoop.Core.StarFormOperator
 public import CoreLean.WilsonLoop.Core.StarGammaFactor

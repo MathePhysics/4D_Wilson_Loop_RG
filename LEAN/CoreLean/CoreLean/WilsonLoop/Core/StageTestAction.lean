@@ -203,12 +203,12 @@ theorem action_le_component (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28
 
 open Classical in
 /-- **A failed test of a stage at the configurations of a component** (Core, `lem:stage-test-action`): if `χ'_j < 1` or `χ'^{(j)} = 0` at the stage `m`, `j = h + m`, then for every `U ∈ 𝒦_X` at the data `V` of the term
-`(c_s/4) (δ'_j)² ≤ A(χ_{X∖Z}, U) + 𝐆_j + η`, `Z = Z_h ∩ X`, with the exponentially small error `η` of the chain. -/
+`(c_s/4) (δ'_j)² ≤ A(χ_{X∖Z}, U) + 𝐆_j + η`, `Z = Z_h ∩ X`, with the exponentially small error `η` of the chain. The data are regular with `ε₁`, for which `L^{3(n-j)}ε₁` is small, and those of `𝒦_X` with a number `ε ≥ ε₁`. -/
 theorem le_regionAction_add_of_failed (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (hS : (κ.stageNumbers g).MinimiserSetting κ.minimiser κ.hr κ.hG κ.eMc) (h𝔱 : (κ.stageNumbers g).UsesMeanTransports)
     (hQ : κ.minimiser.TwoMinimisersComparison κ.hr κ.hG κ.eMc Kd Q) (hs : IsAxialStraightConstants κ.hr κ.hG Cs cs) (hacs : κ.minimiser.B₃ * ε ≤ cs) (hsm₀ : κ.minimiser.IsStageComparison Kd Q κ.eMc ε (Cs * (κ.minimiser.B₃ * ε))) (hsm : κ.minimiser.IsStageComparison Kd Q κ.eMc ε δ)
-    {c₁ c ϱ η' : ℝ} (H : κ.minimiser.IsStageCoerciveConstant κ.hr κ.hG c₁ c ϱ) (hc₁ : 0 ≤ c₁) (hϱ : ϱ ≤ ((27 * C.L ^ κ.eMc : ℕ) : ℝ)) (hη : 0 ≤ η') (hηc : η' ≤ c)
-    {V : Data G C.toScales} {U : GField G C.size} (hU : U ∈ ℓ.componentConfigs X κ heM₁ ε V) {m : ℕ} (hm : P.oldOrder n + m < n) (hεc : ((C.L : ℝ) ^ 3) ^ (n - (P.oldOrder n + m)) * ε ≤ c)
-    (hreg : ∀ l ≤ m + 1, IsRegularData κ.hr (hX.stageLocalSeq hL (κ.stageNumbers g) l) (ℓ.componentSupport X) (hX.stageLocalData hL (κ.stageNumbers g) l (ℓ.stageData P.toOperationParams X κ.hr V l)) ε)
+    {c₁ c ϱ η' : ℝ} (H : κ.minimiser.IsStageCoerciveConstant κ.hr κ.hG c₁ c ϱ) (hc₁ : 0 ≤ c₁) (hϱ : ϱ ≤ ((27 * C.L ^ κ.eMc : ℕ) : ℝ)) (hη : 0 ≤ η') (hηc : η' ≤ c) {ε₁ : ℝ} (hε₁ : 0 ≤ ε₁) (hεε : ε₁ ≤ ε)
+    {V : Data G C.toScales} {U : GField G C.size} (hU : U ∈ ℓ.componentConfigs X κ heM₁ ε V) {m : ℕ} (hm : P.oldOrder n + m < n) (hεc : ((C.L : ℝ) ^ 3) ^ (n - (P.oldOrder n + m)) * ε₁ ≤ c)
+    (hreg : ∀ l ≤ m + 1, IsRegularData κ.hr (hX.stageLocalSeq hL (κ.stageNumbers g) l) (ℓ.componentSupport X) (hX.stageLocalData hL (κ.stageNumbers g) l (ℓ.stageData P.toOperationParams X κ.hr V l)) ε₁)
     (hnear : ∀ l (hl : P.oldOrder n + l < n), l < m + 1 →
       |regionAction (fun _ ↦ 1) ((plaquettesIn (ℓ.componentSupport X)).filter fun p ↦ p.1 ∈ ℓ.nearSites X P.toOperationParams) ((hX.stageMinimiser hL (κ.stageNumbers g) l (ℓ.stageData P.toOperationParams X κ.hr V l)).extend 1).toConfig -
         regionAction (fun _ ↦ 1) ((plaquettesIn (ℓ.componentSupport X)).filter fun p ↦ p.1 ∈ ℓ.nearSites X P.toOperationParams)
@@ -222,10 +222,10 @@ theorem le_regionAction_add_of_failed (hX : ℓ.IsSmallOld P.toOperationParams X
       regionAction (fun _ ↦ 1) (plaquettesIn ((C.pi n ℓ.ord_le).unionSites X) \ plaquettesIn (ℓ.Z (P.oldOrder n) ∩ (C.pi n ℓ.ord_le).unionSites X)) U.toConfig +
         (κ.stageNumbers g).𝔱.gaugeFixingFunction _ (hm.trans_le ℓ.ord_le) ((C.cells _ (hm.trans_le ℓ.ord_le)).pointsIn (ℓ.stageDomain P.toOperationParams X (P.oldOrder n + m))) (ℓ.stageData P.toOperationParams X κ.hr V m (P.oldOrder n + m)) +
         chainError C (10 * Q.Cc) Cs (κ.minimiser.B₃ * ε) δ Q.δ₂ P.depth (P.oldOrder n) n (m + 1) := by
-  have hchain := hX.action_le_component hL hS h𝔱 hQ hs hacs hsm₀ hsm hU m hm.le (fun l hl ↦ hreg l (by omega)) fun l hl hlm ↦ hnear l hl (by omega)
+  have hchain := hX.action_le_component hL hS h𝔱 hQ hs hacs hsm₀ hsm hU m hm.le (fun l hl ↦ (hreg l (by omega)).mono hεε) fun l hl hlm ↦ hnear l hl (by omega)
   have hV' := hreg (m + 1) le_rfl
   rw [stageData_succ hm] at hV'
-  have hgain := H.le_of_failed hc₁ hS h𝔱 hϱ hX hL hm hsm.ε_nonneg hη hεc hηc hsm.ε_le (hreg m m.le_succ) hV' ht hκ hδ' h
+  have hgain := H.le_of_failed hc₁ hS h𝔱 hϱ hX hL hm hε₁ hη hεc hηc (hεε.trans hsm.ε_le) (hreg m m.le_succ) hV' ht hκ hδ' h
   have hnear := (abs_le.1 (hnear m hm m.lt_succ_self)).2
   change _ - regionAction _ _ ((hX.stageMinimiser hL (κ.stageNumbers g) (m + 1) (ℓ.stageNext P.toOperationParams X (κ.stageNumbers g).cubeTest.hr (P.oldOrder n + m) hm (ℓ.stageData P.toOperationParams X κ.hr V m))).extend 1).toConfig ≤ _ at hnear
   -- the near plaquettes are plaquettes of the support
