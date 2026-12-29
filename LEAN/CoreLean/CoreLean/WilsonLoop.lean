@@ -592,6 +592,8 @@ public import CoreLean.WilsonLoop.Core.ChainSupports
 public import CoreLean.WilsonLoop.Core.ChainThirdCentre
 public import CoreLean.WilsonLoop.Core.ChainThirdField
 public import CoreLean.WilsonLoop.Core.ChainTorusSides
+public import CoreLean.WilsonLoop.Core.ChainWeight
+public import CoreLean.WilsonLoop.Core.ChainWeightSum
 public import CoreLean.WilsonLoop.Core.ChangeOfBackground
 public import CoreLean.WilsonLoop.Core.ChangeTerms
 public import CoreLean.WilsonLoop.Core.ChangeTermsComplex
@@ -3043,6 +3045,7 @@ public import CoreLean.WilsonLoop.Core.StraightRows
 public import CoreLean.WilsonLoop.Core.StrictRoot
 public import CoreLean.WilsonLoop.Core.SuccessiveSequences
 public import CoreLean.WilsonLoop.Core.SummationNumbers
+public import CoreLean.WilsonLoop.Core.SummedFactors
 public import CoreLean.WilsonLoop.Core.SupportActionExpansion
 public import CoreLean.WilsonLoop.Core.SupportAverageDerivative
 public import CoreLean.WilsonLoop.Core.SupportAverageLayers

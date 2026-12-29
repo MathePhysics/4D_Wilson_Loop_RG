@@ -69,6 +69,27 @@ theorem IsOperationChild.exists_term {n : ℕ} {hn : n ≤ C.k} {hL : 28 ≤ C.L
   · rw [hi, h₂]
     exact (Label.isRemaining_operationIndex_iff (hS _) (hpl _) hq).2 ⟨X, ρ.treated_subset hX, hqX, by rw [hp]; exact notMem_empty X⟩
 
+/-- The new index is that of the term from which it is formed, at all marks, for a part of the operation without a first class. -/
+theorem operationIndex_of_first_eq_empty {n : ℕ} {hn : n ≤ C.k} {P : ROperationParams} {ϱ : IndexedDensity C G n hn}
+    {p : Σ i, (ϱ.density.term i).label.Orientations (ϱ.oldComponents P i) × (ϱ.density.term i).label.SmallOldChoice P.toOperationParams (ϱ.oldComponents P i)} (hp : p.2.2.choice.first = ∅) :
+    operationIndex ϱ P p = (ϱ.density.term p.1).label.operationIndex Density.OperationMarks.historyMark (ϱ.index p.1) (fun X ↦ if X.1 ∈ p.2.2.choice.treated \ p.2.2.choice.first then p.2.1 X else 1, p.2.2) :=
+  funext fun q ↦ ite_eq_right (by rw [hp]; rintro ⟨X, hX, -⟩; exact notMem_empty X hX)
+
+/-- **The cubes of the components on which the operation may act have a mark of the operation**, also of those which it leaves untreated. -/
+theorem isRemaining_of_mem_oldComponents {n : ℕ} {hn : n ≤ C.k} {P : ROperationParams} {ϱ : IndexedDensity C G n hn} (hpl : ∀ l, Density.OperationMarks.historyMark.PlainAt (ϱ.index l))
+    {p : Σ i, (ϱ.density.term i).label.Orientations (ϱ.oldComponents P i) × (ϱ.density.term i).label.SmallOldChoice P.toOperationParams (ϱ.oldComponents P i)} (hp : p.2.2.choice.first = ∅)
+    {q : C.HistorySlot n hn} (hq : (q.1 : ℕ) + 1 = n) {X : Finset (C.pi n hn).Idx} (hX : X ∈ ϱ.oldComponents P p.1) (hqX : q.sites ⊆ (C.pi n hn).unionSites X) :
+    Density.OperationMarks.historyMark.IsRemaining (operationIndex ϱ P p q) := by
+  rw [operationIndex_of_first_eq_empty hp]
+  exact (Label.isRemaining_operationIndex_iff (filter_subset _ _) (hpl _) hq).2 ⟨X, hX, hqX, by rw [hp]; exact notMem_empty X⟩
+
+/-- Two parts of the operation without a first class and with the same index belong to the same term. -/
+theorem fst_eq_of_operationIndex_eq {n : ℕ} {hn : n ≤ C.k} {P : ROperationParams} {ϱ : IndexedDensity C G n hn} (hpl : ∀ l, Density.OperationMarks.historyMark.PlainAt (ϱ.index l))
+    {p p' : Σ i, (ϱ.density.term i).label.Orientations (ϱ.oldComponents P i) × (ϱ.density.term i).label.SmallOldChoice P.toOperationParams (ϱ.oldComponents P i)} (hp : p.2.2.choice.first = ∅) (hp' : p'.2.2.choice.first = ∅)
+    (h : operationIndex ϱ P p = operationIndex ϱ P p') : p.1 = p'.1 := by
+  rw [operationIndex_of_first_eq_empty hp, operationIndex_of_first_eq_empty hp'] at h
+  exact ϱ.injective_index (funext fun q ↦ (Label.index_eq_of_operationIndex_eq (filter_subset _ _) (filter_subset _ _) (hpl _) (hpl _) (congrFun h q)).1)
+
 namespace Run
 
 variable {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {n : ℕ} {hk : n < C.k} {𝓡 : Φ.Run op hL s₀ K n hk.le} {ϱ : IndexedDensity C G (n + 1) hk}
@@ -130,14 +151,10 @@ theorem AgreesNear.pred {i : ∀ j (hj : j ≤ n), (𝓡.after j hj).density.Ind
     rw [hform]
     exact ⟨_, .operation D hF hS' hterm' hrel hρ hdisj (hw j (hj.trans hk)) hweights hkept hb₁⟩
 
-/-- **The chain of a component on which the operation may act** (Core, the hypothesis of `lem:untreated-factor`): the term of the fresh density is formed from the term of the order `h` of its lineage by steps and by operations
-which do not treat the component. -/
-theorem exists_untreatedChain {i : ∀ j (hj : j ≤ n), (𝓡.after j hj).density.Index} {i' : ϱ.density.Index} (hi : 𝓡.IsLineage i) (hi' : Φ.IsStepChild K (Φ.stepFactor ϱ) (i n le_rfl) i')
+/-- **The terms of the lineage agree with the last one near a component on which the operation may act**, at the orders `h ≤ j ≤ n`. -/
+theorem agreesNear_of_isLineage {i : ∀ j (hj : j ≤ n), (𝓡.after j hj).density.Index} {i' : ϱ.density.Index} (hi : 𝓡.IsLineage i) (hi' : Φ.IsStepChild K (Φ.stepFactor ϱ) (i n le_rfl) i')
     (hw : ∀ j < C.k, 8 ≤ (op (j + 1)).width) {X : Finset (C.pi (n + 1) hk).Idx} (hX : X ∈ ϱ.oldComponents (op (n + 1)) i') :
-    ∃ hh : (op (n + 1)).oldOrder (n + 1) ≤ n, (ϱ.density.term i').label.ExtendsIn ((𝓡.after _ hh).density.term (i _ hh)).label ((C.pi (n + 1) hk).unionSites X) ∧
-      ∃ b, Φ.UntreatedChain hL K ((C.pi (n + 1) hk).unionSites X) ((𝓡.after _ hh).formed (i _ hh)) (ϱ.formed i') b := by
-  have hXo : (ϱ.density.term i').label.IsSmallOld (op (n + 1)).toOperationParams X := Label.mem_smallOldComponents.1 (mem_filter.1 hX).1
-  have hh : (op (n + 1)).oldOrder (n + 1) ≤ n := Nat.le_of_lt_succ hXo.oldOrder_lt
+    ∀ j (hj : j ≤ n), (op (n + 1)).oldOrder (n + 1) ≤ j → AgreesNear 𝓡 ϱ i i' ((C.pi (n + 1) hk).unionSites X) j hj := by
   obtain ⟨⟨p, d, hd⟩, hidx, -⟩ := hi'.exists_formed
   have hlab : (ϱ.density.term i').label = stepLabel d.T p.region p.R p.newΛ := congrArg (fun t : FormedTerm C G (n + 1) ↦ t.1.label) hd
   have htop : AgreesNear 𝓡 ϱ i i' ((C.pi (n + 1) hk).unionSites X) n le_rfl := by
@@ -155,14 +172,26 @@ theorem exists_untreatedChain {i : ∀ j (hj : j ≤ n), (𝓡.after j hj).densi
     | succ e ih =>
       intro j hj he hhj
       exact (AgreesNear.pred hi hw hX (by omega) (by omega) (ih (j + 1) (by omega) (by omega) (by omega))).1
+  exact fun j hj ↦ hall (n - j) j hj (by omega)
+
+/-- **The chain of a component on which the operation may act** (Core, the hypothesis of `lem:untreated-factor`): the term of the fresh density is formed from the term of the order `h` of its lineage by steps and by operations
+which do not treat the component. -/
+theorem exists_untreatedChain {i : ∀ j (hj : j ≤ n), (𝓡.after j hj).density.Index} {i' : ϱ.density.Index} (hi : 𝓡.IsLineage i) (hi' : Φ.IsStepChild K (Φ.stepFactor ϱ) (i n le_rfl) i')
+    (hw : ∀ j < C.k, 8 ≤ (op (j + 1)).width) {X : Finset (C.pi (n + 1) hk).Idx} (hX : X ∈ ϱ.oldComponents (op (n + 1)) i') :
+    ∃ hh : (op (n + 1)).oldOrder (n + 1) ≤ n, (ϱ.density.term i').label.ExtendsIn ((𝓡.after _ hh).density.term (i _ hh)).label ((C.pi (n + 1) hk).unionSites X) ∧
+      ∃ b, Φ.UntreatedChain hL K ((C.pi (n + 1) hk).unionSites X) ((𝓡.after _ hh).formed (i _ hh)) (ϱ.formed i') b := by
+  have hXo : (ϱ.density.term i').label.IsSmallOld (op (n + 1)).toOperationParams X := Label.mem_smallOldComponents.1 (mem_filter.1 hX).1
+  have hh : (op (n + 1)).oldOrder (n + 1) ≤ n := Nat.le_of_lt_succ hXo.oldOrder_lt
+  obtain ⟨⟨p, d, hd⟩, hidx, -⟩ := hi'.exists_formed
+  have hall := agreesNear_of_isLineage hi hi' hw hX
   have hchain : ∀ j (hj : j ≤ n), (op (n + 1)).oldOrder (n + 1) ≤ j → ∃ b, Φ.UntreatedChain hL K ((C.pi (n + 1) hk).unionSites X) ((𝓡.after _ hh).formed (i _ hh)) ((𝓡.after j hj).formed (i j hj)) b := fun j hj hhj ↦ by
     induction j, hhj using Nat.le_induction with
     | base => exact ⟨_, .refl⟩
     | succ j hhj ih =>
       obtain ⟨b, hb⟩ := ih (by omega)
-      exact (AgreesNear.pred hi hw hX hj (by omega) (hall (n - (j + 1)) (j + 1) hj (by omega) (by omega))).2 _ _ b hb
+      exact (AgreesNear.pred hi hw hX hj (by omega) (hall (j + 1) hj (by omega))).2 _ _ b hb
   obtain ⟨b, hb⟩ := hchain n le_rfl hh
-  refine ⟨hh, (hall (n - (op (n + 1)).oldOrder (n + 1)) _ hh (by omega) le_rfl).label, ?_⟩
+  refine ⟨hh, (hall _ hh le_rfl).label, ?_⟩
   rw [hd]
   exact ⟨_, .step hk d _ ((𝓡.after_isConstructed n le_rfl).isStepDensity.isDensity.term (i n le_rfl)) hb⟩
 

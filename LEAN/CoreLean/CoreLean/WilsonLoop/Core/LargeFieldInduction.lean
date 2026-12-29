@@ -107,21 +107,33 @@ theorem credit_le_gain {j : ℕ} (hj : j ≤ C.k) : 16 * 𝔠.boxCredit C Φ.s j
   have h5 : 0 ≤ 𝔠.stepCredit Φ.s j * CreditData.maxClock C op j := mul_nonneg h2 (Nat.cast_nonneg _)
   linarith only [h1, h2, h3, h4, h5]
 
+/-- The credit of a component is at least the reserve. -/
+theorem reserve_le_credit {j : ℕ} (hj : j ≤ C.k) (Y : Finset (C.pi j hj).Idx) (b : ℕ) : 𝔠.reserve Φ.s j ≤ 𝔠.credit C Φ.s op hj Y b := by
+  have h3 := mul_nonneg (hΦ.stepCredit_nonneg hj) (Nat.cast_nonneg (α := ℝ) (CreditData.maxClock C op j - b))
+  have h4 := mul_nonneg (hΦ.boxCredit_nonneg hj) (Nat.cast_nonneg (α := ℝ) (boxCount (cover (C.pi j hj) (C.r j hj) Y)))
+  unfold CreditData.credit CubeSystem.componentCredit
+  split_ifs
+  · linarith only [h3, h4]
+  · linarith only [h3]
+
 end IsCreditSystem
 
 namespace Run
 
 variable {n : ℕ}
 
+/-- A positive clock belongs to a small component, along a sequence. -/
+theorem isSmallOfPos_clocks {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn) (j : ℕ) (hj : j ≤ n) : (𝓡.clocks j hj).IsSmallOfPos := by
+  cases j with
+  | zero => exact fun i X b hb hb0 ↦ absurd (show b = 0 from hb) hb0.ne'
+  | succ m => exact (isSmallOfPos_isFreshClock _ _).operation
+
 /-- The bound for the fresh density, from that of the density before. -/
 theorem factorBounds_step (hΦ : Φ.IsCreditSystem op hL s₀ K heM₁ E₁ β' 𝔠) {hk : n < C.k} (𝓡 : Φ.Run op hL s₀ K n hk.le) {ϱ : IndexedDensity C G (n + 1) hk} (hϱ : 𝓡.IsNext hk ϱ)
     (h : Φ.HasFactorBounds op K heM₁ E₁ β' 𝔠 𝓡.last (𝓡.clocks n le_rfl)) : Φ.HasFactorBounds op K heM₁ E₁ β' 𝔠 ϱ (Φ.IsFreshClock K (Φ.stepFactor ϱ) (𝓡.clocks n le_rfl) ϱ) := by
   have hc := hΦ.clock (n + 1) hk
-  refine h.step hϱ.isStepOf (fun i ↦ (𝓡.after_isConstructed n le_rfl).isStepDensity.isDensity.term i) (fun i ↦ (𝓡.last.density.term i).formation.confinedRelics) (hΦ.step n hk) hL hc.K₁_pos hc.K₁_le (hc.ϑ_pos n n.lt_succ_self)
-    (hc.toReal_ϑ n n.lt_succ_self) (hΦ.stepFactor n hk) (fun i X b hb ↦ 𝓡.clock_succ_le_maxClock (hΦ.clock n hk.le) le_rfl X.2 hb) ?_
-  cases n with
-  | zero => exact fun i X b hb hb0 ↦ absurd (show b = 0 from hb) hb0.ne'
-  | succ m => exact (isSmallOfPos_isFreshClock _ _).operation
+  exact h.step hϱ.isStepOf (fun i ↦ (𝓡.after_isConstructed n le_rfl).isStepDensity.isDensity.term i) (fun i ↦ (𝓡.last.density.term i).formation.confinedRelics) (hΦ.step n hk) (hΦ.stepCredit_nonneg hk.le) hL hc.K₁_pos hc.K₁_le (hc.ϑ_pos n n.lt_succ_self)
+    (hc.toReal_ϑ n n.lt_succ_self) (hΦ.stepFactor n hk) (fun i X b hb ↦ 𝓡.clock_succ_le_maxClock (hΦ.clock n hk.le) le_rfl X.2 hb) (𝓡.isSmallOfPos_clocks n le_rfl)
 
 /-- **The factors of the regions of large fields** (Core, `prop:large-field-factors`, `eq:large-field-factor`): the bound holds for the components of all densities of a sequence after their operations. -/
 theorem factorBounds (hΦ : Φ.IsCreditSystem op hL s₀ K heM₁ E₁ β' 𝔠) : ∀ {n : ℕ} {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn) (j : ℕ) (hj : j ≤ n), Φ.HasFactorBounds op K heM₁ E₁ β' 𝔠 (𝓡.after j hj) (𝓡.clocks j hj) := by
@@ -158,13 +170,7 @@ theorem factorBounds_fresh (hΦ : Φ.IsCreditSystem op hL s₀ K heM₁ E₁ β'
 theorem factor_le_reserve (hΦ : Φ.IsCreditSystem op hL s₀ K heM₁ E₁ β' 𝔠) {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn) (j : ℕ) (hj : j ≤ n) (i : (𝓡.after j hj).density.Index) (Y : ((𝓡.after j hj).density.term i).label.largeComponents) :
     Φ.factor op K heM₁ E₁ β' ((𝓡.after j hj).formed i) Y ≤ ENNReal.ofReal (Real.exp (-𝔠.reserve Φ.s j)) := by
   obtain ⟨⟨b, hb⟩, h1⟩ := factorBounds hΦ 𝓡 j hj i Y
-  refine (h1 b hb).trans (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (neg_le_neg ?_)))
-  have h3 := mul_nonneg (hΦ.stepCredit_nonneg (hj.trans hn)) (Nat.cast_nonneg (α := ℝ) (CreditData.maxClock C op j - b))
-  have h4 := mul_nonneg (hΦ.boxCredit_nonneg (hj.trans hn)) (Nat.cast_nonneg (α := ℝ) (boxCount (cover (C.pi j (hj.trans hn)) (C.r j (hj.trans hn)) Y.1)))
-  unfold CreditData.credit CubeSystem.componentCredit
-  split_ifs
-  · linarith only [h3, h4]
-  · linarith only [h3]
+  exact (h1 b hb).trans (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (neg_le_neg (hΦ.reserve_le_credit (hj.trans hn) Y.1 b))))
 
 /-- **The old region of a small and old component** (Core, the last statement of `prop:large-field-factors`): `Z_h ∩ X` is a component of the region of large fields of the term of the order `h` from which the term is formed, and its relative
 factor is at most `exp(-¼ c_⋆ ℓ_h^{p_⋆})`. The torus is larger than `200s_h` by the condition on its size (`IsClockSystem`, `def:admissible`). -/

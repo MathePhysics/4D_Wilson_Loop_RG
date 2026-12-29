@@ -101,6 +101,26 @@ end Operation
 
 namespace Run
 
+/-- The term and the regions from which a term is formed by a step. -/
+def _root_.CoreLean.WilsonLoop.StepFrame.IsStepOf.parent {n : ℕ} {hk : n < C.k} {K : StepConsts G} {a : ℝ} {ϱ : IndexedDensity C G n hk.le} {ϱ' : IndexedDensity C G (n + 1) hk} (H : Φ.IsStepOf hk K a ϱ ϱ') (i' : ϱ'.density.Index) :
+    Σ i, (ϱ.density.term i).label.StepTermIndex hk := H.exists_index.choose i'
+
+theorem _root_.CoreLean.WilsonLoop.StepFrame.IsStepOf.index_eq {n : ℕ} {hk : n < C.k} {K : StepConsts G} {a : ℝ} {ϱ : IndexedDensity C G n hk.le} {ϱ' : IndexedDensity C G (n + 1) hk} (H : Φ.IsStepOf hk K a ϱ ϱ') (i' : ϱ'.density.Index) :
+    ϱ'.index i' = ϱ.indexing.stepIndex Density.StepMarks.historyMark (H.parent i').1 (H.parent i').2 := H.exists_index.choose_spec.2.1 i'
+
+theorem _root_.CoreLean.WilsonLoop.StepFrame.IsStepOf.isStepTermOf {n : ℕ} {hk : n < C.k} {K : StepConsts G} {a : ℝ} {ϱ : IndexedDensity C G n hk.le} {ϱ' : IndexedDensity C G (n + 1) hk} (H : Φ.IsStepOf hk K a ϱ ϱ') (i' : ϱ'.density.Index) :
+    Φ.IsStepTermOf hk K ϱ.density.couplings a (ϱ.formed (H.parent i').1) (H.parent i').2 (ϱ'.formed i') := H.exists_index.choose_spec.1 i'
+
+theorem _root_.CoreLean.WilsonLoop.StepFrame.IsStepOf.isStepChild {n : ℕ} {hk : n < C.k} {K : StepConsts G} {a : ℝ} {ϱ : IndexedDensity C G n hk.le} {ϱ' : IndexedDensity C G (n + 1) hk} (H : Φ.IsStepOf hk K a ϱ ϱ') (i' : ϱ'.density.Index) :
+    Φ.IsStepChild K a (H.parent i').1 i' := ⟨_, H.isStepTermOf i', H.index_eq i'⟩
+
+/-- The part of the operation, without a first class, from which a term is formed. -/
+def _root_.CoreLean.WilsonLoop.StepFrame.IsOperationOf.part {n : ℕ} {hn : n ≤ C.k} {hL : 28 ≤ C.L} {P : ROperationParams} {s : ℝ} {ϱ ϱ' : IndexedDensity C G n hn} (H : Φ.IsOperationOf hL P s ϱ ϱ') (i' : ϱ'.density.Index) :
+    Σ i, (ϱ.density.term i).label.Orientations (ϱ.oldComponents P i) × (ϱ.density.term i).label.SmallOldChoice P.toOperationParams (ϱ.oldComponents P i) := (H.exists_part i').choose
+
+theorem _root_.CoreLean.WilsonLoop.StepFrame.IsOperationOf.part_spec {n : ℕ} {hn : n ≤ C.k} {hL : 28 ≤ C.L} {P : ROperationParams} {s : ℝ} {ϱ ϱ' : IndexedDensity C G n hn} (H : Φ.IsOperationOf hL P s ϱ ϱ') (i' : ϱ'.density.Index) :
+    (H.part i').2.2.choice.first = ∅ ∧ ϱ'.index i' = operationIndex ϱ P (H.part i') ∧ Φ.IsOperationTermOf hL P s (ϱ.formed (H.part i').1) (H.part i').2.1.extend (H.part i').2.2.choice (ϱ'.formed i') := (H.exists_part i').choose_spec
+
 variable {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {n : ℕ} {hk : n < C.k} (𝓡 : Φ.Run op hL s₀ K n hk.le) {ϱ : IndexedDensity C G (n + 1) hk}
 
 /-- The indices of a fresh density have no mark of an operation of its order. -/
@@ -116,36 +136,38 @@ theorem _root_.CoreLean.WilsonLoop.StepFrame.IsStepOf.relicsAt_eq_empty {a : ℝ
   rw [h]
   exact Label.relicsAt_step _ _
 
-/-- **Every term has a lineage** (Core, `thm:step-density`(i), `thm:r-operation`(i)). -/
+/-- **Every term has a lineage** (Core, `thm:step-density`(i), `thm:r-operation`(i)): the terms from which it is formed. -/
 theorem exists_lineage_of_index {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn) (j : ℕ) (hj : j ≤ n) (l : (𝓡.after j hj).density.Index) : ∃ i : ∀ m (hm : m ≤ j), (𝓡.after m (hm.trans hj)).density.Index, i j le_rfl = l ∧
-    ∀ m (hm : m < j), ∃ i' : (𝓡.fresh m (hm.trans_le hj)).density.Index, Φ.IsStepChild K (Φ.stepFactor (𝓡.fresh m (hm.trans_le hj))) (i m hm.le) i' ∧ IsOperationChild (op (m + 1)) i' (i (m + 1) hm) := by
+    ∀ m (hm : m < j), i m hm.le = ((𝓡.isStepOf m (hm.trans_le hj)).parent ((𝓡.isOperationOf m (hm.trans_le hj)).part (i (m + 1) hm)).1).1 := by
   induction j with
   | zero =>
     refine ⟨fun m hm ↦ (Nat.le_zero.1 hm).symm.rec (motive := fun m _ ↦ ∀ h : m ≤ n, (𝓡.after m h).density.Index) (fun _ ↦ l) (hm.trans hj), rfl, fun m hm ↦ absurd hm (Nat.not_lt_zero m)⟩
   | succ j ih =>
-    obtain ⟨p, hp, hidx, -⟩ := (𝓡.isOperationOf j hj).exists_part l
-    obtain ⟨π, hπ, hπi, -⟩ := (𝓡.isStepOf j hj).exists_index
-    obtain ⟨i, hi, hch⟩ := ih (Nat.le_of_succ_le hj) (π p.1).1
+    obtain ⟨i, hi, hch⟩ := ih (Nat.le_of_succ_le hj) ((𝓡.isStepOf j hj).parent ((𝓡.isOperationOf j hj).part l).1).1
     obtain ⟨i₁, h1, h2⟩ : ∃ i₁ : ∀ m (hm : m ≤ j + 1), (𝓡.after m (hm.trans hj)).density.Index, (∀ m (hm : m ≤ j), i₁ m (hm.trans (Nat.le_succ j)) = i m hm) ∧ i₁ (j + 1) le_rfl = l :=
       ⟨fun m hm ↦ if h : m ≤ j then i m h else
           (show j + 1 = m by omega).rec (motive := fun m _ ↦ ∀ h : m ≤ n, (𝓡.after m h).density.Index) (fun _ ↦ l) (hm.trans hj),
         fun m hm ↦ dite_eq_left hm, dite_eq_right (by omega : ¬ j + 1 ≤ j)⟩
     refine ⟨i₁, h2, fun m hm ↦ ?_⟩
     rcases Nat.lt_succ_iff_lt_or_eq.1 hm with hm' | rfl
-    · obtain ⟨i', hs, ho⟩ := hch m hm'
-      exact ⟨i', by rw [h1 m hm'.le]; exact hs, by rw [h1 (m + 1) hm']; exact ho⟩
-    · refine ⟨p.1, ?_, ?_⟩
-      · rw [h1 m le_rfl, hi]
-        exact ⟨_, hπ p.1, hπi p.1⟩
-      · rw [h2]
-        exact ⟨p, rfl, hp, hidx⟩
+    · rw [h1 m hm'.le, h1 (m + 1) hm']
+      exact hch m hm'
+    · rw [h1 m le_rfl, hi, h2]
+
+variable {𝓡} in
+/-- The terms from which a term is formed are a lineage. -/
+theorem isLineage_of_eq_parent {hn : n ≤ C.k} {𝓡 : Φ.Run op hL s₀ K n hn} {i : ∀ m (hm : m ≤ n), (𝓡.after m hm).density.Index} (h : ∀ m (hm : m < n), i m hm.le = ((𝓡.isStepOf m hm).parent ((𝓡.isOperationOf m hm).part (i (m + 1) hm)).1).1) : 𝓡.IsLineage i := fun m hm ↦ by
+  refine ⟨((𝓡.isOperationOf m hm).part (i (m + 1) hm)).1, ?_, ?_⟩
+  · rw [h m hm]
+    exact (𝓡.isStepOf m hm).isStepChild _
+  · have h1 := (𝓡.isOperationOf m hm).part_spec (i (m + 1) hm)
+    exact ⟨_, rfl, h1.1, h1.2.1⟩
 
 variable {𝓡} in
 /-- Every term of the fresh density after a sequence has a lineage. -/
 theorem exists_isLineage (h : 𝓡.IsNext hk ϱ) (i' : ϱ.density.Index) : ∃ i : ∀ j (hj : j ≤ n), (𝓡.after j hj).density.Index, 𝓡.IsLineage i ∧ Φ.IsStepChild K (Φ.stepFactor ϱ) (i n le_rfl) i' := by
-  obtain ⟨π, hπ, hπi, -⟩ := h.isStepOf.exists_index
-  obtain ⟨i, hi, hch⟩ := 𝓡.exists_lineage_of_index n le_rfl (π i').1
-  exact ⟨i, hch, by rw [hi]; exact ⟨_, hπ i', hπi i'⟩⟩
+  obtain ⟨i, hi, hch⟩ := 𝓡.exists_lineage_of_index n le_rfl (h.isStepOf.parent i').1
+  exact ⟨i, isLineage_of_eq_parent hch, by rw [hi]; exact h.isStepOf.isStepChild i'⟩
 
 variable (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k) (E₁ β' : ℝ)
 
