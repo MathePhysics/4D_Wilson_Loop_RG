@@ -27,7 +27,7 @@ at which the constructions read it.  The number `a_Z` is in `Core/ComponentFacto
   the supremum of its real part there.
 * `DensityTerm.ComponentForm.relicSup`: **the number `Ĉ`** at given fields of `Z`;
   `DensityTerm.ComponentForm.relicFactor`: the product of the `e^Ĉ` of the relic regions in `Z`.
-* `DensityTerm.ComponentForm.componentExponent`: `a_Z` as a function of the fields of `Z`.
+* `DensityTerm.ComponentForm.componentExponent`: `a_Z` at fixed fields of `Z` and fixed Haar field.
 * `DensityTerm.ComponentForm.IsComponentWeight`: the weight of a term is a product over the
   components, the factor of `Z` reading the fields of `Z` and `V_n` near `Z`.
 * `Label.Formation.relicBox`, `CoreTerm.relicOuterBonds`: the box of a relic region of the order
@@ -44,7 +44,7 @@ at which the constructions read it.  The number `a_Z` is in `Core/ComponentFacto
   the read supremum is at most the supremum at real arguments plus `B₀𝒩_X`.
 * `DensityTerm.ComponentForm.le_relicSup`: `Re 𝖢 ≤ Ĉ` at the fields of the term.
 * `CoreTerm.IsDensityTerm.exists_relicFactor_le`: the product of the `e^Ĉ` is bounded.
-* `DensityTerm.ComponentForm.componentExponent_eq`: `a_Z` is a function of the fields of `Z`.
+* `DensityTerm.ComponentForm.componentExponent_eq`: `a_Z` depends only on the fields of `Z` and the Haar field.
 * `DensityTerm.ComponentForm.componentFactor_ofNotRelic`: without the exceptional case `𝔗_n(Z)` is
   the supremum over `V_n` of the integral over the fields of `Z`.
 * `DensityTerm.ComponentForm.OuterSplitting.componentFactor_eq`: for an a.e. measurable integrand
@@ -342,24 +342,23 @@ variable [NeZero N] {t : CoreTerm C G n} (f : t.ComponentForm) (Z : t.label.larg
 
 /-- **The number `a_Z` as a function of the fields `φ` of the component** (Core,
 `def:component-factor`), with the coupling function of the term, for the couplings `g`: the infimum
-of `Label.componentFactorExponent` over the fields of the label which are `φ` in `Z`.  It is the
+of `Label.componentFactorExponent` at fixed Haar field `V` and fields `φ` in `Z`. It is the
 value at each of them (`componentExponent_eq`). -/
-def componentExponent (φ : f.Φ Z) : ℝ≥0∞ :=
-  ⨅ (x : t.Field) (_ : (f.split x).2 Z = φ),
+def componentExponent (V : t.haarBonds → G.carrier) (φ : f.Φ Z) : ℝ≥0∞ :=
+  ⨅ (x : t.Field) (_ : (f.split x).1 = V ∧ (f.split x).2 Z = φ),
     t.label.componentFactorExponent Z.1 c heM₁ a (invCouplingSq g t.action.cutoff n) (t.data x)
 
 variable {f Z c heM₁ a g}
 
 theorem componentExponent_le (x : t.Field) :
-    f.componentExponent Z c heM₁ a g ((f.split x).2 Z) ≤
+    f.componentExponent Z c heM₁ a g (f.split x).1 ((f.split x).2 Z) ≤
       t.label.componentFactorExponent Z.1 c heM₁ a (invCouplingSq g t.action.cutoff n) (t.data x) :=
-  iInf₂_le_of_le x rfl le_rfl
+  iInf₂_le_of_le x ⟨rfl, rfl⟩ le_rfl
 
 omit [NeZero N] in
-/-- The data of the fields of `Z` are functions of the fields of `Z`: at two fields of the term with
-the same fields of `Z` the data agree on the bonds of `Label.IsComponentData`. -/
+/-- The fields of `Z` and the Haar field determine the data on the bonds of `Label.IsComponentData`. -/
 theorem isComponentData_iff_of_eq (hf : f.ComponentLocal) (hs : f.StateLocal) {x y : t.Field}
-    (hxy : (f.split x).2 Z = (f.split y).2 Z) (V' : Data G C.toScales) :
+    (hV : (f.split x).1 = (f.split y).1) (hxy : (f.split x).2 Z = (f.split y).2 Z) (V' : Data G C.toScales) :
     t.label.IsComponentData Z.1 (t.data x) V' ↔ t.label.IsComponentData Z.1 (t.data y) V' := by
   have h₁ (k : ℕ) (hk : k < n) (b : Fin 4 × Site (C.cellNum k))
       (hb : b ∈ t.label.toDomainSeq.layerBonds k (hk.le.trans t.label.ord_le) ∩
@@ -372,20 +371,25 @@ theorem isComponentData_iff_of_eq (hf : f.ComponentLocal) (hs : f.StateLocal) {x
       t.data x n b.1 b.2 = t.data y n b.1 b.2 := by
     rw [hs.data_self, hs.data_self, f.toBlock_eq_of_mem_componentBonds Z hxy hb]
   unfold Label.IsComponentData
-  refine and_congr (forall₄_congr fun k hk b hb ↦ by rw [h₁ k hk b hb])
-    (forall₂_congr fun b hb ↦ by rw [h₂ b (mem_inter.1 hb).1])
+  refine forall₄_congr fun k hk b hb ↦ ?_
+  rcases hk.lt_or_eq with hk | rfl
+  · rw [h₁ k hk b hb]
+  by_cases hbH : b ∈ t.haarBonds
+  · rw [hs.data_self, hs.data_self, f.toBlock_eq, f.toBlock_eq, GField.glue_of_mem hbH,
+      GField.glue_of_mem hbH, hV]
+  · rw [h₂ b (mem_sdiff.2 ⟨(mem_inter.1 hb).2, hbH⟩)]
 
-/-- **`a_Z` is a function of the fields of `Z`** (Core, `def:component-factor`), for a term whose
+/-- **`a_Z` at fixed fields of `Z` and fixed Haar field** (Core, `def:component-factor`), for a term whose
 state is local component by component. -/
 theorem componentExponent_eq (hf : f.ComponentLocal) (hs : f.StateLocal) (x : t.Field) :
-    f.componentExponent Z c heM₁ a g ((f.split x).2 Z) =
+    f.componentExponent Z c heM₁ a g (f.split x).1 ((f.split x).2 Z) =
       t.label.componentFactorExponent Z.1 c heM₁ a (invCouplingSq g t.action.cutoff n)
         (t.data x) := by
   refine le_antisymm (componentExponent_le x) (le_iInf₂ fun y hy ↦ le_of_eq ?_)
   unfold Label.componentFactorExponent
   congr 1
   unfold Label.componentConfigs
-  simp only [isComponentData_iff_of_eq hf hs hy.symm]
+  simp only [isComponentData_iff_of_eq hf hs hy.1.symm hy.2.symm]
 
 end Exponent
 
@@ -494,12 +498,12 @@ attribute [instance] OuterSplitting.measurableSpace OuterSplitting.sigmaFinite
 variable {f} [NeZero N] {c : DensityConstants C G} {Z : t.label.largeComponents}
 
 /-- **The integrand of the factor `𝔗_n(Z)`** (Core, `def:component-factor`):
-`e^{-a_Z(φ)} (∏ e^Ĉ(φ)) w_Z(φ, V)` at the fields `φ` of `Z` and the field `V` on the Haar bonds. -/
+`e^{-a_Z(V,φ)} (∏ e^Ĉ(φ)) w_Z(φ, V)` at the fields `φ` of `Z` and the field `V` on the Haar bonds. -/
 def factorIntegrand (f : t.ComponentForm) (S : DensitySpaces N C) (c : DensityConstants C G)
     (heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k) (a : ℝ) (g : ℕ → ℝ) (Z : t.label.largeComponents)
     (w : f.Φ Z → (t.haarBonds → G.carrier) → ℝ≥0) (V : t.haarBonds → G.carrier) (φ : f.Φ Z) :
     ℝ≥0∞ :=
-  (-(f.componentExponent Z c heM₁ a g φ : EReal)).exp * f.relicFactor S Z φ * w φ V
+  (-(f.componentExponent Z c heM₁ a g V φ : EReal)).exp * f.relicFactor S Z φ * w φ V
 
 namespace OuterSplitting
 
@@ -665,12 +669,13 @@ weight does not vanish. -/
 theorem factorIntegrand_ne_zero {S : DensitySpaces N C} {heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k}
     {a : ℝ} {g : ℕ → ℝ} {w : f.Φ Z → (t.haarBonds → G.carrier) → ℝ≥0}
     {V : t.haarBonds → G.carrier} {φ : f.Φ Z} {x : t.Field} (hx : (f.split x).2 Z = φ)
-    (h𝒦 : (t.label.componentConfigs Z.1 c heM₁ a (t.data x)).Nonempty)
+    (hV : (f.split x).1 = V) (h𝒦 : (t.label.componentConfigs Z.1 c heM₁ a (t.data x)).Nonempty)
     (hĈ : ∀ r (hr : r ∈ relicsIn Z), f.relicSup S Z r (mem_filter.1 hr).1 φ ≠ ⊥)
     (hw : w φ V ≠ 0) : f.factorIntegrand S c heM₁ a g Z w V φ ≠ 0 := by
   subst hx
+  subst hV
   obtain ⟨U, hU⟩ := h𝒦
-  have ha : f.componentExponent Z c heM₁ a g ((f.split x).2 Z) ≠ ⊤ :=
+  have ha : f.componentExponent Z c heM₁ a g (f.split x).1 ((f.split x).2 Z) ≠ ⊤ :=
     ((componentExponent_le x).trans (Label.componentFactorExponent_le hU)).trans_lt
       ENNReal.ofReal_lt_top |>.ne
   refine mul_ne_zero (mul_ne_zero ?_ (prod_ne_zero_iff.2 fun r _ ↦ ?_)) (by simpa using hw)
