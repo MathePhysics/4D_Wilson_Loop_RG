@@ -172,7 +172,8 @@ theorem eqOnInterior (h : h𝒳.IsChainOf 𝔟 hL Wp Y₁ Y₂ Y₃ Z A U₃ U�
       (h𝒳.thirdPair 𝔟 hL Wp Y₁ Y₂ Y₃ Z A).EqOnInterior
         (.ofCurrent (C.spacing 0 : ℂ) 𝔟.hG _ U₁.toConfig) :=
   ⟨h.firstConfig_eq.eqOnInterior_ofCurrent _ _, h.secondConfig_eq.eqOnInterior_ofCurrent _ _,
-    h.thirdConfig_eq.eqOnInterior_ofCurrent _ _⟩
+    EqOnBondsIn.eqOnInterior_ofCurrent
+      (fun b hb ↦ h.thirdConfig_eq b (bondsIn_mono Finset.inter_subset_left hb)) _ _⟩
 
 end IsChainOf
 
