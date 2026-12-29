@@ -173,8 +173,13 @@ theorem HasSupportMovedMinimiser.exists_norm_actionTerm_pairMinimiser_sub_le
   have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
   have hZd : hX.realLabelData hL 𝔫 Z.data Z.coord P.depth = Z.data :=
     hX.realLabelData_of_not_lt hL 𝔫 (by omega)
+  have hpS : p ∈ plaquettesIn (ℓ.componentSupport X) := by
+    obtain ⟨hlt, hcorn⟩ := mem_plaquettesIn.1 hp
+    exact mem_plaquettesIn.2 ⟨hlt, (subset_inter hcorn
+      ((Label.plaqCorners_subset_of_farWeight_ne_zero hlt hfar).trans
+        hX.siteNbhd_compl_oldNbhd_two_subset)).trans (hX.inter_compl_oldNbhd_subset_componentSupport 1)⟩
   rw [actionTerm_congr_of_bondsIn (U := hX.pairMinimiser hL 𝔫 Z P.depth W.toComplex)
-      (U' := ((hX.localMinimiser hL 𝔫 P.depth W).extend 1).toConfig) hp fun b hb ↦ by
+      (U' := ((hX.localMinimiser hL 𝔫 P.depth W).extend 1).toConfig) hpS fun b hb ↦ by
         rw [hS.pairMinimiser_toComplex_eq hMc h𝔫 h𝔱 (by positivity)
           ((mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity)).trans (by linarith))
           hZ.isRegularCentre hdepth.le (hWr.isRegularData.mono (by linarith))
@@ -293,6 +298,11 @@ theorem HasSupportMovedMinimiser.exists_norm_actionTerm_pairMinimiser_sub_le_com
     Hbox (hL := hL) h𝔫 h𝔱.usesAxialOrMeanTransports hX hε hZ₂.pow_sixteen hZ₂.pow_five hsm₂
       hZ.plaqSmallOn R (h.trans hrdε)
   refine ⟨(Hbd' (h𝔠.trans (by linarith))).1, fun {p} hp hfar ↦ ?_⟩
+  have hpS : p ∈ plaquettesIn (ℓ.componentSupport X) := by
+    obtain ⟨hlt, hcorn⟩ := mem_plaquettesIn.1 hp
+    exact mem_plaquettesIn.2 ⟨hlt, (subset_inter hcorn
+      ((Label.plaqCorners_subset_of_farWeight_ne_zero hlt hfar).trans
+        hX.siteNbhd_compl_oldNbhd_two_subset)).trans (hX.inter_compl_oldNbhd_subset_componentSupport 1)⟩
   obtain ⟨q, hq⟩ : ∃ q, q =
     (C.spacing 0 / C.spacing ((hX.boxHoleSeq hL 𝔫).toDomSeq.sc p.1)) ^ 4 := ⟨_, rfl⟩
   have hq₀ : 0 ≤ q := by
@@ -330,7 +340,7 @@ theorem HasSupportMovedMinimiser.exists_norm_actionTerm_pairMinimiser_sub_le_com
   have key := norm_le_of_real_bonds_exp hrd hdiff hq₀ hC₀ (x := δ * hX.boxHoleDist hL 𝔫 p.1)
     (fun 𝔠' h ↦ by
       rw [hfe (hball h), two_mul, hq]
-      exact (norm_sub_le _ _).trans (add_le_add ((Hbd' (hball h)).2 hp) ((Hbox' (hball h)).2 hp)))
+      exact (norm_sub_le _ _).trans (add_le_add ((Hbd' (hball h)).2 hpS) ((Hbox' (hball h)).2 hp)))
     (fun 𝔠' h hreal ↦ by
       rw [hfe (hball h), hq]
       exact Hreal h𝔫 h𝔱 hPa hZ₁ hF hsm₁ hδ'.1.1 ((hball h).trans hrdε) hreal hp hfar) h𝔠
