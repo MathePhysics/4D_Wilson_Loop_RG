@@ -243,6 +243,7 @@ public import CoreLean.WilsonLoop.Core.BondAverageBounds
 public import CoreLean.WilsonLoop.Core.BondBlocks
 public import CoreLean.WilsonLoop.Core.BondBracketBounds
 public import CoreLean.WilsonLoop.Core.BondBracketVertices
+public import CoreLean.WilsonLoop.Core.BondComparison
 public import CoreLean.WilsonLoop.Core.BondCurvature
 public import CoreLean.WilsonLoop.Core.BondCurvatureStokes
 public import CoreLean.WilsonLoop.Core.BondDeviationNorm
@@ -324,6 +325,7 @@ public import CoreLean.WilsonLoop.Core.BoxBackground
 public import CoreLean.WilsonLoop.Core.BoxBackgroundCovariance
 public import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
 public import CoreLean.WilsonLoop.Core.BoxBackgroundFamily
+public import CoreLean.WilsonLoop.Core.BoxBaseComparison
 public import CoreLean.WilsonLoop.Core.BoxCentreChange
 public import CoreLean.WilsonLoop.Core.BoxChartCritical
 public import CoreLean.WilsonLoop.Core.BoxChartData
