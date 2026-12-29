@@ -99,7 +99,6 @@ public import CoreLean.WilsonLoop.Core.AxialGauge
 public import CoreLean.WilsonLoop.Core.AxialGaugeClosed
 public import CoreLean.WilsonLoop.Core.AxialMinimiser
 public import CoreLean.WilsonLoop.Core.AxialMinimiserBase
-public import CoreLean.WilsonLoop.Core.AxialMinimiserContinuity
 public import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 public import CoreLean.WilsonLoop.Core.AxialMinimiserPlaquettes
 public import CoreLean.WilsonLoop.Core.AxialMinimiserSymm
