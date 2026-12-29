@@ -275,6 +275,7 @@ public import CoreLean.WilsonLoop.Core.BoxStageInvariance
 public import CoreLean.WilsonLoop.Core.BoxTests
 public import CoreLean.WilsonLoop.Core.BoxTorusExtension
 public import CoreLean.WilsonLoop.Core.BoxTreeGauge
+public import CoreLean.WilsonLoop.Core.BoxTreeLinear
 public import CoreLean.WilsonLoop.Core.BoxTreeValues
 public import CoreLean.WilsonLoop.Core.BoxWeight
 public import CoreLean.WilsonLoop.Core.BoxWeightDistance
@@ -2182,6 +2183,7 @@ public import CoreLean.WilsonLoop.Core.TouchConnected
 public import CoreLean.WilsonLoop.Core.TowerChart
 public import CoreLean.WilsonLoop.Core.TowerFibres
 public import CoreLean.WilsonLoop.Core.TranslationCovariance
+public import CoreLean.WilsonLoop.Core.TransportFirstOrder
 public import CoreLean.WilsonLoop.Core.TransportedData
 public import CoreLean.WilsonLoop.Core.TransportedGauge
 public import CoreLean.WilsonLoop.Core.TreatedBoxRegion
