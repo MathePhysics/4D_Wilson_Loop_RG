@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.StageActionSupport
+public import CoreLean.WilsonLoop.Core.BoxActionCriticalLabel
 public import CoreLean.WilsonLoop.Core.FarPlaquetteSlice
 public import CoreLean.WilsonLoop.Core.FirstOrderRealPair
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Expansion
@@ -118,12 +120,14 @@ theorem HasSupportMovedMinimiser.exists_lumpedAction_eq_action_localMinimiser
       ∀ {B' : hX.BoxCoordinates hL hG}, ‖B'‖ ≤ rd →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, B'.toField i b ∈ G.lie) →
       IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.componentSupport X)
         (Data.expMul 𝔫.cubeTest.hG (hX.boxLieField hL 𝔫.cubeTest.hG B'.toField) W) K.a₁v →
-      ∀ w, hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V) F w (𝔠, (B', 0)) =
-        plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w ((hX.localMinimiser hL 𝔫 P.depth
+      ∀ w, hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V) F w (𝔠, (B', 0)) -
+        plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w (hX.pairMinimiser hL 𝔫 Z P.depth W.toComplex) =
+        plaquetteActionOn (ℓ.componentSupport X) w ((hX.localMinimiser hL 𝔫 P.depth
           (Data.expMul 𝔫.cubeTest.hG (hX.boxLieField hL 𝔫.cubeTest.hG B'.toField)
-            W)).extend 1).toConfig := by
+            W)).extend 1).toConfig -
+        plaquetteActionOn (ℓ.componentSupport X) w (hX.pairMinimiser hL 𝔫 Z P.depth W.toComplex) := by
   obtain ⟨c₁, hc₁, hlast⟩ := hbox.exists_isMoveOn_of_isPairCentre hc₁₄ hC₂₄
   obtain ⟨Kc, c₀, hKc, hc₀, hconf⟩ := hS.exists_plaquetteActionOn_pairLabelConfig_zero_eq hMc
   have ha₁ := K.a₁v_pos
@@ -135,7 +139,7 @@ theorem HasSupportMovedMinimiser.exists_lumpedAction_eq_action_localMinimiser
   obtain ⟨hac₀, hac₁⟩ := hac
   rw [le_div_iff₀ hCd'] at hac₁
   obtain ⟨c, hc, hconf⟩ := hconf a ha hac₀
-  refine ⟨min c₁ (min c (min (1 / 4) (2 * a))), by positivity, ?_⟩
+  refine ⟨min c₁ (min c (min (1 / 9) (2 * a))), by positivity, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX R ε rd V F Z hZ hrd hrdε hsm hs 𝔠 h𝔠 W hW B' hB' hreal hreg w
   simp only [le_min_iff] at hs
   obtain ⟨-, hs, hs₂, hs₃⟩ := hs
@@ -171,7 +175,25 @@ theorem HasSupportMovedMinimiser.exists_lumpedAction_eq_action_localMinimiser
         (hX.pairLabelConfig hL 𝔫 Z (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V (𝔠.move V)
           B'.toField F) (0 : ℓ.ComplexStageCoordinates P.toOperationParams X hG).toForms 0) := rfl
   rw [hlump, hA0, hconf h𝔫 h𝔱 hZ.isRegularCentre hZ.coord_eq hy₀ (hyK.trans hs) hmove w]
+  have hmove₀ := (hlast h𝔫 h𝔱 hZ (hsm.trans (min_le_left _ _)) hrd hrdε h𝔠).1
+    (B' := 0) (by rw [norm_zero]; exact hrd.le)
+  rw [← hy, Label.IsSmallOld.BoxCoordinates.toField_zero] at hmove₀
+  rw [hW]
+  rw [hS.plaquetteActionOn_pairMinimiser_sub_eq hMc h𝔫 (by positivity) (by linarith)
+    hZ.isRegularCentre hdepth.le (s := y) (by nlinarith) (by linarith [Real.log_two_gt_d9])
+    (DomainSeq.exists_rows_of_isMoveOn hy₀.le (by linarith) (by rw [hZd]; exact hmove₀))
+    (DomainSeq.exists_rows_of_isMoveOn hy₀.le (by linarith) (by rw [hZd]; exact hmove))
+    (fun b _ _ _ ↦ by
+      have hnb : (b.1, b.2.cast C.cellNum_zero.symm) ∉ hX.boxBonds hL 0 (Nat.zero_le _) :=
+        fun hb ↦ (Nat.not_lt_of_ge (hX.oldOrder_le_of_mem_boxBonds hL hb)) hX.isActive.one_le_oldOrder
+      unfold Label.IsSmallOld.lastStageDataAt Label.IsSmallOld.lastStageData
+      by_cases hh : (b.1, b.2.cast C.cellNum_zero.symm) ∈ hX.stageDataBonds hL 𝔫 P.depth 0 (Nat.zero_le _)
+      · rw [ComplexData.piecewise_apply_of_mem _ hh, ComplexData.piecewise_apply_of_mem _ hh,
+          ComplexData.piecewise_apply_of_notMem _ hnb, ComplexData.piecewise_apply_of_notMem _ hnb]
+      · rw [ComplexData.piecewise_apply_of_notMem _ hh, ComplexData.piecewise_apply_of_notMem _ hh]) w]
+  refine congrArg (· - _) ?_
   refine plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := 1) fun b hb ↦ ?_
+  change b ∈ bondsIn (ℓ.componentSupport X) at hb
   rw [Config.gauge_one, GField.toConfig_apply, SupportField.extend_of_mem 1 _ hb,
     ← hS.pairMinimiser_toComplex_eq hMc h𝔫 h𝔱 (by positivity) (by linarith) hZ.isRegularCentre
       hdepth.le hreg (η := y) hy₀.le (by linarith) (by nlinarith) (fun i hi b hb ↦ by
@@ -281,7 +303,7 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le_real
     rw [hW]
     exact congrArg₂ (hX.lastStageData hL 𝔫 · · 0 F.toComplex) hV' href.symm
   have hWm : IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v W
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v W
       (SupportField.restrict _ ((hX.localMinimiser hL 𝔫 P.depth W).extend 1)) := by
     have H₀ := h𝔫.minimiserHyp_stageLocalSeq hX hL P.depth
     have h2a : 2 * a ≤ K.a₁v := by nlinarith
@@ -316,7 +338,7 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le_real
       ((hKK _ hK₄ (le_max_right _ _)).trans hs₄) hZ.plaqSmallOn hZ.data_eq hZ.coord_eq
       hZ.isRegularCentre 1 _ h₀).differentiableAt.comp _ (differentiableAt_const _ |>.prodMk
         differentiableAt_id)
-  obtain ⟨A, hA⟩ : ∃ A, A = ∑ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
+  obtain ⟨A, hA⟩ : ∃ A, A = ∑ p ∈ plaquettesIn (ℓ.componentSupport X),
       |(1 : Site C.size × Fin 4 × Fin 4 → ℝ) p| * (C.spacing 0 / C.spacing
         ((hX.stageLocalSeq hL 𝔫 P.depth).plaqMinLayer p)) ^ 4 := ⟨_, rfl⟩
   have hreg₁ : Cr * (2 * a) ≤ K.a₁v := by linarith
@@ -362,7 +384,9 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le_real
       (t : ℂ) • (hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β := by
     rw [map_smul, Complex.coe_smul]
   rw [hrow] at hexp
-  replace hexp := (congrArg norm (congrArg₂ (· - ·) (congrArg₂ (· - ·) hv hv₀)
+  have hdiffval := congrArg₂ (· - ·) hv hv₀
+  rw [sub_sub_sub_cancel_right, sub_sub_sub_cancel_right] at hdiffval
+  replace hexp := (congrArg norm (congrArg₂ (· - ·) hdiffval
     (DomainSeq.actionFirstOrder_smul 1 (t : ℂ) _).symm)).trans_le hexp
   rw [zero_add, smul_eq_mul, htB]
   refine hexp.trans_eq ?_
