@@ -68,7 +68,7 @@ theorem exists_gamma_oldTerms (D : ThresholdData) (hp₀ : 0 ≤ D.p₀) (hq : D
     (hf : 0 < f) (hc : 0 < c) (hcζ : 0 ≤ cζ) (hβw : 0 ≤ βw) (hB₀ : 0 ≤ B₀) (hCη : 0 ≤ Cη) (hct : 0 < ct) (hτ : 0 < τ) :
     ∃ γ₅ : ℝ, 0 < γ₅ ∧ γ₅ < 1 ∧ ∀ (γ : ℝ) (hγ : 0 < γ), γ ≤ γ₅ → ∀ {s : StepNumbers} {C : CubeSystem}, s.IsAdmissible { D with γ := γ, γ_pos := hγ } C → C.L = L → C.eM = e →
       (∀ j, j + 2 ≤ C.k → C.eR j ≤ C.eR (j + 2) + 1) ∧ ∀ {n : ℕ}, n + 1 ≤ C.k → ∀ {S : SeqDom}, S.L = C.L → ∀ {F : RetainedUnit.WalkNums}, F.δ = δ →
-        ∀ {mw : ℕ}, (L : ℝ) ^ 12 * layerOmega S F ≤ 1 / 2 →
+        (L : ℝ) ^ 12 * layerOmega S F ≤ 1 / 2 →
         ∀ {R : CollectionRadii}, R.depthConstant { D with γ := γ, γ_pos := hγ } C f c ≤ KD → (∀ j ≤ n, R.ρ₀ j = s.α₀ j / f) → (∀ j ≤ n, R.ρ₁ j = s.α₁ j / f) →
           (∀ j ≤ n, R.ρ₂ j = c * R.ρ₀ j) →
         ∀ {ϱ : ℕ → ℝ}, (∀ j ≤ n, 0 ≤ ϱ j ∧ ϱ j ≤ s.ĝ j ^ κ₀) → ∀ (T : Finset (Fin (n + 1))) {η₀ η ts : ℝ}, 0 < η₀ → η₀ ≤ Cη * s.ϑ n → η = 2 * (S.L : ℝ) ^ 3 * η₀ → ct * s.α₀ n ≤ ts →
@@ -107,7 +107,7 @@ theorem exists_gamma_oldTerms (D : ThresholdData) (hp₀ : 0 ≤ D.p₀) (hq : D
   refine ⟨min γ₁ (min γ₂ (Real.exp (-(1 / 2)))), by positivity, (min_le_left _ _).trans_lt g1', fun γ hγ hγ5 {s C} hs hCL hCe => ?_⟩
   have hγe : γ ≤ Real.exp (-(1 / 2)) := hγ5.trans ((min_le_right _ _).trans (min_le_right _ _))
   obtain ⟨hRR, -, H₂⟩ := H₂ γ hγ (hγ5.trans ((min_le_right _ _).trans (min_le_left _ _))) hs hCL
-  refine ⟨hRR, fun {n} hn {S} hSL {F} hF {mw} hω {R} hKD hρ₀ hρ₁ hρ₂ {ϱ} hϱ T {η₀ η ts} hη₀ hη₀' hη hts => ?_⟩
+  refine ⟨hRR, fun {n} hn {S} hSL {F} hF hω {R} hKD hρ₀ hρ₁ hρ₂ {ϱ} hϱ T {η₀ η ts} hη₀ hη₀' hη hts => ?_⟩
   obtain ⟨⟨p1, p2, -, -⟩, -, -, -, s1, -, -, -, -, s2, -, -⟩ := H₁ γ hγ (hγ5.trans (min_le_left _ _)) hs hn
   have hL3 : (3 : ℝ) ≤ C.L := by exact_mod_cast C.three_le_L
   have hLL : (L : ℝ) = C.L := by rw [hCL]

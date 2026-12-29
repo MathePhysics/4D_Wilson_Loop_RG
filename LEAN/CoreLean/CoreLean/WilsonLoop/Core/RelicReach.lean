@@ -334,7 +334,7 @@ open Filter in
 theorem exists_gamma_near (D : ThresholdData) {δ : ℝ} (hδ : 0 < δ) (L : ℕ) :
     ∃ γ₅ : ℝ, 0 < γ₅ ∧ γ₅ < 1 ∧ ∀ (γ : ℝ) (hγ : 0 < γ), γ ≤ γ₅ → ∀ {s : StepNumbers} {C : CubeSystem}, s.IsAdmissible { D with γ := γ, γ_pos := hγ } C → C.L = L →
       (∀ j, j + 2 ≤ C.k → C.eR j ≤ C.eR (j + 2) + 1) ∧ (∀ j ≤ C.k, 11 ≤ C.R j) ∧ ∀ {n : ℕ}, n + 1 ≤ C.k → ∀ {S : SeqDom}, S.L = C.L → ∀ {F : RetainedUnit.WalkNums}, F.δ = δ →
-        ∀ {mw : ℕ}, (L : ℝ) ^ 12 * layerOmega S F ≤ 1 / 2 → ∀ {B₀ : ℝ}, 0 ≤ B₀ → ∀ {Nc : Fin (n + 1) → ℝ},
+        (L : ℝ) ^ 12 * layerOmega S F ≤ 1 / 2 → ∀ {B₀ : ℝ}, 0 ≤ B₀ → ∀ {Nc : Fin (n + 1) → ℝ},
           (∀ i : Fin (n + 1), Nc i ≤ B₀ * (2 * PolymerGrid.D7) + (B₀ * relicCount C s.ĝ i + (C.L : ℝ) ^ 4 * (B₀ * relicCount C s.ĝ (i - 1)))) →
             nearFactor S n F (4 * Label.reach C n) * ∑ i : Fin (n + 1), (S.L : ℝ) ^ (4 * (n - (i : ℕ))) * ((S.L : ℝ) ^ 3 * layerOmega S F) ^ (n - (i : ℕ) - 1) * Nc i ≤ B₀ := by
   have hD := PolymerGrid.D7_pos
@@ -356,7 +356,7 @@ theorem exists_gamma_near (D : ThresholdData) {δ : ℝ} (hδ : 0 < δ) (L : ℕ
       exact (hs.R_least j hj).1
     refine le_trans ?_ k5
     exact Real.self_le_rpow_of_one_le (by linarith only [k4]) (by linarith only [D.two_le_r])
-  refine ⟨fun j hj => hs.eR_le_add_two k3 hj, fun j hj => ?_, fun {n} hn {S} hSL {F} hFδ {mw} hω {B₀} hB₀ {Nc} hNc => ?_⟩
+  refine ⟨fun j hj => hs.eR_le_add_two k3 hj, fun j hj => ?_, fun {n} hn {S} hSL {F} hFδ hω {B₀} hB₀ {Nc} hNc => ?_⟩
   · exact_mod_cast (k2.trans (hs.logInv_ge hj)).trans (hRℓ j hj)
   · subst hCL
     obtain ⟨R, hR⟩ : ∃ R : ℝ, R = C.R (n + 1) := ⟨_, rfl⟩

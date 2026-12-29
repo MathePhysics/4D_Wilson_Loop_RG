@@ -54,7 +54,7 @@ theorem Formation.isUnion_stepSets_one {n : ℕ} {ℓ : Label C n} (f : ℓ.Form
     · obtain rfl : n = 0 := by omega
       have e1 : (f.step hk σ hLR).stepSets 1 = (ℓ.step σ hLR).boundaryRegion 0 := Function.update_self ..
       have hdvd : ∀ j (hj : j ≤ 1), (C.grid e hg).side ∣ (C.pi j (hj.trans hk)).side := fun j hj => Scales.grid_side_dvd _ _ (by omega)
-      rw [e1]
+      rw [e1, Label.boundaryRegion_step_eq_outerRegion_sdiff]
       exact ((ℓ.step σ hLR).isUnion_outerRegion (Nat.zero_le _) (hdvd 0 (Nat.zero_le _)) fun _ h1 => (hdvd 1 le_rfl).trans (C.pi_side_dvd_r h1)).sdiff
         (((ℓ.step σ hLR).isUnion_Λ 1 le_rfl).of_dvd (hdvd 1 le_rfl))
     · have e1 : (f.step hk σ hLR).stepSets 1 = f.stepSets 1 := Function.update_of_ne h ..
@@ -213,6 +213,7 @@ theorem exists_isBoundaryFieldConstants [ConnectedSpace G.carrier] (hr : G.IsLog
       exact e1 ▸ hY (m + 1)
     have hYu : ∀ hg : eMc + 1 ≤ C.mT + C.k, (C.grid (eMc + 1) hg).IsUnion ((ℓ'.step σ hLR).boundaryRegion m) := fun hg => by
       have hdvd : ∀ j (hj : j ≤ m + 1), (C.grid (eMc + 1) hg).side ∣ (C.pi j (hj.trans hk)).side := fun j hj => Scales.grid_side_dvd _ _ (by omega)
+      rw [Label.boundaryRegion_step_eq_outerRegion_sdiff]
       exact ((ℓ'.step σ hLR).isUnion_outerRegion m.le_succ (hdvd m m.le_succ) fun _ h1 =>
         (hdvd 1 (by omega)).trans (C.pi_side_dvd_r h1)).sdiff (((ℓ'.step σ hLR).isUnion_Λ (m + 1) le_rfl).of_dvd (hdvd (m + 1) le_rfl))
     obtain ⟨hax, -, -, h3⟩ := H₂ (S := C.toScales) rfl ℓ.toDomainSeq (ℓ'.step σ hLR).toDomainSeq hΩ P.toBoundaryNumbers hPr hPe hPt

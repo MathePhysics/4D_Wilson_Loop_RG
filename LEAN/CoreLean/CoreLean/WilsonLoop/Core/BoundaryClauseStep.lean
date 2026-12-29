@@ -87,7 +87,7 @@ theorem layerPairSpace_subset_of_eq {C : CubeSystem} (P : PairSpaceParams N C G)
       exact h1
   rintro q ⟨U, A', F, r⟩
   refine ⟨U, A', F, { r with
-    plaq_le := fun m hm p hp hpl => r.plaq_le m hm p hp (by rw [← hl m hm]; exact hpl)
+    plaq_le := fun m hm x μ ν hμν hc hx => r.plaq_le m hm x μ ν hμν hc (by rw [← hl m hm]; exact hx)
     plaq_pair_le := fun m hm x μ ν hμν hc hx => r.plaq_pair_le m hm x μ ν hμν hc (by rw [← hl m hm]; exact hx)
     size := fun m hm => by rw [hl m hm]; exact r.size m hm
     box_class := fun m hm B hB => r.box_class m hm B ⟨hB.1, fun z hz => ?_, ?_⟩
