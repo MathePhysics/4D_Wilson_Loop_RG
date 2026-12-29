@@ -105,7 +105,8 @@ local notation "𝗍" => Φ.s.ϑ n / Φ.s.g n
 omit [ConnectedSpace G.carrier] [Fact ((refStep T Ω R Λ).seqDom.IsWide (refStep T Ω R Λ).seqDom.collarDomain)] in
 /-- The hypotheses of the boundary change at a good field. -/
 theorem hyp_fieldStep (y : goodFields f h.split.reference Ω R Λ t' Q) : (fieldStep h.split.reference y.1).Hyp 𝒲.B 𝒲.O :=
-  (T.componentFibre h.split.reference f (stepTermFibre y.1)).hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) ((T.componentFibre h.split.reference f (stepTermFibre y.1)).boundaryChangeParams h.split.numbers _ (h.split.outer Ω))
+  (T.componentFibre h.split.reference f (stepTermFibre y.1)).hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) ((T.componentFibre h.split.reference f (stepTermFibre y.1)).boundaryChangeParams h.split.numbers _
+    (((T.componentFibre h.split.reference f (stepTermFibre y.1)).containsBoundaryHull_iff_stepOuter_subset _).2 (h.split.outer Ω)))
     y.2.2.1.1 y.2.2.1.2.1
 
 omit [ConnectedSpace G.carrier] [Fact ((refStep T Ω R Λ).seqDom.IsWide (refStep T Ω R Λ).seqDom.collarDomain)] in
