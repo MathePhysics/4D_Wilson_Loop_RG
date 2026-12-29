@@ -82,7 +82,7 @@ def MinimiserConstants.IsWilsonTailCentreConstants {r : ℝ} {L : ℕ} (K : Mini
       ((hρ X hX).labelCoordinates hL 𝔫 V₀) →
     0 ≤ εs → Kd.Cd' * εs ≤ K.a₁v →
     IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-      (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport ρ.treated)
+      (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
       (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)
         𝒵.chain).data εs →
     ∀ {ν : FlowNumbers} {ϑ₁ aᵥ t tΛ : ℝ} {Zr Zr₂ : MinimiserCentre G C.toScales},
