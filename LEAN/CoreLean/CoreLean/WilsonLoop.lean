@@ -1990,6 +1990,7 @@ public import CoreLean.WilsonLoop.Core.ObjsIndependence
 public import CoreLean.WilsonLoop.Core.OldActionTotals
 public import CoreLean.WilsonLoop.Core.OldBackgroundFields
 public import CoreLean.WilsonLoop.Core.OldBondsField
+public import CoreLean.WilsonLoop.Core.OldComponentOrders
 public import CoreLean.WilsonLoop.Core.OldDataRegular
 public import CoreLean.WilsonLoop.Core.OldFamilyChain
 public import CoreLean.WilsonLoop.Core.OldFamilyCoefficient
@@ -2106,6 +2107,7 @@ public import CoreLean.WilsonLoop.Core.OperationTestsBox
 public import CoreLean.WilsonLoop.Core.OperationTestsConstants
 public import CoreLean.WilsonLoop.Core.OperationTestsOfFactor
 public import CoreLean.WilsonLoop.Core.OperationTestsSmall
+public import CoreLean.WilsonLoop.Core.OperationUntreatedCosts
 public import CoreLean.WilsonLoop.Core.OrderZeroGrid
 public import CoreLean.WilsonLoop.Core.OrderZeroStep
 public import CoreLean.WilsonLoop.Core.OrderZeroTerms
@@ -3019,6 +3021,7 @@ public import CoreLean.WilsonLoop.Core.StepWorldStages
 public import CoreLean.WilsonLoop.Core.StepWorldThresholds
 public import CoreLean.WilsonLoop.Core.StepZetaComponents
 public import CoreLean.WilsonLoop.Core.StepZetaFactors
+public import CoreLean.WilsonLoop.Core.StepZetaOld
 public import CoreLean.WilsonLoop.Core.StepZones
 public import CoreLean.WilsonLoop.Core.StraightAverages
 public import CoreLean.WilsonLoop.Core.StraightDeviation
@@ -3370,6 +3373,7 @@ public import CoreLean.WilsonLoop.Core.UnitSecondOrderOne
 public import CoreLean.WilsonLoop.Core.UnitSizeLayers
 public import CoreLean.WilsonLoop.Core.UnitTransportGauge
 public import CoreLean.WilsonLoop.Core.UnitTransportTransfer
+public import CoreLean.WilsonLoop.Core.UntreatedChain
 public import CoreLean.WilsonLoop.Core.VacuumActivityBound
 public import CoreLean.WilsonLoop.Core.VacuumBound
 public import CoreLean.WilsonLoop.Core.VacuumClusters
