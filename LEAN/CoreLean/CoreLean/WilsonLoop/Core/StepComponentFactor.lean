@@ -9,8 +9,8 @@ public import CoreLean.WilsonLoop.Core.StepComponentBound
 Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:step-component-factor`: for a component `𝒳` of the region of large
 fields of a term of `Tϱ_n` the factor `𝔗_{n+1}(𝒳)` is at most the product of the factors `𝔗_n(Z)` of the components of `Z_n`
 in `𝒳`, of `(8π/γ)^{dN_𝒳/2} 4^{S_𝒳}`, and of `e^{-g_n f_𝒳}`, with the number `f_𝒳` of the failed tests of `𝒳`. The factors
-`(L^{3d} e^{d/3})^{B_𝒳}` and `(1 + 8(LMR_{n+1})⁴)^{Q_𝒳}` of the core are at least one and are not needed: the normalisation of the
-outer integral is not a part of the density here, and the bound of the Gaussian weight is pointwise.
+`(L^{3d} e^{d/3})^{B_𝒳}` and `(1 + 8(LMR_{n+1})⁴)^{Q_𝒳}` of the core are at least one and are not needed: the factors `L^{3d}` of the
+outer central bonds are not a part of the density here, but of the constant of the term, where `CoreTerm.stepNumber` counts them, and the bound of the Gaussian weight is pointwise.
 
 ## Main definitions
 

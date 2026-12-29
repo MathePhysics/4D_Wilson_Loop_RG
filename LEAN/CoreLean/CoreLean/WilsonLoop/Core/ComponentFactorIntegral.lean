@@ -9,17 +9,18 @@ public import Mathlib.MeasureTheory.Function.AEEqOfLIntegral
 public import Mathlib.MeasureTheory.Function.EssSup
 
 /-!
-# The factor of a component
+# The fibre form of the factor of a component
 
-The numbers `Ĉ` and `𝔗_n(Z)` of `def:component-factor` of the Core
-(`Continuum Limit Drafts/BALABAN_CORE.tex`).  For a term of the order `n` and a component `Z` of its
-region `Z_n` of large fields,
+Core (`BALABAN_CORE.tex`), `def:component-factor`.  For a term of the order `n` and a component `Z` of its region `Z_n` of large fields, the factor `𝔗_n(Z)` of the core is the least
+`T` for which the density `I_n(Z) e^{-a_Z + Ĉ_Z}` has a measurable majorant `H` with
 
-`𝔗_n(Z) = ∫ e^{-a_Z} dτ_Z`,
+`∫ q(w) H dτ⁰_Z ≤ T ∫ q dw`  for every nonnegative measurable `q`,
 
-where `τ_Z` is the measure of the component, in which the exponential `e^𝖢` of the relic term `𝖢` of
-every relic region in `Z` is replaced by `e^Ĉ`, and `Ĉ` is the supremum of `Re 𝖢` at the arguments
-at which the constructions read it.  The number `a_Z` is in `Core/ComponentFactor.lean`.
+where `w` is the field `V_n` on the bonds of the exceptional case.  This is `CoreTerm.componentMass` (`Core/ComponentMass.lean`), with the inequality for one majorant and every `q` in
+`CoreTerm.exists_majorant_leastMass` (`Core/ComponentMassBound.lean`), and all the lemmata on the factor use it.
+
+This file has the number `Ĉ` as a supremum in `[-∞, ∞]`, the number `a_Z` as a function of the fields of `Z` and the Haar field, and a **second form** of the factor, `componentFactor`: the
+essential supremum over `w` of the integrals over the other fields, for a splitting of the fields of `Z`.  It is not the definition of the core, and no lemma of the core rests on it.
 
 ## Main definitions
 
@@ -34,7 +35,7 @@ at which the constructions read it.  The number `a_Z` is in `Core/ComponentFacto
   `n`, and the bonds with an end in the region and no end in its box.
 * `DensityTerm.ComponentForm.OuterSplitting`: the Haar measure of `V_n` on these bonds is a factor
   of the measure of the component.
-* `DensityTerm.ComponentForm.OuterSplitting.componentFactor`: **the factor `𝔗_n(Z)`**.
+* `DensityTerm.ComponentForm.OuterSplitting.componentFactor`: **the fibre form of the factor**.
 * `DensityTerm.ComponentForm.KeepsRelicTerms`: the relic terms of a term in `Z₀` are relic terms of
   another one, with the same functions.
 
@@ -45,11 +46,11 @@ at which the constructions read it.  The number `a_Z` is in `Core/ComponentFacto
 * `DensityTerm.ComponentForm.le_relicSup`: `Re 𝖢 ≤ Ĉ` at the fields of the term.
 * `CoreTerm.IsDensityTerm.exists_relicFactor_le`: the product of the `e^Ĉ` is bounded.
 * `DensityTerm.ComponentForm.componentExponent_eq`: `a_Z` depends only on the fields of `Z` and the Haar field.
-* `DensityTerm.ComponentForm.componentFactor_ofNotRelic`: without the exceptional case `𝔗_n(Z)` is
-  the supremum over `V_n` of the integral over the fields of `Z`.
+* `DensityTerm.ComponentForm.componentFactor_ofNotRelic`: without the exceptional case it is
+  the supremum over the Haar field of the integral over the fields of `Z`.
 * `DensityTerm.ComponentForm.OuterSplitting.componentFactor_eq`: for an a.e. measurable integrand
-  the factor is independent of the splitting.
-* `DensityTerm.ComponentForm.OuterSplitting.componentFactor_le`, `componentFactor_pos`: `𝔗_n(Z)` is
+  this form is independent of the splitting.
+* `DensityTerm.ComponentForm.OuterSplitting.componentFactor_le`, `componentFactor_pos`: it is
   finite and positive under explicit conditions.
 * `DensityTerm.ComponentForm.KeepsRelicTerms.relicSup_le`: `Ĉ` does not increase if the relic terms
   are kept.
@@ -67,25 +68,17 @@ at which the constructions read it.  The number `a_Z` is in `Core/ComponentFacto
   pair (`lem:real-point`) is the value of the family at the centre of its polydisc, which is real;
   the polydisc is convex, so that the two segments of the Core, from the centre to the real part of
   a parameter and from there to the parameter, lie in it.
-* **The value of `V_n` in the ordinary case.**  The Core's `τ_Z` may depend on `V_n` within half a
-  cube of `𝗋_n` of `Z` (the remark after `def:density`), and `def:component-factor` does not say at
-  which value `𝔗_n(Z)` is formed.  Here it is the supremum over the values.  So a bound of `𝔗_n(Z)`
-  (`prop:large-field-factors`) has to hold uniformly in `V_n` near `Z`.
-* **The exceptional case.**  `(Z, n)` is a relic region of the label.  For each value on the Haar
-  bonds we take the **essential supremum** for Haar measure over the outer field on the bonds
-  with an end in `Z` and no end in its box.  The Core says "supremum".  The splitting gives a
-  disintegration whose fibre integrals are determined only up to Haar-null sets.  Changing the
-  coordinates of the other fields on a single null fibre can change a pointwise supremum.
-  The a.e. bound suffices when integrating over the outer field.  The Core takes the supremum
-  over the values at which the factors of the integrand which read this field do not vanish.  These
-  factors are the factor of `Z` in the weight, where nothing has to be excluded, as the integral
-  vanishes with it, and the tests of `χ_n` whose cubes read the bonds; only the latter are asked not
-  to vanish (`OuterSplitting.IsOuterValue`).  The other tests of `χ_n` and the factors of the other
-  components exclude nothing.
+* **The field `v` near `Z`.**  The core fixes the field `v` of the Haar factor near `Z`, and its majorant satisfies the inequality for every `v` with the same constant.  Here this is the
+  supremum over the values of the field on the Haar bonds.
+* **The exceptional case.**  `(Z, n)` is a relic region of the label.  The core multiplies by a function `q` of the field `w` on the bonds with an end in `Z` and no end in its box, and
+  integrates over all the fields.  Here the integral over the other fields is formed at each `w`, and we take the **essential supremum** for Haar measure over `w`: the splitting determines
+  the integrals over the fibres up to Haar-null sets only.  For a measurable density an inequality `∫ q(w) H ≤ T ∫ q dw` for all `q` says that almost all of these integrals are at most `T`.
+* **The tests.**  The core multiplies the density by the indicator `I_n(Z)` that the factors of `χ_n(Ω_n)` near `Z` are not zero, at the fields under the integral.  Here only the tests which
+  read the bonds of the exceptional case occur, through the admitted values of `w` (`OuterSplitting.IsOuterValue`), so that this form can be larger.
 * The two cases are one definition: outside the exceptional case the set of these bonds is empty.
-* **Measurability.**  That `a_Z` and `Ĉ` are measurable functions of the fields of `Z` is not shown,
-  in the Core or here.  For a function which is not measurable the integral is the lower one, the
-  supremum of the integrals of the measurable functions below it.
+* **Measurability.**  In the core `a_Z` is a Borel function of the prescribed data, and the supremum `Ĉ` is replaced by a measurable majorant.  This form has no majorant: for a density which is
+  not measurable the integral here is the lower one, the supremum of the integrals of the measurable functions below it.  So the products of several components are integrated with
+  `CoreTerm.componentMass`, not with this form.
 
 ## References
 
@@ -467,18 +460,15 @@ theorem CoreTerm.relicOuterBonds_eq_empty (h : ¬ t.IsRelicComponent Z) :
 
 end OuterBonds
 
-/-! ### The factor `𝔗_n(Z)` -/
+/-! ### The fibre form of the factor -/
 
 namespace DensityTerm.ComponentForm
 
 variable {t : CoreTerm C G n} (f : t.ComponentForm)
 
-/-- **The Haar measure of `V_n` outside the box is a factor of the measure of a relic component**
-(Core, `def:component-factor`, `thm:r-operation`(v)): the fields of the component `Z` are pairs of
-the field `V_n` on the bonds `CoreTerm.relicOuterBonds` and of other fields, and the measure of `Z`
-is the product of the Haar measure of the former and of a measure `κ` of the latter.  Outside the
-exceptional case there are no such bonds, and there is such a splitting
-(`OuterSplitting.ofNotRelic`). -/
+/-- **A splitting of the measure of a relic component** (Core, `thm:r-operation`(v)): the fields of the component `Z` are pairs of the field `V_n` on the bonds
+`CoreTerm.relicOuterBonds` and of other fields, and the measure of `Z` is the product of the Haar measure of the former and of a measure `κ` of the latter.  Outside the
+exceptional case there are no such bonds, and there is such a splitting (`OuterSplitting.ofNotRelic`).  The definition of the factor in the core does not use a splitting. -/
 structure OuterSplitting [NeZero N] (c : DensityConstants C G) (Z : t.label.largeComponents) where
   /-- The other fields of the component. -/
   Ψ : Type
@@ -497,7 +487,7 @@ attribute [instance] OuterSplitting.measurableSpace OuterSplitting.sigmaFinite
 
 variable {f} [NeZero N] {c : DensityConstants C G} {Z : t.label.largeComponents}
 
-/-- **The integrand of the factor `𝔗_n(Z)`** (Core, `def:component-factor`):
+/-- **The integrand of the fibre form of the factor** (Core, `def:component-factor`, without the tests `I_n(Z)`):
 `e^{-a_Z(V,φ)} (∏ e^Ĉ(φ)) w_Z(φ, V)` at the fields `φ` of `Z` and the field `V` on the Haar bonds. -/
 def factorIntegrand (f : t.ComponentForm) (S : DensitySpaces N C) (c : DensityConstants C G)
     (heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k) (a : ℝ) (g : ℕ → ℝ) (Z : t.label.largeComponents)
@@ -507,12 +497,9 @@ def factorIntegrand (f : t.ComponentForm) (S : DensitySpaces N C) (c : DensityCo
 
 namespace OuterSplitting
 
-/-- **The values of the field over which the supremum in `𝔗_n(Z)` is taken** (Core,
-`def:component-factor`: "the values of the field at which the factors of the integrand of the term
-which read it do not vanish"): `Vo`, on the bonds of the exceptional case, and `V`, on the Haar
-bonds, are values of `V_n` at a field of the label at which the tests of `χ_n` which read one of the
-bonds of the exceptional case do not vanish. We read "do not vanish" existentially. One field of
-the label with these values suffices, which can admit more values and make `𝔗_n(Z)` larger.
+/-- **The values of the field over which the essential supremum of `componentFactor` is taken**: `Vo`, on the bonds of the exceptional case, and `V`, on the Haar
+bonds, are values of `V_n` at a field of the label at which the tests of `χ_n` which read one of the bonds of the exceptional case do not vanish.  One field of the label with
+these values suffices.  The core has the indicator `I_n(Z)` of the tests near `Z` in the density in the place of this condition.
 The outer field is read directly from `rest`, independently of the splitting (`rest_eq`).
 A test reads the field on the bonds in `□^{∼4}` (`CubeTestParams.test_congr`). Outside the
 exceptional case nothing is asked of the tests. -/
@@ -526,16 +513,11 @@ def IsOuterValue (f : t.ComponentForm) (Vo : t.relicOuterBonds c Z → G.carrier
         (t.relicOuterBonds c Z) →
       softChi c.κs (c.cubeTest.test n t.label.ord_le d (t.toBlock x) / c.ε n) ≠ 0
 
-/-- **The factor `𝔗_n(Z)` of a component** (Core, `def:component-factor`):
-`∫ e^{-a_Z} (∏ e^Ĉ) w_Z dκ`, the integral over the fields of `Z`, and in the exceptional case over
-those other than the outer field on the bonds with an end in `Z` and no end in its box. For every
-field `V` on the Haar bonds take the essential supremum over admitted outer values (`IsOuterValue`),
-then the pointwise supremum over `V`. The parameters are `a` (the Core's `2 a_⋆`), the couplings
-`g` and the factor `w` of `Z` in the weight (`IsComponentWeight`).
+/-- **The fibre form of the factor of a component**: the integral `∫ e^{-a_Z} (∏ e^Ĉ) w_Z dκ` over the fields of `Z`, in the exceptional case over those other than the
+outer field on the bonds with an end in `Z` and no end in its box; the essential supremum over the admitted outer values (`IsOuterValue`); and the supremum over the field `V` on
+the Haar bonds. The parameters are `a` (the Core's `2 a_⋆`), the couplings `g` and the factor `w` of `Z` in the weight (`IsComponentWeight`).
 
-The Core does not name the value of `V_n` near `Z` in the ordinary case, and calls `𝔗_n(Z)` a
-number; we take the supremum.  So the bounds of `prop:large-field-factors` are bounds uniform in
-`V_n` near `Z`.  See the implementation notes for the measurability of the integrand. -/
+The factor `𝔗_n(Z)` of the core (`def:component-factor`), with measurable majorants, is `CoreTerm.componentMass`; see the implementation notes for the difference. -/
 def componentFactor (T : f.OuterSplitting c Z) (S : DensitySpaces N C)
     (heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k) (a : ℝ) (g : ℕ → ℝ)
     (w : f.Φ Z → (t.haarBonds → G.carrier) → ℝ≥0) : ℝ≥0∞ :=
@@ -574,8 +556,8 @@ theorem lintegral_symm_ae_eq (T T' : f.OuterSplitting c Z) (φ₀ : f.Fields)
   simp only [key, hfst]
 
 /-- **The component factor is independent of the splitting** (Core, `def:component-factor`).
-We assume a.e. measurability of the integrand at each `V`, which neither the Core nor the
-library proves. No measurability of the admitted values is needed. -/
+We assume a.e. measurability of the integrand at each `V`; the definition of the core has a measurable
+majorant in its place. No measurability of the admitted values is needed. -/
 theorem componentFactor_eq (T T' : f.OuterSplitting c Z)
     (hm : ∀ V, AEMeasurable (f.factorIntegrand S c heM₁ a g Z w V) (f.τ Z)) :
     T.componentFactor S heM₁ a g w = T'.componentFactor S heM₁ a g w := by
@@ -701,7 +683,7 @@ def OuterSplitting.ofNotRelic (f : t.ComponentForm) (h : ¬ t.IsRelicComponent Z
     rest_eq := fun _ b ↦ isEmptyElim b }
 
 /-- **The factor of a component outside the exceptional case** (Core, `def:component-factor`):
-`𝔗_n(Z) = sup_V ∫ e^{-a_Z} (∏ e^Ĉ) w_Z(·, V) dτ_Z`, the supremum over the Haar distributed field
+`sup_V ∫ e^{-a_Z} (∏ e^Ĉ) w_Z(·, V) dτ_Z`, the supremum over the Haar distributed field
 `V_n`, which `w_Z` reads near `Z` only.  If `w_Z` does not read `V_n`, it is the integral. -/
 theorem componentFactor_ofNotRelic [Nonempty f.Fields] (h : ¬ t.IsRelicComponent Z)
     {S : DensitySpaces N C} {heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k} {a : ℝ} {g : ℕ → ℝ}

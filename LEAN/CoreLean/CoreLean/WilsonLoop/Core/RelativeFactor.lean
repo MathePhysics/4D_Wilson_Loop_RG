@@ -42,10 +42,13 @@ namespace CoreTerm
 
 variable [NeZero N] {n : ℕ} (t : CoreTerm C G n) (c : DensityConstants C G) (g : ℕ → ℝ) (op : ℕ → ROperationParams) (γr : ℝ)
 
-/-- **The number `ε_i(□; Ω, Λ)`** of the step to the order `i = j + 1` (Core, `eq:step-numbers`), for a cube `□` of `𝗌_i`. -/
+/-- **The number `ε_i(□; Ω, Λ)`** of the step to the order `i = j + 1` (Core, `eq:step-numbers`), for a cube `□` of `𝗌_i`. The term `3d log L` is counted for all the bonds of `T^{(i)}` with an end
+in `Ω`, as in the constant of the new term (`CoreTerm.stepExponentConstant`). The core counts it for the bonds in `Λ` only and has the factors `L^{3d}` of the other bonds in the measures of the
+components, where the weights of the step (`LocalWeights.step`) do not have them. -/
 def stepNumber {j : ℕ} (hj : j < C.k) (q : (C.s (j + 1) hj).Idx) (Ω Λ : Finset (Site C.size)) : ℝ :=
   let d : ℝ := Module.finrank ℝ (GaugeGroup.LieSpace c.hG)
-  stepConstantAt c.hG hj (g j) (c.ε j).toReal (d / 2 * Real.log (2 * Real.pi / γr)) (3 * d * Real.log C.L) q Ω Λ
+  stepConstantAt c.hG hj (g j) (c.ε j).toReal (d / 2 * Real.log (2 * Real.pi / γr)) 0 q Ω Λ -
+    3 * d * Real.log C.L * #((C.bondsMeeting (j + 1) hj Ω).filter fun e => C.pointCube (j + 1) hj (C.s (j + 1) hj) e.2 = q)
 
 /-- **The number `e(i, □; 𝔥_t)`** of a term, `i = j + 1` (Core, `eq:numbers-form`): the number of the step at the sets `Ω_i` and `Λ_i ∪ ⋃ X`, the union over the relic regions `(X, i)`, minus the share of `□` in the constants `c_X` of
 the relic regions which contain it. -/
