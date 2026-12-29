@@ -1781,6 +1781,7 @@ public import CoreLean.WilsonLoop.Core.StepExponentSum
 public import CoreLean.WilsonLoop.Core.StepFactorProducts
 public import CoreLean.WilsonLoop.Core.StepFactors
 public import CoreLean.WilsonLoop.Core.StepFactorsRegular
+public import CoreLean.WilsonLoop.Core.StepFailedNumbers
 public import CoreLean.WilsonLoop.Core.StepFamilies
 public import CoreLean.WilsonLoop.Core.StepFamilyInner
 public import CoreLean.WilsonLoop.Core.StepFamilyParts
