@@ -146,9 +146,8 @@ theorem exists_isFirstCentre_isSecondCentre {r : ℝ} (hr : G.IsLogRadius r) (L 
       (le_add_of_nonneg_right (by positivity)) hε₁) (by positivity)
   -- the links are regular
   have hD := hρ.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams
-  obtain ⟨h₃, h₂⟩ := hlinks rfl h𝔫 Hc hK hN.hasSupportBackgroundField h𝔱.transport_eq
-    (Hc.isOfMinimiser.a₁v_eq ▸ hN.B₃_mul_a₁v_le) hCd hD.isUnion₂ hD.isUnion₃ hD.toHasChainCollars
-    (hρ.bodyDomain_subset_chainNewSupport hX le_rfl)
+  obtain ⟨h₃, h₂⟩ := hlinks rfl h𝔫 Hc PN hK hN.hasSupportMovedMinimiser h𝔱.transport_eq
+    (Hc.isOfMinimiser.a₁v_eq ▸ hN.B₃_mul_a₁v_le) hD.isUnion₂ hD.isUnion₃ hD.toHasChainCollars
     ((mul_le_mul_of_nonneg_right (le_max_left _ _) hsum).trans hAε) hε hZ
   refine ⟨fun hα hαc hreg ↦ ⟨Hc.isFirstCentre hK hN.hasSupportMovedMinimiser h𝔱
     (Nat.ne_zero_of_lt (hρ X hX).oldOrder_lt) hR hε₂ hε hν₀ hν₁ hνr hνb
