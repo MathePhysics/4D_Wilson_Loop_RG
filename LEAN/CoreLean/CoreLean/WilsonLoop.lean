@@ -2609,6 +2609,7 @@ public import CoreLean.WilsonLoop.Core.StageOuterVariables
 public import CoreLean.WilsonLoop.Core.StageReadBonds
 public import CoreLean.WilsonLoop.Core.StageReadLayerBonds
 public import CoreLean.WilsonLoop.Core.StageReferenceContinuity
+public import CoreLean.WilsonLoop.Core.StageRegularStep
 public import CoreLean.WilsonLoop.Core.StageStepComparison
 public import CoreLean.WilsonLoop.Core.StageTestAction
 public import CoreLean.WilsonLoop.Core.StageTests
