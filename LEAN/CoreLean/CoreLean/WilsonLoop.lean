@@ -379,6 +379,7 @@ public import CoreLean.WilsonLoop.Core.BoxGeneralLandau
 public import CoreLean.WilsonLoop.Core.BoxGradientLower
 public import CoreLean.WilsonLoop.Core.BoxHessianBackground
 public import CoreLean.WilsonLoop.Core.BoxHessianPureGauge
+public import CoreLean.WilsonLoop.Core.BoxInnerLower
 public import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 public import CoreLean.WilsonLoop.Core.BoxLandauGauge
 public import CoreLean.WilsonLoop.Core.BoxLastTest
