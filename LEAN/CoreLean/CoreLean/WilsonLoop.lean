@@ -458,6 +458,7 @@ public import CoreLean.WilsonLoop.Core.CentralPolymerLink
 public import CoreLean.WilsonLoop.Core.CentralTermLink
 public import CoreLean.WilsonLoop.Core.CentreComparison
 public import CoreLean.WilsonLoop.Core.CentredMinimiserMove
+public import CoreLean.WilsonLoop.Core.CentredMinimiserOffSupport
 public import CoreLean.WilsonLoop.Core.CentredMinimiserPairBound
 public import CoreLean.WilsonLoop.Core.CentredMinimiserPolydisc
 public import CoreLean.WilsonLoop.Core.CentredMinimiserReal
@@ -1406,6 +1407,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataTrivial
 public import CoreLean.WilsonLoop.Core.LabelDataZeroCoordinates
 public import CoreLean.WilsonLoop.Core.LabelExtension
 public import CoreLean.WilsonLoop.Core.LabelFamilies
+public import CoreLean.WilsonLoop.Core.LabelFieldOffSupport
 public import CoreLean.WilsonLoop.Core.LabelGaugeCut
 public import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 public import CoreLean.WilsonLoop.Core.LabelInterior
