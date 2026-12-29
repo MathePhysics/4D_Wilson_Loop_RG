@@ -43,11 +43,11 @@ theorem IsStepChild.exists_formed {n : ℕ} {hk : n < C.k} {K : StepConsts G} {a
     refine (Set.mem_of_eq_of_mem (Density.HistoryIndexing.stepIndex_last _ _ i p c) ?_)
     exact Density.StepMarks.historyMark_mem_plain _
 
-/-- **A child of a term by an operation**: it is a new term of the operation for a choice without a first class, the marks of the earlier orders are the old ones, and the cubes of the treated components have a mark which stays. -/
+/-- **A child of a term by an operation**: it is a new term of the operation for a choice without a first class among the components on which the operation may act, the marks of the earlier orders and those outside the components on which the operation may act are the old ones, and the cubes of the treated components have a mark which stays. -/
 theorem IsOperationChild.exists_term {n : ℕ} {hn : n ≤ C.k} {hL : 28 ≤ C.L} {P : ROperationParams} {s : ℝ} {ϱ ϱ' : IndexedDensity C G n hn} (H : Φ.IsOperationOf hL P s ϱ ϱ') {i : ϱ.density.Index} {i' : ϱ'.density.Index}
     (hpl : ∀ l, Density.OperationMarks.historyMark.PlainAt (ϱ.index l)) (h : IsOperationChild P i i') :
-    ∃ (r : Finset (C.pi n (ϱ.formed i).1.label.ord_le).Idx → SignedPerm (Fin 4)) (ρ : (ϱ.formed i).1.label.RChoice), ρ.TreatsSmallOld P.toOperationParams ∧ ρ.first = ∅ ∧ Φ.IsOperationTermOf hL P s (ϱ.formed i) r ρ (ϱ'.formed i') ∧
-      (∀ q : C.HistorySlot n hn, (q.1 : ℕ) + 1 < n → ϱ'.index i' q = ϱ.index i q) ∧
+    ∃ (r : Finset (C.pi n (ϱ.formed i).1.label.ord_le).Idx → SignedPerm (Fin 4)) (ρ : (ϱ.formed i).1.label.RChoice), ρ.TreatsSmallOld P.toOperationParams ∧ ρ.treatable = ϱ.oldComponents P i ∧ ρ.first = ∅ ∧ Φ.IsOperationTermOf hL P s (ϱ.formed i) r ρ (ϱ'.formed i') ∧
+      (∀ q : C.HistorySlot n hn, (∀ X ∈ ϱ.oldComponents P i, (q.1 : ℕ) + 1 = n → ¬q.sites ⊆ (C.pi n hn).unionSites X) → ϱ'.index i' q = ϱ.index i q) ∧
         ∀ q : C.HistorySlot n hn, (q.1 : ℕ) + 1 = n → ∀ X ∈ ρ.treated, q.sites ⊆ (C.pi n hn).unionSites X → Density.OperationMarks.historyMark.IsRemaining (ϱ'.index i' q) := by
   obtain ⟨p₁, rfl, hp₁, hi₁⟩ := h
   obtain ⟨p, hp, hi, ht⟩ := H.exists_part i'
@@ -63,9 +63,9 @@ theorem IsOperationChild.exists_term {n : ℕ} {hn : n ≤ C.k} {hL : 28 ≤ C.L
     rw [← h₁, ← h₂, ← hi, ← hi₁])).1)
   obtain ⟨l, r, ρ⟩ := p
   obtain rfl : l = p₁.1 := he
-  refine ⟨_, ρ.choice, ρ.treatsSmallOld, hp, ht, fun q hq ↦ ?_, fun q hq X hX hqX ↦ ?_⟩
+  refine ⟨_, ρ.choice, ρ.treatsSmallOld, ρ.treatable_eq, hp, ht, fun q hq ↦ ?_, fun q hq X hX hqX ↦ ?_⟩
   · rw [hi, h₂]
-    exact Label.operationIndex_of_forall_not fun X _ h ↦ absurd h hq.ne
+    exact Label.operationIndex_of_forall_not hq
   · rw [hi, h₂]
     exact (Label.isRemaining_operationIndex_iff (hS _) (hpl _) hq).2 ⟨X, ρ.treated_subset hX, hqX, by rw [hp]; exact notMem_empty X⟩
 
@@ -91,7 +91,7 @@ theorem AgreesNear.pred {i : ∀ j (hj : j ≤ n), (𝓡.after j hj).density.Ind
   have hpl : ∀ l, Density.OperationMarks.historyMark.PlainAt ((𝓡.fresh j hj).index l) := fun l ↦ by
     obtain ⟨π, hπ, hπi, -⟩ := (𝓡.isStepOf j hj).exists_index
     exact (IsStepChild.exists_formed (Φ := Φ) (K := K) ⟨(π l).2, hπ l, hπi l⟩).2.2
-  obtain ⟨r, ρ, hρ, hfirst, ⟨D, w, F, hF, 𝒜, S', hS', hweights, hkept, hform⟩, hidx', hmark⟩ := hop.exists_term (𝓡.isOperationOf j hj) hpl
+  obtain ⟨r, ρ, hρ, -, hfirst, ⟨D, w, F, hF, 𝒜, S', hS', hweights, hkept, hform⟩, hidx', hmark⟩ := hop.exists_term (𝓡.isOperationOf j hj) hpl
   -- the labels
   have hlab : ((𝓡.after (j + 1) hj).density.term (i (j + 1) hj)).label = ((𝓡.fresh j hj).formed l).1.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL (j + 1)) := congrArg (fun t : FormedTerm C G (j + 1) ↦ t.1.label) hform
   have hlab' : ((𝓡.fresh j hj).formed l).1.label = stepLabel d.T p.region p.R p.newΛ := congrArg (fun t : FormedTerm C G (j + 1) ↦ t.1.label) hd
@@ -116,7 +116,7 @@ theorem AgreesNear.pred {i : ∀ j (hj : j ≤ n), (𝓡.after j hj).density.Ind
   refine ⟨⟨?_, fun m hm c ↦ ?_⟩, fun m t₀ b hc ↦ ?_⟩
   · rw [hlab'] at h2
     exact h2.of_step
-  · rw [← h.index m (by omega) c, hidx' ⟨⟨m, by omega⟩, c⟩ (by simpa using hm)]
+  · rw [← h.index m (by omega) c, hidx' ⟨⟨m, by omega⟩, c⟩ fun _ _ h ↦ absurd h (by simpa using hm.ne)]
     exact (hidx ⟨⟨m, hm⟩, c⟩).symm
   · have hrel : ((𝓡.fresh j hj).formed l).1.label.relicsAt (j + 1) = ∅ := by
       rw [hlab']

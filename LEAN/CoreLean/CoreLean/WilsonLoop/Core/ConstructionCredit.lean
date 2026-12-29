@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AdmissibleSystem
 public import CoreLean.WilsonLoop.Core.ComponentClock
 public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.Core.ConstructionSequence
@@ -65,8 +66,8 @@ def rareFactor : ℝ := rareFactorFrom C (C.k - j)
 /-- `μ_j = 2 ρ_j κ_j`. -/
 def boxCredit : ℝ := 2 * rareFactor C j * 𝔠.cubeCost s j
 
-/-- **The number `ν_i`**: the depth `N(i)` if it is defined at the order `i`, and `log_L R_{i-1}` otherwise. -/
-def stepsToTreatment (i : ℕ) : ℕ := if (op i).toOperationParams.IsActive C i then (op i).depth else Nat.log C.L (C.R (i - 1))
+/-- **The number `ν_i`**: the depth `N(i)` if it is defined at the order `i`, that is if the number `N₀` of `def:admissible` exists, and `log_L R_{i-1}` otherwise. -/
+def stepsToTreatment (i : ℕ) : ℕ := if ∃ N₀, C.IsDepthStart i N₀ then (op i).depth else Nat.log C.L (C.R (i - 1))
 
 /-- `N*_j = 3 + max ν_i`, over `max {j - 2, 1} ≤ i ≤ k`. -/
 def maxClock : ℕ := 3 + (Icc (max (j - 2) 1) C.k).sup (stepsToTreatment C op)
