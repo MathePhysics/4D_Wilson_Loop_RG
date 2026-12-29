@@ -135,6 +135,9 @@ theorem continuousAt_integrand_newStepTerm_univ_of_mem_interior (hΛ : t.label.N
   have hΩ := Label.coe_univRegion (hk := hk) hΛ
   obtain ⟨B, hB, hN⟩ := hF.boundaryChange
   obtain ⟨M, hM⟩ := hF.bounded
+  have hMΦ (V : GField G (C.cellNum n)) : ‖f.fibreReducedIntegrand c φ V‖ ≤ M := by
+    rw [f.fibreReducedIntegrand_of_Z_eq_empty c (Label.noLargeFields_iff_Z_eq_empty.1 hΛ)]
+    exact hM _
   set S := T.componentFibre hT f φ
   -- `set` would abstract `Label.univRegion hΛ` in the goal, whose elaboration then times out
   let Ω : t.label.newRegions hk := Label.univRegion hΛ
@@ -202,7 +205,7 @@ theorem continuousAt_integrand_newStepTerm_univ_of_mem_interior (hΛ : t.label.N
       ?_)
     filter_upwards [hw₀] with w hw
     have hb := StepIdentitySetting.norm_indicator_fluctFactor_le (T := S) (Ω := Ω) (Vout := Vo)
-      (w := w) (Φ := f.fibreReducedIntegrand c φ) (fun V ↦ hM _) (hcJ default w hw) fun V ↦ hcζ V _
+      (w := w) (Φ := f.fibreReducedIntegrand c φ) (fun V ↦ hMΦ V) (hcJ default w hw) fun V ↦ hcζ V _
     exact (S.fibreStep (.ofCascade Ω ∅ univ) w Vo).norm_regionInnerIntegral_le_mul_measureReal
       S.hyp.g_pos hF.ϑ_le hb default
   -- `χ_{n+1}(𝕋) ≠ 0` at `W`: the integral is continuous by dominated convergence, at the
@@ -214,7 +217,7 @@ theorem continuousAt_integrand_newStepTerm_univ_of_mem_interior (hΛ : t.label.N
   have hfib := ((S.mem_fibreReach_univ_iff hΩ).1 hW default).resolve_left
     fun h ↦ h (interior_subset_closure (hint default))
   refine hO.smul (S.continuousAt_regionInnerIntegral_univ
-    (f.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable ⟨M, fun V ↦ hM _⟩ hw₀ ?_
+    (f.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable ⟨M, hMΦ⟩ hw₀ ?_
     default)
   filter_upwards [hfib.2, ae_restrict_mem (measurableSet_fluctDomain _ _)] with A hAU hAD hAϑ
   exact S.continuousAt_fluctFactor_univ hΩ hΦΨ hw₀ hχ hAD hAϑ (hc _ hAU)

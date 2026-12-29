@@ -245,12 +245,13 @@ def ROperationParams.witness (width : ℕ) (hw : 3 ≤ width) {aStar : ℝ} (ha 
 /-- **The numbers of a run which the conditions on the smallness of `γ` in the existence of the run
 data do not read** (`PreCouplingConstants.eventually_exists_isWLRun`): the rate `κ`
 ([WL] `app:constants`, stage 3), the radii `ρ`, `ρ̄` and the number `θ` of the collection (Core
-`def:collection`, `def:evaluation-pairs`), the numbers `c_θ`, `c_h` of the common radii of the
-boundary and relic terms (Core `thm:step-density`), and the factor `K_m` of the second threshold
+`def:collection`, `def:evaluation-pairs`), the factor `f_R` and the common radii `θ_i`, `𝔡_i` of
+the boundary and relic terms (Core `def:density`(v); `thm:step-density` takes
+`θ_i = c_θ g_{i-1}/ε_{i-1}`, `𝔡_i = c_h g_{i-1}²/ε_{i-1}`, `DensityConstants.HasCouplingRadii`), and the factor `K_m` of the second threshold
 of a step (Core `def:step-regions`(vi)).
 
 They enter the densities, so the existence statements on the runs take them as arguments, for every
-tube setting and after `γ`: the radii `ρ_i` are functions of the tube, whereas `κ`, `c_θ`, `c_h`
+tube setting and after `γ`: the radii `ρ_i` are functions of the tube, whereas `κ`, `f_R`
 and `K_m` are chosen before `γ`, which is a special case.  The width of the operation of every
 order is not among them: the Core derives it from the scale, as the width of the fresh density of
 this order (`CubeSystem.freshWidth`, the remark before `prop:step-locality`), and the run data of
@@ -269,11 +270,13 @@ structure RunNumbers where
   κ : ℝ
   /-- The radii of the collection. -/
   collection : CollectionRadii
-  /-- The number `c_θ` of the radii of rotation of the boundary and relic terms. -/
-  cθ : ℝ
-  /-- The number `c_h` of the radii of the boundary fields of the boundary and relic terms (Core
-  `thm:step-density`; not the number `c_h` of Core `prop:history-regular`). -/
-  ch : ℝ
+  /-- The factor `f_R` of the spaces of the terms which a step creates (Core `def:density`). -/
+  fR : ℝ
+  /-- The radii of rotation `θ_i` of the boundary and relic terms (Core `def:density`(v)). -/
+  rotationRadius : ℕ → ℝ
+  /-- The radii `𝔡_i` of the boundary fields of the boundary and relic terms (Core
+  `def:density`(v)). -/
+  boundaryFieldRadius : ℕ → ℝ
   /-- The factor `K_m`. -/
   Km : ℝ≥0∞
   one_le_Km : 1 ≤ Km
@@ -288,10 +291,12 @@ structure HasRunNumbers (R : RunNumbers) : Prop where
   κ_eq : 𝔇.c.κ = R.κ
   /-- The radii of the collection are those of `R`. -/
   collection_eq : 𝔇.c.collection = R.collection
-  /-- The number `c_θ` of the radii of rotation is that of `R`. -/
-  cθ_eq : 𝔇.c.cθ = R.cθ
-  /-- The number `c_h` of the radii of the boundary fields is that of `R`. -/
-  ch_eq : 𝔇.c.ch = R.ch
+  /-- The factor `f_R` is that of `R`. -/
+  fR_eq : 𝔇.c.fR = R.fR
+  /-- The radii of rotation are those of `R`. -/
+  rotationRadius_eq : 𝔇.c.rotationRadius = R.rotationRadius
+  /-- The radii of the boundary fields are those of `R`. -/
+  boundaryFieldRadius_eq : 𝔇.c.boundaryFieldRadius = R.boundaryFieldRadius
   /-- The factor of the second threshold is `K_m`. -/
   Km_eq : 𝔇.Km = R.Km
 

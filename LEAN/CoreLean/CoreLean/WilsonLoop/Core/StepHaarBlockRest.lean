@@ -169,7 +169,8 @@ theorem exists_integrand_ne_zero_of_integrand_newStepTerm_ne_zero
   replace h := (integrand_newStepTerm (y := y)).symm.trans_ne h
   split_ifs at h
   · obtain ⟨V, hV⟩ := StepIdentitySetting.exists_ne_zero_of_stepTermIntegrand_ne_zero h
-    exact ⟨_, (div_ne_zero_iff.1 hV).1, by rw [split_fibrePoint]⟩
+    rw [fibreReducedIntegrand] at hV
+    exact ⟨_, (div_ne_zero_iff.1 (right_ne_zero_of_smul hV)).1, by rw [split_fibrePoint]⟩
   · exact absurd rfl h
 
 /-- **Where the integrand of the new term of a step does not vanish, the outer variable lies in

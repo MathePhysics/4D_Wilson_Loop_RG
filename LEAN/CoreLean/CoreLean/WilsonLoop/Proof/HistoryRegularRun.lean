@@ -677,7 +677,7 @@ theorem RunData.exists_isStepNumbers [ConnectedSpace G.carrier] (hG : G.LieInput
     intro γ hγ h S'
     obtain ⟨hstep, hreg⟩ := h S'
     have hc₀ := DensityConstants.hasPreCouplingNumbers_ofMinimiser (C := S'.cubeSystem) hr hG K eMc
-      le_rfl hQ.L_mul_R₂_add_one_mul_M₁_le 1 .witness 1 1
+      le_rfl hQ.L_mul_R₂_add_one_mul_M₁_le 1 .witness 1 1 1
       (fun _ ↦ .witness 3 le_rfl haCirc) 1
     obtain ⟨hR, hsteps⟩ := hstep _ hc₀ le_rfl
     exact ⟨_, hR, hreg _ hR (hc₀.runData _ _ _) fun _ ↦ ⟨rfl, rfl⟩, hsteps⟩)).exists

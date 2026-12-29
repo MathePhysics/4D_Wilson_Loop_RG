@@ -146,7 +146,7 @@ theorem IsRunData.mem_oldComponents_historyDensity_iff (hR : S.IsRunData 𝔇)
       ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h b).term i).label.IsSmallOld
           (𝔇.op (n + 1)).toOperationParams X ∧
         ∀ j (hj : j ≤ S.k), (𝔇.op (n + 1)).oldOrder (n + 1) ≤ j → j < n + 1 →
-          ∀ Y ∈ components (S.cubeSystem.remainingCubes .historyMark
+          ∀ Y ∈ touchComponents (S.cubeSystem.remainingCubes .historyMark
               (𝔇.freshMarks (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h
                 (S.historyMarks 𝔇 β x n (Nat.le_of_succ_le h)) b i) j hj),
             ¬(S.cubeSystem.r j hj).unionSites Y ⊆ (S.cubeSystem.pi (n + 1) h).unionSites X :=

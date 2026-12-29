@@ -127,12 +127,12 @@ theorem IsDensityTerm.stepTermIntegrand_eq_totalWeight_smul {S : DensitySpaces N
     {y : t.stepTermField c f T Ω R Λ} (hy : y ∈ t.stepTermSupport c f T hT Ω R Λ) :
     t.stepTermIntegrand c f T hT Ω R t' Λ y = (f.totalWeight (stepTermFibre y) (stepTermOutField y) : ℝ) •
       (T.componentFibre hT f (stepTermFibre y)).stepTermIntegrand Ω R t' Λ (f.fibreTermExp c D (stepTermFibre y)) (stepTermW y) (stepTermVout y)
-        (stepTermAout y) :=
-  (congrArg (fun Φ ↦ (T.componentFibre hT f (stepTermFibre y)).stepTermIntegrand Ω R t' Λ (Φ (stepTermFibre y)) (stepTermW y) (stepTermVout y)
-    (stepTermAout y)) (ht.fibreReducedIntegrand_eq f)).trans <| StepIdentitySetting.stepTermIntegrand_eq_smul R t' Λ (stepTermW y) (stepTermVout y) (fun A => by
-    have h1 := totalWeight_stepField T hT (stepTermFibre y) Ω (stepTermVout y) hy.1 A
-    rw [← NNReal.smul_def]
-    exact congrArg (· • _) h1) (stepTermAout y)
+        (stepTermAout y) := by
+  rw [CoreTerm.stepTermIntegrand, ht.fibreReducedIntegrand_eq f]
+  refine StepIdentitySetting.stepTermIntegrand_eq_smul R t' Λ (stepTermW y) (stepTermVout y) (fun A ↦ ?_)
+    (stepTermAout y)
+  rw [← NNReal.smul_def]
+  exact congrArg (· • _) (totalWeight_stepField T hT (stepTermFibre y) Ω (stepTermVout y) hy.1 A)
 
 /-- The constants of the integrand of the new term at a field: `e^{E₀} z^{(n)}_out`. -/
 def stepTermConstant (hT : T.HasReferenceFamilies) (y : t.stepTermField c f T Ω R Λ) : ℝ :=
@@ -176,7 +176,7 @@ theorem IsDensityTerm.stepTermIntegrand_eq_mul {S : DensitySpaces N C} (ht : t.I
               (fieldStep hT y).innerIntegral Λ (c.historyTests.ϑ n) ((fieldStep hT y).innerExponent t c D (f.fibrePoint (stepTermFibre y) 1))
                 ((fieldStep hT y).outerField Λ (stepTermAout y))) := by
   have h1 := StepIdentitySetting.stepTermIntegrand_eq_of_ae_inner (T := T.componentFibre hT f (stepTermFibre y)) hBc hN
-    ((containsBoundaryHull_iff_stepOuter_subset _ Ω).2 hΛn) hR t' Λ hy.1 hϑ (fun _ => hΓ)
+    (((T.componentFibre hT f (stepTermFibre y)).containsBoundaryHull_iff_stepOuter_subset _).2 hΛn) hR t' Λ hy.1 hϑ (fun _ => hΓ)
     (t := t) (c := c) (D := D) (f.fibrePoint (stepTermFibre y) 1) hg (ht.ae_fibreTermExp_eq hax hw1 hf hT hy ha hH)
   rw [Set.indicator_of_mem hy.2.2, smul_smul] at h1
   rw [ht.stepTermIntegrand_eq_totalWeight_smul hT t' hy]

@@ -92,8 +92,9 @@ theorem rIntegrand_of_treatable_eq_empty (F : t.Field → ℂ) (y : f.RSpace P h
   have : IsEmpty {X // X ∈ ρ.first} :=
     ⟨fun X ↦ by simpa [Label.RChoice.first_eq_empty hρ] using X.2⟩
   rw [rIntegrand, coordMeasure, Measure.pi_of_empty, integral_dirac]
-  simp [rWeight, density, D.rFactor_of_treatable_eq_empty hL 𝔫 r s h hρ,
-    D.oldPoint_eq_blockEquiv_symm hL h hρ]
+  have := Label.isEmpty_largeComponents_of_Z_eq_empty h
+  simp [rWeight, lawDensity, density, weightAt, totalWeight,
+    D.rFactor_of_treatable_eq_empty hL 𝔫 r s h hρ, D.oldPoint_eq_blockEquiv_symm hL h hρ]
 
 /-- **On a term without large fields the operation which may treat no component keeps the
 integrand in the block coordinate** (Core, `def:r-operation`, `lem:r-term`; [WL], the proof of

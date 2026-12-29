@@ -186,11 +186,17 @@ theorem IsRunData.isSystemConstants (hR : S.IsRunData 𝔇) :
 run data of the tube with the numbers of the operation of `thm:r-operation`
 (`TubeSetting.IsOperationNumbers`), whose numbers of `thm:minimiser` have its conclusion, whose
 tests use the mean transports and whose constants are those of `K`, and a history `h` of the tube,
-with the constants `a` of the construction and the system of parameters of `h`. -/
+with the constants `a` of the construction and the system of parameters of `h`, if the common radii
+of the constants are those of `thm:step-density` for the couplings of `h`
+(`DensityConstants.HasCouplingRadii`).  The radii are numbers of the constants of the run, one for
+the tube, so this last hypothesis is one on the history: the Core's radii
+`θ_i = c_θ g_{i-1}/ε_{i-1}`, `𝔡_i = c_h g_{i-1}²/ε_{i-1}` read the couplings of the density, which
+differ between the histories of a tube (module docstring of `Core/DensityConstants.lean`). -/
 theorem IsRunData.isConstructionSetting {K : DensityConstructionConstants} (hR : S.IsRunData 𝔇)
     {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) (hsimple : G.IsSimple)
     (hop : S.IsOperationNumbers 𝔇) (hmin : 𝔇.c.minimiser.IsMinimalOrbit 𝔇.c.hr 𝔇.c.hG)
-    (h𝔱 : 𝔇.c.historyTests.UsesMeanTransports) (hK : 𝔇.c.IsConstructionConstants K S.ref) :
+    (h𝔱 : 𝔇.c.historyTests.UsesMeanTransports) (hK : 𝔇.c.IsConstructionConstants K S.ref)
+    (hradii : 𝔇.c.HasCouplingRadii K.cθ K.ch (S.parameterSystem x).coupling) :
     𝔇.IsConstructionSetting K PC.admissibleConstants (S.parameterSystem x) S.ref :=
   have ⟨c₀, hc₀, hst⟩ := hop.exists_isStageConstant
   { isSimple := hsimple
@@ -200,6 +206,7 @@ theorem IsRunData.isConstructionSetting {K : DensityConstructionConstants} (hR :
     isConstructionTorus := hop.isConstructionTorus
     isSystemConstants := hR.isSystemConstants x
     isConstructionConstants := hK
+    hasCouplingRadii := hradii
     isMinimalOrbit := hmin
     isOldTestsConstants := hR.isOldTestsConstants
     usesMeanTransports := h𝔱
@@ -211,16 +218,14 @@ theorem IsRunData.isConstructionSetting {K : DensityConstructionConstants} (hR :
 end ParameterConstants.TubeSetting
 
 /-- **Run data of a family with the bounds of the constants of the terms of `K` have the constants
-of the construction `K`** at the reference couplings of every tube setting, if they have its rate,
-its numbers `θ`, `ρ̄` of the collection and its numbers `c_θ`, `c_h` of the common radii of the
-boundary and relic terms. -/
+of the construction `K`** at the reference couplings of every tube setting, if they have its rate
+and its numbers `θ`, `ρ̄` of the collection. -/
 theorem ParameterConstants.RunFamily.HasTermBounds.isConstructionConstants {L : ℕ}
     {PC : ParameterConstants L} {𝔇 : PC.RunFamily G} {K : DensityConstructionConstants}
     (h : 𝔇.HasTermBounds K.terms) (S : PC.TubeSetting) (hκ : (𝔇.runData S).c.κ = K.κ)
     (hθ : (𝔇.runData S).c.collection.θ = K.θ)
     (hρ : ((𝔇.runData S).c.collection.ρbar₀, (𝔇.runData S).c.collection.ρbar₁,
-      (𝔇.runData S).c.collection.ρbar₂) = K.ρbar)
-    (hcθ : (𝔇.runData S).c.cθ = K.cθ) (hch : (𝔇.runData S).c.ch = K.ch) :
+      (𝔇.runData S).c.collection.ρbar₂) = K.ρbar) :
     (𝔇.runData S).c.IsConstructionConstants K S.ref where
   κ_eq := hκ
   E₀_eq := h.E₀_eq S
@@ -231,8 +236,6 @@ theorem ParameterConstants.RunFamily.HasTermBounds.isConstructionConstants {L : 
   Ec_eq j _ := h.Ec_eq S j
   θ_eq := hθ
   ρbar_eq := hρ
-  cθ_eq := hcθ
-  ch_eq := hch
 
 /-! ### The densities of a history -/
 

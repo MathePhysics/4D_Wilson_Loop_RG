@@ -322,7 +322,7 @@ theorem _root_.CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.exists_relicFactor_le 
     ∃ K : ℝ≥0, ∀ φ : f.Φ Z, f.relicFactor S Z φ ≤ K := by
   have key (r : ℕ × Finset (Site C.size)) (hr : r ∈ t.label.relics) :
       ∃ M : ℝ, ∀ φ : f.Φ Z, f.relicSup S Z r hr φ ≤ M := by
-    obtain ⟨_, hρ⟩ := ht.relic r hr
+    obtain ⟨_, hρ, -⟩ := ht.relic r hr
     obtain ⟨M, hM⟩ := hρ.exists_relicReadSup_le (hB r hr)
     exact ⟨_, fun φ ↦ iSup₂_le fun x _ ↦ hM _ _⟩
   choose! M hM using key
