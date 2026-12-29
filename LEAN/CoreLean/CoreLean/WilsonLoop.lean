@@ -1505,6 +1505,7 @@ public import CoreLean.WilsonLoop.Core.RegularCentre
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
 public import CoreLean.WilsonLoop.Core.RegularDataClosed
 public import CoreLean.WilsonLoop.Core.RegularDataLayers
+public import CoreLean.WilsonLoop.Core.RegularDataOpen
 public import CoreLean.WilsonLoop.Core.RegularDataPerturbation
 public import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 public import CoreLean.WilsonLoop.Core.RegularFields
@@ -1632,6 +1633,7 @@ public import CoreLean.WilsonLoop.Core.StageBoundaryData
 public import CoreLean.WilsonLoop.Core.StageBoundaryDeviation
 public import CoreLean.WilsonLoop.Core.StageBoundaryRegion
 public import CoreLean.WilsonLoop.Core.StageCascade
+public import CoreLean.WilsonLoop.Core.StageCascadeContinuity
 public import CoreLean.WilsonLoop.Core.StageCascadeStep
 public import CoreLean.WilsonLoop.Core.StageCellGauge
 public import CoreLean.WilsonLoop.Core.StageChainBonds
