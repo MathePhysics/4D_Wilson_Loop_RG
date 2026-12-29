@@ -151,9 +151,8 @@ variable {h𝒳 hL 𝔫 hX}
 end in `Λ_X`; let `B'` have values in `𝔤` with `‖B'‖ ≤ δ`; let `F` be the field of the label on the
 bonds with an end in `W_h^{∼1}`, with regular data of the inner problem; and let the data of `c₂`
 be on the bonds of the layers the averages of a gauge field `F₂`, regular with `a`, whose minimal
-configuration is `F₂`.  Then the data `W` of the last stage are, on the support `X ∩ W⁺`, those of
-a field `V`, for which the two sides of the glued field of `F` and `F₂` are near the last stage,
-within `δ + ϑ`. -/
+configuration is `F₂`.  Then the data `W` of the last stage are those of a field `V`, for which the
+two sides of the glued field of `F` and `F₂` are near the last stage, within `δ + ϑ`. -/
 theorem IsRealLabelStagesAt.exists_isGluedNear {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
     {L eMc : ℕ} {K : MinimiserConstants G r L} (hS : 𝔫.MinimiserSetting K hr hG eMc)
     {a ϑ δ : ℝ} {V' : GField G (C.cellNum n)} {W F : Data G C.toScales} {F₂ : GField G C.size}
@@ -167,7 +166,7 @@ theorem IsRealLabelStagesAt.exists_isGluedNear {r : ℝ} {hr : G.IsLogRadius r} 
       ∀ b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1),
         F i b.1 b.2 = (f X).old i b.1 b.2)
     (hinner : IsRegularData 𝔫.cubeTest.hr (h𝒳.chainInnerSeq hL 𝔫.cubeTest.M₁
-      𝔫.toBoundaryParams.eMc_le_eM) (ℓ.chainNbhd P.toOperationParams 𝒳 2)
+      𝔫.toBoundaryParams.eMc_le_eM) (ℓ.chainInnerSites P.toOperationParams 𝒳)
         (ℓ.chainInnerData P.toOperationParams 𝒳 F) a)
     (hdata : ∀ i hi, ∀ b ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL
       (ℓ.bodyDomain X k)).layerBonds i hi, b ∈ C.bondsWithin i hi (ℓ.bodyDomain X k ∩
@@ -244,7 +243,7 @@ Let the data `D_h` of the field `F` of the term be regular with `a` in every com
 of the label next to `W_h(X)`.  Let the centre of `c₂` be regular with a small polydisc, and `c₂` on
 its support a gauge field `F₂` with plaquettes of the size `α`, `L²α ≤ c` and `2L²α ≤ a`.  Then the
 two sides of the glued field of `F` and `F₂` are near the last stage of `X`, within `δ + ϑ`, for a
-field `V` of which the data `W` of the last stage are formed on the support `X ∩ W⁺`. -/
+field `V` of which the data `W` of the last stage are formed. -/
 theorem exists_forall_isGluedNear_of_isRealMinimiser {r : ℝ} (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {K : MinimiserConstants G r L}, K.IsMinimalOrbit hr hG →
@@ -264,7 +263,7 @@ theorem exists_forall_isGluedNear_of_isRealMinimiser {r : ℝ} (hr : G.IsLogRadi
       (∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
         (f X).box i b ∈ G.lie ∧ ‖(f X).box i b‖ ≤ δ) →
       ∀ {F : Data G C.toScales}, (∀ X' ∈ 𝒳, IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X' 𝔫)
-        (ℓ.oldNbhd X' (P.oldOrder n) 3) (ℓ.boxHalfData P X' F) a) →
+        (ℓ.boxHalfSites P X') (ℓ.boxHalfData P X' F) a) →
       (∀ i (hi : i ≤ C.k), i ≤ P.oldOrder n →
         ∀ b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1),
           F i b.1 b.2 = (f X).old i b.1 b.2) →
@@ -303,9 +302,10 @@ theorem exists_forall_isGluedNear_of_isRealMinimiser {r : ℝ} (hr : G.IsLogRadi
       hpoly.bound_mul_radius_le hF₂.defined hF₂.eq hα hαc hαv
         fun i hi ↦ hF₂.plaqDev_le i (hi.trans ℓ.ord_le)
   exact h.exists_isGluedNear hS (by norm_num) hϑ hδ hV' hB hFX
-    (h𝒳.isRegularData_chainInnerData (𝔟 := 𝔫.toBoundaryParams) hL rfl ha hF _)
-      hdata (hreg.mono hαa) (hZ.restrict_eq_axialMinimiser H.toMinimiserUniquenessHyp H.hasCollar
-        hdata (hreg.mono hαv) hF₂.defined hF₂.eq)
+    (h𝒳.isRegularData_chainInnerData_on (Y := ℓ.supportPlus) (𝔟 := 𝔫.toBoundaryParams) hL rfl ha hF
+      inter_subset_right) hdata
+      (hreg.mono hαa) (hZ.restrict_eq_axialMinimiser H.toMinimiserUniquenessHyp H.hasCollar hdata
+        (hreg.mono hαv) hF₂.defined hF₂.eq)
 
 end Label.AreSmallOld
 

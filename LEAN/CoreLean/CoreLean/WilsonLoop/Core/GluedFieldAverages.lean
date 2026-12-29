@@ -71,7 +71,7 @@ structure IsGluedNear (k : ℕ) (W F V₂ : Data G C.toScales) (F₂ : GField G 
     Prop where
   /-- The inner problem is near the last stage. -/
   inner : h𝒳.IsLastStageNear hX hL 𝔫 (h𝒳.chainInnerSeq hL 𝔫.cubeTest.M₁
-    𝔫.toBoundaryParams.eMc_le_eM) (ℓ.chainNbhd P 𝒳 2) W (ℓ.chainInnerData P 𝒳 F) a δ
+    𝔫.toBoundaryParams.eMc_le_eM) (ℓ.chainInnerSites P 𝒳) W (ℓ.chainInnerData P 𝒳 F) a δ
   /-- The outer problem is near the last stage. -/
   outer : h𝒳.IsLastStageNear hX hL 𝔫 (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X k))
     (ℓ.bodyDomain X k ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) W V₂ a δ
@@ -114,13 +114,21 @@ theorem isGluedNear_one {k : ℕ} (hk : k ≤ 3)
       H.minimalOrbit H.a₀v_nonneg H.a₁v_nonneg (TransportRule.mean_transportsOne _ _)).symm
 
 omit [NeZero N] in
-/-- On `𝒲₂` the glued field is the minimal configuration of the inner problem. -/
+/-- On `𝒲₂` the glued field is the inner field `𝖢₂`. -/
 theorem restrict_chainNbhd_chainGluedField :
     restrict (ℓ.chainNbhd P 𝒳 2) (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) =
+      restrict (ℓ.chainNbhd P 𝒳 2) (h𝒳.chainInnerField 𝔫.toBoundaryParams hL F) :=
+  funext fun b ↦ h𝒳.chainGluedField_of_notMem hL fun h ↦ mem_compl.1 (mem_bondsIn.1 h).1
+    (mem_bondsIn.1 b.2).1
+
+omit [NeZero N] in
+/-- On `𝒲₂ ∩ W⁺` the glued field is the minimal configuration of the inner problem. -/
+theorem restrict_chainInnerSites_chainGluedField :
+    restrict (ℓ.chainInnerSites P 𝒳) (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) =
       h𝒳.chainInnerMinimiser 𝔫.toBoundaryParams hL F := by
   funext b
-  refine (h𝒳.chainGluedField_of_notMem hL fun h ↦ mem_compl.1 (mem_bondsIn.1 h).1
-    (mem_bondsIn.1 b.2).1).trans (SupportField.extend_of_mem _ _ b.2)
+  exact (h𝒳.chainGluedField_of_notMem hL fun h ↦ mem_compl.1 (mem_bondsIn.1 h).1
+    (mem_inter.1 (mem_bondsIn.1 b.2).1).1).trans (SupportField.extend_of_mem _ _ b.2)
 
 omit [NeZero N] in
 /-- On a bond with its blocks in `𝒲₂` the averages of the glued field are those of the inner
@@ -129,8 +137,7 @@ theorem averages_chainGluedField_of_subset_chainNbhd {i : ℕ} (hi : i ≤ C.k)
     {b : Fin 4 × Site (C.cellNum i)} (hb : C.bondCells hi b ⊆ ℓ.chainNbhd P 𝒳 2) :
     Data.averages 𝔫.cubeTest.hr (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) i b.1 b.2 =
       Data.averages 𝔫.cubeTest.hr (h𝒳.chainInnerField 𝔫.toBoundaryParams hL F) i b.1 b.2 :=
-  Data.averages_apply_congr_of_restrict_eq (h𝒳.restrict_chainNbhd_chainGluedField.trans
-    (restrict_extend _ _).symm) hi hb
+  Data.averages_apply_congr_of_restrict_eq h𝒳.restrict_chainNbhd_chainGluedField hi hb
 
 omit [NeZero N] in
 /-- On a bond with its blocks outside `𝒲₂` the averages of the glued field are those of the outer
@@ -149,7 +156,7 @@ the glued field is `1`. -/
 theorem IsGluedNear.averages_eq_one {k : ℕ} (hk : k ≤ 3)
     (h : h𝒳.IsGluedNear hX hL 𝔫 k W F V₂ F₂ a δ)
     (H₁ : (h𝒳.chainInnerSeq hL 𝔫.cubeTest.M₁ 𝔫.toBoundaryParams.eMc_le_eM).MinimiserUniquenessHyp
-      𝔫.cubeTest.hr (ℓ.chainNbhd P 𝒳 2) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      𝔫.cubeTest.hr (ℓ.chainInnerSites P 𝒳) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (H₂ : (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X k)).MinimiserUniquenessHyp
       𝔫.cubeTest.hr (ℓ.bodyDomain X k ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) 𝔫.cubeTest.hG
         𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃) (hM₁ : 0 < 𝔫.cubeTest.M₁) (heMc : 1 ≤ 𝔫.cubeTest.eMc)
@@ -161,6 +168,8 @@ theorem IsGluedNear.averages_eq_one {k : ℕ} (hk : k ≤ 3)
   obtain ⟨hc₁, hc₂⟩ := Scales.mem_bondsWithin.1 hbc
   have hX₁ := (mem_inter.1 hc₁).2
   have hX₂ := (mem_inter.1 hc₂).2
+  have hplus := (h𝒳.chainCollar_inter_unionSites_subset_componentSupport hX).trans
+    (ℓ.componentSupport_subset_supportPlus X)
   have hU : (C.cells j hj).IsUnion (ℓ.chainNbhd P 𝒳 2) :=
     h𝒳.isUnion_chainNbhd_of_le (e := j) (by omega) _ 2
   by_cases hiff : (C.cells j hj).centre b.2 ∈ ℓ.chainNbhd P 𝒳 2 ↔
@@ -169,7 +178,8 @@ theorem IsGluedNear.averages_eq_one {k : ℕ} (hk : k ≤ 3)
     · rw [h𝒳.averages_chainGluedField_of_subset_chainNbhd hj
         (C.bondCells_subset hj hU h₁ (hiff.1 h₁))]
       refine h.inner.averages_eq_one h𝒳 H₁ ha (𝔱 := 𝔫.𝔱) ?_ hb
-        (Scales.mem_bondsWithin.2 ⟨h₁, hiff.1 h₁⟩) hbc
+        (Scales.mem_bondsWithin.2 ⟨mem_inter.2 ⟨h₁, hplus hc₁⟩, mem_inter.2 ⟨hiff.1 h₁, hplus hc₂⟩⟩)
+          hbc
       exact (restrict_extend _ _).trans (congrFun (H₁.measurableAxialMinimiser_eq 𝔫.𝔱) _)
     · have h₂ := mt hiff.2 h₁
       rw [h𝒳.averages_chainGluedField_of_subset_chainOuterRegion hj
@@ -197,12 +207,12 @@ theorem IsGluedNear.averages_eq_one {k : ℕ} (hk : k ≤ 3)
       (C.centre_cells_zero_cast_add_unit _ μ)
   rw [e₁, e₂] at hiff
   rw [h𝒳.chainGluedField_of_notMem hL (b := (μ, z.cast C.cellNum_zero)) fun h ↦ ?_]
-  · exact SupportField.extend_of_notMem _ _ fun h ↦ hiff (iff_of_true (mem_bondsIn.1 h).1
+  · exact h𝒳.chainInnerField_of_notMem hL fun h ↦ hiff (iff_of_true (mem_bondsIn.1 h).1
       (mem_bondsIn.1 h).2)
   · exact hiff (iff_of_false (mem_compl.1 (mem_bondsIn.1 h).1) (mem_compl.1 (mem_bondsIn.1 h).2))
 
 /-- **The averages of the glued field next to `∂𝒲₂` are near `1`** (Core, `prop:chain-regular`):
-if the glued field is regular with `α₀` on `𝖻_X^{∼k}`, then on a bond of the collar in `X` of a
+if the glued field is regular with `α₀` on `𝖻_X^{∼k} ∩ W⁺`, then on a bond of the collar in `X` of a
 scale `i ≤ h` with no end in `Ω''_{i+1}` its average is within `A α₀` of `1`, since it is `1` on the
 layers of the cut sequence and its plaquettes are small in between
 (`exists_norm_averages_sub_one_le_of_layerBonds`). `A` depends on `r_G` only. -/
@@ -214,10 +224,10 @@ theorem exists_bondDeviation_averages_chainGluedField_one_le {r : ℝ} (hr : G.I
       {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳} {hL : 28 ≤ C.L} {k : ℕ}, k ≤ 3 →
       ∀ {W F V₂ : Data G C.toScales} {F₂ : GField G C.size} {a α₀ δ : ℝ}, a ≤ K.a₁v → 0 ≤ α₀ →
       α₀ ≤ c → h𝒳.IsGluedNear hX hL 𝔫 k W F V₂ F₂ a δ →
-      restrict (ℓ.bodyDomain X k) (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) ∈
+      restrict (ℓ.bodyDomain X k ∩ ℓ.supportPlus) (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) ∈
         regularFields ((h𝒳.chainOldSeq hL).localisedSeq 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁
           (ℓ.bodyDomain X k) 𝔫.cubeTest.heMc 𝔫.toBoundaryParams.eMc_le_eM le_rfl n ℓ.ord_le)
-            (ℓ.bodyDomain X k) 𝔫.cubeTest.hG α₀ →
+            (ℓ.bodyDomain X k ∩ ℓ.supportPlus) 𝔫.cubeTest.hG α₀ →
       ∀ {i : ℕ} {hi : i ≤ C.k}, i ≤ P.oldOrder n →
       ∀ b ∈ C.bondsWithin i hi (ℓ.chainCollar P 𝒳 ∩ (C.pi n ℓ.ord_le).unionSites X),
         b ∉ C.bondsMeeting i hi (ℓ.chainOldΩ P 𝒳 (i + 1)) →
@@ -247,12 +257,15 @@ theorem exists_bondDeviation_averages_chainGluedField_one_le {r : ℝ} (hr : G.I
       ((CubeGrid.isUnion_unionSites X).of_dvd
         ((Scales.cells_side_dvd_cells hh ℓ.ord_le (h𝒳 X hX).oldOrder_lt.le).trans
           (C.cells_side_dvd_pi ℓ.ord_le)))
-  have hsub : ℓ.chainCollar P 𝒳 ∩ (C.pi n ℓ.ord_le).unionSites X ⊆ ℓ.bodyDomain X k ∩
+  have hsub : ℓ.chainCollar P 𝒳 ∩ (C.pi n ℓ.ord_le).unionSites X ⊆
+      (ℓ.bodyDomain X k ∩ ℓ.supportPlus) ∩
       ((h𝒳.chainOldSeq hL).localisedSeq 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁ (ℓ.bodyDomain X k)
         𝔫.cubeTest.heMc 𝔫.toBoundaryParams.eMc_le_eM le_rfl n ℓ.ord_le).Ω (P.oldOrder n) :=
     fun x hx ↦ by
       obtain ⟨hxc, hxX⟩ := mem_inter.1 hx
-      exact mem_inter.2 ⟨unionSites_subset_bodyDomain hxX, mem_inter.2
+      exact mem_inter.2 ⟨mem_inter.2 ⟨unionSites_subset_bodyDomain hxX,
+        ℓ.componentSupport_subset_supportPlus X
+          (h𝒳.chainCollar_inter_unionSites_subset_componentSupport hX hx)⟩, mem_inter.2
         ⟨h𝒳.chainCollar_subset_chainOldΩ hxc, (minimalΩ_of_le (P.oldOrder_le n)).ge
           (unionSites_subset_minimalDomain_bodyDomain hL 𝔫.toBoundaryParams (P.oldOrder_le n) hxX)⟩⟩
   have hB : 0 ≤ A * α₀ := mul_nonneg (by linarith) hα₀
@@ -270,14 +283,12 @@ theorem exists_bondDeviation_averages_chainGluedField_one_le {r : ℝ} (hr : G.I
       hreg (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) hh (hx.trans hsub)
 
 /-- **The last stage of a component and the glued field have nearly the same averages** on the
-layers of the label in `X^{∼-1}`, at the bonds with both ends in `W⁺` (Core,
-`lem:third-link-identity`, `prop:chain-regular`, used in the proof of `eq:third-constraint`): within
-`A(1 + B₆)(B₃ a + α₀ + δ)`, for the glued field of two problems near the last stage (`IsGluedNear`),
-regular with `α₀` on `𝖻_X^{∼k}`, `k ≤ 3`. Inside `𝒲₂` and outside it this is the comparison of two
-minimal configurations (`exists_bondDeviation_averages_le_of_isLastStageNear`); next to `∂𝒲₂` both
-averages are near `1`. `A` and `c` depend on `G`, `r_G` and `L` only.  The last stage
-`U^{(d)}_{n,X}` is a configuration on the support `X ∩ W⁺` (`def:successive-sequences`(iii)), so the
-ends of the bond lie in `W⁺`. -/
+layers of the label in `X^{∼-1} ∩ W⁺` (Core, `lem:third-link-identity`, `prop:chain-regular`, used
+in the proof of `eq:third-constraint`): within `A(1 + B₆)(B₃ a + α₀ + δ)`, for the glued field of
+two problems near the last stage (`IsGluedNear`), regular with `α₀` on `𝖻_X^{∼k} ∩ W⁺`, `k ≤ 3`.
+Inside `𝒲₂` and outside it this is the comparison of two minimal configurations
+(`exists_bondDeviation_averages_le_of_isLastStageNear`); next to `∂𝒲₂` both averages are near `1`.
+`A` and `c` depend on `G`, `r_G` and `L` only. -/
 theorem exists_bondDeviation_averages_chainGluedField_le {r : ℝ} (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
@@ -289,10 +300,10 @@ theorem exists_bondDeviation_averages_chainGluedField_le {r : ℝ} (hr : G.IsLog
       ∀ {W F V₂ : Data G C.toScales} {F₂ : GField G C.size} {a α₀ δ : ℝ}, 0 ≤ a → 0 ≤ α₀ →
       α₀ ≤ c → 0 ≤ δ → Kd.Cd' * (A * ((1 + Kd.B₆) * (K.B₃ * a + δ))) ≤ K.a₁v →
       h𝒳.IsGluedNear hX hL 𝔫 k W F V₂ F₂ a δ →
-      restrict (ℓ.bodyDomain X k) (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) ∈
+      restrict (ℓ.bodyDomain X k ∩ ℓ.supportPlus) (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) ∈
         regularFields ((h𝒳.chainOldSeq hL).localisedSeq 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁
           (ℓ.bodyDomain X k) 𝔫.cubeTest.heMc 𝔫.toBoundaryParams.eMc_le_eM le_rfl n ℓ.ord_le)
-            (ℓ.bodyDomain X k) 𝔫.cubeTest.hG α₀ →
+            (ℓ.bodyDomain X k ∩ ℓ.supportPlus) 𝔫.cubeTest.hG α₀ →
       ∀ {U : GField G C.size},
       restrict (ℓ.componentSupport X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W →
       ∀ {i : ℕ} (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
@@ -341,9 +352,9 @@ theorem exists_bondDeviation_averages_chainGluedField_le {r : ℝ} (hr : G.IsLog
     exact mul_le_mul (by linarith) hT' hT₀ (by linarith)
   have hbX := Scales.bondsWithin_mono (componentInterior_subset X) hbI
   have hcellsX := bondCells_subset_unionSites_of_mem_layerBonds hb hbX
-  have hcellsP : C.bondCells hi b ⊆ ℓ.componentSupport X := subset_inter hcellsX
-    (ℓ.containsLayerBlocks_supportPlus i hi b hb (Scales.mem_bondsWithin.1 hbP).1
-      (Scales.mem_bondsWithin.1 hbP).2)
+  have hcellsP := ℓ.containsLayerBlocks_supportPlus i hi b hb (Scales.mem_bondsWithin.1 hbP).1
+    (Scales.mem_bondsWithin.1 hbP).2
+  have hcellsS : C.bondCells hi b ⊆ ℓ.componentSupport X := subset_inter hcellsX hcellsP
   -- next to the surface both averages are near `1`
   have hnear (hih : i ≤ P.oldOrder n) (hbY : b ∈ C.bondsWithin i hi
       (ℓ.chainCollar P 𝒳 ∩ (C.pi n ℓ.ord_le).unionSites X))
@@ -381,13 +392,13 @@ theorem exists_bondDeviation_averages_chainGluedField_le {r : ℝ} (hr : G.IsLog
   obtain hbW | hbY | ⟨hih, hbY, hbn⟩ :=
     h𝒳.bondCells_subset_or_mem_chainCollar hL hX 𝔫.eMc_add_two_le hb hbX
   · -- inside `𝒲₂`
+    have hbW' : C.bondCells hi b ⊆ ℓ.chainInnerSites P 𝒳 := subset_inter hbW hcellsP
     rw [bondDeviation_congr rfl (h𝒳.averages_chainGluedField_of_subset_chainNbhd hi hbW)]
     obtain ⟨S, hS₂⟩ := h𝒳.exists_support_chainInnerSeq hL h𝔟
     have HU := (h𝔟.minimiserHyp_chainInnerSeq h𝒳 hL hS.isMinimalOrbit).toMinimiserUniquenessHyp
     refine (H₂ hS h𝔱 hKd hMc hBc₂ S ha hδ hε' (hS₂.symm ▸ hN.inner) hU
-      (F := h𝒳.chainInnerField 𝔫.toBoundaryParams hL F) ?_
-        (hS₂.symm ▸ subset_inter hcellsP hbW) (hside hN.inner hbW)).trans
-          (ENNReal.ofReal_le_ofReal hAT)
+      (F := h𝒳.chainInnerField 𝔫.toBoundaryParams hL F) ?_ (hS₂.symm ▸ subset_inter hcellsS hbW')
+        (hside hN.inner hbW')).trans (ENNReal.ofReal_le_ofReal hAT)
     rw [hS₂, ← h𝔱.transport_eq]
     exact (restrict_extend _ _).trans (congrFun (HU.measurableAxialMinimiser_eq 𝔫.𝔱) _)
   · -- outside `𝒲₂`
@@ -398,7 +409,7 @@ theorem exists_bondDeviation_averages_chainGluedField_le {r : ℝ} (hr : G.IsLog
         ℓ.bodyDomain X k ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) := fun x hx ↦
       h𝒳.unionSites_sdiff_chainNbhd_subset hX hk (mem_sdiff.2 ⟨hcellsX hx, mem_compl.1 (hbY hx)⟩)
     exact (H₂ hS h𝔱 hKd hMc hBc₂ S ha hδ hε' (hS₂.symm ▸ hN.outer) hU
-      (hS₂.symm ▸ hN.restrict_eq) (hS₂.symm ▸ subset_inter hcellsP hbS)
+      (hS₂.symm ▸ hN.restrict_eq) (hS₂.symm ▸ subset_inter hcellsS hbS)
         (hside hN.outer hbS)).trans (ENNReal.ofReal_le_ofReal hAT)
   · exact hnear hih hbY hbn
 

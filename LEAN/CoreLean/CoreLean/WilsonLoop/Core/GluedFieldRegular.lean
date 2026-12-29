@@ -11,12 +11,12 @@ public import CoreLean.WilsonLoop.Core.InnerRegular
 
 The third field `𝐇₁` of the chain is formed at the pair whose configuration is the second
 configuration `c₂` on the bonds of the outer region `𝒴`, and on the others the configuration `U₂` of
-the fields of the term, continued by `1` across the surface `∂𝒲₂` (Core,
-`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:chain-fields`).  At a real pair `c₂` is on its
-support a gauge field `F₂`, so that this configuration is a gauge field `𝖦'`.  This file proves for
-the body of a component `X` that `𝖦'` lies on `𝖻_X^{∼1}` in the set `𝔘(C a)` of the old sequence and
-of that of the label, if the data `D_h` of the fields of the term are regular with `a` and the
-plaquettes of `F₂` are small.
+the fields of the term, continued by `1` across the surface `∂𝒲₂` (Core, `Continuum Limit
+Drafts/BALABAN_CORE.tex`, `def:chain-fields`).  At a real pair `c₂` is on its support a gauge field
+`F₂`, so that this configuration is a gauge field `𝖦'`.  This file proves for the body of a
+component `X` that `𝖦'` lies on `𝖻_X^{∼1} ∩ W⁺` in the set `𝔘(C a)` of the old sequence and of that
+of the label, if the data `D_h` of the fields of the term are regular with `a` and the plaquettes of
+`F₂` are small.
 
 ## Main definitions
 
@@ -334,10 +334,11 @@ variable [NeZero N] {k : ℕ} (hk : k ≤ 3) {F : Data G C.toScales} {F₂ : GFi
 
 include hX hk in
 /-- **The glued field is regular for the old sequence** (Core, `lem:glued-admissible`(i)), localised
-to `𝖻_X^{∼k}`.  Let `𝖢₂` satisfy `lem:inner-regular` with `α`, let `F₂` lie on `𝖻_X^{∼k} ∩ 𝒴` in the
-set `𝔘(α)` of the outer part of the cut sequence, with data which are trivial in `𝒲₃`, and let it be
-a small move of the trivial field next to the surface.  Then `𝖦'` lies in the set `𝔘(α)` of the old
-sequence on `𝖻_X^{∼k}`.
+to `𝖻_X^{∼k}`, on the support `𝖻_X^{∼k} ∩ W⁺` (the convention after
+`def:successive-sequences`).  Let `𝖢₂` satisfy `lem:inner-regular` with `α`, let `F₂` lie on
+`𝖻_X^{∼k} ∩ 𝒴` in the set `𝔘(α)` of the outer part of the cut sequence, with data which are trivial
+in `𝒲₃`, and let it be a small move of the trivial field next to the surface.  Then `𝖦'` lies in the
+set `𝔘(α)` of the old sequence on `𝖻_X^{∼k} ∩ W⁺`.
 
 Next to every site `𝖦'` is `F₂`, continued by `1`, or `𝖢₂`: if a neighbour lies in `𝒲₂`, then `F₂`
 is trivial on the bonds of `𝒴` there. -/
@@ -359,9 +360,9 @@ theorem restrict_chainGluedField_mem_regularFields (hM₁ : 0 < 𝔟.M₁) (hα 
       ∀ z ∈ ℓ.bodyDomain X k ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) ∩
           ℓ.chainStrip P 𝒳 (chainWidth C n P / 2),
         comparisonFieldSize (1 : GField G C.size) H (C.spacing (P.oldOrder n)) z ≤ θ) :
-    SupportField.restrict (ℓ.bodyDomain X k) (h𝒳.chainGluedField 𝔟 hL F F₂) ∈
+    SupportField.restrict (ℓ.bodyDomain X k ∩ ℓ.supportPlus) (h𝒳.chainGluedField 𝔟 hL F F₂) ∈
       regularFields ((h𝒳.chainOldSeq hL).localisedSeq 𝔟.eMc 𝔟.M₁ (ℓ.bodyDomain X k) 𝔟.heMc
-        𝔟.eMc_le_eM le_rfl n ℓ.ord_le) (ℓ.bodyDomain X k) 𝔟.hG α := by
+        𝔟.eMc_le_eM le_rfl n ℓ.ord_le) (ℓ.bodyDomain X k ∩ ℓ.supportPlus) 𝔟.hG α := by
   set Y := ℓ.bodyDomain X k
   set S := Y ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)
   have hS : ∀ {x}, x ∈ Y → x ∈ ℓ.chainOuterRegion P 𝒳 → x ∈ S := fun hx hx' ↦
@@ -406,21 +407,26 @@ theorem restrict_chainGluedField_mem_regularFields (hM₁ : 0 < 𝔟.M₁) (hα 
         (SupportField.extend_of_mem 1 (SupportField.restrict S F₂)
           (bondsIn_mono inter_subset_left hb))
   refine restrict_mem_regularFields_of_local fun x _ ↦ ?_
+  have hYW : siteNbhd {x} 1 ∩ (Y ∩ ℓ.supportPlus) ⊆ siteNbhd {x} 1 ∩ Y :=
+    inter_subset_inter subset_rfl inter_subset_left
   rcases htriv x with h | h
   · refine ⟨_, _, _, _, Y, _, houter, eqOnBondsIn_toConfig_iff.2 fun b hb ↦ ?_, fun y hy ↦
-      ⟨(mem_inter.1 hy).2, fun _ ↦ id⟩⟩
+      ⟨(mem_inter.1 (hYW hy)).2, fun _ ↦ id⟩⟩
+    replace hb := bondsIn_mono hYW hb
     obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
     exact (h𝒳.chainGluedField_of_mem hL (bondsIn_mono h hb)).trans
       (SupportField.extend_of_mem 1 (SupportField.restrict S F₂) (mem_bondsIn.2
         ⟨hS (mem_inter.1 h₁).2 (h h₁), hS (mem_inter.1 h₂).2 (h h₂)⟩)).symm
-  · refine ⟨_, _, _, _, univ, _, hin.mem_regularFields, eqOnBondsIn_toConfig_iff.2 fun b hb ↦ ?_,
-      fun y _ ↦ ⟨mem_univ y, fun j hy ↦ DomainSeq.localisedSeq_Ω_subset j hy⟩⟩
+  · refine ⟨_, _, _, _, _, _, hin.mem_regularFields, eqOnBondsIn_toConfig_iff.2 fun b hb ↦ ?_,
+      fun y hy ↦ ⟨(mem_inter.1 (mem_inter.1 hy).2).2, fun j hy ↦
+        DomainSeq.localisedSeq_Ω_subset j hy⟩⟩
+    replace hb := bondsIn_mono hYW hb
     by_cases hbY : b ∈ bondsIn (ℓ.chainOuterRegion P 𝒳)
     · obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
       obtain ⟨h₁', h₂'⟩ := mem_bondsIn.1 hbY
       refine (h𝒳.chainGluedField_of_mem hL hbY).trans ((h b hb (mem_bondsIn.2
         ⟨hS (mem_inter.1 h₁).2 h₁', hS (mem_inter.1 h₂).2 h₂'⟩)).trans ?_)
-      exact (SupportField.extend_of_notMem 1 _ fun hbW ↦
+      exact (h𝒳.chainInnerField_of_notMem hL fun hbW ↦
         mem_compl.1 h₁' (mem_bondsIn.1 hbW).1).symm
     · exact h𝒳.chainGluedField_of_notMem hL hbY
 
@@ -459,8 +465,8 @@ size `M_c` the following holds.  Let the data `D_h` of the fields `F` of the ter
 every component with a constant `0 ≤ a ≤ a₂`.  Let the centre of the second configuration `c₂` of
 the body be regular with a small polydisc, and let `c₂` be on its support a gauge field `F₂` with
 plaquettes of the size `α` in the units of its sequence, `L²α ≤ c` and `2L²α ≤ a`.  Then the gauge
-field `𝖦'`, which is `F₂` on the bonds of `𝒴` and `𝖢₂` on the others, lies on `𝖻_X^{∼1}` in the set
-`𝔘(C a)`, `C = B₃ max{1, 40 L⁸ C_c C_s}`, of the old sequence localised to `𝖻_X^{∼1}`, and so in
+field `𝖦'`, which is `F₂` on the bonds of `𝒴` and `𝖢₂` on the others, lies on `𝖻_X^{∼1} ∩ W⁺` in the
+set `𝔘(C a)`, `C = B₃ max{1, 40 L⁸ C_c C_s}`, of the old sequence localised to `𝖻_X^{∼1}`, and so in
 that of the sequence of the label localised there.
 
 For the Core take `a = max(a_⋆, 2L²α) ≤ a₂`.  With the same `C_s`, the first contribution
@@ -476,7 +482,7 @@ theorem MinimiserConstants.exists_forall_eventually_chainGluedField_mem_regularF
           {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
           (hL : 28 ≤ C.L) {X : Finset (C.pi n ℓ.ord_le).Idx}, X ∈ 𝒳 →
         ∀ {F : Data G C.toScales} {a : ℝ}, 0 ≤ a → a ≤ a₂ →
-          (∀ X ∈ 𝒳, IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+          (∀ X ∈ 𝒳, IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
             (ℓ.boxHalfData P X F) a) →
         ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
           {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
@@ -492,15 +498,15 @@ theorem MinimiserConstants.exists_forall_eventually_chainGluedField_mem_regularF
               𝔫.cubeTest.a₀v (h𝒳.secondLink 𝔫.toBoundaryParams hL (𝒵.chainAt (f X)))
                 (h𝒳.bodySecondData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃) F₂ α →
           0 ≤ α → (L : ℝ) ^ 2 * α ≤ c → 2 * ((L : ℝ) ^ 2 * α) ≤ a →
-          SupportField.restrict (ℓ.bodyDomain X 1)
+          SupportField.restrict (ℓ.bodyDomain X 1 ∩ ℓ.supportPlus)
               (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) ∈
             regularFields ((h𝒳.chainOldSeq hL).localisedSeq 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁
               (ℓ.bodyDomain X 1) 𝔫.cubeTest.heMc 𝔫.toBoundaryParams.eMc_le_eM le_rfl n ℓ.ord_le)
-                (ℓ.bodyDomain X 1) 𝔫.cubeTest.hG (K.cutFactor Q Cs * a) ∧
-          SupportField.restrict (ℓ.bodyDomain X 1)
+                (ℓ.bodyDomain X 1 ∩ ℓ.supportPlus) 𝔫.cubeTest.hG (K.cutFactor Q Cs * a) ∧
+          SupportField.restrict (ℓ.bodyDomain X 1 ∩ ℓ.supportPlus)
               (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) ∈
-            regularFields (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 1)) (ℓ.bodyDomain X 1)
-              𝔫.cubeTest.hG (K.cutFactor Q Cs * a) := by
+            regularFields (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 1))
+              (ℓ.bodyDomain X 1 ∩ ℓ.supportPlus) 𝔫.cubeTest.hG (K.cutFactor Q Cs * a) := by
   obtain ⟨c, hc, Hreg⟩ :=
     DomainSeq.IsRegularCentre.exists_regular_of_centredMinimiser_eq (N := N) hr hG L
   obtain ⟨c', hc', Hmin⟩ := exists_isRegularMinimiser_of_isRealMinimiser (N := N) hr hG L
@@ -543,8 +549,8 @@ theorem MinimiserConstants.exists_forall_eventually_chainGluedField_mem_regularF
   have hsurf := h𝒳.exists_outer_eq_spacingMove_one hX hL (by norm_num) h𝔟 hT hMc ha₀ ha
     (hreg.mono hαa) hmin hV
   have hin := h𝒳.isInnerRegular hL h𝔟 hK hT ha₂v hMc ha₀ ha (hθ a ha₀ ha)
-    (h𝒳.isRegularData_chainInnerData (𝔟 := 𝔫.toBoundaryParams) hL rfl ha₀ hF
-      (ℓ.chainNbhd P.toOperationParams 𝒳 2))
+    (h𝒳.isRegularData_chainInnerData_on (Y := ℓ.supportPlus) (𝔟 := 𝔫.toBoundaryParams) hL rfl ha₀ hF
+      (W := ℓ.chainInnerSites P.toOperationParams 𝒳) inter_subset_right)
   have hα' := (mul_nonneg K.B₃_nonneg ha₀).trans (K.B₃_mul_le_cutFactor_mul Q Cs ha₀)
   have hglued := h𝒳.restrict_chainGluedField_mem_regularFields hX hL (by norm_num)
     (h𝔟.M₁_eq.symm ▸ K.M₁_pos) hα' hin (regularFields_mono ((mul_le_mul_of_nonneg_left hαa

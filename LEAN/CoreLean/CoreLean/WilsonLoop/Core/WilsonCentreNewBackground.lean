@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoxCentreChange
+public import CoreLean.WilsonLoop.Core.LabelFieldOffSupport
 public import CoreLean.WilsonLoop.Core.OperationTestsBox
 public import CoreLean.WilsonLoop.Core.WilsonTailAtConstructionPairs
 public import CoreLean.WilsonLoop.Core.WilsonTailAtNewBackground
@@ -110,70 +111,6 @@ theorem IsSecondCentre.of_areBoxCentres {t tΛ : ℝ} {k : ℕ}
 
 end AreSmallOld
 
-namespace IsSmallOld
-
-omit [NeZero N] in
-/-- **Off `W⁺` the field of the label on the layer zero in `X` is the field `F`** (Core,
-`def:label`, the convention after `def:successive-sequences`, `def:label-data`(i)): for the data
-`W = 𝖵^{(N)}_X` of the last stage formed with `F`, at a bond of `X` which does not lie in `W⁺` and
-has no end in `Ω₁`, the field `c^{(0)}_X`, continued by the data of the layer zero, is `F`.  Such a
-bond meets `W_h^{∼1}` and lies in `W_h^{∼3}`. -/
-theorem realLabelField_zero_apply_of_notMem_bondsIn {X : Finset (C.pi n ℓ.ord_le).Idx}
-    (hX : ℓ.IsSmallOld P.toOperationParams X) {W F : Data G C.toScales}
-    {Vn : Config N (C.cellNum n)} {V₀ : ComplexData N C.toScales}
-    {B' : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ}
-    (hW : W.toComplex = hX.lastStageData hL 𝔫 Vn V₀ B' F.toComplex)
-    (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG) {b : Fin 4 × Site C.size}
-    (hb : b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X)) (hbW : b ∉ bondsIn ℓ.supportPlus)
-    (h₀ : b.2 ∉ ℓ.Ω 1) (h₁ : b.2 + unit _ b.1 ∉ ℓ.Ω 1) :
-    hX.realLabelField hL 𝔫 W B 0 b.1 b.2 = F.background b.1 b.2 := by
-  obtain ⟨μ, x⟩ := b
-  obtain ⟨hx, hx'⟩ := mem_bondsIn.1 hb
-  have hbs : (μ, x) ∉ bondsIn (ℓ.componentSupport X) := fun h ↦
-    hbW (bondsIn_mono (ℓ.componentSupport_subset_supportPlus X) h)
-  -- an end off `W⁺` lies in every `W_h^{∼k}`
-  have hold {y : Site C.size} (hy : y ∈ (C.pi n ℓ.ord_le).unionSites X) (hyW : y ∉ ℓ.supportPlus)
-      (k : ℕ) : y ∈ ℓ.oldNbhd X (P.oldOrder n) k := by
-    by_contra h
-    exact hyW (ℓ.componentSupport_subset_supportPlus X
-      (hX.mem_componentSupport_of_notMem_oldNbhd hy h))
-  have hW' : x ∉ ℓ.supportPlus ∨ x + unit _ μ ∉ ℓ.supportPlus :=
-    not_and_or.1 fun h ↦ hbW (mem_bondsIn.2 h)
-  have h3 : x ∈ ℓ.oldNbhd X (P.oldOrder n) 3 ∧ x + unit _ μ ∈ ℓ.oldNbhd X (P.oldOrder n) 3 := by
-    rcases hW' with h | h
-    · exact ⟨hold hx h 3, hX.mem_oldNbhd_succ_of_dinf_le_one (hold hx h 2)
-        ((Blocks.dinf_comm _ _).trans_le (dinf_add_unit x μ))⟩
-    · exact ⟨hX.mem_oldNbhd_succ_of_dinf_le_one (hold hx' h 2) (dinf_add_unit x μ), hold hx' h 3⟩
-  have h1 : x ∈ ℓ.oldNbhd X (P.oldOrder n) 1 ∨ x + unit _ μ ∈ ℓ.oldNbhd X (P.oldOrder n) 1 :=
-    hW'.imp (fun h ↦ hold hx h 1) fun h ↦ hold hx' h 1
-  have hc := C.centre_cells_zero_cast x
-  have hce := C.centre_cells_zero_cast_add_unit x μ
-  have hΩ := hX.stageLocalSeq_zero_Ω_subset hL 𝔫 1
-  have hl : (μ, x.cast C.cellNum_zero.symm) ∈
-      (hX.stageLocalSeq hL 𝔫 0).layerBonds 0 (Nat.zero_le _) := by
-    rw [DomainSeq.mem_layerBonds]
-    exact ⟨.inl (DomainSeq.Ω_zero _ ▸ mem_univ _),
-      fun h ↦ h₀ (Eq.subst (motive := (· ∈ ℓ.Ω 1)) hc (hΩ h)),
-      fun h ↦ h₁ (Eq.subst (motive := (· ∈ ℓ.Ω 1)) hce (hΩ h))⟩
-  have hY : (μ, x.cast C.cellNum_zero.symm) ∈
-      C.bondsWithin 0 (Nat.zero_le _) (ℓ.oldNbhd X (P.oldOrder n) 3) :=
-    Scales.mem_bondsWithin.2
-      ⟨Eq.subst (motive := (· ∈ ℓ.oldNbhd X (P.oldOrder n) 3)) hc.symm h3.1,
-        Eq.subst (motive := (· ∈ ℓ.oldNbhd X (P.oldOrder n) 3)) hce.symm h3.2⟩
-  have hM : (μ, x.cast C.cellNum_zero.symm) ∈
-      C.bondsMeeting 0 (Nat.zero_le _) (ℓ.oldNbhd X (P.oldOrder n) 1) :=
-    Scales.mem_bondsMeeting.2 (h1.imp
-      (Eq.subst (motive := (· ∈ ℓ.oldNbhd X (P.oldOrder n) 1)) hc.symm)
-      (Eq.subst (motive := (· ∈ ℓ.oldNbhd X (P.oldOrder n) 1)) hce.symm))
-  calc hX.realLabelField hL 𝔫 W B 0 μ x = (hX.realLabelData hL 𝔫 W B 0).background μ x :=
-        SupportField.extend_of_notMem _ _ hbs
-    _ = hX.realLabelData hL 𝔫 W B 0 0 μ (x.cast C.cellNum_zero.symm) :=
-        GField.cast_apply_eq C.cellNum_zero _ μ x
-    _ = F 0 μ (x.cast C.cellNum_zero.symm) := realLabelData_apply_of_mem_bondsMeeting hW B hl hY hM
-    _ = F.background μ x := (GField.cast_apply_eq C.cellNum_zero _ μ x).symm
-
-end IsSmallOld
-
 namespace RChoice
 
 variable {X : Finset (C.pi n ℓ.ord_le).Idx} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
@@ -239,14 +176,15 @@ theorem IsNewBackgroundBodyCentre.isWilsonPartCentreAt {r : ℝ} {L : ℕ}
   exact { H' with
     chain_base := hchain ▸ H.chain.base_eq
     chain_labelData := by rw [hchain, H.chain.hasLabelData X hXc, hdata, hcoord]
+    body_off := fun b hb hbP ↦ by
+      -- off `W⁺` both are the field `V₀` of the label
+      rw [hchain, H.chain.field₁_eq,
+        SupportField.extend_of_notMem _ _ fun h ↦ hbP (bondsIn_mono inter_subset_right h),
+        backgroundField_eq, SupportField.extend_of_notMem _ _ hbP,
+        H'.label.isRegularCentre.field_eq 0 ((hρ X hX).oldOrder_lt.le),
+        IsSmallOld.realLabelField_apply_eq_background H'.label.data_eq _ 0 hb hbP, hf]
+      rfl
     body_isRegularData := by rwa [AreSmallOld.bodyCentre, hchainAt]
-    body_field := fun b hb hbW h₀ h₁ ↦ by
-      have hfo : (f X).old = V₀ := by rw [hf]; rfl
-      rw [hchain, H.chain.field₁_eq, SupportField.extend_of_notMem _ _
-        (fun h ↦ hbW (bondsIn_mono inter_subset_right h)), Label.backgroundField_eq,
-        SupportField.extend_of_notMem _ _ hbW,
-        H'.label.isRegularCentre.field_eq 0 (P.oldOrder_le n),
-        (hρ X hX).realLabelField_zero_apply_of_notMem_bondsIn H'.label.data_eq _ hb hbW h₀ h₁, hfo]
     body :=
       { data_eq := rfl
         restrict_field := by
@@ -433,7 +371,7 @@ theorem exists_isRegularData_thirdLink {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ
   obtain ⟨c₂, hc₂, Hlabel⟩ := IsChainRegularTerm.exists_labelDataHyp (G := G) hr L
   refine ⟨min c₁ c₂, A, lt_min hc₁ hc₂, hA, ?_⟩
   intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd Kc eMc ε₁ α₀ α₁ a c' R s B₃ ϑ εp εb α z Vt V W₀ v Θ hn ha haε
-    haα hα₁ H hthird PN hN _ hO hK ε hAε hε Vn hVn X hX ε' U 𝒵 H𝒵
+    haα hα₁ H hthird PN hN hCd hO hK ε hAε hε Vn hVn X hX ε' U 𝒵 H𝒵
   have Hc := H.chainHyp hK hVn
   have hmin := hO.minimiserSetting.isMinimalOrbit
   have hα₀ : 0 < α₀ := (mul_pos K'.B₃_pos ha).trans_le haα
@@ -450,13 +388,15 @@ theorem exists_isRegularData_thirdLink {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ
     exact H𝒵.chain.restrict_base.trans H.chainNewMember_gauge
   refine (Hthird hCL h𝔫 Hc H₀ hα₀ hα₁ hn (hN.of_B₃_mul_a₁v_le
     (hN.B₃_mul_a₁v_le.trans (min_le_left _ _))) hO
-    (hρ.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams) ?_
+    (hρ.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams)
+    ?_
     (hε.trans_eq Hc.isOfMinimiser.a₁v_eq.symm) H𝒵.chain.toIsNewBackgroundCentre H𝒵.chain.field₁_eq
     (R := R) (s := s) (z := z) (Θ := Θ) (ZX := 𝒵.label) (fun X' hX' b hb ↦ ?_) (fun X' hX' ↦ ?_)
     (fun X' hX' ↦ ?_) H𝒵.chain.hasLabelData).2
-  · refine (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right ?_) (by linarith)).trans hAε
-    exact mul_nonneg (by linarith [K'.B₃_nonneg])
-      (by linarith [hO.two_mul_aStar_le, P.aStar_pos])
+  · refine (mul_le_mul_of_nonneg_left ?_ (by linarith)).trans hAε
+    have hpos := K'.B₃_pos
+    have hc' := (mul_pos two_pos P.aStar_pos).trans_le hO.two_mul_aStar_le
+    exact le_add_of_nonneg_right (by positivity)
   · have hb' := hρ.notMem_bondsMeeting_treatedBoxRegion (hXc hX') hb
     rw [stageData_gauge, Data.gauge_apply_of_notMem_bondsMeeting H.isGaugeOfBoxes.eq_one_of_notMem _
       hb', Data.gauge_apply_of_notMem_bondsMeeting H.isGaugeOfBoxes.eq_one_of_notMem _ hb']

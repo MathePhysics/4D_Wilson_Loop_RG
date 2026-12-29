@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BodyDataNear
 public import CoreLean.WilsonLoop.Core.BodySecondConfig
+public import CoreLean.WilsonLoop.Core.InnerRegular
 public import CoreLean.WilsonLoop.Core.LastStageNear
 public import CoreLean.WilsonLoop.Core.WilsonBodyOuter
 
@@ -193,20 +194,21 @@ variable [CompactSpace G.carrier] (𝔫 : StageNumbers C G) {D : DomainSeq C.toS
 
 include h𝒳 in
 /-- **The inner problem near the last stage** (Core, `eq:chain-inner-data`,
-`prop:chain-regular`): the data `F` near `𝒲₁` and `1` elsewhere, on the inner sequence and on `𝒲₂`,
+`prop:chain-regular`): the data `F` near `𝒲₁` and `1` elsewhere, on the inner sequence and on
+`𝒲₂ ∩ W⁺`,
 are near the data `W` of the last stage of the component, if `F` is `W` on the bonds with an end in
 `W_h^{∼1}` and `W` is within `δ` of the data of `U_{1,2}` on the bonds of the box. -/
 theorem isLastStageNear_chainInnerSeq
     (hstage : IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
       (ℓ.componentSupport X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) a)
     (hreg : IsRegularData 𝔫.cubeTest.hr (h𝒳.chainInnerSeq hL 𝔫.cubeTest.M₁
-      𝔫.toBoundaryParams.eMc_le_eM) (ℓ.chainNbhd P 𝒳 2) (ℓ.chainInnerData P 𝒳 F) a)
+      𝔫.toBoundaryParams.eMc_le_eM) (ℓ.chainInnerSites P 𝒳) (ℓ.chainInnerData P 𝒳 F) a)
     (hbox : ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
       bondDeviation (W i) (ℓ.chainCutData P 𝒳 W W₀ i) b ≤ ENNReal.ofReal δ)
     (hF : ∀ i (hi : i ≤ C.k), i ≤ P.oldOrder n →
       ∀ b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1), W i b.1 b.2 = F i b.1 b.2) :
     h𝒳.IsLastStageNear hX hL 𝔫 (h𝒳.chainInnerSeq hL 𝔫.cubeTest.M₁ 𝔫.toBoundaryParams.eMc_le_eM)
-      (ℓ.chainNbhd P 𝒳 2) W (ℓ.chainInnerData P 𝒳 F) a δ := by
+      (ℓ.chainInnerSites P 𝒳) W (ℓ.chainInnerData P 𝒳 F) a δ := by
   have hlt := (h𝒳 X hX).oldOrder_lt
   have h0 : ℓ.chainCutΩ P 𝒳 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁ 0 = univ :=
     (h𝒳.chainCutSeq hL _ 𝔫.M₁_le 𝔫.eMc_add_two_le).Ω_zero
@@ -218,23 +220,25 @@ theorem isLastStageNear_chainInnerSeq
     · rw [h𝒳.chainInnerSeq_Ω hL _ hi, mem_inter, and_iff_left hx]
       rfl
   refine h𝒳.isLastStageNear_of_eq_chainCutData hX hL 𝔫 (W₀ := W₀) (fun i x hx ↦ ?_)
-    (fun i x _ hxY hx ↦ (hΩ i x hxY).2 hx) ?_ hstage hreg hbox fun i hi b hb hbX ↦ ?_
+    (fun i x _ hxY hx ↦ (hΩ i x (mem_inter.1 hxY).1).2 hx) ?_ hstage hreg hbox
+      fun i hi b hb hbX ↦ ?_
   · rcases Nat.eq_zero_or_pos i with rfl | hi
     · rw [h0]; exact mem_univ x
     · rw [h𝒳.chainInnerSeq_Ω hL _ hi] at hx
       exact (mem_inter.1 hx).1
   · -- `𝒲₂ ∩ X` lies in `Λ_X`
-    suffices h : ℓ.chainNbhd P 𝒳 2 ∩ ((C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X) = ∅ by
+    suffices h : ℓ.chainInnerSites P 𝒳 ∩ ((C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X) = ∅ by
       rw [h]
       exact fun x hx ↦ absurd hx (notMem_empty x)
     refine eq_empty_of_forall_notMem fun x hx ↦ ?_
     obtain ⟨hx₂, hx⟩ := mem_inter.1 hx
+    replace hx₂ := (mem_inter.1 hx₂).1
     obtain ⟨hxX, hxΛ⟩ := mem_sdiff.1 hx
     exact hxΛ (h𝒳.chainNbhd_two_inter_unionSites_subset_treatedBox hX (mem_inter.2 ⟨hx₂, hxX⟩))
   · have hih : i ≤ P.oldOrder n :=
       DomainSeq.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self _)) hb
     have hbX₀ := Scales.bondsWithin_mono inter_subset_left hbX
-    have hbW₀ := Scales.bondsWithin_mono inter_subset_right hbX
+    have hbW₀ := Scales.bondsWithin_mono (inter_subset_right.trans inter_subset_left) hbX
     by_cases hW : b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P 𝒳 1)
     · rw [chainInnerData_of_mem hi hW, chainCutData_of_notMem_of_notMem hi
         (fun h ↦ by have := (mem_chainBoxBonds.1 h).1; omega)

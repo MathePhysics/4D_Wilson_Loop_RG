@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CentredMinimiserOffSupport
 public import CoreLean.WilsonLoop.Core.WilsonTailAtCentre
 public import CoreLean.WilsonLoop.Core.WilsonTailComplexLayers
 public import CoreLean.WilsonLoop.Core.WilsonTailComplexTop
@@ -17,15 +18,8 @@ differ.  At a complex pair the configurations are minimisers near regular data
 (`Label.AreSmallOld.IsWilsonPartNear`), and each bracket is estimated about its value at the
 centres.  This file puts the five estimates together, with the data of the Wilson part.
 
-## Main definitions
-
-* `CoreLean.WilsonLoop.Label.AreSmallOld.LayerZeroAgree`: `c₁` and `c^{(0)}_X` agree at the bonds of
-  `X` with no end in `Ω₁`.
-
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.AreSmallOld.IsWilsonPartNear.layerZeroAgree`: they do so where the
-  configurations of the Wilson part are minimisers near regular data.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_norm_wilsonBrackets_centred_le`: the five
   brackets at one pair.
 
@@ -43,80 +37,34 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-open Label _root_.CoreLean.GaugeGroup
+open Label Lattices RetainedVariational SequenceIndex _root_.CoreLean.GaugeGroup
 
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
-
-/-- **`c₁` and `c^{(0)}_X` agree on the layer `0` in `X`** (Core, the convention after
-`def:successive-sequences`, `lem:wilson-tail`(1)): at a configuration `𝐔` and the forms `𝐇₁`, `𝐇₂`,
-`𝐇₃`, the configurations `c₁` on `𝖻_X ∩ W⁺` and `c^{(0)}_X` on `X ∩ W⁺` have one value at every bond
-of `X` with no end in `Ω₁`.  These are bonds of the layer `0`, where both are the datum of the layer
-`0`: in `W⁺` by the constraint, off `W⁺` by the continuation.  It is the complex counterpart of
-`AreSmallOld.IsWilsonTailAt.layerZero_eq`. -/
-def Label.AreSmallOld.LayerZeroAgree {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
-    {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
-    (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
-    (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
-    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳)
-    (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG)
-    (f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G)
-    (U : Config N C.size) (H₁ H₂ H₃ : Form1 N C.size) : Prop :=
-  ∀ c ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X), c.2 ∉ ℓ.Ω 1 → c.2 + unit _ c.1 ∉ ℓ.Ω 1 →
-    h𝒳.bodyConfig hL 𝔫 R s X 𝒵 U f H₁ H₂ H₃ c.1 c.2 = h𝒳.labelConfig hL 𝔫 R s hX 𝒵 U f c.1 c.2
-
-variable {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
+  {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {Kd : BackgroundFieldNumbers}
 
-/-- **`c₁` and `c^{(0)}_X` agree on the layer `0` in `X` at a pair** (Core, the convention after
-`def:successive-sequences`, `lem:wilson-tail`(1)), where the configurations of the Wilson part are
-minimisers near regular data with a move `C_dε ≤ 1/9`: in `X ∩ W⁺` both carry the data of the layer
-`0`, which agree (`Label.AreSmallOld.wilsonTailPairAgree`), and off `W⁺` both are the fields of
-their centres, which agree there (`IsWilsonPartCentreAt.body_field`). -/
-theorem Label.AreSmallOld.IsWilsonPartNear.layerZeroAgree {C : CubeSystem} {n : ℕ}
-    {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
-    {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
-    {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
-    {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳}
-    {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
-    {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
-    {Kd₀ : BackgroundFieldNumbers} {c₉ B₈ ε₀ εs ε : ℝ} {U₀ : GField G C.size}
-    {U : Config N C.size} {H₁ H₂ H₃ : Form1 N C.size}
-    (h𝒵 : h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd₀ c₉ B₈ ε₀ εs U₀)
-    (h : h𝒳.IsWilsonPartNear hL 𝔫 R s hX 𝒵 f K Kd hr hG ε U₀ U H₁ H₂ H₃) (hε : 0 ≤ ε)
-    (hε9 : Kd.Cd * ε ≤ 1 / 9) : h𝒳.LayerZeroAgree hL 𝔫 R s hX 𝒵 f U H₁ H₂ H₃ := by
-  rintro ⟨μ, x⟩ hc h₀ h₁
-  rw [bodyConfig_eq_centredMinimiser,
-    h𝒵.label.labelConfig_eq_centredMinimiser (H₁ := H₁) (H₂ := H₂) (H₃ := H₃)]
-  have hΩB : (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).Ω 1 ⊆ ℓ.Ω 1 :=
-    DomainSeq.localisedSeq_Ω_subset 1
-  have hΩD : (ℓ.labelSeqOn 𝔫.toBoundaryParams ((C.pi n ℓ.ord_le).unionSites X)).Ω 1 ⊆ ℓ.Ω 1 :=
-    DomainSeq.localisedSeq_Ω_subset 1
-  by_cases hcs : (μ, x) ∈ bondsIn (ℓ.componentSupport X)
-  · -- in `X ∩ W⁺` both are the data of the layer zero, which agree
-    have hcB : (μ, x) ∈ bondsIn (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) := bondsIn_mono
-      (subset_inter ((ℓ.componentSupport_subset X).trans unionSites_subset_bodyDomain)
-        (ℓ.componentSupport_subset_supportPlus X)) hcs
-    have hlB := (DomainSeq.mem_layerBonds_zero_cast_iff (μ := μ) (x := x)).2
-      ⟨fun h ↦ h₀ (hΩB h), fun h ↦ h₁ (hΩB h)⟩
-    have hlD := (DomainSeq.mem_layerBonds_zero_cast_iff (μ := μ) (x := x)).2
-      ⟨fun h ↦ h₀ (hΩD h), fun h ↦ h₁ (hΩD h)⟩
-    rw [h.body.centredMinimiser_apply_eq_datum hε hε9 hcB (fun h ↦ h₀ (hΩB h))
-        (fun h ↦ h₁ (hΩB h)) hlB,
-      h.label.centredMinimiser_apply_eq_datum hε hε9 hcs (fun h ↦ h₀ (hΩD h))
-        (fun h ↦ h₁ (hΩD h)) hlD]
-    exact ((h𝒳.wilsonTailPairAgree hL 𝔫 R s hX 𝒵 f U H₁ H₂ H₃).innerBonds (h𝒳 X hX) hL).1 0
-      (Nat.zero_le _) _ hlD (Scales.mem_bondsWithin.2
-        ⟨(C.centre_cells_zero_cast x).symm ▸ (mem_bondsIn.1 hc).1,
-          (C.centre_cells_zero_cast_add_unit x μ).symm ▸ (mem_bondsIn.1 hc).2⟩)
-      ((DomainSeq.mem_layerBonds_zero_cast_iff (μ := μ) (x := x)).2 ⟨h₀, h₁⟩)
-  · -- off `W⁺` both are the fields of their centres, which agree there
-    have hcW : (μ, x) ∉ bondsIn ℓ.supportPlus := fun h ↦ hcs (mem_bondsIn.2
-      ⟨mem_componentSupport.2 ⟨(mem_bondsIn.1 hc).1, (mem_bondsIn.1 h).1⟩,
-        mem_componentSupport.2 ⟨(mem_bondsIn.1 hc).2, (mem_bondsIn.1 h).2⟩⟩)
-    rw [h.body.centredMinimiser_apply_of_notMem_bondsIn
-        fun h ↦ hcW (bondsIn_mono inter_subset_right h),
-      h.label.centredMinimiser_apply_of_notMem_bondsIn hcs]
-    exact congrArg Subtype.val (h𝒵.body_field (μ, x) hc hcW h₀ h₁)
+/-- On a bond of layer zero the complex minimiser is the prescribed datum on the
+support, and the field of the centre off the support. -/
+private theorem centred_layer_zero {S : Scales} {e : ℕ} {he : e ≤ S.mT}
+    {D : DomainSeq S e he 27} {W : Finset (Site S.size)}
+    {T : ∀ i, i ≤ S.k → Finset (Fin 4 × Site (S.cellNum i))}
+    {V₀ : Data G S} {Z : MinimiserCentre G S} {V : ComplexData N S} {ε : ℝ}
+    (hK : K.IsMinimalOrbit hr hG)
+    (h : D.IsCentredMinimiserNear K Kd hr hG W T ε V₀ Z V)
+    (hε : 0 ≤ ε) (hε' : Kd.Cd * ε < Real.log 2)
+    {b : Fin 4 × Site S.size} (hl : (b.1, b.2.cast S.cellNum_zero.symm) ∈
+      D.layerBonds 0 (Nat.zero_le _)) :
+    D.centredMinimiser hG W Z V b.1 b.2 =
+      if b ∈ bondsIn W then V 0 b.1 (b.2.cast S.cellNum_zero.symm) else Z.field.toConfig b.1 b.2 := by
+  obtain ⟨_, W', rfl⟩ := h.support
+  have H := hK.minimiserHyp h.fits W'
+  split_ifs with hb
+  · obtain ⟨_, hZ⟩ := h.centre
+    obtain ⟨h₁, h₂⟩ := DomainSeq.mem_layerBonds_zero_cast_iff.1 hl
+    exact h.defined.apply_eq_datum hr H.two_mul_L_le H.a₀v_nonneg H.a₀v_le H.hasCollar
+      (mul_nonneg (zero_le_one.trans Kd.one_le_Cd) hε) hε'
+      (fun i hi ↦ hZ.data_eq ▸ (h.move i hi).mono (h.layerBonds_subset i hi) le_rfl) hb h₁ h₂
+  · exact h.defined.apply_of_notMem_bondsIn H.hasCollar hb
 
 /-- **The brackets of the Wilson tail at a complex pair** (Core, `lem:wilson-tail-complex`): there
 are `c > 0`, `C₀`, a bound `ϱ` of the block size and the thresholds `C_s`, `c_s`, which depend on
@@ -124,10 +72,7 @@ the numbers of `thm:minimiser` and `lem:support-moved-minimiser` only, and for a
 `lem:two-minimisers`(ii) an `A`, which depends on `Q` too, with the following property.  Let the
 configurations of the Wilson part at a pair be minimisers near data which are regular with the
 constant `ε ≤ c` (`Label.AreSmallOld.IsWilsonPartNear`), and let the centres be those of the Wilson
-part at the gauge field `U₀`.  The minimisers `c₁` and `c^{(0)}_X` live on `𝖻_X ∩ W⁺` and
-`X ∩ W⁺`; they agree at the bonds of `X` with no end in `Ω₁`
-(`Label.AreSmallOld.IsWilsonPartNear.layerZeroAgree`), so the plaquettes of `X` off `W⁺` cancel in
-the first bracket.  Then the five brackets together are at most
+part at the gauge field `U₀`.  Then the five brackets together are at most
 
 `A (g_n⁻²𝒩_𝖻 + N g_n⁻²(L M R_{h+1})⁴) ε² e^{-δ₂MR_n/32}`.
 
@@ -177,9 +122,8 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonBrackets_centred_le [Connecte
     hS.exists_norm_wilsonOuter_centred_sub_le hK
   obtain ⟨c₅, C₅, ϱ₅, B₅, d₅, hc₅, hC₅, hB₅, hd₅, H₅⟩ :=
     hS.exists_norm_wilsonCollar_centred_sub_le hK
-  have hCd := Kd.Cd_pos
-  refine ⟨min c₁ (min c₂ (min c₃ (min c₄ (min c₅ (1 / (9 * Kd.Cd)))))),
-    max C₁ (max C₂ (max C₃ (max C₄ C₅))),
+  have hCd := Kd.one_le_Cd
+  refine ⟨min (1 / (4 * Kd.Cd)) (min c₁ (min c₂ (min c₃ (min c₄ c₅)))), max C₁ (max C₂ (max C₃ (max C₄ C₅))),
     max ϱ₁ (max ϱ₂ (max ϱ₃ (max ϱ₄ ϱ₅))), max B₁ (max B₂ (max B₃ (max B₄ B₅))),
     min d₁ (min d₂ (min d₃ (min d₄ d₅))), by positivity, hC₁.trans (le_max_left ..),
     hB₁.trans (le_max_left ..), by positivity, fun Q ↦ ?_⟩
@@ -197,10 +141,9 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonBrackets_centred_le [Connecte
   have hM₁ : 𝔫.cubeTest.M₁ = K.M₁ := h𝔫.M₁_eq
   simp only [max_le_iff, le_min_iff] at hϱ hεc
   obtain ⟨hϱ₁, hϱ₂, hϱ₃, hϱ₄, hϱ₅⟩ := hϱ
-  obtain ⟨hε₁, hε₂, hε₃, hε₄, hε₅, hε₉⟩ := hεc
-  have hε₉' : Kd.Cd * ε ≤ 1 / 9 := by
-    rw [le_div_iff₀ (by positivity)] at hε₉
-    linarith
+  obtain ⟨hε₀', hε₁, hε₂, hε₃, hε₄, hε₅⟩ := hεc
+  rw [le_div_iff₀ (by positivity)] at hε₀'
+  have hsmall : Kd.Cd * ε < Real.log 2 := by linarith [Real.log_two_gt_d9]
   -- the numbers for each bracket
   have num {C' B' d' : ℝ} (hC' : 0 ≤ C') (hCC : C' ≤ max C₁ (max C₂ (max C₃ (max C₄ C₅))))
       (hB' : B' ≤ max B₁ (max B₂ (max B₃ (max B₄ B₅))))
@@ -219,18 +162,42 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonBrackets_centred_le [Connecte
   have hrF := two.symm ▸ h.free.regular
   have hSn : (𝔫.cubeTest.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).Ω (n + 1) = ∅ :=
     minimalSeq_Ω_succ
-  have hzero := h.layerZeroAgree h𝒵 hε.le hε₉'
-  unfold Label.AreSmallOld.LayerZeroAgree at hzero
-  rw [h𝒵.label.labelConfig_eq_centredMinimiser (H₁ := J₁) (H₂ := J₂) (H₃ := J₃)] at hzero ⊢
-  rw [ℓ.wilsonBrackets_congr X φ hg, hg n le_rfl]
+  rw [h𝒵.label.labelConfig_eq_centredMinimiser (H₁ := J₁) (H₂ := J₂) (H₃ := J₃),
+    ℓ.wilsonBrackets_congr X φ hg, hg n le_rfl]
   refine hXs.norm_wilsonBrackets_le j ha₂ ha₃ ha₄ ha₅ (by positivity) (by positivity)
     ?_ ?_ ?_ ?_ ?_
   · obtain ⟨h₁, h₂⟩ := hA.innerBonds hXs hL 0
-    exact H₁ 𝔫.toBoundaryParams hcomp hϱ₁ hε hε₁
+    refine H₁ 𝔫.toBoundaryParams hcomp hϱ₁ hε hε₁
       (hM₁.symm ▸ num (by positivity) (by simp) (by simp) (by simp)) hδ h𝒳 hX hsep hφ hs hβ hdepth
-      hγ h.body h.label hε.le (hA.inner hXs hL (ℓ.componentSupport_subset X) hr₁ hr₀)
-      (fun i hi c hc hw hl ↦ ⟨h₁ i hi c hc hw hl, (hA'.innerBonds hXs hL).1 i hi c hc hw hl⟩) h₂
-      hzero j hjX
+      hγ h.body h.label hε.le (hA.inner hXs hL (ℓ.componentSupport_subset X) hr₁ hr₀) ?_
+      (fun i hi c hc hw hl ↦ ⟨h₁ i hi c hc hw hl, (hA'.innerBonds hXs hL).1 i hi c hc hw hl⟩) h₂ j
+      hjX
+    intro b hb h₀ h₁
+    have hℓ := (DomainSeq.mem_layerBonds_zero_cast_iff (D := ℓ.toDomainSeq)).2 ⟨h₀, h₁⟩
+    have hl {Y : Finset (Site C.size)} :
+        (b.1, b.2.cast C.cellNum_zero.symm) ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y).layerBonds
+          0 (Nat.zero_le _) := DomainSeq.mem_layerBonds_zero_cast_iff.2
+      ⟨fun hh ↦ h₀ (DomainSeq.localisedSeq_Ω_subset 1 hh),
+       fun hh ↦ h₁ (DomainSeq.localisedSeq_Ω_subset 1 hh)⟩
+    rw [centred_layer_zero hK h.body hε.le hsmall (b := b) hl,
+      centred_layer_zero hK h.label hε.le hsmall (b := b) hl]
+    by_cases hw : b ∈ bondsIn ℓ.supportPlus
+    · have hc : b ∈ bondsIn (ℓ.componentSupport X) :=
+        mem_bondsIn.2 ⟨mem_inter.2 ⟨(mem_bondsIn.1 hb).1, (mem_bondsIn.1 hw).1⟩,
+          mem_inter.2 ⟨(mem_bondsIn.1 hb).2, (mem_bondsIn.1 hw).2⟩⟩
+      rw [ite_eq_left (bondsIn_mono (inter_subset_inter
+        (unionSites_subset_bodyDomain (ℓ := ℓ) (k := 0)) subset_rfl) hc), ite_eq_left hc]
+      have hwX : (b.1, b.2.cast C.cellNum_zero.symm) ∈
+          C.bondsWithin 0 (Nat.zero_le _) ((C.pi n ℓ.ord_le).unionSites X) :=
+        Scales.mem_bondsWithin.2
+          ⟨Eq.subst (motive := (· ∈ (C.pi n ℓ.ord_le).unionSites X))
+            (C.centre_cells_zero_cast b.2).symm (mem_bondsIn.1 hb).1,
+           Eq.subst (motive := (· ∈ (C.pi n ℓ.ord_le).unionSites X))
+            (C.centre_cells_zero_cast_add_unit b.2 b.1).symm (mem_bondsIn.1 hb).2⟩
+      exact (hA'.innerBonds hXs hL).1 0 (Nat.zero_le _) _ hl hwX hℓ
+    · rw [ite_eq_right (fun hh ↦ hw (bondsIn_mono inter_subset_right hh)),
+        ite_eq_right (fun hh ↦ hw (bondsIn_mono (ℓ.componentSupport_subset_supportPlus X) hh))]
+      exact congrArg Subtype.val (h𝒵.body_off b hb hw)
   · exact H₂ 𝔫.toBoundaryParams hcomp hϱ₂ hε hε₂
       (hM₁.symm ▸ num (by positivity) (by simp) (by simp [le_max_iff]) (by simp [min_le_iff])) h𝒳 hX
       h.full h.free hε.le (h𝒳.isWilsonTailData_free hX hL hr₃ hrF)
@@ -251,8 +218,7 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonBrackets_centred_le [Connecte
       j hj (s.g n)
   · exact H₅ 𝔫.toBoundaryParams hcomp hϱ₅ hε hε₅
       (hM₁.symm ▸ num (by positivity) (by simp [le_max_iff]) (by simp [le_max_iff])
-        (by simp [min_le_iff])) hδ hXs h.label h.box hε.le
-        (hA.collar hXs (ℓ.componentSupport_subset X) hr₀ hrB)
+        (by simp [min_le_iff])) hδ hXs h.label h.box hε.le (hA.collar hXs (ℓ.componentSupport_subset X) hr₀ hrB)
       (fun i hi c hc hw ho ↦ ⟨(hA.collarBonds hXs i hi c hc hw ho).symm,
         (hA'.collarBonds hXs i hi c hc hw ho).symm⟩) (s.g n)
 

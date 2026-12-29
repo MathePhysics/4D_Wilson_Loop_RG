@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BodyDataRegular
 public import CoreLean.WilsonLoop.Core.CentredMinimiserReal
+public import CoreLean.WilsonLoop.Core.CentredMinimiserOffSupport
 public import CoreLean.WilsonLoop.Core.LabelConfigRealPair
 public import CoreLean.WilsonLoop.Core.WilsonPartMoves
 public import CoreLean.WilsonLoop.Core.WilsonTailAtMinimisers
@@ -34,10 +35,6 @@ field `F` of the pair itself.
   regular.
 * `CoreLean.WilsonLoop.DomainSeq.IsCentreAt.exists_centredMinimiser_eq`: the minimiser about the
   centre at regular data, at other regular data with values in `G`.
-* `CoreLean.WilsonLoop.DomainSeq.centredMinimiser_apply_of_notMem_bondsIn`: off its support the
-  minimiser about a centre is the field of the centre.
-* `CoreLean.WilsonLoop.Label.WilsonTailDataAgree.apply_eq_of_mem_fieldsWithData`: on the layer zero
-  in `X ∩ W⁺` the third link and the configuration of the label agree.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isRealLabelStagesAt_of_isLayerPairRep`,
   `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isRealLabelAt_of_isLayerPairRep`: the box and
   the label are real at such a pair.
@@ -104,75 +101,6 @@ theorem DomainSeq.IsCentreAt.exists_centredMinimiser_eq {r : ℝ} {hr : G.IsLogR
   have H := hK.minimiserHyp hD W
   exact (hZ.isRegularCentre hS hK hD hM hR hε hCd' hV₀).exists_centredMinimiser_eq
     H.toMinimiserUniquenessHyp H.hasCollar hVV' hV' hdef
-
-omit [CompactSpace G.carrier] in
-/-- **Off the support the minimiser about a centre is the field of the centre** (Core, the
-convention after `def:successive-sequences`): where the minimiser about `Z` is defined, it is
-`Z.field` at the bonds which do not lie in `W`, if `W` has a collar in `D`. -/
-theorem DomainSeq.centredMinimiser_apply_of_notMem_bondsIn {S : Scales} {e : ℕ} {he : e ≤ S.mT}
-    {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {hG : G.LieInput} {W : Finset (Site S.size)}
-    {a₀v : ℝ} {Z : MinimiserCentre G S} {V : ComplexData N S}
-    (hdef : D.IsCentredMinimiserDefined hG W a₀v Z V) (hW : D.HasCollar W) {μ : Fin 4}
-    {x : Site S.size} (hx : (μ, x) ∉ bondsIn W) :
-    D.centredMinimiser hG W Z V μ x = Z.field.toConfig μ x :=
-  hdef.isSupportBackgroundBase.complexAxialMinimiser_apply_of_notMem_bondsIn hW hdef.layerRows_mem
-    hx
-
-omit [NeZero N] in
-/-- **At the bonds of the layer zero in `X ∩ W⁺` the third link and the configuration of the label
-agree** (Core, the convention after `def:successive-sequences`, the proof of
-`lem:component-hypotheses`(ii)): fields with the data `V₁` of the body on `𝖻_X ∩ W⁺` and `V₀` of
-the label on `X ∩ W⁺`, data which agree (`Label.WilsonTailDataAgree`), are at the bonds of `X ∩ W⁺`
-with no end in `Ω₁` the one prescribed datum.  This is `Label.WilsonTailDataAgree.layerZero_eq` for
-fields given by their values on the supports. -/
-theorem Label.WilsonTailDataAgree.apply_eq_of_mem_fieldsWithData {C : CubeSystem} {n : ℕ}
-    {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
-    {𝔟 : BoundaryParams C G} {F : GField G C.size} {V₁ V₀ : Data G C.toScales}
-    {V : GField G (C.cellNum n)} (hA : ℓ.WilsonTailDataAgree P X 𝔟 F V₁ V₀ V)
-    (hX : ℓ.IsSmallOld P X) {c₁ c₀ : GField G C.size}
-    (hc₁ : restrict (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) c₁ ∈ fieldsWithData 𝔟.hr
-      (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)) (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) V₁)
-    (hc₀ : restrict (ℓ.componentSupport X) c₀ ∈ fieldsWithData 𝔟.hr
-      (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)) (ℓ.componentSupport X) V₀)
-    {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn (ℓ.componentSupport X)) (h₀ : b.2 ∉ ℓ.Ω 1)
-    (h₁ : b.2 + unit _ b.1 ∉ ℓ.Ω 1) : c₁ b.1 b.2 = c₀ b.1 b.2 := by
-  obtain ⟨μ, x⟩ := b
-  obtain ⟨hx, hx'⟩ := mem_bondsIn.1 (bondsIn_mono (ℓ.componentSupport_subset X) hb)
-  have hb₁ : (μ, x) ∈ bondsIn (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) := bondsIn_mono
-    (subset_inter ((ℓ.componentSupport_subset X).trans unionSites_subset_bodyDomain)
-      (ℓ.componentSupport_subset_supportPlus X)) hb
-  have hn : 0 < n := Nat.zero_lt_of_lt hX.oldOrder_lt
-  -- the bond is one of the layer zero of the label in `X^{∼-1}`
-  have hin {y : Site C.size} (hy : y ∈ (C.pi n ℓ.ord_le).unionSites X) (hyΩ : y ∉ ℓ.Ω 1) :
-      y ∈ ℓ.componentInterior X :=
-    hX.unionSites_sdiff_Ω_subset_componentInterior hn (mem_sdiff.2 ⟨hy, hyΩ⟩)
-  have hc := C.centre_cells_zero_cast x
-  have hce := C.centre_cells_zero_cast_add_unit x μ
-  have hl : (μ, x.cast C.cellNum_zero.symm) ∈ ℓ.toDomainSeq.layerBonds 0 (Nat.zero_le _) := by
-    rw [DomainSeq.mem_layerBonds]
-    exact ⟨.inl (DomainSeq.Ω_zero _ ▸ mem_univ _),
-      fun h ↦ h₀ (Eq.subst (motive := (· ∈ ℓ.Ω 1)) hc h),
-      fun h ↦ h₁ (Eq.subst (motive := (· ∈ ℓ.Ω 1)) hce h)⟩
-  have hI : (μ, x.cast C.cellNum_zero.symm) ∈
-      C.bondsWithin 0 (Nat.zero_le _) (ℓ.componentInterior X) :=
-    Scales.mem_bondsWithin.2 ⟨Eq.subst (motive := (· ∈ ℓ.componentInterior X)) hc.symm (hin hx h₀),
-      Eq.subst (motive := (· ∈ ℓ.componentInterior X)) hce.symm (hin hx' h₁)⟩
-  have key := (hA.chain 0 (Nat.zero_le _) _ hl (Scales.bondsWithin_mono ((componentInterior_subset
-    X).trans unionSites_subset_bodyDomain) hI)).trans (ite_eq_left hI)
-  have hdat (V' : Data G C.toScales) :
-      V'.background μ x = V' 0 μ (x.cast C.cellNum_zero.symm) :=
-    GField.cast_apply_eq C.cellNum_zero _ μ x
-  have hΩ₁ : (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).Ω 1 ⊆ ℓ.Ω 1 := DomainSeq.localisedSeq_Ω_subset 1
-  have hΩ₀ : (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).Ω 1 ⊆ ℓ.Ω 1 :=
-    DomainSeq.localisedSeq_Ω_subset 1
-  calc c₁ μ x = (SupportField.restrict _ c₁).extend V₁.background μ x :=
-        (extend_of_mem V₁.background (SupportField.restrict _ c₁) hb₁).symm
-    _ = V₁.background μ x :=
-      extend_background_apply_of_notMem_Ω_one hc₁ (fun h ↦ h₀ (hΩ₁ h)) fun h ↦ h₁ (hΩ₁ h)
-    _ = V₀.background μ x := by rw [hdat, hdat, key]
-    _ = (SupportField.restrict _ c₀).extend V₀.background μ x :=
-      (extend_background_apply_of_notMem_Ω_one hc₀ (fun h ↦ h₀ (hΩ₀ h)) fun h ↦ h₁ (hΩ₀ h)).symm
-    _ = c₀ μ x := extend_of_mem V₀.background (SupportField.restrict _ c₀) hb
 
 section Main
 
@@ -427,8 +355,8 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
   refine ⟨min e₁ e₂, min (min x₁ x₂) (min (min cA cB) (min (regAvgSmallConst G r L)
     (min a (K.a₁v / Kd.Cd')))), by positivity, (min_le_left _ _).trans he₁',
     (min_le_left _ _).trans he₁'', by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc α τ hsm hsize εs hεs hεs' Y hY U₀ U hU R f 𝒵 h𝒵 hF
-    βd Br bd q A' E hq hbα hbτ F hqF H₁ H₂ H₃ hdef hbody
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc α τ hsm hsize εs hεs hεs' Y hY U₀ U hU R f 𝒵 h𝒵 hF βd
+    Br bd q A' E hq hbα hbτ F hqF H₁ H₂ H₃ hdef hbody
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
@@ -532,7 +460,7 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
   -- the configuration `c₁`
   have hY₁ := 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (isUnion_bodyDomain (ℓ := ℓ) (X := X)
     (k := 0))
-  have H₁' := h𝔟.minimiserHyp_labelSeqOn hK (ℓ := ℓ) hY₁
+  have H₁' := h𝔟.minimiserHyp_labelSeqOn (ℓ := ℓ) hK hY₁
   obtain ⟨V₁, hV₁, hV₁reg, hchain⟩ := hbody.exists_chain hX H₁' HL.labelData_eq havgY
   obtain ⟨c₁, hc₁, hc₁'⟩ : ∃ c : GField G C.size,
       h𝒳.bodyConfig hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 F.toConfig f H₁ H₂ H₃ = c.toConfig ∧
@@ -572,42 +500,53 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
   have hM' := hregular.wilsonTailMinimisers hX h𝔟 h𝔫 h𝔱 ha₁
     (by rw [h𝔱.transport_eq, h𝔫.a₀v_eq, h𝔫.a₁v_eq]; exact hc₁')
     (by rw [h𝔱.transport_eq, h𝔫.a₀v_eq, h𝔫.a₁v_eq]; exact hc₃')
-  -- `c^{(0)}_X`: on `X ∩ W⁺` the minimal configuration, on the other bonds in `X` the centre
-  set c₀ := ((h𝒳 X hX).realLabelConfig hL 𝔫 W (𝒵.label X).coord 0).extend ((𝒵.label X).field 0)
-    with hc₀
-  have hr₀ : restrict (ℓ.componentSupport X) c₀ = restrict (ℓ.componentSupport X)
-      ((h𝒳 X hX).realLabelField hL 𝔫 W (𝒵.label X).coord 0) := by
-    rw [hc₀, restrict_extend, IsSmallOld.restrict_realLabelField]
-  have hM'' : h𝒳.WilsonTailMinimisers hL 𝔫.toBoundaryParams X F c₁ c₃ c₀
-      ((ℓ.boxMinimiserAt P X 𝔫 (R X) (c₉ * (C.M : ℝ)⁻¹ ^ 10) V').extend 1)
-      ((𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-        (Data.averages 𝔫.cubeTest.hr F n)).extend 1)
-      V₁ ((h𝒳 X hX).realLabelData hL 𝔫 W (𝒵.label X).coord 0)
-      (ℓ.boxBackgroundAt P X 𝔫 (R X) (c₉ * (C.M : ℝ)⁻¹ ^ 10) V') :=
-    { hM' with
-      label_min := hr₀ ▸ hM'.label_min
-      label_ax := hr₀ ▸ hM'.label_ax }
-  -- `c₁` and `c^{(0)}_X` agree at the bonds of the layer zero in `X`
-  have hzero : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X), b.2 ∉ ℓ.Ω 1 →
-      b.2 + unit _ b.1 ∉ ℓ.Ω 1 → c₁ b.1 b.2 = c₀ b.1 b.2 := by
-    intro b hb h₀ h₁
-    by_cases hbs : b ∈ bondsIn (ℓ.componentSupport X)
-    · exact hagree.apply_eq_of_mem_fieldsWithData (h𝒳 X hX) hM''.body_min.1.2 hM''.label_min.1.2
-        hbs h₀ h₁
-    have hbW : b ∉ bondsIn ℓ.supportPlus := fun h ↦ hbs (mem_bondsIn.2
-      ⟨mem_componentSupport.2 ⟨(mem_bondsIn.1 hb).1, (mem_bondsIn.1 h).1⟩,
-        mem_componentSupport.2 ⟨(mem_bondsIn.1 hb).2, (mem_bondsIn.1 h).2⟩⟩)
-    have hdef₁ := hdef
-    rw [AreSmallOld.IsBodyConfigDefined] at hdef₁
-    have e₁ := (congrFun₂ hc₁ b.1 b.2).symm.trans
-      ((congrFun₂ (AreSmallOld.bodyConfig_eq_centredMinimiser ..) b.1 b.2).trans
-        (DomainSeq.centredMinimiser_apply_of_notMem_bondsIn hdef₁ H₁'.hasCollar
-          fun h ↦ hbW (bondsIn_mono inter_subset_right h)))
-    exact Subtype.ext (e₁.trans (congrArg Subtype.val ((h𝒵.body_field b hb hbW h₀ h₁).trans
-      (extend_of_notMem _ _ hbs).symm)))
-  refine ⟨c₁, c₃, c₀, _, _, V₁, _, _, hregular.isWilsonTailAt h𝔟 hK ha.le ha₁ hagree hM'' hX hzero
+  refine ⟨c₁, c₃, _, _, _, V₁, _, _, hregular.isWilsonTailAt h𝔟 hK ha.le ha₁ hagree hM' hX
+    (fun b hb h₀ h₁ ↦ ?_)
     (fun b _ ↦ congrFun₂ hc₁ b.1 b.2) (fun b _ ↦ congrFun₂ hc₃ b.1 b.2) HL.box_eq
     fun b hb ↦ (congrFun₂ hUₙ b.1 b.2).trans (congrArg Subtype.val ?_), fun _ ↦ HL.labelConfig_eq⟩
+  · by_cases hw : b ∈ bondsIn ℓ.supportPlus
+    · have hbc : b ∈ bondsIn (ℓ.componentSupport X) :=
+        mem_bondsIn.2 ⟨mem_inter.2 ⟨(mem_bondsIn.1 hb).1, (mem_bondsIn.1 hw).1⟩,
+          mem_inter.2 ⟨(mem_bondsIn.1 hb).2, (mem_bondsIn.1 hw).2⟩⟩
+      have hbB := bondsIn_mono (inter_subset_inter (unionSites_subset_bodyDomain (ℓ := ℓ) (k := 0))
+        (Subset.rfl : ℓ.supportPlus ⊆ ℓ.supportPlus)) hbc
+      have h₀' := (DomainSeq.mem_layerBonds_zero_cast_iff (D := ℓ.toDomainSeq)).2 ⟨h₀, h₁⟩
+      have hD : (b.1, b.2.cast C.cellNum_zero.symm) ∈
+          (ℓ.labelSeqOn 𝔫.toBoundaryParams ((C.pi n ℓ.ord_le).unionSites X)).layerBonds 0
+            (Nat.zero_le _) := DomainSeq.mem_layerBonds_zero_cast_iff.2
+        ⟨fun h ↦ h₀ (DomainSeq.localisedSeq_Ω_subset 1 h),
+          fun h ↦ h₁ (DomainSeq.localisedSeq_Ω_subset 1 h)⟩
+      have hwX : (b.1, b.2.cast C.cellNum_zero.symm) ∈
+          C.bondsWithin 0 (Nat.zero_le _) ((C.pi n ℓ.ord_le).unionSites X) := by
+        exact Scales.mem_bondsWithin.2
+          ⟨Eq.subst (motive := (· ∈ (C.pi n ℓ.ord_le).unionSites X))
+            (C.centre_cells_zero_cast b.2).symm (mem_bondsIn.1 hb).1,
+           Eq.subst (motive := (· ∈ (C.pi n ℓ.ord_le).unionSites X))
+            (C.centre_cells_zero_cast_add_unit b.2 b.1).symm (mem_bondsIn.1 hb).2⟩
+      have he := (hagree.innerBonds (h𝒳 X hX) hL 0).1 0 (Nat.zero_le _) _ hD hwX h₀'
+      have hfield := extend_background_apply_of_notMem_Ω_one hM'.body_min.1.2
+        (μ := b.1) (y := b.2) (fun h ↦ h₀ (DomainSeq.localisedSeq_Ω_subset 1 h))
+        (fun h ↦ h₁ (DomainSeq.localisedSeq_Ω_subset 1 h))
+      rw [extend_of_mem _ _ hbB, Data.background_apply] at hfield
+      have hlabel := extend_background_apply_of_notMem_Ω_one hM'.label_min.1.2
+        (μ := b.1) (y := b.2) (fun h ↦ h₀ (DomainSeq.localisedSeq_Ω_subset 1 h))
+        (fun h ↦ h₁ (DomainSeq.localisedSeq_Ω_subset 1 h))
+      rw [extend_of_mem _ _ hbc, Data.background_apply] at hlabel
+      exact hfield.trans (he.trans hlabel.symm)
+    · have hbB : b ∉ bondsIn (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) :=
+        fun hh ↦ hw (bondsIn_mono inter_subset_right hh)
+      have hbX : b ∉ bondsIn (ℓ.componentSupport X) :=
+        fun hh ↦ hw (bondsIn_mono (ℓ.componentSupport_subset_supportPlus X) hh)
+      have hlab := hdefs.label_defined.config 0 (P.oldOrder_le n)
+      have hd := h𝔫.minimiserHyp_stageLocalSeq (h𝒳 X hX) hL 0
+      apply Subtype.ext
+      refine (congrFun₂ hc₁ b.1 b.2).symm.trans ?_
+      rw [AreSmallOld.bodyConfig_eq_centredMinimiser]
+      refine (DomainSeq.IsCentredMinimiserDefined.apply_of_notMem_bondsIn hdef H₁'.hasCollar
+        hbB).trans ?_
+      refine (congrArg Subtype.val (h𝒵.body_off b hb hw)).trans ?_
+      exact (hlab.isSupportBackgroundBase.complexAxialMinimiser_apply_of_notMem_bondsIn
+        hd.hasCollar hlab.layerRows_mem hbX).symm.trans (HL.labelConfig_eq b hb)
   rw [extend_of_mem 1 _ hb, CubeTestParams.freeMinimiser, h𝔱.transport_eq, h𝔫.a₀v_eq, h𝔫.a₁v_eq]
   exact congrFun hUₙ' ⟨b, hb⟩
 
@@ -666,8 +605,8 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt
   obtain ⟨e₂, x₂, he₂, -, -, hx₂, Hlabel⟩ := Hlabel a ha (hac.trans (min_le_right _ _))
   refine ⟨min e₁ e₂, min (min x₁ x₂) (min cR (2 * a / Cr)), by positivity,
     (min_le_left _ _).trans he₁', (min_le_left _ _).trans he₁'', by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc α τ hsm hsize εs hεs hεs' Y hY U₀ U hU R f 𝒵 h𝒵 hF
-    βd Br bd q A' E hq hbα hbτ F hqF H₁ H₂ H₃ hdef ε₂ hε₂ hε₂c hnear
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc α τ hsm hsize εs hεs hεs' Y hY U₀ U hU R f 𝒵 h𝒵 hF βd
+    Br bd q A' E hq hbα hbτ F hqF H₁ H₂ H₃ hdef ε₂ hε₂ hε₂c hnear
   have hC₂₄' : 0 ≤ C₂₄ := zero_le_one.trans hC₂₄
   simp only [le_min_iff] at hε₂c hsize
   obtain ⟨-, hcR', hCr'⟩ := hε₂c
@@ -679,8 +618,8 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt
     (labelMoveSize_mono (zero_le_one.trans hKc₂) (le_max_right _ _) hC₂₄' hsm.rc_pos.le le_rfl)
       (le_max_right _ _)
   refine Hreg h𝔫 h𝔱 hPa hsm₁
-    ((Label.labelDataSize_antitone (min_le_left δ₁ δ₂)).trans hsize.1.1) hεs hεs' hY hU h𝒵 hF
-    hq hbα hbτ hqF hdef ?_
+    ((Label.labelDataSize_antitone (min_le_left δ₁ δ₂)).trans hsize.1.1) hεs hεs' hY hU h𝒵 hF hq hbα
+    hbτ hqF hdef ?_
   obtain ⟨havgY, havgX, V', W, -, HL⟩ := Hlabel h𝔫 h𝔱 hPa hsm₂
     ((Label.labelDataSize_antitone (min_le_right δ₁ δ₂)).trans hsize.1.2) hY hU h𝒵.label hF hq hbα
     hbτ hqF

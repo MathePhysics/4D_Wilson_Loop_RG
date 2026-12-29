@@ -97,6 +97,7 @@ public import CoreLean.WilsonLoop.Core.AwayFromOldPlaquettes
 public import CoreLean.WilsonLoop.Core.AwayFromOldRegion
 public import CoreLean.WilsonLoop.Core.AwayFromOldStageAction
 public import CoreLean.WilsonLoop.Core.AxialAveragesCompare
+public import CoreLean.WilsonLoop.Core.AxialBall
 public import CoreLean.WilsonLoop.Core.AxialConstantGauge
 public import CoreLean.WilsonLoop.Core.AxialGauge
 public import CoreLean.WilsonLoop.Core.AxialGaugeClosed
@@ -363,6 +364,7 @@ public import CoreLean.WilsonLoop.Core.BoxFluctuation
 public import CoreLean.WilsonLoop.Core.BoxFluctuationAction
 public import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
 public import CoreLean.WilsonLoop.Core.BoxFormBound
+public import CoreLean.WilsonLoop.Core.BoxFormGauge
 public import CoreLean.WilsonLoop.Core.BoxFrameCover
 public import CoreLean.WilsonLoop.Core.BoxFrameField
 public import CoreLean.WilsonLoop.Core.BoxFrames
@@ -381,7 +383,10 @@ public import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 public import CoreLean.WilsonLoop.Core.BoxLandauGauge
 public import CoreLean.WilsonLoop.Core.BoxLastTest
 public import CoreLean.WilsonLoop.Core.BoxLastTestExtension
+public import CoreLean.WilsonLoop.Core.BoxLayerCard
 public import CoreLean.WilsonLoop.Core.BoxLayerPoints
+public import CoreLean.WilsonLoop.Core.BoxLayerRelation
+public import CoreLean.WilsonLoop.Core.BoxNearWeight
 public import CoreLean.WilsonLoop.Core.BoxNormaliserChart
 public import CoreLean.WilsonLoop.Core.BoxOldAction
 public import CoreLean.WilsonLoop.Core.BoxOutwardBonds
@@ -407,6 +412,7 @@ public import CoreLean.WilsonLoop.Core.BoxPairTrivial
 public import CoreLean.WilsonLoop.Core.BoxPlaquettes
 public import CoreLean.WilsonLoop.Core.BoxPoincare
 public import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
+public import CoreLean.WilsonLoop.Core.BoxQuadraticLower
 public import CoreLean.WilsonLoop.Core.BoxRemainderChart
 public import CoreLean.WilsonLoop.Core.BoxRemainderExtension
 public import CoreLean.WilsonLoop.Core.BoxRemainderLocality
@@ -464,6 +470,7 @@ public import CoreLean.WilsonLoop.Core.CentralPolymerLink
 public import CoreLean.WilsonLoop.Core.CentralTermLink
 public import CoreLean.WilsonLoop.Core.CentreComparison
 public import CoreLean.WilsonLoop.Core.CentredMinimiserMove
+public import CoreLean.WilsonLoop.Core.CentredMinimiserOffSupport
 public import CoreLean.WilsonLoop.Core.CentredMinimiserPairBound
 public import CoreLean.WilsonLoop.Core.CentredMinimiserPolydisc
 public import CoreLean.WilsonLoop.Core.CentredMinimiserReal
@@ -1116,6 +1123,7 @@ public import CoreLean.WilsonLoop.Core.FinerSecondOrder
 public import CoreLean.WilsonLoop.Core.FinerSum
 public import CoreLean.WilsonLoop.Core.FinerTerm
 public import CoreLean.WilsonLoop.Core.FirstFixedPoint
+public import CoreLean.WilsonLoop.Core.FirstOrderEnergy
 public import CoreLean.WilsonLoop.Core.FirstOrderRealPair
 public import CoreLean.WilsonLoop.Core.FirstStepLayer
 public import CoreLean.WilsonLoop.Core.FirstStepRegular
@@ -1419,6 +1427,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataTrivial
 public import CoreLean.WilsonLoop.Core.LabelDataZeroCoordinates
 public import CoreLean.WilsonLoop.Core.LabelExtension
 public import CoreLean.WilsonLoop.Core.LabelFamilies
+public import CoreLean.WilsonLoop.Core.LabelFieldOffSupport
 public import CoreLean.WilsonLoop.Core.LabelGaugeCut
 public import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 public import CoreLean.WilsonLoop.Core.LabelInterior

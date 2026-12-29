@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.StepNumbersBound
 public import CoreLean.WilsonLoop.Core.StepRelativeFactor
 public import Mathlib.Analysis.PSeries
 
@@ -137,6 +138,45 @@ theorem StepNumbers.IsAdmissible.R_le {s : StepNumbers} {D : ThresholdData} {C :
     exact mul_le_mul_of_nonneg_left (not_le.1 h2).le (zero_le_one.trans hL)
 
 namespace StepFrame.StepTermData
+
+/-- **The numbers of the step at two regions** (Core, `eq:step-numbers-bound`): the difference of the numbers `ε_i(□; Ω, Λ)` and `ε_i(□; 𝕋, 𝕋)` is at most `C_ε (1 + log g⁻¹)` for each point of
+`□`. -/
+theorem exists_abs_stepNumber_sub_le {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {rG rσ : ℝ} (hrG : G.IsLogRadius rG) (hG : G.LieInput) (hrσ : IsHaarDensityRadius hG rσ) (L : ℕ) (γr : ℝ) :
+    ∃ Cε : ℝ, 0 ≤ Cε ∧ ∀ (C : CubeSystem), C.L = L → ∀ (c : DensityConstants C G) (g : ℕ → ℝ) (n : ℕ) (hk : n < C.k), 0 < g n → g n ≤ (c.ε n).toReal → (c.ε n).toReal ≤ min rG (2 * rσ / Real.pi) →
+      ∀ (q : (C.s (n + 1) hk).Idx) (Ω Λ : Finset (Site C.size)),
+        |CoreTerm.stepNumber c g γr hk q Ω Λ - CoreTerm.stepNumber c g γr hk q univ univ| ≤
+          Cε * (1 + Real.log (g n)⁻¹) * #((C.cells (n + 1) hk).pointsIn ((C.s (n + 1) hk).sites q)) := by
+  set d : ℝ := ((Module.finrank ℝ (GaugeGroup.LieSpace hG) : ℕ) : ℝ) with hd
+  obtain ⟨Cε, hCε, h⟩ := exists_abs_stepConstantAt_sub_le hrG hrσ L (d / 2 * Real.log (2 * Real.pi / γr)) 0
+  have hL0 : 0 ≤ Real.log (L : ℝ) := Real.log_natCast_nonneg L
+  refine ⟨Cε + 12 * d * Real.log L, by positivity, ?_⟩
+  rintro C rfl c g n hk hg hgε hε q Ω Λ
+  have hg₁ : g n ≤ 1 := hgε.trans ((hε.trans (min_le_right _ _)).trans hrσ.two_mul_div_pi_lt_one.le)
+  have hlog : 0 ≤ Real.log (g n)⁻¹ := Real.log_nonneg ((one_le_inv₀ hg).2 hg₁)
+  have h1 := h rfl hk hg hgε hε q Ω Λ
+  set pts := #((C.cells (n + 1) hk).pointsIn ((C.s (n + 1) hk).sites q)) with hpts
+  -- the bonds with the first end in the cube
+  have hcard (Y : Finset (Site C.size)) : (#((C.bondsMeeting (n + 1) hk Y).filter fun e => C.pointCube (n + 1) hk (C.s (n + 1) hk) e.2 = q) : ℝ) ≤ 4 * pts := by
+    have h2 : ((C.bondsMeeting (n + 1) hk Y).filter fun e => C.pointCube (n + 1) hk (C.s (n + 1) hk) e.2 = q) ⊆ univ ×ˢ (C.cells (n + 1) hk).pointsIn ((C.s (n + 1) hk).sites q) := fun e he => by
+      refine mem_product.2 ⟨mem_univ _, CubeGrid.mem_pointsIn.2 (CubeGrid.mem_sites.2 (mem_filter.1 he).2)⟩
+    have h3 := (card_le_card h2).trans_eq (Finset.card_product _ _)
+    rw [card_univ, Fintype.card_fin] at h3
+    exact_mod_cast h3
+  have e : CoreTerm.stepNumber c g γr hk q Ω Λ - CoreTerm.stepNumber c g γr hk q univ univ =
+      (stepConstantAt hG hk (g n) (c.ε n).toReal (d / 2 * Real.log (2 * Real.pi / γr)) 0 q Ω Λ - stepConstantAt hG hk (g n) (c.ε n).toReal (d / 2 * Real.log (2 * Real.pi / γr)) 0 q univ univ) -
+        3 * d * Real.log C.L * ((#((C.bondsMeeting (n + 1) hk Ω).filter fun e => C.pointCube (n + 1) hk (C.s (n + 1) hk) e.2 = q) : ℝ) -
+          #((C.bondsMeeting (n + 1) hk univ).filter fun e => C.pointCube (n + 1) hk (C.s (n + 1) hk) e.2 = q)) := by
+    unfold CoreTerm.stepNumber
+    ring
+  have h4 : |(#((C.bondsMeeting (n + 1) hk Ω).filter fun e => C.pointCube (n + 1) hk (C.s (n + 1) hk) e.2 = q) : ℝ) -
+      #((C.bondsMeeting (n + 1) hk univ).filter fun e => C.pointCube (n + 1) hk (C.s (n + 1) hk) e.2 = q)| ≤ 4 * pts :=
+    abs_sub_le_of_nonneg_of_le (Nat.cast_nonneg _) (hcard _) (Nat.cast_nonneg _) (hcard _)
+  have h0 : 0 ≤ 3 * d * Real.log C.L := by positivity
+  rw [e]
+  refine (abs_sub _ _).trans ((add_le_add h1 ?_).trans (?_ : Cε * (1 + Real.log (g n)⁻¹) * pts + 3 * d * Real.log C.L * (4 * pts) ≤ _))
+  · rw [abs_mul, abs_of_nonneg h0]; exact mul_le_mul_of_nonneg_left h4 h0
+  · have h5 : 0 ≤ 12 * d * Real.log C.L * Real.log (g n)⁻¹ * pts := by positivity
+    linarith only [h5]
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {Φ : StepFrame C G} {n : ℕ} {hk : n < C.k} {K : StepConsts G} {D : DensityCouplings N C} {t : FormedTerm C G n}
   {p : t.1.label.StepTermIndex hk} (d : Φ.StepTermData hk K D t p)

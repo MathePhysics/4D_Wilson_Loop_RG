@@ -139,9 +139,9 @@ theorem IsWilsonPartCentreAt.withRadius {r : ℝ} {L : ℕ} {K : MinimiserConsta
   free := h.free
   chain_base := h.chain_base
   chain_labelData := h.chain_labelData
+  body_off := h.body_off
   body_isRegularData := hreg
   body := ⟨rfl, h.body.restrict_field, rfl, h.body.bound_eq⟩
-  body_field := h.body_field
 
 end Label.AreSmallOld
 
@@ -447,8 +447,7 @@ theorem HasSupportMovedMinimiser.exists_eventually_hasWilsonTailComplexTerms
     (by rw [hZ.chainAt_newBackgroundFields heq (f := f X) (by rw [hf]; rfl)]
         exact hZ.chain.toIsNewBackgroundCentre)
   refine (and_iff_right_of_imp ?_).mpr ?_
-  · exact fun H' ↦ H' _ ⟨mul_nonneg hΛ₀.le (𝔇.op (n + 1)).aStar_pos.le, le_rfl⟩
-      hbody
+  · exact fun H' ↦ H' _ ⟨mul_nonneg hΛ₀.le (𝔇.op (n + 1)).aStar_pos.le, le_rfl⟩ hbody
   intro d hd hdreg
   refine ⟨Hη hadm rfl rfl hg₃ _ haS _ hn (hρ X hX).oldOrder_lt hdep hβ₀ hβb ?_
     ((hρ X hX).wilsonCount_bodyDomain_le 𝔇.hL _), ?_⟩

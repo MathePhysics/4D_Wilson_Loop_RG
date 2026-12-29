@@ -9,7 +9,8 @@ public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
 /-!
 # The factor of a component
 
-Core (`BALABAN_CORE.tex`), `def:component-factor`: `𝔗_j(Z) = ∫ e^{-a_Z} dτ_Z`, with the relic terms of the relic regions in `Z` replaced by their suprema.
+Core (`BALABAN_CORE.tex`), `def:component-factor`: the factor `𝔗_j(Z)` is the least `T` for which the density `I_j(Z) e^{-a_Z + Ĉ_Z}`, with the suprema `Ĉ` of the relic terms of the relic regions in `Z`, has a
+measurable majorant `H` with `∫ q(w) H dτ⁰_Z ≤ T ∫ q dw` for every nonnegative measurable `q`. That one majorant has this property with `T = 𝔗_j(Z)`, and the factor with a weight, are in `Core/ComponentMassBound.lean`.
 
 * `CoreTerm.relicSup`: the number `e^{Ĉ}` of a relic region at given fields of the component. The supremum is over the real arguments of the relic term at the rotation `1`, over the arguments on the families of the
   constructions which contain a real argument, and over the fields of the term outside the component.
@@ -19,10 +20,9 @@ Core (`BALABAN_CORE.tex`), `def:component-factor`: `𝔗_j(Z) = ∫ e^{-a_Z} dτ
 
 ## The exceptional case
 
-If `Z` is a relic region of the scale `j`, the field `V_j` on the bonds of `Z` with no end in the box is Haar distributed, and `𝔗_j(Z)` is the supremum over its values of the integral over the other fields. We say this
-without a splitting of the fields: `𝔗_j(Z)` is the least `M` such that the integral of the density times a function `q` of these values is at most `M ∫ q`. If there are no such bonds, `q` is a number and `M` bounds the
-integral. The density is bounded by measurable functions, since the infimum `a_Z` and the supremum `Ĉ` need not be measurable;
-they are measurable in the fields of the component and those outside it together, so that the bounds of several components can be integrated one after the other.
+If `Z` is a relic region of the scale `j`, then `w` is the field `V_j` on the bonds of `Z` with no end in the box, and the inequality for every `q` says that the image of `H τ⁰_Z` under `w` is at most `T dw`. This needs no
+splitting of the fields. If there are no such bonds, `q` is a number, and `T` bounds the integral. The majorant is measurable in the fields of the component and those outside it together, so that the bounds of several
+components can be integrated one after the other.
 -/
 
 @[expose] public section
