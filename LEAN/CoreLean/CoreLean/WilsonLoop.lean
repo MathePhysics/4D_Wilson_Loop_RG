@@ -3617,6 +3617,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.RestrictScalars
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.SignedPerm
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Archimedean
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.FinsetCover
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.FinsetFiber
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.StepSum
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.PosPart
@@ -3927,6 +3928,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Integral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Real
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.ShellComposition
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.SmoothStep
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Chord
