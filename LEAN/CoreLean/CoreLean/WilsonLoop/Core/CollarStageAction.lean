@@ -66,11 +66,11 @@ theorem HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
         W₂ i b.1 b.2 ≠ W₁ i b.1 b.2 → ∀ y ∉ (C.pi n ℓ.ord_le).unionSites X,
           C.M * C.R n * C.L ^ n ≤ dinf ((C.cells i hi).centre b.2) y) →
       ∀ {ζ : Site C.size × Fin 4 × Fin 4 → ℝ} {w₀ : ℝ}, 0 ≤ w₀ →
-      (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), |ζ p| ≤ w₀) →
-      (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), ζ p ≠ 0 →
+      (∀ p ∈ plaquettesIn (ℓ.componentSupport X), |ζ p| ≤ w₀) →
+      (∀ p ∈ plaquettesIn (ℓ.componentSupport X), ζ p ≠ 0 →
         ℓ.wilsonInnerWeight X p = 0) →
-      ‖plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ (hX.pairMinimiser hL 𝔫 Z m W₂) -
-          plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ (hX.pairMinimiser hL 𝔫 Z m W₁)‖ ≤
+      ‖plaquetteActionOn (ℓ.componentSupport X) ζ (hX.pairMinimiser hL 𝔫 Z m W₂) -
+          plaquetteActionOn (ℓ.componentSupport X) ζ (hX.pairMinimiser hL 𝔫 Z m W₁)‖ ≤
         C₁ * w₀ * κ * (C.L * C.M * C.R n) ^ 4 * Real.exp (-(δ * (C.M * C.R n))) := by
   classical
   obtain ⟨δ, C₂, ϱ, c₁, hδ, hC₂, hc₁, H₁⟩ := hS.exists_norm_action_pairMinimiser_sub_le_sum hK
@@ -97,8 +97,8 @@ theorem HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
   -- the plaquettes of the collar are based in the collar
   let Q := ((C.pi n ℓ.ord_le).unionSites X).filter fun x ↦
     ∃ y ∉ (C.pi n ℓ.ord_le).unionSites X, 2 * dinf x y ≤ C.M * C.R n * C.L ^ n + 2
-  have hQ (p) (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X)) (h0 : ζ p ≠ 0) : p.1 ∈ Q :=
-    mem_filter.2 ⟨(mem_plaquettesIn.1 hp).2 (mem_plaqCorners_self ..),
+  have hQ (p) (hp : p ∈ plaquettesIn (ℓ.componentSupport X)) (h0 : ζ p ≠ 0) : p.1 ∈ Q :=
+    mem_filter.2 ⟨ℓ.componentSupport_subset X ((mem_plaquettesIn.1 hp).2 (mem_plaqCorners_self ..)),
       Label.exists_dinf_le_of_wilsonInnerWeight_eq_zero (mem_plaquettesIn.1 hp).1.ne (hζc p hp h0)
         (mem_plaqCorners_self ..)⟩
   -- the growth of the rows of the difference, with the gain of the layers
