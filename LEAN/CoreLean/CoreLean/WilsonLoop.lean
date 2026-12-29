@@ -3737,6 +3737,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Norm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.PolydiscBounds
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ProductDefect
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ProductDefectField
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesDiagonal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesMatrix
@@ -3870,6 +3871,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.MulAction
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.BoundedLinearMaps
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.CovariantDiff
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.DetExp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Exponential
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.ExtendSingle
