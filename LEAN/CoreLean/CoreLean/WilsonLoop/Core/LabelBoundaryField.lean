@@ -184,11 +184,11 @@ theorem isUnion_outerRegion (ℓ : Label C ord) {n : ℕ} (hn : n ≤ ord) {g : 
   · exact (ℓ.isUnion_Λ n hn).of_dvd h1
 
 /-- **The outer region of a step with the new domain `Ω`**: `Λ_n` for `n ≥ 1`, and `Ω^∼` for `n = 0`. -/
-def stepOuter (ℓ₀ : Label C n) {hk : n < C.k} (Ω : ℓ₀.newRegions hk) : Finset (Site C.size) :=
+def stepOuter {n : ℕ} (ℓ₀ : Label C n) {hk : n < C.k} (Ω : ℓ₀.newRegions hk) : Finset (Site C.size) :=
   if n = 0 then (C.r (n + 1) hk).unionSites (Cubes.enlargeIter 1 ↑Ω) else ℓ₀.Λ n
 
 /-- The outer region of the label which the choice `σ` forms. -/
-theorem outerRegion_step {ℓ₀ : Label C n} {hk : n < C.k} (σ : ℓ₀.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) :
+theorem outerRegion_step {n : ℕ} {ℓ₀ : Label C n} {hk : n < C.k} (σ : ℓ₀.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) :
     (ℓ₀.step σ hLR).outerRegion n = ℓ₀.stepOuter σ.region := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · rw [outerRegion_zero _ hk, step_Ω_succ, CubeGrid.inner_unionSites]
@@ -197,7 +197,7 @@ theorem outerRegion_step {ℓ₀ : Label C n} {hk : n < C.k} (σ : ℓ₀.StepCh
     exact (ite_eq_right (by omega)).symm
 
 /-- The outer region of a step reads the choice through its region only. -/
-theorem outerRegion_step_of_region_eq {ℓ₀ : Label C n} {hk : n < C.k} {σ σ' : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)}
+theorem outerRegion_step_of_region_eq {n : ℕ} {ℓ₀ : Label C n} {hk : n < C.k} {σ σ' : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)}
     (h : σ.region = σ'.region) : (ℓ₀.step σ hLR).outerRegion n = (ℓ₀.step σ' hLR).outerRegion n := by
   rw [outerRegion_step, outerRegion_step, h]
 
@@ -235,7 +235,7 @@ theorem boundaryRegion_step_subset_outerRegion {n : ℕ} {ℓ₀ : Label C n} {h
 
 /-- **The new domain of a step is far from the complement of the outer region**: a site of `Ω_{n+1}` and a site outside the outer region are at a
 distance greater than the side `M R_{n+1} a_{n+1}` of a cube of `𝗋_{n+1}`. For `n ≥ 1` the distance is eight such sides. -/
-theorem side_lt_dinf_of_notMem_outerRegion {ℓ₀ : Label C n} {hk : n < C.k} {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)}
+theorem side_lt_dinf_of_notMem_outerRegion {n : ℕ} {ℓ₀ : Label C n} {hk : n < C.k} {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)}
     {x z : Site C.size} (hx : x ∈ (C.r (n + 1) hk).unionSites σ.region) (hz : z ∉ (ℓ₀.step σ hLR).outerRegion n) :
     (C.r (n + 1) hk).side < Blocks.dinf x z := by
   have hs0 : 0 < (C.r (n + 1) hk).side := by

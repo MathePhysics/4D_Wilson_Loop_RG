@@ -56,7 +56,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : C
       ((hstF ω₀).toStepGeometry hLR Q hQ OD hNt).Q (D ω).U γ' Bv' κp' c₁₂' C₁₉' a₃ a₅ αb' C₁₇')
   {βd θ K₁ K₂ c₀ αm βF ts Ef t₀ n' γ₀ E y τ : ℝ} {Kb : ℕ → ℝ} {𝒜r : Set (RepArgs N (SequenceAverages.N0 (S ω₀).seqDom) (n + 1))} {Sb : ℕ → Set (Fin 4 × Site C.size)}
   {δ : Fin (n + 1) → ℝ} {An : Finset (Site (SequenceAverages.N0 (S ω₀).seqDom))}
-  {rr R : ℝ}
+  {rr R : ℝ} {𝒬 : Set (PairOn N ((S ω₀).termSites (C.R (n + 1) / 8 + 1) X))}
 
 set_option quotPrecheck false in
 set_option hygiene false in
