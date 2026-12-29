@@ -76,6 +76,7 @@ public import CoreLean.WilsonLoop.Core.AveragePlaquettes
 public import CoreLean.WilsonLoop.Core.AverageRowContinuity
 public import CoreLean.WilsonLoop.Core.AverageTranslation
 public import CoreLean.WilsonLoop.Core.AveragedPlaquettes
+public import CoreLean.WilsonLoop.Core.AveragedPlaquettesLocal
 public import CoreLean.WilsonLoop.Core.AveragesRegularData
 public import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 public import CoreLean.WilsonLoop.Core.AwayFromOldPlaquettes
@@ -133,6 +134,7 @@ public import CoreLean.WilsonLoop.Core.BlockAverageContinuousAt
 public import CoreLean.WilsonLoop.Core.BlockAverageLocality
 public import CoreLean.WilsonLoop.Core.BlockAverageNearOne
 public import CoreLean.WilsonLoop.Core.BlockBondFields
+public import CoreLean.WilsonLoop.Core.BlockCirculation
 public import CoreLean.WilsonLoop.Core.BlockClosedAverages
 public import CoreLean.WilsonLoop.Core.BlockFieldLog
 public import CoreLean.WilsonLoop.Core.BlockLineAverage
@@ -233,6 +235,7 @@ public import CoreLean.WilsonLoop.Core.BoxFirstOrderComparison
 public import CoreLean.WilsonLoop.Core.BoxFluctuation
 public import CoreLean.WilsonLoop.Core.BoxFluctuationAction
 public import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
+public import CoreLean.WilsonLoop.Core.BoxFormBound
 public import CoreLean.WilsonLoop.Core.BoxFreeBonds
 public import CoreLean.WilsonLoop.Core.BoxGauge
 public import CoreLean.WilsonLoop.Core.BoxGaugeAt
@@ -474,6 +477,7 @@ public import CoreLean.WilsonLoop.Core.ConstituentPotGrid
 public import CoreLean.WilsonLoop.Core.ConstituentPotHolo
 public import CoreLean.WilsonLoop.Core.ConstituentPotTransform
 public import CoreLean.WilsonLoop.Core.ConstituentPotentials
+public import CoreLean.WilsonLoop.Core.ConstraintFirstOrder
 public import CoreLean.WilsonLoop.Core.ConstraintLocality
 public import CoreLean.WilsonLoop.Core.ConstructionCredit
 public import CoreLean.WilsonLoop.Core.ConstructionRun
