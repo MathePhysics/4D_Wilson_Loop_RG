@@ -84,6 +84,19 @@ theorem notMem_cascadeInner_of_dinf_le_succ {P : ROperationParams} {X : Finset (
 
 variable [NeZero N] [CompactSpace G.carrier]
 
+omit [NeZero N] in
+/-- **A field with the data of a stage has the data of the next stage** (Core, the proof of `lem:stage-action`, "The averages"), on a set `Y` which contains the blocks of the bonds of the layers. -/
+theorem fieldsWithData_subset_stageNext {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) {m : ℕ} (hm : P.oldOrder n + m < n) (W : Data G C.toScales)
+    {Y : Finset (Site C.size)} (hY : (hX.stageLocalSeq hL 𝔫 m).ContainsLayerBlocks Y) (hY' : (hX.stageLocalSeq hL 𝔫 (m + 1)).ContainsLayerBlocks Y) :
+    fieldsWithData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) Y (hX.stageLocalData hL 𝔫 m W) ⊆
+      fieldsWithData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) Y (hX.stageLocalData hL 𝔫 (m + 1) (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm W)) :=
+  (hX.isGrowthAt_stageLocalSeqOn hL 𝔫 _ m).fieldsWithData_subset 𝔫.two_mul_L_le_mul_pow_eMc (hm.trans_le ℓ.ord_le) hY hY'
+    (fun i hi b hb hb' _ _ => hX.stageLocalData_stageNext_apply hL 𝔫 hm W hi hb fun hij h ↦ by
+      subst hij
+      rw [DomainSeq.layerBonds_eq_sdiff, mem_sdiff] at hb'
+      exact absurd (Scales.bondsMeeting_mono ((hX.stageLocalSeq_succ_Ω_sdiff hL 𝔫 hm).symm.subset.trans sdiff_subset) h) hb'.2)
+    (fun b hb hb' _ _ => (hX.stepAverage_stageLocalData_stageNext hL 𝔫 _ hm W (hX.mem_stageCoarseBonds_of_mem_layerBonds hL 𝔫 hm subset_rfl hb hb')).symm)
+
 /-- **The regularity of the data of the next stage** (Core, the text before `lem:stage-coercive`): let the data of the stage `m` be regular with `ε`, and let the plaquettes of `U^{(m)}` at the points with a number of the scale `j = h + m` in the cascade be at
 most `t (a₀/a_j)²`, with `2L²t ≤ ε`. Then the data of the stage `m + 1` are regular with `ε`. -/
 theorem isRegularData_stageLocalData_stageNext {L : ℕ} {𝔫 : StageNumbers C G} {r : ℝ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} (hS : 𝔫.MinimiserSetting K hr hG eMc) {P : ROperationParams}
@@ -100,12 +113,7 @@ theorem isRegularData_stageLocalData_stageNext {L : ℕ} {𝔫 : StageNumbers C 
   -- `U^{(m)}` has the data of the stage `m + 1`
   have hU' : hX.stageMinimiser hL 𝔫 m W ∈ fieldsWithData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) (ℓ.componentSupport X)
       (hX.stageLocalData hL 𝔫 (m + 1) (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm W)) :=
-    hgr.fieldsWithData_subset 𝔫.two_mul_L_le_mul_pow_eMc hj (hX.containsLayerBlocks_componentSupport hL 𝔫 m) (hX.containsLayerBlocks_componentSupport hL 𝔫 (m + 1))
-      (fun i hi b hb hb' _ _ => hX.stageLocalData_stageNext_apply hL 𝔫 hm W hi hb fun hij h ↦ by
-        subst hij
-        rw [DomainSeq.layerBonds_eq_sdiff, mem_sdiff] at hb'
-        exact absurd (Scales.bondsMeeting_mono ((hX.stageLocalSeq_succ_Ω_sdiff hL 𝔫 hm).symm.subset.trans sdiff_subset) h) hb'.2)
-      (fun b hb hb' _ _ => (hX.stepAverage_stageLocalData_stageNext hL 𝔫 _ hm W (hX.mem_stageCoarseBonds_of_mem_layerBonds hL 𝔫 hm subset_rfl hb hb')).symm) hU
+    hX.fieldsWithData_subset_stageNext hL 𝔫 hm W (hX.containsLayerBlocks_componentSupport hL 𝔫 m) (hX.containsLayerBlocks_componentSupport hL 𝔫 (m + 1)) hU
   have hav : ∀ {m' : ℕ} {V : Data G C.toScales}, hX.stageMinimiser hL 𝔫 m W ∈ fieldsWithData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m') (ℓ.componentSupport X) V →
       V.EqOnLayers (hX.stageLocalSeq hL 𝔫 m') (ℓ.componentSupport X) (Data.averages 𝔫.cubeTest.hr ((hX.stageMinimiser hL 𝔫 m W).extend 1)) := fun {m' V} h =>
     Data.EqOnLayers.trans ⟨fun i hi b hb hc₁ hc₂ ↦ by

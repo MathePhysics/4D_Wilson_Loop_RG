@@ -136,7 +136,7 @@ theorem HasSupportMovedMinimiser.exists_le_regionAction_of_boxFluctuationTest_eq
       ∀ U : GField G S.size,
       (∀ p : Site S.size × Fin 4 × Fin 4, (∀ x ∈ plaqCorners p.1 p.2.1 p.2.2, x ∈ ℓ.boxNbhd P.toOperationParams X (3 * S.L ^ n) ∧ x ∉ ℓ.boxQ P.toOperationParams X (P.oldOrder n)) →
         (plaqDev U p : ℝ) ≤ 2 * K.B₃ * (4 * (S.L : ℝ) ^ 2 * a.cascadeThreshold S.L ĝ n) * (S.spacing 0 / S.spacing (P.oldOrder n)) ^ 2) →
-      (∀ i (hi : i ≤ S.k), ∀ b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi, (S.cells i hi).centre b.2 ∈ ℓ.boxNbhd P.toOperationParams X (3 * S.L ^ n) → (S.cells i hi).centre (b.2 + unit _ b.1) ∈ ℓ.boxNbhd P.toOperationParams X (3 * S.L ^ n) →
+      (∀ i (hi : i ≤ S.k), 1 ≤ i → ∀ b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi, (S.cells i hi).centre b.2 ∈ ℓ.boxNbhd P.toOperationParams X (3 * S.L ^ n) → (S.cells i hi).centre (b.2 + unit _ b.1) ∈ ℓ.boxNbhd P.toOperationParams X (3 * S.L ^ n) →
         fieldAverage S.toScales 𝔫.cubeTest.hr i hi U b.1 b.2 = W i b.1 b.2) →
       ∀ η : ℝ, 0 ≤ η → (hX.stageMinimiser hL 𝔫 P.depth W).action ≤
         regionAction (fun _ ↦ 1) (plaquettesIn ((S.pi n ℓ.ord_le).unionSites X) \ plaquettesIn (ℓ.Z (P.oldOrder n) ∩ (S.pi n ℓ.ord_le).unionSites X)) U.toConfig +
