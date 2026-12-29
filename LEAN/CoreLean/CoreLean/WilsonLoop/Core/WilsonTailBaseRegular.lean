@@ -293,7 +293,7 @@ theorem IsChainRegularTerm.exists_isRegularData_bodyCentre {r : ℝ} {L : ℕ}
         W₀ (ρ.boxesBackground 𝔫 R s P Vt) Vn (ℓ.bodyDomain X 1) (ℓ.bodyDomain X 2)
         (𝒵.chainAt (f X)) →
       IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport ρ.treated)
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
         (AreSmallOld.bodyCentre ρ.treated 𝔫 X 𝒵 f).data (Λ * P.aStar) := by
   obtain ⟨c, Cr, hc, hCr, H⟩ := exists_isRegularData_labelSeqOn_bodyDomain hr hG L
   let Λ := Cr * (2 * (L : ℝ) ^ 2 * B) ^ 3 * 2
