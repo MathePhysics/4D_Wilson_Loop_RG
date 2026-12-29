@@ -210,14 +210,14 @@ theorem rowGrowthLE_thirdLink (hX : X ∈ 𝒳) (hβ : 0 ≤ β) (hβ2 : β < Re
       C.bondsWithin i hi (ℓ.bodyDomain X 0)) ((Data.averages 𝔫.cubeTest.hr Z.base).toComplex i) β
         (C.complexAverages A.config i)) {H : Form1 N C.size} {U : Config N C.size} {δ ρ : ℝ}
     (hδ : 0 ≤ δ) (hρ : ∀ c, ‖(ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).centredRows
-      (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳)
+      (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
       (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams (ℓ.bodyDomain X 0) Z)
       (ℓ.toDomainSeq.linkData (Z.pairLabelData P.toOperationParams 𝒳 A (ℓ.bodyDomain X 0)) H U)
       c‖ ≤ ρ) (hρβ : ρ * Real.exp (-(δ * (C.M * C.R n) / 16)) ≤ β) {x : Site C.size}
     (hx : x ∈ ℓ.nearComponent X) :
     (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).RowGrowthLE
       ((ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).centredRows
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳)
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
         (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams (ℓ.bodyDomain X 0) Z)
         (ℓ.toDomainSeq.linkData (Z.pairLabelData P.toOperationParams 𝒳 A (ℓ.bodyDomain X 0)) H U))
       δ β (SmallFieldBlocks.bc
@@ -232,7 +232,7 @@ theorem rowGrowthLE_thirdLink (hX : X ∈ 𝒳) (hβ : 0 ≤ β) (hβ2 : β < Re
     le_mul_of_one_le_right hβ (Real.one_le_exp (mul_nonneg hδ (D.siteDist_nonneg _ _)))
   by_cases hbℓ : b ∈ ℓ.toDomainSeq.layerBonds c.scale c.2.1
   · refine le_trans ?_ hexp
-    by_cases hbY : b ∈ C.bondsWithin c.scale c.2.1 (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳)
+    by_cases hbY : b ∈ C.bondsWithin c.scale c.2.1 (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
     · obtain ⟨B, -, hBn, hBe⟩ := h𝒳.isMoveOn_pairLabelData hX hβ hlab havg c.scale c.2.1 b
         (mem_inter.2 ⟨hbℓ, Scales.bondsWithin_mono inter_subset_left hbY⟩)
       refine (congrArg norm (layerRows_eq_of_eq_expU_mul (hBn.trans_lt hβ2) ?_)).trans_le hBn
@@ -244,7 +244,7 @@ theorem rowGrowthLE_thirdLink (hX : X ∈ 𝒳) (hβ : 0 ≤ β) (hβ2 : β < Re
         ?_)).trans norm_zero
       rw [smul_zero, expU_zero, one_mul]
       exact ComplexData.piecewise_apply_of_notMem (B := fun i hi ↦
-        C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳)) c.2.1 hbY
+        C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)) c.2.1 hbY
   · have hd := le_siteDist_of_notMem_layerBonds 𝔫.toBoundaryParams hL hx hbD hbℓ
     have hMR : (0 : ℝ) ≤ C.M * C.R n := by positivity
     have hd' : δ * (C.M * C.R n) / 16 ≤ δ * D.siteDist (SmallFieldBlocks.bc D.toDomSeq x)
