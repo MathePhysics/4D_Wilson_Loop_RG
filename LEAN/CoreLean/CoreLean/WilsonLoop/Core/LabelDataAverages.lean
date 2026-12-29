@@ -149,20 +149,20 @@ theorem exists_realLabelConfig_mem_fieldsWithData (hr : G.IsLogRadius r) (L : �
       (hL : 28 ≤ C.L) {V : Data G C.toScales} {B : ℓ.StageCoordinates P X 𝔫.cubeTest.hG} {a : ℝ},
       0 ≤ a → a ≤ K.a₁v → K.B₃ * a ≤ c →
       (∀ m, P.oldOrder n + m ≤ n → IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m)
-        ((C.pi n ℓ.ord_le).unionSites X) (hX.realLabelData hL 𝔫 V B m) a) →
+        (ℓ.componentSupport X) (hX.realLabelData hL 𝔫 V B m) a) →
       (∀ m hm, ‖B.toForms m hm‖ ≤ c) → ∀ {m m' : ℕ}, m ≤ m' → P.oldOrder n + m' ≤ n →
         hX.realLabelConfig hL 𝔫 V B m ∈ fieldsWithData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m')
-          ((C.pi n ℓ.ord_le).unionSites X) (hX.realLabelData hL 𝔫 V B m') := by
+          (ℓ.componentSupport X) (hX.realLabelData hL 𝔫 V B m') := by
   obtain ⟨c, hc, havg⟩ := exists_stepAverage_realStageStep hr L
   refine ⟨c, hc, ?_⟩
   intro hG K eMc C 𝔫 hS n ℓ P X hX hL V B a ha haK hac hV hB m m' hmm' hm'
   have hblocks (m : ℕ) := (hS.minimiserHyp_stageLocalSeq hX hL m).containsLayerBlocks
   -- membership in `𝔙_X` is the equality of the averages with the data on the layers
   suffices h : (hX.realLabelData hL 𝔫 V B m').EqOnLayers (hX.stageLocalSeq hL 𝔫 m')
-      ((C.pi n ℓ.ord_le).unionSites X) (Data.averages 𝔫.cubeTest.hr
+      (ℓ.componentSupport X) (Data.averages 𝔫.cubeTest.hr
         ((hX.realLabelConfig hL 𝔫 V B m).extend 1)) by
     have hU := restrict_mem_fieldsWithData_averages 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m')
-      ((C.pi n ℓ.ord_le).unionSites X) ((hX.realLabelConfig hL 𝔫 V B m).extend 1)
+      (ℓ.componentSupport X) ((hX.realLabelConfig hL 𝔫 V B m).extend 1)
     rw [SupportField.restrict_extend] at hU
     exact ((hblocks m').fieldsWithData_congr h).symm ▸ hU
   induction m', hmm' using Nat.le_induction with

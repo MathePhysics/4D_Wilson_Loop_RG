@@ -18,12 +18,12 @@ of the pair on the other bonds of the layers of the label.  On the outer bonds o
 they are the averages of a small move of the second configuration, which is not given in the set
 `𝒲₂` around the old region.
 
-This file proves that these data have values in `G` and are regular on `𝖻_X`, if those of the label
-are regular on `X`, and if outside `X^{∼-2}` they are near data regular on `𝖻_X ∖ 𝒲₂` for the
-sequence of the second configuration.  That sequence, localised to `𝖻_X`, has off `X^{∼-2}` the
-domains of the sequence of the label, so there data near regular data are regular, by
-`thm:background-field`(iii).  The blocks of a plaquette of the data meet `X^{∼-2}` and then lie in
-`X^{∼-1}`, or they do not.
+This file proves that these data have values in `G` and are regular on the support `𝖻_X ∩ W⁺` of
+`c₁`, if those of the label are regular on `X ∩ W⁺`, and if outside `X^{∼-2}` they are near data
+regular on `𝖻_X ∖ 𝒲₂` for the sequence of the second configuration.  That sequence, localised to
+`𝖻_X`, has off `X^{∼-2}` the domains of the sequence of the label, so there data near regular data
+are regular, by `thm:background-field`(iii).  The blocks of a plaquette of the data meet `X^{∼-2}`
+and then lie in `X^{∼-1}`, or they do not.
 
 ## Main definitions
 
@@ -134,17 +134,17 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   (U : Config N C.size) (H₁ H₂ H₃ : Form1 N C.size)
 
 /-- **The data of `c₁` have values in `G` and are regular with the constant `a`** (Core, the proof
-of `lem:component-hypotheses`(ii), `def:chain-pair`(v)), on the bonds which `c₁` reads.  On the
-outer bonds of the localisation these data are the averages of the gauged move of the second
-configuration, and on the inner bonds those of the label.  At a real pair this follows from
-`prop:second-configuration`, through `IsBodyDataNear`. -/
+of `lem:component-hypotheses`(ii), `def:chain-pair`(v)), on the bonds which `c₁` reads, those of its
+support `𝖻_X ∩ W⁺`.  On the outer bonds of the localisation these data are the averages of the
+gauged move of the second configuration, and on the inner bonds those of the label.  At a real pair
+this follows from `prop:second-configuration`, through `IsBodyDataNear`. -/
 def IsBodyDataRegular (a : ℝ) : Prop :=
   ∃ V₁ : Data G C.toScales,
     (∀ i hi, ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).layerBonds i hi,
-      b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) →
+      b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) →
         h𝒳.bodyData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃ i b.1 b.2 = V₁ i b.1 b.2) ∧
     IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-      (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) V₁ a
+      (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) V₁ a
 
 /-- **The data of `c₁` outside the component are near those of regular data** (Core, the proof of
 `lem:component-hypotheses`(ii), the outer bonds), where the averages of `𝐔` are data `A` with values
@@ -213,7 +213,7 @@ asks, on all the bonds of the layers of the label in `𝖻_X` the data `V₀` of
 theorem IsBodyDataRegular.exists_chain {a : ℝ}
     (h : h𝒳.IsBodyDataRegular hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃ a) (hX : X ∈ 𝒳) {a₀v a₁v B₃ : ℝ}
     (H : (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).MinimiserHyp 𝔫.cubeTest.hr
-      (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.hG a₀v a₁v B₃) {V₀ A : Data G C.toScales}
+      (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) 𝔫.cubeTest.hG a₀v a₁v B₃) {V₀ A : Data G C.toScales}
     (hV₀ : (h𝒳 X hX).pairLabelData hL 𝔫 (𝒵.label X) ((h𝒳 X hX).lastStageData hL 𝔫
       (C.complexAverages U n) (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (𝒵.box X)
         (C.complexAverages U n)) (f X).box (f X).old.toComplex) ((f X).starForms ℓ X) 0 =
@@ -222,10 +222,10 @@ theorem IsBodyDataRegular.exists_chain {a : ℝ}
       b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0) → C.complexAverages U i b.1 b.2 = A i b.1 b.2) :
     ∃ V₁ : Data G C.toScales,
       (∀ i hi, ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).layerBonds i hi,
-        b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) →
+        b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) →
           h𝒳.bodyData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃ i b.1 b.2 = V₁ i b.1 b.2) ∧
       IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) V₁ a ∧
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) V₁ a ∧
       ∀ i hi, ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi, b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0) →
         V₁ i b.1 b.2 = if b ∈ C.bondsWithin i hi (ℓ.componentInterior X) then V₀ i b.1 b.2
           else A i b.1 b.2 := by
@@ -244,7 +244,7 @@ theorem IsBodyDataRegular.exists_chain {a : ℝ}
     exacts [Data.piecewise_apply_of_mem hi hI, Data.piecewise_apply_of_notMem hi hI]
   have heq (i) (hi : i ≤ C.k) (b)
       (hb : b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).layerBonds i hi)
-      (hbW : b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳)) :
+      (hbW : b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)) :
       V₁ i b.1 b.2 = V i b.1 b.2 := by
     have hbY := Scales.bondsWithin_mono inter_subset_left hbW
     by_cases hbℓ : b ∈ ℓ.toDomainSeq.layerBonds i hi
@@ -254,7 +254,7 @@ theorem IsBodyDataRegular.exists_chain {a : ℝ}
     · rw [hV₁]
       exact Data.piecewise_apply_of_notMem hi fun h ↦ hbℓ (mem_inter.1 h).1
   have hE : V₁.EqOnLayers (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-      (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) V :=
+      (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) V :=
     ⟨fun i hi b hb h₁ h₂ ↦ heq i hi b hb (Scales.mem_bondsWithin.2 ⟨h₁, h₂⟩)⟩
   exact ⟨V₁, fun i hi b hb hbW ↦ (hV i hi b hb hbW).trans (congrArg _ (heq i hi b hb hbW).symm),
     (hE.isRegularData_iff_of_containsPlaquetteBlocks H.two_mul_L_le
@@ -267,10 +267,10 @@ open Label
 /-- **The data of the body are regular if their two parts are** (Core, the proof of
 `lem:component-hypotheses`(ii)): there are `c > 0` and `C ≥ 1`, depending on `G`, `r_G` and `L`
 only, with the following property at numbers `𝔟` for which `thm:minimiser` holds.  Let data `V`
-agree on the bonds of the layers in `X^{∼-1}` with data `V₀`, regular on `X` with a constant `a`.
-On those with no end in `X^{∼-2}` let `V` be within `ε ≤ c` of data `V₂`, regular with `ε` on
+agree on the bonds of the layers in `X^{∼-1}` with data `V₀`, regular on `X ∩ W⁺` with a constant
+`a`. On those with no end in `X^{∼-2}` let `V` be within `ε ≤ c` of data `V₂`, regular with `ε` on
 `𝖻_X ∖ 𝒲₂` for the sequence of the second configuration localised to `𝖻_X`.  If `C ε ≤ a`, then `V`
-is regular on `𝖻_X` with the constant `a`. -/
+is regular on `𝖻_X ∩ W⁺` with the constant `a`. -/
 theorem exists_isRegularData_labelSeqOn_bodyDomain {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     (L : ℕ) :
     ∃ c Cr : ℝ, 0 < c ∧ 1 ≤ Cr ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {𝔟 : BoundaryParams C G}, 𝔟.r = r →
@@ -280,7 +280,7 @@ theorem exists_isRegularData_labelSeqOn_bodyDomain {r : ℝ} (hr : G.IsLogRadius
         {X : Finset (C.pi n ℓ.ord_le).Idx}, X ∈ 𝒳 →
       ∀ {V V₀ V₂ : Data G C.toScales} {a ε : ℝ}, 0 ≤ ε → ε ≤ c → Cr * ε ≤ a →
       IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) V₀ a →
+        (ℓ.componentSupport X) V₀ a →
       IsRegularData 𝔟.hr (h𝒳.outerSeqOn 𝔟 hL (ℓ.bodyDomain X 0))
         (ℓ.bodyDomain X 0 ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) V₂ ε →
       (∀ i hi, ∀ b ∈ (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).layerBonds i hi,
@@ -290,7 +290,7 @@ theorem exists_isRegularData_labelSeqOn_bodyDomain {r : ℝ} (hr : G.IsLogRadius
         b ∉ C.bondsMeeting i hi (ℓ.componentInterior X 2) →
           bondDeviation (V i) (V₂ i) b ≤ ENNReal.ofReal ε) →
       IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0))
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) V a := by
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) V a := by
   classical
   obtain ⟨c, Cr, hc, hCr, hpert⟩ := exists_isRegularData_of_deviationOnLayersLe hr hG L
   refine ⟨c, Cr, hc, hCr, ?_⟩
@@ -309,13 +309,11 @@ theorem exists_isRegularData_labelSeqOn_bodyDomain {r : ℝ} (hr : G.IsLogRadius
     · rw [labelSeqOn, labelSeqOn, DomainSeq.localisedSeq_Ω_of_lt hj,
         DomainSeq.localisedSeq_Ω_of_lt hj]
   -- the data of the label in `X`, with the values of `V` in `X^{∼-1}`
-  have HX := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL
-    (𝔟.isUnion_grid_of_isUnion_pi (CubeGrid.isUnion_unionSites X))
-  have hXW : (C.pi n ℓ.ord_le).unionSites X ⊆ ℓ.chainNewSupport 𝒳 :=
-    (unionSites_subset_treatedRegion hX).trans subset_union_right
-  rw [inter_eq_left.2 hXW] at HX
+  have HX : (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).MinimiserHyp 𝔟.hr
+      (ℓ.componentSupport X) 𝔟.hG 𝔟.a₀v 𝔟.a₁v K.B₃ :=
+    h𝔟.minimiserHyp_labelSeqOn hK (𝔟.isUnion_grid_of_isUnion_pi (CubeGrid.isUnion_unionSites X))
   have h₀ : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
-      ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.componentSupport X)
         (Data.piecewise (fun i hi ↦ C.bondsWithin i hi (ℓ.componentInterior X)) V V₀) a := by
     refine (Data.EqOnLayers.isRegularData_iff_of_containsPlaquetteBlocks ⟨fun i hi b hb _ _ ↦ ?_⟩
       HX.two_mul_L_le (HX.hasCollar.containsPlaquetteBlocks HX.two_mul_L_le)).2 hV₀
@@ -365,7 +363,8 @@ theorem exists_isRegularData_labelSeqOn_bodyDomain {r : ℝ} (hr : G.IsLogRadius
           ((Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right C.L_pos hjn)).trans
             (C.two_mul_pow_le_M_mul_R_mul_pow n n)))
     exact h₀.plaqDev_le_of_eqOn_plaqCells hp
-      (fun y hy ↦ componentInterior_subset X (hcells (hcorner hy)))
+      (fun y hy ↦ Label.mem_componentSupport.2
+        ⟨componentInterior_subset X (hcells (hcorner hy)), (mem_inter.1 (hpY hy)).2⟩)
       (fun y hy ↦ hΩ (hcells (hcorner hy)) j) (fun y hy ↦ (hΩ (hcells (hcorner hy)) (j + 1)).2)
       fun i hi _ b hb ↦ (Data.piecewise_apply_of_mem hi (Scales.bondsWithin_mono hcells hb)).symm
   · push Not at h
@@ -386,11 +385,11 @@ theorem exists_isRegularData_labelSeqOn_bodyDomain {r : ℝ} (hr : G.IsLogRadius
 /-- **The data of `c₁` are regular data with values in `G`** (Core, the proof of
 `lem:component-hypotheses`(ii)): there are `c > 0` and `C ≥ 1`, depending on `G`, `r_G` and `L`
 only, with the following property where `thm:minimiser` holds.  Let the data of the component at the
-pair be data `V₀` with values in `G`, regular on `X` with the constant `a`, and let the averages of
-`𝐔` on the layers of the new sequence in the body be data `A` with values in `G`, equal to `V₀` on
-the bonds of the label in `X^{∼-1}` with no end in `X^{∼-2}`.  If the data outside the component are
-near regular data (`Label.AreSmallOld.IsBodyDataNear`) with `ε ≤ c` and `C ε ≤ a`, then the data of
-`c₁` have values in `G` and are regular with the constant `a`. -/
+pair be data `V₀` with values in `G`, regular on `X ∩ W⁺` with the constant `a`, and let the
+averages of `𝐔` on the layers of the new sequence in the body be data `A` with values in `G`, equal
+to `V₀` on the bonds of the label in `X^{∼-1}` with no end in `X^{∼-2}`.  If the data outside the
+component are near regular data (`Label.AreSmallOld.IsBodyDataNear`) with `ε ≤ c` and `C ε ≤ a`,
+then the data of `c₁` have values in `G` and are regular with the constant `a`. -/
 theorem Label.AreSmallOld.exists_isBodyDataRegular_of_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∃ c Cr : ℝ, 0 < c ∧ 1 ≤ Cr ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {𝔫 : StageNumbers C G},
@@ -410,7 +409,7 @@ theorem Label.AreSmallOld.exists_isBodyDataRegular_of_isBodyDataNear {r : ℝ} (
             V₀.toComplex →
       IsRegularData 𝔫.cubeTest.hr
         (ℓ.labelSeqOn 𝔫.toBoundaryParams ((C.pi n ℓ.ord_le).unionSites X))
-          ((C.pi n ℓ.ord_le).unionSites X) V₀ a →
+          (ℓ.componentSupport X) V₀ a →
       (∀ i hi, ∀ b ∈ (h𝒳.chainNewSeq hL).layerBonds i hi,
         b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0) →
           C.complexAverages U i b.1 b.2 = A i b.1 b.2) →

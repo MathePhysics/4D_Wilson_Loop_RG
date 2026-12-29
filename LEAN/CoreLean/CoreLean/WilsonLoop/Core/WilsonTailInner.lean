@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ActionOffSupport
+public import CoreLean.WilsonLoop.Core.ComponentSupport
 public import CoreLean.WilsonLoop.Core.OldRegionAction
 public import CoreLean.WilsonLoop.Core.WilsonTailInnerBonds
 
@@ -241,7 +243,9 @@ open Label
 variable [CompactSpace G.carrier] {r : ℝ}
 
 /-- **The first bracket of the Wilson tail in one layer** (Core, `lem:wilson-tail`(1)). The body
-data `V` and the label data `V'` are arbitrary data which agree on the bonds of the label in `X`. On
+data `V` and the label data `V'` are arbitrary data which agree on the bonds of the label in `X`,
+and the two fields agree at the bonds of `X` with no end in `Ω₁`, which are bonds of the layer `0`:
+off `W⁺` both are continued by the datum of this layer, so that the plaquettes there cancel. On
 the new bonds of the localisation to `X`, `V'` is within `b` of the straight continuation of the top
 data of `V`. The weight `w`, `0 ≤ w ≤ w₀`, is one of plaquettes with `χ_in = 1` which are based in
 `Y` and in a layer between `k(x)` and `l`. The path from the layer `l` to the new bonds crosses the
@@ -265,20 +269,21 @@ theorem exists_norm_wilsonInner_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (
         bondDeviation (V' i) (cubeData C hr n ℓ.ord_le (V n) i) c ≤ ENNReal.ofReal b) →
       ℓ.IsWilsonTailData X hr hG aStar b (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0))
         (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) ((C.pi n ℓ.ord_le).unionSites X) V V' →
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) (ℓ.componentSupport X) V V' →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
       IsMinimal hr (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0))
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) hG K.a₀v V
-        (restrict (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) U) →
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) hG K.a₀v V
+        (restrict (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) U) →
       IsMinimal hr (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V'
-        (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
+        (ℓ.componentSupport X) hG K.a₀v V' (restrict (ℓ.componentSupport X) U') →
       (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).IsAxialGaugeOn
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) (TransportRule.ofRetained C.toScales hr hG t) hr
-        V (restrict (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) U) →
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) (TransportRule.ofRetained C.toScales hr hG t) hr
+        V (restrict (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) U) →
       (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
-        ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t') hr
-        V' (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
+        (ℓ.componentSupport X) (TransportRule.ofRetained C.toScales hr hG t') hr
+        V' (restrict (ℓ.componentSupport X) U') →
+      (∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X), b.2 ∉ ℓ.Ω 1 → b.2 + unit _ b.1 ∉ ℓ.Ω 1 →
+        U b.1 b.2 = U' b.1 b.2) →
     ∀ {w : Site C.size × Fin 4 × Fin 4 → ℝ} {Y : Finset (Site C.size)} {k : Site C.size → ℕ} {l : ℕ}
       {w₀ : ℝ}, 0 ≤ w₀ →
       (∀ p, p.2.1 < p.2.2 → w p ≠ 0 → ℓ.wilsonInnerWeight X p = 1 ∧ p.1 ∈ Y ∧
@@ -294,11 +299,9 @@ theorem exists_norm_wilsonInner_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (
   obtain ⟨A, hA, hbr⟩ := exists_wilsonBracket_le K Q
   refine ⟨A * (L : ℝ) ^ 4, by positivity, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum n ℓ P X 𝒳 h𝒳 hmem V V' hold hnew hdata U U' t t' hU hU' hax hax'
-    w Y₀ k l w₀ hw₀ hw
+    hoff w Y₀ k l w₀ hw₀ hw
   obtain rfl := hnum.L_eq
   have hX := h𝒳 X hmem
-  rw [inter_eq_left.2 (h𝒳.bodyDomain_subset_chainNewSupport hmem (by norm_num : 0 ≤ 3))]
-    at hdata hU hax
   let W := (C.pi n ℓ.ord_le).unionSites X
   let D := ℓ.labelSeqOn 𝔟 W
   let B := ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)
@@ -309,27 +312,49 @@ theorem exists_norm_wilsonInner_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (
   have fits (E : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27) : K.Fits E :=
     K.fits_of_le rfl 𝔟.heMc hMc (by norm_num) le_rfl E
   have he := (K.eM₁_le_of_mul_le hMc).trans (𝔟.heMc.trans (Nat.le_add_right _ C.k))
-  let Y := (𝔟.toCubeTestParams.freeSeqSupport (heM₁ := he) K.R₂_pos hnum.M₁_pos hMc
-    hnum.eMc_le_eM₂ (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0))).ofΩOneSubset
-      (D := B) (DomainSeq.localisedSeq_Ω_subset_minimalSeq 1)
-  let Z := (𝔟.toCubeTestParams.freeSeqSupport (heM₁ := he) K.R₂_pos hnum.M₁_pos hMc
-    hnum.eMc_le_eM₂ (CubeGrid.isUnion_unionSites X)).ofΩOneSubset
-      (D := D) (DomainSeq.localisedSeq_Ω_subset_minimalSeq 1)
-  let Pl := univ.filter fun p : Site C.size × Fin 4 × Fin 4 ↦ p.2.1 < p.2.2 ∧ w p ≠ 0
-  have hp (p) (h : p ∈ Pl) := hw p (mem_filter.1 h).2.1 (mem_filter.1 h).2.2
+  obtain ⟨Y, hYs⟩ : ∃ Y : B.Support K.eM₁ he K.R₂, Y.sites = ℓ.bodyDomain X 0 ∩ ℓ.supportPlus :=
+    ⟨hnum.supportPlusOn ℓ (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0)) he, rfl⟩
+  obtain ⟨Z, hZs⟩ : ∃ Z : D.Support K.eM₁ he K.R₂, Z.sites = ℓ.componentSupport X :=
+    ⟨hnum.supportPlusOn ℓ (CubeGrid.isUnion_unionSites X) he, rfl⟩
+  rw [← hYs] at hdata hU hax
+  rw [← hZs] at hdata hU' hax'
+  have hZW : Z.sites ⊆ W := hZs ▸ ℓ.componentSupport_subset X
+  have hZB : Z.sites ⊆ Y.sites := fun x hx ↦ by
+    rw [hZs] at hx
+    obtain ⟨h₁, h₂⟩ := mem_componentSupport.1 hx
+    exact hYs ▸ mem_inter.2 ⟨hZ h₁, h₂⟩
+  have hwW (p : Site C.size × Fin 4 × Fin 4) (h : p.2.1 < p.2.2) (hne : w p ≠ 0) :
+      plaqCorners p.1 p.2.1 p.2.2 ⊆ W := fun z hz ↦ by_contra fun ho ↦ by
+    have h₁ := (hw p h hne).1
+    rw [wilsonInnerWeight_eq_zero_of_notMem hz ho] at h₁
+    exact zero_ne_one h₁
+  -- off `W⁺` both fields are the datum of the layer `0`, so that these plaquettes cancel
+  rw [ℓ.hasCollar_supportPlus.plaquetteAction_sub_eq hwW fun b hb h₀ h₁ ↦
+    congrArg Subtype.val (hoff b hb h₀ h₁)]
+  obtain ⟨w', hw'⟩ : ∃ w' : Site C.size × Fin 4 × Fin 4 → ℝ, w' = fun p ↦
+    if plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.supportPlus then w p else 0 := ⟨_, rfl⟩
+  rw [← hw']
+  let Pl := univ.filter fun p : Site C.size × Fin 4 × Fin 4 ↦ p.2.1 < p.2.2 ∧ w' p ≠ 0
+  have hPw (p) (h : p ∈ Pl) : plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.supportPlus ∧ w' p = w p := by
+    by_cases hq : plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.supportPlus
+    · exact ⟨hq, (congrFun hw' p).trans (ite_eq_left hq)⟩
+    · exact absurd ((congrFun hw' p).trans (ite_eq_right hq)) (mem_filter.1 h).2.2
+  have hp (p) (h : p ∈ Pl) := hw p (mem_filter.1 h).2.1 ((hPw p h).2 ▸ (mem_filter.1 h).2.2)
   have hi (p) (h : p ∈ Pl) : ℓ.wilsonInnerWeight X p ≠ 0 := by rw [(hp p h).1]; norm_num
-  have hPl : Pl ⊆ plaquettesIn W := fun p h ↦ mem_plaquettesIn.2
-    ⟨(mem_filter.1 h).2.1, fun z hz ↦ by_contra fun ho ↦
-      hi p h (wilsonInnerWeight_eq_zero_of_notMem hz ho)⟩
+  have hPl : Pl ⊆ plaquettesIn Z.sites := fun p h ↦ by
+    refine mem_plaquettesIn.2 ⟨(mem_filter.1 h).2.1, fun z hz ↦ ?_⟩
+    rw [hZs]
+    exact mem_componentSupport.2
+      ⟨hwW p (mem_filter.1 h).2.1 ((hPw p h).2 ▸ (mem_filter.1 h).2.2) hz, (hPw p h).1 hz⟩
   let d := 27 * (C.L : ℝ) ^ 𝔟.eMc * ((P.oldOrder n - l - 2 : ℕ) : ℝ)
   have hle := H hK hcomp hnum.Cs_le hnum.aStar_nonneg hnum.two_mul_le_a₁v
     hnum.two_mul_B₃_mul_le hnum.operationClass hdata.nonneg hnum.le_aCirc hnum.le_radius
-    Z Y Z (fits D) le_rfl le_rfl (fits B) (fits D) hΩ (fun _ ↦ Subset.rfl) hZ Subset.rfl
+    Z Y Z (fits D) le_rfl le_rfl (fits B) (fits D) hΩ (fun _ ↦ Subset.rfl) hZB Subset.rfl
     hdata.regular_left hdata.regular_right hU hU' hax hax' (fun i hi c hc hz ↦ ?_)
-    hPl (w := w) (w₀ := w₀) (fun p h ↦ (hp p h).2.2.2.2.1)
-    (fun p h ↦ (hp p h).2.2.2.2.2) (j := fun x ↦ k x - 1) (fun p h z hz ↦ ?_)
+    hPl (w := w') (w₀ := w₀) (fun p h ↦ (hPw p h).2 ▸ (hp p h).2.2.2.2.1)
+    (fun p h ↦ (hPw p h).2 ▸ (hp p h).2.2.2.2.2) (j := fun x ↦ k x - 1) (fun p h z hz ↦ ?_)
     (d := (C.M : ℝ) * C.R n / 4 + d) (fun p h z hz i hi' c hc hZc hne y hy ↦ ?_)
-  · have cut := plaquetteAction_ite_of_mem (N := N) (Pl := Pl) (w := w)
+  · have cut := plaquetteAction_ite_of_mem (N := N) (Pl := Pl) (w := w')
       (fun _ h hw ↦ mem_filter.2 ⟨mem_univ _, h, hw⟩)
     rw [cut, cut, mul_add (Q.δ₂ / 2), neg_add, Real.exp_add] at hle
     have hsub : Pl.image Prod.fst ⊆ Y₀ := by
@@ -346,7 +371,7 @@ theorem exists_norm_wilsonInner_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (
       ((P.oldOrder n - l - 2 : ℕ) : ℝ)) = Q.δ₂ * C.M * C.R n / 8 + Q.δ₂ / 2 * d by ring, neg_add,
       Real.exp_add]
     refine (hact.trans_eq ?_).trans (hbound.trans_eq ?_) <;> ring
-  · rcases hX.wilsonInner_bond 𝔟 hnum.le_L hr hold hnew hc hz with
+  · rcases hX.wilsonInner_bond 𝔟 hnum.le_L hr hold hnew hc (Scales.bondsWithin_mono hZW hz) with
       ⟨hb, heq⟩ | ⟨-, -, href, heq⟩
     · refine ⟨_, _, .datum hb, .datum hc, ?_⟩
       rw [bondDeviation_congr heq.symm rfl, bondDeviation_self]
@@ -356,13 +381,14 @@ theorem exists_norm_wilsonInner_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (
       (ℓ.toDomainSeq.sc_le_plaqMinLayer_add_one (p := p) (mem_filter.1 h).2.1.ne))).trans
         ((ℓ.toDomainSeq.plaqMinLayer_le_sc hz).trans
           (sc_le_labelSeqOn_of_wilsonInnerWeight 𝔟 hnum.le_L (hi p h) hz))
-  · rcases hX.wilsonInner_bond 𝔟 hnum.le_L hr hold hnew hc hZc with
+  · rcases hX.wilsonInner_bond 𝔟 hnum.le_L hr hold hnew hc (Scales.bondsWithin_mono hZW hZc) with
       ⟨hb, heq⟩ | ⟨ho, hΩn, -⟩
     · obtain ⟨hx, hy'⟩ := Scales.mem_bondsWithin.1 hZc
       have bD := Z.containsLayerBlocks (fits D).two_mul_L_le (fits D).two_le_R₂_mul
       have bB := Y.containsLayerBlocks (fits B).two_mul_L_le (fits B).two_le_R₂_mul
       have heD := (bD.averages_eqOnLayers_of_restrict_mem hU'.1.2).layer i hi' c hc hx hy'
-      have heB := (bB.averages_eqOnLayers_of_restrict_mem hU.1.2).layer i hi' c hb (hZ hx) (hZ hy')
+      have heB := (bB.averages_eqOnLayers_of_restrict_mem hU.1.2).layer i hi' c hb (hZB hx)
+          (hZB hy')
       exact (hne (heD.trans (heq.symm.trans heB.symm))).elim
     exact wilsonInner_distance 𝔟 hnum.le_L (mem_filter.1 h).2.1 (hi p h) hz
       (hp p h).2.2.2.1 hX.oldOrder_lt.le hc ho hΩn hy
@@ -398,20 +424,21 @@ theorem exists_norm_wilsonInner_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
         bondDeviation (V' i) (cubeData C hr n ℓ.ord_le (V n) i) c ≤ ENNReal.ofReal b) →
       ℓ.IsWilsonTailData X hr hG aStar b (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0))
         (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) ((C.pi n ℓ.ord_le).unionSites X) V V' →
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) (ℓ.componentSupport X) V V' →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
       IsMinimal hr (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0))
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) hG K.a₀v V
-        (restrict (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) U) →
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) hG K.a₀v V
+        (restrict (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) U) →
       IsMinimal hr (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V'
-        (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
+        (ℓ.componentSupport X) hG K.a₀v V' (restrict (ℓ.componentSupport X) U') →
       (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).IsAxialGaugeOn
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) (TransportRule.ofRetained C.toScales hr hG t) hr
-        V (restrict (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) U) →
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) (TransportRule.ofRetained C.toScales hr hG t) hr
+        V (restrict (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) U) →
       (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
-        ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t') hr
-        V' (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
+        (ℓ.componentSupport X) (TransportRule.ofRetained C.toScales hr hG t') hr
+        V' (restrict (ℓ.componentSupport X) U') →
+      (∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X), b.2 ∉ ℓ.Ω 1 → b.2 + unit _ b.1 ∉ ℓ.Ω 1 →
+        U b.1 b.2 = U' b.1 b.2) →
     ∀ (j : Site C.size → ℕ), (∀ x ∈ (C.pi n ℓ.ord_le).unionSites X,
       j x ≤ ℓ.toDomainSeq.toDomSeq.sc x) →
       ‖plaquetteAction ((fun p ↦ invCouplingSq s.g φ n p.1) * ℓ.wilsonInnerWeight X) U.toConfig -
@@ -426,11 +453,11 @@ theorem exists_norm_wilsonInner_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
     unfold treatedCouplingConst
     positivity, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum hδ n ℓ P X 𝒳 h𝒳 hmem s T β φ hsep hφ hs hβ hdepth hγ
-    V V' hold hnew hdata U U' t t' hU hU' hax hax' j hj
+    V V' hold hnew hdata U U' t t' hU hU' hax hax' hoff j hj
   obtain rfl := hnum.L_eq
   refine ((h𝒳 X hmem).norm_wilsonInner_le_of_layer_decay hsep hφ hs hβ hdepth hγ hj
     (A := A * (a + b) ^ 2) (by positivity) Q.δ₂_pos hδ fun w Y k l w₀ hw₀ hw ↦
-      H 𝔟 hK hcomp hnum h𝒳 hmem hold hnew hdata hU hU' hax hax' hw₀ hw).trans_eq (by ring)
+      H 𝔟 hK hcomp hnum h𝒳 hmem hold hnew hdata hU hU' hax hax' hoff hw₀ hw).trans_eq (by ring)
 
 end MinimiserConstants
 

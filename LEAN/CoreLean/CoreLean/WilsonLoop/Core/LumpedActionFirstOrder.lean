@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AwayFromOldStageAction
+public import CoreLean.WilsonLoop.Core.BoxActionCriticalLabel
 public import CoreLean.WilsonLoop.Core.LabelActionStationary
 public import CoreLean.WilsonLoop.Core.LumpedActionPair
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Bound
@@ -64,21 +65,6 @@ theorem BoxCoordinates.toField_smul (t : ℂ) (B : hX.BoxCoordinates hL hG) (i :
   split_ifs with hi
   · exact map_smul (extendLieC hG _) t _
   · rw [smul_zero]
-
-/-- **The bonds of `𝐁_0` belong to the layers from `h` on** (Core, `def:box-fluctuation`(iii)): the
-layers below `h` lie in `W_h`. -/
-theorem oldOrder_le_of_mem_boxBonds {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
-    (hb : b ∈ hX.boxBonds hL i hi) : P.oldOrder n ≤ i := by
-  obtain ⟨h₁, h₂, -⟩ := (hX.mem_boxBonds hL).1 hb
-  have hN := hX.isActive.depth_lt
-  rw [DomainSeq.mem_layerBonds, stageSeq_Ω, stageΩ_depth hN.le, stageΩ_depth hN.le] at h₁
-  by_contra hlt
-  rw [reducedΩ_of_le_oldOrder (by omega : i + 1 ≤ P.oldOrder n)] at h₁
-  have key {x : Site C.size} (hx : x ∉ ℓ.Ω (i + 1)) (hx' : x ∈ ℓ.treatedBoxShell P X) : False := by
-    obtain ⟨hx₁, hx₂⟩ := mem_sdiff.1 hx'
-    exact hx₂ (oldNbhd_mono (Nat.zero_le 1) (hX.sdiff_Ω_oldOrder_subset (mem_sdiff.2
-      ⟨hX.treatedBox_subset_unionSites hx₁, fun h ↦ hx (ℓ.toDomainSeq.Ω_anti (by omega) h)⟩)))
-  exact (Scales.mem_bondsMeeting.1 h₂).elim (key h₁.2.1) (key h₁.2.2)
 
 end Label.IsSmallOld
 
@@ -442,7 +428,7 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_oldNbhd_le
     rw [hnorm] at h
     refine ⟨W₁, W₂, by rwa [Prod.smul_mk, smul_zero], fun i hi b _ hne ↦ ?_⟩
     obtain ⟨hb, hne⟩ := hdiff i hi b hne
-    refine ⟨Label.IsSmallOld.oldOrder_le_of_mem_boxBonds hb, hB' i hi b hb fun h0 ↦ hne ?_⟩
+    refine ⟨hX.oldOrder_le_of_mem_boxBonds hL hb, hB' i hi b hb fun h0 ↦ hne ?_⟩
     rw [Label.IsSmallOld.BoxCoordinates.toField_smul, Pi.smul_apply, h0, smul_zero]
   -- the direction of one field `B_j`
   obtain ⟨A, hA⟩ : ∃ A : ℓ.ComplexStageCoordinates P.toOperationParams X hG,

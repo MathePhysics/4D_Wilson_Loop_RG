@@ -108,13 +108,13 @@ theorem exists_realLabelData_of_lastStage (hr : G.IsLogRadius r) (hG : G.LieInpu
       (∀ j, P.oldOrder n ≤ j → j < n → δ j ≤ c ∧ A * δ j ≤ 8 * Q.Cs * K.B₃ * Q.aCirc ∧
         2 * (t + 10 * Q.Cc * A * ∑ i ∈ Ico (P.oldOrder n) n, δ i) + 4 * (A * δ j) ≤ a) →
       0 ≤ t → t + 10 * Q.Cc * A * ∑ i ∈ Ico (P.oldOrder n) n, δ i ≤ c →
-      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         W a →
       (∀ p ∈ plaquettesIn (ℓ.oldFarSites P.toOperationParams X),
         (plaqDev ((hX.localMinimiser hL 𝔫 P.depth W).extend 1) p : ℝ) ≤
           t * (C.spacing 0 / C.spacing ((hX.stageLocalSeq hL 𝔫 P.depth).plaqMinLayer p)) ^ 2) →
       ∀ m, P.oldOrder n + m ≤ n →
-        IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+        IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
           (hX.realLabelData hL 𝔫 W B m) a ∧
         ∀ p ∈ plaquettesIn (ℓ.oldFarSites P.toOperationParams X),
           (plaqDev ((hX.realLabelConfig hL 𝔫 W B m).extend 1) p : ℝ) ≤
@@ -171,7 +171,7 @@ theorem exists_realLabelData_of_lastStage (hr : G.IsLogRadius r) (hG : G.LieInpu
     rw [realLabelConfig, hX.realLabelData_of_lt hL 𝔫 hlt]
     -- (i)
     have h₁ : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m)
-        ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.componentSupport X)
         (hX.realStageStep hL 𝔫 m hlt (B m hlt) (hX.realLabelData hL 𝔫 W B (m + 1))) a := by
       refine (isRegularData_realStageStep_max hV havg hAδ hdevm hT₀
         (hT'.trans (hT.2.1.trans_eq (by rw [hS.r_eq, hS.L_eq]))) fun q hq' hnear ↦ ?_).mono
@@ -187,7 +187,9 @@ theorem exists_realLabelData_of_lastStage (hr : G.IsLogRadius r) (hG : G.LieInpu
     -- (ii)
     have hstep₂ := abs_plaqDev_realStageStep_sub_le hK hS ha haK hα hV h₁ hAδ
       ((le_div_iff₀' hA₀).1 hδc.2.2) (by rwa [← mul_assoc]) hdevm
-      (plaquettesIn_mono (filter_subset _ _) hp) (i := (hX.stageLocalSeq hL 𝔫 m).plaqMinLayer p)
+      (plaquettesIn_mono (fun x hx ↦ hX.mem_componentSupport_of_notMem_oldNbhd
+        (mem_oldFarSites.1 hx).1 fun h ↦ absurd ((mem_oldFarSites.1 hx).2 x h) (by simp)) hp)
+      (i := (hX.stageLocalSeq hL 𝔫 m).plaqMinLayer p)
       fun z hz ↦ DomainSeq.plaqMinLayer_le_sc _ hz
     have hmin := (hq p hp).trans (mul_le_mul_of_nonneg_left
       (hX.sq_spacing_div_plaqMinLayer_succ_le hL 𝔫 m p) hT₀)
@@ -215,12 +217,13 @@ theorem stageLocalSeq_Ω_eq_depth {P : OperationParams} {X : Finset (C.pi n ℓ.
 proofs of `lem:label-data-real`(ii) and of `prop:wilson-local-complex`, Step 0, "from `m + 1` to
 `m`").  With `c`, `A` depending on `G`, `r_G` and `L` only, let the numbers be as in
 `exists_realLabelData_of_lastStage`, and let the data of all stages be regular with the constant
-`a`.  Then at every plaquette `p` of `X` with its corners in the domain of the index `i` of `𝒮^X_m`
+`a`.  Then at every plaquette `p` of `X ∩ W⁺` with its corners in the domain of the index `i` of
+`𝒮^X_m`
 
 `| |c^{(m)}_X(∂p) - 1| - |c^{(N)}_X(∂p) - 1| | ≤ 10 C_c A ∑_{h + m ≤ j < n} δ_j (a₀/a_i)²`.
 
-In contrast to `exists_realLabelData_of_lastStage` the plaquette may lie anywhere in `X`, and the
-bound of the last stage is not used; the regularity of the stages is a hypothesis. -/
+In contrast to `exists_realLabelData_of_lastStage` the plaquette may lie anywhere in `X ∩ W⁺`, and
+the bound of the last stage is not used; the regularity of the stages is a hypothesis. -/
 theorem exists_abs_plaqDev_realLabelConfig_sub_le (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {K : MinimiserConstants G r L} {eMc : ℕ}
       {Kd : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants},
@@ -233,8 +236,8 @@ theorem exists_abs_plaqDev_realLabelConfig_sub_le (hr : G.IsLogRadius r) (hG : G
       (∀ m hm, ‖B.toForms m hm‖ ≤ δ (P.oldOrder n + m)) →
       (∀ j, P.oldOrder n ≤ j → j < n → δ j ≤ c ∧ A * δ j ≤ 8 * Q.Cs * K.B₃ * Q.aCirc) →
       (∀ m, P.oldOrder n + m ≤ n → IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m)
-        ((C.pi n ℓ.ord_le).unionSites X) (hX.realLabelData hL 𝔫 W B m) a) →
-      ∀ m, P.oldOrder n + m ≤ n → ∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), ∀ i,
+        (ℓ.componentSupport X) (hX.realLabelData hL 𝔫 W B m) a) →
+      ∀ m, P.oldOrder n + m ≤ n → ∀ p ∈ plaquettesIn (ℓ.componentSupport X), ∀ i,
         plaqCorners p.1 p.2.1 p.2.2 ⊆ (hX.stageLocalSeq hL 𝔫 m).Ω i →
           |(plaqDev ((hX.realLabelConfig hL 𝔫 W B m).extend 1) p : ℝ) -
               plaqDev ((hX.realLabelConfig hL 𝔫 W B P.depth).extend 1) p| ≤

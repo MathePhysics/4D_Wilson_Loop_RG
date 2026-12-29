@@ -260,7 +260,8 @@ The data `V` of the label and `V'` of the box are arbitrary data which agree on 
 label localised to `X` off the second shrink on `𝗋_n`. In `def:label-data`(i),(iii) and
 `def:box-pair` both are there the straight continuation of one field on `T^{(n)}`
 (`Label.WilsonTailDataAgree.collarBonds`).
-Both minimisers live on `X`, so every tested plaquette has all four corners there.
+The minimiser of the label lives on `X ∩ W⁺`, which contains the tested plaquettes, as these lie in
+`Ω_n`; that of the box lives on `X`.
 For the plaquettes of `χ_coll` based in the layer `l` of the sequence of the box, the path from the
 outer collar to the changed bonds crosses the layers between `l` and `n`, so the bound has the decay
 `e^{-δ₂/2 (MR_n/4 + ½ 27M_c(n - l - 2))}`. The constants depend only on those of the minimisers,
@@ -280,17 +281,17 @@ theorem exists_norm_wilsonCollar_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) 
         V' i c.1 c.2 = V i c.1 c.2) →
       ℓ.IsWilsonTailData X hr hG aStar b (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
         (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.componentSupport X) ((C.pi n ℓ.ord_le).unionSites X)
         V V' →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
       IsMinimal hr (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
+        (ℓ.componentSupport X) hG K.a₀v V (restrict (ℓ.componentSupport X) U) →
       IsMinimal hr (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
         ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V'
         (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
       (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
-        ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t) hr V
-        (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
+        (ℓ.componentSupport X) (TransportRule.ofRetained C.toScales hr hG t) hr V
+        (restrict (ℓ.componentSupport X) U) →
       (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
         ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t') hr
         V' (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
@@ -368,7 +369,10 @@ theorem exists_norm_wilsonCollar_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) 
   have he := (K.eM₁_le_of_mul_le hMc).trans (𝔟.heMc.trans (Nat.le_add_right _ C.k))
   let Y := T.freeSeqSupport (heM₁ := he) K.R₂_pos hnum.M₁_pos hMc hnum.eMc_le_eM₂
     (CubeGrid.isUnion_unionSites X)
-  let YB := Y.ofΩOneSubset (D := B) (DomainSeq.localisedSeq_Ω_subset_minimalSeq 1)
+  let YB := hnum.supportPlusOn ℓ (CubeGrid.isUnion_unionSites X) he
+  have hZB : Z₀ ⊆ YB.sites := subset_inter hZ (hΩ.trans
+    ((ℓ.toDomainSeq.Ω_anti (Nat.one_le_of_lt hX.oldOrder_lt)).trans
+      ℓ.hasCollar_supportPlus.Ω_one_subset))
   let R := T.freeSeqSupport (heM₁ := he) K.R₂_pos hnum.M₁_pos hMc hnum.eMc_le_eM₂ hu
   let w := ℓ.wilsonCollarWeight X
   let Pl := univ.filter fun p : Site C.size × Fin 4 × Fin 4 ↦ p.2.1 < p.2.2 ∧ w p ≠ 0
@@ -384,7 +388,7 @@ theorem exists_norm_wilsonCollar_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) 
   change ‖plaquetteAction wl U.toConfig - plaquetteAction wl U'.toConfig‖ ≤ _
   have hle := H hK hcomp hnum.Cs_le hnum.aStar_nonneg hnum.two_mul_le_a₁v
     hnum.two_mul_B₃_mul_le hnum.operationClass hdata.nonneg hnum.le_aCirc hnum.le_radius
-    R YB Y (fits S) le_rfl le_rfl (fits B) (fits D) hB hD hZ hZ
+    R YB Y (fits S) le_rfl le_rfl (fits B) (fits D) hB hD hZB hZ
     hdata.regular_left hdata.regular_right hU hU' hax hax' (fun i hi c hc hz ↦ ?_)
     ((filter_subset (fun p ↦ D.toDomSeq.sc p.1 = l) Pl).trans hPl) (w := wl) (w₀ := 1)
     (fun p h ↦ zero_le_one.trans_eq (hwl p h).symm) (fun p h ↦ (hwl p h).le)
@@ -442,7 +446,8 @@ theorem exists_norm_wilsonCollar_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) 
       have bD := Y.containsLayerBlocks (fits D).two_mul_L_le (fits D).two_le_R₂_mul
       have bB := YB.containsLayerBlocks (fits B).two_mul_L_le (fits B).two_le_R₂_mul
       have heD := (bD.averages_eqOnLayers_of_restrict_mem hU'.1.2).layer i hi c hcD hx hy'
-      have heB := (bB.averages_eqOnLayers_of_restrict_mem hU.1.2).layer i hi c hb hx hy'
+      obtain ⟨hxB, hyB⟩ := Scales.mem_bondsWithin.1 (Scales.bondsWithin_mono hZB hZc)
+      have heB := (bB.averages_eqOnLayers_of_restrict_mem hU.1.2).layer i hi c hb hxB hyB
       exact (hne (heD.trans ((heq hb hZc).trans heB.symm))).elim
     obtain ⟨u, hu, huy⟩ := (hnew hc hcD).2.2 y hy
     obtain ⟨h, hl⟩ := mem_filter.1 h
@@ -459,7 +464,8 @@ The data `V` of the label and `V'` of the box are arbitrary data which agree on 
 label localised to `X` off the second shrink on `𝗋_n`. In `def:label-data`(i),(iii) and
 `def:box-pair` both are there the straight continuation of one field on `T^{(n)}`
 (`Label.WilsonTailDataAgree.collarBonds`).
-Both minimisers live on `X`, so every tested plaquette has all four corners there.
+The minimiser of the label lives on `X ∩ W⁺`, which contains the tested plaquettes, as these lie in
+`Ω_n`; that of the box lives on `X`.
 The count allows the layer of either localisation on `X` or any lower index.
 A site of a layer `i` of the sequence of the box has the factor `exp(-¼ δ₂ · 27 M_c (n - i - 2))`:
 the path from the outer collar to the changed bonds crosses the layers between `i` and `n`. The
@@ -479,17 +485,17 @@ theorem exists_norm_wilsonCollar_sub_le_sum [NeZero N] (hr : G.IsLogRadius r) (h
         V' i c.1 c.2 = V i c.1 c.2) →
       ℓ.IsWilsonTailData X hr hG aStar b (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
         (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.componentSupport X) ((C.pi n ℓ.ord_le).unionSites X)
         V V' →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
       IsMinimal hr (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
+        (ℓ.componentSupport X) hG K.a₀v V (restrict (ℓ.componentSupport X) U) →
       IsMinimal hr (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
         ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V'
         (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
       (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
-        ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t) hr V
-        (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
+        (ℓ.componentSupport X) (TransportRule.ofRetained C.toScales hr hG t) hr V
+        (restrict (ℓ.componentSupport X) U) →
       (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
         ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t') hr
         V' (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
@@ -523,7 +529,8 @@ The data `V` of the label and `V'` of the box are arbitrary data which agree on 
 label localised to `X` off the second shrink on `𝗋_n`. In `def:label-data`(i),(iii) and
 `def:box-pair` both are there the straight continuation of one field on `T^{(n)}`
 (`Label.WilsonTailDataAgree.collarBonds`).
-Both minimisers live on `X`, so every tested plaquette has all four corners there.
+The minimiser of the label lives on `X ∩ W⁺`, which contains the tested plaquettes, as these lie in
+`Ω_n`; that of the box lives on `X`.
 The count allows the layer of either localisation on `X` or any lower index. -/
 theorem exists_norm_wilsonCollar_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
     {L : ℕ} (K : MinimiserConstants G r L) :
@@ -540,17 +547,17 @@ theorem exists_norm_wilsonCollar_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : 
         V' i c.1 c.2 = V i c.1 c.2) →
       ℓ.IsWilsonTailData X hr hG aStar b (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
         (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.componentSupport X) ((C.pi n ℓ.ord_le).unionSites X)
         V V' →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
       IsMinimal hr (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
+        (ℓ.componentSupport X) hG K.a₀v V (restrict (ℓ.componentSupport X) U) →
       IsMinimal hr (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
         ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V'
         (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
       (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
-        ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t) hr V
-        (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
+        (ℓ.componentSupport X) (TransportRule.ofRetained C.toScales hr hG t) hr V
+        (restrict (ℓ.componentSupport X) U) →
       (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
         ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t') hr
         V' (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
@@ -602,17 +609,17 @@ theorem exists_norm_wilsonCollar_sub_le_pow [NeZero N] (hr : G.IsLogRadius r) (h
         V' i c.1 c.2 = V i c.1 c.2) →
       ℓ.IsWilsonTailData X hr hG aStar b (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
         (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.componentSupport X) ((C.pi n ℓ.ord_le).unionSites X)
         V V' →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
       IsMinimal hr (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
+        (ℓ.componentSupport X) hG K.a₀v V (restrict (ℓ.componentSupport X) U) →
       IsMinimal hr (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
         ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V'
         (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
       (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
-        ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t) hr V
-        (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
+        (ℓ.componentSupport X) (TransportRule.ofRetained C.toScales hr hG t) hr V
+        (restrict (ℓ.componentSupport X) U) →
       (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
         ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t') hr
         V' (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →

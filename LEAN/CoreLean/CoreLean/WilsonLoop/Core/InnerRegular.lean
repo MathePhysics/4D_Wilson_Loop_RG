@@ -87,6 +87,114 @@ theorem extend_apply_eq_one_of_data_eq_one {S : Scales} {e R : ℕ}
 
 namespace Label.AreSmallOld
 
+/-! ### The data of the inner part on every set of sites -/
+
+section InnerData
+
+variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+  {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+  {𝔟 : BoundaryParams C G} (hL : 28 ≤ C.L) {V : Data G C.toScales} {a : ℝ}
+  {X : Finset (C.pi n ℓ.ord_le).Idx}
+
+include h𝒳 hL in
+omit [NeZero N] in
+/-- **A plaquette with a block which meets `𝒲₁`, of data which are `D_h` near it, for `D_h` regular
+on `W_h^{∼3}`** (Core, the proof of `lem:inner-regular`, "The data"), for any sequence `D` which has
+near `𝒲₁` the domains `Ω''_i`, `i ≤ h`.  The layer of the plaquette is `j ≤ h`, and in the component
+`X` its corners lie in `W_h^{∼2}`, where the domains are also those of the data `D_h`; if the data
+equal `D_h` at the bonds within the blocks of the plaquette, it is at most `a`.  Unlike
+`plaqDev_le_of_eqOn_boxHalfData`, whose bound of `D_h` is on `W_h^{∼3} ∩ W⁺`, the corners need not
+lie in `W⁺`. -/
+theorem plaqDev_le_of_eqOn_boxHalfData_of_oldNbhd (hX : X ∈ 𝒳) {𝔫 : StageNumbers C G}
+    (hh : IsRegularData 𝔟.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+      (ℓ.boxHalfData P X V) a) {e R : ℕ} {he : e ≤ C.mT} {D : DomainSeq C.toScales e he R}
+    (hD : ∀ {i x}, (∃ z ∈ ℓ.chainNbhd P.toOperationParams 𝒳 1,
+      Blocks.dinf x z ≤ 2 * C.L ^ P.oldOrder n) → i ≤ P.oldOrder n →
+        (x ∈ D.Ω i ↔ x ∈ ℓ.chainOldΩ P.toOperationParams 𝒳 i))
+    {V' : Data G C.toScales} {j : ℕ} {hj : j ≤ C.k} (hjh : j ≤ P.oldOrder n)
+    {p : Site (C.cellNum j) × Fin 4 × Fin 4} (hp : p ∈ D.layerPlaquettes j hj)
+    (hpX : C.plaqCells hj p ⊆ (C.pi n ℓ.ord_le).unionSites X) {z : Site C.size}
+    (hz : z ∈ C.plaqCells hj p) (hzW : z ∈ ℓ.chainNbhd P.toOperationParams 𝒳 1)
+    (hV' : ∀ i (hi : i ≤ C.k), i ≤ j → ∀ b ∈ C.bondsWithin i hi (C.plaqCells hj p),
+      V' i b.1 b.2 = ℓ.chainInnerData P.toOperationParams 𝒳 V i b.1 b.2) :
+    (plaqDev (dataPlaqField 𝔟.hr D V' j hj) p : ℝ) ≤ a := by
+  obtain ⟨hlt, -, -⟩ := (DomainSeq.mem_layerPlaquettes _).1 hp
+  have hcell {x} (hx : x ∈ DomainSeq.plaqCornerSites j hj p) : x ∈ C.plaqCells hj p :=
+    C.plaqCornerSites_subset_plaqCells hj p hx
+  have hd {y} (hy : y ∈ C.plaqCells hj p) : Blocks.dinf y z ≤ 2 * C.L ^ P.oldOrder n :=
+    (Scales.dinf_le_two_mul_of_mem_plaqCells hlt.ne hy hz).trans
+      (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos hjh))
+  have hpW₂ : C.plaqCells hj p ⊆ ℓ.oldNbhd X (P.oldOrder n) 2 := fun y hy ↦
+    (h𝒳 X hX).mem_oldNbhd_two_of_dinf_le
+      ((h𝒳.mem_chainNbhd_iff_of_mem_unionSites hX (by norm_num) (hpX hz)).1 hzW) (hd hy)
+  have hΩ {i : ℕ} (hi : i ≤ P.oldOrder n) {x} (hx : x ∈ DomainSeq.plaqCornerSites j hj p) :
+      x ∈ D.Ω i ↔ x ∈ (ℓ.boxHalfSeq P X 𝔫).Ω i := by
+    rw [(h𝒳 X hX).mem_boxHalfSeq_Ω_iff_mem_reducedΩ hL 𝔫 hi (hpW₂ (hcell hx)),
+      ← h𝒳.mem_chainOldΩ_iff hX (hpX (hcell hx))]
+    exact hD ⟨z, hzW, hd (hcell hx)⟩ hi
+  refine hh.plaqDev_le_of_eqOn_plaqCells hp (fun x hx ↦ oldNbhd_mono (by norm_num)
+    (hpW₂ (hcell hx))) (fun x hx ↦ hΩ hjh hx) (fun x hx hxΩ ↦ ?_) fun i hi hij b hb ↦ ?_
+  · refine (hΩ (not_lt.1 fun h ↦ ?_) hx).2 hxΩ
+    rw [show (ℓ.boxHalfSeq P X 𝔫).Ω (j + 1) = ∅ from DomainSeq.localisedSeq_Ω_of_lt h] at hxΩ
+    exact notMem_empty _ hxΩ
+  · obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
+    have hiff : b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P.toOperationParams 𝒳 1) ↔
+        b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) := by
+      rw [Scales.mem_bondsMeeting, Scales.mem_bondsMeeting,
+        h𝒳.mem_chainNbhd_iff_of_mem_unionSites hX (by norm_num) (hpX h₁),
+        h𝒳.mem_chainNbhd_iff_of_mem_unionSites hX (by norm_num) (hpX h₂)]
+    rw [hV' i hi hij b hb]
+    by_cases hbW : b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P.toOperationParams 𝒳 1)
+    · rw [chainInnerData_of_mem hi hbW, boxHalfData_of_mem hi (hiff.1 hbW)]
+    · rw [chainInnerData_of_notMem hi hbW, boxHalfData_of_notMem hi (mt hiff.2 hbW)]
+
+omit [NeZero N] in
+/-- **The data of the inner part are regular on every set of sites** (Core, the proof of
+`lem:inner-regular`, "The data"), with the constant `a` of the data `D_h` in every component, if
+these are regular on `W_h^{∼3}`.  A plaquette of the inner part has a layer `i ≤ h`.  If none of the
+bonds concerned has an end in `𝒲₁`, all the data which enter are `1`; otherwise they are `D_h`, and
+near `𝒲₁` the inner part has the domains of the old sequence.  `isRegularData_chainInnerData` has
+the bound of `D_h` on `W_h^{∼3} ∩ W⁺` only, and the regularity on the subsets of `W⁺`. -/
+theorem isRegularData_chainInnerData_of_oldNbhd {𝔫 : StageNumbers C G}
+    (h𝔫 : 𝔟.toCubeTestParams = 𝔫.cubeTest) (ha : 0 ≤ a)
+    (hh : ∀ X ∈ 𝒳, IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫)
+      (ℓ.oldNbhd X (P.oldOrder n) 3) (ℓ.boxHalfData P X V) a) (W : Finset (Site C.size)) :
+    IsRegularData 𝔟.hr (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) W
+      (ℓ.chainInnerData P.toOperationParams 𝒳 V) a := by
+  intro j hj p hp _
+  obtain ⟨hlt, ⟨x₀, hx₀, hx₀Ω⟩, -⟩ := (DomainSeq.mem_layerPlaquettes _).1 hp
+  have hjh : j ≤ P.oldOrder n := not_lt.1 fun h ↦ by
+    rw [chainInnerSeq, DomainSeq.localisedSeq_Ω_of_lt h] at hx₀Ω
+    exact notMem_empty _ hx₀Ω
+  by_cases hW : ∃ z ∈ C.plaqCells hj p, z ∈ ℓ.chainNbhd P.toOperationParams 𝒳 1
+  · obtain ⟨z, hz, hzW⟩ := hW
+    obtain ⟨X, hX, hzX⟩ := mem_treatedBoxRegion.1 <|
+      h𝒳.chainReducedRegion_subset_treatedBoxRegion <|
+        h𝒳.chainNbhd_three_subset_chainReducedRegion <| chainNbhd_mono (by norm_num) hzW
+    have hhn := (h𝒳 X hX).oldOrder_lt
+    refine h𝒳.plaqDev_le_of_eqOn_boxHalfData_of_oldNbhd hL hX (𝔫 := 𝔫)
+      (by rw [h𝔫]; exact hh X hX) (fun {i x} hx _ ↦ ?_) hjh hp
+      ((h𝒳 X hX).plaqCells_subset_unionSites (hjh.trans hhn.le) hlt.ne hz hzX) hz hzW
+      fun _ _ _ _ _ ↦ rfl
+    rcases i.eq_zero_or_pos with rfl | hi
+    · simp [chainOldΩ_zero, DomainSeq.Ω_zero]
+    obtain ⟨z', hz', hxz'⟩ := hx
+    rw [h𝒳.chainInnerSeq_Ω hL 𝔟.eMc_le_eM hi, mem_inter, and_iff_left_of_imp]
+    · exact h𝒳.mem_chainCutΩ_iff hL 𝔟.M₁_le 𝔟.eMc_add_two_le (Or.inl ⟨z', hz', hxz'⟩) i
+    · obtain ⟨X', hX', hzX'⟩ := mem_chainNbhd.1 hz'
+      exact fun _ ↦ mem_chainNbhd.2 ⟨X', hX', (h𝒳 X' hX').mem_oldNbhd_two_of_dinf_le hzX' hxz'⟩
+  · refine ((isRegularData_one _ _ univ).mono ha).plaqDev_le_of_eqOn_plaqCells hp
+      (subset_univ _) (fun _ _ ↦ Iff.rfl) (fun _ _ ↦ id) fun i hi hij b hb ↦ ?_
+    obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
+    exact chainInnerData_of_notMem hi fun h ↦
+      (Scales.mem_bondsMeeting.1 h).elim (hW ⟨_, h₁, ·⟩) (hW ⟨_, h₂, ·⟩)
+
+end InnerData
+
+end Label.AreSmallOld
+
+namespace Label.AreSmallOld
+
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
   {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳)
 
@@ -352,7 +460,7 @@ theorem IsMinimalOrbit.exists_eventually_isInnerConstant (hK : K.IsMinimalOrbit 
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
-  have hF' := h𝒳.isRegularData_chainInnerData (𝔟 := 𝔫.toBoundaryParams) hL rfl ha₀ hF
+  have hF' := h𝒳.isRegularData_chainInnerData_of_oldNbhd (𝔟 := 𝔫.toBoundaryParams) hL rfl ha₀ hF
     (ℓ.chainNbhd P.toOperationParams 𝒳 2)
   exact h𝒳.isInnerRegular hL (K := K) ⟨h𝔫.cubeTest_eq, hRM⟩ hK hT ha₂v hMc ha₀ ha
     (hθ a ha₀ ha) hF'

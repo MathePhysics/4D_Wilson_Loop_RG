@@ -66,6 +66,20 @@ theorem Label.actionTerm_boxReferenceField {C : CubeSystem} {n : ℕ} {ℓ : Lab
   rw [boxReferenceField, GField.toConfig_gauge, actionTerm_gauge, ← h,
     actionTerm_extend_restrict hp]
 
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **The plaquettes of `χ'_h` lie in the support `X ∩ W⁺`** (Core, the convention after
+`def:successive-sequences`): their corners are outside `W_h^{∼1}`. -/
+theorem Label.IsSmallOld.mem_plaquettesIn_componentSupport_of_farWeight_ne_zero {C : CubeSystem}
+    {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P.toOperationParams X) {γ : Site C.size → ℝ}
+    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X))
+    (h : ℓ.farWeight P.toOperationParams X γ p ≠ 0) :
+    p ∈ plaquettesIn (ℓ.componentSupport X) :=
+  hX.mem_plaquettesIn_componentSupport (k := 0) hp fun h₁ ↦
+    mem_compl.1 (hX.siteNbhd_compl_oldNbhd_two_subset (Label.plaqCorners_subset_of_farWeight_ne_zero
+      (mem_plaquettesIn.1 hp).1 h (mem_plaqCorners_self ..)))
+      ((mem_plaquettesIn.1 h₁).2 (mem_plaqCorners_self ..))
+
 /-- **One far plaquette at real averages** (Core, `prop:wilson-local-complex`, Step B, (B0), on the
 real slice; the step (2) of `prop:wilson-terms`): there are `δ > 0`, `C₀ ≥ 0`, `ϱ` and `c₀ > 0`,
 depending on the numbers `K` and `Kd` only, and for `M_c ≥ ϱ`, the numbers of `prop:free-data`,
@@ -173,8 +187,9 @@ theorem HasSupportMovedMinimiser.exists_norm_actionTerm_pairMinimiser_sub_le
   have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
   have hZd : hX.realLabelData hL 𝔫 Z.data Z.coord P.depth = Z.data :=
     hX.realLabelData_of_not_lt hL 𝔫 (by omega)
+  have hpS := hX.mem_plaquettesIn_componentSupport_of_farWeight_ne_zero hp hfar
   rw [actionTerm_congr_of_bondsIn (U := hX.pairMinimiser hL 𝔫 Z P.depth W.toComplex)
-      (U' := ((hX.localMinimiser hL 𝔫 P.depth W).extend 1).toConfig) hp fun b hb ↦ by
+      (U' := ((hX.localMinimiser hL 𝔫 P.depth W).extend 1).toConfig) hpS fun b hb ↦ by
         rw [hS.pairMinimiser_toComplex_eq hMc h𝔫 h𝔱 (by positivity)
           ((mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity)).trans (by linarith))
           hZ.isRegularCentre hdepth.le (hWr.isRegularData.mono (by linarith))
@@ -330,7 +345,9 @@ theorem HasSupportMovedMinimiser.exists_norm_actionTerm_pairMinimiser_sub_le_com
   have key := norm_le_of_real_bonds_exp hrd hdiff hq₀ hC₀ (x := δ * hX.boxHoleDist hL 𝔫 p.1)
     (fun 𝔠' h ↦ by
       rw [hfe (hball h), two_mul, hq]
-      exact (norm_sub_le _ _).trans (add_le_add ((Hbd' (hball h)).2 hp) ((Hbox' (hball h)).2 hp)))
+      exact (norm_sub_le _ _).trans (add_le_add
+        ((Hbd' (hball h)).2 (hX.mem_plaquettesIn_componentSupport_of_farWeight_ne_zero hp hfar))
+        ((Hbox' (hball h)).2 hp)))
     (fun 𝔠' h hreal ↦ by
       rw [hfe (hball h), hq]
       exact Hreal h𝔫 h𝔱 hPa hZ₁ hF hsm₁ hδ'.1.1 ((hball h).trans hrdε) hreal hp hfar) h𝔠

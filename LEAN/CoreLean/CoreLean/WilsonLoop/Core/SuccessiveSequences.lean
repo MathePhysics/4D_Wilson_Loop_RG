@@ -22,6 +22,8 @@ one before it in the domain of the scale `j` alone, which grows by `D_{j-1}`.
 * `CoreLean.WilsonLoop.Label.stageΩ`, `CoreLean.WilsonLoop.Label.IsSmallOld.stageSeq`: the `m`-th
   sequence `Ω^{(m)}`, a sequence of domains with the block size `M` and the separation `27`.
 * `CoreLean.WilsonLoop.Label.stageDomain`: the set `D_j`.
+* `CoreLean.WilsonLoop.Label.componentSupport`: the set `X ∩ W⁺`, the support of the minimal
+  configurations of the stages on `X`.
 
 ## Main results
 
@@ -55,7 +57,22 @@ the domain of the scale `j + 1` grows at the stage `j - h`. -/
 noncomputable def stageDomain (j : ℕ) : Finset (Site C.size) :=
   (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.reducedΩ P X (j + 1) \ ℓ.Ω (j + 1))
 
+/-- **The support `X ∩ W⁺`** of the minimal configurations `U^{(m)}_{n,X}` (Core,
+`def:successive-sequences`(iii) and the convention after it): the data of the label of layer zero
+off `W⁺` need not be regular. -/
+noncomputable def componentSupport : Finset (Site C.size) := (C.pi n ℓ.ord_le).unionSites X ∩
+    ℓ.supportPlus
+
+theorem componentSupport_subset : ℓ.componentSupport X ⊆ (C.pi n ℓ.ord_le).unionSites X :=
+    inter_subset_left
+
+theorem componentSupport_subset_supportPlus : ℓ.componentSupport X ⊆ ℓ.supportPlus :=
+    inter_subset_right
+
 variable {ℓ P X}
+
+theorem mem_componentSupport {x : Site C.size} : x ∈ ℓ.componentSupport X ↔ x ∈
+    (C.pi n ℓ.ord_le).unionSites X ∧ x ∈ ℓ.supportPlus := mem_inter
 
 theorem stageΩ_of_le {m i : ℕ} (hi : i ≤ P.oldOrder n + m) :
     ℓ.stageΩ P X m i = ℓ.reducedΩ P X i := by
@@ -130,6 +147,30 @@ noncomputable def stageSeq (hL : 28 ≤ C.L) (m : ℕ) :
 
 @[simp]
 theorem stageSeq_Ω (hL : 28 ≤ C.L) (m : ℕ) : (hX.stageSeq hL m).Ω = ℓ.stageΩ P X m := rfl
+
+omit hX in
+/-- **The stages do not change `Ω₁`** (Core, the convention after `def:successive-sequences`):
+`h ≥ 1`. -/
+theorem stageΩ_one (hX : ℓ.IsSmallOld P X) (m : ℕ) : ℓ.stageΩ P X m 1 = ℓ.Ω 1 := by
+  unfold stageΩ
+  split_ifs
+  · exact reducedΩ_of_le_oldOrder hX.isActive.one_le_oldOrder
+  · rfl
+
+/-- The domains of the stages with an index `i ≥ 1` lie in `Ω₁`. -/
+theorem stageΩ_subset_Ω_one (hL : 28 ≤ C.L) (m : ℕ) {i : ℕ} (hi : 1 ≤ i) : ℓ.stageΩ P X m i ⊆ ℓ.Ω
+    1 := by
+  rw [← hX.stageΩ_one m]
+  induction i, hi using Nat.le_induction with
+  | base => exact Subset.rfl
+  | succ i _ ih => exact ((hX.stageSeq hL m).Ω_succ_subset i).trans ih
+
+/-- **`Ω^{(m)}_i ∩ X ⊆ X ∩ W⁺` for `i ≥ 1`.** -/
+theorem inter_stageΩ_subset_componentSupport (hL : 28 ≤ C.L) (m : ℕ) {i : ℕ} (hi : 1 ≤ i) :
+    (C.pi n ℓ.ord_le).unionSites X ∩ ℓ.stageΩ P X m i ⊆ ℓ.componentSupport X := fun _ hx ↦
+  mem_componentSupport.2 ⟨(mem_inter.1 hx).1, ℓ.support_subset_supportPlus
+    (ℓ.Ω_one_subset_support (hX.isActive.one_le_oldOrder.trans (P.oldOrder_le n))
+      (hX.stageΩ_subset_Ω_one hL m hi (mem_inter.1 hx).2))⟩
 
 /-- **`Ω''_{j+1} = Ω_{j+1} ∪ D_j`**: the stage `j - h` adds `D_j` to the domain of the scale
 `j + 1` (Core, the remark after `def:successive-sequences`). -/

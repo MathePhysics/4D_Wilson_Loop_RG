@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ActionOffSupport
 public import CoreLean.WilsonLoop.Core.AwayFromOldPlaquettes
 public import CoreLean.WilsonLoop.Core.BoxShellCount
 public import CoreLean.WilsonLoop.Core.MinimiserLocality
@@ -99,10 +100,10 @@ structure IsLastStagePair (a : ℝ) (W₁ W₂ : Data G C.toScales) (F₁ F₂ :
   nonneg : 0 ≤ a
   /-- The data `W₁` are regular on `X` for `{Ω^X_i}`. -/
   isRegularData_left : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-    ((C.pi n ℓ.ord_le).unionSites X) W₁ a
+    (ℓ.componentSupport X) W₁ a
   /-- The data `W₂` are regular on `X` for `{Ω^X_i}`. -/
   isRegularData_right : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-    ((C.pi n ℓ.ord_le).unionSites X) W₂ a
+    (ℓ.componentSupport X) W₂ a
   /-- The data agree off `W_h^{∼1}`. -/
   data_eq : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi,
     b ∉ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → W₂ i b.1 b.2 = W₁ i b.1 b.2
@@ -117,9 +118,9 @@ structure IsLastStagePair (a : ℝ) (W₁ W₂ : Data G C.toScales) (F₁ F₂ :
 `thm:minimiser`(i′)), for regular data of the last stage. -/
 theorem exists_gauge_eq_localMinimiser (hS : 𝔫.MinimiserSetting K hr hG eMc) (ha : a ≤ K.a₁v)
     (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) W a)
-    {U : SupportField G ((C.pi n ℓ.ord_le).unionSites X)}
-    (hU : IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.componentSupport X) W a)
+    {U : SupportField G (ℓ.componentSupport X)}
+    (hU : IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
       𝔫.cubeTest.hG 𝔫.cubeTest.a₀v W U) :
     ∃ u : Site C.size → G.carrier, hX.localMinimiser hL 𝔫 P.depth W = U.gauge u := by
   have H := hS.minimiserHyp_stageLocalSeq hX hL P.depth
@@ -153,7 +154,8 @@ theorem IsLastStagePair.bondDeviation_averages_le_of_isBoundaryBond
   have hY := C.isUnion_bondCells hh c
   have h₁ := bondDeviation_straightExt_averages_le hS h𝔱 hs ha₀ ha hW₁ hacs hF₁ hY hcA' hih.le hbc
   have h₂ := bondDeviation_straightExt_averages_le hS h𝔱 hs ha₀ ha hW₂ hacs hF₂ hY hcA' hih.le hbc
-  have he := fieldAverage_straightExt_congr_of_isUnion 𝔫.cubeTest.hr hih.le hh hY (V := W₂ (P.oldOrder n))
+  have he := fieldAverage_straightExt_congr_of_isUnion 𝔫.cubeTest.hr hih.le hh hY
+      (V := W₂ (P.oldOrder n))
     (V' := W₁ (P.oldOrder n)) (fun e he ↦ by
       have heA := Scales.bondsWithin_mono hcA' he
       obtain ⟨e₁, e₂⟩ := Scales.mem_bondsWithin.1 heA
@@ -200,8 +202,9 @@ theorem IsLastStagePair.exists_eqOnLayers_expMul
       bondDeviation (Data.averages 𝔫.cubeTest.hr F₂ i) (Data.averages 𝔫.cubeTest.hr F₁ i) b =
         0 := by
     obtain ⟨hbX, hbW⟩ := hX.mem_stageDataBonds_of_not_isBoundaryBond hL 𝔫 hb hbY hbS
-    rw [bondDeviation_congr ((averages_lastStage_eq hS ha₀ ha hW₂ hF₂ hbX).trans
-      ((hW i hi b hbX hbW).trans (averages_lastStage_eq hS ha₀ ha hW₁ hF₁ hbX).symm)) rfl,
+    have hbP := hX.mem_bondsWithin_supportPlus_of_notMem_oldNbhd (mem_inter.1 hbX).2 hbW
+    rw [bondDeviation_congr ((averages_lastStage_eq hS ha₀ ha hW₂ hF₂ hbX hbP).trans
+      ((hW i hi b hbX hbW).trans (averages_lastStage_eq hS ha₀ ha hW₁ hF₁ hbX hbP).symm)) rfl,
       bondDeviation_self]
   have hdev : (Data.averages 𝔫.cubeTest.hr F₂).DeviationOnLayersLe (hX.boxHoleSeq hL 𝔫)
       ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ)
@@ -265,6 +268,41 @@ theorem IsLastStagePair.exists_isTwoMinimisersSetting
       norm_le_of_notMem := fun i hi b hb hbS ↦ by
         rw [hB₀ i hi b hb fun h ↦ hbS ⟨hi, h⟩, map_zero, norm_zero]
       norm_le_of_mem := fun i _ b _ _ ↦ hB i b }⟩
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **The plaquettes of the weight `ζ` lie in the support `X ∩ W⁺`** (Core, `prop:wilson-terms`,
+step (0)): they have no corner in `W_h^{∼2}`. -/
+theorem boxShellActionWeight_eq_zero_of_notMem_componentSupport
+    (hX : ℓ.IsSmallOld P.toOperationParams X) {p : Site C.size × Fin 4 × Fin 4}
+    (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X))
+    (hpS : p ∉ plaquettesIn (ℓ.componentSupport X)) :
+    ℓ.boxShellActionWeight P.toOperationParams X p = 0 := by
+  by_contra h
+  obtain ⟨hlt, hpX⟩ := mem_plaquettesIn.1 hp
+  exact hpS (mem_plaquettesIn.2 ⟨hlt, fun z hz ↦ hX.mem_componentSupport_of_notMem_oldNbhd
+    (k := 2) (hpX hz) (mem_sdiff.1 (hX.plaqCorners_subset_boxShellRegion hlt.ne h hz)).2⟩)
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- The action with the weight `ζ` over `X` is that over the support `X ∩ W⁺`. -/
+theorem plaquetteActionOn_boxShellActionWeight_eq (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (U : Config N C.size) :
+    plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.boxShellActionWeight P.toOperationParams X) U =
+      plaquetteActionOn (ℓ.componentSupport X) (ℓ.boxShellActionWeight P.toOperationParams X) U :=
+  plaquetteActionOn_eq_of_subset (ℓ.componentSupport_subset X)
+    (fun _ ↦ hX.boxShellActionWeight_eq_zero_of_notMem_componentSupport) U
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- A sum with the weight `ζ` over the plaquettes in `X` is that over the plaquettes in the support
+`X ∩ W⁺`. -/
+theorem sum_boxShellActionWeight_mul_eq (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (f : Site C.size × Fin 4 × Fin 4 → ℝ) :
+    ∑ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
+        ℓ.boxShellActionWeight P.toOperationParams X p * f p =
+      ∑ p ∈ plaquettesIn (ℓ.componentSupport X),
+        ℓ.boxShellActionWeight P.toOperationParams X p * f p :=
+  (sum_subset (plaquettesIn_mono (ℓ.componentSupport_subset X)) fun p hp hpS ↦ by
+    rw [hX.boxShellActionWeight_eq_zero_of_notMem_componentSupport hp hpS, zero_mul]).symm
 
 /-- **The actions with the weight `ζ` of two configurations of the last stage** (Core, the proof of
 `prop:wilson-terms`, step (5b), "The comparison on `Y`"): with `ζ = ζ_X(1 - ζ₁)`, whose plaquettes

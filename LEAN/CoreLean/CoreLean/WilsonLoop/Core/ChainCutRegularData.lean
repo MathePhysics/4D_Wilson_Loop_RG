@@ -272,14 +272,15 @@ of `prop:chain-regular`, "The four sets of data", the last of the three cases, a
 `W_h^{∼2}`, where the domains are also those of the data `D_h` of `def:box-fluctuation`(v); if the
 data equal `D_h` at the bonds within the blocks of the plaquette, it is at most `a`. -/
 theorem plaqDev_le_of_eqOn_boxHalfData (hX : X ∈ 𝒳) {𝔫 : StageNumbers C G}
-    (hh : IsRegularData 𝔟.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+    (hh : IsRegularData 𝔟.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
       (ℓ.boxHalfData P X V) a) {e R : ℕ} {he : e ≤ C.mT} {D : DomainSeq C.toScales e he R}
     (hD : ∀ {i x}, (∃ z ∈ ℓ.chainNbhd P.toOperationParams 𝒳 1,
       Blocks.dinf x z ≤ 2 * C.L ^ P.oldOrder n) → i ≤ P.oldOrder n →
         (x ∈ D.Ω i ↔ x ∈ ℓ.chainOldΩ P.toOperationParams 𝒳 i))
     {V' : Data G C.toScales} {j : ℕ} {hj : j ≤ C.k} (hjh : j ≤ P.oldOrder n)
     {p : Site (C.cellNum j) × Fin 4 × Fin 4} (hp : p ∈ D.layerPlaquettes j hj)
-    (hpX : C.plaqCells hj p ⊆ (C.pi n ℓ.ord_le).unionSites X) {z : Site C.size}
+    (hpX : C.plaqCells hj p ⊆ (C.pi n ℓ.ord_le).unionSites X)
+    (hpP : DomainSeq.plaqCornerSites j hj p ⊆ ℓ.supportPlus) {z : Site C.size}
     (hz : z ∈ C.plaqCells hj p) (hzW : z ∈ ℓ.chainNbhd P.toOperationParams 𝒳 1)
     (hV' : ∀ i (hi : i ≤ C.k), i ≤ j → ∀ b ∈ C.bondsWithin i hi (C.plaqCells hj p),
       V' i b.1 b.2 = ℓ.chainInnerData P.toOperationParams 𝒳 V i b.1 b.2) :
@@ -298,8 +299,8 @@ theorem plaqDev_le_of_eqOn_boxHalfData (hX : X ∈ 𝒳) {𝔫 : StageNumbers C 
     rw [(h𝒳 X hX).mem_boxHalfSeq_Ω_iff_mem_reducedΩ hL 𝔫 hi (hpW₂ (hcell hx)),
       ← h𝒳.mem_chainOldΩ_iff hX (hpX (hcell hx))]
     exact hD ⟨z, hzW, hd (hcell hx)⟩ hi
-  refine hh.plaqDev_le_of_eqOn_plaqCells hp (fun x hx ↦ oldNbhd_mono (by norm_num)
-    (hpW₂ (hcell hx))) (fun x hx ↦ hΩ hjh hx) (fun x hx hxΩ ↦ ?_) fun i hi hij b hb ↦ ?_
+  refine hh.plaqDev_le_of_eqOn_plaqCells hp (fun x hx ↦ mem_inter.2 ⟨oldNbhd_mono (by norm_num)
+    (hpW₂ (hcell hx)), hpP hx⟩) (fun x hx ↦ hΩ hjh hx) (fun x hx hxΩ ↦ ?_) fun i hi hij b hb ↦ ?_
   · refine (hΩ (not_lt.1 fun h ↦ ?_) hx).2 hxΩ
     rw [show (ℓ.boxHalfSeq P X 𝔫).Ω (j + 1) = ∅ from DomainSeq.localisedSeq_Ω_of_lt h] at hxΩ
     exact notMem_empty _ hxΩ
@@ -320,10 +321,11 @@ of `prop:chain-regular`, "The four sets of data", the last of the three cases): 
 `h`, the corners lie in `W_h^{∼2}`, and there the domains and the data of the cut sequence are those
 of the data `D_h` of `def:box-fluctuation`(v), which are regular with `a`. -/
 theorem plaqDev_chainCutData_le_of_mem_chainNbhd_one (hX : X ∈ 𝒳) {𝔫 : StageNumbers C G}
-    (hh : IsRegularData 𝔟.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+    (hh : IsRegularData 𝔟.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
       (ℓ.boxHalfData P X V) a) {j : ℕ} {hj : j ≤ C.k} (hjn : j < n)
     {p : Site (C.cellNum j) × Fin 4 × Fin 4} (hp : p ∈ cutSeq[h𝒳, hL, 𝔟].layerPlaquettes j hj)
     (hpX : C.plaqCells hj p ⊆ (C.pi n ℓ.ord_le).unionSites X)
+    (hpP : DomainSeq.plaqCornerSites j hj p ⊆ ℓ.supportPlus)
     (hpZ : C.plaqCells hj p ⊆ ℓ.chainReducedRegion P.toOperationParams 𝒳) {z : Site C.size}
     (hz : z ∈ C.plaqCells hj p) (hzW : z ∈ ℓ.chainNbhd P.toOperationParams 𝒳 1) :
     (plaqDev (dataPlaqField 𝔟.hr cutSeq[h𝒳, hL, 𝔟] (ℓ.chainCutData P.toOperationParams 𝒳 V W₀)
@@ -333,7 +335,8 @@ theorem plaqDev_chainCutData_le_of_mem_chainNbhd_one (hX : X ∈ 𝒳) {𝔫 : S
     h𝒳.notMem_chainNbhd_one_of_mem_plaqCells hX hL h hjn.le hlt.ne hpX
       (C.plaqCornerSites_subset_plaqCells hj p hx₀) (chainCutΩ_subset_chainOldΩ j hx₀Ω) hz hzW
   refine h𝒳.plaqDev_le_of_eqOn_boxHalfData hL hX hh
-    (fun hx _ ↦ h𝒳.mem_chainCutΩ_iff hL 𝔟.M₁_le 𝔟.eMc_add_two_le (Or.inl hx) _) hjh hp hpX hz hzW
+    (fun hx _ ↦ h𝒳.mem_chainCutΩ_iff hL 𝔟.M₁_le 𝔟.eMc_add_two_le (Or.inl hx) _) hjh hp hpX hpP hz
+      hzW
     fun i hi hij b hb ↦ ?_
   by_cases hbW : b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P.toOperationParams 𝒳 1)
   · rw [chainInnerData_of_mem hi hbW]
@@ -345,17 +348,18 @@ theorem plaqDev_chainCutData_le_of_mem_chainNbhd_one (hX : X ∈ 𝒳) {𝔫 : S
 
 omit [NeZero N] in
 /-- **The data of the inner part are regular** (Core, the proof of `lem:inner-regular`, "The data"),
-on every set of sites, with the constant `a` of the data `D_h` in every component.  A plaquette of
+on every subset of `W⁺`, with the constant `a` of the data `D_h` in every component.  A plaquette of
 the inner part has a layer `i ≤ h`.  If none of the bonds concerned has an end in `𝒲₁`, all the data
 which enter are `1`; otherwise they are `D_h`, and near `𝒲₁` the inner part has the domains of the
 old sequence. -/
 theorem isRegularData_chainInnerData {𝔫 : StageNumbers C G}
     (h𝔫 : 𝔟.toCubeTestParams = 𝔫.cubeTest) (ha : 0 ≤ a)
     (hh : ∀ X ∈ 𝒳, IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫)
-      (ℓ.oldNbhd X (P.oldOrder n) 3) (ℓ.boxHalfData P X V) a) (W : Finset (Site C.size)) :
+      (ℓ.boxHalfSites P X) (ℓ.boxHalfData P X V) a) {W : Finset (Site C.size)}
+    (hWP : W ⊆ ℓ.supportPlus) :
     IsRegularData 𝔟.hr (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM) W
       (ℓ.chainInnerData P.toOperationParams 𝒳 V) a := by
-  intro j hj p hp _
+  intro j hj p hp hpW
   obtain ⟨hlt, ⟨x₀, hx₀, hx₀Ω⟩, -⟩ := (DomainSeq.mem_layerPlaquettes _).1 hp
   have hjh : j ≤ P.oldOrder n := not_lt.1 fun h ↦ by
     rw [chainInnerSeq, DomainSeq.localisedSeq_Ω_of_lt h] at hx₀Ω
@@ -368,7 +372,7 @@ theorem isRegularData_chainInnerData {𝔫 : StageNumbers C G}
     have hhn := (h𝒳 X hX).oldOrder_lt
     refine h𝒳.plaqDev_le_of_eqOn_boxHalfData hL hX (𝔫 := 𝔫) (by rw [h𝔫]; exact hh X hX)
       (fun {i x} hx _ ↦ ?_) hjh hp ((h𝒳 X hX).plaqCells_subset_unionSites (hjh.trans hhn.le)
-        hlt.ne hz hzX) hz hzW fun _ _ _ _ _ ↦ rfl
+        hlt.ne hz hzX) (fun _ hx ↦ hWP (hpW hx)) hz hzW fun _ _ _ _ _ ↦ rfl
     rcases i.eq_zero_or_pos with rfl | hi
     · simp [chainOldΩ_zero, DomainSeq.Ω_zero]
     obtain ⟨z', hz', hxz'⟩ := hx
@@ -387,8 +391,8 @@ theorem isRegularData_chainInnerData {𝔫 : StageNumbers C G}
 
 * `hV`: the data `V = V''` of the term are regular on `W⁺` for the old sequence, with `a`
   (`lem:term-data`);
-* `hh`: the data `D_h` of `V` are regular on `W_h^{∼3}` for the sequence of the label localised to
-  this set, with `a` (the condition of the test of `def:box-fluctuation`(v), for the data in the
+* `hh`: the data `D_h` of `V` are regular on `W_h^{∼3} ∩ W⁺` for the sequence of the label localised
+  to this set, with `a` (the condition of the test of `def:box-fluctuation`(v), for the data in the
   gauge of `def:box-fluctuation`(iv));
 * `hΛ`: the field equal to `V^r_Λ` on the bonds of `T^{(n)}` with an end in a box and to `V''` on
   the others has its plaquettes in every component at most `η` (`prop:box-background`(i));
@@ -398,7 +402,7 @@ theorem isRegularData_chainCutData {𝔫 : StageNumbers C G}
     (h𝔫 : 𝔟.toCubeTestParams = 𝔫.cubeTest) (ha : 0 ≤ a) (hδ : 0 ≤ δ)
     (hV : IsRegularData 𝔟.hr (h𝒳.chainOldSeq hL) ℓ.supportPlus V a)
     (hh : ∀ X ∈ 𝒳, IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫)
-      (ℓ.oldNbhd X (P.oldOrder n) 3) (ℓ.boxHalfData P X V) a)
+      (ℓ.boxHalfSites P X) (ℓ.boxHalfData P X V) a)
     (hΛ : ∀ X ∈ 𝒳, C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) η
       (ℓ.chainBoxData P.toOperationParams 𝒳 V VΛ n))
     (hW₀ : ℓ.IsNearBoxFields P.toOperationParams 𝒳 W₀ VΛ δ) :
@@ -449,7 +453,7 @@ theorem isRegularData_chainCutData {𝔫 : StageNumbers C G}
   · -- a block meets `𝒲₁`: the data are `D_h`
     obtain ⟨z, hz, hzW⟩ := hW
     exact h𝒳.plaqDev_chainCutData_le_of_mem_chainNbhd_one hL hX (𝔫 := 𝔫)
-      (by rw [h𝔫]; exact hh X hX) hjn hp hpX hpZ' hz hzW
+      (by rw [h𝔫]; exact hh X hX) hjn hp hpX hpW hpZ' hz hzW
   -- no block meets `𝒲₁`: the data are trivial
   refine ((isRegularData_one _ _ univ).mono ha).plaqDev_le_of_eqOn_plaqCells hp
     (subset_univ _) (fun _ _ ↦ Iff.rfl) (fun _ _ ↦ id) fun i hi hij b hb ↦ ?_

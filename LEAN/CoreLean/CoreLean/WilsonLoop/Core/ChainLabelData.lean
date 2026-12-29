@@ -74,7 +74,7 @@ theorem ChainCentre.HasLabelData.exists_arguments :
       (∀ X (hX : X ∈ 𝒳), (h𝒳 X hX).IsBackgroundCentre hL 𝔫 (ZX X)) →
       (∀ X (hX : X ∈ 𝒳), ∀ m, P.oldOrder n + m < n →
         IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 (m + 1))
-          ((C.pi n ℓ.ord_le).unionSites X)
+          (ℓ.componentSupport X)
           ((h𝒳 X hX).realLabelData hL 𝔫 (ZX X).data (ZX X).coord (m + 1)) c) →
       (∀ X ∈ 𝒳, ∀ m hm, ‖(ZX X).coord.toForms m hm‖ ≤ c) →
       ∀ {Z : ℓ.ChainCentre G}, Z.HasLabelData h𝒳 hL 𝔫 ZX →

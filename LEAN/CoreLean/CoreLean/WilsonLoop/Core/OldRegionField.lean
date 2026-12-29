@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BoxDensityCovariance
+public import CoreLean.WilsonLoop.Core.BoxShellWeight
+public import CoreLean.WilsonLoop.Core.ComponentSupport
 public import CoreLean.WilsonLoop.Core.MinimiserComparison
 public import CoreLean.WilsonLoop.Core.OldRegionAction
 public import CoreLean.WilsonLoop.Core.OldRegionDistance
@@ -34,8 +35,8 @@ layer `j`, a path to these bonds crosses the layers `j < i < h`, and then the la
 ## Main definitions
 
 * `Label.IsOldRegionConfig`: the three properties of `U` in the lemma.
-* `Label.HasOldRegionForm`: `U` is on `Y_h` a gauge transform of `e^{ia₀𝓗''}V`, with the bounds of
-  `eq:old-region-field`.
+* `Label.HasOldRegionForm`: `U` is on `Y_h ∩ W⁺` a gauge transform of `e^{ia₀𝓗''}V`, with the
+  bounds of `eq:old-region-field`, and equals `V` at the bonds of `W_h^{∼1}` with no end in `Ω₁`.
 * `Label.HasOldRegionActionBounds`: the bounds of `eq:old-region-action` for `U` and `V`.
 
 ## Main statements
@@ -192,32 +193,33 @@ theorem rowDistGE_boxHalfSeq {E : Type*} [Zero E]
     _ ≤ _ := by exact_mod_cast h
 
 /-- **The plaquettes in `W_h` of a field of `𝔘_{Y_h}(α)`** (Core, the proof of
-`lem:old-region-configuration`): a plaquette based in the layer `j` of `W_h` has its corners in
-`Y_h ∩ Ω_{j-1}` (`eq:separation`), so it is at most `α (a₀/a_{j-1})² = L² α (a₀/a_j)²`. -/
+`lem:old-region-configuration`): a plaquette in `W⁺` based in the layer `j` of `W_h` has its
+corners in `Y_h ∩ W⁺ ∩ Ω_{j-1}` (`eq:separation`), so it is at most
+`α (a₀/a_{j-1})² = L² α (a₀/a_j)²`. -/
 theorem plaqDev_le_of_mem_oldLayer [NeZero N] {hG : G.LieInput} {α : ℝ} (hα : 0 ≤ α)
-    {U : SupportField G (ℓ.oldNbhd X (P.oldOrder n) 3)}
-    (hU : U ∈ regularFields (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3) hG α)
-    {j : ℕ} (hj : j ≤ P.oldOrder n) {x : Site C.size}
-    (hx : x ∈ ℓ.oldLayer P.toOperationParams X j) {μ ν : Fin 4} (hμν : μ ≠ ν) :
-    (plaqDev (U.extend 1) (x, μ, ν) : ℝ) ≤
+    {U : SupportField G (ℓ.boxHalfSites P X)}
+    (hU : U ∈ regularFields (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X) hG α)
+    (F : GField G C.size) {j : ℕ} (hj : j ≤ P.oldOrder n) {x : Site C.size}
+    (hx : x ∈ ℓ.oldLayer P.toOperationParams X j) (hxi : x ∈ ℓ.oldInner P.toOperationParams X)
+    {μ ν : Fin 4} (hμν : μ ≠ ν) :
+    (plaqDev (U.extend F) (x, μ, ν) : ℝ) ≤
       (C.L : ℝ) ^ 2 * α * (C.spacing 0 / C.spacing j) ^ 2 := by
   have hjk : j ≤ C.k := hj.trans (hX.oldOrder_lt.le.trans ℓ.ord_le)
   have hxW := (mem_oldLayer.1 hx).1
-  have hnear : ∀ z ∈ plaqCorners x μ ν, Blocks.dinf x z ≤ 1 := fun z hz ↦ by
-    obtain ⟨y, hy, hzy⟩ := mem_siteNbhd.1 (plaqCorners_subset_siteNbhd hμν (mem_singleton_self x)
-      (mem_plaqCorners_self x μ ν) hz)
-    rwa [mem_singleton.1 hy, Blocks.dinf_comm] at hzy
-  have hcorner : ∀ z ∈ plaqCorners x μ ν, z ∈ ℓ.oldNbhd X (P.oldOrder n) 3 := fun z hz ↦
-    oldNbhd_mono (by norm_num) (hX.mem_oldNbhd_succ_of_dinf_le_one hxW (hnear z hz))
+  have hnear : ∀ z ∈ plaqCorners x μ ν, Blocks.dinf x z ≤ 1 := fun z hz ↦
+    dinf_le_one_of_mem_plaqCorners hμν (mem_plaqCorners_self x μ ν) hz
+  have hcorner : ∀ z ∈ plaqCorners x μ ν, z ∈ ℓ.boxHalfSites P X := fun z hz ↦
+    mem_inter.2 ⟨oldNbhd_mono (by norm_num) (hX.mem_oldNbhd_succ_of_dinf_le_one hxW (hnear z hz)),
+      (mem_oldInner.1 hxi).2 μ ν hμν hz⟩
   have hL₁ : (1 : ℝ) ≤ (C.L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast C.L_pos)
   obtain _ | i := j
-  · refine (plaqDev_extend_le_of_mem_regularFields _ hG hα hU 1 hjk fun z hz ↦
+  · refine (plaqDev_extend_le_of_mem_regularFields _ hG hα hU F hjk fun z hz ↦
       mem_inter.2 ⟨hcorner z hz, ?_⟩).trans ?_
     · rw [DomainSeq.Ω_zero]
       exact mem_univ z
     · gcongr
       exact le_mul_of_one_le_left hα hL₁
-  · refine (plaqDev_extend_le_of_mem_regularFields _ hG hα hU 1 (j := i) (by omega) fun z hz ↦
+  · refine (plaqDev_extend_le_of_mem_regularFields _ hG hα hU F (j := i) (by omega) fun z hz ↦
       mem_inter.2 ⟨hcorner z hz, ?_⟩).trans_eq ?_
     · -- the separation of `Ω_{i+1}` from the complement of `Ω_i`
       obtain rfl | hi := Nat.eq_zero_or_pos i
@@ -234,34 +236,20 @@ theorem plaqDev_le_of_mem_oldLayer [NeZero N] {hG : G.LieInput} {α : ℝ} (hα 
       ring
 
 omit hL in
-/-- **The weighted action in the old region of a field with the form of `eq:old-region-field`**
-(Core, the proof of `lem:old-region-configuration`, "The action"): the action with a weight on `W_h`
-reads the field on the bonds in `Y_h` only.  So where `U = (e^{ia₀𝓗}V)^w` on `Y_h`, the bounds of
-`eq:old-region-action` for `(e^{ia₀𝓗}V)^w` (`IsSmallOld.norm_weightedAction_sub_le` and its cases)
-hold for `U`. -/
-theorem weightedAction_eq_of_restrict_eq [NeZero N] {U V : GField G C.size} {H : Form1 N C.size}
-    {hH : ∀ μ x, H μ x ∈ G.lie} {w : Site C.size → G.carrier}
-    (hU : SupportField.restrict (ℓ.oldNbhd X (P.oldOrder n) 3) U =
-      SupportField.restrict (ℓ.oldNbhd X (P.oldOrder n) 3) (V.spacingMove hH w))
-    (φ : Site C.size → ℝ) :
-    weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator φ) U.toConfig =
-      weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator φ)
-        ((expMul (C.spacing 0 : ℂ) H V.toConfig).gauge fun x ↦ (w x : (Matrix _ _ ℂ)ˣ)) := by
-  have h : EqOnBondsIn (ℓ.oldNbhd X (P.oldOrder n) 3) U.toConfig (V.spacingMove hH w).toConfig :=
-    eqOnBondsIn_toConfig_iff.2 fun b hb ↦ congrFun hU ⟨b, hb⟩
-  refine (plaquetteAction_congr_of_eqOnBondsIn (fun p hp ↦ Set.indicator_of_notMem (fun hx ↦
-    hp fun z hz ↦ ?_) φ) h).trans ?_
-  · -- the corners are at most two bonds away from the base point
-    have hd := fun (y : Site C.size) (μ : Fin 4) ↦ Blocks.dinf_comm y _ ▸ dinf_add_unit y μ
-    have h₁ := fun μ ↦ hX.mem_oldNbhd_succ_of_dinf_le_one (mem_coe.1 hx) (hd p.1 μ)
-    simp only [plaqCorners, mem_insert, mem_singleton] at hz
-    obtain rfl | rfl | rfl | rfl := hz
-    · exact oldNbhd_mono (by norm_num) (mem_coe.1 hx)
-    · exact oldNbhd_mono (by norm_num) (h₁ _)
-    · exact oldNbhd_mono (by norm_num) (h₁ _)
-    · exact oldNbhd_mono (by norm_num) (hX.mem_oldNbhd_succ_of_dinf_le_one (h₁ _) (hd _ _))
-  · rw [← GField.toConfig_move_smul V hH]
-    rfl
+/-- **The other plaquettes of `W_h` have only bonds of layer zero** (Core, `def:label`, the action,
+and `lem:old-region-configuration`): the corners of the plaquettes based at a site of `W_h` outside
+`oldInner` lie in `W_h^{∼1}` and not in `Ω₁`, since `W⁺` contains the sites near `Ω₁`. -/
+theorem mem_oldNbhd_and_notMem_Ω_of_notMem_oldInner {x : Site C.size}
+    (hx : x ∈ ℓ.oldNbhd X (P.oldOrder n) 0) (hxi : x ∉ ℓ.oldInner P.toOperationParams X)
+    {μ ν : Fin 4} (hμν : μ ≠ ν) {z : Site C.size} (hz : z ∈ plaqCorners x μ ν) :
+    z ∈ ℓ.oldNbhd X (P.oldOrder n) 1 ∧ z ∉ ℓ.Ω 1 := by
+  have hxz := dinf_le_one_of_mem_plaqCorners hμν (mem_plaqCorners_self x μ ν) hz
+  refine ⟨hX.mem_oldNbhd_succ_of_dinf_le_one hx hxz, fun hzΩ ↦ hxi (mem_oldInner.2
+    ⟨hx, fun μ' ν' hμν' y hy ↦ ℓ.hasCollar_supportPlus y z hzΩ ?_⟩)⟩
+  have h₁ := dinf_le_one_of_mem_plaqCorners hμν' hy (mem_plaqCorners_self x μ' ν')
+  have h₂ := Blocks.dinf_triangle y x z
+  have h₃ := C.L_pos
+  omega
 
 end IsSmallOld
 
@@ -273,15 +261,20 @@ omit hX
 
 variable (ℓ) in
 /-- **The form of `eq:old-region-field`** (Core, `lem:old-region-configuration`): on the bonds of
-`Y_h = W_h^{∼3}` the field `U` is `(e^{ia₀𝓗''}V)^{w''}`, with a gauge transformation `w''` and a
-form `𝓗''` with values in `𝔤`, and in `W_h` the field `V` and the form have the bounds
-`Label.HasOldRegionBounds`, with the number `α` for the plaquettes of `V` and `ω` for the form. -/
+`Y_h ∩ W⁺`, `Y_h = W_h^{∼3}`, the field `U` is `(e^{ia₀𝓗''}V)^{w''}`, with a gauge transformation
+`w''` and a form `𝓗''` with values in `𝔤`; at the bonds of `W_h^{∼1}` with no end in `Ω₁`, which
+are bonds of layer zero, `U = V` (both are the prescribed data there); and in `W_h` the field `V`
+and the form have the bounds `Label.HasOldRegionBounds`, with the number `α` for the plaquettes of
+`V` and `ω` for the form. -/
 def HasOldRegionForm (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
     (U V : GField G C.size) (α ω : ℝ) : Prop :=
-  ∃ (H : Form1 N C.size) (hH : ∀ μ x, H μ x ∈ G.lie) (w : Site C.size → G.carrier),
-    SupportField.restrict (ℓ.oldNbhd X (P.oldOrder n) 3) U =
-        SupportField.restrict (ℓ.oldNbhd X (P.oldOrder n) 3) (V.spacingMove hH w) ∧
-      ℓ.HasOldRegionBounds P X V.toConfig H α ω
+  (∃ (H : Form1 N C.size) (hH : ∀ μ x, H μ x ∈ G.lie) (w : Site C.size → G.carrier),
+    SupportField.restrict (ℓ.oldNbhd X (P.oldOrder n) 3 ∩ ℓ.supportPlus) U =
+        SupportField.restrict (ℓ.oldNbhd X (P.oldOrder n) 3 ∩ ℓ.supportPlus)
+          (V.spacingMove hH w) ∧
+      ℓ.HasOldRegionBounds P X V.toConfig H α ω) ∧
+  ∀ μ x, x ∈ ℓ.oldNbhd X (P.oldOrder n) 1 → x + unit _ μ ∈ ℓ.oldNbhd X (P.oldOrder n) 1 →
+    x ∉ ℓ.Ω 1 → x + unit _ μ ∉ ℓ.Ω 1 → U μ x = V μ x
 
 variable (ℓ) in
 /-- **The bounds of `eq:old-region-action`** (Core, `lem:old-region-configuration`) for two fields
@@ -318,23 +311,41 @@ structure HasOldRegionActionBounds [NeZero N] (P : OperationParams)
 
 include hX in
 /-- **`eq:old-region-action`** (Core, `lem:old-region-configuration`) for a field with the form of
-`eq:old-region-field`: the bounds for `(e^{ia₀𝓗''}V)^{w''}` (`IsSmallOld.norm_weightedAction_sub_le`
-and its two cases), carried to `U` by `IsSmallOld.weightedAction_eq_of_restrict_eq`. -/
+`eq:old-region-field`: the plaquettes in `W⁺` based in `W_h` are those of `(e^{ia₀𝓗''}V)^{w''}`,
+and at the others `U = V`, so that `IsSmallOld.norm_weightedAction_sub_le` and its two cases
+apply. -/
 theorem HasOldRegionForm.hasOldRegionActionBounds [NeZero N] {U V : GField G C.size} {α ω : ℝ}
     (h : ℓ.HasOldRegionForm P.toOperationParams X U V α ω) (hα : 0 ≤ α) (hω : 0 ≤ ω)
     (hsm : Real.sqrt N * α ≤ 1 / 512) (hωs : 2 * ω ≤ 1 / 512) :
     ℓ.HasOldRegionActionBounds P.toOperationParams X U V α ω := by
-  obtain ⟨H, hH, u, hU, hb⟩ := h
+  obtain ⟨⟨H, hH, u, hU, hb⟩, hUV⟩ := h
   have hV := V.isGField_toConfig
+  have hin : ∀ x ∈ ℓ.oldInner P.toOperationParams X, ∀ μ ν, μ < ν →
+      plaq U.toConfig μ ν x = plaq ((expMul (C.spacing 0 : ℂ) H V.toConfig).gauge
+        fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) μ ν x := fun x hx μ ν hμν ↦ by
+    obtain ⟨hxW, hx⟩ := mem_oldInner.1 hx
+    have h : EqOnBondsIn (ℓ.oldNbhd X (P.oldOrder n) 3 ∩ ℓ.supportPlus) U.toConfig
+        (V.spacingMove hH u).toConfig :=
+      eqOnBondsIn_toConfig_iff.2 fun b hb ↦ congrFun hU ⟨b, hb⟩
+    refine (plaq_congr_of_bondsIn h fun z hz ↦ mem_inter.2 ⟨oldNbhd_mono (by norm_num)
+      (hX.mem_oldNbhd_succ_of_dinf_le_one hxW (dinf_le_one_of_mem_plaqCorners hμν.ne
+        (mem_plaqCorners_self x μ ν) hz)), hx μ ν hμν.ne hz⟩).trans ?_
+    rw [← GField.toConfig_move_smul V hH]
+    rfl
+  have hout : ∀ x ∈ ℓ.oldNbhd X (P.oldOrder n) 0, x ∉ ℓ.oldInner P.toOperationParams X →
+      ∀ μ ν, μ < ν → plaq U.toConfig μ ν x = plaq V.toConfig μ ν x := fun x hx hxi μ ν hμν ↦ by
+    refine plaq_congr_of_bondsIn (X := plaqCorners x μ ν) (eqOnBondsIn_toConfig_iff.2 fun b hb ↦ ?_)
+      Subset.rfl
+    obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
+    have h₁ := hX.mem_oldNbhd_and_notMem_Ω_of_notMem_oldInner hx hxi hμν.ne h₁
+    have h₂ := hX.mem_oldNbhd_and_notMem_Ω_of_notMem_oldInner hx hxi hμν.ne h₂
+    exact hUV b.1 b.2 h₁.1 h₂.1 h₁.2 h₂.2
   constructor
   · intro w w₀ hw₀ hw
-    rw [hX.weightedAction_eq_of_restrict_eq hU]
-    exact hX.norm_weightedAction_sub_le hV hα hω hsm hωs hb _ hw₀ hw
+    exact hX.norm_weightedAction_sub_le hV hα hω hsm hωs hb hin hout hw₀ hw
   · intro φ s D hℓ hφ hs
-    rw [hX.weightedAction_eq_of_restrict_eq hU]
-    exact hX.norm_weightedAction_coupling_sub_le hV hα hω hsm hωs hb _ hℓ hφ hs
-  · rw [hX.weightedAction_eq_of_restrict_eq hU]
-    exact hX.norm_weightedAction_one_sub_le hV hα hω hsm hωs hb _
+    exact hX.norm_weightedAction_coupling_sub_le hV hα hω hsm hωs hb hin hout hℓ hφ hs
+  · exact hX.norm_weightedAction_one_sub_le hV hα hω hsm hωs hb hin hout
 
 end Form
 
@@ -344,8 +355,8 @@ end Form
 the sequence `𝒮` of the label localised to `Y_h = W_h^{∼3}` (`Label.boxHalfSeq`), its data `D_h`
 (`Label.boxHalfData`) and a function `B` on the bonds of the layers with `‖B‖ ≤ β`:
 
-* `U` is a field on a set `W₁ ⊇ Y_h`, critical in the class `𝔘(a₀)` for a sequence `D` of domains
-  which contain those of `𝒮`;
+* `U` is a field on a set `W₁` with `Y_h ∩ W⁺ ⊆ W₁ ⊆ W⁺`, critical in the class `𝔘(a₀)` for a
+  sequence `D` of domains which contain those of `𝒮`;
 * the averages of `U` on the layers of `𝒮` are `e^{iB}D_h`, and `B = 0` at the bonds with the first
   end in `W_h^{∼1}`.
 
@@ -364,8 +375,10 @@ structure IsOldRegionConfig [CompactSpace G.carrier] [NeZero N] (ℓ : Label C n
   Ω_subset : ∀ j, (ℓ.boxHalfSeq P X 𝔫).Ω j ⊆ D.Ω j
   /-- `W₁` contains the sites near the first domain. -/
   hasCollar : D.HasCollar W₁
-  /-- `Y_h ⊆ W₁`. -/
-  oldNbhd_subset : ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ W₁
+  /-- `Y_h ∩ W⁺ ⊆ W₁`. -/
+  boxHalfSites_subset : ℓ.boxHalfSites P X ⊆ W₁
+  /-- `W₁ ⊆ W⁺`. -/
+  subset_supportPlus : W₁ ⊆ ℓ.supportPlus
   /-- `U` is critical in the class `𝔘(a₀)`. -/
   isCritical : IsCritical 𝔫.cubeTest.hr D W₁ 𝔫.cubeTest.hG a₀ V₁ U
   /-- `‖B‖ ≤ β`. -/
@@ -375,12 +388,45 @@ structure IsOldRegionConfig [CompactSpace G.carrier] [NeZero N] (ℓ : Label C n
     (C.cells j hj).centre b.2 ∈ ℓ.oldNbhd X (P.oldOrder n) 1 → B j b = 0
   /-- The averages of `U` are `e^{iB}D_h`. -/
   averages_eqOnLayers : (Data.averages 𝔫.cubeTest.hr (U.extend 1)).EqOnLayers
-    (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+    (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
     (Data.expMul 𝔫.cubeTest.hG B (ℓ.boxHalfData P X V))
 
 end Label
 
 /-! ### The comparison -/
+
+namespace Label
+
+section Continuation
+
+variable {N : ℕ} [NeZero N] {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N}
+  [CompactSpace G.carrier] {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+  {𝔫 : StageNumbers C G}
+
+/-- **A field with the prescribed data of layer zero, continued by them, equals them at the bonds of
+`W_h^{∼1}` with no end in `Ω₁`** (Core, `def:label`, the action): at a bond in its support the
+field is its average of the order `0`, and at the others it is the continuation. -/
+theorem extend_background_eq_of_eqOnLayers {W₁ : Finset (Site C.size)} (hW₁ : W₁ ⊆ ℓ.supportPlus)
+    (U : SupportField G W₁) {V V' : Data G C.toScales}
+    (h : (Data.averages 𝔫.cubeTest.hr (U.extend 1)).EqOnLayers (ℓ.boxHalfSeq P X 𝔫)
+      (ℓ.boxHalfSites P X) V') {μ : Fin 4} {x : Site C.size}
+    (hx : x ∈ ℓ.oldNbhd X (P.oldOrder n) 1) (hx' : x + unit _ μ ∈ ℓ.oldNbhd X (P.oldOrder n) 1)
+    (hΩ : x ∉ (ℓ.boxHalfSeq P X 𝔫).Ω 1 ∧ x + unit _ μ ∉ (ℓ.boxHalfSeq P X 𝔫).Ω 1)
+    (hV : V'.background μ x = V.background μ x) :
+    U.extend V.background μ x = V.background μ x := by
+  by_cases hb : (μ, x) ∈ bondsIn W₁
+  · obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
+    have hY : (μ, x) ∈ bondsIn (ℓ.boxHalfSites P X) := mem_bondsIn.2
+      ⟨mem_inter.2 ⟨oldNbhd_mono (by norm_num) hx, hW₁ h₁⟩,
+        mem_inter.2 ⟨oldNbhd_mono (by norm_num) hx', hW₁ h₂⟩⟩
+    have h₀ := h.background_apply_eq hY hΩ
+    rw [Data.background_averages] at h₀
+    exact (SupportField.extend_congr _ 1 U hb).trans (h₀.trans hV)
+  · exact SupportField.extend_of_notMem _ _ hb
+
+end Continuation
+
+end Label
 
 namespace MinimiserConstants
 
@@ -395,15 +441,17 @@ following property, with the cutoff `a₀` of `Q` and at the rate `δ = ½ δ₂
 `Q`.
 
 Let `X` be a small and old component of a label, `h` its order, `Y_h = W_h^{∼3}`, `𝒮` the sequence
-of the label localised to `Y_h`, and let the data `D_h` be regular on `Y_h` with the constant
+of the label localised to `Y_h`, and let the data `D_h` be regular on `Y_h ∩ W⁺` with the constant
 `a_⋆ ≤ a`, so that `U_{h,1/2}` is defined.  Let `U` have the properties of the lemma
 (`Label.IsOldRegionConfig`): it is critical in the class `𝔘(a₀)` of a sequence of domains which
-contain those of `𝒮`, on a set `W₁ ⊇ Y_h`, and its averages on the layers of `𝒮` are `e^{iB}D_h`,
-where `‖B‖ ≤ β ≤ ρ`, and `B = 0` at the bonds with the first end in `W_h^{∼1}`.  Then on `Y_h`
+contain those of `𝒮`, on a set `W₁` with
+`Y_h ∩ W⁺ ⊆ W₁ ⊆ W⁺`, and its averages on the layers of `𝒮` are `e^{iB}D_h`,
+where `‖B‖ ≤ β ≤ ρ`, and `B = 0` at the bonds with the first end in `W_h^{∼1}`.  Then on `Y_h ∩ W⁺`
 
 `U = (e^{ia₀𝓗''}U_{h,1/2})^{w''}`,
 
-and in the layer `j ≤ h` of `W_h` one has
+the two fields, continued by the prescribed data of layer zero, agree at the bonds of `W_h^{∼1}`
+with no end in `Ω₁`, and at the plaquettes in `W⁺` based in the layer `j ≤ h` of `W_h` one has
 `a_j‖𝓗''‖ + a_j²‖∇𝓗''‖ ≤ λ_j ω_o`, `λ_j = L^{-16 max{h-j-2, 0}}`, `ω_o = C β e^{-δ L M R_{h+1}}`,
 and `|U_{h,1/2}(∂p) - 1| ≤ L² B₃ a_⋆ (a₀/a_j)²` (`Label.HasOldRegionForm`).
 
@@ -426,8 +474,8 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
           ⦃W₁ : Finset (Site T.size)⦄ ⦃V₁ : Data G T.toScales⦄ ⦃U : SupportField G W₁⦄
           ⦃B : (j : ℕ) → Fin 4 × Site (T.cellNum j) → LieSpace 𝔫.cubeTest.hG⦄ ⦃β : ℝ⦄,
           ℓ.IsOldRegionConfig P X 𝔫 V D V₁ Q.a₀ U B β → β ≤ ρ →
-          ℓ.HasOldRegionForm P.toOperationParams X (U.extend 1)
-            ((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1) ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
+          ℓ.HasOldRegionForm P.toOperationParams X (U.extend V.background)
+            ((ℓ.boxHalfMinimiser P X 𝔫 V).extend V.background) ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
             (C * β * Real.exp (-(Q.δ₂ / 2 * (L * T.M * T.R (P.oldOrder n + 1))))) := by
   have hL := K.one_lt_L
   have hL₁ : (1 : ℝ) < L := by exact_mod_cast hL
@@ -498,45 +546,45 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
   have hβ₀ : 0 ≤ β := (norm_nonneg _).trans (hU.norm_le 0 (0, 0))
   have hβρ : β ≤ Q.ρ := hβ.trans ((min_le_left _ _).trans (min_le_left _ _))
   -- the configuration `U_{h,1/2}`
-  have hU₀eq : U₀ = axialMinimiser hr S (ℓ.oldNbhd X (P.oldOrder n) 3) hG 𝔫.𝔱 K.a₀v K.a₁v
+  have hU₀eq : U₀ = axialMinimiser hr S (ℓ.boxHalfSites P X) hG 𝔫.𝔱 K.a₀v K.a₁v
       (ℓ.boxHalfData P X V) := by
     have h := congrFun (hmin.measurableAxialMinimiser_eq 𝔫.𝔱) (ℓ.boxHalfData P X V)
     rw [hS.a₀v_eq, hS.a₁v_eq] at h
     rw [hU₀, Label.boxHalfMinimiser, hS.a₀v_eq, hS.a₁v_eq]
     exact h
-  have hX₁ : IsComparisonSetting hG hr S (ℓ.oldNbhd X (P.oldOrder n) 3) S
-      (ℓ.oldNbhd X (P.oldOrder n) 3) (ℓ.boxHalfData P X V) U₀ Q
+  have hX₁ : IsComparisonSetting hG hr S (ℓ.boxHalfSites P X) S
+      (ℓ.boxHalfSites P X) (ℓ.boxHalfData P X V) U₀ Q
       (2 * ((T.L : ℝ) ^ 2 * (K.B₃ * P.aStar))) := by
     rw [hU₀eq]
     exact hK.isComparisonSetting_axialMinimiser hfit hfit (hS.boxHalfSupport hX)
       (hS.boxHalfSupport hX) (fun _ ↦ Subset.rfl) Subset.rfl 𝔫.𝔱 haS₀ haS₁
       (by linarith) (hLt.trans ht₂) ((mul_le_mul_of_nonneg_left hLt zero_le_two).trans ht₃) hV.1
   -- the averages `e^{iB}D_h` of `U` are regular, since `D_h` is
-  have hcolY : S.HasCollar (ℓ.oldNbhd X (P.oldOrder n) 3) :=
+  have hcolY : S.HasCollar (ℓ.boxHalfSites P X) :=
     (hS.boxHalfSupport hX).hasCollar hfit.two_le_R₂_mul
   have hmax : max P.aStar β ≤ c' :=
     max_le (haS.trans (min_le_right _ _)) (hβ.trans ((min_le_left _ _).trans (min_le_right _ _)))
   have hmax₀ : 0 ≤ max P.aStar β := haS₀.trans (le_max_left _ _)
-  have hreg : IsRegularData hr S (ℓ.oldNbhd X (P.oldOrder n) 3)
+  have hreg : IsRegularData hr S (ℓ.boxHalfSites P X)
       (Data.averages hr (U.extend 1)) (C' * max P.aStar β) := by
     refine (hU.averages_eqOnLayers.isRegularData_iff hfit.two_mul_L_le hcolY).2 ?_
     exact hdata rfl S hfit.two_mul_L_le (hS.boxHalfSupport hX)
       (one_le_two.trans K.two_le_eM₁) (by have := K.twentyOne_mul_le_R₂; omega) hmax₀
       (hmax.trans hc'₁) (hV.1.mono (le_max_left _ _)) B
       fun j _ b _ _ _ ↦ (hU.norm_le j b).trans (le_max_right _ _)
-  have hX₂ : IsComparisonSetting hG hr D W₁ S (ℓ.oldNbhd X (P.oldOrder n) 3) V₁ U Q
+  have hX₂ : IsComparisonSetting hG hr D W₁ S (ℓ.boxHalfSites P X) V₁ U Q
       (C' * max P.aStar β) :=
     { two_mul_L_le := hU.two_mul_L_le
       Ω_subset := hU.Ω_subset
       hasCollar := hU.hasCollar
-      W_subset := hU.oldNbhd_subset
+      W_subset := hU.boxHalfSites_subset
       isCritical := hU.isCritical
       ε_nonneg := by positivity
       ε_le_εMax := (mul_le_mul_of_nonneg_left hmax hC'₀.le).trans hc'₂
       isRegularData := hreg }
   -- the averages of `U_{h,1/2}` on the layers are the data `D_h`
-  have hlay : S.ContainsLayerBlocks (ℓ.oldNbhd X (P.oldOrder n) 3) := hmin.containsLayerBlocks
-  have hU₀avg : (Data.averages hr (U₀.extend 1)).EqOnLayers S (ℓ.oldNbhd X (P.oldOrder n) 3)
+  have hlay : S.ContainsLayerBlocks (ℓ.boxHalfSites P X) := hmin.containsLayerBlocks
+  have hU₀avg : (Data.averages hr (U₀.extend 1)).EqOnLayers S (ℓ.boxHalfSites P X)
       (ℓ.boxHalfData P X V) :=
     (hlay.averages_extend_eqOnLayers hr Subset.rfl U₀ 1 (ℓ.boxHalfData P X V).background).trans
       ⟨fun j hj b hb h₁ h₂ ↦ by
@@ -546,15 +594,20 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
     ((le_max_left _ _).trans heMc₀) hX₁ hX₂ (fun j b ↦ (hU.norm_le j b).trans hβρ)
     (hU.averages_eqOnLayers.trans (hU₀avg.symm.expMul hG B))
   obtain ⟨u, -, hu⟩ := DomainSeq.mem_orbit_detGauges_iff.1 horb
-  refine ⟨H, hH, GaugeTransform.coeHom u * w, ?_, ?_, ?_⟩
-  · rw [← GField.gauge_spacingMove, SupportField.restrict_gauge]
-    exact hu
-  · intro j hj x hx μ ν hμν
-    refine hX.plaqDev_le_of_mem_oldLayer hTL (𝔫 := 𝔫) hBa₀ (hG := hG) ?_ hj hx hμν
+  refine ⟨⟨H, hH, GaugeTransform.coeHom u * w, ?_, ?_, ?_⟩, ?_⟩
+  · -- on `Y_h ∩ W⁺` the continuations are not read
+    refine Eq.trans (funext fun b ↦ ?_) (hu.trans ?_)
+    · exact SupportField.extend_congr _ _ U (bondsIn_mono hU.boxHalfSites_subset b.2)
+    · refine Eq.trans ?_ (GField.restrict_spacingMove_congr (V := U₀.extend 1)
+        (fun b hb ↦ SupportField.extend_congr _ _ U₀ hb) hH _)
+      rw [← GField.gauge_spacingMove, SupportField.restrict_gauge]
+      rfl
+  · intro j hj x hx hxi μ ν hμν
+    refine hX.plaqDev_le_of_mem_oldLayer hTL (𝔫 := 𝔫) hBa₀ (hG := hG) ?_ _ hj hx hxi hμν
     rw [hU₀eq]
     exact (hK.minimiserHyp hfit (hS.boxHalfSupport hX)).axialMinimiser_mem_regularFields 𝔫.𝔱
       haS₀ haS₁ hV.1
-  · intro j hj x hx μ ν
+  · intro j hj x hx hxi μ ν
     have hsc := hX.sc_boxHalfSeq_of_mem_oldLayer hTL (𝔫 := 𝔫) hj hx
     have hsize := hmove.size_le_of_rowDistGE (hX.rowDistGE_boxHalfSeq hTL hU.eq_zero hj hx)
       hU.norm_le
@@ -564,6 +617,21 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
       rw [← div_le_iff₀' (by positivity)]
       exact (le_max_right _ _).trans heMc₀
     have hdecay := exp_neg_mul_le_oldLayerDecay T.L_pos hκ (P.oldOrder n) j
+    -- the derivative at `x` reads the field at the bond from `x` in the direction `ν`
+    have hb : (ν, x) ∈ bondsIn (ℓ.boxHalfSites P X) := by
+      obtain ⟨κ, hκ⟩ := exists_ne ν
+      obtain ⟨hxW, hc⟩ := Label.mem_oldInner.1 hxi
+      obtain ⟨h₁, h₂, -⟩ := plaqCorners_subset_iff.1 (hc ν κ hκ.symm)
+      refine mem_bondsIn.2 ⟨mem_inter.2 ⟨Label.oldNbhd_mono (by norm_num) hxW, h₁⟩,
+        mem_inter.2 ⟨Label.oldNbhd_mono (by norm_num) (hX.mem_oldNbhd_succ_of_dinf_le_one hxW
+          (dinf_le_one_of_mem_plaqCorners hκ.symm (mem_plaqCorners_self x ν κ) ?_)), h₂⟩⟩
+      exact (plaqCorners_subset_iff.1 (Subset.refl (plaqCorners x ν κ))).2.1
+    have hDfw : Dfw (T.spacing 0 : ℂ) (U₀.extend V.background).toConfig ν (H μ) x =
+        Dfw (T.spacing 0 : ℂ) (U₀.extend 1).toConfig ν (H μ) x := by
+      have h : (U₀.extend V.background).toConfig ν x = (U₀.extend 1).toConfig ν x :=
+        congrArg _ (SupportField.extend_congr _ _ U₀ hb)
+      simp only [Dfw, h]
+    rw [hDfw]
     refine (mul_norm_add_sq_mul_norm_Dfw_le_comparisonFieldSize (U₀.extend 1) H
       (T.spacing_pos j).le x μ ν).trans (hsize.trans ?_)
     rw [show -(Q.δ₂ / 2 * (T.L * T.M * T.R (P.oldOrder n + 1) + (1 - (T.L : ℝ)⁻¹) *
@@ -577,6 +645,22 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
         ≤ C * (Real.exp (-(Q.δ₂ / 2 * (T.L * T.M * T.R (P.oldOrder n + 1)))) *
           oldLayerDecay T.L (P.oldOrder n) j) * β := by gcongr
       _ = _ := by ring
+  · -- the bonds of layer zero near `W_h`: both fields are the data `V`
+    intro μ x hx hx' hΩ hΩ'
+    have hΩ₂ : x ∉ S.Ω 1 ∧ x + unit _ μ ∉ S.Ω 1 :=
+      ⟨fun h ↦ hΩ (DomainSeq.localisedSeq_Ω_subset 1 h),
+        fun h ↦ hΩ' (DomainSeq.localisedSeq_Ω_subset 1 h)⟩
+    have hbl := DomainSeq.mem_layerBonds_zero_cast_iff.2 hΩ₂
+    have hc : (T.cells 0 (Nat.zero_le _)).centre (x.cast T.cellNum_zero.symm) ∈
+        ℓ.oldNbhd X (P.oldOrder n) 1 := (T.centre_cells_zero_cast x).symm ▸ hx
+    have hD : (ℓ.boxHalfData P X V).background μ x = V.background μ x := by
+      rw [Data.background_apply, Data.background_apply]
+      exact Label.boxHalfData_of_mem (Nat.zero_le _) (Scales.mem_bondsMeeting.2 (.inl hc))
+    refine (Label.extend_background_eq_of_eqOnLayers hU.subset_supportPlus U
+      hU.averages_eqOnLayers hx hx' hΩ₂ ?_).trans
+      (Label.extend_background_eq_of_eqOnLayers inter_subset_right U₀ hU₀avg hx hx' hΩ₂ hD).symm
+    rw [Data.background_apply, Data.expMul_apply, hU.eq_zero 0 (Nat.zero_le _) _ hbl hc,
+      LieSpace.expChart_zero, one_mul, ← Data.background_apply (ℓ.boxHalfData P X V), hD]
 
 /-- **`lem:old-region-configuration`** (Core) without its last sentence: `eq:old-region-field` and
 its consequence `eq:old-region-action`, at the same numbers, for numbers `Q` at which
@@ -604,11 +688,11 @@ theorem IsMinimalOrbit.exists_oldRegionAction [ConnectedSpace G.carrier]
           ⦃W₁ : Finset (Site T.size)⦄ ⦃V₁ : Data G T.toScales⦄ ⦃U : SupportField G W₁⦄
           ⦃B : (j : ℕ) → Fin 4 × Site (T.cellNum j) → LieSpace 𝔫.cubeTest.hG⦄ ⦃β : ℝ⦄,
           ℓ.IsOldRegionConfig P X 𝔫 V D V₁ Q.a₀ U B β → β ≤ ρ →
-          ℓ.HasOldRegionForm P.toOperationParams X (U.extend 1)
-              ((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1) ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
+          ℓ.HasOldRegionForm P.toOperationParams X (U.extend V.background)
+              ((ℓ.boxHalfMinimiser P X 𝔫 V).extend V.background) ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
               (C * β * Real.exp (-(Q.δ₂ / 2 * (L * T.M * T.R (P.oldOrder n + 1))))) ∧
-            ℓ.HasOldRegionActionBounds P.toOperationParams X (U.extend 1)
-              ((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1) ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
+            ℓ.HasOldRegionActionBounds P.toOperationParams X (U.extend V.background)
+              ((ℓ.boxHalfMinimiser P X 𝔫 V).extend V.background) ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
               (C * β * Real.exp (-(Q.δ₂ / 2 * (L * T.M * T.R (P.oldOrder n + 1))))) := by
   obtain ⟨a, ρ, C, eMc₀, ha, ha₁, hBa, hNa, hρ, hC, hCρ, h⟩ := hK.exists_oldRegionField hQ
   refine ⟨a, ρ, C, eMc₀, ha, ha₁, hBa, hρ, hC, ?_⟩

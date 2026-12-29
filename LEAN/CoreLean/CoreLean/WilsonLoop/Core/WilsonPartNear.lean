@@ -169,8 +169,8 @@ theorem HasSupportMovedMinimiser.exists_isWilsonPartNear [ConnectedSpace G.carri
     (hεa.trans (hd.trans haε')) (hεs.trans haε') (hPa ▸ hd.trans haε')
 
 /-- **The plaquettes of the centre of `c₁`** (Core, `lem:wilson-tail-complex`, `thm:minimiser`(i)):
-where its data are regular with `a`, they are at most `L²B₃a(a₀/a_i)²` at the sites of the
-layer `i`. -/
+where its data are regular with `a` on the support `𝖻_X ∩ W⁺` of `c₁`, its plaquettes in this
+support are at most `L²B₃a(a₀/a_i)²` at the sites of the layer `i`. -/
 theorem Label.AreSmallOld.IsWilsonPartCentreAt.plaqDev_field₁_le {C : CubeSystem} {n : ℕ}
     {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
     {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
@@ -183,19 +183,18 @@ theorem Label.AreSmallOld.IsWilsonPartCentreAt.plaqDev_field₁_le {C : CubeSyst
     (haK : a ≤ K.a₁v)
     (hreg : IsRegularData 𝔫.cubeTest.hr
       (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-      (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) (bodyCentre 𝒳 𝔫 X 𝒵 f).data a)
-    (p) (hp : p ∈ plaquettesIn (ℓ.bodyDomain X 0)) :
+      (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) (bodyCentre 𝒳 𝔫 X 𝒵 f).data a)
+    (p) (hp : p ∈ plaquettesIn (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)) :
     (plaqDev 𝒵.chain.field₁ p : ℝ) ≤ (C.L : ℝ) ^ 2 * K.B₃ * a * (C.spacing 0 /
       C.spacing ((ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).toDomSeq.sc p.1)) ^ 2 := by
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
   have h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
-  have H := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport h𝔫.isMinimalOrbit h𝒳 hL
+  have H := h𝔟.minimiserHyp_labelSeqOn h𝔫.isMinimalOrbit (ℓ := ℓ)
     (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0)))
   have ha₁ : a ≤ 𝔫.cubeTest.a₁v := h𝔫.a₁v_eq ▸ haK
-  refine (H.plaqDev_le_of_isMinimal K.B₃_nonneg (by positivity) ha₁ hreg
-    (h.body.restrict_field ▸ H.isMinimal_axialMinimiser _ (hreg.mono ha₁)) p ?_).trans_eq (by ring)
-  rwa [inter_eq_left.2 (h𝒳.bodyDomain_subset_chainNewSupport hX (Nat.zero_le 3))]
+  exact (H.plaqDev_le_of_isMinimal K.B₃_nonneg (by positivity) ha₁ hreg
+    (h.body.restrict_field ▸ H.isMinimal_axialMinimiser _ (hreg.mono ha₁)) p hp).trans_eq (by ring)
 
 end CoreLean.WilsonLoop

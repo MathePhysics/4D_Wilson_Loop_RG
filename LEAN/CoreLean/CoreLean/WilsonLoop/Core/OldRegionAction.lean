@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.GridCounts
 public import CoreLean.WilsonLoop.Core.PlaquetteActionOnWeight
 public import CoreLean.WilsonLoop.Core.TreatedCoupling
 public import CoreLean.WilsonLoop.Core.WeightedAction
+public import CoreLean.WilsonLoop.Core.WeightedActionCongr
 public import CoreLean.WilsonLoop.Core.WeightedActionGradient
 public import CoreLean.WilsonLoop.Lattice.WeightedAction
 
@@ -20,7 +21,9 @@ a small number.
 ## Main definitions
 
 * `Label.oldLayer`: the sites of `W_h` in the layer `j` of the label.
-* `Label.HasOldRegionBounds`: the bounds of `eq:old-region-field` and of the plaquettes of the base.
+* `Label.oldInner`: the sites of `W_h` at which only plaquettes in the support `W⁺` are based.
+* `Label.HasOldRegionBounds`: the bounds of `eq:old-region-field` and of the plaquettes of the base,
+  at the sites of `Label.oldInner`.
 
 ## Main statements
 
@@ -44,10 +47,11 @@ a small number.
 * A weight on `W_h` is the function `Set.indicator W_h w` on all sites.
 * The docstrings write `𝗇` for the size of the matrices, as the Core does here, since `N` is the
   depth of the operation; in Lean the size is `N` and the depth is `P.depth`.
-* The Core has the decomposition `U = (e^{ia₀𝓗}V)^u` on the bonds of `Y_h = W_h^{∼3}` only.  Here
-  it is an equality of configurations on all bonds.  The weighted actions with a weight on `W_h`
-  read the bonds in `Y_h` only, so that `weightedAction_congr_of_bondsIn`
-  (`Core/WeightedActionCongr.lean`) leads from the one to the other.
+* The Core has the decomposition `U = (e^{ia₀𝓗}V)^u` on the bonds of `Y_h ∩ W⁺`, `Y_h = W_h^{∼3}`,
+  the support of the minimal configurations, and `U = V`, the prescribed data of layer zero, on the
+  other bonds of `Y_h`.  Here `U` is any configuration whose plaquettes based at the sites of
+  `Label.oldInner` are those of `(e^{ia₀𝓗}V)^u`, and at the other sites of `W_h` those of `V`; at
+  the latter sites the two actions cancel, and no bound of the prescribed data is needed.
 
 ## References
 
@@ -250,39 +254,54 @@ theorem IsSmallOld.card_oldLayer_mul_le (hX : ℓ.IsSmallOld P X) (j : Fin (P.ol
 /-! ### The action in the old region -/
 
 variable (ℓ) in
-/-- **The bounds of the old region**: `U` has plaquettes of at most `α (a₀/a_j)²` based in the layer
-`j` of `W_h`, `j ≤ h` (a field of `𝔘(α)` of the localised sequence, Core `def:regular-fields`), and
-`𝓗` decays across the layers, `a_j ‖𝓗‖ + a_j² ‖∇_U 𝓗‖ ≤ λ_j ω` (Core, `eq:old-region-field`). -/
+/-- **The sites of the old region `W_h` at which only plaquettes in `W⁺` are based** (Core,
+`def:label`, the action: every other plaquette has only bonds of layer zero, on which the
+configurations are the prescribed data). -/
+def oldInner (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) : Finset (Site C.size) :=
+  (ℓ.oldNbhd X (P.oldOrder n) 0).filter fun x ↦
+    ∀ μ ν : Fin 4, μ ≠ ν → plaqCorners x μ ν ⊆ ℓ.supportPlus
+
+theorem mem_oldInner {x : Site C.size} : x ∈ ℓ.oldInner P X ↔ x ∈ ℓ.oldNbhd X (P.oldOrder n) 0 ∧
+    ∀ μ ν : Fin 4, μ ≠ ν → plaqCorners x μ ν ⊆ ℓ.supportPlus :=
+  mem_filter
+
+variable (ℓ) in
+/-- **The bounds of the old region**: at the sites `x` of `W_h` in the layer `j ≤ h` at which only
+plaquettes in `W⁺` are based, `U` has plaquettes of at most `α (a₀/a_j)²` (a field of `𝔘(α)` of the
+localised sequence, Core `def:regular-fields`), and `𝓗` decays across the layers,
+`a_j ‖𝓗‖ + a_j² ‖∇_U 𝓗‖ ≤ λ_j ω` (Core, `eq:old-region-field`). -/
 structure HasOldRegionBounds (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
     (U : Config N C.size) (H : Form1 N C.size) (α ω : ℝ) : Prop where
   /-- The plaquettes of the base. -/
-  plaquette : ∀ j ≤ P.oldOrder n, ∀ x ∈ ℓ.oldLayer P X j, ∀ μ ν, μ ≠ ν →
+  plaquette : ∀ j ≤ P.oldOrder n, ∀ x ∈ ℓ.oldLayer P X j, x ∈ ℓ.oldInner P X → ∀ μ ν, μ ≠ ν →
     hs (((plaq U μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤
       α * (C.spacing 0 / C.spacing j) ^ 2
   /-- `eq:old-region-field`. -/
-  field : ∀ j ≤ P.oldOrder n, ∀ x ∈ ℓ.oldLayer P X j, ∀ μ ν, C.spacing j * ‖H μ x‖ +
-    C.spacing j ^ 2 * ‖Dfw (C.spacing 0 : ℂ) U ν (H μ) x‖ ≤
+  field : ∀ j ≤ P.oldOrder n, ∀ x ∈ ℓ.oldLayer P X j, x ∈ ℓ.oldInner P X → ∀ μ ν,
+    C.spacing j * ‖H μ x‖ + C.spacing j ^ 2 * ‖Dfw (C.spacing 0 : ℂ) U ν (H μ) x‖ ≤
       oldLayerDecay C.L (P.oldOrder n) j * ω
 
 section Action
 
-variable {V : Config N C.size} {H : Form1 N C.size} {α ω : ℝ}
+variable {U V : Config N C.size} {H : Form1 N C.size} {α ω : ℝ}
 
 /-- **`eq:old-region-action`** (Core, `lem:old-region-configuration`).  Let the gauge field `V` and
-the form `𝓗` have the bounds of the old region (`eq:old-region-field`), and let `U = (e^{ia₀𝓗}V)^u`.
-Then for a weight with `|w| ≤ w_j` on the layer `j`,
-`|A(w χ_{W_h}, U) - A(w χ_{W_h}, V)| ≤ 360 ∑_{j ≤ h} N_j w_j λ_j ω (√𝗇 α + 20 ω)`.  For a
-decomposition on the bonds of `Y_h` only, as in the Core, first replace `U` by `(e^{ia₀𝓗}V)^u` with
-`weightedAction_congr_of_bondsIn` (`Core/WeightedActionCongr.lean`). -/
+the form `𝓗` have the bounds of the old region (`eq:old-region-field`).  Let the plaquettes of `U`
+based in `W_h` be those of `(e^{ia₀𝓗}V)^u` at the sites at which only plaquettes in `W⁺` are based,
+and those of `V` at the other sites.  Then for a weight with `|w| ≤ w_j` on the layer `j`,
+`|A(w χ_{W_h}, U) - A(w χ_{W_h}, V)| ≤ 360 ∑_{j ≤ h} N_j w_j λ_j ω (√𝗇 α + 20 ω)`. -/
 theorem IsSmallOld.norm_weightedAction_sub_le (hX : ℓ.IsSmallOld P X)
     (hV : LatticeKappa.IsGField G V) (hα : 0 ≤ α) (hω : 0 ≤ ω)
     (hsm : Real.sqrt N * α ≤ 1 / 512) (hωs : 2 * ω ≤ 1 / 512)
     (hVH : ℓ.HasOldRegionBounds P X V H α ω)
-    (u : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) {w : Site C.size → ℝ} {w₀ : ℕ → ℝ}
-    (hw₀ : ∀ j ≤ P.oldOrder n, 0 ≤ w₀ j)
+    {u : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hin : ∀ x ∈ ℓ.oldInner P X, ∀ μ ν, μ < ν →
+      plaq U μ ν x = plaq ((expMul (C.spacing 0 : ℂ) H V).gauge u) μ ν x)
+    (hout : ∀ x ∈ ℓ.oldNbhd X (P.oldOrder n) 0, x ∉ ℓ.oldInner P X → ∀ μ ν, μ < ν →
+      plaq U μ ν x = plaq V μ ν x)
+    {w : Site C.size → ℝ} {w₀ : ℕ → ℝ} (hw₀ : ∀ j ≤ P.oldOrder n, 0 ≤ w₀ j)
     (hw : ∀ j ≤ P.oldOrder n, ∀ x ∈ ℓ.oldLayer P X j, |w x| ≤ w₀ j) :
-    ‖weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator w)
-        ((expMul (C.spacing 0 : ℂ) H V).gauge u) -
+    ‖weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator w) U -
       weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator w) V‖ ≤
       360 * (∑ j : Fin (P.oldOrder n + 1), (#(ℓ.oldLayerPoints P X j) : ℝ) *
         oldLayerDecay C.L (P.oldOrder n) j * w₀ j) * ω * (Real.sqrt N * α + 20 * ω) := by
@@ -293,27 +312,55 @@ theorem IsSmallOld.norm_weightedAction_sub_le (hX : ℓ.IsSmallOld P X)
     inv_le_one_of_one_le₀ (one_le_pow₀ hL1)
   have hdω (j : ℕ) : oldLayerDecay C.L (P.oldOrder n) j * ω ≤ ω :=
     mul_le_of_le_one_left hω (hdecay j)
-  rw [weightedAction_gauge]
+  -- the part of the weight at the other sites cancels
+  have hsplit : (ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator w =
+      (ℓ.oldInner P X : Set (Site C.size)).indicator w +
+        ((ℓ.oldNbhd X (P.oldOrder n) 0 \ ℓ.oldInner P X : Finset _) : Set (Site C.size)).indicator
+          w := by
+    funext x
+    simp only [Pi.add_apply, Set.indicator, mem_coe, mem_sdiff]
+    by_cases h : x ∈ ℓ.oldInner P X
+    · simp [h, (mem_oldInner.1 h).1]
+    · by_cases h' : x ∈ ℓ.oldNbhd X (P.oldOrder n) 0 <;> simp [h, h']
+  have h₁ : weightedAction ((ℓ.oldInner P X : Set (Site C.size)).indicator w) U =
+      weightedAction ((ℓ.oldInner P X : Set (Site C.size)).indicator w)
+        (expMul (C.spacing 0 : ℂ) H V) :=
+    (weightedAction_congr_of_plaq fun x hx ↦
+      hin x (mem_coe.1 (Set.mem_of_indicator_ne_zero hx))).trans (weightedAction_gauge _ _ u)
+  have h₂ := weightedAction_congr_of_plaq (w := ((ℓ.oldNbhd X (P.oldOrder n) 0 \ ℓ.oldInner P X :
+      Finset _) : Set (Site C.size)).indicator w) (U := U) (U' := V) fun x hx ↦
+    have h := mem_sdiff.1 (mem_coe.1 (Set.mem_of_indicator_ne_zero hx))
+    hout x h.1 h.2
+  rw [hsplit, weightedAction_add, weightedAction_add, h₁, h₂, add_sub_add_right_eq_sub]
   refine (norm_weightedAction_expMul_sub_le_sum hV univ (fun j : Fin (P.oldOrder n + 1) ↦
-    ℓ.oldLayer P X j) (pairwiseDisjoint_oldLayer _) (w₀ := fun j ↦ w₀ j)
+    ℓ.oldLayer P X j ∩ ℓ.oldInner P X) ((pairwiseDisjoint_oldLayer _).mono fun _ ↦
+      inter_subset_left) (w₀ := fun j ↦ w₀ j)
     (a := fun j ↦ C.spacing j) (h := fun j ↦ oldLayerDecay C.L (P.oldOrder n) j * ω)
     (fun j _ ↦ hw₀ j (hle j)) (fun j _ x hx ↦ ?_) (fun x hx ↦ ?_) (C.spacing_pos 0)
     (fun j _ ↦ C.spacing_monotone (Nat.zero_le _))
     (fun j _ ↦ mul_nonneg (oldLayerDecay_nonneg _ _ _) hω) hα hsm
     (fun j _ ↦ (mul_le_mul_of_nonneg_left (hdω j) zero_le_two).trans hωs)
-    (fun j _ ↦ hVH.plaquette j (hle j)) (fun j _ ↦ hVH.field j (hle j))).trans ?_
-  · rw [Set.indicator_of_mem (mem_coe.2 (mem_oldLayer.1 hx).1)]
-    exact hw j (hle j) x hx
-  · rw [hX.biUnion_oldLayer] at hx
-    exact Set.indicator_of_notMem (by simpa using hx) _
+    (fun j _ x hx ↦ hVH.plaquette j (hle j) x (mem_inter.1 hx).1 (mem_inter.1 hx).2)
+    (fun j _ x hx ↦ hVH.field j (hle j) x (mem_inter.1 hx).1 (mem_inter.1 hx).2)).trans ?_
+  · rw [Set.indicator_of_mem (mem_coe.2 (mem_inter.1 hx).2)]
+    exact hw j (hle j) x (mem_inter.1 hx).1
+  · refine Set.indicator_of_notMem (fun h ↦ hx ?_) _
+    have hx₀ := (mem_oldInner.1 (mem_coe.1 h)).1
+    rw [← hX.biUnion_oldLayer] at hx₀
+    obtain ⟨j, hj, hxj⟩ := mem_biUnion.1 hx₀
+    exact mem_biUnion.2 ⟨j, hj, mem_inter.2 ⟨hxj, mem_coe.1 h⟩⟩
   · rw [mul_sum, sum_mul, sum_mul]
     refine sum_le_sum fun j _ ↦ ?_
+    have h₀ : (#(ℓ.oldLayer P X j ∩ ℓ.oldInner P X) : ℝ) ≤ #(ℓ.oldLayer P X j) := by
+      exact_mod_cast card_le_card inter_subset_left
     have h₁ := hX.card_oldLayer_mul_le j
     have h₂ := hw₀ j (hle j)
     have h₃ := oldLayerDecay_nonneg C.L (P.oldOrder n) j
     have h₄ := hdω j
-    calc _ = 360 * ((#(ℓ.oldLayer P X j) : ℝ) * (C.spacing 0 / C.spacing j) ^ 4) * w₀ j *
-          (oldLayerDecay C.L (P.oldOrder n) j * ω) *
+    have h₅ : (#(ℓ.oldLayer P X j ∩ ℓ.oldInner P X) : ℝ) * (C.spacing 0 / C.spacing j) ^ 4 ≤
+        #(ℓ.oldLayerPoints P X j) := (mul_le_mul_of_nonneg_right h₀ (by positivity)).trans h₁
+    calc _ = 360 * ((#(ℓ.oldLayer P X j ∩ ℓ.oldInner P X) : ℝ) *
+          (C.spacing 0 / C.spacing j) ^ 4) * w₀ j * (oldLayerDecay C.L (P.oldOrder n) j * ω) *
           (Real.sqrt N * α + 20 * (oldLayerDecay C.L (P.oldOrder n) j * ω)) := by ring
       _ ≤ 360 * (#(ℓ.oldLayerPoints P X j) : ℝ) * w₀ j *
           (oldLayerDecay C.L (P.oldOrder n) j * ω) * (Real.sqrt N * α + 20 * ω) := by gcongr
@@ -327,17 +374,21 @@ theorem IsSmallOld.norm_weightedAction_coupling_sub_le (hX : ℓ.IsSmallOld P X)
     (hV : LatticeKappa.IsGField G V) (hα : 0 ≤ α) (hω : 0 ≤ ω)
     (hsm : Real.sqrt N * α ≤ 1 / 512) (hωs : 2 * ω ≤ 1 / 512)
     (hVH : ℓ.HasOldRegionBounds P X V H α ω)
-    (u : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (hℓ : ℓ.Separated)
+    {u : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hin : ∀ x ∈ ℓ.oldInner P X, ∀ μ ν, μ < ν →
+      plaq U μ ν x = plaq ((expMul (C.spacing 0 : ℂ) H V).gauge u) μ ν x)
+    (hout : ∀ x ∈ ℓ.oldNbhd X (P.oldOrder n) 0, x ∉ ℓ.oldInner P X → ∀ μ ν, μ < ν →
+      plaq U μ ν x = plaq V μ ν x) (hℓ : ℓ.Separated)
     {φ : ℕ → Site C.size → ℝ} (hφ : ℓ.AreCutoffs φ)
     {s : StepNumbers} {D : ThresholdData} (hs : s.IsAdmissible D C) :
     ‖weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator
-          (invCouplingSq s.g φ n)) ((expMul (C.spacing 0 : ℂ) H V).gauge u) -
+          (invCouplingSq s.g φ n)) U -
       weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator
           (invCouplingSq s.g φ n)) V‖ ≤
       360 * (treatedCouplingConst C.L * P.depth * (s.g n ^ 2)⁻¹ *
         (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4) * ω * (Real.sqrt N * α + 20 * ω) := by
   have hN := hX.isActive.depth_lt
-  refine (hX.norm_weightedAction_sub_le hV hα hω hsm hωs hVH u
+  refine (hX.norm_weightedAction_sub_le hV hα hω hsm hωs hVH hin hout
     (w₀ := oldCouplingBound (s.g n) P.depth (P.oldOrder n))
     (fun j _ ↦ oldCouplingBound_nonneg _ _ _ _) fun j hj x hx ↦ ?_).trans ?_
   · obtain ⟨-, hx, hx'⟩ := mem_oldLayer.1 hx
@@ -357,13 +408,16 @@ theorem IsSmallOld.norm_weightedAction_one_sub_le (hX : ℓ.IsSmallOld P X)
     (hV : LatticeKappa.IsGField G V) (hα : 0 ≤ α) (hω : 0 ≤ ω)
     (hsm : Real.sqrt N * α ≤ 1 / 512) (hωs : 2 * ω ≤ 1 / 512)
     (hVH : ℓ.HasOldRegionBounds P X V H α ω)
-    (u : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-    ‖weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator 1)
-        ((expMul (C.spacing 0 : ℂ) H V).gauge u) -
+    {u : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hin : ∀ x ∈ ℓ.oldInner P X, ∀ μ ν, μ < ν →
+      plaq U μ ν x = plaq ((expMul (C.spacing 0 : ℂ) H V).gauge u) μ ν x)
+    (hout : ∀ x ∈ ℓ.oldNbhd X (P.oldOrder n) 0, x ∉ ℓ.oldInner P X → ∀ μ ν, μ < ν →
+      plaq U μ ν x = plaq V μ ν x) :
+    ‖weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator 1) U -
       weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator 1) V‖ ≤
       360 * (16 * 100 ^ 4 * (C.L : ℝ) ^ 8 * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4) * ω *
         (Real.sqrt N * α + 20 * ω) := by
-  refine (hX.norm_weightedAction_sub_le hV hα hω hsm hωs hVH u (w₀ := fun _ ↦ 1)
+  refine (hX.norm_weightedAction_sub_le hV hα hω hsm hωs hVH hin hout (w₀ := fun _ ↦ 1)
     (fun _ _ ↦ zero_le_one) fun _ _ _ _ ↦ by simp).trans ?_
   have := hX.sum_card_oldLayerPoints_mul_decay_le
   simp only [mul_one]

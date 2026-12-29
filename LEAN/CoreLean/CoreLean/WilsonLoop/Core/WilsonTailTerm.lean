@@ -136,7 +136,8 @@ Let `V_n` be a field after the operation at which its tests pass, `X` a treated 
 continuation of `U_n`, and `𝒵` a centre of the body at the new background, at which the
 configurations of `def:wilson-part` have their values (`HasNewBackgroundConfigs`); there is such a
 centre by `lem:wilson-part` (`IsWilsonPartTerm`).  Then `AreSmallOld.IsWilsonTailAt` holds with
-`b = 0` and `t = 2L²B₃a_⋆`, as in `IsChainRegularTerm.exists_isWilsonTailAt`. -/
+`b = 0` and `t = 2L²B₃a_⋆`, as in `IsChainRegularTerm.exists_isWilsonTailAt`.  The configuration
+`c^{(0)}_X` is continued off its support `X ∩ W⁺` by the data of layer zero (`realLabelField`). -/
 def IsWilsonTailTerm (c : DensityConstants C G) {ρ : ℓ.RChoice}
     (hρ : ρ.TreatsSmallOld (c.op n).toOperationParams) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
     (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
@@ -157,7 +158,7 @@ def IsWilsonTailTerm (c : DensityConstants C G) {ρ : ℓ.RChoice}
   hρ.IsWilsonTailAt hL 𝔫.toBoundaryParams X (c.op n).aStar 0
     (2 * (C.L : ℝ) ^ 2 * B₃ * (c.op n).aStar) U
     ((ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V).gauge (ℓ.toDomainSeq.cellGauge v)) U
-    (((hρ X hX).realLabelConfig hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0).extend 1)
+    ((hρ X hX).realLabelField hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0)
     ((ℓ.boxMinimiserAt (c.op n) X 𝔫 (R X) s Vn).extend 1)
     ((𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) Vn).extend 1)
     (Data.averages 𝔫.cubeTest.hr

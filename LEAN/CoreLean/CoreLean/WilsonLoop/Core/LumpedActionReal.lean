@@ -51,19 +51,30 @@ theorem DomainSeq.scaledSiteCount_nonneg {S : Scales} {e : ℕ} {he : e ≤ S.mT
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-- The field of a regular centre has at a plaquette of `X` the holonomy of the configuration
+/-- The field of a regular centre has at a plaquette of `X ∩ W⁺` the holonomy of the configuration
 `c^{(m)}_X[U]` of the stage. -/
 theorem Label.IsSmallOld.IsRegularCentre.plaqDev_field_eq {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
     {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : ℓ.IsSmallOld P X}
     {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {Kd : BackgroundFieldNumbers} {a : ℝ}
     {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG} (hZ : hX.IsRegularCentre hL 𝔫 Kd a Z) {m : ℕ}
     (hm : P.oldOrder n + m ≤ n) {p : Site C.size × Fin 4 × Fin 4}
-    (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X)) :
+    (hp : p ∈ plaquettesIn (ℓ.componentSupport X)) :
     plaqDev (Z.field m) p = plaqDev ((hX.realLabelConfig hL 𝔫 Z.data Z.coord m).extend 1) p := by
   rw [← hZ.restrict_field m hm]
   exact plaqDev_congr fun _ hb ↦ congrArg ((↑) : G.carrier → (Matrix (Fin N) (Fin N) ℂ)ˣ)
     (SupportField.extend_of_mem 1 (SupportField.restrict _ (Z.field m))
       (bondsIn_mono (mem_plaquettesIn.1 hp).2 hb)).symm
+
+/-- **The far part `𝖷_⋆` of `X` lies in the support `X ∩ W⁺`**: its sites do not lie in
+`W_h^{∼2}`. -/
+theorem Label.IsSmallOld.oldFarSites_subset_componentSupport {C : CubeSystem} {n : ℕ}
+    {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P X) : ℓ.oldFarSites P X ⊆ ℓ.componentSupport X := fun x hx ↦ by
+  obtain ⟨hxX, hfar⟩ := mem_oldFarSites.1 hx
+  refine hX.mem_componentSupport_of_notMem_oldNbhd (k := 2) hxX fun h ↦ ?_
+  have := hfar x h
+  rw [Blocks.dinf_self, mul_zero] at this
+  exact Nat.not_lt_zero _ this
 
 variable [NeZero N] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {L : ℕ} {K : MinimiserConstants G r L} {Kd Kd' : BackgroundFieldNumbers} {eMc : ℕ}
@@ -166,7 +177,8 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le_of_
   · have hfar : p ∈ plaquettesIn (ℓ.oldFarSites P.toOperationParams X) :=
       by_contra fun h ↦ hwp (hwX p hp h)
     have h0 : P.oldOrder n + 0 ≤ n := P.oldOrder_le n
-    rw [hZ.plaqDev_field_eq h0 hp]
+    rw [hZ.plaqDev_field_eq h0
+      (plaquettesIn_mono hX.oldFarSites_subset_componentSupport hfar)]
     refine ((hreal 0 h0).2 p hfar).trans ?_
     rw [Label.labelDataSizeFrom_zero]
   · rw [le_div_iff₀ (by positivity)] at hs₃

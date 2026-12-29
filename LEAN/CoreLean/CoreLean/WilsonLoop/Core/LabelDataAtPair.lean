@@ -114,7 +114,7 @@ variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.Is
 in its measurable form.  At the data `stageLocalData` of a stage it is `U^{(m)}_{n,X}`
 (`stageMinimiser_eq_localMinimiser`). -/
 def localMinimiser (m : ℕ) (V : Data G C.toScales) :
-    SupportField G ((C.pi n ℓ.ord_le).unionSites X) :=
+    SupportField G (ℓ.componentSupport X) :=
   measurableAxialMinimiser 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) _ 𝔫.cubeTest.hG 𝔫.𝔱
     𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v V
 
@@ -152,8 +152,21 @@ decreasing_by omega
 
 /-- **The configurations `c^{(m)}_X` of the label at a real pair** (Core, `def:label-data`(ii)). -/
 def realLabelConfig (V : Data G C.toScales) (B : ℓ.StageCoordinates P X 𝔫.cubeTest.hG) (m : ℕ) :
-    SupportField G ((C.pi n ℓ.ord_le).unionSites X) :=
+    SupportField G (ℓ.componentSupport X) :=
   hX.localMinimiser hL 𝔫 m (hX.realLabelData hL 𝔫 V B m)
+
+/-- **The field on `X` which the actions of the label read** (Core, `def:label`, the convention on
+the supports, `def:label-data`(ii)): the configuration `c^{(m)}_X` on its support `X ∩ W⁺`, and off
+`W⁺` the prescribed data of layer zero. -/
+def realLabelField (V : Data G C.toScales) (B : ℓ.StageCoordinates P X 𝔫.cubeTest.hG) (m : ℕ) :
+    GField G C.size :=
+  (hX.realLabelConfig hL 𝔫 V B m).extend (hX.realLabelData hL 𝔫 V B m).background
+
+theorem restrict_realLabelField (V : Data G C.toScales)
+    (B : ℓ.StageCoordinates P X 𝔫.cubeTest.hG) (m : ℕ) :
+    SupportField.restrict (ℓ.componentSupport X) (hX.realLabelField hL 𝔫 V B m) =
+      hX.realLabelConfig hL 𝔫 V B m :=
+  SupportField.restrict_extend _ _
 
 section Real
 
@@ -178,7 +191,7 @@ end Real
 rows of `W` relative to the regular data of `Z`, with the numbers of `Z`. -/
 def complexLocalMinimiser [NeZero N] (m : ℕ) (Z : MinimiserCentre G C.toScales)
     (W : ComplexData N C.toScales) : Config N C.size :=
-  (hX.stageLocalSeq hL 𝔫 m).complexAxialMinimiser 𝔫.cubeTest.hG ((C.pi n ℓ.ord_le).unionSites X)
+  (hX.stageLocalSeq hL 𝔫 m).complexAxialMinimiser 𝔫.cubeTest.hG (ℓ.componentSupport X)
     Z.data Z.field Z.radius Z.bound (W.toLayer (hX.stageLocalSeq hL 𝔫 m))
 
 end IsSmallOld

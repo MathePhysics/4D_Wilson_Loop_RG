@@ -423,13 +423,13 @@ private theorem stageGaugeSite_mem (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
     {z : Site (C.cellNum (P.oldOrder n + m))} (hz : z ∈ ℓ.stageGaugeSites P X _ hm) :
     (C.cells _ (hm.trans_le ℓ.ord_le)).centre (CubeGrid.parent
       (C.cells _ (hm.trans_le ℓ.ord_le).le) (C.cells _ (hm.trans_le ℓ.ord_le)) z) ∈
-      (C.pi n ℓ.ord_le).unionSites X ∩
-        (hX.stageLocalSeq hL 𝔫 (m + 1)).Ω (P.oldOrder n + m + 1) := by
+      ℓ.componentSupport X ∩ (hX.stageLocalSeq hL 𝔫 (m + 1)).Ω (P.oldOrder n + m + 1) := by
+  refine mem_inter.2 ((and_iff_right_of_imp fun h ↦ hX.stageLocalSeq_Ω_one_subset hL 𝔫 (m + 1)
+    (DomainSeq.Ω_anti _ (Nat.le_add_left 1 _) h)).2 ?_)
   have hD := (mem_inter.1 (mem_stageGaugePoints.1 (Scales.mem_offCentrePoints.1 hz).1)).1
   rw [stageLocalSeq, DomainSeq.localisedSeq_Ω_of_le hm, hX.stageSeq_succ_Ω_eq_union hL m]
-  exact mem_inter.2 ⟨(mem_inter.1 hD).1, mem_inter.2 ⟨mem_union_right _ hD,
-    hX.stageDomain_subset_minimalDomain hL 𝔫.M₁_le 𝔫.eMc_add_two_le
-      (Nat.le_add_right _ _) hm hD⟩⟩
+  exact mem_inter.2 ⟨mem_union_right _ hD, hX.stageDomain_subset_minimalDomain hL 𝔫.M₁_le
+    𝔫.eMc_add_two_le (Nat.le_add_right _ _) hm hD⟩
 
 private theorem norm_aTerm_pairLabelData_le {hm : P.oldOrder n + m < n}
     {W : ComplexData N C.toScales} {δ : ℝ} (hd : hX.IsLabelDataDefined hL 𝔫 Z W A)

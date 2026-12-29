@@ -168,7 +168,7 @@ theorem isRegularData_stageLocalData (h : K.IsOperationTestsConstants hr hG eMc 
         (Cubes.enlargeIter 4 ((S.r n ℓ.ord_le).inner (ℓ.Ω n))))
       (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n) ≠ 0)
     {m : ℕ} (hm : P.oldOrder n + m ≤ n) :
-    IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((S.pi n ℓ.ord_le).unionSites X)
+    IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
       (hX.stageLocalData hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m))
         (2 * P.aStar) := by
   refine (h S ĝ hadm hM hγ hL 𝔫 hO.minimiserSetting hO.usesMeanTransports n ℓ P X hX hnum hβ hκ

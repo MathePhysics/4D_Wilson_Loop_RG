@@ -208,29 +208,30 @@ of `V` and of `M^n(F)`, each for its sequence and on its support. -/
 structure AreSmallOld.WilsonTailMinimisers (F c₁ c₃ c₀ U₀ Uₙ : GField G C.size)
     (V₁ V₀ : Data G C.toScales) (V : GField G (C.cellNum n)) : Prop where
   /-- Minimality of the third link. -/
-  body_min : IsMinimal 𝔟.hr B (Y₁ ∩ ℓ.chainNewSupport 𝒳) 𝔟.hG 𝔟.a₀v V₁
-    (restrict (Y₁ ∩ ℓ.chainNewSupport 𝒳) c₁)
+  body_min : IsMinimal 𝔟.hr B (Y₁ ∩ ℓ.supportPlus) 𝔟.hG 𝔟.a₀v V₁
+    (restrict (Y₁ ∩ ℓ.supportPlus) c₁)
   /-- Minimality for the full averages. -/
   full_min : IsMinimal 𝔟.hr E (Y₃ ∩ ℓ.chainNewSupport 𝒳) 𝔟.hG 𝔟.a₀v (Data.averages 𝔟.hr F)
     (restrict (Y₃ ∩ ℓ.chainNewSupport 𝒳) c₃)
   /-- Minimality for the data of the label in the component. -/
-  label_min : IsMinimal 𝔟.hr D W 𝔟.hG 𝔟.a₀v V₀ (restrict W c₀)
+  label_min : IsMinimal 𝔟.hr D (ℓ.componentSupport X) 𝔟.hG 𝔟.a₀v V₀
+    (restrict (ℓ.componentSupport X) c₀)
   /-- Minimality for the box datum. -/
   box_min : IsMinimal 𝔟.hr S W 𝔟.hG 𝔟.a₀v (cubeData C 𝔟.hr n ℓ.ord_le V) (restrict W U₀)
   /-- Minimality for the free datum. -/
   free_min : IsMinimal 𝔟.hr S W 𝔟.hG 𝔟.a₀v
     (cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n)) (restrict W Uₙ)
   /-- Axial gauge of the third link. -/
-  body_ax : ∃ τ, (B).IsAxialGaugeOn (Y₁ ∩ ℓ.chainNewSupport 𝒳)
+  body_ax : ∃ τ, (B).IsAxialGaugeOn (Y₁ ∩ ℓ.supportPlus)
     (TransportRule.ofRetained C.toScales 𝔟.hr 𝔟.hG τ) 𝔟.hr V₁
-    (restrict (Y₁ ∩ ℓ.chainNewSupport 𝒳) c₁)
+    (restrict (Y₁ ∩ ℓ.supportPlus) c₁)
   /-- Axial gauge of the full configuration. -/
   full_ax : ∃ τ, (E).IsAxialGaugeOn (Y₃ ∩ ℓ.chainNewSupport 𝒳)
     (TransportRule.ofRetained C.toScales 𝔟.hr 𝔟.hG τ) 𝔟.hr (Data.averages 𝔟.hr F)
     (restrict (Y₃ ∩ ℓ.chainNewSupport 𝒳) c₃)
   /-- Axial gauge of the label minimiser. -/
-  label_ax : ∃ τ, (D).IsAxialGaugeOn W (TransportRule.ofRetained C.toScales 𝔟.hr 𝔟.hG τ)
-    𝔟.hr V₀ (restrict W c₀)
+  label_ax : ∃ τ, (D).IsAxialGaugeOn (ℓ.componentSupport X)
+    (TransportRule.ofRetained C.toScales 𝔟.hr 𝔟.hG τ) 𝔟.hr V₀ (restrict (ℓ.componentSupport X) c₀)
   /-- Axial gauge of the box minimiser. -/
   box_ax : ∃ τ, (S).IsAxialGaugeOn W (TransportRule.ofRetained C.toScales 𝔟.hr 𝔟.hG τ)
     𝔟.hr (cubeData C 𝔟.hr n ℓ.ord_le V) (restrict W U₀)
@@ -245,11 +246,12 @@ minimiser, `c₀` of `def:label-data`, enters only the local part. Each `IsWilso
 records regularity with `2a_⋆` and discrepancy at most `b` on the common layer bonds in
 the shell on the grid `𝗋_n`. Only the five pairs used by the proof are needed.
 
-Outside `W_h` the plaquettes of `c₁` have the bound `t` everywhere on the body, and those of
-`c_X^{(0)}` everywhere on `X`, as in the Core. The Wilson tail uses the first in `X^{∼1}` only, and
-the terms of the cubes of `def:left-behind`(K4) outside `X^{∼1}` use it there (`ω'_T` of
+Outside `W_h` the plaquettes of `c₁` have the bound `t` everywhere on the body in `W⁺`, and those of
+`c_X^{(0)}` everywhere on `X ∩ W⁺`, as in the Core. The Wilson tail uses the first in `X^{∼1}` only,
+and the terms of the cubes of `def:left-behind`(K4) outside `X^{∼1}` use it there (`ω'_T` of
 `prop:lumped-real`); it uses the second near the complement of `X` only, where the weight
-`χ_X - χ_in` of the coupling error does not vanish. -/
+`χ_X - χ_in` of the coupling error does not vanish. Off `W⁺` both configurations are the datum of
+the layer `0` (`layerZero_eq`), so the plaquettes there do not enter the coupling error. -/
 structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
     (F c₁ c₃ c₀ U₀ Uₙ : GField G C.size) (V₁ V₀ : Data G C.toScales)
     (V : GField G (C.cellNum n)) (body full box free : Config N C.size) : Prop
@@ -266,7 +268,8 @@ structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
   /-- The free configuration at the top averages of `F`. -/
   free_eq : EqOnBondsIn W free Uₙ.toConfig
   /-- Data of (1) on the two localisations of the label. -/
-  innerData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b B D (Y₁ ∩ ℓ.chainNewSupport 𝒳) W V₁ V₀
+  innerData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b B D (Y₁ ∩ ℓ.supportPlus)
+    (ℓ.componentSupport X) V₁ V₀
   /-- Data of (2) for the full and free minimisers. -/
   freeData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b E S (Y₃ ∩ ℓ.chainNewSupport 𝒳) W
     (Data.averages 𝔟.hr F) (cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n))
@@ -275,14 +278,20 @@ structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
     (cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n))
   /-- Data of (4) on the two body supports. -/
   outerData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b E B (Y₃ ∩ ℓ.chainNewSupport 𝒳)
-    (Y₁ ∩ ℓ.chainNewSupport 𝒳) (Data.averages 𝔟.hr F) V₁
+    (Y₁ ∩ ℓ.supportPlus) (Data.averages 𝔟.hr F) V₁
   /-- Data of (5) on the component. -/
-  collarData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b D S W W V₀ (cubeData C 𝔟.hr n ℓ.ord_le V)
+  collarData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b D S (ℓ.componentSupport X) W V₀
+    (cubeData C 𝔟.hr n ℓ.ord_le V)
+  /-- At the bonds of `X` with no end in `Ω₁` the third link and the configuration of the label have
+  one value: these are bonds of the layer `0`, where both are the prescribed datum `V₀` of the
+  label, in `W⁺` by the constraint and off `W⁺` by the continuation. -/
+  layerZero_eq : ∀ b ∈ bondsIn W, b.2 ∉ ℓ.Ω 1 → b.2 + unit _ b.1 ∉ ℓ.Ω 1 →
+    c₁ b.1 b.2 = c₀ b.1 b.2
   /-- Plaquettes of `c₁` on the body outside the old region, in the layer of the base point. -/
-  body_plaq : ∀ p ∈ plaquettesIn Y₁, p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
+  body_plaq : ∀ p ∈ plaquettesIn (Y₁ ∩ ℓ.supportPlus), p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
     (plaqDev c₁ p : ℝ) ≤ t * (C.spacing 0 / C.spacing ((B).toDomSeq.sc p.1)) ^ 2
   /-- Plaquettes of `c_X^{(0)}` on `X` outside the old region, in its own layer units. -/
-  label_plaq : ∀ p ∈ plaquettesIn W, p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
+  label_plaq : ∀ p ∈ plaquettesIn (ℓ.componentSupport X), p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
     (plaqDev c₀ p : ℝ) ≤ t * (C.spacing 0 / C.spacing ((D).toDomSeq.sc p.1)) ^ 2
 
 /-- **The trivial field** (Core, `lem:wilson-tail`). For any positive regularity
@@ -308,7 +317,7 @@ theorem AreSmallOld.isWilsonTailAt_one (hX : X ∈ 𝒳) {aStar : ℝ} (ha : 0 <
     | exact isMinimal_one 𝔟.hr _ _ 𝔟.hG hv
     | exact ⟨τ, ax _ _⟩
     | intros; exact le_rfl
-    | trivial
+    | intros; trivial
 
 variable {h𝒳 hL 𝔟 X} {a b t : ℝ} {F c₁ c₃ c₀ U₀ Uₙ : GField G C.size}
   {V₁ V₀ : Data G C.toScales} {V : GField G (C.cellNum n)} {body full box free : Config N C.size}
@@ -347,10 +356,22 @@ theorem norm_couplingError_le (hsep : ℓ.Separated) {φ : ℕ → Site C.size �
     ‖ℓ.wilsonCouplingError X g φ c₁.toConfig c₀.toConfig‖ ≤
       6 * (P.depth + 1) * β * ℓ.wilsonCount P X (ℓ.wilsonLayer 𝔟 X) * t ^ 2 := by
   have hX := h𝒳 X h.mem
+  -- a plaquette based in `Ω₁` lies in `W⁺`
+  have hW : ∀ {p : Site C.size × Fin 4 × Fin 4}, p.2.1 < p.2.2 → p.1 ∈ ℓ.Ω 1 →
+      plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.supportPlus := fun hp hΩ z hz ↦ by_contra fun hzW ↦
+    ℓ.hasCollar_supportPlus.notMem_Ω_one_of_mem_plaqCorners hp.ne hz hzW
+      (mem_plaqCorners_self _ _ _) hΩ
   refine hX.norm_wilsonCouplingError_le hsep hφ hβ (ℓ.wilsonLayer 𝔟 X) c₁ c₀ ?_ ?_
   · intro p hp hx _
+    obtain ⟨hx, hx'⟩ := mem_sdiff.1 hx
+    -- the base point lies in `Ω₁`: in `X` off `W_h`, or in the collar of `X`
+    have hΩ : p.1 ∈ ℓ.Ω 1 := by
+      by_cases hxX : p.1 ∈ W
+      · exact by_contra fun h' ↦ hx' (hX.sdiff_Ω_one_subset_oldNbhd 0 (mem_sdiff.2 ⟨hxX, h'⟩))
+      · exact ℓ.toDomainSeq.Ω_anti (Nat.one_le_of_lt hX.oldOrder_lt)
+          (hX.mem_Ω_of_mem_componentNbhd_of_notMem hx hxX)
     have ht := h.body_plaq p (mem_plaquettesIn.2 ⟨hp,
-      plaqCorners_subset_bodyDomain (mem_sdiff.1 hx).1 hp.ne⟩) (mem_sdiff.1 hx).2
+      subset_inter (plaqCorners_subset_bodyDomain hx hp.ne) (hW hp hΩ)⟩) hx'
     have hs := C.spacing_pos
     have ht₀ := nonneg_of_mul_nonneg_left ((plaqDev c₁ p).coe_nonneg.trans ht)
       (pow_pos (div_pos (hs _) (hs _)) _)
@@ -358,9 +379,14 @@ theorem norm_couplingError_le (hsep : ℓ.Separated) {φ : ℕ → Site C.size �
       (div_nonneg (hs _).le (hs _).le) (div_le_div_of_nonneg_left (hs _).le (hs _)
         (C.spacing_monotone (wilsonLayer_le (ℓ := ℓ) 𝔟 X p.1).1)) _) ht₀)
   · intro p hp hx hw
+    obtain ⟨hxX, hx'⟩ := mem_sdiff.1 hx
     have hc := (hX.mem_sdiff_of_indicator_sub_wilsonInnerWeight_ne_zero (p := p) id hp hw).1
-    rw [wilsonLayer, ite_eq_left (mem_sdiff.1 hx).1]
-    exact h.label_plaq p (mem_plaquettesIn.2 ⟨hp, hc⟩) (mem_sdiff.1 hx).2
+    -- the base point lies in `Ω₁`, since `X \ Ω₁ ⊆ W_h`
+    have hΩ : p.1 ∈ ℓ.Ω 1 :=
+      by_contra fun h' ↦ hx' (hX.sdiff_Ω_one_subset_oldNbhd 0 (mem_sdiff.2 ⟨hxX, h'⟩))
+    rw [wilsonLayer, ite_eq_left hxX]
+    exact h.label_plaq p (mem_plaquettesIn.2 ⟨hp, fun z hz ↦
+      mem_componentSupport.2 ⟨hc hz, hW hp hΩ hz⟩⟩) hx'
 
 end AreSmallOld.IsWilsonTailAt
 
@@ -558,7 +584,7 @@ theorem exists_norm_wilsonPart_sub_local_le (hr : G.IsLogRadius r) (hG : G.LieIn
   · exact H₁ 𝔟 hK hcomp (hnum.mono (by simp) (by simp))
       hδ h𝒳 h.mem hsep hφ hs hβ hdepth hγ (V := V₁) (V' := V₀)
       (h.innerBonds hX hnum.le_L b).1 (h.innerBonds hX hnum.le_L b).2 h.innerData
-      m₁ m₀ ax₁ ax₀ j (fun x hx ↦ ((hj x).2.2 hx).1)
+      m₁ m₀ ax₁ ax₀ h.layerZero_eq j (fun x hx ↦ ((hj x).2.2 hx).1)
   · exact H₂ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff]))
       h𝒳 h.mem (fun _ _ _ ↦ by rw [cubeData_self])
       (fun _ _ _ _ _ ↦ (bondDeviation_self _ _).trans_le zero_le) h.freeData

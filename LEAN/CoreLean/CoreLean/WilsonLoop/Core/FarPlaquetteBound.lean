@@ -70,8 +70,8 @@ lattice, the label and the fields, with the following property.  Let `Z` be the 
 pair at vanishing fields, with the radius `ε` and the constant `2a`, `C₂₄M⁷ε ≤ c_⋄`, let
 `0 < r_⋄ ≤ ε` with `K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄ ≤ c_⋄`, and let `‖𝔠‖_∞ ≤ r_⋄`.  Then for every weight
 the lumped action at `(𝔠, 0)` is the action of the minimiser of the last stage at the data of
-`(𝔠, 0)`, and the term of each plaquette of `X` in it is at most `(a₀/a_i)⁴`, `i` the layer of the
-base point in `{Ω^Y_i}`. -/
+`(𝔠, 0)`, and the term of each plaquette of `X ∩ W⁺` in it is at most `(a₀/a_i)⁴`, `i` the layer
+of the base point in `{Ω^Y_i}`. -/
 theorem HasSupportMovedMinimiser.exists_lumpedAction_zero_eq_and_norm_le
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     {c₉ B₈ c₁₀ c₁₄ C₂₄ : ℝ} (hc₁₄ : 0 < c₁₄) (hC₂₄ : 1 ≤ C₂₄)
@@ -89,7 +89,7 @@ theorem HasSupportMovedMinimiser.exists_lumpedAction_zero_eq_and_norm_le
       (∀ w, hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V) F w (𝔠, 0) =
         plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w (hX.pairMinimiser hL 𝔫 Z P.depth
           (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V (𝔠.move V) 0 F))) ∧
-      ∀ {p}, p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X) →
+      ∀ {p}, p ∈ plaquettesIn (ℓ.componentSupport X) →
         ‖actionTerm (hX.pairMinimiser hL 𝔫 Z P.depth
             (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V (𝔠.move V) 0 F)) p.2.1 p.2.2 p.1‖ ≤
           (C.spacing 0 / C.spacing ((hX.boxHoleSeq hL 𝔫).toDomSeq.sc p.1)) ^ 4 := by

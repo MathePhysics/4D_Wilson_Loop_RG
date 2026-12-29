@@ -109,11 +109,11 @@ theorem HasSupportMovedMinimiser.pairMinimiser_toComplex_eq
     {hX : ℓ.IsSmallOld P X} {hL : 28 ≤ C.L} {a : ℝ} (ha : 0 ≤ a) (hac : Kd.Cd' * a ≤ K.a₁v)
     {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG} (hZ : hX.IsRegularCentre hL 𝔫 Kd a Z) {m : ℕ}
     (hm : P.oldOrder n + m ≤ n) {W : Data G C.toScales}
-    (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+    (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
       W K.a₁v) {η : ℝ} (hη : 0 ≤ η) (hη₂ : η < 1 / 2) (hηa : η ≤ Kd.Cd * a)
     (hmove : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds i hi)
       ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex i) η (W.toComplex i))
-    {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X)) :
+    {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn (ℓ.componentSupport X)) :
     hX.pairMinimiser hL 𝔫 Z m W.toComplex b.1 b.2 =
       (hX.localMinimiser hL 𝔫 m W ⟨b, hb⟩ : GLN) := by
   have H := h𝔫.minimiserHyp_stageLocalSeq hX hL m
@@ -156,9 +156,9 @@ theorem HasSupportMovedMinimiser.exists_pairLabelData_eq_of_isMoveOn
       ∀ m, hX.pairLabelData hL 𝔫 Z V.toComplex B.toForms m =
           (hX.realLabelData hL 𝔫 V B m).toComplex ∧
         (P.oldOrder n + m ≤ n →
-          IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+          IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
             (hX.realLabelData hL 𝔫 V B m) (A * a) ∧
-          ∀ b (hb : b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X)),
+          ∀ b (hb : b ∈ bondsIn (ℓ.componentSupport X)),
             hX.pairLabelConfig hL 𝔫 Z V.toComplex B.toForms m b.1 b.2 =
               (hX.realLabelConfig hL 𝔫 V B m ⟨b, hb⟩ : GLN)) := by
   obtain ⟨c₁, hc₁, hrec⟩ := exists_pairLabelData_eq_of_pairMinimiser_eq K hr hG
@@ -178,9 +178,9 @@ theorem HasSupportMovedMinimiser.exists_pairLabelData_eq_of_isMoveOn
   have key (m : ℕ) (hm : P.oldOrder n + m ≤ n)
       (h : hX.pairLabelData hL 𝔫 Z V.toComplex B.toForms m =
         (hX.realLabelData hL 𝔫 V B m).toComplex) :
-      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
           (hX.realLabelData hL 𝔫 V B m) (A * a) ∧
-        ∀ b (hb : b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X)),
+        ∀ b (hb : b ∈ bondsIn (ℓ.componentSupport X)),
           hX.pairMinimiser hL 𝔫 Z m (hX.realLabelData hL 𝔫 V B m).toComplex b.1 b.2 =
             (hX.realLabelConfig hL 𝔫 V B m ⟨b, hb⟩ : GLN) := by
     have hmv := hmove m hm
@@ -188,9 +188,9 @@ theorem HasSupportMovedMinimiser.exists_pairLabelData_eq_of_isMoveOn
     have H := h𝔫.minimiserHyp_stageLocalSeq hX hL m
     have hZr := hZ.isRegularData m hm
     have hreg : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m)
-        ((C.pi n ℓ.ord_le).unionSites X) (hX.realLabelData hL 𝔫 V B m) (A * a) := by
+        (ℓ.componentSupport X) (hX.realLabelData hL 𝔫 V B m) (A * a) := by
       have hdev := (Data.deviationOnLayersLe_of_isMoveOn (by linarith) hmv
-        ((C.pi n ℓ.ord_le).unionSites X)).mono hηa subset_rfl
+        (ℓ.componentSupport X)).mono hηa subset_rfl
       obtain rfl := h𝔫.L_eq
       obtain rfl := h𝔫.r_eq
       exact hpert rfl _ H.two_mul_L_le (h𝔫.stageSupport hX hL m)

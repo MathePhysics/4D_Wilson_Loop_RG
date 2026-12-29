@@ -96,11 +96,11 @@ theorem RChoice.exists_chainConfig_gauge_eq {r : ℝ} (hr : G.IsLogRadius r) (L 
       0 < α₀ → 0 ≤ α₁ → n ≠ 0 →
       -- the theorems at the numbers, and the numbers of the operation
       ∀ {PN : PropagatorNumbers C.L K'.R₂},
-      K'.IsChainNumbers 𝔫.cubeTest.hr 𝔫.cubeTest.hG PN Kd K c c' → 15 * N ≤ Kd.Cd' →
+      K'.IsChainNumbers 𝔫.cubeTest.hr 𝔫.cubeTest.hG PN Kd K c c' →
       K'.IsStageSetting 𝔫.cubeTest.hr 𝔫.cubeTest.hG eMc c' 𝔫 P n →
       -- the domains, and the size of the data
       ∀ {Y₁ Y₂ Y₃ Y : Finset (Site C.size)},
-      ℓ.IsChainDomains 𝔫.toBoundaryParams ρ.treated Y₁ Y₂ Y₃ Y → Y ⊆ ℓ.chainNewSupport ρ.treated →
+      ℓ.IsChainDomains 𝔫.toBoundaryParams ρ.treated Y₁ Y₂ Y₃ Y →
       ∀ {ε : ℝ}, A * ((K'.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2) * ε₁ + α₀ +
         K.B₂ * (K.Cpf * α₀ + α₁) + (K'.B₃ + 4) * c') ≤ ε → Kd.Cd' * ε ≤ 𝔫.cubeTest.a₁v →
       -- the fields of the term in the components
@@ -134,7 +134,7 @@ theorem RChoice.exists_chainConfig_gauge_eq {r : ℝ} (hr : G.IsLogRadius r) (L 
           ((ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀).gauge (ℓ.toDomainSeq.cellGauge v)) := by
   obtain ⟨c, A, hc, hA, h⟩ := ChainHyp.exists_chainConfig_eq hr L
   refine ⟨c, A, hc, hA, fun {C} hCL {n ℓ P 𝔫} h𝔫 {hL ρ hρ K' Kd K ε₁ α₀ α₁ α₁' c' V W₀ V₀ VΛ Vn eMc
-    v} hv H H₀ Hc hα hK hα₀ hα₁ hn {PN} hN hCd hO {Y₁ Y₂ Y₃ Y} hY hYW {ε} hAε hε {U} hU
+    v} hv H H₀ Hc hα hK hα₀ hα₁ hn {PN} hN hO {Y₁ Y₂ Y₃ Y} hY {ε} hAε hε {U} hU
     {R s z Θ F} hV hD ↦ ?_⟩
   have H' := ChainHyp.mk (H.gauge v hv) Hc hK
   have hε₁ := H'.ε₁_le_a₁v
@@ -142,7 +142,7 @@ theorem RChoice.exists_chainConfig_gauge_eq {r : ℝ} (hr : G.IsLogRadius r) (L 
   have HU := (hW ▸ H.isOfMinimiser.minimiserHyp hO.minimiserSetting.isMinimalOrbit
     𝔫.toBoundaryParams.eMc_le_eM _ W).toMinimiserUniquenessHyp
   have hbox := hρ.chainBoxField_gauge 𝔫.toBoundaryParams hL hv V VΛ
-  have h' := h hCL h𝔫 H' (H₀.gauge HU hε₁ v hα) hα₀ hα₁ hn hN hCd hO hY hYW hAε hε
+  have h' := h hCL h𝔫 H' (H₀.gauge HU hε₁ v hα) hα₀ hα₁ hn hN hO hY hAε hε
     (hU.trans (chainNewMember_gauge 𝔫.toBoundaryParams hL hρ (fun x hx ↦ hv x fun hx' ↦
       hx (hρ.treatedBoxRegion_subset_treatedRegion hx')) V Vn).symm)
     (fun X hX b hb ↦ ?_) hD

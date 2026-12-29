@@ -248,9 +248,9 @@ theorem exists_bondDeviation_averages_field_le (hr : G.IsLogRadius r) (hG : G.Li
     have hc := hZF.symm.norm_toLayer_piecewise_sub_one_le hδ c
     exact (norm_dataRows_le (hc.trans hδ₂)).trans (by linarith)
   · -- `F` is the minimiser in the axial gauge at its own averages
-    have h := hlink hS H hW hZ.isRegularCentre ha₁ le_rfl (hBc.trans (min_le_right _ _)) hB₃ hdata
+    have h := (hlink hS H hW hZ.isRegularCentre ha₁ le_rfl (hBc.trans (min_le_right _ _)) hB₃ hdata
       hF hZ.dataRows_mem hZ.norm_lt (D := D) (V := (Data.averages hr F).toComplex) (H := 0)
-      (U := F.toConfig) (fun _ _ _ _ _ _ ↦ rfl) (fun _ _ _ h _ h' ↦ absurd h h') b'
+      (U := F.toConfig) (fun _ _ _ _ _ _ ↦ rfl) (fun _ _ _ h _ h' ↦ absurd h h')).2 b'
       (bondsIn_mono hbW hb')
     rw [← h, linkMinimiser_eq_of_eqOn (W := (Data.averages hr F).toComplex)
       (fun i hi b hb _ ↦ linkData_of_mem hi hb), ← Data.toComplex_piecewise,

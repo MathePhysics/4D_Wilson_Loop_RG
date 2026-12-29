@@ -89,7 +89,7 @@ theorem stageDeviationTest_ne_zero_of_operationGaugeProduct_ne_zero
 theorem isRegularData_stageData_succ_of_stageFactor_ne_zero {m : ℕ} {hm : P.oldOrder n + m < n}
     (h : hX.stageFactor hL 𝔫 m hm
       (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) ≠ 0) :
-    IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) ((C.pi n ℓ.ord_le).unionSites X)
+    IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) (ℓ.componentSupport X)
       (hX.stageLocalData hL 𝔫 (m + 1)
         (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V (m + 1))) (2 * P.aStar) := by
   classical

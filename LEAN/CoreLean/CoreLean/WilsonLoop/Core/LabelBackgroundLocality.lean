@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ComponentSupport
 public import CoreLean.WilsonLoop.Core.LabelBackground
 public import CoreLean.WilsonLoop.Core.RegularDataLayers
 public import CoreLean.WilsonLoop.Core.SupportPlusNeighbourhood
@@ -48,38 +49,11 @@ variable {N : ℕ} {G : GaugeGroup N}
 
 /-! ### The layer `0` -/
 
-namespace DomainSeq
-
-variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R}
-
-/-- The bonds of the layer `0` as bonds of the fine lattice: those with no end in `Ω₁`. -/
-theorem mem_layerBonds_zero_cast_iff {μ : Fin 4} {x : Site S.size} :
-    (μ, x.cast S.cellNum_zero.symm) ∈ D.layerBonds 0 (Nat.zero_le _) ↔
-      x ∉ D.Ω 1 ∧ x + unit _ μ ∉ D.Ω 1 :=
-  (mem_layerBonds_zero D).trans
-    (and_congr (iff_of_eq (congrArg (· ∉ D.Ω 1) (S.centre_cells_zero_cast x)))
-      (iff_of_eq (congrArg (· ∉ D.Ω 1) (S.centre_cells_zero_cast_add_unit x μ))))
-
-end DomainSeq
-
 /-! ### The collar of `W⁺` -/
 
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ}
-
-/-- **`W⁺` has the collar of `def:support`** for the sequence of its label (Core, `def:density`(i),
-`def:support`(ii)): the sites within the distance `2 a₁` of `Ω₁` lie in `W⁺ = Ω₁^{∼2}`
-(`mem_supportPlus_of_mem_support_of_dinf_le`, `2 L ≤ 2 M`); at the order `0`, `W⁺` is the torus. -/
-theorem hasCollar_supportPlus (ℓ : Label C n) : ℓ.toDomainSeq.HasCollar ℓ.supportPlus := by
-  intro x y hy hxy
-  rcases Nat.eq_zero_or_pos n with h0 | h1
-  · rw [ℓ.supportPlus_of_ord_eq_zero h0]
-    exact mem_univ x
-  refine ℓ.mem_supportPlus_of_mem_support_of_dinf_le (ℓ.Ω_one_subset_support h1 hy) (hxy.trans ?_)
-  have h2 : C.L ^ 1 ≤ C.M := Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)
-  have h3 : 2 ≤ C.L := C.one_lt_L
-  nlinarith
 
 /-- **`W⁺` contains the blocks of the bonds of the layers** of the sequence of its label
 (`DomainSeq.HasCollar.containsLayerBlocks`): the hypothesis `ContainsLayerBlocks` of
@@ -96,18 +70,6 @@ namespace Data.EqOnLayers
 
 variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R}
   {W : Finset (Site S.size)} {V V' : Data G S}
-
-/-- **Data which agree on the bonds of the layers in `W` have the same datum `V₀` at the bonds of
-`W` with no end in `Ω₁`**: these are bonds of the layer `0` with both ends in `W`. -/
-theorem background_apply_eq (h : V.EqOnLayers D W V') {b : Fin 4 × Site S.size}
-    (hb : b ∈ bondsIn W) (hΩ : b.2 ∉ D.Ω 1 ∧ b.2 + unit _ b.1 ∉ D.Ω 1) :
-    V.background b.1 b.2 = V'.background b.1 b.2 := by
-  rw [mem_bondsIn] at hb
-  rw [Data.background_apply, Data.background_apply]
-  exact h.layer 0 (Nat.zero_le _) (b.1, b.2.cast S.cellNum_zero.symm)
-    (DomainSeq.mem_layerBonds_zero_cast_iff.2 hΩ)
-    ((congrArg (· ∈ W) (S.centre_cells_zero_cast b.2)).mpr hb.1)
-    ((congrArg (· ∈ W) (S.centre_cells_zero_cast_add_unit b.2 b.1)).mpr hb.2)
 
 /-- **Data which agree on the bonds of all the layers agree where the variational problem on `W`
 reads them** (`Data.EqOnProblem`), if `W` contains the bonds with an end in `Ω₁`: off the bonds of

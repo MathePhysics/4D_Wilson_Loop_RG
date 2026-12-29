@@ -15,10 +15,11 @@ the box and the products of the operation are formed with them in `Core/Operatio
 * `def:box-fluctuation`(v): let `Y_h := W_h^{∼3}`, and let `D_h` be the data, on the determining
   set of the sequence of the label localised to `Y_h`, of the order `h`, which equal `V^{(N)}`, in
   the gauge of (iv), on the bonds with an end in `W_h^{∼1}` and `id` on the other bonds.  If `D_h`
-  is regular with the constant `a_⋆`, `U_{h,1/2}` is the minimal configuration for `D_h` on the
-  support `Y_h` in the axial gauge, and `f_{h,1/2}` is the supremum of
-  `(a_h/a₀)² |U_{h,1/2}(∂p) - id|` over the plaquettes `p` of `T^{(0)}` in `W_h^{∼2}` with no
-  corner in `W_h^{∼1}`; otherwise `f_{h,1/2} := ∞`.  Then `χ_{h,1/2} := χ̄(2 f_{h,1/2}/ε_h)`.
+  is regular on `Y_h ∩ W⁺` with the constant `a_⋆`, `U_{h,1/2}` is the minimal configuration for
+  `D_h` on the support `Y_h ∩ W⁺` in the axial gauge, and `f_{h,1/2}` is the supremum of
+  `(a_h/a₀)² |U_{h,1/2}(∂p) - id|` over the plaquettes `p` of `T^{(0)}` in `W_h^{∼2}` with every
+  corner at distance at least `½ M R_{h+1} a_{h+1}` from `W_h`; otherwise `f_{h,1/2} := ∞`.  Then
+  `χ_{h,1/2} := χ̄(2 f_{h,1/2}/ε_h)`.
 
 ## Main definitions
 
@@ -91,6 +92,19 @@ omit [CompactSpace G.carrier] in
 theorem boxHalfSeq_Ω_succ_oldOrder : (ℓ.boxHalfSeq P X 𝔫).Ω (P.oldOrder n + 1) = ∅ :=
   DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self _)
 
+/-- **The support `Y_h ∩ W⁺`** of `U_{h,1/2}`, `Y_h = W_h^{∼3}` (Core, `def:box-fluctuation`(v)):
+the data of layer zero are regular on `W⁺` only. -/
+def boxHalfSites (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) :
+    Finset (Site C.size) :=
+  ℓ.oldNbhd X (P.oldOrder n) 3 ∩ ℓ.supportPlus
+
+/-- **The region of the test `f_{h,1/2}`** (Core, `def:box-fluctuation`(v)): the sites of `W_h^{∼2}`
+at distance at least `½ M R_{h+1} a_{h+1}` from `W_h`. -/
+def boxHalfRegion (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) :
+    Finset (Site C.size) :=
+  {x ∈ ℓ.oldNbhd X (P.oldOrder n) 2 | ∀ w ∈ ℓ.oldNbhd X (P.oldOrder n) 0,
+    C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) ≤ 2 * Blocks.dinf x w}
+
 /-- **The data `D_h`** (Core, `def:box-fluctuation`(v)) of the data `W'` (`V^{(N)}` in the gauge
 of (iv)): `W'` on the bonds with an end in `W_h^{∼1}` (operations of `𝗋_{h+1}`), and `1` on the
 other bonds (`Data.piecewise`). -/
@@ -98,31 +112,31 @@ def boxHalfData (W' : Data G C.toScales) : Data G C.toScales :=
   Data.piecewise (fun i hi ↦ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)) W' 1
 
 /-- **The configuration `U_{h,1/2}`** (Core, `def:box-fluctuation`(v)): the minimal configuration
-for the data `D_h` on the support `Y_h = W_h^{∼3}`, in the axial gauge of the rule of `𝔫`, in its
-measurable form (`measurableAxialMinimiser`). -/
+for the data `D_h` on the support `Y_h ∩ W⁺`, `Y_h = W_h^{∼3}`, in the axial gauge of the rule of
+`𝔫`, in its measurable form (`measurableAxialMinimiser`). -/
 def boxHalfMinimiser (W' : Data G C.toScales) :
-    SupportField G (ℓ.oldNbhd X (P.oldOrder n) 3) :=
+    SupportField G (ℓ.boxHalfSites P X) :=
   measurableAxialMinimiser 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) _ 𝔫.cubeTest.hG 𝔫.𝔱
     𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v (ℓ.boxHalfData P X W')
 
-/-- `U_{h,1/2}` is defined at the data `W'`: `D_h` is regular on `Y_h` with the constant `a_⋆` of
-the operation (the Core's condition) and with the constant `a^v_1` (where the minimiser is
+/-- `U_{h,1/2}` is defined at the data `W'`: `D_h` is regular on `Y_h ∩ W⁺` with the constant `a_⋆`
+of the operation (the Core's condition) and with the constant `a^v_1` (where the minimiser is
 defined).  For `a_⋆ ≤ a^v_1` the second condition follows from the first
 (`isBoxHalfRegular_iff_of_aStar_le`). -/
 def IsBoxHalfRegular (W' : Data G C.toScales) : Prop :=
-  IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+  IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
       (ℓ.boxHalfData P X W') P.aStar ∧
-    IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+    IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
       (ℓ.boxHalfData P X W') 𝔫.cubeTest.a₁v
 
 open Classical in
 /-- **The test `f_{h,1/2}`** (Core, `def:box-fluctuation`(v)): where `U_{h,1/2}` is defined, the
-supremum of `(a_h/a₀)² |U_{h,1/2}(∂p) - 1|` over the plaquettes of `T^{(0)}` in
-`W_h^{∼2} \ W_h^{∼1}`; `∞` elsewhere. -/
+supremum of `(a_h/a₀)² |U_{h,1/2}(∂p) - 1|` over the plaquettes of `T^{(0)}` in `W_h^{∼2}` with
+every corner at distance at least `½ M R_{h+1} a_{h+1}` from `W_h`; `∞` elsewhere. -/
 def boxHalfTest (W' : Data G C.toScales) : ℝ≥0∞ :=
   if ℓ.IsBoxHalfRegular P X 𝔫 W' then
     C.plaqTestValue (P.oldOrder n)
-      (ℓ.oldNbhd X (P.oldOrder n) 2 \ ℓ.oldNbhd X (P.oldOrder n) 1) (ℓ.boxHalfMinimiser P X 𝔫 W')
+      (ℓ.boxHalfRegion P X) (ℓ.boxHalfMinimiser P X 𝔫 W')
   else ⊤
 
 variable {ℓ P X 𝔫}
@@ -146,7 +160,7 @@ theorem boxHalfData_of_notMem {i : ℕ} (hi : i ≤ C.k) {W' : Data G C.toScales
 `eq:a-star`, gives `a_⋆ ≤ a^v_1`). -/
 theorem isBoxHalfRegular_iff_of_aStar_le (h : P.aStar ≤ 𝔫.cubeTest.a₁v) {W' : Data G C.toScales} :
     ℓ.IsBoxHalfRegular P X 𝔫 W' ↔
-      IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+      IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
         (ℓ.boxHalfData P X W') P.aStar :=
   ⟨And.left, fun h' ↦ ⟨h', h'.mono h⟩⟩
 
@@ -154,7 +168,7 @@ theorem isBoxHalfRegular_iff_of_aStar_le (h : P.aStar ≤ 𝔫.cubeTest.a₁v) {
 theorem boxHalfTest_of_isBoxHalfRegular {W' : Data G C.toScales}
     (h : ℓ.IsBoxHalfRegular P X 𝔫 W') :
     ℓ.boxHalfTest P X 𝔫 W' = C.plaqTestValue (P.oldOrder n)
-      (ℓ.oldNbhd X (P.oldOrder n) 2 \ ℓ.oldNbhd X (P.oldOrder n) 1)
+      (ℓ.boxHalfRegion P X)
       (ℓ.boxHalfMinimiser P X 𝔫 W') := by
   classical
   simp [boxHalfTest, h]
@@ -217,6 +231,51 @@ theorem measurable_boxHalfFactor (R : SignedPerm (Fin 4)) :
       ℓ.boxHalfFactor P X 𝔫 R p.1 p.2 :=
   (measurable_softChi _).comp ((((ℓ.measurable_boxHalfTest P X 𝔫).comp
     (ℓ.measurable_boxGaugedData P.toOperationParams X R)).const_mul 2).div_const _)
+
+namespace IsSmallOld
+
+variable {ℓ P X} (hX : ℓ.IsSmallOld P.toOperationParams X)
+
+/-- The region of the test lies in `W_h^{∼2}`. -/
+theorem _root_.CoreLean.WilsonLoop.Label.boxHalfRegion_subset :
+    ℓ.boxHalfRegion P X ⊆ ℓ.oldNbhd X (P.oldOrder n) 2 :=
+  filter_subset _ _
+
+include hX in
+/-- The region of the test contains the sites of `W_h^{∼2}` off `W_h^{∼1}`. -/
+theorem sdiff_subset_boxHalfRegion :
+    ℓ.oldNbhd X (P.oldOrder n) 2 \ ℓ.oldNbhd X (P.oldOrder n) 1 ⊆ ℓ.boxHalfRegion P X :=
+  fun x hx ↦ mem_filter.2 ⟨(mem_sdiff.1 hx).1, fun w hw ↦ by
+    have h := distGE_oldNbhd (ℓ := ℓ) (X := X) hX.oldOrder_lt 0 1 w hw x
+      (mem_compl.2 (mem_sdiff.1 hx).2)
+    rw [Blocks.dinf_comm] at h
+    omega⟩
+
+/-- The region of the test does not meet `W_h`. -/
+theorem _root_.CoreLean.WilsonLoop.Label.notMem_oldNbhd_of_mem_boxHalfRegion {x : Site C.size}
+    (hx : x ∈ ℓ.boxHalfRegion P X) : x ∉ ℓ.oldNbhd X (P.oldOrder n) 0 := fun h ↦ by
+  have h₁ := (mem_filter.1 hx).2 x h
+  have h₂ := C.one_le_M_mul_R_mul_pow (P.oldOrder n + 1)
+  rw [Blocks.dinf_self] at h₁
+  omega
+
+include hX in
+/-- **The region of the test lies in `Ω_h`**: `X \ Ω_h ⊆ W_h`. -/
+theorem boxHalfRegion_subset_Ω : ℓ.boxHalfRegion P X ⊆ ℓ.Ω (P.oldOrder n) := fun x hx ↦ by
+  by_contra h
+  exact notMem_oldNbhd_of_mem_boxHalfRegion hx (hX.sdiff_Ω_oldOrder_subset (mem_sdiff.2
+    ⟨hX.oldNbhd_subset_unionSites le_rfl hX.oldOrder_lt (by norm_num) (boxHalfRegion_subset hx),
+      h⟩))
+
+include hX in
+/-- The region of the test lies in the support `Y_h ∩ W⁺` of `U_{h,1/2}`. -/
+theorem boxHalfRegion_subset_boxHalfSites : ℓ.boxHalfRegion P X ⊆ ℓ.boxHalfSites P X :=
+  fun x hx ↦ mem_inter.2 ⟨oldNbhd_mono (by norm_num) (boxHalfRegion_subset hx),
+    ℓ.support_subset_supportPlus (ℓ.Ω_one_subset_support
+      (hX.isActive.one_le_oldOrder.trans (P.oldOrder_le n))
+      (ℓ.toDomainSeq.Ω_anti hX.isActive.one_le_oldOrder (hX.boxHalfRegion_subset_Ω hx)))⟩
+
+end IsSmallOld
 
 end Half
 

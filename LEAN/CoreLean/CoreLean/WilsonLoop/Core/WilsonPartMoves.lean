@@ -192,12 +192,17 @@ structure IsWilsonPartCentreAt {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L
     (h𝒳 X hX).realLabelData hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0
   /-- The data of `c₁` are regular. -/
   body_isRegularData : IsRegularData 𝔫.cubeTest.hr
-    (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)) (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳)
+    (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)) (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
       (bodyCentre 𝒳 𝔫 X 𝒵 f).data εs
   /-- The centre of `c₁` consists of these data and of their minimal configuration. -/
   body : (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).IsCentreAt 𝔫.cubeTest.hr
-    𝔫.cubeTest.hG (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd εs
+    𝔫.cubeTest.hG (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd εs
       (bodyCentre 𝒳 𝔫 X 𝒵 f).data (bodyCentre 𝒳 𝔫 X 𝒵 f)
+  /-- Off `W⁺` the continuation of `c₁` is that of `c^{(0)}_X`: at the bonds of `X` with no end in
+  `Ω₁` both are the prescribed datum of the layer zero (the convention after
+  `def:successive-sequences`). -/
+  body_field : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X), b ∉ bondsIn ℓ.supportPlus →
+    b.2 ∉ ℓ.Ω 1 → b.2 + unit _ b.1 ∉ ℓ.Ω 1 → 𝒵.chain.field₁ b.1 b.2 = (𝒵.label X).field 0 b.1 b.2
 
 /-- **The configurations of the Wilson part at `𝐔` are defined and are smooth moves of their
 centres** (Core, `lem:wilson-configurations`), of the size `t` in the units of the layers: the four
@@ -209,7 +214,7 @@ structure HasWilsonPartMoves (t : ℝ) (U : Config N C.size) (H₁ H₂ H₃ : F
   body_defined : h𝒳.IsBodyConfigDefined hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃
   /-- `c₁` is a move of its centre. -/
   body : ∃ H w, (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).IsSmoothLayerMove G
-    (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) 𝒵.chain.field₁.toConfig
+    (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) 𝒵.chain.field₁.toConfig
       (ℓ.nearSize X t (1 / 32)) H w (h𝒳.bodyConfig hL 𝔫 R s X 𝒵 U f H₁ H₂ H₃)
 
 /-- **The configurations of the Wilson part at `𝐔` are moves of those at `𝐔₀`** (Core, the
@@ -234,7 +239,7 @@ structure AreWilsonPartMoves (t : ℝ) (U₀ U : Config N C.size)
     (h𝒳.labelConfig hL 𝔫 R s hX 𝒵 U₀ f) (fun _ ↦ t) A w (h𝒳.labelConfig hL 𝔫 R s hX 𝒵 U f)
   /-- The configuration `c₁[𝐔; f; 1]`. -/
   body : ∃ A w, (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).IsLayerMove G
-    (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) (h𝒳.bodyConfig hL 𝔫 R s X 𝒵 U₀ f H₁ H₂ H₃)
+    (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) (h𝒳.bodyConfig hL 𝔫 R s X 𝒵 U₀ f H₁ H₂ H₃)
       (ℓ.nearSize X t 2) A w (h𝒳.bodyConfig hL 𝔫 R s X 𝒵 U f H₁' H₂' H₃')
 
 variable {h𝒳 hL 𝔫 R s hX 𝒵 f}
@@ -255,23 +260,23 @@ theorem HasWilsonPartMoves.areWilsonPartMoves {t : ℝ} (ht : t ≤ 1 / 32) {U�
 
 /-- **A centre of `c₁` exists where its data are regular** (Core, `def:chain-pair`(ii)): let `𝒵` be
 centres of the body at `U`, and `Z` data of a chain over `U` with the data of the label in `X` at
-`U`.  If the regular data of `c₁` for `Z` are regular with the constant `ε_⋆`, then with a
-continuation of their minimal configuration as the field of the chain one gets centres with that of
-`c₁`.  The other centres do not change. -/
+`U`.  If the regular data of `c₁` for `Z` are regular with the constant `ε_⋆`, then with their
+minimal configuration, continued off `𝖻_X ∩ W⁺` by the field of the centre of the label, as the
+field of the chain one gets centres with that of `c₁`.  The other centres do not change. -/
 theorem IsWilsonCentreAt.exists_isWilsonPartCentreAt {r : ℝ} {L : ℕ}
     {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers} {c₉ B₈ ε εs : ℝ}
     {U : GField G C.size} (h : h𝒳.IsWilsonCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε U)
     {Z : ℓ.ChainCentre G} (hbase : Z.base = U)
     (hlabel : Z.labelData X = (h𝒳 X hX).realLabelData hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0)
     (hreg : IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-      (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳)
+      (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
         (bodyCentre 𝒳 𝔫 X { 𝒵 with chain := Z } f).data εs) :
     ∃ U₁ : GField G C.size, h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX
       { 𝒵 with chain := { Z with field₁ := U₁, radius := Kd.Cd * εs, bound := Kd.B₆ } } f K
         Kd c₉ B₈ ε εs U :=
-  ⟨SupportField.extend 1 (axialMinimiser 𝔫.cubeTest.hr
+  ⟨SupportField.extend ((𝒵.label X).field 0) (axialMinimiser 𝔫.cubeTest.hr
       (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-      (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.hG
+      (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) 𝔫.cubeTest.hG
       (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
       (bodyCentre 𝒳 𝔫 X { 𝒵 with chain := Z } f).data),
     { label :=
@@ -284,7 +289,9 @@ theorem IsWilsonCentreAt.exists_isWilsonPartCentreAt {r : ℝ} {L : ℕ}
       chain_base := hbase
       chain_labelData := hlabel
       body_isRegularData := hreg
-      body := ⟨rfl, SupportField.restrict_extend _ _, rfl, rfl⟩ }⟩
+      body := ⟨rfl, SupportField.restrict_extend _ _, rfl, rfl⟩
+      body_field := fun b _ hb _ _ ↦
+        SupportField.extend_of_notMem _ _ fun h ↦ hb (bondsIn_mono inter_subset_right h) }⟩
 
 end Label.AreSmallOld
 

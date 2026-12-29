@@ -151,14 +151,14 @@ structure IsRealFields (ε : ℝ) (V : GField G (C.cellNum n)) (F : Data G C.toS
   norm_coord_le : ∀ m hm, ‖B.toForms m hm‖ ≤ P.δ' (P.oldOrder n + m)
   /-- The data `D_h` of `def:box-fluctuation`(v), formed with `F`, are regular with the constant
   `a_⋆`. -/
-  isRegularData : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+  isRegularData : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
     (ℓ.boxHalfData P X F) P.aStar
 
 /-- **The fields `V = 1`, `B' = 0`, `B = 0`** and a field `F` of the label whose data `D_h` are
 regular have the bounds of `lem:label-data-real` (Core), for every bound `ε ≥ 0` of the plaquettes.
 The proof of `lem:old-region-factor` takes them at `χ_{h,1/2}(F) ≠ 0`. -/
 theorem isRealFields_one_of_isRegularData {ε : ℝ} (hε : 0 ≤ ε) {F : Data G C.toScales}
-    (hF : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+    (hF : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
       (ℓ.boxHalfData P X F) P.aStar) :
     hX.IsRealFields hL 𝔫 ε 1 F (fun _ _ ↦ 0) (fun _ _ ↦ 0) where
   plaqSmallOn p _ := (congrArg NNReal.toReal (plaqDev_one p)).trans_le hε

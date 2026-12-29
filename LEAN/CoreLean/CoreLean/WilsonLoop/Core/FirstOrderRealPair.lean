@@ -68,10 +68,11 @@ and for `M_c ≥ ϱ` there are `a₀ > 0` and `C₀ ≥ 0`; for the numbers of `
 the lattice, the label and the fields, with the following property.  Let `ε` satisfy
 `eq:box-general-smallness` with `c₁₀'`, let the real fields `V`, `F` have the bounds of
 `lem:label-data-real`, and let `M⁷ε ≤ c`, `δ'_n ≤ c`.  Then the data of the last stage at `V`, `F`
-and `B' = 0` are data `W` with values in `G`, which are regular with the constant `2a_⋆`; and for a
-field `β` with values in `𝔤`, `‖β‖ ≤ m`, which is `0` except at bonds of `𝐁_0` of the distance of at
-least `½σ` from `W_h^{∼2}`, the first order in `β` of the action on all the plaquettes of `X` at the
-minimal configuration for `W` is at most `C₀T⁴Ne^{-δT} m/a_⋆`, `T = LMR_{h+1}`. -/
+and `B' = 0` are data `W` with values in `G`, which are regular on the support `X ∩ W⁺` with the
+constant `2a_⋆`; and for a field `β` with values in `𝔤`, `‖β‖ ≤ m`, which is `0` except at bonds of
+`𝐁_0` of the distance of at least `½σ` from `W_h^{∼2}`, the first order in `β` of the action on the
+plaquettes of `X ∩ W⁺` at the minimal configuration for `W` is at most `C₀T⁴Ne^{-δT} m/a_⋆`,
+`T = LMR_{h+1}`. -/
 theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_lastStage_le (hL28 : 28 ≤ L)
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) :
     ∃ δ ϱ : ℝ, 0 < δ ∧ ∀ {eMc : ℕ}, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc →
@@ -87,15 +88,15 @@ theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_lastStage_le (hL28
       ∀ (R : SignedPerm (Fin 4)) {V : GField G (C.cellNum n)} {F : Data G C.toScales},
       hX.IsRealFields hL 𝔫 ε V F 0 (fun _ _ ↦ 0) → ∃ W : Data G C.toScales,
       W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig 0 F.toComplex ∧
-      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) W (2 * a) ∧
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X) W
+        (2 * a) ∧
       ∀ {β : ∀ i, Fin 4 × Site (C.cellNum i) → LieSpace 𝔫.cubeTest.hG} {m : ℝ}, 0 < m →
       (∀ i b, ‖LieSpace.val (β i b)‖ ≤ m) →
       (∀ i (hi : i ≤ C.k) b, LieSpace.val (β i b) ≠ 0 → b ∈ hX.boxBonds hL i hi ∧
         ∀ x ∈ ℓ.oldNbhd X (P.oldOrder n) 2, C.M * C.R (P.oldOrder n + 1) *
           C.L ^ (P.oldOrder n + 1) ≤ 2 * dinf x ((C.cells i hi).centre b.2)) →
       ‖(hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-          ((C.pi n ℓ.ord_le).unionSites X) W ((hX.localMinimiser hL 𝔫 P.depth W).extend 1)
+          (ℓ.componentSupport X) W ((hX.localMinimiser hL 𝔫 P.depth W).extend 1)
           (Kd.Cd * (2 * a)) Kd.B₆ 1 ((hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β)‖ ≤
         C₀ * (m / a) * ((C.L * C.M * C.R (P.oldOrder n + 1)) ^ 4 * P.depth *
           Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1))))) := by
@@ -154,7 +155,8 @@ theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_lastStage_le (hL28
   have key := Hfar h𝔫 h𝔱 (hX := hX) (hL := hL) (ε := 2 * a) (by linarith) (by linarith)
     (V₁ := W) (V₂ := Data.averages 𝔫.cubeTest.hr (ℓ.boxReferenceField P X 𝔫 R _ V))
     (U₁ := (hX.localMinimiser hL 𝔫 P.depth W).extend 1) (U₂ := ℓ.boxReferenceField P X 𝔫 R _ V)
-    hWa ((hWr.isRegularData_averages_of_Ω_subset H₀.two_mul_L_le H₀.hasCollar Subset.rfl
+    hWa ((hWr.isRegularData_averages_of_Ω_subset H₀.two_mul_L_le H₀.hasCollar
+      (ℓ.componentSupport_subset X)
       (hX.stageLocalSeq_depth_Ω_subset_freeSeq_Ω hL 𝔫) hαr).mono (by linarith))
     (fun i hi b hb hbW ↦ by
       by_cases hbB : b ∈ hX.boxBonds hL i hi
@@ -168,7 +170,7 @@ theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_lastStage_le (hL28
         (Label.IsSmallOld.isCritical_localMinimiser h𝔫 (by linarith) hWa).1)
     (hWr.isMinimal_averages h𝔫 hαr (by linarith)) hm hβ hfar (w := 1) (fun _ ↦ by simp)
   have hzero' : (hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-      ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.componentSupport X)
       (Data.averages 𝔫.cubeTest.hr (ℓ.boxReferenceField P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V))
       (ℓ.boxReferenceField P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V) (Kd.Cd * (2 * a)) Kd.B₆ 1
       ((hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β) = 0 := hzero

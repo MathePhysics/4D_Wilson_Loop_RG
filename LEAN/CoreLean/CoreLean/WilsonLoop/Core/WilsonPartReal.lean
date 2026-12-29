@@ -289,8 +289,7 @@ theorem labelConfig_eq
     (hf : (hρ X hX).FieldsAgree hL (f X)
       ((hρ X hX).newBackgroundFields hL 𝔫 (R X) s (z X) V₀ U)) :
     EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites X) (hρ.labelConfig hL 𝔫 R s hX 𝒵 U.toConfig f)
-      (((hρ X hX).realLabelConfig hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0).extend
-        1).toConfig := by
+      ((hρ X hX).realLabelField hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0).toConfig := by
   have hc := H.chain.isLabelDataCentre X
     (by rw [hρ.componentsIn_bodyDomain hX (Nat.zero_le 3)]; exact mem_singleton_self X)
   rw [hρ.labelConfig_congr hX (EqOnBondsIn.refl _ _)
@@ -301,8 +300,7 @@ theorem labelConfig_eq
     rw [← hpair, hc.data_eq, hc.coord_eq, AreSmallOld.labelConfig, H.box_eq,
       IsSmallOld.starForms_newBackgroundFields]
     rfl
-  rw [h, ← hc.isBackgroundCentre.restrict_field 0 (P.oldOrder_le n)]
-  exact (eqOnBondsIn_toConfig_extend_restrict _ _ _).symm
+  rw [h, hc.isBackgroundCentre.field_eq 0 (P.oldOrder_le n)]
 
 end IsNewBackgroundBodyCentre
 
@@ -335,7 +333,7 @@ structure HasNewBackgroundConfigs {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P.
   `lem:wilson-tail` reads, is that of the recursion with values in `G`, on the bonds in `X`. -/
   label_eq : ∀ hX : X ∈ ρ.treated, EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites X)
     (hρ.labelConfig hL 𝔫 R s hX 𝒵 U.toConfig f)
-    (((hρ X hX).realLabelConfig hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0).extend 1).toConfig
+    ((hρ X hX).realLabelField hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0).toConfig
 
 /-- **The value of the Wilson part at the new background** (Core, `lem:wilson-part`), from the
 values of the configurations of `def:wilson-part`. -/
@@ -507,8 +505,7 @@ theorem exists_isWilsonPartTerm {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
         hN.isStageFieldConstant hO hlast hdata hcentre (P.oldOrder_le n)) hf⟩
   rw [show A.form₁ = A'.form₁ from rfl, show A.form₂ = A'.form₂ from rfl,
     show A.form₃ = A'.form₃ from rfl, hbody]
-  exact (hchain hA' hlabel).thirdConfig_eq.mono (subset_inter subset_rfl ((bodyDomain_mono
-    (Nat.zero_le 3)).trans (hρ.bodyDomain_subset_chainNewSupport hX le_rfl)))
+  exact (hchain hA' hlabel).thirdConfig_eq
 
 end RChoice
 

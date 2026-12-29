@@ -218,7 +218,7 @@ theorem HasSupportMovedMinimiser.exists_isOperationTestsConstants
   have hWV : W = hX.supportStageData hL28 𝔫 P.depth (Vt.gauge v) :=
     Data.toComplex_injective <| hW.trans <| hX.lastStageData_bondRows_eq_toComplex hL28 𝔫 hout'
       (fun i hi b hb ↦ (hB' i hi b hb).1) fun _ _ _ _ _ _ ↦ rfl
-  have hWE : W.EqOnLayers (hX.stageLocalSeq hL28 𝔫 P.depth) ((S.pi n hn).unionSites X)
+  have hWE : W.EqOnLayers (hX.stageLocalSeq hL28 𝔫 P.depth) (ℓ.componentSupport X)
       (hX.stageLocalData hL28 𝔫 P.depth
         (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge v) P.depth)) := by
     rw [hWV, Label.stageData_gauge]

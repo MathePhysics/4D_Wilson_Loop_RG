@@ -329,8 +329,8 @@ theorem boxHalfTest_gauge (W : Data G C.toScales) {t : Site C.size → G.carrier
     simp only [GField.gauge, boxHalfData_of_mem hi hm, key _ (Sym2.mem_mk_left _ _),
       key _ (Sym2.mem_mk_right _ _)]⟩
   have hreg {ε : ℝ} : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫)
-        (ℓ.oldNbhd X (P.oldOrder n) 3) (ℓ.boxHalfData P X (W.gauge t)) ε ↔
-      IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+        (ℓ.boxHalfSites P X) (ℓ.boxHalfData P X (W.gauge t)) ε ↔
+      IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
         (ℓ.boxHalfData P X W) ε :=
     (hlayers.isRegularData_iff_of_univ H.two_mul_L_le).trans (isRegularData_gauge_iff _ _ _ _ _ _)
   by_cases hW : ℓ.IsBoxHalfRegular P X 𝔫 W
@@ -338,20 +338,28 @@ theorem boxHalfTest_gauge (W : Data G C.toScales) {t : Site C.size → G.carrier
   · rw [boxHalfTest_of_not_isBoxHalfRegular hW,
       boxHalfTest_of_not_isBoxHalfRegular fun h ↦ hW ⟨hreg.1 h.1, hreg.1 h.2⟩]
   have hW' : ℓ.IsBoxHalfRegular P X 𝔫 (W.gauge t) := ⟨hreg.2 hW.1, hreg.2 hW.2⟩
-  have hback : ∀ b ∉ bondsIn (ℓ.oldNbhd X (P.oldOrder n) 3),
+  have hback : ∀ b ∉ bondsIn (ℓ.boxHalfSites P X),
       (ℓ.boxHalfData P X (W.gauge t)).background b.1 b.2 =
         ((ℓ.boxHalfData P X W).gauge t').background b.1 b.2 := fun b hb ↦ by
+    by_cases hbP : b ∈ bondsIn ℓ.supportPlus
+    swap
+    · -- a bond off `W⁺` is one of the layer zero
+      have h₁ := not_or.1 (mt (ℓ.hasCollar_supportPlus.containsΩOneBonds b) hbP)
+      exact hlayers.background_apply_eq (mem_bondsIn.2 ⟨mem_univ _, mem_univ _⟩)
+        ⟨fun h ↦ h₁.1 (DomainSeq.localisedSeq_Ω_subset 1 h),
+          fun h ↦ h₁.2 (DomainSeq.localisedSeq_Ω_subset 1 h)⟩
     rw [Data.background_apply, Data.background_apply]
     refine hout (b := (b.1, b.2.cast C.cellNum_zero.symm)) (Nat.zero_le _) fun hm ↦ hb ?_
+    refine mem_bondsIn.2 (and_and_and_comm.1 ⟨?_, mem_bondsIn.1 hbP⟩ |>.imp mem_inter.2 mem_inter.2)
     obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1
       (bondsMeeting_oldNbhd_subset_bondsWithin (Nat.zero_le _) (Nat.zero_le _) 1 hm)
-    exact mem_bondsIn.2 ⟨C.centre_cells_zero_cast b.2 ▸ oldNbhd_mono (by norm_num) h₁,
+    exact ⟨C.centre_cells_zero_cast b.2 ▸ oldNbhd_mono (by norm_num) h₁,
       C.centre_cells_zero_cast_add_unit b.2 b.1 ▸ oldNbhd_mono (by norm_num) h₂⟩
   obtain ⟨g, hg⟩ := DomainSeq.MinimiserUniquenessHyp.exists_axialMinimiser_eq_gauge H 𝔫.𝔱 hW.2
     hW'.2 t' ⟨hlayers.of_univ _, hback⟩
   rw [boxHalfTest_of_isBoxHalfRegular hW, boxHalfTest_of_isBoxHalfRegular hW', boxHalfMinimiser,
     boxHalfMinimiser, DomainSeq.MinimiserUniquenessHyp.measurableAxialMinimiser_eq H, hg,
-    C.plaqTestValue_gauge _ (sdiff_subset.trans (oldNbhd_mono (by norm_num)))]
+    C.plaqTestValue_gauge _ hX.boxHalfRegion_subset_boxHalfSites]
 
 end Half
 

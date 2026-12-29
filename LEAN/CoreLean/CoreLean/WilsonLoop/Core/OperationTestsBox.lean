@@ -77,7 +77,7 @@ theorem exists_blockGauge_boxFields {r : ℝ} {L : ℕ} {K : MinimiserConstants 
     (hφ : hX.boxFactor hL 𝔫 R s W ≠ 0) :
     ∃ v : Site C.size → G.carrier, (hX.stageSeq hL P.depth).cellGauge v = v ∧
       (∀ x ∉ ℓ.treatedBox P.toOperationParams X, v x = 1) ∧
-      IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+      IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
         (ℓ.boxHalfData P X (W.gauge v)) P.aStar ∧
       ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi,
         ‖(((W.gauge v i b.1 b.2 : GLN) *

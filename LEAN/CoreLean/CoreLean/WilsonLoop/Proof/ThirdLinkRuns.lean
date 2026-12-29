@@ -235,7 +235,7 @@ theorem exists_eventually_exists_isWLRun_hasChainRealTerms [ConnectedSpace G.car
   obtain ⟨c₂, A', hc₂, hA', Hthird⟩ :=
     ParameterConstants.TubeSetting.exists_hasThirdLinkBounds (G := G) hr L
   refine ⟨min c₁ c₂, A, lt_min hc₁ hc₂, hA, ?_⟩
-  intro c₀' A₁ hc₀' hA₁ P hP PN Kd Kc c a hN hCd eMc hH hbox htest Cu a₂ ha₂ hCu b
+  intro c₀' A₁ hc₀' hA₁ P hP PN Kd Kc c a hN _hCd eMc hH hbox htest Cu a₂ ha₂ hCu b
   obtain ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, H⟩ :=
     eventually_exists_isWLRun_hasChainRegularTerms P hN hH hbox htest ha₂ hCu b
   obtain ⟨C₁, hC₁, hC₁'⟩ : ∃ C₁ ≥ C₀, A' * ((1 + Kd.B₆) * ((P.K.B₃ + 1) * C₀ + 1)) ≤ C₁ :=
@@ -270,7 +270,7 @@ theorem exists_eventually_exists_isWLRun_hasChainRealTerms [ConnectedSpace G.car
     (Cp := 5 * b.B₈ * (S.cubeSystem.M : ℝ) ^ 6) (Cα := b.C₁₄ * (S.cubeSystem.M : ℝ) ^ 7) hr'
     (hA.trans hA₁) hMc (hch.mono (hc₀'.trans (min_le_right _ _)) (hA₀.trans hA₁) le_rfl)
     (by linarith [P.K.one_le_B₃]) (hB₃' ▸ hC₁') (by positivity) fun n hn ↦ ?_
-  · exact ⟨hnum, hrun, hop, hs, hch, hthird, fun hAd ↦ Hreal hr' hCd (hB₃' ▸ hB₃)
+  · exact ⟨hnum, hrun, hop, hs, hch, hthird, fun hAd ↦ Hreal hr' (hB₃' ▸ hB₃)
       (hch.mono (hc₀'.trans (min_le_left _ _)) hA₀ hA₁) (hreg hAd)
       (fun n _ ↦ mul_nonneg (hC₀.le.trans hC₁) (ha₀ n))
       (fun n hn ↦ (hch.isChainDataNumbers n hn (hle n) (hle n) le_rfl).mono hA₀ hA₁) hthird⟩

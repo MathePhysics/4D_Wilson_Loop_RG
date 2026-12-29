@@ -290,7 +290,7 @@ structure RecoversStages (𝔫 : StageNumbers C G) (V W : Data G C.toScales) : P
   /-- `𝖵^{(m)}_X` is the data of `U^{(m)}_{n,X}` on the bonds of the layers of `𝒮^X_m` in `X`. -/
   data_eqOnLayers : ∀ m, P.oldOrder n + m ≤ n →
     (hX.realLabelData hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) m).EqOnLayers
-      (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+      (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
       (hX.stageLocalData hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m))
   /-- `c^{(m)}_X = U^{(m)}_{n,X}`. -/
   config_eq : ∀ m, P.oldOrder n + m ≤ n →
@@ -317,6 +317,36 @@ theorem norm_lieForm_labelCoordinates_le {hX : ℓ.IsSmallOld P.toOperationParam
 
 end Label.IsSmallOld
 
+namespace Label.IsSmallOld
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
+  {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+  (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+
+/-- **The recursion leaves the real data at a bond which belongs to no `𝖻(D_j)`** (Core,
+`def:label-data`(iii)): if a bond is in none of the sets `𝖻(D_j)`, `j ≥ h + m`, the datum of the
+stage `m` there is that of the last stage. -/
+theorem realLabelData_apply_of_forall_notMem (W : Data G C.toScales)
+    (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG) (m : ℕ) {i : ℕ}
+    {b : Fin 4 × Site (C.cellNum i)}
+    (hb : ∀ m' (hm' : P.oldOrder n + m' < n) (e : i = P.oldOrder n + m'),
+      (b.1, b.2.cast (congrArg C.cellNum e)) ∉
+        ℓ.stageFineBonds P.toOperationParams X (P.oldOrder n + m') hm') :
+    hX.realLabelData hL 𝔫 W B m i b.1 b.2 = W i b.1 b.2 := by
+  by_cases hm : P.oldOrder n + m < n
+  · rw [hX.realLabelData_of_lt hL 𝔫 hm, realStageStep]
+    refine Eq.trans ?_ (realLabelData_apply_of_forall_notMem W B (m + 1) hb)
+    rcases eq_or_ne i (P.oldOrder n + m) with rfl | hij
+    · refine stageFieldData_apply_of_notMem fun hmem ↦ ?_
+      rw [hX.fine_stageCoordinateSets] at hmem
+      exact hb m hm rfl ((mem_map' _).1 hmem)
+    · exact congrFun₂ (stageFieldData_of_ne hij) _ _
+  · rw [hX.realLabelData_of_not_lt hL 𝔫 hm]
+termination_by n - m
+decreasing_by omega
+
+end Label.IsSmallOld
+
 open Label Label.IsSmallOld
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
@@ -338,7 +368,7 @@ structure MinimiserConstants.IsLabelPairConstant (c : ℝ) : Prop where
     {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
     {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG}, hX.IsBackgroundCentre hL 𝔫 Z →
     (∀ m, P.oldOrder n + m < n → IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
-      ((C.pi n ℓ.ord_le).unionSites X) (hX.realLabelData hL 𝔫 Z.data Z.coord (m + 1)) c) →
+      (ℓ.componentSupport X) (hX.realLabelData hL 𝔫 Z.data Z.coord (m + 1)) c) →
     (∀ m hm, ‖Z.coord.toForms m hm‖ ≤ 4 * c) → ∀ m,
       hX.pairLabelData hL 𝔫 Z Z.data.toComplex Z.coord.toForms m =
         (hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex
@@ -413,7 +443,7 @@ theorem IsStageFieldConstant.exists_labelData_newBackground (hc : K.IsStageField
   have hW (m : ℕ) (hm : P.oldOrder n + m = n) :
       (hX.supportStageData hL 𝔫 P.depth
         (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth)).EqOnLayers
-          (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+          (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
           (hX.stageLocalData hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)) := by
     obtain rfl : m = P.depth := by unfold OperationParams.oldOrder at hm; omega
     exact hX.supportStageData_eqOnLayers hL 𝔫 P.depth _
@@ -426,8 +456,29 @@ theorem IsStageFieldConstant.exists_labelData_newBackground (hc : K.IsStageField
     hc.realLabelData_eqOnLayers hS h𝔱 hκ hκ' hX hL V hP hδ h₁ h₂ hW hm
   refine ⟨_, hdata.symm, key, fun m hm ↦
     hc.realLabelConfig_eq hS h𝔱 hκ hκ' hX hL V hP hδ h₁ h₂ hW hm, fun i hi b hb hbX ↦ ?_⟩
-  obtain ⟨hb₁, hb₂⟩ := Scales.mem_bondsWithin.1
-    (Scales.bondsWithin_mono (componentInterior_subset X) hbX)
+  have hbX' := Scales.bondsWithin_mono (componentInterior_subset X) hbX
+  by_cases hbP : b ∈ C.bondsWithin i hi ℓ.supportPlus
+  swap
+  · -- a bond off `W⁺` is one of the layer zero, which no stage changes
+    have hbΩ := (DomainSeq.mem_layerBonds _).1 hb
+    obtain rfl : i = 0 := by
+      by_contra h0
+      have hsub := ℓ.hasCollar_supportPlus.bondCells_subset C.two_mul_L_le_mul_pow_eM hi
+        (Nat.pos_of_ne_zero h0) le_rfl (Scales.mem_bondsMeeting.2 hbΩ.1)
+      exact hbP (Scales.mem_bondsWithin.2 ⟨hsub (C.centre_mem_bondCells_left hi b),
+        hsub (C.centre_mem_bondCells_right hi b)⟩)
+    have hΩ : (hX.stageLocalSeq hL 𝔫 P.depth).Ω 1 ⊆ ℓ.Ω 1 := fun x hx ↦
+      (hX.stageΩ_one P.depth).subset (DomainSeq.localisedSeq_Ω_subset 1 hx)
+    have hb₀ : b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds 0 hi :=
+      (DomainSeq.mem_layerBonds_zero _).2 ⟨fun h ↦ hbΩ.2.1 (hΩ h), fun h ↦ hbΩ.2.2 (hΩ h)⟩
+    rw [hX.realLabelData_apply_of_forall_notMem hL 𝔫 _ _ 0 fun m' _ e ↦
+      absurd e (by have := hX.isActive.one_le_oldOrder; omega)]
+    refine (Data.piecewise_apply_of_mem hi (mem_inter.2 ⟨hb₀, hbX'⟩)).trans
+      ((hX.stageLocalData_of_mem hL 𝔫 hi ?_).trans
+        (congrFun₂ (stageData_apply_of_le_oldOrder _ _ (Nat.zero_le _)) _ _))
+    exact (DomainSeq.mem_layerBonds_zero _).2 ⟨fun h ↦ hbΩ.2.1 ((hX.stageΩ_one P.depth).subset h),
+      fun h ↦ hbΩ.2.2 ((hX.stageΩ_one P.depth).subset h)⟩
+  obtain ⟨hb₁, hb₂⟩ := mem_bondsWithin_componentSupport.1 ⟨hbX', hbP⟩
   refine ((key 0 (P.oldOrder_le n)).layer i hi b
     (hX.mem_layerBonds_stageLocalSeq_zero hL 𝔫 hb hbX) hb₁ hb₂).trans ?_
   refine (hX.stageLocalData_of_mem hL 𝔫 hi ?_).trans (by rw [stageData_zero])

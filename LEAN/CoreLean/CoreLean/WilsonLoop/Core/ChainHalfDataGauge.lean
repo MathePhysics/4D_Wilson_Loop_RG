@@ -113,7 +113,7 @@ theorem isRegularData_boxHalfData_of_boxFactor_ne_zero (hε : 𝔫.ε (P.oldOrde
     (hT : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.boxTree P.toOperationParams X R i hi,
       (W i b.1 b.2 : GLN) = ℓ.boxPairReferenceAt P X 𝔫 R s z z.outer.toConfig i b.1 b.2)
     (hφ : hX.boxFactor hL 𝔫 R s W ≠ 0) :
-    IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+    IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
       (ℓ.boxHalfData P X W) P.aStar := by
   have hdef := isBoxDefinedAt_of_boxFactor_ne_zero hφ
   refine hX.isRegularData_boxHalfData_of_boxHalfFactor_ne_zero hL hε (R := R)
@@ -141,7 +141,7 @@ theorem isRegularData_boxHalfData_stageData (hε : 𝔫.ε (P.oldOrder n) ≠ �
       (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth i b.1 b.2 : GLN) =
         ℓ.boxPairReferenceAt P X 𝔫 R s z z.outer.toConfig i b.1 b.2)
     {Θ : (j : ℕ) → Form1 N (C.cellNum j)} (hΘ : hX.operationGaugeProduct hL 𝔫 R s V Θ ≠ 0) :
-    IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+    IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
       (ℓ.boxHalfData P X (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth)) P.aStar :=
   hX.isRegularData_boxHalfData_of_boxFactor_ne_zero hL hε H hu hz hT
     (hX.boxFactor_ne_zero_of_operationProduct_ne_zero hΘ)

@@ -313,9 +313,9 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonFree_centred_sub_le
 `lem:wilson-tail`(4)): with constants as in
 `HasSupportMovedMinimiser.exists_norm_wilsonBox_centred_sub_le`, let `V₁` be complex data within
 `C_dε` of regular data `V₀₁` for the new sequence on the enlarged body, and `V₂` complex data within
-`C_dε` of regular data `V₀₂` for the label on the body.  Let the data at the base satisfy the
-condition of the Wilson tail with `b ≤ ε`, and let both pairs agree at the bonds of `T^{(n)}` in the
-last domain of the body off the second shrink of `X`.  Then
+`C_dε` of regular data `V₀₂` for the label on the body, on its support `𝖻_X ∩ W⁺`.  Let the data
+at the base satisfy the condition of the Wilson tail with `b ≤ ε`, and let both pairs agree at the
+bonds of `T^{(n)}` in the last domain of the body off the second shrink of `X`.  Then
 
 `g⁻²|A(χ_out, c₁[V₁]) - A(χ_out, c₂[V₂])| ≤ A g⁻² 𝒩_𝖻 ε² e^{-δ₂MR_n/32}`. -/
 theorem HasSupportMovedMinimiser.exists_norm_wilsonOuter_centred_sub_le
@@ -334,11 +334,11 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonOuter_centred_sub_le
       (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)).IsCentredMinimiserNear K Kd hr hG
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) T₁ ε V₀₁ Z₁ V₁ →
       (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).IsCentredMinimiserNear K Kd hr hG
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) T₂ ε V₀₂ Z₂ V₂ →
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) T₂ ε V₀₂ Z₂ V₂ →
       b ≤ ε →
       ℓ.IsWilsonTailData X hr hG aStar b (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2))
         (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)) (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) V₀₁ V₀₂ →
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) V₀₁ V₀₂ →
       (∀ c ∈ 𝒞.bondsWithin n ℓ.ord_le
           (minimalDomain 𝒞.toScales 𝔟.eMc 𝔟.M₁ (ℓ.bodyDomain X 0) n \ ℓ.componentInterior X 2),
         V₀₁ n c.1 c.2 = V₀₂ n c.1 c.2 ∧ V₁ n c.1 c.2 = V₂ n c.1 c.2) →
@@ -348,7 +348,7 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonOuter_centred_sub_le
             (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) Z₁ V₁) -
         plaquetteAction (ℓ.wilsonOuterWeight X)
           ((ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).centredMinimiser hG
-            (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) Z₂ V₂))‖ ≤
+            (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) Z₂ V₂))‖ ≤
         A * (g ^ 2)⁻¹ * ℓ.wilsonCount P X j * ε ^ 2 *
           Real.exp (-(Q.δ₂ * 𝒞.M * 𝒞.R n / 32)) := by
   obtain ⟨c, C, ϱ, hc, hC, H⟩ := hS.exists_norm_wilsonTop_sub_le_of_real hK
@@ -361,11 +361,14 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonOuter_centred_sub_le
   have hX := h𝒳 X hX𝒳
   have hn := hX.oldOrder_lt
   set Z := minimalDomain 𝒞.toScales 𝔟.eMc 𝔟.M₁ (ℓ.bodyDomain X 0) n \ ℓ.componentInterior X 2
-  have hZ₂ : Z ⊆ ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳 :=
-    (sdiff_subset.trans (minimalDomain_subset (by omega))).trans_eq
-      (inter_eq_left.2 (h𝒳.bodyDomain_subset_chainNewSupport hX𝒳 (by norm_num : 0 ≤ 3))).symm
+  have hZB : Z ⊆ ℓ.bodyDomain X 0 := sdiff_subset.trans (minimalDomain_subset (by omega))
+  -- the region lies in `Ω_n`, hence in `W⁺`
+  have hZ₂ : Z ⊆ ℓ.bodyDomain X 0 ∩ ℓ.supportPlus := subset_inter hZB
+    ((hX.outerRegion_subset_Ω 𝔟).trans
+      ((ℓ.toDomainSeq.Ω_anti (Nat.one_le_of_lt hn)).trans ℓ.hasCollar_supportPlus.Ω_one_subset))
   have hZ₁ : Z ⊆ ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳 :=
-    hZ₂.trans (inter_subset_inter (bodyDomain_mono (by norm_num)) subset_rfl)
+    (hZB.trans (bodyDomain_mono (by norm_num))).trans_eq
+      (inter_eq_left.2 (h𝒳.bodyDomain_subset_chainNewSupport hX𝒳 (by norm_num : 2 ≤ 3))).symm
   have hΩ₁ := h𝒳.outerRegion_subset_newSeqOn_Ω hX𝒳 𝔟 hnum.le_L
   have hΩ₂ := hX.outerRegion_subset_labelSeqOn_Ω 𝔟
   have htop₁ : (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)).Ω (n + 1) = ∅ :=

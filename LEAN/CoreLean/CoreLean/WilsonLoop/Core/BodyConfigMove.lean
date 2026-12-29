@@ -25,6 +25,8 @@ Nothing is assumed on `c₂`, `c₃` and the forms but that `c₁` is defined.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.BoundaryParams.IsOfMinimiser.exists_support_labelSeqOn_supportPlus`: the
+  support `𝖻_X ∩ W⁺` of `c₁`.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isSmoothLayerMove_bodyConfig`: the move.
 
 ## References
@@ -44,6 +46,18 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+
+/-- **The support `Y ∩ W⁺` of the sequence of the label localised to a domain `Y`** (Core,
+`def:chain-pair`(v), `def:support`), in the numbers of `thm:minimiser`: the part in `Y` of the
+support `W⁺` of the label (`BoundaryParams.IsOfMinimiser.minimiserHyp_labelSeqOn`). -/
+theorem BoundaryParams.IsOfMinimiser.exists_support_labelSeqOn_supportPlus {C : CubeSystem}
+    {𝔟 : BoundaryParams C G} {K : MinimiserConstants G 𝔟.r C.L} (h : 𝔟.IsOfMinimiser K) {n : ℕ}
+    (ℓ : Label C n) {Y : Finset (Site C.size)} {hg : 𝔟.eMc + 1 ≤ C.mT + C.k}
+    (hY : (C.grid (𝔟.eMc + 1) hg).IsUnion Y) :
+    ∃ W : (ℓ.labelSeqOn 𝔟 Y).Support K.eM₁ h.eM₁_le K.R₂, W.sites = Y ∩ ℓ.supportPlus := by
+  obtain ⟨W, hW⟩ := h.exists_support_toDomainSeq_eq_supportPlus ℓ
+  exact ⟨W.localisedInter hY (h.eM₁_le_eMc.trans (Nat.le_succ _)) (h.M₁_eq.symm ▸ K.M₁_pos)
+    h.R₂_mul_M₁_le, congrArg (Y ∩ ·) hW⟩
 
 namespace Label.AreSmallOld
 
@@ -73,7 +87,7 @@ def bodyData : ComplexData N C.toScales :=
 /-- `c₁` is the minimiser about its centre at its data. -/
 theorem bodyConfig_eq_centredMinimiser : h𝒳.bodyConfig hL 𝔫 R s X 𝒵 U f H₁ H₂ H₃ =
     (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).centredMinimiser 𝔫.cubeTest.hG
-      (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) (bodyCentre 𝒳 𝔫 X 𝒵 f)
+      (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) (bodyCentre 𝒳 𝔫 X 𝒵 f)
         (h𝒳.bodyData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃) :=
   rfl
 
@@ -82,7 +96,7 @@ functions which enter it are defined at their arguments.  At the pairs of the se
 has this from `prop:membership-operation` (`lem:component-hypotheses`(i)). -/
 def IsBodyConfigDefined : Prop :=
   (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).IsCentredMinimiserDefined 𝔫.cubeTest.hG
-    (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v (bodyCentre 𝒳 𝔫 X 𝒵 f)
+    (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v (bodyCentre 𝒳 𝔫 X 𝒵 f)
       (h𝒳.bodyData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃)
 
 end Label.AreSmallOld
@@ -112,9 +126,9 @@ theorem HasSupportMovedMinimiser.exists_isSmoothLayerMove_bodyConfig [ConnectedS
         {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G}
         {εs : ℝ}, 0 ≤ εs → εs ≤ c₀ →
       IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) (Label.AreSmallOld.bodyCentre 𝒳 𝔫 X 𝒵 f).data εs →
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) (Label.AreSmallOld.bodyCentre 𝒳 𝔫 X 𝒵 f).data εs →
       (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd εs
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd εs
           (Label.AreSmallOld.bodyCentre 𝒳 𝔫 X 𝒵 f).data (Label.AreSmallOld.bodyCentre 𝒳 𝔫 X 𝒵 f) →
       ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ} {U : Config N C.size}
         {H₁ H₂ H₃ : Form1 N C.size}, h𝒳.IsBodyConfigDefined hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃ →
@@ -127,7 +141,7 @@ theorem HasSupportMovedMinimiser.exists_isSmoothLayerMove_bodyConfig [ConnectedS
           ((Data.averages 𝔫.cubeTest.hr 𝒵.chain.base).toComplex i) β (C.complexAverages U i)) →
       Kd.Cd * εs * Real.exp (-(δ * (C.M * C.R n) / 16)) ≤ β →
       ∃ H w, (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).IsSmoothLayerMove G
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) 𝒵.chain.field₁.toConfig
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) 𝒵.chain.field₁.toConfig
           (fun x ↦ Cb * ℓ.nearSize X β (Kd.Cd * εs) x) H w
           (h𝒳.bodyConfig hL 𝔫 R s X 𝒵 U f H₁ H₂ H₃) := by
   obtain ⟨δ, Cb, ϱ, c₀, hδ, hCb, hc₀, H⟩ := hS.exists_isSmoothLayerMove_centre hK
@@ -138,8 +152,13 @@ theorem HasSupportMovedMinimiser.exists_isSmoothLayerMove_bodyConfig [ConnectedS
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
   have h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
-  obtain ⟨W, hW⟩ := h𝔟.exists_support_labelSeqOn_chainNewSupport h𝒳 hL
-    (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (Label.isUnion_bodyDomain (X := X) (k := 0)))
+  -- the support `𝖻_X ∩ W⁺` of `c₁`
+  obtain ⟨W₀, hW₀⟩ := h𝔟.exists_support_toDomainSeq_eq_supportPlus ℓ
+  let W : (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).Support K.eM₁ h𝔟.eM₁_le K.R₂ :=
+    W₀.localisedInter
+      (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (Label.isUnion_bodyDomain (X := X) (k := 0)))
+      (h𝔟.eM₁_le_eMc.trans (Nat.le_succ _)) (h𝔟.M₁_eq.symm ▸ K.M₁_pos) h𝔟.R₂_mul_M₁_le
+  have hW : W.sites = ℓ.bodyDomain X 0 ∩ ℓ.supportPlus := congrArg (ℓ.bodyDomain X 0 ∩ ·) hW₀
   have hrad := hcentre.radius_eq
   have hρ₀ : 0 ≤ Kd.Cd * εs := mul_nonneg (zero_le_one.trans Kd.one_le_Cd) hεs
   have hrows (c) := (norm_le_pi_norm _ c).trans (hdef.layerRows_mem.2.trans hrad.le)

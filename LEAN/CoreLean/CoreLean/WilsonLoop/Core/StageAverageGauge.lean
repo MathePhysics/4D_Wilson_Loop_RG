@@ -156,7 +156,7 @@ points of `T^{(j)}` of a block of a point of `T^{(j+1)}` in `D_j \ W_j^{∼5}`: 
 `T^{(j+1)}` in `D_j ∩ W_j^{∼5}` are those of `𝖯_j`, where the average over `𝒢_j` absorbs `w`. -/
 theorem stageGaugeAverage_gauge
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (hl : P.oldOrder n + l < n)
     (hw : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites X, x ∈ ℓ.Ω n →
       w ((C.cells n ℓ.ord_le).centre ((C.cells n ℓ.ord_le).cubeOf x)) = w x)

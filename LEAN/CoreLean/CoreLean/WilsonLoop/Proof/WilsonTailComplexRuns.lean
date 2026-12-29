@@ -131,7 +131,7 @@ theorem IsWilsonPartCentreAt.withRadius {r : ℝ} {L : ℕ} {K : MinimiserConsta
     {Kd : BackgroundFieldNumbers} {c₉ B₈ ε εs ε' : ℝ} {U₀ : GField G C.size} {hX : X ∈ 𝒳}
     (h : h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε εs U₀)
     (hreg : IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-      (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) (bodyCentre 𝒳 𝔫 X 𝒵 f).data ε') :
+      (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) (bodyCentre 𝒳 𝔫 X 𝒵 f).data ε') :
     h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX
       { 𝒵 with chain := 𝒵.chain.withRadius (Kd.Cd * ε') } f K Kd c₉ B₈ ε ε' U₀ where
   label := ⟨h.label.box_eq, h.label.data_eq, h.label.coord_eq, h.label.isRegularCentre⟩
@@ -141,6 +141,7 @@ theorem IsWilsonPartCentreAt.withRadius {r : ℝ} {L : ℕ} {K : MinimiserConsta
   chain_labelData := h.chain_labelData
   body_isRegularData := hreg
   body := ⟨rfl, h.body.restrict_field, rfl, h.body.bound_eq⟩
+  body_field := h.body_field
 
 end Label.AreSmallOld
 
@@ -253,7 +254,7 @@ def IsWilsonTailComplexTerm : Prop :=
       f U C₀ δ C₂₄ Kc β rd η ∧
     ∀ d ∈ Set.Icc 0 (Λ * (c'.op n).aStar),
       IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport ρ.treated)
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
         (AreSmallOld.bodyCentre ρ.treated 𝔫 X 𝒵 f).data d →
       hρ.HasWilsonTailAtComplexPairs hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hX
         { 𝒵 with chain := 𝒵.chain.withRadius (Kd.Cd * d) } f U C₀ δ C₂₄ Kc β rd η
@@ -446,7 +447,8 @@ theorem HasSupportMovedMinimiser.exists_eventually_hasWilsonTailComplexTerms
     (by rw [hZ.chainAt_newBackgroundFields heq (f := f X) (by rw [hf]; rfl)]
         exact hZ.chain.toIsNewBackgroundCentre)
   refine (and_iff_right_of_imp ?_).mpr ?_
-  · exact fun H' ↦ H' _ ⟨mul_nonneg hΛ₀.le (𝔇.op (n + 1)).aStar_pos.le, le_rfl⟩ hbody
+  · exact fun H' ↦ H' _ ⟨mul_nonneg hΛ₀.le (𝔇.op (n + 1)).aStar_pos.le, le_rfl⟩
+      hbody
   intro d hd hdreg
   refine ⟨Hη hadm rfl rfl hg₃ _ haS _ hn (hρ X hX).oldOrder_lt hdep hβ₀ hβb ?_
     ((hρ X hX).wilsonCount_bodyDomain_le 𝔇.hL _), ?_⟩

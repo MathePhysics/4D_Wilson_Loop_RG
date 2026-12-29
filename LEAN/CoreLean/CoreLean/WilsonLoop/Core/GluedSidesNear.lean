@@ -198,7 +198,7 @@ are near the data `W` of the last stage of the component, if `F` is `W` on the b
 `W_h^{∼1}` and `W` is within `δ` of the data of `U_{1,2}` on the bonds of the box. -/
 theorem isLastStageNear_chainInnerSeq
     (hstage : IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) a)
+      (ℓ.componentSupport X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) a)
     (hreg : IsRegularData 𝔫.cubeTest.hr (h𝒳.chainInnerSeq hL 𝔫.cubeTest.M₁
       𝔫.toBoundaryParams.eMc_le_eM) (ℓ.chainNbhd P 𝒳 2) (ℓ.chainInnerData P 𝒳 F) a)
     (hbox : ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
@@ -256,7 +256,7 @@ stage of the component, if `V` are the data of `U_{1,2}` on the bonds of the lay
 `W` is within `δ` of these on the bonds of the box. -/
 theorem isLastStageNear_outerSeqOn {k : ℕ} (hk : k ≤ 3)
     (hstage : IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) a)
+      (ℓ.componentSupport X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) a)
     (hreg : IsRegularData 𝔫.cubeTest.hr
       (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X k))
         (ℓ.bodyDomain X k ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) V a)

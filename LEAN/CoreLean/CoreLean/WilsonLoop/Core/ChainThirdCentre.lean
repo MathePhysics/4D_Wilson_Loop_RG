@@ -22,18 +22,15 @@ By `exists_isCentreFor_localisedSeq` two things are needed.
   averages of the field `U_1^c` of the second centre.  This field is near `U_{1,2}`, and
   `U^{(0)}_n = 𝒢(𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2}); U_{1,2})` by `lem:third-link-identity`, with a form
   of at most `B₂(C_pf α₀ + α₁)`.
-* **`U^{(0)}_n` is regular near the domain.**  On `W⁺` it is in `𝔘(B₃ε₁)` by `thm:minimiser`(i).  In
-  a treated component off `W⁺` it is the datum `V₀` of the layer `0`, which is regular by
-  `lem:label-data-real`(i) at the new background (`Core/LabelDataRegular.lean`).
+* **`U^{(0)}_n` is regular on the support.**  The link is formed on `Y₁ ∩ W⁺`, and on `W⁺` the
+  background is in `𝔘(B₃ε₁)` by `thm:minimiser`(i).
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.RChoice.ThirdLinkHyp.restrict_backgroundField_mem_regularFields`: the
-  second point.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_bondDeviation_averages_backgroundField_le`:
   the averages of `U^{(0)}_n` and of `U_{1,2}` on the outer bonds.
-* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_isCentreFor_thirdLink_of_plaqDev_le`: the
-  centre, if the datum of the label is regular in the components.
+* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_isCentreFor_thirdLink_of_labelData_eq`: the
+  centre, if the data in the components are those of the label.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_isCentreFor_thirdLink`: the centre, for the
   data of `def:label-data` in the components.
 
@@ -42,11 +39,9 @@ By `exists_isCentreFor_localisedSeq` two things are needed.
 * **One centre for all links.**  `Z` is any centre formed at the new background as for the first two
   links (`RChoice.IsNewBackgroundCentre`), with the same radius `C_dε`, whose first field is the
   minimal configuration of the third link.
-* **The components off `W⁺`.**  The domain of the link is `Y₁ ∩ (W⁺ ∪ 𝒵)`, and the minimal
-  configuration of a centre is continued to a neighbourhood of it.  So the regularity of
-  `U^{(0)}_n` is needed in the components too, where it is a condition on the datum `V₀` alone.
-* **`lem:join-plaquettes`** is not used: a plaquette near the domain lies in `W⁺`, or in the
-  interior of one component.
+* **The components off `W⁺`.**  A treated component may leave `W⁺`, where the data of the label have
+  no bounds.  The link is formed on `Y₁ ∩ W⁺`, and `lem:support-moved-minimiser` holds at every
+  continuation of the minimal configuration, so that nothing is asked of the data there.
 
 ## References
 
@@ -68,34 +63,7 @@ open SupportField WalkLocal
 variable {N : ℕ} [NeZero N] {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N}
   [CompactSpace G.carrier]
 
-/-! ### The background is regular near the domain -/
-
-omit [NeZero N] in
-/-- **The fine plaquettes of the data of the label in a component** (Core, `lem:label-data-real`(i)
-at the layer `0`): if the data `𝖵^{(0)}_X` of the recursion are regular with the constant `a`, the
-datum `V₀` of the label has `|V₀(∂p) - 1| ≤ a` at the plaquettes `p` of the fine lattice in
-`X^{∼-1}` with no corner in `Ω₁`, where it is that of `𝖵^{(0)}_X` (`RecoversStages`). -/
-theorem IsSmallOld.RecoversStages.plaqDev_background_le {P : ROperationParams}
-    {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : ℓ.IsSmallOld P.toOperationParams X} {hL : 28 ≤ C.L}
-    {𝔫 : StageNumbers C G} {V W : Data G C.toScales} (hW : hX.RecoversStages hL 𝔫 V W) {a : ℝ}
-    (hreg : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 0) ((C.pi n ℓ.ord_le).unionSites X)
-      (hX.realLabelData hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) 0) a)
-    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn (ℓ.componentInterior X))
-    (hΩ : ∀ y ∈ plaqCorners p.1 p.2.1 p.2.2, y ∉ ℓ.Ω 1) : (plaqDev V.background p : ℝ) ≤ a := by
-  obtain ⟨hμν, hpX⟩ := mem_plaquettesIn.1 hp
-  have h := hreg.plaqDev_background_le hμν.ne (hpX.trans (componentInterior_subset X))
-    fun z hz h ↦ hΩ z hz ?_
-  · refine (congrArg _ (plaqDev_congr (eqOnBondsIn_toConfig_iff.2 fun b hb ↦ ?_))).trans_le h
-    obtain ⟨h₀, h₁⟩ := mem_bondsIn.1 hb
-    rw [Data.background_apply, Data.background_apply]
-    refine (hW.data_zero_eq 0 (Nat.zero_le _) (b.1, b.2.cast C.cellNum_zero.symm)
-      (DomainSeq.mem_layerBonds_zero_cast_iff.2 ⟨hΩ _ h₀, hΩ _ h₁⟩) ?_).symm
-    rw [Scales.mem_bondsWithin]
-    exact ⟨(congrArg (· ∈ _) (C.centre_cells_zero_cast b.2)).mpr (hpX h₀),
-      (congrArg (· ∈ _) (C.centre_cells_zero_cast_add_unit b.2 b.1)).mpr (hpX h₁)⟩
-  · simp only [IsSmallOld.stageLocalSeq, DomainSeq.localisedSeq_Ω, IsSmallOld.stageSeq_Ω,
-      stageΩ_zero, mem_inter] at h
-    exact h.1
+/-! ### The background is regular on the support -/
 
 variable {P : OperationParams} {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
   {hρ : ρ.TreatsSmallOld P} {K' : MinimiserConstants G 𝔟.r C.L} {Kd : BackgroundFieldNumbers}
@@ -114,88 +82,11 @@ theorem RChoice.ThirdLinkHyp.background_mem_regularFields
   have h := HU.axialMinimiser_mem 𝔟.𝔱 hε₁a H₀.isRegularData
   rwa [max_eq_left hε₁, ← HU.measurableAxialMinimiser_eq, ← background_of_ord_ne_zero _ _ hn] at h
 
-/-- **The background is regular near the domain of the third link** (Core, `def:chain-pair`(v),
-`lem:support-continuation`).  Let `Y₁` contain the treated components which it meets, let the cubes
-of the side `M_c` which touch `Y₁ ∩ (W⁺ ∪ 𝒵)` lie in `W⁺ ∪ 𝒵`, and let the datum `V₀` of the label
-have `|V₀(∂p) - 1| ≤ η` at the fine plaquettes off `Ω₁` in `X^{∼-1}`, for the components
-`X ⊆ Y₁`.  Then `U^{(0)}_n`, continued off `W⁺` by `V₀`, lies in `𝔘(6N(B₃ε₁ + η))` of the sequence
-of the label on `W⁺` and these cubes.
-
-The plaquettes there which are not in `W⁺` have a corner in a component `X`, off `Ω_n`.  It is near
-`Y₁`, so that `X` meets `Y₁`, and further than `M a_n` from the complement of `X`. -/
-theorem RChoice.ThirdLinkHyp.restrict_backgroundField_mem_regularFields
-    (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (h𝔟 : 𝔟.IsOfMinimiser K')
-    (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hn : n ≠ 0) (hε₁ : 0 < ε₁) (hε₁a : ε₁ ≤ 𝔟.a₁v)
-    (hYX : ∀ X ∈ ρ.treated, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty →
-      (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁) {hm : 𝔟.eMc ≤ C.mT + C.k}
-    (hY : (C.grid 𝔟.eMc hm).enlargeSites 1 (Y₁ ∩ ℓ.chainNewSupport ρ.treated) ⊆
-      ℓ.chainNewSupport ρ.treated) {η : ℝ} (hη : 0 ≤ η)
-    (hreg : ∀ X ∈ ℓ.componentsIn ρ.treated Y₁, ∀ p ∈ plaquettesIn (ℓ.componentInterior X),
-      (∀ y ∈ plaqCorners p.1 p.2.1 p.2.2, y ∉ ℓ.Ω 1) → (plaqDev V₀.background p : ℝ) ≤ η) :
-    restrict (ℓ.supportPlus ∪
-        (C.grid 𝔟.eMc hm).enlargeSites 1 (Y₁ ∩ ℓ.chainNewSupport ρ.treated))
-      (ℓ.backgroundField 𝔟.toCubeTestParams 𝔟.𝔱 V₀) ∈
-      regularFields ℓ.toDomainSeq (ℓ.supportPlus ∪
-        (C.grid 𝔟.eMc hm).enlargeSites 1 (Y₁ ∩ ℓ.chainNewSupport ρ.treated)) 𝔟.hG
-          (6 * N * (K'.B₃ * ε₁ + η)) := by
-  obtain ⟨W, hW⟩ := h𝔟.exists_support_toDomainSeq_eq_supportPlus ℓ
-  obtain ⟨hU, hUV⟩ := H₀.background_mem_regularFields h𝔟 hK hn hε₁.le hε₁a
-  have hB : 0 < K'.B₃ * ε₁ := mul_pos (zero_lt_one.trans_le K'.one_le_B₃) hε₁
-  -- the complement of `W⁺` is far from `Ω₁`
-  have hfar : ∀ x ∉ ℓ.supportPlus, ∀ y ∈ ℓ.toDomainSeq.Ω 1, 10 < Blocks.dinf x y := by
-    intro x hx y hy
-    by_contra! h
-    refine hx (hW ▸ W.mem_of_dinf_le x y hy (h.trans ?_))
-    have h₁ := K'.twentyOne_mul_le_R₂
-    have h₂ : 0 < C.L ^ K'.eM₁ := pow_pos C.L_pos _
-    calc 10 ≤ 21 * C.L * 1 * 1 := by omega
-      _ ≤ K'.R₂ * C.L ^ K'.eM₁ * C.L :=
-        Nat.mul_le_mul (Nat.mul_le_mul h₁ h₂) (by omega)
-  rw [backgroundField_eq]
-  refine restrict_extend_mem_regularFields_of_continuation subset_union_left le_rfl hfar
-    (add_pos_of_pos_of_nonneg hB hη) (regularFields_mono (by linarith) hU)
-    (fun b hb h₀ h₁ ↦ ?_) fun p hp hpW ↦ ?_
-  · rw [← extend_background_apply_of_notMem_Ω_one hUV h₀ h₁, extend_of_mem _ _ hb]
-  obtain ⟨hμν, hp⟩ := mem_plaquettesIn.1 hp
-  obtain ⟨z, hz, hzW⟩ := not_subset.1 fun h ↦ hpW (mem_plaquettesIn.2 ⟨hμν, h⟩)
-  have hnear : ∀ y ∈ plaqCorners p.1 p.2.1 p.2.2, Blocks.dinf z y ≤ 1 := by
-    intro y hy
-    obtain ⟨z', hz', hzy⟩ := mem_siteNbhd.1 (plaqCorners_subset_siteNbhd (X := {z}) hμν.ne
-      (mem_singleton_self z) hz hy)
-    rwa [mem_singleton.1 hz', Blocks.dinf_comm] at hzy
-  have hoff : ∀ y ∈ plaqCorners p.1 p.2.1 p.2.2, y ∉ ℓ.Ω 1 := fun y hy hyΩ ↦ by
-    have := hfar z hzW y hyΩ
-    have := hnear y hy
-    omega
-  -- the corner lies in a component, off `Ω_n`
-  have hzE := (mem_union.1 (hp hz)).resolve_left hzW
-  obtain ⟨X, hX, hzX⟩ := mem_treatedRegion.1 ((mem_union.1 (hY hzE)).resolve_left hzW)
-  have hzn : z ∉ ℓ.Ω n := fun h ↦
-    hoff z hz (ℓ.toDomainSeq.Ω_anti (Nat.one_le_iff_ne_zero.2 hn) h)
-  have hM : 2 * C.L ^ 𝔟.eMc < C.M * C.R n * C.L ^ n := by
-    have h₁ : 2 * C.L ^ 𝔟.eMc < C.L ^ (𝔟.eMc + 2) := by
-      rw [pow_add, mul_comm]
-      exact Nat.mul_lt_mul_of_pos_left (by nlinarith) (pow_pos C.L_pos _)
-    exact h₁.trans_le ((Nat.pow_le_pow_right C.L_pos 𝔟.eMc_add_two_le).trans
-      ((Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)).trans
-        (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _))))
-  have hmem {x : Site C.size} (hx : Blocks.dinf z x ≤ 2 * C.L ^ 𝔟.eMc) :
-      x ∈ ℓ.componentInterior X :=
-    (hρ X hX).mem_componentInterior_of_dinf_lt hzX hzn (hx.trans_lt hM)
-  -- the component meets `Y₁`
-  obtain ⟨y, hy, hzy⟩ := mem_siteNbhd.1 ((C.grid 𝔟.eMc hm).enlargeSites_subset_siteNbhd 1 _ hzE)
-  rw [Scales.grid_side] at hzy
-  have hyX := componentInterior_subset X (hmem (x := y) (by omega))
-  refine (hreg X (mem_componentsIn.2 ⟨hX, hYX X hX ⟨y, mem_inter.2 ⟨hyX, (mem_inter.1 hy).1⟩⟩⟩) p
-    (mem_plaquettesIn.2 ⟨hμν, fun x hx ↦ hmem ((hnear x hx).trans ?_)⟩) hoff).trans (by linarith)
-  have := pow_pos C.L_pos 𝔟.eMc
-  omega
-
 /-! ### The data on the inner bonds -/
 
 /-- **Off the components the data of the label are the averages of `U_n`** (Core,
 `def:chain-pair`(i), the proof of `prop:chain-real`), on the bonds of the layers of the label in
-`Y₁ ∩ (W⁺ ∪ 𝒵)` which are in no `X^{∼-1}`, for a continuation `U` of `U_n`: there the averages of
+`Y₁ ∩ W⁺` which are in no `X^{∼-1}`, for a continuation `U` of `U_n`: there the averages of
 `U_n` are its data (`averages_eq_chainBoxData_of_notMem`), and the label and the new sequence have
 the same layers. -/
 theorem RChoice.ChainHyp.averages_eq_label_of_notMem_componentInterior
@@ -206,12 +97,15 @@ theorem RChoice.ChainHyp.averages_eq_label_of_notMem_componentInterior
     (hU : restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔟 hL hρ V Vn)
     {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi)
-    (hbY : b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.chainNewSupport ρ.treated))
+    (hbY : b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus))
     (h : ∀ X ∈ ℓ.componentsIn ρ.treated Y₁, b ∉ C.bondsWithin i hi (ℓ.componentInterior X)) :
     Data.averages 𝔟.hr U i b.1 b.2 = V₀ i b.1 b.2 := by
-  obtain ⟨hold, hnew, hΛ, hplus⟩ := hρ.mem_layerBonds_of_notMem_componentInterior hL hYX hb hbY h
+  have hsub : ℓ.supportPlus ⊆ ℓ.chainNewSupport ρ.treated := subset_union_left
+  obtain ⟨hold, hnew, hΛ, hplus⟩ := hρ.mem_layerBonds_of_notMem_componentInterior hL hYX hb
+    (Scales.bondsWithin_mono (inter_subset_inter (subset_refl Y₁) hsub) hbY) h
   rw [Data.averages_apply_of_le _ _ hi, H.averages_eq_chainBoxData_of_notMem hK hU hi hnew
-      (Scales.bondsWithin_mono inter_subset_right hbY) fun h ↦ hΛ (mem_chainBoxBonds.1 h).2,
+      (Scales.bondsWithin_mono (inter_subset_right.trans hsub) hbY) fun h ↦ hΛ
+        (mem_chainBoxBonds.1 h).2,
     chainBoxData_of_notMem hi hΛ, H₀.data_eq i hi b hb hold hplus]
 
 /-- **On the inner bonds the data of the third link are the data of the label** (Core, the proof of
@@ -230,7 +124,7 @@ theorem RChoice.ChainHyp.realLabelData_eq (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K �
       b ∈ C.bondsWithin i hi (ℓ.componentInterior X) → Z.labelData X i b.1 b.2 = V₀ i b.1 b.2)
     {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi)
-    (hbY : b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.chainNewSupport ρ.treated)) :
+    (hbY : b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus)) :
     Z.realLabelData P ρ.treated 𝔟.hr Y₁ i b.1 b.2 = V₀ i b.1 b.2 :=
   hρ.gluedLabelData_eq (hi := hi) (hF i hi b hb) (fun X hX ↦ hlabel X hX i hi b hb)
     (H.averages_eq_label_of_notMem_componentInterior H₀ hK hYX hZ hb hbY)
@@ -347,18 +241,16 @@ theorem HasChainCollars.bondCells_subset_outerSeqOn (hY : ℓ.HasChainCollars �
 /-- **The third link is a regular centre for `U^{(0)}_n`** (Core, `def:chain-pair`(v),
 `prop:chain-real`), if the data of the label in the components are regular.  There are `c > 0` and
 `A ≥ 1`, depending on `G`, `r_G` and `L` only, with the following property.  Let (H1)–(H3) and the
-hypotheses of `lem:third-link-identity` hold, with the theorems at numbers with `B₃a^v_1 ≤ c` and
-`15 N ≤ C'_d`, let the domains be those of `def:chain-pair` with their layers, `Y ⊂ W⁺ ∪ 𝒵`, and let
-`Z` be formed at the new background with the radius `C_dε`.  Let the field of the label and its data
-in the components `X ⊆ Y₁` be `V₀`, and `|V₀(∂p) - 1| ≤ η` at the fine plaquettes of `X^{∼-1}` off
-`Ω₁`.  If
-`A ((B₃ + B₆C_d(1 + B₆)²)ε₁ + α₀ + B₂(C_pf α₀ + α₁) + η) ≤ ε` and `C'_dε ≤ a^v_1`,
-the third link of `Z` is a centre for `U^{(0)}_n`, whose averages are regular with
-`12 N L²(B₃ε₁ + η)`, and its data are regular with `ε`.
+hypotheses of `lem:third-link-identity` hold, with the theorems at numbers with `B₃a^v_1 ≤ c`, let
+the domains be those of `def:chain-pair` with their layers, and let `Z` be formed at the new
+background with the radius `C_dε`.  Let the field of the label and its data in the components
+`X ⊆ Y₁` be `V₀`.  If `A ((B₃ + B₆C_d(1 + B₆)²)ε₁ + α₀ + B₂(C_pf α₀ + α₁)) ≤ ε` and
+`C'_dε ≤ a^v_1`, the third link of `Z` is a centre for `U^{(0)}_n`, whose averages are regular with
+`2L²B₃ε₁`, and its data are regular with `ε`.
 
 For the data of the label at the new background see `exists_isCentreFor_thirdLink`. -/
-theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink_of_plaqDev_le {r : ℝ} (hr : G.IsLogRadius r)
-    (L : ℕ) :
+theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink_of_labelData_eq {r : ℝ}
+    (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n}
       {P : OperationParams} {𝔟 : BoundaryParams C G}, 𝔟.r = r → ∀ {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
       {hρ : ρ.TreatsSmallOld P} {K' : MinimiserConstants G 𝔟.r C.L} {Kd : BackgroundFieldNumbers}
@@ -366,14 +258,14 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink_of_plaqDev_le {r : ℝ} (h
       {VΛ Vn : GField G (C.cellNum n)} (_ : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
       (_ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) {PN : PropagatorNumbers C.L K'.R₂},
       0 < α₀ → 0 ≤ α₁ → n ≠ 0 → K'.IsMinimalOrbit 𝔟.hr 𝔟.hG →
-      K'.IsExpansionNumbers 𝔟.hr 𝔟.hG PN K → HasSupportBackgroundField K' 𝔟.hr 𝔟.hG PN Kd →
-      𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG → K'.B₃ * 𝔟.a₁v ≤ c → 15 * N ≤ Kd.Cd' →
+      K'.IsExpansionNumbers 𝔟.hr 𝔟.hG PN K → HasSupportMovedMinimiser K' 𝔟.hr 𝔟.hG Kd →
+      𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG → K'.B₃ * 𝔟.a₁v ≤ c →
       ∀ {Y₁ Y₂ Y₃ Y : Finset (Site C.size)}, ℓ.IsChainDomains 𝔟 ρ.treated Y₁ Y₂ Y₃ Y →
-      Y ⊆ ℓ.chainNewSupport ρ.treated → ∀ {ε η : ℝ}, 0 ≤ η →
-      A * ((K'.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2) * ε₁ + α₀ + K.B₂ * (K.Cpf * α₀ + α₁) + η) ≤ ε →
+      ∀ {ε : ℝ},
+      A * ((K'.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2) * ε₁ + α₀ + K.B₂ * (K.Cpf * α₀ + α₁)) ≤ ε →
       Kd.Cd' * ε ≤ 𝔟.a₁v →
       ∀ {Z : ℓ.ChainCentre G}, ρ.IsNewBackgroundCentre 𝔟 hL hρ Kd ε V W₀ VΛ Vn Y₂ Y₃ Z →
-      Z.field₁ = (axialMinimiser 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) (Y₁ ∩ ℓ.chainNewSupport ρ.treated) 𝔟.hG
+      Z.field₁ = (axialMinimiser 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) (Y₁ ∩ ℓ.supportPlus) 𝔟.hG
         (TransportRule.mean C.toScales 𝔟.hr 𝔟.hG) 𝔟.a₀v 𝔟.a₁v
           (ℓ.thirdLink P ρ.treated 𝔟 Y₁ Z).data).extend
             (ℓ.backgroundField 𝔟.toCubeTestParams 𝔟.𝔱 V₀) →
@@ -383,12 +275,10 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink_of_plaqDev_le {r : ℝ} (h
       (∀ X ∈ ℓ.componentsIn ρ.treated Y₁, ∀ i hi, ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
         b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
           Z.labelData X i b.1 b.2 = V₀ i b.1 b.2) →
-      (∀ X ∈ ℓ.componentsIn ρ.treated Y₁, ∀ p ∈ plaquettesIn (ℓ.componentInterior X),
-        (∀ y ∈ plaqCorners p.1 p.2.1 p.2.2, y ∉ ℓ.Ω 1) → (plaqDev V₀.background p : ℝ) ≤ η) →
-      (ℓ.labelSeqOn 𝔟 Y₁).IsCentreFor 𝔟.hr 𝔟.hG (Y₁ ∩ ℓ.chainNewSupport ρ.treated) 𝔟.a₀v 𝔟.a₁v
+      (ℓ.labelSeqOn 𝔟 Y₁).IsCentreFor 𝔟.hr 𝔟.hG (Y₁ ∩ ℓ.supportPlus) 𝔟.a₀v 𝔟.a₁v
         (ℓ.thirdLink P ρ.treated 𝔟 Y₁ Z) (ℓ.backgroundField 𝔟.toCubeTestParams 𝔟.𝔱 V₀)
-          (2 * ((L : ℝ) ^ 2 * (6 * N * (K'.B₃ * ε₁ + η)))) ∧
-      IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) (Y₁ ∩ ℓ.chainNewSupport ρ.treated)
+          (2 * ((L : ℝ) ^ 2 * (K'.B₃ * ε₁))) ∧
+      IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) (Y₁ ∩ ℓ.supportPlus)
         (ℓ.thirdLink P ρ.treated 𝔟 Y₁ Z).data ε := by
   by_cases hG : G.LieInput
   swap
@@ -402,15 +292,15 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink_of_plaqDev_le {r : ℝ} (h
     exists_bondDeviation_averages_backgroundField_le (G := G) hr L
   -- the factor
   obtain ⟨A, hA₁A, h₂A, hA⟩ : ∃ A : ℝ, A₁ ≤ A ∧ 2 * A₂ ≤ A ∧
-      A₀ * (6 * N + (A₃ * (2 * A₂) + A₄)) ≤ A :=
-    ⟨A₁ + 2 * A₂ + A₀ * (6 * N + (A₃ * (2 * A₂) + A₄)), by
-      have : 0 ≤ A₀ * (6 * N + (A₃ * (2 * A₂) + A₄)) := by positivity
+      A₀ * (1 + (A₃ * (2 * A₂) + A₄)) ≤ A :=
+    ⟨A₁ + 2 * A₂ + A₀ * (1 + (A₃ * (2 * A₂) + A₄)), by
+      have : 0 ≤ A₀ * (1 + (A₃ * (2 * A₂) + A₄)) := by positivity
       linarith, by
-      have : 0 ≤ A₀ * (6 * N + (A₃ * (2 * A₂) + A₄)) := by positivity
+      have : 0 ≤ A₀ * (1 + (A₃ * (2 * A₂) + A₄)) := by positivity
       linarith, by linarith⟩
   refine ⟨min (min c₀ c₁) (min (min c₂ c₃) (min c₄ (1 / 2))), A, by positivity, hA₁.trans hA₁A, ?_⟩
   intro C hCL n ℓ P 𝔟 h𝔟 hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ V₀ VΛ Vn H H₀ PN hα₀ hα₁ hn hK hN hS h𝔱 hBc
-    hCd Y₁ Y₂ Y₃ Y hD hYW ε η hη hAε hε Z hZ hZ₁ hF hlabel hreg
+    Y₁ Y₂ Y₃ Y hD ε hAε hε Z hZ hZ₁ hF hlabel
   subst h𝔟
   have hY := hD.toHasChainCollars
   have hO := H.isOfMinimiser
@@ -426,10 +316,9 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink_of_plaqDev_le {r : ℝ} (h
     (add_nonneg (mul_nonneg hN.isPos.Cpf_nonneg hα₀.le) hα₁)
   have hBT₀ : 0 ≤ (1 + Kd.B₆) * T := mul_nonneg (by linarith) hT₀
   have hBBT₀ : 0 ≤ Kd.B₆ * ((1 + Kd.B₆) * T) := mul_nonneg hB₆ hBT₀
-  obtain ⟨s, hs⟩ : ∃ s, s = K'.B₃ * ε₁ + (1 + Kd.B₆) * T + Kd.B₆ * ((1 + Kd.B₆) * T) + α₀ + t + η :=
+  obtain ⟨s, hs⟩ : ∃ s, s = K'.B₃ * ε₁ + (1 + Kd.B₆) * T + Kd.B₆ * ((1 + Kd.B₆) * T) + α₀ + t :=
     ⟨_, rfl⟩
   have hs₀ : 0 ≤ s := by linarith
-  have hA₀' : 0 ≤ A := by linarith
   have hsε : A * s ≤ ε := by
     refine le_of_eq_of_le ?_ hAε
     rw [hs, hT, ht]
@@ -443,22 +332,20 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink_of_plaqDev_le {r : ℝ} (h
   have hεa : ε ≤ K'.B₃ * 𝔟.a₁v :=
     (Kd.le_of_Cd'_mul_le hε₀ hε).trans (le_mul_of_one_le_left
       (H.ε₁_pos.le.trans H.ε₁_le_a₁v) K'.one_le_B₃)
-  have hεa₀ : 30 * N * K'.B₃ * ε ≤ 𝔟.a₀v :=
-    hO.a₀v_eq ▸ K'.thirty_mul_B₃_mul_le_a₀v hCd hε₀ (hO.a₁v_eq ▸ hε)
   have hδ₀ : 0 ≤ A₂ * ((1 + Kd.B₆) * T) := mul_nonneg (by linarith) hBT₀
   have hδε : A₂ * ((1 + Kd.B₆) * T) ≤ ε := hle (by linarith) (by linarith) (by linarith)
   have ht₂ : 0 ≤ 2 * A₂ * (Kd.B₆ * ((1 + Kd.B₆) * T)) := mul_nonneg (by linarith) hBBT₀
   have ht₂ε : 2 * A₂ * (Kd.B₆ * ((1 + Kd.B₆) * T)) ≤ ε :=
     hle (by linarith) h₂A (by linarith)
   -- the first two links, and the deviation of the second one
-  obtain ⟨hfirst, hsecond⟩ := hlinks hCL rfl H hK hS h𝔱 hBc₁ hCd hD.isUnion₂ hD.isUnion₃ hY hYW
+  obtain ⟨hfirst, hsecond⟩ := hlinks hCL rfl H PN hK hS h𝔱 hBc₁ hD.isUnion₂ hD.isUnion₃ hY
     (ε := ε) (by
       refine le_of_eq_of_le ?_ (hle (by linarith) hA₁A
         (by linarith : K'.B₃ * ε₁ + (1 + Kd.B₆) * T ≤ s))
       rw [hT]
       ring) hε hZ
-  have hdev₂ := (hdata hCL rfl H hK hS h𝔱 hBc₂ hD.isUnion₂ hD.isUnion₃ hY.second hT.ge
-    (hδε.trans (hεa.trans hBc₂)) hZ).2 hfirst
+  have hdev₂ := (hdata hCL rfl H hK (hS.hasSupportBackgroundField PN) h𝔱 hBc₂ hD.isUnion₂
+    hD.isUnion₃ hY.second hT.ge (hδε.trans (hεa.trans hBc₂)) hZ).2 hfirst
   have HY₂ := hO.minimiserHyp_outerSeqOn hK hρ hL hD.isUnion₂
   have hmin := H.restrict_chainCutField_eq_axialMinimiser hK hD.isUnion₂ hsecond.nonneg hsecond.le
     hsecond.isRegularData
@@ -467,16 +354,16 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink_of_plaqDev_le {r : ℝ} (h
   have hY₁ : (C.grid (𝔟.eMc + 1) (by
       have := 𝔟.eMc_add_two_le; have := C.eM_le_mT; omega)).IsUnion Y₁ :=
     hD.isUnion₁.of_dvd (Scales.grid_side_dvd _ _ (Nat.le_add_right _ _))
-  have HY₁ := hO.minimiserHyp_labelSeqOn_chainNewSupport hK hρ hL hY₁
+  have HY₁ := hO.minimiserHyp_labelSeqOn hK (ℓ := ℓ) hY₁
+  obtain ⟨W, hW⟩ := hO.exists_support_toDomainSeq_eq_supportPlus ℓ
+  have hU := H₀.background_mem_regularFields hO hK hn H.ε₁_pos.le H.ε₁_le_a₁v
   have hdev : (ℓ.thirdLink P ρ.treated 𝔟 Y₁ Z).data.DeviationOnLayersLe (ℓ.labelSeqOn 𝔟 Y₁)
-      (Y₁ ∩ ℓ.chainNewSupport ρ.treated)
+      (Y₁ ∩ ℓ.supportPlus)
       (Data.averages 𝔟.hr (ℓ.backgroundField 𝔟.toCubeTestParams 𝔟.𝔱 V₀))
         (A₃ * (2 * A₂ * (Kd.B₆ * ((1 + Kd.B₆) * T))) + A₄ * t) := by
     refine DomainSeq.realLinkData_deviationOnLayersLe (fun j hj b hb hbW hbD ↦ ?_)
       fun j hj b hb hbW hbD ↦ ?_
     · -- the inner bonds
-      have hU := H₀.background_mem_regularFields hO hK hn H.ε₁_pos.le H.ε₁_le_a₁v
-      obtain ⟨W, hW⟩ := hO.exists_support_toDomainSeq_eq_supportPlus ℓ
       rw [H.realLabelData_eq H₀ hK hD.unionSites_subset hZ.restrict_base hF hlabel hbD hbW,
         backgroundField_eq, DomainSeq.averages_extend_background_of_mem_layerBonds hU.2
           ℓ.hasCollar_supportPlus (hO.minimiserHyp hK 𝔟.eMc_le_eM _ W).two_mul_L_le hbD]
@@ -497,54 +384,45 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink_of_plaqDev_le {r : ℝ} (h
       rw [ENNReal.ofReal_add (mul_nonneg (by linarith) ht₂) (mul_nonneg (by linarith) ht₀)]
       exact (bondDeviation_le_add _ (Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀) j) _ _).trans
         (add_le_add h₂ h₁)
-  -- the background is regular near the domain, for a support of the new sequence
-  obtain ⟨W, hW⟩ := hO.exists_support_chainNewSeq_eq_chainNewSupport hρ hL
-  have hm : 𝔟.eMc ≤ C.mT + C.k := by
-    have := 𝔟.eMc_add_two_le; have := C.eM_le_mT; omega
-  have hnbhd : (C.grid 𝔟.eMc hm).enlargeSites 1 (Y₁ ∩ ℓ.chainNewSupport ρ.treated) ⊆
-      ℓ.chainNewSupport ρ.treated :=
-    (CubeGrid.enlargeSites_mono _ 1 inter_subset_left).trans (hY.enlargeSites_subset.trans hYW)
-  have hregF := H₀.restrict_backgroundField_mem_regularFields hO hK hn H.ε₁_pos H.ε₁_le_a₁v
-    hD.unionSites_subset hnbhd hη hreg
-  obtain ⟨W', hW'⟩ : ∃ W' : ℓ.toDomainSeq.Support K'.eM₁ hO.eM₁_le K'.R₂,
-      W'.sites = ℓ.chainNewSupport ρ.treated :=
-    ⟨W.ofΩOneSubset ((hρ.Ω_subset_chainOldΩ 1).trans (Label.chainOldΩ_subset_chainNewΩ 1)), hW⟩
-  rw [← hW'] at hdev hZ₁ hregF ⊢
-  refine hcentre hCL rfl hO hK hS (D₀ := ℓ.toDomainSeq) W' 𝔟.eMc_le_eM ℓ.ord_le hY₁ hε₀
-    (hεa.trans hBc₀) hε hεa₀ le_rfl subset_union_right (by positivity)
+  -- the background is regular on the support
+  have hregF : restrict ℓ.supportPlus (ℓ.backgroundField 𝔟.toCubeTestParams 𝔟.𝔱 V₀) ∈
+      regularFields ℓ.toDomainSeq ℓ.supportPlus 𝔟.hG (K'.B₃ * ε₁) := by
+    rw [backgroundField_eq, restrict_extend]
+    exact hU.1
+  rw [← hW] at hdev hZ₁ hregF ⊢
+  refine hcentre hCL rfl hO hK hS (D₀ := ℓ.toDomainSeq) W 𝔟.eMc_le_eM ℓ.ord_le hY₁ hε₀
+    (hεa.trans hBc₀) hε hB₃₁
     (add_nonneg (mul_nonneg (by linarith) ht₂) (mul_nonneg (by linarith) ht₀)) ?_ hregF hdev hZ₁
     hZ.radius_eq hZ.bound_eq
   -- the size
   refine le_trans ?_ (hle (by positivity) hA le_rfl)
   rw [mul_assoc A₀ _ s]
   refine mul_le_mul_of_nonneg_left ?_ (by linarith)
-  have e₁ : 6 * N * (K'.B₃ * ε₁ + η) ≤ 6 * N * s :=
-    mul_le_mul_of_nonneg_left (by linarith) (by positivity)
   have e₂ : A₃ * (2 * A₂) * (Kd.B₆ * ((1 + Kd.B₆) * T)) ≤ A₃ * (2 * A₂) * s :=
     mul_le_mul_of_nonneg_left (by linarith) (by positivity)
   have e₃ : A₄ * t ≤ A₄ * s := mul_le_mul_of_nonneg_left (by linarith) (by linarith)
   linarith
 
 /-- **The third link is a regular centre for `U^{(0)}_n` at the new background** (Core,
-`def:chain-pair`(v), `prop:chain-real`): `exists_isCentreFor_thirdLink_of_plaqDev_le` for the data
-of `def:label-data` in the components.  There are `c > 0` and `A, A' ≥ 1`, depending on `G`, `r_G`
-and `L` only, with the following property.  Let the hypotheses of `exists_chainConfig_eq` hold:
+`def:chain-pair`(v), `prop:chain-real`): `exists_isCentreFor_thirdLink_of_labelData_eq` for the data
+of `def:label-data` in the components.  There are `c > 0` and `A ≥ 1`, depending on `G`, `r_G` and
+`L` only, with the following property.  Let the hypotheses of `exists_chainConfig_eq` hold:
 (H1)–(H3) and those of `lem:third-link-identity`, the numbers of the chain and of the operation, the
-domains of `def:chain-pair`, here with their layers and `Y ⊂ W⁺ ∪ 𝒵`, and in the components `X ⊆ Y₁`
-those of `lem:label-data-background`, with `Π^Θ_X ≠ 0`.  Let `Z` be formed at the new background
-with the radius `C_dε`, and with the data of `def:label-data` in the components.  If
-`A ((B₃ + B₆C_d(1 + B₆)²)ε₁ + α₀ + B₂(C_pf α₀ + α₁) + 2B₃a_⋆ + 4δ'_h) ≤ ε`, for the order `h` of
-the operation, and `C'_dε ≤ a^v_1`, the third link of `Z` is a centre for `U^{(0)}_n`, whose
-averages are regular with `12 N L²(B₃ε₁ + A'(2B₃a_⋆ + 4δ'_h))`, and its data are regular with `ε`.
+domains of `def:chain-pair`, here with their layers, and in the components `X ⊆ Y₁` those of
+`lem:label-data-background`, with `Π^Θ_X ≠ 0`.  Let `Z` be formed at the new background with the
+radius `C_dε`, and with the data of `def:label-data` in the components.  If
+`A ((B₃ + B₆C_d(1 + B₆)²)ε₁ + α₀ + B₂(C_pf α₀ + α₁)) ≤ ε` and `C'_dε ≤ a^v_1`, the third link of `Z`
+is a centre for `U^{(0)}_n`, whose averages are regular with `2L²B₃ε₁`, and its data are regular
+with `ε`.
 
-* **The numbers.**  `ε₁`, `α₀`, `α₁`, `a_⋆` and `δ'_h` are chosen after `C'_d`, so that
+* **The numbers.**  `ε₁`, `α₀` and `α₁` are chosen after `C'_d`, so that
   `ε = a^v_1/C'_d` is possible (`MinimiserConstants.IsChainNumbers.exists_le`).
 * **The gauge.**  `V₀` is any field with these hypotheses.  Where the chain is formed at the
   transformed fields, the theorem is used for `V₀.gauge v`.
 * **The isometry** `R X` is one for each component; a constant family gives the statement with one.
 -/
 theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
-    ∃ c A A' : ℝ, 0 < c ∧ 1 ≤ A ∧ 1 ≤ A' ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n}
+    ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n}
       {P : ROperationParams} {𝔫 : StageNumbers C G}, 𝔫.cubeTest.r = r → ∀ {hL : 28 ≤ C.L}
       {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P.toOperationParams}
       {K' : MinimiserConstants G 𝔫.toBoundaryParams.r C.L} {Kd : BackgroundFieldNumbers}
@@ -553,19 +431,19 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink {r : ℝ} (hr : G.IsLogRad
       (_ : ρ.ChainHyp 𝔫.toBoundaryParams hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
       (_ : ThirdLinkHyp hρ 𝔫.toBoundaryParams hL ε₁ α₀ α₁ V W₀ V₀), 0 < α₀ → 0 ≤ α₁ → n ≠ 0 →
       ∀ {PN : PropagatorNumbers C.L K'.R₂},
-      K'.IsChainNumbers 𝔫.cubeTest.hr 𝔫.cubeTest.hG PN Kd K c c' → 15 * N ≤ Kd.Cd' →
+      K'.IsChainNumbers 𝔫.cubeTest.hr 𝔫.cubeTest.hG PN Kd K c c' →
       K'.IsStageSetting 𝔫.cubeTest.hr 𝔫.cubeTest.hG eMc c' 𝔫 P n →
       -- the domains
       ∀ {Y₁ Y₂ Y₃ Y : Finset (Site C.size)},
-      ℓ.IsChainDomains 𝔫.toBoundaryParams ρ.treated Y₁ Y₂ Y₃ Y → Y ⊆ ℓ.chainNewSupport ρ.treated →
+      ℓ.IsChainDomains 𝔫.toBoundaryParams ρ.treated Y₁ Y₂ Y₃ Y →
       ∀ {ε : ℝ}, A * ((K'.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2) * ε₁ + α₀ +
-        K.B₂ * (K.Cpf * α₀ + α₁) + (K'.B₃ * (2 * P.aStar) + 4 * P.δ' (P.oldOrder n))) ≤ ε →
+        K.B₂ * (K.Cpf * α₀ + α₁)) ≤ ε →
       Kd.Cd' * ε ≤ 𝔫.cubeTest.a₁v →
       -- the centre
       ∀ {Z : ℓ.ChainCentre G},
       ρ.IsNewBackgroundCentre 𝔫.toBoundaryParams hL hρ Kd ε V W₀ VΛ Vn Y₂ Y₃ Z →
       Z.field₁ = (axialMinimiser 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁)
-        (Y₁ ∩ ℓ.chainNewSupport ρ.treated) 𝔫.cubeTest.hG
+        (Y₁ ∩ ℓ.supportPlus) 𝔫.cubeTest.hG
           (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
             (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams Y₁ Z).data).extend
               (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀) →
@@ -589,76 +467,36 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink {r : ℝ} (hr : G.IsLogRad
       Z.HasLabelData (𝒳 := ℓ.componentsIn ρ.treated Y₁)
         (fun X hX ↦ hρ X (mem_componentsIn.1 hX).1) hL 𝔫 ZX →
       (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreFor 𝔫.cubeTest.hr 𝔫.cubeTest.hG
-        (Y₁ ∩ ℓ.chainNewSupport ρ.treated) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
+        (Y₁ ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
         (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams Y₁ Z)
-        (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀) (2 * ((L : ℝ) ^ 2 * (6 * N * (K'.B₃ * ε₁ +
-          A' * (K'.B₃ * (2 * P.aStar) + 4 * P.δ' (P.oldOrder n)))))) ∧
+        (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀) (2 * ((L : ℝ) ^ 2 * (K'.B₃ * ε₁))) ∧
       IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁)
-        (Y₁ ∩ ℓ.chainNewSupport ρ.treated)
+        (Y₁ ∩ ℓ.supportPlus)
         (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams Y₁ Z).data ε := by
   by_cases hG : G.LieInput
   swap
-  · exact ⟨1, 1, 1, one_pos, le_rfl, le_rfl, fun {_} _ {_ _ _ 𝔫} ↦ absurd 𝔫.cubeTest.hG hG⟩
-  obtain ⟨c₁, A₁, hc₁, hA₁, hcentre⟩ :=
-    exists_isCentreFor_thirdLink_of_plaqDev_le (G := G) hr L
-  obtain ⟨c₂, A₂, hc₂, hA₂, hlabel⟩ := IsSmallOld.exists_isRegularData_realLabelData hr hG L
-  obtain ⟨c₃, hc₃, havg⟩ := exists_complexAverages_eq_stageData (G := G) hr L
-  refine ⟨min c₁ (min c₂ c₃), A₁ * A₂, A₂, by positivity, one_le_mul_of_one_le_of_one_le hA₁ hA₂,
-    hA₂, ?_⟩
-  intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd K ε₁ α₀ α₁ c' V W₀ V₀ VΛ Vn eMc H H₀ hα₀ hα₁ hn PN hN hCd hO
-    Y₁ Y₂ Y₃ Y hD hYW ε hAε hε Z hZ hZ₁ R s z Θ ZX hV hDX hZX hZl
+  · exact ⟨1, 1, one_pos, le_rfl, fun {_} _ {_ _ _ 𝔫} ↦ absurd 𝔫.cubeTest.hG hG⟩
+  obtain ⟨c₁, A, hc₁, hA, hcentre⟩ :=
+    exists_isCentreFor_thirdLink_of_labelData_eq (G := G) hr L
+  obtain ⟨c₂, hc₂, havg⟩ := exists_complexAverages_eq_stageData (G := G) hr L
+  refine ⟨min c₁ c₂, A, by positivity, hA, ?_⟩
+  intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd K ε₁ α₀ α₁ c' V W₀ V₀ VΛ Vn eMc H H₀ hα₀ hα₁ hn PN hN hO
+    Y₁ Y₂ Y₃ Y hD ε hAε hε Z hZ hZ₁ R s z Θ ZX hV hDX hZX hZl
   subst h𝔫 hCL
   have hK := hO.minimiserSetting.isMinimalOrbit
-  have h𝔱 := hO.usesMeanTransports
   have hBc := hN.B₃_mul_a₁v_le
   rw [← H.isOfMinimiser.a₁v_eq] at hBc
   simp only [le_min_iff] at hBc
-  -- the numbers
-  have hB₆ := Kd.B₆_nonneg
-  have hB₃ := K'.B₃_nonneg
-  have ha : 0 ≤ 2 * P.aStar := by have := P.aStar_pos; linarith
-  have hδ : 0 ≤ 4 * P.δ' (P.oldOrder n) := by have := P.δ'_pos (P.oldOrder n); linarith
-  obtain ⟨w, hw⟩ : ∃ w, w = K'.B₃ * (2 * P.aStar) + 4 * P.δ' (P.oldOrder n) := ⟨_, rfl⟩
-  have hBa : 0 ≤ K'.B₃ * (2 * P.aStar) := mul_nonneg hB₃ ha
-  have hw₀ : 0 ≤ w := by linarith
-  obtain ⟨x, hx⟩ : ∃ x, x = (K'.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2) * ε₁ + α₀ +
-      K.B₂ * (K.Cpf * α₀ + α₁) := ⟨_, rfl⟩
-  have hx₀ : 0 ≤ x := by
-    have := H.ε₁_pos
-    have := hN.isPos.B₂_nonneg
-    have := hN.isPos.Cpf_nonneg
-    have := zero_le_one.trans Kd.one_le_Cd
-    rw [hx]
-    positivity
-  rw [← hx, ← hw] at hAε
-  have hxw : A₁ * (x + A₂ * w) ≤ ε := by
-    refine le_trans ?_ hAε
-    rw [show A₁ * A₂ * (x + w) = A₁ * (A₂ * x + A₂ * w) by ring]
-    exact mul_le_mul_of_nonneg_left (add_le_add_left (le_mul_of_one_le_left hx₀ hA₂) _)
-      (by linarith)
-  have hwε : w ≤ ε := (le_add_of_nonneg_left hx₀).trans ((le_mul_of_one_le_left
-    (add_nonneg hx₀ hw₀) (one_le_mul_of_one_le_of_one_le hA₁ hA₂)).trans hAε)
-  have hεa := Kd.le_of_Cd'_mul_le (hw₀.trans hwε) hε
-  have hεB : ε ≤ K'.B₃ * 𝔫.cubeTest.a₁v :=
-    hεa.trans (le_mul_of_one_le_left ((hw₀.trans hwε).trans hεa) K'.one_le_B₃)
-  have hεc : ε ≤ c₂ := hεB.trans hBc.2.1
-  have hac : 2 * P.aStar ≤ K'.a₁v :=
-    ((le_mul_of_one_le_left ha K'.one_le_B₃).trans (by linarith)).trans
-      (hεa.trans_eq H.isOfMinimiser.a₁v_eq)
-  have hε₁c : K'.B₃ * ε₁ ≤ c₃ := (mul_le_mul_of_nonneg_left H.ε₁_le_a₁v hB₃).trans hBc.2.2
+  have hε₁c : K'.B₃ * ε₁ ≤ c₂ :=
+    (mul_le_mul_of_nonneg_left H.ε₁_le_a₁v K'.B₃_nonneg).trans hBc.2
+  refine hcentre rfl rfl H H₀ hα₀ hα₁ hn hK hN.toIsExpansionNumbers hN.hasSupportMovedMinimiser
+    hO.usesMeanTransports hBc.1 hD hAε hε hZ hZ₁ (hρ.oldField_eq_of_labelDataHyp hDX)
+    fun X hX i hi b hb hbX ↦ ?_
   -- the recursion gives the data of the stages in the components
-  have hrec (X) (hX : X ∈ ℓ.componentsIn ρ.treated Y₁) :
-      (hρ X (mem_componentsIn.1 hX).1).RecoversStages hL 𝔫 V₀ (ZX X).data :=
+  have hrec : (hρ X (mem_componentsIn.1 hX).1).RecoversStages hL 𝔫 V₀ (ZX X).data :=
     MinimiserConstants.IsStageFieldConstant.recoversStages _ hL hN.isStageFieldConstant hO
       (havg rfl rfl H hK hε₁c hZ.restrict_base (mem_componentsIn.1 hX).1 (hV X hX)) (hDX X hX)
         (hZX X hX)
-  rw [← hw]
-  refine hcentre rfl rfl H H₀ hα₀ hα₁ hn hK hN.toIsExpansionNumbers hN.hasSupportBackgroundField h𝔱
-    hBc.1 hCd hD hYW (η := A₂ * w) (mul_nonneg (by linarith) hw₀) (hx ▸ hxw) hε hZ hZ₁
-    (hρ.oldField_eq_of_labelDataHyp hDX) (fun X hX i hi b hb hbX ↦ ?_) fun X hX p hp hpΩ ↦ ?_
-  · rw [hZl X hX, (hZX X hX).coord_eq, (hrec X hX).data_zero_eq i hi b hb hbX]
-  · exact (hrec X hX).plaqDev_background_le (hw ▸ hlabel hO.minimiserSetting hO.κs_pos hO.κs_le hac
-      (by linarith) (by linarith) (hDX X hX).operationGaugeProduct_ne_zero
-        (hrec X hX) (P.oldOrder_le n)) hp hpΩ
+  rw [hZl X hX, (hZX X hX).coord_eq, hrec.data_zero_eq i hi b hb hbX]
 
 end CoreLean.WilsonLoop.Label

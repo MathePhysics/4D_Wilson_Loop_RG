@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.FreeActionStationary
 public import CoreLean.WilsonLoop.Core.LabelDataAverages
 public import CoreLean.WilsonLoop.Core.LabelDataOrders
 public import CoreLean.WilsonLoop.Core.LabelDataZeroCoordinates
+public import CoreLean.WilsonLoop.Core.StageActionSupport
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LocalExtrOfReal
 
 /-!
@@ -64,7 +65,7 @@ theorem Label.IsSmallOld.exists_isLocalMin_action_realLabelConfig (hr : G.IsLogR
       ∀ {E : Type*} [TopologicalSpace E] {B : E → ℓ.StageCoordinates P X 𝔫.cubeTest.hG} {p₀ : E},
       B p₀ = (fun _ _ ↦ 0) →
       (∀ᶠ p in 𝓝 p₀, (∀ m, P.oldOrder n + m ≤ n → IsRegularData 𝔫.cubeTest.hr
-        (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+        (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
           (hX.realLabelData hL 𝔫 V (B p) m) a) ∧ ∀ m hm, ‖(B p).toForms m hm‖ ≤ c) →
       ContinuousAt (fun p ↦ hX.realLabelConfig hL 𝔫 V (B p) 0) p₀ →
       IsLocalMin (fun p ↦ (hX.realLabelConfig hL 𝔫 V (B p) 0).action) p₀ := by
@@ -96,7 +97,7 @@ theorem Label.IsSmallOld.exists_isLocalMin_action_realLabelConfig (hr : G.IsLogR
   have hreg' := (localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL ha haK hV).1
   -- near `p₀` the configurations satisfy the constraints of the problem for `V`
   have hnear : ∀ᶠ p in 𝓝 p₀, hX.realLabelConfig hL 𝔫 V (B p) 0 ∈
-      regularFields (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      regularFields (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         𝔫.cubeTest.hG 𝔫.cubeTest.a₀v := by
     exact hcont.eventually (eventually_mem_regularFields_of_lt (Set.mem_of_eq_of_mem hU₀ hreg')
       ((K.B₃_mul_lt_a₀v haK).trans_eq hS.a₀v_eq.symm))
@@ -173,17 +174,19 @@ theorem HasSupportMovedMinimiser.exists_hasFDerivAt_action_pairLabelConfig {K : 
   have hA₀' : 0 < A₀ := by linarith
   have hB₃ := K.B₃_pos
   have ha₁ := K.a₁v_pos
-  refine ⟨Kc, min c₁ (min c₂ (min (K.a₁v / A₀) (c₃ / (K.B₃ * A₀)))), hKc, by positivity,
-    fun a ha hac ↦ ?_⟩
+  have hCd' := Kd.Cd'_pos
+  refine ⟨Kc, min (min c₁ (K.a₁v / Kd.Cd')) (min c₂ (min (K.a₁v / A₀) (c₃ / (K.B₃ * A₀)))), hKc,
+    by positivity, fun a ha hac ↦ ?_⟩
   simp only [le_min_iff] at hac
-  obtain ⟨hac₁, hac₂, hac₃, hac₄⟩ := hac
+  obtain ⟨⟨hac₁, haK⟩, hac₂, hac₃, hac₄⟩ := hac
+  rw [le_div_iff₀' hCd'] at haK
   rw [le_div_iff₀' hA₀'] at hac₃
   rw [le_div_iff₀' (by positivity), mul_assoc] at hac₄
   obtain ⟨c, hc, hrec⟩ := hrec a ha hac₁
-  refine ⟨min (c / 2) (min c₁ (min (a / 2) (min c₂ c₃))), by positivity, ?_⟩
+  refine ⟨min (min (c / 2) (1 / 18)) (min c₁ (min (a / 2) (min c₂ c₃))), by positivity, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX Z hZ y hy hyc hZc W hW
   simp only [le_min_iff] at hyc
-  obtain ⟨hyc, hyc₁, hya, hyc₂, hyc₃⟩ := hyc
+  obtain ⟨⟨hyc, hyc₉⟩, hyc₁, hya, hyc₂, hyc₃⟩ := hyc
   have hyy : y ≤ Kc ^ P.depth * y := le_mul_of_one_le_left hy.le (one_le_pow₀ hKc)
   -- the family of the rows of the data of the last stage
   obtain ⟨ι, _, V, hVan, hVmove, hVreal, hVall⟩ := Data.exists_moveFamily hG Z.data
@@ -197,10 +200,10 @@ theorem HasSupportMovedMinimiser.exists_hasFDerivAt_action_pairLabelConfig {K : 
       ((add_le_add ((A.norm_toForms_le m hm).trans hA) (hZc m hm)).trans_eq (two_mul y).symm))
   have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
   obtain ⟨F, hF⟩ : ∃ F : (ι → Mat) × ℓ.ComplexStageCoordinates P X 𝔫.cubeTest.hG → ℂ, F = fun e ↦
-    plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) 1
+    plaquetteActionOn (ℓ.componentSupport X) 1
       (hX.pairLabelConfig hL 𝔫 Z (V e.1) e.2.toForms 0) := ⟨_, rfl⟩
   have hconf (v) (hv : v ∈ rowPolydiscC G ι y) (b) (hb : b ∈ bondsIn
-      ((C.pi n ℓ.ord_le).unionSites X)) : AnalyticAt ℂ
+      (ℓ.componentSupport X)) : AnalyticAt ℂ
         (fun e : (ι → Mat) × ℓ.ComplexStageCoordinates P X 𝔫.cubeTest.hG ↦
           (hX.pairLabelConfig hL 𝔫 Z (V e.1) e.2.toForms 0 b.1 b.2 : Mat)) (v, 0) :=
     ((hstage v hv 0 (by rw [norm_zero]; exact hy.le)).1.analyticAt_of_data (e₀ := (v, 0))
@@ -208,7 +211,7 @@ theorem HasSupportMovedMinimiser.exists_hasFDerivAt_action_pairLabelConfig {K : 
       (A := fun e ↦ e.2.toForms)
       (fun i _ b _ ↦ (hVan i b.1 b.2 v).comp_of_eq analyticAt_fst rfl)
       (fun m hm ↦ Label.ComplexStageCoordinates.analyticAt_toForms analyticAt_snd m hm)
-      (Nat.zero_le _)).2 b hb
+      (Nat.zero_le _)).2 b (bondsIn_mono (ℓ.componentSupport_subset X) hb)
   have hFan (v) (hv : v ∈ rowPolydiscC G ι y) : AnalyticAt ℂ F (v, 0) := by
     rw [hF]
     exact analyticOnNhd_plaquetteActionOn (s := {(v, 0)}) _ 1
@@ -244,7 +247,7 @@ theorem HasSupportMovedMinimiser.exists_hasFDerivAt_action_pairLabelConfig {K : 
         exact h.mono subset_rfl (mul_le_mul_of_nonneg_right
           (pow_le_pow_right₀ hKc (Nat.sub_le _ _)) (by positivity))
     have hconfR (t : ℝ) (ht : ‖(t : ℂ) • δ‖ ≤ y) (b) (hb : b ∈ bondsIn
-        ((C.pi n ℓ.ord_le).unionSites X)) : hX.pairLabelConfig hL 𝔫 Z (V v)
+        (ℓ.componentSupport X)) : hX.pairLabelConfig hL 𝔫 Z (V v)
           (Label.ComplexStageCoordinates.toForms ((t : ℂ) • δ)) 0 b.1 b.2 =
             (hX.realLabelConfig hL 𝔫 V' (B t) 0 ⟨b, hb⟩ : GLN) := by
       rw [hV', hBt]
@@ -284,15 +287,8 @@ theorem HasSupportMovedMinimiser.exists_hasFDerivAt_action_pairLabelConfig {K : 
       (0, fun j b ↦ LieSpace.toLieC 𝔫.cubeTest.hG (β j b))) hG (fun v hv ↦ ?_) (hzero β) hv
     exact ((hFan v hv).fderiv.comp_of_eq (analyticAt_id.prod analyticAt_const) rfl).clm_apply
       analyticAt_const
-  have hD : HasFDerivAt (fun A : ℓ.ComplexStageCoordinates P X 𝔫.cubeTest.hG ↦ F (v, A))
-      ((fderiv ℂ F (v, 0)).comp (ContinuousLinearMap.inr ℂ _ _)) 0 :=
-    (hFan v hv).differentiableAt.hasFDerivAt.comp _ (hasFDerivAt_prodMk_right v 0)
-  convert hD using 1
-  · funext A
-    rw [hF]
-    dsimp only
-    rw [(hX.pairLabelData_congr hL Z A.toForms hvW (Nat.zero_le _)).2]
-  · symm
+  have hL₀ : (fderiv ℂ F (v, 0)).comp (ContinuousLinearMap.inr ℂ (ι → Mat)
+      (ℓ.ComplexStageCoordinates P X 𝔫.cubeTest.hG)) = 0 := by
     ext A
     -- `A` is a sum `A₁ + iA₂` of real directions
     have hsplit (j) (b) : ∃ X₁ X₂ : LieSpace 𝔫.cubeTest.hG, A j b =
@@ -306,5 +302,33 @@ theorem HasSupportMovedMinimiser.exists_hasFDerivAt_action_pairLabelConfig {K : 
     simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply]
     rw [hzeroC A₁, hzeroC A₂]
     simp
+  have hD : HasFDerivAt (fun A : ℓ.ComplexStageCoordinates P X 𝔫.cubeTest.hG ↦ F (v, A))
+      ((fderiv ℂ F (v, 0)).comp (ContinuousLinearMap.inr ℂ _ _)) 0 :=
+    (hFan v hv).differentiableAt.hasFDerivAt.comp _ (hasFDerivAt_prodMk_right v 0)
+  rw [hL₀] at hD
+  -- the plaquettes of `X` off `W⁺` do not depend on the coordinates
+  have hoff : ∀ᶠ A : ℓ.ComplexStageCoordinates P X 𝔫.cubeTest.hG in 𝓝 0,
+      plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) 1
+        (hX.pairLabelConfig hL 𝔫 Z (V v) A.toForms 0) = F (v, A) +
+          (plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) 1 (hX.pairLabelConfig hL 𝔫 Z (V v)
+            (0 : ℓ.ComplexStageCoordinates P X 𝔫.cubeTest.hG).toForms 0) - F (v, 0)) := by
+    have hball : ∀ᶠ A : ℓ.ComplexStageCoordinates P X 𝔫.cubeTest.hG in 𝓝 0, ‖A‖ ≤ y :=
+      (continuous_norm.continuousAt.eventually (gt_mem_nhds (by simpa using hy))).mono
+        fun A hA ↦ hA.le
+    refine hball.mono fun A hA ↦ ?_
+    have hmv (B : ℓ.ComplexStageCoordinates P X 𝔫.cubeTest.hG) (hB : ‖B‖ ≤ y) :=
+      ((hstage v hv B hB).2 0 (by omega)).isMoveOn
+    have h := hS.plaquetteActionOn_pairLabelConfig_sub_eq hMc h𝔫 (by positivity : 0 ≤ 2 * a) haK hZ
+      (by omega : P.oldOrder n + 0 ≤ n) (s := Kc ^ (P.depth - 0) * (2 * y)) (by positivity)
+      (by rw [Nat.sub_zero]; nlinarith only [Kd.one_le_Cd, hya, ha])
+      (by rw [Nat.sub_zero]; linarith only [hyc₉])
+      (hmv 0 (by rw [norm_zero]; exact hy.le)) (hmv A hA) ((C.pi n ℓ.ord_le).unionSites X) 1
+    change _ = plaquetteActionOn (ℓ.componentSupport X) 1 _ -
+      plaquetteActionOn (ℓ.componentSupport X) 1 _ at h
+    simp only [hF]
+    linear_combination h
+  convert (hD.add_const _).congr_of_eventuallyEq hoff using 1
+  funext A
+  rw [(hX.pairLabelData_congr hL Z A.toForms hvW (Nat.zero_le _)).2]
 
 end CoreLean.WilsonLoop

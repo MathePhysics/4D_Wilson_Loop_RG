@@ -168,7 +168,7 @@ theorem HasSupportMovedMinimiser.exists_isMoveOn_pairLabelData_of_lt
     (hB₆q.trans hbq.1) hV).2
   have H := h𝔫.minimiserHyp_stageLocalSeq hX hL (m + 1)
   have ha₁ : a ≤ K.a₁v := by nlinarith [Kd.one_le_Cd, Kd.one_add_four_mul_Cd_le]
-  have hreg : SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) (Z.field (m + 1)) ∈
+  have hreg : SupportField.restrict (ℓ.componentSupport X) (Z.field (m + 1)) ∈
       regularFields (hX.stageLocalSeq hL 𝔫 (m + 1)) _ hG (K.B₃ * a) := by
     rw [hZ.restrict_field (m + 1) hm]
     exact h𝔫.realLabelConfig_mem_regularFields ha ha₁ (hZ.isRegularData (m + 1) hm)
@@ -178,10 +178,10 @@ theorem HasSupportMovedMinimiser.exists_isMoveOn_pairLabelData_of_lt
   obtain ⟨T, hTmem⟩ : ∃ T : Finset (Fin 4 × Site (C.cellNum (P.oldOrder n + m))), ∀ b, b ∈ T ↔
       b ∈ C.bondsMeeting (P.oldOrder n + m) hj.le
           ((hX.stageLocalSeq hL 𝔫 (m + 1)).Ω (P.oldOrder n + m)) ∧
-        C.bondCells hj.le b ⊆ (C.pi n ℓ.ord_le).unionSites X := by
+        C.bondCells hj.le b ⊆ ℓ.componentSupport X := by
     classical exact ⟨(C.bondsMeeting (P.oldOrder n + m) hj.le
       ((hX.stageLocalSeq hL 𝔫 (m + 1)).Ω (P.oldOrder n + m))).filter fun b ↦
-        C.bondCells hj.le b ⊆ (C.pi n ℓ.ord_le).unionSites X, fun _ ↦ Finset.mem_filter⟩
+        C.bondCells hj.le b ⊆ ℓ.componentSupport X, fun _ ↦ Finset.mem_filter⟩
   have hTf (b) (hb : b ∈ ℓ.stageFineBonds P X (P.oldOrder n + m) hm) : b ∈ T := by
     have hb' : (b.1, b.2.cast (ℓ.cellNum_eq_of_lt hm)) ∈
         (ℓ.stageCoordinateSets P X (P.oldOrder n + m) hm).fine := by

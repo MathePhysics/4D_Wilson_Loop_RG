@@ -165,7 +165,7 @@ theorem IsWilsonPartCentreAt.areBodyCentresRegular {hX : X ∈ 𝒳} {c₉ B₈ 
   · rw [inter_chainOuterRegion_inter_eq (P := P) (𝒳 := 𝒳)
       (h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (k := 1) (by norm_num))]
     exact z₂
-  · obtain ⟨W, hW⟩ := h𝔟.exists_support_labelSeqOn_chainNewSupport h𝒳 hL
+  · obtain ⟨W, hW⟩ := h𝔟.exists_support_labelSeqOn_supportPlus ℓ
       (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi
         (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0)))
     have hreg := h.body_isRegularData

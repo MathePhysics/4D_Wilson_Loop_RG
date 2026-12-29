@@ -281,14 +281,14 @@ theorem exists_hasThirdLinkBound {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInp
       (H.labelDataHyp_field hX)
     let U : GField G C.size := ((hρ X hX).stageMinimiser hL 𝔫 P.depth
       (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge v) P.depth)).extend 1
-    have hU : restrict ((C.pi n ℓ.ord_le).unionSites X) U = (hρ X hX).stageMinimiser hL 𝔫 P.depth
+    have hU : restrict (ℓ.componentSupport X) U = (hρ X hX).stageMinimiser hL 𝔫 P.depth
         (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge v) P.depth) :=
       restrict_extend _ _
     have h₁ := H₁ hS hO.usesMeanTransports hO.κs_pos hO.κs_le hKd hMc hBa.1 (fun j hj hjn ↦
       hT hj hjn.le (by linarith) (by linarith) (by
         have := mul_le_mul_of_nonneg_left haε K.B₃_nonneg
         have h1 : 0 ≤ Kd.B₆ * (K.B₃ * ε₁ + ϑ) := by positivity
-        linarith [hδ j])) hΘv hW hU hi b hb hbX
+        linarith [hδ j])) hΘv hW hU hi b hb hbX hbW
     have hcut : AreSmallOld.LastStageCutHyp hρ hX hL 𝔫
         ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v)
         (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge v) P.depth) W₀ ε₁

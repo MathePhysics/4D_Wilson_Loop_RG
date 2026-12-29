@@ -151,8 +151,9 @@ variable {h𝒳 hL 𝔫 hX}
 end in `Λ_X`; let `B'` have values in `𝔤` with `‖B'‖ ≤ δ`; let `F` be the field of the label on the
 bonds with an end in `W_h^{∼1}`, with regular data of the inner problem; and let the data of `c₂`
 be on the bonds of the layers the averages of a gauge field `F₂`, regular with `a`, whose minimal
-configuration is `F₂`.  Then the data `W` of the last stage are those of a field `V`, for which the
-two sides of the glued field of `F` and `F₂` are near the last stage, within `δ + ϑ`. -/
+configuration is `F₂`.  Then the data `W` of the last stage are, on the support `X ∩ W⁺`, those of
+a field `V`, for which the two sides of the glued field of `F` and `F₂` are near the last stage,
+within `δ + ϑ`. -/
 theorem IsRealLabelStagesAt.exists_isGluedNear {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
     {L eMc : ℕ} {K : MinimiserConstants G r L} (hS : 𝔫.MinimiserSetting K hr hG eMc)
     {a ϑ δ : ℝ} {V' : GField G (C.cellNum n)} {W F : Data G C.toScales} {F₂ : GField G C.size}
@@ -183,19 +184,19 @@ theorem IsRealLabelStagesAt.exists_isGluedNear {r : ℝ} {hr : G.IsLogRadius r} 
           𝔫.cubeTest.hG (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG)
             𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v (Data.averages 𝔫.cubeTest.hr F₂)) :
     ∃ V : Data G C.toScales,
-      W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth V) ∧
       h𝒳.IsGluedNear hX hL 𝔫 k V F (Data.averages 𝔫.cubeTest.hr F₂) F₂ a (δ + ϑ) := by
   obtain ⟨V, W₀, hWV, hVn, hVF, hW₀, hVW₀⟩ :=
     (h𝒳 X hX).exists_stageData_of_lastStageData hL 𝔫 𝔫.cubeTest.hG h.data_eq hV' hB
-  have hW : W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+  have hW : W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
       ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth V) :=
     hWV ▸ (h𝒳 X hX).supportStageData_eqOnLayers hL 𝔫 P.depth V
   have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel (h𝒳 X hX).isActive.depth_lt.le
   have HS := hS.minimiserHyp_stageLocalSeq (h𝒳 X hX) hL P.depth
   -- the last stage
   have hstage : IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth V) a := by
+      (ℓ.componentSupport X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth V) a := by
     have := h.isRegularData_stage P.depth hdepth.le
     rw [(h𝒳 X hX).realLabelData_of_not_lt hL 𝔫 (by omega)] at this
     exact (hW.isRegularData_iff HS.toMinimiserUniquenessHyp.two_mul_L_le HS.hasCollar).1 this
@@ -243,7 +244,7 @@ Let the data `D_h` of the field `F` of the term be regular with `a` in every com
 of the label next to `W_h(X)`.  Let the centre of `c₂` be regular with a small polydisc, and `c₂` on
 its support a gauge field `F₂` with plaquettes of the size `α`, `L²α ≤ c` and `2L²α ≤ a`.  Then the
 two sides of the glued field of `F` and `F₂` are near the last stage of `X`, within `δ + ϑ`, for a
-field `V` of which the data `W` of the last stage are formed. -/
+field `V` of which the data `W` of the last stage are formed on the support `X ∩ W⁺`. -/
 theorem exists_forall_isGluedNear_of_isRealMinimiser {r : ℝ} (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {K : MinimiserConstants G r L}, K.IsMinimalOrbit hr hG →
@@ -279,7 +280,7 @@ theorem exists_forall_isGluedNear_of_isRealMinimiser {r : ℝ} (hr : G.IsLogRadi
             (h𝒳.bodySecondData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃) F₂ α →
       0 ≤ α → (L : ℝ) ^ 2 * α ≤ c → 2 * ((L : ℝ) ^ 2 * α) ≤ a →
       ∃ V : Data G C.toScales,
-        W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+        W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
           ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth V) ∧
         h𝒳.IsGluedNear hX hL 𝔫 1 V F (Data.averages 𝔫.cubeTest.hr F₂) F₂ a (δ + ϑ) := by
   obtain ⟨c, hc, Hreg⟩ :=
@@ -302,9 +303,9 @@ theorem exists_forall_isGluedNear_of_isRealMinimiser {r : ℝ} (hr : G.IsLogRadi
       hpoly.bound_mul_radius_le hF₂.defined hF₂.eq hα hαc hαv
         fun i hi ↦ hF₂.plaqDev_le i (hi.trans ℓ.ord_le)
   exact h.exists_isGluedNear hS (by norm_num) hϑ hδ hV' hB hFX
-    (h𝒳.isRegularData_chainInnerData (𝔟 := 𝔫.toBoundaryParams) hL rfl ha hF _) hdata
-      (hreg.mono hαa) (hZ.restrict_eq_axialMinimiser H.toMinimiserUniquenessHyp H.hasCollar hdata
-        (hreg.mono hαv) hF₂.defined hF₂.eq)
+    (h𝒳.isRegularData_chainInnerData_of_oldNbhd (𝔟 := 𝔫.toBoundaryParams) hL rfl ha hF _)
+      hdata (hreg.mono hαa) (hZ.restrict_eq_axialMinimiser H.toMinimiserUniquenessHyp H.hasCollar
+        hdata (hreg.mono hαv) hF₂.defined hF₂.eq)
 
 end Label.AreSmallOld
 

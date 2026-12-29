@@ -169,20 +169,26 @@ variable [NeZero N] {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationP
 
 /-- **The centre `Z` consists of bases of the background field** (Core, `def:label-data`(ii),
 `thm:background-field` with `thm:support`): at every stage `m ≤ N` the field of `Z` is a
-continuation of the configuration `c^{(m)}_X[U]`, and it is a base of the background field on `X`
-for the regular data `𝖵^{(m)}_X[U]`, with the radius and the bound of `Z`. -/
+configuration `c^{(m)}_X[U]`, continued by the data of layer zero, and it is a base of the
+background field on `X` for the regular data `𝖵^{(m)}_X[U]`, with the radius and the bound of `Z`.
+-/
 structure IsBackgroundCentre (Z : ℓ.RealCentre P X 𝔫.cubeTest.hG) : Prop where
-  /-- The field is a continuation of the configuration of the stage. -/
-  restrict_field : ∀ m, P.oldOrder n + m ≤ n →
-    SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) (Z.field m) =
-      hX.realLabelConfig hL 𝔫 Z.data Z.coord m
+  /-- The field is the configuration of the stage, continued by the data of layer zero. -/
+  field_eq : ∀ m, P.oldOrder n + m ≤ n → Z.field m = hX.realLabelField hL 𝔫 Z.data Z.coord m
   /-- The field is a base of the background field. -/
   isBase : ∀ m, P.oldOrder n + m ≤ n →
     (hX.stageLocalSeq hL 𝔫 m).IsSupportBackgroundBase 𝔫.cubeTest.hG
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.a₀v (hX.realLabelData hL 𝔫 Z.data Z.coord m)
+      (ℓ.componentSupport X) 𝔫.cubeTest.a₀v (hX.realLabelData hL 𝔫 Z.data Z.coord m)
       (Z.field m) Z.radius Z.bound
 
 variable {hX hL 𝔫}
+
+/-- The field of the centre is a continuation of the configuration of the stage. -/
+theorem IsBackgroundCentre.restrict_field {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG}
+    (hZ : hX.IsBackgroundCentre hL 𝔫 Z) (m : ℕ) (hm : P.oldOrder n + m ≤ n) :
+    SupportField.restrict (ℓ.componentSupport X) (Z.field m) =
+      hX.realLabelConfig hL 𝔫 Z.data Z.coord m := by
+  rw [hZ.field_eq m hm, restrict_realLabelField]
 
 /-- At the regular data of the centre the minimiser of a stage is the field of the centre (Core,
 the remark after `def:chain-pair`). -/
@@ -202,13 +208,13 @@ is the step for complex data with the reference field `M^j(F)`. -/
 theorem toComplex_realStageStep {m : ℕ} (hm : P.oldOrder n + m < n) {V : Data G C.toScales}
     {F : Config N C.size} {F₀ : Config N (C.L * C.cellNum (P.oldOrder n + m + 1))}
     (hRM : 2 * C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc)
-    (hW : (hX.stageLocalSeq hL 𝔫 (m + 1)).HasCollar ((C.pi n ℓ.ord_le).unionSites X))
+    (hW : (hX.stageLocalSeq hL 𝔫 (m + 1)).HasCollar (ℓ.componentSupport X))
     (hset : IsCoordinateSetting G 𝔫.cubeTest.r
       (ℓ.stageCoordinateSets P X (P.oldOrder n + m) hm) F₀
       ((hX.localReferenceField hL 𝔫 m hm V).cast (ℓ.cellNum_eq_of_lt hm)).toConfig)
     (hF : ∀ b ∈ C.bondsMeeting (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le
         ((hX.stageLocalSeq hL 𝔫 (m + 1)).Ω (P.oldOrder n + m)),
-      C.bondCells (hm.trans_le ℓ.ord_le).le b ⊆ (C.pi n ℓ.ord_le).unionSites X →
+      C.bondCells (hm.trans_le ℓ.ord_le).le b ⊆ ℓ.componentSupport X →
         ((hX.localReferenceField hL 𝔫 m hm V b.1 b.2 : G.carrier) :
             (Matrix (Fin N) (Fin N) ℂ)ˣ) =
           C.complexAverage (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le F b.1 b.2)
@@ -254,8 +260,8 @@ theorem exists_pairLabelData_eq_of_pairMinimiser_eq :
         hX.pairLabelData hL 𝔫 Z V.toComplex B.toForms (m + 1) =
           (hX.realLabelData hL 𝔫 V B (m + 1)).toComplex →
         IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
-          ((C.pi n ℓ.ord_le).unionSites X) (hX.realLabelData hL 𝔫 V B (m + 1)) c ∧
-        ∀ b (hb : b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X)),
+          (ℓ.componentSupport X) (hX.realLabelData hL 𝔫 V B (m + 1)) c ∧
+        ∀ b (hb : b ∈ bondsIn (ℓ.componentSupport X)),
           hX.pairMinimiser hL 𝔫 Z (m + 1) (hX.realLabelData hL 𝔫 V B (m + 1)).toComplex b.1 b.2 =
             (hX.realLabelConfig hL 𝔫 V B (m + 1) ⟨b, hb⟩ : (Matrix (Fin N) (Fin N) ℂ)ˣ)) →
       (∀ m hm, ‖B.toForms m hm‖ ≤ c) → ∀ m,
@@ -335,7 +341,7 @@ theorem exists_pairLabelData_eq :
       {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
       {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG}, hX.IsBackgroundCentre hL 𝔫 Z →
       (∀ m, P.oldOrder n + m < n → IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
-        ((C.pi n ℓ.ord_le).unionSites X) (hX.realLabelData hL 𝔫 Z.data Z.coord (m + 1)) c) →
+        (ℓ.componentSupport X) (hX.realLabelData hL 𝔫 Z.data Z.coord (m + 1)) c) →
       (∀ m hm, ‖Z.coord.toForms m hm‖ ≤ c) → ∀ m,
         hX.pairLabelData hL 𝔫 Z Z.data.toComplex Z.coord.toForms m =
             (hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex ∧

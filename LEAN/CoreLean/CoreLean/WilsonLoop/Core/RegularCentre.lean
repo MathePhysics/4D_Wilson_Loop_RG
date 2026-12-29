@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
 public import CoreLean.WilsonLoop.Core.ChainReal
 public import CoreLean.WilsonLoop.Core.RegularDataPerturbation
 public import CoreLean.WilsonLoop.Core.SupportContinuation
+public import CoreLean.WilsonLoop.Core.SupportMovedBase
 
 /-!
 # Regular centres near the averages of a regular field
@@ -16,8 +17,8 @@ The configurations of the chain at a pair (Core `def:chain-pair`, in
 localised sequences are regular.  This file proves, for one sequence of domains with a support `W`
 and one field `F`, that data near the averages of `F` form such a centre, with the minimal
 configuration of the data in the axial gauge, and that the averages of `F` lie in its polydisc
-(`DomainSeq.IsCentreFor`).  The field `F` is regular on a neighbourhood of `W`, on which it also
-continues the minimal configuration.
+(`DomainSeq.IsCentreFor`).  The field `F` is regular on `W` only, and it continues the minimal
+configuration off `W`.
 
 ## Main statements
 
@@ -28,20 +29,19 @@ continues the minimal configuration.
   neighbourhood.
 * `CoreLean.WilsonLoop.exists_isCentreFor`: the centre, for a sequence with a support.
 * `CoreLean.WilsonLoop.exists_isCentreFor_localisedSeq`: the centre for a sequence localised to a
-  domain `Y`, if `F` is regular on `Y^∼`, or only near the part of `Y` in the support.
+  domain `Y`, if `F` is regular on the part of `Y` in the support.
 
 ## Implementation notes
 
 * **The order of the constants.**  `c` and `C` depend on `G`, `r_G` and `L` only.  The numbers of
   `thm:minimiser` and `thm:background-field` come after them, and the constant `ε` of the data is
-  bounded by them: `C'_dε ≤ a^v_1`, the condition of `thm:background-field`, and
-  `30 N B₃ε ≤ a^v_0`, by which the continued configuration has the bounds `eq:base-setting` with
-  `a^v_0`.  The field `F ∈ 𝔘(α)` and the deviation `δ` come last, with `C(α + δ) ≤ ε`.  The averages
-  of `F` are regular with `2L²α` (`lem:two-minimisers`(i)).
-* **The neighbourhood.**  `thm:background-field` on a support reads a continuation of the minimal
-  configuration on a neighbourhood of `W` (`lem:base-setting`), for which the sites within the block
-  size of `W` suffice.  For a localised sequence `Y^∼` contains them, a set on which the fields are
-  given in `def:chain-pair` ("We require `Y_1^∼ ⊂ Y_2`, `Y_2^∼ ⊂ Y_3` and `Y_3^∼ ⊂ Y`").
+  bounded by them: `C'_dε ≤ a^v_1`, the condition of `thm:background-field`.  The field `F ∈ 𝔘(α)`
+  and the deviation `δ` come last, with `C(α + δ) ≤ ε`.  The averages of `F` are regular with
+  `2L²α` (`lem:two-minimisers`(i)).
+* **No neighbourhood of the support.**  The background field is that of
+  `lem:support-moved-minimiser` (`HasSupportMovedMinimiser`), which holds at every continuation of
+  the minimal configuration.  So nothing is asked of `F` off the support, where the data of a term
+  have no bounds.
 * **The radius.**  `ε` may be any number between `C(α + δ)` and the bounds, so that the three
   centres of the chain, which have one radius (`Label.ChainCentre.radius`), can have one `ε`.
 
@@ -146,33 +146,29 @@ omit [NeZero R] in
 lie** (Core, `def:chain-pair`(ii), `prop:chain-real`), for a sequence of domains with a support.
 
 There are `c > 0` and `C ≥ 1`, depending on `G`, `r_G` and `L` only, with the following property.
-Let `thm:minimiser` hold at the numbers `K` and `thm:background-field` on the supports at `P`, `Kd`,
-and let `D` be a sequence of domains with the scale factor `L`, a block size `M ≥ LR₂M₁` and a
-separation `R ≥ 27`, with a support `W`.  Let `0 ≤ ε ≤ c`, `C'_dε ≤ a^v_1` and `30 N B₃ε ≤ a^v_0`.
-Let `F` be a gauge field in `𝔘_𝒩(α)` for a set `𝒩` which contains the sites within `M` of `W`, let
-the data of the centre `Z` deviate by at most `δ` from the averages of `F` at the bonds of the
-layers with both ends in `W`, and let `C(α + δ) ≤ ε`.  If the field of `Z` is the minimal
-configuration of these data in the axial gauge, continued by `F`, the radius is `C_dε` and the bound
-`B₆`, then `Z` is a centre for `F` (`DomainSeq.IsCentreFor`), the averages of `F` are regular on `W`
-with `2L²α`, and the data of `Z` with `ε`.
+Let `thm:minimiser` hold at the numbers `K` and `lem:support-moved-minimiser` at `Kd`, and let `D`
+be a sequence of domains with the scale factor `L`, a block size `M ≥ LR₂M₁` and a separation
+`R ≥ 27`, with a support `W`.  Let `0 ≤ ε ≤ c` and `C'_dε ≤ a^v_1`.  Let `F` be a gauge field which
+is in `𝔘(α)` on `W`, let the data of the centre `Z` deviate by at most `δ` from the averages of `F`
+at the bonds of the layers with both ends in `W`, and let `C(α + δ) ≤ ε`.  If the field of `Z` is
+the minimal configuration of these data in the axial gauge, continued by `F`, the radius is `C_dε`
+and the bound `B₆`, then `Z` is a centre for `F` (`DomainSeq.IsCentreFor`), the averages of `F` are
+regular on `W` with `2L²α`, and the data of `Z` with `ε`.
 
 * The averages of `F` are regular with `2L²α` (`lem:two-minimisers`(i)), and the data near them with
   `ε` (`exists_isRegularData_of_deviationOnLayersLe`).
-* The minimal configuration of the data continued by `F` has the bounds `eq:base-setting` on `𝒩`
-  (`DomainSeq.MinimiserUniquenessHyp.restrict_extend_axialMinimiser_mem`), so that it is a base of
-  the background field (`HasSupportBackgroundField.isSupportBackgroundBase`).
+* The minimal configuration of the data is a base of the background field at every continuation
+  (`HasSupportMovedMinimiser`).
 * The rows of the averages of `F` are at most `2δ ≤ C_dε`. -/
 theorem exists_isCentreFor (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
-    ∃ c C : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ {K : MinimiserConstants G r L} {P : PropagatorNumbers L K.R₂}
-      {Kd : BackgroundFieldNumbers}, K.IsMinimalOrbit hr hG →
-      HasSupportBackgroundField K hr hG P Kd →
+    ∃ c C : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers},
+      K.IsMinimalOrbit hr hG → HasSupportMovedMinimiser K hr hG Kd →
       ∀ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R},
       D.FitsBlock L K.eM₁ K.R₂ → L * K.R₂ * K.M₁ ≤ S.L ^ e → 27 ≤ R →
       ∀ {heM₁ : K.eM₁ ≤ S.mT + S.k} (W : D.Support K.eM₁ heM₁ K.R₂) {ε : ℝ}, 0 ≤ ε → ε ≤ c →
-      Kd.Cd' * ε ≤ K.a₁v → 30 * N * K.B₃ * ε ≤ K.a₀v →
-      ∀ {𝒩 : Finset (Site S.size)}, siteNbhd W.sites (S.L ^ e) ⊆ 𝒩 →
+      Kd.Cd' * ε ≤ K.a₁v →
       ∀ {F : GField G S.size} {α δ : ℝ}, 0 ≤ α → 0 ≤ δ → C * (α + δ) ≤ ε →
-      restrict 𝒩 F ∈ regularFields D 𝒩 hG α →
+      restrict W.sites F ∈ regularFields D W.sites hG α →
       ∀ {Z : MinimiserCentre G S}, Z.data.DeviationOnLayersLe D W.sites (Data.averages hr F) δ →
       Z.field = (axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v
         Z.data).extend F →
@@ -183,7 +179,7 @@ theorem exists_isCentreFor (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
   refine ⟨min c₀ (min r (1 / 2)), C₀ * (2 * (L : ℝ) ^ 2 + 1),
     lt_min hc₀ (lt_min hr.pos (by norm_num)),
     one_le_mul_of_one_le_of_one_le hC₀ (by nlinarith [sq_nonneg (L : ℝ)]), ?_⟩
-  intro K P Kd hK hbg S e he R _ D hD hM hR heM₁ W ε hε hεc hCd' hB₃ 𝒩 h𝒩 F α δ hα hδ hαδ hF Z hZ
+  intro K Kd hK hbg S e he R _ D hD hM hR heM₁ W ε hε hεc hCd' F α δ hα hδ hαδ hF Z hZ
     hfield hradius hbound
   obtain rfl := hD.L_eq
   obtain ⟨hεc₀, hεr, hε₂⟩ : ε ≤ c₀ ∧ ε ≤ r ∧ ε ≤ 1 / 2 := by simpa only [le_min_iff] using hεc
@@ -191,7 +187,6 @@ theorem exists_isCentreFor (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
   -- the numbers
   have hL2 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast S.L_pos)
   have hLα : 0 ≤ (S.L : ℝ) ^ 2 * α := by positivity
-  have hN : (1 : ℝ) ≤ N := by exact_mod_cast NeZero.one_le
   have hsum : C₀ * (2 * ((S.L : ℝ) ^ 2 * α) + δ) ≤ ε := by
     refine le_trans ?_ hαδ
     rw [mul_assoc]
@@ -200,7 +195,6 @@ theorem exists_isCentreFor (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
   have hε₁ : 0 ≤ 2 * ((S.L : ℝ) ^ 2 * α) + δ := by positivity
   have hle : 2 * ((S.L : ℝ) ^ 2 * α) + δ ≤ ε := (le_mul_of_one_le_left hε₁ hC₀).trans hsum
   have hα₂ : 2 * ((S.L : ℝ) ^ 2 * α) ≤ ε := by linarith
-  have hαε : α ≤ ε := by nlinarith
   have hδε : δ ≤ ε := by linarith
   have hδ₂ : 2 * δ ≤ ε := by
     have h3 : 1 * 2 ≤ C₀ * (2 * (S.L : ℝ) ^ 2 + 1) :=
@@ -208,10 +202,9 @@ theorem exists_isCentreFor (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     nlinarith [mul_le_mul_of_nonneg_right h3 (add_nonneg hα hδ)]
   have hεa₁ : ε ≤ K.a₁v := Kd.le_of_Cd'_mul_le hε hCd'
   -- the averages of `F` and the data of the centre are regular
-  have hWW : W.sites ⊆ 𝒩 := (subset_siteNbhd _ _).trans h𝒩
   have havg : IsRegularData hr D W.sites (Data.averages hr F) (2 * ((S.L : ℝ) ^ 2 * α)) := by
     have h := isRegularData_averages_extend_of_mem_regularFields hr D H.two_mul_L_le H.hasCollar D
-      (fun _ ↦ subset_rfl) hWW hG hα
+      (fun _ ↦ subset_rfl) subset_rfl hG hα
       (K.le_regAvgSmallConst_of_two_mul_le (hα₂.trans hεa₁)) hF F
     rwa [extend_restrict] at h
   have hdata : IsRegularData hr D W.sites Z.data ε :=
@@ -221,26 +214,6 @@ theorem exists_isCentreFor (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
   have hrestrict : restrict W.sites Z.field = axialMinimiser hr D W.sites hG
       (TransportRule.mean S hr hG) K.a₀v K.a₁v Z.data := by
     rw [hfield, restrict_extend]
-  -- the continuation has the bounds of `𝔘_𝒩(a^v_0)`
-  have hreg : restrict 𝒩 Z.field ∈ regularFields D 𝒩 hG K.a₀v := by
-    have hN0 : (0 : ℝ) < 6 * N := by linarith
-    have hBε : ε ≤ K.B₃ * ε := le_mul_of_one_le_left hε K.one_le_B₃
-    have hdiv : 5 * (K.B₃ * ε) ≤ K.a₀v / (6 * N) := by
-      rw [le_div_iff₀ hN0]
-      linarith
-    have h := H.restrict_extend_axialMinimiser_mem (TransportRule.mean S hr hG) hWW K.ten_le_M₁
-      (fun x hx y hy ↦ ?_) hε hεa₁ hdata hF hδ hZ (α' := K.a₀v / (6 * N) - 4 * δ) ?_ (by linarith)
-      (by linarith)
-    · rwa [← hfield, sub_add_cancel, mul_div_cancel₀ _ hN0.ne'] at h
-    · by_contra! hle'
-      refine hx (W.mem_of_dinf_le x y hy (hle'.trans ?_))
-      rw [mul_right_comm]
-      exact Nat.le_mul_of_pos_left _ (Nat.mul_pos K.R₂_pos S.L_pos)
-    · have := div_pos K.a₀v_pos hN0
-      linarith
-  have hsite := D.retainedBaseNeighbourhood_of_siteNbhd P hM
-    ((siteNbhd_mono subset_rfl (P.baseRadius_le S.three_le_L K.M₁_pos hM)).trans h𝒩)
-    ((siteNbhd_mono H.hasCollar.Ω_one_subset le_rfl).trans h𝒩)
   have hdev := hZ.symm
   exact ⟨{
     nonneg := by positivity
@@ -251,9 +224,8 @@ theorem exists_isCentreFor (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
       restrict_field := hrestrict
       isBase := by
         rw [hradius, hbound]
-        exact hbg.isSupportBackgroundBase hD hM hR W hε hCd' hdata
-          (hrestrict ▸ H.isMinimal_axialMinimiser _ (hdata.mono hεa₁)) hsite
-          ((retainedBaseFieldBounds_iff_restrict_mem_regularFields K.a₀v_pos.le _).2 hreg) }
+        exact hbg D hD heM₁ W hM hR Z.data _ ε hε hCd' hdata
+          (H.isMinimal_axialMinimiser _ (hdata.mono hεa₁)) Z.field hrestrict }
     dataRows_mem := hradius ▸ DomainSeq.dataRows_piecewise_mem_rowPolydisc hr hδ (hδε.trans hεr)
       (hδε.trans hε₂) (hδ₂.trans (le_mul_of_one_le_left hε Kd.one_le_Cd)) hdev
     norm_lt := fun c ↦ (hdev.norm_toLayer_piecewise_sub_one_le hδ c).trans_lt (by linarith) },
@@ -264,25 +236,18 @@ theorem exists_isCentreFor (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
 localised to a union `Y` of cubes of the side `L M_c`, on the part in `Y` of a support `W₀` of `D₀`,
 in the numbers `𝔟`.
 
-The field `F` is in `𝔘(α)` of the sequence `D₀` on a set which contains `(Y ∩ W₀)^∼`, the union of
-the cubes which touch `Y ∩ W₀`, of a grid of a side `L^m ≥ M_c`.  This is less than `Y^∼`, which in
-`def:chain-pair`, with the grid of `π_n`, or the one of the side `(M/L)a_n` for `Y₁`, lies in the
-set of the next configuration ("We require `Y_1^∼ ⊂ Y_2`, `Y_2^∼ ⊂ Y_3` and `Y_3^∼ ⊂ Y`"): nothing
-is asked of `F` in the regions of large fields far from the support. -/
+The field `F` is in `𝔘(α)` of the sequence `D₀` on the support `W₀`; nothing is asked of it off the
+support. -/
 theorem exists_isCentreFor_localisedSeq (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ {𝒞 : CubeSystem}, 𝒞.L = L → ∀ {𝔟 : BoundaryParams 𝒞 G}, 𝔟.r = r →
-      ∀ {K : MinimiserConstants G 𝔟.r 𝒞.L} {P : PropagatorNumbers 𝒞.L K.R₂}
-      {Kd : BackgroundFieldNumbers}, 𝔟.IsOfMinimiser K → K.IsMinimalOrbit 𝔟.hr 𝔟.hG →
-      HasSupportBackgroundField K 𝔟.hr 𝔟.hG P Kd →
+      ∀ {K : MinimiserConstants G 𝔟.r 𝒞.L} {Kd : BackgroundFieldNumbers}, 𝔟.IsOfMinimiser K →
+      K.IsMinimalOrbit 𝔟.hr 𝔟.hG → HasSupportMovedMinimiser K 𝔟.hr 𝔟.hG Kd →
       ∀ {e : ℕ} {he : e ≤ 𝒞.mT} {D₀ : DomainSeq 𝒞.toScales e he 27}
       {heM₁ : K.eM₁ ≤ 𝒞.mT + 𝒞.k} (W₀ : D₀.Support K.eM₁ heM₁ K.R₂) (hle : 𝔟.eMc ≤ e) {n : ℕ}
       (hn : n ≤ 𝒞.k) {Y : Finset (Site 𝒞.size)} {hg : 𝔟.eMc + 1 ≤ 𝒞.mT + 𝒞.k},
       (𝒞.grid (𝔟.eMc + 1) hg).IsUnion Y → ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ c → Kd.Cd' * ε ≤ 𝔟.a₁v →
-      30 * N * K.B₃ * ε ≤ 𝔟.a₀v →
-      ∀ {m : ℕ} {hm : m ≤ 𝒞.mT + 𝒞.k} {𝒩 : Finset (Site 𝒞.size)}, 𝔟.eMc ≤ m →
-      (𝒞.grid m hm).enlargeSites 1 (Y ∩ W₀.sites) ⊆ 𝒩 →
       ∀ {F : GField G 𝒞.size} {α δ : ℝ}, 0 ≤ α → 0 ≤ δ → C * (α + δ) ≤ ε →
-      restrict 𝒩 F ∈ regularFields D₀ 𝒩 𝔟.hG α →
+      restrict W₀.sites F ∈ regularFields D₀ W₀.sites 𝔟.hG α →
       ∀ {Z : MinimiserCentre G 𝒞.toScales},
       Z.data.DeviationOnLayersLe (D₀.localisedSeq 𝔟.eMc 𝔟.M₁ Y 𝔟.heMc hle le_rfl n hn)
         (Y ∩ W₀.sites) (Data.averages 𝔟.hr F) δ →
@@ -298,19 +263,15 @@ theorem exists_isCentreFor_localisedSeq (hr : G.IsLogRadius r) (L : ℕ) :
   swap
   · exact ⟨1, 1, one_pos, le_rfl, fun {_} _ {𝔟} ↦ absurd 𝔟.hG hG⟩
   obtain ⟨c, C, hc, hC, h⟩ := exists_isCentreFor hr hG L
-  refine ⟨c, C, hc, hC, fun {𝒞} hL {𝔟} h𝔟 {K P Kd} hK hKo hbg {e he D₀ heM₁} W₀ hle {n} hn {Y hg}
-    hY {ε} hε hεc hCd' hB₃ {m hm 𝒩} hmc h𝒩 {F α δ} hα hδ hαδ hF {Z} hZ hfield hradius hbound ↦ ?_⟩
+  refine ⟨c, C, hc, hC, fun {𝒞} hL {𝔟} h𝔟 {K Kd} hK hKo hbg {e he D₀ heM₁} W₀ hle {n} hn {Y hg}
+    hY {ε} hε hεc hCd' {F α δ} hα hδ hαδ hF {Z} hZ hfield hradius hbound ↦ ?_⟩
   subst h𝔟 hL
   rw [hK.a₀v_eq, hK.a₁v_eq] at *
   have hM₁ : 0 < 𝔟.M₁ := hK.M₁_eq.symm ▸ K.M₁_pos
-  refine h hKo hbg (K.fits_of_le rfl 𝔟.heMc hK.R₂_mul_M₁_le (by norm_num) le_rfl _)
+  exact h hKo hbg (K.fits_of_le rfl 𝔟.heMc hK.R₂_mul_M₁_le (by norm_num) le_rfl _)
     hK.L_mul_R₂_mul_M₁_le le_rfl (W₀.localisedInter hY (hK.eM₁_le_eMc.trans (Nat.le_succ _)) hM₁
-      hK.R₂_mul_M₁_le) hε hεc hCd' hB₃ ?_ hα hδ hαδ
-    (regularFields_subset_of_Ω_subset (fun j ↦ DomainSeq.localisedSeq_Ω_subset j) hF) hZ hfield
-    hradius hbound
-  refine ((siteNbhd_mono subset_rfl ?_).trans
-    ((𝒞.grid m hm).siteNbhd_subset_enlargeSites 1 (Y ∩ W₀.sites))).trans h𝒩
-  rw [mul_one]
-  exact Nat.pow_le_pow_right 𝒞.L_pos hmc
+      hK.R₂_mul_M₁_le) hε hεc hCd' hα hδ hαδ
+    (regularFields_subset_of_Ω_subset (fun j ↦ DomainSeq.localisedSeq_Ω_subset j)
+      (restrict_mem_regularFields_of_subset inter_subset_right hF)) hZ hfield hradius hbound
 
 end CoreLean.WilsonLoop

@@ -87,7 +87,7 @@ theorem isRegularData_chainOldData_of_rDecompositionTerm (ht : t.HasHistorySuppo
   rw [integrand_rDecompositionTerm] at hx
   have hw := Complex.ofReal_ne_zero.1 (right_ne_zero_of_mul hx)
   exact h𝒳.isRegularData_chainOldData_of_operationGaugeProduct_ne_zero hL
-    (𝔫 := c.stageNumbers g) hreg hδ fun X hX ↦
+    (𝔫 := c.stageNumbers g) subset_rfl hreg hδ fun X hX ↦
       operationGaugeProduct_ne_zero_of_operationGaugeFactor_ne_zero (h𝒳 X hX)
         (t.operationGaugeFactor_ne_zero_of_rDecompositionWeight_ne_zero P hL _ hX hw)
 

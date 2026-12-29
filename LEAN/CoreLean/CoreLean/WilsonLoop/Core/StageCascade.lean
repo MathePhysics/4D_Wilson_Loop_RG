@@ -130,21 +130,21 @@ def stageLocalData (m : ℕ) (W : Data G C.toScales) : Data G C.toScales :=
     (cubeData C 𝔫.cubeTest.hr n ℓ.ord_le (W n))
 
 /-- **The localised configuration `U^{(m)}_{n,X}`** (Core, `def:successive-sequences`(iii)): the
-minimal configuration on the support `X`, in the axial gauge of the rule of `𝔫`, of the `m`-th
+minimal configuration on the support `X ∩ W⁺`, in the axial gauge of the rule of `𝔫`, of the `m`-th
 sequence localised to `X`, for the data `stageLocalData` of `W = V^{(m)}`.  It is the minimiser
 `axialMinimiser` (with its junk value `1` off regular data) in the measurable form
 `measurableAxialMinimiser`: a Borel function of the data with no hypothesis
 (`measurable_stageMinimiser`), and the minimiser under `DomainSeq.MinimiserUniquenessHyp`
 (`DomainSeq.MinimiserUniquenessHyp.measurableAxialMinimiser_eq`). -/
 def stageMinimiser (m : ℕ) (W : Data G C.toScales) :
-    SupportField G ((C.pi n ℓ.ord_le).unionSites X) :=
+    SupportField G (ℓ.componentSupport X) :=
   measurableAxialMinimiser 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) _ 𝔫.cubeTest.hG 𝔫.𝔱
     𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v (hX.stageLocalData hL 𝔫 m W)
 
-/-- **`U^{(m)}_{n,X}` is defined** at the data `W`: its data are regular on `X` with the constant
-`a^v_1` (Core, `def:regular-data`, `thm:minimiser`). -/
+/-- **`U^{(m)}_{n,X}` is defined** at the data `W`: its data are regular on `X ∩ W⁺` with the
+constant `a^v_1` (Core, `def:regular-data`, `thm:minimiser`). -/
 def IsStageRegular (m : ℕ) (W : Data G C.toScales) : Prop :=
-  IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+  IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
     (hX.stageLocalData hL 𝔫 m W) 𝔫.cubeTest.a₁v
 
 /-- The data of `U^{(m)}_{n,X}` are `V^{(m)}` pieced with `M^i(Q^{s*}_n V_n)` along the layers of
@@ -187,7 +187,7 @@ theorem measurableSet_isStageRegular (m : ℕ) :
 localised sequence (`DomainSeq.MinimiserUniquenessHyp`). -/
 theorem stageMinimiser_eq [NeZero N] {m : ℕ} {B₃ : ℝ}
     (H : (hX.stageLocalSeq hL 𝔫 m).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (W : Data G C.toScales) :
     hX.stageMinimiser hL 𝔫 m W =
       axialMinimiser 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) _ 𝔫.cubeTest.hG 𝔫.𝔱 𝔫.cubeTest.a₀v

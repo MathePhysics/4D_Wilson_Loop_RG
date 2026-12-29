@@ -134,15 +134,12 @@ theorem le_siteDist_bc_boxHalfSeq {x : Site C.size} (hx : x ∈ ℓ.oldNbhd X (P
   exacts [h₁, h₂]
 
 include hX hL in
-/-- **`W_h^{∼2} \ W_h^{∼1}` lies in the layer `h` of `{Ω^h_i}`** (Core,
+/-- **The region of the test `f_{h,1/2}` lies in the layer `h` of `{Ω^h_i}`** (Core,
 `lem:last-tests-supports`(iv)). -/
-theorem oldNbhd_two_sdiff_subset_boxHalfSeq_Ω :
-    ℓ.oldNbhd X (P.oldOrder n) 2 \ ℓ.oldNbhd X (P.oldOrder n) 1 ⊆
-      (ℓ.boxHalfSeq P X 𝔫).Ω (P.oldOrder n) := fun x hx ↦
-  (hX.mem_boxHalfSeq_Ω_iff_mem_reducedΩ hL 𝔫 le_rfl (mem_sdiff.1 hx).1).2
-    (hX.stageLocalSeq_depth_Ω_subset_reducedΩ hL 𝔫 _ (mem_sdiff.1
-      (hX.oldNbhd_sdiff_subset_stageLocalSeq_depth_Ω hL 𝔫
-        (sdiff_subset_sdiff (oldNbhd_mono (by norm_num)) Subset.rfl hx))).1)
+theorem boxHalfRegion_subset_boxHalfSeq_Ω :
+    ℓ.boxHalfRegion P X ⊆ (ℓ.boxHalfSeq P X 𝔫).Ω (P.oldOrder n) := fun _ hx ↦
+  (hX.mem_boxHalfSeq_Ω_iff_mem_reducedΩ hL 𝔫 le_rfl (boxHalfRegion_subset hx)).2
+    (hX.Ω_subset_reducedΩ _ (hX.boxHalfRegion_subset_Ω hx))
 
 end Geometry
 
@@ -163,11 +160,11 @@ structure LastStageNear (a a' ϖ : ℝ) (V W : Data G C.toScales) : Prop where
   a_nonneg : 0 ≤ a
   /-- The data of the last stage are regular with the constant `a`. -/
   isRegularData : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-    ((C.pi n ℓ.ord_le).unionSites X) W a
+    (ℓ.componentSupport X) W a
   a'_nonneg : 0 ≤ a'
   /-- The data `D_h` are regular with the constant `a'`. -/
   isRegularData_boxHalfData : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫)
-    (ℓ.oldNbhd X (P.oldOrder n) 3) (ℓ.boxHalfData P X V) a'
+    (ℓ.boxHalfSites P X) (ℓ.boxHalfData P X V) a'
   /-- The data on the bonds with an end in `W_h^{∼1}`. -/
   eq_of_mem : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi,
     b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → W i b.1 b.2 = V i b.1 b.2
@@ -185,7 +182,7 @@ variable {hX hL 𝔫} {α a δ ϑ : ℝ}
 for data in the setting of `LastStageReference` the number `ϖ` is `δ + ϑ`. -/
 theorem LastStageReference.lastStageNear [NeZero N]
     (h : hX.LastStageReference hL 𝔫 α a δ ϑ B' W U₀) {a' : ℝ} (ha' : 0 ≤ a')
-    (hD : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+    (hD : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
       (ℓ.boxHalfData P X V) a')
     (hV : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi,
       b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → W i b.1 b.2 = V i b.1 b.2) :
@@ -230,14 +227,14 @@ variable [NeZero N] {a' ϖ r : ℝ} {L eMc : ℕ} {K : MinimiserConstants G r L}
 
 /-! ### (a) The two configurations on `Y_h` -/
 
-/-- **`U_{h,1/2}` is critical on `Y_h` for the data `D_h`, and lies in `𝔘_{Y_h}(B₃ a')`** (Core, the
-proof of `prop:last-tests`, "Near the old region"; `thm:minimiser`(i)). -/
+/-- **`U_{h,1/2}` is critical on `Y_h ∩ W⁺` for the data `D_h`, and lies in `𝔘_{Y_h ∩ W⁺}(B₃ a')`**
+(Core, the proof of `prop:last-tests`, "Near the old region"; `thm:minimiser`(i)). -/
 theorem isCritical_boxHalfMinimiser (h : hX.LastStageNear hL 𝔫 a a' ϖ V W)
     (hS : 𝔫.MinimiserSetting K hr hG eMc) (ha' : a' ≤ K.a₁v) :
-    IsCritical 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3) 𝔫.cubeTest.hG
+    IsCritical 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X) 𝔫.cubeTest.hG
         𝔫.cubeTest.a₀v (ℓ.boxHalfData P X V) (ℓ.boxHalfMinimiser P X 𝔫 V) ∧
       ℓ.boxHalfMinimiser P X 𝔫 V ∈ regularFields (ℓ.boxHalfSeq P X 𝔫)
-        (ℓ.oldNbhd X (P.oldOrder n) 3) 𝔫.cubeTest.hG (K.B₃ * a') := by
+        (ℓ.boxHalfSites P X) 𝔫.cubeTest.hG (K.B₃ * a') := by
   have H := hS.minimiserHyp hS.eMc_eq.ge _ (hS.boxHalfSupport hX)
   rw [HistoryTests.MinimiserSetting.boxHalfSupport_sites] at H
   have ha₁ := ha'.trans hS.a₁v_eq.ge
@@ -247,19 +244,21 @@ theorem isCritical_boxHalfMinimiser (h : hX.LastStageNear hL 𝔫 a a' ϖ V W)
     (H.isMinimal_axialMinimiser 𝔫.𝔱 hreg),
     H.axialMinimiser_mem_regularFields 𝔫.𝔱 h.a'_nonneg ha₁ h.isRegularData_boxHalfData⟩
 
-/-- **`U''` is critical on `Y_h` for its averages, and lies in `𝔘_{Y_h}(B₃ a)`** (Core, the proof of
-`prop:last-tests`, "Near the old region"; `prop:comparison`(i), `eq:operation-class`). -/
+/-- **`U''` is critical on `Y_h ∩ W⁺` for its averages, and lies in `𝔘_{Y_h ∩ W⁺}(B₃ a)`** (Core,
+the proof of `prop:last-tests`, "Near the old region"; `prop:comparison`(i), `eq:operation-class`).
+-/
 theorem isCritical_restrict_lastStage (h : hX.LastStageNear hL 𝔫 a a' ϖ V W)
     (hS : 𝔫.MinimiserSetting K hr hG eMc) (ha : a ≤ K.a₁v)
     (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W) :
-    IsCritical 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3) 𝔫.cubeTest.hG
+    IsCritical 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X) 𝔫.cubeTest.hG
         𝔫.cubeTest.a₀v (Data.averages 𝔫.cubeTest.hr F) (SupportField.restrict _ F) ∧
-      SupportField.restrict (ℓ.oldNbhd X (P.oldOrder n) 3) F ∈ regularFields (ℓ.boxHalfSeq P X 𝔫)
-        (ℓ.oldNbhd X (P.oldOrder n) 3) 𝔫.cubeTest.hG (K.B₃ * a) := by
+      SupportField.restrict (ℓ.boxHalfSites P X) F ∈ regularFields (ℓ.boxHalfSeq P X 𝔫)
+        (ℓ.boxHalfSites P X) 𝔫.cubeTest.hG (K.B₃ * a) := by
   have H := hS.minimiserHyp_stageLocalSeq hX hL P.depth
   have H' := hS.minimiserHyp hS.eMc_eq.ge _ (hS.boxHalfSupport hX)
   have hΩ := hX.boxHalfSeq_Ω_subset hL 𝔫
-  have hW := hX.oldNbhd_oldOrder_three_subset_unionSites
+  have hW : ℓ.boxHalfSites P X ⊆ ℓ.componentSupport X :=
+    inter_subset_inter hX.oldNbhd_oldOrder_three_subset_unionSites subset_rfl
   exact ⟨IsCritical.restrict_averages_of_Ω_subset hΩ H.two_mul_L_le H'.two_mul_L_le H.hasCollar
       H'.hasCollar hW (hF ▸ (isCritical_localMinimiser hS ha h.isRegularData).1),
     DomainSeq.regularFields_subset_of_Ω_subset _ _ hΩ _ _ _ (restrict_mem_regularFields_of_subset hW
@@ -269,7 +268,7 @@ theorem isCritical_restrict_lastStage (h : hX.LastStageNear hL 𝔫 a a' ϖ V W)
 /-! ### (b) The averages of `U''` against the data `D_h` -/
 
 /-- **The averages of `U''` off the boundary bonds** (Core, the proof of `prop:last-tests`, "Near
-the old region"): on a bond of a layer of `{Ω^h_i}` in `Y_h` which is not a boundary bond, the
+the old region"): on a bond of a layer of `{Ω^h_i}` in `Y_h ∩ W⁺` which is not a boundary bond, the
 averages of `U''` are the data of the last stage.  These are the data `D_h` if the bond has an end
 in `W_h^{∼1}`; otherwise the bond is one of `T^{(h)}`, where `D_h` is `1` and the data are within
 `ϖ` of `1`. -/
@@ -277,15 +276,17 @@ theorem bondDeviation_averages_le_of_not_isBoundaryBond (h : hX.LastStageNear hL
     (hS : 𝔫.MinimiserSetting K hr hG eMc) (ha : a ≤ K.a₁v)
     (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W) {i : ℕ} {hi : i ≤ C.k}
     {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ (ℓ.boxHalfSeq P X 𝔫).layerBonds i hi)
-    (hbY : b ∈ C.bondsWithin i hi (ℓ.oldNbhd X (P.oldOrder n) 3))
+    (hbH : b ∈ C.bondsWithin i hi (ℓ.boxHalfSites P X))
     (hbS : ¬ C.IsBoundaryBond ((P.oldOrder_le n).trans ℓ.ord_le)
       (ℓ.boxHalfRim P.toOperationParams X 𝔫.cubeTest.eMc) hi b) :
     bondDeviation (Data.averages 𝔫.cubeTest.hr F i) (ℓ.boxHalfData P X V i) b ≤
       ENNReal.ofReal ϖ := by
+  have hbY := Scales.bondsWithin_mono inter_subset_left hbH
   have hl := (hX.mem_layerBonds_or_isBoundaryBond_boxHalfSeq hL 𝔫 hb hbY).resolve_right hbS
   have hbX : b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi := mem_inter.2
     ⟨hl, Scales.bondsWithin_mono hX.oldNbhd_oldOrder_three_subset_unionSites hbY⟩
   have e := averages_lastStage_eq hS h.a_nonneg ha h.isRegularData hF hbX
+    (Scales.bondsWithin_mono inter_subset_right hbH)
   by_cases hbW : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)
   · rw [bondDeviation_congr (e.trans (h.eq_of_mem i hi b hbX hbW))
       (boxHalfData_of_mem hi hbW), bondDeviation_self]
@@ -322,7 +323,7 @@ theorem bondDeviation_averages_le_of_isBoundaryBond (h : hX.LastStageNear hL �
       (sdiff_subset_sdiff Subset.rfl (oldNbhd_mono (by norm_num)))))
 
 /-- **The function `B`** (Core, the proof of `prop:last-tests`, "Near the old region"): the averages
-of `U''` are `e^{iB}` times the data `D_h` on the layers of `{Ω^h_i}` in `Y_h`, with
+of `U''` are `e^{iB}` times the data `D_h` on the layers of `{Ω^h_i}` in `Y_h ∩ W⁺`, with
 `‖B‖ ≤ 2 (C_s B₃ a + ϖ)`, and `‖B‖ ≤ 2ϖ` off the boundary bonds. -/
 theorem exists_eqOnLayers_expMul (h : hX.LastStageNear hL 𝔫 a a' ϖ V W)
     (hS : 𝔫.MinimiserSetting K hr hG eMc) (h𝔱 : 𝔫.UsesMeanTransports)
@@ -331,7 +332,7 @@ theorem exists_eqOnLayers_expMul (h : hX.LastStageNear hL 𝔫 a a' ϖ V W)
     (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W) :
     ∃ B : (i : ℕ) → Fin 4 × Site (C.cellNum i) → LieSpace hG,
       (Data.averages 𝔫.cubeTest.hr F).EqOnLayers (ℓ.boxHalfSeq P X 𝔫)
-        (ℓ.oldNbhd X (P.oldOrder n) 3) (Data.expMul hG B (ℓ.boxHalfData P X V)) ∧
+        (ℓ.boxHalfSites P X) (Data.expMul hG B (ℓ.boxHalfData P X V)) ∧
       (∀ i b, ‖LieSpace.val (B i b)‖ ≤ 2 * (Cs * (K.B₃ * a) + ϖ)) ∧
       ∀ i (hi : i ≤ C.k), ∀ b ∈ (ℓ.boxHalfSeq P X 𝔫).layerBonds i hi,
         ¬ C.IsBoundaryBond ((P.oldOrder_le n).trans ℓ.ord_le)
@@ -343,7 +344,7 @@ theorem exists_eqOnLayers_expMul (h : hX.LastStageNear hL 𝔫 a a' ϖ V W)
   have hΔ₀ : 0 ≤ Cs * (K.B₃ * a) + ϖ := add_nonneg hCs hϖ
   have hπ := Real.pi_le_four
   have hdev : (Data.averages 𝔫.cubeTest.hr F).DeviationOnLayersLe (ℓ.boxHalfSeq P X 𝔫)
-      (ℓ.oldNbhd X (P.oldOrder n) 3) (ℓ.boxHalfData P X V) (Cs * (K.B₃ * a) + ϖ) := by
+      (ℓ.boxHalfSites P X) (ℓ.boxHalfData P X V) (Cs * (K.B₃ * a) + ϖ) := by
     intro i hi b hb h₁ h₂
     by_cases hbS : C.IsBoundaryBond ((P.oldOrder_le n).trans ℓ.ord_le)
         (ℓ.boxHalfRim P.toOperationParams X 𝔫.cubeTest.eMc) hi b
@@ -352,7 +353,7 @@ theorem exists_eqOnLayers_expMul (h : hX.LastStageNear hL 𝔫 a a' ϖ V W)
         (Scales.mem_bondsWithin.2 ⟨h₁, h₂⟩) hbS).trans (ENNReal.ofReal_le_ofReal (by linarith))
   obtain ⟨B, hEq, hB, hBd, hB₀⟩ := hdev.exists_eqOnLayers_expMul_bondDeviation hr hG hΔ₀ hΔ
   refine ⟨B, hEq, fun i b ↦ (hB i b).trans (by nlinarith), fun i hi b hb hbS ↦ ?_⟩
-  by_cases hbY : b ∈ C.bondsWithin i hi (ℓ.oldNbhd X (P.oldOrder n) 3)
+  by_cases hbY : b ∈ C.bondsWithin i hi (ℓ.boxHalfSites P X)
   · have := ENNReal.toReal_le_of_le_ofReal hϖ
       (h.bondDeviation_averages_le_of_not_isBoundaryBond hS ha hF hb hbY hbS)
     refine (hBd i b).trans ((mul_le_mul_of_nonneg_left this (by positivity)).trans ?_)
@@ -362,9 +363,9 @@ theorem exists_eqOnLayers_expMul (h : hX.LastStageNear hL 𝔫 a a' ϖ V W)
 
 /-! ### (c) The comparison -/
 
-/-- **`U_{h,1/2}` and `U''` on `Y_h` are a pair of `lem:two-minimisers`(ii), and in `𝔘_{Y_h}(α')`**
-(Core, the proof of `prop:last-tests`, "Near the old region"), for the data `D_h` and the averages
-of `U''` and the function `B` of `exists_eqOnLayers_expMul`: `b₁ = 2ϖ`, and
+/-- **`U_{h,1/2}` and `U''` on `Y_h ∩ W⁺` are a pair of `lem:two-minimisers`(ii), and in
+`𝔘_{Y_h ∩ W⁺}(α')`** (Core, the proof of `prop:last-tests`, "Near the old region"), for the data
+`D_h` and the averages of `U''` and the function `B` of `exists_eqOnLayers_expMul`: `b₁ = 2ϖ`, and
 `b₂ = 2 (C_s B₃ a + 2ϖ)` on the boundary bonds.  The smallness conditions are those away from the
 old region (`MinimiserConstants.IsLastStageSmall`) at `δ = 2ϖ` and `ϑ = 0`. -/
 theorem exists_isTwoMinimisersSetting (h : hX.LastStageNear hL 𝔫 a a' ϖ V W)
@@ -418,7 +419,7 @@ theorem exists_isTwoMinimisersSetting (h : hX.LastStageNear hL 𝔫 a a' ϖ V W)
 
 /-- **The plaquettes of `U''` and `U_{h,1/2}` near the old region** (Core, `eq:last-tests-near`
 without the bounds of the test and of the exponential): for a plaquette `p` of
-`W_h^{∼2} \ W_h^{∼1}`,
+the region of the test `f_{h,1/2}`,
 
 `| |U''(∂p) - 1| - |U_{h,1/2}(∂p) - 1| | ≤
   10 C_c (2ϖ + 2 e^{-¼ δ₂ M R_h} (C_s B₃ a + 2ϖ)) (a₀/a_h)²`. -/
@@ -428,27 +429,27 @@ theorem abs_plaqDev_sub_le (h : hX.LastStageNear hL 𝔫 a a' ϖ V W)
     (ha' : a' ≤ K.a₁v) (hsm : K.IsLastStageSmall Kd Q eMc Cs cs α' (K.B₃ * a') a (2 * ϖ) 0)
     (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W)
     {p : Site C.size × Fin 4 × Fin 4}
-    (hp : p ∈ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 2 \ ℓ.oldNbhd X (P.oldOrder n) 1))
+    (hp : p ∈ plaquettesIn (ℓ.boxHalfRegion P X))
     (E : GField G C.size) :
     |(plaqDev F p : ℝ) - plaqDev ((ℓ.boxHalfMinimiser P X 𝔫 V).extend E) p| ≤
       10 * Q.Cc * (2 * ϖ + Real.exp (-(Q.δ₂ / 4 * (C.M * C.R (P.oldOrder n)))) *
         (2 * (Cs * (K.B₃ * a) + 2 * ϖ))) * (C.spacing 0 / C.spacing (P.oldOrder n)) ^ 2 := by
   obtain ⟨B, hB, h₁, h₂⟩ := h.exists_isTwoMinimisersSetting hS h𝔱 hs ha' hsm hF
   obtain ⟨hp', hpA⟩ := mem_plaquettesIn.1 hp
-  have hp₂ := hpA.trans sdiff_subset
+  have hp₂ := hpA.trans boxHalfRegion_subset
   have key := hK.abs_plaqDev_sub_le hB (by linarith [hsm.room]) hsm.isOperationClass h₁ h₂ (p := p)
     (j := P.oldOrder n) (d := C.M * C.R (P.oldOrder n) / 2)
-    (mem_plaquettesIn.2 ⟨hp', hp₂.trans (oldNbhd_mono (by norm_num))⟩)
+    (mem_plaquettesIn.2 ⟨hp', hpA.trans hX.boxHalfRegion_subset_boxHalfSites⟩)
     (fun z hz ↦ ((ℓ.boxHalfSeq P X 𝔫).toDomSeq.mem_iff z _).1
-      ((DomainSeq.mem_toDomSeq_Ω _).2 (hX.oldNbhd_two_sdiff_subset_boxHalfSeq_Ω hL 𝔫 (hpA hz))))
+      ((DomainSeq.mem_toDomSeq_Ω _).2 (hX.boxHalfRegion_subset_boxHalfSeq_Ω hL 𝔫 (hpA hz))))
     (fun z hz i hi b _ ⟨_, hb⟩ y hy ↦ hX.le_siteDist_bc_boxHalfSeq hL 𝔫 (hp₂ hz) hb hy) E F
   rw [SupportField.extend_restrict, abs_sub_comm] at key
   refine key.trans_eq ?_
   ring_nf
 
 /-- **The plaquettes of `U''` near the old region** (Core, `eq:last-tests-near`, the first
-inequality): if the plaquette value of `U_{h,1/2}` in `W_h^{∼2} \ W_h^{∼1}` is at most `β`, then for
-a plaquette `p` there
+inequality): if the plaquette value of `U_{h,1/2}` in the region of the test is at most `β`, then
+for a plaquette `p` there
 
 `|U''(∂p) - 1| ≤ (β + 10 C_c (2ϖ + 2 e^{-¼ δ₂ M R_h} (C_s B₃ a + 2ϖ))) (a₀/a_h)²`. -/
 theorem plaqDev_le (h : hX.LastStageNear hL 𝔫 a a' ϖ V W)
@@ -457,7 +458,7 @@ theorem plaqDev_le (h : hX.LastStageNear hL 𝔫 a a' ϖ V W)
     (ha' : a' ≤ K.a₁v) (hsm : K.IsLastStageSmall Kd Q eMc Cs cs α' (K.B₃ * a') a (2 * ϖ) 0)
     (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W) {β : ℝ} (hβ : 0 ≤ β)
     (htest : ℓ.boxHalfTest P X 𝔫 V ≤ ENNReal.ofReal β) {p : Site C.size × Fin 4 × Fin 4}
-    (hp : p ∈ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 2 \ ℓ.oldNbhd X (P.oldOrder n) 1)) :
+    (hp : p ∈ plaquettesIn (ℓ.boxHalfRegion P X)) :
     (plaqDev F p : ℝ) ≤
       (β + 10 * Q.Cc * (2 * ϖ + Real.exp (-(Q.δ₂ / 4 * (C.M * C.R (P.oldOrder n)))) *
         (2 * (Cs * (K.B₃ * a) + 2 * ϖ)))) * (C.spacing 0 / C.spacing (P.oldOrder n)) ^ 2 := by
@@ -468,13 +469,13 @@ theorem plaqDev_le (h : hX.LastStageNear hL 𝔫 a a' ϖ V W)
     exact ENNReal.ofReal_ne_top htest
   rw [boxHalfTest_of_isBoxHalfRegular hreg] at htest
   have h₀ := C.plaqDev_extend_le_of_plaqTestValue_le (P.oldOrder n)
-    (sdiff_subset.trans (oldNbhd_mono (by norm_num))) hβ htest F (x := p.1) (ν := p.2.1)
+    hX.boxHalfRegion_subset_boxHalfSites hβ htest F (x := p.1) (ν := p.2.1)
     (ρ := p.2.2) (mem_plaquettesIn.1 hp).2
   linarith
 
 /-- **`eq:last-tests-near`** (Core, the proof of `prop:last-tests`, "Near the old region"): where
 the test `χ_{h,1/2} = χ̄(2 f_{h,1/2}/ε_h)` does not vanish, with `κ_s ≤ ¼`, and the error is at most
-`⅛ ε_h`, `|U''(∂p) - 1| ≤ ¾ ε_h (a₀/a_h)²` for the plaquettes `p` of `W_h^{∼2} \ W_h^{∼1}`. -/
+`⅛ ε_h`, `|U''(∂p) - 1| ≤ ¾ ε_h (a₀/a_h)²` for the plaquettes `p` of the region of the test. -/
 theorem plaqDev_le_three_quarters (h : hX.LastStageNear hL 𝔫 a a' ϖ V W)
     (hS : 𝔫.MinimiserSetting K hr hG eMc) (h𝔱 : 𝔫.UsesMeanTransports)
     (hK : K.TwoMinimisersComparison hr hG eMc Kd Q) (hs : IsAxialStraightConstants hr hG Cs cs)
@@ -484,7 +485,7 @@ theorem plaqDev_le_three_quarters (h : hX.LastStageNear hL 𝔫 a a' ϖ V W)
     (htest : softChi 𝔫.κs (2 * ℓ.boxHalfTest P X 𝔫 V / 𝔫.ε (P.oldOrder n)) ≠ 0)
     (herr : 10 * Q.Cc * (2 * ϖ + Real.exp (-(Q.δ₂ / 4 * (C.M * C.R (P.oldOrder n)))) *
       (2 * (Cs * (K.B₃ * a) + 2 * ϖ))) ≤ εh / 8) {p : Site C.size × Fin 4 × Fin 4}
-    (hp : p ∈ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 2 \ ℓ.oldNbhd X (P.oldOrder n) 1)) :
+    (hp : p ∈ plaquettesIn (ℓ.boxHalfRegion P X)) :
     (plaqDev F p : ℝ) ≤ 3 / 4 * εh * (C.spacing 0 / C.spacing (P.oldOrder n)) ^ 2 := by
   refine (h.plaqDev_le hS h𝔱 hK hs ha' hsm hF (β := 5 / 8 * εh) (by positivity) ?_ hp).trans
     (mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _))

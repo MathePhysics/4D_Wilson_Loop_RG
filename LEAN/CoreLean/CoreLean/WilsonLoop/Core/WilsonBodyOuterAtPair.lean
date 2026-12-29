@@ -65,8 +65,16 @@ theorem Label.AreSmallOld.IsWilsonTailAt.plaqDev_le_of_enlargeSites_subset_bodyD
     Blocks.DomSeq.sc_eq_of_mem_of_succ_eq_empty _ (hS.subset_Ω (mem_sdiff.2
       ⟨(hz (by simp [plaqCorners])).1, fun hi ↦ hpX (componentInterior_subset X hi)⟩))
       (coe_eq_empty.2 hS.Ω_succ)
-  have key := h.body_plaq p (mem_plaquettesIn.2 ⟨hp, fun z h' ↦
-    minimalDomain_subset (Nat.zero_lt_of_lt hX.oldOrder_lt) (hz h').1⟩)
+  have key := h.body_plaq p (mem_plaquettesIn.2 ⟨hp, fun z h' ↦ by
+    have hz₀ := minimalDomain_subset (Nat.zero_lt_of_lt hX.oldOrder_lt) (hz h').1
+    -- the corners lie off `X^{∼-2}`, so in `Ω_n ⊆ W⁺`
+    refine mem_inter.2 ⟨hz₀, ((ℓ.toDomainSeq.Ω_anti (Nat.one_le_of_lt hX.oldOrder_lt)).trans
+      ℓ.hasCollar_supportPlus.Ω_one_subset) (hX.bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)
+        (mem_sdiff.2 ⟨hz₀, fun hzi ↦ ?_⟩))⟩
+    have h₀ := (hz h').2 z hzi
+    have h₁ := C.one_le_M_mul_R_mul_pow n
+    rw [Blocks.dinf_self, mul_zero] at h₀
+    omega⟩)
     fun ho ↦ hpX (hX.oldNbhd_subset_unionSites le_rfl hX.oldOrder_lt (by norm_num) ho)
   rwa [hsc] at key
 

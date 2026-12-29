@@ -189,22 +189,22 @@ theorem MinimiserConstants.exists_norm_wilsonOuter_sub_le [NeZero N] (hr : G.IsL
           ℓ.componentInterior X 2), V n c.1 c.2 = V₁ n c.1 c.2) →
       ℓ.IsWilsonTailData X hr hG aStar b (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2))
         (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0))
-        (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳)
+        (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
         V₁ V →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
       IsMinimal hr (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2))
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
         hG K.a₀v V₁ (restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) U) →
       IsMinimal hr (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0))
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) hG K.a₀v V
-        (restrict (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) U') →
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) hG K.a₀v V
+        (restrict (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) U') →
       (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)).IsAxialGaugeOn
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
         (TransportRule.ofRetained C.toScales hr hG t) hr V₁
         (restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) U) →
       (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).IsAxialGaugeOn
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) (TransportRule.ofRetained C.toScales hr hG t') hr
-        V (restrict (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) U') →
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) (TransportRule.ofRetained C.toScales hr hG t') hr
+        V (restrict (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) U') →
     ∀ (j : Site C.size → ℕ), (∀ x, j x ≤ n) → ∀ g : ℝ,
       ‖((g ^ 2)⁻¹ : ℝ) * (plaquetteAction (ℓ.wilsonOuterWeight X) U.toConfig -
         plaquetteAction (ℓ.wilsonOuterWeight X) U'.toConfig)‖ ≤
@@ -216,8 +216,7 @@ theorem MinimiserConstants.exists_norm_wilsonOuter_sub_le [NeZero N] (hr : G.IsL
   refine ⟨A, hA, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum
     n ℓ P X 𝒳 h𝒳 hX V₁ V heq hdata U U' t t' hU hU' hax hax' j hj g
-  rw [inter_eq_left.2 (h𝒳.bodyDomain_subset_chainNewSupport hX (by norm_num : 0 ≤ 3))]
-    at hdata hU' hax'
+  obtain rfl := hnum.L_eq
   have hs := h𝒳 X hX
   have hn := hs.oldOrder_lt
   let B := ℓ.bodyDomain X 0
@@ -231,10 +230,13 @@ theorem MinimiserConstants.exists_norm_wilsonOuter_sub_le [NeZero N] (hr : G.IsL
       (((C.r n ℓ.ord_le).isUnion_shrinkSites _ 2).of_dvd ?_)
     exact (Scales.grid_side_dvd hgrid (Nat.add_le_add C.eM_le_mT ℓ.ord_le)
       (Nat.add_le_add_right 𝔟.eMc_le_eM n)).trans (C.pi_side_dvd_r ℓ.ord_le)
-  refine H 𝔟 hK hcomp hnum h𝒳 hX
-    isUnion_bodyDomain hU₀ (DomainSeq.localisedSeq_Ω_subset_minimalSeq 1)
+  have he := (K.eM₁_le_of_mul_le hnum.R₂_mul_M₁_le).trans (𝔟.heMc.trans (Nat.le_add_right _ C.k))
+  -- the region lies in `Ω_n`, hence in `W⁺`
+  have hZP : Z ⊆ ℓ.supportPlus := (hs.outerRegion_subset_Ω 𝔟).trans
+    ((ℓ.toDomainSeq.Ω_anti (Nat.one_le_of_lt hn)).trans ℓ.hasCollar_supportPlus.Ω_one_subset)
+  refine H 𝔟 hK hcomp hnum h𝒳 hX (hnum.supportPlusOn ℓ isUnion_bodyDomain he) hU₀
     (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n))
-    (hZ.trans (bodyDomain_mono (by norm_num : 0 ≤ 2))) hZ
+    (hZ.trans (bodyDomain_mono (by norm_num : 0 ≤ 2))) (subset_inter hZ hZP)
     (h𝒳.outerRegion_subset_newSeqOn_Ω hX 𝔟 hnum.le_L)
     (.inl ⟨hs.outerRegion_subset_labelSeqOn_Ω 𝔟, heq⟩)
     (hs.wilsonOuter_margin 𝔟 hnum.le_L) hdata hU hU' hax hax' j hj g

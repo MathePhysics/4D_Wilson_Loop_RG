@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
+public import CoreLean.WilsonLoop.Core.ComplexMinimiserOffSupport
 public import CoreLean.WilsonLoop.Core.LabelDataComplex
 public import CoreLean.WilsonLoop.Core.NearTrivialOpen
 
@@ -44,7 +45,7 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-open AverageHolo
+open AverageHolo SequenceIndex
 
 variable {N : ℕ} {G : GaugeGroup N}
 
@@ -197,11 +198,22 @@ theorem IsLabelDataDefined.analyticAt_pairLabelConfig
     (hV : ∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds i hi,
       AnalyticAt ℂ (fun e ↦ (hX.pairLabelData hL 𝔫 Z (W e) (A e) m i b.1 b.2 : Mat)) e₀)
     {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X)) :
-    AnalyticAt ℂ (fun e ↦ (hX.pairLabelConfig hL 𝔫 Z (W e) (A e) m b.1 b.2 : Mat)) e₀ :=
-  (h.config m hm).analyticAt
-    (V := fun e ↦ (hX.pairLabelData hL 𝔫 Z (W e) (A e) m).toLayer _)
-    DomainSeq.localisedSeq_Ω_one_subset
-    (fun c ↦ hV _ c.2.1 _ (DomainSeq.mem_layerBonds_lbondSite _ c)) hb
+    AnalyticAt ℂ (fun e ↦ (hX.pairLabelConfig hL 𝔫 Z (W e) (A e) m b.1 b.2 : Mat)) e₀ := by
+  have hd := h.config m hm
+  have hV' := fun c : LBond (hX.stageLocalSeq hL 𝔫 m).toSeqDom ↦
+    hV _ c.2.1 _ (DomainSeq.mem_layerBonds_lbondSite _ c)
+  by_cases hbW : b ∈ bondsIn ℓ.supportPlus
+  · exact hd.analyticAt (V := fun e ↦ (hX.pairLabelData hL 𝔫 Z (W e) (A e) m).toLayer _)
+      (hX.stageLocalSeq_Ω_one_subset hL 𝔫 m) hV'
+      (mem_bondsIn.2 ⟨mem_componentSupport.2 ⟨(mem_bondsIn.1 hb).1, (mem_bondsIn.1 hbW).1⟩,
+        mem_componentSupport.2 ⟨(mem_bondsIn.1 hb).2, (mem_bondsIn.1 hbW).2⟩⟩)
+  -- a bond which leaves `W⁺` has no end in `Ω₁`
+  obtain ⟨h₁, h₂⟩ := (hX.hasCollar_stageSeq_supportPlus hL m).notMem_Ω_one_of_notMem_bondsIn hbW
+  exact hd.isSupportBackgroundBase.analyticAt_complexAxialMinimiser_of_notMem_Ω_one
+    (V := fun e ↦ (hX.pairLabelData hL 𝔫 Z (W e) (A e) m).toLayer _) hd.norm_mul_inv_sub_one_lt
+    hd.layerRows_mem hV'
+    (fun h ↦ h₁ (DomainSeq.localisedSeq_Ω_subset 1 h))
+    fun h ↦ h₂ (DomainSeq.localisedSeq_Ω_subset 1 h)
 
 /-- The step `eq:label-data` from `m + 1` to `m` preserves the holomorphy of the data (Core,
 `def:label-data`(iii)), where it is defined. -/

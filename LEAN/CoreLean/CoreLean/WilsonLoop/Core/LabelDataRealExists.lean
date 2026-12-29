@@ -253,7 +253,7 @@ theorem HasSupportMovedMinimiser.exists_realLabelData (hK : K.IsMinimalOrbit hr 
         W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig B'
               F.toComplex ∧
         ∀ m, P.oldOrder n + m ≤ n →
-          IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+          IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
             (hX.realLabelData hL 𝔫 W B m) (2 * P.aStar) ∧
           ∀ p ∈ plaquettesIn (ℓ.oldFarSites P.toOperationParams X),
             (plaqDev ((hX.realLabelConfig hL 𝔫 W B m).extend 1) p : ℝ) ≤
@@ -399,7 +399,7 @@ theorem HasSupportMovedMinimiser.exists_isRegularData_realLabelData (hK : K.IsMi
         W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig B'
               F.toComplex ∧
         ∀ m, P.oldOrder n + m ≤ n →
-          IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+          IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
             (hX.realLabelData hL 𝔫 W B m) (2 * P.aStar) := by
   obtain ⟨a₀, δ, CX, ha₀, hδ, -, h⟩ := hS.exists_realLabelData hK hMc hc hb hQ
   refine ⟨a₀, δ, ha₀, hδ, fun a ha haa ↦ ?_⟩

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
+public import CoreLean.WilsonLoop.Core.MinimiserSupport
 public import CoreLean.WilsonLoop.Core.BoxLastTest
 public import CoreLean.WilsonLoop.Core.StageCellGauge
 
@@ -28,7 +29,7 @@ of the stages, and states (i) and (iii).
   (`Core/BoxStageInvariance.lean`); used for the invariance of `f_{h,1/2}` under all gauge
   transformations (`Core/BoxFactorCovariance.lean`), and for `prop:last-tests` and
   `lem:two-minimisers`, where `U_{h,1/2}` must be the minimal configuration.
-* `CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.stageSupport`: `X` as a support of the
+* `CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.stageSupport`: `X ∩ W⁺` as a support of the
   localised sequences of the stages.
 
 ## Main statements
@@ -186,11 +187,11 @@ variable [CompactSpace G.carrier] (P : ROperationParams) (X : Finset (C.pi n ℓ
 variable (ℓ) in
 /-- **Hypotheses for uniqueness and covariance on the sequence of the box** (Core,
 `def:box-fluctuation`(v), `thm:minimiser`(i), (ii) with `thm:support`). At the numbers `𝔫` and
-`B₃`, the sequence of order `h` localised to `Y_h = W_h^{∼3}` (`boxHalfSeq`) with support `Y_h`
+`B₃`, the sequence of order `h` localised to `Y_h = W_h^{∼3}` (`boxHalfSeq`) with support `Y_h ∩ W⁺`
 satisfies `DomainSeq.MinimiserUniquenessHyp`. Then `U_{h,1/2}` is the minimal configuration of
 `def:box-fluctuation`(v). -/
 def BoxHalfMinimal [NeZero N] (B₃ : ℝ) : Prop :=
-  (ℓ.boxHalfSeq P X 𝔫).MinimiserUniquenessHyp 𝔫.cubeTest.hr (ℓ.oldNbhd X (P.oldOrder n) 3)
+  (ℓ.boxHalfSeq P X 𝔫).MinimiserUniquenessHyp 𝔫.cubeTest.hr (ℓ.boxHalfSites P X)
     𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃
 
 end BoxHalf
@@ -207,7 +208,7 @@ with `thm:support` and `lem:axial-representative`). At the numbers `𝔫` and `B
 for the tests (`HistoryTests.MinimiserSetting.stagesMinimal`). -/
 def StagesMinimal [NeZero N] (B₃ : ℝ) : Prop :=
   ∀ m, (hX.stageLocalSeq hL 𝔫 m).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-    ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃
+    (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃
 
 /-! ### The sequences of the later stages -/
 
@@ -404,7 +405,7 @@ those of `T^{(j)}`" up to the scale `j`, and `ũ` is `1` on `Ω_{j+1}`, which co
 the scales above `j`. -/
 theorem stageMinimiser_stageGaugeTransform {l : ℕ} {B₃ : ℝ}
     (H : (hX.stageLocalSeq hL 𝔫 l).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (j : ℕ) (hj : j < n)
     (hlj : P.oldOrder n + l ≤ j) (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier)
     {W : Data G C.toScales} (hW : hX.IsStageRegular hL 𝔫 l W) :
@@ -427,7 +428,7 @@ theorem stageMinimiser_stageGaugeTransform {l : ℕ} {B₃ : ℝ}
 (`cascadeFunction_gauge`). -/
 theorem cascadeFunction_stageGaugeTransform {l : ℕ} {B₃ : ℝ}
     (H : (hX.stageLocalSeq hL 𝔫 l).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (j : ℕ) (hj : j < n) (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier)
     (W : Data G C.toScales) :
     hX.cascadeFunction hL 𝔫 l (ℓ.stageGaugeTransform P.toOperationParams X j hj u W) =
@@ -439,7 +440,7 @@ theorem cascadeFunction_stageGaugeTransform {l : ℕ} {B₃ : ℝ}
 every `j < n` (`stageFactor_gauge`). -/
 theorem stageFactor_stageGaugeTransform {l : ℕ} {B₃ : ℝ}
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (hl : P.oldOrder n + l < n) (j : ℕ) (hj : j < n)
     (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier) (W : Data G C.toScales) :
     hX.stageFactor hL 𝔫 l hl (ℓ.stageGaugeTransform P.toOperationParams X j hj u W) =
@@ -452,7 +453,7 @@ outer variable (`stageWeight_gauge`): "for `i < j` the transformation is constan
 the fixing at `i`" (`stageBlockGauge_centre_cubeOf`). -/
 theorem stageWeight_stageGaugeTransform_of_gt {l : ℕ} {B₃ : ℝ}
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (hl : P.oldOrder n + l < n) {j : ℕ} {hj : j < n} (hlj : P.oldOrder n + l < j)
     (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier) (W : Data G C.toScales)
     (A : Form1 N (C.cellNum (P.oldOrder n + l))) :
@@ -472,7 +473,7 @@ of the data of the label (through `V^{(l)}`), is invariant under `𝒢_j`, for e
 `j ≥ h + l`; for `j < h + l` it needs no hypothesis (`isStageInvariant_cascadeFunction_of_lt`). -/
 theorem isStageInvariant_cascadeFunction {l : ℕ} {B₃ : ℝ}
     (H : (hX.stageLocalSeq hL 𝔫 l).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (j : ℕ) (hj : j < n) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
       hX.cascadeFunction hL 𝔫 l (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V l) :=
@@ -488,7 +489,7 @@ and every stage `l`.  It reads the sequences `l` and `l + 1`, the sequence `l` t
 `j ≤ h + l` it needs no hypothesis (`isStageInvariant_stageFactor_of_le`). -/
 theorem isStageInvariant_stageFactor {l : ℕ} {B₃ : ℝ}
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (j : ℕ) (hj : j < n) (hl : P.oldOrder n + l < n) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
       hX.stageFactor hL 𝔫 l hl (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V l) :=
@@ -504,7 +505,7 @@ sequence `l + 1`.  On the scale `i` the action is the transform by `ũ`, constan
 it by (i) for the sequence `l + 1`. -/
 theorem isStageInvariant_stageWeight_of_gt {l : ℕ} {B₃ : ℝ}
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (hl : P.oldOrder n + l < n) (hlj : P.oldOrder n + l < j)
     (A : Form1 N (C.cellNum (P.oldOrder n + l))) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
@@ -521,7 +522,7 @@ the data of the label (through `V^{(l)}`) at a fixed outer variable `A'_i`, is i
 `isStageInvariant_stageWeight_of_gt` for `j > i`. -/
 theorem isStageInvariant_stageWeight {l : ℕ} {B₃ : ℝ}
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (j : ℕ) (hj : j < n) (hl : P.oldOrder n + l < n) (hlj : P.oldOrder n + l ≠ j)
     (A : Form1 N (C.cellNum (P.oldOrder n + l))) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
@@ -546,32 +547,43 @@ section Support
 
 variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
 
-/-- **`X` as a support of the localised sequences of the stages** (Core, the remark after
-`def:minimal-sequence` and `def:localised-sequence`, `def:successive-sequences`(iii)): in the
-setting of `thm:minimiser` for the tests, `X`, a union of cubes of `π_n`, is a support of the `m`-th
-sequence localised to it (`MinimiserSetting.localisedSupport`), for the numbers `M₁`, `R₂` of
-`K`. -/
+/-- **`X ∩ W⁺` as a support of the localised sequences of the stages** (Core, the remark after
+`def:minimal-sequence` and `def:localised-sequence`, `def:successive-sequences`(iii) and the
+convention after it): in the setting of `thm:minimiser` for the tests, `X`, a union of cubes of
+`π_n`, is a support of the `m`-th sequence localised to it (`MinimiserSetting.localisedSupport`),
+for the numbers `M₁`, `R₂` of `K`, and `W⁺` is one of the sequence of the label, which has the same
+first domain. -/
 def stageSupport (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
     (m : ℕ) : (hX.stageLocalSeq hL 𝔫 m).Support K.eM₁ hS.eM₁_le K.R₂ :=
   have hg : 𝔫.cubeTest.eMc + 1 ≤ C.eM := (Nat.le_succ _).trans 𝔫.eMc_add_two_le
-  hS.localisedSupport hS.eMc_eq.ge hS.cubeTest_M₁_pos
+  let W' : (hX.stageLocalSeq hL 𝔫 m).Support K.eM₁ hS.eM₁_le K.R₂ := hS.localisedSupport
+      hS.eMc_eq.ge hS.cubeTest_M₁_pos
     (hg := hg.trans (C.eM_le_mT.trans (Nat.le_add_right ..)))
     ((CubeGrid.isUnion_unionSites X).of_dvd
       (Scales.grid_side_dvd _ _ (hg.trans (Nat.le_add_right ..))))
+  have hW := hS.exists_support_toDomainSeq_eq_supportPlus ℓ
+  { sites := ℓ.componentSupport X
+    isUnion := by
+      obtain ⟨W, hW⟩ := hW
+      exact W'.isUnion.inter (hW ▸ W.isUnion)
+    mem_of_dinf_le := fun x y hy hxy ↦ by
+      obtain ⟨W, hW⟩ := hW
+      exact Label.mem_componentSupport.2 ⟨W'.mem_of_dinf_le x y hy hxy, hW ▸ W.mem_of_dinf_le x y
+          ((hX.stageΩ_one m).subset (mem_inter.1 hy).1) hxy⟩ }
 
-/-- The sites of the support `stageSupport` are those of `X`. -/
+/-- The sites of the support `stageSupport` are those of `X ∩ W⁺`. -/
 @[simp]
 theorem stageSupport_sites (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P X)
     (hL : 28 ≤ C.L) (m : ℕ) :
-    (hS.stageSupport hX hL m).sites = (C.pi n ℓ.ord_le).unionSites X :=
+    (hS.stageSupport hX hL m).sites = ℓ.componentSupport X :=
   rfl
 
-/-- **The hypotheses of `thm:minimiser` hold for the localised sequences of the stages on `X`**
+/-- **The hypotheses of `thm:minimiser` hold for the localised sequences of the stages on `X ∩ W⁺`**
 (Core, `def:successive-sequences`(iii), `thm:support`), in the setting of `thm:minimiser` for the
 tests: `U^{(m)}_{n,X}` is the minimiser of its data (`Label.IsSmallOld.stageMinimiser_eq`). -/
 theorem minimiserHyp_stageLocalSeq (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P X)
     (hL : 28 ≤ C.L) (m : ℕ) :
-    (hX.stageLocalSeq hL 𝔫 m).MinimiserHyp 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X)
+    (hX.stageLocalSeq hL 𝔫 m).MinimiserHyp 𝔫.cubeTest.hr (ℓ.componentSupport X)
       𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v K.B₃ :=
   hS.minimiserHyp hS.eMc_eq.ge _ (hS.stageSupport hX hL m)
 
@@ -585,29 +597,39 @@ theorem stagesMinimal {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx
     (hL : 28 ≤ C.L) : hX.StagesMinimal hL 𝔫 K.B₃ :=
   fun m ↦ (hS.minimiserHyp_stageLocalSeq hX hL m).toMinimiserUniquenessHyp
 
-/-- **`Y_h = W_h^{∼3}` as a support of the sequence of the box** (Core, `def:box-fluctuation`(v)):
-in the setting of `thm:minimiser` for the tests, `Y_h`, a union of cubes of `𝗋_{h+1}`, is a support
-of the sequence localised to it (`MinimiserSetting.localisedSupport`), for the numbers `M₁`, `R₂` of
-`K`. -/
+/-- **`Y_h ∩ W⁺`, `Y_h = W_h^{∼3}`, as a support of the sequence of the box** (Core,
+`def:box-fluctuation`(v)): in the setting of `thm:minimiser` for the tests, `Y_h`, a union of cubes
+of `𝗋_{h+1}`, is a support of the sequence localised to it (`MinimiserSetting.localisedSupport`),
+for the numbers `M₁`, `R₂` of `K`, and `W⁺` is one of the sequence of the label. -/
 def boxHalfSupport {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
     (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P.toOperationParams X) :
     (ℓ.boxHalfSeq P X 𝔫).Support K.eM₁ hS.eM₁_le K.R₂ :=
   have hg : 𝔫.cubeTest.eMc + 1 ≤ C.eM := (Nat.le_succ _).trans 𝔫.eMc_add_two_le
-  hS.localisedSupport hS.eMc_eq.ge hS.cubeTest_M₁_pos
-    (hg := hg.trans (C.eM_le_mT.trans (Nat.le_add_right ..)))
-    (((Label.isUnion_oldNbhd hX.oldOrder_lt 3).of_dvd (C.pi_side_dvd_r _)).of_dvd
-      (Scales.grid_side_dvd _ _ (hg.trans (Nat.le_add_right ..))))
+  let W' : (ℓ.boxHalfSeq P X 𝔫).Support K.eM₁ hS.eM₁_le K.R₂ :=
+    hS.localisedSupport hS.eMc_eq.ge hS.cubeTest_M₁_pos
+      (hg := hg.trans (C.eM_le_mT.trans (Nat.le_add_right ..)))
+      (((Label.isUnion_oldNbhd hX.oldOrder_lt 3).of_dvd (C.pi_side_dvd_r _)).of_dvd
+        (Scales.grid_side_dvd _ _ (hg.trans (Nat.le_add_right ..))))
+  have hW := hS.exists_support_toDomainSeq_eq_supportPlus ℓ
+  { sites := ℓ.boxHalfSites P X
+    isUnion := by
+      obtain ⟨W, hW⟩ := hW
+      exact W'.isUnion.inter (hW ▸ W.isUnion)
+    mem_of_dinf_le := fun x y hy hxy ↦ by
+      obtain ⟨W, hW⟩ := hW
+      exact mem_inter.2 ⟨W'.mem_of_dinf_le x y hy hxy,
+        hW ▸ W.mem_of_dinf_le x y (DomainSeq.localisedSeq_Ω_subset 1 hy) hxy⟩ }
 
-/-- The sites of the support `boxHalfSupport` are those of `W_h^{∼3}`. -/
+/-- The sites of the support `boxHalfSupport` are those of `W_h^{∼3} ∩ W⁺`. -/
 @[simp]
 theorem boxHalfSupport_sites {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
     (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P.toOperationParams X) :
-    (hS.boxHalfSupport hX).sites = ℓ.oldNbhd X (P.oldOrder n) 3 :=
+    (hS.boxHalfSupport hX).sites = ℓ.boxHalfSites P X :=
   rfl
 
 /-- **The test setting gives the uniqueness and covariance hypotheses for the sequence of the box**
 (Core, `def:box-fluctuation`(v), `thm:minimiser`, `thm:support`), with the number `B₃` of the
-theorem, on the support `Y_h = W_h^{∼3}` (`MinimiserSetting.boxHalfSupport`). -/
+theorem, on the support `Y_h ∩ W⁺` (`MinimiserSetting.boxHalfSupport`). -/
 theorem boxHalfMinimal {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
     (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P.toOperationParams X) :
     ℓ.BoxHalfMinimal P X 𝔫 K.B₃ :=

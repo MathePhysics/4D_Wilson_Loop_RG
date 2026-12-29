@@ -420,7 +420,8 @@ theorem LastStageReference.lastStagePlaquettes
         (ℓ.treatedBox P.toOperationParams X)).toNat / (C.L : ℝ) ^ n)))) * ε n *
           (C.spacing 0 / C.spacing n) ^ 2) :
     hX.LastStagePlaquettes hL 𝔫 ε b ρ fun p ↦ plaqDev F p where
-  near _ hp := h'.plaqDev_le_three_quarters hS h𝔱 hK hs ha' hsm' hF hκ₀ hκ hε₀ hε htest hnear hp
+  near _ hp := h'.plaqDev_le_three_quarters hS h𝔱 hK hs ha' hsm' hF hκ₀ hκ hε₀ hε htest hnear
+    (plaquettesIn_mono hX.sdiff_subset_boxHalfRegion hp)
   away p hp hp₂ j hj hjn hpj := by
     obtain ⟨hμν, hpX⟩ := mem_plaquettesIn.1 hp
     have key := h.abs_plaqDev_sub_le hS h𝔱 hK hs hsm hF

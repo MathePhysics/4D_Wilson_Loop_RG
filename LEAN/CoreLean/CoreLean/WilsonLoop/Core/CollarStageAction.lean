@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.AwayFromOldStageAction
 public import CoreLean.WilsonLoop.Core.CollarLayers
+public import CoreLean.WilsonLoop.Core.PairMinimiserSupportAction
 
 /-!
 # The response of the action in the outer collar — `prop:wilson-local-complex`, Step B
@@ -74,8 +75,10 @@ theorem HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
         C₁ * w₀ * κ * (C.L * C.M * C.R n) ^ 4 * Real.exp (-(δ * (C.M * C.R n))) := by
   classical
   obtain ⟨δ, C₂, ϱ, c₁, hδ, hC₂, hc₁, H₁⟩ := hS.exists_norm_action_pairMinimiser_sub_le_sum hK
-  refine ⟨C₂ * 48 * L ^ 8 * 100 ^ 4, δ / 8, max ϱ (Real.log L * (8 / δ)), min c₁ (1 / 16),
-    by positivity, by positivity, by positivity, ?_⟩
+  have hCd₀ : 0 < Kd.Cd' := by linarith [Kd.one_add_four_mul_Cd_le, Kd.one_le_Cd]
+  refine ⟨C₂ * 48 * L ^ 8 * 100 ^ 4, δ / 8, max ϱ (Real.log L * (8 / δ)),
+    min (min c₁ (K.a₁v / Kd.Cd')) (1 / 16), by positivity, by positivity,
+    lt_min (lt_min hc₁ (div_pos K.a₁v_pos hCd₀)) (by norm_num), ?_⟩
   intro eMc hMc hϱ C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX Z a ha hac hZ m hm W₁ W₂ s κ hs hsa h hκc hdiff ζ w₀ hw₀
     hζ hζc
   have hκ := h.nonneg
@@ -124,7 +127,50 @@ theorem HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
             exact_mod_cast (by omega : n - 2 - (hX.stageLocalSeq hL 𝔫 m).toDomSeq.sc x +
               (hX.stageLocalSeq hL 𝔫 m).toDomSeq.sc x + 1 ≤ n)
           linarith
-  refine (H₁ hMc hϱ₁ h𝔫 h𝔱 ha hac.1 hZ hm hs hsa h hw₀ hζ hQ (fun x _ ↦ ?_) hrow).trans ?_
+  -- the plaquettes of nonzero weight lie in the sites `Y` near the complement of `X`, where the
+  -- data agree on the layer zero: there the plaquettes off the support `X ∩ W⁺` cancel
+  have h4 : 4 < C.M * C.R n * C.L ^ n := by
+    have hMR : 0 < C.M * C.R n := Nat.pos_of_ne_zero fun h0 ↦ by
+      have := C.one_le_M_mul_R_mul_pow n
+      rw [h0, zero_mul] at this
+      omega
+    have hLn : C.L ≤ C.L ^ n := Nat.le_self_pow (by have := hX.oldOrder_lt; omega) _
+    calc 4 < C.L := by omega
+      _ ≤ C.L ^ n := hLn
+      _ ≤ C.M * C.R n * C.L ^ n := Nat.le_mul_of_pos_left _ hMR
+  let Y := ((C.pi n ℓ.ord_le).unionSites X).filter fun x ↦
+    ∃ y ∉ (C.pi n ℓ.ord_le).unionSites X, 2 * dinf x y ≤ C.M * C.R n * C.L ^ n + 4
+  have hY (p) (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X)) (h0 : ζ p ≠ 0) :
+      p ∈ plaquettesIn Y := by
+    obtain ⟨hlt, hpX⟩ := mem_plaquettesIn.1 hp
+    obtain ⟨y, hy, hdy⟩ := (mem_filter.1 (hQ p hp h0)).2
+    refine mem_plaquettesIn.2 ⟨hlt, fun z hz ↦ mem_filter.2 ⟨hpX hz, y, hy, ?_⟩⟩
+    have := dinf_triangle z p.1 y
+    have := dinf_le_one_of_mem_plaqCorners hlt.ne hz (mem_plaqCorners_self ..)
+    omega
+  have hYX : Y ⊆ (C.pi n ℓ.ord_le).unionSites X := filter_subset _ _
+  have hsupp := plaquettesIn_mono (ℓ.componentSupport_subset X)
+  have h₀ (b) (hb : b ∈ bondsIn Y) (_ : b.2 ∉ (hX.stageSeq hL m).Ω 1)
+      (hl : (b.1, b.2.cast C.cellNum_zero.symm) ∈
+        (hX.stageLocalSeq hL 𝔫 m).layerBonds 0 (Nat.zero_le _)) :
+      W₂ 0 b.1 (b.2.cast C.cellNum_zero.symm) = W₁ 0 b.1 (b.2.cast C.cellNum_zero.symm) := by
+    by_contra hne
+    obtain ⟨y, hy, hdy⟩ := (mem_filter.1 (mem_bondsIn.1 hb).1).2
+    have := hdiff 0 (Nat.zero_le _) _ hl hne y hy
+    rw [show (C.cells 0 (Nat.zero_le _)).centre (b.1, b.2.cast C.cellNum_zero.symm).2 = b.2 from
+      C.centre_cells_zero_cast b.2] at this
+    omega
+  have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
+  have hs9 : s ≤ 1 / 9 := by linarith [hac.2]
+  have haK : Kd.Cd' * a ≤ K.a₁v := (le_div_iff₀' hCd₀).1 hac.1.2
+  have hm' : P.oldOrder n + m ≤ n := by omega
+  have hsa' : s ≤ Kd.Cd * a := (by linarith : s ≤ a).trans (le_mul_of_one_le_left ha Kd.one_le_Cd)
+  have hs2 : s < Real.log 2 := by linarith [Real.log_two_gt_d9]
+  rw [hS.plaquetteActionOn_pairMinimiser_sub_eq_componentSupport hMc h𝔫 ha haK hZ hm' hsa' hs2
+    (DomainSeq.exists_rows_of_isMoveOn hs hs9 h.isMoveOn_left)
+    (DomainSeq.exists_rows_of_isMoveOn hs hs9 h.isMoveOn_right) hYX h₀ hY]
+  refine (H₁ hMc hϱ₁ h𝔫 h𝔱 ha hac.1.1 hZ hm hs hsa h hw₀ (fun p hp ↦ hζ p (hsupp hp))
+    (fun p hp h0 ↦ hQ p (hsupp hp) h0) (fun x _ ↦ ?_) hrow).trans ?_
   · have := C.spacing_pos ((hX.stageLocalSeq hL 𝔫 m).toDomSeq.sc x)
     have := C.spacing_pos n
     positivity

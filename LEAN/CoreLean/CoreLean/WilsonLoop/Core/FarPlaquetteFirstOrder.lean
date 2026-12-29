@@ -61,20 +61,20 @@ theorem HasSupportMovedMinimiser.exists_norm_actionTerm_expMul_sub_le
         {hX : ℓ.IsSmallOld P.toOperationParams X} {ε : ℝ}, 0 < ε → ε ≤ ε₀ →
       ∀ {V : Data G C.toScales} {U : GField G C.size},
       IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) V ε →
-      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.componentSupport X) V ε →
+      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         𝔫.cubeTest.hG 𝔫.cubeTest.a₀v V (SupportField.restrict _ U) →
       ∀ {β : ∀ i, Fin 4 × Site (C.cellNum i) → LieSpace 𝔫.cubeTest.hG} {m t : ℝ}, 0 < m → 0 < t →
       t * m < ε → (∀ i b, ‖LieSpace.val (β i b)‖ ≤ m) →
       (∀ i b, ‖LieSpace.val ((t • β) i b)‖ ≤ t * m) ∧
       IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) (Data.expMul 𝔫.cubeTest.hG (t • β) V) (Cr * ε) ∧
-      ∀ {p : Site C.size × Fin 4 × Fin 4}, p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X) →
+        (ℓ.componentSupport X) (Data.expMul 𝔫.cubeTest.hG (t • β) V) (Cr * ε) ∧
+      ∀ {p : Site C.size × Fin 4 × Fin 4}, p ∈ plaquettesIn (ℓ.componentSupport X) →
       ‖actionTerm ((hX.localMinimiser hL 𝔫 P.depth
               (Data.expMul 𝔫.cubeTest.hG (t • β) V)).extend 1).toConfig p.2.1 p.2.2 p.1 -
           actionTerm ((hX.localMinimiser hL 𝔫 P.depth V).extend 1).toConfig p.2.1 p.2.2 p.1 -
           t * (hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-            ((C.pi n ℓ.ord_le).unionSites X) V U (Kd.Cd * ε) Kd.B₆ (Pi.single p 1)
+            (ℓ.componentSupport X) V U (Kd.Cd * ε) Kd.B₆ (Pi.single p 1)
             ((hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β)‖ ≤
         C₁ * (t * m) ^ 2 * (C.spacing 0 / C.spacing
           ((hX.stageLocalSeq hL 𝔫 P.depth).plaqMinLayer p)) ^ 4 := by
@@ -91,7 +91,7 @@ theorem HasSupportMovedMinimiser.exists_norm_actionTerm_expMul_sub_le
   have hrows : (hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG (t • β) =
       (t : ℂ) • (hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β := by
     rw [map_smul, Complex.coe_smul]
-  have hsum : ∑ q ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
+  have hsum : ∑ q ∈ plaquettesIn (ℓ.componentSupport X),
       |(Pi.single p 1 : Site C.size × Fin 4 × Fin 4 → ℝ) q| * (C.spacing 0 / C.spacing
         ((hX.stageLocalSeq hL 𝔫 P.depth).plaqMinLayer q)) ^ 4 =
       (C.spacing 0 / C.spacing ((hX.stageLocalSeq hL 𝔫 P.depth).plaqMinLayer p)) ^ 4 := by
@@ -104,11 +104,11 @@ theorem HasSupportMovedMinimiser.exists_norm_actionTerm_expMul_sub_le
 /-- **The first order of one plaquette at one base** (Core, the proof of `prop:wilson-terms`, step
 (5b)): there are `δ > 0` and `ϱ`, depending on the numbers `K` and `Kd` only, and for `M_c ≥ ϱ`
 there are `ε₀ > 0` and `C₀ ≥ 0`, which depend on none of `M`, the lattice, the label and the fields,
-with the following property.  Let the data `V` be regular on `X` for `{Ω^X_i}` with the constant
-`ε ≤ ε₀`, let `U` be minimal for them, and let `β` be a field on the bonds with values in `𝔤` and
-`‖β‖ ≤ m`.  Let `p` be a plaquette in `X`, based at `x`, and let the weighted distance of the block
-of `x` from the bonds with `β ≠ 0` be at least `d ≥ 0`.  Then the part of `p` in the first order in
-`β` at the base `(V, U)` is at most `C₀ m (a₀/a_{j(p)})⁴ e^{-½δd}`. -/
+with the following property.  Let the data `V` be regular on `X ∩ W⁺` for `{Ω^X_i}` with the
+constant `ε ≤ ε₀`, let `U` be minimal for them, and let `β` be a field on the bonds with values in
+`𝔤` and `‖β‖ ≤ m`.  Let `p` be a plaquette in `X ∩ W⁺`, based at `x`, and let the weighted distance
+of the block of `x` from the bonds with `β ≠ 0` be at least `d ≥ 0`.  Then the part of `p` in the
+first order in `β` at the base `(V, U)` is at most `C₀ m (a₀/a_{j(p)})⁴ e^{-½δd}`. -/
 theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_single_le
     [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hK : K.IsMinimalOrbit hr hG) :
@@ -119,19 +119,19 @@ theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_single_le
         {hX : ℓ.IsSmallOld P.toOperationParams X} {ε : ℝ}, 0 < ε → ε ≤ ε₀ →
       ∀ {V : Data G C.toScales} {U : GField G C.size},
       IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) V ε →
-      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.componentSupport X) V ε →
+      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         𝔫.cubeTest.hG 𝔫.cubeTest.a₀v V (SupportField.restrict _ U) →
       ∀ {β : ∀ i, Fin 4 × Site (C.cellNum i) → LieSpace 𝔫.cubeTest.hG} {m : ℝ}, 0 < m →
       (∀ i b, ‖LieSpace.val (β i b)‖ ≤ m) →
-      ∀ {p : Site C.size × Fin 4 × Fin 4}, p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X) →
+      ∀ {p : Site C.size × Fin 4 × Fin 4}, p ∈ plaquettesIn (ℓ.componentSupport X) →
       ∀ {d : ℝ}, 0 ≤ d →
       (∀ b, (hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β b ≠ 0 →
         d ≤ (hX.stageLocalSeq hL 𝔫 P.depth).siteDist
           (SmallFieldBlocks.bc (hX.stageLocalSeq hL 𝔫 P.depth).toDomSeq p.1)
           ((hX.stageLocalSeq hL 𝔫 P.depth).lbondCentre b)) →
       ‖(hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-          ((C.pi n ℓ.ord_le).unionSites X) V U (Kd.Cd * ε) Kd.B₆ (Pi.single p 1)
+          (ℓ.componentSupport X) V U (Kd.Cd * ε) Kd.B₆ (Pi.single p 1)
           ((hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β)‖ ≤
         C₀ * m * (C.spacing 0 / C.spacing
           ((hX.stageLocalSeq hL 𝔫 P.depth).plaqMinLayer p)) ^ 4 * Real.exp (-(δ / 2 * d)) := by
@@ -168,8 +168,8 @@ theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_single_le
   have hβn : ‖(hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG (t • β)‖ ≤ s :=
     (pi_norm_le_iff_of_nonneg hs₀.le).2 fun _ ↦ hβt _ _
   have hcrit {W : Data G C.toScales} (hW : IsRegularData 𝔫.cubeTest.hr
-      (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X) W (Cr * ε)) :
-      IsCritical 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X) W (Cr * ε)) :
+      IsCritical 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         𝔫.cubeTest.hG 𝔫.cubeTest.a₀v W
         (SupportField.restrict _ ((hX.localMinimiser hL 𝔫 P.depth W).extend 1)) := by
     rw [SupportField.restrict_extend]
@@ -181,7 +181,7 @@ theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_single_le
       rw [map_smul, Pi.smul_apply, h₀, smul_zero])
   -- the quotient
   obtain ⟨T, hT⟩ : ∃ T, T = (hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-    ((C.pi n ℓ.ord_le).unionSites X) V U (Kd.Cd * ε) Kd.B₆ (Pi.single p 1)
+    (ℓ.componentSupport X) V U (Kd.Cd * ε) Kd.B₆ (Pi.single p 1)
     ((hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β) := ⟨_, rfl⟩
   obtain ⟨q, hq⟩ : ∃ q, q = (C.spacing 0 / C.spacing
     ((hX.stageLocalSeq hL 𝔫 P.depth).plaqMinLayer p)) ^ 4 := ⟨_, rfl⟩
@@ -217,12 +217,13 @@ theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_single_le
 (5b), "The comparison on `Y`", and of `prop:wilson-local-complex`, Step B, (B1)(ii)): there are
 `δ > 0` and `ϱ`, depending on the numbers `K` and `Kd` only, and for `M_c ≥ ϱ` there are `ε₀ > 0`
 and `C₀ ≥ 0`, which depend on none of `M`, the lattice, the label and the fields, with the following
-property.  Let the data `V₁` and `V₂` be regular on `X` for `{Ω^X_i}` with the constant `ε ≤ ε₀` and
-agree on the bonds of the layers with no end in `W_h^{∼1}`, let `U₁` and `U₂` be minimal for them,
-and let `β` be a field on the bonds with values in `𝔤` and `‖β‖ ≤ m`.  Let `p` be a plaquette in
-`X ∩ (W_h^{∼1})ᶜ`, based at `x` of the layer `i` of `{Ω^Y_i}`, and let the weighted distance of the
-block of `x` from the boundary bonds in `boxHoleRim` be at least `d ≥ 0`.  Then the parts of `p` in
-the first orders in `β` at the two bases differ by at most `C₀ (m/ε) (a₀/a_i)⁴ e^{-½δd}`. -/
+property.  Let the data `V₁` and `V₂` be regular on `X ∩ W⁺` for `{Ω^X_i}` with the constant
+`ε ≤ ε₀` and agree on the bonds of the layers with no end in `W_h^{∼1}`, let `U₁` and `U₂` be
+minimal for them, and let `β` be a field on the bonds with values in `𝔤` and `‖β‖ ≤ m`.  Let `p` be
+a plaquette in `X ∩ (W_h^{∼1})ᶜ`, based at `x` of the layer `i` of `{Ω^Y_i}`, and let the weighted
+distance of the block of `x` from the boundary bonds in `boxHoleRim` be at least `d ≥ 0`.  Then the
+parts of `p` in the first orders in `β` at the two bases differ by at most
+`C₀ (m/ε) (a₀/a_i)⁴ e^{-½δd}`. -/
 theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_single_sub_le
     [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hK : K.IsMinimalOrbit hr hG) :
@@ -234,14 +235,14 @@ theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_single_sub_le
         {hX : ℓ.IsSmallOld P.toOperationParams X} {ε : ℝ}, 0 < ε → ε ≤ ε₀ →
       ∀ {V₁ V₂ : Data G C.toScales} {U₁ U₂ : GField G C.size},
       IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) V₁ ε →
+        (ℓ.componentSupport X) V₁ ε →
       IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) V₂ ε →
+        (ℓ.componentSupport X) V₂ ε →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi,
         b ∉ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → V₂ i b.1 b.2 = V₁ i b.1 b.2) →
-      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         𝔫.cubeTest.hG 𝔫.cubeTest.a₀v V₁ (SupportField.restrict _ U₁) →
-      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         𝔫.cubeTest.hG 𝔫.cubeTest.a₀v V₂ (SupportField.restrict _ U₂) →
       ∀ {β : ∀ i, Fin 4 × Site (C.cellNum i) → LieSpace 𝔫.cubeTest.hG} {m : ℝ}, 0 < m →
       (∀ i b, ‖LieSpace.val (β i b)‖ ≤ m) →
@@ -252,10 +253,10 @@ theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_single_sub_le
         d ≤ (hX.boxHoleSeq hL 𝔫).siteDist
           (SmallFieldBlocks.bc (hX.boxHoleSeq hL 𝔫).toDomSeq p.1) ((C.cells i hi).centre b.2)) →
       ‖(hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-            ((C.pi n ℓ.ord_le).unionSites X) V₁ U₁ (Kd.Cd * ε) Kd.B₆ (Pi.single p 1)
+            (ℓ.componentSupport X) V₁ U₁ (Kd.Cd * ε) Kd.B₆ (Pi.single p 1)
             ((hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β) -
           (hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
-            ((C.pi n ℓ.ord_le).unionSites X) V₂ U₂ (Kd.Cd * ε) Kd.B₆ (Pi.single p 1)
+            (ℓ.componentSupport X) V₂ U₂ (Kd.Cd * ε) Kd.B₆ (Pi.single p 1)
             ((hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β)‖ ≤
         C₀ * (m / ε) * (C.spacing 0 / C.spacing ((hX.boxHoleSeq hL 𝔫).toDomSeq.sc p.1)) ^ 4 *
           Real.exp (-(δ / 2 * d)) := by
@@ -269,8 +270,8 @@ theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_single_sub_le
   obtain ⟨⟨hεε₀, hε₁⟩, hεc⟩ := hεle
   rw [le_div_iff₀ hCr₀] at hεc
   obtain ⟨hlt, hpY⟩ := mem_plaquettesIn.1 hp
-  have hpX : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X) :=
-    mem_plaquettesIn.2 ⟨hlt, hpY.trans inter_subset_left⟩
+  have hpX : p ∈ plaquettesIn (ℓ.componentSupport X) :=
+    mem_plaquettesIn.2 ⟨hlt, hpY.trans (hX.inter_compl_oldNbhd_subset_componentSupport 1)⟩
   obtain ⟨E, hE⟩ : ∃ E, E = Real.exp (-(δ / 2 * d)) := ⟨_, rfl⟩
   have hE₀ : 0 < E := by rw [hE]; exact Real.exp_pos _
   have hE₁ : E ≤ 1 := by
@@ -293,9 +294,9 @@ theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_single_sub_le
   have hexp₂ := hexp₂ hpX
   have hεCr : ε ≤ Cr * ε := le_mul_of_one_le_left hε.le hCr
   have hpair {W₁ W₂ : Data G C.toScales} (h₁ : IsRegularData 𝔫.cubeTest.hr
-        (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X) W₁ (Cr * ε))
+        (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X) W₁ (Cr * ε))
       (h₂ : IsRegularData 𝔫.cubeTest.hr
-        (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X) W₂ (Cr * ε))
+        (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X) W₂ (Cr * ε))
       (h : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi,
         b ∉ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → W₂ i b.1 b.2 = W₁ i b.1 b.2) :=
     Hpair hMc hϱ h𝔫 h𝔱 (a := Cr * ε) (F₁ := (hX.localMinimiser hL 𝔫 P.depth W₁).extend 1)

@@ -155,7 +155,7 @@ theorem IsChainRegularTerm.exists_isWilsonTailAt {r : ℝ} (hr : G.IsLogRadius r
       (∀ {W : Data G C.toScales}, (hρ X hX).RecoversStages hL 𝔫 (V.gauge v) W →
         IsRegularData 𝔫.cubeTest.hr
           (ℓ.labelSeqOn 𝔫.toBoundaryParams ((C.pi n ℓ.ord_le).unionSites X))
-          ((C.pi n ℓ.ord_le).unionSites X)
+          (ℓ.componentSupport X)
           ((hρ X hX).realLabelData hL 𝔫 W ((hρ X hX).labelCoordinates hL 𝔫 (V.gauge v)) 0)
           (2 * P.aStar)) →
       ∀ {hLR : 27 < C.L * C.R n} {β : ℕ → ℝ} {ρ₀ : ℝ}, 0 ≤ ρ₀ → (∀ l ≤ n, β l ≤ ρ₀) →
@@ -166,7 +166,7 @@ theorem IsChainRegularTerm.exists_isWilsonTailAt {r : ℝ} (hr : G.IsLogRadius r
         {H₁ H₂ H₃ : Form1 N C.size}, HasNewBackgroundConfigs hρ hL 𝔫 R s V v Vn U X 𝒵 f H₁ H₂ H₃ →
       hρ.IsWilsonTailAt hL 𝔫.toBoundaryParams X P.aStar 0 (2 * (C.L : ℝ) ^ 2 * K'.B₃ * P.aStar) U
         ((ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V).gauge (ℓ.toDomainSeq.cellGauge v)) U
-        (((hρ X hX).realLabelConfig hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0).extend 1)
+        ((hρ X hX).realLabelField hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0)
         ((ℓ.boxMinimiserAt P X 𝔫 (R X) s Vn).extend 1)
         ((𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) Vn).extend 1)
         (Data.averages 𝔫.cubeTest.hr
@@ -206,7 +206,9 @@ theorem IsChainRegularTerm.exists_isWilsonTailAt {r : ℝ} (hr : G.IsLogRadius r
     ((hρ X hX).isFreeLocal 𝔫.cubeTest 𝔫.𝔱).freeMinimiser_congr fun b hb ↦
       Hc.averages_eq_newField hmin hU' hX (Scales.mem_bondsWithin_iff_mem_bondsIn.2 hb)
   rw [hbgv, hfree] at hM
-  exact hreg.isWilsonTailAt h𝔟 hmin P.aStar_pos.le ha₁ hA hM hX HW.body_eq
+  exact hreg.isWilsonTailAt h𝔟 hmin P.aStar_pos.le ha₁ hA hM hX
+    (fun b hb h₀ h₁ ↦ hA.layerZero_eq (hρ X hX) hM.label_min.1.2
+      (by rw [IsSmallOld.restrict_realLabelField]; rfl) hb h₀ h₁) HW.body_eq
     (fun _ _ ↦ by rw [HW.full_eq]) HW.box_eq (fun _ _ ↦ by rw [HW.free_eq])
 
 end RChoice

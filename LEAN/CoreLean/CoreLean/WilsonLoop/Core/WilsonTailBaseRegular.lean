@@ -265,10 +265,11 @@ private theorem IsNewBackgroundCentre.averages_field₂ {P : OperationParams} {�
 /-- **The third data at the base of the Wilson tail** (Core, `lem:component-hypotheses`(ii),
 `lem:wilson-configurations`, `lem:wilson-tail-complex`). There are `Λ ≥ 2` and `c > 0` depending
 only on `G`, the log radius, `L` and the minimiser constant `B₃`. If `Λa_⋆ ≤ min(c,a₁ᵛ)`, the
-data of `c₁` are regular with `Λa_⋆` on the layers of the label localised to `𝖻_X`, at the centre
-of the chain over any continuation of the new background. The label contributes `2a_⋆`. The
-other part costs `2(2L²B₃)³a_⋆` times the constant of `exists_isRegularData_labelSeqOn_bodyDomain`.
-This keeps the layer factor `L²` in the plaquette estimate. -/
+data of `c₁` are regular with `Λa_⋆` on `𝖻_X ∩ W⁺`, the support of `c₁`, for the layers of the
+label localised to `𝖻_X`, at the centre of the chain over any continuation of the new background.
+The label contributes `2a_⋆`. The other part costs `2(2L²B₃)³a_⋆` times the constant of
+`exists_isRegularData_labelSeqOn_bodyDomain`. This keeps the layer factor `L²` in the plaquette
+estimate. -/
 theorem IsChainRegularTerm.exists_isRegularData_bodyCentre {r : ℝ} {L : ℕ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) (hL : 28 ≤ L) {B : ℝ} (hB : 1 ≤ B) :
     ∃ Λ c : ℝ, 2 ≤ Λ ∧ 0 < c ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {𝔫 : StageNumbers C G},
@@ -293,7 +294,7 @@ theorem IsChainRegularTerm.exists_isRegularData_bodyCentre {r : ℝ} {L : ℕ}
         W₀ (ρ.boxesBackground 𝔫 R s P Vt) Vn (ℓ.bodyDomain X 1) (ℓ.bodyDomain X 2)
         (𝒵.chainAt (f X)) →
       IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport ρ.treated)
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
         (AreSmallOld.bodyCentre ρ.treated 𝔫 X 𝒵 f).data (Λ * P.aStar) := by
   obtain ⟨c, Cr, hc, hCr, H⟩ := exists_isRegularData_labelSeqOn_bodyDomain hr hG L
   let Λ := Cr * (2 * (L : ℝ) ^ 2 * B) ^ 3 * 2

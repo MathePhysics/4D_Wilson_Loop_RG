@@ -124,11 +124,11 @@ body, the averages of `F`, the data `V₀` of the component, and the straight ex
 structure AreSmallOld.WilsonTailRegular (a : ℝ) (F : GField G C.size) (V₁ V₀ : Data G C.toScales)
     (V : GField G (C.cellNum n)) : Prop where
   /-- The data of the body. -/
-  body : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) (Y₁ ∩ ℓ.chainNewSupport 𝒳) V₁ a
+  body : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) (Y₁ ∩ ℓ.supportPlus) V₁ a
   /-- The averages of `F` for the new sequence. -/
   full : IsRegularData 𝔟.hr E (Y₃ ∩ ℓ.chainNewSupport 𝒳) (Data.averages 𝔟.hr F) a
   /-- The data of the label in the component. -/
-  label : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 W) W V₀ a
+  label : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 W) (ℓ.componentSupport X) V₀ a
   /-- The straight extension of the field of the box. -/
   box : IsRegularData 𝔟.hr S W (cubeData C 𝔟.hr n ℓ.ord_le V) a
   /-- The straight extension of `M^n(F)`. -/
@@ -148,7 +148,8 @@ the data** (Core, the proof of `lem:component-hypotheses`(ii)): the five pairs o
 the common bonds of the shell, so they satisfy the condition with `b = 0`.  The configurations `c₁`
 and `c₀` are minimal for data regular with `2a_⋆`, so by `thm:minimiser`, which holds at the numbers
 of `𝔟`, their plaquettes satisfy the bound with `t = 2L²B₃a_⋆`.  What remains are the values of the
-configurations on their supports.
+configurations on their supports, and that `c₁` and `c₀` agree at the bonds of the layer zero
+(`hzero`, `WilsonTailDataAgree.layerZero_eq`).
 
 The Core has `t = 2B₃a_⋆`, which seems to be a gap there: its derivation gives the factor `L²`.  By
 `def:regular-fields`(i) and `def:bonds`(v), `thm:minimiser`(i) bounds a plaquette in the layer `j`
@@ -161,6 +162,7 @@ theorem AreSmallOld.WilsonTailRegular.isWilsonTailAt [NeZero N] {K : MinimiserCo
     (hK : K.IsMinimalOrbit 𝔟.hr 𝔟.hG) (ha₀ : 0 ≤ aStar) (ha : 2 * aStar ≤ 𝔟.a₁v)
     (hA : ℓ.WilsonTailDataAgree P X 𝔟 F V₁ V₀ V)
     (hM : h𝒳.WilsonTailMinimisers hL 𝔟 X F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V) (hX : X ∈ 𝒳)
+    (hzero : ∀ b ∈ bondsIn W, b.2 ∉ ℓ.Ω 1 → b.2 + unit _ b.1 ∉ ℓ.Ω 1 → c₁ b.1 b.2 = c₀ b.1 b.2)
     (hbody : EqOnBondsIn Y₁ body c₁.toConfig) (hfull : EqOnBondsIn Y₃ full c₃.toConfig)
     (hbox : EqOnBondsIn W box U₀.toConfig) (hfree : EqOnBondsIn W free Uₙ.toConfig) :
     h𝒳.IsWilsonTailAt hL 𝔟 X aStar 0 (2 * (C.L : ℝ) ^ 2 * K.B₃ * aStar) F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V
@@ -174,13 +176,11 @@ theorem AreSmallOld.WilsonTailRegular.isWilsonTailAt [NeZero N] {K : MinimiserCo
       (plaqDev c p : ℝ) ≤ 2 * (C.L : ℝ) ^ 2 * K.B₃ * aStar *
         (C.spacing 0 / C.spacing (D.toDomSeq.sc p.1)) ^ 2 :=
     (HD.plaqDev_le_of_isMinimal hB₃ (by positivity) ha hV hc p hp).trans_eq (by ring)
-  have hY₁ : Y₁ ⊆ ℓ.chainNewSupport 𝒳 := h𝒳.bodyDomain_subset_chainNewSupport hX (Nat.zero_le 3)
-  have H₁ := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL
-    (𝔟.isUnion_grid_of_isUnion_pi (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0)))
-  have H₀ := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL
+  have H₁ := h𝔟.minimiserHyp_labelSeqOn (ℓ := ℓ) (Y := Y₁) hK
+    (𝔟.isUnion_grid_of_isUnion_pi isUnion_bodyDomain)
+  have H₀ := h𝔟.minimiserHyp_labelSeqOn (ℓ := ℓ) (Y := W) hK
     (𝔟.isUnion_grid_of_isUnion_pi (CubeGrid.isUnion_unionSites X))
-  rw [inter_eq_left.2 (show W ⊆ ℓ.chainNewSupport 𝒳 from
-    (unionSites_subset_treatedRegion hX).trans subset_union_right)] at H₀
+  have hWX := ℓ.componentSupport_subset X
   exact {
     toWilsonTailDataAgree := hA
     toWilsonTailMinimisers := hM
@@ -189,13 +189,13 @@ theorem AreSmallOld.WilsonTailRegular.isWilsonTailAt [NeZero N] {K : MinimiserCo
     full_eq := hfull
     box_eq := hbox
     free_eq := hfree
-    innerData := hA.inner (h𝒳 X hX) hL h.body h.label
+    innerData := hA.inner (h𝒳 X hX) hL hWX h.body h.label
     freeData := h𝒳.isWilsonTailData_free hX hL h.full h.free
     boxData := hA.box (h𝒳 X hX) (𝔟.toCubeTestParams.freeSeq_Ω_succ n ℓ.ord_le _) h.box h.free
     outerData := hA.body h𝒳 hX hL h.full h.body
-    collarData := hA.collar (h𝒳 X hX) h.label h.box
-    body_plaq := fun p hp _ ↦
-      key H₁ h.body hM.body_min p (by rwa [inter_eq_left.2 hY₁])
+    collarData := hA.collar (h𝒳 X hX) hWX h.label h.box
+    layerZero_eq := hzero
+    body_plaq := fun p hp _ ↦ key H₁ h.body hM.body_min p hp
     label_plaq := fun p hp _ ↦ key H₀ h.label hM.label_min p hp }
 
 /-- **The data of the Wilson tail are regular with the constant `2a_⋆`** (Core, the proof of
@@ -215,7 +215,8 @@ theorem AreSmallOld.wilsonTailRegular [NeZero N] {K : MinimiserConstants G 𝔟.
     (h𝔟 : 𝔟.IsOfMinimiser K) (hK : K.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hX : X ∈ 𝒳)
     {c₁ : GField G C.size} {aStar ρ₀ εp : ℝ}
     (hA : ℓ.WilsonTailDataAgree P X 𝔟 F (Data.averages 𝔟.hr c₁) V₀ V)
-    (hlabel : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 W) W V₀ (2 * aStar)) (hρ₀ : 0 ≤ ρ₀)
+    (hlabel : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 W) (ℓ.componentSupport X) V₀ (2 * aStar))
+    (hρ₀ : 0 ≤ ρ₀)
     (hF : ∀ j ≤ C.k, ∀ x ν κ, plaqCorners x ν κ ⊆ (Y₃ ∩ ℓ.chainNewSupport 𝒳) ∩ (E).Ω j →
       (plaqDev F (x, ν, κ) : ℝ) ≤ ρ₀ * (C.spacing 0 / C.spacing j) ^ 2)
     (hc₁ : ∀ j ≤ C.k, ∀ x ν κ, plaqCorners x ν κ ⊆ ℓ.supportPlus ∩ ℓ.Ω j →
@@ -233,15 +234,52 @@ theorem AreSmallOld.wilsonTailRegular [NeZero N] {K : MinimiserConstants G 𝔟.
       (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self)
       (subset_inter unionSites_subset_bodyDomain
         ((unionSites_subset_treatedRegion hX).trans subset_union_right))
-  have hI : ℓ.componentInterior X ⊆ Y₁ :=
-    (componentInterior_subset X).trans unionSites_subset_bodyDomain
   exact {
-    body := h𝒳.isRegularData_averages_bodyDomain h𝔟 hK hX hlabel (fun i hi b hb hbX ↦
-      (hA.chain i hi b hb (Scales.bondsWithin_mono hI hbX)).trans (ite_eq_left hbX)) hρ₀ hc₁ hρa ha
+    body := isRegularData_averages_bodyDomain h𝔟 hK hρ₀ hc₁ hρa ha
     full := hfull
     label := hlabel
     box := CubeTestParams.isRegularData_cubeData_freeSeq _ (hV.mono hεp) (by positivity) hW
     free := CubeTestParams.isRegularData_cubeData_freeSeq _ hfree (by positivity) hW }
+
+/-- **On the bonds of the layer zero in `X` the background of the label and the configuration
+`c^{(0)}_X` agree** (Core, the convention after `def:successive-sequences`, the proof of
+`lem:component-hypotheses`(ii)), if the data of the body are the averages of `c₁` and agree with
+those of the component (`WilsonTailDataAgree`): at the bonds with no end in `Ω₁` both are the
+prescribed datum, on `X ∩ W⁺` by the constraint and off it by the continuation. -/
+theorem WilsonTailDataAgree.layerZero_eq {c₁ c₀ : GField G C.size}
+    (hA : ℓ.WilsonTailDataAgree P X 𝔟 F (Data.averages 𝔟.hr c₁) V₀ V) (hX : ℓ.IsSmallOld P X)
+    (hc₀ : restrict (ℓ.componentSupport X) c₀ ∈
+      fieldsWithData 𝔟.hr (ℓ.labelSeqOn 𝔟 W) (ℓ.componentSupport X) V₀)
+    (hoff : c₀ = (restrict (ℓ.componentSupport X) c₀).extend V₀.background)
+    {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn W) (h₀ : b.2 ∉ ℓ.Ω 1)
+    (h₁ : b.2 + unit _ b.1 ∉ ℓ.Ω 1) : c₁ b.1 b.2 = c₀ b.1 b.2 := by
+  obtain ⟨μ, x⟩ := b
+  obtain ⟨hx, hx'⟩ := mem_bondsIn.1 hb
+  have hn : 0 < n := Nat.zero_lt_of_lt hX.oldOrder_lt
+  have hΩ : (ℓ.labelSeqOn 𝔟 W).Ω 1 ⊆ ℓ.Ω 1 := DomainSeq.localisedSeq_Ω_subset 1
+  -- the bond is one of the layer zero of the label in `X^{∼-1}`
+  have hin {y : Site C.size} (hy : y ∈ W) (hyΩ : y ∉ ℓ.Ω 1) : y ∈ ℓ.componentInterior X :=
+    hX.unionSites_sdiff_Ω_subset_componentInterior hn (mem_sdiff.2 ⟨hy, hyΩ⟩)
+  have hc := C.centre_cells_zero_cast x
+  have hce := C.centre_cells_zero_cast_add_unit x μ
+  have hl : (μ, x.cast C.cellNum_zero.symm) ∈ ℓ.toDomainSeq.layerBonds 0 (Nat.zero_le _) := by
+    rw [DomainSeq.mem_layerBonds]
+    exact ⟨.inl (DomainSeq.Ω_zero _ ▸ mem_univ _),
+      fun h ↦ h₀ (Eq.subst (motive := (· ∈ ℓ.Ω 1)) hc h),
+      fun h ↦ h₁ (Eq.subst (motive := (· ∈ ℓ.Ω 1)) hce h)⟩
+  have hI : (μ, x.cast C.cellNum_zero.symm) ∈
+      C.bondsWithin 0 (Nat.zero_le _) (ℓ.componentInterior X) :=
+    Scales.mem_bondsWithin.2 ⟨Eq.subst (motive := (· ∈ ℓ.componentInterior X)) hc.symm (hin hx h₀),
+      Eq.subst (motive := (· ∈ ℓ.componentInterior X)) hce.symm (hin hx' h₁)⟩
+  have key := (hA.chain 0 (Nat.zero_le _) _ hl (Scales.bondsWithin_mono ((componentInterior_subset
+    X).trans unionSites_subset_bodyDomain) hI)).trans (ite_eq_left hI)
+  have hdat (V' : Data G C.toScales) :
+      V'.background μ x = V' 0 μ (x.cast C.cellNum_zero.symm) :=
+    GField.cast_apply_eq C.cellNum_zero _ μ x
+  calc c₁ μ x = (Data.averages 𝔟.hr c₁).background μ x := by rw [Data.background_averages]
+    _ = V₀.background μ x := by rw [hdat, hdat, key]
+    _ = c₀ μ x := by
+      rw [hoff, extend_background_apply_of_notMem_Ω_one hc₀ (fun h ↦ h₀ (hΩ h)) fun h ↦ h₁ (hΩ h)]
 
 end Regular
 
@@ -250,7 +288,7 @@ end Regular
 /-- **The five configurations of the Wilson tail are minimisers in the axial gauge** (Core,
 `lem:component-hypotheses`(ii), `lem:wilson-tail`), at gauge fields: let the tests be formed with
 the numbers of `thm:minimiser` and the mean transports, let the five data be regular with a constant
-`a ≤ a^v_1`, and let `c₁` be on `Y₁ ∩ (W⁺ ∪ 𝒵)` the minimiser in the axial gauge for the data `V₁`
+`a ≤ a^v_1`, and let `c₁` be on `Y₁ ∩ W⁺` the minimiser in the axial gauge for the data `V₁`
 of the body, and `c₃` on `Y₃ ∩ (W⁺ ∪ 𝒵)` that for the averages of `F`.  The data `V₀` of the label
 are those of the recursion for some data `Z` of the last stage and coordinates `B`, and `V` is the
 background `V^r_Λ` of the box at some field `Vb`; the other three configurations are the real ones
@@ -265,14 +303,14 @@ theorem AreSmallOld.WilsonTailRegular.wilsonTailMinimisers [NeZero N] {P : ROper
     {Vb : GField G (C.cellNum n)} {a : ℝ} (ha : a ≤ 𝔫.cubeTest.a₁v)
     (h : h𝒳.WilsonTailRegular hL 𝔫.toBoundaryParams X a F V₁
       ((h𝒳 X hX).realLabelData hL 𝔫 Z B 0) (ℓ.boxBackgroundAt P X 𝔫 R s Vb))
-    (hc₁ : restrict (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) c₁ = axialMinimiser 𝔫.cubeTest.hr
+    (hc₁ : restrict (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) c₁ = axialMinimiser 𝔫.cubeTest.hr
       (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)) _ 𝔫.cubeTest.hG 𝔫.𝔱 𝔫.cubeTest.a₀v
         𝔫.cubeTest.a₁v V₁)
     (hc₃ : restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) c₃ = axialMinimiser 𝔫.cubeTest.hr
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)) _ 𝔫.cubeTest.hG 𝔫.𝔱 𝔫.cubeTest.a₀v
         𝔫.cubeTest.a₁v (Data.averages 𝔫.cubeTest.hr F)) :
     h𝒳.WilsonTailMinimisers hL 𝔫.toBoundaryParams X F c₁ c₃
-      (((h𝒳 X hX).realLabelConfig hL 𝔫 Z B 0).extend 1) ((ℓ.boxMinimiserAt P X 𝔫 R s Vb).extend 1)
+      ((h𝒳 X hX).realLabelField hL 𝔫 Z B 0) ((ℓ.boxMinimiserAt P X 𝔫 R s Vb).extend 1)
       ((𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
         (Data.averages 𝔫.cubeTest.hr F n)).extend 1)
       V₁ ((h𝒳 X hX).realLabelData hL 𝔫 Z B 0) (ℓ.boxBackgroundAt P X 𝔫 R s Vb) := by
@@ -282,16 +320,14 @@ theorem AreSmallOld.WilsonTailRegular.wilsonTailMinimisers [NeZero N] {P : ROper
     rw [h𝔱.transport_eq, TransportRule.ofRetained_mean]
   have hY₁ := 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (isUnion_bodyDomain (ℓ := ℓ) (X := X)
     (k := 0))
-  obtain ⟨b₁, b₂⟩ := (h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL
-    hY₁).isMinimal_and_isAxialGaugeOn hτ h.body hc₁
+  obtain ⟨b₁, b₂⟩ := (h𝔟.minimiserHyp_labelSeqOn hK hY₁).isMinimal_and_isAxialGaugeOn hτ h.body hc₁
   obtain ⟨f₁, f₂⟩ := (h𝔟.minimiserHyp_newSeqOn hK h𝒳 hL
     isUnion_bodyDomain).isMinimal_and_isAxialGaugeOn hτ h.full hc₃
   have HD := hS.minimiserHyp_stageLocalSeq (h𝒳 X hX) hL 0
-  have hc : restrict ((C.pi n ℓ.ord_le).unionSites X)
-      (((h𝒳 X hX).realLabelConfig hL 𝔫 Z B 0).extend 1) =
+  have hc : restrict (ℓ.componentSupport X) ((h𝒳 X hX).realLabelField hL 𝔫 Z B 0) =
         axialMinimiser 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 0) _ 𝔫.cubeTest.hG 𝔫.𝔱
           𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v ((h𝒳 X hX).realLabelData hL 𝔫 Z B 0) := by
-    rw [restrict_extend, IsSmallOld.realLabelConfig, IsSmallOld.localMinimiser,
+    rw [IsSmallOld.restrict_realLabelField, IsSmallOld.realLabelConfig, IsSmallOld.localMinimiser,
       HD.measurableAxialMinimiser_eq]
   rw [(h𝒳 X hX).stageLocalSeq_zero hL 𝔫] at HD hc
   obtain ⟨l₁, l₂⟩ := HD.isMinimal_and_isAxialGaugeOn hτ h.label hc
@@ -319,9 +355,10 @@ continue the new background `U_n`, and let the tests be formed with the numbers 
 and the mean transports.  If the five data are regular with a constant `a ≤ a^v_1`, then for
 regular data `V'` of the label and every treated component `X`
 
-* `c₁ = U^{(0)}_n` is minimal and in the axial gauge for its averages on `Y₁ ∩ (W⁺ ∪ 𝒵)`,
+* `c₁ = U^{(0)}_n` is minimal and in the axial gauge for its averages on `Y₁ ∩ W⁺`,
 * `c₃^full = U_n` for its averages on `Y₃ ∩ (W⁺ ∪ 𝒵)`,
-* `c^{(0)}_X` for the data `𝖵^{(0)}_X` on `X`, whatever the data `Z` and the coordinates `B` are,
+* `c^{(0)}_X` for the data `𝖵^{(0)}_X` on `X ∩ W⁺`, whatever the data `Z` and the coordinates `B`
+  are,
 * `U^r_0` and `U_{n,X}` for the straight extensions of `V^r_Λ` and of `M^n(U)`, on `X`. -/
 theorem RChoice.ChainHyp.wilsonTailMinimisers
     (H : ρ.ChainHyp 𝔫.toBoundaryParams hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) {eMc : ℕ}
@@ -337,7 +374,7 @@ theorem RChoice.ChainHyp.wilsonTailMinimisers
       (Data.averages 𝔫.cubeTest.hr (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V'))
       ((hρ X hX).realLabelData hL 𝔫 Z B 0) (ℓ.boxBackgroundAt P X 𝔫 R s Vb)) :
     hρ.WilsonTailMinimisers hL 𝔫.toBoundaryParams X U (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V') U
-      (((hρ X hX).realLabelConfig hL 𝔫 Z B 0).extend 1) ((ℓ.boxMinimiserAt P X 𝔫 R s Vb).extend 1)
+      ((hρ X hX).realLabelField hL 𝔫 Z B 0) ((ℓ.boxMinimiserAt P X 𝔫 R s Vb).extend 1)
       ((𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
         (Data.averages 𝔫.cubeTest.hr U n)).extend 1)
       (Data.averages 𝔫.cubeTest.hr (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V'))
@@ -349,7 +386,7 @@ theorem RChoice.ChainHyp.wilsonTailMinimisers
   have hY₁ := 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (isUnion_bodyDomain (ℓ := ℓ) (X := X)
     (k := 0))
   exact h.wilsonTailMinimisers hX h𝔟 hS h𝔱 le_rfl
-    (restrict_backgroundField_eq_axialMinimiser h𝔟 hK hρ hL hn hY₁ hV' h.body)
+    (restrict_backgroundField_eq_axialMinimiser h𝔟 hK hn hY₁ hV' h.body)
     (H.restrict_eq_axialMinimiser_averages hK hU isUnion_bodyDomain h.full)
 
 end Label
@@ -380,7 +417,7 @@ theorem HasSupportMovedMinimiser.exists_isRegularData_labelSeqOn [NeZero N] {r :
         W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig B' F.toComplex →
         IsRegularData 𝔫.cubeTest.hr
           (ℓ.labelSeqOn 𝔫.toBoundaryParams ((C.pi n ℓ.ord_le).unionSites X))
-          ((C.pi n ℓ.ord_le).unionSites X) (hX.realLabelData hL 𝔫 W B 0) (2 * P.aStar) := by
+          (ℓ.componentSupport X) (hX.realLabelData hL 𝔫 W B 0) (2 * P.aStar) := by
   obtain ⟨a₀, δ, ha₀, hδ, h⟩ := hS.exists_isRegularData_realLabelData hK hMc hc hb hQ
   refine ⟨a₀, δ, ha₀, hδ, fun a ha haa ↦ ?_⟩
   obtain ⟨c₁, cX, hc₁, hc₁le, hcX, h⟩ := h a ha haa

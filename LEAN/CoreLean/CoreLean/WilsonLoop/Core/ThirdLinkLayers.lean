@@ -68,9 +68,9 @@ variable [CompactSpace G.carrier]
 `U_{1,2}` are regular with a constant `a`, the data `W` are `V''` on the bonds with an end in `X`,
 and on the bonds `𝐁₀` of the box `V''` is within `δ` of `𝖵^c`. -/
 structure LastStageCutHyp (V W W₀ : Data G C.toScales) (a δ : ℝ) : Prop where
-  /-- The data of `U^{(N)}_{n,X}` are regular on `X`. -/
+  /-- The data of `U^{(N)}_{n,X}` are regular on `X ∩ W⁺`. -/
   isRegularData_stage : IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
-    ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) a
+    (ℓ.componentSupport X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) a
   /-- The data `𝖵^c` of `U_{1,2}` are regular on `W⁺`. -/
   isRegularData_cut : IsRegularData 𝔫.cubeTest.hr cutSeq[h𝒳, hL, 𝔫.toBoundaryParams]
     ℓ.supportPlus (ℓ.chainCutData P 𝒳 V W₀) a
@@ -138,7 +138,7 @@ theorem exists_bondDeviation_averages_stageMinimiser_one_le {r : ℝ} (hr : G.Is
       {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳} {hL : 28 ≤ C.L}
       {V W W₀ : Data G C.toScales} {a δ : ℝ}, 0 ≤ a → a ≤ K.a₁v → K.B₃ * a ≤ cs → 0 ≤ δ →
       LastStageCutHyp h𝒳 hX hL 𝔫 V W W₀ a δ → ∀ {U : GField G C.size},
-      restrict ((C.pi n ℓ.ord_le).unionSites X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W →
+      restrict (ℓ.componentSupport X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W →
       ∀ {i : ℕ} {hi : i ≤ C.k}, i ≤ P.oldOrder n →
       ∀ b ∈ C.bondsWithin i hi (ℓ.chainCollar P 𝒳 ∩ (C.pi n ℓ.ord_le).unionSites X),
         bondDeviation (Data.averages 𝔫.cubeTest.hr U i) 1 b ≤
@@ -196,10 +196,10 @@ theorem exists_deviationOnLayersLe_chainCutField {r : ℝ} (hr : G.IsLogRadius r
       {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳} {hL : 28 ≤ C.L}
       {V W W₀ : Data G C.toScales} {a δ : ℝ}, 0 ≤ a → a ≤ K.a₁v → K.B₃ * a ≤ cs → 0 ≤ δ →
       LastStageCutHyp h𝒳 hX hL 𝔫 V W W₀ a δ → ∀ {U : GField G C.size},
-      restrict ((C.pi n ℓ.ord_le).unionSites X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W →
+      restrict (ℓ.componentSupport X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W →
       (Data.averages 𝔫.cubeTest.hr U).DeviationOnLayersLe
         (h𝒳.cutSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X ∩ ℓ.supportPlus)
+        (ℓ.componentSupport X ∩ ℓ.supportPlus)
         (Data.averages 𝔫.cubeTest.hr (h𝒳.chainCutField 𝔫.toBoundaryParams hL V W₀))
         (Cs * (K.B₃ * a) + δ) := by
   obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_deviationOnLayersLe_of_isLastStageNear hr hG L
@@ -290,7 +290,7 @@ theorem exists_bondDeviation_averages_chainCutField_le {r : ℝ} (hr : G.IsLogRa
       h𝒳.chainCutMember 𝔫.toBoundaryParams hL V W₀ ∈
         regularFields (h𝒳.chainOldSeq hL) ℓ.supportPlus 𝔫.cubeTest.hG α₀ →
       ∀ {U : GField G C.size},
-      restrict ((C.pi n ℓ.ord_le).unionSites X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W →
+      restrict (ℓ.componentSupport X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W →
       ∀ {i : ℕ} (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
         b ∈ C.bondsWithin i hi (ℓ.componentInterior X) → b ∈ C.bondsWithin i hi ℓ.supportPlus →
         bondDeviation (Data.averages 𝔫.cubeTest.hr U i) (Data.averages 𝔫.cubeTest.hr
@@ -331,8 +331,9 @@ theorem exists_bondDeviation_averages_chainCutField_le {r : ℝ} (hr : G.IsLogRa
     obtain ⟨hw₁, hw₂⟩ := Scales.mem_bondsWithin.1 hbW
     refine (H₂ hS h𝔱 hKd hMc hBc₂ (h𝒳.chainCutSupport hL 𝔫.M₁_le 𝔫.eMc_add_two_le W') ha hδ ?_
       (hW₂ ▸ hN) hU (hW₂ ▸ h𝒳.restrict_chainCutField_eq hL hS h𝔱 (V := V) (W₀ := W₀))
-      (hW₂ ▸ subset_inter (bondCells_subset_unionSites_of_mem_layerBonds hb
+      (hW₂ ▸ subset_inter (subset_inter (bondCells_subset_unionSites_of_mem_layerBonds hb
         (Scales.bondsWithin_mono (componentInterior_subset X) hbI))
+          (ℓ.containsLayerBlocks_supportPlus i hi b hb hw₁ hw₂))
           (ℓ.containsLayerBlocks_supportPlus i hi b hb hw₁ hw₂)) hbc).trans
         (ENNReal.ofReal_le_ofReal ?_)
     · rw [← hT]

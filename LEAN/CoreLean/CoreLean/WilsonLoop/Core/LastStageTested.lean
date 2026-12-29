@@ -102,9 +102,9 @@ theorem boxTreeGauge_centre {x : Site C.size}
 proof of `prop:last-tests`, "The gauge"; `lem:stage-invariance`). -/
 theorem isRegularData_stageLocalData_boxGaugedData_iff
     (hRM : 2 * C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc) (l : ℕ) (ε : ℝ) :
-    IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 l) ((C.pi n ℓ.ord_le).unionSites X)
+    IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 l) (ℓ.componentSupport X)
         (hX.stageLocalData hL 𝔫 l (ℓ.boxGaugedData P.toOperationParams X R W₀ W)) ε ↔
-      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 l) ((C.pi n ℓ.ord_le).unionSites X)
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 l) (ℓ.componentSupport X)
         (hX.stageLocalData hL 𝔫 l W) ε :=
   hX.isRegularData_stageLocalData_gauge_iff hL 𝔫 hRM l
     (fun _ ↦ hX.boxTreeGauge_centre hL W₀ W) W ε
@@ -113,7 +113,7 @@ theorem isRegularData_stageLocalData_boxGaugedData_iff
 `prop:last-tests`, "The gauge"; `lem:stage-invariance`(iii)). -/
 theorem cascadeFunction_boxGaugedData [NeZero N] {l : ℕ} {B₃ : ℝ}
     (H : (hX.stageLocalSeq hL 𝔫 l).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃) :
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃) :
     hX.cascadeFunction hL 𝔫 l (ℓ.boxGaugedData P.toOperationParams X R W₀ W) =
       hX.cascadeFunction hL 𝔫 l W :=
   cascadeFunction_gauge H (fun _ _ hxΩ ↦ hX.boxTreeGauge_centre hL W₀ W fun h ↦
@@ -154,7 +154,7 @@ theorem boxFluctuation_mem_lie_and_norm_lt {r : ℝ} (hr : G.IsLogRadius r) (hδ
 `V^{(N)}` in the gauge of the box they are regular with the constant `a_⋆`. -/
 theorem isRegularData_boxHalfData_boxGaugedData {s : ℝ} (hε : 𝔫.ε (P.oldOrder n) ≠ ⊤)
     (h : hX.boxFactor hL 𝔫 R s W ≠ 0) :
-    IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+    IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
       (ℓ.boxHalfData P X (ℓ.boxGaugedData P.toOperationParams X R
         (ℓ.boxReferenceData P X 𝔫 R s (W n)) W)) P.aStar :=
   (not_not.1 fun h' ↦ boxHalfFactor_ne_zero_of_boxFactor_ne_zero h
@@ -346,7 +346,7 @@ theorem HasSupportMovedMinimiser.exists_lastStage_of_boxFactor_ne_zero (hL28 : 2
     (hX.stageLocalData hL 𝔫 P.depth V') (fun i hi b hb ↦ (hD hi hb).1)
     (fun i hi b hb ↦ (hD hi hb).2.1)
   -- the data `D_h`
-  have hDh : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+  have hDh : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
       (ℓ.boxHalfData P X V') P.aStar := by
     rw [hV']
     exact hX.isRegularData_boxHalfData_boxGaugedData hL hεh hφ

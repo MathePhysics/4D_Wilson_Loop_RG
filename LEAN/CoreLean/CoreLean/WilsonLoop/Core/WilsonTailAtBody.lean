@@ -127,67 +127,22 @@ theorem AreSmallOld.mem_componentInterior_of_notMem_supportPlus (h𝒳 : ℓ.Are
     (fun h ↦ hzW (ℓ.Ω_self_subset_supportPlus hn h)) hzx
 
 /-- **The data of the body are regular with `2a_⋆`** (Core, the proof of
-`lem:component-hypotheses`(ii)): let `thm:minimiser` hold at the numbers of `𝔟` and let `X ∈ 𝒳`.
-Let the data `V₀` of the component be regular with `2a_⋆`, and let the averages of `c₁` be `V₀` on
-the bonds of the layers of the label in `X^{∼-1}`.  If the plaquettes of `c₁` in `W⁺ ∩ Ω_j` are at
-most `ρ₀(a₀/a_j)²` for all `j`, with `L²ρ₀ ≤ a_⋆` and `2a_⋆ ≤ a^v_1`, then the averages of `c₁` are
-regular with `2a_⋆` for the sequence of the label localised to `𝖻_X`. -/
-theorem AreSmallOld.isRegularData_averages_bodyDomain (h𝒳 : ℓ.AreSmallOld P 𝒳)
-    {𝔟 : BoundaryParams C G} {K : MinimiserConstants G 𝔟.r C.L} (h𝔟 : 𝔟.IsOfMinimiser K)
-    (hK : K.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hX : X ∈ 𝒳) {c₁ : GField G C.size} {V₀ : Data G C.toScales}
-    {aStar ρ₀ : ℝ} (hlabel : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 W) W V₀ (2 * aStar))
-    (hagree : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-      b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
-        Data.averages 𝔟.hr c₁ i b.1 b.2 = V₀ i b.1 b.2)
-    (hρ₀ : 0 ≤ ρ₀)
+`lem:component-hypotheses`(ii)): let `thm:minimiser` hold at the numbers of `𝔟`.  If the plaquettes
+of `c₁` in `W⁺ ∩ Ω_j` are at most `ρ₀(a₀/a_j)²` for all `j`, with `L²ρ₀ ≤ a_⋆` and `2a_⋆ ≤ a^v_1`,
+then the averages of `c₁` are regular with `2a_⋆` for the sequence of the label localised to
+`𝖻_X`, on the support `𝖻_X ∩ W⁺`. -/
+theorem isRegularData_averages_bodyDomain {𝔟 : BoundaryParams C G}
+    {K : MinimiserConstants G 𝔟.r C.L} (h𝔟 : 𝔟.IsOfMinimiser K) (hK : K.IsMinimalOrbit 𝔟.hr 𝔟.hG)
+    {c₁ : GField G C.size} {aStar ρ₀ : ℝ} (hρ₀ : 0 ≤ ρ₀)
     (hc₁ : ∀ j ≤ C.k, ∀ x ν κ, plaqCorners x ν κ ⊆ ℓ.supportPlus ∩ ℓ.Ω j →
       (plaqDev c₁ (x, ν, κ) : ℝ) ≤ ρ₀ * (C.spacing 0 / C.spacing j) ^ 2)
     (hρa : (C.L : ℝ) ^ 2 * ρ₀ ≤ aStar) (ha : 2 * aStar ≤ 𝔟.a₁v) :
-    IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) (Y₁ ∩ ℓ.chainNewSupport 𝒳) (Data.averages 𝔟.hr c₁)
-      (2 * aStar) := by
-  have hΩ (Y : Finset (Site C.size)) (j : ℕ) : (ℓ.labelSeqOn 𝔟 Y).Ω j ⊆ ℓ.Ω j :=
-    DomainSeq.localisedSeq_Ω_subset j
-  have hplus := h𝔟.isRegularData_averages (h𝔟.minimiserHyp_labelSeqOn (ℓ := ℓ) (Y := Y₁) hK
+    IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) (Y₁ ∩ ℓ.supportPlus) (Data.averages 𝔟.hr c₁)
+      (2 * aStar) :=
+  h𝔟.isRegularData_averages (h𝔟.minimiserHyp_labelSeqOn (ℓ := ℓ) (Y := Y₁) hK
     (𝔟.isUnion_grid_of_isUnion_pi isUnion_bodyDomain)) hρ₀
     (fun j hj x ν κ hx ↦ hc₁ j hj x ν κ (hx.trans (inter_subset_inter inter_subset_right
-      (hΩ _ j)))) hρa ha
-  intro j hj p hp hpW
-  by_cases hpP : DomainSeq.plaqCornerSites j hj p ⊆ ℓ.supportPlus
-  · exact hplus j hj p hp (subset_inter (hpW.trans inter_subset_left) hpP)
-  obtain ⟨z, hz, hzP⟩ := not_subset.1 hpP
-  obtain ⟨hlt, ⟨y, hy, hyΩ⟩, -⟩ := DomainSeq.mem_layerPlaquettes _ |>.1 hp
-  cases j with
-  | succ i =>
-    -- `W⁺` contains the corners of the plaquettes of the layers of positive order
-    obtain ⟨q, -, rfl⟩ := DomainSeq.exists_centre_eq_of_mem_plaqCornerSites hy
-    obtain ⟨u, -, rfl⟩ := DomainSeq.exists_centre_eq_of_mem_plaqCornerSites hz
-    exact absurd (ℓ.hasCollar_supportPlus.mem_of_touch C.two_mul_L_le_mul_pow_eM hj (hΩ _ _ hyΩ)
-      ((CubeGrid.cubeOf_centre (g := C.cells (i + 1) hj) u).symm ▸
-        DomainSeq.touch_of_mem_plaqCornerSites hlt.ne hz hy)) hzP
-  | zero =>
-    have hnear : ∀ x ∈ DomainSeq.plaqCornerSites 0 hj p, dinf z x ≤ 1 := fun x hx ↦ by
-      simpa using DomainSeq.dinf_le_of_mem_plaqCornerSites hlt.ne hz hx
-    have hML : 1 < C.M * C.R n * C.L ^ n := by
-      have h₁ : 1 < C.M := Nat.one_lt_pow (by have := C.eM₂_add_two_le; omega) C.one_lt_L
-      exact h₁.trans_le ((Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)).trans
-        (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)))
-    have hin : ∀ x ∈ DomainSeq.plaqCornerSites 0 hj p, x ∈ ℓ.componentInterior X := fun x hx ↦
-      h𝒳.mem_componentInterior_of_notMem_supportPlus hX (Nat.zero_le 3) (hpW hz) hzP
-        ((hnear x hx).trans_lt hML)
-    have hoff : ∀ x ∈ DomainSeq.plaqCornerSites 0 hj p, x ∉ ℓ.Ω 1 := fun x hx h ↦
-      hzP (ℓ.hasCollar_supportPlus z x h ((hnear x hx).trans
-        (Nat.mul_pos two_pos C.L_pos)))
-    refine le_trans (le_of_eq ?_) (hlabel 0 hj p ((DomainSeq.mem_layerPlaquettes _).2
-      ⟨hlt, ⟨y, hy, by rw [DomainSeq.Ω_zero]; exact mem_univ _⟩,
-        fun x hx h ↦ hoff x hx (hΩ _ 1 h)⟩)
-      fun x hx ↦ componentInterior_subset X (hin x hx))
-    refine congrArg _ (plaqDev_congr (eqOnBondsIn_toConfig_iff.2 fun b hb ↦ ?_))
-    obtain ⟨hb₁, hb₂⟩ := mem_bondsIn.1 hb
-    have hc₁' := DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb₁
-    have hc₂' := DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb₂
-    exact hagree 0 hj b (DomainSeq.mem_layerBonds _ |>.2 ⟨.inl (by
-      rw [DomainSeq.Ω_zero]; exact mem_univ _), hoff _ hc₁', hoff _ hc₂'⟩)
-      (Scales.mem_bondsWithin.2 ⟨hin _ hc₁', hin _ hc₂'⟩)
+      (DomainSeq.localisedSeq_Ω_subset j)))) hρa ha
 
 end Label
 

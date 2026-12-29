@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoundaryDataCovariance
+public import CoreLean.WilsonLoop.Core.ComponentSupport
 public import CoreLean.WilsonLoop.Core.RegularDataLayers
 public import CoreLean.WilsonLoop.Core.SmallerSupport
 public import CoreLean.WilsonLoop.Core.StageCovariance
@@ -321,9 +322,10 @@ theorem eqOnProblem_stageLocalData_gauge (l : ℕ)
       w ((C.cells n ℓ.ord_le).centre ((C.cells n ℓ.ord_le).cubeOf x)) = w x)
     (W : Data G C.toScales) :
     (hX.stageLocalData hL 𝔫 l (W.gauge w)).EqOnProblem (hX.stageLocalSeq hL 𝔫 l)
-      ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.componentSupport X)
       ((hX.stageLocalData hL 𝔫 l W).gauge ((hX.stageLocalSeq hL 𝔫 l).cellGauge w)) := by
-  refine ⟨(hX.eqOnLayers_stageLocalData_gauge hL 𝔫 l hw W).of_univ _, fun b hb ↦ ?_⟩
+  refine hX.eqOnProblem_componentSupport hL 𝔫 (hX.eqOnLayers_stageLocalData_gauge hL 𝔫 l hw W) fun b
+      hb ↦ ?_
   obtain ⟨h₁, h₂⟩ := hX.notMem_sdiff_Ω_of_notMem_bondsIn hb
   rw [Data.background_apply, Data.background_apply]
   exact hX.stageLocalData_gauge_apply_of_notMem hL 𝔫 l hw W (Nat.zero_le _)
@@ -339,9 +341,9 @@ theorem isRegularData_stageLocalData_gauge_iff (hRM : 2 * C.L ≤ 27 * C.L ^ �
     (hw : ∀ x ∉ (C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω n,
       w ((C.cells n ℓ.ord_le).centre ((C.cells n ℓ.ord_le).cubeOf x)) = w x)
     (W : Data G C.toScales) (ε : ℝ) :
-    IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 l) ((C.pi n ℓ.ord_le).unionSites X)
+    IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 l) (ℓ.componentSupport X)
         (hX.stageLocalData hL 𝔫 l (W.gauge w)) ε ↔
-      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 l) ((C.pi n ℓ.ord_le).unionSites X)
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 l) (ℓ.componentSupport X)
         (hX.stageLocalData hL 𝔫 l W) ε :=
   ((hX.eqOnLayers_stageLocalData_gauge hL 𝔫 l hw W).isRegularData_iff_of_univ hRM).trans
     (isRegularData_gauge_iff _ _ _ _ _ _)
@@ -391,7 +393,7 @@ axial gauge: the data transform by `w'` where the problem reads them
 (`DomainSeq.IsAxialGauge.gauge_cellGauge`). -/
 theorem stageMinimiser_gauge
     (H : (hX.stageLocalSeq hL 𝔫 l).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (hw : ∀ x ∉ (C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω n,
       w ((C.cells n ℓ.ord_le).centre ((C.cells n ℓ.ord_le).cubeOf x)) = w x)
     {W : Data G C.toScales} (hW : hX.IsStageRegular hL 𝔫 l W) :
@@ -430,7 +432,7 @@ function of `V^{(l)}`: the configuration `U^{(l)}_{n,X}` transforms by `w'`
 (`stageMinimiser_gauge`), and the tests read its plaquettes. -/
 theorem cascadeFunction_gauge
     (H : (hX.stageLocalSeq hL 𝔫 l).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (hw : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites X, x ∈ ℓ.Ω n →
       w ((C.cells n ℓ.ord_le).centre ((C.cells n ℓ.ord_le).cubeOf x)) = w x)
     (W : Data G C.toScales) :
@@ -448,7 +450,10 @@ theorem cascadeFunction_gauge
   simp only [cascadeTest, hreg]
   split_ifs with hW
   · refine sup_congr rfl fun p hp ↦ ?_
-    have hpX := plaquettesIn_mono ((C.r n ℓ.ord_le).shrinkSites_subset _ _) (mem_filter.1 hp).1
+    rcases eq_or_ne (ℓ.cascadeThreshold P X 𝔫.ε l p) ⊤ with htop | htop
+    · rw [htop, ENNReal.div_top, ENNReal.div_top]
+    have hpX := mem_plaquettesIn.2 ⟨(mem_plaquettesIn.1 (mem_filter.1 hp).1).1,
+        hX.plaqCorners_subset_componentSupport htop⟩
     rw [stageMinimiser_gauge H hv hW, SupportField.plaqDev_extend_congr 1 (GField.gauge 1 _) _ hpX,
       SupportField.extend_gauge, plaqDev_gauge]
   · rfl
@@ -476,7 +481,7 @@ gauge transformation of `T^{(0)}` which is constant on the blocks of the points 
 `X ∩ Ω_n`, as a function of `V^{(l)}`. -/
 theorem stageFactor_gauge
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (hl : P.oldOrder n + l < n)
     (hw : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites X, x ∈ ℓ.Ω n →
       w ((C.cells n ℓ.ord_le).centre ((C.cells n ℓ.ord_le).cubeOf x)) = w x)
@@ -490,7 +495,7 @@ theorem stageFactor_gauge
 (`lem:average`(iii)). -/
 theorem stageReferenceField_gauge
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (hl : P.oldOrder n + l < n)
     (hw : ∀ x ∉ (C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω n,
       w ((C.cells n ℓ.ord_le).centre ((C.cells n ℓ.ord_le).cubeOf x)) = w x)
@@ -583,7 +588,7 @@ transforms the field and its reference at both ends of each bond, so the deviati
 transform by conjugation at the starting site". -/
 theorem stageWeight_gauge
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (hl : P.oldOrder n + l < n)
     (hw : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites X, x ∈ ℓ.Ω n →
       w ((C.cells n ℓ.ord_le).centre ((C.cells n ℓ.ord_le).cubeOf x)) = w x)

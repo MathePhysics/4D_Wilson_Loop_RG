@@ -149,7 +149,7 @@ def secondPair : PairOn N (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ Wp)) :=
 
 /-- **The pair `(c₁, 𝕁₁)` of the third configuration** of the chain (Core,
 `def:chain-entries`(iii)), with `𝕁₁ = J(c₁)` at the interior bonds of the domain of `c₁`. -/
-def thirdPair : PairOn N (Y₁ ∩ (Wp ∪ ℓ.treatedRegion 𝒳)) :=
+def thirdPair : PairOn N (Y₁ ∩ Wp) :=
   .ofCurrent (C.spacing 0 : ℂ) 𝔟.hG _ (h𝒳.thirdConfig 𝔟 hL Wp Y₁ Y₂ Y₃ Z A)
 
 end Pairs
@@ -172,7 +172,7 @@ theorem eqOnInterior (h : h𝒳.IsChainOf 𝔟 hL Wp Y₁ Y₂ Y₃ Z A U₃ U�
       (h𝒳.thirdPair 𝔟 hL Wp Y₁ Y₂ Y₃ Z A).EqOnInterior
         (.ofCurrent (C.spacing 0 : ℂ) 𝔟.hG _ U₁.toConfig) :=
   ⟨h.firstConfig_eq.eqOnInterior_ofCurrent _ _, h.secondConfig_eq.eqOnInterior_ofCurrent _ _,
-    h.thirdConfig_eq.eqOnInterior_ofCurrent _ _⟩
+    (h.thirdConfig_eq.mono inter_subset_left).eqOnInterior_ofCurrent _ _⟩
 
 end IsChainOf
 

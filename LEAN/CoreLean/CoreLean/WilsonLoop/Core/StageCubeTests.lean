@@ -78,6 +78,15 @@ theorem stageShell_subset_stageLocalSeq_Ω {i m : ℕ} (hi : P.oldOrder n ≤ i)
     stageΩ_of_le him]
   exact hX.stageShell_subset_reducedΩ hi hin.le hx
 
+include hL 𝔫 in
+/-- The shell of the index `i ≤ h + m`, `i < n`, lies in the support `X ∩ W⁺` of the stages, as the
+index `h ≥ 1` and the domain of the index `1` lies in it. -/
+theorem stageShell_subset_componentSupport {i m : ℕ} (hi : P.oldOrder n ≤ i)
+    (him : i ≤ P.oldOrder n + m) (hin : i < n) : ℓ.stageShell P X i ⊆ ℓ.componentSupport X :=
+  (hX.stageShell_subset_stageLocalSeq_Ω hL 𝔫 hi him hin).trans
+    ((DomainSeq.Ω_anti _ (hX.isActive.one_le_oldOrder.trans hi)).trans
+      (hX.stageLocalSeq_Ω_one_subset hL 𝔫 m))
+
 /-- **The bonds of `T^{(j)}` in a part `Y` of the domain of the index `j = h + m` of the localised
 `m`-th sequence which does not meet `Ω_{j+1}` are bonds of the layer `j` of the `m`-th sequence**,
 and of the localised one (Core, `lem:preparatory-geometry`(iv)); here `j ≤ n`. -/
@@ -174,7 +183,7 @@ theorem StageNewBackground.test_le_add (hU : hX.StageNewBackground hL 𝔫 α ν
     (h : K.TwoMinimisersComparison hr hG eMc Kd Q) (hs : IsAxialStraightConstants hr hG Cs cs)
     {ν' : ℝ} (hsm : K.IsCubeComparisonSmall Kd eMc Q Cs cs α ν') {i : ℕ} (hi : i ≤ C.k)
     (hR : 8 ≤ C.R i) {c : (C.s i hi).Idx}
-    (hY : cubeSupport C i hi c 4 ⊆ (C.pi n ℓ.ord_le).unionSites X ∩
+    (hY : cubeSupport C i hi c 4 ⊆ ℓ.componentSupport X ∩
       (hX.stageLocalSeq hL 𝔫 (m + 1)).Ω i)
     {V : GField G (C.cellNum i)} {B : Fin 4 × Site (C.cellNum i) → LieSpace 𝔫.cubeTest.hG}
     (hV : ∀ b ∈ C.bondsWithin i hi (cubeSupport C i hi c 4), V b.1 b.2 =
@@ -265,8 +274,8 @@ theorem StageNewBackground.test_le_of_subset_stageShell
     𝔫.cubeTest.test i (hin.trans_le ℓ.ord_le).le c V ≤ 𝔫.ε i := by
   have hi' := (hin.trans_le ℓ.ord_le).le
   have hβ := P.β_pos
-  have hYX : cubeSupport C i hi' c 4 ⊆ (C.pi n ℓ.ord_le).unionSites X :=
-    hY.trans (sdiff_subset.trans sdiff_subset)
+  have hYX : cubeSupport C i hi' c 4 ⊆ ℓ.componentSupport X :=
+    hY.trans (hX.stageShell_subset_componentSupport hL 𝔫 hi him hin)
   have h₁ := cubeSupport_mono C i hi' c (by norm_num : 1 ≤ 4)
   refine (hU.test_le_add hS h𝔱 h hs hsm hi' hR
     (subset_inter hYX (hY.trans (hX.stageShell_subset_stageLocalSeq_Ω hL 𝔫 hi him hin))) hV hB
@@ -341,8 +350,8 @@ theorem StageNewBackground.test_le (hU : hX.StageNewBackground hL 𝔫 α ν m h
   · have hb' := Scales.bondsWithin_mono hY hb
     obtain ⟨h₁, h₂⟩ := hX.mem_layerBonds_of_mem_bondsWithin_stageShell hL 𝔫 hm hb'
     obtain ⟨hb₁, hb₂⟩ := Scales.mem_bondsWithin.1 hb'
-    have h₃ := hB.layer _ hj b h₂ (mem_sdiff.1 (mem_sdiff.1 hb₁).1).1
-      (mem_sdiff.1 (mem_sdiff.1 hb₂).1).1
+    have hsub := hX.stageShell_subset_componentSupport hL 𝔫 (Nat.le_add_right _ m) le_rfl hm
+    have h₃ := hB.layer _ hj b h₂ (hsub hb₁) (hsub hb₂)
     rw [hX.stageLocalData_of_mem hL 𝔫 hj h₁] at h₃
     rw [h₃, Data.expMul_apply, Data.averages_apply_of_le _ _ hj]
   · rwa [show 1 - P.β / 4 - (1 - 3 / 4 * P.β) = P.β / 2 by ring]
@@ -389,8 +398,9 @@ theorem StageNewBackground.test_succ_le (hU : hX.StageNewBackground hL 𝔫 α �
     obtain ⟨h₁, h₂⟩ :=
       hX.mem_layerBonds_of_mem_bondsWithin_stageShell (m := m + 1) hL 𝔫 hm' hb'
     obtain ⟨hb₁, hb₂⟩ := Scales.mem_bondsWithin.1 hb'
-    have h₃ := hU.isCritical.1.2 _ hj b h₂ (mem_sdiff.1 (mem_sdiff.1 hb₁).1).1
-      (mem_sdiff.1 (mem_sdiff.1 hb₂).1).1
+    have hsub := hX.stageShell_subset_componentSupport hL 𝔫 (m := m + 1)
+      (Nat.le_add_right _ (m + 1)) le_rfl hm'
+    have h₃ := hU.isCritical.1.2 _ hj b h₂ (hsub hb₁) (hsub hb₂)
     rw [hX.stageLocalData_of_mem hL 𝔫 hj h₁, stageNewField, SupportField.restrict_extend] at h₃
     rw [stageNewField]
     simp only [Pi.zero_apply, LieSpace.expChart_zero, one_mul]

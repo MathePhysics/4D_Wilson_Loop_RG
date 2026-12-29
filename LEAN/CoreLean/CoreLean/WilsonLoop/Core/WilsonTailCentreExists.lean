@@ -46,7 +46,8 @@ bonds in `X` with no end in the box.  Suppose that
 * the fields of the term in `X` satisfy the hypotheses of `lem:label-data-real` with a bound `ε` of
   the plaquettes of `M^n(U)`, with `M^{16}ε ≤ 5c₁₀'`, `M^5R_nε ≤ 5c₁₀'` and
   `Label.labelDataSize … ≤ c_X`;
-* the data of the third link of `𝒵` are regular with `ε_⋆ ≥ 0`, `C'_dε_⋆ ≤ a^v_1`;
+* the data of the third link of `𝒵` are regular on `𝖻_X ∩ W⁺` with `ε_⋆ ≥ 0`,
+  `C'_dε_⋆ ≤ a^v_1`;
 * at the chain of `𝒵` the hypotheses of `prop:first-configuration` and
   `prop:second-configuration` on the reference field hold with `t ≤ ϑ₁` and `t_Λ ≥ 0`, and the
   numbers of the centres are at most `aᵥ`.
@@ -82,7 +83,7 @@ def MinimiserConstants.IsWilsonTailCentreConstants {r : ℝ} {L : ℕ} (K : Mini
       ((hρ X hX).labelCoordinates hL 𝔫 V₀) →
     0 ≤ εs → Kd.Cd' * εs ≤ K.a₁v →
     IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-      (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport ρ.treated)
+      (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
       (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)
         𝒵.chain).data εs →
     ∀ {ν : FlowNumbers} {ϑ₁ aᵥ t tΛ : ℝ} {Zr Zr₂ : MinimiserCentre G C.toScales},

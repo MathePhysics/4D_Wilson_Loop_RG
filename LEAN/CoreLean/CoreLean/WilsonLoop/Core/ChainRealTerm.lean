@@ -117,7 +117,7 @@ theorem exists_isChainRealTerm {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
         ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀ (V.gauge v)
         α₁ →
       ∀ {PN : PropagatorNumbers C.L K'.R₂},
-      K'.IsChainNumbers 𝔫.cubeTest.hr 𝔫.cubeTest.hG PN Kd Kc c c' → 15 * N ≤ Kd.Cd' →
+      K'.IsChainNumbers 𝔫.cubeTest.hr 𝔫.cubeTest.hG PN Kd Kc c c' →
       K'.IsStageSetting 𝔫.cubeTest.hr 𝔫.cubeTest.hG eMc c' 𝔫 P n →
       Kc.IsSmall C.L (C.L ^ 𝔫.cubeTest.eMc) K'.M₁ α₀ α₁ →
       ∀ {ε : ℝ}, A * ((K'.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2) * ε₁ + α₀ +
@@ -127,13 +127,13 @@ theorem exists_isChainRealTerm {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
   obtain ⟨c₂, hc₂, Hlabel⟩ := IsChainRegularTerm.exists_labelDataHyp (G := G) hr L
   refine ⟨min c₁ c₂, A, lt_min hc₁ hc₂, hA, ?_⟩
   intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd Kc eMc ε₁ α₀ α₁ a c' R s B₃ ϑ εp εb α z Vt V W₀ v Θ hn ha haε
-    haα hα₁ H hthird PN hN hCd hO hK ε hAε hε Vn hVn Y₁ Y₂ Y₃ Y hY hYW U hU F hF
+    haα hα₁ H hthird PN hN hO hK ε hAε hε Vn hVn Y₁ Y₂ Y₃ Y hY _ U hU F hF
   have Hc := H.chainHyp hK hVn
   -- the data of the label satisfy the hypotheses of the third link, with the trivial bound `2`
   have H₀ := H.thirdLinkHyp hO.minimiserSetting hn ha.le haε Hc.ε₁_le_a₁v haα
   refine Hchain hCL h𝔫 H.isGaugeOfBoxes.eq_one_of_notMem (H.chainInvariantHyp Vn hVn) H₀
     H.chainCutHyp hthird Hc.isSmall ((mul_pos K'.B₃_pos ha).trans_le haα) hα₁ hn
-    (hN.of_B₃_mul_a₁v_le (hN.B₃_mul_a₁v_le.trans (min_le_left _ _))) hCd hO hY hYW hAε
+    (hN.of_B₃_mul_a₁v_le (hN.B₃_mul_a₁v_le.trans (min_le_left _ _))) hO hY hAε
     (hε.trans_eq Hc.isOfMinimiser.a₁v_eq.symm) hU (Θ := Θ) (fun X hX b hb ↦ ?_) fun X hX ↦ ?_
   · -- off the box the data `V^{(N)}` of a component are those of the term
     exact (AreSmallOld.chainOldData_of_mem_bondsMeeting hρ (mem_componentsIn.1 hX).1 ℓ.ord_le

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoxTests
+public import CoreLean.WilsonLoop.Core.ComponentSupport
 public import CoreLean.WilsonLoop.Core.FluctuationJacobianLocality
 public import CoreLean.WilsonLoop.Core.LabelDataBackground
 public import CoreLean.WilsonLoop.Core.StageChangeOfVariables
@@ -260,12 +261,10 @@ theorem eqOnLayers_stageLocalData (m : ℕ) {W W' : Data G C.toScales}
 `Data.EqOnLayers.isRegularData_iff_of_isUnion`). -/
 theorem dependsOnBonds_isRegularData_stageLocalData_stageLocalReadBonds (m : ℕ) (ε₁ : ℝ) :
     Data.DependsOnBonds (fun W ↦ IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m)
-        ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 m W) ε₁)
+        (ℓ.componentSupport X) (hX.stageLocalData hL 𝔫 m W) ε₁)
       (hX.stageLocalReadBonds hL m) := fun _ _ h ↦
-  propext ((hX.eqOnLayers_stageLocalData hL 𝔫 m h).isRegularData_iff_of_isUnion
-    𝔫.two_mul_L_le_mul_pow_eMc ℓ.ord_le
-    ((CubeGrid.isUnion_unionSites X).of_dvd (C.cells_side_dvd_pi ℓ.ord_le))
-    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self))
+  propext ((hX.eqOnLayers_stageLocalData hL 𝔫 m h).mono_set
+    (ℓ.componentSupport_subset X)).isRegularData_stage_iff
 
 /-- **Whether `U^{(m)}_{n,X}` is defined reads the data on `stageLocalReadBonds m` only.** -/
 theorem dependsOnBonds_isStageRegular_stageLocalReadBonds (m : ℕ) :
@@ -277,10 +276,8 @@ theorem dependsOnBonds_isStageRegular_stageLocalReadBonds (m : ℕ) :
 `Data.EqOnLayers.measurableAxialMinimiser_eq`). -/
 theorem dependsOnBonds_stageMinimiser_stageLocalReadBonds (m : ℕ) :
     Data.DependsOnBonds (hX.stageMinimiser hL 𝔫 m) (hX.stageLocalReadBonds hL m) := fun _ _ h ↦
-  (hX.eqOnLayers_stageLocalData hL 𝔫 m h).measurableAxialMinimiser_eq
-    𝔫.two_mul_L_le_mul_pow_eMc ℓ.ord_le
-    ((CubeGrid.isUnion_unionSites X).of_dvd (C.cells_side_dvd_pi ℓ.ord_le))
-    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) DomainSeq.localisedSeq_Ω_one_subset
+  ((hX.eqOnLayers_stageLocalData hL 𝔫 m h).mono_set
+    (ℓ.componentSupport_subset X)).measurableAxialMinimiser_stage_eq
 
 end LocalData
 
@@ -351,8 +348,8 @@ theorem eqOn_stageNewData_stageLocalReadBonds
   eqOn_stageNewData (h.mono Set.subset_union_left) w
 
 /-- **The reference field `V^ref_W` on `𝖻(D_j)` reads the data on the bonds of the stage only**
-(Core, `lem:stage-coordinates`(i)): there it is `V^{(j)}_X`, the average of `U^{(m+1)}_{n,X}`
-within `X` (`SupportField.fieldAverage_extend_apply_eq`). -/
+(Core, `lem:stage-coordinates`(i)): there it is `V^{(j)}_X`, the average within `X` of
+`U^{(m+1)}_{n,X}`, continued off its support by the data of the layer zero. -/
 theorem stageReference_apply_eq_of_mem_fine
     (h : Set.EqOn V.toBond V'.toBond (hX.stageReadBonds hL m hm))
     (w : (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).coarse →
@@ -360,8 +357,9 @@ theorem stageReference_apply_eq_of_mem_fine
     {b : Fin 4 × Site (C.L * C.cellNum (P.oldOrder n + m + 1))}
     (hb : b ∈ (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).fine) :
     hX.stageReference hL 𝔫 m hm V w b.1 b.2 = hX.stageReference hL 𝔫 m hm V' w b.1 b.2 := by
-  have hU := hX.dependsOnBonds_stageMinimiser_stageLocalReadBonds hL 𝔫 (m + 1)
-    (hX.eqOn_stageNewData_stageLocalReadBonds hL h w)
+  have hW := hX.eqOn_stageNewData_stageLocalReadBonds hL h w
+  have hU := hX.dependsOnBonds_stageMinimiser_stageLocalReadBonds hL 𝔫 (m + 1) hW
+  have hD := hX.eqOnLayers_stageLocalData hL 𝔫 (m + 1) hW
   rw [stageReference, stageReference, GField.glue_of_mem hb, GField.glue_of_mem hb]
   change (hX.stageEvaluationField hL 𝔫 m hm _).cast _ b.1 b.2 =
     (hX.stageEvaluationField hL 𝔫 m hm _).cast _ b.1 b.2
@@ -372,9 +370,21 @@ theorem stageReference_apply_eq_of_mem_fine
     obtain ⟨c, hc, rfl⟩ := mem_map.1 hb
     rwa [Equiv.coe_toEmbedding, Equiv.symm_apply_apply]
   obtain ⟨hc₁, hc₂⟩ := Scales.mem_bondsWithin.1 (hX.stageFineBonds_subset_bondsWithin _ hm hbj)
-  exact SupportField.fieldAverage_extend_apply_eq _ ℓ.ord_le
-    ((CubeGrid.isUnion_unionSites X).of_dvd (C.cells_side_dvd_pi ℓ.ord_le)) _ _ _ hm.le _ _
-    hc₁ hc₂
+  refine fieldAverage_apply_congr C.toScales _ ℓ.ord_le
+    ((CubeGrid.isUnion_unionSites X).of_dvd (C.cells_side_dvd_pi ℓ.ord_le)) (fun μ x hx hx' ↦ ?_)
+    hm.le _ _ hc₁ hc₂
+  by_cases hbW : (μ, x) ∈ bondsIn (ℓ.componentSupport X)
+  · rw [SupportField.extend_of_mem _ _ hbW, SupportField.extend_of_mem _ _ hbW]
+  -- off the support the bond has no end in the first domain
+  have hbP : (μ, x) ∉ bondsIn ℓ.supportPlus := fun h ↦ hbW (mem_bondsIn.2
+    ⟨mem_componentSupport.2 ⟨hx, (mem_bondsIn.1 h).1⟩,
+      mem_componentSupport.2 ⟨hx', (mem_bondsIn.1 h).2⟩⟩)
+  have h₁ := not_or.1 (mt ((hX.hasCollar_stageSeq_supportPlus hL (m + 1)).containsΩOneBonds (μ, x))
+    hbP)
+  rw [SupportField.extend_of_notMem _ _ hbW, SupportField.extend_of_notMem _ _ hbW]
+  exact hD.background_apply_eq (b := (μ, x)) (mem_bondsIn.2 ⟨hx, hx'⟩)
+    ⟨fun h ↦ h₁.1 (DomainSeq.localisedSeq_Ω_subset 1 h),
+      fun h ↦ h₁.2 (DomainSeq.localisedSeq_Ω_subset 1 h)⟩
 
 /-- **The reference field `V^ref_W` on `𝖿'(D_j)` is the field `V_j`.** -/
 theorem stageReference_apply_eq_of_mem_fixedBonds

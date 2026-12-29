@@ -360,7 +360,7 @@ structure IsLastStageNear (D : DomainSeq C.toScales 𝔫.cubeTest.eMc 𝔫.cubeT
     (Y ∩ ((C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X))
   /-- The data of the last stage are regular. -/
   isRegularData_stage : IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
-    ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) a
+    (ℓ.componentSupport X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) a
   /-- The data `V` are regular for `D` on `Y`. -/
   isRegularData : IsRegularData 𝔫.cubeTest.hr D Y V a
   /-- The data `W` of the layer `h` are near `1` in `𝒲₃ \ 𝒲₁`. -/
@@ -389,7 +389,7 @@ theorem isLastStageNear_of_eq_chainCutData {D : DomainSeq C.toScales 𝔫.cubeTe
     (hunion : (C.cells n ℓ.ord_le).IsUnion
       (Y ∩ ((C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X)))
     (hstage : IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) a)
+      (ℓ.componentSupport X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) a)
     (hreg : IsRegularData 𝔫.cubeTest.hr D Y V a)
     (hbox : ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
       bondDeviation (W i) (ℓ.chainCutData P 𝒳 W W₀ i) b ≤ ENNReal.ofReal δ)
@@ -436,7 +436,7 @@ theorem isLastStageNear_of_cutSide {D : DomainSeq C.toScales 𝔫.cubeTest.eMc �
         Y = ℓ.chainNbhd P 𝒳 2) ∨
       (D = outerSeq[h𝒳, hL, 𝔫.toBoundaryParams] ∧ Y = ℓ.chainOuterRegion P 𝒳))
     (hstage : IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) a)
+      (ℓ.componentSupport X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) a)
     (hreg : IsRegularData 𝔫.cubeTest.hr D Y V a)
     (hbox : ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
       bondDeviation (W i) (ℓ.chainCutData P 𝒳 W W₀ i) b ≤ ENNReal.ofReal δ)
@@ -490,12 +490,12 @@ theorem exists_bondDeviation_averages_stageMinimiser_one_le_of_data {r : ℝ} (h
       {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳} {hL : 28 ≤ C.L}
       {W : Data G C.toScales} {a δ : ℝ}, 0 ≤ a → a ≤ K.a₁v → K.B₃ * a ≤ cs → 0 ≤ δ →
       IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) a →
+        (ℓ.componentSupport X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) a →
       (∀ hh, ∀ b ∈ C.bondsWithin (P.oldOrder n) hh
         (ℓ.chainCollar P 𝒳 ∩ (C.pi n ℓ.ord_le).unionSites X),
           bondDeviation (W (P.oldOrder n)) 1 b ≤ ENNReal.ofReal δ) →
       ∀ {U : GField G C.size},
-      restrict ((C.pi n ℓ.ord_le).unionSites X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W →
+      restrict (ℓ.componentSupport X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W →
       ∀ {i : ℕ} {hi : i ≤ C.k}, i ≤ P.oldOrder n →
       ∀ b ∈ C.bondsWithin i hi (ℓ.chainCollar P 𝒳 ∩ (C.pi n ℓ.ord_le).unionSites X),
         bondDeviation (Data.averages 𝔫.cubeTest.hr U i) 1 b ≤
@@ -518,8 +518,12 @@ theorem exists_bondDeviation_averages_stageMinimiser_one_le_of_data {r : ℝ} (h
   have hUe := hU.trans ((hX'.stageMinimiser_eq hL 𝔫 HU W).trans (by rw [h𝔱.transport_eq]))
   obtain rfl := hS.r_eq
   have key := H HU ha (hS.a₁v_eq ▸ haK) K.B₃_nonneg hac hδ hreg hUe hh hY
-    (fun x hx ↦ mem_inter.2 ⟨(mem_inter.1 hx).2, hsub hx⟩) (A := 1) (fun c hc ↦ ?_) hi hih b hb
-  · simpa [Data.averages_apply_of_le _ _ hi, fieldAverage_one] using key
+    (fun x hx ↦ mem_inter.2 ⟨hX'.mem_componentSupport_of_notMem_oldNbhd (mem_inter.1 hx).2 fun h ↦
+      (mem_chainCollar.1 (mem_inter.1 hx).1).2 (mem_chainNbhd.2 ⟨X, hX, h⟩), hsub hx⟩) (A := 1)
+        (fun c hc ↦ ?_) hi hih b hb
+  · have h1 : Data.averages 𝔫.cubeTest.hr (straightExt C.toScales (P.oldOrder n) hh 1) i = 1 := by
+      rw [straightExt_one, Data.averages_apply_of_le _ _ hi, fieldAverage_one]
+    rwa [h1] at key
   -- the data on the bonds of `T^{(h)}` there are data of the layer
   have hcl := h𝒳.mem_layerBonds_stageSeq_oldOrder hX hL hh hc
   exact (bondDeviation_congr (hX'.stageLocalData_of_mem hL 𝔫 hh hcl) rfl).trans_le (hone hh c hc)
@@ -529,9 +533,9 @@ omit h𝒳 hX hL 𝔫 in
 sequence** (Core, `lem:third-link-identity`, `prop:chain-regular`).  Let `F` be the axial minimiser
 for data with `IsLastStageNear`.  On the layers of `D` localised to `X` the averages of
 `U^{(N)}_{n,X}` and of `F` are within `C_s B₃ a + δ` of each other, on the bonds with both ends in
-`X ∩ Y`.  Next to `∂𝒲₂` both are near `1`; on the layers of the old sequence both are data; on the
-outer bonds of the localisation the average of `U^{(N)}_{n,X}` is that of the straight extension of
-the data of the layer `n`, on which `F` is in the axial gauge. -/
+`X ∩ W⁺ ∩ Y`.  Next to `∂𝒲₂` both are near `1`; on the layers of the old sequence both are data; on
+the outer bonds of the localisation the average of `U^{(N)}_{n,X}` is that of the straight extension
+of the data of the layer `n`, on which `F` is in the axial gauge. -/
 theorem exists_deviationOnLayersLe_of_isLastStageNear {r : ℝ} (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ {K : MinimiserConstants G r L} {eMc : ℕ}
@@ -543,14 +547,14 @@ theorem exists_deviationOnLayersLe_of_isLastStageNear {r : ℝ} (hr : G.IsLogRad
       {W V : Data G C.toScales} {a δ : ℝ}, 0 ≤ a → a ≤ K.a₁v → K.B₃ * a ≤ cs → 0 ≤ δ →
       D.MinimiserUniquenessHyp 𝔫.cubeTest.hr Y 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v K.B₃ →
       IsLastStageNear h𝒳 hX hL 𝔫 D Y W V a δ → ∀ {U F : GField G C.size},
-      restrict ((C.pi n ℓ.ord_le).unionSites X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W →
+      restrict (ℓ.componentSupport X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W →
       restrict Y F = axialMinimiser 𝔫.cubeTest.hr D Y 𝔫.cubeTest.hG
         (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) 𝔫.cubeTest.a₀v
           𝔫.cubeTest.a₁v V →
       (Data.averages 𝔫.cubeTest.hr U).DeviationOnLayersLe
         (D.localisedSeq 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁ ((C.pi n ℓ.ord_le).unionSites X)
           𝔫.cubeTest.heMc le_rfl le_rfl n ℓ.ord_le)
-        ((C.pi n ℓ.ord_le).unionSites X ∩ Y) (Data.averages 𝔫.cubeTest.hr F)
+        (ℓ.componentSupport X ∩ Y) (Data.averages 𝔫.cubeTest.hr F)
         (Cs * (K.B₃ * a) + δ) := by
   obtain ⟨C₁, hC₁, c₁, hc₁, H₁⟩ :=
     exists_bondDeviation_averages_stageMinimiser_one_le_of_data hr hG L
@@ -562,8 +566,10 @@ theorem exists_deviationOnLayersLe_of_isLastStageNear {r : ℝ} (hr : G.IsLogRad
   have hα : 0 ≤ K.B₃ * a := mul_nonneg K.B₃_nonneg ha
   have hX' := h𝒳 X hX
   have hlt := hX'.oldOrder_lt
-  obtain ⟨hb₁X, hb₁W⟩ := mem_inter.1 h₁
-  obtain ⟨hb₂X, hb₂W⟩ := mem_inter.1 h₂
+  obtain ⟨hb₁S, hb₁W⟩ := mem_inter.1 h₁
+  obtain ⟨hb₂S, hb₂W⟩ := mem_inter.1 h₂
+  have hb₁X := ℓ.componentSupport_subset X hb₁S
+  have hb₂X := ℓ.componentSupport_subset X hb₂S
   have hjn := DomainSeq.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
   -- the two configurations are minimal, with their data
   have HU := (hS.minimiserHyp_stageLocalSeq hX' hL P.depth).toMinimiserUniquenessHyp
@@ -572,9 +578,9 @@ theorem exists_deviationOnLayersLe_of_isLastStageNear {r : ℝ} (hr : G.IsLogRad
       Data.averages 𝔫.cubeTest.hr U j b.1 b.2 = hX'.stageLocalData hL 𝔫 P.depth W j b.1 b.2 := by
     rw [Data.averages_apply_congr_of_restrict_eq (hU.trans ((hX'.stageMinimiser_eq hL 𝔫 HU W).trans
       (restrict_extend (hX'.stageLocalData hL 𝔫 P.depth W).background _).symm)) hj
-      (HU.containsLayerBlocks j hj b hbs hb₁X hb₂X), Data.averages_apply_of_le _ _ hj]
+      (HU.containsLayerBlocks j hj b hbs hb₁S hb₂S), Data.averages_apply_of_le _ _ hj]
     exact (HU.axialMinimiser_mem_constraintSet 𝔫.𝔱 ha haK' hD.isRegularData_stage).2 j hj b hbs
-      hb₁X hb₂X
+      hb₁S hb₂S
   have hdC (hbs : b ∈ D.layerBonds j hj) :
       Data.averages 𝔫.cubeTest.hr F j b.1 b.2 = V j b.1 b.2 := by
     rw [Data.averages_apply_congr_of_restrict_eq (hF.trans (restrict_extend V.background _).symm) hj
@@ -632,7 +638,8 @@ theorem exists_deviationOnLayersLe_of_isLastStageNear {r : ℝ} (hr : G.IsLogRad
       rcases hx with rfl | rfl
       exacts [hiff hb₁X hb₁W hs₁.1 i, hiff hb₂X hb₂W hs₁.2 i]
     rw [bondDeviation_congr ((hdU hbs).trans (hX'.stageLocalData_of_mem hL 𝔫 hj hl)) (hdC hbc)]
-    refine (hD.bondDeviation_le j hj b hl hbc (Scales.mem_bondsWithin.2 ⟨h₁, h₂⟩)).trans
+    refine (hD.bondDeviation_le j hj b hl hbc (Scales.mem_bondsWithin.2
+      ⟨mem_inter.2 ⟨hb₁X, hb₁W⟩, mem_inter.2 ⟨hb₂X, hb₂W⟩⟩)).trans
       (ENNReal.ofReal_le_ofReal (le_add_of_nonneg_left (mul_nonneg ?_ hα)))
     exact zero_le_one.trans (hC₁.trans (le_max_left _ _))
   -- an outer bond of the localisation
@@ -688,7 +695,7 @@ omit h𝒳 hX hL 𝔫 in
 and `A ≥ 1`, depending on `G`, `r_G` and `L` only, such that for numbers with `B₃a^v_1 ≤ c`, data
 with `IsLastStageNear` on a support `Y`, and `C'_d A (1 + B₆)(B₃a + δ) ≤ a^v_1`, the averages of
 `U^{(N)}_{n,X}` and of the axial minimiser `F` are within `A (1 + B₆)(B₃a + δ)` of each other on
-every bond with its blocks in `X ∩ Y` and an end in the domain of its scale of `D` localised to
+every bond with its blocks in `X ∩ W⁺ ∩ Y` and an end in the domain of its scale of `D` localised to
 `X`. -/
 theorem exists_bondDeviation_averages_le_of_isLastStageNear {r : ℝ} (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
@@ -703,12 +710,12 @@ theorem exists_bondDeviation_averages_le_of_isLastStageNear {r : ℝ} (hr : G.Is
       {W V : Data G C.toScales} {a δ : ℝ}, 0 ≤ a → 0 ≤ δ →
       Kd.Cd' * (A * ((1 + Kd.B₆) * (K.B₃ * a + δ))) ≤ K.a₁v →
       IsLastStageNear h𝒳 hX hL 𝔫 D Y.sites W V a δ → ∀ {U F : GField G C.size},
-      restrict ((C.pi n ℓ.ord_le).unionSites X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W →
+      restrict (ℓ.componentSupport X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W →
       restrict Y.sites F = axialMinimiser 𝔫.cubeTest.hr D Y.sites 𝔫.cubeTest.hG
         (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) 𝔫.cubeTest.a₀v
           𝔫.cubeTest.a₁v V →
       ∀ {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)},
-        C.bondCells hi b ⊆ (C.pi n ℓ.ord_le).unionSites X ∩ Y.sites →
+        C.bondCells hi b ⊆ ℓ.componentSupport X ∩ Y.sites →
         b ∈ C.bondsMeeting i hi ((D.localisedSeq 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁
           ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.heMc le_rfl le_rfl n ℓ.ord_le).Ω i) →
         bondDeviation (Data.averages 𝔫.cubeTest.hr U i) (Data.averages 𝔫.cubeTest.hr F i) b ≤
@@ -758,13 +765,21 @@ theorem exists_bondDeviation_averages_le_of_isLastStageNear {r : ℝ} (hr : G.Is
     (hp := ℓ.ord_le) hX₀
     ((K.eM₁_le_of_mul_le (hS.L_eq ▸ hS.R₂_mul_M₁_le)).trans
       (hS.eMc_eq.ge.trans (Nat.le_succ _))) hS.cubeTest_M₁_pos hR₂
+  have hΩ₁ : (D.localisedSeq 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁ ((C.pi n ℓ.ord_le).unionSites X)
+      𝔫.cubeTest.heMc le_rfl le_rfl n ℓ.ord_le).Ω 1 ⊆ ℓ.Ω 1 := fun x hx ↦ by
+    have h := chainCutΩ_subset_chainOldΩ 1 (hD.subset_Ω 1 (mem_inter.1 hx).1)
+    rwa [chainOldΩ_of_le_oldOrder hX'.isActive.one_le_oldOrder] at h
+  obtain ⟨W₄, hW₄⟩ := hS.exists_support_toDomainSeq_eq_supportPlus ℓ
+  have hW₅ : (W₃.inter (W₄.ofΩOneSubset hΩ₁)).sites = ℓ.componentSupport X ∩ Y.sites :=
+    (congrArg (W₃.sites ∩ ·) hW₄).trans (inter_right_comm ..)
   obtain rfl := hS.L_eq
   obtain rfl := hS.r_eq
   refine (H₄ hS.isMinimalOrbit hKd hBc₄ hmT (hS.fits hS.eMc_eq.ge (by norm_num) _)
     (hS.fits hS.eMc_eq.ge (by norm_num) _) (hS.fits hS.eMc_eq.ge (by norm_num) _) he le_rfl
     (fun j x hx ↦ ?_) (fun j ↦ DomainSeq.localisedSeq_Ω_subset j)
-    (hS.stageSupport hX' hL P.depth) Y W₃ inter_subset_left inter_subset_right ha hδ' ?_
-    hD.isRegularData_stage hD.isRegularData hUe hF hdev hcells hbc).trans
+    (hS.stageSupport hX' hL P.depth) Y (W₃.inter (W₄.ofΩOneSubset hΩ₁))
+    (hW₅.trans_subset inter_subset_left) (hW₅.trans_subset inter_subset_right) ha hδ' ?_
+    hD.isRegularData_stage hD.isRegularData hUe hF (hW₅ ▸ hdev) (hW₅ ▸ hcells) hbc).trans
       (ENNReal.ofReal_le_ofReal ?_)
   · exact h𝒳.cutSeqOn_Ω_subset_stageLocalSeq hX hL 𝔫 j
       (mem_inter.2 ⟨hD.subset_Ω j (mem_inter.1 hx).1, (mem_inter.1 hx).2⟩)

@@ -198,11 +198,11 @@ theorem IsBoxAt.boxPairReferenceAt_eq {s B₃ ϑ εp εb α : ℝ} {z : BoxPairC
 `lem:stage-invariance`(i)), where the configuration is defined. -/
 theorem plaquetteActionOn_stageMinimiser_boxGaugedData {l : ℕ} {B₃ : ℝ}
     (H : (hX.stageLocalSeq hL 𝔫 l).MinimiserUniquenessHyp 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      (ℓ.componentSupport X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (hW : hX.IsStageRegular hL 𝔫 l W) (ζ : Site C.size × Fin 4 × Fin 4 → ℝ) :
-    plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ ((hX.stageMinimiser hL 𝔫 l
+    plaquetteActionOn (ℓ.componentSupport X) ζ ((hX.stageMinimiser hL 𝔫 l
         (ℓ.boxGaugedData P.toOperationParams X R W₀ W)).extend 1).toConfig =
-      plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ
+      plaquetteActionOn (ℓ.componentSupport X) ζ
         ((hX.stageMinimiser hL 𝔫 l W).extend 1).toConfig := by
   rw [boxGaugedData_def, stageMinimiser_gauge H (fun _ ↦ hX.boxTreeGauge_centre hL W₀ W) hW]
   exact plaquetteActionOn_eq_of_eqOnBondsIn_gauge (SupportField.eqOnBondsIn_extend_gauge _ _)
@@ -224,8 +224,10 @@ factor `φ_Λ` of `Π_X` and the tests of `χ_n` in `X ∩ Ω_n^{∼4}` do not v
 term with `Π_X ≠ 0`, see the implementation notes), and `W₀ = V_0` the reference data of the box at
 `V_n`.  The field `B'` is that of `def:box-fluctuation`(i), in the gauge of (iv), which is the gauge
 of `Label.boxGaugedData`; `W` itself may be in any gauge.  Then `U''_{n,X} = U^{(N)}_{n,X}` is
-defined at `W`.  Let `U₀` be any continuation to the lattice of the configuration `U''_{n,X}` at the
-data with `0` in the place of `B'` (`Label.IsSmallOld.boxZeroData`), and `K` the part of the first
+defined at `W`.  Let `U''` be any continuation of it from the support `X ∩ W⁺` to the lattice (the
+Core's has the data of the layer zero on the bonds of `X` which are not in `W⁺`).  Let `U₀` be any
+continuation of the configuration `U''_{n,X}` at the data with `0` in the place of `B'`
+(`Label.IsSmallOld.boxZeroData`), and `K` the part of the first
 order in `B'` of the background field at the base `U₀`.  With `ζ = ζ_X(1 - ζ₁)` there is one number
 `𝓞_in`, `|𝓞_in| ≤ η_W` at the plaquette bound `ε_n`, with
 
@@ -255,16 +257,17 @@ theorem HasSupportMovedMinimiser.exists_wilsonTerms_of_boxFactor_ne_zero (hL28 :
         hX.boxFactor hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) W ≠ 0 → ℓ.IsBoxTested P X 𝔫 (W n) →
         W₀ = ℓ.boxReferenceData P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) (W n) →
         hX.IsStageRegular hL 𝔫 P.depth W ∧
-        ∀ (U₀ : GField G S.size) (Kf : Form1 N S.size),
-          SupportField.restrict ((S.pi n ℓ.ord_le).unionSites X) U₀ =
+        ∀ (U₀ U'' : GField G S.size) (Kf : Form1 N S.size),
+          SupportField.restrict (ℓ.componentSupport X) U₀ =
             hX.stageMinimiser hL 𝔫 P.depth (hX.boxZeroData hL R W₀ W) →
+          SupportField.restrict (ℓ.componentSupport X) U'' = hX.stageMinimiser hL 𝔫 P.depth W →
           Kf = (hX.stageLocalSeq hL 𝔫 P.depth).supportBackgroundDeriv 𝔫.cubeTest.hG
-            ((S.pi n ℓ.ord_le).unionSites X)
+            (ℓ.componentSupport X)
             (hX.supportStageData hL 𝔫 P.depth (hX.boxZeroData hL R W₀ W)) U₀
             (Kd.Cd * (2 * P.aStar)) Kd.B₆
             (hX.boxFieldRows hL 𝔫 (ℓ.boxFluctuation P.toOperationParams X R W₀ W)) →
           (hX.stageLocalSeq hL 𝔫 P.depth).IsSupportBackgroundBase 𝔫.cubeTest.hG
-              ((S.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.a₀v
+              (ℓ.componentSupport X) 𝔫.cubeTest.a₀v
               (hX.supportStageData hL 𝔫 P.depth (hX.boxZeroData hL R W₀ W)) U₀
               (Kd.Cd * (2 * P.aStar)) Kd.B₆ ∧
           ∃ O : ℝ, |O| ≤ wilsonTermsBound S.toCubeSystem P n C₀ c (S.coupling n) (S.ε n) ∧
@@ -273,24 +276,24 @@ theorem HasSupportMovedMinimiser.exists_wilsonTerms_of_boxFactor_ne_zero (hL28 :
                   ((ℓ.boxMinimiserAt P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) (W n)).extend 1).toConfig).re -
                 (S.coupling n)⁻¹ ^ 2 * (plaquetteActionOn ((S.pi n ℓ.ord_le).unionSites X)
                   (ℓ.boxShellActionWeight P.toOperationParams X)
-                  ((hX.stageMinimiser hL 𝔫 P.depth W).extend 1).toConfig).re =
+                  U''.toConfig).re =
               -((S.coupling n)⁻¹ ^ 2 / 2 * ∑ p ∈ plaquettesIn ((S.pi n ℓ.ord_le).unionSites X),
                 ℓ.boxShellActionWeight P.toOperationParams X p * (S.spacing 0 ^ 2 *
                   hs (D1 ((S.spacing 0 : ℝ) : ℂ) U₀.toConfig Kf p.2.1 p.2.2 p.1)) ^ 2) + O ∧
             ∀ w : Site S.size × Fin 4 × Fin 4 → ℝ,
               -(plaquetteActionOn ((S.pi n ℓ.ord_le).unionSites X)
                   (fun p ↦ w p * ℓ.boxActionWeight X p)
-                  ((hX.stageMinimiser hL 𝔫 P.depth W).extend 1).toConfig).re +
+                  U''.toConfig).re +
                 (S.coupling n)⁻¹ ^ 2 * (plaquetteActionOn ((S.pi n ℓ.ord_le).unionSites X)
                   (ℓ.boxActionWeight X)
                   ((ℓ.boxMinimiserAt P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) (W n)).extend 1).toConfig).re =
               -(plaquetteActionOn ((S.pi n ℓ.ord_le).unionSites X)
                   (fun p ↦ (w p - (S.coupling n)⁻¹ ^ 2) *
                     ℓ.boxShellActionWeight P.toOperationParams X p)
-                  ((hX.stageMinimiser hL 𝔫 P.depth W).extend 1).toConfig).re -
+                  U''.toConfig).re -
                 (plaquetteActionOn ((S.pi n ℓ.ord_le).unionSites X)
                   (fun p ↦ w p * ℓ.boxOldActionWeight P.toOperationParams X p)
-                  ((hX.stageMinimiser hL 𝔫 P.depth W).extend 1).toConfig).re -
+                  U''.toConfig).re -
                 1 / 2 * ∑ p ∈ plaquettesIn ((S.pi n ℓ.ord_le).unionSites X),
                   S.spacing 0 ^ 4 * ℓ.boxShellActionWeight P.toOperationParams X p *
                     hs (D1 ((S.spacing 0 : ℝ) : ℂ) U₀.toConfig
@@ -373,13 +376,23 @@ theorem HasSupportMovedMinimiser.exists_wilsonTerms_of_boxFactor_ne_zero (hL28 :
       (fun _ _ ↦ 0) P.depth = hX.stageMinimiser hL 𝔫 P.depth V :=
     (hX.realLabelConfig_depth hL 𝔫 _ _).trans
       (Label.IsSmallOld.localMinimiser_congr hX hL 𝔫 (hX.supportStageData_eqOnLayers hL 𝔫 _ V))
-  rintro U₀ Kf hU₀ rfl
+  rintro U₀ U'' Kf hU₀ hU'' rfl
   obtain ⟨hbase, H⟩ := H U₀ (hU₀.trans ((hmin _).symm.trans (by rw [e₂])))
   rw [e₂] at hbase
   refine ⟨hbase, hX.exists_wilsonTerms_eq _ (le_trans ?_
     (wilsonTermsBound_mul_le _ P n _ _ hC₀ (by norm_num) hεn.le))⟩
-  rwa [e₁, e₂, hmin, hUr, hX.plaquetteActionOn_stageMinimiser_boxGaugedData
-    (h𝔫.minimiserHyp_stageLocalSeq hX hL P.depth).toMinimiserUniquenessHyp hstage,
-    hnum.g_eq n le_rfl] at H
+  -- the plaquettes of `ζ` lie in the support, where `U''` is the configuration of the stage
+  have hshell : plaquetteActionOn ((S.pi n ℓ.ord_le).unionSites X)
+      (ℓ.boxShellActionWeight P.toOperationParams X) ((hX.stageMinimiser hL 𝔫 P.depth
+        (ℓ.boxGaugedData P.toOperationParams X R W₀ W)).extend 1).toConfig =
+      plaquetteActionOn ((S.pi n ℓ.ord_le).unionSites X)
+        (ℓ.boxShellActionWeight P.toOperationParams X) U''.toConfig := by
+    rw [hX.plaquetteActionOn_boxShellActionWeight_eq, hX.plaquetteActionOn_boxShellActionWeight_eq,
+      hX.plaquetteActionOn_stageMinimiser_boxGaugedData
+        (h𝔫.minimiserHyp_stageLocalSeq hX hL P.depth).toMinimiserUniquenessHyp hstage, ← hU'']
+    refine plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := 1) fun b hb ↦ ?_
+    rw [Config.gauge_one, SupportField.toConfig_extend_of_mem _ hb]
+    rfl
+  rwa [e₁, e₂, hmin, hUr, hshell, hnum.g_eq n le_rfl] at H
 
 end CoreLean.WilsonLoop
