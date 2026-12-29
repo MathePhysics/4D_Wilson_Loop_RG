@@ -190,6 +190,9 @@ structure IsWilsonPartCentreAt {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L
   /-- The data of the label in `X` are those of the centre of the label. -/
   chain_labelData : 𝒵.chain.labelData X =
     (h𝒳 X hX).realLabelData hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0
+  /-- Off the label support the third link continues the field of the label in `X`. -/
+  body_off : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X), b ∉ bondsIn ℓ.supportPlus →
+    𝒵.chain.field₁ b.1 b.2 = (𝒵.label X).field 0 b.1 b.2
   /-- The data of `c₁` are regular. -/
   body_isRegularData : IsRegularData 𝔫.cubeTest.hr
     (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)) (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
@@ -269,7 +272,7 @@ theorem IsWilsonCentreAt.exists_isWilsonPartCentreAt {r : ℝ} {L : ℕ}
     ∃ U₁ : GField G C.size, h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX
       { 𝒵 with chain := { Z with field₁ := U₁, radius := Kd.Cd * εs, bound := Kd.B₆ } } f K
         Kd c₉ B₈ ε εs U :=
-  ⟨SupportField.extend 1 (axialMinimiser 𝔫.cubeTest.hr
+  ⟨SupportField.extend ((𝒵.label X).field 0) (axialMinimiser 𝔫.cubeTest.hr
       (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
       (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) 𝔫.cubeTest.hG
       (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
@@ -283,6 +286,8 @@ theorem IsWilsonCentreAt.exists_isWilsonPartCentreAt {r : ℝ} {L : ℕ}
       free := h.free
       chain_base := hbase
       chain_labelData := hlabel
+      body_off := fun b _ hb ↦ SupportField.extend_of_notMem _ _
+        (fun h ↦ hb (bondsIn_mono inter_subset_right h))
       body_isRegularData := hreg
       body := ⟨rfl, SupportField.restrict_extend _ _, rfl, rfl⟩ }⟩
 
