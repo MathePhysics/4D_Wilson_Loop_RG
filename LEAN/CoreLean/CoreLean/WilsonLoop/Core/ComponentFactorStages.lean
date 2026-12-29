@@ -164,7 +164,8 @@ theorem localMinimiser_mem_componentConfigs (hL : 28 ≤ C.L) {c : DensityConsta
   have h₁X : ℓ.oldNbhd X (P.oldOrder n) 1 ⊆ (C.pi n ℓ.ord_le).unionSites X :=
     (Label.oldNbhd_mono (by norm_num)).trans hX.oldNbhd_oldOrder_three_subset_unionSites
   rw [localMinimiser, H.toMinimiserUniquenessHyp.measurableAxialMinimiser_eq]
-  exact mem_componentConfigs (le_refl c.eMc) (hS.stageSupport hX hL m) (hsub.trans h₁X)
+  exact mem_componentConfigs (le_refl c.eMc) (hS.stageSupport hX hL m)
+    (inter_subset_left.trans (hsub.trans h₁X))
     ((hX.stageLocalSeq_agreeIn_of_extendsIn hA hL _ m).mono (hsub.trans h₁₂)) hreg
     (hX.isComponentData_of_stage hA hL _ hZ hV) (H.isMinimal_axialMinimiser c.𝔱 hreg')
     (H.isAxialGaugeOn_axialMinimiser c.𝔱 hreg')

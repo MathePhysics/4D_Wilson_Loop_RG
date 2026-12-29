@@ -418,6 +418,7 @@ public import CoreLean.WilsonLoop.Core.CarriedFactor
 public import CoreLean.WilsonLoop.Core.CarriedRIntegrals
 public import CoreLean.WilsonLoop.Core.CarriedStep
 public import CoreLean.WilsonLoop.Core.CascadeComponents
+public import CoreLean.WilsonLoop.Core.CascadeCount
 public import CoreLean.WilsonLoop.Core.CascadeExponent
 public import CoreLean.WilsonLoop.Core.CascadeFactor
 public import CoreLean.WilsonLoop.Core.CascadeRoom
@@ -661,6 +662,7 @@ public import CoreLean.WilsonLoop.Core.ComponentInterior
 public import CoreLean.WilsonLoop.Core.ComponentLocality
 public import CoreLean.WilsonLoop.Core.ComponentMass
 public import CoreLean.WilsonLoop.Core.ComponentMassBound
+public import CoreLean.WilsonLoop.Core.ComponentMassLocal
 public import CoreLean.WilsonLoop.Core.ComponentMatch
 public import CoreLean.WilsonLoop.Core.ComponentNearData
 public import CoreLean.WilsonLoop.Core.ComponentRegion
@@ -1011,8 +1013,10 @@ public import CoreLean.WilsonLoop.Core.FaceStencil
 public import CoreLean.WilsonLoop.Core.FaceWeight
 public import CoreLean.WilsonLoop.Core.FactorFieldProduct
 public import CoreLean.WilsonLoop.Core.FailedDeviationTest
+public import CoreLean.WilsonLoop.Core.FailedPlaquetteTest
 public import CoreLean.WilsonLoop.Core.FailedTestAction
 public import CoreLean.WilsonLoop.Core.FailedTestBackground
+public import CoreLean.WilsonLoop.Core.FailedTestPair
 public import CoreLean.WilsonLoop.Core.FailedTestSum
 public import CoreLean.WilsonLoop.Core.FamilyContinuity
 public import CoreLean.WilsonLoop.Core.FamilyInsertions
@@ -2615,9 +2619,13 @@ public import CoreLean.WilsonLoop.Core.StepClassHolds
 public import CoreLean.WilsonLoop.Core.StepClassRead
 public import CoreLean.WilsonLoop.Core.StepCollected
 public import CoreLean.WilsonLoop.Core.StepComparison
+public import CoreLean.WilsonLoop.Core.StepComponentAction
+public import CoreLean.WilsonLoop.Core.StepComponentBound
 public import CoreLean.WilsonLoop.Core.StepComponentCubes
+public import CoreLean.WilsonLoop.Core.StepComponentFactor
 public import CoreLean.WilsonLoop.Core.StepComponentFields
 public import CoreLean.WilsonLoop.Core.StepComponentForm
+public import CoreLean.WilsonLoop.Core.StepComponentPieces
 public import CoreLean.WilsonLoop.Core.StepComponents
 public import CoreLean.WilsonLoop.Core.StepConstantLocality
 public import CoreLean.WilsonLoop.Core.StepConstants
@@ -2651,6 +2659,7 @@ public import CoreLean.WilsonLoop.Core.StepFactorsComponent
 public import CoreLean.WilsonLoop.Core.StepFactorsConstants
 public import CoreLean.WilsonLoop.Core.StepFactorsRegular
 public import CoreLean.WilsonLoop.Core.StepFactorsTreated
+public import CoreLean.WilsonLoop.Core.StepFailedNumbers
 public import CoreLean.WilsonLoop.Core.StepFamilies
 public import CoreLean.WilsonLoop.Core.StepFamilyInner
 public import CoreLean.WilsonLoop.Core.StepFamilyParts
@@ -2693,6 +2702,7 @@ public import CoreLean.WilsonLoop.Core.StepGaugeFixingPoints
 public import CoreLean.WilsonLoop.Core.StepGaugeFixingSetting
 public import CoreLean.WilsonLoop.Core.StepGaugeFixingSmall
 public import CoreLean.WilsonLoop.Core.StepGaugeFixingTaylor
+public import CoreLean.WilsonLoop.Core.StepGaugeIntegral
 public import CoreLean.WilsonLoop.Core.StepGaussian
 public import CoreLean.WilsonLoop.Core.StepGaussianCoordinates
 public import CoreLean.WilsonLoop.Core.StepGaussianWeight
@@ -2775,6 +2785,7 @@ public import CoreLean.WilsonLoop.Core.StepNumbersBound
 public import CoreLean.WilsonLoop.Core.StepOldBackground
 public import CoreLean.WilsonLoop.Core.StepOldCompetitor
 public import CoreLean.WilsonLoop.Core.StepOldData
+public import CoreLean.WilsonLoop.Core.StepOldDensity
 public import CoreLean.WilsonLoop.Core.StepOldNums
 public import CoreLean.WilsonLoop.Core.StepOperatorReal
 public import CoreLean.WilsonLoop.Core.StepOperators
@@ -2785,6 +2796,7 @@ public import CoreLean.WilsonLoop.Core.StepOuterNums
 public import CoreLean.WilsonLoop.Core.StepOuterParts
 public import CoreLean.WilsonLoop.Core.StepOuterSmall
 public import CoreLean.WilsonLoop.Core.StepOuterWeightContinuity
+public import CoreLean.WilsonLoop.Core.StepPairBound
 public import CoreLean.WilsonLoop.Core.StepPairNums
 public import CoreLean.WilsonLoop.Core.StepParamField
 public import CoreLean.WilsonLoop.Core.StepParamFieldChart
@@ -2828,6 +2840,9 @@ public import CoreLean.WilsonLoop.Core.StepRegularFactor
 public import CoreLean.WilsonLoop.Core.StepRegularPairs
 public import CoreLean.WilsonLoop.Core.StepRegularPolymers
 public import CoreLean.WilsonLoop.Core.StepRegularSet
+public import CoreLean.WilsonLoop.Core.StepRelativeCosts
+public import CoreLean.WilsonLoop.Core.StepRelativeFactor
+public import CoreLean.WilsonLoop.Core.StepRelativeRate
 public import CoreLean.WilsonLoop.Core.StepRelicFactor
 public import CoreLean.WilsonLoop.Core.StepRemainder
 public import CoreLean.WilsonLoop.Core.StepRemainderAnalytic

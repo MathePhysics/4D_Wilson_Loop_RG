@@ -333,13 +333,14 @@ variable [NeZero N] [CompactSpace G.carrier] (c : DensityConstants C G)
   (heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k) (a : ℝ)
 
 /-- **The set `𝒦_Z`** (Core, `def:component-factor`): the gauge fields `U` which are minimal
-configurations in the axial gauge, on a support `W' ⊇ Z^{∼1}`, of a sequence of domains with the
+configurations in the axial gauge, on a support `W' ⊇ Z^{∼1} ∩ W⁺`, of a sequence of domains with the
 separation `27` of the labels, in blocks of any size `L^e ≥ M_c = L^{eMc}`, whose sets agree with
-those of the label on `Z^{∼1}`, for data `V'` which are regular with the constant `a` (the Core's
-`2a_⋆`) and equal the data `V` of the fields of `Z` (`IsComponentData`).  The sets of the sequence
-of the indices above `j` do not meet `Z^{∼1}`: those of the label are empty.  A configuration on
-`W'` is continued off `W'` by the datum `V'_0`; the action of the plaquettes of `Z` reads it on `W'`
-only.
+those of the label on `Z^{∼1}`, for data `V'` which are regular on `W'` with the constant `a` (the
+Core's `2a_⋆`) and equal the data `V` of the fields of `Z` (`IsComponentData`).  `W⁺` is the set on
+which the background of a term is formed (`supportPlus`); a set `Z^{∼1}` can leave it where `Z` meets
+the complement of `Ω₁`.  The sets of the sequence of the indices above `j` do not meet `Z^{∼1}`: those
+of the label are empty.  A configuration on `W'` is continued off `W'` by the datum `V'_0`, and also
+there the data equal the prescribed fields.
 
 The Core does not ask for the block size of the labels, and the sequences localised to a set have
 the block size `M_c`; `e ≥ eMc` is the condition under which `thm:minimiser` applies. -/
@@ -347,7 +348,7 @@ def componentConfigs (V : Data G C.toScales) : Set (GField G C.size) :=
   {U | ∃ (e : ℕ) (he : e ≤ C.mT) (D : DomainSeq C.toScales e he 27)
     (W : D.Support c.minimiser.eM₁ heM₁ c.minimiser.R₂) (V' : Data G C.toScales)
     (U' : SupportField G W.sites),
-    c.eMc ≤ e ∧ ℓ.componentNbhd Z 1 ⊆ W.sites ∧ D.AgreeIn ℓ.toDomainSeq (ℓ.componentNbhd Z 1) ∧
+    c.eMc ≤ e ∧ ℓ.componentNbhd Z 1 ∩ ℓ.supportPlus ⊆ W.sites ∧ D.AgreeIn ℓ.toDomainSeq (ℓ.componentNbhd Z 1) ∧
       IsRegularData c.hr D W.sites V' a ∧ ℓ.IsComponentData Z V V' ∧
       IsMinimal c.hr D W.sites c.hG c.a₀v V' U' ∧ D.IsAxialGaugeOn W.sites c.𝔱 c.hr V' U' ∧
       U'.extend V'.background = U}
@@ -368,13 +369,13 @@ theorem componentFactorExponent_le {w : Site C.size → ℝ} {V : Data G C.toSca
       ENNReal.ofReal (regionAction w (plaquettesIn ((C.pi j ℓ.ord_le).unionSites Z)) U.toConfig) :=
   infRegionAction_le hU
 
-/-- A configuration on a support `W ⊇ Z^{∼1}`, minimal and in the axial gauge for regular data
+/-- A configuration on a support `W ⊇ Z^{∼1} ∩ W⁺`, minimal and in the axial gauge for regular data
 equal to `V` on the bonds of the fields of `Z`, for a sequence with blocks of a size `L^e ≥ M_c`
 which agrees with the label on `Z^{∼1}`, continued by its datum `V'_0`, is a configuration of
 `𝒦_Z`. -/
 theorem mem_componentConfigs {e : ℕ} {he : e ≤ C.mT} {D : DomainSeq C.toScales e he 27}
     (hMc : c.eMc ≤ e) (W : D.Support c.minimiser.eM₁ heM₁ c.minimiser.R₂)
-    (hW : ℓ.componentNbhd Z 1 ⊆ W.sites)
+    (hW : ℓ.componentNbhd Z 1 ∩ ℓ.supportPlus ⊆ W.sites)
     (hD : D.AgreeIn ℓ.toDomainSeq (ℓ.componentNbhd Z 1)) {V V' : Data G C.toScales}
     (hV' : IsRegularData c.hr D W.sites V' a) (hVV' : ℓ.IsComponentData Z V V')
     {U : SupportField G W.sites} (hU : IsMinimal c.hr D W.sites c.hG c.a₀v V' U)
@@ -427,7 +428,7 @@ theorem agreeIn_componentNbhd_of_separated {n : ℕ} {ℓ' : Label C n} (hsep : 
 whose sets of the indices `k ≤ j` agree with those of `ℓ` on `Z^{∼1}` (the label of the order `n`
 formed from `ℓ` by steps and operations which leave its sets in `Z^{∼1}` unchanged), `Z` a union of
 cubes of `Z_j`, and `U` a minimal configuration in the axial gauge of the sequence of `ℓ'` on a
-support `W ⊇ Z^{∼1}`, for data `V'` which are regular with the constant `a` and equal the data `V`
+support `W ⊇ Z^{∼1} ∩ W⁺`, for data `V'` which are regular with the constant `a` and equal the data `V`
 of the fields of `Z` on their bonds (fields with a history equal to the given ones in `Z`; the
 regularity is `prop:history-regular`(i)).  Then `U ∈ 𝒦_Z`, and `A(w' χ_Z, U) ≥ a_Z` when the
 coupling functions `w`, `w'` agree on `Z`. -/
@@ -436,7 +437,7 @@ theorem componentFactorExponent_le_of_separated {n : ℕ} {ℓ' : Label C n} (hs
       ℓ'.Λ k ∩ ℓ.componentNbhd Z 1 = ℓ.Λ k ∩ ℓ.componentNbhd Z 1)
     (hZ : (C.pi j ℓ.ord_le).unionSites Z ⊆ ℓ.Z j)
     (W : ℓ'.toDomainSeq.Support c.minimiser.eM₁ heM₁ c.minimiser.R₂)
-    (hW : ℓ.componentNbhd Z 1 ⊆ W.sites) {V V' : Data G C.toScales}
+    (hW : ℓ.componentNbhd Z 1 ∩ ℓ.supportPlus ⊆ W.sites) {V V' : Data G C.toScales}
     (hV' : IsRegularData c.hr ℓ'.toDomainSeq W.sites V' a) (hVV' : ℓ.IsComponentData Z V V')
     {U : SupportField G W.sites} (hU : IsMinimal c.hr ℓ'.toDomainSeq W.sites c.hG c.a₀v V' U)
     (hax : ℓ'.toDomainSeq.IsAxialGaugeOn W.sites c.𝔱 c.hr V' U) {w w' : Site C.size → ℝ}
@@ -531,7 +532,17 @@ theorem componentConfigs_step_subset {𝒳 : Finset (C.pi (n + 1) hk).Idx}
     (ℓ.step σ hLR).componentConfigs 𝒳 c heM₁ a V ⊆ ℓ.componentConfigs Z c heM₁ a V := by
   rintro U ⟨e, he, D, W, V', U', hMc, hW, hD, hV', hVV', hU', hax, rfl⟩
   have hsub := componentNbhd_subset_step σ hLR hZX
-  exact mem_componentConfigs hMc W (hsub.trans hW)
+  have hW' : ℓ.componentNbhd Z 1 ∩ ℓ.supportPlus ⊆ W.sites := by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · have h0 : (C.pi 0 ℓ.ord_le).unionSites Z = ∅ := by
+        rwa [ℓ.Z_zero, subset_empty] at hZ
+      rw [componentNbhd, h0, CubeGrid.enlargeSites_empty, empty_inter]
+      exact empty_subset _
+    · have hs : (ℓ.step σ hLR).supportPlus = ℓ.supportPlus := by
+        rw [(ℓ.step σ hLR).supportPlus_of_one_le n.succ_pos, ℓ.supportPlus_of_one_le hn,
+          step_Ω_of_ne σ hLR (by omega)]
+      exact (inter_subset_inter hsub hs.ge).trans hW
+  exact mem_componentConfigs hMc W hW'
     ((hD.mono hsub).trans (step_agreeIn_componentNbhd σ hLR hZ)) hV' (hVV'.of_step hZ hZX) hU' hax
 
 /-- **The coupling functions of the orders `n` and `n + 1` agree on `Z_n`** (Core, the proof of

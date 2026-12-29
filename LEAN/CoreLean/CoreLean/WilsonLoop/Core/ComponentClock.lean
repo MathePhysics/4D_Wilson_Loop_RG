@@ -24,7 +24,7 @@ The clock is defined along the construction, and the old term of a new one is de
 
 open Finset
 
-open scoped Classical ENNReal NNReal
+open scoped Classical ENNReal NNReal Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -48,12 +48,12 @@ def failedCubes (X : Finset (C.pi (n + 1) (stepLabel d.T p.region p.R p.newΛ).o
     (y : t.1.stepTermField Φ.c t.2 d.T p.region p.R p.newΛ) : Finset (C.r (n + 1) hk).Idx :=
   (Label.compCubes (.ofCascade p.region p.R p.newΛ) d.T.hLR X).filter fun Q => (∃ e ∈ q.1 ∪ q.2, sCube hk e = Q) ∨
     ∃ (e : Fin 4 × Site (C.cellNum n)) (he : C.unitBond n hk e ∈ (Label.StepChoice.ofCascade (ℓ := t.1.label) p.region p.R p.newΛ).outerBonds p.newΛ),
-      d.t' / 2 ≤ ENNReal.ofReal (Φ.s.g n * ‖stepTermAout y ⟨_, he⟩‖) ∧ ((C.r (n + 1) hk).cubeOf ((C.cells n hk.le).centre e.2) = Q ∨ (C.r (n + 1) hk).cubeOf ((C.cells n hk.le).centre (e.2 + unit _ e.1)) = Q)
+      d.t' / 2 ≤ ENNReal.ofReal (Φ.s.g n * ‖GaugeGroup.LieSpace.val (stepTermAout y ⟨_, he⟩)‖) ∧ ((C.r (n + 1) hk).cubeOf ((C.cells n hk.le).centre e.2) = Q ∨ (C.r (n + 1) hk).cubeOf ((C.cells n hk.le).centre (e.2 + unit _ e.1)) = Q)
 
 /-- **The number `𝖿_𝒳`** (Core, `lem:step-component-factor`): the least number of the cubes of `𝒳` with a failed test, over the fields at which the density of the measure of `𝒳` does not vanish and the pairs `(𝖯, 𝖰)` whose product
-in `ζ(Ω^c_{n+1})` does not vanish there. -/
+in `ζ(Ω^c_{n+1})` does not vanish there.  If there are no such fields and pairs, it is the number `Q_𝒳` of the cubes of `𝗋_{n+1}` in `𝒳`; as every number of failed cubes is at most `Q_𝒳`, this is the least element of the set below. -/
 def failures (X : (stepLabel d.T p.region p.R p.newΛ).largeComponents) : ℕ :=
-  sInf {m | ∃ y : t.1.stepTermField Φ.c t.2 d.T p.region p.R p.newΛ, ∃ q ∈ t.1.label.zetaPairs hk p.region (Label.compCubes (.ofCascade p.region p.R p.newΛ) d.T.hLR X.1),
+  sInf <| insert #(Label.compCubes (.ofCascade p.region p.R p.newΛ) d.T.hLR X.1) {m | ∃ y : t.1.stepTermField Φ.c t.2 d.T p.region p.R p.newΛ, ∃ q ∈ t.1.label.zetaPairs hk p.region (Label.compCubes (.ofCascade p.region p.R p.newΛ) d.T.hLR X.1),
     d.weights.weight X (t.1.stepTermToBlock Φ.c t.2 d.T p.region p.R p.newΛ y) ((stepSplit t.2 d.T d.isRegionStep.newΛ_eq y).2 X) ≠ 0 ∧
     t.1.label.zetaPart hk p.region Φ.c.historyTests.κs (Φ.c.historyTests.ε (n + 1)) (2 * Φ.c.historyTests.ϑ n)
       (fun e => Φ.c.historyTests.cubeTest.test (n + 1) hk e (t.1.stepTermToBlock Φ.c t.2 d.T p.region p.R p.newΛ y))

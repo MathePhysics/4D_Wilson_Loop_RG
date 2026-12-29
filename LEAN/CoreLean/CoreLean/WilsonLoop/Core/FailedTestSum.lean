@@ -86,6 +86,52 @@ theorem card_gaugePointsIn_failedTestNbhd_le (c : (C.s (n + 1) hk).Idx) :
   refine Nat.mul_le_mul_right _ ?_
   simpa using card_enlargeIter_le_two_mul_add_one 1 ({sCube hk c} : Finset (C.r (n + 1) hk).Idx)
 
+/-- **The two layers of cubes about a failed test lie in `Λ_n^{∼-1}`** (Core,
+`lem:component-configurations`(i)), with the grid `𝗋_{n+1}`: the cube of `□'` lies in `D₁ = 𝕋 ∖ Z'^{∼4}_n`. -/
+theorem disjoint_enlargeSites_failedTestBox {c : (C.s (n + 1) hk).Idx} (hc : sCube hk c ∈ ℓ.D₁ hk) :
+    Disjoint ((C.r (n + 1) hk).unionSites (enlarge (ℓ.Zp hk))) (failedTestBox hk c) := by
+  refine disjoint_left.2 fun x hx hx' ↦ mem_compl.1 hc ?_
+  obtain ⟨q, hq, hqx⟩ := mem_enlargeIter.1 (mem_unionSites.1 hx')
+  obtain rfl := mem_singleton.1 hq
+  obtain ⟨q', hq', hqx'⟩ := mem_enlarge.1 (mem_unionSites.1 hx)
+  exact enlargeIter_mono_left (by omega : 3 ≤ 4) _ (mem_enlargeIter.2 ⟨q', hq', hqx'.trans hqx.symm⟩)
+
+/-- The two layers of cubes about a failed test lie in `Λ_n`. -/
+theorem failedTestBox_subset_Λ {c : (C.s (n + 1) hk).Idx} (hc : sCube hk c ∈ ℓ.D₁ hk) :
+    failedTestBox hk c ⊆ ℓ.Λ n := by
+  refine fun x hx ↦ by_contra fun hxΛ ↦ disjoint_left.1 (disjoint_enlargeSites_failedTestBox hc)
+    (mem_unionSites.2 (subset_enlarge _ ?_)) hx
+  exact mem_meet.2 ⟨(C.pi n hk.le).cubeOf x, parent_cubeOf (C.pi_side_dvd_r_succ hk) x, _,
+    cubeOf_mem_largeCubes (mem_compl.2 hxΛ), near_refl 1 _⟩
+
+/-- The cubes of `𝗋_{n+1}` in the two layers about a cube of a pair `(𝖯, 𝖰)` of `X` lie in `X` and not in `Ω_{n+1}`. -/
+theorem mem_and_notMem_of_mem_zetaPairs {Ω X : Finset (C.r (n + 1) hk).Idx} (hpair : (P, Q) ∈ ℓ.zetaPairs hk Ω X)
+    {c : (C.s (n + 1) hk).Idx} (hc : c ∈ P ∪ Q) {q : (C.r (n + 1) hk).Idx} (hq : Near 2 (sCube hk c) q) : q ∈ X ∧ q ∉ Ω := by
+  obtain ⟨-, -, hP4, hQ2, hΩ⟩ := mem_zetaPairs.1 hpair
+  have hm : ∀ {A : Finset (C.s (n + 1) hk).Idx}, c ∈ A → sCube hk c ∈ meet (C.s (n + 1) hk) (C.r (n + 1) hk) A :=
+    fun h ↦ mem_meet.2 ⟨c, rfl, c, h, near_refl 1 c⟩
+  rcases mem_union.1 hc with h | h
+  · have h1 := enlargeIter_mono_left (by omega : 2 ≤ 4) _ (mem_enlargeIter.2 ⟨_, hm h, hq⟩)
+    exact ⟨hP4 h1, fun h2 ↦ notMem_newΩ_iff.2 (.inr (.inl h1)) ((hΩ _ (hP4 h1)).2 h2)⟩
+  · have h1 := mem_enlargeIter.2 ⟨_, hm h, hq⟩
+    exact ⟨hQ2 h1, fun h2 ↦ notMem_newΩ_iff.2 (.inl h1) ((hΩ _ (hQ2 h1)).2 h2)⟩
+
+/-- **The two layers of cubes about a failed test lie in the component** (Core, `lem:component-configurations`(i)). -/
+theorem failedTestBox_subset_of_mem_zetaPairs {Ω X : Finset (C.r (n + 1) hk).Idx} (hpair : (P, Q) ∈ ℓ.zetaPairs hk Ω X)
+    {c : (C.s (n + 1) hk).Idx} (hc : c ∈ P ∪ Q) : failedTestBox hk c ⊆ (C.r (n + 1) hk).unionSites X := by
+  refine unionSites_mono fun q hq ↦ ?_
+  obtain ⟨q₀, hq₀, hqq⟩ := mem_enlargeIter.1 hq
+  obtain rfl := mem_singleton.1 hq₀
+  exact (mem_and_notMem_of_mem_zetaPairs hpair hc hqq).1
+
+/-- **The two layers of cubes about a failed test do not meet `Ω_{n+1}`** (Core, `lem:component-configurations`(i)). -/
+theorem disjoint_failedTestBox_of_mem_zetaPairs {Ω X : Finset (C.r (n + 1) hk).Idx} (hpair : (P, Q) ∈ ℓ.zetaPairs hk Ω X)
+    {c : (C.s (n + 1) hk).Idx} (hc : c ∈ P ∪ Q) : Disjoint (failedTestBox hk c) ((C.r (n + 1) hk).unionSites Ω) := by
+  refine disjoint_left.2 fun x hx hxΩ ↦ ?_
+  obtain ⟨q₀, hq₀, hqq⟩ := mem_enlargeIter.1 (mem_unionSites.1 hx)
+  obtain rfl := mem_singleton.1 hq₀
+  exact (mem_and_notMem_of_mem_zetaPairs hpair hc hqq).2 (mem_unionSites.1 hxΩ)
+
 /-- A constant coupling function is a factor of the action. -/
 theorem mul_regionAction_one {m : ℕ} [NeZero m] {N : ℕ} (κ : ℝ) (S : Finset (Site m × Fin 4 × Fin 4))
     (U : Config N m) : κ * regionAction (fun _ ↦ 1) S U = regionAction (fun _ ↦ κ) S U := by
@@ -103,9 +149,9 @@ open Classical in
 `lem:step-component-factor`): for a pair `(𝖯, 𝖰)` of a component `X` of the region `Z_{n+1}` of a
 step there is a set `𝖯₀` of points of the gauge fixing in `X`, at most `(3MR_{n+1})⁴` for each cube of
 `𝗋_{n+1}` which contains a cube of `𝖯` or `𝖰`, with the following property. Let `𝒦` be a set of
-configurations, `V` a field, and `m` a number such that each `U ∈ 𝒦` has at each cube of `𝖯` or `𝖰`,
-with the summands of the gauge fixing at `V` near the cube, an action of at least `m`, and let `w ≥ 0`
-be a coupling function with the value `κ` near these cubes. Then each `U ∈ 𝒦` has, with the summands
+configurations, `V` a field, and `m` a number such that each `U ∈ 𝒦` has in the two layers of cubes of
+`𝗋_{n+1}` about each cube of `𝖯` or `𝖰`, with the summands of the gauge fixing at `V` near the cube, an
+action of at least `m`, and let `w ≥ 0` be a coupling function with the value `κ` in these layers. Then each `U ∈ 𝒦` has, with the summands
 of `𝖯₀`, an action of at least `9⁻⁴ κ m` for each of the cubes of `𝗋_{n+1}`, on the plaquettes of `X`
 which are plaquettes of no component of `Z_n`. -/
 theorem exists_gaugePoints_mul_card_le (hX : X ∈ (ℓ.step σ hLR).largeComponents)
@@ -114,9 +160,9 @@ theorem exists_gaugePoints_mul_card_le (hX : X ∈ (ℓ.step σ hLR).largeCompon
       #P₀ ≤ (3 * (C.M * C.R (n + 1))) ^ 4 * #((P ∪ Q).image (sCube hk)) ∧
       ∀ (𝔱 : TransportRule G C.toScales) (V : GField G (C.cellNum n)) {𝒦 : Set (GField G C.size)} {m : ℝ}
         (_ : ∀ c ∈ P ∪ Q, ∀ U ∈ 𝒦, m ≤
-          regionAction (fun _ ↦ 1) (plaquettesBasedIn (failedTestNbhd hk c)) U.toConfig +
+          regionAction (fun _ ↦ 1) (plaquettesIn (failedTestBox hk c)) U.toConfig +
             𝔱.gaugeFixingFunction n hk (gaugePointsIn ℓ hk P Q (failedTestNbhd hk c)) V) (_ : 0 ≤ m)
-        {w : Site C.size → ℝ} {κ : ℝ} (_ : 0 ≤ κ) (_ : ∀ c ∈ P ∪ Q, ∀ x ∈ failedTestNbhd hk c, w x = κ)
+        {w : Site C.size → ℝ} {κ : ℝ} (_ : 0 ≤ κ) (_ : ∀ c ∈ P ∪ Q, ∀ x ∈ failedTestBox hk c, w x = κ)
         (_ : ∀ x ∈ (C.pi (n + 1) hk).unionSites X, 0 ≤ w x)
         (Zs : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (_ : ∀ Z ∈ Zs, Z ∈ ℓ.largeComponents),
         ∀ U ∈ 𝒦, κ * (m / 9 ^ 4 * #((P ∪ Q).image (sCube hk))) ≤
@@ -124,48 +170,44 @@ theorem exists_gaugePoints_mul_card_le (hX : X ∈ (ℓ.step σ hLR).largeCompon
             Zs.biUnion fun Z ↦ plaquettesIn ((C.pi n ℓ.ord_le).unionSites Z)) U.toConfig +
             κ * 𝔱.gaugeFixingFunction n hk P₀ V := by
   obtain ⟨hPX, hQX, hP4, hQ2, hΩ⟩ := mem_zetaPairs.1 hpair
-  have hPD : P ⊆ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₁ hk) := fun c hc ↦
-    mem_refine.2 (hPX c hc).2
-  have hQD : Q ⊆ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₃ hk P) := fun c hc ↦
-    mem_refine.2 (hQX c hc).2
+  have hD₁ : ∀ c ∈ P ∪ Q, sCube hk c ∈ ℓ.D₁ hk := fun c hc ↦ (mem_union.1 hc).elim
+    (fun h ↦ (hPX c h).2) fun h ↦ ℓ.D₂_subset_D₁ hk (ℓ.D₃_subset_D₂ hk (hQX c h).2)
   have hsites := unionSites_compCubes hX
   -- the points near the tests lie in the component
-  have hHX : ∀ c ∈ P ∪ Q, deviationHull hk c ⊆ (C.r (n + 1) hk).unionSites (compCubes σ hLR X) :=
-    fun c hc ↦ (deviationHull_subset_enlargeIter c).trans (unionSites_mono fun q hq ↦ by
-      obtain ⟨q₀, hq₀, hqq⟩ := mem_enlargeIter.1 hq
-      obtain rfl := mem_singleton.1 hq₀
-      rcases mem_union.1 hc with h1 | h1
-      · exact hP4 (enlargeIter_mono_left (by omega : 2 ≤ 4) _
-          (mem_enlargeIter.2 ⟨_, mem_meet.2 ⟨c, rfl, c, h1, near_refl 1 c⟩, hqq⟩))
-      · exact hQ2 (mem_enlargeIter.2 ⟨_, mem_meet.2 ⟨c, rfl, c, h1, near_refl 1 c⟩, hqq⟩))
+  have hBX : ∀ c ∈ P ∪ Q, failedTestBox hk c ⊆ (C.r (n + 1) hk).unionSites (compCubes σ hLR X) :=
+    fun c hc ↦ failedTestBox_subset_of_mem_zetaPairs hpair hc
+  have hNB : ∀ c, failedTestNbhd hk c ⊆ failedTestBox hk c := fun c ↦
+    (failedTestNbhd_subset_deviationHull hk c).trans (deviationHull_subset_failedTestBox hk c)
+  have hbase {Y : Finset (Site C.size)} {p} (hp : p ∈ plaquettesIn Y) : p.1 ∈ Y :=
+    (mem_plaquettesIn.1 hp).2 (mem_plaqCorners_self p.1 p.2.1 p.2.2)
   obtain ⟨S, hSF, hSsep, hScard⟩ := exists_separated_subset 4 ((P ∪ Q).image (sCube hk))
   have hch : ∀ q : S, ∃ c ∈ P ∪ Q, sCube hk c = q.1 := fun q ↦ mem_image.1 (hSF q.2)
   choose e he heq using hch
-  -- the neighbourhoods of the chosen cubes are disjoint
-  have hdisj : ∀ q q' : S, q ≠ q' → Disjoint (failedTestNbhd hk (e q)) (failedTestNbhd hk (e q')) :=
+  -- the boxes of the chosen cubes are disjoint
+  have hdisj : ∀ q q' : S, q ≠ q' → Disjoint (failedTestBox hk (e q)) (failedTestBox hk (e q')) :=
     fun q q' hne ↦ disjoint_left.2 fun x hx hx' ↦ by
-      obtain ⟨a, ha, hax⟩ := mem_enlarge.1 (mem_unionSites.1 (failedTestNbhd_subset_enlarge _ hx))
-      obtain ⟨b, hb, hbx⟩ := mem_enlarge.1 (mem_unionSites.1 (failedTestNbhd_subset_enlarge _ hx'))
-      rw [mem_singleton, heq] at ha hb
-      subst ha hb
-      exact hSsep _ q.2 _ q'.2 (fun h1 ↦ hne (Subtype.ext h1))
-        ((Near.trans hax (Near.symm hbx)).mono (by norm_num))
+      obtain ⟨a, ha, hax⟩ := mem_enlargeIter.1 (mem_unionSites.1 hx)
+      obtain ⟨b, hb, hbx⟩ := mem_enlargeIter.1 (mem_unionSites.1 hx')
+      have ha' : a = q.1 := (mem_singleton.1 ha).trans (heq q)
+      have hb' : b = q'.1 := (mem_singleton.1 hb).trans (heq q')
+      subst ha' hb'
+      exact hSsep _ q.2 _ q'.2 (fun h1 ↦ hne (Subtype.ext h1)) (Near.trans hax (Near.symm hbx))
   set P₀ : Finset (C.cells (n + 1) hk).Idx :=
     univ.biUnion fun q : S ↦ gaugePointsIn ℓ hk P Q (failedTestNbhd hk (e q)) with hP₀
   have hdG : ((univ : Finset S) : Set S).PairwiseDisjoint
       fun q ↦ gaugePointsIn ℓ hk P Q (failedTestNbhd hk (e q)) := fun q _ q' _ hne ↦
     disjoint_left.2 fun y hy hy' ↦
-      disjoint_left.1 (hdisj q q' hne) (mem_filter.1 hy).2 (mem_filter.1 hy').2
+      disjoint_left.1 (hdisj q q' hne) (hNB _ (mem_filter.1 hy).2) (hNB _ (mem_filter.1 hy').2)
   have hdA : ((univ : Finset S) : Set S).PairwiseDisjoint
-      fun q ↦ plaquettesBasedIn (failedTestNbhd hk (e q)) := fun q _ q' _ hne ↦
+      fun q ↦ plaquettesIn (failedTestBox hk (e q)) := fun q _ q' _ hne ↦
     disjoint_left.2 fun p hp hp' ↦
-      disjoint_left.1 (hdisj q q' hne) (mem_filter.1 hp).2 (mem_filter.1 hp').2
+      disjoint_left.1 (hdisj q q' hne) (hbase hp) (hbase hp')
   have hSle : #S ≤ #((P ∪ Q).image (sCube hk)) := card_le_card hSF
   refine ⟨P₀, fun y hy ↦ ?_, ?_, fun 𝔱 V 𝒦 m h hm w κ hκ hw hw₀ Zs hZs U hU ↦ ?_⟩
   · obtain ⟨q, -, hq⟩ := mem_biUnion.1 hy
     obtain ⟨h1, h2⟩ := mem_filter.1 hq
     obtain ⟨h3, h4⟩ := mem_filter.1 h1
-    have h5 := mem_unionSites.1 (hHX _ (he q) (failedTestNbhd_subset_deviationHull hk _ h2))
+    have h5 := mem_unionSites.1 (hBX _ (he q) (hNB _ h2))
     exact mem_filter.2 ⟨mem_filter.2 ⟨h3, fun h6 ↦ h4 (mem_unionSites.2
       ((hΩ _ h5).2 (mem_unionSites.1 h6)))⟩, h5⟩
   · refine card_biUnion_le.trans ((sum_le_sum fun q _ ↦
@@ -177,49 +219,23 @@ theorem exists_gaugePoints_mul_card_le (hX : X ∈ (ℓ.step σ hLR).largeCompon
       𝔱.gaugeFixingFunction n hk P₀ V := by
     rw [𝔱.gaugeFixingFunction_eq_sum P₀, hP₀, sum_biUnion hdG]
     exact sum_congr rfl fun q _ ↦ 𝔱.gaugeFixingFunction_eq_sum _ V
-  have hA : ∑ q : S, κ * regionAction (fun _ ↦ 1) (plaquettesBasedIn (failedTestNbhd hk (e q)))
+  have hA : ∑ q : S, κ * regionAction (fun _ ↦ 1) (plaquettesIn (failedTestBox hk (e q)))
       U.toConfig ≤ regionAction w (plaquettesIn ((C.pi (n + 1) hk).unionSites X) \
           Zs.biUnion fun Z ↦ plaquettesIn ((C.pi n ℓ.ord_le).unionSites Z)) U.toConfig := by
-    have h0 : ∀ q : S, κ * regionAction (fun _ ↦ 1) (plaquettesBasedIn (failedTestNbhd hk (e q)))
-        U.toConfig = regionAction w (plaquettesBasedIn (failedTestNbhd hk (e q))) U.toConfig :=
+    have h0 : ∀ q : S, κ * regionAction (fun _ ↦ 1) (plaquettesIn (failedTestBox hk (e q)))
+        U.toConfig = regionAction w (plaquettesIn (failedTestBox hk (e q))) U.toConfig :=
       fun q ↦ by
         rw [mul_regionAction_one]
-        exact regionAction_congr fun p hp ↦ (hw _ (he q) _ (mem_filter.1 hp).2).symm
+        exact regionAction_congr fun p hp ↦ (hw _ (he q) _ (hbase hp)).symm
     simp only [h0]
     rw [← regionAction_biUnion univ _ hdA]
-    refine regionAction_le_of_subset (fun p hp ↦ ?_) (fun p hp ↦ hw₀ _ ((mem_plaquettesIn.1
-      (mem_sdiff.1 (mem_sdiff.1 hp).1).1).2 (mem_plaqCorners_self p.1 p.2.1 p.2.2)))
-      U.isGaugeField_toConfig
+    refine regionAction_le_of_subset (fun p hp ↦ ?_)
+      (fun p hp ↦ hw₀ _ (hbase (mem_sdiff.1 (mem_sdiff.1 hp).1).1)) U.isGaugeField_toConfig
     obtain ⟨q, -, hq⟩ := mem_biUnion.1 hp
-    obtain ⟨h1, h2⟩ := mem_filter.1 hq
-    refine mem_sdiff.2 ⟨mem_plaquettesIn.2 ⟨(mem_plaquettesIn.1 h1).1, fun w hw ↦ ?_⟩, fun h3 ↦ ?_⟩
-    · -- the corners lie in `H`
-      obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 h2
-      have h4 := hsites ▸ hHX _ (he q)
-      refine h4 (mem_siteNbhd.2 ⟨y, hy, ?_⟩)
-      have h5 := dinf_le_two_of_mem_plaqCorners hw
-      have h6 := dinf_triangle w p.1 y
-      have h7 := four_mul_failedTestRadius_le (C := C) (n := n)
-      have h8 : 9 ≤ C.R (n + 1) * (C.M * C.L ^ (n + 1)) := by
-        have h11 : 3 ^ 2 ≤ C.M := (Nat.pow_le_pow_left C.three_le_L 2).trans
-          (Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega))
-        have h12 : 1 ≤ C.R (n + 1) * C.L ^ (n + 1) :=
-          Nat.mul_pos (Nat.pow_pos C.L_pos) (Nat.pow_pos C.L_pos)
-        calc 9 = 3 ^ 2 * 1 := by norm_num
-          _ ≤ C.M * (C.R (n + 1) * C.L ^ (n + 1)) := Nat.mul_le_mul h11 h12
-          _ = _ := by ring
-      have e1 : 2 * C.M * C.R (n + 1) * C.L ^ (n + 1) = 2 * (C.R (n + 1) * (C.M * C.L ^ (n + 1))) := by
-        ring
-      have e2 : C.M * C.R (n + 1) * C.L ^ (n + 1) = C.R (n + 1) * (C.M * C.L ^ (n + 1)) := by ring
-      rw [e2] at h7
-      rw [e1]
-      omega
-    · -- and the base point in `Λ_n`
-      obtain ⟨Z, hZ, h4⟩ := mem_biUnion.1 h3
-      have h5 := unionSites_subset_Z_of_mem_largeComponents (hZs Z hZ)
-        ((mem_plaquettesIn.1 h4).2 (mem_plaqCorners_self p.1 p.2.1 p.2.2))
-      exact mem_compl.1 h5 (deviationHull_subset_Λ hPD hQD (he q)
-        (failedTestNbhd_subset_deviationHull hk _ h2))
+    refine mem_sdiff.2 ⟨plaquettesIn_mono (hsites ▸ hBX _ (he q)) hq, fun h3 ↦ ?_⟩
+    obtain ⟨Z, hZ, h4⟩ := mem_biUnion.1 h3
+    exact mem_compl.1 (unionSites_subset_Z_of_mem_largeComponents (hZs Z hZ) (hbase h4))
+      (failedTestBox_subset_Λ (hD₁ _ (he q)) (hbase hq))
   have hsum := card_nsmul_le_sum (univ : Finset S) _ m fun q _ ↦ h _ (he q) U hU
   rw [sum_add_distrib, hG, card_univ, Fintype.card_coe, nsmul_eq_mul] at hsum
   have h1 : (#((P ∪ Q).image (sCube hk)) : ℝ) ≤ 9 ^ 4 * #S := by exact_mod_cast hScard
