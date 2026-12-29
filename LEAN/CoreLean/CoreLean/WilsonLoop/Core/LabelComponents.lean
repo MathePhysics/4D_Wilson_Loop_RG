@@ -94,6 +94,13 @@ theorem component_eq_iff (hY : Y ∈ components X) : component X c = Y ↔ c ∈
   have hdc : d ∈ component X c := h ▸ self_mem_component hd
   exact h ▸ self_mem_component ((mem_component.1 hdc).2.symm.mem (mem_component.1 hdc).1)
 
+/-- **The cubes of a part which is connected through walls have the same component** of cubes
+touching. -/
+theorem IsConn.touchComponent_eq [NeZero m] (hY : IsConn Y) (h : Y ⊆ X) {d : Fin 4 → ZMod m}
+    (hc : c ∈ Y) (hd : d ∈ Y) : touchComponent X c = touchComponent X d :=
+  touchComponent_eq_of_mem (mem_touchComponent.2 ⟨h hc, Relation.ReflTransGen.mono
+    (fun _ _ hab ↦ ⟨touch_of_adj hab.1, h hab.2.1, h hab.2.2⟩) _ _ (hY.linked hd hc)⟩)
+
 end Cubes
 
 /-! ### The component of a site -/

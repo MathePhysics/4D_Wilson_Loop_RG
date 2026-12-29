@@ -99,10 +99,13 @@ structure IsOperationNumbers : Prop where
     ∀ x, S.tube.IsHistory S.K S.k x → ∀ n ≤ S.k,
       𝔇.c.minimiser.IsStageNumbers 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc c
         (𝔇.c.stageNumbers (S.parameterSystem x).coupling) (𝔇.op n) n
-  /-- `2a_⋆ ≤ a^v_1` (Core `eq:a-star`: `a_⋆ ≤ a_∘ ≤ C_s a^v_1 / (8 C_s B₃)`): the data of the
-  stages lie where the minimiser in the axial gauge is known to be continuous
-  (`thm:background-field`(iii)), which the openness of the domain of the stages reads
-  (`lem:stage-coordinates`, `MinimiserConstants.IsStageNumbers.mem_interior_stageChainDomain`). -/
+  /-- `2a_⋆ ≤ a^v_1`: the data of the stages lie where the minimiser in the axial gauge is known to
+  be continuous (`thm:background-field`(iii)), which the openness of the domain of the stages reads
+  (`lem:stage-coordinates`, `MinimiserConstants.IsStageNumbers.mem_interior_stageChainDomain`).
+  It is a consequence of the Core, not a new assumption: the entry `C_s a^v_1` of the minimum in
+  `eq:a-star` gives `a_⋆ ≤ a_∘ ≤ C_s a^v_1 / (8 C_s B₃) = a^v_1 / (8B₃)`, so `2a_⋆ ≤ a^v_1` as soon
+  as `B₃ ≥ 1/4`.  The structure does not carry `a_⋆ ≤ a_∘` with that entry, so the bound is
+  carried as a field (ledger: to be derived once `a_∘` is formed with all its entries). -/
   two_mul_aStar_le_a₁v : ∀ n ≤ S.k, 2 * (𝔇.op n).aStar ≤ 𝔇.c.minimiser.a₁v
   /-- The bound `γ` of the couplings is below a number `γ₀` of `prop:box-denominator` ([WL]
   `app:constants`, stage 6: `γ` is chosen after the other constants of the construction).  The

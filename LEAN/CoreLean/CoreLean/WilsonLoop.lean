@@ -2884,7 +2884,6 @@ public import CoreLean.WilsonLoop.Core.StepVanishing
 public import CoreLean.WilsonLoop.Core.StepWalkField
 public import CoreLean.WilsonLoop.Core.StepWalkFieldLinear
 public import CoreLean.WilsonLoop.Core.StepWalkSupports
-public import CoreLean.WilsonLoop.Core.StepWalkWidths
 public import CoreLean.WilsonLoop.Core.StepWalks
 public import CoreLean.WilsonLoop.Core.StepWalksActStep
 public import CoreLean.WilsonLoop.Core.StepWalksBranches
