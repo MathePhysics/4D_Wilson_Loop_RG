@@ -109,7 +109,7 @@ theorem HasSupportMovedMinimiser.exists_isBoundedAnalyticStageFamily
       (plaqDev (Z.field (m.val + 1)) p : ℝ) ≤ CX * Label.labelDataSize C P n δ ε *
         (C.spacing 0 / C.spacing ((hX.stageLocalSeq hL 𝔫 (m.val + 1)).plaqMinLayer p)) ^ 2 := by
     intro p hp
-    rw [hZ.plaqDev_field_eq hm' (plaquettesIn_mono (ℓ.oldFarSites_subset _ _) hp)]
+    rw [hZ.plaqDev_field_eq hm' (plaquettesIn_mono hX.oldFarSites_subset_componentSupport hp)]
     refine ((hreg _ hm').2 p hp).trans ?_
     exact mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left (Label.labelDataSizeFrom_le _) hCX₀.le) (sq_nonneg _)
