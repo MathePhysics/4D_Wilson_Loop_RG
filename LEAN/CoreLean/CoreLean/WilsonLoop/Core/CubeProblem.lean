@@ -1,9 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.MinimiserExistence
+public import CoreLean.WilsonLoop.Core.CubeSystemMargins
 public import CoreLean.WilsonLoop.Core.CubeUnion
-
-@[expose] public section
 
 /-!
 # The straight extension and the variational problem of a cube
@@ -71,6 +70,8 @@ itself: the straight extension of a gauge field of `T^{(j)}` to the fine lattice
 * The minimiser `U_{j,□}(V_j)` and `f_□` itself (which need `thm:minimiser`, the axial gauge, and a
   measurable choice).
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -199,14 +200,11 @@ theorem cubeSupport_subset_unionSites_enlarge (j : ℕ) (hj : j ≤ C.k) (c : (C
     mem_siteBox] at hy
   have hc := mem_siteBox.1 (CubeGrid.centre_mem_sites_parent (C.s_side_dvd_r hj) c)
   have hside : (C.s j hj).side + l * (C.m j hj).side ≤ (C.r j hj).side := by
-    have hM : C.L ^ 2 * C.M₂ ≤ C.M := by
-      rw [CubeSystem.M, CubeSystem.M₂, ← pow_add]
-      exact Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)
     rw [C.s_side, C.m_side, C.r_side]
     calc C.L * C.M₂ * C.R j * C.L ^ j + l * (C.M₂ * C.R j * C.L ^ j)
         = (C.L + l) * C.M₂ * (C.R j * C.L ^ j) := by ring
       _ ≤ C.M * (C.R j * C.L ^ j) :=
-        Nat.mul_le_mul_right _ ((Nat.mul_le_mul_right _ hl).trans hM)
+        Nat.mul_le_mul_right _ ((Nat.mul_le_mul_right _ hl).trans C.L_sq_mul_M₂_le_M)
       _ = C.M * C.R j * C.L ^ j := by ring
   rw [CubeGrid.mem_unionSites, mem_enlarge]
   refine ⟨_, mem_singleton_self _, Near.symm (CubeGrid.near_cubeOf_iff_dinf_centre_le.2 ?_)⟩

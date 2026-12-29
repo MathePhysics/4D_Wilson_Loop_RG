@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.PairSpace
 public import CoreLean.WilsonLoop.Core.SeqDomBridge
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
 
-@[expose] public section
-
 /-!
 # Boxes of the covering space as upstream's grid boxes
 
@@ -35,7 +33,8 @@ box over the cells of its fine sites.
 * `CoreLean.RetainedGauge.CoverGridBox.exists_mem_fineSites_abs_sub_le`: every point of the real box
   is within `a/2` of a fine site of the box in each coordinate, for an odd width.
 * `CoreLean.WilsonLoop.Scales.coe_mem_toTorus_of_mem_coverBox`: the real box lies over the closed
-  union of the cells of `X` when its fine sites lie over `X`.
+  union of the cells of `X` when its fine sites lie over `X`;
+  `Scales.coe_mem_toTorus_of_abs_sub_le`, a point within `a₀/2` of a site over `X`.
 * `CoreLean.WilsonLoop.reduceCover_eq_cast_ofs`: upstream's reduction of the covering space to a
   lattice is `ofs 0`, transported.
 
@@ -43,6 +42,8 @@ box over the cells of its fine sites.
 
 * Core, `def:pair-space`(i).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -63,20 +64,20 @@ theorem reduceCover_eq_cast_ofs {n' : ℕ} [NeZero n] (h : n = n') (z : Fin 4 �
   simp [reduceCover, ofs]
 
 /-- **Every point of the real box of a grid box is within `a/2` of a fine site of the box** in
-each coordinate, for an odd cell width `w`: the real box is the union of the cubes of side `a`
-centred at its fine sites. -/
+each coordinate, for an odd cell width `w` and any margin: the real box is the union of the cubes
+of side `a` centred at its fine sites. -/
 theorem _root_.CoreLean.RetainedGauge.CoverGridBox.exists_mem_fineSites_abs_sub_le {a : ℝ}
-    (ha : 0 < a) (B : CoverGridBox) {w : ℕ} (hw : Odd w) {z : Fin 4 → ℝ}
-    (hz : z ∈ minimalOrbitCoverBox a B w 0) :
-    ∃ y ∈ B.fineSites w 0, ∀ i, |z i - a * y i| ≤ a / 2 := by
+    (ha : 0 < a) (B : CoverGridBox) {w margin : ℕ} (hw : Odd w) {z : Fin 4 → ℝ}
+    (hz : z ∈ minimalOrbitCoverBox a B w margin) :
+    ∃ y ∈ B.fineSites w margin, ∀ i, |z i - a * y i| ≤ a / 2 := by
   have hw2 : (((w : ℤ) / 2 : ℤ) : ℝ) = (w : ℝ) / 2 - 1 / 2 := by
     obtain ⟨m, rfl⟩ := hw
     push_cast
     rw [show (2 * (m : ℤ) + 1) / 2 = m by omega]
     push_cast
     ring
-  have key : ∀ i, ∃ y : ℤ, (w : ℤ) * B.firstCell i - (w / 2 : ℕ) - (0 : ℕ) ≤ y ∧
-      y ≤ (w : ℤ) * (B.firstCell i + B.cells i - 1) + (w / 2 : ℕ) + (0 : ℕ) ∧
+  have key : ∀ i, ∃ y : ℤ, (w : ℤ) * B.firstCell i - (w / 2 : ℕ) - margin ≤ y ∧
+      y ≤ (w : ℤ) * (B.firstCell i + B.cells i - 1) + (w / 2 : ℕ) + margin ∧
       |z i / a - y| ≤ 1 / 2 := by
     intro i
     obtain ⟨h₁, h₂⟩ := hz i
@@ -100,16 +101,15 @@ theorem _root_.CoreLean.RetainedGauge.CoverGridBox.exists_mem_fineSites_abs_sub_
   rw [show z i - a * y i = a * (z i / a - y i) by field_simp, abs_mul, abs_of_pos ha]
   nlinarith
 
-/-- **The image of the real box of a grid box lies in the closed union of the cells of `X`**
-when the projections `ofs 0` of the fine sites of the box lie in `X`, for an odd cell width: the
-condition `PairBox` of upstream's `def:pair-space`(i) on a box of fine sites of `X`. -/
-theorem Scales.coe_mem_toTorus_of_mem_coverBox (S : Scales) {B : CoverGridBox} {w : ℕ}
-    (hw : Odd w) {X : Finset (Site S.size)} (hX : ∀ y ∈ B.fineSites w 0, ofs 0 y ∈ X)
-    {z : Fin 4 → ℝ} (hz : z ∈ minimalOrbitCoverBox (eta S.L S.k) B w 0) :
+/-- **A point of the covering space within `a₀/2` of a site over `X` in every coordinate lies over
+the closed union of the cells of `X`**: the cell `Δ₀` of the site is the closed cube of side `a₀`
+centred at it. -/
+theorem Scales.coe_mem_toTorus_of_abs_sub_le (S : Scales) {X : Finset (Site S.size)}
+    {y : Fin 4 → ℤ} (hy : ofs 0 y ∈ X) {z : Fin 4 → ℝ}
+    (hz : ∀ i, |z i - eta S.L S.k * y i| ≤ eta S.L S.k / 2) :
     (fun μ ↦ (z μ : AddCircle (ellT S.L S.mT))) ∈ S.toTorus X := by
   have he : 0 < eta S.L S.k := eta_pos S.L_pos
-  obtain ⟨y, hy, hzy⟩ := B.exists_mem_fineSites_abs_sub_le he hw hz
-  refine Scales.mem_toTorus.2 ⟨ofs 0 y, hX y hy, ?_⟩
+  refine Scales.mem_toTorus.2 ⟨ofs 0 y, hy, ?_⟩
   rw [Δ, cell, Metric.mem_closedBall, sp, pow_zero, one_mul, dist_pi_le_iff (by positivity)]
   intro i
   rw [Scales.emb, Lattices.emb,
@@ -117,7 +117,17 @@ theorem Scales.coe_mem_toTorus_of_mem_coverBox (S : Scales) {B : CoverGridBox} {
     dist_eq_norm, ← AddCircle.coe_sub]
   calc ‖((z i - y i * eta S.L S.k : ℝ) : AddCircle (ellT S.L S.mT))‖
       ≤ ‖z i - y i * eta S.L S.k‖ := QuotientAddGroup.norm_mk_le_norm
-    _ ≤ eta S.L S.k / 2 := by rw [Real.norm_eq_abs, mul_comm]; exact hzy i
+    _ ≤ eta S.L S.k / 2 := by rw [Real.norm_eq_abs, mul_comm]; exact hz i
+
+/-- **The image of the real box of a grid box lies in the closed union of the cells of `X`**
+when the projections `ofs 0` of the fine sites of the box lie in `X`, for an odd cell width: the
+condition `PairBox` of upstream's `def:pair-space`(i) on a box of fine sites of `X`. -/
+theorem Scales.coe_mem_toTorus_of_mem_coverBox (S : Scales) {B : CoverGridBox} {w : ℕ}
+    (hw : Odd w) {X : Finset (Site S.size)} (hX : ∀ y ∈ B.fineSites w 0, ofs 0 y ∈ X)
+    {z : Fin 4 → ℝ} (hz : z ∈ minimalOrbitCoverBox (eta S.L S.k) B w 0) :
+    (fun μ ↦ (z μ : AddCircle (ellT S.L S.mT))) ∈ S.toTorus X := by
+  obtain ⟨y, hy, hzy⟩ := B.exists_mem_fineSites_abs_sub_le (eta_pos S.L_pos) hw hz
+  exact S.coe_mem_toTorus_of_abs_sub_le (hX y hy) hzy
 
 namespace CoverBox
 

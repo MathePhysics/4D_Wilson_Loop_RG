@@ -1,9 +1,6 @@
 module
 
-public import Mathlib.Order.Filter.AtTopBot.Basic
 public import CoreLean.WilsonLoop.Core.MinimalSequence
-
-@[expose] public section
 
 /-!
 # The torus chain `𝔗_∞` and the tori which admit a step
@@ -11,8 +8,9 @@ public import CoreLean.WilsonLoop.Core.MinimalSequence
 [WL] (Section 4.1, before `eq:beta-definition`) takes the coefficients of the `β`-function in
 infinite volume, as limits along the chain `𝔗_∞` of the tori of the periods `2L^m u`, `m ≥ 0`, each
 of which covers the ones before.  In the units of the step `n` the torus `𝕋_m` has the side
-`ℓ^{(n)}_m = 2L^{m+K-n}`, and it *admits the step `n`* if `ℓ^{(n)}_m ≥ 64 M`; then it admits every
-earlier step.
+`ℓ^{(n)}_m = 2L^{m+K-n}`, and `sec:flow-coefficients` asks for `ℓ^{(n)}_m ≥ 2L⁴MR_n`.  Here we
+use the bound `ℓ^{(n)}_m ≥ 64 M` from the proof of `lem:infinite-volume`.  It holds at every
+earlier step as well.
 
 ## Main definitions
 
@@ -23,11 +21,8 @@ earlier step.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Scales.AdmitsStep.of_le`, `AdmitsStep.mono_blockSize`,
-  `AdmitsStep.torusChain_mono`: a torus which admits a step admits the earlier steps, the step for
-  a smaller block size, and the step on the larger tori of the chain.
-* `CoreLean.WilsonLoop.Scales.eventually_admitsStep_torusChain`: the tori of the chain eventually
-  admit the step.
+* `CoreLean.WilsonLoop.Scales.AdmitsStep.of_le`, `AdmitsStep.mono_blockSize`: a torus which admits
+  a step admits the earlier steps, and the step for a smaller block size.
 * `CoreLean.WilsonLoop.Scales.cellNum_torusChain`,
   `CoreLean.WilsonLoop.Scales.cellNum_succ_torusChain_le_cellNum`: the sides of `𝕋_m` in the
   units of the levels `i ≤ n + 1`, at least the side `2L^{e+m+1}` in the units of the step;
@@ -45,6 +40,8 @@ does not change limits along it; the shift makes `e ≤ m_𝕋` and `1 ≤ m_�
 
 * [WL] Section 4.1 (`sec:flow-coefficients`), `eq:beta-definition`.
 -/
+
+@[expose] public section
 
 open Filter
 
@@ -113,8 +110,9 @@ theorem cellNum_torusChain_add_sub {j : ℕ} (hj : j ≤ n) (i : ℕ) :
 
 /-! ### The tori which admit a step -/
 
-/-- **The torus admits the step `j`** for the block size `M` ([WL] Section 4.1): its side in the
-units of `a_j`, the number of points per side of `T^{(j)}`, is at least `64 M`. -/
+/-- **The torus admits the step `j`** for the block size `M` ([WL], proof of
+`lem:infinite-volume`).  Its side in units of `a_j`, the number of points per side of `T^{(j)}`,
+is at least `64 M`. -/
 def AdmitsStep (S : Scales) (M j : ℕ) : Prop :=
   64 * M ≤ S.cellNum j
 

@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.LevelLiftField
 public import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 public import CoreLean.WilsonLoop.GaugeGroup.LogChartCovariance
 
-@[expose] public section
-
 /-!
 # The derivatives of the lifts of the fields to the levels
 
@@ -83,6 +81,8 @@ statement for the lifts `B'_{j+1}(B) = (1/i) log M^{j+1}(U_{n+1}(e^{iB}))` of
   `prop:relative-average-order`(i), the remark after `def:polarisation`.
 -/
 
+@[expose] public section
+
 open Filter
 open scoped Topology Matrix.Norms.L2Operator
 
@@ -136,6 +136,15 @@ theorem Scales.levelAverage_eq_piExtend (S : Scales) (E : Type*) [AddCommGroup E
   LinearMap.eq_piExtend_of_forall_smul_const fun v X ↦
     (S.comp_levelAverage (LinearMap.toSpanSingleton ℝ E X) hi v).symm
 
+/-- **The gradient is the extension of the gradient of the real functions**: `d` acts on the
+functions with values in a real vector space `E` on the components alike, `d(λ X) = (dλ) X`, so it
+is `d ⊗ id_E` (`LinearMap.piExtend`); for `E = ℂ`, the complexification. -/
+theorem bondGradient_eq_piExtend {d n : ℕ} [NeZero n] (E : Type*) [AddCommGroup E] [Module ℝ E] :
+    (bondGradient E : ((Fin d → ZMod n) → E) →ₗ[ℝ] _) =
+      LinearMap.piExtend E (bondGradient ℝ) :=
+  LinearMap.eq_piExtend_of_forall_smul_const fun v X ↦ funext fun b ↦ by
+    simp only [bondGradient_apply, sub_smul]
+
 /-- **The scalar part of the average `Q_i` is the average of the real fields**: `Q_i` acts on the
 fields with values in a finite-dimensional real vector space `E ≠ 0` on the components alike
 (`Scales.levelAverage_eq_piExtend`), so its scalar part (`LinearMap.piScalarPart`) is `Q_i` on the
@@ -167,10 +176,10 @@ theorem fineLift_apply (n m : ℕ)
       LieSpace.logChart G.lieInput_of_compactSpace (P.chainMinimiserField n m B c.1 c.2) := by
   simp [fineLift, logField_apply]
 
-/-- **`B'_0(0) = 0`** on a torus of the chain which admits the step (`chainMinimiserField_zero`). -/
-theorem fineLift_zero {n m : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) :
+/-- **`B'_0(0) = 0`** on a torus of the chain (`chainMinimiserField_zero`). -/
+theorem fineLift_zero (n m : ℕ) :
     P.fineLift n m 0 = 0 := by
-  rw [fineLift, P.chainMinimiserField_zero h, logField_self]
+  rw [fineLift, P.chainMinimiserField_zero n m, logField_self]
 
 /-- **The lift `B'_{j+1}` is `(1/i) log` of the average of the moved minimiser**, as a field
 (`logField` at the base `1`). -/
@@ -183,31 +192,28 @@ theorem levelLift_eq_logField (n m : ℕ) (j : Fin (n + 1))
   simp [levelLift_apply, logField_apply]
 
 /-- **The fine lift is covariant**: `B'_0(Ad_w ∘ B) = Ad_w ∘ B'_0(B)` for `w ∈ G`, on a torus of
-the chain which admits the step (`chainMinimiserField_adField`, `logField_one_gauge_const`). -/
-theorem fineLift_adField {n m : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
-    (w : G.carrier)
+the chain (`chainMinimiserField_adField`, `logField_one_gauge_const`). -/
+theorem fineLift_adField {n m : ℕ} (w : G.carrier)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
     P.fineLift n m (adField G.lieInput_of_compactSpace _ w B) =
       adField G.lieInput_of_compactSpace _ w (P.fineLift n m B) := by
-  rw [fineLift, P.chainMinimiserField_adField h, logField_one_gauge_const, fineLift]
+  rw [fineLift, P.chainMinimiserField_adField, logField_one_gauge_const, fineLift]
 
 /-- **The lifts to the levels are covariant**: `B'_{j+1}(Ad_w ∘ B) = Ad_w ∘ B'_{j+1}(B)` for
-`w ∈ G`, on a torus of the chain which admits the step (Core, the remark after `def:polarisation`,
+`w ∈ G`, on a torus of the chain (Core, the remark after `def:polarisation`,
 `lem:average`(iii): `chainMinimiserField_adField`, `fieldAverage_gauge`,
 `logField_one_gauge_const`). -/
-theorem levelLift_adField {n m : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
-    (j : Fin (n + 1)) (w : G.carrier)
+theorem levelLift_adField {n m : ℕ} (j : Fin (n + 1)) (w : G.carrier)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
     P.levelLift n m j (adField G.lieInput_of_compactSpace _ w B) =
       adField G.lieInput_of_compactSpace _ w (P.levelLift n m j B) := by
-  rw [levelLift_eq_logField, P.chainMinimiserField_adField h, fieldAverage_gauge,
+  rw [levelLift_eq_logField, P.chainMinimiserField_adField, fieldAverage_gauge,
     logField_one_gauge_const, levelLift_eq_logField]
 
 /-- **The derivative of the fine lift acts on the components alike** (Core, the remark after
 `def:polarisation`): for a simple group, `D B'_0(0)(v X) = (A v) X` with the scalar part `A` of
 `D B'_0(0)` (`fineLift_adField`, `fderiv_smul_eq_piScalarPart_smul`). -/
 theorem fderiv_fineLift_smul (hsimple : G.IsSimple) {n m : ℕ}
-    (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
     (v : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → ℝ)
     (X : LieSpace G.lieInput_of_compactSpace) :
     fderiv ℝ (P.fineLift n m) 0 (fun b ↦ v b • X) =
@@ -215,7 +221,7 @@ theorem fderiv_fineLift_smul (hsimple : G.IsSimple) {n m : ℕ}
         _ →ₗ[ℝ] Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace)
           v b' • X :=
   fderiv_smul_eq_piScalarPart_smul (f := P.fineLift n m) hsimple
-    (fun w ↦ Eventually.of_forall fun B ↦ P.fineLift_adField h w B) v X
+    (fun w ↦ Eventually.of_forall fun B ↦ P.fineLift_adField w B) v X
 
 /-- **The derivatives of the lifts to the levels act on the components alike** (Core, the remark
 after `def:polarisation`): for a simple group, `D B'_{j+1}(0)(v X) = (A v) X` for every real field
@@ -226,8 +232,7 @@ orthonormal basis of `𝔤`, the operators acting on the components alike.  The 
 every setting, without the regime; its content is in the regime, where `B'_{j+1}` is
 differentiable at `0` (`exists_hasFDerivAt_levelLift`), since elsewhere `fderiv` is the junk value
 `0`. -/
-theorem fderiv_levelLift_smul (hsimple : G.IsSimple) {n m : ℕ}
-    (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (j : Fin (n + 1))
+theorem fderiv_levelLift_smul (hsimple : G.IsSimple) {n m : ℕ} (j : Fin (n + 1))
     (v : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → ℝ)
     (X : LieSpace G.lieInput_of_compactSpace) :
     fderiv ℝ (P.levelLift n m j) 0 (fun b ↦ v b • X) =
@@ -235,40 +240,39 @@ theorem fderiv_levelLift_smul (hsimple : G.IsSimple) {n m : ℕ}
         _ →ₗ[ℝ] Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
           LieSpace G.lieInput_of_compactSpace) v b' • X :=
   fderiv_smul_eq_piScalarPart_smul (f := P.levelLift n m j) hsimple
-    (fun w ↦ Eventually.of_forall fun B ↦ P.levelLift_adField h j w B) v X
+    (fun w ↦ Eventually.of_forall fun B ↦ P.levelLift_adField j w B) v X
 
 end ZeroCouplingSetting
 
 /-- **The fine lift is analytic at `0`** (Supplement `S-lem:level-lift`(i) at the level `0`), in the
-regime, on every torus of the chain which admits the step: the moved minimiser is analytic at `0`
+regime, on every torus of the chain: the moved minimiser is analytic at `0`
 with the value `1` there (`ZeroCouplingSetting.analyticAt_levelMinimiser`, Core
 `thm:background-field`(iii)), and so is the logarithm
 (`LieSpace.analyticAt_logChart_comp_of_eq_one`, Core `lem:logarithm`). -/
 theorem analyticAt_fineLift [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → AnalyticAt ℝ (P.fineLift n m) 0 := by
-  filter_upwards [ZeroCouplingSetting.analyticAt_levelMinimiser] with P hU n m h
-  have h1 := P.chainMinimiserField_zero h
+      AnalyticAt ℝ (P.fineLift n m) 0 := by
+  filter_upwards [ZeroCouplingSetting.analyticAt_levelMinimiser] with P hU n m
+  have h1 := P.chainMinimiserField_zero n m
   refine analyticAt_pi_iff.2 fun c ↦ ?_
   simp only [ZeroCouplingSetting.fineLift_apply]
-  exact LieSpace.analyticAt_logChart_comp_of_eq_one _ P.isLogRadius (hU n m h n le_rfl c.1 c.2)
+  exact LieSpace.analyticAt_logChart_comp_of_eq_one _ P.isLogRadius (hU n m n le_rfl c.1 c.2)
     (by simp [h1])
 
-/-- **`e^{i B'_0(B)} = U_{n+1}(e^{iB})` near `0`** in the regime, on every torus of the chain which
-admits the step: near `0` the moved minimiser lies in the ball of the logarithm around `1`
+/-- **`e^{i B'_0(B)} = U_{n+1}(e^{iB})` near `0`** in the regime, on every torus of the chain:
+near `0` the moved minimiser lies in the ball of the logarithm around `1`
 (`ZeroCouplingSetting.analyticAt_levelMinimiser`, `ZeroCouplingSetting.chainMinimiserField_zero`),
 where `expField_logField` inverts the logarithm. -/
 theorem eventually_expField_fineLift [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ᶠ B in 𝓝 0, expField G.lieInput_of_compactSpace 1 (P.fineLift n m B) =
-          P.chainMinimiserField n m B := by
-  filter_upwards [ZeroCouplingSetting.analyticAt_levelMinimiser] with P hU n m h
-  have h1 := P.chainMinimiserField_zero h
+      ∀ᶠ B in 𝓝 0, expField G.lieInput_of_compactSpace 1 (P.fineLift n m B) =
+        P.chainMinimiserField n m B := by
+  filter_upwards [ZeroCouplingSetting.analyticAt_levelMinimiser] with P hU n m
+  have h1 := P.chainMinimiserField_zero n m
   have hnear (μ : Fin 4) (x : Site (P.chainScales n m).size) :
       ∀ᶠ B in 𝓝 0, ‖((P.chainMinimiserField n m B μ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
         Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ P.r := by
-    refine ((hU n m h n le_rfl μ x).continuousAt.sub continuousAt_const).norm.eventually
+    refine ((hU n m n le_rfl μ x).continuousAt.sub continuousAt_const).norm.eventually
       (Iic_mem_nhds ?_)
     change ‖((P.chainMinimiserField n m 0 μ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
       Matrix (Fin N) (Fin N) ℂ) - 1‖ < P.r
@@ -279,7 +283,7 @@ theorem eventually_expField_fineLift [ConnectedSpace G.carrier] :
 
 /-- **The derivative of the lift to a level is the average of that of the fine lift, up to a
 gradient** (the chain-rule part of Supplement `S-lem:level-lift`(iii)): in the regime, on every
-torus of the chain which admits the step `n + 1` and at every level `j + 1 ≤ n + 1`, there is a
+torus of the chain and at every level `j + 1 ≤ n + 1`, there is a
 linear map `Λ` from the fields of the fine lattice to the `0`-forms of `T^{(j+1)}` with
 `D B'_{j+1}(0) = (L^{j+1} Q_{j+1} - d Λ) ∘ D B'_0(0)`.  Near `0`, `U_{n+1}(e^{iB})` is
 `e^{i B'_0(B)}` (`eventually_expField_fineLift`), so `B'_{j+1}` is
@@ -291,7 +295,7 @@ the file, with upstream's `CoreLean.PairConcrete.H0` as the route to `H_k`), cit
 `exists_piExtend_linearFineLift_eq_minimiserField` (`Core/LevelLiftPolarisation.lean`). -/
 theorem exists_hasFDerivAt_levelLift [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
+      ∀ j : Fin (n + 1),
         ∃ Λ : (Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace) →ₗ[ℝ]
             (Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace),
           HasFDerivAt (P.levelLift n m j)
@@ -300,14 +304,14 @@ theorem exists_hasFDerivAt_levelLift [ConnectedSpace G.carrier] :
                   (by have := P.succ_le_chainScales_k m j; omega) -
               bondGradient (LieSpace G.lieInput_of_compactSpace) ∘ₗ Λ).toContinuousLinearMap.comp
               (fderiv ℝ (P.fineLift n m) 0)) 0 := by
-  filter_upwards [eventually_expField_fineLift, analyticAt_fineLift] with P hE hB n m h j
+  filter_upwards [eventually_expField_fineLift, analyticAt_fineLift] with P hE hB n m j
   obtain ⟨Λ, hΛ⟩ := Scales.exists_hasFDerivAt_logField_fieldAverage_expField
     G.lieInput_of_compactSpace (P.chainScales n m) P.isLogRadius (P.succ_le_chainScales_k m j)
   rw [show (0 : Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace) =
-    P.fineLift n m 0 from (P.fineLift_zero h).symm] at hΛ
+    P.fineLift n m 0 from (P.fineLift_zero n m).symm] at hΛ
   refine ⟨Λ, HasFDerivAt.congr_of_eventuallyEq
-    (HasFDerivAt.comp 0 hΛ (hB n m h).differentiableAt.hasFDerivAt) ?_⟩
-  filter_upwards [hE n m h] with B hB
+    (HasFDerivAt.comp 0 hΛ (hB n m).differentiableAt.hasFDerivAt) ?_⟩
+  filter_upwards [hE n m] with B hB
   rw [Function.comp_apply, ZeroCouplingSetting.levelLift_eq_logField, hB]
 
 end CoreLean.WilsonLoop

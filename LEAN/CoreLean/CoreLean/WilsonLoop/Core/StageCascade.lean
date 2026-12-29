@@ -1,8 +1,8 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ROperationParams
+public import CoreLean.WilsonLoop.Core.ComponentInterior
 public import CoreLean.WilsonLoop.Core.StageData
-
-@[expose] public section
 
 /-!
 # The localised configurations of the stages and the cascade of test functions
@@ -39,8 +39,8 @@ the room which the removal of the previous one consumes.  This file defines thes
   localised sequence, its data, and `U^{(m)}_{n,X}`; `.IsStageRegular`: its data are regular.
 * `CoreLean.WilsonLoop.CubeSystem.cascadeNumber`: the number `c ε_i (a₀/a_i)²`.
 * `CoreLean.WilsonLoop.Label.cascadeInner`, `.cascadeDomain`, `.cascadeMarks`, `.cascadeThreshold`,
-  `.HasCascadeIndex`, `.cascadeInterior`: the regions and numbers of `def:cascade`, the threshold
-  `T_m(p)`, the factor `ε_i` of a threshold, and the set `X^{∼-1}`.
+  `.HasCascadeIndex`: the regions and numbers of `def:cascade`, the threshold `T_m(p)` and the
+  factor `ε_i` of a threshold.  The set `X^{∼-1}` is `CoreLean.WilsonLoop.Label.componentInterior`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.cascadeTest`, `.cascadeFunction`: `f^{(m)}_□` and
   `χ^{(m)}_X`.
 
@@ -50,10 +50,12 @@ the room which the removal of the previous one consumes.  This file defines thes
   `CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageMinimiser`: the data of `U^{(m)}_{n,X}` and
   `U^{(m)}_{n,X}` are Borel functions of the data;
   `CoreLean.WilsonLoop.Label.IsSmallOld.stageMinimiser_eq`: `U^{(m)}_{n,X}` is the minimiser in the
-  axial gauge under the hypotheses of `thm:minimiser` (`DomainSeq.MinimiserHyp`).
+  axial gauge under `DomainSeq.MinimiserUniquenessHyp` (`thm:minimiser`(i), (ii)).
 * `CoreLean.WilsonLoop.Label.IsSmallOld.cascadeFunction_mem_Icc`,
   `CoreLean.WilsonLoop.Label.IsSmallOld.measurable_cascadeFunction`: `χ^{(m)}_X ∈ [0, 1]`, and it
   is a Borel function of the data.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.cascadeFunction_congr`: `χ^{(m)}_X` reads the data through
+  those of `U^{(m)}_{n,X}` only.
 
 ## Implementation notes
 
@@ -70,7 +72,7 @@ the room which the removal of the previous one consumes.  This file defines thes
   tests (`cubeTest`); there `f^{(m)}_□ := ∞` as in the Core.
 * **Measurability.**  `U^{(m)}_{n,X}` is the minimiser in its measurable form
   (`measurableAxialMinimiser`), which is a Borel function of the data with no hypothesis and the
-  minimiser under the hypotheses of `thm:minimiser`; the functions of the cascade are then Borel
+  minimiser under `DomainSeq.MinimiserUniquenessHyp`. The functions of the cascade are Borel
   functions of the data with no hypothesis.
 * **The group.**  The statements do not assume the group connected; the Core's group is compact and
   connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`, which
@@ -81,6 +83,8 @@ the room which the removal of the previous one consumes.  This file defines thes
 * Core, `def:successive-sequences`(iii), `def:localised-sequence`, `def:cascade`, `eq:cascade`,
   `def:soft-test`, `thm:minimiser`, `def:axial-gauge`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 
@@ -131,8 +135,8 @@ minimal configuration on the support `X`, in the axial gauge of the rule of `�
 sequence localised to `X`, for the data `stageLocalData` of `W = V^{(m)}`.  It is the minimiser
 `axialMinimiser` (with its junk value `1` off regular data) in the measurable form
 `measurableAxialMinimiser`: a Borel function of the data with no hypothesis
-(`measurable_stageMinimiser`), and the minimiser under the hypotheses of `thm:minimiser`
-(`DomainSeq.MinimiserHyp.measurableAxialMinimiser_eq`). -/
+(`measurable_stageMinimiser`), and the minimiser under `DomainSeq.MinimiserUniquenessHyp`
+(`DomainSeq.MinimiserUniquenessHyp.measurableAxialMinimiser_eq`). -/
 def stageMinimiser (m : ℕ) (W : Data G C.toScales) :
     SupportField G ((C.pi n ℓ.ord_le).unionSites X) :=
   measurableAxialMinimiser 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) _ 𝔫.cubeTest.hG 𝔫.𝔱
@@ -180,11 +184,11 @@ theorem measurableSet_isStageRegular (m : ℕ) :
   measurableSet_isRegularData 𝔫.cubeTest.hr _ _ (hX.measurable_stageLocalData hL 𝔫 m) 𝔫.cubeTest.a₁v
 
 /-- **`U^{(m)}_{n,X}` is the minimiser in the axial gauge** of its data
-(`def:successive-sequences`(iii)) under the hypotheses of `thm:minimiser` on the localised sequence
-(`DomainSeq.MinimiserHyp`). -/
+(`def:successive-sequences`(iii)) under the uniqueness hypotheses of `thm:minimiser` on the
+localised sequence (`DomainSeq.MinimiserUniquenessHyp`). -/
 theorem stageMinimiser_eq [NeZero N] {m : ℕ} {B₃ : ℝ}
-    (H : (hX.stageLocalSeq hL 𝔫 m).MinimiserHyp 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X)
-      𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+    (H : (hX.stageLocalSeq hL 𝔫 m).MinimiserUniquenessHyp 𝔫.cubeTest.hr
+      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (W : Data G C.toScales) :
     hX.stageMinimiser hL 𝔫 m W =
       axialMinimiser 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) _ 𝔫.cubeTest.hG 𝔫.𝔱 𝔫.cubeTest.a₀v
@@ -245,10 +249,6 @@ of its corners carries the pair `(i, T_m(p))`. -/
 def HasCascadeIndex (m : ℕ) (p : Site C.size × Fin 4 × Fin 4) (i : ℕ) : Prop :=
   ∃ x ∈ plaqCorners p.1 p.2.1 p.2.2, (i, ℓ.cascadeThreshold P X ε m p) ∈ ℓ.cascadeMarks P X ε m x
 
-/-- The set `X^{∼-1}` of `def:cascade`, with the operation of `𝗋_n`. -/
-def cascadeInterior : Finset (Site C.size) :=
-  (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 1
-
 variable {ℓ P X ε}
 
 /-- The threshold of a plaquette with a corner in no region is `∞`. -/
@@ -282,7 +282,7 @@ whose first corner lies in `□` and whose threshold is a number with the factor
 `U^{(m)}_{n,X}` is not defined (its data are not regular). -/
 def cascadeTest (m i : ℕ) (hi : i ≤ C.k) (c : (C.s i hi).Idx) (W : Data G C.toScales) : ℝ≥0∞ :=
   if hX.IsStageRegular hL 𝔫 m W then
-    ((plaquettesIn (ℓ.cascadeInterior X)).filter fun p ↦
+    ((plaquettesIn (ℓ.componentInterior X)).filter fun p ↦
         p.1 ∈ (C.s i hi).sites c ∧ ℓ.HasCascadeIndex P X 𝔫.ε m p i).sup fun p ↦
       (plaqDev ((hX.stageMinimiser hL 𝔫 m W).extend 1) p : ℝ≥0∞) /
         ℓ.cascadeThreshold P X 𝔫.ε m p
@@ -310,6 +310,23 @@ theorem cascadeFunction_mem_Icc (m : ℕ) (W : Data G C.toScales) :
     hX.cascadeFunction hL 𝔫 m W ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨prod_nonneg fun _ _ ↦ (softProduct_mem_Icc ..).1,
     prod_le_one₀ (fun _ _ ↦ (softProduct_mem_Icc ..).1) fun _ _ ↦ (softProduct_mem_Icc ..).2⟩
+
+/-- **The functions of the cascade read the data through those of `U^{(m)}_{n,X}` only** (Core,
+`def:cascade`): they are functions of `U^{(m)}_{n,X}` and of the regularity of its data. -/
+theorem cascadeFunction_congr {l : ℕ} {W W' : Data G C.toScales}
+    (h : hX.stageLocalData hL 𝔫 l W = hX.stageLocalData hL 𝔫 l W') :
+    hX.cascadeFunction hL 𝔫 l W = hX.cascadeFunction hL 𝔫 l W' := by
+  have hreg : hX.IsStageRegular hL 𝔫 l W ↔ hX.IsStageRegular hL 𝔫 l W' := by
+    rw [IsStageRegular, IsStageRegular, h]
+  have hU : hX.stageMinimiser hL 𝔫 l W = hX.stageMinimiser hL 𝔫 l W' := by
+    rw [stageMinimiser, stageMinimiser, h]
+  have key (i : ℕ) (hi : i ≤ C.k) (c : (C.s i hi).Idx) :
+      hX.cascadeTest hL 𝔫 l i hi c W = hX.cascadeTest hL 𝔫 l i hi c W' := by
+    by_cases hr : hX.IsStageRegular hL 𝔫 l W'
+    · simp only [cascadeTest, hreg.2 hr, hr, hU, ↓reduceIte]
+    · rw [hX.cascadeTest_of_not_isStageRegular hL 𝔫 hr,
+        hX.cascadeTest_of_not_isStageRegular hL 𝔫 (mt hreg.1 hr)]
+  simp only [cascadeFunction, key]
 
 /-- **The tests of the cascade are Borel functions of the data.** -/
 theorem measurable_cascadeTest (m i : ℕ) (hi : i ≤ C.k) (c : (C.s i hi).Idx) :

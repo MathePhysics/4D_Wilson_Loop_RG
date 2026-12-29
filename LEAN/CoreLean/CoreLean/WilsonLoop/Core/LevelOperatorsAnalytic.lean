@@ -198,9 +198,7 @@ theorem analyticAt_Mpow_inBall_apply_of_eq_one {X : Type*} [NormedAddCommGroup X
     (hj : j ≤ k) (κ : Fin 4) (y : Site (nn h m k j)) :
     AnalyticAt ℂ (fun X ↦ ((Mpow h m k (Average.InBall r) Average.logU (V X) j κ y : GLN) : Mat))
       X₀ :=
-  analyticAt_Mpow_inBall_apply hr₁ hV j hj (fun i hi μ y ↦ by
-    rw [h1, Mpow_inBall_one (show i ≤ k by omega), Config.cast_one]
-    exact Config.avgLoopsLtAt_one hr) κ y
+  analyticAt_Mpow_inBall_apply hr₁ hV j hj (by rw [h1]; exact mpowAvgLoopsLtIn_one hr j) κ y
 
 /-- **The coarse gauge action `D̄_j` is real analytic along real families through `1`** (Core
 `def:differences`, `lem:average-domain`(ii)): for `0 < r ≤ 1`, along every family of

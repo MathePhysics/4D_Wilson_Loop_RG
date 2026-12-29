@@ -212,10 +212,8 @@ theorem eventually_tendsto_Mpow_chainLandauConfig [ConnectedSpace G.carrier] :
   have hM : ∀ σ w, ContinuousAt (fun Y ↦ ((Mpow (P.chainScales n m).blockRadius
       (P.chainScales n m).mT (P.chainScales n m).k (Average.InBall P.r) Average.logU (W Y) i σ w :
         GLN) : Mat)) 0 := fun σ w ↦
-    (analyticAt_Mpow_inBall_apply P.isLogRadius.lt_one.le hW i hi (fun i' hi' μ' y ↦ by
-      rw [hW1, Mpow_inBall_one (show i' ≤ (P.chainScales n m).k from (show i' ≤ n + 1 by omega)),
-        Config.cast_one]
-      exact Config.avgLoopsLtAt_one P.isLogRadius.pos) σ w).continuousAt
+    (analyticAt_Mpow_inBall_apply P.isLogRadius.lt_one.le hW i hi
+      (by rw [hW1]; exact mpowAvgLoopsLtIn_one P.isLogRadius.pos i) σ w).continuousAt
   have ht : Tendsto (D.layerRows G.lieInput_of_compactSpace (n + 1)) (𝓝 0) (𝓝 0) :=
     (D.layerRows G.lieInput_of_compactSpace (n + 1)).continuous.tendsto' 0 0 (map_zero _)
   refine tendsto_pi_nhds.2 fun σ ↦ tendsto_pi_nhds.2 fun w ↦ ?_
@@ -266,9 +264,8 @@ theorem eventually_seqComp_chainLevelStep_chainLandauConfig [ConnectedSpace G.ca
                 (Average.InBall P.r) Average.logU
                   (P.towerConfig n m (P.chainLandauConfig n m B)) j).restrictScalars ℝ) := by
   obtain ⟨c, hc, hseq⟩ := ZeroCouplingSetting.exists_pos_seqComp_chainLevelStep (G := G) (L := L)
-  filter_upwards [eventually_isGField_levelLandauConfig,
-    eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le] with P hG hplaq n m hm
-  filter_upwards [hG n m hm n le_rfl, eventually_all.2 fun i : Fin (n + 1) ↦
+  filter_upwards [eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le] with P hplaq n m hm
+  filter_upwards [P.eventually_isGField_levelLandauConfig n m n le_rfl, eventually_all.2 fun i : Fin (n + 1) ↦
     hplaq n m i (by omega) c hc] with B hGB hB j hj
   exact hseq P n m _ hGB j hj fun i hi ↦ hB ⟨i, by omega⟩
 

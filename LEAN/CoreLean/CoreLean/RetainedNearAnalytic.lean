@@ -12,6 +12,7 @@ holomorphic (analytic) on balls of complex normed spaces:
 module
 
 public import CoreLean.TacticBase
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.Calculus.MeanValue
@@ -156,69 +157,16 @@ theorem cauchy_coeff {f : E → F} {ρ ρ₂ M : ℝ} (hρ : 0 < ρ) (hρ₂ : �
   rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left hc (by positivity)
 
-/-- **Taylor's formula with Cauchy's remainder**: `‖f(x) - Σ_{k<n}(1/k!)D^kf(0)[x, …, x]‖ ≤ 2M(‖x‖/ρ)^n` for
-`‖x‖ ≤ ρ/2`. -/
+/-- Taylor's formula with Cauchy's remainder for `lem:near-cancellation` and
+`lem:jet-cancellation`. The bound `2 M (‖x‖ / ρ)^n` for `‖x‖ ≤ ρ / 2` follows from
+`AnalyticOnNhd.norm_sub_taylor_le_of_half_radius` at the origin on the smaller ball. -/
 theorem taylor_remainder {f : E → F} {ρ ρ₂ M : ℝ} (hρ : 0 < ρ) (hρ₂ : ρ < ρ₂)
     (hf : AnalyticOnNhd ℂ f (ball 0 ρ₂)) (hM : ∀ y : E, ‖y‖ ≤ ρ → ‖f y‖ ≤ M) (n : ℕ) {x : E}
     (hx : ‖x‖ ≤ ρ / 2) :
     ‖f x - ∑ k ∈ Finset.range n, ((k.factorial : ℂ))⁻¹ • iteratedFDeriv ℂ k f 0 (fun _ => x)‖ ≤
       2 * M * (‖x‖ / ρ) ^ n := by
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0 (by simp; exact hρ.le))
-  rcases eq_or_ne x 0 with rfl | hx0
-  · rcases n with _ | n
-    · simp only [Finset.range_zero, Finset.sum_empty, sub_zero, pow_zero, mul_one]
-      have := hM 0 (by simp; exact hρ.le); linarith
-    · rw [Finset.sum_range_succ']
-      have hz : ∀ k ∈ Finset.range n, ((((k + 1).factorial : ℂ))⁻¹ •
-          (iteratedFDeriv ℂ (k + 1) f 0) (fun _ => (0 : E))) = 0 := fun k _ => by
-        have h0 : (iteratedFDeriv ℂ (k + 1) f 0) (fun _ => (0 : E)) = 0 :=
-          (iteratedFDeriv ℂ (k + 1) f 0).map_zero
-        rw [h0, smul_zero]
-      rw [Finset.sum_eq_zero hz]
-      simp
-  obtain ⟨hR, hd, hb, hid⟩ := line_data hρ hρ₂ hf hM hx0
-  set R : ℝ≥0 := ⟨ρ / ‖x‖, by have := norm_pos_iff.2 hx0; positivity⟩
-  have hx0' : 0 < ‖x‖ := norm_pos_iff.2 hx0
-  set qq := ‖x‖ / ρ with hqq
-  have hRv : ((R : ℝ))⁻¹ = qq := by show (ρ / ‖x‖)⁻¹ = _; rw [inv_div]
-  have hq0 : 0 ≤ qq := by positivity
-  have hq1 : qq ≤ 1 / 2 := by rw [hqq, div_le_iff₀ hρ]; linarith
-  have hR1 : (1 : ℝ) < R := by
-    have : (R : ℝ) = ρ / ‖x‖ := rfl
-    rw [this, lt_div_iff₀ hx0']; linarith
-  set g : ℂ → F := fun z => f (z • x)
-  have hp := hd.hasFPowerSeriesOnBall hR
-  have hmem : (1 : ℂ) ∈ Metric.eball (0 : ℂ) R := by
-    have h1 : ((1 : ENNReal)) < R := by exact_mod_cast hR1
-    simpa [Metric.mem_eball] using h1
-  have hs := hp.hasSum hmem
-  simp only [zero_add, FormalMultilinearSeries.apply_eq_pow_smul_coeff, one_pow, one_smul] at hs
-  -- the coefficients
-  have hcoef : ∀ k, (cauchyPowerSeries g 0 R).coeff k =
-      ((k.factorial : ℂ))⁻¹ • iteratedFDeriv ℂ k f 0 (fun _ => x) := fun k => by
-    have he := coeff_eq_iteratedDeriv hR hd k
-    rw [hid k] at he
-    rw [← he, smul_smul, inv_mul_cancel₀ (by exact_mod_cast (Nat.factorial_pos k).ne'), one_smul]
-  have hg1 : g 1 = f x := by simp [g]
-  rw [hg1] at hs
-  have hs4 := (hasSum_nat_add_iff' n).2 hs
-  have hfirst : ∑ i ∈ Finset.range n, (cauchyPowerSeries g 0 R).coeff i =
-      ∑ k ∈ Finset.range n, ((k.factorial : ℂ))⁻¹ • iteratedFDeriv ℂ k f 0 (fun _ => x) :=
-    Finset.sum_congr rfl fun k _ => hcoef k
-  rw [hfirst] at hs4
-  have hterm : ∀ k, ‖(cauchyPowerSeries g 0 R).coeff (k + n)‖ ≤ M * qq ^ n * qq ^ k := fun k => by
-    have := norm_coeff_le hR hd hb (k + n)
-    rw [hRv] at this
-    calc _ ≤ M * qq ^ (k + n) := this
-      _ = M * qq ^ n * qq ^ k := by ring
-  have hgeo : HasSum (fun k : ℕ => M * qq ^ n * qq ^ k) (M * qq ^ n * (1 - qq)⁻¹) :=
-    (hasSum_geometric_of_lt_one hq0 (by linarith)).mul_left _
-  have hle := hs4.norm_le_of_bounded hgeo hterm
-  have hinv : (1 - qq)⁻¹ ≤ 2 := by
-    rw [inv_le_comm₀ (by linarith) (by norm_num)]; linarith
-  calc _ ≤ M * qq ^ n * (1 - qq)⁻¹ := hle
-    _ ≤ M * qq ^ n * 2 := mul_le_mul_of_nonneg_left hinv (by positivity)
-    _ = 2 * M * qq ^ n := by ring
+  simpa using (hf.mono (ball_subset_ball hρ₂.le)).norm_sub_taylor_le_of_half_radius
+    (x := 0) hρ (fun y hy ↦ hM y (mem_ball_zero_iff.mp hy).le) hx n
 
 /-- The third-order Taylor bound along `[0, 1]`: if `u₀' = u₁`, `u₁' = u₂`, `u₂' = u₃` on `[0, 1]` and `‖u₃‖ ≤ K`
 there, then `‖u₀(1) - u₀(0) - u₁(0) - u₂(0)/2‖ ≤ K`. -/

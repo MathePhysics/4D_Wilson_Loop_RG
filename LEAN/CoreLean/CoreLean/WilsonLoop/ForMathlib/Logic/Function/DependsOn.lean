@@ -5,8 +5,6 @@ public import Mathlib.Data.Finset.Piecewise
 public import Mathlib.Data.Finset.Update
 public import Mathlib.Logic.Function.DependsOn
 
-@[expose] public section
-
 /-!
 # Functions which depend on some of the variables: updates and piecewise points
 
@@ -19,6 +17,8 @@ file adds what follows from it at the points which change some of the variables:
 * `DependsOn.apply_piecewise`: `f (t.piecewise x y) = f y` when `t` is disjoint from `s`;
   `dependsOn_piecewise`, `dependsOn_comp_piecewise`: `x ↦ t.piecewise x y`, and any function of
   it, reads only `t`;
+* `dependsOn_apply`: the value at `i` reads only `i`; `DependsOn.precomp`: a function which
+  reads only `s` of a pointwise function of the variables;
 * `DependsOn.comp`, `DependsOn.comp₂`: functions of functions which read only `s`;
   `DependsOn.mul`, `DependsOn.add`, `dependsOn_finsetProd`, `dependsOn_finsetSum`: products and
   sums; `dependsOn_pi`: a family of such functions; `DependsOn.ite`: definitions by cases.
@@ -29,9 +29,21 @@ They serve the expansion in parameters of the Balaban Core (`lem:parameter-expan
 A Mathlib candidate, for `Mathlib/Logic/Function/DependsOn.lean`.
 -/
 
+@[expose] public section
+
 open Function Set
 
 variable {ι : Type*} {α : ι → Type*} {β γ δ : Type*} {f : (Π i, α i) → β} {s : Set ι}
+
+/-- **The value at `i` reads only `i`.** -/
+theorem dependsOn_apply (i : ι) : DependsOn (fun x : Π i, α i ↦ x i) {i} :=
+  fun _ _ h ↦ h i rfl
+
+/-- **A function which reads only `s`, of a pointwise function of the variables, reads only
+`s`.** -/
+theorem DependsOn.precomp {α' : ι → Type*} (hf : DependsOn f s) (g : ∀ i, α' i → α i) :
+    DependsOn (fun x ↦ f fun i ↦ g i (x i)) s :=
+  fun _ _ h ↦ hf fun i hi ↦ congrArg (g i) (h i hi)
 
 /-- A function of a function which reads only `s` reads only `s`. -/
 theorem DependsOn.comp (hf : DependsOn f s) (k : β → γ) : DependsOn (fun x ↦ k (f x)) s :=

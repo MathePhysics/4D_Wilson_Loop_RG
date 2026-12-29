@@ -132,7 +132,7 @@ theorem comparison_Ad_real_germ {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
       (restrictSupport T (T.ef ⁻¹' ΩD) (moveC oneC (aC T • AdF1 (fun _ => c) (φ B)))) := by
     have hcol : SupportCollar T (T.ef ⁻¹' ΩD) := fun x y hy hx => retained_nested_wide_margin ΩD hWide y hy _ hx
     refine (retained_support_critical_iff T hG _ hcol hRM _).1 ?_
-    have hg := hCrit.gauge_of_qGood1 hComplex
+    have hg := hCrit.gauge_of_qGood1
       (hQG _ (fun μ x => by rw [Pi.smul_apply, Pi.smul_apply]; exact hlieC (hLie μ x) _) hB3) (fun _ => c)
       (fun _ => hcG)
     have e : (moveC oneC (aC T • φ B)).gauge (fun _ => c) = moveC oneC (aC T • AdF1 (fun _ => c) (φ B)) := by

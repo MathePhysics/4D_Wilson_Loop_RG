@@ -3,8 +3,6 @@ module
 public import Mathlib.MeasureTheory.Integral.Marginal
 public import Mathlib.MeasureTheory.Integral.Prod
 
-@[expose] public section
-
 /-!
 # Peeling one coordinate off an integral over the functions on a finite set
 
@@ -16,6 +14,8 @@ its Fubini decompositions, the analogues of `lmarginal_union`, `lmarginal_single
 
 * `MeasureTheory.integral_updateFinset_union`: the integral over `s ∪ t` (disjoint) is the
   iterated integral over `s`, then over `t`;
+* `MeasureTheory.integral_updateFinset_eq_integral_sdiff`: the integral over `t ⊇ s` is the
+  iterated integral over `t \ s`, then over `s`;
 * `MeasureTheory.integral_updateFinset_singleton`: the integral over `{i}` is the integral
   against `μ i` of `f (update x i xᵢ)`;
 * `MeasureTheory.integral_updateFinset_insert`: the integral over `insert i s` is the integral
@@ -28,6 +28,8 @@ product.
 
 Mathlib candidates, next to `Mathlib/MeasureTheory/Integral/Marginal.lean`.
 -/
+
+@[expose] public section
 
 open Function
 
@@ -53,6 +55,19 @@ theorem integral_updateFinset_union {s t : Finset δ} (hst : Disjoint s t) (f : 
   rw [← he.integral_comp' (fun y ↦ f (updateFinset x (s ∪ t) y)), integral_prod _ hf']
   simp_rw [updateFinset_updateFinset hst]
   rfl
+
+/-- **Fubini for the integrals over the functions on a finite set `t` and a subset `s`**: the
+integral over the functions on `t` is the iterated integral over the functions on `t \ s`, then on
+`s`. -/
+theorem integral_updateFinset_eq_integral_sdiff {s t : Finset δ} (h : s ⊆ t) (f : (∀ i, X i) → E)
+    (x : ∀ i, X i)
+    (hf : Integrable (fun y ↦ f (updateFinset x t y)) (Measure.pi fun i : ↥t ↦ μ i)) :
+    ∫ y, f (updateFinset x t y) ∂Measure.pi (fun i : ↥t ↦ μ i) =
+      ∫ y, ∫ z, f (updateFinset (updateFinset x (t \ s) y) s z) ∂Measure.pi (fun i : ↥s ↦ μ i)
+        ∂Measure.pi (fun i : ↥(t \ s) ↦ μ i) := by
+  have hu := integral_updateFinset_union μ (Finset.sdiff_disjoint (s := s) (t := t)) f x
+  rw [Finset.sdiff_union_of_subset h] at hu
+  exact hu hf
 
 omit [∀ i, SigmaFinite (μ i)] in
 /-- The integral over the functions on `{i}` is the integral against `μ i` of

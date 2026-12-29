@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 public import CoreLean.WilsonLoop.GaugeGroup.Trace
 public import CoreLean.WilsonLoop.Proof.Haar
 
-@[expose] public section
-
 /-!
 # The gauge fixing in the blocks, and the weights of a step
 
@@ -45,7 +43,11 @@ numbers make the constant and the factor of the central bonds of a step (`def:st
   weight is one, for `ε > 0` by `gaugeNormalisation_pos`: `z(g, ε) > 0`.
 * `CoreLean.WilsonLoop.TransportRule.gaugeFixingWeight_le`: the weight is at most
   `z(g, ε)^{-(L⁴-1)#𝖯}`, by `TransportRule.gaugeFixingFunction_nonneg` (`𝐆 ≥ 0`, from
-  `GaugeGroup/Trace.lean`) and `TransportRule.axialCutoff_le_one`.
+  `GaugeGroup/Trace.lean`) and `TransportRule.axialCutoff_le_one`;
+  `TransportRule.axialCutoff_eq_one`: the cutoff is one where the transports are close to `id`;
+  `TransportRule.gaugeFixingWeight_union`: the weight is multiplicative in the set of points.
+* `CoreLean.WilsonLoop.exp_stepConstant`: `e^{E₀} = g^{dim 𝔤 #𝖻^*} σ₀^{#𝖻^*} z(g, ε)^{-(L⁴-1)#Γ}`,
+  with the points `Γ` of `T^{(n+1)}` in `Ω_{n+1}`.
 * `CoreLean.WilsonLoop.Scales.ofFun_extendOne_mem_trivialOff`: `extendOne u` is a gauge
   transformation of the points of `𝖯'`.
 * `CoreLean.WilsonLoop.CubeGrid.measurable_blockConst`,
@@ -77,6 +79,8 @@ numbers make the constant and the factor of the central bonds of a step (`def:st
 
 * Core, `def:gauge-fixing`, `lem:gauge-fixing`, `def:step-weights`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 open scoped Matrix.Norms.L2Operator
@@ -126,6 +130,18 @@ theorem mem_offCentrePoints_iff_mem_refine {P : Finset (S.cells (n + 1) hn).Idx}
 theorem offCentrePoints_mono {P Q : Finset (S.cells (n + 1) hn).Idx} (h : P ⊆ Q) :
     S.offCentrePoints n hn P ⊆ S.offCentrePoints n hn Q := fun _ hz ↦
   mem_offCentrePoints.2 ⟨h (mem_offCentrePoints.1 hz).1, (mem_offCentrePoints.1 hz).2⟩
+
+/-- The points of `𝖯'` for a union `𝖯 ∪ 𝖰` are those for `𝖯` and those for `𝖰`. -/
+theorem offCentrePoints_union (P Q : Finset (S.cells (n + 1) hn).Idx) :
+    S.offCentrePoints n hn (P ∪ Q) = S.offCentrePoints n hn P ∪ S.offCentrePoints n hn Q := by
+  ext z
+  simp only [mem_offCentrePoints, mem_union, or_and_right]
+
+/-- The points of `𝖯'` for disjoint sets are disjoint. -/
+theorem disjoint_offCentrePoints {P Q : Finset (S.cells (n + 1) hn).Idx} (h : Disjoint P Q) :
+    Disjoint (S.offCentrePoints n hn P) (S.offCentrePoints n hn Q) :=
+  disjoint_left.2 fun _ hz hz' ↦
+    disjoint_left.1 h (mem_offCentrePoints.1 hz).1 (mem_offCentrePoints.1 hz').1
 
 /-- The centres of the blocks are not points of `𝖯'`. -/
 theorem blockCentre_notMem_offCentrePoints (P : Finset (S.cells (n + 1) hn).Idx)
@@ -325,6 +341,15 @@ theorem axialCutoff_le_one (ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx)
   prod_le_one₀ (fun _ _ ↦ Set.indicator_nonneg (fun _ _ ↦ zero_le_one) _)
     fun _ _ ↦ Set.indicator_le_self' (fun _ _ ↦ zero_le_one) _
 
+/-- `χ_Ax(𝖯, V_n) = 1` where every transport `V_n(y, x)` from the centre of a block of `𝖯` to a
+point `x` of `𝖯'` is within `ε` of `id`. -/
+theorem axialCutoff_eq_one {ε : ℝ} {P : Finset (S.cells (n + 1) hn).Idx}
+    {V : GField G (S.cellNum n)}
+    (h : ∀ z ∈ S.offCentrePoints n hn P,
+      ‖(((𝔱.transport n hn V z : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1‖ < ε) :
+    𝔱.axialCutoff n hn ε P V = 1 :=
+  prod_eq_one fun z hz ↦ Set.indicator_of_mem (h z hz) _
+
 /-- The gauge-fixing function is a Borel function of the field. -/
 theorem measurable_gaugeFixingFunction (P : Finset (S.cells (n + 1) hn).Idx) :
     Measurable (𝔱.gaugeFixingFunction n hn P) := by
@@ -407,6 +432,18 @@ theorem gaugeFixingWeight_le (g ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx)
   exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 (by positivity))
     (𝔱.gaugeFixingFunction_nonneg ..)
 
+/-- **The weight of the gauge fixing is multiplicative in the set of points**: the weight of a
+disjoint union `𝖯 ∪ 𝖰` is the product of the weights of `𝖯` and `𝖰`, for all `g` and `ε` (Core, the
+proof of `thm:step-identity`, "The grouping by the new region"). -/
+theorem gaugeFixingWeight_union (g ε : ℝ) {P Q : Finset (S.cells (n + 1) hn).Idx}
+    (h : Disjoint P Q) (V : GField G (S.cellNum n)) :
+    𝔱.gaugeFixingWeight n hn g ε (P ∪ Q) V =
+      𝔱.gaugeFixingWeight n hn g ε P V * 𝔱.gaugeFixingWeight n hn g ε Q V := by
+  have h' := Scales.disjoint_offCentrePoints h
+  simp only [gaugeFixingWeight, axialCutoff, gaugeFixingFunction, Scales.offCentrePoints_union,
+    prod_union h', sum_union h', card_union_of_disjoint h, mul_add, pow_add, Real.exp_add, mul_inv]
+  ring
+
 /-- The weight of the gauge fixing is a Borel function of the field. -/
 theorem measurable_gaugeFixingWeight (g ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx) :
     Measurable (𝔱.gaugeFixingWeight n hn g ε P) :=
@@ -449,13 +486,24 @@ variable {G} [CompactSpace G.carrier] (hG : G.LieInput)
 
 /-- **The constant of a step** (Core, `eq:step-constant`):
 `E^{(n)}_0(Ω_{n+1}) = #𝖻^*(Ω_{n+1})(dim 𝔤 log g_n + log σ₀) - (L⁴ - 1)#Ω^{(n+1)}_{n+1} log z_n`,
-with `z_n = z(g_n, ε_n)`, the bonds `𝖻^*(Ω_{n+1})` of the step (`Scales.stepStarBonds`) and the
-points `Ω^{(n+1)}_{n+1}` of `T^{(n+1)}` in `Ω_{n+1}`. -/
+with `z_n = z(g_n, ε_n)`, the constant of a bond (`haarBondConstant`), the bonds `𝖻^*(Ω_{n+1})` of
+the step (`Scales.stepStarBonds`) and the points `Ω^{(n+1)}_{n+1}` of `T^{(n+1)}` in `Ω_{n+1}`. -/
 def stepConstant (S : Scales) (n : ℕ) (hn : n + 1 ≤ S.k) (g ε : ℝ) (Ω : Finset (Site S.size)) :
     ℝ :=
-  #(S.stepStarBonds n hn Ω) *
-      (Module.finrank ℝ (LieSpace hG) * Real.log g + Real.log (haarDensityZero hG)) -
+  #(S.stepStarBonds n hn Ω) * haarBondConstant hG g -
     (S.L ^ 4 - 1 : ℕ) * #((S.cells (n + 1) hn).pointsIn Ω) * Real.log (gaugeNormalisation G g ε)
+
+/-- **The exponential of the constant of a step** (Core, `eq:step-constant`), for `g > 0` and
+`z(g, ε) > 0`: `e^{E₀} = g^{dim 𝔤 #𝖻^*(Ω)} σ₀^{#𝖻^*(Ω)} z(g, ε)^{-(L⁴-1)#Ω^{(n+1)}}`. -/
+theorem exp_stepConstant (S : Scales) (n : ℕ) (hn : n + 1 ≤ S.k) {g ε : ℝ} (hg : 0 < g)
+    (hz : 0 < gaugeNormalisation G g ε) (Ω : Finset (Site S.size)) :
+    Real.exp (stepConstant hG S n hn g ε Ω) =
+      g ^ (#(S.stepStarBonds n hn Ω) * Module.finrank ℝ (LieSpace hG)) *
+        haarDensityZero hG ^ #(S.stepStarBonds n hn Ω) *
+        (gaugeNormalisation G g ε ^ ((S.L ^ 4 - 1) * #((S.cells (n + 1) hn).pointsIn Ω)))⁻¹ := by
+  rw [stepConstant, Real.exp_sub, div_eq_mul_inv, Real.exp_nat_mul, exp_haarBondConstant hG hg,
+    mul_pow, ← pow_mul, ← Nat.cast_mul, Real.exp_nat_mul, Real.exp_log hz,
+    mul_comm (Module.finrank ℝ (LieSpace hG))]
 
 end WilsonLoop
 

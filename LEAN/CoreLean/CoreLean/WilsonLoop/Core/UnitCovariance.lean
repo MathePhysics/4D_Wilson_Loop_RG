@@ -5,8 +5,7 @@ public import CoreLean.WilsonLoop.Core.LieForm
 public import CoreLean.WilsonLoop.Core.RealUnitAverage
 public import CoreLean.WilsonLoop.Core.UnitForm
 public import CoreLean.WilsonLoop.Core.UnitFormDataCast
-
-@[expose] public section
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Re
 
 /-!
 # The covariance of the unit lattice: `Γ_S`, `C^{(n)}(Λ)` and `μ_{C^{(n)}(Λ)}`
@@ -79,6 +78,8 @@ form (`Core/FluctuationGaussian.lean`).
   `def:unit-walks`.
 -/
 
+@[expose] public section
+
 open MeasureTheory ProbabilityTheory LinearMap
 
 open scoped InnerProductSpace RealInnerProductSpace
@@ -107,8 +108,7 @@ extended by zero to forms (`lieForm`), for a complex bilinear form `β` and a co
 def lieQuadForm (β : LinearMap.BilinForm ℂ (Form1 N n)) (P : Form1 N n →ₗ[ℂ] Form1 N n)
     (T : Finset (Fin 4 × Site n)) : QuadraticForm ℝ (T → LieSpace hG) :=
   LinearMap.BilinMap.toQuadraticMap
-    (((β.restrictScalars₁₂ ℝ ℝ).compl₁₂ (P.restrictScalars ℝ ∘ₗ lieForm hG T)
-      (P.restrictScalars ℝ ∘ₗ lieForm hG T)).compr₂ Complex.reLm)
+    (β.re.compl₁₂ (P.restrictScalars ℝ ∘ₗ lieForm hG T) (P.restrictScalars ℝ ∘ₗ lieForm hG T))
 
 variable {hG}
 
@@ -124,9 +124,7 @@ theorem associated_lieQuadForm {β : LinearMap.BilinForm ℂ (Form1 N n)} (hβ :
       (β (P (lieForm hG T B)) (P (lieForm hG T B'))).re := by
   rw [lieQuadForm, QuadraticMap.associated_left_inverse ℝ fun x y ↦ ?_]
   · rfl
-  · simp only [LinearMap.compr₂_apply, LinearMap.compl₁₂_apply,
-      LinearMap.restrictScalars₁₂_apply_apply]
-    rw [hβ.eq]
+  · rw [LinearMap.compl₁₂_apply, LinearMap.compl₁₂_apply, hβ.re.eq]
 
 end LieQuadForm
 

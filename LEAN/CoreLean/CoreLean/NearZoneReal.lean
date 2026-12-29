@@ -118,7 +118,7 @@ theorem near_field_critical_real (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
           (restrictSupport (nearT S Q n k j hj) (SeqDom.ef (nearT S Q n k j hj) ⁻¹' cube0 S n k) (nearE (S := S) c B)) α := by
   classical
   have hComplex := AverageHolo.carrier_le_complexified G hGc hconn
-  obtain ⟨δ, hδ, hCritG⟩ := exists_supportedCriticalField_gaugeSupportedConfig (N := N) hG hGc hconn
+  obtain ⟨δ, hδ, hCritG⟩ := exists_supportedCriticalField_gaugeSupportedConfig (N := N) hG hGc
     R₀.three_le_L
   set L : ℝ := (R₀.L : ℝ) with hLdef
   have hL1 : (1 : ℝ) ≤ L := by rw [hLdef]; exact_mod_cast R₀.Lpos

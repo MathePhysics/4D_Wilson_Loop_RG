@@ -4,8 +4,6 @@ public import CoreLean.ParameterWalks
 public import CoreLean.SummationMeasure
 public import CoreLean.WilsonLoop.Core.WalkParameterCubes
 
-@[expose] public section
-
 /-!
 # The bound of the parameter of a walk — `lem:parameter-walks`, `eq:parameter-walks`
 
@@ -52,6 +50,8 @@ immediate.
 
 * Core, `lem:parameter-walks`, `eq:parameter-walks`, `def:parameter-operators`(i).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -172,27 +172,13 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 
 /-- **`|x - x'|₁ ≤ a_n d(x, x')`** if the old sequence has no domain `Ω_{n+1}`: the weight
 `a_{j(z)}⁻¹` of `eq:weighted-length` is then at least `a_n⁻¹` (Core, the proof of
-`lem:parameter-walks`). -/
+`lem:parameter-walks`); upstream's `dist1_le_mul_wdist` read on the fine lattice. -/
 theorem dist1_ef_le_mul_dF {n : ℕ} (hn : S.Ω (n + 1) = ∅) (x x' : Fine) :
     dist1 (S.ef x) (S.ef x') ≤ sp S.L S.k n * S.dF x x' := by
-  set D := (S.toContSeq).D
+  have h := dist1_le_mul_wdist (S.toContSeq).D (n := n) (by rw [D_Ω, hn]) (S.ef x) (S.ef x')
   have hsp := Lattices.sp_pos (k := S.k) S.Lpos n
-  have hw : ∀ z, (sp S.L S.k n)⁻¹ ≤ D.weight z := fun z ↦ by
-    have hs : D.scale z ≤ n := by
-      by_contra h
-      have hz : z ∈ S.Ω (D.scale z) := by
-        rw [← S.toContSeq_Ω]; exact (D.mem_scale z).1
-      rw [← Set.mem_empty_iff_false z, ← hn]
-      exact S.Ω_anti (by omega) hz
-    refine inv_anti₀ (D.a_pos' _) ?_
-    rw [sp_eq_aa]
-    exact D.a_mono _ _ hs
-  have h : ENNReal.ofReal ((sp S.L S.k n)⁻¹ * dist1 (S.ef x) (S.ef x')) ≤
-      wdist D (S.ef x) (S.ef x') :=
-    le_iInf fun P ↦ Summation.mul_dist1_le_wlen D P (inv_nonneg.2 hsp.le) fun t _ ↦ hw _
-  have h' := (ENNReal.ofReal_le_iff_le_toReal (wdist_ne_top _ _ _)).1 h
-  rw [inv_mul_le_iff₀ hsp] at h'
-  exact h'
+  rwa [D_a, ← ENNReal.ofReal_toReal (wdist_ne_top _ _ _), ← ENNReal.ofReal_mul hsp.le,
+    ENNReal.ofReal_le_ofReal_iff (by positivity)] at h
 
 /-! ### The cubes of the walks -/
 
@@ -278,10 +264,9 @@ theorem norm_ef_sub_lt {m n : ℕ} {c : Tor (ellT S.L S.mT)}
     (hx : S.ef x ∈ cell (piSide (S := S) m n) c) (ν : Fin 4) :
     ‖S.ef x ν - c ν‖ < piSide (S := S) m n / 2 := by
   have hle := mem_cell.1 hx
-  have hne : ‖S.ef x - c‖ ≠ piSide (S := S) m n / 2 := by
-    rw [piSide_eq_sp]
-    exact not_mem_boundary (Lattices.sp_pos S.Lpos 0) (M_pos S.Lpos 0)
-      (ellT_eq S.Lpos (Nat.zero_le _)) S.L_odd.pow rfl (S.ef_mem_TL0 x) (by rwa [piSide_eq_sp] at hc)
+  have hne : ‖S.ef x - c‖ ≠ piSide (S := S) m n / 2 :=
+    not_mem_boundary (eta_pos S.Lpos) (by have := S.Lpos; positivity) ellT_eq_eta S.L_odd.pow
+      (piSide_eq m n) (ef_mem_lat0 x) hc
   exact (coord_le (S.ef x - c) ν).trans_lt (lt_of_le_of_ne hle hne)
 
 /-- If the side `Ma_n` is larger than the torus, the points of the lattice of `π_n` have the
@@ -327,19 +312,14 @@ theorem norm_walkParam_le {m n : ℕ} (hL : 28 ≤ S.L)
     (hδ : 0 < δ) (hδM : 2 ^ 14 * κ ≤ δ * (S.L : ℝ) ^ m)
     (hs : ∀ c ∈ paramCubes (S := S) m n Yc, ‖s c‖ ≤ Real.exp κ) (ω : RWalk hD RW) (y y' : Fine) :
     ‖walkParam m n Yc s ω‖ ≤ Real.exp (16 * κ) * Real.exp (δ / 2 * ω.dist y y') := by
-  set T := (finite_walkParamCubes m n Yc ω).toFinset
-  have hT : ∀ c ∈ T, c ∈ walkParamCubes m n Yc ω := fun c hc ↦ (Set.Finite.mem_toFinset _).1 hc
+  set T := (finite_meetCells m n Yc ω).toFinset
+  have hT : ∀ c ∈ T, c ∈ meetCells m n Yc ω := fun c hc ↦ (Set.Finite.mem_toFinset _).1 hc
   rw [norm_walkParam]
   rcases le_or_gt (m + n) (S.mT + S.k) with hmn | hmn
   · -- the grid `π_n` of side `Ma_n`, in the units of the torus
     have hside : ellT S.L S.mT =
-        ((2 * S.L ^ (S.mT + S.k - (m + n)) : ℕ) : ℝ) * piSide (S := S) m n := by
-      rw [ellT_eq (m := S.mT) S.Lpos (Nat.zero_le S.k), piSide_eq_sp, ← mul_assoc]
-      congr 1
-      norm_cast
-      rw [mul_assoc, ← pow_add]
-      congr 2
-      omega
+        ((2 * S.L ^ (S.mT + S.k - (m + n)) : ℕ) : ℝ) * piSide (S := S) m n :=
+      RetainedSmallField.ellT_eq_gridSide S hmn
     have : NeZero (2 * S.L ^ (S.mT + S.k - (m + n))) := ⟨by have := S.Lpos; positivity⟩
     let G : ParamWalks.Grid (ellT S.L S.mT) :=
       { K := 2 * S.L ^ (S.mT + S.k - (m + n)), M := piSide (S := S) m n,
@@ -386,21 +366,17 @@ theorem norm_walkParam_le {m n : ℕ} (hL : 28 ≤ S.L)
       change δ / a * (((S.L ^ m : ℕ) : ℝ) * a) = _
       push_cast
       field_simp
-    let σ : Finset (Fin 4 → ZMod G.K) := T.image G.cellIdx
-    have hpw : ∏ c ∈ (T.image G.cellIdx).filter
-          (fun i ↦ ∃ x ∈ ParamWalks.Xω C m', G.idx x = i), ‖s' c‖ ≤
-        Real.exp (16 * κ) * Real.exp (δ / a / 2 * (ParamWalks.dω (wdist (DomainData.flat _)) C m'
-          (S.ef y + G.halfShift) (S.ef y' + G.halfShift)).toReal) :=
-      ParamWalks.parameter_walks (wdist (DomainData.flat _)) (dist1_le_wdist _)
-      (wdist_ne_top _) G.toSys C m'
+    have hpw := ParamWalks.parameter_walks (wdist (DomainData.flat _))
+      (dist1_le_wdist _) (wdist_ne_top _) G.toSys C m'
       (mul_nonneg (by positivity) (sM_pos n).le) hεM hC hne
-      (S.ef y + G.halfShift) (S.ef y' + G.halfShift) σ s' hκ (div_pos hδ ha)
+      (S.ef y + G.halfShift) (S.ef y' + G.halfShift) (T.image G.cellIdx) s' hκ (div_pos hδ ha)
       (hδa ▸ hδM)
-      (by
-        intro i hi
-        obtain ⟨c, hc, rfl⟩ := Finset.mem_image.1 (show i ∈ σ from hi)
+      (fun i hi ↦ by
+        obtain ⟨c, hc, rfl⟩ := Finset.mem_image.1 hi
         rw [hs' c hc]
         exact hs c (hT c hc).1)
+    change ∏ i ∈ (T.image G.cellIdx).filter (fun i ↦ ∃ x ∈ ParamWalks.Xω C m', G.idx x = i),
+      ‖s' i‖ ≤ _ at hpw
     -- every cube of `σ₀` meeting `X(ω)` meets the translated chain
     have hfilter : (T.image G.cellIdx).filter
         (fun i ↦ ∃ x ∈ ParamWalks.Xω C m', G.idx x = i) = T.image G.cellIdx := by

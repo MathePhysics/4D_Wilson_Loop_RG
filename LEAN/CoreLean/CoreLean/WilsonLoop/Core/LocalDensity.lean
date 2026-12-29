@@ -1,9 +1,9 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoundarySupport
 public import CoreLean.WilsonLoop.Core.CollectedTerms
+public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
 public import CoreLean.WilsonLoop.Core.InitialDensity
-
-@[expose] public section
 
 /-!
 # Densities indexed by histories, local densities, and the count of the boundary terms
@@ -63,6 +63,8 @@ from `def:density`:
   domain which carries a boundary term and a relic term is counted once.
 -/
 
+@[expose] public section
+
 open MeasureTheory Finset
 
 noncomputable section
@@ -102,16 +104,138 @@ def HistorySlot.nbhd (q : C.HistorySlot n hn) (w : ℕ) : Finset (Site C.size) :
     (Cubes.enlargeIter w (CubeGrid.refine (C.m ((q.1 : ℕ) + 1) q.succ_le)
       (C.s ((q.1 : ℕ) + 1) q.succ_le) {q.2}))
 
+/-- **The set `□^{∼1}` contains the sites within the side `L^i` of a cell of `T^{(i)}` of `□`**, for
+a slot `(i, □)`. -/
+theorem HistorySlot.mem_nbhd_one_of_dinf_le {q : C.HistorySlot n hn} {x y : Site C.size}
+    (hx : x ∈ q.sites) (h : Blocks.dinf y x ≤ C.L ^ ((q.1 : ℕ) + 1)) : y ∈ q.nbhd 1 := by
+  have hside : C.L ^ ((q.1 : ℕ) + 1) ≤ (C.m ((q.1 : ℕ) + 1) q.succ_le).side :=
+    Nat.pow_le_pow_right C.L_pos (by omega)
+  refine CubeGrid.mem_unionSites.2 (Cubes.mem_enlargeIter.2
+    ⟨(C.m ((q.1 : ℕ) + 1) q.succ_le).cubeOf x, ?_, ?_⟩)
+  · rw [CubeGrid.mem_refine, mem_singleton, CubeGrid.parent_cubeOf (C.m_side_dvd_s q.succ_le)]
+    exact CubeGrid.mem_sites.1 hx
+  · exact Cubes.Near.symm (CubeGrid.near_of_dinf_le (r := 1)
+      (h.trans (hside.trans (one_mul _).ge)))
+
+/-- The slot of the order `n + 1` of a slot of the order `n`. -/
+def HistorySlot.castSucc {hk : n + 1 ≤ C.k} (q : C.HistorySlot n (Nat.le_of_succ_le hk)) :
+    C.HistorySlot (n + 1) hk :=
+  ⟨q.1.castSucc, q.2⟩
+
+/-- The slot of the order `n + 1` of a cube of `𝗌_{n+1}`. -/
+def HistorySlot.last (hk : n + 1 ≤ C.k) (b : (C.s (n + 1) hk).Idx) : C.HistorySlot (n + 1) hk :=
+  ⟨Fin.last n, b⟩
+
+/-- A property of the slots of the order `n + 1` holds if it holds at the slots of the order `n` and
+at the cubes of `𝗌_{n+1}`. -/
+theorem HistorySlot.forall_succ_iff {hk : n + 1 ≤ C.k} {p : C.HistorySlot (n + 1) hk → Prop} :
+    (∀ q, p q) ↔ (∀ q : C.HistorySlot n (Nat.le_of_succ_le hk), p q.castSucc) ∧
+      ∀ b, p (.last hk b) := by
+  refine ⟨fun h ↦ ⟨fun q ↦ h _, fun b ↦ h _⟩, fun ⟨h, h'⟩ ⟨i, b⟩ ↦ ?_⟩
+  induction i using Fin.lastCases with
+  | last => exact h' b
+  | cast i => exact h ⟨i, b⟩
+
+/-- The side of the cube of a slot divides that of the cubes of `𝗋_n`. -/
+theorem HistorySlot.side_dvd (q : C.HistorySlot n hn) :
+    (C.s ((q.1 : ℕ) + 1) q.succ_le).side ∣ (C.r n hn).side :=
+  (C.s_side_dvd_r _).trans (C.r_side_dvd_r_of_le (Nat.succ_le_of_lt q.1.isLt) hn)
+
 /-- **Two indices agree on a set `S`** (Core, `def:local-density`): they agree at the slots
 `(i, □)` with `□ ⊆ S`. -/
 def AgreeOn {A : Type*} (S : Finset (Site C.size)) (𝔥 𝔥' : C.HistorySlot n hn → A) : Prop :=
   Set.EqOn 𝔥 𝔥' {q | q.sites ⊆ S}
 
+theorem AgreeOn.symm {A : Type*} {S : Finset (Site C.size)} {𝔥 𝔥' : C.HistorySlot n hn → A}
+    (h : C.AgreeOn S 𝔥 𝔥') : C.AgreeOn S 𝔥' 𝔥 :=
+  Set.EqOn.symm h
+
 theorem AgreeOn.mono {A : Type*} {S S' : Finset (Site C.size)} {𝔥 𝔥' : C.HistorySlot n hn → A}
     (h : C.AgreeOn S 𝔥 𝔥') (hS : S' ⊆ S) : C.AgreeOn S' 𝔥 𝔥' :=
   Set.EqOn.mono (fun _ hq ↦ Set.mem_ofPred.2 ((Set.mem_ofPred.1 hq).trans hS)) h
 
+/-- The cube of `𝗋_n` which contains the cube `□` of a slot `(i, □)`. -/
+def HistorySlot.parent (q : C.HistorySlot n hn) : (C.r n hn).Idx :=
+  CubeGrid.parent (C.s ((q.1 : ℕ) + 1) q.succ_le) (C.r n hn) q.2
+
+/-- The cube of a slot lies in a union `K` of cubes of `𝗋_n` iff its parent is a cube of `K`. -/
+theorem HistorySlot.sites_subset_iff {q : C.HistorySlot n hn} {K : Finset (C.r n hn).Idx} :
+    q.sites ⊆ (C.r n hn).unionSites K ↔ q.parent ∈ K :=
+  CubeGrid.sites_subset_unionSites_iff q.side_dvd
+
+/-- The cube of a slot lies in a union of cubes of `𝗋_n` iff one of its sites does. -/
+theorem HistorySlot.sites_subset_iff_of_mem {q : C.HistorySlot n hn} {x : Site C.size}
+    (hx : x ∈ q.sites) {A : Finset (Site C.size)} (hA : (C.r n hn).IsUnion A) :
+    q.sites ⊆ A ↔ x ∈ A := by
+  refine ⟨fun h ↦ h hx, fun h ↦ ?_⟩
+  rw [← hA.unionSites_inner, HistorySlot.sites, CubeGrid.sites_subset_unionSites_iff q.side_dvd,
+    CubeGrid.mem_inner, ← CubeGrid.mem_sites.1 hx, CubeGrid.parent_cubeOf q.side_dvd]
+  exact hA x h
+
+theorem HistorySlot.sites_nonempty (q : C.HistorySlot n hn) : q.sites.Nonempty :=
+  ⟨_, CubeGrid.centre_mem_sites _⟩
+
+/-- Every site lies in the cube of a slot of the order `n ≥ 1`. -/
+theorem exists_slot_of_site (hn : n ≤ C.k) (h1 : 1 ≤ n) (x : Site C.size) :
+    ∃ q : C.HistorySlot n hn, (q.1 : ℕ) + 1 = n ∧ x ∈ q.sites := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' h1
+  exact ⟨.last hn ((C.s (k + 1) hn).cubeOf x), rfl, CubeGrid.mem_sites_cubeOf x⟩
+
+/-- Two indices agree on a union of cubes of `𝗋_n` iff they agree at the slots whose cubes have
+their parents among these cubes. -/
+theorem agreeOn_unionSites_iff {K : Finset (C.r n hn).Idx} {A : Type*}
+    {𝔥 𝔥' : C.HistorySlot n hn → A} :
+    C.AgreeOn ((C.r n hn).unionSites K) 𝔥 𝔥' ↔ ∀ q, q.parent ∈ K → 𝔥 q = 𝔥' q :=
+  forall_congr' fun _ ↦ imp_congr_left HistorySlot.sites_subset_iff
+
 end CubeSystem
+
+/-- Two labels which agree in a set agree in its subsets. -/
+theorem Label.AgreeIn.mono {C : CubeSystem} {n : ℕ} {ℓ ℓ' : Label C n} {S S' : Finset (Site C.size)}
+    (h : ℓ.AgreeIn ℓ' S) (hS : S' ⊆ S) : ℓ.AgreeIn ℓ' S' := by
+  have key : ∀ {A B : Finset (Site C.size)}, A ∩ S = B ∩ S → A ∩ S' = B ∩ S' := fun {A B} h ↦ by
+    rw [← inter_eq_right.2 hS, ← inter_assoc, h, inter_assoc]
+  exact fun j ↦ ⟨key (h j).1, key (h j).2.1, key (h j).2.2⟩
+
+namespace Label
+
+variable {C : CubeSystem} {n : ℕ} {ℓ ℓ' : Label C n}
+
+section
+
+variable {S : Finset (Site C.size)} (h : ℓ.AgreeIn ℓ' S) {x : Site C.size} (hx : x ∈ S) (j : ℕ)
+
+include h hx
+
+/-- The domains of labels which agree in `S` have the same sites in `S`. -/
+theorem AgreeIn.mem_Ω_iff : x ∈ ℓ.Ω j ↔ x ∈ ℓ'.Ω j := by
+  simpa [hx] using Finset.ext_iff.1 (h j).1 x
+
+/-- The regions of small fields of labels which agree in `S` have the same sites in `S`. -/
+theorem AgreeIn.mem_Λ_iff : x ∈ ℓ.Λ j ↔ x ∈ ℓ'.Λ j := by
+  simpa [hx] using Finset.ext_iff.1 (h j).2.1 x
+
+/-- The sets `S_j` of labels which agree in `S` have the same sites in `S`. -/
+theorem AgreeIn.mem_S_iff : x ∈ ℓ.S j ↔ x ∈ ℓ'.S j := by
+  simpa [hx] using Finset.ext_iff.1 (h j).2.2 x
+
+end
+
+/-- The regions of large fields of labels which agree in `S` agree in the subsets of `S`. -/
+theorem AgreeIn.Z_inter_eq {S T : Finset (Site C.size)} (h : ℓ.AgreeIn ℓ' S) (hT : T ⊆ S) (j : ℕ) :
+    ℓ.Z j ∩ T = ℓ'.Z j ∩ T := by
+  ext x
+  simp only [Z, mem_inter, mem_compl]
+  exact and_congr_left fun hx ↦ not_congr (h.mem_Λ_iff (hT hx) j)
+
+/-- **The cubes in the regions of large fields of labels which agree in `S`** are the same among the
+cubes which lie in `S`. -/
+theorem AgreeIn.mem_largeCubes_iff {S : Finset (Site C.size)} (h : ℓ.AgreeIn ℓ' S) {j : ℕ}
+    {hj : j ≤ C.k} {c : (C.pi j hj).Idx} (hc : (C.pi j hj).sites c ⊆ S) :
+    c ∈ ℓ.largeCubes j hj ↔ c ∈ ℓ'.largeCubes j hj := by
+  rw [mem_largeCubes, mem_largeCubes, ← inter_eq_right, ← inter_eq_right, h.Z_inter_eq hc]
+
+end Label
 
 /-! ### Indices of the terms of a density -/
 
@@ -220,6 +344,42 @@ def Glues (w : ℕ) : Prop :=
       ∃ t, I.index t = fun q ↦
         if q.sites ⊆ (C.r n hn).unionSites K then I.index t₁ q else I.index t₂ q
 
+/-- **The clause of the condition (L) on the sets of the labels** (Core, `def:local-density`), with
+the width `w`: if the indices of two terms agree on `K^{∼w}`, for a union `K` of cubes of `𝗋_n`,
+then the sets of their labels agree in `K^{∼(w-1)}`.  It is the clause `AgreeNear.labelSets` of the
+condition `SatisfiesL` (`SatisfiesL.labelsLocal`), stated for itself because it needs neither the
+component forms nor the constants, and because `lem:step-gluing` uses this clause only. -/
+def LabelsLocal (w : ℕ) : Prop :=
+  ∀ (K : Finset (C.r n hn).Idx) (t t' : ϱ.Index),
+    C.AgreeOn ((C.r n hn).unionSites (Cubes.enlargeIter w K)) (I.index t) (I.index t') →
+      (ϱ.term t).label.AgreeIn (ϱ.term t').label
+        ((C.r n hn).unionSites (Cubes.enlargeIter (w - 1) K))
+
+variable {I} in
+/-- Labels agree on `K` if the indices of the terms agree on `K^{∼w}`. -/
+theorem LabelsLocal.agreeIn_of_enlargeIter {w : ℕ} (hL : I.LabelsLocal w)
+    {t t' : ϱ.Index} {K : Finset (C.r n hn).Idx}
+    (h : ∀ q : C.HistorySlot n hn, q.parent ∈ Cubes.enlargeIter w K → I.index t q = I.index t' q) :
+    (ϱ.term t).label.AgreeIn (ϱ.term t').label ((C.r n hn).unionSites K) :=
+  (hL K t t' (CubeSystem.agreeOn_unionSites_iff.2 h)).mono
+    (CubeGrid.unionSites_mono (Cubes.subset_enlargeIter _ _))
+
+variable {I} in
+/-- **The label of a glued term**: the label of a term whose index is that of `t'` in `K` and
+trivial, as that of `t'`, on the `w` layers outside agrees with the label of `t'` in `K`. -/
+theorem LabelsLocal.agreeIn {w : ℕ} (hL : I.LabelsLocal w) {t t' : ϱ.Index}
+    {K : Finset (C.r n hn).Idx}
+    (hin : ∀ q : C.HistorySlot n hn, q.sites ⊆ (C.r n hn).unionSites K → I.index t q = I.index t' q)
+    (hout : ∀ q : C.HistorySlot n hn,
+      q.sites ⊆ (C.r n hn).unionSites (Cubes.enlargeIter w K \ K) →
+        I.index t q = I.trivialMark ∧ I.index t' q = I.trivialMark) :
+    (ϱ.term t).label.AgreeIn (ϱ.term t').label ((C.r n hn).unionSites K) :=
+  hL.agreeIn_of_enlargeIter fun q hq ↦ by
+    by_cases h : q.parent ∈ K
+    · exact hin q (CubeSystem.HistorySlot.sites_subset_iff.2 h)
+    · obtain ⟨h₁, h₂⟩ := hout q (CubeSystem.HistorySlot.sites_subset_iff.2 (mem_sdiff.2 ⟨hq, h⟩))
+      rw [h₁, h₂]
+
 variable [CompactSpace G.carrier] [NeZero N]
 
 open Classical in
@@ -296,6 +456,44 @@ def SatisfiesL (c : DensityConstants C G) (f : ∀ t, (ϱ.term t).ComponentForm)
       ∀ (K : Finset (C.r n hn).Idx) (t t' : ϱ.Index),
         C.AgreeOn ((C.r n hn).unionSites (Cubes.enlargeIter w K)) (I.index t) (I.index t') →
           I.AgreeNear c f w e K t t'
+
+variable {I} in
+/-- **The condition (L) gives its clause on the sets of the labels.** -/
+theorem SatisfiesL.labelsLocal {c : DensityConstants C G} {f : ∀ t, (ϱ.term t).ComponentForm}
+    {w : ℕ} (h : I.SatisfiesL c f w) : I.LabelsLocal w := by
+  obtain ⟨_, -, h⟩ := h
+  exact fun K t t' hK ↦ (h K t t' hK).labelSets
+
+section Clauses
+
+variable {I} {c : DensityConstants C G} {f : ∀ t, (ϱ.term t).ComponentForm} {w : ℕ}
+  {K : Finset (C.r n hn).Idx} {t t' : ϱ.Index}
+
+/-- **The condition (L) for the measures of the components**: the components of `Z_n` in `K` of a
+term are components, with the same measures on the same fields, of every term whose index agrees
+with that of the first on `K^{∼w}`. -/
+theorem SatisfiesL.nonempty_sameOn (h : I.SatisfiesL c f w)
+    (hK : C.AgreeOn ((C.r n hn).unionSites (Cubes.enlargeIter w K)) (I.index t) (I.index t'))
+    {X : Finset (C.pi n hn).Idx} (hX : X ∈ (ϱ.term t).label.largeComponents)
+    (hXK : (C.pi n hn).unionSites X ⊆ (C.r n hn).unionSites K) :
+    Nonempty ((f t).SameOn (f t') X) :=
+  let ⟨_, _, h⟩ := h
+  let ⟨e, _⟩ := (h K t t' hK).fields
+  ⟨e X hX hXK⟩
+
+/-- **The condition (L) for the `𝐑`-terms**: the `𝐑`-terms with support in `K` of a term are terms,
+with the same function, of every term whose index agrees with that of the first on `K^{∼w}`. -/
+theorem SatisfiesL.mem_rDomains_and_sameTermAt (h : I.SatisfiesL c f w)
+    (hK : C.AgreeOn ((C.r n hn).unionSites (Cubes.enlargeIter w K)) (I.index t) (I.index t'))
+    {j : Fin n} {X : Finset (C.pi ((j : ℕ) + 1) ((ϱ.term t).label.succ_le_k j)).Idx}
+    (hX : X ∈ (ϱ.term t).action.rDomains (ϱ.term t).label j)
+    (hXK : ((ϱ.term t).rFamily j).sites X ⊆ (C.r n hn).unionSites K) :
+    X ∈ (ϱ.term t').action.rDomains (ϱ.term t').label j ∧
+      ((ϱ.term t).rFamily j).SameTermAt ((ϱ.term t').rFamily j) X :=
+  let ⟨_, _, h⟩ := h
+  (h K t t' hK).rTerm j X hX hXK
+
+end Clauses
 
 /-- **The density is local with the width `w`** (Core, `def:local-density`): `w ≥ 1`, and the
 conditions (L) (`SatisfiesL`) and (G₀) (`Glues`) hold. -/

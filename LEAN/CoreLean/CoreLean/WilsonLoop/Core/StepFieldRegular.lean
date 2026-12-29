@@ -146,7 +146,7 @@ theorem HistoryTests.BoundaryChangeStep.exists_isMinimal_oldBackground {r : ℝ}
   have hreg : IsRegularData H.cubeTest.hr ℓ.toDomainSeq S.W.sites (S.fieldData A) (C₂ * ε) :=
     Hreg hs.L_eq hrr S W' (one_le_two.trans K.two_le_eM₁) (le_trans (by have := K.one_lt_L; omega) K.twentyOne_mul_le_R₂) subset_rfl
       (mul_nonneg (zero_le_one.trans hst.one_le_B₃) hst.nonneg) hU hmin.1.2 hb hb1 hεa hεb hε
-  have hyp := hs.minimiserHyp ℓ.toDomainSeq W'
+  have hyp := hs.minimiserHyp hs.eMc_le_eM ℓ.toDomainSeq W'
   have hyp' : n ≠ 0 → ℓ.toDomainSeq.MinimiserHyp H.cubeTest.hr ℓ.supportPlus H.cubeTest.hG H.cubeTest.a₀v H.cubeTest.a₁v K.B₃ := fun hn => hW hn ▸ hyp
   have hreg' : n ≠ 0 → IsRegularData H.cubeTest.hr ℓ.toDomainSeq ℓ.supportPlus (S.fieldData A) H.cubeTest.a₁v := fun hn => hW hn ▸ hreg.mono h1
   refine ⟨S.isMinimal_oldBackground hW (fun hn => (hyp' hn).containsLayerBlocks) (fun hn => (hyp' hn).minimalOrbit) hyp.a₁v_nonneg hyp.a₀v_nonneg hyp.a₀v_le hreg' fun hn => ?_,

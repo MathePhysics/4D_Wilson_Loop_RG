@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.PairOperatorsTransport
 public import CoreLean.WilsonLoop.Core.StepForm
 
-@[expose] public section
-
 /-!
 # The operators of the step with an independent current along a transport
 
@@ -30,7 +28,13 @@ the gauge action, `Data.AveragesCovariant.transport`, and the symmetries of the 
 * `Data.Transport.compress_stepG1Inv_map`, `stepG1_eq`, `stepH1_eq`: `G₁(U, j)⁻¹` on the
   compressed forms, `G₁(U, j)` and `H₁(U, j)` are intertwined where `h` is intertwined on the
   compressed forms.
+* `Data.Transport.hessianDifferenceWith_map`, `stepDefectWith_map`,
+  `gaugeInvariantHessianWith_map`, `stepG1InvWith_map`, `stepG1With_eq`: the operators built with
+  any gauge parameter (`Data.stepG1With`) are intertwined for gauge parameters intertwined by
+  `(e₀, e₁)`, where the Hessian is intertwined; the statements for `φ` are their instances.
 * `Data.Transport.blockOperatorOf_eq`: `(Q G₁ Q^*)⁻¹ - 𝖺` is intertwined along intertwined `G₁`.
+* `LinearEquiv.commute_of_eq_conj`: an operator equal to its conjugate by `e` commutes with `e`
+  (the form of these statements for a transport from a pair to itself).
 
 ## Implementation notes
 
@@ -52,9 +56,18 @@ the gauge action, `Data.AveragesCovariant.transport`, and the symmetries of the 
   `def:landau-operators`, the proof of `thm:unit-lattice`(iv).
 -/
 
+@[expose] public section
+
 open LinearMap (BilinForm)
 
 noncomputable section
+
+/-- **An endomorphism equal to its conjugate by `e` commutes with `e`** (`LinearEquiv.eq_conj_iff`):
+the form of the statements of this file for a transport from a pair to itself. -/
+theorem LinearEquiv.commute_of_eq_conj {R V : Type*} [CommSemiring R] [AddCommMonoid V]
+    [Module R V] {e : V ≃ₗ[R] V} {T : Module.End R V} (h : T = e.conj T) :
+    Commute T e.toLinearMap :=
+  LinearMap.ext fun x ↦ (e.eq_conj_iff.1 h) x
 
 namespace CoreLean.PairConcrete
 
@@ -105,14 +118,22 @@ theorem hessianDefectForm_map (j : F1) (l : F0) (A : F1) :
   rw [Data.hessianDefectForm_apply, Data.hessianDefectForm_apply, ht.defect1_map,
     ht.pairForm1_map]
 
+/-- **The form of `S-eq:hessian-difference` for intertwined gauge parameters is invariant**, the
+current going to `e₁ j`. -/
+theorem hessianDifferenceFormWith_map {φ φ' : F1 →ₗ[ℂ] F0} (hφ : ∀ A, φ' (e₁ A) = e₀ (φ A))
+    (j A' A : F1) :
+    WilsonLoop.hessianDifferenceForm (D0L (aC S) d'.U) φ' (d'.hessianDefectForm (e₁ j)) (e₁ A')
+        (e₁ A) =
+      WilsonLoop.hessianDifferenceForm (D0L (aC S) d.U) φ (d.hessianDefectForm j) A' A := by
+  simp only [WilsonLoop.hessianDifferenceForm_apply, hφ, ht.D0L_map, ht.hessianDefectForm_map]
+
 /-- **The form of `S-eq:hessian-difference` is invariant**, the current going to `e₁ j`. -/
 theorem hessianDifferenceForm_map (j A' A : F1) :
     WilsonLoop.hessianDifferenceForm (D0L (aC S) d'.U) (d'.gaugeParameter hG)
         (d'.hessianDefectForm (e₁ j)) (e₁ A') (e₁ A) =
       WilsonLoop.hessianDifferenceForm (D0L (aC S) d.U) (d.gaugeParameter hG)
-        (d.hessianDefectForm j) A' A := by
-  simp only [WilsonLoop.hessianDifferenceForm_apply, ht.gaugeParameter_map, ht.D0L_map,
-    ht.hessianDefectForm_map]
+        (d.hessianDefectForm j) A' A :=
+  ht.hessianDifferenceFormWith_map ht.gaugeParameter_map j A' A
 
 omit ht [NeZero N] in
 /-- `symOp_map_of_isometry` at the pairing `⟨·,·⟩` of `1`-forms. -/
@@ -130,10 +151,17 @@ private theorem symOpLinear_map (he : ∀ x y, pairForm1 (aC S) (e₁ x) (e₁ y
       e₁ (symOpLinear (pairForm1 (aC S)) (pairForm1_nondegenerate (a0_pos S)) β A) :=
   symOpLinear_map_of_isometry e₁ he hβ A
 
+/-- **`K_φ(U, j)` is intertwined for intertwined gauge parameters**:
+`K_{φ'}(d', e₁ j) e₁ = e₁ K_φ(d, j)`. -/
+theorem hessianDifferenceWith_map {φ φ' : F1 →ₗ[ℂ] F0} (hφ : ∀ A, φ' (e₁ A) = e₀ (φ A))
+    (j A : F1) :
+    d'.hessianDifferenceWith φ' (e₁ j) (e₁ A) = e₁ (d.hessianDifferenceWith φ j A) :=
+  symOpLinear_map ht.pairForm1_map (ht.hessianDifferenceFormWith_map hφ j) A
+
 /-- **`K(U, j)` is intertwined**: `K(d', e₁ j) e₁ = e₁ K(d, j)`. -/
 theorem hessianDifference_map (j A : F1) :
     d'.hessianDifference hG (e₁ j) (e₁ A) = e₁ (d.hessianDifference hG j A) :=
-  symOpLinear_map ht.pairForm1_map (ht.hessianDifferenceForm_map j) A
+  ht.hessianDifferenceWith_map ht.gaugeParameter_map j A
 
 /-! ### `Δ'_π(U, j)`, `Δ^{(2)}_π(U, j)` and `X(U, j)` -/
 
@@ -157,11 +185,17 @@ theorem delta2piAt_map (j A : F1) :
   simp only [Data.delta2piAt_apply, LinearMap.comp_apply, ht.Pcal_map, ht.delta2At_map,
     ht.PcalT_map]
 
+/-- **`X_φ(U, j) = K_φ(U, j) - Δ'_π(U, j) - Δ^{(2)}_π(U, j)` is intertwined for intertwined gauge
+parameters.** -/
+theorem stepDefectWith_map {φ φ' : F1 →ₗ[ℂ] F0} (hφ : ∀ A, φ' (e₁ A) = e₀ (φ A)) (j A : F1) :
+    d'.stepDefectWith hG φ' (e₁ j) (e₁ A) = e₁ (d.stepDefectWith hG φ j A) := by
+  simp only [Data.stepDefectWith, LinearMap.sub_apply, ht.hessianDifferenceWith_map hφ,
+    ht.deltaPiAt_map, ht.delta2piAt_map, map_sub]
+
 /-- **`X(U, j) = K(U, j) - Δ'_π(U, j) - Δ^{(2)}_π(U, j)` is intertwined.** -/
 theorem stepDefect_map (j A : F1) :
-    d'.stepDefect hG (e₁ j) (e₁ A) = e₁ (d.stepDefect hG j A) := by
-  simp only [Data.stepDefect, LinearMap.sub_apply, ht.hessianDifference_map, ht.deltaPiAt_map,
-    ht.delta2piAt_map, map_sub]
+    d'.stepDefect hG (e₁ j) (e₁ A) = e₁ (d.stepDefect hG j A) :=
+  ht.stepDefectWith_map ht.gaugeParameter_map j A
 
 /-- **`DRD^*` is intertwined.** -/
 theorem DRD_map (A : F1) : DRD S hG d' (e₁ A) = e₁ (DRD S hG d A) := by
@@ -175,15 +209,50 @@ private theorem one_sub_gaugeProjection_map (A : F1) :
   rw [LinearMap.sub_apply, one_apply_eq_self, ht.gaugeProjection_map, LinearMap.sub_apply,
     one_apply_eq_self, map_sub]
 
+/-- **The form of `h_φ` is invariant for intertwined gauge parameters, where the Hessian is
+intertwined**, before compression. -/
+theorem gaugeInvariantHessianFormWith_map {φ φ' : F1 →ₗ[ℂ] F0}
+    (hφ : ∀ A, φ' (e₁ A) = e₀ (φ A))
+    (hhess : ∀ A, hessLin (aC S) hG (aC_ne S) d'.U (e₁ A) = e₁ (hessLin (aC S) hG (aC_ne S) d.U A))
+    (x y : F1) :
+    d'.gaugeInvariantHessianFormWith hG φ' (e₁ x) (e₁ y) =
+      d.gaugeInvariantHessianFormWith hG φ x y := by
+  simp only [Data.gaugeInvariantHessianFormWith_apply, hφ, ht.D0L_map, ← map_sub, hhess,
+    ht.pairForm1_map]
+
+/-- **`h_φ = (1 - Dφ)^T 𝐇 (1 - Dφ)` is intertwined for intertwined gauge parameters, where the
+Hessian is**, before compression. -/
+theorem gaugeInvariantHessianWith_map {φ φ' : F1 →ₗ[ℂ] F0} (hφ : ∀ A, φ' (e₁ A) = e₀ (φ A))
+    (hhess : ∀ A, hessLin (aC S) hG (aC_ne S) d'.U (e₁ A) = e₁ (hessLin (aC S) hG (aC_ne S) d.U A))
+    (A : F1) :
+    d'.gaugeInvariantHessianWith hG φ' (e₁ A) = e₁ (d.gaugeInvariantHessianWith hG φ A) :=
+  symOp_map ht.pairForm1_map (ht.gaugeInvariantHessianFormWith_map hφ hhess) A
+
+/-- **`G₁(U, j)⁻¹ = h_φ + DRD^* + 𝖺Q^*Q + X_φ(U, j)` is intertwined for intertwined gauge
+parameters, where the Hessian is**, the current going to `e₁ j`. -/
+theorem stepG1InvWith_map {φ φ' : F1 →ₗ[ℂ] F0} (hφ : ∀ A, φ' (e₁ A) = e₀ (φ A))
+    (hhess : ∀ A, hessLin (aC S) hG (aC_ne S) d'.U (e₁ A) = e₁ (hessLin (aC S) hG (aC_ne S) d.U A))
+    (j A : F1) :
+    d'.stepG1InvWith hG φ' (e₁ j) (e₁ A) = e₁ (d.stepG1InvWith hG φ j A) := by
+  simp only [Data.stepG1InvWith, LinearMap.add_apply, map_add,
+    ht.gaugeInvariantHessianWith_map hφ hhess, ht.DRD_map, ht.constraintOp_map,
+    ht.stepDefectWith_map hφ]
+
+/-- **`G₁(U, j)` for intertwined gauge parameters is intertwined, where the Hessian is**:
+`G₁^{φ'}(d', e₁ j) = e₁ G₁^φ(d, j) e₁⁻¹`. -/
+theorem stepG1With_eq {φ φ' : F1 →ₗ[ℂ] F0} (hφ : ∀ A, φ' (e₁ A) = e₀ (φ A))
+    (hhess : ∀ A, hessLin (aC S) hG (aC_ne S) d'.U (e₁ A) = e₁ (hessLin (aC S) hG (aC_ne S) d.U A))
+    (j : F1) : d'.stepG1With hG φ' (e₁ j) = e₁.conj (d.stepG1With hG φ j) :=
+  cdrazin_conj_of_compress e₁ ((e₁.eq_conj_iff).2 ht.piF1_map) ((e₁.eq_conj_iff).2 fun A ↦ by
+    simp only [mul_apply_eq_comp, ht.piF1_map, ht.stepG1InvWith_map hφ hhess])
+
 /-- **`h = (1 - Π_D)^T 𝐇 (1 - Π_D)` is intertwined where the Hessian is**, before compression (as
 for the gauge action, `SFCov.hessOp_gauge_of_mem_lieCStabilizer`). -/
 theorem gaugeInvariantHessian_map
     (hhess : ∀ A, hessLin (aC S) hG (aC_ne S) d'.U (e₁ A) = e₁ (hessLin (aC S) hG (aC_ne S) d.U A))
     (A : F1) :
     d'.gaugeInvariantHessian hG (e₁ A) = e₁ (d.gaugeInvariantHessian hG A) :=
-  symOp_map ht.pairForm1_map (fun x y ↦ by
-    simp only [Data.gaugeInvariantHessianForm, LinearMap.compl₁₂_apply, LinearMap.comp_apply,
-      ht.one_sub_gaugeProjection_map, hhess, ht.pairForm1_map]) A
+  ht.gaugeInvariantHessianWith_map ht.gaugeParameter_map hhess A
 
 omit ht [NeZero N] in
 /-- Where `D` maps the compressed `0`-forms to compressed `1`-forms, `(1 - Π_D) A` is compressed

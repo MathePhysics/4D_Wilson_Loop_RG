@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.EffectiveAction
 public import CoreLean.WilsonLoop.Core.CubeUnion
 
-@[expose] public section
-
 /-!
 # The collection of the terms of the operation — the depth `D_j`, `X^{(D_j)}`, collected domains
 
@@ -20,7 +18,7 @@ no term of the `𝐑`-part `𝐑_n` of a density (`def:density`(iii)).
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.CubeSystem.contractIter`: `X ↦ X^{(D)}`, from `π_j` to `π_{j+D}`.
+* `CoreLean.WilsonLoop.CubeSystem.contractTo`: `X ↦ X^{(m - j)}`, from `π_j` to `π_m`.
 * `CoreLean.WilsonLoop.CollectionRadii`: the radii `ρ₀, ρ₁, ρ₂`, the number `θ` and the numbers
   `ρ̄` of `def:collection`; `CollectionRadii.IsDepth` (the four conditions `eq:collection-depth`),
   `CollectionRadii.depth` (`D_j`), `CollectionRadii.collectScale` (`m_j`).
@@ -31,12 +29,13 @@ no term of the `𝐑`-part `𝐑_n` of a density (`def:density`(iii)).
 
 ## Main results
 
-* `CoreLean.WilsonLoop.CubeSystem.IsConn.contractIter`: `X^{(D)}` of a connected union is
-  connected (`CoreLean.WilsonLoop.CubeGrid.IsConn.meet`, `lem:contracted-geometry`), so that
-  `X^{(D)} ∈ 𝐃_{j+D}` for `X ∈ 𝐃_j`.
-* `CoreLean.WilsonLoop.CubeSystem.linSizeRel_contractIter_succ_le`: one step of `X ↦ X^{(D)}`
+* `CoreLean.WilsonLoop.CubeSystem.IsConn.contractTo`, `CubeSystem.contractTo_mem_domains`:
+  `X^{(D)}` of a connected union is connected (`CoreLean.WilsonLoop.CubeGrid.IsConn.meet`,
+  `lem:contracted-geometry`), so that `X^{(D)} ∈ 𝐃_m` for `X ∈ 𝐃_j`.
+* `CoreLean.WilsonLoop.CubeSystem.linSizeRel_contractTo_succ_le`: one step of `X ↦ X^{(D)}`
   contracts the linear size (`lem:contracted-geometry`(iii)).
-* `CoreLean.WilsonLoop.CubeSystem.unionSites_subset_contractIter`: `X ⊆ X^{(D)}`.
+* `CoreLean.WilsonLoop.CubeSystem.unionSites_subset_contractTo`,
+  `CubeSystem.unionSites_contractTo_subset`: `X ⊆ X^{(D)}`, and `X^{(D)}` increases with `D`.
 * `CoreLean.WilsonLoop.CollectionRadii.depth_le_iff`: `D_j ≤ D ↔ D` satisfies
   `eq:collection-depth`, for `D ≥ 1`; `CollectionRadii.two_le_depth`: `D_j ≥ 2` (`def:collection`).
 * `CoreLean.WilsonLoop.Label.isCollected_iff`: a connected domain is collected iff it is collected
@@ -46,12 +45,19 @@ no term of the `𝐑`-part `𝐑_n` of a density (`def:density`(iii)).
 
 ## Implementation notes
 
+* **The contraction is indexed by its target scale** (`contractTo hj hjm hm`, `j ≤ m ≤ k`), by
+  recursion on `m` (`Nat.leRec`), so that `X^{(D_j)}` of the scale `j` lies in the grid of the
+  scale `m_j` without a cast, and the domains of all the scales `j` with `m_j = n + 1` are
+  contracted into the same grid (`CubeSystem.secondFamily`, `Core/CollectedFamily.lean`).
 * `IsCollected` is defined for every union of cubes; the Core classifies the domains
   `X ⊆ Λ_j^{∼-1}` only, and these are the ones which the `𝐑`-part reads (`TermAction.rDomains`).
-* The collected family `eq:collected-terms` and the collected boundary terms
-  (`def:collection`(i), (ii)), and the clause of `def:density`(iii) which places the latter among
-  the boundary terms of the scale `m_j`, are not formalised here (ledger #113, gate #97).
+* The collected family `eq:collected-terms` is `RTermFamily.collect` (`Core/CollectedFamily.lean`).
+  The collected boundary terms (`def:collection`(ii)), and the clause of `def:density`(iii) which
+  places them among the boundary terms of the scale `m_j`, are not formalised (ledger #113,
+  gate #97).
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -65,18 +71,120 @@ namespace WilsonLoop
 
 namespace CubeSystem
 
+variable (C : CubeSystem) {j : ℕ} (hj : j ≤ C.k)
+
+/-- **`X^{(m - j)}`** (Core, `def:collection`, `lem:collected-terms`): the union of cubes of
+`π_m` obtained from a union `X` of cubes of `π_j`, `j ≤ m`, by `m - j` applications of the
+contraction `Z ↦ Z'` of `lem:contracted-geometry` (`CubeGrid.meet`), from the grid `π_i` to the
+grid `π_{i+1}`, `j ≤ i < m`.  It is indexed by the target scale `m`, so that the contractions
+of the scales `j` with `m_j = n + 1` all land in the grid of the scale `n + 1`. -/
+def contractTo {m : ℕ} (hjm : j ≤ m) (hm : m ≤ C.k) (X : Finset (C.pi j hj).Idx) :
+    Finset (C.pi m hm).Idx :=
+  Nat.leRec (motive := fun m _ ↦ (hm : m ≤ C.k) → Finset (C.pi m hm).Idx) (fun _ ↦ X)
+    (fun i _ Y hi ↦ CubeGrid.meet (C.pi i (by omega)) (C.pi (i + 1) hi) (Y (by omega))) hjm hm
+
+variable {C hj}
+
+@[simp]
+theorem contractTo_self (hm : j ≤ C.k) (X : Finset (C.pi j hj).Idx) :
+    C.contractTo hj le_rfl hm X = X := by
+  unfold contractTo
+  rw [Nat.leRec_self]
+
+theorem contractTo_succ {i : ℕ} (hji : j ≤ i) (hi : i + 1 ≤ C.k) (X : Finset (C.pi j hj).Idx) :
+    C.contractTo hj (hji.trans (Nat.le_succ i)) hi X =
+      CubeGrid.meet (C.pi i (by omega)) (C.pi (i + 1) hi) (C.contractTo hj hji (by omega) X) := by
+  unfold contractTo
+  rw [Nat.leRec_succ]
+
+theorem contractTo_mono {m : ℕ} (hjm : j ≤ m) (hm : m ≤ C.k) {X Y : Finset (C.pi j hj).Idx}
+    (hXY : X ⊆ Y) : C.contractTo hj hjm hm X ⊆ C.contractTo hj hjm hm Y := by
+  induction m, hjm using Nat.le_induction with
+  | base => simpa using hXY
+  | succ i hji ih =>
+    rw [contractTo_succ hji, contractTo_succ hji]
+    exact CubeGrid.meet_mono (ih (by omega))
+
+/-- `X^{(D)}` of a nonempty union is nonempty. -/
+theorem contractTo_nonempty {m : ℕ} (hjm : j ≤ m) (hm : m ≤ C.k) {X : Finset (C.pi j hj).Idx}
+    (hX : X.Nonempty) : (C.contractTo hj hjm hm X).Nonempty := by
+  induction m, hjm using Nat.le_induction with
+  | base => simpa using hX
+  | succ i hji ih =>
+    rw [contractTo_succ hji]
+    exact CubeGrid.meet_nonempty (ih (by omega))
+
+/-- **`X^{(D)}` of a connected union is connected** (`lem:contracted-geometry`): `X ∈ 𝐃_j` gives
+`X^{(D)} ∈ 𝐃_m`. -/
+theorem IsConn.contractTo {m : ℕ} (hjm : j ≤ m) (hm : m ≤ C.k) {X : Finset (C.pi j hj).Idx}
+    (hX : Cubes.IsConn X) : Cubes.IsConn (C.contractTo hj hjm hm X) := by
+  induction m, hjm using Nat.le_induction with
+  | base => simpa using hX
+  | succ i hji ih =>
+    rw [contractTo_succ hji]
+    exact CubeGrid.IsConn.meet (C.pi_side_dvd_pi_of_le (Nat.le_succ i) hm) (ih (by omega))
+
+/-- The domains `X ∈ 𝐃_j` are carried to domains `X^{(D)} ∈ 𝐃_m`. -/
+theorem contractTo_mem_domains {m : ℕ} (hjm : j ≤ m) (hm : m ≤ C.k) {X : Finset (C.pi j hj).Idx}
+    (hX : X ∈ Cubes.domains (C.pi j hj).num) :
+    C.contractTo hj hjm hm X ∈ Cubes.domains (C.pi m hm).num :=
+  Cubes.mem_domains.2 (IsConn.contractTo hjm hm (Cubes.mem_domains.1 hX))
+
+/-- **The sets `X^{(D)}` increase with the scale**, as sets of sites: `X^{(i - j)} ⊆ X^{(l - j)}`
+for `j ≤ i ≤ l`. -/
+theorem unionSites_contractTo_subset {i l : ℕ} (hji : j ≤ i) (hil : i ≤ l) (hl : l ≤ C.k)
+    (X : Finset (C.pi j hj).Idx) :
+    (C.pi i (hil.trans hl)).unionSites (C.contractTo hj hji (hil.trans hl) X) ⊆
+      (C.pi l hl).unionSites (C.contractTo hj (hji.trans hil) hl X) := by
+  induction l, hil using Nat.le_induction with
+  | base => exact Subset.rfl
+  | succ l hil ih =>
+    rw [contractTo_succ (hji.trans hil)]
+    exact (ih (by omega)).trans
+      (CubeGrid.unionSites_subset_meet (C.pi_side_dvd_pi_of_le (Nat.le_succ l) hl) _)
+
+/-- **`X ⊆ X^{(D)}`** as sets of sites (Core, the proof of `lem:collected-terms`(i)). -/
+theorem unionSites_subset_contractTo {m : ℕ} (hjm : j ≤ m) (hm : m ≤ C.k)
+    (X : Finset (C.pi j hj).Idx) :
+    (C.pi j hj).unionSites X ⊆ (C.pi m hm).unionSites (C.contractTo hj hjm hm X) := by
+  simpa using unionSites_contractTo_subset (C := C) le_rfl hjm hm X
+
+/-- **One step of `X ↦ X^{(D)}` contracts the linear size** (Core, `lem:contracted-geometry`(iii),
+used in `lem:collected-terms`): for a connected `X`, the contraction `X^{(i - j)}` to the scale `i`
+and a nonempty `D' ⊆ X^{(i - j)}`, `L d(X^{(i + 1 - j)}; D'') ≤ (1 + 486 / L) d(X^{(i - j)}; D')`,
+`D''` the contraction of `D'`. -/
+theorem linSizeRel_contractTo_succ_le {i : ℕ} (hji : j ≤ i) (hi : i + 1 ≤ C.k)
+    (X : Finset (C.pi j hj).Idx) (hX : Cubes.IsConn X)
+    {D' : Finset (C.pi i (by omega)).Idx} (hD' : D' ⊆ C.contractTo hj hji (by omega) X)
+    (hD'ne : D'.Nonempty) :
+    (C.L : ℝ) * (C.pi (i + 1) hi).linSizeRel (C.contractTo hj (hji.trans (Nat.le_succ i)) hi X)
+        (CubeGrid.meet (C.pi i (by omega)) (C.pi (i + 1) hi) D') ≤
+      (1 + 486 / (C.L : ℝ)) * (C.pi i (by omega)).linSizeRel
+        (C.contractTo hj hji (by omega) X) D' := by
+  have hs : (C.pi (i + 1) hi).side = (C.pi i (by omega)).side * C.L := by
+    rw [CubeSystem.pi_side, CubeSystem.pi_side, pow_succ, mul_assoc]
+  have := CubeGrid.linSizeRel_meet_le (g := C.pi i (by omega)) (G := C.pi (i + 1) hi)
+    (C.pi_side_dvd_pi_of_le (by omega) _)
+    (by rw [hs]; exact lt_mul_of_one_lt_right (C.pi _ _).side_pos C.one_lt_L)
+    (IsConn.contractTo hji (by omega) hX) hD' hD'ne
+  rw [hs, Nat.mul_div_cancel_left _ (C.pi _ _).side_pos] at this
+  rwa [contractTo_succ hji hi]
+
+end CubeSystem
+
+/-! ### Upstream's names, indexed by the depth -/
+
+namespace CubeSystem
+
 variable (C : CubeSystem)
 
-/-- **`X^{(D)}`** (Core, `def:collection`, `lem:collected-terms`): the union of cubes of `π_{j+D}`
-obtained from a union `X` of cubes of `π_j` by `D` applications of the contraction `Z ↦ Z'` of
-`lem:contracted-geometry`, from the grid `π_{j+l}` to the grid `π_{j+l+1}`, `l < D`. -/
+/-- **`X^{(D)}`, indexed by the depth `D`**: upstream's name for `contractTo`, `X^{(D)}` from the
+grid `π_j` to the grid `π_{j+D}`, by recursion on `D` (`contractIter_eq_contractTo`). -/
 def contractIter (j : ℕ) : (D : ℕ) → (h : j + D ≤ C.k) → Finset (C.pi j (by omega)).Idx →
     Finset (C.pi (j + D) h).Idx
   | 0, _, X => X
   | D + 1, h, X =>
     CubeGrid.meet (C.pi (j + D) (by omega)) (C.pi (j + D + 1) h) (contractIter j D (by omega) X)
-
-variable {C} {j : ℕ}
 
 @[simp]
 theorem contractIter_zero (h : j + 0 ≤ C.k) (X : Finset (C.pi j (by omega)).Idx) :
@@ -87,54 +195,30 @@ theorem contractIter_succ {D : ℕ} (h : j + (D + 1) ≤ C.k) (X : Finset (C.pi 
       CubeGrid.meet (C.pi (j + D) (by omega)) (C.pi (j + D + 1) h)
         (C.contractIter j D (by omega) X) := rfl
 
-theorem contractIter_mono {D : ℕ} (h : j + D ≤ C.k) {X Y : Finset (C.pi j (by omega)).Idx}
-    (hXY : X ⊆ Y) : C.contractIter j D h X ⊆ C.contractIter j D h Y := by
-  induction D with
-  | zero => exact hXY
-  | succ D ih => exact CubeGrid.meet_mono (ih (by omega) hXY)
+variable {C} {j : ℕ}
 
-/-- `X^{(D)}` of a connected union is connected: `X ∈ 𝐃_j` gives `X^{(D)} ∈ 𝐃_{j+D}`. -/
+/-- `X^{(D)}` indexed by the depth is `contractTo` to the scale `j + D`. -/
+theorem contractIter_eq_contractTo {D : ℕ} (h : j + D ≤ C.k)
+    (X : Finset (C.pi j (by omega)).Idx) :
+    C.contractIter j D h X = C.contractTo (by omega) (Nat.le_add_right j D) h X := by
+  induction D with
+  | zero => exact (contractTo_self (hj := by omega) h X).symm
+  | succ D ih =>
+    rw [contractTo_succ (Nat.le_add_right j D) h, ← ih]
+    rfl
+
+/-- `X^{(D)}` of a connected union is connected: upstream's name for `IsConn.contractTo`. -/
 theorem IsConn.contractIter {D : ℕ} (h : j + D ≤ C.k) {X : Finset (C.pi j (by omega)).Idx}
     (hX : Cubes.IsConn X) : Cubes.IsConn (C.contractIter j D h X) := by
-  induction D with
-  | zero => exact hX
-  | succ D ih =>
-    exact CubeGrid.IsConn.meet (C.pi_side_dvd_pi_of_le (by omega) _) (ih (by omega) hX)
+  rw [contractIter_eq_contractTo]
+  exact IsConn.contractTo (Nat.le_add_right j D) h hX
 
-theorem contractIter_nonempty {D : ℕ} (h : j + D ≤ C.k) {X : Finset (C.pi j (by omega)).Idx}
-    (hX : X.Nonempty) : (C.contractIter j D h X).Nonempty := by
-  induction D with
-  | zero => exact hX
-  | succ D ih => exact CubeGrid.meet_nonempty (ih (by omega) hX)
-
-/-- **`X ⊆ X^{(D)}`** as sets of sites (Core, the proof of `lem:collected-terms`(i)). -/
+/-- `X ⊆ X^{(D)}` as sets of sites: upstream's name for `unionSites_subset_contractTo`. -/
 theorem unionSites_subset_contractIter {D : ℕ} (h : j + D ≤ C.k)
     (X : Finset (C.pi j (by omega)).Idx) :
     (C.pi j (by omega)).unionSites X ⊆ (C.pi (j + D) h).unionSites (C.contractIter j D h X) := by
-  induction D with
-  | zero => exact Subset.rfl
-  | succ D ih =>
-    exact (ih (by omega) X).trans
-      (CubeGrid.unionSites_subset_meet (C.pi_side_dvd_pi_of_le (by omega) _) _)
-
-/-- **One step of `X ↦ X^{(D)}` contracts the linear size** (Core, `lem:contracted-geometry`(iii),
-used in `lem:collected-terms`): for a connected `X^{(D)}` and a nonempty `D' ⊆ X^{(D)}`,
-`L d(X^{(D+1)}; D'') ≤ (1 + 486 / L) d(X^{(D)}; D')`, `D''` the contraction of `D'`. -/
-theorem linSizeRel_contractIter_succ_le {D : ℕ} (h : j + (D + 1) ≤ C.k)
-    (X : Finset (C.pi j (by omega)).Idx) (hX : Cubes.IsConn X)
-    {D' : Finset (C.pi (j + D) (by omega)).Idx} (hD' : D' ⊆ C.contractIter j D (by omega) X)
-    (hD'ne : D'.Nonempty) :
-    (C.L : ℝ) * (C.pi (j + D + 1) h).linSizeRel (C.contractIter j (D + 1) h X)
-        (CubeGrid.meet (C.pi (j + D) (by omega)) (C.pi (j + D + 1) h) D') ≤
-      (1 + 486 / (C.L : ℝ)) * (C.pi (j + D) (by omega)).linSizeRel
-        (C.contractIter j D (by omega) X) D' := by
-  have hs : (C.pi (j + D + 1) h).side = (C.pi (j + D) (by omega)).side * C.L := by
-    rw [CubeSystem.pi_side, CubeSystem.pi_side, pow_succ, mul_assoc]
-  have := CubeGrid.linSizeRel_meet_le (g := C.pi (j + D) (by omega)) (G := C.pi (j + D + 1) h)
-    (C.pi_side_dvd_pi_of_le (by omega) _)
-    (by rw [hs]; exact lt_mul_of_one_lt_right (C.pi _ _).side_pos C.one_lt_L)
-    (IsConn.contractIter (j := j) (D := D) (show j + D ≤ C.k by omega) hX) hD' hD'ne
-  rwa [hs, Nat.mul_div_cancel_left _ (C.pi _ _).side_pos] at this
+  rw [contractIter_eq_contractTo]
+  exact unionSites_subset_contractTo (Nat.le_add_right j D) h X
 
 end CubeSystem
 
@@ -170,6 +254,24 @@ structure CollectionRadii where
 namespace CollectionRadii
 
 variable (R : CollectionRadii) (C : CubeSystem)
+
+/-- Radii of the collection which are all `1`, with `θ = 1/2`.  They are not the Core's, and serve
+where no condition reads them. -/
+def witness : CollectionRadii where
+  ρ₀ _ := 1
+  ρ₁ _ := 1
+  ρ₂ _ := 1
+  θ := 1 / 2
+  ρbar₀ := 1
+  ρbar₁ := 1
+  ρbar₂ := 1
+  ρ₀_pos _ := one_pos
+  ρ₁_pos _ := one_pos
+  ρ₂_pos _ := one_pos
+  θ_mem := by norm_num
+  ρbar₀_pos := one_pos
+  ρbar₁_pos := one_pos
+  ρbar₂_pos := one_pos
 
 theorem θ_pos : 0 < R.θ := lt_of_lt_of_le (by norm_num) R.θ_mem.1
 
@@ -221,6 +323,10 @@ variable (R C) in
 collected (Core, `def:collection`). -/
 def collectScale (j : ℕ) : ℕ := j + R.depth C j
 
+variable (R C) in
+theorem self_le_collectScale (j : ℕ) : j ≤ R.collectScale C j :=
+  Nat.le_add_right j _
+
 theorem one_le_depth (j : ℕ) : 1 ≤ R.depth C j := by
   classical exact (Nat.find_spec (exists_isDepth R C j)).1
 
@@ -259,12 +365,13 @@ namespace Label
 
 variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n) (R : CollectionRadii)
 
-/-- `X^{(D_j)}` as a set of sites of the torus, for `m_j ≤ n` (Core, `def:collection`). -/
+/-- `X^{(D_j)}` as a set of sites of the torus, for `m_j ≤ n` (Core, `def:collection`): the
+contraction of `X` to the scale `m_j`. -/
 def collectSites {j : ℕ} (hj : R.collectScale C j ≤ n) (X : Finset (C.pi j (by
     have := R.le_collectScale (C := C) j; have := ℓ.ord_le; omega)).Idx) :
     Finset (Site C.size) :=
   (C.pi (R.collectScale C j) (hj.trans ℓ.ord_le)).unionSites
-    (C.contractIter j (R.depth C j) (hj.trans ℓ.ord_le) X)
+    (C.contractTo _ (R.self_le_collectScale C j) (hj.trans ℓ.ord_le) X)
 
 /-- **A domain is collected** for the label (Core, `def:collection`): `m_j ≤ n` and `X^{(D_j)}`
 meets `Ω_{m_j}`; that is, it is collected in the interior or at the boundary
@@ -304,7 +411,7 @@ theorem not_isCollected_of_ord_zero (ℓ : Label C 0) : ¬ ℓ.IsCollected R j h
 /-- `X^{(D_j)}` of a nonempty union is nonempty. -/
 theorem collectSites_nonempty (h : R.collectScale C j ≤ n) (hX : X.Nonempty) :
     (ℓ.collectSites R h X).Nonempty := by
-  obtain ⟨c, hc⟩ := C.contractIter_nonempty (D := R.depth C j) (h.trans ℓ.ord_le) hX
+  obtain ⟨c, hc⟩ := C.contractTo_nonempty (R.self_le_collectScale C j) (h.trans ℓ.ord_le) hX
   exact ⟨_, CubeGrid.mem_unionSites.2 ((CubeGrid.cubeOf_centre c).symm ▸ hc)⟩
 
 /-- A domain collected in the interior is collected. -/

@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 
-@[expose] public section
-
 /-!
 # The Taylor polynomials of `x ↦ e^{ix}`, and the chord `‖e^{ix} - 1‖`
 
@@ -22,9 +20,11 @@ with the factor `e^{‖x‖}` (`Complex.norm_exp_sub_sum_le_norm_mul_exp`), whic
 * `Real.norm_exp_I_mul_ofReal_sub_sum_le`: the bound above.
 * `Real.norm_exp_I_mul_ofReal_sub_one_sub_le`, `Real.norm_exp_I_mul_ofReal_sub_quadratic_le`: the
   orders `2` and `3`, `‖e^{ix} - 1 - ix‖ ≤ x²/2` and `‖e^{ix} - (1 + ix - x²/2)‖ ≤ |x|³/6`.
+* `Real.abs_two_mul_sin_half_sub_le`: `|2 sin(x/2) - x| ≤ |x|³/24`, from `|y - sin y| ≤ |y|³/6`
+  (`Real.abs_sub_sin_le`).
 * `Real.norm_sub_norm_pow_three_div_le_norm_exp_I_mul_ofReal_sub_one`: the chord
   `‖e^{ix} - 1‖ = |2 sin(x/2)|` is at least `‖x‖ - ‖x‖³/24`, the lower partner of Mathlib's
-  `Real.norm_exp_I_mul_ofReal_sub_one_le`, from `|y - sin y| ≤ |y|³/6` (`Real.abs_sub_sin_le`).
+  `Real.norm_exp_I_mul_ofReal_sub_one_le`.
 
 ## Implementation notes
 
@@ -32,6 +32,8 @@ The remainder `R_n(x) = e^{ix} - Σ_{k<n} (ix)^k / k!` has `R_{n+1}' = i R_n`, `
 `R_n(-x) = conj R_n(x)`; the bound follows by induction on `n`, by the mean value inequality
 against `x^{n+1}/(n+1)!` on `[0, x]` (`image_norm_le_of_norm_deriv_right_le_deriv_boundary'`).
 -/
+
+@[expose] public section
 
 open Complex Finset
 
@@ -125,18 +127,20 @@ theorem norm_exp_I_mul_ofReal_sub_quadratic_le (x : ℝ) :
     ring
   rwa [e, show ((Nat.factorial 3 : ℕ) : ℝ) = 6 by norm_num [Nat.factorial]] at h
 
-/-- **The chord `‖e^{ix} - 1‖` is at least `‖x‖ - ‖x‖³/24`**, for every real `x`; the constant
-`1/24` is that of the Taylor expansion `2 sin(x/2) = x - x³/24 + O(x⁵)`. -/
+/-- **`2 sin(x/2)` is `x` up to `|x|³/24`**, for every real `x`; the constant `1/24` is that of
+the Taylor expansion `2 sin(x/2) = x - x³/24 + O(x⁵)`. -/
+theorem abs_two_mul_sin_half_sub_le (x : ℝ) : |2 * sin (x / 2) - x| ≤ |x| ^ 3 / 24 := by
+  have h := abs_sub_sin_le (x / 2)
+  rw [abs_sub_comm, abs_div, abs_two] at h
+  rw [show 2 * sin (x / 2) - x = 2 * (sin (x / 2) - x / 2) by ring, abs_mul, abs_two]
+  calc 2 * |sin (x / 2) - x / 2| ≤ 2 * ((|x| / 2) ^ 3 / 6) := by gcongr
+    _ = |x| ^ 3 / 24 := by ring
+
+/-- **The chord `‖e^{ix} - 1‖` is at least `‖x‖ - ‖x‖³/24`**, for every real `x`. -/
 theorem norm_sub_norm_pow_three_div_le_norm_exp_I_mul_ofReal_sub_one (x : ℝ) :
     ‖x‖ - ‖x‖ ^ 3 / 24 ≤ ‖cexp (I * x) - 1‖ := by
   rw [Complex.norm_exp_I_mul_ofReal_sub_one, Real.norm_eq_abs, Real.norm_eq_abs]
-  have h := abs_sub_sin_le (x / 2)
-  rw [abs_div, abs_two] at h
-  have h' : |x| - |2 * sin (x / 2)| ≤ |x - 2 * sin (x / 2)| := by
-    simpa using abs_sub_abs_le_abs_sub x (2 * sin (x / 2))
-  have e : |x - 2 * sin (x / 2)| = 2 * |x / 2 - sin (x / 2)| := by
-    rw [← abs_two, ← abs_mul, abs_two]
-    ring_nf
-  linarith
+  linarith [abs_sub_abs_le_abs_sub x (2 * sin (x / 2)), abs_sub_comm x (2 * sin (x / 2)),
+    abs_two_mul_sin_half_sub_le x, abs_mul (2 : ℝ) (sin (x / 2)), abs_two (α := ℝ)]
 
 end Real

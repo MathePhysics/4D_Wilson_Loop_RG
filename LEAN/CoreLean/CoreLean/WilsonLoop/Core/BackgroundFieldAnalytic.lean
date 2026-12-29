@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.StepDataBridge
 public import CoreLean.WilsonLoop.Core.TrivialBackgroundField
 public import CoreLean.WilsonLoop.Core.ZeroCoupling
 
-@[expose] public section
-
 /-!
 # The background field of a step is analytic in the data `e^{iB}` — `thm:background-field`(iii)
 
@@ -34,7 +32,8 @@ in `B` at `0`.
 * `CoreLean.WilsonLoop.DomainSeq.lieRows`: fields of `𝔤` on the lattices `T^{(j)}` as upstream's
   rows on the bonds of the layers of `D.toSeqDom`, a real linear map.
 * `CoreLean.WilsonLoop.DomainSeq.layerRows`: the same for a field on one lattice `T^{(j)}`, a
-  continuous real linear map.
+  continuous real linear map; `CoreLean.WilsonLoop.DomainSeq.formRows`: the rows of the
+  projection onto `𝔤` of a form with values in `M_N(ℂ)`.
 
 ## Main statements
 
@@ -67,6 +66,8 @@ in `B` at `0`.
 * Core, `thm:background-field`(iii), `eq:moved-minimiser`, `thm:minimiser`, `def:minimal`,
   `def:axial-gauge`, `def:step-setting`, `lem:action`(i), `def:polarisation`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator
@@ -115,6 +116,22 @@ theorem lieRows_toLBond (B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSp
   rw [lieRows_apply, D.lbondSite_toLBond]
   rfl
 
+variable (hG) in
+/-- **Rows of `𝔤` are the rows of a field of `𝔤`**, `0` off the bonds of the layers, with the same
+bound. -/
+theorem exists_lieRows_eq {b : LBond D.toSeqDom → Mat} (hb : ∀ c, b c ∈ G.lie) :
+    ∃ B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG,
+      D.lieRows hG B = b ∧ ∀ j b', ‖LieSpace.val (B j b')‖ ≤ ‖b‖ := by
+  classical
+  refine ⟨fun j b' ↦ if h : ∃ hj, b' ∈ D.layerBonds j hj then
+    LieSpace.mk (b (D.toLBond h.1 b' h.2)) (hb _) else 0, funext fun c ↦ ?_, fun j b' ↦ ?_⟩
+  · rw [lieRows_apply, dite_eq_left ⟨c.2.1, D.mem_layerBonds_lbondSite c⟩]
+    exact congrArg b (D.layerBondEquiv.right_inv c)
+  · dsimp only
+    split_ifs with h
+    · exact norm_le_pi_norm b _
+    · simp
+
 /-- The rows of a field of `𝔤` lie in `𝔤`. -/
 theorem lieRows_mem_lie (B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG)
     (c : LBond D.toSeqDom) : D.lieRows hG B c ∈ G.lie :=
@@ -146,6 +163,28 @@ of the trivial data and the rows of `B` (`retainedBackgroundMovedData`). -/
 theorem toLayer_expLayer (j : ℕ) (B : Fin 4 × Site (S.cellNum j) → LieSpace hG) :
     (Data.expLayer hG j B).toLayer D = retainedBackgroundMovedData 1 (D.layerRows hG j B) :=
   toLayer_expMul _ 1
+
+variable (D hG) in
+/-- **The rows of a form of the layer `j`**: upstream's rows (`layerRows`) of its projection onto
+`𝔤` (`projForm`), a continuous real linear function of the forms with values in `M_N(ℂ)`; for a
+form with values in `𝔤` they are its rows (`formRows_valForm`). -/
+def formRows (j : ℕ) : Form1 N (S.cellNum j) →L[ℝ] (LBond D.toSeqDom → Mat) :=
+  (D.layerRows hG j).comp (projForm hG)
+
+@[simp]
+theorem formRows_apply (j : ℕ) (B : Form1 N (S.cellNum j)) :
+    D.formRows hG j B = D.layerRows hG j (projForm hG B) :=
+  rfl
+
+@[simp]
+theorem formRows_valForm (j : ℕ) (A : Fin 4 × Site (S.cellNum j) → LieSpace hG) :
+    D.formRows hG j (valForm hG A) = D.layerRows hG j A := by
+  rw [formRows_apply, projForm_valForm]
+
+/-- The rows of a form take their values in `𝔤`. -/
+theorem formRows_mem_lie (j : ℕ) (B : Form1 N (S.cellNum j)) (c : LBond D.toSeqDom) :
+    D.formRows hG j B c ∈ G.lie :=
+  lieRows_mem_lie _ c
 
 /-! ### The background of a step as upstream's background field -/
 

@@ -2,9 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.Core.CubeUnion
 public import CoreLean.WilsonLoop.Core.Label
+public import CoreLean.WilsonLoop.Core.LayerCubes
 public import CoreLean.WilsonLoop.Core.StepSetting
-
-@[expose] public section
 
 /-!
 # The regions of a step
@@ -74,6 +73,10 @@ of the failing bonds, which is the field `fail` of a `StepChoice`; the set forme
 
 ## Main results
 
+* `CoreLean.WilsonLoop.Scales.mem_endCubes_singleton`,
+  `CoreLean.WilsonLoop.Scales.touch_of_mem_endCubes_singleton`: the cubes which contain an end of a
+  bond are the cubes of its two ends (`Scales.pointCube`), and they touch.
+* `Label.gaugePoints_eq_pointsIn` identifies the gauge fixing points with the points in `D₂`.
 * `CoreLean.WilsonLoop.Label.newΩ_subset_D₃`, `.D₃_subset_D₂`, `.D₂_subset_D₁`:
   `Ω_{n+1} ⊂ D₃ ⊂ D₂ ⊂ D₁`.
 * `CoreLean.WilsonLoop.Label.distGE_newΩ_Z`, `.distGE_newΩ_Q`, `.distGE_newΩ_P`,
@@ -106,6 +109,8 @@ of the failing bonds, which is the field `fail` of a `StepChoice`; the set forme
   `Core/StepCascade.lean`.
 -/
 
+@[expose] public section
+
 open Finset
 
 namespace CoreLean
@@ -137,6 +142,24 @@ theorem mem_endCubes {B : Finset (Fin 4 × Site (S.cellNum j))} {c : g.Idx} :
 theorem endCubes_mono {B B' : Finset (Fin 4 × Site (S.cellNum j))} (h : B ⊆ B') :
     S.endCubes j hj g B ⊆ S.endCubes j hj g B' :=
   union_subset_union (image_subset_image h) (image_subset_image h)
+
+/-- The cubes which contain an end of a bond of `T^{(j)}` are the cubes of its two ends. -/
+theorem mem_endCubes_singleton {b : Fin 4 × Site (S.cellNum j)} {c : g.Idx} :
+    c ∈ S.endCubes j hj g {b} ↔
+      S.pointCube j hj g b.2 = c ∨ S.pointCube j hj g (b.2 + unit _ b.1) = c := by
+  rw [mem_endCubes]
+  simp only [mem_singleton, exists_eq_left]
+  rfl
+
+/-- **The cubes of the ends of a bond of `T^{(j)}` touch each other**, in a grid whose side is a
+multiple of that of the cells: the ends lie in one cube or in two which touch. -/
+theorem touch_of_mem_endCubes_singleton (hg : (S.cells j hj).side ∣ g.side)
+    {b : Fin 4 × Site (S.cellNum j)} {c c' : g.Idx} (hc : c ∈ S.endCubes j hj g {b})
+    (hc' : c' ∈ S.endCubes j hj g {b}) : Touch c c' := by
+  have h := touch_pointCube_add_unit hg b.2 b.1
+  rcases mem_endCubes_singleton.1 hc with rfl | rfl <;>
+    rcases mem_endCubes_singleton.1 hc' with rfl | rfl
+  exacts [near_refl _ _, h, h.symm, near_refl _ _]
 
 end Scales
 
@@ -281,6 +304,14 @@ def D₂ : Finset (C.r (ord + 1) hk).Idx :=
 /-- `𝖯¹ = D₂^{(n+1)}`: the points of `T^{(n+1)}` in `D₂` (Core, `def:step-regions`(ii)). -/
 def gaugePoints : Finset (C.cells (ord + 1) hk).Idx :=
   univ.filter fun y => (C.cells (ord + 1) hk).centre y ∈ (C.r (ord + 1) hk).unionSites (ℓ.D₂ hk P)
+
+variable {P} in
+/-- The points `𝖯¹` of the gauge fixing are the points of `T^{(n+1)}` in `D₂`
+(`def:step-regions`(ii)). -/
+theorem gaugePoints_eq_pointsIn :
+    ℓ.gaugePoints hk P =
+      (C.cells (ord + 1) hk).pointsIn ((C.r (ord + 1) hk).unionSites (ℓ.D₂ hk P)) :=
+  rfl
 
 /-- **The points `𝖯¹ \ Ω_{n+1}`** (Core, `def:step-weights`(i)): the points of `T^{(n+1)}` in `D₂`
 whose cells do not lie in a region `Ω` (for `Ω = Ω_{n+1}`). -/

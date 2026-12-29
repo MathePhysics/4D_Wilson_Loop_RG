@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.FieldAverageLocality
 public import CoreLean.WilsonLoop.Core.MinimalOrbit
 public import CoreLean.WilsonLoop.Core.VariationalCovariance
 
-@[expose] public section
-
 /-!
 # What the constraints `𝔙_W(V)` read of the data, and their invariance under `𝒢_𝐁`
 
@@ -30,9 +28,10 @@ step "`u ∈ 𝒢_𝐁`, for which `V^u = V`" of the proof of `lem:problem-covar
 
 * `CoreLean.WilsonLoop.fieldsWithData_congr`: data which agree where the problem reads them have
   the same constraints `𝔙_W`.
-* `CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.fieldAverage_extend_eq`: on a set which
-  contains the blocks of the bonds of the layers with both ends in it, the average at such a bond
-  of a field on `W` does not depend on its continuation off `W`.
+* `CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.fieldAverage_extend_eq`: on a subset of
+  `W` which contains the blocks of the bonds of the layers with both ends in it, the average at such
+  a bond of a field on `W` does not depend on its continuation off `W`;
+  `averages_extend_eqOnLayers`: the same for the data `Data.averages`.
 * `CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.fieldsWithData_congr`: on such a set, data
   which agree at the bonds of the layers with both ends in it have the same constraints `𝔙_W`,
   whatever their backgrounds.
@@ -55,6 +54,8 @@ need not fix the background.
 * Core, `def:regular-fields`(ii), `def:support`(ii), `lem:average`(ii), the proof of
   `lem:problem-covariance`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 
@@ -140,18 +141,29 @@ theorem fieldsWithData_congr (h : V.EqOnProblem D W V') :
   rw [h.layer j hj b hb h1 h2]
 
 variable (hr) in
-/-- **The constraints of `𝔙_W(V)` do not see the continuation off `W`** (Core,
-`def:regular-fields`(ii), `def:support`(ii), with `lem:average`(ii)): on a set `W` which contains
-the blocks of the bonds of the layers with both ends in it, the average `M^j` at such a bond of a
-field on `W` continued off `W` by any background is the same. -/
-theorem DomainSeq.ContainsLayerBlocks.fieldAverage_extend_eq (hW : D.ContainsLayerBlocks W)
-    (U : SupportField G W) (B B' : GField G S.size) {j : ℕ} {hj : j ≤ S.k}
-    {b : Fin 4 × Site (S.cellNum j)} (hb : b ∈ D.layerBonds j hj)
-    (hb₁ : (S.cells j hj).centre b.2 ∈ W) (hb₂ : (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W) :
+/-- **The averages on the layers do not see the continuation off `W`** (Core,
+`def:regular-fields`(ii), `def:support`(ii), with `lem:average`(ii)): if `Y ⊆ W` contains the blocks
+of the bonds of the layers with both ends in `Y`, the average `M^j` at such a bond of a field on `W`
+continued off `W` by any background is the same.  For `Y = W` these are the averages which the
+constraints of `𝔙_W(V)` read. -/
+theorem DomainSeq.ContainsLayerBlocks.fieldAverage_extend_eq {Y : Finset (Site S.size)}
+    (hY : D.ContainsLayerBlocks Y) (hYW : Y ⊆ W) (U : SupportField G W) (B B' : GField G S.size)
+    {j : ℕ} {hj : j ≤ S.k} {b : Fin 4 × Site (S.cellNum j)} (hb : b ∈ D.layerBonds j hj)
+    (hb₁ : (S.cells j hj).centre b.2 ∈ Y) (hb₂ : (S.cells j hj).centre (b.2 + unit _ b.1) ∈ Y) :
     fieldAverage S hr j hj (U.extend B) b.1 b.2 = fieldAverage S hr j hj (U.extend B') b.1 b.2 :=
   fieldAverage_apply_congr_of_bondCells S hr hj b fun _ _ hx hx' ↦
-    SupportField.extend_congr B B' U (mem_bondsIn.2 ⟨hW j hj b hb hb₁ hb₂ hx,
-      hW j hj b hb hb₁ hb₂ hx'⟩)
+    SupportField.extend_congr B B' U (mem_bondsIn.2 ⟨hYW (hY j hj b hb hb₁ hb₂ hx),
+      hYW (hY j hj b hb hb₁ hb₂ hx')⟩)
+
+variable (hr) in
+/-- **The averages of two continuations agree on the layers** (Core, `def:support`(ii),
+`lem:average`(ii)): `fieldAverage_extend_eq` for the data `M^j` of the two fields. -/
+theorem DomainSeq.ContainsLayerBlocks.averages_extend_eqOnLayers {Y : Finset (Site S.size)}
+    (hY : D.ContainsLayerBlocks Y) (hYW : Y ⊆ W) (U : SupportField G W) (B B' : GField G S.size) :
+    (Data.averages hr (U.extend B)).EqOnLayers D Y (Data.averages hr (U.extend B')) :=
+  ⟨fun j hj b hb h₁ h₂ ↦ by
+    rw [Data.averages_apply_of_le hr _ hj, Data.averages_apply_of_le hr _ hj]
+    exact hY.fieldAverage_extend_eq hr hYW U B B' hb h₁ h₂⟩
 
 /-- **On a support, `𝔙_W(V)` depends only on the data at the bonds of the layers in `W`** (Core,
 `def:regular-fields`(ii), `def:support`(ii)): on a set `W` which contains the blocks of the bonds
@@ -162,7 +174,7 @@ theorem DomainSeq.ContainsLayerBlocks.fieldsWithData_congr (hW : D.ContainsLayer
   ext U
   simp only [fieldsWithData, Set.mem_ofPred_eq]
   refine forall₄_congr fun j hj b hb ↦ forall₂_congr fun hb₁ hb₂ ↦ ?_
-  rw [hW.fieldAverage_extend_eq hr U V.background V'.background hb hb₁ hb₂,
+  rw [hW.fieldAverage_extend_eq hr subset_rfl U V.background V'.background hb hb₁ hb₂,
     h.layer j hj b hb hb₁ hb₂]
 
 /-! ### The invariance under `𝒢_𝐁` -/

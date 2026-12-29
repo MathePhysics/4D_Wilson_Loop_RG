@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.LayerBondBridge
 public import CoreLean.WilsonLoop.Core.MinimalOrbit
 public import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
 
-@[expose] public section
-
 /-!
 # The determining set and `𝒢_𝐁` in upstream's terms — `FixesDetermining`
 
@@ -51,6 +49,8 @@ in particular for a reblocked sequence (`CoreLean.WilsonLoop.DomainSeq.detGauges
 
 * Core, `def:regular-fields`, `eq:layers`, `thm:minimiser`(ii), `thm:support`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -118,10 +118,11 @@ variable {G : GaugeGroup N}
 read on upstream's fine sites of `D.toSeqDom`, fixes the determining set if and only if
 `u ∈ 𝒢_𝐁` (Core, `def:regular-fields`). -/
 theorem fixesDetermining_iff_mem_detGauges (u : GaugeTransform G.carrier S.size) :
-    FixesDetermining D.toSeqDom (fun x ↦ (u (x.cast D.size_eq_N0.symm) : GLN)) ↔
-      u ∈ D.detGauges G := by
-  simp only [fixesDetermining_iff, Site.cast_cast, Site.cast_rfl, mem_detGauges,
-    OneMemClass.coe_eq_one]
+    FixesDetermining D.toSeqDom (Site.castGauge D.size_eq_N0 ⇑u) ↔ u ∈ D.detGauges G := by
+  simp only [fixesDetermining_iff, mem_detGauges]
+  refine forall₂_congr fun i hi ↦ forall₂_congr fun y _ ↦ ?_
+  rw [Site.castGauge_cast]
+  exact OneMemClass.coe_eq_one
 
 /-- A function on upstream's fine sites with values in `G` is a gauge transformation of our fine
 sites, transported along `S.size = N₀`. -/
@@ -143,13 +144,18 @@ theorem coe_gaugeOfFine_cast (u : Site (SequenceAverages.N0 D.toSeqDom) → GLN)
     (D.gaugeOfFine u hu (x.cast D.size_eq_N0.symm) : GLN) = u x := by
   rw [gaugeOfFine_apply, Site.cast_cast, Site.cast_rfl]
 
+/-- `gaugeOfFine u` transported back to upstream's fine lattice is `u`. -/
+@[simp]
+theorem castGauge_gaugeOfFine (u : Site (SequenceAverages.N0 D.toSeqDom) → GLN)
+    (hu : ∀ x, u x ∈ G.carrier) : Site.castGauge D.size_eq_N0 ⇑(D.gaugeOfFine u hu) = u :=
+  funext (D.coe_gaugeOfFine_cast u hu)
+
 /-- A function on upstream's fine sites with values in `G` which fixes the determining set is an
 element of `𝒢_𝐁`. -/
 theorem gaugeOfFine_mem_detGauges {u : Site (SequenceAverages.N0 D.toSeqDom) → GLN}
     (hu : ∀ x, u x ∈ G.carrier) (hfix : FixesDetermining D.toSeqDom u) :
     D.gaugeOfFine u hu ∈ D.detGauges G := by
-  rw [← fixesDetermining_iff_mem_detGauges]
-  simpa only [coe_gaugeOfFine_cast] using hfix
+  rwa [← fixesDetermining_iff_mem_detGauges, castGauge_gaugeOfFine]
 
 variable {W : Finset (Site S.size)}
 
@@ -174,7 +180,7 @@ theorem mem_orbit_detGauges_iff_toSupported {U U' : SupportField G W} :
     refine ⟨D.gaugeOfFine u huG, D.gaugeOfFine_mem_detGauges huG hfix,
       SupportField.toSupported_injective D.toSeqDom D.size_eq_N0 ?_⟩
     rw [U.toSupported_gauge D.toSeqDom D.size_eq_N0 (D.gaugeOfFine u huG), h]
-    simp only [coe_gaugeOfFine_cast]
+    exact congrArg (gaugeSupportedConfig _ _ · _) (D.castGauge_gaugeOfFine u huG).symm
 
 end DomainSeq
 

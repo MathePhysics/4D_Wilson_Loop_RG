@@ -56,7 +56,7 @@ theorem critical_regular_observation_estimate (G : GaugeGroup N)
       ∀ b, criticalRegularConstraintUses T c b → ‖(layerData T W b : Mat) - 1‖ ≤ κ) →
     β ≤ cRep → κ ≤ cRep →
     RetainedLandauGaugeAt T hG Ω[T] oneC W (α' + β) B₂ →
-    B₂ * (α' + β) ≤ a₅ → CriticalField T hG W → G.carrier ≤ G.complexified →
+    B₂ * (α' + β) ≤ a₅ → CriticalField T hG W →
     (∀ c : LBond T, QGood1 (hS T) T.mT T.k W c.scale c.val.2.2 (crd T c.scale c.val.2.1)) →
     X ≤ a₄ → C₆ * X ≤ 1 →
     10 * KH * e * Cs * L^2 ≤ 1 / (8 * (1 + CJ)) →
@@ -70,7 +70,7 @@ theorem critical_regular_observation_estimate (G : GaugeGroup N)
   refine ⟨cRep, hcRep, ?_⟩
   intro S T hT hL hk hDim hRM U P w hw hInj a₄ B_H C₆ a₅ B₅ C₅ α' B₂ θb θ d hSol hEst hLift hC₅eq
     hB hC₆ hC₅ hθ hθb z t r i k p hp m Cs Cax K₁ CJ α ε hCs hCax hK₁ hCJ hα hε
-    L K β κ X e KH B' εp W hEmpty hData hInner hβCut hκCut hLandau hSmall hCrit hComplex hRows
+    L K β κ X e KH B' εp W hEmpty hData hInner hβCut hκCut hLandau hSmall hCrit hRows
     hXa hXC₆ hr hXc hεp hStencil
   let inside (c : retainedLayerBonds T Ω[T]) := dist c.val.val.2.1 (T.ef z) ≤ (r : ℝ) * sp T.L T.k t
   let b (c : retainedLayerBonds T Ω[T]) := constraintField T .mean (layerData T W) (layerData T oneC) c.val
@@ -92,7 +92,7 @@ theorem critical_regular_observation_estimate (G : GaugeGroup N)
     (Real.exp_pos _).le hCax hK₁ hCs hα hε hC₆ hC₅ hCJ hr hXc
   have hρCut : ρ ≤ 1 / 512 := by linarith only [hρ.trans hεp]
   have hρEq : (1 + d.κ') * (1 + d.B) * (2 * d.κ + 18 * d.κ' + 72 * T.L / d.c₄) = C₅ := hC₅eq
-  have hBound := critical_regular_plaquette_of_observation_solution S T hG hL hk hComplex U P w hw hInj d
+  have hBound := critical_regular_plaquette_of_observation_solution S T hG hL hk U P w hw hInj d
     hSol hEst z r θ θb B_H K κ β hθ hθb hB hK hκ hβ hC₆ hLift i k p hp m inside
     hLandau hSmall hCrit hRows hAll hNear hFar hXa hXC₆ (hC₅eq ▸ hC₅)
     (by rw [hρEq]; exact hρCut) hStencil

@@ -3,8 +3,6 @@ module
 public import CoreLean.CompressedInverse
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
 
-@[expose] public section
-
 /-!
 # The compressed Drazin inverse: inverses taken block by block
 
@@ -39,13 +37,19 @@ other blocks (`cdrazin_apply_eq_of_eqOn`).
   `ΠTΠ + 1 - Π` is invertible.
 * `Commute.cdrazin_right`: an operator commuting with `Π` and `T` commutes with `cdrazin Π T`.
 * `CoreLean.CompressedInverse.P_cdrazin`, `cdrazin_P`: `Π cdrazin = cdrazin = cdrazin Π`.
+* `CoreLean.CompressedInverse.disjoint_ker_ckern`: `ΠTΠ + 1 - Π` is injective on every block on
+  which `ΠTΠ` is.
 * `CoreLean.CompressedInverse.cdrazin_apply_mem_of_mem`, `P_apply_cdrazin_apply_of_mem`,
   `eq_cdrazin_apply_iff_of_mem`: on an invariant block `W` on which `ΠTΠ` is injective,
   `x = cdrazin Π T y` is the unique `x ∈ W` with `Π x = x` and `Π T x = Π y`.
 * `CoreLean.CompressedInverse.cdrazin_apply_eq_of_eqOn`: two operators which agree on such a block
-  have the same compressed Drazin inverse there.
+  have the same compressed Drazin inverse there; `cinv_apply_eq_cdrazin_apply_of_eqOn`: where
+  `ΠTΠ + 1 - Π` is a unit (`eq_zero_of_isUnit_ckern`), the compressed inverse of `T` is there the
+  compressed Drazin inverse of any operator which agrees with `T` on the block.
 * `CoreLean.CompressedInverse.hdrazin_eq_Hop_of_isUnit`, `Q_hdrazin_of_mem`: `hdrazin` is `Hop`
   where `(Q G Q^*)⁻¹` exists, and `Q H = I` on every block on which `Q G Q^*` is injective.
+* `CoreLean.CompressedInverse.cdrazin_eq_comp_drazinInverse_comp_of_eq`:
+  `cdrazin Π T = i (r T i)ᴰ r` through an exact model `r i = 1`, `i r = Π` of the range of `Π`.
 * `CoreLean.CompressedInverse.cdrazin_conj_of_compress`, `cdrazin_conj`, `hdrazin_conj`: the
   compressed Drazin inverse and `hdrazin` commute with the conjugation by linear equivalences, as
   `cinv_conj`, `Hop_conj` for upstream's compressed inverse.
@@ -55,6 +59,8 @@ other blocks (`cdrazin_apply_eq_of_eqOn`).
 * Supplement `S-sec:symbols` ("Symbols").
 * Core `def:operators` (the compressed inverses of the concrete layer, `CONCRETE_LAYER.md`).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -79,6 +85,14 @@ theorem cdrazin_apply (x : V) : cdrazin P T x = P ((ckern P T).drazinInverse x) 
 inverse.** -/
 theorem cdrazin_eq_cinv_of_isUnit (h : IsUnit (ckern P T)) : cdrazin P T = cinv P T := by
   rw [cdrazin, cinv, Module.End.drazinInverse_of_isUnit _ h]
+
+omit [FiniteDimensional ℂ V] in
+/-- **Where the compressed kernel is a unit, `ΠT` has no kernel on the range of `Π`**: the
+converse of `injective_ckern`. -/
+theorem eq_zero_of_isUnit_ckern (hK : IsUnit (ckern P T)) {x : V} (hx : P x = x)
+    (hTx : P (T x) = 0) : x = 0 := by
+  refine ((Module.End.isUnit_iff _).1 hK).injective ?_
+  rw [ckern_apply, hx, hTx, sub_self, add_zero, map_zero]
 
 /-- **An operator commuting with `Π` and `T` commutes with the compressed Drazin inverse**, as the
 translations of a Bloch decomposition. -/
@@ -148,8 +162,10 @@ theorem cdrazin_P (x : V) : cdrazin P T (P x) = cdrazin P T x := by
   rw [cdrazin_apply, cdrazin_apply, ← h, hP]
 
 omit [FiniteDimensional ℂ V] in
-/-- `ΠTΠ + 1 - Π` is injective on a block on which `ΠTΠ` is injective. -/
-private theorem disjoint_ker_ckern {W : Submodule ℂ V}
+/-- **`ΠTΠ + 1 - Π` is injective on a block on which `ΠTΠ` is injective**: for an idempotent `Π`
+and a subspace `W` on which `x = Π x`, `Π T x = 0` force `x = 0`, the kernel of `ckern Π T` meets
+`W` only in `0`. -/
+theorem disjoint_ker_ckern {W : Submodule ℂ V}
     (hinj : ∀ x ∈ W, P x = x → P (T x) = 0 → x = 0) :
     Disjoint W (LinearMap.ker (ckern P T)) := by
   refine Submodule.disjoint_def.2 fun x hx hKx ↦ ?_
@@ -208,6 +224,19 @@ theorem cdrazin_apply_eq_of_eqOn {T' : Module.End ℂ V} {W : Submodule ℂ V}
   have h3 := P_apply_cdrazin_apply_of_mem hP hPW hTW hinj hy
   exact (eq_cdrazin_apply_iff_of_mem hP hPW hT'W hinj' h1 hy).2 ⟨h2, by rw [← heq _ h1 h2, h3]⟩
 
+/-- **A compressed inverse is the compressed Drazin inverse of any operator which agrees with it on
+an invariant subspace**: where `ΠTΠ + 1 - Π` is a unit, and `T'` agrees with `T` after `Π` on the
+compressed vectors of a subspace `W` invariant under `Π`, `T` and `T'`, the compressed inverse of
+`T` and the compressed Drazin inverse of `T'` agree on `W` (`cdrazin_apply_eq_of_eqOn`). -/
+theorem cinv_apply_eq_cdrazin_apply_of_eqOn (hK : IsUnit (ckern P T)) {T' : Module.End ℂ V}
+    {W : Submodule ℂ V}
+    (hPW : ∀ x ∈ W, P x ∈ W) (hTW : ∀ x ∈ W, T x ∈ W) (hT'W : ∀ x ∈ W, T' x ∈ W)
+    (heq : ∀ x ∈ W, P x = x → P (T x) = P (T' x)) {y : V} (hy : y ∈ W) :
+    cinv P T y = cdrazin P T' y := by
+  rw [← cdrazin_eq_cinv_of_isUnit hK]
+  exact cdrazin_apply_eq_of_eqOn hP hPW hTW hT'W heq
+    (fun _ _ hx hTx ↦ eq_zero_of_isUnit_ckern hK hx hTx) hy
+
 end Idem
 
 /-! ### `H = G Q^* (Q G Q^*)ᴰ` -/
@@ -240,6 +269,35 @@ theorem Q_hdrazin_of_mem (hPF : ∀ y, PF (PF y) = PF y) {W : Submodule ℂ F}
   P_apply_cdrazin_apply_of_mem (T := Q ∘ₗ G ∘ₗ Qs) hPF hPW hTW hinj hμ
 
 end Hop
+
+/-! ### Through a model of the range of `Π` -/
+
+section Model
+
+variable {W : Type*} [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W] {r : V →ₗ[ℂ] W}
+  {i : W →ₗ[ℂ] V}
+
+/-- **The compressed Drazin inverse through an exact model of the range of `Π`**: when `r i = 1`
+and `i r = Π`, `cdrazin Π T = i (r T i)ᴰ r` for every operator `T`, the analogue of
+`cinv_eq_comp_ringInverse_comp_of_eq` with no invertibility: `ΠTΠ = i (r T i) r` and the Drazin
+inverse is natural for `i` (`Module.End.drazinInverse_comp_of_comp_eq`). -/
+theorem cdrazin_eq_comp_drazinInverse_comp_of_eq (hri : r ∘ₗ i = LinearMap.id)
+    (hir : i ∘ₗ r = P) (T : Module.End ℂ V) :
+    cdrazin P T = i ∘ₗ Module.End.drazinInverse (r ∘ₗ T ∘ₗ i) ∘ₗ r := by
+  have hr (w : W) : r (i w) = w := LinearMap.congr_fun hri w
+  have hi (v : V) : i (r v) = P v := LinearMap.congr_fun hir v
+  have hP : IsIdempotentElem P := LinearMap.ext fun v ↦ by
+    change P (P v) = P v
+    rw [← hi, ← hi, hr]
+  have hc : (P * T * P) ∘ₗ i = i ∘ₗ (r ∘ₗ T ∘ₗ i) := LinearMap.ext fun w ↦ by
+    change P (T (P (i w))) = i (r (T (i w)))
+    rw [← hi (i w), hr, hi]
+  refine LinearMap.ext fun v ↦ ?_
+  rw [← cdrazin_P (fun x ↦ LinearMap.congr_fun hP.eq x), cdrazin_eq_drazinInverse hP, ← hi,
+    Module.End.drazinInverse_apply_of_comp_eq hc]
+  rfl
+
+end Model
 
 /-! ### Conjugation -/
 

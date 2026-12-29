@@ -7,8 +7,6 @@ public import Mathlib.LinearAlgebra.Charpoly.BaseChange
 public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
-@[expose] public section
-
 /-!
 # The roots of the characteristic polynomial of a bounded linear map
 
@@ -59,6 +57,8 @@ satisfies `T (u z) = u (μ z)`; the bound `|μ| ≤ K` then follows from the ope
   eigenvalues being of a modulus of at most the norm", and `|tr log (I + E_c)| ≤ d/3` for
   `‖E_c‖ ≤ 1/4`.
 -/
+
+@[expose] public section
 
 open Polynomial Module
 
@@ -338,6 +338,24 @@ theorem abs_log_abs_det_one_add_le_of_norm_comp_le (T : E →ₗ[ℝ] E) (hι : 
     have hl : Real.log (1 + ε) ≤ ε := by
       linarith [Real.log_le_sub_one_of_pos (by linarith : (0 : ℝ) < 1 + ε)]
     nlinarith [mul_le_mul_of_nonneg_left (hl.trans hq) hd]
+
+/-- **`|det D| ≤ (1 + ε)^d`** if `‖ι (D x - x)‖ ≤ ε ‖ι x‖` for an injective linear map `ι` into a
+normed space (`abs_det_one_add_le_of_norm_comp_le` at `D - 1`). -/
+theorem abs_det_le_of_norm_comp_sub_le (D : E →ₗ[ℝ] E) (hι : Function.Injective ι) {ε : ℝ}
+    (hD : ∀ x, ‖ι (D x - x)‖ ≤ ε * ‖ι x‖) : |LinearMap.det D| ≤ (1 + ε) ^ finrank ℝ E := by
+  have h := abs_det_one_add_le_of_norm_comp_le (D - 1) hι fun x ↦ by
+    simpa only [LinearMap.sub_apply, one_apply_eq_self] using hD x
+  rwa [add_sub_cancel] at h
+
+/-- **`|log |det D|| ≤ d ε / (1 - ε)`** if `‖ι (D x - x)‖ ≤ ε ‖ι x‖` with `0 ≤ ε < 1`, for an
+injective linear map `ι` into a normed space (`abs_log_abs_det_one_add_le_of_norm_comp_le` at
+`D - 1`). -/
+theorem abs_log_abs_det_le_of_norm_comp_sub_le (D : E →ₗ[ℝ] E) (hι : Function.Injective ι)
+    {ε : ℝ} (hε₀ : 0 ≤ ε) (hε₁ : ε < 1) (hD : ∀ x, ‖ι (D x - x)‖ ≤ ε * ‖ι x‖) :
+    |Real.log (|LinearMap.det D|)| ≤ finrank ℝ E * (ε / (1 - ε)) := by
+  have h := abs_log_abs_det_one_add_le_of_norm_comp_le (D - 1) hι hε₀ hε₁ fun x ↦ by
+    simpa only [LinearMap.sub_apply, one_apply_eq_self] using hD x
+  rwa [add_sub_cancel] at h
 
 end Real
 

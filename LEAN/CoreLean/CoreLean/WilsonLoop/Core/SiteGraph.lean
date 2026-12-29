@@ -2,9 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.Filling
 public import CoreLean.WilsonLoop.Core.SiteSets
-public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.WallConnectedSets
 
 /-!
 # The neighbour graph of the sites; sets which a gap cannot split
@@ -31,6 +29,11 @@ positive distance from the rest of `Z` only if it lies in `Y`.
   is closed under the neighbours in it contains it or misses it.
 * `CoreLean.WilsonLoop.IsDinfPreconnected.subset_or_disjoint_of_distGE`: a preconnected set in
   `Z` lies in, or misses, a part `Y` of `Z` at a positive distance from `Z \ Y`.
+* `CoreLean.WilsonLoop.IsDinfPreconnected.exists_boundary_pair`: a preconnected set meeting `Y` and
+  its complement has a site of `Y` next to a site outside (a discrete intermediate value theorem);
+  `CoreLean.WilsonLoop.exists_boundary_pair_dinf_le`: the same in a ball, and
+  `CoreLean.WilsonLoop.CubeGrid.IsUnion.inter_of_distGE`: a union of cubes cut by a set whose
+  boundary it avoids is a union of cubes.
 * `CoreLean.WilsonLoop.IsDinfPreconnected.union`,
   `CoreLean.WilsonLoop.isDinfPreconnected_biUnion`,
   `CoreLean.WilsonLoop.isDinfPreconnected_biUnion_of_descent`: unions of preconnected pieces
@@ -48,6 +51,8 @@ point in common, so a preconnected set of sites is a connected union of closed c
 use the topology of the torus.  The name avoids a clash with `Cubes.Linked`, the chains of cubes
 sharing a wall.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -138,6 +143,18 @@ theorem IsDinfPreconnected.subset_or_disjoint_of_distGE {A Y Z : Finset (Site n)
   refine isDinfPreconnected_iff.1 hA Y fun x _ y hy hxy hxY ↦ by_contra fun hyY ↦ ?_
   have := hY x hxY y (mem_sdiff.2 ⟨hAZ hy, hyY⟩)
   omega
+
+/-- **A preconnected set meeting `Y` and its complement has a site of `Y` next to a site outside
+`Y`** (a discrete intermediate value theorem: "a path from a point of `Y` to a point of its
+complement passes next to the boundary of `Y`"). -/
+theorem IsDinfPreconnected.exists_boundary_pair {A : Finset (Site n)} (hA : IsDinfPreconnected A)
+    (Y : Finset (Site n)) {x w : Site n} (hx : x ∈ A) (hw : w ∈ A) (hxY : x ∈ Y) (hwY : w ∉ Y) :
+    ∃ z ∈ A, ∃ z' ∈ A, z ∈ Y ∧ z' ∉ Y ∧ dinf z z' ≤ 1 := by
+  by_contra! hc
+  rcases isDinfPreconnected_iff.1 hA Y fun u hu v hv huv huY ↦
+      by_contra fun hvY ↦ (hc u hu v hv huY hvY).not_ge huv with h | h
+  · exact hwY (h hw)
+  · exact disjoint_left.1 h hx hxY
 
 /-! ### Unions of preconnected sets -/
 
@@ -258,6 +275,16 @@ theorem isDinfPreconnected_siteBox (c : Site n) (ρ : ℕ) : IsDinfPreconnected 
     · rw [Function.update_of_ne hν, sub_self, cd_zero]
       exact zero_le_one
 
+/-- **A site of `Y` and a site outside give a site of `Y` next to a site outside, no farther from
+the first than the second is** (`IsDinfPreconnected.exists_boundary_pair` in the ball of the
+centre `x` and the radius `|w - x|_∞`). -/
+theorem exists_boundary_pair_dinf_le (Y : Finset (Site n)) {x w : Site n} (hxY : x ∈ Y)
+    (hwY : w ∉ Y) :
+    ∃ z z', z ∈ Y ∧ z' ∉ Y ∧ dinf z z' ≤ 1 ∧ dinf z x ≤ dinf w x ∧ dinf z' x ≤ dinf w x := by
+  obtain ⟨z, hz, z', hz', h⟩ := (isDinfPreconnected_siteBox x (dinf w x)).exists_boundary_pair Y
+    (self_mem_siteBox x _) (mem_siteBox.2 le_rfl) hxY hwY
+  exact ⟨z, z', h.1, h.2.1, h.2.2, mem_siteBox.1 hz, mem_siteBox.1 hz'⟩
+
 namespace CubeGrid
 
 variable (g : CubeGrid n)
@@ -299,36 +326,29 @@ theorem isDinfPreconnected_unionSites_of_isConn {B : Finset g.Idx} (hB : Cubes.I
   exact hr.lift Subtype.val fun u v huv ↦ ⟨u.2, v.2, huv⟩
 
 /-- **The union of the cubes of a box is preconnected** (the box `c + t`, `0 ≤ t_μ < l_μ`, of
-`Cubes.box`): a cube of the box other than its corner `c` touches the cube one step closer to the
-corner. -/
+`Cubes.box`, which is connected if it is nonempty, `Cubes.isConn_box`). -/
 theorem isDinfPreconnected_unionSites_box (c : g.Idx) (l : Fin 4 → ℕ) :
     IsDinfPreconnected (g.unionSites (Cubes.box c l)) := by
-  refine g.isDinfPreconnected_unionSites_of_descent c (fun d ↦ ∑ μ, (d μ - c μ).val)
-    fun d hd hdc ↦ ?_
-  obtain ⟨μ, hμ⟩ := Function.ne_iff.1 hdc
-  have hμ' : d μ - c μ ≠ 0 := sub_ne_zero.2 hμ
-  have hd' := Cubes.mem_box.1 hd
-  refine ⟨d - Pi.single μ 1, Cubes.mem_box.2 fun ν ↦ ?_, ?_, ?_⟩
-  · rw [Cubes.mem_arc]
-    rcases eq_or_ne ν μ with rfl | hν
-    · rw [Pi.sub_apply, Pi.single_eq_same, sub_right_comm]
-      exact (ZMod.val_sub_one_lt hμ').trans (Cubes.mem_arc.1 (hd' ν))
-    · rw [Pi.sub_apply, Pi.single_eq_of_ne hν, sub_zero]
-      exact Cubes.mem_arc.1 (hd' ν)
-  · refine Finset.sum_lt_sum (fun ν _ ↦ ?_) ⟨μ, mem_univ _, ?_⟩
-    · rcases eq_or_ne ν μ with rfl | hν
-      · rw [Pi.sub_apply, Pi.single_eq_same, sub_right_comm]
-        exact (ZMod.val_sub_one_lt hμ').le
-      · rw [Pi.sub_apply, Pi.single_eq_of_ne hν, sub_zero]
-    · rw [Pi.sub_apply, Pi.single_eq_same, sub_right_comm]
-      exact ZMod.val_sub_one_lt hμ'
-  · refine Cubes.near_iff.2 fun ν ↦ ?_
-    rw [Pi.sub_apply, sub_sub_cancel]
-    rcases eq_or_ne ν μ with rfl | hν
-    · rw [Pi.single_eq_same]
-      exact Cubes.cd_one_le
-    · rw [Pi.single_eq_of_ne hν, cd_zero]
-      exact zero_le_one
+  rcases (Cubes.box c l).eq_empty_or_nonempty with h | h
+  · rw [h, unionSites_eq_biUnion, biUnion_empty]
+    exact isDinfPreconnected_empty
+  · exact g.isDinfPreconnected_unionSites_of_isConn (Cubes.isConn_box h)
+
+variable {g}
+
+/-- **A union of cubes cut by a set whose boundary it avoids**: if `X` is a union of cubes of a
+grid and the sites of `Y` in `X` are not next to `Yᶜ`, then `X ∩ Y` is a union of cubes, each cube
+of `X` lying in `Y` or missing it (the Core, the proof of `lem:join-plaquettes`: "a cube of `Ω_i`
+lies in `𝖸 \ 𝖪` or does not meet `𝖸`"). -/
+theorem IsUnion.inter_of_distGE {X Y : Finset (Site n)} (hX : g.IsUnion X)
+    (h : DistGE 1 Yᶜ (Y ∩ X)) : g.IsUnion (X ∩ Y) := fun x hx ↦ by
+  have hQ := hX x (mem_inter.1 hx).1
+  refine subset_inter hQ fun w hw ↦ by_contra fun hwY ↦ ?_
+  obtain ⟨z, hz, z', -, hzY, hz'Y, hzz'⟩ := (g.isDinfPreconnected_sites _).exists_boundary_pair Y
+    (mem_sites_cubeOf x) hw (mem_inter.1 hx).2 hwY
+  have := h z' (mem_compl.2 hz'Y) z (mem_inter.2 ⟨hzY, hQ hz⟩)
+  rw [dinf_comm] at this
+  omega
 
 end CubeGrid
 

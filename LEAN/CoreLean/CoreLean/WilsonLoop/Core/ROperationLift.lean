@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.ROperationDensity
 public import CoreLean.WilsonLoop.Core.ROperationOrder
 public import CoreLean.WilsonLoop.Core.TermConstruction
 
-@[expose] public section
-
 /-!
 # The terms of `𝐑ϱ` with their new labels, data and backgrounds — `thm:r-operation`(i)
 
@@ -37,16 +35,15 @@ the operation (`def:history`(iii)).
   the background of the new label at the new data (`Label.background`), the boundary fields of
   the formation at this background, the formation `Formation.operation`, and the history set of
   the base points in the history set of `τ_t` at which `χ_n(Ω_n)` does not vanish.
-* `Density.rOperationDensity`: the density with these terms and the couplings of `ϱ`.
 
 ## Main statements
 
-* `Density.toDensityExpansion_rOperationDensity`: the lift forgets to `Density.rOperation`, by
-  `rfl`; hence `toMeasure_rOperationDensity`, `isPositive_rOperationDensity` and
-  `toMeasure_rOperationDensity_apply_univ` (the total mass of `ϱ`, `lem:r-integrals`).
+* `Density.rOperationDensity`: the density with these terms and the couplings of `ϱ`, for given sets
+  `Θ` of the components which the operation may treat.
+* `CoreTerm.toDensityTerm_rOperationCoreTerm`: the lift forgets to `CoreTerm.rOperationTerm`, by
+  `rfl`.
 * `CoreTerm.data_eq_toBlock_rOperationCoreTerm`: the clause `IsDensityTerm.data_eq_toBlock` of
-  `def:density`(iv) for the new terms, from that of `τ_t`; at the level of a density,
-  `Density.IsDensity.data_eq_toBlock_rOperationDensity`.
+  `def:density`(iv) for the new terms, from that of `τ_t`.
 * `CoreTerm.hasAxialBackground_rOperationCoreTerm`,
   `CoreTerm.background_rOperationCoreTerm_of_ord_eq_zero`,
   `CoreTerm.boundaryField_rOperationCoreTerm_eq`: the clauses on the background and the boundary
@@ -59,9 +56,10 @@ the operation (`def:history`(iii)).
   variables of `τ_t` at the base point, and all the fields of the part.  The Core's terms of `𝐑ϱ`
   have the action of `thm:r-operation`(ii)–(iv) and, for a component of the second class, the
   pending variables of `𝐓'_n(Y)` (v); the fields of `𝐓'_n(X)` of the first class are integrated
-  out.  So the terms here do not satisfy `IsDensityTerm.integrand_eq`, and no `IsDensity` is
-  claimed for `Density.rOperationDensity`: it is the layer (i) of `thm:r-operation`, on which
-  (ii)–(v) and the exponentiation (`eq:r-exponentiation`) are to be built.
+  out.  So the terms here do not satisfy `IsDensityTerm.integrand_eq`, and they are not those of the
+  run: these are the terms `DensityTerm.ComponentForm.ROperationData.rCoreTerm` with the first class
+  integrated out (`Core/RIntegratedCoreTerm.lean`), whose integrals are computed from the terms
+  here (`Density.rOperationMean`, `Core/ROperationMean.lean`).
 * **The order of the components.**  The fields of a part follow the order `𝒳.toList` of the
   components (`Label.rComponentsTerm`).  The data, the background and the history set of the new
   terms are functions of the base point and of the block field, which do not depend on it; the
@@ -71,16 +69,9 @@ the operation (`def:history`(iii)).
   set `W⁺`, at the new data: the measurable axial minimiser at the orders `n ≥ 1`, the datum `V₀` at
   the order `0`, where the operation treats no component (`RChoice.one_le_of_mem`).
 * **The history set** asks, of the base point, the history of `τ_t` and `χ_n(Ω_n) ≠ 0`: these are
-  `def:history`(iii)(a) for the data of `τ_t` with `V_n` the block field.  That its data have a
-  history for the new formation, and that it carries almost every field at which the new
-  `χ_n(Ω_n)` does not vanish, are `IsDensityTerm.hasHistory_of_mem` and `IsDensityTerm.ae_history`
-  for the new terms, left to the next file (they need the geometry of `lem:box-tests`).
-  `ae_history` is taken for the measure of the part, which carries no old integrand: it asks that
-  `χ_n(Ω'_n) ≠ 0` at the new block field give `χ_n(Ω_n) ≠ 0` at the old one almost everywhere.
-  Besides the boxes, which `χ_n(Ω_n)` must not read, the next file must check the old cubes of
-  `𝗌_n` in `Ω_n` which lie in `Y^{∼-6}` for a component `Y` of the second class (the new `χ_n`
-  omits their factors), and the old factors whose cube `□^{∼4}` reaches the bonds of a box; if
-  either fails, the history set changes.
+  `def:history`(iii)(a) for the data of `τ_t` with `V_n` the block field.  The clauses
+  `IsDensityTerm.hasHistories` and `IsDensityTerm.ae_history` are proved for the terms of the
+  run (`Core/RIntegratedHistory.lean`, `Core/RIntegratedCoreTerm.lean`).
 * **Comparing with the old term.**  Compare the components of a new term with those of `τ_t`
   through `state_rOperationCoreTerm`, `data_rOperationCoreTerm`, `fluct_rOperationCoreTerm` and
   `pending_rOperationCoreTerm`, never by `rfl`: an equation `f (rOperationCoreTerm …) x = f t y`
@@ -88,13 +79,16 @@ the operation (`def:history`(iii)).
   which unfolds `Label.rComponentsTerm` along `𝒳.toList` and times out.  For the same reason
   `toDensityTerm_rOperationCoreTerm` is not a `simp` lemma.
 * **The isometries** `r` are parameters, one per term and component, as in `Density.rOperation`
-  (ledger #626); the state of the new terms does not read them.
+  (ledger #626); the state of the new terms does not read them.  The Core's mean over them, `𝔼_r`
+  of `def:r-operation`, is `Density.rOperationMean` (`Core/ROperationMean.lean`).
 
 ## References
 
 * Core, `def:r-operation`, `lem:r-integrals` and the text after it (the new label, data and
   background), `thm:r-operation`(i), `def:history`(iii), `def:density`(i), (iv).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 
@@ -133,6 +127,14 @@ theorem newData_self_of_mem (h : (μ, y) ∈ C.bondsMeeting n ℓ.ord_le ρ.regi
     ρ.newData V Vn n μ y = Vn μ y := by
   rw [newData, Data.piecewise_apply_of_mem ℓ.ord_le (by simpa using h), Function.update_self]
 
+/-- On the bonds of `T^{(n)}` in a treated component, the new data are the field `V_n`. -/
+theorem newData_self_of_mem_bondsWithin {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated)
+    {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)) :
+    ρ.newData V Vn n b.1 b.2 = Vn b.1 b.2 :=
+  newData_self_of_mem (Scales.mem_bondsMeeting.2
+    (.inl (unionSites_subset_region ρ hX (Scales.mem_bondsWithin.1 hb).1)))
+
 /-- On the bonds of `T^{(n)}` with no end in `𝒵`, the new data are the old ones. -/
 @[simp]
 theorem newData_self_of_notMem (h : (μ, y) ∉ C.bondsMeeting n ℓ.ord_le ρ.region) :
@@ -157,6 +159,16 @@ theorem newData_self :
   · rw [newData_self_of_mem h, GField.glue_of_mem h, GField.restrict_apply]
   · rw [newData_self_of_notMem h, GField.glue_of_notMem h]
 
+/-- The new datum of the layer `n` is the field `V_n`, if this agrees with the old datum on the
+bonds with no end in `𝒵`. -/
+theorem newData_self_eq
+    (h : ∀ b ∉ C.bondsMeeting n ℓ.ord_le ρ.region, V n b.1 b.2 = Vn b.1 b.2) :
+    ρ.newData V Vn n = Vn := by
+  funext μ y
+  by_cases hb : (μ, y) ∈ C.bondsMeeting n ℓ.ord_le ρ.region
+  · exact newData_self_of_mem hb
+  · exact (newData_self_of_notMem hb).trans (h _ hb)
+
 end Label.RChoice
 
 /-- **The new data are a measurable function of the old data and of the field `V_n`**
@@ -173,7 +185,8 @@ theorem _root_.Measurable.rChoice_newData {C : CubeSystem} {n : ℕ} {ℓ : Labe
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N} [CompactSpace G.carrier]
-  (P : ROperationParams) (𝔫 : StageNumbers C G) (s : ℝ)
+  (P : ROperationParams) (𝔫 : StageNumbers C G)
+  (r : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
 
 /-- **The projection of the fields of a part of `Π_{X ∈ l} 𝐑_X` to the fields of the base term is
 quasi measure preserving** (Core, `def:box-weight`(iv), `def:r-operation`(iii)): each `𝐑_X` takes
@@ -182,8 +195,8 @@ the measure `τ ⊗ κ(π ·)` of its pairs, whose first projection carries `τ`
 term holds at the base point of almost every field of the part. -/
 theorem quasiMeasurePreserving_rComponentsTermBase (l : List (Finset (C.pi n ℓ.ord_le).Idx))
     (𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (t : ExpansionTerm.{u} (GField G (C.cellNum n))) :
-    QuasiMeasurePreserving (ℓ.rComponentsTermBase P 𝔫 s l 𝒳₁ t)
-      (ℓ.rComponentsTerm P 𝔫 s l 𝒳₁ t).measure t.measure := by
+    QuasiMeasurePreserving (ℓ.rComponentsTermBase P 𝔫 r s l 𝒳₁ t)
+      (ℓ.rComponentsTerm P 𝔫 r s l 𝒳₁ t).measure t.measure := by
   induction l with
   | nil => exact QuasiMeasurePreserving.id _
   | cons X l ih => exact ih.comp Measure.quasiMeasurePreserving_fst_compProd
@@ -201,8 +214,8 @@ a field of the part `ρ` of `Π_{X ∈ 𝒳} 𝐑_X τ_{t,𝒳}` is a field of `
 each treated component (`Label.rComponentsTerm`); the base point forgets the values on the boxes
 (`Label.rComponentsTermBase`).  The state of `τ_t` is read at it. -/
 def rOperationBase (ρ : t.label.RChoice) : (t.rOperationTerm P hL 𝔫 r s ρ).Field → t.Field :=
-  t.label.rComponentsTermBase P 𝔫 s ρ.treated.toList ρ.first
-    (t.rDecompositionTerm P hL 𝔫 r s ρ.treated).toExpansionTerm
+  t.label.rComponentsTermBase P 𝔫 r s ρ.treated.toList ρ.first
+    (t.rDecompositionTerm P hL 𝔫 r s ρ.treatable ρ.treated).toExpansionTerm
 
 /-- The base point is a measurable function of the fields of the part. -/
 @[fun_prop]
@@ -216,7 +229,7 @@ theorem measurable_rOperationBase (ρ : t.label.RChoice) :
 theorem quasiMeasurePreserving_rOperationBase (ρ : t.label.RChoice) :
     QuasiMeasurePreserving (t.rOperationBase P hL 𝔫 r s ρ)
       (t.rOperationTerm P hL 𝔫 r s ρ).measure t.measure :=
-  t.label.quasiMeasurePreserving_rComponentsTermBase P 𝔫 s _ _ _
+  t.label.quasiMeasurePreserving_rComponentsTermBase P 𝔫 r s _ _ _
 
 variable {t P hL 𝔫 r s} in
 /-- **Off the bonds with an end in the boxes, the block field of a part of `𝐑` is that of `τ_t` at
@@ -260,7 +273,7 @@ and the formation of `def:history`(iii)): the labelled term `rOperationTerm` (th
   (`def:history`(iii)(a));
 * the action, the fluctuation fields and the pending variables of `τ_t` at the base point.
 
-The last item is not the Core's: its terms of `𝐑ϱ` have the action of `thm:r-operation`(ii)–(iv)
+The action is not the Core's: its terms of `𝐑ϱ` have the action of `thm:r-operation`(ii)–(iv)
 and the pending variables of (v).  This term is the layer (i) and is not a term of a density in the
 sense of `IsDensityTerm` (see the module docstring).  It is meant for the choices which treat small
 and old components; at the other choices its value is junk. -/
@@ -468,12 +481,12 @@ end CoreTerm
 namespace Density
 
 variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {n : ℕ}
-  (ϱ : Density C G n) (P : ROperationParams) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+  (ϱ : Density C G n) (P : ROperationParams) (Θ : ϱ.ComponentSets) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
   (r : (i : ϱ.Index) → Finset (C.pi n (ϱ.term i).label.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
   (c : DensityConstants C G) (𝔱 : TransportRule G C.toScales)
 
 /-- **The terms of `𝐑ϱ` with their new labels, data and backgrounds** (Core, `thm:r-operation`(i)):
-the terms are indexed by the terms `τ_t` of `ϱ` and the choices `ρ` of a set `𝒳` of small and old
+the terms are indexed by the terms `τ_t` of `ϱ` and the choices `ρ` of a set `𝒳 ⊆ Θ t` of small and old
 components and of its subset `𝒳₁` of the first class (`Label.SmallOldChoice`), and the term
 `(t, ρ)` is `CoreTerm.rOperationCoreTerm`; the couplings are those of `ϱ`
 (`thm:r-operation`(ii) for the regular families and the coefficients).  It forgets to the
@@ -481,62 +494,63 @@ expansion `Density.rOperation` (`toDensityExpansion_rOperationDensity`), so its 
 Its terms keep the action, the fluctuation fields and the pending variables of `ϱ`, so it is not a
 density in the sense of `IsDensity` (`thm:r-operation`(ii)–(v) are not formed here). -/
 def rOperationDensity : Density C G n where
-  Index := Σ i : ϱ.Index, (ϱ.term i).label.SmallOldChoice P.toOperationParams
+  Index := Σ i : ϱ.Index, (ϱ.term i).label.SmallOldChoice P.toOperationParams (Θ i)
   term p := (ϱ.term p.1).rOperationCoreTerm P hL 𝔫 (r p.1) s c 𝔱 p.2.choice
   couplings := ϱ.couplings
 
 @[simp]
 theorem rOperationDensity_Index :
-    (ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).Index =
-      Σ i : ϱ.Index, (ϱ.term i).label.SmallOldChoice P.toOperationParams :=
+    (ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).Index =
+      Σ i : ϱ.Index, (ϱ.term i).label.SmallOldChoice P.toOperationParams (Θ i) :=
   rfl
 
 @[simp]
 theorem rOperationDensity_term (i : ϱ.Index)
-    (ρ : (ϱ.term i).label.SmallOldChoice P.toOperationParams) :
-    (ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).term ⟨i, ρ⟩ =
+    (ρ : (ϱ.term i).label.SmallOldChoice P.toOperationParams (Θ i)) :
+    (ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).term ⟨i, ρ⟩ =
       (ϱ.term i).rOperationCoreTerm P hL 𝔫 (r i) s c 𝔱 ρ.choice :=
   rfl
 
 @[simp]
 theorem rOperationDensity_couplings :
-    (ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).couplings = ϱ.couplings :=
+    (ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).couplings = ϱ.couplings :=
   rfl
 
 /-- **The lift of `𝐑ϱ` forgets to `𝐑ϱ`** (Core, `thm:r-operation`(i)): its expansion into
 labelled terms is `Density.rOperation`. -/
 @[simp]
 theorem toDensityExpansion_rOperationDensity :
-    (ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).toDensityExpansion = ϱ.rOperation P hL 𝔫 r s :=
+    (ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).toDensityExpansion = ϱ.rOperation P Θ hL 𝔫 r s :=
   rfl
 
 /-- **The measure of the lift is `∑_t ∑_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}`** (Core, `def:r-operation`(iv);
 `Density.toMeasure_rOperation`). -/
-theorem toMeasure_rOperationDensity :
-    (ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).toMeasure =
-      Measure.sum fun i ↦ (ϱ.term i).rOperationMeasure P hL 𝔫 (r i) s :=
-  ϱ.toMeasure_rOperation P hL 𝔫 r s
+theorem toMeasure_rOperationDensity (hΘ : ∀ i, Θ i ⊆ (ϱ.term i).smallOldComponents P) :
+    (ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).toMeasure =
+      Measure.sum fun i ↦ (ϱ.term i).rOperationMeasure P hL 𝔫 (r i) s (hΘ i) :=
+  ϱ.toMeasure_rOperation P Θ hL 𝔫 r s hΘ
 
 /-- **The lift of `𝐑ϱ` is positive for a positive density** (Core, `lem:r-integrals`;
 `Density.isPositive_rOperation`). -/
 theorem isPositive_rOperationDensity (hϱ : ϱ.toDensityExpansion.IsPositive) :
-    (ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).toDensityExpansion.IsPositive :=
-  ϱ.isPositive_rOperation P hL 𝔫 r s hϱ
+    (ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).toDensityExpansion.IsPositive :=
+  ϱ.isPositive_rOperation P Θ hL 𝔫 r s hϱ
 
 /-- **The lift of `𝐑ϱ` has the total mass of `ϱ`** (Core, `lem:r-integrals`;
 `Density.toMeasure_rOperation_apply_univ`), for a positive density whose terms satisfy the
 hypotheses `CoreTerm.IsRIntegralsSetting`.  It rests on `Density.toMeasure_rOperation_apply_univ`,
 which is open (ledger #838). -/
-theorem toMeasure_rOperationDensity_apply_univ [ConnectedSpace G.carrier] {B₃ : ϱ.Index → ℝ}
+theorem toMeasure_rOperationDensity_apply_univ [ConnectedSpace G.carrier]
+    (hΘ : ∀ i, Θ i ⊆ (ϱ.term i).smallOldComponents P) {B₃ : ϱ.Index → ℝ}
     (hϱ : ϱ.toDensityExpansion.IsPositive)
-    (h : ∀ i, (ϱ.term i).IsRIntegralsSetting P hL 𝔫 (r i) s (B₃ i)) :
-    (ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).toMeasure Set.univ = ϱ.toMeasure Set.univ :=
-  ϱ.toMeasure_rOperation_apply_univ P hL 𝔫 r s hϱ h
+    (h : ∀ i, (ϱ.term i).IsRIntegralsSetting P (Θ i) hL 𝔫 (r i) s (B₃ i)) :
+    (ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).toMeasure Set.univ = ϱ.toMeasure Set.univ :=
+  ϱ.toMeasure_rOperation_apply_univ P Θ hL 𝔫 r s hΘ hϱ h
 
 /-- **The terms of the lift of `𝐑ϱ` have axial backgrounds** (Core, `thm:r-operation`(i): "their
 … backgrounds are the new ones"), with no hypothesis. -/
-theorem hasAxialBackground_rOperationDensity (p : (ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).Index) :
-    ((ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).term p).HasAxialBackground c 𝔱 :=
+theorem hasAxialBackground_rOperationDensity (p : (ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).Index) :
+    ((ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).term p).HasAxialBackground c 𝔱 :=
   (ϱ.term p.1).hasAxialBackground_rOperationCoreTerm P hL 𝔫 (r p.1) s c 𝔱 p.2.choice
 
 variable {ϱ c} in
@@ -544,10 +558,10 @@ variable {ϱ c} in
 density `ϱ`, the datum `V_n` of every new term on the bonds with an end in its `Ω_n` is its block
 field (`CoreTerm.data_eq_toBlock_rOperationCoreTerm`). -/
 theorem IsDensity.data_eq_toBlock_rOperationDensity {S : DensitySpaces N C} (hϱ : ϱ.IsDensity c S)
-    (p : (ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).Index) :
-    ∀ x, ∀ b ∈ ((ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).term p).innerBonds,
-      ((ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).term p).data x n b.1 b.2 =
-        ((ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).term p).toBlock x b.1 b.2 :=
+    (p : (ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).Index) :
+    ∀ x, ∀ b ∈ ((ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).term p).innerBonds,
+      ((ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).term p).data x n b.1 b.2 =
+        ((ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).term p).toBlock x b.1 b.2 :=
   (hϱ.term p.1).data_eq_toBlock_rOperationCoreTerm p.2.treatsSmallOld
 
 end Density

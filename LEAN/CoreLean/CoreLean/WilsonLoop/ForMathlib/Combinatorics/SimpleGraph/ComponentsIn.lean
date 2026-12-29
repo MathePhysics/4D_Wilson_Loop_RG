@@ -4,8 +4,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Order.Partition.Finpartition
 public import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
-
-@[expose] public section
+public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.MergeClasses
 
 /-!
 # The connected components of a finite set of vertices
@@ -24,6 +23,7 @@ A Mathlib candidate, for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
 * `SimpleGraph.ReachableIn Γ s a b`: `b` is reached from `a` by a walk of `Γ` inside `s`.
 * `SimpleGraph.componentsIn Γ s`: the partition of a finite set `s` into its components;
   `(Γ.componentsIn s).part a` is the component of `a`.
+* `SimpleGraph.adjBetween Γ A B`: a vertex of `A` is adjacent to a vertex of `B`.
 
 ## Main statements
 
@@ -33,7 +33,10 @@ A Mathlib candidate, for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
 * `SimpleGraph.mem_part_componentsIn_iff_connectedComponentMk_eq`,
   `SimpleGraph.coe_part_componentsIn`, `SimpleGraph.mem_parts_componentsIn_iff`: the components
   of `s` are the vertex sets of the connected components of `Γ.induce s`.
-* `SimpleGraph.connected_induce_of_mem_parts`: the components are connected.
+* `SimpleGraph.componentsIn_eq_mergeClasses`: the components are the merge classes
+  (`Finset.mergeClasses`) of adjacency across, `SimpleGraph.adjBetween`; so they are connected
+  (`SimpleGraph.connected_induce_of_mem_parts`), and they grow with the graph and with the set
+  (`SimpleGraph.part_componentsIn_mono`, `SimpleGraph.part_componentsIn_subset_of_subset`).
 
 ## Implementation notes
 
@@ -52,6 +55,8 @@ would add a translation to every one of them.
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `def:localisation`(iii) (the connected
   components of a union of cubes), `def:polymers`, `lem:fluctuation-identity`.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -98,14 +103,21 @@ theorem mem (h : Γ.ReachableIn s a b) (ha : a ∈ s) : b ∈ s := by
   | refl => exact ha
   | tail _ hst _ => exact hst.2.2
 
+/-- **A walk inside `s` which starts in a set `t` closed in `s` is a walk inside `t`**: no edge of
+`Γ` leaves `t` to a vertex of `s` outside `t`.  The set `t` need not lie in `s`. -/
+theorem of_closed (h : Γ.ReachableIn s a b) (ha : a ∈ t)
+    (ht : ∀ u ∈ t, ∀ v ∈ s, Γ.Adj u v → v ∈ t) : Γ.ReachableIn t a b := by
+  induction h with
+  | refl => exact .refl _
+  | @tail u v _ huv ih =>
+    have hu : u ∈ t := ih.mem ha
+    exact Relation.ReflTransGen.tail ih ⟨huv.1, hu, ht u hu v huv.2.2 huv.1⟩
+
 /-- **A walk inside `s` does not leave a closed part of `s`**: if no edge of `Γ` leaves `t` to a
-vertex of `s` outside `t`, a walk inside `s` from a vertex of `t` stays in `t` (the contrapositive
-of `Relation.ReflTransGen.exists_boundary`). -/
+vertex of `s` outside `t`, a walk inside `s` from a vertex of `t` stays in `t`. -/
 theorem mem_of_closed (h : Γ.ReachableIn s a b) (ha : a ∈ t)
-    (ht : ∀ u ∈ t, ∀ v ∈ s, Γ.Adj u v → v ∈ t) : b ∈ t := by
-  by_contra hb
-  obtain ⟨u, v, huv, hu, hv⟩ := Relation.ReflTransGen.exists_boundary (p := (· ∈ t)) h ha hb
-  exact hv (ht u hu v huv.2.2 huv.1)
+    (ht : ∀ u ∈ t, ∀ v ∈ s, Γ.Adj u v → v ∈ t) : b ∈ t :=
+  (h.of_closed ha ht).mem ha
 
 end ReachableIn
 
@@ -212,29 +224,6 @@ theorem ReachableIn.part_componentsIn (h : Γ.ReachableIn s a b) :
     exacts [⟨ReachableIn.mem (ReachableIn.symm hau) huv.2.1, huv.2.1, hau⟩,
       ⟨ReachableIn.mem (ReachableIn.symm hau) huv.2.1, huv.2.2, hau.tail huv⟩]
 
-/-- **The components are connected.** -/
-theorem connected_induce_of_mem_parts (hC : C ∈ (Γ.componentsIn s).parts) :
-    (Γ.induce (C : Set α)).Connected := by
-  obtain ⟨a, ha, rfl⟩ := (Γ.componentsIn s).part_surjOn hC
-  refine connected_induce_iff_reachableIn.2
-    ⟨⟨a, (Γ.componentsIn s).mem_part_self.2 ha⟩, fun x hx y hy ↦ ?_⟩
-  simp only [mem_coe, mem_part_componentsIn] at hx hy
-  exact hx.2.2.part_componentsIn.symm.trans hy.2.2.part_componentsIn
-
-/-- **The components grow with the graph**: the component of `a` in `Γ` lies in its component in
-a larger graph `Γ'`. -/
-theorem part_componentsIn_mono (h : Γ ≤ Γ') (a : α) :
-    (Γ.componentsIn s).part a ⊆ (Γ'.componentsIn s).part a := fun _ hb ↦ by
-  rw [mem_part_componentsIn] at hb ⊢
-  exact ⟨hb.1, hb.2.1, hb.2.2.mono h subset_rfl⟩
-
-/-- **The components grow with the set**: the component of `a` in `s` lies in its component in
-a larger set `t`. -/
-theorem part_componentsIn_subset_of_subset {t : Finset α} (hst : s ⊆ t) (a : α) :
-    (Γ.componentsIn s).part a ⊆ (Γ.componentsIn t).part a := fun _ hb ↦ by
-  rw [mem_part_componentsIn] at hb ⊢
-  exact ⟨hst hb.1, hst hb.2.1, hb.2.2.mono le_rfl (coe_subset.2 hst)⟩
-
 /-- A clique of `Γ` in `s` lies in one component of `s`. -/
 theorem subset_part_componentsIn_of_isClique {t : Finset α} (ht : Γ.IsClique (t : Set α))
     (hts : t ⊆ s) (ha : a ∈ t) : t ⊆ (Γ.componentsIn s).part a := fun b hb ↦ by
@@ -245,5 +234,92 @@ theorem subset_part_componentsIn_of_isClique {t : Finset α} (ht : Γ.IsClique (
   · exact (ht ha hb hab).reachableIn (hts ha) (hts hb)
 
 end Components
+
+/-! ### The components as merge classes -/
+
+section Merge
+
+variable {s : Finset α}
+
+variable (Γ) in
+/-- **Adjacency across two sets**: a vertex of `A` is adjacent to a vertex of `B`, that is, the
+graph `SimpleGraph.between A B Γ` of Mathlib has an edge.  It is monotone in both sets, and its
+merge classes in a finite set are the components (`SimpleGraph.componentsIn_eq_mergeClasses`). -/
+def adjBetween : Set α →o Set α →o Prop where
+  toFun A :=
+    { toFun B := ∃ a ∈ A, ∃ b ∈ B, Γ.Adj a b
+      monotone' _ _ hB := fun ⟨a, ha, b, hb, h⟩ ↦ ⟨a, ha, b, hB hb, h⟩ }
+  monotone' _ _ hA _ := fun ⟨a, ha, b, hb, h⟩ ↦ ⟨a, hA ha, b, hb, h⟩
+
+@[simp]
+theorem adjBetween_apply {A B : Set α} : Γ.adjBetween A B ↔ ∃ a ∈ A, ∃ b ∈ B, Γ.Adj a b :=
+  Iff.rfl
+
+/-- Adjacency across grows with the graph. -/
+theorem adjBetween_mono (h : Γ ≤ Γ') : Γ.adjBetween ≤ Γ'.adjBetween :=
+  fun _ _ ⟨a, ha, b, hb, hab⟩ ↦ ⟨a, ha, b, hb, h hab⟩
+
+/-- **The least relation closed under adjacency across is reachability inside the set.** -/
+theorem mergeSetoid_adjBetween_iff : s.mergeSetoid Γ.adjBetween a b ↔ Γ.ReachableIn s a b := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · have hr : s.IsMergeClosed Γ.adjBetween (Γ.reachableInSetoid s) := by
+      rintro c - d - ⟨x, ⟨hx, hcx⟩, y, ⟨hy, hdy⟩, hxy⟩
+      exact ReachableIn.trans hcx ((hxy.reachableIn hx hy).trans (ReachableIn.symm hdy))
+    exact Setoid.le_def.1 (Finset.mergeSetoid_le hr) h
+  · induction h with
+    | refl => exact (s.mergeSetoid _).refl' _
+    | tail _ huv ih =>
+      refine (s.mergeSetoid _).trans' ih (Finset.mergeSetoid_of_apply huv.2.1 huv.2.2 ?_)
+      exact ⟨_, ⟨huv.2.1, (s.mergeSetoid _).refl' _⟩, _, ⟨huv.2.2, (s.mergeSetoid _).refl' _⟩,
+        huv.1⟩
+
+/-- A finite set induces a connected graph iff it is merge connected for adjacency across. -/
+theorem connected_induce_iff_isMergeConnected :
+    (Γ.induce (s : Set α)).Connected ↔ s.IsMergeConnected Γ.adjBetween := by
+  rw [connected_induce_iff_reachableIn, Finset.IsMergeConnected, coe_nonempty]
+  exact and_congr_right fun _ ↦ forall₂_congr fun a ha ↦ forall₂_congr fun b _ ↦
+    mergeSetoid_adjBetween_iff.symm
+
+variable (Γ) in
+/-- **The least relation closed under adjacency across is reachability inside the set**, as
+equivalence relations. -/
+theorem mergeSetoid_adjBetween (s : Finset α) :
+    s.mergeSetoid Γ.adjBetween = Γ.reachableInSetoid s :=
+  Setoid.ext fun _ _ ↦ mergeSetoid_adjBetween_iff
+
+end Merge
+
+section MergeClasses
+
+variable [DecidableEq α] {s : Finset α} {C : Finset α}
+
+variable (Γ) in
+/-- **The components are the merge classes of adjacency across.** -/
+theorem componentsIn_eq_mergeClasses (s : Finset α) :
+    Γ.componentsIn s = s.mergeClasses Γ.adjBetween := by
+  rw [componentsIn, Finset.mergeClasses, mergeSetoid_adjBetween]
+
+/-- **The components are connected**: they are merge classes
+(`Finset.isMergeConnected_of_mem_parts_mergeClasses`). -/
+theorem connected_induce_of_mem_parts (hC : C ∈ (Γ.componentsIn s).parts) :
+    (Γ.induce (C : Set α)).Connected :=
+  connected_induce_iff_isMergeConnected.2 <|
+    Finset.isMergeConnected_of_mem_parts_mergeClasses (componentsIn_eq_mergeClasses Γ s ▸ hC)
+
+/-- **The components grow with the graph**: the component of `a` in `Γ` lies in its component in
+a larger graph `Γ'` (`Finset.part_mergeClasses_mono`). -/
+theorem part_componentsIn_mono (h : Γ ≤ Γ') (a : α) :
+    (Γ.componentsIn s).part a ⊆ (Γ'.componentsIn s).part a := by
+  rw [componentsIn_eq_mergeClasses, componentsIn_eq_mergeClasses]
+  exact Finset.part_mergeClasses_mono (adjBetween_mono h) a
+
+/-- **The components grow with the set**: the component of `a` in `s` lies in its component in
+a larger set `t` (`Finset.part_mergeClasses_subset_of_subset`). -/
+theorem part_componentsIn_subset_of_subset {t : Finset α} (hst : s ⊆ t) (a : α) :
+    (Γ.componentsIn s).part a ⊆ (Γ.componentsIn t).part a := by
+  rw [componentsIn_eq_mergeClasses, componentsIn_eq_mergeClasses]
+  exact Finset.part_mergeClasses_subset_of_subset hst a
+
+end MergeClasses
 
 end SimpleGraph

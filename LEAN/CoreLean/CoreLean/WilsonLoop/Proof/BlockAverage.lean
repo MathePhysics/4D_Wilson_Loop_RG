@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.Lattice.GFieldConfig
 public import Mathlib.MeasureTheory.Measure.Complex
 public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 
-@[expose] public section
-
 /-!
 # The average of a gauge field and the renormalisation transformation
 
@@ -101,6 +99,8 @@ of `lem:logarithm`(ii) (`CoreLean.GaugeGroup.IsLogRadius`); such a number exists
   `L ^ (k + 1) * n` and `L * (L ^ k * n)` sites per side.
 -/
 
+@[expose] public section
+
 open MeasureTheory
 
 open scoped ENNReal NNReal Matrix.Norms.L2Operator
@@ -152,6 +152,16 @@ theorem avg_congr {inN inN' : GLN → Prop} {log log' : GLN → Mat} (g : ∀ x,
     avg inN log g h g' k = avg inN' log' g h g' k := by
   unfold avg beta
   simp only [hN, hN', hlog, implies_true, ↓reduceIte]
+
+/-- **The average is a function of the loops and of the straight transport**: two families with
+the same loops and the same straight transport have the same average. -/
+theorem avg_congr_of_loop_eq {inN : GLN → Prop} {log : GLN → Mat} {g g₂ : ∀ x, P x → GLN}
+    {h h₂ : ι → GLN} {g' g₂' : ∀ x, P' x → GLN} {k k₂ : GLN}
+    (hl : ∀ x Γ Γ', loop g h g' k x Γ Γ' = loop g₂ h₂ g₂' k₂ x Γ Γ') (hk : k = k₂) :
+    avg inN log g h g' k = avg inN log g₂ h₂ g₂' k₂ := by
+  have e : loop g h g' k = loop g₂ h₂ g₂' k₂ := funext fun x ↦ funext fun Γ ↦ funext (hl x Γ)
+  unfold avg beta
+  rw [e, hk]
 
 /-- The average of transports all of whose loops are `1` is the transport `k` along `[c]`, for
 every domain and every logarithm which vanishes at `1`: on the first branch of `eq:average`

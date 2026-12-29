@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Lattice.GFieldCast
 public import CoreLean.WilsonLoop.Proof.Observable
 public import Mathlib.Algebra.Group.Action.Pointwise.Finset
 
-@[expose] public section
-
 /-!
 # The symmetries of the lattice
 
@@ -51,6 +49,8 @@ the paths, and on the gauge fields by `(hU)(b) = U(hb)` ([WL], before
 * `CoreLean.WilsonLoop.LatticeSymm.scale_mul`, `scale_site_scaleSite`: `scale` is a homomorphism
   compatible with the inclusion `scaleSite` of the lattices; `LatticeSymm.cast_pullback`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -359,6 +359,10 @@ theorem translation_add (s t : Site n) : translation (s + t) = translation s * t
   · rfl
   · rw [shift_mul, translation_site]
     exact congrFun (add_comm s t) μ
+
+/-- The inverse of the translation by `t` is the translation by `-t`. -/
+theorem translation_inv (t : Site n) : (translation t)⁻¹ = translation (-t) :=
+  inv_eq_of_mul_eq_one_right <| by rw [← translation_add, add_neg_cancel, translation_zero]
 
 /-- **The symmetries of the lattice act on the sites.** -/
 instance : MulAction (LatticeSymm n) (Site n) where

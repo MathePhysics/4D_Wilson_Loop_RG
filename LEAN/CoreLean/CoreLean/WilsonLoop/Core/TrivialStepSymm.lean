@@ -52,7 +52,7 @@ theorem NoLargeFields.univ_mem_newRegions (h : ℓ.NoLargeFields) : (univ : Fins
 
 /-- The region `Λ_{n+1}` of the choice `(𝕋, ∅, 𝕋)` is `𝕋`. -/
 theorem newΛ_ofCascade_univ {Ω : ℓ.newRegions hk} (hΩ : Ω.1 = univ) : (StepChoice.ofCascade (ℓ := ℓ) Ω ∅ univ).newΛ = univ :=
-  StepChoice.newΛ_ofCascade ⟨∅, by rw [empty_inter, hΩ]; exact C.cascadeRegion_univ ∅⟩
+  StepChoice.newΛ_ofCascade (CubeSystem.mem_cascadeRegions.2 ⟨∅, by rw [empty_inter, hΩ]; exact C.cascadeRegion_univ ∅⟩)
 
 /-- The choice `(𝕋, ∅, 𝕋)` gives a label without large fields. -/
 theorem noLargeFields_step_univ {Ω : ℓ.newRegions hk} (hΩ : Ω.1 = univ) {hLR : 27 < 8 * C.L * C.R (n + 1)} : (ℓ.step (.ofCascade Ω ∅ univ) hLR).NoLargeFields := by

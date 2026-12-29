@@ -142,7 +142,13 @@ theorem exp_eq (i : o.Inner) (hi : o.IsGoodInner i) (hP : ∀ y, o.IsInnerPot i 
     (Ed := fun X => (i.X y).detPolymer 𝒲.Br_eq X) (b := fun Y => o.Vb y Y (Ao y)) (V := fun Y => o.Vr i y Y (Ao y))
     (Tl := fun Y => ba.A.tailOuterPot ((S₀).innerSet Λ) ba.u.rr Y ⟨(o.Dy y).U, 0, 0, _root_.CoreLean.current (aC ba.walk) (S₀).P.hG (o.Dy y).U⟩
       (ba.A.dataOf (S₀).size_eq ((Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).outerBonds Λ) ((fieldStep h.split.reference y.1).outerField Λ (stepTermAout y.1))))
-    (vR := i.vR y) (vW := i.vW y) (𝒥 := o.innerExp i hP y) ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m h.split.reference (isRealUnitAverage (h := h) y) (o.tail_eq_zero (h := h) y i hi) hcd (hi.weightR y) (hi.weightW y) (by unfold innerExp; rfl)
+    (vR := i.vR y) (vW := i.vW y) (𝒥 := o.innerExp i hP y) ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m h.split.reference (isRealUnitAverage (h := h) y) (o.tail_eq_zero (h := h) y i hi) hcd (hi.weightR y) (hi.weightW y) (by
+      unfold innerExp
+      refine congrArg₂ (fun a b : ℂ => a + b) ?_ ?_
+      · refine congrArg₂ (fun a b : ℂ => a + b) ?_ ?_
+        · rfl
+        · rfl
+      · rfl)
 
 include hQ in
 /-- **The integrand of the new term at a good field** (`thm:step-density`): the product of the local weights times the exponential of the old exponent at the new background, of the real parts of the numbers `P(X)`, and

@@ -44,7 +44,7 @@ theorem HistoryTests.MinimiserSetting.minimalOrbit_cubeTest {H : HistoryTests C 
     (W : D.Support K.eM₁ heM₁ K.R₂) :
     MinimalOrbit H.cubeTest.hr D W.sites H.cubeTest.hG H.cubeTest.a₀v H.cubeTest.a₁v K.B₃ ∧ 0 ≤ H.cubeTest.a₁v ∧ 0 ≤ H.cubeTest.a₀v ∧
       H.cubeTest.a₀v ≤ regAvgSmallConst G H.cubeTest.r C.L := by
-  have h1 := hS.isMinimalOrbit.minimalOrbit (hS.fits (by norm_num) D) W
+  have h1 := hS.isMinimalOrbit.minimalOrbit (hS.fits hS.eMc_le_eM (by norm_num) D) W
   have h2 : K.a₀v ≤ regAvgSmallConst G r C.L := hS.L_eq ▸ K.a₀v_le_regAvgSmallConst
   have h3 : ∀ P : CubeTestParams C G, P = K.cubeTestParams hr hG C eMc hS.eMc_le_mT →
       MinimalOrbit P.hr D W.sites P.hG P.a₀v P.a₁v K.B₃ ∧ 0 ≤ P.a₁v ∧ 0 ≤ P.a₀v ∧ P.a₀v ≤ regAvgSmallConst G P.r C.L := by

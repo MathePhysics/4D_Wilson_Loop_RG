@@ -88,7 +88,7 @@ theorem background_bounds (hw : w ∈ T.regularSet σ.region Vout) {A : ℓ.regi
   have hM₁ : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.eMc := by
     rw [T.minimiserSetting.cubeTest_eq]
     exact (Nat.le_mul_of_pos_left _ K.R₂_pos).trans T.minimiserSetting.R₂_mul_M₁_le
-  have hmin := T.minimiserSetting.minimiserHyp _ (T.support σ)
+  have hmin := T.minimiserSetting.minimiserHyp T.minimiserSetting.eMc_le_eM _ (T.support σ)
   have hold := T.holds.oldTestsRegular_of_new T.hyp.numbers hT hnew hM₁ hmin.a₀v_nonneg hmin.a₀v_le
   have hbg : H.stepMinimiser ℓ σ T.hLR (T.W σ.region).sites T.V (H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w (T.outField σ.region Vout)) = (T.fibreStep σ w Vout).background := by
     rw [H.stepMinimiser_eq_stepMinimiserAt, hM, stepNewField, GField.restrict_glue, T.background_fibreStep hw]
@@ -136,7 +136,7 @@ theorem lowestPlaq_fieldStep {cp Cp : ℝ} (hP : K.IsLayerPlaqConstants hr hG eM
   have hF : stepBackgroundField c.cubeTest.hr (t.label.stepSeq T.hLR Ω) (T.W Ω).sites c.cubeTest.hG c.historyTests.𝔱 c.cubeTest.a₀v c.cubeTest.a₁v (t.stepTermData c f T Ω R Λ y) =
       (fieldStep hT y).background := ((T.componentFibre hT f (stepTermFibre y)).background_fibreStep (σ := .ofCascade Ω R Λ) hw).symm
   set F := (fieldStep hT y).background with hFdef
-  have hmin := hs.minimiserHyp (t.label.stepSeq T.hLR Ω) (T.W Ω)
+  have hmin := hs.minimiserHyp hs.eMc_le_eM (t.label.stepSeq T.hLR Ω) (T.W Ω)
   have hwr : IsRegularData c.cubeTest.hr (t.label.stepSeq T.hLR Ω) (T.W Ω).sites (t.stepTermData c f T Ω R Λ y) (c.historyTests.newDataConstant T.ε) := hw
   show (plaqDev F (x, μ, ν) : ℝ) ≤ α' l * (C.spacing 0 / C.spacing l) ^ 2
   have hq : 0 ≤ (C.spacing 0 / C.spacing l) ^ 2 := sq_nonneg _
@@ -167,7 +167,7 @@ theorem lowestPlaq_fieldStep {cp Cp : ℝ} (hP : K.IsLayerPlaqConstants hr hG eM
     exact Nat.pow_le_pow_right C.L_pos hs.eMc_add_two_le
   let W' := t.label.supportPlusSupport (R₂ := K.R₂) hs.eM₁_le ((K.eM₁_le_of_mul_le (hs.L_eq ▸ hs.R₂_mul_M₁_le)).trans ((Nat.le_add_right _ 2).trans hs.eMc_add_two_le))
     (hb.trans ((Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)).trans hM))
-  have hmin' := hs.minimiserHyp t.label.toDomainSeq W'
+  have hmin' := hs.minimiserHyp hs.eMc_le_eM t.label.toDomainSeq W'
   have hro : ∀ ε, (∀ j ≤ n, δ j ≤ ε) → IsRegularData c.cubeTest.hr t.label.toDomainSeq W'.sites (t.data x₀) ε := fun ε h => (hreg.dataRegular hn h) x₀ hxh hχ
   -- the old background is a representative of the minimal orbit
   have hold : (plaqDev (stepBackgroundField c.cubeTest.hr t.label.toDomainSeq W'.sites c.cubeTest.hG c.historyTests.𝔱 c.cubeTest.a₀v c.cubeTest.a₁v (t.data x₀)) (x, μ, ν) : ℝ) ≤

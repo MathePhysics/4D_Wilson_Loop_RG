@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.SequenceSupport
 
-@[expose] public section
-
 /-!
 # The localised sequences of a sequence of domains — `def:localised-sequence`
 
@@ -16,7 +14,7 @@ of domains `{Ω_n}` with a block size `M ≥ M_c` and a separation `R ≥ 27` to
 with the domains `Ω_n(X)` of the minimal sequence of `X` (`def:minimal-sequence`).  It is a
 sequence of domains with the block size `M_c`, the separation `27`, and the support `X`.  The
 boundary fields of a step (`def:boundary-field`(i)) are formed with the minimiser of the sequence
-of the new label localised to `𝖸 = cl(Λ_n \ Λ_{n+1})`.
+of the new label localised to `𝖸 = cl(Λ_n \ Λ_{n+1})` (at the order `n = 0`, its part in `Ω₁^∼`).
 
 The localised sequence is the pointwise intersection (`DomainSeq.inter`, `Core/Sequence.lean`) of
 the given sequence with the minimal sequence of `X` of the order `p`, which is a sequence of
@@ -38,6 +36,8 @@ which are intersected").
 * `CoreLean.WilsonLoop.DomainSeq.localisedSeq_Ω_subset`,
   `CoreLean.WilsonLoop.DomainSeq.localisedSeq_Ω_subset_minimalSeq`: the domains lie in those of the
   two sequences; `localisedSeq_Ω_one_subset`: the first lies in `X`.
+* `CoreLean.WilsonLoop.DomainSeq.localisedSeq_eq_minimalSeq`: the sequence localised to a set in
+  `Ω_p` is the minimal sequence of the set.
 
 ## Implementation notes
 
@@ -53,6 +53,8 @@ which are intersected").
 * Core, `def:minimal-sequence`, `def:localised-sequence` and the remark after it,
   `def:support`, `def:boundary-field`(i).
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -149,6 +151,23 @@ theorem localisedSeqSupport_sites {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} 
     (localisedSeqSupport (D := D) (heMc := heMc) (heMc_le := heMc_le) (hR := hR) (hp := hp) hX₀
       hX hM₁ hR₂).sites = X :=
   rfl
+
+/-- **The sequence localised to a set `X ⊆ Ω_p` is the minimal sequence of `X`** (Core,
+`def:localised-sequence`, and the proof of `lem:old-tests`(iii): "the minimal sequence of `W'` of
+the order `n + 1`, whose domains are contained in `W' ⊂ Ω_{n+1}` and hence in those of the new
+sequence"): the domains `Ω_i(X)`, `1 ≤ i ≤ p`, lie in `X ⊆ Ω_p ⊆ Ω_i`. -/
+theorem localisedSeq_eq_minimalSeq (hX : X ⊆ D.Ω p) :
+    D.localisedSeq eMc M₁ X heMc heMc_le hR p hp = minimalSeq S eMc M₁ X heMc p hp := by
+  refine DomainSeq.ext (funext fun i ↦ ?_)
+  rw [localisedSeq_Ω, minimalSeq_Ω, inter_eq_right]
+  obtain _ | i := i
+  · rw [D.Ω_zero]
+    exact subset_univ _
+  rcases Nat.lt_or_ge p (i + 1) with hi | hi
+  · rw [minimalΩ_of_lt hi]
+    exact empty_subset _
+  · rw [minimalΩ_of_le hi]
+    exact (minimalDomain_subset (Nat.succ_pos i)).trans (hX.trans (D.Ω_anti hi))
 
 end Localised
 

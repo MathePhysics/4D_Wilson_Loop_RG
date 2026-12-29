@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.Pi
 
-@[expose] public section
-
 /-!
 # The locality of the field of the localisation expansion — [WL] `sec:localisation-expansion`(b)
 
@@ -43,6 +41,8 @@ expansion.
 * `CoreLean.WilsonLoop.cubeIndicator Δ' Y B`: the restriction of a field `B` to the bonds whose
   cube `Δ'` lies in a set `Y` of cubes, extended by zero; its norm is the supremum `|B|_Y`
   (`norm_cubeIndicator_le_iff`).
+* `LocalisationField.maskBonds` precomposes a localisation field with restriction to a set of
+  input bonds, extended by zero.
 
 ## Main statements
 
@@ -117,6 +117,8 @@ expansion.
 * Core (`BALABAN_CORE.tex`), `def:localisation`(i), `def:parameter-operators`(iii),
   `prop:parameter-field`(iii), (iv).
 -/
+
+@[expose] public section
 
 open Finset Metric
 
@@ -303,9 +305,7 @@ theorem mk_mem_domain_of_mem_unitBox {S : Finset ι} {p : ι → ℂ} (hp : p �
   H.mem_domain.2 ⟨mem_ball_zero_iff.1 (ParamExp.unitBox_subset_ball H.one_lt_paramRadius
     (mem_ball_self (zero_lt_one.trans H.one_lt_paramRadius)) hp), hB'⟩
 
-variable [DecidableEq ι]
-
-variable {H} in
+variable {H} [DecidableEq ι] in
 /-- **The parameters on a set of cubes lie in the polydisc**: the parameters which are `s` on `T`
 and `0` elsewhere lie in the polydisc with `s` (`Finset.norm_piecewise_zero_le`).  For a
 component `T = Y` these are the parameters of `𝐇_Y(s, B')` (`IsLocal.toFun_piecewise_part`). -/
@@ -313,7 +313,60 @@ theorem piecewise_mem_domain (T : Finset ι) {s : ι → ℂ} {B' : Fin 4 → Si
     (hp : (s, B') ∈ H.domain) : (T.piecewise s 0, B') ∈ H.domain :=
   mem_domain_of_norm_le hp (T.norm_piecewise_zero_le s) le_rfl
 
+/-! ### Restriction of the input to a set of bonds -/
+
+/-- Precompose with restriction of `B'` to `E`, extended by zero ([WL]
+`sec:localisation-expansion`, the bonds of `𝖻(Ω_{k+1})`). Both radii are unchanged.
+We allow an equal output size and a larger bound, so that at order zero we can use
+`T⁽⁰⁾ = T` and the same constant for the field and its differences. -/
+def maskBonds (hG : G.LieInput) (E : Set (Fin 4 × Site m)) {l : ℕ} [NeZero l] (e : n = l)
+    {CH : ℝ} (hCH : H.normConst ≤ CH) : LocalisationField G l m ι where
+  toFun s B μ x := H s (cubeIndicator Prod.mk E B) μ (x.cast e.symm)
+  paramRadius := H.paramRadius
+  fieldRadius := H.fieldRadius
+  normConst := CH
+  one_lt_paramRadius := H.one_lt_paramRadius
+  fieldRadius_pos := H.fieldRadius_pos
+  normConst_nonneg := H.normConst_nonneg.trans hCH
+  differentiableOn := by
+    subst l
+    have hd : DifferentiableOn ℂ (fun p ↦ (p.1, cubeIndicator Prod.mk E p.2)) H.domain := by
+      refine differentiableOn_fst.prodMk (differentiableOn_pi.2 fun μ ↦
+        differentiableOn_pi.2 fun x ↦ ?_)
+      by_cases hx : (μ, x) ∈ E
+      · simp only [cubeIndicator_of_mem hx]
+        exact differentiableOn_pi.1 (differentiableOn_pi.1 differentiableOn_snd μ) x
+      · simp only [cubeIndicator_of_notMem hx]
+        exact differentiableOn_const _
+    exact H.differentiableOn.comp hd fun _ hp ↦
+      mem_domain_of_norm_le hp le_rfl norm_cubeIndicator_le
+  mem_lieC s B hs hB hlie μ x := by
+    refine H.mem_lieC s _ hs (norm_cubeIndicator_le.trans_lt hB) ?_ μ _
+    intro ν y
+    by_cases hy : (ν, y) ∈ E
+    · rw [cubeIndicator_of_mem hy]
+      exact hlie ν y
+    · rw [cubeIndicator_of_notMem hy]
+      exact (G.lieCSubmodule hG).zero_mem
+  norm_le s B hs hB := by
+    subst l
+    exact (H.norm_le s _ hs (norm_cubeIndicator_le.trans_lt hB)).trans
+      (mul_le_mul hCH norm_cubeIndicator_le (norm_nonneg _) (H.normConst_nonneg.trans hCH))
+  toFun_zero_left B hB := by
+    subst l
+    exact H.toFun_zero_left _ (norm_cubeIndicator_le.trans_lt hB)
+
+/-- The masked field reads the zero extension of the input on `E`. -/
+@[simp]
+theorem maskBonds_apply (hG : G.LieInput) (E : Set (Fin 4 × Site m)) {l : ℕ} [NeZero l]
+    (e : n = l) {CH : ℝ} (hCH : H.normConst ≤ CH) (s : ι → ℂ) (B : Fin 4 → Site m → Mat)
+    (μ : Fin 4) (x : Site l) :
+    H.maskBonds hG E e hCH s B μ x = H s (cubeIndicator Prod.mk E B) μ (x.cast e.symm) :=
+  rfl
+
 /-! ### The locality -/
+
+variable [DecidableEq ι]
 
 /-- **The locality of the field of the localisation expansion** ([WL] `sec:localisation-expansion`,
 property (b) of the parameters; Core `prop:parameter-field`(iii), (iv)), for a graph `Γ` on the

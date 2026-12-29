@@ -1,8 +1,8 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoxDenominator
+public import CoreLean.WilsonLoop.Core.FreeDataExistence
 public import CoreLean.WilsonLoop.Core.ROperationOrder
-
-@[expose] public section
 
 /-!
 # The operation on a term: `lem:r-term`, `eq:r-term`
@@ -15,15 +15,15 @@ part as **one** resampling of all the boxes:
 `∫ F_t(s) ∫ f(V^Λ, p^out(s)) Π_{X ∈ 𝒳₁} χ_n(X^{∼-6}) ν̄_X(dV^{Λ_X}; p^out(s))
   Π_{Y ∈ 𝒳 ∖ 𝒳₁} (1 - χ_n(Y^{∼-6})) ν_Y(dV^{Λ_Y}; p^out(s)) λ(ds)` (`eq:r-term`):
 every law of a box is read at the old field `p^out(s)` (the laws read the field off their own box
-only: `Label.boxMeanKernel_congr`, `Label.boxMeanGaugeKernel_congr`), not at the field which the
-earlier components have resampled, and the test functions are read at the new field.
+only: `Label.boxKernelAt_congr`), not at the field which the earlier components have resampled,
+and the test functions are read at the new field.
 
 ## Main definitions
 
 * `Label.componentsWeight 𝒳 𝒳₁`: the weight `Π_{X ∈ 𝒳₁} χ_n(X^{∼-6}) Π_{Y ∈ 𝒳 ∖ 𝒳₁}
   (1 - χ_n(Y^{∼-6}))` of a part (`componentsWeight_eq`).
 * `Label.boxResampleKernelProd 𝒳 𝒳₁`: the resampling of the boxes `Λ_X`, `X ∈ 𝒳`, with the law
-  `ν̄_X` for `X ∈ 𝒳₁` and `ν_X` otherwise, as one kernel (`GField.resampleKernelProd`).
+  `ν̄^{r_X}_X` for `X ∈ 𝒳₁` and `ν^{r_X}_X` otherwise, as one kernel (`GField.resampleKernelProd`).
 
 ## Main statements
 
@@ -35,6 +35,12 @@ earlier components have resampled, and the test functions are read at the new fi
 * `Label.complexIntegral_rComponentsTerm` (`lem:r-term`, `eq:r-term`, complex form): a part
   integrates a bounded strongly measurable `f` against its complex measure as the term integrates
   `V ↦ ∫ componentsWeight(W) f(W) d(boxResampleKernelProd V)(W)`; `_toList`.
+* `Label.IsSmallOld.boxMeasureGaugeAt_eq_withDensity_boxExpDensity` (and `_of_measurable`),
+  `Label.IsSmallOld.boxMeasureAt_eq_withDensity_boxExpDensity` (`lem:r-term`, `eq:box-density`): the
+  explicit exponential form of the densities of `ν̄^r_X` and of `ν^r_X`, where `𝒩^r_X ≠ 0`.
+* `box_density` (`lem:r-term`, `eq:box-density`): the same in the regime of `prop:box-denominator`,
+  with `𝒩^r_X > 0` and the bound of `I^r_X` (`Label.BoxDensityProperty`), at the numbers of the
+  proposition; `exists_box_density`: there are such numbers, by `box_denominator`.
 
 ## Implementation notes
 
@@ -42,17 +48,25 @@ earlier components have resampled, and the test functions are read at the new fi
   right side over `l.toFinset`; the order `𝒳.toList` of `CoreTerm.rOperationTerm` is the case
   `_toList`.
 * The Core's hypothesis "`𝒩^r_X > 0` wherever `Π_X` does not vanish" makes its laws `ν_X`, `ν̄_X`
-  well defined.  The laws of the box are total here (`Label.boxKernel`), and `eq:r-term` holds for
+  well defined.  The laws of the box are total here (`Label.boxKernelAt`), and `eq:r-term` holds for
   them with no hypothesis; the hypothesis enters where the laws are used as probability measures
   (`lem:r-integrals`, `Label.sum_complexIntegral_rComponentsTerm`).
-* The second statement of `lem:r-term`, the densities `eq:box-density` of `ν̄^r_X` and `ν^r_Y`
-  with respect to the Haar measures, rests on `lem:box-slice` and `prop:box-denominator` and is not
-  formalised here.
+* The second statement of `lem:r-term`, the explicit form `eq:box-density` of the densities of
+  `ν̄^r_X` and `ν^r_Y` with respect to the Haar measures, holds where `𝒩^r_X ≠ 0`, the hypothesis of
+  the lemma (`Label.IsSmallOld.boxMeasureGaugeAt_eq_withDensity_boxExpDensity`,
+  `Label.IsSmallOld.boxMeasureAt_eq_withDensity_boxExpDensity`): the density of both is
+  `Label.boxDensity` (`lem:box-slice`, `Core/BoxSlice.lean`), and the function `I^r_X` of the
+  exponent is defined by `eq:box-denominator` (`Label.boxRemainder`, `Core/BoxDenominator.lean`).
+  `𝒩^r_X > 0` and the bound of `I^r_X` are `prop:box-denominator` (`box_denominator`);
+  `box_density` is the statement with them.
 
 ## References
 
-* Core, `def:r-operation`(iii), (iv), `eq:r-component`, `lem:r-term`, `eq:r-term`.
+* Core, `def:r-operation`(iii), (iv), `eq:r-component`, `lem:r-term`, `eq:r-term`,
+  `eq:box-density`, `prop:box-denominator`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 
@@ -157,7 +171,8 @@ end Weight
 
 section Kernel
 
-variable (P : ROperationParams) (𝔫 : StageNumbers C G) (s : ℝ)
+variable (P : ROperationParams) (𝔫 : StageNumbers C G)
+  (r : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
   (𝒳 𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx))
   (h𝒳 : ∀ X ∈ 𝒳, ℓ.IsSmallOld P.toOperationParams X)
 
@@ -165,33 +180,32 @@ include h𝒳 in
 /-- **The resamplings of the boxes of distinct small and old components are disjoint**: the boxes
 have no bond in common, and the laws `ν̄_X`, `ν_X` of each box do not read the field on the
 others. -/
-theorem disjointResamplings_boxKernel :
+theorem disjointResamplings_boxKernelAt :
     GField.DisjointResamplings 𝒳 (ℓ.treatedBoxBonds P ·)
-      fun X ↦ ℓ.boxKernel P X 𝔫 s (decide (X ∈ 𝒳₁)) :=
+      fun X ↦ ℓ.boxKernelAt P X 𝔫 (r X) s (decide (X ∈ 𝒳₁)) :=
   ⟨fun X hX Y hY hXY ↦ (h𝒳 X hX).disjoint_treatedBoxBonds (h𝒳 Y hY) hXY,
-    fun X hX Y hY hXY ↦ boxKernel_glue_of_disjoint (h𝒳 X hX)
+    fun X hX Y hY hXY ↦ boxKernelAt_glue_of_disjoint (h𝒳 X hX)
       ((h𝒳 X hX).disjoint_treatedBoxBonds_bondsWithin (h𝒳 Y hY) hXY) _⟩
 
 /-- **The resampling of the boxes of a part of `Π_{X ∈ 𝒳} 𝐑_X`** (Core, `eq:r-term`): the field on
 the bonds with an end in the box `Λ_X` of each `X ∈ 𝒳` is drawn from `ν̄_X` (`X ∈ 𝒳₁`, the first
 class) or from `ν_X` (the second class), all laws being read at the old field
 (`boxResampleKernelProd_apply_eq_const`; each law reads the field off its own box only,
-`boxMeanKernel_congr`, `boxMeanGaugeKernel_congr`). -/
+`boxKernelAt_congr`). -/
 def boxResampleKernelProd : Kernel (GField G (C.cellNum n)) (GField G (C.cellNum n)) :=
-  GField.resampleKernelProd (ℓ.disjointResamplings_boxKernel P 𝔫 s 𝒳 𝒳₁ h𝒳)
+  GField.resampleKernelProd (ℓ.disjointResamplings_boxKernelAt P 𝔫 r s 𝒳 𝒳₁ h𝒳)
 
 instance isFiniteKernel_boxResampleKernelProd :
-    IsFiniteKernel (ℓ.boxResampleKernelProd P 𝔫 s 𝒳 𝒳₁ h𝒳) :=
+    IsFiniteKernel (ℓ.boxResampleKernelProd P 𝔫 r s 𝒳 𝒳₁ h𝒳) :=
   GField.isFiniteKernel_resampleKernelProd _
 
 include h𝒳 in
 /-- **The laws of the boxes are read at the old field** (Core, `eq:r-term`: `ν̄_X(·; p^out(s))`,
-`ν_Y(·; p^out(s))`, which read the field off their own box only, `boxMeanKernel_congr`,
-`boxMeanGaugeKernel_congr`): at a field `V`, the resampling of the boxes is that with the constant
-laws `ν̄_X(V)`, `ν_X(V)`. -/
+`ν_Y(·; p^out(s))`, which read the field off their own box only, `boxKernelAt_congr`): at a field
+`V`, the resampling of the boxes is that with the constant laws `ν̄_X(V)`, `ν_X(V)`. -/
 theorem boxResampleKernelProd_apply_eq_const (V : GField G (C.cellNum n)) :
-    ℓ.boxResampleKernelProd P 𝔫 s 𝒳 𝒳₁ h𝒳 V =
-      GField.resampleKernelProd ((ℓ.disjointResamplings_boxKernel P 𝔫 s 𝒳 𝒳₁ h𝒳).const V) V :=
+    ℓ.boxResampleKernelProd P 𝔫 r s 𝒳 𝒳₁ h𝒳 V =
+      GField.resampleKernelProd ((ℓ.disjointResamplings_boxKernelAt P 𝔫 r s 𝒳 𝒳₁ h𝒳).const V) V :=
   GField.resampleKernelProd_apply_eq_const _ V
 
 variable {𝒳} in
@@ -199,7 +213,7 @@ variable {𝒳} in
 @[simp]
 theorem boxResampleKernelProd_empty (h : ∀ X ∈ (∅ : Finset (Finset (C.pi n ℓ.ord_le).Idx)),
     ℓ.IsSmallOld P.toOperationParams X) :
-    ℓ.boxResampleKernelProd P 𝔫 s ∅ 𝒳₁ h = Kernel.id :=
+    ℓ.boxResampleKernelProd P 𝔫 r s ∅ 𝒳₁ h = Kernel.id :=
   GField.resampleKernelProd_empty _
 
 variable {𝒳} in
@@ -207,9 +221,10 @@ variable {𝒳} in
 for `X ∉ 𝒳`. -/
 theorem boxResampleKernelProd_insert {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∉ 𝒳)
     (h : ∀ Y ∈ insert X 𝒳, ℓ.IsSmallOld P.toOperationParams Y) :
-    ℓ.boxResampleKernelProd P 𝔫 s (insert X 𝒳) 𝒳₁ h =
-      GField.resampleKernel (ℓ.treatedBoxBonds P X) (ℓ.boxKernel P X 𝔫 s (decide (X ∈ 𝒳₁))) ∘ₖ
-        ℓ.boxResampleKernelProd P 𝔫 s 𝒳 𝒳₁ fun Y hY ↦ h Y (mem_insert_of_mem hY) :=
+    ℓ.boxResampleKernelProd P 𝔫 r s (insert X 𝒳) 𝒳₁ h =
+      GField.resampleKernel (ℓ.treatedBoxBonds P X)
+          (ℓ.boxKernelAt P X 𝔫 (r X) s (decide (X ∈ 𝒳₁))) ∘ₖ
+        ℓ.boxResampleKernelProd P 𝔫 r s 𝒳 𝒳₁ fun Y hY ↦ h Y (mem_insert_of_mem hY) :=
   GField.resampleKernelProd_insert hX _
 
 end Kernel
@@ -218,7 +233,8 @@ end Kernel
 
 section Term
 
-variable {ℓ} {P : ROperationParams} {𝔫 : StageNumbers C G} {s : ℝ}
+variable {ℓ} {P : ROperationParams} {𝔫 : StageNumbers C G}
+  {r : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {l : List (Finset (C.pi n ℓ.ord_le).Idx)}
   (hl : l.Nodup) (hX : ∀ X ∈ l, ℓ.IsSmallOld P.toOperationParams X)
   (t : ExpansionTerm.{u} (GField G (C.cellNum n)))
@@ -230,8 +246,8 @@ measures), for a duplicate-free order `l` of a set of small and old components: 
 `boxResampleKernelProd` read at the old field, and the density `componentsWeight` read at the new
 field.  It is order-free. -/
 theorem toMeasure_rComponentsTerm :
-    (ℓ.rComponentsTerm P 𝔫 s l 𝒳₁ t).toMeasure =
-      (ℓ.boxResampleKernelProd P 𝔫 s l.toFinset 𝒳₁ (fun X hX' ↦ hX X (List.mem_toFinset.1 hX'))
+    (ℓ.rComponentsTerm P 𝔫 r s l 𝒳₁ t).toMeasure =
+      (ℓ.boxResampleKernelProd P 𝔫 r s l.toFinset 𝒳₁ (fun X hX' ↦ hX X (List.mem_toFinset.1 hX'))
         ∘ₘ t.toMeasure).withDensity
         fun V ↦ ENNReal.ofReal (ℓ.componentsWeight l.toFinset 𝒳₁ 𝔫.toHistoryTests V) := by
   induction l with
@@ -249,7 +265,7 @@ theorem toMeasure_rComponentsTerm :
       GField.resample_eq_comp, Measure.comp_assoc, ← withDensity_mul _ hw.ennreal_ofReal
         (ℓ.measurable_componentWeight X _ _).ennreal_ofReal]
     simp only [List.toFinset_cons]
-    rw [boxResampleKernelProd_insert _ _ _ _ _ hXl']
+    rw [boxResampleKernelProd_insert _ _ _ _ _ _ hXl']
     congr 1 with V
     rw [componentsWeight_insert _ _ _ hXl', Pi.mul_apply, mul_comm,
       ENNReal.ofReal_mul (ℓ.componentWeight_nonneg X _ _ V)]
@@ -266,10 +282,10 @@ field `V` (`boxResampleKernelProd`, `boxResampleKernelProd_apply_eq_const`) and 
 Π_{Y ∈ 𝒳 ∖ 𝒳₁} (1 - χ_n(Y^{∼-6})) ν_Y(dV^{Λ_Y}; p^out(s)) λ(ds)`.  It is order-free. -/
 theorem complexIntegral_rComponentsTerm (hF : Integrable t.integrand t.measure)
     {f : GField G (C.cellNum n) → E} (hf : StronglyMeasurable f) (hfc : ∃ c, ∀ W, ‖f W‖ ≤ c) :
-    (ℓ.rComponentsTerm P 𝔫 s l 𝒳₁ t).complexIntegral f =
+    (ℓ.rComponentsTerm P 𝔫 r s l 𝒳₁ t).complexIntegral f =
       t.complexIntegral fun V ↦
         ∫ W, (ℓ.componentsWeight l.toFinset 𝒳₁ 𝔫.toHistoryTests W : ℂ) • f W
-          ∂ℓ.boxResampleKernelProd P 𝔫 s l.toFinset 𝒳₁
+          ∂ℓ.boxResampleKernelProd P 𝔫 r s l.toFinset 𝒳₁
             (fun X hX' ↦ hX X (List.mem_toFinset.1 hX')) V := by
   -- a weight bounded by one keeps the bound of a function
   have hsmul {g : GField G (C.cellNum n) → E} {c : ℝ} (hgc : ∀ W, ‖g W‖ ≤ c)
@@ -304,7 +320,7 @@ theorem complexIntegral_rComponentsTerm (hF : Integrable t.integrand t.measure)
         (ℓ.componentsWeight (insert X l.toFinset) 𝒳₁ 𝔫.toHistoryTests W : ℂ) • f W :=
       ((Complex.measurable_ofReal.comp (ℓ.measurable_componentsWeight _ _ _)).stronglyMeasurable
         |>.smul hf)
-    rw [boxResampleKernelProd_insert _ _ _ _ _ hXl',
+    rw [boxResampleKernelProd_insert _ _ _ _ _ _ hXl',
       GField.integral_comp_resampleKernel _ _ _ hW (.of_bound hW.aestronglyMeasurable c
         (.of_forall (hsmul hfc (ℓ.abs_componentsWeight_le_one _ _ _))))]
     refine integral_congr_ae (.of_forall fun W ↦ ?_)
@@ -322,7 +338,8 @@ end Term
 
 section Finset
 
-variable {ℓ} {P : ROperationParams} {𝔫 : StageNumbers C G} {s : ℝ}
+variable {ℓ} {P : ROperationParams} {𝔫 : StageNumbers C G}
+  {r : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx))
   (h𝒳 : ∀ X ∈ 𝒳, ℓ.IsSmallOld P.toOperationParams X)
   (t : ExpansionTerm.{u} (GField G (C.cellNum n)))
@@ -330,8 +347,8 @@ variable {ℓ} {P : ROperationParams} {𝔫 : StageNumbers C G} {s : ℝ}
 /-- **The measure of a part of `Π_{X ∈ 𝒳} 𝐑_X` on a term, for the order `𝒳.toList`** (Core,
 `lem:r-term`, `eq:r-term`, on measures), the order of `CoreTerm.rOperationTerm`. -/
 theorem toMeasure_rComponentsTerm_toList :
-    (ℓ.rComponentsTerm P 𝔫 s 𝒳.toList 𝒳₁ t).toMeasure =
-      (ℓ.boxResampleKernelProd P 𝔫 s 𝒳 𝒳₁ h𝒳 ∘ₘ t.toMeasure).withDensity
+    (ℓ.rComponentsTerm P 𝔫 r s 𝒳.toList 𝒳₁ t).toMeasure =
+      (ℓ.boxResampleKernelProd P 𝔫 r s 𝒳 𝒳₁ h𝒳 ∘ₘ t.toMeasure).withDensity
         fun V ↦ ENNReal.ofReal (ℓ.componentsWeight 𝒳 𝒳₁ 𝔫.toHistoryTests V) := by
   simpa using toMeasure_rComponentsTerm 𝒳.nodup_toList (fun X hX ↦ h𝒳 X (mem_toList.1 hX)) t
 
@@ -339,8 +356,8 @@ theorem toMeasure_rComponentsTerm_toList :
 `def:r-operation`(iv), `lem:r-term`): one for each set `𝒳₁ ⊆ 𝒳` of the components of the first
 class, the boxes being resampled at once with the laws read at the old field. -/
 theorem rComponentsProd_toMeasure :
-    ℓ.rComponentsProd P 𝔫 s 𝒳 h𝒳 t.toMeasure = ∑ 𝒳₁ ∈ 𝒳.powerset,
-      (ℓ.boxResampleKernelProd P 𝔫 s 𝒳 𝒳₁ h𝒳 ∘ₘ t.toMeasure).withDensity
+    ℓ.rComponentsProd P 𝔫 r s 𝒳 h𝒳 t.toMeasure = ∑ 𝒳₁ ∈ 𝒳.powerset,
+      (ℓ.boxResampleKernelProd P 𝔫 r s 𝒳 𝒳₁ h𝒳 ∘ₘ t.toMeasure).withDensity
         fun V ↦ ENNReal.ofReal (ℓ.componentsWeight 𝒳 𝒳₁ 𝔫.toHistoryTests V) := by
   rw [← sum_toMeasure_rComponentsTerm_toList]
   exact sum_congr rfl fun 𝒳₁ _ ↦ toMeasure_rComponentsTerm_toList 𝒳 h𝒳 t
@@ -352,16 +369,168 @@ measurable function against its complex measure as in `eq:r-term`** (Core, `lem:
 order of `CoreTerm.rOperationTerm`. -/
 theorem complexIntegral_rComponentsTerm_toList (hF : Integrable t.integrand t.measure)
     {f : GField G (C.cellNum n) → E} (hf : StronglyMeasurable f) (hfc : ∃ c, ∀ W, ‖f W‖ ≤ c) :
-    (ℓ.rComponentsTerm P 𝔫 s 𝒳.toList 𝒳₁ t).complexIntegral f =
+    (ℓ.rComponentsTerm P 𝔫 r s 𝒳.toList 𝒳₁ t).complexIntegral f =
       t.complexIntegral fun V ↦
         ∫ W, (ℓ.componentsWeight 𝒳 𝒳₁ 𝔫.toHistoryTests W : ℂ) • f W
-          ∂ℓ.boxResampleKernelProd P 𝔫 s 𝒳 𝒳₁ h𝒳 V := by
+          ∂ℓ.boxResampleKernelProd P 𝔫 r s 𝒳 𝒳₁ h𝒳 V := by
   simpa using complexIntegral_rComponentsTerm 𝒳.nodup_toList
     (fun X hX ↦ h𝒳 X (mem_toList.1 hX)) t hF hf hfc
 
 end Finset
 
+/-! ### The density of the laws of the boxes (`eq:box-density`) -/
+
+section Density
+
+variable {ℓ} [NeZero N] {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+  {𝔫 : StageNumbers C G} {R : SignedPerm (Fin 4)} {s : ℝ} {r : ℝ} {L : ℕ}
+  {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
+
+/-- **The second statement of `lem:r-term` for `ν̄^r_X`** (Core, `eq:box-density`): where
+`𝒩^r_X ≠ 0`, `ν̄^r_X` has the density
+`k^r_X exp(-A(ζ_X, U_{n,X}(V_n))/g_n² + A(ζ_X, U^r_0)/g_n²
+  + #(Λ_X ∖ G_r) (½ dim 𝔤 log g_n⁻² - log σ₀) + I^r_X)` (`boxExpDensity`)
+with respect to the Haar measure of the field on the bonds with an end in `Λ_X`, for a small and
+old `X`, in the setting of `thm:minimiser`, if the weight is at `V` a Borel function of the field on
+these bonds.  `I^r_X` is the function `boxRemainder` which `eq:box-denominator` determines; its
+bound is `prop:box-denominator` (`box_denominator`, `box_density`).
+
+Where `𝒩^r_X ≠ 0`, the background `V^r_Λ` exists
+(`Label.hasBoxBackground_of_boxNormaliser_ne_zero`). -/
+theorem IsSmallOld.boxMeasureGaugeAt_eq_withDensity_boxExpDensity_of_measurable
+    (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) {V : GField G (C.cellNum n)}
+    (hw : Measurable fun v : ℓ.treatedBoxBonds P X → G.carrier ↦
+      ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V))
+    (hN : ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) :
+    ℓ.boxMeasureGaugeAt P X 𝔫 R s V =
+      (Measure.pi fun _ : ℓ.treatedBoxBonds P X ↦ haar G).withDensity
+        fun v ↦ ENNReal.ofReal (ℓ.boxExpDensity P X 𝔫 R s hG V (GField.glue _ v V)) := by
+  simp_rw [hX.boxMeasureGaugeAt_eq_withDensity_of_measurable hw,
+    boxDensity_glue_eq_boxExpDensity hS hN]
+
+/-- `IsSmallOld.boxMeasureGaugeAt_eq_withDensity_boxExpDensity_of_measurable` under
+`IsBoxWeightMeasurable`. -/
+theorem IsSmallOld.boxMeasureGaugeAt_eq_withDensity_boxExpDensity
+    (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
+    {V : GField G (C.cellNum n)} (hN : ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) :
+    ℓ.boxMeasureGaugeAt P X 𝔫 R s V =
+      (Measure.pi fun _ : ℓ.treatedBoxBonds P X ↦ haar G).withDensity
+        fun v ↦ ENNReal.ofReal (ℓ.boxExpDensity P X 𝔫 R s hG V (GField.glue _ v V)) :=
+  hX.boxMeasureGaugeAt_eq_withDensity_boxExpDensity_of_measurable hS
+    (measurable_boxWeight_glue_left H V) hN
+
+/-- **The second statement of `lem:r-term` for `ν^r_X`** (Core, `eq:box-density`): where
+`𝒩^r_X ≠ 0`, `ν^r_X` has on its slice, the fields equal to `1` on `G_r`, the density
+`boxExpDensity` of `ν̄^r_X` (`IsSmallOld.boxMeasureGaugeAt_eq_withDensity_boxExpDensity`).  No
+measurability of the weight is needed on the slice. -/
+theorem IsSmallOld.boxMeasureAt_eq_withDensity_boxExpDensity
+    (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) {V : GField G (C.cellNum n)}
+    (hN : ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) :
+    ℓ.boxMeasureAt P X 𝔫 R s V = (ℓ.boxHaar P X G R).withDensity
+      fun v ↦ ENNReal.ofReal (ℓ.boxExpDensity P X 𝔫 R s hG V (GField.glue _ v V)) := by
+  simp_rw [boxMeasureAt_eq_withDensity (hX.boxGaugeForest R) V,
+    boxDensity_glue_eq_boxExpDensity hS hN]
+
+variable (ℓ P X 𝔫 R s) in
+/-- **The two statements of `lem:r-term` on the laws of the box, with their hypothesis** (Core,
+`lem:r-term`, `eq:box-density`, `prop:box-denominator`) at a field `V_n` and an isometry `r`, with
+the bound `c` of `I^r_X`: `𝒩^r_X > 0` and `|I^r_X| ≤ c` (`BoxDenominatorProperty`), and `ν̄^r_X` has
+the density `eq:box-density` (`boxExpDensity`) with respect to the Haar measure of the field on the
+bonds with an end in `Λ_X`, `ν^r_X` with respect to the Haar measure of its slice. -/
+structure BoxDensityProperty (hG : G.LieInput) (V : GField G (C.cellNum n)) (c : ℝ) : Prop extends
+    ℓ.BoxDenominatorProperty P X 𝔫 R s hG V c where
+  /-- `ν̄^r_X` has the density `eq:box-density` with respect to the Haar measure of the field on the
+  bonds with an end in `Λ_X`. -/
+  boxMeasureGaugeAt_eq : ℓ.boxMeasureGaugeAt P X 𝔫 R s V =
+    (Measure.pi fun _ : ℓ.treatedBoxBonds P X ↦ haar G).withDensity
+      fun v ↦ ENNReal.ofReal (ℓ.boxExpDensity P X 𝔫 R s hG V (GField.glue _ v V))
+  /-- `ν^r_X` has the density `eq:box-density` with respect to the Haar measure of its slice. -/
+  boxMeasureAt_eq : ℓ.boxMeasureAt P X 𝔫 R s V = (ℓ.boxHaar P X G R).withDensity
+    fun v ↦ ENNReal.ofReal (ℓ.boxExpDensity P X 𝔫 R s hG V (GField.glue _ v V))
+
+/-- **`eq:box-density` from the conclusion of `prop:box-denominator`** (Core, `lem:r-term`), for a
+small and old `X`, in the setting of `thm:minimiser`. -/
+theorem BoxDenominatorProperty.boxDensityProperty {V : GField G (C.cellNum n)} {c : ℝ}
+    (h : ℓ.BoxDenominatorProperty P X 𝔫 R s hG V c) (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc)
+    (hw : Measurable fun v : ℓ.treatedBoxBonds P X → G.carrier ↦
+      ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V)) :
+    ℓ.BoxDensityProperty P X 𝔫 R s hG V c where
+  toBoxDenominatorProperty := h
+  boxMeasureGaugeAt_eq := hX.boxMeasureGaugeAt_eq_withDensity_boxExpDensity_of_measurable hS hw
+    h.boxNormaliser_ne_zero
+  boxMeasureAt_eq := hX.boxMeasureAt_eq_withDensity_boxExpDensity hS h.boxNormaliser_ne_zero
+
+end Density
+
 end Label
+
+section Regime
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] [ConnectedSpace G.carrier] {r : ℝ}
+
+omit [ConnectedSpace G.carrier] in
+/-- **The second statement of `lem:r-term` in the regime of `prop:box-denominator`** (Core,
+`eq:box-density`), at numbers of the proposition (`hd`) and a number `c₉` at which the critical
+small fields form a closed set (`hcrit`, for the measurability of the weight): for every admissible
+system with small couplings, every small and old `X`, every field `V_n` of the proposition and every
+isometry `r` (`MinimiserConstants.HoldsInDenominatorRegime`), `𝒩^r_X > 0`, `ν̄^r_X` and `ν^r_X` have
+the density `eq:box-density`, and `|I^r_X| ≤ Cd M⁵` (`Label.BoxDensityProperty`).  There are such
+numbers by `exists_box_density`. -/
+theorem box_density {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ}
+    {K : MinimiserConstants G r L} {eMc : ℕ} {c₉ Cd : ℝ} {Mmin : ℕ} {ρmin : ℕ → ℝ} (hc₉ : 0 ≤ c₉)
+    (hcrit : K.IsCriticalClosedConstants hr hG eMc c₉)
+    (hd : K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin) :
+    K.HoldsInDenominatorRegime hr hG eMc Mmin ρmin fun S 𝔫 _ ℓ P X V R ↦
+      ℓ.BoxDensityProperty P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V (Cd * (S.M : ℝ) ^ 5) :=
+  hd.property.mono fun _ _ _ _ _ _ _ _ _ V hV R h ↦
+    h.boxDensityProperty hV.isSmallOld hV.minimiserSetting <|
+      Label.measurable_boxWeight_glue_left (hV.isSmallOld.isBoxWeightMeasurable
+        hV.minimiserSetting hcrit (mul_nonneg hc₉ (by positivity)) le_rfl R) V
+
+/-- **`lem:r-term`, `eq:box-density`, at given numbers `c₉`, `B₈` of `prop:free-data`** (Core): for
+the numbers `K` of `thm:minimiser` beyond some thresholds (`MinimiserConstants.orbitRegime`), every
+large block size `M_c`, and all numbers `c₉`, `B₈` of `prop:free-data` at which the critical small
+fields form a closed set, there are numbers `Cd`, `Mmin`, `ρmin` of `prop:box-denominator`
+(`box_denominator`), and in the regime of that proposition the laws of the box have the density
+`eq:box-density`, with `𝒩^r_X > 0` and `|I^r_X| ≤ Cd M⁵` (`box_density`).  The numbers `c₉`, `B₈`
+are given and not asserted to exist, so that the statement applies to numbers of a run which are
+already chosen. -/
+theorem exists_box_density_of_isFreeDataConstants (hr : G.IsLogRadius r) (hG : G.LieInput)
+    {L : ℕ} (hL : 28 ≤ L) :
+    ∀ᶠ K in MinimiserConstants.orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∀ c₉ B₈ : ℝ,
+      K.IsFreeDataConstants hr hG eMc c₉ B₈ → K.IsCriticalClosedConstants hr hG eMc c₉ →
+        ∃ (Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ),
+          K.HoldsInDenominatorRegime hr hG eMc Mmin ρmin fun S 𝔫 _ ℓ P X V R ↦
+            ℓ.BoxDensityProperty P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V (Cd * (S.M : ℝ) ^ 5) :=
+  (box_denominator hr hG hL).mono fun _ h ↦ h.mono fun _ h _ _ hc hcrit ↦
+    let ⟨Cd, Mmin, ρmin, hd⟩ := h _ _ hc
+    ⟨Cd, Mmin, ρmin, box_density hc.pos.le hcrit hd⟩
+
+/-- **`lem:r-term`, `eq:box-density`, with the numbers of `prop:free-data` and
+`prop:box-denominator`** (Core): for the numbers `K` of `thm:minimiser` beyond some thresholds
+(`MinimiserConstants.orbitRegime`) and every large block size `M_c`, there are numbers `c₉`, `B₈` of
+`prop:free-data` at which the critical small fields form a closed set
+(`exists_isFreeDataConstants_isCriticalClosedConstants`) and numbers `Cd`, `Mmin`, `ρmin` of
+`prop:box-denominator` for them (`box_denominator`), and in the regime of that proposition the
+laws of the box have the density `eq:box-density`, with `𝒩^r_X > 0` and `|I^r_X| ≤ Cd M⁵`
+(`exists_box_density_of_isFreeDataConstants`). -/
+theorem exists_box_density (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
+    ∀ᶠ K in MinimiserConstants.orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop,
+      ∃ (c₉ B₈ Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ), K.IsFreeDataConstants hr hG eMc c₉ B₈ ∧
+        K.IsCriticalClosedConstants hr hG eMc c₉ ∧
+        K.HoldsInDenominatorRegime hr hG eMc Mmin ρmin fun S 𝔫 _ ℓ P X V R ↦
+          ℓ.BoxDensityProperty P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V (Cd * (S.M : ℝ) ^ 5) := by
+  filter_upwards [exists_isFreeDataConstants_isCriticalClosedConstants hr hG hL,
+    exists_box_density_of_isFreeDataConstants hr hG hL] with K h₁ h₂
+  filter_upwards [h₁, h₂] with eMc ⟨c₉, B₈, hc, hcrit⟩ h₂
+  obtain ⟨Cd, Mmin, ρmin, hd⟩ := h₂ c₉ B₈ hc hcrit
+  exact ⟨c₉, B₈, Cd, Mmin, ρmin, hc, hcrit, hd⟩
+
+end Regime
 
 end WilsonLoop
 

@@ -42,15 +42,7 @@ there.  This file proves for the new terms the two clauses of `def:density`(iv) 
 * **The clause (iii)(c)** of `def:history` (the cut-off `χ_{n,Λ}` and the weight `w^r_Y` of the
   relic regions `(Y, n)` of the second class) is not part of `Label.Formation.HasHistory` (ledger
   #253), so it is neither imposed on the history set of the lift nor proved here.
-* **Components of the second class which wrap around the torus.**  `ae_history` asks that they lie
-  in short boxes (`Label.RChoice.SecondClassInShortBox`, an assumption recorded as ledger #481;
-  at the level of a density it follows from `100 M R_n a_n` being shorter than the torus,
-  `Label.RChoice.secondClassInShortBox_of_size`): the new test function omits the cubes of
-  `𝗌_n` in `Y^{∼-6}`, which miss `Ω_n` only for such a component
-  (`Label.IsSmallOld.disjoint_shrinkSites_Ω`).  Otherwise a factor of `χ_n(Ω_n)` could vanish at
-  the base point where the new test function does not, and the history set, which asks
-  `χ_n(Ω_n) ≠ 0` at the base point, would miss such fields.
-* `hasHistory_of_mem` needs no such hypothesis; both need that the choice treat small and old
+* `hasHistory_of_mem` and `ae_history` need that the choice treat small and old
   components, which `Density.rOperationDensity` carries (`Label.SmallOldChoice`).
 
 ## References
@@ -85,15 +77,13 @@ variable {t P hL 𝔫 r s c 𝔱} in
 base point** (Core, `lem:box-tests`): the cubes of `χ_n(Ω_n)` are cubes of the new `χ_n(Ω'_n)`,
 and their plaquette tests read the block field off the boxes, where the operation does not change
 it (`HistoryTests.labelTest_ne_zero_of_rLabel`, `toBlock_rOperationTerm_of_forall_notMem`).  For a
-choice which treats small and old components, those of the second class lying in short boxes
-(ledger #481). -/
+choice which treats small and old components. -/
 theorem testFunction_ne_zero_of_rOperationCoreTerm (hρ : ρ.TreatsSmallOld P.toOperationParams)
-    (hS : ρ.SecondClassInShortBox)
     {x : (t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).Field}
     (h : (t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).testFunction c x ≠ 0) :
     t.testFunction c (t.rOperationBase P hL 𝔫 r s ρ x) ≠ 0 := by
   rw [testFunction, label_rOperationCoreTerm] at h
-  refine c.historyTests.labelTest_ne_zero_of_rLabel hρ hS _ (fun b hb ↦ ?_) h
+  refine c.historyTests.labelTest_ne_zero_of_rLabel hρ (C.lt_L_mul_R_of_le_L hL n) (fun b hb ↦ ?_) h
   refine toBlock_rOperationTerm_of_forall_notMem x fun X hX hbX ↦ hb ?_
   exact Scales.bondsMeeting_mono (subset_biUnion_of_mem _ hX) hbX
 
@@ -155,19 +145,17 @@ theorem hasHistory_of_mem_rOperationCoreTerm (hρ : ρ.TreatsSmallOld P.toOperat
 
 /-- **Almost every field of a new term at which its test function does not vanish lies in its
 history set** (Core, `def:density`(iv), the last sentence, for the terms of `𝐑ϱ`), for a choice
-which treats small and old components, those of the second class lying in short boxes (ledger
-#481), and a term `τ_t` with this property: where the new `χ_n(Ω'_n)` does not vanish, the old
+which treats small and old components and a term `τ_t` with this property: where the new `χ_n(Ω'_n)` does not vanish, the old
 `χ_n(Ω_n)` does not vanish at the base point (`testFunction_ne_zero_of_rOperationCoreTerm`), and
 the base point of almost every field of the part is a field of `τ_t` at which the property holds
 (`quasiMeasurePreserving_rOperationBase`). -/
 theorem ae_history_rOperationCoreTerm (hρ : ρ.TreatsSmallOld P.toOperationParams)
-    (hS : ρ.SecondClassInShortBox)
     (hae : ∀ᵐ y ∂t.measure, t.testFunction c y ≠ 0 → y ∈ t.history) :
     ∀ᵐ x ∂(t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).measure,
       (t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).testFunction c x ≠ 0 →
         x ∈ (t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).history :=
   ((t.quasiMeasurePreserving_rOperationBase P hL 𝔫 r s ρ).ae hae).mono fun _ hx h ↦
-    have h' := testFunction_ne_zero_of_rOperationCoreTerm hρ hS h
+    have h' := testFunction_ne_zero_of_rOperationCoreTerm hρ h
     mem_history_rOperationCoreTerm.2 ⟨hx h', h'⟩
 
 /-- **`def:density`(iv) on the histories for the terms of `𝐑ϱ`, from a term of a density**: the
@@ -182,16 +170,15 @@ theorem IsDensityTerm.hasHistory_of_mem_rOperationCoreTerm {D : DensityCouplings
   CoreTerm.hasHistory_of_mem_rOperationCoreTerm hρ ht.hasHistory_of_mem ht.data_eq_toBlock
 
 /-- **`def:density`(iv), the last sentence, for the terms of `𝐑ϱ`, from a term of a density**: the
-clause `IsDensityTerm.ae_history` of the new terms, the components of the second class lying in
-short boxes (`ae_history_rOperationCoreTerm`). -/
+clause `IsDensityTerm.ae_history` of the new terms
+(`ae_history_rOperationCoreTerm`). -/
 theorem IsDensityTerm.ae_history_rOperationCoreTerm {D : DensityCouplings N C}
     {S : DensitySpaces N C} (ht : t.IsDensityTerm c D S)
-    (hρ : ρ.TreatsSmallOld P.toOperationParams)
-    (hS : ρ.SecondClassInShortBox) :
+    (hρ : ρ.TreatsSmallOld P.toOperationParams) :
     ∀ᵐ x ∂(t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).measure,
       (t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).testFunction c x ≠ 0 →
         x ∈ (t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).history :=
-  CoreTerm.ae_history_rOperationCoreTerm hρ hS ht.ae_history
+  CoreTerm.ae_history_rOperationCoreTerm hρ ht.ae_history
 
 end CoreTerm
 
@@ -200,31 +187,27 @@ end CoreTerm
 namespace Density
 
 variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {n : ℕ}
-  {ϱ : Density C G n} {P : ROperationParams} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
+  {ϱ : Density C G n} {P : ROperationParams} {Θ : ϱ.ComponentSets} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
   {r : (i : ϱ.Index) → Finset (C.pi n (ϱ.term i).label.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {c : DensityConstants C G} {𝔱 : TransportRule G C.toScales} {S : DensitySpaces N C}
 
 /-- **The data of the terms of the lift of `𝐑ϱ` have a history on their history sets** (Core,
 `def:history`(iii)(a), (b), `def:density`(iv), `thm:r-operation`(i)), for a density `ϱ`. -/
 theorem IsDensity.hasHistory_of_mem_rOperationDensity (hϱ : ϱ.IsDensity c S)
-    (p : (ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).Index) :
-    ∀ x ∈ ((ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).term p).history,
-      ((ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).term p).formation.HasHistory c.historyTests
-        (((ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).term p).data x) :=
+    (p : (ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).Index) :
+    ∀ x ∈ ((ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).term p).history,
+      ((ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).term p).formation.HasHistory c.historyTests
+        (((ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).term p).data x) :=
   (hϱ.term p.1).hasHistory_of_mem_rOperationCoreTerm p.2.treatsSmallOld
 
 /-- **Almost every field of a term of the lift of `𝐑ϱ` at which its test function does not vanish
-lies in its history set** (Core, `def:density`(iv), `thm:r-operation`(i)), for a density `ϱ` on a
-torus longer than `100 M R_n a_n`, so that the components of the second class lie in short boxes
-(`Label.RChoice.secondClassInShortBox_of_size`, ledger #481). -/
+lies in its history set** (Core, `def:density`(iv), `thm:r-operation`(i)), for a density `ϱ`. -/
 theorem IsDensity.ae_history_rOperationDensity (hϱ : ϱ.IsDensity c S)
-    (hsize : 100 * (C.M * C.R n * C.L ^ n) < C.size)
-    (p : (ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).Index) :
-    ∀ᵐ x ∂((ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).term p).measure,
-      ((ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).term p).testFunction c x ≠ 0 →
-        x ∈ ((ϱ.rOperationDensity P hL 𝔫 r s c 𝔱).term p).history :=
+    (p : (ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).Index) :
+    ∀ᵐ x ∂((ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).term p).measure,
+      ((ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).term p).testFunction c x ≠ 0 →
+        x ∈ ((ϱ.rOperationDensity P Θ hL 𝔫 r s c 𝔱).term p).history :=
   (hϱ.term p.1).ae_history_rOperationCoreTerm p.2.treatsSmallOld
-    (p.2.choice.secondClassInShortBox_of_size hsize)
 
 end Density
 

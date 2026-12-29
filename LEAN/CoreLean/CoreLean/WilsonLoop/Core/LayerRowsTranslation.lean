@@ -2,10 +2,9 @@ module
 
 public import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 public import CoreLean.WilsonLoop.Core.FormPullback
+public import CoreLean.WilsonLoop.Core.SequenceSiteDistance
 public import CoreLean.WilsonLoop.Core.SequenceTranslation
 public import CoreLean.WilsonLoop.Core.TorusSequenceIsoData
-
-@[expose] public section
 
 /-!
 # The translations of the torus sequence on the rows of the layers
@@ -20,13 +19,14 @@ field `B` of `T^{(p)}` are those of `B` moved along the translation of the bonds
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.LatticeSymm.translation_inv`,
-  `CoreLean.WilsonLoop.CubeGrid.act_liftSymm_translation_inv`: the translations, inverted and
-  lifted.
+* `CoreLean.WilsonLoop.CubeGrid.act_liftSymm_translation_inv`: the lifted translations,
+  inverted.
 * `CoreLean.WilsonLoop.LatticeSymm.formPullback_translation`: the pull-back of the forms along a
   translation is `StraightExtension.translateForm`.
 * `CoreLean.WilsonLoop.DomainSeq.lbondSite_lbEquiv_idPerm`: a translation of the sequence moves the
   first end `y` of a bond of the layer `Γ_j` to `y + t_j`.
+* `CoreLean.WilsonLoop.DomainSeq.lbEquiv_idPerm_toLBond`: it moves the bond `(μ, y)` of the layer
+  `Γ_j` to `(μ, y + t_j)`.
 * `CoreLean.WilsonLoop.DomainSeq.layerRows_fieldEquiv_translation`: the rows of the translate
   `θ_a B` of a field of `T^{(j)}` are the rows of `B` moved along the translation of the bonds,
   when the translation of the level `j` is `a`.
@@ -39,6 +39,8 @@ field `B` of `T^{(p)}` are those of `B` moved along the translation of the bonds
 * Supplement `S-lem:top-taylor`(i), `S-sec:symbols`.
 -/
 
+@[expose] public section
+
 open Set
 
 noncomputable section
@@ -46,12 +48,6 @@ noncomputable section
 namespace CoreLean
 
 namespace WilsonLoop
-
-/-- The inverse of the translation by `t` is the translation by `-t`. -/
-theorem LatticeSymm.translation_inv {n : ℕ} [NeZero n] (t : Site n) :
-    (LatticeSymm.translation t)⁻¹ = LatticeSymm.translation (-t) :=
-  inv_eq_of_mul_eq_one_right <| by
-    rw [← LatticeSymm.translation_add, add_neg_cancel, LatticeSymm.translation_zero]
 
 /-- **The pull-back of the `1`-forms along a translation is the translation of the forms by the
 opposite vector**: `(θ_t)^*_V B = B(· + t)`, at every configuration `V` (`formPullback`, Core
@@ -89,7 +85,7 @@ variable {N : ℕ} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
 theorem ef_cast_centre_mem_TL (D : DomainSeq S e he R) {j : ℕ} (hj : j ≤ S.k)
     (a : Site (S.cellNum j)) :
     D.toSeqDom.ef (((S.cells j hj).centre a).cast D.size_eq_N0) ∈ D.toSeqDom.TL j := by
-  rw [ef_eq_emb, Site.cast_cast, Site.cast_rfl]
+  rw [ef_cast_eq_emb]
   exact Scales.emb_mem_T_iff.2 (CubeGrid.inLat_centre (g := S.cells j hj) rfl a)
 
 /-- **The translation of the level `j` of the centre of a cell `a` of `T^{(j)}` is `a`**
@@ -98,7 +94,7 @@ theorem levelTrans_cast_centre (D : DomainSeq S e he R) {j : ℕ} (hj : j ≤ S.
     (a : Site (S.cellNum j)) :
     levelTrans D.toSeqDom j (((S.cells j hj).centre a).cast D.size_eq_N0) =
       a.cast (Scales.cellNum_eq_nn hj) := by
-  rw [levelTrans, ef_eq_emb, Site.cast_cast, Site.cast_rfl, D.crd_emb_centre hj]
+  rw [levelTrans, ef_cast_eq_emb, D.crd_emb_centre hj]
 
 variable {D : DomainSeq S e he R}
 
@@ -131,6 +127,21 @@ theorem lbondSite_lbEquiv_idPerm (c : LBond D.toSeqDom) :
   change (crd D.toSeqDom c.1.1 (idPerm.lbEquiv D.toSeqDom hd c).1.2.1).cast _ = _
   rw [(lbEquiv_idPerm_coords hd c).2]
   exact Site.cast_add _ _ _
+
+/-- **A translation of the sequence moves the bond `(μ, y)` of the layer `Γ_j` to `(μ, y + t_j)`**,
+`t_j` the translation of the level `j` (`levelTrans`), read on `T^{(j)}`
+(`lbondSite_lbEquiv_idPerm`). -/
+theorem lbEquiv_idPerm_toLBond {j : ℕ} (hj : j ≤ S.k) (b : Fin 4 × Site (S.cellNum j))
+    (hb : b ∈ D.layerBonds j hj)
+    (hb' : (b.1, b.2 + (levelTrans D.toSeqDom j t).cast
+      (Scales.cellNum_eq_nn hj).symm) ∈ D.layerBonds j hj) :
+    idPerm.lbEquiv D.toSeqDom hd (D.toLBond hj b hb) = D.toLBond hj _ hb' := by
+  have hs := lbondSite_lbEquiv_idPerm hd (D.toLBond hj b hb)
+  rw [lbondSite_toLBond] at hs
+  have hμ := (lbEquiv_idPerm_coords hd (D.toLBond hj b hb)).1
+  refine Subtype.ext (Prod.ext rfl (Prod.ext ?_ hμ))
+  rw [← D.emb_centre_lbondSite (idPerm.lbEquiv D.toSeqDom hd (D.toLBond hj b hb))]
+  exact congrArg (fun y ↦ S.emb ((S.cells j hj).centre y)) hs
 
 variable {G : GaugeGroup N} (hG : G.LieInput)
 

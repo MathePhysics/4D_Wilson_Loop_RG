@@ -88,7 +88,6 @@ theorem retained_critical_plaquette_improvement_at_least (R : SeqDom) (hG : G.Li
   have hh : 1 ≤ h := by dsimp [h, L]; have := R.three_le_L; omega
   have hL : (1 : ℝ) < L := by exact_mod_cast (show 1 < R.L by have := R.three_le_L; omega)
   have hL₀ : 0 < (L : ℝ) := zero_lt_one.trans hL
-  have hComplex := AverageHolo.carrier_le_complexified G hGc hconn
   obtain ⟨Mflat, Rflat, ϱ, c₅, B₂, a₄, B_H, C₆, a₅, B₅, θb, C₅, hMflat, _, hϱ, hc₅, hB₂, ha₄,
     hBH, hC₆, ha₅, hB₅, hθb, hC₅, hFlat⟩ := critical_regular_flat_solution_settings R G hG hGc hconn
   obtain ⟨cOld, cData, cField, hcOld, hcData, hcField, hField⟩ :=
@@ -330,7 +329,7 @@ theorem retained_critical_plaquette_improvement_at_least (R : SeqDom) (hG : G.Li
     (by simpa only [hTL, κ] using hNear)
     (by simpa only [hTL] using hRep₁) (by simpa only [hTL] using hRep₂)
     (by simpa only [hTL, β, δ] using hLandau)
-    (by simpa only [hTL, α', β, δ] using hSmall) hCriticalW hComplex hRows
+    (by simpa only [hTL, α', β, δ] using hSmall) hCriticalW hRows
     (by simpa only [hTL] using hXa) (by simpa only [hTL] using hXC)
     (by rw [hTL]; linear_combination hr)
     (by simpa only [hTL] using hXc) (by simpa only [hTL] using hεpCut) hStencil

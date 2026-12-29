@@ -1,10 +1,11 @@
 module
 
+public import CoreLean.ClusterGrid
+public import CoreLean.WilsonLoop.Core.Filling
 public import CoreLean.WilsonLoop.Core.LinearSize
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
+public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
-
-@[expose] public section
 
 /-!
 # Sets of cubes connected through their walls
@@ -21,8 +22,10 @@ the cubes of a grid which meet a connected set of sites.
 
 * `CoreLean.WilsonLoop.Cubes.isConn_iff_linked`: connectedness through chains of cubes.
 * `CoreLean.WilsonLoop.Cubes.IsConn.union`, `CoreLean.WilsonLoop.Cubes.IsConn.union_biUnion`,
-  `CoreLean.WilsonLoop.Cubes.isConn_biUnion_of_isChain`: unions of connected sets which meet.
-* `CoreLean.WilsonLoop.Cubes.isConn_of_descent`: connectedness by descent of a potential.
+  `CoreLean.WilsonLoop.Cubes.isConn_biUnion_of_isChain`: unions of connected sets which meet;
+  `CoreLean.WilsonLoop.Cubes.IsConn.union_of_notSim`: of two which share a cube or a wall.
+* `CoreLean.WilsonLoop.Cubes.isConn_of_descent`: connectedness by descent of a potential;
+  `CoreLean.WilsonLoop.Cubes.isConn_box`: a nonempty box of cubes is connected.
 * `CoreLean.WilsonLoop.isConn_valMinAbs_box`, `CoreLean.WilsonLoop.isConn_siteBox`,
   `CoreLean.WilsonLoop.Cubes.IsConn.siteNbhd`: boxes and balls of sites, and the neighbourhoods
   of connected sets of sites, are connected.
@@ -39,6 +42,8 @@ of a coarser grid, which needs the nearest-neighbour adjacency of this file.
 
 * Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `def:localisation`(i).
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -72,6 +77,17 @@ theorem IsConn.union (hX : IsConn X) (hY : IsConn Y) (hXY : (X ∩ Y).Nonempty) 
   rw [coe_union]
   exact SimpleGraph.induce_union_connected hX.preconnected hY.preconnected
     (by rw [← coe_inter]; exact coe_nonempty.2 hXY)
+
+omit [NeZero m] in
+/-- **The union of two connected unions `X ≁ Y` is connected** (Core, `lem:piece-union`(i)): they
+share a cube or a wall of a cube (upstream's `CoreLean.PolymerGrid.NotSim`). -/
+theorem IsConn.union_of_notSim (hX : IsConn X) (hY : IsConn Y) (h : PolymerGrid.NotSim X Y) :
+    IsConn (X ∪ Y) := by
+  obtain ⟨a, ha, b, hb, rfl | hab⟩ := h
+  · exact hX.union hY ⟨a, mem_inter.2 ⟨ha, hb⟩⟩
+  · unfold IsConn at *
+    rw [coe_union]
+    exact SimpleGraph.connected_induce_union hX.preconnected hY.preconnected ha hb hab
 
 omit [NeZero m] in
 /-- **A connected hub with connected sets meeting it has a connected union.** -/
@@ -115,6 +131,36 @@ theorem isConn_of_descent (ha : a ∈ X) (Φ : (Fin 4 → ZMod m) → ℕ)
       exact Relation.ReflTransGen.refl
     obtain ⟨y, hy, hyb, hadj⟩ := h b hb hba
     exact (ih _ (hΦ ▸ hyb) y hy rfl).tail ⟨hadj.symm, hy, hb⟩
+
+/-- A box of one cube per side is the cube. -/
+theorem box_one (c : Fin 4 → ZMod m) : (box c fun _ ↦ 1) = {c} := by
+  ext d
+  simp only [mem_singleton, mem_box, mem_arc, Nat.lt_one_iff, ZMod.val_eq_zero, sub_eq_zero,
+    funext_iff]
+
+/-- **A nonempty box of cubes is connected**: a cube of the box `c + t`, `0 ≤ t_μ < l_μ`, other than
+its corner `c` shares a wall with the cube one step closer to the corner. -/
+theorem isConn_box {c : Fin 4 → ZMod m} {l : Fin 4 → ℕ} (h : (box c l).Nonempty) :
+    IsConn (box c l) := by
+  obtain ⟨d₀, hd₀⟩ := h
+  refine isConn_of_descent (a := c) (mem_box.2 fun μ ↦ mem_arc.2 ?_)
+    (fun d ↦ ∑ μ, (d μ - c μ).val) fun d hd hdc ↦ ?_
+  · simpa using (Nat.zero_le _).trans_lt (mem_arc.1 (mem_box.1 hd₀ μ))
+  obtain ⟨μ, hμ⟩ := Function.ne_iff.1 hdc
+  have hμ' : d μ - c μ ≠ 0 := sub_ne_zero.2 hμ
+  have hlt := ZMod.val_sub_one_lt hμ'
+  have key : ∀ ν, ((d - Pi.single μ 1 : Fin 4 → ZMod m) ν - c ν).val ≤ (d ν - c ν).val := fun ν ↦ by
+    rcases eq_or_ne ν μ with rfl | hν
+    · rw [Pi.sub_apply, Pi.single_eq_same, sub_right_comm]
+      exact hlt.le
+    · rw [Pi.sub_apply, Pi.single_eq_of_ne hν, sub_zero]
+  have hlt' : ((d - Pi.single μ 1 : Fin 4 → ZMod m) μ - c μ).val < (d μ - c μ).val := by
+    rwa [Pi.sub_apply, Pi.single_eq_same, sub_right_comm]
+  refine ⟨d - Pi.single μ 1, mem_box.2 fun ν ↦ mem_arc.2
+    ((key ν).trans_lt (mem_arc.1 (mem_box.1 hd ν))),
+    sum_lt_sum (fun ν _ ↦ key ν) ⟨μ, mem_univ _, hlt'⟩, ⟨fun h ↦ ?_, (μ, false), rfl⟩⟩
+  rw [← h] at hlt'
+  exact lt_irrefl _ hlt'
 
 end Cubes
 

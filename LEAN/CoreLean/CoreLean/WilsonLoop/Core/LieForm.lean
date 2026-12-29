@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.CoordinateSetting
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiCongr
 
-@[expose] public section
-
 /-!
 # Functions on sets of bonds with values in `𝔤`
 
@@ -18,6 +16,8 @@ relates them to the forms of the lattice (`Form1`), on which the averages, `Q̃`
 
 * `CoreLean.WilsonLoop.lieForm T B`: a function `B` on a finite set `T` of bonds with values in
   `𝔤`, extended by zero to a form, a real linear map.
+* `CoreLean.WilsonLoop.valForm`, `CoreLean.WilsonLoop.projForm`: a form with values in `𝔤` as a
+  form with values in `M_N(ℂ)`, and the projection of a form onto `𝔤` bond by bond.
 * `CoreLean.WilsonLoop.lieRestrict T B`: the restriction of a form to `T`, with its values
   projected onto `𝔤`, a left inverse of `lieForm`.
 * `CoreLean.WilsonLoop.compressForms T T' A`: the real linear map of such functions defined by a
@@ -49,6 +49,8 @@ relates them to the forms of the lattice (`Form1`), on which the averages, `Q̃`
 * Core, `def:coordinate-setting`, `def:unit-average`(iii), `thm:fluctuation-coordinates`,
   `eq:jacobian`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 
@@ -155,6 +157,50 @@ theorem unitProj_lieForm_apply_of_notMem_fine {L m : ℕ} [NeZero (L * m)] {r : 
     lieForm_apply_of_notMem _ fun h' ↦ h (S.starBonds_subset (hT h'))]
 
 variable (hG) in
+/-- **A form with values in `𝔤` as a form with values in `M_N(ℂ)`**, a real linear map; a right
+inverse of `projForm` (`projForm_valForm`). -/
+def valForm : (Fin 4 × Site n → LieSpace hG) →ₗ[ℝ] Form1 N n where
+  toFun A μ x := LieSpace.val (A (μ, x))
+  map_add' A A' := by funext μ x; simp
+  map_smul' c A := by funext μ x; simp
+
+@[simp]
+theorem valForm_apply (A : Fin 4 × Site n → LieSpace hG) (μ : Fin 4) (x : Site n) :
+    valForm hG A μ x = LieSpace.val (A (μ, x)) :=
+  rfl
+
+theorem valForm_mem_lie (A : Fin 4 × Site n → LieSpace hG) (μ : Fin 4) (x : Site n) :
+    valForm hG A μ x ∈ G.lie :=
+  LieSpace.val_mem _
+
+variable (hG) in
+/-- **The projection of a form onto `𝔤`, bond by bond**: `B ↦ (b ↦ proj B(b))`, a continuous
+real linear map.  It is a left inverse of `valForm` (`projForm_valForm`), and a right inverse on
+the forms with values in `𝔤` (`valForm_projForm_of_mem`). -/
+def projForm [NeZero n] : Form1 N n →L[ℝ] (Fin 4 × Site n → LieSpace hG) :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun B b ↦ LieSpace.proj hG (B b.1 b.2)
+      map_add' := fun B B' ↦ funext fun b ↦ (LieSpace.proj hG).map_add (B b.1 b.2) (B' b.1 b.2)
+      map_smul' := fun c B ↦ funext fun b ↦ (LieSpace.proj hG).map_smul c (B b.1 b.2) }
+
+@[simp]
+theorem projForm_apply [NeZero n] (B : Form1 N n) (b : Fin 4 × Site n) :
+    projForm hG B b = LieSpace.proj hG (B b.1 b.2) :=
+  rfl
+
+@[simp]
+theorem projForm_valForm [NeZero n] (A : Fin 4 × Site n → LieSpace hG) :
+    projForm hG (valForm hG A) = A := by
+  funext b
+  rw [projForm_apply, valForm_apply, LieSpace.proj_val]
+
+/-- A form with values in `𝔤` is the form of its projection. -/
+theorem valForm_projForm_of_mem [NeZero n] {B : Form1 N n} (hB : ∀ μ x, B μ x ∈ G.lie) :
+    valForm hG (projForm hG B) = B := by
+  funext μ x
+  rw [valForm_apply, projForm_apply, LieSpace.proj_eq_mk (hB μ x), LieSpace.val_mk]
+
+variable (hG) in
 /-- **The restriction of a form to a finite set `T` of bonds, with its values projected onto
 `𝔤`**: the function `b ↦ proj B(b)` on `T`, a real linear map.  It is a left inverse of `lieForm`
 (`lieRestrict_lieForm`), and a right inverse on the forms with values in `𝔤` on `T` which vanish
@@ -165,6 +211,11 @@ def lieRestrict (T : Finset (Fin 4 × Site n)) : Form1 N n →ₗ[ℝ] (T → Li
 
 theorem lieRestrict_apply (T : Finset (Fin 4 × Site n)) (B : Form1 N n) (b : T) :
     lieRestrict hG T B b = LieSpace.proj hG (B b.1.1 b.1.2) :=
+  rfl
+
+/-- `lieRestrict` reads the projection `projForm` of the form on `T`. -/
+theorem lieRestrict_apply_eq_projForm [NeZero n] (T : Finset (Fin 4 × Site n)) (B : Form1 N n)
+    (b : T) : lieRestrict hG T B b = projForm hG B b.1 :=
   rfl
 
 /-- Where `B` has a value in `𝔤`, `lieRestrict` reads it without the projection. -/

@@ -120,7 +120,7 @@ theorem stepEvaluationFieldAt_cast_apply_of_mem_fixedBonds (hS : H.MinimiserSett
     (H.stepEvaluationFieldAt ℓ hLR Ω W.sites V w Vo).cast
         (C.L_mul_cellNum_succ (by omega)).symm b.1 b.2 =
       Vo.cast (C.L_mul_cellNum_succ (by omega)).symm b.1 b.2 := by
-  have hK := hS.fits (by norm_num) (ℓ.stepSeq hLR Ω)
+  have hK := hS.fits hS.eMc_le_eM (by norm_num) (ℓ.stepSeq hLR Ω)
   have h := (ℓ.stepSeq hLR Ω).fieldAverage_cast_apply_of_mem_fixedBonds hk hK.two_mul_L_le
     (hS.axialMinimiser_mem _ W H.𝔱 hε hw).2
     (fun c hc ↦ ℓ.bondCells_subset_support hLR Ω W hK hk le_rfl hc) hb
@@ -140,7 +140,7 @@ theorem coarseAverage_stepEvaluationFieldAt (hS : H.MinimiserSetting K hr hG eMc
   funext c
   have h := (ℓ.stepSeq hLR Ω).fieldAverage_succ_apply_of_mem_fieldsWithData hk
     (hS.axialMinimiser_mem _ W H.𝔱 hε hw).2 (Label.stepSeq_Ω_add_two Ω) c.2
-    (ℓ.bondCells_subset_support hLR Ω W (hS.fits (by norm_num) (ℓ.stepSeq hLR Ω)) hk le_rfl c.2)
+    (ℓ.bondCells_subset_support hLR Ω W (hS.fits hS.eMc_le_eM (by norm_num) (ℓ.stepSeq hLR Ω)) hk le_rfl c.2)
   rw [fieldAverage_succ, stepNewData, Data.withStep_succ, stepNewField,
     GField.glue_of_mem c.2] at h
   exact h
@@ -162,12 +162,12 @@ theorem continuousOn_restrict_stepEvaluationFieldAt (hS : H.MinimiserSetting K h
         ((H.stepEvaluationFieldAt ℓ hLR Ω W.sites V w Vo).cast
           (C.L_mul_cellNum_succ (by omega)).symm))
       (H.stepRegularSet ℓ hLR Ω W.sites V ε Vo) := by
-  have hK := hS.fits (by norm_num) (ℓ.stepSeq hLR Ω)
+  have hK := hS.fits hS.eMc_le_eM (by norm_num) (ℓ.stepSeq hLR Ω)
   have hα : 0 ≤ K.B₃ * max (H.newDataConstant ε) 0 := mul_nonneg K.B₃_nonneg (le_max_right _ _)
   have hB₃ : K.B₃ * max (H.newDataConstant ε) 0 ≤ regAvgSmallConst G H.cubeTest.r C.L := by
     refine (K.B₃_mul_lt_a₀v (max_le (hS.a₁v_eq ▸ hε) K.a₁v_pos.le)).le.trans ?_
     rw [← hS.a₀v_eq]
-    exact (hS.minimiserHyp _ W).a₀v_le
+    exact (hS.minimiserHyp hS.eMc_le_eM _ W).a₀v_le
   refine continuousOn_pi.2 fun b ↦ ?_
   -- the bond of `𝖻(Ω_{n+1})` as a bond of `T^{(n)}`, whose blocks lie in `W ∩ Ω_{n-1}`
   have hb : (b.1.1, b.1.2.cast (C.L_mul_cellNum_succ (by omega))) ∈
@@ -227,7 +227,7 @@ theorem exists_isStepReferenceFamily [ConnectedSpace G.carrier]
   refine ⟨min (min K.a₁v (β / K.B₃)) c₀,
     lt_min (lt_min K.a₁v_pos (div_pos hβ K.B₃_pos)) hc₀,
     fun _ _ {eMc C} H hS hm n ℓ hk hLR Ω heM₁ W V ε Vo hε ↦ ?_⟩
-  have hK' := hS.fits (by norm_num) (ℓ.stepSeq hLR Ω)
+  have hK' := hS.fits hS.eMc_le_eM (by norm_num) (ℓ.stepSeq hLR Ω)
   have hε₁ : H.newDataConstant ε ≤ H.cubeTest.a₁v :=
     hS.a₁v_eq ▸ hε.trans ((min_le_left _ _).trans (min_le_left _ _))
   have hB₃ : K.B₃ * max (H.newDataConstant ε) 0 ≤ β :=

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.Density
 public import CoreLean.WilsonLoop.Core.StepWeights
 public import CoreLean.WilsonLoop.Core.SuccessiveSequences
 
-@[expose] public section
-
 /-!
 # The data of the operation, the bonds of the stages and the successive data
 
@@ -15,15 +13,12 @@ The stages of the operation `𝐑` of the Core (`Continuum Limit Drafts/BALABAN_
 sequence of the label to the reduced sequence `{Ω''_j}` one scale at a time: the stage
 `m = j - h` writes the field of the scale `j` in `D_j` in the coordinates of a step, its averages on
 the bonds of `T^{(j+1)}` becoming data of the layer `j + 1` of the next sequence.  This file
-defines the analytic data of the operation, the sets of bonds and points of a stage, and the data
-`V^{(m)}` of the successive sequences.
+defines the numbers which the stages read, the sets of bonds and points of a stage, and the data
+`V^{(m)}` of the successive sequences; the data of the operation are `ROperationParams`
+(`Core/ROperationParams.lean`).
 
 ## The definitions of the Core
 
-* The data of the operation (the beginning of `sec:treated-regions`; `eq:a-star`): the depth `N`,
-  the thresholds `δ'_j > 0`, `β ∈ (0, 1/4]`, `M₀ > 0`, the width `c ≥ 3`, and the constant
-  `0 < a_⋆ ≤ a_∘` of the regularity of the data in the treated components; `κ_c = κ_s/(N + 1)`
-  (`def:cascade`).
 * `def:preparatory-tests`, the introduction: `𝖻(D_j)` is the set of the positive bonds of
   `T^{(j)}` with an end in `D_j` and no end in `Ω_{j+1}`, `𝖼(D_j)` the same for `T^{(j+1)}`, and
   `D*_j` is `𝖻(D_j)` without the central bonds `b_0(c)` of the bonds `c ∈ 𝖼(D_j)`.
@@ -35,12 +30,10 @@ defines the analytic data of the operation, the sets of bonds and points of a st
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.ROperationParams`: the data of the operation, extending `OperationParams`;
-  `ROperationParams.cascadeSoftness`: `κ_c`.
 * `CoreLean.WilsonLoop.StageNumbers`: the numbers of the construction which the stages read, the
-  numbers of the tests of the histories with the conditions `M ≥ L² M_c`, `M₁ ≤ M_c` on the block
-  sizes and the couplings; `StageNumbers.toBoundaryParams`: the numbers of the boundary fields
-  which they carry; `DensityConstants.stageNumbers`: those of a density.
+  numbers of the tests of the histories with the conditions `M ≥ L² M_c`, `M₁ ≤ M_c`, `M_c ≥ L` on
+  the block sizes and the couplings; `StageNumbers.toBoundaryParams`: the numbers of the boundary
+  fields which they carry; `DensityConstants.stageNumbers`: those of a density.
 * `CoreLean.WilsonLoop.Label.stageFineBonds`, `.stageCoarseBonds`, `.stageStarBonds`,
   `.stageGaugePoints`, `.stageGaugeSites`: `𝖻(D_j)`, `𝖼(D_j)`, `D*_j`, `𝖯_j`, `𝖯'_j`.
 * `CoreLean.WilsonLoop.Label.stageNext`, `CoreLean.WilsonLoop.Label.stageData`: the passage from
@@ -78,10 +71,11 @@ defines the analytic data of the operation, the sets of bonds and points of a st
 
 ## References
 
-* Core, `sec:treated-regions`, `def:successive-sequences`, `sec:preparatory`, `def:cascade`,
-  `def:preparatory-tests`, `lem:stage-invariance`, `eq:a-star`, `lem:average`(iii),
-  `lem:r-decomposition`.
+* Core, `sec:treated-regions`, `def:successive-sequences`, `sec:preparatory`,
+  `def:preparatory-tests`, `lem:stage-invariance`, `lem:average`(iii), `lem:r-decomposition`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 
@@ -95,53 +89,21 @@ namespace WilsonLoop
 
 variable {N : ℕ}
 
-/-! ### The data of the operation -/
-
-/-- **The data of the operation on small regions of large fields** (Core, the beginning of
-`sec:treated-regions`, the remark after `eq:a-star`): besides the depth `N` and the width `c`
-(`OperationParams`), the thresholds `δ'_j > 0` of the fluctuation fields of the operation,
-`β ∈ (0, 1/4]`, `M₀ > 0`, and the constant `a_⋆ > 0` of the regularity of the data in the treated
-components.  The Core asks also `a_⋆ ≤ a_∘` (`eq:a-star`); `a_∘` is a number of `lem:two-minimisers`
-and the condition is stated where it is used. -/
-structure ROperationParams extends OperationParams where
-  /-- The thresholds `δ'_j` of the fluctuation fields of the operation. -/
-  δ' : ℕ → ℝ
-  δ'_pos : ∀ j, 0 < δ' j
-  /-- The number `β` of the thresholds of the cascade (`def:cascade`). -/
-  β : ℝ
-  β_pos : 0 < β
-  β_le : β ≤ 1 / 4
-  /-- The number `M₀`. -/
-  M₀ : ℝ
-  M₀_pos : 0 < M₀
-  /-- The constant `a_⋆` of the regularity of the data in the treated components. -/
-  aStar : ℝ
-  aStar_pos : 0 < aStar
-
-namespace ROperationParams
-
-variable (P : ROperationParams)
-
-/-- **The softness `κ_c = κ_s/(N + 1)` of the cascade** (Core, `def:cascade`). -/
-def cascadeSoftness (κs : ℝ) : ℝ := κs / (P.depth + 1)
-
-theorem cascadeSoftness_pos {κs : ℝ} (hκ : 0 < κs) : 0 < P.cascadeSoftness κs :=
-  div_pos hκ (by positivity)
-
-end ROperationParams
-
 /-- **The numbers of the construction which the stages of the operation read** (Core,
 `sec:preparatory`): the numbers of the tests of the histories (`HistoryTests`: the numbers of the
 plaquette tests and of the minimisers, the softness `κ_s`, the thresholds `ε_j` of the plaquette
 tests, the numbers `ϑ_j` of the deviation tests and the transport rule `𝔱` of the axial gauge),
 the conditions `M ≥ L² M_c` and `M₁ ≤ M_c` on the block sizes of the localised sequences (as in
-`BoundaryParams`, for the same geometry), and the couplings `g_j`.  For a density they are its
-constants and its couplings (`DensityConstants.stageNumbers`). -/
+`BoundaryParams`, for the same geometry) and `M_c ≥ L`, and the couplings `g_j`.  For a density they
+are its constants and its couplings (`DensityConstants.stageNumbers`). -/
 structure StageNumbers (C : CubeSystem) (G : GaugeGroup N) extends HistoryTests C G where
   /-- `M ≥ L² M_c` for the block size `M = L^{eM}` of the labels (Core, `eq:block-size`). -/
   eMc_add_two_le : cubeTest.eMc + 2 ≤ C.eM
   /-- `M₁ ≤ M_c`, from the first condition `M_c ≥ L R₂ M₁` of Core `eq:layer-condition`. -/
   M₁_le : cubeTest.M₁ ≤ C.L ^ cubeTest.eMc
+  /-- `M_c ≥ L` for the block size `M_c = L^{eMc}`, from the first condition
+  `M_c ≥ L (R₂ + 1) M₁` of Core `eq:layer-condition`. -/
+  one_le_eMc : 1 ≤ cubeTest.eMc
   /-- The couplings `g_j`. -/
   g : ℕ → ℝ
 
@@ -162,6 +124,12 @@ def toBoundaryParams : BoundaryParams C G where
 theorem eMc_le_eM : 𝔫.cubeTest.eMc ≤ C.eM :=
   𝔫.toBoundaryParams.eMc_le_eM
 
+/-- `2 L ≤ 27 M_c`: the separation `27` of the domains of the localised sequences of the stages in
+blocks of the size `M_c` is at least two blocks of the next lattice, as
+`CubeSystem.two_mul_L_le_mul_pow_eM` for the block size `M`. -/
+theorem two_mul_L_le_mul_pow_eMc : 2 * C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc :=
+  C.mul_L_le_mul_pow (by norm_num) 𝔫.one_le_eMc
+
 /-- The numbers of the localised minimisers of the stages (`BoundaryNumbers`) for the sequences of
 the labels, with the block size `M = L^{eM}` and the separation `27`. -/
 @[simps!]
@@ -169,6 +137,15 @@ def toBoundaryNumbers : BoundaryNumbers G C.toScales C.eM 27 :=
   𝔫.toBoundaryParams.toBoundaryNumbers
 
 end StageNumbers
+
+/-- **`M_c ≥ L` for the numbers of a density**: the first condition `M_c ≥ L (R₂ + 1) M₁` on the
+block sizes (Core, `eq:layer-condition`), which they carry, with `M₁ ≥ 10`, contains it. -/
+theorem DensityConstants.one_le_eMc [NeZero N] {C : CubeSystem} {G : GaugeGroup N}
+    [CompactSpace G.carrier] (c : DensityConstants C G) : 1 ≤ c.eMc := by
+  refine Nat.one_le_iff_ne_zero.2 fun h ↦ ?_
+  have h₁ := c.minimiser.ten_le_M₁.trans c.M₁_le
+  rw [h, pow_zero] at h₁
+  omega
 
 /-- **The numbers of the stages of a density** (Core, `def:density`, `sec:preparatory`): the numbers
 of the tests of its histories (`DensityConstants.historyTests`) and the couplings `g_j`, for a
@@ -179,6 +156,7 @@ def DensityConstants.stageNumbers [NeZero N] {C : CubeSystem} {G : GaugeGroup N}
   toHistoryTests := c.historyTests
   eMc_add_two_le := c.boundaryParams.eMc_add_two_le
   M₁_le := c.boundaryParams.M₁_le
+  one_le_eMc := c.one_le_eMc
   g := g
 
 /-! ### The bonds and the points of a stage -/

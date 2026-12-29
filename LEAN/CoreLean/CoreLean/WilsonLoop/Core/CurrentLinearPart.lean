@@ -1,11 +1,10 @@
 module
 
 public import CoreLean.ActionTorus
+public import CoreLean.WilsonLoop.Core.CurrentLocality
 public import CoreLean.WilsonLoop.Core.CurvaturePairing
 public import CoreLean.WilsonLoop.Core.FieldAverageLinear
 public import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
-
-@[expose] public section
 
 /-!
 # The linear part of the current at the trivial configuration
@@ -14,8 +13,10 @@ Core `lem:current-expansion` writes the current of `U' = e^{iaA} U` as
 `J(U') = J(U) + D^*_U D_U A + 𝐅(U, A)` with a remainder `𝐅` of the second order in `A`
 (upstream's `CoreLean.current_remainder`, `eq:current-remainder`).  At the trivial configuration
 `U = 1` the current vanishes (upstream's `CoreLean.current_oneC`), so the current of `e^{iaA}` is
-`D^*D A` up to `O(|A|²)` (`norm_current_expMul_oneC_sub_le`): `A ↦ J(e^{iaA})` has the derivative
-`D^*D` at `A = 0` along the forms with values in `𝔤^c` (`hasFDerivAt_current_expMul_oneC`).
+`D^*D A` up to `O(|A|²)` (`norm_current_expMul_oneC_sub_le`).  The derivative of `A ↦ J(e^{iaA})`
+at `A = 0` along the forms with values in `𝔤^c`, `D^*D`, is a corollary of the derivative of the
+current at `1` in every direction of the values (`hasFDerivAt_current_expMul_oneC`, in
+`Core/CurrentDerivative.lean`).
 Paired with a form of `𝔤`, `D^*D` at `1` is the pairing `⟨∂A, ∂A'⟩` of the curvatures
 (`curvaturePairing`), with the factor `a²` of the units (`pairForm1_valForm_dStarD_oneC`,
 `lem:covariance`(i)).
@@ -27,10 +28,9 @@ Paired with a form of `𝔤`, `D^*D` at `1` is the pairing `⟨∂A, ∂A'⟩` o
 
 ## Main statements
 
+* `current_expMul_oneC_sub_dStarD`: `J(e^{iaA}) - D^*D A = 𝐅(1, A)`.
 * `norm_current_expMul_oneC_sub_le`: `|J(e^{iaA}) - D^*D A| ≤ 512 N (6 |a|⁻¹ ‖A‖² + ‖A‖³)` at
   every bond, for `A` with values in `𝔤^c` and `|a| ‖A‖ ≤ (48 √N)⁻¹`.
-* `hasFDerivAt_current_expMul_oneC`: the derivative of `v ↦ J(e^{ia ι(v)})` at `0` is `D^*D ∘ ι`
-  for a real linear map `ι` into the forms with values in `𝔤^c`.
 * `pairForm1_valForm_dStarD_oneC`: `⟨δ, D^*D X⟩ = a² ⟨∂X, ∂δ⟩` for the forms `X, δ` with values
   in `𝔤`.
 
@@ -39,7 +39,11 @@ Paired with a form of `𝔤`, `D^*D` at `1` is the pairing `⟨∂A, ∂A'⟩` o
 * Core `lem:current-expansion`(i), `eq:current-remainder`, `lem:covariance`(i), `def:current`.
 -/
 
-open Filter Asymptotics
+@[expose] public section
+
+open Asymptotics
+
+open Filter
 open scoped Topology Matrix.Norms.L2Operator
 
 noncomputable section
@@ -88,32 +92,55 @@ private theorem norm_Dfw_oneC_le (A : Form1 N n) (ν μ : Fin 4) (y : Site n) :
 
 variable [NeZero N]
 
+/-- **The current of `e^{iaA}` is `D^*D A` plus the remainder `𝐅(1, A)`** (Core
+`eq:current-expansion` at `U = 1`, where `J(1) = 0`). -/
+theorem current_expMul_oneC_sub_dStarD (A : Form1 N n) (μ : Fin 4) (x : Site n) :
+    current a hG (expMul a A oneC) μ x - dStarD a oneC A μ x =
+      currentRemainder a hG oneC A μ x := by
+  simp only [currentRemainder, dStarD_apply, current_oneC, Pi.zero_apply, sub_zero]
+
+omit [NeZero N] in
+/-- Every bond is an interior bond of the whole lattice. -/
+theorem mem_innerBondsIn_univ (b : Fin 4 × Site n) : b ∈ innerBondsIn Finset.univ :=
+  mem_innerBondsIn.2 fun _ _ ↦ ⟨Finset.subset_univ _, Finset.subset_univ _⟩
+
+/-- **The current of `e^{iaA}` is `D^*D A` up to the second order, from bounds of `A` and of its
+differences** (Core `lem:current-expansion`(i) at `U = 1`, `eq:current-remainder`; upstream's
+`current_remainder` with `J(1) = 0`): for a `1`-form `A` with values in `𝔤^c` whose values are at
+most `m₀` and whose differences `D_ν A_μ` at `1` are at most `m₁` in operator norm, with
+`|a| m₀ ≤ (48 √N)⁻¹`, at every bond `|J(e^{iaA}) - D^*D A| ≤ 512 N ((m₀ + |a| m₁) m₁ + m₀³)`.
+
+With the weights of the regular pairs, `a(x) m₀ ≤ ε` and `a(x)² m₁ ≤ ε` for a spacing
+`a(x) ≥ |a|`, this is `a(x)³ |J(e^{iaA}) - D^*D A| ≤ 512 N (2ε² + ε³)`, uniformly in the spacing
+(`norm_current_expMul_oneC_sub_le_of_mul_le`).  The bounds `m₀` and `m₁` are taken over all the
+bonds; `norm_currentRemainder_one_le_of_le_on` asks them on the star of the bond only.  The
+constant is `512 N` in place of the Core's `C₈ = 1024 N`. -/
+theorem norm_current_expMul_oneC_sub_le_of_le (ha : a ≠ 0) {A : Form1 N n}
+    (hA : ∀ μ x, A μ x ∈ G.lieC) {m₀ m₁ : ℝ} (hm₀ : ∀ μ x, ‖A μ x‖ ≤ m₀)
+    (hm₁ : ∀ ν μ x, ‖Dfw a oneC ν (A μ) x‖ ≤ m₁) (hsmall : ‖a‖ * m₀ ≤ 1 / (48 * Real.sqrt N))
+    (μ : Fin 4) (x : Site n) :
+    ‖current a hG (expMul a A oneC) μ x - dStarD a oneC A μ x‖ ≤
+      512 * N * ((m₀ + ‖a‖ * m₁) * m₁ + m₀ ^ 3) := by
+  have h := norm_currentRemainder_one_le_of_le_on a hG ha hA (D := Finset.univ)
+    (fun b _ ↦ hm₀ b.1 b.2) (fun y ν μ _ ↦ (oneC_eq_one (N := N) (n := n)) ▸ hm₁ ν μ y) hsmall
+    (mem_innerBondsIn_univ (μ, x))
+  rw [current_expMul_oneC_sub_dStarD, oneC_eq_one]
+  exact h
+
 /-- **The current of `e^{iaA}` is `D^*D A` up to the second order** (Core
 `lem:current-expansion`(i) at `U = 1`, upstream's `current_remainder` with `J(1) = 0`): for a
 `1`-form `A` with values in `𝔤^c` and `|a| ‖A‖ ≤ (48 √N)⁻¹`, at every bond
 `|J(e^{iaA}) - D^*D A| ≤ 512 N (6 |a|⁻¹ ‖A‖² + ‖A‖³)`, `‖A‖` the largest operator norm of the
-values of `A`. -/
+values of `A` (`norm_current_expMul_oneC_sub_le_of_le` with `m₁ = 2 |a|⁻¹ ‖A‖`). -/
 theorem norm_current_expMul_oneC_sub_le (ha : a ≠ 0) {A : Form1 N n}
     (hA : ∀ μ x, A μ x ∈ G.lieC) (hsmall : ‖a‖ * ‖A‖ ≤ 1 / (48 * Real.sqrt N)) (μ : Fin 4)
     (x : Site n) :
     ‖current a hG (expMul a A oneC) μ x - dStarD a oneC A μ x‖ ≤
       512 * N * (6 * ‖a‖⁻¹ * ‖A‖ ^ 2 + ‖A‖ ^ 3) := by
-  have hTr : ∀ Z : Mat, ‖Ad (1 : (Matrix (Fin N) (Fin N) ℂ)ˣ) Z‖ ≤ 2 * ‖Z‖ := fun Z ↦ by
-    rw [Ad_one]
-    linarith [norm_nonneg Z]
-  have h := current_remainder a hG ha oneC (fun _ _ ↦ G.complexified.one_mem) A hA μ x
-    (m₀ := ‖A‖) (m₁ := 2 * ‖a‖⁻¹ * ‖A‖) (h := 0) (norm_nonneg _) (by positivity)
-    (by positivity) hsmall
-    (fun ν _ y _ ↦ by simp [plaq_oneC, CoreLean.SupportCont.hs_zero])
-    (fun ν _ y _ ↦ ⟨CoreLean.Form1.norm_apply_le A ν y, CoreLean.Form1.norm_apply_le A μ y, CoreLean.Form1.norm_apply_le A μ _,
-      CoreLean.Form1.norm_apply_le A ν _⟩)
-    (fun ν _ y _ Z ↦ ⟨hTr Z, hTr Z⟩)
-    (fun ν _ Z ↦ by simpa [Config.val, oneC] using hTr Z)
-    (fun ν _ y _ ↦ ⟨norm_Dfw_oneC_le a A ν μ y, norm_Dfw_oneC_le a A μ ν y⟩)
-    (fun ν _ ↦ norm_Dfw_oneC_le a A ν ν _)
-  rw [current_oneC, Pi.zero_apply, Pi.zero_apply, sub_zero] at h
+  refine (norm_current_expMul_oneC_sub_le_of_le a hG ha hA
+    (fun μ x ↦ CoreLean.Form1.norm_apply_le A μ x) (fun ν μ y ↦ norm_Dfw_oneC_le a A ν μ y) hsmall μ
+    x).trans_eq ?_
   have ha' : ‖a‖ ≠ 0 := norm_ne_zero_iff.2 ha
-  refine h.trans_eq ?_
   field_simp
   ring
 
@@ -165,6 +192,23 @@ theorem hasFDerivAt_current_expMul_oneC (ha : a ≠ 0) {E : Type*} [NormedAddCom
       _ ≤ C * (‖ι‖ ^ 2 * ‖v‖ ^ 2) := by gcongr
       _ = _ := by ring
   exact hO.trans_isLittleO (isLittleO_norm_pow_id one_lt_two)
+
+/-- **The weighted remainder of the current at `1`** (Core `lem:current-expansion`(i),
+`eq:current-remainder`, in the weights of `def:regular-pairs`): if `w ≥ |a|`, the values of `A`
+satisfy `w ‖A‖ ≤ ε` and its differences `w² ‖D_ν A_μ‖ ≤ ε`, with `ε ≤ (48 √N)⁻¹`, then at every bond
+`w³ |J(e^{iaA}) - D^*D A| ≤ 512 N (2ε² + ε³)`: the bound does not depend on the spacing `w`
+(`pow_mul_norm_currentRemainder_one_le_of_mul_le_on` on the whole lattice). -/
+theorem norm_current_expMul_oneC_sub_le_of_mul_le (ha : a ≠ 0) {A : Form1 N n}
+    (hA : ∀ μ x, A μ x ∈ G.lieC) {w ε : ℝ} (hw : ‖a‖ ≤ w) (h₀ : ∀ μ x, w * ‖A μ x‖ ≤ ε)
+    (h₁ : ∀ ν μ x, w ^ 2 * ‖Dfw a oneC ν (A μ) x‖ ≤ ε) (hε : ε ≤ 1 / (48 * Real.sqrt N))
+    (μ : Fin 4) (x : Site n) :
+    w ^ 3 * ‖current a hG (expMul a A oneC) μ x - dStarD a oneC A μ x‖ ≤
+      512 * N * (2 * ε ^ 2 + ε ^ 3) := by
+  have h := pow_mul_norm_currentRemainder_one_le_of_mul_le_on a hG ha hA (D := Finset.univ) hw
+    (fun b _ ↦ h₀ b.1 b.2) (fun y ν μ _ ↦ (oneC_eq_one (N := N) (n := n)) ▸ h₁ ν μ y) hε
+    (mem_innerBondsIn_univ (μ, x))
+  rw [current_expMul_oneC_sub_dStarD, oneC_eq_one]
+  exact h
 
 /-! ### `D^*D` at `1` and the pairing of the curvatures -/
 

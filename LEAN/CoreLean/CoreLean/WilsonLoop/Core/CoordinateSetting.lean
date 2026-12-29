@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.UnitAverageFixedPoint
 public import CoreLean.UnitLinearising
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 
-@[expose] public section
-
 /-!
 # A setting of the coordinates and the linearising transformation on the unit lattice
 
@@ -36,6 +34,7 @@ existence, uniqueness and locality of `D̃` and the properties of the linearisin
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.IsCoordinateSetting.mono`: a setting restricts to smaller sets.
 * `CoreLean.WilsonLoop.unitH_apply_of_mem_bondsIn`: on the bonds of the two blocks of `c ∈ 𝖼'`,
   `h μ` is `δ_c (L q_c)⁻¹ μ(c)` (the central bond of `c` is the only central bond there);
   `unitC_sub_unitH_apply`: hence `C̃(B - h D)(c) = Φ_c(D(c))` (the decoupling of
@@ -87,6 +86,8 @@ existence, uniqueness and locality of `D̃` and the properties of the linearisin
   `prop:unit-linearising`.
 * Upstream's abstract arithmetic: `CoreLean.UnitLinearising.surjective_bounds`.
 -/
+
+@[expose] public section
 
 open Matrix
 
@@ -237,6 +238,17 @@ structure IsCoordinateSetting (G : GaugeGroup N) (r : ℝ) (S : CoordinateSets L
   /-- The hypothesis of `lem:unit-average-bond` at every `c ∈ 𝖼'`. -/
   near : ∀ c ∈ S.coarse, ∃ (u : Site (L * m) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A : Form1 N (L * m)),
     IsNearTrivialWith L G V c (unitNearRadius r L) u A
+
+/-- **A setting of the coordinates restricts to smaller sets** (Core, `def:coordinate-setting`): if
+`𝖼'` is a subset and the bonds `𝖿'` of the fixed field are among those of the larger sets, the same
+reference field forms a setting with every fixed field which is the same on `𝖿'`. -/
+theorem IsCoordinateSetting.mono {G : GaugeGroup N} {S S' : CoordinateSets L m}
+    {F F' V : Config N (L * m)} (h : IsCoordinateSetting G r S F V)
+    (hc : S'.coarse ⊆ S.coarse) (hf : S'.fixedBonds ⊆ S.fixedBonds)
+    (hF : ∀ b ∈ S'.fixedBonds, F b.1 b.2 = F' b.1 b.2) : IsCoordinateSetting G r S' F' V where
+  fixed_mem b hb := hF b hb ▸ h.fixed_mem b (hf hb)
+  eq_fixed b hb := (h.eq_fixed b (hf hb)).trans (hF b hb)
+  near c hc' := h.near c (hc hc')
 
 /-! ### The decoupling of `eq:unit-linearising` -/
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.PairConcrete
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
 
-@[expose] public section
-
 /-!
 # Upstream's operators along an equality of sizes — the averages under a change of units
 
@@ -32,7 +30,8 @@ upstream's operators along such equalities.
 * `PairConcrete.Bseq_cast`: the dimensionless forms `B^{(j)}` of `def:relative-average-order`
   commute with the transport.
 * `SequenceOperators.D0L_cast`, `Ds1L_cast`, `hessLin_cast`, `piF0_cast`, `piF1_cast`,
-  `PairConcrete.defect1_cast`, `defect3_cast`, `pairForm0_cast`, `pairForm1_cast`:
+  `PairConcrete.defect1_cast`, `defect3_cast`, `pairForm0_cast`, `pairForm1_cast`,
+  `pairForm1_cast_cast`:
   the operators on a single lattice are conjugated by the transport, and the pairings are invariant.
 
 ## Implementation notes
@@ -50,6 +49,8 @@ upstream's operators along such equalities.
   `def:operators`(i), `def:differences`, `def:hessian`, `def:dirichlet-domain`(i).
 * [WL] proof of `lem:infinite-volume` (the change of units).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -328,6 +329,13 @@ theorem pairForm1_cast [NeZero n] [NeZero n'] (a : ℂ) :
       pairForm1 a := by
   subst e
   ext
+  rfl
+
+/-- The pairing of two transported `1`-forms is their pairing (`pairForm1_cast`). -/
+@[simp]
+theorem pairForm1_cast_cast [NeZero n] [NeZero n'] (a : ℂ) (A A' : Form1 N n) :
+    pairForm1 a (Form1.cast e A) (Form1.cast e A') = pairForm1 a A A' := by
+  subst e
   rfl
 
 end ConcretePairing

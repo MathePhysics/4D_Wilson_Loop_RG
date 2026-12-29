@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.SmallOldComponents
 
-@[expose] public section
-
 /-!
 # The reduced regions and the box of a small and old component
 
@@ -38,9 +36,9 @@ cubes of `π_{j+1}` in `Z''_{j+1}` which touch no cube of `π_{j+1}` outside `Z'
 
 * (i) `IsSmallOld.reducedRegion_mono`: `Z''_h ⊂ Z''_{h+1} ⊂ ⋯ ⊂ Z''_n`;
   `IsSmallOld.reducedRegion_self_subset_treatedBox`, `IsSmallOld.treatedBox_subset_unionSites`:
-  `Z''_n ⊂ Λ_X ⊂ X`; `IsSmallOld.inShortBox_treatedBox`: `Λ_X` does not wrap around the torus
-  if `X` does not; `IsSmallOld.isBox_reducedRegion`, `IsSmallOld.isBox_treatedBox`: these sets
-  are products of intervals.
+  `Z''_n ⊂ Λ_X ⊂ X`; `IsSmallOld.inShortBox_treatedBox`: `Λ_X` does not wrap around the torus,
+  as `X` does not (`IsSmallOld.inShortBox`); `IsSmallOld.isBox_reducedRegion`,
+  `IsSmallOld.isBox_treatedBox`: these sets are products of intervals.
 * (ii) `IsSmallOld.isUnion_treatedBox`, `IsSmallOld.inCube_treatedBox`,
   `IsSmallOld.distGE_treatedBox_compl_inter_Z`, `IsSmallOld.distGE_treatedBox_Ω`,
   `IsSmallOld.distGE_treatedBox_compl`: `Λ_X` is a union of cubes of `π_n` in a cube of side
@@ -49,7 +47,8 @@ cubes of `π_{j+1}` in `Z''_{j+1}` which touch no cube of `π_{j+1}` outside `Z'
 * (iii) `IsSmallOld.distGE_reducedΩ` and `IsSmallOld.reducedSeq`: `{Ω''_j}` is a sequence of
   domains with the block size `M` and the separation `27`; `reducedΩ_of_le_oldOrder`,
   `reducedΩ_inter_compl`, `IsSmallOld.Ω_subset_reducedΩ`: it agrees with `{Ω_j}` for `j ≤ h` and
-  outside `X`, and contains it.
+  outside `X`, and contains it. `reducedΩ_inter_unionSites` gives its restriction to `X` above
+  the old order.
 
 ## Implementation notes
 
@@ -59,6 +58,8 @@ cubes of `π_{j+1}` in `Z''_{j+1}` which touch no cube of `π_{j+1}` outside `Z'
   meaning, and every statement about them assumes `IsSmallOld`.
 * The separation (iii) needs the standing assumption `L ≥ 28` of `sec:r-operation`.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -133,6 +134,20 @@ theorem reducedΩ_of_oldOrder_lt {j : ℕ} (hj : P.oldOrder n < j) :
     ℓ.reducedΩ P X j = (ℓ.Ω j \ (C.pi n ℓ.ord_le).unionSites X) ∪
       ((C.pi n ℓ.ord_le).unionSites X \ ℓ.reducedRegion P X j) := by
   simp [reducedΩ, not_le.2 hj]
+
+/-- Above the old order, the reduced domain inside the component is the complement there
+of the reduced region (Core, `eq:reduced-domains` and the remark after `def:box-fluctuation`). -/
+theorem reducedΩ_inter_unionSites {i : ℕ} (hi : P.oldOrder n < i) :
+    ℓ.reducedΩ P X i ∩ (C.pi n ℓ.ord_le).unionSites X =
+      (C.pi n ℓ.ord_le).unionSites X \ ℓ.reducedRegion P X i := by
+  ext x
+  by_cases hx : x ∈ (C.pi n ℓ.ord_le).unionSites X <;> simp [reducedΩ_of_oldOrder_lt hi, hx]
+
+/-- Pointwise form of `reducedΩ_inter_unionSites` (Core, `eq:reduced-domains`). -/
+theorem mem_reducedΩ_iff_of_mem_unionSites {i : ℕ} (hi : P.oldOrder n < i) {x : Site C.size}
+    (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X) :
+    x ∈ ℓ.reducedΩ P X i ↔ x ∉ ℓ.reducedRegion P X i := by
+  simpa [hx] using (Finset.ext_iff.mp (reducedΩ_inter_unionSites (ℓ := ℓ) (X := X) hi) x)
 
 /-- `Ω''_j = ∅` for `j > n`. -/
 theorem reducedΩ_of_gt {j : ℕ} (hj : n < j) : ℓ.reducedΩ P X j = ∅ := by
@@ -575,11 +590,10 @@ theorem treatedBox_subset_inter_Z :
 theorem treatedBox_subset_unionSites : ℓ.treatedBox P X ⊆ (C.pi n ℓ.ord_le).unionSites X :=
   hX.treatedBox_subset_inter_Z.trans inter_subset_right
 
-/-- **`Λ_X` does not wrap around the torus if `X` does not** (the convention of ledger #481 for
-`box_general`, `box_background`, `Cubes.InShortBox`). -/
-theorem inShortBox_treatedBox (h : Cubes.InShortBox ((C.pi n ℓ.ord_le).unionSites X)) :
-    Cubes.InShortBox (ℓ.treatedBox P X) :=
-  h.mono hX.treatedBox_subset_unionSites
+/-- **`Λ_X` does not wrap around the torus**, since `X` does not (our reading of
+`def:treated-components`(i), `IsSmallOld.inShortBox`; ledger #481) and `Λ_X ⊂ X`. -/
+theorem inShortBox_treatedBox : Cubes.InShortBox (ℓ.treatedBox P X) :=
+  hX.inShortBox.mono hX.treatedBox_subset_unionSites
 
 /-- **`Λ_X` is a union of cubes of `π_n`** (Core, `lem:reduced-regions`(ii)). -/
 theorem isUnion_treatedBox : (C.pi n ℓ.ord_le).IsUnion (ℓ.treatedBox P X) :=

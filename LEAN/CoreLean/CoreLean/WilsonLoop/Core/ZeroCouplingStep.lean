@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.ZeroCoupling
 
-@[expose] public section
-
 /-!
 # `Z^{(j)}(U_{j+1}(e^{iB})) > 0` near `B = 0` — the data `e^{iB}` as a point of a step
 
@@ -67,6 +65,8 @@ qualitatively), so the point of the step at the data `e^{iB}` is in the setting 
 * Core, `def:step-setting`, `thm:small-field-step`(iii), `thm:background-field`,
   `def:polarisation`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology
@@ -186,8 +186,7 @@ def levelStepPoint (n m j : ℕ) (hj : j ≤ n)
   e := P.e
   e_le_mT := Scales.le_mT_torusChain
   R := P.R
-  D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-    (Nat.succ_le_succ hj)
+  D := P.levelTorus n m j hj
   𝔱 := TransportRule.mean _ P.isLogRadius G.lieInput_of_compactSpace
   n := j
   succ_le_k := Nat.succ_le_succ hj
@@ -217,26 +216,25 @@ theorem levelStepPoint_backgroundData (n m j : ℕ) (hj : j ≤ n)
   rfl
 
 /-- **For `B` near `0` the point of the step at the data `e^{iB}` is in the setting of a step**
-(Core, `def:step-setting`), at every level `j + 1 ≤ n + 1` of a torus of the chain which admits
-the step `n + 1`, for every bound `M_c ≤ L^e` and every constant `ε > 0` with `4 B₃ ε ≤ a^v_1`:
-`R ≥ 27` and the minimal orbit of the torus come from the setting (`fitsBlock_of_admitsStep`,
+(Core, `def:step-setting`), at every level `j + 1 ≤ n + 1` of a torus of the chain, for every bound
+`M_c ≤ L^e` and every constant `ε > 0` with `4 B₃ ε ≤ a^v_1`:
+`R ≥ 27` and the minimal orbit of the torus come from the setting (`fitsBlock_chainScales`,
 `IsMinimalOrbit.minimalOrbit_univ`), `Ω_{j+2} = ∅` from the torus sequence, and the data `e^{iB}`
 are regular with the constant `ε` for `B` near `0` (`Data.eventually_isRegularData_expLayer`).
 This is the reduction of the statements about `U_{j+1}(e^{iB})` to those about the steps. -/
-theorem eventually_isStepSetting_levelStepPoint {n m j : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) {Mc : ℕ}
+theorem eventually_isStepSetting_levelStepPoint {n j : ℕ} (m : ℕ)
+    (hj : j ≤ n) {Mc : ℕ}
     (hMc : Mc ≤ L ^ P.e) {ε : ℝ} (hε : 0 < ε) (h₄ : 4 * P.K.B₃ * ε ≤ P.K.a₁v) :
     ∀ᶠ B in 𝓝 0, (P.levelStepPoint n m j hj B ε).IsStepSetting P.isLogRadius
       G.lieInput_of_compactSpace Mc := by
   filter_upwards [Data.eventually_isRegularData_expLayer (W := Finset.univ)
-    (D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      (Nat.succ_le_succ hj)) (hr := P.isLogRadius) G.lieInput_of_compactSpace (j + 1) hε]
+    (D := P.levelTorus n m j hj) (hr := P.isLogRadius) G.lieInput_of_compactSpace (j + 1) hε]
     with B hB
   exact
     { twentySeven_le_R := P.twentySeven_le_R
       blockSize_le := hMc
       Ω_eq_empty := DomainSeq.torus_Ω_of_lt (hp := Nat.succ_le_succ hj) (Nat.lt_succ_self _)
-      minimalOrbit := P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_of_admitsStep hm _)
+      minimalOrbit := P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_chainScales _)
       four_mul_le := h₄
       isRegularData := hB }
 
@@ -246,8 +244,7 @@ point of the step at the data `e^{iB}` with the constant `ε` is in the setting 
 (`eventually_isStepSetting_levelStepPoint`) and `M max(B₃, 0) ε ≤ a₉`, the smallness of the
 statements about the steps (`StepPoint.exists_isRealUnitAverage_posDef_background`,
 `DomainSeq.exists_unitLattice_positivity`).  The constant `ε` is chosen after the setting. -/
-theorem exists_eventually_isStepSetting_levelStepPoint_mul_le {n m j : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) {Mc : ℕ}
+theorem exists_eventually_isStepSetting_levelStepPoint_mul_le {n m j : ℕ} (hj : j ≤ n) {Mc : ℕ}
     (hMc : Mc ≤ L ^ P.e) {a₉ : ℝ} (ha₉ : 0 < a₉) :
     ∃ ε ≤ P.K.a₁v, ∀ᶠ B in 𝓝 0, (P.levelStepPoint n m j hj B ε).IsStepSetting P.isLogRadius
       G.lieInput_of_compactSpace Mc ∧ ((L ^ P.e : ℕ) : ℝ) * (max P.K.B₃ 0 * ε) ≤ a₉ := by
@@ -265,7 +262,8 @@ theorem exists_eventually_isStepSetting_levelStepPoint_mul_le {n m j : ℕ}
     rw [max_eq_left hB₃.le]
     linarith
   exact ⟨ε, by nlinarith [P.K.one_le_B₃],
-    (P.eventually_isStepSetting_levelStepPoint hm hj hMc hε h₄).mono fun _ hB ↦ ⟨hB, h₉⟩⟩
+    (P.eventually_isStepSetting_levelStepPoint m hj hMc hε h₄).mono
+      fun _ hB ↦ ⟨hB, h₉⟩⟩
 
 end ZeroCouplingSetting
 
@@ -278,8 +276,8 @@ variable (G L) in
 positive definite, for every setting with a large block size** (Core,
 `prop:unit-linearising`(iv) and `thm:unit-lattice`(i) at the background `U_{j+1}(e^{iB})` of the
 data `e^{iB}`): there is a block size `M_c`, depending on `L` and `G` only, such that for every
-setting with `L^e ≥ M_c`, at every level `j + 1 ≤ n + 1` of every torus of the chain which admits
-the step `n + 1`, for `B` near `0` the data of the form at `U_{j+1}(e^{iB})`
+setting with `L^e ≥ M_c`, at every level `j + 1 ≤ n + 1` of every torus of the chain,
+for `B` near `0` the data of the form at `U_{j+1}(e^{iB})`
 (`ZeroCouplingSetting.levelUnitData`) have a real invertible average at the bonds of `𝖼(𝕋)` and a
 positive definite form `Γ` on the functions on `𝖻^*(𝕋)`, the hypotheses of the closed form of
 `Z^{(j)}` (`gaussianNormalisation_eq`).  The data `e^{iB}` are regular with every constant `ε > 0`
@@ -290,7 +288,7 @@ for `B` near `0` (`Data.eventually_isRegularData_expLayer`), so the point of the
 `StepPoint.exists_isRealUnitAverage_posDef_background` applies. -/
 theorem exists_eventually_isRealUnitAverage_posDef_levelMinimiser [ConnectedSpace G.carrier] :
     ∃ Mc : ℕ, ∀ P : ZeroCouplingSetting G L, Mc ≤ L ^ P.e → ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n), ∀ᶠ B in 𝓝 0,
+      ∀ j (hj : j ≤ n), ∀ᶠ B in 𝓝 0,
         IsRealUnitAverage G P.r (P.chainScales n m).L
             (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)).config
             (P.levelSets n m j hj).coarse ∧
@@ -299,18 +297,18 @@ theorem exists_eventually_isRealUnitAverage_posDef_levelMinimiser [ConnectedSpac
             (P.levelSets n m j hj).starBonds).PosDef := by
   obtain ⟨Mc, -, h⟩ :=
     StepPoint.exists_isRealUnitAverage_posDef_background G.lieInput_of_compactSpace L
-  refine ⟨Mc, fun P hMc n m hm j hj ↦ ?_⟩
+  refine ⟨Mc, fun P hMc n m j hj ↦ ?_⟩
   obtain ⟨a₉, ha₉, h⟩ := h P.isLogRadius
-  obtain ⟨ε, -, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hm hj hMc ha₉
+  obtain ⟨ε, -, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hj hMc ha₉
   exact hε.mono fun B hB ↦ h (P.levelStepPoint n m j hj B ε) rfl hB.1 hB.2
 
 /-- **At `U_{j+1}(e^{iB})`, for `B` near `0`, the average is real and `Γ = C^* Δ^{(j)} C` is
 positive definite**, in the regime, at every level `j + 1 ≤ n + 1` of every torus of the chain
-which admits the step `n + 1` (`exists_eventually_isRealUnitAverage_posDef_levelMinimiser`; only
+(`exists_eventually_isRealUnitAverage_posDef_levelMinimiser`; only
 the condition `L^e ≥ M_c` of the regime is used). -/
 theorem eventually_isRealUnitAverage_posDef_levelMinimiser [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n), ∀ᶠ B in 𝓝 0,
+      ∀ j (hj : j ≤ n), ∀ᶠ B in 𝓝 0,
         IsRealUnitAverage G P.r (P.chainScales n m).L
             (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)).config
             (P.levelSets n m j hj).coarse ∧
@@ -318,7 +316,8 @@ theorem eventually_isRealUnitAverage_posDef_levelMinimiser [ConnectedSpace G.car
             (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B))
             (P.levelSets n m j hj).starBonds).PosDef := by
   obtain ⟨Mc, h⟩ := exists_eventually_isRealUnitAverage_posDef_levelMinimiser G L
-  exact ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ hMc ↦ h P hMc⟩
+  exact ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc,
+    fun P _ hMc n m ↦ h P hMc n m⟩
 
 variable (G L) in
 /-- **At `U_{j+1}(e^{iB})`, for `B` near `0`, `Γ = C^* Δ^{(j)} C` is coercive with a constant
@@ -326,21 +325,21 @@ uniform in the torus, for every setting with a large block size** (Core, `thm:un
 the background `U_{j+1}(e^{iB})` of the data `e^{iB}`; at `B = 0`, the inequality in the proof
 of Supplement `S-lem:coercive-step`, the coercivity of `C^{(j)}(1)⁻¹`): there are numbers
 `γ₀ > 0` and `M_c`, depending on `L` and `G` only, such that for every setting with
-`L^e ≥ M_c`, at every level `j + 1 ≤ n + 1` of every torus of the chain which admits the step
-`n + 1`, for `B` near `0`, `γ₀ Σ_b tr v(b)² ≤ ⟨C v, Δ^{(j)} C v⟩` for every function `v` on
+`L^e ≥ M_c`, at every level `j + 1 ≤ n + 1` of every torus of the chain,
+for `B` near `0`, `γ₀ Σ_b tr v(b)² ≤ ⟨C v, Δ^{(j)} C v⟩` for every function `v` on
 `𝖻^*(𝕋)` (`DomainSeq.exists_unitLattice_positivity` at the point of the step at `e^{iB}`). -/
 theorem exists_eventually_mul_sum_norm_sq_le_unitRealForm_levelMinimiser
     [ConnectedSpace G.carrier] :
     ∃ γ₀ > (0 : ℝ), ∃ Mc : ℕ, ∀ P : ZeroCouplingSetting G L, Mc ≤ L ^ P.e → ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n), ∀ᶠ B in 𝓝 0,
+      ∀ j (hj : j ≤ n), ∀ᶠ B in 𝓝 0,
         ∀ v, γ₀ * ∑ b, ‖v b‖ ^ 2 ≤ unitRealForm G.lieInput_of_compactSpace
           (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)) (P.levelSets n m j hj).starBonds
           v := by
   obtain ⟨γ₀, hγ₀, Mc, -, h⟩ :=
     DomainSeq.exists_unitLattice_positivity G.lieInput_of_compactSpace L
-  refine ⟨γ₀, hγ₀, Mc, fun P hMc n m hm j hj ↦ ?_⟩
+  refine ⟨γ₀, hγ₀, Mc, fun P hMc n m j hj ↦ ?_⟩
   obtain ⟨a₉, ha₉, h⟩ := h P.isLogRadius
-  obtain ⟨ε, -, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hm hj hMc ha₉
+  obtain ⟨ε, -, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hj hMc ha₉
   filter_upwards [hε] with B hB
   -- the data of the point of the step are the data of the level: the forms are compared as data, before they are evaluated
   have e : UnitFormData.forms G.lieInput_of_compactSpace
@@ -356,12 +355,12 @@ theorem exists_eventually_mul_sum_norm_sq_le_unitRealForm_levelMinimiser
 torus** (Core, `thm:unit-lattice`(i); at `B = 0` the inequality in the proof of Supplement
 `S-lem:coercive-step`), in the regime: there is
 `γ₀ > 0`, depending on `L` and `G` only, such that at every level `j + 1 ≤ n + 1` of every torus
-of the chain which admits the step `n + 1`, `γ₀ Σ_b tr v(b)² ≤ ⟨C v, Δ^{(j)} C v⟩` for `B` near
+of the chain, `γ₀ Σ_b tr v(b)² ≤ ⟨C v, Δ^{(j)} C v⟩` for `B` near
 `0`
 (`exists_eventually_mul_sum_norm_sq_le_unitRealForm_levelMinimiser`). -/
 theorem exists_eventually_mul_sum_norm_sq_le_unitRealForm [ConnectedSpace G.carrier] :
     ∃ γ₀ > (0 : ℝ), ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n), ∀ᶠ B in 𝓝 0,
+      ∀ j (hj : j ≤ n), ∀ᶠ B in 𝓝 0,
         ∀ v, γ₀ * ∑ b, ‖v b‖ ^ 2 ≤ unitRealForm G.lieInput_of_compactSpace
           (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)) (P.levelSets n m j hj).starBonds
           v := by
@@ -373,29 +372,29 @@ variable (G L) in
 /-- **`Z^{(j)}(U_{j+1}(e^{iB})) > 0` for `B` near `0`, for every setting with a large block size**
 (Core, `thm:small-field-step`(iii) at the background `U_{j+1}(e^{iB})` of the data `e^{iB}`): there
 is a block size `M_c`, depending on `L` and `G` only, such that for every setting with
-`L^e ≥ M_c`, at every level `j + 1 ≤ n + 1` of every torus of the chain which admits the step
-`n + 1`, `Z^{(j)} > 0` at `U_{j+1}(e^{iB})` for `B` near `0`: there the average is real and the form
+`L^e ≥ M_c`, at every level `j + 1 ≤ n + 1` of every torus of the chain,
+`Z^{(j)} > 0` at `U_{j+1}(e^{iB})` for `B` near `0`: there the average is real and the form
 `Γ` positive definite (`exists_eventually_isRealUnitAverage_posDef_levelMinimiser`,
 `gaussianNormalisation_pos_of_posDef`). -/
 theorem exists_eventually_pos_gaussianNormalisation_torusMovedMinimiser [ConnectedSpace G.carrier] :
     ∃ Mc : ℕ, ∀ P : ZeroCouplingSetting G L, Mc ≤ L ^ P.e → ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n),
+      ∀ j (hj : j ≤ n),
         ∀ᶠ B in 𝓝 0, 0 < P.levelNormalisation n m j hj (P.levelMinimiser n m j hj B) := by
   obtain ⟨Mc, h⟩ := exists_eventually_isRealUnitAverage_posDef_levelMinimiser G L
-  exact ⟨Mc, fun P hMc n m hm j hj ↦ (h P hMc n m hm j hj).mono fun _ hB ↦
+  exact ⟨Mc, fun P hMc n m j hj ↦ (h P hMc n m j hj).mono fun _ hB ↦
     gaussianNormalisation_pos_of_posDef hB.1 hB.2⟩
 
 /-- **`Z^{(j)}(U_{j+1}(e^{iB})) > 0` for `B` near `0`** (Core, `thm:small-field-step`(iii) at the
 background `U_{j+1}(e^{iB})` of the data `e^{iB}`, which are regular with a constant `O(‖B‖)`),
-in the regime, at every level `j + 1 ≤ n + 1` of every torus of the chain which admits the step
-`n + 1`: the logarithm in the functional of the level is the real logarithm of a positive number.
+in the regime, at every level `j + 1 ≤ n + 1` of every torus of the chain:
+the logarithm in the functional of the level is the real logarithm of a positive number.
 Only the condition `L^e ≥ M_c` of the regime is used
 (`exists_eventually_pos_gaussianNormalisation_torusMovedMinimiser`, through the explicit form
 `exists_pos_gaussianNormalisation_stepBackground` at the point
 `ZeroCouplingSetting.levelStepPoint`). -/
 theorem eventually_pos_gaussianNormalisation_torusMovedMinimiser [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n),
+      ∀ j (hj : j ≤ n),
         ∀ᶠ B in 𝓝 0, 0 < P.levelNormalisation n m j hj (P.levelMinimiser n m j hj B) := by
   obtain ⟨Mc, h⟩ := exists_eventually_pos_gaussianNormalisation_torusMovedMinimiser G L
   exact ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ hMc ↦ h P hMc⟩

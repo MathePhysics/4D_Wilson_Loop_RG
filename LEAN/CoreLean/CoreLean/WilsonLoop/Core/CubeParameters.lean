@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.CubeGridTorus
 public import CoreLean.WilsonLoop.Core.WallConnectedSets
 public import CoreLean.WilsonLoop.Core.WalkParameters
 
-@[expose] public section
-
 /-!
 # The parameters of the cubes meeting `X⁺(ω)` — `eq:parameter-walks` for `π_{n+1}`
 
@@ -53,6 +51,8 @@ distance is at most that of the enlarged cubes.
 * Core, `lem:parameter-walks`, `eq:parameter-walks`, `def:parameter-operators`,
   `eq:parameter-operator`, `lem:walk-expansion-parameters` and the remark after it.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -275,7 +275,7 @@ theorem norm_cubeParam_le_of_side {n : ℕ} (hn : T.Ω (n + 1) = ∅)
     (fun l hl ↦ (hne₀ l hl).mono (hsub l hl)) (T.ef y + G.halfShift) (T.ef y' + G.halfShift)
     (ω.plusCubes g ρ \ Yc) s hκ (div_pos hδ ha)
     (by
-      change 2 ^ 14 * κ ≤ δ / a * G.M
+      change _ ≤ δ / a * G.M
       rw [CubeGrid.toParamGrid_M, div_mul_eq_mul_div, le_div_iff₀ ha]; exact hδg)
     fun c hc ↦ hs c (mem_sdiff.1 hc).2
   -- every cube of `g` meeting `X⁺(ω)` meets the chain

@@ -3,8 +3,6 @@ module
 public import CoreLean.RetainedSupportCovariance
 public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 
-@[expose] public section
-
 /-!
 # The gauge action on the fields on a support as upstream's `gaugeSupportedConfig`
 
@@ -27,6 +25,8 @@ covariance theory.
 * Core, `def:support`, `lem:problem-covariance`.
 -/
 
+@[expose] public section
+
 namespace CoreLean
 
 variable {N n : ℕ}
@@ -48,7 +48,7 @@ of `U` by `u`, transported along `h`. -/
 theorem toSupported_gauge (U : SupportField G D) (u : Site n → G.carrier) :
     (U.gauge u).toSupported S' h =
       gaugeSupportedConfig S' (Site.cast h '' (D : Set (Site n)))
-        (fun y ↦ (u (y.cast h.symm) : GLN)) (U.toSupported S' h) := by
+        (Site.castGauge h u) (U.toSupported S' h) := by
   rw [gauge_eq_smul, toSupported_smul]
   rfl
 

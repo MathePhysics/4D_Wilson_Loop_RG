@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Marginal
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
 
-@[expose] public section
-
 /-!
 # The coefficients of the expansion in parameters — Core `lem:parameter-expansion`
 
@@ -29,7 +27,7 @@ gives the API its users need.
 
 * `ParamExp.coeff_eq_boxDiff`: `f_σ` is the alternating sum `ParamExp.boxDiff` of `f` over the
   corners of the box; `ParamExp.setIntegral_Dσ_eq_coeff`: the integral of the derivatives taken
-  in any order is `f_σ`.
+  in any order is `f_σ`; `ParamExp.tendsto_coeff`: `f_σ` converges with `f` on the box.
 * `ParamExp.term_eq_coeff`: upstream's term in the order of any list `l` is `f_σ`;
   `ParamExp.term_eq_of_perm`, `ParamExp.term_filter_mem`: it depends neither on the order of `l`
   nor on the variables of `l` outside `σ`.
@@ -48,7 +46,8 @@ gives the API its users need.
   `f_σ` is analytic in the base point, and bounded by `F e^{-(κ₁ - 1)#σ}`.
 * `ParamExp.expansion_coeff_of_ball`, `ParamExp.parameter_expansion_coeff_of_ball`: the expansion
   `f(1_{σ₀}, s) = Σ_{σ ⊆ σ₀} f_σ`, and the lemma as the Core states it, with the Core's
-  coefficients.
+  coefficients; `ParamExp.apply_compl_piecewise_eq_sum_coeff_sdiff`: the expansion about a centre
+  `D`, `f(1_{Dᶜ}, 0) = Σ_{Y ⊇ D} f_{Y \ D}`.
 
 ## Implementation notes
 
@@ -65,6 +64,8 @@ the forms on the open polydisc follow by `AnalyticOnNhd.mono` and `unitBox_subse
 * Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:parameter-expansion`,
   `eq:parameter-expansion`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Metric Function Filter Topology
 open scoped Interval
@@ -425,6 +426,18 @@ theorem coeff_eq_boxDiff {σ : Finset ι} {f : (ι → ℂ) → E} {s : ι → �
     (hf : AnalyticOnNhd ℂ f (unitBox σ s)) : coeff σ f s = boxDiff σ f s :=
   setIntegral_Dσ_eq_boxDiff (Finset.nodup_toList σ) (Finset.toList_toFinset σ) hf
 
+/-- **The coefficients `f_σ` of analytic functions converge** if the functions do on the unit box of
+`σ`: `f_σ` is an alternating sum of values at the corners of the box. -/
+theorem tendsto_coeff {X : Type*} {l : Filter X} {σ : Finset ι} {f : X → (ι → ℂ) → E}
+    {f₀ : (ι → ℂ) → E} {s : ι → ℂ} (hf : ∀ᶠ x in l, AnalyticOnNhd ℂ (f x) (unitBox σ s))
+    (hf₀ : AnalyticOnNhd ℂ f₀ (unitBox σ s))
+    (h : ∀ p ∈ unitBox σ s, Tendsto (fun x ↦ f x p) l (𝓝 (f₀ p))) :
+    Tendsto (fun x ↦ coeff σ (f x) s) l (𝓝 (coeff σ f₀ s)) := by
+  rw [coeff_eq_boxDiff hf₀]
+  refine Tendsto.congr' (hf.mono fun x hx ↦ (coeff_eq_boxDiff hx).symm) ?_
+  exact tendsto_finsetSum _ fun τ hτ ↦
+    (h _ (piecewise_mem_unitBox (Finset.mem_powerset.1 hτ) s)).const_smul _
+
 /-- **The coefficient does not depend on the order of the derivatives**: the integral over the
 unit box of the mixed derivative taken in the order of any list `l` without repetitions which
 lists `σ` is the coefficient `f_σ`. -/
@@ -727,6 +740,22 @@ theorem parameter_expansion_coeff_of_ball {κ₁ : ℝ} (hκ : 1 ≤ κ₁) (f :
   have h0 : (0 : ι → ℂ) ∈ ball (0 : ι → ℂ) (Real.exp κ₁) := mem_ball_self (by linarith)
   refine ⟨?_, fun σ => norm_coeff_le_of_ball σ hκ hf hF h0⟩
   simpa using expansion_coeff_of_ball Finset.univ he f hf 0 h0
+
+/-- **The expansion about a centre** (Core, `eq:parameter-expansion` with the parameters of the
+cubes outside a centre `D`, as in `eq:parameter-localisation`, `eq:activity-expansion` and the
+proof of `lem:determinant-polymers`(iii)): for `f` analytic on the open polydisc of a radius
+`r > 1`, `f` at the parameters `1` outside `D` and `0` on `D` is the sum, over the sets `Y ⊇ D`,
+of the coefficients of `Y \ D` at `0`. -/
+theorem apply_compl_piecewise_eq_sum_coeff_sdiff (D : Finset ι) {r : ℝ} (hr : 1 < r)
+    {f : (ι → ℂ) → E} (hf : AnalyticOnNhd ℂ f (ball 0 r)) :
+    f (Dᶜ.piecewise 1 0) = ∑ Y with D ⊆ Y, coeff (Y \ D) f 0 := by
+  rw [expansion_coeff_of_ball Dᶜ hr f hf 0 (mem_ball_self (by linarith)), Finset.piecewise_same]
+  refine Finset.sum_nbij' (fun σ ↦ D ∪ σ) (fun Y ↦ Y \ D) (fun σ _ ↦ by simp)
+    (fun Y _ ↦ by simp) (fun σ hσ ↦ ?_)
+    (fun Y hY ↦ Finset.union_sdiff_of_subset (Finset.mem_filter.1 hY).2) fun σ hσ ↦ ?_ <;>
+    rw [Finset.mem_powerset, Finset.subset_compl_iff_disjoint_left] at hσ
+  · exact Finset.union_sdiff_cancel_left hσ
+  · rw [Finset.union_sdiff_cancel_left hσ]
 
 end Expansion
 

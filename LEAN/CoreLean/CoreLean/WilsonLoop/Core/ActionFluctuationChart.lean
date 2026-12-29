@@ -1,0 +1,221 @@
+module
+
+public import CoreLean.RAF32
+public import CoreLean.RemRows
+public import CoreLean.WilsonLoop.Core.ActionFluctuation
+public import CoreLean.WilsonLoop.Core.StepActionChange
+public import CoreLean.WilsonLoop.Core.StepCriticalChart
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.TaylorBigO
+
+/-!
+# The expansion of the action at a chart of the old sequence of a step
+
+In the proof of `prop:action-fluctuation` (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`) the
+action of the moved configuration `e^{ia₀𝓗(B')}U_{n+1}` is expanded at the chart of
+`thm:critical` of the old sequence at the pair `(U_{n+1}, J(U_{n+1}))`, in the constraint field
+`𝔟 = a_n⁻¹ B'` of the move:
+
+`A(e^{ia₀𝓗(𝔟)}U) = A(U) + ⟨H₁𝔟, J⟩ + ½ ⟨H₁𝔟, ΓH₁𝔟⟩ + 𝖶(𝔟)`, `Γ = Δ(U) - Δ'_π - Δ^{(2)}_π`,
+
+with `𝖶 = ½ ⟨𝒜₁, Γ𝒜₁⟩ + 𝖵_π(𝒜₁ + H₁𝔟)` holomorphic and vanishing to the third order
+(`eq:action-fluctuation`, `eq:fluctuation-potential`).  This file proves the expansion at a chart
+of upstream (`RetainedUnit.ChartFacts`); the identification which carries it to the step, that the
+moved configuration of the chart has the action of the minimal configuration of the moved data, is
+in `Core/ActionFluctuationMove.lean`.  The linear and the quadratic terms are those of the form of
+the unit lattice at the background (`Core/ActionFluctuationUnitForms.lean`).
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.DomainSeq.stepLayerForm`: the function `B'` of the fine bonds `𝖻(𝒪)` of a
+  step as a `1`-form of the lattice `T^{(n)}` of upstream's sequence.
+* `CoreLean.WilsonLoop.DomainSeq.stepChartRows`: its constraint field `𝔟 = a_n⁻¹ B'` on the
+  bonds of the layers of the old sequence regarded with the block size `L^m`
+  (`RetainedUnit.constraintRowL`).
+
+Their API: `stepLayerForm_apply`, `cast_stepLayerForm` (read on the unit lattice it is
+`lieForm B'`), `stepLayerForm_eq_cast_stepFineMove` (it is the move `stepFineMove` of the field of
+the layer `n`), `stepLayerForm_apply_of_notMem`, `stepLayerForm_apply_mem`, `stepChartRows_apply`.
+
+## Main statements
+
+* `CoreLean.RetainedUnit.ChartFacts.action_moveC_eq`: **`eq:action-fluctuation` at a chart**, from
+  upstream's `WalkLocal.action_fluctuation_at`.
+* `CoreLean.RetainedUnit.ChartFacts.analyticAt_Wfun`,
+  `CoreLean.RetainedUnit.ChartFacts.isBigO_Wfun`: `𝖶` is holomorphic and `O(‖𝔟‖³)`
+  (`eq:fluctuation-potential`).
+
+## Implementation notes
+
+* **The chart.**  The chart is that of `CriticalChartNumbers.IsUniform` (`Core/StepCriticalChart.lean`),
+  on the old sequence regarded with the block size `L^m`.  The linear and the quadratic terms do
+  not depend on the chart, only on the configuration `U_{n+1}`; the remainder `𝖶` does.
+* **The rows.**  The constraint field of the move is upstream's `constraintRowL`, so that
+  upstream's bounds of the rows (`RetainedUnit.layerNorm_constraintRow_le`,
+  `RetainedUnit.constraintRow_mem_lie`) and its identification with the constraint field of the
+  moved data (`RetainedUnit.row_moved`) apply.
+
+## References
+
+* Core, `prop:action-fluctuation` and its proof, `eq:action-fluctuation`,
+  `eq:fluctuation-potential`, `thm:critical`, `lem:nearby-critical`, `thm:minimiser`(ii),
+  `def:unit-form`, `eq:unit-first-term`, `thm:landau-operators`(iv).
+-/
+
+@[expose] public section
+
+open Filter Asymptotics Set
+open scoped Topology Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean
+
+open Lattices SeqDom SequenceAverages SequenceIndex RetainedGauge RetainedVariational
+  MultiscaleAverages WalkLocal BlockFormDirichlet PairConcrete
+
+/-! ### The expansion at a chart -/
+
+namespace RetainedUnit.ChartFacts
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom}
+  {U : Config N (SequenceAverages.N0 S)} {α₀ a₄ B_H C₆ a₅ B₅ : ℝ}
+  {d : RetainedCriticalSolutionData (S := S) hG U α₀ a₄ B_H C₆}
+
+/-- **`eq:action-fluctuation` at a chart** (Core, `prop:action-fluctuation`): at a chart `d` of
+`thm:critical` with its facts (`ChartFacts`), for a real constraint field `𝔟` with
+`n_b(𝔟) ≤ a₅` and `B_H n_b(𝔟) ≤ a₄`,
+`A(e^{ia₀𝓗(𝔟)}U) = A(U) + ⟨H₁𝔟, J⟩ + ½ ⟨H₁𝔟, ΓH₁𝔟⟩ + 𝖶(𝔟)` (upstream's
+`WalkLocal.action_fluctuation_at`, with `linPart`, `quadPart`, `Wfun`). -/
+theorem action_moveC_eq (hd : ChartFacts d a₅ B₅)
+    {b : retainedLayerBonds S Set.univ → Matrix (Fin N) (Fin N) ℂ} (hb : ∀ c, b c ∈ G.lie)
+    (hb5 : retainedLinearisingLayerNorm Set.univ (fun _ ↦ 1) b ≤ a₅)
+    (hb4 : B_H * retainedLinearisingLayerNorm Set.univ (fun _ ↦ 1) b ≤ a₄) :
+    action (AverageHolo.moveC U (aC S • retainedCriticalSolution d b)) =
+      action U + linPart hG U b + quadPart hG U b + Wfun hG d b := by
+  rw [action_fluctuation_at hG d hd.conf hd.crit_on hd.func hd.cur hd.inv hd.fine hd.layer hd.wideDom hd.size hd.covQ hd.qlie
+    hd.symm b hb hb5 hb4, linPart_apply, quadPart, Wfun, GammaOp]
+
+/-- **`𝖶` is holomorphic at `0`** (Core, `eq:fluctuation-potential`; upstream's
+`potential_order_chart`). -/
+theorem analyticAt_Wfun (hd : ChartFacts d a₅ B₅) (ha₄ : 0 < a₄) : AnalyticAt ℂ (Wfun hG d) 0 :=
+  (potential_order_chart hG d hd.conf hd.crit_on hd.pot hd.one ha₄).1
+
+/-- **`𝖶` vanishes to the third order at `0`** (Core, `eq:fluctuation-potential`; upstream's
+`potential_order_chart`). -/
+theorem vanishesToOrder_Wfun (hd : ChartFacts d a₅ B₅) (ha₄ : 0 < a₄) :
+    VanishesToOrder ℂ (Wfun hG d) 0 3 := by
+  obtain ⟨h₀, h₁, h₂⟩ := (potential_order_chart hG d hd.conf hd.crit_on hd.pot hd.one ha₄).2
+  intro j hj
+  obtain hj | rfl : j < 2 ∨ j = 2 := by omega
+  · exact vanishesToOrder_two_iff.2 ⟨h₀, h₁⟩ j hj
+  · rw [← norm_eq_zero, norm_iteratedFDeriv_two, h₂, norm_zero]
+
+/-- **`𝖶(𝔟) = O(‖𝔟‖³)`** (Core, `eq:fluctuation-potential`): a holomorphic function vanishing to
+the third order (`AnalyticAt.isBigO_norm_sub_pow`). -/
+theorem isBigO_Wfun (hd : ChartFacts d a₅ B₅) (ha₄ : 0 < a₄) :
+    Wfun hG d =O[𝓝 0] fun b ↦ ‖b‖ ^ 3 := by
+  simpa using (hd.analyticAt_Wfun ha₄).isBigO_norm_sub_pow (hd.vanishesToOrder_Wfun ha₄)
+
+end RetainedUnit.ChartFacts
+
+/-! ### The rows of a move -/
+
+namespace WilsonLoop.DomainSeq
+
+open RetainedUnit _root_.CoreLean.GaugeGroup
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
+
+section Rows
+
+variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R)
+  {n : ℕ} (hn : n + 1 ≤ S.k)
+
+/-- **The move `B'` of a step as a `1`-form of `T^{(n)}`**: the function `B'` on the fine bonds
+`𝖻(𝒪)` of the unit lattice (`lieForm`), read on the lattice `T^{(n)}` of upstream's sequence
+(`nn_toSeqDom_eq_L_mul_cellNum`). -/
+def stepLayerForm :
+    ((D.stepCoordinateSets n hn).fine → LieSpace hG) →ₗ[ℝ]
+      Form1 N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n) :=
+  (Form1.castₗ (D.nn_toSeqDom_eq_L_mul_cellNum hn).symm).toLinearMap.restrictScalars ℝ ∘ₗ
+    lieForm hG _
+
+/-- **The constraint field `𝔟 = a_n⁻¹ B'` of a move** (Core, `prop:action-fluctuation`): the rows
+of upstream's constraint field of the move `stepLayerForm` (`RetainedUnit.constraintRowL`) on the
+bonds of the layers of the old sequence regarded with the block size `L^m`. -/
+def stepChartRows {m : ℕ} (hm : m ≤ D.toSeqDom.mM) :
+    ((D.stepCoordinateSets n hn).fine → LieSpace hG) →ₗ[ℝ]
+      (retainedLayerBonds (oldSeq (reblockOf D.toSeqDom m hm) n) Set.univ →
+        Matrix (Fin N) (Fin N) ℂ) :=
+  (constraintRowL (reblockOf D.toSeqDom m hm) n).toLinearMap.restrictScalars ℝ ∘ₗ
+    D.stepLayerForm hG hn
+
+omit [NeZero N] in
+/-- The move `B'` as a form of `T^{(n)}` at a bond is `B'` at the bond read on the unit lattice of
+`T^{(n+1)}`. -/
+theorem stepLayerForm_apply (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG) (μ : Fin 4)
+    (x : Site (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)) :
+    D.stepLayerForm hG hn Y μ x =
+      lieForm hG _ Y μ (x.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn)) := by
+  conv_lhs => rw [← Site.cast_symm_cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) x]
+  exact Form1.cast_apply_cast _ _ _ _
+
+omit [NeZero N] in
+/-- The move `B'` as a form of `T^{(n)}`, read on the unit lattice of `T^{(n+1)}`, is `B'`. -/
+theorem cast_stepLayerForm (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG) :
+    Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) (D.stepLayerForm hG hn Y) =
+      lieForm hG _ Y := by
+  rw [stepLayerForm, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
+    LinearEquiv.coe_coe, Form1.castₗ_apply, Form1.cast_cast, Form1.cast_rfl]
+
+omit [NeZero N] in
+/-- The move `B'` as a form of `T^{(n)}` vanishes off `𝖻(𝒪)`
+(`cast_mem_fine_stepCoordinateSets_iff`). -/
+theorem stepLayerForm_apply_of_notMem (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG)
+    {μ : Fin 4} {x : Site (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)}
+    (hb : (μ, x) ∉ bO D.toSeqDom n) : D.stepLayerForm hG hn Y μ x = 0 := by
+  rw [stepLayerForm_apply]
+  exact lieForm_apply_of_notMem Y ((D.cast_mem_fine_stepCoordinateSets_iff hn (μ, x)).not.2 hb)
+
+omit [NeZero N] in
+/-- The move `B'` as a form of `T^{(n)}` takes values in `𝔤`. -/
+theorem stepLayerForm_apply_mem (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG) (μ : Fin 4)
+    (x : Site (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)) :
+    D.stepLayerForm hG hn Y μ x ∈ G.lie := by
+  rw [stepLayerForm_apply]
+  exact lieForm_apply_mem _ μ _
+
+omit [NeZero N] in
+/-- **The move `B'` as a form of `T^{(n)}` is the move `stepFineMove` of the field of the layer
+`n`**, read on the lattice `T^{(n)}` of upstream's sequence: both extend `B'` by `0` off `𝖻(𝒪)`. -/
+theorem stepLayerForm_eq_cast_stepFineMove (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG) :
+    D.stepLayerForm hG hn Y =
+      Form1.cast ((D.nn_toSeqDom_eq_L_mul_cellNum hn).trans (S.L_mul_cellNum_succ (by omega))).symm
+        fun μ x ↦ LieSpace.val (D.stepFineMove hG n hn Y (μ, x)) := by
+  funext μ x
+  conv_rhs => rw [← Site.cast_symm_cast
+    ((D.nn_toSeqDom_eq_L_mul_cellNum hn).trans (S.L_mul_cellNum_succ (by omega))) x]
+  rw [Form1.cast_apply_cast, stepLayerForm_apply, stepFineMove_apply, Site.cast_cast]
+  split_ifs with h
+  · exact lieForm_apply_of_mem Y h
+  · rw [lieForm_apply_of_notMem Y h]
+    rfl
+
+omit [NeZero N] in
+/-- The rows of the constraint field `𝔟 = a_n⁻¹ B'` of a move: `a_c⁻¹ B'` at the bonds of the
+layer `n` (upstream's `constraintRowL_apply`). -/
+theorem stepChartRows_apply {m : ℕ} (hm : m ≤ D.toSeqDom.mM)
+    (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG)
+    (c : retainedLayerBonds (oldSeq (reblockOf D.toSeqDom m hm) n) Set.univ) :
+    D.stepChartRows hG hn hm Y c =
+      if c.val.scale = n then
+        (((c.val.ac : ℝ) : ℂ))⁻¹ • D.stepLayerForm hG hn Y c.val.val.2.2
+          (crd (reblockOf D.toSeqDom m hm) n c.val.val.2.1)
+      else 0 :=
+  constraintRowL_apply _ n _ c
+
+end Rows
+
+end WilsonLoop.DomainSeq
+
+end CoreLean

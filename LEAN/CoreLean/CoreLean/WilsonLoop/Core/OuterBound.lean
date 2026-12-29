@@ -199,7 +199,7 @@ theorem change_mem_fluctDomain_stepRadius {B : BoundaryChangeConstants} (hB : K.
   have hM₁ : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.eMc := by
     rw [T.minimiserSetting.cubeTest_eq]
     exact (Nat.le_mul_of_pos_left _ K.R₂_pos).trans T.minimiserSetting.R₂_mul_M₁_le
-  have hmin := T.minimiserSetting.minimiserHyp _ (T.support σ)
+  have hmin := T.minimiserSetting.minimiserHyp T.minimiserSetting.eMc_le_eM _ (T.support σ)
   have hold := T.holds.oldTestsRegular_of_new T.hyp.numbers hT hnew hM₁ hmin.a₀v_nonneg hmin.a₀v_le
   have hdev := T.holds.bondDeviation_le n hk ℓ σ T.hLR _ T.V T.minimiserSetting.eM₁_le (T.support σ) T.ε T.hyp.numbers hT hold
   rw [support_sites, hev] at hdev

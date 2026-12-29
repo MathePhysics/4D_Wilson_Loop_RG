@@ -42,8 +42,10 @@ theorem exists_isMinimalOrbit_of_orbitBound (hr : G.IsLogRadius r) (hG : G.LieIn
     ⟨min (min (min a₀M cC) (min (regAvgSmallConst G r L) δ)) (min (min a₁E cM) (min (min (cC / BC) (cM / BC)) (criticalMarginConst G L))),
       lt_min (lt_min (lt_min ha₀M hcC) (lt_min hc₂ hδ)) (lt_min (lt_min ha₁E hcM) (lt_min (lt_min (div_pos hcC hBC₀) (div_pos hcM hBC₀)) hcm)),
       by simp only [min_le_iff, le_refl, true_or, or_true, and_self]⟩
-  obtain ⟨eM₁, hEe, hCe, hMe, h3e, h0e⟩ : ∃ e : ℕ, eE ≤ e ∧ eC ≤ e ∧ eM ≤ e ∧ 3 ≤ e ∧ e₀ ≤ e := ⟨max (max eE eC) (max eM (max 3 e₀)), by omega, by omega, by omega, by omega, by omega⟩
-  obtain ⟨R₂, hER, hCR, hMR, hLR, h0R⟩ : ∃ R : ℕ, RE ≤ R ∧ RC ≤ R ∧ RM ≤ R ∧ 21 * L ≤ R ∧ R₀ ≤ R := ⟨max (max RE RC) (max RM (max (21 * L) R₀)), by omega, by omega, by omega, by omega, by omega⟩
+  obtain ⟨eM₁, hEe, hCe, hMe, h3e, h0e, hFe⟩ : ∃ e : ℕ, eE ≤ e ∧ eC ≤ e ∧ eM ≤ e ∧ 3 ≤ e ∧ e₀ ≤ e ∧ (minimiserFloors G r L).1 ≤ e :=
+    ⟨max (max eE eC) (max eM (max 3 (max e₀ (minimiserFloors G r L).1))), by omega, by omega, by omega, by omega, by omega, by omega⟩
+  obtain ⟨R₂, hER, hCR, hMR, hLR, h0R, hFR⟩ : ∃ R : ℕ, RE ≤ R ∧ RC ≤ R ∧ RM ≤ R ∧ 21 * L ≤ R ∧ R₀ ≤ R ∧ (minimiserFloors G r L).2 ≤ R :=
+    ⟨max (max RE RC) (max RM (max (21 * L) (max R₀ (minimiserFloors G r L).2))), by omega, by omega, by omega, by omega, by omega, by omega⟩
   refine ⟨eM₁, R₂, ā, BE, h0e, h0R, hā, fun a₀ a₁ B₃ hb ha₁ => ?_⟩
   have ha₀ := hb.pos
   have hB₃ : 1 ≤ B₃ := hBE.trans hb.le_B₃
@@ -56,10 +58,10 @@ theorem exists_isMinimalOrbit_of_orbitBound (hr : G.IsLogRadius r) (hG : G.LieIn
   have hC₂ : BC * a₁ ≤ cM := (le_div_iff₀' hBC₀).1 (hb.aV1_le.trans l₈)
   -- the numbers with the constant of the critical fields
   let K₀ : MinimiserConstants G r L :=
-    { eM₁ := eM₁, R₂ := R₂, a₀v := a₀, a₁v := a₁, B₃ := BE, ten_le_pow_eM₁ := hL3.trans (Nat.pow_le_pow_right (by omega) h3e), two_le_eM₁ := by omega, twentyOne_mul_le_R₂ := hLR, a₀v_pos := ha₀, a₁v_pos := ha₁
+    { eM₁ := eM₁, R₂ := R₂, a₀v := a₀, a₁v := a₁, B₃ := BE, ten_le_pow_eM₁ := hL3.trans (Nat.pow_le_pow_right (by omega) h3e), two_le_eM₁ := by omega, twentyOne_mul_le_R₂ := hLR, minimiserFloors_fst_le := hFe, minimiserFloors_snd_le := hFR, a₀v_pos := ha₀, a₁v_pos := ha₁
       one_le_B₃ := hBE, two_mul_B₃_mul_a₁v_le := by linarith only [hb.two_mul_le, hBE'], a₀v_le_regAvgSmallConst := hb.aV0_le.trans l₃, B₃_mul_a₁v_le_criticalMarginConst := (hBE'.trans hBa).trans (hb.aV0_le.trans l₉) }
   let K : MinimiserConstants G r L :=
-    { eM₁ := eM₁, R₂ := R₂, a₀v := a₀, a₁v := a₁, B₃ := B₃, ten_le_pow_eM₁ := hL3.trans (Nat.pow_le_pow_right (by omega) h3e), two_le_eM₁ := by omega, twentyOne_mul_le_R₂ := hLR, a₀v_pos := ha₀, a₁v_pos := ha₁
+    { eM₁ := eM₁, R₂ := R₂, a₀v := a₀, a₁v := a₁, B₃ := B₃, ten_le_pow_eM₁ := hL3.trans (Nat.pow_le_pow_right (by omega) h3e), two_le_eM₁ := by omega, twentyOne_mul_le_R₂ := hLR, minimiserFloors_fst_le := hFe, minimiserFloors_snd_le := hFR, a₀v_pos := ha₀, a₁v_pos := ha₁
       one_le_B₃ := hB₃, two_mul_B₃_mul_a₁v_le := hb.two_mul_le, a₀v_le_regAvgSmallConst := hb.aV0_le.trans l₃, B₃_mul_a₁v_le_criticalMarginConst := hBa.trans (hb.aV0_le.trans l₉) }
   refine ⟨K, rfl, rfl, rfl, rfl, rfl, MinimiserConstants.IsMinimalOrbit.mono (K := K₀) (K' := K) (fun S e he R _ D hK heK W ↦ ?_) le_rfl le_rfl rfl le_rfl hb.le_B₃⟩
   have hcol := W.supportCollar (MinimiserConstants.Fits.two_le_R₂_mul hK)

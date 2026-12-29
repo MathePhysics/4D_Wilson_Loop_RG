@@ -2,9 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.Core.GaussianNormalisationLatticeSymm
 public import CoreLean.WilsonLoop.Core.ScaleSite
+public import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.StabilizerEqBot
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
-
-@[expose] public section
 
 /-!
 # The translations of the block lattice on the coordinates of a step
@@ -23,6 +22,8 @@ background and so commutes with `T_p`".
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.scaleSiteHom r`: the inclusion `y ↦ r y` of the lattices, as an additive
+  map.
 * `CoreLean.WilsonLoop.CoordinateSets.IsTranslationInvariant`: the sets of the coordinates are
   invariant under the translations of the block lattice.
 * `CoordinateSets.starRep`, `CoordinateSets.coarseRep`: the translations on the `ℓ²` functions on
@@ -31,24 +32,29 @@ background and so commutes with `T_p`".
   the block lattice (their average `V` and their form `Δ`).
 * `UnitFormData.starGammaOf`: `Γ_β = C^* β C` on `ℓ²` for a form `β` of the unit lattice;
   `UnitFormData.starGamma`, `UnitFormData.centralMap`: `Γ` (at `β = Δ`) and `ν ↦ (L q_c ν(c))_c`
-  on `ℓ²`.
+  on `ℓ²`, the latter the value at the data of `unitCentralMap`, the map of the central bonds at a
+  configuration.
 
 ## Main statements
 
 * `CoordinateSets.stabilizer_coarse_eq_bot`, `CoordinateSets.stabilizer_starBonds_eq_bot`: the
   translations act freely on the bonds when `φ` is injective.
-* `UnitFormData.unitConstraint_translate`, `UnitFormData.unitProjLie_translate`: the constraint
-  `L Q̃` and the chart `C` of the step commute with the translations under which the data are
-  invariant.
+* `UnitFormData.unitConstraint_translate`: the constraint `L Q̃` of the step commutes with the
+  translations under which the data are invariant.
 * `UnitFormData.isSymmetric_starGammaOf`, `UnitFormData.inner_starGammaOf_toLp`,
   `UnitFormData.isPositive_starGammaOf`, `UnitFormData.isUnit_starGammaOf`: `Γ_β` is symmetric,
   its form is `Re β(C B̃, C B̃')`, and it is positive and invertible where that form is positive
   definite.
 * `UnitFormData.mul_norm_sq_le_inner_starGamma`: `Γ` is coercive on `ℓ²` where the form is.
-* `UnitFormData.inner_starGamma_starRep`, `UnitFormData.centralMap_coarseRep`: **`Γ` and
-  `ν ↦ (L q_c ν(c))_c` commute with the translations under which the data are invariant**; with
-  the translations `T_p = ker ψ₀` they are `UnitFormData.isKerIntertwining_starGamma` and
-  `UnitFormData.isKerIntertwining_centralMap` (`Core/BlochNormalisation.lean`).
+* `UnitFormData.eq_unitProjLie_of_unitConstraint_eq_zero`: the chart is determined by the
+  constraint.
+* `IsRealUnitAverage.isUnit_centralMap`: at a real average the map `ν ↦ (L q_c ν(c))_c` of the
+  central bonds is invertible.
+
+That the chart, `Γ_β` and `ν ↦ (L q_c ν(c))_c` commute with the translations under which the data
+are invariant is the case `d' = d` of their covariance between data related by a symmetry
+(`UnitFormData.unitProjLie_translate`, `UnitFormData.starGammaOf_commute_starRep`,
+`UnitFormData.centralMap_coarseRep`, `Core/UnitChartLatticeSymm.lean`).
 
 ## Implementation notes
 
@@ -59,8 +65,8 @@ background and so commutes with `T_p`".
 * **The proofs.**  The covariance of the constraint and the invariance of the form
   (`unitConstraint_lieFormPullback`, `unitFineForm_lieFormPullback`) are those of the proof of
   `Z' = Z` under the symmetries of the lattice; for a translation the pull-back is the plain
-  translation of the functions (`LatticeSymm.lieFormPullback_translation_apply`).  The chart `C` is
-  covariant because it is determined by the constraint: `C B̃` is the only function with the values
+  translation of the functions (`LatticeSymm.lieFormPullback_translation_apply`).  In a real
+  setting the chart is determined by the constraint: `C B̃` is the only function with the values
   `B̃` on `𝖻'^*` and `L Q̃ C B̃ = 0` (`UnitFormData.eq_unitProjLie_of_unitConstraint_eq_zero`).
 
 ## References
@@ -68,6 +74,8 @@ background and so commutes with `T_p`".
 * Supplement `S-sec:symbols` ("Cosets"), `S-prop:one-loop-window` (Step 1).
 * Core `def:unit-average`, `def:unit-form`(iii), `lem:average`(iv), `def:grid-maps`(iii).
 -/
+
+@[expose] public section
 
 open Finset Function
 
@@ -82,6 +90,18 @@ namespace WilsonLoop
 open GaugeGroup
 
 /-! ### The translations of the bonds -/
+
+/-- **The inclusion `y ↦ r y` of a lattice into the lattice with `r` times as many sites per side**
+(`scaleSite`), as an additive map. -/
+def scaleSiteHom (r : ℕ) {n : ℕ} [NeZero n] : Site n →+ Site (r * n) where
+  toFun := scaleSite r
+  map_zero' := scaleSite_zero r
+  map_add' := scaleSite_add r
+
+@[simp]
+theorem scaleSiteHom_apply (r : ℕ) {n : ℕ} [NeZero n] (y : Site n) :
+    scaleSiteHom r y = scaleSite r y :=
+  rfl
 
 /-- **The central bonds are carried by the translations**: the central bond of the translate of
 `c` by `a` is the translate of the central bond of `c` by `L a`. -/
@@ -146,6 +166,12 @@ omit [NeZero m] in
 theorem imageBond_mem_fine_iff (a : Site m) (b : Fin 4 × Site (L * m)) :
     ((LatticeSymm.translation a).scale L).imageBond b ∈ S.fine ↔ b ∈ S.fine := by
   rw [LatticeSymm.scale_translation, LatticeSymm.imageBond_translation, hS.add_mem_fine_iff]
+
+/-- The translations of the block lattice preserve the star bonds: the image of a bond `b` of the
+unit lattice under the translation by `L a` is a star bond iff `b` is. -/
+theorem imageBond_mem_starBonds_iff (a : Site m) (b : Fin 4 × Site (L * m)) :
+    ((LatticeSymm.translation a).scale L).imageBond b ∈ S.starBonds ↔ b ∈ S.starBonds := by
+  rw [LatticeSymm.scale_translation, LatticeSymm.imageBond_translation, hS.add_mem_starBonds_iff]
 
 omit [NeZero m] in
 theorem imageBond_mem_coarse_iff (a : Site m) (c : Fin 4 × Site m) :
@@ -224,24 +250,46 @@ omit [NeZero m] in
 /-- **The translations act freely on the bonds of the block lattice** when `φ` is injective. -/
 theorem stabilizer_coarse_eq_bot (hφ : Function.Injective φ) (c : S.coarse) :
     letI := S.coarseAddAction hS φ
-    AddAction.stabilizer H c = ⊥ := by
-  let := S.coarseAddAction hS φ
-  refine eq_bot_iff.2 fun g hg ↦ AddSubgroup.mem_bot.2 (hφ ?_)
-  have h : c.1.2 + φ g = c.1.2 := congrArg (·.1.2) (AddAction.mem_stabilizer_iff.1 hg)
-  rwa [add_eq_left, ← map_zero φ] at h
+    AddAction.stabilizer H c = ⊥ :=
+  letI := S.coarseAddAction hS φ
+  AddAction.stabilizer_eq_bot_of_map_vadd (f := fun c : S.coarse ↦ c.1.2) hφ
+    (fun _ _ ↦ add_comm _ _) c
 
 /-- **The translations act freely on the star bonds** when `φ` is injective and `L > 0`
 (`scaleSite_injective`). -/
 theorem stabilizer_starBonds_eq_bot (hL : 0 < L) (hφ : Function.Injective φ) (b : S.starBonds) :
     letI := S.starAddAction hS φ
-    AddAction.stabilizer H b = ⊥ := by
-  let := S.starAddAction hS φ
-  refine eq_bot_iff.2 fun g hg ↦ AddSubgroup.mem_bot.2 (hφ (scaleSite_injective hL ?_))
-  have h : b.1.2 + scaleSite L (φ g) = b.1.2 :=
-    congrArg (·.1.2) (AddAction.mem_stabilizer_iff.1 hg)
-  rwa [add_eq_left, ← scaleSite_zero L, ← map_zero φ] at h
+    AddAction.stabilizer H b = ⊥ :=
+  letI := S.starAddAction hS φ
+  AddAction.stabilizer_eq_bot_of_map_vadd (f := fun b : S.starBonds ↦ b.1.2)
+    (φ := (scaleSiteHom L).comp φ) ((scaleSite_injective hL).comp hφ)
+    (fun _ _ ↦ add_comm _ _) b
 
 end CoordinateSets
+
+/-! ### The map of the central bonds at a configuration -/
+
+section UnitCentralMap
+
+variable {G : GaugeGroup N} (hG : G.LieInput) (r : ℝ) (L : ℕ) {m : ℕ} [NeZero (L * m)]
+
+/-- **The map of the central bonds at a configuration** (Core `def:unit-average`(ii),
+`lem:unit-average-bond`): `ν ↦ (L q_c(V) ν(c))_c` on the `ℓ²` functions on a set `T` of bonds of
+the block lattice, `L q_c` the real linear maps of `𝔤` (`unitQcLie`).  The map of the central bonds
+of data of the form is its value at their average and their coarse bonds
+(`UnitFormData.centralMap`). -/
+def unitCentralMap (V : Config N (L * m)) (T : Finset (Fin 4 × Site m)) :
+    Module.End ℝ (PiLp 2 fun _ : T ↦ LieSpace hG) :=
+  (WithLp.linearEquiv 2 ℝ (T → LieSpace hG)).symm.conj
+    (LinearMap.pi fun c : T ↦ unitQcLie hG r L V c.1 ∘ₗ LinearMap.proj c)
+
+@[simp]
+theorem unitCentralMap_apply (V : Config N (L * m)) (T : Finset (Fin 4 × Site m))
+    (f : PiLp 2 fun _ : T ↦ LieSpace hG) (c : T) :
+    (unitCentralMap hG r L V T f).ofLp c = unitQcLie hG r L V c.1 (f.ofLp c) :=
+  rfl
+
+end UnitCentralMap
 
 /-! ### The operators of the step and the translations -/
 
@@ -288,10 +336,10 @@ def starGamma : Module.End ℝ (PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG)
 
 /-- **The map of the central bonds on `ℓ²`**: `ν ↦ (L q_c ν(c))_c` on the functions on the bonds
 `𝖼'` of the block lattice (`unitQcLie`), the diagonal block of the constraint at the central bonds
-(`unitConstraint_piInr`).  Its determinant is `∏_c det(L q_c)` (`det_centralMap`). -/
+(`unitConstraint_piInr`): the map of the central bonds at the average of the data
+(`unitCentralMap`).  Its determinant is `∏_c det(L q_c)` (`det_centralMap`). -/
 def centralMap : Module.End ℝ (PiLp 2 fun _ : d.sets.coarse ↦ LieSpace hG) :=
-  (WithLp.linearEquiv 2 ℝ (d.sets.coarse → LieSpace hG)).symm.conj
-    (LinearMap.pi fun c : d.sets.coarse ↦ unitQcLie hG d.r L d.config c.1 ∘ₗ LinearMap.proj c)
+  unitCentralMap hG d.r L d.config d.sets.coarse
 
 variable {hG d}
 
@@ -299,6 +347,12 @@ omit [NeZero N] in
 @[simp]
 theorem centralMap_apply (f : PiLp 2 fun _ : d.sets.coarse ↦ LieSpace hG) (c : d.sets.coarse) :
     (d.centralMap hG f).ofLp c = unitQcLie hG d.r L d.config c.1 (f.ofLp c) :=
+  unitCentralMap_apply hG d.r L d.config d.sets.coarse f c
+
+omit [NeZero N] in
+/-- The map of the central bonds of data is `unitCentralMap` at their average and coarse bonds. -/
+theorem centralMap_eq_unitCentralMap :
+    d.centralMap hG = unitCentralMap hG d.r L d.config d.sets.coarse :=
   rfl
 
 omit [NeZero N] in
@@ -388,8 +442,20 @@ omit [NeZero N] in
 of the central bonds is `|det|⁻¹` (`centralFactor_eq_inv_abs_det_centralMap`). -/
 theorem centralFactor_eq_inv_abs_det_centralMap :
     centralFactor hG d.r L d.config d.sets.coarse = |LinearMap.det (d.centralMap hG)|⁻¹ := by
-  rw [centralMap, LinearEquiv.conj_apply, LinearMap.comp_assoc, LinearMap.det_conj, centralFactor,
-    ← Finset.prod_coe_sort, Finset.prod_inv_distrib, ← Finset.abs_prod, ← LinearMap.det_pi]
+  rw [centralMap, unitCentralMap, LinearEquiv.conj_apply, LinearMap.comp_assoc,
+    LinearMap.det_conj, centralFactor, ← Finset.prod_coe_sort, Finset.prod_inv_distrib,
+    ← Finset.abs_prod, ← LinearMap.det_pi]
+
+omit [NeZero N] in
+variable (hG) in
+/-- **The map of the central bonds is invertible at a real average** (Core
+`lem:unit-average-bond`(i): each `L q_c` is invertible): its determinant `∏_c det(L q_c)` does not
+vanish (`IsRealUnitAverage.centralFactor_pos`, `centralFactor_eq_inv_abs_det_centralMap`). -/
+theorem _root_.CoreLean.WilsonLoop.IsRealUnitAverage.isUnit_centralMap
+    (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse) : IsUnit (d.centralMap hG) := by
+  have h := hV.centralFactor_pos hG
+  rw [centralFactor_eq_inv_abs_det_centralMap] at h
+  exact (LinearMap.isUnit_iff_isUnit_det _).2 (abs_pos.1 (inv_pos.1 h)).isUnit
 
 end UnitFormData
 
@@ -449,9 +515,9 @@ theorem eq_unitProjLie_of_unitConstraint_eq_zero (hL : Odd L) (hm : 3 ≤ m)
   exact (d.sets.bondSplit hL ℝ (LieSpace hG)).injective (by rw [map_zero]; exact Prod.ext h1 h3)
 
 variable (hS : d.sets.IsTranslationInvariant) (hr : G.IsLogRadius d.r)
-  (hVG : LatticeKappa.IsGField G d.config) (hl : d.config.AvgLoopsLtIn d.r L) {a : Site m}
+  (hVG : LatticeKappa.IsGField G d.config) {a : Site m}
   (ha : d.IsInvariant hG (LatticeSymm.translation a))
-include hr hVG hl ha
+include hr hVG ha
 
 /-- **The constraint commutes with the translations under which the data are invariant**
 (`unitConstraint_lieFormPullback`): `L Q̃ (B(· + L a)) = (L Q̃ B)(· + a)`. -/
@@ -459,77 +525,9 @@ theorem unitConstraint_translate (B : d.sets.fine → LieSpace hG) (c : d.sets.c
     unitConstraint hG d (((LatticeSymm.translation a).scale L).lieFormPullback hG hVG d.sets.fine
       d.sets.fine (hS.imageBond_mem_fine_iff a) B) c =
       unitConstraint hG d B ⟨(c.1.1, c.1.2 + a), (hS.add_mem_coarse_iff a c.1).2 c.2⟩ := by
-  rw [unitConstraint_lieFormPullback hG hr hVG hl (LatticeSymm.translation a) _
+  rw [unitConstraint_lieFormPullback hG hr hVG (isUnitAvgLogCovariant_translation _ _ a) _
     (hS.imageBond_mem_coarse_iff a) rfl ha.act_config.symm B]
   exact LatticeSymm.lieFormPullback_translation_apply a _ c
-
-/-- **The chart `C` commutes with the translations under which the data are invariant**, in a
-real setting: `C(B̃(· + L a)) = (C B̃)(· + L a)`.  Both sides have the values `B̃(· + L a)` on
-`𝖻'^*` and satisfy the constraint (`unitConstraint_translate`), which determines the chart
-(`eq_unitProjLie_of_unitConstraint_eq_zero`). -/
-theorem unitProjLie_translate (hL : Odd L) (hm : 3 ≤ m)
-    (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse) (x : d.sets.starBonds → LieSpace hG) :
-    unitProjLie hG d (fun b ↦ x ⟨(b.1.1, b.1.2 + scaleSite L a),
-        (hS.add_mem_starBonds_iff a b.1).2 b.2⟩) =
-      ((LatticeSymm.translation a).scale L).lieFormPullback hG hVG d.sets.fine d.sets.fine
-        (hS.imageBond_mem_fine_iff a) (unitProjLie hG d x) := by
-  refine (eq_unitProjLie_of_unitConstraint_eq_zero hL hm hV (funext fun c ↦ ?_)).trans ?_ |>.symm
-  · rw [unitConstraint_translate hS hr hVG hl ha, unitConstraint_unitProjLie hL hm hV]
-    rfl
-  · congr 1
-    funext b
-    rw [hS.bondSplit_lieFormPullback_fst hL, bondSplit_unitProjLie_fst hL]
-
-/-- **The form `Γ` is invariant under the translations under which the data are invariant**, in a
-real setting: `⟪Γ B̃(· + L a), B̃'(· + L a)⟫ = ⟪Γ B̃, B̃'⟫`, from the covariance of the chart
-(`unitProjLie_translate`) and the invariance of the form `Δ` (`IsInvariant.unitForm_formPullback`).
--/
-theorem inner_starGamma_starRep (hL : Odd L) (hm : 3 ≤ m)
-    (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse) {H : Type*} [AddCommGroup H]
-    (φ : H →+ Site m) {g : Multiplicative H} (hg : φ g.toAdd = a)
-    (f f' : PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG) :
-    inner ℝ (d.starGamma hG (d.sets.starRep hS φ _ g f)) (d.sets.starRep hS φ _ g f') =
-      inner ℝ (d.starGamma hG f) f' := by
-  subst hg
-  obtain ⟨x, rfl⟩ : ∃ x, WithLp.toLp 2 x = f := ⟨f.ofLp, WithLp.toLp_ofLp 2 f⟩
-  obtain ⟨y, rfl⟩ : ∃ y, WithLp.toLp 2 y = f' := ⟨f'.ofLp, WithLp.toLp_ofLp 2 f'⟩
-  rw [show d.sets.starRep hS φ _ g (WithLp.toLp 2 x) = WithLp.toLp 2 (fun b ↦ x
-      ⟨(b.1.1, b.1.2 + scaleSite L (φ g.toAdd)), (hS.add_mem_starBonds_iff _ b.1).2 b.2⟩) from rfl,
-    show d.sets.starRep hS φ _ g (WithLp.toLp 2 y) = WithLp.toLp 2 (fun b ↦ y
-      ⟨(b.1.1, b.1.2 + scaleSite L (φ g.toAdd)), (hS.add_mem_starBonds_iff _ b.1).2 b.2⟩) from rfl,
-    inner_starGamma_toLp, inner_starGamma_toLp, ← lieForm_unitProjLie hV,
-    ← lieForm_unitProjLie hV, ← lieForm_unitProjLie hV, ← lieForm_unitProjLie hV,
-    unitProjLie_translate hS hr hVG hl ha hL hm hV, unitProjLie_translate hS hr hVG hl ha hL hm hV,
-    LatticeSymm.lieForm_lieFormPullback,
-    LatticeSymm.lieForm_lieFormPullback, ha.unitForm_formPullback]
-
-/-- **The map of the central bonds commutes with the translations under which the data are
-invariant**: `L q_{c + a} = L q_c`, read on the constraint at the functions carried by the central
-bonds (`unitConstraint_piInr`, `unitConstraint_translate`). -/
-theorem centralMap_coarseRep (hL : Odd L) (hm : 3 ≤ m) {H : Type*} [AddCommGroup H]
-    (φ : H →+ Site m) {g : Multiplicative H} (hg : φ g.toAdd = a)
-    (f : PiLp 2 fun _ : d.sets.coarse ↦ LieSpace hG) :
-    d.centralMap hG (d.sets.coarseRep hS φ _ g f) =
-      d.sets.coarseRep hS φ _ g (d.centralMap hG f) := by
-  subst hg
-  set ι := d.sets.bondSplit hL ℝ (LieSpace hG)
-  set τ : d.sets.coarse → d.sets.coarse := fun c ↦
-    ⟨(c.1.1, c.1.2 + φ g.toAdd), (hS.add_mem_coarse_iff _ c.1).2 c.2⟩
-  -- the translate of the function carried by the central bonds with the values `ν`
-  have key : ((LatticeSymm.translation (φ g.toAdd)).scale L).lieFormPullback hG hVG d.sets.fine
-      d.sets.fine (hS.imageBond_mem_fine_iff _) (ι.symm (0, f.ofLp)) =
-      ι.symm (0, f.ofLp ∘ τ) := by
-    rw [ContinuousLinearEquiv.eq_symm_apply]
-    refine Prod.ext (funext fun b ↦ ?_) (funext fun c ↦ ?_)
-    · rw [hS.bondSplit_lieFormPullback_fst hL, ContinuousLinearEquiv.apply_symm_apply]
-      rfl
-    · rw [hS.bondSplit_lieFormPullback_snd hL, ContinuousLinearEquiv.apply_symm_apply]
-      rfl
-  refine WithLp.ofLp_injective 2 (funext fun c ↦ ?_)
-  have e := unitConstraint_translate hS hr hVG hl ha (ι.symm (0, f.ofLp)) c
-  rw [key, CoordinateSets.bondSplit_symm_zero, CoordinateSets.bondSplit_symm_zero,
-    unitConstraint_piInr hL hm, unitConstraint_piInr hL hm] at e
-  exact e
 
 end UnitFormData
 

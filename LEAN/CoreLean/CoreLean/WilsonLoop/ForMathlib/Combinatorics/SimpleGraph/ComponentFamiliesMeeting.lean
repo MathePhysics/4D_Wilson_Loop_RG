@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
 
-@[expose] public section
-
 /-!
 # The families of components which meet a set
 
@@ -28,6 +26,8 @@ A Mathlib candidate, with `SimpleGraph.sum_componentsMeet`.
   membership, and the empty family.
 * `SimpleGraph.sum_componentsMeet_eq_sum_componentFamiliesMeeting`: a sum over the finite sets all
   of whose components meet `t` is a sum over the families of components which meet `t`.
+* `SimpleGraph.ComponentsMeet.connected_induce`: a set containing a connected set `t`, all of
+  whose components meet `t`, is connected.
 
 ## Implementation notes
 
@@ -38,11 +38,30 @@ A Mathlib candidate, with `SimpleGraph.sum_componentsMeet`.
 ## References
 
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), `lem:word-expansion` (the sets `𝔜`).
+* Balaban Core (`BALABAN_CORE.tex`), `eq:parameter-localisation` (the unions `Y₀ ⊃ Y_c`).
 -/
+
+@[expose] public section
 
 open Finset
 
 namespace SimpleGraph
+
+/-- **A set all of whose components meet a connected subset is connected**: every vertex of `s` is
+joined inside `s` to a vertex of `t`, and any two vertices of `t` are joined inside `t`.  For the
+cubes of a grid with the graph of their walls and a connected centre `t = Y_c`, these are the
+unions `Y₀ ⊃ Y_c` of Core `eq:parameter-localisation`, every component of which contains a cube of
+`Y_c`: they are domains. -/
+theorem ComponentsMeet.connected_induce {α : Type*} [DecidableEq α] {Γ : SimpleGraph α}
+    {s t : Finset α} (h : Γ.ComponentsMeet s t) (ht : (Γ.induce (t : Set α)).Connected)
+    (hts : t ⊆ s) : (Γ.induce (s : Set α)).Connected := by
+  obtain ⟨⟨d, hd⟩, ht⟩ := connected_induce_iff_reachableIn.1 ht
+  have hreach : ∀ a ∈ s, Γ.ReachableIn s a d := fun a ha ↦ by
+    obtain ⟨e, hea, het⟩ := not_disjoint_iff.1 (h _ ((Γ.componentsIn s).part_mem.2 ha))
+    exact (mem_part_componentsIn.1 hea).2.2.trans
+      ((ht e het d hd).mono le_rfl (coe_subset.2 hts))
+  exact connected_induce_iff_reachableIn.2
+    ⟨⟨d, hts hd⟩, fun a ha b hb ↦ (hreach a ha).trans (hreach b hb).symm⟩
 
 variable {α : Type*} [Fintype α] [DecidableEq α] (Γ : SimpleGraph α)
   [DecidablePred Γ.IsComponentFamily]

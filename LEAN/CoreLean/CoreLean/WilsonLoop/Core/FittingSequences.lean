@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.SequenceSupport
 
-@[expose] public section
-
 /-!
 # Sequences of domains fitting a block size, and properties of all their supports
 
@@ -36,7 +34,8 @@ proof combine several lemmas, each of which chooses its own numbers: it takes th
   fits `M₁` and `R₂`, with the separation at least `R₂`.
 * `CoreLean.WilsonLoop.HoldsOnSupportsAt.mono`: a property which holds on every support for `M₁`
   and `R₂` holds, and so does every weaker property, on every support for larger numbers.
-* `CoreLean.WilsonLoop.HoldsOnSupportsAt.of_not_odd`: every property holds for an even `L`.
+* `CoreLean.WilsonLoop.HoldsOnSupportsAt.of_not_odd`, `….of_not_odd_and_three_le`: every property
+  holds for an even `L`, and for `L < 3`.
 
 ## Implementation notes
 
@@ -53,6 +52,8 @@ proof combine several lemmas, each of which chooses its own numbers: it takes th
 * Core, `thm:minimiser` and the first remark after it, `def:support`, `thm:support`, the remark
   before `thm:walks`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 
@@ -172,10 +173,16 @@ theorem and (h : HoldsOnSupportsAt L eM₁ R₂ P) (h' : HoldsOnSupportsAt L eM�
     HoldsOnSupportsAt L eM₁ R₂ fun D W ↦ P D W ∧ P' D W :=
   fun _ _ _ _ _ D hD heM₁ W ↦ ⟨h D hD heM₁ W, h' D hD heM₁ W⟩
 
+/-- **Scale factors without sequences**: every property holds on every support unless `L` is odd
+and `L ≥ 3`, since the scale factor of a sequence of domains is (`Scales.odd_L`,
+`Scales.three_le_L`). -/
+theorem of_not_odd_and_three_le (hL : ¬ (Odd L ∧ 3 ≤ L)) : HoldsOnSupportsAt L eM₁ R₂ P :=
+  fun S _ _ _ _ _ hD ↦ absurd ⟨hD.odd_L, hD.L_eq ▸ S.three_le_L⟩ hL
+
 /-- **Even scale factors**: every property holds on every support for an even `L`, since no
 sequence of domains has an even scale factor (`L` is odd in the Core). -/
 theorem of_not_odd (hL : ¬ Odd L) : HoldsOnSupportsAt L eM₁ R₂ P :=
-  fun _ _ _ _ _ _ hD ↦ absurd hD.odd_L hL
+  of_not_odd_and_three_le fun h ↦ hL h.1
 
 end HoldsOnSupportsAt
 

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.GaussianNormalisation
 
-@[expose] public section
-
 /-!
 # The gauge invariance of the Gaussian normalisation `Z^{(k)}(U)`
 
@@ -30,6 +28,9 @@ So `Z` is invariant (`LinearMap.constrainedGaussianIntegral_eq_of_equiv`).  On t
 * `CoreLean.WilsonLoop.unitConstraint_gauge`: `L Q̃' Ad_v B = Ad_{v'} L Q̃ B`.
 * `CoreLean.WilsonLoop.unitFineForm_gauge`: `⟨Ad_v B, Δ' Ad_v B⟩ = ⟨B, Δ B⟩`.
 * `CoreLean.WilsonLoop.unitGaussianNormalisation_gauge`: `Z' = Z`.
+* `CoreLean.WilsonLoop.torusUnitData_gauge`, `siteGauge_torusUnitData`: the data of a step on the
+  torus at `U^u` are the data at `U` transformed by `u`, whose values at the sites of `T^{(n)}` are
+  those of `u` at the centres of the cells.
 * `CoreLean.WilsonLoop.gaussianNormalisation_gauge`: `Z^{(n)}(U^u) = Z^{(n)}(U)` on the torus.
 
 ## Implementation notes
@@ -47,6 +48,8 @@ So `Z` is invariant (`LinearMap.constrainedGaussianIntegral_eq_of_equiv`).  On t
   `lem:average`(iii), `eq:current-covariance`, `lem:norms`(iii), `def:polarisation` (the remark
   after it: "the terms and the minimiser are covariant under constant gauge transformations").
 -/
+
+@[expose] public section
 
 open MeasureTheory
 
@@ -120,11 +123,37 @@ section Torus
 variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : Scales} {e : ℕ} {he : e ≤ S.mT}
   {R : ℕ} [NeZero R] {r : ℝ} {n : ℕ} {hn : n + 1 ≤ S.k}
 
+omit [NeZero N] in
+/-- **The data of a step on the torus at `U^u` are the transformed data** (Core
+`lem:average`(iii), `eq:current-covariance`), for every gauge transformation `u` of `T^{(0)}` with
+values in `G`, `u` read on upstream's fine lattice of the old sequence
+(`DomainSeq.stepData_gauge`, `current_gauge_of_mem_carrier`). -/
+theorem torusUnitData_gauge {U : Config N S.size} {u : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hu : ∀ x, u x ∈ G.carrier) :
+    torusUnitData hG S e he R r n hn (U.gauge u) =
+      (torusUnitData hG S e he R r n hn U).gauge fun y ↦
+        u (y.cast ((DomainSeq.torus S e he R (n + 1) hn).size_eq_N0_oldSeq n).symm) := by
+  change (DomainSeq.torus S e he R (n + 1) hn).stepData r n hn (U.gauge u)
+    (current (S.spacing 0 : ℂ) hG (U.gauge u)) = _
+  rw [current_gauge_of_mem_carrier _ hG U hu]
+  exact DomainSeq.stepData_gauge _ r n hn U _ u
+
+omit [NeZero N] in
+/-- **The values of a gauge transformation at the sites of `T^{(n)}` of the data of a step on the
+torus are its values at the centres of the cells of the order `n`** (`Scales.unitGauge`,
+`DomainSeq.siteGauge_stepData`). -/
+theorem siteGauge_torusUnitData (U : Config N S.size)
+    (u : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+    (torusUnitData hG S e he R r n hn U).siteGauge
+        (fun y ↦ u (y.cast ((DomainSeq.torus S e he R (n + 1) hn).size_eq_N0_oldSeq n).symm)) =
+      S.unitGauge n hn u :=
+  DomainSeq.siteGauge_stepData _ r n hn U _ u
+
 /-- **`Z^{(n)}` is gauge invariant** ([WL] `eq:gaussian-normalisation`; Core `thm:unit-lattice`(iv),
 `eq:current-covariance`): at a configuration `U` of the torus at which the transports read by the
 form of the step are means, `Z^{(n)}(U^u) = Z^{(n)}(U)` for every gauge transformation `u` of
 `T^{(0)}` with values in `G`.  The data of the step at `U^u` are the transformed data
-(`DomainSeq.stepData_gauge`, with `J(U^u) = Ad_u J(U)`, `current_gauge_of_mem_carrier`). -/
+(`torusUnitData_gauge`). -/
 theorem gaussianNormalisation_gauge
     {U : Config N S.size} (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports)
     {u : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
@@ -134,8 +163,7 @@ theorem gaussianNormalisation_gauge
   have hk : (torusUnitData hG S e he R r n hn U).n ≤ (torusUnitData hG S e he R r n hn U).S.k := by
     change n ≤ S.k
     omega
-  rw [gaussianNormalisation, gaussianNormalisation, torusUnitData,
-    current_gauge_of_mem_carrier _ hG U hu, DomainSeq.stepData_gauge]
+  rw [gaussianNormalisation, gaussianNormalisation, torusUnitData_gauge hG hu]
   exact unitGaussianNormalisation_gauge hG hd (fun _ ↦ hu _) hk
 
 end Torus

@@ -65,22 +65,6 @@ namespace TransportRule
 
 variable {G : GaugeGroup N} {S : Scales} (𝔱 : TransportRule G S) {n : ℕ} {hn : n + 1 ≤ S.k}
 
-/-- **The weight of the gauge fixing is multiplicative** in the set of the points. -/
-theorem gaugeFixingWeight_union [CompactSpace G.carrier] (g ε : ℝ)
-    {P Q : Finset (S.cells (n + 1) hn).Idx} (h : Disjoint P Q) (V : GField G (S.cellNum n)) :
-    𝔱.gaugeFixingWeight n hn g ε (P ∪ Q) V =
-      𝔱.gaugeFixingWeight n hn g ε P V * 𝔱.gaugeFixingWeight n hn g ε Q V := by
-  have hu : S.offCentrePoints n hn (P ∪ Q) = S.offCentrePoints n hn P ∪ S.offCentrePoints n hn Q := by
-    ext z
-    simp only [Scales.mem_offCentrePoints, mem_union, or_and_right]
-  have hd : Disjoint (S.offCentrePoints n hn P) (S.offCentrePoints n hn Q) :=
-    disjoint_left.2 fun z hz hz' ↦ disjoint_left.1 h (Scales.mem_offCentrePoints.1 hz).1
-      (Scales.mem_offCentrePoints.1 hz').1
-  unfold gaugeFixingWeight axialCutoff gaugeFixingFunction
-  rw [hu, prod_union hd, sum_union hd, card_union_of_disjoint h, mul_add, pow_add, mul_inv, mul_add,
-    Real.exp_add]
-  ring
-
 end TransportRule
 
 /-! ### The gauge fixing does not touch the relic regions -/

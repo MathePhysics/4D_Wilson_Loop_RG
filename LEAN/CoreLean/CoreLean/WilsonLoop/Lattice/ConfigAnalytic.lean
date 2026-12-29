@@ -3,8 +3,6 @@ module
 public import CoreLean.Differences
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
 
-@[expose] public section
-
 /-!
 # Real analyticity along real families from holomorphy in the configuration
 
@@ -33,6 +31,7 @@ the values of a real analytic family gives the real analyticity of `F` along the
 
 ## Main statements
 
+* `AnalyticAt.form1_apply`: the values of an analytic family of `1`-forms are analytic.
 * `CoreLean.Config.ofForm_toForm`, `CoreLean.Config.toForm_ofForm`: `ofForm` is a left inverse
   of `toForm`, and a right inverse on the `1`-forms with invertible values;
   `CoreLean.Config.toForm_injective`.
@@ -65,11 +64,21 @@ the values of a real analytic family gives the real analyticity of `F` along the
 * Core, `lem:average-domain`(ii), `lem:unit-average-bond`(i); [WL] `lem:zero-coupling-family`.
 -/
 
+@[expose] public section
+
 open scoped Matrix.Norms.L2Operator
 
 noncomputable section
 
 namespace CoreLean
+
+/-- **The values of an analytic family of `1`-forms are analytic**: the evaluation at a bond is a
+continuous linear map (`analyticAt_pi_iff`). -/
+theorem _root_.AnalyticAt.form1_apply {𝕜 : Type*} [NontriviallyNormedField 𝕜] {N n : ℕ} [NeZero n]
+    [NormedSpace 𝕜 (Matrix (Fin N) (Fin N) ℂ)] {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace 𝕜 E] {B : E → Form1 N n} {p₀ : E} (hB : AnalyticAt 𝕜 B p₀) (σ : Fin 4)
+    (w : Site n) : AnalyticAt 𝕜 (fun p ↦ B p σ w) p₀ :=
+  analyticAt_pi_iff.1 (analyticAt_pi_iff.1 hB σ) w
 
 namespace Config
 

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.MinimalOrbit
 
-@[expose] public section
-
 /-!
 # The collar of the minimal sequences — critical fields of the problem of a cube
 
@@ -23,8 +21,9 @@ applies to it (`Core/Minimiser.lean`).
 * `CoreLean.WilsonLoop.minimalSeq_supportCollar`: the support `X` of a minimal sequence of `X`
   has upstream's collar, for `M₁ ≥ 2L`.
 * `CoreLean.WilsonLoop.cubeSeq_supportCollar`: so does `□^{∼4}` for its minimal sequence.
-* `CoreLean.WilsonLoop.cubeSeqSupport`: `□^{∼4}` is a support of its minimal sequence
-  (`def:support`), for `R₂ M₁ ≤ M_c ≤ M₂` (the remark after `def:minimal-sequence`).
+* `CoreLean.WilsonLoop.cubeSeqSupport`: `□^{∼4}` is a support of its minimal sequence, a case of
+  `CoreLean.WilsonLoop.cubeSupportSeqSupport` for `□^{∼l}` (`def:support`), for `R₂ M₁ ≤ M_c ≤ M₂`
+  (the remark after `def:minimal-sequence`).
 * `CoreLean.WilsonLoop.isCritical_cubeSeq_iff_supported`: on the problem of a cube, `IsCritical`
   is upstream's supported critical notion (the Core's `def:support`(iii)).
 * `CoreLean.WilsonLoop.IsMinimal.isCritical_cubeSeq`: `lem:critical`(ii) on the problem of a cube.
@@ -59,6 +58,8 @@ collar, is `CoreLean.WilsonLoop.DomainSeq.supportCollar_of_distGE`
 * Core, `def:support`, `def:minimal-sequence` and the remark after it, `def:cube-minimiser`(ii),
   `def:minimal`(i), `lem:critical`(ii), `thm:minimiser`(ii).
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -112,14 +113,14 @@ theorem cubeSeq_supportCollar (hM₁ : 2 * C.L ≤ M₁) :
         (cubeSupport C j hj c 4 : Set (Site C.size))) :=
   minimalSeq_supportCollar hM₁
 
-/-- **`□^{∼4}` is a support of its minimal sequence** (Core, the remark after
-`def:minimal-sequence`, used in `def:cube-minimiser`(ii)): for the distance `M₁ = L^{eM₁}` of the
-minimal sequence, `R₂ ≥ 1`, `R₂ M₁ ≤ M_c` (the Core has `M_c ≥ L R₂ M₁`, `eq:layer-condition`) and
-`M_c ≤ M₂` (`def:parameters`), `□^{∼4}` is a support (`def:support`) of its minimal sequence of
-the order `j` for the numbers `M₁` and `R₂`. -/
-def cubeSeqSupport {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ} (hR₂ : 0 < R₂)
+/-- **`□^{∼l}` is a support of its minimal sequence** (Core, the remark after
+`def:minimal-sequence`): for the distance `M₁ = L^{eM₁}` of the minimal sequence, `R₂ ≥ 1`,
+`R₂ M₁ ≤ M_c` and `M_c ≤ M₂`, `□^{∼l}` is a support (`def:support`) of its minimal sequence of the
+order `j` for the numbers `M₁` and `R₂`.  For `l = 4` this is `cubeSeqSupport`. -/
+def cubeSupportSeqSupport {l eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ} (hR₂ : 0 < R₂)
     (hMc : R₂ * C.L ^ eM₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂) :
-    (cubeSeq C eMc (C.L ^ eM₁) heMc j hj c).Support eM₁ heM₁ R₂ :=
+    (minimalSeq C.toScales eMc (C.L ^ eM₁) (cubeSupport C j hj c l) heMc j hj).Support eM₁ heM₁
+      R₂ :=
   have he : eM₁ ≤ eMc := le_of_mul_pow_le_pow (by have := C.three_le_L; omega) hR₂ hMc
   have := C.eM₂_add_two_le
   have := C.eM_le_mT
@@ -128,6 +129,24 @@ def cubeSeqSupport {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ} (h
     (hg := hg)
     (fun _ ↦ (CubeGrid.isUnion_unionSites _).of_dvd (Scales.grid_side_dvd _ _ (by omega)))
     (pow_pos C.L_pos _) hMc
+
+@[simp]
+theorem cubeSupportSeqSupport_sites {l eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
+    (hR₂ : 0 < R₂)
+    (hMc : R₂ * C.L ^ eM₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂) :
+    (cubeSupportSeqSupport C (heMc := heMc) (hj := hj) (c := c) (l := l) (heM₁ := heM₁) hR₂ hMc
+      hM₂).sites = cubeSupport C j hj c l :=
+  rfl
+
+/-- **`□^{∼4}` is a support of its minimal sequence** (Core, the remark after
+`def:minimal-sequence`, used in `def:cube-minimiser`(ii)): for the distance `M₁ = L^{eM₁}` of the
+minimal sequence, `R₂ ≥ 1`, `R₂ M₁ ≤ M_c` (the Core has `M_c ≥ L R₂ M₁`, `eq:layer-condition`) and
+`M_c ≤ M₂` (`def:parameters`), `□^{∼4}` is a support (`def:support`) of its minimal sequence of
+the order `j` for the numbers `M₁` and `R₂`. -/
+def cubeSeqSupport {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ} (hR₂ : 0 < R₂)
+    (hMc : R₂ * C.L ^ eM₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂) :
+    (cubeSeq C eMc (C.L ^ eM₁) heMc j hj c).Support eM₁ heM₁ R₂ :=
+  cubeSupportSeqSupport C hR₂ hMc hM₂
 
 @[simp]
 theorem cubeSeqSupport_sites {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ} (hR₂ : 0 < R₂)

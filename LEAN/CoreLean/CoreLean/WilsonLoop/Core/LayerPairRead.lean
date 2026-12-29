@@ -33,11 +33,11 @@ variable {N : ℕ} {G : GaugeGroup N}
 
 section Congr
 
-variable {C : CubeSystem} {βd Br β : ℝ} {Ωs : ℕ → Finset (Site C.size)} {j : ℕ} {Z : Finset (Site C.size)} {α₀ α₁ : ℕ → ℝ} {q q' : PairOn N Z}
+variable {C : CubeSystem} {βd Br β : ℝ} {Ωs : ℕ → Finset (Site C.size)} {j : ℕ} {Z : Finset (Site C.size)} {α₀ α₁ : ℕ → ℝ} {bd : LayerBounds} {q q' : PairOn N Z}
 
 /-- The conditions of `def:pair-space-layers` read the first entry of the pair, and the second at the interior bonds. -/
-theorem IsLayerPairRep.congr_pair {U : SupportField G Z} {A' : Form1 N C.size} {F : SecondEntryForms N C.size} (h : IsLayerPairRep C G βd Br β Ωs j α₀ α₁ q U A' F)
-    (hU : ∀ b, q.U b = q'.U b) (hJ : ∀ b, b.1 ∈ innerBondsIn Z → q.J b = q'.J b) (hJ' : ∀ b, q'.J b ∈ G.lieC) : IsLayerPairRep C G βd Br β Ωs j α₀ α₁ q' U A' F where
+theorem IsLayerPairRep.congr_pair {U : SupportField G Z} {A' : Form1 N C.size} {F : SecondEntryForms N C.size} (h : IsLayerPairRep C G βd Br Ωs j bd q U A' F)
+    (hU : ∀ b, q.U b = q'.U b) (hJ : ∀ b, b.1 ∈ innerBondsIn Z → q.J b = q'.J b) (hJ' : ∀ b, q'.J b ∈ G.lieC) : IsLayerPairRep C G βd Br Ωs j bd q' U A' F where
   eq b := (hU b).symm.trans (h.eq b)
   forms := ⟨h.forms.K_mem, h.forms.K_antisymm, h.forms.ψ_mem, h.forms.p_mem, fun b hb => (hJ ⟨b, innerBondsIn_subset_bondsIn Z hb⟩ hb).symm.trans (h.forms.eq b hb)⟩
   J_mem := hJ'

@@ -1,9 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.GaussianNormalisation
+public import CoreLean.WilsonLoop.Core.GaussianNormalisationCovariance
 public import CoreLean.WilsonLoop.Core.PairOperatorsCovariance
-
-@[expose] public section
 
 /-!
 # The mean transports are gauge invariant
@@ -28,7 +26,8 @@ loops of the averages, which a unitary gauge transformation conjugates (upstream
 * `CoreLean.WilsonLoop.UnitFormData.hasMeanTransports_gauge_iff`: the same for the data of the form
   of the unit lattice, with the transports of `V^{(n)}` at the sites of `𝐆^{(2)}`.
 * `CoreLean.WilsonLoop.hasMeanTransports_torusUnitData_gauge_iff`: the same for the data of a step
-  on the torus at `U^u` and at `U`.
+  on the torus at `U^u` and at `U` (the data at `U^u` are the transformed data,
+  `torusUnitData_gauge`).
 
 ## Implementation notes
 
@@ -43,6 +42,8 @@ form (`unitForm_gauge`) asks the condition at the pair only.
 * Core `def:average`, `lem:average`(iii), `def:group-mean`, `lem:group-mean`, `def:unit-form`,
   `thm:unit-lattice`(iv).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 
@@ -186,8 +187,7 @@ variable {G : GaugeGroup N} (hG : G.LieInput) {S : Scales} {e : ℕ} {he : e ≤
 /-- **The transports read by the form of a step on the torus are means at `U^u` iff they are at
 `U`** (Core `def:unit-form`, `lem:average`(iii), `lem:group-mean`, `eq:current-covariance`), for
 every gauge transformation `u` of `T^{(0)}` with values in `G`: the data at `U^u` are the
-transformed data (`DomainSeq.stepData_gauge`, `current_gauge_of_mem_carrier`), and
-`UnitFormData.hasMeanTransports_gauge_iff`. -/
+transformed data (`torusUnitData_gauge`), and `UnitFormData.hasMeanTransports_gauge_iff`. -/
 theorem hasMeanTransports_torusUnitData_gauge_iff {U : Config N S.size}
     {u : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.carrier) :
     (torusUnitData hG S e he R r n hn (U.gauge u)).HasMeanTransports ↔
@@ -195,8 +195,7 @@ theorem hasMeanTransports_torusUnitData_gauge_iff {U : Config N S.size}
   have hk : (torusUnitData hG S e he R r n hn U).n ≤ (torusUnitData hG S e he R r n hn U).S.k := by
     change n ≤ S.k
     omega
-  rw [torusUnitData, torusUnitData, current_gauge_of_mem_carrier _ hG U hu,
-    DomainSeq.stepData_gauge]
+  rw [torusUnitData_gauge hG hu]
   exact UnitFormData.hasMeanTransports_gauge_iff (fun _ ↦ hu _) hk
 
 end WilsonLoop

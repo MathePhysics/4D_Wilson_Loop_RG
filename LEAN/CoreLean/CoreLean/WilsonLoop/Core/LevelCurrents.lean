@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LevelBlockOperators
 public import CoreLean.WilsonLoop.Core.CurrentDeterminantGauge
 public import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 public import CoreLean.WilsonLoop.Core.LayerRowsTranslation
@@ -142,14 +143,6 @@ theorem levelUnitData_U (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScale
     (P.levelUnitData n m j hj U).U = U.cast (P.size_eq_N0_levelSeq n m j hj) :=
   rfl
 
-/-- **The sets of the coordinates of a step are invariant under the translations** of
-`T^{(j+1)}`: they are all the bonds (`isTranslationInvariant_sets_torusUnitData`). -/
-theorem isTranslationInvariant_levelSets (n m j : ℕ) (hj : j ≤ n) :
-    (P.levelSets n m j hj).IsTranslationInvariant := by
-  have h : (P.levelUnitData n m j hj 1).sets.IsTranslationInvariant :=
-    isTranslationInvariant_sets_torusUnitData _ _
-  exact h
-
 /-- The configuration of the data of the level at `U = 1` is `1`. -/
 theorem levelUnitData_one_U (n m j : ℕ) (hj : j ≤ n) : (P.levelUnitData n m j hj 1).U = 1 :=
   Config.cast_one _
@@ -250,11 +243,11 @@ theorem eventually_levelCurrent_windowConfig_mem [ConnectedSpace G.carrier] :
         ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
           ∀ᶠ B in 𝓝 0, P.levelCurrent n m j hj (P.windowConfig n m q B) ∈
             P.invariantLevelCurrents n m j hj q := by
-  filter_upwards [eventually_act_levelLandauConfig_eq_self, eventually_isGField_levelLandauConfig]
-    with P hinv hU n m hm j hj q
+  filter_upwards [eventually_act_levelLandauConfig_eq_self] with P hinv n m hm j hj q
   have ht : Tendsto (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q) (𝓝 0) (𝓝 0) := by
     simpa using (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).continuous.tendsto 0
-  filter_upwards [ht.eventually (hinv n m hm n le_rfl), ht.eventually (hU n m hm n le_rfl)]
+  filter_upwards [ht.eventually (hinv n m n le_rfl),
+    ht.eventually (P.eventually_isGField_levelLandauConfig n m n le_rfl)]
     with B hBinv hBU
   exact P.levelCurrent_mem_invariantLevelCurrents hj hBU fun y hy ↦
     hBinv y (fieldEquiv_translation_planeWaveAverage hy B)

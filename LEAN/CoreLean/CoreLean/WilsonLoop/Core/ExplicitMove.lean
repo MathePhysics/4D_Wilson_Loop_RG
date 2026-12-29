@@ -96,22 +96,9 @@ theorem ExplicitConditions.gauge (hG : G.LieInput) (hc : G.carrier ≤ G.complex
   p_sup i x hi μ hx := (congrArg (sp S.L S.k i ^ 3 * ·) (GaugeGroup.opNorm_Ad (hu x) (p μ x))).trans_le (h.p_sup i x hi μ hx)
 
 omit [NeZero N] in
-/-- A gauge of the field on a set gives one of its transform by `G`. -/
-theorem HasGaugeOn.gauge {n : ℕ} [NeZero n] {a s r : ℝ} {V : Config N n} {B : Set (Fin 4 → ℤ)} (h : HasGaugeOn G a V B s r) {u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-    (hu : ∀ x, u x ∈ G.carrier) : HasGaugeOn G a (V.gauge u) B s r := by
-  obtain ⟨v, A, h1, h2⟩ := h
-  refine ⟨fun z => v z * ⟨u (ofs 0 z), hu _⟩⁻¹, A, fun μ z hz hz' => ⟨(h1 μ z hz hz').1, ?_, (h1 μ z hz hz').2.2⟩, h2⟩
-  have e : ofs (0 : Site n) (z + Pi.single μ 1) = ofs 0 z + unit n μ := by rw [ofs_add_single, one_smul]
-  rw [← (h1 μ z hz hz').2.1]
-  change ((v z : (Matrix (Fin N) (Fin N) ℂ)ˣ) * (u (ofs 0 z))⁻¹) * (u (ofs 0 z) * V μ (ofs 0 z) * (u (ofs 0 z + unit n μ))⁻¹) *
-    ((v (z + Pi.single μ 1) : (Matrix (Fin N) (Fin N) ℂ)ˣ) * (u (ofs 0 (z + Pi.single μ 1)))⁻¹)⁻¹ = _
-  rw [e]
-  group
-
-omit [NeZero N] in
 /-- **The gauges on the cubes exist for the transforms by `G`.** -/
 theorem LayerGauges.gauge {r : ℕ → ℝ} (h : LayerGauges S G Br Ω j X r U) (hu : ∀ x, u x ∈ G.carrier) : LayerGauges S G Br Ω j X r (U.gauge u) :=
-  ⟨fun i hi B hB => (h.box_class i hi B hB).gauge hu, fun B hB hB' => (h.box_top B hB hB').gauge hu⟩
+  ⟨fun i hi B hB => (h.box_class i hi B hB).gauge fun _ _ => hu _, fun B hB hB' => (h.box_top B hB hB').gauge fun _ _ => hu _⟩
 
 end Gauge
 

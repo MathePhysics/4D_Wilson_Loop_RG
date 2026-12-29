@@ -5,8 +5,7 @@ public import CoreLean.WilsonLoop.Core.CriticalExistence
 public import CoreLean.WilsonLoop.Core.CriticalMinimality
 public import CoreLean.WilsonLoop.Core.CriticalRegular
 public import CoreLean.WilsonLoop.Core.CubeCollar
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.MinimiserFloors
 
 /-!
 # The minimal orbit — `thm:minimiser` and `thm:support` of the Core
@@ -41,6 +40,9 @@ statements with upstream's supported critical fields, and the problem of a cube.
   `M₁ = L^{eM₁}`.
 * `CoreLean.WilsonLoop.MinimiserConstants.Fits`: a sequence of domains fits the numbers (`S.L = L`,
   block size `≥ M₁`, `RM ≥ R₂ M₁`, `20 M₁ a_k < ℓ_𝕋`).
+* `CoreLean.WilsonLoop.MinimiserThresholds`: floors `e₀`, `R₀` of `eM₁`, `R₂` and a positive ceiling
+  `ā₀(eM₁, R₂)` of `a^v_0`; `CoreLean.WilsonLoop.MinimiserThresholds.Holds`: numbers of
+  `thm:minimiser` are beyond them.
 * `CoreLean.WilsonLoop.MinimiserConstants.HoldsOnSupports`: a property holds on every support of
   every sequence which fits the numbers.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsCriticalOrbit`: the conclusion (i), (ii) of
@@ -88,20 +90,28 @@ statements with upstream's supported critical fields, and the problem of a cube.
 * **`M₁`.**  The Core takes `M₁` from `thm:propagators` (`M₁ ≥ 10`), increased to a power of `L`;
   `thm:propagators` is not formalised, so `M₁ = L^{eM₁}` is one of the chosen numbers, with
   `M₁ ≥ 10` and `M₁ ≥ L²` (`def:support`).  Likewise `R₂ ≥ R₁ ≥ 21 L`.
+* **The floors.**  The fields `minimiserFloors_fst_le` and `minimiserFloors_snd_le` ask that `eM₁`
+  and `R₂` be at least `minimiserFloors G r L` (`Core/MinimiserFloors.lean`), at present the
+  numbers of `prop:comparison`, which therefore holds at the numbers of the theorem
+  (`MinimiserConstants.hasRestrictionComparison`, with the proof of the proposition in
+  `Core/MinimiserComparison.lean`).  They are an addition to the Core: its theorem
+  asks of `M₁` only that it be that of `thm:propagators`, and of `R₂` that `R₂ ≥ R₁` and
+  `R₂ M₁ ≥ ϱ_b`, and it asserts `prop:comparison` at the same `M₁`, `R₂`.
 * **The relations among the numbers.**  `MinimiserConstants` records those of the statement which
   are expressible here: `a^v_0, a^v_1 > 0`, `B₃ ≥ 1`, `2 B₃ a^v_1 ≤ a^v_0`.  The Core's
   `a^v_0 ≤ L⁻² c'₄` and `B₃ a^v_1 ≤ c_b` appear as `a^v_0 ≤ c₂` (`regAvgSmallConst`, implied by
-  `L⁻² c'₄ ≤ c₂`) and `B₃ a^v_1 ≤ criticalMarginConst G L`, the threshold of upstream's
-  `lem:critical`; since the conclusion only weakens when `a^v_1` decreases, the second is a
-  consequence of the Core's statement for a smaller `a^v_1`.  The relations with the numbers of
-  unformalised results (`ϱ_b`, `c'₅`, `c₅`, `a₅`, `C_pf`, `C_J`, `B₅`, `C'₃`,
-  `eq:minimiser-constants`) are not fields of `MinimiserConstants` (ledger #93); they are
-  imposed through the statement.  The lower bounds on `M₁`, `R₂` (`R₂ ≥ R₁`, `R₂ M₁ ≥ ϱ_b`) and
+  `L⁻² c'₄ ≤ c₂`) and `B₃ a^v_1 ≤ criticalMarginConst G L`, the threshold of `lem:critical` and of
+  the closedness of the critical fields (`Core/CriticalFields.lean`); since the conclusion only
+  weakens when `a^v_1` decreases, the second is a consequence of the Core's statement for a smaller
+  `a^v_1`.  The relations with the numbers of unformalised results (`ϱ_b`, `c'₅`, `c₅`, `a₅`,
+  `C_pf`, `C_J`, `B₅`, `C'₃`, `eq:minimiser-constants`) are not fields of `MinimiserConstants`
+  (ledger #93); they are imposed through the statement.  The lower bounds on `M₁`, `R₂`
+  (`R₂ ≥ R₁`, `R₂ M₁ ≥ ϱ_b`), as far as they are not in `minimiserFloors`, and
   the two upper bounds on `a^v_0`, `(20L + 3R₁) M₁ L³ a^v_0 ≤ c'₅` and
   `2(M₁ + 1) C_pf a^v_0 ≤ min{c₅, a₅}`, are the floors `e₀`, `R₀` and the ceiling
-  `ā₀(eM₁, R₂)` which `exists_isMinimalOrbit` takes as arguments (the ceiling may depend on
-  `M₁`).  The upper bounds on `a^v_1` (`eq:minimiser-constants` at fixed `a^v_0`) are restored by
-  `HoldsOnSupports.mono`, which also allows a larger `B₃`.
+  `ā₀(eM₁, R₂)` which `exists_isMinimalOrbit` takes as an argument (`MinimiserThresholds`; the
+  ceiling may depend on `M₁`).  The upper bounds on `a^v_1` (`eq:minimiser-constants` at fixed
+  `a^v_0`) are restored by `HoldsOnSupports.mono`, which also allows a larger `B₃`.
 * **(iii), (iv)** of `thm:minimiser` (regularity of the minimiser on cubes, in an axial gauge) are
   not stated here: they need the norms of `1`-forms on cubes of the covering space.
 * **(i′).**  The Core states (ii) for the critical fields.  Its remark after the theorem derives
@@ -127,6 +137,8 @@ statements with upstream's supported critical fields, and the problem of a cube.
 * Core, `thm:minimiser` and the remark after it, `thm:support`, `def:support`, `lem:critical`,
   `def:minimal-sequence` and the remark after it, `def:cube-minimiser`(ii), `eq:layer-condition`.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 
@@ -166,6 +178,12 @@ structure MinimiserConstants where
   two_le_eM₁ : 2 ≤ eM₁
   /-- `R₂ ≥ R₁ ≥ 21 L` (`thm:propagators`). -/
   twentyOne_mul_le_R₂ : 21 * L ≤ R₂
+  /-- `eM₁` is above the floor of the results which use the theorem (`minimiserFloors`; not in the
+  Core). -/
+  minimiserFloors_fst_le : (minimiserFloors G r L).1 ≤ eM₁
+  /-- `R₂` is above the floor of the results which use the theorem (`minimiserFloors`; not in the
+  Core). -/
+  minimiserFloors_snd_le : (minimiserFloors G r L).2 ≤ R₂
   a₀v_pos : 0 < a₀v
   a₁v_pos : 0 < a₁v
   one_le_B₃ : 1 ≤ B₃
@@ -195,7 +213,10 @@ theorem one_lt_L (K : MinimiserConstants G r L) : 1 < L := by
   have := K.ten_le_pow_eM₁
   omega
 
-theorem M₁_pos : 0 < K.M₁ := pow_pos (by have := K.one_lt_L; omega) _
+/-- `L > 0`. -/
+theorem L_pos (K : MinimiserConstants G r L) : 0 < L := zero_lt_one.trans K.one_lt_L
+
+theorem M₁_pos : 0 < K.M₁ := pow_pos K.L_pos _
 
 /-- `R₂ > 0`. -/
 theorem R₂_pos : 0 < K.R₂ := by
@@ -371,6 +392,59 @@ theorem IsMinimalOrbit.mono {K' : MinimiserConstants G r L} (h : K.IsMinimalOrbi
 
 end MinimiserConstants
 
+/-! ### Thresholds on the numbers -/
+
+section Thresholds
+
+variable {G L}
+
+/-- **Thresholds on the numbers `eM₁`, `R₂`, `a^v_0` of `thm:minimiser`** (Core, the proof of
+`thm:minimiser`, "Constants"): floors of `eM₁` and `R₂` and a positive ceiling of `a^v_0` which
+depends on them, the argument of `exists_isMinimalOrbit`. -/
+structure MinimiserThresholds where
+  /-- The floor of the exponent of `M₁ = L^{eM₁}`. -/
+  e₀ : ℕ
+  /-- The floor of `R₂`. -/
+  R₀ : ℕ
+  /-- The ceiling of `a^v_0`, a function of `eM₁` and `R₂`. -/
+  ā₀ : ℕ → ℕ → ℝ
+  /-- The ceiling is positive: there are numbers `a^v_0 > 0` below it. -/
+  ā₀_pos : ∀ e R, 0 < ā₀ e R
+
+namespace MinimiserThresholds
+
+/-- **The numbers `K` of `thm:minimiser` are beyond the thresholds**: `e₀ ≤ eM₁`, `R₀ ≤ R₂` and
+`a^v_0 ≤ ā₀(eM₁, R₂)`. -/
+structure Holds (T : MinimiserThresholds) {r : ℝ} (K : MinimiserConstants G r L) : Prop where
+  e₀_le : T.e₀ ≤ K.eM₁
+  R₀_le : T.R₀ ≤ K.R₂
+  a₀v_le : K.a₀v ≤ T.ā₀ K.eM₁ K.R₂
+
+/-- The thresholds `0`, `0`, `1`. -/
+instance : Inhabited MinimiserThresholds :=
+  ⟨{ e₀ := 0, R₀ := 0, ā₀ := 1, ā₀_pos := fun _ _ ↦ one_pos }⟩
+
+/-- The larger floors and the smaller ceiling. -/
+instance : Max MinimiserThresholds :=
+  ⟨fun T T' ↦
+    { e₀ := max T.e₀ T'.e₀
+      R₀ := max T.R₀ T'.R₀
+      ā₀ := T.ā₀ ⊓ T'.ā₀
+      ā₀_pos := fun e R ↦ lt_min (T.ā₀_pos e R) (T'.ā₀_pos e R) }⟩
+
+/-- Numbers are beyond `T ⊔ T'` iff they are beyond both. -/
+@[simp] theorem holds_sup {T T' : MinimiserThresholds} {r : ℝ} {K : MinimiserConstants G r L} :
+    (T ⊔ T').Holds K ↔ T.Holds K ∧ T'.Holds K :=
+  ⟨fun h ↦ ⟨⟨(le_max_left _ _).trans h.e₀_le, (le_max_left _ _).trans h.R₀_le,
+      h.a₀v_le.trans (min_le_left _ _)⟩, ⟨(le_max_right _ _).trans h.e₀_le,
+      (le_max_right _ _).trans h.R₀_le, h.a₀v_le.trans (min_le_right _ _)⟩⟩,
+    fun ⟨h, h'⟩ ↦ ⟨max_le h.e₀_le h'.e₀_le, max_le h.R₀_le h'.R₀_le,
+      le_min h.a₀v_le h'.a₀v_le⟩⟩
+
+end MinimiserThresholds
+
+end Thresholds
+
 /-! ### The proof from the nodes on a support -/
 
 section Nodes
@@ -447,8 +521,8 @@ The floors and the ceiling carry the relations of the Core among the numbers whi
 numbers of unformalised results (ledger #93): the lower bounds on `M₁` and `R₂` (`R₂ ≥ R₁`,
 `R₂ M₁ ≥ ϱ_b`) and the two upper bounds on `a^v_0`, `(20L + 3R₁) M₁ L³ a^v_0 ≤ c'₅` and
 `2(M₁ + 1) C_pf a^v_0 ≤ min {c₅, a₅}`, which depend on `M₁`.  The upper bounds on `a^v_1`
-(`eq:minimiser-constants`) are restored afterwards by `IsMinimalOrbit.mono`.  With `e₀ = R₀ = 0`
-and `ā₀ = 1` the statement has no side condition.
+(`eq:minimiser-constants`) are restored afterwards by `IsMinimalOrbit.mono`.  At the
+thresholds `default`, with `e₀ = R₀ = 0` and `ā₀ = 1`, the statement has no side condition.
 
 (i′) is not stated in the Core, which uses it in `def:cube-minimiser`(ii); the proof here derives it
 from the strictness of the minimum of `lem:slice-convexity` (stated in the Core) and the uniqueness
@@ -471,8 +545,9 @@ of `lem:admissible-explicit`(iii), through `CriticalIsStrictMin`, which gives (i
   for the critical fields and `𝒢_𝐁`, for `2L ≤ RM`, below its threshold `δ = δ_rows / L²`
   standing for `L⁻² c'₄`, by the Core's proof (`Q(U^u) Ad_u = Ad_u Q(U)`,
   `J(U^u) = Ad_u J(U)`), and `fieldsWithData_gauge_of_mem_detGauges`.
-The numbers: `M₁` and `R₂` are the largest of the nodes' and the floors (with `M₁ ≥ L³ ≥ 10`,
-`R₂ ≥ 21 L`), `a^v_0 = min {a₀, c_lc, c₂, δ, ā₀(eM₁, R₂)}`, `B₃ = B` of the induction, and
+The numbers: `M₁` and `R₂` are the largest of the nodes', the floors `e₀`, `R₀` and
+`minimiserFloors G r L` (with `M₁ ≥ L³ ≥ 10`, `R₂ ≥ 21 L`),
+`a^v_0 = min {a₀, c_lc, c₂, δ, ā₀(eM₁, R₂)}`, `B₃ = B` of the induction, and
 `a^v_1` is small enough for `B₃ a^v_1 ≤ c`, `2 B₃ a^v_1 ≤ a^v_0`, `B_lc a^v_1 ≤ min {c_lc, c}`,
 `B₃ a^v_1 ≤ criticalMarginConst G L`.  The nodes' numbers do not depend on the ceiling, which is
 why it may depend on `M₁` and `R₂`.
@@ -482,24 +557,29 @@ they are added they must be a further conjunct on the same numbers `K`, not a se
 existential.  The relations with the numbers of unformalised results are the floors and the
 ceiling (#93).  `M₁` is one of the chosen numbers rather than the number of `thm:propagators`
 (#94).  The Core's `a^v_0 ≤ L⁻² c'₄` and `B₃ a^v_1 ≤ c_b` appear as `a^v_0 ≤ c₂`, implied by
-`L⁻² c'₄ ≤ c₂`, and `B₃ a^v_1 ≤ criticalMarginConst G L`, the threshold of upstream's
-`lem:critical`, a consequence of the Core's statement for a smaller `a^v_1` (#65; see the
+`L⁻² c'₄ ≤ c₂`, and `B₃ a^v_1 ≤ criticalMarginConst G L`, the threshold of `lem:critical` and of the
+closedness of the critical fields, a consequence of the Core's statement for a smaller `a^v_1`,
+which is chosen last (#65; see the
 implementation notes of the file).  The proof uses `lem:problem-covariance` for the critical
 fields in the Core's form, for `2L ≤ RM` and below its threshold `δ = δ_rows / L²`, which stands
 for the unformalised `L⁻² c'₄` (#162), so that `a^v_0 ≤ δ` is one more upper bound on the chosen
 number `a^v_0` (#164).  The condition `20 M₁ a_k < ℓ_𝕋` of the remark before `thm:walks` is part
 of `MinimiserConstants.Fits` (#95). -/
 theorem exists_isMinimalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
-    [ConnectedSpace G.carrier] {L : ℕ} (hL : 3 ≤ L) (e₀ R₀ : ℕ)
-    (ā₀ : ℕ → ℕ → ℝ) (hā₀ : ∀ e R, 0 < ā₀ e R) :
-    ∃ K : MinimiserConstants G r L, e₀ ≤ K.eM₁ ∧ R₀ ≤ K.R₂ ∧ K.a₀v ≤ ā₀ K.eM₁ K.R₂ ∧
-      K.IsMinimalOrbit hr hG := by
+    [ConnectedSpace G.carrier] {L : ℕ} (hL : 3 ≤ L) (T : MinimiserThresholds) :
+    ∃ K : MinimiserConstants G r L, T.Holds K ∧ K.IsMinimalOrbit hr hG := by
+  obtain ⟨e₀, R₀, ā₀, hā₀⟩ := T
   obtain ⟨eE, RE, a₁E, BE, ha₁E, hBE, hE⟩ := exists_hasCriticalFields hr hG hL
   obtain ⟨eC, RC, cC, BC, hcC, hBC, hC⟩ := exists_criticalRegularBound hr hG hL
   obtain ⟨eM, RM, a₀M, cM, ha₀M, hcM, hM⟩ := exists_criticalIsStrictMin hr hG hL
   obtain ⟨δ, hδ, hcov⟩ := exists_criticalFieldsOrbitClosed hr hG hL
-  generalize heM₁ : max (max eE eC) (max eM (max 3 e₀)) = eM₁
-  generalize hR₂ : max (max RE RC) (max RM (max (21 * L) R₀)) = R₂
+  generalize heM₁ : max (max eE eC) (max eM (max 3 (max e₀ (minimiserFloors G r L).1))) = eM₁
+  generalize hR₂ : max (max RE RC) (max RM (max (21 * L) (max R₀ (minimiserFloors G r L).2))) = R₂
+  have hle := heM₁.le
+  have hRle := hR₂.le
+  simp only [max_le_iff] at hle hRle
+  obtain ⟨⟨heE, heC⟩, heM, h3, he₀, heF⟩ := hle
+  obtain ⟨⟨hRE, hRC⟩, hRM, h21, hR₀, hRF⟩ := hRle
   have hc₂ := regAvgSmallConst_pos G hr.pos (by omega : 0 < L)
   have hcm := criticalMarginConst_pos G L
   have hBE₀ : 0 < BE := zero_lt_one.trans_le hBE
@@ -527,23 +607,18 @@ theorem exists_isMinimalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
       a₀v := a₀
       a₁v := a₁
       B₃ := BE
-      ten_le_pow_eM₁ := hL3.trans (Nat.pow_le_pow_right (by omega) (by omega))
-      two_le_eM₁ := by omega
-      twentyOne_mul_le_R₂ := by omega
+      ten_le_pow_eM₁ := hL3.trans (Nat.pow_le_pow_right (by omega) h3)
+      two_le_eM₁ := le_trans (by norm_num) h3
+      twentyOne_mul_le_R₂ := h21
+      minimiserFloors_fst_le := heF
+      minimiserFloors_snd_le := hRF
       a₀v_pos := ha₀
       a₁v_pos := ha₁
       one_le_B₃ := hBE
       two_mul_B₃_mul_a₁v_le := h₃
       a₀v_le_regAvgSmallConst := ha₀le.2.1.1
       B₃_mul_a₁v_le_criticalMarginConst := h₆ }
-  refine ⟨K, (by omega : e₀ ≤ eM₁), (by omega : R₀ ≤ R₂),
-    ha₀le.2.2, fun S e he R _ D hK heK W ↦ ?_⟩
-  have heE : eE ≤ K.eM₁ := by simp only [K]; omega
-  have heC : eC ≤ K.eM₁ := by simp only [K]; omega
-  have heM : eM ≤ K.eM₁ := by simp only [K]; omega
-  have hRE : RE ≤ K.R₂ := by simp only [K]; omega
-  have hRC : RC ≤ K.R₂ := by simp only [K]; omega
-  have hRM : RM ≤ K.R₂ := by simp only [K]; omega
+  refine ⟨K, ⟨he₀, hR₀, ha₀le.2.2⟩, fun S e he R _ D hK heK W ↦ ?_⟩
   have hcol := W.supportCollar (MinimiserConstants.Fits.two_le_R₂_mul hK)
   exact minimalOrbit_of_criticalIsStrictMin
     ((hE D (DomainSeq.FitsBlock.mono hK heE hRE) (heE.trans heK) (W.mono heE hRE)).mono h₁)
@@ -594,12 +669,10 @@ upstream's proofs of those theorems (namespaces `CoreLean.RetainedVariational`,
 Departures from the source: those of `exists_isMinimalOrbit` (ledger #92, #93, #94, #95, #65),
 with `IsCriticalOrbit.mono` in place of `IsMinimalOrbit.mono`. -/
 theorem exists_isCriticalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
-    [ConnectedSpace G.carrier] {L : ℕ} (hL : 3 ≤ L) (e₀ R₀ : ℕ)
-    (ā₀ : ℕ → ℕ → ℝ) (hā₀ : ∀ e R, 0 < ā₀ e R) :
-    ∃ K : MinimiserConstants G r L, e₀ ≤ K.eM₁ ∧ R₀ ≤ K.R₂ ∧ K.a₀v ≤ ā₀ K.eM₁ K.R₂ ∧
-      K.IsCriticalOrbit hr hG :=
-  let ⟨K, he, hR, ha, hK⟩ := exists_isMinimalOrbit hr hG hL e₀ R₀ ā₀ hā₀
-  ⟨K, he, hR, ha, hK.isCriticalOrbit⟩
+    [ConnectedSpace G.carrier] {L : ℕ} (hL : 3 ≤ L) (T : MinimiserThresholds) :
+    ∃ K : MinimiserConstants G r L, T.Holds K ∧ K.IsCriticalOrbit hr hG :=
+  let ⟨K, hT, hK⟩ := exists_isMinimalOrbit hr hG hL T
+  ⟨K, hT, hK.isCriticalOrbit⟩
 
 /-! ### Consequences on a support -/
 

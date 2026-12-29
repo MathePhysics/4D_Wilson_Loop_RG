@@ -159,7 +159,7 @@ theorem exists_isRealNearTrivial_levelAverage_of_isPairSpaceConfigRep (hr : G.Is
   obtain ⟨β, hβ, h⟩ := exists_isRealNearTrivial_levelAverage hr L
   exact ⟨β, hβ, @fun C hCL n hn c X hX Br α₀ α₁ q U A' hq h₀β ↦
     h hCL hn c hX (U.extend 1) fun p hp ↦
-      (hq.plaq_le p hp).trans (mul_le_mul_of_nonneg_right h₀β (sq_nonneg _))⟩
+      (hq.plaq_le_of_mem hp).trans (mul_le_mul_of_nonneg_right h₀β (sq_nonneg _))⟩
 
 /-! ### The pairs of the space of `X_c` -/
 

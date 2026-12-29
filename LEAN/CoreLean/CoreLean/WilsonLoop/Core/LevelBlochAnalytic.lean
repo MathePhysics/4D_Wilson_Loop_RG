@@ -162,7 +162,7 @@ theorem eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig
         G.lieInput_of_compactSpace).IsKerIntertwining
         (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ) G.lieInput_of_compactSpace) ψ₀
         (levelHessian G.lieInput_of_compactSpace (U x)) := by
-    filter_upwards [hℓ.eventually (hinv n m hm n le_rfl), hℓ.eventually (hint n m hm)]
+    filter_upwards [hℓ.eventually (hinv n m n le_rfl), hℓ.eventually (hint n m hm)]
       with x hxinv hxint
     refine ⟨(hxint θ ψ₀ (hθ x)).2.2 0 (Nat.zero_le _), isIntertwiningMap_levelHessian _ fun k ↦
       P.translate_towerConfig_towerTranslationHom (hxinv _ (hθ x _ (Multiplicative.toAdd k).2))⟩

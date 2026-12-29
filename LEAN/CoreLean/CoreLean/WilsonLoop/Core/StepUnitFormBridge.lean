@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.UnitCovarianceBridge
 public import CoreLean.WilsonLoop.Core.UnitFormBridge
 public import CoreLean.WilsonLoop.Core.UnitFormDataCast
 
-@[expose] public section
-
 /-!
 # The data of the form of a step are upstream's data of the step
 
@@ -50,9 +48,15 @@ of the data (`CoordSetting.IsUnitFormSetting`).
   the sets of the coordinates of a step are the bonds of `T^{(n)}` meeting `Ω_{n+1}`, upstream's
   `𝖻(𝒪)`; `exists_lieForm_fine_stepCoordinateSets_eq_cast`: a function on them, as a form, is a
   form of upstream's `T^{(n)}` vanishing off `𝖻(𝒪)`.
-* `CoreLean.WilsonLoop.DomainSeq.map_unitStarBondsIn_eq_bStarLUnit`: our bonds `𝖻^*(Λ)` of the
-  unit lattice of the step, transported, are upstream's `𝖻^*` of the image of `Λ` in the torus, at
-  a setting with the coarse bonds `𝖼(𝒪)` and the bonds `𝖻(𝒪)`.
+* `CoreLean.RetainedUnit.CoordSetting.mem_bStar_iff_mem_bStarO`, `bStarL_eq_bStarOL`: at a
+  setting with the coarse bonds `𝖼(𝒪)` and the bonds `𝖻(𝒪)`, upstream's `𝖻'^*` is `𝖻^*(𝒪)` and its
+  `𝖻^*(Λ)` is `bStarOL`, which does not depend on the setting.
+* `CoreLean.WilsonLoop.DomainSeq.cast_mem_bStarOL_iff`: our bonds `𝖻^*(𝒪) ∩ Λ^{(n)}_b` of the unit
+  lattice of the step, transported, are upstream's `bStarOL` of the image of `Λ` in the torus;
+  `map_unitStarBondsIn_eq_bStarLUnit`: so at a setting with the coarse bonds `𝖼(𝒪)` and the bonds
+  `𝖻(𝒪)`, they are its `bStarLUnit`.
+* `CoreLean.WilsonLoop.DomainSeq.starIdx`, `starIdx_injective`: upstream's index in `IdxO` of a
+  coordinate `(b, a)` of the functions on `𝖻^*(𝒪) ∩ Λ^{(n)}_b` with values in `𝔤`.
 
 ## Implementation notes
 
@@ -72,11 +76,42 @@ of the data (`CoordSetting.IsUnitFormSetting`).
   `eq:unit-gauge-fixing`, `eq:layers`.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace CoreLean
 
 variable {N : ℕ}
+
+/-! ### The bonds `𝖻^*` of a setting -/
+
+namespace RetainedUnit
+
+open Lattices MultiscaleAverages SequenceAverages
+
+variable {G : GaugeGroup N} {S : SeqDom} {n : ℕ} {r₀ : ℝ} {σ : CoordSetting G r₀ (hS S) S.mT S.k n}
+
+/-- **The bonds `𝖻'^*` of a setting with the sets of the step are `𝖻^*(𝒪)`** (Core,
+`def:step-setting`(ii)): if the coarse and fine bonds of a coordinate setting are `𝖼(𝒪)` and
+`𝖻(𝒪)` (as at a setting of the step, `CoordSetting.IsStepAt`), then
+`𝖻'^* = 𝖻' \ {b₀(c) | c ∈ 𝖼'}` is `𝖻(𝒪) \ {b₀(c) | c ∈ 𝖼(𝒪)} = bStarO`. -/
+theorem CoordSetting.mem_bStar_iff_mem_bStarO (hc : ∀ c, c ∈ σ.cset ↔ c ∈ cO S n)
+    (hb : ∀ b, b ∈ σ.bset ↔ b ∈ bO S n) (b : Fin 4 × Site (nn (hS S) S.mT S.k n)) :
+    b ∈ σ.bStar ↔ b ∈ bStarO S n := by
+  have hcen : b ∈ σ.central ↔ b ∈ centralBond S n '' cO S n := by
+    simp only [CoordSetting.central, Set.mem_image, Finset.mem_coe, hc]
+  simp only [CoordSetting.bStar, bStarO, Set.mem_ofPred_eq, Set.mem_sdiff, hb, hcen]
+
+/-- **`𝖻^*(Λ)` of a setting with `𝖻'^* = 𝖻^*(𝒪)` is upstream's `bStarOL`**, which does not depend on
+the setting: both are the bonds of `𝖻^*(𝒪)` with both ends in `Λ`. -/
+theorem bStarL_eq_bStarOL {rM : ℝ} {σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n}
+    (hσ : ∀ b, b ∈ σ.bStar ↔ b ∈ bStarO S n) (Λ : Set (Tor (ellT S.L S.mT))) :
+    bStarL S n σ Λ = bStarOL S n Λ := by
+  ext b
+  simp only [bStarL, bStarOL, Finset.mem_filter, Finset.mem_univ, true_and, hσ]
+
+end RetainedUnit
 
 namespace WilsonLoop
 
@@ -356,13 +391,57 @@ theorem unitQ_stepData_cast_eq_Qt
 
 omit [NeZero N] in
 variable (D) in
+/-- **Our bonds `𝖻^*(𝒪) ∩ Λ^{(n)}_b` are upstream's `bStarOL`** (Core, `def:step-setting`(ii),
+`def:unit-form`(iii)): a bond `b` of the unit lattice of `T^{(n+1)}`, read on upstream's lattice
+`T^{(n)}` of `D.toSeqDom` along `L · cellNum (n + 1) = nn_n`, lies in upstream's set `bStarOL` of
+the bonds of `𝖻^*(𝒪) = 𝖻(𝒪) \ {b₀(c) | c ∈ 𝖼(𝒪)}` with both ends in the image of a set `Λ` of fine
+sites iff it lies in our set `Scales.unitStarBondsIn` of `Λ`.  Neither side involves a coordinate
+setting. -/
+theorem cast_mem_bStarOL_iff (hn : n + 1 ≤ S.k) (Λ : Finset (Site S.size))
+    (b : Fin 4 × Site (S.L * S.cellNum (n + 1))) :
+    (b.1, b.2.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn).symm) ∈
+        bStarOL D.toSeqDom n (S.emb '' (Λ : Set (Site S.size))) ↔
+      b ∈ S.unitStarBondsIn n hn (D.Ω (n + 1)) Λ := by
+  classical
+  obtain ⟨⟨μ, y⟩, rfl⟩ := (S.unitBond n hn).surjective b
+  have hy : (S.unitBond n hn (μ, y)).2.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn).symm =
+      y.cast (D.cellNum_eq_nn (by omega)) := by
+    simp only [Scales.unitBond_apply, Site.cast_cast]
+  -- the ends in `Λ`
+  have hΛ : ∀ z : Site (S.cellNum n),
+      levelPoint D.toSeqDom n (z.cast (D.cellNum_eq_nn (by omega))) ∈
+          S.emb '' (Λ : Set (Site S.size)) ↔ (S.cells n (by omega)).centre z ∈ Λ := fun z ↦ by
+    rw [D.levelPoint_cast]
+    exact S.emb_injective.mem_set_image
+  -- the central bonds
+  have hcen : (μ, y.cast (D.cellNum_eq_nn (by omega))) ∉
+      centralBond D.toSeqDom n '' cO D.toSeqDom n ↔
+      ∀ c ∈ S.bondsMeeting (n + 1) hn (D.Ω (n + 1)), S.centralBondAt n hn c ≠ (μ, y) := by
+    refine ⟨fun hn' c hc' he ↦ hn' ⟨(c.1, c.2.cast (D.cellNum_eq_nn hn)),
+      (D.cast_mem_cO_iff hn c).2 hc', ?_⟩, fun H ⟨c, hcO, he⟩ ↦ ?_⟩
+    · rw [← D.cast_centralBondAt hn, he]
+    · obtain ⟨c, rfl⟩ := (Site.bondCastEquiv (D.cellNum_eq_nn hn)).surjective c
+      refine H c ((D.cast_mem_cO_iff hn c).1 hcO) ?_
+      have he' := (D.cast_centralBondAt hn c).trans he
+      have h1 : (S.centralBondAt n hn c).1 = μ := congrArg Prod.fst he'
+      have h2 : (S.centralBondAt n hn c).2 = y := Site.cast_injective _ (congrArg Prod.snd he')
+      exact Prod.ext h1 h2
+  rw [Scales.mem_unitStarBondsIn, hy, Scales.mem_stepStarBonds, Scales.mem_bondsWithin, bStarOL,
+    Finset.mem_filter, ← hcen]
+  simp only [Finset.mem_univ, true_and, bStarO, Set.mem_sdiff,
+    Scales.unitBond_apply, D.cast_mem_bO_iff (by omega : n ≤ S.k) (μ, y), ← Site.cast_add_unit]
+  exact and_congr Iff.rfl (and_congr (hΛ y) (hΛ _))
+
+omit [NeZero N] in
+variable (D) in
 /-- **Upstream's `𝖻^*(Λ)` at a setting of the step is our `𝖻^*(Λ)`** (Core, `def:step-setting`(ii),
 `def:unit-form`(iii)): at a coordinate setting `σ` with the coarse bonds `𝖼(𝒪)` and the fine bonds
 `𝖻(𝒪)` (as the setting of the step, `CoordSetting.IsStepAt`), upstream's set `bStarLUnit` of the
 bonds of `𝖻'^* = 𝖻(𝒪) \ {b₀(c) | c ∈ 𝖼(𝒪)}` with both ends in the image of a set `Λ` of fine sites
 is the set `𝖻^*(𝒪) ∩ Λ^{(n)}_b` of `Scales.unitStarBondsIn`, transported to upstream's unit lattice
-along `L · cellNum (n + 1) = L · nn_{n+1}`.  The equality `h` of the sizes always holds
-(`D.toSeqDom_L`, `D.cellNum_eq_nn`); it is an argument so that the transport can be named. -/
+along `L · cellNum (n + 1) = L · nn_{n+1}` (`cast_mem_bStarOL_iff`).  The equality `h` of the sizes
+always holds (`D.toSeqDom_L`, `D.cellNum_eq_nn`); it is an argument so that the transport can be
+named. -/
 theorem map_unitStarBondsIn_eq_bStarLUnit (hn : n + 1 ≤ S.k)
     {σ : CoordSetting G (r0 (hS D.toSeqDom) rM) (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n}
     (hc : ∀ c, c ∈ σ.cset ↔ c ∈ cO D.toSeqDom n) (hb : ∀ b, b ∈ σ.bset ↔ b ∈ bO D.toSeqDom n)
@@ -371,37 +450,60 @@ theorem map_unitStarBondsIn_eq_bStarLUnit (hn : n + 1 ≤ S.k)
       D.toSeqDom.L * nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k (n + 1)) :
     (S.unitStarBondsIn n hn (D.Ω (n + 1)) Λ).map (Site.bondCastEquiv h).toEmbedding =
       bStarLUnit D.toSeqDom n hn σ (S.emb '' (Λ : Set (Site S.size))) := by
-  classical
   ext x
-  obtain ⟨⟨μ, y⟩, rfl⟩ := ((S.unitBond n hn).trans (Site.bondCastEquiv h)).surjective x
-  have hy : (Site.bondCastEquiv h (S.unitBond n hn (μ, y))).2.cast
-      (D.toSeqDom.nn_eq_L_mul hn).symm = y.cast (D.cellNum_eq_nn (by omega)) := by
-    simp only [Site.bondCastEquiv_apply, Scales.unitBond_apply, Site.cast_cast]
-  -- the ends in `Λ`
-  have hΛ : ∀ z : Site (S.cellNum n),
-      levelPoint D.toSeqDom n (z.cast (D.cellNum_eq_nn (by omega))) ∈
-          S.emb '' (Λ : Set (Site S.size)) ↔ (S.cells n (by omega)).centre z ∈ Λ := fun z ↦ by
-    rw [D.levelPoint_cast]
-    exact S.emb_injective.mem_set_image
-  -- the central bonds
-  have hcen : (μ, y.cast (D.cellNum_eq_nn (by omega))) ∉ σ.central ↔
-      ∀ c ∈ S.bondsMeeting (n + 1) hn (D.Ω (n + 1)), S.centralBondAt n hn c ≠ (μ, y) := by
-    refine ⟨fun hn' c hc' he ↦ hn' ⟨(c.1, c.2.cast (D.cellNum_eq_nn hn)),
-      (hc _).2 ((D.cast_mem_cO_iff hn c).2 hc'), ?_⟩, fun H ⟨c, hcσ, he⟩ ↦ ?_⟩
-    · rw [← centralBond, ← D.cast_centralBondAt hn, he]
-    · obtain ⟨c, rfl⟩ := (Site.bondCastEquiv (D.cellNum_eq_nn hn)).surjective c
-      refine H c ((D.cast_mem_cO_iff hn c).1 ((hc _).1 hcσ)) ?_
-      have he' := (D.cast_centralBondAt hn c).trans he
-      have h1 : (S.centralBondAt n hn c).1 = μ := congrArg Prod.fst he'
-      have h2 : (S.centralBondAt n hn c).2 = y := Site.cast_injective _ (congrArg Prod.snd he')
-      exact Prod.ext h1 h2
+  obtain ⟨b, rfl⟩ := (Site.bondCastEquiv h).surjective x
+  rw [Finset.mem_map_equiv, Equiv.symm_apply_apply, ← D.cast_mem_bStarOL_iff hn Λ]
   refine Iff.trans ?_ mem_bStarLUnit.symm
-  rw [Equiv.trans_apply, Finset.mem_map_equiv, Equiv.symm_apply_apply, Scales.mem_unitStarBondsIn,
-    hy, Scales.mem_stepStarBonds, Scales.mem_bondsWithin, bStarL, Finset.mem_filter, ← hcen]
-  simp only [Finset.mem_univ, true_and, CoordSetting.bStar, Set.mem_ofPred_eq, hb,
-    Site.bondCastEquiv_apply, Scales.unitBond_apply, D.cast_mem_bO_iff (by omega : n ≤ S.k) (μ, y),
-    ← Site.cast_add_unit]
-  exact and_congr Iff.rfl (and_congr (hΛ y).symm (hΛ _).symm)
+  rw [RetainedUnit.bStarL_eq_bStarOL (CoordSetting.mem_bStar_iff_mem_bStarO hc hb)]
+  simp only [Site.bondCastEquiv_apply, Site.cast_cast]
+
+/-! ### Upstream's indices of the coordinates of `𝖻^*(𝒪) ∩ Λ^{(n)}_b` -/
+
+omit [NeZero N] in
+variable (D) in
+/-- **Upstream's index of a coordinate of `𝖻^*(𝒪) ∩ Λ^{(n)}_b`**: the coordinate `(b, a)` of the
+functions on a set `T = 𝖻^*(𝒪) ∩ Λ^{(n)}_b` of the unit lattice with values in `𝔤`, `a` an index of
+upstream's orthonormal basis of `𝔤`, is the index `((b.1, b.2), a)` of upstream's `IdxO`, the bond
+transported to upstream's lattice `T^{(n)}` (`cast_mem_bStarOL_iff`).  The set `T` is any set equal
+to `Scales.unitStarBondsIn`, so that the sets of the levels can be named. -/
+def starIdx (hn : n + 1 ≤ S.k) {Λ : Finset (Site S.size)}
+    {T : Finset (Fin 4 × Site (S.L * S.cellNum (n + 1)))}
+    (hT : T = S.unitStarBondsIn n hn (D.Ω (n + 1)) Λ)
+    (p : (_ : T) × Fin (Module.finrank ℝ (RetainedUnit.HS hG))) :
+    IdxO hG D.toSeqDom n (S.emb '' (Λ : Set (Site S.size))) :=
+  (⟨(p.1.1.1, p.1.1.2.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn).symm),
+    (D.cast_mem_bStarOL_iff hn Λ _).2 (hT ▸ p.1.2)⟩, p.2)
+
+omit [NeZero N] in
+@[simp]
+theorem starIdx_fst_coe (hn : n + 1 ≤ S.k) {Λ : Finset (Site S.size)}
+    {T : Finset (Fin 4 × Site (S.L * S.cellNum (n + 1)))}
+    (hT : T = S.unitStarBondsIn n hn (D.Ω (n + 1)) Λ)
+    (p : (_ : T) × Fin (Module.finrank ℝ (RetainedUnit.HS hG))) :
+    ((D.starIdx hG hn hT p).1 : Fin 4 × _) =
+      (p.1.1.1, p.1.1.2.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn).symm) :=
+  rfl
+
+omit [NeZero N] in
+@[simp]
+theorem starIdx_snd (hn : n + 1 ≤ S.k) {Λ : Finset (Site S.size)}
+    {T : Finset (Fin 4 × Site (S.L * S.cellNum (n + 1)))}
+    (hT : T = S.unitStarBondsIn n hn (D.Ω (n + 1)) Λ)
+    (p : (_ : T) × Fin (Module.finrank ℝ (RetainedUnit.HS hG))) :
+    (D.starIdx hG hn hT p).2 = p.2 :=
+  rfl
+
+omit [NeZero N] in
+/-- Upstream's indices of distinct coordinates are distinct. -/
+theorem starIdx_injective (hn : n + 1 ≤ S.k) {Λ : Finset (Site S.size)}
+    {T : Finset (Fin 4 × Site (S.L * S.cellNum (n + 1)))}
+    (hT : T = S.unitStarBondsIn n hn (D.Ω (n + 1)) Λ) :
+    Function.Injective (D.starIdx hG hn hT) := by
+  rintro ⟨⟨⟨μ, x⟩, hb⟩, a⟩ ⟨⟨⟨μ', x'⟩, hb'⟩, a'⟩ h
+  simp only [starIdx, Prod.mk.injEq, Subtype.mk.injEq] at h
+  obtain ⟨⟨rfl, hx⟩, rfl⟩ := h
+  obtain rfl := Site.cast_injective _ hx
+  rfl
 
 end DomainSeq
 

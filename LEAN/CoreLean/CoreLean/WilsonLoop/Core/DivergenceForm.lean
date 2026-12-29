@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.Locality
 
-@[expose] public section
-
 /-!
 # Second entries on a domain — local Hölder norms and the divergence form on a set of sites
 
@@ -25,9 +23,10 @@ latter notion on an arbitrary set `X` of fine sites, with its local Hölder semi
   the forms having values in `𝔤^c` and `K` being antisymmetric; `SecondEntryForms.IsOfSizeOn`:
   the five numbers `eq:local-divergence-size`, with the suprema restricted to the sites of a set
   `T` and the pairs of the Hölder seminorms to those with their first site in `T`, are at most
-  `γ`.
+  `γ`; `SecondEntryForms.ofP p`: the forms `(0, 0, p)`, with `isFormOf_ofP` and `isOfSizeOn_ofP`.
 * `CoreLean.WilsonLoop.HasDivergenceSize G S U X j β γ J`: `𝐉` is of the size `γ` at the scale `j`
   on `X` with respect to `U` (Core, `def:local-divergence-form`).
+* `CoreLean.WilsonLoop.Form1.ofBondsIn X J`: a `1`-form on the bonds of `X`, continued by `0`.
 
 ## Main statements
 
@@ -60,6 +59,8 @@ latter notion on an arbitrary set `X` of fine sites, with its local Hölder semi
 * The scale enters through `s = a_j / a₀ = L^j` (in fine units) and the bound `c = γ / a_j²` of the
   seminorm, as in upstream's `CoreLean.Transports.HolderAt`.
 -/
+
+@[expose] public section
 
 open Finset Matrix
 
@@ -237,6 +238,27 @@ theorem D0_smul (a c : ℂ) (U : Config N n) (ψ : Form0 N n) :
   funext μ x
   simp only [D0, Dfw, Pi.smul_apply, Ad_smul, smul_comm a⁻¹ c, ← smul_sub]
 
+/-! ### The extension by `0` of a form on the bonds of a set -/
+
+/-- **A `1`-form on the bonds of `X`, continued by `0`** to the torus: the second entries of the
+pairs on `X` as `1`-forms of the torus (`PairOn.toForm`), as upstream's `formValue` does on the
+bonds of a set of the continuum torus. -/
+def Form1.ofBondsIn (X : Finset (Site n)) (J : bondsIn X → Mat) : Form1 N n :=
+  fun μ x ↦ if h : (μ, x) ∈ bondsIn X then J ⟨(μ, x), h⟩ else 0
+
+theorem Form1.ofBondsIn_of_mem {X : Finset (Site n)} (J : bondsIn X → Mat)
+    {b : Fin 4 × Site n} (hb : b ∈ bondsIn X) : Form1.ofBondsIn X J b.1 b.2 = J ⟨b, hb⟩ :=
+  dite_eq_left hb
+
+@[simp]
+theorem Form1.ofBondsIn_apply {X : Finset (Site n)} (J : bondsIn X → Mat) (b : bondsIn X) :
+    Form1.ofBondsIn X J b.1.1 b.1.2 = J b :=
+  Form1.ofBondsIn_of_mem J b.2
+
+theorem Form1.ofBondsIn_of_notMem {X : Finset (Site n)} (J : bondsIn X → Mat) {μ : Fin 4}
+    {x : Site n} (hb : (μ, x) ∉ bondsIn X) : Form1.ofBondsIn X J μ x = 0 :=
+  dite_eq_right_iff.2 fun h ↦ absurd h hb
+
 /-! ### The forms of a second entry -/
 
 variable (N n) in
@@ -365,6 +387,35 @@ theorem isFormOf_zero (G : GaugeGroup N) (a : ℂ) (U : Config N n) (X : Finset 
   ψ_mem _ _ := GaugeGroup.lie_subset_lieC G.zero_mem_lie
   p_mem _ _ := GaugeGroup.lie_subset_lieC G.zero_mem_lie
   eq _ _ := by simp [Ds2, Dbw, D0, Dfw, Ad]
+
+/-- **The forms `(0, 0, p)`** of a second entry written as its `1`-form part alone (Core, the first
+property after `def:local-divergence-form`; `def:evaluation-pairs`(iv): "a second entry with
+`a_i³‖𝐉''(b)‖ ≤ ρ_{0,i}/C_J` at every interior bond is the case `K'' = 0`, `ψ'' = 0`"). -/
+def ofP (p : Form1 N n) : SecondEntryForms N n := ⟨0, 0, p⟩
+
+omit [NeZero n] in
+@[simp] theorem ofP_K (p : Form1 N n) : (ofP p).K = 0 := rfl
+
+omit [NeZero n] in
+@[simp] theorem ofP_ψ (p : Form1 N n) : (ofP p).ψ = 0 := rfl
+
+omit [NeZero n] in
+@[simp] theorem ofP_p (p : Form1 N n) : (ofP p).p = p := rfl
+
+/-- **`𝐉 = p` in divergence form**: the forms `(0, 0, p)` are forms of a second entry `𝐉` which
+agrees with `p` at the interior bonds of `X`, for `p` with values in `𝔤^c` there. -/
+theorem isFormOf_ofP {G : GaugeGroup N} {a : ℂ} {U : Config N n} {X : Finset (Site n)}
+    {p : Form1 N n} {J : bondsIn X → Matrix (Fin N) (Fin N) ℂ}
+    (hp : ∀ b ∈ innerBondsIn X, p b.1 b.2 ∈ G.lieC)
+    (hJ : ∀ b (hb : b ∈ innerBondsIn X), J ⟨b, innerBondsIn_subset_bondsIn X hb⟩ = p b.1 b.2) :
+    (ofP p).IsFormOf G a U X J where
+  K_mem _ _ _ _ := GaugeGroup.lie_subset_lieC G.zero_mem_lie
+  K_antisymm _ _ _ _ := by simp
+  ψ_mem _ _ := GaugeGroup.lie_subset_lieC G.zero_mem_lie
+  p_mem := hp
+  eq b hb := by
+    rw [hJ b hb]
+    simp [Ds2, Dbw, D0, Dfw, Ad]
 
 /-- **The five numbers of `eq:local-divergence-size` are at most `γ`**, at the scale `j`, with the
 transports of `U`, on `X`, with the suprema restricted to `T` and the pairs of sites of `X` counted
@@ -498,6 +549,16 @@ theorem of_scale_le {i : ℕ} (hs : F.IsOfSizeOn U X T j β γ) (hij : i ≤ j) 
 
 end IsOfSizeOn
 
+omit [NeZero n] in
+/-- **The size of the forms `(0, 0, p)`** is that of `p`: they are of the size `γ ≥ 0` if
+`a_j³‖p‖ ≤ γ` at the interior bonds of `X` with a site in `T`. -/
+theorem isOfSizeOn_ofP {S : Scales} {U : Config N S.size} {X T : Finset (Site S.size)} {j : ℕ}
+    {β γ : ℝ} {p : Form1 N S.size} (hγ : 0 ≤ γ)
+    (hp : ∀ b ∈ innerBondsIn X, b.2 ∈ T → S.spacing j ^ 3 * ‖p b.1 b.2‖ ≤ γ) :
+    (ofP p).IsOfSizeOn U X T j β γ :=
+  ⟨fun _ _ _ _ _ ↦ by simpa using hγ, HolderBoundOn.zero (div_nonneg hγ (by positivity)),
+    fun _ _ _ ↦ by simpa using hγ, HolderBoundOn.zero (div_nonneg hγ (by positivity)), hp⟩
+
 end SecondEntryForms
 
 /-! ### Second entries of a given size on a set -/
@@ -553,29 +614,13 @@ theorem of_norm_le (hγ : 0 ≤ γ)
     (hJ : ∀ b (hb : b ∈ innerBondsIn X), J ⟨b, innerBondsIn_subset_bondsIn X hb⟩ ∈ G.lieC ∧
       S.spacing j ^ 3 * ‖J ⟨b, innerBondsIn_subset_bondsIn X hb⟩‖ ≤ γ) :
     HasDivergenceSize G S U X j β γ J := by
-  let p₀ : Form1 N S.size := fun μ x ↦ if h : (μ, x) ∈ bondsIn X then J ⟨(μ, x), h⟩ else 0
-  have hp : ∀ b (hb : b ∈ innerBondsIn X), p₀ b.1 b.2 = J ⟨b, innerBondsIn_subset_bondsIn X hb⟩ :=
-    fun b hb ↦ dite_eq_left (innerBondsIn_subset_bondsIn X hb)
-  have hc : 0 ≤ γ / S.spacing j ^ 2 := div_nonneg hγ (by positivity)
-  have h0 := GaugeGroup.lie_subset_lieC G.zero_mem_lie
-  refine ⟨⟨0, 0, p₀⟩, ⟨fun _ _ _ _ ↦ h0, fun _ _ _ _ ↦ by simp, fun _ _ ↦ h0,
-      fun b hb ↦ ?_, fun b hb ↦ ?_⟩, ⟨?_, ?_, ?_, ?_, ?_⟩⟩
-  · dsimp only
-    rw [hp b hb]
-    exact (hJ b hb).1
-  · dsimp only
-    rw [hp b hb]
-    simp [Ds2, Dbw, D0, Dfw, Ad]
-  · intro x _ μ ν _
-    simpa using hγ
-  · exact HolderBoundOn.zero hc
-  · intro x _ _
-    simpa using hγ
-  · exact HolderBoundOn.zero hc
-  · intro b hb _
-    dsimp only
-    rw [hp b hb]
-    exact (hJ b hb).2
+  have hp : ∀ b (hb : b ∈ innerBondsIn X),
+      Form1.ofBondsIn X J b.1 b.2 = J ⟨b, innerBondsIn_subset_bondsIn X hb⟩ :=
+    fun b hb ↦ Form1.ofBondsIn_of_mem J (innerBondsIn_subset_bondsIn X hb)
+  exact ⟨SecondEntryForms.ofP (Form1.ofBondsIn X J),
+    SecondEntryForms.isFormOf_ofP (fun b hb ↦ by rw [hp b hb]; exact (hJ b hb).1)
+      fun b hb ↦ (hp b hb).symm,
+    SecondEntryForms.isOfSizeOn_ofP hγ fun b hb _ ↦ by rw [hp b hb]; exact (hJ b hb).2⟩
 
 /-- **A smaller scale** (Core, the third property after `def:local-divergence-form`): a second
 entry of the size `γ ≥ 0` at the scale `j` is of the size `(a_i/a_j)² γ` at every scale `i ≤ j`,

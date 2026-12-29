@@ -131,7 +131,12 @@ theorem innerIntegral_eq (hf : RegionFieldNums 𝒲 n) {Bb εb η : ℝ} (hw' : 
     (hsh := fun μ h1 h2 => o.shiftBd (h := h) hQ y i hba hcb hi (hP y) h1 h2)
   refine H.trans (congrArg Complex.exp ?_)
   unfold innerExp
-  refine congrArg₂ (fun a b : ℂ => a + b) rfl (congrArg₂ (fun a b : ℂ => a + b) rfl (congrArg₂ (fun a b : ℂ => a + b) ?_ rfl))
+  refine congrArg₂ (fun a b : ℂ => a + b) ?_ (congrArg₂ (fun a b : ℂ => a + b) ?_ (congrArg₂ (fun a b : ℂ => a + b) ?_ ?_))
+  · refine congrArg₂ (fun a b : ℂ => a + b) ?_ ?_
+    · rfl
+    · rfl
+  · rfl
+  on_goal 2 => rfl
   refine Finset.sum_congr rfl fun Y _ => ?_
   exact congrArg₂ (fun q g => ba.A.tailOuterPot ((S₀).innerSet Λ) ba.u.rr Y q g) (hi.pt_l y) (hi.fd_l y)
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.GaussianConditioning
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
 
-@[expose] public section
-
 /-!
 # The conditioned term of a fluctuation integral — `def:fluctuation-activities`(iii),(iv),
 `eq:conditioned-term`
@@ -31,7 +29,8 @@ the real versions of walk families (`Core/StepWalks.lean`), are one instance, an
   `FibrePairing.pair`: the pairing `tr X Z` of `𝔤` with `𝔤^c`; `FibrePairing.fieldIncl`,
   `FibrePairing.fieldPairing`: the same on the fields.
 * `restrictBonds R W S'`: the projection `1_{S'}` on the functions on the bonds.
-* `ConditioningOperators T W`: the operators `Γ`, `T`, `Γ₀`.
+* `ConditioningOperators T W`: the operators `Γ`, `T`, `Γ₀`, with the topology of the operator
+  norms.
 * `ConditioningOperators.condForm`: `Q`, the symmetric part (`ContinuousLinearMap.symmPart`) of
   the form `⟨A, Γ₀ A'⟩` on the real fields on `S₀`.
 * `ConditioningOperators.sourceVec`, `ConditioningOperators.source`: `v(X)` and `A ↦ ⟨A, v(X)⟩`.
@@ -40,6 +39,11 @@ the real versions of walk families (`Core/StepWalks.lean`), are one instance, an
 
 ## Main statements
 
+* `restrictBonds_apply_of_mem`, `restrictBonds_congr`: `1_{S'} μ` agrees with `μ` on `S'` and reads
+  `μ` there only; `norm_restrictBonds_le`, `restrictBonds_mem_ball`: `‖1_{S'} μ‖ ≤ ‖μ‖` in the
+  supremum norm, so `1_{S'}` maps each ball about `0` into itself.
+* `ConditioningOperators.isEmbedding_prodMk`, `tendsto_iff`, `continuous_gamma`,
+  `continuous_invSqrt`, `continuous_gammaZero`: convergence is that of the three operators.
 * `ConditioningOperators.isSymmForm_condForm`, `condForm_apply_self`: `Q` is symmetric, and
   `⟨A, Q A⟩ = ⟨A, Γ₀ A⟩`.
 * `ConditioningOperators.condTerm_mean`, `condIntegral_mean`: **a real part `μ₀` of the mean is a
@@ -82,7 +86,9 @@ the real versions of walk families (`Core/StepWalks.lean`), are one instance, an
   `lem:data-mean`(ii), `lem:complex-gaussian`, `lem:gaussian-conditioning`.
 -/
 
-open MeasureTheory ProbabilityTheory ContinuousLinearMap
+@[expose] public section
+
+open MeasureTheory ProbabilityTheory ContinuousLinearMap Filter Topology
 
 noncomputable section
 
@@ -172,7 +178,49 @@ theorem restrictBonds_eq_piecewise (S' : Finset T) (μ : T → W) :
   ext b
   simp [Finset.piecewise]
 
+omit [DecidableEq T] in
+/-- `1_{S'} μ` agrees with `μ` on `S'`. -/
+theorem restrictBonds_apply_of_mem {S' : Finset T} {b : T} (hb : b ∈ S') (μ : T → W) :
+    restrictBonds R W S' μ b = μ b := by
+  classical
+  simp [hb]
+
+omit [DecidableEq T] in
+/-- `1_{S'} μ` reads `μ` on `S'` only. -/
+theorem restrictBonds_congr {S' : Finset T} {μ μ' : T → W} (h : ∀ b ∈ S', μ b = μ' b) :
+    restrictBonds R W S' μ = restrictBonds R W S' μ' := by
+  classical
+  ext b
+  by_cases hb : b ∈ S' <;> simp [hb, h]
+
 end RestrictBonds
+
+section RestrictBondsNorm
+
+variable {T : Type*} {R W : Type*} [Semiring R] [SeminormedAddCommGroup W] [Module R W]
+
+/-- **`‖(1_{S'} μ)(b)‖ ≤ ‖μ(b)‖`** at every bond. -/
+theorem norm_restrictBonds_apply_le (S' : Finset T) (μ : T → W) (b : T) :
+    ‖restrictBonds R W S' μ b‖ ≤ ‖μ b‖ := by
+  classical
+  rw [restrictBonds_apply]
+  split_ifs <;> simp
+
+variable [Fintype T]
+
+/-- **`‖1_{S'} μ‖ ≤ ‖μ‖`** in the supremum norm. -/
+theorem norm_restrictBonds_le (S' : Finset T) (μ : T → W) :
+    ‖restrictBonds R W S' μ‖ ≤ ‖μ‖ :=
+  (pi_norm_le_iff_of_nonneg (norm_nonneg μ)).2 fun b ↦
+    (norm_restrictBonds_apply_le S' μ b).trans (norm_le_pi_norm μ b)
+
+/-- `1_{S'}` maps the ball of radius `ρ` about `0` of the supremum norm into itself. -/
+theorem restrictBonds_mem_ball (S' : Finset T) {μ : T → W} {ρ : ℝ}
+    (hμ : μ ∈ Metric.ball 0 ρ) : restrictBonds R W S' μ ∈ Metric.ball 0 ρ := by
+  rw [mem_ball_zero_iff] at hμ ⊢
+  exact (norm_restrictBonds_le S' μ).trans_lt hμ
+
+end RestrictBondsNorm
 
 /-! ### The operators at one point and the conditioned term -/
 
@@ -193,6 +241,51 @@ structure ConditioningOperators (T W : Type*) [NormedAddCommGroup W] [NormedSpac
   gammaZero : (T → W) →L[ℂ] (T → W)
 
 namespace ConditioningOperators
+
+/-! The topology of the operators. -/
+
+section Topology
+
+variable {T W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
+
+/-- The topology of the operators of the conditioning: that of `(Γ, T, Γ₀)` in the operator
+norms. -/
+instance : TopologicalSpace (ConditioningOperators T W) :=
+  .induced (fun O ↦ (O.gamma, O.invSqrt, O.gammaZero)) inferInstance
+
+/-- The map `O ↦ (Γ, T, Γ₀)` is an embedding. -/
+theorem isEmbedding_prodMk : IsEmbedding fun O : ConditioningOperators T W ↦
+    (O.gamma, O.invSqrt, O.gammaZero) :=
+  ⟨⟨rfl⟩, fun O O' h ↦ by simpa [ConditioningOperators.ext_iff] using h⟩
+
+instance : T2Space (ConditioningOperators T W) :=
+  isEmbedding_prodMk.t2Space
+
+/-- Operators of the conditioning converge iff `Γ`, `T` and `Γ₀` do. -/
+theorem tendsto_iff {X : Type*} {l : Filter X} {O : X → ConditioningOperators T W}
+    {O₀ : ConditioningOperators T W} :
+    Tendsto O l (𝓝 O₀) ↔ Tendsto (fun x ↦ (O x).gamma) l (𝓝 O₀.gamma) ∧
+      Tendsto (fun x ↦ (O x).invSqrt) l (𝓝 O₀.invSqrt) ∧
+        Tendsto (fun x ↦ (O x).gammaZero) l (𝓝 O₀.gammaZero) := by
+  rw [isEmbedding_prodMk.tendsto_nhds_iff, Prod.tendsto_iff, Prod.tendsto_iff]
+  rfl
+
+/-- `Γ` is continuous in the operators. -/
+@[fun_prop]
+theorem continuous_gamma : Continuous fun O : ConditioningOperators T W ↦ O.gamma :=
+  isEmbedding_prodMk.continuous.fst
+
+/-- `T` is continuous in the operators. -/
+@[fun_prop]
+theorem continuous_invSqrt : Continuous fun O : ConditioningOperators T W ↦ O.invSqrt :=
+  isEmbedding_prodMk.continuous.snd.fst
+
+/-- `Γ₀` is continuous in the operators. -/
+@[fun_prop]
+theorem continuous_gammaZero : Continuous fun O : ConditioningOperators T W ↦ O.gammaZero :=
+  isEmbedding_prodMk.continuous.snd.snd
+
+end Topology
 
 variable {T F W : Type*} [Fintype T] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
   [NormedAddCommGroup W] [NormedSpace ℂ W] (O : ConditioningOperators T W) (c : FibrePairing F W)

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.StageCascade
 public import CoreLean.WilsonLoop.Core.DataGauge
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 
-@[expose] public section
-
 /-!
 # The tests, the gauge fixing and the coordinates of a stage
 
@@ -38,8 +36,8 @@ With `V^{(m)}` the data of the `m`-th sequence and `V^{(m+1)}` those formed from
   `χ'^{(j)} = 0` where `χ'_j = 0`;
 * `φ_m = χ^{(m+1)}_X 𝟏^{(m+1)}_X` and `ψ_j = χ'_j χ^{(j)}_cpl χ'^{(j)}` (`eq:stage-factors`);
 * `𝒢_j` (`lem:stage-invariance`): the gauge transformations of `T^{(j)}` which are `id` outside
-  `𝖯'_j`, acting on `V_j` and trivially on the other fields; `θ̄_j = ∫_{𝒢_j} (𝗀_j ψ_j)(V^u) du`
-  with the Haar measure of total mass one (`def:r-operation`(i)).
+  `𝖯'_j`, acting on every field by the transformation `ũ` of `T^{(0)}`;
+  `θ̄_j = ∫_{𝒢_j} (𝗀_j ψ_j)(V^u) du` with the Haar measure of total mass one (`def:r-operation`(i)).
 
 ## Main definitions
 
@@ -77,24 +75,22 @@ With `V^{(m)}` the data of the `m`-th sequence and `V^{(m+1)}` those formed from
 
 ## Implementation notes
 
-* **The action of `𝒢_j`.**  The Core lets `u ∈ 𝒢_j` act on `V_j` only.  Here it acts on the data
-  by the transformation `ũ` of `T^{(0)}` which the Core uses in `lem:stage-invariance`(i), on every
-  scale through the centres of the cells: on `V_j` it is `V_j^u`, on the scales `i > j` it is
-  trivial, and on the scales `i < j` it is constant on the blocks of `T^{(j)}`.  For `j ≤ n₀` the
-  two actions agree on the bonds of the layers of the label and of the sequences `l ≤ m`.  For
-  `n₀ < j < n` the set `𝖯'_j` meets `X \ Ω_j`, where the stage `j - 1` writes the data of the
-  scale `j`, and the action on `V_j` alone does not commute with the passage to the successive
-  data, which the proof of `lem:r-decomposition` needs; the action by `ũ` does
-  (`stageData_stageGaugeTransform`).  Then `𝒢_i` and `𝒢_j`, `n₀ ≤ i < j < n`, do not commute, but
-  normalise each other preserving the Haar measure.  The deviation ledger records the point
-  (`lem:stage-invariance`, a tentative `source` entry).
+* **The action of `𝒢_j`.**  As in the Core (`lem:stage-invariance`), `u ∈ 𝒢_j` acts on the data by
+  the transformation `ũ` of `T^{(0)}`, on every scale through the centres of the cells: on `V_j` it
+  is `V_j^u`, on the scales `i > j` it is trivial, and on the scales `i < j` it is constant on the
+  blocks of `T^{(j)}`.  An action on `V_j` alone would not do for `n₀ < j < n`: then `𝖯'_j` meets
+  `X \ Ω_j`, where the stage `j - 1` writes the data of the scale `j`, and it would not commute with
+  the passage to the successive data, which the proof of `lem:r-decomposition` needs; the action by
+  `ũ` does (`stageData_stageGaugeTransform`).  The groups `𝒢_i` and `𝒢_j`, `n₀ ≤ i < j < n`, do not
+  commute, but normalise each other preserving the Haar measure.  The action on the outer variables
+  is `Label.stageOuterTransform` (`Core/StageOuterVariables.lean`).
 * **The stage as a function of `V^{(m)}`.**  The functions of the stage `m` are functions of the
   data `W = V^{(m)}` (and of the outer variable `A'_j`); `V^{(m+1)}` is `Label.stageNext` of `W`.
   Composed with `Label.stageData` they are functions of the data of the label.
 * **Total functions.**  The Core defines each function "to be zero where a field or a
   configuration which enters it is not defined" (`def:r-operation`(i)).  The minimisers are total,
   with a junk value off regular data (in their measurable form, `measurableAxialMinimiser`, which
-  is the minimiser under the hypotheses of `thm:minimiser`); the functions which read
+  is the minimiser under `DomainSeq.MinimiserUniquenessHyp`). The functions which read
   `U^{(m+1)}_{n,X}` are set to zero where it is not defined (`IsStageRegular` of the new data):
   `χ'_j` (`stageDeviationTest_of_not_isStageRegular`) and `B_j`, hence `χ'^{(j)}`, `ψ_j` and
   `𝗀_j ψ_j` (`stageTestFactor_of_not_isStageRegular`, `stageWeight_of_not_isStageRegular`), and
@@ -125,6 +121,8 @@ With `V^{(m)}` the data of the `m`-th sequence and `V^{(m+1)}` those formed from
   `lem:stage-invariance`, `def:r-operation`(i), `def:gauge-fixing`, `lem:gauge-fixing`,
   `def:step-regions`(iii), `lem:r-decomposition`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 
@@ -165,14 +163,12 @@ through the centres of the cells (`Data.gauge`).  On the scale `j` it is `V_j �
 (`stageGaugeTransform_apply_of_lt`), and on the scales `i < j` it is the transform by `ũ`, constant
 on the blocks of `T^{(j)}`.
 
-The Core lets `𝒢_j` act on `V_j` only.  For `j ≤ n₀` the two agree on the bonds of the layers of
-the label and of the sequences `l ≤ m`.  For `n₀ < j < n` the set `𝖯'_j` meets `X \ Ω_j`, where
-the stage `j - 1` writes the data of the scale `j` from the data of the scale `j - 1`, so that the
-action on `V_j` alone does not commute with the passage to the successive data; the action by `ũ`
-on all scales does, for all `j` (`stageData_gauge`).  For `n₀ ≤ i < j < n` the groups `𝒢_i` and
-`𝒢_j` then no longer commute, but they normalise each other preserving the Haar measure, which is
-what the proof of `lem:r-decomposition` needs in place of their commutation.  This is recorded in
-the deviation ledger (`lem:stage-invariance`, tentative `source` entry). -/
+This is the Core's action, "on `V_i` by its restriction to `T^{(i)}`".  It commutes with the passage
+to the successive data for all `j` (`stageData_gauge`), which an action on `V_j` alone does not for
+`n₀ < j < n`, where the stage `j - 1` writes data of the scale `j` on `𝖯'_j`.  For `n₀ ≤ i < j < n`
+the groups `𝒢_i` and `𝒢_j` do not commute, but they normalise each other preserving the Haar
+measure, which is what the proof of `lem:r-decomposition` uses.  The action on the outer variables,
+which goes with it, is `stageOuterTransform`. -/
 def stageGaugeTransform (j : ℕ) (hj : j < n) (u : ℓ.stageGaugeSites P X j hj → G.carrier)
     (W : Data G C.toScales) : Data G C.toScales :=
   W.gauge (ℓ.stageBlockGauge P X j hj u)
@@ -443,8 +439,9 @@ def stageWeight (m : ℕ) (hm : P.oldOrder n + m < n) (W : Data G C.toScales)
     hX.stageTestFactor hL 𝔫 m hm W A
 
 /-- **The average `θ̄_j = ∫_{𝒢_j} (𝗀_j ψ_j)(V^u) du` of the stage** (Core, `def:r-operation`(i)),
-with the normalised Haar measure on the values of `u ∈ 𝒢_j` on `𝖯'_j`; `𝒢_j` acts on the data `W`
-and not on the outer variable. -/
+with the normalised Haar measure on the values of `u ∈ 𝒢_j` on `𝖯'_j`.  The outer variable is not
+transformed here; it makes no difference, since `𝗀_j ψ_j` reads the norms of its values only
+(`IsSmallOld.dependsOnNorms_stageWeight`). -/
 def stageGaugeAverage (m : ℕ) (hm : P.oldOrder n + m < n) (W : Data G C.toScales)
     (A : Form1 N (C.cellNum (P.oldOrder n + m))) : ℝ :=
   ∫ u, hX.stageWeight hL 𝔫 m hm
@@ -454,9 +451,9 @@ def stageGaugeAverage (m : ℕ) (hm : P.oldOrder n + m < n) (W : Data G C.toScal
 /-! ### Their values -/
 
 /-- **`V^{(j)}_X` is the field `evaluationField` of the localised problem** of the next sequence
-under the hypotheses of `thm:minimiser` on it (`stageMinimiser_eq`). -/
+under `DomainSeq.MinimiserUniquenessHyp` on it (`stageMinimiser_eq`). -/
 theorem stageReferenceField_eq_evaluationField [NeZero N] {m : ℕ} (hm : P.oldOrder n + m < n)
-    {B₃ : ℝ} (H : (hX.stageLocalSeq hL 𝔫 (m + 1)).MinimiserHyp 𝔫.cubeTest.hr
+    {B₃ : ℝ} (H : (hX.stageLocalSeq hL 𝔫 (m + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (W : Data G C.toScales) :
     hX.stageReferenceField hL 𝔫 m hm W =
@@ -557,21 +554,25 @@ theorem measurable_stageFactor (m : ℕ) (hm : P.oldOrder n + m < n) :
   exact measurableSet_isRegularData 𝔫.cubeTest.hr _ _
     (fun i ↦ (hX.measurable_stageLocalData hL 𝔫 (m + 1) i).comp hnext) _
 
-/-- **`V^{(j)}_X` is a Borel function of the data `V^{(m)}`.** -/
-theorem measurable_stageReferenceField (m : ℕ) (hm : P.oldOrder n + m < n) :
-    Measurable (hX.stageReferenceField hL 𝔫 m hm) := by
-  have hnext := measurable_stageNext (ℓ := ℓ) (P := P.toOperationParams) (X := X)
-    (hr := 𝔫.cubeTest.hr) (P.oldOrder n + m) hm
-  have hbg : Measurable fun W : Data G C.toScales ↦ (hX.stageLocalData hL 𝔫 (m + 1)
-      (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm W)).background :=
-    (GField.continuous_cast _).measurable.comp
-      ((hX.measurable_stageLocalData hL 𝔫 (m + 1) 0).comp hnext)
-  have hU : Measurable fun W : Data G C.toScales ↦ hX.stageMinimiser hL 𝔫 (m + 1)
-      (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm W) :=
-    (hX.measurable_stageMinimiser hL 𝔫 (m + 1)).comp hnext
-  have hE := SupportField.continuous_extend_prod.measurable.comp (hbg.prodMk hU)
+/-- **The averages of `U^{(m)}_{n,X}`, continued by the datum `V₀`, are a Borel function of the
+data `W`**: the field `V^{(j)}_X` as a function of the data `W = V^{(m)}`
+(`stageEvaluationField`). -/
+theorem measurable_fieldAverage_extend_stageMinimiser (m i : ℕ) (hi : i ≤ C.k) :
+    Measurable fun W : Data G C.toScales ↦ fieldAverage C.toScales 𝔫.cubeTest.hr i hi
+      ((hX.stageMinimiser hL 𝔫 m W).extend (hX.stageLocalData hL 𝔫 m W).background) := by
+  have hbg : Measurable fun W : Data G C.toScales ↦ (hX.stageLocalData hL 𝔫 m W).background :=
+    (GField.continuous_cast _).measurable.comp (hX.measurable_stageLocalData hL 𝔫 m 0)
+  have hE := SupportField.continuous_extend_prod.measurable.comp
+    (hbg.prodMk (hX.measurable_stageMinimiser hL 𝔫 m))
   exact (measurable_averagePow G 𝔫.cubeTest.hr C.L _).comp
     ((GField.continuous_cast _).measurable.comp hE)
+
+/-- **`V^{(j)}_X` is a Borel function of the data `V^{(m)}`.** -/
+theorem measurable_stageReferenceField (m : ℕ) (hm : P.oldOrder n + m < n) :
+    Measurable (hX.stageReferenceField hL 𝔫 m hm) :=
+  (hX.measurable_fieldAverage_extend_stageMinimiser hL 𝔫 (m + 1) _ _).comp
+    (measurable_stageNext (ℓ := ℓ) (P := P.toOperationParams) (X := X) (hr := 𝔫.cubeTest.hr)
+      (P.oldOrder n + m) hm)
 
 /-- **`f'_j` is a Borel function of the data `V^{(m)}`.** -/
 theorem measurable_stageDeviation (m : ℕ) (hm : P.oldOrder n + m < n) :

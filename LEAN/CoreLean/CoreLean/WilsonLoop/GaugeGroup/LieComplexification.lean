@@ -2,9 +2,8 @@ module
 
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
-public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
-
-@[expose] public section
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
 
 /-!
 # `𝔤^c = 𝔤 ⊕ i𝔤` as real vector spaces, and `dim_ℂ 𝔤^c = dim_ℝ 𝔤`
@@ -18,6 +17,7 @@ real vector space, `𝔤 × 𝔤`, and its complex dimension is the real dimensi
 
 * `CoreLean.GaugeGroup.LieSpace.prodEquivLieC hG`: `𝔤 × 𝔤 ≃ₗ[ℝ] 𝔤^c`, `(A, B) ↦ A + iB`.
 * `CoreLean.GaugeGroup.LieSpace.realForm hG`: `𝔤` as a real form of `𝔤^c` (`RealForm`).
+* `CoreLean.GaugeGroup.LieSpace.toLieC hG`: the inclusion `𝔤 → 𝔤^c`, real linear and continuous.
 * `CoreLean.GaugeGroup.adLieC hG hU`: the adjoint action `Ad_U` on `𝔤^c`, a complex linear
   equivalence, for `U` in the stabiliser of `𝔤^c`.
 
@@ -25,6 +25,8 @@ real vector space, `𝔤 × 𝔤`, and its complex dimension is the real dimensi
 
 * `CoreLean.GaugeGroup.LieSpace.add_I_smul_eq_zero_iff`: for `A, B ∈ 𝔤`, `A + iB = 0` iff
   `A = B = 0`.
+* `CoreLean.GaugeGroup.LieSpace.eq_zero_of_forall_toLieC`: a complex linear map on the fields with
+  values in `𝔤^c` which vanishes at the fields with values in `𝔤` is zero.
 * `CoreLean.GaugeGroup.finrank_lieCSubmodule`: `dim_ℂ 𝔤^c = dim_ℝ 𝔤`.
 * `CoreLean.GaugeGroup.adLieC_realForm_incl`: for `h ∈ G`, `Ad_h` on `𝔤^c` extends the isometry
   `Ad_h` of `𝔤` (`LieSpace.adIsometry`).
@@ -33,6 +35,8 @@ real vector space, `𝔤 × 𝔤`, and its complex dimension is the real dimensi
 
 * Core, `def:group`(i).
 -/
+
+@[expose] public section
 
 open Module
 
@@ -106,6 +110,38 @@ def realForm : RealForm (LieSpace hG) (G.lieCSubmodule hG) where
 @[simp]
 theorem coe_realForm_incl_apply (X : LieSpace hG) : ((realForm hG).incl X : Mat) = val X := by
   simp [RealForm.incl_apply, realForm]
+
+section ToLieC
+
+open scoped Matrix.Norms.L2Operator
+
+variable (hG) in
+/-- **The inclusion `𝔤 → 𝔤^c`** (Core `def:group`(i), `𝔤^c = 𝔤 ⊕ i𝔤`), a real continuous linear
+map. -/
+def toLieC : LieSpace hG →L[ℝ] G.lieCSubmodule hG :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun X ↦ ⟨val X, lie_subset_lieC (val_mem X)⟩
+      map_add' := fun X Y ↦ Subtype.ext (map_add val X Y)
+      map_smul' := fun r X ↦ Subtype.ext (map_smul val r X) }
+
+variable (hG) in
+@[simp]
+theorem coe_toLieC (X : LieSpace hG) : ((toLieC hG X : G.lieCSubmodule hG) : Matrix _ _ ℂ) =
+    val X :=
+  rfl
+
+/-- A complex linear map on the fields with values in `𝔤^c` which vanishes at the fields with values
+in `𝔤` is zero (Core `def:group`(i)). -/
+theorem eq_zero_of_forall_toLieC {ι F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
+    {T : (ι → G.lieCSubmodule hG) →L[ℂ] F}
+    (h : ∀ B : ι → LieSpace hG, T (fun b ↦ toLieC hG (B b)) = 0) : T = 0 := by
+  refine ContinuousLinearMap.coe_injective <|
+    (RealForm.pi fun _ : ι ↦ realForm hG).ext_incl fun B ↦ ?_
+  rw [show (RealForm.pi fun _ : ι ↦ realForm hG).incl B =
+    fun b ↦ toLieC hG (B b) from funext fun b ↦ Subtype.ext (by simp)]
+  exact h B
+
+end ToLieC
 
 end LieSpace
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.DerivedCondition
 public import CoreLean.WilsonLoop.Core.DivergenceForm
 
-@[expose] public section
-
 /-!
 # The space of pairs of a scale
 
@@ -19,6 +17,8 @@ and a second entry `𝐉` of a small size in divergence form (`def:local-diverge
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.PairOn.toForm`: the second entry `𝐉` of a pair, continued by `0` off the
+  bonds of its set.
 * `CoreLean.WilsonLoop.PairOn.toConfig`: the configuration `𝐔` of a pair, continued by `1` off the
   bonds of its set.
 * `CoreLean.WilsonLoop.CoverBox`: a rectangular box of the covering space `ℤ⁴` of the torus, with
@@ -63,9 +63,13 @@ and a second entry `𝐉` of a small size in divergence form (`def:local-diverge
 * **The gauge `A` of (i) takes its values in `𝔤`**: `U^v = e^{i a₀ A}` with `U^v` in `G`; the Core
   does not say it in `def:pair-space` and says it in `def:regular-pairs`(ii), of which (i) is the
   local form.
-* **The plaquettes of `X`** are the positive plaquettes with their four corners in `X`
-  (`plaquettesIn`); `|·|` is the Hilbert–Schmidt norm `CoreLean.hs` (Core, `def:group`), as in
-  `plaqDev`.  The norms `‖·‖` of forms are operator norms.
+* **The plaquettes of `X`** are the plaquettes `p_{μν}(x)`, `μ ≠ ν`, of both orientations with
+  their four corners in `X`, as the Core's `S_p` (`def:bonds`(iii), (v)); for the real part `U`
+  the two orientations give the same bound (`plaqDev_swap`); for the configuration `𝐔` of a pair
+  the plaquette `V = 𝐔(∂p)` of one orientation is the inverse of the other, and
+  `|V⁻¹ - 1| ≤ ‖V⁻¹‖ |V - 1|`; `|·|` is the Hilbert–Schmidt norm
+  `CoreLean.hs` (Core, `def:group`), as in `plaqDev`.  The norms `‖·‖` of forms are operator
+  norms.
 * **The real part** is a field `U : SupportField G X` on the bonds of `X`; the differences and
   transports read it continued by `1`, and they read it on the bonds of `X` only (the `congr`
   lemmas).  The form `A'` is a form on the torus read on the bonds of `X`.
@@ -88,6 +92,8 @@ and a second entry `𝐉` of a small size in divergence form (`def:local-diverge
 `CoverBox.isClassCube_cube_iff_liftCube` (`Blocks.DomSeq.LiftCube`), `regWide_iff_hasGaugeOn`
 (`Blocks.DomSeq.RegWide`) and `PairOn.eqOnBondsIn_toConfig_expMul` (`expMul`).
 -/
+
+@[expose] public section
 
 open Finset Matrix Complex
 
@@ -132,6 +138,36 @@ theorem toConfig_restrict (h : Y ⊆ X) (q : PairOn N X) :
   rw [toConfig_of_mem _ hb, toConfig_of_mem _ (bondsIn_mono h hb)]
   rfl
 
+/-- **The second entry `𝐉` of a pair as a `1`-form of the torus**, continued by `0` off the bonds
+of `X` (as `toConfig` continues `𝐔` by `1`). -/
+def toForm (q : PairOn N X) : Form1 N n :=
+  Form1.ofBondsIn X q.J
+
+theorem toForm_of_mem (q : PairOn N X) {b : Fin 4 × Site n} (hb : b ∈ bondsIn X) :
+    q.toForm b.1 b.2 = q.J ⟨b, hb⟩ :=
+  Form1.ofBondsIn_of_mem q.J hb
+
+@[simp]
+theorem toForm_apply (q : PairOn N X) (b : bondsIn X) : q.toForm b.1.1 b.1.2 = q.J b :=
+  q.toForm_of_mem b.2
+
+theorem toForm_of_notMem (q : PairOn N X) {μ : Fin 4} {x : Site n} (hb : (μ, x) ∉ bondsIn X) :
+    q.toForm μ x = 0 :=
+  Form1.ofBondsIn_of_notMem q.J hb
+
+@[simp]
+theorem toForm_trivial : (trivial : PairOn N X).toForm = 0 := by
+  funext μ x
+  by_cases hb : (μ, x) ∈ bondsIn X
+  · exact (toForm_of_mem _ (b := (μ, x)) hb).trans rfl
+  · exact toForm_of_notMem _ hb
+
+/-- The second entry of the restriction agrees with that of the pair on the bonds of `Y`. -/
+theorem toForm_restrict (h : Y ⊆ X) (q : PairOn N X) :
+    EqOnBondsIn Y (q.restrict h).toForm q.toForm := fun b hb ↦ by
+  rw [toForm_of_mem _ hb, toForm_of_mem _ (bondsIn_mono h hb)]
+  rfl
+
 /-- The configuration of the restriction to `X` of a pair on the torus agrees with the
 configuration of the torus on the bonds of `X`. -/
 theorem toConfig_ofConfig (U : Config N n) (J : Form1 N n) :
@@ -139,6 +175,12 @@ theorem toConfig_ofConfig (U : Config N n) (J : Form1 N n) :
   rw [toConfig_of_mem _ hb, ofConfig_U]
 
 end PairOn
+
+/-- A field on `X` continued by `1` is the field at the bonds of `X`. -/
+theorem SupportField.toConfig_extend_of_mem [NeZero n] {G : GaugeGroup N} {X : Finset (Site n)}
+    (U : SupportField G X) {b : Fin 4 × Site n} (hb : b ∈ bondsIn X) :
+    (U.extend 1).toConfig b.1 b.2 = (U ⟨b, hb⟩ : GLN) := by
+  simp [GField.toConfig, SupportField.extend_of_mem 1 U hb]
 
 /-- A field on `X` continued by `1` agrees at the bonds of `Y` with the continuation of its
 restriction to `Y`. -/
@@ -300,9 +342,10 @@ structure IsPairSpaceConfigRep (C : CubeSystem) (G : GaugeGroup N) (Br : ℝ) (j
     (A' : Form1 N C.size) : Prop where
   /-- `𝐔 = e^{i a₀ A'} U` on the bonds of `X`. -/
   eq : ∀ b, q.U b = expU ((I * C.spacing 0) • A' b.1.1 b.1.2) * (U b : GLN)
-  /-- (i) The plaquettes of the real part. -/
-  plaq_le : ∀ p ∈ plaquettesIn X,
-    (plaqDev (U.extend 1) p : ℝ) ≤ α₀ * (C.spacing 0 / C.spacing j) ^ 2
+  /-- (i) The plaquettes `p_{μν}(x)`, `μ ≠ ν`, of the real part, of both orientations (the
+  Core's plaquettes `S_p`). -/
+  plaq_le : ∀ x μ ν, μ ≠ ν → plaqCorners x μ ν ⊆ X →
+    (plaqDev (U.extend 1) (x, μ, ν) : ℝ) ≤ α₀ * (C.spacing 0 / C.spacing j) ^ 2
   /-- (i) The gauges on the boxes of the covering space in `X` (`eq:pair-space-real`). -/
   box : ∀ B : CoverBox, B.IsUnionOfCubes (C.L ^ (C.eM + j)) → B.side ≤ 20 * C.L * C.M * C.L ^ j →
     (∀ z ∈ B.sites, ofs 0 z ∈ X) →
@@ -427,6 +470,21 @@ theorem mem_pairSpace :
         P.setting.Derived j X α₀ (U.extend 1).toConfig q.toConfig :=
   Iff.rfl
 
+/-- The plaquette bound (i) of the real part at a positive plaquette of `X`. -/
+theorem IsPairSpaceConfigRep.plaq_le_of_mem (h : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A')
+    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn X) :
+    (plaqDev (U.extend 1) p : ℝ) ≤ α₀ * (C.spacing 0 / C.spacing j) ^ 2 :=
+  let ⟨hlt, hsub⟩ := mem_plaquettesIn.1 hp
+  h.plaq_le p.1 p.2.1 p.2.2 hlt.ne hsub
+
+/-- The plaquette bound (iii) of the pair at a positive plaquette of `X`. -/
+theorem IsPairSpaceConfigRep.plaq_pair_le_of_mem (h : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A')
+    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn X) :
+    hs (((plaq q.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) ≤
+      α₀ * (C.spacing 0 / C.spacing j) ^ 2 :=
+  let ⟨hlt, hsub⟩ := mem_plaquettesIn.1 hp
+  h.plaq_pair_le p.1 p.2.1 p.2.2 hlt.ne hsub
+
 /-- The factor `(s_□/a_m) B_r` of the bounds of the gauges on a box is nonnegative for
 `B_r ≥ 0`. -/
 theorem boxFactor_nonneg (C : CubeSystem) (B : CoverBox) (m : ℕ) {Br : ℝ} (hBr : 0 ≤ Br) :
@@ -438,7 +496,8 @@ theorem boxFactor_nonneg (C : CubeSystem) (B : CoverBox) (m : ℕ) {Br : ℝ} (h
 theorem IsPairSpaceConfigRep.mono (h : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A') (hBr : 0 ≤ Br)
     (h₀ : α₀ ≤ α₀') (h₁ : α₁ ≤ α₁') : IsPairSpaceConfigRep C G Br j α₀' α₁' q U A' where
   eq := h.eq
-  plaq_le p hp := (h.plaq_le p hp).trans (mul_le_mul_of_nonneg_right h₀ (sq_nonneg _))
+  plaq_le x μ ν hμν hp :=
+    (h.plaq_le x μ ν hμν hp).trans (mul_le_mul_of_nonneg_right h₀ (sq_nonneg _))
   box B hB hs hX :=
     (h.box B hB hs hX).mono_const <| mul_le_mul_of_nonneg_left h₀ (boxFactor_nonneg C B j hBr)
   form_mem := h.form_mem
@@ -474,7 +533,7 @@ theorem IsPairSpaceConfigRep.restrict (h : IsPairSpaceConfigRep C G Br j α₀ �
       (U.extend 1).toConfig := fun _ hb ↦ SupportField.toConfig_extend_restrict_of_mem U hb
   refine
     { eq := fun b ↦ ?_
-      plaq_le := fun p hp ↦ ?_
+      plaq_le := fun x μ ν hμν hp ↦ ?_
       box := fun B hB hs hX ↦ ((h.box B hB hs fun z hz ↦ hY (hX z hz)).congr_of_subset
         hU.symm hX)
       form_mem := fun b hb ↦ h.form_mem b (bondsIn_mono hY hb)
@@ -483,8 +542,8 @@ theorem IsPairSpaceConfigRep.restrict (h : IsPairSpaceConfigRep C G Br j α₀ �
       plaq_pair_le := fun x μ ν hμν hp ↦ ?_ }
   · rw [PairOn.restrict_U, h.eq]
     simp only [SupportField.restrict, SupportField.extend_of_mem 1 U (bondsIn_mono hY b.2)]
-  · rw [SupportField.plaqDev_extend_congr 1 (U.extend 1) _ hp, SupportField.extend_restrict]
-    exact h.plaq_le p (plaquettesIn_mono hY hp)
+  · rw [coe_plaqDev, plaq_congr_of_bondsIn hU hp]
+    exact h.plaq_le x μ ν hμν (hp.trans hY)
   · obtain ⟨hx, hxμ, -, -⟩ := plaqCorners_subset_iff.1 hp
     rw [Dfw_congr _ hU _ _ hx hxμ]
     exact h.grad_le x μ ν (hp.trans hY)
@@ -528,7 +587,7 @@ theorem isPairSpaceConfigRep_trivial (hBr : 0 ≤ Br) (h₀ : 0 ≤ α₀) (h₁
   have hr : 0 ≤ α₀ * (C.spacing 0 / C.spacing j) ^ 2 := mul_nonneg h₀ (sq_nonneg _)
   refine
     { eq := fun b ↦ ?_
-      plaq_le := fun p _ ↦ ?_
+      plaq_le := fun x μ ν _ _ ↦ ?_
       box := fun B _ _ _ ↦ ?_
       form_mem := fun _ _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie
       form_le := fun _ _ ↦ by simpa using h₁
@@ -536,7 +595,7 @@ theorem isPairSpaceConfigRep_trivial (hBr : 0 ≤ Br) (h₀ : 0 ≤ α₀) (h₁
       plaq_pair_le := fun x μ ν _ _ ↦ by rw [PairOn.toConfig_trivial, hp (x, μ, ν)]; exact hr }
   · ext1
     simp
-  · rw [coe_plaqDev, hc, hp]
+  · rw [coe_plaqDev, hc, hp (x, μ, ν)]
     exact hr
   · rw [hc]
     exact HasGaugeOn.one (mul_nonneg (boxFactor_nonneg C B j hBr) h₀)

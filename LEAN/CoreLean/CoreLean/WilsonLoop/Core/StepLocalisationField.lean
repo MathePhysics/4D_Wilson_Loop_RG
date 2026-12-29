@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LayerCubes
 public import CoreLean.WilsonLoop.Core.LocalisationLocality
 public import CoreLean.WilsonLoop.Core.StepBlockField
 
-@[expose] public section
-
 /-!
 # The field of the localisation expansion at the step `n`
 
@@ -18,7 +16,9 @@ with the operators with parameters of Core `def:parameter-operators` at the back
 (a)–(c) are Core `prop:parameter-field` and `lem:step-field`, and the identification of the moved
 background with the minimal configuration at the block field is Core `prop:action-fluctuation`
 and `thm:background-field`(iii): the minimal configuration at the block field `e^{iB'}V^{(k)}` is a
-gauge transform of `e^{iη𝐇(1, B')}U_{k+1}`, `η = L^{-k}`.
+gauge transform of `e^{iη𝐇(1, B')}U_{k+1}`, `η = L^{-k}`, for `‖B'‖ ≤ a₈`.
+This last radius depends on the minimiser constants by Core `eq:coordinates-constant`.
+Locality and the analytic bounds hold on the full complex field ball.
 
 This file defines what such a field is, and the setting in which the Core gives it.  Its existence
 with the numbers of the Core is `exists_stepLocalisationField` (`Core/LocalisationNumbers.lean`),
@@ -27,10 +27,11 @@ and the expansion of the words of the empty family at the step derived from it i
 
 ## Main definitions
 
-* `HistoryTests.BoundaryChangeStep.IsLocalisationField S R ε C_𝐇 𝐇`: `𝐇` is a field of the
+* `HistoryTests.BoundaryChangeStep.MovesToBlockBackground` states (a′) for a field function.
+* `HistoryTests.BoundaryChangeStep.IsLocalisationField S R ε εᵣ C_𝐇 𝐇`: `𝐇` is a field of the
   localisation expansion of the step `S`, with the radii `R`, `ε` and the constant `C_𝐇`, the
   locality (b) for the walls of `π_n`, reading `B'` on `𝖻(Ω_{n+1})` only, with the bound
-  `|∇_{U_{n+1}}𝐇| ≤ C_𝐇|B'|` of (c), and (a′): at `‖B'‖ < ε` the moved background
+  `|∇_{U_{n+1}}𝐇| ≤ C_𝐇|B'|` of (c), and (a′): at `‖B'‖ < εᵣ` the moved background
   `e^{iη𝐇(1, B')}U_{n+1}` is a gauge transform of the minimal configuration at the block field.
 * `HistoryTests.BoundaryChangeStep.IsLocalisationSetting`: the hypotheses of Core
   `prop:parameter-field` and `prop:action-fluctuation` at the step, on the term without large-field
@@ -91,6 +92,8 @@ and the expansion of the words of the empty family at the step derived from it i
   `lem:background-admissible`, `prop:action-fluctuation`, `thm:background-field`.
 -/
 
+@[expose] public section
+
 open Finset
 
 open scoped Matrix.Norms.L2Operator
@@ -112,6 +115,16 @@ variable {H : HistoryTests C G} {eM₁ R₂ : ℕ}
 
 /-! ### The field of the localisation expansion of a step -/
 
+/-- The real move (a′) of [WL] `sec:localisation-expansion` for a function of the parameters
+and the block field (Core `prop:action-fluctuation`, `thm:background-field`(iii)). At parameters
+one, moving the background by `L⁻ⁿ f(1,B')` gives the block background up to gauge. -/
+def MovesToBlockBackground (ε : ℝ)
+    (f : ((C.pi n hk.le).Idx → ℂ) → Form1 N (C.cellNum n) → Form1 N C.size) : Prop :=
+  ∀ (B' : Form1 N (C.cellNum n)) (hB' : ∀ μ x, B' μ x ∈ G.lie), ‖B'‖ < ε →
+    ∃ (hmem : ∀ μ x, (((C.L : ℂ) ^ n)⁻¹ • f 1 B') μ x ∈ G.lie)
+      (u : GaugeTransform G.carrier C.size),
+      S.background.move (((C.L : ℂ) ^ n)⁻¹ • f 1 B') hmem = u • S.blockBackground B' hB'
+
 /-- **`F` is a field of the localisation expansion of the step `S`** ([WL]
 `sec:localisation-expansion`, (a)–(c); Core `prop:parameter-field`, `lem:step-field`,
 `prop:action-fluctuation`): a field `F(s, B')` (in [WL] `𝐇(s, B')`) of the fine lattice, of the
@@ -126,7 +139,8 @@ parameters on the cubes of the grid `π_n` (side `M L^n`) and of a field `B'` of
 * the second bound of `eq:localised-h-bound`, `|∇_{U_{n+1}}𝐇| ≤ C_𝐇|B'|`, in the units of the step:
   the covariant forward differences (`CoreLean.Dfw`) at the background `U_{n+1}` with the spacing
   `η = L^{-n}` of the fine lattice in these units;
-* (a′): for every field `B'` with values in `𝔤` and `‖B'‖ < ε`, the move `η𝐇(1, B')` has values in
+* (a′): on the separate real ball `‖B'‖ < εᵣ` (Core `prop:action-fluctuation`,
+  `eq:coordinates-constant`), for `B'` with values in `𝔤`, the move `η𝐇(1, B')` has values in
   `𝔤`, and the background `U_{n+1}` of the step moved by it is a gauge transform of the minimal
   configuration at the block field `e^{iB'}V^{(n)}`
   (`HistoryTests.BoundaryChangeStep.blockBackground`) ([WL] "The expansion of a word": "a gauge
@@ -137,7 +151,7 @@ The bounds are stated at `Y` the whole torus, as `LocalisationField.norm_le`; at
 cubes they follow by the locality (`IsLocalisationField.norm_Dfw_le_norm_cubeIndicator`).  The
 Hölder bound of the differences in (c) and the Landau condition `RD^*𝐇(1, B') = 0` of (a) are not
 stated: see the implementation notes of the module. -/
-structure IsLocalisationField (R ε CH : ℝ)
+structure IsLocalisationField (R ε εᵣ CH : ℝ)
     (F : LocalisationField G C.size (C.cellNum n) (C.pi n hk.le).Idx) : Prop where
   /-- The radius of the parameters is `R`. -/
   paramRadius_eq : F.paramRadius = R
@@ -158,13 +172,9 @@ structure IsLocalisationField (R ε CH : ℝ)
   norm_Dfw_le : ∀ ⦃s : (C.pi n hk.le).Idx → ℂ⦄
     ⦃B' : Fin 4 → Site (C.cellNum n) → Matrix (Fin N) (Fin N) ℂ⦄, (s, B') ∈ F.domain →
     ∀ μ ν x, ‖Dfw ((C.L : ℂ) ^ n)⁻¹ S.background.toConfig ν (F s B' μ) x‖ ≤ CH * ‖B'‖
-  /-- (a′): at `‖B'‖ < ε` the moved background is a gauge transform of the minimal configuration
+  /-- (a′): at `‖B'‖ < εᵣ` the moved background is a gauge transform of the minimal configuration
   at the block field. -/
-  exists_move_eq_smul : ∀ (B' : Fin 4 → Site (C.cellNum n) → Matrix (Fin N) (Fin N) ℂ)
-    (hB' : ∀ μ x, B' μ x ∈ G.lie), ‖B'‖ < ε →
-      ∃ (hmem : ∀ μ x, (((C.L : ℂ) ^ n)⁻¹ • F 1 B') μ x ∈ G.lie)
-        (u : GaugeTransform G.carrier C.size),
-        S.background.move (((C.L : ℂ) ^ n)⁻¹ • F 1 B') hmem = u • S.blockBackground B' hB'
+  exists_move_eq_smul : S.MovesToBlockBackground εᵣ F
 
 variable [NeZero N] {r : ℝ} {L : ℕ}
 
@@ -255,8 +265,6 @@ theorem evaluationField_apply_of_notMem (S : H.BoundaryChangeStep K.eM₁ K.R₂
     {μ : Fin 4} {x : Site (C.cellNum n)} (hb : (μ, x) ∉ C.stepBonds hk σ.region) :
     S.evaluationField μ x = S.Vn μ x := by
   have hε₁ : ε₁ ≤ H.cubeTest.a₁v := hset.le_a₁v_of_one_le K.one_le_B₃
-  have hU := (hS.axialMinimiser_mem _ S.W H.𝔱 hε₁
-    fun j hj p hp _ ↦ hset.isRegularData j hj p hp (subset_univ _)).2
   rw [CubeSystem.mem_stepBonds, not_or] at hb
   by_cases hW : (C.cells n hk.le).centre x ∈ S.W.sites ∧
       (C.cells n hk.le).centre (x + unit _ μ) ∈ S.W.sites
@@ -264,7 +272,8 @@ theorem evaluationField_apply_of_notMem (S : H.BoundaryChangeStep K.eM₁ K.R₂
       rw [DomainSeq.mem_layerBonds, Label.toDomainSeq_step_Ω, Function.update_self,
         Function.update_of_ne (Nat.succ_ne_self n).symm, hℓ.Ω_eq_univ le_rfl]
       exact ⟨Or.inl (mem_univ _), hb⟩
-    exact (hU n hk.le (μ, x) hlayer hW.1 hW.2).trans (by rw [Data.afterStep_self])
+    exact hS.stepEvaluationField_apply_of_mem_layerBonds S.W hε₁
+      (fun j hj p hp _ ↦ hset.isRegularData j hj p hp (subset_univ _)) hlayer hW.1 hW.2
   · obtain rfl : n = 0 := by
       by_contra hn
       have h1 : (ℓ.step σ S.hLR).toDomainSeq.Ω 1 = univ := by
@@ -296,7 +305,7 @@ namespace HistoryTests.BoundaryChangeStep
 
 variable {H : HistoryTests C G} {eM₁ R₂ : ℕ}
   {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} {S : H.BoundaryChangeStep eM₁ R₂ σ}
-  {R ε CH : ℝ} {F : LocalisationField G C.size (C.cellNum n) (C.pi n hk.le).Idx}
+  {R ε εᵣ CH : ℝ} {F : LocalisationField G C.size (C.cellNum n) (C.pi n hk.le).Idx}
 
 /-- **The local bound of the covariant differences** ([WL] `sec:localisation-expansion`(c), the
 second bound of `eq:localised-h-bound`: `|∇_{U_{n+1}}𝐇_Y(s, B')| ≤ C_𝐇|B'|_Y`): on the polydisc,
@@ -306,7 +315,7 @@ the bonds whose cube lies in `Y` (`cubeIndicator`), whose norm is `|B'|_Y`.  The
 the field at `B'_Y` (`LocalisationField.IsLocal.toFun_congr_right`), to which the bound
 `IsLocalisationField.norm_Dfw_le` applies; the field `𝐇_Y` of [WL] at the parameters `s` on a
 component `Y` of `𝔖` and `0` elsewhere is such a field. -/
-theorem IsLocalisationField.norm_Dfw_le_norm_cubeIndicator (hF : S.IsLocalisationField R ε CH F)
+theorem IsLocalisationField.norm_Dfw_le_norm_cubeIndicator (hF : S.IsLocalisationField R ε εᵣ CH F)
     {s : (C.pi n hk.le).Idx → ℂ} {B' : Fin 4 → Site (C.cellNum n) → Matrix (Fin N) (Fin N) ℂ}
     (hp : (s, B') ∈ F.domain) {Y : Finset (C.pi n hk.le).Idx} (hs : ∀ i ∉ Y, s i = 0)
     (μ ν : Fin 4) (x : Site C.size) :

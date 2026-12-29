@@ -4,8 +4,6 @@ public import CoreLean.RetainedMinimalOrbitCover
 public import CoreLean.RetainedPairGeometry
 public import CoreLean.WilsonLoop.Core.DivergenceForm
 
-@[expose] public section
-
 /-!
 # Upstream's boxes of pairs of sites and the Hölder bounds on a set
 
@@ -24,16 +22,21 @@ fine sites of `X` bound upstream's restricted Hölder numbers (`holderNormOn`) o
 * `CoreLean.WilsonLoop.ofs_mem_fineSet_of_pairBox_subset`: when upstream's box of `x, x'` lies in
   a set `X` of the torus, the sites of the hull read at `x` are fine sites of `X`.
 * `CoreLean.WilsonLoop.HolderBoundOn.holderNormOn_le`: our Hölder bound on the fine sites of `X`
-  bounds upstream's Hölder number restricted to pairs whose boxes lie in `X`.
+  bounds upstream's Hölder number restricted to pairs whose boxes lie in `X`;
+  `HolderBoundOn.of_holderNormOn_le`, conversely, upstream's restricted Hölder number bounds ours
+  when the pairs whose hulls lie in `X` are counted.
+* `CoreLean.WilsonLoop.plaqCell_eq_squareOffsets`: our cells of a `2`-form are upstream's.
 
 ## References
 
 * Core `def:local-divergence-form`, `eq:holder`.
 -/
 
+@[expose] public section
+
 open Finset
 
-open scoped Pointwise
+open scoped Pointwise Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -70,6 +73,36 @@ theorem mem_Icc_of_mem_boxHull_union_vadd {O : Finset (Fin 4 → ℤ)} (hO : O.N
       have := le_max_right 0 (d ν)
       simp only [vadd_eq_add, Pi.add_apply]
       linarith
+
+/-- **A point between the bounds of upstream's box lies in the hull of `O ∪ (d + O)`**: the
+converse of `mem_Icc_of_mem_boxHull_union_vadd`, the bounds being attained in `O` or `d + O`. -/
+theorem mem_boxHull_union_vadd_of_forall_mem_Icc {O : Finset (Fin 4 → ℤ)} (hO : O.Nonempty)
+    {d z : Fin 4 → ℤ}
+    (hz : ∀ ν, z ν ∈ Set.Icc (min 0 (d ν) + O.inf' hO (fun o ↦ o ν))
+      (max 0 (d ν) + O.sup' hO (fun o ↦ o ν))) :
+    z ∈ boxHull ((O : Set (Fin 4 → ℤ)) ∪ (d +ᵥ (O : Set (Fin 4 → ℤ)))) := by
+  intro ν
+  obtain ⟨h₁, h₂⟩ := hz ν
+  obtain ⟨o, ho, heo⟩ := O.exists_mem_eq_inf' hO (fun o ↦ o ν)
+  obtain ⟨o', ho', heo'⟩ := O.exists_mem_eq_sup' hO (fun o ↦ o ν)
+  have hv (o : Fin 4 → ℤ) (ho : o ∈ O) : d + o ∈ d +ᵥ (O : Set (Fin 4 → ℤ)) := ⟨o, ho, rfl⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact if 0 ≤ d ν then o else d + o
+  · split_ifs
+    exacts [Or.inl ho, Or.inr (hv o ho)]
+  · exact if d ν ≤ 0 then o' else d + o'
+  · split_ifs
+    exacts [Or.inl ho', Or.inr (hv o' ho')]
+  · split_ifs with h
+    · rw [min_eq_left h, heo] at h₁
+      simpa using h₁
+    · rw [min_eq_right (le_of_not_ge h), heo] at h₁
+      simpa using h₁
+  · split_ifs with h
+    · rw [max_eq_left h, heo'] at h₂
+      simpa using h₂
+    · rw [max_eq_right (le_of_not_ge h), heo'] at h₂
+      simpa using h₂
 
 variable {S : SeqDom}
 
@@ -130,6 +163,45 @@ theorem HolderBoundOn.holderNormOn_le {N : ℕ} {V : Config N (SequenceAverages.
   rw [term_le_iff hne S.Lpos]
   have := hF i x x' γ hx hx' hγ (d1_pos hne) hd hmem
   push_cast at this
+  rwa [mul_comm]
+
+/-- The cells of the components of a `2`-form, `plaqCell`, are upstream's offsets of a square,
+`squareOffsets`. -/
+theorem plaqCell_eq_squareOffsets :
+    (fun i : Fin 4 × Fin 4 ↦ plaqCell i.1 i.2) =
+      fun i ↦ ((squareOffsets i.1 i.2 : Finset (Fin 4 → ℤ)) : Set (Fin 4 → ℤ)) := by
+  funext i
+  ext z
+  simp [plaqCell, squareOffsets]
+
+/-- The cell of the components of a `0`-form, `siteCell`, is upstream's offsets of a site,
+`siteOffsets`. -/
+theorem siteCell_eq_siteOffsets :
+    (fun _ : Unit ↦ siteCell) = fun _ ↦ ((siteOffsets : Finset (Fin 4 → ℤ)) : Set (Fin 4 → ℤ)) := by
+  funext _
+  ext z
+  simp [siteCell, siteOffsets]
+
+/-- **Upstream's restricted Hölder number bounds our Hölder bound**, the converse of
+`HolderBoundOn.holderNormOn_le` (Core, `eq:holder`, `def:local-divergence-form`): if upstream's
+Hölder number of `f` restricted to the pairs with the property `P` is at most `c ≥ 0`, and every
+pair of distinct sites whose box hull of the cells `O i` lies in `X` has the property `P` (for
+the components which do not vanish), then `c` is a Hölder bound of `f` on `X`. -/
+theorem HolderBoundOn.of_holderNormOn_le {N n : ℕ} [NeZero n] {L j : ℕ} (hL : 0 < L)
+    {V : Config N n} {X : Finset (Site n)} {ι : Type*} [Finite ι] {O : ι → Set (Fin 4 → ℤ)}
+    {f : ι → Form0 N n} {c β : ℝ} (hc : 0 ≤ c) {P : ι → Site n → Site n → Prop}
+    (h : holderNormOn L j V β f P ≤ c)
+    (hP : ∀ i x x', f i ≠ 0 → x ≠ x' →
+      (∀ z ∈ boxHull (O i ∪ (displacement x x' +ᵥ O i)), ofs x z ∈ X) → P i x x') :
+    HolderBoundOn V X X (L ^ j) O f c β := by
+  intro i x x' γ _ _ hγ h0 hs hX
+  by_cases hf : f i = 0
+  · simp only [hf, Pi.zero_apply, Ad, mul_zero, zero_mul, sub_zero, norm_zero]
+    exact mul_nonneg hc (Real.rpow_nonneg (by positivity) _)
+  have hne : x ≠ x' := fun e ↦ by subst e; simp [d1_self] at h0
+  have ht := (holderNormOn_le_iff hc).1 h i x x' γ (hP i x x' hf hne hX) hne hs hγ
+  rw [term_le_iff hne hL] at ht
+  push_cast
   rwa [mul_comm]
 
 end WilsonLoop

@@ -231,15 +231,15 @@ theorem eventually_levelBlochCurrentTerm_eq_levelCurrentLogDet_add [ConnectedSpa
     eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoopFactor,
     eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig,
     eventually_landauInvertible_levelUnitData_chainLandauConfig,
-    eventually_isRealRegime_levelUnitData_chainLandauConfig, eventually_isGField_levelLandauConfig]
-    with P hT hc hpos hL hR hU n m hm j hj q O hO
+    eventually_isRealRegime_levelUnitData_chainLandauConfig]
+    with P hT hc hpos hL hR n m hm j hj q O hO
   obtain ⟨c, hc⟩ := eventuallyConst_iff_exists_eventuallyEq.1 (hc n m hm j hj q O hO)
   refine ⟨c, ?_⟩
   have ht : Tendsto (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q) (𝓝 0) (𝓝 0) := by
     simpa using (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).continuous.tendsto 0
   let i : Fin (n + 1) := ⟨j, Nat.lt_succ_of_le hj⟩
   filter_upwards [ht.eventually (hT n m hm), hc, hpos n m hm j hj q O hO,
-    ht.eventually (hL n m hm i), ht.eventually (hR n m hm i), ht.eventually (hU n m hm n le_rfl)]
+    ht.eventually (hL n m hm i), ht.eventually (hR n m i), ht.eventually (P.eventually_isGField_levelLandauConfig n m n le_rfl)]
     with B hTB hcB hposB hLB hRB hUB
   -- the term of the current is `log Z_𝒪 - log Z_𝒪[h]` on the coset, `U(B)` being fixed by `T_p`
   have e : P.levelBlochCurrentTerm n m (P.levelTranslationHom n m) (P.towerTranslationHom n m)

@@ -3,8 +3,6 @@ module
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
-@[expose] public section
-
 /-!
 # Finite products of a measure with Dirac masses on some coordinates
 
@@ -22,12 +20,18 @@ image of the product of copies of `μ` over the coordinates off `T` under the ex
 
 ## Main statements
 
+* `measurable_extend_val`, `measurableEmbedding_extend_val`: the extension by a constant of the
+  points on the coordinates in a subtype is measurable, and a measurable embedding.
 * `MeasureTheory.Measure.pi_dirac`: the product of Dirac masses is the Dirac mass of the product.
 * `MeasureTheory.Measure.piDiracOn_eq_map`: `piDiracOn T a μ` is the image of the product of
-  copies of `μ` over `Tᶜ` under the extension by `a` (`Function.extend Subtype.val · fun _ ↦ a`).
+  copies of `μ` over `Tᶜ`, given by any predicate, under the extension by `a`
+  (`Function.extend Subtype.val · fun _ ↦ a`).
 * `MeasureTheory.Measure.lintegral_piDiracOn`, `MeasureTheory.Measure.integral_piDiracOn`: the
   integrals against it.
-* `MeasureTheory.Measure.ae_piDiracOn`: almost every point equals `a` on `T`.
+* `MeasureTheory.Measure.ae_piDiracOn`: almost every point equals `a` on `T`, that is, lies in the
+  box `T.pi fun _ ↦ {a}`.
+* `MeasureTheory.Measure.measurePreserving_piDiracOn`: a map which acts on each coordinate, by a map
+  preserving `μ` off `T` and fixing `a` on `T`, preserves `piDiracOn T a μ`.
 * The instances `IsProbabilityMeasure`, `IsFiniteMeasure` and `SigmaFinite` of `piDiracOn T a μ`,
   from those of `μ`, through the instances of a piecewise family of measures.
 
@@ -48,9 +52,48 @@ the identity on a tree, and that of the gauge transformations of a set of points
 off it (Core `def:box-weight`(ii), (iii)).
 -/
 
+@[expose] public section
+
 open Set Function
 
 open scoped ENNReal
+
+/-! ### The extension by a constant from a subtype -/
+
+section Extend
+
+variable {ι M : Type*} [MeasurableSpace M] (a : M) (p : ι → Prop)
+
+/-- The extension by `a` of a point on the coordinates in a subtype is the inverse of the splitting
+`piEquivPiSubtypeProd` at the constant `a` on the other coordinates. -/
+theorem extend_val_eq_piEquivPiSubtypeProd_symm [DecidablePred p] (w : {i // p i} → M) :
+    Function.extend Subtype.val w (fun _ ↦ a) =
+      (MeasurableEquiv.piEquivPiSubtypeProd (fun _ ↦ M) p).symm (w, fun _ ↦ a) := by
+  funext i
+  by_cases hi : p i
+  · rw [Function.extend_val_apply hi]
+    simp [MeasurableEquiv.piEquivPiSubtypeProd, hi]
+  · rw [Function.extend_val_apply' hi]
+    simp [MeasurableEquiv.piEquivPiSubtypeProd, hi]
+
+variable {p}
+
+/-- The extension by `a` of the points on the coordinates in a subtype is measurable. -/
+theorem measurable_extend_val :
+    Measurable fun w : {i // p i} → M ↦ Function.extend Subtype.val w fun _ ↦ a := by
+  classical
+  simp_rw [extend_val_eq_piEquivPiSubtypeProd_symm]
+  exact (MeasurableEquiv.measurable _).comp measurable_prodMk_right
+
+/-- The extension by `a` of the points on the coordinates in a subtype is a measurable
+embedding. -/
+theorem measurableEmbedding_extend_val [Countable ι] [MeasurableSingletonClass M] :
+    MeasurableEmbedding fun w : {i // p i} → M ↦ Function.extend Subtype.val w fun _ ↦ a := by
+  classical
+  simp_rw [extend_val_eq_piEquivPiSubtypeProd_symm]
+  exact (MeasurableEquiv.measurableEmbedding _).comp (measurableEmbedding_prod_mk_right _)
+
+end Extend
 
 namespace MeasureTheory
 
@@ -137,47 +180,25 @@ instance [IsFiniteMeasure μ] : IsFiniteMeasure (piDiracOn T a μ) := by
 instance [SigmaFinite μ] : SigmaFinite (piDiracOn T a μ) := by
   rw [piDiracOn_eq_pi]; infer_instance
 
-omit [Fintype ι] in
-/-- The extension by `a` of a point on the coordinates off `T` is the inverse of the splitting
-`piEquivPiSubtypeProd` at the constant `a` on `T`. -/
-theorem extend_val_eq_piEquivPiSubtypeProd_symm [DecidablePred (· ∈ T)]
-    (w : {i // i ∉ T} → M) :
-    Function.extend Subtype.val w (fun _ ↦ a) =
-      (MeasurableEquiv.piEquivPiSubtypeProd (fun _ ↦ M) (· ∈ T)).symm (fun _ ↦ a, w) := by
-  funext i
-  by_cases hi : i ∈ T
-  · rw [Function.extend_apply' _ _ _ fun ⟨j, hj⟩ ↦ j.2 (hj ▸ hi)]
-    simp [MeasurableEquiv.piEquivPiSubtypeProd, hi]
-  · rw [show i = ((⟨i, hi⟩ : {i // i ∉ T}) : ι) from rfl,
-      Subtype.val_injective.extend_apply]
-    simp [MeasurableEquiv.piEquivPiSubtypeProd, hi]
-
-omit [Fintype ι] in
-/-- The extension by `a` of the points on the coordinates off `T` is a measurable embedding. -/
-theorem measurableEmbedding_extend_val [Countable ι] [MeasurableSingletonClass M] :
-    MeasurableEmbedding fun w : {i // i ∉ T} → M ↦ Function.extend Subtype.val w fun _ ↦ a := by
-  classical
-  simp_rw [extend_val_eq_piEquivPiSubtypeProd_symm]
-  exact (MeasurableEquiv.measurableEmbedding _).comp (measurableEmbedding_prodMk_left _)
-
 /-- **`piDiracOn T a μ` is the image of the product of copies of `μ` over the coordinates off
-`T` under the extension by `a`.** -/
-theorem piDiracOn_eq_map [SigmaFinite μ] [DecidablePred (· ∈ T)] :
-    piDiracOn T a μ = (Measure.pi fun _ : {i // i ∉ T} ↦ μ).map
+`T` under the extension by `a`.**  The coordinates off `T` are given by any predicate `p`, for
+instance `(· ∉ T)`, or `(· ∈ S)` for `T = Sᶜ`. -/
+theorem piDiracOn_eq_map [SigmaFinite μ] {p : ι → Prop} [Fintype {i // p i}]
+    (hp : ∀ i, p i ↔ i ∉ T) :
+    piDiracOn T a μ = (Measure.pi fun _ : {i // p i} ↦ μ).map
       fun w ↦ Function.extend Subtype.val w fun _ ↦ a := by
+  classical
   set ν := T.piecewise (fun _ ↦ dirac a) fun _ ↦ μ
-  set e := MeasurableEquiv.piEquivPiSubtypeProd (fun _ : ι ↦ M) (· ∈ T)
-  have h := (measurePreserving_piEquivPiSubtypeProd ν (· ∈ T)).symm e
-  have h₁ : (fun i : {i // i ∈ T} ↦ ν i) = fun _ ↦ dirac a :=
-    funext fun i ↦ T.piecewise_eq_of_mem _ _ i.2
-  have h₂ : (fun i : {i // i ∉ T} ↦ ν i) = fun _ ↦ μ :=
-    funext fun i ↦ T.piecewise_eq_of_notMem _ _ i.2
+  set e := MeasurableEquiv.piEquivPiSubtypeProd (fun _ : ι ↦ M) p
+  have h := (measurePreserving_piEquivPiSubtypeProd ν p).symm e
+  have h₁ : (fun i : {i // p i} ↦ ν i) = fun _ ↦ μ :=
+    funext fun i ↦ T.piecewise_eq_of_notMem _ _ ((hp i).1 i.2)
+  have h₂ : (fun i : {i // ¬p i} ↦ ν i) = fun _ ↦ dirac a :=
+    funext fun i ↦ T.piecewise_eq_of_mem _ _ (not_not.1 fun hi ↦ i.2 ((hp i).2 hi))
   simp_rw [extend_val_eq_piEquivPiSubtypeProd_symm]
-  rw [piDiracOn_eq_pi_of T a μ (ν := ν) (fun i hi ↦ T.piecewise_eq_of_mem _ _ hi)
-      (fun i hi ↦ T.piecewise_eq_of_notMem _ _ hi), ← h.map_eq, h₁, h₂,
-    pi_dirac (fun _ : {i // i ∈ T} ↦ a), dirac_prod,
-    map_map e.symm.measurable measurable_prodMk_left]
-  rfl
+  rw [piDiracOn_eq_pi, ← h.map_eq, h₁, h₂, pi_dirac (fun _ : {i // ¬p i} ↦ a), prod_dirac,
+    map_map e.symm.measurable measurable_prodMk_right]
+  congr!
 
 /-- **The integral of a nonnegative function against `piDiracOn T a μ`** is the integral, against
 the product of copies of `μ` over the coordinates off `T`, of its value at the extension by `a`. -/
@@ -185,7 +206,7 @@ theorem lintegral_piDiracOn [SigmaFinite μ] [MeasurableSingletonClass M] [Decid
     (f : (ι → M) → ℝ≥0∞) :
     ∫⁻ x, f x ∂piDiracOn T a μ = ∫⁻ w, f (Function.extend Subtype.val w fun _ ↦ a)
       ∂Measure.pi fun _ : {i // i ∉ T} ↦ μ := by
-  rw [piDiracOn_eq_map, (measurableEmbedding_extend_val T a).lintegral_map]
+  rw [piDiracOn_eq_map T a μ fun _ ↦ Iff.rfl, (measurableEmbedding_extend_val a).lintegral_map]
 
 /-- **The integral of a function against `piDiracOn T a μ`** is the integral, against the product
 of copies of `μ` over the coordinates off `T`, of its value at the extension by `a`. -/
@@ -193,11 +214,11 @@ theorem integral_piDiracOn [SigmaFinite μ] [MeasurableSingletonClass M] [Decida
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (f : (ι → M) → E) :
     ∫ x, f x ∂piDiracOn T a μ = ∫ w, f (Function.extend Subtype.val w fun _ ↦ a)
       ∂Measure.pi fun _ : {i // i ∉ T} ↦ μ := by
-  rw [piDiracOn_eq_map, (measurableEmbedding_extend_val T a).integral_map]
+  rw [piDiracOn_eq_map T a μ fun _ ↦ Iff.rfl, (measurableEmbedding_extend_val a).integral_map]
 
-/-- **Almost every point equals `a` on `T`.** -/
+/-- **Almost every point equals `a` on `T`**, that is, lies in the box `T.pi fun _ ↦ {a}`. -/
 theorem ae_piDiracOn [SigmaFinite μ] [MeasurableSingletonClass M] :
-    ∀ᵐ x ∂piDiracOn T a μ, ∀ i ∈ T, x i = a := by
+    ∀ᵐ x ∂piDiracOn T a μ, x ∈ T.pi fun _ ↦ {a} := by
   classical
   refine ae_all_iff.2 fun i ↦ ?_
   by_cases hi : i ∈ T
@@ -207,6 +228,18 @@ theorem ae_piDiracOn [SigmaFinite μ] [MeasurableSingletonClass M] :
     rw [piDiracOn_eq_pi]
     exact h.mono fun x hx _ ↦ hx
   · exact Filter.Eventually.of_forall fun _ h ↦ (hi h).elim
+
+/-- **A map which acts on each coordinate preserves `piDiracOn T a μ`** if its components preserve
+`μ` off `T` and fix `a` on `T`. -/
+theorem measurePreserving_piDiracOn [SigmaFinite μ] {f : ι → M → M} (hfm : ∀ i, Measurable (f i))
+    (hf : ∀ i ∉ T, μ.map (f i) = μ) (hfa : ∀ i ∈ T, f i a = a) :
+    MeasurePreserving (fun x i ↦ f i (x i)) (piDiracOn T a μ) (piDiracOn T a μ) := by
+  classical
+  rw [piDiracOn_eq_pi]
+  refine measurePreserving_pi _ _ (hν := inferInstance) fun i ↦ ⟨hfm i, ?_⟩
+  by_cases hi : i ∈ T
+  · rw [T.piecewise_eq_of_mem _ _ hi, map_dirac' (hfm i), hfa i hi]
+  · rw [T.piecewise_eq_of_notMem _ _ hi, hf i hi]
 
 end Measure
 

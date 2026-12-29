@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StepOuterFactors
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 
-@[expose] public section
-
 /-!
 # The term of a region as an integral over the outer variable — `lem:step-term`
 
@@ -87,6 +85,8 @@ Two conditions on the inner variable are dropped on the way (ledger #804):
 * Core, `def:step-operation`, the proof of `lem:step-term` ("The change of variables"),
   `prop:boundary-change`, `def:inner-integral`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 
@@ -442,7 +442,7 @@ theorem integrableOn_regionChangeIntegrand (t t' : ℝ≥0∞) (X R : Finset (C.
     (Λ : Finset (C.r (n + 1) hk).Idx) {F : (S.unitBonds → LieSpace S.P.hG) → E}
     (hF : IntegrableOn F (boundaryDomain S.g)) :
     IntegrableOn (S.regionChangeIntegrand t t' X R Λ F) S.preDomain := by
-  have hd := ((h.isDiffeomorphOn S hS).integrableOn_iff_abs_det_fderiv_smul (by simp) volume F).1
+  have hd := ((h.isDiffeomorphOn S hS).integrableOn_iff_abs_det_fderiv_smul volume F).1
     hF
   have hm : Measurable S.fluct :=
     (continuous_pi fun b ↦ Scales.continuous_fluctOnBonds_apply b).measurable
@@ -517,8 +517,9 @@ variable, for every union `Λ`** (Core, `def:step-operation`, `eq:step-operation
 `Λ_{n+1}`"; `eq:step-term` sums over all unions): at the set `𝖱` of the step, the identity of
 `regionChangeIntegral_eq_setIntegral_outerPreDomain` holds with no condition on `Λ`.  For a union
 outside the start of the cascade both sides vanish, by `𝟏_Λ ≡ 0` (#803):
-`regionChangeIntegral_eq_zero_of_not_subset`, and `CubeSystem.regionIndicator_eq_zero_of_not_subset`
-in the outer factor. -/
+`regionChangeIntegral_eq_zero_of_notMem_cascadeRegions`, and
+`CubeSystem.regionIndicator_eq_zero_of_notMem_cascadeRegions` in the outer factor, as such a union
+is not a region of the cascade (`CubeSystem.notMem_cascadeRegions_of_not_subset`). -/
 theorem regionChangeIntegral_stepR_eq_setIntegral_outerPreDomain
     (Λ : Finset (C.r (n + 1) hk).Idx) {t : ℝ≥0∞} (ht : t ≤ H.ϑ n)
     (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n)) (t' : ℝ≥0∞)
@@ -533,11 +534,12 @@ theorem regionChangeIntegral_stepR_eq_setIntegral_outerPreDomain
           S.regionInnerIntegral Λ t f Aout := by
   by_cases hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R
   · exact h.regionChangeIntegral_eq_setIntegral_outerPreDomain hS hΛ ht hϑ t' hX _ hf
-  rw [S.regionChangeIntegral_eq_zero_of_not_subset hΛ, eq_comm]
+  have hΛ := CubeSystem.notMem_cascadeRegions_of_not_subset hΛ
+  rw [S.regionChangeIntegral_eq_zero_of_notMem_cascadeRegions hΛ, eq_comm]
   refine integral_eq_zero_of_ae (ae_of_all _ fun Aout ↦ ?_)
   simp [HistoryTests.BoundaryChangeStep.regionOuterFactor,
     HistoryTests.BoundaryChangeStep.regionChangeWeight,
-    CubeSystem.regionIndicator_eq_zero_of_not_subset hΛ]
+    CubeSystem.regionIndicator_eq_zero_of_notMem_cascadeRegions hΛ]
 
 end BoundaryChangeConstants.Holds
 

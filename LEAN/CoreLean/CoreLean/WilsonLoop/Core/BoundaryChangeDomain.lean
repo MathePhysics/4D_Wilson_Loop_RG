@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.FluctuationDomain
 public import CoreLean.WilsonLoop.Core.BoundaryBondDerivative
 public import CoreLean.WilsonLoop.GaugeGroup.LieL2
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
@@ -110,53 +111,9 @@ theorem mem_boundaryDomain_of_forall_le {t : ℝ} (ht : t < 1 / 160)
 
 /-! ### The fluctuations of a given size -/
 
-variable (hG) in
-/-- **The fluctuations `A` with `g ‖A‖_∞ ≤ a`** (Core, `thm:step-identity`): the functions on `β`
-with values in `𝔤` with `g ‖A(b)‖ ≤ a` at every `b`, the norm being the operator norm of the
-matrix `A(b)`.  The integral over `A` in `eq:step-identity` is over this set at
-`a = (π/2) C₁₂ ε_n`; it is the closed, variable-radius sibling of `𝒜` (`boundaryDomain`). -/
-def fluctDomain (g a : ℝ) : Set (β → LieSpace hG) :=
-  {A | ∀ b, g * ‖val (A b)‖ ≤ a}
-
-theorem mem_fluctDomain {a : ℝ} : A ∈ fluctDomain hG g a ↔ ∀ b, g * ‖val (A b)‖ ≤ a :=
-  Iff.rfl
-
-theorem isClosed_fluctDomain (g a : ℝ) : IsClosed (fluctDomain hG (β := β) g a) := by
-  simp only [fluctDomain, Set.ofPred_forall]
-  exact isClosed_iInter fun b ↦ isClosed_le
-    (continuous_const.mul ((continuous_val.comp (continuous_apply b)).norm)) continuous_const
-
-theorem measurableSet_fluctDomain [Finite β] (g a : ℝ) :
-    MeasurableSet (fluctDomain hG (β := β) g a) :=
-  (isClosed_fluctDomain g a).measurableSet
-
-/-- **The domain of the integral over `A` is compact**: the functions `A` with `g ‖A(b)‖ ≤ a` at
-every bond, for `g > 0` (on any set of bonds: `𝔤` is finite-dimensional, and the set is a product
-of closed balls). -/
-theorem isCompact_fluctDomain {g : ℝ} (hg : 0 < g) (a : ℝ) :
-    IsCompact (fluctDomain hG (β := β) g a) := by
-  have hK : IsCompact (val (hG := hG) ⁻¹' Metric.closedBall 0 (a / g)) :=
-    (LinearMap.isClosedEmbedding_of_injective (LinearMap.ker_eq_bot.2 val_injective))
-      |>.isCompact_preimage (isCompact_closedBall _ _)
-  have e : fluctDomain hG (β := β) g a =
-      Set.univ.pi fun _ ↦ val (hG := hG) ⁻¹' Metric.closedBall 0 (a / g) := by
-    ext A
-    simp [mem_fluctDomain, le_div_iff₀ hg, mul_comm]
-  rw [e]
-  exact isCompact_univ_pi fun _ ↦ hK
-
 /-- The set `𝒜` contains `A = 0`. -/
 theorem zero_mem_boundaryDomain (g : ℝ) : (0 : β → LieSpace hG) ∈ boundaryDomain g :=
   fun _ ↦ by simp
-
-/-- The domain contains `A = 0` for `a ≥ 0`. -/
-theorem zero_mem_fluctDomain {a : ℝ} (ha : 0 ≤ a) : (0 : β → LieSpace hG) ∈ fluctDomain hG g a :=
-  fun _ ↦ by simpa using ha
-
-/-- The domain grows with `a`. -/
-theorem fluctDomain_mono {a a' : ℝ} (h : a ≤ a') :
-    fluctDomain hG (β := β) g a ⊆ fluctDomain hG g a' :=
-  fun _ hA b ↦ (hA b).trans h
 
 /-- **`𝒜` contains the fluctuations with `g ‖A‖_∞ ≤ a`**, for `a < 1/160`. -/
 theorem fluctDomain_subset_boundaryDomain {a : ℝ} (ha : a < 1 / 160) :

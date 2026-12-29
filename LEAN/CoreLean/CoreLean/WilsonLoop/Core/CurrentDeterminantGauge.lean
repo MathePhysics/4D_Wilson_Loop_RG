@@ -28,8 +28,11 @@ so its gradient `Θ_𝒪` at `0` vanishes for a simple group
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.UnitFormData.starAd hG d hu`: `Ad_v` on the `𝔤`-valued `ℓ²` functions on
-  the star bonds `𝖻'^*`.
+* `CoreLean.WilsonLoop.UnitFormData.siteAd hG d π hu`: `Ad_v` on the `𝔤`-valued `ℓ²` functions on
+  a set, read at base points `π`; `UnitFormData.starAd`, its instance on the star bonds `𝖻'^*`.
+* `CoreLean.WilsonLoop.UnitFormData.IsKerInvariantSiteAd`: `Ad_v` is invariant under the
+  translations `L φ(ker ψ₀)`, the condition under which `siteAd` commutes with `T_p`
+  (`isKerIntertwining_siteAd`).
 
 ## Main statements
 
@@ -67,15 +70,42 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {L m : ℕ} [NeZero (L 
 
 /-! ### `Γ` under the gauge transformations -/
 
-/-- **`Ad_v` on the functions on the star bonds** `𝖻'^*` with values in `𝔤`, `v` the values of a
-gauge transformation `u` of `T^{(0)}` with values in `G` at the sites of `T^{(n)}`
-(`UnitFormData.siteGauge`): `(Ad_v f)(b) = Ad_{v(b_-)} f(b)` (`LieSpace.adL2`), the isometry by
-which the operators on the star bonds are covariant. -/
+/-- **`Ad_v` on the `𝔤`-valued `ℓ²` functions on a set `ι`, read at base points**
+`π : ι → T^{(n)}`: `(Ad_v f)(i) = Ad_{v(π i)} f(i)` (`LieSpace.adL2`), `v` the values of a gauge
+transformation `u` of `T^{(0)}` with values in `G` at the sites of `T^{(n)}`
+(`UnitFormData.siteGauge`).  Its instances are the isometries by which the operators of the data
+are covariant: on the star bonds at their first ends (`starAd`), and on the bonds `𝖼'` of the
+block lattice at the first ends of their images `L c` and of their central bonds (`coarseAd`,
+`centralAd`).  It commutes with the translations `T_p` where `π` is equivariant and `Ad_v` is
+invariant (`isKerIntertwining_siteAd`). -/
+def siteAd {ι : Type*} [Fintype ι] (π : ι → Site (L * m)) (hu : ∀ x, u x ∈ G.carrier) :
+    LieSpace.L2 hG ι ≃ₗᵢ[ℝ] LieSpace.L2 hG ι :=
+  adL2 hG fun i ↦ ⟨d.siteGauge u (π i), siteGauge_mem hu _⟩
+
+/-- **`Ad_v` on the functions on the star bonds** `𝖻'^*` with values in `𝔤`:
+`(Ad_v f)(b) = Ad_{v(b_-)} f(b)` (`siteAd` at the first ends of the bonds), the isometry by which
+the operators on the star bonds are covariant. -/
 def starAd (hu : ∀ x, u x ∈ G.carrier) :
     LieSpace.L2 hG d.sets.starBonds ≃ₗᵢ[ℝ] LieSpace.L2 hG d.sets.starBonds :=
-  adL2 hG fun b ↦ ⟨d.siteGauge u b.1.2, siteGauge_mem hu _⟩
+  d.siteAd hG (fun b ↦ b.1.2) hu
+
+/-- **`Ad_v` is invariant under the translations `L φ(ker ψ₀)` of the unit lattice**:
+`Ad_{v(x + L φ(y))} = Ad_{v(x)}` for `y ∈ ker ψ₀`, `v` the values of `u` at the sites of
+`T^{(n)}`.  This is the condition under which the isometries `siteAd` commute with the
+translations `T_p` (`isKerIntertwining_siteAd`); it holds for a constant `u`. -/
+def IsKerInvariantSiteAd (hu : ∀ x, u x ∈ G.carrier) {H : Type*} [AddCommGroup H]
+    (φ : H →+ Site m) (ψ₀ : AddChar H ℂ) : Prop :=
+  ∀ y ∈ ψ₀.ker, ∀ x, adHom hG ⟨d.siteGauge u (x + scaleSite L (φ y)), siteGauge_mem hu _⟩ =
+    adHom hG ⟨d.siteGauge u x, siteGauge_mem hu _⟩
 
 variable {hG d}
+
+omit [NeZero N] [NeZero (L * m)] in
+@[simp]
+theorem ofLp_siteAd_apply {ι : Type*} [Fintype ι] (π : ι → Site (L * m)) (hu : ∀ x, u x ∈ G.carrier)
+    (f : LieSpace.L2 hG ι) (i : ι) :
+    (d.siteAd hG π hu f).ofLp i = adHom hG ⟨d.siteGauge u (π i), siteGauge_mem hu _⟩ (f.ofLp i) :=
+  rfl
 
 omit [NeZero N] [NeZero (L * m)] in
 @[simp]
@@ -83,6 +113,22 @@ theorem ofLp_starAd_apply (hu : ∀ x, u x ∈ G.carrier) (f : LieSpace.L2 hG d.
     (b : d.sets.starBonds) :
     (d.starAd hG hu f).ofLp b = adHom hG ⟨d.siteGauge u b.1.2, siteGauge_mem hu _⟩ (f.ofLp b) :=
   rfl
+
+omit [NeZero N] [NeZero (L * m)] in
+/-- **`Ad_v` read at equivariant base points commutes with the translations `T_p`**: if the base
+points move by `L φ(g)` with the translation by `g` of `ι` and `Ad_v` is invariant under the
+translations `L φ(ker ψ₀)` (`IsKerInvariantSiteAd`), then `siteAd` commutes with the translations
+by `ker ψ₀` of the `ℓ²` functions on `ι` (`LieSpace.isIntertwiningMap_adL2`). -/
+theorem isKerIntertwining_siteAd {ι : Type*} [Fintype ι] {H : Type*} [AddCommGroup H]
+    [AddAction H ι] {φ : H →+ Site m} {ψ₀ : AddChar H ℂ} {π : ι → Site (L * m)}
+    (hπ : ∀ (g : H) i, π (g +ᵥ i) = π i + scaleSite L (φ g)) {hu : ∀ x, u x ∈ G.carrier}
+    (hv : d.IsKerInvariantSiteAd hG hu φ ψ₀) :
+    (translationL2 ℝ (LieSpace hG) H ι).IsKerIntertwining (translationL2 ℝ (LieSpace hG) H ι) ψ₀
+      ((d.siteAd hG π hu).toLinearEquiv : LieSpace.L2 hG ι →ₗ[ℝ] LieSpace.L2 hG ι) :=
+  isIntertwiningMap_adL2 _ fun k i ↦ by
+    change adHom hG ⟨d.siteGauge u (π ((Multiplicative.toAdd k).1 +ᵥ i)), _⟩ = _
+    simp only [hπ]
+    exact hv _ (Multiplicative.toAdd k).2 _
 
 omit [NeZero N] in
 /-- **`Γ_β = C^* β C` is covariant for a covariant pair of forms**: if
@@ -116,13 +162,12 @@ omit [NeZero N] [NeZero (L * m)] [Fintype H] in
 /-- **`Ad_v` commutes with the translations `T_p` of the star bonds** where `Ad_v` is invariant
 under them (`LieSpace.isIntertwiningMap_adL2`): for instance for a constant `u`. -/
 theorem isKerIntertwining_starAd (hu : ∀ x, u x ∈ G.carrier)
-    (hv : ∀ y ∈ ψ₀.ker, ∀ x, adHom hG ⟨d.siteGauge u (x + scaleSite L (φ y)), siteGauge_mem hu _⟩ =
-      adHom hG ⟨d.siteGauge u x, siteGauge_mem hu _⟩) :
+    (hv : d.IsKerInvariantSiteAd hG hu φ ψ₀) :
     (d.sets.starRep hS φ (LieSpace hG)).IsKerIntertwining (d.sets.starRep hS φ (LieSpace hG)) ψ₀
       ((d.starAd hG hu).toLinearEquiv :
         LieSpace.L2 hG d.sets.starBonds →ₗ[ℝ] LieSpace.L2 hG d.sets.starBonds) :=
   letI := d.sets.starAddAction hS φ
-  isIntertwiningMap_adL2 _ fun k b ↦ hv _ (Multiplicative.toAdd k).2 b.1.2
+  isKerIntertwining_siteAd (fun _ _ ↦ rfl) hv
 
 variable {hS φ ψ₀ O}
 
@@ -143,9 +188,7 @@ non-constant `g = e^{itω'}` with `ω'` of momentum in `ℤp`, invariant under `
 "`Θ₁` annihilates gradients" (step (c)) and by which `𝒥^{(j)}` is gauge invariant in the proof of
 `S-prop:current-total`. -/
 theorem currentLogDet_gauge (hd : d.HasMeanTransports) (hu : ∀ x, u x ∈ G.carrier)
-    (hn : d.n ≤ d.S.k)
-    (hv : ∀ y ∈ ψ₀.ker, ∀ x, adHom hG ⟨d.siteGauge u (x + scaleSite L (φ y)), siteGauge_mem hu _⟩ =
-      adHom hG ⟨d.siteGauge u x, siteGauge_mem hu _⟩)
+    (hn : d.n ≤ d.S.k) (hv : d.IsKerInvariantSiteAd hG hu φ ψ₀)
     (j : LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 d.S))) :
     (d.gauge u).currentLogDet hG hS φ ψ₀ O (adL2 hG (fun b ↦ ⟨u b.2, hu b.2⟩) j) =
       d.currentLogDet hG hS φ ψ₀ O j := by

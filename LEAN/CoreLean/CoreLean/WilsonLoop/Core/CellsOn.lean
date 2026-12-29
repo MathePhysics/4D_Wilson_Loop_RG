@@ -57,4 +57,9 @@ theorem Scales.pointsIn_unionSites_cells {n l : ℕ} (hl : l ≤ n) (hn : n ≤ 
   erw [CubeGrid.mem_refine, CubeGrid.mem_unionSites, Scales.cubeOf_cellsOn_eq_parent]
   rfl
 
+/-- `a_j = L^j a₀` in the units of `eq:spacings`. -/
+theorem Scales.spacing_eq_pow_mul (j : ℕ) : S.spacing j = (S.L : ℝ) ^ j * S.spacing 0 := by
+  rw [← div_eq_iff (S.spacing_pos 0).ne', Scales.spacing_div_spacing,
+    Nat.cast_zero, sub_zero, zpow_natCast]
+
 end CoreLean.WilsonLoop

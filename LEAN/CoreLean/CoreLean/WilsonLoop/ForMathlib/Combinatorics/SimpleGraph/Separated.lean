@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
 
-@[expose] public section
-
 /-!
 # Connected sets in a union of separated sets
 
@@ -23,6 +21,9 @@ A Mathlib candidate, for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
 * `SimpleGraph.Separated.subset_or_subset`: a connected set in `s ∪ t` lies in `s` or in `t`.
 * `SimpleGraph.separated_sdiff_of_mem_parts`: a component of `s` is separated from the rest of
   `s`, also in every smaller graph.
+* `SimpleGraph.ReachableIn.inter_of_separated`, `SimpleGraph.part_componentsIn_inter`: a walk inside
+  `s` from a vertex of a part `s ∩ t` separated from the rest of `s` is a walk inside `s ∩ t`, and
+  the component of the vertex is the same in `s` and in `s ∩ t`.
 * `SimpleGraph.eq_prod_parts_componentsIn`: a function multiplicative on separated unions is the
   product of its values on the components.
 
@@ -31,6 +32,8 @@ A Mathlib candidate, for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:fluctuation-identity`(iii) and its proof
   (the linked classes), `def:localisation`(iii) (the components of a union of cubes).
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -68,6 +71,25 @@ theorem separated_sdiff_of_mem_parts [DecidableEq α] {s C : Finset α}
   have hx' := mem_part_componentsIn.1 hx
   refine ⟨by rintro rfl; exact hy.2 hx, fun hxy ↦ hy.2 ?_⟩
   exact mem_part_componentsIn.2 ⟨hx'.1, hy.1, hx'.2.2.trans ((hΓ hxy).reachableIn hx'.2.1 hy.1)⟩
+
+/-- **A walk inside `s` from a vertex of a part `s ∩ t` separated from the rest is a walk inside the
+part.** -/
+theorem ReachableIn.inter_of_separated (h : Γ.ReachableIn s a b)
+    (hst : Γ.Separated (s ∩ t) (s \ t)) (ha : a ∈ s ∩ t) : Γ.ReachableIn (s ∩ t) a b := by
+  rw [← Set.inter_union_sdiff s t] at h
+  exact h.of_union_of_separated hst ha
+
+/-- **The components in a part `s ∩ t` separated from the rest of `s`** are components of `s`: a
+vertex of the part has the same component in `s ∩ t` and in `s`. -/
+theorem part_componentsIn_inter [DecidableEq α] {s t : Finset α} {a : α}
+    (hst : Γ.Separated (↑(s ∩ t) : Set α) ↑(s \ t)) (ha : a ∈ s ∩ t) :
+    (Γ.componentsIn (s ∩ t)).part a = (Γ.componentsIn s).part a := by
+  refine Subset.antisymm (part_componentsIn_subset_of_subset inter_subset_left a) fun b hb ↦ ?_
+  obtain ⟨-, -, hab⟩ := mem_part_componentsIn.1 hb
+  rw [coe_inter, coe_sdiff] at hst
+  have h := hab.inter_of_separated hst (by simpa using ha)
+  rw [← coe_inter] at h
+  exact mem_part_componentsIn.2 ⟨ha, h.mem ha, h⟩
 
 /-- **A function multiplicative on separated unions is the product over the components**: if
 `φ (t ∪ u) = φ t * φ u` for nonempty separated `t`, `u`, then `φ s` is the product of `φ` over the

@@ -1,8 +1,8 @@
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Normed.Group.Bounded
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
-
-@[expose] public section
 
 /-!
 # Smooth steps
@@ -21,7 +21,12 @@ from `0` at `0` to `1` at `1`, in the variable `(t - a) / (b - a)`.
 * `Real.smoothStep_eq_zero_iff`, `Real.smoothStep_eq_one_iff`: it vanishes exactly on `(-∞, a]`
   and equals one exactly on `[b, ∞)`.
 * `Real.contDiff_smoothStep`, `Real.continuous_smoothStep`: it is `C^∞`.
+* `Real.continuous_deriv_smoothStep`, `Real.hasCompactSupport_deriv_smoothStep`,
+  `Real.exists_abs_deriv_smoothStep_le`: its derivative is continuous, vanishes outside `[a, b]`
+  and is bounded.
 -/
+
+@[expose] public section
 
 namespace Real
 
@@ -64,5 +69,30 @@ theorem contDiff_smoothStep {n : ℕ∞} (a b : ℝ) : ContDiff ℝ n (smoothSte
 @[fun_prop]
 theorem continuous_smoothStep (a b : ℝ) : Continuous (smoothStep a b) :=
   (contDiff_smoothStep (n := 0) a b).continuous
+
+/-- The derivative of a smooth step is continuous. -/
+theorem continuous_deriv_smoothStep (a b : ℝ) : Continuous (deriv (smoothStep a b)) :=
+  (contDiff_smoothStep (n := 1) a b).continuous_deriv le_rfl
+
+/-- **The derivative of a smooth step vanishes outside `[a, b]`**, where the step is locally
+constant, for `a < b`. -/
+theorem hasCompactSupport_deriv_smoothStep (hab : a < b) :
+    HasCompactSupport (deriv (smoothStep a b)) := by
+  refine HasCompactSupport.intro (isCompact_Icc (a := a) (b := b)) fun t ht ↦ ?_
+  rcases not_and_or.1 ht with h | h
+  · have : smoothStep a b =ᶠ[nhds t] fun _ ↦ 0 :=
+      (eventually_lt_nhds (not_le.1 h)).mono fun s hs ↦ smoothStep_eq_zero_of_le hab hs.le
+    simp [this.deriv_eq]
+  · have : smoothStep a b =ᶠ[nhds t] fun _ ↦ 1 :=
+      (eventually_gt_nhds (not_le.1 h)).mono fun s hs ↦ smoothStep_eq_one_of_le hab hs.le
+    simp [this.deriv_eq]
+
+/-- **The derivative of a smooth step is bounded**, for `a < b`: it is continuous with compact
+support. -/
+theorem exists_abs_deriv_smoothStep_le (hab : a < b) :
+    ∃ M, 0 ≤ M ∧ ∀ t, |deriv (smoothStep a b) t| ≤ M := by
+  obtain ⟨M, hM⟩ := (continuous_deriv_smoothStep a b).bounded_above_of_compact_support
+    (hasCompactSupport_deriv_smoothStep hab)
+  exact ⟨M, (norm_nonneg _).trans (hM a), fun t ↦ by simpa using hM t⟩
 
 end Real

@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.CubeTestLocality
 public import CoreLean.WilsonLoop.Core.RComponent
 public import CoreLean.WilsonLoop.Lattice.ResampleDensity
 
-@[expose] public section
-
 /-!
 # The operations `𝐑_X` of different components commute
 
@@ -15,7 +13,7 @@ component `X` (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`, `def:r-operation
 the test function `χ_n(X^{∼-6})`.  The Core remarks after `def:r-operation` that "the operations of
 different components commute, since the measure `ν_X` depends on the field in `X` only".  The
 resamplings of the boxes commute (`Label.toMeasure_boxResampleTerm_comm`,
-`Label.resample_boxKernel_comm`); this file adds that the weights do not see the other box, and
+`Label.resample_boxKernelAt_comm`); this file adds that the weights do not see the other box, and
 concludes.
 
 * **The weight reads the field in `X` only.**  For a cube `□` of `𝗌_n` in `X^{∼-6}`, the set
@@ -62,6 +60,8 @@ being small, old and distinct.
 * Core, `def:soft-test`, `def:cube-minimiser`(ii), `lem:box-tests`, `def:box-weight`,
   `def:r-operation`, `eq:r-component` and the remark after it.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 
@@ -137,10 +137,11 @@ theorem boxNormaliser_glue_of_disjoint {P : ROperationParams} {X : Finset (C.pi 
 /-- **A weight of the block field which does not read the field on the box of `X` passes `𝐑̄'_X`
 and `𝐑'_X`** on a term (`ExpansionTerm.resample_mulBlock`). -/
 theorem boxResampleTerm_mulBlock (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
-    (𝔫 : StageNumbers C G) (s : ℝ) (b : Bool) (t : ExpansionTerm.{u} (GField G (C.cellNum n)))
+    (𝔫 : StageNumbers C G) (R : SignedPerm (Fin 4)) (s : ℝ) (b : Bool)
+    (t : ExpansionTerm.{u} (GField G (C.cellNum n)))
     {g : GField G (C.cellNum n) → ℝ} (hg : Measurable g)
     (hgB : ∀ v V, g (GField.glue (ℓ.treatedBoxBonds P X) v V) = g V) :
-    ℓ.boxResampleTerm P X 𝔫 s b (t.mulBlock hg) = (ℓ.boxResampleTerm P X 𝔫 s b t).mulBlock hg :=
+    ℓ.boxResampleTerm P X 𝔫 R s b (t.mulBlock hg) = (ℓ.boxResampleTerm P X 𝔫 R s b t).mulBlock hg :=
   t.resample_mulBlock _ _ hg hgB
 
 /-! ### The parts of `𝐑_X` and `𝐑_Y` commute on terms -/
@@ -148,7 +149,7 @@ theorem boxResampleTerm_mulBlock (P : ROperationParams) (X : Finset (C.pi n ℓ.
 section Term
 
 variable {P : ROperationParams} {X Y : Finset (C.pi n ℓ.ord_le).Idx} {𝔫 : StageNumbers C G}
-  {s : ℝ} (hX : ℓ.IsSmallOld P.toOperationParams X)
+  {R R' : SignedPerm (Fin 4)} {s : ℝ} (hX : ℓ.IsSmallOld P.toOperationParams X)
   (hY : ℓ.IsSmallOld P.toOperationParams Y) (hXY : X ≠ Y) (b b' : Bool)
   (t : ExpansionTerm.{u} (GField G (C.cellNum n)))
 include hX hY hXY
@@ -157,11 +158,11 @@ include hX hY hXY
 resampled on the box of `Y` and then on that of `X`, weighted by the weight of `Y` and then by that
 of `X`.  The weight of `Y` does not see the box of `X` (`componentWeight_glue_of_disjoint`). -/
 theorem rComponentTerm_rComponentTerm :
-    ℓ.rComponentTerm P X 𝔫 s b (ℓ.rComponentTerm P Y 𝔫 s b' t) =
-      ((ℓ.boxResampleTerm P X 𝔫 s b (ℓ.boxResampleTerm P Y 𝔫 s b' t)).mulBlock
+    ℓ.rComponentTerm P X 𝔫 R s b (ℓ.rComponentTerm P Y 𝔫 R' s b' t) =
+      ((ℓ.boxResampleTerm P X 𝔫 R s b (ℓ.boxResampleTerm P Y 𝔫 R' s b' t)).mulBlock
         (ℓ.measurable_componentWeight Y 𝔫.toHistoryTests b')).mulBlock
         (ℓ.measurable_componentWeight X 𝔫.toHistoryTests b) := by
-  rw [rComponentTerm, rComponentTerm, boxResampleTerm_mulBlock _ _ _ _ _ _ _
+  rw [rComponentTerm, rComponentTerm, boxResampleTerm_mulBlock _ _ _ _ _ _ _ _
     (componentWeight_glue_of_disjoint Y _ (hY.disjoint_treatedBoxBonds_bondsWithin hX hXY.symm) b')]
 
 /-- **The parts of `𝐑_X` and `𝐑_Y` commute on a term** (Core, the remark after `def:r-operation`,
@@ -170,8 +171,8 @@ resamplings of the boxes commute (`complexIntegral_boxResampleTerm_comm`), and t
 component does not see the box of the other. -/
 theorem complexIntegral_rComponentTerm_comm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {f : GField G (C.cellNum n) → E} (hf : StronglyMeasurable f) :
-    (ℓ.rComponentTerm P X 𝔫 s b (ℓ.rComponentTerm P Y 𝔫 s b' t)).complexIntegral f =
-      (ℓ.rComponentTerm P Y 𝔫 s b' (ℓ.rComponentTerm P X 𝔫 s b t)).complexIntegral f := by
+    (ℓ.rComponentTerm P X 𝔫 R s b (ℓ.rComponentTerm P Y 𝔫 R' s b' t)).complexIntegral f =
+      (ℓ.rComponentTerm P Y 𝔫 R' s b' (ℓ.rComponentTerm P X 𝔫 R s b t)).complexIntegral f := by
   have hw (Z : Finset (C.pi n ℓ.ord_le).Idx) (c : Bool) :=
     Complex.measurable_ofReal.comp (ℓ.measurable_componentWeight Z 𝔫.toHistoryTests c)
   rw [rComponentTerm_rComponentTerm hX hY hXY, rComponentTerm_rComponentTerm hY hX hXY.symm]
@@ -186,8 +187,8 @@ theorem complexIntegral_rComponentTerm_comm {E : Type*} [NormedAddCommGroup E] [
 /-- **The parts of `𝐑_X` and `𝐑_Y` commute on a term**, on its measure `𝐓[F]` (Core, the remark
 after `def:r-operation`). -/
 theorem toMeasure_rComponentTerm_comm :
-    (ℓ.rComponentTerm P X 𝔫 s b (ℓ.rComponentTerm P Y 𝔫 s b' t)).toMeasure =
-      (ℓ.rComponentTerm P Y 𝔫 s b' (ℓ.rComponentTerm P X 𝔫 s b t)).toMeasure := by
+    (ℓ.rComponentTerm P X 𝔫 R s b (ℓ.rComponentTerm P Y 𝔫 R' s b' t)).toMeasure =
+      (ℓ.rComponentTerm P Y 𝔫 R' s b' (ℓ.rComponentTerm P X 𝔫 R s b t)).toMeasure := by
   have hw (Z : Finset (C.pi n ℓ.ord_le).Idx) (c : Bool) :=
     (ℓ.measurable_componentWeight Z 𝔫.toHistoryTests c).ennreal_ofReal
   rw [rComponentTerm_rComponentTerm hX hY hXY, rComponentTerm_rComponentTerm hY hX hXY.symm]
@@ -201,37 +202,38 @@ end Term
 
 section Measure
 
-variable (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) (𝔫 : StageNumbers C G) (s : ℝ)
+variable (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) (𝔫 : StageNumbers C G)
+  (R : SignedPerm (Fin 4)) (s : ℝ)
 
 variable (ℓ) in
 /-- **`𝐑_X` with the weights of its two parts** (Core, `eq:r-component`):
 `𝐑_X τ = w_true 𝐑̄'_X τ + w_false 𝐑'_X τ` (`componentWeight`). -/
 theorem rComponent_eq (τ : Measure (GField G (C.cellNum n))) :
-    ℓ.rComponent P X 𝔫 s τ =
-      (ℓ.rPrimeGauge P X 𝔫 s τ).withDensity
+    ℓ.rComponent P X 𝔫 R s τ =
+      (ℓ.rPrimeGaugeAt P X 𝔫 R s τ).withDensity
           (fun V ↦ ENNReal.ofReal (ℓ.componentWeight X 𝔫.toHistoryTests true V)) +
-        (ℓ.rPrime P X 𝔫 s τ).withDensity
+        (ℓ.rPrimeAt P X 𝔫 R s τ).withDensity
           fun V ↦ ENNReal.ofReal (ℓ.componentWeight X 𝔫.toHistoryTests false V) :=
   rfl
 
 variable (ℓ) in
 /-- **`𝐑_X` as the sum of its two parts** (Core, `eq:r-component`): the resamplings with the
-kernels of the box (`boxKernel`), with the densities `χ_n(X^{∼-6})` and `1 - χ_n(X^{∼-6})`. -/
+kernels of the box (`boxKernelAt`), with the densities `χ_n(X^{∼-6})` and `1 - χ_n(X^{∼-6})`. -/
 theorem rComponent_eq_sum (τ : Measure (GField G (C.cellNum n))) :
-    ℓ.rComponent P X 𝔫 s τ = ∑ b, (GField.resample _ (ℓ.boxKernel P X 𝔫 s b) τ).withDensity
+    ℓ.rComponent P X 𝔫 R s τ = ∑ b, (GField.resample _ (ℓ.boxKernelAt P X 𝔫 R s b) τ).withDensity
       fun V ↦ ENNReal.ofReal (ℓ.componentWeight X 𝔫.toHistoryTests b V) := by
-  rw [Fintype.sum_bool, rComponent_eq, rPrimeGauge_eq_resample, rPrime_eq_resample]
+  rw [Fintype.sum_bool, rComponent_eq, rPrimeGaugeAt_eq_resample, rPrimeAt_eq_resample]
 
 variable (ℓ) in
 /-- `𝐑_X` of the zero measure is zero. -/
 @[simp]
-theorem rComponent_zero : ℓ.rComponent P X 𝔫 s 0 = 0 := by
+theorem rComponent_zero : ℓ.rComponent P X 𝔫 R s 0 = 0 := by
   simp [rComponent_eq_sum]
 
 variable (ℓ) in
 /-- **`𝐑_X` is additive** in the measure (Core, `eq:r-component`). -/
 theorem rComponent_add (μ ν : Measure (GField G (C.cellNum n))) :
-    ℓ.rComponent P X 𝔫 s (μ + ν) = ℓ.rComponent P X 𝔫 s μ + ℓ.rComponent P X 𝔫 s ν := by
+    ℓ.rComponent P X 𝔫 R s (μ + ν) = ℓ.rComponent P X 𝔫 R s μ + ℓ.rComponent P X 𝔫 R s ν := by
   simp only [rComponent_eq_sum, GField.resample_add, withDensity_add_measure, sum_add_distrib]
 
 variable (ℓ) in
@@ -240,17 +242,18 @@ variable (ℓ) in
 (`Finset.noncommProd`, `Label.rComponentsProd`) is taken. -/
 @[simps]
 def rComponentEnd : AddMonoid.End (Measure (GField G (C.cellNum n))) where
-  toFun := ℓ.rComponent P X 𝔫 s
-  map_zero' := ℓ.rComponent_zero P X 𝔫 s
-  map_add' := ℓ.rComponent_add P X 𝔫 s
+  toFun := ℓ.rComponent P X 𝔫 R s
+  map_zero' := ℓ.rComponent_zero P X 𝔫 R s
+  map_add' := ℓ.rComponent_add P X 𝔫 R s
 
 variable (ℓ) in
 /-- **`𝐑_X` of a finite sum of measures** is the sum of the `𝐑_X` (Core, `eq:r-component`). -/
 theorem rComponent_sum {ι : Type*} (I : Finset ι) (τ : ι → Measure (GField G (C.cellNum n))) :
-    ℓ.rComponent P X 𝔫 s (∑ i ∈ I, τ i) = ∑ i ∈ I, ℓ.rComponent P X 𝔫 s (τ i) :=
-  map_sum (ℓ.rComponentEnd P X 𝔫 s) τ I
+    ℓ.rComponent P X 𝔫 R s (∑ i ∈ I, τ i) = ∑ i ∈ I, ℓ.rComponent P X 𝔫 R s (τ i) :=
+  map_sum (ℓ.rComponentEnd P X 𝔫 R s) τ I
 
-variable {P X 𝔫 s} {Y : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P.toOperationParams X)
+variable {P X 𝔫 R s} {Y : Finset (C.pi n ℓ.ord_le).Idx} {R' : SignedPerm (Fin 4)}
+  (hX : ℓ.IsSmallOld P.toOperationParams X)
   (hY : ℓ.IsSmallOld P.toOperationParams Y) (hXY : X ≠ Y)
   (τ : Measure (GField G (C.cellNum n)))
 include hX hY hXY
@@ -260,9 +263,9 @@ the resamplings of the box of `Y` and then of that of `X`, with the densities of
 `X` and of `Y`.  The weight of `Y` does not see the box of `X`
 (`componentWeight_glue_of_disjoint`, `GField.resample_withDensity`). -/
 theorem rComponent_rComponent :
-    ℓ.rComponent P X 𝔫 s (ℓ.rComponent P Y 𝔫 s τ) = ∑ b, ∑ b',
-      (GField.resample _ (ℓ.boxKernel P X 𝔫 s b)
-        (GField.resample _ (ℓ.boxKernel P Y 𝔫 s b') τ)).withDensity fun V ↦
+    ℓ.rComponent P X 𝔫 R s (ℓ.rComponent P Y 𝔫 R' s τ) = ∑ b, ∑ b',
+      (GField.resample _ (ℓ.boxKernelAt P X 𝔫 R s b)
+        (GField.resample _ (ℓ.boxKernelAt P Y 𝔫 R' s b') τ)).withDensity fun V ↦
           ENNReal.ofReal (ℓ.componentWeight X 𝔫.toHistoryTests b V) *
             ENNReal.ofReal (ℓ.componentWeight Y 𝔫.toHistoryTests b' V) := by
   have hw (Z : Finset (C.pi n ℓ.ord_le).Idx) (c : Bool) :=
@@ -280,11 +283,11 @@ theorem rComponent_rComponent :
 after `def:r-operation`: "the operations of different components commute, since the measure `ν_X`
 depends on the field in `X` only"), on every measure. -/
 theorem rComponent_comm :
-    ℓ.rComponent P X 𝔫 s (ℓ.rComponent P Y 𝔫 s τ) =
-      ℓ.rComponent P Y 𝔫 s (ℓ.rComponent P X 𝔫 s τ) := by
+    ℓ.rComponent P X 𝔫 R s (ℓ.rComponent P Y 𝔫 R' s τ) =
+      ℓ.rComponent P Y 𝔫 R' s (ℓ.rComponent P X 𝔫 R s τ) := by
   rw [rComponent_rComponent hX hY hXY, rComponent_rComponent hY hX hXY.symm, Finset.sum_comm]
   refine sum_congr rfl fun b' _ ↦ sum_congr rfl fun b _ ↦ ?_
-  rw [resample_boxKernel_comm hX hY hXY τ b b']
+  rw [resample_boxKernelAt_comm hX hY hXY τ b b']
   simp only [mul_comm]
 
 omit τ in
@@ -292,7 +295,7 @@ omit τ in
 `def:r-operation`), for distinct small and old components `X` and `Y`: the commutation in
 `AddMonoid.End`, which the order-free product `Π_{X ∈ 𝒳} 𝐑_X` (`Finset.noncommProd`) takes. -/
 theorem commute_rComponentEnd :
-    Commute (ℓ.rComponentEnd P X 𝔫 s) (ℓ.rComponentEnd P Y 𝔫 s) :=
+    Commute (ℓ.rComponentEnd P X 𝔫 R s) (ℓ.rComponentEnd P Y 𝔫 R' s) :=
   AddMonoidHom.ext (rComponent_comm hX hY hXY)
 
 end Measure

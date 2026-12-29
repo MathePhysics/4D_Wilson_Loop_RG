@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.ConstraintLocality
 public import CoreLean.WilsonLoop.Core.DataBonds
 public import CoreLean.WilsonLoop.Core.FreeData
 
-@[expose] public section
-
 /-!
 # The minimiser on a union of cells reads the data in it only
 
@@ -37,14 +35,23 @@ takes as the definition (`sec:free-data`).
 * `CoreLean.WilsonLoop.DomainSeq.isAxialGauge_congr`: the axial gauge reads the field on any set
   `W ⊇ Ω₁` only; `CoreLean.WilsonLoop.DomainSeq.isAxialGaugeOn_congr_of_Ω_one_subset`: so the
   axial gauge of a field on such a set does not depend on its continuation off it.
+* `CoreLean.WilsonLoop.Data.EqOnLayers.axialMinimiser_eq_of_containsLayerBlocks`: the minimiser
+  in the axial gauge reads the data at the bonds of the layers and through their regularity.
 * `CoreLean.WilsonLoop.Data.EqOnBondsUpTo.isAxialMinimiserDefined_iff`,
   `CoreLean.WilsonLoop.Data.EqOnBondsUpTo.axialMinimiser_eq`: the minimiser in the axial gauge on
   a union of cells of `T^{(n)}` containing `Ω₁`, if `Ω_{n+1} = ∅`, reads the data up to the order
   `n` on the bonds in it only.
+* `CoreLean.WilsonLoop.isRegularData_congr_of_forall_le`,
+  `CoreLean.WilsonLoop.axialMinimiser_congr_of_forall_le`: on any set, the regularity and the
+  minimiser do not read the data above the order `n` if `Ω_{n+1} = ∅`.
 * `CoreLean.WilsonLoop.EqOnBondsIn.straightExt`,
   `CoreLean.WilsonLoop.EqOnBondsIn.eqOnBondsUpTo_averages`,
   `CoreLean.WilsonLoop.EqOnBondsIn.eqOnBondsUpTo_cubeData`: the straight extension and the
   averages read the field in a union of cells only, and so do the data of a cube.
+* `CoreLean.WilsonLoop.mixedData_eqOnBondsUpTo_averages`,
+  `CoreLean.WilsonLoop.axialMinimiser_mixedData_eq_of_subset`: on a set in `Ω` the data of the
+  localised minimiser (`mixedData`) are the averages of the straight extension of `V_{n+1}`, and
+  so is its minimiser that of these data.
 
 ## Implementation notes
 
@@ -59,6 +66,8 @@ collar, is `CoreLean.RetainedVariational.retained_support_axial_congr`
 * Core, `def:regular-data`, `def:regular-fields`(ii), `def:support`, `def:axial-gauge`,
   `thm:minimiser`, `lem:average`(ii), `def:cube-minimiser`, `sec:free-data`; ledger #120.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -158,6 +167,17 @@ theorem Data.EqOnBondsUpTo.isRegularData_iff (h : V.EqOnBondsUpTo n W V') (hn : 
       DomainSeq.le_of_mem_Ω hΩ hx
     (h.eqOnBondsIn_dataPlaqField hn hW hj hjn).mono (Scales.plaqCorners_subset_pointsIn_iff.2 hpW)
 
+/-- **The regularity does not read the data above the order `n` if `Ω_{n+1} = ∅`** (Core,
+`def:regular-data`), on any set `W`: the layers above `n` have no plaquettes.  For a union `W` of
+cells the data are read on the bonds in `W` only (`Data.EqOnBondsUpTo.isRegularData_iff`). -/
+theorem isRegularData_congr_of_forall_le (h : ∀ i ≤ n, V i = V' i) (hΩ : D.Ω (n + 1) = ∅)
+    {ε₁ : ℝ} : IsRegularData hr D W V ε₁ ↔ IsRegularData hr D W V' ε₁ :=
+  isRegularData_congr fun j hj _ hp _ _ ↦
+    have hjn : j ≤ n :=
+      let ⟨_, _, hx⟩ := (D.mem_layerPlaquettes.1 hp).2.1
+      DomainSeq.le_of_mem_Ω hΩ hx
+    dataPlaqField_apply_congr hj (fun i hi ↦ h i (hi.le.trans hjn)) (by rw [h j hjn])
+
 end Regularity
 
 /-! ### The axial gauge on a set containing `Ω₁` -/
@@ -212,6 +232,21 @@ end DomainSeq
 
 /-! ### The minimiser on a union of cells -/
 
+/-- **The minimiser reads the data at the bonds of the layers and through their regularity**
+(Core, `thm:minimiser`, `def:regular-fields`(ii), `def:axial-gauge`): on a set `W ⊇ Ω₁` which
+contains the blocks of the bonds of the layers with both ends in it, data which agree at these
+bonds and are regular together have the same minimiser in the axial gauge.  No uniqueness of the
+minimiser is used. -/
+theorem Data.EqOnLayers.axialMinimiser_eq_of_containsLayerBlocks {G : GaugeGroup N}
+    [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+    {hr : G.IsLogRadius r} {D : DomainSeq S e he R} {W : Finset (Site S.size)} {hG : G.LieInput}
+    {𝔱 : TransportRule G S} {a₀v a₁v : ℝ} {V V' : Data G S} (h : V.EqOnLayers D W V')
+    (hreg : IsRegularData hr D W V a₁v ↔ IsRegularData hr D W V' a₁v)
+    (hW : D.ContainsLayerBlocks W) (hΩ1 : D.Ω 1 ⊆ W) :
+    axialMinimiser hr D W hG 𝔱 a₀v a₁v V = axialMinimiser hr D W hG 𝔱 a₀v a₁v V' :=
+  axialMinimiser_congr_of_fieldsWithData_eq hreg (hW.fieldsWithData_congr h)
+    (DomainSeq.isAxialGaugeOn_congr_of_Ω_one_subset hΩ1 V V')
+
 namespace Data.EqOnBondsUpTo
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ}
@@ -238,11 +273,24 @@ minimiser in the axial gauge.  No uniqueness of the minimiser is used. -/
 theorem axialMinimiser_eq (h : V.EqOnBondsUpTo n W V') (hn : n ≤ S.k)
     (hW : (S.cells n hn).IsUnion W) (hΩ1 : D.Ω 1 ⊆ W) (hΩ : D.Ω (n + 1) = ∅) :
     axialMinimiser hr D W hG 𝔱 a₀v a₁v V = axialMinimiser hr D W hG 𝔱 a₀v a₁v V' :=
-  axialMinimiser_congr_of_fieldsWithData_eq (h.isRegularData_iff hn hW hΩ)
-    ((DomainSeq.containsLayerBlocks_of_isUnion hn hW hΩ).fieldsWithData_congr (h.eqOnLayers hΩ))
-    (DomainSeq.isAxialGaugeOn_congr_of_Ω_one_subset hΩ1 V V')
+  (h.eqOnLayers hΩ).axialMinimiser_eq_of_containsLayerBlocks (h.isRegularData_iff hn hW hΩ)
+    (DomainSeq.containsLayerBlocks_of_isUnion hn hW hΩ) hΩ1
 
 end Data.EqOnBondsUpTo
+
+/-- **The minimiser does not read the data above the order `n` if `Ω_{n+1} = ∅`** (Core,
+`thm:minimiser`, `def:regular-fields`(ii)), on any set `W`: the layers above `n` have no bonds and
+no plaquettes.  For a union `W ⊇ Ω₁` of cells the data are read on the bonds in `W` only
+(`Data.EqOnBondsUpTo.axialMinimiser_eq`). -/
+theorem axialMinimiser_congr_of_forall_le {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
+    {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {hr : G.IsLogRadius r} {D : DomainSeq S e he R}
+    {W : Finset (Site S.size)} {hG : G.LieInput} {𝔱 : TransportRule G S} {a₀v a₁v : ℝ} {n : ℕ}
+    {V V' : Data G S} (h : ∀ i ≤ n, V i = V' i) (hΩ : D.Ω (n + 1) = ∅) :
+    axialMinimiser hr D W hG 𝔱 a₀v a₁v V = axialMinimiser hr D W hG 𝔱 a₀v a₁v V' :=
+  axialMinimiser_congr (isRegularData_congr_of_forall_le h hΩ)
+    { layer := fun j hj b hb _ _ ↦ by
+        rw [h j (not_lt.1 fun hnj ↦ D.notMem_layerBonds_of_lt hΩ hj hnj b hb)]
+      background := fun _ _ ↦ by rw [Data.background, Data.background, h 0 n.zero_le] }
 
 /-! ### The data of a cube -/
 
@@ -300,6 +348,43 @@ theorem EqOnBondsIn.eqOnBondsUpTo_cubeData {G : GaugeGroup N} [CompactSpace G.ca
     (hZ : (C.cells n hn).IsUnion Z) :
     (cubeData C hr n hn V).EqOnBondsUpTo n Z (cubeData C hr n hn V') :=
   (h.straightExt hZ).eqOnBondsUpTo_averages hr hZ
+
+/-! ### The data of the localised minimiser on a set in `Ω` -/
+
+section MixedData
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {hr : G.IsLogRadius r}
+  {Ω X : Finset (Site S.size)} {n : ℕ} {hn : n + 1 ≤ S.k} {V' : GField G (S.cellNum (n + 1))}
+  {Vn : GField G (S.cellNum n)}
+
+/-- **On a set in `Ω` the data of the localised minimiser are the averages of the straight
+extension of `V_{n+1}`** (Core, the proof of `lem:old-tests`(iii): "its data in that lemma
+consists of the averages of the straight extension of `V_{n+1}`, every bond of `W'` having its
+ends in `Ω_{n+1}`"): the data `mixedData` agree with them, up to every order, on the bonds in a
+set `X ⊆ Ω`. -/
+theorem mixedData_eqOnBondsUpTo_averages (hX : X ⊆ Ω) (m : ℕ) :
+    (mixedData S hr Ω n hn V' Vn).EqOnBondsUpTo m X
+      (Data.averages hr (straightExt S (n + 1) hn V')) :=
+  Data.eqOnBondsUpTo_iff.2 fun i hi _ b hb ↦ by
+    rw [mixedData_of_mem hi (Scales.mem_bondsMeeting.2
+      (.inl (hX (CubeGrid.mem_pointsIn.1 (mem_bondsIn.1 hb).1)))), Data.averages_apply_of_le]
+
+variable {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {hG : G.LieInput}
+  {𝔱 : TransportRule G S} {a₀v a₁v : ℝ}
+
+/-- **The localised minimiser on a set in `Ω` is the minimiser for the averages of the straight
+extension of `V_{n+1}`** (Core, the proof of `lem:old-tests`(iii): "so that `U_{W'} = U'`"): for
+a sequence of the order `n + 1` whose first domain lies in a union `X ⊆ Ω` of cells of
+`T^{(n+1)}`, the minimiser on `X` in the axial gauge reads the data on the bonds in `X` only
+(`Data.EqOnBondsUpTo.axialMinimiser_eq`), where the data `mixedData` are those averages
+(`mixedData_eqOnBondsUpTo_averages`). -/
+theorem axialMinimiser_mixedData_eq_of_subset (hX : X ⊆ Ω)
+    (hXu : (S.cells (n + 1) hn).IsUnion X) (hΩ1 : D.Ω 1 ⊆ X) (hD : D.Ω (n + 2) = ∅) :
+    axialMinimiser hr D X hG 𝔱 a₀v a₁v (mixedData S hr Ω n hn V' Vn) =
+      axialMinimiser hr D X hG 𝔱 a₀v a₁v (Data.averages hr (straightExt S (n + 1) hn V')) :=
+  (mixedData_eqOnBondsUpTo_averages hX (n + 1)).axialMinimiser_eq hn hXu hΩ1 hD
+
+end MixedData
 
 end WilsonLoop
 

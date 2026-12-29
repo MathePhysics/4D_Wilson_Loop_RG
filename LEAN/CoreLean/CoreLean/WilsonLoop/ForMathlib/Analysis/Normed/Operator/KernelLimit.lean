@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.Normed.Module.ContinuousInverse
 public import Mathlib.Analysis.Normed.Ring.Units
 
-@[expose] public section
-
 /-!
 # Inclusions of kernels in the limit
 
@@ -30,10 +28,13 @@ on `ker Q x`.
 * `ContinuousLinearMap.ker_le_ker_of_tendsto_of_hasRightInverse`: the inclusion of kernels passes
   to the limit when the limit of the first family has a continuous right inverse;
   `ContinuousLinearMap.ker_le_ker_of_tendsto`: the case of a surjection onto a finite-dimensional
-  space.
+  space; `ContinuousLinearMap.ker_le_ker_of_tendsto_of_le_range`: the case of maps onto a
+  finite-dimensional complemented subspace containing the ranges.
 * `ContinuousLinearMap.ker_le_ker_of_hasDerivAt_of_hasRightInverse`,
   `ContinuousLinearMap.ker_le_ker_of_hasDerivAt`: the derivative forms.
 -/
+
+@[expose] public section
 
 open Filter Topology
 
@@ -101,6 +102,35 @@ theorem ker_le_ker_of_tendsto [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F] {�
   have : CompleteSpace F := FiniteDimensional.completeSpace 𝕜 F
   ker_le_ker_of_tendsto_of_hasRightInverse hQ hj
     (.of_surjective_of_finiteDimensional hQ₀) hker
+
+/-- **The inclusion of kernels passes to the limit when the limit is onto a subspace containing
+the ranges**: if `Q i → Q₀`, `j i → j₀`, eventually `ker Q i ≤ ker j i`, and for a
+finite-dimensional complemented subspace `F₀` the range of `Q₀` contains `F₀` and eventually the
+range of `Q i` lies in `F₀`, then `ker Q₀ ≤ ker j₀`.  With a continuous projection `P` onto `F₀`,
+`P ∘ Q i` has the kernel of `Q i` and `P ∘ Q₀` is onto `F₀` (`ker_le_ker_of_tendsto`). -/
+theorem ker_le_ker_of_tendsto_of_le_range [CompleteSpace 𝕜] {ι : Type*} {l : Filter ι}
+    [l.NeBot] {Q : ι → E →L[𝕜] F} {Q₀ : E →L[𝕜] F} {j : ι → E →L[𝕜] G} {j₀ : E →L[𝕜] G}
+    {F₀ : Submodule 𝕜 F} [FiniteDimensional 𝕜 F₀] (hF₀ : F₀.ClosedComplemented)
+    (hQ : Tendsto Q l (𝓝 Q₀)) (hj : Tendsto j l (𝓝 j₀))
+    (hQ₀ : F₀ ≤ LinearMap.range (Q₀ : E →ₗ[𝕜] F))
+    (hrange : ∀ᶠ i in l, LinearMap.range (Q i : E →ₗ[𝕜] F) ≤ F₀)
+    (hker : ∀ᶠ i in l, LinearMap.ker (Q i : E →ₗ[𝕜] F) ≤ LinearMap.ker (j i : E →ₗ[𝕜] G)) :
+    LinearMap.ker (Q₀ : E →ₗ[𝕜] F) ≤ LinearMap.ker (j₀ : E →ₗ[𝕜] G) := by
+  obtain ⟨P, hP⟩ := hF₀
+  have hPQ : Tendsto (fun i ↦ P.comp (Q i)) l (𝓝 (P.comp Q₀)) :=
+    ((compL 𝕜 E F F₀ P).continuous.tendsto Q₀).comp hQ
+  have hsurj : Function.Surjective (P.comp Q₀) := fun y ↦ by
+    obtain ⟨x, hx⟩ := hQ₀ y.2
+    exact ⟨x, by simpa [hP] using congrArg P hx⟩
+  have h := ker_le_ker_of_tendsto hPQ hj hsurj <| by
+    filter_upwards [hrange, hker] with i hi hk v hv
+    refine hk (LinearMap.mem_ker.2 ?_)
+    have hv' : P (Q i v) = 0 := hv
+    have hmem : Q i v ∈ F₀ := hi (LinearMap.mem_range_self _ v)
+    simpa [hP ⟨_, hmem⟩] using congrArg Subtype.val hv'
+  refine le_trans (fun v hv ↦ ?_) h
+  have hv' : Q₀ v = 0 := hv
+  simp [hv']
 
 /-- **The derivative of a family of functionals vanishing on moving kernels** vanishes on the
 kernel at the base point: if `g t` vanishes on `ker Q t` for `t` near `x`, `g x = 0`, `Q` is

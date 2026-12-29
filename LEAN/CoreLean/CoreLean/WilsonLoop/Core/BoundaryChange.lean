@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.StepTests
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.TracePower
 public import CoreLean.WilsonLoop.GaugeGroup.LieProduct
 
-@[expose] public section
-
 /-!
 # The change of variables near the boundary of the new region — `def:boundary-field`(iv)
 
@@ -53,6 +51,8 @@ and the boundary field of a label with values in `𝔤` (`Label.stepBoundaryFiel
   below the threshold.
 * `expChart_smul_boundaryShift`: `e^{i g ψ_b(A')} = e^{i g A'} e^{-i ω 𝐇}`;
   `norm_val_boundaryShift_sub_le`: `g ‖ψ_b(A') - A'‖ ≤ (1 + 256 g ‖A'‖) ‖𝐇(b)‖`.
+* `boundaryChange_apply_expChart_eq_or`: the two cases of the move of a bond of `𝖲`, read through
+  the exponential (the proof of `prop:boundary-change`(iii)).
 * `boundaryChange_apply_eq_or`: the dichotomy of `prop:boundary-change`(iii) at the bonds of `𝖳`;
   `fluctPassProduct_stepBoundaryChange`, `fluctFailProduct_stepBoundaryChange`,
   `CubeSystem.regionIndicator_stepBoundaryChange`: hence the characteristic functions of the
@@ -106,6 +106,8 @@ tests of the fluctuation and the region, and, for the tests of the deviation,
 * Core, `def:boundary-field`(iv), `eq:boundary-change`, `prop:boundary-change` and its proof,
   `def:step-regions`(v), (vi), `lem:region-cascade`(iv), `lem:product`.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -438,6 +440,39 @@ theorem boundaryChange_apply_eq_or (hg : 0 < g) (hϑ : 0 < ϑ) (hb : b ∈ Tb)
   have htri := norm_sub_norm_le (val (A b)) (val (boundaryChange g ϑ Sb Tb H A b))
   rw [norm_sub_rev] at htri
   constructor <;> nlinarith
+
+/-- **The two cases of the move of a bond of `𝖲`** (Core, the proof of
+`prop:boundary-change`(iii)): at a bond `b ∈ 𝖲` with `g ‖A'(b)‖ ≤ 1/64`, if
+`‖H(b)‖ ≤ η ≤ 1/32`, then at `A = Ψ_{n+1}(A')` either the weight `ω_b(A'(b))` is `1` and
+`e^{i g A(b)} = e^{i g A'(b)} e^{-i H(b)}` (`expChart_smul_boundaryShift`), or `b ∈ 𝖳`,
+`g ‖A'(b)‖ < (5/3) ϑ` and `g ‖A(b) - A'(b)‖ ≤ 5 η` (`norm_val_boundaryShift_sub_le`). -/
+theorem boundaryChange_apply_expChart_eq_or (hg : 0 < g) (hϑ : 0 < ϑ) (hbS : b ∈ Sb)
+    (hA : g * ‖val (A b)‖ ≤ 1 / 64) {η : ℝ} (hH : ‖val (H b)‖ ≤ η) (hη : η ≤ 1 / 32) :
+    expChart (g • boundaryChange g ϑ Sb Tb H A b) = expChart (g • A b) * (expChart (H b))⁻¹ ∨
+      b ∈ Tb ∧ g * ‖val (A b)‖ < 5 / 3 * ϑ ∧
+        g * ‖val (boundaryChange g ϑ Sb Tb H A b) - val (A b)‖ ≤ 5 * η := by
+  have hH0 := norm_nonneg (val (H b))
+  by_cases hw : boundaryWeight g ϑ Tb b (A b) = 1
+  · left
+    rw [boundaryChange_apply_of_mem hbS, hw, expChart_smul_boundaryShift hg.ne'
+      (by rw [abs_of_pos hg, abs_one]; linarith), one_smul]
+  right
+  have hT : b ∈ Tb := by
+    by_contra hT
+    exact hw (boundaryWeight_of_notMem hT _)
+  have hρ : g * boundaryRho hG (A b) < 5 / 3 * ϑ := by
+    by_contra hρ
+    refine hw ?_
+    rw [boundaryWeight_of_mem hT]
+    exact boundaryCutoff_eq_one_of_le ((le_div_iff₀ hϑ).2 (not_lt.1 hρ))
+  refine ⟨hT, (mul_le_mul_of_nonneg_left (norm_val_le_boundaryRho _) hg.le).trans_lt hρ, ?_⟩
+  have hmove := norm_val_boundaryShift_sub_le (hG := hG) (H := H b) (X := A b) hg
+    (boundaryWeight_nonneg g ϑ Tb b (A b)) (boundaryWeight_le_one g ϑ Tb b (A b)) (by linarith)
+    (hH.trans hη)
+  rw [← boundaryChange_apply_of_mem (A := A) (ϑ := ϑ) hbS] at hmove
+  refine hmove.trans ?_
+  have := mul_nonneg hg.le (norm_nonneg (val (A b)))
+  nlinarith
 
 /-- **`Ψ_{n+1}` is a Borel function of the boundary field and the variable.** -/
 theorem measurable_boundaryChange (g ϑ : ℝ) (Sb Tb : Set β) :

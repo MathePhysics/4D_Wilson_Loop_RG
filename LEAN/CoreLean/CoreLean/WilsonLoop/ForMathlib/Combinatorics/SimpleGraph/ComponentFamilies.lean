@@ -3,8 +3,6 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
 
-@[expose] public section
-
 /-!
 # Families of components, and the graph of a family of sets
 
@@ -45,9 +43,13 @@ A Mathlib candidate, for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
   component or empty, so the parts touching two cliques are equal or disjoint.
 * `SimpleGraph.sup_fromSets_eq_of_isClique`: the sets of a family which are cliques of `Γ` do not
   change `Γ ⊔ fromSets D`.
+* `SimpleGraph.isComponentFamily_iff_isMergeFamily`: the families of components are the merge
+  families (`Finset.IsMergeFamily`) of adjacency across, `SimpleGraph.adjBetween`.
 * `SimpleGraph.parts_componentsIn_eq_iff`: the components of `s` are a family `S` iff `S` is a
-  family of components with union `s`; `SimpleGraph.componentsInEquiv`: the bijection between
-  finite sets and families of components.
+  family of components with union `s` (the case of `Finset.parts_mergeClasses_eq_iff`);
+  `SimpleGraph.componentsInEquiv`: the bijection between finite sets and families of
+  components.
+* `SimpleGraph.parts_componentsIn_sdiff_sup`: removing components keeps the others.
 * `SimpleGraph.sum_parts_componentsIn_univ`, `SimpleGraph.sum_parts_componentsIn`: a sum over the
   finite sets by their components is a sum over the families of components (all of them, or those
   whose members belong to a given family `P`).
@@ -62,6 +64,8 @@ A Mathlib candidate, for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `def:polymers`, `lem:fluctuation-identity`,
   `eq:marked-polymer-sum`, `eq:fluctuation-polymers`.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -161,104 +165,111 @@ theorem isComponentFamily_insert [DecidableEq α] {C : Finset α} {S : Finset (F
   · rintro ⟨hC', h, hS, hS'⟩
     exact ⟨⟨hC', hS⟩, hS', fun C' h' _ ↦ ⟨h C' h', (h C' h').symm⟩⟩
 
+/-- **Separated finite sets** are disjoint and not adjacent across. -/
+theorem separated_iff_disjoint_and_not_adjBetween {s t : Finset α} :
+    Γ.Separated s t ↔ Disjoint s t ∧ ¬Γ.adjBetween s t := by
+  rw [separated_iff, disjoint_coe]
+  simp
+
+/-- **The families of components are the merge families of adjacency across**
+(`Finset.IsMergeFamily`). -/
+theorem isComponentFamily_iff_isMergeFamily {S : Finset (Finset α)} :
+    Γ.IsComponentFamily S ↔ IsMergeFamily Γ.adjBetween S := by
+  simp only [IsComponentFamily, connected_induce_iff_isMergeConnected,
+    separated_iff_disjoint_and_not_adjBetween]
+  exact ⟨fun h ↦ ⟨h.1, h.2⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+
 /-! ### The components of a finite set form a family of components -/
 
 section Components
 
 variable [DecidableEq α] {s : Finset α} {C C' : Finset α}
 
-/-- **Distinct components are separated.** -/
-theorem separated_of_mem_parts (hC : C ∈ (Γ.componentsIn s).parts)
-    (hC' : C' ∈ (Γ.componentsIn s).parts) (h : C ≠ C') : Γ.Separated C C' := by
-  intro x hx y hy
-  have hxC := ((Γ.componentsIn s).part_eq_of_mem hC hx).symm
-  have hyC' := ((Γ.componentsIn s).part_eq_of_mem hC' hy).symm
-  have hxs := (Γ.componentsIn s).part_subset x (hxC ▸ hx)
-  have hys := (Γ.componentsIn s).part_subset y (hyC' ▸ hy)
-  refine ⟨fun hxy ↦ h (hxC.trans (hxy ▸ hyC'.symm)), fun hxy ↦ h ?_⟩
-  rw [hxC, hyC']
-  exact (Γ.componentsIn s).part_eq_of_mem ((Γ.componentsIn s).part_mem.2 hys)
-    (mem_part_componentsIn.2 ⟨hys, hxs, (hxy.reachableIn hxs hys).symm⟩)
-
-/-- The components of `s` form a family of components. -/
+/-- **The components of `s` form a family of components**: they are the merge classes of
+adjacency across (`componentsIn_eq_mergeClasses`). -/
 theorem isComponentFamily_parts_componentsIn (s : Finset α) :
     Γ.IsComponentFamily (Γ.componentsIn s).parts :=
-  ⟨fun _ hC ↦ connected_induce_of_mem_parts hC,
-    fun _ hC _ hC' h ↦ separated_of_mem_parts hC hC' h⟩
+  isComponentFamily_iff_isMergeFamily.2 <|
+    componentsIn_eq_mergeClasses Γ s ▸ isMergeFamily_parts_mergeClasses s
+
+/-- **Distinct components are separated.** -/
+theorem separated_of_mem_parts (hC : C ∈ (Γ.componentsIn s).parts)
+    (hC' : C' ∈ (Γ.componentsIn s).parts) (h : C ≠ C') : Γ.Separated C C' :=
+  (isComponentFamily_parts_componentsIn s).2 hC hC' h
 
 /-- **The components of `s` are a family `S` iff `S` is a family of components with union
-`s`.** -/
+`s`**: the bijection between the finite sets and the merge families
+(`Finset.parts_mergeClasses_eq_iff`). -/
 theorem parts_componentsIn_eq_iff {S : Finset (Finset α)} :
     (Γ.componentsIn s).parts = S ↔ S.sup id = s ∧ Γ.IsComponentFamily S := by
-  constructor
-  · rintro rfl
-    exact ⟨(Γ.componentsIn s).sup_parts, isComponentFamily_parts_componentsIn s⟩
-  rintro ⟨rfl, hconn, hsep⟩
-  -- the component of a vertex `a` of a member `C` of `S` is `C`
-  have key : ∀ C ∈ S, ∀ a ∈ C, (Γ.componentsIn (S.sup id)).part a = C := by
-    intro C hC a ha
-    have hCs : C ⊆ S.sup id := le_sup (f := id) hC
-    ext x
-    rw [mem_part_componentsIn]
-    refine ⟨fun ⟨_, hx, hax⟩ ↦ hax.mem_of_closed ha fun u hu v hv huv ↦ ?_, fun hx ↦
-      ⟨hCs ha, hCs hx,
-        ((connected_induce_iff_reachableIn.1 (hconn C hC)).2 a ha x hx).mono le_rfl hCs⟩⟩
-    obtain ⟨C', hC', hvC'⟩ := mem_sup.1 hv
-    by_contra hvC
-    exact (hsep hC hC' (fun h ↦ hvC (h ▸ hvC')) u hu v hvC').2 huv
-  ext C
-  constructor
-  · intro hC
-    obtain ⟨a, ha, rfl⟩ := (Γ.componentsIn (S.sup id)).part_surjOn hC
-    obtain ⟨C', hC', haC'⟩ := mem_sup.1 ha
-    exact key C' hC' a haC' ▸ hC'
-  · intro hC
-    obtain ⟨a, ha⟩ := (connected_induce_iff_reachableIn.1 (hconn C hC)).1
-    exact key C hC a ha ▸ (Γ.componentsIn _).part_mem.2 (le_sup (f := id) hC ha)
+  rw [componentsIn_eq_mergeClasses, parts_mergeClasses_eq_iff,
+    isComponentFamily_iff_isMergeFamily, and_comm]
 
 /-- The components of the union of a family of components are its members. -/
 theorem parts_componentsIn_sup {S : Finset (Finset α)} (hS : Γ.IsComponentFamily S) :
     (Γ.componentsIn (S.sup id)).parts = S :=
   parts_componentsIn_eq_iff.2 ⟨rfl, hS⟩
 
-/-- A connected set is its only component. -/
+/-- **The components of `s` without some of its components `F` are the components of `s` which are
+not in `F`** (`Finset.parts_mergeClasses_sdiff_sup`). -/
+theorem parts_componentsIn_sdiff_sup {F : Finset (Finset α)} (hF : F ⊆ (Γ.componentsIn s).parts) :
+    (Γ.componentsIn (s \ F.sup id)).parts = (Γ.componentsIn s).parts \ F := by
+  rw [componentsIn_eq_mergeClasses] at hF
+  rw [componentsIn_eq_mergeClasses, componentsIn_eq_mergeClasses]
+  exact parts_mergeClasses_sdiff_sup hF
+
+/-- A connected set is its only component (`Finset.IsMergeConnected.parts_mergeClasses`). -/
 theorem parts_componentsIn_eq_singleton (h : (Γ.induce (s : Set α)).Connected) :
-    (Γ.componentsIn s).parts = {s} :=
-  parts_componentsIn_eq_iff.2 ⟨sup_singleton, by simpa [IsComponentFamily] using h⟩
+    (Γ.componentsIn s).parts = {s} := by
+  rw [componentsIn_eq_mergeClasses]
+  exact (connected_induce_iff_isMergeConnected.1 h).parts_mergeClasses
 
 variable (Γ) in
 /-- **The bijection between finite sets of vertices and families of components**: a finite set
-goes to its components, a family to its union. -/
-@[simps]
+goes to its components, a family to its union; it is `Finset.mergeClassesEquiv` for adjacency
+across. -/
 noncomputable def componentsInEquiv :
-    Finset α ≃ {S : Finset (Finset α) // Γ.IsComponentFamily S} where
-  toFun s := ⟨(Γ.componentsIn s).parts, isComponentFamily_parts_componentsIn s⟩
-  invFun S := S.1.sup id
-  left_inv s := (Γ.componentsIn s).sup_parts
-  right_inv S := Subtype.ext (parts_componentsIn_sup S.2)
+    Finset α ≃ {S : Finset (Finset α) // Γ.IsComponentFamily S} :=
+  (mergeClassesEquiv Γ.adjBetween).trans <|
+    Equiv.subtypeEquivRight fun _ ↦ isComponentFamily_iff_isMergeFamily.symm
 
-/-- **A sum over finite sets by their components is a sum over families of components.** -/
+@[simp]
+theorem coe_componentsInEquiv_apply (s : Finset α) :
+    (componentsInEquiv Γ s : Finset (Finset α)) = (Γ.componentsIn s).parts := by
+  simp [componentsInEquiv, componentsIn_eq_mergeClasses]
+
+variable (Γ) in
+/-- A finite set is determined by its components. -/
+theorem parts_componentsIn_injective :
+    Function.Injective fun s : Finset α ↦ (Γ.componentsIn s).parts :=
+  fun s t h ↦ (Γ.componentsIn s).sup_parts.symm.trans
+    ((congrArg (·.sup id) h).trans (Γ.componentsIn t).sup_parts)
+
+@[simp]
+theorem componentsInEquiv_symm_apply (S : {S : Finset (Finset α) // Γ.IsComponentFamily S}) :
+    (componentsInEquiv Γ).symm S = S.1.sup id :=
+  rfl
+
+/-- **A sum over finite sets by their components is a sum over families of components**
+(`Finset.sum_parts_mergeClasses_univ`). -/
 theorem sum_parts_componentsIn_univ [Fintype α] [DecidablePred Γ.IsComponentFamily]
     {M : Type*} [AddCommMonoid M] (f : Finset (Finset α) → M) :
     ∑ s, f (Γ.componentsIn s).parts = ∑ S with Γ.IsComponentFamily S, f S := by
-  calc ∑ s, f (Γ.componentsIn s).parts = ∑ S : {S // Γ.IsComponentFamily S}, f S.1 :=
-        (componentsInEquiv Γ).sum_comp fun S ↦ f S.1
-    _ = ∑ S with Γ.IsComponentFamily S, f S := (sum_subtype _ (fun S ↦ by simp) f).symm
+  classical
+  simp_rw [componentsIn_eq_mergeClasses, sum_parts_mergeClasses_univ]
+  exact sum_congr (filter_congr fun _ _ ↦ isComponentFamily_iff_isMergeFamily.symm) fun _ _ ↦ rfl
 
 /-- **A sum over finite sets by their components is a sum over families of components**: for a
 family `P` of finite sets, the sum of `f` at the components of the finite sets whose components
-belong to `P` is the sum of `f` over the subfamilies of `P` which are families of components. -/
+belong to `P` is the sum of `f` over the subfamilies of `P` which are families of components
+(`Finset.sum_parts_mergeClasses`). -/
 theorem sum_parts_componentsIn [Fintype α] [DecidablePred Γ.IsComponentFamily] {M : Type*}
     [AddCommMonoid M] (P : Finset (Finset α)) (f : Finset (Finset α) → M) :
     ∑ s with (Γ.componentsIn s).parts ⊆ P, f (Γ.componentsIn s).parts =
       ∑ S ∈ P.powerset with Γ.IsComponentFamily S, f S := by
-  refine sum_nbij' (fun s ↦ (Γ.componentsIn s).parts) (fun S ↦ S.sup id) (fun s hs ↦ ?_)
-    (fun S hS ↦ ?_) (fun s _ ↦ (Γ.componentsIn s).sup_parts) (fun S hS ↦ ?_) fun _ _ ↦ rfl
-  · simp only [mem_filter, mem_univ, true_and] at hs
-    exact mem_filter.2 ⟨mem_powerset.2 hs, isComponentFamily_parts_componentsIn s⟩
-  · simp only [mem_filter, mem_powerset] at hS
-    simpa only [mem_filter, mem_univ, true_and, parts_componentsIn_sup hS.2] using hS.1
-  · exact parts_componentsIn_sup (mem_filter.1 hS).2
+  classical
+  simp_rw [componentsIn_eq_mergeClasses, sum_parts_mergeClasses]
+  exact sum_congr (filter_congr fun _ _ ↦ isComponentFamily_iff_isMergeFamily.symm) fun _ _ ↦ rfl
 
 end Components
 

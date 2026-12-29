@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 
-@[expose] public section
-
 /-!
 # Upstream's representatives of the space of pairs as ours
 
@@ -35,6 +33,8 @@ their values in `𝔤` once `e^{20 L M B_r α₀} - 1 ≤ r_G`.
 
 * `CoreLean.GaugeGroup.IsLogRadius.mem_lie_of_expU_mem`: `e^{iA} ∈ G` and `e^{‖A‖} - 1 ≤ r_G`
   give `A ∈ 𝔤` (`lem:logarithm`(ii)).
+* `CoreLean.WilsonLoop.formValue_eq_cast`: upstream's second entry is the transported
+  `PairOn.toForm`.
 * `CoreLean.WilsonLoop.pairConfig_eq_cast`, `CoreLean.WilsonLoop.supportedConfigValue_eq_cast`:
   the configurations of the pairs and of the real parts are upstream's, along the equality of
   the sizes.
@@ -48,8 +48,9 @@ their values in `𝔤` once `e^{20 L M B_r α₀} - 1 ≤ r_G`.
 * Conversely, our representatives satisfy the conditions (i), (ii) of upstream's statements on the
   configuration: `IsPairSpaceConfigRep.upstream_eq`, `IsPairSpaceConfigRep.upstream_form_mem`,
   `IsPairSpaceConfigRep.upstream_sup1On_le`, `IsPairSpaceConfigRep.upstream_supGradOn_le` (with
-  `sup1On_formValue_restrictForm_le`, `supGradOn_formValue_restrictForm_le`); the interior bonds
-  are upstream's (`isInteriorBond_fineSet_cast_iff`).
+  `sup1On_formValue_restrictForm_le`, `supGradOn_formValue_restrictForm_le`, and
+  `sup1On_cast_le`, `supGradOn_cast_le` for a transported form); the interior bonds are
+  upstream's (`isInteriorBond_fineSet_cast_iff`).
 * `CoreLean.WilsonLoop.DomainSeq.boxWidth_toSeqDom`,
   `CoreLean.WilsonLoop.Scales.toTorus_eq_empty_iff`.
 * `CoreLean.WilsonLoop.Scales.eta_le_dist_emb_of_forall_dinf_le_one`: a site whose
@@ -79,6 +80,8 @@ their values in `𝔤` once `e^{20 L M B_r α₀} - 1 ≤ r_G`.
 * Core, `def:pair-space`, `eq:pair-space-real`, `def:regular-pairs`(ii), `lem:logarithm`(ii),
   `def:local-divergence-form`.
 -/
+
+@[expose] public section
 
 open Set Complex
 
@@ -233,6 +236,28 @@ theorem Dfw_cast {n' : ℕ} (h : n = n') (a : ℂ) (U : Config N n) (A : Form1 N
   subst h
   rfl
 
+/-- The curl `D_U A` of transported forms along a transported configuration is the transported
+curl. -/
+theorem D1_cast {n' : ℕ} (h : n = n') (a : ℂ) (U : Config N n) (A : Form1 N n) (μ ν : Fin 4)
+    (x : Site n) : D1 a (U.cast h) (Form1.cast h A) μ ν (x.cast h) = D1 a U A μ ν x := by
+  subst h
+  rfl
+
+/-- The second differences `D_U^*D_U A` of transported forms along a transported configuration are
+the transported second differences. -/
+theorem Ds2_D1_cast {n' : ℕ} (h : n = n') (a : ℂ) (U : Config N n) (A : Form1 N n) (μ : Fin 4)
+    (x : Site n) :
+    Ds2 a (U.cast h) (D1 a (U.cast h) (Form1.cast h A)) μ (x.cast h) = Ds2 a U (D1 a U A) μ x := by
+  subst h
+  rfl
+
+/-- The Laplacian of the components of transported forms along a transported configuration is the
+transported Laplacian. -/
+theorem Lap_cast {n' : ℕ} (h : n = n') (a : ℂ) (U : Config N n) (A : Form1 N n) (μ : Fin 4)
+    (x : Site n) : Lap a (U.cast h) (Form1.cast h A μ) (x.cast h) = Lap a U (A μ) x := by
+  subst h
+  rfl
+
 section FineSet
 
 variable [NeZero n] {S' : SeqDom} {h : n = SequenceAverages.N0 S'} {X : Finset (Site n)}
@@ -280,6 +305,16 @@ theorem pairConfig_eq_cast (q : RetainedSmallField.PairOn (N := N) S' X') :
   rw [← Site.cast_cast_symm h y, Config.cast_apply_cast, pairConfig,
     supportedConfigValue_apply_cast hX]
   rfl
+
+/-- **The second entry of a pair is upstream's**, along `h`: upstream's extension by `0` of the
+second entry (`formValue`) is the transport of `PairOn.toForm`. -/
+theorem formValue_eq_cast (q : RetainedSmallField.PairOn (N := N) S' X') :
+    formValue S' X' q.2 = Form1.cast h ((pairOnEquiv hX).symm q).toForm := by
+  funext μ y
+  rw [← Site.cast_cast_symm h y, Form1.cast_apply_cast, formValue_apply_cast hX]
+  by_cases hb : (μ, y.cast h.symm) ∈ bondsIn X
+  · rw [dite_eq_left hb, PairOn.toForm_of_mem _ (b := (μ, _)) hb, pairOnEquiv_symm_J]
+  · rw [dite_eq_right hb, PairOn.toForm_of_notMem _ hb]
 
 /-- A form on the bonds of `X'`, extended by `0` and read back along `h`, at a bond of `X`. -/
 theorem formValue_cast_symm_apply (J : XBonds S' X' → Mat) {b : Fin 4 × Site n}
@@ -340,22 +375,41 @@ theorem formValue_restrictForm_cast (A : Form1 N n) :
   · rw [Form1.restrictOn_apply_of_notMem _ fun hb' ↦ hb (mem_bondsIn.2 hb')]
 
 include hX in
+/-- **The supremum of a transported `1`-form on upstream's bonds of `X'`** is at most a bound
+`c ≥ 0` of the form on the bonds of `X`. -/
+theorem sup1On_cast_le (A : Form1 N n) {c : ℝ} (hc : 0 ≤ c)
+    (hA : ∀ b ∈ bondsIn X, ‖A b.1 b.2‖ ≤ c) : sup1On S' X' (Form1.cast h A) ≤ c := by
+  refine (supOn_le_iff hc).2 fun b hy ↦ ?_
+  obtain ⟨μ, y⟩ := b
+  obtain ⟨x, rfl⟩ : ∃ x : Site n, x.cast h = y := ⟨y.cast h.symm, Site.cast_cast_symm h y⟩
+  dsimp only
+  rw [Form1.cast_apply_cast]
+  exact hA (μ, x) ((cast_mem_supportBondSet_of_eq hX).1 hy)
+
+omit [NeZero n] in
+include hX in
+/-- **The supremum of the gradient of a transported `1`-form on upstream's plaquettes of `X'`**,
+for a transported configuration `V`, is at most a bound `c ≥ 0` of `D_{V,μ} A_ν` at the
+plaquettes `p_{μν}(x)` of `X`. -/
+theorem supGradOn_cast_le (V : Config N n) (A : Form1 N n) {c : ℝ} (hc : 0 ≤ c)
+    (hA : ∀ x μ ν, plaqCorners x μ ν ⊆ X → ‖Dfw (PairConcrete.aC S') V μ (A ν) x‖ ≤ c) :
+    supGradOn S' X' (V.cast h) (Form1.cast h A) ≤ c := by
+  refine (supOn_le_iff hc).2 fun ⟨μ, ν, y⟩ hy ↦ ?_
+  obtain ⟨x, rfl⟩ : ∃ x : Site n, x.cast h = y := ⟨y.cast h.symm, Site.cast_cast_symm h y⟩
+  dsimp only [Transports.gradU]
+  rw [Dfw_cast]
+  exact hA x μ ν ((plaqIn_fineSet_cast_iff hX).1 hy)
+
+include hX in
 /-- **The supremum of a `1`-form on upstream's bonds of `X'`**: `‖A‖_∞` over the bonds of `X'` of
 the transported `A` read on them is at most a bound `c ≥ 0` of `A` on the bonds of `X`. -/
 theorem sup1On_formValue_restrictForm_le (A : Form1 N n) {c : ℝ} (hc : 0 ≤ c)
     (hA : ∀ b ∈ bondsIn X, ‖A b.1 b.2‖ ≤ c) :
     sup1On S' X' (formValue S' X' (restrictForm S' X' (Form1.cast h A))) ≤ c := by
   rw [formValue_restrictForm_cast hX]
-  refine (supOn_le_iff hc).2 fun b hy ↦ ?_
-  obtain ⟨μ, y⟩ := b
-  obtain ⟨x, rfl⟩ : ∃ x : Site n, x.cast h = y := ⟨y.cast h.symm, Site.cast_cast_symm h y⟩
-  have hb : (μ, x) ∈ bondsIn X := (cast_mem_supportBondSet_of_eq hX).1 hy
-  have hb' : (μ, x) ∈ Form1.bondsIn (· ∈ X) := mem_bondsIn.1 hb
-  have e : Form1.cast h (Form1.restrictOn (· ∈ X) A) μ (x.cast h) = A μ x := by
-    rw [Form1.cast_apply_cast, Form1.restrictOn_apply_of_mem A hb']
-  dsimp only
-  rw [e]
-  exact hA (μ, x) hb
+  refine sup1On_cast_le hX _ hc fun b hb ↦ ?_
+  rw [Form1.restrictOn_apply_of_mem A (mem_bondsIn.1 hb)]
+  exact hA b hb
 
 include hX in
 /-- **The supremum of the gradient of a `1`-form on upstream's plaquettes of `X'`**: `‖∇_V A‖_∞`
@@ -366,16 +420,12 @@ theorem supGradOn_formValue_restrictForm_le (V : Config N n) (A : Form1 N n) {c 
     (hc : 0 ≤ c)
     (hA : ∀ x μ ν, plaqCorners x μ ν ⊆ X → ‖Dfw (PairConcrete.aC S') V μ (A ν) x‖ ≤ c) :
     supGradOn S' X' (V.cast h) (formValue S' X' (restrictForm S' X' (Form1.cast h A))) ≤ c := by
-  refine (supOn_le_iff hc).2 fun ⟨μ, ν, y⟩ hy ↦ ?_
-  obtain ⟨x, rfl⟩ : ∃ x : Site n, x.cast h = y := ⟨y.cast h.symm, Site.cast_cast_symm h y⟩
-  have hp : plaqCorners x μ ν ⊆ X := (plaqIn_fineSet_cast_iff hX).1 hy
-  have hmem (z : Site n) (hz : z ∈ plaqCorners _ μ ν) (hz' : z + unit n ν ∈ plaqCorners _ μ ν) :
+  rw [formValue_restrictForm_cast hX]
+  refine supGradOn_cast_le hX V _ hc fun x μ ν hp ↦ le_of_eq_of_le ?_ (hA x μ ν hp)
+  have hmem (z : Site n) (hz : z ∈ plaqCorners x μ ν) (hz' : z + unit n ν ∈ plaqCorners x μ ν) :
       (ν, z) ∈ Form1.bondsIn (· ∈ X) :=
     ⟨hp hz, hp hz'⟩
-  refine le_of_eq_of_le ?_ (hA _ μ ν hp)
-  dsimp only [Transports.gradU]
-  rw [formValue_restrictForm_cast hX]
-  rw [Dfw_cast, Dfw, Dfw, Form1.restrictOn_apply_of_mem _ (hmem _ (by simp [plaqCorners])
+  rw [Dfw, Dfw, Form1.restrictOn_apply_of_mem _ (hmem _ (by simp [plaqCorners])
     (by simp [plaqCorners])), Form1.restrictOn_apply_of_mem _ (hmem _ (by simp [plaqCorners])
     (by simp [plaqCorners]))]
 
@@ -529,9 +579,8 @@ theorem _root_.CoreLean.RetainedSmallField.PairSpaceRep.isPairSpaceConfigRep
     rw [formValue_cast_symm_apply (D.ef_preimage_toTorus X) A' b.2, PairConcrete.aC,
       D.a0_toSeqDom]
     rfl
-  plaq_le p hp := by
-    obtain ⟨hlt, hsub⟩ := mem_plaquettesIn.1 hp
-    have := hrep.real_plaq p.2.1 p.2.2 (p.1.cast D.size_eq_N0) hlt.ne
+  plaq_le x μ ν hμν hsub := by
+    have := hrep.real_plaq μ ν (x.cast D.size_eq_N0) hμν
       ((plaqIn_fineSet_cast_iff (D.ef_preimage_toTorus X)).2 hsub)
     rwa [supportedConfigValue_eq_cast (D.ef_preimage_toTorus X) U hrep.real_mem, plaq_cast,
       D.a0_toSeqDom, D.sp_toSeqDom] at this
@@ -546,7 +595,8 @@ theorem _root_.CoreLean.RetainedSmallField.PairSpaceRep.isPairSpaceConfigRep
         sup1On D.toSeqDom (C.toTorus X) (formValue D.toSeqDom (C.toTorus X) A') :=
       le_supOn (P := fun q : Fin 4 × Site (SequenceAverages.N0 D.toSeqDom) =>
           q.2 ∈ bondsOf (fineSet D.toSeqDom (C.toTorus X)) q.1)
-        (f := fun q => ‖formValue D.toSeqDom (C.toTorus X) A' q.1 q.2‖) (a := (b.1, b.2.cast D.size_eq_N0)) hmem
+        (f := fun q => ‖formValue D.toSeqDom (C.toTorus X) A' q.1 q.2‖)
+        (a := (b.1, b.2.cast D.size_eq_N0)) hmem
     have hform := hrep.form_sup
     rw [D.sp_toSeqDom] at hform
     rw [Form1.cast_apply_eq]

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.Label
 public import CoreLean.WilsonLoop.Core.SiteGraph
 
-@[expose] public section
-
 /-!
 # The new label of the operation on small regions of large fields
 
@@ -33,6 +31,7 @@ With `𝒵` the union of the components of `𝒳`, the new label has
 
 * `CoreLean.WilsonLoop.Label.RChoice`: the sets `𝒳 ⊃ 𝒳₁` of components of `Z_n` which an operation
   treats, with the two properties of the small and old components which the new label needs.
+* `CoreLean.WilsonLoop.Label.treatedRegion`: the set `𝒵 = ⋃_{X ∈ 𝒳} X` of a set of components.
 * `CoreLean.WilsonLoop.Label.RChoice.region`, `.firstRegion`: the sets `𝒵` and `⋃_{X ∈ 𝒳₁} X`.
 * `CoreLean.WilsonLoop.Label.keptCubes`: the union of the cubes of `𝗌_j` in `S_j` which lie in none
   of a family of sets.
@@ -77,6 +76,8 @@ With `𝒵` the union of the components of `𝒳`, the new label has
   relic regions only.
 -/
 
+@[expose] public section
+
 open Finset
 
 namespace CoreLean
@@ -106,13 +107,22 @@ side, and every component of `𝒳` lies at an `ℓ^∞`-distance of at least `M
 of `Z_n`.  Both properties hold for the small and old components of `def:treated-components`
 (`Label.IsSmallOld.isRelicBox`, `Label.IsSmallOld.distGE_Z_sdiff`); that the components are small
 and old is the predicate `Label.RChoice.TreatsSmallOld`, and `Label.RChoice.ofSmallOld` forms the
-choice from them. -/
+choice from them.
+
+The choice records the set of the components which the operation may treat (`treatable`): the
+factor `1 - P_X` of `def:r-operation`(ii) belongs to its components outside `𝒳`
+(`CoreTerm.rDecompositionWeight`), and the new label does not read it.  So one pair `𝒳₁ ⊆ 𝒳`
+belongs to several choices, and the operation sums over those with one given set
+(`Label.SmallOldChoice`). -/
 @[ext]
 structure RChoice where
+  /-- The components which the operation may treat, those outside `𝒳` being left untreated. -/
+  treatable : Finset (Finset (C.pi n ℓ.ord_le).Idx)
   /-- The treated components `𝒳`. -/
   treated : Finset (Finset (C.pi n ℓ.ord_le).Idx)
   /-- The components `𝒳₁ ⊂ 𝒳` of the first class. -/
   first : Finset (Finset (C.pi n ℓ.ord_le).Idx)
+  subset_treatable : treated ⊆ treatable
   treated_subset : treated ⊆ ℓ.largeComponents
   first_subset : first ⊆ treated
   /-- A treated component of the second class is a box of at most `100` cubes of `𝗋_n` per
@@ -123,11 +133,13 @@ structure RChoice where
   distGE : ∀ X ∈ treated, DistGE (C.M * C.R n * C.L ^ n) ((C.pi n ℓ.ord_le).unionSites X)
     (ℓ.Z n \ (C.pi n ℓ.ord_le).unionSites X)
 
-/-- The operation which treats no component. -/
+/-- The operation which may treat no component. -/
 @[simps]
 def RChoice.empty : ℓ.RChoice where
+  treatable := ∅
   treated := ∅
   first := ∅
+  subset_treatable := Subset.rfl
   treated_subset := empty_subset _
   first_subset := Subset.rfl
   isRelicBox _ h := absurd h (notMem_empty _)
@@ -135,20 +147,42 @@ def RChoice.empty : ℓ.RChoice where
 
 instance : Inhabited ℓ.RChoice := ⟨RChoice.empty ℓ⟩
 
+/-- **The set `𝒵 = ⋃_{X ∈ 𝒳} X`** of a set `𝒳` of components of `Z_n` (Core, `def:r-operation`,
+`eq:chain-regions`): the set of the treated components of an operation (`RChoice.region`). -/
+def treatedRegion (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) : Finset (Site C.size) :=
+  (C.pi n ℓ.ord_le).unionSites (𝒳.biUnion id)
+
+variable {ℓ} in
+theorem mem_treatedRegion {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {x : Site C.size} :
+    x ∈ ℓ.treatedRegion 𝒳 ↔ ∃ X ∈ 𝒳, x ∈ (C.pi n ℓ.ord_le).unionSites X := by
+  simp [treatedRegion, mem_unionSites]
+
+variable {ℓ} in
+/-- A component of `𝒳` lies in `𝒵`. -/
+theorem unionSites_subset_treatedRegion {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳) :
+    (C.pi n ℓ.ord_le).unionSites X ⊆ ℓ.treatedRegion 𝒳 :=
+  fun _ hx ↦ mem_treatedRegion.2 ⟨X, hX, hx⟩
+
+/-- `𝒵` is a union of cubes of `π_n`. -/
+theorem isUnion_treatedRegion (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) :
+    (C.pi n ℓ.ord_le).IsUnion (ℓ.treatedRegion 𝒳) :=
+  isUnion_unionSites _
+
 namespace RChoice
 
 variable {ℓ} (ρ : ℓ.RChoice)
 
 /-- The union `𝒵` of the treated components. -/
-def region : Finset (Site C.size) := (C.pi n ℓ.ord_le).unionSites (ρ.treated.biUnion id)
+def region : Finset (Site C.size) := ℓ.treatedRegion ρ.treated
 
 /-- The union `⋃_{X ∈ 𝒳₁} X` of the components of the first class. -/
 def firstRegion : Finset (Site C.size) := (C.pi n ℓ.ord_le).unionSites (ρ.first.biUnion id)
 
 /-- The sites of `𝒵` are those of the treated components. -/
 theorem mem_region {x : Site C.size} :
-    x ∈ ρ.region ↔ ∃ X ∈ ρ.treated, x ∈ (C.pi n ℓ.ord_le).unionSites X := by
-  simp [region, mem_unionSites]
+    x ∈ ρ.region ↔ ∃ X ∈ ρ.treated, x ∈ (C.pi n ℓ.ord_le).unionSites X :=
+  mem_treatedRegion
 
 /-- The sites of `⋃_{X ∈ 𝒳₁} X` are those of the components of the first class. -/
 theorem mem_firstRegion {x : Site C.size} :
@@ -157,7 +191,8 @@ theorem mem_firstRegion {x : Site C.size} :
 
 /-- A treated component lies in `𝒵`. -/
 theorem unionSites_subset_region {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated) :
-    (C.pi n ℓ.ord_le).unionSites X ⊆ ρ.region := fun _ hx ↦ ρ.mem_region.2 ⟨X, hX, hx⟩
+    (C.pi n ℓ.ord_le).unionSites X ⊆ ρ.region :=
+  unionSites_subset_treatedRegion hX
 
 /-- The components of the first class lie in `𝒵`. -/
 theorem firstRegion_subset_region : ρ.firstRegion ⊆ ρ.region := fun _ hx ↦ by
@@ -165,7 +200,7 @@ theorem firstRegion_subset_region : ρ.firstRegion ⊆ ρ.region := fun _ hx ↦
   exact ρ.mem_region.2 ⟨X, ρ.first_subset hX, hx⟩
 
 /-- `𝒵` is a union of cubes of `π_n`. -/
-theorem isUnion_region : (C.pi n ℓ.ord_le).IsUnion ρ.region := isUnion_unionSites _
+theorem isUnion_region : (C.pi n ℓ.ord_le).IsUnion ρ.region := ℓ.isUnion_treatedRegion _
 
 /-- `⋃_{X ∈ 𝒳₁} X` is a union of cubes of `π_n`. -/
 theorem isUnion_firstRegion : (C.pi n ℓ.ord_le).IsUnion ρ.firstRegion := isUnion_unionSites _
@@ -597,7 +632,7 @@ theorem rLabel_confinedRelics (h : ℓ.ConfinedRelics) : (ℓ.rLabel ρ hLR).Con
 /-- The operation which treats nothing has `𝒵 = ∅`. -/
 @[simp]
 theorem RChoice.region_empty : (RChoice.empty ℓ).region = ∅ := by
-  simp [RChoice.region, unionSites_empty]
+  simp [RChoice.region, treatedRegion, unionSites_empty]
 
 /-- The operation which treats nothing has no components of the first class. -/
 @[simp]

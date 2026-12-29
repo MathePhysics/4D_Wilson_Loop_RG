@@ -2,8 +2,6 @@ module
 
 public import CoreLean.P3S1
 
-@[expose] public section
-
 /-!
 # Pair settings from numbers that do not depend on the torus
 
@@ -27,6 +25,10 @@ constants `P` (`PairSettingNumbers`) determine `m_c` and a threshold, and every 
   the threshold `max{M_*(κ₁), 2(27 + L)M_c}` for the block size.
 * `PairSettingNumbers.toPairSetting`: upstream's `PairSetting` of the numbers on a torus whose block
   size is above the threshold.
+* `PairSettingNumbers.IsAdmissible`: the conditions on the numbers under which upstream's
+  `prop_polarisation` applies: `P` good, `ϱ ≤ ϱ_b` and `β_d ≤ β_b`.
+* `polarisationKappa`: the threshold of the decay rate `κ` of the families of regular terms in
+  upstream's `Cover.infinite_volume_coefficient`.
 
 ## Main statements
 
@@ -40,8 +42,8 @@ constants `P` (`PairSettingNumbers`) determine `m_c` and a threshold, and every 
   `M_c`.
 * `PairSettingNumbers.two_mul_pow_mc_le_pow_mM`: `2(27 + L)M_c ≤ M`, the condition on the block
   size of upstream's `prop_polarisation` and `zone_chart_univ`.
-* `PairSettingNumbers.exists_ϱ_le_βd_le_le_mc`: numbers exist with `ϱ ≤ ϱ_b` and `β_d ≤ β_b`, the
-  two remaining conditions of `prop_polarisation`, and with `M_c` as large as wanted.
+* `PairSettingNumbers.exists_isAdmissible_le_mc`: for good constants admissible numbers exist, with
+  `M_c` as large as wanted.
 
 ## Implementation notes
 
@@ -53,7 +55,7 @@ constants `P` (`PairSettingNumbers`) determine `m_c` and a threshold, and every 
   give the existence of `M_c` (`exists_condition_pow`), which `Nat.find` needs.  `R₂ ≥ 1` (which
   `P.Good` gives) makes `M₁ < M_c`.
 * `M_c` is the least power for the numbers, but every larger power is the `M_c` of other numbers:
-  `ϱ_b` enters only through `ϱ_b ≤ 27 M_c` (`exists_ϱ_le_βd_le_le_mc`).  The Core's results need
+  `ϱ_b` enters only through `ϱ_b ≤ 27 M_c` (`exists_isAdmissible_le_mc`).  The Core's results need
   the block size `M` large compared with `M_c` (`def:block-size`), and their proofs hold for every
   `M_c` large enough.
 * The pair spaces of a setting (`pairSpace`) read `β_d`, `B_r`, `P` and `m_c` only; the other
@@ -64,6 +66,8 @@ constants `P` (`PairSettingNumbers`) determine `m_c` and a threshold, and every 
 * Core `def:minimal-sequence`, `eq:layer-condition`, `eq:layer-condition-operators`,
   `eq:layer-condition-walks`, `def:block-size`, `def:pair-space`, `def:derived-minimiser`.
 -/
+
+@[expose] public section
 
 open Filter
 
@@ -315,14 +319,39 @@ end toPairSetting
 
 end PairSettingNumbers
 
-/-- **Numbers with `ϱ ≤ ϱ_b`, `β_d ≤ β_b` and `M_c ≥ L^m` exist** for constants with `R₂ ≥ 1` and
-`L ≥ 3`, for every `m`: the two conditions of upstream's `prop_polarisation` on the numbers, with a
-block size `M_c` as large as wanted.  The free numbers are chosen as `1`, except
-`ϱ_b = max{ϱ, 27 L^m}` (then `ϱ_b ≤ 27 M_c` gives `M_c ≥ L^m`), `β_d = β_b`, and those identified
-with the numbers of `P`. -/
-theorem PairSettingNumbers.exists_ϱ_le_βd_le_le_mc (P : DerivedConstants hG L) (h3 : 3 ≤ L)
-    (hR₂ : 1 ≤ P.R₂) (m : ℕ) :
-    ∃ A : PairSettingNumbers P, P.ϱ ≤ A.layer.ϱb ∧ A.βd ≤ P.βb ∧ m ≤ A.mc := by
+/-! ### The conditions of the polarisation -/
+
+/-- **The numbers `A` of a pair setting for the constants `P` are admissible**: the conditions of
+upstream's `prop_polarisation` and `Cover.infinite_volume_coefficient` (Core `prop:polarisation`,
+`cor:infinite-volume-coefficient`) which do not involve the torus: the derived constants are good,
+`ϱ ≤ ϱ_b` and `β_d ≤ β_b`. -/
+structure PairSettingNumbers.IsAdmissible {P : DerivedConstants hG L} (A : PairSettingNumbers P) :
+    Prop where
+  /-- The derived constants are good. -/
+  good : P.Good
+  /-- `ϱ ≤ ϱ_b`. -/
+  ϱ_le : P.ϱ ≤ A.layer.ϱb
+  /-- `β_d ≤ β_b`. -/
+  βd_le : A.βd ≤ P.βb
+
+/-- **The threshold `2⁹(6 log 2 + 1) + 2 + 2⁷` of the decay rate `κ`** of a family of regular terms
+in Core `lem:polarisation-covering` and `cor:infinite-volume-coefficient` (upstream's
+`Cover.infinite_volume_coefficient`).  It is `2⁷` more than the threshold of `prop:polarisation`.
+The Core's families have `κ ≥ κ₃ = max{10κ₂, 2¹⁵}` (`thm:small-field-step`), above it.  It is not
+related to the rate `PairSettingNumbers.κ₁` of `def:block-size`. -/
+def polarisationKappa : ℝ := 2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7
+
+/-- The threshold is above that of Core `prop:polarisation` (upstream's `prop_polarisation`). -/
+theorem le_polarisationKappa : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ polarisationKappa :=
+  le_add_of_nonneg_right (by positivity)
+
+/-- **Admissible numbers with `M_c ≥ L^m` exist** for good constants and `L ≥ 3`, for every `m`: the
+conditions of upstream's `prop_polarisation` on the numbers, with a block size `M_c` as large as
+wanted.  The free numbers are chosen as `1`, except `ϱ_b = max{ϱ, 27 L^m}` (then `ϱ_b ≤ 27 M_c`
+gives `M_c ≥ L^m`), `β_d = β_b`, and those identified with the numbers of `P`. -/
+theorem PairSettingNumbers.exists_isAdmissible_le_mc {P : DerivedConstants hG L} (hP : P.Good)
+    (h3 : 3 ≤ L) (m : ℕ) : ∃ A : PairSettingNumbers P, A.IsAdmissible ∧ m ≤ A.mc := by
+  have hR₂ : 1 ≤ P.R₂ := by have := hP.2.2.1; omega
   let A : PairSettingNumbers P :=
     { three_le_L := h3
       one_le_R₂ := hR₂
@@ -345,7 +374,7 @@ theorem PairSettingNumbers.exists_ϱ_le_βd_le_le_mc (P : DerivedConstants hG L)
         one_pos, one_pos, one_pos, one_pos⟩
       κ₁ := 1
       one_le_κ₁ := le_rfl }
-  refine ⟨A, le_max_left _ _, le_rfl, ?_⟩
+  refine ⟨A, ⟨hP, le_max_left _ _, le_rfl⟩, ?_⟩
   have h : 27 * (L : ℝ) ^ m ≤ 27 * (L : ℝ) ^ A.mc :=
     (le_max_right _ _).trans A.isLayerBlockSize_mc.1.ϱb_le
   have hL : (1 : ℝ) < L := by exact_mod_cast A.one_lt_L

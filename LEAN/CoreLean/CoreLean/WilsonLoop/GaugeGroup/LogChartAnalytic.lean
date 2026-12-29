@@ -3,8 +3,6 @@ module
 public import CoreLean.ChartLog
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 
-@[expose] public section
-
 /-!
 # The logarithm `(1/i) log` of the gauge group is analytic near `1`
 
@@ -17,7 +15,8 @@ the open ball at `p₀`, the logarithm `p ↦ (1/i) log W(p)` is real analytic a
 ## Main statements
 
 * `CoreLean.GaugeGroup.LieSpace.logChart_one`: `(1/i) log 1 = 0`;
-  `CoreLean.GaugeGroup.LieSpace.expChart_logChart`: `e^{i (1/i) log W} = W` near `1`.
+  `CoreLean.GaugeGroup.LieSpace.expChart_logChart`: `e^{i (1/i) log W} = W` near `1`;
+  `CoreLean.GaugeGroup.LieSpace.norm_val_logChart_le`: `‖(1/i) log W‖ ≤ (π/2) ‖W - 1‖` near `1`.
 * `CoreLean.GaugeGroup.LieSpace.analyticAt_logChart_comp`: the analyticity along families in the
   open ball `‖W(p₀) - 1‖ < r_G`.
 * `CoreLean.GaugeGroup.LieSpace.analyticAt_logChart_comp_of_eq_one`: the case `W(p₀) = 1`.
@@ -32,6 +31,8 @@ series `LogM` is holomorphic on `‖W - 1‖ < 1` (`analyticOnNhd_LogM`).
 
 * Core `lem:logarithm`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator
@@ -59,6 +60,14 @@ theorem expChart_logChart (hr : G.IsLogRadius r) {W : G.carrier}
   rw [coe_expChart, expU_val, val_logChart_eq_smul_logM hr hW, smul_smul,
     show Complex.I * (1 / Complex.I) = 1 by field_simp, one_smul,
     exp_LogM (hW.trans_lt hr.lt_one)]
+
+/-- **`‖(1/i) log W‖ ≤ (π/2) ‖W - 1‖` near `1`** (Core `lem:logarithm`(ii), (iii)): on the ball
+`‖W - 1‖ ≤ r_G` of `G`, the logarithm read in `𝔤` (`logChart`) is at most `(π/2) ‖W - 1‖`. -/
+theorem norm_val_logChart_le (hr : G.IsLogRadius r) {W : G.carrier}
+    (hW : ‖((W : GLN) : Mat) - 1‖ ≤ r) :
+    ‖val (logChart hG W)‖ ≤ Real.pi / 2 * ‖((W : GLN) : Mat) - 1‖ := by
+  rw [val_logChart_eq_smul_logM hr hW]
+  exact hr.norm_smul_logM_le W.2 hW
 
 /-- **The logarithm is analytic along analytic families near `1`** (Core `lem:logarithm`): if the
 values `W(p) ∈ G` are real analytic at `p₀` and `‖W(p₀) - 1‖ < r_G`, then `p ↦ (1/i) log W(p)`,

@@ -255,7 +255,7 @@ theorem IsLevelFamily.eventually_eq_polPhi [ConnectedSpace G.carrier]
       polPhi _ c T.E (zoneField _ Q (Nat.succ_le_succ j.is_le) (P.nn_levelSeqDom j.is_le) B) +
         const := by
   have hc' := (tendsto_zoneField Q _ (P.nn_levelSeqDom j.is_le)).eventually hc
-  filter_upwards [P.eventually_levelMinimiser_eq_gauge_zoneE R₀ hR₀ P₀ hP₀ hm j.is_le Q hSame hϱ
+  filter_upwards [P.eventually_levelMinimiser_eq_gauge_zoneE R₀ hR₀ P₀ hP₀ j.is_le Q hSame hϱ
     hM c, hT, hc'] with B hU hf hB
   obtain ⟨w, hw, hU⟩ := hU
   rw [hf]

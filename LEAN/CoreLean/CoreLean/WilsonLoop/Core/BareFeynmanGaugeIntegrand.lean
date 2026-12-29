@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CosetOperatorTranslation
 public import CoreLean.WilsonLoop.Core.BareFamilyCovariance
 public import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
 public import CoreLean.WilsonLoop.Core.StencilSymbol

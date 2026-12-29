@@ -278,12 +278,12 @@ theorem exists_norm_polarisation_windowCosetTerm_le [ConnectedSpace G.carrier] :
         addOrderOf (fun i ↦ (p i : Real.Angle)) := fun j ↦ by
     obtain ⟨hc3, hs3⟩ := hC₃ m hm j q
     rw [hN] at hc3 hs3
-    have hC : 0 ≤ C₁ := (hC₁ m hm j).nonneg
+    have hC : 0 ≤ C₁ := (hC₁ m j).nonneg
     have hKc : 0 ≤ (L : ℝ) ^ 3 * C₁ + ((L : ℝ) ^ 3) ^ 2 * C₁ ^ 2 := by positivity
     have hKs : 0 ≤ γ₀⁻¹ * C₁ + γ₀⁻¹ ^ 2 * C₁ ^ 2 := by positivity
     refine (P.norm_polarisation_levelBlochLogNormalisation_le j _ _ _ _
-      (norm_planeWaveAverage_le q) hγ₀ (hc n m hm j) (hs n m hm j) (hc0 n m hm j) (hγ n m hm j)
-      (hpos n m hm j) (hC₁ m hm j)).trans ?_
+      (norm_planeWaveAverage_le q) hγ₀ (hc n m j) (hs n m j) (hc0 n m j) (hγ n m j)
+      (hpos n m j) (hC₁ m j)).trans ?_
     have hds : (0 : ℝ) ≤ Module.finrank ℝ ((P.levelStarRep n m j j.is_le
       (P.levelTranslationHom n m j)).blochBlock (planeWave q) ((planeWave q).blochPair 0)) :=
       Nat.cast_nonneg _
@@ -295,7 +295,7 @@ theorem exists_norm_polarisation_windowCosetTerm_le [ConnectedSpace G.carrier] :
           (P.chainLandauConfig n m (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q B))
             ((planeWave q).blochPair 0)‖ := by
         rw [← polarisation_sum _ fun (j : Fin (n + 1)) _ ↦
-          (han n m hm _ (j : ℕ) j.is_le _ _ _ hO).contDiffAt]
+          (han n m _ (j : ℕ) j.is_le _ _ _ hO).contDiffAt]
         rfl
     _ ≤ ∑ _j : Fin (n + 1), C₃ * ((L : ℝ) ^ 3 * C₁ + ((L : ℝ) ^ 3) ^ 2 * C₁ ^ 2 +
           (γ₀⁻¹ * C₁ + γ₀⁻¹ ^ 2 * C₁ ^ 2)) * addOrderOf (fun i ↦ (p i : Real.Angle)) :=

@@ -266,7 +266,7 @@ theorem biUnion_pairs (hΛ : Λ ⊆ Ω) (hΩ : Ω ∈ ℓ.newRegions hk) {φ : t
       · exact mem_compl.1 (h1 h4) hc
       · obtain ⟨P₀, -, Q₀, -, h5⟩ := mem_newRegions.1 hΩ
         exact notMem_newΩ_iff.2 (Or.inr (Or.inr h4)) (h5 ▸ hΛ hc)
-    · obtain ⟨X, hX, hcX⟩ := exists_mem_touchComponents hc
+    · obtain ⟨X, hX, hcX⟩ := exists_mem_touchComponents (mem_compl.2 hc)
       rw [mem_newΩ_iff hX h1 h2 hcX, e1 ⟨X, hX⟩, e2 ⟨X, hX⟩]
       exact (h ⟨X, hX⟩).2.2.2.2 c hcX
 
@@ -288,7 +288,7 @@ theorem sum_zetaPart_eq_prod (hΛ : Λ ⊆ Ω) (hΩ : Ω ∈ ℓ.newRegions hk) 
     ext c
     simp only [mem_biUnion, mem_univ, true_and, mem_filter]
     refine ⟨fun ⟨_, h, _⟩ => h, fun h => ?_⟩
-    obtain ⟨X, hX, hcX⟩ := exists_mem_touchComponents (mem_compl.1 (hT (cover_subset_meet _ (mem_cover.2 ⟨c, h, rfl⟩))))
+    obtain ⟨X, hX, hcX⟩ := exists_mem_touchComponents (hT (cover_subset_meet _ (mem_cover.2 ⟨c, h, rfl⟩)))
     exact ⟨⟨X, hX⟩, h, hcX⟩
   refine sum_bij' (fun x _ X => (x.1.filter (sCube hk · ∈ X.1), x.2.filter (sCube hk · ∈ X.1)))
     (fun φ _ => ⟨univ.biUnion fun X => (φ X).1, univ.biUnion fun X => (φ X).2⟩) (fun x hx => ?_) (fun φ hφ => ?_) (fun x hx => ?_) (fun φ hφ => ?_)

@@ -214,9 +214,8 @@ theorem eventually_isRegularStep_Mpow_chainLandauConfig [ConnectedSpace G.carrie
             (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
               (Average.InBall P.r) Average.logU
               (P.towerConfig n m (P.chainLandauConfig n m B)) j) := by
-  filter_upwards [eventually_isGField_levelLandauConfig, eventually_tendsto_Mpow_chainLandauConfig]
-    with P hG hM n m hm
-  filter_upwards [hG n m hm n le_rfl, eventually_all.2 fun j : Fin (n + 1) ↦
+  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m hm
+  filter_upwards [P.eventually_isGField_levelLandauConfig n m n le_rfl, eventually_all.2 fun j : Fin (n + 1) ↦
     (hM n m j (by omega)).eventually (eventually_isRegularStep_nhds_one G G.isClosed_mats
       P.isLogRadius.pos _ _ _ j)] with B hGB hB j hj
   exact hB ⟨j, by omega⟩ (isGField_Mpow_inBall P.isLogRadius (show j ≤ n + 1 by omega)
@@ -421,7 +420,7 @@ theorem eventually_isLinearGaugeSetting_chainLandauConfig [ConnectedSpace G.carr
     eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig,
     eventually_surjective_seqComp_chainLevelStep_chainLandauConfig]
     with P hinv hint hreg hinj hpos hsurj n m hm
-  filter_upwards [hinv n m hm n le_rfl, hint n m hm, hreg n m hm, hinj n m hm, hpos n m hm,
+  filter_upwards [hinv n m n le_rfl, hint n m hm, hreg n m hm, hinj n m hm, hpos n m hm,
     hsurj n m hm] with B hB hBint hBreg hBinj hBpos hBsurj H _ _ θ ψ₀ hθ O hO j hj
   have hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m (P.chainLandauConfig n m B) (θ y) :=
     fun y hy ↦ hB (θ y) (hθ y hy)
@@ -476,7 +475,7 @@ theorem eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor
     eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig,
     eventually_isLinearGaugeSetting_chainLandauConfig]
     with P hinv hint hset n m hm
-  filter_upwards [hinv n m hm n le_rfl, hint n m hm, hset n m hm]
+  filter_upwards [hinv n m n le_rfl, hint n m hm, hset n m hm]
     with B hB hBint hBset H _ _ θ ψ₀ hθ O hO j hj
   have hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m (P.chainLandauConfig n m B) (θ y) :=
     fun y hy ↦ hB (θ y) (hθ y hy)

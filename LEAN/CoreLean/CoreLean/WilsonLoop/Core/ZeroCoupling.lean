@@ -1,12 +1,11 @@
 module
 
-public import CoreLean.WilsonLoop.Core.GaussianNormalisation
+public import CoreLean.WilsonLoop.Core.GaussianNormalisationReparam
 public import CoreLean.WilsonLoop.Core.MeanTransport
 public import CoreLean.WilsonLoop.Core.Minimiser
 public import CoreLean.WilsonLoop.Core.Polarisation
+public import CoreLean.WilsonLoop.Core.TorusBackgroundSetting
 public import CoreLean.WilsonLoop.Core.TorusChain
-
-@[expose] public section
 
 /-!
 # The coefficients `b_{k+1}` at zero coupling
@@ -39,6 +38,9 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
   objects above take (`r_G`, the numbers of `thm:minimiser`, `M = L^e`, `R`), with the conditions
   of the setting of a step; `ZeroCouplingSetting.regime G L`: the filter of the settings with
   `a^v_1` small and `M` large.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.levelTorus`: the torus sequence
+  `𝕋 = Ω_1 = ⋯ = Ω_{j+1}` of the level `j + 1 ≤ n + 1` on the torus `𝕋_m` of the chain for the step
+  `n + 1`; `chainTorus` is that of the last level.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelMinimiser`,
   `CoreLean.WilsonLoop.ZeroCouplingSetting.levelNormalisation`,
   `CoreLean.WilsonLoop.ZeroCouplingSetting.levelUnitData`,
@@ -60,8 +62,12 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.eventually_regime_iff`,
   `CoreLean.WilsonLoop.ZeroCouplingSetting.regime_neBot`: what `∀ᶠ P in regime G L` says, and the
   existence of settings (`exists_isMinimalOrbit`).
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.fitsBlock_of_admitsStep`: on a torus of the chain which
-  admits the step, the sequences of domains fit the numbers of `thm:minimiser` of the setting.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_minimiserThresholds_regime`: the existence of
+  settings whose numbers of `thm:minimiser` are beyond given thresholds.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.admitsStep_chainScales`: every torus of the chain of a
+  setting admits the step.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.fitsBlock_chainScales`: on every torus of the chain,
+  the sequences of domains fit the numbers of `thm:minimiser` of the setting.
 * `CoreLean.WilsonLoop.DomainSeq.movedMinimiser_one_zero`,
   `CoreLean.WilsonLoop.torusMovedMinimiser_zero`,
   `CoreLean.WilsonLoop.ZeroCouplingSetting.levelMinimiserField_zero`,
@@ -71,8 +77,12 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
   `𝖼(𝕋)` of the step are all the bonds of `T^{(n+1)}`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelNormalisation_eq`: the closed form
   `Z^{(j)} = ∏_c |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA` on the tori of the chain, in a real setting.
-* Sorried, about the defined objects: `eventuallyConst_zeroCouplingCoeff`, `b` does not depend on
-  the setting ([WL] `eq:beta-split`).
+* `CoreLean.WilsonLoop.zeroCouplingFunction_congr_params`, `zeroCouplingMoment_congr`,
+  `zeroCouplingCoeff_congr`: `F_m`, its moments and `b` do not depend on the block size `L^e` and
+  the separation `R` of the setting ([WL] `eq:beta-split`).
+* `CoreLean.WilsonLoop.zeroCouplingMoment_eq`, `zeroCouplingCoeff_eq`,
+  `eventuallyConst_zeroCouplingCoeff`: for a connected group the moments and `b` do not depend on
+  the setting at all ([WL] `eq:beta-split`).
 
 The statements below are proved at every level `j + 1 ≤ n + 1` of the torus of the step `n + 1`,
 those about `F_m` being their last level.  That `Z^{(j)}(U_{j+1}(e^{iB})) > 0` for `B` near `0`
@@ -106,7 +116,7 @@ constant gauge transformations and the lattice symmetries of `T^{(j+1)}`,
   the radius `r_G`, the numbers of `thm:minimiser` (`MinimiserConstants`), the block size `L^e`
   and the separation `R`; the transport rule is the mean rule of the step
   (`TransportRule.mean`).  [WL] says that `b_{k+1}` is determined by `L`, `G`, the averages and
-  `k`; that it does not depend on the setting is `eventuallyConst_zeroCouplingCoeff` (owed).  The
+  `k`; that it does not depend on the setting is `eventuallyConst_zeroCouplingCoeff`.  The
   statements hold for the settings with `a^v_1` small and `M` large (`regime`), in the form of the
   statements about the steps (`StepPoint.blockSmallSteps`).
 * **Total definitions.**  `F` is total: the minimiser is `1` off regular data, `Z = 0` off the
@@ -126,6 +136,8 @@ constant gauge transformations and the lattice symmetries of `T^{(j+1)}`,
 * Core, `eq:moved-minimiser`, `thm:background-field`, `def:polarisation`,
   `cor:infinite-volume-coefficient`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology
@@ -276,6 +288,26 @@ def zeroCouplingFunction (B : Fin 4 × Site (S.cellNum (n + 1)) → LieSpace hG)
   Real.log (gaussianNormalisation hG S e he R r n hn
     (torusMovedMinimiser hr hG S e he R a₀v a₁v n hn B))
 
+/-- **`B ↦ log Z^{(n)}(U_{n+1}(e^{iB}))` does not depend on the block size and the separation of
+the torus sequence** (Core `def:polarisation`: the domains are the full torus): neither the
+minimiser `U_{n+1}(e^{iB})` nor `Z^{(n)}` does (`gaussianNormalisation_congr_params`). -/
+theorem zeroCouplingFunction_congr_params {e' R' : ℕ} [NeZero R'] (he' : e' ≤ S.mT) :
+    zeroCouplingFunction hr hG S e he R a₀v a₁v n hn =
+      zeroCouplingFunction hr hG S e' he' R' a₀v a₁v n hn := by
+  funext B
+  exact congrArg Real.log (gaussianNormalisation_congr_params hG S he he' (R' := R') r n hn _)
+
+variable {S e R} in
+/-- **The polarisation coefficient of `B ↦ log Z^{(n)}(U_{n+1}(e^{iB}))` on equal scales with
+equal radii**: a congruence for the dependent arguments, the scales and the radius of the
+logarithm. -/
+theorem polarisationBeta_zeroCouplingFunction_congr {S' : Scales} (hS : S = S') {r' : ℝ}
+    (hr' : G.IsLogRadius r') (hrr : r = r') (he' : e ≤ S'.mT) (hn' : n + 1 ≤ S'.k) :
+    polarisationBeta (d := 2) (zeroCouplingFunction hr hG S e he R a₀v a₁v n hn) =
+      polarisationBeta (d := 2) (zeroCouplingFunction hr' hG S' e he' R a₀v a₁v n hn') := by
+  subst hS hrr
+  rfl
+
 end Moved
 
 /-! ### The setting -/
@@ -287,8 +319,8 @@ variable [NeZero N]
 its conclusion holds (`IsMinimalOrbit`), and a block size `M = L^e` and a separation `R` of the
 sequences of domains which fit `K` (`MinimiserConstants.Fits`, except the size of the torus, which
 the chain makes large) with `R ≥ 27` (Core, `def:step-setting`).  The transport rule is the mean
-rule.  [WL] fixes these numbers once for the construction; `b` should not depend on them
-(`eventuallyConst_zeroCouplingCoeff`).
+rule.  [WL] fixes these numbers once for the construction; `b` does not depend on them
+(`zeroCouplingCoeff_eq`).
 
 The bound `L ≥ 49` is the Core's from `sec:cluster-expansion` on (`lem:activity-sum`), under
 which it states `lem:pair-terms`; the Core assumes `L ≥ 28` from `sec:small-field` on, where the
@@ -341,6 +373,20 @@ theorem three_le_L : 3 ≤ L :=
 abbrev chainScales (n m : ℕ) : Scales :=
   Scales.torusChain L P.odd_L P.three_le_L n P.e m
 
+/-- **The torus sequence of the level `j + 1 ≤ n + 1`** on the torus `𝕋_m` of the chain for the
+step `n + 1`: the sequence `𝕋 = Ω_1 = ⋯ = Ω_{j+1}`, `Ω_i = ∅` for `i > j + 1`, with the single
+layer `Γ_{j+1} = T^{(j+1)}` (`DomainSeq.torus`), the block size `L^e` and the separation `R` of the
+setting.  The moved minimiser `levelMinimiser` and the configuration in the Landau gauge of the
+level are read on it; at `j = n` it is `chainTorus`. -/
+abbrev levelTorus (n m j : ℕ) (hj : j ≤ n) :
+    DomainSeq (P.chainScales n m) P.e Scales.le_mT_torusChain P.R :=
+  DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1) (Nat.succ_le_succ hj)
+
+/-- **The torus sequence of the step `n + 1`** on the torus `𝕋_m` of the chain: the sequence of the
+last level (`levelTorus`), `𝕋 = Ω_1 = ⋯ = Ω_{n+1}` with the single layer `Γ_{n+1} = T^{(n+1)}`. -/
+abbrev chainTorus (n m : ℕ) : DomainSeq (P.chainScales n m) P.e Scales.le_mT_torusChain P.R :=
+  P.levelTorus n m n le_rfl
+
 /-- **`U_{j+1}(e^{iB})` at the level `j + 1 ≤ n + 1`** on the torus `𝕋_m` of the chain for the step
 `n + 1` (`torusMovedMinimiser` with the torus sequence `𝕋 = Ω_1 = ⋯ = Ω_{j+1}`), at the numbers of
 the setting, for the unit fields `B` of `T^{(j+1)}`.  At `j = n` it is `chainMinimiser`. -/
@@ -367,8 +413,7 @@ def levelMinimiserField (n m j : ℕ) (hj : j ≤ n)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
     GField G (P.chainScales n m).size :=
   stepBackgroundField P.isLogRadius
-    (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      (Nat.succ_le_succ hj)) Finset.univ G.lieInput_of_compactSpace
+    (P.levelTorus n m j hj) Finset.univ G.lieInput_of_compactSpace
     (TransportRule.mean (P.chainScales n m) P.isLogRadius G.lieInput_of_compactSpace)
     P.K.a₀v P.K.a₁v (Data.expLayer G.lieInput_of_compactSpace (j + 1) B)
 
@@ -413,8 +458,7 @@ abbrev levelUnitData (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n
 They are the sets of the data of the form at every configuration (`levelUnitData_sets`). -/
 abbrev levelSets (n m j : ℕ) (hj : j ≤ n) :
     CoordinateSets (P.chainScales n m).L ((P.chainScales n m).cellNum (j + 1)) :=
-  (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-    (Nat.succ_le_succ hj)).stepCoordinateSets j (Nat.succ_le_succ hj)
+  (P.levelTorus n m j hj).stepCoordinateSets j (Nat.succ_le_succ hj)
 
 /-- The sets of the data of the form do not depend on the configuration. -/
 @[simp]
@@ -502,6 +546,39 @@ theorem fitsBlock_of_admitsStep {n m : ℕ} (h : (P.chainScales n m).AdmitsStep 
         change 10 * L ^ P.K.eM₁ < L ^ (P.e + m + 1)
         omega }
 
+/-- **Every torus of the chain of a setting admits the step**: `64 L^e ≤ 2L^{e+m+1}`, the number of
+points per side of `T^{(n+1)}` on `𝕋_m`, because `L ≥ 49` and the chain is shifted by `e + 1`
+(`Scales.torusChain`).  This is the bound used in the proof of [WL] `lem:infinite-volume`. -/
+theorem admitsStep_chainScales (n m : ℕ) : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) := by
+  have h49 := P.fortyNine_le_L
+  rw [Scales.AdmitsStep, chainScales, Scales.cellNum_succ_torusChain]
+  calc 64 * L ^ P.e = 2 * (L ^ P.e * 32) := by ring
+    _ ≤ 2 * (L ^ P.e * L ^ (m + 1)) := by
+      gcongr
+      exact (by omega : 32 ≤ L).trans (Nat.le_self_pow m.succ_ne_zero L)
+    _ = 2 * L ^ (P.e + m + 1) := by ring
+
+/-- **The sequences of domains of a torus of the chain fit the numbers of `thm:minimiser`** of
+the setting (`DomainSeq.FitsBlock`, `MinimiserConstants.Fits`).
+`64 L^e ≤ 2L^{m_𝕋}` gives the condition `10 M₁ < L^{m_𝕋}` on the size of the torus, and the other
+conditions are those of the setting. -/
+theorem fitsBlock_chainScales {n m : ℕ}
+    (D : DomainSeq (P.chainScales n m) P.e Scales.le_mT_torusChain P.R) :
+    D.FitsBlock L P.K.eM₁ P.K.R₂ := by
+  have h32 := (P.admitsStep_chainScales n m).thirtyTwo_mul_le
+  simp only [chainScales, Scales.torusChain_L, Scales.torusChain_k, Scales.torusChain_mT,
+    Nat.add_sub_cancel] at h32
+  have hL : 0 < L := by have := P.three_le_L; omega
+  have hle : L ^ P.K.eM₁ ≤ L ^ P.e := Nat.pow_le_pow_right hL P.eM₁_le
+  have hpos : 0 < L ^ P.K.eM₁ := pow_pos hL _
+  exact
+    { L_eq := rfl
+      eM₁_le := P.eM₁_le
+      R₂_mul_le := P.R₂_mul_le
+      ten_mul_lt := by
+        change 10 * L ^ P.K.eM₁ < L ^ (P.e + m + 1)
+        omega }
+
 variable (G L)
 
 /-- **The settings with `a^v_1` small and `M` large**: `2 B₃ a^v_1 → 0` and `M = L^e → ∞`, the
@@ -533,61 +610,75 @@ theorem eventually_regime_iff {Q : ZeroCouplingSetting G L → Prop} :
     ⟨fun ⟨i, hi, h⟩ ↦ ⟨i.1, hi, i.2, fun _ h₁ h₂ ↦ h ⟨h₁, h₂⟩⟩,
       fun ⟨α, hα, Mc, h⟩ ↦ ⟨(α, Mc), hα, fun P ⟨h₁, h₂⟩ ↦ h P h₁ h₂⟩⟩
 
+variable (G L) in
+/-- **In the regime the block size is eventually large**: `M_c ≤ L^e` for every `M_c`. -/
+theorem eventually_le_pow_e (Mc : ℕ) : ∀ᶠ P in regime G L, Mc ≤ L ^ P.e :=
+  eventually_regime_iff.2 ⟨1, one_pos, Mc, fun _ _ h ↦ h⟩
+
 variable (G) in
-/-- **There are settings in the regime** for a compact connected group and an odd `L ≥ 49`: the
-numbers of `thm:minimiser` (`exists_isMinimalOrbit`), with `a^v_1` made small
+/-- **There are settings beyond given thresholds**, for a compact connected group and an odd
+`L ≥ 49`: with `eM₁`, `R₂`, `a^v_0` beyond thresholds which may depend on the log radius
+(`MinimiserThresholds`), and then with `2 B₃ a^v_1 ≤ α` and `M_c ≤ L^e`.  The numbers of
+`thm:minimiser` are those of `exists_isMinimalOrbit` for these thresholds, with `a^v_1` made small
 (`IsMinimalOrbit.mono`), a large block size and a large separation. -/
-theorem regime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L) :
-    (regime G L).NeBot := by
+theorem exists_minimiserThresholds_regime [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L)
+    (T : ℝ → MinimiserThresholds) {α : ℝ} (hα : 0 < α) (Mc : ℕ) :
+    ∃ P : ZeroCouplingSetting G L,
+      (T P.r).Holds P.K ∧ 2 * P.K.B₃ * P.K.a₁v ≤ α ∧ Mc ≤ L ^ P.e := by
   have h3 : 3 ≤ L := by omega
-  refine (hasBasis_regime G L).neBot_iff.2 fun {i} hi ↦ ?_
   obtain ⟨r, hr⟩ := G.exists_isLogRadius
-  obtain ⟨K, -, -, -, hK⟩ := exists_isMinimalOrbit hr G.lieInput_of_compactSpace h3 0 0
-    (fun _ _ ↦ 1) fun _ _ ↦ one_pos
+  obtain ⟨K, hT, hK⟩ := exists_isMinimalOrbit hr G.lieInput_of_compactSpace h3 (T r)
   have hB : 0 < K.B₃ := K.B₃_pos
-  set a := min K.a₁v (i.1 / (2 * K.B₃))
+  set a := min K.a₁v (α / (2 * K.B₃))
   have ha : a ≤ K.a₁v := min_le_left _ _
   have hBa : K.B₃ * a ≤ K.B₃ * K.a₁v := mul_le_mul_of_nonneg_left ha hB.le
   let K' : MinimiserConstants G r L :=
     { K with
       a₁v := a
-      a₁v_pos := lt_min K.a₁v_pos (div_pos hi (by positivity))
+      a₁v_pos := lt_min K.a₁v_pos (div_pos hα (by positivity))
       two_mul_B₃_mul_a₁v_le := by linarith [K.two_mul_B₃_mul_a₁v_le]
       B₃_mul_a₁v_le_criticalMarginConst := hBa.trans K.B₃_mul_a₁v_le_criticalMarginConst }
-  have hpow : i.2 ≤ L ^ (K.eM₁ + i.2) :=
+  have hpow : Mc ≤ L ^ (K.eM₁ + Mc) :=
     (Nat.lt_pow_self (by omega)).le.trans (Nat.pow_le_pow_right (by omega) (by omega))
-  refine ⟨⟨hL, h49, r, hr, K', hK.mono le_rfl le_rfl rfl ha le_rfl, K.eM₁ + i.2, 27 + K.R₂,
-    by omega, Nat.le_add_right _ _, ?_⟩, ?_, hpow⟩
+  refine ⟨⟨hL, h49, r, hr, K', hK.mono le_rfl le_rfl rfl ha le_rfl, K.eM₁ + Mc, 27 + K.R₂,
+    by omega, Nat.le_add_right _ _, ?_⟩, ⟨hT.e₀_le, hT.R₀_le, hT.a₀v_le⟩, ?_, hpow⟩
   · exact Nat.mul_le_mul (Nat.le_add_left _ _) (Nat.pow_le_pow_right (by omega)
       (Nat.le_add_right _ _))
-  · calc 2 * K.B₃ * a ≤ 2 * K.B₃ * (i.1 / (2 * K.B₃)) :=
+  · calc 2 * K.B₃ * a ≤ 2 * K.B₃ * (α / (2 * K.B₃)) :=
           mul_le_mul_of_nonneg_left (min_le_right _ _) (by positivity)
-      _ = i.1 := mul_div_cancel₀ _ (by positivity)
+      _ = α := mul_div_cancel₀ _ (by positivity)
 
-/-- **`U_{j+1}(e^{i0}) = 1` at every level of the tori of the chain** which admit the step
+variable (G) in
+/-- **There are settings in the regime** for a compact connected group and an odd `L ≥ 49`
+(`exists_minimiserThresholds_regime`, without thresholds on `eM₁`, `R₂`, `a^v_0`). -/
+theorem regime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L) :
+    (regime G L).NeBot :=
+  (hasBasis_regime G L).neBot_iff.2 fun {i} hi ↦
+    let ⟨P, _, hP⟩ := exists_minimiserThresholds_regime G hL h49 default hi i.2
+    ⟨P, hP⟩
+
+/-- **`U_{j+1}(e^{i0}) = 1` at every level of the tori of the chain**
 (Core, `def:polarisation`, `eq:moved-minimiser` at `B = 0` with `U_0 = id`;
 `torusMovedMinimiser_zero`): the sequences of the torus fit the numbers of the setting
-(`fitsBlock_of_admitsStep`), which gives the minimal orbit of the torus and `4L ≤ RM`. -/
-theorem levelMinimiser_zero {n m j : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+(`fitsBlock_chainScales`), which gives the minimal orbit of the torus and `4L ≤ RM`. -/
+theorem levelMinimiser_zero {n j : ℕ} (m : ℕ)
     (hj : j ≤ n) : P.levelMinimiser n m j hj 0 = 1 := by
-  have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      (Nat.succ_le_succ hj)) := P.fitsBlock_of_admitsStep h _
+  have hK : P.K.Fits (P.levelTorus n m j hj) := P.fitsBlock_chainScales _
   exact torusMovedMinimiser_zero _ _ _ _ _ _ _ _ _ _ hK.two_mul_L_le
     (P.isMinimalOrbit.minimalOrbit_univ hK) P.K.a₀v_pos.le P.K.a₁v_pos.le
 
-/-- **`U_{j+1}(e^{i0}) = 1` at every level of the tori of the chain** which admit the step, as a
+/-- **`U_{j+1}(e^{i0}) = 1` at every level of the tori of the chain**, as a
 gauge field (`levelMinimiser_zero`). -/
-theorem levelMinimiserField_zero {n m j : ℕ}
-    (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) :
+theorem levelMinimiserField_zero {n j : ℕ} (m : ℕ)
+    (hj : j ≤ n) :
     P.levelMinimiserField n m j hj 0 = 1 :=
   GField.toConfig_injective <| by
-    rw [toConfig_levelMinimiserField, P.levelMinimiser_zero h hj, GField.toConfig_one]
+    rw [toConfig_levelMinimiserField, P.levelMinimiser_zero m hj, GField.toConfig_one]
 
-/-- **`U_{n+1}(e^{i0}) = 1`** on a torus of the chain which admits the step, as a gauge field: the
+/-- **`U_{n+1}(e^{i0}) = 1`** on a torus of the chain, as a gauge field: the
 last level of `levelMinimiserField_zero`. -/
-theorem chainMinimiserField_zero {n m : ℕ}
-    (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) : P.chainMinimiserField n m 0 = 1 :=
-  P.levelMinimiserField_zero h le_rfl
+theorem chainMinimiserField_zero (n m : ℕ) : P.chainMinimiserField n m 0 = 1 :=
+  P.levelMinimiserField_zero (n := n) m le_rfl
 
 end ZeroCouplingSetting
 
@@ -616,18 +707,99 @@ theorem zeroCouplingCoeff_eq_of_tendsto {P : ZeroCouplingSetting G L} {n : ℕ} 
     (h : Tendsto (zeroCouplingMoment P n) atTop (𝓝 b)) : zeroCouplingCoeff P n = b :=
   h.limUnder_eq
 
+/-! ### The block size and the separation of a setting -/
+
+namespace ZeroCouplingSetting
+
+/-- The tori of the chains of two settings have the same scales when `e + m = e' + m'`: the torus
+`𝕋_m` of the chain has the side `2 L^{e + m + 1}` (`Scales.torusChain`). -/
+theorem chainScales_congr {P P' : ZeroCouplingSetting G L} {n m m' : ℕ}
+    (hm : P.e + m = P'.e + m') : P.chainScales n m = P'.chainScales n m' := by
+  simp only [chainScales, Scales.torusChain, hm]
+
+end ZeroCouplingSetting
+
+/-- **The moments `β(F_m)` of two settings with the same radius `r_G` and the same numbers
+`a^v_0`, `a^v_1` agree on the tori of the same size**: on the torus `𝕋_m` of the chain of `P` and
+`𝕋_{m'}` of `P'`, `e + m = e' + m'`, the functions `F_m` agree, whatever the block sizes `L^e`,
+`L^{e'}` and the separations `R`, `R'` (`zeroCouplingFunction_congr_params`). -/
+theorem zeroCouplingMoment_congr {P P' : ZeroCouplingSetting G L} (hr : P.r = P'.r)
+    (ha₀ : P.K.a₀v = P'.K.a₀v) (ha₁ : P.K.a₁v = P'.K.a₁v) {n m m' : ℕ}
+    (hm : P.e + m = P'.e + m') : zeroCouplingMoment P n m = zeroCouplingMoment P' n m' := by
+  have he' : P'.e ≤ (P.chainScales n m).mT := by simp only [Scales.torusChain_mT]; omega
+  calc zeroCouplingMoment P n m
+      = polarisationBeta (d := 2) (zeroCouplingFunction P.isLogRadius G.lieInput_of_compactSpace
+          (P.chainScales n m) P'.e he' P'.R P'.K.a₀v P'.K.a₁v n le_rfl) := by
+        rw [← ha₀, ← ha₁]
+        exact congrArg (polarisationBeta (d := 2))
+          (zeroCouplingFunction_congr_params _ _ _ _ _ _ _ _ _ _ he')
+    _ = zeroCouplingMoment P' n m' :=
+        polarisationBeta_zeroCouplingFunction_congr _ _ _ _ _ _ _
+          (ZeroCouplingSetting.chainScales_congr hm) P'.isLogRadius hr _ _
+
+/-- **Two settings with the same moments on the tori of the same size have the same `b`**: the
+moments agree along the chains up to a shift of the tori, which does not change the limit. -/
+theorem zeroCouplingCoeff_eq_of_moment_eq {P P' : ZeroCouplingSetting G L}
+    (h : ∀ {n m m' : ℕ}, P.e + m = P'.e + m' →
+      zeroCouplingMoment P n m = zeroCouplingMoment P' n m') :
+    zeroCouplingCoeff P = zeroCouplingCoeff P' := by
+  funext n
+  -- Each chain, shifted by the exponent of the block size of the other setting.
+  have hm : zeroCouplingMoment P n ∘ (· + P'.e) = zeroCouplingMoment P' n ∘ (· + P.e) :=
+    funext fun m ↦ h (by dsimp only; omega)
+  have hmap := congrArg (fun f ↦ map f atTop) hm
+  simp only [← map_map, map_add_atTop_eq_nat] at hmap
+  exact congrArg lim hmap
+
+/-- **`b` does not depend on the block size and the separation of a setting** ([WL]
+`eq:beta-split`, for the numbers `M = L^e` and `R`): two settings with the same radius `r_G` and
+the same numbers `a^v_0`, `a^v_1` of `thm:minimiser` have the same coefficients at zero coupling
+(`zeroCouplingMoment_congr`). -/
+theorem zeroCouplingCoeff_congr {P P' : ZeroCouplingSetting G L} (hr : P.r = P'.r)
+    (ha₀ : P.K.a₀v = P'.K.a₀v) (ha₁ : P.K.a₁v = P'.K.a₁v) :
+    zeroCouplingCoeff P = zeroCouplingCoeff P' :=
+  zeroCouplingCoeff_eq_of_moment_eq (zeroCouplingMoment_congr hr ha₀ ha₁)
+
+/-! ### All the numbers of a setting -/
+
+/-- **The moments `β(F_m)` of any two settings agree on the tori of the same size** ([WL]
+`eq:beta-split`, `lem:zero-coupling-family`), for a connected group.  The functions `F_m` of the
+two settings have the same germ at `0`: near the trivial data the two minimisers are one orbit, and
+`Z^{(n)}` is gauge invariant and depends neither on `M`, `R` nor on `r_G` there
+(`polarisationBeta_log_gaussianNormalisation_stepBackground_eq`).  For settings with the same
+`r_G`, `a^v_0`, `a^v_1` the functions agree everywhere, and the group need not be connected
+(`zeroCouplingMoment_congr`). -/
+theorem zeroCouplingMoment_eq [ConnectedSpace G.carrier] {P P' : ZeroCouplingSetting G L}
+    {n m m' : ℕ} (hm : P.e + m = P'.e + m') :
+    zeroCouplingMoment P n m = zeroCouplingMoment P' n m' := by
+  have hP : P.K.Fits (P.chainTorus n m) :=
+    P.fitsBlock_chainScales _
+  have hP' : P'.K.Fits (P'.chainTorus n m') :=
+    P'.fitsBlock_chainScales _
+  have h := polarisationBeta_log_gaussianNormalisation_stepBackground_eq
+    (ZeroCouplingSetting.chainScales_congr hm) (n := n)
+    (e := P.e) (e' := P'.e) (he := Scales.le_mT_torusChain) (he' := Scales.le_mT_torusChain)
+    (R := P.R) (R' := P'.R) (hn := le_rfl) (hn' := le_rfl) P.isMinimalOrbit P'.isMinimalOrbit hP hP'
+    (TransportRule.mean _ P.isLogRadius G.lieInput_of_compactSpace)
+    (TransportRule.mean _ P'.isLogRadius G.lieInput_of_compactSpace)
+  simp only [← Data.expLayer_eq_ofLayer] at h
+  exact h
+
+/-- **`b` is the same at all settings** ([WL] `eq:beta-split`), for a connected group. -/
+theorem zeroCouplingCoeff_eq [ConnectedSpace G.carrier] (P P' : ZeroCouplingSetting G L) :
+    zeroCouplingCoeff P = zeroCouplingCoeff P' :=
+  zeroCouplingCoeff_eq_of_moment_eq zeroCouplingMoment_eq
+
 /-! ### The results of [WL] about the coefficients -/
 
 /-- **`b` does not depend on the setting** ([WL] `eq:beta-split`: the coefficients at zero coupling
 are "determined by `L`, `G`, the averaging operations, and `k`, and they involve no coupling,
 threshold, tube, or torus"): in the regime, `b = (b_1, b_2, …)` is the same at all settings, that
 is it does not depend on the numbers `r_G`, `a^v_0`, `a^v_1`, `B₃`, `M₁`, `R₂`, `M = L^e`, `R`.
-For `M` and `R` this rests on the independence of `Z^{(n)}` (`gaussianNormalisation`) of the
-block size and the separation of the torus sequence, which is owed there: the data of the step
-read upstream's old sequence (`RetainedUnit.oldSeq`), which records them
-(`Core/GaussianNormalisation.lean`, implementation notes). -/
+This holds at every setting (`zeroCouplingCoeff_eq`). -/
 theorem eventuallyConst_zeroCouplingCoeff [ConnectedSpace G.carrier] :
-    (ZeroCouplingSetting.regime G L).EventuallyConst zeroCouplingCoeff := by
-  sorry
+    (ZeroCouplingSetting.regime G L).EventuallyConst zeroCouplingCoeff :=
+  (ZeroCouplingSetting.hasBasis_regime G L).eventuallyConst_iff.2
+    ⟨(1, 0), one_pos, fun P _ P' _ ↦ zeroCouplingCoeff_eq P P'⟩
 
 end CoreLean.WilsonLoop

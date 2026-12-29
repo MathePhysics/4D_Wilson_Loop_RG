@@ -3,9 +3,7 @@ module
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 public import Mathlib.Topology.MetricSpace.ProperSpace
-public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
-
-@[expose] public section
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.QuadraticFormFamily
 
 /-!
 # Quadratic forms on finite-dimensional normed spaces: continuity, coercivity, inverse form
@@ -38,6 +36,8 @@ bilinear forms (`CoreLean.WalkLocal`, `RetainedFluctuationPropagatorGaussian.lea
 A Mathlib candidate, for `Mathlib/Analysis/Normed/Module/FiniteDimension.lean` or a new file on
 quadratic forms on normed spaces.
 -/
+
+@[expose] public section
 
 open Metric Filter Matrix
 open scoped Topology
@@ -216,8 +216,8 @@ theorem PosDef.exists_mul_norm_sq_le {E : Type*} [NormedAddCommGroup E] [NormedS
 finite-dimensional normed space whose values `Q t x` are continuous in `t` at `t₀`, if `Q t₀` is
 positive definite then so is `Q t` for `t` near `t₀`.  In the coordinates `c` of a basis,
 `|Q t x - Q t₀ x| = |c ⬝ (M_t - M_{t₀}) c| ≤ (Σ_{ij} |M_t - M_{t₀}|_{ij}) ‖c‖²`, the matrices `M_t`
-of the polar forms being continuous at `t₀`, and `Q t₀` is coercive
-(`QuadraticMap.PosDef.exists_mul_norm_sq_le`). -/
+of the polar forms being continuous at `t₀` (`continuousAt_toMatrix_associated`), and `Q t₀` is
+coercive (`QuadraticMap.PosDef.exists_mul_norm_sq_le`). -/
 theorem PosDef.eventually_nhds {X E : Type*} [TopologicalSpace X] [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] {Q : X → QuadraticForm ℝ E} {t₀ : X}
     (hQ : ∀ x, ContinuousAt (fun t ↦ Q t x) t₀) (h : (Q t₀).PosDef) :
@@ -229,9 +229,7 @@ theorem PosDef.eventually_nhds {X E : Type*} [TopologicalSpace X] [NormedAddComm
   set K := ‖(b.equivFunL : E →L[ℝ] Fin (Module.finrank ℝ E) → ℝ)‖
   -- the sum `Σ_{ij} |M_t - M_{t₀}|_{ij}` tends to `0`
   have hS : Tendsto (fun t ↦ ∑ i, ∑ j, |M t i j - M t₀ i j|) (𝓝 t₀) (𝓝 0) := by
-    have hM : ∀ i j, ContinuousAt (fun t ↦ M t i j) t₀ := fun i j ↦ by
-      simp only [M, LinearMap.BilinForm.toMatrix_apply, associated_apply]
-      exact continuousAt_const.mul (((hQ _).sub (hQ _)).sub (hQ _))
+    have hM (i j) : ContinuousAt (fun t ↦ M t i j) t₀ := continuousAt_toMatrix_associated hQ b i j
     have := tendsto_finsetSum Finset.univ fun i _ ↦ tendsto_finsetSum Finset.univ fun j _ ↦
       ((hM i j).sub (continuousAt_const (y := M t₀ i j))).abs
     simpa using this

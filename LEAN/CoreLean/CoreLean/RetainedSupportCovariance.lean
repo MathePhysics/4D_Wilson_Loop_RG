@@ -113,7 +113,7 @@ theorem retained_support_problem_covariance (hG : G.LieInput) (hGc : IsClosed G.
       (∀ U ∈ F V₀, SupportedCriticalField S hG W U → SupportedCriticalField S hG W (gaugeSupportedConfig S W u U)) ∧
       (∀ U, SupportedMinimalField S hG W α V₀ U → SupportedMinimalField S hG W α V' (gaugeSupportedConfig S W u U)) ∧
       (∀ ε, SupportedRegularData S W V₀ ε → SupportedRegularData S W V' ε) := by
-  obtain ⟨δ, hδ, hCrit⟩ := exists_supportedCriticalField_gaugeSupportedConfig hG hGc hconn hL
+  obtain ⟨δ, hδ, hCrit⟩ := exists_supportedCriticalField_gaugeSupportedConfig hG hGc hL
   have hComplex := AverageHolo.carrier_le_complexified G hGc hconn
   refine ⟨δ, hδ, ?_⟩
   intro S hSL hRM₂ W hW α hα hαδ V₀ u hu V' F

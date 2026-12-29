@@ -2,14 +2,13 @@ module
 
 public import CoreLean.RetainedUnitLatticeInverse
 public import CoreLean.WilsonLoop.Core.BlockAverageLocality
+public import CoreLean.WilsonLoop.Core.CellsOn
 public import CoreLean.WilsonLoop.Core.LayerCubes
 public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
 public import CoreLean.WilsonLoop.Core.SeqDomBridge
 public import CoreLean.WilsonLoop.Core.SequenceTruncate
 public import CoreLean.WilsonLoop.Core.VariationalCovariance
-
-@[expose] public section
 
 /-!
 # The distances of the centres of the cells, and of the blocks of a coarse bond
@@ -30,9 +29,9 @@ their blocks of order `n` in the cube `□̃⁹` of the walks.
   `u ↦ s u` of `ℤ / m` in `ℤ / s m` (`blockCtr`) multiplies the distances by `s`;
   `CoreLean.WilsonLoop.dinf_scaleSite`, `CoreLean.WilsonLoop.CubeGrid.dinf_centre_centre`: the
   same for the inclusion `x ↦ r x` of the lattices and for the centres of the cubes of a grid.
-* `CoreLean.WilsonLoop.Scales.dist_emb`, `CoreLean.WilsonLoop.Scales.spacing_eq_pow_mul`,
+* `CoreLean.WilsonLoop.Scales.dist_emb`,
   `CoreLean.WilsonLoop.Scales.pow_mul_spacing_zero`: the distance of two fine sites is
-  `|x - y|_∞ a₀`, `a_j = L^j a₀` and `L^n a₀ = a_{n+1} / L`.
+  `|x - y|_∞ a₀` and `L^n a₀ = a_{n+1} / L`.
 * `CoreLean.WilsonLoop.Scales.dinf_centre_cells`,
   `CoreLean.WilsonLoop.Scales.dist_emb_centre_cells`: the centres of the cells of two points
   `a`, `b` of `T^{(j)}` are at the `ℓ^∞`-distance `L^j |a - b|_∞` on the fine lattice, and at
@@ -48,6 +47,8 @@ their blocks of order `n` in the cube `□̃⁹` of the walks.
 * Core, `def:lattices`, `def:grids`, `def:average`, `def:block-paths`, the proof of
   `lem:pair-terms`(i).
 -/
+
+@[expose] public section
 
 namespace CoreLean
 
@@ -129,11 +130,6 @@ theorem dist_emb_centre_cells (hj : j ≤ S.k) (a b : Site (S.cellNum j)) :
 /-- **Two fine sites are at the distance `|x - y|_∞ a₀`** on the torus. -/
 theorem dist_emb (x y : Site S.size) : dist (S.emb x) (S.emb y) = dinf x y * S.spacing 0 := by
   rw [dist_eq_norm, norm_emb_sub, eta_eq_spacing_zero]
-
-/-- `a_j = L^j a₀`. -/
-theorem spacing_eq_pow_mul (j : ℕ) : S.spacing j = (S.L : ℝ) ^ j * S.spacing 0 := by
-  rw [← div_eq_iff (S.spacing_pos 0).ne', spacing_div_spacing, Nat.cast_zero, sub_zero,
-    zpow_natCast]
 
 /-- `L^n a₀ = a_{n+1} / L`: a bound in the units of `a_{n+1}` gains a factor `L⁻¹` at the scale
 `L^n` in the units `a₀`. -/

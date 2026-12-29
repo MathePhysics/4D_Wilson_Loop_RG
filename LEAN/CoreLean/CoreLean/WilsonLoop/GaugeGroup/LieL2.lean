@@ -2,8 +2,7 @@ module
 
 public import CoreLean.Differences
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.ExactDecomposition
 
 /-!
 # The `ℓ²` spaces of functions with values in `𝔤`, and the real compressions of matrix operators
@@ -38,6 +37,9 @@ functions, its *compression*; where `T` preserves the `𝔤`-valued functions it
 * `LieSpace.compressL2_comp_of_mapsTo`, `LieSpace.compressForm1L2_comp_of_mapsTo`,
   `LieSpace.compressForm01L2_comp_of_mapsTo`, `LieSpace.compressForm01L2_comp_compressL2_of_mapsTo`:
   the compressions are multiplicative on the maps which preserve the `𝔤`-valued forms.
+* `LieSpace.seqComp_compressL2`, `LieSpace.seqComp_compressForm1L2`: the composite of the
+  compressions of a sequence of maps which preserve the `𝔤`-valued forms is the compression of their
+  composite.
 * `LieSpace.inner_projL2`, `LieSpace.inner_projForm1L2`: the scalar product with a projection;
   for the `1`-forms it is the real part of upstream's pairing `pair1` at the spacing `1`.
 
@@ -47,6 +49,8 @@ functions, its *compression*; where `T` preserves the `𝔤`-valued functions it
 * Supplement `S-sec:exact-decomposition` (`S-eq:linear-setting`: "`X` is a space of fine
   Lie-algebra-valued `1`-forms").
 -/
+
+@[expose] public section
 
 open Matrix
 
@@ -276,6 +280,25 @@ theorem valForm1L2_compressForm1L2_of_mapsTo {T : Form1 N n →ₗ[ℝ] Form1 N 
     (hT : ∀ f μ x, T (valForm1L2 hG n f) μ x ∈ G.lie) (f : L2 hG (Fin 4 × Site n)) :
     valForm1L2 hG n' (compressForm1L2 hG T f) = T (valForm1L2 hG n f) :=
   valForm1L2_projForm1L2_of_mem (hT f)
+
+/-! ### The composites of compressions -/
+
+/-- **The composite of the compressions of a sequence of maps which preserve the `𝔤`-valued
+functions is the compression of their composite** (`WilsonLoop.seqComp_compress`). -/
+theorem seqComp_compressL2 {α : ℕ → Type*} {T : ∀ j, (α j → Mat) →ₗ[ℝ] (α (j + 1) → Mat)}
+    {j : ℕ} (hT : ∀ i < j, ∀ f k, T i (valL2 hG (α i) f) k ∈ G.lie) :
+    WilsonLoop.seqComp (fun i ↦ compressL2 hG (T i)) j = compressL2 hG (WilsonLoop.seqComp T j) :=
+  WilsonLoop.seqComp_compress (fun _ ↦ projL2_comp_valL2) fun i hi ↦
+    LinearMap.ext (valL2_compressL2_of_mapsTo (hT i hi))
+
+/-- **The composite of the compressions of a sequence of maps which preserve the `𝔤`-valued
+`1`-forms is the compression of their composite** (`WilsonLoop.seqComp_compress`). -/
+theorem seqComp_compressForm1L2 {s : ℕ → ℕ} {T : ∀ j, Form1 N (s j) →ₗ[ℝ] Form1 N (s (j + 1))}
+    {j : ℕ} (hT : ∀ i < j, ∀ f μ x, T i (valForm1L2 hG (s i) f) μ x ∈ G.lie) :
+    WilsonLoop.seqComp (fun i ↦ compressForm1L2 hG (T i)) j =
+      compressForm1L2 hG (WilsonLoop.seqComp T j) :=
+  WilsonLoop.seqComp_compress (fun _ ↦ projForm1L2_comp_valForm1L2) fun i hi ↦
+    LinearMap.ext (valForm1L2_compressForm1L2_of_mapsTo (hT i hi))
 
 end GaugeGroup.LieSpace
 

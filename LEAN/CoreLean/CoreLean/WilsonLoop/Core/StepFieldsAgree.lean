@@ -155,7 +155,7 @@ theorem compField_eq_localisedField {b : Fin 4 × Site (C.cellNum n)} (hb : (C.c
     (hb' : (C.cells n hk.le).centre (b.2 + unit _ b.1) ∈ (stepLabel T Ω R Λ).boundaryRegion n)
     (hbX : (C.cells n hk.le).centre b.2 ∈ (C.pi (n + 1) (stepLabel T Ω R Λ).ord_le).unionSites X) :
     compField T R Λ X (newFieldAt T φ v w) φ v b.1 b.2 = (fibreStepAt R Λ hT φ v w).localisedField b.1 b.2 := by
-  have hM := T.minimiserSetting.minimiserHyp _ (T.support (.ofCascade Ω R Λ))
+  have hM := T.minimiserSetting.minimiserHyp T.minimiserSetting.eMc_le_eM _ (T.support (.ofCascade Ω R Λ))
   refine hB.fillField_eq_localisedField (fibreStepAt R Λ hT φ v w) hS hM.a₁v_nonneg hM.a₀v_nonneg hM.a₀v_le
     (fun d _ _ _ => (congrFun (congrFun (stepAverage_fibreStepAt hT hw) d.1) d.2).symm) (fun d hd _ _ => (fibreStepAt_Vn_of_notMem hT fun h => hd ?_).symm)
     hb hb' hX hbX

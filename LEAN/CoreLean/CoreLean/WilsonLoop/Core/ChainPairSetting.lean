@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.PairSettingNumbers
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
 public import CoreLean.WilsonLoop.Core.ZeroCoupling
 
-@[expose] public section
-
 /-!
 # Pair settings and charts on the tori of the chain
 
@@ -36,22 +34,23 @@ carries the pair setting of the numbers, with a chart at the trivial pair.
 * `ZeroCouplingSetting.eventually_exists_pairSetting_zoneChart`: with a chart at the trivial pair
   (upstream's `zone_chart_univ`).
 * `ZeroCouplingSetting.exists_good_eventually_pairSetting_zoneChart`: good constants `P₀` exist
-  for which, for every `m₀`, this holds in the regime with `m₀ ≤ m_c`.
+  with, for every `m₀`, admissible numbers with `m₀ ≤ m_c`, for which this holds in the regime.
 
 ## Implementation notes
 
 * **The numbers.**  The numbers `δ₀, δ₁, C_pf, c'₅, a₅, ϱ_b, θ_b, M_w, R_W, δ_w, δ₅` of
-  `def:minimal-sequence` and the rates of `def:block-size` are taken by the Core from its
-  theorems; upstream's `PairSetting` has them as free fields, and so do the statements here
+  `def:minimal-sequence` and the rates of `def:block-size` are taken by the Core from its theorems;
+  upstream's `PairSetting` has them as free fields, and so do the statements here
   (`PairSettingNumbers`, quantified over).  The pair spaces of the setting read `β_d`, `B_r`, the
   constants `P₀` and `m_c` only, and `m_c` is the least power with the conditions on `M_c`
-  (`PairSettingNumbers.mc_eq_of_layer_eq`).  So a statement about the pair spaces of the
-  setting of *given* numbers is a statement about the Core's spaces only if `m_c` is the Core's.
-  The Core's proofs hold for every `M_c` large enough (its results need `M` large compared with
-  `M_c`, `def:block-size`), and every large power is the `M_c` of some numbers
-  (`PairSettingNumbers.exists_ϱ_le_βd_le_le_mc`); so `exists_good_eventually_pairSetting_zoneChart`
-  gives settings with `m_c ≥ m₀` for every `m₀`, and a statement about their pair spaces should be
-  existential over the numbers, or hold for every large `m_c`.
+  (`PairSettingNumbers.mc_eq_of_layer_eq`).  So a statement about the pair spaces of the setting of
+  *given* numbers is a statement about the Core's spaces only if `m_c` is the Core's.  The Core's
+  proofs hold for every `M_c` large enough (its results need `M` large compared with `M_c`,
+  `def:block-size`), and every large power is the `M_c` of some numbers
+  (`PairSettingNumbers.exists_isAdmissible_le_mc`); so
+  `exists_good_eventually_pairSetting_zoneChart` gives settings with `m_c ≥ m₀` for every `m₀`, and
+  a statement about their pair spaces should be existential over the numbers, or hold for every
+  large `m_c`.
 * **The torus.**  Upstream's objects read only `L`, `k`, `m_𝕋`, `m_M` of the sequence `S` of the
   setting (`zoneT S Q univ j` is the minimal sequence of `𝕋`); `levelSeqDom` is the sequence of the
   level, whose level `j + 1` is the lattice `T^{(j+1)}` of our functionals (`nn_levelSeqDom`).
@@ -64,6 +63,8 @@ carries the pair setting of the numbers, with a chart at the trivial pair.
 * Core `prop:polarisation`, `def:polarisation`, `thm:background-field`(iii),
   `def:minimal-sequence`, `def:block-size`, `def:pair-space`.
 -/
+
+@[expose] public section
 
 open Set Filter
 
@@ -86,8 +87,7 @@ the torus sequence `𝕋 = Ω_1 = ⋯ = Ω_{j+1}`, `Ω_i = ∅` for `i > j + 1` 
 the block size `L^e` and the separation `R` of the setting, as upstream's `SeqDom`.  It is the
 sequence of `levelMinimiser` and `levelMinimiserField`. -/
 abbrev levelSeqDom (n m j : ℕ) (hj : j ≤ n) : SeqDom :=
-  (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-    (Nat.succ_le_succ hj)).toSeqDom
+  (P.levelTorus n m j hj).toSeqDom
 
 variable {n m j : ℕ} (hj : j ≤ n)
 
@@ -146,44 +146,41 @@ theorem eventually_exists_pairSetting (P₀ : DerivedConstants hG L) (A : PairSe
 
 variable (hG) in
 /-- **The tori of the chain carry pair settings and charts in the regime**: as
-`eventually_exists_pairSetting`, for good constants `P₀` (on a sequence `R₀` of side `L`), with a
-chart of `thm:background-field`(iii) at the trivial pair of the torus at the level `j + 1`
-(upstream's `zone_chart_univ`, Core `def:polarisation`). -/
+`eventually_exists_pairSetting`, for admissible numbers (`PairSettingNumbers.IsAdmissible`) of a
+pair setting for constants `P₀` on a sequence `R₀` of side `L`, with a chart of
+`thm:background-field`(iii) at the trivial pair of the torus at the level `j + 1` (upstream's
+`zone_chart_univ`, Core `def:polarisation`). -/
 theorem eventually_exists_pairSetting_zoneChart (R₀ : SeqDom) (hR₀ : R₀.L = L)
-    (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (A : PairSettingNumbers P₀)
-    (hϱ : P₀.ϱ ≤ A.layer.ϱb) (hβd : A.βd ≤ P₀.βb) :
+    (P₀ : DerivedConstants hG R₀.L) (A : PairSettingNumbers P₀) (hA : A.IsAdmissible) :
     ∀ᶠ P in regime G L, ∀ n m j : ℕ, ∀ hj : j ≤ n,
       ∃ Q : PairSetting hG (P.levelSeqDom n m j hj), Q.P.SameNumbers P₀ ∧ Q.P.ϱ ≤ Q.layer.ϱb ∧
         2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e ∧ Q.βd ≤ Q.P.βb ∧ Q.mc = A.mc ∧
         Nonempty (ZoneChart (P.levelSeqDom n m j hj) Q univ (j + 1) (Nat.succ_le_succ hj)) := by
   subst hR₀
-  filter_upwards [eventually_exists_pairSetting hG P₀ A hϱ hβd] with P hP n m j hj
+  filter_upwards [eventually_exists_pairSetting hG P₀ A hA.ϱ_le hA.βd_le] with P hP n m j hj
   obtain ⟨Q, hSame, hϱQ, hM, hβQ, hmc⟩ := hP n m j hj
-  exact ⟨Q, hSame, hϱQ, hM, hβQ, hmc, zone_chart_univ hG (GaugeGroup.isClosed_mats G) R₀ P₀ hP₀ _
-    Q rfl hSame hϱQ hM (Nat.succ_pos j) _⟩
+  exact ⟨Q, hSame, hϱQ, hM, hβQ, hmc, zone_chart_univ hG (GaugeGroup.isClosed_mats G) R₀ P₀
+    hA.good _ Q rfl hSame hϱQ hM (Nat.succ_pos j) _⟩
 
 /-- **Good constants with pair settings and charts on the chain, with large `M_c`**: for every
-sequence `R₀` of side `L` there are good constants `P₀` (`derivedConstants_exist_good`) such that,
-for every `m₀`, in the regime every level of every torus of the chain carries a pair setting with
-the hypotheses of upstream's `prop_polarisation` at `P₀`, a block size `M_c ≥ L^{m₀}`, and a chart
-at the trivial pair.  The free numbers are chosen for each `m₀`
-(`PairSettingNumbers.exists_ϱ_le_βd_le_le_mc`); see the module documentation. -/
+sequence `R₀` of side `L` there are good constants `P₀` (`derivedConstants_exist_good`) and, for
+every `m₀`, admissible numbers `A` of a pair setting for them with `M_c ≥ L^{m₀}`
+(`PairSettingNumbers.exists_isAdmissible_le_mc`) such that in the regime every level of every torus
+of the chain carries a pair setting with the hypotheses of upstream's `prop_polarisation` at `P₀`,
+the block size `M_c` of `A`, and a chart at the trivial pair; see the module documentation. -/
 theorem exists_good_eventually_pairSetting_zoneChart [ConnectedSpace G.carrier] (hG : G.LieInput)
     (R₀ : SeqDom) (hR₀ : R₀.L = L) :
     ∃ P₀ : DerivedConstants hG R₀.L, P₀.Good ∧ ∀ m₀ : ℕ,
-      ∀ᶠ P in regime G L, ∀ n m j : ℕ, ∀ hj : j ≤ n,
-        ∃ Q : PairSetting hG (P.levelSeqDom n m j hj), Q.P.SameNumbers P₀ ∧ Q.P.ϱ ≤ Q.layer.ϱb ∧
-          2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e ∧ Q.βd ≤ Q.P.βb ∧ m₀ ≤ Q.mc ∧
-          Nonempty (ZoneChart (P.levelSeqDom n m j hj) Q univ (j + 1) (Nat.succ_le_succ hj)) := by
+      ∃ A : PairSettingNumbers P₀, A.IsAdmissible ∧ m₀ ≤ A.mc ∧
+        ∀ᶠ P in regime G L, ∀ n m j : ℕ, ∀ hj : j ≤ n,
+          ∃ Q : PairSetting hG (P.levelSeqDom n m j hj), Q.P.SameNumbers P₀ ∧ Q.P.ϱ ≤ Q.layer.ϱb ∧
+            2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e ∧ Q.βd ≤ Q.P.βb ∧ Q.mc = A.mc ∧
+            Nonempty (ZoneChart (P.levelSeqDom n m j hj) Q univ (j + 1) (Nat.succ_le_succ hj)) := by
   obtain ⟨P₀, -, -, -, -, hP₀⟩ := derivedConstants_exist_good R₀ hG (GaugeGroup.isClosed_mats G)
     G.isConnected_carrier 0 le_rfl one_pos (βb := 1 / 2) (by norm_num) (by norm_num)
-  have hR₂ : 1 ≤ P₀.R₂ := by have := hP₀.2.2.1; omega
   refine ⟨P₀, hP₀, fun m₀ ↦ ?_⟩
-  obtain ⟨A, hϱ, hβd, hm₀⟩ := PairSettingNumbers.exists_ϱ_le_βd_le_le_mc P₀ R₀.three_le_L hR₂ m₀
-  filter_upwards [eventually_exists_pairSetting_zoneChart hG R₀ hR₀ P₀ hP₀ A hϱ hβd]
-    with P hP n m j hj
-  obtain ⟨Q, hSame, hϱQ, hM, hβQ, hmc, hchart⟩ := hP n m j hj
-  exact ⟨Q, hSame, hϱQ, hM, hβQ, hmc ▸ hm₀, hchart⟩
+  obtain ⟨A, hA, hm₀⟩ := PairSettingNumbers.exists_isAdmissible_le_mc hP₀ R₀.three_le_L m₀
+  exact ⟨A, hA, hm₀, eventually_exists_pairSetting_zoneChart hG R₀ hR₀ P₀ A hA⟩
 
 end ZeroCouplingSetting
 

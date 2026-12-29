@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.MinimalSequence
 public import CoreLean.WilsonLoop.Core.TermExpansion
 public import CoreLean.WilsonLoop.Lattice.Glue
 
-@[expose] public section
-
 /-!
 # The terms of a density of the order `n`: labels and the local form of their measures
 
@@ -46,6 +44,8 @@ is a tension in the Core, recorded below.
 ## Main results
 
 * `CoreLean.WilsonLoop.ExpansionTerm.IsLocalOn.isHaarOn`.
+* `CoreLean.WilsonLoop.Label.mem_bondsMeeting_Z_of_notMem_haarBonds`: a bond of `T^{(n)}` which is
+  not Haar distributed has an end in the region `Z_n` of large fields.
 * `CoreLean.WilsonLoop.ExpansionTerm.isLocalOn_ofWithDensity_haarField`: a measure `f dU` with a
   density with respect to the product of the Haar measures is in local form on every set of
   bonds; in particular the bare density `ϱ₀` is.
@@ -75,6 +75,8 @@ is a tension in the Core, recorded below.
   type; they are properties of a term, to be stated with the operations.
 * **Countably many terms**: see `Core/TermExpansion.lean` (ledger #82).
 -/
+
+@[expose] public section
 
 open MeasureTheory
 
@@ -179,6 +181,27 @@ theorem mem_haarBonds {b : Fin 4 × Site (C.cellNum n)} :
 /-- The Haar distributed bonds are bonds with an end in `Ω_n`. -/
 theorem haarBonds_subset_innerBonds : ℓ.haarBonds ⊆ ℓ.innerBonds :=
   Finset.sdiff_subset
+
+variable {ℓ} in
+/-- **A bond with no end in `Ω_j` has both ends in `Z_j`**, as `𝕋 \ Ω_j ⊆ Z_j`. -/
+theorem mem_bondsWithin_Z_of_notMem_bondsMeeting_Ω {i : ℕ} {hi : i ≤ C.k} (j : ℕ)
+    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∉ C.bondsMeeting i hi (ℓ.Ω j)) :
+    b ∈ C.bondsWithin i hi (ℓ.Z j) := by
+  rw [Scales.mem_bondsMeeting, not_or] at hb
+  exact Scales.mem_bondsWithin.2 ⟨ℓ.compl_Ω_subset_Z j (Finset.mem_compl.2 hb.1),
+    ℓ.compl_Ω_subset_Z j (Finset.mem_compl.2 hb.2)⟩
+
+variable {ℓ} in
+/-- **A bond of `T^{(n)}` which is not Haar distributed has an end in `Z_n`** (Core,
+`def:density`(iv)): it has no end in `Ω_n`, or it meets a relic region, which lies in `Z_n`. -/
+theorem mem_bondsMeeting_Z_of_notMem_haarBonds {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∉ ℓ.haarBonds) : b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.Z n) := by
+  by_cases hi : b ∈ ℓ.innerBonds
+  · obtain ⟨r, hr, hrn, hbr⟩ := ℓ.mem_relicBonds.1 (not_not.1 fun h ↦
+      hb (ℓ.mem_haarBonds.2 ⟨hi, h⟩))
+    refine Scales.bondsMeeting_mono (fun x hx ↦ Finset.mem_compl.2 fun h ↦ ?_) hbr
+    exact Finset.disjoint_left.1 (ℓ.relic_disjoint_Λ r hr) hx (hrn ▸ h)
+  · exact Scales.bondsWithin_subset_bondsMeeting _ (mem_bondsWithin_Z_of_notMem_bondsMeeting_Ω n hi)
 
 /-- Without relic regions of the scale `n` the Haar distributed bonds are all the bonds with an
 end in `Ω_n`, those of Core `def:density`(iv). -/

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BondPathIn
 public import CoreLean.PolarisationCoeff
 public import CoreLean.ContractedComps
 public import CoreLean.GridU17
@@ -16,8 +17,6 @@ public import Mathlib.RingTheory.Complex
 public import Mathlib.RingTheory.TensorProduct.IsBaseChangeHom
 public import Mathlib.Topology.UniformSpace.Ascoli
 
-@[expose] public section
-
 /-!
 # Paths and coordinates in a connected union of cubes
 
@@ -28,66 +27,13 @@ of `LinChart` if this length is less than half the period; and a cube of the enl
 chain of at most `4k + 1` cubes.
 -/
 
+@[expose] public section
+
 open Finset
 
 namespace CoreLean.WilsonLoop
 
 open Lattices Transports LatticePaths SequenceOperators Cubes
-
-section Reach
-
-variable {n : ℕ} [NeZero n]
-
-/-- `x` and `y` are joined by a path of at most `ℓ` bonds, which lies in `W` with its translate by `d`. -/
-def LReach (W : Set (Site n)) (d : Site n) (ℓ : ℕ) (x y : Site n) : Prop :=
-  ∃ γ : List (Bond n), IsPath x γ ∧ pend x γ = y ∧ LadderIn W d γ ∧ γ.length ≤ ℓ
-
-variable {W : Set (Site n)} {d x y z : Site n} {ℓ ℓ' : ℕ}
-
-theorem LReach.refl (x : Site n) : LReach W d 0 x x := ⟨[], trivial, rfl, fun _ h => absurd h List.not_mem_nil, le_rfl⟩
-
-theorem LReach.mono (h : LReach W d ℓ x y) (hl : ℓ ≤ ℓ') : LReach W d ℓ' x y := by
-  obtain ⟨γ, h1, h2, h3, h4⟩ := h
-  exact ⟨γ, h1, h2, h3, h4.trans hl⟩
-
-theorem LReach.trans (h : LReach W d ℓ x y) (h' : LReach W d ℓ' y z) : LReach W d (ℓ + ℓ') x z := by
-  obtain ⟨γ, h1, rfl, h3, h4⟩ := h
-  obtain ⟨δ, h1', rfl, h3', h4'⟩ := h'
-  refine ⟨γ ++ δ, isPath_append.2 ⟨h1, h1'⟩, pend_append _ _ _, fun t ht => ?_, ?_⟩
-  · exact (List.mem_append.1 ht).elim (h3 t) (h3' t)
-  · rw [List.length_append]; exact Nat.add_le_add h4 h4'
-
-/-- The bond `b` as a path. -/
-theorem LReach.bond (b : Bond n) (h : b.site ∈ W ∧ b.site + d ∈ W) (h' : b.plus ∈ W ∧ b.plus + d ∈ W) :
-    LReach W d 1 b.site b.plus :=
-  ⟨[b], ⟨rfl, trivial⟩, rfl, fun t ht => by
-    rw [List.mem_singleton.1 ht]; exact ⟨h.1, h'.1, h.2, h'.2⟩, le_rfl⟩
-
-theorem LReach.symm (h : LReach W d ℓ x y) : LReach W d ℓ y x := by
-  obtain ⟨γ, h1, h2, h3, h4⟩ := h
-  suffices ∀ (γ : List (Bond n)) (x : Site n), IsPath x γ → LadderIn W d γ → LReach W d γ.length (pend x γ) x by
-    rw [← h2]; exact (this γ x h1 h3).mono h4
-  intro γ
-  induction γ with
-  | nil => exact fun x _ _ => LReach.refl x
-  | cons b γ ih =>
-    rintro x ⟨rfl, hp⟩ hl
-    have hb := hl b List.mem_cons_self
-    have h5 := ih b.plus hp fun t ht => hl t (List.mem_cons_of_mem _ ht)
-    have h6 : LReach W d 1 b.plus b.site := by
-      have := LReach.bond (W := W) (d := d) b.rev ⟨hb.2.1, hb.2.2.2⟩ (by rw [Bond.rev_plus]; exact ⟨hb.1, hb.2.2.1⟩)
-      rwa [Bond.rev_site, Bond.rev_plus] at this
-    exact h5.trans h6
-
-theorem LReach.unit_step (κ : Fin 4) (h : x ∈ W ∧ x + d ∈ W) (h' : x + unit n κ ∈ W ∧ x + unit n κ + d ∈ W) :
-    LReach W d 1 x (x + unit n κ) :=
-  LReach.bond ⟨x, κ, true⟩ h h'
-
-theorem LReach.d1_le (h : LReach W d ℓ x y) : Blocks.d1 x y ≤ ℓ := by
-  obtain ⟨γ, h1, rfl, -, h4⟩ := h
-  exact (d1_pend_le h1).trans h4
-
-end Reach
 
 /-! ### Points of the cubes of a grid -/
 
@@ -176,29 +122,36 @@ theorem cubeOf_pt_mem_two {c : g.Idx} {μ : Fin 4} (hc : c ∈ X) (hc' : c + uni
 /-- The sites of the union of the cubes of `X`. -/
 def cubeSet (g : CubeGrid n) (X : Finset g.Idx) : Set (Site n) := {x | g.cubeOf x ∈ X}
 
+/-- The bond of the direction `ν` at a point of a cube of `X` which is not at the end of the
+cube. -/
+theorem pt_mem_bondsOf {c : g.Idx} (hc : c ∈ X) (ν : Fin 4) {k : Fin 4 → ℤ}
+    (hk : ∀ μ, (k μ).natAbs ≤ (g.side - 1) / 2) (hν : k ν + 1 ≤ ((g.side - 1) / 2 : ℕ)) :
+    pt g c k ∈ bondsOf (cubeSet g X) ν := by
+  refine ⟨cubeOf_pt_mem hc hk, ?_⟩
+  rw [← pt_add_single]
+  refine cubeOf_pt_mem hc fun μ => ?_
+  by_cases hμ : μ = ν
+  · subst hμ
+    have := hk μ
+    rw [Pi.add_apply, Pi.single_eq_same]; omega
+  · rw [Pi.add_apply, Pi.single_eq_of_ne hμ, add_zero]; exact hk μ
+
 variable (hs : 3 ≤ g.side)
 include hs
 
 /-- In a cube, from the centre to a point at which the bond of the direction `ν` lies in the cube. -/
-theorem lreach_in_cube {c : g.Idx} (hc : c ∈ X) (ν : Fin 4) : ∀ (m : ℕ) (k : Fin 4 → ℤ), ∑ μ, (k μ).natAbs = m →
-    (∀ μ, (k μ).natAbs ≤ (g.side - 1) / 2) → k ν + 1 ≤ ((g.side - 1) / 2 : ℕ) →
-    LReach (cubeSet g X) (unit n ν) m (g.centre c) (pt g c k) := by
-  have key : ∀ k : Fin 4 → ℤ, (∀ μ, (k μ).natAbs ≤ (g.side - 1) / 2) → k ν + 1 ≤ ((g.side - 1) / 2 : ℕ) →
-      pt g c k ∈ cubeSet g X ∧ pt g c k + unit n ν ∈ cubeSet g X := fun k hk hν => by
-    refine ⟨cubeOf_pt_mem hc hk, ?_⟩
-    rw [← pt_add_single]
-    refine cubeOf_pt_mem hc fun μ => ?_
-    by_cases hμ : μ = ν
-    · subst hμ
-      have := hk μ
-      rw [Pi.add_apply, Pi.single_eq_same]; omega
-    · rw [Pi.add_apply, Pi.single_eq_of_ne hμ, add_zero]; exact hk μ
+theorem bondPathIn_in_cube {c : g.Idx} (hc : c ∈ X) (ν : Fin 4) :
+    ∀ (m : ℕ) (k : Fin 4 → ℤ), ∑ μ, (k μ).natAbs = m → (∀ μ, (k μ).natAbs ≤ (g.side - 1) / 2) →
+      k ν + 1 ≤ ((g.side - 1) / 2 : ℕ) →
+    BondPathIn (· ∈ bondsOf (cubeSet g X) ν) m (g.centre c) (pt g c k) := by
   intro m
   induction m with
   | zero =>
-    intro k hk _ _
+    intro k hk hb hν
     have h0 : k = 0 := funext fun μ => Int.natAbs_eq_zero.1 (Finset.sum_eq_zero_iff.1 hk μ (mem_univ μ))
-    rw [h0, pt_zero]; exact LReach.refl _
+    have h := pt_mem_bondsOf hc ν hb hν
+    rw [h0, pt_zero] at h ⊢
+    exact .refl h
   | succ m ih =>
     intro k hk hb hν
     obtain ⟨μ, hμ⟩ : ∃ μ, k μ ≠ 0 := by
@@ -227,10 +180,10 @@ theorem lreach_in_cube {c : g.Idx} (hc : c ∈ X) (ν : Fin 4) : ∀ (m : ℕ) (
         · subst h; omega
         · simpa using hν
       have h2 := ih k' hsum hb' hν'
-      have h3 := key k hb hν
-      have h4 := key k' hb' hν'
+      have h3 := pt_mem_bondsOf hc ν hb hν
+      have h4 := pt_mem_bondsOf hc ν hb' hν'
       rw [hk', pt_add_single] at h4 h2
-      exact h2.trans (LReach.unit_step μ h3 h4).symm
+      exact h2.trans (BondPathIn.unit_step μ h3 h4).symm
     · set k' := k - Pi.single μ 1 with hk'
       have e : ∀ κ, k' κ = k κ - if κ = μ then 1 else 0 := fun κ => by
         rw [hk', Pi.sub_apply, Pi.single_apply]
@@ -251,19 +204,20 @@ theorem lreach_in_cube {c : g.Idx} (hc : c ∈ X) (ν : Fin 4) : ∀ (m : ℕ) (
         · subst h; omega
         · simpa using hν
       have h2 := ih k' hsum hb' hν'
-      have h3 := key k hb hν
-      have h4 := key k' hb' hν'
+      have h3 := pt_mem_bondsOf hc ν hb hν
+      have h4 := pt_mem_bondsOf hc ν hb' hν'
       have e2 : pt g c k = pt g c k' + unit n μ := by rw [← pt_add_single, hk', sub_add_cancel]
       rw [e2] at h3 ⊢
-      exact h2.trans (LReach.unit_step μ h4 h3)
+      exact h2.trans (BondPathIn.unit_step μ h4 h3)
 
 /-- From the centre of a cube to the centre of a neighbouring cube. -/
-theorem lreach_centre {c : g.Idx} {μ : Fin 4} (hc : c ∈ X) (hc' : c + unit g.num μ ∈ X) (ν : Fin 4) :
-    LReach (cubeSet g X) (unit n ν) g.side (g.centre c) (g.centre (c + unit g.num μ)) := by
+theorem bondPathIn_centre {c : g.Idx} {μ : Fin 4} (hc : c ∈ X) (hc' : c + unit g.num μ ∈ X)
+    (ν : Fin 4) :
+    BondPathIn (· ∈ bondsOf (cubeSet g X) ν) g.side (g.centre c) (g.centre (c + unit g.num μ)) := by
   obtain ⟨h, hh⟩ := g.odd_side
   have hh2 : (g.side - 1) / 2 = h := by omega
-  have key : ∀ i : ℕ, i ≤ g.side → pt g c (Pi.single μ (i : ℤ)) ∈ cubeSet g X ∧
-      pt g c (Pi.single μ (i : ℤ)) + unit n ν ∈ cubeSet g X := fun i hi => by
+  have key : ∀ i : ℕ, i ≤ g.side →
+      pt g c (Pi.single μ (i : ℤ)) ∈ bondsOf (cubeSet g X) ν := fun i hi => by
     refine ⟨cubeOf_pt_mem_two hc hc' (fun κ hκ => ?_) ?_ ?_, ?_⟩
     · rw [Pi.single_eq_of_ne hκ]; simp
     · rw [Pi.single_eq_same]; omega
@@ -276,52 +230,60 @@ theorem lreach_centre {c : g.Idx} {μ : Fin 4} (hc : c ∈ X) (hc' : c + unit g.
         · simp
       · rw [Pi.add_apply, Pi.single_eq_same, Pi.single_apply]; split_ifs <;> omega
       · rw [Pi.add_apply, Pi.single_eq_same, Pi.single_apply]; split_ifs <;> omega
-  have h1 : ∀ i : ℕ, i ≤ g.side → LReach (cubeSet g X) (unit n ν) i (g.centre c) (pt g c (Pi.single μ (i : ℤ))) := by
+  have h1 : ∀ i : ℕ, i ≤ g.side → BondPathIn (· ∈ bondsOf (cubeSet g X) ν) i (g.centre c)
+      (pt g c (Pi.single μ (i : ℤ))) := by
     intro i
     induction i with
     | zero =>
       intro _
       have e : (Pi.single μ ((0 : ℕ) : ℤ) : Fin 4 → ℤ) = 0 := by simp
-      rw [e, pt_zero]; exact LReach.refl _
+      have h := key 0 (Nat.zero_le _)
+      rw [e, pt_zero] at h ⊢
+      exact .refl h
     | succ i ih =>
       intro hi
       have e : (Pi.single μ ((i + 1 : ℕ) : ℤ) : Fin 4 → ℤ) = Pi.single μ (i : ℤ) + Pi.single μ 1 := by
         rw [← Pi.single_add]; push_cast; rfl
       have h2 := key (i + 1) hi
       rw [e, pt_add_single] at h2 ⊢
-      exact (ih (Nat.le_of_succ_le hi)).trans (LReach.unit_step μ (key i (Nat.le_of_succ_le hi)) h2)
+      exact (ih (Nat.le_of_succ_le hi)).trans
+        (BondPathIn.unit_step μ (key i (Nat.le_of_succ_le hi)) h2)
   rw [centre_add_unit]
   exact h1 g.side le_rfl
 
 /-- **The bonds of a direction in a connected union of cubes** are joined to the bond at the centre of a cube. -/
-theorem lreach_of_isConn (hX : IsConn X) {c₀ : g.Idx} (hc₀ : c₀ ∈ X) (ν : Fin 4) {x : Site n}
+theorem bondPathIn_of_isConn (hX : IsConn X) {c₀ : g.Idx} (hc₀ : c₀ ∈ X) (ν : Fin 4) {x : Site n}
     (hx : x ∈ bondsOf (cubeSet g X) ν) :
-    LReach (cubeSet g X) (unit n ν) (g.side * (#X + 1)) (g.centre c₀) x := by
+    BondPathIn (· ∈ bondsOf (cubeSet g X) ν) (g.side * (#X + 1)) (g.centre c₀) x := by
   obtain ⟨h, hh⟩ := g.odd_side
   have hh2 : (g.side - 1) / 2 = h := by omega
   -- between the centres
   have h1 : ∀ (a b : (X : Set (Fin 4 → ZMod g.num)))
       (p : ((wallGraph (ZMod g.num)).induce (X : Set (Fin 4 → ZMod g.num))).Walk a b),
-      LReach (cubeSet g X) (unit n ν) (g.side * p.length) (g.centre a.1) (g.centre b.1) := fun a b p => by
+      BondPathIn (· ∈ bondsOf (cubeSet g X) ν) (g.side * p.length)
+        (g.centre a.1) (g.centre b.1) := fun a b p => by
     induction p with
-    | nil => exact (LReach.refl _).mono (Nat.zero_le _)
+    | @nil a =>
+      have h := pt_mem_bondsOf (X := X) (Finset.mem_coe.1 a.2) ν (k := 0) (by simp) (by simp; omega)
+      rw [pt_zero] at h
+      exact (BondPathIn.refl h).mono_length (Nat.zero_le _)
     | @cons a b c hab p ih =>
-      have h2 : LReach (cubeSet g X) (unit n ν) g.side (g.centre a.1) (g.centre b.1) := by
+      have h2 : BondPathIn (· ∈ bondsOf (cubeSet g X) ν) g.side (g.centre a.1) (g.centre b.1) := by
         obtain ⟨-, ⟨μ, s⟩, hb⟩ := (SimpleGraph.induce_adj.1 hab)
         cases s with
         | true =>
           have e : b.1 = a.1 + unit g.num μ := hb
           have hb2 := Finset.mem_coe.1 b.2
           rw [e] at hb2 ⊢
-          exact lreach_centre hs (Finset.mem_coe.1 a.2) hb2 ν
+          exact bondPathIn_centre hs (Finset.mem_coe.1 a.2) hb2 ν
         | false =>
           have e : a.1 = b.1 + unit g.num μ := by
             have h3 : b.1 = a.1 - unit g.num μ := hb
             rw [h3, sub_add_cancel]
           have ha2 := Finset.mem_coe.1 a.2
           rw [e] at ha2 ⊢
-          exact (lreach_centre hs (Finset.mem_coe.1 b.2) ha2 ν).symm
-      refine (h2.trans ih).mono ?_
+          exact (bondPathIn_centre hs (Finset.mem_coe.1 b.2) ha2 ν).symm
+      refine (h2.trans ih).mono_length ?_
       rw [SimpleGraph.Walk.length_cons]; ring_nf; exact le_rfl
   -- from the centre of the cube of `x`
   obtain ⟨hx1, hx2⟩ := hx
@@ -330,12 +292,12 @@ theorem lreach_of_isConn (hX : IsConn X) {c₀ : g.Idx} (hc₀ : c₀ ∈ X) (ν
   have hcX : c ∈ X := hx1
   have hsum : ∀ l : Fin 4 → ℤ, (∀ μ, (l μ).natAbs ≤ h) → ∑ μ, (l μ).natAbs ≤ 4 * h := fun l hl =>
     (Finset.sum_le_card_nsmul univ _ h fun μ _ => hl μ).trans_eq (by simp)
-  have h2 : LReach (cubeSet g X) (unit n ν) (4 * h + 1) (g.centre c) x := by
+  have h2 : BondPathIn (· ∈ bondsOf (cubeSet g X) ν) (4 * h + 1) (g.centre c) x := by
     rw [hh2] at hk
     by_cases h3 : k ν + 1 ≤ h
     · rw [← hkx]
-      exact (lreach_in_cube hs hcX ν _ k rfl (by rw [hh2]; exact hk) (by rw [hh2]; exact h3)).mono
-        ((hsum k hk).trans (Nat.le_succ _))
+      exact (bondPathIn_in_cube hs hcX ν _ k rfl (by rw [hh2]; exact hk)
+        (by rw [hh2]; exact h3)).mono_length ((hsum k hk).trans (Nat.le_succ _))
     · set l := k - Pi.single ν 1 with hl
       have hl1 : ∀ μ, (l μ).natAbs ≤ h := fun μ => by
         have := hk μ
@@ -345,11 +307,12 @@ theorem lreach_of_isConn (hX : IsConn X) {c₀ : g.Idx} (hc₀ : c₀ ∈ X) (ν
       have hl2 : l ν + 1 ≤ h := by
         have := hk ν
         rw [hl, Pi.sub_apply, Pi.single_eq_same]; omega
-      have h5 := (lreach_in_cube hs hcX ν _ l rfl (by rw [hh2]; exact hl1) (by rw [hh2]; exact hl2)).mono (hsum l hl1)
+      have h5 := (bondPathIn_in_cube hs hcX ν _ l rfl (by rw [hh2]; exact hl1)
+        (by rw [hh2]; exact hl2)).mono_length (hsum l hl1)
       have e : pt g c l + unit n ν = x := by rw [← pt_add_single, hl, sub_add_cancel, hkx]
       have h6 : pt g c l ∈ cubeSet g X := cubeOf_pt_mem hcX (by rw [hh2]; exact hl1)
-      have h7 := LReach.unit_step (W := cubeSet g X) (d := unit n ν) (x := pt g c l) ν ⟨h6, by rw [e]; exact hx1⟩
-        ⟨by rw [e]; exact hx1, by rw [e]; exact hx2⟩
+      have h7 := BondPathIn.unit_step (P := (· ∈ bondsOf (cubeSet g X) ν)) (x := pt g c l) ν
+        ⟨h6, by rw [e]; exact hx1⟩ ⟨by rw [e]; exact hx1, by rw [e]; exact hx2⟩
       rw [e] at h7
       exact h5.trans h7
   obtain ⟨p⟩ := SimpleGraph.Connected.preconnected hX ⟨c₀, hc₀⟩ ⟨c, hcX⟩
@@ -357,7 +320,7 @@ theorem lreach_of_isConn (hX : IsConn X) {c₀ : g.Idx} (hc₀ : c₀ ∈ X) (ν
   have h8 := (p.toPath.2).length_lt
   have h10 : Fintype.card (X : Set (Fin 4 → ZMod g.num)) = #X := by simp
   rw [h10] at h8
-  refine ((h1 _ _ p.toPath.1).trans h2).mono ?_
+  refine ((h1 _ _ p.toPath.1).trans h2).mono_length ?_
   have h9 : g.side * p.toPath.1.length + g.side * 2 ≤ g.side * (#X + 1) := by
     rw [← mul_add]; exact Nat.mul_le_mul_left _ (by omega)
   omega
@@ -370,7 +333,7 @@ theorem d1_centre_le (hX : IsConn X) {c₀ : g.Idx} (hc₀ : c₀ ∈ X) {x : Si
   obtain ⟨k, hk, hkx⟩ := exists_pt (g := g) x
   rw [hh2] at hk
   by_cases h3 : k 0 + 1 ≤ h
-  · refine ((lreach_of_isConn hs hX hc₀ 0 (x := x) ⟨hx, ?_⟩).d1_le).trans (Nat.le_succ _)
+  · refine ((bondPathIn_of_isConn hs hX hc₀ 0 (x := x) ⟨hx, ?_⟩).d1_le).trans (Nat.le_succ _)
     rw [← hkx, ← pt_add_single]
     refine cubeOf_pt_mem hx fun μ => ?_
     have := hk μ
@@ -383,7 +346,8 @@ theorem d1_centre_le (hX : IsConn X) {c₀ : g.Idx} (hc₀ : c₀ ∈ X) {x : Si
       rw [hh2, Pi.sub_apply, Pi.single_apply]; split_ifs with h4
       · subst h4; omega
       · simpa using this
-    have h7 := (lreach_of_isConn hs hX hc₀ 0 (x := pt g (g.cubeOf x) (k - Pi.single 0 1)) ⟨h6, by rw [e]; exact hx⟩).d1_le
+    have h7 := (bondPathIn_of_isConn hs hX hc₀ 0 (x := pt g (g.cubeOf x) (k - Pi.single 0 1))
+      ⟨h6, by rw [e]; exact hx⟩).d1_le
     have h8 := d1_plus ⟨pt g (g.cubeOf x) (k - Pi.single 0 1), 0, true⟩
     have h9 : Bond.plus ⟨pt g (g.cubeOf x) (k - Pi.single 0 1), 0, true⟩ = x := e
     rw [h9] at h8
@@ -510,18 +474,6 @@ theorem exists_chain_of_near {r : ℕ} (h : Near r c c') :
         rw [e3]
         exact (Blocks.cd_intCast_le _).trans (hr κ)
       · exact w5 x hx
-
-/-- **The enlargement `X^{∼k}` has at most `(2(k + 1))⁴ #X` cubes.** -/
-theorem card_enlargeIter_le (k : ℕ) (X : Finset (Fin 4 → ZMod m)) : #(enlargeIter k X) ≤ (2 * (k + 1)) ^ 4 * #X := by
-  classical
-  have h1 : enlargeIter k X ⊆ X.biUnion fun c => Fintype.piFinset fun μ => univ.filter fun t => Blocks.cd (t - c μ) < k + 1 :=
-    fun c' hc' => by
-      obtain ⟨c, hc, h⟩ := mem_enlargeIter.1 hc'
-      exact mem_biUnion.2 ⟨c, hc, Fintype.mem_piFinset.2 fun μ => mem_filter.2 ⟨mem_univ _, Nat.lt_succ_of_le (near_iff'.1 h μ)⟩⟩
-  refine (card_le_card h1).trans ((card_biUnion_le_card_mul _ _ _ fun c _ => ?_).trans_eq (mul_comm _ _))
-  rw [Fintype.card_piFinset]
-  refine (Finset.prod_le_prod fun μ _ => card_cd_lt (c μ) (k + 1)).trans_eq ?_
-  simp
 
 end Chains
 

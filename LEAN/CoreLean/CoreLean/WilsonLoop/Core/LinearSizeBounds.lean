@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.WallGraph
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCount
 public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.Finpartition
 
-@[expose] public section
-
 /-!
 # The five geometric inequalities for the linear size — `lem:contracted-geometry`
 
@@ -23,6 +21,8 @@ together with `lem:cube-count`, and counts the components of unions of cubes.
 
 * `Cubes.IsConn.subset_component`, `Cubes.IsConn.subset_of_mem_components`: a connected part of a
   union lies in one of its components.
+* `Cubes.mem_components_of_forall_mem_enlarge_iff`: a component of a union is a component of every
+  union with the same cubes in and next to it.
 * `Cubes.card_components_biUnion_le`, `Cubes.card_components_union_le`: a union has at most as
   many components as its pieces together; `Cubes.card_components_le_card`.
 * `Cubes.sum_components_sum_filter_subset`, `Cubes.sum_card_inter_components`,
@@ -70,6 +70,8 @@ together with `lem:cube-count`, and counts the components of unions of cubes.
   proofs of `lem:activity-sum` ("The linear size of `Z`") and of `lem:marked-activity`.
 -/
 
+@[expose] public section
+
 open Finset
 
 namespace CoreLean.WilsonLoop
@@ -106,6 +108,23 @@ theorem nonempty_of_mem_components (hC : C ∈ components X) : C.Nonempty := by
 theorem subset_of_mem_components (hC : C ∈ components X) : C ⊆ X := by
   obtain ⟨d, -, rfl⟩ := mem_components.1 hC
   exact component_subset X d
+
+/-- **A component of a union of cubes is a component of every union with the same cubes in and next
+to it.** -/
+theorem mem_components_of_forall_mem_enlarge_iff [NeZero m] {X Z Z' : Finset (Fin 4 → ZMod m)}
+    (hX : X ∈ components Z) (h : ∀ c ∈ enlarge X, c ∈ Z ↔ c ∈ Z') : X ∈ components Z' := by
+  obtain ⟨c, hc⟩ := nonempty_of_mem_components hX
+  have hXZ' : X ⊆ Z' := fun d hd ↦
+    (h d (subset_enlarge X hd)).1 (subset_of_mem_components hX hd)
+  refine mem_components.2 ⟨c, hXZ' hc, Subset.antisymm (fun b hb ↦ ?_)
+    ((isConn_of_mem_components hX).subset_component hXZ' hc)⟩
+  refine (linked_iff_reachableIn.1 (mem_component.1 hb).2).mem_of_closed (t := (X : Set _)) hc
+    fun u hu v hv huv ↦ ?_
+  have hvZ : v ∈ Z := (h v (mem_enlarge.2 ⟨u, hu, touch_of_adj huv⟩)).2 hv
+  obtain ⟨d, -, rfl⟩ := mem_components.1 hX
+  obtain ⟨huZ, hdu⟩ := mem_component.1 (mem_coe.1 hu)
+  exact mem_coe.2 (mem_component.2 ⟨hvZ, linked_iff_reachableIn.2
+    ((linked_iff_reachableIn.1 hdu).trans (huv.reachableIn huZ hvZ))⟩)
 
 /-- The empty union has no components. -/
 @[simp]

@@ -328,7 +328,7 @@ theorem HistoryTests.StepIdentitySetting.norm_moveField_fibreStep_lt
     ⟨hS.isStepReferenceFamily, hS.mem_stepRegularSet, T.hyp.mul_stepRadius_le⟩ T.hyp.g_pos.le
     (H.stepRadius_nonneg O n) le_rfl hA).trans_lt hε
 
-variable [ConnectedSpace G.carrier] {R ε CH : ℝ}
+variable [ConnectedSpace G.carrier] {R ε εᵣ CH : ℝ}
   {F : LocalisationField G C.size (C.cellNum n) (C.pi n hk.le).Idx}
   [DecidablePred (wallGraph (ZMod (C.pi n hk.le).num)).IsComponentFamily]
   {κ : Type*} [Fintype κ] [DecidableEq κ] {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c))
@@ -353,8 +353,8 @@ pairs is `Σ_𝔜 w(𝔅, 𝔜)`.  The field `B'(A)` has values in `𝔤` (`move
 the radius of `𝐇` (`StepIdentitySetting.norm_moveField_fibreStep_lt`). -/
 theorem HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong
     (hw : w ∈ T.regularSet σ.region Vout)
-    (hF : (T.fibreStep σ w Vout).IsLocalisationField R ε CH F)
-    (hε : 7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * H.stepRadius O n < ε)
+    (hF : (T.fibreStep σ w Vout).IsLocalisationField R ε εᵣ CH F)
+    (hε : 7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * H.stepRadius O n < min ε εᵣ)
     {A : ℓ.regionUnitBonds σ.region → GaugeGroup.LieSpace H.cubeTest.hG}
     (hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)) (hρR : ρ ≤ F.paramRadius)
     {𝔉 : ∀ W, Set (PolydiscFamily (PairOn N (ℐ.X W)))} {k : ℕ} {e : (C.pi n hk.le).Idx ≃ Fin k}
@@ -376,7 +376,7 @@ theorem HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_
           (ℐ.atMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ (T.fibreStep σ w Vout).background
             ((T.fibreStep σ w Vout).moveField A)) 𝔜 :=
   T.word_oldBackground_fibreStep_eq_sum π hγ h hτ a ℐ hρ hw hF hε hA <|
-    .of_holomorphicAlong hρR (hF.fieldRadius_eq ▸ T.norm_moveField_fibreStep_lt hw hε hA)
+    .of_holomorphicAlong hρR (hF.fieldRadius_eq ▸ T.norm_moveField_fibreStep_lt hw (lt_min_iff.1 hε).1 hA)
       (fun μ x ↦ lie_subset_lieC ((T.fibreStep σ w Vout).moveField_mem_lie A μ x)) hY h𝔉 hD
 
 end Settings

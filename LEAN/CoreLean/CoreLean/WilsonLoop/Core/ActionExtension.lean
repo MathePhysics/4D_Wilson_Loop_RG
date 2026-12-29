@@ -292,11 +292,15 @@ theorem rPart_extend (hcol : T.IsCollection ℓ ρ) (hsep : ℓ.IsNested) (hw : 
       rw [mem_union, mem_filter, mem_filter, mem_filter, hi]
       have hcX : (ℓ.step σ hLR).IsCollected ρ (j + 1) hj X ↔
           ¬ Disjoint ((C.pi (j + 1 + ρ.depth C (j + 1)) (h.trans_le hk)).unionSites (C.contractIter (j + 1) (ρ.depth C (j + 1)) (h.trans_le hk) X))
-            ((ℓ.step σ hLR).Ω (j + 1 + ρ.depth C (j + 1))) := ⟨fun hc => hc.2, fun hc => ⟨h.le, hc⟩⟩
+            ((ℓ.step σ hLR).Ω (j + 1 + ρ.depth C (j + 1))) := by
+        rw [CubeSystem.contractIter_eq_contractTo]
+        exact ⟨fun hc => hc.2, fun hc => ⟨h.le, hc⟩⟩
       have hno : ¬ ℓ.IsCollected ρ (j + 1) hj X := Label.not_isCollected_of_lt (by change n < (j + 1 : ℕ) + ρ.depth C (j + 1); omega)
       rw [← hcX]
       tauto
-    · refine disjoint_left.2 fun X hX hX' => (mem_filter.1 hX).2.2 ⟨h.le, (mem_filter.1 hX').2.2⟩
+    · refine disjoint_left.2 fun X hX hX' => (mem_filter.1 hX).2.2 ⟨h.le, ?_⟩
+      have h2 := (mem_filter.1 hX').2.2
+      rwa [CubeSystem.contractIter_eq_contractTo] at h2
   · rw [dite_eq_right h, add_zero]
     refine congrArg (fun s => (T.R (j + 1) hj).sumOver a hG s U) (filter_congr fun X _ => and_congr_right fun _ => not_congr ⟨h1 X, fun hc => ?_⟩)
     by_contra hn

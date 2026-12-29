@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.AverageLatticeSymm
 public import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
 public import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
 
-@[expose] public section
-
 /-!
 # The minimiser of the torus sequence under the symmetries of the lattice
 
@@ -37,7 +35,8 @@ lattice as `ĝ = (S.cells p).liftSymm g`, and data `V'` with `V'_p = gV_p`:
   layers of the torus sequence.
 * `CoreLean.WilsonLoop.DomainSeq.torus_mem_fieldsWithData_univ_iff`,
   `DomainSeq.torus_isRegularData_univ_iff`: the constraints and the regularity of the data of the
-  torus sequence read the layer `p` only.
+  torus sequence read the layer `p` only; `DomainSeq.eventually_isRegularData_torus_ofLayer`: so
+  data regular with `ε₀ < ε` stay regular with `ε` along continuous families.
 * `CoreLean.WilsonLoop.DomainSeq.torus_stepBackgroundField_pullback`: `U(V') = (ĝU(V))^u` with
   `u ∈ 𝒢_𝐁`.
 
@@ -54,7 +53,11 @@ lattice as `ĝ = (S.cells p).liftSymm g`, and data `V'` with `V'_p = gV_p`:
   `def:grid-maps`(iii); [WL] `lem:lattice-invariance`.
 -/
 
+@[expose] public section
+
 open Finset hiding restrict
+
+open scoped Topology
 
 noncomputable section
 
@@ -168,6 +171,24 @@ theorem torus_isRegularData_univ_iff {V : Data G S} {ε : ℝ} :
   · obtain ⟨rfl, hq'⟩ := mem_torus_layerPlaquettes.1 hq
     rw [hdata]
     exact h q hq'
+
+/-- **Along a continuous family, data regular on a torus stay regular with a larger constant**
+(Core `def:regular-data`): on the torus sequence of the order `p` the regularity of the data of the
+layer `p` reads the plaquettes of the layer (`torus_isRegularData_univ_iff`), which are continuous
+in the field (`continuous_plaqDev`); so if the data `W(p₀)` are regular with the constant
+`ε₀ < ε`, then the data `W(q)` are regular with the constant `ε` for `q` near `p₀`. -/
+theorem eventually_isRegularData_torus_ofLayer {E : Type*} [TopologicalSpace E]
+    {W : E → GField G (S.cellNum p)} {p₀ : E} (hW : ContinuousAt W p₀) {ε₀ ε : ℝ}
+    (h₀ : IsRegularData hr (torus S e he R p hp) univ (Data.ofLayer p (W p₀)) ε₀) (hε : ε₀ < ε) :
+    ∀ᶠ q in 𝓝 p₀, IsRegularData hr (torus S e he R p hp) univ (Data.ofLayer p (W q)) ε := by
+  rw [torus_isRegularData_univ_iff, Data.ofLayer_same] at h₀
+  simp only [torus_isRegularData_univ_iff, Data.ofLayer_same]
+  refine Filter.eventually_all.2 fun x ↦ ?_
+  by_cases hx : x.2.1 < x.2.2
+  · have hc : ContinuousAt (fun q ↦ (plaqDev (W q) x : ℝ)) p₀ :=
+      (NNReal.continuous_coe.comp (continuous_plaqDev x)).continuousAt.comp hW
+    exact (hc.eventually (gt_mem_nhds ((h₀ x hx).trans_lt hε))).mono fun _ h _ ↦ h.le
+  · exact .of_forall fun _ h ↦ absurd h hx
 
 /-- **The regularity of the data of the torus sequence is invariant under the symmetries of
 `T^{(p)}`** (Core `def:regular-data`, the proof of `prop:polarisation`(ii)): if `V'_p = gV_p`, then

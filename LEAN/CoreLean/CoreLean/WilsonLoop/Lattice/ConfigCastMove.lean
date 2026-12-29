@@ -3,8 +3,6 @@ module
 public import CoreLean.AverageHolo
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
 
-@[expose] public section
-
 /-!
 # Transports along an equality of sizes: the forms as a continuous linear equivalence, the moves
 
@@ -19,14 +17,23 @@ of the transport with upstream's moves `AverageHolo.moveC U B = e^{iB} U`.
 
 ## Main statements
 
+* `CoreLean.Config.continuous_cast`: the transport of the configurations is continuous.
 * `CoreLean.Form1.differentiable_cast`: the transport of the `1`-forms is holomorphic.
 * `CoreLean.AverageHolo.moveC_cast`: the transport of a moved configuration is the moved
   transport.
+* `CoreLean.expMul_cast`: the same for the moves `expMul a A U = e^{iaA} U` with a spacing.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 
 variable {N : ℕ} {n n' : ℕ}
+
+/-- **The transport of the configurations along an equality of sizes is continuous.** -/
+theorem Config.continuous_cast (h : n = n') : Continuous (Config.cast (N := N) h) := by
+  subst h
+  exact continuous_id
 
 namespace Form1
 
@@ -56,6 +63,12 @@ end Form1
 /-- The transport of a moved configuration `e^{iB} U` is the moved transport. -/
 theorem AverageHolo.moveC_cast (h : n = n') (U : Config N n) (B : Form1 N n) :
     (AverageHolo.moveC U B).cast h = AverageHolo.moveC (U.cast h) (B.cast h) := by
+  subst h
+  rfl
+
+/-- The transport of `e^{iaA} U` is `e^{iaA} U` of the transports. -/
+theorem expMul_cast (h : n = n') (a : ℂ) (A : Form1 N n) (U : Config N n) :
+    (expMul a A U).cast h = expMul a (Form1.cast h A) (U.cast h) := by
   subst h
   rfl
 

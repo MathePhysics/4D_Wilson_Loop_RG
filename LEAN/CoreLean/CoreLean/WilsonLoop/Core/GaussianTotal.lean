@@ -189,7 +189,7 @@ theorem polarisationSymbol_levelFunction_annihilates [ConnectedSpace G.carrier]
   filter_upwards [polarisation_levelFunction_bondGradient hsimple, contDiffAt_levelFunction]
     with P hgrad hC n m h j θ
   rw [← gradientSymbol_planeWave_eq_d1sym]
-  exact polarisationSymbol_annihilates (hC n m h j) (levelFunction_comp_translateBond P h j)
+  exact polarisationSymbol_annihilates (hC n m j) (levelFunction_comp_translateBond P j)
     (hgrad n m h j) _
 
 /-- **The symbols of the levels are small at small momenta** (the proof of Supplement
@@ -335,7 +335,7 @@ theorem gaussianTotal_comp_latticeSymm (P : ZeroCouplingSetting G L) {n m : ℕ}
     P.gaussianTotal n m ∘ h.fieldEquiv (LieSpace G.lieInput_of_compactSpace) =ᶠ[𝓝 0]
       P.gaussianTotal n m := by
   filter_upwards [eventually_all.2 fun j : Fin (n + 1) ↦
-    levelNormalisation_levelMinimiser_comp_latticeSymm P hm le_rfl j.is_le h] with B hB
+    levelNormalisation_levelMinimiser_comp_latticeSymm P le_rfl j.is_le h] with B hB
   simp only [Function.comp_apply, ZeroCouplingSetting.gaussianTotal]
   refine Finset.sum_congr rfl fun j _ ↦ congrArg Real.log ?_
   -- `exact congrArg Real.log (hB j)` hits the maximum recursion depth: unfold the composition
@@ -403,11 +403,11 @@ theorem polarisationForm_gaussianTotal_planeWaveField [ConnectedSpace G.carrier]
   have hsum : P.gaussianTotal n m = ∑ j, fun B ↦ F j (P.chainMinimiser n m B) := by
     ext B
     simp only [F, ZeroCouplingSetting.gaussianTotal, Finset.sum_apply]
-  have hinv (j : Fin (n + 1)) := (P.eventually_levelNormalisation_gauge_levelMinimiser h j).mono
+  have hinv (j : Fin (n + 1)) := (P.eventually_levelNormalisation_gauge_levelMinimiser (m := m) j).mono
     fun B' hB' u hu ↦ congrArg Real.log (hB' u hu)
   rw [hsum, polarisationForm_sum (F := fun j B ↦ F j (P.chainMinimiser n m B)) _
-    fun j _ ↦ hC n m h j (F j) (hinv j) (hf n m h j)]
-  exact Finset.sum_congr rfl fun j _ ↦ hlevel n m h j (F j) (hinv j) (hf n m h j)
+    fun j _ ↦ hC n m j (F j) (hinv j) (hf n m j)]
+  exact Finset.sum_congr rfl fun j _ ↦ hlevel n m j (F j) (hinv j) (hf n m j)
     (vanishesOnGradients_of_polarisation fun l B ↦ hgrad n m h j l B) q hq c
 
 /-- **The Gaussian total, read on the levels** (the proof of Supplement `S-prop:gaussian-total`,
@@ -441,7 +441,7 @@ theorem polarisationSymbol_gaussianTotal_eq_sum_symbolForm [ConnectedSpace G.car
     (.of_comp_translateBond (gaussianTotal_comp_translateBond P h)), hred n m h q hq c]
   congr 1
   refine Finset.sum_congr rfl fun j _ ↦ polarisationForm_bondField_eq_symbolForm
-    (.of_comp_translateBond (levelFunction_comp_translateBond P h j)) ?_
+    (.of_comp_translateBond (levelFunction_comp_translateBond P j)) ?_
   exact levelField_zero _ (Nat.succ_le_succ j.is_le) (Nat.le_add_left _ _) hq c
 
 /-- **The reduction to the levels** (the proof of Supplement `S-prop:gaussian-total`, "The

@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.RealRegimeGauge
 public import CoreLean.WilsonLoop.Core.ScalesCellCentres
 public import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 
-@[expose] public section
-
 /-!
 # The normalisations at the configuration in the Landau gauge, on the Bloch cosets
 
@@ -73,6 +71,8 @@ fields `B` near `0`:
   ("Cosets"), `S-lem:top-taylor`(i), `S-lem:level-lift`(i).
 * Core `thm:background-field`, `eq:moved-minimiser`, `thm:small-field-step`, `thm:unit-lattice`(iv).
 -/
+
+@[expose] public section
 
 open Filter Finset
 open scoped Topology
@@ -166,38 +166,21 @@ end ZeroCouplingSetting
 
 /-! ### The configuration in the Landau gauge -/
 
-/-- **`U_{j+1}(B)` has its values in `G`**, in the regime, on every torus of the chain which admits
-the step `n + 1`, at every level `j + 1 ≤ n + 1`, for the real fields `B` near `0`: it is the
-transform of the moved minimiser, a gauge field with values in `G`, by a gauge transformation with
-values in `G` (`eventually_exists_levelMinimiser_eq_gauge_levelLandauConfig`). -/
-theorem eventually_isGField_levelLandauConfig [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n),
-        ∀ᶠ B in 𝓝 0, LatticeKappa.IsGField G (P.levelLandauConfig n m j hj B) := by
-  filter_upwards [eventually_exists_levelMinimiser_eq_gauge_levelLandauConfig] with P hP n m hm j hj
-  filter_upwards [hP n m hm j hj] with B ⟨u, hu, hB⟩
-  have e : P.levelLandauConfig n m j hj B =
-      (P.levelMinimiser n m j hj B).gauge fun x ↦ (u x)⁻¹ := by
-    rw [hB, RelativeAverage.gauge_gauge_inv]
-  rw [e]
-  exact (GField.isGField_toConfig _).gauge_of_mem fun x ↦ G.carrier.inv_mem (hu x)
-
 /-- **`U_{j+1}(B)` is invariant under the lifts of the translations which fix `B`** (Supplement
 `S-lem:top-taylor`(i), the paragraph before it: "`U(τ)` is invariant under the translations of
-`T^{(k)}` which fix `B`"): in the regime, on every torus of the chain which admits the step `n + 1`,
-at every level `j + 1 ≤ n + 1`, for the real fields `B` near `0` and every translation of
-`T^{(j+1)}` which fixes `B`, the lift of the translation fixes `U_{j+1}(B)`
+`T^{(k)}` which fix `B`"): in the regime, on every torus of the chain, at every level
+`j + 1 ≤ n + 1`, for the real fields `B` near `0` and every translation of `T^{(j+1)}` which fixes
+`B`, the lift of the translation fixes `U_{j+1}(B)`
 (`levelLandauConfig_translate`, the lattice being finite). -/
 theorem eventually_act_levelLandauConfig_eq_self [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n),
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n),
         ∀ᶠ B in 𝓝 0, ∀ a : Site ((P.chainScales n m).cellNum (j + 1)),
           (LatticeSymm.translation a).fieldEquiv _ B = B →
             AverageHolo.act (((P.chainScales n m).cells (j + 1) (Nat.succ_le_succ hj)).liftSymm
               (LatticeSymm.translation a)).bond (P.levelLandauConfig n m j hj B) =
               P.levelLandauConfig n m j hj B := by
-  filter_upwards [levelLandauConfig_translate] with P hP n m hm j hj
-  filter_upwards [eventually_all.2 (hP n m hm j hj)] with B hB a ha
+  filter_upwards [levelLandauConfig_translate] with P hP n m j hj
+  filter_upwards [eventually_all.2 (hP n m j hj)] with B hB a ha
   have e := hB a
   rw [ha] at e
   exact (LatticeSymm.act_inv_eq_self_iff _ _).1 e.symm
@@ -205,69 +188,69 @@ theorem eventually_act_levelLandauConfig_eq_self [ConnectedSpace G.carrier] :
 /-! ### The real regime at the configuration in the Landau gauge -/
 
 /-- **The data of the step at `U_{j+1}(e^{iB})` are in the real regime, for `B` near `0`**, in
-the regime, at every level `j + 1 ≤ n + 1` of every torus of the chain which admits the step
-`n + 1`: `eventually_avgLoopsLtIn_levelUnitData_levelMinimiser`,
+the regime, at every level `j + 1 ≤ n + 1` of every torus of the chain:
+`eventually_avgLoopsLtIn_levelUnitData_levelMinimiser`,
 `eventually_hasMeanTransports_levelUnitData_levelMinimiser` and
 `eventually_isRealUnitAverage_posDef_levelMinimiser`. -/
 theorem eventually_isRealRegime_levelUnitData_levelMinimiser [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n),
+      ∀ j (hj : j ≤ n),
         ∀ᶠ B in 𝓝 0, (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)).IsRealRegime
           G.lieInput_of_compactSpace := by
-  filter_upwards [eventually_isRealUnitAverage_posDef_levelMinimiser] with P hP n m hm j hj
-  filter_upwards [hP n m hm j hj, eventually_avgLoopsLtIn_levelUnitData_levelMinimiser P hm hj,
-    eventually_hasMeanTransports_levelUnitData_levelMinimiser P hm hj] with B hV hl hd
+  filter_upwards [eventually_isRealUnitAverage_posDef_levelMinimiser] with P hP n m j hj
+  filter_upwards [hP n m j hj, eventually_avgLoopsLtIn_levelUnitData_levelMinimiser P m hj,
+    eventually_hasMeanTransports_levelUnitData_levelMinimiser P m hj] with B hV hl hd
   exact ⟨hl, hd, hV.1, hV.2⟩
 
 /-- **The data of every step `j ≤ n` at `U_{n+1}(e^{iB})` are in the real regime, for `B` near
-`0`**, in the regime, on every torus of the chain which admits the step `n + 1`: the real regime is
+`0`**, in the regime, on every torus of the chain: the real regime is
 gauge invariant (`isRealRegime_torusUnitData_gauge_iff`), so near `0` it holds at
 `U_{n+1}(e^{iB})` iff it holds at `U_{j+1}(e^{iB'})` at the lift `B' = B'_{j+1}(B)`
 (`comp_chainMinimiser_eventuallyEq`, Supplement `S-lem:level-lift`(i)), which tends to `0`. -/
 theorem eventually_isRealRegime_levelUnitData_chainMinimiser [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
+      ∀ j : Fin (n + 1),
         ∀ᶠ B in 𝓝 0, (P.levelUnitData n m j j.is_le (P.chainMinimiser n m B)).IsRealRegime
           G.lieInput_of_compactSpace := by
   filter_upwards [eventually_isRealRegime_levelUnitData_levelMinimiser,
-    comp_chainMinimiser_eventuallyEq, analyticAt_levelLift] with P hR hcomp hlift n m hm j
-  have hF := hcomp n m hm j
+    comp_chainMinimiser_eventuallyEq, analyticAt_levelLift] with P hR hcomp hlift n m j
+  have hF := hcomp n m j
     (fun U ↦ (P.levelUnitData n m j j.is_le U).IsRealRegime G.lieInput_of_compactSpace)
     (Eventually.of_forall fun _ _ hu ↦ propext (isRealRegime_torusUnitData_gauge_iff _ hu))
   have ht : Tendsto (P.levelLift n m j) (𝓝 0) (𝓝 0) := by
-    simpa only [P.levelLift_zero hm j] using (hlift n m hm j).continuousAt.tendsto
-  filter_upwards [hF, ht.eventually (hR n m hm j j.is_le)] with B hB hB'
+    simpa only [P.levelLift_zero m j] using (hlift n m j).continuousAt.tendsto
+  filter_upwards [hF, ht.eventually (hR n m j j.is_le)] with B hB hB'
   exact hB.mpr hB'
 
 /-- **The data of the step at `U_{j+1}(B)` are in the real regime, for `B` near `0`**, in the
-regime, at every level `j + 1 ≤ n + 1` of every torus of the chain which admits the step `n + 1`:
+regime, at every level `j + 1 ≤ n + 1` of every torus of the chain:
 they are at the moved minimiser (`eventually_isRealRegime_levelUnitData_levelMinimiser`), a
 transform of `U_{j+1}(B)` by a gauge transformation with values in `G`
 (`eventually_exists_levelMinimiser_eq_gauge_levelLandauConfig`), and the real regime is gauge
 invariant (`isRealRegime_torusUnitData_gauge_iff`). -/
 theorem eventually_isRealRegime_levelUnitData_levelLandauConfig [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n),
+      ∀ j (hj : j ≤ n),
         ∀ᶠ B in 𝓝 0, (P.levelUnitData n m j hj (P.levelLandauConfig n m j hj B)).IsRealRegime
           G.lieInput_of_compactSpace := by
   filter_upwards [eventually_exists_levelMinimiser_eq_gauge_levelLandauConfig,
-    eventually_isRealRegime_levelUnitData_levelMinimiser] with P hg hR n m hm j hj
-  filter_upwards [hg n m hm j hj, hR n m hm j hj] with B ⟨u, hu, hB⟩ hR
+    eventually_isRealRegime_levelUnitData_levelMinimiser] with P hg hR n m j hj
+  filter_upwards [hg n m j hj, hR n m j hj] with B ⟨u, hu, hB⟩ hR
   rw [hB] at hR
   exact (isRealRegime_torusUnitData_gauge_iff _ hu).1 hR
 
 /-- **The data of every step `i ≤ n` at `U(B)` are in the real regime, for `B` near `0`**, in the
-regime, on every torus of the chain which admits the step `n + 1`: they are at the moved minimiser
+regime, on every torus of the chain: they are at the moved minimiser
 `U_{n+1}(e^{iB})` (`eventually_isRealRegime_levelUnitData_chainMinimiser`), a transform of `U(B)`
 by a gauge transformation with values in `G`. -/
 theorem eventually_isRealRegime_levelUnitData_chainLandauConfig [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ i : Fin (n + 1),
+      ∀ i : Fin (n + 1),
         ∀ᶠ B in 𝓝 0, (P.levelUnitData n m i i.is_le (P.chainLandauConfig n m B)).IsRealRegime
           G.lieInput_of_compactSpace := by
   filter_upwards [eventually_exists_levelMinimiser_eq_gauge_levelLandauConfig,
-    eventually_isRealRegime_levelUnitData_chainMinimiser] with P hg hR n m hm i
-  filter_upwards [hg n m hm n le_rfl, hR n m hm i] with B ⟨u, hu, hB⟩ hR
+    eventually_isRealRegime_levelUnitData_chainMinimiser] with P hg hR n m i
+  filter_upwards [hg n m n le_rfl, hR n m i] with B ⟨u, hu, hB⟩ hR
   rw [show P.chainMinimiser n m B = _ from hB] at hR
   exact (isRealRegime_torusUnitData_gauge_iff _ hu).1 hR
 
@@ -275,8 +258,8 @@ theorem eventually_isRealRegime_levelUnitData_chainLandauConfig [ConnectedSpace 
 
 /-- **The sum over the levels of `log Z^{(j)}(U(B))` on the cosets telescopes** (Supplement
 `S-prop:one-loop-window`, Step 1, the identity behind `S-eq:window-identity`, before the
-coefficients of the second order are taken): in the regime, on every torus of the chain which
-admits the step `n + 1`, for the real fields `B` of `T^{(n+1)}` near `0`, for every finite group
+coefficients of the second order are taken): in the regime, on every torus of the chain, for the
+real fields `B` of `T^{(n+1)}` near `0`, for every finite group
 `H` acting on the levels by translations `φ j` of `T^{(j+1)}` whose lifts are those of `φ n` (the
 centres of the cells agree, `hφ`; `ZeroCouplingSetting.levelTranslationHom` gives such a family)
 and every character `ψ₀` of `H` whose kernel `T_p` fixes `B` through `φ n`,
@@ -290,33 +273,33 @@ the construction (`h`, `Q_j(U)`, `D̄_j`) are to be supplied as the data. -/
 theorem eventually_sum_log_levelNormalisation_chainLandauConfig_eq_add
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
-          (φ : ∀ j : ℕ, H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ),
-          (∀ j : Fin (n + 1), ∀ y,
-            ((P.chainScales n m).cells (j + 1) (P.succ_le_chainScales_k m j)).centre (φ j y) =
-              ((P.chainScales n m).cells (n + 1) (P.succ_le_chainScales_k m (Fin.last n))).centre
-                (φ n y)) →
-          (∀ y : H, y ∈ ψ₀.ker → (LatticeSymm.translation ((φ n) y)).fieldEquiv _ B = B) →
-          ∀ {Zs Ys : ℕ → Type*} [∀ j, NormedAddCommGroup (Zs j)] [∀ j, InnerProductSpace ℝ (Zs j)]
-            [∀ j, FiniteDimensional ℝ (Zs j)] [∀ j, NormedAddCommGroup (Ys j)]
-            [∀ j, InnerProductSpace ℝ (Ys j)] [∀ j, FiniteDimensional ℝ (Ys j)]
-            (ρZ : ∀ j, Representation ℝ (Multiplicative H) (Zs j))
-            (ρY : ∀ j, Representation ℝ (Multiplicative H) (Ys j)) (h : Zs 0 →ₗ[ℝ] Zs 0)
-            (Dbar : ∀ j, Ys j →ₗ[ℝ] Zs j) (Qs : ∀ j, Zs j →ₗ[ℝ] Zs (j + 1)),
-            ∑ j : Fin (n + 1),
-                Real.log (P.levelNormalisation n m j j.is_le (P.chainLandauConfig n m B)) =
-              ∑ j : Fin (n + 1), P.levelBlochLogNormalisation n m j j.is_le (φ j) ψ₀
-                  (P.chainLandauConfig n m B) (ψ₀.blochPair 0) +
-                (sumBlochLevelFunctional ρZ ρY ψ₀ h Dbar Qs (n + 1) -
-                  sumBlochLevelFunctional ρZ ρY ψ₀ h Dbar Qs 0 +
-                  ∑ j ∈ range (n + 1), ∑ O ∈ ψ₀.nonzeroBlochPairs,
-                    blochCurrentTerm ρZ ρY ψ₀ h Dbar Qs
-                      (fun j O ↦ if hj : j ≤ n then P.levelBlochLogNormalisation n m j hj (φ j) ψ₀
-                        (P.chainLandauConfig n m B) O else 0) j O) := by
-  filter_upwards [eventually_act_levelLandauConfig_eq_self, eventually_isGField_levelLandauConfig,
-    eventually_isRealRegime_levelUnitData_chainLandauConfig] with P hinv hU hR n m hm
-  filter_upwards [hinv n m hm n le_rfl, hU n m hm n le_rfl, eventually_all.2 (hR n m hm)]
+      ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
+        (φ : ∀ j : ℕ, H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ),
+        (∀ j : Fin (n + 1), ∀ y,
+          ((P.chainScales n m).cells (j + 1) (P.succ_le_chainScales_k m j)).centre (φ j y) =
+            ((P.chainScales n m).cells (n + 1) (P.succ_le_chainScales_k m (Fin.last n))).centre
+              (φ n y)) →
+        (∀ y : H, y ∈ ψ₀.ker → (LatticeSymm.translation ((φ n) y)).fieldEquiv _ B = B) →
+        ∀ {Zs Ys : ℕ → Type*} [∀ j, NormedAddCommGroup (Zs j)] [∀ j, InnerProductSpace ℝ (Zs j)]
+          [∀ j, FiniteDimensional ℝ (Zs j)] [∀ j, NormedAddCommGroup (Ys j)]
+          [∀ j, InnerProductSpace ℝ (Ys j)] [∀ j, FiniteDimensional ℝ (Ys j)]
+          (ρZ : ∀ j, Representation ℝ (Multiplicative H) (Zs j))
+          (ρY : ∀ j, Representation ℝ (Multiplicative H) (Ys j)) (h : Zs 0 →ₗ[ℝ] Zs 0)
+          (Dbar : ∀ j, Ys j →ₗ[ℝ] Zs j) (Qs : ∀ j, Zs j →ₗ[ℝ] Zs (j + 1)),
+          ∑ j : Fin (n + 1),
+              Real.log (P.levelNormalisation n m j j.is_le (P.chainLandauConfig n m B)) =
+            ∑ j : Fin (n + 1), P.levelBlochLogNormalisation n m j j.is_le (φ j) ψ₀
+                (P.chainLandauConfig n m B) (ψ₀.blochPair 0) +
+              (sumBlochLevelFunctional ρZ ρY ψ₀ h Dbar Qs (n + 1) -
+                sumBlochLevelFunctional ρZ ρY ψ₀ h Dbar Qs 0 +
+                ∑ j ∈ range (n + 1), ∑ O ∈ ψ₀.nonzeroBlochPairs,
+                  blochCurrentTerm ρZ ρY ψ₀ h Dbar Qs
+                    (fun j O ↦ if hj : j ≤ n then P.levelBlochLogNormalisation n m j hj (φ j) ψ₀
+                      (P.chainLandauConfig n m B) O else 0) j O) := by
+  filter_upwards [eventually_act_levelLandauConfig_eq_self,
+    eventually_isRealRegime_levelUnitData_chainLandauConfig] with P hinv hR n m
+  filter_upwards [hinv n m n le_rfl, P.eventually_isGField_levelLandauConfig n m n le_rfl,
+    eventually_all.2 (hR n m)]
     with B hinv hU hR H _ _ φ ψ₀ hφ hB Zs Ys _ _ _ _ _ _ ρZ ρY h Dbar Qs
   refine P.sum_log_levelNormalisation_eq_add φ ψ₀ hU (fun j y hy ↦ ?_) (fun j ↦ (hR j).1)
     (fun j ↦ (hR j).2) (fun j ↦ (hR j).3) (fun j ↦ (hR j).4) ρZ ρY h Dbar Qs
@@ -331,33 +314,32 @@ their sum telescopes over the Bloch cosets
 (`eventually_sum_log_levelNormalisation_chainLandauConfig_eq_add`), under the same hypotheses. -/
 theorem eventually_sum_log_levelNormalisation_chainMinimiser_eq_add [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
-          (φ : ∀ j : ℕ, H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ),
-          (∀ j : Fin (n + 1), ∀ y,
-            ((P.chainScales n m).cells (j + 1) (P.succ_le_chainScales_k m j)).centre (φ j y) =
-              ((P.chainScales n m).cells (n + 1) (P.succ_le_chainScales_k m (Fin.last n))).centre
-                (φ n y)) →
-          (∀ y : H, y ∈ ψ₀.ker → (LatticeSymm.translation ((φ n) y)).fieldEquiv _ B = B) →
-          ∀ {Zs Ys : ℕ → Type*} [∀ j, NormedAddCommGroup (Zs j)] [∀ j, InnerProductSpace ℝ (Zs j)]
-            [∀ j, FiniteDimensional ℝ (Zs j)] [∀ j, NormedAddCommGroup (Ys j)]
-            [∀ j, InnerProductSpace ℝ (Ys j)] [∀ j, FiniteDimensional ℝ (Ys j)]
-            (ρZ : ∀ j, Representation ℝ (Multiplicative H) (Zs j))
-            (ρY : ∀ j, Representation ℝ (Multiplicative H) (Ys j)) (h : Zs 0 →ₗ[ℝ] Zs 0)
-            (Dbar : ∀ j, Ys j →ₗ[ℝ] Zs j) (Qs : ∀ j, Zs j →ₗ[ℝ] Zs (j + 1)),
-            ∑ j : Fin (n + 1),
-                Real.log (P.levelNormalisation n m j j.is_le (P.chainMinimiser n m B)) =
-              ∑ j : Fin (n + 1), P.levelBlochLogNormalisation n m j j.is_le (φ j) ψ₀
-                  (P.chainLandauConfig n m B) (ψ₀.blochPair 0) +
-                (sumBlochLevelFunctional ρZ ρY ψ₀ h Dbar Qs (n + 1) -
-                  sumBlochLevelFunctional ρZ ρY ψ₀ h Dbar Qs 0 +
-                  ∑ j ∈ range (n + 1), ∑ O ∈ ψ₀.nonzeroBlochPairs,
-                    blochCurrentTerm ρZ ρY ψ₀ h Dbar Qs
-                      (fun j O ↦ if hj : j ≤ n then P.levelBlochLogNormalisation n m j hj (φ j) ψ₀
-                        (P.chainLandauConfig n m B) O else 0) j O) := by
+      ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
+        (φ : ∀ j : ℕ, H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ),
+        (∀ j : Fin (n + 1), ∀ y,
+          ((P.chainScales n m).cells (j + 1) (P.succ_le_chainScales_k m j)).centre (φ j y) =
+            ((P.chainScales n m).cells (n + 1) (P.succ_le_chainScales_k m (Fin.last n))).centre
+              (φ n y)) →
+        (∀ y : H, y ∈ ψ₀.ker → (LatticeSymm.translation ((φ n) y)).fieldEquiv _ B = B) →
+        ∀ {Zs Ys : ℕ → Type*} [∀ j, NormedAddCommGroup (Zs j)] [∀ j, InnerProductSpace ℝ (Zs j)]
+          [∀ j, FiniteDimensional ℝ (Zs j)] [∀ j, NormedAddCommGroup (Ys j)]
+          [∀ j, InnerProductSpace ℝ (Ys j)] [∀ j, FiniteDimensional ℝ (Ys j)]
+          (ρZ : ∀ j, Representation ℝ (Multiplicative H) (Zs j))
+          (ρY : ∀ j, Representation ℝ (Multiplicative H) (Ys j)) (h : Zs 0 →ₗ[ℝ] Zs 0)
+          (Dbar : ∀ j, Ys j →ₗ[ℝ] Zs j) (Qs : ∀ j, Zs j →ₗ[ℝ] Zs (j + 1)),
+          ∑ j : Fin (n + 1),
+              Real.log (P.levelNormalisation n m j j.is_le (P.chainMinimiser n m B)) =
+            ∑ j : Fin (n + 1), P.levelBlochLogNormalisation n m j j.is_le (φ j) ψ₀
+                (P.chainLandauConfig n m B) (ψ₀.blochPair 0) +
+              (sumBlochLevelFunctional ρZ ρY ψ₀ h Dbar Qs (n + 1) -
+                sumBlochLevelFunctional ρZ ρY ψ₀ h Dbar Qs 0 +
+                ∑ j ∈ range (n + 1), ∑ O ∈ ψ₀.nonzeroBlochPairs,
+                  blochCurrentTerm ρZ ρY ψ₀ h Dbar Qs
+                    (fun j O ↦ if hj : j ≤ n then P.levelBlochLogNormalisation n m j hj (φ j) ψ₀
+                      (P.chainLandauConfig n m B) O else 0) j O) := by
   filter_upwards [eventually_sum_log_levelNormalisation_chainLandauConfig_eq_add,
-    eventually_levelNormalisation_chainLandauConfig] with P hsum hZ n m hm
-  filter_upwards [hsum n m hm, eventually_all.2 fun i : Fin (n + 1) ↦ hZ n m hm i i.is_le]
+    eventually_levelNormalisation_chainLandauConfig] with P hsum hZ n m
+  filter_upwards [hsum n m, eventually_all.2 fun i : Fin (n + 1) ↦ hZ n m i i.is_le]
     with B hsum hZ H _ _ φ ψ₀ hφ hB Zs Ys _ _ _ _ _ _ ρZ ρY h Dbar Qs
   rw [← hsum φ ψ₀ hφ hB ρZ ρY h Dbar Qs]
   exact sum_congr rfl fun i _ ↦ by rw [hZ i]

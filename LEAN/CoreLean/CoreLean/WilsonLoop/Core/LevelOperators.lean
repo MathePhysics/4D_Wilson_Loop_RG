@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Action.ProdSnd
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 
-@[expose] public section
-
 /-!
 # The operators of the levels as real maps of `𝔤`-valued forms
 
@@ -44,6 +42,8 @@ machinery of `Core/OneLoopCosets.lean` (`blochLevelFunctional`, `blochCurrentTer
 * `CoreLean.WilsonLoop.levelGaugeAction hG h m k inN log U j`: **`D̄_j`**, the covariant
   derivative at `M^j(U)` at the spacing `L^j`; at `j = 0` it is `D_U` at the spacing `1`
   (`levelGaugeAction_zero`).
+* `CoreLean.WilsonLoop.levelStepAt hG h m k j V`: the step `Q̃(V)` at a configuration `V` of the
+  level `j`.
 * `CoreLean.WilsonLoop.levelStep hG h m k inN log U j`: **`Q̃_j`**, `L²` times the linear part of
   the relative average of one step at `M^j(U)`, from `T^{(j)}` to `T^{(j+1)}`; its composite
   `seqComp (levelStep …) j` is the compression of `L^{2j} Q_j(U)` (`seqComp_levelStep`) where the
@@ -54,6 +54,8 @@ machinery of `Core/OneLoopCosets.lean` (`blochLevelFunctional`, `blochCurrentTer
 
 ## Main statements
 
+* `LieSpace.projForm1L2_translateForm`: the projection onto `𝔤` of the `ℓ²` `1`-forms commutes
+  with the translations through any `φ`.
 * `isIntertwiningMap_compressL2`, `isIntertwiningMap_compressForm1L2`,
   `isIntertwiningMap_compressForm0L2`, `isIntertwiningMap_compressForm01L2`: the compression of a
   map which commutes with the translations commutes with them.
@@ -103,6 +105,8 @@ machinery of `Core/OneLoopCosets.lean` (`blochLevelFunctional`, `blochCurrentTer
   `eq:composite-linear-part`.
 -/
 
+@[expose] public section
+
 open LinearMap
 open CoreLean.MultiscaleAverages CoreLean.SequenceOperators CoreLean.StraightExtension
 
@@ -122,20 +126,34 @@ open scoped LieSpace
 
 /-! ### The composite linear parts -/
 
+/-- **The steps `Q(M^i(U))`, `i < j`, of the composite average preserve the `𝔤`-valued `1`-forms**
+(Core `eq:composite-linear-part`, `prop:relative-average`(i)): the hypothesis under which the
+composite `Q_j(U)` preserves `𝔤` (`Qcomp_mem_lie`) and under which the composite of the real steps
+of the levels is its compression (`seqComp_levelStep`).  It holds near `U = 1`
+(`MultiscaleAverages.eventually_Qstep_Mpow_mem_lie_nhds_one`) and at `U = 1`. -/
+def StepsPreserveLie (G : GaugeGroup N) (h m k : ℕ) (inN : GLN → Prop) (log : GLN → Mat)
+    (U : Config N (nn h m k 0)) (j : ℕ) : Prop :=
+  ∀ i < j, ∀ B : Form1 N (nn h m k i), (∀ μ x, B μ x ∈ G.lie) →
+    ∀ μ y, Qstep h m k i (Mpow h m k inN log U i) B μ y ∈ G.lie
+
+/-- **Upstream's composite `Q_j(U)` is the composite of its steps** `Q(M^i(U))`, `i < j` (Core
+`eq:composite-linear-part`). -/
+theorem Qcomp_eq_seqComp (h m k : ℕ) (inN : GLN → Prop) (log : GLN → Mat)
+    (U : Config N (nn h m k 0)) :
+    ∀ j, Qcomp h m k inN log U j = seqComp (fun i ↦ Qstep h m k i (Mpow h m k inN log U i)) j
+  | 0 => rfl
+  | j + 1 => by rw [Qcomp_succ, seqComp_succ, Qcomp_eq_seqComp h m k inN log U j]
+
 /-- **`Q_j(U)` preserves the `𝔤`-valued forms when its steps do** (Core
 `eq:composite-linear-part`): if each `Q(M^i(U))`, `i < j`, maps the `𝔤`-valued `1`-forms to
-`𝔤`-valued ones, so does `Q_j(U)`. -/
+`𝔤`-valued ones, so does `Q_j(U)` (`seqComp_apply_mem`). -/
 theorem Qcomp_mem_lie {G : GaugeGroup N} (h m k : ℕ) (inN : GLN → Prop)
     (log : GLN → Mat) (U : Config N (nn h m k 0)) {j : ℕ}
-    (hQ : ∀ i < j, ∀ B : Form1 N (nn h m k i), (∀ μ x, B μ x ∈ G.lie) →
-      ∀ μ y, Qstep h m k i (Mpow h m k inN log U i) B μ y ∈ G.lie)
+    (hQ : StepsPreserveLie G h m k inN log U j)
     {B : Form1 N (nn h m k 0)} (hB : ∀ μ x, B μ x ∈ G.lie) (μ : Fin 4) (y : Site (nn h m k j)) :
     Qcomp h m k inN log U j B μ y ∈ G.lie := by
-  induction j generalizing μ with
-  | zero => exact hB μ y
-  | succ j ih =>
-    exact hQ j j.lt_succ_self _ (fun μ' y' ↦ ih (fun i hi ↦ hQ i (hi.trans j.lt_succ_self)) μ' y')
-      μ y
+  rw [Qcomp_eq_seqComp]
+  exact seqComp_apply_mem (p := fun i (B : Form1 N (nn h m k i)) ↦ ∀ μ x, B μ x ∈ G.lie) hQ hB μ y
 
 /-! ### The translations on the `𝔤`-valued forms -/
 
@@ -179,6 +197,33 @@ theorem ofLp_siteTranslationRep_apply (g : Multiplicative H) (f : LieSpace.L2 hG
 theorem ofLp_bondTranslationRep_apply (g : Multiplicative H) (f : LieSpace.L2 hG (Fin 4 × Site n))
     (b : Fin 4 × Site n) : (bondTranslationRep φ hG g f).ofLp b = f.ofLp (b.1, φ g.toAdd + b.2) :=
   rfl
+
+/-- The translations of the `ℓ²` `1`-forms are the translations `Representation.translation` of the
+underlying functions of the bonds. -/
+theorem ofLp_bondTranslationRep (g : Multiplicative H) (f : LieSpace.L2 hG (Fin 4 × Site n)) :
+    (bondTranslationRep φ hG g f).ofLp =
+      letI := bondAddAction φ
+      Representation.translation ℝ (LieSpace hG) H (Fin 4 × Site n) g f.ofLp :=
+  rfl
+
+/-- The translations of the `ℓ²` `1`-forms of a function of the bonds are the translations of the
+function. -/
+@[simp]
+theorem bondTranslationRep_toLp (g : Multiplicative H) (f : Fin 4 × Site n → LieSpace hG) :
+    bondTranslationRep φ hG g (WithLp.toLp 2 f) =
+      letI := bondAddAction φ
+      WithLp.toLp 2 (Representation.translation ℝ (LieSpace hG) H (Fin 4 × Site n) g f) :=
+  rfl
+
+/-- **The projection onto `𝔤` of the `ℓ²` `1`-forms commutes with the translations**:
+`proj(θ_{-φ g} B) = ψ(g) proj(B)`, `ψ` the translations through `φ` (`bondTranslationRep`). -/
+theorem _root_.CoreLean.GaugeGroup.LieSpace.projForm1L2_translateForm (g : Multiplicative H)
+    (B : Form1 N n) :
+    LieSpace.projForm1L2 hG n (translateForm (-φ g.toAdd) B) =
+      bondTranslationRep φ hG g (LieSpace.projForm1L2 hG n B) :=
+  PiLp.ext fun b ↦ by
+    rw [LieSpace.ofLp_projForm1L2_apply, ofLp_bondTranslationRep_apply,
+      LieSpace.ofLp_projForm1L2_apply, translateForm_apply, sub_neg_eq_add, add_comm]
 
 theorem isUnitary_siteTranslationRep [NeZero n] :
     Representation.IsUnitary (𝕜 := ℝ) (V := LieSpace.L2 hG (Site n)) (siteTranslationRep φ hG) :=
@@ -282,18 +327,32 @@ theorem levelGaugeAction_zero :
   rw [levelGaugeAction, pow_zero]
   rfl
 
+/-- **The step `Q̃(V)` of the averages at a configuration `V` of the level `j`** (Supplement
+`S-sec:symbols`, Core `prop:relative-average`(iii)): the linear part `Q(V)` of the relative average
+of one step at `V` (`MultiscaleAverages.Qstep`), from the `𝔤`-valued `1`-forms of `T^{(j)}` to those
+of `T^{(j+1)}`, compressed to `𝔤`, times `L²`: the mean `Q(V)` read on the `ℓ²` spaces with the
+counting measure, the source's scalar products `a_j⁴ Σ` being carried to them by the isometries
+`a_j²` (module note "Units and normalisation").  The step `Q̃_j(U)` of the levels is its value at
+the averaged configuration `V = M^j(U)` (`levelStep`). -/
+def levelStepAt (j : ℕ) (V : Config N (nn h m k j)) :
+    LieSpace.L2 hG (Fin 4 × Site (nn h m k j)) →ₗ[ℝ]
+      LieSpace.L2 hG (Fin 4 × Site (nn h m k (j + 1))) :=
+  LieSpace.compressForm1L2 hG ((((2 * h + 1 : ℕ) : ℂ) ^ 2 • Qstep h m k j V).restrictScalars ℝ)
+
 /-- **The step `Q̃_j` of the averages from the level `j` to the level `j + 1`** (Supplement
-`S-sec:symbols`, Core `prop:relative-average`(iii)): the linear part `Q(M^j(U))` of the relative
-average of one step at the averaged configuration `M^j(U)` (`MultiscaleAverages.Qstep`), from the
-`𝔤`-valued `1`-forms of `T^{(j)}` to those of `T^{(j+1)}`, compressed to `𝔤`, times `L²`: the mean
-`Q(M^j(U))` read on the `ℓ²` spaces with the counting measure, the source's scalar products
-`a_j⁴ Σ` being carried to them by the isometries `a_j²` (module note "Units and
-normalisation"). -/
+`S-sec:symbols`, Core `prop:relative-average`(iii)): the step `Q̃(V)` (`levelStepAt`) at the
+averaged configuration `V = M^j(U)`, `L²` times the linear part `Q(M^j(U))` of the relative average
+of one step, compressed to `𝔤`. -/
 def levelStep (j : ℕ) :
     LieSpace.L2 hG (Fin 4 × Site (nn h m k j)) →ₗ[ℝ]
       LieSpace.L2 hG (Fin 4 × Site (nn h m k (j + 1))) :=
-  LieSpace.compressForm1L2 hG
-    ((((2 * h + 1 : ℕ) : ℂ) ^ 2 • Qstep h m k j (Mpow h m k inN log U j)).restrictScalars ℝ)
+  levelStepAt hG h m k j (Mpow h m k inN log U j)
+
+omit [NeZero N] in
+/-- **`Q̃_j(U)` is the step at the averaged configuration `M^j(U)`.** -/
+theorem levelStep_eq_levelStepAt (j : ℕ) :
+    levelStep hG h m k inN log U j = levelStepAt hG h m k j (Mpow h m k inN log U j) :=
+  rfl
 
 omit [NeZero N] in
 /-- **The composite of the steps is the compression of `L^{2j} Q_j(U)`** (Core
@@ -304,25 +363,15 @@ being that of the normalisation of the steps (`levelStep`).
 The hypothesis `hQ` holds when the averaged configurations `M^i(U)` have their values in `G` and
 their plaquettes near `1` (`exists_pos_seqComp_levelStep`, `Core/LevelStepLie.lean`). -/
 theorem seqComp_levelStep {j : ℕ}
-    (hQ : ∀ i < j, ∀ B : Form1 N (nn h m k i), (∀ μ x, B μ x ∈ G.lie) →
-      ∀ μ y, Qstep h m k i (Mpow h m k inN log U i) B μ y ∈ G.lie) :
+    (hQ : StepsPreserveLie G h m k inN log U j) :
     seqComp (levelStep hG h m k inN log U) j =
       LieSpace.compressForm1L2 hG
         ((((2 * h + 1 : ℕ) : ℂ) ^ (2 * j) • Qcomp h m k inN log U j).restrictScalars ℝ) := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    rw [seqComp_succ, ih fun i hi ↦ hQ i (hi.trans j.lt_succ_self), levelStep,
-      ← LieSpace.compressForm1L2_comp_of_mapsTo _ fun f μ y ↦ ?_]
-    · congr 1
-      refine LinearMap.ext fun B ↦ ?_
-      simp only [LinearMap.comp_apply, LinearMap.restrictScalars_apply, LinearMap.smul_apply,
-        map_smul, Qcomp_succ, smul_smul, ← pow_add]
-      ring_nf
-    rw [LinearMap.restrictScalars_apply, LinearMap.smul_apply, Pi.smul_apply, Pi.smul_apply,
+  refine (LieSpace.seqComp_compressForm1L2 fun i hi f μ y ↦ ?_).trans ?_
+  · rw [LinearMap.restrictScalars_apply, LinearMap.smul_apply, Pi.smul_apply, Pi.smul_apply,
       ← Nat.cast_pow]
-    exact G.natCast_smul_mem_lie (Qcomp_mem_lie h m k inN log U
-      (fun i hi ↦ hQ i (hi.trans j.lt_succ_self)) (LieSpace.valForm1L2_apply_mem f) μ y) _
+    exact G.natCast_smul_mem_lie (hQ i hi _ (LieSpace.valForm1L2_apply_mem f) μ y) _
+  · rw [seqComp_restrictScalars, seqComp_smul, ← pow_mul, Qcomp_eq_seqComp]
 
 /-- **The Hessian `𝐇 = Δ(U)` of the Wilson action** (Core `def:hessian`, Supplement
 `S-sec:symbols`: "The Hessian `𝐇 ≔ Δ(U)` of the Wilson action is the operator of Core,

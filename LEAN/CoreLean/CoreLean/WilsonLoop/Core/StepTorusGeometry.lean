@@ -55,7 +55,7 @@ theorem StepWorld.exists_torus (𝒲 : StepWorld Φ) (hk : n < C.k) (hD : Φ.D�
   have hεa := Φ.c.minimiser.a₁v_pos.le
   let W : Φ.D₀.Support Φ.c.minimiser.eM₁ hs.eM₁_le Φ.c.minimiser.R₂ := DomainSeq.Support.univ _ _ _ _
   have hO : MinimalOrbit Φ.c.hr Φ.D₀ W.sites Φ.c.hG Φ.c.a₀v Φ.c.a₁v 𝒲.B₃ :=
-    (hs.isMinimalOrbit.minimiserHyp (hs.fits (Nat.pos_of_ne_zero (NeZero.ne Φ.R₁)) Φ.D₀) W).minimalOrbit.mono le_rfl 𝒲.minB₃
+    (hs.isMinimalOrbit.minimiserHyp (hs.fits hs.eMc_le_eM (Nat.pos_of_ne_zero (NeZero.ne Φ.R₁)) Φ.D₀) W).minimalOrbit.mono le_rfl 𝒲.minB₃
   have hW : W.IsStepSupport Φ.c.hr Φ.c.hG Φ.c.a₀v Φ.c.a₁v 𝒲.B₃ 𝒲.εBF 𝒲.cloc 1 0 n 𝒲.ν.mc 𝒲.ν.mw 𝒲.ν.RW univ :=
     { step := ⟨hk, fun j hj => (congrArg C.toScales.toTorus (by rw [hD]; exact DomainSeq.torus_Ω_of_lt hj)).trans Scales.toTorus_empty, hmc, 𝒲.R27⟩
       torus := by

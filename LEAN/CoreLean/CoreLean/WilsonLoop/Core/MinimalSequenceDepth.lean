@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.MinimalSequence
 
-@[expose] public section
-
 /-!
 # The depth of the domains of a minimal sequence — the remark after `def:minimal-sequence`
 
@@ -21,9 +19,12 @@ and its closed form, which gives the bound `2 (27 + L) M_c a_{m-1}` of the remar
 
 * `CoreLean.WilsonLoop.minimalDepth`: the depth `t_m` (in units of `a₀`) at which the points of
   `X` lie in `Ω_m(X)`.
+* `CoreLean.WilsonLoop.Scales.minimalDepthBound`: its bound `ρ_m = 2 (27 + L) M_c a_{m-1}`.
 
 ## Main statements
 
+* `subset_minimalDomain_of_distGE_sdiff`: deep in the first set and far from its difference
+  with the second set implies deep in the second.
 * `CoreLean.WilsonLoop.subset_minimalDomain_of_distGE`: **the depth estimate**, a set at the
   distance `t_m` from `Xᶜ` lies in `Ω_m(X)` (the proof of `prop:near-derivatives`).
 * `CoreLean.WilsonLoop.sub_one_mul_minimalDepth_le`, `minimalDepth_le_two_mul`: for `M₁ ≤ M_c`,
@@ -31,9 +32,10 @@ and its closed form, which gives the bound `2 (27 + L) M_c a_{m-1}` of the remar
   `subset_minimalSeq_Ω_of_distGE_two_mul` (and `subset_minimalDomain_of_distGE_two_mul`): `Ω_m(X)`
   contains every point of `X` at a distance of at least `2 (27 + L) M_c a_{m-1}` from `Xᶜ` (the
   remark after `def:minimal-sequence`).
-* `CoreLean.WilsonLoop.minimalDepth_add_pow_le`: `t_m + a_m ≤ 2 L² M_c a_m`, the margin which a
-  step of the Core leaves between the boundary of its new domain and `Λ_{n+1}`
-  (`Label.distGE_step_Ω_sdiff_boundarySeq`).
+* `CoreLean.WilsonLoop.minimalDepth_le_twenty_mul`: `t_m ≤ 20 M_c a_m` for `M₁ ≤ M_c`, and
+  `CoreLean.WilsonLoop.minimalDepth_le_four_mul`: `t_m ≤ 4 M_c a_m` if moreover `L ≥ 11`.
+* `CoreLean.WilsonLoop.distGE_minimalDomain_succ`: the separation `27 M_c a_m` of `Ω_{m+1}(X)` from
+  the complement of `Ω_m(X)`, for every `m`.
 
 ## Implementation notes
 
@@ -44,15 +46,16 @@ and its closed form, which gives the bound `2 (27 + L) M_c a_{m-1}` of the remar
   `def:minimal-sequence`, and with the domains `minimalDomain` before the truncation at the order.
   It needs the grid `π^{M_c}_m` to fit into the torus (`eMc + m ≤ m_𝕋 + k`); otherwise
   `Ω_m(X) = ∅`.
-* The induction rests on two general lemmas: the points deep in `X` lie in deep cubes
-  (`CoreLean.WilsonLoop.CubeGrid.subset_deep_of_distGE`), and a set deep in `X` is deep in every
-  set which contains the deep points of `X`
-  (`CoreLean.WilsonLoop.DistGE.compl_of_forall_distGE_mem`).
+* The induction compares the deep cubes of two sets far from their difference
+  (`CubeGrid.subset_deep_of_distGE_sdiff`). Taking the first set to be the whole torus gives the
+  depth estimate by `minimalDomain_univ`.
 
 ## References
 
 * Core, `def:minimal-sequence` and the remark after it; the proof of `prop:near-derivatives`.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -91,6 +94,80 @@ theorem minimalDepth_add_two (m : ℕ) :
       minimalDepth S eMc M₁ (m + 1) + 27 * S.L ^ eMc * S.L ^ (m + 1) + S.L ^ (eMc + (m + 2)) :=
   rfl
 
+/-- **The deep cubes of two sets agree far from their difference**: a set `A` in the cubes of `P` at
+the distance `d` from `Pᶜ`, which is at the distance `D ≥ d + s - 1`, `s` the side, from `P \ Q`,
+lies in the cubes of `Q` at the distance `d` from `Qᶜ`.  For `P` the torus this is
+`CubeGrid.subset_deep_of_distGE`. -/
+theorem CubeGrid.subset_deep_of_distGE_sdiff {n : ℕ} [NeZero n] {g : CubeGrid n}
+    {P Q A : Finset (Site n)} {d D : ℕ} (hd : d + g.side ≤ D + 1) (hD : 0 < D)
+    (hA : A ⊆ g.deep P d) (h : DistGE D (P \ Q) A) : A ⊆ g.deep Q d := by
+  intro x hx
+  have hs := g.side_pos
+  obtain ⟨h₁, h₂⟩ := mem_deepCubes.1 (mem_unionSites.1 (hA hx))
+  refine mem_unionSites.2 (mem_deepCubes.2 ⟨fun y hy ↦ ?_, fun w hw y hy ↦ ?_⟩)
+  · by_contra hyQ
+    have := h y (mem_sdiff.2 ⟨h₁ hy, hyQ⟩) x hx
+    have := dinf_le_side_sub_one_of_mem_sites hy (mem_sites_cubeOf x)
+    omega
+  · by_cases hwP : w ∈ P
+    · have := h w (mem_sdiff.2 ⟨hwP, mem_compl.1 hw⟩) x hx
+      have := dinf_le_side_sub_one_of_mem_sites hy (mem_sites_cubeOf x)
+      have := dinf_triangle w y x
+      omega
+    · exact h₂ w (mem_compl.2 hwP) y hy
+
+/-- **The domains of the minimal sequences of two sets agree far from the difference of the sets**
+(Core, `def:minimal-sequence`): a set in `Ω_m(X)` at the distance `t_m` (`minimalDepth`) from
+`X \ Y` lies in `Ω_m(Y)`.  For `X` the torus this is `subset_minimalDomain_of_distGE`. -/
+theorem subset_minimalDomain_of_distGE_sdiff {S : Scales} {eMc M₁ m : ℕ}
+    {X Y A : Finset (Site S.size)} (hA : A ⊆ minimalDomain S eMc M₁ X m)
+    (h : DistGE (minimalDepth S eMc M₁ m) (X \ Y) A) : A ⊆ minimalDomain S eMc M₁ Y m := by
+  induction m generalizing A with
+  | zero => exact subset_univ _
+  | succ m ih =>
+    by_cases hfit : eMc + (m + 1) ≤ S.mT + S.k
+    swap
+    · rw [minimalDomain_of_lt (Nat.succ_pos m) (not_le.1 hfit)] at hA
+      exact hA.trans (empty_subset _)
+    obtain _ | m := m
+    · have hpos := pow_pos S.L_pos (eMc + 1)
+      rw [minimalDomain_one hfit] at hA ⊢
+      exact CubeGrid.subset_deep_of_distGE_sdiff (by rw [Scales.grid_side, minimalDepth_one]; omega)
+        (by rw [minimalDepth_one]; omega) hA h
+    · have hpos := pow_pos S.L_pos (eMc + (m + 2))
+      rw [minimalDomain_add_two hfit] at hA ⊢
+      refine CubeGrid.subset_deep_of_distGE_sdiff
+        (D := 27 * S.L ^ eMc * S.L ^ (m + 1) + S.L ^ (eMc + (m + 2)))
+        (by rw [Scales.grid_side]; omega) (by omega) hA fun w hw x hx ↦ ?_
+      obtain ⟨hw₁, hw₂⟩ := mem_sdiff.1 hw
+      by_contra hlt
+      refine hw₂ (ih (singleton_subset_iff.2 hw₁) (fun v hv y hy ↦ ?_)
+        (mem_singleton_self w))
+      obtain rfl := mem_singleton.1 hy
+      have := h v hv x hx
+      rw [minimalDepth_add_two] at this
+      have := dinf_triangle v y x
+      omega
+
+/-- Every cube of the whole torus is deep, for any required distance. -/
+@[simp]
+theorem CubeGrid.deep_univ {n : ℕ} [NeZero n] (g : CubeGrid n) (d : ℕ) :
+    g.deep univ d = univ := by
+  refine eq_univ_of_forall fun x ↦ mem_unionSites.2 (mem_deepCubes.2 ⟨subset_univ _, ?_⟩)
+  rw [compl_univ]
+  exact distGE_empty_left _ _
+
+/-- The minimal domains of the whole torus are full while the grids fit
+(Core, `def:minimal-sequence`). -/
+theorem minimalDomain_univ {m : ℕ} (hm : eMc + m ≤ S.mT + S.k) :
+    minimalDomain S eMc M₁ univ m = univ := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    obtain _ | m := m
+    · rw [minimalDomain_one hm, CubeGrid.deep_univ]
+    · rw [minimalDomain_add_two hm, ih (by omega), CubeGrid.deep_univ]
+
 /-- **The depth estimate for the minimal sequences** (Core, the proof of `prop:near-derivatives`,
 "every point at an `ℓ^∞`-distance of at least `t_l` from the complement of `Z` lies in
 `Ω_l(Z)`"): if the grid `π^{M_c}_m` fits into the torus, every set at the distance `t_m` from
@@ -101,22 +178,8 @@ distance `t_m` of `Xᶜ`.  The statement holds for every set `X`. -/
 theorem subset_minimalDomain_of_distGE {m : ℕ} (hm : eMc + m ≤ S.mT + S.k)
     {A : Finset (Site S.size)} (h : DistGE (minimalDepth S eMc M₁ m) Xᶜ A) :
     A ⊆ minimalDomain S eMc M₁ X m := by
-  induction m generalizing A with
-  | zero => exact subset_univ _
-  | succ m ih =>
-    obtain _ | m := m
-    · rw [minimalDomain_one hm]
-      have := pow_pos S.L_pos (eMc + 1)
-      exact CubeGrid.subset_deep_of_distGE (D := M₁ + S.L ^ (eMc + 1))
-        (by rw [Scales.grid_side]; omega) (by omega) h
-    · rw [minimalDomain_add_two hm]
-      have h' : DistGE (27 * S.L ^ eMc * S.L ^ (m + 1) + S.L ^ (eMc + (m + 2)))
-          (minimalDomain S eMc M₁ X (m + 1))ᶜ A := by
-        refine DistGE.compl_of_forall_distGE_mem (D := minimalDepth S eMc M₁ (m + 1))
-          (fun w hw ↦ ih (by omega) hw (mem_singleton_self w)) ?_
-        simpa only [minimalDepth_add_two, add_assoc] using h
-      have := pow_pos S.L_pos (eMc + (m + 2))
-      exact CubeGrid.subset_deep_of_distGE (by rw [Scales.grid_side]; omega) (by omega) h'
+  rw [Finset.compl_eq_univ_sdiff] at h
+  exact subset_minimalDomain_of_distGE_sdiff (by rw [minimalDomain_univ hm]; exact subset_univ _) h
 
 /-- A point at the distance `t_m` from `Xᶜ` lies in `Ω_m(X)`
 (`subset_minimalDomain_of_distGE`). -/
@@ -168,6 +231,17 @@ theorem sub_one_mul_minimalDepth_le (hM₁ : M₁ ≤ S.L ^ eMc) (m : ℕ) :
     calc (S.L - 1) * M₁ ≤ S.L * S.L ^ eMc := Nat.mul_le_mul (Nat.sub_le _ _) hM₁
       _ ≤ 28 * (S.L ^ eMc * S.L) := by rw [mul_comm S.L]; omega
   omega
+
+/-- **The depth of `Ω_m(X)` is at most `4 M_c a_m`**, for `M₁ ≤ M_c` and `L ≥ 11`: `(L - 1) t_m` is
+at most `(L + 27) M_c a_m` (`sub_one_mul_minimalDepth_le`). -/
+theorem minimalDepth_le_four_mul (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ eMc) (m : ℕ) :
+    minimalDepth S eMc M₁ m ≤ 4 * S.L ^ eMc * S.L ^ m := by
+  have h := sub_one_mul_minimalDepth_le (S := S) (eMc := eMc) hM₁ m
+  refine Nat.le_of_mul_le_mul_left (h.trans ?_) (show 0 < S.L - 1 by omega)
+  obtain ⟨l, hl⟩ : ∃ l, S.L = l + 11 := ⟨S.L - 11, by omega⟩
+  rw [pow_succ, pow_add, mul_assoc 4, hl, show l + 11 - 1 = l + 10 by omega]
+  generalize (l + 11) ^ eMc * (l + 11) ^ m = p
+  nlinarith [Nat.zero_le (l * p)]
 
 /-- **The depth of the remark after `def:minimal-sequence`**: for `M₁ ≤ M_c`,
 `t_m ≤ 2 (27 + L) M_c a_{m-1}` (for `m = 0`, `t₀ = 0`).  The condition `M₁ ≤ M_c` follows from
@@ -234,6 +308,57 @@ theorem minimalDepth_add_pow_le (hM₁ : M₁ ≤ S.L ^ eMc) (m : ℕ) :
   rw [hl, show l + 3 - 1 = l + 2 by omega] at h ⊢
   rw [hl] at hpu
   nlinarith [Nat.zero_le u, Nat.zero_le (l * u), Nat.zero_le (l * l * u)]
+
+/-- **The depth of `Ω_m(X)` is at most `20 M_c a_m`**, for `M₁ ≤ M_c`
+(`minimalDepth_le_two_mul`: `t_m ≤ 2 (27 + L) M_c a_{m-1}`, and `2 (27 + L) ≤ 20 L` as
+`L ≥ 3`). -/
+theorem minimalDepth_le_twenty_mul (hM₁ : M₁ ≤ S.L ^ eMc) (m : ℕ) :
+    minimalDepth S eMc M₁ m ≤ 20 * S.L ^ eMc * S.L ^ m := by
+  obtain _ | m := m
+  · simp
+  have h := minimalDepth_le_two_mul (S := S) (eMc := eMc) hM₁ (m + 1)
+  have h3 := S.three_le_L
+  rw [Nat.add_sub_cancel] at h
+  calc minimalDepth S eMc M₁ (m + 1) ≤ 2 * (27 + S.L) * S.L ^ eMc * S.L ^ m := h
+    _ ≤ 20 * S.L * S.L ^ eMc * S.L ^ m :=
+        Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
+    _ = 20 * S.L ^ eMc * S.L ^ (m + 1) := by ring
+
+/-! ### The depth bound and the separation of the domains -/
+
+variable (S eMc) in
+/-- **The depth bound `ρ_m = 2 (27 + L) M_c a_{m-1}`** of the remark after `def:minimal-sequence`
+(in the chain, `ρ_h` of `lem:chain-sequences`(ii)), in units of `a₀`: for `M₁ ≤ M_c`, a point of
+`X` at the distance `ρ_m` from `Xᶜ` lies in `Ω_m(X)` (`subset_minimalDomain_of_distGE_two_mul`,
+`minimalDepth_le_two_mul`). -/
+def Scales.minimalDepthBound (m : ℕ) : ℕ := 2 * (27 + S.L) * S.L ^ eMc * S.L ^ (m - 1)
+
+theorem Scales.minimalDepthBound_mono {m m' : ℕ} (h : m ≤ m') :
+    S.minimalDepthBound eMc m ≤ S.minimalDepthBound eMc m' :=
+  Nat.mul_le_mul_left _ (Nat.pow_le_pow_right S.L_pos (by omega))
+
+/-- **The separation of the domains of a minimal sequence** (`def:minimal-sequence`):
+`Ω_{m+1}(X)` lies at a distance greater than `27 M_c a_m` from the complement of `Ω_m(X)`, for
+every `m` (for `m = 0` the complement is empty, and `Ω_{m+1}(X) = ∅` when the grid
+`π^{M_c}_{m+1}` does not fit into the torus).  It belongs next to `minimalDomain_add_two`
+(`Core/MinimalSequence.lean`), where the separation of `minimalSeq` could use it. -/
+theorem distGE_minimalDomain_succ (m : ℕ) :
+    DistGE (27 * S.L ^ eMc * S.L ^ m + 1) (minimalDomain S eMc M₁ X m)ᶜ
+      (minimalDomain S eMc M₁ X (m + 1)) := by
+  obtain _ | m := m
+  · rw [minimalDomain_zero, compl_univ]
+    exact distGE_empty_left _ _
+  by_cases h : eMc + (m + 2) ≤ S.mT + S.k
+  · rw [minimalDomain_add_two h]
+    exact CubeGrid.distGE_deep _ _
+  · have : minimalDomain S eMc M₁ X (m + 2) = ∅ := by simp [minimalDomain, h]
+    rw [this]
+    exact distGE_empty_right _ _
+
+/-- The minimal domains of the empty set are empty from the order `1` on. -/
+@[simp]
+theorem minimalDomain_empty {m : ℕ} (hm : 1 ≤ m) : minimalDomain S eMc M₁ ∅ m = ∅ :=
+  subset_empty.1 (minimalDomain_subset hm)
 
 /-- **The depth and one block are at most the side of a cube of `𝗋_m`**: with `M_c L² ≤ M = L^{eM}` and `27 < 8 L R`,
 `t_m + a_m ≤ M R a_m`. -/

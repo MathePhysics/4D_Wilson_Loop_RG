@@ -2,8 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 public import CoreLean.WilsonLoop.Core.PolarisationFourier
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Lattice.SitePeriodic
+public import Mathlib.Algebra.Group.ForwardDiff
 
 /-!
 # The curvature of the fields on the bonds of the torus, and the closed fields
@@ -29,7 +29,8 @@ Supplement `S-lem:alias-summability`(i)).
 
 ## Main statements
 
-* `bondCurvature_bondGradient`: the gradients have the curvature zero; `bondGradient_smul`: the
+* `bondCurvature_fwdDiff`, `bondCurvature_bondGradient`: the gradients have the curvature zero,
+  in the first form for any additive commutative group; `bondGradient_smul`: the
   gradient commutes with the scalars of every action, for instance the complex ones.
 * `curvatureEnergy_add_add_sub`: the parallelogram identity of the energy;
   `bondCurvature_eq_of_isMinOn`: **two minimisers of the energy on a convex set have the same
@@ -40,6 +41,7 @@ Supplement `S-lem:alias-summability`(i)).
   symbol `v(θ) = (e^{iθ_μ} - 1)_μ` of the gradient.
 * `bondCurvature_comp`, `bondGradient_comp`: the curvature and the gradient commute with the
   additive maps of the values.
+* `bondGradient_eq_zero_iff`: the kernel of the gradient is the constants.
 * `exists_eq_bondGradient_iff`: **the discrete Poincaré lemma**: a field on `(ℤ/K)^4` with values
   in a finite-dimensional real vector space is a gradient iff its curvature vanishes and its sum
   over the bonds of each direction vanishes;
@@ -63,6 +65,8 @@ too, by the same proof, once the transform is set up on `(ℤ/n)^d`.
   parameter"), `S-lem:level-sums` ("Gradients and transversality").
 * Core `prop:momentum-space`.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -140,14 +144,26 @@ theorem bondCurvature_self (A : Fin d × (Fin d → ZMod n) → M) (μ : Fin d)
     (x : Fin d → ZMod n) : bondCurvature A μ μ x = 0 := by
   simp only [bondCurvature_apply, sub_self]
 
+/-- The gradient is Mathlib's forward difference along the bond. The forward difference needs no
+scalars, so the additive statements are made for it. -/
+theorem bondGradient_eq_fwdDiff [Module ℝ M] (l : (Fin d → ZMod n) → M) :
+    bondGradient M l = fun b ↦ fwdDiff (Pi.single b.1 1) l b.2 :=
+  rfl
+
+/-- Forward differences have zero curvature in any additive commutative group
+(Core `lem:unit-form-trivial`). Both orders of the two steps have the same endpoint. -/
+theorem bondCurvature_fwdDiff (φ : (Fin d → ZMod n) → M) :
+    bondCurvature (fun b : Fin d × (Fin d → ZMod n) ↦ fwdDiff (Pi.single b.1 1) φ b.2) = 0 := by
+  funext μ ν x
+  simp only [bondCurvature, fwdDiff, Pi.zero_apply, add_right_comm x]
+  abel
+
 /-- **The gradients have the curvature zero**: `∂(dλ) = 0`, the two paths from `x` to
 `x + e_μ + e_ν` having the same ends. -/
 @[simp]
 theorem bondCurvature_bondGradient [Module ℝ M] (l : (Fin d → ZMod n) → M) :
     bondCurvature (bondGradient M l) = 0 := by
-  ext μ ν x
-  simp only [bondCurvature, bondGradient_apply, Pi.zero_apply, add_right_comm x]
-  abel
+  rw [bondGradient_eq_fwdDiff, bondCurvature_fwdDiff]
 
 /-- The gradient commutes with the scalars of every action on the values, not only the real ones
 (`bondGradient` is `ℝ`-linear by definition): `d(aλ) = a dλ`, for instance for `a ∈ ℂ`. -/
@@ -167,6 +183,16 @@ theorem bondGradient_comp [Module ℝ M] {N F : Type*} [AddCommGroup N] [Module 
     [AddMonoidHomClass F M N] (f : F) (l : (Fin d → ZMod n) → M) (b : Fin d × (Fin d → ZMod n)) :
     bondGradient N (fun x ↦ f (l x)) b = f (bondGradient M l b) := by
   simp only [bondGradient_apply, map_sub]
+
+/-- **The gradient of a function on a torus vanishes exactly at the constants**
+(`eq_of_periodic_single`). -/
+theorem bondGradient_eq_zero_iff [Module ℝ M] {l : (Fin d → ZMod n) → M} :
+    bondGradient M l = 0 ↔ ∀ x y, l x = l y := by
+  refine ⟨fun h ↦ eq_of_periodic_single fun μ x ↦ ?_, fun h ↦ ?_⟩
+  · have e := congrFun h (μ, x)
+    rwa [bondGradient_apply, Pi.zero_apply, sub_eq_zero] at e
+  · funext b
+    rw [bondGradient_apply, h (b.2 + _) b.2, sub_self, Pi.zero_apply]
 
 end Curvature
 

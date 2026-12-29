@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.GaugeGroup
 public import CoreLean.WilsonLoop.Lattice.Glue
 
-@[expose] public section
-
 /-!
 # Variations of a gauge field on a set of bonds and their critical points
 
@@ -23,6 +21,7 @@ every `B` (Core, `prop:free-data`(i), `def:group`(i)).
 ## Main statements
 
 * `GField.vary_zero`, `GField.vary_add`: `t ↦ e^{itB}` is an action of `ℝ` on the fields.
+* `GField.vary_zero_left`: the variation by `B = 0` is the identity.
 * `GField.vary_mem_extensions`: the variation is an extension of the field into `T`.
 * `GField.continuous_vary`: the variation is continuous in `t` and the field.
 
@@ -30,6 +29,8 @@ every `B` (Core, `prop:free-data`(i), `def:group`(i)).
 
 * Core, `def:group`(i), `prop:free-data`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -69,6 +70,17 @@ theorem vary_of_notMem (B : T → G.lie) (t : ℝ) (V : GField G m) {μ : Fin 4}
 theorem vary_zero (B : T → G.lie) (V : GField G m) : vary T B 0 V = V := by
   simp only [vary, GaugeGroup.oneParam_zero, one_mul]
   exact glue_restrict V
+
+/-- The variation by `0` does not change the field. -/
+theorem vary_zero_left (t : ℝ) (V : GField G m) :
+    vary T (fun _ ↦ ⟨0, G.zero_mem_lie⟩) t V = V := by
+  funext μ x
+  by_cases h : (μ, x) ∈ T
+  · rw [vary_of_mem _ _ _ h]
+    refine (congrArg (· * V μ x) (Subtype.ext ?_)).trans (one_mul _)
+    rw [GaugeGroup.coe_oneParam, smul_zero]
+    exact Units.ext (by simp)
+  · exact vary_of_notMem _ _ _ h
 
 /-- `e^{i(s + t)B} V = e^{isB} e^{itB} V`. -/
 theorem vary_add (B : T → G.lie) (s t : ℝ) (V : GField G m) :

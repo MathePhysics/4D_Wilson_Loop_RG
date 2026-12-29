@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.CubeLayers
 public import CoreLean.WilsonLoop.Core.RLabel
 
-@[expose] public section
-
 /-!
 # The data of the operation and the small and old components
 
@@ -63,6 +61,12 @@ If `h < 1` or there is no such `N₀`, no component is small and old.
 
 ## Implementation notes
 
+* **The cube of (i) does not wrap around the torus** (`IsSmallOld.inShortBox`).  This is our
+  reading of (i), not the Core's stated content: by the Core's convention a cube larger than the
+  torus wraps around it (the remark before `thm:walks`), and `CubeSystem.InCube` admits such
+  boxes, but the Core's proof of `lem:box-tests` needs `X` not to wrap.  On a torus longer than
+  `100 M R_n a_n` the first part of (i) implies it (`CubeSystem.InCube.inShortBox`); on a shorter
+  torus it excludes components which the literal (i) admits (ledger #481, tentative).
 * **(iv) is not part of `IsSmallOld`.**  It is a condition on the formation of the label of a
   term of the construction (`Label.Formation`, `Core/History.lean`), stated by the Core for such
   labels only; for a label which is not that of a term of the construction, (i)–(iii) and (v) are
@@ -83,6 +87,8 @@ If `h < 1` or there is no such `N₀`, no component is small and old.
   the analytic data of the operation (`δ'_j`, `β`, `M₀`, `a_⋆`) are to extend it where they are
   first used.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -112,6 +118,10 @@ variable (P : OperationParams) (C : CubeSystem)
 
 /-- The order `h = n - N` of the old regions of large fields. -/
 def oldOrder (n : ℕ) : ℕ := n - P.depth
+
+/-- The old order `h = n - N` is at most `n`. -/
+theorem oldOrder_le (n : ℕ) : P.oldOrder n ≤ n :=
+  Nat.sub_le _ _
 
 /-- `N₀` is a *start depth* at the order `n` (Core, `def:treated-components`): `2 ≤ N₀ < N` and
 `L^{N₀-1} = R_{n-N₀+1}`. -/
@@ -327,6 +337,12 @@ structure IsSmallOld (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) 
   isActive : P.IsActive C n
   /-- (i) `X` lies in a cube of side `100 M R_n a_n` which is a union of cubes of `𝗋_n`. -/
   inCube : C.InCube n 100 ((C.pi n ℓ.ord_le).unionSites X)
+  /-- (i), our reading: the cube does not wrap around the torus.  We ask only that `X` itself lie
+  in a box shorter than the torus (`Cubes.InShortBox`), which is weaker.  The Core's convention
+  lets a cube larger than the torus wrap around it, as `CubeSystem.InCube` does, but the Core's
+  proof of `lem:box-tests` needs `X` not to wrap; on a torus shorter than `100 M R_n a_n` this
+  excludes components which the literal (i) admits (ledger #481, tentative). -/
+  inShortBox : InShortBox ((C.pi n ℓ.ord_le).unionSites X)
   /-- (ii) for `h ≤ j ≤ n`, `Z_j ∩ X` is a product of intervals. -/
   isBox_inter : ∀ j, P.oldOrder n ≤ j → j ≤ n →
     IsBox (ℓ.Z j ∩ (C.pi n ℓ.ord_le).unionSites X)
@@ -357,6 +373,12 @@ noncomputable def smallOldComponents (P : OperationParams) :
     Finset (Finset (C.pi n ℓ.ord_le).Idx) :=
   ℓ.largeComponents.filter (ℓ.IsSmallOld P)
 
+/-- **The components of `𝒳` are small and old** (Core, `def:treated-components`): the components
+which an operation treats (`Label.RChoice.TreatsSmallOld`), and those of the chain
+(`sec:chain`). -/
+def AreSmallOld (P : OperationParams) (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) : Prop :=
+  ∀ X ∈ 𝒳, ℓ.IsSmallOld P X
+
 variable {ℓ} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
 
 @[simp]
@@ -364,6 +386,13 @@ theorem mem_smallOldComponents : X ∈ ℓ.smallOldComponents P ↔ ℓ.IsSmallO
   classical
   simp only [smallOldComponents, mem_filter, and_iff_right_iff_imp]
   exact fun h ↦ h.mem_largeComponents
+
+/-- **Without large fields at the order `n` no component is small and old**: there are no
+components (`largeComponents_eq_empty_of_Z_eq_empty`). -/
+theorem smallOldComponents_eq_empty_of_Z_eq_empty (h : ℓ.Z n = ∅) :
+    ℓ.smallOldComponents P = ∅ := by
+  classical
+  simp [smallOldComponents, largeComponents_eq_empty_of_Z_eq_empty h]
 
 namespace IsSmallOld
 
@@ -435,31 +464,36 @@ end IsSmallOld
 namespace RChoice
 
 /-- **The treated components are small and old** (Core, `def:r-operation`(ii)): the property of
-the choices of an operation which `Label.RChoice` does not record. -/
-def TreatsSmallOld (ρ : ℓ.RChoice) (P : OperationParams) : Prop :=
-  ∀ X ∈ ρ.treated, ℓ.IsSmallOld P X
+the choices of an operation which `Label.RChoice` does not record.  It is reducible, so that the
+API of `Label.AreSmallOld` applies to a proof `hρ` by dot notation (`hρ.chainOuterSeq`) with terms
+that rewriting sees as well typed. -/
+abbrev TreatsSmallOld (ρ : ℓ.RChoice) (P : OperationParams) : Prop :=
+  ℓ.AreSmallOld P ρ.treated
 
 /-- **The treated components of an operation** (Core, `def:r-operation`(ii), the new label after
 `lem:r-integrals`): a set `𝒳` of small and old components and its subset `𝒳₁` of the components
-of the first class. -/
+of the first class, for an operation which may treat the components of `S ⊇ 𝒳`. -/
 @[simps]
-def ofSmallOld (P : OperationParams) (𝒳 𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx))
-    (h𝒳 : ∀ X ∈ 𝒳, ℓ.IsSmallOld P X) (h₁ : 𝒳₁ ⊆ 𝒳) : ℓ.RChoice where
+def ofSmallOld (P : OperationParams) (S 𝒳 𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx))
+    (h𝒳 : ℓ.AreSmallOld P 𝒳) (hS : 𝒳 ⊆ S) (h₁ : 𝒳₁ ⊆ 𝒳) : ℓ.RChoice where
+  treatable := S
   treated := 𝒳
   first := 𝒳₁
+  subset_treatable := hS
   treated_subset X hX := (h𝒳 X hX).mem_largeComponents
   first_subset := h₁
   isRelicBox X hX := (h𝒳 X (mem_sdiff.1 hX).1).isRelicBox
   distGE X hX := (h𝒳 X hX).distGE_Z_sdiff
 
 theorem treatsSmallOld_ofSmallOld (P : OperationParams)
-    (𝒳 𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ∀ X ∈ 𝒳, ℓ.IsSmallOld P X) (h₁ : 𝒳₁ ⊆ 𝒳) :
-    (ofSmallOld P 𝒳 𝒳₁ h𝒳 h₁).TreatsSmallOld P :=
+    (S 𝒳 𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ℓ.AreSmallOld P 𝒳)
+    (hS : 𝒳 ⊆ S) (h₁ : 𝒳₁ ⊆ 𝒳) : (ofSmallOld P S 𝒳 𝒳₁ h𝒳 hS h₁).TreatsSmallOld P :=
   h𝒳
 
-/-- A choice whose treated components are small and old is the one of its two sets. -/
+/-- A choice whose treated components are small and old is the one of its sets. -/
 theorem eq_ofSmallOld {ρ : ℓ.RChoice} (h : ρ.TreatsSmallOld P) :
-    ρ = ofSmallOld P ρ.treated ρ.first h ρ.first_subset := by
+    ρ = ofSmallOld P ρ.treatable ρ.treated ρ.first h ρ.subset_treatable
+      ρ.first_subset := by
   ext <;> rfl
 
 /-- The treated components of a choice which treats small and old components are among the

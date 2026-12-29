@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
 public import CoreLean.WilsonLoop.Core.RetainedDerivedCharts
 
-@[expose] public section
-
 /-!
 # The condition on the derived configurations — (iv) of `def:pair-space`
 
@@ -39,6 +37,9 @@ for the spaces of pairs of `Core/PairSpace.lean`.
   `lem:critical-membership` at the critical configuration `1`), from
   `CoreLean.RetainedSmallField.derivedCharts_one` and
   `CoreLean.RetainedSmallField.derivedBounds_one`.
+* `CoreLean.WilsonLoop.CorePairSetting.derived_of_derivedBounds`: the charts pass from `𝐔 = V'`
+  to every `𝐔 = V` with upstream's bounds (Core, the proof of `prop:space-stability`(ii), "The
+  data"), from `CoreLean.RetainedSmallField.DerivedCharts.of_derivedBounds`.
 
 ## Implementation notes
 
@@ -70,6 +71,8 @@ for the spaces of pairs of `Core/PairSpace.lean`.
   `lem:support-moved-minimiser`, `def:minimal-sequence`, `eq:layer-condition`, `def:block-size`,
   `lem:critical-membership`, `lem:restriction`.
 -/
+
+@[expose] public section
 
 open Set
 
@@ -175,6 +178,21 @@ theorem derived_one (j : ℕ) (X : Finset (Site C.size)) (hα : 0 ≤ α₀) :
   exact ⟨derivedCharts_one _ _ Q.aV0_nonneg _ _ Q.pair.L_mul_R₂_mul_le hϱ
       Q.ten_mul_lt (by have := Q.pair.mc_add_two_le; omega) _ _,
     derivedBounds_one _ _ Q.aV0_nonneg _ _ _ _ hα⟩
+
+/-- **The charts of the condition (iv) pass to a configuration with the bounds** (Core, the proof
+of `prop:space-stability`(ii), "The data"): if the condition (iv) holds for `𝐔 = V'` and upstream's
+bounds `DerivedBounds` (with the hypotheses of `def:derived-minimiser`) hold for `𝐔 = V` with `α₀'`,
+then the condition (iv) holds for `V` with `α₀'`.  The charts of `V'` are rebuilt at their bases
+for the deviations of `V` (`DerivedCharts.of_derivedBounds`, under the conditions on `M_c` and `M`
+of `Q`). -/
+theorem derived_of_derivedBounds (h : Q.Derived j X α₀ U V')
+    (hB : DerivedBounds C.seqDom Q.consts Q.eMc Q.pair.mc_le Q.pair.m₁_le j (C.toTorus X) α₀'
+      (U.cast C.size_eq_N0) (V.cast C.size_eq_N0)) :
+    Q.Derived j X α₀' U V := by
+  have hϱ := Q.pair.ϱb_le
+  rw [Q.layer_ϱb] at hϱ
+  exact ⟨h.1.of_derivedBounds Q.pair.L_mul_R₂_mul_le hϱ Q.ten_mul_lt
+    ((Nat.le_succ _).trans Q.pair.mc_add_two_le) hB, hB⟩
 
 end CorePairSetting
 

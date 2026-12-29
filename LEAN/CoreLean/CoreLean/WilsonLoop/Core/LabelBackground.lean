@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.AxialMinimiser
 public import CoreLean.WilsonLoop.Core.Label
 
-@[expose] public section
-
 /-!
 # The background of a label at data
 
@@ -55,6 +53,8 @@ axial minimiser under the hypotheses of `thm:minimiser`.
 * Core, `def:density`(i), `thm:minimiser`, `lem:axial-representative`, `thm:support`.
 -/
 
+@[expose] public section
+
 open MeasureTheory
 
 noncomputable section
@@ -81,19 +81,12 @@ theorem Label.containsΩOneBonds_supportPlus {ord : ℕ} (ℓ : Label C ord) :
     rw [ℓ.supportPlus_of_ord_eq_zero h0]
     exact mem_bondsIn.2 ⟨Finset.mem_univ _, Finset.mem_univ _⟩
   set g := C.pi 1 (Nat.succ_le_of_lt h1 |>.trans ℓ.ord_le)
-  -- a site within the distance `1` of `Ω₁` lies in `W⁺`
-  have key : ∀ y z : Site C.size, y ∈ ℓ.Ω 1 → Blocks.dinf z y ≤ 1 → z ∈ ℓ.supportPlus := by
-    intro y z hy hzy
-    have hc : g.cubeOf y ∈ g.inner (ℓ.Ω 1) := by
-      rw [← (ℓ.isUnion_Ω 1 h1).unionSites_inner, CubeGrid.mem_unionSites] at hy
-      exact hy
-    rw [ℓ.supportPlus_of_one_le h1, CubeGrid.mem_unionSites, Cubes.mem_enlargeIter]
-    exact ⟨_, hc, (g.near_cubeOf_of_dinf_le hzy).symm.mono (by norm_num)⟩
-  rintro ⟨μ, x⟩ (h | h) <;> refine mem_bondsIn.2 ⟨?_, ?_⟩
-  · exact key x x h (by simp)
-  · exact key x _ h (dinf_add_unit x μ)
-  · exact key _ x h (by rw [Blocks.dinf_comm]; exact dinf_add_unit x μ)
-  · exact key _ _ h (by simp)
+  refine DomainSeq.containsΩOneBonds_of_mem_of_dinf_le fun z y (hy : y ∈ ℓ.Ω 1) hzy ↦ ?_
+  have hc : g.cubeOf y ∈ g.inner (ℓ.Ω 1) := by
+    rw [← (ℓ.isUnion_Ω 1 h1).unionSites_inner, CubeGrid.mem_unionSites] at hy
+    exact hy
+  rw [ℓ.supportPlus_of_one_le h1, CubeGrid.mem_unionSites, Cubes.mem_enlargeIter]
+  exact ⟨_, hc, (g.near_cubeOf_of_dinf_le hzy).symm.mono (by norm_num)⟩
 
 namespace Label
 

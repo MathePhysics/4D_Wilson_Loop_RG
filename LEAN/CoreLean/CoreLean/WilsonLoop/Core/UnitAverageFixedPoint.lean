@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ImplicitFunction
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
 
-@[expose] public section
-
 /-!
 # The fixed point `D̃` of `lem:unit-average-bond`(iii)
 
@@ -28,6 +26,8 @@ order, and its reality (part (iv)).  The estimates of `q_c` and `C̃` it rests o
 * `existsUnique_unitFixedPoint`, `norm_le_of_unitFixedPoint`, `norm_unitD_apply_le`: exactly one
   fixed point with `‖z‖ ≤ a_7`, of norm at most `C_ul ‖B‖_c²` (upstream's
   `UnitAverageBond.unit_fixed_point`, `unit_fixed_bound`).
+* `exists_analyticAt_unitD_apply_eq`: `D̃` has a holomorphic germ at each point where the
+  hypothesis of the lemma holds, equal to `D̃` wherever it holds; `analyticAt_unitD_apply_comp`.
 * `analyticOnNhd_unitD_apply_comp`: `D̃` is analytic jointly in the configuration and the form;
   `analyticOnNhd_unitD_apply`, `analyticOnNhd_unitD_apply_gauge` and the source's holomorphy
   `differentiableOn_unitD_apply`, `differentiableOn_unitD_apply_gauge`.
@@ -45,10 +45,12 @@ order, and its reality (part (iv)).  The estimates of `q_c` and `C̃` it rests o
 ## Implementation notes
 
 * **Analyticity.**  The Core obtains the holomorphy of `D̃` as the uniform limit of the holomorphic
-  iterates of `Φ_c`.  Here it is the analytic implicit function theorem
-  (`analyticOnNhd_of_isFixedPt_of_lipschitzOnWith`,
-  `ForMathlib/Analysis/Analytic/ImplicitFunction.lean`)
-  applied to the analytic family `Φ_c` of contractions, which gives analyticity rather than
+  iterates of `Φ_c`.  Here it is the analytic implicit function theorem at a single point
+  (`AnalyticAt.exists_analyticAt_isFixedPt_of_norm_fderiv_lt_one`,
+  `ForMathlib/Analysis/Analytic/ImplicitFunction.lean`), applied to the analytic family `Φ_c` of
+  contractions, with the uniqueness of the fixed point (`exists_analyticAt_unitD_apply_eq`): no
+  hypothesis is asked at the points near the base, and the statement serves real families of
+  gauge fields inside the complex configurations.  This gives analyticity rather than
   holomorphy: the part of the second order is an iterated derivative, which the Cauchy estimates
   (`AnalyticOnNhd.iteratedFDeriv_apply_eq_zero_of_line`) control only for analytic maps.
 * **Total definitions.**  `D̃(B)(c)` is the unique fixed point of `Φ_c` in the ball of radius
@@ -67,6 +69,8 @@ order, and its reality (part (iv)).  The estimates of `q_c` and `C̃` it rests o
 
 * Core, `lem:unit-average-bond`(iii), (iv), `prop:unit-linearising`.
 -/
+
+@[expose] public section
 
 open Matrix Metric
 
@@ -247,7 +251,7 @@ theorem norm_unitD_apply_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
 
 The Core obtains the holomorphy of `D̃(·)(c)` as the uniform limit of the holomorphic iterates of
 `Φ_c`.  Here `D̃(·)(c)` is shown analytic, which is stronger, by the analytic implicit function
-theorem (`analyticOnNhd_of_isFixedPt_of_lipschitzOnWith`): `Φ_c` is analytic jointly in `B`, in
+theorem at a point (`exists_analyticAt_unitD_apply_eq`): `Φ_c` is analytic jointly in `B`, in
 `A` at a fixed `u`, and in `z` (`analyticAt_unitFixedMap_comp`), it is a contraction of the ball of
 radius `a_7` (`lipschitzOnWith_unitFixedMap`), and the fixed point lies inside that ball
 (`norm_unitD_apply_lt`). -/
@@ -365,13 +369,97 @@ theorem analyticAt_unitFixedMap_comp {E : Type*} [NormedAddCommGroup E] [NormedS
     (h.avgLoopsLtAt_moveC hr hL hm hρ hX₀)
     ((norm_blockAverage_mul_inv_sub_one_le hr hL hm h hX₀).trans_lt (by norm_num))
 
+open Filter Function Topology in
+/-- **`D̃` has a holomorphic germ at each point where the hypothesis of `lem:unit-average-bond`
+holds** (derived; not stated in the Core; from `lem:unit-average-bond`(iii)): along families
+`V(p)`, `B(p)` analytic at `p₀`, where the hypothesis of the lemma holds for `V(p₀)` and
+`‖B(p)‖_c ≤ a_7` for `p` near `p₀`, there is a function `g` analytic at `p₀` with
+`D̃(B(p))(c) = g(p)`, formed with `V(p)`, at every `p` near `p₀` at which the hypothesis holds for
+`V(p)`.  The function `g` is the analytic family of fixed points of `Φ_c` through `D̃(B(p₀))(c)`
+given by the analytic implicit function theorem at the single point `p₀`
+(`AnalyticAt.exists_analyticAt_isFixedPt_of_norm_fderiv_lt_one`): `Φ_c` is analytic at the fixed
+point (`analyticAt_unitFixedMap_comp`), a contraction with the constant `1/2` on the ball of radius
+`a_7` (`lipschitzOnWith_unitFixedMap`) whose fixed point lies inside the ball
+(`norm_unitD_apply_lt`); near `p₀`, `g(p)` is a fixed point inside the ball, hence `D̃(B(p))(c)`
+where the hypothesis holds (`unitD_apply_eq_of_le`).  No hypothesis is asked at the points near
+`p₀`: along a real family of gauge fields in a complex space of configurations, it holds at the
+real points only. -/
+theorem exists_analyticAt_unitD_apply_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [CompleteSpace E] (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m) {V : E → Config N (L * m)}
+    {B : E → Form1 N (L * m)} {p₀ : E}
+    (hV : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((V p σ w : GLN) : Mat)) p₀) (hB : AnalyticAt ℂ B p₀)
+    (h : IsNearTrivialWith L G (V p₀) c (unitNearRadius r L) u A)
+    (hB₀ : ∀ᶠ p in 𝓝 p₀, blockNorm L c (B p) ≤ unitFixedRadius r L) :
+    ∃ g : E → Mat, AnalyticAt ℂ g p₀ ∧ ∀ᶠ p in 𝓝 p₀,
+      (∃ (u : Site (L * m) → GLN) (A : Form1 N (L * m)),
+        IsNearTrivialWith L G (V p) c (unitNearRadius r L) u A) →
+      unitD r L (V p) (B p) c.1 c.2 = g p := by
+  have hspec := unitD_apply_spec_of_le hr hL hm h hB₀.self_of_nhds
+  have hlt := norm_unitD_apply_lt hr hL hm h hB₀.self_of_nhds
+  generalize unitD r L (V p₀) (B p₀) c.1 c.2 = z₀ at hspec hlt
+  -- `Φ_c` is analytic at `(p₀, z₀)`
+  have hV' : ∀ σ w, AnalyticAt ℂ (fun q : E × Mat ↦ ((V q.1 σ w : GLN) : Mat)) (p₀, z₀) :=
+    fun σ w ↦ (hV σ w).comp_of_eq analyticAt_fst rfl
+  have hB' : AnalyticAt ℂ (fun q : E × Mat ↦ B q.1) (p₀, z₀) := hB.comp_of_eq analyticAt_fst rfl
+  have hΦ : AnalyticAt ℂ (fun q : E × Mat ↦ unitFixedMap r L (V q.1) c (B q.1) q.2) (p₀, z₀) :=
+    analyticAt_unitFixedMap_comp hr hL hm hV' hB' analyticAt_snd h hB₀.self_of_nhds hspec.1
+  -- `‖∂_z Φ_c(p₀, z₀)‖ ≤ 1/2`, `z₀` being inside the ball on which `Φ_c` contracts
+  have hd : ‖fderiv ℂ (fun z ↦ unitFixedMap r L (V p₀) c (B p₀) z) z₀‖ < 1 := by
+    have hD : HasFDerivAt (fun z ↦ unitFixedMap r L (V p₀) c (B p₀) z)
+        (fderiv ℂ (fun z ↦ unitFixedMap r L (V p₀) c (B p₀) z) z₀) z₀ :=
+      hΦ.curry_right.differentiableAt.hasFDerivAt
+    refine (hD.le_of_lipschitzOn (closedBall_mem_nhds_of_mem (mem_ball_zero_iff.2 hlt))
+      (lipschitzOnWith_unitFixedMap hr hL hm h hB₀.self_of_nhds)).trans_lt ?_
+    norm_num
+  obtain ⟨g, hg, hg₀, hfix⟩ :=
+    hΦ.exists_analyticAt_isFixedPt_of_norm_fderiv_lt_one hspec.2.symm hd
+  refine ⟨g, hg, ?_⟩
+  have hg0 : ‖g p₀‖ < unitFixedRadius r L := by
+    rw [hg₀]
+    exact hlt
+  filter_upwards [hg.continuousAt.norm.eventually (gt_mem_nhds hg0), hB₀, hfix]
+    with p hgp hBp hfp ⟨u', A', h'⟩
+  exact unitD_apply_eq_of_le hr hL hm h' hBp hgp.le hfp.eq.symm
+
+open Filter Topology in
+/-- **`D̃` has a holomorphic germ at each point where the hypothesis of `lem:unit-average-bond`
+holds**, for `‖B(p₀)‖_c < a_7` (`exists_analyticAt_unitD_apply_eq`). -/
+theorem exists_analyticAt_unitD_apply_eq_of_lt {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] [CompleteSpace E] (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
+    {V : E → Config N (L * m)} {B : E → Form1 N (L * m)} {p₀ : E}
+    (hV : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((V p σ w : GLN) : Mat)) p₀) (hB : AnalyticAt ℂ B p₀)
+    (h : IsNearTrivialWith L G (V p₀) c (unitNearRadius r L) u A)
+    (hB₀ : blockNorm L c (B p₀) < unitFixedRadius r L) :
+    ∃ g : E → Mat, AnalyticAt ℂ g p₀ ∧ ∀ᶠ p in 𝓝 p₀,
+      (∃ (u : Site (L * m) → GLN) (A : Form1 N (L * m)),
+        IsNearTrivialWith L G (V p) c (unitNearRadius r L) u A) →
+      unitD r L (V p) (B p) c.1 c.2 = g p := by
+  have hlt : ∀ᶠ p in 𝓝 p₀, B p ∈ {Y | blockNorm L c Y < unitFixedRadius r L} :=
+    hB.continuousAt.eventually_mem ((isOpen_setOf_blockNorm_lt c _).mem_nhds hB₀)
+  exact exists_analyticAt_unitD_apply_eq hr hL hm hV hB h (hlt.mono fun _ hp ↦ le_of_lt hp)
+
+open Filter Topology in
+/-- **`D̃` is analytic at a point near which the hypothesis of `lem:unit-average-bond` holds**
+(Core, `lem:unit-average-bond`(iii)): along families `V(p)`, `B(p)` analytic at `p₀`, such that
+for every `p` near `p₀` the hypothesis of the lemma holds for `V(p)` and `‖B(p)‖_c ≤ a_7`, the map
+`p ↦ D̃(B(p))(c)` formed with `V(p)` is analytic at `p₀` (`exists_analyticAt_unitD_apply_eq`). -/
+theorem analyticAt_unitD_apply_comp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [CompleteSpace E] (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m) {V : E → Config N (L * m)}
+    {B : E → Form1 N (L * m)} {p₀ : E}
+    (hV : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((V p σ w : GLN) : Mat)) p₀) (hB : AnalyticAt ℂ B p₀)
+    (hN : ∀ᶠ p in 𝓝 p₀, ∃ (u : Site (L * m) → GLN) (A : Form1 N (L * m)),
+      IsNearTrivialWith L G (V p) c (unitNearRadius r L) u A)
+    (hB₀ : ∀ᶠ p in 𝓝 p₀, blockNorm L c (B p) ≤ unitFixedRadius r L) :
+    AnalyticAt ℂ (fun p ↦ unitD r L (V p) (B p) c.1 c.2) p₀ := by
+  obtain ⟨u, A, h⟩ := hN.self_of_nhds
+  obtain ⟨g, hg, heq⟩ := exists_analyticAt_unitD_apply_eq hr hL hm hV hB h hB₀
+  exact hg.congr (by filter_upwards [hN, heq] with p hp hpe using (hpe hp).symm)
+
 /-- **`D̃` is analytic, jointly in the configuration and the form** (Core,
 `lem:unit-average-bond`(iii)): along families `V(p)` and `B(p)` analytic on an open set `U` of a
 complex Banach space, such that at each `p ∈ U` the hypothesis of the lemma holds for `V(p)` and
-`‖B(p)‖_c ≤ a_7`, the map `p ↦ D̃(B(p))(c)` formed with `V(p)` is analytic on `U`: it is the fixed
-point of the analytic family `Φ_c` of contractions (`analyticAt_unitFixedMap_comp`,
-`lipschitzOnWith_unitFixedMap`), inside the ball (`norm_unitD_apply_lt`), hence analytic by the
-analytic implicit function theorem (`analyticOnNhd_of_isFixedPt_of_lipschitzOnWith`). -/
+`‖B(p)‖_c ≤ a_7`, the map `p ↦ D̃(B(p))(c)` formed with `V(p)` is analytic on `U`
+(`analyticAt_unitD_apply_comp`, the hypotheses holding near each point of the open set `U`). -/
 theorem analyticOnNhd_unitD_apply_comp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [CompleteSpace E] (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m) {V : E → Config N (L * m)}
     {B : E → Form1 N (L * m)} {U : Set E} (hU : IsOpen U)
@@ -380,28 +468,9 @@ theorem analyticOnNhd_unitD_apply_comp {E : Type*} [NormedAddCommGroup E] [Norme
     (hN : ∀ p ∈ U, ∃ (u : Site (L * m) → GLN) (A : Form1 N (L * m)),
       IsNearTrivialWith L G (V p) c (unitNearRadius r L) u A)
     (hB₀ : ∀ p ∈ U, blockNorm L c (B p) ≤ unitFixedRadius r L) :
-    AnalyticOnNhd ℂ (fun p ↦ unitD r L (V p) (B p) c.1 c.2) U := by
-  have ha := (unitFixedRadius_pos hr.pos hL.pos).ne'
-  choose! u' A' hN using hN
-  refine analyticOnNhd_of_isFixedPt_of_lipschitzOnWith (𝕜 := ℂ) (K := 1 / 2)
-    (Φ := fun q : E × Mat ↦ unitFixedMap r L (V q.1) c (B q.1) q.2)
-    (s := closedBall 0 (unitFixedRadius r L)) hU (by norm_num) (fun p hp ↦ ?_)
-    (fun p hp ↦ ?_) (fun p hp ↦ ?_) (fun p hp ↦ ?_)
-  · have hV' : ∀ σ w, AnalyticAt ℂ (fun q : E × Mat ↦ ((V q.1 σ w : GLN) : Mat))
-        (p, unitD r L (V p) (B p) c.1 c.2) := fun σ w ↦ (hV p hp σ w).comp_of_eq analyticAt_fst rfl
-    have hB' : AnalyticAt ℂ (fun q : E × Mat ↦ B q.1) (p, unitD r L (V p) (B p) c.1 c.2) :=
-      (hB p hp).comp_of_eq analyticAt_fst rfl
-    have hΦ := analyticAt_unitFixedMap_comp (V := fun q ↦ V q.1) (B := fun q ↦ B q.1)
-      (z := fun q ↦ q.2) (p₀ := (p, unitD r L (V p) (B p) c.1 c.2)) hr hL hm hV' hB'
-      analyticAt_snd (hN p hp) (by exact hB₀ p hp)
-      (by exact (unitD_apply_spec_of_le hr hL hm (hN p hp) (hB₀ p hp)).1)
-    exact hΦ
-  · dsimp only
-    exact (unitD_apply_spec_of_le hr hL hm (hN p hp) (hB₀ p hp)).2.symm
-  · dsimp only
-    exact lipschitzOnWith_unitFixedMap hr hL hm (hN p hp) (hB₀ p hp)
-  · rw [interior_closedBall _ ha, mem_ball_zero_iff]
-    exact norm_unitD_apply_lt hr hL hm (hN p hp) (hB₀ p hp)
+    AnalyticOnNhd ℂ (fun p ↦ unitD r L (V p) (B p) c.1 c.2) U := fun p hp ↦
+  analyticAt_unitD_apply_comp hr hL hm (hV p hp) (hB p hp)
+    (Filter.eventually_of_mem (hU.mem_nhds hp) hN) (Filter.eventually_of_mem (hU.mem_nhds hp) hB₀)
 
 /-- **`lem:unit-average-bond`(iii), analyticity of `D̃` in `B`**: `D̃(·)(c)` is analytic on
 `‖B‖_c < a_7` (`analyticOnNhd_unitD_apply_comp`). -/

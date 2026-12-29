@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.LocalisedComparison
 public import CoreLean.WilsonLoop.Core.MeanTransport
 public import CoreLean.WilsonLoop.Core.Minimiser
 
-@[expose] public section
-
 /-!
 # The minimiser is continuous in the data — `thm:background-field`(iii)
 
@@ -17,8 +15,10 @@ moved data `e^{iB} V₀` is `(e^{i a₀ 𝓗(𝔟_B)} U₀)^{w_B}`, holomorphic 
 sequence which fits the numbers of `thm:minimiser`, if `M₁` and `R₂` are large.
 
 The proof is the comparison of two minimisers (`DomainSeq.exists_comparison_fieldAverage`, at the order zero and without a distance): the two fields differ at every bond by at most a constant times the
-largest difference of the data.
+largest difference of the data. `Core/AxialMinimiserContinuity.lean` proves it without a condition on `M₁` and `R₂`.
 -/
+
+@[expose] public section
 
 open Set Filter
 
@@ -85,7 +85,7 @@ theorem exists_continuousOn_axialMinimiser [ConnectedSpace G.carrier] (hr : G.Is
   intro V₀ hV₀
   obtain ⟨hc₀, hr₀, hx₀⟩ := hMin hV₀
   refine continuousWithinAt_pi.2 fun ⟨⟨μ, x₀⟩, hb⟩ => ?_
-  refine (isInducing_units_val.comp Topology.IsInducing.subtypeVal).continuousWithinAt_iff.2 (Metric.tendsto_nhds.2 fun ε hε => ?_)
+  refine ((Matrix.isEmbedding_units_val (n := Fin N) (R := ℂ)).isInducing.comp Topology.IsInducing.subtypeVal).continuousWithinAt_iff.2 (Metric.tendsto_nhds.2 fun ε hε => ?_)
   obtain ⟨β, hβ, hβ1, hβ2⟩ : ∃ β : ℝ, 0 < β ∧ β ≤ β₀ ∧ C * β < ε :=
     ⟨min β₀ (ε / (2 * C)), lt_min hβ₀ (by positivity), min_le_left _ _, by
       have h := (le_div_iff₀ (by positivity : 0 < 2 * C)).1 (min_le_right β₀ (ε / (2 * C)))
@@ -94,7 +94,7 @@ theorem exists_continuousOn_axialMinimiser [ConnectedSpace G.carrier] (hr : G.Is
       ‖((V₀ i b.1 b.2 : GLN) : Mat) - (V i b.1 b.2 : GLN)‖ ≤ β := by
     refine (eventually_all_finite (Set.finite_Iic S.k)).2 fun i _ => eventually_all.2 fun b => mem_nhdsWithin_of_mem_nhds ?_
     have h1 : Continuous fun V : Data G S => ((V i b.1 b.2 : GLN) : Mat) :=
-      isInducing_units_val.continuous.comp (continuous_subtype_val.comp ((continuous_apply b.2).comp ((continuous_apply b.1).comp (continuous_apply i))))
+      (Matrix.isEmbedding_units_val (n := Fin N) (R := ℂ)).isInducing.continuous.comp (continuous_subtype_val.comp ((continuous_apply b.2).comp ((continuous_apply b.1).comp (continuous_apply i))))
     filter_upwards [Metric.tendsto_nhds.1 (h1.tendsto V₀) β hβ] with V hV
     rw [← norm_neg, neg_sub, ← dist_eq_norm]
     exact hV.le

@@ -95,8 +95,9 @@ theorem boxGeom_gset (hn : n ≤ S.k) (hs : 3 ≤ (stepGrid S hn).side) {X : Fin
     exact centre_mem_bondsOf hs hc₀ ν
   chain ν x hx := by
     rw [fineSet_gset hn] at hx ⊢
-    obtain ⟨γ, h1, h2, h3, h4⟩ := lreach_of_isConn hs hX hc₀ ν hx
-    refine ⟨γ, h1, h2, h3, ?_⟩
+    obtain ⟨γ, h1, h2, h4, h3⟩ := (bondPathIn_of_isConn hs hX hc₀ ν hx).exists_forall_mem
+    refine ⟨γ, h1, h2, fun t ht ↦
+      ⟨(h3 t ht).1.1, (h3 t ht).2.1, (h3 t ht).1.2, (h3 t ht).2.2⟩, ?_⟩
     have e : (S.L : ℝ) ^ S.mM * (#X + 2) * (S.L : ℝ) ^ n = (((stepGrid S hn).side * (#X + 2) : ℕ) : ℝ) := by
       rw [Nat.cast_mul, side_eq]; push_cast; ring
     rw [e]

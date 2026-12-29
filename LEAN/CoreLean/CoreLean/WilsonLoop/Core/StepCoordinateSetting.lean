@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.AveragePlaquettes
 public import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
 public import CoreLean.WilsonLoop.Core.StepPoint
 
-@[expose] public section
-
 /-!
 # The coordinates of a step: `prop:unit-linearising`(iv)
 
@@ -41,6 +39,7 @@ with small plaquettes in the two blocks of the bond, and the case of a step.
 * `CoreLean.WilsonLoop.DomainSeq.exists_isCoordinateSetting_fieldAverage`: (iv) on a support in
   the form of `def:coordinate-setting`: `M^n(U)` of a regular field `U` with the data `V` forms with
   `V_n` as the fixed field a setting of the coordinates of `𝖻(𝒪)`, `𝖼(𝒪)`; with
+  `DomainSeq.mem_layerBonds_of_mem_fixedBonds` (the bonds of `𝖿'` are bonds of `Γ_n`),
   `DomainSeq.fieldAverage_cast_apply_of_mem_fixedBonds` (`M^n(U) = V_n` on `𝖿'`) and
   `DomainSeq.fieldAverage_succ_apply_of_mem_fieldsWithData` (`M^{n+1}(U) = V_{n+1}` on `𝖼(𝒪)`).
 
@@ -110,6 +109,8 @@ with small plaquettes in the two blocks of the bond, and the case of a step.
   `lem:axial-box`, `def:step-setting`, `thm:minimiser`(i), `prop:regular-averages`(ii),
   `lem:layer-bonds`(i).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -274,12 +275,28 @@ theorem fieldAverage_succ_apply_of_mem_fieldsWithData (hU : U ∈ fieldsWithData
   rwa [D.layerBonds_eq_sdiff, show D.Ω (n + 1 + 1) = ∅ from hΩ, Scales.bondsMeeting_empty,
     Finset.sdiff_empty]
 
+omit [CompactSpace G.carrier] in
+/-- **The bonds of the fixed field of a step are bonds of the layer `Γ_n`** (Core, the proof of
+`thm:fluctuation-coordinates`, the case of a step), for a sequence with `2L ≤ RM`: a bond of `𝖿'`
+has both ends in the blocks of a bond `c` of `𝖼(Ω_{n+1})`, which lie in `Ω_n`
+(`bondCells_subset_Ω_pred_of_mem_bondsMeeting`), and no end in `Ω_{n+1}`. -/
+theorem mem_layerBonds_of_mem_fixedBonds (hRM : 2 * S.L ≤ R * S.L ^ e)
+    {b : Fin 4 × Site (S.L * S.cellNum (n + 1))}
+    (hb : b ∈ (D.stepCoordinateSets n hn).fixedBonds) :
+    (b.1, b.2.cast (S.L_mul_cellNum_succ (by omega))) ∈ D.layerBonds n (by omega) := by
+  obtain ⟨hbf, c, hc, hb₁, -⟩ := hb
+  have h₁ := S.centre_natCast_val_mem_bondCells hn hb₁
+  rw [← Site.cast_eq_natCast_val (S.L_mul_cellNum_succ (by omega))] at h₁
+  rw [D.layerBonds_eq_sdiff, Finset.mem_sdiff]
+  exact ⟨Scales.mem_bondsMeeting.2
+      (Or.inl (D.bondCells_subset_Ω_pred_of_mem_bondsMeeting hRM hn hc h₁)),
+    fun h ↦ hbf (Finset.mem_union_left _ (Finset.mem_map_equiv.2 h))⟩
+
 /-- **`M^n` of a field with the data `V` is `V_n` on the bonds of the fixed field** (Core, the
 proof of `thm:fluctuation-coordinates`, the case of a step: the data on the bonds of `Γ_n` are the
 fixed field), for a sequence with `2L ≤ RM` and a set `W` which contains the blocks of the bonds of
-`𝖼(Ω_{n+1})`: a bond of `𝖿'` has both ends in the blocks of a bond `c` of `𝖼(Ω_{n+1})`, which lie
-in `W ∩ Ω_n` (`bondCells_subset_Ω_pred_of_mem_bondsMeeting`), and no end in `Ω_{n+1}`; so it is a
-bond of the layer `Γ_n` with both ends in `W`, where `M^n(U)` is the datum. -/
+`𝖼(Ω_{n+1})`: a bond of `𝖿'` is a bond of the layer `Γ_n` (`mem_layerBonds_of_mem_fixedBonds`) with
+both ends in the blocks of a bond of `𝖼(Ω_{n+1})`, and so in `W`, where `M^n(U)` is the datum. -/
 theorem fieldAverage_cast_apply_of_mem_fixedBonds (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hU : U ∈ fieldsWithData hr D W V)
     (hW : ∀ c ∈ S.bondsMeeting (n + 1) hn (D.Ω (n + 1)), S.bondCells hn c ⊆ W)
@@ -288,17 +305,14 @@ theorem fieldAverage_cast_apply_of_mem_fixedBonds (hRM : 2 * S.L ≤ R * S.L ^ e
     (fieldAverage S hr n (by omega) (U.extend V.background)).cast
         (S.L_mul_cellNum_succ (by omega)).symm b.1 b.2 =
       (V n).cast (S.L_mul_cellNum_succ (by omega)).symm b.1 b.2 := by
-  obtain ⟨hbf, c, hc, hb₁, hb₂⟩ := hb
-  have hXΩ : S.bondCells hn c ⊆ D.Ω n := D.bondCells_subset_Ω_pred_of_mem_bondsMeeting hRM hn hc
+  have hbΓ := D.mem_layerBonds_of_mem_fixedBonds hn hRM hb
+  obtain ⟨-, c, hc, hb₁, hb₂⟩ := hb
   rw [GField.cast_apply_eq, GField.cast_apply_eq]
   have h₁ := S.centre_natCast_val_mem_bondCells hn hb₁
   have h₂ := S.centre_natCast_val_mem_bondCells hn hb₂
   rw [← Site.cast_eq_natCast_val (S.L_mul_cellNum_succ (by omega))] at h₁ h₂
   rw [Site.cast_add, Site.cast_unit] at h₂
-  refine hU n (by omega) (b.1, b.2.cast _) ?_ (hW c hc h₁) (hW c hc h₂)
-  rw [D.layerBonds_eq_sdiff, Finset.mem_sdiff]
-  exact ⟨Scales.mem_bondsMeeting.2 (Or.inl (hXΩ h₁)),
-    fun h ↦ hbf (Finset.mem_union_left _ (Finset.mem_map_equiv.2 h))⟩
+  exact hU n (by omega) (b.1, b.2.cast _) hbΓ (hW c hc h₁) (hW c hc h₂)
 
 end Averages
 

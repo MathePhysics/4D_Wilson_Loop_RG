@@ -74,7 +74,7 @@ theorem critical_regular_lift_lieForms (S : SeqDom) (hG : G.LieInput) (U : Cfg[S
 continued field is the same physical second solution used by the
 weighted response estimate. -/
 theorem critical_regular_landau_solution (S : SeqDom) (hG : G.LieInput)
-    (hComplex : G.carrier ≤ G.complexified) (W : Cfg[S])
+    (W : Cfg[S])
     {a₄ B_H C₆ a₅ B₅ ε B₂ : ℝ}
     (d : RetainedCriticalSolutionData hG (oneC : Cfg[S]) 0 a₄ B_H C₆)
     (hSol : RetainedCriticalConfigurationsConclusion d a₅ B₅)
@@ -89,7 +89,7 @@ theorem critical_regular_landau_solution (S : SeqDom) (hG : G.LieInput)
   obtain ⟨u, A, hu, _, hA, hMove, hGauge, hBounds, hRel⟩ := hLandau
   let v := fun x => (u x)⁻¹
   have hv (x) : v x ∈ G.carrier := G.carrier.inv_mem (hu x)
-  have hCritV := hCrit.gauge_of_qGood1 hComplex hRows v hv
+  have hCritV := hCrit.gauge_of_qGood1 hRows v hv
   have hCritA : CriticalField S hG (AverageHolo.moveC oneC (fun i x => aC S • A i x)) := by
     change CriticalField S hG (AverageHolo.moveC oneC (aC S • A))
     rw [← hMove]
@@ -107,7 +107,7 @@ theorem critical_regular_landau_solution (S : SeqDom) (hG : G.LieInput)
 the observation field. -/
 theorem critical_regular_plaquette_of_observation_solution (S T : SeqDom)
     (hG : G.LieInput) (hL : T.L = S.L) (hk : T.k = S.k)
-    (hComplex : G.carrier ≤ G.complexified) (U : Cfg[S])
+    (U : Cfg[S])
     (P : Set CoverSite) (w : Site (SequenceAverages.N0 T) → Matˣ)
     (hw : ∀ x, w x ∈ G.carrier) (hInj : Set.InjOn (reduceCover (SequenceAverages.N0 T)) P)
     {a₄ B_H C₆ a₅ B₅ ε B₂ : ℝ} (d : RetainedCriticalSolutionData hG (oneC : Cfg[T]) 0 a₄ B_H C₆)
@@ -140,7 +140,7 @@ theorem critical_regular_plaquette_of_observation_solution (S T : SeqDom)
     hs ((plaq U i k (reduceCover (SequenceAverages.N0 S) p) : Mat) - 1) ≤
       10 * ρ * (a0 S / sp S.L S.k m)^2 := by
   intro W b X C₅ ρ hLandau hSmall hCrit hRows hAll hNear hFar hXa hXC₆ hC₅ hρ hStencil
-  obtain ⟨u, hu, hGauge⟩ := critical_regular_landau_solution T hG hComplex W d hSol hLandau hSmall hCrit hRows
+  obtain ⟨u, hu, hGauge⟩ := critical_regular_landau_solution T hG W d hSol hLandau hSmall hCrit hRows
   let x := reduceCover (SequenceAverages.N0 T) p
   let a := sp S.L S.k m
   have ha : 0 ≤ a := (Lattices.sp_pos S.Lpos m).le

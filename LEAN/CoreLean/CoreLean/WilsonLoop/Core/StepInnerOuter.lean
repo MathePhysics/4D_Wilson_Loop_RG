@@ -1,8 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.OuterLayerBonds
 public import CoreLean.WilsonLoop.Core.BoundaryChangeRegion
-
-@[expose] public section
 
 /-!
 # The inner and outer bonds of a step
@@ -24,22 +23,31 @@ The facts hold for the unions `Λ` in the start `Ω^{∼-2}_{n+1} \ 𝖱'^∼` o
 (`CubeSystem.cascadeStart`), which contains every value of the cascade
 (`CubeSystem.cascadeRegion_subset_cascadeStart`): the Core states them for `Λ_{n+1}` "a value of
 the region of `def:step-regions`(vi) for the given `Ω_{n+1}` and `𝖱`" (`def:boundary-field`). For
-every other union `𝟏_Λ` vanishes (`CubeSystem.regionIndicator_eq_zero_of_not_subset`), and so does
-its term (`HistoryTests.BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_subset`, both in
+every other union, which is not a region of the cascade
+(`CubeSystem.notMem_cascadeRegions_of_not_subset`), `𝟏_Λ` vanishes
+(`CubeSystem.regionIndicator_eq_zero_of_notMem_cascadeRegions`), and so does its term
+(`HistoryTests.BoundaryChangeStep.regionChangeIntegral_eq_zero_of_notMem_cascadeRegions`, all in
 `Core/BoundaryChangeRegion.lean`).
 `Core/StepOuterFactors.lean` draws the consequences for the factors of the term.
 
 ## Main statements
 
+* `CubeSystem.cubeSupport_eq_siteBox`, `CubeSystem.mem_cubeSupport_iff`: `□^{∼l}` is a ball about
+  the centre of `□`; `CubeSystem.cubeSupport_subset_unionSites_enlarge_of_dinf_le`: it lies in the
+  cubes of `𝗋_j` touching a cube whose centre is near that of `□`.
 * `Label.enlargedS_eq_biUnion_cubeSupport`: `S_i^{∼2}` is the union of the sets `□^{∼2}` of the
   cubes `□` of `𝗌_i` in `S_i`; `Label.enlargedS_subset_unionSites_enlarge_cover`: it lies in the
   cubes of `𝗋_i` touching a cube which contains one of them.
 * `Label.disjoint_enlargedS_step_unionSites`: `S_{n+1}^{∼2}` shares no site with `Λ`;
+  `Label.distGE_enlargedS_step_unionSites`: it is at the distance
+  `M R_{n+1} a_{n+1} - (s - 1)/2 - 2 m` from `Λ`;
   `Label.unitBond_mem_unitStarBondsOut_of_mem_stepBoundaryBonds`: `𝖲 ⊆ 𝖡^out`.
 * `CubeSystem.cascadeStart_anti`: the start of the cascade shrinks as `𝖱` grows.
 * `mem_deviationBonds_of_mem_stepStarBonds`, `exists_mem_refine_mem_deviationBonds`: a bond of
   `𝖻^*(Ω_{n+1})` with an end in a cube `□''` of `𝗌_{n+1}` is a bond of `(□''^{∼2})^*`; an inner
   bond is one of a cube of `𝗌_{n+1}` in `Λ`.
+* `dinf_centre_le_of_mem_deviationBonds`: the ends of the bonds of `(□^{∼2})^*` lie within
+  `(s - 1)/2 + 2 m + a_n` of the centre of `□`.
 * `CubeSystem.notMem_bondsWithin_of_mem_deviationBonds`: the test of a cube whose cube of
   `𝗋_{n+1}` touches no cube of `Λ` reads no inner bond.
 
@@ -56,6 +64,8 @@ its term (`HistoryTests.BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_s
   (`Core/Grid.lean`, `Core/Localisation.lean`, `Core/CubeProblem.lean`, `Core/StepRegions.lean`);
   they are here to spare the many dependents of those files a rebuild.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -115,6 +125,46 @@ theorem disjoint_unionSites_iff {X Y : Finset g.Idx} :
 
 end CubeGrid
 
+/-! ### The sets `□^{∼l}` -/
+
+namespace CubeSystem
+
+variable (C : CubeSystem)
+
+/-- **`□^{∼l}` is the `ℓ^∞`-ball about the centre of `□`** of the radius `(s - 1)/2 + l m`, for the
+sides `s` of `𝗌_j` and `m` of `𝗆_j` (`CubeGrid.unionSites_enlargeIter_refine`). -/
+theorem cubeSupport_eq_siteBox (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).Idx) (l : ℕ) :
+    cubeSupport C j hj c l =
+      siteBox ((C.s j hj).centre c) (((C.s j hj).side - 1) / 2 + l * (C.m j hj).side) := by
+  rw [cubeSupport, unionSites_enlargeIter_refine (C.m_side_dvd_s hj), singleton_biUnion]
+
+variable {C} in
+/-- Membership in `□^{∼l}`: the `ℓ^∞`-distance from the centre of `□` is at most
+`(s - 1)/2 + l m` (`cubeSupport_eq_siteBox`). -/
+theorem mem_cubeSupport_iff {j : ℕ} {hj : j ≤ C.k} {c : (C.s j hj).Idx} {l : ℕ}
+    {y : Site C.size} :
+    y ∈ cubeSupport C j hj c l ↔
+      Blocks.dinf y ((C.s j hj).centre c) ≤ ((C.s j hj).side - 1) / 2 + l * (C.m j hj).side := by
+  rw [cubeSupport_eq_siteBox, mem_siteBox]
+
+/-- **`□^{∼l}` lies in the cubes of `𝗋_j` touching a cube `P` of `𝗋_j` whose centre is within `D`
+of that of `□`**, when `(s - 1)/2 + l m + D ≤ (r - 1)/2 + r` for the sides `s`, `m`, `r` of `𝗌_j`,
+`𝗆_j`, `𝗋_j`: the points of `□^{∼l}` lie within `(s - 1)/2 + l m` of the centre of `□`. -/
+theorem cubeSupport_subset_unionSites_enlarge_of_dinf_le {j : ℕ} {hj : j ≤ C.k}
+    (c : (C.s j hj).Idx) (P : (C.r j hj).Idx) {l D : ℕ}
+    (hD : Blocks.dinf ((C.s j hj).centre c) ((C.r j hj).centre P) ≤ D)
+    (hside : ((C.s j hj).side - 1) / 2 + l * (C.m j hj).side + D ≤
+      ((C.r j hj).side - 1) / 2 + (C.r j hj).side) :
+    cubeSupport C j hj c l ⊆ (C.r j hj).unionSites (enlarge {P}) := by
+  intro y hy
+  rw [CubeGrid.mem_unionSites, mem_enlarge]
+  refine ⟨_, mem_singleton_self _, Near.symm (CubeGrid.near_cubeOf_iff_dinf_centre_le.2 ?_)⟩
+  have := Blocks.dinf_triangle y ((C.s j hj).centre c) ((C.r j hj).centre P)
+  have := mem_cubeSupport_iff.1 hy
+  omega
+
+end CubeSystem
+
 /-! ### `S_i^{∼2}` on the grid `𝗆_i` -/
 
 /-- **`□^{∼2}` lies in the cubes of `𝗋_j` touching the cube of `𝗋_j` which contains `□`**
@@ -133,8 +183,7 @@ variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
 theorem enlargedS_eq_biUnion_cubeSupport (i : ℕ) (hi : i ≤ C.k) :
     ℓ.enlargedS i hi = ((C.s i hi).inner (ℓ.S i)).biUnion fun c ↦ cubeSupport C i hi c 2 := by
   rw [enlargedS, unionSites_enlargeIter_refine (C.m_side_dvd_s hi)]
-  refine biUnion_congr rfl fun c _ ↦ ?_
-  rw [cubeSupport, unionSites_enlargeIter_refine (C.m_side_dvd_s hi), singleton_biUnion]
+  exact biUnion_congr rfl fun c _ ↦ (C.cubeSupport_eq_siteBox i hi c 2).symm
 
 /-- `□^{∼2} ⊆ S_i^{∼2}` for a cube `□` of `𝗌_i` in `S_i`. -/
 theorem cubeSupport_subset_enlargedS {i : ℕ} {hi : i ≤ C.k} {c : (C.s i hi).Idx}
@@ -232,6 +281,42 @@ theorem disjoint_enlargedS_step_unionSites (hΛ : Λ ⊆ C.cascadeStart hk σ.re
   rw [step_S_succ, disjoint_unionSites_iff]
   exact σ.disjoint_enlarge_cover_inner_newS hΛ
 
+/-- **`S_{n+1}^{∼2}` is far from a union `Λ` of cubes of `𝗋_{n+1}` in the start of the cascade**
+(Core, `def:step-regions`, `def:parameters`(ii)): it is at the distance
+`M R_{n+1} a_{n+1} - (s - 1)/2 - 2 m` from `Λ`, for the sides `s` of `𝗌_{n+1}` and `m` of
+`𝗆_{n+1}`.  The cubes of `𝗋_{n+1}` which contain a cube of `𝗌_{n+1}` in `S_{n+1}` do not touch
+those of `Λ` (`StepChoice.disjoint_enlarge_cover_inner_newS`), and the points of `□^{∼2}` are
+within `(s - 1)/2 + 2 m` of the centre of `□` (`CubeSystem.mem_cubeSupport_iff`).  The
+disjointness `disjoint_enlargedS_step_unionSites` is the case of a positive distance. -/
+theorem distGE_enlargedS_step_unionSites (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R) :
+    DistGE ((C.r (ord + 1) hk).side - ((C.s (ord + 1) hk).side - 1) / 2 -
+        2 * (C.m (ord + 1) hk).side)
+      ((ℓ.step σ hLR).enlargedS (ord + 1) hk) ((C.r (ord + 1) hk).unionSites Λ) := by
+  have h := (C.r (ord + 1) hk).distGE_unionSites (r := 1)
+    (X := cover (C.s (ord + 1) hk) (C.r (ord + 1) hk) ((C.s (ord + 1) hk).inner σ.newS))
+    (Y := Λ) fun c hc c' hc' hnear ↦ disjoint_left.1
+      (σ.disjoint_enlarge_cover_inner_newS hΛ) (mem_enlarge.2 ⟨c, hc, hnear⟩) hc'
+  intro x hx y hy
+  rw [enlargedS_eq_biUnion_cubeSupport, step_S_succ, mem_biUnion] at hx
+  obtain ⟨c, hc, hxc⟩ := hx
+  have hcen : (C.s (ord + 1) hk).centre c ∈ (C.r (ord + 1) hk).unionSites
+      (cover (C.s (ord + 1) hk) (C.r (ord + 1) hk) ((C.s (ord + 1) hk).inner σ.newS)) := by
+    rw [mem_unionSites, cubeOf_centre_eq_parent (C.s_side_dvd_r hk)]
+    exact mem_cover.2 ⟨c, hc, rfl⟩
+  have hd := h _ hcen y hy
+  have hxc' := CubeSystem.mem_cubeSupport_iff.1 hxc
+  have htri := Blocks.dinf_triangle ((C.s (ord + 1) hk).centre c) x y
+  rw [Blocks.dinf_comm ((C.s (ord + 1) hk).centre c) x] at htri
+  omega
+
+/-- **`S_{n+1}^{∼2}` is far from `Λ_{n+1}`** for the label formed by a step
+(`distGE_enlargedS_step_unionSites`, `StepChoice.newΛ_subset_cascadeStart`). -/
+theorem distGE_enlargedS_step_Λ_succ :
+    DistGE ((C.r (ord + 1) hk).side - ((C.s (ord + 1) hk).side - 1) / 2 -
+        2 * (C.m (ord + 1) hk).side)
+      ((ℓ.step σ hLR).enlargedS (ord + 1) hk) ((ℓ.step σ hLR).Λ (ord + 1)) :=
+  step_Λ_succ σ hLR ▸ distGE_enlargedS_step_unionSites σ hLR σ.newΛ_subset_cascadeStart
+
 /-- **A bond of `𝖲` does not have both ends in `Λ`**, for `Λ` in the start of the cascade. -/
 theorem notMem_bondsWithin_of_mem_stepBoundaryBonds (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R)
     {b : Fin 4 × Site (C.cellNum ord)} (hb : b ∈ (ℓ.step σ hLR).stepBoundaryBonds ord hk) :
@@ -308,6 +393,24 @@ theorem exists_mem_refine_mem_deviationBonds {Ω Λ : Finset (C.r (n + 1) hk).Id
     (Scales.mem_bondsMeeting.2 (Or.inl (mem_sites.2 rfl)))⟩
   rw [mem_refine, parent_cubeOf (C.s_side_dvd_r hk), ← mem_unionSites]
   exact (Scales.mem_bondsWithin.1 hbΛ).1
+
+/-- **The ends of the bonds of `(□^{∼2})^*` lie near the centre of `□`**: for a cube `□` of
+`𝗌_{n+1}`, the ends of a bond of `(□^{∼2})^*` lie within `(s - 1)/2 + 2 m + a_n` of the centre of
+`□`, for the sides `s`, `m` of `𝗌_{n+1}`, `𝗆_{n+1}`: one end lies in `□^{∼2}`
+(`CubeSystem.mem_cubeSupport_iff`), and the other within `a_n` of it
+(`Scales.centre_mem_siteNbhd_of_mem_bondsMeeting`). -/
+theorem dinf_centre_le_of_mem_deviationBonds {c : (C.s (n + 1) hk).Idx}
+    {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ deviationBonds n hk c) {y : Site (C.cellNum n)}
+    (hy : y ∈ bondEnds b) :
+    Blocks.dinf ((C.s (n + 1) hk).centre c) ((C.cells n hk.le).centre y) ≤
+      ((C.s (n + 1) hk).side - 1) / 2 + 2 * (C.m (n + 1) hk).side + C.L ^ n := by
+  obtain ⟨w, hw, hyw⟩ := mem_siteNbhd.1
+    (Scales.centre_mem_siteNbhd_of_mem_bondsMeeting (C.stepStarBonds_subset _ _ _ hb) hy)
+  have := CubeSystem.mem_cubeSupport_iff.1 hw
+  have := Blocks.dinf_triangle ((C.s (n + 1) hk).centre c) w ((C.cells n hk.le).centre y)
+  have := Blocks.dinf_comm w ((C.s (n + 1) hk).centre c)
+  have := Blocks.dinf_comm w ((C.cells n hk.le).centre y)
+  omega
 
 end Tests
 

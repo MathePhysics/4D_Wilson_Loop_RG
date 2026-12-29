@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.Normed.Group.Constructions
 public import Mathlib.Data.Finset.Piecewise
 
-@[expose] public section
-
 /-!
 # The sup norm of a finite product: monotonicity and piecewise functions
 
@@ -14,7 +12,8 @@ norms; in particular a function which is `f` on `T` and `0` elsewhere has norm a
 
 ## Main results
 
-* `Pi.norm_mono`: `‖f‖ ≤ ‖g‖` if `‖f i‖ ≤ ‖g i‖` for every `i` (the analogue of `lp.norm_mono`).
+* `Pi.norm_mono`: `‖f‖ ≤ ‖g‖` if `‖f i‖ ≤ ‖g i‖` for every `i` (the analogue of `lp.norm_mono`);
+  `Pi.norm_congr`: `‖f‖ = ‖g‖` if `‖f i‖ = ‖g i‖` for every `i`.
 * `Finset.norm_piecewise_le`: `‖T.piecewise f g‖ ≤ max ‖f‖ ‖g‖`.
 * `Finset.norm_piecewise_zero_le`: `‖T.piecewise f 0‖ ≤ ‖f‖`; it keeps the parameters
   `s` on a component `Y` and `0` elsewhere in the polydisc of the localisation field
@@ -26,6 +25,8 @@ Mathlib candidates, for `Mathlib/Analysis/Normed/Group/Constructions.lean`, next
 `pi_norm_le_iff_of_nonneg`.
 -/
 
+@[expose] public section
+
 variable {ι : Type*} [Fintype ι] {E F : ι → Type*} [∀ i, SeminormedAddGroup (E i)]
   [∀ i, SeminormedAddGroup (F i)]
 
@@ -34,6 +35,10 @@ namespace Pi
 /-- The sup norm is monotone in the norms of the coordinates. -/
 theorem norm_mono {f : ∀ i, E i} {g : ∀ i, F i} (h : ∀ i, ‖f i‖ ≤ ‖g i‖) : ‖f‖ ≤ ‖g‖ :=
   (pi_norm_le_iff_of_nonneg (norm_nonneg g)).2 fun i ↦ (h i).trans (norm_le_pi_norm g i)
+
+/-- The sup norm depends on the norms of the coordinates only. -/
+theorem norm_congr {f : ∀ i, E i} {g : ∀ i, F i} (h : ∀ i, ‖f i‖ = ‖g i‖) : ‖f‖ = ‖g‖ :=
+  le_antisymm (norm_mono fun i ↦ (h i).le) (norm_mono fun i ↦ (h i).ge)
 
 end Pi
 

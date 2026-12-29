@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.AxialTree
 public import CoreLean.WilsonLoop.Core.LatticeTransport
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 
-@[expose] public section
-
 /-!
 # The gauge tree `G_r` of a box and the gauge which it fixes
 
@@ -29,7 +27,8 @@ is the pull-back along `r` of the tree and the root bond of the box `r(Λ_X)`
 * `CoreLean.WilsonLoop.gaugeTree`: `G_r`, for a symmetry `r` of the lattice.
 * `CoreLean.WilsonLoop.gaugeTreeForest`: `G_r` of a box shorter than the torus, as a forest which
   spans the box and is rooted outside it; its `RootedForest.transform` is the transformation which
-  puts a field into the gauge of `G_r`.
+  puts a field into the gauge of `G_r`; `gaugeTreeForestOfEqBox`: the same for a set equal to such a
+  box.
 
 ## Main statements
 
@@ -45,6 +44,8 @@ is the pull-back along `r` of the tree and the root bond of the box `r(Λ_X)`
 
 * Core, `def:box-background`, `lem:axial-poincare`, `def:axial-gauge`.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -136,6 +137,14 @@ def gaugeTreeForest (h : LatticeSymm m) (x₀ : Site m) {ℓv : Fin 4 → ℕ} (
       rw [Set.mem_preimage, Finset.mem_coe, Finset.mem_coe, ← h.image_site_box,
         LatticeSymm.siteEquiv_apply, h.site_mem_image_site])
     (by ext b; simp [mem_gaugeTree, ← h.image_site_box])
+
+/-- **The gauge tree `G_r` of a set `Q` which is a box shorter than the torus**, as a forest which
+spans `Q` and is rooted outside it: `gaugeTreeForest` for a box given up to an equality, as the
+points of `T^{(n)}` in the box of a region of `prop:free-data` are. -/
+def gaugeTreeForestOfEqBox (h : LatticeSymm m) {Q : Finset (Site m)} {x₀ : Site m}
+    {ℓv : Fin 4 → ℕ} (hℓ : ∀ μ, ℓv μ < m) (hQ : Q = Cubes.box x₀ ℓv) :
+    RootedForest (Q : Set (Site m)) (gaugeTree h Q : Set (Fin 4 × Site m)) :=
+  (gaugeTreeForest h x₀ hℓ).copy (by rw [hQ]) (by rw [hQ])
 
 variable {N : ℕ} {G : GaugeGroup N}
 

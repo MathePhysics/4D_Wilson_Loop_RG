@@ -1,13 +1,12 @@
 module
 
-public import CoreLean.AverageHoloLogRel
+public import CoreLean.WilsonLoop.Core.BlockPoint
 public import CoreLean.DW2a
+public import CoreLean.KindSeminorm
 public import CoreLean.KindsBlockNorm
-public import CoreLean.LocalUnitsSource
+public import CoreLean.WilsonLoop.Core.DeterminingSet
 public import CoreLean.WilsonLoop.Core.HessianContinuous
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.SSupImage
-
-@[expose] public section
 
 /-!
 # The parts of the block norms: seminorms continuous in the configuration — `def:block-bounds`
@@ -18,14 +17,11 @@ kinds of parts, each a supremum over a finite set: the norms `‖F‖_{∞,X}` o
 sites (`supSet`), the local Hölder moduli `[F]_{β;y}` formed with the transports of the
 configuration (`localHolder`), and the norm of a field `N_y(u)`, which combines the values, the
 covariant differences and their Hölder modulus (`WalkLocal.retainedBlockNorm` of the kind
-`field k`).  This file proves that each part is subadditive and homogeneous in the object and
-continuous in the configuration, and that `N_y(u)` bounds the values of `u` on the block `Δ(y)`
-times the spacing `a₀a_y`.
-
-## Main definitions
-
-* `blockPoint`: the point of `𝐁` whose block contains a site.
-* `holderTriples`: the index set of the local Hölder modulus.
+`field k`).  Each part is subadditive and homogeneous in the object and continuous in the
+configuration.  For `supSet` and `localHolder` this is upstream's (`CoreLean/KindSeminorm.lean`:
+`supSet_add_le`, `continuous_supSet`, `localHolder_add_le`, `continuous_localHolder`; `supSet_smul`,
+`localHolder_smul`).  This file proves it for `N_y(u)`, and that `N_y(u)` bounds the values of `u`
+on the block `Δ(y)` times the spacing `a₀a_y`.
 
 ## Main statements
 
@@ -45,6 +41,8 @@ times the spacing `a₀a_y`.
 * Core, `def:block-bounds`, `def:divergence-kinds`, `eq:local-holder-norm`.
 -/
 
+@[expose] public section
+
 open scoped Matrix.Norms.L2Operator
 
 noncomputable section
@@ -56,10 +54,6 @@ open Lattices SequenceOperators
 section Differences
 
 variable {N n : ℕ} (a : ℂ)
-
-theorem Dfw_add (U : Config N n) (μ : Fin 4) (l l' : Form0 N n) :
-    Dfw a U μ (l + l') = Dfw a U μ l + Dfw a U μ l' :=
-  congrFun ((D0L a U).map_add l l') μ
 
 theorem Lap_add (U : Config N n) (l l' : Form0 N n) : Lap a U (l + l') = Lap a U l + Lap a U l' :=
   (Ds1L a U ∘ₗ D0L a U).map_add l l'
@@ -79,25 +73,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
 
 /-! ### The block of a site -/
-
-/-- **The point of `𝐁` whose block contains a site** (Core, the remark after `def:sequence`: the
-point `y(x)` of `𝐁` with `x ∈ Δ(y(x))`, the blocks `Δ(y)` of `eq:cells`): its block centre
-`bc(x)`. -/
-def blockPoint (x : Fine) : Bp S := ⟨bc S.toDomSeq x, bc_mem_detB S x⟩
-
-@[simp]
-theorem blockPoint_coe (x : Fine) : (blockPoint x).1 = bc S.toDomSeq x :=
-  rfl
-
-/-- A site lies in the block `Δ(y)` of its point `y` of `𝐁`. -/
-theorem mem_blockOf_blockPoint (x : Fine) : x ∈ blockOf (blockPoint x) :=
-  mem_blk_bc S x
-
-/-- A site lies in the enlarged block `Δ̃(y)` of its point `y` of `𝐁`. -/
-theorem mem_blockTilde_blockPoint (x : Fine) : x ∈ blockTilde (blockPoint x) := by
-  change Blocks.dinf x (bc S.toDomSeq x) < S.L ^ S.toDomSeq.sc (bc S.toDomSeq x)
-  rw [sc_bc]
-  exact dinf_bc_lt x
 
 /-! ### The norms of the values on a set -/
 
@@ -223,7 +198,7 @@ theorem retainedBlockNorm_field_add_le (u u' : Fin k → Fine → Mat) (y : Bp S
       retainedBlockNorm U β (.field k) u y + retainedBlockNorm U β (.field k) u' y := by
   have hD : (fun j : Fin k × Fin 4 ↦ Dfw (a0 S : ℂ) U j.2 ((u + u') j.1)) =
       (fun j ↦ Dfw (a0 S : ℂ) U j.2 (u j.1)) + fun j ↦ Dfw (a0 S : ℂ) U j.2 (u' j.1) :=
-    funext fun j ↦ Dfw_add _ U j.2 (u j.1) (u' j.1)
+    funext fun j ↦ Dfw_add U j.2 (u j.1) (u' j.1)
   have hsp : 0 ≤ (a0 S * aB S y)⁻¹ := inv_nonneg.2 (mul_pos (a0_pos S) (aB_pos S y)).le
   have hnn (v : Fin k → Fine → Mat) (x : Fine) : 0 ≤ (a0 S * aB S y)⁻¹ * ‖fun i ↦ v i x‖ +
       ‖fun j : Fin k × Fin 4 ↦ Dfw (a0 S : ℂ) U j.2 (v j.1) x‖ :=
@@ -266,7 +241,7 @@ theorem continuous_retainedBlockNorm_field (u : Fin k → Fine → Mat) (y : Bp 
     (g := fun x U ↦ (a0 S * aB S y)⁻¹ * ‖fun i ↦ u i x‖ +
       ‖fun j : Fin k × Fin 4 ↦ Dfw (a0 S : ℂ) U j.2 (u j.1) x‖)
     fun x _ ↦ continuous_const.add (continuous_pi fun j ↦ hD j x).norm).add
-    (continuous_localHolder_fun β hD y)
+    (continuous_localHolder β y _ continuous_id _ hD)
 
 /-- **`N_y(u)` bounds the values of `u` on the block**: `‖u(x)‖ ≤ a₀a_y N_y(u)` for `x ∈ Δ(y)`. -/
 theorem norm_le_retainedBlockNorm_field [NeZero N] (u : Fin k → Fine → Mat) {y : Bp S} {x : Fine}

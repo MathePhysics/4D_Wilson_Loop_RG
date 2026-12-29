@@ -586,7 +586,7 @@ theorem integral_eq {X R : Finset (C.s (n + 1) hk).Idx} (hX : X ⊆ S.innerCubes
         fluctFailProduct hk t (fluctMagnitude S.g (S.fluct A)) R *
         H.deviationTestProduct n hk σ.newS (V' A)) • F A =
       S.changeIntegral t X R F := by
-  refine (h.isDiffeomorphOn S hS).integral_smul_eq_setIntegral (by simp) volume
+  refine (h.isDiffeomorphOn S hS).integral_smul_eq_setIntegral volume
     (fun A hA ↦ ?_) fun A' hA' hF0 ↦ ?_
   · by_contra hF0
     exact hA (hS.fluctDomain_subset_boundaryDomain (hF A hF0))

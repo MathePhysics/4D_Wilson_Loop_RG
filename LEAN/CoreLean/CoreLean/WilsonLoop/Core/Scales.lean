@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.SiteSets
 
-@[expose] public section
-
 /-!
 # The scales of a run and the grids of the steps
 
@@ -61,6 +59,8 @@ the lattices `T^{(j)}` (as the grid `π^1_j` of the cells) for `j ≤ k`.
 * The condition `M_c ≤ M₂` of `def:parameters` concerns the constant `M_c` of the analytic part
   (`eq:layer-condition`) and is not recorded here.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -156,6 +156,11 @@ theorem spacing_div_spacing (i j : ℕ) :
   rw [spacing, spacing, ← zpow_sub₀ (by exact_mod_cast S.L_pos.ne')]
   congr 1
   ring
+
+/-- `a_{j+1} = L a_j`. -/
+theorem spacing_succ (j : ℕ) : S.spacing (j + 1) = S.L * S.spacing j := by
+  rw [← div_eq_iff (S.spacing_pos j).ne', S.spacing_div_spacing]
+  norm_num
 
 /-- The spacings increase with the scale. -/
 theorem spacing_monotone : Monotone S.spacing :=
@@ -354,6 +359,13 @@ theorem M_mul_R_mul_pow_le {i : ℕ} (hji : j ≤ i) (hi : i ≤ C.k) :
     C.M * C.R j * C.L ^ j ≤ C.M * C.R i * C.L ^ i := by
   simp only [M, R, ← pow_add]
   exact Nat.pow_le_pow_right C.L_pos (by have := C.eR_add_le_of_le hji hi; omega)
+
+/-- `M R_j ≤ L M R_{j+1}` for `j + 1 ≤ k` (Core, `def:parameters`), in units of the lattice
+spacing at order `j`. -/
+theorem M_mul_R_le_L_mul_M_mul_R_succ_nat (hj : j + 1 ≤ C.k) :
+    C.M * C.R j ≤ C.L * C.M * C.R (j + 1) := by
+  rw [mul_assoc, mul_left_comm, R, R, ← pow_succ']
+  exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos (C.eR_le_succ j hj))
 
 variable (C) in
 /-- The side `M R_i a_i` of `𝗋_i`, in units of `a₀`, is at least `1`. -/

@@ -3,12 +3,10 @@ module
 public import CoreLean.WilsonLoop.Lattice.GField
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 
-@[expose] public section
-
 /-!
 # Parallel transport of configurations — continuity in a parameter, paths near the identity
 
-Two facts about the parallel transport `U(γ) = U(b_1) ⋯ U(b_n)` (`CoreLean.Config.hol`) of a
+Three facts about the parallel transport `U(γ) = U(b_1) ⋯ U(b_n)` (`CoreLean.Config.hol`) of a
 configuration with values in `GL(N, ℂ)`, used by the averages of the Core
 (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:average`, `lem:unit-average-bond`):
 
@@ -17,7 +15,9 @@ configuration with values in `GL(N, ℂ)`, used by the averages of the Core
 * a path whose bonds carry values within `t` of `1` (with their inverses, for the bonds run
   backwards) carries a transport within `(1 + t)^{|γ|} - 1` of `1`, hence within
   `e^{|γ| a} - 1` if `t = e^a - 1`; this is the bound "by multiplying out" of the proof of
-  `lem:unit-average-bond`.
+  `lem:unit-average-bond`;
+* two configurations whose values along a path have norm at most `1` (as unitary values do) and
+  lie within `t` of each other carry transports within `|γ| t` of each other.
 
 ## Main statements
 
@@ -25,6 +25,7 @@ configuration with values in `GL(N, ℂ)`, used by the averages of the Core
 * `CoreLean.Config.continuousAt_hol`.
 * `CoreLean.Config.norm_val_sub_one_le`, `CoreLean.Config.norm_hol_sub_one_le_pow`,
   `CoreLean.Config.norm_hol_sub_one_le_exp`.
+* `CoreLean.Config.norm_hol_sub_hol_le`.
 
 ## Implementation notes
 
@@ -33,6 +34,8 @@ The bound is our `List.norm_prod_sub_one_le_pow`
 of `M_N(ℂ)` is the operator norm (`Matrix.Norms.L2Operator`).  `GField.continuous_hol`
 (`Lattice/GField.lean`) is the continuity of the transport for gauge fields with values in `G`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 
@@ -116,6 +119,19 @@ theorem norm_hol_sub_one_le_pow {U : Config N n} {S : Site n → Prop} {t : ℝ}
   refine List.norm_prod_sub_one_le_pow fun W hW ↦ ?_
   obtain ⟨b, hb, rfl⟩ := List.mem_map.1 hW
   exact norm_val_sub_one_le hU (hγ b hb)
+
+/-- **The transports of two configurations along a path differ by at most the length of the path
+times the distance of their values**, if their values along the path have norm at most `1` (as
+unitary values do): `‖U'(γ) - U(γ)‖ ≤ |γ| t` (`List.norm_prod_map_sub_prod_map_le`). -/
+theorem norm_hol_sub_hol_le [NeZero N] {U U' : Config N n} {t : ℝ} {γ : List (Bond n)}
+    (hU : ∀ b ∈ γ, ‖((U.val b : GLN) : Mat)‖ ≤ 1) (hU' : ∀ b ∈ γ, ‖((U'.val b : GLN) : Mat)‖ ≤ 1)
+    (h : ∀ b ∈ γ, ‖((U'.val b : GLN) : Mat) - ((U.val b : GLN) : Mat)‖ ≤ t) :
+    ‖((U'.hol γ : GLN) : Mat) - ((U.hol γ : GLN) : Mat)‖ ≤ γ.length * t := by
+  rw [coe_hol, coe_hol]
+  refine (List.norm_prod_map_sub_prod_map_le γ hU' hU).trans ?_
+  have := List.sum_le_length_nsmul (γ.map fun b ↦ ‖((U'.val b : GLN) : Mat) - ((U.val b : GLN) :
+    Mat)‖) t fun x hx ↦ by obtain ⟨b, hb, rfl⟩ := List.mem_map.1 hx; exact h b hb
+  simpa using this
 
 /-- `norm_hol_sub_one_le_pow` with `t = e^a - 1`: the transport lies within `e^{|γ| a} - 1`
 of `1`. -/

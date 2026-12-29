@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.StepInnerOuterIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MeasurableParam
 public import Mathlib.MeasureTheory.Order.Group.Lattice
 
-@[expose] public section
-
 /-!
 # The change of variables of a step is Borel in its data
 
@@ -55,6 +53,8 @@ of a parameter into the data and the field `V_n`, in the setting of `thm:minimis
   `thm:minimiser`.
 -/
 
+@[expose] public section
+
 open Finset MeasureTheory
 
 open scoped ENNReal Matrix.Norms.L2Operator
@@ -67,7 +67,17 @@ namespace WilsonLoop
 
 open Cubes CubeGrid GaugeGroup GaugeGroup.LieSpace
 
-variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier]
+variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N}
+
+/-- The variable `A' = A^in + A'^out` of a step is continuous in its inner and outer parts. -/
+theorem Label.StepChoice.continuous_innerOuterFluct {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+    (σ : ℓ.StepChoice hk) (hG : G.LieInput) (Λ : Finset (C.r (n + 1) hk).Idx) :
+    Continuous fun p : (σ.innerBonds Λ → LieSpace hG) × (σ.outerBonds Λ → LieSpace hG) ↦
+      σ.innerOuterFluct hG Λ p.1 p.2 :=
+  ((σ.innerOuterEquiv hG Λ).continuous.comp continuous_swap).congr fun p ↦
+    Label.StepChoice.innerOuterEquiv_apply σ p.swap
+
+variable [CompactSpace G.carrier]
 
 namespace HistoryTests.BoundaryChangeStep
 
@@ -272,24 +282,19 @@ theorem measurable_regionInnerIntegral_comp {E : Type*} [NormedAddCommGroup E] [
     (hf : Measurable (Function.uncurry f)) {Aout : α → σ.outerBonds Λ → LieSpace S.P.hG}
     (hAout : Measurable Aout) :
     Measurable fun a ↦ (S.withData (V a) (Vn a)).regionInnerIntegral Λ t (f a) (Aout a) := by
-  have hio : Continuous fun p : (σ.innerBonds Λ → LieSpace S.P.hG) ×
-      (σ.outerBonds Λ → LieSpace S.P.hG) ↦ σ.innerOuterFluct S.P.hG Λ p.1 p.2 :=
-    ((LinearMap.continuous_of_finiteDimensional
-        (extendFluct S.P.hG (σ.innerBonds_subset_stepUnitBonds Λ))).comp continuous_fst).add
-      ((LinearMap.continuous_of_finiteDimensional
-        (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ))).comp continuous_snd)
+  have hio := (σ.continuous_innerOuterFluct S.P.hG Λ).measurable
   have hχ : Measurable fun p : α × (σ.innerBonds Λ → LieSpace S.P.hG) ↦
       fluctPassProduct hk t (fluctMagnitude S.g (S.fluct
         (σ.innerOuterFluct S.P.hG Λ p.2 (Aout p.1))))
         (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) :=
     measurable_fluctPassProduct (fun b ↦ (continuous_fluctMagnitude_apply S.g b).measurable.comp
       ((measurable_pi_iff.2 fun b' ↦ (Scales.continuous_fluctOnBonds_apply b').measurable).comp
-        (hio.measurable.comp (measurable_snd.prodMk (hAout.comp measurable_fst))))) t _
+        (hio.comp (measurable_snd.prodMk (hAout.comp measurable_fst))))) t _
   have hF : Measurable fun p : α × (σ.innerBonds Λ → LieSpace S.P.hG) ↦
       f p.1 (σ.innerOuterFluct S.P.hG Λ p.2 fun u ↦ H.stepChange S.P ℓ σ S.hLR S.W.sites
         (V p.1) (Vn p.1) S.g (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) (Aout p.1))
         (bondInclusion (σ.outerBonds_subset_stepUnitBonds Λ) u)) :=
-    hf.comp (measurable_fst.prodMk (hio.measurable.comp (measurable_snd.prodMk
+    hf.comp (measurable_fst.prodMk (hio.comp (measurable_snd.prodMk
       ((S.measurable_outerField_comp hS hV hVn hAout).comp measurable_fst))))
   exact ((hχ.smul hF).stronglyMeasurable.integral_prod_right' (ν := volume)).measurable
 

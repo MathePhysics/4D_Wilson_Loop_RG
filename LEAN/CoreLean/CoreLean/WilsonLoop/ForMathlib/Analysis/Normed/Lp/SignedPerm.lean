@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Normed.Lp.PiLp
 public import Mathlib.GroupTheory.Perm.Basic
 public import Mathlib.GroupTheory.SemidirectProduct
 
-@[expose] public section
-
 /-!
 # Signed permutations of the coordinates — hyperoctahedral group, reflections, `L^p` isometries
 
@@ -34,6 +32,7 @@ hyperoctahedral group of the symmetries of the cube `[-1, 1]^d`.  On `PiLp p (fu
   `SignedPerm.linearIsometryEquiv_inv`, `SignedPerm.linearIsometryEquiv_symm`: the action is a
   homomorphism.
 * `SignedPerm.card`: there are `2^d d!` signed permutations of `d` coordinates.
+* `SignedPerm.linearIsometryEquiv_single`: `R` maps `w e_i` to `ε_i w e_{σ i}`.
 * `SignedPerm.linearIsometryEquiv_reflection_apply`: `(R_i x)_j = -x_j` for `j = i` and `x_j`
   otherwise; `SignedPerm.linearIsometryEquiv_reflection_single`: `R_i e_j = ±e_j`, with the sign
   `-1` exactly when `j = i`; `SignedPerm.reflection_mul_self`: `R_i² = 1`.
@@ -52,6 +51,8 @@ has no hyperoctahedral group (its `RegularWreathProduct` is a different group).
 * Balaban supplement, `lem:second-order-vanishing`: the covariance of the symbols under the
   signed permutations `R` of the momenta, with `ρ(R, 0)` the signed permutation matrix of `R`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -228,6 +229,16 @@ theorem linearIsometryEquiv_symm (R : SignedPerm ι) :
 
 variable [DecidableEq ι]
 
+/-- **`R` maps `w e_i` to `ε_i w e_{σ i}`**. -/
+theorem linearIsometryEquiv_single (R : SignedPerm ι) (i : ι) (w : W) :
+    R.linearIsometryEquiv p 𝕜 W (PiLp.single p i w) =
+      PiLp.single p (R.perm i) ((R.sign i : ℤ) • w) := by
+  ext j
+  rw [linearIsometryEquiv_apply]
+  by_cases h : j = R.perm i
+  · subst h; simp
+  · simp [h, Equiv.symm_apply_eq]
+
 /-- The reflection of the coordinate `i` negates the coordinate `i` and fixes the others. -/
 theorem linearIsometryEquiv_reflection_apply (i : ι) (x : PiLp p (fun _ : ι ↦ W)) (j : ι) :
     (reflection i).linearIsometryEquiv p 𝕜 W x j = if j = i then -x j else x j := by
@@ -238,11 +249,8 @@ theorem linearIsometryEquiv_reflection_apply (i : ι) (x : PiLp p (fun _ : ι �
 theorem linearIsometryEquiv_reflection_single (i j : ι) (w : W) :
     (reflection i).linearIsometryEquiv p 𝕜 W (PiLp.single p j w) =
       PiLp.single p j (if j = i then -w else w) := by
-  ext k
-  rw [linearIsometryEquiv_reflection_apply]
-  by_cases hk : k = j
-  · subst hk; split_ifs <;> simp
-  · split_ifs <;> simp [hk]
+  rw [linearIsometryEquiv_single]
+  split_ifs with h <;> simp [reflection, h]
 
 /-- The reflections act by involutions. -/
 @[simp]

@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.LocalisedSequence
 public import CoreLean.WilsonLoop.Core.StepBackground
 public import CoreLean.WilsonLoop.Core.StepRegions
 
-@[expose] public section
-
 /-!
 # The boundary field of a step — `def:boundary-field`(i)–(iii), `eq:covariant-boundary-field`
 
@@ -17,8 +15,9 @@ the bonds `𝖲` near the set `S_{n+1}`, the field `V^{(n)}` of `eq:evaluation-f
 corresponding field of a minimiser determined by the fields in the complement of `Λ_{n+1}`, and
 the difference is the *boundary field*:
 
-* (i) `𝖸 = cl(Λ_n \ Λ_{n+1})`, and `U_𝖸` is the minimal configuration, on the support `𝖸` and in
-  the axial gauge, of the sequence `{Ω_i ∩ Ω_i(𝖸)}_{i ≤ n+1}` of the new label localised to `𝖸`
+* (i) `𝖸 = cl(Λ_n \ Λ_{n+1})` (at the order `n = 0`, its part in `Ω₁^∼`: `Label.boundaryRegion`),
+  and `U_𝖸` is the minimal configuration, on the support `𝖸` and in the axial gauge, of
+  the sequence `{Ω_i ∩ Ω_i(𝖸)}_{i ≤ n+1}` of the new label localised to `𝖸`
   (`def:localised-sequence`), for the data which on the bonds of the layer `i` are
   `M^i(Q^{s*}_{n+1} V_{n+1})` in `Ω_{n+1}` and `M^i(Q^{s*}_n V_n)` elsewhere;
   `V^{(n)}_𝖸 = M^n(U_𝖸)`;
@@ -117,6 +116,8 @@ formed by a step and to the formation of a label.
   `def:boundary-field`(i)–(iii), `eq:boundary-field`, `eq:covariant-boundary-field`,
   `lem:boundary-covariance`, `def:other-terms`(ii).
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -417,6 +418,16 @@ theorem localisedMinimiser_eq_axialMinimiser [NeZero N] (hRM : 2 * S.L ≤ 27 * 
     D.localisedMinimiser P Y n hn V' Vn = axialMinimiser P.hr (D.boundarySeq P Y n hn) Y P.hG P.𝔱
       P.a₀v P.a₁v (D.boundaryData P n hn V' Vn) := by
   rw [localisedMinimiser, measurableAxialMinimiser_eq_of_le hRM hWL hW hM ha₁ ha₀ hc]
+
+/-- **The localised minimiser is the axial minimiser** under the hypotheses of `thm:minimiser` on
+the localised sequence and the support `Y` (`localisedMinimiser_eq_axialMinimiser`). -/
+theorem MinimiserUniquenessHyp.localisedMinimiser_eq_axialMinimiser [NeZero N] {B₃ : ℝ}
+    (H : (D.boundarySeq P Y n hn).MinimiserUniquenessHyp P.hr Y P.hG P.a₀v P.a₁v B₃)
+    (V' : GField G (S.cellNum (n + 1))) (Vn : GField G (S.cellNum n)) :
+    D.localisedMinimiser P Y n hn V' Vn = axialMinimiser P.hr (D.boundarySeq P Y n hn) Y P.hG P.𝔱
+      P.a₀v P.a₁v (D.boundaryData P n hn V' Vn) :=
+  DomainSeq.localisedMinimiser_eq_axialMinimiser H.two_mul_L_le H.containsLayerBlocks
+    H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg H.a₀v_nonneg H.a₀v_le V' Vn
 
 /-! #### Measurability -/
 

@@ -3,11 +3,10 @@ module
 public import CoreLean.SA2l
 public import CoreLean.WilsonLoop.Core.DomainTerms
 public import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
+public import CoreLean.WilsonLoop.Core.MovedPairForms
 public import CoreLean.WilsonLoop.Core.PairBoxHull
 public import CoreLean.WilsonLoop.Core.PairQuad
 public import CoreLean.WilsonLoop.Core.StepWalksExistence
-
-@[expose] public section
 
 /-!
 # The admissibility of the quadruple of a pair — `lem:space-admissible`
@@ -25,6 +24,7 @@ it for our pairs and connects the two.
 * `CoreLean.WilsonLoop.IsPairSpaceFormsRep`: a representative `(U, A')` of a pair with the
   conditions (i)–(iii) of `def:pair-space`, and forms `K`, `ψ`, `p` of its second entry, with `K` a
   `2`-form.
+* `CoreLean.WilsonLoop.SecondEntryForms.offDiag`: the forms with the diagonal `K_{μμ}` set to `0`.
 * `CoreLean.WilsonLoop.SecondEntryForms.restrictK`: the forms with `K` continued by `0` off the
   plaquettes of a set.
 * `CoreLean.WilsonLoop.pairQuadMix`: the quadruple `q_t` of `lem:space-admissible`.
@@ -34,12 +34,15 @@ it for our pairs and connects the two.
 
 * `CoreLean.WilsonLoop.IsPairSpaceRep.exists_isPairSpaceFormsRep`: every representative of
   `def:pair-space` has forms of its second entry with `K` a `2`-form.
+* `CoreLean.WilsonLoop.IsPairSpaceConfigRep.U_mem_complexified` supplies the configuration
+  hypothesis of `isCore_pairQuad`.
 * `CoreLean.WilsonLoop.IsPairSpaceConfigRep.pairQuadMix_one`: `q_1 = q₁`.
 * `CoreLean.WilsonLoop.pairQuad_eq_upstream`: `q₁` is upstream's quadruple `(𝐔, K, ψ, p'')`.
 * The hypotheses of upstream's statement for our pairs: `DomainSeq.innerSites_cast_subset_interior`
   (`Z⁻`), `IsPairSpaceConfigRep.boxGaugeG` (the gauges of (i)),
   `SecondEntryForms.IsFormOf.divergenceFormsOn` (the forms of (iii), with the Hölder numbers
-  `holder2On_cast_le` and `holder0On_cast_le`); the others are in
+  `holder2On_cast_le` and `holder0On_cast_le`; `holderGradOn_cast_le` for the gradient of a
+  `1`-form); the others are in
   `Core/PairSpaceUpstreamBridge.lean`, `Core/MinimalSequenceBridge.lean` and
   `Core/PairBoxHull.lean`.
 * `CoreLean.WilsonLoop.IsWalkStep.toSpaceAdmissibleSetting`: a step of the walks as in the Core
@@ -70,6 +73,8 @@ it for our pairs and connects the two.
   `def:localisation`, `lem:unit-second-entry`, `lem:vertex-walks`, `def:unit-walks`.
 -/
 
+@[expose] public section
+
 open Finset Complex
 
 open scoped Matrix.Norms.L2Operator
@@ -88,6 +93,17 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 namespace WilsonLoop
+
+/-- The configuration of a representative in `def:pair-space` takes values in `G^c` on the
+bonds of `X`. This gives the configuration hypothesis of `determinantPolymerTerm_pairQuad_eq`
+in `lem:pair-terms`(ii). -/
+theorem IsPairSpaceConfigRep.U_mem_complexified {G : GaugeGroup N}
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] {C : CubeSystem} {Br : ℝ} {j : ℕ}
+    {X : Finset (Site C.size)} {α₀ α₁ : ℝ} {q : PairOn N X} {U : SupportField G X}
+    {A' : Form1 N C.size} (hq : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A') (hG : G.LieInput)
+    (b : ↥(bondsIn X)) : q.U b ∈ G.complexified := by
+  rw [← PairOn.toConfig_of_mem q b.2]
+  exact hq.toConfig_mem_complexified hG G.carrier_le_complexified _ _
 
 /-! ### Representatives with the forms of their second entry -/
 
@@ -248,6 +264,40 @@ theorem IsFormOf.restrictK_K_antisymm (hF : F.IsFormOf G a U X J) (μ ν : Fin 4
   · exact hF.K_antisymm x μ ν hx
   · rw [neg_zero]
 
+/-- **The forms with the diagonal of `K` set to `0`**: `K_{μμ} = 0`, the other components and the
+forms `ψ`, `p` unchanged.  The second entry `D^*_U K + D_U ψ + p` does not read the diagonal
+(`Ds2_offDiag`); upstream's explicit conditions read `K_{μν}` for `μ ≠ ν` only. -/
+def offDiag (F : SecondEntryForms N n) : SecondEntryForms N n :=
+  ⟨fun μ ν x ↦ if μ = ν then 0 else F.K μ ν x, F.ψ, F.p⟩
+
+omit [NeZero n] in
+@[simp]
+theorem offDiag_K_self (F : SecondEntryForms N n) (μ : Fin 4) (x : Site n) :
+    F.offDiag.K μ μ x = 0 := by
+  simp [offDiag]
+
+omit [NeZero n] in
+theorem offDiag_K_of_ne (F : SecondEntryForms N n) {μ ν : Fin 4} (h : μ ≠ ν) (x : Site n) :
+    F.offDiag.K μ ν x = F.K μ ν x := by
+  simp [offDiag, h]
+
+omit [NeZero n] in
+@[simp] theorem offDiag_ψ (F : SecondEntryForms N n) : F.offDiag.ψ = F.ψ := rfl
+
+omit [NeZero n] in
+@[simp] theorem offDiag_p (F : SecondEntryForms N n) : F.offDiag.p = F.p := rfl
+
+omit [NeZero n] in
+/-- `D^*_U K` does not read the diagonal of `K`. -/
+@[simp]
+theorem Ds2_offDiag (F : SecondEntryForms N n) (a : ℂ) (U : Config N n) :
+    Ds2 a U F.offDiag.K = Ds2 a U F.K := by
+  funext μ x
+  refine Finset.sum_congr rfl fun ν _ ↦ ?_
+  split_ifs with hν
+  · simp [offDiag, hν]
+  · rfl
+
 end SecondEntryForms
 
 /-- **A second entry of the size `γ` has forms whose `K` is a `2`-form**
@@ -321,6 +371,26 @@ theorem _root_.CoreLean.WalkFamilies.mixMat_one (Y : Mat) : mixMat 1 Y = Y := by
     smul_smul]
   norm_num
 
+/-- **The configuration `𝐔 = e^{iaA'}U` of a pair, continued by `1`**, is the move of the continued
+gauge field `U` by `A'` restricted to the bonds of `X`, on any copy of the lattice. -/
+theorem PairOn.moveC_cast_eq {m : ℕ} [NeZero m] (h : n = m) {G : GaugeGroup N} {a : ℂ}
+    {q : PairOn N X} {U : SupportField G X} {A' : Form1 N n}
+    (hq : ∀ b, q.U b = expU ((Complex.I * a) • A' b.1.1 b.1.2) * (U b : GLN)) :
+    AverageHolo.moveC ((U.extend 1).toConfig.cast h)
+      (a • Form1.cast h (Form1.restrictOn (· ∈ X) A')) = q.toConfig.cast h := by
+  subst h
+  funext μ y
+  change expU (Complex.I • a • Form1.restrictOn (· ∈ X) A' μ y) * (U.extend 1).toConfig μ y =
+    q.toConfig μ y
+  simp only [GField.toConfig_apply, PairOn.toConfig]
+  by_cases hb : (μ, y) ∈ bondsIn X
+  · rw [Form1.restrictOn_apply_of_mem _ (mem_bondsIn.1 hb), SupportField.extend_of_mem 1 U hb,
+      dite_eq_left hb, hq, smul_smul]
+  · rw [Form1.restrictOn_apply_of_notMem _ fun hb' ↦ hb (mem_bondsIn.2 hb'),
+      SupportField.extend_of_notMem 1 U hb, dite_eq_right hb, smul_zero, smul_zero, expU_zero,
+      one_mul]
+    rfl
+
 /-- **`q_1 = q₁`** (Core, `lem:space-admissible`): at `t = 1` the quadruple `q_t` of a
 representative of a pair is the quadruple of the pair, `𝐔 = e^{i a₀ A'} U` on the bonds of `X`. -/
 theorem IsPairSpaceConfigRep.pairQuadMix_one {C : CubeSystem} {G : GaugeGroup N} {Br : ℝ}
@@ -329,22 +399,8 @@ theorem IsPairSpaceConfigRep.pairQuadMix_one {C : CubeSystem} {G : GaugeGroup N}
     (ha : SequenceAverages.a0 T = C.spacing 0) (hq : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A')
     (F : SecondEntryForms N C.size) :
     pairQuadMix h (U.extend 1).toConfig A' q F 1 = pairQuad h q F := by
-  have hU : AverageHolo.moveC ((U.extend 1).toConfig.cast h)
-      (((SequenceAverages.a0 T : ℝ) : ℂ) • Form1.cast h (Form1.restrictOn (· ∈ X) A')) =
-        q.toConfig.cast h := by
-    funext μ y
-    rw [← Site.cast_cast_symm h y]
-    simp only [AverageHolo.moveC, Pi.smul_apply, Form1.cast_apply_cast, Config.cast_apply_cast,
-      GField.toConfig_apply, PairOn.toConfig]
-    by_cases hb : (μ, y.cast h.symm) ∈ bondsIn X
-    · rw [Form1.restrictOn_apply_of_mem _ (mem_bondsIn.1 hb), SupportField.extend_of_mem 1 U hb,
-        dite_eq_left hb, hq.eq, ha, smul_smul]
-    · rw [Form1.restrictOn_apply_of_notMem _ fun hb' ↦ hb (mem_bondsIn.2 hb'),
-        SupportField.extend_of_notMem 1 U hb, dite_eq_right hb, smul_zero, smul_zero, expU_zero,
-        one_mul]
-      rfl
   simp only [pairQuadMix, Quad.mix, Quad.move, mixMat_one]
-  rw [hU]
+  rw [ha, PairOn.moveC_cast_eq h hq.eq]
   rfl
 
 variable {X' : Set (Tor (ellT T.L T.mT))} {h : n = SequenceAverages.N0 T}
@@ -449,15 +505,25 @@ theorem holder2On_cast_le {V : Config N n} {j : ℕ} {β : ℝ} (hc : 0 ≤ c)
       (fun i ↦ F.K i.1 i.2) c β) :
     holder2On S' X' j (V.cast h) β (F.cast h).K ≤ c := by
   subst h
-  have hcell : (fun i : Fin 4 × Fin 4 ↦ plaqCell i.1 i.2) =
-      fun i ↦ ((squareOffsets i.1 i.2 : Finset (Fin 4 → ℤ)) : Set (Fin 4 → ℤ)) := by
-    funext i
-    ext z
-    simp [plaqCell, squareOffsets]
-  rw [hcell] at hF
+  rw [plaqCell_eq_squareOffsets] at hF
   rw [SecondEntryForms.cast_rfl, Config.cast_rfl]
   exact hF.holderNormOn_le (hX.trans (Set.image_id' _)).subset (fun _ ↦ squareOffsets_nonempty _ _)
     (fun _ ↦ by simp [squareOffsets]) hc fun _ _ _ hP ↦ hP.2
+
+include hX in
+/-- **The Hölder number of the gradient over upstream's pairs of sites of `X'`**
+(`holderGradOn`) of a transported `1`-form, along a transported configuration, is at most a
+Hölder constant `c ≥ 0` of the gradient `D_{V,μ} A_ν` on `X` (`HolderBoundOn` with the cells
+`plaqCell`); as `holder2On_cast_le`. -/
+theorem holderGradOn_cast_le {V : Config N n} {A : Form1 N n} {j : ℕ} {β : ℝ} (hc : 0 ≤ c)
+    (hF : HolderBoundOn V X X (S'.L ^ j) (fun i : Fin 4 × Fin 4 ↦ plaqCell i.1 i.2)
+      (fun i ↦ Dfw (PairConcrete.aC S') V i.1 (A i.2)) c β) :
+    holderGradOn S' X' j (V.cast h) β (Form1.cast h A) ≤ c := by
+  subst h
+  rw [plaqCell_eq_squareOffsets] at hF
+  rw [Form1.cast_rfl, Config.cast_rfl]
+  exact hF.holderNormOn_le (hX.trans (Set.image_id' _)).subset (fun _ ↦ squareOffsets_nonempty _ _)
+    (fun _ ↦ by simp [squareOffsets]) hc fun _ _ _ hP ↦ hP
 
 include hX in
 /-- **The Hölder number of `ψ` over upstream's pairs of sites of `X'`** (`holder0On`) of the
@@ -704,8 +770,8 @@ of `def:pair-space` at the scale `n + 1` and forms `K`, `ψ`, `p` of its second 
 * for every `t ∈ ℂ` with `4MB_rα₀ + 2(1 + |t|)α₁ < Lc'_Γ` and `7(1 + |t|)γ₀ < γ`, the quadruple
   `q_t` (`pairQuadMix`) is admissible for `𝔔_{ΓX}`.
 
-Proved from upstream's `WalkFamilies.space_admissible_T` (on its pairs on a set of the torus) and
-the bridges of its hypotheses. -/
+Proved from upstream's `WalkFamilies.space_admissible_T`, which since upstream's 157941db asks no
+condition on the size of the torus beyond the Core's, and the bridges of its hypotheses. -/
 theorem admissible_pairQuad :
     WalkFamilies.Admissible hD RW (QGamXT G ccube cE RX cGam RW n cGam' γ β)
         (((C.pi (n + 1) hn).cast D.size_eq_N0).innerSites F) (pairQuad D.size_eq_N0 q Fm) ∧
@@ -768,6 +834,7 @@ theorem admissible_pairQuad :
     unfold pairQuadMix
     rw [hq₁, hUr, formValue_restrictForm_cast hX]
     rfl
+
 
 include hG hs hF hq in
 /-- **`lem:space-admissible`, the local domains `𝔔_X`**: `q₁` is admissible on `Z⁻` for `𝔔_X`. -/

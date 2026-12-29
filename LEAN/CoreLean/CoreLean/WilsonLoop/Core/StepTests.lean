@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.History
 public import CoreLean.WilsonLoop.Core.StepCascade
 public import CoreLean.WilsonLoop.Core.StepWeights
 
-@[expose] public section
-
 /-!
 # The tests of the fluctuation field and the weights of a step
 
@@ -65,6 +63,8 @@ outside the new region.
   `prop:boundary-change`(iii), `lem:region-cascade`(iv)).
 * `CoreLean.WilsonLoop.Scales.centralFactorIn_mul_centralFactorOut`:
   `z^{(n)} = z^{(n)}_in z^{(n)}_out`.
+* `HistoryTests.zetaTerm_eq` factors each term of `ζ` into the two soft test terms off the
+  region and the gauge-fixing weight.
 * `CoreLean.WilsonLoop.HistoryTests.measurable_stepZeta`: `ζ` is a Borel function of
   `(V_n, V_{n+1})` where the minimisers of the cubes are Borel functions of their data.
 
@@ -96,6 +96,8 @@ outside the new region.
 * Core, `def:step-regions`(v), (vi), `def:step-weights`, `def:step-operation` and the text after
   it, `def:inner-integral`, `prop:boundary-change`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 
@@ -470,6 +472,22 @@ def zetaTerm (P Q : Finset (C.s (n + 1) hk).Idx) (V : GField G (C.cellNum n))
       ((C.L ^ 4 - 1) * #(ℓ.gaugePointsOff hk P Ω)))⁻¹ *
     H.𝔱.axialCutoff n hk (H.ε n).toReal (ℓ.gaugePointsOff hk P Ω) V *
     Real.exp (-(1 / g ^ 2) * H.𝔱.gaugeFixingFunction n hk (ℓ.gaugePointsOff hk P Ω) V)
+
+/-- **The term of a pair in `ζ(Ω^c_{n+1})`** (`zetaTerm`, `def:step-weights`(i)) as the product of
+the terms of the two decompositions off `Ω` and of the gauge-fixing weight of `𝖯¹ \ Ω`. -/
+theorem zetaTerm_eq (P Q : Finset (C.s (n + 1) hk).Idx)
+    (V : GField G (C.cellNum n)) (W : GField G (C.cellNum (n + 1))) :
+    H.zetaTerm ℓ hk g Ω P Q V W =
+      softTerm H.κs (H.ε (n + 1)) (fun c ↦ H.cubeTest.test (n + 1) hk c W)
+          (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₁ hk) \
+            refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω)
+          (P \ refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω) *
+        softTerm H.κs (2 * H.ϑ n) (fun c ↦ H.deviation n hk c V)
+          (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₃ hk P) \
+            refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω)
+          (Q \ refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω) *
+        H.𝔱.gaugeFixingWeight n hk g (H.ε n).toReal (ℓ.gaugePointsOff hk P Ω) V := by
+  simp only [zetaTerm, TransportRule.gaugeFixingWeight, mul_assoc]
 
 /-- **The weight `ζ(Ω^c_{n+1})` of a step** (Core, `def:step-weights`(i)): the sum of the terms
 `zetaTerm` over the pairs `(𝖯, 𝖰)`, `𝖯` a union of cubes of `𝗌_{n+1}` in `D₁` and `𝖰` one in

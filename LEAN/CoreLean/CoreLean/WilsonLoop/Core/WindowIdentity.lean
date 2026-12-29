@@ -191,8 +191,8 @@ theorem contDiffAt_gaussianTotal [ConnectedSpace G.carrier] :
   change ContDiffAt ℝ 2 (fun B ↦ ∑ j : Fin (n + 1),
     Real.log (P.levelNormalisation n m j j.is_le (P.chainMinimiser n m B))) 0
   refine ContDiffAt.sum fun j _ ↦
-    hC n m h j (fun U ↦ Real.log (P.levelNormalisation n m j j.is_le U)) ?_ (hf n m h j)
-  exact (P.eventually_levelNormalisation_gauge_levelMinimiser h j).mono
+    hC n m j (fun U ↦ Real.log (P.levelNormalisation n m j j.is_le U)) ?_ (hf n m j)
+  exact (P.eventually_levelNormalisation_gauge_levelMinimiser j).mono
     fun B' hB' u hu ↦ congrArg Real.log (hB' u hu)
 
 /-- **The coset sums of the functionals of the levels in closed form near `0`** (Supplement
@@ -277,7 +277,7 @@ theorem contDiffAt_windowCurrentTerm [ConnectedSpace G.carrier] :
     ring
   rw [e]
   refine (ContDiffAt.sub ?_ (hF n m h q (j + 1) (by omega))).add (hF n m h q j (by omega))
-  exact (Finset.analyticAt_fun_sum _ fun O hO ↦ hZ n m h (planeWaveAverage _ q) j hj _ _ O
+  exact (Finset.analyticAt_fun_sum _ fun O hO ↦ hZ n m (planeWaveAverage _ q) j hj _ _ O
     (mem_of_mem_erase hO)).contDiffAt
 
 /-! ### The window identity -/

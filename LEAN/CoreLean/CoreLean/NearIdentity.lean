@@ -73,7 +73,7 @@ theorem cube_field_critical_real (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
             (AverageHolo.moveC RelativeAverage.oneC (aC S • c.hB B))) α := by
   classical
   have hComplex := AverageHolo.carrier_le_complexified G hGc hconn
-  obtain ⟨δ, hδ, hCritG⟩ := exists_supportedCriticalField_gaugeSupportedConfig (N := N) hG hGc hconn
+  obtain ⟨δ, hδ, hCritG⟩ := exists_supportedCriticalField_gaugeSupportedConfig (N := N) hG hGc
     R₀.three_le_L
   set L : ℝ := (R₀.L : ℝ) with hLdef
   have hL1 : (1 : ℝ) ≤ L := by rw [hLdef]; exact_mod_cast R₀.Lpos

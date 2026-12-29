@@ -6,8 +6,6 @@ public import CoreLean.RelativeAverageLinear
 public import CoreLean.WilsonLoop.Lattice.PlaqIn
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
 
-@[expose] public section
-
 /-!
 # The domain of the average for fields with small plaquettes
 
@@ -58,6 +56,8 @@ constants uniform in the scale, in `CoreLean.WilsonLoop.Core.AveragePlaquettes`.
   `T^{(j)}` and, for every `i < j`, the plaquettes of `M^i(U)` with corners (as centres) in `W`
   are at most `α_i` with `√N · 4L² α_i ≤ r_G`, then `U ∈ fineAvgDomainOn W j`.
 -/
+
+@[expose] public section
 
 open Matrix
 
@@ -181,14 +181,6 @@ theorem plaqDev_cast {n' : ℕ} [NeZero n] (h : n = n') (V : GField G n)
   subst h
   simp only [GField.cast_rfl, ZMod.natCast_zmod_val]
 
-/-- A site lies in the block of a transported centre if and only if its transport lies in the
-block of the centre. -/
-theorem _root_.CoreLean.BlockHolonomies.mem_regB_cast_iff {n n' : ℕ} [NeZero n] [NeZero n']
-    (e : n = n') {y : Site n} {h : ℕ} {z : Site n'} :
-    z ∈ RegB (y.cast e) h ↔ z.cast e.symm ∈ RegB y h := by
-  subst e
-  rfl
-
 /-- The sites of the blocks `B(c₋) ∪ B(c₊)` in the form of `CoreLean.BlockHolonomies.RegB` lie in
 the two blocks of the bond. -/
 theorem blockPair_of_mem_regB {L p : ℕ} (hL : Odd L) [NeZero p] [NeZero (L * p)]
@@ -206,17 +198,6 @@ theorem blockPair_of_mem_regB {L p : ℕ} (hL : Odd L) [NeZero p] [NeZero (L * p
   · right
     rw [ofs_ofs]
     exact AxialReference.bp_ofs hn2 (AxialReference.inP_shift hv)
-
-/-- A site of the block `B(L y)` of half-width `L/2`, in the form of
-`CoreLean.BlockHolonomies.RegB`, lies in the block of `y`, for odd `L`. -/
-theorem blockIdx_of_mem_regB {L p : ℕ} (hL : Odd L) [NeZero p] [NeZero (L * p)]
-    (hn : 2 * L + 2 ≤ L * p) {y : Site p} {z : Site (L * p)}
-    (hz : z ∈ RegB (scaleSite L y) (L / 2)) (σ : Fin 4) : blockIdx L p (z σ) = y σ := by
-  obtain ⟨h, rfl⟩ := hL
-  have hh : (2 * h + 1) / 2 = h := by omega
-  rw [hh] at hz
-  obtain ⟨v, hv, rfl⟩ := hz
-  exact blockIdx_of_bm (AxialReference.bm_ofs (by omega) hv) σ
 
 /-- The constant `α_M = r_G/(8√N L²)` of `lem:average-domain` (Core, the proof of
 `lem:average-domain`), for a number `r` in the role of `r_G`: plaquettes at most

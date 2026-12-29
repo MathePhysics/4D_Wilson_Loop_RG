@@ -146,7 +146,7 @@ theorem exists_gamma_radii (hq₀ : 0 ≤ D.q₀) (hq₁ : D.q₁ = D.q₀) {N L
     have h3 : Ct * s.εbar D L (n + 1) = Ke * ℓ ^ (D.p₀ + StepNumbers.rF D L + 1 - D.q₀) * (s.ĝ (n + 1) * ℓ ^ D.q₀) := by
       have h4 : ℓ ^ (D.p₀ + StepNumbers.rF D L + 1 - D.q₀) * ℓ ^ D.q₀ = ℓ ^ D.p₀ * ℓ ^ StepNumbers.rF D L * ℓ := by
         rw [← Real.rpow_add hℓ0, sub_add_cancel, Real.rpow_add hℓ0, Real.rpow_add hℓ0, Real.rpow_one]
-      unfold StepNumbers.εbar StepNumbers.δbar
+      unfold StepNumbers.εbar StepNumbers.δbar cascadeCoeff
       rw [hε, ← hℓ, hKe]
       calc _ = Ct * ((2 : ℝ) ^ (7 + D.r) * (L : ℝ) ^ 2 * D.A₀) * s.ĝ (n + 1) * (ℓ ^ D.p₀ * ℓ ^ StepNumbers.rF D L * ℓ) := by ring
         _ = _ := by rw [← h4]; ring

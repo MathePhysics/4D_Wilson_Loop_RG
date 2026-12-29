@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.StepBackground
 public import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 
-@[expose] public section
-
 /-!
 # The minimiser is the same field in two readings of the lattices
 
@@ -40,16 +38,17 @@ the step "the minimiser is the same field in both readings" of the dilation cova
   `CoreLean.WilsonLoop.DomainSeq.IsDilation.isAxialGaugeOn_cast_iff`: the transports along the
   chains and the axial gauge are invariant.
 * `CoreLean.WilsonLoop.axialMinimiser_cast`: **the minimiser of the transported data is the
-  transported minimiser**, under the hypotheses of `thm:minimiser` in the second reading;
-  `DomainSeq.MinimiserHyp.axialMinimiser_cast`: the same under the bundled hypotheses;
-  `stepBackgroundField_cast`: the same for the configuration `U_{n+1}` of a step.
+  transported minimiser**, by uniqueness in the axial gauge in the second reading.
+  `DomainSeq.MinimiserUniquenessHyp.axialMinimiser_cast`: the same under the bundled hypotheses;
+  `stepBackgroundField_cast`, `DomainSeq.MinimiserUniquenessHyp.stepBackgroundField_cast`: the same
+  for the configuration `U_{n+1}` of a step.
 
 ## Implementation notes
 
 * **Uniqueness, not transport of the choice.**  The minimiser is a choice
   (`Classical.choose`); the two readings choose among the same fields, and the minimiser of the
   second reading is identified with the transported one by its uniqueness (`eq_axialMinimiser`),
-  which needs the hypotheses of `thm:minimiser` in the second reading only.  Where the minimiser
+  which needs the uniqueness hypotheses in the second reading only.  Where the minimiser
   is not defined in one reading it is not defined in the other (`isAxialMinimiserDefined_cast_iff`)
   and both are the junk value `1`.
 * **The scales beyond `k'`.**  The conditions of the problem at the scales `j > min(k, k')` are
@@ -62,6 +61,8 @@ the step "the minimiser is the same field in both readings" of the dilation cova
   `def:axial-gauge`, `thm:minimiser`(i), (ii), `def:support`, `def:step-setting`(iii).
 * [WL], the proof of `lem:infinite-volume` (the change of units).
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -354,9 +355,9 @@ theorem isAxialMinimiserDefined_cast_iff (hD : D.IsDilation h D') (h𝔱 : 𝔱.
 `thm:minimiser`(i), (ii) with `lem:axial-representative`, in two readings `S`, `S'` of the same
 lattices; [WL], the proof of `lem:infinite-volume`, the change of units): for the transported
 sequence of domains, support and rule, the minimal field in the axial gauge of the transported
-data is the transport of the minimal field in the axial gauge of the data.  The hypotheses are
-those of `thm:minimiser` in the second reading (`eq_axialMinimiser`), under which the minimiser
-there is unique; off regular data both minimisers are the junk value `1`. -/
+data is the transport of the minimal field in the axial gauge of the data. The hypotheses give
+uniqueness in the second reading (`eq_axialMinimiser`). Off regular data both minimisers are
+the junk value `1`. -/
 theorem axialMinimiser_cast [NeZero R'] (hD : D.IsDilation h D') (h𝔱 : 𝔱.IsDilation h 𝔱')
     (hW : W' = W.map (Site.castEquiv h.size_eq).toEmbedding) (hG : G.LieInput) {a₀v a₁v B₃ : ℝ}
     (hRM : 2 * S'.L ≤ R' * S'.L ^ e') (hWL : D'.ContainsLayerBlocks W')
@@ -374,12 +375,11 @@ theorem axialMinimiser_cast [NeZero R'] (hD : D.IsDilation h D') (h𝔱 : 𝔱.I
       SupportField.cast_one]
 
 /-- **The minimiser of the transported data is the transported minimiser**
-(`axialMinimiser_cast`), under the hypotheses of `thm:minimiser` in the second reading bundled as
-`DomainSeq.MinimiserHyp`. -/
-theorem DomainSeq.MinimiserHyp.axialMinimiser_cast [NeZero N] [NeZero R'] {a₀v a₁v B₃ : ℝ}
-    {hG : G.LieInput} (H : D'.MinimiserHyp hr W' hG a₀v a₁v B₃) (hD : D.IsDilation h D')
-    (h𝔱 : 𝔱.IsDilation h 𝔱') (hW : W' = W.map (Site.castEquiv h.size_eq).toEmbedding)
-    (V : Data G S) :
+(`axialMinimiser_cast`) under `DomainSeq.MinimiserUniquenessHyp` in the second reading. -/
+theorem DomainSeq.MinimiserUniquenessHyp.axialMinimiser_cast [NeZero N] [NeZero R']
+    {a₀v a₁v B₃ : ℝ} {hG : G.LieInput} (H : D'.MinimiserUniquenessHyp hr W' hG a₀v a₁v B₃)
+    (hD : D.IsDilation h D') (h𝔱 : 𝔱.IsDilation h 𝔱')
+    (hW : W' = W.map (Site.castEquiv h.size_eq).toEmbedding) (V : Data G S) :
     axialMinimiser hr D' W' hG 𝔱' a₀v a₁v (V.cast h) =
       (axialMinimiser hr D W hG 𝔱 a₀v a₁v V).cast h.size_eq hW :=
   WilsonLoop.axialMinimiser_cast hr hD h𝔱 hW hG H.two_mul_L_le H.containsLayerBlocks
@@ -397,6 +397,17 @@ theorem stepBackgroundField_cast [NeZero R'] (hD : D.IsDilation h D') (h𝔱 : �
       (stepBackgroundField hr D W hG 𝔱 a₀v a₁v V).cast h.size_eq := by
   rw [stepBackgroundField, stepBackgroundField, axialMinimiser_cast hr hD h𝔱 hW hG hRM hWL hWΩ H
     ha₁, Data.background_cast, SupportField.extend_cast]
+
+/-- **The configuration `U_{n+1}` is the same field in the two readings**
+(`stepBackgroundField_cast`) under `DomainSeq.MinimiserUniquenessHyp` in the second reading. -/
+theorem DomainSeq.MinimiserUniquenessHyp.stepBackgroundField_cast [NeZero N] [NeZero R']
+    {a₀v a₁v B₃ : ℝ} {hG : G.LieInput} (H : D'.MinimiserUniquenessHyp hr W' hG a₀v a₁v B₃)
+    (hD : D.IsDilation h D') (h𝔱 : 𝔱.IsDilation h 𝔱')
+    (hW : W' = W.map (Site.castEquiv h.size_eq).toEmbedding) (V : Data G S) :
+    stepBackgroundField hr D' W' hG 𝔱' a₀v a₁v (V.cast h) =
+      (stepBackgroundField hr D W hG 𝔱 a₀v a₁v V).cast h.size_eq :=
+  WilsonLoop.stepBackgroundField_cast hr hD h𝔱 hW hG H.two_mul_L_le H.containsLayerBlocks
+    H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg V
 
 end Minimiser
 

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.SummationNumbers
 public import CoreLean.WilsonLoop.Core.NewDataConstant
 public import CoreLean.WilsonLoop.Core.StepCoordinatePoint
 public import CoreLean.WilsonLoop.Core.StepLocalisationField
@@ -59,7 +60,8 @@ discharges the coordinate setting of the step in the setting of the localisation
 * **The ball.**  The source's condition `e^{112κ₁}|B'|_∞ ≤ c₁₂` is closed and the field's domain
   `‖B'‖ < ε` open.  Nothing is lost: `c₁₂` is existential, and the conclusion for `c₁₂` follows
   from the Core's for any larger number.  The number `a₈` of `prop:action-fluctuation`
-  (`‖B'‖_∞ ≤ a₈`) depends on `L` and `G` only and is absorbed into `c₁₂`.
+  depends on `K` through `eq:coordinates-constant`, so it is a number of its own and bounds only the
+  radius `εᵣ` of the identification (a′).
 
 ## References
 
@@ -82,25 +84,6 @@ namespace WilsonLoop
 open Cubes CubeGrid GaugeGroup
 
 /-! ### The summation constant -/
-
-/-- **The number `c₁(α, δ) = 2²¹L⁸e^{2αδ}(αδ)⁻⁴` of Core `lem:summation`** (`eq:summation`), for
-the scale factor `L`: the number `Summation.ContSeq.c1` of every sequence with this `L`
-(`summationC1_eq_c1`). -/
-def summationC1 (L : ℕ) (α δ : ℝ) : ℝ :=
-  2 ^ 21 * (L : ℝ) ^ 8 * Real.exp (2 * (α * δ)) * (α * δ)⁻¹ ^ 4
-
-/-- `summationC1` is the number `c₁` of `lem:summation` (`Summation.ContSeq.c1`) for every sequence
-with this `L`. -/
-theorem summationC1_eq_c1 {p : ℝ} [Fact (0 < p)] (S : Summation.ContSeq p) (α δ : ℝ) :
-    summationC1 S.L α δ = S.c1 α δ :=
-  rfl
-
-/-- `c₁(α, δ) > 0` for `αδ > 0` and `L ≥ 1`. -/
-theorem summationC1_pos {L : ℕ} (hL : 1 ≤ L) {α δ : ℝ} (h : 0 < α * δ) :
-    0 < summationC1 L α δ := by
-  have : (0 : ℝ) < L := by exact_mod_cast hL
-  unfold summationC1
-  positivity
 
 /-! ### The numbers of the localisation expansion -/
 
@@ -134,6 +117,11 @@ structure LocalisationNumbers (G : GaugeGroup N) [CompactSpace G.carrier] [NeZer
   data_L (K : MinimiserConstants G r L) (eMc : ℕ) : (data K eMc).L = L
   data_Mc (K : MinimiserConstants G r L) (eMc : ℕ) : (data K eMc).Mc = (L : ℝ) ^ eMc
   threshold_pos (K : MinimiserConstants G r L) (eMc : ℕ) : 0 < threshold K eMc
+  /-- The radius `a₈` of the identification of the moved background with the minimal configuration
+  at the block field (Core `prop:action-fluctuation`).  By `eq:coordinates-constant` it depends on
+  `K`, whose `a₁v` enters. -/
+  actionFluctuationRadius : MinimiserConstants G r L → ℝ
+  actionFluctuationRadius_pos (K : MinimiserConstants G r L) : 0 < actionFluctuationRadius K
 
 namespace LocalisationNumbers
 
@@ -142,6 +130,19 @@ variable [NeZero N] {r : ℝ} {L : ℕ} (P : LocalisationNumbers G r L)
 /-- The radius `ε = c₁₂e^{-112κ₁}` of the fields of the localisation expansion. -/
 def fieldRadius (κ₁ : ℝ) : ℝ :=
   P.c₁₂ * Real.exp (-(112 * κ₁))
+
+/-- The radius `εᵣ = min(ε, a₈(K))` of the identification (a′) in [WL]
+`sec:localisation-expansion`: the ball of the field, cut with the ball of Core
+`prop:action-fluctuation`. -/
+def moveRadius (K : MinimiserConstants G r L) (κ₁ : ℝ) : ℝ :=
+  min (P.fieldRadius κ₁) (P.actionFluctuationRadius K)
+
+theorem moveRadius_pos (K : MinimiserConstants G r L) (κ₁ : ℝ) : 0 < P.moveRadius K κ₁ :=
+  lt_min (mul_pos P.c₁₂_pos (Real.exp_pos _)) (P.actionFluctuationRadius_pos K)
+
+theorem moveRadius_le_fieldRadius (K : MinimiserConstants G r L) (κ₁ : ℝ) :
+    P.moveRadius K κ₁ ≤ P.fieldRadius κ₁ :=
+  min_le_left _ _
 
 /-- The constant `C_𝐇 = 4C₁₉c₁(½, δ₅)e^{112κ₁}` of the bound of the field. -/
 def fieldConst (κ₁ : ℝ) : ℝ :=
@@ -152,13 +153,15 @@ def fieldConst (κ₁ : ℝ) : ℝ :=
 `sec:localisation-expansion` (a)–(c)): in the setting of the localisation expansion with the data
 `D(K, eMc)` and the threshold `c(K, eMc)` at any step whose support has the numbers `M₁`, `R₂` of
 `K`, there is a field `F` (in [WL] `𝐇`) of the localisation expansion of the step with the radii
-`R = e^{κ₁}`, `ε = c₁₂e^{-112κ₁}` and the constant `C_𝐇 = 4C₁₉c₁(½, δ₅)e^{112κ₁}`
+`R = e^{κ₁}`, `ε = c₁₂e^{-112κ₁}`, `εᵣ = min(ε, a₈(K))` and the constant
+`C_𝐇 = 4C₁₉c₁(½, δ₅)e^{112κ₁}`
 (`HistoryTests.BoundaryChangeStep.IsLocalisationField`). -/
 def Holds (hr : G.IsLogRadius r) (hG : G.LieInput) : Prop :=
   ∀ (K : MinimiserConstants G r L) (eMc : ℕ) {C : CubeSystem} {H : HistoryTests C G} {n : ℕ}
     {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ)
     {κ₁ ε₁ : ℝ}, S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁ →
-      ∃ F, S.IsLocalisationField (Real.exp κ₁) (P.fieldRadius κ₁) (P.fieldConst κ₁) F
+      ∃ F, S.IsLocalisationField (Real.exp κ₁) (P.fieldRadius κ₁) (P.moveRadius K κ₁)
+        (P.fieldConst κ₁) F
 
 /-- **The threshold of `P` gives the coordinate setting** (Core `def:step-setting`(iii),
 `thm:fluctuation-coordinates`, the case of a step): in the setting of the localisation expansion
@@ -199,7 +202,8 @@ variable {K : MinimiserConstants G r L} {eMc : ℕ} {C : CubeSystem} {H : Histor
 /-- **The field of the localisation expansion of a step in the setting** (`Holds`). -/
 theorem Holds.exists_isLocalisationField (h : P.Holds hr hG)
     (hS : S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁) :
-    ∃ F, S.IsLocalisationField (Real.exp κ₁) (P.fieldRadius κ₁) (P.fieldConst κ₁) F :=
+    ∃ F, S.IsLocalisationField (Real.exp κ₁) (P.fieldRadius κ₁) (P.moveRadius K κ₁)
+        (P.fieldConst κ₁) F :=
   h K eMc S hS
 
 /-- **A step in the setting is in the coordinate setting** (`IsCoordinateThreshold`). -/

@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LieForm
 public import CoreLean.WilsonLoop.Core.RealUnitAverage
 public import CoreLean.WilsonLoop.Lattice.Glue
 
-@[expose] public section
-
 /-!
 # The coordinates of the fluctuation
 
@@ -97,6 +95,8 @@ file defines the coordinates and proves parts (i) and (ii) of the theorem; the J
 * Core, `def:group`, `def:unit-average`, `def:coordinate-setting`, `prop:unit-linearising`,
   `thm:fluctuation-coordinates`, `eq:fluctuation-coordinates`.
 -/
+
+@[expose] public section
 
 open Function MeasureTheory Filter Topology
 
@@ -534,6 +534,11 @@ theorem IsReferenceFamily.norm_lieForm_linearisedField_le (hL : Odd L) (hm : 2 �
     ‖lieForm hG S.fine (linearisedField hG r L S (Vref W).toConfig B)‖ ≤ unitFixedRadius r L :=
   (hV.isCoordinateSetting W hW).norm_lieForm_linearisedField_le hr hL hm ha₈' hB
 
+/-- **`a_7 < π`** (`unitFixedRadius_le_one_div_192`): the exponential chart is injective on the ball
+of the radius `a_7`. -/
+theorem unitFixedRadius_lt_pi (hr₀ : 0 < r) (hL : 0 < L) : unitFixedRadius r L < Real.pi := by
+  linarith [unitFixedRadius_le_one_div_192 hr₀ hL, Real.pi_gt_three]
+
 /-- **`a_8 < log 2`**: under the first condition of `eq:coordinates-constant`, the functions `B̃`
 with `‖B̃‖_∞ ≤ a_8` have values in the ball `‖X‖ < log 2` of `lem:haar-density`, since
 `a_8 ≤ a_7/2 ≤ r_0/4 ≤ 1/4`. -/
@@ -588,9 +593,7 @@ theorem injOn_fluctCoord (hL : Odd L) (hm : 3 ≤ m)
   have hC₂ := hS.norm_unitProj_le_unitFixedRadius_div_two hr hL (by omega) ha₈' hB₂
   have ha₇ := unitFixedRadius_pos hr.pos hL.pos
   -- `B'` is small, so that the exponential chart is injective there
-  have hπ : unitFixedRadius r L < Real.pi := by
-    linarith [unitFixedRadius_le_unitRadius_div_two hr.pos hL.pos,
-      unitRadius_le_one (r := r) hL.pos, Real.pi_gt_three]
+  have hπ := unitFixedRadius_lt_pi hr.pos hL.pos
   -- `e^{iB'₁} = e^{iB'₂}` on every bond gives `B'₁ = B'₂`
   have hfield : linearisedField hG r L S (Vref W₁).toConfig B₁ =
       linearisedField hG r L S (Vref W₁).toConfig B₂ := funext fun b ↦

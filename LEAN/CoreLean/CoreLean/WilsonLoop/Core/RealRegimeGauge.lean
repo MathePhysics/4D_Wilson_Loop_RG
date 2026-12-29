@@ -1,12 +1,12 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
+public import CoreLean.WilsonLoop.Core.GaugeFieldValues
 public import CoreLean.WilsonLoop.Core.MeanTransportsGauge
 public import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 public import CoreLean.WilsonLoop.Core.UnitFormCovariance
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Lattice.GaugeTransformMem
 
 /-!
 # The real regime of the data of a step is gauge invariant
@@ -32,8 +32,6 @@ configuration `U(B)` in the Landau gauge, of which the minimiser is a gauge tran
 
 ## Main statements
 
-* `CoreLean.LatticeKappa.IsGField.gauge_of_mem`: a gauge transform by values in `G` of a gauge field
-  with values in `G` has its values in `G`.
 * `CoreLean.Config.avgLoopsLtAt_gauge`, `CoreLean.Config.avgLoopsLtIn_gauge`: the strict
   condition on the loops of the average is gauge invariant.
 * `CoreLean.WilsonLoop.isRealUnitAverage_gauge_iff`: so is the realness of the average.
@@ -51,6 +49,8 @@ configuration `U(B)` in the Landau gauge, of which the minimiser is a gauge tran
 * Supplement `S-prop:one-loop-window` (Step 1).
 -/
 
+@[expose] public section
+
 open scoped Matrix.Norms.L2Operator
 
 noncomputable section
@@ -61,13 +61,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-- **A gauge transform of a gauge field with values in `G`, by a gauge transformation with values
-in `G`, has its values in `G`**: `U^u(b) = u(b₋) U(b) u(b₊)⁻¹`. -/
-theorem LatticeKappa.IsGField.gauge_of_mem {G : GaugeGroup N} {n : ℕ} {U : Config N n}
-    (hU : LatticeKappa.IsGField G U) {u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-    (hu : ∀ x, u x ∈ G.carrier) : LatticeKappa.IsGField G (U.gauge u) :=
-  fun μ x ↦ G.carrier.mul_mem (G.carrier.mul_mem (hu x) (hU μ x)) (G.carrier.inv_mem (hu _))
 
 /-! ### The loops of the average -/
 
@@ -218,8 +211,7 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : Scales} {e : ℕ} 
 /-- **The data of a step on the torus are in the real regime at `U^u` iff they are at `U`** (Core
 `lem:average`(iii), `thm:unit-lattice`(iv), `eq:current-covariance`), for every gauge
 transformation `u` of `T^{(0)}` with values in `G`: the data at `U^u` are the transformed data
-(`DomainSeq.stepData_gauge`, `current_gauge_of_mem_carrier`), and
-`UnitFormData.isRealRegime_gauge_iff`. -/
+(`torusUnitData_gauge`), and `UnitFormData.isRealRegime_gauge_iff`. -/
 theorem isRealRegime_torusUnitData_gauge_iff {U : Config N S.size}
     {u : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.carrier) :
     (torusUnitData hG S e he R r n hn (U.gauge u)).IsRealRegime hG ↔
@@ -227,8 +219,7 @@ theorem isRealRegime_torusUnitData_gauge_iff {U : Config N S.size}
   have hk : (torusUnitData hG S e he R r n hn U).n ≤ (torusUnitData hG S e he R r n hn U).S.k := by
     change n ≤ S.k
     omega
-  rw [torusUnitData, torusUnitData, current_gauge_of_mem_carrier _ hG U hu,
-    DomainSeq.stepData_gauge]
+  rw [torusUnitData_gauge hG hu]
   exact UnitFormData.isRealRegime_gauge_iff hG (fun _ ↦ hu _) hk
 
 end WilsonLoop

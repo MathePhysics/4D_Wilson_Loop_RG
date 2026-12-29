@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.GridCentresTorus
 public import CoreLean.WilsonLoop.Core.SeqDomBridge
 public import CoreLean.WilsonLoop.Core.TorusLatticesPatches
 
-@[expose] public section
-
 /-!
 # The bonds of the layers and the data on them — `layerBonds ≃ LBond`, `Data.toLayer`
 
@@ -53,7 +51,8 @@ sequence `D.toSeqDom` (`Core/SeqDomBridge.lean`) and the data on them.
   with both ends in `W`.
 * `CoreLean.WilsonLoop.DomainSeq.layerData_eq_toLayer_iff`: on that domain (for `W = 𝕋`), the
   constraints `M^j(U)(c) = V(c)` of `𝔙(V)` at all the bonds of the layers say that upstream's
-  `layerData` of `U` is `V.toLayer`.
+  `layerData` of `U` is `V.toLayer`; `layerData_eq_toLayer_averages`: `layerData` of `U` is
+  `Data.averages hr U` read on these bonds.
 
 The additions to upstream which this file uses, `CoreLean.Lattices.coe_val_mul_eta` (a coordinate
 of the torus from any integer representative) and `CoreLean.SequenceIndex.step_eq_single`
@@ -71,6 +70,8 @@ The fine configurations of upstream are `(U.cast D.size_eq_N0).toConfig`
 
 * Core, `def:sequence` and the remark after it, `def:regular-fields`(ii), `def:average`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -380,6 +381,15 @@ theorem layerData_eq_toLayer_iff {U : GField G S.size}
     layerData_toLBond hr hU _ _ (Finset.mem_univ _) (Finset.mem_univ _), Data.toLayer_toLBond,
     Subtype.coe_inj]
   exact ⟨fun h j hj b hb ↦ h ⟨j, Nat.lt_succ_of_le hj⟩ b hb, fun h j b hb ↦ h j _ b hb⟩
+
+/-- **Upstream's data of a field are its averages**: on the domain of the averages of the layers,
+upstream's `RetainedGauge.layerData` of the configuration of `V` is `Data.averages hr V` read on
+the bonds of the layers (`layerData_eq_toLayer_iff`). -/
+theorem layerData_eq_toLayer_averages {V : GField G S.size}
+    (hV : V ∈ layerAvgDomain hr D Finset.univ) :
+    RetainedGauge.layerData D.toSeqDom (V.cast D.size_eq_N0).toConfig =
+      (Data.averages hr V).toLayer D :=
+  (D.layerData_eq_toLayer_iff hr hV).2 fun j hj b _ ↦ by rw [Data.averages_apply_of_le hr _ hj]
 
 end DomainSeq
 

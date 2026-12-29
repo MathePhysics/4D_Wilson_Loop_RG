@@ -87,7 +87,7 @@ theorem exists_log_fluctJacobian_div (hr : G.IsLogRadius r) (hG : G.LieInput) :
     exact this.symm
   have hratio : fluctJacobian hG r L S V.toConfig B / fluctJacobian hG r L S V.toConfig 0 =
       (∏ c ∈ S.coarse, centralLinearisingDet hG r L V.toConfig (unitProj r L V.toConfig S.coarse (lieForm hG S.starBonds B)) c) * ∏ b, d b := by
-    rw [hS.fluctJacobian_zero hr hL hm hV, fluctJacobian, Finset.prod_congr rfl fun b _ ↦ hdσ b, Finset.prod_mul_distrib, Finset.prod_const,
+    rw [hS.fluctJacobian_zero hr hL hm, Fintype.card_coe, fluctJacobian, Finset.prod_congr rfl fun b _ ↦ hdσ b, Finset.prod_mul_distrib, Finset.prod_const,
       Finset.card_univ, hcard, pow_add, hS.linearisingDet_eq_prod hr hL hm (hB.trans_lt (half_lt_self (unitFixedRadius_pos hr.pos hL.pos))),
       Finset.prod_coe_sort S.coarse fun c ↦
         centralLinearisingDet hG r L V.toConfig (unitProj r L V.toConfig S.coarse (lieForm hG S.starBonds B)) c]

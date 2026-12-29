@@ -1,13 +1,12 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CascadeExponent
 public import CoreLean.WilsonLoop.Core.Scales
 public import CoreLean.FactorField
 public import CoreLean.CascadeFactor
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.Analysis.Complex.ExponentialBounds
-
-@[expose] public section
 
 /-!
 # Admissible systems of parameters
@@ -22,6 +21,8 @@ Core (`BALABAN_CORE.tex`) `def:admissible`, with `lem:factor-field`(i) and `lem:
 * `StepNumbers.IsAdmissible.radius_le`, `.radius_mono`: `lem:factor-field`(i).
 * `cascade_factor`: `lem:cascade-factor`.
 -/
+
+@[expose] public section
 
 open Finset Filter
 
@@ -175,30 +176,22 @@ end IsAdmissible
 
 variable (s D)
 
-/-- The exponent `r_F = r log 4/log L` (`eq:cascade-factor`). -/
-def rF (L : ℕ) : ℝ := D.r * Real.log 4 / Real.log L
+/-- The exponent `r_F = r log 4/log L` (`eq:cascade-factor`, `cascadeExponent`). -/
+def rF (L : ℕ) : ℝ := cascadeExponent D.r L
 
 /-- `δ̄_l = 2^{7+r}L²(log ĝ_l^{-2})^{r_F}ε_l` (`eq:cascade-factor`). -/
-def δbar (L l : ℕ) : ℝ := (2 : ℝ) ^ (7 + D.r) * (L : ℝ) ^ 2 * logInv (s.ĝ l) ^ rF D L * s.ε l
+def δbar (L l : ℕ) : ℝ := cascadeCoeff D.r L * logInv (s.ĝ l) ^ rF D L * s.ε l
 
 /-- `ε̄_l = (log ĝ_l^{-2})δ̄_l` (`eq:cascade-factor`). -/
 def εbar (L l : ℕ) : ℝ := logInv (s.ĝ l) * s.δbar D L l
 
 variable {s D}
 
-theorem rF_nonneg {L : ℕ} (hL : 4 ≤ L) : 0 ≤ rF D L := by
-  have h2 := D.two_le_r
-  have hL' : (4 : ℝ) ≤ L := by exact_mod_cast hL
-  exact div_nonneg (mul_nonneg (by linarith only [h2]) (Real.log_nonneg (by norm_num)))
-    (Real.log_nonneg (by linarith only [hL']))
+theorem rF_nonneg (L : ℕ) : 0 ≤ rF D L :=
+  cascadeExponent_nonneg (zero_le_two.trans D.two_le_r) L
 
-theorem rF_le {L : ℕ} (hL : 4 ≤ L) : rF D L ≤ D.r := by
-  have h2 := D.two_le_r
-  have hL' : (4 : ℝ) ≤ L := by exact_mod_cast hL
-  have h4 : 0 < Real.log 4 := Real.log_pos (by norm_num)
-  have hlog : Real.log 4 ≤ Real.log L := Real.log_le_log (by norm_num) hL'
-  rw [rF, div_le_iff₀ (h4.trans_le hlog)]
-  exact mul_le_mul_of_nonneg_left hlog (by linarith only [h2])
+theorem rF_le {L : ℕ} (hL : 4 ≤ L) : rF D L ≤ D.r :=
+  cascadeExponent_le (zero_le_two.trans D.two_le_r) hL
 
 /-- The number `X` from which on `6 + 2K log z ≤ z`. -/
 theorem exists_log_le (K : ℝ) (hK : 0 < K) :
@@ -255,7 +248,8 @@ theorem N₀_le (h : s.IsAdmissible D C) (hL : 4 ≤ C.L) {n N₀ : ℕ} (hn : n
     linarith only [h6, hlog]
   · have h7 : (4 : ℝ) ^ m ≤ x ^ rF D C.L := by
       rw [← Real.log_le_log_iff (by positivity) (Real.rpow_pos_of_pos hx0 _), Real.log_pow,
-        Real.log_rpow hx0, rF, div_mul_eq_mul_div, le_div_iff₀ (by linarith only [hlogL])]
+        Real.log_rpow hx0, rF, cascadeExponent, div_mul_eq_mul_div,
+        le_div_iff₀ (by linarith only [hlogL])]
       have h8 := mul_le_mul_of_nonneg_right hlog (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 4))
       linarith only [h8]
     rw [pow_add]
@@ -404,7 +398,7 @@ theorem cascade_factor (L : ℕ) (hL : 4 ≤ L) (r p₀ q₁ : ℝ) (hp₀ : 0 �
   have hr := D.two_le_r
   have hr0 : (0 : ℝ) ≤ D.r := by linarith only [hr]
   rw [abs_of_nonneg hr0] at hP
-  have hF0 : 0 ≤ rF D C.L := rF_nonneg hL
+  have hF0 : 0 ≤ rF D C.L := rF_nonneg C.L
   have hF1 : rF D C.L ≤ D.r := rF_le hL
   have hγ1 : D.γ < 1 := hγ.trans_lt (by
     rw [Real.exp_lt_one_iff]; linarith only [hP, hX, hp₀, hr])
@@ -421,11 +415,8 @@ theorem cascade_factor (L : ℕ) (hL : 4 ≤ L) (r p₀ q₁ : ℝ) (hp₀ : 0 �
   have hy : ∀ l ≤ C.k, 12 ≤ logInv (s.ĝ l) := fun l hl => by
     linarith only [h.logInv_ge hl, hγX, hX]
   -- the three families have the form `cĝ_l y_l^p`
-  set c : ℝ := (2 : ℝ) ^ (7 + D.r) * (C.L : ℝ) ^ 2 with hc
-  have hL' : (4 : ℝ) ≤ C.L := by exact_mod_cast hL
-  have hc1 : 1 ≤ c := one_le_mul_of_one_le_of_one_le
-    (Real.one_le_rpow (by norm_num) (by linarith only [hr]))
-    (one_le_pow₀ (by linarith only [hL']))
+  set c : ℝ := cascadeCoeff D.r C.L with hc
+  have hc1 : 1 ≤ c := one_le_cascadeCoeff (by linarith only [hr]) (by omega)
   have hε : ∀ l ≤ C.k, s.ε l = D.A₀ * s.ĝ l * logInv (s.ĝ l) ^ D.p₀ := h.ε_eq
   have hδ : ∀ l ≤ C.k, s.δbar D C.L l =
       c * D.A₀ * s.ĝ l * logInv (s.ĝ l) ^ (D.p₀ + rF D C.L) := fun l hl => by

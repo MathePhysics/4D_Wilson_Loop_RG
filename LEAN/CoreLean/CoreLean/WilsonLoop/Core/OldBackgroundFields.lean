@@ -47,7 +47,7 @@ theorem isBoundaryDefined_background (hs : c.historyTests.MinimiserSetting K hr 
     (hbare : ∀ p ∈ plaquettesIn ((f.step hk σ S.hLR).stepSets 1 \ (ℓ.step σ S.hLR).Ω 1), (plaqDev (Data.afterStep c.historyTests.cubeTest.hr n hk S.V S.Vn).background p : ℝ) ≤ ε) :
     f.IsBoundaryDefined c.boundaryParams S.background := by
   have hcube : c.boundaryParams.toCubeTestParams = K.cubeTestParams hr hG C eMc hs.eMc_le_mT := hs.cubeTest_eq
-  have hyp := hs.minimiserHyp (ℓ.step σ S.hLR).toDomainSeq S.W
+  have hyp := hs.minimiserHyp hs.eMc_le_eM (ℓ.step σ S.hLR).toDomainSeq S.W
   have hR₂ : 0 < K.R₂ := by have := K.one_lt_L; have := K.twentyOne_mul_le_R₂; omega
   have h := hK hs.L_eq c.boundaryParams (congrArg CubeTestParams.r hcube) (congrArg CubeTestParams.eMc hcube) (congrArg CubeTestParams.M₁ hcube) (congrArg CubeTestParams.a₀v hcube)
     (congrArg CubeTestParams.a₁v hcube) (f.step hk σ S.hLR) hyp.containsLayerBlocks (S.W.containsΩOneBonds hR₂) hyp.minimalOrbit (S.W.mem_of_touch hR₂)
@@ -67,7 +67,7 @@ theorem oldBackground_eq_extend (hs : c.historyTests.MinimiserSetting K hr hG eM
     S.oldBackground A = (axialMinimiser c.boundaryParams.hr ℓ.toDomainSeq S.W.sites c.boundaryParams.hG (TransportRule.mean C.toScales c.historyTests.cubeTest.hr c.historyTests.cubeTest.hG)
       c.boundaryParams.a₀v c.boundaryParams.a₁v (S.fieldData A)).extend (S.fieldData A).background := by
   let W' : ℓ.toDomainSeq.Support K.eM₁ _ K.R₂ := ⟨S.W.sites, S.W.isUnion, fun x y hy h => S.W.mem_of_dinf_le x y (ℓ.Ω_subset_step_Ω σ S.hLR 1 hy) h⟩
-  have hyp : ℓ.toDomainSeq.MinimiserHyp c.historyTests.cubeTest.hr S.W.sites c.historyTests.cubeTest.hG c.historyTests.cubeTest.a₀v c.historyTests.cubeTest.a₁v K.B₃ := hs.minimiserHyp ℓ.toDomainSeq W'
+  have hyp : ℓ.toDomainSeq.MinimiserHyp c.historyTests.cubeTest.hr S.W.sites c.historyTests.cubeTest.hG c.historyTests.cubeTest.a₀v c.historyTests.cubeTest.a₁v K.B₃ := hs.minimiserHyp hs.eMc_le_eM ℓ.toDomainSeq W'
   rw [hW] at hyp ⊢
   rw [oldBackground, Label.backgroundField, Label.background_eq_axialMinimiser hn hyp.containsLayerBlocks hyp.minimalOrbit hyp.a₁v_nonneg hyp.a₀v_nonneg hyp.a₀v_le, h𝔱]
   rfl
@@ -82,7 +82,7 @@ theorem isBoundaryDefined_oldBackground (hs : c.historyTests.MinimiserSetting K 
   · exact f.isBoundaryDefined_of_ord_eq_zero _ _ hn
   have hcube : c.boundaryParams.toCubeTestParams = K.cubeTestParams hr hG C eMc hs.eMc_le_mT := hs.cubeTest_eq
   let W' : ℓ.toDomainSeq.Support K.eM₁ _ K.R₂ := ⟨S.W.sites, S.W.isUnion, fun x y hy h => S.W.mem_of_dinf_le x y (ℓ.Ω_subset_step_Ω σ S.hLR 1 hy) h⟩
-  have hyp := hs.minimiserHyp ℓ.toDomainSeq W'
+  have hyp := hs.minimiserHyp hs.eMc_le_eM ℓ.toDomainSeq W'
   have hR₂ : 0 < K.R₂ := by have := K.one_lt_L; have := K.twentyOne_mul_le_R₂; omega
   rw [oldBackground_eq_extend hs h𝔱 hn (hW hn)]
   exact hK hs.L_eq c.boundaryParams (congrArg CubeTestParams.r hcube) (congrArg CubeTestParams.eMc hcube) (congrArg CubeTestParams.M₁ hcube) (congrArg CubeTestParams.a₀v hcube)

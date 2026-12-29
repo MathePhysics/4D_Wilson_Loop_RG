@@ -2,11 +2,10 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoxBackground
 public import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
+public import CoreLean.WilsonLoop.Core.LayerForest
 public import CoreLean.WilsonLoop.Core.StageTests
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
 public import CoreLean.WilsonLoop.Lattice.ShellTree
-
-@[expose] public section
 
 /-!
 # The fluctuation field of the box
@@ -58,8 +57,15 @@ box, and `χ'` tests that it is small.  This file defines these objects.
   `CoreLean.WilsonLoop.Label.boxGaugedData_congr`,
   `CoreLean.WilsonLoop.Label.IsSmallOld.boxFluctuationTest_congr`: the gauge of (iv) and `χ'` read
   the reference data only on `T^r_0` and `𝐁₀`, whether or not the gauge is unique.
-* `CoreLean.WilsonLoop.Label.IsSmallOld.existsUnique_isBoxTreeGauge` (**`sorry`**): the gauge of
-  (iv) exists and is unique if `Λ_X` does not wrap around the torus, the remark after
+* `CoreLean.WilsonLoop.Label.IsSmallOld.distGE_boxShell_succ`: `P_{q+1}` is farther than the
+  length of a bond of the scale `n - q + 1` from the complement of `P_q`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.isLayerBoxes_boxShell`: the sets `P_{N+1} ⊂ … ⊂ P_0` are
+  nested boxes with the margins of `CoreLean.WilsonLoop.Scales.IsLayerBoxes`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.boxTree_subset_layerBonds`: every tree bond belongs
+  to the layer of its own scale in the last sequence.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.existsUnique_isBoxTreeGauge`: the gauge of
+  (iv) exists and is unique if `Λ_X` does not wrap around the torus (which `IsSmallOld` gives,
+  `IsSmallOld.inShortBox_treatedBox`), the remark after
   `def:box-fluctuation` that `T^r_0` is a spanning tree of the points of the layers in
   `P_0 \ P_{N+1}`; with it, `CoreLean.WilsonLoop.Label.IsSmallOld.isBoxTreeGauge_boxTreeGauge`:
   `boxTreeGauge` is this gauge.
@@ -70,21 +76,21 @@ box, and `χ'` tests that it is small.  This file defines these objects.
 * `CoreLean.WilsonLoop.Label.boxGaugedData_gauge_reference`,
   `CoreLean.WilsonLoop.Label.IsSmallOld.boxFluctuationTest_gauge_reference`: a gauge transformation
   of the reference data at the points of the layers conjugates `V'`, and does not change `χ'`.
-* `CoreLean.WilsonLoop.Label.IsSmallOld.centre_mem_boxVertices_of_mem`: the ends in
-  `Λ_X` of the bonds of `T^r_0` and `𝐁₀` are points of the layers; with it,
-  `IsSmallOld.boxFluctuationTest_gauge_reference_of_treatedBox` and
-  `IsSmallOld.boxFluctuationTest_averages_gauge`: `χ'` does not change under the gauge
-  transformations trivial off `Λ_X`, the class of `u₀`.
+
+`Core/BoxFluctuationEnds.lean` shows that the ends in `Λ_X` of the bonds of `T^r_0` and `𝐁₀` are
+points of the layers, and hence that `χ'` does not change under the gauge transformations trivial
+off `Λ_X`, the class of `u₀`.
 
 ## Implementation notes
 
 * **The reference data and `u₀`.**  The objects are functions of the data `W = V^{(N)}` and of
   reference data `W₀`, of which only the values on `T^r_0` and `𝐁₀` are read
-  (`IsSmallOld.boxFluctuationTest_congr`); the Core's are `W₀ = (M^i(U^♮_0))_i`.  The gauge
-  transformation `u₀` of `prop:box-background`(iv) is not formalised: `χ'` does not change when
-  the field is transformed by a gauge transformation trivial off `Λ_X` before the averages are
-  taken (`IsSmallOld.boxFluctuationTest_averages_gauge`), so that it can be formed with
-  `W₀ = (M^i(U^r_0))_i` (`Data.averages`).
+  (`IsSmallOld.boxFluctuationTest_congr`); the Core's are `W₀ = (M^i(U^♮_0))_i`,
+  `Label.boxReferenceData` in `Core/OperationFactors.lean`, with the gauge transformation `u₀` of
+  `prop:box-background`(iv).  `χ'` does not depend on `u₀`: it does not change when the field is
+  transformed by a gauge transformation trivial off `Λ_X` before the averages are taken
+  (`IsSmallOld.boxFluctuationTest_averages_gauge`, in `Core/BoxFluctuationEnds.lean`).  The test
+  `χ_{h,1/2}` does.
 * **The gauge of (iv)** is defined by its characterisation (`IsBoxTreeGauge`): the transformation
   which is trivial off the points of the layers in `P_0 \ P_{N+1}` and after which the data equal
   the reference data on `T^r_0`; where it is not unique the junk value is `1`.  It exists and is
@@ -93,9 +99,9 @@ box, and `χ'` tests that it is small.  This file defines these objects.
   for `measurableAxialMinimiser`): a Borel function with no hypothesis, and the gauge of (iv)
   where the latter exists and is unique for all data (`isBoxTreeGauge_boxTreeGauge`).
 * **No wrapping.**  That `T^r_0` is a spanning tree needs that `Λ_X` does not wrap around the
-  torus (`Cubes.InShortBox`), which the Core assumes implicitly (ledger #481); the statements
-  which rest on it take this hypothesis.  It follows from the convention of `box_general` and
-  `box_background` (`IsSmallOld.inShortBox_treatedBox`).
+  torus (`Cubes.InShortBox`).  It does, `Λ_X` lying in `X`, which `Label.IsSmallOld` asks not to
+  wrap (our reading of `def:treated-components`(i), `IsSmallOld.inShortBox`, ledger #481;
+  `IsSmallOld.inShortBox_treatedBox`).
 * **The isometry `r`.**  `def:r-operation` does not say which isometry `r` forms `T^r_0` and
   `U^r_0`; here it is a parameter, a signed permutation `R : SignedPerm (Fin 4)` of the axes, which
   acts on the lattices of all the scales (`LatticeSymm.ofSignedPerm`); `BoxBackgroundProperty`
@@ -114,6 +120,8 @@ box, and `χ'` tests that it is small.  This file defines these objects.
 * Core, `def:box-fluctuation`(i)–(iv) and the remark after it, `def:box-background`,
   `prop:box-background`(iv), `def:reduced-regions`, `def:successive-sequences`, `def:logarithm`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 
@@ -160,6 +168,16 @@ theorem boxShell_of_depth_lt {q : ℕ} (hq : P.depth < q) :
     ℓ.boxShell P X q = ℓ.oldNbhd X (P.oldOrder n) 1 := by
   have h0 : q ≠ 0 := by omega
   simp [boxShell, h0, hq.not_ge]
+
+variable {ℓ P X} in
+/-- The intermediate boxes `Q i = P_{n+1-i}` are exactly `Z''_i` (Core, `def:box-fluctuation`).
+The bottom box is instead the enlarged neighbourhood of `W_h`. -/
+theorem boxShell_succ_sub_eq_reducedRegion {i : ℕ} (hi : P.oldOrder n < i) (hin : i ≤ n) :
+    ℓ.boxShell P X (n + 1 - i) = ℓ.reducedRegion P X i := by
+  unfold OperationParams.oldOrder at hi
+  rw [boxShell_of_pos_of_le ℓ X (by omega) (by omega)]
+  congr 1
+  omega
 
 /-- **The points of the lattice `T^{(i)}` in `P_q`** (Core, `def:box-fluctuation`). -/
 def boxPoints (i : ℕ) (hi : i ≤ C.k) (q : ℕ) : Finset (Site (C.cellNum i)) :=
@@ -340,6 +358,31 @@ theorem exists_mem_bondEnds_of_mem_boxTree {R : SignedPerm (Fin 4)} {i : ℕ} {h
       fun _ ↦ And.imp_right .inl
   · exact (key _ (exists_mem_bondEnds_of_mem_axialRoot hR)).imp fun _ ↦ And.imp_right .inl
   · exact (key _ (exists_mem_bondEnds_of_mem_axialRoot hR)).imp fun _ ↦ And.imp_right .inr
+
+/-! ### `T^r_0` as the tree of the layers of nested boxes -/
+
+variable {ℓ P X} in
+/-- The points of the layers in `P_0 \ P_{N+1}` are those of the layers of the boxes
+`Q_i = P_{n+1-i}` (`Scales.layerPoints`). -/
+theorem layerPoints_boxShell :
+    C.toScales.layerPoints (P.oldOrder n) n (fun i ↦ ℓ.boxShell P X (n + 1 - i)) =
+      ℓ.boxVertices P X := by
+  ext x
+  rw [mem_coe, mem_boxVertices]
+  refine exists_congr fun i ↦ exists_congr fun hi ↦ and_congr_right fun _ ↦
+    and_congr_right fun hin ↦ ?_
+  simp only [Scales.layer, Nat.add_sub_add_right, Nat.sub_add_comm hin]
+  rfl
+
+variable {ℓ P X} in
+/-- `T^r_0` is the tree of the layers of the boxes `Q_i = P_{n+1-i}` (`Scales.layerTree`). -/
+theorem layerTree_boxShell (R : SignedPerm (Fin 4)) {i : ℕ} (hi : i ≤ C.k)
+    (hh : P.oldOrder n ≤ i) (hin : i ≤ n) :
+    C.toScales.layerTree (P.oldOrder n) n (fun i ↦ ℓ.boxShell P X (n + 1 - i))
+      (fun _ ↦ LatticeSymm.ofSignedPerm R) i hi = ℓ.boxTree P X R i hi := by
+  rw [boxTree, ite_eq_left ⟨hh, hin⟩]
+  simp only [Scales.layerTree, Nat.add_sub_add_right, Nat.sub_add_comm hin]
+  rfl
 
 /-! ### The gauge of `def:box-fluctuation`(iv) -/
 
@@ -541,352 +584,179 @@ theorem bondDeviation_boxGaugedData_gauge_reference {R : SignedPerm (Fin 4)}
   rw [boxGaugedData_gauge_reference H W₀ W hw, Data.gauge_apply_of_le _ _ hi,
     Data.gauge_apply_of_le _ _ hi, bondDeviation_gauge]
 
-/-! ### The ends of the bonds of `T^r_0` and `𝐁₀` -/
+/-! ### The gauge of `def:box-fluctuation`(iv) for a small and old component -/
 
 namespace IsSmallOld
 
 variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
   (hL : 28 ≤ C.L)
 
-private theorem mem_boxVertices_of_mem_boxShell (hX : ℓ.IsSmallOld P X) {i : ℕ} (hi : i ≤ C.k)
-    (hh : P.oldOrder n ≤ i) (hin : i ≤ n) {z : Site (C.cellNum i)}
-    (hx : (C.cells i hi).centre z ∈ ℓ.boxShell P X (n - i))
-    (hxout : (C.cells i hi).centre z ∉ ℓ.boxShell P X (P.depth + 1)) :
-    (C.cells i hi).centre z ∈ ℓ.boxVertices P X := by
-  have hN : P.depth ≤ n := hX.isActive.depth_lt.le
-  have hle : n - i ≤ P.depth := by unfold OperationParams.oldOrder at hh; omega
-  have hstep : ∀ d, n - i ≤ d → (C.cells i hi).centre z ∉ ℓ.boxShell P X (d + 1) →
-      ∃ q, n - i ≤ q ∧ q ≤ d ∧ (C.cells i hi).centre z ∈ ℓ.boxShell P X q ∧
-        (C.cells i hi).centre z ∉ ℓ.boxShell P X (q + 1) := by
-    intro d
-    induction d with
-    | zero =>
-      intro h0 hout
-      have hni : n - i = 0 := by omega
-      exact ⟨0, h0, le_rfl, hni ▸ hx, hout⟩
-    | succ d ih =>
-      intro hd hout
-      by_cases hmem : (C.cells i hi).centre z ∈ ℓ.boxShell P X (d + 1)
-      · exact ⟨d + 1, hd, le_rfl, hmem, hout⟩
-      · rcases hd.eq_or_lt with heq | hlt
-        · exact (hmem (heq ▸ hx)).elim
-        · obtain ⟨q, hq1, hq2, hq3, hq4⟩ := ih (by omega) hmem
-          exact ⟨q, hq1, by omega, hq3, hq4⟩
-  obtain ⟨q, hq1, hq2, hqin, hqout⟩ := hstep P.depth hle hxout
-  set j := n - q
-  have hjh : P.oldOrder n ≤ j := by unfold OperationParams.oldOrder; omega
-  have hji : j ≤ i := by omega
-  have hjn : j ≤ n := hji.trans hin
-  have hj : j ≤ C.k := hji.trans hi
-  have hnj : n - j = q := by omega
-  have hmul : ∀ μ, Blocks.IsMul (C.cells j hj).side ((C.cells i hi).centre z μ) := fun μ ↦ by
-    have hside : (C.cells i hi).side = (C.cells j hj).side * C.L ^ (i - j) := by
-      simp only [Scales.cells_side, ← pow_add, Nat.add_sub_of_le hji]
-    exact Blocks.IsMul.of_mul (l := C.L ^ (i - j)) (hside ▸ (C.cells i hi).isMul_centre z μ)
-  obtain ⟨y, hy⟩ := CubeGrid.mem_range_centre_iff.2 hmul
-  rw [← hy]
-  exact ℓ.centre_mem_boxVertices P X hj hjh hjn (by rw [hy, hnj]; exact hqin)
-    (by rw [hy, hnj]; exact hqout)
-
-private theorem distGE_boxShell_succ (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) {q : ℕ}
-    (hq : q ≤ P.depth) :
-    DistGE (C.L ^ (n - q) + 1) (ℓ.boxShell P X (q + 1)) (ℓ.boxShell P X q)ᶜ := by
-  have hN : P.depth < n := hX.isActive.depth_lt
-  have h1 : 1 ≤ P.depth := P.one_le_depth
-  have h2 : P.baseOrder C n + 1 < n := hX.isActive.baseOrder_add_one_lt
-  have hM : C.L ^ 2 ≤ C.M := by
-    rw [CubeSystem.M]
-    exact Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)
-  have hLpos : 0 < C.L := C.L_pos
-  rcases Nat.eq_zero_or_pos q with rfl | hqpos
-  · rw [boxShell_of_pos_of_le ℓ X Nat.one_pos h1, boxShell_zero, Nat.sub_zero,
-      Nat.sub_add_cancel (by omega), hX.reducedRegion_self, Label.treatedBox]
-    have hd := distGE_oldNbhd (ℓ := ℓ) (X := X) (j := P.baseOrder C n) (by omega) 3 1
-    rw [one_mul, hX.M_mul_R_mul_pow_baseOrder_succ_eq] at hd
-    refine hd.mono ?_ Subset.rfl Subset.rfl
-    have hp : 0 < C.L ^ n := pow_pos hLpos n
-    have hM2 : 2 ≤ C.M := (by nlinarith : 2 ≤ C.L ^ 2).trans hM
+include hX hL in
+/-- **The margins of consecutive sets `P_q`** (Core, `def:reduced-regions` and
+`lem:reduced-regions`(i), (iii)): for `0 ≤ q ≤ N` the set `P_{q+1}` is farther than `a_{n-q+1}`,
+the length of a bond of the next scale after that of the layer `P_q \ P_{q+1}`, from the
+complement of `P_q`.  For `q = 0` and `q = N` one or two layers of cubes separate the sets, for
+`0 < q < N` this is the separation of the reduced domains (`distGE_reducedRegion_succ`). -/
+theorem distGE_boxShell_succ {q : ℕ} (hq : q ≤ P.depth) :
+    DistGE (C.L ^ (n - q + 1) + 1) (ℓ.boxShell P X (q + 1)) (ℓ.boxShell P X q)ᶜ := by
+  have h0 := hX.isActive.oldOrder_lt_baseOrder
+  have h1 := hX.isActive.baseOrder_add_one_lt
+  have hN := hX.isActive.depth_lt
+  have hN1 := P.one_le_depth
+  have hh : P.oldOrder n + P.depth = n := by unfold OperationParams.oldOrder; omega
+  have hM : 2 * C.L ≤ C.M := by
+    have : C.L ^ 2 ≤ C.M := Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)
     nlinarith
-  rcases hq.lt_or_eq with hqlt | rfl
-  · rw [boxShell_of_pos_of_le ℓ X (Nat.succ_pos q) hqlt, boxShell_of_pos_of_le ℓ X hqpos hqlt.le,
+  have hp (i : ℕ) : 0 < C.L ^ i := pow_pos C.L_pos i
+  have hpow (i : ℕ) : 2 * C.L ^ (i + 1) ≤ C.M * C.L ^ i := by
+    rw [pow_succ']
+    nlinarith [hp i]
+  rcases Nat.eq_zero_or_pos q with rfl | hq0
+  · rw [boxShell_of_pos_of_le ℓ X Nat.one_pos hN1, boxShell_zero, Nat.sub_zero,
+      Nat.sub_add_cancel (by omega), hX.reducedRegion_self]
+    refine (distGE_oldNbhd (by omega) 3 1).mono ?_ Subset.rfl Subset.rfl
+    rw [hX.M_mul_R_mul_pow_baseOrder_succ_eq, one_mul]
+    have := hpow n
+    have := hp (n + 1)
+    omega
+  rcases hq.lt_or_eq with hq | rfl
+  · rw [boxShell_of_pos_of_le ℓ X (Nat.succ_pos q) hq, boxShell_of_pos_of_le ℓ X hq0 hq.le,
       show n - (q + 1) + 1 = n - q by omega]
-    have hd := hX.distGE_reducedRegion_succ hL (j := n - q)
-      (by unfold OperationParams.oldOrder; omega) (by omega)
-    refine hd.mono ?_ Subset.rfl Subset.rfl
-    have hp : 0 < C.L ^ (n - q) := pow_pos hLpos _
-    have hM1 : 1 ≤ C.M := (Nat.one_le_pow _ _ hLpos).trans hM
-    nlinarith
-  · rw [boxShell_of_depth_lt ℓ X (Nat.lt_succ_self _), boxShell_of_pos_of_le ℓ X hqpos le_rfl]
-    have hlt : P.oldOrder n < P.oldOrder n + 1 := Nat.lt_succ_self _
-    have hle : P.oldOrder n + 1 ≤ P.baseOrder C n := hX.isActive.oldOrder_lt_baseOrder
-    have heq : n - P.depth + 1 = P.oldOrder n + 1 := rfl
-    rw [heq, reducedRegion_of_le_baseOrder hlt hle (by omega), Nat.add_sub_cancel]
-    have hd := distGE_oldNbhd (ℓ := ℓ) (X := X) (j := P.oldOrder n) (by omega) 1 2
-    refine hd.mono ?_ Subset.rfl Subset.rfl
-    have hR : 1 ≤ C.R (P.oldOrder n + 1) := Nat.one_le_pow _ _ hLpos
-    have hM1 : 1 ≤ C.M := (Nat.one_le_pow _ _ hLpos).trans hM
-    have hpow : C.L ^ (n - P.depth) ≤ C.L ^ (P.oldOrder n + 1) :=
-      Nat.pow_le_pow_right hLpos (by unfold OperationParams.oldOrder; omega)
-    have hp : 0 < C.L ^ (P.oldOrder n + 1) := pow_pos hLpos _
-    have h1' : C.L ^ (P.oldOrder n + 1) ≤
-        C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) := by
-      have : 1 ≤ C.M * C.R (P.oldOrder n + 1) := Nat.mul_pos hM1 hR
-      nlinarith
+    refine (hX.distGE_reducedRegion_succ hL (j := n - q) (by omega) (by omega)).mono ?_
+      Subset.rfl Subset.rfl
+    have := hpow (n - q)
+    rw [mul_assoc]
     omega
-
-private theorem distGE_boxShell_succ_coarse (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) {q : ℕ}
-    (hq : q < P.depth) :
-    DistGE (C.L ^ (n - q) + 1) (ℓ.boxShell P X (q + 2)) (ℓ.boxShell P X (q + 1))ᶜ := by
-  have hN : P.depth < n := hX.isActive.depth_lt
-  have h2 : P.baseOrder C n + 1 < n := hX.isActive.baseOrder_add_one_lt
-  have hLpos : 0 < C.L := C.L_pos
-  have hM : C.L ≤ C.M := by
-    rw [CubeSystem.M]
-    exact le_trans (by simp : C.L ≤ C.L ^ 1)
-      (Nat.pow_le_pow_right hLpos (show 1 ≤ C.eM by have := C.eM₂_add_two_le; omega))
-  rcases (show q + 1 ≤ P.depth by omega).lt_or_eq with hq1 | hq1
-  · rw [boxShell_of_pos_of_le ℓ X (by omega) hq1, boxShell_of_pos_of_le ℓ X (by omega) hq1.le,
-      show n - (q + 2) + 1 = n - (q + 1) by omega, show n - (q + 1) + 1 = n - q by omega]
-    have hd := hX.distGE_reducedRegion_succ hL (j := n - (q + 1))
-      (by unfold OperationParams.oldOrder; omega) (by omega)
-    rw [show n - (q + 1) + 1 = n - q by omega] at hd
-    refine hd.mono ?_ Subset.rfl Subset.rfl
-    have hpow : C.L ^ (n - q) = C.L * C.L ^ (n - (q + 1)) := by
-      rw [← pow_succ', show n - (q + 1) + 1 = n - q by omega]
-    rw [hpow]
-    have hp : 0 < C.L ^ (n - (q + 1)) := pow_pos hLpos _
+  · rw [boxShell_of_depth_lt ℓ X (Nat.lt_succ_self _), boxShell_of_pos_of_le ℓ X hq0 le_rfl,
+      show n - P.depth + 1 = P.oldOrder n + 1 by omega,
+      reducedRegion_of_le_baseOrder (Nat.lt_succ_self _) h0 (by omega), Nat.succ_sub_one]
+    refine (distGE_oldNbhd (by omega) 1 2).mono ?_ Subset.rfl Subset.rfl
+    have h3 : 0 < C.M * C.R (P.oldOrder n + 1) :=
+      Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
+    have := hp (P.oldOrder n + 1)
     nlinarith
-  · rw [show q + 2 = P.depth + 1 by omega, hq1,
-      boxShell_of_depth_lt ℓ X (Nat.lt_succ_self _),
-      boxShell_of_pos_of_le ℓ X P.one_le_depth le_rfl]
-    have hlt : P.oldOrder n < P.oldOrder n + 1 := Nat.lt_succ_self _
-    have hle : P.oldOrder n + 1 ≤ P.baseOrder C n := hX.isActive.oldOrder_lt_baseOrder
-    have heq : n - P.depth + 1 = P.oldOrder n + 1 := rfl
-    rw [heq, reducedRegion_of_le_baseOrder hlt hle (by omega), Nat.add_sub_cancel]
-    have hd := distGE_oldNbhd (ℓ := ℓ) (X := X) (j := P.oldOrder n) (by omega) 1 2
-    refine hd.mono ?_ Subset.rfl Subset.rfl
-    have hR : 1 ≤ C.R (P.oldOrder n + 1) := Nat.one_le_pow _ _ hLpos
-    have hM1 : 1 ≤ C.M := (by omega : 1 ≤ C.L).trans hM
-    have heqn : n - q = P.oldOrder n + 1 := by unfold OperationParams.oldOrder; omega
-    rw [heqn]
-    have hp : 0 < C.L ^ (P.oldOrder n + 1) := pow_pos hLpos _
-    have h1' : C.L ^ (P.oldOrder n + 1) ≤
-        C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) := by
-      have : 1 ≤ C.M * C.R (P.oldOrder n + 1) := Nat.mul_pos hM1 hR
-      nlinarith
-    omega
 
-/-- **The ends in `Λ_X` of the bonds of `T^r_0` and of `𝐁₀` are points of the layers** (Core,
-`def:box-fluctuation`(i), (iii) and the remark after it): the centre of such an end lies in
-`boxVertices`.  A bond of the layer `n - q` with an end in `P_{q+1}` has this end at a point of
-`T^{(n-q)}`, which is a point of `T^{(n-q-1)}` in the shell `P_{q+1} \ P_{q+2}` (the centres of the
-cells of `T^{(i)}` are centres of cells of `T^{(i-1)}`); the bonds of `𝐁₀` have no end in
-`P_{N+1}`; the end of the bond at the root which is not in `P_1` lies outside `Λ_X`, and the end of
-`e_q` outside `P_q` lies in `P_{q-1} \ P_q`, by the margins of `lem:reduced-regions`.  With it, the
-gauge transformation `u₀` of `prop:box-background`(iv), which is trivial off `Λ_X`, acts on
-`χ'` as one trivial off the points of the layers
-(`IsSmallOld.boxFluctuationTest_gauge_reference_of_treatedBox`).  The statement needs no
-hypothesis that `Λ_X` does not wrap around the torus (unlike `existsUnique_isBoxTreeGauge`): it is
-local, a membership which follows from the rule of the trees and the margins of
-`lem:reduced-regions` in the metric of the torus. -/
-theorem centre_mem_boxVertices_of_mem (R : SignedPerm (Fin 4)) {i : ℕ} (hi : i ≤ C.k)
-    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ ℓ.boxTree P X R i hi ∨ b ∈ hX.boxBonds hL i hi)
-    {z : Site (C.cellNum i)} (hz : z = b.2 ∨ z = b.2 + unit _ b.1)
-    (hzΛ : (C.cells i hi).centre z ∈ ℓ.treatedBox P X) :
-    (C.cells i hi).centre z ∈ ℓ.boxVertices P X := by
-  have hN : P.depth < n := hX.isActive.depth_lt
-  have hzb : z ∈ bondEnds b := by rcases hz with rfl | rfl <;> simp [bondEnds]
-  have hd_end : ∀ w ∈ bondEnds b,
-      Blocks.dinf ((C.cells i hi).centre z) ((C.cells i hi).centre w) ≤ C.L ^ i := by
-    intro w hw
-    have hside : (C.cells i hi).side = C.L ^ i := by simp [Scales.cells_side]
-    rw [← hside]
-    have hw' : w = b.2 ∨ w = b.2 + unit _ b.1 := by simpa [bondEnds] using hw
-    rcases hz with rfl | rfl <;> rcases hw' with rfl | rfl
-    · simp
-    · exact (C.cells i hi).dinf_centre_add_unit_le b.2 b.1
-    · rw [Blocks.dinf_comm]; exact (C.cells i hi).dinf_centre_add_unit_le b.2 b.1
-    · simp
-  rcases hb with hT | hB
-  · by_cases hih : P.oldOrder n ≤ i ∧ i ≤ n
-    swap
-    · simp [boxTree_eq_empty_of_not hih] at hT
-    set h : LatticeSymm (C.cellNum i) := LatticeSymm.ofSignedPerm R
-    have hzb' : h.site z ∈ bondEnds (h.imageBond b) := by
-      rw [h.bondEnds_imageBond, Sym2.mem_map]
-      exact ⟨z, hzb, rfl⟩
-    rcases (mem_boxTree hih.1 hih.2).1 hT with hS | ⟨hin_eq, hR⟩ | ⟨hgt, hR⟩
-    · have hmem : h.site z ∈ ℓ.boxPointsImage P X R i hi (n - i) \
-          ℓ.boxPointsImage P X R i hi (n - i + 1) := by
-        have hzeq : h.site z = (h.imageBond b).2 ∨
-            h.site z = (h.imageBond b).2 + unit _ (h.imageBond b).1 := by
-          simpa [bondEnds] using hzb'
-        rcases hzeq with heq | heq
-        · exact heq ▸ fst_mem_of_mem_shellTree hS
-        · exact heq ▸ add_unit_mem_of_mem_shellTree hS
-      obtain ⟨h1, h2⟩ := mem_sdiff.1 hmem
-      rw [mem_boxPointsImage, h.invSite_site] at h1 h2
-      exact ℓ.centre_mem_boxVertices P X hi hih.1 hih.2 h1 h2
-    · obtain ⟨hb0, hyQ, hymin⟩ := mem_axialRoot.1 hR
-      have hni0 : n - i = 0 := by omega
-      have hout : (h.imageBond b).2 ∉ ℓ.boxPointsImage P X R i hi (n - i) := by
-        simpa [hb0] using hymin 0
-      have hzeq : h.site z = (h.imageBond b).2 ∨
-          h.site z = (h.imageBond b).2 + unit _ 0 := by
-        rw [bondEnds, Sym2.mem_iff, hb0] at hzb'
-        exact hzb'
-      rcases hzeq with heq | heq
-      · exfalso
-        apply hout
-        rw [← heq, mem_boxPointsImage, h.invSite_site, hni0, boxShell_zero]
-        exact hzΛ
-      · have hwb' : (h.imageBond b).2 ∈ bondEnds (h.imageBond b) := Sym2.mem_mk_left _ _
-        rw [h.bondEnds_imageBond, Sym2.mem_map] at hwb'
-        obtain ⟨w, hwb, hweq⟩ := hwb'
-        have hwout : (C.cells i hi).centre w ∉ ℓ.boxShell P X 0 := by
-          intro hw0
-          apply hout
-          rw [← hweq, mem_boxPointsImage, h.invSite_site, hni0]
-          exact hw0
-        have hznot1 : (C.cells i hi).centre z ∉ ℓ.boxShell P X 1 := by
-          intro hz1
-          have hfar := hX.distGE_boxShell_succ hL (q := 0) (Nat.zero_le _)
-            _ hz1 _ (mem_compl.2 hwout)
-          have hnear := hd_end w hwb
-          rw [Nat.sub_zero, ← hin_eq] at hfar
-          omega
-        exact ℓ.centre_mem_boxVertices P X hi hih.1 hih.2
-          (by rw [hni0, boxShell_zero]; exact hzΛ)
-          (by rw [hni0, zero_add]; exact hznot1)
-    · obtain ⟨hb0, hyQ, hymin⟩ := mem_axialRoot.1 hR
-      have hout : (h.imageBond b).2 ∉ ℓ.boxPointsImage P X R i hi (n - i + 1) := by
-        simpa [hb0] using hymin 0
-      have hqlt : n - i < P.depth := by unfold OperationParams.oldOrder at hgt; omega
-      have hzeq : h.site z = (h.imageBond b).2 ∨
-          h.site z = (h.imageBond b).2 + unit _ 0 := by
-        rw [bondEnds, Sym2.mem_iff, hb0] at hzb'
-        exact hzb'
-      rcases hzeq with heq | heq
-      · -- `z` is the outer end `∉ P_{n-i+1}`; the other end `w` lies in `P_{n-i+1}`.
-        have hwb' : (h.imageBond b).2 + unit _ 0 ∈ bondEnds (h.imageBond b) := by
-          rw [← hb0]; exact Sym2.mem_mk_right _ _
-        rw [h.bondEnds_imageBond, Sym2.mem_map] at hwb'
-        obtain ⟨w, hwb, hweq⟩ := hwb'
-        have hwin : (C.cells i hi).centre w ∈ ℓ.boxShell P X (n - i + 1) := by
-          have := hweq ▸ hyQ
-          rwa [mem_boxPointsImage, h.invSite_site] at this
-        have hzout : (C.cells i hi).centre z ∉ ℓ.boxShell P X (n - i + 1) := by
-          intro hzin
-          apply hout
-          rw [← heq, mem_boxPointsImage, h.invSite_site]
-          exact hzin
-        have hzin : (C.cells i hi).centre z ∈ ℓ.boxShell P X (n - i) := by
-          by_contra hnot
-          have hfar := hX.distGE_boxShell_succ hL (q := n - i) hqlt.le
-            _ hwin _ (mem_compl.2 hnot)
-          have hnear := hd_end w hwb
-          rw [Blocks.dinf_comm] at hfar
-          rw [Nat.sub_sub_self hih.2] at hfar
-          omega
-        exact ℓ.centre_mem_boxVertices P X hi hih.1 hih.2 hzin hzout
-      · -- `z` is the inner end `∈ P_{n-i+1}`; the other end `w` lies outside `P_{n-i+1}`.
-        have hwb' : (h.imageBond b).2 ∈ bondEnds (h.imageBond b) := Sym2.mem_mk_left _ _
-        rw [h.bondEnds_imageBond, Sym2.mem_map] at hwb'
-        obtain ⟨w, hwb, hweq⟩ := hwb'
-        have hwout : (C.cells i hi).centre w ∉ ℓ.boxShell P X (n - i + 1) := by
-          intro hwin
-          apply hout
-          rw [← hweq, mem_boxPointsImage, h.invSite_site]
-          exact hwin
-        have hzin : (C.cells i hi).centre z ∈ ℓ.boxShell P X (n - i + 1) := by
-          have := heq ▸ hyQ
-          rwa [mem_boxPointsImage, h.invSite_site] at this
-        have hznot2 : (C.cells i hi).centre z ∉ ℓ.boxShell P X (n - i + 2) := by
-          intro hz2
-          have hfar := hX.distGE_boxShell_succ_coarse hL (q := n - i) hqlt
-            _ hz2 _ (mem_compl.2 hwout)
-          have hnear := hd_end w hwb
-          rw [Nat.sub_sub_self hih.2] at hfar
-          omega
-        -- `z` is a centre of `T^{(i)} ⊆ T^{(i-1)}`, lying in `P_{n-(i-1)} \ P_{n-(i-1)+1}`.
-        have hmul : ∀ μ, Blocks.IsMul (C.cells (i - 1) (by omega)).side
-            ((C.cells i hi).centre z μ) := fun μ ↦ by
-          have hside : (C.cells i hi).side = (C.cells (i - 1) (by omega)).side * C.L := by
-            simp only [Scales.cells_side, ← pow_succ, Nat.sub_add_cancel (by omega : 1 ≤ i)]
-          exact Blocks.IsMul.of_mul (l := C.L) (hside ▸ (C.cells i hi).isMul_centre z μ)
-        obtain ⟨y, hy⟩ := CubeGrid.mem_range_centre_iff.2 hmul
-        rw [← hy]
-        have hni1 : n - (i - 1) = n - i + 1 := by omega
-        exact ℓ.centre_mem_boxVertices P X (by omega) (by omega) (by omega)
-          (by rw [hy, hni1]; exact hzin) (by rw [hy, hni1]; exact hznot2)
-  · obtain ⟨hL', -, hnotW⟩ := (hX.mem_boxBonds hL).1 hB
-    rw [DomainSeq.mem_layerBonds, stageSeq_Ω, stageΩ_depth hN.le, stageΩ_depth hN.le] at hL'
-    have hzx : (C.cells i hi).centre z ∈ (C.pi n ℓ.ord_le).unionSites X :=
-      hX.treatedBox_subset_unionSites hzΛ
-    have hznotW : (C.cells i hi).centre z ∉ ℓ.oldNbhd X (P.oldOrder n) 1 := fun hmem ↦ by
-      rcases hz with rfl | rfl
-      · exact hnotW (Scales.mem_bondsMeeting.2 (Or.inl hmem))
-      · exact hnotW (Scales.mem_bondsMeeting.2 (Or.inr hmem))
-    have hznotΩ : (C.cells i hi).centre z ∉ ℓ.reducedΩ P X (i + 1) := by
-      rcases hz with rfl | rfl
-      exacts [hL'.2.1, hL'.2.2]
-    have hin : i ≤ n := by
-      by_contra hgt
-      push Not at hgt
-      rw [reducedΩ_of_gt hgt] at hL'
-      simpa using hL'.1
-    have hhi : P.oldOrder n ≤ i := by
-      by_contra hlt
-      push Not at hlt
-      have hi1 : i + 1 ≤ P.oldOrder n := by omega
-      rw [reducedΩ_of_le_oldOrder hi1] at hznotΩ
-      have hznotΩh : (C.cells i hi).centre z ∉ ℓ.Ω (P.oldOrder n) := fun hmem ↦
-        hznotΩ (ℓ.toDomainSeq.Ω_anti hi1 hmem)
-      have hzW0 : (C.cells i hi).centre z ∈ ℓ.oldNbhd X (P.oldOrder n) 0 :=
-        hX.sdiff_Ω_oldOrder_subset (mem_sdiff.2 ⟨hzx, hznotΩh⟩)
-      exact hznotW (oldNbhd_mono (Nat.zero_le 1) hzW0)
-    have hzshell : (C.cells i hi).centre z ∈ ℓ.boxShell P X (n - i) := by
-      rcases hin.eq_or_lt with rfl | hilt
-      · simpa using hzΛ
-      · have hqpos : 0 < n - i := by omega
-        have hqle : n - i ≤ P.depth := by unfold OperationParams.oldOrder at hhi; omega
-        rw [boxShell_of_pos_of_le ℓ X hqpos hqle, show n - (n - i) + 1 = i + 1 by omega]
-        rw [reducedΩ_of_oldOrder_lt (by omega)] at hznotΩ
-        by_contra hnotR
-        exact hznotΩ (mem_union_right _ (mem_sdiff.2 ⟨hzx, hnotR⟩))
-    exact hX.mem_boxVertices_of_mem_boxShell hi hhi hin hzshell
-      (by rwa [boxShell_of_depth_lt ℓ X (Nat.lt_succ_self _)])
+include hX hL in
+/-- **The sets `P_{N+1} ⊂ P_N ⊂ … ⊂ P_0` are nested boxes with the margins of the tree of their
+layers** (Core, `def:reduced-regions`, `lem:reduced-regions`(i)–(iii)): with `Q_i = P_{n-i+1}`
+for `h ≤ i ≤ n + 1`, `Q_i` is farther than `a_{i+1}` from the complement of `Q_{i+1}`. -/
+theorem isLayerBoxes_boxShell :
+    C.toScales.IsLayerBoxes (P.oldOrder n) n fun i ↦ ℓ.boxShell P X (n + 1 - i) := by
+  have h0 := hX.isActive.oldOrder_lt_baseOrder
+  have h1 := hX.isActive.baseOrder_add_one_lt
+  have hN := hX.isActive.depth_lt
+  have hh : P.oldOrder n + P.depth = n := by unfold OperationParams.oldOrder; omega
+  have hN1 := P.one_le_depth
+  -- the three kinds of boxes
+  have hfirst : ℓ.boxShell P X (n + 1 - P.oldOrder n) = ℓ.oldNbhd X (P.oldOrder n) 1 :=
+    boxShell_of_depth_lt ℓ X (by omega)
+  have hlast : ℓ.boxShell P X (n + 1 - (n + 1)) = ℓ.treatedBox P X := by
+    rw [Nat.sub_self, boxShell_zero]
+  refine ⟨by omega, ℓ.ord_le, fun i hi hin ↦ ?_, ?_, ?_, fun i hi hin hik ↦ ?_, ?_,
+    fun i hi hin ↦ ?_⟩
+  · rcases hin.eq_or_lt with rfl | hin
+    · simpa only [hlast] using hX.isBox_treatedBox
+    rcases hi.eq_or_lt with rfl | hi
+    · simpa only [hfirst] using hX.isBox_oldNbhd le_rfl (by omega) 1
+    · simpa only [boxShell_succ_sub_eq_reducedRegion hi (by omega : i ≤ n)] using
+        hX.isBox_reducedRegion hi (by omega)
+  · simpa only [hfirst] using
+      (hX.inter_Z_nonempty le_rfl (by omega)).mono (inter_Z_subset_oldNbhd (by omega) 1)
+  · simpa only [hlast] using hX.inShortBox_treatedBox
+  · rcases hi.eq_or_lt with rfl | hi
+    · simp only [hfirst]
+      exact (isUnion_oldNbhd (by omega) 1).of_dvd
+        ((CubeSystem.cells_side_dvd_pi hik).trans (C.pi_side_dvd_r_of_le (Nat.le_succ _) _))
+    · simp only [boxShell_succ_sub_eq_reducedRegion hi hin]
+      exact (hX.isUnion_reducedRegion hi hin).of_dvd (CubeSystem.cells_side_dvd_pi hik)
+  · simp only [hlast]
+    exact hX.isUnion_treatedBox.of_dvd (CubeSystem.cells_side_dvd_pi ℓ.ord_le)
+  · have key := hX.distGE_boxShell_succ hL (q := n - i) (by omega)
+    rw [Nat.sub_sub_self hin, ← Nat.sub_add_comm hin, ← Nat.add_sub_add_right n 1 i] at key
+    exact key.mono (Nat.le_succ _) Subset.rfl Subset.rfl
+
+include hX hL in
+/-- **Every bond of `T^r_0` belongs to the layer of its own scale in `𝐁^{(N)}`** (Core, remark
+after `def:box-fluctuation` and the convention after `def:sequence`). A bond of scale `i` meets
+`Ω''_i` and avoids `Ω''_{i+1}`. The link crossing into the next smaller box is counted at the
+outer scale. At `i = h` we only need `X ∖ Ω_h ⊆ W_h` from `lem:reduced-regions`(iii). -/
+theorem boxTree_subset_layerBonds (R : SignedPerm (Fin 4)) (i : ℕ) (hi : i ≤ C.k) :
+    ℓ.boxTree P X R i hi ⊆ (hX.stageSeq hL P.depth).layerBonds i hi := by
+  intro b hb
+  by_cases h : P.oldOrder n ≤ i ∧ i ≤ n
+  swap
+  · simp [boxTree_eq_empty_of_not h] at hb
+  rw [← layerTree_boxShell R hi h.1 h.2] at hb
+  obtain ⟨x, hx, y, hxy, hy⟩ := (hX.isLayerBoxes_boxShell hL).ends_of_mem_layerTree h.1 h.2 hb
+  obtain ⟨-, hxQ, hxQ'⟩ := Scales.mem_layer.mp hx
+  have hxX := hX.boxShell_subset_of_le (Nat.zero_le _) hxQ
+  rw [boxShell_zero] at hxX
+  have hxΩ : x ∈ ℓ.reducedΩ P X i := by
+    have hx' := hX.treatedBox_subset_unionSites hxX
+    rcases h.1.eq_or_lt with he | hlt
+    · subst i
+      rw [reducedΩ_of_le_oldOrder le_rfl]
+      rw [boxShell_of_depth_lt ℓ X (by
+        have := hX.isActive.depth_lt
+        unfold OperationParams.oldOrder
+        omega)] at hxQ'
+      by_contra hnot
+      exact hxQ' (oldNbhd_mono (Nat.zero_le 1)
+        (hX.sdiff_Ω_oldOrder_subset (mem_sdiff.mpr ⟨hx', hnot⟩)))
+    · rw [boxShell_succ_sub_eq_reducedRegion hlt h.2] at hxQ'
+      exact (mem_reducedΩ_iff_of_mem_unionSites hlt hx').mpr hxQ'
+  have hout (z : Site C.size) (hz : i < n → z ∈ ℓ.boxShell P X (n + 1 - (i + 1))) :
+      z ∉ ℓ.reducedΩ P X (i + 1) := by
+    rcases h.2.eq_or_lt with he | hlt
+    · simp [reducedΩ_of_gt (by omega : n < i + 1)]
+    have hz' := hz hlt
+    have hi' : P.oldOrder n < i + 1 := Nat.lt_succ_of_le h.1
+    rw [boxShell_succ_sub_eq_reducedRegion hi' hlt] at hz'
+    exact fun hm ↦ (mem_reducedΩ_iff_of_mem_unionSites hi'
+      (hX.reducedRegion_subset_unionSites _ hz')).mp hm hz'
+  have hN := hX.isActive.depth_lt.le
+  rw [DomainSeq.mem_layerBonds, stageSeq_Ω, stageΩ_depth hN, stageΩ_depth hN]
+  rw [Scales.LowBond.ends_mk] at hxy
+  rcases Sym2.eq_iff.mp hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact ⟨Or.inl hxΩ, hout _ (fun _ ↦ hxQ), hout _ hy⟩
+  · exact ⟨Or.inr hxΩ, hout _ hy, hout _ (fun _ ↦ hxQ)⟩
 
 omit [CompactSpace G.carrier] in
 include hX hL in
 /-- **The gauge of `def:box-fluctuation`(iv) exists and is unique** (Core, the remark after
-`def:box-fluctuation`), if `Λ_X` does not wrap around the torus (`Cubes.InShortBox`; it follows
-from the convention of ledger #481 for `box_general` and `box_background`,
-`Cubes.InShortBox ((C.pi n ℓ.ord_le).unionSites X)`, by `inShortBox_treatedBox`): `T^r_0` is a
-spanning tree of the points of the layers in `P_0 \ P_{N+1}`, whose bond at the root of the tree of
-`(P_0, P_1)` leaves `Λ_X`; the transformation is determined along the paths of the tree from this
-bond.
+`def:box-fluctuation`): `T^r_0` is a spanning tree of the points of the layers in
+`P_0 \ P_{N+1}`, whose bond at the root of the tree of `(P_0, P_1)` leaves `Λ_X`; the
+transformation is determined along the paths of the tree from this bond.
 
-The remark "`T^r_0` is a spanning tree" needs that `Λ_X` does not wrap around the torus, which the
-Core assumes implicitly (ledger #481): on a torus of side `2L M a_n`, `L` odd in `[28, 49]`, the
-definitions allow a `Λ_X` which wraps around it in one direction, and then the tree of `(P_0, P_1)`
-contains a full circle of bonds and `T^r_0` has no bond at the root.  This is tentative: the
-evidence is an argument on paper and a check by brute force of the rule of `shellTree`, not a
-counterexample in Lean.  Not yet proved: the tree of `(P, P')` is a tree (`shellTree`), and the
-bonds `e_q` join the trees of the shells. -/
-theorem existsUnique_isBoxTreeGauge (hΛ : Cubes.InShortBox (ℓ.treatedBox P X))
-    (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toScales) :
+The remark "`T^r_0` is a spanning tree" needs that `Λ_X` does not wrap around the torus
+(`inShortBox_treatedBox`, from our reading of `def:treated-components`(i), ledger #481): on a torus
+of side `2L M a_n`, `L` odd in `[28, 49]`, a `Λ_X` which wrapped around it in one direction would
+give a tree of `(P_0, P_1)` with a full circle of bonds, and `T^r_0` would have no bond at the
+root (an argument on paper and a check by brute force of the rule of `shellTree`).
+
+The proof: `T^r_0` is the tree of the layers of the nested boxes `P_{N+1} ⊂ … ⊂ P_0`
+(`layerTree_boxShell`, `isLayerBoxes_boxShell`), which is a tree
+(`Scales.IsLayerBoxes.nonempty_edgeForest`) and so fixes the gauge
+(`Data.existsUnique_gauge_eq`). -/
+theorem existsUnique_isBoxTreeGauge (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toScales) :
     ∃! u, ℓ.IsBoxTreeGauge P X R W₀ W u := by
-  sorry
+  obtain ⟨F⟩ := (hX.isLayerBoxes_boxShell hL).nonempty_edgeForest
+    fun i ↦ LatticeSymm.ofSignedPerm R
+  rw [layerPoints_boxShell] at F
+  refine (existsUnique_congr fun u ↦ and_congr Iff.rfl ⟨fun h i hi b hb ↦ ?_, fun h b hb ↦ ?_⟩).1
+    (Data.existsUnique_gauge_eq F W₀ W)
+  · by_cases hih : P.oldOrder n ≤ i ∧ i ≤ n
+    · exact h ⟨⟨i, hi⟩, b⟩ ⟨hih.1, hih.2, by rwa [layerTree_boxShell R hi hih.1 hih.2]⟩
+    · simp [boxTree_eq_empty_of_not hih] at hb
+  · obtain ⟨hh, hin, hb⟩ := hb
+    exact h b.1 b.1.2 b.2 (by rwa [layerTree_boxShell R _ hh hin] at hb)
 
 include hX hL in
-/-- **The gauge of `def:box-fluctuation`(iv)**, if `Λ_X` does not wrap around the torus: the
-transformation `boxTreeGauge` is trivial off the points of the layers, and after it the data equal
-the reference data on `T^r_0`. -/
-theorem isBoxTreeGauge_boxTreeGauge (hΛ : Cubes.InShortBox (ℓ.treatedBox P X))
-    (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toScales) :
+/-- **The gauge of `def:box-fluctuation`(iv)**: the transformation `boxTreeGauge` is trivial off
+the points of the layers, and after it the data equal the reference data on `T^r_0`. -/
+theorem isBoxTreeGauge_boxTreeGauge (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toScales) :
     ℓ.IsBoxTreeGauge P X R W₀ W (ℓ.boxTreeGauge P X R (W₀, W)) :=
-  Label.isBoxTreeGauge_boxTreeGauge (hX.existsUnique_isBoxTreeGauge hL hΛ R) W₀ W
+  Label.isBoxTreeGauge_boxTreeGauge (hX.existsUnique_isBoxTreeGauge hL R) W₀ W
 
 end IsSmallOld
 
@@ -990,59 +860,16 @@ theorem boxFluctuationTest_congr
     bondDeviation_congr rfl (hB i hi b hb), bondLog_congr rfl (hB i hi b hb)]
 
 /-- **`χ'` does not change under a gauge transformation of the reference data at the points of
-the layers**, if `Λ_X` does not wrap around the torus (`V'` is conjugated on `𝐁₀`). -/
+the layers** (`V'` is conjugated on `𝐁₀`). -/
 theorem boxFluctuationTest_gauge_reference
-    (hΛ : Cubes.InShortBox (ℓ.treatedBox P.toOperationParams X)) (R : SignedPerm (Fin 4))
+    (R : SignedPerm (Fin 4))
     (W₀ W : Data G C.toScales) {w : Site C.size → G.carrier}
     (hw : ∀ x ∉ ℓ.boxVertices P.toOperationParams X, w x = 1) :
     hX.boxFluctuationTest hL R (W₀.gauge w) W = hX.boxFluctuationTest hL R W₀ W := by
-  have H := hX.existsUnique_isBoxTreeGauge (G := G) hL hΛ R
+  have H := hX.existsUnique_isBoxTreeGauge (G := G) hL R
   refine hX.boxFluctuationTest_eq_of_forall_iff hL fun i hi b _ ↦ ?_
   rw [IsBoxBondSmall, IsBoxBondSmall, bondDeviation_boxGaugedData_gauge_reference H W₀ W hw hi,
     norm_boxFluctuation_gauge_reference H W₀ W hw hi]
-
-/-- **`χ'` does not depend on the gauge transformation `u₀` of `prop:box-background`(iv)** (Core,
-`def:box-fluctuation`(i), (iv)): it does not change under a gauge transformation of the reference
-data which is trivial off `Λ_X`, if `Λ_X` does not wrap around the torus.  On the bonds of `T^r_0`
-and `𝐁₀` such a transformation agrees with one trivial off the points of the layers
-(`centre_mem_boxVertices_of_mem`). -/
-theorem boxFluctuationTest_gauge_reference_of_treatedBox
-    (hΛ : Cubes.InShortBox (ℓ.treatedBox P.toOperationParams X)) (R : SignedPerm (Fin 4))
-    (W₀ W : Data G C.toScales) {w : Site C.size → G.carrier}
-    (hw : ∀ x ∉ ℓ.treatedBox P.toOperationParams X, w x = 1) :
-    hX.boxFluctuationTest hL R (W₀.gauge w) W = hX.boxFluctuationTest hL R W₀ W := by
-  classical
-  set w' : Site C.size → G.carrier := fun x ↦ if x ∈ ℓ.boxVertices P.toOperationParams X then w x
-    else 1 with hw'
-  have hend : ∀ i (hi : i ≤ C.k) (b : Fin 4 × Site (C.cellNum i)),
-      b ∈ ℓ.boxTree P.toOperationParams X R i hi ∨ b ∈ hX.boxBonds hL i hi →
-      ∀ z, z = b.2 ∨ z = b.2 + unit _ b.1 → w ((C.cells i hi).centre z) =
-        w' ((C.cells i hi).centre z) := fun i hi b hb z hz ↦ by
-    by_cases hzΛ : (C.cells i hi).centre z ∈ ℓ.treatedBox P.toOperationParams X
-    · simp [hw', hX.centre_mem_boxVertices_of_mem hL R hi hb hz hzΛ]
-    · simp only [hw', hw _ hzΛ, ite_self]
-  have hagree : ∀ i (hi : i ≤ C.k) (b : Fin 4 × Site (C.cellNum i)),
-      b ∈ ℓ.boxTree P.toOperationParams X R i hi ∨ b ∈ hX.boxBonds hL i hi →
-      W₀.gauge w i b.1 b.2 = W₀.gauge w' i b.1 b.2 := fun i hi b hb ↦ by
-    rw [Data.gauge_apply_of_le _ _ hi, Data.gauge_apply_of_le _ _ hi]
-    simp only [GField.gauge, hend i hi b hb b.2 (Or.inl rfl),
-      hend i hi b hb (b.2 + unit _ b.1) (Or.inr rfl)]
-  rw [hX.boxFluctuationTest_congr hL W (fun i hi b hb ↦ hagree i hi b (Or.inl hb))
-    fun i hi b hb ↦ hagree i hi b (Or.inr hb)]
-  exact hX.boxFluctuationTest_gauge_reference hL hΛ R W₀ W fun x hx ↦ by simp [hw', hx]
-
-/-- **`χ'` at the averages of a field does not depend on a gauge transformation of the field which
-is trivial off `Λ_X`** (Core, `def:box-fluctuation`(i)): with the field `U^r_0` continued by `1`,
-`χ'` at the averages of `(U^r_0)^{u₀}`, for the gauge transformation `u₀` of the points of `Λ_X` of
-`prop:box-background`(iv), is `χ'` at the averages of `U^r_0` (`Data.averages_gauge`). -/
-theorem boxFluctuationTest_averages_gauge
-    (hΛ : Cubes.InShortBox (ℓ.treatedBox P.toOperationParams X)) (R : SignedPerm (Fin 4))
-    {r : ℝ} (hr : G.IsLogRadius r) (V : GField G C.size) (W : Data G C.toScales)
-    {w : Site C.size → G.carrier} (hw : ∀ x ∉ ℓ.treatedBox P.toOperationParams X, w x = 1) :
-    hX.boxFluctuationTest hL R (Data.averages hr (V.gauge w)) W =
-      hX.boxFluctuationTest hL R (Data.averages hr V) W := by
-  rw [Data.averages_gauge]
-  exact hX.boxFluctuationTest_gauge_reference_of_treatedBox hL hΛ R _ W hw
 
 omit [CompactSpace G.carrier] in
 /-- **`χ'` is a Borel function of the reference data and the data.** -/

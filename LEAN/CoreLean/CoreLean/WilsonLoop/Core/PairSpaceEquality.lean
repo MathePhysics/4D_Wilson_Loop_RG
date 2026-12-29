@@ -229,11 +229,8 @@ theorem IsPairSpaceRep.pairSpaceRep [NeZero N] {G : GaugeGroup N} {C' : CubeSyst
       derived := ?_ }
   · obtain ⟨x, rfl⟩ : ∃ x : Site C'.size, x.cast D.size_eq_N0 = y := ⟨y.cast D.size_eq_N0.symm, Site.cast_cast_symm _ y⟩
     have hx := (plaqIn_fineSet_cast_iff hX).1 hy
-    have hle : hs ((plaq (U.extend 1).toConfig μ ν x : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ α₀ * (C'.spacing 0 / C'.spacing j) ^ 2 := by
-      rcases lt_or_gt_of_ne hμν with hlt | hlt
-      · exact hcr.plaq_le (x, μ, ν) (mem_plaquettesIn.2 ⟨hlt, hx⟩)
-      · rw [plaq_swap, BlockHolonomies.hs_inv_sub_one (plaq_mem_unitary (GField.isGaugeField_toConfig _) _ _ _)]
-        exact hcr.plaq_le (x, ν, μ) (mem_plaquettesIn.2 ⟨hlt, plaqCorners_comm x μ ν ▸ hx⟩)
+    have hle : hs ((plaq (U.extend 1).toConfig μ ν x : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ α₀ * (C'.spacing 0 / C'.spacing j) ^ 2 :=
+      hcr.plaq_le x μ ν hμν hx
     rw [hUr, plaq_cast, D.a0_toSeqDom, D.sp_toSeqDom]
     exact hle
   · obtain ⟨v, A, h1, -, h3, h4, h5⟩ := hcr.boxGaugeG D hB

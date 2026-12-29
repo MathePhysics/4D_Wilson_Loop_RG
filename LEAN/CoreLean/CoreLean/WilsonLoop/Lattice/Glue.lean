@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Proof.Haar
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 
-@[expose] public section
-
 /-!
 # Restricting and gluing gauge fields along a set of bonds
 
@@ -34,7 +32,8 @@ of the terms of a density, which act as the identity on the block field near the
 * `CoreLean.WilsonLoop.GField.ContainsBondsAt B A`: every bond with an end in the set `A` of sites
   lies in `B`, so that the gauge transformations of the points of `A` act on the values on `B`.
 * `CoreLean.WilsonLoop.GField.IsGaugeInvariantOn Z s Φ`: `Φ` is invariant under the gauge
-  transformations which are `1` off the set `Z` of sites, on the set `s` of fields.
+  transformations which are `1` off the set `Z` of sites, on the set `s` of fields
+  (`IsGaugeInvariantOn.comp`, `.comp₂`: a function of invariant functions is invariant).
 
 ## Main results
 
@@ -61,6 +60,8 @@ of the terms of a density, which act as the identity on the block field near the
 * `GField.measurePreserving_splitEquiv`: the product `dU` of the Haar measures is the product of
   the products over `B` and over its complement.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 
@@ -275,6 +276,17 @@ sites which is `1` off `Z`, in terms of `GField.gauge`. -/
 theorem gauge_eq (h : IsGaugeInvariantOn Z s Φ) {u : Site m → G.carrier}
     (hu : ∀ x ∉ Z, u x = 1) {V : GField G m} (hV : V ∈ s) : Φ (V.gauge u) = Φ V :=
   h _ (GaugeTransform.mem_trivialOff.2 hu) V hV
+
+/-- A function of an invariant function is invariant. -/
+theorem comp {β : Type*} (h : IsGaugeInvariantOn Z s Φ) (g : α → β) :
+    IsGaugeInvariantOn Z s fun V ↦ g (Φ V) :=
+  fun u hu V hV ↦ congrArg g (h u hu V hV)
+
+/-- A function of two invariant functions is invariant. -/
+theorem comp₂ {β γ : Type*} {Ψ : GField G m → β} (h : IsGaugeInvariantOn Z s Φ)
+    (h' : IsGaugeInvariantOn Z s Ψ) (g : α → β → γ) :
+    IsGaugeInvariantOn Z s fun V ↦ g (Φ V) (Ψ V) :=
+  fun u hu V hV ↦ congrArg₂ g (h u hu V hV) (h' u hu V hV)
 
 end IsGaugeInvariantOn
 

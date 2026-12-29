@@ -1,8 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.EvaluationReference
 public import CoreLean.WilsonLoop.Core.StepIdentity
-
-@[expose] public section
 
 /-!
 # The objects of the step identity are Borel in the data of the label as well
@@ -49,6 +48,8 @@ fluctuation, on the sets where they are meaningful.
 * Core, `thm:step-identity` and its proof, `thm:fluctuation-coordinates`(iii), `eq:jacobian`,
   `eq:step-constant`, `def:step-weights`(iii), `lem:step-term`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 
@@ -126,10 +127,8 @@ of `thm:minimiser`. -/
 theorem measurable_stepReference_comp (hV : Measurable V) (hw : Measurable w)
     (hVo : Measurable Vo) :
     Measurable fun a ↦ H.stepReference ℓ hLR Ω W.sites (V a) (w a) (Vo a) :=
-  (GField.measurable_glue _).comp
-    (((GField.measurable_restrict _).comp ((GField.continuous_cast _).measurable.comp
-      (H.measurable_stepEvaluationFieldAt_comp hS W hV hw hVo))).prodMk
-      ((GField.continuous_cast _).measurable.comp hVo))
+  measurable_evaluationReference (hS.measurable_axialMinimiser (ℓ.stepSeq hLR Ω) W)
+    ((GField.continuous_cast _).measurable.comp hVo) (H.measurable_stepNewData_comp hV hw hVo)
 
 variable {ε : ℝ} (hfam : ∀ a, H.IsStepReferenceFamily ℓ hLR Ω W.sites (V a) ε (Vo a))
   (hwt : ∀ a, w a ∈ H.stepRegularSet ℓ hLR Ω W.sites (V a) ε (Vo a))

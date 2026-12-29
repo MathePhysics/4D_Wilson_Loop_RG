@@ -71,8 +71,8 @@ namespace ZeroCouplingSetting
 `1`** (Supplement `S-prop:one-loop-window`, Step 1, with [WL] `lem:zero-coupling-family`: the
 restriction `log Z^{(j)}_𝒪 = -log |det (L q)_𝒪| + log ∫_{X_𝒪} e^{-⟨B̃, Γ_𝒪 B̃⟩/2} dB̃` of the
 logarithm of the Gaussian normalisation of the step `j + 1`, [WL] `eq:gaussian-normalisation`), in
-the regime, at every level `j + 1 ≤ n + 1` of every torus of the chain which admits the step
-`n + 1`: along a family `U(p)` of configurations of the torus, with values in `G` near `p₀`, whose
+the regime, at every level `j + 1 ≤ n + 1` of every torus of the chain:
+along a family `U(p)` of configurations of the torus, with values in `G` near `p₀`, whose
 values on the positive bonds are analytic at `p₀`, with `U(p₀) = 1`, for every finite group `H`
 acting by the translations `φ` of `T^{(j+1)}`, every character `ψ₀` of `H` and every block `O` of
 a pair `{𝒪, -𝒪}`, `p ↦ log Z^{(j)}_O(U(p))` (`levelBlochLogNormalisation`) is analytic at `p₀`.
@@ -86,7 +86,7 @@ definite, so the Gaussian integral is positive, and the map of the central bonds
 commutes with every translation, the data at `1` being invariant
 (`UnitFormData.isKerIntertwining_centralMap`), so that its block is invertible. -/
 theorem analyticAt_levelBlochLogNormalisation [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+    ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ j (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
         (U : E → Config N (P.chainScales n m).size) (p₀ : E),
         (∀ᶠ p in 𝓝 p₀, ∀ σ w, U p σ w ∈ G.carrier) →
@@ -97,11 +97,11 @@ theorem analyticAt_levelBlochLogNormalisation [ConnectedSpace G.carrier] :
             AnalyticAt ℝ (fun p ↦ P.levelBlochLogNormalisation n m j hj φ ψ₀ (U p) O) p₀ := by
   filter_upwards [analyticAt_unitRealForm_levelUnitData, analyticAt_unitQcLie_levelUnitData,
     eventually_isRealRegime_levelUnitData_levelMinimiser]
-    with P hΓ hq hR n m hm j hj E _ _ U p₀ hUG h1 hU H _ _ φ ψ₀ O _
+    with P hΓ hq hR n m j hj E _ _ U p₀ hUG h1 hU H _ _ φ ψ₀ O _
   -- the data at `U(p₀) = 1` are in the real regime
   have hR₀ : (P.levelUnitData n m j hj (U p₀)).IsRealRegime G.lieInput_of_compactSpace := by
-    have h := (hR n m hm j hj).self_of_nhds
-    rwa [P.levelMinimiser_zero hm hj, ← h1] at h
+    have h := (hR n m j hj).self_of_nhds
+    rwa [P.levelMinimiser_zero m hj, ← h1] at h
   -- the restriction on the sets of the level, which do not depend on the configuration
   have hS := isTranslationInvariant_sets_torusUnitData (n := j) (hn := Nat.succ_le_succ hj)
     G.lieInput_of_compactSpace (S := P.chainScales n m) (e := P.e) (he := Scales.le_mT_torusChain)
@@ -128,7 +128,7 @@ theorem analyticAt_levelBlochLogNormalisation [ConnectedSpace G.carrier] :
       (hform p₀ v).symm
   have hI := analyticAt_blochGaussianIntegral (ρ := ρs) (ψ₀ := ψ₀) (j := O)
     (A := fun p ↦ (P.levelUnitData n m j hj (U p)).starGamma G.lieInput_of_compactSpace)
-    (fun v _ ↦ (hΓ n m hm j hj U p₀ hUG h1 hU v.ofLp).congr
+    (fun v _ ↦ (hΓ n m j hj U p₀ hUG h1 hU v.ofLp).congr
       (Eventually.of_forall fun p ↦ (hform p v).symm)) fun v _ ↦ hΓ₀ v
   have hIpos := blochGaussianIntegral_pos (ρ := ρs) (ψ₀ := ψ₀) (j := O) fun v _ ↦ hΓ₀ v
   -- the determinant of the block of the map of the central bonds
@@ -142,7 +142,7 @@ theorem analyticAt_levelBlochLogNormalisation [ConnectedSpace G.carrier] :
       LieSpace G.lieInput_of_compactSpace), AnalyticAt ℝ
         (fun p (c : (P.levelSets n m j hj).coarse) ↦ unitQcLie G.lieInput_of_compactSpace P.r
           (P.chainScales n m).L (P.levelUnitData n m j hj (U p)).config c (f.ofLp c)) p₀ :=
-    fun f ↦ analyticAt_pi_iff.2 fun c ↦ hq n m hm j hj U p₀ hUG h1 hU c c.2 (f.ofLp c)
+    fun f ↦ analyticAt_pi_iff.2 fun c ↦ hq n m j hj U p₀ hUG h1 hU c c.2 (f.ofLp c)
   have hdet := AnalyticAt.linearMap_det (analyticAt_blochBlockMap_apply (ρ := ρc) (σ := ρc)
     (ψ₀ := ψ₀) (f := fun p ↦ (P.levelUnitData n m j hj (U p)).centralMap G.lieInput_of_compactSpace)
     (fun f ↦ (((PiLp.continuousLinearEquiv 2 ℝ fun _ : (P.levelSets n m j hj).coarse ↦
@@ -155,8 +155,7 @@ theorem analyticAt_levelBlochLogNormalisation [ConnectedSpace G.carrier] :
   have hD : ρc.IsKerIntertwining ρc ψ₀
       ((P.levelUnitData n m j hj (U p₀)).centralMap G.lieInput_of_compactSpace) :=
     UnitFormData.isKerIntertwining_centralMap (hS := hS) P.isLogRadius
-      (isGField_config_torusUnitData _ P.isLogRadius hU₁) hR₀.avgLoopsLtIn
-      (P.chainScales n m).odd_L ((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ hj))
+      (isGField_config_torusUnitData _ P.isLogRadius hU₁) (P.chainScales n m).odd_L
       fun y _ ↦ isInvariant_torusUnitData _ P.isLogRadius hU₁ hR₀.avgLoopsLtIn
         hR₀.hasMeanTransports (by rw [h1]; funext μ x; simp [AverageHolo.act])
   have hunit :
@@ -171,7 +170,7 @@ theorem analyticAt_levelBlochLogNormalisation [ConnectedSpace G.carrier] :
 /-- **`log Z^{(j)}_𝒪(U(B))` is analytic at `B = 0`** (Supplement `S-prop:one-loop-window`, Step 1,
 and `S-sec:symbols`, "Cosets": the restrictions of the normalisations to the cosets are
 real-analytic near `U = 1`), in the regime, at every level `j + 1 ≤ n + 1` of every torus of the
-chain which admits the step `n + 1`: for every continuous linear map `ℓ` into the fields of the
+chain: for every continuous linear map `ℓ` into the fields of the
 last level, every finite group `H` acting by the translations `φ` of `T^{(j+1)}`, every character
 `ψ₀` of `H` and every block `O` of a pair `{𝒪, -𝒪}`, `x ↦ log Z^{(j)}_O(U(ℓ x))` is analytic at
 `0`.
@@ -181,7 +180,7 @@ with values in `G` near `0` (`eventually_analyticAt_chainLandauConfig`,
 `eventually_isGField_levelLandauConfig`), so this is `analyticAt_levelBlochLogNormalisation`. -/
 theorem eventually_analyticAt_levelBlochLogNormalisation_chainLandauConfig
     [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+    ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
         (ℓ : F →L[ℝ] (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
           LieSpace G.lieInput_of_compactSpace)) (j : ℕ) (hj : j ≤ n)
@@ -189,11 +188,12 @@ theorem eventually_analyticAt_levelBlochLogNormalisation_chainLandauConfig
         (φ : H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ),
         ∀ O ∈ univ.image ψ₀.blochPair, AnalyticAt ℝ (fun x ↦
           P.levelBlochLogNormalisation n m j hj φ ψ₀ (P.chainLandauConfig n m (ℓ x)) O) 0 := by
-  filter_upwards [analyticAt_levelBlochLogNormalisation, eventually_isGField_levelLandauConfig,
-    eventually_analyticAt_chainLandauConfig] with P hL hG hA n m hm F _ _ ℓ j hj H _ _ φ ψ₀ O hO
-  refine hL n m hm j hj (fun x ↦ P.chainLandauConfig n m (ℓ x)) 0 ?_ ?_
+  filter_upwards [analyticAt_levelBlochLogNormalisation,
+    eventually_analyticAt_chainLandauConfig] with P hL hA n m F _ _ ℓ j hj H _ _ φ ψ₀ O hO
+  refine hL n m j hj (fun x ↦ P.chainLandauConfig n m (ℓ x)) 0 ?_ ?_
     (fun σ w ↦ ((hA n m).2 σ w).comp_of_eq (ℓ.analyticAt 0) (map_zero ℓ)) φ ψ₀ O hO
-  · exact (ℓ.continuous.tendsto' 0 0 (map_zero ℓ)).eventually (hG n m hm n le_rfl) |>.mono
+  · exact (ℓ.continuous.tendsto' 0 0 (map_zero ℓ)).eventually 
+      (P.eventually_isGField_levelLandauConfig n m n le_rfl) |>.mono
       fun x hx σ w ↦ hx σ w
   · simp only [map_zero]
     exact (hA n m).1

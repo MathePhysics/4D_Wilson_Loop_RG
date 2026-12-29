@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Component
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 
-@[expose] public section
-
 /-!
 # Polymers on a grid of cubes and the logarithm of a polymer sum
 
@@ -86,6 +84,8 @@ as in `Cubes.IsConn`; two polymers are compatible if they are not `≁`.  The tr
 * Core, `def:polymers`, `eq:polymer-sum`, `eq:polymer-logarithm`, `lem:cluster-bounds`,
   `thm:polymer-logarithm`, `def:localisation`(iii), `lem:cube-count`.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -268,6 +268,13 @@ theorem not_notSim_iff_separated {X Y : Finset (Fin 4 → ZMod m)} :
   simp only [NotSim, SimpleGraph.Separated, mem_coe, not_exists, not_and, not_or]
 
 omit [NeZero m] in
+/-- Sets in two separated unions of cubes are not `≁`. -/
+theorem not_notSim_of_separated {Z₁ Z₂ X Y : Finset (Fin 4 → ZMod m)}
+    (hZ : (wallGraph (ZMod m)).Separated (Z₁ : Set (Fin 4 → ZMod m)) Z₂) (hX : X ⊆ Z₁)
+    (hY : Y ⊆ Z₂) : ¬NotSim X Y :=
+  not_notSim_iff_separated.2 (hZ.mono le_rfl (coe_subset.2 hX) (coe_subset.2 hY))
+
+omit [NeZero m] in
 /-- **A set of polymers is pairwise compatible** (`def:polymers`) iff it is a family of components
 in the graph of the walls. -/
 theorem compat_notSim_iff_isComponentFamily {S : Finset (Finset (Fin 4 → ZMod m))}
@@ -292,19 +299,35 @@ theorem polymerSum_eq_sum_isComponentFamily
     fun Z hZ ↦ hP Z (mem_powerset.1 hS hZ)) fun _ _ ↦ rfl
 
 omit [NeZero m] in
+/-- **`𝖤(X) = 0` if every sequence of polymers with the union `X` has a polymer with the activity
+`0`**, in particular if there is no such sequence. -/
+theorem polymerLog_eq_zero_of_forall_exists {P : Finset (Finset (Fin 4 → ZMod m))} {H : P → ℂ}
+    {X : Finset (Fin 4 → ZMod m)}
+    (h : ∀ (k : ℕ) (Z : Fin (k + 1) → P), unionOf Subtype.val Z = X → ∃ i, H (Z i) = 0) :
+    polymerLog P H X = 0 := by
+  refine (tsum_congr fun k ↦ mul_eq_zero_of_right _ (sum_eq_zero fun Z _ ↦ ?_)).trans tsum_zero
+  rw [ite_eq_right_iff]
+  intro hZ
+  obtain ⟨i, hi⟩ := h k Z hZ
+  exact mul_eq_zero_of_right _ (prod_eq_zero (mem_univ i) hi)
+
+omit [NeZero m] in
+/-- **A union with `𝖤(X) ≠ 0` contains a polymer with a nonzero activity**: it is the union of a
+sequence of polymers whose activities do not vanish. -/
+theorem exists_ne_zero_of_polymerLog_ne_zero {P : Finset (Finset (Fin 4 → ZMod m))} {H : P → ℂ}
+    {X : Finset (Fin 4 → ZMod m)} (h : polymerLog P H X ≠ 0) : ∃ Z : P, Z.1 ⊆ X ∧ H Z ≠ 0 := by
+  by_contra! hno
+  exact h (polymerLog_eq_zero_of_forall_exists fun k Z hZ ↦
+    ⟨0, hno _ (hZ ▸ le_sup (f := fun i ↦ (Z i).1) (mem_univ 0))⟩)
+
+omit [NeZero m] in
 open Classical in
 /-- **`𝖤(X) = 0` unless `X` is a union of cubes of the polymers**: `X ⊆ ⋃ P`. -/
 theorem polymerLog_eq_zero_of_not_subset (P : Finset (Finset (Fin 4 → ZMod m))) (H : P → ℂ)
     {X : Finset (Fin 4 → ZMod m)} (hX : ¬X ⊆ (univ : Finset P).sup Subtype.val) :
-    polymerLog P H X = 0 := by
-  unfold polymerLog EX
-  convert tsum_zero with k
-  unfold unionTerm
-  rw [sum_eq_zero, mul_zero]
-  intro Z _
-  rw [ite_eq_right_iff]
-  intro h
-  exact absurd (mem_powerset.1 (h ▸ unionOf_mem Subtype.val Z)) hX
+    polymerLog P H X = 0 :=
+  polymerLog_eq_zero_of_forall_exists fun _ Z h ↦
+    absurd (mem_powerset.1 (h ▸ unionOf_mem Subtype.val Z)) hX
 
 end Cubes
 

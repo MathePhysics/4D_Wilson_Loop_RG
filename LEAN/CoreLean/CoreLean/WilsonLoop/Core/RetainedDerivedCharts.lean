@@ -4,8 +4,6 @@ public import CoreLean.RetainedPairSpace
 public import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
 public import CoreLean.WilsonLoop.Core.RetainedTildeNeg
 
-@[expose] public section
-
 /-!
 # The derived configurations are defined — charts, and the trivial configuration
 
@@ -37,12 +35,18 @@ offered upstream.
   `Y ⊆ X` read the configurations on the bonds of `Y` only.
 * `CoreLean.RetainedSmallField.PairSetting.L_mul_R₂_mul_le`, `PairSetting.ϱb_le`,
   `PairSetting.mc_add_two_le`, `PairSetting.ten_mul_lt_of_five_le`: the conditions on `M_c` and
-  `M` of `def:minimal-sequence` and `def:block-size` which upstream's uniform theorem uses.
+  `M` of `def:minimal-sequence` and `def:block-size` which upstream's uniform theorem uses;
+  `PairSetting.two_mul_mul_pow_mc_le`: the side condition `2(27 + L) M_c ≤ M` of upstream's
+  `space_stability_ii`.
 * `CoreLean.RetainedSmallField.isCubeUnion_gridSide_succ`: a union of cubes of `π^{L^a}_{m-1}` is a
   union of cubes of `π^{L^b}_m` for `b < a`.
 * `CoreLean.RetainedSmallField.derivedDeviation_self`,
   `DerivedChart.config_eq_of_derivedDeviation_eq_zero`: for `𝐔 = U` the deviation vanishes, and a
   chart at the deviation `0` gives its base `U₀`.
+* `CoreLean.RetainedSmallField.HasDerivedChart.of_minimal`: a minimal configuration of the data
+  of `U` in the axial gauge is the base of a chart, under the hypotheses of `def:derived-minimiser`;
+  `HasDerivedChart.of_derivedHypotheses`, `DerivedCharts.of_derivedBounds`: the charts pass from
+  `𝐔 = V'` to every `𝐔 = V` with these hypotheses, at the same base.
 * `CoreLean.RetainedSmallField.hasDerivedChart_one`: the derived configuration of the trivial
   configuration on a union of cubes of `π^{M_c}_n` has a chart.
 * `CoreLean.RetainedSmallField.plaq_derivedMinimiser_one`: it has trivial plaquettes on its support.
@@ -66,6 +70,8 @@ configurations with the same data is `lem:derived-real-part`.
   `lem:critical-membership`, `def:minimal-sequence`, `eq:layer-condition`, `def:block-size`,
   `thm:minimiser`.
 -/
+
+@[expose] public section
 
 open Set
 
@@ -117,6 +123,14 @@ theorem ten_mul_lt_of_five_le (hL : 5 ≤ S.L) : 10 * S.L ^ Q.mc < S.L ^ S.mT :=
     _ = S.L ^ (Q.mc + 2) := by ring
     _ ≤ S.L ^ S.mT :=
       Nat.pow_le_pow_right S.Lpos (by have := Q.mc_add_two_le; have := S.mM_le; omega)
+
+/-- **Upstream's side condition `2(27 + L) M_c ≤ M`** of `space_stability_ii`, for `L ≥ 9`, from
+`L² M_c ≤ M` (`def:block-size`, `mc_add_two_le`): `2(27 + L) ≤ L²`. -/
+theorem two_mul_mul_pow_mc_le (hL : 9 ≤ S.L) : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM := by
+  have h₂ : 2 * (27 + S.L) ≤ S.L ^ 2 := by nlinarith
+  calc 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ 2 * S.L ^ Q.mc := Nat.mul_le_mul_right _ h₂
+    _ = S.L ^ (Q.mc + 2) := by ring
+    _ ≤ S.L ^ S.mM := Nat.pow_le_pow_right S.Lpos Q.mc_add_two_le
 
 end PairSetting
 
@@ -363,39 +377,79 @@ theorem plaq_derivedMinimiser_one (haV0 : 0 ≤ P.aV0) {μ ν : Fin 4}
     exact hmin.plaq_eq_one haV0 hp
   · exact plaq_one μ ν x
 
+/-- **A minimal configuration in the axial gauge gives a chart** (Core, `def:derived-minimiser`,
+from `lem:support-moved-minimiser`): if the hypotheses of `def:derived-minimiser` hold for `U` and
+`𝐔 = V` on a union `X` of cubes of the grid `π^{M_c}_n` of the minimal sequences, and `U₀` is a
+minimal configuration of the data `V₀` of `U` in the axial gauge, then upstream's uniform theorem
+(`DerivedConstants.uniform`, with the wide collar of `minimal_support_collar`) gives a chart at the
+base `U₀`.  The conditions on `M_c` are those of the uniform theorem. -/
+theorem HasDerivedChart.of_minimal {U V : Config N (SequenceAverages.N0 S)}
+    (hMc : S.L * P.R₂ * S.L ^ P.m₁ ≤ S.L ^ mc) (hϱ : P.ϱ ≤ ((27 * S.L ^ mc : ℕ) : ℝ))
+    (hT : 10 * S.L ^ mc < S.L ^ S.mT) (hn1 : 1 ≤ n)
+    (hX : IsCubeUnion S (gridSide S (S.L ^ mc) n) X)
+    (hH : DerivedHypotheses S hG P mc n hn hmc hm X U V)
+    (U₀ : SupportedConfig (derivedReblock S hG P mc n hn hmc hm X)
+      (SeqDom.ef (derivedReblock S hG P mc n hn hmc hm X) ⁻¹' X) N)
+    (hmin : SupportedMinimalField (derivedReblock S hG P mc n hn hmc hm X) hG
+      (SeqDom.ef (derivedReblock S hG P mc n hn hmc hm X) ⁻¹' X) P.aV0
+      (derivedData S hG P mc n hn hmc hm X
+        (restrictSupport (derivedReblock S hG P mc n hn hmc hm X)
+          (SeqDom.ef (derivedReblock S hG P mc n hn hmc hm X) ⁻¹' X) U)) U₀)
+    (hax : IsAxialGauge (derivedReblock S hG P mc n hn hmc hm X)
+      (supportedConfigValue (derivedReblock S hG P mc n hn hmc hm X)
+        (SeqDom.ef (derivedReblock S hG P mc n hn hmc hm X) ⁻¹' X) U₀)) :
+    HasDerivedChart S P mc n hn hmc hm X U V := by
+  obtain ⟨ε₁, hε₁, hadm, hmem, hdata, hdef, hsmall⟩ := hH
+  have hcollar := minimal_support_collar S hn1 (by omega) hn hmc hX hMc
+  obtain ⟨hΩ, D, F₀, hmove, -, hcont, -⟩ := P.uniform (derivedSeq S hG P mc n hn hmc X) rfl hm hMc
+    le_rfl hϱ hT X hcollar _ hε₁ hadm _ U₀ hmem hdata hmin
+  exact ⟨{ ε₁ := ε₁
+           U₀ := U₀
+           hΩ := hΩ
+           D := D
+           F₀ := F₀
+           nonneg := hε₁
+           admissible := hadm
+           data_mem := hmem
+           data := hdata
+           defined := hdef
+           small := hsmall
+           minimal := hmin
+           axial := hax
+           move := hmove
+           continuation := hcont }⟩
+
+/-- **A chart for `𝐔 = V'` gives a chart for `𝐔 = V` once the hypotheses of
+`def:derived-minimiser` hold for `V`** (Core, the proof of `prop:space-stability`(ii), "The data":
+the derived configuration of a moved configuration is defined as soon as its deviation is small):
+the base `U₀` of a chart depends on the real part `U` only, and is a minimal configuration of the
+data of `U` in the axial gauge, so `HasDerivedChart.of_minimal` rebuilds a chart at the same base
+for the deviation of `V`. -/
+theorem HasDerivedChart.of_derivedHypotheses {U V V' : Config N (SequenceAverages.N0 S)}
+    (hMc : S.L * P.R₂ * S.L ^ P.m₁ ≤ S.L ^ mc) (hϱ : P.ϱ ≤ ((27 * S.L ^ mc : ℕ) : ℝ))
+    (hT : 10 * S.L ^ mc < S.L ^ S.mT) (hn1 : 1 ≤ n)
+    (hX : IsCubeUnion S (gridSide S (S.L ^ mc) n) X)
+    (h : HasDerivedChart S P mc n hn hmc hm X U V')
+    (hH : DerivedHypotheses S hG P mc n hn hmc hm X U V) :
+    HasDerivedChart S P mc n hn hmc hm X U V :=
+  let ⟨d⟩ := h
+  .of_minimal hMc hϱ hT hn1 hX hH d.U₀ d.minimal d.axial
+
 variable (S P) in
 /-- **The derived configuration `U_{n,X}(1; 1)` has a chart** if `X` is a union of cubes of the grid
 `π^{M_c}_n` of the minimal sequences, under the conditions of upstream's uniform theorem
-(`DerivedConstants.uniform`): `X` has the wide collar (`minimal_support_collar`), and the
-trivial configuration is a regular minimal configuration in the axial gauge for its trivial data,
-regular with `ε₁ = a^v_1'/C'_d` (`supportedMinimalField_one`, `isAxialGauge_one`). -/
+(`DerivedConstants.uniform`): the hypotheses of `def:derived-minimiser` hold
+(`derivedHypotheses_one`), and the trivial configuration is a minimal configuration in the axial
+gauge for its trivial data (`supportedMinimalField_one`, `isAxialGauge_one`), so
+`HasDerivedChart.of_minimal` applies. -/
 theorem hasDerivedChart_one (haV0 : 0 ≤ P.aV0)
     (hMc : S.L * P.R₂ * S.L ^ P.m₁ ≤ S.L ^ mc) (hϱ : P.ϱ ≤ ((27 * S.L ^ mc : ℕ) : ℝ))
     (hT : 10 * S.L ^ mc < S.L ^ S.mT) (hn1 : 1 ≤ n)
     (hX : IsCubeUnion S (gridSide S (S.L ^ mc) n) X) :
-    HasDerivedChart S P mc n hn hmc hm X 1 1 := by
-  obtain ⟨ε₁, hε₁, hadm, hmem, hdata, hdef, hsmall⟩ :=
-    derivedHypotheses_one (S := S) (P := P) (hn := hn) (hmc := hmc) (hm := hm) (X := X)
-  have hcollar := minimal_support_collar S hn1 (by omega) hn hmc hX hMc
-  obtain ⟨hΩ, D, F₀, hmove, -, hcont, -⟩ := P.uniform (derivedSeq S hG P mc n hn hmc X) rfl hm hMc
-    le_rfl hϱ hT X hcollar _ hε₁ hadm
-    (derivedData S hG P mc n hn hmc hm X (restrictSupport _ _ 1)) (restrictSupport _ _ 1)
-    hmem hdata (supportedMinimalField_derivedData_one haV0)
-  refine ⟨{ ε₁ := ε₁
-            U₀ := restrictSupport _ _ 1
-            hΩ := hΩ
-            D := D
-            F₀ := F₀
-            nonneg := hε₁
-            admissible := hadm
-            data_mem := hmem
-            data := hdata
-            defined := hdef
-            small := hsmall
-            minimal := supportedMinimalField_derivedData_one haV0
-            axial := by rw [supportedConfigValue_restrictSupport_one]; exact isAxialGauge_one _
-            move := hmove
-            continuation := hcont }⟩
+    HasDerivedChart S P mc n hn hmc hm X 1 1 :=
+  .of_minimal hMc hϱ hT hn1 hX derivedHypotheses_one _
+    (supportedMinimalField_derivedData_one haV0)
+    (by rw [supportedConfigValue_restrictSupport_one]; exact isAxialGauge_one _)
 
 end One
 
@@ -419,6 +473,25 @@ theorem derivedCharts_one (S : SeqDom) {hG : G.LieInput} (P : DerivedConstants h
   have h := hasDerivedChart_one S P (hn := hmk) (hmc := hmc) (hm := hm) haV0 hMc hϱ hT hm1
     (isCubeUnion_gridSide_succ S hM hm1 (by omega) hZ)
   exact ⟨h, h⟩
+
+/-- **The charts for `𝐔 = V'` give the charts for `𝐔 = V` once the bounds of the condition (iv)
+hold for `V`** (Core, the proof of `prop:space-stability`(ii), "The data"): upstream's
+`DerivedBounds` asks the hypotheses of `def:derived-minimiser` for `V`, and on each union `Z` of
+cubes of `π_{m-1}` (a union of cubes of `π^{M_c}_m`, `isCubeUnion_gridSide_succ`) the chart of
+`V'` rebuilds a chart of `V` at its base (`HasDerivedChart.of_derivedHypotheses`).  The conditions
+on `M_c` and `M` are those of `derivedCharts_one`. -/
+theorem DerivedCharts.of_derivedBounds {S : SeqDom} {hG : G.LieInput} {P : DerivedConstants hG S.L}
+    {mc : ℕ} {hmc : mc ≤ S.mT} {hm : P.m₁ ≤ mc} {j : ℕ} {X : Set (Tor (ellT S.L S.mT))} {α₀ : ℝ}
+    {U V V' : Config N (SequenceAverages.N0 S)}
+    (hMc : S.L * P.R₂ * S.L ^ P.m₁ ≤ S.L ^ mc) (hϱ : P.ϱ ≤ ((27 * S.L ^ mc : ℕ) : ℝ))
+    (hT : 10 * S.L ^ mc < S.L ^ S.mT) (hM : mc + 1 ≤ S.mM)
+    (h : DerivedCharts S P mc hmc hm j X U V') (hB : DerivedBounds S P mc hmc hm j X α₀ U V) :
+    DerivedCharts S P mc hmc hm j X U V := by
+  intro m hm1 hmj hmk Z hZ hZc
+  obtain ⟨h₁, h₂⟩ := h m hm1 hmj hmk Z hZ hZc
+  exact ⟨h₁.of_derivedHypotheses hMc hϱ hT hm1
+    (isCubeUnion_gridSide_succ S hM hm1 (by omega) hZc)
+    (hB m hm1 hmj hmk Z hZ hZc).1, h₂⟩
 
 /-- **The trivial configuration satisfies the condition (iv)** (Core, `lem:critical-membership`
 for the critical configuration `U = 1`): for `α₀ ≥ 0` and `a^v_0 ≥ 0`, the hypotheses of

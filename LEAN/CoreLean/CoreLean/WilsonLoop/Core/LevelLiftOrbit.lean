@@ -73,17 +73,17 @@ variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
 
 /-! ### Nested sequences of domains -/
 
-variable [NeZero N] {G : GaugeGroup N} {D D' : DomainSeq S e he R}
+variable [NeZero N] {G : GaugeGroup N} {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ} [NeZero R'] {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'}
 
 /-- **A critical configuration of a sequence of domains is critical for every sequence with the
 same scales and smaller domains** (Core `prop:comparison`(i), the criticality: the kernel of the
 averages of the smaller sequence lies in that of the larger one; upstream's
 `retained_comparison_restrict_critical` on the support of all the fine sites). -/
 theorem criticalField_of_Ω_subset (hG : G.LieInput) (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j)
-    (hRM : 2 * S.L ≤ R * S.L ^ e) {U : Config N S.size}
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hRM' : 2 * S.L ≤ R' * S.L ^ e') {U : Config N S.size}
     (hU : CriticalField D.toSeqDom hG (U.cast D.size_eq_N0)) :
     CriticalField D'.toSeqDom hG (U.cast D'.size_eq_N0) :=
-  CriticalField.of_Ω_subset (S := D.toSeqDom) (T := D'.toSeqDom) hG rfl rfl rfl hRM hRM
+  CriticalField.of_Ω_subset (S := D.toSeqDom) (T := D'.toSeqDom) hG rfl rfl rfl hRM hRM'
     (fun j _ hx ↦ Scales.toTorus_mono (hΩ j) hx) hU
 
 /-- **A regular configuration of a sequence of domains is regular, with the same constant, for
@@ -157,12 +157,12 @@ theorem eventually_expField_levelLift [ConnectedSpace G.carrier] :
           fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) (P.succ_le_chainScales_k m j)
             (P.chainMinimiserField n m B) := by
   filter_upwards [ZeroCouplingSetting.analyticAt_levelMinimiser] with P hU n m h j
-  have h1 := P.chainMinimiserField_zero h
+  have h1 := P.chainMinimiserField_zero n m
   have hnear (μ : Fin 4) (x : Site ((P.chainScales n m).cellNum (j + 1))) :
       ∀ᶠ B in 𝓝 0, ‖((fieldAverage (P.chainScales n m) P.isLogRadius (j + 1)
         (P.succ_le_chainScales_k m j) (P.chainMinimiserField n m B) μ x :
           (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ P.r := by
-    refine (((analyticAt_fieldAverage_apply _ P.isLogRadius (fun σ w ↦ hU n m h n le_rfl σ w) h1
+    refine (((analyticAt_fieldAverage_apply _ P.isLogRadius (fun σ w ↦ hU n m n le_rfl σ w) h1
       _ μ x).continuousAt.sub continuousAt_const).norm.eventually (Iic_mem_nhds ?_))
     change ‖((fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) (P.succ_le_chainScales_k m j)
       (P.chainMinimiserField n m 0) μ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
@@ -243,7 +243,7 @@ theorem eventually_exists_chainMinimiser_eq_gauge_levelMinimiser [ConnectedSpace
   have hεa : ε ≤ P.K.a₁v := by nlinarith
   -- the data `e^{iB}` and `e^{iB'}` are in the setting of a step for `B` near `0`
   have ht : Tendsto (P.levelLift n m j) (𝓝 0) (𝓝 0) := by
-    simpa only [P.levelLift_zero hm j] using (hlift n m hm j).continuousAt.tendsto
+    simpa only [P.levelLift_zero m j] using (hlift n m j).continuousAt.tendsto
   have hrow : ∀ᶠ B in 𝓝 0,
       ‖Dj.layerRows G.lieInput_of_compactSpace ((j : ℕ) + 1) (P.levelLift n m j B)‖ ≤ ρ := by
     refine ht.eventually (p := fun B' ↦
@@ -251,8 +251,8 @@ theorem eventually_exists_chainMinimiser_eq_gauge_levelMinimiser [ConnectedSpace
     filter_upwards [(Dj.layerRows G.lieInput_of_compactSpace ((j : ℕ) + 1)).continuous.tendsto' 0 0
       (map_zero _) |>.eventually (Metric.closedBall_mem_nhds 0 hρ)] with B hB
     simpa using hB
-  filter_upwards [P.eventually_isStepSetting_levelStepPoint hm le_rfl hLe hε h₄,
-    ht.eventually (P.eventually_isStepSetting_levelStepPoint hm j.is_le hLe hε h₄), hrow,
+  filter_upwards [P.eventually_isStepSetting_levelStepPoint m le_rfl hLe hε h₄,
+    ht.eventually (P.eventually_isStepSetting_levelStepPoint m j.is_le hLe hε h₄), hrow,
     hexp n m hm j] with B hsn hsj hrow hexpB
   have hsn : Dn.IsStepSetting P.isLogRadius G.lieInput_of_compactSpace P.K.a₀v P.K.a₁v P.K.B₃ L n
       (Data.expLayer G.lieInput_of_compactSpace (n + 1) B) ε := hsn
@@ -267,7 +267,7 @@ theorem eventually_exists_chainMinimiser_eq_gauge_levelMinimiser [ConnectedSpace
       (hsn.regularField_stepBackground le_rfl (by linarith) hεa _)
   have hYc : CriticalField Dj.toSeqDom G.lieInput_of_compactSpace
       ((P.chainMinimiser n m B).cast Dj.size_eq_N0) :=
-    DomainSeq.criticalField_of_Ω_subset _ hΩ hRM (hsn.criticalField_stepBackground le_rfl hεa _)
+    DomainSeq.criticalField_of_Ω_subset _ hΩ hRM hRM (hsn.criticalField_stepBackground le_rfl hεa _)
   -- its data there are `e^{iB'}`, `B' = B'_{j+1}(B)`
   have hdom : P.chainMinimiserField n m B ∈ layerAvgDomain P.isLogRadius Dj Finset.univ := by
     have h := (restrict_univ_mem_regularFields_iff (D := Dj) G.lieInput_of_compactSpace

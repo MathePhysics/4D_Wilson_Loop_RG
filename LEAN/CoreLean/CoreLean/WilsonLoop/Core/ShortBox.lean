@@ -1,8 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CubeLayers
-
-@[expose] public section
+public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
 
 /-!
 # Inner parts of the enlargements of a short box
@@ -24,24 +23,36 @@ the converse of `CubeGrid.distGE_unionSites_shrink`.
   in a short box (the converse of `Cubes.InShortBox.exists_forall_ne`).
 * `CubeGrid.inShortBox_of_inShortBox_unionSites`: a union of cubes whose sites lie in a short box
   lies, as a set of cubes, in a short box.
-* `Cubes.enlarge_box`: the enlargement of a nonempty box `box c l` is `box (c - 1) (l + 2)`.
+* `Cubes.enlarge_box`, `Cubes.enlargeIter_box`: the enlargement by `k` layers of a nonempty box
+  `box c l` is `box (c - k) (l + 2k)`.
 * `Cubes.IsBox.shrink_enlarge_subset`, `Cubes.IsBox.shrink_enlargeIter_add`: for a box `A` whose
   enlargement `A^{∼(j+k)}` lies in a short box, `(A^∼)^{∼-1} ⊆ A` and
   `(A^{∼(j+k)})^{∼-k} = A^{∼j}`.
+* `Cubes.IsBox.exists_near_mem_enlargeIter_notMem`: a point of `A^{∼t}` outside `A^{∼s}` is within
+  `d` of a point of `A^{∼t}` outside `A^{∼(s+d)}`, for `s + d < t` and `A^{∼t}` in a short box.
 * `CubeGrid.subset_shrinkSites_of_distGE`: a set at the distance `(r + 1) s` from the complement
   of `S` lies in `S^{∼-r}`, `s` the side of the grid.
+* `CubeGrid.cubeOf_mem_cover`: the cube of the coarser grid of a site of `Y` lies in the cover of
+  `Y`.
 
 ## Implementation notes
 
 `enlarge_box` states the computation inside the proof of `Cubes.IsBox.enlarge`, and
-`mem_arc_of_add_one_of_sub_one` repeats the step of the private `int_eq_of_cast_eq`
-(`Core/CubeLayers.lean`).  They belong in that file, with `IsBox.enlarge` proved from
-`enlarge_box`; they are kept here because that file has many dependents.
+`box_eq_empty` the step `he` of that proof.  Both belong in `Core/CubeLayers.lean`, with
+`IsBox.enlarge` proved from them; they are kept here because that file has many dependents.  A
+form `(box c l).Nonempty ↔ ∀ μ, 1 ≤ l μ` would serve both.  The private lemma `int_eq_of_cast_eq`
+of `Core/CubeLayers.lean` is `ZMod.intCast_eq_intCast_iff_of_abs_sub_lt`, and should be replaced
+by it.
+
+`CubeGrid.cubeOf_mem_cover` belongs in `Core/Grid.lean`, next to
+`CubeGrid.unionSites_subset_cover`; it is kept here for the same reason.
 
 ## References
 
 * Core, `def:localisation`(ii), the proof of `lem:box-tests`.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -74,6 +85,11 @@ theorem inShortBox_of_forall_exists_ne {X : Finset (Fin 4 → ZMod m)}
 
 /-! ### The enlargement of a box -/
 
+/-- **A box of `(ℤ / m ℤ)⁴` with an empty side is empty.** -/
+theorem box_eq_empty {c : Fin 4 → ZMod m} {l : Fin 4 → ℕ} {μ : Fin 4} (hμ : l μ = 0) :
+    box c l = ∅ :=
+  eq_empty_of_forall_notMem fun _ h ↦ by simpa [hμ] using mem_box.1 h μ
+
 /-- **The enlargement of a nonempty box** `box c l` is the box `box (c - 1) (l + 2)`. -/
 theorem enlarge_box {c : Fin 4 → ZMod m} {l : Fin 4 → ℕ} (hl : ∀ μ, 1 ≤ l μ) :
     enlarge (box c l) = box (fun μ ↦ c μ - 1) fun μ ↦ l μ + 2 := by
@@ -96,14 +112,10 @@ theorem mem_arc_of_add_one_of_sub_one {a v : ZMod m} {l : ℕ} (hl : l + 2 < m)
   obtain ⟨k₁, hk₁, hk₁l, hk₁e⟩ := mem_arc_iff_exists_int.1 hp
   obtain ⟨k₂, hk₂, hk₂l, hk₂e⟩ := mem_arc_iff_exists_int.1 hm
   -- two integers of the same class, closer than `m`, are equal
-  have heq {p q : ℤ} (hpq : (p : ZMod m) = q) (hd : |p - q| < m) : p = q := by
-    rw [ZMod.intCast_eq_intCast_iff_dvd_sub] at hpq
-    have := Int.eq_zero_of_abs_lt_dvd hpq (by rwa [abs_sub_comm])
-    omega
-  have e₁ : k₁ = k₀ + 1 := heq (by push_cast; linear_combination -hk₁e)
-    (by rw [abs_lt]; constructor <;> omega)
-  have e₂ : k₂ = k₀ - 1 := heq (by push_cast; linear_combination -hk₂e)
-    (by rw [abs_lt]; constructor <;> omega)
+  have e₁ : k₁ = k₀ + 1 := (ZMod.intCast_eq_intCast_iff_of_abs_sub_lt (n := m) (a := k₁)
+    (by rw [abs_lt]; constructor <;> omega)).1 (by push_cast; linear_combination -hk₁e)
+  have e₂ : k₂ = k₀ - 1 := (ZMod.intCast_eq_intCast_iff_of_abs_sub_lt (n := m) (a := k₂)
+    (by rw [abs_lt]; constructor <;> omega)).1 (by push_cast; linear_combination -hk₂e)
   exact mem_arc_iff_exists_int.2 ⟨k₀ - 1, by omega, by omega, by push_cast; ring⟩
 
 /-- **Removing a layer from the enlargement of a box gives back the box**, if the enlargement lies
@@ -115,10 +127,7 @@ theorem IsBox.shrink_enlarge_subset {A : Finset (Fin 4 → ZMod m)} (hA : IsBox 
   swap
   · push Not at hl
     obtain ⟨μ, hμ⟩ := hl
-    have he : box c l = ∅ := eq_empty_of_forall_notMem fun c' hc' ↦ by
-      have := mem_arc.1 (mem_box.1 hc' μ)
-      omega
-    rw [he, enlarge_empty]
+    rw [box_eq_empty (μ := μ) (by omega), enlarge_empty]
     exact shrink_subset 1 ∅
   rw [enlarge_box hl] at h ⊢
   -- the sides of the enlarged box are shorter than the torus
@@ -168,11 +177,110 @@ theorem IsBox.shrink_enlargeIter_add {A : Finset (Fin 4 → ZMod m)} (hA : IsBox
   rw [← enlargeIter_enlargeIter j k]
   exact subset_shrink_enlargeIter k _
 
+/-! ### The layers of the enlargements of a box -/
+
+/-- **The enlargement by `k` layers of a nonempty box** `box c l` is the box
+`box (c - k) (l + 2k)`. -/
+theorem enlargeIter_box {c : Fin 4 → ZMod m} {l : Fin 4 → ℕ} (hl : ∀ μ, 1 ≤ l μ) (k : ℕ) :
+    enlargeIter k (box c l) = box (fun μ ↦ c μ - (k : ZMod m)) fun μ ↦ l μ + 2 * k := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [enlargeIter_succ, ih, enlarge_box fun μ ↦ by have := hl μ; omega]
+    congr 1
+    ext μ
+    push_cast
+    ring
+
+/-- The enlargement by `i` layers of a set of cubes in a cube of `w` cubes per side lies in a cube
+of `w + 2i` cubes per side. -/
+theorem IsSmall.exists_enlargeIter_subset_box {w : ℕ} {X : Finset (Fin 4 → ZMod m)}
+    (hX : IsSmall w X) (i : ℕ) :
+    ∃ c, enlargeIter i X ⊆ box c fun _ ↦ w + 2 * i := by
+  obtain ⟨c, hc⟩ := isSmall_iff_exists_subset_box.1 hX
+  rcases Nat.eq_zero_or_pos w with rfl | hw
+  · have : X = ∅ := by
+      rw [← subset_empty, ← box_eq_empty (c := c) (l := fun _ ↦ 0) (μ := 0) rfl]
+      exact hc
+    refine ⟨c, fun x hx ↦ ?_⟩
+    obtain ⟨y, hy, -⟩ := mem_enlargeIter.1 hx
+    simp [this] at hy
+  · exact ⟨_, (enlargeIter_mono hc i).trans (enlargeIter_box (fun _ ↦ hw) i).subset⟩
+
+/-- **A point of the enlargement `A^{∼t}` of a box outside `A^{∼s}` is within `d` of a point of
+`A^{∼t}` outside `A^{∼(s+d)}`**, for `s + d < t`, if `A^{∼t}` lies in a short box: in a direction
+in which the point lies outside `A^{∼s}`, move it outwards to the layer `s + d + 1` of `A`, or
+leave it where it is if it lies beyond that layer.  This is how a cube outside `W^{∼4}` in
+`W^{∼10}` reaches the layers outside `W^{∼8}` (Core, the proof of `lem:box-tests`). -/
+theorem IsBox.exists_near_mem_enlargeIter_notMem {A : Finset (Fin 4 → ZMod m)} (hA : IsBox A)
+    {s d t : ℕ} (hsdt : s + d < t) (h : InShortBox (Cubes.enlargeIter t A))
+    {p : Fin 4 → ZMod m} (hp : p ∈ Cubes.enlargeIter t A) (hps : p ∉ Cubes.enlargeIter s A) :
+    ∃ q ∈ Cubes.enlargeIter t A, q ∉ Cubes.enlargeIter (s + d) A ∧ Near d p q := by
+  obtain ⟨c, l, rfl⟩ := hA
+  by_cases hl : ∀ μ, 1 ≤ l μ
+  swap
+  · push Not at hl
+    obtain ⟨μ, hμ⟩ := hl
+    rw [box_eq_empty (μ := μ) (by omega), Cubes.enlargeIter,
+      Function.iterate_fixed enlarge_empty] at hp
+    exact absurd hp (notMem_empty p)
+  simp only [enlargeIter_box hl] at h hp hps ⊢
+  -- the sides of `A^{∼t}` are shorter than the torus
+  obtain ⟨c', l', hl', hsub⟩ := h
+  have hlm (μ : Fin 4) : l μ + 2 * t < m := by
+    have := card_le_card (arc_subset_of_box_subset ⟨p, hp⟩ hsub μ)
+    rw [card_arc, card_arc] at this
+    have := hl' μ
+    omega
+  -- a direction in which `p` lies outside `A^{∼s}`
+  obtain ⟨μ, hμ⟩ := not_forall.1 fun h ↦ hps (mem_box.2 h)
+  obtain ⟨k, hk0, hkl, hpk⟩ := mem_arc_iff_exists_int.1 (mem_box.1 hp μ)
+  have hk : k < t - s ∨ l μ + t + s ≤ k := by
+    by_contra hcon
+    push Not at hcon
+    exact hμ (mem_arc_iff_exists_int.2 ⟨k - (t - s), by omega, by push_cast; omega,
+      by rw [hpk]; push_cast; ring⟩)
+  -- the new coordinate, in the layers of `A^{∼t}` outside `A^{∼(s+d)}`
+  set k' : ℤ := if k < t - s then min k (t - s - d - 1) else max k (l μ + t + s + d) with hk'
+  have hk'0 : 0 ≤ k' := by rw [hk']; split_ifs <;> omega
+  have hk'l : k' < l μ + 2 * t := by rw [hk']; split_ifs <;> omega
+  have hk'out : k' < t - s - d ∨ l μ + t + s + d ≤ k' := by rw [hk']; split_ifs <;> omega
+  have hkk' : (k' - k).natAbs ≤ d := by rw [hk']; split_ifs <;> omega
+  refine ⟨Function.update p μ ((c μ - t) + k'), mem_box.2 fun ν ↦ ?_, fun hq ↦ ?_,
+    near_iff'.2 fun ν ↦ ?_⟩
+  · rcases eq_or_ne ν μ with rfl | hν
+    · rw [Function.update_self]
+      exact mem_arc_iff_exists_int.2 ⟨k', hk'0, by push_cast; omega, rfl⟩
+    · rw [Function.update_of_ne hν]
+      exact mem_box.1 hp ν
+  · obtain ⟨j, hj0, hjl, hj⟩ := mem_arc_iff_exists_int.1 (mem_box.1 hq μ)
+    rw [Function.update_self] at hj
+    have hcast : ((k' - (t - (s + d)) : ℤ) : ZMod m) = (j : ℤ) := by
+      push_cast at hj ⊢
+      linear_combination hj
+    push_cast at hjl
+    have hlt : |(k' - (t - (s + d)) : ℤ) - j| < m := by
+      have := hlm μ
+      rw [abs_lt]
+      constructor <;> omega
+    have := (ZMod.intCast_eq_intCast_iff_of_abs_sub_lt hlt).1 hcast
+    omega
+  · rcases eq_or_ne ν μ with rfl | hν
+    · rw [Function.update_self]
+      exact cd_sub_le_iff.2 ⟨k' - k, hkk', by rw [hpk]; push_cast; ring⟩
+    · simp [Function.update_of_ne hν, cd_zero]
+
 end Cubes
 
 namespace CubeGrid
 
 variable {n : ℕ} [NeZero n] {g : CubeGrid n}
+
+/-- **The cube of the coarser grid of a site of `Y` lies in the cover of `Y`**, the side of the
+finer grid dividing that of the coarser: the pointwise form of `unionSites_subset_cover`. -/
+theorem cubeOf_mem_cover {G : CubeGrid n} (h : g.side ∣ G.side) {Y : Finset g.Idx}
+    {x : Site n} (hx : x ∈ g.unionSites Y) : G.cubeOf x ∈ cover g G Y :=
+  mem_cover.2 ⟨_, mem_unionSites.1 hx, parent_cubeOf h x⟩
 
 /-- **A union of cubes whose sites lie in a short box lies, as a set of cubes, in a short box**:
 a hyperplane of sites which the sites miss lies in a hyperplane of cubes which the cubes miss. -/

@@ -1,8 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.EvaluationReference
 public import CoreLean.WilsonLoop.Core.StepInnerIntegral
-
-@[expose] public section
 
 /-!
 # The objects of a step on the fibres of the step identity
@@ -78,6 +77,8 @@ The objects of the setting read `V^{out}_n` off `𝖻(Ω_{n+1})` only (the congr
   `def:inner-integral`.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace CoreLean
@@ -132,10 +133,9 @@ include hR₂ h
 the case of a step): on `𝖻(Ω_{n+1})` it is `V^{(n)}_W` (`stepEvaluationFieldAt_congr`), off it
 `V^{out}_n`, on a support of the new sequence. -/
 theorem stepReference_congr :
-    H.stepReference ℓ hLR Ω S.sites V w Vo' = H.stepReference ℓ hLR Ω S.sites V w Vo := by
-  rw [stepReference, stepReference, H.stepEvaluationFieldAt_congr S hR₂ h]
-  exact GField.glue_congr_right _ fun μ x hx ↦
-    ℓ.cast_mem_extensions_fine_stepCoordinateSets h (μ, x) hx
+    H.stepReference ℓ hLR Ω S.sites V w Vo' = H.stepReference ℓ hLR Ω S.sites V w Vo :=
+  evaluationReference_congr (H.stepEvaluationFieldAt_congr S hR₂ h)
+    (ℓ.cast_mem_extensions_fine_stepCoordinateSets h)
 
 /-- **The field `eq:step-field` reads `V^{out}_n` off `𝖻(Ω_{n+1})` only** (Core,
 `thm:step-identity`): its coordinates read the reference field (`stepReference_congr`), and off

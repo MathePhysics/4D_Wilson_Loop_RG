@@ -11,8 +11,6 @@ public import CoreLean.WilsonLoop.Core.StepMeanTransports
 public import CoreLean.WilsonLoop.Core.ZeroCoupling
 public import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 
-@[expose] public section
-
 /-!
 # The symmetries of the functionals `B ↦ log Z^{(j)}(U_{j+1}(e^{iB}))` of the levels
 
@@ -113,6 +111,8 @@ case (`levelFunction_comp_translateBond`).
   `lem:axial-representative`, `thm:minimiser`(ii), `thm:unit-lattice`(iv);
   [WL] `lem:zero-coupling-family`, `eq:gaussian-normalisation`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology
@@ -339,7 +339,8 @@ theorem gaussianNormalisation_latticeSymm [CompactSpace G.carrier] (hr : G.IsLog
   unitGaussianNormalisation_eq_of_pullback (d := torusUnitData hG S e he R r n hn U)
     (d' := torusUnitData hG S e he R r n hn
       (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U))
-    hG hr (isGField_config_torusUnitData hG hr hU) hl h
+    hG hr (isGField_config_torusUnitData hG hr hU)
+    (unitAvgLog_pullback hr (isGField_config_torusUnitData hG hr hU) hl h)
     (by simp) (by simp) rfl (config_torusUnitData_act hG hr hU h)
     (unitForm_torusUnitData_act hG hr hU hl hd h hd')
 
@@ -352,57 +353,51 @@ namespace ZeroCouplingSetting
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
   (P : ZeroCouplingSetting G L)
 
-/-- **`U_{j+1}(e^{i Ad_w B}) = U_{j+1}(e^{iB})^w`** at every level of the tori of the chain which
-admit the step (`torusMovedMinimiser_adField`): the sequences of the torus fit the numbers of the
-setting (`fitsBlock_of_admitsStep`), which gives the minimal orbit of the torus
+/-- **`U_{j+1}(e^{i Ad_w B}) = U_{j+1}(e^{iB})^w`** at every level of the tori of the chain
+(`torusMovedMinimiser_adField`): the sequences of the torus fit the numbers of the
+setting (`fitsBlock_chainScales`), which gives the minimal orbit of the torus
 (`IsMinimalOrbit.minimalOrbit_univ`) and `4L ≤ RM`. -/
-theorem levelMinimiser_adField {n m j : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
-    (hj : j ≤ n) (w : G.carrier)
+theorem levelMinimiser_adField {n m j : ℕ} (hj : j ≤ n) (w : G.carrier)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
     P.levelMinimiser n m j hj (adField G.lieInput_of_compactSpace _ w B) =
       (P.levelMinimiser n m j hj B).gauge fun _ ↦ (w : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
-  have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      (Nat.succ_le_succ hj)) := P.fitsBlock_of_admitsStep h _
+  have hK : P.K.Fits (P.levelTorus n m j hj) := P.fitsBlock_chainScales _
   exact torusMovedMinimiser_adField hK.two_mul_L_le (P.isMinimalOrbit.minimalOrbit_univ hK)
     P.K.a₁v_pos.le w B
 
 /-- **`U_{j+1}(e^{i Ad_w B}) = U_{j+1}(e^{iB})^w`** for `w ∈ G`, as gauge fields, at every level
-of the tori of the chain which admit the step (Core, the remark after `def:polarisation`;
+of the tori of the chain (Core, the remark after `def:polarisation`;
 `levelMinimiser_adField`). -/
-theorem levelMinimiserField_adField {n m j : ℕ}
-    (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) (w : G.carrier)
+theorem levelMinimiserField_adField {n m j : ℕ} (hj : j ≤ n) (w : G.carrier)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
     P.levelMinimiserField n m j hj (adField G.lieInput_of_compactSpace _ w B) =
       (P.levelMinimiserField n m j hj B).gauge fun _ ↦ w :=
   GField.toConfig_injective <| by
     rw [GField.toConfig_gauge, toConfig_levelMinimiserField, toConfig_levelMinimiserField,
-      P.levelMinimiser_adField h hj]
+      P.levelMinimiser_adField hj]
 
 /-- **`U_{n+1}(e^{i Ad_w B}) = U_{n+1}(e^{iB})^w`** for `w ∈ G`, as gauge fields, on a torus of the
-chain which admits the step: the last level of `levelMinimiserField_adField`. -/
-theorem chainMinimiserField_adField {n m : ℕ}
-    (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (w : G.carrier)
+chain: the last level of `levelMinimiserField_adField`. -/
+theorem chainMinimiserField_adField {n m : ℕ} (w : G.carrier)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
     P.chainMinimiserField n m (adField G.lieInput_of_compactSpace _ w B) =
       (P.chainMinimiserField n m B).gauge fun _ ↦ w :=
-  P.levelMinimiserField_adField h le_rfl w B
+  P.levelMinimiserField_adField le_rfl w B
 
 /-- **`U_{j+1}(e^{i hB}) = (ĥ⁻¹ U_{j+1}(e^{iB}))^u` with `u ∈ 𝒢_𝐁`** (Core, the proof of
-`prop:polarisation`(ii), `thm:minimiser`(ii)) at every level of the tori of the chain which admit
-the step (`torusMovedMinimiser_latticeSymm`): the sequences of the torus fit the numbers of the
-setting (`fitsBlock_of_admitsStep`). -/
+`prop:polarisation`(ii), `thm:minimiser`(ii)) at every level of the tori of the chain
+(`torusMovedMinimiser_latticeSymm`): the sequences of the torus fit the numbers of the
+setting (`fitsBlock_chainScales`). -/
 theorem levelMinimiser_latticeSymm {n m j : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n)
+    (hj : j ≤ n)
     (h : LatticeSymm ((P.chainScales n m).cellNum (j + 1)))
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
-    ∃ u ∈ (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-        (Nat.succ_le_succ hj)).detGauges G,
+    ∃ u ∈ (P.levelTorus n m j hj).detGauges G,
       P.levelMinimiser n m j hj (h.fieldEquiv _ B) =
         (AverageHolo.act
           (((P.chainScales n m).cells (j + 1) (Nat.succ_le_succ hj)).liftSymm h)⁻¹.bond
           (P.levelMinimiser n m j hj B)).gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
-  have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      (Nat.succ_le_succ hj)) := P.fitsBlock_of_admitsStep hm _
+  have hK : P.K.Fits (P.levelTorus n m j hj) := P.fitsBlock_chainScales _
   exact torusMovedMinimiser_latticeSymm hK.two_mul_L_le (P.isMinimalOrbit.minimalOrbit_univ hK)
     P.K.a₁v_pos.le h B
 
@@ -414,7 +409,7 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
 /-- **A property of the steps with small regular data holds at the point of the step at the data
 `e^{iB}`, for `B` near `0`** (Core, `def:step-setting`, `def:polarisation`): for every setting, at
-every level `j + 1 ≤ n + 1` of every torus of the chain which admits the step `n + 1`, a property
+every level `j + 1 ≤ n + 1` of every torus of the chain, a property
 which holds eventually along `StepPoint.smallRegularSteps` holds at the point of the step at the
 data `e^{iB}` (`ZeroCouplingSetting.levelStepPoint`) for `B` near `0`, for some constant `ε` of the
 regularity of the data.  The data `e^{iB}` are regular with every constant `ε > 0` for `B` near
@@ -424,7 +419,7 @@ that point is in the setting of a step for `M_c = L^e`
 theorem ZeroCouplingSetting.exists_eventually_levelStepPoint (P : ZeroCouplingSetting G L)
     {Q : StepPoint G → Prop}
     (hQ : ∀ᶠ p in StepPoint.smallRegularSteps P.isLogRadius G.lieInput_of_compactSpace L, Q p)
-    {n m j : ℕ} (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) :
+    {n m j : ℕ} (hj : j ≤ n) :
     ∃ ε : ℝ, ∀ᶠ B in 𝓝 0, Q (P.levelStepPoint n m j hj B ε) := by
   obtain ⟨α, hα, h⟩ := StepPoint.eventually_smallRegularSteps_iff.1 hQ
   have hB₃ : 0 < P.K.B₃ := P.K.B₃_pos
@@ -441,13 +436,13 @@ theorem ZeroCouplingSetting.exists_eventually_levelStepPoint (P : ZeroCouplingSe
     linarith
   have hLe : L ≤ L ^ P.e := Nat.le_self_pow (by have := P.eM₁_le; have := P.K.two_le_eM₁; omega) L
   refine ⟨ε, ?_⟩
-  filter_upwards [P.eventually_isStepSetting_levelStepPoint hm hj le_rfl hε h₄] with B hB
+  filter_upwards [P.eventually_isStepSetting_levelStepPoint m hj le_rfl hε h₄] with B hB
   have hεa : ε ≤ P.K.a₁v := by nlinarith [P.K.one_le_B₃]
   exact h (P.levelStepPoint n m j hj B ε) rfl _ hB hLe hB₃.le hεa h₂
 
 /-- **`U_{i+1}(e^{iB})` has small plaquettes for `B` near `0`** (Core `thm:minimiser`(i) at the data
 `e^{iB}`, `def:regular-fields`(i)), for every setting, at every level `i + 1 ≤ n + 1` of every torus
-of the chain which admits the step `n + 1`, and every `a > 0`: for `B` near `0`, the moved
+of the chain, and every `a > 0`: for `B` near `0`, the moved
 minimiser `U_{i+1}(e^{iB})`, as a gauge field (`levelMinimiserField`), has its plaquettes with
 corners in `Ω_l` at most `a (a₀/a_l)²` at every order `l ≤ k` (`Ω_l = 𝕋` for `l ≤ i + 1`, `∅`
 above).  For `B` near `0` the point of the step at the data
@@ -456,13 +451,11 @@ above).  For `B` near `0` the point of the step at the data
 (`StepPoint.eventually_hasSmallPlaquettes_stepBackgroundField`).  This is the input of the
 statements about the forms of every step `j ≤ i` at `U_{i+1}(e^{iB})`. -/
 theorem ZeroCouplingSetting.eventually_hasSmallPlaquettes_levelMinimiserField
-    (P : ZeroCouplingSetting G L) {n m i : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hi : i ≤ n) {a : ℝ} (ha : 0 < a) :
+    (P : ZeroCouplingSetting G L) {n m i : ℕ} (hi : i ≤ n) {a : ℝ} (ha : 0 < a) :
     ∀ᶠ B in 𝓝 0, ∀ l ≤ (P.chainScales n m).k,
-      (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (i + 1)
-        (Nat.succ_le_succ hi)).HasSmallPlaquettes l (P.levelMinimiserField n m i hi B) a := by
+      (P.levelTorus n m i hi).HasSmallPlaquettes l (P.levelMinimiserField n m i hi B) a := by
   obtain ⟨ε, h⟩ := P.exists_eventually_levelStepPoint
-    (StepPoint.eventually_hasSmallPlaquettes_stepBackgroundField ha) hm hi
+    (StepPoint.eventually_hasSmallPlaquettes_stepBackgroundField ha) hi
   exact h.mono fun _ hB ↦ hB.2
 
 /-- **The domains of the torus sequences increase with the order**: `Ω_l` of the torus sequence of
@@ -477,7 +470,7 @@ theorem DomainSeq.torus_Ω_subset_of_le {S : Scales} {e : ℕ} {he : e ≤ S.mT}
 /-- **The transports read by the form of the step `j` are means at `U_{i+1}(e^{iB})`, `j ≤ i`, for
 `B` near `0`** (Core `def:unit-form`, `lem:moved-transports`(iii), `lem:group-mean` at the
 configuration `U_{i+1}(e^{iB})`), for every setting, at every level `i + 1 ≤ n + 1` of every torus
-of the chain which admits the step `n + 1`: the hypothesis of the gauge invariance of `Z^{(j)}`
+of the chain: the hypothesis of the gauge invariance of `Z^{(j)}`
 (`gaussianNormalisation_gauge`) at the moved minimiser of a higher level, as in the Gaussian total
 (`gaussianTotal`, `i = n`).  For `B` near `0` the plaquettes of `U_{i+1}(e^{iB})` are at most
 `α/2`, `α = meanTransportConst G r L` (`eventually_hasSmallPlaquettes_levelMinimiserField`), and
@@ -485,15 +478,14 @@ the transports read by the form of a step at a field with small plaquettes are m
 (`DomainSeq.stepData_hasMeanTransports_of_hasSmallPlaquettes`).  The neighbourhood of `0` depends on
 the setting, which is all the statement asks. -/
 theorem eventually_hasMeanTransports_levelUnitData_levelMinimiser_of_le
-    (P : ZeroCouplingSetting G L) {n m i j : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hi : i ≤ n) (hj : j ≤ i) :
+    (P : ZeroCouplingSetting G L) {n i j : ℕ} (m : ℕ)
+    (hi : i ≤ n) (hj : j ≤ i) :
     ∀ᶠ B in 𝓝 0, (P.levelUnitData n m j (hj.trans hi)
       (P.levelMinimiser n m i hi B)).HasMeanTransports := by
   have hα := meanTransportConst_pos G P.isLogRadius.pos (P.chainScales n m).L_pos
-  have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      (Nat.succ_le_succ (hj.trans hi))) := P.fitsBlock_of_admitsStep hm _
+  have hK : P.K.Fits (P.levelTorus n m j (hj.trans hi)) := P.fitsBlock_chainScales _
   have hjk : j + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ (hj.trans hi)
-  filter_upwards [P.eventually_hasSmallPlaquettes_levelMinimiserField hm hi (half_pos hα)] with B hB
+  filter_upwards [P.eventually_hasSmallPlaquettes_levelMinimiserField hi (half_pos hα)] with B hB
   exact DomainSeq.stepData_hasMeanTransports_of_hasSmallPlaquettes _ P.isLogRadius
     hK.two_mul_L_le hjk (half_pos hα).le (by linarith)
     (fun l hl ↦ (hB l (by omega)).of_Ω_subset
@@ -501,19 +493,19 @@ theorem eventually_hasMeanTransports_levelUnitData_levelMinimiser_of_le
 
 /-- **The transports read by the form of the step are means at `U_{j+1}(e^{iB})`, for `B` near
 `0`** (Core `def:unit-form`, `lem:moved-transports`(iii), `lem:group-mean` at the background of the
-data `e^{iB}`), for every setting, at every level `j + 1 ≤ n + 1` of every torus of the chain which
-admits the step `n + 1`: the hypothesis of the gauge invariance of `Z^{(j)}`
+data `e^{iB}`), for every setting, at every level `j + 1 ≤ n + 1` of every torus of the chain: the
+hypothesis of the gauge invariance of `Z^{(j)}`
 (`gaussianNormalisation_gauge`).  The case `i = j` of
 `eventually_hasMeanTransports_levelUnitData_levelMinimiser_of_le`. -/
 theorem eventually_hasMeanTransports_levelUnitData_levelMinimiser (P : ZeroCouplingSetting G L)
-    {n m j : ℕ} (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) :
+    {n j : ℕ} (m : ℕ) (hj : j ≤ n) :
     ∀ᶠ B in 𝓝 0, (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)).HasMeanTransports :=
-  eventually_hasMeanTransports_levelUnitData_levelMinimiser_of_le P hm hj le_rfl
+  eventually_hasMeanTransports_levelUnitData_levelMinimiser_of_le P m hj le_rfl
 
 /-- **The loops of the average `V^{(j)}` of `U_{i+1}(e^{iB})`, `j ≤ i`, lie strictly inside the
 ball, for `B` near `0`** (Core `lem:average-domain`(i), `lem:unit-average-bond` at the configuration
 `U_{i+1}(e^{iB})`, the regime of `lem:permuted-grid-maps`), for every setting, at every level
-`i + 1 ≤ n + 1` of every torus of the chain which admits the step `n + 1`: the hypothesis of the
+`i + 1 ≤ n + 1` of every torus of the chain: the hypothesis of the
 invariance of `Z^{(j)}` under the symmetries of the lattice (`gaussianNormalisation_latticeSymm`)
 at the moved minimiser of a higher level, as in the Gaussian total (`gaussianTotal`, `i = n`).  For
 `B` near `0` the plaquettes of `U_{i+1}(e^{iB})` are small
@@ -522,16 +514,15 @@ all the bonds of `T^{(j+1)}`, the average `V^{(j)}` satisfies the hypothesis of
 `lem:unit-average-bond` (`DomainSeq.exists_isNearTrivialWith_stepData`), and its loops lie strictly
 inside the ball (`IsNearTrivialWith.avgLoopsLtAt`). -/
 theorem eventually_avgLoopsLtIn_levelUnitData_levelMinimiser_of_le (P : ZeroCouplingSetting G L)
-    {n m i j : ℕ} (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hi : i ≤ n)
+    {n m i j : ℕ} (hi : i ≤ n)
     (hj : j ≤ i) :
     ∀ᶠ B in 𝓝 0, (P.levelUnitData n m j (hj.trans hi)
       (P.levelMinimiser n m i hi B)).config.AvgLoopsLtIn P.r (P.chainScales n m).L := by
   obtain ⟨β, hβ, hstep⟩ := DomainSeq.exists_isNearTrivialWith_stepData (G := G) (N := N)
     P.isLogRadius L
   have hjk : j + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ (hj.trans hi)
-  have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-      hjk) := P.fitsBlock_of_admitsStep hm _
-  filter_upwards [P.eventually_hasSmallPlaquettes_levelMinimiserField hm hi hβ] with B hB μ y
+  have hK : P.K.Fits (P.levelTorus n m j (hj.trans hi)) := P.fitsBlock_chainScales _
+  filter_upwards [P.eventually_hasSmallPlaquettes_levelMinimiserField hi hβ] with B hB μ y
   obtain ⟨u, A, hnear, -⟩ := hstep rfl _ hK.two_mul_L_le hjk _ hβ.le le_rfl
     ((hB j (by omega)).of_Ω_subset
       (DomainSeq.torus_Ω_subset_of_le (hp := hjk) (Nat.succ_le_succ hj) j)) _ (μ, y) (by simp)
@@ -542,45 +533,44 @@ theorem eventually_avgLoopsLtIn_levelUnitData_levelMinimiser_of_le (P : ZeroCoup
 /-- **The loops of the average `V^{(j)}` of `U_{j+1}(e^{iB})` lie strictly inside the ball, for `B`
 near `0`** (Core `lem:average-domain`(i), `lem:unit-average-bond` at the background of the data
 `e^{iB}`, the regime of `lem:permuted-grid-maps`), for every setting, at every level
-`j + 1 ≤ n + 1` of every torus of the chain which admits the step `n + 1`: the hypothesis of the
+`j + 1 ≤ n + 1` of every torus of the chain: the hypothesis of the
 invariance of `Z^{(j)}` under the symmetries of the lattice (`gaussianNormalisation_latticeSymm`).
 The case `i = j` of `eventually_avgLoopsLtIn_levelUnitData_levelMinimiser_of_le`. -/
 theorem eventually_avgLoopsLtIn_levelUnitData_levelMinimiser (P : ZeroCouplingSetting G L)
-    {n m j : ℕ} (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) :
+    {n j : ℕ} (m : ℕ) (hj : j ≤ n) :
     ∀ᶠ B in 𝓝 0, (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)).config.AvgLoopsLtIn
       P.r (P.chainScales n m).L :=
-  eventually_avgLoopsLtIn_levelUnitData_levelMinimiser_of_le P hm hj le_rfl
+  eventually_avgLoopsLtIn_levelUnitData_levelMinimiser_of_le P hj le_rfl
 
 /-- **The functionals of the levels are invariant under the constant gauge transformations** near
-`0`, for every setting, at every level `j + 1 ≤ n + 1` of every torus of the chain which admits the
-step `n + 1`: the hypothesis of `polarisation_single_single`.  This is the invariance of the
+`0`, for every setting, at every level `j + 1 ≤ n + 1` of every torus of the chain:
+the hypothesis of `polarisation_single_single`.  This is the invariance of the
 function itself, stronger than the source's statement, which is about its polarisation (Core
 `def:polarisation`(ii): `Π` is a multiple of the trace form).  The data `e^{i Ad_w B}` are the
 transform of `e^{iB}` by the constant `w`, so `U_{j+1}(e^{i Ad_w B})` is the transform of
 `U_{j+1}(e^{iB})` by `w` (`ZeroCouplingSetting.levelMinimiser_adField`), and `Z^{(j)}` is invariant
 under it where the transports are means (`gaussianNormalisation_gauge`,
 `eventually_hasMeanTransports_levelUnitData_levelMinimiser`). -/
-theorem levelFunction_comp_adField (P : ZeroCouplingSetting G L) {n m : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (j : Fin (n + 1)) (w : G.carrier) :
+theorem levelFunction_comp_adField (P : ZeroCouplingSetting G L) {n m : ℕ} (j : Fin (n + 1))
+    (w : G.carrier) :
     P.levelFunction n m j ∘ adField G.lieInput_of_compactSpace _ w =ᶠ[𝓝 0]
       P.levelFunction n m j := by
-  filter_upwards [eventually_hasMeanTransports_levelUnitData_levelMinimiser P hm j.is_le]
+  filter_upwards [eventually_hasMeanTransports_levelUnitData_levelMinimiser P m j.is_le]
     with B hB
   simp only [Function.comp_apply, ZeroCouplingSetting.levelFunction_apply]
-  rw [P.levelMinimiser_adField hm j.is_le]
+  rw [P.levelMinimiser_adField j.is_le]
   exact congrArg Real.log (gaussianNormalisation_gauge _ hB fun _ ↦ w.2)
 
 /-- **`F_m` is invariant under the constant gauge transformations** near `0`, for every setting,
-on every torus of the chain which admits the step `n + 1`: the last level of
+on every torus of the chain: the last level of
 `levelFunction_comp_adField`. -/
-theorem zeroCouplingFunction_comp_adField (P : ZeroCouplingSetting G L) {n m : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (w : G.carrier) :
+theorem zeroCouplingFunction_comp_adField (P : ZeroCouplingSetting G L) {n m : ℕ} (w : G.carrier) :
     P.chainFunction n m ∘ adField G.lieInput_of_compactSpace _ w =ᶠ[𝓝 0] P.chainFunction n m :=
-  levelFunction_comp_adField P hm (Fin.last n) w
+  levelFunction_comp_adField P (Fin.last n) w
 
 /-- **`Z^{(j)}(U_{i+1}(e^{iB}))`, `j ≤ i`, is invariant under the symmetries of `T^{(i+1)}`** near
 `0` (Core, the proof of `prop:polarisation`(ii), at the step `j` and the level `i + 1`), for every
-setting, at every level `i + 1 ≤ n + 1` of every torus of the chain which admits the step `n + 1`:
+setting, at every level `i + 1 ≤ n + 1` of every torus of the chain:
 for every isometry `h` of the lattice `T^{(i+1)}` (`LatticeSymm`), acting on the unit fields by
 `LatticeSymm.fieldEquiv`, `Z^{(j)}(U_{i+1}(e^{i hB})) = Z^{(j)}(U_{i+1}(e^{iB}))` for `B` near `0`.
 The case `j = i` is the invariance of the functional of the level
@@ -601,17 +591,17 @@ symmetry `ĥ⁻¹` of the fine lattice is the lift of a symmetry of `T^{(j+1)}`:
 (`CubeGrid.liftSymm_refineSymm`; the cells of the order `j + 1` refine those of the order `i + 1`,
 `Scales.cells_side_dvd_cells`). -/
 theorem levelNormalisation_levelMinimiser_comp_latticeSymm (P : ZeroCouplingSetting G L)
-    {n m i j : ℕ} (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hi : i ≤ n)
+    {n m i j : ℕ} (hi : i ≤ n)
     (hj : j ≤ i) (h : LatticeSymm ((P.chainScales n m).cellNum (i + 1))) :
     (fun B ↦ P.levelNormalisation n m j (hj.trans hi) (P.levelMinimiser n m i hi B)) ∘
         h.fieldEquiv (LieSpace G.lieInput_of_compactSpace) =ᶠ[𝓝 0]
       fun B ↦ P.levelNormalisation n m j (hj.trans hi) (P.levelMinimiser n m i hi B) := by
-  have hmean := eventually_hasMeanTransports_levelUnitData_levelMinimiser_of_le P hm hi hj
+  have hmean := eventually_hasMeanTransports_levelUnitData_levelMinimiser_of_le P m hi hj
   have hcont : Tendsto (h.fieldEquiv (LieSpace G.lieInput_of_compactSpace)) (𝓝 0) (𝓝 0) := by
     simpa using (h.fieldEquiv (LieSpace G.lieInput_of_compactSpace)).continuous.tendsto 0
   filter_upwards [hmean, hcont.eventually hmean,
-    eventually_avgLoopsLtIn_levelUnitData_levelMinimiser_of_le P hm hi hj] with B h₁ h₂ h₃
-  obtain ⟨u, -, hU⟩ := P.levelMinimiser_latticeSymm hm hi h B
+    eventually_avgLoopsLtIn_levelUnitData_levelMinimiser_of_le P hi hj] with B h₁ h₂ h₃
+  obtain ⟨u, -, hU⟩ := P.levelMinimiser_latticeSymm hi h B
   simp only [Function.comp_apply]
   rw [hU] at h₂ ⊢
   have e := gaussianNormalisation_gauge _ h₂ (u := fun x ↦ ((u x : G.carrier) : _)⁻¹)
@@ -635,7 +625,7 @@ theorem levelNormalisation_levelMinimiser_comp_latticeSymm (P : ZeroCouplingSett
 
 /-- **The functionals of the levels are invariant under the symmetries of their lattices** near
 `0` (Core `prop:polarisation`(ii), at every level), for every setting: at every level
-`j + 1 ≤ n + 1` of every torus of the chain which admits the step `n + 1`, for every isometry
+`j + 1 ≤ n + 1` of every torus of the chain, for every isometry
 `h(x) = O x + t` of the lattice `T^{(j+1)}` (`LatticeSymm`), `f_{j+1} ∘ h = f_{j+1}` near `0`, `h`
 acting on the unit fields by `LatticeSymm.fieldEquiv`; the hypothesis of
 `polarisationCoeff_latticeSymm`.  This is the
@@ -654,44 +644,39 @@ is near `0`) and invariant under `ĥ⁻¹` (`gaussianNormalisation_latticeSymm`,
 the grids `π^M_j` (ledger #243): the domains of the torus sequence are `𝕋` or `∅`.  As in the
 source (the proof of Supplement `S-prop:gaussian-total`), the level `j + 1` lives on the torus `𝕋`
 of the step `n + 1`. -/
-theorem levelFunction_comp_latticeSymm (P : ZeroCouplingSetting G L) {n m : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (j : Fin (n + 1))
+theorem levelFunction_comp_latticeSymm (P : ZeroCouplingSetting G L) {n m : ℕ} (j : Fin (n + 1))
     (h : LatticeSymm ((P.chainScales n m).cellNum (j + 1))) :
     P.levelFunction n m j ∘ h.fieldEquiv (LieSpace G.lieInput_of_compactSpace) =ᶠ[𝓝 0]
       P.levelFunction n m j :=
-  (levelNormalisation_levelMinimiser_comp_latticeSymm P hm j.is_le le_rfl h).mono fun B hB ↦ by
+  (levelNormalisation_levelMinimiser_comp_latticeSymm P j.is_le
+    le_rfl h).mono fun B hB ↦ by
     simpa only [Function.comp_apply, ZeroCouplingSetting.levelFunction_apply] using
       congrArg Real.log hB
 
 /-- **`F_m` is invariant under the symmetries of `T^{(n+1)}`** near `0`, for every setting, on
-every torus of the chain which admits the step `n + 1`: the last level of
-`levelFunction_comp_latticeSymm`. -/
+every torus of the chain: the last level of `levelFunction_comp_latticeSymm`. -/
 theorem zeroCouplingFunction_comp_latticeSymm (P : ZeroCouplingSetting G L) {n m : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
     (h : LatticeSymm ((P.chainScales n m).cellNum (n + 1))) :
     P.chainFunction n m ∘ h.fieldEquiv (LieSpace G.lieInput_of_compactSpace) =ᶠ[𝓝 0]
       P.chainFunction n m :=
-  levelFunction_comp_latticeSymm P hm (Fin.last n) h
+  levelFunction_comp_latticeSymm P (Fin.last n) h
 
 /-- **The functionals of the levels are invariant under the translations** near `0` (Core
 `prop:polarisation`(ii) for the translations), for every setting, at every level `j + 1 ≤ n + 1` of
-every torus of the chain which admits the step `n + 1`: the hypothesis of
+every torus of the chain: the hypothesis of
 `polarisationCoeff_translate`; the case of the translations of `levelFunction_comp_latticeSymm`
 (`LatticeSymm.fieldEquiv_translation`). -/
-theorem levelFunction_comp_translateBond (P : ZeroCouplingSetting G L) {n m : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (j : Fin (n + 1))
+theorem levelFunction_comp_translateBond (P : ZeroCouplingSetting G L) {n m : ℕ} (j : Fin (n + 1))
     (a : Site ((P.chainScales n m).cellNum (j + 1))) :
     P.levelFunction n m j ∘ permField _ (translateBond a) 1 =ᶠ[𝓝 0] P.levelFunction n m j := by
   simpa only [LatticeSymm.fieldEquiv_translation] using
-    levelFunction_comp_latticeSymm P hm j (LatticeSymm.translation a)
+    levelFunction_comp_latticeSymm P j (LatticeSymm.translation a)
 
 /-- **`F_m` is invariant under the translations of `T^{(n+1)}`** near `0`, for every setting, on
-every torus of the chain which admits the step `n + 1`: the last level of
-`levelFunction_comp_translateBond`. -/
+every torus of the chain: the last level of `levelFunction_comp_translateBond`. -/
 theorem zeroCouplingFunction_comp_translateBond (P : ZeroCouplingSetting G L) {n m : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
     (a : Site ((P.chainScales n m).cellNum (n + 1))) :
     P.chainFunction n m ∘ permField _ (translateBond a) 1 =ᶠ[𝓝 0] P.chainFunction n m :=
-  levelFunction_comp_translateBond P hm (Fin.last n) a
+  levelFunction_comp_translateBond P (Fin.last n) a
 
 end CoreLean.WilsonLoop

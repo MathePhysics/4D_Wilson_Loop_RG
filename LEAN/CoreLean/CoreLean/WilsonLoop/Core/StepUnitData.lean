@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.TorusSequenceDilation
 public import CoreLean.Hessian
 public import CoreLean.RetainedUnitForm
 public import CoreLean.WilsonLoop.Core.CoordinateSetting
@@ -9,8 +10,6 @@ public import CoreLean.WilsonLoop.Core.SequenceTruncate
 public import CoreLean.WilsonLoop.Core.StepBackground
 public import CoreLean.WilsonLoop.Core.StepSetting
 public import CoreLean.WilsonLoop.Core.UnitForm
-
-@[expose] public section
 
 /-!
 # The data of the form of the unit lattice of a step
@@ -76,6 +75,8 @@ identification of the average `V^{(n)} = M^n(U_{n+1})` of the data with the fiel
   `eq:evaluation-field`.
 -/
 
+@[expose] public section
+
 open Finset
 
 noncomputable section
@@ -89,13 +90,6 @@ namespace WilsonLoop
 open Lattices SequenceAverages MultiscaleAverages
 
 /-! ### The old sequence -/
-
-/-- **Upstream's old sequence of a step is upstream's truncation**: `RetainedUnit.oldSeq S n`
-(`RetainedUnitForm.lean`) and `Lattices.SeqDom.truncate S n` (`RetainedGaugeTruncation.lean`),
-both `Ω'_j = Ω_j` for `j ≤ n` and `Ω'_j = ∅` for `j > n`, are the same sequence. -/
-theorem _root_.CoreLean.RetainedUnit.oldSeq_eq_truncate (S : SeqDom) (n : ℕ) :
-    RetainedUnit.oldSeq S n = S.truncate n :=
-  rfl
 
 /-! ### The sets of the coordinates of a pair of sets of bonds -/
 
@@ -264,6 +258,14 @@ sequence, read on the unit lattice of `T^{(n+1)}` (`unitConfig`). -/
 theorem config_stepData (U : Config N S.size) (J : Form1 N S.size) :
     (D.stepData r n hn U J).config = unitConfig (RetainedUnit.oldSeq D.toSeqDom n) r
       (U.cast (D.size_eq_N0_oldSeq n)) n (D.nn_toSeqDom_eq_L_mul_cellNum hn) :=
+  rfl
+
+omit [NeZero N] in
+/-- The embedding of the data of a step is that of the forms of the unit lattice of `T^{(n+1)}`
+into the functions on the bonds of the layers of the old sequence (`layerEmbed`). -/
+theorem embed_stepData (U : Config N S.size) (J : Form1 N S.size) :
+    (D.stepData r n hn U J).embed =
+      layerEmbed (RetainedUnit.oldSeq D.toSeqDom n) n (D.nn_toSeqDom_eq_L_mul_cellNum hn) :=
   rfl
 
 end DomainSeq

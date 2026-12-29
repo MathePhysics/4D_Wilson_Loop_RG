@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.UnitForm
 
-@[expose] public section
-
 /-!
 # The form of the unit lattice for given operators and a given current
 
@@ -34,6 +32,7 @@ of its three terms to itself preserves it (`unitFormWith_apply_map`).  The chang
 * `CoreLean.WilsonLoop.unitForm_eq_unitFormWith`: the form of the unit lattice is `unitFormWith` at
   `(Q G_1 Q^*)⁻¹ - 𝖺`, `H_1` and `𝐉`.
 * `CoreLean.WilsonLoop.unitFormWith_self`, `isSymm_unitFormWith`: its diagonal; it is symmetric.
+* `CoreLean.WilsonLoop.unitFormWith_zero_current`: at the current `0` it does not depend on `H₁`.
 * `CoreLean.WilsonLoop.unitFormBlockWith_apply_map`, `unitFormCurrentWith_apply_map`,
   `unitFormWith_apply_map`: a map of the forms of the unit lattices, with linear equivalences of
   the functions on the bonds of the layers and of the fine `1`-forms which carry the pairings, the
@@ -45,6 +44,8 @@ of its three terms to itself preserves it (`unitFormWith_apply_map`).  The chang
 * Core `def:unit-form`, `eq:unit-form`, `def:landau-operators`(ii)–(iv).
 * Supplement `S-prop:current-terms`(b), `S-eq:step-form`.
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 
@@ -123,6 +124,16 @@ theorem unitFormWith_self (B : Form1 N (L * m)) :
   rw [unitFormWith_apply, ← two_mul, ← mul_assoc, inv_mul_cancel₀ two_ne_zero, one_mul]
   simp only [unitFormSumWith, LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply,
     unitFormBlockWith_apply, unitFormCurrentWith_apply, unitC2Bilin_self, smul_eq_mul]
+
+/-- **At the current `0` the form does not depend on `H₁`**: its second term vanishes. -/
+theorem unitFormWith_zero_current (Bop) (H₁ H₁' : (LBond d.S → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ]
+      Form1 N (SequenceAverages.N0 d.S)) :
+    unitFormWith d Bop H₁ 0 = unitFormWith d Bop H₁' 0 := by
+  have h (H : (LBond d.S → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ] Form1 N (SequenceAverages.N0 d.S)) :
+      unitFormCurrentWith d H 0 = 0 := by
+    ext B B'
+    simp [unitFormCurrentWith_apply]
+  simp only [unitFormWith, unitFormSumWith, h]
 
 /-- `unitFormWith` is symmetric: `Δ(B, B') = Δ(B', B)`. -/
 theorem unitFormWith_comm (B B' : Form1 N (L * m)) :

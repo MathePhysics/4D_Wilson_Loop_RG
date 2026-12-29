@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.LevelOperators
 public import CoreLean.WilsonLoop.Core.MultiscaleBridge
 
-@[expose] public section
-
 /-!
 # The operators of the levels at the trivial configuration
 
@@ -29,6 +27,8 @@ the compression of `L² Q(1)` (`levelStep_inBall_one`), the straight average
   `def:differences`(i), (v).
 -/
 
+@[expose] public section
+
 namespace CoreLean.WilsonLoop
 
 open GaugeGroup
@@ -52,6 +52,6 @@ theorem levelStep_inBall_one {h m k j : ℕ} (r : ℝ) (hj : j ≤ k) :
     levelStep hG h m k (Average.InBall r) Average.logU 1 j =
       LieSpace.compressForm1L2 hG
         ((((2 * h + 1 : ℕ) : ℂ) ^ 2 • MultiscaleAverages.Qstep h m k j 1).restrictScalars ℝ) := by
-  rw [levelStep, MultiscaleAverages.Mpow_inBall_one hj]
+  rw [levelStep, levelStepAt, MultiscaleAverages.Mpow_inBall_one hj]
 
 end CoreLean.WilsonLoop

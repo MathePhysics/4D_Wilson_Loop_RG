@@ -7,8 +7,6 @@ public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 public import Mathlib.Topology.Instances.ENNReal.Lemmas
 public import Mathlib.Topology.MetricSpace.Lipschitz
 
-@[expose] public section
-
 /-!
 # Soft test functions
 
@@ -53,6 +51,8 @@ the two decompositions, and proves [WL] `lem:soft-decomposition`.
 * `CoreLean.WilsonLoop.sum_powerset_softTerm`, `CoreLean.WilsonLoop.softTerm_mem_Icc`:
   [WL] `lem:soft-decomposition`(i), the identity `eq:soft-decomposition` and the values of its
   terms.
+* `CoreLean.WilsonLoop.softProduct_ne_zero_iff`: a product of passed tests is nonzero exactly
+  when each value lies strictly below `(1 + κ_s) t`.
 * `CoreLean.WilsonLoop.softTerm_ne_zero_iff`, `CoreLean.WilsonLoop.softTerm_le_sharp`:
   [WL] `lem:soft-decomposition`(ii).
 * `CoreLean.WilsonLoop.abs_softChi_sub_le`, `CoreLean.WilsonLoop.ofReal_abs_softTerm_sub_le`:
@@ -81,6 +81,8 @@ the two decompositions, and proves [WL] `lem:soft-decomposition`.
 * [WL] states (ii) as an implication.  The converse holds as well, and
   `softTerm_ne_zero_iff` is the equivalence.
 -/
+
+@[expose] public section
 
 open scoped ENNReal NNReal
 
@@ -517,6 +519,24 @@ theorem softChi_div_pos_iff (hκ : 0 < κ) (ht0 : t ≠ 0) (htop : t ≠ ∞) {a
     0 < softChi κ (a / t) ↔ a < (1 + ENNReal.ofReal κ) * t := by
   rw [softChi_pos_iff hκ, ENNReal.div_lt_iff (Or.inl ht0) (Or.inl htop)]
 
+/-- The cutoff `(1 + κ_s) t` of Core `def:soft-test` in `ℝ` and in `ℝ≥0∞`, for finite `t`. -/
+theorem ofReal_softThreshold (hκ : 0 ≤ κ) (htop : t ≠ ∞) :
+    ENNReal.ofReal ((1 + κ) * t.toReal) = (1 + ENNReal.ofReal κ) * t := by
+  rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal htop,
+    ENNReal.ofReal_add zero_le_one hκ, ENNReal.ofReal_one]
+
+/-- A single factor in Core `eq:soft-term` is nonzero exactly below the cutoff. -/
+theorem softChi_div_ne_zero_iff (hκ : 0 < κ) (ht0 : t ≠ 0) (htop : t ≠ ∞) {a : ℝ≥0∞} :
+    softChi κ (a / t) ≠ 0 ↔ a < (1 + ENNReal.ofReal κ) * t := by
+  rw [← softChi_div_pos_iff hκ ht0 htop, (softChi_nonneg κ _).lt_iff_ne']
+
+omit [DecidableEq ι] in
+/-- **Nonvanishing of a product of soft tests** (Core, `def:soft-test`, [WL],
+`lem:soft-decomposition`(ii)). Each tested value must lie strictly below the cutoff. -/
+theorem softProduct_ne_zero_iff (hκ : 0 < κ) (ht0 : t ≠ 0) (htop : t ≠ ∞) :
+    softProduct κ t f s ≠ 0 ↔ ∀ i ∈ s, f i < (1 + ENNReal.ofReal κ) * t := by
+  simp only [softProduct, Finset.prod_ne_zero_iff, softChi_div_ne_zero_iff hκ ht0 htop]
+
 /-- The factor of a failed test function is positive exactly for `f_□ > t`. -/
 theorem one_sub_softChi_div_pos_iff (hκ : 0 < κ) (ht0 : t ≠ 0) (htop : t ≠ ∞) {a : ℝ≥0∞} :
     0 < 1 - softChi κ (a / t) ↔ t < a := by
@@ -532,7 +552,7 @@ theorem softTerm_ne_zero_iff (hκ : 0 < κ) (ht0 : t ≠ 0) (htop : t ≠ ∞) :
   rw [softTerm_eq_powersetWeight_union, Finset.powersetWeight_ne_zero_iff, Finset.union_sdiff_right,
     Finset.union_inter_cancel_right]
   refine and_congr (forall₂_congr fun i _ ↦ ?_) (forall₂_congr fun i _ ↦ ?_)
-  · rw [← softChi_div_pos_iff hκ ht0 htop, (softChi_nonneg κ _).lt_iff_ne']
+  · exact softChi_div_ne_zero_iff hκ ht0 htop
   · rw [← one_sub_softChi_div_pos_iff hκ ht0 htop, (one_sub_softChi_nonneg κ _).lt_iff_ne',
       Ne, Ne, sub_eq_zero, eq_comm]
 

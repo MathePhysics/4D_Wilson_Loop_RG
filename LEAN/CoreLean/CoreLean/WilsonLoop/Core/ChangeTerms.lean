@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
 
-@[expose] public section
-
 /-!
 # The terms of the change of variables — `lem:change-terms`(i)–(iii) at a real boundary field
 
@@ -36,6 +34,10 @@ Jacobian of a step to the outer variable.
   `prop:boundary-change`(ii)).
 * `exists_pos_det_fderiv_boundaryBondMap_and_abs_boundaryJacobianTerm_le`: the positivity of the
   Jacobians and the bound `eq:change-jacobian` (`lem:change-terms`(i)), from the derivative bound.
+* `exists_abs_det_fderiv_boundaryBondMap_le`, `exists_abs_det_fderiv_boundaryChange_le`: the
+  Jacobians of `ψ_b` and of `Ψ_{n+1}` are at most `(1 + C h/ϑ)^{dim 𝔤}` and
+  `(1 + C h/ϑ)^{dim 𝔤 · #bonds}` when `‖H(b)‖ ≤ h ≤ ϑ` (`lem:change-terms`(i)), from the derivative
+  bound.
 * `abs_det_fderiv_boundaryChange_eq_exp_sum`, `det_fderiv_boundaryChange_eq_exp_sum`:
   `det DΨ_{n+1}(A') = exp Σ_b 𝗃_b(A'(b))` (`lem:change-terms`(i)).
 * `exp_neg_half_mul_mul_abs_det_fderiv_boundaryChange_eq`,
@@ -75,6 +77,8 @@ Jacobian of a step to the outer variable.
 * Core, `lem:change-terms` and its proof, `def:boundary-field`(iv), `prop:boundary-change`(ii),
   `lem:product`, `lem:component-weight`(ii), `eq:weight-change`, `eq:change-terms`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -211,7 +215,7 @@ end ChangeOfField
 
 /-- **The derivative of `ψ_b` is near the identity** (Core, the proof of `lem:change-terms`(i), and
 of `prop:boundary-change`(ii), at a boundary field with values in `𝔤`): there is an absolute
-constant `C` such that, for `g > 0`, `0 < ϑ ≤ 1/64`, `b ∈ 𝖲`, `‖H(b)‖ ≤ ϑ` and `g ‖X‖ < 1/64`,
+constant `C` such that, for `g > 0`, `0 < ϑ ≤ 1/64`, `‖H(b)‖ ≤ ϑ` and `g ‖X‖ < 1/64`,
 `‖Dψ_b(X) Y - Y‖ ≤ C ‖H(b)‖/ϑ · ‖Y‖` (operator norms of the matrices).
 
 The Core's proof: `ψ_b(X) = g⁻¹ Ψ(g X, -ω_b(X) H(b))`; by `eq:product-lipschitz` the derivative of
@@ -224,11 +228,16 @@ derivative of the weight (`exists_hasDerivAt_boundaryWeight`). -/
 theorem exists_norm_val_fderiv_boundaryBondMap_sub_le :
     ∃ C : ℝ, 0 < C ∧ ∀ {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput} {β : Type u}
       {g ϑ : ℝ} {Sb Tb : Set β} {H : β → LieSpace hG} {b : β} {X : LieSpace hG},
-      0 < g → 0 < ϑ → ϑ ≤ 1 / 64 → b ∈ Sb → ‖val (H b)‖ ≤ ϑ → g * ‖val X‖ < 1 / 64 →
+      0 < g → 0 < ϑ → ϑ ≤ 1 / 64 → ‖val (H b)‖ ≤ ϑ → g * ‖val X‖ < 1 / 64 →
       ∀ Y, ‖val (fderiv ℝ (boundaryBondMap g ϑ Sb Tb H b) X Y - Y)‖ ≤
         C * ‖val (H b)‖ / ϑ * ‖val Y‖ := by
   obtain ⟨C, hC, h⟩ := exists_norm_val_fderiv_boundaryShift_weight_sub_le.{u}
-  refine ⟨C, hC, fun {N G hG β g ϑ Sb Tb H b X} hg hϑ hϑ' hb hH hX Y => ?_⟩
+  refine ⟨C, hC, fun {_ _ hG _ g ϑ Sb Tb H b _} hg hϑ hϑ' hH hX Y => ?_⟩
+  by_cases hb : b ∉ Sb
+  · have e : boundaryBondMap g ϑ Sb Tb H b = fun X => X := funext fun X => by simp [boundaryBondMap, hb]
+    rw [e, fderiv_fun_id, ContinuousLinearMap.id_apply, sub_self, map_zero, norm_zero]
+    positivity
+  rw [not_not] at hb
   have e : boundaryBondMap g ϑ Sb Tb H b = fun X => boundaryShift hG g (boundaryWeight g ϑ Tb b X) (H b) X :=
     funext fun X => by simp [boundaryBondMap, hb]
   rw [e]
@@ -239,16 +248,9 @@ determinant is small: if `‖D Y - Y‖ ≤ ε ‖Y‖` with `0 ≤ ε < 1` (ope
 then `det D > 0` and `|log |det D|| ≤ dim 𝔤 · ε/(1 - ε)`. -/
 theorem LieSpace.det_pos_and_abs_log_abs_det_le (D : LieSpace hG →L[ℝ] LieSpace hG) {ε : ℝ}
     (hε₀ : 0 ≤ ε) (hε : ε < 1) (hD : ∀ Y, ‖val (D Y - Y)‖ ≤ ε * ‖val Y‖) :
-    0 < D.det ∧ |Real.log (|D.det|)| ≤ Module.finrank ℝ (LieSpace hG) * (ε / (1 - ε)) := by
-  set E : LieSpace hG →ₗ[ℝ] LieSpace hG := (D : LieSpace hG →ₗ[ℝ] LieSpace hG) - 1
-  have hDE : (D : LieSpace hG →ₗ[ℝ] LieSpace hG) = 1 + E := by simp [E]
-  have hE : ∀ Y, ‖val (E Y)‖ ≤ ε * ‖val Y‖ := fun Y ↦ by simpa [E] using hD Y
-  have hpos : 0 < LinearMap.det (1 + E) := by
-    simpa using LinearMap.det_one_sub_pos_of_norm_comp_le (-E) val val_injective hε
-      fun Y ↦ by simpa using hE Y
-  refine ⟨by rw [ContinuousLinearMap.det, hDE]; exact hpos, ?_⟩
-  rw [ContinuousLinearMap.det, hDE]
-  exact LinearMap.abs_log_abs_det_one_add_le_of_norm_comp_le E val_injective hε₀ hε hE
+    0 < D.det ∧ |Real.log (|D.det|)| ≤ Module.finrank ℝ (LieSpace hG) * (ε / (1 - ε)) :=
+  ⟨LinearMap.det_pos_of_norm_comp_sub_le _ val val_injective hε hD,
+    LinearMap.abs_log_abs_det_le_of_norm_comp_sub_le _ val_injective hε₀ hε hD⟩
 
 /-- **The Jacobians of the bonds and the bound `eq:change-jacobian`** (Core, `lem:change-terms`(i),
 at a boundary field with values in `𝔤`): there are absolute constants `K` and `C` such that, for
@@ -278,7 +280,7 @@ theorem exists_pos_det_fderiv_boundaryBondMap_and_abs_boundaryJacobianTerm_le :
       rw [hε, div_le_iff₀ hϑ]
       nlinarith
     obtain ⟨hpos, hlog⟩ := LieSpace.det_pos_and_abs_log_abs_det_le _ hε₀ (by linarith)
-      (hD hg hϑ hϑ' hb hHϑ hX)
+      (hD hg hϑ hϑ' hHϑ hX)
     refine ⟨hpos, hlog.trans ?_⟩
     have h2 : ε / (1 - ε) ≤ 2 * ε := by
       rw [div_le_iff₀ (by linarith)]
@@ -290,6 +292,32 @@ theorem exists_pos_det_fderiv_boundaryBondMap_and_abs_boundaryJacobianTerm_le :
         ring
   · rw [boundaryJacobianTerm_of_notMem hb, det_fderiv_boundaryBondMap_of_notMem hb, abs_zero]
     exact ⟨one_pos, by positivity⟩
+
+/-- **The Jacobian of a bond is at most `(1 + C h/ϑ)^{dim 𝔤}`** (Core, `lem:change-terms`(i), at a
+boundary field with values in `𝔤`): there is an absolute constant `C` such that, for `g > 0`,
+`0 < ϑ ≤ 1/64` and `0 ≤ h ≤ ϑ`, with `g ‖X‖ < 1/64` and `‖H(b)‖ ≤ h` if `b ∈ 𝖲`,
+`|det Dψ_b(X)| ≤ (1 + C h/ϑ)^{dim 𝔤}`.  Unlike `eq:change-jacobian`, this asks only
+`‖H(b)‖ ≤ ϑ`, not the smallness `K ‖H(b)‖ ≤ ϑ` that makes `Dψ_b` invertible.
+
+From the derivative bound `exists_norm_val_fderiv_boundaryBondMap_sub_le` and
+`LinearMap.abs_det_le_of_norm_comp_sub_le`; off `𝖲`, `ψ_b` is the identity. -/
+theorem exists_abs_det_fderiv_boundaryBondMap_le :
+    ∃ C : ℝ, 0 < C ∧ ∀ {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput} {β : Type u}
+      {g ϑ h : ℝ} {Sb Tb : Set β} {H : β → LieSpace hG} {b : β} {X : LieSpace hG},
+      0 < g → 0 < ϑ → ϑ ≤ 1 / 64 → 0 ≤ h → h ≤ ϑ → (b ∈ Sb → ‖val (H b)‖ ≤ h) →
+      (b ∈ Sb → g * ‖val X‖ < 1 / 64) →
+      |(fderiv ℝ (boundaryBondMap g ϑ Sb Tb H b) X).det| ≤
+        (1 + C * h / ϑ) ^ Module.finrank ℝ (LieSpace hG) := by
+  obtain ⟨C, hC, hD⟩ := exists_norm_val_fderiv_boundaryBondMap_sub_le.{u}
+  refine ⟨C, hC, fun {N G hG β g ϑ h Sb Tb H b X} hg hϑ hϑ' h0 hh hH hX ↦ ?_⟩
+  by_cases hb : b ∈ Sb
+  · refine LinearMap.abs_det_le_of_norm_comp_sub_le (fderiv ℝ (boundaryBondMap g ϑ Sb Tb H b) X :
+      LieSpace hG →ₗ[ℝ] LieSpace hG) val_injective fun Y ↦
+      (hD hg hϑ hϑ' ((hH hb).trans hh) (hX hb) Y).trans ?_
+    gcongr
+    exact hH hb
+  · rw [det_fderiv_boundaryBondMap_of_notMem hb, abs_one]
+    exact one_le_pow₀ (le_add_of_nonneg_right (by positivity))
 
 /-! ### The Jacobian of `Ψ_{n+1}`: `lem:change-terms`(i) -/
 
@@ -313,6 +341,27 @@ theorem det_fderiv_boundaryChange_eq_exp_sum
     (fderiv ℝ (boundaryChange g ϑ Sb Tb H) A).det =
       Real.exp (∑ b, boundaryJacobianTerm g ϑ Sb Tb H b (A b)) :=
   det_fderiv_piMap_eq_exp_sum_log _ A h
+
+/-- **`|det DΨ_{n+1}(A')| ≤ (1 + C h/ϑ)^{dim 𝔤 · #bonds}`** (Core, `lem:change-terms`(i), at a
+boundary field with values in `𝔤`): there is an absolute constant `C` such that, for `g > 0`,
+`0 < ϑ ≤ 1/64`, and `0 ≤ h ≤ ϑ` with `g ‖A'(b)‖ < 1/64` and `‖H(b)‖ ≤ h` on `𝖲`, the
+Jacobian of `Ψ_{n+1}` at `A'` is at most `(1 + C h/ϑ)^{dim 𝔤 · #bonds}`: it is the product of the
+Jacobians of the bonds (`det_fderiv_piMap`), each bounded by
+`exists_abs_det_fderiv_boundaryBondMap_le`.  With `h/ϑ` bounded, as under the hypotheses of
+`prop:boundary-change`, this is a bound uniform in the field `A'` and the boundary field. -/
+theorem exists_abs_det_fderiv_boundaryChange_le :
+    ∃ C : ℝ, 0 < C ∧ ∀ {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput} {β : Type u} [Fintype β]
+      {g ϑ h : ℝ} {Sb Tb : Set β} {H : β → LieSpace hG} {A : β → LieSpace hG},
+      0 < g → 0 < ϑ → ϑ ≤ 1 / 64 → 0 ≤ h → h ≤ ϑ → (∀ b ∈ Sb, ‖val (H b)‖ ≤ h) →
+      (∀ b ∈ Sb, g * ‖val (A b)‖ < 1 / 64) →
+      |(fderiv ℝ (boundaryChange g ϑ Sb Tb H) A).det| ≤
+        (1 + C * h / ϑ) ^ (Module.finrank ℝ (LieSpace hG) * Fintype.card β) := by
+  obtain ⟨C, hC, hD⟩ := exists_abs_det_fderiv_boundaryBondMap_le.{u}
+  refine ⟨C, hC, fun hg hϑ hϑ' h0 hh hH hA ↦ ?_⟩
+  rw [boundaryChange, det_fderiv_piMap, Finset.abs_prod, pow_mul, ← Finset.card_univ,
+    ← Finset.prod_const]
+  exact Finset.prod_le_prod₀ (fun _ _ ↦ abs_nonneg _) fun b _ ↦
+    hD hg hϑ hϑ' h0 hh (hH b) (hA b)
 
 /-! ### The identity: `lem:change-terms`(iii) -/
 

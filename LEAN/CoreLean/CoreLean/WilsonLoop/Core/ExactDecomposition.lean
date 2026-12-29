@@ -3,8 +3,8 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
-
-@[expose] public section
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricExt
+public import CoreLean.WilsonLoop.Core.LinearGaugeIdentities
 
 /-!
 # The exact decomposition of the one-loop factor into the functionals of the levels
@@ -42,7 +42,8 @@ gauge action.
 * `CoreLean.WilsonLoop.seqComp f j`: the composite `f_{j-1} ∘ ⋯ ∘ f_0` of a sequence of maps, the
   `j`-fold average `Q_j = Q̃_{j-1} ⋯ Q̃_0` and restriction `P_j` of `S-cor:one-step`; the
   identities of the steps pass to the composites (`seqComp_comp_of_comp_eq`,
-  `seqComp_comp_adjoint`).
+  `seqComp_comp_adjoint`), and so do the properties they preserve (`seqComp_apply_mem`), the
+  scalars (`seqComp_smul`, `seqComp_restrictScalars`) and the compressions (`seqComp_compress`).
 
 ## Main statements
 
@@ -88,6 +89,8 @@ The exact decomposition itself (`S-prop:exact-decomposition`,
   `S-prop:exact-decomposition` (`S-eq:feynman-determinant`), `S-cor:one-step`,
   `S-lem:full-space-form` (`S-eq:level-functional-full`).
 -/
+
+@[expose] public section
 
 open Function LinearMap Module Submodule
 open scoped RealInnerProductSpace
@@ -140,10 +143,8 @@ omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ Z] [FiniteDimensional ℝ 
 /-- A form of a level is unique: two symmetric operators with the same form are equal. -/
 theorem IsLevelForm.unique {Δ Δ' : Z →ₗ[ℝ] Z} (hΔ : IsLevelForm h Q Dbar Δ)
     (hΔ' : IsLevelForm h Q Dbar Δ') : Δ = Δ' := by
-  rw [← sub_eq_zero, ← (hΔ.isSymmetric.sub hΔ'.isSymmetric).inner_map_self_eq_zero]
-  intro z
-  rw [LinearMap.sub_apply, inner_sub_left, real_inner_comm z, real_inner_comm z,
-    (hΔ.isLeast z).unique (hΔ'.isLeast z), sub_self]
+  refine hΔ.isSymmetric.ext_of_inner_map_self hΔ'.isSymmetric fun z ↦ ?_
+  rw [real_inner_comm z, real_inner_comm z, (hΔ.isLeast z).unique (hΔ'.isLeast z)]
 
 omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ Z] [FiniteDimensional ℝ Ybar] in
 /-- A form of a level (Supplement `S-def:level-functionals`, `S-eq:level-form`) is the form
@@ -307,29 +308,20 @@ theorem adjoint_comp_self_residualGauge (D : Y →ₗ[ℝ] X) (P : Y →ₗ[ℝ]
   (compress_adjoint_comp_self D (ker P)).symm
 
 /-- **The setting of the exact decomposition** (Supplement `S-eq:linear-setting`,
-`S-eq:covariance-of-average`): `D` and `D̄` are injective, `h` is symmetric and nonnegative with
-`h D = 0` and positive definite on `(ran D)^⊥`, `Q` is onto, `P Pᵀ = 1`, and `Q D = D̄ P`. -/
+`S-eq:covariance-of-average`): the identities `h ≥ 0`, `h D = 0`, `P Pᵀ = 1` and `Q D = D̄ P`
+(`IsLinearGaugeIdentities`), with `D` and `D̄` injective, `h` positive definite on `(ran D)^⊥`,
+and `Q` onto. -/
 structure IsLinearGaugeSetting (D : Y →ₗ[ℝ] X) (h : X →ₗ[ℝ] X) (Q : X →ₗ[ℝ] Z) (P : Y →ₗ[ℝ] Ybar)
-    (Dbar : Ybar →ₗ[ℝ] Z) : Prop where
+    (Dbar : Ybar →ₗ[ℝ] Z) : Prop extends IsLinearGaugeIdentities D h Q P Dbar where
   injective_D : Injective D
   injective_Dbar : Injective Dbar
-  isPositive_h : h.IsPositive
-  h_comp_D : h ∘ₗ D = 0
   inner_pos : ∀ x ∈ (range D)ᗮ, x ≠ 0 → 0 < ⟪x, h x⟫
   surjective_Q : Surjective Q
-  P_comp_adjoint : P ∘ₗ P.adjoint = LinearMap.id
-  Q_comp_D : Q ∘ₗ D = Dbar ∘ₗ P
 
 namespace IsLinearGaugeSetting
 
 variable {D : Y →ₗ[ℝ] X} {h : X →ₗ[ℝ] X} {Q : X →ₗ[ℝ] Z} {P : Y →ₗ[ℝ] Ybar}
   {Dbar : Ybar →ₗ[ℝ] Z}
-
-omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ Z] in
-/-- The restriction to the coarse sites is onto, since `P Pᵀ = 1` (Supplement
-`S-eq:linear-setting`; used in the proof of `S-cor:one-step`). -/
-theorem surjective_P (hS : IsLinearGaugeSetting D h Q P Dbar) : Surjective P := fun y ↦
-  ⟨P.adjoint y, LinearMap.congr_fun hS.P_comp_adjoint y⟩
 
 omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ Z] in
 /-- The residual gauge action `D_0 = D|_{Y_0}` is injective. -/
@@ -450,36 +442,77 @@ end IsLinearGaugeSetting
 /-- **The composite of a sequence of maps** `E 0 → E 1 → ⋯ → E j`,
 `seqComp f j = f (j - 1) ∘ ⋯ ∘ f 0`: the `j`-fold average `Q_j = Q̃_{j-1} ⋯ Q̃_0` and restriction
 `P_j` of Supplement `S-cor:one-step`. -/
-def seqComp {E : ℕ → Type*} [∀ j, AddCommGroup (E j)] [∀ j, Module ℝ (E j)]
-    (f : ∀ j, E j →ₗ[ℝ] E (j + 1)) : ∀ j, E 0 →ₗ[ℝ] E j
+def seqComp {R : Type*} [Semiring R] {E : ℕ → Type*} [∀ j, AddCommMonoid (E j)]
+    [∀ j, Module R (E j)] (f : ∀ j, E j →ₗ[R] E (j + 1)) : ∀ j, E 0 →ₗ[R] E j
   | 0 => LinearMap.id
   | j + 1 => f j ∘ₗ seqComp f j
 
 section SeqComp
 
-variable {E : ℕ → Type*} [∀ j, AddCommGroup (E j)] [∀ j, Module ℝ (E j)]
+variable {R : Type*} [Semiring R] {E : ℕ → Type*} [∀ j, AddCommMonoid (E j)]
+  [∀ j, Module R (E j)]
 
 @[simp]
-theorem seqComp_zero (f : ∀ j, E j →ₗ[ℝ] E (j + 1)) : seqComp f 0 = LinearMap.id :=
+theorem seqComp_zero (f : ∀ j, E j →ₗ[R] E (j + 1)) : seqComp f 0 = LinearMap.id :=
   rfl
 
-theorem seqComp_succ (f : ∀ j, E j →ₗ[ℝ] E (j + 1)) (j : ℕ) :
+theorem seqComp_succ (f : ∀ j, E j →ₗ[R] E (j + 1)) (j : ℕ) :
     seqComp f (j + 1) = f j ∘ₗ seqComp f j :=
   rfl
+
+/-- **The composite of maps which preserve a property preserves it**: if each `f i`, `i < j`, maps
+the vectors with the property `p i` to vectors with the property `p (i + 1)`, then `seqComp f j`
+maps a vector with the property `p 0` to one with the property `p j`.  For the averages of the
+levels: the steps `Q(M^i(U))` preserve the `𝔤`-valued forms, hence so do their composites. -/
+theorem seqComp_apply_mem {f : ∀ j, E j →ₗ[R] E (j + 1)} {p : ∀ j, E j → Prop} :
+    ∀ {j}, (∀ i < j, ∀ x, p i x → p (i + 1) (f i x)) → ∀ {x}, p 0 x → p j (seqComp f j x)
+  | 0, _, _, hx => hx
+  | j + 1, hf, _, hx =>
+    hf j j.lt_succ_self _ (seqComp_apply_mem (fun i hi ↦ hf i (hi.trans j.lt_succ_self)) hx)
+
+/-- **The composite of the multiples of maps** by a scalar `a` is `a ^ j` times their composite. -/
+theorem seqComp_smul {R : Type*} [CommSemiring R] {E : ℕ → Type*} [∀ j, AddCommMonoid (E j)]
+    [∀ j, Module R (E j)] (a : R) (f : ∀ j, E j →ₗ[R] E (j + 1)) :
+    ∀ j, seqComp (fun i ↦ a • f i) j = a ^ j • seqComp f j
+  | 0 => by rw [seqComp_zero, seqComp_zero, pow_zero, one_smul]
+  | j + 1 => by
+    rw [seqComp_succ, seqComp_succ, seqComp_smul a f j, LinearMap.smul_comp, LinearMap.comp_smul,
+      smul_smul, pow_succ']
+
+/-- **The composite of the maps read over a subring of scalars** is their composite read over it. -/
+theorem seqComp_restrictScalars {S : Type*} [Semiring S] [∀ j, Module S (E j)]
+    [∀ j, LinearMap.CompatibleSMul (E j) (E (j + 1)) R S]
+    [∀ j, LinearMap.CompatibleSMul (E 0) (E j) R S] (f : ∀ j, E j →ₗ[S] E (j + 1)) :
+    ∀ j, seqComp (fun i ↦ (f i).restrictScalars R) j = (seqComp f j).restrictScalars R
+  | 0 => rfl
+  | j + 1 => by rw [seqComp_succ, seqComp_restrictScalars f j]; rfl
 
 /-- **The composites of two sequences intertwined by a family of maps** are intertwined: if
 `f i ∘ g i = g (i + 1) ∘ p i` for `i < j`, then `seqComp f j ∘ g 0 = g j ∘ seqComp p j`.  For the
 averages and the gauge actions of the levels (Supplement `S-eq:linear-setting`, the paragraph after
 it): the identities `Q̃_i D̄_i = D̄_{i+1} P̃_i` of the steps give `Q_j D = D̄_j P_j`
 (`S-eq:covariance-of-average`). -/
-theorem seqComp_comp_of_comp_eq {F : ℕ → Type*} [∀ j, AddCommGroup (F j)] [∀ j, Module ℝ (F j)]
-    {f : ∀ j, E j →ₗ[ℝ] E (j + 1)} {p : ∀ j, F j →ₗ[ℝ] F (j + 1)} {g : ∀ j, F j →ₗ[ℝ] E j} :
+theorem seqComp_comp_of_comp_eq {F : ℕ → Type*} [∀ j, AddCommMonoid (F j)] [∀ j, Module R (F j)]
+    {f : ∀ j, E j →ₗ[R] E (j + 1)} {p : ∀ j, F j →ₗ[R] F (j + 1)} {g : ∀ j, F j →ₗ[R] E j} :
     ∀ {j}, (∀ i < j, f i ∘ₗ g i = g (i + 1) ∘ₗ p i) → seqComp f j ∘ₗ g 0 = g j ∘ₗ seqComp p j
   | 0, _ => rfl
   | j + 1, hfg => by
     rw [seqComp_succ, seqComp_succ, LinearMap.comp_assoc,
       seqComp_comp_of_comp_eq fun i hi ↦ hfg i (hi.trans j.lt_succ_self), ← LinearMap.comp_assoc,
       hfg j j.lt_succ_self, LinearMap.comp_assoc]
+
+/-- **The composite of compressions is the compression of the composite**, where the maps preserve
+the subspaces: if `ι i : F i → E i` has a left inverse `π i`, and each `f i`, `i < j`, maps the
+image of `ι i` into that of `ι (i + 1)` (`f i ∘ ι i = ι (i + 1) ∘ π (i + 1) ∘ f i ∘ ι i`), then
+the composite of the compressions `π (i + 1) ∘ f i ∘ ι i` is `π j ∘ seqComp f j ∘ ι 0`.  For the
+`𝔤`-valued forms inside the matrix-valued ones (`LieSpace.seqComp_compressL2`). -/
+theorem seqComp_compress {F : ℕ → Type*} [∀ j, AddCommMonoid (F j)] [∀ j, Module R (F j)]
+    {f : ∀ j, E j →ₗ[R] E (j + 1)} {ι : ∀ j, F j →ₗ[R] E j} {π : ∀ j, E j →ₗ[R] F j}
+    (hπι : ∀ j, π j ∘ₗ ι j = LinearMap.id) {j : ℕ}
+    (hf : ∀ i < j, ι (i + 1) ∘ₗ π (i + 1) ∘ₗ f i ∘ₗ ι i = f i ∘ₗ ι i) :
+    seqComp (fun i ↦ π (i + 1) ∘ₗ f i ∘ₗ ι i) j = π j ∘ₗ seqComp f j ∘ₗ ι 0 := by
+  rw [seqComp_comp_of_comp_eq fun i hi ↦ (hf i hi).symm, ← LinearMap.comp_assoc, hπι,
+    LinearMap.id_comp]
 
 end SeqComp
 

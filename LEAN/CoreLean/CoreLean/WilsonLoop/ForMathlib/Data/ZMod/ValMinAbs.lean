@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Data.ZMod.ValMinAbs
 
-@[expose] public section
-
 /-!
 # The signed representative in `ZMod`: steps towards `0` and sums
 
@@ -22,6 +20,9 @@ of the representatives supported on small points is a sum over `ℤ^ι`, indepen
 * `ZMod.intCast_eq_intCast_iff_of_abs_sub_lt`: integers closer than `n` are congruent modulo `n`
   only if they are equal.
 * `ZMod.valMinAbs_intCast_of_two_mul_abs_lt`: `(k : ZMod n).valMinAbs = k` if `2|k| < n`.
+* `ZMod.piValMinAbs x`: the signed representatives of a point `x` of `(ℤ/n)^ι`, coordinatewise,
+  with `ZMod.intCast_piValMinAbs`, `ZMod.piValMinAbs_injective` and
+  `ZMod.piValMinAbs_intCast_of_two_mul_abs_lt`.
 * `ZMod.sum_comp_valMinAbs_eq_sum`: a sum over `(ℤ/n)^ι` of a function of the signed
   representatives, supported in a finite set of small points, is the sum over that set (the
   Bloch fibres of local operators, `CoreLean.WilsonLoop.HasLimitKernel.hasFibreSymbol`).
@@ -30,6 +31,8 @@ of the representatives supported on small points is a sum over `ℤ^ι`, indepen
 
 These are candidates for `Mathlib/Data/ZMod/ValMinAbs.lean`, next to `ZMod.valMinAbs_spec`.
 -/
+
+@[expose] public section
 
 namespace ZMod
 
@@ -71,6 +74,40 @@ theorem valMinAbs_intCast_of_two_mul_abs_lt {k : ℤ} (hk : 2 * |k| < n) :
     (k : ZMod n).valMinAbs = k := by
   have h := abs_lt.1 (show |k * 2| < n by rwa [abs_mul, abs_two, mul_comm])
   exact (valMinAbs_spec _ _).2 ⟨rfl, h.1, h.2.le⟩
+
+/-- **The signed representatives of a point of `(ℤ/n)^ι`**, coordinatewise:
+`(x_i.valMinAbs)_i ∈ (-n/2, n/2]^ι`. -/
+def piValMinAbs {ι : Type*} (x : ι → ZMod n) (i : ι) : ℤ :=
+  (x i).valMinAbs
+
+section Pi
+
+variable {ι : Type*}
+
+omit [NeZero n] in
+theorem piValMinAbs_apply (x : ι → ZMod n) (i : ι) : piValMinAbs x i = (x i).valMinAbs :=
+  rfl
+
+omit [NeZero n] in
+/-- **A point of `(ℤ/n)^ι` is the residue of its signed representatives.** -/
+theorem intCast_piValMinAbs (x : ι → ZMod n) : (fun i ↦ (piValMinAbs x i : ZMod n)) = x :=
+  funext fun i ↦ coe_valMinAbs (x i)
+
+omit [NeZero n] in
+@[simp]
+theorem intCast_piValMinAbs_apply (x : ι → ZMod n) (i : ι) : (piValMinAbs x i : ZMod n) = x i :=
+  coe_valMinAbs (x i)
+
+omit [NeZero n] in
+theorem piValMinAbs_injective : Function.Injective (piValMinAbs (n := n) (ι := ι)) :=
+  fun x y h ↦ by rw [← intCast_piValMinAbs x, ← intCast_piValMinAbs y, h]
+
+/-- **A small point of `ℤ^ι` is its own signed representative**: if `2|w_i| < n` for all `i`. -/
+theorem piValMinAbs_intCast_of_two_mul_abs_lt {w : ι → ℤ} (hw : ∀ i, 2 * |w i| < n) :
+    piValMinAbs (fun i ↦ (w i : ZMod n)) = w :=
+  funext fun i ↦ valMinAbs_intCast_of_two_mul_abs_lt (hw i)
+
+end Pi
 
 /-- **A sum over `(ℤ/n)^ι` of a function of the signed representatives**
 `h̃ = (valMinAbs (h i))_i ∈ (-n/2, n/2]^ι`: if `f` vanishes off a finite set `S` of points with

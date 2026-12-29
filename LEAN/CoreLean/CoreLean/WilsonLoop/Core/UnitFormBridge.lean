@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
 public import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 public import CoreLean.WilsonLoop.Core.UnitForm
 
-@[expose] public section
-
 /-!
 # Our form of the unit lattice and upstream's, term by term
 
@@ -48,6 +46,7 @@ background of a step) both hold, and the statements are repeated in that form.
 * `CoreLean.WilsonLoop.unitTransportLin_eq_Btil`: `B̃(y, x)` is upstream's `Btil`, by definition.
 * `CoreLean.WilsonLoop.unitC2Bilin_apply_eq_Ct2bil`: the polar form of `C̃^{(2)}` is upstream's
   `Ct2bil` where the loops of the bond lie strictly inside the ball of radius `r_G`.
+* `CoreLean.RetainedGauge.averaged_eq_Vq`: upstream's averages `averaged` of a step are `Vq`.
 * `CoreLean.RetainedUnit.embB_eq_layerEmbed`: on the forms supported on `𝖻(𝒪)`, upstream's
   `embB` is our `layerEmbed` (`a_n^{-1} B` on the layer `n`).
 * `CoreLean.RetainedUnit.cast_hmap_eq_unitH`, `cast_hmap_Ct2bil_eq_unitH_unitC2Bilin`: upstream's
@@ -101,6 +100,8 @@ background of a step) both hold, and the statements are repeated in that form.
 * Core, `def:landau-operators`(iv), `def:unit-average`, `def:coordinate-setting`,
   `def:unit-form`, `eq:unit-form`, `eq:unit-gauge-fixing`.
 -/
+
+@[expose] public section
 
 open Matrix
 
@@ -208,6 +209,15 @@ variable (S : SeqDom) {n : ℕ}
 @[simp] theorem oldSeq_R (n : ℕ) : (oldSeq S n).R = S.R := rfl
 
 @[simp] theorem hS_oldSeq (n : ℕ) : hS (oldSeq S n) = hS S := rfl
+
+/-- The old sequence has the spacing `a₀ = L^{-k}` of the sequence. -/
+theorem aC_oldSeq (n : ℕ) : PairConcrete.aC (oldSeq S n) = PairConcrete.aC S := rfl
+
+/-- **Upstream's two names of the averages `V^{(j)} = M^j(U)`**: `RetainedGauge.averaged` of the
+step is `Vq` of its scales. -/
+theorem _root_.CoreLean.RetainedGauge.averaged_eq_Vq (U : Config N (SequenceAverages.N0 S))
+    (j : ℕ) : RetainedGauge.averaged S U j = Vq (hS S) S.mT S.k U j :=
+  rfl
 
 /-- **Upstream's `T^{(n)}` is the unit lattice of `T^{(n+1)}`**: `nn n = L · nn (n + 1)`. -/
 theorem _root_.CoreLean.Lattices.SeqDom.nn_eq_L_mul (hn : n < S.k) :

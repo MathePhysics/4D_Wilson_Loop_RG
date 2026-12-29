@@ -1,56 +1,52 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
+public import CoreLean.WilsonLoop.Core.LevelOperators
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
 
-@[expose] public section
-
 /-!
-# The covariance of the operators of the configurations under all the translations
+# Families of maps of the configurations covariant under the translations
 
 Supplement `S-sec:symbols`, "Cosets" and "Symbols": the operators of the levels at a
-configuration `U` (the covariant derivative `D_U`, the Hessian `𝐇 = Δ(U)`) are covariant under the
-translations of the torus, `D_{θ_{-t} U} = θ_t D_U θ_t⁻¹` for every `t` and every `U` (Core
-`def:differences`, `def:hessian`: `D0L_translate`, `hessLin_translate`), and so are the operators
-of the cosets built from them (`cosetGhostOperator`, `cosetFeynmanOperator`,
-`cosetFeynmanGaugeOperator`, `cosetSchurHessian`, `cosetFeynmanGaugeFactor`).  At a
-configuration fixed by some translations this is the commutation with them that the coset
-machinery uses; along the family `b ↦ A(e^{ib})` of the bare torus
-(`IsTranslationCovariant.bareFamily_translation`) it is the covariance under all the translations
-which puts the one-loop integrand in the Bloch form of its fibres
-(`blochFibreIntegrand_apply_eq_trace_blochFibre`).
+configuration `U` are covariant under the translations of the torus,
+`A(θ_{-t} U) = θ_t A(U) θ_t⁻¹` for every `t` and every `U`.  At a configuration fixed by some
+translations this is the commutation with them that the coset machinery uses; along the family
+`b ↦ A(e^{ib})` of the bare torus (`IsTranslationCovariant.bareFamily_translation`) it is the
+covariance under all the translations which puts the one-loop integrand in the Bloch form of its
+fibres (`blochFibreIntegrand_apply_eq_trace_blochFibre`).
 
 A family `A` of maps indexed by the configurations is **covariant** (`IsTranslationCovariant`) if
 `A(θ_{-φ g} U) = σ(g) A(U) ρ(g)⁻¹` for all `g` and `U`, `θ_t U = U(· - t)` the translation of the
 configurations (`StraightExtension.translate`).  Covariant families are closed under the
 operations by which the operators of the cosets are built: sums, composites, adjoints (for
 unitary translations), `Ring.inverse`, and the constant maps which commute with the translations
-(`Representation.linHom_comp`, `Representation.ringInverse_linHom_apply`, …).
+(`Representation.linHom_comp`, `Representation.ringInverse_linHom_apply`, …).  The operators of
+the levels and of the cosets are covariant (`Core/CosetOperatorTranslation.lean`).
 
 ## Main definitions
 
 * `IsTranslationCovariant φ ρ σ A`: `A(θ_{-φ g} U) = σ(g) A(U) ρ(g)⁻¹`.
+* `IsGaugeTranslationCovariant G φ ρ σ A`: the same at the configurations with values in `G`;
+  `IsTranslationCovariant.isGaugeTranslationCovariant`.
 
 ## Main statements
 
-* `isTranslationCovariant_covariantDerivative`, `isTranslationCovariant_levelHessian`: `D_U` and
-  `𝐇 = Δ(U)` are covariant.
-* `isTranslationCovariant_cosetGhostOperator`, `isTranslationCovariant_cosetFeynmanOperator`,
-  `isTranslationCovariant_cosetFeynmanGaugeOperator`, `isTranslationCovariant_cosetSchurHessian`,
-  `isTranslationCovariant_cosetFeynmanGaugeFactor`: so are the operators of the cosets.
+* `compressL2_comp_translationL2`, `compressForm1L2_comp_bondTranslationRep`,
+  `compressForm01L2_comp_siteTranslationRep`: the compressions of maps which commute with the
+  translations commute with them.
+* `isIntertwiningMap_siteTranslationRep_id`, `isIntertwiningMap_bondTranslationRep_id`: the
+  translations of the torus commute with those through `φ`.
+* `IsTranslationCovariant.const`, `.add`, `.sub`, `.comp`, `.ringInverse`,
+  `IsTranslationCovariant.adjoint`: the closure properties.
 * `IsTranslationCovariant.isIntertwiningMap_apply`,
   `IsTranslationCovariant.isIntertwiningMap_apply_one`: at a configuration fixed by the
   translations, such as `1`, a covariant family commutes with them.
-* `IsTranslationCovariant.bareFamily_translation`: on the bare torus, the family
-  `b ↦ A(e^{ib})` is covariant under the translations of the fields `b`.
-* `complexBondTranslationRep_id`, `complexSiteTranslationRep_id`: the translations of the complex
-  forms through `id` are `Representation.translation` for the translations of the bonds
-  (`AddAction.prodSnd`) and of the sites.
 
 ## References
 
-* Core `def:differences`, `def:hessian`; Supplement `S-sec:symbols` ("Cosets", "Symbols").
+* Supplement `S-sec:symbols` ("Cosets", "Symbols").
 -/
+
+@[expose] public section
 
 open Function LinearMap Representation
 open scoped Topology
@@ -107,6 +103,34 @@ theorem compressForm01L2_comp_siteTranslationRep {T T' : Form0 N n →ₗ[ℝ] F
     fun l ↦ congrArg Function.uncurry (hT l)
 
 end Compress
+
+/-! ### The translations of the torus commute with those through `φ` -/
+
+section Commute
+
+variable (hG) (φ : H →+ Site n)
+
+/-- **The translations of the torus commute with the translations through `φ`** on the `0`-forms
+(the torus is commutative). -/
+theorem isIntertwiningMap_siteTranslationRep_id (g : Multiplicative (Site n)) :
+    (siteTranslationRep φ hG).IsIntertwiningMap (siteTranslationRep φ hG)
+      (siteTranslationRep (.id (Site n)) hG g) :=
+  ⟨fun k v ↦ by
+    change siteTranslationRep (.id _) hG g (siteTranslationRep (.id _) hG (.ofAdd (φ k.toAdd)) v) =
+      siteTranslationRep (.id _) hG (.ofAdd (φ k.toAdd)) (siteTranslationRep (.id _) hG g v)
+    rw [← mul_apply_eq_comp, ← map_mul, mul_comm, map_mul, mul_apply_eq_comp]⟩
+
+/-- **The translations of the torus commute with the translations through `φ`** on the `1`-forms
+(the torus is commutative). -/
+theorem isIntertwiningMap_bondTranslationRep_id (g : Multiplicative (Site n)) :
+    (bondTranslationRep φ hG).IsIntertwiningMap (bondTranslationRep φ hG)
+      (bondTranslationRep (.id (Site n)) hG g) :=
+  ⟨fun k v ↦ by
+    change bondTranslationRep (.id _) hG g (bondTranslationRep (.id _) hG (.ofAdd (φ k.toAdd)) v) =
+      bondTranslationRep (.id _) hG (.ofAdd (φ k.toAdd)) (bondTranslationRep (.id _) hG g v)
+    rw [← mul_apply_eq_comp, ← map_mul, mul_comm, map_mul, mul_apply_eq_comp]⟩
+
+end Commute
 
 /-! ### Covariant families -/
 
@@ -186,112 +210,24 @@ theorem IsTranslationCovariant.adjoint {V V' : Type*} [NormedAddCommGroup V]
     IsTranslationCovariant φ σ ρ fun U ↦ (A U).adjoint :=
   ⟨fun g U ↦ by rw [hA.apply_translate, hρ.adjoint_linHom_apply hσ]⟩
 
+variable (G φ ρ σ) in
+/-- **A family of maps of the configurations covariant at the gauge fields under the translations
+through `φ`** (Core `thm:unit-lattice`(iv); Supplement `S-sec:symbols`, "Cosets"):
+`A(θ_{-φ g} U) = σ(g) A(U) ρ(g)⁻¹` for all `g` and the configurations `U` with values in `G`
+(`LatticeKappa.IsGField`).  This is the covariance of the maps built from the data of a step,
+which are defined at the gauge fields only; a covariant family (`IsTranslationCovariant`) is
+covariant at the gauge fields (`IsTranslationCovariant.isGaugeTranslationCovariant`). -/
+structure IsGaugeTranslationCovariant (A : Config N n → W →ₗ[ℝ] W') : Prop where
+  /-- `A(θ_{-φ g} U) = σ(g) A(U) ρ(g)⁻¹` at the gauge fields `U`. -/
+  apply_translate (g : Multiplicative H) {U : Config N n} (hU : LatticeKappa.IsGField G U) :
+    A (translate U (-φ g.toAdd)) = ρ.linHom σ g (A U)
+
+/-- **A covariant family is covariant at the gauge fields.** -/
+theorem IsTranslationCovariant.isGaugeTranslationCovariant (hA : IsTranslationCovariant φ ρ σ A) :
+    IsGaugeTranslationCovariant G φ ρ σ A :=
+  ⟨fun g U _ ↦ hA.apply_translate g U⟩
+
 end Covariant
 
-/-! ### The operators of the levels and of the cosets -/
-
-section Operators
-
-variable (hG) (φ : H →+ Site n)
-
-/-- **The covariant derivative is covariant under all the translations** (Core
-`def:differences`; `D0L_translate`): `D_{θ_{-t} U} = θ_t D_U θ_t⁻¹`. -/
-theorem isTranslationCovariant_covariantDerivative (a : ℂ) :
-    IsTranslationCovariant φ (siteTranslationRep φ hG) (bondTranslationRep φ hG)
-      (covariantDerivative hG a (n := n)) :=
-  ⟨fun g U ↦ eq_linHom_apply_iff.2 <| compressForm01L2_comp_siteTranslationRep φ φ g fun l ↦ by
-    have hl : (fun x ↦ l (φ g.toAdd + x)) = fun x ↦ l (x - -φ g.toAdd) :=
-      funext fun x ↦ by rw [sub_neg_eq_add, add_comm]
-    change SequenceOperators.D0L a _ _ = fun μ x ↦ SequenceOperators.D0L a U l μ _
-    rw [hl, D0L_translate]
-    funext μ x
-    rw [translateForm_apply, sub_neg_eq_add, add_comm]⟩
-
-variable [NeZero n] [Fintype H] (ψ₀ : AddChar H ℂ)
-
-/-- **The ghost operator of the cosets `Dᵀ D + P₀` is covariant under all the translations**:
-`D` is covariant, and `P₀` commutes with the translations. -/
-theorem isTranslationCovariant_cosetGhostOperator :
-    IsTranslationCovariant φ (siteTranslationRep φ hG) (siteTranslationRep φ hG)
-      (cosetGhostOperator hG φ ψ₀ (n := n)) :=
-  have hD := isTranslationCovariant_covariantDerivative hG φ 1
-  ((hD.adjoint isUnitary_siteTranslationRep isUnitary_bondTranslationRep).comp hD).add
-    (.const (isIntertwiningMap_realBlochProj _ ψ₀ _))
-
-/-- **The projection of the cosets `Π̃ = D (Dᵀ D + P₀)⁻¹ Dᵀ` is covariant under all the
-translations.** -/
-theorem isTranslationCovariant_cosetRangeProj :
-    IsTranslationCovariant φ (bondTranslationRep φ hG) (bondTranslationRep φ hG)
-      (cosetRangeProj hG φ ψ₀ (n := n)) :=
-  have hD := isTranslationCovariant_covariantDerivative hG φ 1
-  hD.comp ((isTranslationCovariant_cosetGhostOperator hG φ ψ₀).ringInverse.comp
-    (hD.adjoint isUnitary_siteTranslationRep isUnitary_bondTranslationRep))
-
-/-- `1 - Π̃` is covariant under all the translations. -/
-theorem isTranslationCovariant_one_sub_cosetRangeProj :
-    IsTranslationCovariant φ (bondTranslationRep φ hG) (bondTranslationRep φ hG)
-      fun U : Config N n ↦ 1 - cosetRangeProj hG φ ψ₀ U :=
-  (IsTranslationCovariant.one φ _).sub (isTranslationCovariant_cosetRangeProj hG φ ψ₀)
-
-variable [NeZero N]
-
-omit [Fintype H] in
-/-- **The Hessian is covariant under all the translations** (Core `def:hessian`;
-`hessLin_translate`): `Δ(θ_{-t} U) = θ_t Δ(U) θ_t⁻¹`. -/
-theorem isTranslationCovariant_levelHessian :
-    IsTranslationCovariant φ (bondTranslationRep φ hG) (bondTranslationRep φ hG)
-      (levelHessian hG (n := n)) :=
-  ⟨fun g U ↦ eq_linHom_apply_iff.2 <| compressForm1L2_comp_bondTranslationRep φ φ g fun B ↦ by
-    have hB : (fun μ x ↦ B μ (φ g.toAdd + x)) = translateForm (-φ g.toAdd) B :=
-      funext fun μ ↦ funext fun x ↦ by rw [translateForm_apply, sub_neg_eq_add, add_comm]
-    change hessLin 1 hG one_ne_zero _ _ = fun μ x ↦ hessLin 1 hG one_ne_zero U B μ _
-    rw [hB, hessLin_translate]
-    funext μ x
-    rw [translateForm_apply, sub_neg_eq_add, add_comm]⟩
-
-/-- **The Feynman operator of the cosets `(1 - Π̃)ᵀ 𝐇 (1 - Π̃) + D Dᵀ + Q₀` is covariant under
-all the translations.** -/
-theorem isTranslationCovariant_cosetFeynmanOperator :
-    IsTranslationCovariant φ (bondTranslationRep φ hG) (bondTranslationRep φ hG)
-      (cosetFeynmanOperator hG φ ψ₀ (n := n)) :=
-  have hD := isTranslationCovariant_covariantDerivative hG φ 1
-  have hP := isTranslationCovariant_one_sub_cosetRangeProj hG φ ψ₀
-  (((hP.adjoint isUnitary_bondTranslationRep isUnitary_bondTranslationRep).comp
-    ((isTranslationCovariant_levelHessian hG φ).comp hP)).add
-    (hD.comp (hD.adjoint isUnitary_siteTranslationRep isUnitary_bondTranslationRep))).add
-    (.const (isIntertwiningMap_realBlochProj _ ψ₀ _))
-
-/-- **The Feynman gauge operator of the cosets `𝐇 + D Dᵀ + Q₀` is covariant under all the
-translations.** -/
-theorem isTranslationCovariant_cosetFeynmanGaugeOperator :
-    IsTranslationCovariant φ (bondTranslationRep φ hG) (bondTranslationRep φ hG)
-      (cosetFeynmanGaugeOperator hG φ ψ₀ (n := n)) :=
-  have hD := isTranslationCovariant_covariantDerivative hG φ 1
-  ((isTranslationCovariant_levelHessian hG φ).add
-    (hD.comp (hD.adjoint isUnitary_siteTranslationRep isUnitary_bondTranslationRep))).add
-    (.const (isIntertwiningMap_realBlochProj _ ψ₀ _))
-
-/-- **The Schur Hessian of the cosets `𝐇 - 𝐇 (1 - Π̃) Δ̃⁻¹ (1 - Π̃)ᵀ 𝐇` is covariant under all the
-translations.** -/
-theorem isTranslationCovariant_cosetSchurHessian :
-    IsTranslationCovariant φ (bondTranslationRep φ hG) (bondTranslationRep φ hG)
-      (cosetSchurHessian hG φ ψ₀ (n := n)) :=
-  have hH := isTranslationCovariant_levelHessian hG φ
-  have hP := isTranslationCovariant_one_sub_cosetRangeProj hG φ ψ₀
-  hH.sub (hH.comp (hP.comp ((isTranslationCovariant_cosetFeynmanOperator hG φ ψ₀).ringInverse.comp
-    ((hP.adjoint isUnitary_bondTranslationRep isUnitary_bondTranslationRep).comp hH))))
-
-/-- **The factor `1 + Γ̃⁻¹ Γ̃⁻¹ Dᵀ 𝐇̃_S D` of the Feynman gauge determinant on the `0`-forms is
-covariant under all the translations.** -/
-theorem isTranslationCovariant_cosetFeynmanGaugeFactor :
-    IsTranslationCovariant φ (siteTranslationRep φ hG) (siteTranslationRep φ hG)
-      (cosetFeynmanGaugeFactor hG φ ψ₀ (n := n)) :=
-  have hD := isTranslationCovariant_covariantDerivative hG φ 1
-  have hΓ := (isTranslationCovariant_cosetGhostOperator hG φ ψ₀).ringInverse
-  (IsTranslationCovariant.one φ _).add (hΓ.comp (hΓ.comp
-    ((hD.adjoint isUnitary_siteTranslationRep isUnitary_bondTranslationRep).comp
-      ((isTranslationCovariant_cosetSchurHessian hG φ ψ₀).comp hD))))
-
-end Operators
 
 end CoreLean.WilsonLoop

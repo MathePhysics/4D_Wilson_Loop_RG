@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.Minimiser
 public import CoreLean.WilsonLoop.Core.SmallOldComponents
 public import CoreLean.WilsonLoop.Lattice.FieldVariation
 
-@[expose] public section
-
 /-!
 # The minimiser with free data
 
@@ -14,7 +12,7 @@ The operation `𝐑` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `se
 integrates out the field of a small and old component about the configuration of least action in
 which the field of the last scale is prescribed outside a box and free inside it
 (`sec:free-data`).  This file defines that configuration, the extensions of an outer field into a
-box, and the critical points among them, and states `prop:free-data`.
+box, and the critical points among them. `FreeDataExistence` states `prop:free-data`.
 
 ## The definitions of the Core
 
@@ -47,6 +45,8 @@ orbit of the gauge transformations of the points of `T^{(n)}` in `Λ`, and they 
 * `CoreLean.WilsonLoop.CubeTestParams.criticalSmallSet`: the critical `s`-small fields.
 * `CoreLean.WilsonLoop.CubeTestParams.HasFreeCriticalOrbit`: the critical orbit exists.
 * `CoreLean.WilsonLoop.CubeSystem.IsFreeDataRegion`: the regions `Z ⊃ Λ` of `prop:free-data`.
+* `CoreLean.WilsonLoop.CubeTestParams.IsFreeDataFamily`: the properties of the function `B(B')` of
+  `prop:free-data`(iii).
 * `CoreLean.WilsonLoop.CubeTestParams.FreeDataProperty`: the conclusions (i)–(iii) of
   `prop:free-data` at given numbers.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsFreeDataConstants`: the numbers `c₉`, `B₈` of
@@ -58,13 +58,8 @@ orbit of the gauge transformations of the points of `T^{(n)}` in `Λ`, and they 
 
 * `CoreLean.WilsonLoop.CubeTestParams.freeMinimiser_spec`, `measurable_freeMinimiser`: where it
   is defined `U_{n,Z}` is minimal and in the axial gauge; it is a Borel function of the field.
-* `CoreLean.WilsonLoop.CubeTestParams.isFreeMinimiserContinuous` (sorried): `U_{n,Z}` is
-  continuous up to gauge where it is defined, under the conclusion of `thm:minimiser` on `Z`.
 * `CoreLean.WilsonLoop.Scales.isClosed_setOf_plaqSmallOn`, `Scales.boxGauges_smul_of_notMem`,
   `Scales.isClosed_smallExtensions`.
-* `CoreLean.WilsonLoop.free_data`: `prop:free-data` (sorried): its numbers `c₉`, `B₈` exist.
-* `CoreLean.WilsonLoop.exists_isFreeDataConstants_isCriticalClosedConstants` (sorried): they can
-  be chosen so that the critical small fields form a closed set (from `lem:data-action`(i)).
 
 ## Implementation notes
 
@@ -82,11 +77,11 @@ orbit of the gauge transformations of the points of `T^{(n)}` in `Λ`, and they 
   in a box with sides shorter than the torus (`CubeSystem.IsFreeDataRegion.inShortBox`); the note
   at that field says why (ledger #481, tentative).
 * **The constants.**  The smallness `c₉ M^{-10}` of the extensions is a parameter `s` of the
-  definitions; `free_data` chooses `c₉` and `B₈` for every system of numbers `K` of
-  `thm:minimiser` and every block size `M_c` of the minimal sequences with `R₂ M₁ ≤ M_c ≤ M₂`
-  (the Core fixes both as functions of `L` and `G`).
+  definitions; `free_data` in `FreeDataExistence` chooses `c₉` and `B₈` for the numbers `K` of
+  `thm:minimiser` beyond some thresholds and every block size `M_c` of the minimal sequences which
+  is large in terms of `K` (the Core fixes both as functions of `L` and `G`).
 * **The group.**  `CubeTestParams.measurable_freeMinimiser` does not assume the group connected;
-  the sorried statements, and the statements derived from them (`free_data`), keep the Core's
+  the existence statements in `FreeDataExistence` keep the Core's
   compact connected group (`sec:group`), as the typeclass `[ConnectedSpace G.carrier]`.
 
 ## References
@@ -94,6 +89,8 @@ orbit of the gauge transformations of the points of `T^{(n)}` in `Λ`, and they 
 * Core, `sec:free-data`, `prop:free-data`, `def:cube-minimiser`, `def:minimal-sequence`,
   `thm:minimiser`, `thm:support`, `def:axial-gauge`, `lem:data-action`, `lem:cube-gauge`.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -123,6 +120,13 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (P : CubeT
 abbrev freeSeq : DomainSeq C.toScales P.eMc P.heMc 27 :=
   minimalSeq C.toScales P.eMc P.M₁ Z P.heMc n hn
 
+omit [CompactSpace G.carrier] in
+/-- The minimal sequence of the order `n` of `Z` has no domain of the order `n + 1`, so no layers
+above `n` (Core, `def:minimal-sequence`). -/
+@[simp]
+theorem freeSeq_Ω_succ : (P.freeSeq n hn Z).Ω (n + 1) = ∅ :=
+  minimalΩ_of_lt n.lt_succ_self
+
 /-- **`U_{n,Z}(V_n)` is defined** (Core, `sec:free-data`, as in `def:cube-minimiser`(ii)): the
 data `M^i(Q^{s*}_n V_n)` on the layers of the minimal sequence of `Z` of the order `n` are regular
 on `Z` with the constant `a^v_1`, and a minimal field for them in the axial gauge exists
@@ -136,6 +140,13 @@ configuration on the support `Z`, in the axial gauge for the rule `𝔱`, of the
 `def:cube-minimiser`(ii); the junk value `1` where it is not defined (`IsFreeDefined`). -/
 def freeMinimiser (V : GField G (C.cellNum n)) : SupportField G Z :=
   axialMinimiser P.hr (P.freeSeq n hn Z) Z P.hG 𝔱 P.a₀v P.a₁v (cubeData C P.hr n hn V)
+
+/-- `U_{n,Z}(V_n)` as a supported configuration of the minimal sequence of `Z` (Core
+`sec:free-data`, `thm:support`), the form in which the theorems on a support read it. -/
+def freeSupported (V : GField G (C.cellNum n)) :
+    RetainedVariational.SupportedConfig (P.freeSeq n hn Z).toSeqDom
+      (Site.cast (P.freeSeq n hn Z).size_eq_N0 '' (Z : Set (Site C.size))) N :=
+  (P.freeMinimiser 𝔱 n hn Z V).toSupported _ (P.freeSeq n hn Z).size_eq_N0
 
 /-- **The least action as a function of the field**, `V ↦ A_Z(U_{n,Z}(V))` (Core,
 `prop:free-data`(i)). -/
@@ -171,33 +182,19 @@ theorem measurable_freeMinimiser (hRM : 2 * C.L ≤ 27 * C.L ^ P.eMc)
     (measurable_pi_iff.2 (measurable_cubeData C P.hr n hn))
 
 variable (P 𝔱 n hn Z) in
-/-- **`U_{n,Z}` is continuous up to gauge where it is defined** (Core, `thm:minimiser`, the
-background being "a continuous function of the data where it is defined", l.14979 in the proof of
-`lem:step-term`): the fields at which `U_{n,Z}` is defined form a closed set, and on it the
+/-- **`U_{n,Z}` is continuous up to gauge where it is defined** (Core, `thm:minimiser`; the proof of
+`lem:step-term` uses that the background and the terms are "continuous functions of the data where
+they are defined"): the fields at which `U_{n,Z}` is defined form a closed set, and on it the
 plaquette deviations `|U_{n,Z}(V)(∂p) - 1|`, which do not depend on the choice of the minimiser in
 its gauge orbit, are continuous functions of the field.  This is what the tests of the box need
-to be Borel (`lowerSemicontinuous_boxTest`). -/
+to be Borel (`lowerSemicontinuous_boxTest`).  That it holds under the conclusion of `thm:minimiser`
+on `Z` is `isFreeMinimiserContinuous` (`Core/FreeMinimiserContinuity.lean`). -/
 structure IsFreeMinimiserContinuous : Prop where
   /-- The fields at which `U_{n,Z}` is defined form a closed set. -/
   isClosed : IsClosed {V | P.IsFreeDefined 𝔱 n hn Z V}
   /-- The plaquette deviations of `U_{n,Z}` are continuous where it is defined. -/
   continuousOn_plaqDev : ∀ p, ContinuousOn
     (fun V ↦ plaqDev ((P.freeMinimiser 𝔱 n hn Z V).extend 1) p) {V | P.IsFreeDefined 𝔱 n hn Z V}
-
-variable (P 𝔱 n hn Z) in
-/-- **`U_{n,Z}` is continuous up to gauge where it is defined** (Core, `thm:minimiser`, l.14979),
-under the hypotheses of `measurable_freeMinimiser`: the conclusion `MinimalOrbit` of
-`thm:minimiser` on `Z`, which makes the minimal configuration unique up to gauge where the data
-are regular, so that its gauge invariant plaquette deviations are determined by the data and, the
-minimisers forming a closed graph over a compact set, depend continuously on them. -/
-theorem isFreeMinimiserContinuous [NeZero N] [ConnectedSpace G.carrier]
-    (hRM : 2 * C.L ≤ 27 * C.L ^ P.eMc)
-    (hWL : (P.freeSeq n hn Z).ContainsLayerBlocks Z) (hW : (P.freeSeq n hn Z).ContainsΩOneBonds Z)
-    {B₃ : ℝ} (H : MinimalOrbit P.hr (P.freeSeq n hn Z) Z P.hG P.a₀v P.a₁v B₃) (ha₁ : 0 ≤ P.a₁v)
-    (hO : ∀ V, constraintSet P.hr (P.freeSeq n hn Z) Z P.hG P.a₀v V ⊆
-      avgDomainOn P.hr (P.freeSeq n hn Z) Z V) :
-    P.IsFreeMinimiserContinuous 𝔱 n hn Z := by
-  sorry
 
 /-- Where `U_{n,Z}` is defined and continuous up to gauge, its plaquette value
 `(a_n/a₀)² sup_{p ⊂ T} |U_{n,Z}(V)(∂p) - 1|` is a continuous function of the field. -/
@@ -298,6 +295,23 @@ theorem plaqSmallOn_iff {Z : Finset (Site S.size)} {s : ℝ} {V : GField G (S.ce
   rw [mem_plaquettesIn, and_imp]
   exact imp_congr_right fun _ ↦ imp_congr plaqCorners_subset_pointsIn_iff Iff.rfl
 
+/-- The bound of the plaquettes of a field in `Z` is gauge invariant. -/
+theorem plaqSmallOn_smul_iff {Z : Finset (Site S.size)} {s : ℝ}
+    (u : GaugeTransform G.carrier (S.cellNum n)) {V : GField G (S.cellNum n)} :
+    S.PlaqSmallOn n hn Z s (u • V) ↔ S.PlaqSmallOn n hn Z s V :=
+  forall₂_congr fun p _ ↦ iff_of_eq (congrArg (fun t : NNReal ↦ (t : ℝ) ≤ s) (plaqDev_gauge V u p))
+
+/-- **The averages of the order `n` of a gauge field with plaquettes at most `α₀ (a₀/a_n)²` in `X`
+have plaquettes at most `2 α₀`** (Core `prop:regular-averages`(ii)), on a union `X` of cells. -/
+theorem plaqSmallOn_fieldAverage [CompactSpace G.carrier] [NeZero N] {r : ℝ}
+    (hr : G.IsLogRadius r) (hn : n ≤ S.k) {X : Finset (Site S.size)}
+    (hX : (S.cells n hn).IsUnion X) {α₀ : ℝ} (hα₀ : 0 ≤ α₀) (hα : α₀ ≤ regAvgSmallConst G r S.L)
+    {U : GField G S.size}
+    (hU : ∀ p ∈ plaquettesIn X, (plaqDev U p : ℝ) ≤ α₀ * (S.spacing 0 / S.spacing n) ^ 2) :
+    S.PlaqSmallOn n hn X (2 * α₀) (fieldAverage S hr n hn U) :=
+  plaqSmallOn_iff.2 fun p _ hp ↦ plaqDev_fieldAverage_le_two_mul_of_cells S hr hn hX le_rfl
+    hα₀ hα (fun _ _ _ hx ↦ plaqDev_le_of_forall_mem_plaquettesIn (by positivity) hU hx) p hp
+
 /-! ### The gauge transformations of the points of a box -/
 
 variable (S n hn G)
@@ -388,9 +402,9 @@ def freeCriticalSet (V : GField G (C.cellNum n)) : Set (GField G (C.cellNum n)) 
 `Z` are at most `s` and at which `V ↦ A_Z(U_{n,Z}(V))` is critical for the variations of the field
 on `𝖻_Λ`.  The critical small extensions of an outer field are its extensions in this set
 (`freeCriticalSet_eq_inter`).  That it is closed for the Core's `s = c₉ M^{-10}`
-(`MinimiserConstants.IsCriticalClosedConstants`) is owed
-(`exists_isFreeDataConstants_isCriticalClosedConstants`); it makes the background of the box
-Borel (`CubeTestParams.measurable_boxBackground_of_isClosed`). -/
+(`MinimiserConstants.IsCriticalClosedConstants`) is proved with the
+proposition (`exists_isFreeDataConstants_isCriticalClosedConstants` in `FreeDataExistence`); it
+makes the background of the box Borel (`CubeTestParams.measurable_boxBackground_of_isClosed`). -/
 def criticalSmallSet : Set (GField G (C.cellNum n)) :=
   {W | C.PlaqSmallOn n hn Z s W ∧
     GField.IsCriticalOn (C.bondsMeeting n hn Λ) (P.freeAction 𝔱 n hn Z) W}
@@ -451,8 +465,9 @@ structure IsFreeDataRegion (C : CubeSystem) (n : ℕ) (hn : n ≤ C.k) (Z Λ : F
   The Core's proof uses that the region does not wrap: the gauge step of `prop:free-data`,
   `lem:box-gauges`(i) applied on `Z` (whose tree needs the box shorter than the torus, as in
   `lem:cube-gauge`: `ℓ a_j < ℓ_𝕋`), and `lem:free-hessian`.  Its statements (`prop:free-data`,
-  `prop:box-general`, `prop:box-background`) do not say so, and no standing assumption gives it.
-  Whether those statements fail without it is open (ledger #481, tentative). -/
+  `prop:box-general`, `prop:box-background`) do not say so; at the components `Z = X` of the
+  operation `𝐑` it holds by our reading of the cube of `def:treated-components`(i)
+  (`Label.IsSmallOld.inShortBox`, ledger #481, tentative). -/
   inShortBox : Cubes.InShortBox Z
   isBox_box : Cubes.IsBox Λ
   nonempty : Λ.Nonempty
@@ -469,6 +484,24 @@ namespace CubeTestParams
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (P : CubeTestParams C G)
   (𝔱 : TransportRule G C.toScales) (n : ℕ) (hn : n ≤ C.k) (Z Λ : Finset (Site C.size))
+
+/-- **The function `B(B')` of `prop:free-data`(iii)** (Core) for the outer field `V`, its extension
+`V^e`, the radius `ε` of the polydisc and the bound `β` (the Core's `B₈ M⁶ ε`): a function of the
+fields `B'` on the outer bonds with values in `𝔤^c` and `‖B'‖_∞ ≤ ε`, with values in the fields on
+`𝖻_Λ` with values in `𝔤^c`, holomorphic, `0` on `𝗀_Λ` and at most `β`, such that for `B'` with
+values in `𝔤` the field `e^{iB(B')} e^{iB'} V^e` is in the critical orbit of the outer field
+`e^{iB'} V`. -/
+structure IsFreeDataFamily (s : ℝ) (V Ve : GField G (C.cellNum n)) (ε β : ℝ)
+    (Bf : (C.outerBonds n hn Z Λ → GaugeGroup.lieCSubmodule P.hG) →
+      C.bondsMeeting n hn Λ → GaugeGroup.lieCSubmodule P.hG) : Prop where
+  differentiableOn : DifferentiableOn ℂ Bf (Metric.closedBall 0 ε)
+  eq_zero_of_mem_entryBonds : ∀ B', ‖B'‖ ≤ ε → ∀ c, c.1 ∈ C.entryBonds n hn Λ → Bf B' c = 0
+  norm_le : ∀ B', ‖B'‖ ≤ ε → ‖Bf B'‖ ≤ β
+  mem_freeCriticalSet : ∀ B' : C.outerBonds n hn Z Λ → G.lie, (∀ c, ‖(B' c : Mat)‖ ≤ ε) →
+    ∃ B : C.bondsMeeting n hn Λ → G.lie,
+      (∀ c, (B c : Mat) = Bf (fun c ↦ ⟨B' c, GaugeGroup.lie_subset_lieC (B' c).2⟩) c) ∧
+      GField.vary _ B 1 (GField.vary _ B' 1 Ve) ∈
+        P.freeCriticalSet 𝔱 n hn Z Λ s (GField.vary _ B' 1 V)
 
 /-- **The conclusion of `prop:free-data`** (Core) for the outer field `V`, an extension `V^e` of it
 whose plaquettes in `Z` are at most `ε`, the smallness `s` of the extensions (the Core's
@@ -494,20 +527,12 @@ structure FreeDataProperty (V Ve : GField G (C.cellNum n)) (ε s B₈ : ℝ) : P
   /-- (ii) Every element of the orbit has plaquettes in `Z` of at most `B₈ M⁶ ε`. -/
   plaqSmallOn : ∀ W ∈ P.freeCriticalSet 𝔱 n hn Z Λ s V,
     C.PlaqSmallOn n hn Z (B₈ * (C.M : ℝ) ^ 6 * ε) W
-  /-- (iii) For `B'` on the bonds of `T^{(n)}` in `Z` with no end in `Λ`, with values in `𝔤^c` and
+  /-- (iii) (`IsFreeDataFamily`) For `B'` on the bonds of `T^{(n)}` in `Z` with no end in `Λ`, with
+  values in `𝔤^c` and
   `‖B'‖_∞ ≤ ε`, there is `B(B')` on `𝖻_Λ` with values in `𝔤^c`, vanishing on `𝗀_Λ`, holomorphic in
   `B'`, with `‖B(B')‖_∞ ≤ B₈ M⁶ ε`, such that for `B'` with values in `𝔤` the field
   `e^{iB(B')} e^{iB'} V^e` is in the critical orbit of the outer field `e^{iB'} V_n`. -/
-  holomorphic : ∃ Bf : (C.outerBonds n hn Z Λ → GaugeGroup.lieCSubmodule P.hG) →
-      C.bondsMeeting n hn Λ → GaugeGroup.lieCSubmodule P.hG,
-    DifferentiableOn ℂ Bf {B' | ∀ c, ‖(B' c : Mat)‖ ≤ ε} ∧
-    (∀ B', (∀ c, ‖(B' c : Mat)‖ ≤ ε) → ∀ c, c.1 ∈ C.entryBonds n hn Λ → Bf B' c = 0) ∧
-    (∀ B', (∀ c, ‖(B' c : Mat)‖ ≤ ε) → ∀ c, ‖(Bf B' c : Mat)‖ ≤ B₈ * (C.M : ℝ) ^ 6 * ε) ∧
-    ∀ B' : C.outerBonds n hn Z Λ → G.lie, (∀ c, ‖(B' c : Mat)‖ ≤ ε) →
-      ∃ B : C.bondsMeeting n hn Λ → G.lie,
-        (∀ c, (B c : Mat) = Bf (fun c ↦ ⟨B' c, GaugeGroup.lie_subset_lieC (B' c).2⟩) c) ∧
-        GField.vary _ B 1 (GField.vary _ B' 1 Ve) ∈
-          P.freeCriticalSet 𝔱 n hn Z Λ s (GField.vary _ B' 1 V)
+  holomorphic : ∃ Bf, P.IsFreeDataFamily 𝔱 n hn Z Λ s V Ve ε (B₈ * (C.M : ℝ) ^ 6 * ε) Bf
 
 end CubeTestParams
 
@@ -545,7 +570,7 @@ form a closed set.
 For large `s` this need not hold: `A_Z(U_{n,Z})` is the junk value `0` where `U_{n,Z}` is not
 defined, so that every `s`-small field there is critical.  The numbers `c₉` for which it holds
 together with `IsFreeDataConstants` are given by
-`exists_isFreeDataConstants_isCriticalClosedConstants`. -/
+`exists_isFreeDataConstants_isCriticalClosedConstants` in `FreeDataExistence`. -/
 structure MinimiserConstants.IsCriticalClosedConstants {r : ℝ} {L : ℕ}
     (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput) (eMc : ℕ) (c₉ : ℝ) :
     Prop where
@@ -554,48 +579,6 @@ structure MinimiserConstants.IsCriticalClosedConstants {r : ℝ} {L : ℕ}
     ∀ (Z Λ : Finset (Site C.size)), C.IsFreeDataRegion n hn Z Λ →
     ∀ s : ℝ, 0 ≤ s → s ≤ c₉ * (C.M : ℝ)⁻¹ ^ 10 →
     IsClosed ((K.cubeTestParams hr hG C eMc heMc).criticalSmallSet 𝔱 n hn Z Λ s)
-
-/-- **`prop:free-data` with closed critical small fields** (owed; implicit in the Core): there
-are numbers `c₉`, `B₈` of `prop:free-data` (`MinimiserConstants.IsFreeDataConstants`) at which the
-critical small fields form a closed set (`MinimiserConstants.IsCriticalClosedConstants`).  This
-implies `free_data`, and the `c₉` of the later sections is to be taken from it.
-
-The source is `lem:data-action`(i) (with `thm:minimiser` and `thm:background-field`): the data of
-an `s`-small field are regular with the constant `s` (the averages of its straight extension, as
-for `U^e` in the proof of `prop:free-data`), so that for `c₉` small `U_{n,Z}` is defined near it
-and the least action is a holomorphic function `Φ` of the variation of the data; its derivative
-is continuous, so that the critical points form a closed subset of the closed set of the `s`-small
-fields.  The Core's `c₉` is chosen small enough for its proof of `prop:free-data`, and this asks
-only more smallness of it; for large `s` the closedness need not hold
-(`MinimiserConstants.IsCriticalClosedConstants`).
-
-This closedness makes the background `V^r_Λ` of the box Borel
-(`CubeTestParams.measurable_boxBackground_of_isClosed`, ledger #669); at the box `Λ_X` of a small
-and old component, a region with `IsFreeDataRegion`, this is `Label.IsSmallOld.isBoxMeanMeasurable`
-(`Core/TreatedBoxRegion.lean`). -/
-theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} [ConnectedSpace G.carrier]
-    (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
-    (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ)
-    (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) :
-    ∃ c₉ B₈ : ℝ,
-      K.IsFreeDataConstants hr hG eMc c₉ B₈ ∧ K.IsCriticalClosedConstants hr hG eMc c₉ := by
-  sorry
-
-/-- **`prop:free-data`** (Core, the minimiser with free data): for every system of numbers `K` of
-`thm:minimiser` at which its conclusion holds, and every block size `M_c = L^{eMc}` of the minimal
-sequences with `R₂ M₁ ≤ M_c`, there are numbers `c₉ > 0` and `B₈ ≥ 1` of the proposition
-(`MinimiserConstants.IsFreeDataConstants`).
-
-The Core's numbers `c₉`, `B₈` depend on `L` and `G` only; here they may depend on `K` and `M_c`,
-which the Core fixes as functions of `L` and `G`.  It follows from the stronger
-`exists_isFreeDataConstants_isCriticalClosedConstants`. -/
-theorem free_data {r : ℝ} [ConnectedSpace G.carrier]
-    (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (K : MinimiserConstants G r L)
-    (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) :
-    ∃ c₉ B₈ : ℝ, K.IsFreeDataConstants hr hG eMc c₉ B₈ :=
-  let ⟨c₉, B₈, h, _⟩ :=
-    exists_isFreeDataConstants_isCriticalClosedConstants hr hG K hK eMc hMc
-  ⟨c₉, B₈, h⟩
 
 end WilsonLoop
 

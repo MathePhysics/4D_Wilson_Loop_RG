@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StepInnerIntegral
 public import CoreLean.WilsonLoop.Lattice.ComplexTransport
 
-@[expose] public section
-
 /-!
 # The block field `e^{iB'}V^{(n)}` of a step and its minimal configuration
 
@@ -23,8 +21,8 @@ values in `𝔤`, the block field and the minimal configuration at its data.
 
 ## Main definitions
 
-In the namespace `HistoryTests.BoundaryChangeStep`, for a step `S` of the order `n`:
-* `S.evaluationField`: the field `V^{(n)} = M^n(U_{n+1})` of the step;
+In the namespace `HistoryTests.BoundaryChangeStep`, for a step `S` of the order `n` with the
+field `V^{(n)} = M^n(U_{n+1})` (`S.evaluationField`, `Core/BoundaryChangeStep.lean`):
 * `S.blockField B' hB'`: the block field, `e^{iB'}V^{(n)}` on `𝖻(Ω_{n+1})` and the field `V_n` of
   the step on the other bonds;
 * `S.blockData B' hB'`: the data of the step with the block field on the layer `n`;
@@ -61,6 +59,8 @@ In the namespace `HistoryTests.BoundaryChangeStep`, for a step `S` of the order 
 * Core, `def:step-setting`, `eq:evaluation-field`, `prop:action-fluctuation`, `eq:step-field`.
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), `sec:localisation-expansion`.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -141,7 +141,7 @@ theorem blockField_zero :
   by_cases hb : (μ, x) ∈ C.stepBonds hk σ.region
   · rw [S.blockField_apply_of_mem hb, GField.glue_of_mem hb, GField.restrict_apply]
     ext1
-    simp [GField.coe_move_apply]
+    simp
   · rw [S.blockField_apply_of_notMem hb, GField.glue_of_notMem hb]
 
 variable (B' hB')

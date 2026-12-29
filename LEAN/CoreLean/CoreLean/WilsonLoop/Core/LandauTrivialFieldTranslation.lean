@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LandauTrivialField
+public import CoreLean.WilsonLoop.Core.LandauFamilyMap
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
 
 /-!
@@ -20,10 +20,10 @@ critical field of the translated data; by the uniqueness of the Landau critical 
 * `CoreLean.RetainedVariational.LandauCriticalField.translate`: the translate of a Landau critical
   field of the data `e^{iY}` is a Landau critical field of the data `e^{i Y ∘ θ⁻¹}`.
 * `CoreLean.RetainedVariational.IsTrivialLandauFamily.translate`: the translate
-  `Y ↦ θ φ(Y ∘ θ)` of a trivial Landau family is one.
+  `Y ↦ θ φ(Y ∘ θ)` of a trivial Landau family is one, an instance of `IsLandauFamily.map`.
 * `CoreLean.RetainedVariational.exists_trivialLandauField_translate`: **the chosen family commutes
   with the translations** near `0` on the real rows, `𝓗(𝔟_{Y ∘ θ⁻¹}) = θ 𝓗(𝔟_Y)`, and so does its
-  configuration (`trivialLandauConfig`).
+  configuration (`trivialLandauConfig`), an instance of `exists_trivialLandauField_map`.
 
 ## Implementation notes
 
@@ -94,35 +94,32 @@ theorem LandauCriticalField.translate {hG : G.LieInput} (hGc : G.carrier ≤ G.c
     rw [h.relativeAverage_eq] at h2
     exact h2.trans h1.symm
 
+omit [NeZero N] in
+/-- The translation of the rows preserves the rows with values in `𝔤`. -/
+theorem forall_rowsTranslate_mem_lie_iff (Y : LBond S → Mat) :
+    (∀ c, rowsTranslate hd Y c ∈ G.lie) ↔ ∀ c, Y c ∈ G.lie := by
+  rw [rowsTranslate_apply]
+  exact ((idPerm.lbEquiv S hd).forall_congr_left (p := fun c ↦ Y c ∈ G.lie)).symm
+
 /-- **The translate of a trivial Landau family is one** (Core `thm:background-field`(ii)): for a
 trivial Landau family `φ`, the family `Y ↦ θ φ(Y ∘ θ)` is holomorphic at `0`, vanishes there, and
 is a Landau critical field of the data `e^{iY}` for the real rows near `0`
-(`LandauCriticalField.translate`). -/
+(`LandauCriticalField.translate`, `IsLandauFamily.map`). -/
 theorem IsTrivialLandauFamily.translate {hG : G.LieInput} (hGc : G.carrier ≤ G.complexified)
     {φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S)} (hφ : IsTrivialLandauFamily S hG φ) :
     IsTrivialLandauFamily S hG
-      (fun Y ↦ translateForm t (φ ((rowsTranslate hd).symm Y))) := by
-  obtain ⟨han, h0, hL⟩ := hφ
-  have ht : Tendsto (rowsTranslate (N := N) hd).symm (𝓝 0) (𝓝 0) := by
-    simpa using (rowsTranslate (N := N) hd).symm.continuous.tendsto 0
-  refine ⟨(translateForm t).analyticAt _ |>.comp (?_ : AnalyticAt ℂ _ _), by simp [h0], ?_⟩
-  · refine AnalyticAt.comp (by simpa using han) ((rowsTranslate hd).symm.analyticAt 0)
-  · filter_upwards [ht.eventually hL] with Y hY hYl
-    have hY' := (hY fun c ↦ ?_).translate hd hGc
-    · rwa [← rowsTranslate_apply, ContinuousLinearEquiv.apply_symm_apply] at hY'
-    · have e := rowsTranslate_apply hd ((rowsTranslate hd).symm Y)
-      rw [ContinuousLinearEquiv.apply_symm_apply] at e
-      have := hYl (idPerm.lbEquiv S hd c)
-      rwa [e, Function.comp_apply, Equiv.symm_apply_apply] at this
+      (fun Y ↦ translateForm t (φ ((rowsTranslate hd).symm Y))) :=
+  hφ.map (V₀' := 1) (U₀' := oneC) (rowsTranslate hd) (forall_rowsTranslate_mem_lie_iff hd)
+    (translateForm t).toContinuousLinearMap fun _ _ hA ↦ by
+      simpa only [rowsTranslate_apply, ContinuousLinearEquiv.coe_coe] using hA.translate hd hGc
 
 /-- **The Landau-gauge background field at the trivial base commutes with the translations**
 (Supplement `S-lem:top-taylor`(i), at the real rows near `0`; Core `thm:background-field`(ii)): for
 a closed connected group and every `L` there is a block size `M_c` such that on every sequence with
 `L`, block size `M ≥ M_c` and `R ≥ 27`, for every translation `θ` of the sequence, the chosen
 family satisfies `𝓗(𝔟_{Y ∘ θ⁻¹}) = θ 𝓗(𝔟_Y)` and `U(Y ∘ θ⁻¹) = θ U(Y)` for the real rows `Y`
-near `0`.  The translate of the chosen family is a trivial Landau family
-(`IsTrivialLandauFamily.translate`), so it agrees with the chosen family near `0`
-(`exists_trivialLandauField_spec`). -/
+near `0`: the translation preserves the trivial Landau families
+(`IsTrivialLandauFamily.translate`, `exists_trivialLandauField_map`). -/
 theorem exists_trivialLandauField_translate (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set GLN)) (L : ℕ) :
     ∃ Mc : ℕ, ∀ S : SeqDom, S.L = L → Mc ≤ S.L ^ S.mM → 27 ≤ S.R →
@@ -132,19 +129,16 @@ theorem exists_trivialLandauField_translate (hG : G.LieInput) (hGc : IsClosed G.
               translateForm t (trivialLandauField S hG Y) ∧
             trivialLandauConfig S hG (Y ∘ (idPerm.lbEquiv S hd).symm) =
               translate (trivialLandauConfig S hG Y) t := by
-  obtain ⟨Mc, _, -, hspec⟩ := exists_trivialLandauField_spec hG hGc hconn L
+  obtain ⟨Mc, hmap⟩ := exists_trivialLandauField_map hG hGc hconn L
   refine ⟨Mc, fun S hL hMc hR J t hd ↦ ?_⟩
-  obtain ⟨hfam, huniq, -⟩ := hspec S hL hMc hR
-  have hθ := huniq _ (hfam.translate hd (AverageHolo.carrier_le_complexified G hGc hconn))
-  have ht : Tendsto (rowsTranslate (N := N) hd) (𝓝 0) (𝓝 0) := by
-    simpa using (rowsTranslate (N := N) hd).continuous.tendsto 0
-  filter_upwards [ht.eventually hθ] with Y hY hYl
-  have hreal : ∀ c, rowsTranslate hd Y c ∈ G.lie := fun c ↦ by
-    rw [rowsTranslate_apply, Function.comp_apply]
-    exact hYl _
-  have hφ := hY hreal
-  rw [ContinuousLinearEquiv.symm_apply_apply, rowsTranslate_apply] at hφ
-  refine ⟨hφ.symm, ?_⟩
-  rw [trivialLandauConfig, trivialLandauConfig, ← hφ, moveC_oneC_translateForm]
+  filter_upwards [hmap S S hL hMc hR hL hMc hR (rowsTranslate hd)
+    (forall_rowsTranslate_mem_lie_iff hd) (translateForm t).toContinuousLinearMap
+    fun _ hφ ↦
+      hφ.translate hd (AverageHolo.carrier_le_complexified G hGc hconn)] with Y hY hYl
+  have hφ := hY hYl
+  rw [rowsTranslate_apply] at hφ
+  refine ⟨hφ, ?_⟩
+  rw [trivialLandauConfig, trivialLandauConfig, hφ]
+  exact moveC_oneC_translateForm _
 
 end CoreLean.RetainedVariational

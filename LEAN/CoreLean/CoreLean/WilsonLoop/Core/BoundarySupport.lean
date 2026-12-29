@@ -6,14 +6,13 @@ public import CoreLean.WilsonLoop.Core.SupportReach
 public import CoreLean.WilsonLoop.Core.CubeLayers
 public import CoreLean.WilsonLoop.Core.FinerGeometry
 
-@[expose] public section
-
 /-!
 # The supports of the boundary terms
 
 `lem:boundary-geometry`(i), (ii), and (v) (Core, `BALABAN_CORE.tex`), for a label of the order `n` and the region
 `Ω_{n+1}` of the step, which keeps a distance of at least `8 M R_{n+1} a_{n+1}` from `Z_n`.
 
+* `CoreLean.dist_centre_apply`: the distance of the centres of two cubes in a coordinate.
 * `CubeGrid.cd_le_linSize`: the indices of two cubes of a connected union `X` differ by at most `d(X) + 2`.
 * `Label.exists_dinf_le_of_mem_support`: (ii), the first statement, the points of `X^♮` off `X^{∼w}` lie near `Z_j`.
 * `Label.exists_link_support`: (i), the chains from the cubes of `Y^♮` to `X̂`.
@@ -21,9 +20,44 @@ public import CoreLean.WilsonLoop.Core.FinerGeometry
 * `Label.linSize_far`, `Label.linSize_separated`: (ii), the second statement, and (v).
 -/
 
+@[expose] public section
+
 open Finset
 
 noncomputable section
+
+/-- **The distance of the centres of two cubes in a coordinate** is the side times the distance of
+their indices on the circle. -/
+theorem CoreLean.dist_centre_apply {s : ℝ} (hs : 0 < s) {N : ℕ} [NeZero N]
+    (c c' : Fin 4 → ZMod N) (μ : Fin 4) :
+    dist (centre s N c μ) (centre s N c' μ) = s * Blocks.cd (c μ - c' μ) := by
+  have hN : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N)
+  -- the coordinate on the circle
+  set t : ℤ := (c μ - c' μ).valMinAbs with ht
+  obtain ⟨q, hq⟩ : ∃ q : ℤ, ((c μ).val : ℤ) - (c' μ).val = t + N * q := by
+    have h3 : (((((c μ).val : ℤ) - (c' μ).val - t : ℤ)) : ZMod N) = 0 := by
+      push_cast; rw [ht, ZMod.coe_valMinAbs]; simp
+    obtain ⟨q, hq⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 h3
+    exact ⟨q, by linarith only [hq]⟩
+  have h5 : (((s * (c μ).val : ℝ) : AddCircle (s * N)) -
+      ((s * (c' μ).val : ℝ) : AddCircle (s * N))) = ((s * t : ℝ) : AddCircle (s * N)) := by
+    rw [← AddCircle.coe_sub, ← sub_eq_zero, ← AddCircle.coe_sub, AddCircle.coe_eq_zero_iff]
+    refine ⟨q, ?_⟩
+    have h6 : ((c μ).val : ℝ) - (c' μ).val = t + N * q := by exact_mod_cast hq
+    rw [zsmul_eq_mul]
+    linear_combination (-s) * h6
+  rw [dist_eq_norm]
+  refine (congrArg norm h5).trans ?_
+  have h7 : |(t : ℝ)| ≤ N / 2 := by
+    have h8 := ZMod.natAbs_valMinAbs_le (c μ - c' μ)
+    have h9 : (t.natAbs : ℝ) ≤ (N : ℝ) / 2 := by
+      rw [le_div_iff₀ (by norm_num)]
+      exact_mod_cast (Nat.mul_le_mul_right 2 h8).trans (Nat.div_mul_le_self _ _)
+    rwa [Nat.cast_natAbs, Int.cast_abs] at h9
+  rw [(AddCircle.norm_coe_eq_abs_iff _ (by positivity)).2, abs_mul, abs_of_pos hs]
+  · unfold Blocks.cd; rw [Nat.cast_natAbs, Int.cast_abs]
+  · rw [abs_mul, abs_of_pos hs, abs_of_pos (mul_pos hs hN), mul_div_assoc]
+    exact mul_le_mul_of_nonneg_left h7 hs.le
 
 namespace CoreLean.WilsonLoop
 
@@ -37,41 +71,12 @@ variable {n : ℕ} [NeZero n] {g G : CubeGrid n}
 theorem cd_le_linSize {X : Finset g.Idx} (hX : IsConn X) {c c' : g.Idx} (hc : c ∈ X) (hc' : c' ∈ X) (μ : Fin 4) :
     (cd (c μ - c' μ) : ℝ) ≤ g.linSize X + 2 := by
   have hs : (0 : ℝ) < g.side := by exact_mod_cast g.side_pos
-  have hN : (0 : ℝ) < g.num := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne g.num)
   have hmem : ∀ a ∈ X, CoreLean.centre g.side g.num a ∈ cubes g.side g.num X := fun a ha =>
     Set.mem_iUnion₂.2 ⟨a, ha, Metric.mem_closedBall_self (by positivity)⟩
   have h1 := dist_le_size hs hX (hmem c hc) (hmem c' hc')
   rw [← linSize_eq_size g hX] at h1
   have h2 := (dist_le_pi_dist (CoreLean.centre g.side g.num c) (CoreLean.centre g.side g.num c') μ).trans h1
-  -- the coordinate on the circle
-  set t : ℤ := (c μ - c' μ).valMinAbs with ht
-  obtain ⟨q, hq⟩ : ∃ q : ℤ, ((c μ).val : ℤ) - (c' μ).val = t + g.num * q := by
-    have h3 : (((((c μ).val : ℤ) - (c' μ).val - t : ℤ)) : ZMod g.num) = 0 := by
-      push_cast; rw [ht, ZMod.coe_valMinAbs]; simp
-    obtain ⟨q, hq⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 h3
-    exact ⟨q, by linarith only [hq]⟩
-  have h4 : dist (CoreLean.centre g.side g.num c μ) (CoreLean.centre g.side g.num c' μ) = g.side * (cd (c μ - c' μ) : ℝ) := by
-    have h5 : ((((g.side : ℝ) * (c μ).val : ℝ) : AddCircle ((g.side : ℝ) * g.num)) -
-        (((g.side : ℝ) * (c' μ).val : ℝ) : AddCircle ((g.side : ℝ) * g.num))) =
-        (((g.side : ℝ) * t : ℝ) : AddCircle ((g.side : ℝ) * g.num)) := by
-      rw [← AddCircle.coe_sub, ← sub_eq_zero, ← AddCircle.coe_sub, AddCircle.coe_eq_zero_iff]
-      refine ⟨q, ?_⟩
-      have h6 : ((c μ).val : ℝ) - (c' μ).val = t + g.num * q := by exact_mod_cast hq
-      rw [zsmul_eq_mul]
-      linear_combination (-(g.side : ℝ)) * h6
-    rw [dist_eq_norm]
-    refine (congrArg norm h5).trans ?_
-    have h7 : |(t : ℝ)| ≤ g.num / 2 := by
-      have h8 := ZMod.natAbs_valMinAbs_le (c μ - c' μ)
-      have h9 : (t.natAbs : ℝ) ≤ (g.num : ℝ) / 2 := by
-        rw [le_div_iff₀ (by norm_num)]
-        exact_mod_cast (Nat.mul_le_mul_right 2 h8).trans (Nat.div_mul_le_self _ _)
-      rwa [Nat.cast_natAbs, Int.cast_abs] at h9
-    rw [(AddCircle.norm_coe_eq_abs_iff _ (by positivity)).2, abs_mul, abs_of_pos hs]
-    · unfold cd; rw [Nat.cast_natAbs, Int.cast_abs]
-    · rw [abs_mul, abs_of_pos hs, abs_of_pos (mul_pos hs hN), mul_div_assoc]
-      exact mul_le_mul_of_nonneg_left h7 hs.le
-  rw [h4] at h2
+  rw [dist_centre_apply hs] at h2
   exact le_of_mul_le_mul_left h2 hs
 
 /-- Two points with a distance of at most `r` sides lie in cubes within `r` layers. -/

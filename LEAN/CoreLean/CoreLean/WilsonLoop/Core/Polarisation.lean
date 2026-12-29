@@ -13,8 +13,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.PiCongr
 public import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
 
-@[expose] public section
-
 /-!
 # The polarisation of a function of the unit fields, and its coefficient
 
@@ -66,7 +64,7 @@ polarisation and the coefficient of an arbitrary function `F` of the unit fields
 
 * `polarisation_eq_deriv_deriv`: `Π(B₁, B₂)` is the mixed partial derivative of
   `eq:polarisation`, for `F` of class `C²` at `0`.
-* `polarisation_congr`: `Π` depends only on `F` near `0`.
+* `polarisation_congr`, `polarisationBeta_congr`: `Π` and `β(F)` depend only on `F` near `0`.
 * `polarisation_comm`, `polarisationCoeff_comm`: the symmetry `Π(b, b') = Π(b', b)`
   (`prop:polarisation`(ii), second part).
 * `polarisation_comp_continuousLinearEquiv`, `polarisationCoeff_perm`: the transport of the
@@ -82,6 +80,7 @@ polarisation and the coefficient of an arbitrary function `F` of the unit fields
 * `polarisation_single_single`, `polarisation_eq_sum`: **`def:polarisation`(ii)**:
   for a simple group and `F` invariant under the constant gauge transformations,
   `Π(B₁, B₂) = Σ_{b, b'} ⟨B₁(b), B₂(b')⟩ Π(b, b')`, with values in any real normed space.
+* `sum_norm_sq_bondGradient_le`: `Σ_b |(dλ)(b)|² ≤ 4d Σ_x |λ(x)|²`.
 * `planeWave_apply_eq_exp`: the plane wave of `q` is `x ↦ e^{ip·x}` with `p = momentum q`.
 * `vanishesOnGradients_of_polarisation`: the vanishing `Π(dλ, B) = 0` of the polarisation gives
   `prop:polarisation`(iii); `VanishesOnGradients.sum_smul_polarisationCoeff_right`: (iii) in the
@@ -121,6 +120,8 @@ polarisation and the coefficient of an arbitrary function `F` of the unit fields
 * Core, `def:polarisation`, `eq:polarisation`, `eq:coefficient`, `prop:polarisation`.
 * [WL] `eq:polarisation-coefficient`, `lem:invariant-forms`, `lem:zero-coupling-family`.
 -/
+
+@[expose] public section
 
 open Filter Module
 open scoped Topology
@@ -469,6 +470,13 @@ theorem polarisationCoeff_translate {F : (Fin d × (Fin d → ZMod n) → E) →
     one_smul] at h
   exact h
 
+/-- **The coefficient depends only on the germ at zero** ([WL] `eq:polarisation-coefficient`, Core
+`def:polarisation`). -/
+theorem polarisationBeta_congr {F G : (Fin (d + 2) × (Fin (d + 2) → ZMod n) → E) → W}
+    (h : F =ᶠ[𝓝 0] G) : polarisationBeta F = polarisationBeta G := by
+  simp only [polarisationBeta, polarisationMoment, polarisationKernel, polarisationCoeff,
+    polarisation_congr h]
+
 @[simp]
 theorem polarisationKernel_add_const (F : (Fin d × (Fin d → ZMod n) → E) → W) (c : W) :
     polarisationKernel (fun B ↦ F B + c) = polarisationKernel F := by
@@ -522,14 +530,20 @@ representatives in `(-π, π]` where the Core takes `[-π, π)`. -/
 def momentum (q : Fin d → ZMod n) : Fin d → ℝ :=
   fun i ↦ 2 * Real.pi * (q i).valMinAbs / n
 
-/-- The momenta lie in `[-π, π]^d`. -/
-theorem abs_momentum_le (q : Fin d → ZMod n) (i : Fin d) : |momentum q i| ≤ Real.pi := by
+/-- **The momenta lie in `(-π, π]^d`**, the representatives `ZMod.valMinAbs` lying in
+`(-n/2, n/2]`. -/
+theorem momentum_mem_Ioc (q : Fin d → ZMod n) (i : Fin d) :
+    momentum q i ∈ Set.Ioc (-Real.pi) Real.pi := by
   have hn : (0 : ℝ) < n := Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne n))
   have h := (q i).valMinAbs_mem_Ioc
   have h₁ : -(n : ℝ) < (q i).valMinAbs * 2 := by exact_mod_cast h.1
   have h₂ : ((q i).valMinAbs : ℝ) * 2 ≤ n := by exact_mod_cast h.2
-  rw [momentum, abs_le, le_div_iff₀ hn, div_le_iff₀ hn]
+  rw [momentum, Set.mem_Ioc, lt_div_iff₀ hn, div_le_iff₀ hn]
   constructor <;> nlinarith [Real.pi_pos]
+
+/-- The momenta lie in `[-π, π]^d`. -/
+theorem abs_momentum_le (q : Fin d → ZMod n) (i : Fin d) : |momentum q i| ≤ Real.pi :=
+  abs_le.2 ⟨(momentum_mem_Ioc q i).1.le, (momentum_mem_Ioc q i).2⟩
 
 /-- The momentum vanishes exactly at the label `0`. -/
 @[simp]
@@ -638,6 +652,26 @@ theorem star_bondGradient [StarAddMonoid M] (l : (Fin d → ZMod n) → M) :
     star (bondGradient M l) = bondGradient M (star l) := by
   ext b
   simp [bondGradient_apply, star_sub]
+
+/-- **The gradient is bounded**: `Σ_b |(dλ)(b)|² ≤ 4d Σ_x |λ(x)|²`, by
+`|u - v|² ≤ 2|u|² + 2|v|²` and the invariance of the sums under the translations. -/
+theorem sum_norm_sq_bondGradient_le {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (l : (Fin d → ZMod n) → F) :
+    ∑ b, ‖bondGradient F l b‖ ^ 2 ≤ 4 * d * ∑ x, ‖l x‖ ^ 2 := by
+  have h (μ : Fin d) : ∑ x, ‖bondGradient F l (μ, x)‖ ^ 2 ≤ 4 * ∑ x, ‖l x‖ ^ 2 := by
+    have hs : ∑ x, ‖l (x + Pi.single μ 1)‖ ^ 2 = ∑ x, ‖l x‖ ^ 2 :=
+      Fintype.sum_equiv (Equiv.addRight (Pi.single μ 1)) _ _ fun _ ↦ rfl
+    calc
+      _ ≤ ∑ x, (2 * ‖l (x + Pi.single μ 1)‖ ^ 2 + 2 * ‖l x‖ ^ 2) := by
+        refine Finset.sum_le_sum fun x _ ↦ ?_
+        rw [bondGradient_apply]
+        nlinarith [norm_sub_le (l (x + Pi.single μ 1)) (l x), norm_nonneg
+          (l (x + Pi.single μ 1) - l x), sq_nonneg (‖l (x + Pi.single μ 1)‖ - ‖l x‖)]
+      _ = _ := by rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hs]; ring
+  rw [Fintype.sum_prod_type]
+  refine (Finset.sum_le_sum fun μ _ ↦ h μ).trans_eq ?_
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  ring
 
 end Gradient
 

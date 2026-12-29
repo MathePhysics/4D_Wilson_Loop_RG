@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.LatticeTransport
 public import CoreLean.WilsonLoop.Core.Polarisation
 
-@[expose] public section
-
 /-!
 # The symmetries of the lattice on the unit fields, and the polarisation
 
@@ -35,7 +33,8 @@ satisfy `Π(hb, hb') = Π(b, b')` (Core `prop:polarisation`(ii)), with the exten
 * `LatticeSymm.fieldEquiv_mul`, `LatticeSymm.fieldEquiv_one`, `LatticeSymm.fieldEquivHom`: the
   action is a left action of the group of the symmetries, a homomorphism into the automorphisms.
 * `LatticeSymm.fieldEquiv_translation`: on the translations it is the translation `translateBond`
-  of the positive bonds of `Core/Polarisation.lean`.
+  of the positive bonds of `Core/Polarisation.lean`;
+  `LatticeSymm.fieldEquiv_translation_eq_self_iff`: the fields it fixes.
 * `PairOn.transport_ofConfig_one`, `PairOn.transport_ofConfig_one_lieSpace`: at the trivial
   configuration, the transport of pairs along `h` (Core `def:grid-maps`(iii)) acts on the
   `1`-forms by the same weighted permutation.
@@ -56,6 +55,8 @@ satisfy `Π(hb, hb') = Π(b, b')` (Core `prop:polarisation`(ii)), with the exten
 
 * Core, `prop:polarisation`(ii) and its proof, `def:grid-maps`(iii).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology
@@ -243,6 +244,19 @@ theorem bondPerm_translation (t : Site n) : (translation t).bondPerm = translate
 theorem fieldEquiv_translation (t : Site n) :
     (translation t).fieldEquiv E = permField E (translateBond t) 1 := by
   rw [fieldEquiv, bondPerm_translation, bondSign_translation]
+
+/-- **A field is invariant under the translation by `s` iff its values at `x + s` and `x`
+agree.** -/
+theorem fieldEquiv_translation_eq_self_iff {s : Site n} {B : Fin 4 × Site n → E} :
+    (translation s).fieldEquiv E B = B ↔ ∀ c : Fin 4 × Site n, B (c.1, c.2 + s) = B c := by
+  rw [fieldEquiv_translation]
+  refine ⟨fun h ⟨μ, y⟩ ↦ ?_, fun h ↦ funext fun ⟨μ, y⟩ ↦ ?_⟩
+  · have e := congrFun h (μ, y + s)
+    simp only [permField_apply, translateBond] at e
+    simpa using e.symm
+  · have e := h (μ, -s + y)
+    rw [show -s + y + s = y by abel] at e
+    simpa [permField_apply, translateBond] using e.symm
 
 end LatticeSymm
 

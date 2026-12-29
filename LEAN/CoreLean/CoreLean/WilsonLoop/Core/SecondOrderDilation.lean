@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.PairOperatorsDilation
 public import CoreLean.WilsonLoop.Core.PairConcreteBridge
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 
-@[expose] public section
-
 /-!
 # The operators of the second order under a dilation — covariance of `𝖢^{(2)}`, `Δ^{(2)}`, `G_1`
 
@@ -36,6 +34,7 @@ on the bonds is of degree `4` (`IsDilation.pairLB_eq`), so that the form
 
 * `IsDilation.remMap_cast_apply`: `B^{(j)}` of the dilated configuration at the transported form
   and bond is `B^{(j)}` at the form multiplied by `λ` (`B^{(0)} = a₀A` and `a₀' = λa₀`).
+* `IsDilation.formEquiv`: the transport `A ↦ λ⁻¹A` of the `1`-forms, of degree `-1`.
 * `IsDilation.C2_eq`, `beta2_eq`, `Delta2_eq`, `Delta2pi_eq`, `G1_eq`, `H1_eq`,
   `blockFormInverse_eq`, `constraintMul_eq`, `blockOperator_eq`: the degrees of the table; the
   operator `Δ^{(j)}` of `eq:unit-form` reads the pair through `(QG_1Q^*)⁻¹ - 𝖺` and `H_1`.
@@ -58,6 +57,8 @@ bonds with `LinearEquiv.conj (h.lbondFunEquiv _)`, the maps between the two with
 * [WL] proof of `lem:infinite-volume` (the change of units); survey
   `dilation-covariance-2026-12-12`, plan item 3.
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 
@@ -99,6 +100,25 @@ theorem remMap_cast_apply (inN : GLN → Prop) (log : GLN → Mat)
   rw [Bseq_cast h.hS_eq.symm h.mT_add_k.symm inN log U _ c.2.1 (h.lbondEquiv c).2.1]
   exact Form1.cast_apply_cast _ _ _ _
 
+/-- **The transport of a `1`-form along a dilation, of degree `-1`**: `A ↦ λ⁻¹A`, transported to
+`S'`, as a continuous linear equivalence.  A form has the degree `-1` of a connection (Core
+`def:relative-average-order`, `B^{(0)} = a₀A` with `a₀' = λa₀`; [WL], the proof of
+`lem:infinite-volume`, the change of units). -/
+def formEquiv : Form1 N (SequenceAverages.N0 S) ≃L[ℂ] Form1 N (SequenceAverages.N0 S') :=
+  ((LinearEquiv.smulOfNeZero ℂ _ _ (inv_ne_zero (S.ofReal_dilationFactor_ne_zero S'))).trans
+    (Form1.castₗ h.N0_eq)).toContinuousLinearEquiv
+
+theorem formEquiv_apply (A : Form1 N (SequenceAverages.N0 S)) :
+    h.formEquiv A = (S.dilationFactor S' : ℂ)⁻¹ • Form1.cast h.N0_eq A := by
+  change Form1.castₗ h.N0_eq ((S.dilationFactor S' : ℂ)⁻¹ • A) = _
+  rw [map_smul, Form1.castₗ_apply]
+
+theorem formEquiv_symm_apply (A : Form1 N (SequenceAverages.N0 S')) :
+    h.formEquiv.symm A = (S.dilationFactor S' : ℂ) • Form1.cast h.N0_eq.symm A := by
+  simp only [formEquiv, LinearEquiv.coe_toContinuousLinearEquiv_symm', LinearEquiv.trans_symm,
+    LinearEquiv.trans_apply, LinearEquiv.smulOfNeZero_symm_apply, Units.smul_def,
+    Units.val_inv_eq_inv_val, Units.val_mk0, inv_inv, Form1.castₗ_symm, Form1.castₗ_apply]
+
 /-- **`𝖢^{(2)}` of `def:landau-operators`(iii) is of degree `1` under a dilation**: the second
 derivative of `B^{(j)}(c)` contributes `λ²` (`remMap_cast_apply`) and the factor `(2a_j)⁻¹` the
 factor `λ⁻¹`. -/
@@ -107,13 +127,10 @@ theorem C2_eq (inN : GLN → Prop) (log : GLN → Mat) (U : Config N (SequenceAv
       (S.dilationFactor S' : ℂ) • (Form1.castₗ h.N0_eq).arrowCongr
         ((Form1.castₗ h.N0_eq).arrowCongr (h.lbondFunEquiv Mat)) (C2 S inN log U) := by
   have hf := S.ofReal_dilationFactor_ne_zero S'
-  let L : Form1 N (SequenceAverages.N0 S) ≃L[ℂ] Form1 N (SequenceAverages.N0 S') :=
-    ((LinearEquiv.smulOfNeZero ℂ _ _ (inv_ne_zero hf)).trans
-      (Form1.castₗ h.N0_eq)).toContinuousLinearEquiv
+  let L := h.formEquiv (N := N)
   have hL : ∀ A, L.symm A = (S.dilationFactor S' : ℂ) • Form1.castₗ h.N0_eq.symm A := fun A ↦ by
-    simp only [L, LinearEquiv.coe_toContinuousLinearEquiv_symm', LinearEquiv.trans_symm,
-      LinearEquiv.trans_apply, LinearEquiv.smulOfNeZero_symm_apply, Units.smul_def,
-      Units.val_inv_eq_inv_val, Units.val_mk0, inv_inv, Form1.castₗ_symm]
+    rw [Form1.castₗ_apply]
+    exact h.formEquiv_symm_apply A
   refine LinearMap.ext fun A₁ ↦ LinearMap.ext fun A₂ ↦ funext fun c' ↦ ?_
   obtain ⟨c, rfl⟩ := h.lbondEquiv.surjective c'
   have hfun : remMap S' inN log (U.cast h.N0_eq) (h.lbondEquiv c) =

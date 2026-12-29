@@ -74,8 +74,7 @@ theorem exists_isStepSetting [ConnectedSpace G.carrier]
     (hα : 0 < α) :
     ∃ p : StepPoint G, p.S.L = L ∧ p.𝔱 = 𝔱 p.S ∧ p.IsStepSetting hr hG Mc ∧ 1 ≤ p.B₃ ∧
       2 * p.B₃ * p.a₁v ≤ α ∧ p.ε₁ = 0 := by
-  obtain ⟨K, -, -, -, hK⟩ :=
-    exists_isMinimalOrbit hr hG hL 0 0 (fun _ _ ↦ 1) fun _ _ ↦ one_pos
+  obtain ⟨K, -, hK⟩ := exists_isMinimalOrbit hr hG hL default
   set e := K.eM₁ + Mc
   let S : Scales :=
     { L := L, odd_L := hodd, three_le_L := hL, k := 1, mT := e + 3, one_le_mT := by omega }

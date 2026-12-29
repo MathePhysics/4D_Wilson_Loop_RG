@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ROperation
 public import CoreLean.WilsonLoop.Lattice.ResampleProd
 
-@[expose] public section
-
 /-!
 # The parts of `Π_{X ∈ 𝒳} 𝐑_X` do not depend on the order of the components
 
@@ -24,7 +22,8 @@ boxes.  It adds the bonds of the domain `Ω_n` of the new label (the text after 
 
 * `ExpansionTerm.SameComplexIntegrals E t t'`: two terms integrate every bounded strongly
   measurable function alike against their complex measures; for integrable integrands they have
-  the same complex measure (`SameComplexIntegrals.complexMeasure_eq`).
+  the same complex measure (`SameComplexIntegrals.complexMeasure_eq`), and if they are positive the
+  same mass (`SameComplexIntegrals.mass_eq`).
 * `Label.rComponentsTermBase l 𝒳₁ t`: the projection of the fields of a part of `Π_{X ∈ l} 𝐑_X`
   on `t` to the fields of `t`.
 
@@ -65,6 +64,8 @@ does.
 * Core, `def:r-operation`(iii), (iv), `eq:r-component` and the remark after it, the new label after
   `lem:r-integrals`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 
@@ -129,6 +130,25 @@ theorem SameComplexIntegrals.complexMeasure_eq {t : ExpansionTerm.{u} V}
   refine h _ (stronglyMeasurable_const.indicator hs) ⟨1, fun W ↦ ?_⟩
   by_cases hW : W ∈ s <;> simp [hW]
 
+/-- **Two positive terms with integrable integrands which integrate alike have the same mass**: test
+on `1` (`IsPositive.complexIntegral_one`). -/
+theorem SameComplexIntegrals.mass_eq {t : ExpansionTerm.{u} V} {t' : ExpansionTerm.{u'} V}
+    (h : t.SameComplexIntegrals ℂ t') (ht : t.IsPositive) (ht' : t'.IsPositive)
+    (hF : Integrable t.integrand t.measure) (hF' : Integrable t'.integrand t'.measure) :
+    t.mass = t'.mass := by
+  have h₁ := h _ (stronglyMeasurable_const (b := (1 : ℂ))) ⟨1, fun _ ↦ norm_one.le⟩
+  rw [ht.complexIntegral_one, ht'.complexIntegral_one] at h₁
+  exact (ENNReal.toReal_eq_toReal_iff' (ht.integrable_iff.1 hF) (ht'.integrable_iff.1 hF')).1
+    (Complex.ofReal_injective h₁)
+
+/-- **Multiplying two integrands by the same constant keeps the terms integrating alike**
+(`complexIntegral_mulIntegrand_const`). -/
+theorem SameComplexIntegrals.mulIntegrand_const {t : ExpansionTerm.{u} V}
+    {t' : ExpansionTerm.{u'} V} (h : t.SameComplexIntegrals E t') (a : ℂ) :
+    (t.mulIntegrand (fun _ ↦ a) measurable_const).SameComplexIntegrals E
+      (t'.mulIntegrand (fun _ ↦ a) measurable_const) := fun f hf hfc ↦ by
+  rw [complexIntegral_mulIntegrand_const, complexIntegral_mulIntegrand_const, h f hf hfc]
+
 /-- **Multiplying by a bounded function of the block field keeps two terms integrating alike**
 (`complexIntegral_mulBlock`). -/
 theorem SameComplexIntegrals.mulBlock {t : ExpansionTerm.{u} V} {t' : ExpansionTerm.{u'} V}
@@ -166,13 +186,14 @@ variable {N : ℕ}
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N} [CompactSpace G.carrier]
-  {P : ROperationParams} {𝔫 : StageNumbers C G} {s : ℝ}
+  {P : ROperationParams} {𝔫 : StageNumbers C G}
+  {r : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
 
 /-! ### The fields of a part over those of the base term -/
 
 section Base
 
-variable (ℓ P 𝔫 s) in
+variable (ℓ P 𝔫 r s) in
 /-- **The projection of the fields of a part of `Π_{X ∈ l} 𝐑_X` on a term to the fields of the
 term** (Core, `def:r-operation`(iii), (iv)): a field of a part is a field of the term together with
 the values on the box of each member of `l`, nested in the order of `l` (`Label.rComponentsTerm`);
@@ -180,7 +201,7 @@ the projection forgets the values on the boxes. -/
 def rComponentsTermBase : (l : List (Finset (C.pi n ℓ.ord_le).Idx)) →
     (𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)) →
     (t : ExpansionTerm.{u} (GField G (C.cellNum n))) →
-    (ℓ.rComponentsTerm P 𝔫 s l 𝒳₁ t).Field → t.Field
+    (ℓ.rComponentsTerm P 𝔫 r s l 𝒳₁ t).Field → t.Field
   | [], _, _, x => x
   | _ :: l, 𝒳₁, t, x => rComponentsTermBase l 𝒳₁ t x.1
 
@@ -189,21 +210,22 @@ variable (𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx))
 
 /-- The fields of the product over no component are those of the term. -/
 @[simp]
-theorem rComponentsTermBase_nil (x : (ℓ.rComponentsTerm P 𝔫 s [] 𝒳₁ t).Field) :
-    ℓ.rComponentsTermBase P 𝔫 s [] 𝒳₁ t x = x :=
+theorem rComponentsTermBase_nil (x : (ℓ.rComponentsTerm P 𝔫 r s [] 𝒳₁ t).Field) :
+    ℓ.rComponentsTermBase P 𝔫 r s [] 𝒳₁ t x = x :=
   rfl
 
 /-- The projection along `X :: l` forgets the values on the box of `X`, then projects along
 `l`. -/
 @[simp]
 theorem rComponentsTermBase_cons (X : Finset (C.pi n ℓ.ord_le).Idx)
-    (l : List (Finset (C.pi n ℓ.ord_le).Idx)) (x : (ℓ.rComponentsTerm P 𝔫 s (X :: l) 𝒳₁ t).Field) :
-    ℓ.rComponentsTermBase P 𝔫 s (X :: l) 𝒳₁ t x = ℓ.rComponentsTermBase P 𝔫 s l 𝒳₁ t x.1 :=
+    (l : List (Finset (C.pi n ℓ.ord_le).Idx))
+    (x : (ℓ.rComponentsTerm P 𝔫 r s (X :: l) 𝒳₁ t).Field) :
+    ℓ.rComponentsTermBase P 𝔫 r s (X :: l) 𝒳₁ t x = ℓ.rComponentsTermBase P 𝔫 r s l 𝒳₁ t x.1 :=
   rfl
 
 /-- The projection of the fields of a part to those of the base term is measurable. -/
 theorem measurable_rComponentsTermBase (l : List (Finset (C.pi n ℓ.ord_le).Idx)) :
-    Measurable (ℓ.rComponentsTermBase P 𝔫 s l 𝒳₁ t) := by
+    Measurable (ℓ.rComponentsTermBase P 𝔫 r s l 𝒳₁ t) := by
   induction l with
   | nil => exact measurable_id
   | cons X l ih => exact ih.comp measurable_fst
@@ -212,10 +234,10 @@ theorem measurable_rComponentsTermBase (l : List (Finset (C.pi n ℓ.ord_le).Idx
 `Π_{X ∈ l} 𝐑_X` is that of the base term** at the projected field (Core, `def:box-weight`(iv),
 `def:r-operation`(iii)): each `𝐑_X` resamples the field on the bonds with an end in `Λ_X` only. -/
 theorem toBlock_rComponentsTerm_of_notMem {l : List (Finset (C.pi n ℓ.ord_le).Idx)}
-    (x : (ℓ.rComponentsTerm P 𝔫 s l 𝒳₁ t).Field) {μ : Fin 4} {y : Site (C.cellNum n)}
+    (x : (ℓ.rComponentsTerm P 𝔫 r s l 𝒳₁ t).Field) {μ : Fin 4} {y : Site (C.cellNum n)}
     (h : ∀ X ∈ l, (μ, y) ∉ ℓ.treatedBoxBonds P X) :
-    (ℓ.rComponentsTerm P 𝔫 s l 𝒳₁ t).toBlock x μ y =
-      t.toBlock (ℓ.rComponentsTermBase P 𝔫 s l 𝒳₁ t x) μ y := by
+    (ℓ.rComponentsTerm P 𝔫 r s l 𝒳₁ t).toBlock x μ y =
+      t.toBlock (ℓ.rComponentsTermBase P 𝔫 r s l 𝒳₁ t x) μ y := by
   induction l with
   | nil => rfl
   | cons X l ih =>
@@ -241,14 +263,14 @@ theorem rel_rComponentsTerm_of_perm
     {R : ExpansionTerm.{u} (GField G (C.cellNum n)) → ExpansionTerm.{u} (GField G (C.cellNum n)) →
       Prop} (hRr : ∀ u, R u u) (hRt : ∀ {u v w}, R u v → R v w → R u w)
     (p : ExpansionTerm.{u} (GField G (C.cellNum n)) → Prop)
-    (ht : p t) (hp : ∀ X ∈ l₁, ∀ b u, p u → p (ℓ.rComponentTerm P X 𝔫 s b u))
+    (ht : p t) (hp : ∀ X ∈ l₁, ∀ b u, p u → p (ℓ.rComponentTerm P X 𝔫 (r X) s b u))
     (hcongr : ∀ X ∈ l₁, ∀ b u v, p u → p v → R u v →
-      R (ℓ.rComponentTerm P X 𝔫 s b u) (ℓ.rComponentTerm P X 𝔫 s b v))
+      R (ℓ.rComponentTerm P X 𝔫 (r X) s b u) (ℓ.rComponentTerm P X 𝔫 (r X) s b v))
     (hcomm : ∀ X ∈ l₁, ∀ Y ∈ l₁, X ≠ Y → ∀ b b' u, p u →
-      R (ℓ.rComponentTerm P X 𝔫 s b (ℓ.rComponentTerm P Y 𝔫 s b' u))
-        (ℓ.rComponentTerm P Y 𝔫 s b' (ℓ.rComponentTerm P X 𝔫 s b u)))
+      R (ℓ.rComponentTerm P X 𝔫 (r X) s b (ℓ.rComponentTerm P Y 𝔫 (r Y) s b' u))
+        (ℓ.rComponentTerm P Y 𝔫 (r Y) s b' (ℓ.rComponentTerm P X 𝔫 (r X) s b u)))
     (h : l₁.Perm l₂) :
-    R (ℓ.rComponentsTerm P 𝔫 s l₁ 𝒳₁ t) (ℓ.rComponentsTerm P 𝔫 s l₂ 𝒳₁ t) := by
+    R (ℓ.rComponentsTerm P 𝔫 r s l₁ 𝒳₁ t) (ℓ.rComponentsTerm P 𝔫 r s l₂ 𝒳₁ t) := by
   induction h with
   | nil => exact hRr _
   | @cons X m₁ m₂ h ih =>
@@ -274,18 +296,19 @@ theorem rel_rComponentsTerm_of_perm
 the resampling of the term's measure `𝐓[F]` on the box of `X` with the kernel `ν̄_X` (`true`) or
 `ν_X` (`false`), with the density `χ_n(X^{∼-6})` or `1 - χ_n(X^{∼-6})`.  It depends on the term
 through its measure only (`toMeasure_rComponentTerm_congr`). -/
-theorem toMeasure_rComponentTerm (X : Finset (C.pi n ℓ.ord_le).Idx) (b : Bool) :
-    (ℓ.rComponentTerm P X 𝔫 s b t).toMeasure =
-      (GField.resample _ (ℓ.boxKernel P X 𝔫 s b) t.toMeasure).withDensity
+theorem toMeasure_rComponentTerm (X : Finset (C.pi n ℓ.ord_le).Idx) {R : SignedPerm (Fin 4)}
+    (b : Bool) :
+    (ℓ.rComponentTerm P X 𝔫 R s b t).toMeasure =
+      (GField.resample _ (ℓ.boxKernelAt P X 𝔫 R s b) t.toMeasure).withDensity
         fun V ↦ ENNReal.ofReal (ℓ.componentWeight X 𝔫.toHistoryTests b V) := by
   rw [rComponentTerm, ExpansionTerm.toMeasure_mulBlock _ _ (ℓ.componentWeight_nonneg X _ b),
     boxResampleTerm, ExpansionTerm.toMeasure_resample]
 
 /-- **Terms with the same measure `𝐓[F]` have parts of `𝐑_X` with the same measure.** -/
-theorem toMeasure_rComponentTerm_congr (X : Finset (C.pi n ℓ.ord_le).Idx) (b : Bool)
-    {t₁ : ExpansionTerm.{u} (GField G (C.cellNum n))}
+theorem toMeasure_rComponentTerm_congr (X : Finset (C.pi n ℓ.ord_le).Idx)
+    {R : SignedPerm (Fin 4)} (b : Bool) {t₁ : ExpansionTerm.{u} (GField G (C.cellNum n))}
     {t₂ : ExpansionTerm.{u'} (GField G (C.cellNum n))} (h : t₁.toMeasure = t₂.toMeasure) :
-    (ℓ.rComponentTerm P X 𝔫 s b t₁).toMeasure = (ℓ.rComponentTerm P X 𝔫 s b t₂).toMeasure := by
+    (ℓ.rComponentTerm P X 𝔫 R s b t₁).toMeasure = (ℓ.rComponentTerm P X 𝔫 R s b t₂).toMeasure := by
   rw [toMeasure_rComponentTerm, toMeasure_rComponentTerm, h]
 
 /-- **Terms with integrable integrands which integrate every bounded strongly measurable function
@@ -296,8 +319,8 @@ theorem _root_.CoreLean.WilsonLoop.ExpansionTerm.SameComplexIntegrals.rComponent
     {t₁ : ExpansionTerm.{u} (GField G (C.cellNum n))}
     {t₂ : ExpansionTerm.{u'} (GField G (C.cellNum n))} (h : t₁.SameComplexIntegrals E t₂)
     (hF₁ : Integrable t₁.integrand t₁.measure) (hF₂ : Integrable t₂.integrand t₂.measure)
-    (X : Finset (C.pi n ℓ.ord_le).Idx) (b : Bool) :
-    (ℓ.rComponentTerm P X 𝔫 s b t₁).SameComplexIntegrals E (ℓ.rComponentTerm P X 𝔫 s b t₂) :=
+    (X : Finset (C.pi n ℓ.ord_le).Idx) {R : SignedPerm (Fin 4)} (b : Bool) :
+    (ℓ.rComponentTerm P X 𝔫 R s b t₁).SameComplexIntegrals E (ℓ.rComponentTerm P X 𝔫 R s b t₂) :=
   (h.resample _ _ hF₁ hF₂).mulBlock (ℓ.measurable_componentWeight X _ b)
     ⟨1, ℓ.abs_componentWeight_le_one X _ b⟩
 
@@ -309,7 +332,7 @@ components** (Core, the remark after `def:r-operation`: "the operations of diffe
 commute"), for a list of small and old components and every term.  The fields of
 the part follow the order of the list (`rComponentsTerm`); its measure `𝐓[F]` does not. -/
 theorem toMeasure_rComponentsTerm_perm (h : l₁.Perm l₂) :
-    (ℓ.rComponentsTerm P 𝔫 s l₁ 𝒳₁ t).toMeasure = (ℓ.rComponentsTerm P 𝔫 s l₂ 𝒳₁ t).toMeasure :=
+    (ℓ.rComponentsTerm P 𝔫 r s l₁ 𝒳₁ t).toMeasure = (ℓ.rComponentsTerm P 𝔫 r s l₂ 𝒳₁ t).toMeasure :=
   rel_rComponentsTerm_of_perm t (R := fun t₁ t₂ ↦ t₁.toMeasure = t₂.toMeasure)
     (fun _ ↦ rfl) Eq.trans (fun _ ↦ True) trivial (fun _ _ _ _ _ ↦ trivial)
     (fun X _ b _ _ _ _ ↦ toMeasure_rComponentTerm_congr X b)
@@ -323,12 +346,12 @@ alike for every order of the components** (Core, the remark after `def:r-operati
 measures), for a list of small and old components and a term with an integrable integrand. -/
 theorem sameComplexIntegrals_rComponentsTerm_perm (hF : Integrable t.integrand t.measure)
     (h : l₁.Perm l₂) :
-    (ℓ.rComponentsTerm P 𝔫 s l₁ 𝒳₁ t).SameComplexIntegrals E
-      (ℓ.rComponentsTerm P 𝔫 s l₂ 𝒳₁ t) :=
+    (ℓ.rComponentsTerm P 𝔫 r s l₁ 𝒳₁ t).SameComplexIntegrals E
+      (ℓ.rComponentsTerm P 𝔫 r s l₂ 𝒳₁ t) :=
   rel_rComponentsTerm_of_perm t (ExpansionTerm.SameComplexIntegrals.refl (E := E))
     ExpansionTerm.SameComplexIntegrals.trans
     (fun u ↦ Integrable u.integrand u.measure) hF
-    (fun X _ b u hu ↦ integrable_integrand_rComponentTerm u X b hu)
+    (fun X _ b u hu ↦ integrable_integrand_rComponentTerm u X _ b hu)
     (fun X _ b _ _ h₁ h₂ h ↦ h.rComponentTerm h₁ h₂ X b)
     (fun X hXl Y hYl hXY b b' u _ _ hf _ ↦
       complexIntegral_rComponentTerm_comm (hX X hXl) (hX Y hYl) hXY b b' u hf)
@@ -341,8 +364,8 @@ bounded strongly measurable function. -/
 theorem complexIntegral_rComponentsTerm_perm (hF : Integrable t.integrand t.measure)
     (h : l₁.Perm l₂) {f : GField G (C.cellNum n) → E} (hf : StronglyMeasurable f)
     (hfc : ∃ c, ∀ W, ‖f W‖ ≤ c) :
-    (ℓ.rComponentsTerm P 𝔫 s l₁ 𝒳₁ t).complexIntegral f =
-      (ℓ.rComponentsTerm P 𝔫 s l₂ 𝒳₁ t).complexIntegral f :=
+    (ℓ.rComponentsTerm P 𝔫 r s l₁ 𝒳₁ t).complexIntegral f =
+      (ℓ.rComponentsTerm P 𝔫 r s l₂ 𝒳₁ t).complexIntegral f :=
   sameComplexIntegrals_rComponentsTerm_perm t hX hF h f hf hfc
 
 /-- **The complex measure of a part of `Π_{X ∈ 𝒳} 𝐑_X` on a term does not depend on the order of
@@ -351,8 +374,8 @@ the components** (Core, the remark after `def:r-operation`, for complex measures
 term with an integrable integrand. -/
 theorem complexMeasure_rComponentsTerm_perm (hF : Integrable t.integrand t.measure)
     (h : l₁.Perm l₂) :
-    (ℓ.rComponentsTerm P 𝔫 s l₁ 𝒳₁ t).complexMeasure =
-      (ℓ.rComponentsTerm P 𝔫 s l₂ 𝒳₁ t).complexMeasure :=
+    (ℓ.rComponentsTerm P 𝔫 r s l₁ 𝒳₁ t).complexMeasure =
+      (ℓ.rComponentsTerm P 𝔫 r s l₂ 𝒳₁ t).complexMeasure :=
   (sameComplexIntegrals_rComponentsTerm_perm (E := ℂ) t hX hF h).complexMeasure_eq
     (integrable_integrand_rComponentsTerm t hF) (integrable_integrand_rComponentsTerm t hF)
 
@@ -374,7 +397,7 @@ with the same measure** (Core, the remark after `def:r-operation`). -/
 theorem toMeasure_rComponentsTerm_of_toFinset_eq
     (hX : ∀ X ∈ l₁, ℓ.IsSmallOld P.toOperationParams X) (hl₁ : l₁.Nodup) (hl₂ : l₂.Nodup)
     (h : l₁.toFinset = l₂.toFinset) :
-    (ℓ.rComponentsTerm P 𝔫 s l₁ 𝒳₁ t).toMeasure = (ℓ.rComponentsTerm P 𝔫 s l₂ 𝒳₁ t).toMeasure :=
+    (ℓ.rComponentsTerm P 𝔫 r s l₁ 𝒳₁ t).toMeasure = (ℓ.rComponentsTerm P 𝔫 r s l₂ 𝒳₁ t).toMeasure :=
   toMeasure_rComponentsTerm_perm t hX (List.perm_of_nodup_nodup_toFinset_eq hl₁ hl₂ h)
 
 /-- **The measure of a part of `Π_{X ∈ 𝒳} 𝐑_X` for a duplicate-free order `l` of `𝒳` is that for
@@ -382,8 +405,8 @@ the order `𝒳.toList`** (Core, the remark after `def:r-operation`), the order 
 `CoreTerm.rOperationTerm`. -/
 theorem toMeasure_rComponentsTerm_eq_toList (h𝒳 : ∀ X ∈ 𝒳, ℓ.IsSmallOld P.toOperationParams X)
     (hl : l.Nodup) (h : l.toFinset = 𝒳) :
-    (ℓ.rComponentsTerm P 𝔫 s l 𝒳₁ t).toMeasure =
-      (ℓ.rComponentsTerm P 𝔫 s 𝒳.toList 𝒳₁ t).toMeasure :=
+    (ℓ.rComponentsTerm P 𝔫 r s l 𝒳₁ t).toMeasure =
+      (ℓ.rComponentsTerm P 𝔫 r s 𝒳.toList 𝒳₁ t).toMeasure :=
   h ▸ toMeasure_rComponentsTerm_perm t (fun X hX ↦ h𝒳 X (h ▸ List.mem_toFinset.2 hX))
     (List.toFinset_toList hl).symm
 
@@ -392,9 +415,9 @@ the part of `𝐑_X` of the part over `𝒳`**, for `X ∉ 𝒳` (Core, `def:r-o
 after it): `X` may be applied last. -/
 theorem toMeasure_rComponentsTerm_toList_insert (hX : X ∉ 𝒳)
     (h𝒳 : ∀ Y ∈ insert X 𝒳, ℓ.IsSmallOld P.toOperationParams Y) :
-    (ℓ.rComponentsTerm P 𝔫 s (insert X 𝒳).toList 𝒳₁ t).toMeasure =
-      (ℓ.rComponentTerm P X 𝔫 s (decide (X ∈ 𝒳₁))
-        (ℓ.rComponentsTerm P 𝔫 s 𝒳.toList 𝒳₁ t)).toMeasure :=
+    (ℓ.rComponentsTerm P 𝔫 r s (insert X 𝒳).toList 𝒳₁ t).toMeasure =
+      (ℓ.rComponentTerm P X 𝔫 (r X) s (decide (X ∈ 𝒳₁))
+        (ℓ.rComponentsTerm P 𝔫 r s 𝒳.toList 𝒳₁ t)).toMeasure :=
   toMeasure_rComponentsTerm_perm t (fun Y hY ↦ h𝒳 Y (mem_toList.1 hY)) (toList_insert hX)
 
 variable (hF : Integrable t.integrand t.measure)
@@ -406,8 +429,8 @@ measures). -/
 theorem complexMeasure_rComponentsTerm_of_toFinset_eq
     (hX : ∀ X ∈ l₁, ℓ.IsSmallOld P.toOperationParams X) (hl₁ : l₁.Nodup) (hl₂ : l₂.Nodup)
     (h : l₁.toFinset = l₂.toFinset) :
-    (ℓ.rComponentsTerm P 𝔫 s l₁ 𝒳₁ t).complexMeasure =
-      (ℓ.rComponentsTerm P 𝔫 s l₂ 𝒳₁ t).complexMeasure :=
+    (ℓ.rComponentsTerm P 𝔫 r s l₁ 𝒳₁ t).complexMeasure =
+      (ℓ.rComponentsTerm P 𝔫 r s l₂ 𝒳₁ t).complexMeasure :=
   complexMeasure_rComponentsTerm_perm t hX hF (List.perm_of_nodup_nodup_toFinset_eq hl₁ hl₂ h)
 
 /-- **The complex measure of a part of `Π_{X ∈ 𝒳} 𝐑_X` for a duplicate-free order `l` of `𝒳` is
@@ -415,8 +438,8 @@ that for the order `𝒳.toList`** (Core, the remark after `def:r-operation`, fo
 measures). -/
 theorem complexMeasure_rComponentsTerm_eq_toList
     (h𝒳 : ∀ X ∈ 𝒳, ℓ.IsSmallOld P.toOperationParams X) (hl : l.Nodup) (h : l.toFinset = 𝒳) :
-    (ℓ.rComponentsTerm P 𝔫 s l 𝒳₁ t).complexMeasure =
-      (ℓ.rComponentsTerm P 𝔫 s 𝒳.toList 𝒳₁ t).complexMeasure :=
+    (ℓ.rComponentsTerm P 𝔫 r s l 𝒳₁ t).complexMeasure =
+      (ℓ.rComponentsTerm P 𝔫 r s 𝒳.toList 𝒳₁ t).complexMeasure :=
   h ▸ complexMeasure_rComponentsTerm_perm t (fun X hX ↦ h𝒳 X (h ▸ List.mem_toFinset.2 hX)) hF
     (List.toFinset_toList hl).symm
 
@@ -425,9 +448,9 @@ that of the part of `𝐑_X` of the part over `𝒳`**, for `X ∉ 𝒳` (Core, 
 the remark after it, for complex measures). -/
 theorem complexMeasure_rComponentsTerm_toList_insert (hX : X ∉ 𝒳)
     (h𝒳 : ∀ Y ∈ insert X 𝒳, ℓ.IsSmallOld P.toOperationParams Y) :
-    (ℓ.rComponentsTerm P 𝔫 s (insert X 𝒳).toList 𝒳₁ t).complexMeasure =
-      (ℓ.rComponentTerm P X 𝔫 s (decide (X ∈ 𝒳₁))
-        (ℓ.rComponentsTerm P 𝔫 s 𝒳.toList 𝒳₁ t)).complexMeasure :=
+    (ℓ.rComponentsTerm P 𝔫 r s (insert X 𝒳).toList 𝒳₁ t).complexMeasure =
+      (ℓ.rComponentTerm P X 𝔫 (r X) s (decide (X ∈ 𝒳₁))
+        (ℓ.rComponentsTerm P 𝔫 r s 𝒳.toList 𝒳₁ t)).complexMeasure :=
   complexMeasure_rComponentsTerm_perm t (fun Y hY ↦ h𝒳 Y (mem_toList.1 hY)) hF (toList_insert hX)
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f : GField G (C.cellNum n) → E}
@@ -440,8 +463,8 @@ with the same integrals against their complex measures** (Core, the remark after
 theorem complexIntegral_rComponentsTerm_of_toFinset_eq
     (hX : ∀ X ∈ l₁, ℓ.IsSmallOld P.toOperationParams X) (hl₁ : l₁.Nodup) (hl₂ : l₂.Nodup)
     (h : l₁.toFinset = l₂.toFinset) :
-    (ℓ.rComponentsTerm P 𝔫 s l₁ 𝒳₁ t).complexIntegral f =
-      (ℓ.rComponentsTerm P 𝔫 s l₂ 𝒳₁ t).complexIntegral f :=
+    (ℓ.rComponentsTerm P 𝔫 r s l₁ 𝒳₁ t).complexIntegral f =
+      (ℓ.rComponentsTerm P 𝔫 r s l₂ 𝒳₁ t).complexIntegral f :=
   complexIntegral_rComponentsTerm_perm t hX hF (List.perm_of_nodup_nodup_toFinset_eq hl₁ hl₂ h)
     hf hfc
 
@@ -450,8 +473,8 @@ order `l` of `𝒳` is that for the order `𝒳.toList`** (Core, the remark afte
 complex measures). -/
 theorem complexIntegral_rComponentsTerm_eq_toList
     (h𝒳 : ∀ X ∈ 𝒳, ℓ.IsSmallOld P.toOperationParams X) (hl : l.Nodup) (h : l.toFinset = 𝒳) :
-    (ℓ.rComponentsTerm P 𝔫 s l 𝒳₁ t).complexIntegral f =
-      (ℓ.rComponentsTerm P 𝔫 s 𝒳.toList 𝒳₁ t).complexIntegral f :=
+    (ℓ.rComponentsTerm P 𝔫 r s l 𝒳₁ t).complexIntegral f =
+      (ℓ.rComponentsTerm P 𝔫 r s 𝒳.toList 𝒳₁ t).complexIntegral f :=
   h ▸ complexIntegral_rComponentsTerm_perm t (fun X hX ↦ h𝒳 X (h ▸ List.mem_toFinset.2 hX)) hF
     (List.toFinset_toList hl).symm hf hfc
 
@@ -460,9 +483,9 @@ order `toList`, is that against the part of `𝐑_X` of the part over `𝒳`**, 
 `def:r-operation`(iv) and the remark after it, for complex measures). -/
 theorem complexIntegral_rComponentsTerm_toList_insert (hX : X ∉ 𝒳)
     (h𝒳 : ∀ Y ∈ insert X 𝒳, ℓ.IsSmallOld P.toOperationParams Y) :
-    (ℓ.rComponentsTerm P 𝔫 s (insert X 𝒳).toList 𝒳₁ t).complexIntegral f =
-      (ℓ.rComponentTerm P X 𝔫 s (decide (X ∈ 𝒳₁))
-        (ℓ.rComponentsTerm P 𝔫 s 𝒳.toList 𝒳₁ t)).complexIntegral f :=
+    (ℓ.rComponentsTerm P 𝔫 r s (insert X 𝒳).toList 𝒳₁ t).complexIntegral f =
+      (ℓ.rComponentTerm P X 𝔫 (r X) s (decide (X ∈ 𝒳₁))
+        (ℓ.rComponentsTerm P 𝔫 r s 𝒳.toList 𝒳₁ t)).complexIntegral f :=
   complexIntegral_rComponentsTerm_perm t (fun Y hY ↦ h𝒳 Y (mem_toList.1 hY)) hF (toList_insert hX)
     hf hfc
 

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.Filling
 public import CoreLean.WilsonLoop.Core.RegularFields
 public import CoreLean.WilsonLoop.Lattice.RootedForest
 
-@[expose] public section
-
 /-!
 # The tree of `lem:axial-poincare` of a set of sites, and the gauge of a box
 
@@ -52,6 +50,8 @@ plaquettes in the box is close to `1` on the bonds of the box (Core, `lem:box-ga
 
 * Core, `lem:axial-poincare`, `lem:cube-gauge`, `lem:box-gauges`, `def:box-background`.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -335,11 +335,11 @@ noncomputable def axialRootedForest {x₀ : Site m} {ℓv : Fin 4 → ℕ} (hℓ
     RootedForest (Cubes.box x₀ ℓv : Set (Site m))
       (axialTree (Cubes.box x₀ ℓv) ∪ axialRoot (Cubes.box x₀ ℓv) : Finset (Fin 4 × Site m)) where
   parent y := (axialParentBond (Cubes.box x₀ ℓv) y).2
-  parentBond := axialParentBond (Cubes.box x₀ ℓv)
+  parentEdge := axialParentBond (Cubes.box x₀ ℓv)
   height y := ∑ μ, (y μ - x₀ μ).val
-  parentBond_mem y hy :=
+  parentEdge_mem y hy :=
     (axialParentBond_spec (exists_mem_axialTree_union_axialRoot_add_unit_eq hℓ hy)).1
-  bondEnds_parentBond y hy := by
+  ends_parentEdge y hy := by
     rw [bondEnds, (axialParentBond_spec (exists_mem_axialTree_union_axialRoot_add_unit_eq hℓ hy)).2]
   height_lt y hy hp := by
     obtain ⟨hb, hby⟩ :=
@@ -360,7 +360,7 @@ noncomputable def axialRootedForest {x₀ : Site m} {ℓv : Fin 4 → ℕ} (hℓ
       Function.update_self, Finset.sum_congr rfl fun μ hμ ↦
         Function.update_of_ne (Finset.ne_of_mem_erase hμ) _ _]
     omega
-  exists_parentBond_eq b hb := by
+  exists_parentEdge_eq b hb := by
     have hy := add_unit_mem_of_mem_axialTree_union_axialRoot hb
     have hspec := axialParentBond_spec (exists_mem_axialTree_union_axialRoot_add_unit_eq hℓ hy)
     exact ⟨_, hy, eq_of_add_unit_eq_of_mem_axialTree_union_axialRoot hℓ hspec.1 hb hspec.2⟩

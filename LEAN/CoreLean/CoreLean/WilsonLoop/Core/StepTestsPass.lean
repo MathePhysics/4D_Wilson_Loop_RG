@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StepTermSum
 public import CoreLean.WilsonLoop.Core.TestFactorisation
 
-@[expose] public section
-
 /-!
 # The tests of `Ω^{∼2}_{n+1}` pass where the step's integrand does not vanish — `lem:old-tests`(i)
 
@@ -19,8 +17,7 @@ collects them.
 
 * **The plaquette tests (i)** of the cubes of `Ω^{∼2}` are factors of `χ_{n+1}(Ω) ζ(Ω^c)`
   (`regionTest_mul_stepZeta_eq_zero`, `Core/StepTermSum.lean`).
-* **The deviation tests (iii)** of the cubes of `Ω^{∼2}` are split by
-  `Label.inner_stepTestRegion_eq_union` along the Core's three sets:
+* **The deviation tests (iii)** of the cubes of `Ω^{∼2}` are split along the Core's three sets:
   * on the cubes of `Ω^{∼2} \ Ω` they are factors of every term of `ζ(Ω^c)`
     (`stepZeta_eq_zero_of_deviationTestProduct_eq_zero`): by `eq:new-omega` such a cube lies in
     `D₃` and not in `𝖰` (`Label.enlargeIter_two_newΩ_subset_D₃`,
@@ -37,28 +34,27 @@ collects them.
   `𝗋_{n+1}` within two cubes of `Ω(𝖯, 𝖰)` lie in `D₃` and off `𝖰'`;
   `Label.notMem_of_parent_mem_enlargeIter_two_newΩ`: a cube of `𝗌_{n+1}` in `Ω(𝖯, 𝖰)^{∼2}` is not
   a cube of `𝖰`; `Label.notMem_of_parent_mem_D₂`: a cube of `𝗌_{n+1}` in `D₂` is not a cube of
-  `𝖯`.
-* `Label.StepChoice.inner_newS`, `Label.inner_stepTestRegion_eq_union`: the cubes of `S_{n+1}`, and
-  the cubes of `Ω^{∼2}` as those of `Ω^{∼2} \ Ω`, of `S_{n+1}` and of `Ω^{∼-1} \ 𝖱`.
+  `𝖯`; `Label.empty_mem_newRegions`: the empty set is a region of every step.
+* `Label.StepChoice.inner_newS`: the cubes of `S_{n+1}`.
 * `HistoryTests.stepZeta_eq_zero_of_deviationTestProduct_eq_zero`: the deviation tests of the
-  cubes of `Ω^{∼2} \ Ω` are factors of `ζ(Ω^c)`.
+  cubes of `Ω^{∼2} \ Ω` are factors of `ζ(Ω^c)`;
+  `HistoryTests.stepTestsPass_of_deviationTestProduct_ne_zero`: the tests of the step pass where
+  `χ_{n+1}(Ω) ζ(Ω^c)` and `χ'_n(Ω)` do not vanish.
 * `sharpProduct_ne_zero_iff`: the product of the sharp test functions does not vanish iff every
   test passes.
+* `OldTestsConstants.Holds.deviationTestProduct_newS_eq`: `χ'_n(S_{n+1}) = χ'_n(Ω_{n+1})` where the
+  tests of the fluctuation pass off `𝖱`.
 * `OldTestsConstants.Holds.deviationTestProduct_ne_zero`, `OldTestsConstants.Holds.stepTestsPass`:
   where `χ_{n+1}(Ω) ζ(Ω^c)` and the factors `χ^{(n)}(Ω^{∼-1} \ 𝖱) χ^{(n)c}(𝖱) χ'_n(S_{n+1})` do
   not vanish, the tests of the step pass, under the regularity of the new data and for magnitudes
   which bound the deviation from `V^{(n)}`.
 * `OldTestsConstants.Holds.regionTest_unionSites_enlarge_eq_one`,
   `OldTestsConstants.Holds.labelTest_eq_regionTest_sdiff`: under `StepTestsPass`,
-  `χ_n(Ω^∼_{n+1}) = 1` and `χ_n(Ω_n) = χ_n(Ω_n \ Ω^∼_{n+1})` (`lem:old-tests`(i));
-  `Holds.labelTest_smul_eq_regionTest_sdiff_smul`: the form "where the integrand does not vanish".
+  `χ_n(Ω^∼_{n+1}) = 1` and `χ_n(Ω_n) = χ_n(Ω_n \ Ω^∼_{n+1})` (`lem:old-tests`(i)).
 * `HistoryTests.bondDeviation_stepField_le`: at the field `eq:step-field` the magnitudes
   `g_n ‖A(b)‖` bound the deviation from `V^{(n)}_W` on the bonds `𝖳`.
-* `HistoryTests.StepIdentitySetting.stepTestsPass_stepField`,
-  `StepIdentitySetting.labelTest_smul_eq_stepField`: in the setting of `thm:step-identity`, at the
-  field `eq:step-field` of the fibre of `(V^{out}_n, W)`, `W ∈ 𝒲`, where `χ_{n+1}(Ω_{n+1})` and the
-  integrand over `A` do not vanish, the tests pass and `χ_n(Ω_n)` may be replaced by
-  `χ_n(Ω_n \ Ω^∼_{n+1})`.
+* `HistoryTests.StepIdentitySetting.stepTestsPass_stepField` gives the tests at the field
+  of `eq:step-field` over `W ∈ 𝒲` when `χ_{n+1}(Ω_{n+1})` and the integrand over `A` do not vanish.
 
 ## Implementation notes
 
@@ -77,6 +73,8 @@ collects them.
   functions"), `lem:old-tests`(i), (iii), `def:step-regions`(i), (iii), (v), `eq:new-omega`,
   `eq:new-s`, `def:step-weights`, `def:history`(ii)(c).
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -132,6 +130,20 @@ theorem notMem_of_parent_mem_D₂ {c : (C.s (ord + 1) hk).Idx}
   rw [D₂, mem_compl] at hc
   exact hc (mem_union_left _ (subset_enlarge _ (mem_refine.1 (subset_refine_meet P hcP))))
 
+variable (ℓ hk) in
+/-- **The empty set is a region of every step** (Core, `def:step-regions`, `eq:new-omega`): that of
+the pair `(𝖯, 𝖰)` with every cube of `𝗌_{n+1}` in `D₁` in `𝖯`, for which `D₂ = ∅`. -/
+theorem empty_mem_newRegions : ∅ ∈ ℓ.newRegions hk := by
+  refine mem_newRegions.2
+    ⟨_, Subset.rfl, ∅, empty_subset _, eq_empty_of_forall_notMem fun R hR ↦ ?_⟩
+  -- the cube of `𝗌_{n+1}` at the centre of a cube `R` of the region lies in `D₁`, so it is in `𝖯`
+  have hR₂ := ℓ.newΩ_subset_D₂ hk hR
+  have hc : parent (C.s (ord + 1) hk) (C.r (ord + 1) hk)
+      ((C.s (ord + 1) hk).cubeOf ((C.r (ord + 1) hk).centre R)) = R := by
+    rw [parent_cubeOf (C.s_side_dvd_r hk), cubeOf_centre]
+  exact notMem_of_parent_mem_D₂ (hc.symm ▸ hR₂)
+    (mem_refine.2 (hc.symm ▸ ℓ.D₂_subset_D₁ hk hR₂))
+
 namespace StepChoice
 
 variable (σ : ℓ.StepChoice hk)
@@ -144,38 +156,6 @@ theorem inner_newS : (C.s (ord + 1) hk).inner σ.newS =
     inner_unionSites_of_dvd (C.s_side_dvd_r hk), inner_unionSites]
 
 end StepChoice
-
-/-- **The cubes of `Ω^{∼2}_{n+1}` by the source of their deviation tests** (Core, the proof of
-`thm:step-identity`, "The grouping by the new region", and `lem:old-tests`(iii)): the cubes of
-`𝗌_{n+1}` in `Ω^{∼2}_{n+1}` are those of `Ω^{∼2} \ Ω` (whose tests are factors of `ζ(Ω^c)`), those
-of `S_{n+1} = (Ω \ Ω^{∼-1}) ∪ 𝖱` (the factor `χ'_n(S_{n+1})`), and those of `Ω^{∼-1} \ 𝖱` (where
-the tests of the fluctuation pass). -/
-theorem inner_stepTestRegion_eq_union (σ : ℓ.StepChoice hk) :
-    (C.s (ord + 1) hk).inner (ℓ.stepTestRegion σ.region) =
-      refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (enlargeIter 2 ↑σ.region \ ↑σ.region) ∪
-        (C.s (ord + 1) hk).inner σ.newS ∪ (C.innerCubes hk σ.region \ σ.R) := by
-  have h₁ := shrink_subset 1 (σ.region : Finset (C.r (ord + 1) hk).Idx)
-  have h₂ := subset_enlargeIter 2 (σ.region : Finset (C.r (ord + 1) hk).Idx)
-  ext c
-  have hR : c ∈ σ.R → parent (C.s (ord + 1) hk) (C.r (ord + 1) hk) c ∈ shrink 1 ↑σ.region :=
-    fun h ↦ CubeSystem.mem_innerCubes.1 (σ.R_subset h)
-  simp only [stepTestRegion, inner_unionSites_of_dvd (C.s_side_dvd_r hk), σ.inner_newS,
-    mem_union, mem_sdiff, mem_refine, CubeSystem.mem_innerCubes]
-  generalize parent (C.s (ord + 1) hk) (C.r (ord + 1) hk) c = p at *
-  constructor
-  · intro hp
-    by_cases hΩ : p ∈ (σ.region : Finset _)
-    · by_cases hs : p ∈ shrink 1 (σ.region : Finset _)
-      · by_cases hc : c ∈ σ.R
-        · exact Or.inl (Or.inr (Or.inr hc))
-        · exact Or.inr ⟨hs, hc⟩
-      · exact Or.inl (Or.inr (Or.inl ⟨hΩ, hs⟩))
-    · exact Or.inl (Or.inl ⟨hp, hΩ⟩)
-  · rintro ((⟨hp, -⟩ | ⟨hp, -⟩ | hc) | ⟨hp, -⟩)
-    · exact hp
-    · exact h₂ hp
-    · exact h₂ (h₁ (hR hc))
-    · exact h₂ (h₁ hp)
 
 end Label
 
@@ -218,6 +198,42 @@ theorem stepZeta_eq_zero_of_deviationTestProduct_eq_zero {n : ℕ} (ℓ : Label 
       fun h ↦ Label.notMem_of_parent_mem_enlargeIter_two_newΩ hc.1 h.1⟩
   simp only [zetaTerm, h0, mul_zero, zero_mul]
 
+variable {H} {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+
+/-- **The deviation tests of `Ω^{∼2}` do not vanish where `ζ(Ω^c)` and `χ'_n(Ω)` do not** (Core, the
+proof of `thm:step-identity`, "The grouping by the new region"), for a region `Ω` of the step:
+the tests of the cubes of `Ω^{∼2} \ Ω` are factors of `ζ(Ω^c)`
+(`stepZeta_eq_zero_of_deviationTestProduct_eq_zero`), the others are those of `χ'_n(Ω)`. -/
+theorem deviationTestProduct_stepTestRegion_ne_zero {Ω : ℓ.newRegions hk} {g : ℝ}
+    {Vn : GField G (C.cellNum n)} {Vn' : GField G (C.cellNum (n + 1))}
+    (hζ : H.stepZeta ℓ hk g Ω Vn Vn' ≠ 0)
+    (hχ : H.deviationTestProduct n hk ((C.r (n + 1) hk).unionSites Ω) Vn ≠ 0) :
+    H.deviationTestProduct n hk (ℓ.stepTestRegion Ω) Vn ≠ 0 := by
+  have hζ' := mt (H.stepZeta_eq_zero_of_deviationTestProduct_eq_zero ℓ Ω g Vn') hζ
+  rw [← ne_eq, deviationTestProduct_ne_zero_iff] at hζ'
+  rw [deviationTestProduct_ne_zero_iff] at hχ ⊢
+  simp only [Label.stepTestRegion, inner_unionSites_of_dvd (C.s_side_dvd_r hk), mem_refine,
+    mem_sdiff] at hζ' hχ ⊢
+  exact fun c hc ↦ (em _).elim (hχ c) fun hcΩ ↦ hζ' c ⟨hc, hcΩ⟩
+
+/-- **The tests of the step pass where the factors of the region do not vanish** (Core, the proof
+of `thm:step-identity`, "The grouping by the new region": "where these factors do not vanish, the
+factors of the test functions of Definition `def:step-regions`(i) and (iii) for the cubes of
+`Ω^{∼2}_{n+1}` do not vanish, which is the hypothesis of Lemma `lem:old-tests`"): if
+`χ_{n+1}(Ω) ζ(Ω^c)` at `M(V_n)` and `χ'_n(Ω)` do not vanish, then `StepTestsPass`
+(`regionTest_mul_stepZeta_eq_zero`, `deviationTestProduct_stepTestRegion_ne_zero`).  For the
+factors after the insertion of the tests of the fluctuation, where `χ'_n(S_{n+1})` replaces
+`χ'_n(Ω_{n+1})`, see `OldTestsConstants.Holds.stepTestsPass`. -/
+theorem stepTestsPass_of_deviationTestProduct_ne_zero {σ : ℓ.StepChoice hk}
+    {Vn : GField G (C.cellNum n)} {g : ℝ}
+    (hζ : H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites σ.region)
+        (stepAverage C.toScales H.cubeTest.hr n hk Vn) *
+      H.stepZeta ℓ hk g σ.region Vn (stepAverage C.toScales H.cubeTest.hr n hk Vn) ≠ 0)
+    (hχ : H.deviationTestProduct n hk ((C.r (n + 1) hk).unionSites σ.region) Vn ≠ 0) :
+    H.StepTestsPass ℓ σ Vn :=
+  ⟨mt (H.regionTest_mul_stepZeta_eq_zero ℓ σ.region g) hζ,
+    deviationTestProduct_stepTestRegion_ne_zero (right_ne_zero_of_mul hζ) hχ⟩
+
 end HistoryTests
 
 /-! ### The tests of `Ω^{∼2}_{n+1}` pass -/
@@ -235,6 +251,42 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : Histo
   {O : OldTestsConstants} {eM₁ R₂ : ℕ} {B₃ : ℝ} {n : ℕ} {hk : n < C.k} {ℓ : Label C n}
   {σ : ℓ.StepChoice hk} {Vn : GField G (C.cellNum n)}
 
+/-- **`χ'_n(S_{n+1}) = χ'_n(Ω_{n+1})` where the tests of the fluctuation pass off `𝖱`** (Core, the
+proof of `thm:step-identity`, "The fluctuation", `lem:old-tests`(iii)), at a field `V_n` and
+magnitudes `a`, for a set `𝖱` of cubes of `Ω^{∼-1}_{n+1}` and `S_{n+1} = (Ω \ Ω^{∼-1}) ∪ 𝖱`: if
+`χ^{(n)}(Ω^{∼-1}_{n+1} \ 𝖱)` does not vanish and `a(b)` bounds `‖V_n(b) V^{(n)}(b)⁻¹ - 1‖` on the
+bonds `(□'^{∼2})^*` of the cubes `□'` of `Ω^{∼-1} \ 𝖱`.  The cubes of `Ω_{n+1}` which are not in
+`S_{n+1}` are those of `Ω^{∼-1} \ 𝖱`; they have `f'' < ϑ_n`, hence `f' ≤ 2ϑ_n`
+(`deviation_le_two_mul`) and a factor one in `χ'_n(Ω_{n+1})`.  Only these cubes need the lemma, its
+hypotheses on the numbers, the regularity of the new data and the plaquette tests of `Ω^{∼2}`
+(which make the reference fields defined).  The set `𝖱` need not be that of the choice `σ`, whose
+new data are the regular ones. -/
+theorem deviationTestProduct_newS_eq (h : O.Holds H eM₁ R₂ B₃) (hnum : H.OldTestsNumbers O n)
+    {hLR : 27 < 8 * C.L * C.R (n + 1)} {V : Data G C.toScales} {heM₁ : eM₁ ≤ C.mT + C.k}
+    {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ}
+    (hreg : H.OldTestsNewRegular O ℓ σ hLR Vn V W ε)
+    (hP : H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region) Vn ≠ 0)
+    {R : Finset (C.s (n + 1) hk).Idx} (hR : R ⊆ C.innerCubes hk σ.region)
+    {a : Fin 4 × Site (C.cellNum n) → ℝ≥0∞}
+    (hpass : fluctPassProduct hk (H.ϑ n) a (C.innerCubes hk σ.region \ R) ≠ 0)
+    (ha : ∀ c ∈ C.innerCubes hk σ.region \ R, ∀ b ∈ deviationBonds n hk c,
+      bondDeviation Vn (H.stepEvaluationField ℓ σ hLR W.sites V Vn) b ≤ a b) :
+    H.deviationTestProduct n hk ((C.r (n + 1) hk).unionSites
+        (↑σ.region \ shrink 1 ↑σ.region) ∪ (C.s (n + 1) hk).unionSites R) Vn =
+      H.deviationTestProduct n hk ((C.r (n + 1) hk).unionSites σ.region) Vn := by
+  rw [← Label.StepChoice.newS_setR σ hR]
+  refine prod_subset ((C.s (n + 1) hk).inner_mono (σ.setR R).newS_subset_region)
+    fun c hc hcS ↦ ?_
+  rw [inner_unionSites_of_dvd (C.s_side_dvd_r hk), mem_refine] at hc
+  rw [Label.StepChoice.inner_newS, Label.StepChoice.setR_R σ hR, Label.StepChoice.region_setR,
+    mem_union, not_or, mem_refine, mem_sdiff, not_and, not_not] at hcS
+  have hc' : c ∈ C.innerCubes hk σ.region \ R :=
+    mem_sdiff.2 ⟨CubeSystem.mem_innerCubes.2 (hcS.1 hc), hcS.2⟩
+  exact softChi_eq_one hnum.κs_pos (ENNReal.div_le_of_le_mul (by
+    rw [one_mul]
+    exact h.deviation_le_two_mul hnum hP hreg (mem_sdiff.1 hc').1 (ha c hc')
+      (sharpProduct_ne_zero_iff.1 hpass c hc')))
+
 /-- **The deviation tests of `Ω^{∼2}_{n+1}` pass where the factors of the step do not vanish**
 (Core, the proof of `thm:step-identity`, "The grouping by the new region", with
 `lem:old-tests`(iii)), at a field `V_n` and magnitudes `a`: if `ζ(Ω^c)` (at any field `V_{n+1}`)
@@ -243,11 +295,8 @@ and `a(b)` bounds `‖V_n(b) V^{(n)}(b)⁻¹ - 1‖` on the bonds `(□'^{∼2})
 `Ω^{∼-1} \ 𝖱`, then no factor `χ̄(f'_{□'}(V_n)/2ϑ_n)` of the deviation tests of
 `def:step-regions`(iii) (threshold `2ϑ_n`) of the cubes of `Ω^{∼2}` vanishes.  The
 cubes of `Ω^{∼2} \ Ω` carry factors of `ζ(Ω^c)`
-(`HistoryTests.stepZeta_eq_zero_of_deviationTestProduct_eq_zero`), those of `S_{n+1}` the factor
-`χ'_n(S_{n+1})`, and on those of `Ω^{∼-1} \ 𝖱`, where the tests of the fluctuation pass,
-`f' ≤ 2ϑ_n` by `lem:old-tests`(iii) (`deviation_le_two_mul`), so that `χ̄(f'/2ϑ_n) = 1`.  Only
-these last cubes need the lemma, its hypotheses on the numbers, the regularity of the new data and
-the plaquette tests of `Ω^{∼2}` (which make the reference fields defined). -/
+(`HistoryTests.deviationTestProduct_stepTestRegion_ne_zero`), and `χ'_n(Ω)` is `χ'_n(S_{n+1})`, a
+factor of `stepFluctWeight`, by `lem:old-tests`(iii) (`deviationTestProduct_newS_eq`). -/
 theorem deviationTestProduct_ne_zero (h : O.Holds H eM₁ R₂ B₃) (hnum : H.OldTestsNumbers O n)
     {hLR : 27 < 8 * C.L * C.R (n + 1)} {V : Data G C.toScales} {heM₁ : eM₁ ≤ C.mT + C.k}
     {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ}
@@ -260,20 +309,8 @@ theorem deviationTestProduct_ne_zero (h : O.Holds H eM₁ R₂ B₃) (hnum : H.O
     H.deviationTestProduct n hk (ℓ.stepTestRegion σ.region) Vn ≠ 0 := by
   rw [HistoryTests.stepFluctWeight, mul_ne_zero_iff, mul_ne_zero_iff] at hχ
   obtain ⟨⟨hpass, -⟩, hS⟩ := hχ
-  refine H.deviationTestProduct_ne_zero_iff.2 fun c hc ↦ ?_
-  rw [ℓ.inner_stepTestRegion_eq_union σ, mem_union, mem_union] at hc
-  rcases hc with (hc | hc) | hc
-  · -- a cube of `Ω^{∼2} \ Ω`: a factor of `ζ(Ω^c)`
-    refine H.deviationTestProduct_ne_zero_iff.1
-      (mt (H.stepZeta_eq_zero_of_deviationTestProduct_eq_zero ℓ _ g Vn') hζ) c ?_
-    rwa [inner_unionSites_of_dvd (C.s_side_dvd_r hk)]
-  · -- a cube of `S_{n+1}`: a factor of `χ'_n(S_{n+1})`
-    exact H.deviationTestProduct_ne_zero_iff.1 hS c hc
-  · -- a cube of `Ω^{∼-1} \ 𝖱`: `lem:old-tests`(iii)
-    have hdev := h.deviation_le_two_mul hnum hP hreg (mem_sdiff.1 hc).1 (ha c hc)
-      (sharpProduct_ne_zero_iff.1 hpass c hc)
-    rw [softChi_eq_one hnum.κs_pos (ENNReal.div_le_of_le_mul (by rwa [one_mul]))]
-    exact one_ne_zero
+  refine HistoryTests.deviationTestProduct_stepTestRegion_ne_zero hζ ?_
+  rwa [← h.deviationTestProduct_newS_eq hnum hreg hP σ.R_subset hpass ha]
 
 /-- **The tests of the step pass where its factors do not vanish** (Core, the proof of
 `thm:step-identity`, "The grouping by the new region": "where these factors do not vanish, the
@@ -330,21 +367,6 @@ theorem labelTest_eq_regionTest_sdiff (h : O.Holds H eM₁ R₂ B₃) (hnum : H.
   rw [H.labelTest_eq_regionTest_sdiff_mul_regionTest ℓ hk P Q, hPQ,
     h.regionTest_unionSites_enlarge_eq_one hnum hT, mul_one]
 
-/-- **`χ_n(Ω_n)` may be replaced by `χ_n(Ω_n \ Ω^∼_{n+1})` where the integrand does not vanish**
-(Core, the proof of `thm:step-identity`, "The old test functions": "By Lemma `lem:old-tests`(i),
-where the integrand does not vanish, ... `χ_n(Ω^∼_{n+1}) = 1`"): for any `x` in a space with a
-scalar action of `ℝ` (the other factors of the integrand) such that the tests of the step pass
-where `x ≠ 0` (`stepTestsPass`), `χ_n(Ω_n) x = χ_n(Ω_n \ Ω^∼_{n+1}) x`. -/
-theorem labelTest_smul_eq_regionTest_sdiff_smul {E : Type*} [Zero E] [SMulZeroClass ℝ E]
-    (h : O.Holds H eM₁ R₂ B₃)
-    (hnum : H.OldTestsNumbers O n) {x : E} (hx : x ≠ 0 → H.StepTestsPass ℓ σ Vn) :
-    H.labelTest ℓ Vn • x =
-      H.regionTest n hk.le
-        (ℓ.densityTestRegion \ (C.r (n + 1) hk).unionSites (enlarge ↑σ.region)) Vn • x := by
-  obtain rfl | hx0 := eq_or_ne x 0
-  · rw [smul_zero, smul_zero]
-  · rw [h.labelTest_eq_regionTest_sdiff hnum (hx hx0)]
-
 end OldTestsConstants.Holds
 
 /-! ### The tests at the field `eq:step-field` -/
@@ -379,6 +401,29 @@ variable {H} [NeZero N] {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : Minimis
   {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {E : Type*} [NormedAddCommGroup E]
   [NormedSpace ℝ E] (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
 
+/-- **In the setting, at the field `eq:step-field`, the magnitudes `g_n ‖A(b)‖` bound the deviation
+of `V_n` from `V^{(n)}`** on the bonds `(□'^{∼2})^*` of the cubes `□'` of `Ω^{∼-1}_{n+1}`, for
+`W ∈ 𝒲` and a fluctuation `A` of the domain: the hypothesis on the magnitudes of the consequences of
+`lem:old-tests`(iii) (`HistoryTests.bondDeviation_stepField_le`, with
+`V^{(n)} = V^{(n)}_W`, `stepEvaluationField_stepField`). -/
+theorem bondDeviation_stepField_le (σ : ℓ.StepChoice hk)
+    {Vout : ℓ.stepOutBonds σ.region → G.carrier}
+    {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
+    (hw : w ∈ T.regularSet σ.region Vout) {A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG}
+    (hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)) {c : (C.s (n + 1) hk).Idx}
+    (hc : c ∈ C.innerCubes hk σ.region) {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ deviationBonds n hk c) :
+    bondDeviation (H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w
+        (T.outField σ.region Vout))
+      (H.stepEvaluationField ℓ σ T.hLR (T.support σ).sites T.V
+        (H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w
+          (T.outField σ.region Vout))) b ≤
+      fluctMagnitude T.g (ℓ.regionFluct σ.region A) b := by
+  rw [support_sites, H.stepEvaluationField_stepField σ (T.W σ.region) K.R₂_pos
+    (T.isStepCoordinatePoint_stepRadius hw) (T.norm_lieForm_stepScaledFluct_le σ.region hA)]
+  exact H.bondDeviation_stepField_le T.hyp.g_pos.le
+    (CubeSystem.deviationBonds_subset_fluctTestBonds hc hb)
+
 /-- **The tests of the step pass at the field `eq:step-field` where the integrand does not
 vanish** (Core, the proof of `thm:step-identity`, "The grouping by the new region": "where these
 factors do not vanish, the factors of the test functions of Definition `def:step-regions`(i)
@@ -399,45 +444,15 @@ theorem stepTestsPass_stepField (σ : ℓ.StepChoice hk) {Vout : ℓ.stepOutBond
     (hF : T.fluctIntegrand σ.region σ.R Φ A w (T.outField σ.region Vout) ≠ 0) :
     H.StepTestsPass ℓ σ (H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w
       (T.outField σ.region Vout)) := by
-  have hp := T.isStepCoordinatePoint_stepRadius hw
-  have hA' := T.norm_lieForm_stepScaledFluct_le σ.region hA
-  have hM := H.stepAverage_stepField hp hA'
+  have hM := H.stepAverage_stepField (T.isStepCoordinatePoint_stepRadius hw)
+    (T.norm_lieForm_stepScaledFluct_le σ.region hA)
   rw [fluctIntegrand, stepFluctIntegrand, smul_ne_zero_iff, stepFluctFactor, smul_ne_zero_iff]
     at hF
   obtain ⟨hχ', hW, -⟩ := hF
   have hζ := mt stepFieldWeight_eq_zero_of_stepZeta_eq_zero (left_ne_zero_of_mul hW)
   rw [← hM] at hχ hζ
   refine T.holds.stepTestsPass T.hyp.numbers (T.oldTestsNewRegular_stepField σ hw hA)
-    (mul_ne_zero hχ hζ) hχ' fun c hc b hb ↦ ?_
-  rw [support_sites, H.stepEvaluationField_stepField σ (T.W σ.region) K.R₂_pos hp hA']
-  exact H.bondDeviation_stepField_le T.hyp.g_pos.le
-    (CubeSystem.deviationBonds_subset_fluctTestBonds (mem_sdiff.1 hc).1 hb)
-
-/-- **`χ_n(Ω_n)` may be replaced by `χ_n(Ω_n \ Ω^∼_{n+1})` at the field `eq:step-field` where
-the integrand does not vanish** (Core, the proof of `thm:step-identity`, "The old test functions"),
-in the setting, at a choice `σ`, a field `V^{out}_n`, a field `W ∈ 𝒲` and a fluctuation `A` of the
-domain: times `χ_{n+1}(Ω_{n+1})` and the integrand over `A` of the term of `(Ω_{n+1}, 𝖱)`, the two
-test functions agree (`OldTestsConstants.Holds.labelTest_smul_eq_regionTest_sdiff_smul`,
-`stepTestsPass_stepField`). -/
-theorem labelTest_smul_eq_stepField (σ : ℓ.StepChoice hk)
-    {Vout : ℓ.stepOutBonds σ.region → G.carrier}
-    {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
-    (hw : w ∈ T.regularSet σ.region Vout) {A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG}
-    (hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n))
-    (Φ : GField G (C.cellNum n) → E) :
-    H.labelTest ℓ (H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w
-          (T.outField σ.region Vout)) •
-        (H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites σ.region)
-            (H.stepNewField ℓ T.hLR σ.region w (T.outField σ.region Vout)) •
-          T.fluctIntegrand σ.region σ.R Φ A w (T.outField σ.region Vout)) =
-      H.regionTest n hk.le (ℓ.densityTestRegion \ (C.r (n + 1) hk).unionSites (enlarge ↑σ.region))
-          (H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w
-            (T.outField σ.region Vout)) •
-        (H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites σ.region)
-            (H.stepNewField ℓ T.hLR σ.region w (T.outField σ.region Vout)) •
-          T.fluctIntegrand σ.region σ.R Φ A w (T.outField σ.region Vout)) :=
-  T.holds.labelTest_smul_eq_regionTest_sdiff_smul T.hyp.numbers fun hx ↦
-    T.stepTestsPass_stepField σ hw hA (smul_ne_zero_iff.1 hx).1 (smul_ne_zero_iff.1 hx).2
+    (mul_ne_zero hχ hζ) hχ' fun c hc b ↦ T.bondDeviation_stepField_le σ hw hA (mem_sdiff.1 hc).1
 
 end StepIdentitySetting
 

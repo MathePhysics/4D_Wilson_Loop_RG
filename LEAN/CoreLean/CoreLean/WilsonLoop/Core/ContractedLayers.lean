@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.LinearSize
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
 
-@[expose] public section
-
 /-!
 # The linear size under the contraction of `l` layers — `lem:contracted-geometry`(iii)
 
@@ -48,6 +46,10 @@ file proves both for every `l`, on upstream's grids of the torus.
 * `CoreLean.Contracted.Grid.contracted_iii_iterate_absolute`,
   `CoreLean.Contracted.Grid.contracted_iii_iterate`: the two inequalities;
   `CoreLean.Contracted.Grid.contracted_iii_iterate'`: the relative one with `324`.
+* `CoreLean.Contracted.Grid.dist_le_sum_eu`: two points of a connected union of segments have a
+  distance of at most the sum of the lengths.
+* `CoreLean.Contracted.Grid.le_a_mul_d_of_forall_le_dist`: the linear size of a connected union
+  bounds the distance of two of its cubes.
 
 ## Implementation notes
 
@@ -67,6 +69,8 @@ The statements hold for `l = 0` as well; the Core states them for `1 ≤ l`.
 
 * Core, `lem:contracted-geometry`(iii) and its proof; `lem:cube-count`.
 -/
+
+@[expose] public section
 
 open Set Real MeasureTheory
 
@@ -655,6 +659,39 @@ theorem contracted_iii_iterate {l : ℕ} (hlL : 2 * l < 2 * h + 1) {Z D : Finset
     (d_nonneg Z D))
   gcongr
   norm_num
+
+/-! ### The linear size and the distance of two cubes -/
+
+/-- **Two points of a connected union of segments of the torus have a distance of at most the sum
+of the lengths** (upstream's `exists_tour`, a closed walk of twice the length). -/
+theorem dist_le_sum_eu {S : Finset Seg} (hS : IsPreconnected (⋃ σ ∈ S, segSet g.s g.N σ))
+    {x y : g.T} (hx : x ∈ ⋃ σ ∈ S, segSet g.s g.N σ) (hy : y ∈ ⋃ σ ∈ S, segSet g.s g.N σ) :
+    dist x y ≤ ∑ σ ∈ S, eu σ.2 := by
+  simp only [segSet_eq] at hS hx hy
+  obtain ⟨σ₀, hσ₀, -⟩ := Set.mem_iUnion₂.1 hx
+  obtain ⟨Γ, hΓ⟩ := exists_tour S (segCurve g.s g.N) ⟨σ₀, hσ₀⟩ hS
+  have h := hΓ.dist_le hx hy
+  rw [mul_div_cancel_left₀ _ two_ne_zero] at h
+  exact h.trans (Finset.sum_le_sum fun σ _ ↦ norm_le_eu σ.2)
+
+/-- **The linear size bounds the distance of two cubes**: if the points of two cubes of a connected
+union `X` have distances of at least `δ`, then `δ ≤ a d(X)`. -/
+theorem le_a_mul_d_of_forall_le_dist {X : Finset g.Idx}
+    (hX : ((wallGraph (ZMod g.n)).induce (X : Set g.Idx)).Connected) {c c' : g.Idx} (hc : c ∈ X)
+    (hc' : c' ∈ X) {δ : ℝ} (h : ∀ x ∈ g.cube c, ∀ y ∈ g.cube c', δ ≤ dist x y) :
+    δ ≤ g.a * g.d X ∅ := by
+  refine le_a_mul_d (exists_adm hX (Finset.empty_subset X)) fun S hS ↦ ?_
+  obtain ⟨-, hmeet, hconn⟩ := hS
+  have hempty : g.cubes ∅ = ∅ := by simp [Grid.cubes]
+  rw [hempty, Set.union_empty] at hconn
+  obtain ⟨σ, hσ, x, hxσ, hx⟩ := hmeet c hc
+  obtain ⟨σ', hσ', y, hyσ, hy⟩ := hmeet c' hc'
+  refine (h x hx y hy).trans ((dist_le_sum_eu hconn (Set.mem_biUnion hσ hxσ)
+    (Set.mem_biUnion hσ' hyσ)).trans_eq ?_)
+  refine Finset.sum_congr rfl fun σ _ ↦ ?_
+  simp only [lenOut, hempty, Set.mem_empty_iff_false, not_false_eq_true, and_true]
+  rw [Set.ofPred_mem_eq, Real.volume_Icc]
+  simp
 
 end Contracted.Grid
 

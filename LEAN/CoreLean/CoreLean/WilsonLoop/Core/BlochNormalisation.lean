@@ -2,8 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.Core.LogNormalisation
 public import CoreLean.WilsonLoop.Core.OneLoopCosets
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
+public import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm
 
 /-!
 # The normalisation of a step on the Bloch cosets
@@ -44,6 +44,9 @@ Bloch blocks `X_𝒪` of the pairs `{𝒪, -𝒪}`
   telescopes to the terms of `ℤp` plus `F_{n+1} - F_0 + 𝒥_{n+1}`.
 * `isInvariant_torusUnitData`: the data of the torus are invariant under the symmetries of
   `T^{(j+1)}` which fix the configuration.
+* `UnitFormData.isKerIntertwining_starGammaOf`: `Γ_β = C^* β C` commutes with `T_p` for every
+  form `β` invariant under `T_p`; `UnitFormData.isKerIntertwining_starGamma` is its case
+  at the form of the unit lattice.
 
 ## Implementation notes
 
@@ -70,6 +73,8 @@ Bloch blocks `X_𝒪` of the pairs `{𝒪, -𝒪}`
 * Supplement `S-sec:symbols` ("Cosets"), `S-prop:one-loop-window` (Step 1, `S-eq:window-identity`).
 * [WL] `eq:gaussian-normalisation`, `lem:zero-coupling-family` (proof).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory Representation
 
@@ -113,28 +118,41 @@ def blochLogNormalisation [Fintype H] (O : Finset (AddChar H ℂ ⧸ AddSubgroup
     Real.log ((d.sets.starRep hS φ (LieSpace hG)).blochGaussianIntegral ψ₀ (d.starGamma hG) O)
 
 variable {hG d hS φ ψ₀}
-variable (hr : G.IsLogRadius d.r) (hVG : LatticeKappa.IsGField G d.config)
-  (hl : d.config.AvgLoopsLtIn d.r L) (hL : Odd L) (hm : 3 ≤ m)
+variable (hr : G.IsLogRadius d.r) (hVG : LatticeKappa.IsGField G d.config) (hL : Odd L)
   (hinv : ∀ y ∈ ψ₀.ker, d.IsInvariant hG (LatticeSymm.translation (φ y)))
-include hr hVG hl hL hm hinv
+include hVG hL hinv
 
+include hr in
 /-- **The map of the central bonds commutes with the translations `T_p`** when the data are
 invariant under them (Supplement `S-sec:symbols`, "Cosets"; `centralMap_coarseRep`). -/
 theorem isKerIntertwining_centralMap :
     (d.sets.coarseRep hS φ (LieSpace hG)).IsKerIntertwining (d.sets.coarseRep hS φ (LieSpace hG))
       ψ₀ (d.centralMap hG) :=
   isKerIntertwining_iff_commute.2 fun y hy ↦ LinearMap.ext fun f ↦
-    centralMap_coarseRep hS hr hVG hl (hinv y hy) hL hm φ rfl f
+    centralMap_coarseRep hS hr hVG (hinv y hy) hL φ rfl f
 
-/-- **The form `Γ` commutes with the translations `T_p`** when the data are invariant under them,
-in a real setting (Supplement `S-sec:symbols`, "Cosets"; `inner_starGamma_starRep`). -/
-theorem isKerIntertwining_starGamma (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse) :
+omit hVG in
+/-- **`Γ_β = C^* β C` commutes with the translations `T_p`** when the data and the form `β` are
+invariant under them (Supplement `S-sec:symbols`, "Cosets"; `starGammaOf_commute_starRep`). -/
+theorem isKerIntertwining_starGammaOf {β : LinearMap.BilinForm ℂ (Form1 N (L * m))}
+    (hβinv : ∀ y ∈ ψ₀.ker, ∀ X X' : Form1 N (L * m),
+      β (((LatticeSymm.translation (φ y)).scale L).formPullback d.config X)
+        (((LatticeSymm.translation (φ y)).scale L).formPullback d.config X') = β X X') :
+    (d.sets.starRep hS φ (LieSpace hG)).IsKerIntertwining (d.sets.starRep hS φ (LieSpace hG)) ψ₀
+      (d.starGammaOf hG β) :=
+  isKerIntertwining_iff_commute.2 fun y hy ↦
+    starGammaOf_commute_starRep hS hL (hinv y hy) (hβinv y hy) φ rfl
+
+omit hVG in
+/-- **The form `Γ` commutes with the translations `T_p`** when the data are invariant under them
+(Supplement `S-sec:symbols`, "Cosets"; `isKerIntertwining_starGammaOf` at the form of the unit
+lattice). -/
+theorem isKerIntertwining_starGamma :
     (d.sets.starRep hS φ (LieSpace hG)).IsKerIntertwining (d.sets.starRep hS φ (LieSpace hG)) ψ₀
       (d.starGamma hG) :=
-  isKerIntertwining_iff_commute.2 fun y hy ↦
-    (d.sets.isUnitary_starRep hS φ).commute_of_inner_map_map
-      (inner_starGamma_starRep hS hr hVG hl (hinv y hy) hL hm hV φ rfl)
+  isKerIntertwining_starGammaOf hL hinv fun y hy ↦ (hinv y hy).unitForm_formPullback
 
+include hr in
 /-- **`log Z` is the sum of its restrictions to the Bloch cosets** (Supplement
 `S-prop:one-loop-window`, Step 1: "each `log Z^{(j)}` is the sum of its restrictions to the fields
 of the cosets of `p₀`"): at data invariant under the translations `T_p = ker ψ₀`, in a real
@@ -144,18 +162,16 @@ cosets `𝒪 ≠ ℤp` of `blochLogNormalisation`.  Both factors of the closed f
 blocks, the determinant because the map of the central bonds commutes with `T_p`, the Gaussian
 integral because `Γ` does (`IsKerIntertwining.integral_exp_neg_inner_div_two_eq_prod`, with the
 volume of the functions on `𝖻'^*` that of their `ℓ²` space, `integral_exp_neg_unitRealForm`). -/
-theorem log_unitGaussianNormalisation_eq_add_sum [Fintype H]
+theorem log_unitGaussianNormalisation_eq_add_sum [Fintype H] (hm : 3 ≤ m)
     (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse)
     (hΓ : (unitRealForm hG d d.sets.starBonds).PosDef) :
     Real.log (unitGaussianNormalisation hG d) =
       d.blochLogNormalisation hG hS φ ψ₀ (ψ₀.blochPair 0) +
         ∑ O ∈ ψ₀.nonzeroBlochPairs, d.blochLogNormalisation hG hS φ ψ₀ O := by
-  have hD := isKerIntertwining_centralMap (hS := hS) hr hVG hl hL hm hinv
-  have hΓ' := isKerIntertwining_starGamma (hS := hS) hr hVG hl hL hm hinv hV
-  have hdet : LinearMap.det (d.centralMap hG) ≠ 0 := by
-    have h := hV.centralFactor_pos hG
-    rw [centralFactor_eq_inv_abs_det_centralMap] at h
-    exact abs_pos.1 (inv_pos.1 h)
+  have hD := isKerIntertwining_centralMap (hS := hS) hr hVG hL hinv
+  have hΓ' := isKerIntertwining_starGamma (hS := hS) hL hinv
+  have hdet : LinearMap.det (d.centralMap hG) ≠ 0 :=
+    ((LinearMap.isUnit_iff_isUnit_det _).1 (hV.isUnit_centralMap hG)).ne_zero
   rw [hD.det_eq_mul_prod_nonzeroBlochPairs, mul_ne_zero_iff, prod_ne_zero_iff] at hdet
   rw [unitGaussianNormalisation_eq hL hm hV, Real.log_mul (hV.centralFactor_pos hG).ne'
       (hΓ.integral_exp_neg_half_pos volume).ne',
@@ -253,9 +269,9 @@ theorem log_levelNormalisation_eq_add_sum {n m j : ℕ} (hj : j ≤ n) {H : Type
       P.levelBlochLogNormalisation n m j hj φ ψ₀ U (ψ₀.blochPair 0) +
         ∑ O ∈ ψ₀.nonzeroBlochPairs, P.levelBlochLogNormalisation n m j hj φ ψ₀ U O :=
   UnitFormData.log_unitGaussianNormalisation_eq_add_sum P.isLogRadius
-    (isGField_config_torusUnitData _ P.isLogRadius hU) hl (P.chainScales n m).odd_L
-    ((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ hj))
-    (fun y hy ↦ isInvariant_torusUnitData _ P.isLogRadius hU hl hd (hinv y hy)) hV hΓ
+    (isGField_config_torusUnitData _ P.isLogRadius hU) (P.chainScales n m).odd_L
+    (fun y hy ↦ isInvariant_torusUnitData _ P.isLogRadius hU hl hd (hinv y hy))
+    ((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ hj)) hV hΓ
 
 /-- **The sum over the levels of `log Z^{(j)}(U)` on the cosets telescopes** (Supplement
 `S-prop:one-loop-window`, Step 1, the identity behind `S-eq:window-identity`, before the

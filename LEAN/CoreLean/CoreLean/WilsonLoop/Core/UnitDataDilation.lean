@@ -1,12 +1,10 @@
 module
 
-public import CoreLean.WilsonLoop.Core.GaussianNormalisation
 public import CoreLean.WilsonLoop.Core.SecondOrderDilation
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
 public import CoreLean.WilsonLoop.Core.UnitFormDataCast
 public import CoreLean.WilsonLoop.Core.UnitFormWith
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.UnitGaussianNormalisation
 
 /-!
 # The form of the unit lattice under a change of units
@@ -68,6 +66,8 @@ lattice only.  So the Gaussian normalisation `Z` of [WL] `eq:gaussian-normalisat
 * Core, `def:unit-form`, `eq:unit-form`, `def:landau-operators`(ii)–(iv), `def:current`.
 * [WL] `eq:gaussian-normalisation`, the proof of `lem:infinite-volume` (the change of units).
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 
@@ -293,6 +293,15 @@ theorem unitForm_eq : unitForm hG d' = unitForm hG d := by
     rfl
   · rw [hd.config_eq, hd.gaugeSites_eq]
     rfl
+
+/-- **The form `B̃ ↦ ⟨C B̃, Δ^{(n)} C B̃⟩` is invariant under a dilation** (Core,
+`def:unit-form`(iii)): the form of the unit lattice is (`unitForm_eq`), and the projection `C` reads
+the radius, the average and the sets of the coordinates, which are the same. -/
+theorem unitRealForm_eq (T : Finset (Fin 4 × Site (L * m))) :
+    unitRealForm hG d' T = unitRealForm hG d T := by
+  have key : ∀ d : UnitFormData N L m, unitRealForm hG d T =
+      lieQuadForm hG (unitForm hG d) (unitProj d.r L d.config d.sets.coarse) T := fun _ ↦ rfl
+  rw [key, key, hd.unitForm_eq hG, hd.config_eq, hd.r_eq, hd.sets_eq]
 
 /-- **The Gaussian normalisation is invariant under a dilation** ([WL] `eq:gaussian-normalisation`,
 the proof of `lem:infinite-volume`): the radius, the average, the sets and the form are the same

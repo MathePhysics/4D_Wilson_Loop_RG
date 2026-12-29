@@ -101,7 +101,7 @@ theorem exists_eventually_isStepSetting_levelStepPoint {n m j : ℕ}
     (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) :
     ∃ ε ≤ P.K.a₁v, ∀ᶠ B in 𝓝 0, (P.levelStepPoint n m j hj B ε).IsStepSetting P.isLogRadius
       G.lieInput_of_compactSpace (L ^ P.e) :=
-  let ⟨ε, hεa, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hm hj le_rfl one_pos
+  let ⟨ε, hεa, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hj le_rfl one_pos
   ⟨ε, hεa, hε.mono fun _ hB ↦ hB.1⟩
 
 /-- **The moved minimiser has the data `e^{iB}`** (Core, `def:polarisation`, `def:minimal`:
@@ -182,7 +182,7 @@ theorem exists_levelAverage_comp_fderiv_fineLift_eq [ConnectedSpace G.carrier] :
               bondGradient (LieSpace G.lieInput_of_compactSpace) ∘ₗ Λ) ∘ₗ
             (fderiv ℝ (P.fineLift n m) 0 : _ →ₗ[ℝ] _) = LinearMap.id := by
   filter_upwards [exists_hasFDerivAt_levelLift] with P hP n m hm
-  obtain ⟨Λ, hΛ⟩ := hP n m hm (Fin.last n)
+  obtain ⟨Λ, hΛ⟩ := hP n m (Fin.last n)
   refine ⟨Λ, ?_⟩
   have hid := (hasFDerivAt_id (𝕜 := ℝ) (0 : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
     LieSpace G.lieInput_of_compactSpace)).congr_of_eventuallyEq
@@ -233,19 +233,19 @@ theorem curvaturePairing_fderiv_fineLift_eq_zero [ConnectedSpace G.carrier] :
       simpa using (hasDerivAt_id (0 : ℝ)).smul_const B
     have h₂ : HasFDerivAt (P.fineLift n m) (fderiv ℝ (P.fineLift n m) 0) ((0 : ℝ) • B) := by
       rw [zero_smul]
-      exact (hA n m hm).differentiableAt.hasFDerivAt
+      exact (hA n m).differentiableAt.hasFDerivAt
     have h₃ := h₂.comp_hasDerivAt (0 : ℝ) h₁
     exact (LinearMap.toContinuousLinearMap
       (formCast (LieSpace G.lieInput_of_compactSpace) h).toLinearMap).hasFDerivAt.comp_hasDerivAt
         (0 : ℝ) h₃
-  have hX0 : X 0 = 0 := by simp [hX, P.fineLift_zero hm]
+  have hX0 : X 0 = 0 := by simp [hX, P.fineLift_zero]
   -- `e^{iX(t)}` is the moved minimiser at `tB`, critical for `t` near `0`
   have hT : Tendsto (fun t : ℝ ↦ t • B) (𝓝 0) (𝓝 0) := by
     simpa using (tendsto_id (x := 𝓝 (0 : ℝ))).smul_const B
   have hcrit : ∀ᶠ t in 𝓝 0, RetainedVariational.CriticalField D.toSeqDom G.lieInput_of_compactSpace
       (SFBox.cfgX (valForm G.lieInput_of_compactSpace (X t))) := by
     filter_upwards [hT.eventually (P.eventually_criticalField_levelMinimiser hm le_rfl),
-      hT.eventually (hE n m hm)] with t hc he
+      hT.eventually (hE n m)] with t hc he
     rwa [hX, ← Config.cast_toConfig_expField_one, he]
   -- `Q(1) δ = 0` from `Q_{n+1} δ = 0`: the layers of the torus sequence are at the scale `n + 1`
   have hδ' : SequenceAverages.Qseq D.toSeqDom (fun _ ↦ True)

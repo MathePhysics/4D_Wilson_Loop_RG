@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 public import CoreLean.WilsonLoop.GaugeGroup.LieProduct
 
-@[expose] public section
-
 /-!
 # The group law in exponential coordinates and the density of the Haar measure
 
@@ -36,6 +34,7 @@ The Core uses this "right invariance of the Haar measure" in the proof of
   `LieSpace hG`.
 * `CoreLean.WilsonLoop.haarDensity_mul_abs_det_fderiv_chartMul`:
   `σ(Y) |det (d chartMul Y)(0)| = σ₀`.
+* `CoreLean.WilsonLoop.haarDensity_adIsometry`: `σ(Ad_w X) = σ(X)` for `w ∈ G`.
 
 ## Implementation notes
 
@@ -47,6 +46,8 @@ through the identification `LieSpace.equivLieSub` of `LieSpace hG` with upstream
 
 * Core, `lem:haar-density`, the proof of `thm:fluctuation-coordinates`(iii).
 -/
+
+@[expose] public section
 
 open MeasureTheory Metric Set Filter Topology
 
@@ -163,6 +164,44 @@ theorem haarDensity_mul_abs_det_fderiv_chartMul {Y : LieSpace hG} (hY : Y ∈ ch
       (equivLieSub hG).symm.toLinearEquiv
   rw [e, haarDensityZero, haarDensity, haarDensity, map_zero]
   exact h
+
+/-! ### The density under the adjoint action -/
+
+/-- **`σ` is invariant under the adjoint action** (Core, `lem:haar-density`): `σ(Ad_w X) = σ(X)`
+for `w ∈ G`, the Haar measure being invariant under conjugations and `Ad_w` an isometry of `𝔤`. -/
+theorem haarDensity_adIsometry {w : (Matrix (Fin N) (Fin N) ℂ)ˣ} (hw : w ∈ G.carrier)
+    (X : LieSpace hG) : haarDensity hG (adIsometry hG hw X) = haarDensity hG X := by
+  have hball (Y : LieSpace hG) : adIsometry hG hw Y ∈ chartBall hG ↔ Y ∈ chartBall hG := by
+    rw [mem_chartBall, mem_chartBall, val_adIsometry, opNorm_Ad hw]
+  by_cases hX : X ∈ chartBall hG
+  swap
+  · rw [haarDensity_eq_zero_of_notMem hG hX, haarDensity_eq_zero_of_notMem hG (mt (hball X).1 hX)]
+  refine eqOn_haarDensity_of_integral_eq hG (σ' := haarDensity hG ∘ adIsometry hG hw)
+    ((continuousOn_haarDensity hG).comp (adIsometry hG hw).continuous.continuousOn
+      fun Y hY ↦ (hball Y).2 hY) (fun f _ hf ↦ ?_) hX
+  set g : G.carrier := ⟨w, hw⟩
+  have hAd (Y : LieSpace hG) : expChart (adIsometry hG hw Y) =
+      g * expChart Y * g⁻¹ := expChart_adIsometry hw Y
+  have hsupp : Function.support (fun V ↦ f (g⁻¹ * V * g)) ⊆ expChart '' chartBall hG := by
+    intro V hV
+    obtain ⟨Y, hY, hYV⟩ := hf (subset_tsupport f hV)
+    refine ⟨adIsometry hG hw Y, (hball Y).2 hY, ?_⟩
+    rw [hAd, hYV]
+    group
+  calc ∫ V, f V ∂haar G = ∫ V, f (g⁻¹ * V * g) ∂haar G := by
+        exact ((integral_mul_right_eq_self (μ := haar G) (fun V ↦ f (g⁻¹ * V)) g).trans
+          (integral_mul_left_eq_self (μ := haar G) f g⁻¹)).symm.trans (by simp only [mul_assoc])
+    _ = ∫ Y in chartBall hG, haarDensity hG Y * f (g⁻¹ * expChart Y * g) :=
+        integral_eq_setIntegral_haarDensity hG hsupp
+    _ = ∫ Y in chartBall hG, haarDensity hG (adIsometry hG hw Y) *
+          f (expChart Y) := by
+        have h := ((adIsometry hG hw).measurePreserving).setIntegral_preimage_emb
+          (adIsometry hG hw).toHomeomorph.measurableEmbedding
+          (fun Y ↦ haarDensity hG Y * f (g⁻¹ * expChart Y * g)) (chartBall hG)
+        rw [← h, show adIsometry hG hw ⁻¹' chartBall hG = chartBall hG from
+          Set.ext hball]
+        refine setIntegral_congr_fun (measurableSet_chartBall hG) fun Y _ ↦ ?_
+        simp only [hAd, mul_assoc, inv_mul_cancel_left, inv_mul_cancel, mul_one]
 
 end WilsonLoop
 

@@ -3,10 +3,8 @@ module
 public import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
 public import CoreLean.WilsonLoop.Core.JacobianFactor
 
-@[expose] public section
-
 /-!
-# A bound of the Jacobian of the coordinates uniform in the reference field
+# The Jacobian of the coordinates at zero, and bounds uniform in the reference field
 
 The Jacobian `𝒥(V, B̃)` of `eq:jacobian` (`fluctJacobian`, Core
 `Continuum Limit Drafts/BALABAN_CORE.tex`, `thm:fluctuation-coordinates`(iii)) enters a step of
@@ -18,7 +16,9 @@ reference field `V` nor on `B̃`, for `‖B̃‖_∞ ≤ a_8`: by `IsCoordinateS
 `lem:jacobian-factor`(ii), (iv) bounds `|det L q_c|⁻¹` above and below by `L^{3d} e^{±d/3}` at every
 such configuration (`centralFactor_le_of_isRealNearTrivial`,
 `le_centralFactor_of_isRealNearTrivial`); the density `σ` is bounded on the ball `‖X‖ ≤ a_8`, a
-compact subset of the ball `‖X‖ < log 2` where it is continuous, and `σ(0) > 0`.
+compact subset of the ball `‖X‖ < log 2` where it is continuous, and `σ(0) > 0`.  At `B̃ = 0` the
+coordinates are the reference field, because `D̃` vanishes to the second order
+(`prop:unit-linearising`(ii)), so that `𝒥(V, 0) = σ₀^{#𝖻'^*} z(V)` with `σ₀ = σ(0)`.
 
 ## Main statements
 
@@ -27,6 +27,9 @@ compact subset of the ball `‖X‖ < log 2` where it is continuous, and `σ(0) 
 * `CoreLean.WilsonLoop.IsCoordinateSetting.centralFactor_glue_fluctCoord_le`,
   `IsCoordinateSetting.le_centralFactor_glue_fluctCoord`: the bounds of `lem:jacobian-factor` for
   the factor `z` of `𝖼'` at `Ψ(V, B̃)`.
+* `CoreLean.WilsonLoop.IsCoordinateSetting.linearisedForm_zero`,
+  `IsCoordinateSetting.fluctCoord_zero`: `B'_W(0) = 0`, and `Ψ(V, 0) = V` on `𝖻'`.
+* `CoreLean.WilsonLoop.IsCoordinateSetting.fluctJacobian_zero`: `𝒥(V, 0) = σ₀^{#𝖻'^*} z(V)`.
 * `CoreLean.WilsonLoop.exists_fluctJacobian_le`, `IsCoordinateSetting.le_fluctJacobian_zero`:
   `𝒥(V, B̃)` is bounded above, and `𝒥(V, 0)` below, uniformly.
 * `CoreLean.WilsonLoop.IsCoordinateSetting.fluctJacobian_pos`: `𝒥(V, B̃) > 0`.
@@ -37,17 +40,19 @@ compact subset of the ball `‖X‖ < log 2` where it is continuous, and `σ(0) 
 
 ## Implementation notes
 
-* The bounds do not use `Ψ(V, 0) = V`: `𝒥(V, 0)` is bounded below by the lower bound of
-  `lem:jacobian-factor` at `Ψ(V, 0)`, and `z(V)` above by its upper bound at `V`.  The constant of
+* The bound of the product `z(V) |𝒥(V, B̃) / 𝒥(V, 0)|` does not use the cancellation of `z(V)`
+  against `𝒥(V, 0) = σ₀^{#𝖻'^*} z(V)`: `z(V)` is bounded above and `𝒥(V, 0)` below.  The constant of
   the product is therefore `(L^{3d} e^{d/3})^{2 #𝖼'} (L^{3d} e^{-d/3})^{-#𝖼'} (M / σ₀)^{#𝖻'^*}`,
-  cruder than the exact cancellation `𝒥(V, 0) = σ₀^{#𝖻'^*} z(V)` of the Core, but uniform, which
-  is all its users need.
+  cruder than with the cancellation, but uniform, which is all its users need.
 
 ## References
 
 * Core, `thm:fluctuation-coordinates`(iii), `eq:jacobian`, `lem:jacobian-factor`(ii), (iv),
-  `lem:haar-density`, `thm:step-identity`, the proof of `lem:step-term`.
+  `lem:haar-density`, `prop:unit-linearising`(ii), `thm:step-identity`, the proof of
+  `lem:step-term`.
 -/
+
+@[expose] public section
 
 open Module
 
@@ -83,6 +88,16 @@ theorem exists_haarDensity_le [CompactSpace G.carrier] {a : ℝ} (ha : a < Real.
 
 variable {m : ℕ} {r : ℝ} {L : ℕ} [NeZero (L * m)] {S : CoordinateSets L m} {a₈ : ℝ}
   {F V : GField G (L * m)}
+
+/-- **`B'_W(0) = 0`** (Core, `eq:fluctuation-coordinates`): the linearised form vanishes at
+`B̃ = 0`, by the quadratic bound `‖D̃(B)(c)‖ ≤ C_ul ‖B‖²` of `prop:unit-linearising`(ii). -/
+theorem IsCoordinateSetting.linearisedForm_zero {F₀ W : Config N (L * m)}
+    (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m) (hS : IsCoordinateSetting G r S F₀ W) :
+    linearisedForm hG r L S W 0 = 0 := by
+  have h0 : ∀ c ∈ S.coarse, unitD r L W 0 c.1 c.2 = (0 : Form1 N m) c.1 c.2 := fun c hc ↦ by
+    simpa using hS.norm_unitD_apply_le hr hL hm (B := 0)
+      (by simpa using (unitFixedRadius_pos hr.pos hL.pos).le) hc
+  rw [linearisedForm, map_zero, map_zero, unitLinearising_apply, unitH_congr h0, map_zero, sub_zero]
 
 /-- **The factor `z` of `𝖼'` at `Ψ(V, B̃)` is at most `(L^{3d} e^{d/3})^{#𝖼'}`** (Core,
 `lem:jacobian-factor`(ii), (iv)), for `‖B̃‖_∞ ≤ a_8`
@@ -168,23 +183,49 @@ theorem IsCoordinateSetting.fluctJacobian_pos (hr : G.IsLogRadius r) (hL : Odd L
   exact ((norm_val_le_norm_lieForm B s).trans hB).trans_lt
     (lt_log_two_of_mul_le_unitFixedRadius hr.pos hL.pos ha₈')
 
+/-- **`Ψ(V, 0) = V` on `𝖻'`** (Core, `thm:fluctuation-coordinates`): at `B̃ = 0` the coordinates
+are the reference field. -/
+theorem IsCoordinateSetting.fluctCoord_zero (hr : G.IsLogRadius r) (hL : Odd L)
+    (hm : 2 ≤ m) (hS : IsCoordinateSetting G r S F.toConfig V.toConfig) :
+    fluctCoord hG r L S V 0 = GField.restrict S.fine V := by
+  funext b
+  rw [fluctCoord_apply, linearisedField, hS.linearisedForm_zero hr hL hm]
+  simp
+
+/-- **`𝒥|_{A=0} = σ₀^{#𝖻'^*} z(V)`** (Core, the proof of `thm:step-identity`: "At `A = 0` the
+Jacobian is `σ₀^{#𝖻^*(Ω_{n+1})} z^{(n)}`"), for a gauge field `V` forming a setting of the
+coordinates: `𝒥(V, B̃) = ∏_b σ(B̃(b)) z(Ψ(V, B̃) ∪ V)`
+(`IsCoordinateSetting.fluctJacobian_eq_mul_centralFactor`) at `B̃ = 0`, where `Ψ(V, 0) = V`
+(`IsCoordinateSetting.fluctCoord_zero`). -/
+theorem IsCoordinateSetting.fluctJacobian_zero (hr : G.IsLogRadius r) (hL : Odd L) (hm : 3 ≤ m)
+    (hS : IsCoordinateSetting G r S F.toConfig V.toConfig) :
+    fluctJacobian hG r L S V.toConfig 0 =
+      haarDensityZero hG ^ Fintype.card S.starBonds * centralFactor hG r L V.toConfig S.coarse := by
+  have : NeZero m := ⟨by omega⟩
+  -- neither side depends on the fixed field, which may be `V` itself
+  replace hS := hS.self
+  have ha : (2 + 4 * (L : ℝ) ^ 3 * unitConst r L) * 0 ≤ unitFixedRadius r L := by
+    rw [mul_zero]; exact (unitFixedRadius_pos hr.pos hL.pos).le
+  rw [hS.fluctJacobian_eq_mul_centralFactor hr hL hm ha (by rw [map_zero, norm_zero]),
+    hS.fluctCoord_zero hr hL (by omega),
+    GField.glue_restrict_of_mem_extensions (GField.self_mem_extensions _ V)]
+  simp only [Pi.zero_apply, Finset.prod_const, Finset.card_univ, haarDensityZero_def]
+
 variable (hG) in
 /-- **`𝒥(V, 0)` is bounded below uniformly in the reference field** (Core,
-`lem:jacobian-factor`(ii), (iv)): `σ₀^{#𝖻'^*} (L^{3d} e^{-d/3})^{#𝖼'} ≤ 𝒥(V, 0)`, from the lower
-bound of `lem:jacobian-factor` at `Ψ(V, 0)`
-(`IsCoordinateSetting.le_centralFactor_glue_fluctCoord`).  The Core's
-`𝒥(V, 0) = σ₀^{#𝖻'^*} z(V)` needs `Ψ(V, 0) = V`, which is not used here. -/
+`lem:jacobian-factor`(ii), (iv)): `σ₀^{#𝖻'^*} (L^{3d} e^{-d/3})^{#𝖼'} ≤ 𝒥(V, 0)`, from
+`𝒥(V, 0) = σ₀^{#𝖻'^*} z(V)` (`IsCoordinateSetting.fluctJacobian_zero`) and the lower bound of
+`lem:jacobian-factor` at `V` (`IsRealCoordinateSetting.le_centralFactor`). -/
 theorem IsCoordinateSetting.le_fluctJacobian_zero (hr : G.IsLogRadius r) (hL : Odd L)
-    (hm : 3 ≤ m) (hS : IsCoordinateSetting G r S F.toConfig V.toConfig)
-    (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L) (ha₈ : 0 ≤ a₈) :
+    (hm : 3 ≤ m) (hS : IsCoordinateSetting G r S F.toConfig V.toConfig) :
     haarDensityZero hG ^ Fintype.card S.starBonds *
         ((L : ℝ) ^ (3 * finrank ℝ (LieSpace hG)) * Real.exp (-(finrank ℝ (LieSpace hG) / 3))) ^
           S.coarse.card ≤ fluctJacobian hG r L S V.toConfig 0 := by
-  have h0 : ‖lieForm hG S.starBonds 0‖ ≤ a₈ := by rwa [map_zero, norm_zero]
-  rw [hS.fluctJacobian_eq_mul_centralFactor hr hL hm ha₈' h0]
-  refine mul_le_mul (le_of_eq ?_) (hS.le_centralFactor_glue_fluctCoord hr hL (by omega) ha₈' h0)
-    (by have := hL.pos; positivity) (Finset.prod_nonneg fun s _ ↦ haarDensity_nonneg hG _)
-  simp only [Pi.zero_apply, Finset.prod_const, Finset.card_univ, haarDensityZero_def]
+  have : NeZero m := ⟨by omega⟩
+  rw [hS.fluctJacobian_zero hr hL hm]
+  exact mul_le_mul_of_nonneg_left
+    ((IsRealCoordinateSetting.of_gField hS).le_centralFactor hG hr hL (by omega))
+    (pow_nonneg (haarDensityZero_pos hG).le _)
 
 variable (hG) in
 /-- **`|𝒥(V, B̃) / 𝒥(V, 0)|` is bounded uniformly in the reference field and `B̃`** (Core,
@@ -204,8 +245,7 @@ theorem exists_abs_fluctJacobian_div_le (hr : G.IsLogRadius r) (hL : Odd L) (hm 
       S.coarse.card
   have hk : 0 < k := by have := haarDensityZero_pos hG; have := hL.pos; positivity
   refine ⟨C / k, fun F V hS B hB ↦ ?_⟩
-  have ha₈ : 0 ≤ a₈ := (norm_nonneg _).trans hB
-  have h0 := hS.le_fluctJacobian_zero hG hr hL hm ha₈' ha₈
+  have h0 := hS.le_fluctJacobian_zero hG hr hL hm
   obtain ⟨hJ₀, hJ⟩ := hC F V hS B hB
   rw [abs_of_nonneg (div_nonneg hJ₀ (hk.trans_le h0).le)]
   exact div_le_div₀ (hJ₀.trans hJ) hJ hk h0

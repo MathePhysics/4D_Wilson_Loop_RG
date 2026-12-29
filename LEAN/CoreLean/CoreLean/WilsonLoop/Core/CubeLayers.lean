@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.CubeUnion
 public import CoreLean.WilsonLoop.Core.Filling
 public import CoreLean.WilsonLoop.Core.MinimalSequence
 
-@[expose] public section
-
 /-!
 # Boxes, layers and inner parts of unions of cubes
 
@@ -38,12 +36,16 @@ fields uses (`def:treated-components`, `def:reduced-regions`, `lem:reduced-regio
   which contain or meet a cube of a box are boxes.
 * `CoreLean.WilsonLoop.Cubes.isSmall_iff_exists_subset_box`: `Cubes.IsSmall w` is lying in a box
   of side `w`; `Cubes.inShortBox_iff_isSmall`: lying in a short box is `Cubes.IsSmall (m - 1)`.
+* `CoreLean.WilsonLoop.Cubes.Near.exists_mem_enlarge_notMem`: a chain of cubes which leaves a set
+  passes the layer of cubes around it.
 * `CoreLean.WilsonLoop.CubeGrid.distGE_unionSites_enlargeIter`,
   `CoreLean.WilsonLoop.CubeGrid.distGE_unionSites_shrink`: `r` layers of cubes of side `s`
   separate by the distance `r s`.
 * `CoreLean.WilsonLoop.DistGE.compl_unionSites_shrink_inner`: removing the cubes which
   touch the outside costs one side of distance from the complement.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -178,6 +180,18 @@ theorem inShortBox_iff_isSmall {X : Finset (Fin 4 → ZMod m)} :
     obtain ⟨c, hc⟩ := isSmall_iff_exists_subset_box.1 h
     exact ⟨c, _, fun _ ↦ Nat.sub_one_lt hm.ne', hc⟩
 
+/-- Two points of a box with at most `w` points per side are within the distance `w - 1`. -/
+theorem near_of_mem_box {a : Fin 4 → ZMod m} {l : Fin 4 → ℕ} {w : ℕ}
+    (hl : ∀ μ, l μ ≤ w) {c d : Fin 4 → ZMod m} (hc : c ∈ box a l) (hd : d ∈ box a l) :
+    Near (w - 1) c d := near_iff.2 fun μ ↦ by
+  have hcμ : (c μ - a μ).val < w := lt_of_lt_of_le (mem_arc.1 (mem_box.1 hc μ)) (hl μ)
+  have hdμ : (d μ - a μ).val < w := lt_of_lt_of_le (mem_arc.1 (mem_box.1 hd μ)) (hl μ)
+  set t : ℤ := ((c μ - a μ).val : ℤ) - ((d μ - a μ).val : ℤ)
+  have heq : c μ - d μ = (t : ZMod m) := by
+    simp only [t, Int.cast_sub, Int.cast_natCast, ZMod.natCast_zmod_val, sub_sub_sub_cancel_right]
+  rw [heq]
+  exact (cd_intCast_le t).trans (by omega)
+
 /-! ### Arcs by integer representatives, and their neighbourhoods -/
 
 /-- The points of an arc are `a + k`, `0 ≤ k < l`. -/
@@ -292,6 +306,22 @@ theorem IsBox.shrink {X : Finset (Fin 4 → ZMod m)} (hX : IsBox X) : IsBox (shr
     simpa using mem_box.1 (h _ hnear) μ
   · intro h c' hc'
     exact mem_box.2 fun μ ↦ (hbt μ (y μ)).2 (h μ) _ (near_iff'.1 hc' μ)
+
+/-! ### The layer of cubes around a set -/
+
+/-- **A chain of cubes which leaves a set `S` passes a cube of `S^∼ \ S`**: if `c ∈ S` and `c' ∉ S`
+are at distance at most `r`, there is one at distance at most `r` from `c'`. -/
+theorem Near.exists_mem_enlarge_notMem {r : ℕ} {c c' : Fin 4 → ZMod m}
+    {S : Finset (Fin 4 → ZMod m)} (h : Near r c c') (hc : c ∈ S) (hc' : c' ∉ S) :
+    ∃ q ∈ enlarge S, q ∉ S ∧ Near r q c' := by
+  induction r generalizing c' with
+  | zero => exact absurd (near_zero.1 h ▸ hc) hc'
+  | succ r ih =>
+    obtain ⟨d, hcd, hd⟩ := h.exists_mid
+    by_cases hdS : d ∈ S
+    · exact ⟨c', mem_enlarge.2 ⟨d, hdS, hd⟩, hc', near_refl _ _⟩
+    · obtain ⟨q, hq, hqS, hqd⟩ := ih hcd hdS
+      exact ⟨q, hq, hqS, hqd.trans hd⟩
 
 end Cubes
 

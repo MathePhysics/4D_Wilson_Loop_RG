@@ -6,8 +6,6 @@ public import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Topology.Instances.Real.Lemmas
 
-@[expose] public section
-
 /-!
 # The sign of a determinant along a homotopy of invertible maps
 
@@ -32,6 +30,8 @@ Upstream's `CoreLean.RetainedUnit.det_one_sub_pos` is the case of a map `T` of `
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), the proof of `thm:fluctuation-coordinates`(iii):
   "`det(I + t E_c) ≠ 0` for `t ∈ [0, 1]`", "likewise `det(I - t q⁻¹ K) ≠ 0`".
 -/
+
+@[expose] public section
 
 namespace LinearMap
 
@@ -91,6 +91,17 @@ theorem det_one_sub_pos_of_norm_comp_le {F : Type*} [NormedAddCommGroup F] [Norm
     have hpos := lt_of_le_of_ne (norm_nonneg (ι x)) (Ne.symm hne)
     nlinarith
   exact hι (by rw [norm_eq_zero.1 h0, map_zero])
+
+/-- **The determinant of a map within `c < 1` of the identity is positive**, measured through an
+injective linear map `ι` into a normed space: if `‖ι (D x - x)‖ ≤ c ‖ι x‖` for every `x` with
+`c < 1`, then `det D > 0` (`det_one_sub_pos_of_norm_comp_le` at `1 - D`). -/
+theorem det_pos_of_norm_comp_sub_le {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (D : E →ₗ[ℝ] E) (ι : E →ₗ[ℝ] F) (hι : Function.Injective ι) {c : ℝ} (hc : c < 1)
+    (hD : ∀ x, ‖ι (D x - x)‖ ≤ c * ‖ι x‖) : 0 < LinearMap.det D := by
+  have h := det_one_sub_pos_of_norm_comp_le (1 - D) ι hι hc fun x ↦ by
+    rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, norm_sub_rev, ← map_sub]
+    exact hD x
+  rwa [sub_sub_cancel] at h
 
 /-- **The determinant of `1 - T` is positive if `T` is a strict contraction**: `‖T x‖ ≤ c ‖x‖`
 with `c < 1` (`det_one_sub_pos_of_norm_comp_le`). -/

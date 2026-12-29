@@ -145,9 +145,11 @@ theorem pairForm1_gauge (S : SeqDom) (u : Fine[S] → GLN) (A B : Forms[S]) :
   intro x _
   rw [ntr_Ad_mul, Ad_inv_Ad]
 
-/-- Covariance of the critical predicate from the covariance of the actual rows. -/
+omit [NeZero N] in
+/-- Covariance of the critical predicate from the covariance of the actual rows
+(`lem:problem-covariance`, `eq:current-covariance`), for every `G`-valued gauge transformation. -/
 theorem CriticalField.gauge_of_rows {S : SeqDom} {G : GaugeGroup N} {hG : G.LieInput}
-    {U : Cfg[S]} (h : CriticalField S hG U) (hComplex : G.carrier ≤ G.complexified)
+    {U : Cfg[S]} (h : CriticalField S hG U)
     (u : Fine[S] → GLN) (hu : ∀ x, u x ∈ G.carrier)
     (hQ : ∀ (A : Forms[S]) (c : LBond S),
       Qseq S (fun _ => True) logUnit (U.gauge u) (AdF1 u A) c =
@@ -168,8 +170,7 @@ theorem CriticalField.gauge_of_rows {S : SeqDom} {G : GaugeGroup N} {hG : G.LieI
     have H := congrArg (Ad (SFCov.uC S u c)⁻¹) he.symm
     rw [Ad_inv_Ad, Pi.zero_apply] at H
     simpa [Ad] using H
-  rw [RetainedGauge.gauge_current_covariance hG hComplex (aC S) U u hu, ← hRound,
-    pairForm1_gauge S]
+  rw [current_gauge_of_mem_carrier (aC S) hG U hu, ← hRound, pairForm1_gauge S]
   exact h B hB hBZero
 
 /-- Gauge transformations preserve minima in corresponding data fibres. -/

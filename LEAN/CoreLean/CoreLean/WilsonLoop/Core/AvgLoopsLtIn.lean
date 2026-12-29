@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.BlockAverageLocality
 
-@[expose] public section
-
 /-!
 # The loops of every bond lie strictly inside the ball
 
@@ -32,6 +30,8 @@ covariance of the averages under the reflections needs.
 * `CoreLean.Config.avgLoopsLtIn_one`: the trivial configuration satisfies it for every `r > 0`.
 * `CoreLean.Config.eventually_avgLoopsLtIn`: the condition is open along continuous families of
   configurations.
+* `CoreLean.Config.avgLoopsLtIn_cast_iff`: it is invariant under the transport along equalities
+  of sizes.
 
 ## Implementation notes
 
@@ -44,6 +44,8 @@ downstream.
 * Core, `def:average`, `lem:average-domain`(i), the remark after `def:grid-maps`,
   `lem:permuted-grid-maps`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 
@@ -93,6 +95,13 @@ theorem eventually_avgLoopsLtIn [NeZero n] {X : Type*} [TopologicalSpace X]
     (h : (U p₀).AvgLoopsLtIn r L) : ∀ᶠ p in nhds p₀, (U p).AvgLoopsLtIn r L :=
   Filter.eventually_all.2 fun μ ↦ Filter.eventually_all.2 fun y ↦
     eventually_avgLoopsLtAt hU (h μ y)
+
+/-- The strict condition holds for a configuration if and only if it holds for the configuration
+transported along equalities of sizes. -/
+theorem avgLoopsLtIn_cast_iff {L' n' : ℕ} (hL : L = L') (hn : n = n') (e : L * n = L' * n')
+    (V : Config N (L * n)) : (V.cast e).AvgLoopsLtIn r L' ↔ V.AvgLoopsLtIn r L := by
+  subst hL hn
+  rfl
 
 end Config
 

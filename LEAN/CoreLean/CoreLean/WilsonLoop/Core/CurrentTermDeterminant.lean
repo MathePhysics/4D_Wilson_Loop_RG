@@ -426,7 +426,7 @@ theorem eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoop
         (P.levelTranslationHom n m j) (LieSpace G.lieInput_of_compactSpace)).blochBlock
           (planeWave q) O) : ℝ) / 2 *
       Real.log (2 * Real.pi) - c / 2, ?_⟩
-  filter_upwards [hc, hpos n m hm j hj q O hO, ht.eventually (hinv n m hm n le_rfl),
+  filter_upwards [hc, hpos n m hm j hj q O hO, ht.eventually (hinv n m n le_rfl),
     ht.eventually (hint n m hm), ht.eventually (hset n m hm)]
     with B hcB hposB hinvB hintB hsetB
   obtain ⟨C, A, hC, hJ⟩ := hcB

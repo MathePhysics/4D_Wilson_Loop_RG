@@ -1,10 +1,8 @@
 module
 
-public import CoreLean.RetainedGaugedBound
+public import CoreLean.RetainedStepMinimiser
 public import CoreLean.WilsonLoop.Core.MeanTransport
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
-
-@[expose] public section
 
 /-!
 # The axial gauge of the mean transports in upstream's terms — `def:axial-gauge`, rule `m`
@@ -16,8 +14,10 @@ chains of every block of the determining set, the transport
 `CoreLean.RetainedGauge.transportFromParent S .mean U j x` of upstream's holomorphic average of
 order `j` from the parent `up (parent x)` of a point `x` of the level `j` to `x` is `1`.  Ours is
 `DomainSeq.IsAxialGauge` for the rule `TransportRule.mean` (`Core/AxialGauge.lean`,
-`Core/MeanTransport.lean`).  This file shows that ours gives upstream's on every block along whose
-chains the Core's averages and mean transports are defined (`DomainSeq.MeanChainsAt`).
+`Core/MeanTransport.lean`), and `DomainSeq.IsAxialGaugeOf` relative to a field, which is upstream's
+`CoreLean.RetainedGauge.InAxialGauge S .mean`.  This file shows that the two models agree on the
+fields for which the Core's averages and mean transports are defined along the chains
+(`DomainSeq.MeanChains`).
 
 ## Main definitions
 
@@ -40,11 +40,16 @@ chains the Core's averages and mean transports are defined (`DomainSeq.MeanChain
   are upstream's holomorphic `averaged` on the blocks of order one which the transports read.
 * `CoreLean.WilsonLoop.TransportRule.mean_chainStep_eq_transportFromParent`: along the chains, the
   steps `M^j(F)_m(x_{j+1}, x_j)` of the mean rule are upstream's `transportFromParent .mean`.
-* `CoreLean.WilsonLoop.DomainSeq.axialOnBlock_of_isAxialGauge_mean`: a field in our axial gauge of
-  the mean rule, with `MeanChainsAt` at the points of the cell of a point `y` of the determining
-  set, is in upstream's axial gauge `AxialOnBlock` on the block `Δ(y)`;
-  `CoreLean.WilsonLoop.DomainSeq.axialOnBlock_of_isAxialGauge_mean_of_meanChains`: on every block,
-  with `MeanChains`.
+* `CoreLean.RetainedGauge.inAxialGauge_iff_transportFromParent`: upstream's `InAxialGauge`, an
+  equation at the children of the points of the determining blocks, as an equation of the
+  transports from the parents at the points of the blocks.
+* `CoreLean.WilsonLoop.DomainSeq.forall_lt_sc_iff_forall_mem_Δy`: the points of the chains
+  `x_n`, `n < j(x)`, of the fine sites are the points of the levels `n < j(y)` of upstream's
+  determining blocks `Δ(y)`.
+* `CoreLean.WilsonLoop.DomainSeq.MeanChains.isAxialGauge_iff_axialOnBlock`,
+  `CoreLean.WilsonLoop.DomainSeq.MeanChains.isAxialGaugeOf_iff_inAxialGauge`: **our axial gauge of
+  the mean rule is upstream's**, for a field (`AxialOnBlock` on every block) and for a field
+  relative to another (`InAxialGauge .mean`).
 
 ## Implementation notes
 
@@ -70,6 +75,9 @@ chains the Core's averages and mean transports are defined (`DomainSeq.MeanChain
   domain of the mean is the Core's, of the radius `ϱ_m = min{2^{-10}, r_G/8}`
   (`GaugeGroup.meanRadiusOf r`) for the number `r_G = r` of the parameter `hr : G.IsLogRadius r`,
   the same as that of the averages and of the rule `TransportRule.mean S hr hG`.
+* **Homes.**  `CoreLean.RetainedGauge.inAxialGauge_iff_transportFromParent` is a statement on
+  upstream's definitions, and belongs to `CoreLean/RetainedStepMinimiser.lean`, next to
+  `axialOnBlock_of_inAxialGauge_oneC`; it is here so as not to change upstream's file.
 
 ## References
 
@@ -77,6 +85,8 @@ chains the Core's averages and mean transports are defined (`DomainSeq.MeanChain
   `def:group-mean`(ii), `def:block-paths`(i), `lem:axial-smallness`, the start of the subsection
   of `def:step-setting`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -88,6 +98,28 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 open LatticePaths BlockPaths RelativeAverage MultiscaleAverages SequenceIndex SequenceAverages
   RetainedGauge RetainedInteriorParentChain RetainedGaugedBound
+
+/-! ### Upstream's axial gauge at the points of the determining blocks -/
+
+/-- **Upstream's axial gauge as an equation of the transports from the parents** (Core,
+`def:axial-gauge`): `U` is in the axial gauge of `U₀` for the rule `t` iff, at every point `x` of
+a level `j < j(y)` in a determining block `Δ(y)`, the transports of the averages of order `j` of
+`U` and of `U₀` from the parent of `x` to `x` agree.  Upstream's `InAxialGauge` states this at the
+children of the points of the level `j + 1` in the block, which are the points of the level `j`
+in it (`RetainedAxialRepresentative.child_in_determining_block`,
+`parent_mem_determining_block`). -/
+theorem RetainedGauge.inAxialGauge_iff_transportFromParent {S : Lattices.SeqDom}
+    {t : RetainedGauge.TransportRule} {U₀ U : Config N (SequenceAverages.N0 S)} :
+    InAxialGauge S t U₀ U ↔ ∀ (p : BPt S) (j : ℕ), j < p.val.1 →
+      ∀ x : Site (nn (hS S) S.mT S.k j), levelPoint S j x ∈ S.Δy p.val →
+        transportFromParent S t U j x = transportFromParent S t U₀ j x := by
+  refine ⟨fun h p j hj x hx ↦ h p j hj _ (parent_mem_determining_block S p hj x hx) _,
+    fun h p j hj z hz x ↦ ?_⟩
+  have e := h p j hj _
+    (CoreLean.RetainedAxialRepresentative.child_in_determining_block S p hj z hz x)
+  unfold transportFromParent at e
+  rwa [parent_of_child S (hj.trans_le p.property.1) z _ (offP_inM _ _),
+    parentCoordinate_child S (hj.trans_le p.property.1) z x] at e
 
 namespace WilsonLoop
 
@@ -301,25 +333,46 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e :
   {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} [NeZero R] {hr : G.IsLogRadius r}
   {hG : G.LieInput}
 
-/-- **Our axial gauge of the mean rule is upstream's on a block** (Core, `def:axial-gauge` for the
-rule `m`, the rule of the step): a fine field `F` in the axial gauge of `TransportRule.mean`
-(`DomainSeq.IsAxialGauge`), along the chains of whose points in the cell of a point `y` of the
-determining set the averages and the mean transports are defined (`DomainSeq.MeanChainsAt`),
-satisfies upstream's axial equations `CoreLean.RetainedGaugedBound.AxialOnBlock` on the block
-`Δ(y)`. -/
-theorem axialOnBlock_of_isAxialGauge_mean {F : GField G S.size}
-    (hax : D.IsAxialGauge (TransportRule.mean S hr hG) hr F) (p : BPt D.toSeqDom)
-    (hF : ∀ x ∈ (S.cells p.val.1 p.2.1).sites (D.bptSite p), D.MeanChainsAt hr x F) :
-    AxialOnBlock D.toSeqDom p (F.toConfig.cast D.size_eq_N0) := by
-  intro j hj x hx
-  have hjk : j ≤ S.k := hj.le.trans p.2.1
-  obtain ⟨z, rfl⟩ := Site.cast_surjective (D.cellNum_eq_nn hjk) x
-  have hjx : j < D.toDomSeq.sc ((S.cells j hjk).centre z) :=
-    hj.trans_eq (D.sc_centre_of_levelPoint_mem_Δy p hjk z hx).symm
-  have h := TransportRule.mean_chainStep_eq_transportFromParent D hr hG
-    (hF _ (D.centre_mem_sites_of_levelPoint_mem_Δy p hjk z hx)) hjx
-  rw [hax _ j hjx, (CubeGrid.cubeOf_centre (g := S.cells j hjk) z :)] at h
-  exact h.symm
+omit [CompactSpace G.carrier] in
+/-- **The points of the chains are the points of the determining blocks** (Core, `eq:layers`,
+`def:axial-gauge`): a property of the points of the levels holds at the points `x_n`, `n < j(x)`,
+of the chains of all fine sites `x` iff it holds, in every determining block `Δ(y)` of upstream,
+at the points of the levels `n < j(y)`. -/
+theorem forall_lt_sc_iff_forall_mem_Δy
+    {P : ∀ n, Site (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n) → Prop} :
+    (∀ (x : Site S.size) (n : ℕ) (hn : n < D.toDomSeq.sc x),
+        P n (Site.cast (D.cellNum_eq_nn (D.lt_k_of_lt_sc hn).le)
+          ((S.cells n (D.lt_k_of_lt_sc hn).le).cubeOf x))) ↔
+      ∀ (p : BPt D.toSeqDom) (n : ℕ), n < p.val.1 →
+        ∀ x, levelPoint D.toSeqDom n x ∈ D.toSeqDom.Δy p.val → P n x := by
+  constructor
+  · intro h p n hn x hx
+    have hnk : n ≤ S.k := hn.le.trans p.2.1
+    obtain ⟨z, rfl⟩ := Site.cast_surjective (D.cellNum_eq_nn hnk) x
+    have := h _ n (hn.trans_eq (D.sc_centre_of_levelPoint_mem_Δy p hnk z hx).symm)
+    rwa [(CubeGrid.cubeOf_centre (g := S.cells n hnk) z :)] at this
+  · intro h x n hn
+    have hnk := (D.lt_k_of_lt_sc hn).le
+    set w : Site (S.cellNum n) := (S.cells n hnk).cubeOf x
+    have hmem := mem_determiningBlockOfFine D.toSeqDom
+      (Site.cast D.size_eq_N0 ((S.cells n hnk).centre w))
+    rw [D.ef_eq_emb, Site.cast_symm_cast, ← D.levelPoint_cast hnk] at hmem
+    refine h _ n ?_ _ hmem
+    rw [← D.sc_centre_of_levelPoint_mem_Δy _ hnk w hmem]
+    exact hn.trans_eq (D.sc_centre_cubeOf hn.le).symm
+
+/-- **Our axial gauge of the mean rule is upstream's** (Core, `def:axial-gauge` for the rule `m`,
+the rule of the step): a fine field `F` with `DomainSeq.MeanChains` is in the axial gauge of
+`TransportRule.mean` (`DomainSeq.IsAxialGauge`) iff it satisfies upstream's axial equations
+`CoreLean.RetainedGaugedBound.AxialOnBlock` on every block of the determining set. -/
+theorem MeanChains.isAxialGauge_iff_axialOnBlock {F : GField G S.size} (hF : D.MeanChains hr F) :
+    D.IsAxialGauge (TransportRule.mean S hr hG) hr F ↔
+      ∀ p, AxialOnBlock D.toSeqDom p (F.toConfig.cast D.size_eq_N0) := by
+  refine Iff.trans ?_ (forall_lt_sc_iff_forall_mem_Δy (P := fun n y ↦
+    transportFromParent D.toSeqDom .mean (F.toConfig.cast D.size_eq_N0) n y = 1))
+  refine forall_congr' fun x ↦ forall₂_congr fun n hn ↦ ?_
+  rw [← TransportRule.mean_chainStep_eq_transportFromParent D hr hG (hF x) hn]
+  exact Subtype.ext_iff
 
 /-- **Our axial gauge of the mean rule is upstream's** (Core, `def:axial-gauge` for the rule `m`):
 a fine field in the axial gauge of `TransportRule.mean` with `DomainSeq.MeanChains` satisfies
@@ -328,7 +381,25 @@ determining set. -/
 theorem axialOnBlock_of_isAxialGauge_mean_of_meanChains {F : GField G S.size}
     (hax : D.IsAxialGauge (TransportRule.mean S hr hG) hr F) (hF : D.MeanChains hr F)
     (p : BPt D.toSeqDom) : AxialOnBlock D.toSeqDom p (F.toConfig.cast D.size_eq_N0) :=
-  axialOnBlock_of_isAxialGauge_mean hax p fun x _ ↦ hF x
+  hF.isAxialGauge_iff_axialOnBlock.1 hax p
+
+/-- **Our axial gauge of the mean rule relative to a field is upstream's** (Core, `def:axial-gauge`
+for the rule `m`): for fine fields `F₀` and `F` with `DomainSeq.MeanChains`, `F` is in the axial
+gauge of `F₀` for `TransportRule.mean` (`DomainSeq.IsAxialGaugeOf`) iff it is so for upstream's
+`CoreLean.RetainedGauge.InAxialGauge .mean`. -/
+theorem MeanChains.isAxialGaugeOf_iff_inAxialGauge {F₀ F : GField G S.size}
+    (h₀ : D.MeanChains hr F₀) (hF : D.MeanChains hr F) :
+    D.IsAxialGaugeOf (TransportRule.mean S hr hG) hr F₀ F ↔
+      InAxialGauge D.toSeqDom .mean (F₀.toConfig.cast D.size_eq_N0)
+        (F.toConfig.cast D.size_eq_N0) := by
+  rw [inAxialGauge_iff_transportFromParent]
+  refine Iff.trans ?_ (forall_lt_sc_iff_forall_mem_Δy (P := fun n y ↦
+    transportFromParent D.toSeqDom .mean (F.toConfig.cast D.size_eq_N0) n y =
+      transportFromParent D.toSeqDom .mean (F₀.toConfig.cast D.size_eq_N0) n y))
+  refine forall_congr' fun x ↦ forall₂_congr fun n hn ↦ ?_
+  rw [← TransportRule.mean_chainStep_eq_transportFromParent D hr hG (hF x) hn,
+    ← TransportRule.mean_chainStep_eq_transportFromParent D hr hG (h₀ x) hn]
+  exact Subtype.ext_iff
 
 end DomainSeq
 

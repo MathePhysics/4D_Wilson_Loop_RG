@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.OuterVariables
 public import CoreLean.WilsonLoop.Core.TermConstruction
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 
-@[expose] public section
-
 /-!
 # The factors of the operation on the fields of a term, and the terms `τ_{t,𝒳}`
 
@@ -30,7 +28,8 @@ terms `τ_{t,𝒳}` (`CoreTerm.rDecompositionTerm`).
   other sets of cubes.  Its instances `CoreTerm.operationGaugeFactor`,
   `CoreTerm.operationAverageFactor`, `CoreTerm.operationTestFactor` are `Π^Θ_X`, `P_X` and `Π_X`.
 * `CoreTerm.smallOldComponents`: the small and old components of the label of a term.
-* `CoreTerm.rDecompositionWeight`: `∏_{X ∈ 𝒳} Π^Θ_X ∏_{X ∉ 𝒳} (1 - P_X)`.
+* `CoreTerm.rDecompositionWeight`: `∏_{X ∈ 𝒳} Π^Θ_X ∏_{X ∈ S \ 𝒳} (1 - P_X)`, for the set `S` of
+  the components which the operation may treat.
 * `CoreTerm.rDecompositionTerm`: the term `τ_{t,𝒳}` (`def:r-operation`(ii)).
 
 ## Main statements
@@ -89,6 +88,8 @@ terms `τ_{t,𝒳}` (`CoreTerm.rDecompositionTerm`).
   `eq:stage-factors`, `lem:r-decomposition` and its proof, `lem:r-integrals`,
   `lem:stage-coordinates`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 
@@ -368,36 +369,39 @@ end Instances
 /-! ### The terms `τ_{t,𝒳}` -/
 
 /-- The small and old components of the label of the term (`Label.smallOldComponents`), for the
-data `P` of the operation. -/
+data `P` of the operation, without the condition (iv) of `def:treated-components`. -/
 abbrev smallOldComponents : Finset (Finset (C.pi n t.label.ord_le).Idx) :=
   t.label.smallOldComponents P.toOperationParams
 
 variable (r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
-  (𝒳 : Finset (Finset (C.pi n t.label.ord_le).Idx))
+  (S 𝒳 : Finset (Finset (C.pi n t.label.ord_le).Idx))
 
-/-- **The factor of `τ_{t,𝒳}`** (Core, `def:r-operation`(ii)): `Π^Θ_X` for every `X ∈ 𝒳` and
-`1 - P_X` for every small and old component `X ∉ 𝒳`, with the isometry `r X` of each component
-and the number `s` of the critical set. -/
+/-- **The factor of `τ_{t,𝒳}`** (Core, `def:r-operation`(ii)), for the set `S` of the components
+which the operation may treat: `Π^Θ_X` for every `X ∈ 𝒳` and `1 - P_X` for every component
+`X ∈ S` outside `𝒳`, with the isometry `r X` of each component and the number `s` of the critical
+set.  In the Core `S` is the set of the small and old components with the condition (iv) of
+`def:treated-components`, which reads the history of the term; `smallOldComponents` does not ask
+(iv). -/
 def rDecompositionWeight (x : t.Field) : ℝ :=
   (∏ X ∈ 𝒳, t.operationGaugeFactor P hL 𝔫 X (r X) s x) *
-    ∏ X ∈ t.smallOldComponents P \ 𝒳,
+    ∏ X ∈ S \ 𝒳,
       (1 - t.operationAverageFactor P hL 𝔫 X (r X) s x)
 
 @[fun_prop]
-theorem measurable_rDecompositionWeight : Measurable (t.rDecompositionWeight P hL 𝔫 r s 𝒳) :=
+theorem measurable_rDecompositionWeight : Measurable (t.rDecompositionWeight P hL 𝔫 r s S 𝒳) :=
   (Finset.measurable_fun_prod _ fun _ _ ↦ t.measurable_operationGaugeFactor P hL 𝔫).mul
     (Finset.measurable_fun_prod _ fun _ _ ↦
       measurable_const.sub (t.measurable_operationAverageFactor P hL 𝔫))
 
 /-- The factor of `τ_{t,𝒳}` is nonnegative. -/
-theorem rDecompositionWeight_nonneg (x : t.Field) : 0 ≤ t.rDecompositionWeight P hL 𝔫 r s 𝒳 x :=
+theorem rDecompositionWeight_nonneg (x : t.Field) : 0 ≤ t.rDecompositionWeight P hL 𝔫 r s S 𝒳 x :=
   mul_nonneg (prod_nonneg fun _ _ ↦ t.operationGaugeFactor_nonneg P hL 𝔫 x)
     (prod_nonneg fun _ _ ↦ (t.one_sub_operationAverageFactor_mem_Icc P hL 𝔫 x).1)
 
 /-- **The factor of `τ_{t,𝒳}` is bounded**: `Π^Θ_X` is (`bddAbove_range_operationGaugeFactor`) and
 `1 - P_X ∈ [0, 1]`. -/
 theorem bddAbove_range_rDecompositionWeight :
-    BddAbove (Set.range (t.rDecompositionWeight P hL 𝔫 r s 𝒳)) := by
+    BddAbove (Set.range (t.rDecompositionWeight P hL 𝔫 r s S 𝒳)) := by
   choose c hc using fun X ↦
     t.bddAbove_range_operationGaugeFactor P hL 𝔫 (X := X) (R := r X) (s := s)
   refine ⟨∏ X ∈ 𝒳, c X, Set.forall_mem_range.2 fun x ↦ ?_⟩
@@ -411,70 +415,69 @@ theorem bddAbove_range_rDecompositionWeight :
 `τ_{t,𝒳}`.** -/
 theorem integrable_rDecompositionWeight_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Φ : t.Field → E} (hΦ : Integrable Φ t.measure) :
-    Integrable (fun x ↦ t.rDecompositionWeight P hL 𝔫 r s 𝒳 x • Φ x) t.measure :=
+    Integrable (fun x ↦ t.rDecompositionWeight P hL 𝔫 r s S 𝒳 x • Φ x) t.measure :=
   hΦ.smul_of_nonneg_of_bddAbove
-    (t.measurable_rDecompositionWeight P hL 𝔫 r s 𝒳).aestronglyMeasurable
-    (t.rDecompositionWeight_nonneg P hL 𝔫 r s 𝒳)
-    (t.bddAbove_range_rDecompositionWeight P hL 𝔫 r s 𝒳)
+    (t.measurable_rDecompositionWeight P hL 𝔫 r s S 𝒳).aestronglyMeasurable
+    (t.rDecompositionWeight_nonneg P hL 𝔫 r s S 𝒳)
+    (t.bddAbove_range_rDecompositionWeight P hL 𝔫 r s S 𝒳)
 
-/-- **The term `τ_{t,𝒳}`** (Core, `def:r-operation`(ii)) for a set `𝒳` of small and old components
-of the label of `τ_t`: the term `τ_t` with its density multiplied by `Π^Θ_X` for every `X ∈ 𝒳` and
-by `1 - P_X` for every small and old component `X ∉ 𝒳` (`rDecompositionWeight`), its label, state,
-action, formation and history kept.  The isometries `r` and the number `s` are parameters.  The
-field of the label keeps the coordinates of `τ_t`; the Core writes it, in a component of `𝒳`, in
-the coordinates of the stages (`lem:stage-coordinates`), a change of variables which is deferred
-to the chain. -/
+/-- **The term `τ_{t,𝒳}`** (Core, `def:r-operation`(ii)) for a set `𝒳` of the components `S` which
+the operation may treat: the term `τ_t` with its density multiplied by `Π^Θ_X` for every `X ∈ 𝒳` and
+by `1 - P_X` for every `X ∈ S` outside `𝒳` (`rDecompositionWeight`), its label, state, action,
+formation and history kept. The isometries `r` and the number `s` are parameters. The field of the
+label keeps the coordinates of `τ_t`; the Core writes it, in a component of `𝒳`, in the coordinates
+of the stages (`lem:stage-coordinates`), a change of variables which is deferred to the chain. -/
 def rDecompositionTerm : CoreTerm C G n :=
-  t.mulIntegrand (fun x ↦ (t.rDecompositionWeight P hL 𝔫 r s 𝒳 x : ℂ))
-    (Complex.measurable_ofReal.comp (t.measurable_rDecompositionWeight P hL 𝔫 r s 𝒳))
+  t.mulIntegrand (fun x ↦ (t.rDecompositionWeight P hL 𝔫 r s S 𝒳 x : ℂ))
+    (Complex.measurable_ofReal.comp (t.measurable_rDecompositionWeight P hL 𝔫 r s S 𝒳))
 
 @[simp]
 theorem toExpansionTerm_rDecompositionTerm :
-    (t.rDecompositionTerm P hL 𝔫 r s 𝒳).toExpansionTerm =
-      t.toExpansionTerm.mulIntegrand (fun x ↦ (t.rDecompositionWeight P hL 𝔫 r s 𝒳 x : ℂ))
-        (Complex.measurable_ofReal.comp (t.measurable_rDecompositionWeight P hL 𝔫 r s 𝒳)) :=
+    (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).toExpansionTerm =
+      t.toExpansionTerm.mulIntegrand (fun x ↦ (t.rDecompositionWeight P hL 𝔫 r s S 𝒳 x : ℂ))
+        (Complex.measurable_ofReal.comp (t.measurable_rDecompositionWeight P hL 𝔫 r s S 𝒳)) :=
   rfl
 
 @[simp]
 theorem integrand_rDecompositionTerm (x : t.Field) :
-    (t.rDecompositionTerm P hL 𝔫 r s 𝒳).integrand x =
-      t.integrand x * (t.rDecompositionWeight P hL 𝔫 r s 𝒳 x : ℂ) :=
+    (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).integrand x =
+      t.integrand x * (t.rDecompositionWeight P hL 𝔫 r s S 𝒳 x : ℂ) :=
   rfl
 
 @[simp]
-theorem state_rDecompositionTerm : (t.rDecompositionTerm P hL 𝔫 r s 𝒳).state = t.state :=
+theorem state_rDecompositionTerm : (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).state = t.state :=
   rfl
 
 @[simp]
-theorem label_rDecompositionTerm : (t.rDecompositionTerm P hL 𝔫 r s 𝒳).label = t.label :=
+theorem label_rDecompositionTerm : (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).label = t.label :=
   rfl
 
 @[simp]
-theorem action_rDecompositionTerm : (t.rDecompositionTerm P hL 𝔫 r s 𝒳).action = t.action :=
+theorem action_rDecompositionTerm : (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).action = t.action :=
   rfl
 
 @[simp]
-theorem history_rDecompositionTerm : (t.rDecompositionTerm P hL 𝔫 r s 𝒳).history = t.history :=
+theorem history_rDecompositionTerm : (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).history = t.history :=
   rfl
 
 @[simp]
 theorem formation_rDecompositionTerm :
-    (t.rDecompositionTerm P hL 𝔫 r s 𝒳).formation = t.formation :=
+    (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).formation = t.formation :=
   rfl
 
 /-- **The density of `τ_{t,𝒳}` is integrable if that of `τ_t` is**: its factor is bounded. -/
 theorem integrable_integrand_rDecompositionTerm (hF : Integrable t.integrand t.measure) :
-    Integrable (t.rDecompositionTerm P hL 𝔫 r s 𝒳).integrand
-      (t.rDecompositionTerm P hL 𝔫 r s 𝒳).measure :=
-  (t.integrable_rDecompositionWeight_smul P hL 𝔫 r s 𝒳 hF).congr
+    Integrable (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).integrand
+      (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).measure :=
+  (t.integrable_rDecompositionWeight_smul P hL 𝔫 r s S 𝒳 hF).congr
     (.of_forall fun _ ↦ Complex.real_smul.trans (mul_comm ..))
 
-/-- **`τ_{t,𝒳}` is `τ_t` multiplied by `∏_{X ∈ 𝒳} Π^Θ_X`, then by `∏_{X ∉ 𝒳} (1 - P_X)`.** -/
+/-- **`τ_{t,𝒳}` is `τ_t` multiplied by `∏_{X ∈ 𝒳} Π^Θ_X`, then by `∏_{X ∈ S \ 𝒳} (1 - P_X)`.** -/
 theorem rDecompositionTerm_eq_mulIntegrand_mulIntegrand :
-    t.rDecompositionTerm P hL 𝔫 r s 𝒳 =
+    t.rDecompositionTerm P hL 𝔫 r s S 𝒳 =
       (t.mulIntegrand (fun x ↦ ((∏ X ∈ 𝒳, t.operationGaugeFactor P hL 𝔫 X (r X) s x : ℝ) : ℂ))
         (by fun_prop)).mulIntegrand
-        (fun x : t.Field ↦ ((∏ X ∈ t.smallOldComponents P \ 𝒳,
+        (fun x : t.Field ↦ ((∏ X ∈ S \ 𝒳,
           (1 - t.operationAverageFactor P hL 𝔫 X (r X) s x) : ℝ) : ℂ)) (by fun_prop) :=
   (t.mulIntegrand_congr _ _ (funext fun x ↦ by simp [rDecompositionWeight])).trans
     (t.mulIntegrand_mulIntegrand _ _ _ _).symm
@@ -482,26 +485,26 @@ theorem rDecompositionTerm_eq_mulIntegrand_mulIntegrand :
 /-- **`τ_{t,𝒳}` is positive for a positive term `τ_t`** (Core, the proof of `lem:r-integrals`:
 "the positivity of the factors `Π^Θ_X` and `1 - P_X`"). -/
 theorem isPositive_rDecompositionTerm (ht : t.IsPositive) :
-    (t.rDecompositionTerm P hL 𝔫 r s 𝒳).IsPositive :=
+    (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).IsPositive :=
   isPositive_mulIntegrand ht _ fun x ↦
-    Complex.zero_le_real.2 (t.rDecompositionWeight_nonneg P hL 𝔫 r s 𝒳 x)
+    Complex.zero_le_real.2 (t.rDecompositionWeight_nonneg P hL 𝔫 r s S 𝒳 x)
 
-variable {r s 𝒳} in
+variable {r s S 𝒳} in
 /-- **`Π^Θ_X ≠ 0` for `X ∈ 𝒳` where the factor of `τ_{t,𝒳}` does not vanish.** -/
 theorem operationGaugeFactor_ne_zero_of_rDecompositionWeight_ne_zero
     {X : Finset (C.pi n t.label.ord_le).Idx} (hX : X ∈ 𝒳) {x : t.Field}
-    (hx : t.rDecompositionWeight P hL 𝔫 r s 𝒳 x ≠ 0) :
+    (hx : t.rDecompositionWeight P hL 𝔫 r s S 𝒳 x ≠ 0) :
     t.operationGaugeFactor P hL 𝔫 X (r X) s x ≠ 0 :=
   (prod_ne_zero_iff.1 (left_ne_zero_of_mul hx)) X hX
 
-variable {r s 𝒳} in
+variable {r s S 𝒳} in
 /-- **`Π_X ≠ 0` for `X ∈ 𝒳` where the density of `τ_{t,𝒳}` does not vanish**, under the
 hypotheses `IsBoxMeasurable` for the isometry `r X`: the hypothesis "`𝒩^r_X > 0` wherever `Π_X`
 does not vanish" of `lem:r-integrals` holds wherever the density of `τ_{t,𝒳}` does not vanish. -/
 theorem operationTestFactor_ne_zero_of_integrand_rDecompositionTerm_ne_zero
     {X : Finset (C.pi n t.label.ord_le).Idx} (hX : X ∈ 𝒳)
     (H : t.label.IsBoxMeasurable P X 𝔫 (r X) s) {x : t.Field}
-    (hx : (t.rDecompositionTerm P hL 𝔫 r s 𝒳).integrand x ≠ 0) :
+    (hx : (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).integrand x ≠ 0) :
     t.operationTestFactor P hL 𝔫 X (r X) s x ≠ 0 :=
   t.operationTestFactor_ne_zero_of_operationGaugeFactor_ne_zero P hL 𝔫 H
     (t.operationGaugeFactor_ne_zero_of_rDecompositionWeight_ne_zero P hL 𝔫 hX
@@ -509,12 +512,12 @@ theorem operationTestFactor_ne_zero_of_integrand_rDecompositionTerm_ne_zero
 
 /-! ### The expansion over the sets `𝒳` -/
 
-/-- **The factors of the `τ_{t,𝒳}` sum to `∏_X (Π^Θ_X + (1 - P_X))`**, the product over the small
-and old components (Core, the proof of `lem:r-decomposition`; `Finset.prod_add`). -/
+/-- **The factors of the `τ_{t,𝒳}` sum to `∏_X (Π^Θ_X + (1 - P_X))`**, the sum over the subsets `𝒳`
+of `S` and the product over `S` (Core, the proof of `lem:r-decomposition`; `Finset.prod_add`). -/
 theorem sum_rDecompositionWeight (x : t.Field) :
-    ∑ 𝒳 ∈ (t.smallOldComponents P).powerset,
-      t.rDecompositionWeight P hL 𝔫 r s 𝒳 x =
-      ∏ X ∈ t.smallOldComponents P,
+    ∑ 𝒳 ∈ S.powerset,
+      t.rDecompositionWeight P hL 𝔫 r s S 𝒳 x =
+      ∏ X ∈ S,
         (t.operationGaugeFactor P hL 𝔫 X (r X) s x +
           (1 - t.operationAverageFactor P hL 𝔫 X (r X) s x)) :=
   (prod_add _ _ _).symm

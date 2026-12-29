@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.AxialMinimiser
 public import CoreLean.WilsonLoop.Core.VariationalCovariance
 
-@[expose] public section
-
 /-!
 # What the axial minimiser reads, and its gauge covariance
 
@@ -46,6 +44,8 @@ of `𝐔` only where the problem reads them.
 * Core, `def:regular-fields`(ii), `def:minimal`, `lem:problem-covariance`, `thm:minimiser`,
   `def:axial-gauge`, `lem:axial-representative`, the proof of `lem:boundary-covariance`(i).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -155,10 +155,10 @@ theorem axialMinimiser_gauge (hRM : 2 * S.L ≤ R * S.L ^ e)
   exact hu _ hax
 
 /-- **The minimiser in the axial gauge is covariant** (`axialMinimiser_gauge`) under the hypotheses
-`DomainSeq.MinimiserHyp`. -/
-theorem DomainSeq.MinimiserHyp.axialMinimiser_gauge [NeZero N]
-    (H : D.MinimiserHyp hr W hG a₀v a₁v B₃) {V : Data G S} (hV : IsRegularData hr D W V a₁v)
-    (u : Site S.size → G.carrier)
+`DomainSeq.MinimiserUniquenessHyp`. -/
+theorem DomainSeq.MinimiserUniquenessHyp.axialMinimiser_gauge [NeZero N]
+    (H : D.MinimiserUniquenessHyp hr W hG a₀v a₁v B₃) {V : Data G S}
+    (hV : IsRegularData hr D W V a₁v) (u : Site S.size → G.carrier)
     (hu : ∀ F : GField G S.size, D.IsAxialGauge 𝔱 hr F → D.IsAxialGauge 𝔱 hr (F.gauge u)) :
     axialMinimiser hr D W hG 𝔱 a₀v a₁v (V.gauge u) =
       (axialMinimiser hr D W hG 𝔱 a₀v a₁v V).gauge u :=

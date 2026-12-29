@@ -4,8 +4,6 @@ public import CoreLean.RetainedHaarFormula
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 public import CoreLean.WilsonLoop.Proof.Haar
 
-@[expose] public section
-
 /-!
 # The density of the Haar measure in exponential coordinates — Haar measure, exponential chart
 
@@ -46,6 +44,7 @@ exponential charts of compact groups (`RetainedUnit.lem_haar_density`,
 * `continuousOn_haarDensity`, `haarDensity_nonneg`, `haarDensityZero_pos`, `haarDensity_pos`: `σ`
   is continuous on the ball, nonnegative, `σ₀ > 0` and `σ > 0` on the ball;
   `measurable_haarDensity`, `haarDensity_eq_zero_of_notMem`.
+* `abs_haarBondConstant_le`: the bound of the constant of a bond.
 * `eqOn_haarDensity_of_integral_eq`: the uniqueness of the continuous density.
 * `haarDensity_eq_mul_abs_det`: `σ(X) = σ₀ |det φ(ad_X)|` (`eq:haar-density`), where `φ(ad_X)`
   maps `𝔤` to itself (`mapsTo_phiAd`).
@@ -70,15 +69,19 @@ exponential charts of compact groups (`RetainedUnit.lem_haar_density`,
 * **Values in a Banach space.** The Core states the identity for continuous `f`; it holds for
   every `f` which vanishes off the image of the ball, the two sides being Bochner integrals, since
   it is an identity of measures (`chartHaar_eq_withDensity`).
-* **Not yet stated.** The invariance `σ(Ad_u X) = σ(X)` and the holomorphy of `σ` near `0` of
-  `lem:haar-density` are proved upstream (`RetainedUnit.haarDensity_Ad`,
-  `RetainedUnit.haarDensity_holomorphic`); their transport needs the adjoint action on
-  `LieSpace hG` and the complexification of `𝔤`.
+* **Analyticity.** `σ` is real analytic on the ball (`analyticAt_haarDensity`,
+  `GaugeGroup/HaarDensityAnalytic.lean`).  Not yet stated: the invariance `σ(Ad_u X) = σ(X)`,
+  proved upstream (`RetainedUnit.haarDensity_Ad`), whose transport needs the adjoint action on
+  `LieSpace hG`, and the explicit holomorphic extension of `σ` to `𝔤^c` near `0` of
+  `lem:haar-density` (upstream's `RetainedUnit.haarDensity_holomorphic`), which needs the
+  complexification of `𝔤`.
 
 ## References
 
 * Core, `def:group`, `lem:logarithm`(i), `lem:haar-density`, `eq:haar-density`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Metric Set Filter Topology
 
@@ -331,6 +334,33 @@ theorem haarDensityZero_pos : 0 < haarDensityZero hG := by
   have h := (haarChart hG).density_zero_pos (haar G)
     ((volume : Measure (LieSpace hG)).map (equivLieSub hG))
   rwa [haarDensityZero, haarDensity, map_zero]
+
+/-- **The constant `dim 𝔤 log g + log σ₀` of a bond** (Core, `eq:step-constant`,
+`eq:box-denominator`): the logarithm of the factor `g^{dim 𝔤} σ₀` with which the Haar measure of the
+field `V(b) = e^{igA(b)} V₀(b)` of a bond is, at `A = 0`, the Lebesgue measure of the variable
+`A(b)`. -/
+def haarBondConstant (g : ℝ) : ℝ :=
+  Module.finrank ℝ (LieSpace hG) * Real.log g + Real.log (haarDensityZero hG)
+
+/-- The exponential of the constant of a bond is the factor `g^{dim 𝔤} σ₀`, for `g > 0`. -/
+theorem exp_haarBondConstant {g : ℝ} (hg : 0 < g) :
+    Real.exp (haarBondConstant hG g) =
+      g ^ Module.finrank ℝ (LieSpace hG) * haarDensityZero hG := by
+  rw [haarBondConstant, Real.exp_add, Real.exp_nat_mul, Real.exp_log hg,
+    Real.exp_log (haarDensityZero_pos hG)]
+
+/-- **The constant of a bond**, `dim 𝔤 log g + log σ₀`, is at most `(dim 𝔤 + |log σ₀|)
+(1 + log g⁻¹)` in absolute value, for `0 < g ≤ 1`. -/
+theorem abs_haarBondConstant_le {g : ℝ} (hg : 0 < g) (hg₁ : g ≤ 1) :
+    |haarBondConstant hG g| ≤
+      (Module.finrank ℝ (LieSpace hG) + |Real.log (haarDensityZero hG)|) *
+        (1 + Real.log g⁻¹) := by
+  have hlog : 0 ≤ Real.log g⁻¹ := Real.log_nonneg ((one_le_inv₀ hg).2 hg₁)
+  rw [haarBondConstant]
+  refine (abs_add_le _ _).trans ?_
+  rw [abs_mul, Nat.abs_cast, ← abs_neg (Real.log g), ← Real.log_inv, abs_of_nonneg hlog]
+  nlinarith [mul_nonneg (abs_nonneg (Real.log (haarDensityZero hG))) hlog,
+    (Nat.cast_nonneg _ : (0 : ℝ) ≤ Module.finrank ℝ (LieSpace hG))]
 
 variable {hG} in
 /-- **`σ` is positive on the ball `‖X‖ < log 2`** (Core, `lem:haar-density`), from the library's

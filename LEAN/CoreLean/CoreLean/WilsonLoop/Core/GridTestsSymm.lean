@@ -142,13 +142,6 @@ theorem IsMinimalOrbit.cubeTest_pullback (hK : K.IsMinimalOrbit hr hG) (hL : C.L
   · unfold cubeTest
     exact (ite_eq_right (mt (H.isRegularData_iff hr).1 hreg)).trans (ite_eq_right hreg).symm
 
-/-- The hypotheses of the minimiser at the problem of a cube. -/
-theorem IsMinimalOrbit.minimiserHyp_cubeSeq (hK : K.IsMinimalOrbit hr hG) (hL : C.L = L) (hMc : K.R₂ * K.M₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂) (c : (C.s j hj).Idx) :
-    (cubeSeq C eMc K.M₁ heMc j hj c).MinimiserHyp hr (cubeSupport C j hj c 4) hG K.a₀v K.a₁v K.B₃ := by
-  have h1 := fits_cubeSeq (heMc := heMc) (hj := hj) (c := c) hL hMc
-  subst hL
-  exact hK.minimiserHyp h1 (heM₁ := DomainSeq.FitsBlock.eM₁_le_add h1) (cubeSeqSupport C K.R₂_pos hMc hM₂)
-
 variable {n : ℕ} {hk : n < C.k} {h' : LatticeSymm (C.cellNum (n + 1))} {σ' : LatticeSymm (C.s (n + 1) hk).num}
 
 /-- **The deviation tests are permuted.** -/

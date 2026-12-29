@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.LinearSize
 public import CoreLean.WilsonLoop.Core.ParameterCoefficient
 
-@[expose] public section
-
 /-!
 # A sum over the bonds as a sum over polymers — `lem:determinant-polymers`, `eq:determinant-term`
 
@@ -66,6 +64,8 @@ are in `Core/DeterminantPolymerTerms.lean`.
   `lem:parameter-expansion`, `eq:parameter-expansion`.
 -/
 
+@[expose] public section
+
 open Finset Metric Function
 
 noncomputable section
@@ -120,17 +120,10 @@ the sum of its coefficients `𝗅_{b, σ(X, b)}` over the unions `X ∋ 𝗄_b` 
 theorem sum_determinantCoeff {r : ℝ} (hr : 1 < r) {b : β}
     (hl : AnalyticOnNhd ℂ (l b) (ball 0 r)) :
     ∑ X with k b ∈ X, determinantCoeff k l X b = l b (({k b}ᶜ : Finset ι).piecewise 1 0) := by
-  have h0 : (0 : ι → ℂ) ∈ ball (0 : ι → ℂ) r := mem_ball_self (by linarith)
-  have hbox : ∀ σ : Finset ι, AnalyticOnNhd ℂ (l b) (ParamExp.unitBox σ 0) := fun σ ↦
-    hl.mono (ParamExp.unitBox_subset_ball hr h0)
-  rw [ParamExp.expansion_coeff_of_ball _ hr _ hl 0 h0, piecewise_same]
-  refine sum_nbij' (fun X ↦ X.erase (k b)) (fun σ ↦ insert (k b) σ) (fun X _ ↦ ?_)
-    (fun σ _ ↦ by simp) (fun X hX ↦ insert_erase (mem_filter.1 hX).2)
-    (fun σ hσ ↦ erase_insert fun h ↦ by simpa using mem_powerset.1 hσ h) fun X _ ↦
-      determinantCoeff_eq_coeff (hbox _)
-  simp only [mem_powerset]
-  intro i hi
-  simpa using (mem_erase.1 hi).1
+  rw [ParamExp.apply_compl_piecewise_eq_sum_coeff_sdiff _ hr hl]
+  refine sum_congr (filter_congr fun X _ ↦ singleton_subset_iff.symm) fun X _ ↦ ?_
+  rw [determinantCoeff_eq_coeff (hl.mono (ParamExp.unitBox_subset_ball hr
+    (mem_ball_self (by linarith)))), erase_eq]
 
 /-- **`lem:determinant-polymers`(iii), the sum over the polymers** (Core, the proof of (iii):
 "by `eq:parameter-expansion` for each `𝗅_b`, every pair `(b, σ)` being counted in exactly one

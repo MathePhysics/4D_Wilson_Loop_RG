@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.MinimalSymbol
 public import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
 public import CoreLean.WilsonLoop.Core.Polarisation
 
-@[expose] public section
-
 /-!
 # The forms of the levels, read on their symbols
 
@@ -35,7 +33,7 @@ the transform of the curvature of the field, which is where the sum over the lev
 * `symbolForm_add_smul_d1sym`: the first assertion of `S-lem:level-sums`, `R(V + dλ) = R(V)`, read
   on the transforms: `(dλ)ˇ(θ) = λ̌(θ) v(θ)`.
 * `symbolForm_add`, `symbolForm_sub`, `symbolForm_smul`, `symbolForm_sum`: the form is linear in
-  the symbol.
+  the symbol; `symbolForm_smul_field`: it is quadratic in the field.
 * `IsLevelSymbol.norm_symbolForm_le`: `S-eq:level-curvature-bound`,
   `|R(V)| ≤ π²/4 |T|⁻¹ Σ_{θ ≠ 0} (C_R |θ|^{2α} + ε |θ|⁻²) ‖(dV)ˇ(θ)‖²`.
 * `IsLevelSymbol.norm_symbolForm_le_of_sum_le`: the same with the two sums over the momenta
@@ -59,6 +57,8 @@ the transform of the curvature of the field, which is where the sum over the lev
 * Supplement `S-lem:level-sums` (`S-eq:level-symbols`, `S-eq:level-form-symbol`,
   `S-eq:level-curvature-bound`), `S-lem:alias-summability`(ii) (Lagrange's identity).
 -/
+
+@[expose] public section
 
 open Matrix CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 open scoped Matrix.Norms.L2Operator
@@ -186,6 +186,14 @@ theorem symbolForm_smul (c : ℂ) (r : Site K → Matrix (Fin 4) (Fin 4) ℂ) (W
   simp only [symbolForm, Pi.smul_apply, smul_mulVec, dotProduct_smul, smul_eq_mul,
     ← Finset.mul_sum]
   ring
+
+/-- **The form of a multiple of a field**: `R(aV) = |a|² R(V)`. -/
+theorem symbolForm_smul_field (r : Site K → Matrix (Fin 4) (Fin 4) ℂ) (a : ℂ)
+    (W : Site K → Fin 4 → ℂ) :
+    symbolForm r (fun θ ↦ a • W θ) = (star a * a) * symbolForm r W := by
+  simp only [symbolForm, star_smul, mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul,
+    Finset.mul_sum]
+  exact Finset.sum_congr rfl fun θ _ ↦ by ring
 
 /-- The form of a sum of symbols is the sum of the forms. -/
 theorem symbolForm_sum {ι : Type*} (s : Finset ι) (r : ι → Site K → Matrix (Fin 4) (Fin 4) ℂ)

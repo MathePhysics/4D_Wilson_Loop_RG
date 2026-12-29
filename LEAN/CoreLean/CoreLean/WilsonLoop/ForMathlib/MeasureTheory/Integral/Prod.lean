@@ -2,8 +2,6 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Prod
 
-@[expose] public section
-
 /-!
 # Set integrals of a function of two variables
 
@@ -25,10 +23,12 @@ public import Mathlib.MeasureTheory.Integral.Prod
 
 * `MeasureTheory.AEStronglyMeasurable.setIntegral_prod_right'`.
 * `MeasureTheory.setIntegral_prod_eq_integral_setIntegral`: Fubini on a measurable set `s`.
-* `MeasureTheory.integral_setIntegral_finsetSum`: a finite sum out of the iterated integral over
-  the sections of `s`.
+* `MeasureTheory.integral_setIntegral_finsetSum` and `MeasureTheory.integral_setIntegral_eq_sum`
+  take a finite sum out of the iterated integral over the sections of `s`.
 * `MeasureTheory.lintegral_lintegral_indicator_ofReal`: Tonelli for a function integrable on `s`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 
@@ -75,6 +75,18 @@ theorem integral_setIntegral_finsetSum {ι : Type*} (S : Finset ι) (hs : Measur
   rw [← setIntegral_prod_eq_integral_setIntegral hs (integrable_finsetSum S hf),
     integral_finsetSum S hf]
   exact Finset.sum_congr rfl fun i hi ↦ setIntegral_prod_eq_integral_setIntegral hs (hf i hi)
+
+/-- If `g` agrees with a finite sum on a measurable set of a product, its iterated integral
+over the sections equals the sum of the iterated integrals. Only the summands need to be
+integrable on the set. -/
+theorem integral_setIntegral_eq_sum {ι : Type*} (S : Finset ι) (hs : MeasurableSet s)
+    {g : α → β → E} {f : ι → α × β → E}
+    (hg : ∀ x y, (x, y) ∈ s → g x y = ∑ i ∈ S, f i (x, y))
+    (hf : ∀ i ∈ S, IntegrableOn (f i) s (μ.prod ν)) :
+    ∫ x, ∫ y in Prod.mk x ⁻¹' s, g x y ∂ν ∂μ =
+      ∑ i ∈ S, ∫ x, ∫ y in Prod.mk x ⁻¹' s, f i (x, y) ∂ν ∂μ :=
+  (integral_congr_ae (.of_forall fun x ↦ setIntegral_congr_fun (measurable_prodMk_left hs)
+    fun y hy ↦ hg x y hy)).trans (integral_setIntegral_finsetSum S hs hf)
 
 /-- **The iterated lower integral of a nonnegative function integrable on a measurable set of a
 product** is `ofReal` of its iterated integral over the sections of the set: for `k` integrable on

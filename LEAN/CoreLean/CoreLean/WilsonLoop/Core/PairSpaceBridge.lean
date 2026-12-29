@@ -1,10 +1,8 @@
 module
 
 public import CoreLean.WideClassCover
-public import CoreLean.WilsonLoop.Core.LayerPairSpace
+public import CoreLean.WilsonLoop.Core.SequenceLayers
 public import CoreLean.WilsonLoop.Core.SequenceNorms
-
-@[expose] public section
 
 /-!
 # The spaces of pairs and upstream's cubes of the classes — bridges
@@ -70,6 +68,8 @@ real part is given `RegWide`, which `regWide_iff_hasGaugeOn` states in our terms
 * Upstream's gauge transformation is a map to `GL_N` with values in `G` on the cube; ours takes its
   values in `G` everywhere.  They are related by continuing upstream's by `1` off the cube.
 -/
+
+@[expose] public section
 
 open Finset Matrix Complex
 
@@ -286,29 +286,9 @@ theorem PairOn.toConfig_eq_expMul [NeZero n] {G : GaugeGroup N}
 section LayerPairs
 
 variable {C : CubeSystem} {G : GaugeGroup N} {βd Br β : ℝ} {e : ℕ} {he : e ≤ C.mT} {R : ℕ}
-  {D : DomainSeq C.toScales e he R} {j : ℕ} {α₀ α₁ : ℕ → ℝ}
+  {D : DomainSeq C.toScales e he R} {j : ℕ} {α₀ α₁ : ℕ → ℝ} {bd : LayerBounds}
   {q : PairOn N (univ : Finset (Site C.size))} {U : SupportField G (univ : Finset (Site C.size))}
   {A' : Form1 N C.size} {F : SecondEntryForms N C.size}
-
-/-- A site lies in the layer `X_m` of the whole torus of the index `m = min(j(x), j)`, `j(x)` its
-scale (Core, `eq:layer-factor`, the remark after `def:sequence`). -/
-theorem DomainSeq.mem_layerOf_univ_min_sc (D : DomainSeq C.toScales e he R) (j : ℕ)
-    (x : Site C.size) : x ∈ layerOf D.Ω j univ (min (D.toDomSeq.sc x) j) := by
-  rcases lt_or_ge (D.toDomSeq.sc x) j with hx | hx
-  · rw [min_eq_left hx.le, layerOf_of_lt _ _ hx, univ_inter]
-    exact D.mem_sdiff_sc x
-  · rw [min_eq_right hx, layerOf_self, univ_inter, ← DomainSeq.mem_toDomSeq_Ω,
-      D.toDomSeq.mem_iff]
-    exact hx
-
-/-- For a sequence of domains with `Ω_{j+1} = ∅`, the domains `Ω_i` which contain a site have
-`i ≤ j`. -/
-theorem DomainSeq.le_of_mem_of_eq_empty (D : DomainSeq C.toScales e he R) {i : ℕ}
-    {x : Site C.size} (hx : x ∈ D.Ω i) (hj : D.Ω (j + 1) = ∅) : i ≤ j := by
-  by_contra hij
-  have := D.Ω_anti (show j + 1 ≤ i by omega) hx
-  rw [hj] at this
-  exact Finset.notMem_empty x this
 
 /-- **A pair of several scales on the whole torus satisfies upstream's `Transports.RegA`** (Core,
 `def:pair-space-layers`(iii) against the first bound of `eq:regular-complex`, as used by
@@ -317,7 +297,8 @@ theorem DomainSeq.le_of_mem_of_eq_empty (D : DomainSeq C.toScales e he R) {i : �
 `‖a₀ A'(b)‖ ≤ α₁' L^{-i}` on the bonds `b` of `Ω_i`, `i ≤ k`.  The bound on a bond of `Ω_i` comes
 from the layer `n = min(j(x), j) ≥ i` of its base site `x`; `Ω_{j+1} = ∅` excludes the indices
 `i > j`, which the conditions of the scale `j` do not control. -/
-theorem IsLayerPairRep.regA (h : IsLayerPairRep C G βd Br β D.Ω j α₀ α₁ q U A' F) (hβ : 0 ≤ β)
+theorem IsLayerPairRep.regA
+    (h : IsLayerPairRep C G βd Br D.Ω j (LayerBounds.ofRadii β j α₀ α₁) q U A' F) (hβ : 0 ≤ β)
     (hj : D.Ω (j + 1) = ∅) {α₁' : ℝ} (h₀ : ∀ m ≤ j, 0 ≤ α₁ m) (h₁ : ∀ m ≤ j, α₁ m ≤ α₁') :
     Transports.RegA D.toDomSeq ((C.spacing 0 : ℂ) • A') α₁' := by
   intro i _ μ x hx _
@@ -345,15 +326,16 @@ theorem IsLayerPairRep.regA (h : IsLayerPairRep C G βd Br β D.Ω j α₀ α₁
 /-- **A pair of several scales on the whole torus has the gauges of the cubes of the classes in
 upstream's encoding** (Core, `def:pair-space-layers`(ii) against `def:regular-pairs`(ii)): on every
 lifted cube of the class of an index `i ≤ j` (`LiftCube e_M i (20 M a_i)`) the real part has a gauge
-`U^v = e^{i a₀ A}` with `a_i ‖A‖_∞, a_i² ‖∇_{id} A‖_∞ ≤ (s_□/a_i) B_r α_{0,i}`.  For `i < j` this is
+`U^v = e^{i a₀ A}` with `a_i ‖A‖_∞, a_i² ‖∇_{id} A‖_∞ ≤ (s_□/a_i) B_r r_i`, `r_i` the radius of the
+gauges of the bounds (`α_{0,i}` for the space of several scales).  For `i < j` this is
 the condition on the cubes of the class, for `i = j` that on the cubes of the scale `j` in `Ω_j`.
 These are the cubes of the class, not of the wide class of upstream's `Blocks.DomSeq.RegWide`
 (`regWide_iff_hasGaugeOn`). -/
 theorem IsLayerPairRep.hasGaugeOn_of_liftCube
-    (h : IsLayerPairRep C G βd Br β D.Ω j α₀ α₁ q U A' F) {i : ℕ} (hi : i ≤ j)
+    (h : IsLayerPairRep C G βd Br D.Ω j bd q U A' F) {i : ℕ} (hi : i ≤ j)
     {c : Fin 4 → ℤ} {s : ℕ} (hc : D.toDomSeq.LiftCube C.eM i (20 * C.L ^ C.eM * C.L ^ i) c s) :
     HasGaugeOn G (C.spacing 0) (U.extend 1).toConfig (Blocks.Box c s) (C.spacing i)
-      (s * C.spacing 0 / C.spacing i * Br * α₀ i) := by
+      (s * C.spacing 0 / C.spacing i * Br * bd.box i) := by
   have hB := (D.isClassCube_cube_iff_liftCube i c s).2 hc
   have hsub : Blocks.Box c s ⊆
       {z | z ∈ (CoverBox.cube c s).sites ∧ ofs 0 z ∈ (univ : Finset (Site C.size))} :=
@@ -369,10 +351,10 @@ theorem IsLayerPairRep.hasGaugeOn_of_liftCube
 /-- **The gauges on the cubes of the classes of every index** (`hasGaugeOn_of_liftCube`), for a
 sequence of domains with `Ω_{j+1} = ∅`: there is no cube of the class of an index `i > j`. -/
 theorem IsLayerPairRep.hasGaugeOn_of_liftCube_of_empty
-    (h : IsLayerPairRep C G βd Br β D.Ω j α₀ α₁ q U A' F) (hj : D.Ω (j + 1) = ∅) {i : ℕ}
+    (h : IsLayerPairRep C G βd Br D.Ω j bd q U A' F) (hj : D.Ω (j + 1) = ∅) {i : ℕ}
     {c : Fin 4 → ℤ} {s : ℕ} (hc : D.toDomSeq.LiftCube C.eM i (20 * C.L ^ C.eM * C.L ^ i) c s) :
     HasGaugeOn G (C.spacing 0) (U.extend 1).toConfig (Blocks.Box c s) (C.spacing i)
-      (s * C.spacing 0 / C.spacing i * Br * α₀ i) := by
+      (s * C.spacing 0 / C.spacing i * Br * bd.box i) := by
   obtain ⟨z, -, hz, -⟩ := hc.2.2.2.2.2
   exact h.hasGaugeOn_of_liftCube (D.le_of_mem_of_eq_empty hz hj) hc
 
@@ -386,7 +368,8 @@ every `i`.  With `IsLayerPairRep.forms` this is the condition (v) of `def:regula
 second entry, with the constant `γ` (and with the pairs of (v) restricted to their first site in
 `Ω_i`, which is more).  A site `x` of `Ω_i` lies in the layer `n = min(j(x), j) ≥ i`, and a bound at
 the scale `a_n` is one at the smaller scale `a_i`. -/
-theorem IsLayerPairRep.isOfSizeOn_Ω (h : IsLayerPairRep C G βd Br β D.Ω j α₀ α₁ q U A' F)
+theorem IsLayerPairRep.isOfSizeOn_Ω
+    (h : IsLayerPairRep C G βd Br D.Ω j (LayerBounds.ofRadii β j α₀ α₁) q U A' F)
     (hβ : 0 ≤ β) (hβd : 0 ≤ βd) (hj : D.Ω (j + 1) = ∅) {γ : ℝ} (h₀ : ∀ m ≤ j, 0 ≤ α₀ m)
     (hγ : ∀ m ≤ j, α₀ m ≤ γ) (i : ℕ) :
     F.IsOfSizeOn (U.extend 1).toConfig univ (D.Ω i) i βd γ := by

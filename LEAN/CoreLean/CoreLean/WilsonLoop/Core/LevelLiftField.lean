@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.FieldAverageAnalytic
 public import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 public import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
-@[expose] public section
-
 /-!
 # The lifts of the fields of `T^{(n+1)}` to the levels
 
@@ -56,6 +54,8 @@ and proves that they vanish at `0` and are analytic there (the first assertions 
   `prop:relative-average-order`(i), `lem:logarithm`.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace CoreLean.WilsonLoop
@@ -98,31 +98,30 @@ theorem levelLift_apply (n m : ℕ) (j : Fin (n + 1))
   rfl
 
 /-- **`B'_{j+1}(0) = 0`** (the first assertions of Supplement `S-lem:level-lift`(i)), on every
-torus of the chain which admits the step: `U_{n+1}(e^{i0}) = 1` (`chainMinimiserField_zero`),
+torus of the chain: `U_{n+1}(e^{i0}) = 1` (`chainMinimiserField_zero`),
 whose averages are trivial (`fieldAverage_one`). -/
-theorem levelLift_zero {n m : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+theorem levelLift_zero {n : ℕ} (m : ℕ)
     (j : Fin (n + 1)) : P.levelLift n m j 0 = 0 := by
   funext c
-  rw [levelLift_apply, P.chainMinimiserField_zero h, fieldAverage_one]
+  rw [levelLift_apply, P.chainMinimiserField_zero n m, fieldAverage_one]
   exact LieSpace.logChart_one _
 
 end ZeroCouplingSetting
 
 /-- **The lifts are analytic at `0`** (the first assertions of Supplement `S-lem:level-lift`(i)),
-in the regime, at every level `j + 1 ≤ n + 1` of every torus of the chain which admits the step
-`n + 1`: the moved minimiser `U_{n+1}(e^{iB})` is analytic in `B` at `0` with
+in the regime, at every level `j + 1 ≤ n + 1` of every torus of the chain: the moved minimiser
+`U_{n+1}(e^{iB})` is analytic in `B` at `0` with
 `U_{n+1}(e^{i0}) = 1` (`ZeroCouplingSetting.analyticAt_levelMinimiser`, Core
 `thm:background-field`(iii)), the averages are analytic along such families
 (`analyticAt_fieldAverage_apply`, Core `prop:relative-average-order`(i)), and so is the logarithm
 (`LieSpace.analyticAt_logChart_comp`, Core `lem:logarithm`). -/
 theorem analyticAt_levelLift [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ j : Fin (n + 1), AnalyticAt ℝ (P.levelLift n m j) 0 := by
-  filter_upwards [ZeroCouplingSetting.analyticAt_levelMinimiser] with P hU n m h j
-  have h1 := P.chainMinimiserField_zero h
+      ∀ j : Fin (n + 1), AnalyticAt ℝ (P.levelLift n m j) 0 := by
+  filter_upwards [ZeroCouplingSetting.analyticAt_levelMinimiser] with P hU n m j
+  have h1 := P.chainMinimiserField_zero n m
   refine analyticAt_pi_iff.2 fun c ↦ LieSpace.analyticAt_logChart_comp_of_eq_one _ P.isLogRadius
-    (analyticAt_fieldAverage_apply _ P.isLogRadius (fun σ w ↦ hU n m h n le_rfl σ w) h1 _ c.1
+    (analyticAt_fieldAverage_apply _ P.isLogRadius (fun σ w ↦ hU n m n le_rfl σ w) h1 _ c.1
       c.2) ?_
   simp [h1]
 

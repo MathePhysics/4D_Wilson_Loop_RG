@@ -1,10 +1,10 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AxialTransport
+public import CoreLean.WilsonLoop.Core.CubeLayers
 public import CoreLean.WilsonLoop.Core.DeviationTest
 public import CoreLean.WilsonLoop.Core.StepRegions
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.WallConnectedSets
 
 /-!
 # The region of small fields of a step as a function of the fluctuation field
@@ -33,6 +33,8 @@ Core ("let `Ω_{n+1}` and `𝖱` be given"), the objects depend on the label onl
   central bond meets a union of cells of `T^{(n+1)}` meets it;
   `Scales.centralBondAt_ne_of_mem_stepStarBonds`, `Scales.mem_stepStarBonds_of_mem_bondsMeeting`:
   a bond of `𝖻^*(X)` is no central bond, and it is a bond of `𝖻^*(Y)` if it has an end in `Y`.
+* `CoreLean.WilsonLoop.Scales.mem_stepStarBonds_of_parent_eq`: the bonds of a block of order one are
+  bonds of `𝖻^*(X)`, for a set `X` which contains a point of each.
 * `CoreLean.WilsonLoop.CubeSystem.fluctTestBonds_subset_stepStarBonds`: `𝖳 ⊆ 𝖻^*(Ω_{n+1})`, so
   that the tests of the fluctuation read the field on `𝖻^*(Ω_{n+1})` only.
 * `CoreLean.WilsonLoop.CubeSystem.cubeSupport_subset_unionSites`,
@@ -67,6 +69,8 @@ Core ("let `Ω_{n+1}` and `𝖱` be given"), the objects depend on the label onl
 * Core, `def:step-regions`(vi), `lem:region-cascade`, `def:boundary-field`(iv), the text after
   `def:step-operation`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 
@@ -180,6 +184,22 @@ theorem mem_stepStarBonds_of_mem_bondsMeeting {X Y : Finset (Site S.size)}
     (hbX : b ∈ S.stepStarBonds n hn X) (hbY : b ∈ S.bondsMeeting n (by omega) Y) :
     b ∈ S.stepStarBonds n hn Y :=
   mem_stepStarBonds.2 ⟨hbY, fun c _ ↦ centralBondAt_ne_of_mem_stepStarBonds hX hbX c⟩
+
+/-- **The bonds of a block of order one are not central**, so that those which meet a set `X` are
+bonds of `𝖻^*(X)` (Core, the proof of `lem:old-tests`(i), "The transports": "the bonds of `B^1(y)`,
+none of them central"): the ends of the central bond of a bond `c` of `T^{(n+1)}` lie in the blocks
+of the two ends of `c` (`parent_centralBondAt`, `parent_centralBondAt_add_unit`), which are
+distinct. -/
+theorem mem_stepStarBonds_of_parent_eq {X : Finset (Site S.size)}
+    {b : Fin 4 × Site (S.cellNum n)} (hb : b ∈ S.bondsMeeting n (by omega) X)
+    (h : parent (S.cells n (by omega)) (S.cells (n + 1) hn) (b.2 + unit _ b.1) =
+      parent (S.cells n (by omega)) (S.cells (n + 1) hn) b.2) :
+    b ∈ S.stepStarBonds n hn X := by
+  refine mem_stepStarBonds.2 ⟨hb, fun c _ hc ↦ add_unit_ne (S.two_le_cellNum _) c.2 c.1 ?_⟩
+  have h₁ := parent_centralBondAt (hn := hn) c
+  have h₂ := parent_centralBondAt_add_unit (hn := hn) c
+  rw [hc] at h₁ h₂
+  exact h₂.symm.trans (h.trans h₁)
 
 end Scales
 
@@ -463,7 +483,7 @@ private theorem exists_linked_cascade_sdiff {m : ℕ} [NeZero m] (w : ℕ)
           rw [mem_compl, fill, mem_sdiff]
           exact fun ⟨_, hnr⟩ ↦ hnr (mem_biUnion.2 ⟨_, hKf, hr⟩)
         obtain ⟨d, hd, hqd⟩ := hA q hqA
-        exact ⟨d, hd, ((linked_box hpK hqK).mono hhull_sub).trans (hqd.mono hAf)⟩
+        exact ⟨d, hd, (((isConn_box ⟨p, hpK⟩).linked hpK hqK).mono hhull_sub).trans (hqd.mono hAf)⟩
   intro k q hq
   by_cases hqe : q ∈ enlarge (bad (cascade w bad Λ0 k))
   · exact ⟨q, Or.inr ⟨k, le_rfl, hqe⟩, Relation.ReflTransGen.refl⟩

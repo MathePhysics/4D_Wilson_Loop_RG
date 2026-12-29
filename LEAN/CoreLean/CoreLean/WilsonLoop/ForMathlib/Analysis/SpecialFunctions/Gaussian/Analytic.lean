@@ -1,13 +1,12 @@
 module
 
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.QuadraticFormFamily
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-
-@[expose] public section
 
 /-!
 # The Gaussian integral in coordinates, and its analytic dependence on the form
@@ -49,6 +48,8 @@ A Mathlib candidate, for `Mathlib/Analysis/SpecialFunctions/Gaussian/`.
 * [WL] `lem:zero-coupling-family`: `B ↦ log Z^{(k)}(U_{k+1}(e^{iB}))` is analytic, the Gaussian
   integral `∫ e^{-⟨A, Γ A⟩/2} dA` of `Z^{(k)}` depending analytically on the form `Γ`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Real Module Matrix Filter
 open scoped Topology
@@ -121,9 +122,8 @@ theorem analyticAt_integral_exp_neg_div_two {Q : E → QuadraticForm ℝ V} {t�
   set b := Module.finBasis ℝ V
   set M : E → Matrix (Fin (finrank ℝ V)) (Fin (finrank ℝ V)) ℝ :=
     fun t ↦ LinearMap.BilinForm.toMatrix b (QuadraticMap.associated (Q t))
-  have hM : AnalyticAt ℝ (fun t ↦ (M t).det) t₀ := AnalyticAt.matrix_det fun i j ↦ by
-    simp only [M, LinearMap.BilinForm.toMatrix_apply, QuadraticMap.associated_apply]
-    exact analyticAt_const.mul (((hQ _).sub (hQ _)).sub (hQ _))
+  have hM : AnalyticAt ℝ (fun t ↦ (M t).det) t₀ :=
+    AnalyticAt.matrix_det (QuadraticMap.analyticAt_toMatrix_associated hQ b)
   have hdet : 0 < (M t₀).det := (h.posDef_toMatrix_associated b).det_pos
   have hlog : AnalyticAt ℝ (fun t ↦ Real.log (M t).det) t₀ :=
     (analyticAt_log hdet).comp (f := fun t ↦ (M t).det) hM

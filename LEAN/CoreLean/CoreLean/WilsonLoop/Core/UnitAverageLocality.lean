@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.FluctuationCoordinates
 
-@[expose] public section
-
 /-!
 # The locality of the maps of the unit lattice in the configuration and in the form
 
@@ -32,8 +30,9 @@ reference field `V^{(n)}_W`, a function of the field `W` and of `V^{out}_n`.
   `lem:unit-average-bond`(iii) and `D̃(B)(c)` read the configuration on the bonds of the two blocks
   of `c` only; `unitD_apply_eq_of_unitFixedMap_eq`: `D̃(B)(c)` is a function of `Φ_c` alone.
 * `unitH_apply_congr`, `unitProj_apply_congr`, `unitLinearising_apply_congr`,
-  `linearisedForm_apply_congr`: the value at a bond `b` of the unit lattice of `h μ`, `C B`,
-  `B - h D̃(B)` and `B'_W(B̃)`, jointly in the configuration and the form.
+  `unitLinearising_unitProj_apply_congr`, `linearisedForm_apply_congr`: the value at a bond `b` of
+  the unit lattice of `h μ`, `C B`, `B - h D̃(B)`, `CB - h D̃(CB)` and `B'_W(B̃)`, jointly in the
+  configuration and the form.
 * `eq_of_unitCentralBond_mem_blockPair`: the only central bond with both ends in the two blocks
   of `c` is `b_0(c)`; `unitProj_apply_congr_of_blockPair`,
   `unitLinearising_apply_congr_of_blockPair`: on the bonds of the two blocks of a bond `c`, `C B`
@@ -55,6 +54,8 @@ reference field `V^{(n)}_W`, a function of the field `W` and of `V^{out}_n`.
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), `sec:localisation-expansion`, "The step from order
   zero": `B'(b)` reads the fluctuation at `b`, or on the two blocks of `c` at `b = b_0(c)`.
 -/
+
+@[expose] public section
 
 open Matrix
 
@@ -220,6 +221,28 @@ theorem unitLinearising_apply_congr_of_blockPair [NeZero m] (hL : Odd L) (hm : 3
     (fun _ _ h ↦ eq_of_unitCentralBond_mem_blockPair hL hm h hw hw' ▸ hV) (hB σ w hw hw')
     (fun _ _ h ↦ eq_of_unitCentralBond_mem_blockPair hL hm h hw hw' ▸ hB)
 
+variable (r) in
+/-- **Locality of `B - h D̃(CB)` at a form** (Core, `def:unit-average`(iii),
+`prop:unit-linearising`(ii), `lem:unit-maps`(iii); the proof of `lem:remainder-local`, "The
+fluctuation": "the value of `𝔟` at a bond depends on `A` within the distance `2La_n` of the bond
+only, by the locality of `C` and `D̃`"): the value at a bond `b` of the unit lattice of the
+linearising transformation of `C X` reads the form `X` at `b`, and, if `b` is the central bond
+`b_0(c)` of a bond `c ∈ cs`, the configuration and `X` on the bonds of the two blocks of `c`
+(`unitLinearising_apply_congr`, `unitProj_apply_congr`, `unitProj_apply_congr_of_blockPair`). -/
+theorem unitLinearising_unitProj_apply_congr [NeZero m] (hL : Odd L) (hm : 3 ≤ m)
+    {X X' : Form1 N (L * m)}
+    (hV : ∀ c ∈ cs, unitCentralBond L c = (σ, w) →
+      ∀ σ' w', blockPair L c.1 c.2 w' → blockPair L c.1 c.2 (w' + unit _ σ') → V σ' w' = V' σ' w')
+    (hb : X σ w = X' σ w)
+    (hX : ∀ c ∈ cs, unitCentralBond L c = (σ, w) →
+      ∀ σ' w', blockPair L c.1 c.2 w' → blockPair L c.1 c.2 (w' + unit _ σ') →
+        X σ' w' = X' σ' w') :
+    unitLinearising r L V cs (unitProj r L V cs X) σ w =
+      unitLinearising r L V' cs (unitProj r L V' cs X') σ w :=
+  unitLinearising_apply_congr hL (by omega) hV (unitProj_apply_congr hL (by omega) hV hb hX)
+    fun c hc hcb _ _ h₁ h₂ ↦
+      unitProj_apply_congr_of_blockPair hL hm (hV c hc hcb) (hX c hc hcb) h₁ h₂
+
 /-- **Locality of the coordinates** (Core, `eq:fluctuation-coordinates`, `def:unit-average`(iii),
 `prop:unit-linearising`(ii); [WL] `sec:localisation-expansion`, "The step from order zero"): the
 form `B'_W(B̃) = C B̃ - h D̃(C B̃)` at the reference configuration `V` reads, at a bond `b` of the
@@ -236,9 +259,7 @@ theorem linearisedForm_apply_congr [NeZero m] {G : GaugeGroup N} (hG : G.LieInpu
       ∀ σ' w', blockPair L c.1 c.2 w' → blockPair L c.1 c.2 (w' + unit _ σ') →
         lieForm hG S.starBonds B σ' w' = lieForm hG S.starBonds B' σ' w') :
     linearisedForm hG r L S V B σ w = linearisedForm hG r L S V' B' σ w :=
-  unitLinearising_apply_congr hL (by omega) hV (unitProj_apply_congr hL (by omega) hV hb hB)
-    fun c hc hcb _ _ h₁ h₂ ↦
-      unitProj_apply_congr_of_blockPair hL hm (hV c hc hcb) (hB c hc hcb) h₁ h₂
+  unitLinearising_unitProj_apply_congr r hL hm hV hb hB
 
 end Unit
 

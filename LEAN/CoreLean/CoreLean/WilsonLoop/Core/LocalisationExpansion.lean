@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ParameterCoefficient
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamiliesMeeting
 
-@[expose] public section
-
 /-!
 # The expansion in localisation parameters over families of active components
 
@@ -36,6 +34,8 @@ families of active components.
 * `ParamExp.DependsOnTouching.comp_left`: a function of a local factor is local for its set;
   `ParamExp.DependsOnTouching.comp`: a function of finitely many local factors is local for the
   union of their sets; in particular a word, multilinear in its factors.
+* `ParamExp.coeff_eq_zero_of_eq_piecewise`: the coefficient of `S` vanishes if `g` reads on its box
+  only the parameters of a set which misses a vertex of `S`.
 * `ParamExp.DependsOnTouching.coeff_eq_zero`: the coefficient of `S` vanishes unless every
   component of `S` meets `D`.
 * `ParamExp.DependsOnTouching.apply_one_eq_sum_coeff`: `g(1) = Σ_S g_S`, the sum over the sets `S`
@@ -63,6 +63,8 @@ families of active components.
   `def:localisation`(i).
 -/
 
+@[expose] public section
+
 open Function Finset Metric
 
 noncomputable section
@@ -70,6 +72,22 @@ noncomputable section
 namespace CoreLean.ParamExp
 
 variable {ι : Type*} [DecidableEq ι] {Γ Γ' : SimpleGraph ι} {S D D' : Finset ι}
+
+/-- **The coefficient of `S` vanishes if, on its box, `g` reads only the parameters of a set `T`
+which misses a vertex of `S`** (Balaban Core, `lem:parameter-expansion`, the last statement): `g`
+does not depend on the parameter of that vertex there. -/
+theorem coeff_eq_zero_of_eq_piecewise [Fintype ι] {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℂ F] [CompleteSpace F] {g : (ι → ℂ) → F} {T : Finset ι} {Δ : ι} (hΔS : Δ ∈ S)
+    (hΔT : Δ ∉ T) (hga : AnalyticOnNhd ℂ g (unitBox S 0))
+    (hg : ∀ p ∈ unitBox S 0, g p = g (T.piecewise p 0)) : coeff S g 0 = 0 := by
+  refine coeff_eq_zero_of_update hΔS hga fun p hp ↦ ?_
+  have hupd (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) := hg _ (update_ofReal_mem_unitBox hp hΔS ht)
+  rw [← Complex.ofReal_one, hupd 1 (by simp), ← Complex.ofReal_zero, hupd 0 (by simp)]
+  congr 1
+  ext i
+  by_cases hi : i ∈ T
+  · simp [hi, ne_of_mem_of_not_mem hi hΔT]
+  · simp [hi]
 
 variable (Γ) in
 /-- **A factor which depends on the parameters of the components touching `D`** (`[WL]`,
@@ -85,7 +103,11 @@ source provides: it is asked at the real points of the box only, not at all comp
 vanishing outside `S`; and `D` is a set of cubes, standing in for the source's "the interior of
 the component meets the set on which the factor depends" (the bonds of an arc, or the dependence
 set `X^+_W` of a member), which for the factors of `[WL]` holds with `D` the cubes whose interiors
-meet that set. -/
+meet that set.
+
+With the parameters of `D` frozen at `1` such a factor is local about the centre `D` in the sense
+of the Balaban Core (`ParamExp.DependsOnTouching.isLocalAbout_piecewise_one`,
+`ParameterLocalisation.lean`). -/
 def DependsOnTouching {F : Type*} (D : Finset ι) (g : (ι → ℂ) → F) : Prop :=
   ∀ S : Finset ι, ∀ p ∈ unitBox S 0, g p = g ((Γ.touchingPart S D).piecewise p 0)
 
@@ -152,17 +174,8 @@ theorem coeff_eq_zero [Fintype ι] [NormedAddCommGroup F] [NormedSpace ℂ F] [C
     (h : ¬Γ.ComponentsMeet S D) : coeff S g 0 = 0 := by
   obtain ⟨C, hC, hCD⟩ := SimpleGraph.exists_disjoint_of_not_componentsMeet h
   obtain ⟨Δ, hΔ⟩ := (Γ.componentsIn S).nonempty_of_mem_parts hC
-  have hΔS : Δ ∈ S := (Γ.componentsIn S).le hC hΔ
-  have hΔT : Δ ∉ Γ.touchingPart S D :=
-    disjoint_left.1 (SimpleGraph.disjoint_touchingPart hC hCD) hΔ
-  refine coeff_eq_zero_of_update hΔS hga fun p hp ↦ ?_
-  have hupd (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) := hg S _ (update_ofReal_mem_unitBox hp hΔS ht)
-  rw [← Complex.ofReal_one, hupd 1 (by simp), ← Complex.ofReal_zero, hupd 0 (by simp)]
-  congr 1
-  ext i
-  by_cases hi : i ∈ Γ.touchingPart S D
-  · simp [hi, ne_of_mem_of_not_mem hi hΔT]
-  · simp [hi]
+  exact coeff_eq_zero_of_eq_piecewise ((Γ.componentsIn S).le hC hΔ)
+    (disjoint_left.1 (SimpleGraph.disjoint_touchingPart hC hCD) hΔ) hga (hg S)
 
 /-- **The expansion in localisation parameters over the sets of active components** (`[WL]`,
 `eq:parameter-expansion` and the remark after it): for a local factor `g` of the parameters

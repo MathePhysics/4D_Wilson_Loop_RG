@@ -3,8 +3,6 @@ module
 public import Mathlib.Probability.Kernel.Composition.Lemmas
 public import Mathlib.MeasureTheory.Integral.Prod
 
-@[expose] public section
-
 /-!
 # Averaging a measure or a kernel over an action
 
@@ -20,7 +18,7 @@ from `γ`.  The average of a kernel `κ : Kernel α β` is the kernel of the ave
 ## Main statements
 
 * `Measure.smulAverage_apply`, `Measure.lintegral_smulAverage`: the measure of a set and the
-  integrals against the average.
+  integrals against the average; `Measure.smulAverage_smul_left`: it is homogeneous in `μ`.
 * `Measure.integral_map_prod_of_ae_comp_eq`: the image of `μ ⊗ γ` under a map `F` gives a
   function invariant under `F(·, g)`, for `γ`-almost every `g`, the integral that `μ` gives it.
 * `Measure.integral_smulAverage`, `Measure.lintegral_smulAverage_of_invariant`: averaging does
@@ -39,6 +37,8 @@ gauge transformations of a set of points (the measure `ν̄_X` of the Balaban Co
 `def:box-weight`(iii)).  Mathlib candidate: the definitions and the lemmas here use only
 `MeasurableSMul₂`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 
@@ -77,6 +77,12 @@ theorem lintegral_smulAverage [SFinite γ] {f : β → ℝ≥0∞} (hf : Measura
 theorem smulAverage_apply_univ [SFinite γ] : μ.smulAverage γ univ = μ univ * γ univ := by
   rw [smulAverage, map_apply measurable_snd_smul_fst MeasurableSet.univ, preimage_univ,
     ← univ_prod_univ, prod_prod]
+
+/-- The average is homogeneous in the measure. -/
+theorem smulAverage_smul_left [SFinite γ] (c : ℝ≥0∞) :
+    (c • μ).smulAverage γ = c • μ.smulAverage γ := by
+  rw [smulAverage, smulAverage, prod_smul_left, Measure.map_smul]
+  exact measurable_snd_smul_fst.aemeasurable
 
 instance [SFinite μ] [SFinite γ] : SFinite (μ.smulAverage γ) := by
   unfold smulAverage; infer_instance

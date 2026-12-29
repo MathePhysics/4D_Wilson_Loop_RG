@@ -75,7 +75,7 @@ theorem plaqDev_le_threshold_of_regionTest_ne_zero {Ω : ℓ.newRegions hk} {V :
     (hχ : H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) V ≠ 0) {p : Site (C.cellNum (n + 1)) × Fin 4 × Fin 4} (hp : p.2.1 ≠ p.2.2)
     {x : Site C.size} (hx : x ∈ DomainSeq.plaqCornerSites (n + 1) hk p) (hxΩ : x ∈ (C.r (n + 1) hk).unionSites (Ω : Finset _)) :
     (plaqDev V p : ℝ) ≤ 2 * ((1 + H.κs) * (H.ε (n + 1)).toReal) := by
-  have hmin := T.minimiserSetting.minimiserHyp _ (T.support (.ofCascade Ω ∅ ∅))
+  have hmin := T.minimiserSetting.minimiserHyp T.minimiserSetting.eMc_le_eM _ (T.support (.ofCascade Ω ∅ ∅))
   have hM₁ : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.eMc := by
     rw [T.minimiserSetting.cubeTest_eq]
     exact (Nat.le_mul_of_pos_left _ K.R₂_pos).trans T.minimiserSetting.R₂_mul_M₁_le

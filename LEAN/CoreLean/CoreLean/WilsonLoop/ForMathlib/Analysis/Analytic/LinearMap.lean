@@ -4,8 +4,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
-
-@[expose] public section
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
 # Analytic families of linear maps in finite dimension
@@ -18,7 +18,9 @@ operations of linear algebra: composites (`AnalyticAt.linearMap_comp`), inverses
 at `t₀` is invertible (`AnalyticAt.linearMap_ringInverse`), and, over `ℝ`, adjoints
 (`AnalyticAt.linearMap_adjoint`), the orthogonal projections onto the ranges where the value at
 `t₀` is injective (`AnalyticAt.starProjection_range`), and the compressions by the projections onto
-the orthogonal complements of the ranges (`AnalyticAt.projCompress_orthogonal_range`).  Over `ℝ` a
+the orthogonal complements of the ranges (`AnalyticAt.projCompress_orthogonal_range`), and the
+orthogonal projections onto the kernels where the value at `t₀` is onto
+(`AnalyticAt.starProjection_ker`).  Over `ℝ` a
 family of symmetric operators is analytic as soon as its quadratic forms are
 (`analyticAt_iff_inner_of_isSymmetric`), the form in which the forms of the levels
 are known to be analytic.  These are the operations by which the operators of the levels of the
@@ -30,6 +32,12 @@ renormalisation group, and their determinants, are formed from the configuration
   the values.
 * `AnalyticAt.linearMap_comp`, `AnalyticAt.linearMap_ringInverse`, `AnalyticAt.linearMap_adjoint`:
   composites, inverses and adjoints of analytic families are analytic.
+* `ContDiffAt.linearMap_ringInverse` gives the corresponding smoothness of the inverse.
+* `AnalyticAt.eventually_isUnit_linearMap`: an analytic family invertible at `t₀` is invertible
+  near `t₀`.
+* `analyticAt_iff_forall_inner`, `analyticAt_toContinuousLinearMap_iff_inner`: in a
+  finite-dimensional inner product space, analyticity is analyticity of the coordinates, and for
+  families of linear maps of the matrix elements.
 * `analyticAt_iff_inner_of_isSymmetric`: a family of symmetric operators is analytic exactly when
   its quadratic forms are.
 * `LinearMap.starProjection_range_of_injective`: the orthogonal projection onto the range of an
@@ -37,6 +45,8 @@ renormalisation group, and their determinants, are formed from the configuration
 * `AnalyticAt.starProjection_range`, `AnalyticAt.projCompress_orthogonal_range`: the projections
   onto the ranges of an analytic family, injective at `t₀`, and the compressions `(1 - Π) A (1 - Π)`
   by them, are analytic.
+* `AnalyticAt.starProjection_ker`: the projections onto the kernels of an analytic family, onto at
+  `t₀`, are analytic.
 
 ## Implementation notes
 
@@ -45,6 +55,8 @@ complex case of `analyticAt_toContinuousLinearMap_iff` and of the inverse as
 `CoreLean.SFAnalytic.eclm_analyticAt` and inside `CoreLean.SFAnalytic.cinv_analyticAt`; these
 statements generalise them to any complete field.
 -/
+
+@[expose] public section
 
 open LinearMap
 open scoped InnerProductSpace Ring
@@ -89,14 +101,64 @@ theorem AnalyticAt.linearMap_ringInverse [FiniteDimensional 𝕜 V] {f : E → M
     (hf : ∀ v, AnalyticAt 𝕜 (fun t ↦ f t v) t₀) (hu : IsUnit (f t₀)) (v : V) :
     AnalyticAt 𝕜 (fun t ↦ (f t)⁻¹ʳ v) t₀ := by
   have := FiniteDimensional.completeSpace 𝕜 V
-  let e := Module.End.toContinuousLinearMap (𝕜 := 𝕜) V
-  have h : AnalyticAt 𝕜 (fun t ↦ (e (f t))⁻¹ʳ) t₀ :=
-    (analyticAt_toContinuousLinearMap_iff.2 hf).ringInverse (hu.map e)
-  have he : ∀ t, (f t)⁻¹ʳ v = (e (f t))⁻¹ʳ v := fun t ↦ by
-    rw [← map_ringInverse e]
-    rfl
-  simp only [he]
+  have h : AnalyticAt 𝕜 (fun t ↦ (LinearMap.toContinuousLinearMap (f t))⁻¹ʳ) t₀ :=
+    (analyticAt_toContinuousLinearMap_iff.2 hf).ringInverse
+      (hu.map (Module.End.toContinuousLinearMap V))
+  simp only [← LinearMap.toContinuousLinearMap_ringInverse] at h
   exact h.clm_apply analyticAt_const
+
+/-- The inverse of a smooth family of endomorphisms is smooth wherever the family is
+invertible. This is the `ContDiffAt` counterpart of `AnalyticAt.linearMap_ringInverse`,
+with the family viewed as continuous linear maps. -/
+theorem ContDiffAt.linearMap_ringInverse [FiniteDimensional 𝕜 V] {n : WithTop ℕ∞}
+    {T : E → Module.End 𝕜 V}
+    (hT : ContDiffAt 𝕜 n (fun t ↦ LinearMap.toContinuousLinearMap (T t)) t₀)
+    (hu : IsUnit (T t₀)) :
+    ContDiffAt 𝕜 n (fun t ↦ LinearMap.toContinuousLinearMap ((T t)⁻¹ʳ)) t₀ := by
+  have := FiniteDimensional.completeSpace 𝕜 V
+  have h := hu.map (Module.End.toContinuousLinearMap V)
+  simp only [LinearMap.toContinuousLinearMap_ringInverse]
+  exact (contDiffAt_ringInverse 𝕜 h.unit).comp t₀ hT
+
+/-- **An analytic family of operators invertible at a point is invertible near it**: the family is
+continuous as a family of continuous linear maps (`analyticAt_toContinuousLinearMap_iff`), and the
+units of the complete normed algebra of the operators of a finite-dimensional space are open. -/
+theorem AnalyticAt.eventually_isUnit_linearMap [FiniteDimensional 𝕜 V] {f : E → Module.End 𝕜 V}
+    (hf : ∀ v, AnalyticAt 𝕜 (fun t ↦ f t v) t₀) (hu : IsUnit (f t₀)) :
+    ∀ᶠ t in nhds t₀, IsUnit (f t) := by
+  have := FiniteDimensional.completeSpace 𝕜 V
+  let e := Module.End.toContinuousLinearMap (𝕜 := 𝕜) V
+  filter_upwards [(analyticAt_toContinuousLinearMap_iff.2 hf).continuousAt.eventually
+    (Units.isOpen.mem_nhds (hu.map e))] with t ht
+  exact (isUnit_map_iff e _).1 ht
+
+section Inner
+
+variable {𝕜 E V W : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  [NormedAddCommGroup V] [NormedSpace 𝕜 V] [NormedAddCommGroup W] [InnerProductSpace 𝕜 W]
+  [FiniteDimensional 𝕜 W] {t₀ : E}
+
+/-- **A family of vectors of a finite-dimensional inner product space is analytic exactly when its
+coordinates are**: `g t = Σ_i ⟪b_i, g t⟫ b_i` in an orthonormal basis `b`.  Compare
+`AnalyticAt.of_inner_of_eventually_mem`, for families with values near `t₀` in a
+finite-dimensional subspace of any inner product space, and `analyticAt_inner_apply_of_basis`,
+for the matrix elements of a family of operators in a basis. -/
+theorem analyticAt_iff_forall_inner {g : E → W} :
+    AnalyticAt 𝕜 g t₀ ↔ ∀ w, AnalyticAt 𝕜 (fun t ↦ ⟪w, g t⟫_𝕜) t₀ := by
+  refine ⟨fun h w ↦ ((innerSL 𝕜 w).analyticAt _).comp h, fun h ↦ ?_⟩
+  set b := stdOrthonormalBasis 𝕜 W
+  rw [show g = fun t ↦ ∑ i, ⟪b i, g t⟫_𝕜 • b i from funext fun t ↦ (b.sum_repr' (g t)).symm]
+  exact Finset.analyticAt_fun_sum _ fun i _ ↦ (h (b i)).smul analyticAt_const
+
+/-- **A family of linear maps into a finite-dimensional inner product space is analytic exactly
+when its matrix elements are** (`analyticAt_toContinuousLinearMap_iff`,
+`analyticAt_iff_forall_inner`). -/
+theorem analyticAt_toContinuousLinearMap_iff_inner [FiniteDimensional 𝕜 V] {f : E → V →ₗ[𝕜] W} :
+    AnalyticAt 𝕜 (fun t ↦ LinearMap.toContinuousLinearMap (f t)) t₀ ↔
+      ∀ v w, AnalyticAt 𝕜 (fun t ↦ ⟪w, f t v⟫_𝕜) t₀ :=
+  analyticAt_toContinuousLinearMap_iff.trans (forall_congr' fun _ ↦ analyticAt_iff_forall_inner)
+
+end Inner
 
 section Real
 
@@ -119,8 +181,8 @@ theorem AnalyticAt.linearMap_adjoint {f : E → V →ₗ[ℝ] W}
 
 /-- **A family of symmetric operators is analytic exactly when its quadratic forms are**: by the
 polarisation identity `4 ⟪v, A w⟫ = ⟪v + w, A (v + w)⟫ - ⟪v - w, A (v - w)⟫` the matrix elements
-of `A(t)` are analytic, and `A(t) w = Σ_i ⟪b_i, A(t) w⟫ b_i` in an orthonormal basis `b`.  The
-operators need only be symmetric near `t₀`. -/
+of `A(t)` are analytic (`analyticAt_toContinuousLinearMap_iff_inner`).  The operators need only be
+symmetric near `t₀`. -/
 theorem analyticAt_iff_inner_of_isSymmetric {A : E → V →L[ℝ] V}
     (hA : ∀ᶠ t in nhds t₀, (A t : V →ₗ[ℝ] V).IsSymmetric) :
     AnalyticAt ℝ A t₀ ↔ ∀ v, AnalyticAt ℝ (fun t ↦ ⟪v, A t v⟫_ℝ) t₀ := by
@@ -129,18 +191,13 @@ theorem analyticAt_iff_inner_of_isSymmetric {A : E → V →L[ℝ] V}
   have e : A = fun t ↦ LinearMap.toContinuousLinearMap (A t : V →ₗ[ℝ] V) :=
     funext fun t ↦ (LinearMap.toContinuousLinearMap.apply_symm_apply (A t)).symm
   rw [e]
-  refine analyticAt_toContinuousLinearMap_iff.2 fun w ↦ ?_
-  set b := stdOrthonormalBasis ℝ V
   -- the matrix elements, by polarisation
-  have hpol : ∀ v, AnalyticAt ℝ (fun t ↦ ⟪v, A t w⟫_ℝ) t₀ := fun v ↦ by
-    refine (((h (v + w)).sub (h (v - w))).div_const (c := 4)).congr (hA.mono fun t ht ↦ ?_)
-    have ht' : ⟪A t v, w⟫_ℝ = ⟪v, A t w⟫_ℝ := ht v w
-    simp only [Pi.sub_apply, map_add, map_sub, inner_add_left, inner_add_right, inner_sub_left,
-      inner_sub_right, real_inner_comm (A t v) w, ht']
-    ring
-  rw [show (fun t ↦ (A t : V →ₗ[ℝ] V) w) = fun t ↦ ∑ i, ⟪b i, A t w⟫_ℝ • b i from
-    funext fun t ↦ (b.sum_repr' (A t w)).symm]
-  exact Finset.analyticAt_fun_sum _ fun i _ ↦ (hpol (b i)).smul analyticAt_const
+  refine analyticAt_toContinuousLinearMap_iff_inner.2 fun w v ↦ ?_
+  refine (((h (v + w)).sub (h (v - w))).div_const (c := 4)).congr (hA.mono fun t ht ↦ ?_)
+  have ht' : ⟪A t v, w⟫_ℝ = ⟪v, A t w⟫_ℝ := ht v w
+  simp only [Pi.sub_apply, map_add, map_sub, inner_add_left, inner_add_right, inner_sub_left,
+    inner_sub_right, real_inner_comm (A t v) w, ht', ContinuousLinearMap.coe_coe]
+  ring
 
 /-- **The orthogonal projection onto the range of an injective map `f` is `f (f^* f)⁻¹ f^*`.** -/
 theorem LinearMap.starProjection_range_of_injective {f : V →ₗ[ℝ] W}
@@ -164,13 +221,8 @@ theorem AnalyticAt.starProjection_range {f : E → V →ₗ[ℝ] W}
     AnalyticAt ℝ (fun t ↦ (range (f t)).starProjection w) t₀ := by
   have hff : ∀ v, AnalyticAt ℝ (fun t ↦ ((f t).adjoint ∘ₗ f t) v) t₀ :=
     AnalyticAt.linearMap_comp (AnalyticAt.linearMap_adjoint hf) hf
-  have hunit : ∀ᶠ t in nhds t₀, IsUnit ((f t).adjoint ∘ₗ f t) := by
-    let e := Module.End.toContinuousLinearMap (𝕜 := ℝ) V
-    have hc : ContinuousAt (fun t ↦ e ((f t).adjoint ∘ₗ f t)) t₀ :=
-      (analyticAt_toContinuousLinearMap_iff.2 hff).continuousAt
-    filter_upwards [hc.eventually (Units.isOpen.mem_nhds
-      ((isUnit_adjoint_comp_self hinj).map e))] with t ht
-    exact (isUnit_map_iff e _).1 ht
+  have hunit : ∀ᶠ t in nhds t₀, IsUnit ((f t).adjoint ∘ₗ f t) :=
+    AnalyticAt.eventually_isUnit_linearMap hff (isUnit_adjoint_comp_self hinj)
   have hev : (fun t ↦ (f t ∘ₗ ((f t).adjoint ∘ₗ f t)⁻¹ʳ ∘ₗ (f t).adjoint) w) =ᶠ[nhds t₀]
       fun t ↦ (range (f t)).starProjection w := by
     filter_upwards [hunit] with t ht
@@ -181,6 +233,19 @@ theorem AnalyticAt.starProjection_range {f : E → V →ₗ[ℝ] W}
   exact AnalyticAt.linearMap_comp hf (AnalyticAt.linearMap_comp
     (AnalyticAt.linearMap_ringInverse hff (isUnit_adjoint_comp_self hinj))
     (AnalyticAt.linearMap_adjoint hf)) w
+
+/-- **The orthogonal projections onto the kernels of an analytic family of linear maps are
+analytic where the family is onto**: the kernel of `f` is the orthogonal complement of the range
+of `f^*` (`LinearMap.orthogonal_range`), and `f^*` is injective where `f` is onto
+(`AnalyticAt.starProjection_range`). -/
+theorem AnalyticAt.starProjection_ker {f : E → V →ₗ[ℝ] W}
+    (hf : ∀ v, AnalyticAt ℝ (fun t ↦ f t v) t₀) (hsurj : Function.Surjective (f t₀)) (v : V) :
+    AnalyticAt ℝ (fun t ↦ (ker (f t)).starProjection v) t₀ := by
+  have h (t : E) : ker (f t) = (range (f t).adjoint)ᗮ := by
+    rw [orthogonal_range, adjoint_adjoint]
+  simp only [h, Submodule.starProjection_orthogonal_val]
+  exact analyticAt_const.sub (AnalyticAt.starProjection_range (AnalyticAt.linearMap_adjoint hf)
+    (LinearMap.injective_adjoint_iff.2 hsurj) v)
 
 /-- **The compressions `(1 - Π) A (1 - Π)` of an analytic family of operators by the projections
 `1 - Π` onto the orthogonal complements of the ranges of an analytic family of linear maps are

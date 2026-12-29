@@ -8,8 +8,6 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.RelativeTrace
 
-@[expose] public section
-
 /-!
 # Invariant inner products on real Lie algebras: the Killing form and the constant `κ`
 
@@ -33,6 +31,8 @@ an `Ad`-invariant inner product.  Then:
 
 * `LieAlgebra.killingConstant_eq_relTrace`: `κ = -relTrace K B / dim L`
   (`LinearMap.BilinForm.relTrace`).
+* `LieAlgebra.killingConstant_eq_sum`, `LieAlgebra.sum_killingForm_self_of_orthonormal`:
+  `κ dim L = -∑ᵢ K(bᵢ, bᵢ)` for a `B`-orthonormal basis, every `B`.
 * `LieAlgebra.IsInvariantInner.killingForm_self_eq`,
   `LieAlgebra.IsInvariantInner.killingForm_self_nonpos`: the Killing form is negative
   semidefinite.
@@ -71,6 +71,8 @@ an `Ad`-invariant inner product.  Then:
 
 * [WL] `lem:invariant-forms`, `eq:killing-constant`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -188,6 +190,31 @@ theorem killingConstant_eq_relTrace [FiniteDimensional ℝ L] :
     killingConstant B = -(killingForm ℝ L).relTrace B / finrank ℝ L :=
   rfl
 
+section Orthonormal
+
+variable [FiniteDimensional ℝ L] {B} {ι : Type*} [Fintype ι] [DecidableEq ι] {b : Basis ι ℝ L}
+  (hb : ∀ i j, B (b i) (b j) = if i = j then 1 else 0)
+include hb
+
+/-- **`κ` from an orthonormal basis**: `κ = -(∑ᵢ K(bᵢ, bᵢ)) / dim L` for a basis `(bᵢ)`
+orthonormal for `B` (`LinearMap.BilinForm.relTrace_eq_sum_of_orthonormal`).  No invariance or
+positivity of `B` is used. -/
+theorem killingConstant_eq_sum :
+    killingConstant B = -(∑ i, killingForm ℝ L (b i) (b i)) / finrank ℝ L := by
+  rw [killingConstant_eq_relTrace, LinearMap.BilinForm.relTrace_eq_sum_of_orthonormal _ hb]
+
+/-- **The sum of the Killing form over an orthonormal basis**: `∑ᵢ K(bᵢ, bᵢ) = -κ dim L` for a
+basis `(bᵢ)` orthonormal for `B` (`killingConstant_eq_sum`). -/
+theorem sum_killingForm_self_of_orthonormal :
+    ∑ i, killingForm ℝ L (b i) (b i) = -(killingConstant B * finrank ℝ L) := by
+  rw [killingConstant_eq_sum hb]
+  rcases eq_or_ne (finrank ℝ L) 0 with h | h
+  · have : Subsingleton L := finrank_zero_iff.1 h
+    simp [Subsingleton.elim _ (0 : L)]
+  · field_simp
+
+end Orthonormal
+
 namespace IsInvariantInner
 
 variable {B} (hB : IsInvariantInner B)
@@ -262,21 +289,10 @@ theorem killingForm_self_eq (x : L) :
   simp only [LinearMap.comp_apply, LieAlgebra.ad_apply]
   rw [hB.isSymm.eq, hB.apply_lie_left]
 
-/-- `κ = -(∑ᵢ K(bᵢ, bᵢ)) / dim L` for a `B`-orthonormal basis. -/
-theorem killingConstant_eq_sum :
-    killingConstant B = -(∑ i, killingForm ℝ L (b i) (b i)) / finrank ℝ L := by
-  rw [killingConstant, LinearMap.BilinForm.trace_eq_sum_of_orthonormal hb]
-  congr 2
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [hB.isSymm.eq, hB.killingOperator_apply_left]
-
 /-- `κ dim L = ∑ᵢⱼ B ⁅bᵢ, bⱼ⁆ ⁅bᵢ, bⱼ⁆` for a `B`-orthonormal basis. -/
 theorem killingConstant_mul_finrank :
     killingConstant B * finrank ℝ L = ∑ i, ∑ j, B ⁅b i, b j⁆ ⁅b i, b j⁆ := by
-  rcases (finrank ℝ L).eq_zero_or_pos with hd | hd
-  · have : Subsingleton L := finrank_zero_iff.1 hd
-    simp [hd, Subsingleton.elim _ (0 : L)]
-  rw [hB.killingConstant_eq_sum hb, div_mul_cancel₀ _ (by positivity)]
+  rw [← neg_neg (killingConstant B * _), ← sum_killingForm_self_of_orthonormal hb]
   simp only [hB.killingForm_self_eq hb, Finset.sum_neg_distrib, neg_neg]
 
 omit hb
@@ -293,7 +309,7 @@ theorem killingConstant_eq_of_killingForm_eq [Nontrivial L] {c : ℝ}
     (h : ∀ x y : L, killingForm ℝ L x y = -c * B x y) : killingConstant B = c := by
   obtain ⟨b, hb⟩ := hB.exists_orthonormal
   have hd : (finrank ℝ L : ℝ) ≠ 0 := Nat.cast_ne_zero.2 finrank_pos.ne'
-  rw [hB.killingConstant_eq_sum hb]
+  rw [LieAlgebra.killingConstant_eq_sum hb]
   simp only [h, hb, ↓reduceIte, mul_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul]
   field_simp

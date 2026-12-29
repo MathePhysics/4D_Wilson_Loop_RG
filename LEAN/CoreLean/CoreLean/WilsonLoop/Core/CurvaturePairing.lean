@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.IsMinOn
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPart
 public import Mathlib.Analysis.InnerProductSpace.Trace
 
-@[expose] public section
-
 /-!
 # The pairing `⟨∂A, ∂A'⟩` of the fields on the bonds of the torus
 
@@ -30,6 +28,8 @@ components of the values in an orthonormal basis of `E` one at a time
 * `curvaturePairing_bondGradient_left`, `curvaturePairing_bondGradient_right`: `⟨∂(dλ), ∂A⟩ = 0`.
 * `isMinOn_curvatureEnergy_iff`: the minimisers of `⟨∂A, ∂A⟩` under a linear constraint are its
   critical points.
+* `bondCurvature_eq_of_forall_curvaturePairing_eq_zero`: two critical points under one linear
+  constraint have the same curvature.
 * `curvaturePairing_smul_const_right`: `⟨∂A, ∂(w X)⟩ = ⟨∂⟪X, A⟫, ∂w⟩` for a real field `w`.
 * `curvaturePairing_eq_sum_inner`: `⟨∂A, ∂A'⟩ = Σ_i ⟨∂⟪e_i, A⟫, ∂⟪e_i, A'⟫⟩` for an orthonormal
   basis `e` of `E`.
@@ -41,6 +41,8 @@ components of the values in an orthonormal basis of `E` one at a time
 
 * Core `prop:momentum-space`(iv), Supplement `S-lem:alias-summability`.
 -/
+
+@[expose] public section
 
 open Finset LinearMap
 open scoped InnerProductSpace
@@ -112,6 +114,20 @@ theorem isMinOn_curvatureEnergy_iff {F : Type*} [AddCommGroup F] [Module ℝ F]
   rw [← LinearMap.BilinForm.isMinOn_iff_forall_apply_eq_zero isSymm_curvaturePairing Q
     (fun A _ ↦ by rw [curvaturePairing_self]; exact curvatureEnergy_nonneg A) A₀]
   simp only [curvaturePairing_self]
+
+/-- **Two critical points under one linear constraint have the same curvature** (Supplement
+`S-lem:alias-summability`(i), its last assertion): if `Q A = Q A'` and `⟨∂A, ∂δ⟩ = ⟨∂A', ∂δ⟩ = 0`
+for every `δ` with `Q δ = 0`, then `δ = A - A'` gives `⟨∂(A - A'), ∂(A - A')⟩ = 0`.  This is
+`bondCurvature_eq_of_isMinOn` for the critical points instead of the minimisers. -/
+theorem bondCurvature_eq_of_forall_curvaturePairing_eq_zero {F : Type*} [AddCommGroup F]
+    [Module ℝ F] (Q : (Fin d × (Fin d → ZMod n) → E) →ₗ[ℝ] F)
+    {A A' : Fin d × (Fin d → ZMod n) → E} (hQ : Q A = Q A')
+    (hA : ∀ δ, Q δ = 0 → curvaturePairing E A δ = 0)
+    (hA' : ∀ δ, Q δ = 0 → curvaturePairing E A' δ = 0) :
+    bondCurvature A = bondCurvature A' := by
+  have hδ : Q (A - A') = 0 := by rw [map_sub, hQ, sub_self]
+  rw [← sub_eq_zero, ← bondCurvature_sub, ← curvatureEnergy_eq_zero_iff, ← curvaturePairing_self,
+    map_sub (curvaturePairing E), LinearMap.sub_apply, hA _ hδ, hA' _ hδ, sub_zero]
 
 /-! ### The components of the values -/
 

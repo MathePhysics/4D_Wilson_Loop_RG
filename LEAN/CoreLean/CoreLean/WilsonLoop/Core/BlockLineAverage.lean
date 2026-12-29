@@ -3,8 +3,7 @@ module
 public import CoreLean.BlockPaths
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.RangeMul
 public import CoreLean.WilsonLoop.Core.Polarisation
-
-@[expose] public section
+public import CoreLean.WilsonLoop.Core.ScaleSite
 
 /-!
 # The straight average of the `1`-forms over the blocks, and the block mean of the `0`-forms
@@ -36,6 +35,8 @@ space, and proves the two identities on which the averages of higher order rest:
 * `blockLineAverage_bondGradient`: `Q(id) dλ = (2r + 1)⁻¹ d Q'(id) λ`.
 * `blockLineAverage_blockLineAverage`: the composition of two straight averages is the straight
   average over the product blocks.
+* `blockLineAverage_formCast`, `bondGradient_comp_cast`, `norm_formCast`: the straight average, the
+  gradient and the supremum norm under a transport.
 
 ## Implementation notes
 
@@ -50,6 +51,8 @@ the line.
 * Core `prop:relative-average`(iv), (v), `eq:straight-average`, `eq:block-average`,
   `def:relative-average-order`, `prop:momentum-space`(i).
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -79,15 +82,7 @@ theorem isScaling_cast {n' : ℕ} (h : n = n') : IsScaling 1 (Site.cast h) := by
 /-- The inclusion `y ↦ L y` of the lattice with `m` sites per side in the lattice with `L m`
 sites per side scales the offsets by `L`. -/
 theorem isScaling_scaleSite [NeZero m] (L : ℕ) : IsScaling L (scaleSite (n := m) L) :=
-    fun z w ↦ by
-  rw [ofs, scaleSite_add]
-  congr 1
-  funext σ
-  simp only [scaleSite, Pi.smul_apply, smul_eq_mul]
-  rw [show ((L * (w σ : ZMod m).val : ℕ) : ZMod (L * m)) =
-    (((L : ℤ) * ((w σ : ZMod m).val : ℤ) : ℤ) : ZMod (L * m)) by push_cast; ring,
-    ZMod.val_intCast, ZMod.intCast_eq_intCast_iff_dvd_sub, Int.emod_def]
-  exact ⟨w σ / m, by push_cast; ring⟩
+  scaleSite_ofs L
 
 /-- The site `ι(y) + e_μ` of a coarse neighbour: `ι(y + e_μ) = ι(y) + k e_μ`. -/
 theorem IsScaling.apply_add_unit {k : ℤ} {ι : Site m → Site n} (h : IsScaling k ι) (y : Site m)
@@ -198,6 +193,24 @@ def formCast {n' : ℕ} (h : n = n') : (Fin 4 × Site n → E) ≃ₗ[ℝ] (Fin 
 @[simp]
 theorem formCast_apply {n' : ℕ} (h : n = n') (A : Fin 4 × Site n → E) (b : Fin 4 × Site n') :
     formCast E h A b = A (b.1, b.2.cast h.symm) :=
+  rfl
+
+/-- The transport back is the inverse of the transport, so that `LinearEquiv.apply_symm_apply` and
+`LinearEquiv.symm_apply_apply` cancel the two. -/
+theorem formCast_symm {n' : ℕ} (h : n = n') : (formCast E h).symm = formCast E h.symm :=
+  rfl
+
+/-- The gradient of a transported function is the transported gradient. -/
+theorem bondGradient_comp_cast {n' : ℕ} (h : n = n') (l : Site n → E) :
+    bondGradient E (fun x : Site n' ↦ l (x.cast h.symm)) = formCast E h (bondGradient E l) := by
+  subst h
+  rfl
+
+/-- The supremum norm of the `1`-forms does not see a transport. -/
+@[simp]
+theorem norm_formCast {F : Type*} [SeminormedAddCommGroup F] [NormedSpace ℝ F] {n' : ℕ} [NeZero n]
+    [NeZero n'] (h : n = n') (A : Fin 4 × Site n → F) : ‖formCast F h A‖ = ‖A‖ := by
+  subst h
   rfl
 
 /-- The straight average of a transported form is the straight average around the sites transported
