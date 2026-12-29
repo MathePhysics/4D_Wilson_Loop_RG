@@ -115,7 +115,8 @@ theorem fibreReducedIntegrand_of_Z_eq_empty (h : t.label.Z n = ∅) (φ : f.Fiel
   funext V
   have hφ : (f.split ((t.blockEquiv h ⟨f⟩).symm V)).2 = φ := Subsingleton.elim _ _
   have := fibreReducedIntegrand_toBlock (f := f) (c := c) ((t.blockEquiv h ⟨f⟩).symm V)
-  rwa [hφ, DensityTerm.toBlock_blockEquiv_symm] at this
+  rwa [hφ, DensityTerm.toBlock_blockEquiv_symm, totalWeight, Finset.univ_eq_empty,
+    Finset.prod_empty, one_smul] at this
 
 /-- **Without large fields `Φ` of a fibre is the integrand divided by `χ_n(Ω_n)`** (Core, the proof
 of `lem:step-term`, "The integrand as a function of `V_n`"): `Φ` is the reduced integrand in the

@@ -167,7 +167,7 @@ theorem stateLocal_initialForm (g : ℕ → ℝ) (i : (initial (C := C) (G := G)
 components, and the densities of `ofOrdZero` are `1`. -/
 theorem hasBoundedWeight_initialForm (g : ℕ → ℝ) (i : (initial (C := C) (G := G) g).Index) :
     (initialForm g i).HasBoundedWeight :=
-  DensityTerm.ComponentForm.hasBoundedWeight_of_weight_le_one _ fun _ _ _ ↦ le_rfl
+  DensityTerm.ComponentForm.hasBoundedWeight_of_weight_le_one fun _ _ _ ↦ le_rfl
 
 /-- **The states of the terms of `ϱ₀` are local component by component** for the component forms
 `initialForm` (`componentLocal_initialTerm`). -/
@@ -281,7 +281,7 @@ theorem componentLocal_stepOptComponentForm (a : ℝ) (σ : Option (ϱ.StepData 
 theorem hasBoundedWeight_stepOptComponentForm (a : ℝ) (σ : Option (ϱ.StepData c hk))
     (i : ((ϱ.stepOpt σ).mulFactor a).Index) : (stepOptComponentForm a σ i).HasBoundedWeight :=
   forall_stepOpt (p := fun σ i ↦ (stepOptComponentForm a σ i).HasBoundedWeight)
-    (fun _ _ _ ↦ DensityTerm.ComponentForm.hasBoundedWeight_of_weight_le_one _
+    (fun _ _ _ ↦ DensityTerm.ComponentForm.hasBoundedWeight_of_weight_le_one
       fun _ _ _ ↦ le_rfl) i
 
 end Density

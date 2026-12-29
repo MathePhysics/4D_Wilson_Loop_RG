@@ -90,7 +90,8 @@ theorem LocalWeights.prod_step_eq (hT : T.HasReferenceFamilies) {B : BoundaryCha
     · refine Set.indicator_apply_eq_zero.2 fun _ => mul_eq_zero_of_left (mul_eq_zero_of_right _ ?_) _
       exact Set.indicator_of_notMem hA _
   have hS : (fibreStepAt R Λ hT φ v w).Hyp B O :=
-    (T.componentFibre hT f φ).hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) ((T.componentFibre hT f φ).boundaryChangeParams hN _ hΛn) hw hP
+    (T.componentFibre hT f φ).hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) ((T.componentFibre hT f φ).boundaryChangeParams hN _
+      (((T.componentFibre hT f φ).containsBoundaryHull_iff_stepOuter_subset _).2 hΛn)) hw hP
   have key := StepIdentitySetting.indicator_outerTests_mul_eq (T := T.componentFibre hT f φ) (σ := .ofCascade Ω R Λ) hBc hS hϑ hw hχ ht' (hRc.symm ▸ hΛR) A
   rw [hRc] at key
   refine Eq.trans ?_ (congrArg (((f.totalWeight φ (outAt f Ω φ v) : ℝ≥0) : ℝ) * ·) key.symm)

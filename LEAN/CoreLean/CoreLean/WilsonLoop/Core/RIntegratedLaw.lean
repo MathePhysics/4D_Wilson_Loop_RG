@@ -23,8 +23,6 @@ the integrals of `thm:r-operation`(v) add: the boxes are treated by `lem:box-sli
 ## Main definitions
 
 * `DensityTerm.ComponentForm.bondLaw`: the laws of the new field `V_n` on its bonds.
-* `DensityTerm.ComponentForm.weightAt`: the density `∏_X w_X(V_n, φ_X)` of the measure of `τ_t` at
-  a field.
 * `DensityTerm.ComponentForm.firstSplit`: the fields of `τ_t`, split into those near the components
   of the first class and the rest.
 * `DensityTerm.ComponentForm.ROperationData.lawDensity`: the density of the integrals over the

@@ -23,6 +23,8 @@ builds the objects of that paragraph and proves the Fubini identity.
 
 * `DensityTerm.ComponentForm.Fields`, `DensityTerm.ComponentForm.componentMeasure`: the fields of
   the components of `Z_n` and the product `∏_X τ_X` of their measures.
+* `DensityTerm.ComponentForm.weightAt`: the density `∏_X w_X(V_n, φ_X)` of the measure of a term at
+  a field; `DensityTerm.ComponentForm.HasBoundedWeight`: one number bounds it.
 * `DensityTerm.ComponentForm.fibrePoint`: the field of the term at given fields of the components
   and a given field on the Haar bonds.
 * `CoreTerm.expExponent`: the function `Φ` of the proof of `lem:step-term` on the fields of the
@@ -221,6 +223,49 @@ theorem ae_ae_fibrePoint {p : t.Field → Prop} (h : ∀ᵐ x ∂t.measure, p x)
   have h2 := (Measure.measurePreserving_swap (μ := f.componentMeasure)
     (ν := Measure.pi fun _ : t.haarBonds ↦ haar G)).quasiMeasurePreserving.ae h1
   exact (Measure.ae_ae_of_ae_prod h2).mono fun φ hφ ↦ hφ.mono fun Vj hVj h0 ↦ hVj (ENNReal.coe_ne_zero.2 h0)
+
+/-! ### The density of the measure of a term -/
+
+/-- **The density of the measure of a term at a field** (Core, `def:density`(iv) with the remark
+after it): the product `∏_X w_X(V_n, φ_X)` of the densities of the components (`totalWeight`) at the
+fields `φ_X` of the components and the field `V_n` of the term.  The splitting `f.split` carries the
+measure of the term to the product of the Haar measures and of the measures `τ_X` with this
+density (`measurePreserving_split`). -/
+def weightAt (x : t.Field) : ℝ≥0 :=
+  f.totalWeight (f.split x).2 (t.toBlock x)
+
+@[fun_prop]
+theorem measurable_weightAt : Measurable f.weightAt :=
+  f.measurable_totalWeight.comp
+    ((measurable_snd.comp f.split.measurable).prodMk t.measurable_toBlock)
+
+variable {f} in
+/-- The density at the field with given split fields. -/
+theorem weightAt_split_symm (p : (t.haarBonds → G.carrier) × f.Fields) :
+    f.weightAt (f.split.symm p) = f.totalWeight p.2 (GField.glue t.haarBonds p.1 (f.rest p.2)) := by
+  rw [weightAt, f.toBlock_eq, MeasurableEquiv.apply_symm_apply]
+
+variable {f} in
+/-- The density at a fibre point is the total weight of its fields at its block field. -/
+theorem weightAt_fibrePoint (φ : f.Fields) (Vj : t.haarBonds → G.carrier) :
+    f.weightAt (f.fibrePoint φ Vj) = f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) :=
+  f.weightAt_split_symm (Vj, φ)
+
+/-- **One number bounds the density of the measure of a term**: `weightAt ≤ w` at every field.  This
+is not a clause of the Core, which bounds the density `w_X(V_n, φ_X)` of a component at fixed fields
+`φ_X` only (`def:density`(iv) and the remark after it, `ComponentForm.weight_bounded`); it is what
+a bound of the integrand uniform over the fibres asks when the densities of the components are in
+the integrand: the pointwise bound of a new integrand of `𝐑`
+(`ROperationData.lintegral_lawDensity_le`) and the domination of the new terms of a step by their
+tests (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`). -/
+def HasBoundedWeight : Prop :=
+  ∃ w : ℝ≥0, ∀ x, f.weightAt x ≤ w
+
+variable {f} in
+/-- A form whose densities of the components are at most `1` has a bounded density. -/
+theorem hasBoundedWeight_of_weight_le_one (h : ∀ X V φ, f.weight X V φ ≤ 1) :
+    f.HasBoundedWeight :=
+  ⟨1, fun _ ↦ Finset.prod_le_one' fun X _ ↦ h X _ _⟩
 
 end DensityTerm.ComponentForm
 
@@ -538,49 +583,6 @@ theorem exists_norm_fibreReducedIntegrand_le (hb : ∃ M, ∀ x, ‖t.reducedInt
   refine ⟨B * M, fun V ↦ ?_⟩
   rw [fibreReducedIntegrand, NNReal.smul_def, norm_smul, NNReal.norm_eq]
   exact mul_le_mul (hB _) (hM _) (norm_nonneg _) B.2
-
-/-! ### The density of the measure of a term -/
-
-variable (f) in
-/-- **The density of the measure of a term at a field** (Core, `def:density`(iv) with the remark
-after it): the product `∏_X w_X(V_n, φ_X)` of the densities of the components (`totalWeight`) at the
-fields `φ_X` of the components and the field `V_n` of the term.  The splitting `f.split` carries the
-measure of the term to the product of the Haar measures and of the measures `τ_X` with this
-density (`measurePreserving_split`). -/
-def weightAt (x : t.Field) : ℝ≥0 :=
-  f.totalWeight (f.split x).2 (t.toBlock x)
-
-variable (f) in
-@[fun_prop]
-theorem measurable_weightAt : Measurable f.weightAt :=
-  f.measurable_totalWeight.comp
-    ((measurable_snd.comp f.split.measurable).prodMk t.measurable_toBlock)
-
-/-- The density at the field with given split fields. -/
-theorem weightAt_split_symm (p : (t.haarBonds → G.carrier) × f.Fields) :
-    f.weightAt (f.split.symm p) = f.totalWeight p.2 (GField.glue t.haarBonds p.1 (f.rest p.2)) := by
-  rw [weightAt, f.toBlock_eq, MeasurableEquiv.apply_symm_apply]
-
-/-- The density at a fibre point is the total weight of its fields at its block field. -/
-theorem weightAt_fibrePoint (φ : f.Fields) (Vj : t.haarBonds → G.carrier) :
-    f.weightAt (f.fibrePoint φ Vj) = f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) :=
-  f.weightAt_split_symm (Vj, φ)
-
-variable (f) in
-/-- **One number bounds the density of the measure of a term**: `weightAt ≤ w` at every field.  This
-is not a clause of the Core, which bounds the density `w_X(V_n, φ_X)` of a component at fixed fields
-`φ_X` only (`def:density`(iv) and the remark after it, `ComponentForm.weight_bounded`); it is what
-a bound of the integrand uniform over the fibres asks when the densities of the components are in
-the integrand: the pointwise bound of a new integrand of `𝐑`
-(`ROperationData.lintegral_lawDensity_le`) and the domination of the new terms of a step by their
-tests (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`). -/
-def HasBoundedWeight : Prop :=
-  ∃ w : ℝ≥0, ∀ x, f.weightAt x ≤ w
-
-/-- A form whose densities of the components are at most `1` has a bounded density. -/
-theorem hasBoundedWeight_of_weight_le_one (h : ∀ X V φ, f.weight X V φ ≤ 1) :
-    f.HasBoundedWeight :=
-  ⟨1, fun _ ↦ Finset.prod_le_one' fun X _ ↦ h X _ _⟩
 
 /-- **With a bounded density the reduced integrands of the fibres are bounded uniformly**, if the
 reduced integrand of the term is bounded. -/

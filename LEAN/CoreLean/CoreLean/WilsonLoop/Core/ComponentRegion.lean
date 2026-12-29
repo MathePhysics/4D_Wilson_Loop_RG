@@ -139,7 +139,7 @@ theorem compWalkField_congr_of_region {mw : ℕ} {hmw : mw ≤ (oldSeq (refStep 
   have hRM : 2 * C.L ≤ 27 * C.L ^ T.minimiserSetting.boundaryParams.eMc := by
     have h1 : C.L ≤ K.R₂ * C.L ^ K.eM₁ := (by omega : C.L ≤ K.R₂).trans (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _))
     omega
-  have hfit := hs.fits (R := 27) (by norm_num) ((stepLabel T Ω R Λ).toDomainSeq)
+  have hfit := hs.fits (R := 27) hs.eMc_le_eM (by norm_num) ((stepLabel T Ω R Λ).toDomainSeq)
   have hg : T.minimiserSetting.boundaryParams.eMc + (n + 1) ≤ C.mT + C.k := by
     have := C.eM_add_le hk
     omega

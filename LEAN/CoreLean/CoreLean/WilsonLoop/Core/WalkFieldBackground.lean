@@ -202,7 +202,8 @@ theorem compWalkField_eq_walkField (hw : w ∈ (T.componentFibre hT f φ).regula
     · rw [hside, dinf_comm]
       exact (Nat.mul_le_mul_left 2 h1.le).trans (by rw [← mul_assoc]; exact Nat.mul_le_mul_right _ hm)
   have hYW : ∀ {z}, z ∈ Y → z ∈ (fibreStepAt R Λ hT φ v w).W.sites := fun hz =>
-    hS.Λ_subset ((refStep T Ω R Λ).walkSupport_subset_outerRegion (by omega) hXw (C.eM_add_le hk) hz)
+    (Label.outerRegion_step_eq_boundaryHull _ _).trans_subset hS.boundaryHull_subset
+      ((refStep T Ω R Λ).walkSupport_subset_outerRegion (by omega) hXw (C.eM_add_le hk) hz)
   have hYu : (C.toScales.grid (C.eM + n) (C.eM_add_le hk)).IsUnion Y := isUnion_unionSites _
   have heMc : T.minimiserSetting.boundaryParams.eMc + 2 ≤ C.eM := (congrArg (· + 2) hPe).trans_le hs.eMc_add_two_le
   have hC3 := C.three_le_L
@@ -216,7 +217,7 @@ theorem compWalkField_eq_walkField (hw : w ∈ (T.componentFibre hT f φ).regula
   have hRM : 2 * C.L ≤ 27 * C.L ^ T.minimiserSetting.boundaryParams.eMc := by
     have h1 : C.L ≤ K.R₂ * C.L ^ K.eM₁ := (by omega : C.L ≤ K.R₂).trans (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _))
     omega
-  have hfit := hs.fits (R := 27) (by norm_num) ((stepLabel T Ω R Λ).toDomainSeq)
+  have hfit := hs.fits (R := 27) hs.eMc_le_eM (by norm_num) ((stepLabel T Ω R Λ).toDomainSeq)
   have hg : T.minimiserSetting.boundaryParams.eMc + (n + 1) ≤ C.mT + C.k := by
     have := C.eM_add_le hk
     omega

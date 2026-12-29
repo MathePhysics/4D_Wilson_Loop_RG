@@ -335,7 +335,7 @@ theorem stateLocal_nextForm {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).Compone
 theorem hasBoundedWeight_nextForm {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm)
     (hk : n < C.k) (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) (p : (𝔇.next f hk 𝔥 a).Index) :
     (𝔇.nextForm f hk 𝔥 a p).HasBoundedWeight :=
-  DensityTerm.ComponentForm.hasBoundedWeight_of_weight_le_one _ fun _ _ _ ↦ le_rfl
+  DensityTerm.ComponentForm.hasBoundedWeight_of_weight_le_one fun _ _ _ ↦ le_rfl
 
 /-- **The state of the terms of `𝐑 F T ϱ` is local component by component** (Core
 `def:density`(iv), `thm:r-operation`(i), (v)) if that of the terms of `ϱ` is. -/

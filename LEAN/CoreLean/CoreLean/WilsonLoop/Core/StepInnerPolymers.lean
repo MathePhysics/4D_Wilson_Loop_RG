@@ -98,7 +98,7 @@ theorem exists_stepPolymer_eq_families [ConnectedSpace G.carrier] (hG : G.LieInp
           A.dataOf S.size_eq (σ.outerBonds Λ) Aout c = 0) → T Y = 0 ∧ vR Y = 0 ∧ vW Y = 0) →
       S.stepPolymer Λ A Ea (fun W => X.detPolymer hBr W) Λ₀ Λ' b V T vR vW Aout X' =
         ∑ z ∈ (C.cells (n + 1) hk).pointsIn ((C.pi (n + 1) hk).unionSites X'),
-          ((regularFamilyOf D' hk (X₀.newE 𝒱 Br hBr)).add (regularFamilyOf D' hk (gain (𝒢 := hst'.toStepGeometry hL Q' hQ' OD' hNt') X₀ X₁ 𝒱 Br hBr))) X'
+          ((regularFamilyOf D' hk (X₀.newE 𝒱 Br hBr)) + (regularFamilyOf D' hk (gain (𝒢 := hst'.toStepGeometry hL Q' hQ' OD' hNt') X₀ X₁ 𝒱 Br hBr))) X'
             (PairOn.ofCurrent (C.spacing 0) hG _ S.background.toConfig) z + (Ea X' - X.E 𝒱 X') := by
   obtain ⟨c₁, hc₁, γ₁, hγ₁, H₁⟩ := exists_stepPolymer_eq_regular hG hrG R₀ hR₀
   obtain ⟨c₂, hc₂, γ₂, hγ₂, H₂⟩ := exists_newE_eq hG R₀ hR₀ P₀ hP₀ hh hPG
