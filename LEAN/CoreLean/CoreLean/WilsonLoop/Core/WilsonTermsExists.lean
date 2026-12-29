@@ -286,14 +286,15 @@ The proof: the parts of the left side (`Label.IsSmallOld.abs_wilsonTerms_le`) ar
 base `HasSupportMovedMinimiser.exists_norm_boxShellAction_expansion_le` (steps (3) to (5a) and (6)),
 and for the first order, against that at the background of the box, by
 `HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_reference_sub_le` and
-`HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_le` (step (5b)). -/
+`HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_le` (step (5b)). The plaquettes of the base `U₀` on which `ζ` is not zero are at most
+`C_α(M⁶ε + a_⋆e^{-cMR_n})(a₀/a_j)²` in the layer `j`. -/
 theorem HasSupportMovedMinimiser.exists_wilsonTerms (hK : K.IsMinimalOrbit hr hG)
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) {Q : LocalisedBackgroundConstants}
     (hQ : K.TwoMinimisersComparison hr hG eMc Kd Q)
     (hsum : summationR1 L (1 / 2) (Q.δ₂ / 2) ≤ 27 * (L : ℝ) ^ eMc) :
-    ∃ a₀ δ C₀ c : ℝ, 0 < a₀ ∧ 0 < δ ∧ 0 ≤ C₀ ∧ 0 < c ∧ ∀ a : ℝ, 0 < a → a ≤ a₀ →
+    ∃ a₀ δ C₀ c Cα : ℝ, 0 < a₀ ∧ 0 < δ ∧ 0 ≤ C₀ ∧ 0 < c ∧ 0 ≤ Cα ∧ ∀ a : ℝ, 0 < a → a ≤ a₀ →
       ∃ c₁₀' cX : ℝ, 0 < c₁₀' ∧ c₁₀' ≤ c₁₀ ∧ 0 < cX ∧
       ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),
       𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
@@ -314,6 +315,11 @@ theorem HasSupportMovedMinimiser.exists_wilsonTerms (hK : K.IsMinimalOrbit hr hG
             hX.realLabelConfig hL 𝔫 W₀ B P.depth →
           (hX.stageLocalSeq hL 𝔫 P.depth).IsSupportBackgroundBase 𝔫.cubeTest.hG
               (ℓ.componentSupport X) 𝔫.cubeTest.a₀v W₀ U₀ (Kd.Cd * (2 * P.aStar)) Kd.B₆ ∧
+            (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
+              ℓ.boxShellActionWeight P.toOperationParams X p ≠ 0 → (plaqDev U₀ p : ℝ) ≤
+                Cα * ((C.M : ℝ) ^ 6 * ε + P.aStar * Real.exp (-(c * (C.M * C.R n)))) *
+                  (C.spacing 0 / C.spacing
+                    ((hX.stageLocalSeq hL 𝔫 P.depth).plaqMinLayer p)) ^ 2) ∧
             |(𝔫.g n)⁻¹ ^ 2 * (plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X)
                   (ℓ.boxActionWeight X)
                   ((ℓ.boxMinimiserAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V).extend 1).toConfig).re -
@@ -332,7 +338,7 @@ theorem HasSupportMovedMinimiser.exists_wilsonTerms (hK : K.IsMinimalOrbit hr hG
   -- the numbers do not matter where there is no lattice
   by_cases hL28 : 28 ≤ L
   swap
-  · refine ⟨1, 1, 0, 1, one_pos, one_pos, le_rfl, one_pos, fun a _ _ ↦
+  · refine ⟨1, 1, 0, 1, 0, one_pos, one_pos, le_rfl, one_pos, le_rfl, fun a _ _ ↦
       ⟨c₁₀, 1, hc₆.trans_le hc₆', le_rfl, one_pos, fun C hL 𝔫 h𝔫 ↦ ?_⟩⟩
     exact absurd (h𝔫.L_eq ▸ hL) hL28
   obtain ⟨a₁, δ₁, D₁, ha₁, hδ₁, -, H₁⟩ :=
@@ -364,7 +370,8 @@ theorem HasSupportMovedMinimiser.exists_wilsonTerms (hK : K.IsMinimalOrbit hr hG
     (2 * K.B₃ * F₀ * S₀ + 2 * C₇ + C₆) with hCf
   refine ⟨min a₁ (min a₂ (min (a₇ / 2) (min (a₈ / 2) (min 1
     (min (1 / (1024 * (Real.sqrt N * F₀ + 1))) (K.a₁v / (2 * Kd.Cd'))))))), min δ₁ δ₂, Cf,
-    Q.δ₂ / 8, by positivity, lt_min hδ₁ hδ₂, by positivity, by positivity, fun a ha haa ↦ ?_⟩
+    Q.δ₂ / 8, A₀ + F₀, by positivity, lt_min hδ₁ hδ₂, by positivity, by positivity,
+    by positivity, fun a ha haa ↦ ?_⟩
   obtain ⟨haa₁, haa₂, haa₇, haa₈, haa₉, haa₃, haa₄⟩ := by simpa only [le_min_iff] using haa
   obtain ⟨c₁, cX₁, hc₁, -, hcX₁, H₁⟩ := H₁ a ha haa₁
   obtain ⟨c₂, cX₂, hc₂, -, hcX₂, H₂⟩ := H₂ a ha haa₂
@@ -492,6 +499,10 @@ theorem HasSupportMovedMinimiser.exists_wilsonTerms (hK : K.IsMinimalOrbit hr hG
       (A₀ * m₆ + η) * (C.spacing 0 / C.spacing (D.plaqMinLayer p)) ^ 2 := by
     rw [← hαeq]
     exact (hpl p hp (hshell hp hζp).1 (hshell hp hζp).2 _ (hlay p).1 (hlay p).2).2
+  refine ⟨fun p hp hζp ↦ (hP p hp hζp).trans (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)), ?_⟩
+  · have e₁ : 0 ≤ A₀ * (a * En) := by positivity
+    have e₂ : 0 ≤ F₀ * m₆ := by positivity
+    linarith only [hηEn, e₁, e₂]
   -- the counts
   set Y : ℝ := (C.M * C.R (h + 1)) ^ 4 * P.depth with hY
   have hY₀ : 0 ≤ Y := by positivity

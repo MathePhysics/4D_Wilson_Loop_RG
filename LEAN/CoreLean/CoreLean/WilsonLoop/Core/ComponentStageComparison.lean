@@ -15,6 +15,8 @@ So the actions of the plaquettes far from the complement of `X` and outside the 
 
 * `Label.IsSmallOld.mem_Ω_of_notMem_layerBonds`: the bonds of the localised sequence which are not bonds of the layers of the label lie in `Ω_n`, near the complement of `X`.
 * `Label.IsSmallOld.exists_isTwoMinimisersSetting_componentConfigs`: the setting of `lem:two-minimisers`(ii).
+* `Label.IsSmallOld.quarter_le_siteDist_of_mem_wilsonInnerSites`: the distance of the inner sites from the bonds which are not bonds of the layers of the label.
+* `Label.IsSmallOld.abs_plaqDev_sub_le_of_mem_componentConfigs`: the comparison of the plaquettes.
 * `Label.IsSmallOld.abs_far_action_sub_le`: the comparison of the actions.
 
 The data of `𝒦_X` equal the data of the term on all the bonds of the layers of the label with an end in `X`, the bonds of `T^{(n)}` in `Ω_n` included (`Label.IsComponentData`).
@@ -215,6 +217,55 @@ theorem exists_isTwoMinimisersSetting_componentConfigs (hX : ℓ.IsSmallOld P.to
 def _root_.CoreLean.WilsonLoop.CubeSystem.farWeight (C : CubeSystem) (δ₂ : ℝ) (m h n : ℕ) : ℝ :=
   6 * (C.L : ℝ) ^ 4 * (2 * m * (100 * (C.L * C.M * C.R (h + 1)) : ℝ) ^ 4) * Real.exp (-(δ₂ / 2 * (C.M * C.R n / 4)))
 
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **The distance of the far plaquettes from the bonds which are not bonds of the layers of the label** (Core, `lem:stage-test-action`, step (3) of the proof): it is at least a quarter of the side of the cubes of `𝗋_n`, in the units of the layers. -/
+theorem quarter_le_siteDist_of_mem_wilsonInnerSites (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) {p : Site C.size × Fin 4 × Fin 4} (hp : p.2.1 ≠ p.2.2) (hbase : p.1 ∈ ℓ.wilsonInnerSites X)
+    {z : Site C.size} (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ (hX.stageLocalSeq hL 𝔫 0).layerBonds i hi) (hbℓ : b ∉ ℓ.toDomainSeq.layerBonds i hi)
+    (hbW₁ : (C.cells i hi).centre b.2 ∈ ℓ.componentSupport X) (hbW₂ : (C.cells i hi).centre (b.2 + unit _ b.1) ∈ ℓ.componentSupport X) {y : Site (C.cellNum i)} (hy : y ∈ bondEnds b) :
+    (C.M * C.R n : ℝ) / 4 ≤ (hX.stageLocalSeq hL 𝔫 0).siteDist (SmallFieldBlocks.bc (hX.stageLocalSeq hL 𝔫 0).toDomSeq z) ((C.cells i hi).centre y) := by
+  set D := hX.stageLocalSeq hL 𝔫 0 with hD
+  have hDn : D.Ω (n + 1) = ∅ := by rw [hD, stageLocalSeq, DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self]
+  have hwidth : 784 * (C.L ^ 𝔫.cubeTest.eMc * C.L ^ n) ≤ C.M * C.R n * C.L ^ n := by
+    rw [← mul_assoc]
+    refine Nat.mul_le_mul_right _ (le_trans ?_ (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)))
+    calc 784 * C.L ^ 𝔫.cubeTest.eMc ≤ C.L ^ 2 * C.L ^ 𝔫.cubeTest.eMc := Nat.mul_le_mul_right _ (by nlinarith only [hL])
+      _ = C.L ^ (𝔫.cubeTest.eMc + 2) := by ring
+      _ ≤ C.M := Nat.pow_le_pow_right C.L_pos 𝔫.eMc_add_two_le
+  obtain ⟨w, hw, hyw⟩ := ((hX.mem_Ω_of_notMem_layerBonds hL 𝔫 hb hbℓ (mem_componentSupport.1 hbW₁).1 (mem_componentSupport.1 hbW₂).1).2 y hy).2
+  have h₁ := (mem_wilsonInnerSites.1 hbase).2 w (mem_compl.2 hw)
+  have h₂ := dinf_le_one_of_mem_plaqCorners hp (mem_plaqCorners_self _ _ _) hz
+  have h₃ : dinf z (SmallFieldBlocks.bc D.toDomSeq z) < C.L ^ D.toDomSeq.sc z := SmallFieldBlocks.dinf_bc_lt (S := D.toDomSeq) z
+  have h₄ : C.L ^ D.toDomSeq.sc z ≤ C.L ^ n := Nat.pow_le_pow_right C.L_pos (D.le_of_mem_Ω hDn ((D.toDomSeq.mem_iff z _).2 le_rfl))
+  have h₅ := dinf_triangle p.1 z w
+  have h₆ := dinf_triangle z (SmallFieldBlocks.bc D.toDomSeq z) w
+  have h₇ := dinf_triangle (SmallFieldBlocks.bc D.toDomSeq z) ((C.cells i hi).centre y) w
+  have h₈ : C.L ^ n ≤ C.L ^ 𝔫.cubeTest.eMc * C.L ^ n := Nat.le_mul_of_pos_left _ (pow_pos C.L_pos _)
+  have h₉ := pow_pos C.L_pos n
+  rw [mul_assoc] at hyw
+  have hd : C.M * C.R n * C.L ^ n ≤ 4 * dinf (SmallFieldBlocks.bc D.toDomSeq z) ((C.cells i hi).centre y) := by omega
+  refine le_trans ?_ (D.dinf_div_pow_le_siteDist hDn _ _)
+  rw [le_div_iff₀ (pow_pos (by exact_mod_cast C.L_pos) _), div_mul_eq_mul_div, div_le_iff₀ (by norm_num), mul_comm _ (4 : ℝ)]
+  exact_mod_cast hd
+
+/-- **The plaquettes of a configuration of `𝒦_X` and of the first stage away from the complement of `X`** (Core, `lem:stage-test-action`, step (1) of the proof): at a plaquette based at an inner site, whose corners lie in layers of indices at least `j`, they differ by at most
+`10C_c·2C_sB₃ε·e^{-δ₂MR_n/8}(a₀/a_j)²`. -/
+theorem abs_plaqDev_sub_le_of_mem_componentConfigs (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (hS : (κ.stageNumbers g).MinimiserSetting κ.minimiser κ.hr κ.hG κ.eMc) (h𝔱 : (κ.stageNumbers g).UsesMeanTransports)
+    (hQ : κ.minimiser.TwoMinimisersComparison κ.hr κ.hG κ.eMc Kd Q) (hs : IsAxialStraightConstants κ.hr κ.hG Cs cs) (hacs : κ.minimiser.B₃ * ε ≤ cs) (hsm : κ.minimiser.IsStageComparison Kd Q κ.eMc ε (Cs * (κ.minimiser.B₃ * ε))) {W : Data G C.toScales}
+    (hV : IsRegularData κ.hr (hX.stageLocalSeq hL (κ.stageNumbers g) 0) (ℓ.componentSupport X) (hX.stageLocalData hL (κ.stageNumbers g) 0 W) ε) {U : GField G C.size} (hU : U ∈ ℓ.componentConfigs X κ heM₁ ε W)
+    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn (ℓ.componentSupport X)) (hbase : p.1 ∈ ℓ.wilsonInnerSites X) {j : ℕ} (hj : ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, j ≤ (hX.stageLocalSeq hL (κ.stageNumbers g) 0).toDomSeq.sc z) (E : GField G C.size) :
+    |(plaqDev ((hX.stageMinimiser hL (κ.stageNumbers g) 0 W).extend E) p : ℝ) - plaqDev U p| ≤
+      10 * Q.Cc * (Real.exp (-(Q.δ₂ / 2 * (C.M * C.R n / 4))) * (2 * (Cs * (κ.minimiser.B₃ * ε)))) * (C.spacing 0 / C.spacing j) ^ 2 := by
+  obtain ⟨B, hB, hreg⟩ := hX.exists_isTwoMinimisersSetting_componentConfigs hL hS h𝔱 hs hacs hsm hV hU
+  have hreg₁ : hX.stageMinimiser hL (κ.stageNumbers g) 0 W ∈ regularFields (hX.stageLocalSeq hL (κ.stageNumbers g) 0) (ℓ.componentSupport X) κ.hG (κ.minimiser.B₃ * ε) := by
+    have H := hS.minimiserHyp_stageLocalSeq hX hL 0
+    rw [hX.stageMinimiser_eq hL _ H.toMinimiserUniquenessHyp]
+    exact (H.axialMinimiser_mem_constraintSet _ hsm.ε_nonneg (hsm.ε_le.trans hS.a₁v_eq.ge) hV).1
+  have key := hQ.abs_plaqDev_sub_le hB (by rw [zero_add]; exact hsm.δ_le_room) hsm.isOperationClass hreg₁ hreg hp hj (d := C.M * C.R n / 4) (fun z hz i hi b hb hbS y hy ↦ by
+    obtain ⟨_, hbℓ, hbW₁, hbW₂⟩ := hbS
+    exact hX.quarter_le_siteDist_of_mem_wilsonInnerSites hL (κ.stageNumbers g) (mem_plaquettesIn.1 hp).1.ne hbase hz hb hbℓ hbW₁ hbW₂ hy) E U
+  rw [zero_add] at key
+  exact (congrArg (fun F : GField G C.size ↦ |(plaqDev ((hX.stageMinimiser hL (κ.stageNumbers g) 0 W).extend E) p : ℝ) - plaqDev F p|) (SupportField.extend_restrict (D := ℓ.componentSupport X) U).symm).le.trans key
+
 /-- **The actions of a configuration of `𝒦_X` and of the first stage on the far plaquettes** (Core, `lem:stage-test-action`, steps (1) and (3) of the proof): on plaquettes based in `X` outside `W_h`, at a distance of at least half the side of the cubes of `𝗋_n` from the complement of `X`. -/
 theorem abs_far_action_sub_le (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (hS : (κ.stageNumbers g).MinimiserSetting κ.minimiser κ.hr κ.hG κ.eMc) (h𝔱 : (κ.stageNumbers g).UsesMeanTransports)
     (hQ : κ.minimiser.TwoMinimisersComparison κ.hr κ.hG κ.eMc Kd Q) (hs : IsAxialStraightConstants κ.hr κ.hG Cs cs) (hacs : κ.minimiser.B₃ * ε ≤ cs) (hsm : κ.minimiser.IsStageComparison Kd Q κ.eMc ε (Cs * (κ.minimiser.B₃ * ε))) {W : Data G C.toScales}
@@ -237,30 +288,10 @@ theorem abs_far_action_sub_le (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 
     have h := hPl' p hp
     simp only [nearSites, mem_filter, not_and, not_or, not_not] at h
     exact mem_sdiff.2 ⟨(h hpX).2, (h hpX).1⟩
-  have hwidth : 784 * (C.L ^ (κ.stageNumbers g).cubeTest.eMc * C.L ^ n) ≤ C.M * C.R n * C.L ^ n := by
-    rw [← mul_assoc]
-    refine Nat.mul_le_mul_right _ (le_trans ?_ (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)))
-    calc 784 * C.L ^ (κ.stageNumbers g).cubeTest.eMc ≤ C.L ^ 2 * C.L ^ (κ.stageNumbers g).cubeTest.eMc := Nat.mul_le_mul_right _ (by nlinarith only [hL])
-      _ = C.L ^ ((κ.stageNumbers g).cubeTest.eMc + 2) := by ring
-      _ ≤ C.M := Nat.pow_le_pow_right C.L_pos (κ.stageNumbers g).eMc_add_two_le
   have key := hQ.abs_action_sub_le_sum hB (by rw [zero_add]; exact hsm.δ_le_room) hsm.isOperationClass hreg₁ hreg (Pl := Pl) hPl (fun _ ↦ 1) (j := D.plaqMinLayer) (fun p _ z hz ↦ DomainSeq.plaqMinLayer_le_sc _ hz)
     (d := fun _ ↦ C.M * C.R n / 4) (fun p hp z hz i hi b hb hbS y hy ↦ by
       obtain ⟨_, hbℓ, hbW₁, hbW₂⟩ := hbS
-      obtain ⟨w, hw, hyw⟩ := ((hX.mem_Ω_of_notMem_layerBonds hL (κ.stageNumbers g) hb hbℓ (mem_componentSupport.1 hbW₁).1 (mem_componentSupport.1 hbW₂).1).2 y hy).2
-      have h₁ := (mem_wilsonInnerSites.1 (mem_sdiff.1 (hbase p hp)).1).2 w (mem_compl.2 hw)
-      have h₂ := dinf_le_one_of_mem_plaqCorners (mem_plaquettesIn.1 (hPl hp)).1.ne (mem_plaqCorners_self _ _ _) hz
-      have h₃ : dinf z (SmallFieldBlocks.bc D.toDomSeq z) < C.L ^ D.toDomSeq.sc z := SmallFieldBlocks.dinf_bc_lt (S := D.toDomSeq) z
-      have h₄ : C.L ^ D.toDomSeq.sc z ≤ C.L ^ n := Nat.pow_le_pow_right C.L_pos (D.le_of_mem_Ω hDn ((D.toDomSeq.mem_iff z _).2 le_rfl))
-      have h₅ := dinf_triangle p.1 z w
-      have h₆ := dinf_triangle z (SmallFieldBlocks.bc D.toDomSeq z) w
-      have h₇ := dinf_triangle (SmallFieldBlocks.bc D.toDomSeq z) ((C.cells i hi).centre y) w
-      have h₈ : C.L ^ n ≤ C.L ^ (κ.stageNumbers g).cubeTest.eMc * C.L ^ n := Nat.le_mul_of_pos_left _ (pow_pos C.L_pos _)
-      have h₉ := pow_pos C.L_pos n
-      rw [mul_assoc] at hyw
-      have hd : C.M * C.R n * C.L ^ n ≤ 4 * dinf (SmallFieldBlocks.bc D.toDomSeq z) ((C.cells i hi).centre y) := by omega
-      refine le_trans ?_ (D.dinf_div_pow_le_siteDist hDn _ _)
-      rw [le_div_iff₀ (pow_pos (by exact_mod_cast C.L_pos) _), div_mul_eq_mul_div, div_le_iff₀ (by norm_num), mul_comm _ (4 : ℝ)]
-      exact_mod_cast hd) E U
+      exact hX.quarter_le_siteDist_of_mem_wilsonInnerSites hL (κ.stageNumbers g) (mem_plaquettesIn.1 (hPl hp)).1.ne (mem_sdiff.1 (hbase p hp)).1 hz hb hbℓ hbW₁ hbW₂ hy) E U
   refine (congrArg (fun F : GField G C.size ↦ |regionAction (fun _ ↦ 1) Pl ((hX.stageMinimiser hL (κ.stageNumbers g) 0 W).extend E).toConfig - regionAction (fun _ ↦ 1) Pl F.toConfig|) (SupportField.extend_restrict (D := ℓ.componentSupport X) U).symm).le.trans (key.trans ?_)
   have hc : 0 ≤ 10 * Q.Cc * (κ.minimiser.B₃ * ε) := mul_nonneg (mul_nonneg (by norm_num) Q.Cc_nonneg) hBε
   have hE := (Real.exp_pos (-(Q.δ₂ / 2 * (C.M * C.R n / 4 : ℝ)))).le
