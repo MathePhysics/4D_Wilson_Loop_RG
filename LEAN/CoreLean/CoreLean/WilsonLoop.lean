@@ -681,6 +681,7 @@ public import CoreLean.WilsonLoop.Core.ComplexValuedData
 public import CoreLean.WilsonLoop.Core.ComponentAverages
 public import CoreLean.WilsonLoop.Core.ComponentBody
 public import CoreLean.WilsonLoop.Core.ComponentClock
+public import CoreLean.WilsonLoop.Core.ComponentConfigsGauge
 public import CoreLean.WilsonLoop.Core.ComponentConfigurations
 public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.Core.ComponentCreditSum
@@ -2082,6 +2083,7 @@ public import CoreLean.WilsonLoop.Core.OpenDomains
 public import CoreLean.WilsonLoop.Core.OpenMove
 public import CoreLean.WilsonLoop.Core.OpenRead
 public import CoreLean.WilsonLoop.Core.OpenStepClass
+public import CoreLean.WilsonLoop.Core.OperationAverageFailure
 public import CoreLean.WilsonLoop.Core.OperationChain
 public import CoreLean.WilsonLoop.Core.OperationFactorLocality
 public import CoreLean.WilsonLoop.Core.OperationFactors
