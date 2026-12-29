@@ -78,9 +78,6 @@ variable {V W : (Matrix (Fin N) (Fin N) ℂ)ˣ} {a b K : ℝ}
 
 theorem nonneg (h : AnchorBound W a) : 0 ≤ a := (norm_nonneg _).trans h.1
 
-theorem mono (hab : a ≤ b) (h : AnchorBound W a) : AnchorBound W b :=
-  ⟨h.1.trans hab, h.2.trans hab⟩
-
 /-- A matrix near the identity with its inverse, from the bound of the matrix alone. -/
 theorem of_norm_sub_one_le (h : ‖(W : Mat) - 1‖ ≤ a) (ha : a ≤ 1 / 2) : AnchorBound W (2 * a) :=
   ⟨h.trans (by linarith [(norm_nonneg _).trans h]), Units.norm_inv_sub_one_le_two_mul W h ha⟩
@@ -100,7 +97,7 @@ theorem mul (hV : AnchorBound V a) (hW : AnchorBound W b) (ha : a ≤ 1) (hb : b
   exact key hW.2 hV.2 ha
 
 /-- Conjugation by a matrix `V` with `‖V‖‖V⁻¹‖ ≤ K`. -/
-theorem conj (hW : AnchorBound W a) (hV : ‖(V : Mat)‖ * ‖((V⁻¹ : GLN) : Mat)‖ ≤ K) :
+theorem inv_mul_mul (hW : AnchorBound W a) (hV : ‖(V : Mat)‖ * ‖((V⁻¹ : GLN) : Mat)‖ ≤ K) :
     AnchorBound (V⁻¹ * W * V) (K * a) := by
   have hV' : ‖((V⁻¹ : GLN) : Mat)‖ * ‖((V⁻¹⁻¹ : GLN) : Mat)‖ ≤ K := by
     rwa [inv_inv, mul_comm]
@@ -388,8 +385,8 @@ theorem exists_anchorBound_argumentRotation (G : GaugeGroup N) [CompactSpace G.c
   have h₂ : AnchorBound (r₂ y' * (g y')⁻¹ * (r₁ y')⁻¹) (10 * a) :=
     (((hr₂ y' hy').mul ((H.anchorBound_g x hx).mono hma).inv (by linarith)
       (by linarith)).mul (hr₁ y' hy').inv (by linarith) (by linarith)).mono (by linarith)
-  have h₃ := ((h₁.conj ((hv y' hy').norm_mul_norm_inv_le_two le_rfl)).mul h₂ (by linarith)
-    (by linarith)).conj hq
+  have h₃ := ((h₁.inv_mul_mul ((hv y' hy').norm_mul_norm_inv_le_two le_rfl)).mul h₂ (by linarith)
+    (by linarith)).inv_mul_mul hq
   have h₄ := (h₃.mul (hr₁ x hxp) (by linarith) (by linarith)).mono
     (b := 1000 * C₁ * m x) (by linarith)
   rw [← hrot] at h₄
