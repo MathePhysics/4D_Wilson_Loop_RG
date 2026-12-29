@@ -153,25 +153,33 @@ theorem compWeightForm_of_notMem (hΛ : (Label.StepChoice.ofCascade (ℓ := t.la
   rw [← hb, outerComp_of_key hu]
   exact stepComp_mem T hΛ (.inr (.inr u))
 
-/-- **The product of the Gaussian weights of the components** is the product of `e^{-½𝔨_𝒳}` at the outer variable (Core, `eq:component-weight`). -/
-theorem LocalWeights.prod_gauss (hΛ : (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).newΛ = Λ) {V : GField G (C.cellNum (n + 1))} {φ : f.Fields}
+/-- The product of `e^{-½𝔨_𝒳}` at the outer variable, over the components. -/
+theorem prod_exp_compQuad (hΛ : (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).newΛ = Λ) {V : GField G (C.cellNum (n + 1))} {φ : f.Fields}
     {v : t.label.stepOutBonds Ω → G.carrier} {A : (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).outerBonds Λ → LieSpace c.historyTests.cubeTest.hG} :
-    ((∏ X, (gauss A₀ hγr hSb m : LocalWeights f T Ω R Λ).val X V φ v A : NNReal) : ℝ) =
-      ∏ X, Real.exp (-2⁻¹ * compQuad A₀ hγr hSb m V φ v X ((unitComp T Ω R Λ ⁻¹' {X}).domRestrict
-        (extendFluct c.historyTests.cubeTest.hG ((Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).outerBonds_subset_stepUnitBonds Λ) A))) := by
+    ∏ X, Real.exp (-2⁻¹ * compQuad A₀ hγr hSb m V φ v X ((unitComp T Ω R Λ ⁻¹' {X}).domRestrict
+        (extendFluct c.historyTests.cubeTest.hG ((Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).outerBonds_subset_stepUnitBonds Λ) A))) =
+      ∏ X : (stepLabel T Ω R Λ).largeComponents, Real.exp (-(1 / 2) * compWeightForm A₀ hγr hSb m X.1 V φ v A) := by
   have h1 : ∀ X, compQuad A₀ hγr hSb m V φ v X ((unitComp T Ω R Λ ⁻¹' {X}).domRestrict
       (extendFluct c.historyTests.cubeTest.hG ((Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).outerBonds_subset_stepUnitBonds Λ) A)) =
         compWeightForm A₀ hγr hSb m X V φ v A := fun X => compQuad_domRestrict A₀ hγr hSb m V φ v X A
-  simp only [h1]
+  simp only [h1, one_div]
   have h2 : ∏ X, Real.exp (-2⁻¹ * compWeightForm A₀ hγr hSb m X V φ v A) =
       ∏ X ∈ (stepLabel T Ω R Λ).largeComponents, Real.exp (-2⁻¹ * compWeightForm A₀ hγr hSb m X V φ v A) :=
     (Finset.prod_subset (Finset.subset_univ _) fun X _ hX => by
       rw [compWeightForm_of_notMem A₀ hγr hSb m hΛ hX, mul_zero, Real.exp_zero]).symm
-  rw [NNReal.coe_prod, h2]
-  refine Eq.trans ?_ (Finset.prod_coe_sort (stepLabel T Ω R Λ).largeComponents fun X => Real.exp (-2⁻¹ * compWeightForm A₀ hγr hSb m X V φ v A))
+  exact h2.trans (Finset.prod_coe_sort (stepLabel T Ω R Λ).largeComponents fun X => Real.exp (-2⁻¹ * compWeightForm A₀ hγr hSb m X V φ v A)).symm
+
+/-- **The product of the Gaussian weights of the components** is the product of `e^{-½𝔨_𝒳}` at the outer variable (Core, `eq:component-weight`), at a field at
+which the forms are at least `½γ_w ∑_b |A(b)|²`. -/
+theorem LocalWeights.prod_gauss {γw : ℝ} (hΛ : (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).newΛ = Λ) {V : GField G (C.cellNum (n + 1))} {φ : f.Fields}
+    {v : t.label.stepOutBonds Ω → G.carrier} {A : (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).outerBonds Λ → LieSpace c.historyTests.cubeTest.hG}
+    (hlow : ∀ X, 1 / 2 * γw * outerMass T Ω R Λ X A ≤ compWeightForm A₀ hγr hSb m X V φ v A) :
+    ((∏ X, (gauss A₀ hγr hSb m γw : LocalWeights f T Ω R Λ).val X V φ v A : NNReal) : ℝ) =
+      ∏ X, Real.exp (-2⁻¹ * compQuad A₀ hγr hSb m V φ v X ((unitComp T Ω R Λ ⁻¹' {X}).domRestrict
+        (extendFluct c.historyTests.cubeTest.hG ((Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).outerBonds_subset_stepUnitBonds Λ) A))) := by
+  rw [prod_exp_compQuad A₀ hγr hSb m hΛ, NNReal.coe_prod]
   refine Finset.prod_congr rfl fun X _ => ?_
-  refine (Real.coe_toNNReal _ (Real.exp_pos _).le).trans ?_
-  rw [one_div]
+  refine (congrArg (fun q : ℝ => ((Real.toNNReal q : NNReal) : ℝ)) (ite_eq_left (hlow X.1))).trans (Real.coe_toNNReal _ (Real.exp_pos _).le)
 
 end CoreTerm
 

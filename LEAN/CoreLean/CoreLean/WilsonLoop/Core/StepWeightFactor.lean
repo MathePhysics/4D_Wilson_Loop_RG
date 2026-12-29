@@ -17,6 +17,7 @@ component and with `V^{out}_n` in the component, and with the trivial field else
 * `measurable_transportedData`, `DomainSeq.measurable_transportedMinimiser`: the localised minimal configurations of the walks are Borel functions of the data.
 * `ActStep.dataOf_of_key`, `ActStep.dataOf_of_forall_ne`: the values of a function on unit bonds as a function on the bonds of the layers.
 * `CoreTerm.compWalkField`: the field `U_ι` of a component; `CoreTerm.outerComp`: the component of a bond of the layers.
+* `CoreTerm.outerMass`: the square of the outer variable on a component.
 * `CoreTerm.compWeightForm`: the form at the outer variable, and `CoreTerm.LocalWeights.gauss`: the factors.
 -/
 
@@ -263,19 +264,48 @@ theorem measurable_compWeightForm (X : Finset (C.pi (n + 1) (stepLabel T Ω R Λ
   unfold compWeightForm
   exact h2
 
-/-- **The Gaussian weights of the components** (Core, `def:component-weight`, `lem:component-weight`(i), (ii)) as local factors. -/
+variable (T Ω R Λ) in
+open Classical in
+/-- **The square of the outer variable on a component**, `∑_b |A(b)|²` over the outer bonds of `X`. -/
+def outerMass (X : Finset (C.pi (n + 1) (stepLabel T Ω R Λ).ord_le).Idx)
+    (A : (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).outerBonds Λ → LieSpace c.historyTests.cubeTest.hG) : ℝ :=
+  ∑ u with stepComp T Ω R Λ (.inr (.inr u)) = X, ‖A u‖ ^ 2
+
+theorem outerMass_congr {X : Finset (C.pi (n + 1) (stepLabel T Ω R Λ).ord_le).Idx}
+    {A A' : (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).outerBonds Λ → LieSpace c.historyTests.cubeTest.hG}
+    (hA : ∀ u, stepComp T Ω R Λ (.inr (.inr u)) = X → A u = A' u) : outerMass T Ω R Λ X A = outerMass T Ω R Λ X A' :=
+  Finset.sum_congr rfl fun u hu ↦ by rw [hA u (Finset.mem_filter.1 hu).2]
+
+theorem measurable_outerMass (X : Finset (C.pi (n + 1) (stepLabel T Ω R Λ).ord_le).Idx) :
+    Measurable (outerMass T Ω R Λ X) :=
+  Finset.measurable_sum _ fun u _ ↦ ((measurable_pi_apply u).norm).pow_const 2
+
+variable (γw : ℝ)
+
+open Classical in
+/-- **The Gaussian weights of the components** (Core, `def:component-weight`, `lem:component-weight`(i), (ii)) as local factors. The weight is set to zero at
+the fields at which `⟨A_𝒳, 𝔨_𝒳A_𝒳⟩ < ½γ_w ∑_b |A(b)|²`. With the constant `γ₀` of the form of the unit lattice there are no such fields where the integrand of the new
+term does not vanish (`RegionObjs.weight_lower`), so the density is that with the weight `e^{-½𝔨_𝒳}`, and the bound holds at every field at which the weight does not vanish. -/
 def LocalWeights.gauss : LocalWeights f T Ω R Λ :=
-  LocalWeights.ofReal (fun X V φ v A => Real.exp (-(1 / 2) * compWeightForm A₀ hγr hSb m X.1 V φ v A))
-    (fun X => Real.measurable_exp.comp ((measurable_compWeightForm A₀ hγr hSb m X.1).const_mul _))
+  LocalWeights.ofReal (fun X V φ v A => if 1 / 2 * γw * outerMass T Ω R Λ X.1 A ≤ compWeightForm A₀ hγr hSb m X.1 V φ v A then
+      Real.exp (-(1 / 2) * compWeightForm A₀ hγr hSb m X.1 V φ v A) else 0)
+    (fun X => Measurable.ite (measurableSet_le (((measurable_outerMass X.1).comp (measurable_snd.comp (measurable_snd.comp measurable_snd))).const_mul _)
+        (measurable_compWeightForm A₀ hγr hSb m X.1))
+      (Real.measurable_exp.comp ((measurable_compWeightForm A₀ hγr hSb m X.1).const_mul _)) measurable_const)
     (fun X φ v A => by
       obtain ⟨B, hB⟩ := A₀.exists_abs_walkValue_le (comp := outerComp T Ω R Λ) (Yc := outerRegion T Ω R Λ m) hγr hSb (outerData A₀ A)
-      refine ⟨Real.exp (1 / 2 * B), fun V => Real.exp_le_exp.2 ?_⟩
-      have h1 := (abs_le.1 (hB X.1 (compWalkFields A₀ X.1 V φ v))).1
-      unfold compWeightForm
-      linarith only [h1])
-    fun X _ _ _ _ _ _ _ _ hV hφ hv hA => by
-      refine congrArg (fun q => Real.exp (-(1 / 2) * q)) ?_
-      exact A₀.walkValue_congr hγr hSb (fun ι _ => compWalkField_congr X.2 hV hφ hv _) (outerData_congr A₀ hA)
+      refine ⟨Real.exp (1 / 2 * B), fun V => ?_⟩
+      split_ifs
+      · refine Real.exp_le_exp.2 ?_
+        have h1 := (abs_le.1 (hB X.1 (compWalkFields A₀ X.1 V φ v))).1
+        unfold compWeightForm
+        linarith only [h1]
+      · exact (Real.exp_pos _).le)
+    fun X V V' φ φ' v v' A A' hV hφ hv hA => by
+      have h1 : compWeightForm A₀ hγr hSb m X.1 V φ v A = compWeightForm A₀ hγr hSb m X.1 V' φ' v' A' :=
+        A₀.walkValue_congr hγr hSb (fun ι _ => compWalkField_congr X.2 hV hφ hv _) (outerData_congr A₀ hA)
+      show (if _ then _ else _) = (if _ then _ else _)
+      rw [h1, outerMass_congr hA]
 
 end CoreTerm
 

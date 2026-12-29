@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.RegionInner
 public import CoreLean.WilsonLoop.Core.RegionReal
 public import CoreLean.WilsonLoop.Core.RegionValue
+public import CoreLean.WilsonLoop.Core.RegionWeightLower
 public import CoreLean.WilsonLoop.Core.StepNewPolymers
 
 @[expose] public section
@@ -81,24 +82,24 @@ theorem ae_mem (h : IsRegionStep 𝒲 D f T t' Ω R Λ) (ht : Φ.IsStepTerm hn�
 /-- **The weights vanish at the fields which are not good.** -/
 theorem weight_eq_zero {y : t.stepTermField Φ.c f T Ω R Λ} (hy : y ∈ Q) (hy' : y ∉ goodFields f h.split.reference Ω R Λ t' Q) :
     Φ.c.historyTests.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (t.stepTermToBlock Φ.c f T Ω R Λ y) *
-      (((stepLocalWeights ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m h.split.numbers.M_le h.newΛ_eq h.stateLocal t').toStepWeights h.newΛ_eq).total h.newΛ_eq y : ℝ≥0) = 0 := by
+      (((stepLocalWeights ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m 𝒲.gap h.split.numbers.M_le h.newΛ_eq h.stateLocal t').toStepWeights h.newΛ_eq).total h.newΛ_eq y : ℝ≥0) = 0 := by
   have hs := h.split
   by_cases hχ : Φ.c.historyTests.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (t.stepTermToBlock Φ.c f T Ω R Λ y) = 0
   · rw [hχ, zero_mul]
   refine mul_eq_zero_of_right _ ?_
   by_cases hs' : y ∈ t.stepTermSupport Φ.c f T hs.reference Ω R Λ
   swap
-  · exact total_stepLocalWeights_eq_zero ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m hs.reference hs.isBoundaryChange 𝒲.fieldClose 𝒲.c_bc_le hs.numbers (hs.outer Ω) hs.threshold hs.threshold_le h.R_sub h.newΛ_eq h.Λ_sub h.stateLocal hχ hs'
-  have k := total_stepLocalWeights ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m hs.reference hs.isBoundaryChange 𝒲.fieldClose 𝒲.c_bc_le hs.numbers (hs.outer Ω) hs.threshold hs.threshold_le h.R_sub h.newΛ_eq h.Λ_sub h.stateLocal y hχ
+  · exact total_stepLocalWeights_eq_zero ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m 𝒲.gap hs.reference hs.isBoundaryChange 𝒲.fieldClose 𝒲.c_bc_le hs.numbers (hs.outer Ω) hs.threshold hs.threshold_le h.R_sub h.newΛ_eq h.Λ_sub h.stateLocal hχ hs'
+  have k := total_stepLocalWeights_eq_zero_of ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m 𝒲.gap hs.reference hs.isBoundaryChange 𝒲.fieldClose 𝒲.c_bc_le hs.numbers (hs.outer Ω) hs.threshold hs.threshold_le h.R_sub h.newΛ_eq h.Λ_sub h.stateLocal y hχ
   have hw : stepTermW y ∈ (T.componentFibre hs.reference f (stepTermFibre y)).regularSet Ω (stepTermVout y) := hs'.1
   have hA : stepTermAout y ∈ (fieldStep hs.reference y).outerPreDomain Λ := hs'.2.2
   rw [Set.indicator_of_mem hw, Set.indicator_of_mem hA] at k
   by_cases ha : f.totalWeight (stepTermFibre y) (stepTermOutField y) = 0
-  · rw [k, ha, NNReal.coe_zero, zero_mul, zero_mul]
+  · exact k (by rw [ha, NNReal.coe_zero, zero_mul, zero_mul])
   by_cases ho : (fieldStep hs.reference y).outerTests Λ (Φ.c.historyTests.ϑ n) t' (t.label.regionInnerCubes Ω \ R) R (Φ.c.historyTests.stepRadius 𝒲.O n) (stepTermAout y) = 0
-  · rw [k, ho, zero_mul, mul_zero, zero_mul]
+  · exact k (by rw [ho, zero_mul, mul_zero, zero_mul])
   by_cases hz : (T.componentFibre hs.reference f (stepTermFibre y)).zetaTestWeight (.ofCascade Ω R Λ) (stepTermW y) (stepTermVout y) (stepInnerFluct hs.reference y 0) = 0
-  · exact k.trans (mul_eq_zero_of_left (mul_eq_zero_of_right _ (mul_eq_zero_of_right _ hz)) _)
+  · exact k (mul_eq_zero_of_left (mul_eq_zero_of_right _ (mul_eq_zero_of_right _ hz)) _)
   exact absurd ⟨hy, hs', hχ, ha, ho, hz⟩ hy'
 
 end IsRegionStep
@@ -147,27 +148,28 @@ theorem exp_eq (i : o.Inner) (hi : o.IsGoodInner i) (hP : ∀ y, o.IsInnerPot i 
 include hQ in
 /-- **The integrand of the new term at a good field** (`thm:step-density`): the product of the local weights times the exponential of the old exponent at the new background, of the real parts of the numbers `P(X)`, and
 of a constant. The integrand is real and nonnegative, and so is the product of the weights. -/
-theorem integrand_eq (i : o.Inner) (hba : ba.IsGood) (hcb : ∀ j < n, |(D.coupling j ^ 2)⁻¹ - (D.coupling (j + 1) ^ 2)⁻¹| ≤ b) (hD : D.IsRealOnReal G (Φ.Sp.regularPairs Φ.c) Φ.Sp.derived n)
+theorem integrand_eq (hwn : RegionWeightNums 𝒲 n ba.u) (i : o.Inner) (hba : ba.IsGood) (hcb : ∀ j < n, |(D.coupling j ^ 2)⁻¹ - (D.coupling (j + 1) ^ 2)⁻¹| ≤ b) (hD : D.IsRealOnReal G (Φ.Sp.regularPairs Φ.c) Φ.Sp.derived n)
     (hgD : Φ.s.g n ^ 2 = D.coupling n ^ 2) (hf : RegionFieldNums 𝒲 n) {Bb εb η : ℝ} (hw' : RegionWalkNums 𝒲 n ba.u Bb εb η) (hi : o.IsGoodInner i) (hP : ∀ y, o.IsInnerPot i y) {cd : ℝ}
     (hcd : ((Real.log (∫ Z, Real.exp (-(fieldStep h.split.reference y.1).innerGaussForm Λ Z / 2)) : ℝ) : ℂ) = cd + ∑ X ∈ domains (C.pi (n + 1) hk).num, (i.X y).detPolymer 𝒲.Br_eq X) :
     t.stepTermIntegrand Φ.c f T h.split.reference Ω R t' Λ y.1 =
       (Φ.c.historyTests.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (t.stepTermToBlock Φ.c f T Ω R Λ y.1) *
-        (((stepLocalWeights ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m h.split.numbers.M_le h.newΛ_eq h.stateLocal t').toStepWeights h.newΛ_eq).total h.newΛ_eq y.1 : ℝ≥0) : ℝ) •
+        (((stepLocalWeights ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m 𝒲.gap h.split.numbers.M_le h.newΛ_eq h.stateLocal t').toStepWeights h.newΛ_eq).total h.newΛ_eq y.1 : ℝ≥0) : ℝ) •
           Complex.exp (t.exponentAt Φ.c D (t.stepTermBase Φ.c f T Ω R Λ y.1) (fieldStep h.split.reference y.1).background +
             ∑ X ∈ domains (C.pi (n + 1) hk).num, ((o.polymer i hP y X).re : ℂ) + (stepExponentConstant T Ω cd : ℝ)) := by
   have hg0 := (𝒲.split n hk).hyp.g_pos
   have hl : IsFormLink (S₀).P.hG (S₀).size_eq (S₀).seqDom.collarDomain (fieldStep h.split.reference y.1).unitForms (⟨(o.Dy y).U, 0, 0, _root_.CoreLean.current (aC ba.walk) (S₀).P.hG (o.Dy y).U⟩ : Quad ba.walk N).U
       (⟨(o.Dy y).U, 0, 0, _root_.CoreLean.current (aC ba.walk) (S₀).P.hG (o.Dy y).U⟩ : Quad ba.walk N).J (i.X y).σ :=
     Eq.mpr (congrArg (fun J => IsFormLink (S₀).P.hG (S₀).size_eq (S₀).seqDom.collarDomain (fieldStep h.split.reference y.1).unitForms (o.Dy y).U J (i.X y).σ) (quad_J_of_zero (S := ba.walk) (o.Dy y).U _)) (hi.link y)
-  have k := exists_stepTermIntegrand_eq_weight_smul.choose_spec.2 ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m ht.isTerm ht.axial ht.weight_one h.stateLocal h.split.reference h.split.isBoundaryChange 𝒲.fieldClose 𝒲.c_bc_le h.split.numbers
+  have k := exists_stepTermIntegrand_eq_weight_smul.choose_spec.2 ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m 𝒲.gap ht.isTerm ht.axial ht.weight_one h.stateLocal h.split.reference h.split.isBoundaryChange 𝒲.fieldClose 𝒲.c_bc_le h.split.numbers
     (h.split.outer Ω) h.split.threshold h.split.threshold_le h.R_sub h.newΛ_eq h.Λ_sub (D := D) (by rw [h.g_eq, hgD]) (𝒲.thr_small n hk).1 (𝒲.thr_small n hk).2 (hQ y.1 y.2.1)
     (fun _ _ _ _ _ => ba.A.posDef_unitRealForm (S₀).size_eq hl ba.innerSet_subset (hi.bg y _ ba.innerSet_subset))
     (fun _ _ _ _ _ b _ => (mul_le_mul_of_nonneg_left (h.boundaryField_lt hQ y ht b).le exists_stepTermIntegrand_eq_weight_smul.choose_spec.1.le).trans hf.weight_le)
+    (fun _ _ _ _ _ X => o.weight_lower (h := h) hQ hwn y (hi.bg y) (stepTermAout y.1) X)
     (𝒥 := o.innerExp i hP y) (fun _ _ _ _ _ => o.innerIntegral_eq (h := h) hQ y i hba hcb hf hw' hi hP)
   rw [mul_comm (stepTermConstant h.split.reference y.1), mul_smul, o.exp_eq (h := h) y i hi hP hcd] at k
   obtain ⟨q, hq, hq'⟩ := stepTermIntegrand_eq_ofReal h.split.reference (R := R) (t' := t') (Λ := Λ) (ht.isTerm.isPositive hD) y.1
   have hw0 : 0 ≤ Φ.c.historyTests.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (t.stepTermToBlock Φ.c f T Ω R Λ y.1) *
-      (((stepLocalWeights ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m h.split.numbers.M_le h.newΛ_eq h.stateLocal t').toStepWeights h.newΛ_eq).total h.newΛ_eq y.1 : ℝ≥0) :=
+      (((stepLocalWeights ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m 𝒲.gap h.split.numbers.M_le h.newΛ_eq h.stateLocal t').toStepWeights h.newΛ_eq).total h.newΛ_eq y.1 : ℝ≥0) :=
     mul_nonneg (regionTest_mem_Icc ..).1 (NNReal.coe_nonneg _)
   rw [hq'] at k ⊢
   refine (smul_exp_eq_smul_exp_re hw0 hq k).trans (congrArg _ (congrArg Complex.exp ?_))
