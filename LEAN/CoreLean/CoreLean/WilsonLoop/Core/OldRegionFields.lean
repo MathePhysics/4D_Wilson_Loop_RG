@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComponentIntegral
+public import CoreLean.WilsonLoop.Core.ComponentMass
 public import CoreLean.WilsonLoop.Core.LabelExtension
 public import CoreLean.WilsonLoop.Core.StageLocality
 
@@ -9,9 +10,10 @@ public import CoreLean.WilsonLoop.Core.StageLocality
 
 The measure of a small and old component `X` (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`,
 `def:component-measure`) contains the factor `χ_{h,1/2}(F) λ_h(dF)` of the fields of the old region:
-`λ_h` is the product of the positive measure `τ⁰` of the component `Z_h ∩ X` of the region of large
-fields of the label of the order `h`, and of the Haar measure of the field at scale `h` on the bonds
-with an end in `Ω_h ∩ W_h^{∼1}`.  This file defines this factor.
+`λ_h` is the integral of the positive measure `τ⁰(v, dξ)` of the component `Z_h ∩ X` of the region of
+large fields of the label of the order `h` against the Haar measure of the field `v` at scale `h` on
+the bonds with an end in `Ω_h ∩ W_h^{∼1}`, restricted to `I_h(Z) = 1`: the tests of the cubes near `Z`
+do not vanish.  This file defines this factor.
 
 ## Main definitions
 
@@ -47,7 +49,7 @@ with an end in `Ω_h ∩ W_h^{∼1}`.  This file defines this factor.
 
 open Finset MeasureTheory
 
-open scoped ENNReal
+open scoped Classical ENNReal NNReal
 
 noncomputable section
 
@@ -124,9 +126,13 @@ structure OldRegionFields where
   /-- The fields of the component `Z_h ∩ X`. -/
   Φ : Type
   [measurableSpace : MeasurableSpace Φ]
-  /-- The measure `τ⁰_{Z_h ∩ X}`, without the exponentials of relic terms. -/
+  /-- The reference measure of the fields of `Z_h ∩ X`: `τ⁰_{Z_h ∩ X}` has the density `density`. -/
   τ : Measure Φ
   [sigmaFinite : SigmaFinite τ]
+  /-- The density of `τ⁰(v, dξ)` with respect to `τ`, times the indicator of `I_h(Z) = 1`, as a function
+  of the field `v` at scale `h` on the bonds `oldHaarBonds` and of the fields `ξ`. -/
+  density : (ℓ.oldHaarBonds P.toOperationParams X → G.carrier) × Φ → ℝ≥0
+  measurable_density : Measurable density
   /-- The data `F` of the label of the order `h` near the old region, in the gauge of
   `def:box-fluctuation`(iv). -/
   data : (ℓ.oldHaarBonds P.toOperationParams X → G.carrier) × Φ → Data G C.toScales
@@ -155,11 +161,11 @@ theorem measurable_boxHalfFactorAt : Measurable (ℓ.boxHalfFactorAt P X 𝔫) :
 
 variable {ℓ P X}
 
-/-- **The measure `λ_h`** (Core, `def:component-measure`): the product of the Haar measure of the
-field at scale `h` on the bonds `oldHaarBonds` and of `τ⁰`. -/
+/-- **The measure `λ_h`** (Core, `def:component-measure`): the integral of `τ⁰(v, dξ)` against the Haar
+measure of the field `v` at scale `h` on the bonds `oldHaarBonds`, restricted to `I_h(Z) = 1`. -/
 def OldRegionFields.fieldMeasure (O : ℓ.OldRegionFields G P X) :
     Measure ((ℓ.oldHaarBonds P.toOperationParams X → G.carrier) × O.Φ) :=
-  (Measure.pi fun _ ↦ haar G).prod O.τ
+  ((Measure.pi fun _ ↦ haar G).prod O.τ).withDensity fun p ↦ (O.density p : ℝ≥0∞)
 
 /-- **The measure `χ_{h,1/2}(F) λ_h(dF)` of the old region** (Core, `def:component-measure`). -/
 def OldRegionFields.measure (O : ℓ.OldRegionFields G P X) :
@@ -167,7 +173,7 @@ def OldRegionFields.measure (O : ℓ.OldRegionFields G P X) :
   O.fieldMeasure.withDensity fun F ↦ ENNReal.ofReal (ℓ.boxHalfFactorAt P X 𝔫 (O.data F))
 
 instance (O : ℓ.OldRegionFields G P X) : SigmaFinite O.fieldMeasure :=
-  inferInstanceAs (SigmaFinite (Measure.prod _ _))
+  SigmaFinite.withDensity _
 
 instance (O : ℓ.OldRegionFields G P X) : SigmaFinite (O.measure 𝔫) :=
   SigmaFinite.withDensity_ofReal _
@@ -184,9 +190,39 @@ theorem OldRegionFields.measure_le (O : ℓ.OldRegionFields G P X) :
 
 /-! ### The fields of a term of the order `h` -/
 
+/-- The field of a term of the order `h` at which its data and densities are read: the values `p` of the
+field at scale `h` on the bonds `oldHaarBonds` and of the fields of the components in `X`, the field
+`1` on the other Haar distributed bonds, and the values `base` of the fields of the other components. -/
+def oldRegionPoint {t : CoreTerm C G (P.oldOrder n)} (f : t.ComponentForm) (base : f.Fields)
+    (p : (ℓ.oldHaarBonds P.toOperationParams X → G.carrier) × ∀ Z : {Z : t.label.largeComponents //
+      (C.pi _ t.label.ord_le).unionSites Z ⊆ (C.pi n ℓ.ord_le).unionSites X}, f.Φ Z.1) : t.Field :=
+  f.fibrePoint
+    (fun Z ↦ if h : (C.pi _ t.label.ord_le).unionSites Z ⊆ (C.pi n ℓ.ord_le).unionSites X
+      then p.2 ⟨Z, h⟩ else base Z)
+    fun b ↦ if h : b.1 ∈ ℓ.oldHaarBonds P.toOperationParams X then p.1 ⟨b, h⟩ else 1
+
+theorem measurable_oldRegionPoint {t : CoreTerm C G (P.oldOrder n)} (f : t.ComponentForm)
+    (base : f.Fields) : Measurable (oldRegionPoint (ℓ := ℓ) (P := P) (X := X) f base) := by
+  have h₁ : Measurable fun (φ : ∀ Z : {Z : t.label.largeComponents //
+      (C.pi _ t.label.ord_le).unionSites Z ⊆ (C.pi n ℓ.ord_le).unionSites X}, f.Φ Z.1)
+      (Z : t.label.largeComponents) ↦
+      if h : (C.pi _ t.label.ord_le).unionSites Z ⊆ (C.pi n ℓ.ord_le).unionSites X
+      then φ ⟨Z, h⟩ else base Z := by
+    refine .of_eval fun Z ↦ ?_
+    split_ifs with h
+    exacts [measurable_pi_apply _, measurable_const]
+  have h₂ : Measurable fun (V : ℓ.oldHaarBonds P.toOperationParams X → G.carrier)
+      (b : t.haarBonds) ↦
+      if h : b.1 ∈ ℓ.oldHaarBonds P.toOperationParams X then V ⟨b, h⟩ else 1 := by
+    refine .of_eval fun b ↦ ?_
+    split_ifs with h
+    exacts [measurable_pi_apply _, measurable_const]
+  exact f.measurable_fibrePoint.comp ((h₁.comp measurable_snd).prodMk (h₂.comp measurable_fst))
+
 /-- **The fields of the old region from a term of the order `h`** (Core, `def:component-measure`):
-the fields of the components of its region `Z_h` of large fields in `X` with the measures `τ` of its
-component form (`DensityTerm.ComponentForm`), and the data of the term.  The data are read at the
+the fields of the components `Z` of its region `Z_h` of large fields in `X` with the measures `τ` of its
+component form (`DensityTerm.ComponentForm`), the density `∏_Z w_Z` where the tests of the cubes near
+each `Z` do not vanish (`CoreTerm.massDensity`), and the data of the term.  They are read at the
 field `1` on the other Haar distributed bonds and at the values `base` of the fields of the other
 components.
 
@@ -197,35 +233,25 @@ regions of `ℓ` up to the scale `h` in `X`.
 compares the labels only; that the term itself is the ancestor, with its measures `τ` and its data,
 is not asked, since a term of a density does not record its history. -/
 def OldRegionFields.ofComponentForm {t : CoreTerm C G (P.oldOrder n)} (f : t.ComponentForm)
-    (hf : f.StateLocal) (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (hf : f.StateLocal) (H : HistoryTests C G) (hX : ℓ.IsSmallOld P.toOperationParams X)
     (hA : ℓ.ExtendsIn t.label ((C.pi n ℓ.ord_le).unionSites X)) (base : f.Fields) :
     ℓ.OldRegionFields G P X where
   Φ := ∀ Z : {Z : t.label.largeComponents //
     (C.pi _ t.label.ord_le).unionSites Z ⊆ (C.pi n ℓ.ord_le).unionSites X}, f.Φ Z.1
   τ := Measure.pi fun Z ↦ f.τ Z.1
-  data p := t.data (f.fibrePoint
-    (fun Z ↦ if h : (C.pi _ t.label.ord_le).unionSites Z ⊆ (C.pi n ℓ.ord_le).unionSites X
-      then p.2 ⟨Z, h⟩ else base Z)
-    fun b ↦ if h : b.1 ∈ ℓ.oldHaarBonds P.toOperationParams X then p.1 ⟨b, h⟩ else 1)
-  measurable_data := by
-    have h₁ : Measurable fun (φ : ∀ Z : {Z : t.label.largeComponents //
-        (C.pi _ t.label.ord_le).unionSites Z ⊆ (C.pi n ℓ.ord_le).unionSites X}, f.Φ Z.1)
-        (Z : t.label.largeComponents) ↦
-        if h : (C.pi _ t.label.ord_le).unionSites Z ⊆ (C.pi n ℓ.ord_le).unionSites X
-        then φ ⟨Z, h⟩ else base Z := by
-      refine .of_eval fun Z ↦ ?_
-      split_ifs with h
-      exacts [measurable_pi_apply _, measurable_const]
-    have h₂ : Measurable fun (V : ℓ.oldHaarBonds P.toOperationParams X → G.carrier)
-        (b : t.haarBonds) ↦
-        if h : b.1 ∈ ℓ.oldHaarBonds P.toOperationParams X then V ⟨b, h⟩ else 1 := by
-      refine .of_eval fun b ↦ ?_
-      split_ifs with h
-      exacts [measurable_pi_apply _, measurable_const]
-    exact t.measurable_data.comp (f.measurable_fibrePoint.comp
-      ((h₁.comp measurable_snd).prodMk (h₂.comp measurable_fst)))
+  density p := ∏ Z, if H.regionTest (P.oldOrder n) t.label.ord_le
+    (t.label.densityTestRegion ∩ t.label.testNbhd Z.1) (t.toBlock (oldRegionPoint f base p)) = 0
+      then 0 else f.weight Z.1 (t.toBlock (oldRegionPoint f base p)) (p.2 Z)
+  measurable_density := by
+    have h₀ := t.measurable_toBlock.comp (measurable_oldRegionPoint (ℓ := ℓ) (P := P) (X := X) f base)
+    exact Finset.measurable_fun_prod _ fun Z _ ↦ Measurable.ite
+      (measurableSet_eq_fun ((H.measurable_regionTest _ _ _).comp h₀) measurable_const)
+      measurable_const ((f.measurable_weight Z.1).comp
+        (h₀.prodMk ((measurable_pi_apply Z).comp measurable_snd)))
+  data p := t.data (oldRegionPoint f base p)
+  measurable_data := t.measurable_data.comp (measurable_oldRegionPoint f base)
   data_apply p b := by
-    rw [hf.data_self, DensityTerm.ComponentForm.toBlock_fibrePoint,
+    rw [hf.data_self, oldRegionPoint, DensityTerm.ComponentForm.toBlock_fibrePoint,
       GField.glue_of_mem (hX.oldHaarBonds_subset_haarBonds hA b.2), dite_eq_left b.2]
 
 end Label

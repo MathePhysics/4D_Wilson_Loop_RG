@@ -74,6 +74,8 @@ structure SameFields (O : ℓ.OldRegionFields G P X)
   /-- The equivalence of the fields of `Z_h ∩ X`. -/
   equiv : O.Φ ≃ᵐ O'.Φ
   measurePreserving : MeasurePreserving equiv O.τ O'.τ
+  /-- The densities of `τ⁰` agree. -/
+  density_eq : ∀ p, O'.density (finsetPiCongr G.carrier hB p.1, equiv p.2) = O.density p
   /-- The data agree on the bonds of `X`. -/
   data_eqOn : ∀ p, Set.EqOn (O.data p).toBond
     (O'.data (finsetPiCongr G.carrier hB p.1, equiv p.2)).toBond (ℓ.dataBonds X)
@@ -81,14 +83,23 @@ structure SameFields (O : ℓ.OldRegionFields G P X)
 /-- **The fields of the old region from one ancestor** are the same for two labels which both arise
 from it in `X`. -/
 def sameFields_ofComponentForm {t : CoreTerm C G (P.oldOrder n)} (f : t.ComponentForm)
-    (hf : f.StateLocal) (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (hf : f.StateLocal) (H : HistoryTests C G) (hX : ℓ.IsSmallOld P.toOperationParams X)
     (hX' : ℓ'.IsSmallOld P.toOperationParams X)
     (hA : ℓ.ExtendsIn t.label ((C.pi n ℓ.ord_le).unionSites X))
     (hA' : ℓ'.ExtendsIn t.label ((C.pi n ℓ.ord_le).unionSites X)) (base : f.Fields)
     (hB : ℓ.oldHaarBonds P.toOperationParams X = ℓ'.oldHaarBonds P.toOperationParams X) :
-    (ofComponentForm f hf hX hA base).SameFields hB (ofComponentForm f hf hX' hA' base) where
+    (ofComponentForm f hf H hX hA base).SameFields hB (ofComponentForm f hf H hX' hA' base) where
   equiv := .refl _
   measurePreserving := .id _
+  density_eq p := by
+    have hV : (fun b : t.haarBonds ↦ if h : b.1 ∈ ℓ.oldHaarBonds P.toOperationParams X
+          then p.1 ⟨b, h⟩ else 1) =
+        fun b : t.haarBonds ↦ if h : b.1 ∈ ℓ'.oldHaarBonds P.toOperationParams X
+          then finsetPiCongr G.carrier hB p.1 ⟨b, h⟩ else 1 := by
+      funext b
+      simp only [finsetPiCongr_apply, hB]
+    simp only [ofComponentForm, oldRegionPoint, hV]
+    rfl
   data_eqOn p b _ := by
     have hV : (fun b : t.haarBonds ↦ if h : b.1 ∈ ℓ.oldHaarBonds P.toOperationParams X
           then p.1 ⟨b, h⟩ else 1) =
@@ -96,7 +107,7 @@ def sameFields_ofComponentForm {t : CoreTerm C G (P.oldOrder n)} (f : t.Componen
           then finsetPiCongr G.carrier hB p.1 ⟨b, h⟩ else 1 := by
       funext b
       simp only [finsetPiCongr_apply, hB]
-    simp only [ofComponentForm, hV]
+    simp only [ofComponentForm, oldRegionPoint, hV]
     rfl
 
 /-- **The measure `χ_{h,1/2} λ_h` of the old region** depends on the label in `X` only (Core,
@@ -108,9 +119,17 @@ theorem SameFields.measurePreserving_measure (h : ℓ.ExtendsIn ℓ' ((C.pi n �
     MeasurePreserving (prodCongr (finsetPiCongr G.carrier hB) S.equiv) (O.measure 𝔫)
       (O'.measure 𝔫) := by
   have hmap : MeasurePreserving (prodCongr (finsetPiCongr G.carrier hB) S.equiv) O.fieldMeasure
-      O'.fieldMeasure :=
-    (measurePreserving_finsetPiCongr (fun _ ↦ Measure.pi fun _ ↦ haar G) hB).prod
+      O'.fieldMeasure := by
+    have h₀ := (measurePreserving_finsetPiCongr (fun _ ↦ Measure.pi fun _ ↦ haar G) hB).prod
       S.measurePreserving
+    have hd : (fun p ↦ (O.density p : ℝ≥0∞)) = (fun p ↦ (O'.density p : ℝ≥0∞)) ∘
+        prodCongr (finsetPiCongr G.carrier hB) S.equiv :=
+      funext fun p ↦ congrArg _ (S.density_eq p).symm
+    refine ⟨MeasurableEquiv.measurable _, ?_⟩
+    rw [OldRegionFields.fieldMeasure, OldRegionFields.fieldMeasure, hd,
+      Measure.map_withDensity_comp _ (MeasurableEquiv.measurable _)
+        O'.measurable_density.coe_nnreal_ennreal]
+    exact congrArg (Measure.withDensity · _) h₀.map_eq
   have hw : (fun F ↦ ENNReal.ofReal (ℓ.boxHalfFactorAt P X 𝔫 (O.data F))) =
       (fun F ↦ ENNReal.ofReal (ℓ'.boxHalfFactorAt P X 𝔫 (O'.data F))) ∘
         prodCongr (finsetPiCongr G.carrier hB) S.equiv := by
