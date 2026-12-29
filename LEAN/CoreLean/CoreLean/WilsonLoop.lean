@@ -3612,6 +3612,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInnerSchur
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.KillingRealForm
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.SpecialLinear
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.AffineOneForm
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.Indicator
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.RestrictScalars
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.SignedPerm
@@ -3852,6 +3853,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpFunLeft
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SumSq
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.WithLp
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.AffineOneForm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.InvSMul
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Continuity
