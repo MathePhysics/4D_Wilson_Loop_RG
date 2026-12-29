@@ -5,11 +5,12 @@ public import CoreLean.WilsonLoop.Core.BondCurvature
 /-!
 # The bonds which leave a box
 
-A function on the bonds of `ℤ⁴` near the surface of a box vanishes on the bonds outside the box and on the bond at its first corner in the direction `0`. The other bonds which cross
-the surface are joined to this one by plaquettes, two of whose sides are such bonds. So the function is bounded on them by its values on the surface of the box and by its curvature
+Let the bonds of `ℤ⁴` near the surface of a box carry nonnegative numbers, zero on the bonds outside the box and on the bond at its first corner in the direction `0`, such that around each
+plaquette one number is at most the sum of the three others and of `e`. The other bonds which cross the surface are joined to this one by plaquettes, two of whose sides are such bonds. So the
+numbers are bounded on them by those on the surface of the box and by `e`. This holds for the norms of a function with the curvature `e`, and for the distances of two gauge fields
 (the repair of the Core, `lem:box-tree-values`, for the bonds of `𝐁₀` which cross the boundary of `Λ_X`).
 
-* `SurfaceBound.norm_crossing_le`: the bound on the bonds which cross the surface.
+* `SurfaceBound.crossing_le`: the bound on the bonds which cross the surface.
 -/
 
 @[expose] public section
@@ -18,7 +19,7 @@ open Finset
 
 namespace CoreLean.WilsonLoop.BoxOutward
 
-variable {E : Type*} [NormedAddCommGroup E] {ℓ : Fin 4 → ℕ}
+variable {ℓ : Fin 4 → ℕ}
 
 /-- The points of the box `∏ {0, …, ℓ_μ - 1}`. -/
 def Inside (ℓ : Fin 4 → ℕ) (m : Fin 4 → ℤ) : Prop := ∀ ν, 0 ≤ m ν ∧ m ν < ℓ ν
@@ -26,15 +27,16 @@ def Inside (ℓ : Fin 4 → ℕ) (m : Fin 4 → ℤ) : Prop := ∀ ν, 0 ≤ m �
 /-- The points at the distance at most one from the box, and at most one inside it. -/
 def Near (ℓ : Fin 4 → ℕ) (m : Fin 4 → ℤ) : Prop := (∀ ν, -1 ≤ m ν ∧ m ν ≤ ℓ ν) ∧ ∃ ν, m ν ≤ 0 ∨ (ℓ ν : ℤ) - 1 ≤ m ν
 
-/-- The bounds of a function near the surface of a box: at most `κ` on the bonds in the box, zero outside it, with the curvature at most `e`, and zero on the bond at the first corner. -/
-structure SurfaceBound (ℓ : Fin 4 → ℕ) (F : Fin 4 → (Fin 4 → ℤ) → E) (κ e : ℝ) : Prop where
-  inside : ∀ μ m, Near ℓ m → Near ℓ (m + Pi.single μ 1) → Inside ℓ m → Inside ℓ (m + Pi.single μ 1) → ‖F μ m‖ ≤ κ
+/-- The bounds of nonnegative numbers on the bonds near the surface of a box: at most `κ` in the box, zero outside it and on the bond at the first corner, and with the inequality of the four
+bonds of a plaquette. -/
+structure SurfaceBound (ℓ : Fin 4 → ℕ) (F : Fin 4 → (Fin 4 → ℤ) → ℝ) (κ e : ℝ) : Prop where
+  inside : ∀ μ m, Near ℓ m → Near ℓ (m + Pi.single μ 1) → Inside ℓ m → Inside ℓ (m + Pi.single μ 1) → F μ m ≤ κ
   outside : ∀ μ m, Near ℓ m → Near ℓ (m + Pi.single μ 1) → ¬Inside ℓ m → ¬Inside ℓ (m + Pi.single μ 1) → F μ m = 0
   curvature : ∀ μ ν m, μ ≠ ν → Near ℓ m → Near ℓ (m + Pi.single μ 1) → Near ℓ (m + Pi.single ν 1) → Near ℓ (m + Pi.single μ 1 + Pi.single ν 1) →
-    ‖(F ν (m + Pi.single μ 1) - F ν m) - (F μ (m + Pi.single ν 1) - F μ m)‖ ≤ e
+    F μ (m + Pi.single ν 1) ≤ F μ m + F ν (m + Pi.single μ 1) + F ν m + e
   root : F 0 (-Pi.single 0 1) = 0
 
-variable {F : Fin 4 → (Fin 4 → ℤ) → E} {κ e : ℝ}
+variable {F : Fin 4 → (Fin 4 → ℤ) → ℝ} {κ e : ℝ}
 
 /-! ### The points near the surface -/
 
@@ -79,16 +81,14 @@ end Points
 
 /-- One step along a face: the plaquette with the corners `z`, `a`, `b`, `c`, whose sides `(z, a)` and `(b, c)` of the direction `μ` cross the surface. -/
 theorem SurfaceBound.step_le (H : SurfaceBound ℓ F κ e) {μ ν : Fin 4} (hμν : μ ≠ ν) {z a b c : Fin 4 → ℤ} (ha : a = z + Pi.single μ 1) (hb : b = z + Pi.single ν 1)
-    (hc : c = a + Pi.single ν 1) (h₁ : Near ℓ z) (h₂ : Near ℓ a) (h₃ : Near ℓ b) (h₄ : Near ℓ c) (hs : ‖F ν a - F ν z‖ ≤ κ) : ‖F μ b‖ ≤ ‖F μ z‖ + (κ + e) := by
+    (hc : c = a + Pi.single ν 1) (h₁ : Near ℓ z) (h₂ : Near ℓ a) (h₃ : Near ℓ b) (h₄ : Near ℓ c) (hs : F ν a + F ν z ≤ κ) : F μ b ≤ F μ z + (κ + e) := by
   subst ha hb hc
   have h := H.curvature μ ν z hμν h₁ h₂ h₃ h₄
-  have e1 : F μ (z + Pi.single ν 1) = F μ z + ((F ν (z + Pi.single μ 1) - F ν z) - ((F ν (z + Pi.single μ 1) - F ν z) - (F μ (z + Pi.single ν 1) - F μ z))) := by abel
-  rw [e1]
-  exact (norm_add_le _ _).trans (add_le_add le_rfl ((norm_sub_le _ _).trans (add_le_add hs h)))
+  linarith only [h, hs]
 
 /-- One step along a first face. -/
 theorem SurfaceBound.low_step (H : SurfaceBound ℓ F κ e) {μ ν : Fin 4} (hμν : μ ≠ ν) {m : Fin 4 → ℤ} (hm : Inside ℓ m) (hμ : m μ = 0) (hν : 0 < m ν) :
-    ‖F μ (m - Pi.single μ 1)‖ ≤ ‖F μ (m - Pi.single ν 1 - Pi.single μ 1)‖ + (κ + e) := by
+    F μ (m - Pi.single μ 1) ≤ F μ (m - Pi.single ν 1 - Pi.single μ 1) + (κ + e) := by
   have h' := hm.sub hν
   have hμ' : (m - Pi.single ν 1 : Fin 4 → ℤ) μ = 0 := by simp [hμ, hμν]
   have e1 : m = m - Pi.single ν 1 + Pi.single ν 1 := by abel
@@ -97,12 +97,12 @@ theorem SurfaceBound.low_step (H : SurfaceBound ℓ F κ e) {μ ν : Fin 4} (hμ
   have n4 := hm.near (.inl hμ)
   refine H.step_le hμν (a := m - Pi.single ν 1) (c := m) (by abel) (by abel) e1 n1 n2 (hm.near_sub hμ) n4 ?_
   rw [H.outside ν _ n1 (by rw [show m - Pi.single ν 1 - Pi.single μ 1 + Pi.single ν 1 = m - Pi.single μ 1 by abel]; exact hm.near_sub hμ)
-    (not_inside_of_lt (i := μ) (by simp [hμ, hμν])) (not_inside_of_lt (i := μ) (by simp [hμ, hμν])), sub_zero]
+    (not_inside_of_lt (i := μ) (by simp [hμ, hμν])) (not_inside_of_lt (i := μ) (by simp [hμ, hμν])), add_zero]
   exact H.inside ν _ n2 (e1 ▸ n4) h' (e1 ▸ hm)
 
 /-- One step along a last face. -/
 theorem SurfaceBound.high_step (H : SurfaceBound ℓ F κ e) {μ ν : Fin 4} (hμν : μ ≠ ν) {m : Fin 4 → ℤ} (hm : Inside ℓ m) (hμ : m μ = ℓ μ - 1) (hν : 0 < m ν) :
-    ‖F μ m‖ ≤ ‖F μ (m - Pi.single ν 1)‖ + (κ + e) := by
+    F μ m ≤ F μ (m - Pi.single ν 1) + (κ + e) := by
   have h' := hm.sub hν
   have hμ' : (m - Pi.single ν 1 : Fin 4 → ℤ) μ = ℓ μ - 1 := by simp [hμ, hμν]
   have e1 : m = m - Pi.single ν 1 + Pi.single ν 1 := by abel
@@ -112,12 +112,12 @@ theorem SurfaceBound.high_step (H : SurfaceBound ℓ F κ e) {μ ν : Fin 4} (h�
   have n3 := hm.near (.inr hμ)
   have n4 := hm.near_add hμ
   refine H.step_le hμν (a := m - Pi.single ν 1 + Pi.single μ 1) (c := m + Pi.single μ 1) rfl e1 e2 n1 n2 n3 n4 ?_
-  rw [H.outside ν _ n2 (e2 ▸ n4) (not_inside_of_le (i := μ) (by simp [hμ, hμν])) (not_inside_of_le (i := μ) (by simp [hμ, hμν])), zero_sub, norm_neg]
+  rw [H.outside ν _ n2 (e2 ▸ n4) (not_inside_of_le (i := μ) (by simp [hμ, hμν])) (not_inside_of_le (i := μ) (by simp [hμ, hμν])), zero_add]
   exact H.inside ν _ n1 (e1 ▸ n3) h' (e1 ▸ hm)
 
 /-- From a first face to another one at a common point. -/
 theorem SurfaceBound.corner_low_low (H : SurfaceBound ℓ F κ e) {μ ν : Fin 4} (hμν : μ ≠ ν) {m : Fin 4 → ℤ} (hm : Inside ℓ m) (hμ : m μ = 0) (hν : m ν = 0) :
-    ‖F μ (m - Pi.single μ 1)‖ ≤ ‖F ν (m - Pi.single ν 1)‖ + e := by
+    F μ (m - Pi.single μ 1) ≤ F ν (m - Pi.single ν 1) + e := by
   have n1 := hm.near_sub_sub hμν hμ hν
   have e1 : m - Pi.single μ 1 - Pi.single ν 1 + Pi.single μ 1 = m - Pi.single ν 1 := by abel
   have e2 : m - Pi.single μ 1 - Pi.single ν 1 + Pi.single ν 1 = m - Pi.single μ 1 := by abel
@@ -125,12 +125,12 @@ theorem SurfaceBound.corner_low_low (H : SurfaceBound ℓ F κ e) {μ ν : Fin 4
   have o1 : ¬Inside ℓ (m - Pi.single μ 1 - Pi.single ν 1) := not_inside_of_lt (i := μ) (by simp [hμ, hμν])
   have h := H.curvature μ ν _ hμν n1 (e1 ▸ hm.near_sub hν) (by rw [e2]; exact hm.near_sub hμ) (by rw [e1, e3]; exact hm.near (.inl hμ))
   rw [H.outside ν _ n1 (by rw [e2]; exact hm.near_sub hμ) o1 (by rw [e2]; exact not_inside_of_lt (i := μ) (by simp [hμ])),
-    H.outside μ _ n1 (e1 ▸ hm.near_sub hν) o1 (by rw [e1]; exact not_inside_of_lt (i := ν) (by simp [hν])), e1, e2, sub_zero, sub_zero] at h
-  exact (norm_le_norm_add_norm_sub _ _).trans (add_le_add le_rfl h)
+    H.outside μ _ n1 (e1 ▸ hm.near_sub hν) o1 (by rw [e1]; exact not_inside_of_lt (i := ν) (by simp [hν])), e1, e2, zero_add, add_zero] at h
+  exact h
 
 /-- From a last face to a first one at a common point. -/
 theorem SurfaceBound.corner_high_low (H : SurfaceBound ℓ F κ e) {μ ν : Fin 4} (hμν : μ ≠ ν) {m : Fin 4 → ℤ} (hm : Inside ℓ m) (hμ : m μ = ℓ μ - 1) (hν : m ν = 0) :
-    ‖F μ m‖ ≤ ‖F ν (m - Pi.single ν 1)‖ + e := by
+    F μ m ≤ F ν (m - Pi.single ν 1) + e := by
   have n1 := hm.near_sub hν
   have e1 : m - Pi.single ν 1 + Pi.single μ 1 = m + Pi.single μ 1 - Pi.single ν 1 := by abel
   have e2 : m - Pi.single ν 1 + Pi.single ν 1 = m := by abel
@@ -139,10 +139,8 @@ theorem SurfaceBound.corner_high_low (H : SurfaceBound ℓ F κ e) {μ ν : Fin 
   have o2 : ¬Inside ℓ (m + Pi.single μ 1 - Pi.single ν 1) := not_inside_of_le (i := μ) (by simp [hμ, hμν])
   have h := H.curvature μ ν _ hμν n1 (e1 ▸ n2) (by rw [e2]; exact hm.near (.inr hμ)) (by rw [e1, e3]; exact hm.near_add hμ)
   rw [e1, e2, H.outside ν _ n2 (by rw [e3]; exact hm.near_add hμ) o2 (by rw [e3]; exact not_inside_of_le (i := μ) (by simp [hμ])),
-    H.outside μ _ n1 (e1 ▸ n2) (not_inside_of_lt (i := ν) (by simp [hν])) (by rw [e1]; exact o2), sub_zero, zero_sub] at h
-  have h2 := norm_le_norm_add_norm_sub (-F ν (m - Pi.single ν 1)) (F μ m)
-  rw [norm_neg] at h2
-  exact h2.trans (add_le_add le_rfl h)
+    H.outside μ _ n1 (e1 ▸ n2) (not_inside_of_lt (i := ν) (by simp [hν])) (by rw [e1]; exact o2), zero_add, zero_add] at h
+  exact h
 
 /-! ### The bounds -/
 
@@ -155,8 +153,8 @@ theorem sum_sub_single (m : Fin 4 → ℤ) (ν : Fin 4) : ∑ i, (m - Pi.single 
   simp [sum_sub_distrib]
 
 /-- **The first faces**: the bonds from outside the box to a point `m` with `m_μ = 0`. -/
-theorem SurfaceBound.norm_low_le (H : SurfaceBound ℓ F κ e) (hκ : 0 ≤ κ) (he : 0 ≤ e) (s : ℕ) :
-    ∀ (μ : Fin 4) (m : Fin 4 → ℤ), Inside ℓ m → m μ = 0 → ∑ ν, m ν = s → ‖F μ (m - Pi.single μ 1)‖ ≤ (s + 1) * (κ + e) := by
+theorem SurfaceBound.low_le (H : SurfaceBound ℓ F κ e) (hκ : 0 ≤ κ) (he : 0 ≤ e) (s : ℕ) :
+    ∀ (μ : Fin 4) (m : Fin 4 → ℤ), Inside ℓ m → m μ = 0 → ∑ ν, m ν = s → F μ (m - Pi.single μ 1) ≤ (s + 1) * (κ + e) := by
   induction s with
   | zero =>
     intro μ m hm hμ hs
@@ -165,7 +163,7 @@ theorem SurfaceBound.norm_low_le (H : SurfaceBound ℓ F κ e) (hκ : 0 ≤ κ) 
       have h1 := (sum_eq_zero_iff_of_nonneg fun ν _ => (hm ν).1).1 (by exact_mod_cast hs) ν (mem_univ ν)
       simpa using h1
     subst h0
-    have hr : ‖F 0 (0 - Pi.single 0 1)‖ = 0 := by rw [zero_sub, H.root, norm_zero]
+    have hr : F 0 (0 - Pi.single 0 1) = 0 := by rw [zero_sub, H.root]
     by_cases hμ0 : μ = 0
     · subst hμ0
       rw [hr]
@@ -184,14 +182,14 @@ theorem SurfaceBound.norm_low_le (H : SurfaceBound ℓ F κ e) (hκ : 0 ≤ κ) 
     linarith only [h1]
 
 /-- **The last faces**: the bonds from a point `m` with `m_μ = ℓ_μ - 1` out of the box. -/
-theorem SurfaceBound.norm_high_le (H : SurfaceBound ℓ F κ e) (hκ : 0 ≤ κ) (he : 0 ≤ e) (s : ℕ) :
-    ∀ (μ : Fin 4) (m : Fin 4 → ℤ), Inside ℓ m → m μ = ℓ μ - 1 → ∑ ν, m ν = s → ‖F μ m‖ ≤ (s + 2) * (κ + e) := by
+theorem SurfaceBound.high_le (H : SurfaceBound ℓ F κ e) (hκ : 0 ≤ κ) (he : 0 ≤ e) (s : ℕ) :
+    ∀ (μ : Fin 4) (m : Fin 4 → ℤ), Inside ℓ m → m μ = ℓ μ - 1 → ∑ ν, m ν = s → F μ m ≤ (s + 2) * (κ + e) := by
   induction s with
   | zero =>
     intro μ m hm hμ hs
     obtain ⟨ν, hν⟩ : ∃ ν, μ ≠ ν := ⟨if μ = 0 then 1 else 0, by split_ifs with h <;> simp [h]⟩
     have h1 := (sum_eq_zero_iff_of_nonneg fun ν _ => (hm ν).1).1 (by exact_mod_cast hs) ν (mem_univ ν)
-    have h2 := H.norm_low_le hκ he 0 ν m hm h1 hs
+    have h2 := H.low_le hκ he 0 ν m hm h1 hs
     refine (H.corner_high_low hν hm hμ h1).trans ?_
     push_cast at h2 ⊢
     linarith only [h2, hκ]
@@ -206,14 +204,14 @@ theorem SurfaceBound.norm_high_le (H : SurfaceBound ℓ F κ e) (hκ : 0 ≤ κ)
     · push Not at h
       obtain ⟨ν, hν⟩ : ∃ ν, μ ≠ ν := ⟨if μ = 0 then 1 else 0, by split_ifs with h <;> simp [h]⟩
       have h1 : m ν = 0 := le_antisymm (h ν hν) (hm ν).1
-      have h2 := H.norm_low_le hκ he (s + 1) ν m hm h1 hs
+      have h2 := H.low_le hκ he (s + 1) ν m hm h1 hs
       refine (H.corner_high_low hν hm hμ h1).trans ?_
       push_cast at h2 ⊢
       linarith only [h2, hκ]
 
 /-- **The bonds which cross the surface of a box** are bounded by the values in the box and by the curvature, with a factor of the order of the sides of the box. -/
-theorem SurfaceBound.norm_crossing_le (H : SurfaceBound ℓ F κ e) (hκ : 0 ≤ κ) (he : 0 ≤ e) {K : ℕ} (hK : ∀ ν, ℓ ν ≤ K) {μ : Fin 4} {m : Fin 4 → ℤ}
-    (h : (Inside ℓ m ∧ ¬Inside ℓ (m + Pi.single μ 1)) ∨ (¬Inside ℓ m ∧ Inside ℓ (m + Pi.single μ 1))) : ‖F μ m‖ ≤ (4 * K + 2) * (κ + e) := by
+theorem SurfaceBound.crossing_le (H : SurfaceBound ℓ F κ e) (hκ : 0 ≤ κ) (he : 0 ≤ e) {K : ℕ} (hK : ∀ ν, ℓ ν ≤ K) {μ : Fin 4} {m : Fin 4 → ℤ}
+    (h : (Inside ℓ m ∧ ¬Inside ℓ (m + Pi.single μ 1)) ∨ (¬Inside ℓ m ∧ Inside ℓ (m + Pi.single μ 1))) : F μ m ≤ (4 * K + 2) * (κ + e) := by
   have hsum : ∀ m', Inside ℓ m' → ∃ s : ℕ, ∑ ν, m' ν = s ∧ s ≤ 4 * K := fun m' hm' => by
     have h1 := sum_nonneg fun ν (_ : ν ∈ univ) => (hm' ν).1
     refine ⟨(∑ ν, m' ν).toNat, (Int.toNat_of_nonneg h1).symm, ?_⟩
@@ -228,7 +226,7 @@ theorem SurfaceBound.norm_crossing_le (H : SurfaceBound ℓ F κ e) (hκ : 0 ≤
       have := h1 i
       rcases eq_or_ne i μ with rfl | h <;> simp_all <;> omega
     obtain ⟨s, hs, hsK⟩ := hsum m h1
-    refine (H.norm_high_le hκ he s μ m h1 hμ hs).trans (mul_le_mul_of_nonneg_right ?_ hc)
+    refine (H.high_le hκ he s μ m h1 hμ hs).trans (mul_le_mul_of_nonneg_right ?_ hc)
     have : (s : ℝ) ≤ 4 * K := by exact_mod_cast hsK
     linarith only [this]
   · have hμ : (m + Pi.single μ 1 : Fin 4 → ℤ) μ = 0 := by
@@ -237,7 +235,7 @@ theorem SurfaceBound.norm_crossing_le (H : SurfaceBound ℓ F κ e) (hκ : 0 ≤
       have := h2 i
       rcases eq_or_ne i μ with rfl | h <;> simp_all <;> omega
     obtain ⟨s, hs, hsK⟩ := hsum _ h2
-    have h3 := H.norm_low_le hκ he s μ _ h2 hμ hs
+    have h3 := H.low_le hκ he s μ _ h2 hμ hs
     rw [add_sub_cancel_right] at h3
     refine h3.trans (mul_le_mul_of_nonneg_right ?_ hc)
     have : (s : ℝ) ≤ 4 * K := by exact_mod_cast hsK

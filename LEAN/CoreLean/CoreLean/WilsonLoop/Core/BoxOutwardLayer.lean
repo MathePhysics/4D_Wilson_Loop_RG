@@ -13,7 +13,8 @@ public import CoreLean.SFBoundsSetup
 The bonds of the lattice `T^{(n)}` from a point of the box `Λ_X` to a point outside it belong to `𝐁₀`. A function on the bonds near the surface of a box of the torus which vanishes on
 the bonds outside the box and on the root of the tree of the box is bounded on them by its values in the box and by its curvature.
 
-* `norm_outward_le`: the bound.
+* `outward_box_le`: the bound for nonnegative numbers on the bonds, in the coordinates of the box.
+* `norm_outward_le`: the bound of a function by its curvature.
 * `Scales.IsLayerBoxes.sq_norm_outward_le_of_form`: the bound by the curvature of a form whose averages are the function.
 -/
 
@@ -104,6 +105,64 @@ theorem BoxOutward.Near.exists_near {x₀ : Site M} {ℓ : Fin 4 → ℕ} (hℓ 
         · rw [Function.update_self, abs_le]; omega
         · rw [Function.update_of_ne hi]; simp
 
+/-- **The bonds which leave a box of the torus, for nonnegative numbers.** Let `D` contain the points near the surface of the box at `x₀` with the sides `ℓ`, of at most `K` points. Let the
+numbers `f` on the bonds of `D` be at most `κ` on those with both ends in the box, zero on those with no end in it and on its root, and let one number around each plaquette be at most the sum
+of the three others and of `e`. Then `f ≤ (4K + 2)(κ + e)` on the bonds with one end in the box. -/
+theorem outward_box_le {x₀ : Site M} {ℓ : Fin 4 → ℕ} (hℓ : ∀ μ, ℓ μ < M) (h1 : ∀ μ, 1 ≤ ℓ μ) {K : ℕ} (hK : ∀ μ, ℓ μ ≤ K) {D : Finset (Site M)} (hD : ∀ m, Near ℓ m → ofs x₀ m ∈ D)
+    {f : Fin 4 × Site M → ℝ} {κ e : ℝ} (hκ : 0 ≤ κ) (he : 0 ≤ e) (hin : ∀ b ∈ bondsIn D, b.2 ∈ Cubes.box x₀ ℓ → b.2 + unit M b.1 ∈ Cubes.box x₀ ℓ → f b ≤ κ)
+    (hout : ∀ b ∈ bondsIn D, b.2 ∉ Cubes.box x₀ ℓ → b.2 + unit M b.1 ∉ Cubes.box x₀ ℓ → f b = 0)
+    (hcurv : ∀ μ ν x, μ ≠ ν → x ∈ D → x + unit M μ ∈ D → x + unit M ν ∈ D → x + unit M μ + unit M ν ∈ D → f (μ, x + unit M ν) ≤ f (μ, x) + f (ν, x + unit M μ) + f (ν, x) + e)
+    (hroot : ∀ b ∈ axialRoot (Cubes.box x₀ ℓ), f b = 0) {μ : Fin 4} {y : Site M}
+    (hb : (y ∈ Cubes.box x₀ ℓ ∧ y + unit M μ ∉ Cubes.box x₀ ℓ) ∨ (y ∉ Cubes.box x₀ ℓ ∧ y + unit M μ ∈ Cubes.box x₀ ℓ)) : f (μ, y) ≤ (4 * K + 2) * (κ + e) := by
+  have shift : ∀ (m : Fin 4 → ℤ) μ, ofs x₀ (m + Pi.single μ 1) = ofs x₀ m + unit M μ := fun m μ => by rw [ofs_add_single, one_smul]
+  have bD : ∀ μ m, Near ℓ m → Near ℓ (m + Pi.single μ 1) → (μ, ofs x₀ m) ∈ bondsIn D := fun μ m h2 h3 => mem_bondsIn.2 ⟨hD m h2, by rw [← shift]; exact hD _ h3⟩
+  have H : SurfaceBound ℓ (fun μ m => f (μ, ofs x₀ m)) κ e := by
+    refine ⟨fun μ m n1 n2 i1 i2 => ?_, fun μ m n1 n2 i1 i2 => ?_, fun μ ν m hμν n1 n2 n3 n4 => ?_, ?_⟩
+    · exact hin _ (bD μ m n1 n2) ((ofs_mem_box_iff hℓ n1.1).2 i1) (by rw [← shift]; exact (ofs_mem_box_iff hℓ n2.1).2 i2)
+    · exact hout _ (bD μ m n1 n2) (fun h => i1 ((ofs_mem_box_iff hℓ n1.1).1 h)) (by rw [← shift]; exact fun h => i2 ((ofs_mem_box_iff hℓ n2.1).1 h))
+    · have c2 := hD _ n2
+      have c3 := hD _ n3
+      have c4 := hD _ n4
+      rw [shift] at c2 c3
+      rw [shift, shift] at c4
+      have h := hcurv μ ν _ hμν (hD _ n1) c2 c3 c4
+      rwa [← shift, ← shift] at h
+    · refine hroot _ ?_
+      have h3 := (sub_unit_mem_axialRoot_box_iff (x₀ := x₀) hℓ (m' := fun _ => 0) (fun μ => h1 μ) 0).2 ⟨rfl, fun _ => rfl⟩
+      have h4 : ofs x₀ (-Pi.single 0 1) = pt x₀ (fun _ => 0) - unit M 0 := by
+        rw [eq_sub_iff_add_eq, ← shift, neg_add_cancel]
+        funext i; simp [ofs, CoreLean.pt]
+      rwa [h4]
+  have toInt : ∀ y ∈ Cubes.box x₀ ℓ, ∃ m, Inside ℓ m ∧ y = ofs x₀ m := fun y hy => by
+    obtain ⟨m', h2, -, rfl⟩ := exists_pt_eq_of_mem_box hy
+    exact ⟨fun ν => m' ν, fun ν => ⟨Int.natCast_nonneg _, Int.ofNat_lt.2 (h2 ν)⟩, by funext i; simp [ofs, CoreLean.pt]⟩
+  rcases hb with ⟨hy, hy'⟩ | ⟨hy, hy'⟩
+  · obtain ⟨m, hm, rfl⟩ := toInt y hy
+    refine H.crossing_le hκ he hK (Or.inl ⟨hm, fun h => hy' ?_⟩)
+    rw [← shift]
+    exact (ofs_mem_box_iff hℓ fun ν => by have := h ν; omega).2 h
+  · obtain ⟨m, hm, hm'⟩ := toInt _ hy'
+    have e1 : m - Pi.single μ 1 + Pi.single μ 1 = m := sub_add_cancel _ _
+    have e2 : y = ofs x₀ (m - Pi.single μ 1) := by
+      refine add_right_cancel (b := unit M μ) ?_
+      rw [← shift, e1, hm']
+    rw [e2]
+    refine H.crossing_le hκ he hK (Or.inr ⟨fun h => hy ?_, by rw [e1]; exact hm⟩)
+    rw [e2]
+    exact (ofs_mem_box_iff hℓ fun ν => by have := h ν; omega).2 h
+
+/-- The points at the distance at most one from a box and from its complement are those near its surface, in the coordinates of a symmetry. -/
+theorem ofs_mem_image_of_near (Γ : LatticeSymm M) {A D : Finset (Site M)} {x₀ : Site M} {ℓ : Fin 4 → ℕ} (hℓ : ∀ μ, ℓ μ < M) (h1 : ∀ μ, 1 ≤ ℓ μ) (hA : A.image Γ.site = Cubes.box x₀ ℓ)
+    (hD : ∀ y, (∃ y' ∈ A, dinf y' y ≤ 1) → (∃ y' ∉ A, dinf y' y ≤ 1) → y ∈ D) (m : Fin 4 → ℤ) (hm : Near ℓ m) : ofs x₀ m ∈ D.image Γ.site := by
+  have memA : ∀ x, Γ.site x ∈ Cubes.box x₀ ℓ ↔ x ∈ A := fun x => by rw [← hA]; exact Γ.site_mem_image_site
+  obtain ⟨⟨y, hy, hy1⟩, z, hz, hz1⟩ := hm.exists_near (x₀ := x₀) hℓ h1
+  obtain ⟨x, hx⟩ : ∃ x, Γ.site x = ofs x₀ m := Γ.siteEquiv.surjective _
+  obtain ⟨y, rfl⟩ : ∃ y', Γ.site y' = y := Γ.siteEquiv.surjective _
+  obtain ⟨z, rfl⟩ : ∃ z', Γ.site z' = z := Γ.siteEquiv.surjective _
+  rw [← hx, LatticeSymm.dinf_site] at hy1 hz1
+  rw [← hx]
+  exact mem_image_of_mem _ (hD x ⟨y, (memA y).1 hy, hy1⟩ ⟨z, fun h => hz ((memA z).2 h), hz1⟩)
+
 /-- **The bonds which leave a box of the torus.** Let `A` be a box with sides of at most `K` points, shorter than the torus, in the coordinates of a symmetry `Γ`, and `D` a set which
 contains the points at the distance at most one from `A` and from its complement. Let `B` be at most `κ` on the bonds of `D` with both ends in `A`, zero on those with no end in `A` and
 on the root of the tree of `A`, and let its curvature in `D` have the energy at most `e²`. Then `‖B‖ ≤ (4K + 2)(κ + e)` on the bonds with one end in `A`. -/
@@ -116,101 +175,47 @@ theorem norm_outward_le (Γ : LatticeSymm M) {A D : Finset (Site M)} {x₀ : Sit
   obtain ⟨B', hB'⟩ : ∃ B', B' = Γ.fieldEquiv E B := ⟨_, rfl⟩
   have hBn : ∀ a, ‖B' (Γ.imageBond a)‖ = ‖B a‖ := fun a => by rw [hB', Γ.fieldEquiv_apply_imageBond, Γ.norm_dirSign_smul]
   have memA : ∀ x, Γ.site x ∈ Cubes.box x₀ ℓ ↔ x ∈ A := fun x => by rw [← hA]; exact Γ.site_mem_image_site
-  have memD : ∀ a, Γ.imageBond a ∈ bondsIn (D.image Γ.site) ↔ a ∈ bondsIn D := fun a =>
-    Γ.imageBond_mem_bondsIn_iff (W := D.image Γ.site) (W' := D) (fun x => Γ.site_mem_image_site.symm) a
-  have near : ∀ m, Near ℓ m → ofs x₀ m ∈ D.image Γ.site := fun m hm => by
-    obtain ⟨⟨y, hy, hy1⟩, z, hz, hz1⟩ := hm.exists_near (x₀ := x₀) hℓ h1
-    obtain ⟨x, hx⟩ : ∃ x, Γ.site x = ofs x₀ m := Γ.siteEquiv.surjective _
-    obtain ⟨y, rfl⟩ : ∃ y', Γ.site y' = y := Γ.siteEquiv.surjective _
-    obtain ⟨z, rfl⟩ : ∃ z', Γ.site z' = z := Γ.siteEquiv.surjective _
-    rw [← hx, LatticeSymm.dinf_site] at hy1 hz1
-    rw [← hx]
-    exact mem_image_of_mem _ (hD x ⟨y, (memA y).1 hy, hy1⟩ ⟨z, fun h => hz ((memA z).2 h), hz1⟩)
-  have shift : ∀ (m : Fin 4 → ℤ) μ, ofs x₀ (m + Pi.single μ 1) = ofs x₀ m + unit M μ := fun m μ => by rw [ofs_add_single, one_smul]
+  have pre : ∀ a : Fin 4 × Site M, ∃ a', Γ.imageBond a' = a := fun a => ⟨Γ.preBond a, Γ.imageBond_preBond a⟩
+  have memD : ∀ a, Γ.imageBond a ∈ bondsIn (D.image Γ.site) → a ∈ bondsIn D := fun a =>
+    (Γ.imageBond_mem_bondsIn_iff (W := D.image Γ.site) (W' := D) (fun x => Γ.site_mem_image_site.symm) a).1
   have ibox : ∀ a, Γ.imageBond a ∈ bondsIn (Cubes.box x₀ ℓ) ↔ a ∈ bondsIn A := fun a =>
     Γ.imageBond_mem_bondsIn_iff (W := Cubes.box x₀ ℓ) (W' := A) (fun x => (memA x).symm) a
   have icompl : ∀ a, Γ.imageBond a ∈ bondsIn (Cubes.box x₀ ℓ)ᶜ ↔ a ∈ bondsIn Aᶜ := fun a =>
     Γ.imageBond_mem_bondsIn_iff (W := (Cubes.box x₀ ℓ)ᶜ) (W' := Aᶜ) (fun x => by rw [mem_compl, mem_compl, memA]) a
-  have pre : ∀ a : Fin 4 × Site M, ∃ a', Γ.imageBond a' = a := fun a => ⟨Γ.preBond a, Γ.imageBond_preBond a⟩
-  have bD : ∀ μ m, Near ℓ m → Near ℓ (m + Pi.single μ 1) → (μ, ofs x₀ m) ∈ bondsIn (D.image Γ.site) := fun μ m h2 h3 =>
-    mem_bondsIn.2 ⟨near m h2, by rw [← shift]; exact near _ h3⟩
   have hcu : ∀ p ∈ plaquettesIn (D.image Γ.site), ‖bondCurvature B' p.2.1 p.2.2 p.1‖ ≤ e := fun p hp => by
     refine le_of_sq_le_sq ?_ he
     rw [← curvatureEnergyOn_fieldEquiv Γ, ← hB'] at hcurv
     exact (single_le_sum (f := fun p : Site M × Fin 4 × Fin 4 => ‖bondCurvature B' p.2.1 p.2.2 p.1‖ ^ 2) (fun _ _ => sq_nonneg _) hp).trans hcurv
-  have H : SurfaceBound ℓ (fun μ m => B' (μ, ofs x₀ m)) κ e := by
-    refine ⟨fun μ m n1 n2 i1 i2 => ?_, fun μ m n1 n2 i1 i2 => ?_, fun μ ν m hμν n1 n2 n3 n4 => ?_, ?_⟩
-    · have h2 : (μ, ofs x₀ m) ∈ bondsIn (Cubes.box x₀ ℓ) := mem_bondsIn.2 ⟨(ofs_mem_box_iff hℓ n1.1).2 i1, by rw [← shift]; exact (ofs_mem_box_iff hℓ n2.1).2 i2⟩
-      have h3 := bD μ m n1 n2
-      obtain ⟨a, ha⟩ := pre (μ, ofs x₀ m)
-      rw [← ha] at h2 h3 ⊢
-      have h4 := mem_bondsIn.1 ((ibox a).1 h2)
-      rw [hBn]
-      exact hin a ((memD a).1 h3) h4.1 h4.2
-    · have h2 : (μ, ofs x₀ m) ∈ bondsIn (Cubes.box x₀ ℓ)ᶜ :=
-        mem_bondsIn.2 ⟨mem_compl.2 fun h => i1 ((ofs_mem_box_iff hℓ n1.1).1 h), mem_compl.2 (by rw [← shift]; exact fun h => i2 ((ofs_mem_box_iff hℓ n2.1).1 h))⟩
-      have h3 := bD μ m n1 n2
-      obtain ⟨a, ha⟩ := pre (μ, ofs x₀ m)
-      rw [← ha] at h2 h3 ⊢
-      have h4 := mem_bondsIn.1 ((icompl a).1 h2)
-      rw [← norm_eq_zero, hBn, hout a ((memD a).1 h3) (mem_compl.1 h4.1) (mem_compl.1 h4.2), norm_zero]
-    · have c1 := near _ n1
-      have c2 := near _ n2
-      have c3 := near _ n3
-      have c4 := near _ n4
-      rw [shift] at c2 c3
-      rw [shift, shift] at c4
-      have e1 : (B' (ν, ofs x₀ (m + Pi.single μ 1)) - B' (ν, ofs x₀ m)) - (B' (μ, ofs x₀ (m + Pi.single ν 1)) - B' (μ, ofs x₀ m)) = bondCurvature B' μ ν (ofs x₀ m) := by
-        rw [shift, shift]; rfl
-      rw [e1]
-      rcases lt_or_gt_of_ne hμν with h2 | h2
-      · exact hcu (ofs x₀ m, μ, ν) (mem_plaquettesIn_of_corners h2 c1 c2 c3 c4)
-      · rw [bondCurvature_swap, norm_neg]
-        exact hcu (ofs x₀ m, ν, μ) (mem_plaquettesIn_of_corners h2 c1 c3 c2 (by rwa [add_right_comm] at c4))
-    · have h2 : ((0 : Fin 4), ofs x₀ (-Pi.single 0 1)) ∈ axialRoot (Cubes.box x₀ ℓ) := by
-        have h3 := (sub_unit_mem_axialRoot_box_iff (x₀ := x₀) hℓ (m' := fun _ => 0) (fun μ => h1 μ) 0).2 ⟨rfl, fun _ => rfl⟩
-        have h4 : ofs x₀ (-Pi.single 0 1) = pt x₀ (fun _ => 0) - unit M 0 := by
-          rw [eq_sub_iff_add_eq, ← shift, neg_add_cancel]
-          funext i; simp [ofs, CoreLean.pt]
-        rwa [h4]
-      obtain ⟨a, ha⟩ := pre ((0 : Fin 4), ofs x₀ (-Pi.single 0 1))
-      change B' ((0 : Fin 4), ofs x₀ (-Pi.single 0 1)) = 0
-      rw [← ha] at h2 ⊢
-      rw [← norm_eq_zero, hBn, hroot a ((LatticeSymm.mem_pullbackBonds _).2 (by rwa [hA])), norm_zero]
-  have hb1 : Γ.imageBond b ∉ bondsIn (Cubes.box x₀ ℓ) := fun h => by
-    have h2 := mem_bondsIn.1 ((ibox b).1 h)
-    rcases hb with h3 | h3
-    · exact h3.2 h2.2
-    · exact h3.1 h2.1
-  have hb2 : Γ.imageBond b ∉ bondsIn (Cubes.box x₀ ℓ)ᶜ := fun h => by
-    have h2 := mem_bondsIn.1 ((icompl b).1 h)
-    rcases hb with h3 | h3
-    · exact mem_compl.1 h2.1 h3.1
-    · exact mem_compl.1 h2.2 h3.2
   rw [← hBn b]
-  obtain ⟨⟨μ, y⟩, hy⟩ : ∃ a, a = Γ.imageBond b := ⟨_, rfl⟩
-  rw [← hy] at hb1 hb2 ⊢
-  have toInt : ∀ y ∈ Cubes.box x₀ ℓ, ∃ m, Inside ℓ m ∧ y = ofs x₀ m := fun y hy => by
-    obtain ⟨m', h2, -, rfl⟩ := exists_pt_eq_of_mem_box hy
-    exact ⟨fun ν => m' ν, fun ν => ⟨Int.natCast_nonneg _, Int.ofNat_lt.2 (h2 ν)⟩, by funext i; simp [ofs, CoreLean.pt]⟩
-  by_cases hyA : y ∈ Cubes.box x₀ ℓ
-  · obtain ⟨m, hm, rfl⟩ := toInt y hyA
-    refine H.norm_crossing_le hκ he hK (Or.inl ⟨hm, fun h => hb1 (mem_bondsIn.2 ⟨hyA, ?_⟩)⟩)
-    change ofs x₀ m + unit M μ ∈ _
-    rw [← shift]
-    exact (ofs_mem_box_iff hℓ fun ν => by have := h ν; omega).2 h
-  · have hyA' : y + unit M μ ∈ Cubes.box x₀ ℓ := by
-      by_contra h
-      exact hb2 (mem_bondsIn.2 ⟨mem_compl.2 hyA, mem_compl.2 h⟩)
-    obtain ⟨m, hm, hm'⟩ := toInt _ hyA'
-    have e1 : m - Pi.single μ 1 + Pi.single μ 1 = m := sub_add_cancel _ _
-    have e2 : y = ofs x₀ (m - Pi.single μ 1) := by
-      refine add_right_cancel (b := unit M μ) ?_
-      rw [← shift, e1, hm']
-    rw [e2]
-    refine H.norm_crossing_le hκ he hK (Or.inr ⟨fun h => hyA ?_, by rw [e1]; exact hm⟩)
-    rw [e2]
-    exact (ofs_mem_box_iff hℓ fun ν => by have := h ν; omega).2 h
+  refine outward_box_le hℓ h1 hK (ofs_mem_image_of_near Γ hℓ h1 hA hD) (f := fun a => ‖B' a‖) hκ he (fun a ha i1 i2 => ?_) (fun a ha i1 i2 => ?_) (fun μ ν x hμν c1 c2 c3 c4 => ?_)
+    (fun a ha => ?_) (μ := (Γ.imageBond b).1) (y := (Γ.imageBond b).2) ?_
+  · obtain ⟨a, rfl⟩ := pre a
+    have h4 := mem_bondsIn.1 ((ibox a).1 (mem_bondsIn.2 ⟨i1, i2⟩))
+    exact (hBn a).trans_le (hin a (memD a ha) h4.1 h4.2)
+  · obtain ⟨a, rfl⟩ := pre a
+    have h4 := mem_bondsIn.1 ((icompl a).1 (mem_bondsIn.2 ⟨mem_compl.2 i1, mem_compl.2 i2⟩))
+    exact (hBn a).trans (by rw [hout a (memD a ha) (mem_compl.1 h4.1) (mem_compl.1 h4.2), norm_zero])
+  · have h : ‖(B' (ν, x + unit M μ) - B' (ν, x)) - (B' (μ, x + unit M ν) - B' (μ, x))‖ ≤ e := by
+      change ‖bondCurvature B' μ ν x‖ ≤ e
+      rcases lt_or_gt_of_ne hμν with h2 | h2
+      · exact hcu (x, μ, ν) (mem_plaquettesIn_of_corners h2 c1 c2 c3 c4)
+      · rw [bondCurvature_swap, norm_neg]
+        exact hcu (x, ν, μ) (mem_plaquettesIn_of_corners h2 c1 c3 c2 (by rwa [add_right_comm] at c4))
+    have e1 : B' (μ, x + unit M ν) = B' (μ, x) + B' (ν, x + unit M μ) - B' (ν, x) - ((B' (ν, x + unit M μ) - B' (ν, x)) - (B' (μ, x + unit M ν) - B' (μ, x))) := by abel
+    change ‖B' (μ, x + unit M ν)‖ ≤ _
+    rw [e1]
+    exact (norm_sub_le _ _).trans (add_le_add ((norm_sub_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)) h)
+  · obtain ⟨a, rfl⟩ := pre a
+    exact (hBn a).trans (by rw [hroot a ((LatticeSymm.mem_pullbackBonds _).2 (by rwa [hA])), norm_zero])
+  · have hb1 : Γ.imageBond b ∉ bondsIn (Cubes.box x₀ ℓ) := fun h => by
+      have h2 := mem_bondsIn.1 ((ibox b).1 h)
+      exact hb.elim (fun h3 => h3.2 h2.2) fun h3 => h3.1 h2.1
+    have hb2 : Γ.imageBond b ∉ bondsIn (Cubes.box x₀ ℓ)ᶜ := fun h => by
+      have h2 := mem_bondsIn.1 ((icompl b).1 h)
+      exact hb.elim (fun h3 => mem_compl.1 h2.1 h3.1) fun h3 => mem_compl.1 h2.2 h3.2
+    by_cases hy : (Γ.imageBond b).2 ∈ Cubes.box x₀ ℓ
+    · exact Or.inl ⟨hy, fun h => hb1 (mem_bondsIn.2 ⟨hy, h⟩)⟩
+    · exact Or.inr ⟨hy, by_contra fun h => hb2 (mem_bondsIn.2 ⟨mem_compl.2 hy, mem_compl.2 h⟩)⟩
 
 /-! ### The bound by the curvature of a form -/
 

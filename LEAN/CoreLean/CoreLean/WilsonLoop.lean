@@ -357,6 +357,7 @@ public import CoreLean.WilsonLoop.Core.BoxExtension
 public import CoreLean.WilsonLoop.Core.BoxExtensionNumbers
 public import CoreLean.WilsonLoop.Core.BoxFactorCovariance
 public import CoreLean.WilsonLoop.Core.BoxFieldLocality
+public import CoreLean.WilsonLoop.Core.BoxFieldSize
 public import CoreLean.WilsonLoop.Core.BoxFirstOrderComparison
 public import CoreLean.WilsonLoop.Core.BoxFluctuation
 public import CoreLean.WilsonLoop.Core.BoxFluctuationAction
