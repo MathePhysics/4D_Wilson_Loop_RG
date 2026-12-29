@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserNear
 public import CoreLean.WilsonLoop.Core.ExpansionFamilyLocality
+public import CoreLean.WilsonLoop.Core.FinerSecondOrder
 public import CoreLean.WilsonLoop.Core.SupportMovedMinimiser
 
 /-!
