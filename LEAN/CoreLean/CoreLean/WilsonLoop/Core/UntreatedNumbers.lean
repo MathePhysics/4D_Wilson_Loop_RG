@@ -67,30 +67,29 @@ namespace AdmissibleConstants
 
 variable (a : AdmissibleConstants)
 
-/-- **The costs of all the orders** (Core, the proof of `lem:untreated-factor`, step (6)): `N + 1` orders with the costs `4Cℓ^{4r+1} + 3` cost at most `c ℓ^{2p₁-14r}` for small couplings, as `N ≤ C log ℓ` and
-`18r + 1 < 2p₁`. -/
-theorem exists_depth_mul_le {L : ℕ} (hL : 1 < L) (hp : 18 * a.r + 1 < 2 * a.p₁) {C c : ℝ} (hC : 0 ≤ C) (hc : 0 < c) :
+/-- **The costs of all the orders** (Core, the proof of `lem:untreated-factor`, step (6)): `N + 1` orders with the costs `4Cℓ^e + 3` cost at most `c ℓ^{2p₁-14r}` for small couplings, as `N ≤ C log ℓ` and
+`14r + e < 2p₁`. -/
+theorem exists_depth_mul_le {L : ℕ} (hL : 1 < L) {e : ℝ} (he : 0 ≤ e) (hp : 14 * a.r + e < 2 * a.p₁) {C c : ℝ} (hC : 0 ≤ C) (hc : 0 < c) :
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ → ĝ S.k ≤ γ → S.L = L → ∀ n ≤ S.k,
-      ((S.depth a ĝ n : ℝ) + 1) * (4 * (C * Real.log (ĝ n ^ (-2 : ℤ)) ^ (4 * a.r + 1)) + 3) ≤ c * Real.log (ĝ n ^ (-2 : ℤ)) ^ (2 * a.p₁ - 14 * a.r) := by
-  filter_upwards [a.eventually_mul_depth_le_rpow hL (2 * (4 * C + 3) / c) (q := 2 * a.p₁ - 14 * a.r - (4 * a.r + 1)) (by linarith only [hp]), a.eventually_forall_log_ref (eventually_ge_atTop 1)] with γ h1 h2 S ĝ hS hg hSL n hn
+      ((S.depth a ĝ n : ℝ) + 1) * (4 * (C * Real.log (ĝ n ^ (-2 : ℤ)) ^ e) + 3) ≤ c * Real.log (ĝ n ^ (-2 : ℤ)) ^ (2 * a.p₁ - 14 * a.r) := by
+  filter_upwards [a.eventually_mul_depth_le_rpow hL (2 * (4 * C + 3) / c) (q := 2 * a.p₁ - 14 * a.r - e) (by linarith only [hp]), a.eventually_forall_log_ref (eventually_ge_atTop 1)] with γ h1 h2 S ĝ hS hg hSL n hn
   have h1 := h1 hS hg hSL n hn
   have hx := h2 hS hg n hn
   obtain ⟨x, hxd⟩ : ∃ x, x = Real.log (ĝ n ^ (-2 : ℤ)) := ⟨_, rfl⟩
   rw [← hxd] at h1 hx ⊢
   have hx0 : 0 < x := one_pos.trans_le hx
-  have hr : 0 ≤ a.r := two_pos.le.trans a.two_le_r
-  have h3 : 1 ≤ x ^ (4 * a.r + 1) := Real.one_le_rpow hx (by positivity)
+  have h3 : 1 ≤ x ^ e := Real.one_le_rpow hx he
   have h4 : (1 : ℝ) ≤ S.depth a ĝ n := by
     exact_mod_cast (Nat.le_add_left 1 _).trans (CubeSystem.depthStart_succ_le_depth (C := S.toCubeSystem) (a := a) (ĝ := ĝ) (j := n))
-  rw [show 2 * a.p₁ - 14 * a.r = 2 * a.p₁ - 14 * a.r - (4 * a.r + 1) + (4 * a.r + 1) by ring, Real.rpow_add hx0 (2 * a.p₁ - 14 * a.r - (4 * a.r + 1))]
-  have h5 : 2 * (S.depth a ĝ n : ℝ) * (4 * C + 3) ≤ c * x ^ (2 * a.p₁ - 14 * a.r - (4 * a.r + 1)) := by
+  rw [show 2 * a.p₁ - 14 * a.r = 2 * a.p₁ - 14 * a.r - e + e by ring, Real.rpow_add hx0 (2 * a.p₁ - 14 * a.r - e)]
+  have h5 : 2 * (S.depth a ĝ n : ℝ) * (4 * C + 3) ≤ c * x ^ (2 * a.p₁ - 14 * a.r - e) := by
     have := mul_le_mul_of_nonneg_left h1 hc.le
     refine le_trans (le_of_eq ?_) this
     field_simp
-  calc ((S.depth a ĝ n : ℝ) + 1) * (4 * (C * x ^ (4 * a.r + 1)) + 3) ≤ (2 * S.depth a ĝ n) * ((4 * C + 3) * x ^ (4 * a.r + 1)) := by
+  calc ((S.depth a ĝ n : ℝ) + 1) * (4 * (C * x ^ e) + 3) ≤ (2 * S.depth a ĝ n) * ((4 * C + 3) * x ^ e) := by
         refine mul_le_mul (by linarith only [h4]) (by linarith only [h3]) (by positivity) (by positivity)
-    _ = 2 * (S.depth a ĝ n : ℝ) * (4 * C + 3) * x ^ (4 * a.r + 1) := by ring
-    _ ≤ c * x ^ (2 * a.p₁ - 14 * a.r - (4 * a.r + 1)) * x ^ (4 * a.r + 1) := mul_le_mul_of_nonneg_right h5 (by positivity)
+    _ = 2 * (S.depth a ĝ n : ℝ) * (4 * C + 3) * x ^ e := by ring
+    _ ≤ c * x ^ (2 * a.p₁ - 14 * a.r - e) * x ^ e := mul_le_mul_of_nonneg_right h5 (by positivity)
     _ = _ := by ring
 
 /-- **`c ℓ^{2p₁-14r}` is at most a part of `(ϑ_m/g_m)²`** (Core, the proof of `lem:untreated-factor`, step (4)), for `m ≤ n` and small couplings. -/

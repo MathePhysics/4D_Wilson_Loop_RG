@@ -113,7 +113,7 @@ theorem forSmall_chain (D : ThresholdData) {L : ℕ} (hL : 1 < L) (𝔠 : Credit
   have he0 : 0 < 𝔠.e := by linarith only [he, D.two_le_r]
   refine forSmall_of_eventually D ?_
   rw [← ha]
-  filter_upwards [a.exists_depth_mul_le hL (by rw [har, hap]; exact hp) (C := 100 ^ 4 * 2 ^ 𝔠.e / 4 + 1) (c := 1 / 2 * 𝔠.cstar) (by positivity) (by positivity), a.eventually_log_ref_le_two_mul hL, a.eventually_forall_log_ref (eventually_ge_atTop 1)]
+  filter_upwards [a.exists_depth_mul_le hL (e := 4 * a.r + 1) (by linarith only [a.two_le_r]) (by rw [har, hap]; linarith only [hp]) (C := 100 ^ 4 * 2 ^ 𝔠.e / 4 + 1) (c := 1 / 2 * 𝔠.cstar) (by positivity) (by positivity), a.eventually_log_ref_le_two_mul hL, a.eventually_forall_log_ref (eventually_ge_atTop 1)]
     with γ H1 H2 H3 S ĝ h hg hSL op hop n hn hact
   have hdep : (op (n + 1)).depth = S.depth a ĝ (n + 1) := hop (n + 1) hn _ _ (by
     have h1 := ParameterSystem.isDepth_stepNumbers (a := a) hact.isDepthStart (one_pos.trans_le (H3 h hg (n + 1) hn))

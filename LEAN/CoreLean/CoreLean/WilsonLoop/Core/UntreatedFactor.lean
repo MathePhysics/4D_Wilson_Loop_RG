@@ -79,7 +79,7 @@ theorem HasSupportMovedMinimiser.exists_untreatedFactor_le (hL28 : 28 ≤ L) (hK
   obtain ⟨CE, hCE⟩ : ∃ x, x = max 0 (cellConst L β' a.cg E₀c κ₀) := ⟨_, rfl⟩
   have hCE0 : 0 ≤ CE := hCE ▸ le_max_left _ _
   obtain ⟨Cn, hCn, G₂⟩ := a.exists_untreatedCost_le hr hG hL1 M hp₀' Kc.𝔫.F.γr (WalkFamilies.gammaGap Kc.hG Kc.R₀ Kc.𝔫.rM) hγW hB₀ hE₁ hCE0 (Module.finrank ℝ (GaugeGroup.LieSpace hG))
-  have G₃ := a.exists_depth_mul_le hL1 hp hCn hcS
+  have G₃ := a.exists_depth_mul_le hL1 (e := 4 * a.r + 1) (by linarith only [a.two_le_r]) (by linarith only [hp]) hCn hcS
   have G₄ := a.exists_le_threshold_sq hp (2 * cS) (div_pos hγW (mul_pos (by norm_num : (0 : ℝ) < 8) hN))
   have G₅ := a.eventually_forall_log_ref (Filter.eventually_ge_atTop 1)
   have G₆ := a.eventually_forall_ref (Filter.eventually_mem_set.2 (Ioo_mem_nhdsGT (lt_min one_pos (Real.exp_pos (-(a.p₀ + a.cascadeExponent L))))))

@@ -1924,7 +1924,9 @@ public import CoreLean.WilsonLoop.Core.LumpedActionReal
 public import CoreLean.WilsonLoop.Core.LumpedActionRealFirstOrder
 public import CoreLean.WilsonLoop.Core.LumpedActionSlice
 public import CoreLean.WilsonLoop.Core.LumpedActionWeights
+public import CoreLean.WilsonLoop.Core.LumpedRealSmall
 public import CoreLean.WilsonLoop.Core.LumpedRelic
+public import CoreLean.WilsonLoop.Core.LumpedRelicBound
 public import CoreLean.WilsonLoop.Core.LumpedTerm
 public import CoreLean.WilsonLoop.Core.LumpedTermParts
 public import CoreLean.WilsonLoop.Core.MarkedActivity
@@ -2533,11 +2535,13 @@ public import CoreLean.WilsonLoop.Core.SecondClassAction
 public import CoreLean.WilsonLoop.Core.SecondClassChain
 public import CoreLean.WilsonLoop.Core.SecondClassCosts
 public import CoreLean.WilsonLoop.Core.SecondClassDensity
+public import CoreLean.WilsonLoop.Core.SecondClassDensitySmall
 public import CoreLean.WilsonLoop.Core.SecondClassFactor
 public import CoreLean.WilsonLoop.Core.SecondClassGain
 public import CoreLean.WilsonLoop.Core.SecondClassIntegral
 public import CoreLean.WilsonLoop.Core.SecondClassMass
 public import CoreLean.WilsonLoop.Core.SecondClassReduction
+public import CoreLean.WilsonLoop.Core.SecondClassSmall
 public import CoreLean.WilsonLoop.Core.SecondClassSupport
 public import CoreLean.WilsonLoop.Core.SecondConfigReal
 public import CoreLean.WilsonLoop.Core.SecondConstraintBound
@@ -3340,6 +3344,7 @@ public import CoreLean.WilsonLoop.Core.TransverseBlochField
 public import CoreLean.WilsonLoop.Core.TreatedBoxFrame
 public import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 public import CoreLean.WilsonLoop.Core.TreatedCoupling
+public import CoreLean.WilsonLoop.Core.TreatedDensityBound
 public import CoreLean.WilsonLoop.Core.TreatedIntegral
 public import CoreLean.WilsonLoop.Core.TreatedLabelLocality
 public import CoreLean.WilsonLoop.Core.TreatedMass
@@ -4623,6 +4628,7 @@ public import CoreLean.WilsonLoop.Proof.CrossTotal
 public import CoreLean.WilsonLoop.Proof.CrossTotalRun
 public import CoreLean.WilsonLoop.Proof.CubeSets
 public import CoreLean.WilsonLoop.Proof.CubesAlongArc
+public import CoreLean.WilsonLoop.Proof.DensityTermsBound
 public import CoreLean.WilsonLoop.Proof.DensityTermsInBody
 public import CoreLean.WilsonLoop.Proof.Depth
 public import CoreLean.WilsonLoop.Proof.DeviationQuantity

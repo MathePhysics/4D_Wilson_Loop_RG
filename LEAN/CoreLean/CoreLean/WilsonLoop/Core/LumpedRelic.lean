@@ -60,6 +60,8 @@ structure StepFrame.IsLumpedAt (Φ : StepFrame C G) (ν : LumpedNumbers) (op : �
     (c₁ : GField G C.size) (φ : Finset (C.pi n t.label.ord_le).Idx → ComponentFields C n (op n).toOperationParams G) (H₁ H₂ H₃ : Form1 N C.size) (W : Data G C.toScales) (V : GField G (C.cellNum n)) : Prop where
   /-- The field of the label is that of the old term. -/
   old_eq : (φ X).old = t.data x
+  /-- The test function `χ_{h,1/2}` of the old region does not vanish at this field (`def:box-fluctuation`(v)). -/
+  old_tested : t.label.boxHalfFactorAt (op n) X (Φ.c.stageNumbers Φ.s.g) (φ X).old ≠ 0
   /-- `V` are the averages of the pair on the bonds outside the box. -/
   average_eq : ∀ b ∈ C.outerBonds n t.label.ord_le ((C.pi n t.label.ord_le).unionSites X) (t.label.treatedBox (op n).toOperationParams X), C.complexAverages U.toConfig n b.1 b.2 = V b.1 b.2
   /-- The fields of the component are real and small. -/

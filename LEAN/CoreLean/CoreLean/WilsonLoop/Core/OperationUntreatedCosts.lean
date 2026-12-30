@@ -60,6 +60,31 @@ theorem RChoice.TreatsSmallOld.Z_rLabel_inter (hρ : ρ.TreatsSmallOld P) (hP : 
 
 variable {N : ℕ} {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier]
 
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **The data of an untreated component after an operation are the old ones** (Core, `def:r-operation`(ii)), on the bonds of the layers with an end in the component. -/
+theorem IsComponentData.of_rLabel (hρ : ρ.TreatsSmallOld P) (hP : 8 ≤ P.width) {Y : Finset (C.pi n ℓ.ord_le).Idx} (hY : Y ∈ ℓ.largeComponents) (hYt : Y ∉ ρ.treated) {V V' : Data G C.toScales} {Vn : GField G (C.cellNum n)}
+    (hVV' : (ℓ.rLabel ρ hLR).IsComponentData Y (ρ.newData V Vn) V') : ℓ.IsComponentData Y V V' := by
+  intro k hk b hb
+  obtain ⟨hb1, hb2⟩ := mem_inter.1 hb
+  have hside : (C.cells k (hk.trans ℓ.ord_le)).side ≤ (C.r n ℓ.ord_le).side :=
+    Nat.le_of_dvd (C.r n ℓ.ord_le).side_pos ((C.cells_side_dvd_r _).trans (C.r_side_dvd_r_of_le hk ℓ.ord_le))
+  have hends : (C.cells k (hk.trans ℓ.ord_le)).centre b.2 ∉ ρ.region ∧ (C.cells k (hk.trans ℓ.ord_le)).centre (b.2 + unit _ b.1) ∉ ρ.region := by
+    have h1 : dinf _ _ ≤ (C.r n ℓ.ord_le).side := ((C.cells k (hk.trans ℓ.ord_le)).dinf_centre_add_unit_le b.2 b.1).trans hside
+    have h2 : (C.r n ℓ.ord_le).side ≤ 7 * (C.r n ℓ.ord_le).side := Nat.le_mul_of_pos_left _ (by norm_num)
+    rcases Scales.mem_bondsMeeting.1 hb2 with h | h
+    · exact ⟨hρ.notMem_region_of_near hP hY hYt h (by simp), hρ.notMem_region_of_near hP hY hYt h ((dinf_comm _ _).trans_le (h1.trans h2))⟩
+    · exact ⟨hρ.notMem_region_of_near hP hY hYt h (h1.trans h2), hρ.notMem_region_of_near hP hY hYt h (by simp)⟩
+  have hb1' : b ∈ (ℓ.rLabel ρ hLR).toDomainSeq.layerBonds k (hk.trans ℓ.ord_le) := by
+    rw [DomainSeq.mem_layerBonds] at hb1 ⊢
+    change ((_ ∈ (ℓ.rLabel ρ hLR).Ω k) ∨ (_ ∈ (ℓ.rLabel ρ hLR).Ω k)) ∧ _ ∉ (ℓ.rLabel ρ hLR).Ω (k + 1) ∧ _ ∉ (ℓ.rLabel ρ hLR).Ω (k + 1)
+    rw [RChoice.mem_rLabel_Ω_iff hends.1, RChoice.mem_rLabel_Ω_iff hends.2, RChoice.mem_rLabel_Ω_iff hends.1, RChoice.mem_rLabel_Ω_iff hends.2]
+    exact hb1
+  refine (hVV' k hk b (mem_inter.2 ⟨hb1', hb2⟩)).trans ?_
+  rcases eq_or_ne k n with rfl | hkn
+  · refine RChoice.newData_self_of_notMem fun h ↦ ?_
+    exact (Scales.mem_bondsMeeting.1 h).elim hends.1 hends.2
+  · rw [RChoice.newData_of_ne hkn]
+
 /-- **The configurations of an untreated component after the operation** are configurations at the old data. -/
 theorem componentConfigs_rLabel_subset (hρ : ρ.TreatsSmallOld P) (hP : 8 ≤ P.width) {Y : Finset (C.pi n ℓ.ord_le).Idx} (hY : Y ∈ ℓ.largeComponents) (hYt : Y ∉ ρ.treated)
     {c : DensityConstants C G} {heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k} {a : ℝ} (V : Data G C.toScales) (Vn : GField G (C.cellNum n)) :
@@ -68,7 +93,7 @@ theorem componentConfigs_rLabel_subset (hρ : ρ.TreatsSmallOld P) (hP : 8 ≤ P
   have hnb : ∀ x ∈ ℓ.componentNbhd Y 1, x ∉ ρ.region := fun x hx ↦ by
     obtain ⟨y, hy, h⟩ := exists_dinf_le_of_mem_enlargeSites hx
     exact hρ.notMem_region_of_near hP hY hYt hy (h.trans (Nat.mul_le_mul_right _ (by norm_num)))
-  refine mem_componentConfigs hMc W (Subset.trans ?_ hW) (fun j ↦ ?_) hV' (fun k hk b hb ↦ ?_) hU' hax
+  refine mem_componentConfigs hMc W (Subset.trans ?_ hW) (fun j ↦ ?_) hV' (IsComponentData.of_rLabel hρ hP hY hYt hVV') hU' hax
   · -- the support does not decrease
     refine inter_subset_inter Subset.rfl ?_
     rcases Nat.eq_zero_or_pos n with h0 | h0
@@ -80,26 +105,6 @@ theorem componentConfigs_rLabel_subset (hρ : ρ.TreatsSmallOld P) (hP : 8 ≤ P
     ext x
     rw [mem_inter, mem_inter]
     exact and_congr_left fun hx ↦ RChoice.mem_rLabel_Ω_iff (hLR := hLR) (hnb x hx)
-  · -- the data on the bonds of the component
-    obtain ⟨hb1, hb2⟩ := mem_inter.1 hb
-    have hside : (C.cells k (hk.trans ℓ.ord_le)).side ≤ (C.r n ℓ.ord_le).side :=
-      Nat.le_of_dvd (C.r n ℓ.ord_le).side_pos ((C.cells_side_dvd_r _).trans (C.r_side_dvd_r_of_le hk ℓ.ord_le))
-    have hends : (C.cells k (hk.trans ℓ.ord_le)).centre b.2 ∉ ρ.region ∧ (C.cells k (hk.trans ℓ.ord_le)).centre (b.2 + unit _ b.1) ∉ ρ.region := by
-      have h1 : dinf _ _ ≤ (C.r n ℓ.ord_le).side := ((C.cells k (hk.trans ℓ.ord_le)).dinf_centre_add_unit_le b.2 b.1).trans hside
-      have h2 : (C.r n ℓ.ord_le).side ≤ 7 * (C.r n ℓ.ord_le).side := Nat.le_mul_of_pos_left _ (by norm_num)
-      rcases Scales.mem_bondsMeeting.1 hb2 with h | h
-      · exact ⟨hρ.notMem_region_of_near hP hY hYt h (by simp), hρ.notMem_region_of_near hP hY hYt h ((dinf_comm _ _).trans_le (h1.trans h2))⟩
-      · exact ⟨hρ.notMem_region_of_near hP hY hYt h (h1.trans h2), hρ.notMem_region_of_near hP hY hYt h (by simp)⟩
-    have hb1' : b ∈ (ℓ.rLabel ρ hLR).toDomainSeq.layerBonds k (hk.trans ℓ.ord_le) := by
-      rw [DomainSeq.mem_layerBonds] at hb1 ⊢
-      change ((_ ∈ (ℓ.rLabel ρ hLR).Ω k) ∨ (_ ∈ (ℓ.rLabel ρ hLR).Ω k)) ∧ _ ∉ (ℓ.rLabel ρ hLR).Ω (k + 1) ∧ _ ∉ (ℓ.rLabel ρ hLR).Ω (k + 1)
-      rw [RChoice.mem_rLabel_Ω_iff hends.1, RChoice.mem_rLabel_Ω_iff hends.2, RChoice.mem_rLabel_Ω_iff hends.1, RChoice.mem_rLabel_Ω_iff hends.2]
-      exact hb1
-    refine (hVV' k hk b (mem_inter.2 ⟨hb1', hb2⟩)).trans ?_
-    rcases eq_or_ne k n with rfl | hkn
-    · refine RChoice.newData_self_of_notMem fun h ↦ ?_
-      exact (Scales.mem_bondsMeeting.1 h).elim hends.1 hends.2
-    · rw [RChoice.newData_of_ne hkn]
 
 end Label
 

@@ -90,7 +90,7 @@ theorem Label.labelDataSize_le_mul {C : CubeSystem} {P : ROperationParams} {n : 
 namespace AdmissibleConstants
 
 /-- A power of the logarithm is less than the root of the coupling. -/
-private theorem eventually_rpow_mul_sqrt_le (s : ℝ) {A c : ℝ} (hA : 0 ≤ A) (hc : 0 < c) :
+theorem eventually_rpow_mul_sqrt_le (s : ℝ) {A c : ℝ} (hA : 0 ≤ A) (hc : 0 < c) :
     ∀ᶠ t in 𝓝[>] (0 : ℝ), A * Real.log (t ^ (-2 : ℤ)) ^ s * √t ≤ c := by
   filter_upwards [Ioo_mem_nhdsGT zero_lt_one, (tendsto_couplingThreshold (A ^ 2) (s * 2)).eventually
     (ge_mem_nhds (pow_pos hc 2))] with t ht h

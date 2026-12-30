@@ -80,14 +80,14 @@ end StepFrame
 variable [ConnectedSpace G.carrier] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
 
 /-- **The masses of the densities of the components of the second class** (Core, the proof of `lem:second-class-factor`, steps (4), (5)) for small couplings, from the bound of the densities. The constant `C` of the bound of the masses is that of
-the densities with the constants of the Gaussian integrals of the outer variables and of the coordinates of the stages, whose logarithms are at most a multiple of `ℓ^e`, `e = 4r + 1`, at every step. -/
+the densities with the constants of the Gaussian integrals of the outer variables and of the coordinates of the stages, whose logarithms are at most a multiple of `ℓ^e`, `e = 4r + 2`, at every step. -/
 theorem MinimiserConstants.exists_hasSecondClassMass (hL28 : 28 ≤ L) (hK : K.IsMinimalOrbit hr hG) {cst : ℝ} (hcst : 0 < cst) (hcK : K.IsStageConstant hr hG cst) (Kc : StepConsts G) {aStar : ℝ} (hac : 2 * aStar ≤ cst) (a : AdmissibleConstants) (M : ℕ)
     (hp₀ : 0 < a.p₀) {E₁ β' B₀ κ κ₀ E₀c cθ ch M₀ γ CR : ℝ} (hE₁ : 0 ≤ E₁) (hB₀ : 0 ≤ B₀) (hβ' : 0 < β') (hκ₀ : 8 < κ₀) (hE₀c : 0 ≤ E₀c) (hγW : 0 < γ) (hCR : 0 ≤ CR) :
     ∃ CM ≥ (0 : ℝ), ∃ γ₀ > (0 : ℝ), ∀ (S : ParameterSystem) (ĝ : ℕ → ℝ), S.IsAdmissible a ĝ → S.M = M → ĝ S.k ≤ γ₀ → ∀ (hL : 28 ≤ S.L) (hSL : S.L = L) (Φ : StepFrame S.toCubeSystem G),
       (⟨Φ.c.r, Φ.c.minimiser⟩ : Σ r, MinimiserConstants G r S.L) = ⟨r, hSL ▸ K⟩ → Φ.c.eMc ≤ S.eM₂ → Φ.c.historyTests.UsesMeanTransports → S.κs ≤ 1 / 4 →
       Φ.IsFor (S.stepNumbers ĝ) κ κ₀ E₀c cθ ch → Φ.c.B₀ = B₀ → ∀ (op : ℕ → ROperationParams) (β : ℝ), Φ.IsOperationNumbers op a.thresholdData β M₀ aStar →
       ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ S.mT + S.k) (n : ℕ) (hk : n < S.k) (s₀ : LumpedNumbers) (𝓡 : Φ.Run op hL s₀ Kc n hk.le) (ϱ ϱ' : IndexedDensity S.toCubeSystem G (n + 1) hk), 𝓡.IsNext hk ϱ →
-        𝓡.HasSecondClassDensityBound heM₁ E₁ β' γ CR (4 * a.r + 1) ϱ ϱ' → 𝓡.HasSecondClassMass heM₁ E₁ β' CM (4 * a.r + 1) ϱ ϱ' := by
+        𝓡.HasSecondClassDensityBound heM₁ E₁ β' γ CR (4 * a.r + 2) ϱ ϱ' → 𝓡.HasSecondClassMass heM₁ E₁ β' CM (4 * a.r + 2) ϱ ϱ' := by
   classical
   have hL1 : 1 < L := by omega
   obtain ⟨A, hA⟩ : ∃ A, A = stageBondConst hG r L := ⟨_, rfl⟩
@@ -151,6 +151,7 @@ theorem MinimiserConstants.exists_hasSecondClassMass (hL28 : 28 ≤ L) (hK : K.I
   obtain ⟨x, hx⟩ : ∃ x, x = Real.log (ĝ (n + 1) ^ (-2 : ℤ)) := ⟨_, rfl⟩
   rw [← hx] at G₁ G₂ G₅ hx1
   have hxe : 0 ≤ x ^ (4 * a.r + 1) := Real.rpow_nonneg (zero_le_one.trans hx1) _
+  have hxx : x ^ (4 * a.r + 1) ≤ x ^ (4 * a.r + 2) := Real.rpow_le_rpow_of_exponent_le hx1 (by linarith only)
   obtain ⟨B₁, hB₁⟩ : ∃ y, y = C₁ * x ^ (4 * a.r + 1) := ⟨_, rfl⟩
   obtain ⟨B₂, hB₂⟩ : ∃ y, y = C₂ * x ^ (4 * a.r + 1) := ⟨_, rfl⟩
   rw [← hB₁] at G₁
@@ -177,7 +178,7 @@ theorem MinimiserConstants.exists_hasSecondClassMass (hL28 : 28 ≤ L) (hK : K.I
       u.1.label.ExtendsIn ((𝓡.after _ hh).formed (i _ hh)).1.label ((S.pi (n + 1) hk).unionSites X.1) → Φ.UntreatedChain hL Kc ((S.pi (n + 1) hk).unionSites X.1) ((𝓡.after _ hh).formed (i _ hh)) ((𝓡.after n le_rfl).formed (i n le_rfl)) b →
       (S.pi _ (hh.trans hk.le)).unionSites Y = u.1.label.Z ((op (n + 1)).oldOrder (n + 1)) ∩ (S.pi (n + 1) hk).unionSites X.1 →
       leastMass v.2 (op (n + 1)) X (v.1.bareDensity Φ.c Φ.Sp v.2 X) ≤
-        Φ.factor op Kc heM₁ E₁ β' ((𝓡.after _ hh).formed (i _ hh)) ⟨Y, hYm⟩ * ENNReal.ofReal (Real.exp ((CR + C₃ + (C₁ + C₂)) * ((op (n + 1)).depth + 1) * x ^ (4 * a.r + 1))) := by
+        Φ.factor op Kc heM₁ E₁ β' ((𝓡.after _ hh).formed (i _ hh)) ⟨Y, hYm⟩ * ENNReal.ofReal (Real.exp ((CR + C₃ + (C₁ + C₂)) * ((op (n + 1)).depth + 1) * x ^ (4 * a.r + 2))) := by
     rintro u v rfl hv R ρ hρ hρ1 hf ⟨D, w, F, hF, 𝒜, Q, hQ, hwt, hkept, hlump, rfl⟩ X hXt hA' hchain hY
     -- the costs of `X` against those of the old region
     have hXs := hρ X.1 hXt
@@ -186,14 +187,15 @@ theorem MinimiserConstants.exists_hasSecondClassMass (hL28 : 28 ≤ L) (hK : K.I
       ⟨X.1, hXs.mem_largeComponents⟩ (inter_eq_right.2 (Label.unionSites_subset_Z_of_mem_largeComponents hXs.mem_largeComponents)).symm ⟨Y, hYm⟩ hY
     have hsum := sum_le_card_nsmul (Ico ((op (n + 1)).oldOrder (n + 1)) (n + 1)) _ B₃ fun m hm ↦ (hbn m (mem_Ico.1 hm).1 (mem_Ico.1 hm).2).2.2
     rw [show #(Ico ((op (n + 1)).oldOrder (n + 1)) (n + 1)) = (op (n + 1)).depth by rw [Nat.card_Ico]; omega, nsmul_eq_mul] at hsum
-    have hlog : logInv (Φ.s.ĝ (n + 1)) ^ (4 * a.r + 1) = x ^ (4 * a.r + 1) := by rw [hĝ, logInv_eq_log_zpow, ← hx]
+    have hlog : logInv (Φ.s.ĝ (n + 1)) ^ (4 * a.r + 2) = x ^ (4 * a.r + 2) := by rw [hĝ, logInv_eq_log_zpow, ← hx]
     have hB₃0 : 0 ≤ B₃ := hB₃ ▸ mul_nonneg hC₃ hxe
-    have hcost' := add_le_add_left (hcosts.trans (add_le_add_right hsum _)) (CR * ((op (n + 1)).depth + 1) * logInv (Φ.s.ĝ (n + 1)) ^ (4 * a.r + 1))
-    have hfac : ∀ z : ℝ, z + (op (n + 1)).depth * B₃ + CR * ((op (n + 1)).depth + 1) * logInv (Φ.s.ĝ (n + 1)) ^ (4 * a.r + 1) ≤ z + (CR + C₃) * ((op (n + 1)).depth + 1) * logInv (Φ.s.ĝ (n + 1)) ^ (4 * a.r + 1) := fun z ↦ by
+    have hcost' := add_le_add_left (hcosts.trans (add_le_add_right hsum _)) (CR * ((op (n + 1)).depth + 1) * logInv (Φ.s.ĝ (n + 1)) ^ (4 * a.r + 2))
+    have hfac : ∀ z : ℝ, z + (op (n + 1)).depth * B₃ + CR * ((op (n + 1)).depth + 1) * logInv (Φ.s.ĝ (n + 1)) ^ (4 * a.r + 2) ≤ z + (CR + C₃) * ((op (n + 1)).depth + 1) * logInv (Φ.s.ĝ (n + 1)) ^ (4 * a.r + 2) := fun z ↦ by
       rw [hlog]
       have h1 : (op (n + 1)).depth * B₃ = C₃ * (op (n + 1)).depth * x ^ (4 * a.r + 1) := by rw [hB₃]; ring
-      have h2 : 0 ≤ C₃ * x ^ (4 * a.r + 1) := hB₃ ▸ hB₃0
-      linarith only [h1, h2]
+      have h2 : 0 ≤ C₃ * x ^ (4 * a.r + 2) := mul_nonneg hC₃ (hxe.trans hxx)
+      have h3 := mul_le_mul_of_nonneg_left hxx (by positivity : 0 ≤ C₃ * (op (n + 1)).depth)
+      linarith only [h1, h2, h3]
     refine (hchain.leastMass_bareDensity_treated_le d (Φ.stepFactor ϱ) ((𝓡.after_isConstructed n le_rfl).isStepDensity.isDensity.term (i n le_rfl)) hwt X hXt (by rw [hρ1]; exact notMem_empty _) rfl hN hcK (hρ X.1 hXt)
       (Label.step_isolatedRelics _ d.T.hLR (𝓡.isolatedRelics_after n le_rfl _)) hf (d.hasAveragedData_formed (𝓡.hasAveragedData_after n le_rfl _) _) ((𝓡.after_isConstructed _ hh).stateLocal _) hA'
       hγW (σ := fun _ ↦ ENNReal.ofReal (Real.exp B₁)) (fun m h1 h2 q hq ↦ ENNReal.ofReal_le_ofReal ((G₁ m h2 (hhm m h1)).2.1 q hq))
@@ -215,13 +217,14 @@ theorem MinimiserConstants.exists_hasSecondClassMass (hL28 : 28 ≤ L) (hK : K.I
     rw [hκ]
     refine (mul_le_mul' le_rfl (mul_le_mul' hst le_rfl)).trans ?_
     rw [Real.exp_add, ENNReal.ofReal_mul (Real.exp_pos _).le, hĝ, logInv_eq_log_zpow, ← hx]
-    have hfin : ENNReal.ofReal (Real.exp ((CR + C₃) * ((op (n + 1)).depth + 1) * x ^ (4 * a.r + 1))) * (ENNReal.ofReal (Real.exp ((op (n + 1)).depth * B₂)) * ENNReal.ofReal (Real.exp ((op (n + 1)).depth * B₁))) ≤
-        ENNReal.ofReal (Real.exp ((CR + C₃ + (C₁ + C₂)) * ((op (n + 1)).depth + 1) * x ^ (4 * a.r + 1))) := by
+    have hfin : ENNReal.ofReal (Real.exp ((CR + C₃) * ((op (n + 1)).depth + 1) * x ^ (4 * a.r + 2))) * (ENNReal.ofReal (Real.exp ((op (n + 1)).depth * B₂)) * ENNReal.ofReal (Real.exp ((op (n + 1)).depth * B₁))) ≤
+        ENNReal.ofReal (Real.exp ((CR + C₃ + (C₁ + C₂)) * ((op (n + 1)).depth + 1) * x ^ (4 * a.r + 2))) := by
       rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add, ← Real.exp_add]
       refine ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 ?_)
-      have h1 : 0 ≤ (C₁ + C₂) * x ^ (4 * a.r + 1) := mul_nonneg (by positivity) hxe
+      have h1 : 0 ≤ (C₁ + C₂) * x ^ (4 * a.r + 2) := mul_nonneg (by positivity) (hxe.trans hxx)
+      have h2 := mul_le_mul_of_nonneg_left hxx (by positivity : 0 ≤ (C₁ + C₂) * (op (n + 1)).depth)
       rw [hB₁, hB₂]
-      linarith only [h1]
+      linarith only [h1, h2]
     refine le_trans (le_of_eq ?_) (mul_le_mul' (le_refl (Φ.factor op Kc heM₁ E₁ β' ((𝓡.after _ hh).formed (i _ hh)) ⟨Y, hYm⟩)) hfin)
     unfold StepFrame.factor relativeFactor
     rw [hĝ]
