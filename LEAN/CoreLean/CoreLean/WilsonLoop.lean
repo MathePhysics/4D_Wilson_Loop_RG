@@ -2020,6 +2020,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserSmallerBound
 public import CoreLean.WilsonLoop.Core.MinimiserSmallness
 public import CoreLean.WilsonLoop.Core.MinimiserSplit
 public import CoreLean.WilsonLoop.Core.MinimiserSupport
+public import CoreLean.WilsonLoop.Core.MinimiserSupportRows
 public import CoreLean.WilsonLoop.Core.MinimiserTests
 public import CoreLean.WilsonLoop.Core.MomentumDist
 public import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
@@ -2755,6 +2756,7 @@ public import CoreLean.WilsonLoop.Core.StageMeasure
 public import CoreLean.WilsonLoop.Core.StageNearPlaquettes
 public import CoreLean.WilsonLoop.Core.StageNewBackground
 public import CoreLean.WilsonLoop.Core.StageNumbersMinimiser
+public import CoreLean.WilsonLoop.Core.StageOuterMove
 public import CoreLean.WilsonLoop.Core.StageOuterVariables
 public import CoreLean.WilsonLoop.Core.StageReadBonds
 public import CoreLean.WilsonLoop.Core.StageReadLayerBonds
