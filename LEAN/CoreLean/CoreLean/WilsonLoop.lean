@@ -2709,6 +2709,7 @@ public import CoreLean.WilsonLoop.Core.StageAction
 public import CoreLean.WilsonLoop.Core.StageActionSupport
 public import CoreLean.WilsonLoop.Core.StageAverageGauge
 public import CoreLean.WilsonLoop.Core.StageBallAction
+public import CoreLean.WilsonLoop.Core.StageBondRow
 public import CoreLean.WilsonLoop.Core.StageBoundaryData
 public import CoreLean.WilsonLoop.Core.StageBoundaryDeviation
 public import CoreLean.WilsonLoop.Core.StageBoundaryRegion
@@ -2734,6 +2735,7 @@ public import CoreLean.WilsonLoop.Core.StageComponentIntegral
 public import CoreLean.WilsonLoop.Core.StageComponentIntegralMass
 public import CoreLean.WilsonLoop.Core.StageComponentIntegralSlab
 public import CoreLean.WilsonLoop.Core.StageCoordinateField
+public import CoreLean.WilsonLoop.Core.StageCoordinateMove
 public import CoreLean.WilsonLoop.Core.StageCoordinateSets
 public import CoreLean.WilsonLoop.Core.StageCoordinates
 public import CoreLean.WilsonLoop.Core.StageCovariance
@@ -3274,6 +3276,7 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkLayers
 public import CoreLean.WilsonLoop.Core.ThirdOuterAverages
 public import CoreLean.WilsonLoop.Core.ThirdOuterBoundary
 public import CoreLean.WilsonLoop.Core.ThirdOuterBox
+public import CoreLean.WilsonLoop.Core.ThirdOuterCases
 public import CoreLean.WilsonLoop.Core.ThirdOuterDomains
 public import CoreLean.WilsonLoop.Core.ThirdOuterMove
 public import CoreLean.WilsonLoop.Core.ThirdOuterOff
