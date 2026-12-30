@@ -608,6 +608,7 @@ public import CoreLean.WilsonLoop.Core.ChainSecondTrivial
 public import CoreLean.WilsonLoop.Core.ChainSeqOperatorsOne
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ChainSourceFrame
+public import CoreLean.WilsonLoop.Core.ChainStepSymm
 public import CoreLean.WilsonLoop.Core.ChainSupports
 public import CoreLean.WilsonLoop.Core.ChainThirdCentre
 public import CoreLean.WilsonLoop.Core.ChainThirdField
@@ -1174,11 +1175,13 @@ public import CoreLean.WilsonLoop.Core.FixedPointPairExists
 public import CoreLean.WilsonLoop.Core.FlatNumbers
 public import CoreLean.WilsonLoop.Core.FluctCoordRadius
 public import CoreLean.WilsonLoop.Core.FluctIntegralCoupling
+public import CoreLean.WilsonLoop.Core.FluctIntegralSymm
 public import CoreLean.WilsonLoop.Core.FluctMomentContinuity
 public import CoreLean.WilsonLoop.Core.FluctuationActivities
 public import CoreLean.WilsonLoop.Core.FluctuationChart
 public import CoreLean.WilsonLoop.Core.FluctuationConstants
 public import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
+public import CoreLean.WilsonLoop.Core.FluctuationCoordinateSymm
 public import CoreLean.WilsonLoop.Core.FluctuationCoordinates
 public import CoreLean.WilsonLoop.Core.FluctuationCoordinatesAnalytic
 public import CoreLean.WilsonLoop.Core.FluctuationCoordinatesComplex
@@ -3276,6 +3279,7 @@ public import CoreLean.WilsonLoop.Core.TorusStencil
 public import CoreLean.WilsonLoop.Core.TorusStep
 public import CoreLean.WilsonLoop.Core.TorusStepFormTranslation
 public import CoreLean.WilsonLoop.Core.TorusStepMeasurable
+public import CoreLean.WilsonLoop.Core.TorusStepSymm
 public import CoreLean.WilsonLoop.Core.TorusStepTerms
 public import CoreLean.WilsonLoop.Core.TorusSymbol
 public import CoreLean.WilsonLoop.Core.TorusSymbolBlochFibre
