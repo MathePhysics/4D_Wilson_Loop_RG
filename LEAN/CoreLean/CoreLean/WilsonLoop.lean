@@ -2469,6 +2469,7 @@ public import CoreLean.WilsonLoop.Core.SecondClassAction
 public import CoreLean.WilsonLoop.Core.SecondClassCosts
 public import CoreLean.WilsonLoop.Core.SecondClassFactor
 public import CoreLean.WilsonLoop.Core.SecondClassGain
+public import CoreLean.WilsonLoop.Core.SecondClassIntegral
 public import CoreLean.WilsonLoop.Core.SecondClassMass
 public import CoreLean.WilsonLoop.Core.SecondClassSupport
 public import CoreLean.WilsonLoop.Core.SecondConfigReal
