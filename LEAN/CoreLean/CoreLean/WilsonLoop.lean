@@ -918,6 +918,9 @@ public import CoreLean.WilsonLoop.Core.CutSourceSizes
 public import CoreLean.WilsonLoop.Core.CutStationaryTest
 public import CoreLean.WilsonLoop.Core.CutTrivialField
 public import CoreLean.WilsonLoop.Core.CutWalks
+public import CoreLean.WilsonLoop.Core.CutoffAffineData
+public import CoreLean.WilsonLoop.Core.CutoffAffineField
+public import CoreLean.WilsonLoop.Core.CutoffCoordinates
 public import CoreLean.WilsonLoop.Core.CutoffForms
 public import CoreLean.WilsonLoop.Core.CutoffIntegral
 public import CoreLean.WilsonLoop.Core.CutoffIntegralBound
