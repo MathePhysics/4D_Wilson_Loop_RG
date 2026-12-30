@@ -3211,6 +3211,7 @@ public import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
 public import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
 public import CoreLean.WilsonLoop.Core.SupportedMinimiserFamily
 public import CoreLean.WilsonLoop.Core.SupportedTheorems
+public import CoreLean.WilsonLoop.Core.SurfaceAverages
 public import CoreLean.WilsonLoop.Core.SurfaceForms
 public import CoreLean.WilsonLoop.Core.SurfaceMoveOfFrame
 public import CoreLean.WilsonLoop.Core.SymbolBridges
@@ -3258,8 +3259,11 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkBase
 public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.ThirdLinkLayers
+public import CoreLean.WilsonLoop.Core.ThirdOuterAverages
+public import CoreLean.WilsonLoop.Core.ThirdOuterBox
 public import CoreLean.WilsonLoop.Core.ThirdOuterDomains
 public import CoreLean.WilsonLoop.Core.ThirdOuterMove
+public import CoreLean.WilsonLoop.Core.ThirdOuterOff
 public import CoreLean.WilsonLoop.Core.ThirdPairRead
 public import CoreLean.WilsonLoop.Core.ThirdPairRegular
 public import CoreLean.WilsonLoop.Core.ThirdSurfaceConfig
