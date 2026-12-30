@@ -501,6 +501,7 @@ public import CoreLean.WilsonLoop.Core.CentralJacobian
 public import CoreLean.WilsonLoop.Core.CentralPolymerLink
 public import CoreLean.WilsonLoop.Core.CentralTermLink
 public import CoreLean.WilsonLoop.Core.CentreComparison
+public import CoreLean.WilsonLoop.Core.CentredMinimiserCommon
 public import CoreLean.WilsonLoop.Core.CentredMinimiserComparison
 public import CoreLean.WilsonLoop.Core.CentredMinimiserGauge
 public import CoreLean.WilsonLoop.Core.CentredMinimiserMove
@@ -3257,6 +3258,8 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkBase
 public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.ThirdLinkLayers
+public import CoreLean.WilsonLoop.Core.ThirdOuterDomains
+public import CoreLean.WilsonLoop.Core.ThirdOuterMove
 public import CoreLean.WilsonLoop.Core.ThirdPairRead
 public import CoreLean.WilsonLoop.Core.ThirdPairRegular
 public import CoreLean.WilsonLoop.Core.ThirdSurfaceConfig
