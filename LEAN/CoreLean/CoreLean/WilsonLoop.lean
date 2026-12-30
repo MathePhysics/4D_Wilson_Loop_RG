@@ -308,6 +308,7 @@ public import CoreLean.WilsonLoop.Core.BoundaryMoveGauge
 public import CoreLean.WilsonLoop.Core.BoundaryMoveHolo
 public import CoreLean.WilsonLoop.Core.BoundaryMoveSize
 public import CoreLean.WilsonLoop.Core.BoundaryPotentials
+public import CoreLean.WilsonLoop.Core.BoundarySumNear
 public import CoreLean.WilsonLoop.Core.BoundarySupport
 public import CoreLean.WilsonLoop.Core.BoundaryTermsLink
 public import CoreLean.WilsonLoop.Core.BoundaryTransport
