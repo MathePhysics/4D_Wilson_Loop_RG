@@ -3782,6 +3782,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CriticalPointFamil
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ExpMulAddSub
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.MixedCauchyEstimates
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Norm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.PolydiscBounds
