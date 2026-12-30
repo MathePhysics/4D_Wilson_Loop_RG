@@ -3162,6 +3162,7 @@ public import CoreLean.WilsonLoop.Core.TermPairSets
 public import CoreLean.WilsonLoop.Core.TermQuotient
 public import CoreLean.WilsonLoop.Core.TermRegroup
 public import CoreLean.WilsonLoop.Core.TermResample
+public import CoreLean.WilsonLoop.Core.TermSecondForm
 public import CoreLean.WilsonLoop.Core.TermState
 public import CoreLean.WilsonLoop.Core.TermStepIdentity
 public import CoreLean.WilsonLoop.Core.TermsOnLink
