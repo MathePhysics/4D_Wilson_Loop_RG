@@ -1930,6 +1930,7 @@ public import CoreLean.WilsonLoop.Core.MinimalSymbol
 public import CoreLean.WilsonLoop.Core.MinimalSymbolBound
 public import CoreLean.WilsonLoop.Core.MinimalSymbolContinuous
 public import CoreLean.WilsonLoop.Core.MinimalSymbolTaylor
+public import CoreLean.WilsonLoop.Core.MinimalTermCovariance
 public import CoreLean.WilsonLoop.Core.Minimiser
 public import CoreLean.WilsonLoop.Core.MinimiserBoundaryParams
 public import CoreLean.WilsonLoop.Core.MinimiserCollar
