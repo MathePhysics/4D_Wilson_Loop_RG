@@ -2432,6 +2432,7 @@ public import CoreLean.WilsonLoop.Core.RelativeAverageContinuous
 public import CoreLean.WilsonLoop.Core.RelativeAverageReference
 public import CoreLean.WilsonLoop.Core.RelativeFactor
 public import CoreLean.WilsonLoop.Core.RelicAnchors
+public import CoreLean.WilsonLoop.Core.RelicBox
 public import CoreLean.WilsonLoop.Core.RelicCount
 public import CoreLean.WilsonLoop.Core.RelicDensity
 public import CoreLean.WilsonLoop.Core.RelicDensityMass

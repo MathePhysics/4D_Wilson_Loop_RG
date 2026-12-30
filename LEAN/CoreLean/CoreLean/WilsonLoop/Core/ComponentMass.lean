@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.BoxDenominatorDefs
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.ComponentForm
 public import CoreLean.WilsonLoop.Core.History
+public import CoreLean.WilsonLoop.Core.RelicBox
 public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
 
 /-!
@@ -96,9 +97,10 @@ def relicSup (X : t.label.largeComponents) (r : t.label.relics) (ψ : f.Φ X) : 
 def relicsIn (t : CoreTerm C G n) (X : Finset (C.pi n t.label.ord_le).Idx) : Finset t.label.relics :=
   univ.filter fun r => r.1.2 ⊆ (C.pi n t.label.ord_le).unionSites X
 
-/-- **The bonds of `X` on which `V_n` is Haar distributed as a field of `X`** (Core, `def:component-factor`, the exceptional case): the bonds of the layer `n` in a relic region of the scale `n`, with no end in its box. -/
+/-- **The bonds of `X` on which `V_n` is Haar distributed as a field of `X`** (Core, `def:component-factor`, the exceptional case): the bonds of the layer `n` in a relic region of the scale `n`, with no end in its box.
+The box is that of the label from which the operation formed the region (`Label.Formation.relicBox`); in the label of the term itself the box `Label.treatedBox` of `X` is empty. -/
 def freeBonds (t : CoreTerm C G n) (P : ROperationParams) (X : Finset (C.pi n t.label.ord_le).Idx) : Finset (Fin 4 × Site (C.cellNum n)) :=
-  (t.label.componentBonds X ∩ t.label.toDomainSeq.layerBonds n t.label.ord_le) \ t.label.treatedBoxBonds P X
+  (t.label.componentBonds X ∩ t.label.toDomainSeq.layerBonds n t.label.ord_le) \ C.bondsMeeting n t.label.ord_le (t.formation.relicBox (fun _ ↦ P) X)
 
 /-- **The function under the integral `𝔗_n(X)`** (Core, `def:component-factor`), at the fields `ψ` of `X` and the fields of `x` elsewhere: `e^{-a_X} w_X e^{∑ Ĉ}`, where the factors of the test function
 `χ_n(Ω_n)` of the term do not vanish on the cubes of `𝗌_n` within half a cube of `𝗋_n` of `X`, where `w_X` reads `V_n` (`Label.testNbhd`; without the cubes of the sets `Y^{∼-6}` of the relic regions of the scale `n`, `Label.densityTestRegion`). The number `a_X` is formed with the coupling function of the term and the constant `2a_⋆ = a`. -/

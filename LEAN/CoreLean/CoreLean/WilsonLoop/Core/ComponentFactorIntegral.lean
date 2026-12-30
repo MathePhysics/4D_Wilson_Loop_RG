@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.ComponentLocality
+public import CoreLean.WilsonLoop.Core.RelicBox
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.Core.TermFibre
 public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
@@ -31,8 +32,8 @@ essential supremum over `w` of the integrals over the other fields, for a splitt
 * `DensityTerm.ComponentForm.componentExponent`: `a_Z` at fixed fields of `Z` and fixed Haar field.
 * `DensityTerm.ComponentForm.IsComponentWeight`: the weight of a term is a product over the
   components, the factor of `Z` reading the fields of `Z` and `V_n` near `Z`.
-* `Label.Formation.relicBox`, `CoreTerm.relicOuterBonds`: the box of a relic region of the order
-  `n`, and the bonds with an end in the region and no end in its box.
+* `CoreTerm.relicOuterBonds`: the bonds with an end in a relic region of the order `n` and no end in
+  its box (`Label.Formation.relicBox`, `Core/RelicBox.lean`).
 * `DensityTerm.ComponentForm.OuterSplitting`: the Haar measure of `V_n` on these bonds is a factor
   of the measure of the component.
 * `DensityTerm.ComponentForm.OuterSplitting.componentFactor`: **the fibre form of the factor**.
@@ -421,17 +422,6 @@ theorem DensityTerm.ComponentForm.isComponentWeight_one {t : CoreTerm C G n} (f 
   ⟨by simp [h], fun _ _ _ _ _ ↦ rfl, fun _ ↦ measurable_const⟩
 
 /-! ### The bonds of the exceptional case -/
-
-/-- **The box of a relic region `(Y, n)` of the order of the label** (Core, `thm:r-operation`(v),
-`def:history`(iii)): the box `Λ_Y` of `Y` as a small and old component of the label from which the
-operation has formed the region, with the data `op n` of the operation.  It is empty for a set `Y`
-which is no relic region of the order of the label. -/
-def Label.Formation.relicBox (op : ℕ → ROperationParams) : {n : ℕ} → {ℓ : Label C n} →
-    ℓ.Formation → Finset (C.pi n ℓ.ord_le).Idx → Finset (Site C.size)
-  | _, _, .zero, _ => ∅
-  | _, _, .step .., _ => ∅
-  | n, _, .operation (ℓ := ℓ) f ρ _, Y =>
-    if Y ∈ ρ.treated \ ρ.first then ℓ.treatedBox (op n).toOperationParams Y else f.relicBox op Y
 
 section OuterBonds
 
