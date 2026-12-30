@@ -35,8 +35,7 @@ theorem exists_sub_fderiv_zoneY_eq {S : SeqDom} {hG : G.LieInput} (Q : PairSetti
     (hB : ∀ cb, RemainderLink.Lseq (zoneT S Q univ j hj) (fun _ ↦ True) logM RelativeAverage.oneC cb X = (B cb : Mat)) :
     ∃ l : Form0 N (SequenceAverages.N0 (zoneT S Q univ j hj)), (∀ x, l x ∈ G.lieC) ∧
       X - fderiv ℂ (zoneY S Q hj c) 0 (dataL hG _ B) = D0L (aC (zoneT S Q univ j hj)) RelativeAverage.oneC l +
-          (dirichletGpi (zoneT S Q univ j hj) hG ⟨fun _ ↦ True, logM, RelativeAverage.oneC, 0, 1, (zoneT S Q univ j hj).ef ⁻¹' Set.univ⟩ (hessLin (aC (zoneT S Q univ j hj)) hG (aC_ne (zoneT S Q univ j hj)) RelativeAverage.oneC X) -
-            dirichletHpi hG Set.univ RelativeAverage.oneC 0 (Qseq (zoneT S Q univ j hj) (fun _ ↦ True) logM RelativeAverage.oneC (dirichletGpi (zoneT S Q univ j hj) hG ⟨fun _ ↦ True, logM, RelativeAverage.oneC, 0, 1, (zoneT S Q univ j hj).ef ⁻¹' Set.univ⟩ (hessLin (aC (zoneT S Q univ j hj)) hG (aC_ne (zoneT S Q univ j hj)) RelativeAverage.oneC X)))) := by
+          landauResponse hG (zoneT S Q univ j hj) (hessLin (aC (zoneT S Q univ j hj)) hG (aC_ne (zoneT S Q univ j hj)) RelativeAverage.oneC X) := by
   have hr := C_d_mul_cubeEps_pos Q
   have hac : ∀ cb : LBond (zoneT S Q univ j hj), ((cb.ac : ℝ) : ℂ) ≠ 0 := fun cb ↦ Complex.ofReal_ne_zero.2 cb.ac_pos.ne'
   -- fields with the averages of `X`

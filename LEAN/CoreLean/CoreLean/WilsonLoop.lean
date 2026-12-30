@@ -3529,6 +3529,7 @@ public import CoreLean.WilsonLoop.Core.WeightedActionGradient
 public import CoreLean.WilsonLoop.Core.WeightedDistancePaths
 public import CoreLean.WilsonLoop.Core.WeightedPairingStar
 public import CoreLean.WilsonLoop.Core.WeightedPotentials
+public import CoreLean.WilsonLoop.Core.WeightedResponse
 public import CoreLean.WilsonLoop.Core.WeightsAtBackground
 public import CoreLean.WilsonLoop.Core.WilsonBasePlaquettes
 public import CoreLean.WilsonLoop.Core.WilsonBodyOuter

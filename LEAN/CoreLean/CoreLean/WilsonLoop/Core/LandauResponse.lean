@@ -9,6 +9,7 @@ Core (`BALABAN_CORE.tex`), the proof of `lem:cell-energy`, "The fine field": let
 the second term gives the gradient `∂G'R∂^*X`, whose averages vanish, and `H(1)Q(1)G(1)Q^* = G(1)Q^*`. So the difference decays from the set where the source is not zero, by the bounds of the kernels of the two operators, and no bound of `R` is needed.
 
 * `Qseq_oneC_mem_lieC`: the averages of a field with values in `𝔤^c`.
+* `landauResponse`: the operator `G(1) - H(1)Q(1)G(1)`; `LandauOperatorsConstants.HoldsAt.landauResponse_facts`: it is symmetric, and its values have no averages.
 * `LandauOperatorsConstants.HoldsAt.exists_sub_dirichletHpi_oneC_eq`: the identity.
 * `LandauOperatorsConstants.HoldsAt.exists_sub_eq_of_isMinimal`: the same with a field `w` of least energy among the fields with values in `𝔤` and the averages of `X` in place of `H(1)Q(1)X`. So the direction in which the minimiser moves with its data is known up to a gradient, whatever its gauge.
 -/
@@ -38,12 +39,21 @@ theorem Qseq_oneC_mem_lieC (hG : G.LieInput) (S : SeqDom) {A : Form1 N (Sequence
   rw [h1, map_add, map_smul]
   exact (G.lieCSubmodule hG).add_mem (lie_subset_lieC (RetainedUnit.Qseq_oneC_mem_lie hG S (fun μ z ↦ realPart_mem_lie (hA μ z)) c)) ((G.lieCSubmodule hG).smul_mem _ (lie_subset_lieC (RetainedUnit.Qseq_oneC_mem_lie hG S (fun μ z ↦ imaginaryPart_mem_lie (hA μ z)) c)))
 
-/-- **The response with zero averages** `P = G(1) - H(1)Q(1)G(1)`: the values of `G(1)` and `H(1)` are in `𝔤^c`, `P` is symmetric, and `Q(1)P = 0`. -/
+/-- **The response with zero averages** `P = G(1) - H(1)Q(1)G(1)` at the trivial configuration of the torus. -/
+def landauResponse (hG : G.LieInput) (S : SeqDom) : Module.End ℂ (Form1 N (SequenceAverages.N0 S)) :=
+  dirichletGpi S hG ⟨fun _ ↦ True, logM, RelativeAverage.oneC, 0, 1, S.ef ⁻¹' Set.univ⟩ - dirichletHpi hG Set.univ RelativeAverage.oneC 0 ∘ₗ Qseq S (fun _ ↦ True) logM RelativeAverage.oneC ∘ₗ dirichletGpi S hG ⟨fun _ ↦ True, logM, RelativeAverage.oneC, 0, 1, S.ef ⁻¹' Set.univ⟩
+
+/-- The response of a source. -/
+theorem landauResponse_apply (hG : G.LieInput) (S : SeqDom) (f : Form1 N (SequenceAverages.N0 S)) :
+    landauResponse hG S f = dirichletGpi S hG ⟨fun _ ↦ True, logM, RelativeAverage.oneC, 0, 1, S.ef ⁻¹' Set.univ⟩ f - dirichletHpi hG Set.univ RelativeAverage.oneC 0 (Qseq S (fun _ ↦ True) logM RelativeAverage.oneC (dirichletGpi S hG ⟨fun _ ↦ True, logM, RelativeAverage.oneC, 0, 1, S.ef ⁻¹' Set.univ⟩ f)) :=
+  rfl
+
+/-- **The properties of the response**: the values of `G(1)` and `H(1)` are in `𝔤^c`, `P` is symmetric, and `Q(1)P = 0`. -/
 theorem LandauOperatorsConstants.HoldsAt.landauResponse_facts {K : LandauOperatorsConstants} {hG : G.LieInput} {S : SeqDom} {γ : ℝ} (hK : K.HoldsAt hG S RelativeAverage.oneC γ) :
     (∀ (A : Form1 N (SequenceAverages.N0 S)) μ x, dirichletGpi S hG ⟨fun _ ↦ True, logM, RelativeAverage.oneC, 0, 1, S.ef ⁻¹' Set.univ⟩ A μ x ∈ G.lieC) ∧
       (∀ (ν : LBond S → Mat) μ x, dirichletHpi hG Set.univ RelativeAverage.oneC 0 ν μ x ∈ G.lieC) ∧
-      (∀ A : Form1 N (SequenceAverages.N0 S), Qseq S (fun _ ↦ True) logM RelativeAverage.oneC ((dirichletGpi S hG ⟨fun _ ↦ True, logM, RelativeAverage.oneC, 0, 1, S.ef ⁻¹' Set.univ⟩ A) - dirichletHpi hG Set.univ RelativeAverage.oneC 0 (Qseq S (fun _ ↦ True) logM RelativeAverage.oneC ((dirichletGpi S hG ⟨fun _ ↦ True, logM, RelativeAverage.oneC, 0, 1, S.ef ⁻¹' Set.univ⟩ A)))) = 0) ∧
-      ∀ A B : Form1 N (SequenceAverages.N0 S), pairForm1 (aC S) ((dirichletGpi S hG ⟨fun _ ↦ True, logM, RelativeAverage.oneC, 0, 1, S.ef ⁻¹' Set.univ⟩ A) - dirichletHpi hG Set.univ RelativeAverage.oneC 0 (Qseq S (fun _ ↦ True) logM RelativeAverage.oneC ((dirichletGpi S hG ⟨fun _ ↦ True, logM, RelativeAverage.oneC, 0, 1, S.ef ⁻¹' Set.univ⟩ A)))) B = pairForm1 (aC S) A ((dirichletGpi S hG ⟨fun _ ↦ True, logM, RelativeAverage.oneC, 0, 1, S.ef ⁻¹' Set.univ⟩ B) - dirichletHpi hG Set.univ RelativeAverage.oneC 0 (Qseq S (fun _ ↦ True) logM RelativeAverage.oneC ((dirichletGpi S hG ⟨fun _ ↦ True, logM, RelativeAverage.oneC, 0, 1, S.ef ⁻¹' Set.univ⟩ B)))) := by
+      (∀ A : Form1 N (SequenceAverages.N0 S), Qseq S (fun _ ↦ True) logM RelativeAverage.oneC (landauResponse hG S A) = 0) ∧
+      ∀ A B : Form1 N (SequenceAverages.N0 S), pairForm1 (aC S) (landauResponse hG S A) B = pairForm1 (aC S) A (landauResponse hG S B) := by
   classical
   rw [LandauOperatorsConstants.HoldsAt, RelativeAverage.oneC_eq_one, current_one, ← RelativeAverage.oneC_eq_one] at hK
   simp only [RetainedLandauOperatorsAt, RetainedUnit.moveC_truncD_zero S Set.univ] at hK
@@ -85,16 +95,15 @@ theorem LandauOperatorsConstants.HoldsAt.landauResponse_facts {K : LandauOperato
   refine ⟨fun A μ x ↦ hF ▸ hFlie A μ x, fun ν μ x ↦ ?_, fun A ↦ ?_, fun A B ↦ ?_⟩
   · rw [hH]
     exact hFlie _ μ x
-  · rw [← hF, ← hQ, hH, map_sub, hMI, sub_self]
-  · rw [← hF, ← hQ, hH, hH, map_sub, map_sub, LinearMap.sub_apply, hFs', hFs', hQs', hIs, pairLB_symm, ← hQs', pairForm1_symm (aC S) _ (F A), hFs']
+  · rw [landauResponse_apply, ← hF, ← hQ, hH, map_sub, hMI, sub_self]
+  · rw [landauResponse_apply, landauResponse_apply, ← hF, ← hQ, hH, hH, map_sub, map_sub, LinearMap.sub_apply, hFs', hFs', hQs', hIs, pairLB_symm, ← hQs', pairForm1_symm (aC S) _ (F A), hFs']
 
 /-- **A field and the minimal field of its averages** (Core, the proof of `lem:cell-energy`, "The fine field"): `X - H(1)Q(1)X = ∂λ + G(1)f - H(1)Q(1)G(1)f` with `f = ∂^*∂X`, for a field `X` with values in `𝔤^c`. -/
 theorem LandauOperatorsConstants.HoldsAt.exists_sub_dirichletHpi_oneC_eq {K : LandauOperatorsConstants} {hG : G.LieInput} {S : SeqDom} {γ : ℝ} (hK : K.HoldsAt hG S RelativeAverage.oneC γ) {X : Form1 N (SequenceAverages.N0 S)} (hX : ∀ μ x, X μ x ∈ G.lieC) :
     ∃ l : Form0 N (SequenceAverages.N0 S), (∀ x, l x ∈ G.lieC) ∧
       X - dirichletHpi hG Set.univ RelativeAverage.oneC 0 (Qseq S (fun _ ↦ True) logM RelativeAverage.oneC X) =
         D0L (aC S) RelativeAverage.oneC l +
-          (dirichletGpi S hG ⟨fun _ ↦ True, logM, RelativeAverage.oneC, 0, 1, S.ef ⁻¹' Set.univ⟩ (hessLin (aC S) hG (aC_ne S) RelativeAverage.oneC X) -
-            dirichletHpi hG Set.univ RelativeAverage.oneC 0 (Qseq S (fun _ ↦ True) logM RelativeAverage.oneC (dirichletGpi S hG ⟨fun _ ↦ True, logM, RelativeAverage.oneC, 0, 1, S.ef ⁻¹' Set.univ⟩ (hessLin (aC S) hG (aC_ne S) RelativeAverage.oneC X)))) := by
+          landauResponse hG S (hessLin (aC S) hG (aC_ne S) RelativeAverage.oneC X) := by
   classical
   have hK' := hK
   rw [LandauOperatorsConstants.HoldsAt, RelativeAverage.oneC_eq_one, current_one, ← RelativeAverage.oneC_eq_one] at hK
@@ -114,8 +123,8 @@ theorem LandauOperatorsConstants.HoldsAt.exists_sub_dirichletHpi_oneC_eq {K : La
     obtain ⟨-, -, hQ0, hsymm⟩ := hK'.landauResponse_facts
     have h1 := hsymm (Qs μ) A
     have h2 := hQ0 A
-    rw [← hF, ← hQ, hH] at h1
-    rw [← hF, ← hQ] at h2
+    rw [landauResponse_apply, ← hF, ← hQ, hH] at h1
+    rw [← hQ] at h2
     refine h1.trans ?_
     rw [hQs, QseqStar_spec, ← hQ, h2, map_zero]
   -- the field as a response
@@ -172,7 +181,7 @@ theorem LandauOperatorsConstants.HoldsAt.exists_sub_dirichletHpi_oneC_eq {K : La
     rw [hf, hφ, hμ, hQs, hQ]
     rfl
   refine ⟨u, hulie, ?_⟩
-  rw [← hF, ← hQ, ← hf, hH, hH]
+  rw [landauResponse_apply, ← hF, ← hQ, ← hf, hH, hH]
   have hQX : Q X = Q (F f) + Q (F (Qs μ)) := by
     conv_lhs => rw [← hsum]
     rw [map_add, map_add, hQdir, add_zero]
@@ -213,9 +222,7 @@ theorem LandauOperatorsConstants.HoldsAt.exists_sub_eq_of_isMinimal {K : LandauO
     (hmin : ∀ A : Form1 N (SequenceAverages.N0 S), (∀ μ x, A μ x ∈ G.lie) → Qseq S (fun _ ↦ True) logM RelativeAverage.oneC A = Qseq S (fun _ ↦ True) logM RelativeAverage.oneC w → (curvEnergy (aC S) w).re ≤ (curvEnergy (aC S) A).re) :
     ∃ l : Form0 N (SequenceAverages.N0 S), (∀ x, l x ∈ G.lieC) ∧
       X - w = D0L (aC S) RelativeAverage.oneC l +
-          (dirichletGpi S hG ⟨fun _ ↦ True, logM, RelativeAverage.oneC, 0, 1, S.ef ⁻¹' Set.univ⟩ (hessLin (aC S) hG (aC_ne S) RelativeAverage.oneC X) -
-            dirichletHpi hG Set.univ RelativeAverage.oneC 0 (Qseq S (fun _ ↦ True) logM RelativeAverage.oneC (dirichletGpi S hG ⟨fun _ ↦ True, logM, RelativeAverage.oneC, 0, 1, S.ef ⁻¹' Set.univ⟩ (hessLin (aC S) hG (aC_ne S) RelativeAverage.oneC X)))) := by
-  obtain ⟨F, hF⟩ : ∃ F, F = dirichletGpi S hG ⟨fun _ ↦ True, logM, RelativeAverage.oneC, 0, 1, S.ef ⁻¹' Set.univ⟩ := ⟨_, rfl⟩
+          landauResponse hG S (hessLin (aC S) hG (aC_ne S) RelativeAverage.oneC X) := by
   obtain ⟨Q, hQ⟩ : ∃ Q, Q = Qseq S (fun _ ↦ True) logM (RelativeAverage.oneC : Config N (SequenceAverages.N0 S)) := ⟨_, rfl⟩
   obtain ⟨l₁, hl₁, h₁⟩ := hK.exists_sub_dirichletHpi_oneC_eq fun μ x ↦ lie_subset_lieC (hX μ x)
   obtain ⟨l₂, hl₂, h₂⟩ := hK.exists_sub_dirichletHpi_oneC_eq fun μ x ↦ lie_subset_lieC (hw μ x)
@@ -278,12 +285,12 @@ theorem LandauOperatorsConstants.HoldsAt.exists_sub_eq_of_isMinimal {K : LandauO
       rw [h₁, Pi.zero_apply, zero_add] at h1
       exact (smul_eq_zero.1 h1).resolve_left Complex.I_ne_zero
     rw [hdd, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, pairForm1_hessLin_oneC_symm, pairForm1_hessLin_oneC_symm hG _ d₂, hreal d₁ hl₁ h₁, hreal d₂ hl₂ h₂, smul_zero, add_zero]
-  have hzero : F (hessLin (aC S) hG (aC_ne S) RelativeAverage.oneC w) - dirichletHpi hG Set.univ RelativeAverage.oneC 0 (Q (F (hessLin (aC S) hG (aC_ne S) RelativeAverage.oneC w))) = 0 := by
+  have hzero : landauResponse hG S (hessLin (aC S) hG (aC_ne S) RelativeAverage.oneC w) = 0 := by
     refine (pairForm1_nondegenerate (N := N) (a0_pos S)).1 _ fun A ↦ ?_
-    rw [hF, hQ, hsymm, pairForm1_symm]
+    rw [hsymm, pairForm1_symm]
     exact hlieC _ (fun μ x ↦ (G.lieCSubmodule hG).sub_mem (hFlie A μ x) (hHlie _ μ x)) (hQ ▸ hQ0 A)
   refine ⟨l₁ - l₂, fun x ↦ (G.lieCSubmodule hG).sub_mem (hl₁ x) (hl₂ x), ?_⟩
-  rw [← hF, ← hQ] at h₁ h₂ ⊢
+  rw [← hQ] at h₁ h₂
   rw [hzero, add_zero] at h₂
   rw [← hQ] at hXw
   rw [hXw] at h₁
