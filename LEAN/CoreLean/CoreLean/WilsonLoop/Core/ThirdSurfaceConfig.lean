@@ -289,6 +289,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_thirdConfig [N
     (fun x hx ↦ ((hbd₃ x (hS₀ ▸ hx)).1.trans (hq ▸ hle₃)).trans hs.ge)
     (w := fun x ↦ (w₃ x : (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (fun x hx ↦ ((hbd₃ x (hS₀ ▸ hx)).2.trans (hq ▸ hle₃)).trans hs.ge)
+    (fun x _ ↦ (le_sup_right : G.carrier ≤ _) (w₃ x).2)
     (c := ((ℓ.boxHalfMinimiser P X 𝔫 Z.oldField).extend 1).toConfig) (fun b hb ↦ by
       rw [← GField.toConfig_spacingMove 1 hH₃ w₃]
       exact congrArg Subtype.val (congrFun hEq₃ ⟨b, bondsIn_mono hsub₃ hb⟩))
@@ -309,6 +310,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_thirdConfig [N
       have h := (hbd₂ x (mem_sdiff.1 (thirdSurfaceSites_two_subset (hS₀ ▸ hS₁₀ hx))).1).2
       rw [hsc₂ x (hS₁₀ hx), oldLayerDecay_self, mul_one, ← hq] at h
       exact (h.trans hle₂).trans hs.ge)
+    (fun x _ ↦ (le_sup_right : G.carrier ≤ _) (w₂ x).2)
     (c := ((SupportField.restrict (Y₁ ∩ ℓ.supportPlus) Z.field₁).extend 1).toConfig) (fun b hb ↦ by
       rw [← GField.toConfig_spacingMove _ hH₂ w₂]
       refine congrArg Subtype.val (Eq.trans ?_
@@ -331,6 +333,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_thirdConfig [N
       have h := (hbd₁ x (mem_sdiff.1 (thirdSurfaceSites_two_subset (hS₀ ▸ hS₂₀ hx))).1).2
       rw [hsc₁ x (hS₂₀ hx), oldLayerDecay_self, mul_one, ← hq] at h
       exact (h.trans hle₁).trans hs.ge)
+    (fun x _ ↦ (le_sup_left : G.complexified ≤ _) (hmove₁.gauge_mem_complexified x))
     (c := h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A') (fun b hb ↦ by
       rw [hmove₁.eq_gauge_moveC b (bondsIn_mono (hS₂₀.trans hsub₁) hb)]
       simp only [Config.gauge, expMul, AverageHolo.moveC, Pi.smul_apply, smul_smul])

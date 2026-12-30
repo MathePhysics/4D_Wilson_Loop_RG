@@ -3268,6 +3268,7 @@ public import CoreLean.WilsonLoop.Core.ThirdOuterBox
 public import CoreLean.WilsonLoop.Core.ThirdOuterDomains
 public import CoreLean.WilsonLoop.Core.ThirdOuterMove
 public import CoreLean.WilsonLoop.Core.ThirdOuterOff
+public import CoreLean.WilsonLoop.Core.ThirdOuterSurface
 public import CoreLean.WilsonLoop.Core.ThirdPairRead
 public import CoreLean.WilsonLoop.Core.ThirdPairRegular
 public import CoreLean.WilsonLoop.Core.ThirdSurfaceConfig
