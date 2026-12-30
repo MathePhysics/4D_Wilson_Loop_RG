@@ -130,7 +130,8 @@ theorem RegularFamily.nearCellSum_trivial {π c : CubeGrid n} (E : RegularFamily
   simp [weightedAction, plaquetteAction]
 
 /-- Agreement of the readings in Core `lem:cell-smooth`, "The near domains".
-First change the boundary entries by interior locality, then use gauge invariance. -/
+First change the boundary entries by interior locality, then use gauge invariance at the
+gauged pair. The original pair need only have values in `G^c` and `𝔤^c`. -/
 theorem RegularFamily.IsRegular.interiorPart_gauge_eq {C : CubeSystem} {j : ℕ} {hj : j ≤ C.k}
     {E : RegularFamily N (C.pi j hj) (C.cells j hj)} {P : PairSpaceParams N C G}
     {α₀ α₁ E₀ κ : ℝ}
@@ -140,7 +141,7 @@ theorem RegularFamily.IsRegular.interiorPart_gauge_eq {C : CubeSystem} {j : ℕ}
     {q : PairOn N Q} {u : Site C.size → G.carrier}
     (hu : (q.gauge fun x ↦ u x).interiorPart.restrict hQ ∈
       pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀)
-    (hq : q.restrict hQ ∈ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀)
+    (hq : q.MemComplexified G)
     (z : (C.cells j hj).Idx) (hz : z ∈ (C.cells j hj).pointsIn ((C.pi j hj).unionSites X)) :
     E X ((q.gauge fun x ↦ u x).interiorPart.restrict hQ) z = E X (q.restrict hQ) z := by
   have hmem : ∀ r ∈ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀,
@@ -149,10 +150,17 @@ theorem RegularFamily.IsRegular.interiorPart_gauge_eq {C : CubeSystem} {j : ℕ}
     exact ⟨hr.U_mem_complexified P.setting.hG b, hr.J_mem b⟩
   have hloc := hE.interiorLocalOn P.setting.hG
     (fun _ _ ↦ pairSpace_interiorSaturated _ _ _ _ _ _) hX hz
-  rw [← hE.gauge_invariant X hX z hz _ hq (fun x ↦ u x) (fun x ↦ (u x).2)]
-  exact (hloc _ hu (hmem _ hu) _ ((hmem _ hq).gauge P.setting.hG
-    fun x ↦ G.carrier_le_complexified (u x).2)
-    ((PairOn.eqOnInterior_interiorPart _).restrict hQ).symm).symm
+  have hqu : ((q.gauge fun x ↦ u x).restrict hQ).MemComplexified G :=
+    (hq.gauge P.setting.hG fun x ↦ G.carrier_le_complexified (u x).2).restrict hQ
+  have hagree := (PairOn.eqOnInterior_interiorPart (q.gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ))).restrict hQ
+  have hqs := pairSpace_interiorSaturated _ _ _ _ _ _ _ hu _ hqu hagree.symm
+  have e : ((q.gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ)).restrict hQ).gauge (fun x ↦ ((u x)⁻¹ : G.carrier)) =
+      q.restrict hQ := by
+    rw [PairOn.restrict_gauge, PairOn.gauge_gauge,
+      show (fun x ↦ (((u x)⁻¹ : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ)) * (fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) = 1 from
+        funext fun x ↦ by simp, PairOn.gauge_one]
+  rw [← e, hE.gauge_invariant X hX z hz _ hqs _ fun x ↦ ((u x)⁻¹).2]
+  exact (hloc _ hu (hmem _ hu) _ hqu hagree.symm).symm
 
 open GaugeGroup Metric in
 omit [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
@@ -710,7 +718,7 @@ theorem exists_isRegular_subAction (hsimple : G.IsSimple) {L : ℕ} (hL : 49 ≤
 
 /-- **Core `lem:cell-smooth`**. At scale `j + 1`, put `h = L⁻ᵐ` and `D_* = ⌊L^(m-1)/8⌋`.
 The gauged pair lies in the space on every domain in `Q_*` and gives the original value
-whenever the original restriction also lies in the space. With the coefficient of this
+if the original pair has values in `G^c` and `𝔤^c`. With the coefficient of this
 family the near sum is at most `C'_D(β') E₀ M⁸ h^(4+β')` in norm. The construction-wide
 lower bound on the reference length is the standing assumption of `sec:regular-values`.
 The extra bound at scale `j + 1 + m` does not require this scale to be at most `k`.
@@ -740,7 +748,7 @@ theorem exists_norm_nearCellSum_le (hsimple : G.IsSimple) {L : ℕ}
               (C.pi (j + 1) hj).cellBox b (C.L ^ (m - 1) / 8),
             (q.gauge fun x ↦ u x).interiorPart.restrict hX ∈
               pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀ ∧
-            (q.restrict hX ∈ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀ →
+            (q.MemComplexified G →
               ∀ z ∈ (C.cells (j + 1) hj).pointsIn ((C.pi (j + 1) hj).unionSites X),
                 E X ((q.gauge fun x ↦ u x).interiorPart.restrict hX) z = E X (q.restrict hX) z)) ∧
         ‖E.nearCellSum β b (C.L ^ (m - 1) / 8) q u‖ ≤
