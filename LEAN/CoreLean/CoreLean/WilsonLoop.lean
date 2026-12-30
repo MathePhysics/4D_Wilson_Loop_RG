@@ -2277,6 +2277,7 @@ public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 public import CoreLean.WilsonLoop.Core.PolymerExpansion
 public import CoreLean.WilsonLoop.Core.PolymerGas
 public import CoreLean.WilsonLoop.Core.PolymerIncompatibility
+public import CoreLean.WilsonLoop.Core.PositiveSymmConfig
 public import CoreLean.WilsonLoop.Core.PotentialCollection
 public import CoreLean.WilsonLoop.Core.PotentialContinuity
 public import CoreLean.WilsonLoop.Core.PotentialData
@@ -3612,6 +3613,7 @@ public import CoreLean.WilsonLoop.Core.ZetaProduct
 public import CoreLean.WilsonLoop.Core.ZetaVanishing
 public import CoreLean.WilsonLoop.Core.ZoneChartMinimiser
 public import CoreLean.WilsonLoop.Core.ZoneChartOrbit
+public import CoreLean.WilsonLoop.Core.ZoneChartSymm
 public import CoreLean.WilsonLoop.Core.ZoneFullOrbit
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.Counterexamples.BlockMeanTransportsPermute
