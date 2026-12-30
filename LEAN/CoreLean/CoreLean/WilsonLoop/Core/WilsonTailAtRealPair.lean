@@ -160,6 +160,9 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelStagesAt_of_isLayerPairRep
         (∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
           (ℓ.treatedBox P.toOperationParams X),
             V' b.1 b.2 = Data.averages 𝔫.cubeTest.hr F n b.1 b.2) ∧
+        ((h𝒳 X hX).IsRealFields hL 𝔫 (5 * ε) V' (f X).old (f X).box (𝒵.label X).coord ∧
+          W.toComplex = (h𝒳 X hX).lastStageDataAt hL 𝔫 K Kd c₉ B₈ (5 * ε) (R X) V' V'.toConfig
+            (f X).box (f X).old.toComplex) ∧
         h𝒳.IsRealLabelStagesAt hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) hX 𝒵 f F.toConfig (2 * a)
           (C₂₄ * (C.M : ℝ) ^ 7 * ε) V' W := by
   obtain ⟨Kc, c₂, δ, hKc, hc₂, hδ, Hlabel⟩ :=
@@ -288,7 +291,7 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelAt_of_isLayerPairRep
   refine ⟨c₁₀'', c, h₁, h₂, h₃, hc, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc α τ hsm hsize Y hY U₀ U hU R f 𝒵 h𝒵 hF βd Br bd q A' E
     hq hbα hbτ F hqF
-  obtain ⟨hY', hX', V', W, hV', hW⟩ := H h𝔫 h𝔱 hPa hsm hsize hY hU h𝒵 hF hq hbα hbτ hqF
+  obtain ⟨hY', hX', V', W, hV', -, hW⟩ := H h𝔫 h𝔱 hPa hsm hsize hY hU h𝒵 hF hq hbα hbτ hqF
   exact ⟨hY', hX', V', W, hV', hW.toIsRealLabelAt⟩
 
 /-- **The hypotheses of `lem:wilson-tail` at a real pair, for regular data of `c₁`** (Core,
@@ -397,7 +400,7 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
       (fun j ↦ DomainSeq.localisedSeq_Ω_subset j) hempty hWY HY.hasCollar hα (by linarith) hplaq
   -- the box and the label
   have hdelta := Label.le_of_labelDataSize_le hε.le hsize'.1.1
-  obtain ⟨havgY, havgX, V', W, hout, HL⟩ := Hlabel h𝔫 h𝔱 rfl
+  obtain ⟨havgY, havgX, V', W, hout, -, HL⟩ := Hlabel h𝔫 h𝔱 rfl
     (hsm.of_le (min_le_right _ _) ((min_le_left _ _).trans (min_le_right _ _))
       (labelMoveSize_mono (zero_le_one.trans hKc₂) (le_max_right _ _) hC₂₄' hsm.rc_pos.le le_rfl)
         (le_max_right _ _)) hsize'.1.2 hY hU h𝒵.label hF hq hbα hbτ hqF
@@ -620,7 +623,7 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt
   refine Hreg h𝔫 h𝔱 hPa hsm₁
     ((Label.labelDataSize_antitone (min_le_left δ₁ δ₂)).trans hsize.1.1) hεs hεs' hY hU h𝒵 hF hq hbα
     hbτ hqF hdef ?_
-  obtain ⟨havgY, havgX, V', W, -, HL⟩ := Hlabel h𝔫 h𝔱 hPa hsm₂
+  obtain ⟨havgY, havgX, V', W, -, -, HL⟩ := Hlabel h𝔫 h𝔱 hPa hsm₂
     ((Label.labelDataSize_antitone (min_le_right δ₁ δ₂)).trans hsize.1.2) hY hU h𝒵.label hF hq hbα
     hbτ hqF
   obtain rfl := h𝔫.L_eq

@@ -3496,6 +3496,7 @@ public import CoreLean.WilsonLoop.Core.WilsonComplexSplit
 public import CoreLean.WilsonLoop.Core.WilsonConfigurationMoves
 public import CoreLean.WilsonLoop.Core.WilsonConfigurationsAtPair
 public import CoreLean.WilsonLoop.Core.WilsonConfigurationsTwoPairs
+public import CoreLean.WilsonLoop.Core.WilsonLastStage
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplex
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplexBound
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplexData
@@ -3504,6 +3505,7 @@ public import CoreLean.WilsonLoop.Core.WilsonLocalComplexReal
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplexRows
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplexStationary
 public import CoreLean.WilsonLoop.Core.WilsonLocalReal
+public import CoreLean.WilsonLoop.Core.WilsonLocalRealFields
 public import CoreLean.WilsonLoop.Core.WilsonPart
 public import CoreLean.WilsonLoop.Core.WilsonPartFields
 public import CoreLean.WilsonLoop.Core.WilsonPartLocality

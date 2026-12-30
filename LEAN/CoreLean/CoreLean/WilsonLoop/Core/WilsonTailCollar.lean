@@ -157,6 +157,11 @@ theorem norm_wilsonCollar_le_of_layers {U U' : Config N C.size} {σ : Site C.siz
     neg_add, Real.exp_add]
   ring
 
+/-- **The decay across the layers beats their count** (Core, `def:minimal-sequence`), for sites `Y` of the component and `32 log L ≤ 27 δM_c`. -/
+theorem IsSmallOld.sum_layer_decay_le (hX : ℓ.IsSmallOld P X) {δ : ℝ} {eMc : ℕ} (hδ : 32 * Real.log C.L ≤ 27 * δ * (C.L : ℝ) ^ eMc) {Y : Finset (Site C.size)} (hY : Y ⊆ (C.pi n ℓ.ord_le).unionSites X) (σ : Site C.size → ℕ) :
+    ∑ x ∈ Y, (C.spacing 0 / C.spacing (σ x)) ^ 4 * Real.exp (-(δ / 4 * (27 * (C.L : ℝ) ^ eMc * ((n - σ x - 2 : ℕ) : ℝ)))) ≤ C.L ^ 8 * (100 * (C.L * C.M * C.R n)) ^ 4 :=
+  (sum_le_sum fun x _ ↦ mul_le_mul_of_nonneg_left (exp_neg_quarter_mul_le_inv_pow C.L_pos hδ _) (by positivity)).trans (hX.sum_spacing_pow_mul_inv_le hY σ)
+
 /-- **The sum over the fine layers of the shells** (Core, `lem:wilson-tail`(5),
 `def:minimal-sequence`): for `32 log L ≤ 27 δM_c` the decay across the layers beats their count, and
 the sum of `norm_wilsonCollar_le_of_layers` is at most `L⁸ (100 L M R_n)⁴`. -/
@@ -165,9 +170,7 @@ theorem IsSmallOld.sum_collarSites_layer_decay_le (hX : ℓ.IsSmallOld P X) {δ 
     ∑ x ∈ ℓ.collarSites P X, (C.spacing 0 / C.spacing (σ x)) ^ 4 *
         Real.exp (-(δ / 4 * (27 * (C.L : ℝ) ^ eMc * ((n - σ x - 2 : ℕ) : ℝ)))) ≤
       C.L ^ 8 * (100 * (C.L * C.M * C.R n)) ^ 4 :=
-  (sum_le_sum fun x _ ↦ mul_le_mul_of_nonneg_left
-    (exp_neg_quarter_mul_le_inv_pow C.L_pos hδ _) (by positivity)).trans
-      (hX.sum_spacing_pow_mul_inv_le (sdiff_subset.trans sdiff_subset) σ)
+  hX.sum_layer_decay_le hδ (sdiff_subset.trans sdiff_subset) σ
 
 end Label
 

@@ -186,7 +186,8 @@ at a gauge field `V` of `T^{(n)}` and at the fields `f`, which satisfy the hypot
 `𝐔` on the bonds in `X` with no end in `Λ_X` be those of a gauge field `V₁ = e^{iB}V` there, `B` in
 `𝔤^c` with `‖B‖ ≤ r_⋄`.  Then the box and the label in `X` are real at `𝐔`, with all the stages
 (`IsRealLabelStagesAt`), with the constants `2a_⋆` and `ϑ = C₂₄M⁷ε`, for a field `V'` which is `V₁`
-on these bonds. -/
+on these bonds.  The fields with `V'` in the place of `V` satisfy the hypotheses of
+`lem:label-data-real` with `5ε`, and `W` are their data of the last stage. -/
 theorem HasSupportMovedMinimiser.exists_isRealLabelStagesAt
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) (hL28 : 28 ≤ L)
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
@@ -217,6 +218,9 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelStagesAt
       ∃ (V' : GField G (C.cellNum n)) (W : Data G C.toScales),
         (∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
           (ℓ.treatedBox P.toOperationParams X), V' b.1 b.2 = V₁ b.1 b.2) ∧
+        ((h𝒳 X hX).IsRealFields hL 𝔫 (5 * ε) V' (f X).old (f X).box (𝒵.label X).coord ∧
+          W.toComplex = (h𝒳 X hX).lastStageDataAt hL 𝔫 K Kd c₉ B₈ (5 * ε) (R X) V' V'.toConfig
+            (f X).box (f X).old.toComplex) ∧
         h𝒳.IsRealLabelStagesAt hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) hX 𝒵 f U (2 * a)
           (C₂₄ * (C.M : ℝ) ^ 7 * ε) V' W := by
   obtain ⟨Kc, Cgm, c₁, hKc, -, hc₁, Hcomplex⟩ :=
@@ -324,7 +328,7 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelStagesAt
     rw [TransportRule.ofRetained_mean, h𝔱.transport_eq, h𝔫.mean_eq]
   have hz' := (Hz C 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ .mean ht' n ℓ P X (h𝒳 X hX) (5 * ε)
     hε₅ (h16'.trans (by linarith)) (h5'.trans (by linarith)) V' hplaq (R X)).1
-  refine ⟨V', W, hout, {
+  refine ⟨V', W, hout, ⟨{ hF with plaqSmallOn := hplaq }, hW⟩, {
     box_eq := fun b hb ↦ ?_
     plaqSmallOn := ?_
     data_eq := hdata
@@ -421,7 +425,7 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelAt
   refine ⟨c₁₀'', c, h₁, h₂, h₃, hc, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc hrc hrcε h16 h5 hsm hsize hmove R f 𝒵 V h𝒵 hF U V₁ hU
     hV₁
-  obtain ⟨V', W, hV', hW⟩ := H h𝔫 h𝔱 hPa hrc hrcε h16 h5 hsm hsize hmove h𝒵 hF hU hV₁
+  obtain ⟨V', W, hV', -, hW⟩ := H h𝔫 h𝔱 hPa hrc hrcε h16 h5 hsm hsize hmove h𝒵 hF hU hV₁
   exact ⟨V', W, hV', hW.toIsRealLabelAt⟩
 
 end Main
