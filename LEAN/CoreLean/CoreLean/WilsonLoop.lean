@@ -2756,9 +2756,12 @@ public import CoreLean.WilsonLoop.Core.StageMeasure
 public import CoreLean.WilsonLoop.Core.StageNearPlaquettes
 public import CoreLean.WilsonLoop.Core.StageNewBackground
 public import CoreLean.WilsonLoop.Core.StageNumbersMinimiser
+public import CoreLean.WilsonLoop.Core.StageOuterAverages
 public import CoreLean.WilsonLoop.Core.StageOuterBox
 public import CoreLean.WilsonLoop.Core.StageOuterCases
+public import CoreLean.WilsonLoop.Core.StageOuterComparison
 public import CoreLean.WilsonLoop.Core.StageOuterMove
+public import CoreLean.WilsonLoop.Core.StageOuterNear
 public import CoreLean.WilsonLoop.Core.StageOuterRows
 public import CoreLean.WilsonLoop.Core.StageOuterVariables
 public import CoreLean.WilsonLoop.Core.StageReadBonds
