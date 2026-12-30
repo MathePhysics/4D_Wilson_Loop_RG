@@ -25,6 +25,7 @@ public import CoreLean.WilsonLoop.Core.ActionFluctuationUnitForms
 public import CoreLean.WilsonLoop.Core.ActionGradientDecay
 public import CoreLean.WilsonLoop.Core.ActionOffSupport
 public import CoreLean.WilsonLoop.Core.ActionTermLocality
+public import CoreLean.WilsonLoop.Core.ActionTorusTotal
 public import CoreLean.WilsonLoop.Core.ActivityAnalytic
 public import CoreLean.WilsonLoop.Core.ActivityContinuity
 public import CoreLean.WilsonLoop.Core.ActivityFactorisation
