@@ -3479,6 +3479,7 @@ public import CoreLean.WilsonLoop.Core.WeightFormAverage
 public import CoreLean.WilsonLoop.Core.WeightFormCubes
 public import CoreLean.WilsonLoop.Core.WeightFormGauge
 public import CoreLean.WilsonLoop.Core.WeightFormOnCube
+public import CoreLean.WilsonLoop.Core.WeightFormRegular
 public import CoreLean.WilsonLoop.Core.WeightLink
 public import CoreLean.WilsonLoop.Core.WeightLowerHolds
 public import CoreLean.WilsonLoop.Core.WeightRemainderLink
