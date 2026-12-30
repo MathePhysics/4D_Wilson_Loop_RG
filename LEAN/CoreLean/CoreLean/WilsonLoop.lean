@@ -470,6 +470,7 @@ public import CoreLean.WilsonLoop.Core.CellCentreBall
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.CellFormSymm
+public import CoreLean.WilsonLoop.Core.CellKernel
 public import CoreLean.WilsonLoop.Core.CellNorms
 public import CoreLean.WilsonLoop.Core.CellPartForm
 public import CoreLean.WilsonLoop.Core.CellReindex
