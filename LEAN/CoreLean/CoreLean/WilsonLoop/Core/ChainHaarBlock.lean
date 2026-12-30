@@ -13,6 +13,7 @@ of the order `h` in `Z_h ∩ X`.
 * `CoreTerm.stepNewHaarBlock`: the block of a component of the new term of a step from blocks of the old components in it, and `CoreTerm.isLocalOn_stepNewHaarBlock`: its local form, where the component contains one old component.
 * `DensityTerm.ComponentForm.ROperationData.rNewHaarBlock`, `isLocalOn_rNewHaarBlock`: the same for an untreated component of the new term of an operation.
 * `StepFrame.UntreatedChain.exists_haarBlock`: the block along the steps.
+* `StepFrame.UntreatedChain.split_fst_eq`: the field of the order `h` at the bonds in `X`.
 -/
 
 @[expose] public section
@@ -323,6 +324,91 @@ theorem exists_haarBlock (hc : Φ.UntreatedChain hL K S t₀ t b) {n : ℕ} {ℓ
       refine ⟨h1.1, fun m hm hhm hmj e he ↦ ?_⟩
       rw [D.fluct_rNewTerm hL r Φ.c w F hF 𝒜 S' hS' x, D.fluct_rNewTerm hL r Φ.c w F hF 𝒜 S' hS' y]
       exact h1.2 m hm hhm hmj e he
+
+/-- **The field of the order `h` in `X`** (Core, `def:component-measure`, the variable `V_h` of the old region): at a Haar distributed bond of the order `h` with both ends in `X` the field `V_h` is the datum of the later label, on a Haar distributed bond
+of the component if the later order is larger, or it is the same for all fields. -/
+theorem split_fst_eq (hc : Φ.UntreatedChain hL K S t₀ t b) (hf₀ : t₀.2.StateLocal) {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
+    (hSX : S = (C.pi n ℓ.ord_le).unionSites X) (hh : P.oldOrder n ≤ h) (hjn : j ≤ n) (hext : ℓ.ExtendsIn t.1.label ((C.pi n ℓ.ord_le).unionSites X))
+    (Y : t.1.label.largeComponents) (hY : (C.pi j t.1.label.ord_le).unionSites Y.1 = ℓ.Z j ∩ (C.pi n ℓ.ord_le).unionSites X)
+    (e : t₀.1.haarBonds) (he : e.1 ∈ C.bondsWithin h t₀.1.label.ord_le ((C.pi n ℓ.ord_le).unionSites X)) :
+    ((∀ x, (t₀.2.split (b x)).1 e = (t.1.data x).toBond ⟨h, e.1⟩) ∧ (h < j → (⟨h, e.1⟩ : C.toScales.Bond) ∈ t.1.label.componentHaarBonds Y.1) ∧
+      (h = j → ∃ e' ∈ t.1.label.haarBonds, (⟨j, e'⟩ : C.toScales.Bond) = ⟨h, e.1⟩)) ∨ ∀ x y, (t₀.2.split (b x)).1 e = (t₀.2.split (b y)).1 e := by
+  subst hSX
+  induction hc with
+  | refl =>
+    refine .inl ⟨fun x ↦ ?_, fun h1 ↦ absurd h1 (lt_irrefl _), fun _ ↦ ⟨e.1, e.2, rfl⟩⟩
+    rw [Data.toBond_apply, hf₀.data_self, t₀.2.toBlock_eq x, GField.glue_of_mem e.2]
+    rfl
+  | @step j t b hk Dc p d a ht hc ih =>
+    revert Y
+    intro (Y : (stepLabel d.T p.region p.R p.newΛ).largeComponents) hY
+    have := d.isWide
+    have hhj := hc.le
+    have hjn' : j < n := hjn
+    have hext' : ℓ.ExtendsIn (stepLabel d.T p.region p.R p.newΛ) ((C.pi n ℓ.ord_le).unionSites X) := hext
+    have hΛ := d.isRegionStep.newΛ_eq
+    have hf := d.isRegionStep.stateLocal
+    obtain ⟨Z, hZ, -, hcomp, -, -⟩ := hX.exists_oldIn hΛ (hh.trans hhj) hjn' hext' Y hY
+    rcases ih hjn'.le hext'.of_step Z.1 hZ with ⟨h1, h2, h3⟩ | h1
+    swap
+    · exact .inr fun x y ↦ h1 _ _
+    rcases hhj.lt_or_eq with hlt | rfl
+    · -- a later step
+      refine .inl ⟨fun (x : t.1.stepTermField Φ.c t.2 d.T p.region p.R p.newΛ) ↦ (h1 _).trans ?_, fun _ ↦ ?_, fun h4 ↦ absurd h4 (by omega)⟩
+      · change _ = (t.1.stepTermData Φ.c t.2 d.T p.region p.R p.newΛ x).toBond ⟨h, e.1⟩
+        rw [stepTermData_toBond_of_lt x hlt, fibreData, Data.toBond_apply, Data.toBond_apply,
+          hf.data_eq (oldPoint t.2 p.region (stepTermFibre x) (stepTermVout x)) (t.2.fibrePoint (stepTermFibre x) 1) (by rw [oldPoint, split_fibrePoint, split_fibrePoint])]
+        exact congrFun (congrFun (Function.update_of_ne hlt.ne _ _) _) _
+      · refine Label.mem_componentHaarBonds_step_of_subset (.ofCascade p.region p.R p.newΛ) d.T.hLR ?_ (h2 hlt)
+        rw [hZ]
+        refine Subset.trans ?_ hY.symm.subset
+        exact inter_subset_inter_right (ℓ.Z_mono (Nat.le_succ j))
+    · -- the step from the order `h`
+      obtain ⟨e', he', heq⟩ := h3 rfl
+      obtain rfl : e' = e.1 := eq_of_heq (Sigma.mk.inj_iff.1 heq).2
+      have hval : ∀ x : t.1.stepTermField Φ.c t.2 d.T p.region p.R p.newΛ, (t.1.data (oldPoint t.2 p.region (stepTermFibre x) (stepTermVout x))).toBond ⟨h, e.1⟩ =
+          if h : e.1 ∈ t.1.label.stepOutBonds p.region then stepTermVout x ⟨e.1, h⟩ else 1 := fun x ↦ by
+        rw [Data.toBond_apply, hf.data_self, oldPoint, toBlock_fibrePoint, GField.glue_of_mem he']
+      by_cases hout : e.1 ∈ t.1.label.stepOutBonds p.region
+      · refine .inl ⟨fun (x : t.1.stepTermField Φ.c t.2 d.T p.region p.R p.newΛ) ↦ (h1 _).trans ((hval x).trans ?_), fun _ ↦ ?_, fun h4 ↦ absurd h4 (by omega)⟩
+        · rw [dite_eq_left hout]
+          exact (stepTermData_toBond_stepOutBond (T := d.T) (Λ := p.newΛ) x ⟨e.1, hout⟩).symm
+        · change (⟨h, e.1⟩ : C.toScales.Bond) ∈ (stepLabel d.T p.region p.R p.newΛ).componentHaarBonds Y.1
+          refine Label.mem_componentHaarBonds.2 ⟨h.lt_succ_self, ?_⟩
+          rw [Label.layerHaarBonds_step_self]
+          refine mem_inter.2 ⟨hout, Scales.mem_bondsMeeting.2 (.inl ?_)⟩
+          have hsite : (C.cells h hk.le).centre e.1.2 ∈ (stepLabel d.T p.region p.R p.newΛ).Z (h + 1) := stepSite_mem_Z d.T hΛ (.inr (.inl ⟨e.1, hout⟩))
+          exact hcomp _ (Scales.mem_bondsWithin.1 he).1 hsite ▸ Label.mem_unionSites_compAt hsite
+      · have h1' : ∀ x : t.1.stepTermField Φ.c t.2 d.T p.region p.R p.newΛ, (t₀.2.split (b (oldPoint t.2 p.region (stepTermFibre x) (stepTermVout x)))).1 e = 1 := fun x ↦
+          ((h1 _).trans (hval x)).trans (dite_eq_right hout)
+        exact .inr fun x y ↦ (h1' x).trans (h1' y).symm
+  | @operation j t b Dc P' s D r ρ w F hF 𝒜 S' hS' ht hrel hρ hS h8 hw hkept hc ih =>
+    have hhj := hc.le
+    have hext' : ℓ.ExtendsIn (t.1.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL j)) ((C.pi n ℓ.ord_le).unionSites X) := hext
+    have hYm : Y.1 ∈ t.1.label.largeComponents := ((Label.mem_largeComponents_rLabel (ρ := ρ) (hLR := C.lt_L_mul_R_of_le_L hL j)).1 Y.2).1
+    have hYs : (C.pi j t.1.label.ord_le).unionSites Y.1 = ℓ.Z j ∩ (C.pi n ℓ.ord_le).unionSites X := hY
+    have hYt : Y.1 ∉ ρ.treated := fun h1 ↦ by
+      obtain ⟨c, hc⟩ := Label.nonempty_of_mem_largeComponents hYm
+      have h2 : (C.pi j t.1.label.ord_le).centre c ∈ (C.pi j t.1.label.ord_le).unionSites Y.1 := mem_unionSites.2 (by rwa [cubeOf_centre])
+      exact disjoint_left.1 hS (mem_inter.1 (hYs ▸ h2)).2 (ρ.unionSites_subset_region h1 h2)
+    -- the bond does not meet the region of the operation
+    obtain ⟨he1, he2⟩ := Scales.mem_bondsWithin.1 he
+    have hreg : e.1 ∉ C.bondsMeeting h t₀.1.label.ord_le ρ.region := fun h1 ↦ (Scales.mem_bondsMeeting.1 h1).elim (disjoint_left.1 hS he1) (disjoint_left.1 hS he2)
+    rcases ih hjn (hext'.of_rLabel hS) ⟨Y.1, hYm⟩ hYs with ⟨h1, h2, h3⟩ | h1
+    swap
+    · exact .inr fun x y ↦ h1 _ _
+    refine .inl ⟨fun (x : t.2.RSpace P' hL ρ) ↦ (h1 _).trans ?_, fun h4 ↦ ?_, fun h4 ↦ ?_⟩
+    · rcases hhj.lt_or_eq with hlt | rfl
+      · exact (D.toBond_data_rNewTerm_of_lt hL r Φ.c w F hF 𝒜 S' hS' x hlt).symm
+      · dsimp only
+        rw [Data.toBond_apply, Data.toBond_apply, D.data_rNewTerm, Label.RChoice.newData_self_of_notMem hreg]
+    · change _ ∈ (t.1.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL j)).componentHaarBonds Y.1
+      rw [Label.componentHaarBonds_rLabel_of_notMem_treated ρ (C.lt_L_mul_R_of_le_L hL j) hYm hYt]
+      exact h2 h4
+    · subst h4
+      obtain ⟨e', he', heq⟩ := h3 rfl
+      obtain rfl : e' = e.1 := eq_of_heq (Sigma.mk.inj_iff.1 heq).2
+      exact ⟨e.1, (Label.mem_haarBonds_rLabel ρ (C.lt_L_mul_R_of_le_L hL h)).2 ⟨.inl he', fun W hW hbW ↦ hreg (ρ.mem_bondsMeeting_region.2 ⟨W, (mem_sdiff.1 hW).1, hbW⟩)⟩, rfl⟩
 
 end StepFrame.UntreatedChain
 
