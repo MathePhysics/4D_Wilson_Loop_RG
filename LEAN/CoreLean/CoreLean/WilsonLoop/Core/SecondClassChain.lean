@@ -63,16 +63,16 @@ variable {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius 
 operation do not vanish, and the integral of a function `H` of the variables of the block other than the data of the stages is at most the integral of `H` times a constant per bond of the stages. -/
 theorem IsStageNumbers.exists_componentIntegral_lintegral_le (hN : K.IsStageNumbers hr hG eMc c 𝔫 P (j + 1)) (hcK : K.IsStageConstant hr hG c)
     (B : f.HaarBlock X (t.label.stageHaarIndex P.toOperationParams X) (t.label.stageHaarBond P.toOperationParams X)) (hB : B.IsLocalOn (t.label.componentLayerBonds X)) (hX : t.label.IsSmallOld P.toOperationParams X)
-    (hℓ : t.label.IsolatedRelics) (hL : 28 ≤ C.L) (hf : f.StateLocal) (hcl : f.ComponentLocal) (havg : t.HasAveragedData 𝔫.cubeTest.hr) (x₀ : t.Field) {H : B.factor.Rest → ℝ≥0∞} (hH : Measurable H) :
+    (hℓ : t.label.IsolatedRelics) (hL : 28 ≤ C.L) (hf : f.StateLocal) (havg : t.HasAveragedData 𝔫.cubeTest.hr) (x₀ : t.Field) {H : B.factor.Rest → ℝ≥0∞} (hH : Measurable H) :
     ∃ (A : Set (f.NearFields P X)) (I : f.ComponentIntegral P X), I.IsChangeOfVariables A ∧ I.IsOverSlab ∧
       (∀ (R : SignedPerm (Fin 4)) (s : ℝ) (x : t.Field), t.operationTestFactor P hL 𝔫 X R s x ≠ 0 → f.nearFields P X x ∈ A) ∧
       ∀ W, ∫⁻ β, I.dens (W, β) * H (B.factor.equiv (I.oldFields (W, β)).2).2 ∂I.ν ≤
         (∏ i ∈ Ico (P.oldOrder (j + 1)) (j + 1), ENNReal.ofReal (stageBondConst 𝔫.cubeTest.hG 𝔫.cubeTest.r C.L) ^ (8 * (100 ^ 4 * (C.L * (C.M * C.R (i + 1))) ^ 4))) * ∫⁻ r, H r ∂B.factor.restMeasure := by
   obtain ⟨M, hM, hMv⟩ := hN.exists_stageChainWeight_mul_volume_le hcK hX hL
   refine ⟨_, hN.componentIntegral hcK B hX hℓ hL x₀ (fun _ ↦ 1) MeasurableSet.univ, hN.isChangeOfVariables_componentIntegral hcK B hX hℓ hL x₀ (fun _ ↦ 1) MeasurableSet.univ,
-    hN.isOverSlab_componentIntegral hcK hX hℓ hL x₀ (fun _ ↦ 1) MeasurableSet.univ hf hcl hB havg, fun R s x h1 ↦ ?_, fun W ↦ (hN.lintegral_dens_mul_le hcK B hX hℓ hL x₀ (fun _ ↦ 1) MeasurableSet.univ hM hH W).trans (mul_le_mul' hMv le_rfl)⟩
+    hN.isOverSlab_componentIntegral hcK hX hℓ hL x₀ (fun _ ↦ 1) MeasurableSet.univ hf hB havg, fun R s x h1 ↦ ?_, fun W ↦ (hN.lintegral_dens_mul_le hcK B hX hℓ hL x₀ (fun _ ↦ 1) MeasurableSet.univ hM hH W).trans (mul_le_mul' hMv le_rfl)⟩
   have hprod := operationProduct_ne_zero_of_operationFactor_ne_zero hX h1
-  exact hB.nearFields_mem_stageCarrier (hL := hL) (𝔫 := 𝔫) hX x₀ (fun _ ↦ 1) (R := Set.univ) hf hcl (Set.mem_univ _) (hN.mem_image_stageChain hcK hX hL (t.data x) fun m hm ↦
+  exact hB.nearFields_mem_stageCarrier (hL := hL) (𝔫 := 𝔫) hX x₀ (fun _ ↦ 1) (R := Set.univ) hf (Set.mem_univ _) (hN.mem_image_stageChain hcK hX hL (t.data x) fun m hm ↦
     ⟨Label.IsSmallOld.stageFactor_ne_zero_of_operationProduct_ne_zero hprod hm, left_ne_zero_of_mul (left_ne_zero_of_mul (Label.IsSmallOld.stageFunction_ne_zero_of_operationProduct_ne_zero hprod hm))⟩)
 
 end MinimiserConstants
@@ -90,7 +90,7 @@ variable {Φ : StepFrame C G} {hL : 28 ≤ C.L} {Kc : StepConsts G} {j : ℕ} {P
 `X` times a function `q` of the field `V_h` and of the fields of `Z_h ∩ X`, then its least constant is at most `C₀` times the constants of the stages and of the Gaussian integrals times the least constant of `q`. -/
 theorem leastMass_rNewForm_treated_le (X : (D.rNewTerm hL R Φ.c w F hF 𝒜 Q hQ).label.largeComponents) (hXt : X.1 ∈ ρ.treated) (hX1 : X.1 ∉ ρ.first)
     (hc : Φ.UntreatedChain hL Kc ((C.pi (j + 1) t.1.label.ord_le).unionSites X.1) t₀ t b) (hN : K.IsStageNumbers hr hG eMc c 𝔫 P (j + 1)) (hcK : K.IsStageConstant hr hG c)
-    (hX : t.1.label.IsSmallOld P.toOperationParams X.1) (hℓ : t.1.label.IsolatedRelics) (hf : t.2.StateLocal) (hcl : t.2.ComponentLocal) (havg : t.1.HasAveragedData 𝔫.cubeTest.hr) (hf₀ : t₀.2.StateLocal)
+    (hX : t.1.label.IsSmallOld P.toOperationParams X.1) (hℓ : t.1.label.IsolatedRelics) (hf : t.2.StateLocal) (havg : t.1.HasAveragedData 𝔫.cubeTest.hr) (hf₀ : t₀.2.StateLocal)
     (hA : t.1.label.ExtendsIn t₀.1.label ((C.pi (j + 1) t.1.label.ord_le).unionSites X.1)) {γ : ℝ} (hγ : 0 < γ) {κ : ℕ → ℝ≥0∞}
     (hκ : ∀ m, P.oldOrder (j + 1) ≤ m → m < j + 1 → ∀ q : ℕ, q ≤ 8 * (100 ^ 4 * (C.L * (C.M * C.R (m + 1))) ^ 4) →
       ENNReal.ofReal (Real.sqrt (8 * Real.pi / γ) ^ (Module.finrank ℝ (GaugeGroup.LieSpace Φ.c.historyTests.cubeTest.hG) * q)) ≤ κ m)
@@ -106,7 +106,7 @@ theorem leastMass_rNewForm_treated_le (X : (D.rNewTerm hL R Φ.c w F hF 𝒜 Q h
   obtain ⟨x₀, -⟩ : ∃ x₀ : t.1.Field, x₀ = t.2.fibrePoint D.base 1 := ⟨_, rfl⟩
   obtain ⟨B, hBl, hBq⟩ := hc.exists_stageHaarBlock (X := ⟨X.1, hXm⟩) hX hℓ hf₀ hA hγ hκ Y₀ hY₀ Q₀ x₀
   obtain ⟨H, hHm, hHle, hHint⟩ := hBq q
-  obtain ⟨A, I, hI1, hI2, hcar, hI3⟩ := hN.exists_componentIntegral_lintegral_le hcK B hBl hX hℓ hL hf hcl havg x₀ hHm
+  obtain ⟨A, I, hI1, hI2, hcar, hI3⟩ := hN.exists_componentIntegral_lintegral_le hcK B hBl hX hℓ hL hf havg x₀ hHm
   have hBm : Measurable fun p : t.2.NearFields P X.1 ↦ C₀ * H (B.factor.equiv p.2).2 := (hHm.comp (measurable_snd.comp (B.factor.equiv.measurable.comp measurable_snd))).const_mul _
   refine (ROperationData.leastMass_rNewForm_le X hXt hX1 hI1 hI2 hBm
     (d := d) (fun x ψ ↦ ?_) (M := C₀ * ((∏ i ∈ Ico (P.oldOrder (j + 1)) (j + 1), ENNReal.ofReal (stageBondConst 𝔫.cubeTest.hG 𝔫.cubeTest.r C.L) ^ (8 * (100 ^ 4 * (C.L * (C.M * C.R (i + 1))) ^ 4))) * ∫⁻ r, H r ∂B.factor.restMeasure)) fun W ↦ ?_).trans ?_

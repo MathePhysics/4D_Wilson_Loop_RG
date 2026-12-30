@@ -113,7 +113,7 @@ theorem agreeAt_of_notMem_otherComponentBonds (h : (f.split x).2 X = (f.split y)
 `def:density`(iv), the remark after `def:preparatory-tests`): on the layers below `n` this is the
 locality component by component, a bond within `X` meeting no other component; on the layer `n` the
 datum is the block field, a function of the fields of `X` off the Haar distributed bonds. -/
-theorem eqOn_data_of_nearFields_eq (hf : f.StateLocal) (hf' : f.ComponentLocal)
+theorem eqOn_data_of_nearFields_eq (hf : f.StateLocal)
     (hX : t.label.IsSmallOld P.toOperationParams X) (h : f.nearFields P X x = f.nearFields P X y) :
     Set.EqOn (t.data x).toBond (t.data y).toBond (t.label.dataBonds X) := by
   rintro ⟨j, b⟩ hbD
@@ -131,11 +131,10 @@ theorem eqOn_data_of_nearFields_eq (hf : f.StateLocal) (hf' : f.ComponentLocal)
       rw [f.toBlock_eq, f.toBlock_eq, GField.glue_of_mem hbh, GField.glue_of_mem hbh]
       exact congrFun (congrArg Prod.fst h) ⟨b, hbn⟩
     · exact f.toBlock_eq_of_mem_componentBonds X hXe (Label.mem_componentBonds.2 ⟨hbX, hbh⟩)
-  · refine hf'.data_eq x y j hjn b (Label.dataBonds_subset_termDataBonds hbD)
-      (agreeAt_of_notMem_otherComponentBonds hXe fun hbZ ↦ ?_)
-    obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
-    exact (Scales.mem_bondsMeeting.1 hbZ).elim (fun h ↦ (mem_sdiff.1 h).2 h₁)
-      fun h ↦ (mem_sdiff.1 h).2 h₂
+  · obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
+    have hbΩ := (Label.mk_mem_termDataBonds_iff hjn.le).1 (Label.dataBonds_subset_termDataBonds hbD)
+    exact hf.data_congr X x y hXe j hjn b (mem_sdiff.2 ⟨h₁, fun h ↦ hbΩ (Scales.mem_bondsMeeting.2 (.inl h))⟩)
+      (mem_sdiff.2 ⟨h₂, fun h ↦ hbΩ (Scales.mem_bondsMeeting.2 (.inr h))⟩)
 
 variable (f P X) in
 /-- **A measurable field of the term with given fields near `X`**: the other fields are those of a
@@ -195,11 +194,11 @@ theorem measurable_nearData (x₀ : t.Field) : Measurable (f.nearData P X x₀) 
 `def:density`(iv), the remark after `def:preparatory-tests`): at every field `x` they are the data
 `nearData` of the near fields of `x`, whatever the other fields `x₀`
 (`eqOn_data_of_nearFields_eq`). -/
-theorem data_eqOn_nearData (hs : f.StateLocal) (hc : f.ComponentLocal)
+theorem data_eqOn_nearData (hs : f.StateLocal)
     (hX : t.label.IsSmallOld P.toOperationParams X) (x₀ x : t.Field) :
     Set.EqOn (t.data x).toBond (f.nearData P X x₀ (f.nearFields P X x)).toBond
       (t.label.dataBonds X) :=
-  eqOn_data_of_nearFields_eq hs hc hX (nearFields_ofNearFields x₀ _).symm
+  eqOn_data_of_nearFields_eq hs hX (nearFields_ofNearFields x₀ _).symm
 
 end NearFields
 
@@ -332,12 +331,12 @@ after `def:preparatory-tests`): for a block in local form on `R ⊆ 𝖣_X`, the
 `R` off the bonds of the block are the local data `localData` of the Haar field near `X` and of the
 rest of the block, a measurable function of these (`measurable_localData`).  On the bonds of the
 block the data are its coordinates (`HaarBlock.data_eq`). -/
-theorem IsLocalOn.data_eqOn_localData (hs : f.StateLocal) (hc : f.ComponentLocal)
+theorem IsLocalOn.data_eqOn_localData (hs : f.StateLocal)
     (hX : t.label.IsSmallOld P.toOperationParams X) (h : B.IsLocalOn R)
     (hR : R ⊆ t.label.dataBonds X) (x₀ : t.Field) (c₀ : κ → G.carrier) (x : t.Field) :
     Set.EqOn (t.data x).toBond (B.localData P x₀ c₀ (B.localParam P x)).toBond
       (R \ Set.range bond) := by
-  refine ((data_eqOn_nearData hs hc hX x₀ x).mono (Set.sdiff_subset.trans hR)).trans ?_
+  refine ((data_eqOn_nearData hs hX x₀ x).mono (Set.sdiff_subset.trans hR)).trans ?_
   refine h _ _ (split_ofNearFields_fst_congr x₀ rfl) (fun Y hY ↦ ?_) ?_
   · rw [split_ofNearFields_snd_of_ne x₀ _ hY, split_ofNearFields_snd_of_ne x₀ _ hY]
   · rw [split_ofNearFields_snd_self, split_ofNearFields_snd_self, MeasurableEquiv.apply_symm_apply]

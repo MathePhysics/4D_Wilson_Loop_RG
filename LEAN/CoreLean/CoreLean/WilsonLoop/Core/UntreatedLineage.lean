@@ -10,7 +10,7 @@ Core (`BALABAN_CORE.tex`), `def:treated-components`(iv), and the hypothesis of `
 of the term, and a component `X` on which the operation of the order `n` may act has none of these orders. So the operations of the lineage of the term treat components which miss `X`.
 
 * `StepFrame.IsStepChild.exists_formed`, `StepFrame.IsOperationChild.exists_term`: a child of a term, with its index.
-* `StepFrame.Run.exists_untreatedChain`: the chain from the term of the order `h`.
+* `StepFrame.Run.exists_untreatedChain_after`, `StepFrame.Run.exists_untreatedChain`: the chain from the term of the order `h`, before and after the last step.
 -/
 
 @[expose] public section
@@ -174,15 +174,14 @@ theorem agreesNear_of_isLineage {i : ∀ j (hj : j ≤ n), (𝓡.after j hj).den
       exact (AgreesNear.pred hi hw hX (by omega) (by omega) (ih (j + 1) (by omega) (by omega) (by omega))).1
   exact fun j hj ↦ hall (n - j) j hj (by omega)
 
-/-- **The chain of a component on which the operation may act** (Core, the hypothesis of `lem:untreated-factor`): the term of the fresh density is formed from the term of the order `h` of its lineage by steps and by operations
-which do not treat the component. -/
-theorem exists_untreatedChain {i : ∀ j (hj : j ≤ n), (𝓡.after j hj).density.Index} {i' : ϱ.density.Index} (hi : 𝓡.IsLineage i) (hi' : Φ.IsStepChild K (Φ.stepFactor ϱ) (i n le_rfl) i')
+/-- **The chain of a component on which the operation may act, before the last step**: the term of the order `n` of the lineage is formed from that of the order `h` by steps and by operations which do not treat the component, and the label of the
+fresh term extends that of the order `h` in the component. -/
+theorem exists_untreatedChain_after {i : ∀ j (hj : j ≤ n), (𝓡.after j hj).density.Index} {i' : ϱ.density.Index} (hi : 𝓡.IsLineage i) (hi' : Φ.IsStepChild K (Φ.stepFactor ϱ) (i n le_rfl) i')
     (hw : ∀ j < C.k, 8 ≤ (op (j + 1)).width) {X : Finset (C.pi (n + 1) hk).Idx} (hX : X ∈ ϱ.oldComponents (op (n + 1)) i') :
     ∃ hh : (op (n + 1)).oldOrder (n + 1) ≤ n, (ϱ.density.term i').label.ExtendsIn ((𝓡.after _ hh).density.term (i _ hh)).label ((C.pi (n + 1) hk).unionSites X) ∧
-      ∃ b, Φ.UntreatedChain hL K ((C.pi (n + 1) hk).unionSites X) ((𝓡.after _ hh).formed (i _ hh)) (ϱ.formed i') b := by
+      ∃ b, Φ.UntreatedChain hL K ((C.pi (n + 1) hk).unionSites X) ((𝓡.after _ hh).formed (i _ hh)) ((𝓡.after n le_rfl).formed (i n le_rfl)) b := by
   have hXo : (ϱ.density.term i').label.IsSmallOld (op (n + 1)).toOperationParams X := Label.mem_smallOldComponents.1 (mem_filter.1 hX).1
   have hh : (op (n + 1)).oldOrder (n + 1) ≤ n := Nat.le_of_lt_succ hXo.oldOrder_lt
-  obtain ⟨⟨p, d, hd⟩, hidx, -⟩ := hi'.exists_formed
   have hall := agreesNear_of_isLineage hi hi' hw hX
   have hchain : ∀ j (hj : j ≤ n), (op (n + 1)).oldOrder (n + 1) ≤ j → ∃ b, Φ.UntreatedChain hL K ((C.pi (n + 1) hk).unionSites X) ((𝓡.after _ hh).formed (i _ hh)) ((𝓡.after j hj).formed (i j hj)) b := fun j hj hhj ↦ by
     induction j, hhj using Nat.le_induction with
@@ -190,8 +189,17 @@ theorem exists_untreatedChain {i : ∀ j (hj : j ≤ n), (𝓡.after j hj).densi
     | succ j hhj ih =>
       obtain ⟨b, hb⟩ := ih (by omega)
       exact (AgreesNear.pred hi hw hX hj (by omega) (hall (j + 1) hj (by omega))).2 _ _ b hb
-  obtain ⟨b, hb⟩ := hchain n le_rfl hh
-  refine ⟨hh, (hall _ hh le_rfl).label, ?_⟩
+  exact ⟨hh, (hall _ hh le_rfl).label, hchain n le_rfl hh⟩
+
+/-- **The chain of a component on which the operation may act** (Core, the hypothesis of `lem:untreated-factor`): the term of the fresh density is formed from the term of the order `h` of its lineage by steps and by operations
+which do not treat the component. -/
+theorem exists_untreatedChain {i : ∀ j (hj : j ≤ n), (𝓡.after j hj).density.Index} {i' : ϱ.density.Index} (hi : 𝓡.IsLineage i) (hi' : Φ.IsStepChild K (Φ.stepFactor ϱ) (i n le_rfl) i')
+    (hw : ∀ j < C.k, 8 ≤ (op (j + 1)).width) {X : Finset (C.pi (n + 1) hk).Idx} (hX : X ∈ ϱ.oldComponents (op (n + 1)) i') :
+    ∃ hh : (op (n + 1)).oldOrder (n + 1) ≤ n, (ϱ.density.term i').label.ExtendsIn ((𝓡.after _ hh).density.term (i _ hh)).label ((C.pi (n + 1) hk).unionSites X) ∧
+      ∃ b, Φ.UntreatedChain hL K ((C.pi (n + 1) hk).unionSites X) ((𝓡.after _ hh).formed (i _ hh)) (ϱ.formed i') b := by
+  obtain ⟨hh, hext, b, hb⟩ := exists_untreatedChain_after hi hi' hw hX
+  obtain ⟨⟨p, d, hd⟩, -, -⟩ := hi'.exists_formed
+  refine ⟨hh, hext, ?_⟩
   rw [hd]
   exact ⟨_, .step hk d _ ((𝓡.after_isConstructed n le_rfl).isStepDensity.isDensity.term (i n le_rfl)) hb⟩
 

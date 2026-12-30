@@ -314,18 +314,18 @@ variable {B hL 𝔫}
 
 /-- **The domain of the composite of the stages at the data of the label is that at the local
 data** (`IsLocalOn.stageChain_data_eq`, `IsLocalOn.stageStepSet_data_eq`). -/
-theorem IsLocalOn.stageChainDomain_data_eq (hs : f.StateLocal) (hc : f.ComponentLocal)
+theorem IsLocalOn.stageChainDomain_data_eq (hs : f.StateLocal)
     (hl : B.IsLocalOn (t.label.componentLayerBonds X)) (x : t.Field) :
     hX.stageChainDomain hL 𝔫 (t.data x) =
       hX.stageChainDomain hL 𝔫 (B.localData P x₀ c₀ (B.localParam P x)) := by
   unfold Label.IsSmallOld.stageChainDomain
-  rw [hl.stageChain_data_eq hs hc hX hL 𝔫 x₀ c₀ x, hl.stageStepSet_data_eq hs hc hX hL 𝔫 x₀ c₀ x]
+  rw [hl.stageChain_data_eq hs hX hL 𝔫 x₀ c₀ x, hl.stageStepSet_data_eq hs hX hL 𝔫 x₀ c₀ x]
 
 /-- **The old fields near `X` at a field of the term are reached by the integral in the
 coordinates of the stages** if its parameters lie in `R` and the data of the label on the bonds of
 the data of the stages lie in the image of the composite at the data of the label: the composite
 reads the data of the label as the local data of the parameters (`IsLocalOn.stageChain_data_eq`). -/
-theorem IsLocalOn.nearFields_mem_stageCarrier (hs : f.StateLocal) (hc : f.ComponentLocal)
+theorem IsLocalOn.nearFields_mem_stageCarrier (hs : f.StateLocal)
     (hl : B.IsLocalOn (t.label.componentLayerBonds X)) {x : t.Field}
     (hR : B.localParam P x ∈ R)
     (himg : (hX.stageOldEquiv 𝔫.cubeTest.hG).symm
@@ -333,7 +333,7 @@ theorem IsLocalOn.nearFields_mem_stageCarrier (hs : f.StateLocal) (hc : f.Compon
       hX.stageChain hL 𝔫 (t.data x) 0 '' hX.stageChainDomain hL 𝔫 (t.data x)) :
     f.nearFields P X x ∈ B.stageCarrier hX hL 𝔫 x₀ c₀ R := by
   refine ⟨hR, ?_⟩
-  rw [hl.stageChainDomain_data_eq hX x₀ c₀ hs hc, hl.stageChain_data_eq hs hc hX hL 𝔫 x₀ c₀ x,
+  rw [hl.stageChainDomain_data_eq hX x₀ c₀ hs, hl.stageChain_data_eq hs hX hL 𝔫 x₀ c₀ x,
     ← B.stageOldFieldsEquiv_split_fst hX 𝔫 x] at himg
   exact himg
 

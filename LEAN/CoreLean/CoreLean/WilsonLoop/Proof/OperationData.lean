@@ -519,7 +519,7 @@ theorem exists_measure_stageChainDomain_ne_zero_historyDensity [ConnectedSpace G
   rintro r ⟨hr, y, hy, hint⟩
   refine (Measure.measure_pos_of_nonempty_interior _ (hint.mono (interior_mono fun o ho ↦ ?_))).ne'
   refine ⟨⟨Set.mem_univ _, hr⟩, ?_⟩
-  rw [B.stageVarEquiv_apply, ← hy, ← hB.stageChainDomain_data_eq hXo x₀ c₀ hs hcl]
+  rw [B.stageVarEquiv_apply, ← hy, ← hB.stageChainDomain_data_eq hXo x₀ c₀ hs]
   exact ho
 
 /-- **The masses of the integral of a component in the coordinates of the stages do not vanish
@@ -633,8 +633,7 @@ theorem isOverSlab_componentIntegral_historyDensity {n : ℕ} (hn : n + 1 ≤ S.
     (hN.componentIntegral hc B hXo hℓ 𝔇.hL x₀ c₀ hRm).IsOverSlab :=
   hN.isOverSlab_componentIntegral hc hXo hℓ 𝔇.hL x₀ c₀ hRm
     (𝔇.stateLocal_freshForm (S.stateLocal_historyForm 𝔇 β x n _) hn (historyCoeff β x n) i)
-    (𝔇.componentLocal_freshForm (S.componentLocal_historyForm 𝔇 β x n _) hn
-      (historyCoeff β x n) i) hB
+    hB
     (Density.hasAveragedData_term_mulFactor_stepOpt
       (S.hasAveragedData_historyDensity 𝔇 β x n _) _ _ i)
 
@@ -719,7 +718,7 @@ theorem exists_isConstruction_rOperationData_historyDensity [ConnectedSpace G.ca
       (MeasurableSet.univ.prod (hR'm.union hR₀m)),
     ⟨⟨_, hN.isChangeOfVariables_componentIntegral hc B hXo hℓ 𝔇.hL _ 1
         (MeasurableSet.univ.prod (hR'm.union hR₀m)),
-      fun y hy Rb hRb ↦ hB.nearFields_mem_stageCarrier hXo _ 1 _ hs hcl
+      fun y hy Rb hRb ↦ hB.nearFields_mem_stageCarrier hXo _ 1 _ hs
         ⟨Set.mem_univ _, Or.inl (hR'sup _ ⟨y, hy, rfl⟩)⟩
         (S.mem_image_stageChain_historyDensity 𝔇 β x hop hx hn i X hXo hRb)⟩,
       S.isOverSlab_componentIntegral_historyDensity 𝔇 β x hn i X hXo B hB

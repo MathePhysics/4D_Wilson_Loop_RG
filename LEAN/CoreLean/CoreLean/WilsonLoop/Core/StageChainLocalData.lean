@@ -263,11 +263,11 @@ variable {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
 
 variable {B : f.HaarBlock X (t.label.stageHaarIndex P.toOperationParams X)
     (t.label.stageHaarBond P.toOperationParams X)}
-  (hs : f.StateLocal) (hc : f.ComponentLocal) (hX : t.label.IsSmallOld P.toOperationParams X)
+  (hs : f.StateLocal) (hX : t.label.IsSmallOld P.toOperationParams X)
   (hl : B.IsLocalOn (t.label.componentLayerBonds X)) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
   (x₀ : t.Field) (c₀ : t.label.stageHaarIndex P.toOperationParams X → G.carrier) (x : t.Field)
 
-include hs hc hl in
+include hs hl in
 /-- **The data of the label agree with the local data where the stages read them** (Core,
 `lem:stage-coordinates`; the remark after `def:preparatory-tests`): on the bonds at which a stage
 reads the data of the chain (`stageDataReadBonds_subset`), for a block of the data of the stages
@@ -275,10 +275,10 @@ in local form on the layers which meet `X` (`IsLocalOn.data_eqOn_localData`). -/
 theorem IsLocalOn.eqOn_data_stageDataReadBonds (m : ℕ) (hm : P.oldOrder n + m < n) :
     Set.EqOn (t.data x).toBond (B.localData P x₀ c₀ (B.localParam P x)).toBond
       (hX.stageDataReadBonds hL m hm) :=
-  ((hl.mono Set.inter_subset_left).data_eqOn_localData hs hc hX Set.inter_subset_right x₀ c₀
+  ((hl.mono Set.inter_subset_left).data_eqOn_localData hs hX Set.inter_subset_right x₀ c₀
     x).mono (hX.stageDataReadBonds_subset hL hm)
 
-include hs hc hl in
+include hs hl in
 /-- **The chain of the stages at the data of the label is the chain at the local data of its
 parameters** (Core, `lem:stage-coordinates`, `thm:r-operation`(v)): the stages read the data of
 the label as functions of the Haar field near `X` and of the rest of the Haar block of the data of
@@ -286,23 +286,23 @@ the stages, the fields which they do not integrate. -/
 theorem IsLocalOn.stageChain_data_eq :
     hX.stageChain hL 𝔫 (t.data x) = hX.stageChain hL 𝔫 (B.localData P x₀ c₀ (B.localParam P x)) :=
   Label.IsSmallOld.stageChain_congr 𝔫
-    (hl.eqOn_data_stageDataReadBonds hs hc hX hL x₀ c₀ x)
+    (hl.eqOn_data_stageDataReadBonds hs hX hL x₀ c₀ x)
 
-include hs hc hl in
+include hs hl in
 /-- **The domains of the stages at the data of the label are those at the local data.** -/
 theorem IsLocalOn.stageStepSet_data_eq :
     hX.stageStepSet hL 𝔫 (t.data x) =
       hX.stageStepSet hL 𝔫 (B.localData P x₀ c₀ (B.localParam P x)) :=
   funext fun _ ↦ Label.IsSmallOld.stageStepSet_congr 𝔫
-    (hl.eqOn_data_stageDataReadBonds hs hc hX hL x₀ c₀ x _)
+    (hl.eqOn_data_stageDataReadBonds hs hX hL x₀ c₀ x _)
 
-include hs hc hl in
+include hs hl in
 /-- **The densities of the stages at the data of the label are those at the local data.** -/
 theorem IsLocalOn.stageStepWeight_data_eq :
     hX.stageStepWeight hL 𝔫 (t.data x) =
       hX.stageStepWeight hL 𝔫 (B.localData P x₀ c₀ (B.localParam P x)) :=
   funext fun _ ↦ Label.IsSmallOld.stageStepWeight_congr 𝔫
-    (hl.eqOn_data_stageDataReadBonds hs hc hX hL x₀ c₀ x _)
+    (hl.eqOn_data_stageDataReadBonds hs hX hL x₀ c₀ x _)
 
 end DensityTerm.ComponentForm.HaarBlock
 

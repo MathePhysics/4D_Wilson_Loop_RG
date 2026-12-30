@@ -107,7 +107,7 @@ the domains (`Label.HasAveragedData.stageData_eq`); and the datum `V_n` on the s
 field there (`CoreTerm.HasAveragedData.data_self`), which off the Haar bonds is the field of the
 components (`ComponentForm.toBlock_eq`). -/
 theorem IsStageNumbers.isOverSlab_componentIntegral (hR : MeasurableSet R) (hs : f.StateLocal)
-    (hcl : f.ComponentLocal) (hl : B.IsLocalOn (t.label.componentLayerBonds X))
+    (hl : B.IsLocalOn (t.label.componentLayerBonds X))
     (ht : t.HasAveragedData 𝔫.cubeTest.hr) :
     (hN.componentIntegral hc B hX hℓ hL x₀ c₀ hR).IsOverSlab := by
   classical
@@ -135,8 +135,8 @@ theorem IsStageNumbers.isOverSlab_componentIntegral (hR : MeasurableSet R) (hs :
     · change (B.stageOldFieldsEquiv hX 𝔫.cubeTest.hG ((f.split x).2 X)).2 = _
       rw [hsx, hold]
   -- the composite of the stages at the data `V` of the label at `x`
-  have hch := hl.stageChain_data_eq hs hcl hX hL 𝔫 x₀ c₀ x
-  have hdom' := hl.stageChainDomain_data_eq (hL := hL) (𝔫 := 𝔫) hX x₀ c₀ hs hcl x
+  have hch := hl.stageChain_data_eq hs hX hL 𝔫 x₀ c₀ x
+  have hdom' := hl.stageChainDomain_data_eq (hL := hL) (𝔫 := 𝔫) hX x₀ c₀ hs x
   rw [hpar] at hch hdom'
   have h₀ : hX.stageChain hL 𝔫 (t.data x) 0 q.2 ∈
       t.label.stageChainFieldSet P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder (j + 1))

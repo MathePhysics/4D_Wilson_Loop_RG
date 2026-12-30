@@ -149,7 +149,7 @@ theorem operationGaugeFactor_eq_of_nearFields_eq (R : SignedPerm (Fin 4)) (s : �
   · rw [operationGaugeFactor, t.operationFactor_of_isSmallOld P hL 𝔫 _ hX]
     refine measurableOrConst_apply_congr (hX.operationProduct_congr hL
       (hX.dependsOnBonds_stageWeight hL 𝔫) (fun m hm W A A' hA ↦ ?_) R s
-      (eqOn_data_of_nearFields_eq hf hf' hX h) fun j hj b hb ↦
+      (eqOn_data_of_nearFields_eq hf hX h) fun j hj b hb ↦
         hf'.outerVariables_eq x y j _ b
           (agreeAt_of_notMem_otherComponentBonds (congrArg Prod.snd h) hb))
     rw [Label.IsSmallOld.stageWeight, Label.IsSmallOld.stageWeight,
