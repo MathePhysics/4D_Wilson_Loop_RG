@@ -48,9 +48,10 @@ theorem exists_norm_sum_secondFamily_le [NeZero N] [CompactSpace G.carrier] [Con
       ∀ C : CubeSystem, C.L = L → C.eM = eM → ∀ {R : ℕ} [NeZero R] (D : DomainSeq C.toScales C.eM C.eM_le_mT R) {n : ℕ} (t : CoreTerm C G n)
         {E : ∀ j : Fin n, RegularFamily N (C.pi (j + 1) (t.label.succ_le_k j)) (C.cells (j + 1) (t.label.succ_le_k j))}
         {𝔒 : Fin n → ∀ X : Set (Tor (ellT D.toSeqDom.L D.toSeqDom.mT)), Set (RetainedSmallField.PairOn (N := N) D.toSeqDom X × SupportedConfig D.toSeqDom (RetainedSmallField.fineSet D.toSeqDom X) N)}
-        {e : Fin n → ℝ} {κ β : ℝ} {ĝ : ℕ → ℝ} {w₀ : Fin n → QWeights}, (∀ j : Fin n, 0 ≤ e j) → kappaC + 1 ≤ κ → 0 ≤ β → β ≤ 1 → (∀ l, 0 < ĝ l ∧ ĝ l ≤ 1) → (∀ j : Fin n, (w₀ j).Le N (K / ĝ (j + 1))) →
+        {e : Fin n → ℝ} {κ β : ℝ} {ĝ : ℕ → ℝ} {w₀ : Fin n → QWeights}, (∀ j : Fin n, 0 ≤ e j) → kappaC + 1 ≤ κ → 0 ≤ β → β ≤ 1 → (∀ l ≤ n, 0 < ĝ l ∧ ĝ l ≤ 1) → (∀ j : Fin n, (j : ℕ) + 4 ≤ n → (w₀ j).Le N (K / ĝ (j + 1))) →
         (∀ j : Fin n, (E j).IsRegularAlong G (torusOver D (t.label.succ_le_k j) (𝔒 j)) (e j) κ) →
-        (∀ j : Fin n, ∀ X ∈ Cubes.domains (C.pi (j + 1) (t.label.succ_le_k j)).num, ∀ P : QCoord hG D.toSeqDom,
+        (∀ j : Fin n, ∀ X ∈ Cubes.domains (C.pi (j + 1) (t.label.succ_le_k j)).num, (PairOn.trivial : PairOn N _) ∈ overPairs (torusOver D (t.label.succ_le_k j) (𝔒 j)) X) →
+        (∀ j : Fin n, (j : ℕ) + 4 ≤ n → ∀ X ∈ Cubes.domains (C.pi (j + 1) (t.label.succ_le_k j)).num, ∀ P : QCoord hG D.toSeqDom,
           semZ hG D.toSeqDom (C.toTorus ((C.pi (j + 1) (t.label.succ_le_k j)).unionSites X)) (j + 1) β (w₀ j) P < 1 →
           (restrictPair D.toSeqDom (C.toTorus ((C.pi (j + 1) (t.label.succ_le_k j)).unionSites X)) (P.toQuint.cfg (aC D.toSeqDom)) (P.toQuint.second (aC D.toSeqDom) hG),
             restrictSupport D.toSeqDom (RetainedSmallField.fineSet D.toSeqDom (C.toTorus ((C.pi (j + 1) (t.label.succ_le_k j)).unionSites X))) 1) ∈
@@ -86,7 +87,7 @@ theorem exists_norm_sum_secondFamily_le [NeZero N] [CompactSpace G.carrier] [Con
     rw [← mul_assoc]
     linarith only [h1, h2]
   refine ⟨ᾱ, (L : ℝ) ^ 8 * (2 + F) * (24 * Real.exp 1 * PolymerGrid.D7), hᾱ, by positivity, ?_⟩
-  intro C hCL hCe R _ D n t E 𝔒 e κ β ĝ w₀ he hκ hβ0 hβ1 hĝ hw₀ hE hcl hgauge Y Y₀ U hU 𝒬 s h𝒬 hY hs
+  intro C hCL hCe R _ D n t E 𝔒 e κ β ĝ w₀ he hκ hβ0 hβ1 hĝ hw₀ hE htriv hcl hgauge Y Y₀ U hU 𝒬 s h𝒬 hY hs
   subst hCL
   have hCM : ((C.M : ℕ) : ℝ) = (C.L : ℝ) ^ eM := by
     rw [CubeSystem.M, hCe]
@@ -102,7 +103,7 @@ theorem exists_norm_sum_secondFamily_le [NeZero N] [CompactSpace G.carrier] [Con
   rw [← hb] at h1 hYz ⊢
   obtain ⟨i, hi⟩ : ∃ i, i = t.label.cellLayer (t.label.succ_le_k j) b := ⟨_, rfl⟩
   have hin : i ≤ n := hi ▸ t.label.topLayer_le _
-  have hg1 : 1 ≤ (ĝ (j + 1) ^ 2)⁻¹ := (one_le_inv₀ (pow_pos (hĝ _).1 2)).2 (pow_le_one₀ (hĝ _).1.le (hĝ _).2)
+  have hg1 : 1 ≤ (ĝ (j + 1) ^ 2)⁻¹ := (one_le_inv₀ (pow_pos (hĝ (j + 1) j.2).1 2)).2 (pow_le_one₀ (hĝ (j + 1) j.2).1.le (hĝ (j + 1) j.2).2)
   rw [← hi] at h1 ⊢
   by_cases hfar : (j : ℕ) + 4 ≤ i
   · -- the field is regular near the cube in the unit of the layer `i - 2`
@@ -125,10 +126,10 @@ theorem exists_norm_sum_secondFamily_le [NeZero N] [CompactSpace G.carrier] [Con
           _ = C.M * C.L ^ (p + 1) := by ring
           _ ≤ _ := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos (by omega))
       omega
-    have h2 := H C rfl (Nat.pow_le_pow_right C.L_pos (hCe ▸ hm)) D hpk (by omega) (Nat.succ_pos j) hjp (he j) hκ (hE j) hβ0 hβ1 (div_nonneg hK (hĝ (j + 1)).1.le) (hw₀ j) (hcl j) (hgauge j)
+    have h2 := H C rfl (Nat.pow_le_pow_right C.L_pos (hCe ▸ hm)) D hpk (by omega) (Nat.succ_pos j) hjp (he j) hκ (hE j) hβ0 hβ1 (div_nonneg hK (hĝ (j + 1) j.2).1.le) (hw₀ j (by omega)) (hcl j (by omega)) (hgauge j)
       hᾱ.le (hCM ▸ hᾱc) (U := U) (z := z) (hb ▸ hpl) (hb ▸ hcu) (T := 1 / 64) (by norm_num) (hCM ▸ hᾱT) hᾱ1 le_rfl (s := s j z) (hs j z hz)
     have hlam : finerLam D.toSeqDom = 2 ^ 22 * (C.L : ℝ) ^ eM := by rw [← hCe]; rfl
-    have h3 := finerConst_div_le (K := K) (lam := 2 ^ 22 * (C.L : ℝ) ^ eM) (T := 1 / 64) (c := (C.L : ℝ) ^ eM / 2) (hĝ (j + 1)).1 (hĝ (j + 1)).2
+    have h3 := finerConst_div_le (K := K) (lam := 2 ^ 22 * (C.L : ℝ) ^ eM) (T := 1 / 64) (c := (C.L : ℝ) ^ eM / 2) (hĝ (j + 1) j.2).1 (hĝ (j + 1) j.2).2
     rw [← hF] at h3
     rw [hlam, hCM] at h2
     refine h2.trans ?_
@@ -140,14 +141,9 @@ theorem exists_norm_sum_secondFamily_le [NeZero N] [CompactSpace G.carrier] [Con
       _ = _ := by
           field_simp
   · -- the bound by the suprema
-    have h0 : ∀ X ∈ Cubes.domains (C.pi (j + 1) (t.label.succ_le_k j)).num, (PairOn.trivial : PairOn N _) ∈ overPairs (torusOver D (t.label.succ_le_k j) (𝔒 j)) X := fun X hX => by
-      have h2 : (D.pairAt ((C.pi (j + 1) (t.label.succ_le_k j)).unionSites X) ((0 : QCoord hG D.toSeqDom).toQuint.cfg (aC D.toSeqDom), (0 : QCoord hG D.toSeqDom).toQuint.second (aC D.toSeqDom) hG),
-          (1 : Config N C.size)) ∈ torusOver D (t.label.succ_le_k j) (𝔒 j) X := DomainSeq.pairAt_mem_torusOver_iff.2 (hcl j X hX 0 (by rw [map_zero]; exact zero_lt_one))
-      rw [second_zero] at h2
-      exact ⟨1, h2⟩
     have h2 := (hE j).norm_sum_sub_trivial_le hκ (he j) (z := z) (s := s j z) (q := fun X => PairOn.ofCurrent (C.spacing 0 : ℂ) hG _ U.toConfig) fun X hX => by
       obtain ⟨a1, a2, a3⟩ := hs j z hz X hX
-      exact ⟨a1, a2, a3, h0 X a1⟩
+      exact ⟨a1, a2, a3, htriv j X a1⟩
     refine h2.trans ?_
     have h3 : 1 ≤ (C.L : ℝ) ^ 8 * (((C.L : ℝ) ^ (i - ((j : ℕ) + 1)))⁻¹) ^ 4 := by
       rw [← inv_pow, ← pow_mul, inv_pow, ← div_eq_mul_inv, one_le_div (by positivity)]
