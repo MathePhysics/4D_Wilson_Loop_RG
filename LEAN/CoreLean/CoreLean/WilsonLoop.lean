@@ -240,6 +240,7 @@ public import CoreLean.WilsonLoop.Core.BodyFieldsDecay
 public import CoreLean.WilsonLoop.Core.BodyFirstConfigReal
 public import CoreLean.WilsonLoop.Core.BodyFirstField
 public import CoreLean.WilsonLoop.Core.BodyFormsDecay
+public import CoreLean.WilsonLoop.Core.BodyLayerSum
 public import CoreLean.WilsonLoop.Core.BodyLinkData
 public import CoreLean.WilsonLoop.Core.BodyLinksAtPair
 public import CoreLean.WilsonLoop.Core.BodySecondConfig
@@ -3196,6 +3197,7 @@ public import CoreLean.WilsonLoop.Core.TermResample
 public import CoreLean.WilsonLoop.Core.TermSecondForm
 public import CoreLean.WilsonLoop.Core.TermState
 public import CoreLean.WilsonLoop.Core.TermStepIdentity
+public import CoreLean.WilsonLoop.Core.TermsInSet
 public import CoreLean.WilsonLoop.Core.TermsOnLink
 public import CoreLean.WilsonLoop.Core.TestFactorisation
 public import CoreLean.WilsonLoop.Core.TestedCube
@@ -4778,6 +4780,8 @@ public import CoreLean.WilsonLoop.Proof.TermHistories
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
 public import CoreLean.WilsonLoop.Proof.TermRegrouping
 public import CoreLean.WilsonLoop.Proof.TermValidity
+public import CoreLean.WilsonLoop.Proof.TermsInBody
+public import CoreLean.WilsonLoop.Proof.TermsInSetBound
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.ThirdLinkRuns
 public import CoreLean.WilsonLoop.Proof.TorusDist

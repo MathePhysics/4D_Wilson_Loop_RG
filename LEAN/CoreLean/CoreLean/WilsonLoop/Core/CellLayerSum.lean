@@ -166,18 +166,19 @@ theorem layerCount_bodyDomain_le {P : OperationParams} {X : Finset (C.pi n t.lab
   exact disjoint_left.1 h3 hx hxX
 
 omit [CompactSpace G.carrier] in
-/-- **The points of the layer `n` whose cells meet the body of a component** are at most `(500 M R_n)⁴` (Core `def:treated-components`(i)). -/
-theorem layerCount_bodyDomain_last_le {P : OperationParams} {X : Finset (C.pi n t.label.ord_le).Idx} (hX : t.label.IsSmallOld P X) :
-    t.layerCount n t.label.ord_le (t.label.bodyDomain X 0) ≤ (500 * (C.M * C.R n)) ^ 4 := by
+/-- **The points of the layer `n` whose cells meet the body of a component** are at most `(500 M R_n)⁴` (Core `def:treated-components`(i)), for the
+label of the component and for any other label of the order `n`. -/
+theorem layerCount_bodyDomain_last_le {P : OperationParams} {ℓ : Label C n} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) :
+    t.layerCount n t.label.ord_le (ℓ.bodyDomain X 0) ≤ (500 * (C.M * C.R n)) ^ 4 := by
   classical
-  have hu : (C.pi n t.label.ord_le).IsUnion (t.label.componentNbhd X 2) := (CubeGrid.isUnion_enlargeSites _ 2 _).of_dvd (C.pi_side_dvd_r _)
-  have hbody : t.label.bodyDomain X 0 ⊆ t.label.componentNbhd X 2 := fun x hx => by
+  have hu : (C.pi n t.label.ord_le).IsUnion (ℓ.componentNbhd X 2) := (CubeGrid.isUnion_enlargeSites _ 2 _).of_dvd (C.pi_side_dvd_r _)
+  have hbody : ℓ.bodyDomain X 0 ⊆ ℓ.componentNbhd X 2 := fun x hx => by
     rw [bodyDomain, enlargeSites, Cubes.enlargeIter_zero] at hx
     obtain ⟨y, hy, hyx⟩ := mem_meeting_iff_exists_cubeOf_eq.1 (mem_unionSites.1 hx)
     exact hu y hy (mem_sites.2 hyx.symm)
-  obtain ⟨F, hF⟩ : ∃ F, F = ((C.cells n t.label.ord_le).pointsIn (t.label.Ω n \ t.label.Ω (n + 1))).filter fun z => ¬ Disjoint ((C.cells n t.label.ord_le).unionSites {z}) (t.label.bodyDomain X 0) :=
+  obtain ⟨F, hF⟩ : ∃ F, F = ((C.cells n t.label.ord_le).pointsIn (t.label.Ω n \ t.label.Ω (n + 1))).filter fun z => ¬ Disjoint ((C.cells n t.label.ord_le).unionSites {z}) (ℓ.bodyDomain X 0) :=
     ⟨_, rfl⟩
-  have hsub : (C.cells n t.label.ord_le).unionSites F ⊆ t.label.componentNbhd X 2 := fun x hx => by
+  have hsub : (C.cells n t.label.ord_le).unionSites F ⊆ ℓ.componentNbhd X 2 := fun x hx => by
     have h1 := mem_unionSites.1 hx
     rw [hF] at h1
     obtain ⟨y, hy, hyY⟩ := not_disjoint_iff.1 (mem_filter.1 h1).2
