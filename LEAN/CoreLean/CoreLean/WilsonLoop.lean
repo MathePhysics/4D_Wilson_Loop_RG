@@ -591,6 +591,7 @@ public import CoreLean.WilsonLoop.Core.ChainRegularGauge
 public import CoreLean.WilsonLoop.Core.ChainRegularLevel
 public import CoreLean.WilsonLoop.Core.ChainRegularPairs
 public import CoreLean.WilsonLoop.Core.ChainRegularTerm
+public import CoreLean.WilsonLoop.Core.ChainRelics
 public import CoreLean.WilsonLoop.Core.ChainSecondArgument
 public import CoreLean.WilsonLoop.Core.ChainSecondBonds
 public import CoreLean.WilsonLoop.Core.ChainSecondBoundary
@@ -1923,6 +1924,8 @@ public import CoreLean.WilsonLoop.Core.LumpedActionReal
 public import CoreLean.WilsonLoop.Core.LumpedActionRealFirstOrder
 public import CoreLean.WilsonLoop.Core.LumpedActionSlice
 public import CoreLean.WilsonLoop.Core.LumpedActionWeights
+public import CoreLean.WilsonLoop.Core.LumpedTerm
+public import CoreLean.WilsonLoop.Core.LumpedTermParts
 public import CoreLean.WilsonLoop.Core.MarkedActivity
 public import CoreLean.WilsonLoop.Core.MarkedActivityCases
 public import CoreLean.WilsonLoop.Core.MarkedActivityConstants
