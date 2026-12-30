@@ -158,7 +158,7 @@ theorem exists_norm_cellTerm_le [NeZero N] [CompactSpace G.carrier] [ConnectedSp
     ∀ {α₀ α₁ κ E₀ : ℝ}, 0 < α₀ → 0 < α₁ → polarisationKappa ≤ κ → 0 < E₀ → ∀ K₉ : ℝ, ∃ (ᾱ : ℝ) (B : ℝ → ℝ), 0 < ᾱ ∧ (∀ β', 0 ≤ B β') ∧
       ∀ C : CubeSystem, C.L = L → C.eM = eM → ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
       ∀ Pp : PairSpaceParams N C G, Pp.HasNumbers P₀ βd Br mc → ∀ {n : ℕ} (ℓ : Label C n), ℓ.Formation → ℓ.Separated → (∀ i ≤ n, 24 ≤ C.R i) →
-      ∀ {j : ℕ} (hj : j + 1 ≤ C.k), j + 1 ≤ n → ∀ (T : TermAction N C P) (D : DensityCouplings N C),
+      ∀ {j : ℕ} (hj : j + 1 ≤ C.k), j + 1 ≤ n → ∀ {P : Type} (T : TermAction N C P) (D : DensityCouplings N C),
         (D.E (j + 1) hj).IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀) E₀ κ →
         c.IsCovariantFamily hj (D.E (j + 1) hj) → ℓ.IsCutoff (j + 1) hj (T.cutoff (j + 1)) →
       ∀ {ℓr : ℝ}, 32 * (C.M : ℝ) * C.L ^ C.k ≤ ℓr → ℓr ≤ C.size → c.IsRefCoeff K₉ ℓr hj (D.E (j + 1) hj) E₀ (D.β (j + 1)) →
@@ -197,7 +197,7 @@ theorem exists_norm_cellTerm_le [NeZero N] [CompactSpace G.carrier] [ConnectedSp
   · have h1 := (by positivity : 0 ≤ 24 * (Cβ * E₀)).trans (hB₁ β')
     have h2 := PolymerGrid.D7_pos
     positivity
-  intro C hCL hCe c hK Pp hp n ℓ hf hs hR j hj hjn T D hE hcov hφ ℓr hℓr hℓs href Y U hU b β' hβ'
+  intro C hCL hCe c hK Pp hp n ℓ hf hs hR j hj hjn P T D hE hcov hφ ℓr hℓr hℓs href Y U hU b β' hβ'
   subst hCL
   have hB₁0 : 0 ≤ B₁ β' := (by positivity : 0 ≤ 24 * (Cβ * E₀)).trans (hB₁ β')
   have hβd1 : βd < 1 := hp.βd_eq ▸ Pp.βd_lt_one

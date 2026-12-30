@@ -1109,6 +1109,7 @@ public import CoreLean.WilsonLoop.Core.FamilyInsertions
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
 public import CoreLean.WilsonLoop.Core.FamilyPlaces
 public import CoreLean.WilsonLoop.Core.FamilyTorusTotal
+public import CoreLean.WilsonLoop.Core.FamilyTotalCovariant
 public import CoreLean.WilsonLoop.Core.FamilyWord
 public import CoreLean.WilsonLoop.Core.FamilyWordExpansion
 public import CoreLean.WilsonLoop.Core.FarFieldFirstOrder
@@ -4616,6 +4617,7 @@ public import CoreLean.WilsonLoop.Proof.CrossTotal
 public import CoreLean.WilsonLoop.Proof.CrossTotalRun
 public import CoreLean.WilsonLoop.Proof.CubeSets
 public import CoreLean.WilsonLoop.Proof.CubesAlongArc
+public import CoreLean.WilsonLoop.Proof.DensityTermsInBody
 public import CoreLean.WilsonLoop.Proof.Depth
 public import CoreLean.WilsonLoop.Proof.DeviationQuantity
 public import CoreLean.WilsonLoop.Proof.DoublingSum
@@ -4639,6 +4641,7 @@ public import CoreLean.WilsonLoop.Proof.FlatHolonomy
 public import CoreLean.WilsonLoop.Proof.FlowData
 public import CoreLean.WilsonLoop.Proof.FourCorners
 public import CoreLean.WilsonLoop.Proof.FrameCoefficientBound
+public import CoreLean.WilsonLoop.Proof.FrameFirstFamily
 public import CoreLean.WilsonLoop.Proof.GroupCompatibility
 public import CoreLean.WilsonLoop.Proof.GroupSum
 public import CoreLean.WilsonLoop.Proof.Haar

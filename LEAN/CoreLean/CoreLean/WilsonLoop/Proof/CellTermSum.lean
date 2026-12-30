@@ -53,7 +53,7 @@ theorem exists_norm_sum_cellTerm_le [NeZero N] [CompactSpace G.carrier] [Connect
     ∀ {α₀ α₁ κ E₀ : ℝ}, 0 < α₀ → 0 < α₁ → polarisationKappa ≤ κ → 0 < E₀ → ∀ K₉ : ℝ, ∃ (ᾱ : ℝ) (B : ℝ → ℝ), 0 < ᾱ ∧ (∀ β', 0 ≤ B β') ∧
       ∀ C : CubeSystem, C.L = L → C.eM = eM → ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
       ∀ Pp : PairSpaceParams N C G, Pp.HasNumbers P₀ βd Br mc → ∀ {n : ℕ} (t : CoreTerm C G n), t.label.Formation → t.label.Separated → (∀ i ≤ n, 24 ≤ C.R i) →
-      ∀ (T : TermAction N C P) (D : DensityCouplings N C) {ℓr : ℝ}, 32 * (C.M : ℝ) * C.L ^ C.k ≤ ℓr → ℓr ≤ C.size →
+      ∀ {P : Type} (T : TermAction N C P) (D : DensityCouplings N C) {ℓr : ℝ}, 32 * (C.M : ℝ) * C.L ^ C.k ≤ ℓr → ℓr ≤ C.size →
         (∀ j : Fin n, (j : ℕ) + 1 < n →
           (D.E (j + 1) (t.label.succ_le_k j)).IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) (t.label.succ_le_k j)).unionSites X) α₀ α₁ α₀) E₀ κ ∧
           c.IsCovariantFamily (t.label.succ_le_k j) (D.E (j + 1) (t.label.succ_le_k j)) ∧ t.label.IsCutoff (j + 1) (t.label.succ_le_k j) (T.cutoff (j + 1)) ∧
@@ -69,11 +69,11 @@ theorem exists_norm_sum_cellTerm_le [NeZero N] [CompactSpace G.carrier] [Connect
                   D.E (j + 1) (t.label.succ_le_k j) X' (PairOn.ofCurrent (C.spacing 0 : ℂ) c.hG _ 1) z)‖ ≤
           2 * B β' * (1 / (1 - (C.L : ℝ) ^ (-β')) * ∑ i : Fin n, (t.layerCount (i + 1) (t.label.succ_le_k i) Y : ℝ)) := by
   classical
-  obtain ⟨Mc, m₀, hterm⟩ := exists_norm_cellTerm_le (P := P) hsimple hL hLh hh
+  obtain ⟨Mc, m₀, hterm⟩ := exists_norm_cellTerm_le hsimple hL hLh hh
   refine ⟨Mc, m₀, fun {P₀} hP₀ hpg {βd} hd Br mc eM hMc hm {α₀ α₁ κ E₀} hα₀ hα₁ hκ hE₀ K₉ => ?_⟩
   obtain ⟨ᾱ, B, hᾱ, hB, hterm⟩ := hterm hP₀ hpg hd Br mc eM hMc hm hα₀ hα₁ hκ hE₀ K₉
   refine ⟨ᾱ, B, hᾱ, hB, ?_⟩
-  intro C hCL hCe c hK Pp hp n t hf hs hR T D ℓr hℓr hℓs hfam Y U hU β' hβ' 𝒮 𝒯 h𝒮 h𝒯
+  intro C hCL hCe c hK Pp hp n t hf hs hR P T D ℓr hℓr hℓs hfam Y U hU β' hβ' 𝒮 𝒯 h𝒮 h𝒯
   subst hCL
   have hL1 : (1 : ℝ) < C.L := by exact_mod_cast (by omega : 1 < C.L)
   have hq : 0 < 1 / (1 - (C.L : ℝ) ^ (-β')) := one_div_pos.2 (sub_pos.2 (Real.rpow_lt_one_of_one_lt_of_neg hL1 (neg_lt_zero.2 hβ'.1)))

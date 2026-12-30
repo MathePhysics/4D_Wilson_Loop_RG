@@ -96,7 +96,7 @@ theorem StepFrame.exists_norm_rPartIn_le [NeZero N] [CompactSpace G.carrier] [Co
     ∃ m₀ : ℕ, ∀ eM : ℕ, m₀ ≤ eM → ∀ CJ cρ cr : ℝ, 0 < CJ → 0 < cρ → cρ ≤ 1 → 0 < cr → ∃ ᾱ B : ℝ, 0 < ᾱ ∧ 0 ≤ B ∧
       ∀ C : CubeSystem, C.L = L → C.eM = eM → ∀ Φ : StepFrame C G, Φ.HasClass → kappaC + 1 ≤ Φ.c.κ → Φ.ρ.CJ = CJ → Φ.ρ.c = cρ → (∀ i, 0 < Φ.ρ.ρ₀ i) → Monotone Φ.ρ.ρ₀ →
         ∀ {n : ℕ} (t : CoreTerm C G n), (∀ i ≤ n, cr * Φ.s.ĝ i ≤ Φ.ρ.ρ₀ i ∧ 0 < Φ.s.ĝ i ∧ Φ.s.ĝ i ≤ 1) →
-        ∀ (T : TermAction N C P), (∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → Φ.IsRFamily hj (T.R j hj)) →
+        ∀ {P : Type} (T : TermAction N C P), (∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → Φ.IsRFamily hj (T.R j hj)) →
       ∀ {Y : Finset (Site C.size)} {U : GField G C.size}, t.label.IsRegularInside Φ.c.hG Y ᾱ U →
         (∀ j : Fin n, ∀ X ∈ T.rDomains t.label j, X ∈ t.label.domainsIn Y j → ∀ V ∈ ({U.toConfig, 1} : Set (Config N C.size)),
           PairOn.ofCurrent (C.spacing 0 : ℂ) Φ.c.hG _ V ∈ (T.R (j + 1) (t.label.succ_le_k j)).domain X) →
@@ -107,7 +107,7 @@ theorem StepFrame.exists_norm_rPartIn_le [NeZero N] [CompactSpace G.carrier] [Co
   refine ⟨m₀, fun eM hm CJ cρ cr hCJ hcρ hcρ1 hcr => ?_⟩
   obtain ⟨ᾱ, B, hᾱ, hB, H⟩ := H eM hm CJ cρ cr hCJ hcρ hcρ1 hcr
   refine ⟨ᾱ, B, hᾱ, hB, ?_⟩
-  intro C hCL hCe Φ hcl hκ hΦJ hΦc h0 hmono n t hnum T hRf Y U hU hmem
+  intro C hCL hCe Φ hcl hκ hΦJ hΦc h0 hmono n t hnum P T hRf Y U hU hmem
   -- a cube of every domain
   have hcube : ∀ (j : Fin n) (X : Finset (C.pi (j + 1) (t.label.succ_le_k j)).Idx), ∃ b, X ∈ Cubes.domains (C.pi (j + 1) (t.label.succ_le_k j)).num → b ∈ X := fun j X => by
     by_cases h : X ∈ Cubes.domains (C.pi (j + 1) (t.label.succ_le_k j)).num

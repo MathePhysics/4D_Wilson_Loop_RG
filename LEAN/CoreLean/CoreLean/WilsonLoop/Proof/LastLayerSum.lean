@@ -94,7 +94,7 @@ theorem exists_norm_sum_lastLayer_le [NeZero N] [CompactSpace G.carrier] [Connec
     ∀ {α₀ α₁ κ E₀ : ℝ}, 0 < α₀ → 0 < α₁ → polarisationKappa ≤ κ → 0 < E₀ → ∀ K₉ : ℝ, ∃ (ᾱ : ℝ) (B : ℝ → ℝ), 0 < ᾱ ∧ (∀ β', 0 ≤ B β') ∧
       ∀ C : CubeSystem, C.L = L → C.eM = eM → ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
       ∀ Pp : PairSpaceParams N C G, Pp.HasNumbers P₀ βd Br mc → ∀ {n : ℕ} (ℓ ℓ₁ : Label C n), ℓ₁.Formation → ℓ₁.Separated → (∀ i ≤ n, 24 ≤ C.R i) →
-      ∀ (T : TermAction N C P) (D : DensityCouplings N C) {ℓr : ℝ}, 32 * (C.M : ℝ) * C.L ^ C.k ≤ ℓr → ℓr ≤ C.size →
+      ∀ {P : Type} (T : TermAction N C P) (D : DensityCouplings N C) {ℓr : ℝ}, 32 * (C.M : ℝ) * C.L ^ C.k ≤ ℓr → ℓr ≤ C.size →
         (∀ j : Fin n, (D.E (j + 1) (ℓ₁.succ_le_k j)).IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) (ℓ₁.succ_le_k j)).unionSites X) α₀ α₁ α₀) E₀ κ ∧
           c.IsCovariantFamily (ℓ₁.succ_le_k j) (D.E (j + 1) (ℓ₁.succ_le_k j)) ∧ ℓ₁.IsCutoff (j + 1) (ℓ₁.succ_le_k j) (T.cutoff (j + 1)) ∧
           c.IsRefCoeff K₉ ℓr (ℓ₁.succ_le_k j) (D.E (j + 1) (ℓ₁.succ_le_k j)) E₀ (D.β (j + 1))) →
@@ -114,11 +114,11 @@ theorem exists_norm_sum_lastLayer_le [NeZero N] [CompactSpace G.carrier] [Connec
             D.E (j + 1) (ℓ₁.succ_le_k j) X' (PairOn.ofCurrent (C.spacing 0 : ℂ) c.hG _ 1) z)‖ +
           ‖∑ z ∈ 𝒱', (D.β (j + 1) : ℂ) * weightedAction (T.cutoff (j + 1) * (C.cells (j + 1) (ℓ₁.succ_le_k j)).hat z) U.toConfig‖ ≤ 2 * B β' * (500 * (C.M * C.R n)) ^ 4 := by
   classical
-  obtain ⟨Mc, m₀, hterm⟩ := exists_norm_cellTerm_le (P := P) hsimple hL hLh hh
+  obtain ⟨Mc, m₀, hterm⟩ := exists_norm_cellTerm_le hsimple hL hLh hh
   refine ⟨Mc, m₀, fun {P₀} hP₀ hpg {βd} hd Br mc eM hMc hm {α₀ α₁ κ E₀} hα₀ hα₁ hκ hE₀ K₉ => ?_⟩
   obtain ⟨ᾱ, B, hᾱ, hB, hterm⟩ := hterm hP₀ hpg hd Br mc eM hMc hm hα₀ hα₁ hκ hE₀ K₉
   refine ⟨ᾱ, B, hᾱ, hB, ?_⟩
-  intro C hCL hCe c hK Pp hp n ℓ ℓ₁ hf hs hR T D ℓr hℓr hℓs hfam Pr X hX U hU β' hβ'
+  intro C hCL hCe c hK Pp hp n ℓ ℓ₁ hf hs hR P T D ℓr hℓr hℓs hfam Pr X hX U hU β' hβ'
   subst hCL
   have hbound := fun (j : Fin n) b => hterm C rfl hCe c hK Pp hp ℓ₁ hf hs hR (ℓ₁.succ_le_k j) j.2 T D (hfam j).1 (hfam j).2.1 (hfam j).2.2.1 hℓr hℓs (hfam j).2.2.2 hU b β' hβ'
   have hvol := hX.card_bodyDomain_le
