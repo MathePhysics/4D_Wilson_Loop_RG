@@ -3870,7 +3870,9 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ContDiffOfReal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CriticalPointFamily
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ExpMulAddSub
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LinePolarisation
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.MixedCauchyEstimates
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Norm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.PolydiscBounds
@@ -4036,6 +4038,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.SingularVa
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLog
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLogRestrict
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.PairNorm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.ListProdExp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
