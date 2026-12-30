@@ -116,7 +116,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_stageConfig_outer [ConnectedSpa
     exact (hmove i hi).mono inter_subset_left le_rfl
   -- the averages are the data
   have e₁ := Hav₁ hL h𝔫 (ha₀.1.2.1.trans hcr₃) (h𝒳 X hX) (Z := Zc) (hB₆.trans_eq hZc.bound_eq.symm) (hZc.radius_eq.trans_le (hrad.trans hcr₃)) (by rw [hZc.bound_eq, hZc.radius_eq]; exact hrad'.trans hcr₃) hdef
-  have e₂ := (Hav₂ hMc hL h𝔫 (ha₀.1.2.1.trans hcr₄) h𝒳 (isUnion_unionSites Y₂) (isUnion_unionSites Y₂) (Y₃ := (C'.pi n ℓ.ord_le).unionSites Y) (Z := Z) (hB₆.trans_eq hb₂.symm) (hr₂.trans_le (hrad.trans hcr₄)) (by rw [hb₂, hr₂]; exact hrad'.trans hcr₄) (A := A')).1 (hν ▸ hsec.isDefined)
+  have e₂ := (Hav₂ hMc hL h𝔫 (ha₀.1.2.1.trans hcr₄) h𝒳 ⟨_, 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (isUnion_unionSites Y₂)⟩ (isUnion_unionSites Y₂) (Y₃ := (C'.pi n ℓ.ord_le).unionSites Y) (Z := Z) (hB₆.trans_eq hb₂.symm) (hr₂.trans_le (hrad.trans hcr₄)) (by rw [hb₂, hr₂]; exact hrad'.trans hcr₄) (A := A')).1 (hν ▸ hsec.isDefined)
   -- the last stage next to the surface
   obtain ⟨T₁, κ₁, hsurf⟩ := Hone hMc ((le_max_right _ _).trans ((le_max_right _ _).trans hϱ)) hL h𝔫 h𝔱 (h𝒳 X hX) hε hε₅ hZc hF haS.1.2.2 hbox hϖ hϖc.1.2.2 hdat hdef hη hηc.1.2.2 hmove hnear
     (T := ((C'.pi n ℓ.ord_le).unionSites X ∩ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) (9 * C'.L ^ 𝔫.toBoundaryParams.eMc * C'.L ^ P.oldOrder n)) \ ℓ.chainNbhd P.toOperationParams 𝒳 2) fun x hx ↦ by

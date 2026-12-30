@@ -3281,6 +3281,7 @@ public import CoreLean.WilsonLoop.Core.ThirdOuterAverages
 public import CoreLean.WilsonLoop.Core.ThirdOuterBoundary
 public import CoreLean.WilsonLoop.Core.ThirdOuterBox
 public import CoreLean.WilsonLoop.Core.ThirdOuterCases
+public import CoreLean.WilsonLoop.Core.ThirdOuterComparison
 public import CoreLean.WilsonLoop.Core.ThirdOuterDomains
 public import CoreLean.WilsonLoop.Core.ThirdOuterMove
 public import CoreLean.WilsonLoop.Core.ThirdOuterOff

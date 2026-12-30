@@ -64,17 +64,17 @@ variable [CompactSpace G.carrier] {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx
 
 /-- **The four kinds of bonds** (Core, the proof of `prop:third-configuration`, "The bonds"): a bond of the layer `i` of the refinement on `Y₁ ∖ 𝒲₂` is a bond of the layer `i` of the label off the interiors of the components in `Y₁`; or it is one in the interior of a component `X`, where it is a bond of the last stage, and of the
 sequence of the second link localised to `X`, or `i = h + m` and it belongs to `𝖻(D_i)`; or `i < h` and it lies within `(4M_c + 1)a_h` of `𝒲₂`; or it is a boundary bond of `Y₁`. -/
-theorem layerBonds_commonSeqOn_cases {Y : Finset (C.pi n ℓ.ord_le).Idx} (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Cubes.IsConn Y) (hY : Cubes.IsUnionOfComponents 𝒳 Y) (hb : b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).layerBonds i hi)
-    (hbW : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y ∩ ℓ.chainOuterRegion P 𝒳)) :
-    (b ∈ ℓ.toDomainSeq.layerBonds i hi ∧ ∀ X ∈ ℓ.componentsIn 𝒳 ((C.pi n ℓ.ord_le).unionSites Y), b ∉ C.bondsWithin i hi (ℓ.componentInterior X)) ∨
-      (∃ (X : Finset (C.pi n ℓ.ord_le).Idx) (hX : X ∈ 𝒳), X ∈ ℓ.componentsIn 𝒳 ((C.pi n ℓ.ord_le).unionSites Y) ∧ b ∈ C.bondsWithin i hi (ℓ.componentInterior X) ∧ b ∈ ℓ.toDomainSeq.layerBonds i hi ∧
+theorem layerBonds_commonSeqOn_cases {Y₁ : Finset (Site C.size)} (hb : b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi)
+    (hbW : b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.chainOuterRegion P 𝒳)) :
+    (b ∈ ℓ.toDomainSeq.layerBonds i hi ∧ ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, b ∉ C.bondsWithin i hi (ℓ.componentInterior X)) ∨
+      (∃ (X : Finset (C.pi n ℓ.ord_le).Idx) (hX : X ∈ 𝒳), X ∈ ℓ.componentsIn 𝒳 Y₁ ∧ b ∈ C.bondsWithin i hi (ℓ.componentInterior X) ∧ b ∈ ℓ.toDomainSeq.layerBonds i hi ∧
         (b ∈ ((h𝒳 X hX).stageSeq hL P.depth).layerBonds i hi ∧ b ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi ∨
           ∃ (m : ℕ) (hm : P.oldOrder n + m < n) (e : i = P.oldOrder n + m), (b.1, b.2.cast (congrArg C.cellNum e)) ∈ ℓ.stageFineBonds P X (P.oldOrder n + m) hm)) ∨
       (i < P.oldOrder n ∧ b ∈ C.bondsWithin i hi (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n)))) ∨
-      b ∈ (h𝒳.thirdSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).boundaryBonds n ((C.pi n ℓ.ord_le).unionSites Y) i hi := by
+      b ∈ (h𝒳.thirdSetting 𝔫.toBoundaryParams hL Y₁).boundaryBonds n Y₁ i hi := by
   have hp : 0 < C.L ^ 𝔫.toBoundaryParams.eMc := pow_pos C.L_pos _
   by_cases hbℓ : b ∈ ℓ.toDomainSeq.layerBonds i hi
-  · by_cases hint : ∀ X ∈ ℓ.componentsIn 𝒳 ((C.pi n ℓ.ord_le).unionSites Y), b ∉ C.bondsWithin i hi (ℓ.componentInterior X)
+  · by_cases hint : ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, b ∉ C.bondsWithin i hi (ℓ.componentInterior X)
     · exact .inl ⟨hbℓ, hint⟩
     push Not at hint
     obtain ⟨X, hXY, hbX⟩ := hint
@@ -85,7 +85,7 @@ theorem layerBonds_commonSeqOn_cases {Y : Finset (C.pi n ℓ.ord_le).Idx} (h1 : 
     obtain ⟨-, h₁, h₂⟩ := (DomainSeq.mem_layerBonds _).1 hN
     obtain ⟨hx₁, hx₂⟩ := Scales.mem_bondsWithin.1 hbX
     -- the interior of the component lies in the minimal domains of the component
-    have key {z : Site C.size} (hz : z ∈ ℓ.componentInterior X) (hzi : z ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).Ω i) : z ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).Ω i := by
+    have key {z : Site C.size} (hz : z ∈ ℓ.componentInterior X) (hzi : z ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).Ω i) : z ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).Ω i := by
       refine mem_inter.2 ⟨DomainSeq.localisedSeq_Ω_subset i (h𝒳.commonSeqOn_Ω_subset_outerSeqOn 𝔫.toBoundaryParams hL subset_rfl i hzi), ?_⟩
       change z ∈ minimalΩ C.toScales 𝔫.toBoundaryParams.eMc 𝔫.toBoundaryParams.M₁ ((C.pi n ℓ.ord_le).unionSites X) n i
       rw [minimalΩ_of_le hin]
@@ -94,16 +94,14 @@ theorem layerBonds_commonSeqOn_cases {Y : Finset (C.pi n ℓ.ord_le).Idx} (h1 : 
       omega
     have hst (j) : (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).Ω j ⊆ ((h𝒳 X hX).stageSeq hL P.depth).Ω j := fun z h ↦ DomainSeq.localisedSeq_Ω_subset j (h𝒳.outerSeqOn_Ω_subset_stageLocalSeq hX hL 𝔫 j h)
     exact (DomainSeq.mem_layerBonds _).2 ⟨h₀.imp (key hx₁) (key hx₂), fun h ↦ h₁ (hst _ h), fun h ↦ h₂ (hst _ h)⟩
-  · have H := h𝒳.isHoleRefinement_thirdSetting (𝔟 := 𝔫.toBoundaryParams) (hL := hL) h1 hn hYc hY
-    rcases H.exists_end_or_mem_bondsWithin (by omega) 𝔫.toBoundaryParams.M₁_le ℓ.ord_le hb hbℓ with ⟨y, hy, -, hyY⟩ | ⟨hih, hbn⟩
+  · rcases h𝒳.exists_end_or_mem_bondsWithin_commonSeqOn 𝔫.toBoundaryParams hL hb hbℓ with ⟨y, hy, hyY⟩ | ⟨hih, hbn⟩
     · refine .inr (.inr (.inr (mem_inter.2 ⟨mem_sdiff.2 ⟨hb, hbℓ⟩, ?_⟩)))
       obtain ⟨hw₁, hw₂⟩ := Scales.mem_bondsWithin.1 hbW
-      have hyb : (C.cells i hi).centre y ∈ (h𝒳.thirdSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y) := by
-        have hyY₁ : (C.cells i hi).centre y ∈ (C.pi n ℓ.ord_le).unionSites Y := by
+      have hyb : (C.cells i hi).centre y ∈ (h𝒳.thirdSetting 𝔫.toBoundaryParams hL Y₁).boundarySites n Y₁ := by
+        have hyY₁ : (C.cells i hi).centre y ∈ Y₁ := by
           rcases hy with rfl | rfl
           exacts [(mem_inter.1 hw₁).1, (mem_inter.1 hw₂).1]
         refine mem_inter.2 ⟨mem_inter.2 ⟨?_, subset_siteNbhd _ _ hyY₁⟩, siteNbhd_mono subset_rfl (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by norm_num))) hyY⟩
-        rw [H.X_eq]
         exact CubeGrid.subset_enlargeSites _ 1 _ hyY₁
       rcases hy with rfl | rfl
       exacts [Scales.mem_bondsMeeting.2 (.inl hyb), Scales.mem_bondsMeeting.2 (.inr hyb)]

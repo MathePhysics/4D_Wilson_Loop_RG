@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ChainSecondOuter
 public import CoreLean.WilsonLoop.Core.GaugedMoveAverage
 public import CoreLean.WilsonLoop.Core.MovedAverageBond
 public import CoreLean.WilsonLoop.Core.StepLayerIncrement
+public import CoreLean.WilsonLoop.Core.ThirdOuterDomains
 
 /-!
 # The data of the third link on the boundary bonds
@@ -42,10 +43,9 @@ theorem exists_end_mem_Ω_of_mem_boundaryBonds {Y₁ : Finset (Site C.size)} (hb
 
 omit [CompactSpace G.carrier] in
 /-- **The sites near a boundary bond of the third link** (Core, the proof of `prop:third-configuration`): the sites of `Y₁` within `a_n` of the blocks of a boundary bond lie in the set `S_∂`. -/
-theorem mem_boundarySites_thirdSetting {Y : Finset (C.pi n ℓ.ord_le).Idx} (he : 1 ≤ 𝔟.eMc) (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Cubes.IsConn Y) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
-    (hb : b ∈ (h𝒳.thirdSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).boundaryBonds n ((C.pi n ℓ.ord_le).unionSites Y) i hi) (hbY : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y)) {x z : Site C.size} (hx : x ∈ C.bondCells hi b)
-    (hzx : dinf z x ≤ C.L ^ n) (hz : z ∈ (C.pi n ℓ.ord_le).unionSites Y) : z ∈ (h𝒳.thirdSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y) := by
-  have H := isHoleRefinement_thirdSetting (h𝒳 := h𝒳) (𝔟 := 𝔟) (hL := hL) h1 hn hYc hY
+theorem mem_boundarySites_thirdSetting {Y₁ : Finset (Site C.size)} (he : 1 ≤ 𝔟.eMc) (hn : P.oldOrder n < n) (hYX : ∀ X ∈ 𝒳, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty → (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁)
+    (hb : b ∈ (h𝒳.thirdSetting 𝔟 hL Y₁).boundaryBonds n Y₁ i hi) (hbY : b ∈ C.bondsWithin i hi Y₁) {x z : Site C.size} (hx : x ∈ C.bondCells hi b)
+    (hzx : dinf z x ≤ C.L ^ n) (hz : z ∈ Y₁) : z ∈ (h𝒳.thirdSetting 𝔟 hL Y₁).boundarySites n Y₁ := by
   have hbD := mem_sdiff.1 (mem_inter.1 hb).1
   have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt (heMc_le := le_rfl) (hR := le_rfl) n.lt_succ_self) hbD.1
   have hLin : C.L ^ i ≤ C.L ^ n := Nat.pow_le_pow_right C.L_pos hin
@@ -66,13 +66,22 @@ theorem mem_boundarySites_thirdSetting {Y : Finset (C.pi n ℓ.ord_le).Idx} (he 
         rw [← mul_assoc]
         exact Nat.mul_lt_mul_of_pos_right (by have := pow_pos C.L_pos 𝔟.eMc; omega) (pow_pos C.L_pos _)
       omega)
-    have hd {y : Site (C.cellNum i)} (hy : y = b.2 ∨ y = b.2 + unit _ b.1) : dinf ((C.cells i hi).centre b.2) ((C.cells i hi).centre y) ≤ 2 * C.L ^ n :=
-      ((C.dinf_centre_le_of_mem_bondCells (C.centre_mem_bondCells_left hi b) hy).trans (by omega : _ ≤ 2 * C.L ^ i)).trans (by omega)
-    rcases Scales.mem_bondsMeeting.1 (mem_inter.1 hb).2 with h' | h'
-    exacts [notMem_boundarySites_of_dinf_le (h𝒳 := h𝒳) (𝔟 := 𝔟) (hL := hL) hY hbox (Scales.mem_bondsWithin.1 hbY).1 (hd (.inl rfl)) h',
-      notMem_boundarySites_of_dinf_le (h𝒳 := h𝒳) (𝔟 := 𝔟) (hL := hL) hY hbox (Scales.mem_bondsWithin.1 hbY).1 (hd (.inr rfl)) h']
+    obtain ⟨X, hX, hxX⟩ := mem_treatedBoxRegion.1 hbox
+    have hXY := hYX X hX ⟨_, mem_inter.2 ⟨(h𝒳 X hX).treatedBox_subset_unionSites hxX, (Scales.mem_bondsWithin.1 hbY).1⟩⟩
+    have hnot {y : Site (C.cellNum i)} (hy : y = b.2 ∨ y = b.2 + unit _ b.1) : (C.cells i hi).centre y ∉ (h𝒳.thirdSetting 𝔟 hL Y₁).boundarySites n Y₁ := fun hz ↦ by
+      obtain ⟨w', hw', hzw⟩ := mem_siteNbhd.1 (mem_inter.1 hz).2
+      have h₁ := (h𝒳 X hX).distGE_treatedBox_compl_inter_Z _ hxX w' (mem_compl.2 fun h ↦ mem_compl.1 hw' (hXY (mem_inter.1 h).2))
+      have h₂ := 𝔟.sq_mul_le_pi_side hL ℓ.ord_le
+      rw [CubeSystem.pi_side, mul_assoc] at h₂
+      have h₃ := (dinf_triangle _ ((C.cells i hi).centre y) w').trans (add_le_add (C.dinf_centre_le_of_mem_bondCells (C.centre_mem_bondCells_left hi b) hy) hzw)
+      have h₄ : C.L ^ n ≤ C.L ^ 𝔟.eMc * C.L ^ n := Nat.le_mul_of_pos_left _ (pow_pos C.L_pos _)
+      have h₅ : 0 < C.L ^ n := pow_pos C.L_pos _
+      rw [mul_assoc] at h₃
+      change 6 * (C.M * C.L ^ n) ≤ _ at h₁
+      omega
+    exact (Scales.mem_bondsMeeting.1 (mem_inter.1 hb).2).elim (hnot (.inl rfl)) (hnot (.inr rfl))
   refine mem_inter.2 ⟨mem_inter.2 ⟨(C.pi n ℓ.ord_le).subset_enlargeSites 1 _ hz, subset_siteNbhd _ 1 hz⟩, ?_⟩
-  obtain ⟨y, hy, -, hyY⟩ := (H.exists_end_or_mem_bondsWithin (by omega) 𝔟.M₁_le ℓ.ord_le hbD.1 hbD.2).resolve_right fun ⟨_, h⟩ ↦ hfar h
+  obtain ⟨y, hy, hyY⟩ := (Label.AreSmallOld.exists_end_or_mem_bondsWithin_commonSeqOn h𝒳 𝔟 hL hbD.1 hbD.2).resolve_right fun ⟨_, h⟩ ↦ hfar h
   obtain ⟨w, hw, hyw⟩ := mem_siteNbhd.1 hyY
   have h₁ := C.dinf_centre_le_of_mem_bondCells hx hy
   have h₃ : 28 * C.L ^ n ≤ C.L ^ 𝔟.eMc * C.L ^ n := Nat.mul_le_mul_right _ (hL.trans (Nat.le_self_pow (Nat.one_le_iff_ne_zero.1 he) _))
@@ -80,21 +89,21 @@ theorem mem_boundarySites_thirdSetting {Y : Finset (C.pi n ℓ.ord_le).Idx} (he 
   rw [mul_assoc] at hyw ⊢
   omega
 
-/-- **The data of the third link on the boundary bonds** (Core, the proof of `prop:third-configuration`, "Boundary bonds"; `lem:gauged-covariance`): there are `ρ > 0` and `C > 0`, depending on `G` and `L` only, with the following property.  Let `Y₁` be a connected union of components of
-`𝒳` and cubes, `b` a boundary bond in `Y₁`, and let the configuration `W` (the second one) and the form `H` (the form `𝐇₁`) have on the sets `T` in the boundary region `S_∂` which lie within `2a(y)` of an end `y` of `b`, `a(y)` the unit of the label, the property `IsComplexMoveOn` for `t ≤ ρ`, in every unit `a_j` which is at most the unit of the label at the sites of `T`.  Then the datum of the
+/-- **The data of the third link on the boundary bonds** (Core, the proof of `prop:third-configuration`, "Boundary bonds"; `lem:gauged-covariance`): there are `ρ > 0` and `C > 0`, depending on `G` and `L` only, with the following property.  Let `Y₁` be a union of cells of the order `n` which
+contains the components of `𝒳` which it meets, `b` a boundary bond in `Y₁`, and let the configuration `W` (the second one) and the form `H` (the form `𝐇₁`) have on the sets `T` in the boundary region `S_∂` which lie within `2a(y)` of an end `y` of `b`, `a(y)` the unit of the label, the property `IsComplexMoveOn` for `t ≤ ρ`, in every unit `a_j` which is at most the unit of the label at the sites of `T`.  Then the datum of the
 third link on `b` is `e^{iY}` times the average of `W`, transformed by the transformation `g` of `𝒢(H; W)`, with `Y` in `𝔤^c`, `‖Y‖ ≤ Ct`, and `g` is at the ends `e^{iλ}` with `λ` in `𝔤^c`, `‖λ‖ ≤ Ct`. -/
 theorem exists_linkData_boundaryBonds [NeZero N] (hG : G.LieInput) (L : ℕ) :
-    ∃ ρ K : ℝ, 0 < ρ ∧ 0 < K ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L} {Y : Finset (C.pi n ℓ.ord_le).Idx}, 1 ≤ 𝔟.eMc →
-      1 ≤ P.oldOrder n → P.oldOrder n < n → Cubes.IsConn Y → Cubes.IsUnionOfComponents 𝒳 Y → ∀ {U : GField G C.size} {A H : Form1 N C.size} {k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {W : Config N C.size} {t : ℝ}, 0 ≤ t → t ≤ ρ →
-      ∀ {V : ComplexData N C.toScales} {i : ℕ} {hi : i ≤ C.k}, ∀ b ∈ (h𝒳.thirdSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).boundaryBonds n ((C.pi n ℓ.ord_le).unionSites Y) i hi, b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y) →
-      (∀ T ⊆ (h𝒳.thirdSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y), (∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧ T ⊆ siteNbhd {(C.cells i hi).centre y} (2 * C.L ^ ℓ.toDomainSeq.toDomSeq.sc ((C.cells i hi).centre y))) →
+    ∃ ρ K : ℝ, 0 < ρ ∧ 0 < K ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L} {Y₁ : Finset (Site C.size)}, 1 ≤ 𝔟.eMc →
+      P.oldOrder n < n → (C.cells n ℓ.ord_le).IsUnion Y₁ → (∀ X ∈ 𝒳, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty → (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁) → ∀ {U : GField G C.size} {A H : Form1 N C.size} {k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {W : Config N C.size} {t : ℝ}, 0 ≤ t → t ≤ ρ →
+      ∀ {V : ComplexData N C.toScales} {i : ℕ} {hi : i ≤ C.k}, ∀ b ∈ (h𝒳.thirdSetting 𝔟 hL Y₁).boundaryBonds n Y₁ i hi, b ∈ C.bondsWithin i hi Y₁ →
+      (∀ T ⊆ (h𝒳.thirdSetting 𝔟 hL Y₁).boundarySites n Y₁, (∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧ T ⊆ siteNbhd {(C.cells i hi).centre y} (2 * C.L ^ ℓ.toDomainSeq.toDomSeq.sc ((C.cells i hi).centre y))) →
         ∀ j, (∀ x ∈ T, j ≤ ℓ.toDomainSeq.toDomSeq.sc x) → IsComplexMoveOn G ρ t (C.spacing j) T U A H k W) →
       (∀ y, (y = b.2 ∨ y = b.2 + unit _ b.1) → ∃ l ∈ G.lieC, ‖l‖ ≤ K * t ∧ ℓ.toDomainSeq.moveGauge H W ((C.cells i hi).centre y) = expU (Complex.I • l)) ∧
         ∃ Z ∈ G.lieC, ‖Z‖ ≤ K * t ∧ ℓ.toDomainSeq.linkData V H W i b.1 b.2 = expU (Complex.I • Z) * (C.complexAverages W i).gauge (fun y ↦ ℓ.toDomainSeq.moveGauge H W ((C.cells i hi).centre y)) b.1 b.2 := by
   obtain ⟨ρ₁, K₁, hρ₁, hK₁, H₁⟩ := DomainSeq.exists_moveGauge_eq_expU hG L
   obtain ⟨ρ₂, K₂, hρ₂, hK₂, H₂⟩ := DomainSeq.exists_complexAverage_gaugedMove_eq hG L
   refine ⟨min (min ρ₁ ρ₂) (1 / (8 * K₁)), max K₁ K₂, by positivity, lt_max_of_lt_left hK₁, ?_⟩
-  intro C hCL n ℓ P 𝒳 h𝒳 𝔟 hL Y heMc h1 hn hYc hY U A H k W t ht htρ V i hi b hb hbY hW
+  intro C hCL n ℓ P 𝒳 h𝒳 𝔟 hL Y₁ heMc hn hYu hYX U A H k W t ht htρ V i hi b hb hbY hW
   have hbD := mem_sdiff.1 (mem_inter.1 hb).1
   have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt (heMc_le := le_rfl) (hR := le_rfl) n.lt_succ_self) hbD.1
   obtain ⟨hρ', hρ₃⟩ := le_min_iff.1 htρ
@@ -104,12 +113,11 @@ theorem exists_linkData_boundaryBonds [NeZero N] (hG : G.LieInput) (L : ℕ) :
     { h with
       plaq_le := fun q hq ↦ (h.plaq_le q hq).trans (mul_le_mul_of_nonneg_right hρ (sq_nonneg _))
       base_le := fun d hd ↦ ⟨(h.base_le d hd).1, (h.base_le d hd).2.trans hρ⟩ }
-  obtain ⟨hY₁, hY₂⟩ := Scales.mem_bondsWithin.1 hbY
-  have hYu : (C.pi n ℓ.ord_le).IsUnion ((C.pi n ℓ.ord_le).unionSites Y) := (C.pi n ℓ.ord_le).isUnion_unionSites Y
+  obtain ⟨hy₁, hy₂⟩ := Scales.mem_bondsWithin.1 hbY
   -- the blocks of the bond
-  have hcells : C.bondCells hi b ⊆ (C.pi n ℓ.ord_le).unionSites Y := Scales.bondCells_subset _ hi (hYu.of_dvd ((C.cells_side_dvd_cells hi ℓ.ord_le hin).trans (C.cells_side_dvd_pi ℓ.ord_le))) hY₁ hY₂
+  have hcells : C.bondCells hi b ⊆ Y₁ := Scales.bondCells_subset _ hi (hYu.of_dvd (C.cells_side_dvd_cells hi ℓ.ord_le hin)) hy₁ hy₂
   have hΩ : C.bondCells hi b ⊆ ℓ.toDomainSeq.Ω i := DomainSeq.bondCells_subset_Ω_of_mem_bondsMeeting hLe hi (Nat.le_succ i) (exists_end_mem_Ω_of_mem_boundaryBonds hb)
-  have hblock := hW (C.bondCells hi b) (fun z hz ↦ mem_boundarySites_thirdSetting heMc h1 hn hYc hY hb hbY hz (by rw [dinf_self]; exact Nat.zero_le _) (hcells hz)) ⟨b.2, .inl rfl, fun z hz ↦ mem_siteNbhd.2 ⟨_, mem_singleton_self _, (C.dinf_centre_le_of_mem_bondCells hz (.inl rfl)).trans
+  have hblock := hW (C.bondCells hi b) (fun z hz ↦ mem_boundarySites_thirdSetting heMc hn hYX hb hbY hz (by rw [dinf_self]; exact Nat.zero_le _) (hcells hz)) ⟨b.2, .inl rfl, fun z hz ↦ mem_siteNbhd.2 ⟨_, mem_singleton_self _, (C.dinf_centre_le_of_mem_bondCells hz (.inl rfl)).trans
     ((by omega : _ ≤ 2 * C.L ^ i).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos ((ℓ.le_sc_iff).2 (hΩ (C.centre_mem_bondCells_left hi b))))))⟩⟩ i fun x hx ↦ (ℓ.le_sc_iff).2 (hΩ hx)
   -- the cells of the label at the two ends
   have hend : ∀ y, (y = b.2 ∨ y = b.2 + unit _ b.1) → ∃ l ∈ G.lieC, ‖l‖ ≤ K₁ * t ∧ ℓ.toDomainSeq.moveGauge H W ((C.cells i hi).centre y) = expU (Complex.I • l) := by
@@ -124,7 +132,7 @@ theorem exists_linkData_boundaryBonds [NeZero N] (hG : G.LieInput) (L : ℕ) :
     have hj := ℓ.toDomainSeq.toDomSeq.sc_le z
     have hzc : z ∈ (C.cells _ hj).sites ((C.cells _ hj).cubeOf z) := CubeGrid.mem_sites.2 rfl
     refine H₁ hCL (by omega) C.two_le_mT ℓ.toDomainSeq hLe ht htρ₁ hzc rfl (hmono ((min_le_left _ _).trans (min_le_left _ _)) (hW _ (fun x hx ↦ ?_) ⟨y, hy, fun x hx ↦ ?_⟩ _ fun x hx ↦ ?_))
-    · refine mem_boundarySites_thirdSetting heMc h1 hn hYc hY hb hbY hzb ?_ ((hYu.of_dvd ((C.cells_side_dvd_cells hj ℓ.ord_le hsc).trans (C.cells_side_dvd_pi ℓ.ord_le))) z (hcells hzb) hx)
+    · refine mem_boundarySites_thirdSetting heMc hn hYX hb hbY hzb ?_ ((hYu.of_dvd (C.cells_side_dvd_cells hj ℓ.ord_le hsc)) z (hcells hzb) hx)
       exact ((dinf_le_side_sub_one_of_mem_sites hx hzc).trans (Nat.sub_le _ 1)).trans (Nat.pow_le_pow_right C.L_pos hsc)
     · rw [← hz]
       exact mem_siteNbhd.2 ⟨z, mem_singleton_self z, ((dinf_le_side_sub_one_of_mem_sites hx hzc).trans (Nat.sub_le _ 1)).trans (Nat.le_mul_of_pos_left _ two_pos)⟩
