@@ -3862,6 +3862,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValueSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegralDependsOn
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyConvex
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyLinearTests
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ContDiffOfReal
@@ -3879,6 +3880,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimate
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealSlice
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzInterpolation
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzLinear
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzLipschitz
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzRemainder
@@ -4236,6 +4238,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Average
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Bounds
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.ExpWeight
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Weighted
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.CubeLineDeriv
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral
