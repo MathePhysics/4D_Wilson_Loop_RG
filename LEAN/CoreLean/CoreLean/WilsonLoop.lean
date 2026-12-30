@@ -1518,6 +1518,7 @@ public import CoreLean.WilsonLoop.Core.LandauOperatorsOne
 public import CoreLean.WilsonLoop.Core.LandauOperatorsReal
 public import CoreLean.WilsonLoop.Core.LandauOperatorsStar
 public import CoreLean.WilsonLoop.Core.LandauOperatorsTendsto
+public import CoreLean.WilsonLoop.Core.LandauResponse
 public import CoreLean.WilsonLoop.Core.LandauSumOfSquares
 public import CoreLean.WilsonLoop.Core.LandauSymbolsKernel
 public import CoreLean.WilsonLoop.Core.LandauSystemOne
