@@ -507,6 +507,7 @@ public import CoreLean.WilsonLoop.Core.CentredMinimiserPairBound
 public import CoreLean.WilsonLoop.Core.CentredMinimiserPolydisc
 public import CoreLean.WilsonLoop.Core.CentredMinimiserReal
 public import CoreLean.WilsonLoop.Core.CentredMinimiserRegular
+public import CoreLean.WilsonLoop.Core.CentredMinimiserRestrict
 public import CoreLean.WilsonLoop.Core.CentredMinimiserSlice
 public import CoreLean.WilsonLoop.Core.ChainAtGaugedBackground
 public import CoreLean.WilsonLoop.Core.ChainAtMomentum
@@ -677,6 +678,7 @@ public import CoreLean.WilsonLoop.Core.ComparisonBounds
 public import CoreLean.WilsonLoop.Core.ComparisonField
 public import CoreLean.WilsonLoop.Core.ComparisonForm
 public import CoreLean.WilsonLoop.Core.ComparisonLinear
+public import CoreLean.WilsonLoop.Core.ComparisonMap
 public import CoreLean.WilsonLoop.Core.ComparisonModulus
 public import CoreLean.WilsonLoop.Core.ComparisonMove
 public import CoreLean.WilsonLoop.Core.ComparisonNumbers
@@ -2518,6 +2520,7 @@ public import CoreLean.WilsonLoop.Core.RelativeAverageBondLocal
 public import CoreLean.WilsonLoop.Core.RelativeAverageContinuous
 public import CoreLean.WilsonLoop.Core.RelativeAverageReference
 public import CoreLean.WilsonLoop.Core.RelativeFactor
+public import CoreLean.WilsonLoop.Core.RelativeForm
 public import CoreLean.WilsonLoop.Core.RelicAnchors
 public import CoreLean.WilsonLoop.Core.RelicBox
 public import CoreLean.WilsonLoop.Core.RelicCount
