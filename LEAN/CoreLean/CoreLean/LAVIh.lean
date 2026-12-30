@@ -273,7 +273,7 @@ theorem vi_quad_admissible (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
   intro S n hSL hn hΩ hmT hR2 mw RW hmw' hsz hm1 hC hM hR ΩD hD hWD ccube cE cGam cGam' γ β βd RX hcG0 hcG1 hcG2 hcE hc48
     hγ hβ hββ hβd hmn Y hYL W hWs U A' K ψ p t n' γ₀ ht hUG hA'G hK hB hb hLS q Ux Ax hUx hAx hrep h1 h2 h3
   have hreg := WalkFamilies.baseBounds_argument_regular hG S hR2 ht hB
-  have h := (hAA S n hSL hn hΩ hmT mw RW hmw' hsz hm1 hC hM hR hD ccube cE cGam cGam' γ β βd RX hcG0 hcG1 hcG2 hcE
+  have h := (hAA S n hSL hn.le hΩ hmT mw RW hmw' hsz hm1 hC hM hR hD ccube cE cGam cGam' γ β βd RX hcG0 hcG1 hcG2 hcE
     hc48 hγ hβ hββ hβd (centreYc S n mw hmw' hC Y) (centreYc_isCubeUnion S n mw hmw' hC hmn hYL) W hWs U A' K ψ p
     ((S.L : ℝ) ^ 3 * t) n' γ₀ hUG hA'G hK hreg.1 hreg.2 hb
     (WalkFamilies.LocalSizeAt.mono (Set.inter_subset_inter_left _ Set.subset_union_left) (hβ.le.trans hββ) hLS) h1 h2 h3).1

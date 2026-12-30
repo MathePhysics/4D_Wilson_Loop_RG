@@ -96,12 +96,12 @@ theorem exists_stepArg_admissible (G : GaugeGroup N) (hG : G.LieInput) (hGc : Is
   -- the signs of the numbers
   have hsub : enl q 9 ⊆ RetainedSmallField.fineSet S (Ysh ∩ latSupport S W) := fun y hy =>
     ⟨hX (hqX (tcube_mono _ q.1 _ (Nat.le_add_left 9 r) hy)), ef_mem_latSupport.2 (hW.enl_subset hq (Nat.zero_le _) hy)⟩
-  obtain ⟨-, hn', hγ₀⟩ := argument_signs hG A.hD (Nat.lt_of_succ_le hj) A.size hq hsub x.U x.A x.K x.ψ x.p h.plaq h.vector h.second
+  obtain ⟨-, hn', hγ₀⟩ := argument_signs hG A.hD (Nat.le_of_succ_le hj) A.size hq hsub x.U x.A x.K x.ψ x.p h.plaq h.vector h.second
   have hz : (1 : ℝ) ≤ 1 + ‖z‖ := le_add_of_nonneg_right (norm_nonneg z)
   have n2' := (add_le_add_right (mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (sq_nonneg (S.L : ℝ)) hz) hn')
     (2 * (S.L : ℝ) ^ 2 * B2' * ((2 * F.RW + 20) * S.L * (S.L : ℝ) ^ mw + 2 * (S.L : ℝ) ^ m₁) * t)).trans_lt n2
   have n3' := (mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (by positivity : 0 ≤ 16 * (S.L : ℝ) ^ 3) hz) hγ₀).trans_lt n3
-  have h1 := (H S n hL (Nat.lt_of_succ_le hj) hΩ hT mw F.RW hmw A.size hm₁ hC A.hM A.hR A.hD F.ccube F.cE F.cGam F.cGam' γ F.β βd F.RX c0 c1 c2 c3 c4 hγ hβ hββ hβd Ysh hY W hW
+  have h1 := (H S n hL (Nat.le_of_succ_le hj) hΩ hT mw F.RW hmw A.size hm₁ hC A.hM A.hR A.hD F.ccube F.cE F.cGam F.cGam' γ F.β βd F.RX c0 c1 c2 c3 c4 hγ hβ hββ hβd Ysh hY W hW
     x.U x.A x.K x.ψ x.p t n' γ₀ hb.U_mem hl.1 (fun μ ν y => hb.skew μ ν y) h.plaq h.current h.vector h.second n1 n2' n3').2 z n2 n3
   refine (A.loc.1 q r _ _ ?_).1 (h1 q r hq hr (hqX.trans hX))
   refine ⟨fun _ _ => rfl, fun μ y hy hy' => ⟨rfl, ?_⟩, fun _ _ _ _ _ _ _ => rfl⟩

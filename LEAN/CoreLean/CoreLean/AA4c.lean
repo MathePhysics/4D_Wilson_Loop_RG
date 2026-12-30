@@ -100,7 +100,7 @@ theorem enl9_facts {S : SeqDom} {n mw RW : ℕ} {hmw : mw ≤ (oldSeq S n).mM}
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
     {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
-    (hnk : n < S.k) (hT10 : 10 * S.L ^ S.mM < S.L ^ S.mT) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
+    (hnk : n ≤ S.k) (hT10 : 10 * S.L ^ S.mM < S.L ^ S.mT) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
     {Ysh : Set (Tor (ellT S.L S.mT))} {W : Set (Site (SequenceAverages.N0 S))} (hWs : IsWalkSupport S n mw RW ΩD W) (hY : IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Ysh)
     {q : Cube (walkSeq S n mw hmw hC) hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q)
     (hsub : enl q 9 ⊆ fineSet S (Ysh ∩ latSupport S W)) :
@@ -118,15 +118,19 @@ theorem enl9_facts {S : SeqDom} {n mw RW : ℕ} {hmw : mw ≤ (oldSeq S n).mM}
       push_cast; linarith
     exact sc_ge_near_walk hD hsz hq hd
   · exact aj_le_L_unit hD hsz hq (r := 0) (Nat.zero_le _) hx
-  · obtain ⟨hs2, hT⟩ := box_sizes (L := S.L) (mM := S.mM) (mT := S.mT) (k := S.k) (mw := mw) (m := 9) (RW := RW)
+  · obtain ⟨-, hT⟩ := box_sizes (L := S.L) (mM := S.mM) (mT := S.mT) (k := S.k) (mw := mw) (m := 9) (RW := RW)
       S.Lpos hj hnk (by omega) hsz S.mM_le
     have hT' : (9 + 1) * (walkSeq S n mw hmw hC).L ^ ((walkSeq S n mw hmw hC).mM + (q.1 : ℕ)) + 1 ≤
         (walkSeq S n mw hmw hC).L ^ ((walkSeq S n mw hmw hC).mT + (walkSeq S n mw hmw hC).k) := hT
     have h2' : 2 * (9 + 1) * (walkSeq S n mw hmw hC).L ^ ((walkSeq S n mw hmw hC).mM + (q.1 : ℕ)) ≤
         (walkSeq S n mw hmw hC).L ^ ((walkSeq S n mw hmw hC).mT + (walkSeq S n mw hmw hC).k) := by
       show 2 * (9 + 1) * S.L ^ (mw + (q.1 : ℕ)) ≤ S.L ^ (S.mT + S.k)
-      calc 2 * (9 + 1) * S.L ^ (mw + (q.1 : ℕ)) ≤ S.L ^ S.mM * S.L ^ (n + 1) := hs2
-        _ ≤ S.L ^ S.mT * S.L ^ S.k := Nat.mul_le_mul (by omega) (Nat.pow_le_pow_right S.Lpos (by omega))
+      calc 2 * (9 + 1) * S.L ^ (mw + (q.1 : ℕ)) = 20 * S.L ^ mw * S.L ^ (q.1 : ℕ) := by rw [pow_add]; ring
+        _ ≤ (20 + 2 * RW) * S.L * S.L ^ mw * S.L ^ n :=
+          Nat.mul_le_mul (Nat.mul_le_mul_right _ ((Nat.le_add_right 20 _).trans (Nat.le_mul_of_pos_right _ S.Lpos)))
+            (Nat.pow_le_pow_right S.Lpos hj)
+        _ ≤ S.L ^ S.mM * S.L ^ n := Nat.mul_le_mul_right _ hsz
+        _ ≤ S.L ^ S.mT * S.L ^ S.k := Nat.mul_le_mul (by omega) (Nat.pow_le_pow_right S.Lpos hnk)
         _ = S.L ^ (S.mT + S.k) := (pow_add _ _ _).symm
     have hball : ∀ y ∈ enl q 9, ∀ z, dist ((walkSeq S n mw hmw hC).ef y) z ≤
         SequenceAverages.a0 (walkSeq S n mw hmw hC) → z ∈ latSupport S W :=

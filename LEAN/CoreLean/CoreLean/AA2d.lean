@@ -21,11 +21,11 @@ namespace WalkFamilies
 open Lattices SeqDom SequenceAverages RetainedGauge WalkLocal WalkBridge PartitionUnity
 
 /-- `(m + 1)L^{m_w+j} + 1 ≤ L^{m_𝕋+k}` for `m ≤ R_W + 10`. -/
-lemma box_half_size {L mM mT k mw n j m RW : ℕ} (hL : 1 ≤ L) (hj : j ≤ n) (hnk : n < k) (hm : m ≤ RW + 10)
+lemma box_half_size {L mM mT k mw n j m RW : ℕ} (hL : 1 ≤ L) (hj : j ≤ n) (hnk : n ≤ k) (hm : m ≤ RW + 10)
     (hsz : (20 + 2 * RW) * L * L ^ mw ≤ L ^ mM) (hT : 10 * L ^ mM < L ^ mT) :
     (m + 1) * L ^ (mw + j) + 1 ≤ L ^ (mT + k) := by
   have hLj : L ^ j ≤ L ^ n := Nat.pow_le_pow_right hL hj
-  have hLk : L ^ n ≤ L ^ k := Nat.pow_le_pow_right hL hnk.le
+  have hLk : L ^ n ≤ L ^ k := Nat.pow_le_pow_right hL hnk
   have hL0 : 0 < L ^ n := Nat.pos_of_ne_zero (by positivity)
   have h1 : (m + 1) * L ^ (mw + j) ≤ (20 + 2 * RW) * L ^ mw * L ^ n := by
     rw [pow_add L mw j]

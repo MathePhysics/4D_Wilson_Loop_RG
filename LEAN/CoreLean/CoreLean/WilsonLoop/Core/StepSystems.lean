@@ -193,7 +193,7 @@ theorem exists_eventually_admissible (G : GaugeGroup N) (hG : G.LieInput) (hGc :
   · obtain ⟨q, r, hq, hr, hqX⟩ := hq
     have hsub : enl q 9 ⊆ RetainedSmallField.fineSet S (Ysh ∩ latSupport S W) := fun y hy =>
       ⟨hX (hqX (tcube_mono _ q.1 _ (Nat.le_add_left 9 r) hy)), ef_mem_latSupport.2 (hW.enl_subset hq (Nat.zero_le _) hy)⟩
-    obtain ⟨-, hn', hγ₀⟩ := argument_signs hG A.hD (Nat.lt_of_succ_le hj) A.size hq hsub x.U (x.ofCoords z).A x.K x.ψ (x.ofCoords z).p hz.plaq hz.vector hz.second
+    obtain ⟨-, hn', hγ₀⟩ := argument_signs hG A.hD (Nat.le_of_succ_le hj) A.size hq hsub x.U (x.ofCoords z).A x.K x.ψ (x.ofCoords z).p hz.plaq hz.vector hz.second
     have hs1 : 1 + ‖s‖ ≤ 1 + B := by linarith only [hs]
     exact H A hL hΩ hT hm₁ c0 c1 c2 c3 c4 hγ hβ hββ hβd hY hW (hb.ofCoords z) (RepArgs.lieForms_ofCoords z) hz n1 s
       ((add_le_add_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hs1 (sq_nonneg _)) hn') _).trans_lt e2)

@@ -70,7 +70,7 @@ variable (G : WGrid)
 lemma hsm_of {RW : ℕ} (hsz : (20 + 2 * RW) * G.S.L * G.S.L ^ G.mw ≤ G.S.L ^ G.S.mM)
     (hT : 10 * G.S.L ^ G.S.mM < G.S.L ^ G.S.mT) :
     2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ SequenceAverages.N0 G.T := by
-  have h := box_half_size (m := RW + 9) (j := G.n) G.S.Lpos le_rfl G.hn (by omega) hsz hT
+  have h := box_half_size (m := RW + 9) (j := G.n) G.S.Lpos le_rfl G.hn.le (by omega) hsz hT
   have e : SequenceAverages.N0 G.T = 2 * G.S.L ^ (G.S.mT + G.S.k) := SequenceAverages.N0_eq G.T
   rw [e]
   have : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) = 2 * ((RW + 9 + 1) * G.S.L ^ (G.mw + G.n)) := by ring
@@ -80,7 +80,7 @@ lemma hsm_of {RW : ℕ} (hsz : (20 + 2 * RW) * G.S.L * G.S.L ^ G.mw ≤ G.S.L ^ 
 lemma hsm_of' {RW : ℕ} (hsz' : (20 + 2 * RW) * G.S'.L * G.S'.L ^ G.mw ≤ G.S'.L ^ G.S'.mM)
     (hT' : 10 * G.S'.L ^ G.S'.mM < G.S'.L ^ G.S'.mT) :
     2 * ((RW + 9 + 1) * G.S.L ^ (G.mw + G.n)) < SequenceAverages.N0 G.T' := by
-  have h := box_half_size (m := RW + 9) (j := G.n) G.S'.Lpos le_rfl G.hn' (by omega) hsz' hT'
+  have h := box_half_size (m := RW + 9) (j := G.n) G.S'.Lpos le_rfl G.hn'.le (by omega) hsz' hT'
   have e : SequenceAverages.N0 G.T' = 2 * G.S'.L ^ (G.S'.mT + G.S'.k) := SequenceAverages.N0_eq G.T'
   rw [e, ← G.hL]
   omega

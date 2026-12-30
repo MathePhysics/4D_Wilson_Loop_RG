@@ -40,7 +40,7 @@ open Classical in
 /-- **`lem:argument-admissible`(ii)** (core l. 20586) on a wide Dirichlet domain `Ω_D`, with the repairs of the module documentation. -/
 def ArgumentAdmissibleIIStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∃ (c5' B2' : ℝ) (m₁ : ℕ), 0 < c5' ∧ 0 ≤ B2' ∧
-  ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → S.Ω (n + 2) = ∅ → 10 * S.L ^ S.mM < S.L ^ S.mT →
+  ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n ≤ S.k → S.Ω (n + 2) = ∅ → 10 * S.L ^ S.mM < S.L ^ S.mT →
   ∀ (mw RW : ℕ) (hmw : mw ≤ (oldSeq S n).mM), (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM →
     6 * S.L * (21 * S.L) * S.L ^ m₁ ≤ S.L ^ mw →
   ∀ (hC : RetainedBaseCells (oldSeq S n) mw),

@@ -214,7 +214,7 @@ theorem step_background_admΓ (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClos
   have b4 := mul_lt_of_le_div_succ hX4 hc₅ a4
   have b5 := mul_lt_of_le_div_succ hX5 haw a5
   rw [← and_assoc]
-  refine ⟨HA S n hSL hnk h10 mw RW hmw' ((Nat.le_add_right _ _).trans hM₁') (hm₃' m₁ (le_max_left _ _)) hC hM hR hD ccube cE cGam cGam' γ β RX
+  refine ⟨HA S n hSL hnk.le h10 mw RW hmw' ((Nat.le_add_right _ _).trans hM₁') (hm₃' m₁ (le_max_left _ _)) hC hM hR hD ccube cE cGam cGam' γ β RX
     hcGG hcGE hcEc W hW U α hα hUG hreg ?_ ?_ ?_, HW S n hSL mw RW hmw' hC ((le_max_left _ _).trans hmw) (hm₃' m₂ (le_max_right _ _)) hR6 ΩD W hW U α aw hα
     hUG hreg ?_ ?_⟩
   · rw [hLr]; linarith only [b1]

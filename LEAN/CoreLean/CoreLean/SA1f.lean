@@ -34,7 +34,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 /-- **The sizes of the box of `□̃^m`**, `m ≤ R_W + 9`, `j ≤ n`: `2(m + 1)L^{m_w + j} ≤ L^{m_M + n + 1}` (the cell width of
 `π_{n+1}`) and `(m + 1)L^{m_w + j} + 1 ≤ L^{m_𝕋 + k}` (half the fine period). The second needs only `m_M ≤ m_𝕋`: then
 `(m + 1)L^{m_w + j} < 2(m + 1)L^{m_w + j} ≤ L^{m_M + n} ≤ L^{m_𝕋 + k}`. -/
-lemma box_sizes {L mM mT k mw n j m RW : ℕ} (hL : 1 ≤ L) (hj : j ≤ n) (hnk : n < k) (hm : m ≤ RW + 9)
+lemma box_sizes {L mM mT k mw n j m RW : ℕ} (hL : 1 ≤ L) (hj : j ≤ n) (hnk : n ≤ k) (hm : m ≤ RW + 9)
     (hsz : (20 + 2 * RW) * L * L ^ mw ≤ L ^ mM) (hM : mM ≤ mT) :
     2 * (m + 1) * L ^ (mw + j) ≤ L ^ mM * L ^ (n + 1) ∧ (m + 1) * L ^ (mw + j) + 1 ≤ L ^ (mT + k) := by
   have hLj : L ^ j ≤ L ^ n := Nat.pow_le_pow_right hL hj
@@ -52,7 +52,7 @@ lemma box_sizes {L mM mT k mw n j m RW : ℕ} (hL : 1 ≤ L) (hj : j ≤ n) (hnk
       _ ≤ L ^ mM * L ^ n := h2
   refine ⟨h3.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hL n.le_succ)), ?_⟩
   have h4 : L ^ mM * L ^ n ≤ L ^ mT * L ^ k :=
-    Nat.mul_le_mul (Nat.pow_le_pow_right hL hM) (Nat.pow_le_pow_right hL hnk.le)
+    Nat.mul_le_mul (Nat.pow_le_pow_right hL hM) (Nat.pow_le_pow_right hL hnk)
   have h5 : 0 < (m + 1) * L ^ (mw + j) := Nat.mul_pos m.succ_pos (Nat.pow_pos hL)
   rw [mul_assoc] at h3
   rw [pow_add L mT k]
@@ -83,7 +83,7 @@ theorem qSmall_of_space (G : GaugeGroup N) (hG : G.LieInput) {S : SeqDom} {n mw 
     Φ ∈ QSmall G c (r + 9) qc := by
   have hj : (qc.1 : ℕ) ≤ n := scale_le_of_InD hD hqc
   obtain ⟨hs2, hT⟩ := box_sizes (L := S.L) (mM := S.mM) (mT := S.mT) (k := S.k) (mw := mw) (m := r + 9) (RW := RW)
-    S.Lpos hj hnk (by omega) hsz S.mM_le
+    S.Lpos hj hnk.le (by omega) hsz S.mM_le
   have hle := cubeLo_le_hi hM hR qc (r + 9)
   have hs : ∀ ν, cubeHi hM hR qc (r + 9) ν - cubeLo hM hR qc (r + 9) ν < boxWidth S (n + 1) := by
     intro ν

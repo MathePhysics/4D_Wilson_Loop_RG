@@ -136,10 +136,10 @@ def ofLayers (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k) (hL : S'
       show (walkSeq S' n mw hmw' hC').k = S.k from hk]
     rfl
   have h8 : 7 * S.L ^ (mw + n) + S.L ^ (mw + n) + 1 ≤ S.L ^ (S.mT + S.k) := by
-    have := box_half_size (m := 7) S.Lpos le_rfl hn (by omega) hsz hT
+    have := box_half_size (m := 7) S.Lpos le_rfl hn.le (by omega) hsz hT
     linarith
   have h8' : 7 * S.L ^ (mw + n) + S.L ^ (mw + n) + 1 ≤ S.L ^ (S'.mT + S.k) := by
-    have h := box_half_size (m := 7) (j := n) (k := S'.k) S'.Lpos le_rfl (by rw [hk]; exact hn) (by omega) hsz' hT'
+    have h := box_half_size (m := 7) (j := n) (k := S'.k) S'.Lpos le_rfl (by rw [hk]; exact hn.le) (by omega) hsz' hT'
     rw [hL, hk] at h
     linarith
   have hsm : 8 * S.L ^ (mw + n) < SequenceAverages.N0 (walkSeq S n mw hmw hC) := by rw [hN0]; omega

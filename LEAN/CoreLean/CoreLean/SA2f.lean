@@ -122,7 +122,7 @@ theorem vxSize_le (G : GaugeGroup N) {S : SeqDom} {n mw : ℕ}
     vxSize qc β Φ ≤ 4 * g + 24 * ((S.L : ℝ) ^ n * ε) * g + gp := by
   have hj : (qc.1 : ℕ) ≤ n := scale_le_of_InD hD hqc
   obtain ⟨hs2, hT⟩ := box_sizes (L := S.L) (mM := S.mM) (mT := S.mT) (k := S.k) (mw := mw) (m := 9) (RW := RW)
-    S.Lpos hj hnk (by omega) hsz S.mM_le
+    S.Lpos hj hnk.le (by omega) hsz S.mM_le
   have hT' : (9 + 1) * (walkSeq S n mw hmw hC).L ^ ((walkSeq S n mw hmw hC).mM + (qc.1 : ℕ)) + 1 ≤
       (walkSeq S n mw hmw hC).L ^ ((walkSeq S n mw hmw hC).mT + (walkSeq S n mw hmw hC).k) := hT
   have h2' : 2 * (9 + 1) * (walkSeq S n mw hmw hC).L ^ ((walkSeq S n mw hmw hC).mM + (qc.1 : ℕ)) ≤

@@ -247,9 +247,9 @@ def ofCorr (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k) (hL : S'.L
       show (walkSeq S' n mw hmw' hC').k = S.k from hk]
     rfl
   have hb : ∀ m, m ≤ RW + 10 → (m + 1) * S.L ^ (mw + n) + 1 ≤ S.L ^ (S.mT + S.k) := fun m hm =>
-    box_half_size S.Lpos le_rfl hn hm hsz hT
+    box_half_size S.Lpos le_rfl hn.le hm hsz hT
   have hb' : ∀ m, m ≤ RW + 10 → (m + 1) * S.L ^ (mw + n) + 1 ≤ S.L ^ (S'.mT + S.k) := fun m hm => by
-    have h := box_half_size (m := m) (j := n) (k := S'.k) S'.Lpos le_rfl (by rw [hk]; exact hn) hm hsz' hT'
+    have h := box_half_size (m := m) (j := n) (k := S'.k) S'.Lpos le_rfl (by rw [hk]; exact hn.le) hm hsz' hT'
     rw [hL, hk] at h
     exact h
   have h40 := hb 39 (by omega)
@@ -368,9 +368,9 @@ def ofSetting (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k) (hL : S
       show (walkSeq S' n mw hmw' hC').k = S.k from hk]
     rfl
   have hb : ∀ m, m ≤ RW + 10 → (m + 1) * S.L ^ (mw + n) + 1 ≤ S.L ^ (S.mT + S.k) := fun m hm =>
-    box_half_size S.Lpos le_rfl hn hm hsz hT
+    box_half_size S.Lpos le_rfl hn.le hm hsz hT
   have hb' : ∀ m, m ≤ RW + 10 → (m + 1) * S.L ^ (mw + n) + 1 ≤ S.L ^ (S'.mT + S.k) := fun m hm => by
-    have h := box_half_size (m := m) (j := n) (k := S'.k) S'.Lpos le_rfl (by rw [hk]; exact hn) hm hsz' hT'
+    have h := box_half_size (m := m) (j := n) (k := S'.k) S'.Lpos le_rfl (by rw [hk]; exact hn.le) hm hsz' hT'
     rw [hL, hk] at h
     exact h
   have h40 := hb 39 (by omega)

@@ -30,7 +30,7 @@ theorem bigBox_points {S : SeqDom} {n mw RW : ℕ} {hmw : mw ≤ (oldSeq S n).mM
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
     {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
-    (hnk : n < S.k) (hT10 : 10 * S.L ^ S.mM < S.L ^ S.mT) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
+    (hnk : n ≤ S.k) (hT10 : 10 * S.L ^ S.mM < S.L ^ S.mT) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
     {m₁ : ℕ} (h126 : 6 * S.L * (21 * S.L) * S.L ^ m₁ ≤ S.L ^ mw)
     {Ysh : Set (Tor (ellT S.L S.mT))} (hY : IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Ysh)
     {q : Cube (walkSeq S n mw hmw hC) hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q) {r : ℕ} (hr : r ≤ RW)
@@ -60,7 +60,7 @@ theorem bigBox_points {S : SeqDom} {n mw RW : ℕ} {hmw : mw ≤ (oldSeq S n).mM
     have hyY : S.ef y ∈ Ysh := hsub hy
     have hs : 0 < gridSide S (S.L ^ S.mM) n := by
       simp only [gridSide]; have := Lattices.sp_pos S.Lpos (k := S.k) n; positivity
-    have hp := ellT_eq_grid S hnk.le
+    have hp := ellT_eq_grid S hnk
     have hM0 : 0 < 2 * S.L ^ (S.mT + S.k - (S.mM + n)) := by positivity
     refine mem_tilde_of_near S hs hM0 hp hY hyY (lt_of_le_of_lt hdist ?_)
     -- `L^{m_w+j}a₀ < L^{m_M}a_n`
@@ -96,7 +96,7 @@ theorem bigBox_support {S : SeqDom} {n mw RW : ℕ} {hmw : mw ≤ (oldSeq S n).m
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
     {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
-    (hnk : n < S.k) (hT10 : 10 * S.L ^ S.mM < S.L ^ S.mT) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
+    (hnk : n ≤ S.k) (hT10 : 10 * S.L ^ S.mM < S.L ^ S.mT) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
     {m₁ : ℕ} (h126 : 6 * S.L * (21 * S.L) * S.L ^ m₁ ≤ S.L ^ mw)
     {W : Set (Site (SequenceAverages.N0 S))} (hW : IsWalkSupport S n mw RW ΩD W)
     {q : Cube (walkSeq S n mw hmw hC) hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q) {r : ℕ} (hr : r ≤ RW)

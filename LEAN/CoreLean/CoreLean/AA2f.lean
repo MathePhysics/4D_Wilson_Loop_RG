@@ -58,7 +58,7 @@ theorem cube_box_gauge {G : GaugeGroup N} (hG : G.LieInput) (L m₁ : ℕ) (hL3 
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
       {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
-      S.L = L → n < S.k → 10 * S.L ^ S.mM < S.L ^ S.mT → (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM →
+      S.L = L → n ≤ S.k → 10 * S.L ^ S.mM < S.L ^ S.mT → (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM →
       6 * S.L * (21 * S.L) * S.L ^ m₁ ≤ S.L ^ mw →
       ∀ (U : Config N (SequenceAverages.N0 S)) {t : ℝ}, 0 ≤ t → (∀ μ x, U μ x ∈ G.carrier) →
       ∀ {Z : Set (Site (SequenceAverages.N0 S))}, RetainedBaseFieldBounds (S := S) hG Z U t →

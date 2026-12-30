@@ -181,7 +181,7 @@ theorem exists_walkMove_pair (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     have hn2 : (S.L : ℝ) ^ 2 * (‖z‖ * n') ≤ (S.L : ℝ) ^ 3 * c := mul_le_mul hL23 (by linarith only [e0, hzρ, e1, e3]) e2 (by positivity)
     have hg2 : (S.L : ℝ) ^ 3 * g ≤ 2 * ((S.L : ℝ) ^ 3 * c) :=
       (mul_le_mul_of_nonneg_left hgc.le (by positivity)).trans_eq (by ring)
-    exact (hAA S n hSL hn hΩ hmT mw RW hmw hsz h126 hC hM hR hD ccube cE cGam cGam' γ β βd RX hc0 hc1 hc2 hc3 hc48 hγ hβ hββ hβ1 Y hY W hWs
+    exact (hAA S n hSL hn.le hΩ hmT mw RW hmw hsz h126 hC hM hR hD ccube cE cGam cGam' γ β βd RX hc0 hc1 hc2 hc3 hc48 hγ hβ hββ hβ1 Y hY W hWs
       U (z • A') (z • K) (z • ψ) (pz z) t (‖z‖ * n') g hU (fun i y => (GaugeGroup.lieCSubmodule hG).smul_mem z (hA i y))
       (fun μ ν x => (congrArg (z • ·) (hKa μ ν x)).trans (smul_neg z _)) hP hJ (WalkFamilies.FormBoundOn.of_norm hAz)
       (WalkFamilies.LocalSizeAt.mono (Set.inter_subset_inter_left _ Set.subset_union_left) (hβ.le.trans hββ) hsz') n1 (by linarith only [n2, hn2, hc1', hcL, hc0])

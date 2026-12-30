@@ -65,12 +65,12 @@ theorem exists_field_admissible (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
   -- the signs of the numbers
   have hsub : enl q 9 ⊆ RetainedSmallField.fineSet S (Ysh ∩ latSupport S W) := fun y hy =>
     ⟨hX.1 (hqX (tcube_mono _ q.1 _ (Nat.le_add_left 9 r) hy)), ef_mem_latSupport.2 (hW.enl_subset hq (Nat.zero_le _) hy)⟩
-  obtain ⟨-, hn', hγ₀⟩ := argument_signs hG O.hD hj hsz hq hsub x.U x.A x.K x.ψ x.p h.plaq h.vector h.second
+  obtain ⟨-, hn', hγ₀⟩ := argument_signs hG O.hD hj.le hsz hq hsub x.U x.A x.K x.ψ x.p h.plaq h.vector h.second
   have hz : (1 : ℝ) ≤ 1 + ‖(1 : ℂ)‖ := le_add_of_nonneg_right (norm_nonneg _)
   have n2' := (add_le_add_right (mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (sq_nonneg (S.L : ℝ)) hz) hn')
     (2 * (S.L : ℝ) ^ 2 * B2' * ((2 * F.RW + 20) * S.L * (S.L : ℝ) ^ mw + 2 * (S.L : ℝ) ^ m₁) * t)).trans_lt n2
   have n3' := (mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (by positivity : 0 ≤ 16 * (S.L : ℝ) ^ 3) hz) hγ₀).trans_lt n3
-  have h1 := (H S n hL hj hΩ hT mw F.RW hmw hsz hm₁ hC O.hM O.hR O.hD F.ccube F.cE cG' cG' γ F.β βd F.RX c0 le_rfl c1 F.cE_le c2 hγ F.β_pos hββ hβd Ysh hY W hW
+  have h1 := (H S n hL hj.le hΩ hT mw F.RW hmw hsz hm₁ hC O.hM O.hR O.hD F.ccube F.cE cG' cG' γ F.β βd F.RX c0 le_rfl c1 F.cE_le c2 hγ F.β_pos hββ hβd Ysh hY W hW
     x.U x.A x.K x.ψ x.p t n' γ₀ hb.U_mem hl.1 (fun μ ν y => hb.skew μ ν y) h.plaq h.current h.vector h.second n1 n2' n3').2 1 n2 n3
   have h2 := fun q' r' hq' hr' (h' : enl q' (r' + 9) ⊆ enl q (r + 9)) =>
     qGamXT_sub_qXT (G := G) (by have := F.hRW; omega) hne q' r' (h1 q' r' hq' hr' (h'.trans (hqX.trans hX.1)))

@@ -181,7 +181,7 @@ theorem IsStepSetting.walkConfig_admissible_stepBackground_reblock [NeZero N]
   have h10 : 10 * A.L ^ A.mM < A.L ^ A.mT :=
     D.ten_mul_pow_lt_reblock (hL ▸ lt_of_lt_of_le (by decide) W.hL)
       (by have := hs.add_two_le_mM; change _ ≤ e - 1 at this; omega)
-  exact ha hs h10 hw hM hR hD U hset.max_mul_nonneg hc
+  exact ha.univ hs h10 hw hM hR hD U hset.max_mul_nonneg hc
     (hset.regularField_stepBackground_reblock hLMc 𝔱 _) hγ
 
 end DomainSeq

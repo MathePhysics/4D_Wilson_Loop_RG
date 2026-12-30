@@ -142,7 +142,7 @@ theorem layerPair_vi_T (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
       nlinarith only [h0, hw1]
     linarith only [this, n3]
   -- `lem:argument-admissible`(ii)
-  have hAAi := hAA S n hSL hn hS2 hT10 mw RW hmw hsz h126 hC hM hR hD ccube cE cGam cGam' γ β β RX hc0 hc1 hc2 hc3
+  have hAAi := hAA S n hSL hn.le hS2 hT10 mw RW hmw hsz h126 hC hM hR hD ccube cE cGam cGam' γ β β RX hc0 hc1 hc2 hc3
     hc48 hγ hβ le_rfl hβ1 (tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y) (isCubeUnion_tildeNeg S 2 Y) W hWs
     (supportedConfigValue TY Yf d.U₀) d.field 0 0 _ _ _ _ hU0G hHlie (fun _ _ _ => by simp) o1 o2 (WalkFamilies.FormBoundOn.of_norm o3)
     (WalkFamilies.LocalSizeAt.mono (Set.inter_subset_inter_left _ Set.subset_union_left) hβ.le o4) n1 n2' n3'

@@ -91,16 +91,19 @@ theorem LandauCriticalFieldOn.of_superset (h : LandauCriticalFieldOn S hG W V₀
 /-- **The background field of a support is the critical solution of a smaller domain** (Core,
 `lem:nested-dirichlet` for the function `𝓗` of `thm:background-field`(ii), `thm:critical`(ii),
 (iii)): let `φ` be a Landau family of `W` on the polydisc `‖B‖_∞ ≤ r`, and `d` a critical solution
-with the wide domain `Ω ⊆ W` at the same configuration, with the facts of `thm:critical`.  If `r` is
+with the wide domain `Ω ⊆ W` with the facts of `thm:critical`, at a configuration `U'` which agrees
+with the base `U` near `Ω` (such as its continuation by `1`, `retainedBaseGaugeExtension`).  If `r` is
 small in comparison with the radii of `d` and of the constraint, then `φ(B)` is the solution at the
 constraint `𝔟_B`, at every row `B` of the complex polydisc which vanishes off the layer bonds of
 `Ω`. -/
 theorem IsLandauFamilyOn.eqOn_retainedCriticalSolution
-    {α₀ a₄ B_H C₆ a₅ B₅ r₀ Ccf : ℝ} {d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω}
+    {U' : Config N (SequenceAverages.N0 S)} {α₀ a₄ B_H C₆ a₅ B₅ r₀ Ccf : ℝ}
+    {d : RetainedCriticalSolutionData hG U' α₀ a₄ B_H C₆ Ω}
     (hφ : IsLandauFamilyOn S hG W V₀ U r B₆ φ) (hd : RetainedCriticalSupportedFacts d a₅ B₅)
     (hΩ : S.IsWide Ω) (hΩW : Ω ⊆ W) (hm : 2 ≤ S.mM) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
     (hR : RsD S hG (fun _ ↦ True) logM U 1 (S.ef ⁻¹' Ω) =
       RsD S hG (fun _ ↦ True) logM U 1 (S.ef ⁻¹' W))
+    (hU : ∀ i x, x ∈ nearD S (S.ef ⁻¹' Ω) → U i x = U' i x)
     (hC : RetainedBackgroundConstraintAt V₀ r₀ Ccf)
     (hData : ∀ B : LBond S → Mat, ‖B‖ < r₀ → (∀ c, B c ∈ G.lie) →
       ∀ c, retainedBackgroundConstraint V₀ B c ∈ G.lie)
@@ -156,7 +159,9 @@ theorem IsLandauFamilyOn.eqOn_retainedCriticalSolution
     have hB' := hcR hB
     have hA := (hφ.real _ hB').of_superset hΩ hΩW hm hRM hR hB'.1 (hB'.2.trans_lt hr)
       fun _ ↦ hout
-    refine hA.eq_retainedSupportedComparisonSolution hd.conf ?_
+    refine (hA.congr_base hΩ hm hRM hU fun _ _ ↦ rfl).eq_retainedSupportedComparisonSolution
+      hd.conf ?_
+    refine (landauFieldNorm_congr_of_nearD hU hA.piF1_eq _).symm.trans_le ?_
     exact (landauFieldNorm_le_backgroundFieldNorm U _).trans
       ((hφ.complex _ (rowPolydisc_subset_rowPolydiscC hB')).backgroundFieldNorm_le.trans
         ((mul_le_mul_of_nonneg_left hB'.2 hB₆).trans hr₅))

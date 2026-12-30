@@ -13,7 +13,8 @@ public import CoreLean.WilsonLoop.Core.LocalisationFamilies
 ## Main definitions
 
 `LocalisationWalkConstants.AdmitsBackground` gives the smallness and admissibility of
-`(U, 0, 0, J(U))` needed for the parameter field.
+`(U, 0, 0, J(U))` needed for the parameter field, for walks with a wide Dirichlet domain and a
+configuration which is regular on the sites that they read.
 
 ## Main statements
 
@@ -47,23 +48,47 @@ open Lattices WalkLocal WalkFamilies RetainedUnit RetainedGauge WalkBridge
 
 variable {N L : ℕ} [NeZero N] {G : GaugeGroup N}
 
-/-- At regularity `α` small enough, the quadruple `(U, 0, 0, J(U))` is admissible
-on the torus and the configuration is small for the walk expansion (Core
-`lem:background-admissible`). Here `S` is the new sequence, possibly reblocked. -/
+/-- **The background is admissible for the walks** (Core `lem:background-admissible`): at regularity
+`α` small enough, the quadruple `(U, 0, 0, J(U))` is admissible and the configuration is small for
+the walk expansion.  The walks have a wide Dirichlet domain `Ω_D`, and the configuration is regular
+on a set `W_p` which contains the sites that they read (`WalkFamilies.IsWalkSupport`).  The order
+satisfies `n ≤ k`; of the conditions on a step (`IsWalkStep`) only those on the sizes are asked.
+For a step on the torus see `AdmitsBackground.univ`. -/
 def LocalisationWalkConstants.AdmitsBackground (W : LocalisationWalkConstants L) (hG : G.LieInput)
     (c : ℝ) : Prop :=
-  ∀ {S : SeqDom} {n : ℕ}, IsWalkStep L W.w 1 W.P.size.R_sf S n →
+  ∀ {S : SeqDom} {n : ℕ}, S.L = L → n ≤ S.k → 27 ≤ S.R →
+    (20 + 2 * (200 * L)) * L * L ^ W.w ≤ L ^ S.mM →
     10 * S.L ^ S.mM < S.L ^ S.mT →
     ∀ hw : W.w ≤ S.mM,
     let T := walkSeq S n W.w hw (retained_base_cells hw)
-    ∀ (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R)
-      (hD : GridDirichlet T hM hR Set.univ)
+    ∀ (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R) {ΩD : Set (Tor (ellT S.L S.mT))}
+      (hD : GridDirichlet T hM hR ΩD), S.IsWide ΩD →
+    ∀ {Wp : Set (Site (SequenceAverages.N0 S))}, IsWalkSupport S n W.w (200 * L) ΩD Wp →
+    ∀ (U : Config N (SequenceAverages.N0 S)) {α γ : ℝ},
+    0 ≤ α → α ≤ c → LatticeKappa.IsGField G U → RetainedBaseFieldBounds (S := S) hG Wp U α →
+    (L : ℝ) ^ 3 * α < γ →
+    WalkConfig G T ΩD W.aw U ∧
+    WalkFamilies.Admissible hD (200 * L)
+      (QXT (hM := hM) (hR := hR) G W.ccube W.cE (50 * L) γ (1/2)) Set.univ
+      (Quad.ofPair U (current (PairConcrete.aC T) hG U))
+
+omit [NeZero N] in
+/-- **The background is admissible on the torus**, if it is regular there. -/
+theorem LocalisationWalkConstants.AdmitsBackground.univ {W : LocalisationWalkConstants L}
+    {hG : G.LieInput} {c : ℝ} (h : W.AdmitsBackground hG c) {S : SeqDom} {n : ℕ}
+    (hS : IsWalkStep L W.w 1 W.P.size.R_sf S n) (h10 : 10 * S.L ^ S.mM < S.L ^ S.mT)
+    (hw : W.w ≤ S.mM) :
+    let T := walkSeq S n W.w hw (retained_base_cells hw)
+    ∀ (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R) (hD : GridDirichlet T hM hR Set.univ)
       (U : Config N (SequenceAverages.N0 S)) {α γ : ℝ},
     0 ≤ α → α ≤ c → RegularField S hG U α → (L : ℝ) ^ 3 * α < γ →
     WalkConfig G T Set.univ W.aw U ∧
     WalkFamilies.Admissible hD (200 * L)
       (QXT (hM := hM) (hR := hR) G W.ccube W.cE (50 * L) γ (1/2)) Set.univ
-      (Quad.ofPair U (current (PairConcrete.aC T) hG U))
+      (Quad.ofPair U (current (PairConcrete.aC T) hG U)) :=
+  fun hM hR hD U _ _ hα ha hreg hγ ↦ h hS.L_eq hS.lt_k.le hS.le_R hS.walkBlock_le h10 hw hM hR hD
+    (Or.inl rfl) (isWalkSupport_univ S n W.w (200 * L) Set.univ) U hα ha hreg.1
+    (RetainedSmallField.regularField_baseBounds S U hα hreg) hγ
 
 /-- The box bounds and both smallness requirements of Core `eq:background-admissible`
 hold for sufficiently small regularity, with the walk exponent fixed. -/
@@ -108,11 +133,10 @@ theorem exists_admitsBackground [CompactSpace G.carrier] [ConnectedSpace G.carri
   refine ⟨max w m, fun W hW ↦ ?_⟩
   obtain ⟨c, hc₀, hsmall⟩ := exists_background_cutoff W m' hc hc' B B'
   refine ⟨c, hc₀, ?_⟩
-  intro S n hS h10 hmw T hM hR hD U α γ hα ha hreg hγ
-  have hSL := hS.L_eq
+  intro S n hSL hnk hR27 hsz₀ h10 hmw T hM hR ΩD hD hWide Wp hsupp U α γ hα ha hU hbd hγ
   have hsz : (20 + 2 * (200 * R₀.L)) * S.L * S.L ^ W.w ≤ S.L ^ S.mM := by
     rw [hSL]
-    exact hS.walkBlock_le
+    exact hsz₀
   have h126 : ∀ m₀ ≤ max m' m, 6 * S.L * (21 * S.L) * S.L ^ m₀ ≤ S.L ^ W.w := fun m₀ hm₀ ↦ by
     rw [hSL]
     exact (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right R₀.Lpos hm₀)).trans
@@ -120,24 +144,24 @@ theorem exists_admitsBackground [CompactSpace G.carrier] [ConnectedSpace G.carri
   have hRM : 6 * (S.L : ℝ) * (21 * S.L : ℕ) * (S.L : ℝ) ^ W.w ≤
       ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by
     have h₁ : 6 * S.L * (21 * S.L) ≤ T.R := by
-      have hs : 27 * ((20 + 2 * (200 * R₀.L)) * R₀.L) ≤ T.R :=
-        hS.walkBlock_le_walkR hmw (retained_base_cells hmw)
+      have hs : 27 * ((20 + 2 * (200 * R₀.L)) * R₀.L) ≤ T.R := by
+        change _ ≤ S.R * S.L ^ (S.mM - W.w)
+        rw [hSL]
+        refine Nat.mul_le_mul hR27 (Nat.le_of_mul_le_mul_right ?_ (pow_pos R₀.Lpos W.w))
+        rwa [← pow_add, Nat.sub_add_cancel hmw]
       rw [hSL]
       exact le_trans (by nlinarith) hs
     exact_mod_cast Nat.mul_le_mul_right (S.L ^ W.w) h₁
   obtain ⟨h₁, h₂, h₃, h₄⟩ := hsmall α hα ha
-  have hsupp := isWalkSupport_univ S n W.w (200 * R₀.L) Set.univ
-  have hbd := RetainedSmallField.regularField_baseBounds S U hα hreg
+  have : Fact (S.IsWide ΩD) := ⟨hWide⟩
   refine ⟨hwalk S n hSL W.w (200 * R₀.L) hmw (retained_base_cells hmw)
-    ((le_max_right _ _).trans hW) (h126 m (le_max_right _ _)) hRM Set.univ Set.univ hsupp U α
-    W.aw hα hreg.1 hbd ?_ ?_, ?_⟩
+    ((le_max_right _ _).trans hW) (h126 m (le_max_right _ _)) hRM ΩD Wp hsupp U α
+    W.aw hα hU hbd ?_ ?_, ?_⟩
   · rw [hSL]; exact h₃
   · rw [hSL]; exact h₄
-  -- the torus of the walk sequence is that of `S`, as a wide domain
-  have : Fact (S.IsWide (Set.univ : Set (Tor (ellT T.L T.mT)))) := ⟨Or.inl rfl⟩
-  exact (hadm S n hSL hS.lt_k h10 W.w (200 * R₀.L) hmw hsz (h126 m' (le_max_left _ _))
+  exact (hadm S n hSL hnk h10 W.w (200 * R₀.L) hmw hsz (h126 m' (le_max_left _ _))
     (retained_base_cells hmw) hM hR hD W.ccube W.cE W.cE W.cE γ (1/2) (50 * R₀.L) le_rfl le_rfl
-    W.cE_le Set.univ hsupp U α hα hreg.1 hbd
+    W.cE_le Wp hsupp U α hα hU hbd
     (by rw [hSL]; exact h₁) (by rw [hSL]; exact h₂) (by rw [hSL]; exact hγ)).2
 
 end CoreLean.WilsonLoop

@@ -345,7 +345,7 @@ theorem exists_walkMove_form (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
       have h1 := (le_div_iff₀ (by positivity)).1 (hrc.le.trans hc03)
       rw [hRdef]
       linarith only [h1, n3]
-    have key := (hAA S n hSL hn hΩ hmT mw RW hmw hsz h126 hC hM hR hD ccube cE cGam cGam' γ β β RX hc0 hc1 hc2 hc3 hc48 hγ hβ le_rfl hβ1 Y hY Wₛ hWs
+    have key := (hAA S n hSL hn.le hΩ hmT mw RW hmw hsz h126 hC hM hR hD ccube cE cGam cGam' γ β β RX hc0 hc1 hc2 hc3 hc48 hγ hβ le_rfl hβ1 Y hY Wₛ hWs
       U (t • H) 0 0 (p t) ((S.L : ℝ) ^ 3 * b) (2 * (S.L : ℝ) ^ 2 * r) ((S.L : ℝ) ^ 3 * R) hU
       (fun i y => (GaugeGroup.lieCSubmodule hG).smul_mem t (hH i y)) (fun _ _ _ => by simp) o1
       (fun μ x hx => hcube x hx.1.1 (norm_nonneg _) (hJ μ x hx)) (WalkFamilies.FormBoundOn.of_norm o3)
