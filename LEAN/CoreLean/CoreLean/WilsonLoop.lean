@@ -1817,6 +1817,8 @@ public import CoreLean.WilsonLoop.Core.LinearGauge
 public import CoreLean.WilsonLoop.Core.LinearGaugeField
 public import CoreLean.WilsonLoop.Core.LinearGaugeHolder
 public import CoreLean.WilsonLoop.Core.LinearGaugeIdentities
+public import CoreLean.WilsonLoop.Core.LinearGaugePair
+public import CoreLean.WilsonLoop.Core.LinearGaugeSplit
 public import CoreLean.WilsonLoop.Core.LinearSize
 public import CoreLean.WilsonLoop.Core.LinearSizeBounds
 public import CoreLean.WilsonLoop.Core.LinearSizeCard
@@ -2016,6 +2018,7 @@ public import CoreLean.WilsonLoop.Core.MultiscaleBridge
 public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.NearPairChart
 public import CoreLean.WilsonLoop.Core.NearPairExpansion
+public import CoreLean.WilsonLoop.Core.NearTermAffine
 public import CoreLean.WilsonLoop.Core.NearTermSymm
 public import CoreLean.WilsonLoop.Core.NearTrivialOpen
 public import CoreLean.WilsonLoop.Core.NearbyClause
