@@ -100,7 +100,7 @@ theorem hasSmallMinimisers_stepRoots (G : GaugeGroup N) (hG : G.LieInput) (hGc :
     rw [e]; exact hP₀.2.2.2.1
   obtain ⟨δ', hδ', hreg⟩ := regularField_of_action_le hG (fullSeq S m hm) haV0'
   obtain ⟨ε₂, hε₂, hact⟩ := exists_dataFibre_action_le G hG hGc hconn R₀ P₀ hP₀ S Q hSL hSame hϱ hM hβd hm1 hm (lt_min hδ hδ')
-  refine ⟨min ε₂ r₃, lt_min hε₂ hr₃, fun W ⟨B, hB, hBn, hW⟩ => ⟨selfRoot hG S m (fun _ => univ) univ W, ?_, rfl⟩⟩
+  refine ⟨min ε₂ r₃, lt_min hε₂ hr₃, fun W ⟨B, hB, hBn, hW⟩ => ⟨selfRoot hG S m (fun _ => univ) univ W, criticalRoots_subset_stepRoots ?_, rfl⟩⟩
   have hWG : LatticeKappa.IsGField G W := hW.1.1
   -- the action, and the plaquettes
   obtain ⟨W₁, hW₁, hA₁⟩ := hact B hB fun c => (hBn c).trans (min_le_left _ _)

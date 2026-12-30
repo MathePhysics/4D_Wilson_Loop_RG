@@ -140,11 +140,11 @@ theorem mem_orbitOver_changeDomains {r₀ r₁ c : ℝ} (h𝓡 : ∀ r ∈ 𝓡,
   exact ⟨w, hw, chP P, chF F, hF.changeDomains (𝔓' := {p | IsDeepPair (chQ Q) ρ r₀ r₁ c 𝓡' 𝓡₀' m X p}) fun _ hp => IsDeepPair.changeDomains h𝓡 h𝓡₀ hp, e1, e2, e3, A', (hQ hα₀ hα₁ le_rfl le_rfl X _ _ A').1 hr⟩
 
 /-- **A family which is defined at the joined pairs over one sequence is defined at those over another.** -/
-theorem RTermFamily.IsDefinedOnJoined.changeDomains {j : ℕ} {hj : j ≤ S.k} {R : RTermFamily N (stepGrid S hj)} {r : CubeGrid (SequenceAverages.N0 S)}
-    (h𝓡 : ∀ r ∈ 𝓡', Root.changeDomains (S := S') S.R S.one_le_R S.Ω S.Ω_zero S.Ω_succ S.Ω_top S.cubes S.sep r ∈ 𝓡) (h : R.IsDefinedOnJoined (hj := hj) r Q ρ 𝓡) :
-    RTermFamily.IsDefinedOnJoined (S := S') (hj := hj) R r (chQ Q) ρ 𝓡' := fun X hX P F hP hi hs hPj hPX =>
+theorem RTermFamily.IsDefinedOnJoined.changeDomains {s : PairSize} {j : ℕ} {hj : j ≤ S.k} {R : RTermFamily N (stepGrid S hj)} {r : CubeGrid (SequenceAverages.N0 S)}
+    (h𝓡 : ∀ r ∈ 𝓡', Root.changeDomains (S := S') S.R S.one_le_R S.Ω S.Ω_zero S.Ω_succ S.Ω_top S.cubes S.sep r ∈ 𝓡) (h : R.IsDefinedOnJoined (hj := hj) r Q ρ 𝓡 s) :
+    RTermFamily.IsDefinedOnJoined (S := S') (hj := hj) R r (chQ Q) ρ 𝓡' s := fun X hX P F hP hi hs hPj hPX =>
   h X hX (P.changeDomains (S := S') S.R S.one_le_R S.Ω S.Ω_zero S.Ω_succ S.Ω_top S.cubes S.sep) _
-    (JoinedToReal.changeDomains (S := S') (𝔓 := formedSet (chQ Q) ρ 𝓡' .strict) (𝔓' := formedSet Q ρ 𝓡 .strict) (mem_formedSet_changeDomains (S := S') (Q := chQ Q) (Q' := Q) (𝓡 := 𝓡') rfl rfl h𝓡) hP) hi ⟨hs.zero, hs.sep⟩ hPj hPX
+    (JoinedToReal.changeDomains (S := S') (𝔓 := formedSet (chQ Q) ρ 𝓡' s) (𝔓' := formedSet Q ρ 𝓡 s) (mem_formedSet_changeDomains (S := S') (Q := chQ Q) (Q' := Q) (𝓡 := 𝓡') rfl rfl h𝓡) hP) hi ⟨hs.zero, hs.sep⟩ hPj hPX
 
 theorem BoundaryRead.RealPoint.changeDomains (h𝓡 : ∀ r ∈ 𝓡, chR r ∈ 𝓡') {j : ℕ} {Ω : ℕ → Set (Tor (ellT S.L S.mT))} {X : Set (Tor (ellT S.L S.mT))}
     {Y : Finset (Site (SequenceAverages.N0 S))} {V : Config N (SequenceAverages.N0 S)}

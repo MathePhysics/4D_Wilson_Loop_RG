@@ -384,7 +384,7 @@ theorem created_eq (𝒯 : TorusStep 𝒲 hk Rf D) (hRf : ∀ j (hj : j ≤ C.k)
       (h1.large 𝒲.classes.valid hsep) hintr hsep rfl rfl harg
   have hdom' : PairOn.ofCurrent (PairConcrete.aC Φ.D₀.toSeqDom) Φ.c.hG _ (fieldStep h.split.reference y.1).background.toConfig ∈ 𝒯.Rn.domain X := by
     refine mem_rTerm_fieldStep (Ro := 𝒯.Rn) h.split ht h.stateLocal h.R_sub h.support h.le_a₁v h.le_cb h.le_zero (h.hasOldField hQ y) (Nat.succ_pos n) le_rfl
-      (RTermFamily.IsDefinedOnJoined.deep Φ.D₀ hk (𝒯.Rn_isBounded hRf hk).2.2) (Nat.zero_le 3) hX ?_
+      (RTermFamily.IsDefinedOnJoined.deep Φ.D₀ hk ((𝒯.Rn_isBounded hRf hk).2.2.of_large 𝒲.classes.valid .strict)) (Nat.zero_le 3) hX ?_
     change _ ⊆ (C.r (n + 1) hk).shrinkSites ((stepLabel T Ω R Λ).Λ (n + 1)) 1
     rw [Label.step_Λ_succ, h.newΛ_eq, shrinkSites, inner_unionSites]
     exact hXΛ

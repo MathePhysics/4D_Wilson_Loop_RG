@@ -208,6 +208,6 @@ theorem StepFrame.HasStepWith.of_withSeq {D : DomainSeq C.toScales C.eM C.eM_le_
   obtain ⟨hk₀, h1, ⟨β, hβ⟩, ⟨βc, hβc⟩, H⟩ := h
   refine ⟨hk₀, h1, ⟨β, hβ.withSeq hD.symm⟩, ⟨βc, hβc.withSeq hD.symm⟩, fun β βc hb hbc => ?_⟩
   obtain ⟨ϱ', h2, h3, h4, h5, h6⟩ := H β βc (hb.withSeq hD) (hbc.withSeq hD)
-  exact ⟨ϱ', h2, h3.withSeq hD.symm, { h4 with }, h5, { h6 with }⟩
+  exact ⟨ϱ', h2, h3.withSeq hD.symm, h4.withSeq Φ.D₀, h5, { h6 with }⟩
 
 end CoreLean.WilsonLoop

@@ -97,7 +97,7 @@ theorem JoinedToReal.conj {𝔓 : Set (PairData S N × BaseForms N S)} {p : Pair
 
 /-- **The real part of a family is defined at the joined pairs** if the family is. -/
 theorem RTermFamily.IsDefinedOnJoined.realPart {j : ℕ} {hj : j ≤ S.k} {R : RTermFamily N (stepGrid S hj)} {r : CubeGrid (SequenceAverages.N0 S)}
-    {Q : PairSetting hG S} {ρ : StepRadii} {𝓡 : Set (Root S N)} (h : R.IsDefinedOnJoined r Q ρ 𝓡) : R.realPart.IsDefinedOnJoined r Q ρ 𝓡 := by
+    {Q : PairSetting hG S} {ρ : StepRadii} {𝓡 : Set (Root S N)} {s : PairSize} (h : R.IsDefinedOnJoined r Q ρ 𝓡 s) : R.realPart.IsDefinedOnJoined r Q ρ 𝓡 s := by
   intro X hX P F hJ hint hsep hPj hPX
   obtain ⟨⟨P', F'⟩, hJ', a1, a2, a3, a4, a5, -⟩ := hJ.conj
   obtain ⟨j', Ω', X', Ub', J', U'⟩ := P'

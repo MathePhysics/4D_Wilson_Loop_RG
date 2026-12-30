@@ -154,7 +154,8 @@ theorem stepHolds [ConnectedSpace G.carrier] (hk₀ : n + 1 ≤ Φ.D₀.toSeqDom
     have := 𝒲.κ_nonneg
     linarith only [this]
   have hF := h.rFamilies
-  obtain ⟨R1, R2, R3⟩ := 𝒯.Rn_isBounded hF hk₀
+  obtain ⟨R1, R2, R4⟩ := 𝒯.Rn_isBounded hF hk₀
+  have R3 := R4.of_large 𝒲.classes.valid .strict
   have hϱ := 𝒲.classes.ϱ_nonneg (n + 1)
   have hRF : Φ.IsRFamily hk 𝒯.Rn :=
     { bounded := { R1 with norm_le := fun X hX q hq => (R1.norm_le X hX q hq).trans (mul_exp_linSize_le _ (half_le_self hϱ) hϱ hκ X) }
@@ -181,7 +182,7 @@ theorem stepHolds [ConnectedSpace G.carrier] (hk₀ : n + 1 ≤ Φ.D₀.toSeqDom
       regularC_real := fun X z q hq hr => 𝒯.Ec_isRealOnReal hF X z q (hsub' X hq) hr
       second := hEc.weaken le_rfl (𝒲.Ec_nonneg _ hk) hκ
       second_sum := hEcS }
-    (𝒯.exists_coefficient rfl hk₀) (𝒯.exists_coefficientC hF hcol rfl hk₀) (hRn.symm ▸ R1) fun β βc _ _ t ht => ?_
+    (𝒯.exists_coefficient rfl hk₀) (𝒯.exists_coefficientC hF hcol rfl hk₀) (hRn.symm ▸ R1) (hRn.symm ▸ ⟨_, R4⟩) fun β βc _ _ t ht => ?_
   obtain ⟨f, hf, T, t', hs, hW, hε, hεb, hεs, hg, hΩD, h0, ht'⟩ := 𝒲.exists_splitSetting hk h ht
   -- the numbers of the plaquettes of `V_n`
   have hεn : (C.L : ℝ) ^ 2 * (Φ.c.historyTests.ε n).toReal ≤ regAvgSmallConst G Φ.c.r C.L := by

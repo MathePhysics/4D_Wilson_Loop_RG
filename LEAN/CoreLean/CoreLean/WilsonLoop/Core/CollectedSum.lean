@@ -163,8 +163,8 @@ variable {he : C.eM ≤ C.mT} {Rr : ℕ} [NeZero Rr] (D : DomainSeq C.toScales C
 
 /-- **The terms of the family are defined at the pairs which are joined to real pairs within `𝔈_j(X^{∼w}; θρ)`** (`prop:chain-membership`, with the continuation along
 a formation in `def:other-terms`), for the labels in whose domain `Ω_j` the set `X^{∼w}` is interior; the hypothesis of `thm:collected-step`. -/
-def RTermFamily.IsDefinedOnDeep (R : RTermFamily N (C.pi j hj)) (Q : PairSetting hG D.toSeqDom) (ρ : StepRadii) (𝓡 : Set (Root D.toSeqDom N)) : Prop :=
-  ∀ X, IsConn X → ∀ (P : PairData D.toSeqDom N) (F : BaseForms N D.toSeqDom), JoinedToReal G (formedSet Q ρ 𝓡 .strict) (P, F) → P.IsInterior →
+def RTermFamily.IsDefinedOnDeep (R : RTermFamily N (C.pi j hj)) (Q : PairSetting hG D.toSeqDom) (ρ : StepRadii) (𝓡 : Set (Root D.toSeqDom N)) (s : PairSize := .strict) : Prop :=
+  ∀ X, IsConn X → ∀ (P : PairData D.toSeqDom N) (F : BaseForms N D.toSeqDom), JoinedToReal G (formedSet Q ρ 𝓡 s) (P, F) → P.IsInterior →
     P.IsSeparated → P.j = j → P.X = C.toTorus (R.sites X) →
       (pairOnEquiv (D.ef_preimage_toTorus (R.sites X))).symm (restrictPair D.toSeqDom (C.toTorus (R.sites X)) P.Ub P.J) ∈ R.domain X
 

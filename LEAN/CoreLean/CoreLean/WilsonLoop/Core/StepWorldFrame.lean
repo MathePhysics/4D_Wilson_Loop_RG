@@ -449,21 +449,18 @@ def pairNums (hk1 : 1 ≤ C.k) : StepPairNums ((T.frame s hα 𝓕 ℓr op s₀)
   have hβ : (pd S).β = 1 / 4 := (pd_spec S).2.2.2.2.2.2.2
   have hf := T.f_pos
   have hfR := T.fR_pos
-  have hff : 1 / (2 * T.f) ≤ T.fR / 4 := by
-    rw [div_le_iff₀ (by positivity)]
-    have h := T.f_fR
+  have hq : ∀ {a : ℝ}, 0 < a → a / T.f ≤ T.fR / 4 * a := fun {a} ha => by
+    rw [div_le_iff₀ hf]
+    have h := mul_le_mul_of_nonneg_right T.f_fR ha.le
     linarith only [h]
-  have hw : ∀ m l : ℕ, 0 < ((2 : ℝ)⁻¹) ^ (m - l) ∧ ((2 : ℝ)⁻¹) ^ (m - l) ≤ 1 := fun m l => ⟨by positivity, pow_le_one₀ (by norm_num) (by norm_num)⟩
-  have key : ∀ (m l : ℕ) {a : ℝ}, 0 < a → 1 / 2 * layerFactor (1 / 8) m l * (a / T.f) < layerFactor (1 / 4) m l * (T.fR * a) := fun m l a ha => by
-    obtain ⟨w0, w1⟩ := hw m l
-    have e : 1 / 2 * layerFactor (1 / 8) m l * (a / T.f) = layerFactor (1 / 8) m l * (1 / (2 * T.f)) * a := by field_simp
-    rw [e, ← mul_assoc]
-    refine mul_lt_mul_of_pos_right ?_ ha
-    have h1 : 0 ≤ layerFactor (1 / 8) m l := by unfold layerFactor; linarith only [w0]
-    refine (mul_le_mul_of_nonneg_left hff h1).trans_lt ?_
-    rw [← mul_div_assoc, div_lt_iff₀ (by norm_num : (0 : ℝ) < 4), mul_right_comm]
-    refine mul_lt_mul_of_pos_right ?_ hfR
-    unfold layerFactor; linarith only [w0]
+  -- the factors of the larger set are at most `1`
+  have key : ∀ (m l : ℕ) {a : ℝ}, 0 < a → layerFactorPlus (1 / 2) (1 / 8) m l * (a / T.f) < layerFactor (1 / 4) m l * (T.fR * a) := fun m l a ha => by
+    have w0 : 0 < ((2 : ℝ)⁻¹) ^ (m - l) := by positivity
+    have h1 : layerFactorPlus (1 / 2) (1 / 8) m l ≤ 1 := layerFactorPlus_le_one (by norm_num) (by norm_num) (by norm_num) (by norm_num) m l
+    calc layerFactorPlus (1 / 2) (1 / 8) m l * (a / T.f) ≤ 1 * (a / T.f) := mul_le_mul_of_nonneg_right h1 (div_pos ha hf).le
+      _ ≤ T.fR / 4 * a := (one_mul _).trans_le (hq ha)
+      _ = 1 / 4 * (T.fR * a) := by ring
+      _ < _ := mul_lt_mul_of_pos_right (by unfold layerFactor; linarith only [w0]) (mul_pos hfR ha)
   have ht0 : ∀ l, 0 < T.Kτ * (T.Kα * s.ε (min l C.k)) := fun l => mul_pos T.Kτ_pos (T.αr_pos hF l)
   have htle : ∀ l, T.Kτ * (T.Kα * s.ε (min l C.k)) ≤ T.Kτ * (T.Kα * T.τ) := fun l => mul_le_mul_of_nonneg_left (T.αr_le hF l) T.Kτ_pos.le
   obtain ⟨hreg, hlay, hcl⟩ := T.roots_spec hF hα 𝓕 ℓr E
@@ -474,17 +471,16 @@ def pairNums (hk1 : 1 ≤ C.k) : StepPairNums ((T.frame s hα 𝓕 ℓr op s₀)
   exact
     { layerPairs_eq := fun _ _ _ _ _ => rfl
       radii₀ := fun n hn l hl => by
-        show 1 / 2 * layerFactor (1 / 8) (n + 1) l * (s.α₀ (min l C.k) / T.f) < layerFactor (pd S).β (n + 1) l * (T.fR * s.α₀ l)
+        show layerFactorPlus (1 / 2) (1 / 8) (n + 1) l * (s.α₀ (min l C.k) / T.f) < layerFactor (pd S).β (n + 1) l * (T.fR * s.α₀ l)
         rw [hβ, min_eq_left (hl.trans hn)]; exact key _ _ (hF.pos l (hl.trans hn)).2.2.2.2.1
       radii₁ := fun n hn l hl => by
-        show 1 / 2 * layerFactor (1 / 8) (n + 1) l * (s.α₁ (min l C.k) / T.f) < layerFactor (pd S).β (n + 1) l * (T.fR * s.α₁ l)
+        show layerFactorPlus (1 / 2) (1 / 8) (n + 1) l * (s.α₁ (min l C.k) / T.f) < layerFactor (pd S).β (n + 1) l * (T.fR * s.α₁ l)
         rw [hβ, min_eq_left (hl.trans hn)]; exact key _ _ (hF.pos l (hl.trans hn)).2.2.2.2.2
       gauge₀ := fun l hl => by
-        show 1 / 2 * (s.α₀ (min l C.k) / T.f) ≤ T.fR * s.α₀ l
-        rw [min_eq_left hl]
-        have h := key l l (hF.pos l hl).2.2.2.2.1
-        rw [layerFactor_self, layerFactor_self, mul_one, one_mul] at h
-        exact h.le
+        show 1 * (s.α₀ (min l C.k) / T.f) ≤ T.fR * s.α₀ l
+        rw [min_eq_left hl, one_mul]
+        have h0 := (hF.pos l hl).2.2.2.2.1
+        exact (hq h0).trans (mul_le_mul_of_nonneg_right (div_le_self hfR.le (by norm_num)) h0.le)
       ρ₂_pos := fun n hn => mul_pos T.cρ_pos (div_pos (hF.pos _ (min_le_right n C.k)).2.2.2.2.1 hf)
       θmv_nonneg := fun m => mul_nonneg T.cmv_pos.le (hF.pos _ (min_le_right m C.k)).2.2.2.2.1.le
       roots_regular := hlay
@@ -495,7 +491,8 @@ def pairNums (hk1 : 1 ≤ C.k) : StepPairNums ((T.frame s hα 𝓕 ℓr op s₀)
       roots_rep := fun rt hrt j Ω X hj hjk hb hint => by
         have hU : ∀ μ x, rt.P.U μ x ∈ G.carrier := fun μ x => by
           have h := (hcl.real_mem rt hrt μ x).1
-          obtain ⟨_, _, _, _, rfl, -⟩ := hrt
+          obtain ⟨-, e, -⟩ := exists_of_mem_stepRoots hrt
+          rw [e] at h
           exact h
         exact S.reps.2.2.2.2 E.toSeqDom ((T.frame s hα 𝓕 ℓr op s₀).withSeq E).Q₀ S.L_eq
             (pd_spec S).1 (pd S).setting.layer_ϱb.ge hMc S.mB_le hbox hjk (ht0 j)

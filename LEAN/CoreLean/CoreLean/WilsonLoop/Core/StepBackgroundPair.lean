@@ -94,7 +94,7 @@ theorem selfRoot_of_isLayerCritical (𝒲 : StepWorld Φ) (hc : IsLayerCritical 
     have h3 : 1 ≤ C.L ^ 𝒲.ν.mc := Nat.one_le_pow _ _ C.L_pos
     have h4 := Nat.mul_le_mul_left (2 * (27 + C.L)) h3
     omega
-  exact ⟨n + 1, _, X, _, rfl, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_zero, fun i _ => (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_succ i,
+  exact criticalRoots_subset_stepRoots ⟨n + 1, _, X, _, rfl, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_zero, fun i _ => (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_succ i,
     Or.inr ⟨27, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.one_le_R, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_zero,
       (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_succ, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_top, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.cubes,
       (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.sep, hRM, fun _ _ => subset_rfl, _, hc, hX⟩⟩

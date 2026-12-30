@@ -73,7 +73,7 @@ theorem mem_newTermPairs_of_joined {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq 
     (hRM : 3 * (C.L : ℝ) ≤ ((S.seqDom.R * C.L ^ C.eM : ℕ) : ℝ))
     -- the terms
     (hdefR : ∀ i : FinerIdx (S := D₀.toSeqDom) hn₀, 1 ≤ (i.1 : ℕ) → ∃ r, (t.action.rFam D₀ hn₀ i).IsDefinedOnJoined (hj := (Nat.lt_succ_iff.1 i.1.2).trans hn₀) r Q ρ 𝓡)
-    {R : RTermFamily N (C.pi (n + 1) hk)} (hw : R.width = 0) (hnew : ∃ r, (R.castGrid D₀.size_eq_N0 (stepGrid D₀.toSeqDom hk) rfl).IsDefinedOnJoined (hj := hk) r Q ρ 𝓡)
+    {R : RTermFamily N (C.pi (n + 1) hk)} (hw : R.width = 0) (hnew : ∃ r, (R.castGrid D₀.size_eq_N0 (stepGrid D₀.toSeqDom hk) rfl).IsDefinedOnJoined (hj := hk) r Q ρ 𝓡 .large)
     -- the gauges
     {τ : ℕ → ℝ} (hgaugeA : ∀ j ≤ n, ∀ A ⊆ t.label.support, ∀ U : Config N (SequenceAverages.N0 S.seqDom), (∀ μ x, U μ x ∈ G.carrier) → IsRegularIn hG S.seqDom τ j S.seqDom.Ω
       (extSet S.seqDom (C.toScales.toTorus A) (24 * ((S.seqDom.L : ℝ) ^ S.seqDom.mM * sp S.seqDom.L S.seqDom.k j)) ∩
@@ -82,7 +82,7 @@ theorem mem_newTermPairs_of_joined {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq 
     -- the domain
     {X : Finset (C.pi (n + 1) hk).Idx} (hX : Cubes.IsConn X) {k : ℕ} {Λi Y : Finset (Site C.size)} (hΛi : (C.pi (n + 1) hk).unionSites X ⊆ Λi → (C.pi (n + 1) hk).unionSites X ⊆ (t.label.step σ S.hLR).innerΛ (n + 1) hk)
     -- the pair
-    {P : PairData D₀.toSeqDom N} {F : BaseForms N D₀.toSeqDom} (hP : JoinedToReal G (formedSet Q ρ 𝓡 .strict) (P, F)) (hPj : P.j = n + 1) (hPΩ : ∀ l ≤ n + 1, P.Ω l = S.seqDom.Ω l)
+    {P : PairData D₀.toSeqDom N} {F : BaseForms N D₀.toSeqDom} (hP : JoinedToReal G (formedSet Q ρ 𝓡 .large) (P, F)) (hPj : P.j = n + 1) (hPΩ : ∀ l ≤ n + 1, P.Ω l = S.seqDom.Ω l)
     (hPX : P.X = C.toScales.toTorus (S.termSet k X)) (hreg : IsRegularIn hG S.seqDom τ P.j P.Ω (S.newMargin k X) P.U) :
     pairRestrict Y ((fun μ x => P.Ub μ (x.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0)), fun μ x => P.J μ (x.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0)) ∈
       newTermPairs (Λi := Λi) R (t.label.step σ S.hLR) (c.collection.depth C) (fun i => t.rFamily i) X Y := by

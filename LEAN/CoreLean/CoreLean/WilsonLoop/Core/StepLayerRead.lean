@@ -60,9 +60,9 @@ theorem isGoodAt_newLayerRead {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toS
     {Q : PairSetting hG D₀.toSeqDom} {ρ : StepRadii} {𝓡 : Set (Root D₀.toSeqDom N)} (hρ : ρ.IsValid N C.L) {Pd : PairSpaceParams N C G} (hQβ : Q.βd = Pd.βd) (hQB : Q.Br = Pd.Br)
     {k : ℕ} {X : Finset (C.pi (n + 1) hk).Idx} {τ A₀ A₁ : ℕ → ℝ}
     (hgauge : ∀ U : Config N (SequenceAverages.N0 S.seqDom), (∀ μ x, U μ x ∈ G.carrier) → IsRegularIn hG S.seqDom τ (n + 1) S.seqDom.Ω (S.newMargin k X) U →
-      LayerGauges S.seqDom G Q.Br S.seqDom.Ω (n + 1) (C.toScales.toTorus (S.termSet k X)) (fun l => ρ.θ * ρ.ρ₀ l) U)
-    (hα₀ : ∀ l ≤ n + 1, ρ.θ * layerFactor ρ.β (n + 1) l * ρ.ρ₀ l < layerFactor Pd.β (n + 1) l * A₀ l) (hα₁ : ∀ l ≤ n + 1, ρ.θ * layerFactor ρ.β (n + 1) l * ρ.ρ₁ l < layerFactor Pd.β (n + 1) l * A₁ l)
-    (hα₂ : ∀ l ≤ n + 1, ρ.θ * ρ.ρ₀ l ≤ A₀ l) {P : PairData D₀.toSeqDom N} {F : BaseForms N D₀.toSeqDom} (hP : JoinedToReal G (formedSet Q ρ 𝓡 .strict) (P, F)) (hPj : P.j = n + 1)
+      LayerGauges S.seqDom G Q.Br S.seqDom.Ω (n + 1) (C.toScales.toTorus (S.termSet k X)) (fun l => ρ.gaugeFactor .large * ρ.ρ₀ l) U)
+    (hα₀ : ∀ l ≤ n + 1, ρ.factor .large (n + 1) l * ρ.ρ₀ l < layerFactor Pd.β (n + 1) l * A₀ l) (hα₁ : ∀ l ≤ n + 1, ρ.factor .large (n + 1) l * ρ.ρ₁ l < layerFactor Pd.β (n + 1) l * A₁ l)
+    (hα₂ : ∀ l ≤ n + 1, ρ.gaugeFactor .large * ρ.ρ₀ l ≤ A₀ l) {P : PairData D₀.toSeqDom N} {F : BaseForms N D₀.toSeqDom} (hP : JoinedToReal G (formedSet Q ρ 𝓡 .large) (P, F)) (hPj : P.j = n + 1)
     (hΩ : ∀ l ≤ n + 1, P.Ω l = S.seqDom.Ω l) (hPX : P.X = C.toScales.toTorus (S.termSet k X)) (hreg : IsRegularIn hG S.seqDom τ P.j P.Ω (S.newMargin k X) P.U)
     {Rb : Fin (n + 1) → Set (Fin 4 × Site (SequenceAverages.N0 S.seqDom))} {Yt Ys : Set (Tor (ellT S.seqDom.L S.seqDom.mT))} {t₀ ν₁ γ₀ : ℝ} {Ωb : ℕ → Finset (Site (SequenceAverages.N0 S.seqDom))}
     {rb : BoundaryRadii} {Sb : ℕ → Set (Fin 4 × Site (SequenceAverages.N0 S.seqDom))} {ad : Set (Site (SequenceAverages.N0 S.seqDom) → GLN)} :
@@ -80,17 +80,17 @@ theorem isGoodAt_newLayerRead {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toS
   have hz : Ω 0 = Set.univ := (hΩ 0 (Nat.zero_le _)).trans h0
   have hb : IsBelow (⟨n + 1, Ω, C.toScales.toTorus (S.termSet k X), Ub, J, U⟩ : PairData D₀.toSeqDom N) (n + 1) S.seqDom.Ω (C.toScales.toTorus (S.termSet k X)) :=
     ⟨le_rfl, h0, fun i _ => S.seqDom.Ω_succ i, hsub, subset_rfl⟩
-  have hs : lowerSize (n + 1) (n + 1) PairSize.strict = PairSize.strict := ite_eq_right (lt_irrefl _)
+  have hs : lowerSize (n + 1) (n + 1) PairSize.large = PairSize.large := ite_eq_right (lt_irrefl _)
   have key : ∀ {Ub : Config N (SequenceAverages.N0 D₀.toSeqDom)} {J A' : Form1 N (SequenceAverages.N0 D₀.toSeqDom)} {K : Form2 N (SequenceAverages.N0 D₀.toSeqDom)}
       {ψ : Form0 N (SequenceAverages.N0 D₀.toSeqDom)} {q : Form1 N (SequenceAverages.N0 D₀.toSeqDom)},
-      ExplicitConditions D₀.toSeqDom G Q.βd Ω (n + 1) (C.toScales.toTorus (S.termSet k X)) (ρ.factor .strict (n + 1)) ρ.ρ₀ ρ.ρ₁ ρ.CJ Ub J U A' K ψ q →
-        ExplicitConditions D₀.toSeqDom G Q.βd S.seqDom.Ω (n + 1) (C.toScales.toTorus (S.termSet k X)) (ρ.factor .strict (n + 1)) ρ.ρ₀ ρ.ρ₁ ρ.CJ Ub J U A' K ψ q := fun hq => by
+      ExplicitConditions D₀.toSeqDom G Q.βd Ω (n + 1) (C.toScales.toTorus (S.termSet k X)) (ρ.factor .large (n + 1)) ρ.ρ₀ ρ.ρ₁ ρ.CJ Ub J U A' K ψ q →
+        ExplicitConditions D₀.toSeqDom G Q.βd S.seqDom.Ω (n + 1) (C.toScales.toTorus (S.termSet k X)) (ρ.factor .large (n + 1)) ρ.ρ₀ ρ.ρ₁ ρ.CJ Ub J U A' K ψ q := fun hq => by
     have h1 := hq.restrict_scale h28 Q.βd_pos.le hρ le_rfl hz hanti hsub subset_rfl
     rwa [hs] at h1
   obtain ⟨-, A', K, ψ, q, hq⟩ := hF.explicit
   obtain ⟨K', ψ', q', hq'⟩ := hF.base
   have hg := hgauge U hE.real_mem (hreg.mono le_rfl hsub subset_rfl)
-  have hP' : ((⟨n + 1, S.seqDom.Ω, C.toScales.toTorus (S.termSet k X), Ub, J, U⟩ : PairData D₀.toSeqDom N), F) ∈ formedSet Q ρ 𝓡 .strict :=
+  have hP' : ((⟨n + 1, S.seqDom.Ω, C.toScales.toTorus (S.termSet k X), Ub, J, U⟩ : PairData D₀.toSeqDom N), F) ∈ formedSet Q ρ 𝓡 .large :=
     ⟨⟨r, tw, _, hF.formed.restrict hb, ⟨⟨hg.box_class, hg.box_top⟩, A', K, ψ, q, key hq⟩, K', ψ', q', key hq'⟩, key hE⟩
   have H := isGoodAt_layerRead (D := (ℓn).toDomainSeq) (P := Pd) (Ωs := (ℓn).Ω) (Y' := S.termSites k X) (W := S.labelSites) (Rb := Rb) (Yt := Yt) (Ys := Ys) (t₀ := t₀) (ν₁ := ν₁) (γ₀ := γ₀)
     (Ωb := Ωb) (rb := rb) (Sb := Sb) (ad := ad) (R' := D₀.toSeqDom.R) (hR' := D₀.toSeqDom.one_le_R) (Ω' := D₀.toSeqDom.Ω) (h0 := D₀.toSeqDom.Ω_zero) (h1 := D₀.toSeqDom.Ω_succ)

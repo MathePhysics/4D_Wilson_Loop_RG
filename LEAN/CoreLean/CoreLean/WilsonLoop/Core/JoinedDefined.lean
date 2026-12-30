@@ -32,20 +32,29 @@ open WalkFamilies.ActStep GridMaps
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 
-/-- **The pairs of `𝔈_j(X; θρ)` are pairs of `𝔈_j(X; ρ)`**, with the same family. -/
+/-- **The pairs of `𝔈_j(X; θρ)` are pairs of `𝔈_j(X; ρ)`**, with the same family; for the pairs of `𝔈_j(X; ρ)` there is nothing to prove. -/
 theorem JoinedToReal.large {S : SeqDom} {hG : G.LieInput} {Q : PairSetting hG S} {ρ : StepRadii} (hρ : ρ.IsValid N S.L) {𝓡 : Set (Root S N)}
-    {p : PairData S N × BaseForms N S} (hsep : p.1.IsSeparated) (h : JoinedToReal G (formedSet Q ρ 𝓡 .strict) p) : JoinedToReal G (formedSet Q ρ 𝓡 .large) p := by
-  refine h.restrict (j := p.1.j) (Ω := p.1.Ω) (X := p.1.X) subset_rfl fun p' hp' e1 e2 e3 _ => ?_
-  obtain ⟨⟨r, tw, R, hF⟩, hE⟩ := hp'
-  have e : p'.1.restrict p.1.j p.1.Ω p.1.X = p'.1 := by rw [← e1, ← e2, ← e3]; rfl
-  have h0 : p'.1.Ω 0 = Set.univ := e2 ▸ hsep.zero
-  have hanti : ∀ i < p'.1.j, p'.1.Ω (i + 1) ⊆ p'.1.Ω i := by rw [e1, e2]; exact hsep.anti
-  have hm : ∀ i ≤ p'.1.j, ρ.factor .strict p'.1.j i ≤ ρ.factor .large p'.1.j i := fun i _ => hρ.le_large .strict p'.1.j i
-  have hCJ : 0 ≤ ρ.CJ := by linarith only [hρ.one_le_CJ]
-  obtain ⟨K, ψ, q, hq⟩ := hF.base
-  rw [e]
-  exact ⟨⟨r, tw, R, hF.formed, hF.explicit.mono hρ (.inr rfl) h0 hanti, K, ψ, q, hq.mono Q.βd_pos.le h0 hanti hm hρ.ρ₀_nonneg hρ.ρ₁_nonneg hCJ⟩,
-    hE.mono Q.βd_pos.le h0 hanti hm hρ.ρ₀_nonneg hρ.ρ₁_nonneg hCJ⟩
+    {s : PairSize} {p : PairData S N × BaseForms N S} (hsep : p.1.IsSeparated) (h : JoinedToReal G (formedSet Q ρ 𝓡 s) p) : JoinedToReal G (formedSet Q ρ 𝓡 .large) p := by
+  cases s with
+  | large => exact h
+  | strict =>
+    refine h.restrict (j := p.1.j) (Ω := p.1.Ω) (X := p.1.X) subset_rfl fun p' hp' e1 e2 e3 _ => ?_
+    obtain ⟨⟨r, tw, R, hF⟩, hE⟩ := hp'
+    have e : p'.1.restrict p.1.j p.1.Ω p.1.X = p'.1 := by rw [← e1, ← e2, ← e3]; rfl
+    have h0 : p'.1.Ω 0 = Set.univ := e2 ▸ hsep.zero
+    have hanti : ∀ i < p'.1.j, p'.1.Ω (i + 1) ⊆ p'.1.Ω i := by rw [e1, e2]; exact hsep.anti
+    have hm : ∀ i ≤ p'.1.j, ρ.factor .strict p'.1.j i ≤ ρ.factor .large p'.1.j i := fun i _ => hρ.le_large .strict p'.1.j i
+    have hCJ : 0 ≤ ρ.CJ := by linarith only [hρ.one_le_CJ]
+    obtain ⟨K, ψ, q, hq⟩ := hF.base
+    rw [e]
+    exact ⟨⟨r, tw, R, hF.formed, hF.explicit.mono hρ (.inr rfl) h0 hanti, K, ψ, q, hq.mono Q.βd_pos.le h0 hanti hm hρ.ρ₀_nonneg hρ.ρ₁_nonneg hCJ⟩,
+      hE.mono Q.βd_pos.le h0 hanti hm hρ.ρ₀_nonneg hρ.ρ₁_nonneg hCJ⟩
+
+/-- **A family which is defined at the joined pairs of `𝔈_j(X; ρ)` is defined at those of `𝔈_j(X; θρ)`.** -/
+theorem RTermFamily.IsDefinedOnJoined.of_large {S : SeqDom} {hG : G.LieInput} {j : ℕ} {hj : j ≤ S.k} {R : RTermFamily N (stepGrid S hj)} {r : CubeGrid (SequenceAverages.N0 S)}
+    {Q : PairSetting hG S} {ρ : StepRadii} {𝓡 : Set (Root S N)} (hρ : ρ.IsValid N S.L) (h : R.IsDefinedOnJoined (hj := hj) r Q ρ 𝓡 .large) (s : PairSize) :
+    R.IsDefinedOnJoined (hj := hj) r Q ρ 𝓡 s :=
+  fun X hX P F hP hi hs hPj hPX => h X hX P F (hP.large hρ hs) hi hs hPj hPX
 
 omit [NeZero N] in
 /-- The width of a transported family. -/
@@ -89,7 +98,7 @@ variable {X hk} {Λ ts : ℝ} {ϱ : Fin (n + 1) → ℝ}
     (hst.toStepGeometry hL Q hQ OD hNt).Q (hst.toStepGeometry hL Q hQ OD hNt).D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} {I : X.CreatedInput O}
   {Bd : ℝ} {hBd : 1 ≤ Bd} {c₀ c₁ : ℝ}
 
-/-- **The new terms are defined at the joined pairs** (`prop:chain-membership`(ii)). -/
+/-- **The new terms are defined at the joined pairs of `𝔈_{n+1}(X; ρ)`** (`prop:chain-membership`(ii)). -/
 theorem isDefinedOnJoined_created {ρ₁ : CubeGrid C.size} {ρ₂ : CubeGrid (SequenceAverages.N0 D.toSeqDom)} (hρ : ρ₂.side = ρ₁.side)
     {𝔘 : (Z : Finset (C.pi (n + 1) hk).Idx) → Set (PairOn N (termSites (C.pi (n + 1) hk) 0 Z))} {ϱ' κ' : ℝ}
     (hB : (RTermFamily.ofRead ρ₁ G 0 (createdDat X hk I hBd c₀ c₁) (createdVal X 𝒱 hk I)).IsBounded G 𝔘 ρ₁ ϱ' κ')
@@ -108,7 +117,7 @@ theorem isDefinedOnJoined_created {ρ₁ : CubeGrid C.size} {ρ₂ : CubeGrid (S
     (hfam : ∀ (Z : Finset (scaleGrid D.toSeqDom (n + 1)).Idx) (p : PairData D.toSeqDom N × BaseForms N D.toSeqDom), JoinedToReal G (formedSet Q ρs 𝓡 .large) p →
       p.1.IsInterior → p.1.IsSeparated → p.1.j = n + 1 → p.1.X = X.gs Z →
         ∃ f : X.PairFam Z, f.IsFormed P rg ts hBr a₀ a₁ ∧ f.q Complex.I = innerPair (restrictPair D.toSeqDom (X.gs Z) p.1.Ub p.1.J)) :
-    ((RTermFamily.ofRead ρ₁ G 0 (createdDat X hk I hBd c₀ c₁) (createdVal X 𝒱 hk I)).castGrid D.size_eq_N0 (stepGrid D.toSeqDom hk) rfl).IsDefinedOnJoined ρ₂ Q ρs 𝓡 := by
+    ((RTermFamily.ofRead ρ₁ G 0 (createdDat X hk I hBd c₀ c₁) (createdVal X 𝒱 hk I)).castGrid D.size_eq_N0 (stepGrid D.toSeqDom hk) rfl).IsDefinedOnJoined ρ₂ Q ρs 𝓡 .large := by
   intro Z hZ P' F' hJ hint hsep hj hX
   have hX' : P'.X = X.gs Z := hX.trans (congrArg (fun w => gset D.toSeqDom (n + 1) (enlargeIter w Z))
     ((RTermFamily.ofRead ρ₁ G 0 (createdDat X hk I hBd c₀ c₁) (createdVal X 𝒱 hk I)).castGrid_width D.size_eq_N0 (stepGrid D.toSeqDom hk) rfl))

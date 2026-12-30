@@ -148,8 +148,8 @@ namespace HistoryTests.BoundaryChangeStep
 /-- **The clause on the domain of the new boundary terms** (Core, `thm:step-density`(iii)): a family with the shape of boundary terms and the criterion of its parts for the domain is defined at the moved pairs
 with the label of the step, at the fluctuation fields of the class `𝔉`, if the joined pairs lie in the sets of pairs which the parts ask for (`h𝒬P`, `h𝒬sP`), and if the parts are defined at the arguments with a
 representative which has the bounds of a step and near which the old terms are defined (`h𝒜`, `h𝒟`). -/
-theorem isDefined_newFamilyData {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R₁} {hG : G.LieInput} {Q : PairSetting hG D₀.toSeqDom} {ρ : StepRadii} {𝓡 : Set (Root D₀.toSeqDom N)} {Da : ℕ}
-    {θmv τ : ℕ → ℝ} {𝔉 : Set (ScaleForms N (SequenceAverages.N0 D₀.toSeqDom))} (hle : G.carrier ≤ G.complexified) (hρ : ρ.IsValid N C.L)
+theorem isDefined_newFamilyData {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R₁} {hG : G.LieInput} {Q : PairSetting hG D₀.toSeqDom} {ρ : StepRadii} {𝓡 : Set (Root D₀.toSeqDom N)} {s₀ : PairSize}
+    {τ : ℕ → ℝ} {𝔉 : Set (ScaleForms N (SequenceAverages.N0 D₀.toSeqDom))} (hle : G.carrier ≤ G.complexified) (hρ : ρ.IsValid N C.L)
     -- the family
     {B : BoundaryFamily N (C.pi (n + 1) hk) (n + 1) t.Pending} {𝒟s : Set (Finset (C.pi (n + 1) hk).Idx)} {𝔘 : (X : Finset (C.pi (n + 1) hk).Idx) → Set (PairOn N (B.support X))}
     {adm : Finset (C.pi (n + 1) hk).Idx → Set (Site C.size → GLN)} {X : Finset (C.pi (n + 1) hk).Idx} {k : ℕ}
@@ -172,7 +172,7 @@ theorem isDefined_newFamilyData {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.t
         (BoundaryFamily.readBonds ((t.label.step σ S.hLR).boundaryGeometry (n + 1) hk) (t.formation.step hk σ S.hLR).boundaryBonds 0 k X) ∈ castArgs (t.label.step σ S.hLR).toDomainSeq.size_eq_N0 hY 𝒬 𝒜 (cutForms (n + 1) (conjForms F)) p) →
           s ∈ B.domain X F p)
     -- the joined pairs in the sets of pairs
-    (h𝒬P : ∀ {P : PairData D₀.toSeqDom N} {F : BaseForms N D₀.toSeqDom}, JoinedToReal G (formedSet Q ρ 𝓡 .strict) (P, F) → P.j = n + 1 → (∀ l ≤ n + 1, P.Ω l = S.seqDom.Ω l) →
+    (h𝒬P : ∀ {P : PairData D₀.toSeqDom N} {F : BaseForms N D₀.toSeqDom}, JoinedToReal G (formedSet Q ρ 𝓡 s₀) (P, F) → P.j = n + 1 → (∀ l ≤ n + 1, P.Ω l = S.seqDom.Ω l) →
       P.X = C.toScales.toTorus (S.termSet k X) → IsRegularIn hG S.seqDom τ P.j P.Ω (S.newMargin k X) P.U → pairRestrict (B.support X) ((fun μ x => P.Ub μ (x.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0)), fun μ x => P.J μ (x.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0)) ∈ 𝒬 ∧
         pairRestrict (S.termSites k X) (P.Ub, P.J) ∈ 𝒬s)
     -- the arguments of the parts
@@ -181,7 +181,7 @@ theorem isDefined_newFamilyData {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.t
     {𝒟 : ScaleForms N (SequenceAverages.N0 S.seqDom) → t.Pending → Set (RepArgs N (SequenceAverages.N0 S.seqDom) (n + 1))}
     (h𝒜 : ∀ fl ∈ 𝔉, (∀ l μ x, fl l μ x ∈ G.lie) → ∀ p, ∀ a ∈ stepDat hG S.seqDom (Y := S.termSites k X) S.labelSites (S.fieldZone k X) (S.formZone k X) Q.βd t₀ (2 * ν₁) γ₀ (1 + θ) (S.outerRecs Λ hmw hC)
       (fun l => 2 * c.boundaryFieldRadius (l + 1)) (𝒟 fl p), a.1 ∈ 𝒬s → a ∈ 𝒜 (cutForms (n + 1) fl) p)
-    (h𝒟 : ∀ fl ∈ 𝔉, (∀ l μ x, fl l μ x ∈ G.lie) → ∀ p {P : PairData D₀.toSeqDom N} {F : BaseForms N D₀.toSeqDom}, JoinedToReal G (formedSet Q ρ 𝓡 .strict) (P, F) → P.j = n + 1 →
+    (h𝒟 : ∀ fl ∈ 𝔉, (∀ l μ x, fl l μ x ∈ G.lie) → ∀ p {P : PairData D₀.toSeqDom N} {F : BaseForms N D₀.toSeqDom}, JoinedToReal G (formedSet Q ρ 𝓡 s₀) (P, F) → P.j = n + 1 →
       (∀ l ≤ n + 1, P.Ω l = S.seqDom.Ω l) → P.X = C.toScales.toTorus (S.termSet k X) → IsRegularIn hG S.seqDom τ P.j P.Ω (S.newMargin k X) P.U →
       IsGoodAt (S := S.seqDom) (R' := D₀.toSeqDom.R) (hR' := D₀.toSeqDom.one_le_R) (Ω' := D₀.toSeqDom.Ω) (h0 := D₀.toSeqDom.Ω_zero) (h1 := D₀.toSeqDom.Ω_succ) (h2 := D₀.toSeqDom.Ω_top)
         (h3 := D₀.toSeqDom.cubes) (h4 := D₀.toSeqDom.sep) Q (𝒟 fl p) (S.termSites k X) S.labelSites (S.readRecs (t.formation.step hk σ S.hLR).boundaryBonds k X) (S.fieldZone k X) (S.formZone k X) t₀ ν₁ γ₀
@@ -189,7 +189,7 @@ theorem isDefined_newFamilyData {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.t
         ((((t.label.step σ S.hLR).boundaryGeometry (n + 1) hk).castGrid (t.label.step σ S.hLR).toDomainSeq.size_eq_N0 (stepGrid S.seqDom hj) rfl).boundaryBondsIn
           ((t.newFamilyData σ S.hLR B X).bds (t.label.step σ S.hLR).toDomainSeq) (S.termSites k X))
         {r | (fun x : Site C.size => r (x.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0)) ∈ adm X} P F) :
-    (t.newFamilyData σ S.hLR B X).IsDefined D₀ c Q ρ 𝓡 Da θmv τ 𝔉 (t.label.step σ S.hLR).Ω (n + 1) 1 := by
+    (t.newFamilyData σ S.hLR B X).IsDefinedOver D₀ c Q ρ 𝓡 τ 𝔉 (t.label.step σ S.hLR).Ω 1 s₀ := by
   have hcast : ∀ x : Site C.size, (x.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0).cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0.symm = x := fun x => Site.cast_cast_symm _ x
   have himg : ∀ (A : Finset (Site C.size)) (x : Site C.size), x.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0 ∈ (A.image (Site.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0) : Finset (Site (SequenceAverages.N0 S.seqDom))) ↔ x ∈ A := fun A x =>
     ⟨fun hx => by
@@ -237,7 +237,7 @@ theorem isDefined_newFamilyData {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.t
     rw [← h2]
     exact h1
   · -- the domain
-    intro fl hf𝔉 hfl p n' _ P Ω hΩ 𝔄 hJ _ _ hreg r h hr hrad hh
+    intro fl hf𝔉 hfl p P hPj hΩ hPs hJ hreg r h hr hrad hh
     have himg' : ∀ (A : Finset (Site C.size)) (y : Site (SequenceAverages.N0 S.seqDom)), y ∈ (A.image (Site.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0) : Finset (Site (SequenceAverages.N0 S.seqDom))) ↔ y.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0.symm ∈ A := fun A y => by
       obtain ⟨x, rfl⟩ := Site.cast_surjective (t.label.step σ S.hLR).toDomainSeq.size_eq_N0 y
       rw [himg, hcast]
@@ -251,15 +251,17 @@ theorem isDefined_newFamilyData {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.t
       change extSet S.seqDom (C.toScales.toTorus (B.support X)) _ ∩ _ = _
       rw [hBs]
       rfl
-    have hreg' : IsRegularIn hG S.seqDom τ (n + 1) Ω (S.newMargin k X) P.U := hmar ▸ ⟨hreg.plaq, hreg.current⟩
-    have hPs : (P.move hG (n + 1) Ω ((t.newFamilyData σ S.hLR B X).supp (t.label.step σ S.hLR).toDomainSeq) 𝔄 0).X = C.toScales.toTorus (S.termSet k X) := hPX
+    obtain ⟨j', Ω, XP, Ub, J, U⟩ := P
+    obtain rfl : j' = n + 1 := hPj
+    obtain rfl : XP = C.toScales.toTorus (S.termSet k X) := hPs.trans hPX
+    have hreg' : IsRegularIn hG S.seqDom τ (n + 1) Ω (S.newMargin k X) U := hmar ▸ ⟨hreg.plaq, hreg.current⟩
     obtain ⟨k1, k2⟩ := cut_args_cast (B := B) (geo := ((t.label.step σ S.hLR).boundaryGeometry (n + 1) hk)) hB.radii_valid hS (t.label.step σ S.hLR).toDomainSeq.size_eq_N0 hY (stepGrid S.seqDom hj) rfl hXX (himg _) hSb hr hh
     obtain ⟨g1, g2⟩ := castGrid_support_reach (geo := ((t.label.step σ S.hLR).boundaryGeometry (n + 1) hk)) (w := 0) (k := k) (t.label.step σ S.hLR).toDomainSeq.size_eq_N0 hY hBs (fun A hA => (t.label.step σ S.hLR).subset_boundarySupport_of_mem_boundaryFieldReach hA) (stepGrid S.seqDom hj) rfl hXX
     have h' : ∀ x ∈ B.support X, x.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0 ∈ S.termSites k X := fun x hx => hY ▸ Finset.mem_image_of_mem _ hx
     -- the family on the lattice of the step
     let B' : BoundaryFamily N (stepGrid S.seqDom hj) (n + 1) t.Pending :=
       ⟨0, k, fun _ => S.termSites k X, fun _ F p => {a | pullArgs (t.label.step σ S.hLR).toDomainSeq.size_eq_N0 h' a ∈ B.domain X (fun l => Form1.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0.symm (F l)) p}, fun _ _ _ _ _ _ => 0⟩
-    refine ⟨(hR.mem_castGrid_cut hX (t.label.step σ S.hLR).toDomainSeq.size_eq_N0 (stepGrid S.seqDom hj) rfl hXX (himg _) hY ((P.move hG (n + 1) Ω ((t.newFamilyData σ S.hLR B X).supp (t.label.step σ S.hLR).toDomainSeq) 𝔄 0).Ub, (P.move hG (n + 1) Ω ((t.newFamilyData σ S.hLR B X).supp (t.label.step σ S.hLR).toDomainSeq) 𝔄 0).J) fl p r h).2 ?_, hr⟩
+    refine ⟨(hR.mem_castGrid_cut hX (t.label.step σ S.hLR).toDomainSeq.size_eq_N0 (stepGrid S.seqDom hj) rfl hXX (himg _) hY (Ub, J) fl p r h).2 ?_, hr⟩
     have hΩ' : ∀ l ≤ n + 1, Ω l = S.seqDom.Ω l := hΩ
     refine mem_domain_of_joined (S := S.seqDom) (R' := D₀.toSeqDom.R) (hR' := D₀.toSeqDom.one_le_R) (Ω' := D₀.toSeqDom.Ω) (h0 := D₀.toSeqDom.Ω_zero) (h1 := D₀.toSeqDom.Ω_succ)
       (h2 := D₀.toSeqDom.Ω_top) (h3 := D₀.toSeqDom.cubes) (h4 := D₀.toSeqDom.sep) (geo := ((t.label.step σ S.hLR).boundaryGeometry (n + 1) hk).castGrid (t.label.step σ S.hLR).toDomainSeq.size_eq_N0 (stepGrid S.seqDom hj) rfl) (Sb := (t.newFamilyData σ S.hLR B X).bds (t.label.step σ S.hLR).toDomainSeq) (w := 0) (k := k) (B := B')
@@ -267,21 +269,19 @@ theorem isDefined_newFamilyData {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.t
       (adm := fun _ => {r | (fun x : Site C.size => r (x.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0)) ∈ adm X}) (X := X) (Bo := S.outerRecs Λ hmw hC) (Yt := S.fieldZone k X) (Ys := S.formZone k X) (t₀ := t₀) (ν₁ := ν₁) (γ₀ := γ₀) (θ := θ)
       (𝒟 := 𝒟 fl p) (𝒬 := {q | (pullArgs (j := 0) (t.label.step σ S.hLR).toDomainSeq.size_eq_N0 h' (q, 1, 0)).1 ∈ 𝒬} ∩ 𝒬s) (𝒜 := fun F p => {a | (pullArgs (t.label.step σ S.hLR).toDomainSeq.size_eq_N0 h' a).1 ∈ 𝒬 ∧ a ∈ 𝒜 F p})
       hle hρ hJ g1 ?_ (hreg'.mono le_rfl (fun _ _ => subset_rfl) fieldZone_subset) hB.radii_valid g2 hθ ?_ hfl ?_ ((h𝒬.cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0 hY (himg _) h').inter h𝒬s) ?_ ?_ ?_ ?_ (hrot r hrad) k1 k2
-    · change IsReadBy S.seqDom ρ τ (n + 1) Ω ((t.newFamilyData σ S.hLR B X).supp (t.label.step σ S.hLR).toDomainSeq) (S.termSites k X) S.labelSites (S.fieldZone k X) (S.formZone k X) t₀ ν₁ γ₀
-      rw [hPX]
-      exact isReadBy_termZones hΩ' hτ hν hγ₀ hν1
+    · exact isReadBy_termZones hΩ' hτ hν hγ₀ hν1
     · intro l e he _
       obtain ⟨m, m1, m2, m3, m4, m5⟩ := outerRecs_layer hΛ he
       exact ⟨m, m1, m3, m4.imp_left (himg' _ _).2, fun hm => m5 ((himg' _ _).1 hm), hθr m m1 m2 m3⟩
     · exact fun F p a h1 h2 h3 h4 h5 => criterion_cast (t.label.step σ S.hLR).toDomainSeq.size_eq_N0 hY hcrit (stepGrid S.seqDom hj) rfl hXX (himg _) (fun l x => himg _ x) hSb (fun _ => Iff.rfl) h' F p a h1 h2 h3 h4 h5
     · intro P' F' hP' e1 e2 e3 e4
-      refine h𝒬P hP' e1 (fun l hl => (congrFun e2 l).trans (hΩ' l hl)) (e3.trans hPX) ?_
+      refine h𝒬P hP' e1 (fun l hl => (congrFun e2 l).trans (hΩ' l hl)) e3 ?_
       rw [e1, e2, e4]
       exact hreg'
     · exact fun a ha hq => ⟨hq.1, h𝒜 fl hf𝔉 hfl p a ha hq.2⟩
     · intro P' F' hP' e1 e2 e3 e4
       rw [hbd]
-      refine h𝒟 fl hf𝔉 hfl p hP' e1 (fun l hl => (congrFun e2 l).trans (hΩ' l hl)) (e3.trans hPX) ?_
+      refine h𝒟 fl hf𝔉 hfl p hP' e1 (fun l hl => (congrFun e2 l).trans (hΩ' l hl)) e3 ?_
       rw [e1, e2, e4]
       exact hreg'
     · intro r' hr'

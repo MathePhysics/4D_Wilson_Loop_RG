@@ -110,6 +110,20 @@ theorem isDefinedOnMoves_withSeq {t : CoreTerm C G n} {hn : n ≤ C.k} {𝔉 : S
     (PairData.HasRoom.changeDomains (S := D.toSeqDom) (R' := Φ.D₀.toSeqDom.R) (hR' := Φ.D₀.toSeqDom.one_le_R) (Ω' := Φ.D₀.toSeqDom.Ω) (h0 := Φ.D₀.toSeqDom.Ω_zero) (h1 := Φ.D₀.toSeqDom.Ω_succ) (h2 := Φ.D₀.toSeqDom.Ω_top) (h3 := Φ.D₀.toSeqDom.cubes) (h4 := Φ.D₀.toSeqDom.sep) (Q := (Φ.withSeq D).Q₀) (Q' := Φ.Q₀) rfl hR)
     (fun q hq => ⟨(hA q hq).bond, (hA q hq).plaq⟩) ⟨hreg.plaq, hreg.current⟩
 
+/-- **The boundary terms of the last scale are defined at the pairs of the larger set over the other reference sequence.** -/
+theorem isDefinedLast_withSeq {t : CoreTerm C G (n + 1)} {hn : n + 1 ≤ C.k} {𝔉 : Set (ScaleForms N (SequenceAverages.N0 Φ.D₀.toSeqDom))}
+    (h : t.IsDefinedLast Φ.c Φ.D₀ hn Φ.Q₀ Φ.ρ Φ.roots Φ.τr 𝔉) : t.IsDefinedLast Φ.c D hn (Φ.withSeq D).Q₀ Φ.ρ (Φ.withSeq D).roots Φ.τr 𝔉 := fun X hX =>
+  ⟨(h X hX).1, fun fl hfl hl p P hj hΩ hPX hJ hreg => (h X hX).2 fl hfl hl p (P.toSeq D Φ.D₀) hj hΩ hPX
+    (PairData.IsJoined.changeDomains (S := D.toSeqDom) (R' := Φ.D₀.toSeqDom.R) (hR' := Φ.D₀.toSeqDom.one_le_R) (Ω' := Φ.D₀.toSeqDom.Ω) (h0 := Φ.D₀.toSeqDom.Ω_zero) (h1 := Φ.D₀.toSeqDom.Ω_succ) (h2 := Φ.D₀.toSeqDom.Ω_top) (h3 := Φ.D₀.toSeqDom.cubes) (h4 := Φ.D₀.toSeqDom.sep) (Q := (Φ.withSeq D).Q₀) (Q' := Φ.Q₀) (𝓡 := (Φ.withSeq D).roots) (𝓡' := Φ.roots) rfl rfl
+      (toSeq_mem_roots (Φ.withSeq D) Φ.D₀) hJ) ⟨hreg.plaq, hreg.current⟩⟩
+
+/-- **The properties of a fresh density do not depend on the domains of the reference sequence.** -/
+theorem IsFresh.withSeq {hk : n < C.k} {ϱ : Density C G (n + 1)} (h : Φ.IsFresh hk Rf ϱ) (D : DomainSeq C.toScales C.eM C.eM_le_mT Φ.R₁) : (Φ.withSeq D).IsFresh hk Rf ϱ :=
+  { h with
+    rTerm_defined := h.rTerm_defined.imp fun _ hr =>
+      RTermFamily.IsDefinedOnJoined.changeDomains (S := Φ.D₀.toSeqDom) (R' := D.toSeqDom.R) (hR' := D.toSeqDom.one_le_R) (Ω' := D.toSeqDom.Ω) (h0 := D.toSeqDom.Ω_zero) (h1 := D.toSeqDom.Ω_succ) (h2 := D.toSeqDom.Ω_top) (h3 := D.toSeqDom.cubes) (h4 := D.toSeqDom.sep) (Q := Φ.Q₀) (𝓡 := Φ.roots) (𝓡' := (Φ.withSeq D).roots) (toSeq_mem_roots (Φ.withSeq D) Φ.D₀) hr
+    defined := fun ℓ => isDefinedLast_withSeq (Φ := Φ) (D := D) (h.defined ℓ) }
+
 /-- **The class of the densities does not depend on the domains of the reference sequence.** -/
 theorem IsStepDensity.withSeq {ϱ : Density C G n} (h : Φ.IsStepDensity Rf ϱ) (hD : Φ.SeqAgree D) : (Φ.withSeq D).IsStepDensity Rf ϱ where
   le_k := h.le_k
@@ -148,7 +162,7 @@ theorem StepHoldsWith.of_withSeq {hk : n < C.k} {ϱ : Density C G n} (hD : Φ.Se
   obtain ⟨hk₀, h1, ⟨β, hβ⟩, ⟨βc, hβc⟩, H⟩ := h
   refine ⟨hk₀, h1, ⟨β, hβ.withSeq hD.symm⟩, ⟨βc, hβc.withSeq hD.symm⟩, fun β βc hb hbc => ?_⟩
   obtain ⟨ϱ', h2, h3, h4, h5, h6⟩ := H β βc (hb.withSeq hD) (hbc.withSeq hD)
-  exact ⟨ϱ', h2, h3.withSeq hD.symm, { h4 with }, h5, h6⟩
+  exact ⟨ϱ', h2, h3.withSeq hD.symm, h4.withSeq Φ.D₀, h5, h6⟩
 
 end StepFrame
 

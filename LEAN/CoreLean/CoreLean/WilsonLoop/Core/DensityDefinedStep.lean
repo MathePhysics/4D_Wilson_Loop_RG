@@ -143,6 +143,25 @@ def IsDefined (c : DensityConstants C G) {D₀ : DomainSeq C.toScales C.eM C.eM_
           IsBoundaryField G ⟨c.rotationRadius, lam, c.boundaryFieldRadius⟩ d.j ((d.geom D).boundaryBondsIn (d.bds D) ((d.fam D c lam).support d.X)) h →
           (pairRestrict ((d.fam D c lam).support d.X) ((P.move hG d.j Ω (d.supp D) 𝔄 0).Ub, (P.move hG d.j Ω (d.supp D) 𝔄 0).J), r, h) ∈ (d.fam D c lam).domain d.X fl p
 
+/-- **The term is defined at all joined pairs of the size `s`** on its support with the domains `dom l`, `l ≤ j`, of the label (Core, `prop:chain-membership`(ii)): without a condition on a room or on a
+move. The terms which a step creates have this property for the pairs of `𝔈_j(X; ρ)`. -/
+def IsDefinedOver (c : DensityConstants C G) {D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R₁} {hG : G.LieInput} (Q : PairSetting hG D₀.toSeqDom) (ρ : StepRadii) (𝓡 : Set (Root D₀.toSeqDom N))
+    (τ : ℕ → ℝ) (𝔉 : Set (ScaleForms N (SequenceAverages.N0 D₀.toSeqDom))) (dom : ℕ → Finset (Site C.size)) (lam : ℝ) (s : PairSize) : Prop :=
+  (d.fam D c lam).HasShapeAt G d.X (d.lay D) ⟨c.rotationRadius, lam, c.boundaryFieldRadius⟩ (d.geom D) (d.bds D) (d.rot D c lam)
+      (((d.regions.biUnion C.relicAnchors) ∩ d.W).image (Site.cast D.size_eq_N0)) ∧
+    ∀ (fl : ScaleForms N (SequenceAverages.N0 D.toSeqDom)), fl ∈ 𝔉 → (∀ l μ x, fl l μ x ∈ G.lie) → ∀ (p : P) (P : PairData D₀.toSeqDom N), P.j = d.j →
+      (∀ l ≤ d.j, P.Ω l = C.toScales.toTorus (dom l)) → P.X = d.supp D → PairData.IsJoined Q ρ 𝓡 s P → IsRegularIn hG D₀.toSeqDom τ d.j P.Ω (d.margin D) P.U →
+        ∀ (r : Site (SequenceAverages.N0 D.toSeqDom) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (h : Fin d.j → Form1 N (SequenceAverages.N0 D.toSeqDom)),
+          IsRotation G (d.lay D) ⟨c.rotationRadius, lam, c.boundaryFieldRadius⟩ d.j ((d.fam D c lam).support d.X) r → r ∈ d.rot D c lam →
+          IsBoundaryField G ⟨c.rotationRadius, lam, c.boundaryFieldRadius⟩ d.j ((d.geom D).boundaryBondsIn (d.bds D) ((d.fam D c lam).support d.X)) h →
+          (pairRestrict ((d.fam D c lam).support d.X) (P.Ub, P.J), r, h) ∈ (d.fam D c lam).domain d.X fl p
+
+/-- A term which is defined at all joined pairs of `𝔈_j(X; θρ)` satisfies the clause on the moved pairs. -/
+theorem IsDefinedOver.isDefined {d : FamilyData N C P} {D : DomainSeq C.toScales C.eM C.eM_le_mT R₀} {c : DensityConstants C G} {D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R₁} {hG : G.LieInput}
+    {Q : PairSetting hG D₀.toSeqDom} {ρ : StepRadii} {𝓡 : Set (Root D₀.toSeqDom N)} {τ : ℕ → ℝ} {𝔉 : Set (ScaleForms N (SequenceAverages.N0 D₀.toSeqDom))} {dom : ℕ → Finset (Site C.size)} {lam : ℝ}
+    (h : d.IsDefinedOver D c Q ρ 𝓡 τ 𝔉 dom lam .strict) (Da : ℕ) (θmv : ℕ → ℝ) (n : ℕ) : d.IsDefined D c Q ρ 𝓡 Da θmv τ 𝔉 dom n lam :=
+  ⟨h.1, fun fl hf hl p _ _ P Ω hΩ 𝔄 hJ _ _ hreg r f hr hrad hb => h.2 fl hf hl p (P.move hG d.j Ω (d.supp D) 𝔄 0) rfl hΩ rfl hJ hreg r f hr hrad hb⟩
+
 /-- **The clause at the later scales**, and for bonds of the boundary fields and domains of the label which agree up to the scale of the term. -/
 theorem IsDefined.mono {d : FamilyData N C P} {D : DomainSeq C.toScales C.eM C.eM_le_mT R₀} {c : DensityConstants C G} {D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R₁} {hG : G.LieInput}
     {Q : PairSetting hG D₀.toSeqDom} {ρ : StepRadii} {𝓡 : Set (Root D₀.toSeqDom N)} {Da : ℕ} {θmv τ : ℕ → ℝ} {𝔉 𝔉₁ : Set (ScaleForms N (SequenceAverages.N0 D₀.toSeqDom))} {dom dom' : ℕ → Finset (Site C.size)} {n n₁ : ℕ} {lam : ℝ}
@@ -195,6 +214,12 @@ def newFamilyData (t : CoreTerm C G n) {hk : n < C.k} (σ : t.label.StepChoice h
   bonds := (t.formation.step hk σ hLR).boundaryBonds
   W := (t.label.step σ hLR).support
   Wp := (t.label.step σ hLR).supportPlus
+
+/-- **The boundary terms of the last scale are defined at all joined pairs of `𝔈_{n+1}(X; ρ)`** (Core, `prop:chain-membership`(ii), for the families `B^{(n+1)}` which a step creates), at the fluctuation
+fields of the class `𝔉`, with every admissible rotation and every boundary field. -/
+def IsDefinedLast (t : CoreTerm C G (n + 1)) (c : DensityConstants C G) (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R₁) (hn : n + 1 ≤ D₀.toSeqDom.k) {hG : G.LieInput} (Q : PairSetting hG D₀.toSeqDom)
+    (ρ : StepRadii) (𝓡 : Set (Root D₀.toSeqDom N)) (τ : ℕ → ℝ) (𝔉 : Set (ScaleForms N (SequenceAverages.N0 D₀.toSeqDom))) : Prop :=
+  ∀ X ∈ t.label.boundaryDomains (Fin.last n), (t.familyData D₀ hn (.inl ⟨(Fin.last n).succ, X⟩)).IsDefinedOver D₀ c Q ρ 𝓡 τ 𝔉 t.label.Ω 1 .large
 
 section Step
 
@@ -258,6 +283,19 @@ theorem isDefinedOnMoves_stepNewTerm {D₀ : DomainSeq C.toScales C.eM C.eM_le_m
     obtain ⟨lam, hl, hd⟩ := h (.inr m) (Finset.inr_mem_disjSum.2 (Finset.mem_attach _ _))
     refine ⟨lam, hl, (isDefinedAt_iff _ _ _ _ _ _ _ _ _ _ _ _ _).2 ?_⟩
     exact key (hm.1.trans hm.2) m.1.1 hm.2 (t.label.relic_scale_le_k m.2) (t.relicTerm m.1 m.2).term {(t.relicTerm m.1 m.2).cube} _ lam ((isDefinedAt_iff _ _ _ _ _ _ _ _ _ _ _ _ _).1 hd)
+
+/-- **The new boundary terms of a step are defined at the joined pairs of `𝔈_{n+1}(X; ρ)`**, if the new family is. -/
+theorem isDefinedLast_stepNewTerm {D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R₁} {hn₁ : n + 1 ≤ D₀.toSeqDom.k} {hG' : G.LieInput} {Q : PairSetting hG' D₀.toSeqDom}
+    {ρ : StepRadii} {𝓡 : Set (Root D₀.toSeqDom N)} {τ : ℕ → ℝ} {𝔉 : Set (ScaleForms N (SequenceAverages.N0 D₀.toSeqDom))}
+    (hnew : ∀ X ∈ (stepLabel T Ω R Λ).boundaryDomains (Fin.last n), (t.newFamilyData (.ofCascade Ω R Λ) T.hLR (B hk) X).IsDefinedOver D₀ c Q ρ 𝓡 τ 𝔉 (stepLabel T Ω R Λ).Ω 1 .large) :
+    (stepNewTerm hΛ w I hI (t.action.extend (stepLabel T Ω R Λ) ρc φ Rn B e) S hS).IsDefinedLast c D₀ hn₁ Q ρ 𝓡 τ 𝔉 := by
+  intro X hX
+  have eB := TermAction.extend_B_self t.action (stepLabel T Ω R Λ) ρc φ Rn B e hk
+  show FamilyData.IsDefinedOver ⟨n + 1, hk, (t.action.extend (stepLabel T Ω R Λ) ρc φ Rn B e).B (n + 1) hk, X,
+    (stepLabel T Ω R Λ).nearRelics (n + 1) ((C.pi (n + 1) hk).unionSites (enlargeIter ((t.action.extend (stepLabel T Ω R Λ) ρc φ Rn B e).B (n + 1) hk).width X)),
+    _, _, _, _, _⟩ D₀ c Q ρ 𝓡 τ 𝔉 _ 1 .large
+  rw [eB]
+  exact hnew X hX
 
 end Step
 

@@ -174,14 +174,14 @@ theorem exists_densityFamily [ConnectedSpace G.carrier] (hR₀ : 28 ≤ R₀.L) 
     -- the new family
     {hn₀ : n ≤ D₀.toSeqDom.k} (h28 : 28 ≤ C.L)
     (hM1 : 1 ≤ C.eM) (hR24 : ∀ j ≤ n + 1, 24 ≤ C.R j) {ρ : StepRadii}
-    {𝓡 : Set (Root D₀.toSeqDom N)} (hρ : ρ.IsValid N C.L) (hρ₂ : 0 < ρ.ρ₂ n) (hRM : 3 * (C.L : ℝ) ≤ (((S ω₀).seqDom.R * C.L ^ C.eM : ℕ) : ℝ)) {Da : ℕ} {θmv τr : ℕ → ℝ}
+    {𝓡 : Set (Root D₀.toSeqDom N)} (hρ : ρ.IsValid N C.L) (hρ₂ : 0 < ρ.ρ₂ n) (hRM : 3 * (C.L : ℝ) ≤ (((S ω₀).seqDom.R * C.L ^ C.eM : ℕ) : ℝ)) {τr : ℕ → ℝ}
     {𝔉 : Set (ScaleForms N (SequenceAverages.N0 D₀.toSeqDom))} (h𝔉c : ∀ fl ∈ 𝔉, cutForms (n + 1) fl ∈ 𝔉)
     -- the spaces of pairs
     {Pd : PairSpaceParams N C G} (hSp : ∀ i Ω Y a₀ a₁, Sp.layerPairs i Ω Y a₀ a₁ = layerPairSpace Pd Ω i Y a₀ a₁) (hQβ : Q₀.βd = Pd.βd) (hQB : Q₀.Br = Pd.Br) {A₀ A₁ : ℕ → ℝ}
-    (hα₀ : ∀ l ≤ n + 1, ρ.θ * layerFactor ρ.β (n + 1) l * ρ.ρ₀ l < layerFactor Pd.β (n + 1) l * A₀ l) (hα₁ : ∀ l ≤ n + 1, ρ.θ * layerFactor ρ.β (n + 1) l * ρ.ρ₁ l < layerFactor Pd.β (n + 1) l * A₁ l)
-    (hα₂ : ∀ l ≤ n + 1, ρ.θ * ρ.ρ₀ l ≤ A₀ l)
+    (hα₀ : ∀ l ≤ n + 1, ρ.factor .large (n + 1) l * ρ.ρ₀ l < layerFactor Pd.β (n + 1) l * A₀ l) (hα₁ : ∀ l ≤ n + 1, ρ.factor .large (n + 1) l * ρ.ρ₁ l < layerFactor Pd.β (n + 1) l * A₁ l)
+    (hα₂ : ∀ l ≤ n + 1, ρ.gaugeFactor .large * ρ.ρ₀ l ≤ A₀ l)
     (hgaugeN : ∀ X (U : Config N (SequenceAverages.N0 (S ω₀).seqDom)), (∀ μ x, U μ x ∈ G.carrier) → IsRegularIn (S ω₀).P.hG (S ω₀).seqDom τr (n + 1) (S ω₀).seqDom.Ω ((S ω₀).newMargin (C.R (n + 1) / 8 + 1) X) U →
-      LayerGauges (S ω₀).seqDom G Q₀.Br (S ω₀).seqDom.Ω (n + 1) (C.toScales.toTorus ((S ω₀).termSet (C.R (n + 1) / 8 + 1) X)) (fun l => ρ.θ * ρ.ρ₀ l) U)
+      LayerGauges (S ω₀).seqDom G Q₀.Br (S ω₀).seqDom.Ω (n + 1) (C.toScales.toTorus ((S ω₀).termSet (C.R (n + 1) / 8 + 1) X)) (fun l => ρ.gaugeFactor .large * ρ.ρ₀ l) U)
     (hgaugeA : ∀ j ≤ n, ∀ A ⊆ t.label.support, ∀ U : Config N (SequenceAverages.N0 (S ω₀).seqDom), (∀ μ x, U μ x ∈ G.carrier) → IsRegularIn (S ω₀).P.hG (S ω₀).seqDom τr j (S ω₀).seqDom.Ω
       (extSet (S ω₀).seqDom (C.toScales.toTorus A) (24 * (((S ω₀).seqDom.L : ℝ) ^ (S ω₀).seqDom.mM * sp (S ω₀).seqDom.L (S ω₀).seqDom.k j)) ∩
         latSupport (S ω₀).seqDom (Site.cast eN '' (t.label.supportPlus : Set (Site C.size)))) U →
@@ -189,7 +189,7 @@ theorem exists_densityFamily [ConnectedSpace G.carrier] (hR₀ : 28 ≤ R₀.L) 
     -- the new regular terms, the new `𝐑`-terms, and the collected terms
     {Er : RegularFamily N (C.pi (n + 1) hk) (C.cells (n + 1) hk)} {𝔘E : PairSets N (C.pi (n + 1) hk)} {Er₀ κE : ℝ} (hEr : Er.IsReadRegular G 𝔘E Er₀ κE) (hE₀ : 0 ≤ Er₀)
     {Rr : RTermFamily N (C.pi (n + 1) hk)} {𝔘R : (X : Finset (C.pi (n + 1) hk).Idx) → Set (PairOn N (Rr.sites X))} {ρR : CubeGrid C.size} {ϱ κR : ℝ} (hRb : Rr.IsBounded G 𝔘R ρR ϱ κR)
-    (hRo : Rr.HasOpenDomains G) (hϱ : 0 ≤ ϱ) (hw : Rr.width = 0) (hnewR : ∃ r, (Rr.castGrid D₀.size_eq_N0 (stepGrid D₀.toSeqDom hk) rfl).IsDefinedOnJoined (hj := hk) r Q₀ ρ 𝓡)
+    (hRo : Rr.HasOpenDomains G) (hϱ : 0 ≤ ϱ) (hw : Rr.width = 0) (hnewR : ∃ r, (Rr.castGrid D₀.size_eq_N0 (stepGrid D₀.toSeqDom hk) rfl).IsDefinedOnJoined (hj := hk) r Q₀ ρ 𝓡 .large)
     {𝔘o : (i : Fin n) → (X : Finset (C.pi (i + 1) (Nat.succ_le_of_lt (i.2.trans hk))).Idx) → Set (PairOn N ((t.rFamily i).sites X))} {ρo : Fin n → CubeGrid C.size} {ϱo : Fin n → ℝ} {κo : ℝ}
     (ho : ∀ i, (t.rFamily i).IsBounded G (𝔘o i) (ρo i) (ϱo i) κo) (hoo : ∀ i, (t.rFamily i).HasOpenDomains G) (hϱo : ∀ i, 0 ≤ ϱo i)
     (hdefR : ∀ i : FinerIdx (S := D₀.toSeqDom) hn₀, 1 ≤ (i.1 : ℕ) → ∃ r, (t.action.rFam D₀ hn₀ i).IsDefinedOnJoined (hj := (Nat.lt_succ_iff.1 i.1.2).trans hn₀) r Q₀ ρ 𝓡)
@@ -231,7 +231,7 @@ theorem exists_densityFamily [ConnectedSpace G.carrier] (hR₀ : 28 ≤ R₀.L) 
       (∀ X ∈ (ℓn).boundaryDomains (Fin.last n), ¬ (BBn).PendingFree X → ((ℓn).bdRelics (Fin.last n) X).Nonempty) ∧
       (BBn).ReadsOn ((ℓn).boundaryDomains (Fin.last n)) (ℓn).support ∧
       (BBn).ReadsRotatedFields G ((ℓn).boundaryDomains (Fin.last n)) (fun X => ((ℓn).bdRelics (Fin.last n) X).biUnion C.relicAnchors) ∧ (BBn).IsRealOnReal G) ∧
-      (∀ X ∈ (ℓn).boundaryDomains (Fin.last n), (t.newFamilyData σ (S ω₀).hLR (BBn) X).IsDefined D₀ c Q₀ ρ 𝓡 Da θmv τr 𝔉 (ℓn).Ω (n + 1) 1) ∧
+      (∀ X ∈ (ℓn).boundaryDomains (Fin.last n), ∀ s₀, (t.newFamilyData σ (S ω₀).hLR (BBn) X).IsDefinedOver D₀ c Q₀ ρ 𝓡 τr 𝔉 (ℓn).Ω 1 s₀) ∧
       (∀ X ∈ (ℓn).boundaryDomains (Fin.last n), ∀ F p, ∀ s ∈ (BBn).domain X F p,
         s.1 ∈ newTermPairs (Λi := (ℓn).innerΛ (n + 1) hk) Rr ℓn (c.collection.depth C) (fun i => t.rFamily i) X ((ℓn).boundarySupport (n + 1) hk 0 (C.R (n + 1) / 8 + 1) X)) ∧
       ∀ X ∈ (ℓn).boundaryDomains (Fin.last n), ∀ ω,
@@ -252,7 +252,7 @@ theorem exists_densityFamily [ConnectedSpace G.carrier] (hR₀ : 28 ≤ R₀.L) 
     exact HistoryTests.BoundaryChangeStep.stepBg_ofBackgrounds (S := S ω₀) (X := X) hj h28 hle hρ hRM h𝔉c Pn.θ_pos hε hτ hν hγ₀ htγ hrb hδ h𝔉 (𝒟₀ := OD₀) hgood hF hF𝔉 hUG hbl hbb hboff hbg hreg
   have hGc : IsClosed G.mats := G.isClosed_mats
   have hκ0 : 0 ≤ κ := le_trans (by norm_num [kappaL]) hκ
-  refine HistoryTests.BoundaryChangeStep.exists_newFamily (S := S ω₀) (hn₀ := hn₀) hj h h28 hM1 hR24 hGc hle hρ hρ₂ hRM (Da := Da) (θmv := θmv) h𝔉c (k := C.R (n + 1) / 8 + 1) (by omega) hSp hQβ hQB hα₀ hα₁ hα₂ hgaugeN hgaugeA
+  refine HistoryTests.BoundaryChangeStep.exists_newFamily (S := S ω₀) (hn₀ := hn₀) hj h h28 hM1 hR24 hGc hle hρ hρ₂ hRM h𝔉c (k := C.R (n + 1) / 8 + 1) (by omega) hSp hQβ hQB hα₀ hα₁ hα₂ hgaugeN hgaugeA
     hEr hE₀ hRb hRo hϱ hw hnewR ho hoo hϱo hdefR hbC₀ hbC hnew hθ hθ' hε hθr hτ hν hγ₀ hν1 htγ hrb h𝔉 (𝒟₀ := OD₀) (fun X hX F p p' => HistoryTests.BoundaryChangeStep.oldTermsDomain_pending h hX F p p') hgood hF hF𝔉 hUG hbl hbb hboff hbg hreg hEm
     (bP := fun X => (Real.exp (2 * κ) * stepE₀ 𝔫.F (Module.finrank ℝ (JacReal.VR (S ω₀).P.hG)) C.L C.eM κ + 6 * β) * Real.exp (-(9 / 8 * κ * (C.pi (n + 1) hk).linSize X))) (fun X hX => ?_) (fun X hX => ?_)
   · have hXc : Cubes.IsConn X := Cubes.mem_domains.1 (Finset.mem_filter.1 hX).1

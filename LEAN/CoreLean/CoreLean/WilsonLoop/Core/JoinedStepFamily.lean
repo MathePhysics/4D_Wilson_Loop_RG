@@ -202,10 +202,10 @@ theorem RTermFamily.OrbitMem.congr {π r : CubeGrid (SequenceAverages.N0 S)} {R 
     rw [π.liftSymm_one, LatticeSymm.one_site]; rfl) h1 h2
 
 /-- **The terms of a family are defined, with their transports, at the joined pairs of `𝔈_j(X^{∼w}; θρ)`** on interior domains (`prop:chain-membership`(ii), with
-`def:other-terms`(i)). -/
+`def:other-terms`(i)); with `s = .large`, at those of `𝔈_j(X^{∼w}; ρ)`, as holds for the terms which a step creates. -/
 def RTermFamily.IsDefinedOnJoined {j : ℕ} {hj : j ≤ S.k} (R : RTermFamily N (stepGrid S hj)) (r : CubeGrid (SequenceAverages.N0 S)) (Q : PairSetting hG S)
-    (ρ : StepRadii) (𝓡 : Set (Root S N)) : Prop :=
-  ∀ X, Cubes.IsConn X → ∀ (P : PairData S N) (F : BaseForms N S), JoinedToReal G (formedSet Q ρ 𝓡 .strict) (P, F) → P.IsInterior → P.IsSeparated → P.j = j →
+    (ρ : StepRadii) (𝓡 : Set (Root S N)) (s : PairSize := .strict) : Prop :=
+  ∀ X, Cubes.IsConn X → ∀ (P : PairData S N) (F : BaseForms N S), JoinedToReal G (formedSet Q ρ 𝓡 s) (P, F) → P.IsInterior → P.IsSeparated → P.j = j →
     P.X = gset S j (Cubes.enlargeIter R.width X) → R.OrbitMem r X (P.Ub, P.J)
 
 /-! ### The margin -/

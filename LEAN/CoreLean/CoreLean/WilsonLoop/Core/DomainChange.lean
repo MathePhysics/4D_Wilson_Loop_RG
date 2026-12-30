@@ -145,7 +145,7 @@ theorem IsRegularIn.changeDomains {τ : ℕ → ℝ} {j : ℕ} {Ω : ℕ → Set
 
 /-- **The roots of a step over two sequences correspond**: the sequence of a critical configuration is one of its own. -/
 theorem changeDomains_mem_stepRoots {α : ℕ → ℝ} (r : Root S N) (h : r ∈ stepRoots hG S α) : chR r ∈ stepRoots hG (S') α := by
-  obtain ⟨m, Ω, X, U, rfl, hz, hn, H⟩ := h
-  exact ⟨m, Ω, X, U, rfl, hz, hn, H⟩
+  obtain ⟨⟨m, Ω, X, U, he, hz, hn, H⟩, e, hW, hJ⟩ := h
+  exact ⟨⟨m, Ω, X, U, congrArg chR he, hz, hn, H⟩, congrArg chP e, hW, fun μ x hI => hJ μ x hI⟩
 
 end CoreLean.WilsonLoop

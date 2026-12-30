@@ -30,11 +30,11 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : C
 
 /-- **The numbers of the pairs of a step**, with their conditions. -/
 structure StepPairNums (Φ : StepFrame C G) where
-  /-- The spaces of the pairs of several scales are those of the parameters, and the radii of the pairs of the constructions are smaller. -/
+  /-- The spaces of the pairs of several scales are those of the parameters, and the radii of the pairs of the constructions are smaller, also those of the larger sets `𝔈_j(X; ρ)`. -/
   layerPairs_eq : ∀ j Ω Y a₀ a₁, Φ.Sp.layerPairs j Ω Y a₀ a₁ = layerPairSpace Φ.Pd Ω j Y a₀ a₁
-  radii₀ : ∀ n < C.k, ∀ l ≤ n + 1, Φ.ρ.θ * layerFactor Φ.ρ.β (n + 1) l * Φ.ρ.ρ₀ l < layerFactor Φ.Pd.β (n + 1) l * (Φ.c.fR * Φ.c.α₀ l)
-  radii₁ : ∀ n < C.k, ∀ l ≤ n + 1, Φ.ρ.θ * layerFactor Φ.ρ.β (n + 1) l * Φ.ρ.ρ₁ l < layerFactor Φ.Pd.β (n + 1) l * (Φ.c.fR * Φ.c.α₁ l)
-  gauge₀ : ∀ l ≤ C.k, Φ.ρ.θ * Φ.ρ.ρ₀ l ≤ Φ.c.fR * Φ.c.α₀ l
+  radii₀ : ∀ n < C.k, ∀ l ≤ n + 1, Φ.ρ.factor .large (n + 1) l * Φ.ρ.ρ₀ l < layerFactor Φ.Pd.β (n + 1) l * (Φ.c.fR * Φ.c.α₀ l)
+  radii₁ : ∀ n < C.k, ∀ l ≤ n + 1, Φ.ρ.factor .large (n + 1) l * Φ.ρ.ρ₁ l < layerFactor Φ.Pd.β (n + 1) l * (Φ.c.fR * Φ.c.α₁ l)
+  gauge₀ : ∀ l ≤ C.k, Φ.ρ.gaugeFactor .large * Φ.ρ.ρ₀ l ≤ Φ.c.fR * Φ.c.α₀ l
   ρ₂_pos : ∀ n < C.k, 0 < Φ.ρ.ρ₂ n
   θmv_nonneg : ∀ m, 0 ≤ Φ.θmv m
   /-- The gauge fields of the roots are regular in the layers, with constants which are small against the radii. -/

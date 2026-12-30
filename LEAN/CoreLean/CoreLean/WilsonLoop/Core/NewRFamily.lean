@@ -174,7 +174,7 @@ def IsNewRConstants [CompactSpace G.carrier] (hG : G.LieInput) (hGc : IsClosed G
         (newR X 𝒱 hk (FluctStep.createdInput P hs ν') hBr c₀ c₁ ρ₁).HasOpenDomains G ∧
         (newR X 𝒱 hk (FluctStep.createdInput P hs ν') hBr c₀ c₁ ρ₁).IsRealOnReal G ∧
         ∀ {ρ₂ : CubeGrid (SequenceAverages.N0 D.toSeqDom)}, ρ₂.side = ρ₁.side →
-          ((newR X 𝒱 hk (FluctStep.createdInput P hs ν') hBr c₀ c₁ ρ₁).castGrid D.size_eq_N0 (stepGrid D.toSeqDom hk) rfl).IsDefinedOnJoined (hj := hk) ρ₂ Q ρs 𝓡
+          ((newR X 𝒱 hk (FluctStep.createdInput P hs ν') hBr c₀ c₁ ρ₁).castGrid D.size_eq_N0 (stepGrid D.toSeqDom hk) rfl).IsDefinedOnJoined (hj := hk) ρ₂ Q ρs 𝓡 .large
 
 /-- **The family of the new `𝐑`-terms of a step on the torus** (`prop:step-r-family`, `cor:step-r-invariance`, `thm:step-density`(iii)). -/
 theorem exists_newR [CompactSpace G.carrier] (hG : G.LieInput) (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hsimple : G.IsSimple) (R₀ : SeqDom)
@@ -263,7 +263,7 @@ theorem exists_newR [CompactSpace G.carrier] (hG : G.LieInput) (hGc : IsClosed G
   refine ⟨hB.realPart, hO.realPart, RTermFamily.realPart_isRealOnReal _, fun {ρ₂'} hρ₂' => ?_⟩
   have e := RTermFamily.castGrid_realPart (RTermFamily.ofRead ρ₁ G 0 (createdDat X hk (FluctStep.createdInput P hs ν') hBr c₀ c₁) (createdVal X 𝒱 hk (FluctStep.createdInput P hs ν')))
     D.size_eq_N0 (stepGrid D.toSeqDom hk) rfl
-  refine (congrArg (fun R' : RTermFamily N (stepGrid D.toSeqDom hk) => R'.IsDefinedOnJoined (S := D.toSeqDom) (hj := hk) ρ₂' Q ρs 𝓡) e).mpr ?_
+  refine (congrArg (fun R' : RTermFamily N (stepGrid D.toSeqDom hk) => R'.IsDefinedOnJoined (S := D.toSeqDom) (hj := hk) ρ₂' Q ρs 𝓡 .large) e).mpr ?_
   exact (isDefinedOnJoined_created (X := X) 𝒱 (P := P') hρ₂' hB (HasFamily.transport (X := X) 𝒱 (P := P') hΛF (hRa.radii_of hBr) H hconn hh hPG (by rw [hPT]; exact hT) hrg hsymm
     fun ρ' hρ' _ hh' _ hZ hc => H₂ X 𝒱 hγ2 hϱ₀ hM₀ hΛ hχ hRo (hover ρ' hρ') hh' hZ hc) hmem hset.valid hfam).realPart
 

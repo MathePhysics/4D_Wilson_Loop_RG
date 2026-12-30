@@ -79,7 +79,7 @@ variable {C : CubeSystem} {he : C.eM ≤ C.mT} {Rr : ℕ} [NeZero Rr]
 /-- **The hypothesis of `thm:collected-step` on the domains** follows from the definedness at the joined pairs. -/
 theorem RTermFamily.IsDefinedOnJoined.deep (D : DomainSeq C.toScales C.eM C.eM_le_mT Rr) {Q : PairSetting hG D.toSeqDom} {ρ : StepRadii}
     {𝓡 : Set (Root D.toSeqDom N)} {m : ℕ} (hk : m + 1 ≤ C.k) {R : RTermFamily N (C.pi (m + 1) hk)} {r : CubeGrid (SequenceAverages.N0 D.toSeqDom)}
-    (h : (R.castGrid D.size_eq_N0 (stepGrid D.toSeqDom hk) rfl).IsDefinedOnJoined (hj := hk) r Q ρ 𝓡) : R.IsDefinedOnDeep D Q ρ 𝓡 := by
+    {s : PairSize} (h : (R.castGrid D.size_eq_N0 (stepGrid D.toSeqDom hk) rfl).IsDefinedOnJoined (hj := hk) r Q ρ 𝓡 s) : R.IsDefinedOnDeep D Q ρ 𝓡 s := by
   intro X hX P F hJ hint hsep hj hPX
   have hw := R.castGrid_width D.size_eq_N0 (stepGrid D.toSeqDom hk) rfl
   have hX' : P.X = gset D.toSeqDom (m + 1) (Cubes.enlargeIter (R.castGrid D.size_eq_N0 (stepGrid D.toSeqDom hk) rfl).width X) := by

@@ -338,10 +338,10 @@ theorem localDom_sub (hRf : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → Φ.I
   (𝒲.newR.2.2.2.2.2.2.2.1 𝒯.X₁ 𝒯.old 𝒯.source 𝒯.nums 𝒲.γR_le 𝒯.grid.ϱ_le 𝒯.grid.mc_le
     ((𝒲.classes.openClassData hk.le fun j hj h1 h2 => hRf j hj h1 h2.le).isPairClass_arg 𝒯.args₁) Φ.Q₀.one_le_Br le_rfl 𝒯.spaces_new 𝒯.radii (𝒯.exp_tA.trans 𝒲.rn.r₀_le)).1 hZ
 
-/-- **The new `𝐑`-terms** have the bound `½ϱ_{n+1}` with the higher rate and open domains, and they are defined at the pairs of the constructions. -/
+/-- **The new `𝐑`-terms** have the bound `½ϱ_{n+1}` with the higher rate and open domains, and they are defined at the pairs of the constructions, also with the larger radii `ρ`. -/
 theorem Rn_isBounded (hRf : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → Φ.IsRFamily hj (Rf j hj)) (hk₀ : n + 1 ≤ Φ.D₀.toSeqDom.k) :
     𝒯.Rn.IsBounded G (fun X ↦ Φ.Sp.pairs (n + 1) (𝒯.Rn.sites X) (Φ.c.fR * Φ.c.α₀ (n + 1)) (Φ.c.fR * Φ.c.α₁ (n + 1))) (C.r (n + 1) hk) (Φ.c.ϱ (n + 1) / 2) (23 / 20 * Φ.c.κ) ∧
-      𝒯.Rn.HasOpenDomains G ∧ (𝒯.Rn.castGrid Φ.D₀.size_eq_N0 (stepGrid Φ.D₀.toSeqDom hk₀) rfl).IsDefinedOnJoined (hj := hk₀) (Φ.rGrid (n + 1) hk₀) Φ.Q₀ Φ.ρ Φ.roots := by
+      𝒯.Rn.HasOpenDomains G ∧ (𝒯.Rn.castGrid Φ.D₀.size_eq_N0 (stepGrid Φ.D₀.toSeqDom hk₀) rfl).IsDefinedOnJoined (hj := hk₀) (Φ.rGrid (n + 1) hk₀) Φ.Q₀ Φ.ρ Φ.roots .large := by
   have hcd := 𝒲.classes.openClassData hk.le fun j hj h1 h2 => hRf j hj h1 h2.le
   have h𝒟 : ∀ ρ' : CubeGrid (SequenceAverages.N0 Φ.D₀.toSeqDom), ρ'.side = (C.r (n + 1) hk).side → ∀ {W : Finset (scaleGrid Φ.D₀.toSeqDom (n + 1)).Idx}
       {h : LatticeSymm (stepGrid Φ.D₀.toSeqDom hk).num}, h ∈ (stepGrid Φ.D₀.toSeqDom hk).gridSymms ρ' →

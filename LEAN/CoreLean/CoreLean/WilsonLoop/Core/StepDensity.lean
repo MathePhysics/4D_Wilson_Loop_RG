@@ -215,16 +215,20 @@ structure IsStepDensity {n : ℕ} (Rf : ∀ j (hj : j ≤ C.k), RTermFamily N (C
     (ϱ.term ℓ).ContainsEvalFamilies Φ.c Φ.Sp D hn Φ.Q₀ Φ.ρ Φ.roots
 
 /-- **The properties (iii) of the terms which a step creates** (Core, `thm:step-density`(iii)): the `𝐑`-terms and the regular terms have the rate `(23/20)κ`, the boundary terms the rate `(1 + 4β)κ`
-with `β = 1/32`, the bound of the `𝐑`-terms is `½ϱ_{n+1}`, and the backgrounds have the bounds of the terms which a step has just formed. -/
+with `β = 1/32`, the bound of the `𝐑`-terms is `½ϱ_{n+1}`, the `𝐑`-terms and the boundary terms are defined at the pairs of the larger sets `𝔈_{n+1}(X; ρ)`, and the backgrounds have the bounds of the terms which a step has just formed. -/
 structure IsFresh {n : ℕ} (hk : n < C.k) (Rf : ∀ j (hj : j ≤ C.k), RTermFamily N (C.pi j hj)) (ϱ : Density C G (n + 1)) : Prop where
   rTerm : (Rf (n + 1) hk).IsBounded G (fun X ↦ Φ.Sp.pairs (n + 1) ((Rf (n + 1) hk).sites X) (Φ.c.fR * Φ.c.α₀ (n + 1)) (Φ.c.fR * Φ.c.α₁ (n + 1)))
     (C.r (n + 1) hk) (Φ.c.ϱ (n + 1) / 2) (23 / 20 * Φ.c.κ)
+  /-- The `𝐑`-terms are defined at the pairs of `𝔈_{n+1}(X; ρ)` (`prop:chain-membership`(ii)). -/
+  rTerm_defined : ∃ r, ((Rf (n + 1) hk).castGrid Φ.D₀.size_eq_N0 (stepGrid Φ.D₀.toSeqDom hk) rfl).IsDefinedOnJoined (hj := hk) r Φ.Q₀ Φ.ρ Φ.roots .large
   regular : (ϱ.couplings.E (n + 1) hk).IsRegular G (Φ.Sp.regularPairs Φ.c (n + 1) hk) (Real.exp (9 / 4 * Φ.c.κ) * Φ.c.E₀) (23 / 20 * Φ.c.κ)
   regularC : (ϱ.couplings.Ec (n + 1) hk).IsRegularAlong G (Φ.Sp.derivedOver (n + 1) hk) (Φ.c.Ec (n + 1)) (23 / 20 * Φ.c.κ)
   boundary : ∀ ℓ, ∃ ρ : BoundaryRadii, ((ϱ.term ℓ).bFamily (Fin.last n)).IsBounded G ((ϱ.term ℓ).label.boundaryDomains (Fin.last n))
       (fun X ↦ Φ.Sp.layerPairsIn (n + 1) (ϱ.term ℓ).label.Ω (fun i ↦ Φ.c.fR * Φ.c.α₀ i) (fun i ↦ Φ.c.fR * Φ.c.α₁ i) (ϱ.term ℓ).label.support
         (((ϱ.term ℓ).bFamily (Fin.last n)).support X)) ((ϱ.term ℓ).label.rotationLayers (n + 1) hk) ρ ((ϱ.term ℓ).label.boundaryGeometry (n + 1) hk) (ϱ.term ℓ).formation.boundaryBonds
       ((ϱ.term ℓ).boundaryRotations Φ.c ρ (Fin.last n)) Φ.c.B₀ (9 / 8 * Φ.c.κ) ∧ ρ.rotation = Φ.c.rotationRadius ∧ ρ.field = Φ.c.boundaryFieldRadius
+  /-- The boundary terms are defined at the pairs of `𝔈_{n+1}(X; ρ)` (`prop:chain-membership`(ii)). -/
+  defined : ∀ ℓ, (ϱ.term ℓ).IsDefinedLast Φ.c Φ.D₀ hk Φ.Q₀ Φ.ρ Φ.roots Φ.τr (Φ.fluct (ϱ.term ℓ).formation)
   regularLayers : ∀ ℓ, (ϱ.term ℓ).HasRegularLayers Φ.c Φ.δd (Φ.layNew (n + 1))
 
 end StepFrame

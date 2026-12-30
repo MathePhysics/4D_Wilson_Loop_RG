@@ -119,12 +119,13 @@ structure IsNewFamilies {n : ℕ} (hk : n < C.k) (Rf : ∀ j (hj : j ≤ C.k), R
   second : Ec.IsRegularAlong G (torusOver Φ.D₀ hk (Φ.openOver Rf (n + 1))) (Φ.c.Ec (n + 1)) Φ.c.κ
   second_sum : Ec.SumCovariant Φ.c.hG hk Φ.c.a₀v (overPairs (torusOver Φ.D₀ hk (Φ.openOver Rf (n + 1))))
 
-/-- The bounds of the boundary terms which a step creates, with the rate `(1 + 4β)κ`, `β = 1/32`. -/
+/-- The bounds of the boundary terms which a step creates, with the rate `(1 + 4β)κ`, `β = 1/32`; they are defined at the pairs of `𝔈_{n+1}(X; ρ)`. -/
 def HasFreshBoundary {n : ℕ} (hk : n < C.k) (t : CoreTerm C G (n + 1)) : Prop :=
-  ∃ ρ : BoundaryRadii, (t.bFamily (Fin.last n)).IsBounded G (t.label.boundaryDomains (Fin.last n))
+  (∃ ρ : BoundaryRadii, (t.bFamily (Fin.last n)).IsBounded G (t.label.boundaryDomains (Fin.last n))
       (fun X ↦ Φ.Sp.layerPairsIn (n + 1) t.label.Ω (fun i ↦ Φ.c.fR * Φ.c.α₀ i) (fun i ↦ Φ.c.fR * Φ.c.α₁ i) t.label.support ((t.bFamily (Fin.last n)).support X))
       (t.label.rotationLayers (n + 1) hk) ρ (t.label.boundaryGeometry (n + 1) hk) t.formation.boundaryBonds
-      (t.boundaryRotations Φ.c ρ (Fin.last n)) Φ.c.B₀ (9 / 8 * Φ.c.κ) ∧ ρ.rotation = Φ.c.rotationRadius ∧ ρ.field = Φ.c.boundaryFieldRadius
+      (t.boundaryRotations Φ.c ρ (Fin.last n)) Φ.c.B₀ (9 / 8 * Φ.c.κ) ∧ ρ.rotation = Φ.c.rotationRadius ∧ ρ.field = Φ.c.boundaryFieldRadius) ∧
+    t.IsDefinedLast Φ.c Φ.D₀ hk Φ.Q₀ Φ.ρ Φ.roots Φ.τr (Φ.fluct t.formation)
 
 /-- **The term `e^{a𝒜}u` of a step from `t` keeps the invariance** (Core, `lem:collected-terms`(iii)): if `u` has no large fields, then neither has `t`, and if the measure of `t` is invariant under the
 symmetries which preserve the grid `𝗋_n`, then that of the new term is invariant under those which preserve `𝗋_{n+1}`. -/
@@ -160,6 +161,7 @@ theorem stepHolds_of_terms {n : ℕ} {hk : n < C.k} {Rf Rf' : ∀ j (hj : j ≤ 
     (hβc : ∃ βc, Φ.IsCoefficient (ϱ.couplings.extend n 0 0 E Ec).Ec (Φ.c.Ec (n + 1)) βc (n + 1) hk₀)
     (hR : (Rf' (n + 1) hk).IsBounded G (fun X ↦ Φ.Sp.pairs (n + 1) ((Rf' (n + 1) hk).sites X) (Φ.c.fR * Φ.c.α₀ (n + 1)) (Φ.c.fR * Φ.c.α₁ (n + 1)))
       (C.r (n + 1) hk) (Φ.c.ϱ (n + 1) / 2) (23 / 20 * Φ.c.κ))
+    (hRd : ∃ r, ((Rf' (n + 1) hk).castGrid Φ.D₀.size_eq_N0 (stepGrid Φ.D₀.toSeqDom hk) rfl).IsDefinedOnJoined (hj := hk) r Φ.Q₀ Φ.ρ Φ.roots .large)
     (ht : ∀ β βc : ℝ, Φ.IsCoefficient (ϱ.couplings.extend n 0 0 E Ec).E Φ.c.E₀ β (n + 1) hk₀ → Φ.IsCoefficient (ϱ.couplings.extend n 0 0 E Ec).Ec (Φ.c.Ec (n + 1)) βc (n + 1) hk₀ →
       ∀ t : CoreTerm C G n, Φ.IsStepTerm h.le_k Rf ϱ.couplings t →
         Φ.TermSplits hk hk₀ Rf' (ϱ.couplings.extend n β βc E Ec) ((Φ.s.g n ^ 2)⁻¹ - (Φ.s.g (n + 1) ^ 2)⁻¹ - β - βc) t) :
@@ -226,7 +228,7 @@ theorem stepHolds_of_terms {n : ℕ} {hk : n < C.k} {Rf Rf' : ∀ j (hj : j ≤ 
       · rw [hEco hj hne]; exact h.second_sum j hj hjn
       · obtain rfl : j = n := Nat.succ_injective h0
         rw [hEcn]; exact hE.second_sum
-  · refine ⟨hR, ?_, ?_, fun i => (hterm i.1 i.2).2.1, fun i => (hterm i.1 i.2).2.2⟩
+  · refine ⟨hR, hRd, ?_, ?_, fun i => (hterm i.1 i.2).2.1.1, fun i => (hterm i.1 i.2).2.1.2, fun i => (hterm i.1 i.2).2.2⟩
     · rw [hEn]; exact hE.regular_rate
     · rw [hEcn]; exact hE.regularC_rate
   · have hr : Sigma.fst ⁻¹' {ℓ} = Set.range (Sigma.mk (β := ι) ℓ) := (Set.range_sigmaMk ℓ).symm

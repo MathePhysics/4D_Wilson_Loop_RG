@@ -67,11 +67,11 @@ local notation "BBn" => (ℓn).partsFamily G (Fin.last n) ρc Sbn k (fun m => 1 
 fields consists of fields with the bounds of the outer variable of the step. -/
 theorem isDefined_stepFamily {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R₁} {hn₀ : n ≤ D₀.toSeqDom.k} (h : t.IsDensityTerm c Dc Sp) (h28 : 28 ≤ C.L) (hM1 : 1 ≤ C.eM)
     (hR24 : ∀ j ≤ n + 1, 24 ≤ C.R j) (hGc : IsClosed G.mats) (hle : G.carrier ≤ G.complexified) {hG : G.LieInput} {Q : PairSetting hG D₀.toSeqDom} {ρ : StepRadii} {𝓡 : Set (Root D₀.toSeqDom N)}
-    (hρ : ρ.IsValid N C.L) (hρ₂ : 0 < ρ.ρ₂ n) (hRM : 3 * (C.L : ℝ) ≤ ((S.seqDom.R * C.L ^ C.eM : ℕ) : ℝ)) {Da : ℕ} {θmv τ : ℕ → ℝ} {𝔉 : Set (ScaleForms N (SequenceAverages.N0 D₀.toSeqDom))}
+    (hρ : ρ.IsValid N C.L) (hρ₂ : 0 < ρ.ρ₂ n) (hRM : 3 * (C.L : ℝ) ≤ ((S.seqDom.R * C.L ^ C.eM : ℕ) : ℝ)) {τ : ℕ → ℝ} {𝔉 : Set (ScaleForms N (SequenceAverages.N0 D₀.toSeqDom))}
     -- the `𝐑`-terms and the gauges
     (hdefR : ∀ i : FinerIdx (S := D₀.toSeqDom) hn₀, 1 ≤ (i.1 : ℕ) → ∃ r, (t.action.rFam D₀ hn₀ i).IsDefinedOnJoined (hj := (Nat.lt_succ_iff.1 i.1.2).trans hn₀) r Q ρ 𝓡)
     {R : RTermFamily N (C.pi (n + 1) hk)} {𝔘R : (X : Finset (C.pi (n + 1) hk).Idx) → Set (PairOn N (R.sites X))} {ρR : CubeGrid C.size} {ϱ κR : ℝ} (hRb : R.IsBounded G 𝔘R ρR ϱ κR)
-    (hRo : R.HasOpenDomains G) (hw : R.width = 0) (hnew : ∃ r, (R.castGrid D₀.size_eq_N0 (stepGrid D₀.toSeqDom hk) rfl).IsDefinedOnJoined (hj := hk) r Q ρ 𝓡)
+    (hRo : R.HasOpenDomains G) (hw : R.width = 0) (hnew : ∃ r, (R.castGrid D₀.size_eq_N0 (stepGrid D₀.toSeqDom hk) rfl).IsDefinedOnJoined (hj := hk) r Q ρ 𝓡 .large)
     {𝔘o : (i : Fin n) → (X : Finset (C.pi (i + 1) (Nat.succ_le_of_lt (i.2.trans hk))).Idx) → Set (PairOn N ((t.rFamily i).sites X))} {ρo : Fin n → CubeGrid C.size} {ϱo : Fin n → ℝ} {κo : ℝ}
     (ho : ∀ i, (t.rFamily i).IsBounded G (𝔘o i) (ρo i) (ϱo i) κo) (hoo : ∀ i, (t.rFamily i).HasOpenDomains G)
     (hgaugeA : ∀ j ≤ n, ∀ A ⊆ t.label.support, ∀ U : Config N (SequenceAverages.N0 S.seqDom), (∀ μ x, U μ x ∈ G.carrier) → IsRegularIn hG S.seqDom τ j S.seqDom.Ω
@@ -104,14 +104,14 @@ theorem isDefined_stepFamily {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toSc
         S.newArgs hG Λ hmw hC k R (c.collection.depth C) (fun i => t.rFamily i) Q.βd t₀ (2 * ν₁ + ε) (γ₀ + ε) θ' (fun l => 2 * c.boundaryFieldRadius (l + 1)) g φ₁ φ₂ Nb 𝒟 X (cutForms (n + 1) (conjForms F)) p) →
           s ∈ (BBn).domain X F p)
     -- the arguments of the potentials near the joined pairs
-    (h𝒟 : ∀ fl ∈ 𝔉, (∀ l μ x, fl l μ x ∈ G.lie) → ∀ p {P : PairData D₀.toSeqDom N} {F : BaseForms N D₀.toSeqDom}, JoinedToReal G (formedSet Q ρ 𝓡 .strict) (P, F) → P.j = n + 1 →
+    (h𝒟 : ∀ fl ∈ 𝔉, (∀ l μ x, fl l μ x ∈ G.lie) → ∀ p {P : PairData D₀.toSeqDom N} {F : BaseForms N D₀.toSeqDom}, JoinedToReal G (formedSet Q ρ 𝓡 .large) (P, F) → P.j = n + 1 →
       (∀ l ≤ n + 1, P.Ω l = S.seqDom.Ω l) → P.X = C.toScales.toTorus (S.termSet k X) → IsRegularIn hG S.seqDom τ P.j P.Ω (S.newMargin k X) P.U →
       IsGoodAt (S := S.seqDom) (R' := D₀.toSeqDom.R) (hR' := D₀.toSeqDom.one_le_R) (Ω' := D₀.toSeqDom.Ω) (h0 := D₀.toSeqDom.Ω_zero) (h1 := D₀.toSeqDom.Ω_succ) (h2 := D₀.toSeqDom.Ω_top)
         (h3 := D₀.toSeqDom.cubes) (h4 := D₀.toSeqDom.sep) Q (𝒟 X (cutForms (n + 1) fl) p) (S.termSites k X) S.labelSites (S.readRecs Sbn k X) (S.fieldZone k X) (S.formZone k X) t₀ ν₁ γ₀
         ((t.newFamilyData σ S.hLR (BBn) X).lay (ℓn).toDomainSeq) ρc
         ((((ℓn).boundaryGeometry (n + 1) hk).castGrid eN (stepGrid S.seqDom hj) rfl).boundaryBondsIn ((t.newFamilyData σ S.hLR (BBn) X).bds (ℓn).toDomainSeq) (S.termSites k X))
-        {r | (fun x : Site C.size => r (x.cast eN)) ∈ (adn) X} P F) :
-    (t.newFamilyData σ S.hLR (BBn) X).IsDefined D₀ c Q ρ 𝓡 Da θmv τ 𝔉 (ℓn).Ω (n + 1) 1 := by
+        {r | (fun x : Site C.size => r (x.cast eN)) ∈ (adn) X} P F) (s₀ : PairSize) :
+    (t.newFamilyData σ S.hLR (BBn) X).IsDefinedOver D₀ c Q ρ 𝓡 τ 𝔉 (ℓn).Ω 1 s₀ := by
   -- the sites of the terms lie in the support of the label
   have hΛW : ∀ X : Finset (C.pi (n + 1) hk).Idx, (C.pi (n + 1) hk).unionSites X ⊆ (ℓn).innerΛ (n + 1) hk → R.sites X ⊆ (ℓn).support := fun X hX => by
     have e : R.sites X = (C.pi (n + 1) hk).unionSites X := congrArg (fun w => (C.pi (n + 1) hk).unionSites (Cubes.enlargeIter w X)) hw
@@ -123,9 +123,10 @@ theorem isDefined_stepFamily {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toSc
       ((ho i).width_eq.elim (fun h => h.trans_le (Nat.zero_le 3)) fun h => h.le)
   exact isDefined_newFamilyData (hj := hj) hle hρ k1.toIsBoundaryShape k3 hX k6 k5 rfl rfl rfl
     ((termPairSet_newTermPairs (Cubes.mem_domains.2 hXc) hRb hRo (hΛW X) ho hoo hoW).inter TermPairSet.univ) (𝒬s := univ) TermPairSet.univ rfl k9
-    (fun hP hPj hPΩ hPX hreg => ⟨⟨mem_newTermPairs_of_joined h hj h28 hM1 hR24 hle hρ hρ₂ hRM hdefR hw hnew hgaugeA hXc id hP hPj hPΩ hPX hreg, mem_univ _⟩, mem_univ _⟩)
+    (fun hP hPj hPΩ hPX hreg => ⟨⟨mem_newTermPairs_of_joined h hj h28 hM1 hR24 hle hρ hρ₂ hRM hdefR hw hnew hgaugeA hXc id (hP.large hρ (isSeparated_of_seqDom hj hPj hPΩ hRM)) hPj hPΩ hPX hreg, mem_univ _⟩, mem_univ _⟩)
     hΛ hθ hθr hτ hν hγ₀ hν1 (𝒟 := fun fl p => 𝒟 X (cutForms (n + 1) fl) p)
-    (fun fl hfl hlie p a ha hq => mem_stepSet hGc hε hθ hθ' (h𝔉 fl hfl hlie) ha hq) h𝒟
+    (fun fl hfl hlie p a ha hq => mem_stepSet hGc hε hθ hθ' (h𝔉 fl hfl hlie) ha hq)
+    fun fl hfl hlie p _ _ hP hPj hPΩ hPX hreg => h𝒟 fl hfl hlie p (hP.large hρ (isSeparated_of_seqDom hj hPj hPΩ hRM)) hPj hPΩ hPX hreg
 
 end HistoryTests.BoundaryChangeStep
 

@@ -122,7 +122,7 @@ theorem newArgs_ofBackground {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toSc
     {𝒟 : Finset (C.pi (n + 1) hk).Idx → ScaleForms N (SequenceAverages.N0 S.seqDom) → t.Pending → Set (RepArgs N (SequenceAverages.N0 S.seqDom) (n + 1))}
     {F : ScaleForms N C.size} (hF : StepOuter G g φ₁ φ₂ (Fin.last n) (S.outerRecs Λ hmw hC (Fin.last n)) Nb (fun l => Form1.cast eN (F l))) {p : t.Pending}
     -- the pair of the background
-    {P : PairData D₀.toSeqDom N} {F' : BaseForms N D₀.toSeqDom} (hP : (P, F') ∈ formedSet Q ρ 𝓡 .strict) (hPj : P.j = n + 1) (hΩ : ∀ l ≤ n + 1, P.Ω l = S.seqDom.Ω l)
+    {s₀ : PairSize} {P : PairData D₀.toSeqDom N} {F' : BaseForms N D₀.toSeqDom} (hP : (P, F') ∈ formedSet Q ρ 𝓡 s₀) (hPj : P.j = n + 1) (hΩ : ∀ l ≤ n + 1, P.Ω l = S.seqDom.Ω l)
     (hPX : P.X = C.toScales.toTorus (S.termSet k X)) (hPb : P.Ub = Config.cast eN U) (hPJ : P.J = _root_.CoreLean.current (aC S.seqDom) hG (Config.cast eN U)) (hPU : P.U = Config.cast eN U)
     (hA : ∀ μ y, F'.A μ y = 0) (hreg : IsRegularIn hG S.seqDom τ (n + 1) S.seqDom.Ω (S.newMargin k X) (Config.cast eN U))
     (hgood : ∀ {Rb : Fin (n + 1) → Set (Fin 4 × Site (SequenceAverages.N0 S.seqDom))} {Sb : ℕ → Set (Fin 4 × Site (SequenceAverages.N0 S.seqDom))} {ad : Set (Site (SequenceAverages.N0 S.seqDom) → GLN)},
@@ -202,14 +202,14 @@ theorem cast_cutForms {m m' : ℕ} [NeZero m] [NeZero m'] (e : m = m') (j : ℕ)
 has every clause of a density at the last scale, is defined at the joined pairs, and has at every background of the family the value of the new boundary term. -/
 theorem exists_newFamily {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R₁} {hn₀ : n ≤ D₀.toSeqDom.k} (hj : n + 1 ≤ S.seqDom.k) (h : t.IsDensityTerm c Dc Sp) (h28 : 28 ≤ C.L)
     (hM1 : 1 ≤ C.eM) (hR24 : ∀ j ≤ n + 1, 24 ≤ C.R j) (hGc : IsClosed G.mats) (hle : G.carrier ≤ G.complexified) {hG : G.LieInput} {Q : PairSetting hG D₀.toSeqDom} {ρ : StepRadii}
-    {𝓡 : Set (Root D₀.toSeqDom N)} (hρ : ρ.IsValid N C.L) (hρ₂ : 0 < ρ.ρ₂ n) (hRM : 3 * (C.L : ℝ) ≤ ((S.seqDom.R * C.L ^ C.eM : ℕ) : ℝ)) {Da : ℕ} {θmv τ : ℕ → ℝ}
+    {𝓡 : Set (Root D₀.toSeqDom N)} (hρ : ρ.IsValid N C.L) (hρ₂ : 0 < ρ.ρ₂ n) (hRM : 3 * (C.L : ℝ) ≤ ((S.seqDom.R * C.L ^ C.eM : ℕ) : ℝ)) {τ : ℕ → ℝ}
     {𝔉 : Set (ScaleForms N (SequenceAverages.N0 D₀.toSeqDom))} (h𝔉c : ∀ fl ∈ 𝔉, cutForms (n + 1) fl ∈ 𝔉) {k : ℕ} (hkR : k ≤ C.R (n + 1) / 8 + 4)
     -- the spaces of pairs
     {Pd : PairSpaceParams N C G} (hSp : ∀ i Ω Y a₀ a₁, Sp.layerPairs i Ω Y a₀ a₁ = layerPairSpace Pd Ω i Y a₀ a₁) (hQβ : Q.βd = Pd.βd) (hQB : Q.Br = Pd.Br) {A₀ A₁ : ℕ → ℝ}
-    (hα₀ : ∀ l ≤ n + 1, ρ.θ * layerFactor ρ.β (n + 1) l * ρ.ρ₀ l < layerFactor Pd.β (n + 1) l * A₀ l) (hα₁ : ∀ l ≤ n + 1, ρ.θ * layerFactor ρ.β (n + 1) l * ρ.ρ₁ l < layerFactor Pd.β (n + 1) l * A₁ l)
-    (hα₂ : ∀ l ≤ n + 1, ρ.θ * ρ.ρ₀ l ≤ A₀ l)
+    (hα₀ : ∀ l ≤ n + 1, ρ.factor .large (n + 1) l * ρ.ρ₀ l < layerFactor Pd.β (n + 1) l * A₀ l) (hα₁ : ∀ l ≤ n + 1, ρ.factor .large (n + 1) l * ρ.ρ₁ l < layerFactor Pd.β (n + 1) l * A₁ l)
+    (hα₂ : ∀ l ≤ n + 1, ρ.gaugeFactor .large * ρ.ρ₀ l ≤ A₀ l)
     (hgaugeN : ∀ X (U : Config N (SequenceAverages.N0 S.seqDom)), (∀ μ x, U μ x ∈ G.carrier) → IsRegularIn hG S.seqDom τ (n + 1) S.seqDom.Ω (S.newMargin k X) U →
-      LayerGauges S.seqDom G Q.Br S.seqDom.Ω (n + 1) (C.toScales.toTorus (S.termSet k X)) (fun l => ρ.θ * ρ.ρ₀ l) U)
+      LayerGauges S.seqDom G Q.Br S.seqDom.Ω (n + 1) (C.toScales.toTorus (S.termSet k X)) (fun l => ρ.gaugeFactor .large * ρ.ρ₀ l) U)
     (hgaugeA : ∀ j ≤ n, ∀ A ⊆ t.label.support, ∀ U : Config N (SequenceAverages.N0 S.seqDom), (∀ μ x, U μ x ∈ G.carrier) → IsRegularIn hG S.seqDom τ j S.seqDom.Ω
       (extSet S.seqDom (C.toScales.toTorus A) (24 * ((S.seqDom.L : ℝ) ^ S.seqDom.mM * sp S.seqDom.L S.seqDom.k j)) ∩
         latSupport S.seqDom (Site.cast eN '' (t.label.supportPlus : Set (Site C.size)))) U →
@@ -217,7 +217,7 @@ theorem exists_newFamily {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toScales
     -- the new regular terms, the new `𝐑`-terms, and the collected terms
     {E : RegularFamily N (C.pi (n + 1) hk) (C.cells (n + 1) hk)} {𝔘E : PairSets N (C.pi (n + 1) hk)} {E₀ κE : ℝ} (hE : E.IsReadRegular G 𝔘E E₀ κE) (hE₀ : 0 ≤ E₀)
     {R : RTermFamily N (C.pi (n + 1) hk)} {𝔘R : (X : Finset (C.pi (n + 1) hk).Idx) → Set (PairOn N (R.sites X))} {ρR : CubeGrid C.size} {ϱ κR : ℝ} (hRb : R.IsBounded G 𝔘R ρR ϱ κR)
-    (hRo : R.HasOpenDomains G) (hϱ : 0 ≤ ϱ) (hw : R.width = 0) (hnew : ∃ r, (R.castGrid D₀.size_eq_N0 (stepGrid D₀.toSeqDom hk) rfl).IsDefinedOnJoined (hj := hk) r Q ρ 𝓡)
+    (hRo : R.HasOpenDomains G) (hϱ : 0 ≤ ϱ) (hw : R.width = 0) (hnew : ∃ r, (R.castGrid D₀.size_eq_N0 (stepGrid D₀.toSeqDom hk) rfl).IsDefinedOnJoined (hj := hk) r Q ρ 𝓡 .large)
     {𝔘o : (i : Fin n) → (X : Finset (C.pi (i + 1) (Nat.succ_le_of_lt (i.2.trans hk))).Idx) → Set (PairOn N ((t.rFamily i).sites X))} {ρo : Fin n → CubeGrid C.size} {ϱo : Fin n → ℝ} {κo : ℝ}
     (ho : ∀ i, (t.rFamily i).IsBounded G (𝔘o i) (ρo i) (ϱo i) κo) (hoo : ∀ i, (t.rFamily i).HasOpenDomains G) (hϱo : ∀ i, 0 ≤ ϱo i)
     (hdefR : ∀ i : FinerIdx (S := D₀.toSeqDom) hn₀, 1 ≤ (i.1 : ℕ) → ∃ r, (t.action.rFam D₀ hn₀ i).IsDefinedOnJoined (hj := (Nat.lt_succ_iff.1 i.1.2).trans hn₀) r Q ρ 𝓡)
@@ -270,7 +270,7 @@ theorem exists_newFamily {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toScales
       (∀ X ∈ (ℓn).boundaryDomains (Fin.last n), ¬ (BBn).PendingFree X → ((ℓn).bdRelics (Fin.last n) X).Nonempty) ∧
       (BBn).ReadsOn ((ℓn).boundaryDomains (Fin.last n)) (ℓn).support ∧
       (BBn).ReadsRotatedFields G ((ℓn).boundaryDomains (Fin.last n)) (fun X => ((ℓn).bdRelics (Fin.last n) X).biUnion C.relicAnchors) ∧ (BBn).IsRealOnReal G) ∧
-      (∀ X ∈ (ℓn).boundaryDomains (Fin.last n), (t.newFamilyData σ S.hLR (BBn) X).IsDefined D₀ c Q ρ 𝓡 Da θmv τ 𝔉 (ℓn).Ω (n + 1) 1) ∧
+      (∀ X ∈ (ℓn).boundaryDomains (Fin.last n), ∀ s₀, (t.newFamilyData σ S.hLR (BBn) X).IsDefinedOver D₀ c Q ρ 𝓡 τ 𝔉 (ℓn).Ω 1 s₀) ∧
       (∀ X ∈ (ℓn).boundaryDomains (Fin.last n), ∀ F p, ∀ s ∈ (BBn).domain X F p,
         s.1 ∈ newTermPairs (Λi := (ℓn).innerΛ (n + 1) hk) R ℓn (c.collection.depth C) (fun i => t.rFamily i) X ((ℓn).boundarySupport (n + 1) hk 0 k X)) ∧
       ∀ X ∈ (ℓn).boundaryDomains (Fin.last n), ∀ ω,
@@ -291,7 +291,7 @@ theorem exists_newFamily {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toScales
       ((ho i).width_eq.elim (fun h => h.trans_le (Nat.zero_le 3)) fun h => h.le)
   -- the conditions on the arguments hold near the joined pairs
   have good : ∀ (X : Finset (C.pi (n + 1) hk).Idx) (fl : ScaleForms N (SequenceAverages.N0 S.seqDom)), fl ∈ 𝔉 → (∀ l μ x, fl l μ x ∈ G.lie) → ∀ (p : t.Pending) {P : PairData D₀.toSeqDom N}
-        {F : BaseForms N D₀.toSeqDom}, JoinedToReal G (formedSet Q ρ 𝓡 .strict) (P, F) → P.j = n + 1 → (∀ l ≤ n + 1, P.Ω l = S.seqDom.Ω l) →
+        {F : BaseForms N D₀.toSeqDom}, JoinedToReal G (formedSet Q ρ 𝓡 .large) (P, F) → P.j = n + 1 → (∀ l ≤ n + 1, P.Ω l = S.seqDom.Ω l) →
         P.X = C.toScales.toTorus (S.termSet k X) → IsRegularIn hG S.seqDom τ P.j P.Ω (S.newMargin k X) P.U →
       ∀ {Rb : Fin (n + 1) → Set (Fin 4 × Site (SequenceAverages.N0 S.seqDom))} {Sb : ℕ → Set (Fin 4 × Site (SequenceAverages.N0 S.seqDom))} {ad : Set (Site (SequenceAverages.N0 S.seqDom) → GLN)},
       (∀ l : Fin (n + 1), S.readRecs Sbn k X l ⊆ Rb l) → (∀ l, Rb l ⊆ Sb (l + 1)) → (∀ r ∈ ad, (fun x : Site C.size => r (x.cast eN)) ∈ (adn) X) →
@@ -313,7 +313,8 @@ theorem exists_newFamily {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toScales
               (cutForms (n + 1) (F ω)) (p ω) := fun X hX ω => by
     obtain ⟨P, F', hJ, hPj, hΩ, hPX, hPb, hPJ, hPU, hA⟩ := hbg ω
     have hsub : C.toScales.toTorus (S.termSet k X) ⊆ P.X := (Scales.toTorus_mono Finset.inter_subset_right).trans hPX
-    have hJ' := hJ.restrict_set (S := D₀.toSeqDom) h28 hρ (isSeparated_of_seqDom hj hPj hΩ hRM) hsub
+    have hsep := isSeparated_of_seqDom hj hPj hΩ hRM
+    have hJ' := (hJ.large hρ hsep).restrict_set (S := D₀.toSeqDom) h28 hρ hsep hsub
     have hr : IsRegularIn hG S.seqDom τ (n + 1) S.seqDom.Ω (S.newMargin k X) (Config.cast eN (U ω)) := (hreg ω).mono le_rfl (fun _ _ => subset_rfl) inter_subset_right
     have hr' : IsRegularIn hG S.seqDom τ P.j P.Ω (S.newMargin k X) P.U := by
       rw [hPj, hPU]
@@ -344,7 +345,7 @@ theorem exists_newFamily {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toScales
       have h1 := (hbn X hX ω).2 1 (fun _ => G.carrier.one_mem) (hone X)
       rwa [BdArgs.gauge_one] at h1⟩)
   refine ⟨Dat, val, ⟨⟨k1, k2, k3⟩, k4, k5, k6, k7⟩, fun X hX => isDefined_stepFamily (hj := hj) h h28 hM1 hR24 hGc hle hρ hρ₂ hRM hdefR hRb hRo hw hnew ho hoo hgaugeA hΛ hθ hθ' hε hθr hτ hν hγ₀ hν1 h𝔉
-    k1 k3 k5 k6 hX (hd X hX) (k9 X hX) fun fl hfl hlie p P F hP hPj hΩ hPX hr => good X fl hfl hlie p hP hPj hΩ hPX hr (fun _ => subset_rfl) readRecs_subset fun r hr => hr,
+    k1 k3 k5 k6 hX (hd X hX) (k9 X hX) (fun fl hfl hlie p P F hP hPj hΩ hPX hr => good X fl hfl hlie p hP hPj hΩ hPX hr (fun _ => subset_rfl) readRecs_subset fun r hr => hr),
     fun X hX F p s hs => (termPairSet_newTermPairs (Cubes.mem_domains.2 (hd X hX)) hRb hRo (hΛW X) ho hoo (hoW X)).of_normal (k8 X hX F p s hs).1.1, fun X hX ω => ?_⟩
   have hm : ((PairOn.ofCurrent (aC S.seqDom) hG ((ℓn).boundarySupport (n + 1) hk 0 k X) (U ω), 1, hb ω) : BdArgs N C.size (n + 1) _) ∈ (BBn).domain X (F ω) (p ω) := by
     have h1 : ∀ u : Site C.size → GLN, (∀ x, u x ∈ G.carrier) → u * 1 ∈ (adn) X → _ := fun u hu hua => (hbn X hX ω).2 u hu (mul_one u ▸ hua)

@@ -130,9 +130,10 @@ theorem hasFreshBoundary_of_eq {Φ : StepFrame C G} {hk : n < C.k} {u : CoreTerm
     {ad : Finset (C.pi ((Fin.last n : Fin (n + 1)) + 1) (u.label.succ_le_k (Fin.last n))).Idx → Set (Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ)} (eB : u.bFamily (Fin.last n) = B)
     (hB : B.IsBounded G (u.label.boundaryDomains (Fin.last n)) (fun X ↦ Φ.Sp.layerPairsIn (n + 1) u.label.Ω (fun i ↦ Φ.c.fR * Φ.c.α₀ i) (fun i ↦ Φ.c.fR * Φ.c.α₁ i) u.label.support (B.support X))
       (u.label.rotationLayers (n + 1) hk) ρ (u.label.boundaryGeometry (n + 1) hk) u.formation.boundaryBonds ad Φ.c.B₀ (9 / 8 * Φ.c.κ))
-    (had : ad = u.boundaryRotations Φ.c ρ (Fin.last n)) (h1 : ρ.rotation = Φ.c.rotationRadius) (h2 : ρ.field = Φ.c.boundaryFieldRadius) : Φ.HasFreshBoundary hk u := by
+    (had : ad = u.boundaryRotations Φ.c ρ (Fin.last n)) (h1 : ρ.rotation = Φ.c.rotationRadius) (h2 : ρ.field = Φ.c.boundaryFieldRadius)
+    (hd : u.IsDefinedLast Φ.c Φ.D₀ hk Φ.Q₀ Φ.ρ Φ.roots Φ.τr (Φ.fluct u.formation)) : Φ.HasFreshBoundary hk u := by
   subst eB had
-  exact ⟨ρ, hB, h1, h2⟩
+  exact ⟨⟨ρ, hB, h1, h2⟩, hd⟩
 
 /-- **The background of the step lies in the domains of all terms of the new action** (`prop:membership-background`), for new families `R` and `B` whose terms are defined at the joined pairs. -/
 theorem backgroundIn_newTerm (hs : StepFrame.IsSplitSetting Φ.c D f T 𝒲.B t') {Q : Set (t.stepTermField Φ.c f T Ω R Λ)} {hn₀ : n ≤ Φ.D₀.toSeqDom.k} (ht : Φ.IsStepTerm hn₀ Rf D t)
@@ -284,14 +285,16 @@ theorem RegionPolymers.exists_boundaryFamily {𝒯 : TorusStep 𝒲 hk Rf D} {hs
     refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_right (𝒲.classes.collected_le n hk) (Real.exp_pos _).le)
     rw [Finset.sum_mul]
     exact Finset.sum_congr rfl fun i _ => by rw [ite_mul, zero_mul]
-  obtain ⟨Dat, val, ⟨⟨h1, h2, h3⟩, h4, h5, h6, h7⟩, h8, hT, h9⟩ := HistoryTests.BoundaryChangeStep.exists_newFamily (S := S₀) (D₀ := Φ.D₀) (hn₀ := hn₀) (k := kR) (Q := Φ.Q₀) (ρ := Φ.ρ) (𝓡 := Φ.roots) (Da := Φ.Da)
-    (θmv := Φ.θmv) (τ := Φ.τr) (𝔉 := Φ.fluct (t.formation.step hk (.ofCascade Ω R Λ) T.hLR)) (Pd := Φ.Pd) (A₀ := fun i => Φ.c.fR * Φ.c.α₀ i) (A₁ := fun i => Φ.c.fR * Φ.c.α₁ i)
+  obtain ⟨Dat, val, ⟨⟨h1, h2, h3⟩, h4, h5, h6, h7⟩, h8, hT, h9⟩ := HistoryTests.BoundaryChangeStep.exists_newFamily (S := S₀) (D₀ := Φ.D₀) (hn₀ := hn₀) (k := kR) (Q := Φ.Q₀) (ρ := Φ.ρ) (𝓡 := Φ.roots)
+    (τ := Φ.τr) (𝔉 := Φ.fluct (t.formation.step hk (.ofCascade Ω R Λ) T.hLR)) (Pd := Φ.Pd) (A₀ := fun i => Φ.c.fR * Φ.c.α₀ i) (A₁ := fun i => Φ.c.fR * Φ.c.α₁ i)
     (hj := hk) (h := ht.isTerm) (h28 := 𝒲.classes.le_L) (hM1 := hM1) (hR24 := fun j hj => 𝒲.R24 j (hj.trans hk)) (hGc := G.isClosed_mats) (hle := 𝒲.classes.complex) (hρ := 𝒲.classes.valid)
     (hρ₂ := 𝒲.pn.ρ₂_pos n hk) (hRM := 𝒲.three_mul_L_le)
     (h𝔉c := fun fl hl => Label.Formation.mem_fluctClass_congr (t.formation.step hk (.ofCascade Ω R Λ) T.hLR) (fun i hi => (congrArg (Form1.cast Φ.D₀.size_eq_N0.symm) (cutForms_of_le hi)).symm) hl)
     (hkR := by omega) (hSp := 𝒲.pn.layerPairs_eq) (hQβ := rfl) (hQB := rfl) (hα₀ := 𝒲.pn.radii₀ n hk) (hα₁ := 𝒲.pn.radii₁ n hk) (hα₂ := fun l hl => 𝒲.pn.gauge₀ l (hl.trans hk))
     (hgaugeN := fun X U hU hr => by
-      have h := 𝒲.pn.gauges (stepLabel T Ω R Λ) le_rfl hk ((stepLabel T Ω R Λ).boundarySupport (n + 1) hk 0 kR X) (fun _ _ => rfl) hU ⟨hr.plaq, hr.current⟩
+      have h := LayerGauges.mono_radii (zero_le_one.trans Φ.Q₀.one_le_Br)
+        (𝒲.pn.gauges (stepLabel T Ω R Λ) le_rfl hk ((stepLabel T Ω R Λ).boundarySupport (n + 1) hk 0 kR X) (fun _ _ => rfl) hU ⟨hr.plaq, hr.current⟩)
+        (r' := fun l => Φ.ρ.gaugeFactor .large * Φ.ρ.ρ₀ l) fun l _ => mul_le_mul_of_nonneg_right 𝒲.classes.valid.lt_one.le (𝒲.classes.valid.ρ₀_nonneg l)
       exact ⟨h.box_class, h.box_top⟩)
     (hgaugeA := fun j hj A hA U hU hr => by
       have h := 𝒲.pn.gauges t.label hj (hj.trans hk.le) A (Ω := (S₀).seqDom.Ω) (fun l hl => congrArg C.toScales.toTorus (Label.step_Ω_of_ne (.ofCascade Ω R Λ) T.hLR (by omega))) hU ⟨hr.plaq, hr.current⟩
@@ -385,7 +388,8 @@ theorem RegionPolymers.exists_boundaryFamily {𝒯 : TorusStep 𝒲 hk Rf D} {hs
     have h' : 0 ≤ 2 ^ 9 * ((C.L : ℝ) ^ C.eM) ^ 4 * (Φ.c.E₀ + Φ.c.Ec (n + 1) / 2) := mul_nonneg (by positivity) hE₀
     linarith only [h, h', P.bP_nonneg, P.bP_le, hEc, hϱn]
   refine ⟨φ, fun _ => _, fun y hy X hX => ((h9 X hX ⟨y, hy⟩).2).trans (Complex.ext ((Complex.ofReal_re _).trans (hre y hy _ X _)) ((Complex.ofReal_im _).trans (him y hy X).symm)), ?_,
-    hasFreshBoundary_of_eq (TermAction.extend_B_self _ _ _ _ _ _ _ hk) h1 ?_ rfl rfl, fun y hy => ?_, fun X hX => ⟨1, Or.inr rfl, h8 X hX⟩⟩
+    hasFreshBoundary_of_eq (TermAction.extend_B_self _ _ _ _ _ _ _ hk) h1 ?_ rfl rfl
+      (isDefinedLast_stepNewTerm hΛ Φ.c.collection φ (fun _ => 𝒯.Rn) _ _ fun X hX => h8 X hX .large), fun y hy => ?_, fun X hX => ⟨1, Or.inr rfl, (h8 X hX .strict).isDefined _ _ _⟩⟩
   · refine lastClauses_of_eq (TermAction.extend_cutoff_self _ _ _ _ _ _ _) (TermAction.extend_R_self _ _ _ _ _ _ _ hk) (TermAction.extend_B_self _ _ _ _ _ _ _ hk) hφ
       { hRn.1 with norm_le := fun X hX q hq => (hRn.1.norm_le X hX q hq).trans (mul_exp_linSize_le _ (half_le_self (𝒲.classes.ϱ_nonneg _)) (𝒲.classes.ϱ_nonneg _) (by linarith only [𝒲.κ_nonneg]) X) }
       hRn.2.1 (fun X q _ hr => 𝒯.Rn_im hr) (ad := fun X => (stepLabel T Ω R Λ).anchorRotations N (n + 1) ((C.pi (n + 1) hk).unionSites (enlargeIter 0 X)) fun m => 1 * (C.anchorConst * Φ.c.collection.ρ₂ m) * 2⁻¹ ^ (n + 1 - m))
@@ -399,7 +403,7 @@ theorem RegionPolymers.exists_boundaryFamily {𝒯 : TorusStep 𝒲 hk Rf D} {hs
       exact key _ (TermAction.extend_R_of_ne _ _ _ _ _ _ _ (by have := j.isLt; simp only [Fin.val_castSucc]; omega) _)
     · exact absurd h (by have := Φ.c.collection.one_le_depth (C := C) (n + 1); change ¬ (n + 1) + Φ.c.collection.depth C (n + 1) = n + 1; omega)
   · exact hrot _ _ rfl
-  · exact backgroundIn_newTerm (Q := P.Q) hs ht hf hΛ hR hW hε hεb h0 hm φ (fun _ => 𝒯.Rn) _ _ a P.w (RTermFamily.IsDefinedOnJoined.deep Φ.D₀ hk hRn.2.2) hRn.1.width_eq hRn.1.trivial_mem (fun X hX => ⟨1, Or.inr rfl, h8 X hX⟩) h5 hy _ (hF𝔉 y hy) (hF y hy) (hb' y hy)
+  · exact backgroundIn_newTerm (Q := P.Q) hs ht hf hΛ hR hW hε hεb h0 hm φ (fun _ => 𝒯.Rn) _ _ a P.w (RTermFamily.IsDefinedOnJoined.deep Φ.D₀ hk (hRn.2.2.of_large 𝒲.classes.valid .strict)) hRn.1.width_eq hRn.1.trivial_mem (fun X hX => ⟨1, Or.inr rfl, (h8 X hX .strict).isDefined _ _ _⟩) h5 hy _ (hF𝔉 y hy) (hF y hy) (hb' y hy)
 
 end Family
 
