@@ -53,18 +53,23 @@ theorem stayK_gauge (hγr : 0 ≤ F.γr) (hSb : Sb ⊆ bStarO S n) (hcx : G.carr
     show (0 : Mat) = Ad _ (0 : Mat)
     simp [Ad]
 
-/-- **The gauge invariance of the form of the components** (Core, `def:component-weight`(v), `lem:component-weight`(v)). -/
+/-- **The gauge invariance of the form of a component** (Core, `def:component-weight`(v), `lem:component-weight`(v)), at a function `f` on the bonds of the component `𝒳`. -/
 theorem weightForm_gauge (hγr : 0 ≤ F.γr) (hSb : Sb ⊆ bStarO S n) (hcx : G.carrier ≤ G.complexified) {u : Site (SequenceAverages.N0 (TT)) → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.carrier) {Ψ : A.outerI Sb → Quad (TT) N}
-    (hΨ : ∀ ι X, (A.outerω Sb ι).X ⊆ Yc X → Admissible A.hD F.RW (F.dom G γ (T := TT) n (hM := A.hM) (hR := A.hR)) (A.outerω Sb ι).X (Ψ ι) ∧ Admissible A.hD F.RW (F.dom G γ (T := TT) n (hM := A.hM) (hR := A.hR)) (A.outerω Sb ι).X ((Ψ ι).gauge u))
-    (f : LBond (TT) → Mat) : A.weightForm Sb comp Yc (fun ι => (Ψ ι).gauge u) ((dataKind (TT)).act u f) = A.weightForm Sb comp Yc Ψ f := by
+    {X : κc} (hΨ : ∀ ι, (A.outerω Sb ι).X ⊆ Yc X → Admissible A.hD F.RW (F.dom G γ (T := TT) n (hM := A.hM) (hR := A.hR)) (A.outerω Sb ι).X (Ψ ι) ∧ Admissible A.hD F.RW (F.dom G γ (T := TT) n (hM := A.hM) (hR := A.hR)) (A.outerω Sb ι).X ((Ψ ι).gauge u))
+    {f : LBond (TT) → Mat} (hf : ∀ c, comp c ≠ X → f c = 0) : A.weightForm Sb comp Yc (fun ι => (Ψ ι).gauge u) ((dataKind (TT)).act u f) = A.weightForm Sb comp Yc Ψ f := by
   have hI := F.δI_pos
   unfold weightForm
   refine sum_congr rfl fun c _ => ?_
+  have h5 : (dataKind (N := N) (TT)).act u f c = Ad (u (cm c)) (f c) := rfl
+  by_cases hcX : comp c = X
+  swap
+  · rw [h5, hf c hcX]
+    simp only [Ad, mul_zero, zero_mul]
   obtain ⟨b, hb⟩ := A.stay_family (comp := comp) (Yc := Yc) hγr hSb (comp c)
   have hsum : Summable fun ι => A.stayK Sb comp Yc (comp c) ι (Ψ ι) f c := by
     refine Summable.of_norm_bounded (hb.summable_termSize A.hsep (show 0 ≤ F.δI / 2 / 2 by linarith only [hI]) f c) fun ι => ?_
     by_cases hX : (A.outerω Sb ι).X ⊆ Yc (comp c)
-    · exact hb.norm_apply_le A.hRM ι (hΨ ι _ hX).1 f c
+    · exact hb.norm_apply_le A.hRM ι (hΨ ι (hcX ▸ hX)).1 f c
     · have h2 : restrBonds (∅ : Set (LBond (TT))) f = 0 := funext fun c' => by rw [restr_apply]; exact ite_eq_right (Set.notMem_empty _)
       have h1 : A.stayK Sb comp Yc (comp c) ι (Ψ ι) f c = 0 := by
         show restrBonds {c' | comp c' = comp c} (A.outerK Sb ι (Ψ ι) (restrBonds (if (A.outerω Sb ι).X ⊆ Yc (comp c) then {c' | comp c' = comp c} else ∅) f)) c = 0
@@ -74,9 +79,8 @@ theorem weightForm_gauge (hγr : 0 ≤ F.γr) (hSb : Sb ⊆ bStarO S n) (hcx : G
   have hAd (X Y : Mat) : ntr (Ad (u (cm c)) X * Ad (u (cm c)) Y) = ntr (X * Y) := by
     rw [ntr_Ad_mul, Ad_inv_Ad]
   have h4 : ∀ ι, A.stayK Sb comp Yc (comp c) ι ((Ψ ι).gauge u) ((dataKind (TT)).act u f) c = RelativeAverage.AdL (u (cm c)) (A.stayK Sb comp Yc (comp c) ι (Ψ ι) f c) := fun ι =>
-    congrFun (A.stayK_gauge hγr hSb hcx hu (hΨ ι (comp c)) f) c
+    congrFun (A.stayK_gauge hγr hSb hcx hu (hcX ▸ hΨ ι) f) c
   have h3 := (tsum_congr h4).trans ((RelativeAverage.AdL (u (cm c))).map_tsum hsum).symm
-  have h5 : (dataKind (N := N) (TT)).act u f c = Ad (u (cm c)) (f c) := rfl
   rw [h3, h5, RelativeAverage.AdL_apply, hAd]
 
 end ActStep

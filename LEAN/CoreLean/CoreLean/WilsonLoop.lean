@@ -3475,6 +3475,8 @@ public import CoreLean.WilsonLoop.Core.WalkTermFamilyReal
 public import CoreLean.WilsonLoop.Core.WallConnectedSets
 public import CoreLean.WilsonLoop.Core.WallGraph
 public import CoreLean.WilsonLoop.Core.WeightChangePotentials
+public import CoreLean.WilsonLoop.Core.WeightFormAverage
+public import CoreLean.WilsonLoop.Core.WeightFormCubes
 public import CoreLean.WilsonLoop.Core.WeightFormGauge
 public import CoreLean.WilsonLoop.Core.WeightFormOnCube
 public import CoreLean.WilsonLoop.Core.WeightLink
