@@ -529,6 +529,7 @@ public import CoreLean.WilsonLoop.Core.ChainFirstSetting
 public import CoreLean.WilsonLoop.Core.ChainFirstTrivial
 public import CoreLean.WilsonLoop.Core.ChainGaugeParameter
 public import CoreLean.WilsonLoop.Core.ChainGauged
+public import CoreLean.WilsonLoop.Core.ChainHaarBlock
 public import CoreLean.WilsonLoop.Core.ChainHalfData
 public import CoreLean.WilsonLoop.Core.ChainHalfDataGauge
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
