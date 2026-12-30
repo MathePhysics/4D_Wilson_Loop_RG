@@ -1932,6 +1932,7 @@ public import CoreLean.WilsonLoop.Core.MeanTransportsOne
 public import CoreLean.WilsonLoop.Core.MembershipTwist
 public import CoreLean.WilsonLoop.Core.MidpointPhase
 public import CoreLean.WilsonLoop.Core.MinimalBackgroundBase
+public import CoreLean.WilsonLoop.Core.MinimalDirection
 public import CoreLean.WilsonLoop.Core.MinimalOrbit
 public import CoreLean.WilsonLoop.Core.MinimalOrbitGauge
 public import CoreLean.WilsonLoop.Core.MinimalOrbitRegular
