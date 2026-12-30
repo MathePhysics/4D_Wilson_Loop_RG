@@ -53,6 +53,10 @@ structure IsComparisonMap {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [Ne
   form_mem : ∀ b ∈ rowPolydisc G (LBond D.toSeqDom) s, ∀ μ x, H b μ x ∈ G.lie
   /-- At real rows `w` has its values in `G`. -/
   gauge_mem : ∀ b ∈ rowPolydisc G (LBond D.toSeqDom) s, ∀ x, w b x ∈ G.carrier
+  /-- `D^*D` and the Laplacian of the difference of the forms at two rows, with the bound of `sub_le`. -/
+  sub_second_le : ∀ b₁ ∈ rowPolydiscC G (LBond D.toSeqDom) s, ∀ b₂ ∈ rowPolydiscC G (LBond D.toSeqDom) s, ∀ (μ : Fin 4) (x : Site S.size),
+    S.spacing (D.toDomSeq.sc x) ^ 3 * ‖Ds2 (S.spacing 0 : ℂ) V.toConfig (D1 (S.spacing 0 : ℂ) V.toConfig (H b₂ - H b₁)) μ x‖ + S.spacing (D.toDomSeq.sc x) ^ 3 * ‖Lap (S.spacing 0 : ℂ) V.toConfig ((H b₂ - H b₁) μ) x‖ ≤
+      C * retainedComparisonMoment D.toSeqDom δ univ (b₂ - b₁) (blockPoint (x.cast D.size_eq_N0))
 
 /-- **The maps of the comparison exist at a regular centre** (Core, `prop:comparison`): for the minimiser at complex data formed at the centre `Z`, over the minimiser of the data of `Z`, at the rows of the
 radius `s ≤ a₁/9`. -/
@@ -72,7 +76,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isComparisonMap [NeZero N] [Com
   have hsρ : s ≤ Q.ρ := by linarith
   have hin {b : LBond D.toSeqDom → Mat} (hb : b ∈ rowPolydiscC G (LBond D.toSeqDom) s) := rowPolydiscC_mono hsρ hb
   refine ⟨fun b ↦ Form1.cast hd.symm (φ b), fun b (x : Site S.size) ↦ w b (x.cast hd), hmove, fun b₁ hb₁ b₂ hb₂ μ ν x ↦ ?_, fun b₁ hb₁ b₂ hb₂ x ↦ ?_, fun b hb μ x ↦ ?_, fun b hb x ↦ hφ.analyticOnNhd_gauge _ b (hin hb),
-    fun b hb μ x ↦ ?_, fun b hb x ↦ hφ.gauge_mem_carrier b ⟨hb.1, hb.2.trans hsρ⟩ _⟩
+    fun b hb μ x ↦ ?_, fun b hb x ↦ hφ.gauge_mem_carrier b ⟨hb.1, hb.2.trans hsρ⟩ _, fun b₁ hb₁ b₂ hb₂ μ x ↦ ?_⟩
   · obtain ⟨H, hH⟩ : ∃ H, H = Form1.cast hd.symm (φ b₂ - φ b₁) := ⟨_, rfl⟩
     have hHc : φ b₂ - φ b₁ = Form1.cast hd H := by rw [hH, Form1.cast_cast, Form1.cast_rfl]
     have hsub (μ) (x) : Form1.cast hd.symm (φ b₂) μ x - Form1.cast hd.symm (φ b₁) μ x = H μ x := by rw [hH]; simp only [Form1.cast_apply_eq, Pi.sub_apply]
@@ -90,6 +94,18 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isComparisonMap [NeZero N] [Com
     simpa only [Form1.cast_apply_eq] using h2
   · rw [Form1.cast_apply_eq]
     exact hφ.mem_lie b ⟨hb.1, hb.2.trans hsρ⟩ _ _
+  · obtain ⟨H, hH⟩ : ∃ H, H = Form1.cast hd.symm (φ b₂ - φ b₁) := ⟨_, rfl⟩
+    have hHc : φ b₂ - φ b₁ = Form1.cast hd H := by rw [hH, Form1.cast_cast, Form1.cast_rfl]
+    have hsub : Form1.cast hd.symm (φ b₂) - Form1.cast hd.symm (φ b₁) = H := by
+      rw [hH]
+      funext μ x
+      simp only [Form1.cast_apply_eq, Pi.sub_apply]
+    have h := hφ.sub_second_le b₁ (hin hb₁) b₂ (hin hb₂) (x.cast hd)
+    rw [D.sc_toSeqDom_cast, D.sp_toSeqDom, hHc] at h
+    simp only [PairConcrete.aC, D.a0_toSeqDom, Ds2_D1_cast, Lap_cast] at h
+    rw [hsub]
+    exact le_trans (add_le_add (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i ↦ Ds2 (S.spacing 0 : ℂ) _ (D1 (S.spacing 0 : ℂ) _ H) i x) μ) (pow_nonneg (S.spacing_pos _).le 3))
+      (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i ↦ Lap (S.spacing 0 : ℂ) _ (H i) x) μ) (pow_nonneg (S.spacing_pos _).le 3))) h
 
 namespace DomainSeq
 

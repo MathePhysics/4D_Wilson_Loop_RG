@@ -3,9 +3,11 @@ module
 public import CoreLean.WilsonLoop.Core.CarriedFactor
 public import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
 public import CoreLean.WilsonLoop.Core.GaugeActionAE
+public import CoreLean.WilsonLoop.Core.StepRunActionProof
 public import CoreLean.WilsonLoop.Core.StepTermComponentForm
+
 /-!
-# The step keeps the gauge invariance of a term — `lem:step-term` (statement)
+# The step keeps the gauge invariance of a term — `lem:step-term`
 
 A term of the run is invariant under the gauge transformations of its label, and so is its product
 with the carried factor (`GaugeAction.IsRunInvariant`).  This file states that the step `T` keeps
@@ -14,13 +16,11 @@ this property.  The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) uses it in 
 in the proof of `lem:stage-invariance`(ii), each time for the transformations which it needs there.
 The group `𝒢(ℓ)` of a label (`Label.gaugeGroup`), which contains them, is not in the Core.
 
-**The statement is a `sorry`, on purpose.**  It belongs to the section "The Step on a Term" of the
-Core, which the upstream maintainers are formalising.  It is to be replaced by their statement, or
-derived from it.  It has a file of its own, so that this changes nothing else.
+The proof is in `Core/StepRunActionProof.lean`.
 
 ## Main statements
 
-* `Density.exists_isRunInvariant_stepComponentForm` (`sorry`): the step keeps the gauge invariance
+* `Density.exists_isRunInvariant_stepComponentForm`: the step keeps the gauge invariance
   of a term.
 
 ## References
@@ -53,10 +53,6 @@ integrand times a factor `W`, are invariant at almost every field, then every ne
 step makes of it has such an action of the group of the new label, in the component form which the
 step makes, with the factor `⟨W⟩` which the step carries.
 
-`sorry`.  The section "The Step on a Term" of the Core, to which `lem:step-term` belongs, is being
-formalised by the upstream maintainers.  This statement is to be replaced by theirs, or derived from
-it.
-
 The hypotheses are those of the Core which concern one term and one region `Ω_{n+1}`: the numbers
 satisfy the hypotheses of `prop:boundary-change` (`hB`, `hN`), `ϑ_n ≤ (π/2) C₁₂ ε_n` (`hϑ`), and the
 support of the new sequence contains `Λ_n ∩ Ω₁^∼` (`hΩ`); the label is separated (`hℓ`,
@@ -72,13 +68,8 @@ theorem exists_isRunInvariant_stepComponentForm (σ : ϱ.StepData c hk) (p : (ϱ
     (hℓ : (ϱ.term p.1).label.Separated) (hl : (σ.componentForm p.1).StateLocal)
     (hW : Measurable (W p.1)) {a : (σ.componentForm p.1).GaugeAction}
     (ha : a.IsRunInvariant (W p.1)) :
-    ∃ b : (stepComponentForm σ p).GaugeAction, b.IsRunInvariant (stepFactor W σ p) := by
-  -- The group of the new label lies in that of the old one, and the coordinates of the fluctuation
-  -- and their Jacobian are covariant.
-  have _ := @Label.gaugeGroup_step_le
-  have _ := @fluctCoord_gauge
-  have _ := @fluctJacobian_gauge
-  sorry
+    ∃ b : (stepComponentForm σ p).GaugeAction, b.IsRunInvariant (stepFactor W σ p) :=
+  exists_isRunInvariant_stepComponentForm_proof σ p hB hN hϑ hΩ hℓ hl hW ha
 
 end Density
 

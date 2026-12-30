@@ -59,7 +59,8 @@ theorem retained_support_two_moves (G : GaugeGroup N) (hGc : IsClosed G.mats) (h
         Z₂.gauge w₂ = (AverageHolo.moveC (Z₁.gauge w₁) (aC S • A)).gauge w ∧
         ∀ x : Fine[S], S.ef x ∈ S.Δy p.val →
           (a * ‖fun i => (K₂ - K₁) i x‖ + a^2 * ‖fun i => retainedBackgroundGradient U (K₂ - K₁) i x‖ ≤ η) ∧
-          a * ‖fun i => A i x‖ + ‖(w x : Mat) - 1‖ ≤ Ctm * η := by
+          a * ‖fun i => A i x‖ + ‖(w x : Mat) - 1‖ ≤ Ctm * η ∧
+          a^3 * ‖fun i => Ds2 (aC S) U (D1 (aC S) U (K₂ - K₁)) i x‖ + a^3 * ‖fun i => Lap (aC S) U ((K₂ - K₁) i) x‖ ≤ η := by
   obtain ⟨rGauge, Ctm, hrGauge, hCtm, hGeometry⟩ := retained_two_moves_block_gauge G hGc h hh
   refine ⟨rGauge, Ctm, hrGauge, hCtm, ?_⟩
   intro S hS hG U α hα hα' hU hPla W Ω hΩ V₀ D F₀ r rMove aV0 δ βb B₆ B₆' Cmm hr hδ hB₆ hCmm hRM hSum hRadius
@@ -92,6 +93,11 @@ theorem retained_support_two_moves (G : GaugeGroup N) (hGc : IsClosed G.mats) (h
     have h := (hSegment x (hCentre x hx)).1
     rw [hScale] at h
     exact h.trans (by dsimp only [η]; linarith only [mul_nonneg hC hM])
+  have hSecond (x : Fine[S]) (hx : S.ef x ∈ S.Δy p.val) :
+      a^3 * ‖fun i => Ds2 (aC S) U (D1 (aC S) U (K₂ - K₁)) i x‖ + a^3 * ‖fun i => Lap (aC S) U ((K₂ - K₁) i) x‖ ≤ η := by
+    have h := (hSegment x (hCentre x hx)).2.1
+    rw [hScale] at h
+    exact h.trans (by dsimp only [η]; linarith only [mul_nonneg hC hM])
   have hValue (x : Fine[S]) (hx : S.ef x ∈ S.Δy p.val) : a * ‖fun i => (K₂ - K₁) i x‖ ≤ η := by
     have h₀ : 0 ≤ a^2 * ‖fun i => retainedBackgroundGradient U (K₂ - K₁) i x‖ := by positivity
     linarith only [hFirst x hx, h₀]
@@ -110,7 +116,7 @@ theorem retained_support_two_moves (G : GaugeGroup N) (hGc : IsClosed G.mats) (h
       (CoreLean.RetainedVariational.complexCurrent_value_le_of_fieldNorm S U K₂ hK₂ i x).trans (min_le_right _ _)⟩
   have hGeo := hGeometry S hS U α hα hα' hU hPla p K₁ K₂ η hη
     (hFine K₁ hK₁) (hFine K₂ hK₂) (fun i x hx _ => hScaled i x hx) hValue
-  exact ⟨(hSegment z hz).2.2, hGeo.1, fun x hx => ⟨hFirst x hx, hGeo.2 x hx⟩⟩
+  exact ⟨(hSegment z hz).2.2, hGeo.1, fun x hx => ⟨hFirst x hx, hGeo.2 x hx, hSecond x hx⟩⟩
 
 end
 

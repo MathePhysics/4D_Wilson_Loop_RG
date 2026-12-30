@@ -200,6 +200,11 @@ structure IsSupportedComparisonOn (S : SeqDom) (hG : G.LieInput)
         sp S.L S.k (S.toDomSeq.sc x) ^ 2 *
           ‖fun i ↦ retainedBackgroundGradient U₀ (φ B₂ - φ B₁) i x‖ ≤
       2 * Q.B₆ * retainedComparisonMoment S Q.δ₂ Finset.univ (B₂ - B₁) (blockPoint x)
+  /-- The second differences of the difference of two forms, with the same bound. -/
+  sub_second_le : ∀ B₁ ∈ rowPolydiscC G (LBond S) Q.ρ, ∀ B₂ ∈ rowPolydiscC G (LBond S) Q.ρ, ∀ x,
+    sp S.L S.k (S.toDomSeq.sc x) ^ 3 * ‖fun i ↦ Ds2 (aC S) U₀ (D1 (aC S) U₀ (φ B₂ - φ B₁)) i x‖ +
+        sp S.L S.k (S.toDomSeq.sc x) ^ 3 * ‖fun i ↦ Lap (aC S) U₀ ((φ B₂ - φ B₁) i) x‖ ≤
+      2 * Q.B₆ * retainedComparisonMoment S Q.δ₂ Finset.univ (B₂ - B₁) (blockPoint x)
   /-- `U(B₂)` is `(e^{ia₀A}U(B₁))^w`, `w = w_{B₂}w_{B₁}⁻¹`, with a small form `A` and `w` near `id`
   (`lem:two-moves-comparison`). -/
   exists_relative_move : ∀ B₁ ∈ rowPolydiscC G (LBond S) Q.ρ, ∀ B₂ ∈ rowPolydiscC G (LBond S) Q.ρ,
@@ -272,6 +277,7 @@ theorem of_retainedBaseReblock {m : ℕ} {hm : m ≤ S.mM} {hC : RetainedBaseCel
   layerData_eq := h.layerData_eq
   size_le := h.size_le
   sub_size_le := h.sub_size_le
+  sub_second_le := h.sub_second_le
   exists_relative_move := h.exists_relative_move
   mem_lie := h.mem_lie
   minimalField := h.minimalField

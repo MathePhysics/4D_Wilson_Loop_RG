@@ -175,6 +175,7 @@ theorem IsSupportedComparisonOn.withB₆δ₂ (h : IsSupportedComparisonOn S hG 
     layerData_eq := h.layerData_eq
     size_le := fun B hB x ↦ (h.size_le B hB x).trans (hm B x)
     sub_size_le := fun B₁ hB₁ B₂ hB₂ x ↦ (h.sub_size_le B₁ hB₁ B₂ hB₂ x).trans (hm _ x)
+    sub_second_le := fun B₁ hB₁ B₂ hB₂ x ↦ (h.sub_second_le B₁ hB₁ B₂ hB₂ x).trans (hm _ x)
     exists_relative_move := fun B₁ hB₁ B₂ hB₂ ↦
       let ⟨A, hA, hle⟩ := h.exists_relative_move B₁ hB₁ B₂ hB₂
       ⟨A, hA, fun x ↦ (hle x).trans (mul_le_mul_of_nonneg_left (hm _ x) Q.Ctm_pos.le)⟩

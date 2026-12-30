@@ -52,7 +52,8 @@ def RetainedSupportTwoMovesAt (hG : G.LieInput) (W : Set (Fine[S])) (Ω : Set (T
       ∀ x : Fine[S], S.ef x ∈ S.Δy p.val →
         (a * ‖fun i => (K₂ - K₁) i x‖ +
           a^2 * ‖fun i => retainedBackgroundGradient U (K₂ - K₁) i x‖ ≤ η) ∧
-        a * ‖fun i => A i x‖ + ‖(w x : Mat) - 1‖ ≤ Ctm * η
+        a * ‖fun i => A i x‖ + ‖(w x : Mat) - 1‖ ≤ Ctm * η ∧
+        a^3 * ‖fun i => Ds2 (aC S) U (D1 (aC S) U (K₂ - K₁)) i x‖ + a^3 * ‖fun i => Lap (aC S) U ((K₂ - K₁) i) x‖ ≤ η
 
 /-- The common separation needed for the block charts and the weighted sum. -/
 def retainedSupportTwoMovesSeparation (L : ℕ) (δ : ℝ) : ℝ :=

@@ -100,6 +100,7 @@ theorem isSupportedComparisonOn_retainedSupportMovedForm {S : SeqDom} {hG : G.Li
       layerData_eq := hdata
       size_le := fun B hB x ↦ ?_
       sub_size_le := fun B₁ hB₁ B₂ hB₂ x ↦ ?_
+      sub_second_le := fun B₁ hB₁ B₂ hB₂ x ↦ ?_
       exists_relative_move := fun B₁ hB₁ B₂ hB₂ ↦ ?_
       mem_lie := hlie
       gauge_mem_carrier := hcarrier
@@ -119,12 +120,18 @@ theorem isSupportedComparisonOn_retainedSupportMovedForm {S : SeqDom} {hG : G.Li
     obtain rfl := hy y hyp
     rw [← hp, hB₆]
     exact (h x hx).1
+  · obtain ⟨p, hx, hp, hy⟩ := exists_mem_Δy_blockPoint x
+    obtain ⟨y, hyp, -, -, -, h⟩ := htwo B₁ B₂ hB₁.1 hB₂.1 hB₁.2 hB₂.2 Finset.univ
+      (fun c hc ↦ absurd (Finset.mem_univ c) hc) p
+    obtain rfl := hy y hyp
+    rw [← hp, hB₆]
+    exact (h x hx).2.2
   · choose y hy _ hmoves _ hsize using htwo B₁ B₂ hB₁.1 hB₂.1 hB₁.2 hB₂.2 Finset.univ
       (fun c hc ↦ absurd (Finset.mem_univ c) hc)
     refine ⟨_, hmoves (determiningBlockOfFine S 0), fun x ↦ ?_⟩
     obtain ⟨p, hx, hp, hyx⟩ := exists_mem_Δy_blockPoint x
     rw [← hp, ← hyx _ (hy p), hB₆]
-    exact (hsize p x hx).2
+    exact (hsize p x hx).2.1
 
 end RetainedVariational
 

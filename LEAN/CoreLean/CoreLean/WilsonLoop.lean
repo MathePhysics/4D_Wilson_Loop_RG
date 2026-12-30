@@ -935,6 +935,7 @@ public import CoreLean.WilsonLoop.Core.CurrentStepOneLoop
 public import CoreLean.WilsonLoop.Core.CurrentTaylor
 public import CoreLean.WilsonLoop.Core.CurrentTermDeterminant
 public import CoreLean.WilsonLoop.Core.CurrentTermSplit
+public import CoreLean.WilsonLoop.Core.CurrentTwoForms
 public import CoreLean.WilsonLoop.Core.CurrentVertexWard
 public import CoreLean.WilsonLoop.Core.CurrentWard
 public import CoreLean.WilsonLoop.Core.CurrentWindowLimit
@@ -1950,6 +1951,7 @@ public import CoreLean.WilsonLoop.Core.LumpedActionWeights
 public import CoreLean.WilsonLoop.Core.LumpedRealSmall
 public import CoreLean.WilsonLoop.Core.LumpedRelic
 public import CoreLean.WilsonLoop.Core.LumpedRelicBound
+public import CoreLean.WilsonLoop.Core.LumpedRotation
 public import CoreLean.WilsonLoop.Core.LumpedTerm
 public import CoreLean.WilsonLoop.Core.LumpedTermParts
 public import CoreLean.WilsonLoop.Core.MarkedActivity
@@ -3079,6 +3081,10 @@ public import CoreLean.WilsonLoop.Core.StepRemainderLocal
 public import CoreLean.WilsonLoop.Core.StepRemainderSum
 public import CoreLean.WilsonLoop.Core.StepRepReal
 public import CoreLean.WilsonLoop.Core.StepRestParts
+public import CoreLean.WilsonLoop.Core.StepRunAction
+public import CoreLean.WilsonLoop.Core.StepRunActionBoundary
+public import CoreLean.WilsonLoop.Core.StepRunActionProof
+public import CoreLean.WilsonLoop.Core.StepRunActionTests
 public import CoreLean.WilsonLoop.Core.StepRunInvariance
 public import CoreLean.WilsonLoop.Core.StepSeqLayers
 public import CoreLean.WilsonLoop.Core.StepSet
