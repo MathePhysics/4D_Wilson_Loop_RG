@@ -687,6 +687,7 @@ public import CoreLean.WilsonLoop.Core.ComplexDerivQuadratic
 public import CoreLean.WilsonLoop.Core.ComplexDerivSandwich
 public import CoreLean.WilsonLoop.Core.ComplexExponentIntegral
 public import CoreLean.WilsonLoop.Core.ComplexFDerivApply
+public import CoreLean.WilsonLoop.Core.ComplexGaugeTerm
 public import CoreLean.WilsonLoop.Core.ComplexGaugeTransformField
 public import CoreLean.WilsonLoop.Core.ComplexGaussian
 public import CoreLean.WilsonLoop.Core.ComplexGaussianBound
@@ -1813,6 +1814,8 @@ public import CoreLean.WilsonLoop.Core.LieFormExtendByZero
 public import CoreLean.WilsonLoop.Core.LieValuedAverages
 public import CoreLean.WilsonLoop.Core.LinearAverageOne
 public import CoreLean.WilsonLoop.Core.LinearGauge
+public import CoreLean.WilsonLoop.Core.LinearGaugeField
+public import CoreLean.WilsonLoop.Core.LinearGaugeHolder
 public import CoreLean.WilsonLoop.Core.LinearGaugeIdentities
 public import CoreLean.WilsonLoop.Core.LinearSize
 public import CoreLean.WilsonLoop.Core.LinearSizeBounds
@@ -2594,6 +2597,7 @@ public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.Core.SiteSets
 public import CoreLean.WilsonLoop.Core.SiteTranslationFinrank
 public import CoreLean.WilsonLoop.Core.SitesWithBlocksIn
+public import CoreLean.WilsonLoop.Core.SlowGaugeForms
 public import CoreLean.WilsonLoop.Core.SmallCouplings
 public import CoreLean.WilsonLoop.Core.SmallCubeAverages
 public import CoreLean.WilsonLoop.Core.SmallDomainAgreement
