@@ -97,10 +97,15 @@ theorem exists_norm_sum_cellTerm_le [NeZero N] [CompactSpace G.carrier] [Connect
       obtain ⟨hjn, hbY⟩ := h𝒮 j b hb
       obtain ⟨hE, hcov, hφ, href⟩ := hfam j hjn
       split_ifs with hlay
-      · refine (hterm C rfl hCe c hK Pp hp t.label hf hs hR (t.label.succ_le_k j) hjn T D hE hcov hφ hℓr hℓs href hU b β' hβ').1 fun x hx y hy => ?_
+      · refine (hterm C rfl hCe c hK Pp hp t.label hf hs hR (t.label.succ_le_k j) hjn.le T D hE hcov hφ hℓr hℓs href hU b β' hβ').1 fun x hx y hy => ?_
         have h1 := distGE_unionSites_enlargeIter (g := C.pi n t.label.ord_le) ((C.pi n t.label.ord_le).ballCubes ((C.pi (j + 1) (t.label.succ_le_k j)).centre b)
           ((t.label.cellReach (t.label.succ_le_k j) b + 2) * (C.pi (j + 1) (t.label.succ_le_k j)).side)) 0 1 x (siteBox_subset_unionSites_ballCubes hx) y (mem_compl.2 fun h => hy (hbY h))
         rw [one_mul, CubeSystem.pi_side] at h1
+        have h2 : 2 * (C.M * C.L ^ ((j : ℕ) + 1)) ≤ C.M * C.L ^ n := by
+          have h3 : C.L ^ ((j : ℕ) + 1) * C.L ≤ C.L ^ n := (pow_succ _ _).symm.trans_le (Nat.pow_le_pow_right C.L_pos hjn)
+          have h4 := Nat.mul_le_mul_left (C.L ^ ((j : ℕ) + 1)) (by omega : 2 ≤ C.L)
+          have h5 := Nat.mul_le_mul_left C.M (h4.trans h3)
+          exact (by ring : 2 * (C.M * C.L ^ ((j : ℕ) + 1)) = C.M * (C.L ^ ((j : ℕ) + 1) * 2)).trans_le h5
         omega
       · rw [T.cellTerm_eq_zero D hf hR hjn.le hφ c.hG (not_le.1 hlay), norm_zero]
     · exact (sites_subset_siteBox b).trans ((siteBox_mono _ (by
@@ -135,7 +140,7 @@ theorem exists_norm_sum_cellTerm_le [NeZero N] [CompactSpace G.carrier] [Connect
       refine (norm_sum_le _ _).trans ((sum_le_card_nsmul _ _ (B β' * ((C.L : ℝ) ^ (t.label.cellLayer (t.label.succ_le_k j) b - (j + 1)))⁻¹ ^ (4 + β')) fun z _ => ?_).trans ?_)
       · by_cases hjn : (j : ℕ) + 1 < n
         · obtain ⟨hE, hcov, hφ, href⟩ := hfam j hjn
-          refine (hterm C rfl hCe c hK Pp hp t.label hf hs hR (t.label.succ_le_k j) hjn T D hE hcov hφ hℓr hℓs href hU b β' hβ').2 z _ (filter_subset _ _) fun X' hX' x hx y hy => ?_
+          refine (hterm C rfl hCe c hK Pp hp t.label hf hs hR (t.label.succ_le_k j) hjn.le T D hE hcov hφ hℓr hℓs href hU b β' hβ').2.1 z _ (filter_subset _ _) fun X' hX' x hx y hy => ?_
           obtain ⟨hjn', hXY⟩ := h𝒯 j X' (mem_filter.1 hX').2
           have h1 := distGE_unionSites_enlargeIter (g := C.pi (j + 1) (t.label.succ_le_k j)) X' 0 3 x hx y
             (mem_compl.2 fun h => hy (hXY (CubeSystem.unionSites_enlargeIter_three_subset_scaleDomain hjn' t.label.ord_le X' h)))

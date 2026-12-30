@@ -14,7 +14,8 @@ component are read at the first configuration `c₁` of the chain of the body.  
 threshold of the couplings but a multiple of `a_⋆`.  Here `U` is any field with values in `G` which is regular inside a set `Y`, at the points of `Ω_i` in the unit `a_i` with a small
 constant, at a distance of one cube of `π_i` from the complement of `Y` (`Label.IsRegularInside`).  For such a field the cell term `T_□` of a cell of the scale `j` in the layer `i` is at most
 `B(β') M⁴ h^{4+β'}`, `h = a_j / a_i`, and the far terms at a base point of the cell are together at most `B(β') h^{4+β'}` (`exists_norm_cellTerm_le`).
-The configuration `c₁` satisfies the hypothesis on the body with the constant `2B₃a_⋆` (`Label.AreSmallOld.IsWilsonTailAt.isRegularInside`).  The terms of the scale `n` are not treated here.
+The configuration `c₁` satisfies the hypothesis on the body with the constant `2B₃a_⋆` (`Label.AreSmallOld.IsWilsonTailAt.isRegularInside`).  For the scale `n` itself, whose terms the core treats one by one, there are the bounds of any
+part of the regular terms at a base point and of the action of the coupling there; they are used with `Y` the whole lattice, at the background of the label, whose restriction to the body `c₁` is at the new background (`prop:chain-real`).
 -/
 
 @[expose] public section
@@ -147,25 +148,30 @@ theorem norm_weightedAction_mul_hat_le [NeZero N] {m : ℕ} [NeZero m] {c : Cube
     ring
 
 /-- **The terms of the lower scales at a field which is regular inside a set** (Core `prop:lumped-real`, "The terms attached to `Z`"; `eq:theorem-two` for one cell): beyond a block size there
-are a number `ᾱ > 0` and a function `B` of the exponent such that for a formed label of the order `n`, a scale `j < n`, and a field `U` which is regular inside `Y` with the constant `ᾱ`, a
-cell term of the scale `j` at a distance of at least `Ma_n` from the complement of `Y` is at most `B(β') M⁴ h^{4+β'}`, `h = a_j/a_i` with the layer `i` of the cell, and the far terms at a base
-point of a cell, with domains at a distance of at least `2Ma_j` from the complement of `Y`, are together at most `B(β') h^{4+β'}`. -/
+are a number `ᾱ > 0` and a function `B` of the exponent such that for a formed label of the order `n`, a scale `j ≤ n`, and a field `U` which is regular inside `Y` with the constant `ᾱ`, a
+cell term of the scale `j` at a distance of at least `Ma_n` and `2Ma_j` from the complement of `Y` is at most `B(β') M⁴ h^{4+β'}`, `h = a_j/a_i` with the layer `i` of the cell, and the far terms at a base
+point of a cell, with domains at a distance of at least `2Ma_j` from the complement of `Y`, are together at most `B(β') h^{4+β'}`; any part of the terms at a base
+point, and the action of the coupling there, are at most `B(β')`. -/
 theorem exists_norm_cellTerm_le [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) {L : ℕ} (hL : 49 ≤ L) {h : ℕ} (hLh : L = 2 * h + 1) (hh : 1 ≤ h) :
     ∃ Mc m₀ : ℕ, ∀ {P₀ : DerivedConstants G.lieInput_of_compactSpace L}, P₀.Good → PairGridGood G G.lieInput_of_compactSpace G.isClosed_mats G.isConnected_carrier h hh P₀ →
     ∀ {βd : ℝ}, βd ≤ P₀.βb → ∀ (Br : ℝ) (mc eM : ℕ), Mc ≤ L ^ mc → m₀ ≤ eM →
     ∀ {α₀ α₁ κ E₀ : ℝ}, 0 < α₀ → 0 < α₁ → polarisationKappa ≤ κ → 0 < E₀ → ∀ K₉ : ℝ, ∃ (ᾱ : ℝ) (B : ℝ → ℝ), 0 < ᾱ ∧ (∀ β', 0 ≤ B β') ∧
       ∀ C : CubeSystem, C.L = L → C.eM = eM → ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
       ∀ Pp : PairSpaceParams N C G, Pp.HasNumbers P₀ βd Br mc → ∀ {n : ℕ} (ℓ : Label C n), ℓ.Formation → ℓ.Separated → (∀ i ≤ n, 24 ≤ C.R i) →
-      ∀ {j : ℕ} (hj : j + 1 ≤ C.k), j + 1 < n → ∀ (T : TermAction N C P) (D : DensityCouplings N C),
+      ∀ {j : ℕ} (hj : j + 1 ≤ C.k), j + 1 ≤ n → ∀ (T : TermAction N C P) (D : DensityCouplings N C),
         (D.E (j + 1) hj).IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀) E₀ κ →
         c.IsCovariantFamily hj (D.E (j + 1) hj) → ℓ.IsCutoff (j + 1) hj (T.cutoff (j + 1)) →
       ∀ {ℓr : ℝ}, 32 * (C.M : ℝ) * C.L ^ C.k ≤ ℓr → ℓr ≤ C.size → c.IsRefCoeff K₉ ℓr hj (D.E (j + 1) hj) E₀ (D.β (j + 1)) →
       ∀ {Y : Finset (Site C.size)} {U : GField G C.size}, ℓ.IsRegularInside c.hG Y ᾱ U → ∀ (b : (C.pi (j + 1) hj).Idx), ∀ β' ∈ Set.Ioc 0 βd,
-        ((∀ x ∈ ℓ.lowerCellCube hj b, ∀ y ∉ Y, C.M * C.L ^ n ≤ dinf x y) →
+        ((∀ x ∈ ℓ.lowerCellCube hj b, ∀ y ∉ Y, C.M * C.L ^ n ≤ dinf x y ∧ 2 * (C.M * C.L ^ (j + 1)) ≤ dinf x y) →
           ‖T.cellTerm D ℓ (C.spacing 0 : ℂ) c.hG hj b U.toConfig‖ ≤ B β' * (C.M : ℝ) ^ 4 * ((C.L : ℝ) ^ (ℓ.cellLayer hj b - (j + 1)))⁻¹ ^ (4 + β')) ∧
-        ∀ z, ∀ s ⊆ ℓ.farDomains hj b z, (∀ X ∈ s, ∀ x ∈ (C.pi (j + 1) hj).unionSites X, ∀ y ∉ Y, 2 * (C.M * C.L ^ (j + 1)) ≤ dinf x y) →
+        (∀ z, ∀ s ⊆ ℓ.farDomains hj b z, (∀ X ∈ s, ∀ x ∈ (C.pi (j + 1) hj).unionSites X, ∀ y ∉ Y, 2 * (C.M * C.L ^ (j + 1)) ≤ dinf x y) →
           ‖∑ X ∈ s, (D.E (j + 1) hj X (PairOn.ofCurrent (C.spacing 0 : ℂ) c.hG _ U.toConfig) z - D.E (j + 1) hj X (PairOn.ofCurrent (C.spacing 0 : ℂ) c.hG _ 1) z)‖ ≤
-            B β' * ((C.L : ℝ) ^ (ℓ.cellLayer hj b - (j + 1)))⁻¹ ^ (4 + β') := by
+            B β' * ((C.L : ℝ) ^ (ℓ.cellLayer hj b - (j + 1)))⁻¹ ^ (4 + β')) ∧
+        (∀ z, ∀ s ⊆ ℓ.baseDomains hj z, (∀ X ∈ s, ∀ x ∈ (C.pi (j + 1) hj).unionSites X, ∀ y ∉ Y, 2 * (C.M * C.L ^ (j + 1)) ≤ dinf x y) →
+          ‖∑ X ∈ s, (D.E (j + 1) hj X (PairOn.ofCurrent (C.spacing 0 : ℂ) c.hG _ U.toConfig) z - D.E (j + 1) hj X (PairOn.ofCurrent (C.spacing 0 : ℂ) c.hG _ 1) z)‖ ≤ B β') ∧
+        ∀ z, (∀ x, (C.cells (j + 1) hj).hat z x ≠ 0 → ∀ μ ν : Fin 4, μ < ν → ∀ y ∈ plaqCorners x μ ν, ∀ y' ∉ Y, C.M * C.L ^ (j + 1) ≤ dinf y y') →
+          ‖(D.β (j + 1) : ℂ) * weightedAction (T.cutoff (j + 1) * (C.cells (j + 1) hj).hat z) U.toConfig‖ ≤ B β' := by
   obtain ⟨Mc, m₀, hcell⟩ := exists_hasLocalCellBound hsimple hL
   obtain ⟨m₂, hpair⟩ := exists_ofCurrent_mem_pairSpace (G := G) (by omega : 28 ≤ L) hLh hh
   refine ⟨Mc, max m₀ m₂, ?_⟩
@@ -187,8 +193,9 @@ theorem exists_norm_cellTerm_le [NeZero N] [CompactSpace G.carrier] [ConnectedSp
     have h1 : ᾱ ≤ 1 / (2 * (Real.sqrt N + 1)) := hᾱ ▸ (min_le_right _ _).trans (min_le_right _ _)
     rw [le_div_iff₀ (by positivity)] at h1
     linarith only [h1, hᾱ0]
-  refine ⟨ᾱ, fun β' => B₁ β' + regularTailBound L E₀ κ + 24 * (Cβ * E₀) * (L : ℝ) ^ 5, hᾱ0, fun β' => ?_, ?_⟩
+  refine ⟨ᾱ, fun β' => B₁ β' + regularTailBound L E₀ κ + 24 * (Cβ * E₀) * (L : ℝ) ^ 5 + 2 * E₀ * PolymerGrid.D7, hᾱ0, fun β' => ?_, ?_⟩
   · have h1 := (by positivity : 0 ≤ 24 * (Cβ * E₀)).trans (hB₁ β')
+    have h2 := PolymerGrid.D7_pos
     positivity
   intro C hCL hCe c hK Pp hp n ℓ hf hs hR j hj hjn T D hE hcov hφ ℓr hℓr hℓs href Y U hU b β' hβ'
   subst hCL
@@ -202,19 +209,17 @@ theorem exists_norm_cellTerm_le [NeZero N] [CompactSpace G.carrier] [ConnectedSp
   have hx45 : x₅ ^ 5 ≤ x₅ ^ (4 + β') := by
     rw [← Real.rpow_ofNat]
     exact Real.rpow_le_rpow_of_exponent_ge hx0 hx1 (by linarith only [hβ'.2, hβd1])
-  have hMn : 2 * (C.M * C.L ^ (j + 1)) ≤ C.M * C.L ^ n :=
-    calc 2 * (C.M * C.L ^ (j + 1)) ≤ C.L * (C.M * C.L ^ (j + 1)) := Nat.mul_le_mul_right _ (by omega)
-      _ = C.M * C.L ^ (j + 1 + 1) := by ring
-      _ ≤ _ := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos hjn)
+  have hD7 := PolymerGrid.D7_pos
+  have hL5 : 1 ≤ (C.L : ℝ) ^ 5 := one_le_pow₀ hL1
   -- the pairs of the field lie in the spaces
   have hmem : ∀ X : Finset (C.pi (j + 1) hj).Idx, (C.pi (j + 1) hj).unionSites X ⊆ ℓ.Λ (j + 1) → (∀ x ∈ (C.pi (j + 1) hj).unionSites X, ∀ y ∉ Y, 2 * (C.M * C.L ^ (j + 1)) ≤ dinf x y) →
       PairOn.ofCurrent (C.spacing 0 : ℂ) c.hG _ U.toConfig ∈ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀ := fun X hXΛ hXY => by
     obtain ⟨W, hW⟩ : ∃ W : Finset (Site C.size), ∀ y, y ∈ W ↔ ∃ x ∈ (C.pi (j + 1) hj).unionSites X, dinf x y ≤ C.M * C.L ^ (j + 1) := by
       classical
       exact ⟨univ.filter fun y => ∃ x ∈ (C.pi (j + 1) hj).unionSites X, dinf x y ≤ C.M * C.L ^ (j + 1), fun y => by simp⟩
-    obtain ⟨h1, h2⟩ := hU (j + 1) j.succ_pos hjn.le W (fun y hy => by
+    obtain ⟨h1, h2⟩ := hU (j + 1) j.succ_pos hjn W (fun y hy => by
       obtain ⟨x, hx, hxy⟩ := (hW y).1 hy
-      exact hf.mem_Ω_of_dinf_le hR hjn.le (hXΛ hx) (by omega)) fun y hy y' hy' => by
+      exact hf.mem_Ω_of_dinf_le hR hjn (hXΛ hx) (by omega)) fun y hy y' hy' => by
       obtain ⟨x, hx, hxy⟩ := (hW y).1 hy
       have h3 := hXY x hx y' hy'
       have h4 := dinf_triangle x y y'
@@ -233,7 +238,6 @@ theorem exists_norm_cellTerm_le [NeZero N] [CompactSpace G.carrier] [ConnectedSp
       exact PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le) hsb hsD
     have h3 := ℓ.exp_neg_cellReach_le (sub_pos.2 hκC) hj b
     rw [← hx₅] at h3
-    have hD7 := PolymerGrid.D7_pos
     refine (norm_sub_le _ _).trans ((add_le_add h1 h2).trans ?_)
     calc E₀ * Real.exp (-((κ - kappaC) * ℓ.cellReach hj b)) * PolymerGrid.D7 + E₀ * Real.exp (-((κ - kappaC) * ℓ.cellReach hj b)) * PolymerGrid.D7 =
           2 * (E₀ * Real.exp (-((κ - kappaC) * ℓ.cellReach hj b)) * PolymerGrid.D7) := by ring
@@ -242,15 +246,47 @@ theorem exists_norm_cellTerm_le [NeZero N] [CompactSpace G.carrier] [ConnectedSp
         unfold regularTailBound
         ring
       _ ≤ _ := mul_le_mul_of_nonneg_left hx45 htail
+  -- the action of the coupling at a base point
+  have hact : ∀ z, (∀ x, (C.cells (j + 1) hj).hat z x ≠ 0 → ∀ μ ν : Fin 4, μ < ν → ∀ y ∈ plaqCorners x μ ν, ∀ y' ∉ Y, C.M * C.L ^ (j + 1) ≤ dinf y y') →
+      ‖(D.β (j + 1) : ℂ) * weightedAction (T.cutoff (j + 1) * (C.cells (j + 1) hj).hat z) U.toConfig‖ ≤ 24 * (Cβ * E₀) := fun z hz => by
+    have h2 : ‖weightedAction (T.cutoff (j + 1) * (C.cells (j + 1) hj).hat z) U.toConfig‖ ≤ 96 * (Real.sqrt N * ᾱ) ^ 2 := by
+      refine norm_weightedAction_mul_hat_le hφ.nonneg hφ.le_one (by positivity) hᾱN fun x hx hx' μ ν hμν => ?_
+      have hxΛ : x ∈ ℓ.Λ (j + 1) := by_contra fun h => hx (hφ.eq_zero x h)
+      obtain ⟨h3, -⟩ := hU (j + 1) j.succ_pos hjn (plaqCorners x μ ν) (fun y hy => by
+        refine hf.mem_Ω_of_dinf_le hR hjn hxΛ ((dinf_le_one_of_mem_plaqCorners hμν.ne (mem_plaqCorners_self x μ ν) hy).trans ?_)
+        have : 0 < C.M * C.L ^ (j + 1) := Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
+        omega) fun y hy y' hy' => hz x hx' μ ν hμν y hy y' hy'
+      have h4 := h3 (x, μ, ν) (mem_plaquettesIn.2 ⟨hμν, subset_rfl⟩)
+      refine (norm_plaq_sub_one_le_sqrt_mul_plaqDev U (x, μ, ν)).trans ((mul_le_mul_of_nonneg_left h4 hN).trans_eq ?_)
+      have h5 := C.toScales.spacing_zero_div_sq_mul_pow (j + 1)
+      have h6 : ((C.L : ℝ) ^ 2) ^ (j + 1) = ((C.L : ℝ) ^ (j + 1)) ^ 2 := by rw [← pow_mul, ← pow_mul, mul_comm]
+      rw [h6] at h5
+      rw [Scales.cells_side, Nat.cast_pow, eq_div_iff (by positivity), ← mul_assoc, mul_assoc, h5, mul_one]
+    have h5 : |D.β (j + 1)| * ‖weightedAction (T.cutoff (j + 1) * (C.cells (j + 1) hj).hat z) U.toConfig‖ ≤ 24 * (Cβ * E₀) :=
+      calc _ ≤ Cβ * E₀ * (96 * (1 / 2) ^ 2) := mul_le_mul hβb (h2.trans (by gcongr)) (norm_nonneg _) hb0
+        _ = _ := by ring
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    exact h5
   have hxp : 0 ≤ x₅ ^ (4 + β') := by positivity
   rw [← hx₅]
+  have hb24 : 0 ≤ 24 * (Cβ * E₀) := by positivity
+  have hbL : 24 * (Cβ * E₀) ≤ 24 * (Cβ * E₀) * (C.L : ℝ) ^ 5 := le_mul_of_one_le_right hb24 hL5
+  have hE7 : 0 ≤ 2 * E₀ * PolymerGrid.D7 := by positivity
   refine ⟨fun hbY => ?_, fun z s hs' hsY => (hsum z s (hs'.trans (filter_subset _ _)) (fun X hX => (not_le.1 (mem_filter.1 (hs' hX)).2).le) hsY).trans
-    (mul_le_mul_of_nonneg_right (by have : 0 ≤ 24 * (Cβ * E₀) * (C.L : ℝ) ^ 5 := by positivity
-                                    linarith only [this, hB₁0]) hxp)⟩
+    (mul_le_mul_of_nonneg_right (by linarith only [hb24, hbL, hB₁0, hE7]) hxp), fun z s hsb hsY => ?_, fun z hz => (hact z hz).trans (by linarith only [hbL, hB₁0, hE7, htail])⟩
+  swap
+  · rw [sum_sub_distrib]
+    have hs0 : ∀ X ∈ s, (0 : ℝ) ≤ (C.pi (j + 1) hj).linSize X := fun X _ => linSize_nonneg X
+    have h1 := hE.norm_sum_baseDomains_le (a := C.spacing 0) (hG := c.hG) hκC.le hE₀.le (V := U.toConfig) (fun X hX => hmem X (mem_filter.1 (hsb hX)).2.2 (hsY X hX)) hsb hs0
+    have h2 := hE.norm_sum_baseDomains_le (a := C.spacing 0) (hG := c.hG) hκC.le hE₀.le (V := 1) (fun X _ => by
+      rw [PairOn.ofCurrent_one]
+      exact PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le) hsb hs0
+    rw [mul_zero, neg_zero, Real.exp_zero, mul_one] at h1 h2
+    exact (norm_sub_le _ _).trans ((add_le_add h1 h2).trans (by linarith only [hb24, hbL, hB₁0, htail]))
   have hcb : (C.pi (j + 1) hj).centre b ∈ ℓ.lowerCellCube hj b := mem_siteBox.2 (by rw [dinf_self]; exact Nat.zero_le _)
   rcases le_or_gt (j + 1 + 2) (ℓ.cellLayer hj b) with hge | hlt
   · -- the later layers
-    have hnear := hU.isRegularNearCell (by omega) (hj := hj) (b := b) (by omega) fun y hy => hbY _ hcb y hy
+    have hnear := hU.isRegularNearCell (by omega) (hj := hj) (b := b) (by omega) fun y hy => (hbY _ hcb y hy).1
     have hαle : ᾱ ≤ ᾱ₁ := hᾱ ▸ min_le_left _ _
     have ha := C.spacing_pos (ℓ.cellLayer hj b - 1)
     have h1 := hcell hcov b U (fun h => absurd h hge.not_gt) (fun _ => ⟨fun q hq => (hnear.1 q hq).trans (by gcongr), fun q hq => (hnear.2 q hq).trans (by gcongr)⟩) β' hβ'
@@ -258,8 +294,7 @@ theorem exists_norm_cellTerm_le [NeZero N] [CompactSpace G.carrier] [ConnectedSp
     refine h1.norm_localCellSum_le.trans ?_
     rw [← hx₅]
     gcongr
-    have : 0 ≤ 24 * (Cβ * E₀) * (C.L : ℝ) ^ 5 := by positivity
-    linarith only [this, htail]
+    linarith only [hb24, hbL, htail, hE7]
   · -- the first two layers
     have hh1 : 1 ≤ (C.L : ℝ) ^ 5 * x₅ ^ (4 + β') := by
       obtain ⟨e, he⟩ : ∃ e, e = ℓ.cellLayer hj b - (j + 1) := ⟨_, rfl⟩
@@ -277,7 +312,7 @@ theorem exists_norm_cellTerm_le [NeZero N] [CompactSpace G.carrier] [ConnectedSp
       rw [← CubeGrid.unionSites_singleton, CubeGrid.card_pointsIn_unionSites (C.cells_side_dvd_pi hj), card_singleton, one_mul, CubeSystem.pi_side, Scales.cells_side,
         Nat.mul_div_cancel _ (pow_pos C.L_pos _)]
     unfold TermAction.cellTerm
-    refine (norm_sum_le _ _).trans ((sum_le_card_nsmul _ _ ((B₁ β' + regularTailBound C.L E₀ κ + 24 * (Cβ * E₀) * (C.L : ℝ) ^ 5) * x₅ ^ (4 + β')) fun z hz => ?_).trans_eq ?_)
+    refine (norm_sum_le _ _).trans ((sum_le_card_nsmul _ _ ((B₁ β' + regularTailBound C.L E₀ κ + 24 * (Cβ * E₀) * (C.L : ℝ) ^ 5 + 2 * E₀ * PolymerGrid.D7) * x₅ ^ (4 + β')) fun z hz => ?_).trans_eq ?_)
     swap
     · rw [hcard, nsmul_eq_mul, Nat.cast_pow]
       ring
@@ -285,36 +320,19 @@ theorem exists_norm_cellTerm_le [NeZero N] [CompactSpace G.carrier] [ConnectedSp
     have h1 : ‖if (C.cells (j + 1) hj).centre z ∈ ℓ.innerΛ (j + 1) hj then ∑ X ∈ ℓ.nearDomains hj b z, (D.E (j + 1) hj X (PairOn.ofCurrent (C.spacing 0 : ℂ) c.hG _ U.toConfig) z -
         D.E (j + 1) hj X (PairOn.ofCurrent (C.spacing 0 : ℂ) c.hG _ 1) z) else 0‖ ≤ regularTailBound C.L E₀ κ * x₅ ^ (4 + β') := by
       split_ifs
-      · refine hsum z _ (filter_subset _ _) (fun X _ => ?_) fun X hX x hx y hy => hMn.trans (hbY x (Label.unionSites_subset_lowerCellCube hzb hX hx) y hy)
+      · refine hsum z _ (filter_subset _ _) (fun X _ => ?_) fun X hX x hx y hy => (hbY x (Label.unionSites_subset_lowerCellCube hzb hX hx) y hy).2
         rw [hreach, Nat.cast_zero]
         exact linSize_nonneg _
       · rw [norm_zero]
         positivity
-    have h2 : ‖weightedAction (T.cutoff (j + 1) * (C.cells (j + 1) hj).hat z) U.toConfig‖ ≤ 96 * (Real.sqrt N * ᾱ) ^ 2 := by
-      refine norm_weightedAction_mul_hat_le hφ.nonneg hφ.le_one (by positivity) hᾱN fun x hx hx' μ ν hμν => ?_
-      have hxΛ : x ∈ ℓ.Λ (j + 1) := by_contra fun h => hx (hφ.eq_zero x h)
-      obtain ⟨h3, -⟩ := hU (j + 1) j.succ_pos hjn.le (plaqCorners x μ ν) (fun y hy => by
-        refine hf.mem_Ω_of_dinf_le hR hjn.le hxΛ ((dinf_le_one_of_mem_plaqCorners hμν.ne (mem_plaqCorners_self x μ ν) hy).trans ?_)
-        have : 0 < C.M * C.L ^ (j + 1) := Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
-        omega) fun y hy y' hy' => by
-        have := hbY y (Label.plaqCorners_subset_lowerCellCube hzb hx' μ ν hy) y' hy'
-        omega
-      have h4 := h3 (x, μ, ν) (mem_plaquettesIn.2 ⟨hμν, subset_rfl⟩)
-      refine (norm_plaq_sub_one_le_sqrt_mul_plaqDev U (x, μ, ν)).trans ((mul_le_mul_of_nonneg_left h4 hN).trans_eq ?_)
-      have h5 := C.toScales.spacing_zero_div_sq_mul_pow (j + 1)
-      have h6 : ((C.L : ℝ) ^ 2) ^ (j + 1) = ((C.L : ℝ) ^ (j + 1)) ^ 2 := by rw [← pow_mul, ← pow_mul, mul_comm]
-      rw [h6] at h5
-      rw [Scales.cells_side, Nat.cast_pow, eq_div_iff (by positivity), ← mul_assoc, mul_assoc, h5, mul_one]
-    have h5 : |D.β (j + 1)| * ‖weightedAction (T.cutoff (j + 1) * (C.cells (j + 1) hj).hat z) U.toConfig‖ ≤ 24 * (Cβ * E₀) :=
-      calc _ ≤ Cβ * E₀ * (96 * (1 / 2) ^ 2) := mul_le_mul hβb (h2.trans (by gcongr)) (norm_nonneg _) hb0
-        _ = _ := by ring
-    have h8 : ‖(D.β (j + 1) : ℂ) * weightedAction (T.cutoff (j + 1) * (C.cells (j + 1) hj).hat z) U.toConfig‖ ≤ 24 * (Cβ * E₀) := by
-      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
-      exact h5
+    have h8 := hact z fun x hx' μ ν hμν y hy y' hy' => by
+      have := (hbY y (Label.plaqCorners_subset_lowerCellCube hzb hx' μ ν hy) y' hy').2
+      omega
     refine (norm_sub_le _ _).trans ((add_le_add h1 h8).trans ?_)
     have h6 := mul_le_mul_of_nonneg_left hh1 (by positivity : 0 ≤ 24 * (Cβ * E₀))
     have h7 := mul_nonneg hB₁0 hxp
-    linarith only [h6, h7]
+    have h9 := mul_nonneg hE7 hxp
+    linarith only [h6, h7, h9]
 
 end CoreLean.WilsonLoop
 

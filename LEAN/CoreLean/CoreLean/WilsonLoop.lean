@@ -855,6 +855,7 @@ public import CoreLean.WilsonLoop.Core.CriticalExpansionGrid
 public import CoreLean.WilsonLoop.Core.CriticalFields
 public import CoreLean.WilsonLoop.Core.CriticalFieldsClosed
 public import CoreLean.WilsonLoop.Core.CriticalMinimality
+public import CoreLean.WilsonLoop.Core.CriticalMove
 public import CoreLean.WilsonLoop.Core.CriticalOrbitGauge
 public import CoreLean.WilsonLoop.Core.CriticalPathLinear
 public import CoreLean.WilsonLoop.Core.CriticalRegular
@@ -4650,6 +4651,7 @@ public import CoreLean.WilsonLoop.Proof.IteratedAverage
 public import CoreLean.WilsonLoop.Proof.LargeFieldLimit
 public import CoreLean.WilsonLoop.Proof.LargeFieldMass
 public import CoreLean.WilsonLoop.Proof.LargeFieldSum
+public import CoreLean.WilsonLoop.Proof.LastLayerSum
 public import CoreLean.WilsonLoop.Proof.LatticeInvariance
 public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 public import CoreLean.WilsonLoop.Proof.LeadingWordStopping
@@ -4668,6 +4670,7 @@ public import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryWeight
 public import CoreLean.WilsonLoop.Proof.MatchedLabelComparison
+public import CoreLean.WilsonLoop.Proof.MovedRealPairSpace
 public import CoreLean.WilsonLoop.Proof.Normalisation
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 public import CoreLean.WilsonLoop.Proof.Observable
