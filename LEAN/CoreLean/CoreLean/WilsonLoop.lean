@@ -2469,6 +2469,7 @@ public import CoreLean.WilsonLoop.Core.ScalesCellCentres
 public import CoreLean.WilsonLoop.Core.ScalesDilation
 public import CoreLean.WilsonLoop.Core.ScalesPlaquetteFactor
 public import CoreLean.WilsonLoop.Core.SecondClassAction
+public import CoreLean.WilsonLoop.Core.SecondClassChain
 public import CoreLean.WilsonLoop.Core.SecondClassCosts
 public import CoreLean.WilsonLoop.Core.SecondClassFactor
 public import CoreLean.WilsonLoop.Core.SecondClassGain
@@ -2660,6 +2661,7 @@ public import CoreLean.WilsonLoop.Core.StageSumReal
 public import CoreLean.WilsonLoop.Core.StageTestAction
 public import CoreLean.WilsonLoop.Core.StageTestExponents
 public import CoreLean.WilsonLoop.Core.StageTests
+public import CoreLean.WilsonLoop.Core.StageVolume
 public import CoreLean.WilsonLoop.Core.StageZeroRegular
 public import CoreLean.WilsonLoop.Core.StarFormOperator
 public import CoreLean.WilsonLoop.Core.StarGammaFactor
