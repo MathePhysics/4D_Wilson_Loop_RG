@@ -501,12 +501,15 @@ public import CoreLean.WilsonLoop.Core.CentralJacobian
 public import CoreLean.WilsonLoop.Core.CentralPolymerLink
 public import CoreLean.WilsonLoop.Core.CentralTermLink
 public import CoreLean.WilsonLoop.Core.CentreComparison
+public import CoreLean.WilsonLoop.Core.CentredMinimiserComparison
+public import CoreLean.WilsonLoop.Core.CentredMinimiserGauge
 public import CoreLean.WilsonLoop.Core.CentredMinimiserMove
 public import CoreLean.WilsonLoop.Core.CentredMinimiserOffSupport
 public import CoreLean.WilsonLoop.Core.CentredMinimiserPairBound
 public import CoreLean.WilsonLoop.Core.CentredMinimiserPolydisc
 public import CoreLean.WilsonLoop.Core.CentredMinimiserReal
 public import CoreLean.WilsonLoop.Core.CentredMinimiserRegular
+public import CoreLean.WilsonLoop.Core.CentredMinimiserRelative
 public import CoreLean.WilsonLoop.Core.CentredMinimiserRestrict
 public import CoreLean.WilsonLoop.Core.CentredMinimiserSlice
 public import CoreLean.WilsonLoop.Core.ChainAtGaugedBackground
