@@ -267,7 +267,7 @@ theorem step_families {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mat
   have hlog : 4 * 3 * Real.log S.L ≤ δ / 2 * (S.L : ℝ) ^ S.mM := by
     rw [div_le_iff₀ (by linarith only [hδ])] at g4
     linarith only [g4]
-  obtain ⟨k1, k2, k3⟩ := hrest P hGeo (hP1 ▸ hw3) S.mM n Yc κp (by
+  obtain ⟨k1, k2, k3, -⟩ := hrest P hGeo (hP1 ▸ hw3) S.mM n Yc κp (by
       change (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM
       have h1 : (20 + 2 * RW) * S.L ≤ 27 * ((20 + 2 * RW) * S.L) + P₀.size.R_sf := h20.trans (Nat.le_add_right _ _)
       exact (Nat.mul_le_mul_right _ h1).trans g1)

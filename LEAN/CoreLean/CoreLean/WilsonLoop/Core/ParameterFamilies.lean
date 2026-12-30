@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.ParamLocalisationE
+public import CoreLean.ParamMonoG
 public import CoreLean.SF2
 public import CoreLean.SF4
 
@@ -50,7 +50,7 @@ local notation "Fine" T:max => Form1 N (SequenceAverages.N0 T)
 `prop:parameter-field`) of a sequence of domains `T`, for the parameters of the cubes of side
 `L^m a_n` with the radius `exp κ`: walk families for `H`, `H₀` and `G̃`, the numbers of the
 estimates, and the conclusions of `prop:parameter-field` (`PFConclusions`) and the restriction
-property (`PFMono`) for every centre.  The structure does not ask that the families expand the three
+property (`PFMono`, `PFSplitSrc`) for every centre.  The structure does not ask that the families expand the three
 operators.  This is `ParameterFamilies.ExpandsAt`, which the families of the walks satisfy
 (`LocalisationWalkConstants.IsSupplied`, `Core/LocalisationFamilies.lean`). -/
 structure ParameterFamilies (T : SeqDom) (hG : G.LieInput) (m n : ℕ) (κ : ℝ) where
@@ -114,6 +114,8 @@ structure ParameterFamilies (T : SeqDom) (hG : G.LieInput) (m n : ℕ) (κ : ℝ
   pf : ∀ Yc, PFConclusions hG m n Yc κ β B δ θ ccube cE γ RX ωH KH ω₀ K₀ ωT KT c₁₂ C₁₉ a₃ a₅
   /-- Restriction of the parameter field when the omitted parameters vanish. -/
   mono : ∀ Yc, PFMono hG m n Yc κ β ccube cE γ RX ωH KH ω₀ K₀ ωT KT c₁₂ a₃ a₅
+  /-- The function with a source on a set of cubes which is separated from the others. -/
+  splitSrc : ∀ Yc, PFSplitSrc hG m n Yc κ β ccube cE γ RX ωH KH ω₀ K₀ ωT KT c₁₂ a₃ a₅
   /-- The bounds of the terms of `G̃`. -/
   bT : IT → ℝ
   /-- The terms of `G̃` are a family of walk terms (Core `def:walk-expansion`), so that `G̃(s)𝔧` is

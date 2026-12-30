@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.ParamFinalH
-public import CoreLean.ParamLocalisationE
+public import CoreLean.ParamMonoG
 
 @[expose] public section
 
@@ -16,7 +16,7 @@ walk terms on `𝔔_X` with the constants `(B, -1, δ)`, `(B, -1, δ)`, `(B, 1, 
 `prop:parameter-field`(i), every `κ₁ ≥ 0` with `2^{14}κ₁ ≤ δL^m`, and every `γ ≤ c₁₂e^{-112κ₁}`, the conclusions (ii)–(viii)
 hold with `δ₅ = δ/8`, and for families which read their data near the last cubes of their walks the localisation of
 `eq:parameter-localisation` holds (`PFLocalisation`, `pf_localisation`), and the field of `σ₀` at the parameters
-supported in `σ` is that of `σ` (`PFMono`, `pf_mono`, F597).
+supported in `σ` is that of `σ` (`PFMono`, `pf_mono`, F597), and the function with a source on separated cubes (`PFSplitSrc`).
 
 The constants: `θ = δ/4`; the constants `c_pair`, `c_avg`, `c₆`, `c_Tr`, `C_Tr` of `prop:triple-set` (`retained_triple_set`),
 those of the rows and the levels of the averages (`pfRowConsts_exists`, `pfLevelConsts_exists`), and the constant of
@@ -82,7 +82,8 @@ theorem parameter_field_uniform {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
       γ * Real.exp (112 * κp) ≤ c₁₂ →
       PFConclusions hG m n Yc κp β B δ (δ / 4) ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ C₁₉ (R3 κp) (R5 κp) ∧
       PFLocalisation hG m n Yc κp β ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ (R3 κp) (R5 κp) ∧
-      PFMono hG m n Yc κp β ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ (R3 κp) (R5 κp) := by
+      PFMono hG m n Yc κp β ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ (R3 κp) (R5 κp) ∧
+      PFSplitSrc hG m n Yc κp β ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ (R3 κp) (R5 κp) := by
   have hL3 : 3 ≤ L := by omega
   have hL0 : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
   have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast (by omega : 1 ≤ L)
@@ -312,10 +313,17 @@ theorem parameter_field_uniform {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
     hcTr ha5 hCTr hC7 hC71 (div_pos hD₀ (pow_pos hk0 7)).le (by rw [hGamma, hkD]; exact g1)
     (by rw [hGamma, hkD]; exact g1') (by rw [hGamma, hkD]; exact g2) (by rw [hkD]; exact g3)
     (by rw [hGamma, hkD, hSLr]; exact g5) (by rw [hkD, hSLr]; exact g6) hγE hres
+  have hsplitS := pf_splitSrc (hD := hD) (RW := RW) (Yc := Yc) hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog
+    hr hθpos.le (le_of_eq (by rw [hθdef]; ring)) h12 h10 hc0 hHf hHL hHV hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl
+    hTfac hHread h0read (walk_expansion_parameters G) h28 hloc hinst' hB hBT P hGeo hPm hR' hc512 hc2 hcP1 hcP2 hcA1
+    hcA2 hc6 hγ0 ha₅ h4' (by rw [hSL]; exact hLev) (by rw [hSL]; exact hRow) hrJ hcL1 hcL2 hcJ1 hcJ2 hBT1 hBB hB'k
+    hcTr ha5 hCTr hC7 hC71 (div_pos hD₀ (pow_pos hk0 7)).le (by rw [hGamma, hkD]; exact g1)
+    (by rw [hGamma, hkD]; exact g1') (by rw [hGamma, hkD]; exact g2) (by rw [hkD]; exact g3)
+    (by rw [hGamma, hkD, hSLr]; exact g5) (by rw [hkD, hSLr]; exact g6) hγE hres
   have e : retainedLinearisingRadius S.L (c₄f κp) (κf κp) (κ'f κp) (cB * BTf κp) =
       retainedLinearisingRadius L (c₄f κp) (κf κp) (κ'f κp) (cB * BTf κp) := by rw [hSL]
-  rw [e] at hres hlocP hmonoP
-  exact ⟨hres, hlocP, hmonoP⟩
+  rw [e] at hres hlocP hmonoP hsplitS
+  exact ⟨hres, hlocP, hmonoP, hsplitS⟩
 
 end WalkFamilies
 end CoreLean

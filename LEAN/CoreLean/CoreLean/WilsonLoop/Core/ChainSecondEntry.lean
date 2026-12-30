@@ -112,7 +112,7 @@ variable [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {C : CubeSystem} {e R n
   {he : e ≤ C.mT} [NeZero R] {D : DomainSeq C.toScales e he R} {hn : n ≤ C.k} {κ : ℝ}
   {E : ParameterFamilies D.toSeqDom hG C.eM n κ} {A₀ B B' : Finset (C.pi n hn).Idx}
   {s s' : (C.pi n hn).Idx → ℂ} {F F' : PairFrame N C.size}
-  {𝔟 𝔟' : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ}
+  {𝔧 𝔧' : Form1 N C.size} {𝔟 𝔟' : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ}
 
 omit [NeZero N] in
 /-- The interior bonds of a set of sites on the torus of a sequence are its interior bonds on the
@@ -187,6 +187,44 @@ theorem paramCubeField_eq_of_samePairOn [CompactSpace G.carrier] [ConnectedSpace
     change F'.config.cast _ μ x ∈ _
     rw [Config.cast_apply_eq]
     exact hU (μ, _) (mem_bondsIn.2 ⟨hx, hx'⟩)
+
+/-- **The function `𝓗_𝔧(s; 𝔟)` with a source reads the pair on its cubes, and not its frame** (Core
+`lem:second-entry`(i), `prop:parameter-field`(iv), (vi), (vii)): it is the same in two frames of one
+pair on the cubes of the centre and of the parameters, for the same parameters and the same data and
+source there.  The frames may write the second entry in different divergence forms. -/
+theorem paramCubeSourceField_eq_of_samePairOn [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+    (hE : E.IsPairFunction) (h : D.IsCubeFieldDefined E A₀ s F B)
+    (h' : D.IsCubeFieldDefined E A₀ s' F' B') (hs : ∀ i ∉ A₀, s i = s' i)
+    (hF : PairFrame.SamePairOn G (C.spacing 0 : ℂ)
+      ((C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s)) F F')
+    (hU : ∀ b ∈ bondsIn ((C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s)),
+      F'.config b.1 b.2 ∈ G.complexified)
+    (hj : ∀ μ, ∀ x ∈ (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s), 𝔧 μ x = 𝔧' μ x)
+    (hbb : ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
+      (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s) → 𝔟 c = 𝔟' c)
+    (h𝔟 : D.IsSmallCubeSource E A₀ s F 16 𝔧 𝔟) (h𝔟' : D.IsSmallCubeSource E A₀ s' F' 1 𝔧' 𝔟') :
+    D.paramCubeSourceField E A₀ s F 𝔧 𝔟 = D.paramCubeSourceField E A₀ s' F' 𝔧' 𝔟' := by
+  have hc := CubeSystem.parameterCubes_congr hs
+  have h₁ := h'.isDefinedAt
+  unfold IsSmallCubeSource at h𝔟 h𝔟'
+  rw [← hc] at h₁ h𝔟'
+  rw [paramCubeSourceField, paramCubeSourceField, ← hc]
+  refine congrArg _ (hE.framedSourceSolution_eq h.isDefinedAt h₁ ?_ ?_ ?_
+    (fun c hc ↦ hs _ (gridIndex_notMem_of_mem_torusCubes hc)) (fun μ x hx ↦ ?_)
+    (fun c hc ↦ hbb c (centre_mem_of_mem_region hc)) h𝔟 h𝔟')
+  · rw [ySigma_torusRegion]
+    exact hF.gauge_toQuad D
+  · rw [ySigma_torusRegion]
+    exact fun x hx ↦ hF.transition _ hx
+  · rw [ySigma_torusRegion]
+    intro μ x hx hx'
+    rw [Set.mem_ofPred_eq, Site.cast_add_unit] at hx'
+    change F'.config.cast _ μ x ∈ _
+    rw [Config.cast_apply_eq]
+    exact hU (μ, _) (mem_bondsIn.2 ⟨hx, hx'⟩)
+  · rw [ParameterFamilies.region, ← torusRegion_fieldCubes, D.ef_mem_torusRegion] at hx
+    rw [Form1.cast_apply_eq, Form1.cast_apply_eq]
+    exact hj μ _ hx
 
 end DomainSeq
 

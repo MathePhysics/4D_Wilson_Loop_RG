@@ -286,7 +286,8 @@ theorem exists_localisationWalkConstants_suppliesFamiliesWith_readsCurrent
     hM, hR, ΩD, hD, isWide := hWD, RW := 200 * R₀.L, RX := 50 * R₀.L, β := 1/2, B, δ, θ := δ/4
     ccube := cc, cE, γ, a₃ := a₃ κ, a₅ := a₅ κ, c₁₂ := c, C₁₉ := C
     IH := _, I₀ := _, IT := _, ωH := _, KH := _, ω₀ := _, K₀ := _, ωT := _, KT := _
-    pf := fun Yc ↦ (hY Yc).1, mono := fun Yc ↦ (hY Yc).2.2, bT, famT := hfam, le_top := hmn
+    pf := fun Yc ↦ (hY Yc).1, mono := fun Yc ↦ (hY Yc).2.2.1, splitSrc := fun Yc ↦ (hY Yc).2.2.2, bT
+    famT := hfam, le_top := hmn
     hL := by omega
     hβ := by norm_num
     hθ := by positivity

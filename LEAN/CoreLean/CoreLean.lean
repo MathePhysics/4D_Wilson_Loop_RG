@@ -3239,6 +3239,7 @@ import CoreLean.RemJacW
 import CoreLean.RemT2Family
 import CoreLean.RemBprimeLocal
 import CoreLean.ParamMonoF
+import CoreLean.ParamMonoG
 import CoreLean.AnalyticIntegral
 import CoreLean.LAConstituents
 import CoreLean.LABlockSize

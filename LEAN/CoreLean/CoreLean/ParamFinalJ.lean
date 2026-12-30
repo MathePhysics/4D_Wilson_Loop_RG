@@ -160,7 +160,8 @@ theorem parameter_field {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
       γ * Real.exp (112 * κp) ≤ c₁₂ →
       PFConclusions hG m n Yc κp β B δ (δ / 4) ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ C₁₉ (R3 κp) (R5 κp) ∧
       PFLocalisation hG m n Yc κp β ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ (R3 κp) (R5 κp) ∧
-      PFMono hG m n Yc κp β ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ (R3 κp) (R5 κp) := by
+      PFMono hG m n Yc κp β ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ (R3 κp) (R5 κp) ∧
+      PFSplitSrc hG m n Yc κp β ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ (R3 κp) (R5 κp) := by
   obtain ⟨m₀, e₀, mw, aw, ccube, cE, δ₀, θΓ, γb, haw, hcc, hcE, hcEc, hc256, hδ₀, hθΓ, hθδ, hγb, hSOW⟩ :=
     second_operator_walks_T hG hGc hconn R₀ h28 β hβ0 hβ1 RW hRW
   set δD := min (θΓ / 8) (δ₀ / 2 ^ 18 / 4) with hδD
