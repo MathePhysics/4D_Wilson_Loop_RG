@@ -20,7 +20,7 @@ distributed field near `X`: it does not depend on the fields of the other compon
 
 * `CoreLean.WilsonLoop.Label.mem_component_of_dinf_le`: the separation of the components.
 * `CoreLean.WilsonLoop.CoreTerm.toBlock_replace_congr`: the field near a component.
-* `CoreLean.WilsonLoop.CoreTerm.massDensity_congr`: the locality of the density.
+* `CoreLean.WilsonLoop.CoreTerm.massDensity_congr_near`, `massDensity_congr`: the locality of the density.
 
 ## References
 
@@ -106,10 +106,16 @@ namespace CoreTerm
 
 variable [CompactSpace G.carrier] [NeZero N] {t : CoreTerm C G n} {f : t.ComponentForm}
 
+/-- A site within the side of a cube of `𝗋_n` of a component lies in `X^{∼1}`. -/
+theorem _root_.CoreLean.WilsonLoop.Label.mem_componentNbhd_of_dinf_le {ℓ : Label C n} {X : Finset (C.pi n ℓ.ord_le).Idx} {z : Site C.size}
+    (h : ∃ y ∈ (C.pi n ℓ.ord_le).unionSites X, dinf z y ≤ (C.r n ℓ.ord_le).side) : z ∈ ℓ.componentNbhd X 1 := by
+  obtain ⟨y, hy, hd⟩ := h
+  exact mem_unionSites.2 (mem_enlargeIter.2 ⟨_, mem_meeting_iff_exists_cubeOf_eq.2 ⟨y, hy, rfl⟩, (CubeGrid.near_of_dinf_le_mul_side (hd.trans_eq (one_mul _).symm)).symm⟩)
+
 /-- **The field near a component** is a function of the fields of the component and of the Haar
-distributed field: at a bond with both ends within a cube of `𝗋_n` of the component. -/
+distributed field near it: at a bond with both ends within a cube of `𝗋_n` of the component. -/
 theorem toBlock_replace_congr (X : t.label.largeComponents) {x x' : t.Field}
-    (hx : (f.split x).1 = (f.split x').1) (ψ : f.Φ X) {b : Fin 4 × Site (C.cellNum n)}
+    (hx : ∀ b (hb : b ∈ t.haarBonds), b ∈ C.bondsWithin n t.label.ord_le (t.label.componentNbhd X.1 1) → (f.split x).1 ⟨b, hb⟩ = (f.split x').1 ⟨b, hb⟩) (ψ : f.Φ X) {b : Fin 4 × Site (C.cellNum n)}
     (h1 : ∃ z ∈ (C.pi n t.label.ord_le).unionSites X.1,
       dinf ((C.cells n t.label.ord_le).centre b.2) z ≤ (C.r n t.label.ord_le).side)
     (h2 : ∃ z ∈ (C.pi n t.label.ord_le).unionSites X.1,
@@ -117,7 +123,8 @@ theorem toBlock_replace_congr (X : t.label.largeComponents) {x x' : t.Field}
     t.toBlock (f.replace X x ψ) b.1 b.2 = t.toBlock (f.replace X x' ψ) b.1 b.2 := by
   by_cases hb : b ∈ t.haarBonds
   · rw [f.toBlock_eq, f.toBlock_eq, GField.glue_of_mem hb, GField.glue_of_mem hb, f.split_replace,
-      f.split_replace, hx]
+      f.split_replace]
+    exact hx b hb (Scales.mem_bondsWithin.2 ⟨Label.mem_componentNbhd_of_dinf_le h1, Label.mem_componentNbhd_of_dinf_le h2⟩)
   · have hX : t.label.largeComponents.Nonempty := ⟨X.1, X.2⟩
     have hn : 1 ≤ n := by
       obtain ⟨z, hz⟩ := unionSites_nonempty.2 (Label.nonempty_of_mem_largeComponents X.2)
@@ -134,9 +141,9 @@ theorem toBlock_replace_congr (X : t.label.largeComponents) {x x' : t.Field}
     · obtain ⟨z, hz, hd⟩ := h2
       exact Label.mem_component_of_dinf_le hΛ X.2 hz h hd
 
-/-- The data of a term are data of the component at two points with the same fields of the component and the same Haar distributed field. -/
+/-- The data of a term are data of the component at two points with the same fields of the component and the same Haar distributed field near it. -/
 theorem isComponentData_of_split_eq (hf : f.StateLocal) (X : t.label.largeComponents) {x x' : t.Field}
-    (hx₀ : (f.split x).1 = (f.split x').1) (hx : (f.split x).2 X = (f.split x').2 X) : t.label.IsComponentData X.1 (t.data x) (t.data x') := by
+    (hx₀ : ∀ b (hb : b ∈ t.haarBonds), b ∈ C.bondsWithin n t.label.ord_le (t.label.componentNbhd X.1 1) → (f.split x).1 ⟨b, hb⟩ = (f.split x').1 ⟨b, hb⟩) (hx : (f.split x).2 X = (f.split x').2 X) : t.label.IsComponentData X.1 (t.data x) (t.data x') := by
   intro k hk b hb
   rcases hk.lt_or_eq with hk | rfl
   · obtain ⟨hb1, hb2⟩ := mem_inter.1 hb
@@ -157,13 +164,19 @@ theorem isComponentData_of_split_eq (hf : f.StateLocal) (X : t.label.largeCompon
     exact (hf.data_congr X x x' hx k hk b (mem_sdiff.2 ⟨hboth.1, h1⟩) (mem_sdiff.2 ⟨hboth.2, h2⟩)).symm
   · rw [hf.data_self, hf.data_self]
     by_cases hbH : b ∈ t.haarBonds
-    · rw [f.toBlock_eq, f.toBlock_eq, GField.glue_of_mem hbH, GField.glue_of_mem hbH, hx₀]
+    · rw [f.toBlock_eq, f.toBlock_eq, GField.glue_of_mem hbH, GField.glue_of_mem hbH]
+      have hside : (C.cells k t.label.ord_le).side ≤ (C.r k t.label.ord_le).side := Nat.le_of_dvd (C.r k t.label.ord_le).side_pos (C.cells_side_dvd_r _)
+      have hd := (C.cells k t.label.ord_le).dinf_centre_add_unit_le b.2 b.1
+      refine (hx₀ b hbH (Scales.mem_bondsWithin.2 ?_)).symm
+      rcases Scales.mem_bondsMeeting.1 (mem_inter.1 hb).2 with h | h
+      · exact ⟨Label.mem_componentNbhd_of_dinf_le ⟨_, h, by simp⟩, Label.mem_componentNbhd_of_dinf_le ⟨_, h, (dinf_comm _ _).trans_le (hd.trans hside)⟩⟩
+      · exact ⟨Label.mem_componentNbhd_of_dinf_le ⟨_, h, hd.trans hside⟩, Label.mem_componentNbhd_of_dinf_le ⟨_, h, by simp⟩⟩
     · exact (f.toBlock_eq_of_mem_componentBonds X hx (mem_sdiff.2 ⟨(mem_inter.1 hb).2, hbH⟩)).symm
 
-/-- **The density under the integral of the factor of a component reads the fields of the component and the Haar distributed field only.** -/
-theorem massDensity_congr {c : DensityConstants C G} {Sp : DensitySpaces N C} {heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k} {a : ℝ} {g : ℕ → ℝ}
+/-- **The density under the integral of the factor of a component reads the fields of the component and the Haar distributed field near it only.** -/
+theorem massDensity_congr_near {c : DensityConstants C G} {Sp : DensitySpaces N C} {heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k} {a : ℝ} {g : ℕ → ℝ}
     (hL : 28 ≤ C.L) (hf : f.StateLocal) (X : t.label.largeComponents) {x x' : t.Field}
-    (hx : (f.split x).1 = (f.split x').1) (ψ : f.Φ X) :
+    (hx : ∀ b (hb : b ∈ t.haarBonds), b ∈ C.bondsWithin n t.label.ord_le (t.label.componentNbhd X.1 1) → (f.split x).1 ⟨b, hb⟩ = (f.split x').1 ⟨b, hb⟩) (ψ : f.Φ X) :
     t.massDensity c Sp f heM₁ a g X x ψ = t.massDensity c Sp f heM₁ a g X x' ψ := by
   have hside : 2 * ((C.L + 4) * (C.M₂ * C.R n * C.L ^ n)) ≤ (C.r n t.label.ord_le).side := by
     have h1 : C.L ^ 2 * C.M₂ ≤ C.M := by
@@ -178,7 +191,7 @@ theorem massDensity_congr {c : DensityConstants C G} {Sp : DensitySpaces N C} {h
       _ ≤ C.M * (C.R n * C.L ^ n) := Nat.mul_le_mul_right _ h2
       _ = _ := by ring
   have hdata : t.label.IsComponentData X.1 (t.data (f.replace X x ψ)) (t.data (f.replace X x' ψ)) :=
-    isComponentData_of_split_eq hf X (by simpa using hx) (by simp)
+    isComponentData_of_split_eq hf X (fun b hb h ↦ by simpa using hx b hb h) (by simp)
   have htest : c.historyTests.regionTest n t.label.ord_le (t.label.densityTestRegion ∩ t.label.testNbhd X.1) (t.toBlock (f.replace X x ψ)) =
       c.historyTests.regionTest n t.label.ord_le (t.label.densityTestRegion ∩ t.label.testNbhd X.1) (t.toBlock (f.replace X x' ψ)) := by
     unfold HistoryTests.regionTest
@@ -200,6 +213,11 @@ theorem massDensity_congr {c : DensityConstants C G} {Sp : DensitySpaces N C} {h
       exact toBlock_replace_congr X hx ψ ⟨y, hy, by omega⟩ ⟨z, hz, by omega⟩
   unfold massDensity
   simp only [htest, hw, Label.componentFactorExponent_congr hdata]
+
+/-- The density at two points with the same Haar distributed field. -/
+theorem massDensity_congr {c : DensityConstants C G} {Sp : DensitySpaces N C} {heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k} {a : ℝ} {g : ℕ → ℝ} (hL : 28 ≤ C.L) (hf : f.StateLocal) (X : t.label.largeComponents) {x x' : t.Field}
+    (hx : (f.split x).1 = (f.split x').1) (ψ : f.Φ X) : t.massDensity c Sp f heM₁ a g X x ψ = t.massDensity c Sp f heM₁ a g X x' ψ :=
+  massDensity_congr_near hL hf X (fun _ _ _ ↦ by rw [hx]) ψ
 
 end CoreTerm
 
