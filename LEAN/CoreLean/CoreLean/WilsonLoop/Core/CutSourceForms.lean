@@ -9,7 +9,7 @@ public import CoreLean.WilsonLoop.Core.CutSourceRegion
 Core `lem:cut-source-size`: in the frame of the pair of the second configuration the source of the
 third field is `𝔧' = θ²J' + θ(1 - θ)𝕁'₂ + (1 - θ)Q^Tθ₁μ`.  Under the suppositions (a), (b), (c) of
 the lemma it is `D^*K + Dψ + p` over the configuration `𝖢'₂ = e^{ia₀𝔞}V` of the pair, with forms
-which vanish off the neighbourhood `N_𝒲` of `𝒲₂`, and with five numbers of at most
+which vanish beyond the distance `11M_ca_h` from `𝒲₂`, and with five numbers of at most
 `C(α₀ + r + γ_c)` in the units of the old sequence.
 
 ## Main definitions
@@ -22,7 +22,7 @@ which vanish off the neighbourhood `N_𝒲` of `𝒲₂`, and with five numbers 
 
 * `Label.AreSmallOld.secondEntry_cutSourceForms`: the second entry of the forms is `𝔧'`.
 * `Label.exists_isOfUnitSizeOn_cutSourceForms`: the size of the forms.
-* `Label.AreSmallOld.cutSourceForms_eq_zero`: they vanish off `N_𝒲`.
+* `Label.AreSmallOld.cutSourceForms_eq_zero`: they vanish beyond `11M_ca_h` from `𝒲₂`.
 
 ## Implementation notes
 
@@ -172,10 +172,11 @@ theorem secondEntry_cutSourceForms {b : Fin 4 × Site C.size} (hb : b ∈ innerB
     SecondEntryForms.ofP_p, add_zero, Pi.add_apply]
   abel
 
-/-- **The forms of the source vanish off `N_𝒲`** (Core, the proof of `lem:cut-source-size`, "The
-bound"). -/
+/-- **The forms of the source vanish beyond `11M_ca_h` from `𝒲₂`** (Core, the proof of
+`lem:cut-source-size`, "The bound"). -/
 theorem cutSourceForms_eq_zero (he : 1 ≤ 𝔟.eMc) (hθ : ℓ.IsChainCut P 𝒳 𝔟.eMc θ θ₁)
-    {x : Site C.size} (hx : x ∉ ℓ.cutSourceNbhd P 𝒳) :
+    {x : Site C.size}
+    (hx : x ∉ siteNbhd (ℓ.chainNbhd P 𝒳 2) (11 * (C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n))) :
     (∀ μ ν, (h𝒳.cutSourceForms 𝔟 hL X θ θ₁ V A J₂ F).K μ ν x = 0) ∧
       (h𝒳.cutSourceForms 𝔟 hL X θ θ₁ V A J₂ F).ψ x = 0 ∧
         ∀ μ, (h𝒳.cutSourceForms 𝔟 hL X θ θ₁ V A J₂ F).p μ x = 0 := by
@@ -183,8 +184,7 @@ theorem cutSourceForms_eq_zero (he : 1 ≤ 𝔟.eMc) (hθ : ℓ.IsChainCut P �
     Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
   replace hx {c : ℕ} (hc : c ≤ 11) :
       x ∉ siteNbhd (ℓ.chainNbhd P 𝒳 2) (c * (C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n)) := fun h ↦
-    hx (siteNbhd_chainNbhd_two_subset_cutSourceNbhd hL ((Nat.le_add_right _ 2).trans
-      𝔟.eMc_add_two_le) (siteNbhd_mono subset_rfl (Nat.mul_le_mul_right _ hc) h))
+    hx (siteNbhd_mono subset_rfl (Nat.mul_le_mul_right _ hc) h)
   have hz (z : Site C.size) (hd : d1 x z ≤ 1) := hθ.surfaceSource_eq_zero (hG := 𝔟.hG) (V := V)
     (A := A) (F := F) (x := z) fun h ↦ hx (c := 8) (by norm_num) (by
       obtain ⟨w, hw, hzw⟩ := mem_siteNbhd.1 h

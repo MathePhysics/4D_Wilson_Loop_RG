@@ -232,6 +232,12 @@ structure ChainFamilies.IsSupplied {P : OperationParams}
   outer : W.IsSupplied γ E.outer
   /-- The families of the sequence of the label. -/
   label : W.IsSupplied γ E.label
+  /-- The Dirichlet domain of the new sequence. -/
+  new_domain : E.new.ΩD = (h𝒳.chainNewSeq hL).toSeqDom.collarDomain
+  /-- The Dirichlet domain of the outer part of the cut sequence. -/
+  outer_domain : E.outer.ΩD = outerSeq[h𝒳, hL, 𝔟].toSeqDom.collarDomain
+  /-- The Dirichlet domain of the sequence of the label. -/
+  label_domain : E.label.ΩD = ℓ.toDomainSeq.toSeqDom.collarDomain
 
 /-- **The terms of the families of the chain read the second entries of the pairs, and not their
 forms** (Core `lem:second-entry`(i)). -/
@@ -276,14 +282,14 @@ theorem exists_chainFamilies_readsCurrent [ConnectedSpace G.carrier] (hG : G.Lie
     (W.w_le_sub_one_of_walkBlock_mul_le (W.walkBlock_mul_le hMc)).trans (Nat.sub_le _ 1)
   have hwe := hwc.trans 𝔟.eMc_le_eM
   have hmn : C.eM + n ≤ C.mT + C.k := CubeSystem.le_of_le_k ℓ.ord_le le_rfl
-  obtain ⟨E₃, hE₃, hS₃⟩ := LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock hW
+  obtain ⟨E₃, ⟨hE₃, hD₃⟩, hS₃⟩ := LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock hW
     (h𝒳.chainNewSeq hL) hCL hwe AreSmallOld.chainNewSeq_Ω_succ hκ hM le_rfl hκ hM hmn hγ hγ₀ hγκ
-  obtain ⟨E₂, hE₂, hS₂⟩ := LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock hW
+  obtain ⟨E₂, ⟨hE₂, hD₂⟩, hS₂⟩ := LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock hW
     outerSeq[h𝒳, hL, 𝔟] hCL hwc (AreSmallOld.chainOuterSeq_Ω_succ 𝔟.M₁_le 𝔟.eMc_add_two_le) le_rfl
     hMc 𝔟.eMc_le_eM hκ hM hmn hγ hγ₀ hγκ
-  obtain ⟨E₁, hE₁, hS₁⟩ := LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock hW
+  obtain ⟨E₁, ⟨hE₁, hD₁⟩, hS₁⟩ := LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock hW
     ℓ.toDomainSeq hCL hwe (ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hκ hM le_rfl hκ hM hmn hγ hγ₀ hγκ
-  exact ⟨⟨W.w, hwc, E₃, E₂, E₁⟩, ⟨rfl, hE₃, hE₂, hE₁⟩, ⟨hS₃.1, hS₂.1, hS₁.1⟩, hS₁.2⟩
+  exact ⟨⟨W.w, hwc, E₃, E₂, E₁⟩, ⟨rfl, hE₃, hE₂, hE₁, hD₃, hD₂, hD₁⟩, ⟨hS₃.1, hS₂.1, hS₁.1⟩, hS₁.2⟩
 
 /-- **The families of the three sequences of the chain exist** (Core `def:chain-fields`,
 `def:parameter-operators`(i), `prop:parameter-field`): `Label.exists_chainFamilies_readsCurrent`

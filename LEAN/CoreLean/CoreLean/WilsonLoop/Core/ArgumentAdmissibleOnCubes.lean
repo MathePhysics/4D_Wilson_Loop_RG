@@ -411,7 +411,7 @@ numbers.
 * **The first sequence `D`** has the block size `L^e` and `Ω_{n+1} = ∅`.  Its units `a(x)` are those
   of the argument on `W`, and `Z` is a union of its cubes of side `L^e a_n` with `Z^∼ ⊆ W`.
 * **The second sequence `D'`** has `Ω'_i ⊆ Ω_i` and the same block size, as in the Core's (ii).  It
-  carries the walks and their local domains.
+  carries the walks and their local domains, with a Dirichlet domain which is the torus or wide.
 * **The conclusion:** if the argument is small (`ArgumentNumbers.IsSmall`), the quadruple
   `(𝐔, K, ψ, p'')` is admissible on `Z` for the local domains `𝔔_{ΓX}` of `lem:unit-second-entry`,
   with the numbers `0 < c'_Γ ≤ c_Γ ≤ c_E ≤ c_□ ≤ 1/48` and `γ`.  These are contained in the domains
@@ -427,7 +427,10 @@ def Supplies [NeZero N] (hG : G.LieInput) (L : ℕ) : Prop :=
     D.Ω (n + 1) = ∅ → (∀ i, D'.Ω i ⊆ D.Ω i) → ∀ (hS : K.IsWalkFor D' n RW w), S.L = L →
   ∀ (hM : 12 ≤ (D'.reblock w hS.w_le).toSeqDom.L ^ (D'.reblock w hS.w_le).toSeqDom.mM)
     (hR : 12 * (D'.reblock w hS.w_le).toSeqDom.L ≤ (D'.reblock w hS.w_le).toSeqDom.R)
-    (hD : GridDirichlet (D'.reblock w hS.w_le).toSeqDom hM hR Set.univ)
+    {ΩD : Set (Tor (Lattices.ellT (D'.reblock w hS.w_le).toSeqDom.L
+      (D'.reblock w hS.w_le).toSeqDom.mT))}
+    (hD : GridDirichlet (D'.reblock w hS.w_le).toSeqDom hM hR ΩD),
+    (D'.reblock w hS.w_le).toSeqDom.IsWide ΩD → ∀
     {ccube cE cΓ cΓ' γ β βd t α γ₀ : ℝ}, 0 < cΓ' → cΓ' ≤ cΓ → cΓ ≤ cE → cE ≤ ccube →
     ccube ≤ 1 / 48 → 0 < γ → 0 < β → β ≤ βd → βd < 1 → 0 ≤ t → 0 ≤ γ₀ →
     K.IsSmall S.L RW w cΓ' γ t α γ₀ →
@@ -579,7 +582,7 @@ theorem Supplies.admissible_frame [NeZero N] {S : Scales} {e : ℕ} {he : e ≤ 
       {x | x.cast D.size_eq_N0.symm ∈ Z} ((q.frame (S.spacing 0) F Z).toQuad (D.reblock w hw)) :=
   have hc := min_le_left E.cE (1 / 48)
   admissible_mono_dom (hc.trans hE.cE_le) hc (RetainedUnit.admissible_QXT_of_QGamXT G le_rfl le_rfl
-    (hK D D hE.isWalkFor.Ω_succ (fun _ ↦ subset_rfl) hE.isWalkFor rfl E.hM E.hR E.hD
+    (hK D D hE.isWalkFor.Ω_succ (fun _ ↦ subset_rfl) hE.isWalkFor rfl E.hM E.hR E.hD E.isWide
       (lt_min hE.cE_pos (by norm_num)) le_rfl le_rfl le_rfl (min_le_right _ _) hE.γ_pos hE.β_pos
         hE.β_le hE.βd_lt_one hE.t_nonneg hE.γ₀_nonneg hE.isSmall hen hZ hZW h).1)
 

@@ -52,9 +52,10 @@ namespace LocalisationChart
 
 /-- The entry and fixed point radii are positive by admissibility at `r = 0`
 and Core `prop:parameter-field`(ix). -/
-private theorem radii_pos (D : LocalisationChart S e hn g hG κ E) (hκ : 0 < κ) :
+private theorem radii_pos (D : LocalisationChart S e hn g hG κ E) (hΩ : D.ΩD = Set.univ)
+    (hκ : 0 < κ) :
     0 < D.γ ∧ 0 < D.a₃ ∧ 0 < D.a₅ := by
-  obtain ⟨q, hq, -⟩ := exists_inD_enl0 D.hD 0 (Set.mem_univ _)
+  obtain ⟨q, hq, -⟩ := exists_inD_enl0 D.hD 0 (hΩ ▸ Set.mem_univ _)
   have hv := (D.adm q 0 hq (Nat.zero_le _) (Set.subset_univ _)).2
   rw [QvT, ite_eq_left rfl] at hv
   have hγ := (vx_parts hv.2).1
@@ -65,11 +66,16 @@ private theorem radii_pos (D : LocalisationChart S e hn g hG κ E) (hκ : 0 < κ
     lt_of_lt_of_le (by positivity) h4, h5⟩
 
 /-- Equality of the germs in Core `lem:remainder-local`, at the quadruple
-`(U,0,0,J(U))`. The radius of this comparison may depend on the step. -/
+`(U,0,0,J(U))`. The radius of this comparison may depend on the step. The solution is formed on a
+set `Ω` which equals the Dirichlet domain of the chart. -/
 private theorem AtBackground.eventually_solution_one (hD : D.AtBackground W U)
-    (hκ : 0 < κ) (A : CriticalBall D.T hG (Φ).U a₀ a) :
+    (hκ : 0 < κ) {Ω : Set (Tor (ellT D.T.L D.T.mT))} (hΩ : D.ΩD = Ω) [Fact (D.T.IsWide Ω)]
+    {α a₄ B_H C₆ : ℝ} (d : RetainedCriticalSolutionData hG (Φ).U α a₄ B_H C₆ Ω) (ha₄ : 0 < a₄)
+    (hproj : retainedSecondProjectedGreen hG Ω (Φ).U (current (aC D.T) hG (Φ).U)
+      (current (aC D.T) hG (Φ).U) = 0) :
     ∀ᶠ B : Coarse in 𝓝 0, (D.solution D.cells 1 B).val =
-      retainedCriticalSolution A.d (fun c ↦ rows B c.val) := by
+      retainedCriticalSolution d (fun c ↦ rows B c.val) := by
+  subst hΩ
   have hJ : (Φ).J = current (aC D.T) hG (Φ).U := by
     rw [hD.quad]
     exact WalkLocal.retained_divergence_value_only_current _ _
@@ -77,13 +83,13 @@ private theorem AtBackground.eventually_solution_one (hD : D.AtBackground W U)
     change landauDivergenceCurrent (Φ).U (Φ).K (Φ).ψ (Φ).p = _
     rw [hD.quad]
     exact WalkLocal.retained_divergence_value_only_current _ _
-  obtain ⟨hγ, h3, h5⟩ := D.radii_pos hκ
+  obtain ⟨hγ, h3, h5⟩ := D.radii_pos hD.domain hκ
   have hc : 0 < D.c₁₂ := hD.radius.symm ▸ W.c₁₂_pos
-  have hRd : 0 < retainedLinearisingRadius D.T.L A.d.c₄ A.d.κ A.d.κ' A.d.B :=
-    lt_trans (mul_pos (by norm_num) A.a₄_pos) A.d.argument_small
+  have hRd : 0 < retainedLinearisingRadius D.T.L d.c₄ d.κ d.κ' d.B :=
+    lt_trans (mul_pos (by norm_num) ha₄) d.argument_small
   obtain ⟨η, hη, hsmall⟩ := pf_small_eta (C := D.C₁₉) (E16 := Real.exp (16 * κ))
     (E112 := Real.exp (112 * κ)) (Γ := 5 * (D.T.L : ℝ)^4 * (D.T.L : ℝ)^(2 * D.β) * D.γ)
-    hc h3 A.a₄_pos h5 hRd
+    hc h3 ha₄ h5 hRd
   have hev : ∀ᶠ B : Coarse in 𝓝 0, Real.sqrt N * ‖B‖ < η :=
     ContinuousAt.eventually_lt (by fun_prop) continuousAt_const (by simpa using hη)
   filter_upwards [hev] with B hB
@@ -98,7 +104,7 @@ private theorem AtBackground.eventually_solution_one (hD : D.AtBackground W U)
     le_trans (by have := D.hR; omega) (Nat.le_mul_of_pos_right D.T.R (pow_pos D.T.Lpos D.T.mM))
   exact paramField_one_eq_critical hG (D.pf ∅) hκ D.hmn hRM
     (WalkLocal.nn_ge_of D.T D.T.three_le_L hD.two_le_mT) D.cells D.centres D.U D.v D.lie D.skew
-    (D.adm.mono (Set.subset_univ _)) hH hHid I h₀ hid hT hTid hJ hsrc A.projected A.d
+    (D.adm.mono (Set.subset_univ _)) hH hHid I h₀ hid hT hTid hJ hsrc hproj d
     (rowsOf Z (rows B)) (fun c ↦ SeqDom.localisationRows_mem _ _ _ B c.val) hb₅ hb₄ hbr hγ.le
 
 variable (D) in
@@ -166,7 +172,7 @@ theorem AtBackground.field_one (hD : D.AtBackground W U) (hκ : 0 < κ)
     have hv := (ha.comp (j.analyticAt z)).const_smul (c := (sp D.T.L D.T.k n : ℂ))
     have hcast := (castF.analyticAt _).comp hv
     exact hcast
-  have he := hD.eventually_solution_one hκ A
+  have he := hD.eventually_solution_one hκ hD.domain A.d A.a₄_pos A.projected
   have hnear : f =ᶠ[𝓝 0] φ := by
     have hzero := he.self_of_nhds
     rw [map_zero] at hzero

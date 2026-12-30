@@ -21,8 +21,9 @@ public import CoreLean.SF4
 * **The centre.**  The families do not depend on the centre `Y_c`, which only chooses the cubes that
   carry a parameter; so the conclusions are asked for all centres.  A step has the empty centre in
   [WL] `sec:localisation-expansion`, and the cubes which meet the boxes are the centre in a chain.
-* **The torus.**  The Dirichlet domain is the whole torus, as in the Core ("the functions with
-  parameters of the three sequences are formed on the torus").
+* **The Dirichlet domain** `Ω_D` is the torus or a wide domain.  The Core forms the functions with
+  parameters of the chain on the torus.  The background of a label is regular on its support only,
+  and there the domain has to be one inside the support, as in a step (Core l. 7578).
 
 ## References
 
@@ -57,8 +58,12 @@ structure ParameterFamilies (T : SeqDom) (hG : G.LieInput) (m n : ℕ) (κ : ℝ
   hM : 12 ≤ T.L ^ T.mM
   /-- The separation of the walk sequence is `R ≥ 12L`. -/
   hR : 12 * T.L ≤ T.R
-  /-- The Dirichlet domain is the whole torus. -/
-  hD : GridDirichlet T hM hR Set.univ
+  /-- The Dirichlet domain `Ω_D`. -/
+  ΩD : Set (Tor (ellT T.L T.mT))
+  /-- The Dirichlet domain is the torus or a union of cubes of the walks. -/
+  hD : GridDirichlet T hM hR ΩD
+  /-- The Dirichlet domain is wide. -/
+  isWide : T.IsWide ΩD
   /-- The walk radius `R_W` of Core `def:walk-cubes`. -/
   RW : ℕ
   /-- The radius `R_X` of the local domains `𝔔_X`. -/
@@ -127,5 +132,9 @@ structure ParameterFamilies (T : SeqDom) (hG : G.LieInput) (m n : ℕ) (κ : ℝ
   hC : 0 ≤ C₁₉
   /-- The separation product `R M_w` dominates `r₁(1/2, δ₅)`. -/
   hr : T.toContSeq.r1 (1 / 2) (θ / 2) ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ)
+
+/-- The Dirichlet domain of the families is wide, as an instance for the operators formed on it. -/
+instance {T : SeqDom} {hG : G.LieInput} {m n : ℕ} {κ : ℝ} (E : ParameterFamilies T hG m n κ) :
+    Fact (T.IsWide E.ΩD) := ⟨E.isWide⟩
 
 end CoreLean.WilsonLoop

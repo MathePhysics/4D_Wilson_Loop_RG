@@ -81,6 +81,8 @@ structure LocalisationChart.AtBackground {S : Scales} {e n : ℕ} {hn : n ≤ S.
   /-- The torus of the old sequence has `m_𝕋 ≥ 2`, as at a step of the walks
   (`IsWalkStep.two_le_mT`): the lattices of all the levels have at least `4h + 4` sites. -/
   two_le_mT : 2 ≤ X.T.mT
+  /-- The Dirichlet domain is the torus. -/
+  domain : X.ΩD = Set.univ
 
 /-- **On the grid of a step the decay of the field is at most `ω_M`** (Core
 `eq:parameter-step-field`, `def:parameter-operators`(i), `def:step-setting`): on the grid of the
@@ -150,10 +152,10 @@ theorem LocalisationWalkConstants.Supplies.exists_localisationChart [ConnectedSp
     hγb hw hM hR hD
   have hreg := hset.regularField_stepBackground_reblock hLMc 𝔱 (Nat.sub_le e 1)
   have hJ := current_lieC_of_G (hG := hG) g.T G.isClosed_mats G.isConnected_carrier hreg.1
-  obtain ⟨X, hθ, hc₁₂, hC, hΦ, hexp⟩ := hf hs hw hest g.hmn (zero_le_one.trans hκ) hγ hγ₀ hγc
+  obtain ⟨X, hθ, hc₁₂, hC, hΦ, hexp, hΩD⟩ := hf hs hw hest g.hmn (zero_le_one.trans hκ) hγ hγ₀ hγc
     hM hR hD _ _ hJ hu hadm
   exact ⟨hw.trans (Nat.sub_le e 1), { toStepLocalisationGrid := g, toParameterFieldData := X },
-    hg, hθ, hc₁₂, hC, hΦ, hexp, hs.two_le_mT⟩
+    hg, hθ, hc₁₂, hC, hΦ, hexp, hs.two_le_mT, hΩD⟩
 
 end StepSetting
 
