@@ -150,9 +150,8 @@ variable {𝔘 : PairSets N (C.pi j hj)} {κ E₀ : ℝ}
 Taking `D = 0` gives the crude bound. -/
 theorem IsRegular.norm_sum_baseDomains_le (hE : E.IsRegular G 𝔘 E₀ κ)
     (hκ : kappaC ≤ κ) (h₀ : 0 ≤ E₀) {V : Config N C.size}
-    (hV : ∀ X ∈ Cubes.domains (C.pi j hj).num, (C.pi j hj).unionSites X ⊆ ℓ.Λ j →
-      PairOn.ofCurrent a hG _ V ∈ 𝔘 X)
     {z : (C.cells j hj).Idx} {s : Finset (Finset (C.pi j hj).Idx)} {D : ℝ}
+    (hV : ∀ X ∈ s, PairOn.ofCurrent a hG _ V ∈ 𝔘 X)
     (hs : s ⊆ ℓ.baseDomains hj z) (hd : ∀ X ∈ s, D ≤ (C.pi j hj).linSize X) :
     ‖∑ X ∈ s, E X (PairOn.ofCurrent a hG _ V) z‖ ≤
       E₀ * Real.exp (-((κ - kappaC) * D)) * PolymerGrid.D7 := by
@@ -166,8 +165,8 @@ theorem IsRegular.norm_sum_baseDomains_le (hE : E.IsRegular G 𝔘 E₀ κ)
     0 ≤ E₀ * Real.exp (-((κ - kappaC) * D))))
   rw [mul_sum]
   refine norm_sum_le_of_le _ fun X hx ↦ ?_
-  obtain ⟨hX, hz, hΛ⟩ := mem_filter.1 (hs hx)
-  refine (hE.norm_le _ hX _ hz _ (hV X hX hΛ)).trans ?_
+  obtain ⟨hX, hz, -⟩ := mem_filter.1 (hs hx)
+  refine (hE.norm_le _ hX _ hz _ (hV X hx)).trans ?_
   rw [mul_assoc, ← Real.exp_add]
   exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by
     linarith [mul_le_mul_of_nonneg_left (hd X hx) (sub_nonneg.2 hκ)])) h₀
@@ -210,7 +209,7 @@ theorem IsRegular.norm_cellSum_sub_localCellSum_le (hE : E.IsRegular G 𝔘 E₀
     sum_filter_add_sum_filter_not (ℓ.baseDomains hj z) p
       (fun X ↦ E X (PairOn.ofCurrent a hG _ V) z)
   have hv (V) (hV : V ∈ ({U, 1} : Set _)) :=
-    hE.norm_sum_baseDomains_le hκ h₀ (fun X hx hΛ ↦ hU X hx hΛ V hV) (filter_subset _ _) hd
+    hE.norm_sum_baseDomains_le hκ h₀ (fun X hx ↦ have h := mem_filter.1 (filter_subset _ _ hx); hU X h.1 h.2.2 V hV) (filter_subset _ _) hd
   rw [two_mul]
   refine le_trans (le_of_eq (congrArg norm ?_))
     ((norm_sub_le _ _).trans (add_le_add (hv U (by simp)) (hv 1 (by simp))))
