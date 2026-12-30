@@ -1090,6 +1090,7 @@ public import CoreLean.WilsonLoop.Core.FamilyContinuity
 public import CoreLean.WilsonLoop.Core.FamilyInsertions
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
 public import CoreLean.WilsonLoop.Core.FamilyPlaces
+public import CoreLean.WilsonLoop.Core.FamilyTorusTotal
 public import CoreLean.WilsonLoop.Core.FamilyWord
 public import CoreLean.WilsonLoop.Core.FamilyWordExpansion
 public import CoreLean.WilsonLoop.Core.FarFieldFirstOrder
@@ -3228,6 +3229,7 @@ public import CoreLean.WilsonLoop.Core.TorusLevelFunctionalDilation
 public import CoreLean.WilsonLoop.Core.TorusMinimiserCellGauge
 public import CoreLean.WilsonLoop.Core.TorusMinimiserSetting
 public import CoreLean.WilsonLoop.Core.TorusMoment
+public import CoreLean.WilsonLoop.Core.TorusMoments
 public import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
 public import CoreLean.WilsonLoop.Core.TorusMovedBackground
 public import CoreLean.WilsonLoop.Core.TorusMovedData
