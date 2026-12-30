@@ -3033,6 +3033,7 @@ public import CoreLean.WilsonLoop.Core.StepWeightBound
 public import CoreLean.WilsonLoop.Core.StepWeightFactor
 public import CoreLean.WilsonLoop.Core.StepWeightIdentity
 public import CoreLean.WilsonLoop.Core.StepWeightPart
+public import CoreLean.WilsonLoop.Core.StepWeightRegular
 public import CoreLean.WilsonLoop.Core.StepWeightTerms
 public import CoreLean.WilsonLoop.Core.StepWeights
 public import CoreLean.WilsonLoop.Core.StepWithoutFailures

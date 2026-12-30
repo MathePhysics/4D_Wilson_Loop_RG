@@ -81,7 +81,7 @@ private theorem exists_long_small {Gf δI d b : ℝ} (hδI : 0 < δI) (hb : 0 < 
 
 /-- **The lower bound of the form of a component at a regular field** (Core, the proof of `prop:lumped-real`, the kernels (K5)). Let `V` be a gauge field which is regular with the constant `α` and in the axial gauge on a set `Z ⊆ Ω_n` of sites. Let `Z` contain the supports of the walks which stay in the neighbourhood
 `𝒳_Ω` of the component `𝒳` and the points at the distance `40 M a_n` from the outer bonds of `𝒳`, and let these bonds have the distance `12 M a_n` from the complement of `𝒳_Ω`. For `M` large and then `α` small, the form at the configurations `U_ι(V)` is at least `½γ₀ Σ_b |f(b)|²` for every function `f` on the outer
-bonds of `𝒳` with values in the Lie algebra. -/
+bonds of `𝒳` with values in the Lie algebra; the walks which stay in `𝒳_Ω` are admissible at these configurations. -/
 theorem MinimiserConstants.exists_weightForm_lower (hr : G.IsLogRadius r) (hG : G.LieInput) (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (L : ℕ) (hL28 : 28 ≤ L) (hLo : Odd L)
     (R₀ : SeqDom) (hR₀ : R₀.L = L) {rM : ℝ} (hrM : 0 < rM) :
     ∃ γ₀ > 0, ∀ F : ActNums, 0 ≤ F.γr → 0 < F.aw → 0 < F.cGam' → F.cGam' ≤ F.cGam → F.cGam ≤ F.cE → F.cE ≤ F.ccube → F.ccube ≤ 1 / 48 → 0 < F.β → F.β < 1 →
@@ -98,6 +98,8 @@ theorem MinimiserConstants.exists_weightForm_lower (hr : G.IsLogRadius r) (hG : 
       Z ⊆ D.Ω n → SupportField.restrict Z V ∈ regularFields D Z P.hG α → (∀ x ∈ Z, ∀ l < D.toDomSeq.sc x, P.𝔱.chainStep P.hr V l x = 1) →
       (∀ ι, (A.outerω Sb ι).X ⊆ Yc X → D.walkSupport hg (A.outerω Sb ι).X ⊆ Z) →
       (∀ c, comp c = X → c ∈ A.outerSet Sb → (∀ x : Site S.size, dinf (cm c) (x.cast D.size_eq_N0) ≤ 40 * S.L ^ (e + n) → x ∈ Z) ∧ ∀ x ∉ Yc X, 12 * S.L ^ (e + n) ≤ dinf (cm c) x) →
+    (∀ ι, (A.outerω Sb ι).X ⊆ Yc X → WalkFamilies.Admissible A.hD F.RW (F.dom G γ (T := walkSeq D.toSeqDom n mw hmw hC) n (hM := A.hM) (hR := A.hR)) (A.outerω Sb ι).X
+      (⟨D.walkField P hn hg V (A.outerω Sb ι).X, 0, 0, current (PairConcrete.aC D.toSeqDom) hG (D.walkField P hn hg V (A.outerω Sb ι).X)⟩ : Quad (walkSeq D.toSeqDom n mw hmw hC) N)) ∧
     ∀ {f : LBond (walkSeq D.toSeqDom n mw hmw hC) → Mat}, (∀ c, f c ∈ G.lie) → (∀ c, comp c ≠ X → f c = 0) → (∀ c ∉ A.outerSet Sb, f c = 0) →
       1 / 2 * γ₀ * ∑ c, hs2 (f c) ≤ (A.weightForm Sb comp Yc (fun ι => (⟨D.walkField P hn hg V (A.outerω Sb ι).X, 0, 0, current (PairConcrete.aC D.toSeqDom) hG (D.walkField P hn hg V (A.outerω Sb ι).X)⟩ :
         Quad (walkSeq D.toSeqDom n mw hmw hC) N)) f).re := by
@@ -134,7 +136,7 @@ theorem MinimiserConstants.exists_weightForm_lower (hr : G.IsLogRadius r) (hG : 
   obtain ⟨a6, ha6, h6⟩ := exists_mul_le (Gf * (2 * C₁ / c + (2 * C₀ / c + 4 * C₀))) (show 0 < γ₀ / 4 by linarith only [hγ₀])
   refine ⟨min c₀ (min c₂ (min (1 / (48 * Real.sqrt N)) (min a1 (min a2 (min a3 (min a4 (min a5 a6))))))), by
     refine lt_min hc₀ (lt_min hc₂ (lt_min (by positivity) (lt_min ha1 (lt_min ha2 (lt_min ha3 (lt_min ha4 (lt_min ha5 ha6))))))), ?_⟩
-  intro S hSL he R _ D P hPr hPe hPt hPM hPa₀ hPa₁ heM₁ hR27 n hn hΩ hmT hmw hC ΩD _ A r' hr' hlog hrM' hg V α hα hαc Sb hSb κc comp Yc X Z hZ hreg hax hsupp hnear f hf hfX hfo
+  intro S hSL he R _ D P hPr hPe hPt hPM hPa₀ hPa₁ heM₁ hR27 n hn hΩ hmT hmw hC ΩD _ A r' hr' hlog hrM' hg V α hα hαc Sb hSb κc comp Yc X Z hZ hreg hax hsupp hnear
   obtain ⟨hα₀, hα₂, hα₃, hα1, hα2, hα3, hα4, hα5, hα6⟩ : α ≤ c₀ ∧ α ≤ c₂ ∧ α ≤ 1 / (48 * Real.sqrt N) ∧ α ≤ a1 ∧ α ≤ a2 ∧ α ≤ a3 ∧ α ≤ a4 ∧ α ≤ a5 ∧ α ≤ a6 := by simpa only [le_min_iff] using hαc
   replace h1 := h1 α hα hα1
   replace h2 := h2 α hα hα2
@@ -158,6 +160,7 @@ theorem MinimiserConstants.exists_weightForm_lower (hr : G.IsLogRadius r) (hG : 
     (by linarith only [h1]) (by linarith only [h2]) h3 hα₃ c hc (by linarith only [h4, hcp]) Sb (fun _ : Unit => Yc X)
     (fun ι _ hι => ⟨(hsupp ι hι).trans hZ, restrict_mem_regularFields_of_subset (hsupp ι hι) hreg, fun x hx => hax x (hsupp ι hι hx)⟩)
   have hdc (p x : Site S.size) : dinf (p.cast D.size_eq_N0 : Site (SequenceAverages.N0 (walkSeq D.toSeqDom n mw hmw hC))) (x.cast D.size_eq_N0 : Site (SequenceAverages.N0 (walkSeq D.toSeqDom n mw hmw hC))) = dinf p x := dinf_cast D.size_eq_N0 p x
+  refine ⟨fun ι hι => (huncut _ ι () rfl hι).1, fun {f} hf hfX hfo => ?_⟩
   -- the side of the cubes
   obtain ⟨T, hT⟩ : ∃ T, T = S.L ^ (e + n) := ⟨_, rfl⟩
   have hTp : 0 < T := hT ▸ pow_pos S.L_pos _
