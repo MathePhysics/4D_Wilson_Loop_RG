@@ -3257,6 +3257,7 @@ public import CoreLean.WilsonLoop.Core.TorusSymbolInverse
 public import CoreLean.WilsonLoop.Core.TorusSymbolLinear
 public import CoreLean.WilsonLoop.Core.TorusSymbolOn
 public import CoreLean.WilsonLoop.Core.TorusSymbolUnique
+public import CoreLean.WilsonLoop.Core.TorusSymm
 public import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
 public import CoreLean.WilsonLoop.Core.TorusUnitDataTranslation
 public import CoreLean.WilsonLoop.Core.TorusWeightSymm
