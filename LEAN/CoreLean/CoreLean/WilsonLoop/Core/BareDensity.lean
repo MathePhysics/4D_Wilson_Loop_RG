@@ -41,6 +41,19 @@ def bareDensity (X : t.label.largeComponents) (x : t.Field) (ψ : f.Φ X) : ℝ�
   if c.historyTests.regionTest n t.label.ord_le (t.label.densityTestRegion ∩ t.label.testNbhd X) (t.toBlock (f.replace X x ψ)) = 0 then 0 else
     f.weight X (t.toBlock (f.replace X x ψ)) ψ * ∏ r ∈ t.relicsIn X, t.relicSup Sp f X r ψ
 
+open Classical in
+/-- **The factor of the measure of a component with the tests of its density** (Core, `def:component-factor`), at the field `x`: `w_X`, where the tests near `X` do not vanish. -/
+def testedWeight (X : t.label.largeComponents) (x : t.Field) : ℝ≥0∞ :=
+  if c.historyTests.regionTest n t.label.ord_le (t.label.densityTestRegion ∩ t.label.testNbhd X) (t.toBlock x) = 0 then 0 else f.weight X (t.toBlock x) ((f.split x).2 X)
+
+/-- The density of a component at a field, as its weight times the numbers of its relic regions. -/
+theorem bareDensity_split (X : t.label.largeComponents) (x : t.Field) : t.bareDensity c Sp f X x ((f.split x).2 X) = t.testedWeight c f X x * ∏ r ∈ t.relicsIn X, t.relicSup Sp f X r ((f.split x).2 X) := by
+  unfold bareDensity testedWeight
+  rw [f.replace_self X x]
+  split_ifs
+  · rw [zero_mul]
+  · rfl
+
 /-- The density of a component is `e^{-a_X}` times the density without this factor. -/
 theorem massDensity_eq (heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k) (a : ℝ) (g : ℕ → ℝ) (X : t.label.largeComponents) (x : t.Field) (ψ : f.Φ X) :
     t.massDensity c Sp f heM₁ a g X x ψ =
@@ -67,6 +80,31 @@ variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] 
   {A₀ : ActStep (refStep T Ω R Λ).P.hG rM Fn hj hmw hC ΩD γ CD} {hγr : 0 ≤ Fn.γr}
   {hSb : (refStep T Ω R Λ).innerSet Λ ⊆ bStarO (refStep T Ω R Λ).seqDom n} {m : ℕ} {γw : ℝ} {hM : (C.L + 9) * C.M₂ ≤ C.M} {hf : f.StateLocal} {t' : ℝ≥0∞}
 
+/-- **The factor of the measure of a component after a step** (Core, the proofs of `lem:step-component-factor` and `lem:second-class-factor`): at most the product of those of the components `Z` of `Z_n` in `𝒳` with the tests of their densities, the factor of
+`ζ(Ω^c_{n+1})`, and the Gaussian weight. -/
+theorem weight_stepNewTerm_le (hL : 28 ≤ C.L) (X : (stepLabel T Ω R Λ).largeComponents) (y : t.stepTermField c f T Ω R Λ) :
+    (((stepLocalWeights A₀ hγr hSb m γw hM hΛ hf t').toStepWeights hΛ).weight X.1 (t.stepTermToBlock c f T Ω R Λ y) ((stepSplit f T hΛ y).2 X) : ℝ≥0∞) ≤
+      (∏ Z : OldIn T Ω R Λ X.1, t.testedWeight c f Z.1 (oldPoint f Ω (stepTermFibre y) (stepTermVout y))) *
+        (ENNReal.ofReal (zetaVal T R Λ X.1 (t.stepTermToBlock c f T Ω R Λ y) (stepTermFibre y) (stepTermVout y) (stepTermAout y)) *
+          ENNReal.ofReal (Real.exp (-(γw / 4 * outerMass T Ω R Λ X.1 (stepTermAout y))))) := by
+  have hwD : ((stepLocalWeights A₀ hγr hSb m γw hM hΛ hf t').toStepWeights hΛ).weight X.1 (t.stepTermToBlock c f T Ω R Λ y) ((stepSplit f T hΛ y).2 X) = (stepLocalWeights A₀ hγr hSb m γw hM hΛ hf t').val X
+      (t.stepTermToBlock c f T Ω R Λ y) (stepTermFibre y) (stepTermVout y) (stepTermAout y) := toStepWeights_weight_split _ X _ y
+  rw [hwD]
+  rcases eq_or_ne ((stepLocalWeights A₀ hγr hSb m γw hM hΛ hf t').val X (t.stepTermToBlock c f T Ω R Λ y) (stepTermFibre y) (stepTermVout y) (stepTermAout y)) 0 with hw0 | hw0
+  · rw [hw0, ENNReal.coe_zero]
+    exact zero_le
+  obtain ⟨htest, -, -⟩ := factors_ne_zero_of_stepLocalWeights A₀ hγr hSb m γw hM hΛ hf t' X _ _ _ _ hw0
+  -- the weights of the old components
+  have hold : ∀ Z : OldIn T Ω R Λ X.1, t.testedWeight c f Z.1 (oldPoint f Ω (stepTermFibre y) (stepTermVout y)) = f.weight Z.1 (outAt f Ω (stepTermFibre y) (stepTermVout y)) (stepTermFibre y Z.1) := fun Z ↦ by
+    have h2 : (f.split (oldPoint f Ω (stepTermFibre y) (stepTermVout y))).2 Z.1 = stepTermFibre y Z.1 := by rw [oldPoint, split_fibrePoint]
+    unfold testedWeight
+    rw [ite_eq_right (regionTest_oldPoint_ne_zero hL X Z.2 htest), h2, weight_oldPoint]
+  simp only [hold]
+  refine (ENNReal.coe_le_coe.2 (stepLocalWeights_val_le A₀ hγr hSb m γw hM hΛ hf t' X _ _ _ _)).trans (le_of_eq ?_)
+  rw [ENNReal.coe_mul, ENNReal.coe_mul, show ∀ (s : Finset t.label.largeComponents) (h : t.label.largeComponents → ℝ≥0), ((∏ Z ∈ s, h Z : ℝ≥0) : ℝ≥0∞) = ∏ Z ∈ s, (h Z : ℝ≥0∞) from
+    fun s h ↦ map_prod ENNReal.ofNNRealHom h s]
+  refine congrArg (· * _) (Finset.prod_subtype (p := fun Z ↦ stepComp T Ω R Λ (.inl Z) = X.1) _ (fun Z ↦ by simp) _)
+
 /-- **The density of a component after a step** (Core, the proof of `lem:step-component-factor`), without its action: at most the product of those of the components `Z` of `Z_n` in `𝒳`, the factor of
 `ζ(Ω^c_{n+1})`, and the Gaussian weight. -/
 theorem bareDensity_stepNewTerm_le (hL : 28 ≤ C.L) (ht : t.IsDensityTerm c D Sp) (h𝒜 : 𝒜.relic = t.action.relic)
@@ -87,14 +125,6 @@ theorem bareDensity_stepNewTerm_le (hL : 28 ≤ C.L) (ht : t.IsDensityTerm c D S
     split_ifs
     exacts [zero_le, le_rfl]
   refine h0.trans ?_
-  have hwD : w.weight X.1 (t.stepTermToBlock c f T Ω R Λ y) ((stepSplit f T hΛ y).2 X) = (stepLocalWeights A₀ hγr hSb m γw hM hΛ hf t').val X
-      (t.stepTermToBlock c f T Ω R Λ y) (stepTermFibre y) (stepTermVout y) (stepTermAout y) := by
-    rw [hw]
-    exact toStepWeights_weight_split _ X _ y
-  rcases eq_or_ne (w.weight X.1 (t.stepTermToBlock c f T Ω R Λ y) ((stepSplit f T hΛ y).2 X)) 0 with hw0 | hw0
-  · rw [hw0, ENNReal.coe_zero, zero_mul]
-    exact zero_le
-  obtain ⟨htest, -, -⟩ := factors_ne_zero_of_stepLocalWeights A₀ hγr hSb m γw hM hΛ hf t' X _ _ _ _ (hwD ▸ hw0)
   -- the relic regions
   have hrel : ∏ q ∈ (stepNewTerm hΛ w F hF 𝒜 S hS).relicsIn X.1, (stepNewTerm hΛ w F hF 𝒜 S hS).relicSup Sp (stepNewForm hΛ) X q ((stepSplit f T hΛ y).2 X) ≤
       ∏ Z : OldIn T Ω R Λ X.1, ∏ q ∈ t.relicsIn Z.1.1, t.relicSup Sp f Z.1 q (stepTermFibre y Z.1) := by
@@ -102,26 +132,14 @@ theorem bareDensity_stepNewTerm_le (hL : 28 ≤ C.L) (ht : t.IsDensityTerm c D S
       (prod_le_prod fun Z _ ↦ prod_le_prod fun q _ ↦ ?_)
     rw [← stepSplit_inl (hΛ := hΛ) y X Z.1 Z.2]
     exact relicSup_stepNewTerm_le ht hf h𝒜 hold X Z.1 Z.2 q _
-  -- the weight
-  have hwt : (w.weight X.1 (t.stepTermToBlock c f T Ω R Λ y) ((stepSplit f T hΛ y).2 X) : ℝ≥0∞) ≤
-      (∏ Z : OldIn T Ω R Λ X.1, (f.weight Z.1 (outAt f Ω (stepTermFibre y) (stepTermVout y)) (stepTermFibre y Z.1) : ℝ≥0∞)) *
-        (ENNReal.ofReal (zetaVal T R Λ X.1 (t.stepTermToBlock c f T Ω R Λ y) (stepTermFibre y) (stepTermVout y) (stepTermAout y)) *
-          ENNReal.ofReal (Real.exp (-(γw / 4 * outerMass T Ω R Λ X.1 (stepTermAout y))))) := by
-    rw [hwD]
-    refine (ENNReal.coe_le_coe.2 (stepLocalWeights_val_le A₀ hγr hSb m γw hM hΛ hf t' X _ _ _ _)).trans (le_of_eq ?_)
-    rw [ENNReal.coe_mul, ENNReal.coe_mul, show ∀ (s : Finset t.label.largeComponents) (h : t.label.largeComponents → ℝ≥0), ((∏ Z ∈ s, h Z : ℝ≥0) : ℝ≥0∞) = ∏ Z ∈ s, (h Z : ℝ≥0∞) from
-      fun s h ↦ map_prod ENNReal.ofNNRealHom h s]
-    refine congrArg (· * _) (Finset.prod_subtype (p := fun Z ↦ stepComp T Ω R Λ (.inl Z) = X.1) _ (fun Z ↦ by simp) _)
-  -- the densities of the old components
   have hold' : ∀ Z : OldIn T Ω R Λ X.1, t.bareDensity c Sp f Z.1 (oldPoint f Ω (stepTermFibre y) (stepTermVout y)) (stepTermFibre y Z.1) =
-      f.weight Z.1 (outAt f Ω (stepTermFibre y) (stepTermVout y)) (stepTermFibre y Z.1) * ∏ q ∈ t.relicsIn Z.1.1, t.relicSup Sp f Z.1 q (stepTermFibre y Z.1) := fun Z ↦ by
-    have h1 : f.replace Z.1 (oldPoint f Ω (stepTermFibre y) (stepTermVout y)) (stepTermFibre y Z.1) = oldPoint f Ω (stepTermFibre y) (stepTermVout y) := by
-      have h2 : (f.split (oldPoint f Ω (stepTermFibre y) (stepTermVout y))).2 Z.1 = stepTermFibre y Z.1 := by rw [oldPoint, split_fibrePoint]
-      exact (congrArg (f.replace Z.1 _) h2.symm).trans (f.replace_self Z.1 _)
-    unfold bareDensity
-    rw [h1, ite_eq_right (regionTest_oldPoint_ne_zero hL X Z.2 htest), weight_oldPoint]
+      t.testedWeight c f Z.1 (oldPoint f Ω (stepTermFibre y) (stepTermVout y)) * ∏ q ∈ t.relicsIn Z.1.1, t.relicSup Sp f Z.1 q (stepTermFibre y Z.1) := fun Z ↦ by
+    have h2 : (f.split (oldPoint f Ω (stepTermFibre y) (stepTermVout y))).2 Z.1 = stepTermFibre y Z.1 := by rw [oldPoint, split_fibrePoint]
+    rw [← h2]
+    exact bareDensity_split t c Sp f Z.1 _
   simp only [hold', prod_mul_distrib]
-  refine (mul_le_mul' hwt hrel).trans (le_of_eq ?_)
+  rw [hw]
+  refine (mul_le_mul' (weight_stepNewTerm_le hL X y) (hw ▸ hrel)).trans (le_of_eq ?_)
   ring
 
 /-- **One step with a density which bounds the densities** (Core, the proof of `lem:untreated-factor`, the integral).  Let `Z` be the only component of `Z_n` in the component `X` of the new term, and let the density `d` of `X` be at most
