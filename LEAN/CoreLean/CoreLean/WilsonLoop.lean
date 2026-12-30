@@ -472,6 +472,7 @@ public import CoreLean.WilsonLoop.Core.CellAtOrigin
 public import CoreLean.WilsonLoop.Core.CellCentreBall
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.CellEnergy
+public import CoreLean.WilsonLoop.Core.CellEnergyForm
 public import CoreLean.WilsonLoop.Core.CellEnergyOrigin
 public import CoreLean.WilsonLoop.Core.CellFineField
 public import CoreLean.WilsonLoop.Core.CellFormSymm
@@ -2019,6 +2020,7 @@ public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.NearPairChart
 public import CoreLean.WilsonLoop.Core.NearPairExpansion
 public import CoreLean.WilsonLoop.Core.NearTermAffine
+public import CoreLean.WilsonLoop.Core.NearTermResidual
 public import CoreLean.WilsonLoop.Core.NearTermSymm
 public import CoreLean.WilsonLoop.Core.NearTrivialOpen
 public import CoreLean.WilsonLoop.Core.NearbyClause
