@@ -3,6 +3,7 @@ module
 public import CoreLean.ParamOneCritical
 public import CoreLean.RemSmallRows
 public import CoreLean.RetainedCriticalSupportedUniform
+public import CoreLean.WalkSupportSet
 public import CoreLean.WilsonLoop.Core.LocalisationFamilies
 
 /-!
@@ -19,6 +20,8 @@ sequences of the chain, whose configurations are regular on a support only.
 
 * `ParameterFamilies.field_one_eq_retainedCriticalSolution`: `𝓗°(1; 𝔟)` is the critical solution at
   the rows `𝔟`, for all small data with values in `𝔤ᶜ`.
+* `ParameterFamilies.field_congr_of_enl_subset`: the field reads the quadruple on every set which
+  contains the sites of the walks.
 
 ## Implementation notes
 
@@ -50,22 +53,71 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {T : SeqDom} 
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
+/-- **The function `𝓗°(s; 𝔟)` reads the quadruple on the sites of the walks** (Core,
+`lem:walk-expansion-parameters`(ii), `prop:parameter-field`(iv)): it is the same for two quadruples
+which agree on a set `W_p` which contains the enlarged cubes of the walks of the Dirichlet domain,
+for the same parameters on `σ` and the same data at the bonds which begin in `Z(σ)`.  For a sequence
+whose configuration is regular on a support only, `W_p` is a set of sites of this support
+(`WalkFamilies.IsWalkSupport`). -/
+theorem field_congr_of_enl_subset {s s' : Tor (ellT T.L T.mT) → ℂ} {Φ' : Quad T N}
+    {𝔟' : LBond T → Matrix (Fin N) (Fin N) ℂ} {Wp : Set (Site (SequenceAverages.N0 T))}
+    (hW : ∀ q : Cube T E.hM E.hR, (toDomainsDirichlet T E.hM E.hR E.hD).InD q → ∀ r ≤ E.RW,
+      enl q (r + 9) ⊆ Wp)
+    (h : E.IsDefinedAt Yc σ s Φ) (h' : E.IsDefinedAt Yc σ s' Φ') (hΦ : Φ.EqOn Φ' Wp)
+    (hs : ∀ c ∈ σ, s c = s' c) (h𝔟 : E.IsSmallData Yc σ 1 𝔟) (h𝔟' : E.IsSmallData Yc σ 1 𝔟')
+    (hbb : ∀ c : LBond T, c.val.2.1 ∈ ZSigma E.hD m n Yc σ → 𝔟 c = 𝔟' c) :
+    E.field Yc σ s Φ 𝔟 = E.field Yc σ s' Φ' 𝔟' := by
+  have hpre : T.ef ⁻¹' latSupport T Wp = Wp := Set.ext fun _ ↦ ef_mem_latSupport
+  have hsplit : SplitBy (hD := E.hD) (RW := E.RW) (YSigma (S := T) m n Yc σ)
+      (T.ef ⁻¹' latSupport T Wp) := fun q hq r hr _ ↦ Or.inl (hpre.symm ▸ hW q hq r hr)
+  have hform (A : retainedTripleFineSpace hG (ZSigma E.hD m n Yc σ)) :
+      formP (latSupport T Wp) A.val = A.val := by
+    funext μ x
+    unfold formP
+    split
+    · rfl
+    · next hx =>
+      by_contra hA
+      obtain ⟨q, hq, -, y, hy, hyx⟩ := space_ne_zero_mem A (Ne.symm hA)
+      exact hx (hyx ▸ ef_mem_latSupport.2 (hW q hq 0 (Nat.zero_le _) (enl_mono q (by norm_num) hy)))
+  have key {𝔠 𝔠' : LBond T → Matrix (Fin N) (Fin N) ℂ} (h𝔠 : E.IsSmallData Yc σ 1 𝔠)
+      (h𝔠' : E.IsSmallData Yc σ 1 𝔠')
+      (hcc : ∀ c : LBond T, c.val.2.1 ∈ ZSigma E.hD m n Yc σ → 𝔠 c = 𝔠' c) :
+      (E.solution Yc σ s Φ 𝔠).val = (E.solution Yc σ s' Φ' 𝔠').val := by
+    have hc := E.pf Yc σ h.cells Φ.U (fun c ↦ s c) _ h.lie h.skew
+    rw [Quad.move_zero_eq] at hc
+    have h4 := (hc h.adm fun c ↦ h.norm_lt c c.prop).2.2.2.1 (latSupport T Wp) Φ'.U
+      (fun c ↦ s' c) _ h'.lie h'.skew
+    rw [Quad.move_zero_eq] at h4
+    have h5 := h4 h'.adm (fun c ↦ h'.norm_lt c c.prop) hsplit (hpre.symm ▸ hΦ)
+      (fun c _ _ ↦ by rw [extendParam_congr hs]) (rowsOf _ 𝔠) (rowsOf _ 𝔠')
+      (fun c ↦ h𝔠.mem _ c.prop) (fun c ↦ h𝔠'.mem _ c.prop) (by simpa using h𝔠.le)
+      (by simpa using h𝔠'.le)
+      (congrArg (rowP _ _) (funext fun c : retainedTripleSetRows _ ↦ hcc c.val c.prop))
+    rw [← hform (E.solution Yc σ s Φ 𝔠), ← hform (E.solution Yc σ s' Φ' 𝔠')]
+    exact h5.symm
+  rw [field, field, key h𝔟 h𝔟' hbb,
+    key (h𝔟.zero zero_le_one) (h𝔟'.zero zero_le_one) fun _ _ ↦ rfl]
+
 /-- **The field at the parameters one is the critical solution** (Core, `prop:parameter-field`,
 `thm:critical`(iii)): let `σ` be the set of all cubes which carry a parameter for the centre `Y_c`,
 let the families expand the operators at the quadruple `Φ`, whose second entry is the current of its
-configuration, and let the configuration be critical on the Dirichlet domain `Ω_D` of the families.
-Then `𝓗°(1; 𝔟)` is the critical solution with the domain `Ω_D` at the rows `𝔟`, for all data `𝔟`
-with values in `𝔤ᶜ` in the domains of the two functions. -/
+configuration, and let `d` be a critical solution with the Dirichlet domain `Ω_D` of the families
+which is holomorphic and vanishes at `0`, as it does at a configuration which is critical on `Ω_D`.
+Then `𝓗°(1; 𝔟)` is this solution at the rows `𝔟`, for all data `𝔟` with values in `𝔤ᶜ` in the
+domains of the two functions. -/
 theorem field_one_eq_retainedCriticalSolution (hκ : 0 < κ) (hmT : 2 ≤ T.mT) (hγ : 0 ≤ E.γ)
-    (hσ : (σ : Set (Tor (ellT T.L T.mT))) = paramCubes (S := T) m n Yc)
+    (hσ : (σ : Set (Tor (ellT T.L T.mT))) = WalkFamilies.paramCubes (S := T) m n Yc)
     (h : E.IsDefinedAt Yc σ (fun _ ↦ 1) Φ) (hex : E.ExpandsAt Φ)
-    (hJ : Φ.J = current (aC T) hG Φ.U) {α₀ a₄ B_H C₆ a₅ B₅ : ℝ}
-    {d : RetainedCriticalSolutionData hG Φ.U α₀ a₄ B_H C₆ E.ΩD}
-    (hd : RetainedCriticalSupportedFacts d a₅ B₅) (ha₄ : 0 < a₄) (hBH : 0 ≤ B_H)
-    (hcrit : SupportedCriticalField T hG (T.ef ⁻¹' E.ΩD)
-      (restrictSupport T (T.ef ⁻¹' E.ΩD) Φ.U))
+    (hJ : Φ.J = current (aC T) hG Φ.U) {α₀ a₄ B_H C₆ : ℝ}
+    {d : RetainedCriticalSolutionData hG Φ.U α₀ a₄ B_H C₆ E.ΩD} (ha₄ : 0 < a₄) (hBH : 0 ≤ d.B)
+    (hsol : ∀ b : retainedLayerBonds T E.ΩD → Mat, (∀ c, b c ∈ G.lieC) →
+      d.B * retainedLinearisingLayerNorm E.ΩD (fun _ ↦ 1) b ≤ a₄ →
+        AnalyticAt ℂ (retainedCriticalSolution d) b)
+    (hproj : retainedSecondProjectedGreen hG E.ΩD Φ.U (current (aC T) hG Φ.U)
+      (current (aC T) hG Φ.U) = 0) (hzero : retainedCriticalSolution d 0 = 0)
     (hb : ∀ c, 𝔟 c ∈ G.lieC) (hs : E.IsSmallData Yc σ 1 𝔟)
-    (h4 : B_H * retainedTripleSetLayerNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1) (rowsOf _ 𝔟) ≤ a₄) :
+    (h4 : d.B * retainedTripleSetLayerNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1) (rowsOf _ 𝔟) ≤ a₄) :
     E.field Yc σ (fun _ ↦ 1) Φ 𝔟 = retainedCriticalSolution d fun c ↦ 𝔟 c.val := by
   obtain ⟨U, v, hlie, hskew, rfl⟩ : ∃ (U : Config N (SequenceAverages.N0 T))
       (v : Form1 N (SequenceAverages.N0 T) × Form2 N (SequenceAverages.N0 T) ×
@@ -78,7 +130,6 @@ theorem field_one_eq_retainedCriticalSolution (hκ : 0 < κ) (hmT : 2 ≤ T.mT) 
     E.pf Yc σ h.cells U (fun _ ↦ 1) v hlie hskew h.adm hone
   have ha₅ : 0 < E.a₅ := h5
   have ha₃ : 0 < E.a₃ := lt_of_lt_of_le (by positivity) h3
-  obtain ⟨-, hproj, hzero⟩ := hd.conf.2.2 hcrit
   let Zs := ZSigma E.hD m n Yc σ
   let b : retainedTripleSetRows Zs → Mat := rowsOf Zs 𝔟
   have hbl : ∀ (z : ℂ) c, (z • b) c ∈ G.lieC := fun z c ↦
@@ -121,10 +172,8 @@ theorem field_one_eq_retainedCriticalSolution (hκ : 0 < κ) (hmT : 2 ≤ T.mT) 
     simp only [f, Function.comp_apply, add_sub_cancel]
     rfl
   have hg : AnalyticOnNhd ℂ g (Metric.closedBall 0 1) := fun z hz ↦ by
-    have ha := (hd.sol (rowsTo hRows (z • b)) (fun c ↦ hbl z _) (by
-      rw [hd.lift]
-      exact (mul_le_mul_of_nonneg_left ((layerNorm_rowsTo_le hRows _).trans (hle hz)) hBH).trans
-        h4)).1
+    have ha := hsol (rowsTo hRows (z • b)) (fun c ↦ hbl z _)
+      ((mul_le_mul_of_nonneg_left ((layerNorm_rowsTo_le hRows _).trans (hle hz)) hBH).trans h4)
     let j : ℂ →L[ℂ] (retainedLayerBonds T E.ΩD → Mat) :=
       ContinuousLinearMap.toSpanSingleton ℂ (rowsTo hRows b)
     exact ha.comp (f := j) (j.analyticAt z)

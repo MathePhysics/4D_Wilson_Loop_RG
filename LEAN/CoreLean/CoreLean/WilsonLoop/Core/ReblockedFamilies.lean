@@ -21,7 +21,9 @@ is `27`, the walks need `12 L`, and `L ≥ 28`.
 * `LocalisationWalkConstants.estimates_reblock`: the numerical conditions, from Core
   `def:block-size`.
 * `LocalisationWalkConstants.SuppliesFamilies.exists_reblock`: the families of `D.reblock w _`, and
-  `LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock` with a further property.
+  `LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock` with a further property;
+  `LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock_of_isWide` for any wide Dirichlet
+  domain.
 
 ## Implementation notes
 
@@ -103,17 +105,21 @@ as in the Core: any `γ > 0` with `γ ≤ W.γ₀` and `γe^{112κ} ≤ c₁₂`
 comparison with the size of their second entries, which is the `γ₀` of `eq:argument-admissible`:
 `16L³γ₀ < γ`.  A further property `Q` of the supplied families is kept, for example that their
 terms read the second entry of a quadruple only (`ParameterFamilies.IsPairFunction`).  The Dirichlet
-domain is the union of the cubes of side `Ma₀` near `Ω₁` (`SeqDom.collarDomain`), as in a step on a
-support (Core l. 7578). -/
-theorem SuppliesFamiliesWith.exists_reblock [NeZero N]
+domain `Ω_D` is any wide union of cubes of side `Ma₀`. -/
+theorem SuppliesFamiliesWith.exists_reblock_of_isWide [NeZero N]
     {Q : ∀ {T : SeqDom} {m n : ℕ} {κ : ℝ}, ParameterFamilies T hG m n κ → Prop}
     (hf : W.SuppliesFamiliesWith hG Q)
     (D : DomainSeq S e he 27) (hL : S.L = L) (hw : W.w ≤ e) (hΩ : D.Ω (n + 1) = ∅)
     {eMc eMc' : ℕ} (hκ' : 1 ≤ κ') (hb : (W.data eMc).IsBlockSize κ' (L ^ e)) (hem : e ≤ m)
     (hκ : 1 ≤ κ) (hm : (W.data eMc').IsBlockSize κ (L ^ m)) (hmn : m + n ≤ S.mT + S.k)
-    (hγ : 0 < γ) (hγ₀ : γ ≤ W.γ₀) (hγκ : γ * Real.exp (112 * κ) ≤ W.c₁₂) :
+    (hγ : 0 < γ) (hγ₀ : γ ≤ W.γ₀) (hγκ : γ * Real.exp (112 * κ) ≤ W.c₁₂)
+    {ΩD : Set (Tor (ellT S.L S.mT))}
+    (hcells : ΩD = Set.univ ∨ ∃ K : Set (Tor (ellT S.L S.mT)),
+      K ⊆ Lat (ellT S.L S.mT) (((S.L ^ e : ℕ) : ℝ) * sp S.L S.k 0) ∧
+        ΩD = ⋃ c ∈ K, cell (((S.L ^ e : ℕ) : ℝ) * sp S.L S.k 0) c)
+    (hwide : D.toSeqDom.IsWide ΩD) :
     ∃ E : ParameterFamilies (D.reblock W.w hw).toSeqDom hG m n κ,
-      (W.IsSupplied γ E ∧ E.ΩD = D.toSeqDom.collarDomain) ∧ Q E := by
+      (W.IsSupplied γ E ∧ E.ΩD = ΩD) ∧ Q E := by
   have h28 := W.hL
   have hwM := W.walkBlock_mul_le hb
   have hwe : W.w ≤ e - 1 := W.w_le_sub_one_of_walkBlock_mul_le hwM
@@ -133,17 +139,41 @@ theorem SuppliesFamiliesWith.exists_reblock [NeZero N]
     refine le_trans ?_ hR
     rw [hL, ← mul_assoc]
     exact Nat.mul_le_mul_right _ (by omega)
-  have h5 : 5 * S.L ≤ S.L ^ e := by
-    rw [hL]
-    exact (Nat.mul_le_mul_right L ((by norm_num : 5 ≤ 12).trans W.twelve_le)).trans
-      (by rw [← pow_succ]; exact Nat.pow_le_pow_right (by omega) (by omega))
   exact hf hL rfl hΩ' hR
     (SeqDom.ten_mul_pow_lt_pow_mT_of_lt _ (show 10 < S.L by omega) (show W.w < S.mT by omega))
     (W.estimates_reblock D hL hw hκ' hb hem hκ hm) hmn (zero_le_one.trans hκ) hγ hγ₀ hγκ
     hM12 hR12
     (RetainedUnit.gridDirichlet_reblock D.toSeqDom W.w hw hw le_rfl (retained_base_cells hw)
-      D.toSeqDom.collarDomain_cells hM12 hR12)
-    (Lattices.SeqDom.collarDomain_isWide (S := D.toSeqDom) h5)
+      hcells hM12 hR12) hwide
+
+/-- **The operators with parameters of a sequence read with the block size of the walks exist, with
+the Dirichlet domain near the first domain**: `SuppliesFamiliesWith.exists_reblock_of_isWide` for
+the union of the cubes of side `Ma₀` near `Ω₁` (`SeqDom.collarDomain`), as in a step on a support
+(Core l. 7578). -/
+theorem SuppliesFamiliesWith.exists_reblock [NeZero N]
+    {Q : ∀ {T : SeqDom} {m n : ℕ} {κ : ℝ}, ParameterFamilies T hG m n κ → Prop}
+    (hf : W.SuppliesFamiliesWith hG Q)
+    (D : DomainSeq S e he 27) (hL : S.L = L) (hw : W.w ≤ e) (hΩ : D.Ω (n + 1) = ∅)
+    {eMc eMc' : ℕ} (hκ' : 1 ≤ κ') (hb : (W.data eMc).IsBlockSize κ' (L ^ e)) (hem : e ≤ m)
+    (hκ : 1 ≤ κ) (hm : (W.data eMc').IsBlockSize κ (L ^ m)) (hmn : m + n ≤ S.mT + S.k)
+    (hγ : 0 < γ) (hγ₀ : γ ≤ W.γ₀) (hγκ : γ * Real.exp (112 * κ) ≤ W.c₁₂) :
+    ∃ E : ParameterFamilies (D.reblock W.w hw).toSeqDom hG m n κ,
+      (W.IsSupplied γ E ∧ E.ΩD = D.toSeqDom.collarDomain) ∧ Q E := by
+  have h5 : 5 * S.L ≤ S.L ^ e := by
+    have hwe : W.w ≤ e - 1 := W.w_le_sub_one_of_walkBlock_mul_le (W.walkBlock_mul_le hb)
+    have h28 := W.hL
+    have he1 : 1 ≤ e := by
+      by_contra h
+      obtain rfl : e = 0 := by omega
+      have h1 := W.walkBlock_mul_le hb
+      have := Nat.le_mul_of_pos_left L W.walkBlock_pos
+      rw [pow_zero] at h1
+      omega
+    rw [hL]
+    exact (Nat.mul_le_mul_right L ((by norm_num : 5 ≤ 12).trans W.twelve_le)).trans
+      (by rw [← pow_succ]; exact Nat.pow_le_pow_right (by omega) (by omega))
+  exact hf.exists_reblock_of_isWide D hL hw hΩ hκ' hb hem hκ hm hmn hγ hγ₀ hγκ
+    D.toSeqDom.collarDomain_cells (Lattices.SeqDom.collarDomain_isWide (S := D.toSeqDom) h5)
 
 /-- **The operators with parameters of a sequence read with the block size of the walks exist**:
 `SuppliesFamiliesWith.exists_reblock` with no further property. -/

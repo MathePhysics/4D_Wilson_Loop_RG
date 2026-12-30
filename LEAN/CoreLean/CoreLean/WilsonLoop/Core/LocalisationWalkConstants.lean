@@ -84,6 +84,14 @@ structure LocalisationWalkConstants (L : ℕ) where
   c₁₂_pos : 0 < c₁₂
   /-- Nonnegativity of the field bound. -/
   C₁₉_nonneg : 0 ≤ C₁₉
+  /-- The radius `a₃` of the ball of the linearising map (Core `prop:triple-set`), for the exponent
+  `κ` of the parameters. -/
+  a₃ : ℝ → ℝ
+  /-- The radius `a₅` of the ball of the fixed point (Core `prop:triple-set`), for the exponent `κ` of
+  the parameters. -/
+  a₅ : ℝ → ℝ
+  /-- The two radii are positive. -/
+  radii_pos : ∀ κ, 0 < a₃ κ ∧ 0 < a₅ κ
 
 namespace LocalisationWalkConstants
 

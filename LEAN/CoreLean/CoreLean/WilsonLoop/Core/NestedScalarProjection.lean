@@ -230,13 +230,54 @@ theorem _root_.CoreLean.Lattices.SeqDom.IsWide.mono {S : SeqDom}
   · exact .inl (Set.univ_subset_iff.1 hΩ)
   · exact .inr fun x hx ↦ hΩ (h x hx)
 
+/-- The averaging transports of a gauge field with the bounds `eq:base-setting` on a wide domain have
+values in the group. -/
+private theorem exists_Wf_mem_of_fieldBounds {G : GaugeGroup N} (hG : G.LieInput)
+    (hGc : IsClosed G.mats) {L : ℕ} (hL : 3 ≤ L) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, S.L = L → 2 ≤ S.mM → 2 * S.L ≤ S.R * S.L ^ S.mM →
+      ∀ Ω : Set (Tor (ellT S.L S.mT)), S.IsWide Ω →
+      ∀ U : Config N (SequenceAverages.N0 S), LatticeKappa.IsGField G U → ∀ α : ℝ, 0 ≤ α →
+        (L : ℝ) ^ 2 * α ≤ c → WalkLocal.RetainedBaseFieldBounds hG (S.ef ⁻¹' Ω) U α →
+        ∀ y ∈ detB S.toDomSeq, ∀ x, Wf S U y x ∈ G.carrier := by
+  obtain ⟨c, hc, h⟩ := Wf_mem_G_of_scaled_plaquettes_on ((L - 1) / 2) (by omega) G hGc
+  refine ⟨c, hc, fun S hSL hm hRM Ω hw U hU α hα hs hb ↦ ?_⟩
+  have hRM' : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by exact_mod_cast hRM
+  exact h S (by simp [hS, hSL]) hRM' (hn_of_mM S hm) U hU α hα
+    (by rw [hSL, mul_comm]; exact hs) (S.ef ⁻¹' Ω)
+    (fun y _ hy z hz ↦ WalkLocal.positive_average_region_retained
+      (WalkLocal.retained_landau_wide_domain_conditions Ω hw).1 hRM' hy (S.toDomSeq.mem_sc y)
+      z hz)
+    fun j hj ↦ Set.inter_comm _ _ ▸ (hb j hj).1
+
+/-- **The projection `R` of two nested domains with invertible operators** (Core,
+`lem:nested-dirichlet`): for wide domains `Ω ⊆ Ω'` on which `Δ'` and `Q'G'^2Q'^*` are invertible, and
+a gauge field with the bounds `eq:base-setting` on `Ω'` with a small constant.  This is the case
+where `Ω'` is the torus, which `exists_RsD_eq_of_fieldBounds` excludes. -/
+theorem exists_RsD_eq_of_fieldBounds_of_units {G : GaugeGroup N} (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ)) {L : ℕ} (hL : 3 ≤ L) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, S.L = L → 2 ≤ S.mM → 2 * S.L ≤ S.R * S.L ^ S.mM →
+      ∀ Ω Ω' : Set (Tor (ellT S.L S.mT)), Ω ⊆ Ω' → S.IsWide Ω →
+      ∀ U : Config N (SequenceAverages.N0 S), LatticeKappa.IsGField G U → ∀ α : ℝ, 0 ≤ α →
+        (L : ℝ) ^ 2 * α ≤ c → WalkLocal.RetainedBaseFieldBounds hG (S.ef ⁻¹' Ω') U α →
+        UnitG' S hG (⟨fun _ ↦ True, logM, U, 0, 1, S.ef ⁻¹' Ω⟩ : Data S N) →
+        UnitMD S hG (⟨fun _ ↦ True, logM, U, 0, 1, S.ef ⁻¹' Ω⟩ : Data S N) →
+        UnitG' S hG (⟨fun _ ↦ True, logM, U, 0, 1, S.ef ⁻¹' Ω'⟩ : Data S N) →
+        UnitMD S hG (⟨fun _ ↦ True, logM, U, 0, 1, S.ef ⁻¹' Ω'⟩ : Data S N) →
+        RsD S hG (fun _ ↦ True) logM U 1 (S.ef ⁻¹' Ω) =
+          RsD S hG (fun _ ↦ True) logM U 1 (S.ef ⁻¹' Ω') := by
+  obtain ⟨c, hc, h⟩ := exists_Wf_mem_of_fieldBounds (N := N) hG hGc hL
+  exact ⟨c, hc, fun S hSL hm hRM Ω Ω' hΩ hw U hU α hα hs hb hK hM hK' hM' ↦
+    RsD_eq_of_subset S hG hΩ (WalkLocal.retained_nested_wide_margin Ω hw) hK hM hK' hM'
+      fun y hy x _ ↦ AverageHolo.carrier_le_complexified G hGc hconn
+        (h S hSL hm hRM Ω' (hw.mono hΩ) U hU α hα hs hb y hy x)⟩
+
 /-- **The projection `R` of two nested domains at a field regular on the larger one** (Core,
 `lem:nested-dirichlet`): for wide domains `Ω ⊆ Ω'` and a gauge field with the bounds
 `eq:base-setting` on `Ω'` with a small constant.  Nothing is asked of the field beyond `Ω'`.
 
 The case where `Ω'` is the torus and `Ω` is not is excluded by hypothesis, as the invertibility of
-`Δ'` on the torus needs another argument (`unitG'_of_ne_univ`).  If both are the torus, there is
-nothing to prove. -/
+`Δ'` on the torus needs another argument (`exists_RsD_eq_of_fieldBounds_of_units`).  If both are
+the torus, there is nothing to prove. -/
 theorem exists_RsD_eq_of_fieldBounds {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set Matˣ)) {L : ℕ} (hL : 3 ≤ L) :
     ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, S.L = L → 2 ≤ S.mM → 2 * S.L ≤ S.R * S.L ^ S.mM →
@@ -246,18 +287,11 @@ theorem exists_RsD_eq_of_fieldBounds {G : GaugeGroup N} (hG : G.LieInput) (hGc :
         (L : ℝ) ^ 2 * α ≤ c → WalkLocal.RetainedBaseFieldBounds hG (S.ef ⁻¹' Ω') U α →
         RsD S hG (fun _ ↦ True) logM U 1 (S.ef ⁻¹' Ω) =
           RsD S hG (fun _ ↦ True) logM U 1 (S.ef ⁻¹' Ω') := by
-  obtain ⟨c, hc, h⟩ := Wf_mem_G_of_scaled_plaquettes_on ((L - 1) / 2) (by omega) G hGc
+  obtain ⟨c, hc, h⟩ := exists_Wf_mem_of_fieldBounds (N := N) hG hGc hL
   refine ⟨c, hc, fun S hSL hm hRM Ω Ω' hΩ hw huniv U hU α hα hs hb ↦ ?_⟩
   by_cases hne : S.ef ⁻¹' Ω' = Set.univ
   · rw [hne, huniv hne]
-  have hw' := hw.mono hΩ
-  have hRM' : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by exact_mod_cast hRM
-  have hWG := h S (by simp [hS, hSL]) hRM' (hn_of_mM S hm) U hU α hα
-    (by rw [hSL, mul_comm]; exact hs) (S.ef ⁻¹' Ω')
-    (fun y _ hy z hz ↦ WalkLocal.positive_average_region_retained
-      (WalkLocal.retained_landau_wide_domain_conditions Ω' hw').1 hRM' hy (S.toDomSeq.mem_sc y)
-      z hz)
-    fun j hj ↦ Set.inter_comm _ _ ▸ (hb j hj).1
+  have hWG := h S hSL hm hRM Ω' (hw.mono hΩ) U hU α hα hs hb
   exact RsD_eq_of_subset_of_ne_univ S hG hΩ (WalkLocal.retained_nested_wide_margin Ω hw) hne
     (fun i x ↦ G.unitary _ (hU i x)) (fun y hy x _ ↦ G.unitary _ (hWG y hy x))
     fun y hy x _ ↦ AverageHolo.carrier_le_complexified G hGc hconn (hWG y hy x)

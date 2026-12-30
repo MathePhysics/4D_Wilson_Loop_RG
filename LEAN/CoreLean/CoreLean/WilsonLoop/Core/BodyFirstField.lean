@@ -404,7 +404,7 @@ theorem ArgumentNumbers.exists_chainFamilies_admitsArguments [NeZero N] {G : Gau
       ∀ {γ : ℝ}, 0 < γ → γ ≤ W.γ₀ → ∃ c > (0 : ℝ),
       ∀ {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
         {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
-        (𝔟 : BoundaryParams C G) {κ : ℝ}, C.L = L → 1 ≤ κ →
+        (𝔟 : BoundaryParams C G) {κ : ℝ}, C.L = L → 0 < 𝔟.M₁ → 1 ≤ κ →
         (W.data 0).IsBlockSize 1 (L ^ 𝔟.eMc) →
         (W.data 𝔟.eMc).IsBlockSize κ (L ^ C.eM) → γ * Real.exp (112 * κ) ≤ W.c₁₂ →
         10 * C.L ^ C.eM < C.L ^ C.mT →
@@ -416,8 +416,8 @@ theorem ArgumentNumbers.exists_chainFamilies_admitsArguments [NeZero N] {G : Gau
   refine ⟨W, rfl, fun {γ} hγ hγ₀ ↦ ?_⟩
   obtain ⟨c, hc, hsm⟩ := K.exists_isSmall (L := L) (by omega) (200 * L) W.w
     (lt_min W.cE_pos (by norm_num : (0 : ℝ) < 1 / 48)) hγ
-  refine ⟨c, hc, fun {C n ℓ P 𝒳} h𝒳 hL 𝔟 {κ} hCL hκ hMc hM hγκ hT ↦ ?_⟩
-  obtain ⟨E, hE, hS⟩ := H h𝒳 hL 𝔟 hCL hκ hMc hM hγ hγ₀ hγκ
+  refine ⟨c, hc, fun {C n ℓ P 𝒳} h𝒳 hL 𝔟 {κ} hCL hM₁ hκ hMc hM hγκ hT ↦ ?_⟩
+  obtain ⟨E, hE, hS⟩ := H h𝒳 hL 𝔟 hCL hM₁ hκ hMc hM hγ hγ₀ hγκ
   refine ⟨E, hE, hS, fun {βd t α γ₀} hβ hβ₁ ht htc hα hγ₀ hγc ↦ ?_⟩
   have hsm' : K.IsSmall C.toScales.L (200 * L) E.eW (min W.cE (1 / 48)) γ t α γ₀ := by
     rw [hE.eW_eq, show C.toScales.L = L from hCL]

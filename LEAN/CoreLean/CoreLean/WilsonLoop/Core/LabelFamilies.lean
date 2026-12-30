@@ -170,7 +170,7 @@ theorem exists_chainFamilies_admitsSmallArguments [CompactSpace G.carrier]
       ∀ {γ : ℝ}, 0 < γ → γ ≤ W.γ₀ → ∃ c > (0 : ℝ),
       ∀ {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
         {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
-        (𝔟 : BoundaryParams C G) {κ : ℝ}, C.L = L → 1 ≤ κ →
+        (𝔟 : BoundaryParams C G) {κ : ℝ}, C.L = L → 0 < 𝔟.M₁ → 1 ≤ κ →
         (W.data 0).IsBlockSize 1 (L ^ 𝔟.eMc) →
         (W.data 𝔟.eMc).IsBlockSize κ (L ^ C.eM) → γ * Real.exp (112 * κ) ≤ W.c₁₂ →
         10 * C.L ^ C.eM < C.L ^ C.mT →
@@ -184,8 +184,8 @@ theorem exists_chainFamilies_admitsSmallArguments [CompactSpace G.carrier]
   obtain ⟨c₂, hc₂, H₂⟩ := K.exists_admitsSmallLabelArguments (G := G) W
     ((le_max_right _ _).trans hw) hγ
   refine ⟨min c₁ c₂, lt_min hc₁ hc₂,
-    fun {C n ℓ P 𝒳} h𝒳 hL 𝔟 {κ} hCL hκ hMc hM hγκ hT ↦ ?_⟩
-  obtain ⟨E, hE, hS, hA⟩ := H₁ h𝒳 hL 𝔟 hCL hκ hMc hM hγκ hT
+    fun {C n ℓ P 𝒳} h𝒳 hL 𝔟 {κ} hCL hM₁ hκ hMc hM hγκ hT ↦ ?_⟩
+  obtain ⟨E, hE, hS, hA⟩ := H₁ h𝒳 hL 𝔟 hCL hM₁ hκ hMc hM hγκ hT
   exact ⟨E, hE, hS, hA.mono (min_le_left _ _),
     Label.ChainFamilies.AdmitsSmallLabelArguments.mono (H₂ hCL hMc ((Nat.mul_le_mul_left _
       (Nat.pow_le_pow_right C.L_pos 𝔟.eMc_le_eM)).trans_lt hT) hE) (min_le_right _ _)⟩

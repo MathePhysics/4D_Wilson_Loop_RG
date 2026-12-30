@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ChainOuterDomain
 public import CoreLean.WilsonLoop.Core.ReblockedFamilies
 public import CoreLean.WilsonLoop.Core.WilsonPartLocality
 
@@ -234,10 +235,13 @@ structure ChainFamilies.IsSupplied {P : OperationParams}
   label : W.IsSupplied γ E.label
   /-- The Dirichlet domain of the new sequence. -/
   new_domain : E.new.ΩD = (h𝒳.chainNewSeq hL).toSeqDom.collarDomain
-  /-- The Dirichlet domain of the outer part of the cut sequence. -/
-  outer_domain : E.outer.ΩD = outerSeq[h𝒳, hL, 𝔟].toSeqDom.collarDomain
-  /-- The Dirichlet domain of the sequence of the label. -/
-  label_domain : E.label.ΩD = ℓ.toDomainSeq.toSeqDom.collarDomain
+  /-- The Dirichlet domain of the outer part of the cut sequence is `𝒴 ∩ W` (Core, the remark after
+  `def:chain-members`).  The bonds of the layer zero next to `∂𝒲₂` on which the constraint field of
+  `𝐇₂` lives are bonds of it; they are not bonds of the collar of the first domain. -/
+  outer_domain : E.outer.ΩD = AreSmallOld.outerDomain ℓ P 𝒳
+  /-- The Dirichlet domain of the sequence of the label is `W` (Core, the remark after
+  `def:chain-members`). -/
+  label_domain : E.label.ΩD = ℓ.supportDomain
 
 /-- **The terms of the families of the chain read the second entries of the pairs, and not their
 forms** (Core `lem:second-entry`(i)). -/
@@ -267,7 +271,7 @@ theorem exists_chainFamilies_readsCurrent [ConnectedSpace G.carrier] (hG : G.Lie
     ∃ w₀ : ℕ, ∀ w, w₀ ≤ w → ∃ W : LocalisationWalkConstants L, W.w = w ∧
       ∀ {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
         {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
-        (𝔟 : BoundaryParams C G) {κ : ℝ}, C.L = L → 1 ≤ κ →
+        (𝔟 : BoundaryParams C G) {κ : ℝ}, C.L = L → 0 < 𝔟.M₁ → 1 ≤ κ →
         (W.data 0).IsBlockSize 1 (L ^ 𝔟.eMc) →
         (W.data 𝔟.eMc).IsBlockSize κ (L ^ C.eM) →
         ∀ {γ : ℝ}, 0 < γ → γ ≤ W.γ₀ → γ * Real.exp (112 * κ) ≤ W.c₁₂ →
@@ -277,18 +281,27 @@ theorem exists_chainFamilies_readsCurrent [ConnectedSpace G.carrier] (hG : G.Lie
     (.torus L hodd (by omega)) hL₀
   refine ⟨w₀, fun w hw ↦ ?_⟩
   obtain ⟨W, rfl, hW⟩ := h w hw
-  refine ⟨W, rfl, fun {C n ℓ P 𝒳} h𝒳 hL 𝔟 {κ} hCL hκ hMc hM {γ} hγ hγ₀ hγκ ↦ ?_⟩
+  refine ⟨W, rfl, fun {C n ℓ P 𝒳} h𝒳 hL 𝔟 {κ} hCL hM₁ hκ hMc hM {γ} hγ hγ₀ hγκ ↦ ?_⟩
   have hwc : W.w ≤ 𝔟.eMc :=
     (W.w_le_sub_one_of_walkBlock_mul_le (W.walkBlock_mul_le hMc)).trans (Nat.sub_le _ 1)
   have hwe := hwc.trans 𝔟.eMc_le_eM
   have hmn : C.eM + n ≤ C.mT + C.k := CubeSystem.le_of_le_k ℓ.ord_le le_rfl
   obtain ⟨E₃, ⟨hE₃, hD₃⟩, hS₃⟩ := LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock hW
     (h𝒳.chainNewSeq hL) hCL hwe AreSmallOld.chainNewSeq_Ω_succ hκ hM le_rfl hκ hM hmn hγ hγ₀ hγκ
-  obtain ⟨E₂, ⟨hE₂, hD₂⟩, hS₂⟩ := LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock hW
-    outerSeq[h𝒳, hL, 𝔟] hCL hwc (AreSmallOld.chainOuterSeq_Ω_succ 𝔟.M₁_le 𝔟.eMc_add_two_le) le_rfl
-    hMc 𝔟.eMc_le_eM hκ hM hmn hγ hγ₀ hγκ
-  obtain ⟨E₁, ⟨hE₁, hD₁⟩, hS₁⟩ := LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock hW
-    ℓ.toDomainSeq hCL hwe (ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hκ hM le_rfl hκ hM hmn hγ hγ₀ hγκ
+  have h6 : 6 ≤ C.L ^ 𝔟.eMc := by
+    rw [hCL]
+    exact ((by norm_num : 6 ≤ 12).trans W.twelve_le).trans
+      (Nat.pow_le_pow_right (show 0 < L by omega) hwc)
+  obtain ⟨E₂, ⟨hE₂, hD₂⟩, hS₂⟩ :=
+    LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock_of_isWide hW
+      outerSeq[h𝒳, hL, 𝔟] hCL hwc (AreSmallOld.chainOuterSeq_Ω_succ 𝔟.M₁_le 𝔟.eMc_add_two_le)
+      le_rfl hMc 𝔟.eMc_le_eM hκ hM hmn hγ hγ₀ hγκ (h𝒳.outerDomain_cells 𝔟.eMc_le_eM)
+      (h𝒳.isWide_outerDomain hL 𝔟.M₁_le 𝔟.eMc_add_two_le hM₁ h6)
+  obtain ⟨E₁, ⟨hE₁, hD₁⟩, hS₁⟩ :=
+    LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock_of_isWide hW
+      ℓ.toDomainSeq hCL hwe (ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hκ hM le_rfl hκ hM hmn hγ hγ₀ hγκ
+      ℓ.supportDomain_cells
+      (ℓ.isWide_supportDomain (h6.trans (Nat.pow_le_pow_right C.L_pos 𝔟.eMc_le_eM)))
   exact ⟨⟨W.w, hwc, E₃, E₂, E₁⟩, ⟨rfl, hE₃, hE₂, hE₁, hD₃, hD₂, hD₁⟩, ⟨hS₃.1, hS₂.1, hS₁.1⟩, hS₁.2⟩
 
 /-- **The families of the three sequences of the chain exist** (Core `def:chain-fields`,
@@ -299,7 +312,7 @@ theorem exists_chainFamilies [ConnectedSpace G.carrier] (hG : G.LieInput) {L : �
     ∃ w₀ : ℕ, ∀ w, w₀ ≤ w → ∃ W : LocalisationWalkConstants L, W.w = w ∧
       ∀ {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
         {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
-        (𝔟 : BoundaryParams C G) {κ : ℝ}, C.L = L → 1 ≤ κ →
+        (𝔟 : BoundaryParams C G) {κ : ℝ}, C.L = L → 0 < 𝔟.M₁ → 1 ≤ κ →
         (W.data 0).IsBlockSize 1 (L ^ 𝔟.eMc) →
         (W.data 𝔟.eMc).IsBlockSize κ (L ^ C.eM) →
         ∀ {γ : ℝ}, 0 < γ → γ ≤ W.γ₀ → γ * Real.exp (112 * κ) ≤ W.c₁₂ →
@@ -307,8 +320,8 @@ theorem exists_chainFamilies [ConnectedSpace G.carrier] (hG : G.LieInput) {L : �
   obtain ⟨w₀, h⟩ := exists_chainFamilies_readsCurrent hG hodd hL₀
   refine ⟨w₀, fun w hw ↦ ?_⟩
   obtain ⟨W, hW, H⟩ := h w hw
-  refine ⟨W, hW, fun {_ _ _ _ _} h𝒳 hL 𝔟 {_} hCL hκ hMc hM {_} hγ hγ₀ hγκ ↦ ?_⟩
-  obtain ⟨E, hE, hS, -⟩ := H h𝒳 hL 𝔟 hCL hκ hMc hM hγ hγ₀ hγκ
+  refine ⟨W, hW, fun {_ _ _ _ _} h𝒳 hL 𝔟 {_} hCL hM₁ hκ hMc hM {_} hγ hγ₀ hγκ ↦ ?_⟩
+  obtain ⟨E, hE, hS, -⟩ := H h𝒳 hL 𝔟 hCL hM₁ hκ hMc hM hγ hγ₀ hγκ
   exact ⟨E, hE, hS⟩
 
 namespace AreSmallOld

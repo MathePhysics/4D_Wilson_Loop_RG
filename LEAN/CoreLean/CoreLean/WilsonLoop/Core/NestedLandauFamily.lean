@@ -92,24 +92,26 @@ theorem LandauCriticalFieldOn.of_superset (h : LandauCriticalFieldOn S hG W V₀
 `lem:nested-dirichlet` for the function `𝓗` of `thm:background-field`(ii), `thm:critical`(ii),
 (iii)): let `φ` be a Landau family of `W` on the polydisc `‖B‖_∞ ≤ r`, and `d` a critical solution
 with the wide domain `Ω ⊆ W` with the facts of `thm:critical`, at a configuration `U'` which agrees
-with the base `U` near `Ω` (such as its continuation by `1`, `retainedBaseGaugeExtension`).  If `r` is
-small in comparison with the radii of `d` and of the constraint, then `φ(B)` is the solution at the
-constraint `𝔟_B`, at every row `B` of the complex polydisc which vanishes off the layer bonds of
-`Ω`. -/
+with the base `U` near `Ω` (such as its continuation by `1`, `retainedBaseGaugeExtension`), and
+let `V₀'` be data which agree with `V₀` on the layer bonds of `Ω` (such as the averages of `U'`).
+If `r` is small in comparison with the radii of `d` and of the constraint, then `φ(B)` is the
+solution at the constraint `𝔟_B` for `V₀'`, at every row `B` of the complex polydisc which vanishes
+off the layer bonds of `Ω`. -/
 theorem IsLandauFamilyOn.eqOn_retainedCriticalSolution
-    {U' : Config N (SequenceAverages.N0 S)} {α₀ a₄ B_H C₆ a₅ B₅ r₀ Ccf : ℝ}
+    {U' : Config N (SequenceAverages.N0 S)} {V₀' : LBond S → Matˣ} {α₀ a₄ B_H C₆ a₅ B₅ r₀ Ccf : ℝ}
     {d : RetainedCriticalSolutionData hG U' α₀ a₄ B_H C₆ Ω}
     (hφ : IsLandauFamilyOn S hG W V₀ U r B₆ φ) (hd : RetainedCriticalSupportedFacts d a₅ B₅)
     (hΩ : S.IsWide Ω) (hΩW : Ω ⊆ W) (hm : 2 ≤ S.mM) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
     (hR : RsD S hG (fun _ ↦ True) logM U 1 (S.ef ⁻¹' Ω) =
       RsD S hG (fun _ ↦ True) logM U 1 (S.ef ⁻¹' W))
     (hU : ∀ i x, x ∈ nearD S (S.ef ⁻¹' Ω) → U i x = U' i x)
-    (hC : RetainedBackgroundConstraintAt V₀ r₀ Ccf)
+    (hV : ∀ c ∈ retainedLayerBonds S Ω, V₀ c = V₀' c)
+    (hC : RetainedBackgroundConstraintAt V₀' r₀ Ccf)
     (hData : ∀ B : LBond S → Mat, ‖B‖ < r₀ → (∀ c, B c ∈ G.lie) →
-      ∀ c, retainedBackgroundConstraint V₀ B c ∈ G.lie)
+      ∀ c, retainedBackgroundConstraint V₀' B c ∈ G.lie)
     (hCcf : 0 ≤ Ccf) (hB₆ : 0 ≤ B₆) (hBH : 0 ≤ B_H) (hr : r < Real.log 2) (hr₀ : r < r₀)
     (hr₄ : B_H * (Ccf * r) ≤ a₄) (hr₅ : B₆ * r ≤ a₅) :
-    EqOn φ (fun B ↦ retainedCriticalSolution d fun c ↦ retainedBackgroundConstraint V₀ B c.val)
+    EqOn φ (fun B ↦ retainedCriticalSolution d fun c ↦ retainedBackgroundConstraint V₀' B c.val)
       (rowPolydiscC G (LBond S) r ∩ {B | ∀ c ∉ retainedLayerBonds S Ω, B c = 0}) := by
   classical
   -- the rows without those off `Ω`
@@ -135,7 +137,7 @@ theorem IsLandauFamilyOn.eqOn_retainedCriticalSolution
     · rw [hin hc]; exact hB.1 c
     · rw [hout hc]; exact G.zero_mem_lie, (hnorm B).trans hB.2⟩
   let b : (LBond S → Mat) → (retainedLayerBonds S Ω → Mat) :=
-    fun B c ↦ retainedBackgroundConstraint V₀ B c.val
+    fun B c ↦ retainedBackgroundConstraint V₀' B c.val
   -- both sides are holomorphic at the cut rows
   have hf : AnalyticOnNhd ℂ (φ ∘ cut) (rowPolydiscC G (LBond S) r) :=
     hφ.analyticOnNhd.comp (cut.analyticOnNhd _) fun _ ↦ hcC
@@ -159,7 +161,7 @@ theorem IsLandauFamilyOn.eqOn_retainedCriticalSolution
     have hB' := hcR hB
     have hA := (hφ.real _ hB').of_superset hΩ hΩW hm hRM hR hB'.1 (hB'.2.trans_lt hr)
       fun _ ↦ hout
-    refine (hA.congr_base hΩ hm hRM hU fun _ _ ↦ rfl).eq_retainedSupportedComparisonSolution
+    refine (hA.congr_base hΩ hm hRM hU hV).eq_retainedSupportedComparisonSolution
       hd.conf ?_
     refine (landauFieldNorm_congr_of_nearD hU hA.piF1_eq _).symm.trans_le ?_
     exact (landauFieldNorm_le_backgroundFieldNorm U _).trans
