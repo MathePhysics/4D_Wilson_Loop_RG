@@ -3204,6 +3204,7 @@ public import CoreLean.WilsonLoop.Core.TorusCarried
 public import CoreLean.WilsonLoop.Core.TorusChain
 public import CoreLean.WilsonLoop.Core.TorusCharacters
 public import CoreLean.WilsonLoop.Core.TorusClass
+public import CoreLean.WilsonLoop.Core.TorusCoefficients
 public import CoreLean.WilsonLoop.Core.TorusCollected
 public import CoreLean.WilsonLoop.Core.TorusCollectedSum
 public import CoreLean.WilsonLoop.Core.TorusComparison
