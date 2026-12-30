@@ -2202,6 +2202,10 @@ public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
 public import CoreLean.WilsonLoop.Core.OperationLocality
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
 public import CoreLean.WilsonLoop.Core.OperationRelicSupport
+public import CoreLean.WilsonLoop.Core.OperationSeedConditions
+public import CoreLean.WilsonLoop.Core.OperationSeedIntegral
+public import CoreLean.WilsonLoop.Core.OperationSeedRegions
+public import CoreLean.WilsonLoop.Core.OperationSeedTerms
 public import CoreLean.WilsonLoop.Core.OperationTests
 public import CoreLean.WilsonLoop.Core.OperationTestsBox
 public import CoreLean.WilsonLoop.Core.OperationTestsConstants
@@ -3280,6 +3284,7 @@ public import CoreLean.WilsonLoop.Core.ThirdOuterCases
 public import CoreLean.WilsonLoop.Core.ThirdOuterDomains
 public import CoreLean.WilsonLoop.Core.ThirdOuterMove
 public import CoreLean.WilsonLoop.Core.ThirdOuterOff
+public import CoreLean.WilsonLoop.Core.ThirdOuterRows
 public import CoreLean.WilsonLoop.Core.ThirdOuterSurface
 public import CoreLean.WilsonLoop.Core.ThirdPairRead
 public import CoreLean.WilsonLoop.Core.ThirdPairRegular
