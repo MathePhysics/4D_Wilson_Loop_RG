@@ -3972,6 +3972,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Symmetri
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TransverseDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TwoSidedMul
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.KFunctional
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.PairedIntegral
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.PairedReadings
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.ComplexificationLieAlgebra
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.DetSymmetric
@@ -4049,6 +4051,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.ODE.GeometricRecursion
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.ODE.UniformComparison
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.PSeries
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.PowerBounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.ExpMulProd
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.LogNearOne
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.LogOfExp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Exp
