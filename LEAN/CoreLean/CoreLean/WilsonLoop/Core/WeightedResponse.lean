@@ -110,22 +110,23 @@ private theorem response_le_of_operatorsAt {hG : G.LieInput} {T : SeqDom} {δ Bg
     rw [zero_add, zero_add]
   rwa [hN, retainedSecondProjectedGreen_oneC_zero] at h1
 
-/-- **The response with zero averages, with weights** (Core `prop:divergence-operators`(iii) at `(1, 0)`): there are a block size `L^m` and numbers `C`, `θ`, which depend on `L`, `G`, and `β` only, such that on every sequence with a large block size, regarded with the block size `L^m`, `‖Pf‖ + [∇Pf]_β ≤ C‖f‖` in the norms with a weight of a rate of at most `θ`. -/
-theorem exists_weighted_landauResponse [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (L : ℕ) {β : ℝ} (hβ : 0 < β) (hβ1 : β < 1) :
-    ∃ (m Mc : ℕ) (C θ : ℝ), 0 < C ∧ 0 < θ ∧ ∀ S : SeqDom, S.L = L → Mc ≤ S.L ^ S.mM → ∃ hm : m ≤ S.mM,
+/-- **The response with zero averages, with weights** (Core `prop:divergence-operators`(iii) at `(1, 0)`): there are a block size `L^m` and a rate `θ`, which depend on `L` and `G` only, and a number `C`, which depends on `β` too, such that on every sequence with a large block size, regarded with the block size `L^m`, `‖Pf‖ + [∇Pf]_β ≤ C‖f‖` in the norms with a weight of a rate of at most `θ`. -/
+theorem exists_weighted_landauResponse [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (L : ℕ) :
+    ∃ (m Mc : ℕ) (θ : ℝ), 0 < θ ∧ ∀ {β : ℝ}, 0 < β → β < 1 → ∃ C : ℝ, 0 < C ∧ ∀ S : SeqDom, S.L = L → Mc ≤ S.L ^ S.mM → ∃ hm : m ≤ S.mM,
       ∀ w : Bp (retainedBaseReblock S m hm (retained_base_cells hm)) → ℝ, landauWeightOfRate θ w → ∀ f : Form1 N (SequenceAverages.N0 S),
         landauFieldNorm (S := retainedBaseReblock S m hm (retained_base_cells hm)) RelativeAverage.oneC w (landauResponse hG S f) +
           retainedDivergenceOperatorGradientNorm (S := retainedBaseReblock S m hm (retained_base_cells hm)) RelativeAverage.oneC w β (landauResponse hG S f) ≤
             C * landauValueNorm (S := retainedBaseReblock S m hm (retained_base_cells hm)) w (-3) f := by
   by_cases hL : ∃ R₀ : SeqDom, R₀.L = L
   swap
-  · exact ⟨0, 0, 1, 1, one_pos, one_pos, fun S hS ↦ absurd ⟨S, hS⟩ hL⟩
+  · exact ⟨0, 0, 1, one_pos, fun _ _ ↦ ⟨1, one_pos, fun S hS ↦ absurd ⟨S, hS⟩ hL⟩⟩
   obtain ⟨R₀, rfl⟩ := hL
   obtain ⟨P, cPair, θ, ϱ, CQ, κ, γb, CT, hcPair, hθ, hrate, -, -, -, -, -, h⟩ :=
     retained_divergence_operators G G.isClosed_mats hG G.isConnected_carrier R₀ (cAvg := 1) (c₆ := 1) one_pos (le_refl (retainedVectorSchauderGaugeCutoff N))
-  obtain ⟨cDiv, Bd, hcDiv, -, hBd, h⟩ := h β hβ hβ1
   have hm0 : 0 < R₀.L := R₀.Lpos
-  refine ⟨P.size.m_sf, 8 + R₀.L ^ P.size.m_sf + R₀.L ^ P.size.m_sf * P.size.R_sf + ⌈max ϱ (max (4 * (R₀.L : ℝ) ^ 2) (R₀.toContSeq.r1 (1 / 2) (θ / 2)))⌉₊, Bd, θ / 2, hBd, half_pos hθ, fun S hS hM ↦ ?_⟩
+  refine ⟨P.size.m_sf, 8 + R₀.L ^ P.size.m_sf + R₀.L ^ P.size.m_sf * P.size.R_sf + ⌈max ϱ (max (4 * (R₀.L : ℝ) ^ 2) (R₀.toContSeq.r1 (1 / 2) (θ / 2)))⌉₊, θ / 2, half_pos hθ, fun {β} hβ hβ1 ↦ ?_⟩
+  obtain ⟨cDiv, Bd, hcDiv, -, hBd, h⟩ := h β hβ hβ1
+  refine ⟨Bd, hBd, fun S hS hM ↦ ?_⟩
   rw [hS] at hM
   have hm : P.size.m_sf ≤ S.mM := by
     by_contra! hlt

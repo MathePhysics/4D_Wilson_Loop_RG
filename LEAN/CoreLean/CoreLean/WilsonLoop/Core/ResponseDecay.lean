@@ -195,15 +195,17 @@ theorem landauValueNorm_blockSetWeight_le {j : ℕ} (hsc : ∀ x, S.toDomSeq.sc 
   rw [mul_assoc]
   exact mul_le_mul hw (mul_le_mul_of_nonneg_left (hf μ x) (by positivity)) (by positivity) (by positivity)
 
-/-- **The response with zero averages decays from its source** (Core, the proof of `lem:cell-energy`, "The fine field"): on a sequence with the single layer `T^{(j)}` and a large block size, let `f` vanish at the points of a distance of less than `D a_j` from a domain `X`. Then `‖P f‖_X ≤ C e^{-θD} a_j³ ‖f‖_∞`, with numbers which depend on `L`, `G`, and `β` only. -/
-theorem exists_xNormF_landauResponse_le [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (L : ℕ) {β : ℝ} (hβ : 0 < β) (hβ1 : β < 1) :
-    ∃ (Mc : ℕ) (C θ : ℝ), 0 < C ∧ 0 < θ ∧ ∀ S : SeqDom, S.L = L → Mc ≤ S.L ^ S.mM → ∀ j : ℕ, S.Ω j = Set.univ → S.Ω (j + 1) = ∅ →
+/-- **The response with zero averages decays from its source** (Core, the proof of `lem:cell-energy`, "The fine field"): on a sequence with the single layer `T^{(j)}` and a large block size, let `f` vanish at the points of a distance of less than `D a_j` from a domain `X`. Then `‖P f‖_X ≤ C e^{-θD} a_j³ ‖f‖_∞`, with a rate `θ` which depends on `L` and `G` only, and a number `C` which depends on `β` too. -/
+theorem exists_xNormF_landauResponse_le [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (L : ℕ) :
+    ∃ (Mc : ℕ) (θ : ℝ), 0 < θ ∧ ∀ {β : ℝ}, 0 < β → β < 1 → ∃ C : ℝ, 0 < C ∧ ∀ S : SeqDom, S.L = L → Mc ≤ S.L ^ S.mM → ∀ j : ℕ, S.Ω j = Set.univ → S.Ω (j + 1) = ∅ →
       ∀ (X : Set (Tor (ellT S.L S.mT))), (∃ x, S.ef x ∈ X) → ∀ (f : Form1 N (SequenceAverages.N0 S)) (M D : ℝ), 0 ≤ M → (∀ μ x, ‖f μ x‖ ≤ M) →
         (∀ μ x, f μ x ≠ 0 → ∀ x', S.ef x' ∈ X → D ≤ (Blocks.dinf x' x : ℝ) / (S.L : ℝ) ^ j) →
           xNormF S X j β (landauResponse hG S f) ≤ C * Real.exp (-(θ * D)) * (sp S.L S.k j ^ 3 * M) := by
   classical
-  obtain ⟨m, Mc, C, θ, hC, hθ, h⟩ := exists_weighted_landauResponse hG L hβ hβ1
-  refine ⟨Mc, 4 * (C * Real.exp θ), θ, by positivity, hθ, fun S hS hMc j hΩ hΩ' X ⟨x₀, hx₀⟩ f M D hM hf hD ↦ ?_⟩
+  obtain ⟨m, Mc, θ, hθ, h⟩ := exists_weighted_landauResponse hG L
+  refine ⟨Mc, θ, hθ, fun {β} hβ hβ1 ↦ ?_⟩
+  obtain ⟨C, hC, h⟩ := h hβ hβ1
+  refine ⟨4 * (C * Real.exp θ), by positivity, fun S hS hMc j hΩ hΩ' X ⟨x₀, hx₀⟩ f M D hM hf hD ↦ ?_⟩
   obtain ⟨hm, h⟩ := h S hS hMc
   have hsc := sc_eq_of_single_layer (S := retainedBaseReblock S m hm (retained_base_cells hm)) (j := j) hΩ hΩ'
   have hY : (Finset.univ.filter fun y ↦ ∃ x, (retainedBaseReblock S m hm (retained_base_cells hm)).ef x ∈ X ∧ blockPoint (S := retainedBaseReblock S m hm (retained_base_cells hm)) x = y).Nonempty :=

@@ -471,6 +471,7 @@ public import CoreLean.WilsonLoop.Core.CellAffineData
 public import CoreLean.WilsonLoop.Core.CellCentreBall
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.CellEnergy
+public import CoreLean.WilsonLoop.Core.CellFineField
 public import CoreLean.WilsonLoop.Core.CellFormSymm
 public import CoreLean.WilsonLoop.Core.CellKernel
 public import CoreLean.WilsonLoop.Core.CellMoments

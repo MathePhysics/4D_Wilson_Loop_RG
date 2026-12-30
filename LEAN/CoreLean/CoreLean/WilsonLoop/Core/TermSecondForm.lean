@@ -381,13 +381,15 @@ theorem norm_secondForm_sub_le (hsimple : G.IsSimple) (hGc : IsClosed G.mats) (h
   linarith only [b1, b2]
 
 include h hρ hX in
-/-- **The second derivative of a term at a field and at the minimal configuration of its averages** (Core, the proof of `lem:cell-energy`, "The fine field"): for a field `A` with values in `𝔤` and its averages `B = a_jQ_j(1)A`, the two second derivatives at zero differ by at most `E₀ e^{-κ d_j(X)} (12/ρ)² ‖R‖_X (2‖A‖_X + ‖R‖_X)`, where `R = P ∂^*∂A` is the response with zero averages. -/
+/-- **The second derivative of a term at a field and at the minimal configuration of its averages** (Core, the proof of `lem:cell-energy`, "The fine field"): for a field `A` with values in `𝔤` and its averages `B = a_jQ_j(1)A`, the two second derivatives at zero differ by at most `E₀ e^{-κ d_j(X)} (12/ρ)² ‖R‖_X (2‖A‖_X + ‖R‖_X)`, where `R = P f` is the response with zero averages of `f = ∂^*∂A`. -/
 theorem norm_secondForm_sub_nearTerm_le (hsimple : G.IsSimple) (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ)) (hj1 : 1 ≤ j) (haV : 0 < Q.P.aV0) (c : ZoneChart S Q univ j hj) {K : LandauOperatorsConstants} {γ : ℝ}
     (hK : K.HoldsAt hG (zoneT S Q univ j hj) RelativeAverage.oneC γ) {A : Form1 N (SequenceAverages.N0 S)} (hA : ∀ μ x, A μ x ∈ G.lie) {B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG}
-    (hB : ∀ cb, RemainderLink.Lseq (zoneT S Q univ j hj) (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) RelativeAverage.oneC cb A = (B cb : Mat)) :
+    (hB : ∀ cb, RemainderLink.Lseq (zoneT S Q univ j hj) (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) RelativeAverage.oneC cb A = (B cb : Mat))
+    {f : Form1 N (SequenceAverages.N0 S)} (hf : f = hessLin (aC S) hG (aC_ne S) RelativeAverage.oneC A) :
     ‖iteratedFDeriv ℂ 2 (fieldTerm hG E X (levelPoint S j y)) 0 ![formProjL S hG A, formProjL S hG A] - iteratedFDeriv ℂ 2 (nearTerm c E X (levelPoint S j y)) 0 ![B, B]‖ ≤
-      E₀ * Real.exp (-κ * linearSize S j X) * (12 / ρ) ^ 2 * (xNormF S X j Q.βd (landauResponse hG (zoneT S Q univ j hj) (hessLin (aC S) hG (aC_ne S) RelativeAverage.oneC A)) *
-        (2 * xNormF S X j Q.βd A + xNormF S X j Q.βd (landauResponse hG (zoneT S Q univ j hj) (hessLin (aC S) hG (aC_ne S) RelativeAverage.oneC A)))) := by
+      E₀ * Real.exp (-κ * linearSize S j X) * (12 / ρ) ^ 2 * (xNormF S X j Q.βd (landauResponse hG (zoneT S Q univ j hj) f) *
+        (2 * xNormF S X j Q.βd A + xNormF S X j Q.βd (landauResponse hG (zoneT S Q univ j hj) f))) := by
+  subst hf
   obtain ⟨l, hl, hw⟩ := exists_sub_fderiv_zoneY_eq Q hj hj1 hGc hconn haV c hK hA hB
   have hBl : ∀ cb, (B cb : Mat) ∈ G.lie := fun cb ↦ by
     rw [← hB cb]
