@@ -478,6 +478,7 @@ public import CoreLean.WilsonLoop.Core.CellEnergyOrigin
 public import CoreLean.WilsonLoop.Core.CellFineField
 public import CoreLean.WilsonLoop.Core.CellFormSymm
 public import CoreLean.WilsonLoop.Core.CellKernel
+public import CoreLean.WilsonLoop.Core.CellLayerSum
 public import CoreLean.WilsonLoop.Core.CellMoments
 public import CoreLean.WilsonLoop.Core.CellNorms
 public import CoreLean.WilsonLoop.Core.CellPartForm
@@ -4571,6 +4572,7 @@ public import CoreLean.WilsonLoop.Proof.CascadeSmallness
 public import CoreLean.WilsonLoop.Proof.CellEnergy
 public import CoreLean.WilsonLoop.Proof.CellSmooth
 public import CoreLean.WilsonLoop.Proof.CellTermBound
+public import CoreLean.WilsonLoop.Proof.CellTermSum
 public import CoreLean.WilsonLoop.Proof.CentreSymmetry
 public import CoreLean.WilsonLoop.Proof.ChainBackgroundPlaquettes
 public import CoreLean.WilsonLoop.Proof.ChainCoefficients
