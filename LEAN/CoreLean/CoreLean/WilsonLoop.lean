@@ -3616,6 +3616,7 @@ public import CoreLean.WilsonLoop.Core.ZoneChartOrbit
 public import CoreLean.WilsonLoop.Core.ZoneChartSymm
 public import CoreLean.WilsonLoop.Core.ZoneFullOrbit
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
+public import CoreLean.WilsonLoop.Core.ZoneTermSymm
 public import CoreLean.WilsonLoop.Counterexamples.BlockMeanTransportsPermute
 public import CoreLean.WilsonLoop.FixedVolumeGap.Bianchi
 public import CoreLean.WilsonLoop.FixedVolumeGap.BoxDecomposition
