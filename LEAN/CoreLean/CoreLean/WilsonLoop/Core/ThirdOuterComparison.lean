@@ -61,7 +61,7 @@ theorem HasSupportMovedMinimiser.exists_crude_secondConfig [ConnectedSpace G.car
 
 /-- **The third configuration as a move of the second one** (Core, `prop:third-configuration` with `eq:chain-excess`): there are constants, depending on the numbers of `thm:minimiser` and `thm:background-field` only, with the following property.  Let the regular data of the second and of the third link and of their common refinement be regular
 with a constant `ε ≤ c`, with averages within `η'` of each other, and let the data of `c₁` and `c₂` be moves of the regular data by at most `η`.  Let the kinds of bonds of `exists_rows_thirdConfig` have the bounds which are named there.  Then there is `g`, within `η` of `1`, such that `c₁` is on `Y₁ ∖ 𝒲₂` a smooth move with the bound of the currents (`IsCurrentMove`) of
-`c₂^{g ∘ c'}` of the size `C₀κ(x)`, for every function `κ` for which `κ(x)e^{δd'(x,b)}` dominates the bounds of the bonds `b`. -/
+`c₂^{g ∘ c'}` of the size `C₀κ(x)`, for every function `κ` for which `κ(x)e^{δd'(x,b)}` dominates the bounds of the bonds `b`; and the averages of `c₁` are `e^{iY}` times those of `c₂^{g ∘ c'}` with `‖Y(b)‖` at most every bound which dominates those of the kinds of `b`. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_thirdConfig_outer [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) :
     ∃ δ₀ C₀ A₀ c ϱ : ℝ, 0 < δ₀ ∧ 0 ≤ C₀ ∧ 1 ≤ A₀ ∧ 0 < c ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C : CubeSystem⦄ (hL : 28 ≤ C.L) ⦃𝔫 : StageNumbers C G⦄, 𝔫.MinimiserSetting K hr hG eMc → 𝔫.cubeTest.a₀v ≤ c →
       ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ ⦃P : OperationParams⦄ ⦃𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P 𝒳) ⦃Y₁ Y₂ Y₃ : Finset (Site C.size)⦄, (∃ hg, (C.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) →
@@ -103,7 +103,14 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdConfig_outer [ConnectedSpa
       ∃ Y₀ ∈ G.lieC, ‖Y₀‖ ≤ t i b ∧ C.complexAverages c₁ i b.1 b.2 = expU (Complex.I • Y₀) * (C.complexAverages c₂ i).gauge (fun y ↦ gb ((C.cells i hi).centre y)) b.1 b.2) →
       (∀ i < P.oldOrder n, σ i ≤ 1 / 16) → (∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.thirdSetting 𝔫.toBoundaryParams hL Y₁).boundaryBonds n Y₁ i hi, t i b ≤ 1 / 16) →
       -- the comparison
-      ∃ g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ η ∧ g x = expU (Complex.I • l)) ∧ ∀ ⦃κ : Site C.size → ℝ⦄, (∀ x ∈ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), 0 ≤ κ x) →
+      ∃ g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ η ∧ g x = expU (Complex.I • l)) ∧
+        -- the rows
+        (∀ ⦃κ₀ : ∀ i, Fin 4 × Site (C.cellNum i) → ℝ⦄, (∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), 0 ≤ κ₀ i b ∧
+          (b ∈ C.bondsMeeting i hi (siteNbhd Y₁ᶜ (7 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n))) → 48 * l₂ ≤ κ₀ i b) ∧ ((∃ (X : _) (hX : X ∈ 𝒳), b ∈ (h𝒳 X hX).boxBonds hL i hi) → 12 * (ϑ i b + δ i b) + (if i = P.oldOrder n ∧ b ∈ C.bondsMeeting i hi (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) then 48 * l₀ else 0) ≤ κ₀ i b) ∧
+          ((∃ (X : _) (_ : X ∈ 𝒳) (m : ℕ) (hm : P.oldOrder n + m < n) (e : i = P.oldOrder n + m), (b.1, b.2.cast (congrArg C.cellNum e)) ∈ ℓ.stageFineBonds P X (P.oldOrder n + m) hm) → 8 * τ i b + (if i = P.oldOrder n ∧ b ∈ C.bondsMeeting i hi (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) then 48 * l₀ else 0) ≤ κ₀ i b) ∧
+          (i < P.oldOrder n → b ∈ C.bondsWithin i hi (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) → σ i ≤ κ₀ i b) ∧ (b ∈ (h𝒳.thirdSetting 𝔫.toBoundaryParams hL Y₁).boundaryBonds n Y₁ i hi → t i b ≤ κ₀ i b)) →
+          ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), ∃ Y ∈ G.lieC, ‖Y‖ ≤ κ₀ i b ∧ C.complexAverages c₁ i b.1 b.2 = expU (Complex.I • Y) * (C.complexAverages c₂).gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge g) i b.1 b.2) ∧
+        ∀ ⦃κ : Site C.size → ℝ⦄, (∀ x ∈ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), 0 ≤ κ x) →
         (∀ x ∈ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), letI w := κ x * Real.exp (δ₀ * (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).siteDist (SmallFieldBlocks.bc (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).toDomSeq x) ((C.cells i hi).centre b.2))
           (b ∈ C.bondsMeeting i hi (siteNbhd Y₁ᶜ (7 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n))) → 48 * l₂ ≤ w) ∧ ((∃ (X : _) (hX : X ∈ 𝒳), b ∈ (h𝒳 X hX).boxBonds hL i hi) → 12 * (ϑ i b + δ i b) + (if i = P.oldOrder n ∧ b ∈ C.bondsMeeting i hi (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) then 48 * l₀ else 0) ≤ w) ∧
           ((∃ (X : _) (_ : X ∈ 𝒳) (m : ℕ) (hm : P.oldOrder n + m < n) (e : i = P.oldOrder n + m), (b.1, b.2.cast (congrArg C.cellNum e)) ∈ ℓ.stageFineBonds P X (P.oldOrder n + m) hm) → 8 * τ i b + (if i = P.oldOrder n ∧ b ∈ C.bondsMeeting i hi (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) then 48 * l₀ else 0) ≤ w) ∧
@@ -143,7 +150,18 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdConfig_outer [ConnectedSpa
       have := norm_expU_I_smul_sub_one_le_two_mul (hTn'.trans (by norm_num))
       linarith only [this, hTn'])
     hl₀ hl₀₁ hl₂ hl₂₁ hls₀ hls₂ hlab hgC hgC₀ hgC₁ hstage hgs hsurf hbd
-  refine ⟨g, hg, fun κ hκ hdom ↦ ?_⟩
+  refine ⟨g, hg, fun κ₀ hκ₀ i hi b hb ↦ ?_, fun κ hκ hdom ↦ ?_⟩
+  · obtain ⟨hYl, e, hk⟩ := hrow i hi b hb
+    obtain ⟨d₀, d₁, d₂, d₃, d₄, d₅⟩ := hκ₀ i hi b hb
+    refine ⟨Yr i b, hYl, ?_, e⟩
+    rcases hk with h0 | ⟨hb', hy⟩ | ⟨hB, -, hy⟩ | ⟨hB, -, hy⟩ | ⟨hih, hbn, hy⟩ | ⟨hbb, hy⟩
+    · rw [h0, norm_zero]
+      exact d₀
+    · exact hy.trans (d₁ hb')
+    · exact hy.trans (d₂ hB)
+    · exact hy.trans (d₃ hB)
+    · exact hy.trans (d₄ hih hbn)
+    · exact hy.trans (d₅ hbb)
   have hh₀ : (fun x ↦ g x * (((fun _ ↦ 1 : Site C.size → G.carrier) x : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ)) = g := funext fun x ↦ by rw [OneMemClass.coe_one, mul_one]
   have key := Hrel hMc ((le_max_left _ _).trans hϱ) hL h𝔫 h𝒳 (Y₃ := Y₃) hY₁ hY₂ hY hε hε₁ hV₁ hZ₁ hV₂ hZ₂ (h₀ := fun _ ↦ 1) hV' hη hη' hA₂η
     (fun i hi ↦ by
