@@ -3266,6 +3266,7 @@ public import CoreLean.WilsonLoop.Core.TreeLoops
 public import CoreLean.WilsonLoop.Core.TreeLoopsTorus
 public import CoreLean.WilsonLoop.Core.TrivialActionFamily
 public import CoreLean.WilsonLoop.Core.TrivialActionInvariance
+public import CoreLean.WilsonLoop.Core.TrivialBackground
 public import CoreLean.WilsonLoop.Core.TrivialBackgroundField
 public import CoreLean.WilsonLoop.Core.TrivialCoordinates
 public import CoreLean.WilsonLoop.Core.TrivialFactorSymmetry
@@ -3453,6 +3454,7 @@ public import CoreLean.WilsonLoop.Core.WalkFieldBackground
 public import CoreLean.WilsonLoop.Core.WalkKernels
 public import CoreLean.WilsonLoop.Core.WalkMeasurable
 public import CoreLean.WilsonLoop.Core.WalkMoveForm
+public import CoreLean.WilsonLoop.Core.WalkMoveGauge
 public import CoreLean.WilsonLoop.Core.WalkMoveMoved
 public import CoreLean.WilsonLoop.Core.WalkMovePair
 public import CoreLean.WilsonLoop.Core.WalkPairFunction
@@ -3471,6 +3473,7 @@ public import CoreLean.WilsonLoop.Core.WalkTermFamilyReal
 public import CoreLean.WilsonLoop.Core.WallConnectedSets
 public import CoreLean.WilsonLoop.Core.WallGraph
 public import CoreLean.WilsonLoop.Core.WeightChangePotentials
+public import CoreLean.WilsonLoop.Core.WeightFormGauge
 public import CoreLean.WilsonLoop.Core.WeightFormOnCube
 public import CoreLean.WilsonLoop.Core.WeightLink
 public import CoreLean.WilsonLoop.Core.WeightLowerHolds
