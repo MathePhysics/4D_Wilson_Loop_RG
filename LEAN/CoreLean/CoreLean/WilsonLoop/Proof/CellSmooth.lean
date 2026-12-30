@@ -311,11 +311,12 @@ The gauged pair lies in the space on every domain in `Q_*` and gives the origina
 whenever the original restriction also lies in the space. With the coefficient of this
 family the near sum is at most `C'_D(β') E₀ M⁸ h^(4+β')` in norm. The construction-wide
 lower bound on the reference length is the standing assumption of `sec:regular-values`.
-The extra bound at scale `j + 1 + m` does not require this scale to be at most `k`. -/
+The extra bound at scale `j + 1 + m` does not require this scale to be at most `k`.
+The block size `M_c` of the pair spaces is beyond the threshold of `lem:cell-energy`. -/
 theorem exists_norm_nearCellSum_le (hsimple : G.IsSimple) {L : ℕ}
-    (hL : 49 ≤ L) {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) {βd : ℝ}
-    (hβd : βd ≤ P₀.βb) (Br : ℝ) (mc eM : ℕ) {α₀ α₁ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
-    (hκ : polarisationKappa ≤ κ) (K₉ : ℝ) :
+    (hL : 49 ≤ L) : ∃ Mc : ℕ, ∀ {P₀ : DerivedConstants G.lieInput_of_compactSpace L}, P₀.Good →
+    ∀ {βd : ℝ}, βd ≤ P₀.βb → ∀ (Br : ℝ) (mc eM : ℕ), Mc ≤ L ^ mc →
+    ∀ {α₀ α₁ κ : ℝ}, 0 < α₀ → 0 < α₁ → polarisationKappa ≤ κ → ∀ K₉ : ℝ,
     ∃ cD : ℝ, 0 < cD ∧ ∀ β' ∈ Set.Ioc 0 βd, ∃ CD : ℝ,
       ∀ C : CubeSystem, C.L = L → C.eM = eM →
       ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
@@ -342,6 +343,8 @@ theorem exists_norm_nearCellSum_le (hsimple : G.IsSimple) {L : ℕ}
                 E X ((q.gauge fun x ↦ u x).interiorPart.restrict hX) z = E X (q.restrict hX) z)) ∧
         ‖E.nearCellSum β b (C.L ^ (m - 1) / 8) q u‖ ≤
           CD * E₀ * (C.M : ℝ) ^ 8 * ((C.L : ℝ) ^ m)⁻¹ ^ (4 + β') := by
+  obtain ⟨Mc, henergy⟩ := exists_norm_cellEnergy_le hsimple hL
+  refine ⟨Mc, fun {P₀} hP₀ {βd} hβd Br mc eM hMc {α₀ α₁ κ} hα₀ hα₁ hκ K₉ ↦ ?_⟩
   -- Polarisation needs the four real curvatures Re F, Im F, Re F + Im F and Re F - Im F.
   -- Combine the action error with the error at the singleton domain {b}.
   suffices comparison :
@@ -379,8 +382,7 @@ theorem exists_norm_nearCellSum_le (hsimple : G.IsSimple) {L : ℕ}
               ((C.pi (j + 1) hj).sites b) x₀ (W i)‖ by
     obtain ⟨d, hd, hmem⟩ := exists_mem_pairSpace_of_isSmoothPairRep
       (le_trans (by norm_num) hL) hP₀ hα₀ hα₁
-    obtain ⟨Ce, δ, hδ, henergy⟩ :=
-      exists_norm_cellEnergy_le hsimple hL hP₀ hβd Br mc eM hα₀ hα₁ hκ K₉
+    obtain ⟨Ce, δ, hδ, henergy⟩ := henergy hP₀ hβd Br mc eM hMc hα₀ hα₁ hκ K₉
     obtain ⟨d', hd', hcmp⟩ := comparison
     refine ⟨min d d', lt_min hd hd', fun β' hβ' ↦ ?_⟩
     obtain ⟨B, hB, hcmp⟩ := hcmp β' hβ'

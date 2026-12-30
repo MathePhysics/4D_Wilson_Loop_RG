@@ -27,12 +27,13 @@ namespace CoreLean.WilsonLoop
 
 open Finset Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators RetainedSmallField RetainedGauge PairConcrete GaugeGroup
 
-/-- **The sum over the terms of a cell**: `∑ e^{-κd(X)} ≤ M⁴ c_dom`, where `M⁴` is the number of the points in the cell. -/
-theorem sum_cellTerms_exp_le {C : CubeSystem} {n : ℕ} (hn : n ≤ C.k) {κ : ℝ} (hκ : kappaC ≤ κ) (b : (C.pi n hn).Idx) (ρ : ℕ) :
-    ∑ p ∈ (C.pi n hn).cellTerms (C.cells n hn) b ρ, Real.exp (-(κ * (C.pi n hn).linSize p.2)) ≤ (C.M : ℝ) ^ 4 * PolymerGrid.D7 := by
+/-- **The sum over the domains through the points of a cell**: `∑ e^{-κd(X)} ≤ M⁴ c_dom` for a set of pairs of a point `z` of the cell and a domain `X ∋ z`, where `M⁴` is the number of the points in the cell. -/
+theorem sum_cellPairs_exp_le {C : CubeSystem} {n : ℕ} (hn : n ≤ C.k) {κ : ℝ} (hκ : kappaC ≤ κ) {b : (C.pi n hn).Idx} {T : Finset ((C.cells n hn).Idx × Finset (C.pi n hn).Idx)}
+    (hT : ∀ p ∈ T, p.2 ∈ Cubes.domains (C.pi n hn).num ∧ p.1 ∈ (C.cells n hn).pointsIn ((C.pi n hn).unionSites p.2) ∧ p.1 ∈ (C.cells n hn).pointsIn ((C.pi n hn).sites b)) :
+    ∑ p ∈ T, Real.exp (-(κ * (C.pi n hn).linSize p.2)) ≤ (C.M : ℝ) ^ 4 * PolymerGrid.D7 := by
   classical
-  have hb : ∀ p ∈ (C.pi n hn).cellTerms (C.cells n hn) b ρ, p ∈ (C.cells n hn).pointsIn ((C.pi n hn).sites b) ×ˢ (Cubes.domains (C.pi n hn).num).filter fun X ↦ b ∈ X := fun p hp ↦ by
-    obtain ⟨h1, h2, h3, -, -⟩ := CubeGrid.mem_cellTerms.1 hp
+  have hb : ∀ p ∈ T, p ∈ (C.cells n hn).pointsIn ((C.pi n hn).sites b) ×ˢ (Cubes.domains (C.pi n hn).num).filter fun X ↦ b ∈ X := fun p hp ↦ by
+    obtain ⟨h1, h2, h3⟩ := hT p hp
     refine mem_product.2 ⟨h3, mem_filter.2 ⟨h1, ?_⟩⟩
     have h4 := CubeGrid.mem_unionSites.1 (CubeGrid.mem_pointsIn.1 h2)
     rwa [CubeGrid.mem_sites.1 (CubeGrid.mem_pointsIn.1 h3)] at h4
@@ -41,12 +42,19 @@ theorem sum_cellTerms_exp_le {C : CubeSystem} {n : ℕ} (hn : n ≤ C.k) {κ : �
     rw [CubeGrid.mem_sites, CubeGrid.mem_unionSites, mem_singleton]
   have hc : #((C.cells n hn).pointsIn ((C.pi n hn).sites b)) = C.M ^ 4 := by
     rw [hs, CubeGrid.card_pointsIn_unionSites (CubeSystem.cells_side_dvd_pi hn), card_singleton, one_mul, C.pi_side, C.cells_side, Nat.mul_div_cancel _ (pow_pos C.L_pos n)]
-  calc ∑ p ∈ (C.pi n hn).cellTerms (C.cells n hn) b ρ, Real.exp (-(κ * (C.pi n hn).linSize p.2))
+  calc ∑ p ∈ T, Real.exp (-(κ * (C.pi n hn).linSize p.2))
       ≤ ∑ p ∈ (C.cells n hn).pointsIn ((C.pi n hn).sites b) ×ˢ (Cubes.domains (C.pi n hn).num).filter (fun X ↦ b ∈ X), Real.exp (-(κ * (C.pi n hn).linSize p.2)) := sum_le_sum_of_subset_of_nonneg hb fun _ _ _ ↦ (Real.exp_pos _).le
     _ = (C.M : ℝ) ^ 4 * ∑ X ∈ (Cubes.domains (C.pi n hn).num).filter (fun X ↦ b ∈ X), Real.exp (-(κ * (C.pi n hn).linSize X)) := by
       rw [sum_product]
       simp only [sum_const, hc, nsmul_eq_mul, Nat.cast_pow]
     _ ≤ (C.M : ℝ) ^ 4 * PolymerGrid.D7 := mul_le_mul_of_nonneg_left (CubeGrid.sum_exp_neg_linSize_le_D7 _ hκ b) (by positivity)
+
+/-- **The sum over the terms of a cell**: `∑ e^{-κd(X)} ≤ M⁴ c_dom`. -/
+theorem sum_cellTerms_exp_le {C : CubeSystem} {n : ℕ} (hn : n ≤ C.k) {κ : ℝ} (hκ : kappaC ≤ κ) (b : (C.pi n hn).Idx) (ρ : ℕ) :
+    ∑ p ∈ (C.pi n hn).cellTerms (C.cells n hn) b ρ, Real.exp (-(κ * (C.pi n hn).linSize p.2)) ≤ (C.M : ℝ) ^ 4 * PolymerGrid.D7 :=
+  sum_cellPairs_exp_le hn hκ fun p hp ↦ by
+    obtain ⟨h1, h2, h3, -, -⟩ := CubeGrid.mem_cellTerms.1 hp
+    exact ⟨h1, h2, h3⟩
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 

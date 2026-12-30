@@ -27,7 +27,7 @@ open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages RetainedS
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 
-/-- **The second moments of a family less its counterterm** (Core, the proof of `lem:cell-energy`, "The moments"): the family less its counterterm has the facts of its single terms with a multiple of the bound of the family, its polarisation has coefficients which depend on the difference of the sites only, and the second moments of their kernel are at most a multiple of `ε + E₀ e^{-δN}`. -/
+/-- **The second moments of a family less its counterterm** (Core, the proof of `lem:cell-energy`, "The moments"): the family less its counterterm is a family of regular terms, and has the facts of its single terms, with a multiple of the bound of the family, its polarisation has coefficients which depend on the difference of the sites only, and the second moments of their kernel are at most a multiple of `ε + E₀ e^{-δN}`. -/
 theorem exists_subAction_moments (hsimple : G.IsSimple) {L : ℕ} (hL : 28 ≤ L) {hG : G.LieInput} (P₀ : DerivedConstants hG L) (hP₀ : P₀.Good) (eM : ℕ) {α₀ α₁ κ K₉ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hαN : √N * α₀ ≤ 1 / 2) (hκ : polarisationKappa ≤ κ) (hK₉ : 0 ≤ K₉) :
     ∃ Cm δm : ℝ, 0 < Cm ∧ 0 < δm ∧ ∀ (C : CubeSystem) (hCL : C.L = L), C.eM = eM → ∀ P : PairSpaceParams N C G, P.setting.consts.SameNumbers P₀ → P.βd ≤ P₀.βb → ∀ {r : ℝ} (hr : G.IsLogRadius r) (K : MinimiserConstants G r C.L) {n : ℕ} (hn : n + 1 ≤ C.k) {e : ℕ} (he : e ≤ C.mT) (R : ℕ) [NeZero R],
       K.IsMinimalOrbit hr P.setting.hG → K.Fits (DomainSeq.torus C.toScales e he R (n + 1) hn) → 27 ≤ R → C.L ≤ C.L ^ e →
@@ -35,7 +35,7 @@ theorem exists_subAction_moments (hsimple : G.IsSimple) {L : ℕ} (hL : 28 ≤ L
       (∀ h : LatticeSymm (C.cellNum (n + 1)), E.torusTotal (C.spacing 0 : ℂ) P.setting.hG (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v n hn) ∘ h.fieldEquiv (LieSpace P.setting.hG) =ᶠ[𝓝 0] E.torusTotal (C.spacing 0 : ℂ) P.setting.hG (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v n hn)) →
       ∀ {b : ℂ} {ε : ℝ}, ‖b - polarisationBeta (d := 2) (E.torusTotal (C.spacing 0 : ℂ) P.setting.hG (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v n hn))‖ ≤ ε → ε ≤ K₉ * E₀ →
       ∀ c : ZoneChart C.seqDom P.setting.pair univ (n + 1) hn,
-        (∃ E₁, (E.subAction b).IsRegular G (fun X ↦ pairSpace P (n + 1) ((C.pi (n + 1) hn).unionSites X) α₀ α₁ α₀) E₁ κ) ∧
+        (∃ E₁, E₁ ≤ Cm * E₀ ∧ (E.subAction b).IsRegular G (fun X ↦ pairSpace P (n + 1) ((C.pi (n + 1) hn).unionSites X) α₀ α₁ α₀) E₁ κ) ∧
         (∃ r' A, A ≤ Cm * E₀ ∧ HasNearBounds c (E.subAction b).toTermFamily r' A κ (P₀.δ / 2)) ∧
         ∃ Pt : LBond (zoneT C.seqDom P.setting.pair univ (n + 1) hn) → LBond (zoneT C.seqDom P.setting.pair univ (n + 1) hn) → ℂ,
           (∀ B₁ B₂, polForm C.seqDom c (E.subAction b).toTermFamily B₁ B₂ = ∑ b, ∑ b', Pt b b' * Matrix.trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ))) ∧
@@ -74,7 +74,7 @@ theorem exists_subAction_moments (hsimple : G.IsSimple) {L : ℕ} (hL : 28 ≤ L
   have hY0 : 0 ≤ Y := by rw [hY]; positivity
   obtain ⟨V, hV⟩ : ∃ V, V = 51 * 5040 * (4 / (ρ / 2)) ^ 7 * Real.exp (5 * (ρ / 2) / 2) * (Ct * (2 / (1 - Real.exp (-(ρ / 2 / 4)))) ^ 4) := ⟨_, rfl⟩
   have hV0 : 0 ≤ V := by rw [hV]; positivity
-  refine ⟨2 * (1 + (W + K₉) * Cac) + 18 * (V * Y) + Y + 1, min δac (ρ / 2) / 4, by positivity, by have := lt_min hδac (half_pos hρ); positivity, ?_⟩
+  refine ⟨2 * (1 + (W + K₉) * Cac) + 18 * (V * Y) + Y + (1 + (W + K₉) * X), min δac (ρ / 2) / 4, by positivity, by have := lt_min hδac (half_pos hρ); positivity, ?_⟩
   intro C hCL hCe P hP hβd r hr K n hn e he R _ H hK hR hLe E E₀ hE hcov b ε hb hε c
   have hL' : 28 ≤ C.L := hCL ▸ hL
   have hE₀ : 0 ≤ E₀ := hE.nonneg fun _ ↦ ⟨_, PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le⟩
@@ -110,7 +110,11 @@ theorem exists_subAction_moments (hsimple : G.IsSimple) {L : ℕ} (hL : 28 ≤ L
   obtain ⟨Pt, hPt, -, htr, hmom⟩ := hmoments h1 hκ' hρ hρδ hM hnn fun h ↦ hE'.eventually_polPhi_fieldEquiv H hK hR hLe hP₁ hPS hL' hα₀ hα₁ c (hcov' h)
   have h2 := hE'.eventually_torusTotal_eq_polPhi H hK hR hLe hP₁ hPS hL' hα₀ hα₁ c
   have h3 := polarisationBeta_eq_mul hsimple hnn h1.analyticAt_polPhi.contDiffAt h2 hPt
-  refine ⟨⟨_, hE'⟩, ⟨_, _, hA.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_of_le (by positivity) le_rfl |>.trans (le_add_of_nonneg_right zero_le_one)) hE₀), h1⟩, Pt, hPt, htr, ?_⟩
+  have hE₁ : E₀ + ‖b‖ * (96 * (√N * α₀) ^ 2 * Real.exp (80 * κ)) ≤ (1 + (W + K₉) * X) * E₀ := by
+    rw [← hX]
+    calc E₀ + ‖b‖ * X ≤ E₀ + (W + K₉) * E₀ * X := by gcongr
+      _ = (1 + (W + K₉) * X) * E₀ := by ring
+  refine ⟨⟨_, hE₁.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left (by positivity)) hE₀), hE'⟩, ⟨_, _, hA.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_of_le (by positivity) le_rfl |>.trans (le_add_of_nonneg_right (by positivity))) hE₀), h1⟩, Pt, hPt, htr, ?_⟩
   -- the number of the points of the torus
   obtain ⟨z, hz⟩ : ∃ z, z = Real.exp (-(min δac (ρ / 2) / 4) * (C.cellNum (n + 1) : ℝ)) := ⟨_, rfl⟩
   have hz0 : 0 < z := hz ▸ Real.exp_pos _
@@ -163,8 +167,8 @@ theorem exists_subAction_moments (hsimple : G.IsSimple) {L : ℕ} (hL : 28 ≤ L
   have h10 := (norm_le_insert' _ _).trans (add_le_add h9 (hmom μ ν κ' l))
   refine h10.trans ?_
   rw [← hz]
-  have h11 : (2 * (1 + (W + K₉) * Cac) + 18 * (V * Y) + Y + 1) * (ε + E₀ * z) = 2 * (ε + (W + K₉) * E₀ * (Cac * z)) + 18 * (V * Y * (E₀ * z)) + ((2 * ((W + K₉) * Cac) + 18 * (V * Y) + Y + 1) * ε + (3 + Y) * (E₀ * z)) := by ring
-  have h12 : 0 ≤ (2 * ((W + K₉) * Cac) + 18 * (V * Y) + Y + 1) * ε + (3 + Y) * (E₀ * z) := by positivity
+  have h11 : (2 * (1 + (W + K₉) * Cac) + 18 * (V * Y) + Y + (1 + (W + K₉) * X)) * (ε + E₀ * z) = 2 * (ε + (W + K₉) * E₀ * (Cac * z)) + 18 * (V * Y * (E₀ * z)) + ((2 * ((W + K₉) * Cac) + 18 * (V * Y) + Y + (1 + (W + K₉) * X)) * ε + (3 + Y + (W + K₉) * X) * (E₀ * z)) := by ring
+  have h12 : 0 ≤ (2 * ((W + K₉) * Cac) + 18 * (V * Y) + Y + (1 + (W + K₉) * X)) * ε + (3 + Y + (W + K₉) * X) * (E₀ * z) := by positivity
   linarith only [h6, h7, h8, h11, h12]
 
 end CoreLean.WilsonLoop
