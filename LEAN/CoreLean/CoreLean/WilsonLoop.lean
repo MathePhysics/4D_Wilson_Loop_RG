@@ -2373,6 +2373,7 @@ public import CoreLean.WilsonLoop.Core.ROperationParams
 public import CoreLean.WilsonLoop.Core.ROperationTestBound
 public import CoreLean.WilsonLoop.Core.RPartLink
 public import CoreLean.WilsonLoop.Core.RTerm
+public import CoreLean.WilsonLoop.Core.RTermPoint
 public import CoreLean.WilsonLoop.Core.RTermsLink
 public import CoreLean.WilsonLoop.Core.RangedArgPotential
 public import CoreLean.WilsonLoop.Core.RangedConstituents
@@ -4700,6 +4701,7 @@ public import CoreLean.WilsonLoop.Proof.ProductMeasure
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.RGInduction
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
+public import CoreLean.WilsonLoop.Proof.RTermSum
 public import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
 public import CoreLean.WilsonLoop.Proof.Reduction
 public import CoreLean.WilsonLoop.Proof.ReferenceCoefficientBound

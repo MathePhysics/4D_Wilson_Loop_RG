@@ -40,6 +40,38 @@ theorem finerConst_div_le {K g lam T c : ℝ} (hg : 0 < g) (hg1 : g ≤ 1) : fin
   rw [h4]
   linarith only [h3]
 
+/-- A bound of the regularity of a field which is small against a block size `M` and two constants. -/
+theorem exists_regularity_le {M c Bt : ℝ} (hM : 0 < M) (hc : 0 < c) (hBt : 0 ≤ Bt) : ∃ ᾱ : ℝ, 0 < ᾱ ∧ M * ᾱ ≤ c ∧ Bt * (M * ᾱ) ≤ 1 / 64 ∧ ᾱ ≤ 1 / 64 := by
+  have hB1 : 0 < Bt * M + 1 := by positivity
+  refine ⟨min (c / M) (min (1 / 64 / (Bt * M + 1)) (1 / 64)), lt_min (by positivity) (lt_min (by positivity) (by norm_num)),
+    (le_div_iff₀' hM).1 (min_le_left _ _), ?_, (min_le_right _ _).trans (min_le_right _ _)⟩
+  have h1 := (le_div_iff₀' hB1).1 ((min_le_right (c / M) (min (1 / 64 / (Bt * M + 1)) (1 / 64))).trans (min_le_left _ _))
+  have h2 : 0 ≤ min (c / M) (min (1 / 64 / (Bt * M + 1)) (1 / 64)) := le_min (by positivity) (le_min (by positivity) (by norm_num))
+  rw [← mul_assoc]
+  linarith only [h1, h2]
+
+/-- **A field which is regular inside `Y` is regular about a cube of the layer `p + 2` in the unit `a_p`**, if the cube is at a distance of at least `Ma_{n-1}` from the complement of `Y`. -/
+theorem Label.IsRegularInside.regular_siteBox_centre {C : CubeSystem} {n j : ℕ} {ℓ : Label C n} {hj : j ≤ C.k} {hG : G.LieInput} {Y : Finset (Site C.size)} {α : ℝ} {U : GField G C.size}
+    (hU : ℓ.IsRegularInside hG Y α U) (hL : 49 ≤ C.L) {b : (C.pi j hj).Idx} {p : ℕ} (hp1 : 1 ≤ p) (hp : ℓ.cellLayer hj b = p + 2)
+    (hY : ∀ y ∉ Y, C.M * C.L ^ (n - 1) ≤ dinf ((C.pi j hj).centre b) y) :
+    (∀ q ∈ plaquettesIn (siteBox ((C.pi j hj).centre b) (14 * (C.M * C.L ^ p))), (plaqDev U q : ℝ) ≤ α * (C.spacing 0 / C.spacing p) ^ 2) ∧
+      ∀ b' ∈ innerBondsIn (siteBox ((C.pi j hj).centre b) (14 * (C.M * C.L ^ p))), ‖current (C.spacing 0 : ℂ) hG U.toConfig b'.1 b'.2‖ ≤ α / C.spacing p ^ 3 := by
+  have hin : p + 2 ≤ n := hp ▸ ℓ.topLayer_le _
+  refine hU p hp1 (by omega) _ (fun x hx => ?_) fun x hx y hy => ?_
+  · have h2 : (C.pi j hj).centre b ∈ ℓ.Ω (p + 2) := hp ▸ Label.centre_mem_Ω_cellLayer
+    refine ℓ.mem_Ω_of_dinf_le (by omega) (ℓ.toDomainSeq.Ω_succ_subset _ h2) ((mem_siteBox.1 hx).trans ?_)
+    rw [← mul_assoc]
+    exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by norm_num))
+  · have h2 := hY y hy
+    have h3 := mem_siteBox.1 hx
+    have h4 := dinf_triangle ((C.pi j hj).centre b) x y
+    rw [dinf_comm] at h3
+    have h5 : 49 * (C.M * C.L ^ p) ≤ C.M * C.L ^ (n - 1) :=
+      calc 49 * (C.M * C.L ^ p) ≤ C.L * (C.M * C.L ^ p) := Nat.mul_le_mul_right _ hL
+        _ = C.M * C.L ^ (p + 1) := by ring
+        _ ≤ _ := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos (by omega))
+    omega
+
 /-- **The second family of regular terms in the layers of a set** (Core `prop:lower-scale-chain`, "The second family"; `prop:lumped-real`): beyond a block size there are `ᾱ > 0` and a number `B`
 such that at a field `U` which is regular inside `Y` with the constant `ᾱ`, the terms of the scales `j ≤ n` with their base points in the layers of `Y₀`, at a distance of at least `Ma_{n-1}`
 from the complement of `Y`, are together at most `∑_i N_i(Y₀) ∑_{j ≤ i} B ĝ_j^{-2} e_j`. -/
@@ -78,14 +110,7 @@ theorem exists_norm_sum_secondFamily_le [NeZero N] [CompactSpace G.carrier] [Con
   obtain ⟨F, hF⟩ : ∃ F, F = finerConst K (2 ^ 22 * (L : ℝ) ^ eM) (1 / 64) ((L : ℝ) ^ eM / 2) := ⟨_, rfl⟩
   have hF0 : 0 ≤ F := hF ▸ finerConst_nonneg
   -- the bound of the regularity of the field
-  obtain ⟨ᾱ, hᾱ, hᾱc, hᾱT, hᾱ1⟩ : ∃ ᾱ : ℝ, 0 < ᾱ ∧ (L : ℝ) ^ eM * ᾱ ≤ c ∧ Bt * ((L : ℝ) ^ eM * ᾱ) ≤ 1 / 64 ∧ ᾱ ≤ 1 / 64 := by
-    have hB1 : 0 < Bt * (L : ℝ) ^ eM + 1 := by positivity
-    refine ⟨min (c / (L : ℝ) ^ eM) (min (1 / 64 / (Bt * (L : ℝ) ^ eM + 1)) (1 / 64)), lt_min (by positivity) (lt_min (by positivity) (by norm_num)),
-      (le_div_iff₀' hM0).1 (min_le_left _ _), ?_, (min_le_right _ _).trans (min_le_right _ _)⟩
-    have h1 := (le_div_iff₀' hB1).1 ((min_le_right (c / (L : ℝ) ^ eM) (min (1 / 64 / (Bt * (L : ℝ) ^ eM + 1)) (1 / 64))).trans (min_le_left _ _))
-    have h2 : 0 ≤ min (c / (L : ℝ) ^ eM) (min (1 / 64 / (Bt * (L : ℝ) ^ eM + 1)) (1 / 64)) := le_min (by positivity) (le_min (by positivity) (by norm_num))
-    rw [← mul_assoc]
-    linarith only [h1, h2]
+  obtain ⟨ᾱ, hᾱ, hᾱc, hᾱT, hᾱ1⟩ := exists_regularity_le hM0 hc hBt
   refine ⟨ᾱ, (L : ℝ) ^ 8 * (2 + F) * (24 * Real.exp 1 * PolymerGrid.D7), hᾱ, by positivity, ?_⟩
   intro C hCL hCe R _ D n t E 𝔒 e κ β ĝ w₀ he hκ hβ0 hβ1 hĝ hw₀ hE htriv hcl hgauge Y Y₀ U hU 𝒬 s h𝒬 hY hs
   subst hCL
@@ -110,22 +135,7 @@ theorem exists_norm_sum_secondFamily_le [NeZero N] [CompactSpace G.carrier] [Con
     obtain ⟨p, hp⟩ : ∃ p, i = p + 2 := ⟨i - 2, by omega⟩
     have hjp : (j : ℕ) + 1 < p := by omega
     have hpk : p + 1 ≤ C.k := (by omega : p + 1 ≤ n).trans t.label.ord_le
-    have hS : siteBox ((C.pi (j + 1) (t.label.succ_le_k j)).centre b) (14 * (C.M * C.L ^ p)) ⊆ t.label.Ω p := fun x hx => by
-      have h2 : (C.pi (j + 1) (t.label.succ_le_k j)).centre b ∈ t.label.Ω i := hi ▸ Label.centre_mem_Ω_cellLayer
-      rw [hp] at h2
-      refine t.label.mem_Ω_of_dinf_le (by omega) (t.label.toDomainSeq.Ω_succ_subset _ h2) ((mem_siteBox.1 hx).trans ?_)
-      rw [← mul_assoc]
-      exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by norm_num))
-    obtain ⟨hpl, hcu⟩ := hU p (by omega) (by omega) _ hS fun x hx y hy => by
-      have h2 := hYz (by omega) y hy
-      have h3 := mem_siteBox.1 hx
-      have h4 := dinf_triangle ((C.pi (j + 1) (t.label.succ_le_k j)).centre b) x y
-      rw [dinf_comm] at h3
-      have h5 : 49 * (C.M * C.L ^ p) ≤ C.M * C.L ^ (n - 1) :=
-        calc 49 * (C.M * C.L ^ p) ≤ C.L * (C.M * C.L ^ p) := Nat.mul_le_mul_right _ hL
-          _ = C.M * C.L ^ (p + 1) := by ring
-          _ ≤ _ := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos (by omega))
-      omega
+    obtain ⟨hpl, hcu⟩ := hU.regular_siteBox_centre hL (by omega) (hi ▸ hp) (hYz (by omega))
     have h2 := H C rfl (Nat.pow_le_pow_right C.L_pos (hCe ▸ hm)) D hpk (by omega) (Nat.succ_pos j) hjp (he j) hκ (hE j) hβ0 hβ1 (div_nonneg hK (hĝ (j + 1) j.2).1.le) (hw₀ j (by omega)) (hcl j (by omega)) (hgauge j)
       hᾱ.le (hCM ▸ hᾱc) (U := U) (z := z) (hb ▸ hpl) (hb ▸ hcu) (T := 1 / 64) (by norm_num) (hCM ▸ hᾱT) hᾱ1 le_rfl (s := s j z) (hs j z hz)
     have hlam : finerLam D.toSeqDom = 2 ^ 22 * (C.L : ℝ) ^ eM := by rw [← hCe]; rfl
