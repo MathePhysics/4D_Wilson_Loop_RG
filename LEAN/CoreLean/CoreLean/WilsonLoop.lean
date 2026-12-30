@@ -559,6 +559,7 @@ public import CoreLean.WilsonLoop.Core.ChainHalfData
 public import CoreLean.WilsonLoop.Core.ChainHalfDataGauge
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainIdentities
+public import CoreLean.WilsonLoop.Core.ChainJoined
 public import CoreLean.WilsonLoop.Core.ChainLabelData
 public import CoreLean.WilsonLoop.Core.ChainLabelField
 public import CoreLean.WilsonLoop.Core.ChainLandauOperatorsOne
@@ -1098,6 +1099,7 @@ public import CoreLean.WilsonLoop.Core.ExplicitConditionsStep
 public import CoreLean.WilsonLoop.Core.ExplicitConditionsTransport
 public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
 public import CoreLean.WilsonLoop.Core.ExplicitMove
+public import CoreLean.WilsonLoop.Core.ExplicitRepresentative
 public import CoreLean.WilsonLoop.Core.ExplicitRestrict
 public import CoreLean.WilsonLoop.Core.ExplicitStep
 public import CoreLean.WilsonLoop.Core.ExponentIntegral
@@ -3250,6 +3252,7 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.ThirdLinkLayers
 public import CoreLean.WilsonLoop.Core.ThirdPairRead
+public import CoreLean.WilsonLoop.Core.ThirdPairRegular
 public import CoreLean.WilsonLoop.Core.ThirdSurfaceConfig
 public import CoreLean.WilsonLoop.Core.TopAnalyticVertices
 public import CoreLean.WilsonLoop.Core.TopAverageLog
