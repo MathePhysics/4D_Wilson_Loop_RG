@@ -12,7 +12,7 @@ Core, the proof of `prop:third-configuration`, "The other bonds" and case (2) ne
 `c₂ = (e^{ia₀𝔞''})^{k₂ṽ⁻¹}` by `lem:second-pair-frame`, where the field `U'` of the frame is trivial.  So the averages of `c₁` on a bond of a layer `i ≤ h` are those of `c₂`, transformed by `κ₁ṽk₂⁻¹`, times `e^{iY}` with `Y` of the size `a_i/a_h` times
 the sizes of `T₁` and `𝔞''`.
 
-* `Label.AreSmallOld.exists_averages_thirdConfig_surface`: **the averages next to the surface**.
+* `Label.AreSmallOld.exists_averages_surface`: **the averages next to the surface**.
 * `Label.AreSmallOld.bc_outerSeqOn_of_mem_layerBonds`: the points of the determining set next to the surface.
 * `Label.AreSmallOld.exists_surfaceGauge_eq_expU`: **the transformation `κ₁ṽk₂⁻¹` is close to `1`**.
 -/
@@ -33,24 +33,24 @@ namespace Label.AreSmallOld
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 /-- **The averages next to `𝒲₂`** (Core, the proof of `prop:third-configuration`, "The other bonds"): there are `c > 0` and `K ≥ 0`, depending on `G` and `L` only, with the following property.  Let `c₂ = (e^{ia₀𝔶₂}W₀)^{k₂}` be the second configuration, with the frame `ṽ`, `𝔞''` of
-`lem:second-pair-frame`, whose number at the surface is `K_f(s_h + ςa_h/a_n) ≤ m`, and let the third configuration be `c₁ = (e^{ia₀T₁})^{κ₁}` on the bonds in `T`, with `T₁` and `κ₁ - 1` of the size `s ≤ m`, for `m ≤ c`.  If the blocks of a bond `b` of a layer `i ≤ h` lie in `T`, in
-`Y₂ ∖ 𝒲₂` and within `9M_c a_h` of `𝒲₂`, then the average of `c₁` on `b` is `e^{iY}` times that of `c₂` transformed by `κ₁ṽk₂⁻¹`, with `Y` in `𝔤^c` and `‖Y‖ ≤ K (a_i/a_h) m`. -/
-theorem exists_averages_thirdConfig_surface (hG : G.LieInput) (L : ℕ) :
+`lem:second-pair-frame`, whose number at the surface is `K_f(s_h + ςa_h/a_n) ≤ m`, and let `c = (e^{ia₀T₁})^{κ₁}` be a configuration on the bonds in `T`, such as the third configuration or that of the last stage of a component, with `T₁` and `κ₁ - 1` of the size `s ≤ m`, for `m ≤ c`.  If the blocks of a bond `b` of a layer `i ≤ h` lie in `T`, in
+`Y₂ ∖ 𝒲₂` and within `9M_c a_h` of `𝒲₂`, then the average of `c` on `b` is `e^{iY}` times that of `c₂` transformed by `κ₁ṽk₂⁻¹`, with `Y` in `𝔤^c` and `‖Y‖ ≤ K (a_i/a_h) m`. -/
+theorem exists_averages_surface (hG : G.LieInput) (L : ℕ) :
     ∃ c K : ℝ, 0 < c ∧ 0 ≤ K ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {ν : FlowNumbers}
-      {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {Y₁ Wp T : Finset (Site C.size)} {Z : ℓ.ChainCentre G} {A : ℓ.ChainArguments N} {J : LinkArgument N C.toScales} {B : FlowBase N C.toScales} {Cfl Cl e β β' Kf t τ₀ ς s₂ sh s m : ℝ} {𝔄 A₀ y₂ T₁ : Form1 N C.size}
+      {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {Wp T : Finset (Site C.size)} {U₁ : Config N C.size} {Z : ℓ.ChainCentre G} {A : ℓ.ChainArguments N} {J : LinkArgument N C.toScales} {B : FlowBase N C.toScales} {Cfl Cl e β β' Kf t τ₀ ς s₂ sh s m : ℝ} {𝔄 A₀ y₂ T₁ : Form1 N C.size}
       {θ : Site C.size → ℝ} {v k₂ κ₁ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ},
       h𝒳.IsSecondConfig hL 𝔫 ν Y Y₂ Z Wp Cfl Cl e 𝔄 A J y₂ k₂ → J.config = B.config → h𝒳.IsSecondPairFrame hL 𝔫 Y₂ Z.base v A₀ θ y₂ B β Kf t τ₀ ς s₂ sh →
-      IsSmallMoveOfOne G (P.oldOrder n) β' s T (h𝒳.thirdConfig 𝔫.toBoundaryParams hL Wp Y₁ ((C.pi n ℓ.ord_le).unionSites Y₂) ((C.pi n ℓ.ord_le).unionSites Y) Z A) T₁ κ₁ →
+      IsSmallMoveOfOne G (P.oldOrder n) β' s T U₁ T₁ κ₁ →
       s ≤ m → Kf * (sh + ς * (C.spacing (P.oldOrder n) / C.spacing n)) ≤ m → 0 ≤ m → m ≤ c →
       ∀ {i : ℕ} (hi : i ≤ C.k), i ≤ P.oldOrder n → ∀ b : Fin 4 × Site (C.cellNum i), C.bondCells hi b ⊆ T → C.bondCells hi b ⊆ (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).Y →
       C.bondCells hi b ⊆ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) (9 * C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n) →
       ∃ X ∈ G.lieC, ‖X‖ ≤ K * (C.spacing i / C.spacing (P.oldOrder n) * m) ∧
-        C.complexAverages (h𝒳.thirdConfig 𝔫.toBoundaryParams hL Wp Y₁ ((C.pi n ℓ.ord_le).unionSites Y₂) ((C.pi n ℓ.ord_le).unionSites Y) Z A) i b.1 b.2 = expU (Complex.I • X) *
+        C.complexAverages U₁ i b.1 b.2 = expU (Complex.I • X) *
           (C.complexAverages (h𝒳.secondConfig 𝔫.toBoundaryParams hL Wp ((C.pi n ℓ.ord_le).unionSites Y₂) ((C.pi n ℓ.ord_le).unionSites Y) Z A) i).gauge
             (fun y ↦ κ₁ ((C.cells i hi).centre y) * (k₂ ((C.cells i hi).centre y) * (ℓ.secondFrameGauge P 𝒳 Y₂ v ((C.cells i hi).centre y))⁻¹)⁻¹) b.1 b.2 := by
   obtain ⟨c, K, hc, hK, H⟩ := Scales.exists_complexAverage_eq_of_gauge_expMul_one hG G.isClosed_mats (h := max 1 ((L - 1) / 2)) (le_max_left _ _)
   refine ⟨min c (1 / 4), K, by positivity, hK, ?_⟩
-  intro C hCL n ℓ P 𝒳 h𝒳 hL 𝔫 ν Y Y₂ Y₁ Wp T Z A J B Cfl Cl e β β' Kf t τ₀ ς s₂ sh s m 𝔄 A₀ y₂ T₁ θ v k₂ κ₁ hsec hJ hfr hsurf hsm hfm hm hmc i hi hih b hbT hbY hbn
+  intro C hCL n ℓ P 𝒳 h𝒳 hL 𝔫 ν Y Y₂ Wp T U₁ Z A J B Cfl Cl e β β' Kf t τ₀ ς s₂ sh s m 𝔄 A₀ y₂ T₁ θ v k₂ κ₁ hsec hJ hfr hsurf hsm hfm hm hmc i hi hih b hbT hbY hbn
   obtain ⟨hmc₁, hmc₂⟩ := le_min_iff.1 hmc
   have ha := C.spacing_pos (P.oldOrder n)
   have hai := C.spacing_pos i
