@@ -173,6 +173,7 @@ public import CoreLean.WilsonLoop.Core.BaseOfProduct
 public import CoreLean.WilsonLoop.Core.BasePhaseSignedPerm
 public import CoreLean.WilsonLoop.Core.BasePlaquettes
 public import CoreLean.WilsonLoop.Core.BasePointPartition
+public import CoreLean.WilsonLoop.Core.BasePointSum
 public import CoreLean.WilsonLoop.Core.BilinearBlochSymbol
 public import CoreLean.WilsonLoop.Core.BilinearBlochSymbolApply
 public import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
@@ -1164,6 +1165,7 @@ public import CoreLean.WilsonLoop.Core.FinerGauge
 public import CoreLean.WilsonLoop.Core.FinerGeometry
 public import CoreLean.WilsonLoop.Core.FinerMove
 public import CoreLean.WilsonLoop.Core.FinerNumbers
+public import CoreLean.WilsonLoop.Core.FinerPointSum
 public import CoreLean.WilsonLoop.Core.FinerPotentials
 public import CoreLean.WilsonLoop.Core.FinerRealTerm
 public import CoreLean.WilsonLoop.Core.FinerSecondOrder
@@ -2535,6 +2537,7 @@ public import CoreLean.WilsonLoop.Core.SecondDiffClass
 public import CoreLean.WilsonLoop.Core.SecondDiffClass.ContDiff
 public import CoreLean.WilsonLoop.Core.SecondFamilyPart
 public import CoreLean.WilsonLoop.Core.SecondFamilyPotentials
+public import CoreLean.WilsonLoop.Core.SecondFamilyTrivial
 public import CoreLean.WilsonLoop.Core.SecondOrder
 public import CoreLean.WilsonLoop.Core.SecondOrderDilation
 public import CoreLean.WilsonLoop.Core.SecondOrderLocality
@@ -4724,6 +4727,7 @@ public import CoreLean.WilsonLoop.Proof.RunRIntegrals
 public import CoreLean.WilsonLoop.Proof.RunRestFiniteHaarBlocks
 public import CoreLean.WilsonLoop.Proof.RunTotalMass
 public import CoreLean.WilsonLoop.Proof.ScaleSums
+public import CoreLean.WilsonLoop.Proof.SecondFamilySum
 public import CoreLean.WilsonLoop.Proof.Segments
 public import CoreLean.WilsonLoop.Proof.Separation
 public import CoreLean.WilsonLoop.Proof.SharedParameters
