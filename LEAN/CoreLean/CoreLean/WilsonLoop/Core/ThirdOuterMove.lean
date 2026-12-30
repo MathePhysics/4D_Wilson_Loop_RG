@@ -41,7 +41,7 @@ theorem DomainSeq.spacing_le_mul_exp_siteDist {S : Scales} {e : ℕ} {he : e ≤
 /-- **The third configuration against the second outside `𝒲₂`** (Core, `prop:third-configuration` with `eq:chain-excess`): there are `δ > 0`, `C ≥ 0`, `A ≥ 1`, `c > 0` and `ϱ`, depending on the numbers of `thm:minimiser` and `thm:background-field` only, with
 the following property.  Let `Y₁ ⊆ Y₂` be domains, and let the regular data of the second and of the third link, and data `V'` for the refinement `D'` on `(Y₁ ∩ W⁺) ∖ 𝒲₂`, be regular with a constant `ε ≤ c`.  Let the averages of `c₂^r` be a move
 of `V'`, and those of `c₁^r` a move of `V'^{h̄₀}`, by at most `η'`, for `h₀` with values in `G`, and the data of the two links moves of the regular data by at most `η`, with `A(η + η') ≤ ε`.  Let `g = e^{iλ}`, `‖λ‖ ≤ η`, and let the averages of
-`c₁` be `e^{iY}` times those of `c₂` transformed by `h̄ = (gh₀) ∘ c'`, with `‖Y(c)‖ ≤ 1/16` and `‖Y(c)‖ ≤ κ(x)e^{δd'(x,c)}` on the bonds of the layers of `D'`.  Then `c₁` is there a smooth move of `c₂^{h̄}`, of the size `Cκ(x)` at a
+`c₁` be `e^{iY}` times those of `c₂` transformed by `h̄ = (gh₀) ∘ c'`, with `‖Y(c)‖ ≤ 1/16` and `‖Y(c)‖ ≤ κ(x)e^{δd'(x,c)}` on the bonds of the layers of `D'`.  Then `c₁` is there a smooth move with the bound of the currents (`IsCurrentMove`) of `c₂^{h̄}`, of the size `Cκ(x)` at a
 site `x`. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_relative_thirdConfig [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) :
     ∃ δ C A c ϱ : ℝ, 0 < δ ∧ 0 ≤ C ∧ 1 ≤ A ∧ 0 < c ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C' : CubeSystem⦄ (hL : 28 ≤ C'.L) ⦃𝔫 : StageNumbers C' G⦄, 𝔫.MinimiserSetting K hr hG eMc →
@@ -66,7 +66,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_relative_thirdConfig [Connected
           (C'.complexAverages (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A')).gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge fun x ↦ g x * (h₀ x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) i b.1 b.2) →
       (∀ x ∈ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus), ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)),
         ‖Y i b‖ ≤ κ x * Real.exp (δ * (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).siteDist (SmallFieldBlocks.bc (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).toDomSeq x) ((C'.cells i hi).centre b.2))) →
-      ∃ (𝔡 : Form1 N C'.size) (k : Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ), (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).IsSmoothLayerMove G (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))
+      ∃ (𝔡 : Form1 N C'.size) (k : Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ), (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).IsCurrentMove hG (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))
         ((h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A').gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge fun x ↦ g x * (h₀ x : (Matrix (Fin N) (Fin N) ℂ)ˣ)))
         (fun x ↦ C * κ x) 𝔡 k (h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A') := by
   obtain ⟨δ, C, C₁, C₂, c, A, ϱ, hδ, hC, hC₁, hC₂, hc, hA, hcom⟩ := hK.exists_relative_of_common hS

@@ -60,7 +60,7 @@ theorem HasSupportMovedMinimiser.exists_crude_secondConfig [ConnectedSpace G.car
   exact h
 
 /-- **The third configuration as a move of the second one** (Core, `prop:third-configuration` with `eq:chain-excess`): there are constants, depending on the numbers of `thm:minimiser` and `thm:background-field` only, with the following property.  Let the regular data of the second and of the third link and of their common refinement be regular
-with a constant `ε ≤ c`, with averages within `η'` of each other, and let the data of `c₁` and `c₂` be moves of the regular data by at most `η`.  Let the kinds of bonds of `exists_rows_thirdConfig` have the bounds which are named there.  Then there is `g`, within `η` of `1`, such that `c₁` is on `Y₁ ∖ 𝒲₂` a smooth move of
+with a constant `ε ≤ c`, with averages within `η'` of each other, and let the data of `c₁` and `c₂` be moves of the regular data by at most `η`.  Let the kinds of bonds of `exists_rows_thirdConfig` have the bounds which are named there.  Then there is `g`, within `η` of `1`, such that `c₁` is on `Y₁ ∖ 𝒲₂` a smooth move with the bound of the currents (`IsCurrentMove`) of
 `c₂^{g ∘ c'}` of the size `C₀κ(x)`, for every function `κ` for which `κ(x)e^{δd'(x,b)}` dominates the bounds of the bonds `b`. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_thirdConfig_outer [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) :
     ∃ δ₀ C₀ A₀ c ϱ : ℝ, 0 < δ₀ ∧ 0 ≤ C₀ ∧ 1 ≤ A₀ ∧ 0 < c ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C : CubeSystem⦄ (hL : 28 ≤ C.L) ⦃𝔫 : StageNumbers C G⦄, 𝔫.MinimiserSetting K hr hG eMc → 𝔫.cubeTest.a₀v ≤ c →
@@ -108,7 +108,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdConfig_outer [ConnectedSpa
           (b ∈ C.bondsMeeting i hi (siteNbhd Y₁ᶜ (7 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n))) → 48 * l₂ ≤ w) ∧ ((∃ (X : _) (hX : X ∈ 𝒳), b ∈ (h𝒳 X hX).boxBonds hL i hi) → 12 * (ϑ i b + δ i b) + (if i = P.oldOrder n ∧ b ∈ C.bondsMeeting i hi (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) then 48 * l₀ else 0) ≤ w) ∧
           ((∃ (X : _) (_ : X ∈ 𝒳) (m : ℕ) (hm : P.oldOrder n + m < n) (e : i = P.oldOrder n + m), (b.1, b.2.cast (congrArg C.cellNum e)) ∈ ℓ.stageFineBonds P X (P.oldOrder n + m) hm) → 8 * τ i b + (if i = P.oldOrder n ∧ b ∈ C.bondsMeeting i hi (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) then 48 * l₀ else 0) ≤ w) ∧
           (i < P.oldOrder n → b ∈ C.bondsWithin i hi (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) → σ i ≤ w) ∧ (b ∈ (h𝒳.thirdSetting 𝔫.toBoundaryParams hL Y₁).boundaryBonds n Y₁ i hi → t i b ≤ w)) →
-        ∃ (𝔡 : Form1 N C.size) (k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ), (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).IsSmoothLayerMove G (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) (c₂.gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge g)) (fun x ↦ C₀ * κ x) 𝔡 k c₁ := by
+        ∃ (𝔡 : Form1 N C.size) (k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ), (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).IsCurrentMove hG (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) (c₂.gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge g)) (fun x ↦ C₀ * κ x) 𝔡 k c₁ := by
   obtain ⟨δ₀, C₀, A₂, c₃, ϱ₁, hδ₀, hC₀, hA₂, hc₃, Hrel⟩ := hK.exists_relative_thirdConfig hS
   obtain ⟨c₄, A₃, ϱ₂, hc₄, hA₃, Hcr⟩ := hS.exists_crude_secondConfig hK
   obtain ⟨c₅, hc₅, Hav⟩ := hK.exists_averages_config_eq

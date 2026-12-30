@@ -51,7 +51,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : �
 /-- **The last stage of a component against the second configuration outside `𝒲₂`** (Core, `prop:third-configuration`, `def:label-data`(ii)): there are `δ > 0`, `C ≥ 0`, `A ≥ 1`, `c > 0` and `ϱ`, depending on the numbers of `thm:minimiser` and `thm:background-field` only, with the following
 property.  Let `X ∈ 𝒳` lie in the domain `Y₂`, let the data of the last stage at the real centre and those of the second link be regular with a constant `ε ≤ c`, and let `V'` be such data for the outer part of the cut sequence on `(X ∩ W⁺) ∖ 𝒲₂`.  Let the averages of
 `c₂^r` be a move of `V'`, and those of `c^{(N)}_{X,r}` a move of `V'^{h̄₀}`, by at most `η'`, for `h₀` with values in `G`, and the data of `c^{(N)}_X` and of `c₂` moves of the regular data by at most `η`, with `A(η + η') ≤ ε`.  Let `g = e^{iλ}`, `‖λ‖ ≤ η`, and let the averages of `c^{(N)}_X` be
-`e^{iY}` times those of `c₂` transformed by `h̄ = (gh₀) ∘ c'`, with `‖Y(c)‖ ≤ 1/16` and `‖Y(c)‖ ≤ κ(x)e^{δd'(x,c)}`.  Then `c^{(N)}_X` is there a smooth move of `c₂^{h̄}`, of the size `Cκ(x)` at a site `x`. -/
+`e^{iY}` times those of `c₂` transformed by `h̄ = (gh₀) ∘ c'`, with `‖Y(c)‖ ≤ 1/16` and `‖Y(c)‖ ≤ κ(x)e^{δd'(x,c)}`.  Then `c^{(N)}_X` is there a smooth move of `c₂^{h̄}`, of the size `Cκ(x)` at a site `x`, with the bound of the currents (`IsCurrentMove`). -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_relative_stageConfig [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) :
     ∃ δ C A c ϱ : ℝ, 0 < δ ∧ 0 ≤ C ∧ 1 ≤ A ∧ 0 < c ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C' : CubeSystem⦄ (hL : 28 ≤ C'.L) ⦃𝔫 : StageNumbers C' G⦄, 𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
       ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C' n⦄ ⦃P : OperationParams⦄ ⦃𝒳 : Finset (Finset (C'.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P 𝒳) ⦃X : Finset (C'.pi n ℓ.ord_le).Idx⦄ (hX : X ∈ 𝒳) ⦃Y₂ Y₃ : Finset (Site C'.size)⦄, (C'.pi n ℓ.ord_le).IsUnion Y₂ → (C'.pi n ℓ.ord_le).unionSites X ⊆ Y₂ →
@@ -74,7 +74,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_relative_stageConfig [Connected
           (C'.complexAverages (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A')).gauge (D'.cellGauge fun x ↦ g x * (h₀ x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) i b.1 b.2) →
       (∀ x ∈ W', ∀ i (hi : i ≤ C'.k), ∀ b ∈ D'.layerBonds i hi ∩ C'.bondsWithin i hi W', ‖Y i b‖ ≤ κ x * Real.exp (δ * D'.siteDist (SmallFieldBlocks.bc D'.toDomSeq x) ((C'.cells i hi).centre b.2))) →
       ∃ (𝔡 : Form1 N C'.size) (k : Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
-        D'.IsSmoothLayerMove G W' ((h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A').gauge (D'.cellGauge fun x ↦ g x * (h₀ x : (Matrix (Fin N) (Fin N) ℂ)ˣ))) (fun x ↦ C * κ x) 𝔡 k ((h𝒳 X hX).pairLabelConfig hL 𝔫 Zc W B P.depth) := by
+        D'.IsCurrentMove hG W' ((h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A').gauge (D'.cellGauge fun x ↦ g x * (h₀ x : (Matrix (Fin N) (Fin N) ℂ)ˣ))) (fun x ↦ C * κ x) 𝔡 k ((h𝒳 X hX).pairLabelConfig hL 𝔫 Zc W B P.depth) := by
   obtain ⟨δ, C, C₁, C₂, c, A, ϱ, hδ, hC, hC₁, hC₂, hc, hA, hcom⟩ := hK.exists_relative_of_common hS
   refine ⟨δ / 2, C, A, c, ϱ, half_pos hδ, hC, hA, hc, ?_⟩
   intro eMc hMc hϱ₁ C' hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX Y₂ Y₃ hY₂ hY Z Zc ε hε hεc hZc hV₂ hZ₂ V' h₀ hV' η η' hη hη' hAη hη₁ hη₂ W B hdef hm₁ A' hm₂ g hg Y κ hκ hrow hY'

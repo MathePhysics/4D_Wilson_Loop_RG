@@ -539,6 +539,7 @@ public import CoreLean.WilsonLoop.Core.ChainDomainStages
 public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainEntries
 public import CoreLean.WilsonLoop.Core.ChainErrorSmall
+public import CoreLean.WilsonLoop.Core.ChainExcess
 public import CoreLean.WilsonLoop.Core.ChainFieldDecay
 public import CoreLean.WilsonLoop.Core.ChainFieldParameters
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
@@ -573,6 +574,7 @@ public import CoreLean.WilsonLoop.Core.ChainLink
 public import CoreLean.WilsonLoop.Core.ChainLocality
 public import CoreLean.WilsonLoop.Core.ChainMatchedRegular
 public import CoreLean.WilsonLoop.Core.ChainMembers
+public import CoreLean.WilsonLoop.Core.ChainMembership
 public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
 public import CoreLean.WilsonLoop.Core.ChainNewBase
 public import CoreLean.WilsonLoop.Core.ChainNewLabelBackground
@@ -924,6 +926,7 @@ public import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
 public import CoreLean.WilsonLoop.Core.CurrentLeg
 public import CoreLean.WilsonLoop.Core.CurrentLinearPart
 public import CoreLean.WilsonLoop.Core.CurrentLocality
+public import CoreLean.WilsonLoop.Core.CurrentMove
 public import CoreLean.WilsonLoop.Core.CurrentMoveForms
 public import CoreLean.WilsonLoop.Core.CurrentOffsets
 public import CoreLean.WilsonLoop.Core.CurrentOperatorVertices
@@ -1088,6 +1091,7 @@ public import CoreLean.WilsonLoop.Core.EvaluationReference
 public import CoreLean.WilsonLoop.Core.EvaluationRoots
 public import CoreLean.WilsonLoop.Core.ExactDecomposition
 public import CoreLean.WilsonLoop.Core.ExactDecompositionProof
+public import CoreLean.WilsonLoop.Core.ExcessAtSite
 public import CoreLean.WilsonLoop.Core.ExpFieldChart
 public import CoreLean.WilsonLoop.Core.ExpFieldCritical
 public import CoreLean.WilsonLoop.Core.ExpFieldPlaquette
@@ -1104,6 +1108,7 @@ public import CoreLean.WilsonLoop.Core.ExplicitConditions
 public import CoreLean.WilsonLoop.Core.ExplicitConditionsBridge
 public import CoreLean.WilsonLoop.Core.ExplicitConditionsStep
 public import CoreLean.WilsonLoop.Core.ExplicitConditionsTransport
+public import CoreLean.WilsonLoop.Core.ExplicitExcess
 public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
 public import CoreLean.WilsonLoop.Core.ExplicitMove
 public import CoreLean.WilsonLoop.Core.ExplicitRepresentative
@@ -2691,6 +2696,7 @@ public import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
 public import CoreLean.WilsonLoop.Core.SmallSystems
 public import CoreLean.WilsonLoop.Core.SmallerSupport
 public import CoreLean.WilsonLoop.Core.SmallerSupportExistence
+public import CoreLean.WilsonLoop.Core.SmoothMoveExcess
 public import CoreLean.WilsonLoop.Core.SmoothPair
 public import CoreLean.WilsonLoop.Core.SmoothPairSpace
 public import CoreLean.WilsonLoop.Core.SourceBlockNorm
@@ -3258,6 +3264,11 @@ public import CoreLean.WilsonLoop.Core.TermFibre
 public import CoreLean.WilsonLoop.Core.TermGaugeInvariance
 public import CoreLean.WilsonLoop.Core.TermLayerPlaquettes
 public import CoreLean.WilsonLoop.Core.TermPairSets
+public import CoreLean.WilsonLoop.Core.TermPiece
+public import CoreLean.WilsonLoop.Core.TermPieceChain
+public import CoreLean.WilsonLoop.Core.TermPieceField
+public import CoreLean.WilsonLoop.Core.TermPieceLocal
+public import CoreLean.WilsonLoop.Core.TermPieceReach
 public import CoreLean.WilsonLoop.Core.TermQuotient
 public import CoreLean.WilsonLoop.Core.TermRegroup
 public import CoreLean.WilsonLoop.Core.TermResample

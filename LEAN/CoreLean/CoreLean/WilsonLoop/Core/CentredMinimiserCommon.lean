@@ -28,7 +28,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : �
 the numbers of `thm:minimiser` and `thm:background-field` only, with the following property.  Let `D₁`, `D₂` and `D'` be sequences which fit these numbers, `Ω'_j` in the domains of `D₁` and of `D₂`, with supports `W' ⊆ W₁ ∩ W₂`.  Let `Z₁` and `Z₂`
 be the centres at data `V₁₀` and `V₂₀`, let `V'` be data on `W'` and `Z'` the centre of `D'` at `V'^{h̄₀}`, all regular with the constant `ε ≤ c`, where `h₀` has its values in `G`.  Let the averages of the field of `Z₁` be a move of `V'^{h̄₀}`, and
 those of the field of `Z₂` a move of `V'`, by at most `η'`.  Let `U₁` and `U₂` be the minimisers of `D₁` about `Z₁` at `V₁` and of `D₂` about `Z₂` at `V₂`, for moves of `V₁₀` and `V₂₀` by at most `η`, `A(η + η') ≤ ε`, and `g = e^{iλ}` with
-`‖λ‖ ≤ η`.  If the averages of `U₁` are `e^{iY}` times those of `U₂` transformed by `h̄ = (gh₀) ∘ c'` on the bonds of the layers of `D'` in `W'`, with `‖Y(c)‖ ≤ κ(x) e^{½δ d'(x,c)}`, then `U₁` is on `W'` a smooth move of `U₂^{h̄}` of the
+`‖λ‖ ≤ η`.  If the averages of `U₁` are `e^{iY}` times those of `U₂` transformed by `h̄ = (gh₀) ∘ c'` on the bonds of the layers of `D'` in `W'`, with `‖Y(c)‖ ≤ κ(x) e^{½δ d'(x,c)}`, then `U₁` is on `W'` a smooth move with the bound of the currents (`IsCurrentMove`) of `U₂^{h̄}` of the
 size `Cκ(x)`. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_relative_of_common [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) :
     ∃ δ C C₁ C₂ c A ϱ : ℝ, 0 < δ ∧ 0 ≤ C ∧ 0 ≤ C₁ ∧ 0 ≤ C₂ ∧ 0 < c ∧ 1 ≤ A ∧ ∀ {S : Scales}, 2 ≤ S.mT → ∀ {e₁ : ℕ} {he₁ : e₁ ≤ S.mT} {R₁ : ℕ} [NeZero R₁] {D₁ : DomainSeq S e₁ he₁ R₁} {e₂ : ℕ} {he₂ : e₂ ≤ S.mT} {R₂ : ℕ} [NeZero R₂]
@@ -50,7 +50,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_relative_of_common [ConnectedSp
               expU (Complex.I • Y i b) * (S.complexAverages (D₂.centredMinimiser hG W₂.sites Z₂ V₂)).gauge (D'.cellGauge fun x ↦ g x * (h₀ x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) i b.1 b.2) →
           ∀ {κ : Site S.size → ℝ}, (∀ x ∈ W'.sites, 0 ≤ κ x) →
           (∀ x ∈ W'.sites, ∀ i (hi : i ≤ S.k), ∀ b ∈ D'.layerBonds i hi ∩ S.bondsWithin i hi W'.sites, ‖Y i b‖ ≤ κ x * Real.exp (δ / 2 * D'.siteDist (SmallFieldBlocks.bc D'.toDomSeq x) ((S.cells i hi).centre b.2))) →
-          D'.IsSmoothLayerMove G W'.sites ((D₂.centredMinimiser hG W₂.sites Z₂ V₂).gauge (D'.cellGauge fun x ↦ g x * (h₀ x : (Matrix (Fin N) (Fin N) ℂ)ˣ))) (fun x ↦ C * κ x)
+          D'.IsCurrentMove hG W'.sites ((D₂.centredMinimiser hG W₂.sites Z₂ V₂).gauge (D'.cellGauge fun x ↦ g x * (h₀ x : (Matrix (Fin N) (Fin N) ℂ)ˣ))) (fun x ↦ C * κ x)
             (DomainSeq.relativeForm S W'.sites
               (H (D'.centredRows W'.sites Z' ((S.complexAverages (D₂.centredMinimiser hG W₂.sites Z₂ V₂)).gauge (D'.cellGauge fun x ↦ g x * (h₀ x : (Matrix (Fin N) (Fin N) ℂ)ˣ)))))
               (H (D'.centredRows W'.sites Z' (S.complexAverages (D₁.centredMinimiser hG W₁.sites Z₁ V₁))))

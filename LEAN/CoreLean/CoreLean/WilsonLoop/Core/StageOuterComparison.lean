@@ -156,7 +156,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_stageConfig_outer [ConnectedSpa
       rw [e]
       exact hη₁ i hi) hη₂ hdef hm₁ hm₂ (g := g) (fun x ↦ (hg x).imp fun l h ↦ ⟨h.1, h.2.1.trans hKη, h.2.2⟩) (Y := Yr) (κ := κ) hκ
   rw [hh₀] at key
-  refine key (fun i hi b hb ↦ ⟨?_, (hrow i hi b hb).2.1⟩) fun x hx i hi b hb ↦ ?_
+  refine (key (fun i hi b hb ↦ ⟨?_, (hrow i hi b hb).2.1⟩) fun x hx i hi b hb ↦ ?_).imp fun _ h ↦ h.imp fun _ h ↦ h.toIsSmoothLayerMove
   · rcases (hrow i hi b hb).2.2 with ⟨hB, -, hn⟩ | ⟨hB, -, hn⟩ | ⟨-, h0⟩ | ⟨hih, -, hn⟩ | ⟨-, hn⟩
     · obtain ⟨-, -, -, -, -, h₆⟩ := hB₀ i hi b hB
       refine hn.trans ?_

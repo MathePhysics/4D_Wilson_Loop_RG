@@ -21,7 +21,8 @@ five numbers of the forms grow by `C₂₆ν` at most, in the unit of each site 
 ## Main statements
 
 * `SecondEntryForms.isFormOf_ofMove`: they are forms of `J(W) - J(W₀)`.
-* `LocalisedSetting.isOfUnitSizeOn_ofMove`: their numbers, from `lem:two-moves`.
+* `LocalisedSetting.isOfSizeOn_ofMove`, `LocalisedSetting.isOfUnitSizeOn_ofMove`: their numbers at
+  one site and on a set, from `lem:two-moves`.
 
 ## References
 
@@ -151,32 +152,31 @@ theorem unitHolder_zero {U : Config N S.size} {x : Site S.size} : 𝔖.unitHolde
   rw [gradIncrement_zero, mul_zero]
   positivity
 
-/-- **The five numbers of the forms of a move of a base** (Core, the proof of
+/-- **The five numbers of the forms of a move of a base at one site** (Core, the proof of
 `lem:first-frame-admissible`(i), "by `eq:entry-bounds` …"): in the setting of `lem:two-moves`, for
-`𝔶' = 0`, they are at most `C₂₆ν` on a set `X ⊆ Y'`, `C₂₆ = 5125N`, in the units of the sites, if
-`N(𝔶; x) ≤ ν` and `[𝔶]_β(x) ≤ ν` at the sites `x` of `X` and `N(𝐒₀; x') ≤ τ₀` at the sites `x'`
-within `a(x)` of `X`. -/
-theorem isOfUnitSizeOn_ofMove (hGc : G.carrier ≤ G.complexified)
+`𝔶' = 0`, they are at most `C₂₆ν` at a site `x` of a set `X ⊆ Y'`, `C₂₆ = 5125N`, in the unit of `x`,
+if `N(𝔶; x) ≤ ν` and `[𝔶]_β(x) ≤ ν`, and `N(𝐒₀; x') ≤ τ₀` at the sites `x'` within `a(x)` of `x`. -/
+theorem isOfSizeOn_ofMove (hGc : G.carrier ≤ G.complexified)
     (hRM : S.L ≤ R * S.L ^ e) (ht : 0 ≤ t) (hV : V ∈ regularFields 𝔖.D 𝔖.X hG t)
     (hW : EqOnBondsIn 𝔖.X W (expMul (S.spacing 0 : ℂ) A (V.extend 1).toConfig))
     (hAc : ∀ b ∈ bondsIn 𝔖.X, A b.1 b.2 ∈ G.lieC) (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1)
     (hsmall : 512 * (S.L : ℝ) ^ 2 * Real.sqrt N * (t + τ₀ + ν) ≤ 1)
-    {X : Finset (Site S.size)} (hX : X ⊆ 𝔖.Y)
-    (hA : ∀ x ∈ X, ∀ x' ∈ 𝔖.X, d1 x x' ≤ S.L ^ 𝔖.D.toDomSeq.sc x →
+    {X : Finset (Site S.size)} (hX : X ⊆ 𝔖.Y) {x : Site S.size} (hx : x ∈ X)
+    (hA : ∀ x' ∈ 𝔖.X, d1 x x' ≤ S.L ^ 𝔖.D.toDomSeq.sc x →
       unitNorm (V.extend 1).toConfig A (𝔖.D.spacingAt x') x' ≤ τ₀)
-    (hy : ∀ x ∈ X, unitNorm (V.extend 1).toConfig y (𝔖.D.spacingAt x) x ≤ ν)
-    (hh : ∀ x ∈ X, 𝔖.unitHolder β (V.extend 1).toConfig y x ≤ ν)
+    (hy : unitNorm (V.extend 1).toConfig y (𝔖.D.spacingAt x) x ≤ ν)
+    (hh : 𝔖.unitHolder β (V.extend 1).toConfig y x ≤ ν)
     (hyc : ∀ b ∈ bondsIn X, y b.1 b.2 ∈ G.lieC) :
-    (SecondEntryForms.ofMove (S.spacing 0 : ℂ) hG (V.extend 1).toConfig W y).IsOfUnitSizeOn 𝔖.D
-      (V.extend 1).toConfig X β (5125 * N * ν) := fun x hx ↦ by
-  have hν : 0 ≤ ν := unitHolder_nonneg.trans (hh x hx)
+    (SecondEntryForms.ofMove (S.spacing 0 : ℂ) hG (V.extend 1).toConfig W y).IsOfSizeOn
+      (V.extend 1).toConfig X {x} (𝔖.D.toDomSeq.sc x) β (5125 * N * ν) := by
+  have hν : 0 ≤ ν := unitHolder_nonneg.trans hh
   have ha := 𝔖.D.spacingAt_pos x
   have hN : (1 : ℝ) ≤ N := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne N)
   have hC : 24 * ν ≤ 5125 * N * ν := by nlinarith
   have h0 : unitNorm (V.extend 1).toConfig 0 (𝔖.D.spacingAt x) x ≤ ν := unitNorm_zero.trans_le hν
   have h0' : 𝔖.unitHolder β (V.extend 1).toConfig 0 x ≤ ν := 𝔖.unitHolder_zero.trans_le hν
   obtain ⟨h₁, h₂, h₃⟩ := 𝔖.two_moves_bounds (y' := 0) hGc hRM ht hV hW hAc hβ₀ hβ₁ hsmall (hX hx)
-    (hA x hx) (hy x hx) h0 (hh x hx) h0' (hX.trans 𝔖.Y_subset_X) hyc
+    hA hy h0 hh h0' (hX.trans 𝔖.Y_subset_X) hyc
     fun _ _ ↦ (G.lieCSubmodule hG).zero_mem
   simp only [sub_zero] at h₁ h₂ h₃
   have e0 : expMul (S.spacing 0 : ℂ) (0 : Form1 N S.size) W = W := by
@@ -203,6 +203,26 @@ theorem isOfUnitSizeOn_ofMove (hGc : G.carrier ≤ G.complexified)
     have h := h₁ μ hb
     rw [e0] at h
     exact h
+
+/-- **The five numbers of the forms of a move of a base** (Core, the proof of
+`lem:first-frame-admissible`(i), "by `eq:entry-bounds` …"): in the setting of `lem:two-moves`, for
+`𝔶' = 0`, they are at most `C₂₆ν` on a set `X ⊆ Y'`, `C₂₆ = 5125N`, in the units of the sites, if
+`N(𝔶; x) ≤ ν` and `[𝔶]_β(x) ≤ ν` at the sites `x` of `X` and `N(𝐒₀; x') ≤ τ₀` at the sites `x'`
+within `a(x)` of `X`. -/
+theorem isOfUnitSizeOn_ofMove (hGc : G.carrier ≤ G.complexified)
+    (hRM : S.L ≤ R * S.L ^ e) (ht : 0 ≤ t) (hV : V ∈ regularFields 𝔖.D 𝔖.X hG t)
+    (hW : EqOnBondsIn 𝔖.X W (expMul (S.spacing 0 : ℂ) A (V.extend 1).toConfig))
+    (hAc : ∀ b ∈ bondsIn 𝔖.X, A b.1 b.2 ∈ G.lieC) (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1)
+    (hsmall : 512 * (S.L : ℝ) ^ 2 * Real.sqrt N * (t + τ₀ + ν) ≤ 1)
+    {X : Finset (Site S.size)} (hX : X ⊆ 𝔖.Y)
+    (hA : ∀ x ∈ X, ∀ x' ∈ 𝔖.X, d1 x x' ≤ S.L ^ 𝔖.D.toDomSeq.sc x →
+      unitNorm (V.extend 1).toConfig A (𝔖.D.spacingAt x') x' ≤ τ₀)
+    (hy : ∀ x ∈ X, unitNorm (V.extend 1).toConfig y (𝔖.D.spacingAt x) x ≤ ν)
+    (hh : ∀ x ∈ X, 𝔖.unitHolder β (V.extend 1).toConfig y x ≤ ν)
+    (hyc : ∀ b ∈ bondsIn X, y b.1 b.2 ∈ G.lieC) :
+    (SecondEntryForms.ofMove (S.spacing 0 : ℂ) hG (V.extend 1).toConfig W y).IsOfUnitSizeOn 𝔖.D
+      (V.extend 1).toConfig X β (5125 * N * ν) := fun x hx ↦
+  𝔖.isOfSizeOn_ofMove hGc hRM ht hV hW hAc hβ₀ hβ₁ hsmall hX hx (hA x hx) (hy x hx) (hh x hx) hyc
 
 end LocalisedSetting
 
