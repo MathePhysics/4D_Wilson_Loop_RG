@@ -124,36 +124,29 @@ theorem bareDensity_stepNewTerm_le (hL : 28 ≤ C.L) (ht : t.IsDensityTerm c D S
   refine (mul_le_mul' hwt hrel).trans (le_of_eq ?_)
   ring
 
-/-- **One step with a weight** (Core, the proof of `lem:untreated-factor`, the integral).  Let `Z` be the only component of `Z_n` in the component `X` of the new term, and let the weights satisfy
-`p₁ ζ e^{-(γ/8) ∑ ‖A'‖²} ≤ κ p` at the fields at which the density of `X` does not vanish, `p` at the old point.  Then the least constant of `p₁` is at most that of `p` times `κ (8π/γ)^{dN_X/2}`. -/
-theorem leastMass_bareDensity_stepNewTerm_le (hL : 28 ≤ C.L) (ht : t.IsDensityTerm c D Sp) (h𝒜 : 𝒜.relic = t.action.relic)
-    (hold : ∀ y ∈ S, ∃ x ∈ t.history, (f.split x).2 = stepTermFibre y) (X : (stepLabel T Ω R Λ).largeComponents) (Z : OldIn T Ω R Λ X.1) (hZ : ∀ Z' : OldIn T Ω R Λ X.1, Z' = Z)
-    (hγw : 0 < γw) (P P' : ROperationParams) {p₁ : t.stepTermField c f T Ω R Λ → ℝ≥0∞} {p : t.Field → ℝ≥0∞} {κ : ℝ≥0∞} (hκ : κ ≠ 0)
-    (hp : ∀ y : t.stepTermField c f T Ω R Λ,
-      (stepNewTerm hΛ ((stepLocalWeights A₀ hγr hSb m γw hM hΛ hf t').toStepWeights hΛ) F hF 𝒜 S hS).bareDensity c Sp (stepNewForm hΛ) X y ((stepSplit f T hΛ y).2 X) ≠ 0 →
-      p₁ y * (ENNReal.ofReal (zetaVal T R Λ X.1 (t.stepTermToBlock c f T Ω R Λ y) (stepTermFibre y) (stepTermVout y) (stepTermAout y)) *
-        ENNReal.ofReal (Real.exp (-(γw / 8) * ∑ u : OuterIn T Ω R Λ X.1, ‖stepTermAout y u.1‖ ^ 2))) ≤ κ * p (oldPoint f Ω (stepTermFibre y) (stepTermVout y))) :
-    leastMass (stepNewForm (w := (stepLocalWeights A₀ hγr hSb m γw hM hΛ hf t').toStepWeights hΛ) (F := F) (hF := hF) (𝒜 := 𝒜) (S := S) (hS := hS) hΛ) P X
-        (fun x ψ ↦ p₁ ((stepNewForm (w := (stepLocalWeights A₀ hγr hSb m γw hM hΛ hf t').toStepWeights hΛ) (F := F) (hF := hF) (𝒜 := 𝒜) (S := S) (hS := hS) hΛ).replace X x ψ) *
-          (stepNewTerm hΛ ((stepLocalWeights A₀ hγr hSb m γw hM hΛ hf t').toStepWeights hΛ) F hF 𝒜 S hS).bareDensity c Sp (stepNewForm hΛ) X x ψ) ≤
+/-- **One step with a density which bounds the densities** (Core, the proof of `lem:untreated-factor`, the integral).  Let `Z` be the only component of `Z_n` in the component `X` of the new term, and let the density `d` of `X` be at most
+`κ d₀ e^{-(γ/8) ∑ ‖A'‖²}`, with a density `d₀` of `Z` at the old point.  Then the least constant of `d` is at most that of `d₀` times `κ (8π/γ)^{dN_X/2}`, for all weights of the new term. -/
+theorem leastMass_stepNewForm_le {w : StepWeights (f := f) T (Ω := Ω) (R := R) (Λ := Λ)} (X : (stepLabel T Ω R Λ).largeComponents) (Z : OldIn T Ω R Λ X.1) (hZ : ∀ Z' : OldIn T Ω R Λ X.1, Z' = Z)
+    (hγw : 0 < γw) (P P' : ROperationParams) {d : t.stepTermField c f T Ω R Λ → StepCompField f T (Ω := Ω) (R := R) (Λ := Λ) X.1 → ℝ≥0∞} {d₀ : t.Field → f.Φ Z.1 → ℝ≥0∞} {κ : ℝ≥0∞} (hκ : κ ≠ 0)
+    (hd₀ : ∀ x x' φ, f.replace Z.1 x φ = f.replace Z.1 x' φ → d₀ x φ = d₀ x' φ)
+    (hd : ∀ (x y : t.stepTermField c f T Ω R Λ) ψ, y = (stepNewForm (w := w) (F := F) (hF := hF) (𝒜 := 𝒜) (S := S) (hS := hS) hΛ).replace X x ψ → (stepSplit f T hΛ y).2 X = ψ →
+      d x ψ ≤ κ * (d₀ (oldPoint f Ω (stepTermFibre y) (stepTermVout y)) (stepTermFibre y Z.1) * ENNReal.ofReal (Real.exp (-(γw / 8) * ∑ u : OuterIn T Ω R Λ X.1, ‖stepTermAout y u.1‖ ^ 2)))) :
+    leastMass (stepNewForm (w := w) (F := F) (hF := hF) (𝒜 := 𝒜) (S := S) (hS := hS) hΛ) P X d ≤
       κ * ENNReal.ofReal (Real.sqrt (8 * Real.pi / γw) ^
           (Module.finrank ℝ (GaugeGroup.LieSpace c.historyTests.cubeTest.hG) * Fintype.card (OuterIn T Ω R Λ X.1))) *
-        leastMass f P' Z.1 (fun x φ ↦ p (f.replace Z.1 x φ) * t.bareDensity c Sp f Z.1 x φ) := by
+        leastMass f P' Z.1 d₀ := by
   classical
-  obtain ⟨w, hw⟩ : ∃ w, w = (stepLocalWeights A₀ hγr hSb m γw hM hΛ hf t').toStepWeights hΛ := ⟨_, rfl⟩
-  have hbd := fun y ↦ bareDensity_stepNewTerm_le (F := F) (hF := hF) (hS := hS) (A₀ := A₀) (hγr := hγr) (hSb := hSb) (m := m) (γw := γw) (hM := hM) (hΛ := hΛ) (hf := hf) (t' := t')
-    hL ht h𝒜 hold X y
-  rw [← hw] at hp hbd ⊢
   have hG0 : ENNReal.ofReal (Real.sqrt (8 * Real.pi / γw) ^ (Module.finrank ℝ (GaugeGroup.LieSpace c.historyTests.cubeTest.hG) * Fintype.card (OuterIn T Ω R Λ X.1))) ≠ 0 :=
     (ENNReal.ofReal_pos.2 (pow_pos (Real.sqrt_pos.2 (div_pos (mul_pos (by norm_num) Real.pi_pos) hγw)) _)).ne'
-  by_cases hfin : leastMass f P' Z.1 (fun x φ ↦ p (f.replace Z.1 x φ) * t.bareDensity c Sp f Z.1 x φ) = ∞
+  by_cases hfin : leastMass f P' Z.1 d₀ = ∞
   · rw [hfin, ENNReal.mul_top (mul_ne_zero hκ hG0)]
     exact le_top
-  have hfin' : ∀ Z' : OldIn T Ω R Λ X.1, leastMass f P' Z'.1 (fun x φ ↦ p (f.replace Z'.1 x φ) * t.bareDensity c Sp f Z'.1 x φ) ≠ ∞ := fun Z' ↦ by
-    rw [hZ Z']
+  obtain ⟨dz, hdz⟩ : ∃ dz : ∀ Z' : OldIn T Ω R Λ X.1, t.Field → f.Φ Z'.1 → ℝ≥0∞, dz Z = d₀ := ⟨fun Z' ↦ hZ Z' ▸ d₀, rfl⟩
+  have hfin' : ∀ Z' : OldIn T Ω R Λ X.1, leastMass f P' Z'.1 (dz Z') ≠ ∞ := fun Z' ↦ by
+    rw [hZ Z', hdz]
     exact hfin
   choose Fz hFm hFle hFint using fun Z' ↦ exists_majorant_leastMass f P' Z'.1 _ (Or.inl (hfin' Z'))
-  have hFint1 : ∀ Z' x, ∫⁻ φ, Fz Z' x φ ∂f.τ Z'.1 ≤ leastMass f P' Z'.1 (fun x φ ↦ p (f.replace Z'.1 x φ) * t.bareDensity c Sp f Z'.1 x φ) := fun Z' x ↦ by
+  have hFint1 : ∀ Z' x, ∫⁻ φ, Fz Z' x φ ∂f.τ Z'.1 ≤ leastMass f P' Z'.1 (dz Z') := fun Z' x ↦ by
     simpa using hFint Z' x (fun _ ↦ 1) measurable_const
   have hone : ∀ (h : OldIn T Ω R Λ X.1 → ℝ≥0∞), ∏ Z', h Z' = h Z := fun h ↦ Fintype.prod_eq_single Z fun Z' h' ↦ absurd (hZ Z') h'
   obtain ⟨W, hW⟩ : ∃ W : (OuterIn T Ω R Λ X.1 → GaugeGroup.LieSpace c.historyTests.cubeTest.hG) → ℝ≥0∞, W = fun A ↦ ENNReal.ofReal (Real.exp (-(γw / 8) * ∑ u, ‖A u‖ ^ 2)) := ⟨_, rfl⟩
@@ -181,14 +174,6 @@ theorem leastMass_bareDensity_stepNewTerm_le (hL : 28 ≤ C.L) (ht : t.IsDensity
       rw [hy]
       exact congrArg Prod.snd ((stepNewForm (w := w) (F := F) (hF := hF) (𝒜 := 𝒜) (S := S) (hS := hS) hΛ).split_replace X x ψ)
     have h2 : (stepSplit f T hΛ y).2 X = ψ := (congrFun h1 X).trans (Function.update_self ..)
-    have h3 : (stepNewForm (w := w) (F := F) (hF := hF) (𝒜 := 𝒜) (S := S) (hS := hS) hΛ).replace X y ψ = y :=
-      (congrArg ((stepNewForm (w := w) (F := F) (hF := hF) (𝒜 := 𝒜) (S := S) (hS := hS) hΛ).replace X y) h2.symm).trans
-        ((stepNewForm (w := w) (F := F) (hF := hF) (𝒜 := 𝒜) (S := S) (hS := hS) hΛ).replace_self X y)
-    have h4 : (stepNewTerm hΛ w F hF 𝒜 S hS).bareDensity c Sp (stepNewForm hΛ) X x ψ =
-        (stepNewTerm hΛ w F hF 𝒜 S hS).bareDensity c Sp (stepNewForm hΛ) X y ((stepSplit f T hΛ y).2 X) := by
-      rw [h2]
-      unfold bareDensity
-      rw [h3, ← hy]
     have hA : (fun u : OuterIn T Ω R Λ X.1 ↦ stepTermAout y u.1) = (stepCompSplit f T Ω R Λ X.1 ψ).2.2 := funext fun u ↦ by
       rw [← stepSplit_outer (hΛ := hΛ) y X u.1 u.2, h2]
       rfl
@@ -211,36 +196,15 @@ theorem leastMass_bareDensity_stepNewTerm_le (hL : 28 ≤ C.L) (ht : t.IsDensity
     have hrep' : f.replace Z.1 (oldPoint f Ω (stepTermFibre y) (stepTermVout y)) (stepTermFibre y Z.1) = oldPoint f Ω (stepTermFibre y) (stepTermVout y) := by
       rw [DensityTerm.ComponentForm.replace, oldPoint, split_fibrePoint, Function.update_eq_self]
       rfl
-    have hFz : p (oldPoint f Ω (stepTermFibre y) (stepTermVout y)) * t.bareDensity c Sp f Z.1 (oldPoint f Ω (stepTermFibre y) (stepTermVout y)) (stepTermFibre y Z.1) ≤
-        Fz Z (oldPoint f Ω (stepTermFibre x) (stepTermVout y)) (stepTermFibre y Z.1) := by
+    have hFz : d₀ (oldPoint f Ω (stepTermFibre y) (stepTermVout y)) (stepTermFibre y Z.1) ≤ Fz Z (oldPoint f Ω (stepTermFibre x) (stepTermVout y)) (stepTermFibre y Z.1) := by
       refine (le_of_eq ?_).trans (hFle Z _ _)
-      simp only [bareDensity, hrep, hrep']
-    refine (congrArg₂ (· * ·) (congrArg p₁ hy.symm) h4).trans_le ?_
+      rw [hdz]
+      exact hd₀ _ _ _ (hrep'.trans hrep.symm)
+    refine (hd x y ψ hy h2).trans ?_
     rw [hB]
     dsimp only
-    rw [hone, mul_one, ← stepTermVout_eq_mixedOut (hΛ := hΛ) X h1, hφ, ← hA]
-    by_cases h0 : (stepNewTerm hΛ w F hF 𝒜 S hS).bareDensity c Sp (stepNewForm hΛ) X y ((stepSplit f T hΛ y).2 X) = 0
-    · rw [h0, mul_zero]
-      exact zero_le
-    have h5 := hbd y
-    rw [hone] at h5
-    have h6 : ENNReal.ofReal (Real.exp (-(γw / 4 * outerMass T Ω R Λ X.1 (stepTermAout y)))) =
-        ENNReal.ofReal (Real.exp (-(γw / 8) * ∑ u : OuterIn T Ω R Λ X.1, ‖stepTermAout y u.1‖ ^ 2)) * W fun u ↦ stepTermAout y u.1 := by
-      have h7 : outerMass T Ω R Λ X.1 (stepTermAout y) = ∑ u : OuterIn T Ω R Λ X.1, ‖stepTermAout y u.1‖ ^ 2 :=
-        Finset.sum_subtype (p := fun u ↦ stepComp T Ω R Λ (.inr (.inr u)) = X.1) _ (fun u ↦ by simp) _
-      rw [hW, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add, h7]
-      congr 2
-      ring
-    rw [h6] at h5
-    refine (mul_le_mul' le_rfl h5).trans ?_
-    calc _ = (p₁ y * (ENNReal.ofReal (zetaVal T R Λ X.1 (t.stepTermToBlock c f T Ω R Λ y) (stepTermFibre y) (stepTermVout y) (stepTermAout y)) *
-            ENNReal.ofReal (Real.exp (-(γw / 8) * ∑ u : OuterIn T Ω R Λ X.1, ‖stepTermAout y u.1‖ ^ 2)))) *
-          (t.bareDensity c Sp f Z.1 (oldPoint f Ω (stepTermFibre y) (stepTermVout y)) (stepTermFibre y Z.1) * W fun u ↦ stepTermAout y u.1) := by ring
-      _ ≤ κ * p (oldPoint f Ω (stepTermFibre y) (stepTermVout y)) *
-          (t.bareDensity c Sp f Z.1 (oldPoint f Ω (stepTermFibre y) (stepTermVout y)) (stepTermFibre y Z.1) * W fun u ↦ stepTermAout y u.1) := mul_le_mul' (hp y h0) le_rfl
-      _ = κ * (p (oldPoint f Ω (stepTermFibre y) (stepTermVout y)) * t.bareDensity c Sp f Z.1 (oldPoint f Ω (stepTermFibre y) (stepTermVout y)) (stepTermFibre y Z.1) *
-          W fun u ↦ stepTermAout y u.1) := by ring
-      _ ≤ _ := mul_le_mul' le_rfl (mul_le_mul' hFz le_rfl)
+    rw [hone, mul_one, ← stepTermVout_eq_mixedOut (hΛ := hΛ) X h1, hφ, ← hA, hW]
+    exact mul_le_mul' le_rfl (mul_le_mul' hFz le_rfl)
   · -- the integral
     have : IsEmpty ((stepNewTerm hΛ w F hF 𝒜 S hS).freeBonds P X.1) := Finset.isEmpty_coe_sort.2 (freeBonds_stepNewTerm P X.1)
     have hq1 : ∀ z, q z = q default := fun z ↦ congrArg q (Subsingleton.elim _ _)
@@ -258,7 +222,7 @@ theorem leastMass_bareDensity_stepNewTerm_le (hL : 28 ≤ C.L) (ht : t.IsDensity
       exact (hFm Z').comp ((measurable_oldPoint.comp h2).prodMk measurable_snd)
     have hI := lintegral_stepCompMeasure_le f T Ω R Λ X.1 hx (H := fun _ ↦ 1) measurable_const (W := fun _ _ A ↦ W A) (hWm.comp (measurable_snd.comp measurable_snd))
       (fun Z' v ↦ hFint1 Z' _) (B := 1) (by rw [lintegral_const, measure_univ, mul_one]) fun _ _ ↦ hW2.le
-    rw [hone, mul_one] at hI
+    rw [hone, mul_one, hdz] at hI
     have hq3 : ∀ z b, q z * b = q default * b := fun z b ↦ by rw [hq1 z]
     refine (lintegral_congr fun ψ ↦ hq3 _ _).trans_le ?_
     rw [hq2]
@@ -272,6 +236,59 @@ theorem leastMass_bareDensity_stepNewTerm_le (hL : 28 ≤ C.L) (ht : t.IsDensity
       exact ((Finset.measurable_prod _ fun Z' _ ↦ (hx Z').comp ((measurable_fst.comp (measurable_snd.comp hsp)).prodMk ((measurable_pi_apply Z').comp (measurable_fst.comp hsp)))).mul
         measurable_const).mul (hWm.comp (measurable_snd.comp (measurable_snd.comp hsp)))
     exact (lintegral_const_mul κ hB1).trans_le (mul_le_mul' le_rfl hI)
+
+/-- **One step with a weight** (Core, the proof of `lem:untreated-factor`, the integral).  Let `Z` be the only component of `Z_n` in the component `X` of the new term, and let the weights satisfy
+`p₁ ζ e^{-(γ/8) ∑ ‖A'‖²} ≤ κ p` at the fields at which the density of `X` does not vanish, `p` at the old point.  Then the least constant of `p₁` is at most that of `p` times `κ (8π/γ)^{dN_X/2}`. -/
+theorem leastMass_bareDensity_stepNewTerm_le (hL : 28 ≤ C.L) (ht : t.IsDensityTerm c D Sp) (h𝒜 : 𝒜.relic = t.action.relic)
+    (hold : ∀ y ∈ S, ∃ x ∈ t.history, (f.split x).2 = stepTermFibre y) (X : (stepLabel T Ω R Λ).largeComponents) (Z : OldIn T Ω R Λ X.1) (hZ : ∀ Z' : OldIn T Ω R Λ X.1, Z' = Z)
+    (hγw : 0 < γw) (P P' : ROperationParams) {p₁ : t.stepTermField c f T Ω R Λ → ℝ≥0∞} {p : t.Field → ℝ≥0∞} {κ : ℝ≥0∞} (hκ : κ ≠ 0)
+    (hp : ∀ y : t.stepTermField c f T Ω R Λ,
+      (stepNewTerm hΛ ((stepLocalWeights A₀ hγr hSb m γw hM hΛ hf t').toStepWeights hΛ) F hF 𝒜 S hS).bareDensity c Sp (stepNewForm hΛ) X y ((stepSplit f T hΛ y).2 X) ≠ 0 →
+      p₁ y * (ENNReal.ofReal (zetaVal T R Λ X.1 (t.stepTermToBlock c f T Ω R Λ y) (stepTermFibre y) (stepTermVout y) (stepTermAout y)) *
+        ENNReal.ofReal (Real.exp (-(γw / 8) * ∑ u : OuterIn T Ω R Λ X.1, ‖stepTermAout y u.1‖ ^ 2))) ≤ κ * p (oldPoint f Ω (stepTermFibre y) (stepTermVout y))) :
+    leastMass (stepNewForm (w := (stepLocalWeights A₀ hγr hSb m γw hM hΛ hf t').toStepWeights hΛ) (F := F) (hF := hF) (𝒜 := 𝒜) (S := S) (hS := hS) hΛ) P X
+        (fun x ψ ↦ p₁ ((stepNewForm (w := (stepLocalWeights A₀ hγr hSb m γw hM hΛ hf t').toStepWeights hΛ) (F := F) (hF := hF) (𝒜 := 𝒜) (S := S) (hS := hS) hΛ).replace X x ψ) *
+          (stepNewTerm hΛ ((stepLocalWeights A₀ hγr hSb m γw hM hΛ hf t').toStepWeights hΛ) F hF 𝒜 S hS).bareDensity c Sp (stepNewForm hΛ) X x ψ) ≤
+      κ * ENNReal.ofReal (Real.sqrt (8 * Real.pi / γw) ^
+          (Module.finrank ℝ (GaugeGroup.LieSpace c.historyTests.cubeTest.hG) * Fintype.card (OuterIn T Ω R Λ X.1))) *
+        leastMass f P' Z.1 (fun x φ ↦ p (f.replace Z.1 x φ) * t.bareDensity c Sp f Z.1 x φ) := by
+  obtain ⟨w, hw⟩ : ∃ w, w = (stepLocalWeights A₀ hγr hSb m γw hM hΛ hf t').toStepWeights hΛ := ⟨_, rfl⟩
+  have hbd := fun y ↦ bareDensity_stepNewTerm_le (F := F) (hF := hF) (hS := hS) (A₀ := A₀) (hγr := hγr) (hSb := hSb) (m := m) (γw := γw) (hM := hM) (hΛ := hΛ) (hf := hf) (t' := t')
+    hL ht h𝒜 hold X y
+  rw [← hw] at hp hbd ⊢
+  have hone : ∀ (h : OldIn T Ω R Λ X.1 → ℝ≥0∞), ∏ Z', h Z' = h Z := fun h ↦ Fintype.prod_eq_single Z fun Z' h' ↦ absurd (hZ Z') h'
+  refine leastMass_stepNewForm_le X Z hZ hγw P P' hκ (fun x x' φ h ↦ ?_) fun x y ψ hy h2 ↦ ?_
+  · simp only [bareDensity, h]
+  have h3 : (stepNewForm (w := w) (F := F) (hF := hF) (𝒜 := 𝒜) (S := S) (hS := hS) hΛ).replace X y ψ = y := (congrArg ((stepNewForm (w := w) (F := F) (hF := hF) (𝒜 := 𝒜) (S := S) (hS := hS) hΛ).replace X y) h2.symm).trans ((stepNewForm (w := w) (F := F) (hF := hF) (𝒜 := 𝒜) (S := S) (hS := hS) hΛ).replace_self X y)
+  have h4 : (stepNewTerm hΛ w F hF 𝒜 S hS).bareDensity c Sp (stepNewForm hΛ) X x ψ = (stepNewTerm hΛ w F hF 𝒜 S hS).bareDensity c Sp (stepNewForm hΛ) X y ((stepSplit f T hΛ y).2 X) := by
+    rw [h2]
+    unfold bareDensity
+    rw [h3, ← hy]
+  have h9 : f.replace Z.1 (oldPoint f Ω (stepTermFibre y) (stepTermVout y)) (stepTermFibre y Z.1) = oldPoint f Ω (stepTermFibre y) (stepTermVout y) := by
+    rw [DensityTerm.ComponentForm.replace, oldPoint, split_fibrePoint, Function.update_eq_self]
+    rfl
+  refine (congrArg₂ (· * ·) (congrArg p₁ hy.symm) h4).trans_le ?_
+  rw [h9]
+  by_cases h0 : (stepNewTerm hΛ w F hF 𝒜 S hS).bareDensity c Sp (stepNewForm hΛ) X y ((stepSplit f T hΛ y).2 X) = 0
+  · rw [h0, mul_zero]
+    exact zero_le
+  obtain ⟨W, hW⟩ : ∃ W, W = ENNReal.ofReal (Real.exp (-(γw / 8) * ∑ u : OuterIn T Ω R Λ X.1, ‖stepTermAout y u.1‖ ^ 2)) := ⟨_, rfl⟩
+  have h5 := hbd y
+  rw [hone] at h5
+  have h6 : ENNReal.ofReal (Real.exp (-(γw / 4 * outerMass T Ω R Λ X.1 (stepTermAout y)))) = W * W := by
+    have h7 : outerMass T Ω R Λ X.1 (stepTermAout y) = ∑ u : OuterIn T Ω R Λ X.1, ‖stepTermAout y u.1‖ ^ 2 :=
+      Finset.sum_subtype (p := fun u ↦ stepComp T Ω R Λ (.inr (.inr u)) = X.1) _ (fun u ↦ by simp) _
+    rw [hW, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add, h7]
+    congr 2
+    ring
+  rw [h6] at h5
+  have h8 := hp y h0
+  rw [← hW] at h8 ⊢
+  refine (mul_le_mul' le_rfl h5).trans ?_
+  calc _ = (p₁ y * (ENNReal.ofReal (zetaVal T R Λ X.1 (t.stepTermToBlock c f T Ω R Λ y) (stepTermFibre y) (stepTermVout y) (stepTermAout y)) * W)) *
+        (t.bareDensity c Sp f Z.1 (oldPoint f Ω (stepTermFibre y) (stepTermVout y)) (stepTermFibre y Z.1) * W) := by ring
+    _ ≤ κ * p (oldPoint f Ω (stepTermFibre y) (stepTermVout y)) * (t.bareDensity c Sp f Z.1 (oldPoint f Ω (stepTermFibre y) (stepTermVout y)) (stepTermFibre y Z.1) * W) := mul_le_mul' h8 le_rfl
+    _ = _ := by ring
 
 end CoreTerm
 
