@@ -53,6 +53,14 @@ theorem pairDomains_subset {T : Finset ((C.cells (n + 1) hn).Idx × Finset (C.pi
   rw [← emb_centre_levelCell (hn := hn) y, ← hpy]
   exact Scales.emb_mem_toTorus.2 (CubeGrid.mem_pointsIn.1 (hT p hpT).2)
 
+/-- The terms at the points of their domains are holomorphic at the trivial data. -/
+theorem HasNearBounds.analyticAt_nearTerm {c : ZoneChart C.seqDom P.setting.pair Set.univ (n + 1) hn} {E : RegularFamily N (C.pi (n + 1) hn) (C.cells (n + 1) hn)} {r A κ δ : ℝ} (h : HasNearBounds c E.toTermFamily r A κ δ) : ∀ X ∈ Cubes.domains (C.pi (n + 1) hn).num, ∀ z ∈ (C.cells (n + 1) hn).pointsIn ((C.pi (n + 1) hn).unionSites X), AnalyticAt ℂ (nearTerm c E.toTermFamily (C.toTorus ((C.pi (n + 1) hn).unionSites X)) (C.emb ((C.cells (n + 1) hn).centre z))) 0 := fun X hX z hz ↦ by
+  classical
+  obtain ⟨y, rfl⟩ := levelCell_bijective.2 z
+  have hy := pairDomains_subset (hn := hn) (T := {(levelCell hn y, X)}) (fun p hp ↦ by rw [mem_singleton.1 hp]; exact ⟨hX, hz⟩) y (mem_image.2 ⟨(levelCell hn y, X), mem_filter.2 ⟨mem_singleton_self _, rfl⟩, rfl⟩)
+  rw [emb_centre_levelCell]
+  exact h.analyticAt y _ hy 0 (by rw [norm_zero]; exact h.pos)
+
 /-- **The form of the part of a set of pairs** (Core, the proof of `lem:cell-energy`, "The kernel of the cell") is the sum of the second derivatives of its terms. -/
 theorem partialForm_pairDomains {c : ZoneChart C.seqDom P.setting.pair Set.univ (n + 1) hn} {E : RegularFamily N (C.pi (n + 1) hn) (C.cells (n + 1) hn)} {r A κ δ : ℝ} (h : HasNearBounds c E.toTermFamily r A κ δ) {T : Finset ((C.cells (n + 1) hn).Idx × Finset (C.pi (n + 1) hn).Idx)}
     (hT : ∀ p ∈ T, p.2 ∈ Cubes.domains (C.pi (n + 1) hn).num ∧ p.1 ∈ (C.cells (n + 1) hn).pointsIn ((C.pi (n + 1) hn).unionSites p.2)) (B₁ B₂ : LBond (zoneT C.seqDom P.setting.pair Set.univ (n + 1) hn) → G.lieCSubmodule P.setting.hG) :

@@ -105,11 +105,7 @@ theorem exists_cellKernel (hG : G.LieInput) (hsimple : SimpleLie hG) [CompactSpa
   have hcard : C₀ * #(cellBase C hn) * A ≤ C₀ * ((C.L : ℝ) ^ C.eM) ^ 4 * A :=
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (by exact_mod_cast card_cellBase_le) hC₀.le) hA
   have hdec' : IsDecayingCoeff Pc 0 (C₀ * ((C.L : ℝ) ^ C.eM) ^ 4 * A) ρ := ⟨hdec.ward, hdec.symm, fun b b' ↦ (hdec.norm_le b b').trans (mul_le_mul_of_nonneg_right hcard (Real.exp_pos _).le)⟩
-  have ha : ∀ X ∈ Cubes.domains (C.pi (n + 1) hn).num, ∀ z ∈ (C.cells (n + 1) hn).pointsIn ((C.pi (n + 1) hn).unionSites X), AnalyticAt ℂ (nearTerm c E.toTermFamily (C.toTorus ((C.pi (n + 1) hn).unionSites X)) (C.emb ((C.cells (n + 1) hn).centre z))) 0 := fun X hX z hz ↦ by
-    obtain ⟨y, rfl⟩ := levelCell_bijective.2 z
-    have hy := pairDomains_subset (hn := hn) (T := {(levelCell hn y, X)}) (fun p hp ↦ by rw [mem_singleton.1 hp]; exact ⟨hX, hz⟩) y (mem_image.2 ⟨(levelCell hn y, X), mem_filter.2 ⟨mem_singleton_self _, rfl⟩, rfl⟩)
-    rw [emb_centre_levelCell]
-    exact h.analyticAt y _ hy 0 (by rw [norm_zero]; exact h.pos)
+  have ha := h.analyticAt_nearTerm
   refine ⟨Pc, hform, hdec', hdec'.isCellKernel (by positivity) hρ hT hT0 hform fun σ B₁ B₂ ↦ ?_⟩
   have hσ := zoneMove_coordPerm P.setting.pair hn (C.pairSeq.cellNum_eq_nn hn).symm σ⁻¹
   rw [inv_inv] at hσ

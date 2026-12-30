@@ -473,6 +473,7 @@ public import CoreLean.WilsonLoop.Core.CellFormSymm
 public import CoreLean.WilsonLoop.Core.CellKernel
 public import CoreLean.WilsonLoop.Core.CellNorms
 public import CoreLean.WilsonLoop.Core.CellPartForm
+public import CoreLean.WilsonLoop.Core.CellPolarisation
 public import CoreLean.WilsonLoop.Core.CellReindex
 public import CoreLean.WilsonLoop.Core.CellTermsRest
 public import CoreLean.WilsonLoop.Core.CellTermsSum
