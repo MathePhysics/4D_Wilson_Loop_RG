@@ -240,6 +240,30 @@ theorem Label.LayerPlaquettesLE.hasBoundaryActionBound {D : DensityCouplings N C
         rw [hm, Nat.add_sub_cancel_left]
         ring
 
+/-- **The base point actions of a cell** in `Λ_j^{∼-1}` (Core `sec:regular-values`, "The cells", the first two layers): the cell has `M⁴` points of `T^{(j)}`, and the
+plaquettes within `L^j` of it are based in `Ω_j`. -/
+theorem Label.LayerPlaquettesLE.norm_cellAction_le {U : GField G C.size} {ε : ℝ} (hε : 0 ≤ ε) (hsmall : Real.sqrt N * ((C.L : ℝ) ^ 2 * ε) ≤ 1 / 2)
+    (hU : ℓ.LayerPlaquettesLE U fun _ => ε) {j : ℕ} (hj : j ≤ C.k) (hj₁ : 1 ≤ j) {b : (C.pi j hj).Idx} (hb : b ∈ (C.pi j hj).inner (ℓ.innerΛ j hj)) :
+    ‖∑ z ∈ (C.cells j hj).pointsIn ((C.pi j hj).sites b), weightedAction ((C.cells j hj).hat z) U.toConfig‖ ≤
+      (C.M : ℝ) ^ 4 * (96 * (Real.sqrt N * ((C.L : ℝ) ^ 2 * ε)) ^ 2) := by
+  have hL : 1 ≤ (C.L : ℝ) := by exact_mod_cast C.L_pos
+  have hcard : #((C.cells j hj).pointsIn ((C.pi j hj).sites b)) = C.M ^ 4 := by
+    rw [← CubeGrid.unionSites_singleton, CubeGrid.card_pointsIn_unionSites (C.cells_side_dvd_pi hj), card_singleton, one_mul, CubeSystem.pi_side, Scales.cells_side,
+      Nat.mul_div_cancel _ (pow_pos C.L_pos _)]
+  refine (norm_sum_le _ _).trans ((sum_le_card_nsmul _ _ (96 * (Real.sqrt N * ((C.L : ℝ) ^ 2 * ε)) ^ 2) fun z hz => ?_).trans_eq ?_)
+  · refine norm_weightedAction_hat_le hsmall fun x hx μ ν hμν => ?_
+    have h1 : (C.cells j hj).centre z ∈ ℓ.innerΛ j hj := CubeGrid.mem_inner.1 hb (CubeGrid.mem_pointsIn.1 hz)
+    have h2 : dinf ((C.cells j hj).centre z) x ≤ (C.r j hj).side := by
+      refine (dinf_comm _ x).trans_le ((CubeGrid.dinf_lt_of_hat_ne_zero hx).le.trans ?_)
+      rw [Scales.cells_side, CubeSystem.r_side]
+      exact Nat.le_mul_of_pos_left _ (Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _))
+    have h3 : x ∈ ℓ.Ω j := ℓ.Λ_subset_Ω j (CubeGrid.unionSites_inner_subset _ (CubeGrid.mem_unionSites_of_mem_shrink h1 h2))
+    have h4 : j ≤ ℓ.toDomainSeq.toDomSeq.sc x := (ℓ.toDomainSeq.toDomSeq.mem_iff x j).1 (ℓ.toDomainSeq.mem_toDomSeq_Ω.2 h3)
+    refine (hU.norm_plaq_sub_one_le (ℓ.toDomainSeq.Ω_anti hj₁ h3) hμν.ne).trans ?_
+    rw [Scales.cells_side, Nat.cast_pow]
+    gcongr
+  · rw [hcard, nsmul_eq_mul, Nat.cast_pow]
+
 end CoreLean.WilsonLoop
 
 end

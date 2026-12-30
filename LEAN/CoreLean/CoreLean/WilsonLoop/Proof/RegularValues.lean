@@ -1,12 +1,18 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoundaryActionBound
+public import CoreLean.WilsonLoop.Core.CellSmoothGauge
 public import CoreLean.WilsonLoop.Core.RegularValues
 public import CoreLean.WilsonLoop.Core.SmoothPair
+public import CoreLean.WilsonLoop.Core.TermLayerPlaquettes
 public import CoreLean.WilsonLoop.Proof.CellSmooth
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
+public import CoreLean.WilsonLoop.Proof.ReferenceCoefficientBound
 public import CoreLean.WilsonLoop.Proof.RegularCellDomains
+public import CoreLean.WilsonLoop.Proof.RunBackgroundCritical
 public import CoreLean.WilsonLoop.Proof.RunDensities
 public import CoreLean.WilsonLoop.Proof.RunLabels
+public import CoreLean.WilsonLoop.Proof.StepFunctionalSymm
 
 /-!
 # The values of the regular sums of the densities of a construction — Core `eq:theorem-two`
@@ -26,8 +32,9 @@ of a construction of [WL], from the property that they are densities
 ## Main statements
 
 * `exists_eventually_hasRegularValues`: **Core `eq:theorem-two`** for the constructions with given
-  constants, with a number `E₁(β')` uniform in the torus. Reduced to the local estimates
-  `exists_eventually_hasLocalRegularValues`.
+  constants, with a number `E₁(β')` uniform in the torus.
+* `exists_eventually_hasLocalRegularValues`: the bounds of the boundary action and of the local sums
+  of the cells, from which it follows.
 
 ## Implementation notes
 
@@ -112,7 +119,7 @@ theorem RegularFamily.HasLocalCellBound.norm_localCellSum_le {C : CubeSystem} {n
   · obtain ⟨u, he, hu⟩ := h.2 hb
     rwa [localCellSum_eq_nearCellSum hb u he]
 
-/-- The estimates still needed at the backgrounds of a term (Core `eq:theorem-two`):
+/-- The local estimates at the backgrounds of a term (Core `eq:theorem-two`):
 the boundary action and each local sum, before adding the far domains. -/
 def CoreTerm.HasLocalRegularValues {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [NeZero N]
     [CompactSpace G.carrier] (t : CoreTerm C G n) (c : DensityConstants C G)
@@ -127,7 +134,9 @@ def CoreTerm.HasLocalRegularValues {C : CubeSystem} {n : ℕ} {G : GaugeGroup N}
 spaces as `eq:theorem-two`. This requires the plaquette and coefficient estimates for the
 boundary and the first two layers, and the smooth gauge and covariance for the near sum
 (`prop:history-regular`(ii), `thm:minimiser`(iv), `def:regular-terms`(iv), `lem:cell-smooth`).
-The extra factor `M⁴` of `lem:cell-smooth` is absorbed in `B`, chosen after the block size. -/
+The extra factor `M⁴` of `lem:cell-smooth` is absorbed in `B`, chosen after the block size.  The
+smooth gauge is taken with the Hölder exponent `β_d`, which gives every `β' ≤ β_d`, so that the
+bound of `γ` does not depend on `β'`. -/
 theorem exists_eventually_hasLocalRegularValues (G : GaugeGroup N) [NeZero N]
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) [NeZero L] :
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
@@ -146,11 +155,233 @@ theorem exists_eventually_hasLocalRegularValues (G : GaugeGroup N) [NeZero N]
                   CoreTerm.HasLocalRegularValues
                     ((S.historyDensity (w.runFamily.runData S) (β₁ + βc) x n hn).term i)
                     (w.runFamily.runData S).c D (B β') β') := by
-  -- Apply the near sum to the smooth gauge of the background with covariance from the step.
-  have _ := @exists_norm_nearCellSum_le
-  have _ := @Density.IsStepFamilies.isCovariantFamily
-  have _ := @isSmoothPair_ofCurrent
-  sorry
+  have hG : G.LieInput := G.lieInput_of_compactSpace
+  by_cases hL : 49 ≤ L
+  swap
+  · exact ⟨default, Filter.Eventually.of_forall fun P => absurd P.fortyNine_le_L hL⟩
+  have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast (by omega : 1 ≤ L)
+  obtain ⟨Mc, hnear⟩ := exists_norm_nearCellSum_le hsimple hL
+  obtain ⟨m₀, cg, Bt, hcg, hBt, hgauge⟩ := exists_isSmoothPair_lowerCellCube (N := N) hG hL
+  refine ⟨default, ?_⟩
+  filter_upwards [(ZeroCouplingSetting.exists_stepFunctional_fieldEquiv_history (G := G) (L := L)).filter_mono (ZeroCouplingSetting.wlRegime_le_regime G L),
+    ZeroCouplingSetting.eventually_le_blockExp fun _ => m₀, ZeroCouplingSetting.eventually_le_eM₁ fun _ => Mc] with P hcov hm₀ hMcP T C hstage eMc O Hc K hc _ P₀ hP₀ βd Br hd
+  have hE₀ := K.terms.E₀_pos
+  have hκ : polarisationKappa ≤ K.κ := by
+    have h1 := hc.two_pow_fifteen_le_κ
+    have h2 := Real.log_two_lt_d9
+    rw [polarisationKappa]
+    linarith only [h1, h2]
+  -- the block sizes of a construction
+  by_cases hP : Mc ≤ L ^ eMc ∧ P.e = C.m
+  swap
+  · refine ⟨fun _ => 0, fun _ => le_rfl, .const 1 one_pos, .of_forall fun γ w hw _ _ S => ?_⟩
+    have hnum := w.hasPreCouplingNumbers S
+    refine absurd ⟨?_, ?_⟩ hP
+    · have h1 := (w.runFamily.runData S).c.L_mul_R₂_add_one_mul_M₁_le
+      rw [hnum.eMc_eq, hw.eMc_eq, hnum.M₁_eq] at h1
+      have h2 : Mc ≤ L ^ P.K.eM₁ := hMcP.trans (Nat.lt_pow_self (by omega)).le
+      refine h2.trans (le_trans ?_ h1)
+      exact Nat.le_mul_of_pos_left _ (Nat.mul_pos (by change 0 < L; omega) (Nat.succ_pos _))
+    · rw [w.isWLConstruction.e_eq, ← hw.toPreCouplingConstants_eq]
+  obtain ⟨hMc, hPe⟩ := hP
+  obtain ⟨cD, hcD, HD⟩ := hnear hP₀ hd Br eMc C.m hMc K.terms.ᾱ₀_pos K.terms.ᾱ₁_pos hκ K.refCoeff
+  choose! CD hCD using HD
+  obtain ⟨Cβ, hCβ, hβ⟩ := exists_abs_le_of_isRefCoeff hsimple hL hP₀ hd Br eMc C.m K.terms.ᾱ₀_pos K.terms.ᾱ₁_pos hκ K.refCoeff
+  have hp₀ : 1 / 2 < C.p₀ := by
+    have h1 := hstage.four_mul_r_add_one_lt
+    have h2 := C.p₁_lt_p₀
+    have h3 : (0 : ℝ) ≤ C.r := Nat.cast_nonneg _
+    linarith only [h1, h2, h3]
+  obtain ⟨γ₁, hγ₁, hcov⟩ := hcov C hPe hp₀
+  -- the small numbers
+  obtain ⟨M, hM⟩ : ∃ M : ℝ, M = (L : ℝ) ^ C.m := ⟨_, rfl⟩
+  have hM1 : 1 ≤ M := hM ▸ one_le_pow₀ hL1
+  have hM0 : 0 < M := by linarith only [hM1]
+  obtain ⟨τ, hτ⟩ : ∃ τ, τ = min 1 (cD / M) := ⟨_, rfl⟩
+  have hτ0 : 0 < τ := hτ ▸ lt_min one_pos (by positivity)
+  have hτ1 : τ ≤ 1 := hτ ▸ min_le_left _ _
+  have hτD : M * τ ≤ cD := by
+    have h1 : τ ≤ cD / M := hτ ▸ min_le_right _ _
+    rw [le_div_iff₀ hM0] at h1
+    linarith only [h1]
+  have hN : 0 ≤ Real.sqrt N := Real.sqrt_nonneg _
+  obtain ⟨ε, hε⟩ : ∃ ε, ε = 1 / (2 * (Real.sqrt N + 1) * (L : ℝ) ^ 2) := ⟨_, rfl⟩
+  have hε0 : 0 < ε := by
+    rw [hε]
+    positivity
+  have hsmall : Real.sqrt N * ((L : ℝ) ^ 2 * ε) ≤ 1 / 2 := by
+    have h1 : (L : ℝ) ^ 2 * ε = 1 / (2 * (Real.sqrt N + 1)) := by
+      rw [hε]
+      field_simp
+    rw [h1, mul_one_div, div_le_div_iff₀ (by positivity) two_pos]
+    linarith only [hN]
+  have hB₃ := P.K.B₃_pos
+  have ha₁ := P.K.a₁v_pos
+  refine ⟨fun β' => |CD β'| * K.terms.E₀ * M ^ 4 + 24 * (Cβ * K.terms.E₀) * (L : ℝ) ^ 5, fun β' => by positivity, .const 1 one_pos, ?_⟩
+  filter_upwards [eventually_nhdsWithin_of_eventually_nhds (eventually_le_nhds hγ₁),
+    C.eventually_cascadeThreshold_ref ((eventually_le_nhds ha₁).and ((eventually_const_mul_le_nhds_zero (M * P.K.B₃) hcg).and
+      (eventually_const_mul_le_nhds_zero (Bt βd * (M * P.K.B₃)) hτ0))),
+    C.eventually_cascadeBackgroundThreshold_ref (eventually_const_mul_le_nhds_zero (Hc.Kb P.K.B₃) hε0)]
+    with γ hγ₁' hδs hεs w hw _ hwK S hS Pp dO rF hp β₁ βc x hx D hD
+  -- the numbers of the run
+  obtain ⟨hγ, hPC⟩ := hw.exists_PC_eq
+  have hδS : ∀ j, w.PC.admissibleConstants.cascadeThreshold L S.ref j ≤ P.K.a₁v ∧ M * P.K.B₃ * w.PC.admissibleConstants.cascadeThreshold L S.ref j ≤ cg ∧
+      Bt βd * (M * P.K.B₃) * w.PC.admissibleConstants.cascadeThreshold L S.ref j ≤ τ :=
+    (by rintro _ rfl S j; exact hδs hγ S j : ∀ PC : ParameterConstants L, PC = C.toParameterConstants γ hγ → ∀ (S : PC.TubeSetting) (j : ℕ),
+      PC.admissibleConstants.cascadeThreshold L S.ref j ≤ P.K.a₁v ∧ M * P.K.B₃ * PC.admissibleConstants.cascadeThreshold L S.ref j ≤ cg ∧
+        Bt βd * (M * P.K.B₃) * PC.admissibleConstants.cascadeThreshold L S.ref j ≤ τ) _ hPC S
+  have hεS : ∀ j, Hc.Kb P.K.B₃ * w.PC.admissibleConstants.cascadeBackgroundThreshold L S.ref j ≤ ε :=
+    (by rintro _ rfl S j; exact hεs hγ S j : ∀ PC : ParameterConstants L, PC = C.toParameterConstants γ hγ → ∀ (S : PC.TubeSetting) (j : ℕ),
+      Hc.Kb P.K.B₃ * PC.admissibleConstants.cascadeBackgroundThreshold L S.ref j ≤ ε) _ hPC S
+  have hCw : w.PC.toPreCouplingConstants = C := hw.toPreCouplingConstants_eq
+  have hγw : w.PC.γ ≤ γ₁ := by
+    rw [hPC]
+    exact hγ₁'
+  have hcovS := hcov hCw hγw S
+  have hbound := @hβ S.cubeSystem rfl (by rw [ParameterConstants.TubeSetting.cubeSystem_eM, hCw])
+  have hnearS := fun β' hβ' => hCD β' hβ' S.cubeSystem rfl (by rw [ParameterConstants.TubeSetting.cubeSystem_eM, hCw])
+  have hMS : (S.cubeSystem.M : ℝ) = M := by
+    rw [hM, CubeSystem.M, Nat.cast_pow, ParameterConstants.TubeSetting.cubeSystem_eM, hCw]
+    rfl
+  have hgaugeS := @hgauge S.cubeSystem rfl (by
+    rw [CubeSystem.M, ParameterConstants.TubeSetting.cubeSystem_eM, hCw]
+    exact Nat.pow_le_pow_right (by omega) (hm₀.trans_eq hPe))
+  have hRun := w.runFamily.isRunData S
+  have hnum := w.hasPreCouplingNumbers S
+  have hplaq := w.hasPlaquetteHistories S
+  rw [hw.Hc_eq] at hplaq
+  have hreg := w.isWLConstruction.isWLRun.hasRegularHistories S
+  have hK : (w.runFamily.runData S).c.minimiser.IsMinimalOrbit (w.runFamily.runData S).c.hr (w.runFamily.runData S).c.hG :=
+    hnum.transport (p := fun _ hr K _ _ => K.IsMinimalOrbit hr (w.runFamily.runData S).c.hG) P.isMinimalOrbit
+  have hKS := hwK S
+  have hcovD := hcovS (w.runFamily.runData S) hRun { hnum.toHasPreCouplingNumbers with eMc_eq := rfl } hS x hx
+  have hmT : C.m + 4 ≤ S.mT := by
+    have h1 := S.admits_iff.1 hS
+    rw [← hCw]
+    omega
+  generalize w.runFamily.runData S = 𝔇 at *
+  -- the reference length
+  have hℓ : (S.cubeSystem.size : ℝ) / 2 = (L : ℝ) ^ (S.mT + S.k) := by
+    rw [Scales.size]
+    push_cast
+    rw [mul_div_cancel_left₀ _ two_ne_zero]
+    rfl
+  have hℓr : ∀ i ≤ S.k, 32 * (S.cubeSystem.M : ℝ) * (S.cubeSystem.L : ℝ) ^ i ≤ (S.cubeSystem.size : ℝ) / 2 := fun i hi => by
+    have h32 : (32 : ℝ) ≤ (L : ℝ) ^ 4 :=
+      le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 49) (by exact_mod_cast hL) 4)
+    rw [hℓ, hMS, hM]
+    calc 32 * (L : ℝ) ^ C.m * (L : ℝ) ^ i ≤ (L : ℝ) ^ 4 * (L : ℝ) ^ C.m * (L : ℝ) ^ i := by gcongr
+      _ = (L : ℝ) ^ (C.m + 4 + i) := by ring
+      _ ≤ _ := pow_le_pow_right₀ hL1 (Nat.add_le_add hmT hi)
+  intro n hn i β' hβ' y hy hχ
+  have hF := S.stateLocal_historyForm 𝔇 (β₁ + βc) x n hn i
+  have hh := S.hasHistories_historyDensity 𝔇 (β₁ + βc) x hn i
+  have hax : ((S.historyDensity 𝔇 (β₁ + βc) x n hn).term i).HasAxialBackground 𝔇.c 𝔇.c.𝔱 := 𝔇.hasAxialBackground_term_run _ _ n hn i
+  have hsep := (S.isSpaced_label_historyDensity 𝔇 (β₁ + βc) x n hn i).separated
+  rcases Nat.eq_zero_or_pos n with rfl | hn₀
+  · exact ⟨fun j _ hj₁ hj₀ => absurd (hj₁.trans hj₀) (by omega), fun j _ hj₁ hj₀ => absurd (hj₁.trans hj₀) (by omega)⟩
+  have hβd1 : βd < 1 := hp.βd_eq ▸ Pp.βd_lt_one
+  -- the regular terms and their coefficients
+  have hregE : ∀ j (hj : j ≤ S.cubeSystem.k), 1 ≤ j → j ≤ n → (D.E j hj).IsRegular G
+      (fun X ↦ pairSpace Pp j ((S.cubeSystem.pi j hj).unionSites X) K.terms.ᾱ₀ K.terms.ᾱ₁ K.terms.ᾱ₀) K.terms.E₀ K.κ := fun j hj hj₁ hjn => by
+    rw [← hKS.ᾱ₀_eq, ← hKS.ᾱ₁_eq, ← hKS.E₀_eq, ← hKS.κ_eq]
+    exact (hD.isDensity n hn).regular j hj hj₁ hjn
+  have href : ∀ j (hj : j < S.k), 𝔇.c.IsRefCoeff K.refCoeff ((S.cubeSystem.size : ℝ) / 2) hj (D.E (j + 1) hj) K.terms.E₀ (D.β (j + 1)) := fun j hj => by
+    rw [hD.β_eq j hj, ← hKS.E₀_eq]
+    exact hD.isRefCoeff_β hj
+  have hβD : ∀ j, 1 ≤ j → j ≤ n → |D.β j| ≤ Cβ * K.terms.E₀ := fun j hj₁ hjn => by
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hj₁)
+    exact hbound 𝔇.c hK Pp hp (hjn.trans hn) _ (hregE _ (hjn.trans hn) hj₁ hjn) (by positivity) (href j (hjn.trans hn))
+  -- the regularity of the background
+  have hδn := hRun.δ_eq n
+  have hδ0 := hRun.δ_pos n
+  have hδa : 𝔇.δ n ≤ 𝔇.c.historyTests.cubeTest.a₁v := by
+    have h1 := (hδS n).1
+    rw [← hδn, ← hnum.a₁v_eq] at h1
+    exact h1
+  have hd := CoreTerm.dataRegular_of_hasHistory hF hh (hreg.historyRegular hRun) hn₀ (fun _ hi ↦ hreg.δ_le hRun hi)
+  have hset := 𝔇.c.minimiserSetting hK (hplaq.2.oldTestsNumbers 0 (hn₀.trans_le hn)).eMc_le_eM₂
+  have hU := (hset.background_mem_regularFields hn₀.ne' _ hδa (hd y hy hχ)).1
+  rw [max_eq_left hδ0.le, hnum.B₃_eq] at hU
+  have hUe : SupportField.restrict ((S.historyDensity 𝔇 (β₁ + βc) x n hn).term i).label.supportPlus (((S.historyDensity 𝔇 (β₁ + βc) x n hn).term i).backgroundField y) =
+      ((S.historyDensity 𝔇 (β₁ + βc) x n hn).term i).label.background 𝔇.c.historyTests.cubeTest 𝔇.c.historyTests.𝔱 (((S.historyDensity 𝔇 (β₁ + βc) x n hn).term i).data y) := by
+    rw [CoreTerm.backgroundField_eq, SupportField.restrict_extend]
+    exact hax hn₀ y
+  rw [← hUe] at hU
+  -- the plaquettes of the background
+  have hpl := (CoreTerm.layerPlaquettesLE_backgroundField hF hh hax (hplaq.historyLayerPlaquettes hRun) hn₀ hy hχ).mono (β' := fun _ => ε) fun j _ => by
+    rw [hnum.B₃_eq]
+    exact hεS j
+  have hbg := ((hD.isDensity n hn).term i).backgroundIn y hy hχ
+  obtain ⟨a, ha⟩ : ∃ a, a = Real.sqrt N * ((L : ℝ) ^ 2 * ε) := ⟨_, rfl⟩
+  have ha0 : 0 ≤ a := by
+    rw [ha]
+    positivity
+  have ha2 : a ^ 2 ≤ 1 / 4 := by
+    refine (pow_le_pow_left₀ ha0 (ha ▸ hsmall) 2).trans (by norm_num)
+  have hb0 : 0 ≤ Cβ * K.terms.E₀ := by positivity
+  have hL5 : (1 : ℝ) ≤ (L : ℝ) ^ 5 := one_le_pow₀ hL1
+  have hCD0 : 0 ≤ |CD β'| * K.terms.E₀ * M ^ 4 := by positivity
+  refine ⟨fun j hj hj₁ hjn Ω hΩ ψ hψ hout hin => ?_, fun j hj hj₁ hjn b hb => ⟨fun hlt => ?_, fun hge => ?_⟩⟩
+  · -- the remainder of the counterterm
+    refine (hpl.hasBoundaryActionBound hsep hε0.le hsmall hb0 hβD j hj hj₁ hjn Ω hΩ ψ hψ hout hin).trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
+    change Cβ * K.terms.E₀ * (48 * (Real.sqrt N * ((L : ℝ) ^ 2 * ε)) ^ 2) ≤ _
+    rw [← ha]
+    calc Cβ * K.terms.E₀ * (48 * a ^ 2) ≤ Cβ * K.terms.E₀ * (48 * (1 / 4)) := by gcongr
+      _ ≤ 24 * (Cβ * K.terms.E₀) * 1 := by linarith only [hb0]
+      _ ≤ 24 * (Cβ * K.terms.E₀) * (L : ℝ) ^ 5 := by gcongr
+      _ ≤ _ := le_add_of_nonneg_left hCD0
+  · -- the first two layers
+    have h1 := hpl.norm_cellAction_le hε0.le hsmall hj hj₁ hb
+    rw [hMS] at h1 ⊢
+    change _ ≤ M ^ 4 * (96 * (Real.sqrt N * ((L : ℝ) ^ 2 * ε)) ^ 2) at h1
+    rw [← ha] at h1
+    obtain ⟨e, he⟩ : ∃ e, e = ((S.historyDensity 𝔇 (β₁ + βc) x n hn).term i).label.cellLayer hj b - j := ⟨_, rfl⟩
+    rw [← he, norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    have he1 : e ≤ 1 := by omega
+    have hh1 : 1 ≤ (L : ℝ) ^ 5 * ((L : ℝ) ^ e)⁻¹ ^ (4 + β') := by
+      have h2 : ((L : ℝ) ^ e) ^ (4 + β') ≤ (L : ℝ) ^ 5 := by
+        calc ((L : ℝ) ^ e) ^ (4 + β') ≤ (L : ℝ) ^ (4 + β') :=
+              Real.rpow_le_rpow (by positivity) ((pow_le_pow_right₀ hL1 he1).trans_eq (pow_one _)) (by linarith only [hβ'.1])
+          _ ≤ (L : ℝ) ^ (5 : ℝ) := Real.rpow_le_rpow_of_exponent_le hL1 (by linarith only [hβ'.2, hβd1])
+          _ = _ := by exact_mod_cast Real.rpow_natCast (L : ℝ) 5
+      rw [Real.inv_rpow (by positivity), ← div_eq_mul_inv, one_le_div (by positivity)]
+      exact h2
+    calc |D.β j| * _ ≤ Cβ * K.terms.E₀ * (M ^ 4 * (96 * a ^ 2)) := mul_le_mul (hβD j hj₁ hjn) h1 (norm_nonneg _) hb0
+      _ ≤ Cβ * K.terms.E₀ * (M ^ 4 * (96 * (1 / 4))) := by gcongr
+      _ = 24 * (Cβ * K.terms.E₀) * M ^ 4 * 1 := by ring
+      _ ≤ 24 * (Cβ * K.terms.E₀) * M ^ 4 * ((L : ℝ) ^ 5 * ((L : ℝ) ^ e)⁻¹ ^ (4 + β')) := by gcongr
+      _ = (0 + 24 * (Cβ * K.terms.E₀) * (L : ℝ) ^ 5) * M ^ 4 * ((L : ℝ) ^ e)⁻¹ ^ (4 + β') := by ring
+      _ ≤ _ := by
+        refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (add_le_add_left hCD0 _) (by positivity)) (by positivity)
+  · -- the later layers
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hj₁)
+    have hjk : j < S.k := hjn.trans hn
+    have hcl : ((S.historyDensity 𝔇 (β₁ + βc) x n hn).term i).label.cellLayer hj b ≤ S.k := (((S.historyDensity 𝔇 (β₁ + βc) x n hn).term i).label.topLayer_le _).trans hn
+    obtain ⟨u, A, F, hrep⟩ := hgaugeS _ hj hj₁ b hge (α := P.K.B₃ * 𝔇.δ n) (by positivity)
+      (by rw [hMS, ← mul_assoc, hδn]; exact (hδS n).2.1) hU βd β' hβ'.1 hβ'.2 hβd1 βd (t := τ)
+      (by rw [hMS, ← mul_assoc M, ← mul_assoc, hδn]; exact (hδS n).2.2)
+    obtain ⟨m, hm⟩ : ∃ m, m = ((S.historyDensity 𝔇 (β₁ + βc) x n hn).term i).label.cellLayer hj b - (j + 1) := ⟨_, rfl⟩
+    have hjm : j + 1 + m = ((S.historyDensity 𝔇 (β₁ + βc) x n hn).term i).label.cellLayer hj b := by omega
+    have hsum := hnearS β' hβ' 𝔇.c hK Pp hp hj (D.E (j + 1) hj) (hregE _ hj hj₁ hjn) (hD.isCovariantFamily hjk (hcovD D.β j hjk)) (hℓr _ le_rfl)
+      (div_le_self (Nat.cast_nonneg _) one_le_two) (href j hjk) m (by omega) (by rw [hjm]; exact hℓr _ hcl) τ ⟨hτ0, hτ1⟩ (by rw [hMS]; exact hτD) b
+    have hreach : (S.cubeSystem.L ^ (m - 1) / 8) = ((S.historyDensity 𝔇 (β₁ + βc) x n hn).term i).label.cellReach hj b := by
+      rw [Label.cellReach, ite_eq_left hge, hm, Nat.sub_sub]
+    rw [hreach] at hsum
+    rw [← hm] at hrep
+    obtain ⟨h1, h2⟩ := hsum _ u A F hrep
+    refine ⟨u, fun X hX hXs z hz => (h1 X hX hXs).2 ?_ z hz, h2.trans ?_⟩
+    · rw [← hKS.ᾱ₀_eq, ← hKS.ᾱ₁_eq]
+      exact (hbg.regular ⟨j, hjn⟩ X hX (hXs.trans (Label.lowerCellCube_subset_Λ hge)) _ (Set.mem_insert _ _)).1
+    rw [← hm, hMS]
+    change CD β' * K.terms.E₀ * M ^ 8 * ((L : ℝ) ^ m)⁻¹ ^ (4 + β') ≤ _
+    have h3 : 0 ≤ 24 * (Cβ * K.terms.E₀) * (L : ℝ) ^ 5 := by positivity
+    calc CD β' * K.terms.E₀ * M ^ 8 * ((L : ℝ) ^ m)⁻¹ ^ (4 + β') ≤ |CD β'| * K.terms.E₀ * M ^ 8 * ((L : ℝ) ^ m)⁻¹ ^ (4 + β') := by
+          gcongr
+          exact le_abs_self _
+      _ = (|CD β'| * K.terms.E₀ * M ^ 4 + 0) * M ^ 4 * ((L : ℝ) ^ m)⁻¹ ^ (4 + β') := by ring
+      _ ≤ _ := by
+        refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (add_le_add_right h3 _) (by positivity)) (by positivity)
 
 /-- **Core `eq:theorem-two`: the values of the regular sums** (Core `thm:inductive`(iii) for the
 first family, `sec:regular-values`; [WL] `thm:densities`(iii), `eq:balaban-theorem-two`).  For a
@@ -177,10 +408,9 @@ The large domains are exponentially small in `L^{i−j}`.
 family is one of regular terms, its coefficients, and that the backgrounds are minimal; the
 regularity of the data comes from the run (`WLConstruction.hasPlaquetteHistories`).  The step
 `lem:cell-energy` needs also the covariance of the sum of the family under the isometries of
-`T^{(j)}` (`def:regular-terms`(iv)), which `IsRegular` does not contain (ledger #85).  At the
-minimal configurations of the torus it is to come from `Density.IsStepFamilies.torusTotal_eq` and
-the covariance of the step functional, which is proved for the functionals of order zero
-(`levelFunction_comp_latticeSymm`) and not yet for `torusLevelFunctional`. -/
+`T^{(j)}` (`def:regular-terms`(iv)), which `IsRegular` does not contain.  At the minimal
+configurations of the torus it is `ParameterConstants.TubeSetting.IsHistoryDensities.isCovariantFamily`,
+from the invariance of the step functional (`exists_stepFunctional_fieldEquiv_history`). -/
 theorem exists_eventually_hasRegularValues (G : GaugeGroup N) [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) [NeZero L] :
     haveI := hsimple.neZero
