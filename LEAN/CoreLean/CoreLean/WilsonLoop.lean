@@ -4087,6 +4087,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.ComplexForm
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Curl
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearGroup.RegularExtension
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearGroup.ZariskiClosure
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearGroup.ZariskiClosureUnitary
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.NonsingularInverse
