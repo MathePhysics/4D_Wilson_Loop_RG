@@ -48,19 +48,19 @@ def stepWeight {n : ℕ} {hk : n < C.k} {K : StepConsts G} {a : ℝ} {ϱ : Index
     ∏ Z : (ϱ.density.term (H.parent i').1).label.largeComponents with (C.pi n hk.le).unionSites Z.1 ⊆ (C.pi (n + 1) hk).unionSites X.1, W (H.parent i').1 Z
 
 /-- **The weights after an operation**: a component on which the operation may act has the factor `1/768 = 1/(2·384)`. -/
-def operationWeight {n : ℕ} {hn : n ≤ C.k} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {ϱ ϱ' : IndexedDensity C G n hn} (H : Φ.IsOperationOf hL (op n) s₀ ϱ ϱ')
+def operationWeight {n : ℕ} {hn : n ≤ C.k} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {ϱ ϱ' : IndexedDensity C G n hn} (H : Φ.IsOperationOf hL K op s₀ ϱ ϱ')
     (W : ∀ i : ϱ.density.Index, (ϱ.density.term i).label.largeComponents → ℝ≥0∞) (i' : ϱ'.density.Index) (X : (ϱ'.density.term i').label.largeComponents) : ℝ≥0∞ :=
   (if X.1 ∈ ϱ.oldComponents (op n) (H.part i').1 then (768 : ℝ≥0∞)⁻¹ else 1) * W (H.part i').1 ⟨X.1, (H.part_spec i').2.2.mem_largeComponents X.2⟩
 
 /-- **The weights of the components along a sequence of densities**. -/
-def Run.chainWeight {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn) (e : ℝ) :
+def Run.chainWeight {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn) (e : ℝ) :
     ∀ (j : ℕ) (hj : j ≤ n) (i : (𝓡.after j hj).density.Index), ((𝓡.after j hj).density.term i).label.largeComponents → ℝ≥0∞
   | 0, _ => fun _ _ ↦ 1
   | j + 1, hj => operationWeight (𝓡.isOperationOf j hj) (stepWeight (𝓡.isStepOf j hj) (logInv (Φ.s.ĝ j) ^ e) (𝓡.chainWeight e j (Nat.le_of_succ_le hj)))
 
 /-- **The conditions of `prop:summed-factors`** (Core): those of `prop:large-field-factors`, where the numbers of the credits are formed with one unit more than the cost of a step, and two more conditions on the numbers. The first one pays for the
 chain of a small and old component from the order `h`, the second one for the number of the marks of a step. -/
-structure IsSummedSystem (Φ : StepFrame C G) (op : ℕ → ROperationParams) (hL : 28 ≤ C.L) (s₀ : ℝ) (K : StepConsts G) (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k) (E₁ β' : ℝ) (𝔠 : CreditData) : Prop
+structure IsSummedSystem (Φ : StepFrame C G) (op : ℕ → ROperationParams) (hL : 28 ≤ C.L) (s₀ : LumpedNumbers) (K : StepConsts G) (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k) (E₁ β' : ℝ) (𝔠 : CreditData) : Prop
     extends IsCreditSystem Φ op hL s₀ K heM₁ E₁ β' 𝔠 where
   stepFactor_sub : ∀ (n : ℕ) (hk : n < C.k), Φ.HasStepFactorBound op K heM₁ E₁ β' { 𝔠 with CS := 𝔠.CS - 1 } hk
   chain : ∀ n < C.k, (op (n + 1)).IsActive C (n + 1) →
@@ -69,7 +69,7 @@ structure IsSummedSystem (Φ : StepFrame C G) (op : ℕ → ROperationParams) (h
 
 namespace Run
 
-variable {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k} {E₁ β' : ℝ} {𝔠 : CreditData} {n : ℕ}
+variable {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k} {E₁ β' : ℝ} {𝔠 : CreditData} {n : ℕ}
 
 /-! ### The chain of a small and old component -/
 
@@ -192,14 +192,14 @@ theorem mul_exp_mul_exp_le (t : ℝ≥0∞) {a b c d : ℝ} (h : a + b + 7 ≤ c
   exact mul_le_mul' le_rfl (ofReal_exp_le_inv_mul h)
 
 /-- **An operation** (Core, `eq:summed-operation`): the numbers `V_{n+1}` of the density after the operation are at most the weights. -/
-theorem creditWeight_le_operationWeight (hΦ : Φ.IsSummedSystem op hL s₀ K heM₁ E₁ β' 𝔠) {hk : n < C.k} (𝓡 : Φ.Run op hL s₀ K n hk.le) {ϱ ϱ' : IndexedDensity C G (n + 1) hk} (hnext : 𝓡.IsNext hk ϱ) (H : Φ.IsOperationOf hL (op (n + 1)) s₀ ϱ ϱ')
+theorem creditWeight_le_operationWeight (hΦ : Φ.IsSummedSystem op hL s₀ K heM₁ E₁ β' 𝔠) {hk : n < C.k} (𝓡 : Φ.Run op hL s₀ K n hk.le) {ϱ ϱ' : IndexedDensity C G (n + 1) hk} (hnext : 𝓡.IsNext hk ϱ) (H : Φ.IsOperationOf hL K op s₀ ϱ ϱ') {w : ℕ} (hw : Φ.IsConstructed w ϱ')
     (hA : ∀ j (hj : j ≤ n) l Y, Φ.creditWeight op K heM₁ E₁ β' 𝔠 (𝓡.after j hj) (𝓡.clocks j hj) l Y ≤ 𝓡.chainWeight 𝔠.e j hj l Y) (i' : ϱ'.density.Index) (X : (ϱ'.density.term i').label.largeComponents) :
     Φ.creditWeight op K heM₁ E₁ β' 𝔠 ϱ' (IsOperationClock (op (n + 1)) (Φ.IsFreshClock K (Φ.stepFactor ϱ) (𝓡.clocks n le_rfl) ϱ) ϱ') i' X ≤
       operationWeight H (stepWeight hnext.isStepOf (logInv (Φ.s.ĝ n) ^ 𝔠.e) (𝓡.chainWeight 𝔠.e n le_rfl)) i' X := by
   have hΦ' := hΦ.toIsCreditSystem
   have hfresh := factorBounds_fresh hΦ' 𝓡 hnext
   have hB := creditWeight_le_stepWeight hΦ 𝓡 hnext fun l Y ↦ hA n le_rfl l Y
-  have hsec := hΦ.secondClass n hk 𝓡 ϱ ϱ' hnext H fun j hj ↦ factorBounds hΦ' 𝓡 j hj
+  have hsec := hΦ.secondClass n hk 𝓡 ϱ ϱ' w hnext H hw fun j hj ↦ factorBounds hΦ' 𝓡 j hj
   have hpl : ∀ l, Density.OperationMarks.historyMark.PlainAt (ϱ.index l) := fun l ↦ hnext.isStepOf.plainAt l
   obtain ⟨hp, hidx, hterm⟩ := H.part_spec i'
   have hX : X.1 ∈ (ϱ.density.term (H.part i').1).label.largeComponents := hterm.mem_largeComponents X.2
@@ -280,7 +280,7 @@ theorem creditWeight_le_chainWeight (hΦ : Φ.IsSummedSystem op hL s₀ K heM₁
         exact h1
       rcases hj.lt_or_eq with h | rfl
       · exact h0 j (Nat.lt_succ_iff.1 h)
-      have h3 := creditWeight_le_operationWeight hΦ (𝓡.truncate n.le_succ) (𝓡.isNext_truncate n.lt_succ_self) (𝓡.isOperationOf n n.lt_succ_self) (ih (𝓡.truncate n.le_succ))
+      have h3 := creditWeight_le_operationWeight hΦ (𝓡.truncate n.le_succ) (𝓡.isNext_truncate n.lt_succ_self) (𝓡.isOperationOf n n.lt_succ_self) (𝓡.after_isConstructed (n + 1) le_rfl) (ih (𝓡.truncate n.le_succ))
       rw [clocks_truncate, chainWeight_truncate] at h3
       exact h3
 

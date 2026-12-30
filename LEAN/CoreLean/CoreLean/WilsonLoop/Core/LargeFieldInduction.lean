@@ -30,7 +30,7 @@ open Blocks Cubes CubeGrid Label CoreTerm
 
 namespace StepFrame
 
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G}
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G}
 
 namespace Run
 
@@ -64,7 +64,7 @@ end Run
 
 /-- **The conditions of `prop:large-field-factors`** (Core) on a frame, the operations, and the credit: the conditions of the clocks, `eq:credit-condition` with the numbers of the step (1), and the factors of the components after a step
 (`lem:step-relative-factor`), of the untreated components (`lem:untreated-factor`), and of those of the second class (`lem:second-class-factor`, which reads the bounds of the earlier orders). -/
-structure IsCreditSystem (Φ : StepFrame C G) (op : ℕ → ROperationParams) (hL : 28 ≤ C.L) (s₀ : ℝ) (K : StepConsts G) (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k) (E₁ β' : ℝ) (𝔠 : CreditData) : Prop where
+structure IsCreditSystem (Φ : StepFrame C G) (op : ℕ → ROperationParams) (hL : 28 ≤ C.L) (s₀ : LumpedNumbers) (K : StepConsts G) (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k) (E₁ β' : ℝ) (𝔠 : CreditData) : Prop where
   clock : ∀ n ≤ C.k, Φ.IsClockSystem op n
   CS_nonneg : 0 ≤ 𝔠.CS
   cstar_nonneg : 0 ≤ 𝔠.cstar
@@ -75,7 +75,7 @@ structure IsCreditSystem (Φ : StepFrame C G) (op : ℕ → ROperationParams) (h
   width_ge : ∀ j, 1 ≤ j → j ≤ C.k → 8 ≤ (op j).width
   stepFactor : ∀ (n : ℕ) (hk : n < C.k), Φ.HasStepFactorBound op K heM₁ E₁ β' 𝔠 hk
   untreated : ∀ (n : ℕ) (hk : n < C.k) (𝓡 : Φ.Run op hL s₀ K n hk.le) (ϱ : IndexedDensity C G (n + 1) hk), 𝓡.IsNext hk ϱ → 𝓡.HasUntreatedFactors heM₁ E₁ β' 𝔠.cstar 𝔠.pstar ϱ
-  secondClass : ∀ (n : ℕ) (hk : n < C.k) (𝓡 : Φ.Run op hL s₀ K n hk.le) (ϱ ϱ' : IndexedDensity C G (n + 1) hk), 𝓡.IsNext hk ϱ → Φ.IsOperationOf hL (op (n + 1)) s₀ ϱ ϱ' →
+  secondClass : ∀ (n : ℕ) (hk : n < C.k) (𝓡 : Φ.Run op hL s₀ K n hk.le) (ϱ ϱ' : IndexedDensity C G (n + 1) hk) (w : ℕ), 𝓡.IsNext hk ϱ → Φ.IsOperationOf hL K op s₀ ϱ ϱ' → Φ.IsConstructed w ϱ' →
     (∀ j (hj : j ≤ n), Φ.HasFactorBounds op K heM₁ E₁ β' 𝔠 (𝓡.after j hj) (𝓡.clocks j hj)) → 𝓡.HasSecondClassFactors heM₁ E₁ β' 𝔠.cstar 𝔠.pstar ϱ ϱ'
 
 variable {heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k} {E₁ β' : ℝ} {𝔠 : CreditData}
@@ -156,7 +156,7 @@ theorem factorBounds (hΦ : Φ.IsCreditSystem op hL s₀ K heM₁ E₁ β' 𝔠)
       have hnext := 𝓡.isNext_truncate n.lt_succ_self
       have h1 := ih (𝓡.truncate n.le_succ)
       have h2 := (𝓡.truncate n.le_succ).factorBounds_step hΦ hnext (h1 n le_rfl)
-      have h3 := factor_bounds_operation h2 hnext (𝓡.isOperationOf n n.lt_succ_self) h1 (hΦ.untreated n hn _ _ hnext) (hΦ.secondClass n hn _ _ _ hnext (𝓡.isOperationOf n n.lt_succ_self) h1) (hΦ.width_ge _ n.succ_pos hn)
+      have h3 := factor_bounds_operation h2 hnext (𝓡.isOperationOf n n.lt_succ_self) h1 (hΦ.untreated n hn _ _ hnext) (hΦ.secondClass n hn _ _ _ _ hnext (𝓡.isOperationOf n n.lt_succ_self) (𝓡.after_isConstructed (n + 1) le_rfl) h1) (hΦ.width_ge _ n.succ_pos hn)
         (fun j hj ↦ hΦ.boxCredit_nonneg (hj.trans hn)) (fun j hj ↦ hΦ.stepCredit_nonneg (hj.trans hn)) (fun j hj ↦ hΦ.reserve_anti j _ hj hn) (hΦ.credit_le_gain hn)
       rw [clocks_truncate] at h3
       exact h3

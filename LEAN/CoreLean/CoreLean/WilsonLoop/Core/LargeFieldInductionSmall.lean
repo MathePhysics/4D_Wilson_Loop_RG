@@ -27,7 +27,7 @@ open CoreTerm
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 
 /-- A smaller number `c_⋆` gives a weaker bound of the untreated factors. -/
-theorem StepFrame.Run.HasUntreatedFactors.mono {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {n : ℕ} {hk : n < C.k} {𝓡 : Φ.Run op hL s₀ K n hk.le}
+theorem StepFrame.Run.HasUntreatedFactors.mono {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} {hk : n < C.k} {𝓡 : Φ.Run op hL s₀ K n hk.le}
     {heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k} {E₁ β' c c' p : ℝ} {ϱ : IndexedDensity C G (n + 1) hk} (h : 𝓡.HasUntreatedFactors heM₁ E₁ β' c' p ϱ) (hc : c ≤ c') (hℓ : 0 ≤ logInv (Φ.s.ĝ (n + 1))) :
     𝓡.HasUntreatedFactors heM₁ E₁ β' c p ϱ := by
   intro i i' hi hi' X hX R
@@ -52,8 +52,8 @@ theorem HasSupportMovedMinimiser.exists_forSmall_isCreditSystem {r : ℝ} {L : �
     ∃ c₁ : ℝ, 0 < c₁ ∧ ∃ CS₀ : ℝ, 0 ≤ CS₀ ∧ ∀ cstar CS : ℝ, 0 < cstar → cstar ≤ c₁ → CS₀ ≤ CS → ForSmall D fun s C => ∀ (hL : 28 ≤ C.L) (hCL : C.L = L), C.M = M → C.eM = eM → s.κs ≤ 1 / 4 → (∀ i ≤ C.k, 516 * C.M * C.R i * C.L ^ i ≤ C.size) →
       ∀ Φ : StepFrame C G, (⟨Φ.c.r, Φ.c.minimiser⟩ : Σ r, MinimiserConstants G r C.L) = ⟨r, hCL ▸ K⟩ → Φ.c.eMc = eMc → Φ.c.eMc ≤ C.eM₂ → Φ.c.historyTests.UsesMeanTransports → Φ.IsFor s κ κ₀ E₀c cθ ch → Φ.c.B₀ = B₀ → Φ.K₁ = K₁ →
         (∀ j ≤ C.k, Φ.δd j ≤ Φ.c.historyTests.newDataConstant (max (s.ε j) (D.admissibleConstants.cascadeThreshold C.L s.ĝ j))) →
-        ∀ (op : ℕ → ROperationParams) (β M₀ : ℝ), s.κs ≤ β / 4 → Φ.IsOperationNumbers op D β M₀ aStar → ∀ (s₀ : ℝ), s₀ = c₉ * (C.M : ℝ)⁻¹ ^ 10 → ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k),
-        (∀ (n : ℕ) (hk : n < C.k) (𝓡 : Φ.Run op hL s₀ Kc n hk.le) (ϱ ϱ' : IndexedDensity C G (n + 1) hk), 𝓡.IsNext hk ϱ → Φ.IsOperationOf hL (op (n + 1)) s₀ ϱ ϱ' →
+        ∀ (op : ℕ → ROperationParams) (β M₀ : ℝ), s.κs ≤ β / 4 → Φ.IsOperationNumbers op D β M₀ aStar → ∀ (s₀ : LumpedNumbers), s₀.smallness = c₉ * (C.M : ℝ)⁻¹ ^ 10 → ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k),
+        (∀ (n : ℕ) (hk : n < C.k) (𝓡 : Φ.Run op hL s₀ Kc n hk.le) (ϱ ϱ' : IndexedDensity C G (n + 1) hk) (w : ℕ), 𝓡.IsNext hk ϱ → Φ.IsOperationOf hL Kc op s₀ ϱ ϱ' → Φ.IsConstructed w ϱ' →
           (∀ j (hj : j ≤ n), Φ.HasFactorBounds op Kc heM₁ E₁ β' ⟨cstar, 2 * D.p₁ - 14 * D.r, CS, 4 * D.r + 1⟩ (𝓡.after j hj) (𝓡.clocks j hj)) → 𝓡.HasSecondClassFactors heM₁ E₁ β' cstar (2 * D.p₁ - 14 * D.r) ϱ ϱ') →
         Φ.IsCreditSystem op hL s₀ Kc heM₁ E₁ β' ⟨cstar, 2 * D.p₁ - 14 * D.r, CS, 4 * D.r + 1⟩ := by
   obtain ⟨a₀, ha₀, H⟩ := hS.exists_untreatedFactor_le hL28 hK hMc hc hcl hb hQ hsum hcb hδb hCb hbond hcs hcc hcoer hϱ hB hsM hlp Kc
@@ -69,12 +69,12 @@ theorem HasSupportMovedMinimiser.exists_forSmall_isCreditSystem {r : ℝ} {L : �
   -- the untreated factors
   have G₁ : ForSmall D fun s C => ∀ (hL : 28 ≤ C.L) (hCL : C.L = L), C.M = M → s.κs ≤ 1 / 4 → ∀ Φ : StepFrame C G, (⟨Φ.c.r, Φ.c.minimiser⟩ : Σ r, MinimiserConstants G r C.L) = ⟨r, hCL ▸ K⟩ → Φ.c.eMc = eMc → Φ.c.eMc ≤ C.eM₂ →
       Φ.c.historyTests.UsesMeanTransports → Φ.IsFor s κ κ₀ E₀c cθ ch → Φ.c.B₀ = B₀ → (∀ j ≤ C.k, Φ.δd j ≤ Φ.c.historyTests.newDataConstant (max (s.ε j) (D.admissibleConstants.cascadeThreshold C.L s.ĝ j))) →
-      ∀ (op : ℕ → ROperationParams) (β M₀ : ℝ), s.κs ≤ β / 4 → Φ.IsOperationNumbers op D β M₀ aStar → ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k) (n : ℕ) (hk : n < C.k) (𝓡 : Φ.Run op hL (c₉ * (C.M : ℝ)⁻¹ ^ 10) Kc n hk.le) (ϱ : IndexedDensity C G (n + 1) hk),
+      ∀ (op : ℕ → ROperationParams) (β M₀ : ℝ), s.κs ≤ β / 4 → Φ.IsOperationNumbers op D β M₀ aStar → ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k) (n : ℕ) (hk : n < C.k) (s₀ : LumpedNumbers) (_ : s₀.smallness = c₉ * (C.M : ℝ)⁻¹ ^ 10) (𝓡 : Φ.Run op hL s₀ Kc n hk.le) (ϱ : IndexedDensity C G (n + 1) hk),
         𝓡.IsNext hk ϱ → 𝓡.HasUntreatedFactors heM₁ E₁ β' c₂ (2 * D.p₁ - 14 * D.r) ϱ := by
     refine forSmall_of_eventually D ?_
     rw [← ha]
-    filter_upwards [Ioc_mem_nhdsGT hg₀] with γ hγ S ĝ hadm hγk hL hCL hCM hκs Φ hΦK heMc hM₂ h𝔱 hΦ hΦB hδd op β M₀ hκβ hop heM₁ n hk 𝓡 ϱ hϱ
-    have h1 := G₁ S ĝ hadm hCM (hγk.trans hγ.2) hL hCL Φ hΦK heMc hM₂ h𝔱 hκs hΦ hΦB op β M₀ hκβ (by rw [ha]; exact ⟨hop.depth, hop.δ'_eq, hop.β_eq, hop.M₀_eq, hop.aStar_eq, hop.width_eq⟩) (by rw [ha]; exact hδd) heM₁ n hk 𝓡 ϱ hϱ
+    filter_upwards [Ioc_mem_nhdsGT hg₀] with γ hγ S ĝ hadm hγk hL hCL hCM hκs Φ hΦK heMc hM₂ h𝔱 hΦ hΦB hδd op β M₀ hκβ hop heM₁ n hk s₀ hs₀ 𝓡 ϱ hϱ
+    have h1 := G₁ S ĝ hadm hCM (hγk.trans hγ.2) hL hCL Φ hΦK heMc hM₂ h𝔱 hκs hΦ hΦB op β M₀ hκβ (by rw [ha]; exact ⟨hop.depth, hop.δ'_eq, hop.β_eq, hop.M₀_eq, hop.aStar_eq, hop.width_eq⟩) (by rw [ha]; exact hδd) heM₁ n hk s₀ hs₀ 𝓡 ϱ hϱ
     rw [ha] at h1
     exact h1
   obtain ⟨γ₅, h0, h1, H⟩ := G₁.and (G₂.and (G₃.and (forSmall_coupling_le D (by linarith only [hr2, hp₁, hp]))))
@@ -84,7 +84,6 @@ theorem HasSupportMovedMinimiser.exists_forSmall_isCreditSystem {r : ℝ} {L : �
   have hℓ : ∀ j ≤ C.k, 0 ≤ logInv (Φ.s.ĝ j) := fun j hj ↦ by
     rw [hΦ.s_eq]
     exact zero_le_one.trans (F₄ j hj).2
-  subst hs₀
   exact {
     clock n hn := hΦ.isClockSystem hs (h5.trans_lt h1) (hΦK₁.symm ▸ hK₁) (hΦK₁.symm ▸ hK₁1) ⟨hop.depth, hop.δ'_eq, hop.β_eq, hop.M₀_eq, hop.aStar_eq, hop.width_eq⟩ (by omega) hsize E₄ E₅ E₆ hn
     CS_nonneg := hCS₀.trans hCS
@@ -99,7 +98,7 @@ theorem HasSupportMovedMinimiser.exists_forSmall_isCreditSystem {r : ℝ} {L : �
       have := le_max_right ⌈(StepFrame.operationWidth op m * C.R m : ℚ) / (C.L * C.R (m + 1))⌉₊ 10
       omega
     stepFactor n hk := F₂ hCL hCM hCeM Φ hΦK heMc hM₂ h𝔱 hΦ hΦB hΦK₁ hδd op hop.aStar_eq heM₁ n hk
-    untreated n hk 𝓡 ϱ hϱ := (F₁ hL hCL hCM hκs Φ hΦK heMc hM₂ h𝔱 hΦ hΦB hδd op β M₀ hκβ hop heM₁ n hk 𝓡 ϱ hϱ).mono (hcs1.trans (min_le_left _ _)) (hℓ _ hk)
+    untreated n hk 𝓡 ϱ hϱ := (F₁ hL hCL hCM hκs Φ hΦK heMc hM₂ h𝔱 hΦ hΦB hδd op β M₀ hκβ hop heM₁ n hk s₀ hs₀ 𝓡 ϱ hϱ).mono (hcs1.trans (min_le_left _ _)) (hℓ _ hk)
     secondClass := hsec }
 
 end CoreLean.WilsonLoop

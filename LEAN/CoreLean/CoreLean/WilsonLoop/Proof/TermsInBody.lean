@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BodyLayerSum
+public import CoreLean.WilsonLoop.Core.ReadsTerms
 public import CoreLean.WilsonLoop.Proof.TermsInSetBound
 
 /-!
@@ -9,7 +10,6 @@ public import CoreLean.WilsonLoop.Proof.TermsInSetBound
 Core (`BALABAN_CORE.tex`), `prop:lumped-real` and `lem:component-cost`, "The terms of the label": the regular terms of both families, the terms of the coupling, and the `𝐑`-terms of a label which
 count in the body of a component (`TermAction.regularPartIn`, `TermAction.rPartIn`), read at a real configuration which is regular inside the body.
 
-* `StepFrame.ReadsTermsIn`: the conditions on the configuration at which the terms are read.
 * `StepFrame.exists_norm_termsIn_le`: the sum is at most `∑_i E (1/(1 - L^{-β'}) + ∑_{l ≤ i} ĝ_l^{-2} (E^c_l + ϱ_l)) N_i(Y)`, the sum over the layers with the weights of `𝖤_n`.
 -/
 
@@ -26,24 +26,6 @@ open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators _root_.Cor
   _root_.CoreLean.Blocks Cubes CubeGrid Label _root_.CoreLean.GaugeGroup
 
 variable {N : ℕ} {G : GaugeGroup N} {P : Type*}
-
-/-- A field which is regular inside a set is so with a larger constant. -/
-theorem Label.IsRegularInside.mono {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {hG : G.LieInput} {Y : Finset (Site C.size)} {α α' : ℝ} {U : GField G C.size} (h : ℓ.IsRegularInside hG Y α U) (hα : α ≤ α') :
-    ℓ.IsRegularInside hG Y α' U := fun i hi hin S hS hSY =>
-  ⟨fun p hp => ((h i hi hin S hS hSY).1 p hp).trans (mul_le_mul_of_nonneg_right hα (sq_nonneg _)),
-    fun b hb => ((h i hi hin S hS hSY).2 b hb).trans (div_le_div_of_nonneg_right hα (pow_pos (C.spacing_pos i) 3).le)⟩
-
-/-- **The configuration `U` reads the terms of a label which count in `Y`** (Core `prop:chain-membership`(iii), `prop:lower-scale-chain`): it is regular inside `Y`, and its pairs lie in the spaces of the
-terms which count in `Y`; at the scale `n` its plaquettes at the terms of the coupling are at most `½ (a₀/a_n)²`. -/
-structure StepFrame.ReadsTermsIn [NeZero N] [CompactSpace G.carrier] {C : CubeSystem} (Φ : StepFrame C G) {n : ℕ} (ℓ : Label C n) (T : TermAction N C P) (Y : Finset (Site C.size)) (α : ℝ) (U : GField G C.size) : Prop where
-  regular : ℓ.IsRegularInside Φ.c.hG Y α U
-  first : ∀ j : Fin n, (j : ℕ) + 1 = n → ∀ X ∈ ℓ.domainsIn Y j, (C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X ⊆ ℓ.Λ (j + 1) → ∀ V ∈ ({U.toConfig, 1} : Set (Config N C.size)),
-    PairOn.ofCurrent (C.spacing 0 : ℂ) Φ.c.hG _ V ∈ pairSpace Φ.Pd (j + 1) ((C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X) Φ.c.ᾱ₀ Φ.c.ᾱ₁ Φ.c.ᾱ₀
-  second : ∀ j : Fin n, ∀ X ∈ ℓ.domainsIn Y j, (C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X ⊆ ℓ.Λ (j + 1) →
-    PairOn.ofCurrent (C.spacing 0 : ℂ) Φ.c.hG _ U.toConfig ∈ Φ.Sp.derived (j + 1) (ℓ.succ_le_k j) X
-  rTerm : ∀ j : Fin n, ∀ X ∈ T.rDomains ℓ j, X ∈ ℓ.domainsIn Y j → ∀ V ∈ ({U.toConfig, 1} : Set (Config N C.size)), PairOn.ofCurrent (C.spacing 0 : ℂ) Φ.c.hG _ V ∈ (T.R (j + 1) (ℓ.succ_le_k j)).domain X
-  coupling : ∀ j : Fin n, (j : ℕ) + 1 = n → ∀ z, ℓ.couplingDomain j z ∈ ℓ.domainsIn Y j → ∀ x, T.cutoff (j + 1) x ≠ 0 → (C.cells (j + 1) (ℓ.succ_le_k j)).hat z x ≠ 0 → ∀ μ ν : Fin 4, μ < ν →
-    ‖((plaq U.toConfig μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 1 / 2 / ((C.cells (j + 1) (ℓ.succ_le_k j)).side : ℝ) ^ 2
 
 /-- **The regular terms and the `𝐑`-terms of a label in a set** (Core `prop:lumped-real`, "The terms attached to `Z`"; `lem:component-cost`, "The terms of the label"), at a configuration which reads
 them: for coefficients with `|β_n| ≤ C_β E₀` and `|β^c_j| ≤ C_β E^c_j` they are together at most the sum over the layers in the set with the weights of `𝖤_n`. -/

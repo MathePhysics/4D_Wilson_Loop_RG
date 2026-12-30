@@ -74,7 +74,7 @@ structure IsOperationNumbers (D : ThresholdData) (β M₀ aStar : ℝ) : Prop wh
   aStar_eq : ∀ j, (op j).aStar = aStar
   width_eq : ∀ j < C.k, (op (j + 1)).width = max ⌈(operationWidth op j * C.R j : ℚ) / (C.L * C.R (j + 1))⌉₊ 10 + 2
 
-variable (hL : 28 ≤ C.L) (s₀ : ℝ) (K : StepConsts G)
+variable (hL : 28 ≤ C.L) (s₀ : LumpedNumbers) (K : StepConsts G)
 
 /-- **A sequence of densities of the construction** (Core, `thm:inductive`): `ϱ_0` is the initial density, and `ϱ_{j+1} = 𝐑 F_{j+1} T ϱ_j`, with the fresh density `F_{j+1} T ϱ_j`. -/
 structure Run (n : ℕ) (hn : n ≤ C.k) where
@@ -85,16 +85,16 @@ structure Run (n : ℕ) (hn : n ≤ C.k) where
   zero : (after 0 n.zero_le).density = Density.initial Φ.s.g
   index_zero : ∀ i q, (after 0 n.zero_le).index i q = .trivial
   isStepOf : ∀ j (hj : j < n), Φ.IsStepOf (hj.trans_le hn) K (Φ.stepFactor (fresh j hj)) (after j hj.le) (fresh j hj)
-  isOperationOf : ∀ j (hj : j < n), Φ.IsOperationOf hL (op (j + 1)) s₀ (fresh j hj) (after (j + 1) hj)
+  isOperationOf : ∀ j (hj : j < n), Φ.IsOperationOf hL K op s₀ (fresh j hj) (after (j + 1) hj)
   after_isConstructed : ∀ j (hj : j ≤ n), Φ.IsConstructed (operationWidth op j) (after j hj)
   fresh_isConstructed : ∀ j (hj : j < n), Φ.IsConstructed (op (j + 1)).width (fresh j hj)
   fresh_isFresh : ∀ j (hj : j < n), Φ.IsFresh (hj.trans_le hn) (fresh j hj).rTerms (fresh j hj).density
 
 /-- The last density of a sequence. -/
-abbrev Run.last {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn) : IndexedDensity C G n hn := 𝓡.after n le_rfl
+abbrev Run.last {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn) : IndexedDensity C G n hn := 𝓡.after n le_rfl
 
 /-- **`ϱ` is the fresh density of the construction after the sequence** (Core, `thm:step-density`, `prop:step-locality`). -/
-structure Run.IsNext {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {n : ℕ} (hk : n < C.k) (𝓡 : Φ.Run op hL s₀ K n hk.le) (ϱ : IndexedDensity C G (n + 1) hk) : Prop where
+structure Run.IsNext {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} (hk : n < C.k) (𝓡 : Φ.Run op hL s₀ K n hk.le) (ϱ : IndexedDensity C G (n + 1) hk) : Prop where
   isStepOf : Φ.IsStepOf hk K (Φ.stepFactor ϱ) 𝓡.last ϱ
   isConstructed : Φ.IsConstructed (op (n + 1)).width ϱ
   isFresh : Φ.IsFresh hk ϱ.rTerms ϱ.density
@@ -104,16 +104,16 @@ def _root_.CoreLean.WilsonLoop.CoreTerm.relicValue {n : ℕ} (t : CoreTerm C G n
   (t.relicTerm r hr).term {(t.relicTerm r hr).cube} (PairOn.ofCurrent (C.spacing 0) c.hG _ (t.backgroundConfig x)) (t.fluct x) (t.pending x) 1 fun i ↦ t.boundaryField x (i + 1)
 
 /-- **The conclusion of `thm:r-operation`** for a fresh density `ϱ` of the order `n`: there is a density `ϱ' = 𝐑ϱ` of the construction with the clauses (i)–(vii). -/
-structure HasOperation {n : ℕ} {hn : n ≤ C.k} (P : ROperationParams) (cstar pstar : ℝ) (ϱ ϱ' : IndexedDensity C G n hn) : Prop where
+structure HasOperation {n : ℕ} {hn : n ≤ C.k} (cstar pstar : ℝ) (ϱ ϱ' : IndexedDensity C G n hn) : Prop where
   /-- (i), (ii), (v) -/
-  isOperationOf : Φ.IsOperationOf hL P s₀ ϱ ϱ'
+  isOperationOf : Φ.IsOperationOf hL K op s₀ ϱ ϱ'
   /-- `𝐑ϱ` is a density of the construction, with (iv), (vii), and the width of `prop:operation-locality`. -/
-  isConstructed : Φ.IsConstructed (max (3 * P.width + 3) 101) ϱ'
+  isConstructed : Φ.IsConstructed (max (3 * (op n).width + 3) 101) ϱ'
   /-- (iii) The family at the scale `n` is the old one and a new one of the width `3` with the bound `½ϱ_n`. -/
   new_family : ∃ (R' : RTermFamily N (C.pi n hn)) (h : (ϱ.rTerms n hn).width ≤ R'.width), R'.width = 3 ∧ ϱ'.rTerms n hn = (ϱ.rTerms n hn).addWide R' h ∧
     R'.IsBounded G (fun X ↦ Φ.Sp.pairs n (R'.sites X) (Φ.c.fR * Φ.c.α₀ n) (Φ.c.fR * Φ.c.α₁ n)) (C.r n hn) (Φ.c.ϱ n / 2) Φ.c.κ
   /-- (iv) The boundary terms of the lower scales are those of the old term whose supports do not meet a treated component; the terms at the other domains vanish. -/
-  kept_boundary : ∀ i' p, ϱ'.index i' = operationIndex ϱ P p → p.2.2.choice.first = ∅ → ∃ φ : (ϱ'.density.term i').Pending → (ϱ.density.term p.1).Pending,
+  kept_boundary : ∀ i' p, ϱ'.index i' = operationIndex ϱ (op n) p → p.2.2.choice.first = ∅ → ∃ φ : (ϱ'.density.term i').Pending → (ϱ.density.term p.1).Pending,
     ∀ (j : Fin n), (j : ℕ) + 1 < n → ∀ X ∈ (ϱ'.density.term i').label.boundaryDomains j,
       if Disjoint (((ϱ.density.term p.1).bFamily j).support X) p.2.2.choice.region then
         X ∈ (ϱ.density.term p.1).label.boundaryDomains j ∧ ∀ x, ((ϱ.density.term p.1).bFamily j).SameTermAt ((ϱ'.density.term i').bFamily j) X X (φ x) x

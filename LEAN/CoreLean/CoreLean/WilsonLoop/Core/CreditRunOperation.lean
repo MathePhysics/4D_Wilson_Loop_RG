@@ -37,7 +37,7 @@ namespace StepFrame
 
 section Operation
 
-variable {n : ℕ} {hn : n ≤ C.k} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k} {E₁ β' : ℝ} {𝔠 : CreditData} {ϱ ϱ' : IndexedDensity C G n hn} {clk : Clocks ϱ}
+variable {n : ℕ} {hn : n ≤ C.k} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k} {E₁ β' : ℝ} {𝔠 : CreditData} {ϱ ϱ' : IndexedDensity C G n hn} {clk : Clocks ϱ}
 
 /-- The credit of a component on which the operation may act, with the clock zero: it has at most sixteen boxes. -/
 theorem credit_zero_le (hμ : 0 ≤ 𝔠.boxCredit C Φ.s n) {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n hn).Idx} (hX : ℓ.IsSmallOld P X) :
@@ -52,7 +52,7 @@ theorem credit_zero_le (hμ : 0 ≤ 𝔠.boxCredit C Φ.s n) {ℓ : Label C n} {
 
 /-- **The factors of the components after an operation** (Core, the proof of `prop:large-field-factors`, step (4)). The hypotheses `hunt`, `hsec` bound the factors of the components which the operation leaves untreated, with the weights
 `1 - P_X`, and those of the components of the second class. -/
-theorem HasFactorBounds.operation (h : Φ.HasFactorBounds op K heM₁ E₁ β' 𝔠 ϱ clk) (H : Φ.IsOperationOf hL (op n) s₀ ϱ ϱ') (hpl : ∀ l, Density.OperationMarks.historyMark.PlainAt (ϱ.index l))
+theorem HasFactorBounds.operation (h : Φ.HasFactorBounds op K heM₁ E₁ β' 𝔠 ϱ clk) (H : Φ.IsOperationOf hL K op s₀ ϱ ϱ') (hpl : ∀ l, Density.OperationMarks.historyMark.PlainAt (ϱ.index l))
     (hden : ∀ i, (ϱ.density.term i).IsDensityTerm Φ.c ϱ.density.couplings Φ.Sp) (hrel : ∀ i, (ϱ.density.term i).label.relicsAt n = ∅) (h8 : 8 ≤ (op n).width) (hμ : 0 ≤ 𝔠.boxCredit C Φ.s n)
     (hcond : 16 * 𝔠.boxCredit C Φ.s n + 𝔠.stepCredit Φ.s n * CreditData.maxClock C op n ≤ 𝔠.gain Φ.s n)
     (hunt : ∀ (i : ϱ.density.Index) (X : (ϱ.density.term i).label.largeComponents), X.1 ∈ ϱ.oldComponents (op n) i → ∀ R : SignedPerm (Fin 4),
@@ -61,7 +61,7 @@ theorem HasFactorBounds.operation (h : Φ.HasFactorBounds op K heM₁ E₁ β' �
           weightedMass Φ.c Φ.Sp (ϱ.form i) (op n) heM₁ (2 * (op n).aStar) Φ.s.g X (fun x ψ ↦
             ENNReal.ofReal (1 - (ϱ.density.term i).operationAverageFactor (op n) hL (Φ.c.stageNumbers Φ.s.g) X.1 R s₀ ((ϱ.form i).replace X x ψ))) ≤ ENNReal.ofReal (Real.exp (-(𝔠.reserve Φ.s n + 𝔠.gain Φ.s n))))
     (hsec : ∀ (i : ϱ.density.Index) (i' : ϱ'.density.Index) (r : Finset (C.pi n (ϱ.formed i).1.label.ord_le).Idx → SignedPerm (Fin 4)) (ρ : (ϱ.formed i).1.label.RChoice), ρ.TreatsSmallOld (op n).toOperationParams → ρ.first = ∅ →
-      Φ.IsOperationTermOf hL (op n) s₀ (ϱ.formed i) r ρ (ϱ'.formed i') → ∀ X : (ϱ'.density.term i').label.largeComponents, X.1 ∈ ϱ.oldComponents (op n) i → X.1 ∈ ρ.treated →
+      Φ.IsOperationTermOf hL K op s₀ ϱ.density.couplings (ϱ.formed i) r ρ (ϱ'.formed i') → ∀ X : (ϱ'.density.term i').label.largeComponents, X.1 ∈ ϱ.oldComponents (op n) i → X.1 ∈ ρ.treated →
         Φ.factor op K heM₁ E₁ β' (ϱ'.formed i') X ≤ ENNReal.ofReal (Real.exp (-(𝔠.reserve Φ.s n + 𝔠.gain Φ.s n)))) :
     Φ.HasFactorBounds op K heM₁ E₁ β' 𝔠 ϱ' (IsOperationClock (op n) clk ϱ') := by
   intro i' X
@@ -115,13 +115,13 @@ theorem _root_.CoreLean.WilsonLoop.StepFrame.IsStepOf.isStepChild {n : ℕ} {hk 
     Φ.IsStepChild K a (H.parent i').1 i' := ⟨_, H.isStepTermOf i', H.index_eq i'⟩
 
 /-- The part of the operation, without a first class, from which a term is formed. -/
-def _root_.CoreLean.WilsonLoop.StepFrame.IsOperationOf.part {n : ℕ} {hn : n ≤ C.k} {hL : 28 ≤ C.L} {P : ROperationParams} {s : ℝ} {ϱ ϱ' : IndexedDensity C G n hn} (H : Φ.IsOperationOf hL P s ϱ ϱ') (i' : ϱ'.density.Index) :
-    Σ i, (ϱ.density.term i).label.Orientations (ϱ.oldComponents P i) × (ϱ.density.term i).label.SmallOldChoice P.toOperationParams (ϱ.oldComponents P i) := (H.exists_part i').choose
+def _root_.CoreLean.WilsonLoop.StepFrame.IsOperationOf.part {n : ℕ} {hn : n ≤ C.k} {hL : 28 ≤ C.L} {K : StepConsts G} {op : ℕ → ROperationParams} {s : LumpedNumbers} {ϱ ϱ' : IndexedDensity C G n hn} (H : Φ.IsOperationOf hL K op s ϱ ϱ') (i' : ϱ'.density.Index) :
+    Σ i, (ϱ.density.term i).label.Orientations (ϱ.oldComponents (op n) i) × (ϱ.density.term i).label.SmallOldChoice (op n).toOperationParams (ϱ.oldComponents (op n) i) := (H.exists_part i').choose
 
-theorem _root_.CoreLean.WilsonLoop.StepFrame.IsOperationOf.part_spec {n : ℕ} {hn : n ≤ C.k} {hL : 28 ≤ C.L} {P : ROperationParams} {s : ℝ} {ϱ ϱ' : IndexedDensity C G n hn} (H : Φ.IsOperationOf hL P s ϱ ϱ') (i' : ϱ'.density.Index) :
-    (H.part i').2.2.choice.first = ∅ ∧ ϱ'.index i' = operationIndex ϱ P (H.part i') ∧ Φ.IsOperationTermOf hL P s (ϱ.formed (H.part i').1) (H.part i').2.1.extend (H.part i').2.2.choice (ϱ'.formed i') := (H.exists_part i').choose_spec
+theorem _root_.CoreLean.WilsonLoop.StepFrame.IsOperationOf.part_spec {n : ℕ} {hn : n ≤ C.k} {hL : 28 ≤ C.L} {K : StepConsts G} {op : ℕ → ROperationParams} {s : LumpedNumbers} {ϱ ϱ' : IndexedDensity C G n hn} (H : Φ.IsOperationOf hL K op s ϱ ϱ') (i' : ϱ'.density.Index) :
+    (H.part i').2.2.choice.first = ∅ ∧ ϱ'.index i' = operationIndex ϱ (op n) (H.part i') ∧ Φ.IsOperationTermOf hL K op s ϱ.density.couplings (ϱ.formed (H.part i').1) (H.part i').2.1.extend (H.part i').2.2.choice (ϱ'.formed i') := (H.exists_part i').choose_spec
 
-variable {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {n : ℕ} {hk : n < C.k} (𝓡 : Φ.Run op hL s₀ K n hk.le) {ϱ : IndexedDensity C G (n + 1) hk}
+variable {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} {hk : n < C.k} (𝓡 : Φ.Run op hL s₀ K n hk.le) {ϱ : IndexedDensity C G (n + 1) hk}
 
 /-- The indices of a fresh density have no mark of an operation of its order. -/
 theorem _root_.CoreLean.WilsonLoop.StepFrame.IsStepOf.plainAt {a : ℝ} {ϱ₀ : IndexedDensity C G n hk.le} (H : Φ.IsStepOf hk K a ϱ₀ ϱ) (l : ϱ.density.Index) : Density.OperationMarks.historyMark.PlainAt (ϱ.index l) := by
@@ -177,7 +177,7 @@ the second class of the term `i''`, formed from the term `i'` of `ϱ`, and let t
 def HasSecondClassFactors (cstar pstar : ℝ) (ϱ ϱ' : IndexedDensity C G (n + 1) hk) : Prop :=
   ∀ (i : ∀ j (hj : j ≤ n), (𝓡.after j hj).density.Index) (i' : ϱ.density.Index) (i'' : ϱ'.density.Index), 𝓡.IsLineage i → Φ.IsStepChild K (Φ.stepFactor ϱ) (i n le_rfl) i' →
     ∀ (r : Finset (C.pi (n + 1) (ϱ.formed i').1.label.ord_le).Idx → SignedPerm (Fin 4)) (ρ : (ϱ.formed i').1.label.RChoice), ρ.TreatsSmallOld (op (n + 1)).toOperationParams → ρ.first = ∅ →
-      Φ.IsOperationTermOf hL (op (n + 1)) s₀ (ϱ.formed i') r ρ (ϱ'.formed i'') → ∀ X : (ϱ'.density.term i'').label.largeComponents, X.1 ∈ ϱ.oldComponents (op (n + 1)) i' → X.1 ∈ ρ.treated →
+      Φ.IsOperationTermOf hL K op s₀ ϱ.density.couplings (ϱ.formed i') r ρ (ϱ'.formed i'') → ∀ X : (ϱ'.density.term i'').label.largeComponents, X.1 ∈ ϱ.oldComponents (op (n + 1)) i' → X.1 ∈ ρ.treated →
         ∃ hh : (op (n + 1)).oldOrder (n + 1) ≤ n, ∃ Y : ((𝓡.after _ hh).density.term (i _ hh)).label.largeComponents,
           (C.pi _ (hh.trans hk.le)).unionSites Y.1 = (ϱ.density.term i').label.Z ((op (n + 1)).oldOrder (n + 1)) ∩ (C.pi (n + 1) hk).unionSites X.1 ∧
           Φ.factor op K heM₁ E₁ β' (ϱ'.formed i'') X ≤ Φ.factor op K heM₁ E₁ β' ((𝓡.after _ hh).formed (i _ hh)) Y * ENNReal.ofReal (Real.exp (-cstar * logInv (Φ.s.ĝ (n + 1)) ^ pstar))
@@ -186,7 +186,7 @@ variable {𝓡 heM₁ E₁ β'}
 
 /-- **The factors after an operation, for a sequence of densities** (Core, the proof of `prop:large-field-factors`, step (4)): the bounds of the earlier orders, of the fresh density, and the factors of the untreated components and of those
 of the second class give the bounds of the density after the operation. -/
-theorem factor_bounds_operation {𝔠 : CreditData} {ϱ' : IndexedDensity C G (n + 1) hk} {clk : Clocks ϱ} (h : Φ.HasFactorBounds op K heM₁ E₁ β' 𝔠 ϱ clk) (hnext : 𝓡.IsNext hk ϱ) (H : Φ.IsOperationOf hL (op (n + 1)) s₀ ϱ ϱ')
+theorem factor_bounds_operation {𝔠 : CreditData} {ϱ' : IndexedDensity C G (n + 1) hk} {clk : Clocks ϱ} (h : Φ.HasFactorBounds op K heM₁ E₁ β' 𝔠 ϱ clk) (hnext : 𝓡.IsNext hk ϱ) (H : Φ.IsOperationOf hL K op s₀ ϱ ϱ')
     (hprev : ∀ j (hj : j ≤ n), Φ.HasFactorBounds op K heM₁ E₁ β' 𝔠 (𝓡.after j hj) (𝓡.clocks j hj)) (hunt : 𝓡.HasUntreatedFactors heM₁ E₁ β' 𝔠.cstar 𝔠.pstar ϱ) (hsec : 𝓡.HasSecondClassFactors heM₁ E₁ β' 𝔠.cstar 𝔠.pstar ϱ ϱ')
     (h8 : 8 ≤ (op (n + 1)).width) (hμ : ∀ j ≤ n + 1, 0 ≤ 𝔠.boxCredit C Φ.s j) (hω : ∀ j ≤ n + 1, 0 ≤ 𝔠.stepCredit Φ.s j) (hι : ∀ j ≤ n + 1, 𝔠.reserve Φ.s (n + 1) ≤ 𝔠.reserve Φ.s j)
     (hcond : 16 * 𝔠.boxCredit C Φ.s (n + 1) + 𝔠.stepCredit Φ.s (n + 1) * CreditData.maxClock C op (n + 1) ≤ 𝔠.gain Φ.s (n + 1)) :

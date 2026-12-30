@@ -44,17 +44,17 @@ theorem IsStepChild.exists_formed {n : ℕ} {hk : n < C.k} {K : StepConsts G} {a
     exact Density.StepMarks.historyMark_mem_plain _
 
 /-- **A child of a term by an operation**: it is a new term of the operation for a choice without a first class among the components on which the operation may act, the marks of the earlier orders and those outside the components on which the operation may act are the old ones, and the cubes of the treated components have a mark which stays. -/
-theorem IsOperationChild.exists_term {n : ℕ} {hn : n ≤ C.k} {hL : 28 ≤ C.L} {P : ROperationParams} {s : ℝ} {ϱ ϱ' : IndexedDensity C G n hn} (H : Φ.IsOperationOf hL P s ϱ ϱ') {i : ϱ.density.Index} {i' : ϱ'.density.Index}
-    (hpl : ∀ l, Density.OperationMarks.historyMark.PlainAt (ϱ.index l)) (h : IsOperationChild P i i') :
-    ∃ (r : Finset (C.pi n (ϱ.formed i).1.label.ord_le).Idx → SignedPerm (Fin 4)) (ρ : (ϱ.formed i).1.label.RChoice), ρ.TreatsSmallOld P.toOperationParams ∧ ρ.treatable = ϱ.oldComponents P i ∧ ρ.first = ∅ ∧ Φ.IsOperationTermOf hL P s (ϱ.formed i) r ρ (ϱ'.formed i') ∧
-      (∀ q : C.HistorySlot n hn, (∀ X ∈ ϱ.oldComponents P i, (q.1 : ℕ) + 1 = n → ¬q.sites ⊆ (C.pi n hn).unionSites X) → ϱ'.index i' q = ϱ.index i q) ∧
+theorem IsOperationChild.exists_term {n : ℕ} {hn : n ≤ C.k} {hL : 28 ≤ C.L} {K : StepConsts G} {op : ℕ → ROperationParams} {s : LumpedNumbers} {ϱ ϱ' : IndexedDensity C G n hn} (H : Φ.IsOperationOf hL K op s ϱ ϱ') {i : ϱ.density.Index} {i' : ϱ'.density.Index}
+    (hpl : ∀ l, Density.OperationMarks.historyMark.PlainAt (ϱ.index l)) (h : IsOperationChild (op n) i i') :
+    ∃ (r : Finset (C.pi n (ϱ.formed i).1.label.ord_le).Idx → SignedPerm (Fin 4)) (ρ : (ϱ.formed i).1.label.RChoice), ρ.TreatsSmallOld (op n).toOperationParams ∧ ρ.treatable = ϱ.oldComponents (op n) i ∧ ρ.first = ∅ ∧ Φ.IsOperationTermOf hL K op s ϱ.density.couplings (ϱ.formed i) r ρ (ϱ'.formed i') ∧
+      (∀ q : C.HistorySlot n hn, (∀ X ∈ ϱ.oldComponents (op n) i, (q.1 : ℕ) + 1 = n → ¬q.sites ⊆ (C.pi n hn).unionSites X) → ϱ'.index i' q = ϱ.index i q) ∧
         ∀ q : C.HistorySlot n hn, (q.1 : ℕ) + 1 = n → ∀ X ∈ ρ.treated, q.sites ⊆ (C.pi n hn).unionSites X → Density.OperationMarks.historyMark.IsRemaining (ϱ'.index i' q) := by
   obtain ⟨p₁, rfl, hp₁, hi₁⟩ := h
   obtain ⟨p, hp, hi, ht⟩ := H.exists_part i'
-  have hS : ∀ l, ϱ.oldComponents P l ⊆ (ϱ.density.term l).label.smallOldComponents P.toOperationParams := fun l ↦ filter_subset _ _
+  have hS : ∀ l, ϱ.oldComponents (op n) l ⊆ (ϱ.density.term l).label.smallOldComponents (op n).toOperationParams := fun l ↦ filter_subset _ _
   -- the index without a first class
-  have hform : ∀ p : Σ i, (ϱ.density.term i).label.Orientations (ϱ.oldComponents P i) × (ϱ.density.term i).label.SmallOldChoice P.toOperationParams (ϱ.oldComponents P i), p.2.2.choice.first = ∅ →
-      ∃ r', operationIndex ϱ P p = (ϱ.density.term p.1).label.operationIndex Density.OperationMarks.historyMark (ϱ.index p.1) (r', p.2.2) := fun p hp ↦ by
+  have hform : ∀ p : Σ i, (ϱ.density.term i).label.Orientations (ϱ.oldComponents (op n) i) × (ϱ.density.term i).label.SmallOldChoice (op n).toOperationParams (ϱ.oldComponents (op n) i), p.2.2.choice.first = ∅ →
+      ∃ r', operationIndex ϱ (op n) p = (ϱ.density.term p.1).label.operationIndex Density.OperationMarks.historyMark (ϱ.index p.1) (r', p.2.2) := fun p hp ↦ by
     refine ⟨fun X ↦ if X.1 ∈ p.2.2.choice.treated \ p.2.2.choice.first then p.2.1 X else 1, funext fun q ↦ ?_⟩
     exact ite_eq_right (by rw [hp]; rintro ⟨X, hX, -⟩; exact notMem_empty X hX)
   obtain ⟨r₁, h₁⟩ := hform p₁ hp₁
@@ -92,7 +92,7 @@ theorem fst_eq_of_operationIndex_eq {n : ℕ} {hn : n ≤ C.k} {P : ROperationPa
 
 namespace Run
 
-variable {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {n : ℕ} {hk : n < C.k} {𝓡 : Φ.Run op hL s₀ K n hk.le} {ϱ : IndexedDensity C G (n + 1) hk}
+variable {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} {hk : n < C.k} {𝓡 : Φ.Run op hL s₀ K n hk.le} {ϱ : IndexedDensity C G (n + 1) hk}
 
 /-- **The term of the order `j` of the lineage agrees with the last one near `X`**: its label is that of the last term cut off in `X`, and its index is a part of the last one. -/
 structure AgreesNear (𝓡 : Φ.Run op hL s₀ K n hk.le) (ϱ : IndexedDensity C G (n + 1) hk) (i : ∀ j (hj : j ≤ n), (𝓡.after j hj).density.Index) (i' : ϱ.density.Index) (S : Finset (Site C.size)) (j : ℕ) (hj : j ≤ n) : Prop where
@@ -112,7 +112,7 @@ theorem AgreesNear.pred {i : ∀ j (hj : j ≤ n), (𝓡.after j hj).density.Ind
   have hpl : ∀ l, Density.OperationMarks.historyMark.PlainAt ((𝓡.fresh j hj).index l) := fun l ↦ by
     obtain ⟨π, hπ, hπi, -⟩ := (𝓡.isStepOf j hj).exists_index
     exact (IsStepChild.exists_formed (Φ := Φ) (K := K) ⟨(π l).2, hπ l, hπi l⟩).2.2
-  obtain ⟨r, ρ, hρ, -, hfirst, ⟨D, w, F, hF, 𝒜, S', hS', hweights, hkept, hform⟩, hidx', hmark⟩ := hop.exists_term (𝓡.isOperationOf j hj) hpl
+  obtain ⟨r, ρ, hρ, -, hfirst, ⟨D, w, F, hF, 𝒜, S', hS', hweights, hkept, -, hform⟩, hidx', hmark⟩ := hop.exists_term (𝓡.isOperationOf j hj) hpl
   -- the labels
   have hlab : ((𝓡.after (j + 1) hj).density.term (i (j + 1) hj)).label = ((𝓡.fresh j hj).formed l).1.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL (j + 1)) := congrArg (fun t : FormedTerm C G (j + 1) ↦ t.1.label) hform
   have hlab' : ((𝓡.fresh j hj).formed l).1.label = stepLabel d.T p.region p.R p.newΛ := congrArg (fun t : FormedTerm C G (j + 1) ↦ t.1.label) hd

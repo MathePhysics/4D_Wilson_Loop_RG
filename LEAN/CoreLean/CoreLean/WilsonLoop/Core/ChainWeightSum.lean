@@ -190,12 +190,12 @@ theorem operationIndex_eq_of_operationMark_eq {n : ℕ} {hn : n ≤ C.k} {ϱ : I
   · rw [ite_eq_right h6, ite_eq_right fun h7 ↦ h6 (h5.2 h7)]
 
 /-- **The count of an operation** (Core, the proof of `prop:summed-factors`, "An operation"). -/
-theorem IsWeightSummable.operation {n : ℕ} {hn : n ≤ C.k} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {ϱ ϱ' : IndexedDensity C G n hn} {W : ∀ i : ϱ.density.Index, (ϱ.density.term i).label.largeComponents → ℝ≥0∞}
-    (hW : IsWeightSummable ϱ W) (H : Φ.IsOperationOf hL (op n) s₀ ϱ ϱ') : IsWeightSummable ϱ' (operationWeight H W) := by
+theorem IsWeightSummable.operation {n : ℕ} {hn : n ≤ C.k} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {ϱ ϱ' : IndexedDensity C G n hn} {W : ∀ i : ϱ.density.Index, (ϱ.density.term i).label.largeComponents → ℝ≥0∞}
+    (hW : IsWeightSummable ϱ W) (H : Φ.IsOperationOf hL K op s₀ ϱ ϱ') : IsWeightSummable ϱ' (operationWeight H W) := by
   intro U
   -- the components and the region are those of the old term
   have hcomp : ∀ i' X, X ∈ (ϱ.density.term (H.part i').1).label.largeComponents → X ∈ (ϱ'.density.term i').label.largeComponents := fun i' X hX ↦ by
-    obtain ⟨hp, -, D, w, F, hF, 𝒜, S, hS, -, -, hform⟩ := H.part_spec i'
+    obtain ⟨hp, -, D, w, F, hF, 𝒜, S, hS, -, -, -, hform⟩ := H.part_spec i'
     have hlab : (ϱ'.density.term i').label = (ϱ.density.term (H.part i').1).label.rLabel (H.part i').2.2.choice (C.lt_L_mul_R_of_le_L hL n) := congrArg (fun t : FormedTerm C G n ↦ t.1.label) hform
     rw [hlab]
     exact Label.mem_largeComponents_rLabel.2 ⟨hX, by rw [hp]; exact notMem_empty X⟩

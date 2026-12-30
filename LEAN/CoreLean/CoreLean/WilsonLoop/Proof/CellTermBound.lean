@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LabelInterior
+public import CoreLean.WilsonLoop.Core.ReadsTerms
 public import CoreLean.WilsonLoop.Core.RealPairSpace
 public import CoreLean.WilsonLoop.Core.ThirdConfigRegular
 public import CoreLean.WilsonLoop.Core.TreatedCoupling
@@ -30,13 +31,6 @@ namespace CoreLean.WilsonLoop
 open Lattices RetainedSmallField Blocks CubeGrid _root_.CoreLean.GaugeGroup
 
 variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {n j : ℕ} {ℓ : Label C n} {hj : j ≤ C.k}
-
-/-- **The field `U` is regular inside the set `Y`**: on every set of points of `Ω_i`, `1 ≤ i ≤ n`, at a distance of at least `Ma_i` from the complement of `Y`, its plaquettes and its current
-have the bounds of `𝔘(α)` in the unit `a_i` (Core `eq:plaquette-regular`). -/
-def Label.IsRegularInside (ℓ : Label C n) (hG : G.LieInput) (Y : Finset (Site C.size)) (α : ℝ) (U : GField G C.size) : Prop :=
-  ∀ i, 1 ≤ i → i ≤ n → ∀ S ⊆ ℓ.Ω i, (∀ x ∈ S, ∀ y ∉ Y, C.M * C.L ^ i ≤ dinf x y) →
-    (∀ p ∈ plaquettesIn S, (plaqDev U p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2) ∧
-      ∀ b ∈ innerBondsIn S, ‖current (C.spacing 0 : ℂ) hG U.toConfig b.1 b.2‖ ≤ α / C.spacing i ^ 3
 
 /-- A field which is regular inside `Y` is regular near a cell of the layer `i ≥ 2` at a distance of at least `Ma_n` from the complement of `Y`. -/
 theorem Label.IsRegularInside.isRegularNearCell {hG : G.LieInput} {Y : Finset (Site C.size)} {α : ℝ} {U : GField G C.size} (h : ℓ.IsRegularInside hG Y α U) (hL : 13 ≤ C.L)

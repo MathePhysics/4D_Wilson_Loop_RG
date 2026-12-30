@@ -100,6 +100,40 @@ theorem Label.IsSmallOld.re_stageGaugeLog_le {ℓ : Label C n} {P : ROperationPa
   have h3 := mul_le_mul_of_nonneg_right hcard h0
   linarith only [hG₀, h2, h3]
 
+/-- **The lumped term at a real pair, the sum of its parts** (Core, `prop:lumped-real`): let the arguments of the boundary terms which count in the body and of the relic terms of the regions in `X` lie in their domains, let `e₁` and `e₂` bound the regular terms and the
+`𝐑`-terms of the old and of the new label in the body, let the Wilson part have a real part of at most `-𝔞 + e₃`, and let `e₄`, `e₅`, `e₆` bound the action outside the inner part, the gauge fixings, and the remainder of the denominator. Then
+`e^{Re 𝖥_X} ≤ exp(𝖪_n(X) + 𝖡_n(X) + ∑ e_i) e^{-𝔞} ∏ e^Ĉ`, with the product over the relic regions in `X`. -/
+theorem CoreTerm.exp_re_lumpedValue_le {t : CoreTerm C G n} {c : DensityConstants C G} {D : DensityCouplings N C} {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c D Sp) (hc : t.HasCountableBoundaryTerms) (hB₀ : 0 ≤ c.B₀) (hκ : kappaC + 1 ≤ c.κ)
+    {P' : Type*} {T' : TermAction N C P'} {ℓ' : Label C n} {g : ℕ → ℝ} {op : ℕ → ROperationParams} {γr : ℝ} {𝒳 : Finset (Finset (C.pi n t.label.ord_le).Idx)} (h𝒳 : t.label.AreSmallOld (op n).toOperationParams 𝒳) (hL : 28 ≤ C.L)
+    {R : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ} {X : Finset (C.pi n t.label.ord_le).Idx} (hX : X ∈ 𝒳) (hXl : X ∈ t.label.largeComponents) {𝒵 : t.label.BodyCentre (op n).toOperationParams G (c.stageNumbers g).cubeTest.hG} {f : t.ComponentForm} {x : t.Field} (hx : x ∈ t.history)
+    {U c₁ : GField G C.size} {φ : Finset (C.pi n t.label.ord_le).Idx → ComponentFields C n (op n).toOperationParams G} {H₁ H₂ H₃ : Form1 N C.size} {W : ComplexData N C.toScales} {V : GField G (C.cellNum n)}
+    (hbd : ∀ j : Fin n, ∀ Y ∈ t.label.boundaryDomains j, t.label.readingSet j.2 Y ((t.bFamily j).support Y) ⊆ t.label.bodyDomain X 0 →
+      (PairOn.ofCurrent (C.spacing 0) c.hG _ c₁.toConfig, 1, fun i : Fin (j + 1) ↦ t.formation.boundaryFields c.boundaryParams c₁ (i + 1)) ∈ (t.bFamily j).domain Y (t.fluct x) (t.pending x))
+    (hrel : ∀ r (hr : r ∈ t.label.relics), r.2 ⊆ (C.pi n t.label.ord_le).unionSites X →
+      (PairOn.ofCurrent (C.spacing 0) c.hG _ c₁.toConfig, 1, fun i : Fin r.1 ↦ t.formation.boundaryFields c.boundaryParams c₁ (i + 1)) ∈ t.relicArguments Sp r hr (t.fluct x) (t.pending x))
+    {𝔞 e₁ e₂ e₃ e₄ e₅ e₆ : ℝ}
+    (h₁ : ‖t.action.regularPartIn D t.label (C.spacing 0) c.hG (t.label.bodyDomain X 0) c₁.toConfig + t.action.rPartIn t.label (C.spacing 0) c.hG (t.label.bodyDomain X 0) c₁.toConfig‖ ≤ e₁)
+    (h₂ : ‖T'.regularPartIn D ℓ' (C.spacing 0) c.hG (t.label.bodyDomain X 0) U.toConfig + T'.rPartIn ℓ' (C.spacing 0) c.hG (t.label.bodyDomain X 0) U.toConfig‖ ≤ e₂)
+    (h₃ : (h𝒳.wilsonPart hL (c.stageNumbers g) R s X t.action.cutoff 𝒵 U.toConfig φ H₁ H₂ H₃).re ≤ -𝔞 + e₃)
+    (h₄ : ‖h𝒳.bodyOuterAction hL (c.stageNumbers g) R s X t.action.cutoff 𝒵 U.toConfig φ H₁ H₂ H₃‖ ≤ e₄)
+    (h₅ : ((h𝒳 X hX).stageGaugeLog hL (c.stageNumbers g) (𝒵.label X) (𝒵.label X).coord (fun j ↦ (c.historyTests.ε j).toReal) W).re ≤ e₅)
+    (h₆ : |t.label.boxRemainder (op n) X (c.stageNumbers g) (R X) s c.hG V| ≤ e₆) :
+    ENNReal.ofReal (Real.exp (t.lumpedValue D c T' ℓ' g op γr h𝒳 hL R s hX 𝒵 U c₁ φ H₁ H₂ H₃ (t.fluct x) (t.pending x) W V).re) ≤
+      ENNReal.ofReal (Real.exp (t.numbersCost c g op γr ((C.pi n t.label.ord_le).unionSites X) + t.boundaryCost c ((C.pi n t.label.ord_le).unionSites X) + (e₁ + e₂ + e₃ + e₄ + e₅ + e₆))) *
+        ENNReal.ofReal (Real.exp (-𝔞)) * ∏ r ∈ t.relicsIn X, t.relicSup Sp f ⟨X, hXl⟩ r ((f.split x).2 ⟨X, hXl⟩) := by
+  have hK := (le_abs_self _).trans (t.abs_attachedNumbers_le c g op γr (h𝒳 X hX))
+  have hBd := two_mul_norm_boundaryPartIn_le ht hc hB₀ hκ (h𝒳 X hX) hbd
+  have hBr := (Complex.re_le_norm _).trans (le_mul_of_one_le_left (norm_nonneg (t.action.boundaryPartIn t.label (C.spacing 0) c.hG (t.label.bodyDomain X 0) c₁.toConfig (t.fluct x) (t.pending x) (t.formation.boundaryFields c.boundaryParams c₁))) one_le_two)
+  have hr₁ := (Complex.re_le_norm _).trans h₁
+  have hr₂ := (neg_le_abs _).trans ((Complex.abs_re_le_norm _).trans h₂)
+  have hr₄ := (Complex.re_le_norm _).trans h₄
+  have hr₆ := (le_abs_self _).trans h₆
+  refine le_trans ?_ (mul_le_mul_right (exp_re_relicPartIn_le ⟨X, hXl⟩ hx hrel) _)
+  rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, ← ENNReal.ofReal_mul (by positivity), ← Real.exp_add, ← Real.exp_add]
+  refine ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 ?_)
+  simp only [CoreTerm.lumpedValue, CoreTerm.termsIn, Complex.add_re, Complex.sub_re, Complex.ofReal_re] at hr₁ hr₂ ⊢
+  linarith only [hK, hBd, hBr, hr₁, hr₂, h₃, hr₄, h₅, hr₆]
+
 end CoreLean.WilsonLoop
 
 end

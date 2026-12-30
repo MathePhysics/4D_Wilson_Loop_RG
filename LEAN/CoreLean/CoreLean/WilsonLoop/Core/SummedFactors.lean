@@ -30,7 +30,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 namespace StepFrame.Run
 
-variable {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k} {E₁ β' : ℝ} {𝔠 : CreditData} {n : ℕ}
+variable {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k} {E₁ β' : ℝ} {𝔠 : CreditData} {n : ℕ}
 
 /-- **The sums of the weights** (Core, the proof of `prop:summed-factors`), after the operations. The density of the order `0` has one term, without a region of large fields. -/
 theorem isWeightSummable_chainWeight (hΦ : Φ.IsSummedSystem op hL s₀ K heM₁ E₁ β' 𝔠) {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn) : ∀ (j : ℕ) (hj : j ≤ n), IsWeightSummable (𝓡.after j hj) (𝓡.chainWeight 𝔠.e j hj)
@@ -172,8 +172,8 @@ theorem HasSupportMovedMinimiser.exists_forSmall_isSummedSystem {r : ℝ} {L : �
     ∃ c₁ : ℝ, 0 < c₁ ∧ ∃ CS₀ : ℝ, 0 ≤ CS₀ ∧ ∀ cstar CS : ℝ, 0 < cstar → cstar ≤ c₁ → CS₀ ≤ CS → ForSmall D fun s C => ∀ (hL : 28 ≤ C.L) (hCL : C.L = L), C.M = M → C.eM = eM → s.κs ≤ 1 / 4 → (∀ i ≤ C.k, 516 * C.M * C.R i * C.L ^ i ≤ C.size) →
       ∀ Φ : StepFrame C G, (⟨Φ.c.r, Φ.c.minimiser⟩ : Σ r, MinimiserConstants G r C.L) = ⟨r, hCL ▸ K⟩ → Φ.c.eMc = eMc → Φ.c.eMc ≤ C.eM₂ → Φ.c.historyTests.UsesMeanTransports → Φ.IsFor s κ κ₀ E₀c cθ ch → Φ.c.B₀ = B₀ → Φ.K₁ = K₁ →
         (∀ j ≤ C.k, Φ.δd j ≤ Φ.c.historyTests.newDataConstant (max (s.ε j) (D.admissibleConstants.cascadeThreshold C.L s.ĝ j))) →
-        ∀ (op : ℕ → ROperationParams) (β M₀ : ℝ), s.κs ≤ β / 4 → Φ.IsOperationNumbers op D β M₀ aStar → ∀ (s₀ : ℝ), s₀ = c₉ * (C.M : ℝ)⁻¹ ^ 10 → ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k),
-        (∀ (n : ℕ) (hk : n < C.k) (𝓡 : Φ.Run op hL s₀ Kc n hk.le) (ϱ ϱ' : IndexedDensity C G (n + 1) hk), 𝓡.IsNext hk ϱ → Φ.IsOperationOf hL (op (n + 1)) s₀ ϱ ϱ' →
+        ∀ (op : ℕ → ROperationParams) (β M₀ : ℝ), s.κs ≤ β / 4 → Φ.IsOperationNumbers op D β M₀ aStar → ∀ (s₀ : LumpedNumbers), s₀.smallness = c₉ * (C.M : ℝ)⁻¹ ^ 10 → ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k),
+        (∀ (n : ℕ) (hk : n < C.k) (𝓡 : Φ.Run op hL s₀ Kc n hk.le) (ϱ ϱ' : IndexedDensity C G (n + 1) hk) (w : ℕ), 𝓡.IsNext hk ϱ → Φ.IsOperationOf hL Kc op s₀ ϱ ϱ' → Φ.IsConstructed w ϱ' →
           (∀ j (hj : j ≤ n), Φ.HasFactorBounds op Kc heM₁ E₁ β' ⟨cstar, 2 * D.p₁ - 14 * D.r, CS, 4 * D.r + 1⟩ (𝓡.after j hj) (𝓡.clocks j hj)) → 𝓡.HasSecondClassFactors heM₁ E₁ β' cstar (2 * D.p₁ - 14 * D.r) ϱ ϱ') →
         Φ.IsSummedSystem op hL s₀ Kc heM₁ E₁ β' ⟨cstar, 2 * D.p₁ - 14 * D.r, CS, 4 * D.r + 1⟩ := by
   obtain ⟨a₀, ha₀, H⟩ := hS.exists_forSmall_isCreditSystem hL28 hK hMc hc hcl hb hQ hsum hcb hδb hCb hbond hcs hcc hcoer hϱ hB hsM hlp hcomp hQ' hCα' hδ' ha₁ Kc

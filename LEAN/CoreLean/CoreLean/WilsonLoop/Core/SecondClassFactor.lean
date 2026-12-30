@@ -70,8 +70,8 @@ theorem MinimiserConstants.exists_secondClass_factor_le (hL28 : 28 ≤ L) (hK : 
     ∃ γ₀ > (0 : ℝ), ∀ (S : ParameterSystem) (ĝ : ℕ → ℝ), S.IsAdmissible a ĝ → S.M = M → ĝ S.k ≤ γ₀ → ∀ (hL : 28 ≤ S.L) (hSL : S.L = L) (Φ : StepFrame S.toCubeSystem G),
       (⟨Φ.c.r, Φ.c.minimiser⟩ : Σ r, MinimiserConstants G r S.L) = ⟨r, hSL ▸ K⟩ → Φ.c.eMc = eMc → Φ.c.eMc ≤ S.eM₂ → Φ.c.historyTests.UsesMeanTransports → S.κs ≤ 1 / 4 →
       Φ.IsFor (S.stepNumbers ĝ) κ κ₀ E₀c cθ ch → Φ.c.B₀ = B₀ → ∀ (op : ℕ → ROperationParams) (β : ℝ), Φ.IsOperationNumbers op a.thresholdData β M₀ aStar →
-      ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ S.mT + S.k) (n : ℕ) (_ : n < S.k) (s₀ : ℝ) {t u : FormedTerm S.toCubeSystem G (n + 1)} {R : Finset (S.pi (n + 1) t.1.label.ord_le).Idx → SignedPerm (Fin 4)} {ρ : t.1.label.RChoice},
-        t.1.HasAveragedData Φ.c.hr → (∀ q ∈ t.1.label.relics, q.1 < n + 1) → ρ.TreatsSmallOld (op (n + 1)).toOperationParams → Φ.IsOperationTermOf hL (op (n + 1)) s₀ t R ρ u → u.1.label.AreCutoffs u.1.action.cutoff →
+      ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ S.mT + S.k) (n : ℕ) (_ : n < S.k) (s₀ : LumpedNumbers) (D₀ : DensityCouplings N S.toCubeSystem) {t u : FormedTerm S.toCubeSystem G (n + 1)} {R : Finset (S.pi (n + 1) t.1.label.ord_le).Idx → SignedPerm (Fin 4)} {ρ : t.1.label.RChoice},
+        t.1.HasAveragedData Φ.c.hr → (∀ q ∈ t.1.label.relics, q.1 < n + 1) → ρ.TreatsSmallOld (op (n + 1)).toOperationParams → Φ.IsOperationTermOf hL Kc op s₀ D₀ t R ρ u → u.1.label.AreCutoffs u.1.action.cutoff →
         ∀ X : u.1.label.largeComponents, X.1 ∈ ρ.treated → X.1 ∉ ρ.first →
           Φ.factor op Kc heM₁ E₁ β' u X ≤ ENNReal.ofReal (Real.exp (-(T * Real.log (ĝ (n + 1) ^ (-2 : ℤ)) ^ (2 * a.p₁ - 14 * a.r)))) * leastMass u.2 (op (n + 1)) X (u.1.bareDensity Φ.c Φ.Sp u.2 X) := by
   have hr2 := a.two_le_r
@@ -87,7 +87,7 @@ theorem MinimiserConstants.exists_secondClass_factor_le (hL28 : 28 ≤ L) (hK : 
   have G₆ := a.eventually_forall_ref (Filter.eventually_mem_set.2 (Ioo_mem_nhdsGT one_pos))
   obtain ⟨γ₀, hγ₀, hγ₀₂, G₁, G₅, G₆⟩ := (eventually_mem_nhdsWithin.and ((Filter.eventually_mem_set.2 (Ioc_mem_nhdsGT (lt_min hγ₂ hγ₃))).and (G₁.and (G₅.and G₆)))).exists
   refine ⟨γ₀, hγ₀, ?_⟩
-  intro S ĝ hadm hSM hγ hL hSL Φ hΦK heMc hM₂ h𝔱 hκs hΦ hΦB op β hop heM₁ n hk s₀ t u R ρ hav hrel hρ hu hcut X hX hX1
+  intro S ĝ hadm hSM hγ hL hSL Φ hΦK heMc hM₂ h𝔱 hκs hΦ hΦB op β hop heM₁ n hk s₀ D₀ t u R ρ hav hrel hρ hu hcut X hX hX1
   subst hSL hSM
   have G₅ := G₅ hadm hγ
   have G₆ := G₆ hadm hγ
@@ -128,7 +128,7 @@ theorem MinimiserConstants.exists_secondClass_factor_le (hL28 : 28 ≤ L) (hK : 
     have h4 := pow_pos (hgp _ hk) 2
     rw [one_div]
     exact inv_anti₀ h3 (by linarith only [h2, h4])
-  obtain ⟨D, w, F, hF, 𝒜, Q, hQ, hwt, -, rfl⟩ := hu
+  obtain ⟨D, w, F, hF, 𝒜, Q, hQ, hwt, -, -, rfl⟩ := hu
   -- the counts of the new label
   have hcost := G₁ hadm hγ rfl rfl Φ.c n hk (by rw [← hdep]; have := hso.oldOrder_lt; simp only [OperationParams.oldOrder] at this; omega) (hΦ.ε_eq n hk.le) hΦB D hL R w F hF 𝒜 Q hQ op β' rfl hρ hrel hcell X.1 hX hX1
   rw [← hx, ← hg] at hcost

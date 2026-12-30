@@ -192,17 +192,17 @@ end Step
 
 section Operation
 
-variable {n : ℕ} {hn : n ≤ C.k} {P : ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {ϱ ϱ' : IndexedDensity C G n hn} {clk : Clocks ϱ}
+variable {n : ℕ} {hn : n ≤ C.k} {op : ℕ → ROperationParams} {K : StepConsts G} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {ϱ ϱ' : IndexedDensity C G n hn} {clk : Clocks ϱ}
 
 /-- **The clock after an operation**: a positive clock is the clock of the same component of the term from which the term is formed, on which the operation does not act. The components of the region of large fields are the same. -/
-theorem IsOperationClock.exists_of_pos (H : Φ.IsOperationOf hL P s₀ ϱ ϱ') (hpl : ∀ l, Density.OperationMarks.historyMark.PlainAt (ϱ.index l)) {i' : ϱ'.density.Index} {X : Finset (C.pi n hn).Idx} {b : ℕ} (hb : IsOperationClock P clk ϱ' i' X b) (hpos : 0 < b) :
-    ∃ i, clk i X b ∧ X ∉ ϱ.oldComponents P i ∧ (ϱ'.density.term i').label.largeComponents = (ϱ.density.term i).label.largeComponents ∧
-      ∃ ρ : (ϱ.density.term i).label.RChoice, ρ.treatable = ϱ.oldComponents P i ∧ (ϱ'.density.term i').label = (ϱ.density.term i).label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n) ∧
-        ∀ q : C.HistorySlot n hn, (∀ X ∈ ϱ.oldComponents P i, (q.1 : ℕ) + 1 = n → ¬q.sites ⊆ (C.pi n hn).unionSites X) → ϱ'.index i' q = ϱ.index i q := by
+theorem IsOperationClock.exists_of_pos (H : Φ.IsOperationOf hL K op s₀ ϱ ϱ') (hpl : ∀ l, Density.OperationMarks.historyMark.PlainAt (ϱ.index l)) {i' : ϱ'.density.Index} {X : Finset (C.pi n hn).Idx} {b : ℕ} (hb : IsOperationClock (op n) clk ϱ' i' X b) (hpos : 0 < b) :
+    ∃ i, clk i X b ∧ X ∉ ϱ.oldComponents (op n) i ∧ (ϱ'.density.term i').label.largeComponents = (ϱ.density.term i).label.largeComponents ∧
+      ∃ ρ : (ϱ.density.term i).label.RChoice, ρ.treatable = ϱ.oldComponents (op n) i ∧ (ϱ'.density.term i').label = (ϱ.density.term i).label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n) ∧
+        ∀ q : C.HistorySlot n hn, (∀ X ∈ ϱ.oldComponents (op n) i, (q.1 : ℕ) + 1 = n → ¬q.sites ⊆ (C.pi n hn).unionSites X) → ϱ'.index i' q = ϱ.index i q := by
   obtain ⟨p, hp, hidx, hb⟩ := hb
   split_ifs at hb with hc
   · exact absurd hb hpos.ne'
-  obtain ⟨r, ρ, -, htr, hfirst, ⟨D, w, F, hF, 𝒜, S, hS, hweights, hkept, hform⟩, hidx', -⟩ := IsOperationChild.exists_term H hpl ⟨p, rfl, hp, hidx⟩
+  obtain ⟨r, ρ, -, htr, hfirst, ⟨D, w, F, hF, 𝒜, S, hS, hweights, hkept, -, hform⟩, hidx', -⟩ := IsOperationChild.exists_term H hpl ⟨p, rfl, hp, hidx⟩
   have hlab : (ϱ'.density.term i').label = (ϱ.density.term p.1).label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n) := congrArg (fun t : FormedTerm C G n ↦ t.1.label) hform
   refine ⟨p.1, hb, hc, ?_, ρ, htr, hlab, hidx'⟩
   ext Y
@@ -210,7 +210,7 @@ theorem IsOperationClock.exists_of_pos (H : Φ.IsOperationOf hL P s₀ ϱ ϱ') (
   exact Label.mem_largeComponents_rLabel.trans ⟨fun h ↦ h.1, fun h ↦ ⟨h, by rw [hfirst]; exact notMem_empty Y⟩⟩
 
 /-- **The conditions of the clocks after an operation** (Core, the proof of `prop:large-field-factors`, step (2)). -/
-theorem Clocks.IsQuiet.operation (h : clk.IsQuiet) (H : Φ.IsOperationOf hL P s₀ ϱ ϱ') (hpl : ∀ l, Density.OperationMarks.historyMark.PlainAt (ϱ.index l)) (hn0 : 0 < n) : (IsOperationClock P clk ϱ').IsQuiet := by
+theorem Clocks.IsQuiet.operation (h : clk.IsQuiet) (H : Φ.IsOperationOf hL K op s₀ ϱ ϱ') (hpl : ∀ l, Density.OperationMarks.historyMark.PlainAt (ϱ.index l)) (hn0 : 0 < n) : (IsOperationClock (op n) clk ϱ').IsQuiet := by
   intro i' X b hX hb
   rcases Nat.eq_zero_or_pos b with rfl | hpos
   · exact ⟨hn0, fun h1 ↦ absurd h1 (lt_irrefl 0)⟩
@@ -228,12 +228,12 @@ theorem Clocks.IsQuiet.operation (h : clk.IsQuiet) (H : Φ.IsOperationOf hL P s�
       exact hXo (eq_of_mem_unionSites_of_mem_largeComponents hYm hXm (hqY hx) (hqX hx) ▸ hY)
 
 /-- **A component with a large clock on which the operation does not act is not free** (Core, the proof of `prop:large-field-factors`, step (2)). -/
-theorem Clocks.IsQuiet.exists_near (h : clk.IsQuiet) (hs : 100 * (C.M * C.R n * C.L ^ n) < C.size) (hP : P.toOperationParams.IsActive C n) (hw : P.width ≤ 103) {i : ϱ.density.Index} {X : Finset (C.pi n hn).Idx} {b : ℕ}
-    (hX : X ∈ (ϱ.density.term i).label.largeComponents) (hb : clk i X b) (hN : P.depth + 1 ≤ b) (hXo : X ∉ ϱ.oldComponents P i) :
+theorem Clocks.IsQuiet.exists_near (h : clk.IsQuiet) (hs : 100 * (C.M * C.R n * C.L ^ n) < C.size) (hP : (op n).toOperationParams.IsActive C n) (hw : (op n).width ≤ 103) {i : ϱ.density.Index} {X : Finset (C.pi n hn).Idx} {b : ℕ}
+    (hX : X ∈ (ϱ.density.term i).label.largeComponents) (hb : clk i X b) (hN : (op n).depth + 1 ≤ b) (hXo : X ∉ ϱ.oldComponents (op n) i) :
     ∃ X' ∈ (ϱ.density.term i).label.largeComponents, X' ≠ X ∧ ∃ c ∈ cover (C.pi n hn) (C.r n hn) X, ∃ c' ∈ cover (C.pi n hn) (C.r n hn) X', Near 311 c c' := by
   obtain ⟨hbn, hq⟩ := h i X b hX hb
   obtain ⟨hquiet, hmark⟩ := hq (by omega)
-  have hle : n + 1 - b ≤ P.toOperationParams.oldOrder n := by
+  have hle : n + 1 - b ≤ (op n).toOperationParams.oldOrder n := by
     unfold OperationParams.oldOrder
     omega
   have hquiet' := hquiet.mono hle
@@ -285,7 +285,7 @@ structure IsClockSystem (Φ : StepFrame C G) (op : ℕ → ROperationParams) (n 
 
 namespace Run
 
-variable {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn)
+variable {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn)
 
 include 𝓡 in
 /-- **The conditions of the clocks along a sequence of densities.** -/

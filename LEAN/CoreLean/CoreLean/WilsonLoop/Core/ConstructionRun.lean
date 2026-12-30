@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.OldOperationMarks
 public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.RegionFields
 public import CoreLean.WilsonLoop.Core.GammaLower
+public import CoreLean.WilsonLoop.Core.LumpedRelic
 public import CoreLean.WilsonLoop.Core.ROperationMean
 public import CoreLean.WilsonLoop.Core.ROperationNewTerm
 public import CoreLean.WilsonLoop.Core.StepLocality
@@ -166,10 +167,10 @@ section Operation
 variable {n : ℕ} {hn : n ≤ C.k}
 
 /-- **A term is the new term of an operation** (Core, `thm:r-operation`(i), (v)), for the orientations `r` and a choice `ρ` without a first class: a new term with the densities of the operation, which keeps the
-functions `φ_j` and the relic terms of the untreated components, and whose history set lies over the old one. -/
-def IsOperationTermOf (hL : 28 ≤ C.L) (P : ROperationParams) (s : ℝ) (t : FormedTerm C G n) (r : Finset (C.pi n t.1.label.ord_le).Idx → SignedPerm (Fin 4)) (ρ : t.1.label.RChoice) (u : FormedTerm C G n) : Prop :=
-  ∃ (D : t.2.ROperationData P) (w : t.2.RWeights P ρ) (F : t.2.RSpace P hL ρ → ℂ) (hF : Measurable F) (𝒜 : TermAction N C (ROperationData.RPending t.2 P ρ)) (S : Set (t.2.RSpace P hL ρ)) (hS : MeasurableSet S),
-    D.IsOperationWeights hL r (Φ.c.stageNumbers Φ.s.g) s w ∧ D.IsKept hL 𝒜 S ∧ u = ⟨D.rNewTerm hL r Φ.c w F hF 𝒜 S hS, D.rNewForm hL r Φ.c w F hF 𝒜 S hS⟩
+functions `φ_j` and the relic terms of the untreated components, whose history set lies over the old one, and whose relic terms of the components of the second class are their lumped terms (`IsLumped`), with the numbers `ν` and the couplings `D₀` of the density. -/
+def IsOperationTermOf (hL : 28 ≤ C.L) (K : StepConsts G) (op : ℕ → ROperationParams) (ν : LumpedNumbers) (D₀ : DensityCouplings N C) (t : FormedTerm C G n) (r : Finset (C.pi n t.1.label.ord_le).Idx → SignedPerm (Fin 4)) (ρ : t.1.label.RChoice) (u : FormedTerm C G n) : Prop :=
+  ∃ (D : t.2.ROperationData (op n)) (w : t.2.RWeights (op n) ρ) (F : t.2.RSpace (op n) hL ρ → ℂ) (hF : Measurable F) (𝒜 : TermAction N C (ROperationData.RPending t.2 (op n) ρ)) (S : Set (t.2.RSpace (op n) hL ρ)) (hS : MeasurableSet S),
+    D.IsOperationWeights hL r (Φ.c.stageNumbers Φ.s.g) ν w ∧ D.IsKept hL 𝒜 S ∧ D.IsLumped hL Φ ν K.𝔫.F.γr D₀ r 𝒜 S ∧ u = ⟨D.rNewTerm hL r Φ.c w F hF 𝒜 S hS, D.rNewForm hL r Φ.c w F hF 𝒜 S hS⟩
 
 /-- **The index of a part of the operation** (Core, `lem:operation-gluing`, the proof of `thm:r-operation`(iii), (iv)): that of the old term with the marks of the operation, and the trivial marks in the components of the
 first class. The orientation is recorded for the components of the second class only. -/
@@ -179,14 +180,14 @@ def operationIndex (ϱ : IndexedDensity C G n hn) (P : ROperationParams)
   else (ϱ.density.term p.1).label.operationIndex Density.OperationMarks.historyMark (ϱ.index p.1)
     (fun X => if X.1 ∈ p.2.2.choice.treated \ p.2.2.choice.first then p.2.1 X else 1, p.2.2) q
 
-/-- **A density is formed from another one by an operation** (Core, `thm:r-operation`(i), `def:r-operation`(iv), `eq:r-exponentiation`), with the parameters `P` and the smallness `s` of the boxes. Every term is the
+/-- **A density is formed from another one by an operation** (Core, `thm:r-operation`(i), `def:r-operation`(iv), `eq:r-exponentiation`), with the parameters `op` and the numbers `ν` of the lumped terms. Every term is the
 new term of a part of the operation without a first class with its index, every index of a part is the index of a term, and the integral against a term is the sum of the integrals against the parts with its
 index. -/
-structure IsOperationOf (hL : 28 ≤ C.L) (P : ROperationParams) (s : ℝ) (ϱ ϱ' : IndexedDensity C G n hn) : Prop where
-  exists_part : ∀ i', ∃ p, p.2.2.choice.first = ∅ ∧ ϱ'.index i' = operationIndex ϱ P p ∧ Φ.IsOperationTermOf hL P s (ϱ.formed p.1) p.2.1.extend p.2.2.choice (ϱ'.formed i')
-  exists_term : ∀ p, ∃ i', ϱ'.index i' = operationIndex ϱ P p
+structure IsOperationOf (hL : 28 ≤ C.L) (K : StepConsts G) (op : ℕ → ROperationParams) (ν : LumpedNumbers) (ϱ ϱ' : IndexedDensity C G n hn) : Prop where
+  exists_part : ∀ i', ∃ p, p.2.2.choice.first = ∅ ∧ ϱ'.index i' = operationIndex ϱ (op n) p ∧ Φ.IsOperationTermOf hL K op ν ϱ.density.couplings (ϱ.formed p.1) p.2.1.extend p.2.2.choice (ϱ'.formed i')
+  exists_term : ∀ p, ∃ i', ϱ'.index i' = operationIndex ϱ (op n) p
   integral_eq : ∀ i' (F : GField G (C.cellNum n) → ℝ), Measurable F → (∃ b, ∀ V, |F V| ≤ b) → (ϱ'.density.term i').complexIntegral (fun V ↦ (F V : ℂ)) =
-    ∑ᶠ p ∈ {p | operationIndex ϱ P p = ϱ'.index i'}, ((ϱ.density.rOperationMean P (ϱ.oldComponents P) hL (Φ.c.stageNumbers Φ.s.g) s Φ.c Φ.c.historyTests.𝔱).term p).complexIntegral fun V ↦ (F V : ℂ)
+    ∑ᶠ p ∈ {p | operationIndex ϱ (op n) p = ϱ'.index i'}, ((ϱ.density.rOperationMean (op n) (ϱ.oldComponents (op n)) hL (Φ.c.stageNumbers Φ.s.g) ν Φ.c Φ.c.historyTests.𝔱).term p).complexIntegral fun V ↦ (F V : ℂ)
   /-- (ii) The regular families and the coefficients are the old ones. -/
   couplings_eq : ϱ'.density.couplings = ϱ.density.couplings
   /-- (ii) The families of the lower scales are the old ones. -/

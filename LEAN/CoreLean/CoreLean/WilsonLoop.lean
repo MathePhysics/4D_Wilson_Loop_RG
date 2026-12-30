@@ -1924,6 +1924,7 @@ public import CoreLean.WilsonLoop.Core.LumpedActionReal
 public import CoreLean.WilsonLoop.Core.LumpedActionRealFirstOrder
 public import CoreLean.WilsonLoop.Core.LumpedActionSlice
 public import CoreLean.WilsonLoop.Core.LumpedActionWeights
+public import CoreLean.WilsonLoop.Core.LumpedRelic
 public import CoreLean.WilsonLoop.Core.LumpedTerm
 public import CoreLean.WilsonLoop.Core.LumpedTermParts
 public import CoreLean.WilsonLoop.Core.MarkedActivity
@@ -2406,6 +2407,7 @@ public import CoreLean.WilsonLoop.Core.ReadRegular
 public import CoreLean.WilsonLoop.Core.ReadRegularAlong
 public import CoreLean.WilsonLoop.Core.ReadWeights
 public import CoreLean.WilsonLoop.Core.ReadZ
+public import CoreLean.WilsonLoop.Core.ReadsTerms
 public import CoreLean.WilsonLoop.Core.RealBodyFields
 public import CoreLean.WilsonLoop.Core.RealForms
 public import CoreLean.WilsonLoop.Core.RealLandauPair
@@ -3606,6 +3608,7 @@ public import CoreLean.WilsonLoop.Core.WilsonPartNear
 public import CoreLean.WilsonLoop.Core.WilsonPartNumbers
 public import CoreLean.WilsonLoop.Core.WilsonPartReal
 public import CoreLean.WilsonLoop.Core.WilsonPartRealBound
+public import CoreLean.WilsonLoop.Core.WilsonPartRealSmall
 public import CoreLean.WilsonLoop.Core.WilsonTail
 public import CoreLean.WilsonLoop.Core.WilsonTailAgree
 public import CoreLean.WilsonLoop.Core.WilsonTailAtBody

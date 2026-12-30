@@ -32,13 +32,13 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 namespace StepFrame
 
 /-- The label of the new term of an operation has isolated relic regions if the old one has. -/
-theorem IsOperationTermOf.isolatedRelics {C : CubeSystem} {Φ : StepFrame C G} {n : ℕ} {hL : 28 ≤ C.L} {P : ROperationParams} {s : ℝ} {t u : FormedTerm C G n} {r : Finset (C.pi n t.1.label.ord_le).Idx → SignedPerm (Fin 4)} {ρ : t.1.label.RChoice}
-    (h : Φ.IsOperationTermOf hL P s t r ρ u) (ht : t.1.label.IsolatedRelics) : u.1.label.IsolatedRelics := by
-  obtain ⟨D, w, F, hF, 𝒜, S, hS, -, -, rfl⟩ := h
+theorem IsOperationTermOf.isolatedRelics {C : CubeSystem} {Φ : StepFrame C G} {n : ℕ} {hL : 28 ≤ C.L} {K : StepConsts G} {op : ℕ → ROperationParams} {s : LumpedNumbers} {D₀ : DensityCouplings N C} {t u : FormedTerm C G n} {r : Finset (C.pi n t.1.label.ord_le).Idx → SignedPerm (Fin 4)} {ρ : t.1.label.RChoice}
+    (h : Φ.IsOperationTermOf hL K op s D₀ t r ρ u) (ht : t.1.label.IsolatedRelics) : u.1.label.IsolatedRelics := by
+  obtain ⟨D, w, F, hF, 𝒜, S, hS, -, -, -, rfl⟩ := h
   exact Label.rLabel_isolatedRelics ρ (C.lt_L_mul_R_of_le_L hL n) ht
 
 /-- **The relic regions of the labels of a sequence of densities are isolated** (Core, `def:treated-components`(v)). -/
-theorem Run.isolatedRelics_after {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn) :
+theorem Run.isolatedRelics_after {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn) :
     ∀ j (hj : j ≤ n) (i : (𝓡.after j hj).density.Index), ((𝓡.after j hj).density.term i).label.IsolatedRelics
   | 0, hj, i => fun r hr ↦ absurd (((𝓡.after 0 hj).density.term i).label.relic_scale r hr) (by omega)
   | j + 1, hj, i => by
@@ -52,14 +52,14 @@ theorem Run.isolatedRelics_after {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ
 /-- **The bound of the density of a component of the second class** (Core, the proof of `lem:second-class-factor`, step (4)), for the density `ϱ'` which the operation forms from the fresh density `ϱ` of the order `n + 1` after the sequence `𝓡`: the density
 of the component `X` in the new term, with the numbers `e^Ĉ` of its relic regions and without the factor `e^{-a_X}`, is at most `exp(K(X) + B(X) + E(X) + C (N + 1) ℓ^e)`, with the numbers of `def:relative-factor` for `X` in the term before the operation and `N` the depth of the operation, times `exp(-(γ/8) ∑_j ∑_b tr A'_j(b)²)` times
 the density of the component `Z = Z_h ∩ X` of the term of the order `h` in the lineage, at the field `b` of this term under the field of the new term. -/
-def Run.HasSecondClassDensityBound {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {n : ℕ} {hk : n < C.k} (𝓡 : Φ.Run op hL s₀ K n hk.le)
+def Run.HasSecondClassDensityBound {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} {hk : n < C.k} (𝓡 : Φ.Run op hL s₀ K n hk.le)
     (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k) (E₁ β' γ CR e : ℝ) (ϱ ϱ' : IndexedDensity C G (n + 1) hk) : Prop :=
   ∀ (i : ∀ j (hj : j ≤ n), (𝓡.after j hj).density.Index) (i' : ϱ.density.Index) (i'' : ϱ'.density.Index), 𝓡.IsLineage i →
     ∀ (p : ((𝓡.after n le_rfl).formed (i n le_rfl)).1.label.StepTermIndex hk) (d : Φ.StepTermData hk K (𝓡.after n le_rfl).density.couplings ((𝓡.after n le_rfl).formed (i n le_rfl)) p), ϱ.formed i' = d.formed (Φ.stepFactor ϱ) →
       ∀ (D : (d.formed (Φ.stepFactor ϱ)).2.ROperationData (op (n + 1))) (r : Finset (C.pi (n + 1) (d.formed (Φ.stepFactor ϱ)).1.label.ord_le).Idx → SignedPerm (Fin 4)) (ρ : (d.formed (Φ.stepFactor ϱ)).1.label.RChoice)
         (w : (d.formed (Φ.stepFactor ϱ)).2.RWeights (op (n + 1)) ρ) (F : (d.formed (Φ.stepFactor ϱ)).2.RSpace (op (n + 1)) hL ρ → ℂ) (hF : Measurable F)
         (𝒜 : TermAction N C (ROperationData.RPending (d.formed (Φ.stepFactor ϱ)).2 (op (n + 1)) ρ)) (S : Set ((d.formed (Φ.stepFactor ϱ)).2.RSpace (op (n + 1)) hL ρ)) (hS : MeasurableSet S),
-        ρ.TreatsSmallOld (op (n + 1)).toOperationParams → ρ.first = ∅ → D.IsOperationWeights hL r (Φ.c.stageNumbers Φ.s.g) s₀ w → D.IsKept hL 𝒜 S →
+        ρ.TreatsSmallOld (op (n + 1)).toOperationParams → ρ.first = ∅ → D.IsOperationWeights hL r (Φ.c.stageNumbers Φ.s.g) s₀ w → D.IsKept hL 𝒜 S → D.IsLumped hL Φ s₀ K.𝔫.F.γr ϱ.density.couplings r 𝒜 S →
         ϱ'.formed i'' = ⟨D.rNewTerm hL r Φ.c w F hF 𝒜 S hS, D.rNewForm hL r Φ.c w F hF 𝒜 S hS⟩ →
         ∀ X : (D.rNewTerm hL r Φ.c w F hF 𝒜 S hS).label.largeComponents, X.1 ∈ ρ.treated → ∀ (hh : (op (n + 1)).oldOrder (n + 1) ≤ n) (b : ((𝓡.after n le_rfl).formed (i n le_rfl)).1.Field → ((𝓡.after _ hh).formed (i _ hh)).1.Field),
           Φ.UntreatedChain hL K ((C.pi (n + 1) (d.formed (Φ.stepFactor ϱ)).1.label.ord_le).unionSites X.1) ((𝓡.after _ hh).formed (i _ hh)) ((𝓡.after n le_rfl).formed (i n le_rfl)) b →
@@ -86,7 +86,7 @@ theorem MinimiserConstants.exists_hasSecondClassMass (hL28 : 28 ≤ L) (hK : K.I
     ∃ CM ≥ (0 : ℝ), ∃ γ₀ > (0 : ℝ), ∀ (S : ParameterSystem) (ĝ : ℕ → ℝ), S.IsAdmissible a ĝ → S.M = M → ĝ S.k ≤ γ₀ → ∀ (hL : 28 ≤ S.L) (hSL : S.L = L) (Φ : StepFrame S.toCubeSystem G),
       (⟨Φ.c.r, Φ.c.minimiser⟩ : Σ r, MinimiserConstants G r S.L) = ⟨r, hSL ▸ K⟩ → Φ.c.eMc ≤ S.eM₂ → Φ.c.historyTests.UsesMeanTransports → S.κs ≤ 1 / 4 →
       Φ.IsFor (S.stepNumbers ĝ) κ κ₀ E₀c cθ ch → Φ.c.B₀ = B₀ → ∀ (op : ℕ → ROperationParams) (β : ℝ), Φ.IsOperationNumbers op a.thresholdData β M₀ aStar →
-      ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ S.mT + S.k) (n : ℕ) (hk : n < S.k) (s₀ : ℝ) (𝓡 : Φ.Run op hL s₀ Kc n hk.le) (ϱ ϱ' : IndexedDensity S.toCubeSystem G (n + 1) hk), 𝓡.IsNext hk ϱ →
+      ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ S.mT + S.k) (n : ℕ) (hk : n < S.k) (s₀ : LumpedNumbers) (𝓡 : Φ.Run op hL s₀ Kc n hk.le) (ϱ ϱ' : IndexedDensity S.toCubeSystem G (n + 1) hk), 𝓡.IsNext hk ϱ →
         𝓡.HasSecondClassDensityBound heM₁ E₁ β' γ CR (4 * a.r + 1) ϱ ϱ' → 𝓡.HasSecondClassMass heM₁ E₁ β' CM (4 * a.r + 1) ϱ ϱ' := by
   classical
   have hL1 : 1 < L := by omega
@@ -173,12 +173,12 @@ theorem MinimiserConstants.exists_hasSecondClassMass (hL28 : 28 ≤ L) (hK : K.I
   have hrel := hrel i i' i'' hi p d hd
   have hsl : (ϱ.formed i').2.StateLocal := hnext.isConstructed.stateLocal i'
   have key : ∀ (u v : FormedTerm S.toCubeSystem G (n + 1)) (_ : u = d.formed (Φ.stepFactor ϱ)) (_ : ϱ'.formed i'' = v) (R : Finset (S.pi (n + 1) u.1.label.ord_le).Idx → SignedPerm (Fin 4)) (ρ : u.1.label.RChoice),
-      ρ.TreatsSmallOld (op (n + 1)).toOperationParams → ρ.first = ∅ → u.2.StateLocal → Φ.IsOperationTermOf hL (op (n + 1)) s₀ u R ρ v → ∀ X : v.1.label.largeComponents, X.1 ∈ ρ.treated →
+      ρ.TreatsSmallOld (op (n + 1)).toOperationParams → ρ.first = ∅ → u.2.StateLocal → Φ.IsOperationTermOf hL Kc op s₀ ϱ.density.couplings u R ρ v → ∀ X : v.1.label.largeComponents, X.1 ∈ ρ.treated →
       u.1.label.ExtendsIn ((𝓡.after _ hh).formed (i _ hh)).1.label ((S.pi (n + 1) hk).unionSites X.1) → Φ.UntreatedChain hL Kc ((S.pi (n + 1) hk).unionSites X.1) ((𝓡.after _ hh).formed (i _ hh)) ((𝓡.after n le_rfl).formed (i n le_rfl)) b →
       (S.pi _ (hh.trans hk.le)).unionSites Y = u.1.label.Z ((op (n + 1)).oldOrder (n + 1)) ∩ (S.pi (n + 1) hk).unionSites X.1 →
       leastMass v.2 (op (n + 1)) X (v.1.bareDensity Φ.c Φ.Sp v.2 X) ≤
         Φ.factor op Kc heM₁ E₁ β' ((𝓡.after _ hh).formed (i _ hh)) ⟨Y, hYm⟩ * ENNReal.ofReal (Real.exp ((CR + C₃ + (C₁ + C₂)) * ((op (n + 1)).depth + 1) * x ^ (4 * a.r + 1))) := by
-    rintro u v rfl hv R ρ hρ hρ1 hf ⟨D, w, F, hF, 𝒜, Q, hQ, hwt, hkept, rfl⟩ X hXt hA' hchain hY
+    rintro u v rfl hv R ρ hρ hρ1 hf ⟨D, w, F, hF, 𝒜, Q, hQ, hwt, hkept, hlump, rfl⟩ X hXt hA' hchain hY
     -- the costs of `X` against those of the old region
     have hXs := hρ X.1 hXt
     have ht := (𝓡.after_isConstructed n le_rfl).isStepDensity.isDensity.term (i n le_rfl)
@@ -197,7 +197,7 @@ theorem MinimiserConstants.exists_hasSecondClassMass (hL28 : 28 ≤ L) (hK : K.I
     refine (hchain.leastMass_bareDensity_treated_le d (Φ.stepFactor ϱ) ((𝓡.after_isConstructed n le_rfl).isStepDensity.isDensity.term (i n le_rfl)) hwt X hXt (by rw [hρ1]; exact notMem_empty _) rfl hN hcK (hρ X.1 hXt)
       (Label.step_isolatedRelics _ d.T.hLR (𝓡.isolatedRelics_after n le_rfl _)) hf (d.hasAveragedData_formed (𝓡.hasAveragedData_after n le_rfl _) _) ((𝓡.after_isConstructed _ hh).stateLocal _) hA'
       hγW (σ := fun _ ↦ ENNReal.ofReal (Real.exp B₁)) (fun m h1 h2 q hq ↦ ENNReal.ofReal_le_ofReal ((G₁ m h2 (hhm m h1)).2.1 q hq))
-      ⟨Y, hYm⟩ hY heM₁ (2 * (op ((op (n + 1)).oldOrder (n + 1))).aStar) (op ((op (n + 1)).oldOrder (n + 1))) (fun y z hz ↦ (hrel D R ρ w F hF 𝒜 Q hQ hρ hρ1 hwt hkept hv X hXt hh b hchain ⟨Y, hYm⟩ hY y z hz).trans (mul_le_mul' (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (hcost'.trans (hfac _)))) le_rfl))).trans ?_
+      ⟨Y, hYm⟩ hY heM₁ (2 * (op ((op (n + 1)).oldOrder (n + 1))).aStar) (op ((op (n + 1)).oldOrder (n + 1))) (fun y z hz ↦ (hrel D R ρ w F hF 𝒜 Q hQ hρ hρ1 hwt hkept hlump hv X hXt hh b hchain ⟨Y, hYm⟩ hY y z hz).trans (mul_le_mul' (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (hcost'.trans (hfac _)))) le_rfl))).trans ?_
     have hcard : #(Ico ((op (n + 1)).oldOrder (n + 1)) (n + 1)) = (op (n + 1)).depth := by rw [Nat.card_Ico]; omega
     have hκ : ∏ _m ∈ Ico ((op (n + 1)).oldOrder (n + 1)) (n + 1), ENNReal.ofReal (Real.exp B₁) = ENNReal.ofReal (Real.exp ((op (n + 1)).depth * B₁)) := by
       rw [prod_const, hcard, ← ENNReal.ofReal_pow (Real.exp_pos _).le, ← Real.exp_nat_mul]

@@ -37,7 +37,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 /-- **The factors of the components in which the operation fails** (Core, `lem:untreated-factor`, `eq:untreated-factor`), for the fresh density `ϱ` of the order `n + 1` after the sequence `𝓡`. Let `X` be a component of the term `i'` on
 which the operation may act, and let the terms `i j` of the orders `j ≤ n` be those from which `i'` is formed. Then `Z_h ∩ X` is a component of the region of large fields of `i h`, and
 `𝔗^rel(X; 1 - P_X) ≤ 𝔗^rel_h(Z_h ∩ X) exp(-c_⋆ ℓ^{p_⋆})` for every orientation of the box. -/
-def StepFrame.Run.HasUntreatedFactors {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {n : ℕ} {hk : n < C.k} (𝓡 : Φ.Run op hL s₀ K n hk.le)
+def StepFrame.Run.HasUntreatedFactors {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} {hk : n < C.k} (𝓡 : Φ.Run op hL s₀ K n hk.le)
     (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k) (E₁ β' cstar pstar : ℝ) (ϱ : IndexedDensity C G (n + 1) hk) : Prop :=
   ∀ (i : ∀ j (hj : j ≤ n), (𝓡.after j hj).density.Index) (i' : ϱ.density.Index), 𝓡.IsLineage i → Φ.IsStepChild K (Φ.stepFactor ϱ) (i n le_rfl) i' →
     ∀ X : (ϱ.density.term i').label.largeComponents, X.1 ∈ ϱ.oldComponents (op (n + 1)) i' → ∀ R : SignedPerm (Fin 4), ∃ hh : (op (n + 1)).oldOrder (n + 1) ≤ n,
@@ -64,7 +64,7 @@ theorem HasSupportMovedMinimiser.exists_untreatedFactor_le (hL28 : 28 ≤ L) (hK
       (⟨Φ.c.r, Φ.c.minimiser⟩ : Σ r, MinimiserConstants G r S.L) = ⟨r, hSL ▸ K⟩ → Φ.c.eMc = eMc → Φ.c.eMc ≤ S.eM₂ → Φ.c.historyTests.UsesMeanTransports → S.κs ≤ 1 / 4 →
       Φ.IsFor (S.stepNumbers ĝ) κ κ₀ E₀c cθ ch → Φ.c.B₀ = B₀ → ∀ (op : ℕ → ROperationParams) (β M₀ : ℝ), S.κs ≤ β / 4 → Φ.IsOperationNumbers op a.thresholdData β M₀ aStar →
       (∀ j ≤ S.k, Φ.δd j ≤ Φ.c.historyTests.newDataConstant (max (S.ε j) (a.cascadeThreshold S.L ĝ j))) →
-      ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ S.mT + S.k) (n : ℕ) (hk : n < S.k) (𝓡 : Φ.Run op hL (c₉ * (S.M : ℝ)⁻¹ ^ 10) Kc n hk.le) (ϱ : IndexedDensity S.toCubeSystem G (n + 1) hk), 𝓡.IsNext hk ϱ →
+      ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ S.mT + S.k) (n : ℕ) (hk : n < S.k) (s₀ : LumpedNumbers) (_ : s₀.smallness = c₉ * (S.M : ℝ)⁻¹ ^ 10) (𝓡 : Φ.Run op hL s₀ Kc n hk.le) (ϱ : IndexedDensity S.toCubeSystem G (n + 1) hk), 𝓡.IsNext hk ϱ →
         𝓡.HasUntreatedFactors heM₁ E₁ β' cStar (2 * a.p₁ - 14 * a.r) ϱ := by
   classical
   obtain ⟨a₀, ha₀, H₁⟩ := hS.exists_le_action_of_failsFirst hL28 hK hMc hc hb hQ hsum hcb hδb hCb hbond hcs hcc hcoer hϱ hB hsM hlp
@@ -85,7 +85,7 @@ theorem HasSupportMovedMinimiser.exists_untreatedFactor_le (hL28 : 28 ≤ L) (hK
   have G₆ := a.eventually_forall_ref (Filter.eventually_mem_set.2 (Ioo_mem_nhdsGT (lt_min one_pos (Real.exp_pos (-(a.p₀ + a.cascadeExponent L))))))
   obtain ⟨γ₀, hγ₀, hγ₀₁, G₂, G₃, G₄, G₅, G₆⟩ := (eventually_mem_nhdsWithin.and ((Filter.eventually_mem_set.2 (Ioc_mem_nhdsGT hγ₁)).and (G₂.and (G₃.and (G₄.and (G₅.and G₆)))))).exists
   refine ⟨cS, hcS, γ₀, hγ₀, ?_⟩
-  intro S ĝ hadm hSM hγ hL hSL Φ hΦK heMc hM₂ h𝔱 hκs hΦ hΦB op β M₀ hκβ hop hδd heM₁ n hk 𝓡 ϱ hnext i i' hi hi' X hX R
+  intro S ĝ hadm hSM hγ hL hSL Φ hΦK heMc hM₂ h𝔱 hκs hΦ hΦB op β M₀ hκβ hop hδd heM₁ n hk s₀ hs₀c 𝓡 ϱ hnext i i' hi hi' X hX R
   subst hSL hSM
   have G₂ := G₂ hadm hγ rfl rfl (n + 1) hk
   have G₃ := G₃ hadm hγ rfl (n + 1) hk
@@ -144,10 +144,10 @@ theorem HasSupportMovedMinimiser.exists_untreatedFactor_le (hL28 : 28 ≤ L) (hK
   have hcosts := hchain.costs_le (op := op) hXo rfl le_rfl le_rfl hself (hΦB ▸ hB₀) hE₁ hcell (fun m h1 h2 ↦ (hbn m h1 h2).1) (fun m hm h1 h2 ↦ (hbn m h1 h2).2.1 hm) X hXZ ⟨Y, hYm⟩ hY
   -- the mass
   have hterm := hnext.isConstructed.isStepDensity.isDensity.term i'
-  have hs₀ : 0 ≤ c₉ * (S.M : ℝ)⁻¹ ^ 10 := mul_nonneg hc.pos.le (by positivity)
+  have hs₀ : 0 ≤ s₀.smallness := hs₀c ▸ mul_nonneg hc.pos.le (by positivity)
   have hmass := hchain.weightedMass_le X hXo rfl (κ := fun _ ↦ ENNReal.ofReal (Real.exp B₁)) (fun m h1 h2 q hq ↦ ENNReal.ofReal_le_ofReal ((G₂ m h2 (hhm m h1)).2.1 q hq)) ⟨Y, hYm⟩ hY
     (Q₀ := op ((op (n + 1)).oldOrder (n + 1))) ((hop.aStar_eq _).trans (hop.aStar_eq _).symm) (heM₁ := heM₁) (hSs.stagesMinimal hXo hL) (R := R) (T := 2 * cS * x ^ (2 * a.p₁ - 14 * a.r))
-    ((hXo.isBoxWeightMeasurable (𝔫 := Φ.c.stageNumbers Φ.s.g) (heMc ▸ hSK) hcl hs₀ le_rfl R).isBoxMeasurable hSs) (fun m hm ↦ ?_) (fun m hm ↦ hgp _ (hm.le.trans hk)) (fun m hm ↦ ?_) (fun z _ ↦ ?_) fun z ψ hne V' Gj hV' hF U hU ↦ ?_
+    ((hXo.isBoxWeightMeasurable (𝔫 := Φ.c.stageNumbers Φ.s.g) (heMc ▸ hSK) hcl hs₀ hs₀c.le R).isBoxMeasurable hSs) (fun m hm ↦ ?_) (fun m hm ↦ hgp _ (hm.le.trans hk)) (fun m hm ↦ ?_) (fun z _ ↦ ?_) fun z ψ hne V' Gj hV' hF U hU ↦ ?_
   · -- the end
     have hprod := prod_cost_le (h := (op (n + 1)).oldOrder (n + 1)) (d := (op (n + 1)).depth) (T := 2 * cS * x ^ (2 * a.p₁ - 14 * a.r)) hB₁0 (κ := fun _ ↦ ENNReal.ofReal (Real.exp B₁)) (fun _ _ ↦ le_rfl)
       (c := fun m ↦ (81 * bn m + 2 * 104 ^ 4 * PolymerGrid.D7 * Φ.c.B₀ * 5 ^ 4 + E₁ * (2 * (CE + 1))) * ((S.L * (S.M * S.R (m + 1)) : ℕ) : ℝ) ^ 4 * 100 ^ 4)
@@ -228,7 +228,7 @@ theorem HasSupportMovedMinimiser.exists_untreatedFactor_le (hL28 : 28 ≤ L) (hK
       refine (hV'.apply_eq (F := fun W ↦ (ϱ.density.term i').label.stageData (op (n + 1)).toOperationParams X.1 Φ.c.hr W (op (n + 1)).depth (n + 1)) fun m hm _ ↦ isStageInvariant_stageData_apply_of_lt Φ.c.hr hm _ id).trans ?_
       exact (congrFun ((hav.hasAveragedData _).stageData_eq _ _ _) (n + 1)).trans (hav.data_self _)
     have hfin := G₁ S ĝ hadm rfl (hγ.trans hγ₀₁.2) hL rfl Φ.c hΦK heMc hM₂ h𝔱 Φ.s.g heM₁ (n + 1) (ϱ.density.term i').label (op (n + 1)) X.1 hXo hnum hκs ((hop.β_eq (n + 1)).symm ▸ hκβ) (op (n + 1)).β_le (hop.aStar_eq _) hdep
-      (fun j hj ↦ ?_) R V' ((hV'.isRegularData_stageLocalData_zero_iff hXo hL _ _).2 hreg') (hdata ▸ htest) U hU Gj hF
+      (fun j hj ↦ ?_) R V' ((hV'.isRegularData_stageLocalData_zero_iff hXo hL _ _).2 hreg') (hdata ▸ htest) U hU Gj (hs₀c ▸ hF)
     · rw [← hx] at hfin
       exact hfin
     · rw [hop.δ'_eq (n + 1) hk, StepNumbers.δ', AdmissibleConstants.opThreshold, couplingThreshold, hĝ, logInv_eq_log_zpow]

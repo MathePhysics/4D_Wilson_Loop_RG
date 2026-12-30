@@ -132,18 +132,18 @@ end DensityTerm.ComponentForm.ROperationData
 
 namespace StepFrame
 
-variable {Φ : StepFrame C G} {hL : 28 ≤ C.L} {op : ℕ → ROperationParams} {s : ℝ} {t u : FormedTerm C G n} {r : Finset (C.pi n t.1.label.ord_le).Idx → SignedPerm (Fin 4)} {ρ : t.1.label.RChoice} {Dc : DensityCouplings N C}
+variable {Φ : StepFrame C G} {hL : 28 ≤ C.L} {K : StepConsts G} {op : ℕ → ROperationParams} {s : LumpedNumbers} {D₀ : DensityCouplings N C} {t u : FormedTerm C G n} {r : Finset (C.pi n t.1.label.ord_le).Idx → SignedPerm (Fin 4)} {ρ : t.1.label.RChoice} {Dc : DensityCouplings N C}
 
 /-- A component of the new label is one of the old label, if there is no first class. -/
-theorem IsOperationTermOf.mem_largeComponents (h : Φ.IsOperationTermOf hL (op n) s t r ρ u) {X : Finset (C.pi n t.1.label.ord_le).Idx} (hX : X ∈ u.1.label.largeComponents) : X ∈ t.1.label.largeComponents := by
-  obtain ⟨D, w, F, hF, 𝒜, S, hS, -, -, rfl⟩ := h
+theorem IsOperationTermOf.mem_largeComponents (h : Φ.IsOperationTermOf hL K op s D₀ t r ρ u) {X : Finset (C.pi n t.1.label.ord_le).Idx} (hX : X ∈ u.1.label.largeComponents) : X ∈ t.1.label.largeComponents := by
+  obtain ⟨D, w, F, hF, 𝒜, S, hS, -, -, -, rfl⟩ := h
   exact ((Label.mem_largeComponents_rLabel (ρ := ρ) (hLR := C.lt_L_mul_R_of_le_L hL n)).1 hX).1
 
 /-- **A component on which the operation may not act keeps its factor** (Core, the proof of `prop:large-field-factors`, step (4)). -/
-theorem IsOperationTermOf.factor_le (h : Φ.IsOperationTermOf hL (op n) s t r ρ u) (ht : t.1.IsDensityTerm Φ.c Dc Φ.Sp) (hρ : ρ.TreatsSmallOld (op n).toOperationParams) (h8 : 8 ≤ (op n).width) (hrel : t.1.label.relicsAt n = ∅)
+theorem IsOperationTermOf.factor_le (h : Φ.IsOperationTermOf hL K op s D₀ t r ρ u) (ht : t.1.IsDensityTerm Φ.c Dc Φ.Sp) (hρ : ρ.TreatsSmallOld (op n).toOperationParams) (h8 : 8 ≤ (op n).width) (hrel : t.1.label.relicsAt n = ∅)
     (K : StepConsts G) (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k) (E₁ β' : ℝ) (X : u.1.label.largeComponents) (hX : X.1 ∈ t.1.label.largeComponents) (hXt : X.1 ∉ ρ.treated) :
     Φ.factor op K heM₁ E₁ β' u X ≤ Φ.factor op K heM₁ E₁ β' t ⟨X.1, hX⟩ := by
-  obtain ⟨D, w, F, hF, 𝒜, S, hS, hw, hk, rfl⟩ := h
+  obtain ⟨D, w, F, hF, 𝒜, S, hS, hw, hk, -, rfl⟩ := h
   refine (D.relativeFactor_rNewTerm_le ht hk hρ h8 hrel X hX hXt (θ := fun _ ↦ 1) (fun y ↦ ?_) op heM₁ Φ.s.g Φ.s.ĝ K.𝔫.F.γr E₁ β').trans (le_of_eq ?_)
   · rw [one_mul]
     exact ENNReal.coe_le_coe.2 (D.weight_rNewTerm_le (c := Φ.c) (F := F) (hF := hF) (𝒜 := 𝒜) (S := S) (hS := hS) hw X hXt y)
@@ -151,13 +151,13 @@ theorem IsOperationTermOf.factor_le (h : Φ.IsOperationTermOf hL (op n) s t r ρ
     rfl
 
 /-- **The factor of a component which the operation leaves untreated** (Core, the proof of `prop:large-field-factors`, step (4)): it is at most every bound of the old one with the weights `1 - P_X`, for all orientations of the box. -/
-theorem IsOperationTermOf.factor_le_of_untreated (h : Φ.IsOperationTermOf hL (op n) s t r ρ u) (ht : t.1.IsDensityTerm Φ.c Dc Φ.Sp) (hρ : ρ.TreatsSmallOld (op n).toOperationParams) (h8 : 8 ≤ (op n).width) (hrel : t.1.label.relicsAt n = ∅)
+theorem IsOperationTermOf.factor_le_of_untreated (h : Φ.IsOperationTermOf hL K op s D₀ t r ρ u) (ht : t.1.IsDensityTerm Φ.c Dc Φ.Sp) (hρ : ρ.TreatsSmallOld (op n).toOperationParams) (h8 : 8 ≤ (op n).width) (hrel : t.1.label.relicsAt n = ∅)
     (K : StepConsts G) (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k) (E₁ β' : ℝ) (X : u.1.label.largeComponents) (hX : X.1 ∈ t.1.label.largeComponents) (hXa : X.1 ∈ ρ.treatable) (hXt : X.1 ∉ ρ.treated) {B : ℝ≥0∞}
     (hB : ∀ R : SignedPerm (Fin 4), ENNReal.ofReal (Real.exp (t.1.numbersCost Φ.c Φ.s.g op K.𝔫.F.γr ((C.pi n t.1.label.ord_le).unionSites X.1) + t.1.boundaryCost Φ.c ((C.pi n t.1.label.ord_le).unionSites X.1) +
           t.1.cellCost Φ.c ((C.pi n t.1.label.ord_le).unionSites X.1) E₁ β' Φ.s.ĝ)) *
         weightedMass Φ.c Φ.Sp t.2 (op n) heM₁ (2 * (op n).aStar) Φ.s.g ⟨X.1, hX⟩ (fun x ψ ↦ ENNReal.ofReal (1 - t.1.operationAverageFactor (op n) hL (Φ.c.stageNumbers Φ.s.g) X.1 R s (t.2.replace ⟨X.1, hX⟩ x ψ))) ≤ B) :
     Φ.factor op K heM₁ E₁ β' u X ≤ B := by
-  obtain ⟨D, w, F, hF, 𝒜, S, hS, hw, hk, rfl⟩ := h
+  obtain ⟨D, w, F, hF, 𝒜, S, hS, hw, hk, -, rfl⟩ := h
   exact (D.relativeFactor_rNewTerm_le ht hk hρ h8 hrel X hX hXt
     (θ := fun x ↦ ((Fintype.card (SignedPerm (Fin 4)) : ℝ≥0)⁻¹ : ℝ≥0) * ∑ R : SignedPerm (Fin 4), ENNReal.ofReal (1 - t.1.operationAverageFactor (op n) hL (Φ.c.stageNumbers Φ.s.g) X.1 R s x))
     (D.weight_rNewTerm_le_mean (c := Φ.c) (F := F) (hF := hF) (𝒜 := 𝒜) (S := S) (hS := hS) hw X hXa hXt) op heM₁ Φ.s.g Φ.s.ĝ K.𝔫.F.γr E₁ β').trans (mul_weightedMass_mean_le _ _ _ _ _ _ _ _ _ hB)

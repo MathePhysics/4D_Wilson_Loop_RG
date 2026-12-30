@@ -29,11 +29,11 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 /-- **The masses of the densities of the components of the second class** (Core, the proof of `lem:second-class-factor`, steps (4), (5)), for the density `ϱ'` which the operation forms from the fresh density `ϱ` of the order `n + 1` after the sequence
 `𝓡`: with the notation of `StepFrame.Run.HasSecondClassFactors`, the density of `X` with the numbers of its relic regions and without the factor `e^{-a_X}` has at most the mass `𝔗^rel_h(Z_h ∩ X) exp(C (N + 1) ℓ^e)`, `N` the depth of the operation. -/
-def StepFrame.Run.HasSecondClassMass {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {n : ℕ} {hk : n < C.k} (𝓡 : Φ.Run op hL s₀ K n hk.le)
+def StepFrame.Run.HasSecondClassMass {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} {hk : n < C.k} (𝓡 : Φ.Run op hL s₀ K n hk.le)
     (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k) (E₁ β' CM e : ℝ) (ϱ ϱ' : IndexedDensity C G (n + 1) hk) : Prop :=
   ∀ (i : ∀ j (hj : j ≤ n), (𝓡.after j hj).density.Index) (i' : ϱ.density.Index) (i'' : ϱ'.density.Index), 𝓡.IsLineage i → Φ.IsStepChild K (Φ.stepFactor ϱ) (i n le_rfl) i' →
     ∀ (r : Finset (C.pi (n + 1) (ϱ.formed i').1.label.ord_le).Idx → SignedPerm (Fin 4)) (ρ : (ϱ.formed i').1.label.RChoice), ρ.TreatsSmallOld (op (n + 1)).toOperationParams → ρ.first = ∅ →
-      Φ.IsOperationTermOf hL (op (n + 1)) s₀ (ϱ.formed i') r ρ (ϱ'.formed i'') → ∀ X : (ϱ'.density.term i'').label.largeComponents, X.1 ∈ ϱ.oldComponents (op (n + 1)) i' → X.1 ∈ ρ.treated →
+      Φ.IsOperationTermOf hL K op s₀ ϱ.density.couplings (ϱ.formed i') r ρ (ϱ'.formed i'') → ∀ X : (ϱ'.density.term i'').label.largeComponents, X.1 ∈ ϱ.oldComponents (op (n + 1)) i' → X.1 ∈ ρ.treated →
         ∃ hh : (op (n + 1)).oldOrder (n + 1) ≤ n, ∃ Y : ((𝓡.after _ hh).density.term (i _ hh)).label.largeComponents,
           (C.pi _ (hh.trans hk.le)).unionSites Y.1 = (ϱ.density.term i').label.Z ((op (n + 1)).oldOrder (n + 1)) ∩ (C.pi (n + 1) hk).unionSites X.1 ∧
           leastMass (ϱ'.form i'') (op (n + 1)) X ((ϱ'.density.term i'').bareDensity Φ.c Φ.Sp (ϱ'.form i'') X) ≤
@@ -48,7 +48,7 @@ theorem MinimiserConstants.exists_hasSecondClassFactors (hL28 : 28 ≤ L) (hK : 
     ∃ γ₀ > (0 : ℝ), ∀ (S : ParameterSystem) (ĝ : ℕ → ℝ), S.IsAdmissible a ĝ → S.M = M → ĝ S.k ≤ γ₀ → ∀ (hL : 28 ≤ S.L) (hSL : S.L = L) (Φ : StepFrame S.toCubeSystem G),
       (⟨Φ.c.r, Φ.c.minimiser⟩ : Σ r, MinimiserConstants G r S.L) = ⟨r, hSL ▸ K⟩ → Φ.c.eMc = eMc → Φ.c.eMc ≤ S.eM₂ → Φ.c.historyTests.UsesMeanTransports → S.κs ≤ 1 / 4 →
       Φ.IsFor (S.stepNumbers ĝ) κ κ₀ E₀c cθ ch → Φ.c.B₀ = B₀ → ∀ (op : ℕ → ROperationParams) (β : ℝ), Φ.IsOperationNumbers op a.thresholdData β M₀ aStar →
-      ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ S.mT + S.k) (n : ℕ) (hk : n < S.k) (s₀ : ℝ) (𝓡 : Φ.Run op hL s₀ Kc n hk.le) (ϱ ϱ' : IndexedDensity S.toCubeSystem G (n + 1) hk) (w : ℕ), 𝓡.IsNext hk ϱ → Φ.IsConstructed w ϱ' →
+      ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ S.mT + S.k) (n : ℕ) (hk : n < S.k) (s₀ : LumpedNumbers) (𝓡 : Φ.Run op hL s₀ Kc n hk.le) (ϱ ϱ' : IndexedDensity S.toCubeSystem G (n + 1) hk) (w : ℕ), 𝓡.IsNext hk ϱ → Φ.IsConstructed w ϱ' →
         𝓡.HasSecondClassMass heM₁ E₁ β' CM (4 * a.r + 1) ϱ ϱ' → 𝓡.HasSecondClassFactors heM₁ E₁ β' cstar (2 * a.p₁ - 14 * a.r) ϱ ϱ' := by
   obtain ⟨γ₁, hγ₁, G₁⟩ := MinimiserConstants.exists_secondClass_factor_le hL28 hK hMc hb hlp Kc haS hac haa a M hp₀ hq₁ hp (cθ := cθ) (ch := ch) (κ := κ) hE₁ hB₀ hβ' hκ₀ hE₀c hM₀ (add_pos_of_nonneg_of_pos hcs one_pos)
   obtain ⟨γ₀, hγ₀, hγ₀₁, G₂, G₃⟩ := (eventually_mem_nhdsWithin.and ((Filter.eventually_mem_set.2 (Ioc_mem_nhdsGT hγ₁)).and ((a.exists_depth_mul_le (by omega : 1 < L) hp hCM one_pos).and (a.eventually_forall_log_ref (eventually_ge_atTop 1))))).exists
@@ -65,7 +65,7 @@ theorem MinimiserConstants.exists_hasSecondClassFactors (hL28 : 28 ≤ L) (hK : 
   have hx1 := G₃ hadm hγ (n + 1) hk
   have hdep : (op (n + 1)).depth = S.depth a ĝ (n + 1) := hop.depth (n + 1) hk _ _ (hΦ.s_eq ▸ ParameterSystem.isDepth_stepNumbers hso.isActive.isDepthStart (one_pos.trans_le hx1))
   have hĝ : Φ.s.ĝ = ĝ := congrArg StepNumbers.ĝ hΦ.s_eq
-  refine (G₁ S ĝ hadm hSM (hγ.trans hγ₀₁.2) hL hSL Φ hΦK heMc hM₂ h𝔱 hκs hΦ hΦB op β hop heM₁ n hk s₀ hav hrel hρ hu (hϱ'.isStepDensity.isDensity.term i'').cutoff X hXt (by rw [hρ1]; exact notMem_empty _)).trans ?_
+  refine (G₁ S ĝ hadm hSM (hγ.trans hγ₀₁.2) hL hSL Φ hΦK heMc hM₂ h𝔱 hκs hΦ hΦB op β hop heM₁ n hk s₀ _ hav hrel hρ hu (hϱ'.isStepDensity.isDensity.term i'').cutoff X hXt (by rw [hρ1]; exact notMem_empty _)).trans ?_
   refine (mul_le_mul' le_rfl hm).trans ?_
   rw [mul_left_comm, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]
   refine mul_le_mul' le_rfl (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 ?_))

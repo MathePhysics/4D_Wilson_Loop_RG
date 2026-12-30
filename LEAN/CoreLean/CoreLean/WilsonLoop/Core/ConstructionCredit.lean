@@ -111,7 +111,7 @@ def IsOperationChild (P : ROperationParams) {ϱ ϱ' : IndexedDensity C G n hn} (
 
 namespace Run
 
-variable {Φ op K} {hL : 28 ≤ C.L} {s₀ : ℝ} (𝓡 : Φ.Run op hL s₀ K n hn)
+variable {Φ op K} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} (𝓡 : Φ.Run op hL s₀ K n hn)
 
 /-- **The clocks of the components of the densities of a sequence** (Core, `def:component-sizes`(iv)). The density `ϱ_0` has no component. -/
 def clocks : ∀ j (hj : j ≤ n), Clocks (𝓡.after j hj)

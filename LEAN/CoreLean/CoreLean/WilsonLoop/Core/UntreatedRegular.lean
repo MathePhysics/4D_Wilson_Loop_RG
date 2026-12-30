@@ -116,16 +116,16 @@ theorem StepTermData.hasAveragedData_formed {n : ℕ} {hk : n < C.k} {K : StepCo
   exact GField.glue_of_notMem fun h' ↦ hb' (mem_sdiff.1 h').1
 
 /-- The new term of an operation has averaged data if the old one has. -/
-theorem IsOperationTermOf.hasAveragedData {n : ℕ} {hL : 28 ≤ C.L} {P : ROperationParams} {s : ℝ} {t u : FormedTerm C G n} {r : Finset (C.pi n t.1.label.ord_le).Idx → SignedPerm (Fin 4)} {ρ : t.1.label.RChoice}
-    (hρ : ρ.TreatsSmallOld P.toOperationParams) (h : Φ.IsOperationTermOf hL P s t r ρ u) (ht : t.1.HasAveragedData Φ.c.cubeTest.hr) : u.1.HasAveragedData Φ.c.cubeTest.hr := by
-  obtain ⟨D, w, F, hF, 𝒜, S, hS, -, -, rfl⟩ := h
+theorem IsOperationTermOf.hasAveragedData {n : ℕ} {hL : 28 ≤ C.L} {K : StepConsts G} {op : ℕ → ROperationParams} {s : LumpedNumbers} {D₀ : DensityCouplings N C} {t u : FormedTerm C G n} {r : Finset (C.pi n t.1.label.ord_le).Idx → SignedPerm (Fin 4)} {ρ : t.1.label.RChoice}
+    (hρ : ρ.TreatsSmallOld (op n).toOperationParams) (h : Φ.IsOperationTermOf hL K op s D₀ t r ρ u) (ht : t.1.HasAveragedData Φ.c.cubeTest.hr) : u.1.HasAveragedData Φ.c.cubeTest.hr := by
+  obtain ⟨D, w, F, hF, 𝒜, S, hS, -, -, -, rfl⟩ := h
   refine ⟨fun x ↦ (ht.hasAveragedData _).newData ρ (C.lt_L_mul_R_of_le_L hL n) _, fun x ↦ ?_⟩
   exact (congrFun (D.data_rNewTerm ..) n).trans <| Label.RChoice.newData_self_eq fun b hb ↦
     (congrFun₂ (ht.data_self _) b.1 b.2).trans (D.toBlock_basePoint_eq_of_notMem_region x hρ hb)
 
 namespace Run
 
-variable {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k}
+variable {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k}
 
 /-- **The data of the terms of a sequence of densities are averages off the domains** (Core, `def:step-regions`, `lem:step-term`, `thm:r-operation`). -/
 theorem hasAveragedData_after (𝓡 : Φ.Run op hL s₀ K n hn) : ∀ j (hj : j ≤ n) (i : (𝓡.after j hj).density.Index), ((𝓡.after j hj).density.term i).HasAveragedData Φ.c.cubeTest.hr
