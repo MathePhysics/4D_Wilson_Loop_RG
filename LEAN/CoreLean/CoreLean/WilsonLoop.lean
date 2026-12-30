@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Cluster.Occurrences
 public import CoreLean.WilsonLoop.Cluster.TreeGraph
 public import CoreLean.WilsonLoop.Cluster.Ursell
 public import CoreLean.WilsonLoop.Cluster.WeightSums
+public import CoreLean.WilsonLoop.Core.ActionCoefficientOne
 public import CoreLean.WilsonLoop.Core.ActionExtension
 public import CoreLean.WilsonLoop.Core.ActionFamily
 public import CoreLean.WilsonLoop.Core.ActionFirstOrder
