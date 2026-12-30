@@ -110,7 +110,10 @@ structure StepTermData (K : StepConsts G) (D : DensityCouplings N C) (t : Formed
   A₀ : ActStep (refStep T p.region p.R p.newΛ).P.hG 𝒲.𝔫.rM 𝒲.𝔫.F hj hmw hC (refStep T p.region p.R p.newΛ).seqDom.collarDomain 𝒲.𝔫.γ 𝒲.𝔫.CD
   γr_nonneg : 0 ≤ 𝒲.𝔫.F.γr
   innerSet_subset : (refStep T p.region p.R p.newΛ).innerSet p.newΛ ⊆ bStarO (refStep T p.region p.R p.newΛ).seqDom n
+  /-- The width `m` of the neighbourhoods `𝒳_Ω^{[m]}` of the weights of the components (Core, `def:component-weight`(iv)). -/
   m : ℕ
+  one_le_m : 1 ≤ m
+  two_mul_m_le : 2 * (m + 2) ≤ C.R (n + 1)
   M_le : (C.L + 9) * C.M₂ ≤ C.M
   F : t.1.stepTermField Φ.c t.2 T p.region p.R p.newΛ → ℂ
   measurable_F : Measurable F

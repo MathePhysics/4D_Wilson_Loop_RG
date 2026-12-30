@@ -11,6 +11,7 @@ with the kernels at a gauge field `V` in the place of the backgrounds of the ste
 
 * `StepFrame.StepTermData.outerFormAt`: the form of one step.
 * `StepFrame.OuterWeightChain`: the sum of the forms along the steps and operations.
+* `StepFrame.StepTermData.exp_outerFormAt_le`: the weight of one step.
 * `StepFrame.UntreatedChain.exists_outerWeightChain`: the sum exists for a component which the operations do not treat.
 * `StepFrame.OuterWeightChain.exp_le_outerGauss`: if every form is at least `½γ₀ ∑_b |A'_j(b)|²`, the exponential is at most a Gaussian weight of the outer variables.
 -/
@@ -77,11 +78,27 @@ theorem OuterWeightChain.le {n : ℕ} {ℓ : Label C n} {X : Finset (C.pi n ℓ.
   | step _ _ _ _ _ _ ih => exact ih.trans (Nat.le_succ _)
   | operation _ _ _ _ _ ih => exact ih
 
+/-- **The weight of one step at a gauge field**: if its form is at least `½γ₀ ∑_b |A'_j(b)|²`, the weight is at most `exp(-(γ/8) ∑_b tr A'_j(b)²)` for every `0 ≤ γ ≤ 2γ₀`, the sum over the bonds `𝖡^out_X` of the step for the component `X` of a later label. -/
+theorem StepTermData.exp_outerFormAt_le {hk : j < C.k} {Dc : DensityCouplings N C} {p : t.1.label.StepTermIndex hk} (d : Φ.StepTermData hk K Dc t p) (a : ℝ) {n : ℕ} {ℓ : Label C n} {X : Finset (C.pi n ℓ.ord_le).Idx} (hjn : j < n)
+    (Y : (d.formed a).1.label.largeComponents) (hY : (C.pi (j + 1) (d.formed a).1.label.ord_le).unionSites Y.1 = ℓ.Z (j + 1) ∩ (C.pi n ℓ.ord_le).unionSites X) {γ γ₀ : ℝ} (hγ : 0 ≤ γ) (hγγ : γ ≤ 2 * γ₀) {V : GField G C.size}
+    (y : t.1.stepTermField Φ.c t.2 d.T p.region p.R p.newΛ) (hV : 1 / 2 * γ₀ * outerMass d.T p.region p.R p.newΛ Y.1 (stepTermAout y) ≤ d.outerFormAt Y.1 V y) :
+    ENNReal.ofReal (Real.exp (-(1 / 2) * d.outerFormAt Y.1 V y)) ≤ ENNReal.ofReal (Real.exp (-(γ / 8) * ℓ.outerSquareSum X j hjn ((d.formed a).1.fluct y))) := by
+  have := d.isWide
+  refine ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 ?_)
+  have h3 : outerMass d.T p.region p.R p.newΛ Y.1 (stepTermAout y) = ∑ u : OuterIn d.T p.region p.R p.newΛ Y.1, ‖stepTermAout y u.1‖ ^ 2 :=
+    Finset.sum_subtype (p := fun u ↦ stepComp d.T p.region p.R p.newΛ (.inr (.inr u)) = Y.1) _ (fun u ↦ by simp) _
+  have h4 : 0 ≤ outerMass d.T p.region p.R p.newΛ Y.1 (stepTermAout y) := sum_nonneg fun _ _ ↦ sq_nonneg _
+  have h5 := (outerSquareSum_le (T := d.T) (R := p.R) d.isRegionStep.newΛ_eq hjn Y hY y).trans_eq h3.symm
+  have h6 := mul_le_mul_of_nonneg_left h5 (by linarith only [hγ] : 0 ≤ γ / 8)
+  have h7 := mul_le_mul_of_nonneg_right (by linarith only [hγγ] : γ / 8 ≤ 1 / 4 * γ₀) h4
+  have h8 : γ / 8 * ℓ.outerSquareSum X j hjn ((d.formed a).1.fluct y) ≤ 1 / 4 * γ₀ * outerMass d.T p.region p.R p.newΛ Y.1 (stepTermAout y) := h6.trans h7
+  linarith only [hV, h8]
+
 /-- **The weights of the outer variables at a gauge field are at most a Gaussian weight** (Core, the proof of `prop:lumped-real`, the kernels (K5)): if the form of every step is at least `½γ₀ ∑_b |A'_j(b)|²` at `V`, then `e^{-½ ∑_j ⟨A'_j, 𝔨(V) A'_j⟩}` is at most
 `exp(-(γ/8) ∑_j ∑_b tr A'_j(b)²)` for every `0 ≤ γ ≤ 2γ₀`. -/
 theorem OuterWeightChain.exp_le_outerGauss {n : ℕ} {ℓ : Label C n} {X : Finset (C.pi n ℓ.ord_le).Idx} {q : GField G C.size → t.1.Field → ℝ} (hc : Φ.OuterWeightChain hL K ℓ X t₀ t q) (hjn : j ≤ n)
     (hext : ℓ.ExtendsIn t.1.label ((C.pi n ℓ.ord_le).unionSites X)) {γ γ₀ : ℝ} (hγ : 0 ≤ γ) (hγγ : γ ≤ 2 * γ₀) {V : GField G C.size}
-    (hV : ∀ {i : ℕ} {u : FormedTerm C G i} {hk : i < C.k} {Dc : DensityCouplings N C} {p : u.1.label.StepTermIndex hk} (d : Φ.StepTermData hk K Dc u p) (Y : (stepLabel d.T p.region p.R p.newΛ).largeComponents), h ≤ i → i < n →
+    (hV : ∀ {i : ℕ} {u : FormedTerm C G i} {hk : i < C.k} {Dc : DensityCouplings N C} {p : u.1.label.StepTermIndex hk} (d : Φ.StepTermData hk K Dc u p) (Y : (stepLabel d.T p.region p.R p.newΛ).largeComponents), h ≤ i → i < j →
       ℓ.ExtendsIn (stepLabel d.T p.region p.R p.newΛ) ((C.pi n ℓ.ord_le).unionSites X) → (C.pi (i + 1) (stepLabel d.T p.region p.R p.newΛ).ord_le).unionSites Y.1 = ℓ.Z (i + 1) ∩ (C.pi n ℓ.ord_le).unionSites X →
       ∀ y, 1 / 2 * γ₀ * outerMass d.T p.region p.R p.newΛ Y.1 (stepTermAout y) ≤ d.outerFormAt Y.1 V y) (y : t.1.Field) :
     ENNReal.ofReal (Real.exp (-(1 / 2) * q V y)) ≤ ℓ.outerGauss X γ h j (t.1.fluct y) := by
@@ -91,21 +108,12 @@ theorem OuterWeightChain.exp_le_outerGauss {n : ℕ} {ℓ : Label C n} {X : Fins
     have hjn' : j < n := hjn
     revert y
     intro (y : t.1.stepTermField Φ.c t.2 d.T p.region p.R p.newΛ)
-    have h1 := ih hjn'.le (Label.ExtendsIn.of_step (hLR := d.T.hLR) hext) (oldPoint t.2 p.region (stepTermFibre y) (stepTermVout y))
+    have h1 := ih hjn'.le (Label.ExtendsIn.of_step (hLR := d.T.hLR) hext) (fun d' Y' hhi hij ↦ hV d' Y' hhi (hij.trans j.lt_succ_self)) (oldPoint t.2 p.region (stepTermFibre y) (stepTermVout y))
     rw [UntreatedChain.outerGauss_oldPoint d a y] at h1
     rw [Label.outerGauss_succ hc.le hjn', mul_add, Real.exp_add, ENNReal.ofReal_mul (Real.exp_pos _).le]
-    refine mul_le_mul' h1 (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 ?_))
-    have h2 := hV d Y hc.le hjn' hext hY y
-    have h3 : outerMass d.T p.region p.R p.newΛ Y.1 (stepTermAout y) = ∑ u : OuterIn d.T p.region p.R p.newΛ Y.1, ‖stepTermAout y u.1‖ ^ 2 :=
-      Finset.sum_subtype (p := fun u ↦ stepComp d.T p.region p.R p.newΛ (.inr (.inr u)) = Y.1) _ (fun u ↦ by simp) _
-    have h4 : 0 ≤ outerMass d.T p.region p.R p.newΛ Y.1 (stepTermAout y) := sum_nonneg fun _ _ ↦ sq_nonneg _
-    have h5 := (outerSquareSum_le (T := d.T) (R := p.R) d.isRegionStep.newΛ_eq hjn' Y hY y).trans_eq h3.symm
-    have h6 := mul_le_mul_of_nonneg_left h5 (by linarith only [hγ] : 0 ≤ γ / 8)
-    have h7 := mul_le_mul_of_nonneg_right (by linarith only [hγγ] : γ / 8 ≤ 1 / 4 * γ₀) h4
-    have h8 : γ / 8 * ℓ.outerSquareSum X j hjn' ((d.formed a).1.fluct y) ≤ 1 / 4 * γ₀ * outerMass d.T p.region p.R p.newΛ Y.1 (stepTermAout y) := h6.trans h7
-    linarith only [h2, h8]
+    exact mul_le_mul' h1 (d.exp_outerFormAt_le a hjn' Y hY hγ hγγ y (hV d Y hc.le j.lt_succ_self hext hY y))
   | @operation j t q P D r ρ w F hF 𝒜 Q hQ hS hc ih =>
-    refine (ih hjn (Label.ExtendsIn.of_rLabel (hLR := C.lt_L_mul_R_of_le_L hL j) hext hS) (D.basePoint y)).trans (le_of_eq ?_)
+    refine (ih hjn (Label.ExtendsIn.of_rLabel (hLR := C.lt_L_mul_R_of_le_L hL j) hext hS) hV (D.basePoint y)).trans (le_of_eq ?_)
     exact Label.outerGauss_congr fun m hm ↦ (congrFun (D.fluct_rNewTerm hL r Φ.c w F hF 𝒜 Q hQ y) (m + 1)).symm
 
 end StepFrame
