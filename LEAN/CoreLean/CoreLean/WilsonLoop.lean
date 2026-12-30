@@ -3086,6 +3086,7 @@ public import CoreLean.WilsonLoop.Core.StraightDeviation
 public import CoreLean.WilsonLoop.Core.StraightPlaquettes
 public import CoreLean.WilsonLoop.Core.StraightRows
 public import CoreLean.WilsonLoop.Core.StrictRoot
+public import CoreLean.WilsonLoop.Core.SubActionCoefficient
 public import CoreLean.WilsonLoop.Core.SuccessiveSequences
 public import CoreLean.WilsonLoop.Core.SummationNumbers
 public import CoreLean.WilsonLoop.Core.SummedFactors
