@@ -1807,6 +1807,7 @@ public import CoreLean.WilsonLoop.Core.LinkedClasses
 public import CoreLean.WilsonLoop.Core.LocDomainGrid
 public import CoreLean.WilsonLoop.Core.LocalAverages
 public import CoreLean.WilsonLoop.Core.LocalBlockMap
+public import CoreLean.WilsonLoop.Core.LocalBoxGauge
 public import CoreLean.WilsonLoop.Core.LocalDensity
 public import CoreLean.WilsonLoop.Core.LocalDeviationTest
 public import CoreLean.WilsonLoop.Core.LocalFactor
@@ -3275,6 +3276,7 @@ public import CoreLean.WilsonLoop.Core.TrivialLabelAction
 public import CoreLean.WilsonLoop.Core.TrivialLabelBackground
 public import CoreLean.WilsonLoop.Core.TrivialLabelMeasure
 public import CoreLean.WilsonLoop.Core.TrivialLandauBase
+public import CoreLean.WilsonLoop.Core.TrivialMove
 public import CoreLean.WilsonLoop.Core.TrivialMoveConditions
 public import CoreLean.WilsonLoop.Core.TrivialPairMembership
 public import CoreLean.WilsonLoop.Core.TrivialReads
