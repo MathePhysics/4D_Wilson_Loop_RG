@@ -59,22 +59,18 @@ def Label.IsRegularNearCell {C : CubeSystem} {n : ℕ} (ℓ : Label C n) {j : �
     ∀ q ∈ innerBondsIn (siteBox ((C.pi j hj).centre b) (12 * (C.M * C.L ^ (ℓ.cellLayer hj b - 1)))),
       ‖current (C.spacing 0 : ℂ) hG U.toConfig q.1 q.2‖ ≤ α / C.spacing (ℓ.cellLayer hj b - 1) ^ 3
 
-/-- **A field which is regular in the unit `a_p` about a point is smooth with its current on a cube about the point, at every scale `j < p`** (Core `sec:regular-values`,
-"The gauge of the cell", "The near part"): the cube has a half side of at most `3Ma_p`, and the bounds of the plaquettes and of the current are asked within `12Ma_p` of the point. -/
-theorem exists_isSmoothPair_siteBox (hG : G.LieInput) {L : ℕ} (hL : 49 ≤ L) :
-    ∃ (m₀ : ℕ) (c : ℝ) (Bt : ℝ → ℝ), 0 < c ∧ (∀ β, 0 ≤ Bt β) ∧ ∀ C : CubeSystem, C.L = L → L ^ m₀ ≤ C.M → ∀ {j p : ℕ}, j < p → p + 1 ≤ C.k → ∀ (y : Site C.size) {r₁ : ℕ},
+/-- **A field which is regular in the unit `a_p` about a point has a frame on a cube about the point** (Core `lem:box-gauge`, "The gauge of the cell"): the cube has a half side of at most `3Ma_p + 2a_0`, and the
+bounds of the plaquettes and of the current are asked within `12Ma_p` of the point. -/
+theorem exists_isBoxFrame_siteBox (hG : G.LieInput) {L : ℕ} (hL : 49 ≤ L) :
+    ∃ (m₀ : ℕ) (c : ℝ) (B' : ℝ → ℝ), 0 < c ∧ (∀ β, 0 ≤ B' β) ∧ ∀ C : CubeSystem, C.L = L → L ^ m₀ ≤ C.M → ∀ {p : ℕ}, 1 ≤ p → p + 1 ≤ C.k → ∀ (y : Site C.size) {r₁ : ℕ},
       r₁ ≤ 3 * (C.M * C.L ^ p) → ∀ {α : ℝ}, 0 ≤ α → C.M * α ≤ c → ∀ {U : GField G C.size},
       (∀ q ∈ plaquettesIn (siteBox y (12 * (C.M * C.L ^ p))), (plaqDev U q : ℝ) ≤ α * (C.spacing 0 / C.spacing p) ^ 2) →
       (∀ b ∈ innerBondsIn (siteBox y (12 * (C.M * C.L ^ p))), ‖current (C.spacing 0 : ℂ) hG U.toConfig b.1 b.2‖ ≤ α / C.spacing p ^ 3) →
-      ∀ β₁ β' : ℝ, 0 < β' → β' ≤ β₁ → β₁ < 1 → ∀ (βd : ℝ) {t : ℝ}, Bt β₁ * (C.M * α) ≤ t →
-      IsSmoothPair G j βd ((C.L : ℝ) ^ (p + 1 - j))⁻¹ t β' (PairOn.ofCurrent (C.spacing 0 : ℂ) hG (siteBox y r₁) U.toConfig) := by
+      ∀ β₁ : ℝ, 0 < β₁ → β₁ < 1 → ∃ v A, IsBoxFrame C.toScales G p β₁ (B' β₁ * (C.M * α)) (siteBox y (r₁ + 2)) U.toConfig v A := by
   obtain ⟨m₀, c, B, B', hc, hB, hBB', H⟩ := exists_boxGauge_of_mem_regularFields (G := G) hG (L := L) (by omega)
-  refine ⟨m₀, c, fun β => (L : ℝ) ^ 3 * (B' β + 1), hc, fun β => by have := hB.trans (hBB' β); positivity, ?_⟩
-  intro C hCL hM j p hjp hpk y r₁ hr₁w α hα hαc U hplaq hcur β₁ β' hβ' hβ'₁ hβ₁ βd t ht
-  have hB'0 : 0 ≤ B' β₁ := hB.trans (hBB' β₁)
+  refine ⟨m₀, c, B', hc, fun β => hB.trans (hBB' β), ?_⟩
+  intro C hCL hM p hp1 hpk y r₁ hr₁w α hα hαc U hplaq hcur β₁ hβ₁0 hβ₁
   have hMn : 0 < C.M := pow_pos C.L_pos _
-  have hM1 : (1 : ℝ) ≤ C.M := by exact_mod_cast hMn
-  obtain ⟨e, hp⟩ : ∃ e, p = j + 1 + e := ⟨p - (j + 1), by omega⟩
   obtain ⟨w, hw⟩ : ∃ w, w = C.M * C.L ^ p := ⟨_, rfl⟩
   have hw1 : 1 ≤ C.L ^ p := Nat.one_le_pow _ _ C.L_pos
   have hpw : C.L ^ p ≤ w := hw ▸ Nat.le_mul_of_pos_left _ hMn
@@ -143,9 +139,39 @@ theorem exists_isSmoothPair_siteBox (hG : G.LieInput) {L : ℕ} (hL : 49 ≤ L) 
   have hEq : EqOnBondsIn W ((SupportField.restrict W U).extend 1).toConfig U.toConfig := fun b hb => by
     have h1 := SupportField.extend_of_mem 1 (SupportField.restrict W U) hb
     exact congrArg (fun g : G.carrier => (g : (Matrix (Fin N) (Fin N) ℂ)ˣ)) h1
-  have hF := (hv.isBoxFrame β₁ (hβ'.trans_le hβ'₁) hβ₁).congr_field fun b hb => hEq b (bondsIn_mono hΛW hb)
+  have hF := (hv.isBoxFrame β₁ hβ₁0 hβ₁).congr_field fun b hb => hEq b (bondsIn_mono hΛW hb)
+  exact ⟨v, A, hF.mono hballΛ⟩
+
+/-- **A field which is regular in the unit `a_p` about a point is smooth with its current on a cube about the point, at every scale `j < p`** (Core `sec:regular-values`,
+"The gauge of the cell", "The near part"): the cube has a half side of at most `3Ma_p`, and the bounds of the plaquettes and of the current are asked within `12Ma_p` of the point. -/
+theorem exists_isSmoothPair_siteBox (hG : G.LieInput) {L : ℕ} (hL : 49 ≤ L) :
+    ∃ (m₀ : ℕ) (c : ℝ) (Bt : ℝ → ℝ), 0 < c ∧ (∀ β, 0 ≤ Bt β) ∧ ∀ C : CubeSystem, C.L = L → L ^ m₀ ≤ C.M → ∀ {j p : ℕ}, j < p → p + 1 ≤ C.k → ∀ (y : Site C.size) {r₁ : ℕ},
+      r₁ ≤ 3 * (C.M * C.L ^ p) → ∀ {α : ℝ}, 0 ≤ α → C.M * α ≤ c → ∀ {U : GField G C.size},
+      (∀ q ∈ plaquettesIn (siteBox y (12 * (C.M * C.L ^ p))), (plaqDev U q : ℝ) ≤ α * (C.spacing 0 / C.spacing p) ^ 2) →
+      (∀ b ∈ innerBondsIn (siteBox y (12 * (C.M * C.L ^ p))), ‖current (C.spacing 0 : ℂ) hG U.toConfig b.1 b.2‖ ≤ α / C.spacing p ^ 3) →
+      ∀ β₁ β' : ℝ, 0 < β' → β' ≤ β₁ → β₁ < 1 → ∀ (βd : ℝ) {t : ℝ}, Bt β₁ * (C.M * α) ≤ t →
+      IsSmoothPair G j βd ((C.L : ℝ) ^ (p + 1 - j))⁻¹ t β' (PairOn.ofCurrent (C.spacing 0 : ℂ) hG (siteBox y r₁) U.toConfig) := by
+  obtain ⟨m₀, c, B', hc, hB', H⟩ := exists_isBoxFrame_siteBox (G := G) hG hL
+  refine ⟨m₀, c, fun β => (L : ℝ) ^ 3 * (B' β + 1), hc, fun β => by have := hB' β; positivity, ?_⟩
+  intro C hCL hM j p hjp hpk y r₁ hr₁w α hα hαc U hplaq hcur β₁ β' hβ' hβ'₁ hβ₁ βd t ht
+  have hB'0 : 0 ≤ B' β₁ := hB' β₁
+  have hMn : 0 < C.M := pow_pos C.L_pos _
+  have hM1 : (1 : ℝ) ≤ C.M := by exact_mod_cast hMn
+  obtain ⟨e, hp⟩ : ∃ e, p = j + 1 + e := ⟨p - (j + 1), by omega⟩
+  obtain ⟨w, hw⟩ : ∃ w, w = C.M * C.L ^ p := ⟨_, rfl⟩
+  have hw1 : 1 ≤ C.L ^ p := Nat.one_le_pow _ _ C.L_pos
+  have hpw : C.L ^ p ≤ w := hw ▸ Nat.le_mul_of_pos_left _ hMn
+  obtain ⟨v, A, hF⟩ := H C hCL hM (p := p) (by omega) hpk y hr₁w hα hαc hplaq hcur β₁ (hβ'.trans_le hβ'₁) hβ₁
+  rw [← hw] at hr₁w hcur
+  obtain ⟨Λ, hΛ⟩ : ∃ Λ : Finset (Site C.size), Λ = siteBox y (r₁ + 2) := ⟨_, rfl⟩
+  rw [← hΛ] at hF
+  have hballΛ : siteBox y (r₁ + 2) ⊆ Λ := hΛ.ge
+  obtain ⟨W, hW⟩ : ∃ W : Finset (Site C.size), W = siteBox y (12 * w) := ⟨_, rfl⟩
+  rw [← hW] at hcur
+  have hΛW : Λ ⊆ W := by
+    rw [hΛ, hW]
+    exact siteBox_mono _ (by omega)
   obtain ⟨T, hT⟩ : ∃ T, T = B' β₁ * (C.M * α) := ⟨_, rfl⟩
-  beta_reduce at hF
   rw [← hT] at hF
   have hMα : 0 ≤ C.M * α := by positivity
   have hT0 : 0 ≤ T := hT ▸ mul_nonneg hB'0 hMα

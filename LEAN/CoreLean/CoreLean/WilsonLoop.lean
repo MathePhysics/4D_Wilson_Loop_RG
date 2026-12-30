@@ -1165,6 +1165,7 @@ public import CoreLean.WilsonLoop.Core.FinerGeometry
 public import CoreLean.WilsonLoop.Core.FinerMove
 public import CoreLean.WilsonLoop.Core.FinerNumbers
 public import CoreLean.WilsonLoop.Core.FinerPotentials
+public import CoreLean.WilsonLoop.Core.FinerRealTerm
 public import CoreLean.WilsonLoop.Core.FinerSecondOrder
 public import CoreLean.WilsonLoop.Core.FinerSum
 public import CoreLean.WilsonLoop.Core.FinerTerm
@@ -2045,6 +2046,7 @@ public import CoreLean.WilsonLoop.Core.NewTermVanishing
 public import CoreLean.WilsonLoop.Core.NormalisedWeight
 public import CoreLean.WilsonLoop.Core.NormsContinuous
 public import CoreLean.WilsonLoop.Core.ObjsIndependence
+public import CoreLean.WilsonLoop.Core.OctantGauge
 public import CoreLean.WilsonLoop.Core.OldActionTotals
 public import CoreLean.WilsonLoop.Core.OldBackgroundFields
 public import CoreLean.WilsonLoop.Core.OldBondsField
