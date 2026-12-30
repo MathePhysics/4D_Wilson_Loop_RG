@@ -4073,6 +4073,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Real
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.ShellComposition
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.SmoothStep
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Expansion
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Chord
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ChordDefect
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ExpIMul
@@ -4241,6 +4242,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Boun
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.ExpWeight
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Weighted
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.CircleAverage
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.CubeLineDeriv
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral.InnerProductSpace
