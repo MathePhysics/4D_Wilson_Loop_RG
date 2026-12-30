@@ -2145,6 +2145,7 @@ public import CoreLean.WilsonLoop.Core.OuterReality
 public import CoreLean.WilsonLoop.Core.OuterSecondEntry
 public import CoreLean.WilsonLoop.Core.OuterVanishing
 public import CoreLean.WilsonLoop.Core.OuterVariables
+public import CoreLean.WilsonLoop.Core.OuterWeightChain
 public import CoreLean.WilsonLoop.Core.PairAction
 public import CoreLean.WilsonLoop.Core.PairAnalytic
 public import CoreLean.WilsonLoop.Core.PairArgsClass
