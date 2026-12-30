@@ -16,7 +16,7 @@ under the isometries which preserve the grid of the scale, at the minimal config
 * `isSymmetric_initial`: the density `ϱ₀` is invariant.
 * `StepFrame.IsSymmetric.collectedCovariant`: the sums of the collected terms at the next scale are invariant under all isometries of its lattice.
 * `StepWorld.isSymmetricSum_last`: **the induction**: if the measures and the earlier sums are invariant, so is the sum of the last scale.
-* `StepFrame.HasStepWith`, `StepFrame.HasStep`: the conclusion of the step, for invariant densities, with given new families, and with some.
+* `StepFrame.HasStepWith`: the conclusion of the step, for invariant densities, with given new families.
 -/
 
 open Set Filter
@@ -187,10 +187,6 @@ def StepFrame.HasStepWith (Φ : StepFrame C G) (hk : n < C.k) (Rf : ∀ j (hj : 
     ∀ β βc : ℝ, Φ.IsCoefficient (ϱ.couplings.extend n 0 0 E Ec).E Φ.c.E₀ β (n + 1) hk₀ → Φ.IsCoefficient (ϱ.couplings.extend n 0 0 E Ec).Ec (Φ.c.Ec (n + 1)) βc (n + 1) hk₀ →
       ∃ ϱ' : Density C G (n + 1), ϱ'.couplings = ϱ.couplings.extend n β βc E Ec ∧ Φ.IsStepDensity Rf' ϱ' ∧ Φ.IsFresh hk Rf' ϱ' ∧
         ϱ.IsStepOf hk Φ.c.hr ((Φ.s.g n ^ 2)⁻¹ - (Φ.s.g (n + 1) ^ 2)⁻¹ - β - βc) ϱ' ∧ Φ.IsSymmetric Rf' ϱ'
-
-/-- **The conclusion of the step on an invariant density**: there are new families with this property. -/
-def StepFrame.HasStep (Φ : StepFrame C G) (hk : n < C.k) (Rf : ∀ j (hj : j ≤ C.k), RTermFamily N (C.pi j hj)) (ϱ : Density C G n) : Prop :=
-  ∃ E Ec Rf', Φ.HasStepWith hk Rf ϱ E Ec Rf'
 
 variable {E Ec : (hj : n + 1 ≤ C.k) → RegularFamily N (C.pi (n + 1) hj) (C.cells (n + 1) hj)} {Rf' : ∀ j (hj : j ≤ C.k), RTermFamily N (C.pi j hj)}
 

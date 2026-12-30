@@ -147,6 +147,8 @@ structure GroundStage {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpac
   εBF_pos : 0 < εBF
   Ct_pos : 0 < ref.Ct
   Cs_ge : 1 ≤ ref.Cs
+  reference : IsReferenceNumbers hG R₀ P₀ ref
+  stepData : StepDataExist hG R₀.L K.a₀v K.a₁v K.B₃ εBF
   crl_pos : 0 < crl
   cΓ_pos : 0 < cΓ
   cs_pos : 0 < cs
@@ -213,12 +215,12 @@ theorem exists_groundStage {G : GaugeGroup N} [CompactSpace G.carrier] [Connecte
     calc 2 ≤ 21 * R₀.L * 1 := by omega
       _ ≤ _ := Nat.mul_le_mul_left _ h1
   obtain ⟨r₀R, γR, c₅, cdl, Crm, hNew⟩ := FluctStepRead.exists_newR hG hGc conn simple R₀ P₀ hP₀ h28 hh hPG hSize hBox
-  obtain ⟨a, b, c, d, e, ha, hb, hc, hCt, hCs, hPol, -⟩ :=
-    Cover.polarisation_covering G hG hGc conn R₀ P₀ hP₀ (simple.simpleLie hG)
+  obtain ⟨a, b, c, d, e, ha, hb', hc, hCt, hCs, hPol, hCov, hInf⟩ :=
+    Cover.infinite_volume_coefficient G hG hGc conn R₀ P₀ hP₀ (simple.simpleLie hG)
   let ref : RefNumbers := ⟨a, b, c, d, e⟩
   -- the radius `r_M`
   obtain ⟨rM, hrM, hrG, HS⟩ := small_field_step G hG hGc conn (simple.simpleLie hG) R₀ L49 P₀ hP₀ hh hPG
-    ref ha hb hc hCt hCs hPol (1 / 4) (by norm_num) (by rw [hβb]; norm_num)
+    ref ha hb' hc hCt hCs hPol (1 / 4) (by norm_num) (by rw [hβb]; norm_num)
   obtain ⟨r, hr, hrM_eq⟩ : ∃ r : ℝ, G.IsLogRadius r ∧ rM = avgHoloRadius r R₀.L := by
     obtain ⟨r', hr', h⟩ := hrG
     have hLr : (Lr (hS R₀) : ℝ) = R₀.L := by have := SequenceAverages.L_eq (S := R₀); rw [Lr, ← this]
@@ -317,7 +319,7 @@ theorem exists_groundStage {G : GaugeGroup N} [CompactSpace G.carrier] [Connecte
       source_c := f4.trans ((min_le_right _ _).trans (min_le_left _ _)), size := HW mF (by omega), second := HSec mF (by omega), cA := cA, CA := CA, ref := ref, a₆ := a₆, b := b, C₁₈ := C₁₈, εBF := εBF
       crl := crl, cΓ := cΓ, cs := cs, γ₀ := γ₀, ν := ν, q := q, actGood := { hFa with cGam_le_bound := hFa.cGam_le_bound.trans ((min_le_right _ _).trans (min_le_left _ _)) }
       cGam_le := hFa.cGam_le_bound.trans (min_le_left _ _), cGam_F := hFa.cGam'_le.trans (hFa.cGam_le_bound.trans ((min_le_right _ _).trans (min_le_right _ _))), a₆_pos := ha₆, b_pos := hb, C₁₈_pos := hC₁₈
-      εBF_pos := hεBF, Ct_pos := hCt, Cs_ge := hCs, crl_pos := hcrl, cΓ_pos := hcΓ, cs_pos := hcs, γ₀_pos := hγ₀, ν_β := v1, βd_le := by rw [v1, hβb]; norm_num
+      εBF_pos := hεBF, Ct_pos := hCt, Cs_ge := hCs, reference := ⟨ha, hb', hc, hCt, hCs, hPol, hCov, hInf⟩, stepData := hSD, crl_pos := hcrl, cΓ_pos := hcΓ, cs_pos := hcs, γ₀_pos := hγ₀, ν_β := v1, βd_le := by rw [v1, hβb]; norm_num
       ν_ϱ := v6, ν_pairs := Hν, small := HS
       croot := croot, Kroot := Kroot, crep₅ := crep₅, crepdl := crepdl, Crep := Crep, crep := crep, cgau := cgau, Cgau := Cgau, ccls := ccls, cag := cag, roots := ⟨y1, y2, y3⟩, reps := y4, margin := y5, hasClass := y6
       cag_pos := y7, agree := y8, reads := exists_stepRead hGc conn h28 hP₀ hSize hBox hLh hh hpg

@@ -126,7 +126,7 @@ theorem ThresholdStage.exists_gamma_stepWorld {G : GaugeGroup N} [CompactSpace G
         ∀ ℓr : ℝ, (C.M : ℝ) ≤ ℓr ∧ ℓr ≤ Lattices.ellT C.L C.mT → ∀ 𝓕 : RelicClasses N C,
             ∀ (op : ℕ → ROperationParams) (s₀ : ℝ),
         ∃ (hα : ∀ i ≤ C.k, 0 < s.α₀ i ∧ 0 < s.α₁ i) (Φ : StepFrame C G), Φ.IsFor s κ κ₀ T.E₀c T.cθ
-            T.ch ∧ Φ.ℓr = ℓr ∧ Φ.Sp.relicFamilies = 𝓕 ∧
+            T.ch ∧ Φ.c.HasMinimiser S.K S.eMc ∧ Φ.ℓr = ℓr ∧ Φ.Sp.relicFamilies = 𝓕 ∧
           Φ.c.op = op ∧ Φ.c.boxSmallness = s₀ ∧ (∀ q, Φ.Sp.relicNumber q = relicCount C s.ĝ q.1) ∧
           ∀ n (hk : n < C.k), Φ.SeqAgree (.torus C.toScales C.eM C.eM_le_mT Φ.R₁ (n + 1) hk) ∧
             ∃ 𝒲 : StepWorld (Φ.withSeq (.torus C.toScales C.eM C.eM_le_mT Φ.R₁ (n + 1) hk)), 𝒲.consts = T.stepConsts C s ((T.collection C s hα).depth C) S.A.Br ∧ StepRegionNums 𝒲 hk b := by
@@ -230,7 +230,7 @@ theorem ThresholdStage.exists_gamma_stepWorld {G : GaugeGroup N} [CompactSpace G
       Ec_mono := fun i j hij hj => hs.ĝ_le_of_le hij hj
       ϱ_le := fun j hj => Real.rpow_le_one (b₁ j hj).1.le (hγ1 j hj) (by linarith only [hκ₀])
       collected := Hc γ hγ hc hs, weight := Hd γ hγ hd hs }
-  refine ⟨hα, T.frame s hα 𝓕 ℓr op s₀, T.frame_isFor s hα 𝓕 ℓr, rfl, rfl, rfl, rfl, fun _ => rfl,
+  refine ⟨hα, T.frame s hα 𝓕 ℓr op s₀, T.frame_isFor s hα 𝓕 ℓr, ⟨rfl, rfl⟩, rfl, rfl, rfl, rfl, fun _ => rfl,
     T.exists_stepWorld_of_facts Y s hα 𝓕 op s₀ hℓ hs hF ?_ hκs hM₂ hMM hsize hsizeR⟩
   exact
     { parts := fun n hn => Hh γ hγ hh hs rfl hn rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl

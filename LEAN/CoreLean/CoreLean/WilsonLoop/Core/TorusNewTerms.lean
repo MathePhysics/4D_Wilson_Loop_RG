@@ -17,6 +17,8 @@ makes equal to those of the first.
 
 * `StepConsts`, `StepWorld.consts`: the constants of the construction, one bundle for all tori.
 * `StepConsts.HasCorr`: the conditions on the constants under which the terms of two settings are compared.
+* `StepFrame.IsStepFamilies`: the new families are those of the step on the torus (`thm:step-density`(ii)).
+* `StepFrame.HasStep`: the conclusion of the step on an invariant density, with these families.
 
 ## Main Statements
 
@@ -101,6 +103,17 @@ theorem StepWorld.hasCorr {Φ : StepFrame C G} (𝒲 : StepWorld Φ) : 𝒲.cons
     have h1 := 𝒲.L_eq
     show 2 * (27 + 𝒲.R₀.L) * 𝒲.R₀.L ^ 𝒲.ν.mc ≤ 𝒲.R₀.L ^ C.eM
     rwa [← h1]
+
+/-- **The new families are those of the step on the torus** (Core, `thm:step-density`(ii)): `𝐄^{(n+1)}` is the family of `thm:small-field-step`, `𝐄^{(n+1)}_c` that of `thm:collected-step`, and `𝐑^{(n+1)}` that of
+`prop:step-r-family`, for the couplings `Dc` and the `𝐑`-terms `Rf` of the old density, over the reference sequence of the step and with the constants `K`. -/
+def StepFrame.IsStepFamilies {n : ℕ} (Φ : StepFrame C G) (hk : n < C.k) (Rf : ∀ j (hj : j ≤ C.k), RTermFamily N (C.pi j hj)) (K : StepConsts G) (Dc : DensityCouplings N C)
+    (E Ec : (hj : n + 1 ≤ C.k) → RegularFamily N (C.pi (n + 1) hj) (C.cells (n + 1) hj)) (Rf' : ∀ j (hj : j ≤ C.k), RTermFamily N (C.pi j hj)) : Prop :=
+  ∃ 𝒲 : StepWorld (Φ.withSeq (.torus C.toScales C.eM C.eM_le_mT Φ.R₁ (n + 1) hk)), 𝒲.consts = K ∧
+    ∃ 𝒯 : TorusStep 𝒲 hk Rf Dc, (∀ hj, E hj = 𝒯.E) ∧ (∀ hj, Ec hj = 𝒯.Ec) ∧ Rf' = newRf Rf (n + 1) hk 𝒯.Rn
+
+/-- **The conclusion of the step on an invariant density**: the families of the step on the torus have this property. -/
+def StepFrame.HasStep {n : ℕ} (Φ : StepFrame C G) (hk : n < C.k) (Rf : ∀ j (hj : j ≤ C.k), RTermFamily N (C.pi j hj)) (ϱ : Density C G n) : Prop :=
+  ∃ K E Ec Rf', Φ.IsStepFamilies hk Rf K ϱ.couplings E Ec Rf' ∧ Φ.HasStepWith hk Rf ϱ E Ec Rf'
 
 /-- **The conditions on the constants** under which the walks of the new `𝐑`-terms of two settings are compared (`lem:walk-locality-layers`), and the representatives of the pairs exist. -/
 structure StepConsts.HasWalks (K : StepConsts G) : Prop where

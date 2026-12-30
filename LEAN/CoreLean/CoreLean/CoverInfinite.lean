@@ -27,7 +27,8 @@ are summable, and the tail from `m` is at most `C_*M⁶C₉E₀e^{−x_m}`. The 
 of the corollary, that the limit is a coefficient in the sense of the definition, which admits real numbers, is
 proved under the hypothesis that the moments are real (FINDINGS F587).
 * `CoveringProperty`, `polarisation_covering_property`, `CoveringProperty.mono`, `polBeta`, `polC9`,
-  `IsRefCoefficient`, `infinite_volume_coefficient`. -/
+  `IsRefCoefficient`, `InfiniteVolumeProperty`, `infinite_volume_coefficient_of`,
+  `infinite_volume_coefficient`. -/
 
 open Set Filter Topology
 open scoped Matrix.Norms.L2Operator
@@ -122,13 +123,12 @@ def IsRefCoefficient (a₆ C₂₀ δ Ct Cs : ℝ) (S : SeqDom) {hG : G.LieInput
         Real.exp (-(min δ ((S.L : ℝ) ^ S.mM)⁻¹ / 4) * (ℓr / (4 * sp S.L S.k j)))
 
 open Classical in
-/-- **`cor:infinite-volume-coefficient`**, with `lem:polarisation-covering` and `prop:polarisation` at the same
-constants (see the module documentation). -/
-theorem infinite_volume_coefficient (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set Matˣ)) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good)
-    (hsimple : SimpleLie hG) :
-    ∃ a₆ C₂₀ δ Ct Cs : ℝ, 0 < a₆ ∧ 0 < C₂₀ ∧ 0 < δ ∧ 0 < Ct ∧ 1 ≤ Cs ∧
-    PolarisationProperty G hG R₀ P₀ a₆ C₂₀ δ Ct ∧ CoveringProperty G hG R₀ P₀ a₆ C₂₀ δ Ct Cs ∧
+/-- **The conclusion of `cor:infinite-volume-coefficient`** at the numbers `a₆`, `C₂₀`, `δ`, `Ct` of
+`prop_polarisation` and the number `C_*`: along a chain of tori, for families which agree on the small
+domains, the moments converge, with the rate `eq:infinite-volume-coefficient`, and the limit of real
+moments is a coefficient of every family with the reference length `½ℓ_m`. -/
+def InfiniteVolumeProperty (G : GaugeGroup N) (hG : G.LieInput) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L)
+    (a₆ C₂₀ δ Ct Cs : ℝ) : Prop :=
     ∀ (S : ℕ → SeqDom) (Q : ∀ m, PairSetting hG (S m)), (∀ m, (S m).L = R₀.L) → (∀ m, (Q m).P.SameNumbers P₀) →
       (∀ m, (Q m).P.ϱ ≤ (Q m).layer.ϱb) → (∀ m, 2 * (27 + (S m).L) * (S m).L ^ (Q m).mc ≤ (S m).L ^ (S m).mM) →
       (∀ m, (Q m).βd ≤ (Q m).P.βb) →
@@ -154,18 +154,20 @@ theorem infinite_volume_coefficient (G : GaugeGroup N) (hG : G.LieInput) (hGc : 
               (ellT (S m).L (S m).mT / (4 * sp (S m).L (S m).k j)))) ∧
         ((∀ m, (polBeta (S m) (Q m) (hj m) (P m)).im = 0) → βinf.im = 0 ∧
           ∀ m, IsRefCoefficient a₆ C₂₀ δ Ct Cs (S m) (Q m) (hj m) (c m) (F m) βinf.re
-            (ellT (S m).L (S m).mT / 2)) := by
-  obtain ⟨a₆, C₂₀, δ, Ct, Cs₀, ha₆, hC₂₀, hδ, hCt, hCs₀, hPP, hCov⟩ :=
-    polarisation_covering_property G hG hGc hconn R₀ P₀ hP₀ hsimple
+            (ellT (S m).L (S m).mT / 2))
+
+/-- **`cor:infinite-volume-coefficient` at given numbers**: if `prop:polarisation` holds at `a₆`, `C₂₀`, `δ`,
+`Ct` and `lem:polarisation-covering` with the number `C⁰_*`, then the corollary holds at the same numbers
+with `C_* = C⁰_*/(1 − e^{−2min{δ, 1}})`. -/
+theorem infinite_volume_coefficient_of {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L}
+    {a₆ C₂₀ δ Ct Cs₀ : ℝ} (hδ : 0 < δ) (hPP : PolarisationProperty G hG R₀ P₀ a₆ C₂₀ δ Ct)
+    (hCov : CoveringProperty G hG R₀ P₀ a₆ C₂₀ δ Ct Cs₀) :
+    InfiniteVolumeProperty G hG R₀ P₀ a₆ C₂₀ δ Ct (Cs₀ / (1 - Real.exp (-(2 * min δ 1)))) := by
   set μ := min δ 1 with hμ
   have hμ0 : 0 < μ := lt_min hδ one_pos
   set q := Real.exp (-(2 * μ)) with hq
   have hq0 : 0 ≤ q := (Real.exp_pos _).le
   have hq1 : q < 1 := Real.exp_lt_one_iff.2 (by linarith)
-  have hq1' : 0 < 1 - q := by linarith
-  have hCs : Cs₀ ≤ Cs₀ / (1 - q) := le_div_self (by linarith) hq1' (by linarith)
-  refine ⟨a₆, C₂₀, δ, Ct, Cs₀ / (1 - q), ha₆, hC₂₀, hδ, hCt, hCs₀.trans hCs, hPP,
-    CoveringProperty.mono (by linarith) hCs hCov, ?_⟩
   intro S Q hSL hSame hϱ hM hβd hc j hj1 hj c α₀ α₁ E₀ κ hα₀ hα₁ hE₀ hκ F hℓ hag P hexp
   have hκ₁ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ := by linarith
   -- the constants along the chain
@@ -319,6 +321,23 @@ theorem infinite_volume_coefficient (G : GaugeGroup N) (hG : G.LieInput) (hGc : 
           Cs₀ / (1 - q) * M ^ 6 * C9 * Real.exp (-(((S 0).L : ℝ) ^ m * x0)) := h
       _ ≤ Cs₀ / (1 - q) * M ^ 6 * C9 * Real.exp (-(δ₄ * (ellT (S m).L (S m).mT / 2 / (4 * a)))) :=
           mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (neg_le_neg hx)) hC0
+
+/-- **`cor:infinite-volume-coefficient`**, with `lem:polarisation-covering` and `prop:polarisation` at the same
+constants (see the module documentation). -/
+theorem infinite_volume_coefficient (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set Matˣ)) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good)
+    (hsimple : SimpleLie hG) :
+    ∃ a₆ C₂₀ δ Ct Cs : ℝ, 0 < a₆ ∧ 0 < C₂₀ ∧ 0 < δ ∧ 0 < Ct ∧ 1 ≤ Cs ∧
+    PolarisationProperty G hG R₀ P₀ a₆ C₂₀ δ Ct ∧ CoveringProperty G hG R₀ P₀ a₆ C₂₀ δ Ct Cs ∧
+    InfiniteVolumeProperty G hG R₀ P₀ a₆ C₂₀ δ Ct Cs := by
+  obtain ⟨a₆, C₂₀, δ, Ct, Cs₀, ha₆, hC₂₀, hδ, hCt, hCs₀, hPP, hCov⟩ :=
+    polarisation_covering_property G hG hGc hconn R₀ P₀ hP₀ hsimple
+  have hq0 := (Real.exp_pos (-(2 * min δ 1))).le
+  have hq1 : Real.exp (-(2 * min δ 1)) < 1 := Real.exp_lt_one_iff.2 (by linarith only [lt_min hδ one_pos])
+  have hCs : Cs₀ ≤ Cs₀ / (1 - Real.exp (-(2 * min δ 1))) :=
+    le_div_self (by linarith only [hCs₀]) (by linarith only [hq1]) (by linarith only [hq0])
+  exact ⟨a₆, C₂₀, δ, Ct, _, ha₆, hC₂₀, hδ, hCt, hCs₀.trans hCs, hPP,
+    CoveringProperty.mono (by linarith only [hCs₀]) hCs hCov, infinite_volume_coefficient_of hδ hPP hCov⟩
 
 end Cover
 end CoreLean

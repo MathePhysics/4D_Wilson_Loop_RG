@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.FrameMinimiser
 public import CoreLean.WilsonLoop.Core.StepBoundaryFamily
 public import CoreLean.WilsonLoop.Core.StepRegionPolymers
 public import CoreLean.WilsonLoop.Core.MinimiserOfBound
@@ -173,6 +174,9 @@ structure ActionStage (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) (κ 
   ref : RefNumbers
   Ct_pos : 0 < ref.Ct
   Cs_ge : 1 ≤ ref.Cs
+  reference : IsReferenceNumbers hG R₀ P₀ ref
+  inv_M_le : ((L ^ e : ℕ) : ℝ)⁻¹ ≤ ref.δ₆
+  stepData : StepDataExist hG R₀.L K.a₀v K.a₁v K.B₃ εBF
   rM_eq : 𝔫.rM = avgHoloRadius r L
   ᾱ₀ : ℝ
   ᾱ₁ : ℝ

@@ -249,7 +249,7 @@ theorem exists_stepWorld_of_facts [ConnectedSpace G.carrier] {Z : RegionAction S
       fieldClose := S.fieldClose _ _ rfl (by exact (T.consts s hα op s₀).heMc) rfl, c_bc_le :=
           S.c_bc_le, one_le_hS := S.one_le_hS, gridGood := S.gridGood, cGam_le :=
           S.cGam_le, γ_le := S.γ_le
-      wide := hwide, R27 := le_rfl, minB₃ := le_rfl, εBF_nonneg := S.εBF_pos.le, cloc_nonneg := S.cloc_pos.le, E' := S.E', steps := fun n => (pd_spec S).2.2.2.2.2.2.1 ▸ S.steps C.k n, E'_le := S.E'_le
+      wide := hwide, R27 := le_rfl, minB₃ := le_rfl, εBF_nonneg := S.εBF_pos.le, cloc_pos := S.cloc_pos, stepData := S.stepData, reference := S.reference, inv_M_le := S.inv_M_le, E' := S.E', steps := fun n => (pd_spec S).2.2.2.2.2.2.1 ▸ S.steps C.k n, E'_le := S.E'_le
       thr_c11 := fun n hn => (hF.thr n hn).1, thr_exp := fun n hn => (hF.thr n hn).2, thr_sharp := hF.thr_sharp, M_le_ℓr := hℓ.1
       ᾱ_le_collected := S.ᾱ_le_collected
       pn := T.pairNums hF hα 𝓕 ℓr _ (Nat.succ_le_of_lt (Nat.zero_lt_of_lt hk)), rn := T.newRNums hF hα 𝓕 ℓr _ hs, gain_le := fun n hn => by

@@ -148,6 +148,18 @@ def StepFrame.oldWeight (Φ : StepFrame C G) (n : ℕ) : ℝ :=
     (Φ.oldScales n).sup' h fun j => 2 ^ 31 * Real.sqrt N * (C.L : ℝ) ^ 3 * Φ.ρ.CJ / (Φ.ρ.c * min (Φ.ρ.ρ₀ j) (Φ.ρ.ρ₀ (j + 1)))
   else 1
 
+/-- **The numbers `ref` are those of the reference coefficients** (Core, `def:reference-coefficient`): `prop:polarisation`, `lem:polarisation-covering` and `cor:infinite-volume-coefficient` hold at them,
+with one number `C_*`. So the limit of the real moments along a chain of tori is a coefficient in the sense of `StepFrame.IsCoefficient`. -/
+structure IsReferenceNumbers {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) (ref : RefNumbers) : Prop where
+  a₆_pos : 0 < ref.a₆
+  C₂₀_pos : 0 < ref.C₂₀
+  δ₆_pos : 0 < ref.δ₆
+  Ct_pos : 0 < ref.Ct
+  one_le_Cs : 1 ≤ ref.Cs
+  polarisation : Cover.PolarisationProperty G hG R₀ P₀ ref.a₆ ref.C₂₀ ref.δ₆ ref.Ct
+  covering : Cover.CoveringProperty G hG R₀ P₀ ref.a₆ ref.C₂₀ ref.δ₆ ref.Ct ref.Cs
+  infiniteVolume : Cover.InfiniteVolumeProperty G hG R₀ P₀ ref.a₆ ref.C₂₀ ref.δ₆ ref.Ct ref.Cs
+
 /-- **The numbers and the potentials common to all the steps of a frame.** -/
 structure StepWorld (Φ : StepFrame C G) where
   /-- The sequence which carries the constants of the blocking factor. -/
@@ -289,7 +301,9 @@ structure StepWorld (Φ : StepFrame C G) where
   R27 : 27 ≤ Φ.R₁
   minB₃ : Φ.c.minimiser.B₃ ≤ B₃
   εBF_nonneg : 0 ≤ εBF
-  cloc_nonneg : 0 ≤ cloc
+  cloc_pos : 0 < cloc
+  /-- The data of a step exist at these numbers. -/
+  stepData : StepDataExist Φ.c.hG R₀.L Φ.c.a₀v Φ.c.a₁v B₃ εBF
   /-- **The conclusions of `thm:small-field-step`** for the potentials, and the bound of the new terms with the rate `(23/20)κ`. -/
   E' : ℝ
   steps : ∀ n, (pots n).IsStepFamily Φ.Q₀.Br E'
@@ -301,6 +315,9 @@ structure StepWorld (Φ : StepFrame C G) where
     (𝔫.C₁₀ * (5 / 3 * Φ.s.ϑ n) * ((C.L : ℝ) ^ C.eM) ^ 𝔫.q)) Φ.c.κ C.L ((C.L : ℝ) ^ C.eM) (3 / 5 * (5 / 3 * Φ.s.ϑ n / Φ.s.g n)) 0 ≤ PolymerGrid.c7 * Real.exp (-(15 / 4 * Φ.c.κ))
   /-- The torus of the reference coefficients is larger than a block. -/
   M_le_ℓr : ((C.L ^ C.eM : ℕ) : ℝ) ≤ Φ.ℓr
+  /-- The numbers of the reference coefficients, and `M⁻¹ ≤ δ₆` (`def:block-size`), by which their rate `¼min{δ₆, M⁻¹}` is the rate `(4M)⁻¹` of the Core. -/
+  reference : IsReferenceNumbers Φ.c.hG R₀ P₀ Φ.ref
+  inv_M_le : ((C.L ^ C.eM : ℕ) : ℝ)⁻¹ ≤ Φ.ref.δ₆
   /-- The conditions of `thm:collected-step`: the radii, the rate, and the bounds of the second family. -/
   ᾱ_le_collected : Φ.c.ᾱ₀ ≤ collectedRadius Φ.c.hG connected simple R₀ P₀ good ∧ Φ.c.ᾱ₁ ≤ collectedRadius Φ.c.hG connected simple R₀ P₀ good
   /-- The numbers of the pairs of a step, with their conditions. -/
@@ -312,6 +329,8 @@ structure StepWorld (Φ : StepFrame C G) where
 namespace StepWorld
 
 variable {Φ : StepFrame C G} (𝒲 : StepWorld Φ)
+
+theorem cloc_nonneg : 0 ≤ 𝒲.cloc := 𝒲.cloc_pos.le
 
 include 𝒲 in
 theorem E₀_le : Φ.c.E₀ ≤ Real.exp (9 / 4 * Φ.c.κ) * Φ.c.E₀ :=
@@ -367,12 +386,18 @@ variable {𝒲}
 abbrev Torus.geo {n : ℕ} (𝒯 : 𝒲.Torus n) : StepGeometry Φ.c.hG 𝒲.R₀ 𝒲.P₀ 𝒲.ν Φ.c.κ Φ.c.ᾱ₀ Φ.c.a₀v Φ.c.a₁v 𝒲.B₃ 𝒲.εBF 𝒲.cloc C.k n C.eM :=
   𝒯.isSupport.toStepGeometry 𝒲.L_eq Φ.Q₀ 𝒲.numbers 𝒯.OD 𝒯.isLeast
 
+@[simp]
+theorem Torus.geo_S {n : ℕ} (𝒯 : 𝒲.Torus n) : 𝒯.geo.S = Φ.D₀.toSeqDom := rfl
+
 end StepWorld
 
 /-- **The step on the torus** with the regular terms and the coefficients of the couplings `Dc` and the `𝐑`-terms `Rf`. -/
 structure TorusStep {Φ : StepFrame C G} (𝒲 : StepWorld Φ) {n : ℕ} (hk : n < C.k) (Rf : ∀ j (hj : j ≤ C.k), RTermFamily N (C.pi j hj)) (Dc : DensityCouplings N C) extends 𝒲.Torus n where
   trivial : toTorus.geo.D.U = fun _ _ => 1
   isTorus : toTorus.geo.IsTorus
+  /-- The data are those of the trivial background, and the domain of the walks is the torus. -/
+  ε₁_eq : toTorus.geo.D.ε₁ = 0
+  ΩD_eq : toTorus.ΩD = Set.univ
   /-- The minimal configurations for small data are representatives over themselves (`prop:localised-action`, the last paragraph). -/
   selfReps : SelfReps toTorus.geo Φ.c.ᾱ₀ Φ.c.ᾱ₁
   /-- The couplings of the first family, and of the sum of the two families. -/
@@ -396,6 +421,9 @@ structure TorusStep {Φ : StepFrame C G} (𝒲 : StepWorld Φ) {n : ℕ} (hk : n
   cut₀ : ∀ b s, X₀.cut.χ b s = if s < Φ.s.ϑ n then 1 else 0
   cut₁ : ∀ b s, X₁.cut.χ b s = if s < Φ.s.ϑ n then 1 else 0
   cut_same : ∀ b b', X₁.cut.χ b = X₁.cut.χ b'
+  /-- **The conclusions of `thm:small-field-step`** for the first family, among them the identity on the torus (iii) and the reality (iv), and of the gain for the sum of the two families. -/
+  stepTheorem₀ : StepTheorem X₀ (𝒲.pot hk)
+  gainTheorem₀ : GainTheorem X₀ (𝒲.pot hk)
   /-- **The new regular terms** of the step of the first family. -/
   terms₀ : StepTerms Φ.Q₀ (n + 1) Φ.c.ᾱ₀ Φ.c.ᾱ₁ Φ.c.E₀ (23 / 20 * Φ.c.κ) (X₀.newE (𝒲.pot hk) Φ.Q₀.Br 𝒲.Br_eq)
   /-- **The gain** on the open class of the new scale (`thm:collected-step`). -/

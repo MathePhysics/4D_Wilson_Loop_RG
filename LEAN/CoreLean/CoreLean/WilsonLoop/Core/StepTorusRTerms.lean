@@ -230,7 +230,7 @@ theorem StepWorld.exists_torusStep_of (𝒲 : StepWorld Φ) (hk : n < C.k) (hD :
     ring
   subst ha₀ ha₁
   exact ⟨{
-    toTorus := 𝒯, trivial := htriv, isTorus := htor, selfReps := hself
+    toTorus := 𝒯, trivial := htriv, isTorus := htor, ε₁_eq := hε, ΩD_eq := hΩD, stepTheorem₀ := hstep, gainTheorem₀ := hgain, selfReps := hself
     𝒞₀ := 𝒞.weaken 𝒲.E₀_pos hE
     𝒞₁ := 𝒞₁
     g₀ := hg
