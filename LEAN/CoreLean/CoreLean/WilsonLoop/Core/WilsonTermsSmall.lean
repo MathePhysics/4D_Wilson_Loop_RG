@@ -23,7 +23,8 @@ In the namespace `CoreLean.WilsonLoop.AdmissibleConstants`:
 
 * `eventually_R_oldOrder_succ_le`: `R_{h+1} ≤ 2^r L x^r` at small couplings.
 * `wilsonTermsBound_le`: the four numbers at one coupling.
-* `exists_wilsonTermsBound_le`: `η_W` is small at small couplings.
+* `exists_wilsonTermsBound_le`: `η_W` is small at small couplings;
+  `exists_wilsonTermsBound_le_of_threshold`: the same for a threshold with another power of `ℓ`.
 
 ## References
 
@@ -154,43 +155,50 @@ theorem wilsonTermsBound_le {C : CubeSystem} {P : ROperationParams} {n : ℕ}
       _ ≤ C₀ * ((C.M * K₁) ^ 4 * x ^ (4 * r + 1)) * P.aStar * (1 / t ^ 2) * t ^ 3 := by gcongr
       _ = _ := by field_simp
 
-/-- **`η_W` tends to zero with `γ`** (Core, `prop:wilson-terms`, "each of which tends to zero with
-`γ`"): for constants `a` of an admissible system with `q₁ ≥ 0`, the blocking factor `L`, the block
-size `M`, the constant `a_⋆`, numbers `C₀ ≥ 0`, `c > 0` and `B ≥ 0`, and a bound `η > 0` there is
-`γ₀ > 0`, such that `η_W ≤ η` at the bound `B ε_n` of the plaquettes, at every order `n` of every
-admissible system with `ĝ_k ≤ γ₀`, for the operation with the threshold `δ'_n` and the depth of
-`def:admissible`.  As the four numbers are nonnegative, each of them is at most `η`.  (The proof of
-`prop:wilson-terms` uses `B = 5`.) -/
-theorem exists_wilsonTermsBound_le (hq : 0 ≤ a.q₁) (hL : 1 < L) (M : ℕ) {C₀ c B η : ℝ}
-    (hC₀ : 0 ≤ C₀) (hc : 0 < c) (hB : 0 ≤ B) (hη : 0 < η) (aStar : ℝ) :
+/-- `η_W` increases with the bound of the plaquettes. -/
+theorem _root_.CoreLean.WilsonLoop.wilsonTermsBound_mono (C : CubeSystem) (P : ROperationParams) (n : ℕ) {C₀ c g ε ε' : ℝ}
+    (hC₀ : 0 ≤ C₀) (hε : 0 ≤ ε) (h : ε ≤ ε') : wilsonTermsBound C P n C₀ c g ε ≤ wilsonTermsBound C P n C₀ c g ε' := by
+  have hδ := (P.δ'_pos n).le
+  have ha := P.aStar_pos.le
+  have hε' := hε.trans h
+  unfold wilsonTermsBound
+  gcongr
+
+/-- **`η_W` tends to zero with `γ` for every threshold in the place of `δ'_n` which is `A ĝ_n ℓ^p`**
+(Core, `prop:wilson-terms`, "The error"), if `4r + 1 + 2q < 2(p₀ + q₁ + 7r + 1)` for an exponent
+`q ≥ p, p₀`. For `p = p₁` it is the threshold of the operation, for `p = p₀ + 3r` the bound of the
+last assertion. -/
+theorem exists_wilsonTermsBound_le_of_threshold (hL : 1 < L) (M : ℕ) {C₀ c B η A p q : ℝ}
+    (hC₀ : 0 ≤ C₀) (hc : 0 < c) (hB : 0 ≤ B) (hη : 0 < η) (hA : 0 ≤ A) (hpq : p ≤ q)
+    (hq₀ : a.p₀ ≤ q) (hqs : 4 * a.r + 1 + 2 * q < 2 * a.depthExponent) (aStar : ℝ) :
     ∃ γ₀ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ → S.L = L → S.M = M →
       ĝ S.k ≤ γ₀ → ∀ P : ROperationParams, P.aStar = aStar → ∀ n ≤ S.k,
-        P.oldOrder n < n → P.depth = S.depth a ĝ n → P.δ' n = a.opThreshold ĝ n →
+        P.oldOrder n < n → P.depth = S.depth a ĝ n → P.δ' n = couplingThreshold A p (ĝ n) →
         wilsonTermsBound S.toCubeSystem P n C₀ c (S.coupling n) (B * S.ε n) ≤ η := by
   have hr := a.two_le_r
   have hη4 : 0 < η / 4 := by positivity
   set K₁ : ℝ := 2 ^ a.r * L with hK₁
   set E := B * a.A₀ with hE
   have hE₀ : 0 ≤ E := mul_nonneg hB a.A₀_pos.le
-  set s := 4 * a.r + 1 + 2 * a.p₀ - 2 * a.depthExponent with hs
+  set s := 4 * a.r + 1 + 2 * q - 2 * a.depthExponent with hs
   have hs₀ : s < 0 := by
-    rw [hs, depthExponent]
-    linarith
+    rw [hs]
+    linarith only [hqs]
   have hthr (A p : ℝ) : ∀ᶠ g in 𝓝[>] (0 : ℝ), couplingThreshold A p g ≤ η / 4 :=
     (tendsto_couplingThreshold A p).eventually (ge_mem_nhds hη4)
-  have hpow : ∀ᶠ x : ℝ in atTop, C₀ * (L * M * K₁) ^ 4 * (M ^ 7 * E) * (a.A₁ + M ^ 7 * E) *
+  have hpow : ∀ᶠ x : ℝ in atTop, C₀ * (L * M * K₁) ^ 4 * (M ^ 7 * E) * (A + M ^ 7 * E) *
       x ^ s ≤ η / 4 := by
     have h := (tendsto_rpow_neg_atTop (neg_pos.2 hs₀)).const_mul
-      (C₀ * (L * M * K₁) ^ 4 * (M ^ 7 * E) * (a.A₁ + M ^ 7 * E))
+      (C₀ * (L * M * K₁) ^ 4 * (M ^ 7 * E) * (A + M ^ 7 * E))
     rw [mul_zero, neg_neg] at h
     exact h.eventually (ge_mem_nhds hη4)
   obtain ⟨γ₀, hγ₀, hR, hN, hx, h⟩ := (eventually_mem_nhdsWithin.and
     ((a.eventually_R_oldOrder_succ_le hL).and ((a.eventually_mul_depth_le_rpow hL 1 one_pos).and
       ((a.eventually_forall_log_ref ((eventually_ge_atTop 1).and hpow)).and
       (a.eventually_forall_ref
-        (((hthr (C₀ * (M * K₁) ^ 4 * a.A₁ ^ 3 / aStar) (4 * a.r + 1 + 3 * a.p₁)).and
-          (hthr (C₀ * (M * K₁) ^ 4 * (M ^ 6 * E) * a.A₁ ^ 2)
-            (4 * a.r + 1 + a.p₀ + 2 * a.p₁))).and
+        (((hthr (C₀ * (M * K₁) ^ 4 * A ^ 3 / aStar) (4 * a.r + 1 + 3 * p)).and
+          (hthr (C₀ * (M * K₁) ^ 4 * (M ^ 6 * E) * A ^ 2)
+            (4 * a.r + 1 + q + 2 * p))).and
           ((hthr (C₀ * (M * K₁) ^ 4 * aStar) (4 * a.r + 1)).and
           (eventually_mul_exp_le_couplingThreshold 1 0 one_pos (by positivity : 0 < c / 3)
             (one_lt_two.trans_le hr))))))))).exists
@@ -219,11 +227,30 @@ theorem exists_wilsonTermsBound_le (hq : 0 ≤ a.q₁) (hL : 1 < L) (M : ℕ) {C
     rw [hdep]
     exact pow_le_pow_right₀ (by exact_mod_cast S.L_pos) CubeSystem.depthPrime_le_depth
   have H := wilsonTermsBound_le (C := S.toCubeSystem) (P := P) (n := n) (c := c)
-    (ε := B * S.ε n) (E := E) hC₀ ht (hS.ref_le_coupling n hn) hx₁ hE₀ a.A₁_pos.le a.p₁_lt_p₀.le
-    (by rwa [OperationParams.oldOrder, hdep]) (hdep ▸ hN) hLN hδ
-    (by rw [hS.ε_eq n hn, couplingThreshold, hE]; ring) hexp
+    (ε := E * ĝ n * Real.log (ĝ n ^ (-2 : ℤ)) ^ q) (E := E) hC₀ ht (hS.ref_le_coupling n hn) hx₁ hE₀ hA hpq
+    (by rwa [OperationParams.oldOrder, hdep]) (hdep ▸ hN) hLN (hδ.trans (by rw [couplingThreshold])) rfl hexp
+  have hε : B * S.ε n ≤ E * ĝ n * Real.log (ĝ n ^ (-2 : ℤ)) ^ q := by
+    rw [hS.ε_eq n hn, couplingThreshold, hE]
+    refine (le_of_eq (by ring)).trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx₁ hq₀) (mul_nonneg hE₀ ht.le))
+  refine (wilsonTermsBound_mono _ P n hC₀ (mul_nonneg hB (S.ε_pos n hn).le) hε).trans ?_
   rw [hPa, hSL, hSM] at H
   simp only [couplingThreshold] at h₁ h₃ h₄
-  linarith
+  linarith only [H, h₁, h₂, h₃, h₄]
+
+/-- **`η_W` tends to zero with `γ`** (Core, `prop:wilson-terms`, "each of which tends to zero with
+`γ`"): for constants `a` of an admissible system with `q₁ ≥ 0`, the blocking factor `L`, the block
+size `M`, the constant `a_⋆`, numbers `C₀ ≥ 0`, `c > 0` and `B ≥ 0`, and a bound `η > 0` there is
+`γ₀ > 0`, such that `η_W ≤ η` at the bound `B ε_n` of the plaquettes, at every order `n` of every
+admissible system with `ĝ_k ≤ γ₀`, for the operation with the threshold `δ'_n` and the depth of
+`def:admissible`.  As the four numbers are nonnegative, each of them is at most `η`.  (The proof of
+`prop:wilson-terms` uses `B = 5`.) -/
+theorem exists_wilsonTermsBound_le (hq : 0 ≤ a.q₁) (hL : 1 < L) (M : ℕ) {C₀ c B η : ℝ}
+    (hC₀ : 0 ≤ C₀) (hc : 0 < c) (hB : 0 ≤ B) (hη : 0 < η) (aStar : ℝ) :
+    ∃ γ₀ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ → S.L = L → S.M = M →
+      ĝ S.k ≤ γ₀ → ∀ P : ROperationParams, P.aStar = aStar → ∀ n ≤ S.k,
+        P.oldOrder n < n → P.depth = S.depth a ĝ n → P.δ' n = a.opThreshold ĝ n →
+        wilsonTermsBound S.toCubeSystem P n C₀ c (S.coupling n) (B * S.ε n) ≤ η := by
+  exact a.exists_wilsonTermsBound_le_of_threshold hL M hC₀ hc hB hη a.A₁_pos.le a.p₁_lt_p₀.le le_rfl
+    (by rw [depthExponent]; linarith only [a.two_le_r, hq]) aStar
 
 end CoreLean.WilsonLoop.AdmissibleConstants

@@ -41,17 +41,17 @@ def StepFrame.Run.HasSecondClassMass {C : CubeSystem} {Φ : StepFrame C G} {op :
 
 variable [ConnectedSpace G.carrier] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {c₉ B₈ c₁₀ C₁₄ : ℝ}
 
-/-- **The factors of the components of the second class** (Core, `lem:second-class-factor`), with the exponent `p_⋆ = 2p₁ - 14r > 4r + 2`, for every number `c_⋆` and small couplings, from the bound of the masses. -/
+/-- **The factors of the components of the second class** (Core, `lem:second-class-factor`), with the exponent `p_⋆ = 2p₁ - 14r > 4r + 1`, for every number `c_⋆` and small couplings, from the bound of the masses. -/
 theorem MinimiserConstants.exists_hasSecondClassFactors (hL28 : 28 ≤ L) (hK : K.IsMinimalOrbit hr hG) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) {cl Cα δl : ℝ}
     (hlp : K.IsLargePlaqDataConstants hr hG eMc cl Cα δl) (Kc : StepConsts G) {aStar : ℝ} (haS : 0 ≤ aStar) (hac : 2 * aStar ≤ cl) (haa : 2 * aStar ≤ K.a₁v) (a : AdmissibleConstants) (M : ℕ) (hp₀ : 0 < a.p₀) (hq₁ : 0 ≤ a.q₁)
-    (hp : 18 * a.r + 2 < 2 * a.p₁) {E₁ β' B₀ κ κ₀ E₀c cθ ch M₀ cstar CM : ℝ} (hE₁ : 0 ≤ E₁) (hB₀ : 0 ≤ B₀) (hβ' : 0 < β') (hκ₀ : 8 < κ₀) (hE₀c : 0 ≤ E₀c) (hM₀ : 0 < M₀) (hcs : 0 ≤ cstar) (hCM : 0 ≤ CM) :
+    (hp : 18 * a.r + 1 < 2 * a.p₁) {E₁ β' B₀ κ κ₀ E₀c cθ ch M₀ cstar CM : ℝ} (hE₁ : 0 ≤ E₁) (hB₀ : 0 ≤ B₀) (hβ' : 0 < β') (hκ₀ : 8 < κ₀) (hE₀c : 0 ≤ E₀c) (hM₀ : 0 < M₀) (hcs : 0 ≤ cstar) (hCM : 0 ≤ CM) :
     ∃ γ₀ > (0 : ℝ), ∀ (S : ParameterSystem) (ĝ : ℕ → ℝ), S.IsAdmissible a ĝ → S.M = M → ĝ S.k ≤ γ₀ → ∀ (hL : 28 ≤ S.L) (hSL : S.L = L) (Φ : StepFrame S.toCubeSystem G),
       (⟨Φ.c.r, Φ.c.minimiser⟩ : Σ r, MinimiserConstants G r S.L) = ⟨r, hSL ▸ K⟩ → Φ.c.eMc = eMc → Φ.c.eMc ≤ S.eM₂ → Φ.c.historyTests.UsesMeanTransports → S.κs ≤ 1 / 4 →
       Φ.IsFor (S.stepNumbers ĝ) κ κ₀ E₀c cθ ch → Φ.c.B₀ = B₀ → ∀ (op : ℕ → ROperationParams) (β : ℝ), Φ.IsOperationNumbers op a.thresholdData β M₀ aStar →
       ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ S.mT + S.k) (n : ℕ) (hk : n < S.k) (s₀ : LumpedNumbers) (𝓡 : Φ.Run op hL s₀ Kc n hk.le) (ϱ ϱ' : IndexedDensity S.toCubeSystem G (n + 1) hk) (w : ℕ), 𝓡.IsNext hk ϱ → Φ.IsConstructed w ϱ' →
         𝓡.HasSecondClassMass heM₁ E₁ β' CM (4 * a.r + 2) ϱ ϱ' → 𝓡.HasSecondClassFactors heM₁ E₁ β' cstar (2 * a.p₁ - 14 * a.r) ϱ ϱ' := by
-  obtain ⟨γ₁, hγ₁, G₁⟩ := MinimiserConstants.exists_secondClass_factor_le hL28 hK hMc hb hlp Kc haS hac haa a M hp₀ hq₁ (by linarith only [hp]) (cθ := cθ) (ch := ch) (κ := κ) hE₁ hB₀ hβ' hκ₀ hE₀c hM₀ (add_pos_of_nonneg_of_pos hcs one_pos)
-  obtain ⟨γ₀, hγ₀, hγ₀₁, G₂, G₃⟩ := (eventually_mem_nhdsWithin.and ((Filter.eventually_mem_set.2 (Ioc_mem_nhdsGT hγ₁)).and ((a.exists_depth_mul_le (by omega : 1 < L) (e := 4 * a.r + 2) (by linarith only [a.two_le_r]) (by linarith only [hp]) hCM one_pos).and (a.eventually_forall_log_ref (eventually_ge_atTop 1))))).exists
+  obtain ⟨γ₁, hγ₁, G₁⟩ := MinimiserConstants.exists_secondClass_factor_le hL28 hK hMc hb hlp Kc haS hac haa a M hp₀ hq₁ hp (cθ := cθ) (ch := ch) (κ := κ) hE₁ hB₀ hβ' hκ₀ hE₀c hM₀ (add_pos_of_nonneg_of_pos hcs one_pos)
+  obtain ⟨γ₀, hγ₀, hγ₀₁, G₂, G₃⟩ := (eventually_mem_nhdsWithin.and ((Filter.eventually_mem_set.2 (Ioc_mem_nhdsGT hγ₁)).and ((a.exists_depth_mul_le (by omega : 1 < L) (e := 4 * a.r + 1) (by linarith only [a.two_le_r]) (by linarith only [hp]) hCM one_pos).and (a.eventually_forall_log_ref (eventually_ge_atTop 1))))).exists
   refine ⟨γ₀, hγ₀, fun S ĝ hadm hSM hγ hL hSL Φ hΦK heMc hM₂ h𝔱 hκs hΦ hΦB op β hop heM₁ n hk s₀ 𝓡 ϱ ϱ' w hnext hϱ' hmass i i' i'' hi hi' R ρ hρ hρ1 hu X hX hXt ↦ ?_⟩
   obtain ⟨hh, Y, hY, hm⟩ := hmass i i' i'' hi hi' R ρ hρ hρ1 hu X hX hXt
   refine ⟨hh, Y, hY, ?_⟩
@@ -73,9 +73,16 @@ theorem MinimiserConstants.exists_hasSecondClassFactors (hL28 : 28 ≤ L) (hK : 
   rw [hĝ, logInv_eq_log_zpow, hdep]
   obtain ⟨x, hx⟩ : ∃ x, x = Real.log (ĝ (n + 1) ^ (-2 : ℤ)) := ⟨_, rfl⟩
   rw [← hx] at h2 hx1 ⊢
-  have h3 : 0 ≤ ((S.depth a ĝ (n + 1) : ℝ) + 1) * (CM * x ^ (4 * a.r + 2)) := mul_nonneg (by positivity) (mul_nonneg hCM (Real.rpow_nonneg (zero_le_one.trans hx1) _))
-  have h4 : (0 : ℝ) ≤ S.depth a ĝ (n + 1) := Nat.cast_nonneg _
-  linarith only [h2, h3, h4]
+  -- one power of `ℓ` more: the gain has the exponent `p_⋆ + 1`, the mass `4r + 2`
+  have hx0 : 0 < x := one_pos.trans_le hx1
+  have e1 : x ^ (2 * a.p₁ - 14 * a.r + 1) = x ^ (2 * a.p₁ - 14 * a.r) * x := Real.rpow_add_one hx0.ne' _
+  have e2 : x ^ (4 * a.r + 2) = x ^ (4 * a.r + 1) * x := by rw [← Real.rpow_add_one hx0.ne', add_assoc, one_add_one_eq_two]
+  have h3 : 0 ≤ ((S.depth a ĝ (n + 1) : ℝ) + 1) * (CM * x ^ (4 * a.r + 1)) * x := mul_nonneg (mul_nonneg (by positivity) (mul_nonneg hCM (Real.rpow_nonneg hx0.le _))) hx0.le
+  have h4 : (0 : ℝ) ≤ S.depth a ĝ (n + 1) * x := mul_nonneg (Nat.cast_nonneg _) hx0.le
+  have h5 := mul_le_mul_of_nonneg_right h2 hx0.le
+  have h6 : cstar * x ^ (2 * a.p₁ - 14 * a.r) ≤ cstar * (x ^ (2 * a.p₁ - 14 * a.r) * x) := mul_le_mul_of_nonneg_left (le_mul_of_one_le_right (Real.rpow_nonneg hx0.le _) hx1) hcs
+  rw [e1, e2]
+  linarith only [h3, h4, h5, h6, hx0]
 
 end CoreLean.WilsonLoop
 

@@ -8,7 +8,7 @@ public import CoreLean.WilsonLoop.Core.SummedFactors
 
 Core (`BALABAN_CORE.tex`), `lem:second-class-factor` and its use in `prop:summed-factors`.
 
-The hypothesis on the exponents is `18r + 2 < 2p₁` and not the Core's `18r + 1 < 2p₁`, since the density of a component of the second class is bounded with the exponent `4r + 2` (see `SecondClassDensitySmall`).
+The density of a component of the second class is bounded with the exponent `4r + 2` (see `SecondClassDensitySmall`). The hypothesis on the exponents is the Core's `18r + 1 < 2p₁`, since the gain of the failed test is of the order `ℓ^{2p₀}` and `4r + 2 < p_⋆ + 1 < 2p₀`.
 
 * `HasSupportMovedMinimiser.exists_forSmall_hasSecondClassFactors`: `lem:second-class-factor`.
 * `HasSupportMovedMinimiser.exists_forSmall_isSummedSystem_of_termsBound`: the conditions of `prop:summed-factors`, from the bounds of the regular terms and the `𝐑`-terms of the densities.
@@ -33,7 +33,7 @@ theorem HasSupportMovedMinimiser.exists_forSmall_hasSecondClassFactors (hL28 : 2
       K.IsFreeDataConstants hr hG eMc c₉ B₈ → K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄ → K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin → K.TwoMinimisersComparison hr hG eMc Kd Q → Cw ≤ Q.Cs →
       summationR1 L (1 / 2) (Q.δ₂ / 2) ≤ 27 * (L : ℝ) ^ eMc → 32 * Real.log L ≤ 27 * Q.δ₂ * (L : ℝ) ^ eMc → K.IsLargePlaqDataConstants hr hG eMc cl Cα δl →
     ∃ a₀ : ℝ, 0 < a₀ ∧ ∀ aStar : ℝ, 0 < aStar → aStar ≤ a₀ →
-    ∀ (Kc : StepConsts G) (D : ThresholdData) (M : ℕ) (ν : LumpedNumbers) (M₀ : ℝ), Mmin ≤ M → 0 < M₀ → 0 ≤ D.q₀ → D.p₁ ≤ D.q₀ → D.q₁ = D.q₀ → 18 * D.r + 2 < 2 * D.p₁ →
+    ∀ (Kc : StepConsts G) (D : ThresholdData) (M : ℕ) (ν : LumpedNumbers) (M₀ : ℝ), Mmin ≤ M → 0 < M₀ → 0 ≤ D.q₀ → D.p₁ ≤ D.q₀ → D.q₁ = D.q₀ → 18 * D.r + 1 < 2 * D.p₁ →
       ν.c₉ = c₉ → ν.B₈ = B₈ → ν.Kd = Kd → ν.smallness = c₉ * (M : ℝ)⁻¹ ^ 10 → 0 < ν.εf → 0 ≤ ν.A → 0 < ν.δ₂ → 0 < ν.δ₅ →
     ∀ E₁ β' B₀ κ κ₀ E₀c cθ ch b cstar : ℝ, 0 ≤ E₁ → 0 < β' → 0 ≤ B₀ → kappaC + 1 ≤ κ → 8 < κ₀ → 0 ≤ E₀c → 0 ≤ b → 0 ≤ cstar →
     ForSmall D fun s C => ∀ (hL : 28 ≤ C.L) (hCL : C.L = L), C.M = M → s.κs ≤ 1 / 4 → (∀ j, 1 ≤ j → j ≤ C.k → |(s.g (j - 1) ^ 2)⁻¹ - (s.g j ^ 2)⁻¹| ≤ b) →
@@ -52,7 +52,7 @@ theorem HasSupportMovedMinimiser.exists_forSmall_hasSecondClassFactors (hL28 : 2
   have hp₁ := D.p₁_lt
   obtain ⟨a, ha⟩ : ∃ a, a = { D with γ := 1 / 2, γ_pos := by norm_num : ThresholdData }.admissibleConstants := ⟨_, rfl⟩
   have hap₀ : 0 < a.p₀ := by rw [ha]; show 0 < D.p₀; linarith only [hr2, hp₁, hp]
-  have hap : 18 * a.r + 2 < 2 * a.p₁ := by rw [ha]; exact hp
+  have hap : 18 * a.r + 1 < 2 * a.p₁ := by rw [ha]; exact hp
   have haq : 0 ≤ a.q₁ := by rw [ha]; exact hq₀.trans_eq hq₁.symm
   obtain ⟨CR, hCR, g₁, hg₁, G₁⟩ := H aStar haS (haa.trans (min_le_left _ _)) Kc a M ν M₀ hM hM₀ hap₀ (by rw [ha]; exact hpq) (by rw [ha]; exact hq₁.ge) hν₉ hν₈ hνK hνs hεf hνA hνδ₂ hνδ₅ E₁ β' B₀ κ κ₀ E₀c cθ ch b hE₁ hβ' hB₀ hκ hκ₀ hE₀c hb0
   obtain ⟨CM, hCM, g₂, hg₂, G₂⟩ := MinimiserConstants.exists_hasSecondClassMass hL28 hK hcst hcK Kc (h2a.trans (min_le_left _ _)) a M hap₀ (cθ := cθ) (ch := ch) (κ := κ) (M₀ := M₀) hE₁ hB₀ hβ' hκ₀ hE₀c (WalkFamilies.gammaGap_pos Kc.hG Kc.R₀ Kc.𝔫.rM) hCR
@@ -76,7 +76,7 @@ theorem HasSupportMovedMinimiser.exists_forSmall_isSummedSystem_of_termsBound (h
     ∀ ⦃cb δb Cb : ℝ⦄, 0 < cb → 0 < δb → 0 ≤ Cb → K.BondComparison hr hG eMc cb δb Cb → ∀ ⦃cs cc ϱc : ℝ⦄, 0 < cs → 0 < cc → K.IsStageCoerciveConstant hr hG cs cc ϱc → ϱc ≤ ((27 * L ^ eMc : ℕ) : ℝ) →
     ∀ ⦃s' : ℕ⦄ ⦃cB B : ℝ⦄, IsPlaquetteBallConstants hG L s' cB B → s' * L ≤ 27 * L ^ eMc → ∀ ⦃Q' : LocalisedBackgroundConstants⦄ ⦃c₀ Cα' δ' : ℝ⦄, K.IsLayerComparisonConstants hr hG eMc c₀ Cα' δ' → K.IsLocalisedBackgroundConstants hr hG eMc Q' → 0 ≤ Cα' → 0 < δ' → ∀ Kc : StepConsts G,
     ∃ a₀ : ℝ, 0 < a₀ ∧ ∀ aStar : ℝ, 0 < aStar → aStar ≤ a₀ → 2 * aStar ≤ c₀ → ∀ (eM : ℕ) (γ₀ C₄ : ℝ), 0 < γ₀ → 0 ≤ C₄ → K.IsDeviationActionBound hr hG Q' γ₀ C₄ aStar eM →
-    ∀ (D : ThresholdData) (M : ℕ) (ν : LumpedNumbers) (M₀ : ℝ), 1 ≤ M → Mmin ≤ M → summationR1 L (1 / 2) Q'.δ₂ ≤ 27 * (M : ℝ) → 0 < M₀ → 0 ≤ D.q₀ → D.p₁ ≤ D.q₀ → D.q₁ = D.q₀ → 18 * D.r + 2 < 2 * D.p₁ →
+    ∀ (D : ThresholdData) (M : ℕ) (ν : LumpedNumbers) (M₀ : ℝ), 1 ≤ M → Mmin ≤ M → summationR1 L (1 / 2) Q'.δ₂ ≤ 27 * (M : ℝ) → 0 < M₀ → 0 ≤ D.q₀ → D.p₁ ≤ D.q₀ → D.q₁ = D.q₀ → 18 * D.r + 1 < 2 * D.p₁ →
       ν.c₉ = c₉ → ν.B₈ = B₈ → ν.Kd = Kd → ν.smallness = c₉ * (M : ℝ)⁻¹ ^ 10 → 0 < ν.εf → 0 ≤ ν.A → 0 < ν.δ₂ → 0 < ν.δ₅ →
     ∀ E₁ β' B₀ κ κ₀ E₀c cθ ch K₁ b : ℝ, 0 ≤ E₁ → 0 < β' → 0 ≤ B₀ → kappaC + 1 ≤ κ → 8 < κ₀ → 0 ≤ E₀c → 0 < K₁ → K₁ ≤ 1 → 0 ≤ b →
     ∃ c₁ : ℝ, 0 < c₁ ∧ ∃ CS₀ : ℝ, 0 ≤ CS₀ ∧ ∀ cstar CS : ℝ, 0 < cstar → cstar ≤ c₁ → CS₀ ≤ CS → ForSmall D fun s C => ∀ (hL : 28 ≤ C.L) (hCL : C.L = L), C.M = M → C.eM = eM → s.κs ≤ 1 / 4 → (∀ i ≤ C.k, 516 * C.M * C.R i * C.L ^ i ≤ C.size) →

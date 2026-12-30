@@ -19,7 +19,7 @@ namespace CoreLean.WilsonLoop
 
 variable {N : ℕ} [NeZero N]
 
-/-- **The construction** (Core, `thm:step-density`, `thm:r-operation`, `thm:inductive`(i), (ii), `prop:large-field-factors`, `prop:summed-factors`). With the constants of `thm:step-density`, and the exponents `p₁ < p₀`, `p_⋆ = 2p₁ - 14r > 4r + 2` of the operation (the Core has `4r + 1`; see `SecondClassDensitySmall`), there
+/-- **The construction** (Core, `thm:step-density`, `thm:r-operation`, `thm:inductive`(i), (ii), `prop:large-field-factors`, `prop:summed-factors`). With the constants of `thm:step-density`, and the exponents `p₁ < p₀`, `p_⋆ = 2p₁ - 14r > 4r + 1` of the operation, there
 are one frame and one choice of the numbers of the operations such that every sequence of densities of the construction of the order `n < k` has a fresh density of the order `n + 1`, and the operation carries every such
 fresh density to a density of the construction with the clauses of `thm:r-operation`. The components of the regions of large fields of all these densities have the factors of `prop:large-field-factors` and
 `prop:summed-factors`, for every number `β'` of the relative factor and every `E₁` which is at least a number `E₁₀(β')` of the construction (Core, the remark after `prop:lower-scale-chain`: `E₁(β') ≥ 2 C_low`).
@@ -27,7 +27,7 @@ fresh density to a density of the construction with the clauses of `thm:r-operat
 The proof is open. The step is `step_density`, together with the index and the measures of its terms and `prop:step-locality`; the operation is `thm:r-operation`. -/
 theorem exists_construction (G : GaugeGroup N) [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (hsimple : G.IsSimple) {L : ℕ} (hL : 49 ≤ L) (hLo : Odd L) :
     ∃ κ₁ : ℝ, ∀ κ κ₀ : ℝ, κ₁ ≤ κ → 8 < κ₀ → ∃ e₀ : ℕ, ∀ e : ℕ, e₀ ≤ e → ∃ (e₂ : ℕ) (cA β M₀ aStar : ℝ) (s₀ : LumpedNumbers), 0 < cA ∧
-    ∀ (D : ThresholdData), 1 / 2 < D.p₀ → D.p₀ + 2 < D.q₀ → D.p₀ + D.r * Real.log 4 / Real.log L + 1 < D.q₀ → D.q₁ = D.q₀ → D.A₁ ≤ cA * D.A₀ → D.p₁ < D.p₀ → 18 * D.r + 2 < 2 * D.p₁ → ∀ b β' : ℝ, 0 ≤ b → 0 < β' →
+    ∀ (D : ThresholdData), 1 / 2 < D.p₀ → D.p₀ + 2 < D.q₀ → D.p₀ + D.r * Real.log 4 / Real.log L + 1 < D.q₀ → D.q₁ = D.q₀ → D.A₁ ≤ cA * D.A₀ → D.p₁ < D.p₀ → 18 * D.r + 1 < 2 * D.p₁ → ∀ b β' : ℝ, 0 ≤ b → 0 < β' →
     ∃ E₀c cθ ch E₁₀ : ℝ, 0 < E₀c ∧ 0 < cθ ∧ 0 < ch ∧ 0 ≤ E₁₀ ∧ ∀ E₁ : ℝ, E₁₀ ≤ E₁ → ∃ cstar CS γ₅ : ℝ, 0 < cstar ∧ 0 < CS ∧ 0 < γ₅ ∧ ∀ (γ : ℝ) (hγ : 0 < γ), γ ≤ γ₅ →
     ∀ (C : CubeSystem) (s : StepNumbers), s.IsAdmissible { D with γ := γ, γ_pos := hγ } C → C.L = L → C.eM = e → C.eM₂ = e₂ → 20 * C.M * C.L ^ C.k < C.size →
       (∀ i ≤ C.k, 516 * C.M * C.R i * C.L ^ i ≤ C.size) → s.κs ≤ 1 / 4 → (∀ j, 1 ≤ j → j ≤ C.k → |(s.g (j - 1) ^ 2)⁻¹ - (s.g j ^ 2)⁻¹| ≤ b) →

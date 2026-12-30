@@ -63,7 +63,7 @@ end CoreTerm
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {c₉ B₈ c₁₀ C₁₄ : ℝ}
 
 /-- **The factor of a component of the second class against the mass of its density** (Core, the proof of `lem:second-class-factor`, steps (1)–(3) and (5)), with the exponent `p_⋆ = 2p₁ - 14r > 4r + 1`: the gain of the failed test exceeds the counts of
-the new label and every multiple of `(log ĝ_n⁻²)^{p_⋆}`, for small couplings. -/
+the new label and every multiple of `(log ĝ_n⁻²)^{p_⋆ + 1}`, for small couplings, since it is of the order `(log ĝ_n⁻²)^{2p₀}` and `p_⋆ + 1 < 2p₀`. -/
 theorem MinimiserConstants.exists_secondClass_factor_le (hL28 : 28 ≤ L) (hK : K.IsMinimalOrbit hr hG) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) {cl Cα δl : ℝ}
     (hlp : K.IsLargePlaqDataConstants hr hG eMc cl Cα δl) (Kc : StepConsts G) {aStar : ℝ} (haS : 0 ≤ aStar) (hac : 2 * aStar ≤ cl) (haa : 2 * aStar ≤ K.a₁v) (a : AdmissibleConstants) (M : ℕ) (hp₀ : 0 < a.p₀) (hq₁ : 0 ≤ a.q₁)
     (hp : 18 * a.r + 1 < 2 * a.p₁) {E₁ β' B₀ κ κ₀ E₀c cθ ch M₀ T : ℝ} (hE₁ : 0 ≤ E₁) (hB₀ : 0 ≤ B₀) (hβ' : 0 < β') (hκ₀ : 8 < κ₀) (hE₀c : 0 ≤ E₀c) (hM₀ : 0 < M₀) (hT : 0 < T) :
@@ -73,14 +73,14 @@ theorem MinimiserConstants.exists_secondClass_factor_le (hL28 : 28 ≤ L) (hK : 
       ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ S.mT + S.k) (n : ℕ) (_ : n < S.k) (s₀ : LumpedNumbers) (D₀ : DensityCouplings N S.toCubeSystem) {t u : FormedTerm S.toCubeSystem G (n + 1)} {R : Finset (S.pi (n + 1) t.1.label.ord_le).Idx → SignedPerm (Fin 4)} {ρ : t.1.label.RChoice},
         t.1.HasAveragedData Φ.c.hr → (∀ q ∈ t.1.label.relics, q.1 < n + 1) → ρ.TreatsSmallOld (op (n + 1)).toOperationParams → Φ.IsOperationTermOf hL Kc op s₀ D₀ t R ρ u → u.1.label.AreCutoffs u.1.action.cutoff →
         ∀ X : u.1.label.largeComponents, X.1 ∈ ρ.treated → X.1 ∉ ρ.first →
-          Φ.factor op Kc heM₁ E₁ β' u X ≤ ENNReal.ofReal (Real.exp (-(T * Real.log (ĝ (n + 1) ^ (-2 : ℤ)) ^ (2 * a.p₁ - 14 * a.r)))) * leastMass u.2 (op (n + 1)) X (u.1.bareDensity Φ.c Φ.Sp u.2 X) := by
+          Φ.factor op Kc heM₁ E₁ β' u X ≤ ENNReal.ofReal (Real.exp (-(T * Real.log (ĝ (n + 1) ^ (-2 : ℤ)) ^ (2 * a.p₁ - 14 * a.r + 1)))) * leastMass u.2 (op (n + 1)) X (u.1.bareDensity Φ.c Φ.Sp u.2 X) := by
   have hr2 := a.two_le_r
   have hp₁ : 0 ≤ a.p₁ := by linarith only [hr2, hp]
   have hL1 : 1 < L := by omega
   obtain ⟨CE, hCE⟩ : ∃ x, x = max 0 (cellConst L β' a.cg E₀c κ₀) := ⟨_, rfl⟩
   obtain ⟨Cn, hCn, G₁⟩ := a.exists_treatedCost_le hr hG hL1 M hp₀ Kc.𝔫.F.γr hB₀ hE₁ (hCE ▸ le_max_left _ _ : 0 ≤ CE)
   obtain ⟨Cη, hCη⟩ : ∃ x, x = 5 * |B₈| * (M : ℝ) ^ 6 + 5 * M₀ := ⟨_, rfl⟩
-  obtain ⟨γ₂, hγ₂, G₂⟩ := hlp |> fun h ↦ MinimiserConstants.exists_le_componentFactorExponent hL28 hK h haS hac haa a M hp₀.le hp₁ hq₁ (Cη := Cη) (T := T + Cn) (p := 2 * a.p₁ - 14 * a.r) (hCη ▸ by positivity) (by positivity)
+  obtain ⟨γ₂, hγ₂, G₂⟩ := hlp |> fun h ↦ MinimiserConstants.exists_le_componentFactorExponent hL28 hK h haS hac haa a M hp₀.le hp₁ hq₁ (Cη := Cη) (T := T + Cn) (p := 2 * a.p₁ - 14 * a.r + 1) (hCη ▸ by positivity) (by positivity)
     (by linarith only [hr2, hp]) (by linarith only [hr2, a.p₁_lt_p₀])
   obtain ⟨γ₃, hγ₃, G₃⟩ := a.exists_box_smallness (L := L) (M := M) hb.pos
   have G₅ := a.eventually_forall_log_ref (Filter.eventually_ge_atTop 1)
@@ -133,11 +133,11 @@ theorem MinimiserConstants.exists_secondClass_factor_le (hL28 : 28 ≤ L) (hK : 
   have hcost := G₁ hadm hγ rfl rfl Φ.c n hk (by rw [← hdep]; have := hso.oldOrder_lt; simp only [OperationParams.oldOrder] at this; omega) (hΦ.ε_eq n hk.le) hΦB D hL R w F hF 𝒜 Q hQ op β' rfl hρ hrel hcell X.1 hX hX1
   rw [← hx, ← hg] at hcost
   -- the gain
-  have hmass := componentMass_le_of_le_componentFactorExponent (D.rNewForm hL R Φ.c w F hF 𝒜 Q hQ) (Sp := Φ.Sp) (op (n + 1)) heM₁ (2 * (op (n + 1)).aStar) Φ.s.g X (b := (T + Cn) * x ^ (2 * a.p₁ - 14 * a.r)) fun z ψ hne ↦ ?_
+  have hmass := componentMass_le_of_le_componentFactorExponent (D.rNewForm hL R Φ.c w F hF 𝒜 Q hQ) (Sp := Φ.Sp) (op (n + 1)) heM₁ (2 * (op (n + 1)).aStar) Φ.s.g X (b := (T + Cn) * x ^ (2 * a.p₁ - 14 * a.r + 1)) fun z ψ hne ↦ ?_
   · refine (mul_le_mul' (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (hĝ ▸ hcost))) hmass).trans ?_
     rw [← mul_assoc, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add, ← hx]
     refine mul_le_mul' (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 ?_)) le_rfl
-    have h1 := mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx1 (by linarith only [hp] : 4 * a.r + 1 ≤ 2 * a.p₁ - 14 * a.r)) hCn
+    have h1 := mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx1 (by linarith only [hp] : 4 * a.r + 1 ≤ 2 * a.p₁ - 14 * a.r + 1)) hCn
     linarith only [h1]
   -- the field at which the density is read
   obtain ⟨y, hy⟩ : ∃ y, y = (D.rNewForm hL R Φ.c w F hF 𝒜 Q hQ).replace X z ψ := ⟨_, rfl⟩
