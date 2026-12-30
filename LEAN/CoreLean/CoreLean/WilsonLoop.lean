@@ -676,6 +676,7 @@ public import CoreLean.WilsonLoop.Core.ComparisonBounds
 public import CoreLean.WilsonLoop.Core.ComparisonField
 public import CoreLean.WilsonLoop.Core.ComparisonForm
 public import CoreLean.WilsonLoop.Core.ComparisonLinear
+public import CoreLean.WilsonLoop.Core.ComparisonModulus
 public import CoreLean.WilsonLoop.Core.ComparisonMove
 public import CoreLean.WilsonLoop.Core.ComparisonNumbers
 public import CoreLean.WilsonLoop.Core.ComparisonPlaquettes
@@ -2660,6 +2661,7 @@ public import CoreLean.WilsonLoop.Core.SmallMinConst
 public import CoreLean.WilsonLoop.Core.SmallMinimalScales
 public import CoreLean.WilsonLoop.Core.SmallMinimiserRoots
 public import CoreLean.WilsonLoop.Core.SmallMinimisers
+public import CoreLean.WilsonLoop.Core.SmallMoveOfOne
 public import CoreLean.WilsonLoop.Core.SmallOldAgreement
 public import CoreLean.WilsonLoop.Core.SmallOldComponents
 public import CoreLean.WilsonLoop.Core.SmallOldExample
@@ -3241,11 +3243,13 @@ public import CoreLean.WilsonLoop.Core.ThirdInsideConfig
 public import CoreLean.WilsonLoop.Core.ThirdInsideMove
 public import CoreLean.WilsonLoop.Core.ThirdInsideReal
 public import CoreLean.WilsonLoop.Core.ThirdInsideRows
+public import CoreLean.WilsonLoop.Core.ThirdInsideSurface
 public import CoreLean.WilsonLoop.Core.ThirdLinkAtTerm
 public import CoreLean.WilsonLoop.Core.ThirdLinkBase
 public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.ThirdLinkLayers
+public import CoreLean.WilsonLoop.Core.ThirdSurfaceConfig
 public import CoreLean.WilsonLoop.Core.TopAnalyticVertices
 public import CoreLean.WilsonLoop.Core.TopAverageLog
 public import CoreLean.WilsonLoop.Core.TopCoarseBounds
