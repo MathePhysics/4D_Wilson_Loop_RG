@@ -3247,6 +3247,7 @@ public import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
 public import CoreLean.WilsonLoop.Core.TowerStencilVertices
 public import CoreLean.WilsonLoop.Core.TowerStepSymbol
 public import CoreLean.WilsonLoop.Core.TowerTranslationFine
+public import CoreLean.WilsonLoop.Core.TranslatedCubes
 public import CoreLean.WilsonLoop.Core.TranslatedDataOperators
 public import CoreLean.WilsonLoop.Core.TranslationCovariance
 public import CoreLean.WilsonLoop.Core.TransportFirstOrder
@@ -3470,6 +3471,7 @@ public import CoreLean.WilsonLoop.Core.WalkTermFamilyReal
 public import CoreLean.WilsonLoop.Core.WallConnectedSets
 public import CoreLean.WilsonLoop.Core.WallGraph
 public import CoreLean.WilsonLoop.Core.WeightChangePotentials
+public import CoreLean.WilsonLoop.Core.WeightFormOnCube
 public import CoreLean.WilsonLoop.Core.WeightLink
 public import CoreLean.WilsonLoop.Core.WeightLowerHolds
 public import CoreLean.WilsonLoop.Core.WeightRemainderLink
