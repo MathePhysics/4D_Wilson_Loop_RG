@@ -54,7 +54,9 @@ public import CoreLean.WilsonLoop.Core.AdmissibleParams
 public import CoreLean.WilsonLoop.Core.AdmissibleStepNumbers
 public import CoreLean.WilsonLoop.Core.AdmissibleSystem
 public import CoreLean.WilsonLoop.Core.AdmissibleSystemOfNumbers
+public import CoreLean.WilsonLoop.Core.AffineFieldAtSite
 public import CoreLean.WilsonLoop.Core.AffinePartVanishing
+public import CoreLean.WilsonLoop.Core.AffineTermsSeen
 public import CoreLean.WilsonLoop.Core.AliasField
 public import CoreLean.WilsonLoop.Core.AliasForm
 public import CoreLean.WilsonLoop.Core.AliasGaugeParameter
@@ -196,6 +198,8 @@ public import CoreLean.WilsonLoop.Core.BareSchurHessianSandwich
 public import CoreLean.WilsonLoop.Core.BareSchurHessianVertices
 public import CoreLean.WilsonLoop.Core.BareSymbolsWard
 public import CoreLean.WilsonLoop.Core.BareVertexFamily
+public import CoreLean.WilsonLoop.Core.BaseAffineForm
+public import CoreLean.WilsonLoop.Core.BaseAffineSources
 public import CoreLean.WilsonLoop.Core.BaseCurrent
 public import CoreLean.WilsonLoop.Core.BaseCurrentFamily
 public import CoreLean.WilsonLoop.Core.BaseCurrentHolder
@@ -1375,6 +1379,7 @@ public import CoreLean.WilsonLoop.Core.FinerSum
 public import CoreLean.WilsonLoop.Core.FinerTerm
 public import CoreLean.WilsonLoop.Core.FirstFixedPoint
 public import CoreLean.WilsonLoop.Core.FirstFormBound
+public import CoreLean.WilsonLoop.Core.FirstFormSeen
 public import CoreLean.WilsonLoop.Core.FirstOrderEnergy
 public import CoreLean.WilsonLoop.Core.FirstOrderRealPair
 public import CoreLean.WilsonLoop.Core.FirstStepLayer
@@ -1496,6 +1501,7 @@ public import CoreLean.WilsonLoop.Core.GaugeFixingLink
 public import CoreLean.WilsonLoop.Core.GaugeFixingTermLocality
 public import CoreLean.WilsonLoop.Core.GaugeFixingThirdOrder
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
+public import CoreLean.WilsonLoop.Core.GaugeFunctionNorm
 public import CoreLean.WilsonLoop.Core.GaugeInvariantHessianOne
 public import CoreLean.WilsonLoop.Core.GaugeNumbers
 public import CoreLean.WilsonLoop.Core.GaugeOfBoxes
@@ -2978,6 +2984,7 @@ public import CoreLean.WilsonLoop.Core.SecondConstraintBound
 public import CoreLean.WilsonLoop.Core.SecondCovariantDifferences
 public import CoreLean.WilsonLoop.Core.SecondDiffClass
 public import CoreLean.WilsonLoop.Core.SecondDiffClass.ContDiff
+public import CoreLean.WilsonLoop.Core.SecondDifferencesAtBase
 public import CoreLean.WilsonLoop.Core.SecondFamilyPart
 public import CoreLean.WilsonLoop.Core.SecondFamilyPotentials
 public import CoreLean.WilsonLoop.Core.SecondFamilyTrivial
