@@ -185,6 +185,7 @@ public import CoreLean.WilsonLoop.Core.BareSchurHessianVertices
 public import CoreLean.WilsonLoop.Core.BareSymbolsWard
 public import CoreLean.WilsonLoop.Core.BareVertexFamily
 public import CoreLean.WilsonLoop.Core.BaseCurrent
+public import CoreLean.WilsonLoop.Core.BaseCurrentFamily
 public import CoreLean.WilsonLoop.Core.BaseFormBounds
 public import CoreLean.WilsonLoop.Core.BaseFormSetting
 public import CoreLean.WilsonLoop.Core.BaseNeighbourhoodSites
@@ -572,6 +573,7 @@ public import CoreLean.WilsonLoop.Core.ChainBoxFields
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainCentreArgument
 public import CoreLean.WilsonLoop.Core.ChainCentreExists
+public import CoreLean.WilsonLoop.Core.ChainCentreLinks
 public import CoreLean.WilsonLoop.Core.ChainCentreNumbers
 public import CoreLean.WilsonLoop.Core.ChainCentreReference
 public import CoreLean.WilsonLoop.Core.ChainCentres
@@ -2381,6 +2383,7 @@ public import CoreLean.WilsonLoop.Core.OuterOperationParameters
 public import CoreLean.WilsonLoop.Core.OuterOperationRead
 public import CoreLean.WilsonLoop.Core.OuterOperationSecond
 public import CoreLean.WilsonLoop.Core.OuterPotentials
+public import CoreLean.WilsonLoop.Core.OuterRadii
 public import CoreLean.WilsonLoop.Core.OuterReality
 public import CoreLean.WilsonLoop.Core.OuterSecondEntry
 public import CoreLean.WilsonLoop.Core.OuterVanishing
