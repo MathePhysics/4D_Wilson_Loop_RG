@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Proof.ComponentHistory
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryWeight
 public import CoreLean.WilsonLoop.Proof.MatchedLabelComparison
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
@@ -294,33 +295,75 @@ theorem apply_ne_trivialTerm_of_mem_youngSet {m : ℕ} {ℓ : A.expansion.Index}
     (hℓ : ℓ ∈ A.youngSet m) : M ℓ ≠ B.trivialTerm := fun h ↦
   hℓ.2 (M.injective (h.trans M.map_trivialTerm.symm))
 
+/-- **The estimates of the nontrivial young pairs of a history** at the depth `m` and the rate
+`θ`, with the history coefficient `b` ([WL] `sec:cauchy-proof`, with `thm:lf-comparison` and
+Supplement `S-prop:dressed-loops-two-runs`): `YoungPairEstimate` with the young terms
+(`ComponentHistory.youngSet`, [WL] `eq:young-old`) and the history factors
+(`ComponentHistory.historyWeight`) of the history `HA` of the components of run A. -/
+def YoungPairEstimateWith (HA : A.ComponentHistory) (b : ℝ) (m : ℕ) (θ : ℝ) : Prop :=
+  ∃ D β d σ : A.expansion.Index → ℝ,
+    (∀ ℓ ∈ HA.youngSet m, ∃ p : A.PairPresentation B ℓ (M ℓ),
+      p.Estimate (D ℓ) (β ℓ) (d ℓ) (σ ℓ)) ∧
+    (∀ ℓ ∈ HA.youngSet m, (1 + β ℓ) * D ℓ ≤ θ * HA.historyWeight b ℓ ∧
+      d ℓ ≤ θ * HA.historyWeight b ℓ) ∧
+    Summable ((HA.youngSet m).indicator fun ℓ ↦ (1 + β ℓ) * σ ℓ) ∧
+    ∑' ℓ, (HA.youngSet m).indicator (fun ℓ ↦ (1 + β ℓ) * σ ℓ) ℓ ≤
+      θ * (A.totalMass + B.totalMass)
+
 variable {M}
 
-/-- **The bound of the nontrivial young pairs from their estimates** ([WL] `sec:cauchy-proof`): the
-bounds of the pairs (`PairPresentation.Estimate.abs_mass_sub_add_norm_termNumerator_sub_le`),
-summed with the history factors `e^{b P}` by `prop:large-field-weight` in each run (`b ≤ B_h`;
-`LargeFieldWeight.summable_and_tsum_indicator_mass_mul_historyWeight_le`), are at most
-`θ (1 + 2 max(δ_A, δ_B)) (Z_A + Z_B)`, for the cube system of run B a shift of that of run A (so
-that the two terms of a pair have the same history factor, `Matching.historyWeight_apply`). -/
-theorem YoungPairEstimate.youngPairBound {b Bh δA δB θ : ℝ} {m : ℕ}
-    (h : M.YoungPairEstimate b m θ) (hC : A.cubeSystem.IsShift B.cubeSystem)
-    (hA : A.LargeFieldWeight Bh δA)
-    (hB : B.LargeFieldWeight Bh δB) (hb : 0 ≤ b) (hbh : b ≤ Bh) (hθ : 0 ≤ θ) :
-    M.YoungPairBound m (θ * (1 + 2 * max δA δB)) := by
+/-- The estimates of the young pairs of the history read from the labels are
+`YoungPairEstimate`. -/
+@[simp]
+theorem youngPairEstimateWith_labelHistory_iff {b θ : ℝ} {m : ℕ} :
+    M.YoungPairEstimateWith A.labelHistory b m θ ↔ M.YoungPairEstimate b m θ := by
+  rw [YoungPairEstimateWith, ComponentHistory.youngSet_labelHistory]
+  rfl
+
+/-- **The bound of a pair from its estimates, with the history factors** ([WL] `sec:cauchy-proof`,
+`thm:lf-comparison`): for a pair `(ℓ, M ℓ)` presented with the estimates `(D, β, d, σ)` and
+`(1 + β) D`, `d` at most `θ` times the history factor of `ℓ`,
+`|Z_B - Z_A| + |N_B - N_A| ≤ θ Z_A e^{b P_A} + 2 θ Z_B e^{b P_B} + (1 + β) σ`, for a matching which
+keeps the histories (the two terms of the pair have the same history factor). -/
+theorem PreservesHistory.abs_mass_sub_add_norm_termNumerator_sub_le {HA : A.ComponentHistory}
+    {HB : B.ComponentHistory} (hM : M.PreservesHistory HA HB)
+    (hC : A.cubeSystem.IsShift B.cubeSystem) {ℓ : A.expansion.Index}
+    {p : A.PairPresentation B ℓ (M ℓ)} {D β d σ b θ : ℝ} (hp : p.Estimate D β d σ)
+    (hD : (1 + β) * D ≤ θ * HA.historyWeight b ℓ) (hd : d ≤ θ * HA.historyWeight b ℓ) :
+    |B.mass (M ℓ) - A.mass ℓ| + ‖B.termNumerator (M ℓ) - A.termNumerator ℓ‖ ≤
+      θ * (A.mass ℓ * HA.historyWeight b ℓ) +
+        2 * θ * (B.mass (M ℓ) * HB.historyWeight b (M ℓ)) + (1 + β) * σ := by
+  have h := hp.abs_mass_sub_add_norm_termNumerator_sub_le_of_le hD hd
+  rw [hM.historyWeight_apply hC]
+  linarith
+
+/-- **The bound of the nontrivial young pairs of a history from their estimates** ([WL]
+`sec:cauchy-proof`): the bounds of the pairs
+(`PairPresentation.Estimate.abs_mass_sub_add_norm_termNumerator_sub_le`), summed with the history
+factors `e^{b P}` by `prop:large-field-weight` in each run with the volumes of the histories
+(`b ≤ B_h`; `ComponentHistory.summable_and_tsum_indicator_mass_mul_historyWeight_le`), are at most
+`θ (1 + 2 max(δ_A, δ_B)) (Z_A + Z_B)`, for a matching which keeps the histories `HA`, `HB` (so that
+the two terms of a pair have the same history factor, `PreservesHistory.historyWeight_apply`). -/
+theorem YoungPairEstimateWith.youngPairBoundWith {HA : A.ComponentHistory}
+    {HB : B.ComponentHistory} {b Bh δA δB θ : ℝ} {m : ℕ} (h : M.YoungPairEstimateWith HA b m θ)
+    (hM : M.PreservesHistory HA HB) (hC : A.cubeSystem.IsShift B.cubeSystem)
+    (hA : A.LargeFieldWeightWith HA.volume Bh δA) (hB : B.LargeFieldWeightWith HB.volume Bh δB)
+    (hb : 0 ≤ b) (hbh : b ≤ Bh) (hθ : 0 ≤ θ) :
+    M.YoungPairBoundWith HA m (θ * (1 + 2 * max δA δB)) := by
   classical
   obtain ⟨D, β, d, σ, hp, hrate, hsσ, hσ⟩ := h
-  set Y := A.youngSet m
+  set Y := HA.youngSet m
   have hδA := hA.nonneg (hb.trans hbh)
   have hδB := hB.nonneg (hb.trans hbh)
   -- the sums of the masses with their history factors in each run
-  obtain ⟨hsA, hA'⟩ := hA.summable_and_tsum_indicator_mass_mul_historyWeight_le hb hbh
-  obtain ⟨hsB, hB'⟩ := hB.summable_and_tsum_indicator_mass_mul_historyWeight_le hb hbh
-  set fA : A.expansion.Index → ℝ := fun ℓ ↦ A.mass ℓ * A.historyWeight b ℓ
+  obtain ⟨hsA, hA'⟩ := HA.summable_and_tsum_indicator_mass_mul_historyWeight_le hA hb hbh
+  obtain ⟨hsB, hB'⟩ := HB.summable_and_tsum_indicator_mass_mul_historyWeight_le hB hb hbh
+  set fA : A.expansion.Index → ℝ := fun ℓ ↦ A.mass ℓ * HA.historyWeight b ℓ
   set gB : B.expansion.Index → ℝ :=
-    ({B.trivialTerm}ᶜ : Set B.expansion.Index).indicator fun ℓ ↦ B.mass ℓ * B.historyWeight b ℓ
-  have hfA₀ : ∀ ℓ, 0 ≤ fA ℓ := fun ℓ ↦ mul_nonneg (A.mass_nonneg ℓ) (historyWeight_pos b ℓ).le
+    ({B.trivialTerm}ᶜ : Set B.expansion.Index).indicator fun ℓ ↦ B.mass ℓ * HB.historyWeight b ℓ
+  have hfA₀ : ∀ ℓ, 0 ≤ fA ℓ := fun ℓ ↦ mul_nonneg (A.mass_nonneg ℓ) (HA.historyWeight_pos b ℓ).le
   have hgB₀ : ∀ ℓ, 0 ≤ gB ℓ := fun ℓ ↦
-    indicator_nonneg (fun ℓ _ ↦ mul_nonneg (B.mass_nonneg ℓ) (historyWeight_pos b ℓ).le) ℓ
+    indicator_nonneg (fun ℓ _ ↦ mul_nonneg (B.mass_nonneg ℓ) (HB.historyWeight_pos b ℓ).le) ℓ
   have hsgB : Summable gB := hsB.indicator _
   have hYA : Summable (Y.indicator fA) ∧ ∑' ℓ, Y.indicator fA ℓ ≤ δA * A.totalMass := by
     have hle : ∀ ℓ, Y.indicator fA ℓ ≤
@@ -340,16 +383,10 @@ theorem YoungPairEstimate.youngPairBound {b Bh δA δB θ : ℝ} {m : ℕ}
         Y.indicator (fun ℓ ↦ (1 + β ℓ) * σ ℓ) ℓ := fun ℓ ↦ by
     by_cases hℓ : ℓ ∈ Y
     · obtain ⟨p, hpℓ⟩ := hp ℓ hℓ
-      obtain ⟨hD, hd⟩ := hrate ℓ hℓ
-      have hbound := hpℓ.abs_mass_sub_add_norm_termNumerator_sub_le_of_le hD hd
-      -- the two terms of the pair have the same history factor
-      have hw : θ * A.historyWeight b ℓ * B.mass (M ℓ) =
-          θ * B.historyWeight b (M ℓ) * B.mass (M ℓ) := by
-        rw [M.historyWeight_apply hC]
-      simp only [indicator_of_mem hℓ, gB, indicator_of_mem (show M ℓ ∈
-        ({B.trivialTerm}ᶜ : Set B.expansion.Index) from M.apply_ne_trivialTerm_of_mem_youngSet hℓ),
-        fA]
-      linarith
+      have hM₀ : M ℓ ∈ ({B.trivialTerm}ᶜ : Set B.expansion.Index) :=
+        M.apply_ne_trivialTerm_of_mem_youngSet (HA.youngSet_subset m hℓ)
+      simp only [indicator_of_mem hℓ, gB, indicator_of_mem hM₀, fA]
+      exact hM.abs_mass_sub_add_norm_termNumerator_sub_le hC hpℓ (hrate ℓ hℓ).1 (hrate ℓ hℓ).2
     · simp only [indicator_of_notMem hℓ]
       have := hgB₀ (M ℓ)
       have : 0 ≤ (1 : ℝ) := zero_le_one
@@ -376,6 +413,24 @@ theorem YoungPairEstimate.youngPairBound {b Bh δA δB θ : ℝ} {m : ℕ}
   have k₃ : 0 ≤ θ * (max δA δB * A.totalMass) :=
     mul_nonneg hθ (mul_nonneg (hδA.trans hmax₁) hZA)
   nlinarith
+
+
+/-- **The bound of the nontrivial young pairs from their estimates** ([WL] `sec:cauchy-proof`): the
+bounds of the pairs (`PairPresentation.Estimate.abs_mass_sub_add_norm_termNumerator_sub_le`),
+summed with the history factors `e^{b P}` by `prop:large-field-weight` in each run (`b ≤ B_h`;
+`LargeFieldWeight.summable_and_tsum_indicator_mass_mul_historyWeight_le`), are at most
+`θ (1 + 2 max(δ_A, δ_B)) (Z_A + Z_B)`, for the cube system of run B a shift of that of run A (so
+that the two terms of a pair have the same history factor, `Matching.historyWeight_apply`): the
+case of `YoungPairEstimateWith.youngPairBoundWith` for the histories read from the labels. -/
+theorem YoungPairEstimate.youngPairBound {b Bh δA δB θ : ℝ} {m : ℕ}
+    (h : M.YoungPairEstimate b m θ) (hC : A.cubeSystem.IsShift B.cubeSystem)
+    (hA : A.LargeFieldWeight Bh δA)
+    (hB : B.LargeFieldWeight Bh δB) (hb : 0 ≤ b) (hbh : b ≤ Bh) (hθ : 0 ≤ θ) :
+    M.YoungPairBound m (θ * (1 + 2 * max δA δB)) :=
+  youngPairBoundWith_labelHistory_iff.1 <|
+    (youngPairEstimateWith_labelHistory_iff.2 h).youngPairBoundWith
+      (M.labelHistory_preservesHistory hC) hC (largeFieldWeightWith_iff.2 hA)
+      (largeFieldWeightWith_iff.2 hB) hb hbh hθ
 
 end Matching
 

@@ -92,8 +92,7 @@ fields at the extra step, `P^B(φ⁻¹ X) = P^A(X)`. -/
 theorem AgreeShifted.historyVolume_blockPreimage (h : ℓA.AgreeShifted ℓB) (hC : C.IsShift C')
     (h₁ : ℓB.Z 1 = ∅) (X : Finset (Site C.size)) :
     ℓB.historyVolume (blockPreimage C.L C'.size X) = ℓA.historyVolume X := by
-  unfold historyVolume
-  rw [sum_range_succ', ℓB.Z_zero, empty_inter, Scales.pointCount_empty, mul_zero, add_zero]
+  rw [ℓB.historyVolume_eq_sum_range_succ, historyVolume]
   refine sum_congr rfl fun j _ ↦ ?_
   rw [h.Z_succ_of_Z_one_eq_empty h₁, ← blockPreimage_inter, hC.pointCount_succ_blockPreimage,
     hC.L_eq]

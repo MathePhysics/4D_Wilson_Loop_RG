@@ -50,9 +50,10 @@ with given numbers `V(X; t)` (`DensityExpansion.HasHistoryMajorants`) and proves
   `V(X₀; t) = Z_t ∏_X e^{B_h P(X)} / (s e^A ∏_X a(X))` at one component `X₀` of the region of `t`,
   and `V = 1` at the others, satisfies both (`tsum_mass_labelledTerms_mul`).  They become the two
   steps of [WL] only once `V` is fixed to the numbers `V^ω` of [WL], which are formed with the
-  relative factors `𝔗^rel` of Core `def:relative-factor` (Core §13, cited by name; not defined in
-  Lean yet).  The credits of `V^ω` contain the part `ω_n (N*_n - b_n(Z))_+` of the clock in
-  addition, which is nonnegative and which the bound of the majorants by `a(X) V^ω(X; t)` drops.
+  relative factors `𝔗^rel` of Core `def:relative-factor` (`CoreTerm.relativeFactor`); see
+  `Proof/HistoryReduction.lean`.  The credits of `V^ω` contain the part `ω_n (N*_n - b_n(Z))_+` of
+  the clock in addition, which is nonnegative and which the bound of the majorants by
+  `a(X) V^ω(X; t)` drops.
 * **The components** of the region `Z_n(t) = U` are the components of `U` for the chains of touching
   cubes of `𝗋_n` (`Cubes.touchComponents`), as for the credits (`Core/ComponentCredit.lean`).
 
@@ -125,8 +126,8 @@ comparison of the constants (`C_K` in [WL]), the credit `ι + μ D_n(X) 1_big(X)
 
 With `V` free the two fields together are equivalent to the bound of the sum which `tsum_le` derives
 from them (take for `V` the ratio of the two sides at one component of each region; module
-docstring).  They are the two steps of [WL] once `V` is fixed to `V^ω`, which needs Core
-`def:relative-factor`. -/
+docstring).  They are the two steps of [WL] once `V` is fixed to `V^ω`
+(`StepFrame.Run.HasTermMajorants.hasHistoryMajorants`). -/
 structure HasHistoryMajorants (Bh A ι μ : ℝ) (s : ℝ≥0)
     (V : ϱ.Index → Finset (C.r n hn).Idx → ℝ≥0∞) : Prop where
   /-- **The majorant of a term** ([WL] `eq:term-majorant`, with `ω(X) = e^{B_h P(X)}` and the

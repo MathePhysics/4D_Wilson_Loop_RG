@@ -8,6 +8,8 @@ public import Mathlib.Analysis.Complex.Exponential
 ## Main statements
 
 * `Real.one_add_pow_mul_exp_neg_le`: `(1 + s)^p e^{-εs} ≤ p! ε^{-p} e^ε` for `s ≥ 0` and `ε > 0`.
+* `Real.pow_add_mul_exp_neg_le`: `x^{m+k} e^{-δx} ≤ k! c^{-k} e^c x^m e^{-δ'x}` for `δ' + c ≤ δ`: a
+  part `c` of a rate absorbs a power.
 * `Real.exists_mul_pow_mul_exp_neg_le_exp_neg`: `A M^n e^{-aM} ≤ e^{-t}` for `M ≥ K (1 + t)`: the
   threshold beyond which a power times a decaying exponential is below `e^{-t}` is linear in `t`.
 -/
@@ -30,6 +32,24 @@ theorem one_add_pow_mul_exp_neg_le (p : ℕ) {ε s : ℝ} (hε : 0 < ε) (hs : 0
     _ = p.factorial / ε ^ p * exp ε := by
         rw [mul_assoc, ← exp_add]
         ring_nf
+
+/-- **A part of a rate absorbs a power**: `x^{m+k} e^{-δx} ≤ k! c^{-k} e^c · x^m e^{-δ'x}` for
+`x ≥ 0`, `c > 0` and `δ' + c ≤ δ` (`one_add_pow_mul_exp_neg_le`). -/
+theorem pow_add_mul_exp_neg_le (m k : ℕ) {c δ δ' x : ℝ} (hc : 0 < c) (hδ : δ' + c ≤ δ)
+    (hx : 0 ≤ x) :
+    x ^ (m + k) * exp (-(δ * x)) ≤ k.factorial / c ^ k * exp c * (x ^ m * exp (-(δ' * x))) := by
+  have h₁ : x ^ k * exp (-(c * x)) ≤ k.factorial / c ^ k * exp c :=
+    (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hx (le_add_of_nonneg_left zero_le_one) k)
+      (exp_pos _).le).trans (one_add_pow_mul_exp_neg_le k hc hx)
+  have h₂ : exp (-(δ * x)) ≤ exp (-(δ' * x)) * exp (-(c * x)) := by
+    rw [← exp_add, exp_le_exp]
+    nlinarith
+  calc x ^ (m + k) * exp (-(δ * x)) ≤ x ^ m * exp (-(δ' * x)) * (x ^ k * exp (-(c * x))) := by
+        rw [pow_add]
+        have := mul_le_mul_of_nonneg_left h₂ (by positivity : 0 ≤ x ^ m * x ^ k)
+        linarith
+    _ ≤ x ^ m * exp (-(δ' * x)) * (k.factorial / c ^ k * exp c) := by gcongr
+    _ = _ := mul_comm _ _
 
 /-- **A power times a decaying exponential is below `e^{-t}` beyond a threshold linear in `t`**:
 for `a > 0` there is `K > 0` with `A M^n e^{-aM} ≤ e^{-t}` whenever `t ≥ 0` and `M ≥ K (1 + t)`.

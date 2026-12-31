@@ -211,17 +211,19 @@ theorem card_filter_hat_ne_zero_le (z : c.Idx) :
 
 end CubeGrid
 
-/-- **The bound of the action weighted by `h_z`** (Core `lem:cell-energy`, the counterterm): if the
-plaquettes in the support of `h_z` are within `ε / s²` of `1`, `s` the side and `ε ≤ ½`, then
-`|A(h_z, U)| ≤ 96 ε²`. -/
-theorem norm_weightedAction_hat_le [NeZero N] {c : CubeGrid n} {z : c.Idx} {U : Config N n}
+/-- The weighted action estimate with a cutoff of absolute value at most one,
+as used in Core `prop:lower-scale-chain`, "The second family". The plaquettes need to be small
+only in the support of the weight. `norm_weightedAction_mul_hat_le` (Proof/CellTermBound.lean) is the
+case of a nonnegative weight. -/
+theorem norm_weightedAction_mul_hat_le_of_abs_le [NeZero N] {c : CubeGrid n} {z : c.Idx}
+    {U : Config N n} {φ : Site n → ℝ} (hφ : ∀ x, |φ x| ≤ 1)
     {ε : ℝ} (hε₂ : ε ≤ 1 / 2)
-    (hU : ∀ x, c.hat z x ≠ 0 → ∀ μ ν : Fin 4, μ < ν →
+    (hU : ∀ x, (φ * c.hat z) x ≠ 0 → ∀ μ ν : Fin 4, μ < ν →
       ‖((plaq U μ ν x : GLN) : Mat) - 1‖ ≤ ε / (c.side : ℝ) ^ 2) :
-    ‖weightedAction (c.hat z) U‖ ≤ 96 * ε ^ 2 := by
+    ‖weightedAction (φ * c.hat z) U‖ ≤ 96 * ε ^ 2 := by
   have hs : (1 : ℝ) ≤ c.side := by exact_mod_cast c.side_pos
   set t : ℝ := ε / (c.side : ℝ) ^ 2
-  have hterm : ∀ x, c.hat z x ≠ 0 → ∀ μ ν : Fin 4, μ < ν → ‖actionTerm U μ ν x‖ ≤ t ^ 2 :=
+  have hterm : ∀ x, (φ * c.hat z) x ≠ 0 → ∀ μ ν : Fin 4, μ < ν → ‖actionTerm U μ ν x‖ ≤ t ^ 2 :=
     fun x hx μ ν hμν ↦ by
     have h := hU x hx μ ν hμν
     have ht : t ≤ 1 / 2 := by
@@ -232,21 +234,27 @@ theorem norm_weightedAction_hat_le [NeZero N] {c : CubeGrid n} {z : c.Idx} {U : 
       exact (div_le_self h0 (one_le_pow₀ hs)).trans hε₂
     exact (one_sub_ntr_reW_le_sq (h.trans ht)).trans (pow_le_pow_left₀ (norm_nonneg _) h 2)
   have hsite : ∀ x, ‖∑ μ : Fin 4, ∑ ν : Fin 4,
-      if μ < ν then (c.hat z x : ℂ) * actionTerm U μ ν x else 0‖ ≤
+      if μ < ν then ((φ * c.hat z) x : ℂ) * actionTerm U μ ν x else 0‖ ≤
         if c.hat z x ≠ 0 then 6 * t ^ 2 else 0 := fun x ↦ by
-    split_ifs with hx
-    · have : ∀ μ ν : Fin 4, ‖if μ < ν then (c.hat z x : ℂ) * actionTerm U μ ν x else 0‖ ≤
+    by_cases hx : (φ * c.hat z) x = 0
+    · simp only [hx, Complex.ofReal_zero, zero_mul, ite_self, sum_const_zero, norm_zero]
+      positivity
+    · rw [ite_eq_left (right_ne_zero_of_mul (show φ x * c.hat z x ≠ 0 from hx))]
+      have : ∀ μ ν : Fin 4, ‖if μ < ν then ((φ * c.hat z) x : ℂ) * actionTerm U μ ν x else 0‖ ≤
           if μ < ν then t ^ 2 else 0 := fun μ ν ↦ by
         split_ifs with hμν
-        · rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (CubeGrid.hat_nonneg z x)]
-          exact (mul_le_of_le_one_left (norm_nonneg _) (CubeGrid.hat_le_one z x)).trans
+        · have hw : |(φ * c.hat z) x| ≤ 1 := by
+            rw [Pi.mul_apply, abs_mul, abs_of_nonneg (CubeGrid.hat_nonneg z x)]
+            exact (mul_le_of_le_one_left (CubeGrid.hat_nonneg z x) (hφ x)).trans
+              (CubeGrid.hat_le_one z x)
+          rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+          exact (mul_le_of_le_one_left (norm_nonneg _) hw).trans
             (hterm x hx μ ν hμν)
         · simp
       refine (norm_sum_le_of_le _ fun μ _ ↦ norm_sum_le_of_le _ fun ν _ ↦ this μ ν).trans_eq ?_
       simp only [Fin.sum_univ_four]
       simp only [Fin.isValue, lt_self_iff_false, ↓reduceIte, Fin.reduceLT]
       ring
-    · simp [not_not.1 hx]
   refine (norm_sum_le_of_le _ fun x _ ↦ hsite x).trans ?_
   rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
   have hcard : (#{x | c.hat z x ≠ 0} : ℝ) ≤ (2 * c.side) ^ 4 := by
@@ -256,6 +264,16 @@ theorem norm_weightedAction_hat_le [NeZero N] {c : CubeGrid n} {z : c.Idx} {U : 
   simp only [t]
   field_simp
   ring
+
+/-- **The bound of the action weighted by `h_z`** (Core `lem:cell-energy`, the counterterm): if the
+plaquettes in the support of `h_z` are within `ε / s²` of `1`, `s` the side and `ε ≤ ½`, then
+`|A(h_z, U)| ≤ 96 ε²`. -/
+theorem norm_weightedAction_hat_le [NeZero N] {c : CubeGrid n} {z : c.Idx} {U : Config N n}
+    {ε : ℝ} (hε₂ : ε ≤ 1 / 2)
+    (hU : ∀ x, c.hat z x ≠ 0 → ∀ μ ν : Fin 4, μ < ν →
+      ‖((plaq U μ ν x : GLN) : Mat) - 1‖ ≤ ε / (c.side : ℝ) ^ 2) :
+    ‖weightedAction (c.hat z) U‖ ≤ 96 * ε ^ 2 := by
+  simpa using norm_weightedAction_mul_hat_le_of_abs_le (φ := 1) (by simp) hε₂ (by simpa using hU)
 
 /-! ### The family of the action -/
 

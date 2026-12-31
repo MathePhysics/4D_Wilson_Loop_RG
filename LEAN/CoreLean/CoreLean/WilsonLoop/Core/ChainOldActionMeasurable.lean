@@ -151,8 +151,8 @@ theorem exists_mem_torusAveragesIn_chainRegularData :
   exact ⟨hi, _, hmem, hav⟩
 
 /-- **The data of the regular configurations form a chain for the measurability of the old
-action** (Core, `thm:small-field-step`(iii), `def:regular-terms`, `def:pair-space`), in the regime,
-for a connected group: there is `α₀ > 0` such that for every regular constant `0 < α ≤ α₀` there
+action** (Core `thm:small-field-step`(iii), `def:regular-terms`, `def:pair-space`). For a connected
+group, in `blockRegime` there is `α₀ > 0` such that for every regular constant `0 < α ≤ α₀` there
 is a threshold `0 < ε ≤ a₈` (`fluctCoordRadius`) for which, for all couplings `g_j ≥ 0` and
 thresholds `t_j ≤ ε`, on every torus of the chain, the sets
 `chainRegularData α` form a chain up to the last level (`IsOldActionMeasurableChain`):
@@ -162,10 +162,11 @@ thresholds `t_j ≤ ε`, on every torus of the chain, the sets
   (`exists_isCoordinateSetting_torusReference`, `exists_isRealUnitAverage_and_centralFactor_le`);
 * `Γ` is Borel (`exists_continuousOn_unitRealForm_torus`);
 * the background `U_{j+1}(M^{j+1} U) = U` and the moved minimisers, regular configurations of the
-  levels `j + 1` and `j` (`eventually_mapsTo_chainRegularLevel`), have their averages in the
-  chain (`exists_mem_torusAveragesIn_chainRegularData`). -/
-theorem eventually_isOldActionMeasurableChain_chainRegularData [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
+  levels `j + 1` and `j` (`eventually_mapsTo_chainRegularLevel_blockRegime`), have their averages
+  in the chain (`exists_mem_torusAveragesIn_chainRegularData`). -/
+theorem eventually_isOldActionMeasurableChain_chainRegularData_blockRegime
+    [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.blockRegime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
       ∃ ε > (0 : ℝ), ε ≤ fluctCoordRadius P.r L ∧ ∀ (g t : ℕ → ℝ), (∀ j, 0 ≤ g j) →
       (∀ j, t j ≤ ε) → ∀ n m : ℕ,
         IsOldActionMeasurableChain P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m)
@@ -173,7 +174,8 @@ theorem eventually_isOldActionMeasurableChain_chainRegularData [ConnectedSpace G
           (P.chainRegularData n m α) := by
   set hG := G.lieInput_of_compactSpace
   obtain ⟨Mc, hΓ⟩ := exists_continuousOn_unitRealForm_torus hG L
-  filter_upwards [eventually_le_pow_e G L Mc, eventually_mapsTo_chainRegularLevel]
+  filter_upwards [eventually_le_pow_e_blockRegime G L Mc,
+    eventually_mapsTo_chainRegularLevel_blockRegime]
     with P hMc ⟨α₁, hα₁, hmaps⟩
   obtain ⟨a, ha, hΓ⟩ := hΓ P.isLogRadius
   obtain ⟨β₁, hβ₁, hreal⟩ := exists_isRealUnitAverage_and_centralFactor_le hG P.isLogRadius L
@@ -243,6 +245,17 @@ theorem eventually_isOldActionMeasurableChain_chainRegularData [ConnectedSpace G
   · obtain ⟨U, hU, rfl⟩ := hdata hj hW
     exact hav α hα.le hαα₃ n m j _ _ (hmaps n m j hj (g j) (t j) (hg j)
       ((ht j).trans (min_le_left _ _)) U hU A hA)
+
+/-- Restrict the block estimate for Core `def:old-terms` to `regime`. -/
+theorem eventually_isOldActionMeasurableChain_chainRegularData [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
+      ∃ ε > (0 : ℝ), ε ≤ fluctCoordRadius P.r L ∧ ∀ (g t : ℕ → ℝ), (∀ j, 0 ≤ g j) →
+      (∀ j, t j ≤ ε) → ∀ n m : ℕ,
+        IsOldActionMeasurableChain P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m)
+          P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (P.chainScales n m).k le_rfl g t
+          (P.chainRegularData n m α) :=
+  eventually_isOldActionMeasurableChain_chainRegularData_blockRegime.filter_mono
+    (regime_le_blockRegime G L)
 
 end ZeroCouplingSetting
 

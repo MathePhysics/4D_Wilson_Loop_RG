@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.FamilyInsertions
+public import CoreLean.WilsonLoop.Core.FamilyFactorTensor
 
 /-!
 # The expansion of the word of a family in the localisation parameters, at its factors
@@ -132,17 +132,9 @@ theorem IsArcFamily.analyticOnNhd_factorTensor (h : IsArcFamily ints 𝔅)
     {Y : (g.Idx → ℂ) → ∀ W : 𝔅, ⨂[ℂ] I : ints W, 𝒜 I.1.1} {U : Set (g.Idx → ℂ)}
     (hu : ∀ c (j : Fin (γ c).length), AnalyticOnNhd ℂ (fun s ↦ u s c ((γ c).get j)) U)
     (hY : ∀ W : 𝔅, AnalyticOnNhd ℂ (fun s ↦ Y s W) U) (a : familyFactors ints 𝔅) :
-    AnalyticOnNhd ℂ (fun s ↦ h.factorTensor (u s) (Y s) a) U := by
-  obtain ⟨x | W, ha⟩ := a
-  · simp only [h.factorTensor_inl]
-    exact fun s hs ↦ ((PiTensorProduct.tprodL ℂ (E := fun i : familyFactorPlaces ints 𝔅 (.inl x) ↦
-      𝒜 i.1.1)).analyticOnNhd _ (Set.mem_univ _)).comp
-      (AnalyticAt.pi fun i : familyFactorPlaces ints 𝔅 (.inl x) ↦
-        hu i.1.1 (heads (𝔅.biUnion ints) i.1.1)[i.1.2] s hs)
-  · intro s hs
-    exact (ContinuousLinearMap.analyticAt (h.collapsedInsertion ℂ 𝒜
-      (inr_mem_familyFactors.1 ha)).toLinearIsometry.toContinuousLinearMap _).comp
-      (hY ⟨W, inr_mem_familyFactors.1 ha⟩ s hs)
+    AnalyticOnNhd ℂ (fun s ↦ h.factorTensor (u s) (Y s) a) U :=
+  fun s hs ↦ h.analyticAt_factorTensor (u := u) (Y := Y) (fun c j ↦ hu c j s hs)
+    (fun W ↦ hY W s hs) a
 
 /-- **The cubes of the factors read the dependence sets of the members only**: two assignments
 of dependence sets which agree on the members give the same cubes to the factors of the word. -/

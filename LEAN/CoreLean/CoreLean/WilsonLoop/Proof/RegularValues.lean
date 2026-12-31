@@ -411,9 +411,9 @@ theorem exists_eventually_hasLocalRegularValues (G : GaugeGroup N) [NeZero N]
     positivity
   have ha2 : a ^ 2 ≤ 1 / 4 := by
     refine (pow_le_pow_left₀ ha0 (ha ▸ hsmall) 2).trans (by norm_num)
-  refine ⟨fun j hj hj₁ hjn Ω hΩ ψ hψ hout hin => ?_, fun j hj hj₁ hjn b hb => ?_⟩
+  refine ⟨fun j hj hj₁ hjn Ω hΩ ψ hψ => ?_, fun j hj hj₁ hjn b hb => ?_⟩
   · -- the remainder of the counterterm
-    refine (hpl.hasBoundaryActionBound hsep hε0.le hsmall hb0 hβD j hj hj₁ hjn Ω hΩ ψ hψ hout hin).trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
+    refine (hpl.hasBoundaryActionBound hsep hε0.le hsmall hb0 hβD j hj hj₁ hjn Ω hΩ ψ hψ).trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
     change Cβ * K.terms.E₀ * (48 * (Real.sqrt N * ((L : ℝ) ^ 2 * ε)) ^ 2) ≤ _
     rw [← ha]
     calc Cβ * K.terms.E₀ * (48 * a ^ 2) ≤ Cβ * K.terms.E₀ * (48 * (1 / 4)) := by gcongr

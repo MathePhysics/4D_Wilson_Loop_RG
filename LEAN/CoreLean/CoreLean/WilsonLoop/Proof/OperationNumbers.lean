@@ -246,20 +246,12 @@ theorem exists_eventually_isOperationNumbers (hL : 49 ≤ L) (hK : K.IsMinimalOr
     eventually_nhdsWithin_of_eventually_nhds (eventually_le_nhds (lt_min hγ₀
       (C.toParameterConstants γ₁ hγ₁).isSmallCoupling.γ_pos))]
     with γ hstage hγle hγ S 𝔇 h𝔇 hnum hop hcore hs hadm
-  have hsize := fun i (hi : i ≤ S.k) ↦ hadm.mul_pow_le_size hi
-  have hL₄ : 516 ≤ 2 * L ^ 4 :=
-    (by norm_num : 516 ≤ 2 * 49 ^ 4).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hL 4))
   exact
     { fortyNine_le_L := hL
-      twenty_mul_lt_size := by
-        refine lt_of_lt_of_le ?_ (hsize S.k le_rfl)
-        have h₁ : 0 < S.cubeSystem.M * L ^ S.k :=
-          Nat.mul_pos (pow_pos S.cubeSystem.L_pos _) (pow_pos S.cubeSystem.L_pos _)
-        have h₂ : 1 ≤ S.cubeSystem.R S.k := Nat.one_le_pow _ _ S.cubeSystem.L_pos
-        have h₃ : S.cubeSystem.M * L ^ S.k ≤ S.cubeSystem.M * S.cubeSystem.R S.k * L ^ S.k :=
-          Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ h₂)
-        nlinarith
-      fiveHundredSixteen_mul_le_size := fun i hi ↦ (Nat.mul_le_mul_right _ hL₄).trans (hsize i hi)
+      twenty_mul_lt_size := by simpa only [mul_assoc] using hadm.twenty_mul_lt_size
+      fiveHundredSixteen_mul_le_size := fun i hi ↦ by
+        simpa only [mul_assoc] using
+          hadm.fiveHundredSixteen_mul_le_size ((by norm_num : 5 ≤ 49).trans hL) hi
       hasCoreNumbers := hcore
       exists_isStageConstant :=
         ⟨c, hnum.transport (p := fun _ hr K _ _ ↦ K.IsStageConstant hr hG c) hc,

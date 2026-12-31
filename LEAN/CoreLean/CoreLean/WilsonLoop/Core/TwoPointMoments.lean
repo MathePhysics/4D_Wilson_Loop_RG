@@ -101,6 +101,28 @@ theorem comp (h : IsCellKernel K C δ) {φ : V →L[ℝ] ℝ} (hφ : ‖φ‖ �
   norm_le μ ν x y i k :=
     (φ.le_of_opNorm_le hφ _).trans (by rw [one_mul]; exact h.norm_le μ ν x y i k)
 
+/-- A multiple of the kernel of a cell is the kernel of a cell. -/
+theorem smul (h : IsCellKernel K C δ) (r : ℝ) :
+    IsCellKernel (fun μ ν x y ↦ r • K μ ν x y) (‖r‖ * C) δ where
+  ward ν y lam := by
+    simp_rw [smul_comm _ r, ← Finset.smul_sum, h.ward ν y lam, smul_zero]
+  symm μ ν x y := by rw [h.symm]
+  perm σ μ ν x y := by rw [h.perm]
+  norm_le μ ν x y i k := by
+    rw [norm_smul, mul_assoc]
+    exact mul_le_mul_of_nonneg_left (h.norm_le μ ν x y i k) (norm_nonneg r)
+
+/-- The kernel of a cell with a constant `C` and a rate `δ` is one with a larger constant and a
+smaller rate. -/
+theorem mono (h : IsCellKernel K C δ) {C' δ' : ℝ} (hC : C ≤ C') (hδ : δ' ≤ δ) :
+    IsCellKernel K C' δ' where
+  __ := h
+  norm_le μ ν x y i k := by
+    refine (h.norm_le μ ν x y i k).trans (mul_le_mul hC (Real.exp_le_exp.2 ?_)
+      (Real.exp_pos _).le (h.nonneg.trans hC))
+    have : 0 ≤ |(nc x i : ℝ)| + |(nc y k : ℝ)| := by positivity
+    nlinarith
+
 /-- `T` is symmetric under the exchange of its pairs of indices, by (S). -/
 theorem pairMoment_swap (h : IsCellKernel K C δ) (μ κ ν l : Fin 4) :
     pairMoment K ν l μ κ = pairMoment K μ κ ν l := by

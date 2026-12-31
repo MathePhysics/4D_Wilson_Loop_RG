@@ -140,7 +140,7 @@ theorem Label.LayerPlaquettesLE.hasBoundaryActionBound {D : DensityCouplings N C
     (hsmall : Real.sqrt N * ((C.L : ℝ) ^ 2 * ε) ≤ 1 / 2) (hU : ℓ.LayerPlaquettesLE U fun _ => ε) (hb : 0 ≤ b) (hβ : ∀ j, 1 ≤ j → j ≤ n → |D.β j| ≤ b) :
     D.HasBoundaryActionBound ℓ U.toConfig (b * (48 * (Real.sqrt N * ((C.L : ℝ) ^ 2 * ε)) ^ 2)) := by
   classical
-  intro j hj hj₁ hjn Ω hΩ ψ hψ hout hin
+  intro j hj hj₁ hjn Ω hΩ ψ ⟨hψ, hout, hin⟩
   have hL : 1 ≤ (C.L : ℝ) := by exact_mod_cast C.L_pos
   have hL0 : 0 < (C.L : ℝ) := by linarith only [hL]
   obtain ⟨a, ha⟩ : ∃ a, a = Real.sqrt N * ((C.L : ℝ) ^ 2 * ε) := ⟨_, rfl⟩

@@ -13,9 +13,10 @@ species present at the step `k` satisfy `Σ_W e^{θ(W)} ‖Y_W‖ ≤ A^×(𝒞)
 `eq:cross-total`.  The proof sums the bounds `2^{k-j+1} A^×_j` of `eq:cross-bound` of the groups
 made at the steps `j ≤ k`, and then over the scales with `eq:doubling-sum`.
 
-This file proves the lemma for a dressed loop of the class (`DressedLoopForm.IsDressed`), whose
-clause `eq:cross-bound` is stated for the groups of the cross species made at each step
-(`DressedLoopForm.crossGroups`).
+This file proves the two steps of the lemma for a dressed loop of the class
+(`DressedLoopForm.IsDressed`), whose clause `eq:cross-bound` is stated for the groups of the cross
+species made at each step (`DressedLoopForm.crossGroups`); the lemma itself is stated for the
+bounds of the run (`Proof/CrossTotalRun.lean`).
 
 ## Main statements
 
@@ -26,20 +27,21 @@ clause `eq:cross-bound` is stated for the groups of the cross species made at ea
   on the term without large-field regions.
 * `DressedLoopBounds.sum_crossGrowth_mul_crossBound_le`: the sum over the steps,
   `Σ_{j ≤ k} 2^{K'-j+1} A^×_j ≤ A^×(𝒞)`, for bounds `A^×_j` of the form of `eq:cross-bound`.
-* `DressedLoopForm.IsDressed.tsum_cross_le_of_crossBound_le`: **[WL] `lem:cross-total`**, for
-  such bounds.
+  With the first statement it gives **[WL] `lem:cross-total`**, which is stated for the bounds of
+  the run (`DressedLoopForm.IsDressed.tsum_cross_le_crossTotal_runBounds`,
+  `Proof/CrossTotalRun.lean`).
 
 ## Implementation notes
 
 * The numbers `A^×_j` of the class are data (`DressedLoopBounds.crossBound`); the run forms them
-  from the parameters of the steps (`ParameterConstants.TubeSetting.runBounds`).  The lemma is
-  stated for bounds with `A^×_j ≤ P L^{K'-j} (α_j e^{-c₁ x L^{K'-j}} + α'_j e^{-c₂ x L^{K'-j}})`,
-  `0 ≤ α_j ≤ ᾱ`, `0 ≤ α'_j ≤ ᾱ'` at the steps `1 ≤ j ≤ k`: in [WL], `P = P_{K'}(𝒞)`, `x = d_×`,
-  `α_j = C_cr 𝔞_j`,
-  `c₁ = ν_×/M`, `α'_j = 𝟏_𝐑(j) C^𝐑_cr 𝔢̄(g_j)`, `c₂ = ν/(2 u_⋆ M)`, and the conditions
-  `c₁ x ≥ 1`, `c₂ x ≥ 1` hold for `γ_q` small.
-* [WL] sums `eq:cross-bound` with the weights `e^{θ(W) + λ_k(W) ν σ(W)}`; the lemma drops the
-  factor `e^{λ ν σ(W)} ≥ 1`.
+  from the parameters of the steps (`ParameterConstants.TubeSetting.runBounds`).
+  `DressedLoopBounds.sum_crossGrowth_mul_crossBound_le` is stated for bounds with
+  `A^×_j ≤ P L^{K'-j} (α_j e^{-c₁ x L^{K'-j}} + α'_j e^{-c₂ x L^{K'-j}})`, `0 ≤ α_j ≤ ᾱ`,
+  `0 ≤ α'_j ≤ ᾱ'` at the steps `1 ≤ j ≤ k`: in [WL], `P = P_{K'}(𝒞)`, `x = d_×`,
+  `α_j = C_cr 𝔞_j`, `c₁ = ν_×/M`, `α'_j = 𝟏_𝐑(j) C^𝐑_cr 𝔢̄(g_j)`, `c₂ = ν/(2 u_⋆ M)`, and the
+  conditions `c₁ x ≥ 1`, `c₂ x ≥ 1` hold for `γ_q` small.
+* [WL] sums `eq:cross-bound` with the weights `e^{θ(W) + λ_k(W) ν σ(W)}`;
+  `DressedLoopForm.IsDressed.summable_and_tsum_cross_le` drops the factor `e^{λ ν σ(W)} ≥ 1`.
 
 ## References
 
@@ -126,10 +128,8 @@ theorem summable_and_tsum_cross_le_sum (h : F.IsDressed π c b a hG) {y : t.Fiel
     intro W
     refine mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) (norm_nonneg _)
     have hν := c.ν_pos
-    have hσ : 0 ≤ W.2.size C.M := by
-      unfold InsertionGroup.size
-      positivity
-    have : 0 ≤ crossSizeRate * c.ν * W.2.size C.M := by
+    have hσ := W.2.size_nonneg
+    have : 0 ≤ crossSizeRate * c.ν * W.2.size := by
       unfold crossSizeRate
       positivity
     linarith
@@ -167,38 +167,6 @@ theorem summable_and_tsum_cross_le_of_noLargeFields (h : F.IsDressed π c b a hG
           ∑ j ∈ Icc 1 k, b.crossBound j :=
   h.summable_and_tsum_cross_le_sum hy fun j hj ↦
     h.tsum_crossWeight_le_of_noLargeFields hZ y hy j (mem_Icc.1 hj).2
-
-/-- **[WL] `lem:cross-total`** (The Total of the Cross Species), for bounds of the form of
-`eq:cross-bound`.  Let the step `k` be at most `K'`, and let the bounds of the cross species made
-at the steps `1 ≤ j ≤ k` satisfy
-`A^×_j ≤ P L^{K'-j} (α_j e^{-c₁ x L^{K'-j}} + α'_j e^{-c₂ x L^{K'-j}})` with `0 ≤ α_j ≤ ᾱ`,
-`0 ≤ α'_j ≤ ᾱ'`, `ᾱ, ᾱ', P ≥ 0`, `x > 0`, `c₁ x ≥ 1`, `c₂ x ≥ 1` and a real number `L ≥ 3`, and let
-the growth factors of the class be nonnegative and at most `2^{K'-j+1}` (in the run they are
-`2^{k-j+1}`).  Then on every term of the class, at a field of its support, the groups of the
-cross species satisfy
-
-`Σ_W e^{θ(W)} ‖Y_W‖ ≤ P (10 ᾱ e^{-c₁ x} + 10 ᾱ' e^{-c₂ x})`.
-
-In [WL] the right side is `A^×(𝒞)` (`eq:cross-total`): `P = P_{K'}(𝒞)`, `x = d_×`,
-`ᾱ = C_cr 𝔞̄`, `c₁ = ν_×/M`, `ᾱ' = C^𝐑_cr S^𝐑(ḡ)`, `c₂ = ν/(2 u_⋆ M)`, since
-`P_j(𝒞) = L^{K'-j} P_{K'}(𝒞)` and `d_j = L^{K'-j} d_×`. -/
-theorem tsum_cross_le_of_crossBound_le (h : F.IsDressed π c b a hG) {y : t.Field}
-    (hy : t.integrand y ≠ 0) {K' : ℕ} (hk : k ≤ K') {L x c₁ c₂ P abar abar' : ℝ} (hx : 0 < x)
-    (hL : 3 ≤ L) (hc₁ : 1 ≤ c₁ * x) (hc₂ : 1 ≤ c₂ * x) (hP : 0 ≤ P) (habar : 0 ≤ abar)
-    (habar' : 0 ≤ abar') {α α' : ℕ → ℝ} (hα0 : ∀ j ∈ Icc 1 k, 0 ≤ α j)
-    (hα : ∀ j ∈ Icc 1 k, α j ≤ abar) (hα'0 : ∀ j ∈ Icc 1 k, 0 ≤ α' j)
-    (hα' : ∀ j ∈ Icc 1 k, α' j ≤ abar')
-    (hg0 : ∀ j ∈ Icc 1 k, 0 ≤ b.crossGrowth j)
-    (hg : ∀ j ∈ Icc 1 k, b.crossGrowth j ≤ 2 ^ (K' - j + 1))
-    (hb : ∀ j ∈ Icc 1 k, b.crossBound j ≤
-      P * L ^ (K' - j) * (α j * Real.exp (-(c₁ * (x * L ^ (K' - j))))) +
-        P * L ^ (K' - j) * (α' j * Real.exp (-(c₂ * (x * L ^ (K' - j)))))) :
-    ∑' W, {W | F.IsCrossSpecies W}.indicator
-      (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W ≤
-        P * (10 * abar * Real.exp (-(c₁ * x)) + 10 * abar' * Real.exp (-(c₂ * x))) :=
-  (h.summable_and_tsum_cross_le hy).2.trans
-    (b.sum_crossGrowth_mul_crossBound_le hk hx hL hc₁ hc₂ hP habar habar' hα0 hα hα'0 hα' hg0
-      hg hb)
 
 end IsDressed
 

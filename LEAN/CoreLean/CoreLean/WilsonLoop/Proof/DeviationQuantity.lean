@@ -320,6 +320,10 @@ theorem expDecay_anti {r : ℝ} (hr : 0 ≤ r) : Antitone (expDecay r) := fun d 
   exact Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_left
     (Nat.cast_le.2 (ENat.toNat_le_toNat h hd')) hr))
 
+/-- The distance decay factor is at most one, including at infinite distance. -/
+theorem expDecay_le_one {r : ℝ} (hr : 0 ≤ r) (D : ℕ∞) : expDecay r D ≤ 1 := by
+  simpa [expDecay] using expDecay_anti hr (bot_le : (0 : ℕ∞) ≤ D)
+
 -- TODO(move): `setDist` belongs in `Core/LinfDist.lean` next to `infDinf`, with its API
 -- (`setDist_comm`, `le_setDist_iff`, a bridge to `DistGE`); it is here to spare the rebuild of
 -- the modules which import that file.

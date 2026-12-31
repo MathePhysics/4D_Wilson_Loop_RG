@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.InvSqrt
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
@@ -16,6 +17,7 @@ share.
 ## Main results
 
 * `CoreLean.WilsonLoop.inv_sqrt_zpow_neg_two`: `(x^{-1/2})⁻² = x`.
+* `CoreLean.WilsonLoop.inv_sqrt_le_of_zpow_neg_two_le`: `x^{-1/2} ≤ γ` if `γ⁻² ≤ x`.
 * `CoreLean.WilsonLoop.sq_div_log_zpow_neg_two_le`: `x ↦ x² / log x⁻²` is nondecreasing on
   `(0, 1)`.
 * `CoreLean.WilsonLoop.rpow_le_of_le_add_log`: `μ^p ≤ c^e λ^p` if `μ ≤ λ + log c` and
@@ -52,6 +54,14 @@ theorem inv_sqrt_zpow_neg_two {x : ℝ} (hx : 0 ≤ x) : ((√x)⁻¹) ^ (-2 : �
 /-- `(x⁻²)^{-1/2} = x` for `x ≥ 0`. -/
 theorem inv_sqrt_zpow_neg_two_self {x : ℝ} (hx : 0 ≤ x) : (√(x ^ (-2 : ℤ)))⁻¹ = x := by
   rw [zpow_neg_two_eq_inv_sq, ← inv_pow, Real.sqrt_sq (inv_nonneg.2 hx), inv_inv]
+
+/-- **A coupling is at most `γ` if its inverse square is at least `γ⁻²`**: `x^{-1/2} ≤ γ` for
+`γ > 0` and `γ⁻² ≤ x`.  This is the case `z = γ⁻²`, `c = 1` of `Real.inv_sqrt_le_mul_inv_sqrt`. -/
+theorem inv_sqrt_le_of_zpow_neg_two_le {x γ : ℝ} (hγ : 0 < γ) (h : γ ^ (-2 : ℤ) ≤ x) :
+    (√x)⁻¹ ≤ γ := by
+  have := Real.inv_sqrt_le_mul_inv_sqrt ((zpow_pos hγ _).trans_le h) (zpow_pos hγ _) zero_le_one
+    (by rwa [one_pow, one_mul])
+  rwa [one_mul, inv_sqrt_zpow_neg_two_self hγ.le] at this
 
 /-- `log ((g²)⁻¹) = log x` for `g = x^{-1/2}`. -/
 theorem log_inv_sq_inv_sqrt {x : ℝ} (hx : 0 < x) : log (((√x)⁻¹) ^ 2)⁻¹ = log x := by

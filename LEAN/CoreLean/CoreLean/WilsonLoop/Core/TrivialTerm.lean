@@ -43,9 +43,12 @@ the order `0` the value is `1`.
   of the order `n` lies outside the step.
 * `HistoryTests.StepIdentitySetting.fibreField_one`: the field `eq:step-field` at `A = 0` over
   `W = 1` is trivial.
-* `HistoryTests.StepIdentitySetting.stepTermIntegrand_univ_one_pos`: the step keeps the positivity
-  of the trivial term at the trivial field; `stepTermIntegrand_univ_one_pos_of_complex` for the
-  complex functions `Φ` of the terms.
+* `HistoryTests.StepIdentitySetting.stepTermIntegrand_univ_pos`: the step keeps the positivity of a
+  term without large fields, over every field `W` of `𝒲` with `χ_{n+1}(𝕋) ≠ 0`, if the old term is
+  continuous and positive at the field `eq:step-field` of `A = 0`
+  (`fibreField_eq_stepEvaluationFieldAt`); `stepTermIntegrand_univ_pos_of_complex` for the complex
+  functions `Φ` of the terms.  `stepTermIntegrand_univ_one_pos` and
+  `stepTermIntegrand_univ_one_pos_of_complex` are the cases of the trivial field.
 
 ## Implementation notes
 
@@ -318,14 +321,16 @@ theorem hasLabelValue_initial (g : ℕ → ℝ) (h0 : 0 ≤ C.k) :
     (MeasurePreserving.id (haarField G (C.cellNum 0))) (V := 1)
     (integrable_initialWeight _) (continuous_initialWeight _).continuousAt
 
+omit [NeZero N] in
 open scoped ComplexOrder in
-/-- **The term of `ϱ₀ = e^{-A/g₀²}` is continuous everywhere and positive at the trivial field**
-([WL] `sec:reference-gas` at the order `0`): it carries the trivial label, its block coordinate is
-the identity (the component form of the order `0`, `ComponentForm.ofOrdZero`), and `e^{-A/g₀²}`
-is continuous and `1` at the trivial field.  So it is continuous on every region `U`. -/
-theorem hasContinuousPositiveTopTerm_initial (g : ℕ → ℝ) (h0 : 0 ≤ C.k)
-    (U : Set (GField G (C.cellNum 0))) :
-    (initial (C := C) (G := G) g).HasContinuousPositiveTopTerm h0 U 1 := by
+/-- **The term of `ϱ₀ = e^{-A/g₀²}` is continuous and positive everywhere** ([WL]
+`sec:reference-gas`, `lem:background-averages` at the order `0`): it carries the trivial label, its
+block coordinate is the identity (the component form of the order `0`, `ComponentForm.ofOrdZero`),
+and `e^{-A/g₀²}` is a continuous positive function.  So it is continuous on every region `U` and
+positive at every field `V`. -/
+theorem hasContinuousPositiveTopTerm_initial_of_blockField (g : ℕ → ℝ) (h0 : 0 ≤ C.k)
+    (U : Set (GField G (C.cellNum 0))) (V : GField G (C.cellNum 0)) :
+    (initial (C := C) (G := G) g).HasContinuousPositiveTopTerm h0 U V := by
   have he (i h hf) : (fun V ↦ ((initial (C := C) (G := G) g).term i).integrand
       ((((initial (C := C) (G := G) g).term i).blockEquiv h hf).symm V)) = initialWeight (g 0) :=
     funext fun V ↦ congrArg (initialWeight (g 0)) ((DensityTerm.blockEquiv_symm_eq_iff h hf).2 rfl)
@@ -335,8 +340,20 @@ theorem hasContinuousPositiveTopTerm_initial (g : ℕ → ℝ) (h0 : 0 ≤ C.k)
     fun W _ ↦ ?_, ?_⟩
   · rw [he]
     exact (continuous_initialWeight _).continuousAt
-  · rw [congrFun (he _ _ _) 1, initialWeight_one]
-    exact one_pos
+  · rw [congrFun (he _ _ _) V]
+    exact (isPositive_initial g PUnit.unit V).lt_of_ne' (Complex.exp_ne_zero _)
+
+set_option linter.unusedSectionVars false in -- the statement keeps the instance `NeZero N`
+open scoped ComplexOrder in
+/-- **The term of `ϱ₀ = e^{-A/g₀²}` is continuous everywhere and positive at the trivial field**
+([WL] `sec:reference-gas` at the order `0`): it carries the trivial label, its block coordinate is
+the identity (the component form of the order `0`, `ComponentForm.ofOrdZero`), and `e^{-A/g₀²}`
+is continuous and `1` at the trivial field.  So it is continuous on every region `U`.
+It is `hasContinuousPositiveTopTerm_initial_of_blockField` at `V = 1`. -/
+theorem hasContinuousPositiveTopTerm_initial (g : ℕ → ℝ) (h0 : 0 ≤ C.k)
+    (U : Set (GField G (C.cellNum 0))) :
+    (initial (C := C) (G := G) g).HasContinuousPositiveTopTerm h0 U 1 :=
+  hasContinuousPositiveTopTerm_initial_of_blockField g h0 U 1
 
 end Density
 
@@ -670,11 +687,14 @@ theorem stepEvaluationFieldAt_one (Vo : GField G (C.cellNum n)) :
     (T.W Ω)).toMinimiserUniquenessHyp.evaluationField_eq_one (T.stepSeq_Ω_eq_univ hΩ)
     (Label.stepSeq_Ω_add_two Ω) (T.stepNewData_one hΩ _) (Nat.succ_pos n) T.transportsOne n hk
 
-/-- **The field `eq:step-field` at `A = 0` over `W = 1` is trivial at `Ω_{n+1} = 𝕋`** (Core,
-`thm:step-identity`). -/
-theorem fibreField_one (Vout : ℓ.stepOutBonds Ω → G.carrier) :
-    T.fibreField Ω 1 (T.outField Ω Vout) = 1 := by
-  have hS := (T.isStepReferenceFamily Ω Vout).isCoordinateSetting 1 (T.one_mem_regularSet hΩ Vout)
+/-- **The field `eq:step-field` at `A = 0` is the field `V^{(n)}_W` at `Ω_{n+1} = 𝕋`** (Core,
+`thm:step-identity`), at every field `W` of `𝒲`: every bond of `T^{(n)}` is one of the coordinates
+of the fluctuation. -/
+theorem fibreField_eq_stepEvaluationFieldAt {Vout : ℓ.stepOutBonds Ω → G.carrier}
+    {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier} (hw : w ∈ T.regularSet Ω Vout) :
+    T.fibreField Ω w (T.outField Ω Vout) =
+      H.stepEvaluationFieldAt ℓ T.hLR Ω (T.W Ω).sites T.V w (T.outField Ω Vout) := by
+  have hS := (T.isStepReferenceFamily Ω Vout).isCoordinateSetting w hw
   funext μ y
   have hfine : C.unitBond n hk (μ, y) ∈ (ℓ.stepCoordinateSets T.hLR Ω).fine := by
     rw [ℓ.unitBond_mem_fine_stepCoordinateSets_iff T.hLR Ω, hΩ, CubeSystem.stepBonds,
@@ -687,90 +707,150 @@ theorem fibreField_one (Vout : ℓ.stepOutBonds Ω → G.carrier) :
   rw [fibreField, stepField, hA, GField.cast_apply_eq, GField.glue_of_mem hfine,
     hS.fluctCoord_zero H.cubeTest.hr C.odd_L ((by norm_num : 2 ≤ 3).trans
       (C.three_le_cellNum_succ hk)), GField.restrict_apply, H.stepReference_apply_of_mem_fine hfine,
-    T.stepEvaluationFieldAt_one hΩ, GField.cast_one]
-  rfl
+    GField.cast_apply_eq]
+  simp
+
+/-- **The field `eq:step-field` at `A = 0` over `W = 1` is trivial at `Ω_{n+1} = 𝕋`** (Core,
+`thm:step-identity`). -/
+theorem fibreField_one (Vout : ℓ.stepOutBonds Ω → G.carrier) :
+    T.fibreField Ω 1 (T.outField Ω Vout) = 1 :=
+  (T.fibreField_eq_stepEvaluationFieldAt hΩ (T.one_mem_regularSet hΩ Vout)).trans
+    (T.stepEvaluationFieldAt_one hΩ _)
+
+omit hΩ in
+/-- **The outer weight `χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` is positive at a field of `𝒲` at which
+the test function `χ_{n+1}(Ω_{n+1})` does not vanish** (Core, `eq:step-identity`). -/
+theorem stepOuterWeight_pos {Vout : ℓ.stepOutBonds Ω → G.carrier}
+    {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier} (hw : w ∈ T.regularSet Ω Vout)
+    (hχ : H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω)
+      (H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout)) ≠ 0) :
+    0 < H.stepOuterWeight ℓ T.hLR Ω (T.W Ω).sites T.V T.g w (T.outField Ω Vout) := by
+  have hS := (T.isStepReferenceFamily Ω Vout).isCoordinateSetting w hw
+  exact mul_pos (mul_pos ((H.regionTest_mem_Icc ..).1.lt_of_ne' hχ) (Real.exp_pos _))
+    (((IsRealCoordinateSetting.of_gField hS).isRealUnitAverage H.cubeTest.hG H.cubeTest.hr C.odd_L
+      ((by norm_num : 2 ≤ 3).trans (C.three_le_cellNum_succ hk))).centralFactor_pos H.cubeTest.hG)
+
+/-- The test function `χ_{n+1}(𝕋)` does not vanish over `W = 1` (`regionTest_one`). -/
+private theorem regionTest_stepNewField_one_ne_zero (Vout : ℓ.stepOutBonds Ω → G.carrier) :
+    H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω)
+      (H.stepNewField ℓ T.hLR Ω 1 (T.outField Ω Vout)) ≠ 0 := by
+  rw [H.stepNewField_one hΩ, T.minimiserSetting.regionTest_one T.hyp.numbers.κs_pos]
+  exact one_ne_zero
 
 /-- **The outer weight `χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` is positive over `W = 1` at
-`Ω_{n+1} = 𝕋`** (Core, `eq:step-identity`; [WL] `sec:reference-gas`). -/
+`Ω_{n+1} = 𝕋`** (Core, `eq:step-identity`; [WL] `sec:reference-gas`): `stepOuterWeight_pos` at the
+trivial field. -/
 theorem stepOuterWeight_one_pos (Vout : ℓ.stepOutBonds Ω → G.carrier) :
-    0 < H.stepOuterWeight ℓ T.hLR Ω (T.W Ω).sites T.V T.g 1 (T.outField Ω Vout) := by
-  have hS := (T.isStepReferenceFamily Ω Vout).isCoordinateSetting 1 (T.one_mem_regularSet hΩ Vout)
-  rw [stepOuterWeight, H.stepNewField_one hΩ,
-    T.minimiserSetting.regionTest_one T.hyp.numbers.κs_pos, one_mul]
-  exact mul_pos (Real.exp_pos _) (((IsRealCoordinateSetting.of_gField hS).isRealUnitAverage
-    H.cubeTest.hG H.cubeTest.hr C.odd_L ((by norm_num : 2 ≤ 3).trans
-      (C.three_le_cellNum_succ hk))).centralFactor_pos H.cubeTest.hG)
+    0 < H.stepOuterWeight ℓ T.hLR Ω (T.W Ω).sites T.V T.g 1 (T.outField Ω Vout) :=
+  T.stepOuterWeight_pos (T.one_mem_regularSet hΩ Vout)
+    (T.regionTest_stepNewField_one_ne_zero hΩ Vout)
 
-/-- **The step keeps the positivity of the trivial term at the trivial field** (Core,
-`lem:step-term`, `eq:step-operation`; [WL] `sec:reference-gas`, `eq:flat-value-ratio`): for a
-bounded Borel function `Φ ≥ 0` of the old term which is continuous and positive at the trivial
-field, the function under the operation of the new term of `(𝕋, ∅, 𝕋)` is positive over `W = 1`.
-The trivial field lies in the support of every test function, the fluctuation integral is over a
-neighbourhood of `A = 0`, and the field `eq:step-field` tends to `1` as `A → 0`. -/
-theorem stepTermIntegrand_univ_one_pos (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
+/-- **The step keeps the positivity of a term without large fields** (Core, `lem:step-term`,
+`eq:step-operation`; [WL] `lem:background-averages`, `sec:reference-gas`): let `W` be a field of `𝒲`
+at which `χ_{n+1}(𝕋)` does not vanish, and `Φ ≥ 0` a bounded Borel function of the old term which
+is continuous and positive at the field `eq:step-field` of `A = 0` over `W`.  Then the function
+under the operation of the new term of `(𝕋, ∅, 𝕋)` is positive over `W`: the fluctuation integral
+is over a neighbourhood of `A = 0`, on which `Φ` stays positive. -/
+theorem stepTermIntegrand_univ_pos (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
     {Φ : GField G (C.cellNum n) → ℝ} (hΦm : Measurable Φ) (hΦb : ∃ c, ∀ V, ‖Φ V‖ ≤ c)
-    (hΦ0 : ∀ V, 0 ≤ Φ V) (hΦc : ContinuousAt Φ 1) (hΦ1 : 0 < Φ 1) (t' : ℝ≥0∞)
-    (Vout : ℓ.stepOutBonds Ω → G.carrier)
+    (hΦ0 : ∀ V, 0 ≤ Φ V) {Vout : ℓ.stepOutBonds Ω → G.carrier}
+    {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier} (hw : w ∈ T.regularSet Ω Vout)
+    (hχ : H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω)
+      (H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout)) ≠ 0)
+    (hΦc : ContinuousAt Φ (T.fibreField Ω w (T.outField Ω Vout)))
+    (hΦ1 : 0 < Φ (T.fibreField Ω w (T.outField Ω Vout))) (t' : ℝ≥0∞)
     (Aout : (Label.StepChoice.ofCascade Ω ∅ univ).outerBonds univ → LieSpace H.cubeTest.hG) :
-    0 < T.stepTermIntegrand Ω ∅ t' univ Φ 1 Vout Aout := by
-  have hw := T.one_mem_regularSet hΩ Vout
+    0 < T.stepTermIntegrand Ω ∅ t' univ Φ w Vout Aout := by
   have hr0 : 0 < H.stepRadius O n :=
     ENNReal.ofReal_pos.1 (T.hyp.numbers.ϑ_pos.trans_le hϑ)
   rw [stepTermIntegrand_of_mem hw
-    ((T.fibreStep (.ofCascade Ω ∅ univ) 1 Vout).mem_outerPreDomain_univ hΩ rfl Aout)]
-  refine mul_pos (mul_pos (T.stepOuterWeight_one_pos hΩ Vout) (one_pos.trans_eq
-    ((T.fibreStep (.ofCascade Ω ∅ univ) 1 Vout).regionOuterFactor_univ hΩ rfl ..).symm)) ?_
+    ((T.fibreStep (.ofCascade Ω ∅ univ) w Vout).mem_outerPreDomain_univ hΩ rfl Aout)]
+  refine mul_pos (mul_pos (T.stepOuterWeight_pos hw hχ) (one_pos.trans_eq
+    ((T.fibreStep (.ofCascade Ω ∅ univ) w Vout).regionOuterFactor_univ hΩ rfl ..).symm)) ?_
   set D := fluctDomain (β := ℓ.regionUnitBonds Ω) H.cubeTest.hG T.g (H.stepRadius O n)
-  set F := fun A ↦ T.fluctFactor Ω Φ A 1 (T.outField Ω Vout)
+  set F := fun A ↦ T.fluctFactor Ω Φ A w (T.outField Ω Vout)
   have hb : ∃ c, ∀ A, ‖D.indicator F A‖ ≤ c := by
     obtain ⟨c, hc⟩ := T.exists_norm_fluctFactor_le hΦb Ω
     refine ⟨max c 0, fun A ↦ ?_⟩
     by_cases hA : A ∈ D
     · rw [Set.indicator_of_mem hA]
-      exact (hc Vout 1 hw A hA).trans (le_max_left _ _)
+      exact (hc Vout w hw A hA).trans (le_max_left _ _)
     · rw [Set.indicator_of_notMem hA, norm_zero]
       exact le_max_right _ _
   have hpos : ∀ᶠ A in 𝓝 0, 0 < D.indicator F A := by
     have hD : D ∈ 𝓝 0 := fluctDomain_mem_nhds_zero T.g hr0
-    have hc : ContinuousAt (fun A ↦ H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A 1
+    have hc : ContinuousAt (fun A ↦ H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w
         (T.outField Ω Vout)) 0 :=
       ((H.continuousOn_stepField (T.isStepReferenceFamily Ω Vout) T.hyp.mul_stepRadius_le
         T.hyp.g_pos.le (H.stepRadius_nonneg O n) le_rfl).comp
           (continuous_const.prodMk continuous_id).continuousOn
           (fun A hA ↦ Set.mk_mem_prod hw hA)).continuousAt hD
-    have h1 : H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g 0 1 (T.outField Ω Vout) = 1 :=
-      T.fibreField_one hΩ Vout
-    have hΦ' : ∀ᶠ A in 𝓝 0, 0 < Φ (H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A 1
+    have hΦ' : ∀ᶠ A in 𝓝 0, 0 < Φ (H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w
         (T.outField Ω Vout)) :=
-      hc.eventually (h1.symm ▸ hΦc.eventually_const_lt hΦ1)
+      hc.eventually (hΦc.eventually_const_lt hΦ1)
     filter_upwards [hD, hΦ'] with A hA hΦA
     rw [Set.indicator_of_mem hA]
     refine mul_pos (mul_pos ?_ (T.stepJacobianRatio_pos Ω hw hA)) hΦA
     rw [hΩ]
     exact stepFieldWeight_univ_pos (hΩ ▸ Ω.2) ..
-  exact (T.fibreStep (.ofCascade Ω ∅ univ) 1 Vout).regionInnerIntegral_univ_pos
+  exact (T.fibreStep (.ofCascade Ω ∅ univ) w Vout).regionInnerIntegral_univ_pos
     T.hyp.numbers.ϑ_pos hϑ T.hyp.g_pos
     (T.stronglyMeasurable_indicator_fluctFactor hΦm.stronglyMeasurable Ω Vout hw) hb
     (Set.indicator_nonneg fun A hA ↦ fluctFactor_nonneg hw hA hΦ0) hpos Aout
 
+/-- **The step keeps the positivity of the trivial term at the trivial field** (Core,
+`lem:step-term`, `eq:step-operation`; [WL] `sec:reference-gas`, `eq:flat-value-ratio`): for a
+bounded Borel function `Φ ≥ 0` of the old term which is continuous and positive at the trivial
+field, the function under the operation of the new term of `(𝕋, ∅, 𝕋)` is positive over `W = 1`.
+It is `stepTermIntegrand_univ_pos` at the trivial field, where the field `eq:step-field` of `A = 0`
+is trivial (`fibreField_one`). -/
+theorem stepTermIntegrand_univ_one_pos (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
+    {Φ : GField G (C.cellNum n) → ℝ} (hΦm : Measurable Φ) (hΦb : ∃ c, ∀ V, ‖Φ V‖ ≤ c)
+    (hΦ0 : ∀ V, 0 ≤ Φ V) (hΦc : ContinuousAt Φ 1) (hΦ1 : 0 < Φ 1) (t' : ℝ≥0∞)
+    (Vout : ℓ.stepOutBonds Ω → G.carrier)
+    (Aout : (Label.StepChoice.ofCascade Ω ∅ univ).outerBonds univ → LieSpace H.cubeTest.hG) :
+    0 < T.stepTermIntegrand Ω ∅ t' univ Φ 1 Vout Aout :=
+  T.stepTermIntegrand_univ_pos hΩ hϑ hΦm hΦb hΦ0 (T.one_mem_regularSet hΩ Vout)
+    (T.regionTest_stepNewField_one_ne_zero hΩ Vout) (by rwa [T.fibreField_one hΩ])
+    (by rwa [T.fibreField_one hΩ]) t' Aout
+
+open scoped ComplexOrder in
+/-- **The step keeps the positivity of a term without large fields**, for a complex function
+`Φ ≥ 0` of the old term, as the reduced integrand which `CoreTerm.stepTermIntegrand` reads
+(`stepTermIntegrand_univ_pos`, through `stepTermIntegrand_ofReal`). -/
+theorem stepTermIntegrand_univ_pos_of_complex
+    (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n)) {Φ : GField G (C.cellNum n) → ℂ}
+    (hΦm : Measurable Φ) (hΦb : ∃ c, ∀ V, ‖Φ V‖ ≤ c) (hΦ0 : ∀ V, 0 ≤ Φ V)
+    {Vout : ℓ.stepOutBonds Ω → G.carrier}
+    {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier} (hw : w ∈ T.regularSet Ω Vout)
+    (hχ : H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω)
+      (H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout)) ≠ 0)
+    (hΦc : ContinuousAt Φ (T.fibreField Ω w (T.outField Ω Vout)))
+    (hΦ1 : 0 < Φ (T.fibreField Ω w (T.outField Ω Vout))) (t' : ℝ≥0∞)
+    (Aout : (Label.StepChoice.ofCascade Ω ∅ univ).outerBonds univ → LieSpace H.cubeTest.hG) :
+    0 < T.stepTermIntegrand Ω ∅ t' univ Φ w Vout Aout := by
+  have hre : Φ = fun V ↦ ((Φ V).re : ℂ) :=
+    funext fun V ↦ Complex.eq_re_of_ofReal_le (r := 0) (by simpa using hΦ0 V)
+  obtain ⟨c, hc⟩ := hΦb
+  rw [hre, stepTermIntegrand_ofReal]
+  exact Complex.zero_lt_real.2 (T.stepTermIntegrand_univ_pos hΩ hϑ
+    (Complex.measurable_re.comp hΦm) ⟨c, fun V ↦ (Complex.abs_re_le_norm _).trans (hc V)⟩
+    (fun V ↦ (Complex.nonneg_iff.1 (hΦ0 V)).1) hw hχ (Complex.continuous_re.continuousAt.comp hΦc)
+    (Complex.pos_iff.1 hΦ1).1 t' Aout)
+
 open scoped ComplexOrder in
 /-- **The step keeps the positivity of the trivial term at the trivial field**, for a complex
 function `Φ ≥ 0` of the old term, as the reduced integrand which `CoreTerm.stepTermIntegrand` reads
-(`stepTermIntegrand_univ_one_pos`, through `stepTermIntegrand_ofReal`). -/
+(`stepTermIntegrand_univ_pos_of_complex` at the trivial field). -/
 theorem stepTermIntegrand_univ_one_pos_of_complex
     (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n)) {Φ : GField G (C.cellNum n) → ℂ}
     (hΦm : Measurable Φ) (hΦb : ∃ c, ∀ V, ‖Φ V‖ ≤ c) (hΦ0 : ∀ V, 0 ≤ Φ V)
     (hΦc : ContinuousAt Φ 1) (hΦ1 : 0 < Φ 1) (t' : ℝ≥0∞) (Vout : ℓ.stepOutBonds Ω → G.carrier)
     (Aout : (Label.StepChoice.ofCascade Ω ∅ univ).outerBonds univ → LieSpace H.cubeTest.hG) :
-    0 < T.stepTermIntegrand Ω ∅ t' univ Φ 1 Vout Aout := by
-  have hre : Φ = fun V ↦ ((Φ V).re : ℂ) :=
-    funext fun V ↦ Complex.eq_re_of_ofReal_le (r := 0) (by simpa using hΦ0 V)
-  obtain ⟨c, hc⟩ := hΦb
-  rw [hre, stepTermIntegrand_ofReal]
-  exact Complex.zero_lt_real.2 (T.stepTermIntegrand_univ_one_pos hΩ hϑ
-    (Complex.measurable_re.comp hΦm) ⟨c, fun V ↦ (Complex.abs_re_le_norm _).trans (hc V)⟩
-    (fun V ↦ (Complex.nonneg_iff.1 (hΦ0 V)).1) (Complex.continuous_re.continuousAt.comp hΦc)
-    (Complex.pos_iff.1 hΦ1).1 t' Vout Aout)
+    0 < T.stepTermIntegrand Ω ∅ t' univ Φ 1 Vout Aout :=
+  T.stepTermIntegrand_univ_pos_of_complex hΩ hϑ hΦm hΦb hΦ0 (T.one_mem_regularSet hΩ Vout)
+    (T.regionTest_stepNewField_one_ne_zero hΩ Vout) (by rwa [T.fibreField_one hΩ])
+    (by rwa [T.fibreField_one hΩ]) t' Aout
 
 end StepIdentitySetting
 

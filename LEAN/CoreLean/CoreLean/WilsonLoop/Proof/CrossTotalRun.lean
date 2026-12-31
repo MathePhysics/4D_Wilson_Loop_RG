@@ -14,8 +14,8 @@ every step `k ≤ K'` of the run, on every labelled term.
 
 This file defines `A^×(𝒞)` for the run of a tube setting and proves `lem:cross-total` for a
 dressed loop with the bounds of the run (`ParameterConstants.TubeSetting.runBounds`), from the
-lemma for bounds of the form of `eq:cross-bound`
-(`DressedLoopForm.IsDressed.tsum_cross_le_of_crossBound_le`).
+sum over the steps for bounds of the form of `eq:cross-bound`
+(`DressedLoopBounds.sum_crossGrowth_mul_crossBound_le`).
 
 ## Main definitions
 
@@ -32,10 +32,9 @@ lemma for bounds of the form of `eq:cross-bound`
   `DressedLoopForm.IsDressed.tsum_cross_le_crossTotal_runBounds_of_one_le_scale`, under the
   conditions `ν_× a_{K'}/M ≥ 1`, `ν a_{K'}/(2 u_⋆ M) ≥ 1` of the source, which do not depend on
   the ensemble.
-* `ParameterConstants.TubeSetting.exists_one_le_mul_pow_stoppingIndex_sub`: these conditions hold
-  at the stopping step for `γ_q` small.
-* `ParameterConstants.TubeSetting.exists_one_le_div_M_mul_pow_stoppingIndex_sub`: the same for one
-  rate, with a bound of `γ_q` which depends on the rate alone.
+* `ParameterConstants.TubeSetting.exists_one_le_div_M_mul_pow_stoppingIndex_sub`: these conditions
+  hold at the stopping step for `γ_q` small, one rate at a time, with a bound of `γ_q` which
+  depends on the rate alone.
 * `ParameterConstants.TubeSetting.crossTotal_le_of_one_le`: `A^×(𝒞)` is at most its value with the
   least distance `a_{K'}` in the place of `d_×`.
 
@@ -300,42 +299,6 @@ theorem exists_one_le_div_M_mul_pow_stoppingIndex_sub {r : ℝ} (hr : 0 < r) :
   rw [e]
   exact one_le_mul_of_one_le_of_one_le hL1 ((div_le_iff₀ hr).1 hR)
 
-/-- **`ν_× a_{K'}/M ≥ 1` and `ν a_{K'}/(2 u_⋆ M) ≥ 1` for `γ_q` small** ([WL], the proofs of
-`cor:remainder-sum` and of `lem:cross-total`: "`cx ≥ ν_× a_{K'}/M ≥ 1`" and
-"`cx ≥ ν a_{K'}/(2 u_⋆ M) ≥ ν L³ R_{K'}/(2 u_⋆) ≥ 1` for `γ_q` small, because
-`d_× ≥ a_{K'} ≥ L³ M R_{K'}` and `R_{K'} ≥ (log γ_q⁻²)²`").  For the constants of the dressed
-loops there is `γ₀ > 0` such that, for every tube setting and every level `q` whose stopping
-index `j_q` is below the cutoff and whose stopping coupling satisfies `γ_q ≤ γ₀`
-(`Tube.stoppingCouplingInvSq`), both conditions hold for the scale `a_{K'} = L^{j_q - q}` of the
-stopping step `K' = K - j_q` on the lattice of the order `K - q`.  The conditions do not involve
-the ensemble.
-
-The two conditions are `exists_one_le_div_M_mul_pow_stoppingIndex_sub` at the rates `ν_×` and
-`ν/(2 u_⋆)`. -/
-theorem exists_one_le_mul_pow_stoppingIndex_sub (PC : ParameterConstants L) {Λ : ℝ}
-    (hΛ : 0 < Λ) (c : DressedRunConstants Λ PC.A₁ PC.p₀) :
-    ∃ γ₀ : ℝ, 0 < γ₀ ∧ ∀ (S : PC.TubeSetting) (q : ℕ),
-      (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q < S.K →
-      γ₀ ^ (-2 : ℤ) ≤ S.tube.stoppingCouplingInvSq
-        ((PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q) →
-      1 ≤ c.remainder.νx / S.cubeSystem.M *
-          (L : ℝ) ^ ((PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q - q) ∧
-        1 ≤ c.ν / (2 * unitConstant Λ * S.cubeSystem.M) *
-          (L : ℝ) ^ ((PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q - q) := by
-  have hν := c.ν_pos
-  have hu := unitConstant_pos hΛ
-  obtain ⟨γ₁, h₁, hγ₁⟩ := exists_one_le_div_M_mul_pow_stoppingIndex_sub c.remainder.νx_pos
-  obtain ⟨γ₂, h₂, hγ₂⟩ := exists_one_le_div_M_mul_pow_stoppingIndex_sub
-    (r := c.ν / (2 * unitConstant Λ)) (by positivity)
-  have h0 := lt_min h₁ h₂
-  have anti : ∀ {a : ℝ}, min γ₁ γ₂ ≤ a → a ^ (-2 : ℤ) ≤ min γ₁ γ₂ ^ (-2 : ℤ) := fun {a} ha ↦ by
-    rw [zpow_neg, zpow_neg, zpow_ofNat, zpow_ofNat]
-    gcongr
-  refine ⟨min γ₁ γ₂, h0, fun S q hq hγ ↦
-    ⟨hγ₁ S q hq ((anti (min_le_left _ _)).trans hγ), ?_⟩⟩
-  have h := hγ₂ S q hq ((anti (min_le_right _ _)).trans hγ)
-  rwa [div_div] at h
-
 end ParameterConstants.TubeSetting
 
 namespace DressedLoopForm.IsDressed
@@ -380,7 +343,8 @@ theorem tsum_cross_le_crossTotal_runBounds {n : ℕ}
 /-- **[WL] `lem:cross-total`** for the bounds of the run, under the conditions of the source on
 the scale of the stopping step: `ν_× a_{K'}/M ≥ 1` and `ν a_{K'}/(2 u_⋆ M) ≥ 1`, with
 `a_{K'} = L^{j₀-K'}`, which do not depend on the ensemble and hold for `γ_q` small
-(`ParameterConstants.TubeSetting.exists_one_le_mul_pow_stoppingIndex_sub`). -/
+(`ParameterConstants.TubeSetting.exists_one_le_div_M_mul_pow_stoppingIndex_sub` at the rates `ν_×`
+and `ν/(2 u_⋆)`). -/
 theorem tsum_cross_le_crossTotal_runBounds_of_one_le_scale {n : ℕ}
     (h : F.IsDressed π c' (S.runBounds c x E n) a hG) {y : t.Field} (hy : t.integrand y ≠ 0)
     {K' : ℕ} (hk : k ≤ K') (hn : n ≤ K') (hK : K' ≤ j₀) (hL : 3 ≤ L) {abar SR : ℝ}

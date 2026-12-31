@@ -93,7 +93,7 @@ theorem exists_regularField_criticalField_of_mem_chainRegularLevel (P : ZeroCoup
 /-- **The pairs of a regular minimal configuration of a level lie in the pair spaces** (Core
 `lem:background-terms`; `lem:critical-membership`, with the gauges of `def:pair-space`(i) on the
 covering boxes from `prop:landau-variants`): there is a number `C > 0` depending on `L` and `G` only
-such that, for admissible numbers `A` of a pair setting and in the regime, for every `ρ > 0` below a
+such that for admissible pair numbers `A`, in `blockRegime`, for every `ρ > 0` below a
 number `c > 0` of the setting, on every torus of the chain and at every level `j + 1 ≤ n + 1`, the
 pairs `(U|_X, J(U)|_X)` of a configuration `U` of `chainRegularLevel n m ρ (j + 1)` lie in the
 spaces `𝔘^c_{j+1}(X; α₀, α₁)` of the pair setting of the numbers, for every `X`, every
@@ -104,11 +104,11 @@ on the covering boxes are those of upstream's `retained_landau_box`, which costs
 Core's `max{1, L³ B'₂}`, and the derived configurations are `U` itself, `U` being critical:
 upstream's `background_terms` has both.  Its smallness conditions are linear in `ρ`; one of them
 contains the block size `L^e`, so `c` depends on the setting. -/
-theorem exists_eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel
+theorem exists_eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel_blockRegime
     [ConnectedSpace G.carrier] (hL : Odd L) :
     ∃ C > (0 : ℝ), ∀ (P₀ : DerivedConstants G.lieInput_of_compactSpace L)
       (A : PairSettingNumbers P₀), A.IsAdmissible →
-      ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∀ hM : A.blockThreshold ≤ L ^ P.e,
+      ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∀ hM : A.blockThreshold ≤ L ^ P.e,
         ∃ c > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ c → ∀ n m j : ℕ, ∀ hj : j ≤ n,
           ∀ U ∈ P.chainRegularLevel n m ρ (j + 1) (Nat.succ_le_succ hj),
           ∀ α₀ ≥ C * ρ, ∀ α₁ > (0 : ℝ), ∀ X,
@@ -129,7 +129,8 @@ theorem exists_eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel
   set B := max 1 ((S₀.L : ℝ) ^ 3 * B₂) with hB
   refine ⟨B, one_pos.trans_le (le_max_left _ _), fun P₀ A hA ↦ ?_⟩
   obtain ⟨-, -, -, haV0, haV1, -, -⟩ := id hA.good
-  filter_upwards [eventually_le_pow_e G S₀.L (S₀.L * (21 * S₀.L * S₀.L ^ m₁))] with P hMc hM
+  filter_upwards [eventually_le_pow_e_blockRegime G S₀.L (S₀.L * (21 * S₀.L * S₀.L ^ m₁))]
+    with P hMc hM
   have hm₁ : m₁ ≤ P.e := (Nat.pow_le_pow_iff_right (by omega : 1 < S₀.L)).1
     (le_trans (by calc
       S₀.L ^ m₁ = 1 * (1 * S₀.L ^ m₁) := by ring
@@ -170,13 +171,49 @@ theorem exists_eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel
     rw [ite_eq_left le_rfl] at hΩ
     exact hΩ.symm ▸ subset_univ X
 
+/-- Restrict the block estimate for Core `lem:background-terms` to `regime`. -/
+theorem exists_eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel
+    [ConnectedSpace G.carrier] (hL : Odd L) :
+    ∃ C > (0 : ℝ), ∀ (P₀ : DerivedConstants G.lieInput_of_compactSpace L)
+      (A : PairSettingNumbers P₀), A.IsAdmissible →
+      ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∀ hM : A.blockThreshold ≤ L ^ P.e,
+        ∃ c > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ c → ∀ n m j : ℕ, ∀ hj : j ≤ n,
+          ∀ U ∈ P.chainRegularLevel n m ρ (j + 1) (Nat.succ_le_succ hj),
+          ∀ α₀ ≥ C * ρ, ∀ α₁ > (0 : ℝ), ∀ X,
+            currentPair (P.levelSeqDom n m j hj) G.lieInput_of_compactSpace X
+              (U.toConfig.cast (P.size_eq_N0_levelSeqDom hj)) ∈
+                pairSpace₂ (P.levelPairSetting A hM n m j hj) (j + 1) X α₀ α₁ := by
+  obtain ⟨C, hC, h⟩ :=
+    exists_eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel_blockRegime (G := G) hL
+  exact ⟨C, hC, fun P₀ A hA ↦ (h P₀ A hA).filter_mono (regime_le_blockRegime G L)⟩
+
 /-- **The pairs of the regular minimal configurations of a level lie in given pair spaces** (Core
-`lem:background-terms`): for admissible numbers `A` of a pair setting, in the regime and for every
+`lem:background-terms`): for admissible pair numbers `A`, in `blockRegime` and for every
 `α₀ > 0` there is `ρ₀ > 0` such that, on every torus of the chain and at every level
 `j + 1 ≤ n + 1`, the pairs `(U|_X, J(U)|_X)` of a configuration `U` of
 `chainRegularLevel n m ρ₀ (j + 1)` lie in the spaces `𝔘^c_{j+1}(X; α₀, α₁)`, for every `X` and
-every `α₁ > 0`.  It is `exists_eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel` at
+every `α₁ > 0`. Apply
+`exists_eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel_blockRegime` at
 `ρ₀ = min{c, α₀/C}`. -/
+theorem eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel_blockRegime
+    [ConnectedSpace G.carrier]
+    (hL : Odd L) {P₀ : DerivedConstants G.lieInput_of_compactSpace L} {A : PairSettingNumbers P₀}
+    (hA : A.IsAdmissible) :
+    ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∀ hM : A.blockThreshold ≤ L ^ P.e,
+      ∀ α₀ > (0 : ℝ), ∃ ρ₀ > (0 : ℝ), ∀ n m j : ℕ, ∀ hj : j ≤ n,
+        ∀ U ∈ P.chainRegularLevel n m ρ₀ (j + 1) (Nat.succ_le_succ hj),
+        ∀ α₁ > (0 : ℝ), ∀ X, currentPair (P.levelSeqDom n m j hj) G.lieInput_of_compactSpace X
+          (U.toConfig.cast (P.size_eq_N0_levelSeqDom hj)) ∈
+            pairSpace₂ (P.levelPairSetting A hM n m j hj) (j + 1) X α₀ α₁ := by
+  obtain ⟨C, hC, h⟩ :=
+    exists_eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel_blockRegime (G := G) hL
+  filter_upwards [h P₀ A hA] with P hP hM α₀ hα₀
+  obtain ⟨c, hc, hρ⟩ := hP hM
+  have h₀ : 0 < min c (α₀ / C) := lt_min hc (div_pos hα₀ hC)
+  exact ⟨min c (α₀ / C), h₀, fun n m j hj U hU ↦ hρ _ h₀ (min_le_left _ _) n m j hj U hU α₀
+    ((le_div_iff₀' hC).1 (min_le_right _ _))⟩
+
+/-- Restrict the block estimate for Core `lem:background-terms` to `regime`. -/
 theorem eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel [ConnectedSpace G.carrier]
     (hL : Odd L) {P₀ : DerivedConstants G.lieInput_of_compactSpace L} {A : PairSettingNumbers P₀}
     (hA : A.IsAdmissible) :
@@ -185,14 +222,9 @@ theorem eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel [Connected
         ∀ U ∈ P.chainRegularLevel n m ρ₀ (j + 1) (Nat.succ_le_succ hj),
         ∀ α₁ > (0 : ℝ), ∀ X, currentPair (P.levelSeqDom n m j hj) G.lieInput_of_compactSpace X
           (U.toConfig.cast (P.size_eq_N0_levelSeqDom hj)) ∈
-            pairSpace₂ (P.levelPairSetting A hM n m j hj) (j + 1) X α₀ α₁ := by
-  obtain ⟨C, hC, h⟩ :=
-    exists_eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel (G := G) hL
-  filter_upwards [h P₀ A hA] with P hP hM α₀ hα₀
-  obtain ⟨c, hc, hρ⟩ := hP hM
-  have h₀ : 0 < min c (α₀ / C) := lt_min hc (div_pos hα₀ hC)
-  exact ⟨min c (α₀ / C), h₀, fun n m j hj U hU ↦ hρ _ h₀ (min_le_left _ _) n m j hj U hU α₀
-    ((le_div_iff₀' hC).1 (min_le_right _ _))⟩
+            pairSpace₂ (P.levelPairSetting A hM n m j hj) (j + 1) X α₀ α₁ :=
+  (eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel_blockRegime hL hA).filter_mono
+    (regime_le_blockRegime G L)
 
 end ZeroCouplingSetting
 

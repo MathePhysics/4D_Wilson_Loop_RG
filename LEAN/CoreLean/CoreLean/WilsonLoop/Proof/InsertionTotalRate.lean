@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.InsertionTotalRun
+public import CoreLean.WilsonLoop.Proof.RegularInsertionTotal
 public import CoreLean.WilsonLoop.Proof.StoppingRates
 
 /-!
@@ -36,6 +36,8 @@ The amplitudes `ρ̄`, `𝔞̄` and `S^𝐑` are at most a constant times `ĝ_{K
 * `ParameterConstants.TubeSetting.exists_insertionTotal_stoppingIndex_le`:
   **[WL] `eq:nonvanishing-quantities` for `I_*(𝒞)`**, at the stopping step, with the rate of
   `lem:stopping-sizes`(iv).
+* `ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le` bounds
+  the ordinary insertions and the cross species on every term, including those with large fields.
 * `ParameterConstants.ChainRunSetting.exists_norm_familySum_stoppingIndex_le`: the sum over the
   families on `ℓ₀` is at most `e^{F(c) B ḡ² (1 + log ḡ⁻²)^{m'} P_q(𝒞)} - 1`.
 
@@ -43,9 +45,11 @@ The amplitudes `ρ̄`, `𝔞̄` and `S^𝐑` are at most a constant times `ĝ_{K
 
 * **The bound of the plaquettes of the background.**  `insertionTotal` takes a number `e` which
   bounds them in the units of the step.  The statements are for `e = K_b ε̄_n`, with any `K_b ≥ 0`
-  and the threshold `ε̄_n` of the backgrounds of the cascade, the bound proved on a chain run
-  (`ParameterConstants.ChainRunSetting.TermField.norm_familySum_le_exp_insertionTotal_sub_one`);
-  [WL] has `2 c_σ (1 + 2κ_s) B₃ ε_n`.  Both are `ĝ_n` times a power of `log ĝ_n⁻²`.
+  and the threshold `ε̄_n` of the backgrounds of the cascade.  On a chain run the regular sum of
+  every term uses `K_b = L² max(K_b', 1)`, with the constant `K_b'` of the layer bounds of the
+  history and one layer crossing at the inner boundary of `Ω_n`
+  (`ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le`); [WL] has
+  `2 c_σ (1 + 2κ_s) B₃ ε_n`.  Both are `ĝ_n` times a power of `log ĝ_n⁻²`.
 * **The exponent.**  [WL] does not give a value of `m'`.  Its proof leads to
   `r + 5p₀ - min(q₀, q₁)` for the first term of `eq:insertion-total`, to `r + 4p₀` for the second
   and to at most `r + 6p₀` for the cross total.  Here all terms are bounded with the power `6p₀` of
@@ -412,6 +416,70 @@ theorem exists_insertionTotal_stoppingIndex_le (hPC : PC.toConstructionExponents
 
 end ParameterConstants.TubeSetting
 
+/-- **The regular groups on every term at the stopping step, against `ḡ`** ([WL] `lem:term-bound`,
+"The other terms": "the regular sum is bounded as on `ℓ₀` by `prop:old-regions`(ii)", with
+`eq:nonvanishing-quantities`).  For the constants of the construction with the conditions of
+stage 0, the rates of the class `c₁` and the numbers `P`, `O`, `Hc` of the runs there is `B ≥ 0`
+such that for all constants `c ≥ c₁` of the class, on every chain run, at a field of the support of
+a term of the stopping step `K' = K - j_q`, for the loops of an ensemble `𝒞` on `𝕋_q`, the sum over
+the traversals of the step of the right sides of `eq:insertion-bound` with the constants of `ℓ₀`
+(`ordinaryInsertionBound`) plus `Σ_{1 ≤ j ≤ K'} 2^{K'-j+1} A^×_j` is at most
+`F(c) B ḡ² (1 + log ḡ⁻²)^{m'} P_q(𝒞)`.
+
+We apply `ParameterConstants.TubeSetting.regularInsertionTotal_le_insertionTotal` to the
+layer bounds of the supported field. The cascade thresholds increase along the history, so
+`max K_b 1` times the final threshold bounds all layers. The additional factor `L²` at a
+plaquette crossing layers is absorbed in the uniform constant `B`. -/
+theorem ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le
+    [CompactSpace G.carrier] [NeZero N] {L : ℕ} {PC : ParameterConstants L}
+    (hPC : PC.toConstructionExponents.IsStageZero) {Λ : ℝ} (hΛ : 0 < Λ)
+    (c₁ : DressedRunConstants Λ PC.A₁ PC.p₀) (P : ZeroCouplingSetting G L) (eMc : ℕ)
+    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ c : DressedRunConstants Λ PC.A₁ PC.p₀, c₁ ≤ c →
+      ∀ (Z : PC.ChainRunSetting G P eMc O Hc) {q : ℕ},
+      (PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q < Z.setting.K →
+      1 ≤ c.remainder.νx / Z.setting.cubeSystem.M * (L : ℝ) ^
+        ((PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q - q) →
+      1 ≤ c.ν / (2 * unitConstant Λ) / Z.setting.cubeSystem.M * (L : ℝ) ^
+        ((PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q - q) →
+      ∀ z : Z.TermField, z.n = Z.setting.K -
+        (PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q →
+      ∀ {x : ℕ → ℝ}, Z.setting.tube.IsHistory Z.setting.K Z.setting.k x →
+      ∀ {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G}
+        (hj : Z.setting.K - q ≤ Z.setting.mT + Z.setting.k),
+      ∑ 𝔫 ∈ loopTraversals (Z.setting.loopPath hj E) (Z.setting.cubeSystem.L ^ z.n),
+          ordinaryInsertionBound c.toDressedLoopConstants (Z.setting.runBounds c x E z.n)
+            z.term.label (Z.setting.loopPath hj E) (z.term.backgroundField z.y) 𝔫 +
+        ∑ j ∈ Icc 1 z.n, (Z.setting.runBounds c x E z.n).crossGrowth j *
+          (Z.setting.runBounds c x E z.n).crossBound j ≤
+      c.insertionFactor * (B * (Z.setting.tube.gbar ^ 2 *
+        (1 + Real.log (Z.setting.tube.gbar ^ (-2 : ℤ))) ^ PC.insertionExponent)) *
+          E.perimeterSum := by
+  set A := max (Hc.Kb P.K.B₃) 1
+  have hA : 0 < A := one_pos.trans_le (le_max_right _ _)
+  obtain ⟨B, hB0, hB⟩ :=
+    ParameterConstants.TubeSetting.exists_insertionTotal_stoppingIndex_le (G := G) hPC hΛ c₁
+      (Kb := (L : ℝ) ^ 2 * A) (by positivity)
+  refine ⟨B, hB0, fun c hc Z q hq h₁ h₂ z hz x hx E hj ↦ ?_⟩
+  obtain ⟨rhobar, abar, SR, habar, hSR, hρ, hα, hα', hI⟩ := hB c hc Z.setting hx hq hz z.n_le
+  have hjq : q ≤ (PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q :=
+    StoppingData.level_le_stoppingIndex Z.setting.tube.gbar_pos Z.setting.gbar_lt_one.le q
+  have hsub : Z.setting.K - q - z.n =
+      (PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q - q := by omega
+  rw [← hsub] at h₁ h₂
+  have hε (j : ℕ) : 0 < PC.admissibleConstants.cascadeBackgroundThreshold L Z.setting.ref j :=
+    AdmissibleConstants.cascadeBackgroundThreshold_pos PC.odd_L.pos
+      (Z.setting.ref_pos j) (Z.setting.ref_lt_one j)
+  refine le_trans ?_ (hI E)
+  rw [mul_assoc ((L : ℝ) ^ 2)]
+  refine ParameterConstants.TubeSetting.regularInsertionTotal_le_insertionTotal hj z.n_le
+    z.one_le (by omega) hΛ z.layerPlaquettesLE (mul_pos hA (hε z.n)) ?_
+    hρ habar hSR hα hα' h₁ h₂
+  intro j hjn
+  have hKb := (congrArg Hc.Kb Z.hasPreCouplingNumbers.B₃_eq).le.trans (le_max_left _ 1)
+  exact mul_le_mul hKb (Z.hasPlaquetteHistories.2.cascadeBackgroundThreshold_le hjn)
+    (hε j).le hA.le
+
 /-- **The sum over the families on `ℓ₀` at the stopping step, against `ḡ`** ([WL] `lem:term-bound`
 with `eq:nonvanishing-quantities`).  For the constants of the construction with the conditions of
 stage 0, the rates of the class `c₁` and the numbers `P`, `O`, `Hc` of the runs there is
@@ -453,26 +521,16 @@ theorem ParameterConstants.ChainRunSetting.exists_norm_familySum_stoppingIndex_l
           (1 + Real.log (Z.setting.tube.gbar ^ (-2 : ℤ))) ^ PC.insertionExponent)) *
             E.perimeterSum) - 1 := by
   obtain ⟨B, hB0, hB⟩ :=
-    ParameterConstants.TubeSetting.exists_insertionTotal_stoppingIndex_le (G := G) hPC hΛ c₁
-      (le_max_right (Hc.Kb P.K.B₃) 0)
+    ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le
+      hPC hΛ c₁ P eMc O Hc
   refine ⟨B, hB0, fun c hc Z q hq h₁ h₂ z hz hZ x hx E hj d π F a hG h ↦ ?_⟩
-  obtain ⟨rhobar, abar, SR, habar, hSR, hρ, hα, hα', hI⟩ := hB c hc Z.setting hx hq hz z.n_le
-  -- the number `K_b` is nonnegative as there is a term
-  have hKb : max (Hc.Kb P.K.B₃) 0 = Hc.Kb P.K.B₃ :=
-    max_eq_left (nonneg_of_mul_nonneg_left (z.Kb_mul_cascadeBackgroundThreshold_nonneg hZ)
-      (AdmissibleConstants.cascadeBackgroundThreshold_pos
-        (le_trans (by norm_num) PC.three_le_L) (Z.setting.ref_pos _) (Z.setting.ref_lt_one _)))
-  rw [hKb] at hI
-  have hjq : q ≤ (PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q :=
-    StoppingData.level_le_stoppingIndex Z.setting.tube.gbar_pos Z.setting.gbar_lt_one.le q
-  have hsub : Z.setting.K - q - z.n =
-      (PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q - q := by omega
-  rw [← hsub] at h₁ h₂
-  rw [div_div] at h₂
-  refine (z.norm_familySum_le_exp_insertionTotal_sub_one h hΛ (by omega) PC.three_le_L hZ hρ
-    habar hSR hα hα'
-    (fun _ hm ↦ ParameterConstants.TubeSetting.one_le_mul_pow_mul_loopDist h₁ hm)
-    (fun _ hm ↦ ParameterConstants.TubeSetting.one_le_mul_pow_mul_loopDist h₂ hm)).trans ?_
-  exact sub_le_sub_right (Real.exp_le_exp.2 (hI E)) 1
+  refine (h.norm_familySum_le_of_noLargeFields hZ z.integrand_ne_zero).trans
+    (sub_le_sub_right (Real.exp_le_exp.2 ?_) 1)
+  refine le_trans (add_le_add ?_ ?_) (hB c hc Z hq h₁ h₂ z hz hx (E := E) hj)
+  · exact sum_le_sum fun 𝔫 _ ↦ (insertionBound_of_Z_eq_empty _ _
+      (Label.noLargeFields_iff_Z_eq_empty.1 hZ) _ _ 𝔫).le
+  · refine sum_le_sum fun j _ ↦ le_mul_of_one_le_left
+      ((Z.setting.runBounds_nonneg c x E z.n_le).crossBound j) ?_
+    exact one_le_pow₀ one_le_two
 
 end CoreLean.WilsonLoop

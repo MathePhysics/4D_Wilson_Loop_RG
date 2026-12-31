@@ -202,22 +202,24 @@ theorem isMoveOn_pairLabelData (hX : X ∈ 𝒳) (hβ : 0 ≤ β)
 of those of the centre of the size `β < log 2`, as in `isMoveOn_pairLabelData`, and let all rows of
 the data of the link against those of the centre be at most `ρ`, as they are where the configuration
 is defined.  If `ρe^{-δMR_n/16} ≤ β`, then seen from the centre of the block of a site within
-`(7/4)MR_na_n` of `X` the row at a bond `c'` is at most `βe^{δd(·, c'_-)}`. -/
+`(7/4)MR_na_n` of `X` the row at a bond `c'` is at most `βe^{δd(·, c'_-)}`.  The support `𝖻_X ∩ W_p`
+of the link may be cut with any set `W_p` (`W⁺` in the use). -/
 theorem rowGrowthLE_thirdLink (hX : X ∈ 𝒳) (hβ : 0 ≤ β) (hβ2 : β < Real.log 2)
     (hlab : ∀ i (hi : i ≤ C.k), G.IsMoveOn (((h𝒳 X hX).stageLocalSeq hL 𝔫 0).layerBonds i hi)
       ((Z.labelData X).toComplex i) β (A.labelData X i))
     (havg : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((h𝒳.chainNewSeq hL).layerBonds i hi ∩
       C.bondsWithin i hi (ℓ.bodyDomain X 0)) ((Data.averages 𝔫.cubeTest.hr Z.base).toComplex i) β
         (C.complexAverages A.config i)) {H : Form1 N C.size} {U : Config N C.size} {δ ρ : ℝ}
-    (hδ : 0 ≤ δ) (hρ : ∀ c, ‖(ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).centredRows
-      (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
+    {Wp : Finset (Site C.size)} (hδ : 0 ≤ δ)
+    (hρ : ∀ c, ‖(ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).centredRows
+      (ℓ.bodyDomain X 0 ∩ Wp)
       (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams (ℓ.bodyDomain X 0) Z)
       (ℓ.toDomainSeq.linkData (Z.pairLabelData P.toOperationParams 𝒳 A (ℓ.bodyDomain X 0)) H U)
       c‖ ≤ ρ) (hρβ : ρ * Real.exp (-(δ * (C.M * C.R n) / 16)) ≤ β) {x : Site C.size}
     (hx : x ∈ ℓ.nearComponent X) :
     (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).RowGrowthLE
       ((ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).centredRows
-        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
+        (ℓ.bodyDomain X 0 ∩ Wp)
         (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams (ℓ.bodyDomain X 0) Z)
         (ℓ.toDomainSeq.linkData (Z.pairLabelData P.toOperationParams 𝒳 A (ℓ.bodyDomain X 0)) H U))
       δ β (SmallFieldBlocks.bc
@@ -232,7 +234,7 @@ theorem rowGrowthLE_thirdLink (hX : X ∈ 𝒳) (hβ : 0 ≤ β) (hβ2 : β < Re
     le_mul_of_one_le_right hβ (Real.one_le_exp (mul_nonneg hδ (D.siteDist_nonneg _ _)))
   by_cases hbℓ : b ∈ ℓ.toDomainSeq.layerBonds c.scale c.2.1
   · refine le_trans ?_ hexp
-    by_cases hbY : b ∈ C.bondsWithin c.scale c.2.1 (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
+    by_cases hbY : b ∈ C.bondsWithin c.scale c.2.1 (ℓ.bodyDomain X 0 ∩ Wp)
     · obtain ⟨B, -, hBn, hBe⟩ := h𝒳.isMoveOn_pairLabelData hX hβ hlab havg c.scale c.2.1 b
         (mem_inter.2 ⟨hbℓ, Scales.bondsWithin_mono inter_subset_left hbY⟩)
       refine (congrArg norm (layerRows_eq_of_eq_expU_mul (hBn.trans_lt hβ2) ?_)).trans_le hBn
@@ -244,7 +246,7 @@ theorem rowGrowthLE_thirdLink (hX : X ∈ 𝒳) (hβ : 0 ≤ β) (hβ2 : β < Re
         ?_)).trans norm_zero
       rw [smul_zero, expU_zero, one_mul]
       exact ComplexData.piecewise_apply_of_notMem (B := fun i hi ↦
-        C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)) c.2.1 hbY
+        C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ Wp)) c.2.1 hbY
   · have hd := le_siteDist_of_notMem_layerBonds 𝔫.toBoundaryParams hL hx hbD hbℓ
     have hMR : (0 : ℝ) ≤ C.M * C.R n := by positivity
     have hd' : δ * (C.M * C.R n) / 16 ≤ δ * D.siteDist (SmallFieldBlocks.bc D.toDomSeq x)

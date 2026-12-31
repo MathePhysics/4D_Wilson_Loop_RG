@@ -140,7 +140,8 @@ theorem eventually_hasStepFamilyChainOver_of_hasLevelSteps [ConnectedSpace G.car
             (P.levelPairSetting 𝔰.K.A hM n (m + l) j j.is_le) (i + 1) α.α₀ α.α₁
             fun h ↦ (T h i l).E) →
           P.HasStepFamilyChainOver 𝔰.K α g β (stepCutoff ϑ) j (P.regularLevelSets ρ j) := by
-  filter_upwards [eventually_levelFluctuationStep hL (by omega) 𝔰.K 𝔰.stepDataExist 𝔰.one_le_B₃,
+  filter_upwards [(eventually_levelFluctuationStep_blockRegime hL (by omega) 𝔰.K
+    𝔰.stepDataExist 𝔰.one_le_B₃).filter_mono (regime_le_blockRegime G L),
     analyticAt_levelFunction] with P hU hZ hM α
   obtain ⟨ρ₀, hρ₀, hU⟩ := hU hM α.α₀_pos α.α₁_pos
   refine ⟨ρ₀, hρ₀, fun ρ hρ hρ' ↦ ?_⟩
@@ -154,7 +155,7 @@ theorem eventually_hasStepFamilyChainOver_of_hasLevelSteps [ConnectedSpace G.car
   choose D hD₀ using fun l ↦ hD.trivial (m + l)
   have hDc (l) : 𝔰.B₃ * (D l).ε₁ ≤ cloc := by rw [hD₀, mul_zero]; exact hcloc.le
   have href (h) := 𝔰.isRefCoefficient α.α₀_pos α.α₁_pos α.E₀_pos (hT h) (hβ h)
-  choose X hχ hE hz hsp hs using fun h l ↦ hX (m + l) (D l) (hDc l)
+  choose X hχ hE _ hsp hs using fun h l ↦ hX (m + l) (D l) (hDc l)
     (P.levelStepCouplings 𝔰.hasNumbers hM α.α₀_pos n (m + l) j j.is_le (D l) (hDc l)
       ((hg h).g_pos j) α.E₀_pos.le (fun i ↦ T h i l) (href h l)) (hg h) rfl
       fun _ ↦ RegularTerms.isFull _
@@ -171,11 +172,11 @@ theorem eventually_hasStepFamilyChainOver_of_hasLevelSteps [ConnectedSpace G.car
         (m + l) j j.is_le (D l) (hDc l) ((hg h).g_pos j) α.E₀_pos.le (fun i ↦ T h i l)
         (href h l)).withD D' hD') (hg h) rfl (fun _ ↦ RegularTerms.isFull _)
       exact ((hU (g h) (β h) (stepCutoff ϑ) ϑ (hg h).g_pos
-        (fun i ↦ ⟨isStepCutoff_stepCutoff ((hg h).ϑ_pos i), ((hg h).ϑ_le i).trans hγ⟩) (hT h) l U
-        hUρ (X h l) 𝒱 rfl rfl rfl _ rfl rfl rfl
+        (fun i ↦ ⟨isStepCutoff_stepCutoff ((hg h).ϑ_pos i), ((hg h).ϑ_le i).trans hγ⟩)
+        (hT h) l U hUρ (X h l) 𝒱 rfl rfl rfl _ rfl rfl rfl
         (fun i ↦ congrArg (·.E)
           (oldRegularTerms_succ (hE₀ := α.E₀_pos.le) (T := fun i ↦ T h i l) i))
-        hrM hεf (hχ h l) (hz h l) _ _ rfl rfl D' hD' Y
+        hrM hεf (hχ h l) _ rfl D' hD' Y
         (StepCut.ext fun b ↦ (hY b).trans (hχ h l b).symm) hDU _ rfl).2 (hs' h l)).step
     exact ⟨⟨_, hstep⟩, hstep.exists_isFamilyOf hL 𝔰.K.isAdmissible hM hρ α.α₀_pos α.α₁_pos
       (hZ n (m + l) j).continuousAt⟩

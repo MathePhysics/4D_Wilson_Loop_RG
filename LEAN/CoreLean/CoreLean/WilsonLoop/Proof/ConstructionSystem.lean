@@ -54,6 +54,8 @@ squares of the couplings are at most `b^* + C_W`; its depth is the depth of [WL]
   order `j` is `N_j` of [WL], and `TubeSetting.depth_cubeSystem_le`: it is always at most `N_j`.
 * `TubeSetting.admits_iff`, `TubeSetting.Admits.le_cellNum`: the condition in the exponents, and
   that a torus which admits the step `k` admits every earlier one.
+* `TubeSetting.Admits.twenty_mul_lt_size`, `.fiveHundredSixteen_mul_le_size`: such a torus has the
+  size which Core `thm:step-density` asks for.
 * `TubeSetting.pow_stoppingIndex_sub_eq`: the stopping index in the cubes of the system
   ([WL] `eq:stopping-identity-index`).
 
@@ -681,6 +683,34 @@ theorem Admits.mul_pow_le_size (h : S.Admits) {j : ℕ} (hj : j ≤ S.k) :
   rw [← S.cubeSystem.L_pow_mul_cellNum (hj.trans (Nat.le_add_left _ _))]
   calc _ = L ^ j * (2 * L ^ 4 * S.cubeSystem.M * S.cubeSystem.R j) := by ring
     _ ≤ _ := Nat.mul_le_mul_left _ (h.le_cellNum hj)
+
+variable {S} in
+/-- **`20 M a_k < ℓ_𝕋`**, the first condition of Core `thm:step-density` on the size of the torus,
+on a torus which admits the step `k`: `R_k ≥ 1` and `2 L⁴ ≥ 2 · 3⁴ > 20`. -/
+theorem Admits.twenty_mul_lt_size (h : S.Admits) :
+    20 * S.cubeSystem.M * L ^ S.k < S.cubeSystem.size := by
+  have hL : 3 ^ 4 ≤ L ^ 4 := Nat.pow_le_pow_left C.three_le_L 4
+  have hR : 1 ≤ S.cubeSystem.R S.k := Nat.one_le_pow _ _ S.cubeSystem.L_pos
+  have hM : 0 < S.cubeSystem.M * L ^ S.k :=
+    Nat.mul_pos (pow_pos S.cubeSystem.L_pos _) (pow_pos S.cubeSystem.L_pos _)
+  calc 20 * S.cubeSystem.M * L ^ S.k = 20 * (S.cubeSystem.M * L ^ S.k) := by ring
+    _ < 2 * L ^ 4 * (S.cubeSystem.M * L ^ S.k) := Nat.mul_lt_mul_of_pos_right (by omega) hM
+    _ ≤ 2 * L ^ 4 * (S.cubeSystem.M * S.cubeSystem.R S.k * L ^ S.k) :=
+      Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ hR))
+    _ ≤ _ := h.mul_pow_le_size le_rfl
+
+variable {S} in
+/-- **`516 M R_i a_i ≤ ℓ_𝕋`** for `i ≤ k`, the second condition of Core `thm:step-density` on the
+size of the torus, on a torus which admits the step `k`: `2 L⁴ ≥ 2 · 5⁴ ≥ 516`. -/
+theorem Admits.fiveHundredSixteen_mul_le_size (h : S.Admits) (hL : 5 ≤ L) {i : ℕ}
+    (hi : i ≤ S.k) :
+    516 * S.cubeSystem.M * S.cubeSystem.R i * L ^ i ≤ S.cubeSystem.size := by
+  have hL₄ : 5 ^ 4 ≤ L ^ 4 := Nat.pow_le_pow_left hL 4
+  calc 516 * S.cubeSystem.M * S.cubeSystem.R i * L ^ i
+      = 516 * (S.cubeSystem.M * S.cubeSystem.R i * L ^ i) := by ring
+    _ ≤ 2 * L ^ 4 * (S.cubeSystem.M * S.cubeSystem.R i * L ^ i) :=
+      Nat.mul_le_mul_right _ (by omega)
+    _ ≤ _ := h.mul_pow_le_size hi
 
 end TubeSetting
 

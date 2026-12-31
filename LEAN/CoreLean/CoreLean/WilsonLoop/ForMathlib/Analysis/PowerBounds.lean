@@ -14,6 +14,7 @@ renormalisation group, `g ∈ (0, 1]` a coupling, and for sums over scales `L^m`
 ## Main statements
 
 * `Real.log_inv_sq_eq_log_zpow`: the other form `log (g ^ 2)⁻¹` of the logarithm.
+* `Real.log_inv_sq_nonneg`, `Real.log_zpow_neg_two_nonneg`: `log g⁻² ≥ 0` for `|g| ≤ 1`.
 * `Real.exists_one_add_log_rpow_mul_rpow_le`: `(1 + log g⁻²)^p g^δ ≤ A` for `p ≥ 0`, `δ > 0`.
 * `Real.tendsto_pow_mul_one_add_log_rpow`: `g^k (1 + log g⁻²)^p → 0` as `g → 0⁺`, for `k ≥ 1`.
 * `Real.exists_sq_mul_one_add_log_rpow_le`: `g² (1 + log g⁻²)^p` is increasing in `g` up to a
@@ -39,9 +40,14 @@ namespace Real
 theorem log_inv_sq_eq_log_zpow (g : ℝ) : log (g ^ 2)⁻¹ = log (g ^ (-2 : ℤ)) := by
   rw [zpow_neg, zpow_ofNat]
 
-/-- `log g⁻² ≥ 0` for `0 < g ≤ 1`. -/
+/-- `log g⁻² ≥ 0` for `|g| ≤ 1`, in the form `log (g ^ 2)⁻¹` (with `log 0 = 0` at `g = 0`). -/
+theorem log_inv_sq_nonneg {g : ℝ} (hg : |g| ≤ 1) : 0 ≤ log (g ^ 2)⁻¹ := by
+  rw [log_inv, neg_nonneg]
+  exact log_nonpos (sq_nonneg g) ((sq_le_one_iff_abs_le_one g).2 hg)
+
+/-- `log g⁻² ≥ 0` for `0 < g ≤ 1`: `log_inv_sq_nonneg` in the form `log (g ^ (-2 : ℤ))`. -/
 theorem log_zpow_neg_two_nonneg {g : ℝ} (hg : 0 < g) (hg1 : g ≤ 1) : 0 ≤ log (g ^ (-2 : ℤ)) :=
-  log_nonneg (one_le_zpow_of_nonpos₀ hg hg1 (by norm_num))
+  log_inv_sq_eq_log_zpow g ▸ log_inv_sq_nonneg (abs_le.2 ⟨by linarith, hg1⟩)
 
 /-- **A power of the logarithm is negligible against a power**: for `p ≥ 0` and `δ > 0` there is
 `A ≥ 0` with `(1 + log g⁻²)^p g^δ ≤ A` for `0 < g ≤ 1`. -/

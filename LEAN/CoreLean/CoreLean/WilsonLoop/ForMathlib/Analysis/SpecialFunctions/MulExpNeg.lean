@@ -14,6 +14,8 @@ is at most `8M⁴#(Y)`, and `d = d_n(Y) ≤ #(Y)` its linear size.
 ## Main statements
 
 * `Real.mul_exp_neg_mul_le_exp_neg_sub_one_mul`: `x e^{-κ x} ≤ e^{-(κ - 1) x}`.
+* `Real.exp_neg_mul_le_exp_neg_mul` compares two rates of exponential decay at the same
+  nonnegative distance.
 * `Real.mul_exp_neg_mul_le_exp_neg_mul`: `x e^{-κ' x} ≤ e^{-κ d}` for `x ≥ 0`, `κ ≥ 0`,
   `κ' ≥ κ + 1` and `d ≤ x`.
 -/
@@ -29,6 +31,11 @@ theorem mul_exp_neg_mul_le_exp_neg_sub_one_mul (κ x : ℝ) :
   calc x * exp (-(κ * x)) ≤ exp x * exp (-(κ * x)) :=
         mul_le_mul_of_nonneg_right (by linarith [add_one_le_exp x]) (exp_pos _).le
     _ = exp (-((κ - 1) * x)) := by rw [← exp_add]; ring_nf
+
+/-- At a nonnegative distance, increasing the decay rate decreases the exponential. -/
+theorem exp_neg_mul_le_exp_neg_mul {δ δ' n : ℝ} (hδ : δ ≤ δ') (hn : 0 ≤ n) :
+    exp (-δ' * n) ≤ exp (-δ * n) :=
+  exp_le_exp.2 (mul_le_mul_of_nonneg_right (neg_le_neg hδ) hn)
 
 /-- **`x e^{-κ' x} ≤ e^{-κ d}`** for `x ≥ 0`, `κ ≥ 0`, `κ' ≥ κ + 1` and `d ≤ x`: the factor `x` is
 absorbed by one unit of the rate (`mul_exp_neg_mul_le_exp_neg_sub_one_mul`). -/

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AdmissibleSystem
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.PowerBounds
 public import CoreLean.WilsonLoop.Geometry
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
@@ -37,6 +38,12 @@ parameters of the steps.  This file defines those which the scalar parts of the 
 
 * `ClassParameterConstants.amplitude_nonneg`, `ClassParameterConstants.tauHatSq_nonneg`,
   `stepRemainder_nonneg`: the parameters and the remainders are nonnegative.
+* `tendsto_cutoffRadius_atTop`, `tendsto_mul_one_add_cutoffRadius_pow`: `r(g) → ∞` and
+  `g (1 + r(g))^m → 0` as `g → 0⁺`.
+* `ClassParameterConstants.tendsto_tau`, `ClassParameterConstants.tendsto_rho`,
+  `ClassParameterConstants.tendsto_tauHatSq`: the small parameters tend to zero with the coupling.
+* `ClassParameterConstants.tau_le_tau`, `ClassParameterConstants.rho_le_rho`,
+  `ClassParameterConstants.tauHatSq_le_tauHatSq`: they grow with the constants.
 
 ## Implementation notes
 
@@ -58,6 +65,10 @@ parameters of the steps.  This file defines those which the scalar parts of the 
 @[expose] public section
 
 noncomputable section
+
+open Filter
+
+open scoped Topology
 
 namespace CoreLean.WilsonLoop
 
@@ -98,6 +109,44 @@ threshold `A₁ g (log g⁻²)^{p₀}` (`couplingThreshold`, the threshold `ϑ` 
 theorem mul_cutoffRadius (A₁ p₀ g : ℝ) : g * cutoffRadius A₁ p₀ g = couplingThreshold A₁ p₀ g := by
   rw [cutoffRadius, couplingThreshold, zpow_neg, zpow_ofNat]
   ring
+
+/-- **The cutoff radius is nonnegative at couplings `|g| ≤ 1`** for `A₁ ≥ 0`. -/
+theorem cutoffRadius_nonneg {A₁ g : ℝ} (p₀ : ℝ) (hA₁ : 0 ≤ A₁) (hg : |g| ≤ 1) :
+    0 ≤ cutoffRadius A₁ p₀ g :=
+  mul_nonneg hA₁ (Real.rpow_nonneg (Real.log_inv_sq_nonneg hg) p₀)
+
+/-- **The cutoff radius tends to infinity at small couplings**: `r(g) = A₁ (log g⁻²)^{p₀} → ∞`
+as `g → 0⁺`, for `A₁, p₀ > 0`. -/
+theorem tendsto_cutoffRadius_atTop {A₁ p₀ : ℝ} (hA₁ : 0 < A₁) (hp₀ : 0 < p₀) :
+    Tendsto (cutoffRadius A₁ p₀) (𝓝[>] 0) atTop := by
+  refine (((tendsto_rpow_atTop hp₀).comp
+    (Real.tendsto_log_zpow_nhdsGT_zero_atTop (n := -2) (by norm_num))).const_mul_atTop hA₁).congr
+    fun g ↦ ?_
+  simp [cutoffRadius]
+
+/-- **A power of the cutoff radius times the coupling is a threshold**:
+`g r(g)^i = A₁^i g (log g⁻²)^{p₀ i}` for `|g| ≤ 1` (`couplingThreshold`). -/
+theorem mul_cutoffRadius_pow {A₁ g : ℝ} (p₀ : ℝ) (hg : |g| ≤ 1) (i : ℕ) :
+    g * cutoffRadius A₁ p₀ g ^ i = couplingThreshold (A₁ ^ i) (p₀ * i) g := by
+  rw [cutoffRadius, couplingThreshold, zpow_neg, zpow_ofNat,
+    Real.rpow_mul_natCast (Real.log_inv_sq_nonneg hg)]
+  ring
+
+/-- **The coupling times a power of `1 + r(g)` tends to zero**: `g (1 + r(g))^m → 0` as `g → 0⁺`,
+for all real `A₁`, `p₀`, since a power of `log g⁻²` is negligible against `g⁻¹`
+(`tendsto_couplingThreshold`). -/
+theorem tendsto_mul_one_add_cutoffRadius_pow (A₁ p₀ : ℝ) (m : ℕ) :
+    Tendsto (fun g ↦ g * (1 + cutoffRadius A₁ p₀ g) ^ m) (𝓝[>] 0) (𝓝 0) := by
+  have h : Tendsto (fun g ↦ ∑ i ∈ Finset.range (m + 1),
+      couplingThreshold (A₁ ^ i) (p₀ * i) g * m.choose i) (𝓝[>] 0) (𝓝 0) := by
+    simpa using tendsto_finsetSum (Finset.range (m + 1)) fun i _ ↦
+      (tendsto_couplingThreshold (A₁ ^ i) (p₀ * i)).mul_const (m.choose i : ℝ)
+  refine h.congr' ?_
+  filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with g hg
+  have hg1 : |g| ≤ 1 := abs_le.2 ⟨by linarith [hg.1], hg.2.le⟩
+  rw [add_comm 1, add_pow, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [← mul_cutoffRadius_pow p₀ hg1 i, one_pow, mul_one, mul_assoc]
 
 namespace ClassParameterConstants
 
@@ -153,6 +202,78 @@ instance : Preorder (ClassParameterConstants A₁ p₀) where
     h.Ct_le.trans h'.Ct_le, h.Cρhat_le.trans h'.Cρhat_le, h.Cτhat_le.trans h'.Cτhat_le⟩
 
 theorem le_def {P P' : ClassParameterConstants A₁ p₀} : P ≤ P' ↔ AmplitudeLE P P' := Iff.rfl
+
+theorem rhoHat_nonneg (g : ℝ) : 0 ≤ P.rhoHat g :=
+  mul_nonneg P.Cρhat_nonneg (P.rho_nonneg g)
+
+/-- `τ(g) ≥ 0` at couplings `g ≥ 0` with `1 + r(g) ≥ 0`. -/
+theorem tau_nonneg {g : ℝ} (hg : 0 ≤ g) (hr : 0 ≤ 1 + cutoffRadius A₁ p₀ g) : 0 ≤ P.tau g :=
+  mul_nonneg P.Cτ_nonneg (by positivity)
+
+/-! ### The small parameters grow with the constants -/
+
+variable {P} {P' : ClassParameterConstants A₁ p₀}
+
+/-- **`τ` grows with the constants**, at couplings `g ≥ 0` with `1 + r(g) ≥ 0`. -/
+theorem tau_le_tau (h : P ≤ P') {g : ℝ} (hg : 0 ≤ g) (hr : 0 ≤ 1 + cutoffRadius A₁ p₀ g) :
+    P.tau g ≤ P'.tau g := by
+  unfold tau
+  rw [h.cτ_eq]
+  exact mul_le_mul_of_nonneg_right h.Cτ_le (by positivity)
+
+/-- **`ρ` grows with the constants.** -/
+theorem rho_le_rho (h : P ≤ P') (g : ℝ) : P.rho g ≤ P'.rho g := by
+  unfold rho
+  gcongr
+  exact h.Cρ_le
+
+/-- **`ρ̂` grows with the constants.** -/
+theorem rhoHat_le_rhoHat (h : P ≤ P') (g : ℝ) : P.rhoHat g ≤ P'.rhoHat g :=
+  mul_le_mul h.Cρhat_le (rho_le_rho h g) (P.rho_nonneg g) P'.Cρhat_nonneg
+
+/-- **`τ̂²` grows with the constants**, at couplings `g ≥ 0` with `1 + r(g) ≥ 0`. -/
+theorem tauHatSq_le_tauHatSq (h : P ≤ P') {g : ℝ} (hg : 0 ≤ g)
+    (hr : 0 ≤ 1 + cutoffRadius A₁ p₀ g) : P.tauHatSq g ≤ P'.tauHatSq g :=
+  max_le_max (pow_le_pow_left₀ (P.tau_nonneg hg hr) (tau_le_tau h hg hr) 2)
+    (mul_le_mul h.Cτhat_le (rhoHat_le_rhoHat h g) (P.rhoHat_nonneg g) P'.Cτhat_nonneg)
+
+/-! ### The small parameters at small couplings -/
+
+variable (P)
+
+/-- **`τ(g) → 0` as `g → 0⁺`** ([WL] `eq:class-parameters`), for a cutoff radius with
+`A₁, p₀ > 0`: `g (1 + r)³ → 0` and `e^{-c_τ r²} → 0` as `r → ∞`. -/
+theorem tendsto_tau (hA₁ : 0 < A₁) (hp₀ : 0 < p₀) : Tendsto P.tau (𝓝[>] 0) (𝓝 0) := by
+  have h : Tendsto (fun g ↦ Real.exp (-(P.cτ * cutoffRadius A₁ p₀ g ^ 2))) (𝓝[>] 0) (𝓝 0) :=
+    Real.tendsto_exp_neg_atTop_nhds_zero.comp
+      (((tendsto_pow_atTop two_ne_zero).comp (tendsto_cutoffRadius_atTop hA₁ hp₀)).const_mul_atTop
+        P.cτ_pos)
+  have h' := ((tendsto_mul_one_add_cutoffRadius_pow A₁ p₀ 3).add h).const_mul P.Cτ
+  rw [add_zero, mul_zero] at h'
+  exact h'
+
+/-- **`ρ(g) → 0` as `g → 0⁺`** ([WL] `eq:class-parameters`), for all `A₁`, `p₀`. -/
+theorem tendsto_rho : Tendsto P.rho (𝓝[>] 0) (𝓝 0) := by
+  have h := (((tendsto_id (x := 𝓝 (0 : ℝ))).mono_left nhdsWithin_le_nhds).mul
+    (tendsto_mul_one_add_cutoffRadius_pow A₁ p₀ 4)).const_mul P.Cρ
+  rw [mul_zero, mul_zero] at h
+  refine h.congr fun g ↦ ?_
+  simp only [rho, id]
+  ring
+
+/-- **`ρ̂(g) → 0` as `g → 0⁺`**, for all `A₁`, `p₀`. -/
+theorem tendsto_rhoHat : Tendsto P.rhoHat (𝓝[>] 0) (𝓝 0) := by
+  have h := P.tendsto_rho.const_mul P.Cρhat
+  rw [mul_zero] at h
+  exact h
+
+/-- **`τ̂²(g) → 0` as `g → 0⁺`** ([WL] `eq:scalar-bounds`, the end of the proof of
+`lem:term-bound`: "`τ̂_n² ≤ C g_n² (log g_n⁻²)^{6p₀}`"), for a cutoff radius with `A₁, p₀ > 0`. -/
+theorem tendsto_tauHatSq (hA₁ : 0 < A₁) (hp₀ : 0 < p₀) :
+    Tendsto P.tauHatSq (𝓝[>] 0) (𝓝 0) := by
+  have h := ((P.tendsto_tau hA₁ hp₀).pow 2).max (P.tendsto_rhoHat.const_mul P.Cτhat)
+  rw [mul_zero, zero_pow two_ne_zero, max_self] at h
+  exact h
 
 end ClassParameterConstants
 

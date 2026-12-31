@@ -25,9 +25,11 @@ are groups `W` of the step `k` (the member vertices of `sec:count`):
 The grid of the cube sets and the length of the traversals are parameters: [WL] takes the cubes
 of `π_{k+1}` and the traversals of `L^{k+1}` fine bonds.
 
-It proves the bounds of `lem:cube-set-sizes`(i): `d(W) ≤ (σ(W) + 1) M / L` in the units of the
+It proves the bounds of `lem:cube-set-sizes`(i) with the geometric count
+`σ̂(W) = #_j(X_W) + n_j(W)/M` (`TaggedGroup.geomSize`) in place of [WL]'s `u_⋆ σ(W)`, which bounds
+it (`def:dressed-loop`(vii)): `d(W) ≤ (σ̂(W) + 1) M / L` in the units of the
 scale `k + 1`, the body meets at most `625 (1 + #X_W / L)` cubes of `π_{k+1}`, and
-`s(W) ≤ 3000 Λ̄ + 3 · 10⁴ Λ̄ σ(W) / L`, from the counts along the loops of `IsStepLoops`.
+`s(W) ≤ 3000 Λ̄ + 3 · 10⁴ Λ̄ σ̂(W) / L`, from the counts along the loops of `IsStepLoops`.
 
 ## Main definitions
 
@@ -43,7 +45,7 @@ scale `k + 1`, the body meets at most `625 (1 + #X_W / L)` cubes of `π_{k+1}`, 
 * `CoreLean.WilsonLoop.TermGroup.mul_card_meeting_body_le`: the body meets at most
   `625 (1 + #X_W / L)` cubes of `π_{k+1}`.
 * `CoreLean.WilsonLoop.TermGroup.cubeSize_le`: [WL] `eq:member-cube-set`, the second bound
-  `s(W) ≤ 3000 Λ̄ + 3 · 10⁴ Λ̄ σ(W) / L`.
+  `s(W) ≤ 3000 Λ̄ + 3 · 10⁴ Λ̄ σ̂(W) / L`.
 * `CoreLean.WilsonLoop.TermGroup.exists_traversal_near_of_mem_cubeSet`: the last statement of
   [WL] `lem:cube-set-sizes`(i), the distance of the cube set from the traversals of the group.
 
@@ -58,8 +60,10 @@ whence the body count `625 (1 + #X_W / L)`, sharper than [WL]'s `625 (1 + 81 N_W
 smaller cube set has the properties which `lem:group-covering` asks of `K(W)` is to be checked when
 that lemma is formalised.
 
-[WL] bounds `s(W)` by `u_⋆ σ(W)`, with `u_⋆` the ratio of the counts `#_j(X_W) + n_j(W)/M` to the
-size.  Here the size `InsertionGroup.size` is that count itself, so `u_⋆ = 1`.
+[WL] states the bounds with `u_⋆ σ(W)`, where `u_⋆ σ(W) ≥ #_j(X_W) + n_j(W)/M` for the size `σ(W)`
+of the group (`def:dressed-loop`(vii), the clause `DressedLoopForm.IsDressed.geomSize_le`).  The
+proofs use only that count, and the bounds are stated with it (`TaggedGroup.geomSize`, `σ̂(W)`);
+[WL]'s bounds follow, the right sides being monotone in it.
 
 ## References
 
@@ -178,10 +182,10 @@ theorem reach_le (hX : IsTouchConn W.2.domain) :
   omega
 
 /-- **[WL] `eq:member-cube-set`, the first bound**: a group of the step `k` with a touch-connected
-domain has `d(W) ≤ (σ(W) + 1) M / L` in the units of the scale `k + 1`, `d(W) ≤ (σ(W) + 1) M L^k`
+domain has `d(W) ≤ (σ̂(W) + 1) M / L` in the units of the scale `k + 1`, `d(W) ≤ (σ̂(W) + 1) M L^k`
 in fine units, if `16 ≤ L`. -/
 theorem reach_le_size (hX : IsTouchConn W.2.domain) (hL : 16 ≤ C.L) :
-    (W.reach : ℝ) ≤ (W.2.size C.M + 1) * C.M * C.L ^ k := by
+    (W.reach : ℝ) ≤ (W.2.geomSize C.M + 1) * C.M * C.L ^ k := by
   have hj : (W.1 : ℕ) + 1 ≤ k := W.1.isLt
   have hside : (C.groupGrid hk W.1).side ≤ C.M * C.L ^ k := by
     rw [CubeSystem.pi_side]
@@ -189,9 +193,7 @@ theorem reach_le_size (hX : IsTouchConn W.2.domain) (hL : 16 ≤ C.L) :
   have h16 : 16 ≤ C.L ^ k :=
     hL.trans (Nat.le_self_pow (by omega) _)
   have h := W.reach_le hX
-  have hN : (#W.2.domain : ℝ) ≤ W.2.size C.M := by
-    rw [InsertionGroup.size]
-    exact le_add_of_nonneg_right (by positivity)
+  have hN : (#W.2.domain : ℝ) ≤ W.2.geomSize C.M := W.2.card_domain_le_geomSize C.M
   have hnat : W.reach ≤ (#W.2.domain + 1) * (C.M * C.L ^ k) := by
     calc W.reach ≤ #W.2.domain * (C.M * C.L ^ k) + 16 * C.M :=
           h.trans (Nat.add_le_add_right (Nat.mul_le_mul_left _ hside) _)
@@ -200,7 +202,7 @@ theorem reach_le_size (hX : IsTouchConn W.2.domain) (hL : 16 ≤ C.L) :
       _ = (#W.2.domain + 1) * (C.M * C.L ^ k) := by ring
   calc (W.reach : ℝ) ≤ ((#W.2.domain + 1) * (C.M * C.L ^ k) : ℕ) := by exact_mod_cast hnat
     _ = (#W.2.domain + 1) * C.M * C.L ^ k := by push_cast; ring
-    _ ≤ (W.2.size C.M + 1) * C.M * C.L ^ k := by gcongr
+    _ ≤ (W.2.geomSize C.M + 1) * C.M * C.L ^ k := by gcongr
 
 /-- **The cubes of `π_{k+1}` which meet the body meet the domain** (as closed cubes): for a group
 made at the step `j ≤ k`, if `8 ≤ L`, they lie in `meet π_j π_{k+1} X_W`. -/
@@ -231,25 +233,25 @@ theorem mul_card_meeting_body_le (hk' : k + 1 ≤ C.k) (hL : 8 ≤ C.L)
 /-- **[WL] `lem:cube-set-sizes`(i), the number** (`eq:member-cube-set`, the second bound): for a
 group of the step `k` with a touch-connected domain and the loops of the term read at the step
 `k + 1` (`IsStepLoops`, with segments and distances of at least `L² M` bonds of that step and the
-chord–arc bound `Λ`, so that `Λ ≥ 2`), if `L ≥ 81 Λ`, then `s(W) ≤ 3000 Λ + 3 · 10⁴ Λ σ(W) / L`,
-the cube set on `π_{k+1}` and the traversals of `L^{k+1}` fine bonds.  [WL] has `u_⋆ σ(W)` in
-place of `σ(W)`, with `u_⋆ ≥ 1`; here `u_⋆ = 1` (see the implementation notes). -/
+chord–arc bound `Λ`, so that `Λ ≥ 2`), if `L ≥ 81 Λ`, then `s(W) ≤ 3000 Λ + 3 · 10⁴ Λ σ̂(W) / L`,
+the cube set on `π_{k+1}` and the traversals of `L^{k+1}` fine bonds, with the geometric count
+`σ̂(W) = #_j(X_W) + n_j(W)/M`, which [WL] bounds by `u_⋆ σ(W)` (see the implementation notes). -/
 theorem cubeSize_le [Finite κ] (hk' : k + 1 ≤ C.k) {m : ℕ} [NeZero m]
     {h : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m} {Λ : ℝ}
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m h ℓ Λ (C.L ^ 2 * C.M)) (hX : IsTouchConn W.2.domain)
     (hL : 81 * Λ ≤ C.L) :
     W.cubeSize (C.pi (k + 1) hk') (C.L ^ (k + 1)) Λ ≤
-      3000 * Λ + 3 * 10 ^ 4 * Λ * W.2.size C.M / C.L := by
+      3000 * Λ + 3 * 10 ^ 4 * Λ * W.2.geomSize C.M / C.L := by
   have := Fintype.ofFinite κ
-  have : Nonempty κ := ⟨W.2.loops_nonempty.choose⟩
+  have := W.2.nonempty_index
   have hΛ := hγ.two_le
   set g := C.pi (k + 1) hk'
-  set σ := W.2.size C.M
+  set σ := W.2.geomSize C.M
   have hL0 : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
   have hM1 : (1 : ℝ) ≤ C.M := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne'
   have hL162 : (162 : ℝ) ≤ C.L := by linarith
   have hLn : 162 ≤ C.L := by exact_mod_cast hL162
-  have hσ1 : 1 ≤ σ := W.2.one_le_size C.M
+  have hσ1 : 1 ≤ σ := W.2.one_le_geomSize C.M
   have hM0 : 0 < C.M := pow_pos C.L_pos _
   -- the cubes which meet the body
   have hQ : (#(g.meeting W.body) : ℝ) ≤ 625 + 625 * (σ / C.L) := by
@@ -359,7 +361,7 @@ theorem cubeSize_le [Finite κ] (hk' : k + 1 ≤ C.k) {m : ℕ} [NeZero m]
     linarith
 
 /-- **[WL] `lem:cube-set-sizes`(i), the last statement**: every cube of the cube set of a group of
-the step `k` lies within `max(ext(W) M + 1, 2 Λ (σ(W) + 1) M)` of a traversal of the step `k` in an
+the step `k` lies within `max(ext(W) M + 1, 2 Λ (σ̂(W) + 1) M)` of a traversal of the step `k` in an
 interval of the group, in the units of the scale `k` (`L^k` fine bonds), under the hypotheses of
 `cubeSize_le`.  The distance is that of a site of the cube and a site of the traversal, which is
 at least the distance of the closed sets of [WL].  A cube which meets the body lies within
@@ -376,11 +378,11 @@ theorem exists_traversal_near_of_mem_cubeSet [Finite κ] (hk' : k + 1 ≤ C.k) {
     ∃ 𝔫 ∈ W.2.traversalsAt (C.L ^ k), ∃ x ∈ (C.pi (k + 1) hk').sites Δ,
       ∃ y ∈ traversalSites γ (C.L ^ k) 𝔫,
         (dinf x y : ℝ) ≤
-          max (W.extent * C.M + 1) (2 * Λ * (W.2.size C.M + 1) * C.M) * C.L ^ k := by
+          max (W.extent * C.M + 1) (2 * Λ * (W.2.geomSize C.M + 1) * C.M) * C.L ^ k := by
   classical
-  have : Nonempty κ := ⟨W.2.loops_nonempty.choose⟩
+  have := W.2.nonempty_index
   have hΛ := hγ.two_le
-  set D := max (W.extent * C.M + 1) (2 * Λ * (W.2.size C.M + 1) * C.M) * C.L ^ k
+  set D := max (W.extent * C.M + 1) (2 * Λ * (W.2.geomSize C.M + 1) * C.M) * C.L ^ k
   have hLk : (0 : ℝ) < C.L ^ k := by have := C.L_pos; positivity
   have hext : 0 ≤ W.extent := InsertionGroup.extent_nonneg _ _ _
   have hD : (W.extent * C.M + 1) * C.L ^ k ≤ D :=
@@ -451,10 +453,10 @@ theorem exists_traversal_near_of_mem_cubeSet [Finite κ] (hk' : k + 1 ≤ C.k) {
         exact_mod_cast this
       calc (dinf x y : ℝ) ≤ ⌊2 * Λ * W.reach⌋₊ := by exact_mod_cast hxy
         _ ≤ 2 * Λ * W.reach := Nat.floor_le (by positivity)
-        _ ≤ 2 * Λ * ((W.2.size C.M + 1) * C.M * C.L ^ k) := by
+        _ ≤ 2 * Λ * ((W.2.geomSize C.M + 1) * C.M * C.L ^ k) := by
             gcongr
             exact W.reach_le_size hX hL16
-        _ = 2 * Λ * (W.2.size C.M + 1) * C.M * C.L ^ k := by ring
+        _ = 2 * Λ * (W.2.geomSize C.M + 1) * C.M * C.L ^ k := by ring
         _ ≤ D := mul_le_mul_of_nonneg_right (le_max_right _ _) hLk.le
 
 end TermGroup

@@ -258,11 +258,12 @@ variable [CompactSpace G.carrier] [NeZero N] {r : ℝ} {hr : G.IsLogRadius r} {h
 /-- **The first order of the plaquettes in `W_h^{∼2}`** (Core, `prop:wilson-local-complex`, Step B,
 (B1)(ii)): there are `δ > 0` and `ϱ`, depending on the numbers `K` and `Kd` only, and for
 `M_c ≥ ϱ` there are `ε₀ > 0` and `C₀ ≥ 0`, which depend on none of `M`, the lattice, the label and
-the fields, with the following property.  Let `(V, U)` be a base of the last sequence on `X`, with
-data `V` which are regular with the constant `ε ≤ ε₀`, and let `β` be a field with values in `𝔤`,
-`‖β‖ ≤ m`, which is `0` except at bonds of `𝐁_0` of the distance of at least `½σ` from `W_h^{∼2}`.
-For a set `Q` of plaquettes contained in `W_h^{∼2}` the sum of the absolute values of their parts in
-the first order is at most `C₀ m T⁴ N e^{-δT}`, `T = LMR_{h+1}`. -/
+the fields, with the following property.  Let `(V, U)` be a base of the last sequence on the support
+`X ∩ W⁺`, with data `V` which are regular with the constant `ε ≤ ε₀`, and let `β` be a field with
+values in `𝔤`, `‖β‖ ≤ m`, which is `0` except at bonds of `𝐁_0` of the distance of at least `½σ`
+from `W_h^{∼2}`.  For a set `Q` of plaquettes of `X ∩ W⁺` contained in `W_h^{∼2}` the sum of the
+absolute values of their parts in the first order is at most `C₀ m T⁴ N e^{-δT}`,
+`T = LMR_{h+1}`. -/
 theorem HasSupportMovedMinimiser.exists_sum_norm_actionFirstOrder_single_le_of_far
     [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hK : K.IsMinimalOrbit hr hG) :
@@ -390,11 +391,12 @@ private theorem norm_sum_mul_sub_add_sum_le {ι : Type*} {Q₁ Q₂ : Finset ι}
 `prop:wilson-local-complex`, Step B, (B1)(ii), and `prop:wilson-terms`, step (5b)): there are
 `δ > 0` and `ϱ`, depending on the numbers `K` and `Kd` only, and for `M_c ≥ ϱ` there are `ε₀ > 0`
 and `C₀ ≥ 0`, which depend on none of `M`, the lattice, the label and the fields, with the following
-property.  Let `(V₁, U₁)` and `(V₂, U₂)` be bases of the last sequence on `X`, with data which are
-regular with the constant `ε ≤ ε₀` and agree on the bonds of the layers with no end in `W_h^{∼1}`,
-and let `β` be a field with values in `𝔤`, `‖β‖ ≤ m`, which is `0` except at bonds of `𝐁_0` of the
-distance of at least `½σ` from `W_h^{∼2}`.  For a weight `|w| ≤ 1` the first orders in `β` of the
-action `A_X(w, ·)` at the two bases differ by at most `C₀T⁴Ne^{-δT} m/ε`, `T = LMR_{h+1}`. -/
+property.  Let `(V₁, U₁)` and `(V₂, U₂)` be bases of the last sequence on `X ∩ W⁺`, with data which
+are regular with the constant `ε ≤ ε₀` and agree on the bonds of the layers with no end in
+`W_h^{∼1}`, and let `β` be a field with values in `𝔤`, `‖β‖ ≤ m`, which is `0` except at bonds of
+`𝐁_0` of the distance of at least `½σ` from `W_h^{∼2}`.  For a weight `|w| ≤ 1` the first orders
+in `β` of the action `A_X(w, ·)` at the two bases differ by at most `C₀T⁴Ne^{-δT} m/ε`,
+`T = LMR_{h+1}`. -/
 theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_sub_le_of_far
     [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hK : K.IsMinimalOrbit hr hG) :
@@ -474,13 +476,15 @@ theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_sub_le_of_far
       (mem_plaquettesIn.2 ⟨hlt, subset_inter (hpX.trans (ℓ.componentSupport_subset X))
         ((hcorner p hp).trans hX.siteNbhd_compl_oldNbhd_two_subset)⟩)
       (d := hX.boxHoleDist hL 𝔫 p.1) (hX.boxHoleDist_nonneg hL 𝔫 p.1) fun i hi b hb ↦
-        hX.boxHoleDist_le_siteDist hL 𝔫 (ℓ.componentSupport_subset X (hpX (mem_plaqCorners_self ..)))
+        hX.boxHoleDist_le_siteDist hL 𝔫
+          (ℓ.componentSupport_subset X (hpX (mem_plaqCorners_self ..)))
           (hcorner p hp (mem_plaqCorners_self ..)) hi hb
   have hfarsum := hX.sum_plaquettes_mul_exp_boxHoleDist_le hL 𝔫 (δ := δ₂ / 2) (by positivity) (by
     rw [h𝔫.L_eq, h𝔫.eMc_eq]
     rw [div_le_iff₀ (by positivity)] at hϱ₃
     push_cast
-    linarith) (hQX.trans (plaquettesIn_mono (ℓ.componentSupport_subset X))) fun p hp ↦ hcorner p hp (mem_plaqCorners_self ..)
+    linarith) (hQX.trans (plaquettesIn_mono (ℓ.componentSupport_subset X)))
+    fun p hp ↦ hcorner p hp (mem_plaqCorners_self ..)
   rw [← hQ]
   rw [h𝔫.L_eq] at hn₁ hn₂ hfarsum ⊢
   -- the numbers

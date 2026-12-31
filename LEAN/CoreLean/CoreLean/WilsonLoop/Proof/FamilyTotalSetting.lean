@@ -18,7 +18,7 @@ torus do not enter the polarisation of a family.
   `thm:minimiser`.
 * `DensityConstants.eventuallyEq_familyTotal`: the totals of a family for two sets of constants have
   the same germ at `0`.
-* `DensityConstants.familyCoeff_eq`: hence they have the same coefficient `β(𝐄)`.
+* `DensityConstants.familyCoeff_congr`: hence they have the same coefficient `β(𝐄)`.
 
 ## References
 
@@ -69,7 +69,7 @@ theorem eventuallyEq_familyTotal (H : c.minimiser.IsMinimalOrbit c.hr c.hG)
 
 /-- **The coefficient `β(𝐄)` of a family is the same for all constants of a density** (Core
 `def:polarisation`). -/
-theorem familyCoeff_eq (H : c.minimiser.IsMinimalOrbit c.hr c.hG)
+theorem familyCoeff_congr (H : c.minimiser.IsMinimalOrbit c.hr c.hG)
     (H' : c'.minimiser.IsMinimalOrbit c'.hr c'.hG)
     (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)) :
     c.familyCoeff hj E = c'.familyCoeff hj E :=

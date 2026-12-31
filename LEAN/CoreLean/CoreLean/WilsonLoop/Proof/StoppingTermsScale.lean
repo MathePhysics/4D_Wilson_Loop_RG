@@ -174,11 +174,14 @@ def smulMeasure : (A.smulMeasure cA hA).Matching (B.smulMeasure cB hB) where
   label_agree' := M.label_agree
   map_trivialTerm' := M.map_trivialTerm
   Z_one_eq_empty' := M.Z_one_eq_empty
-  mem_range_of_Z_one_eq_empty' := M.mem_range_of_Z_one_eq_empty
 
 @[simp]
 theorem coe_smulMeasure : ⇑(M.smulMeasure hA hB) = ⇑M :=
   rfl
+
+@[simp]
+theorem covers_smulMeasure_iff {e : ℕ} : (M.smulMeasure hA hB).Covers e ↔ M.Covers e :=
+  Iff.rfl
 
 end Matching
 

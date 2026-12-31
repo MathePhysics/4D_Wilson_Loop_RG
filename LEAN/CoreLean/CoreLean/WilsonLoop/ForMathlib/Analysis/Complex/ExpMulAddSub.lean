@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Complex.Exponential
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSeriesTail
 
 /-!
 # The change of a sum under an exponential factor
@@ -9,6 +10,7 @@ public import Mathlib.Analysis.Complex.Exponential
 ## Main statements
 
 * `Complex.norm_exp_sub_one_le_exp_norm_sub_one`: `|e^z - 1| ≤ e^{|z|} - 1`.
+* `Complex.enorm_exp_sub_one_le` bounds the extended norm by `r e^r` for `|z| ≤ r`.
 * `Complex.norm_exp_mul_add_sub_le`: `|e^z (f + s) - f| ≤ (e^r - 1) F + e^r S` for `|z| ≤ r`,
   `|f| ≤ F` and `|s| ≤ S`.
 * `Complex.norm_exp_mul_add_sub_le_of_norm_le_one`: it is at most `e^{I + r} - 1` for `|f| ≤ 1`
@@ -22,6 +24,13 @@ namespace Complex
 /-- `|e^z - 1| ≤ e^{|z|} - 1`. -/
 theorem norm_exp_sub_one_le_exp_norm_sub_one (z : ℂ) : ‖exp z - 1‖ ≤ Real.exp ‖z‖ - 1 := by
   simpa using norm_exp_sub_sum_le_exp_norm_sub_sum z 1
+
+/-- If `‖z‖ ≤ r`, then the extended norm of `exp z - 1` is bounded by `r exp r`. -/
+theorem enorm_exp_sub_one_le {z : ℂ} {r : ℝ} (h : ‖z‖ ≤ r) :
+    ‖exp z - 1‖ₑ ≤ ENNReal.ofReal (r * Real.exp r) := by
+  rw [← ofReal_norm]
+  exact ENNReal.ofReal_le_ofReal ((norm_exp_sub_one_le_exp_norm_sub_one z).trans
+    ((sub_le_sub_right (Real.exp_le_exp.mpr h) 1).trans (Real.exp_sub_one_le_mul_exp r)))
 
 /-- `|e^z (f + s) - f| ≤ (e^r - 1) F + e^r S` for `|z| ≤ r`, `|f| ≤ F` and `|s| ≤ S`. -/
 theorem norm_exp_mul_add_sub_le {z f s : ℂ} {r F S : ℝ} (hz : ‖z‖ ≤ r) (hf : ‖f‖ ≤ F)

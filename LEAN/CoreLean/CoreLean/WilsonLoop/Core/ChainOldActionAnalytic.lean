@@ -33,6 +33,8 @@ and thresholds, from the analyticity of the objects of a step at the regular dat
 
 The analytic inputs at the regular data are general statements on the levels of the tori of the
 chain, with their labels:
+* `isRegularData_of_mem_chainRegularData` (Core `prop:regular-averages`(ii)): the data of the
+  regular configurations are regular with the constant `2α`, at every level.
 * `eventually_analyticFamilyAt_fieldAverage_chainRegularLevel` (Core `lem:average-domain`(ii),
   `prop:relative-average-order`(i)): the averages are analytic along the families through the
   regular configurations, from `analyticAt_fieldAverage_apply_of_avgLoopsLtInBelow` and
@@ -136,6 +138,17 @@ theorem chainRegularAbove_anti {n m : ℕ} {α : ℝ} {i j : ℕ} (hij : i ≤ j
     P.chainRegularAbove n m α j ⊆ P.chainRegularAbove n m α i :=
   fun _ ⟨p, hp, hjp, hU⟩ ↦ ⟨p, hp, hij.trans hjp, hU⟩
 
+/-- **The data of the regular configurations are regular with the constant `2α`** (Core
+`def:regular-data`, `prop:regular-averages`(ii)), at every level, the level zero included. -/
+theorem isRegularData_of_mem_chainRegularData {n m : ℕ} {α : ℝ} (hα : 0 ≤ α)
+    (hc : α ≤ regAvgSmallConst G P.r L) {j : ℕ} (hj : j ≤ (P.chainScales n m).k)
+    {W : GField G ((P.chainScales n m).cellNum j)} (hW : W ∈ P.chainRegularData n m α j) :
+    IsRegularData P.isLogRadius
+      (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j hj)
+      Finset.univ (Data.ofLayer j W) (2 * α) := by
+  obtain ⟨_, U, hU, rfl⟩ := hW
+  exact DomainSeq.isRegularData_torus_ofLayer_fieldAverage hj hα hc hU.2
+
 /-- **Near a datum of the regular configurations the data are regular** (Core `def:regular-data`,
 `prop:regular-averages`(ii)): for `0 ≤ α ≤ c₂`, along a family `W` of fields of the level `j`
 continuous at `p₀` with `W(p₀)` a datum of the regular configurations of the level `j` with the
@@ -150,11 +163,8 @@ theorem eventually_isRegularData_of_mem_chainRegularData {n m : ℕ} {α : ℝ} 
     ∀ᶠ q in 𝓝 p₀, IsRegularData P.isLogRadius
       (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j hj) Finset.univ
       (Data.ofLayer j (W q)) ε := by
-  obtain ⟨_, U, hU, hUW⟩ := hW₀
-  have h₀ := DomainSeq.isRegularData_torus_ofLayer_fieldAverage (hr := P.isLogRadius) hj hα hαc
-    hU.2
-  rw [hUW] at h₀
-  exact DomainSeq.eventually_isRegularData_torus_ofLayer P.isLogRadius hW h₀ hε
+  exact DomainSeq.eventually_isRegularData_torus_ofLayer P.isLogRadius hW
+    (P.isRegularData_of_mem_chainRegularData hα hαc hj hW₀) hε
 
 /-! ### The analytic inputs at the regular data -/
 

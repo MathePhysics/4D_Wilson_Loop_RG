@@ -30,6 +30,8 @@ cut-offs of the construction and the conditions on a small step are in `Core/Ste
 * `stepBeta_succ`: **the recursion** `β_{n+1} = lim_m β(𝐄^{(n+1)}_m)`, with the coefficients
   `β_1, …, β_n` of the recursion in the moment; `tendsto_stepMoment_stepBeta`: when the moments
   converge, they converge to `β_{n+1}`.
+* `stepMoment_congr`: the moment of the step `n + 1` reads the couplings, thresholds and
+  coefficients of the earlier steps only.
 * `stepBeta_congr`, `historyStepBeta_congr`: `β_{n+1}` reads the couplings and thresholds of the
   steps `0, …, n` only ([WL] `lem:infinite-volume`(iv)).
 * `eventually_tendsto_stepMoment_of_tendsto_fluctMoment`: if the moments of the fluctuation part
@@ -96,6 +98,16 @@ namespace ZeroCouplingSetting
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
   (P : ZeroCouplingSetting G L) (ϑ g : ℕ → ℝ)
 
+variable {P ϑ g} in
+/-- **The moment of the step `n + 1` reads the couplings and thresholds of the steps `0, …, n` and
+the coefficients `β_1, …, β_n` only** ([WL] `eq:polarisation-coefficient`): the step functional
+does (`stepFunctional_congr`). -/
+theorem stepMoment_congr {ϑ' g' β β' : ℕ → ℝ} {n : ℕ} (hg : ∀ i ≤ n, g i = g' i)
+    (hβ : ∀ i < n, β (i + 1) = β' (i + 1)) (hϑ : ∀ i ≤ n, ϑ i = ϑ' i) (m : ℕ) :
+    P.stepMoment ϑ g β n m = P.stepMoment ϑ' g' β' n m :=
+  congrArg (polarisationBeta (d := 2)) (P.stepFunctional_congr hg hβ
+    (fun i hi ↦ by simp only [stepCutoff, hϑ i hi]) m)
+
 /-- **The coefficients `β_1, β_2, …` of the first family** ([WL] `eq:beta-definition`), for the
 couplings `g` and the thresholds `ϑ` of the steps: `β_0 = 0` and, by strong recursion,
 
@@ -129,10 +141,8 @@ the moments of the step `n + 1` formed with the coefficients `β_1, …, β_n`
 theorem stepBeta_succ (n : ℕ) :
     P.stepBeta ϑ g (n + 1) = limUnder atTop (P.stepMoment ϑ g (P.stepBeta ϑ g) n) := by
   rw [stepBeta]
-  refine congrArg (limUnder atTop) (funext fun m ↦ ?_)
-  unfold stepMoment
-  rw [P.stepFunctional_congr (g' := g) (β' := P.stepBeta ϑ g) (χ' := stepCutoff ϑ)
-    (fun _ _ ↦ rfl) (fun i hi ↦ by simp [show i + 1 ≤ n from hi]) (fun _ _ ↦ rfl) m]
+  exact congrArg (limUnder atTop) (funext <| stepMoment_congr (fun _ _ ↦ rfl)
+    (fun i hi ↦ by simp [show i + 1 ≤ n from hi]) (fun _ _ ↦ rfl))
 
 /-- **When the moments converge, they converge to `β_{n+1}`.** -/
 theorem tendsto_stepMoment_stepBeta {n : ℕ}
@@ -154,11 +164,8 @@ theorem stepBeta_congr {ϑ' g' : ℕ → ℝ} {n : ℕ} (hg : ∀ i ≤ n, g i =
     rcases j with _ | k
     · simp
     · rw [stepBeta_succ, stepBeta_succ]
-      refine congrArg (limUnder atTop) (funext fun m ↦ ?_)
-      unfold stepMoment
-      rw [P.stepFunctional_congr (g' := g') (β' := P.stepBeta ϑ' g') (χ' := stepCutoff ϑ')
-        (fun i hi ↦ hg i (by omega)) (fun i hi ↦ ih (i + 1) (by omega) (by omega))
-        (fun i hi ↦ by simp only [stepCutoff, hϑ i (by omega)]) m]
+      exact congrArg (limUnder atTop) (funext <| stepMoment_congr (fun i hi ↦ hg i (by omega))
+        (fun i hi ↦ ih (i + 1) (by omega) (by omega)) (fun i hi ↦ hϑ i (by omega)))
 
 /-- **The coefficient `β_{k+1}` of a history** `(x_0, …, x_k)` of inverse squares, the form in
 which the flow `x_{k+1} = x_k - β_{k+1} - β^c_{k+1}` of [WL] `def:construction` takes it

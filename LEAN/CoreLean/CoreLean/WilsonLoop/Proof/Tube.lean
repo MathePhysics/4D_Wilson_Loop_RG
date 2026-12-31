@@ -214,6 +214,13 @@ theorem lower_le_upper (n : ℕ) : T.lower n ≤ T.upper n := by
 
 theorem upper_pos (n : ℕ) : 0 < T.upper n := (T.lower_pos n).trans_le (T.lower_le_upper n)
 
+/-- The lower ends `ℓ` of the window increase with the number of steps below the unit scale. -/
+theorem lower_mono {n n' : ℕ} (h : n ≤ n') : T.lower n ≤ T.lower n' := by
+  have h1 : (n : ℝ) ≤ n' := by exact_mod_cast h
+  have h2 := mul_le_mul_of_nonneg_left h1 T.b_pos.le
+  unfold lower
+  linarith
+
 /-- The numbers `u` increase with the number of steps below the unit scale, so that the
 reference couplings `ĝ_k` increase with `k` ([WL], after `eq:tube-ratio-bound`). -/
 theorem upper_mono {n n' : ℕ} (h : n ≤ n') : T.upper n ≤ T.upper n' := by
@@ -290,13 +297,8 @@ theorem coupling_le_ref (hx : T.lower n ≤ x) : (√x)⁻¹ ≤ √T.ratio * T.
   exact h2
 
 /-- `g_j ≤ γ` ([WL] `eq:tube-coupling-ratio`). -/
-theorem coupling_le_gamma (hx : T.lower n ≤ x) : (√x)⁻¹ ≤ 𝔠.γ := by
-  have hxpos : 0 < x := (T.lower_pos n).trans_le hx
-  have h1 : (𝔠.γ⁻¹) ^ 2 ≤ x := by
-    have := (T.gamma_le_lower n).trans hx
-    rwa [zpow_neg_two_eq_inv_sq, ← inv_pow] at this
-  rw [inv_le_comm₀ (Real.sqrt_pos.2 hxpos) 𝔠.γ_pos]
-  exact (Real.le_sqrt' (inv_pos.2 𝔠.γ_pos)).2 h1
+theorem coupling_le_gamma (hx : T.lower n ≤ x) : (√x)⁻¹ ≤ 𝔠.γ :=
+  inv_sqrt_le_of_zpow_neg_two_le 𝔠.γ_pos ((T.gamma_le_lower n).trans hx)
 
 /-- `(b' + C_W) g² ≤ β₀` for a coupling `g = x^{-1/2}` of the window, if `b^* γ² ≤ β₀ / 2`
 ([WL] `eq:tube-beta-prime`). -/

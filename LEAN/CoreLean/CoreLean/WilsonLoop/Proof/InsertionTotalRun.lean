@@ -1,7 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.CrossTotalRun
-public import CoreLean.WilsonLoop.Proof.InsertionTotal
+public import CoreLean.WilsonLoop.Proof.InsertionDeviation
+public import CoreLean.WilsonLoop.Proof.RemainderSum
 public import CoreLean.WilsonLoop.Proof.RunBackgroundPair
 public import CoreLean.WilsonLoop.Proof.ScaleSums
 
@@ -36,14 +37,18 @@ at most `I_*(𝒞)`.
   at most `P_{K'}(𝒞)` traversals of the step `K'`.
 * `ParameterConstants.TubeSetting.wrapBound_runBounds_le`: the wrapping term of the run is at
   most `2 C_{S'} ρ̄ S_wr(c_att N^{(K')} / M)`.
+* `ParameterConstants.TubeSetting.sum_traversals_add_sum_crossBound_le_insertionTotal`: the
+  deviation and wrapping terms summed over the traversals, plus the cross species with weights at
+  most their growth factors, are at most `I_*(𝒞)`, for deviations at most `S_w e`.
 * `ParameterConstants.TubeSetting.exponent_runBounds_le_insertionTotal`: the exponent of the class
   for the bounds of the run is at most `I_*(𝒞)`.
-* `DressedLoopForm.IsDressed.norm_familySum_le_exp_insertionTotal_sub_one`,
-  `DressedLoopForm.IsDressed.norm_value_le_exp_insertionTotal`: **[WL] `lem:term-bound` on `ℓ₀`**,
-  `|Σ_{𝔅 ≠ ∅} Q w| ≤ e^{I_*(𝒞)} - 1` and `|𝒲| ≤ |κ| e^{Σ_j ε_j} e^{I_*(𝒞)}`.
+* `DressedLoopForm.IsDressed.norm_familySum_le_exp_insertionTotal_sub_one`: **[WL]
+  `lem:term-bound` on `ℓ₀`**, `|Σ_{𝔅 ≠ ∅} Q w| ≤ e^{I_*(𝒞)} - 1`, from which the bound
+  `|𝒲| ≤ |κ| e^{Σ_j ε_j} e^{I_*(𝒞)}` of the loop follows
+  (`StoppingTerms.TrivialTermBound.norm_dressedLoop_le`).
 * `ParameterConstants.ChainRunSetting.TermField.norm_familySum_le_exp_insertionTotal_sub_one`: the
-  same at a field of the support of a term of a chain run, where the bound of the plaquettes of
-  the background is that of the run.
+  same at a field of the support of a term of a chain run without large-field regions, where the
+  bound of the plaquettes of the background is that of the run.
 
 ## Implementation notes
 
@@ -55,9 +60,12 @@ at most `I_*(𝒞)`.
   `|∂U_n - 1| ≤ K_b ε̄_n (a₀/a_n)²` (Core `prop:history-regular`(ii),
   `ParameterConstants.ChainRunSetting.TermField.plaq_backgroundConfig_le`), with the threshold
   `ε̄_n` of the backgrounds of the cascade and `K_b = 3 B₃ + 5 C₃₄ + 5`, that is `e = K_b ε̄_n`.
+  On a term with large-field regions a plaquette meeting `Ω_n` may lie in the layer `n - 1`, which
+  costs one factor `L²`; the regular sum of every term is bounded with `e = L² max(K_b, 1) ε̄_n`
+  (`ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le`).
   The definition therefore takes the number `e` with `(a_{K'}/a₀)² |∂U_{K'} - 1| ≤ e` as an
-  argument, the statements for a dressed loop of the class take that bound as a hypothesis, and
-  the statement on a chain run is for `e = K_b ε̄_n`.  With it `I_*(𝒞)` has the bound which
+  argument, and the statements for a dressed loop of the class take that bound as a hypothesis.
+  With either value `I_*(𝒞)` has the bound which
   [WL] uses (`eq:nonvanishing-quantities`, `Proof/InsertionTotalRate.lean`), since `ε̄_n` is
   `ĝ_n` times a power of `log ĝ_n⁻²`, as `ε_n` is.
 * The period in `S_wr` is `N^{(K')}`, the number of the sites of the lattice of the step `K'` per
@@ -138,8 +146,9 @@ background in the units of the step `K'`, `(a_{K'}/a₀)² |∂U_{K'} - 1| ≤ e
 
 with `S_w = Σ_{t ≥ 1} (t + 1)³ e^{-η_w t}` (`tailSum`), `S_wr` (`wrapSum`), the perimeter
 `P_{K'}(𝒞) = a_{K'} P_q(𝒞)`, `a_{K'} = L^{j₀-K'}`, and the total `A^×(𝒞)` of the cross species
-(`crossTotal`).  In [WL], `e = 2 c_σ (1 + 2κ_s) B₃ ε_{K'}`; on a chain run the bound which is
-proved is `e = K_b ε̄_{K'}` (module docstring). -/
+(`crossTotal`).  In [WL], `e = 2 c_σ (1 + 2κ_s) B₃ ε_{K'}`; on a chain run the bounds which are
+proved are `e = K_b ε̄_{K'}` on the terms without large-field regions and
+`e = L² max(K_b, 1) ε̄_{K'}` on every term (module docstring). -/
 def insertionTotal (K' : ℕ) (e rhobar abar SR : ℝ) : ℝ :=
   E.perimeterSum * (L : ℝ) ^ (j₀ - K') *
       (c.Cχ * tailSum c.tailRate 1 * rhobar * e /
@@ -218,19 +227,13 @@ theorem wrapBound_runBounds_le {n : ℕ} (hn : n ≤ S.mT + S.k) (hL : 2 ≤ L) 
     positivity
   have hcell : ∀ j ∈ Icc 1 n, (S.cubeSystem.cellNum j : ℝ) =
       S.cubeSystem.cellNum n * (L : ℝ) ^ (n - j) := fun j hj ↦ by
-    have hjn := (mem_Icc.1 hj).2
-    have : S.cubeSystem.cellNum j = S.cubeSystem.cellNum n * L ^ (n - j) := by
-      change 2 * L ^ (S.mT + S.k - j) = 2 * L ^ (S.mT + S.k - n) * L ^ (n - j)
-      rw [mul_assoc, ← pow_add]
-      congr 2
-      omega
-    exact_mod_cast this
+    exact_mod_cast S.cellNum_eq_cellNum_mul_pow (mem_Icc.1 hj).2 hn
   have key := sum_Icc_pow_mul_exp_le_wrapSum (L := (L : ℝ)) hb (by exact_mod_cast hL) h0 hρ
   calc (S.runBounds c x E n).wrapBound
       = 2 * c.CS' * ∑ j ∈ Icc 1 n, (L : ℝ) ^ (n - j) *
           c.params.rho ((S.parameterSystem x).coupling j) *
             Real.exp (-(c.catt * S.cubeSystem.cellNum n / S.cubeSystem.M * (L : ℝ) ^ (n - j))) := by
-        simp only [runBounds, mul_sum]
+        rw [runBounds_wrapBound, mul_sum]
         refine sum_congr rfl fun j hj ↦ ?_
         rw [hcell j hj]
         ring_nf
@@ -238,6 +241,60 @@ theorem wrapBound_runBounds_le {n : ℕ} (hn : n ≤ S.mT + S.k) (hL : 2 ≤ L) 
           wrapSum L (c.catt * S.cubeSystem.cellNum n / S.cubeSystem.M)) :=
         mul_le_mul_of_nonneg_left key (mul_nonneg zero_le_two c.CS'_nonneg)
     _ = _ := by ring
+
+variable {S c x E} in
+/-- **Summing the insertion bounds over the traversals and adding the cross species** ([WL], the
+proof of `lem:term-bound`: "summing over the traversals and adding the cross species,
+`Σ_𝔫 ν^{(K')}_𝔫 + A^×(𝒞) ≤ I_*(𝒞)`").  Let `K' ≤ k` be a step of the run with `K' ≤ j₀`, `L ≥ 3`,
+let `ρ_j ≤ ρ̄` at the steps `j ≤ K'`, `𝔞_j ≤ 𝔞̄` and `𝔢̄(g_j) ≤ S^𝐑(ḡ)` at the steps
+`1 ≤ j ≤ K'`, and, if `𝒞` has two loops or more, let `ν_× d_×/M ≥ 1` and `ν d_×/(2 u_⋆ M) ≥ 1`.
+For deviations `D_𝔫 ≤ S_w e` at the traversals `𝔫` of the step `K'` (in the units of that step)
+and weights `0 ≤ g_j ≤ 2^{K'-j+1}` of the cross species, the sum over the traversals of the
+deviation and wrapping terms of `eq:insertion-bound` plus `Σ_j g_j A^×_j` is at most `I_*(𝒞)`.
+The term `ℓ₀` (`exponent_runBounds_le_insertionTotal`) and the ordinary groups of every term
+(`regularInsertionTotal_le_insertionTotal`) are the two cases. -/
+theorem sum_traversals_add_sum_crossBound_le_insertionTotal (hj : j₀ ≤ S.mT + S.k) {K' : ℕ}
+    (hK' : K' ≤ S.k) (hK : K' ≤ j₀) (hL : 3 ≤ L) {e rhobar abar SR : ℝ} (he : 0 ≤ e)
+    (hρ : ∀ j ≤ K', c.params.rho ((S.parameterSystem x).coupling j) ≤ rhobar)
+    (habar : 0 ≤ abar) (hSR : 0 ≤ SR)
+    (hα : ∀ j ∈ Icc 1 K', c.params.amplitude (S.parameterSystem x).coupling j ≤ abar)
+    (hα' : ∀ j ∈ Icc 1 K', rAmplitude c.remainder.cstar (2 * PC.p₁ - 14 * PC.r)
+      ((S.parameterSystem x).coupling j) ≤ SR)
+    {D : Fin E.loops.length × ℕ → ℝ}
+    (hD : ∀ 𝔫 ∈ loopTraversals (S.loopPath hj E) (S.cubeSystem.L ^ K'),
+      D 𝔫 ≤ tailSum c.tailRate 1 * e)
+    {g : ℕ → ℝ} (hg0 : ∀ j ∈ Icc 1 K', 0 ≤ g j) (hg : ∀ j ∈ Icc 1 K', g j ≤ 2 ^ (K' - j + 1))
+    (h₁ : ∀ m : ℕ, E.loopDist = m →
+      1 ≤ c.remainder.νx / S.cubeSystem.M * ((L : ℝ) ^ (j₀ - K') * m))
+    (h₂ : ∀ m : ℕ, E.loopDist = m →
+      1 ≤ c.ν / (2 * unitConstant Λ * S.cubeSystem.M) * ((L : ℝ) ^ (j₀ - K') * m)) :
+    ∑ 𝔫 ∈ loopTraversals (S.loopPath hj E) (S.cubeSystem.L ^ K'),
+          ((S.runBounds c x E K').devCoeff * D 𝔫 + (S.runBounds c x E K').wrapBound) +
+        ∑ j ∈ Icc 1 K', g j * (S.runBounds c x E K').crossBound j ≤
+      S.insertionTotal c x E K' e rhobar abar SR := by
+  have hb := S.runBounds_nonneg c x E hK'
+  have hρ0 : 0 ≤ rhobar := (c.params.rho_nonneg _).trans (hρ 0 (Nat.zero_le _))
+  have hcard : ((loopTraversals (S.loopPath hj E) (S.cubeSystem.L ^ K')).card : ℝ) ≤
+      E.perimeterSum * (L : ℝ) ^ (j₀ - K') := by
+    exact_mod_cast S.card_loopTraversals_loopPath_le E hj hK
+  have hwrap := wrapBound_runBounds_le (S := S) (c := c) (x := x) (E := E)
+    (hK'.trans (Nat.le_add_left _ _)) (by omega) hρ0 fun j hj ↦ hρ j (mem_Icc.1 hj).2
+  -- the bound of one traversal, and that it is nonnegative
+  have hterm {D' : ℝ} (hD' : D' ≤ tailSum c.tailRate 1 * e) :
+      (S.runBounds c x E K').devCoeff * D' + (S.runBounds c x E K').wrapBound ≤
+        c.Cχ * tailSum c.tailRate 1 * rhobar * e /
+            min ((S.parameterSystem x).α₀ K') ((S.parameterSystem x).α₁ K') +
+          2 * c.CS' * rhobar *
+            wrapSum L (c.catt * S.cubeSystem.cellNum K' / S.cubeSystem.M) :=
+    add_le_add (runBounds_devCoeff_mul_le hK' he hD' (hρ K' le_rfl)) hwrap
+  have hterm0 := (add_nonneg (mul_nonneg hb.devCoeff
+    (mul_nonneg (tailSum_nonneg c.tailRate 1) he)) hb.wrapBound).trans (hterm le_rfl)
+  rw [insertionTotal]
+  refine add_le_add ?_ (sum_mul_crossBound_runBounds_le_crossTotal x K' le_rfl hK hL habar hSR
+    hα hα' hg0 hg h₁ h₂)
+  refine (sum_le_card_nsmul _ _ _ fun 𝔫 h𝔫 ↦ hterm (hD 𝔫 h𝔫)).trans ?_
+  rw [nsmul_eq_mul]
+  exact mul_le_mul_of_nonneg_right hcard hterm0
 
 variable {S c x E} in
 /-- **The exponent of the class for the bounds of the run is at most `I_*(𝒞)`** ([WL], the proof
@@ -248,7 +305,8 @@ let `ρ_j ≤ ρ̄` at the steps `j ≤ K'`, `𝔞_j ≤ 𝔞̄` and `𝔢̄(g_j
 `(a_{K'}/a₀)² δ ≤ e`, and, if `𝒞` has two loops or more, let `ν_× d_×/M ≥ 1` and
 `ν d_×/(2 u_⋆ M) ≥ 1`.  Then the exponent of
 `DressedLoopForm.IsDressed.norm_familySum_le_of_plaqDev_le` for the bounds of the run at the step
-`K'` and the loops of `𝒞` is at most `I_*(𝒞)`. -/
+`K'` and the loops of `𝒞` is at most `I_*(𝒞)`: the case of equal deviations and unit weights of
+`sum_traversals_add_sum_crossBound_le_insertionTotal`. -/
 theorem exponent_runBounds_le_insertionTotal (hj : j₀ ≤ S.mT + S.k) {K' : ℕ} (hK' : K' ≤ S.k)
     (hK : K' ≤ j₀) (hL : 3 ≤ L) {δ e rhobar abar SR : ℝ} (hδ : 0 ≤ δ)
     (hδe : ((L : ℝ) ^ K') ^ 2 * δ ≤ e)
@@ -266,39 +324,14 @@ theorem exponent_runBounds_le_insertionTotal (hj : j₀ ≤ S.mT + S.k) {K' : �
             (tailSum c.tailRate 1 * δ)) + (S.runBounds c x E K').wrapBound) +
         ∑ j ∈ Icc 1 K', (S.runBounds c x E K').crossBound j ≤
       S.insertionTotal c x E K' e rhobar abar SR := by
-  have hb := S.runBounds_nonneg c x E hK'
-  have hCχ := c.Cχ_nonneg
-  have hSw := tailSum_nonneg c.tailRate 1
-  have hmin := lt_min ((S.parameterSystem x).α₀_pos K' hK') ((S.parameterSystem x).α₁_pos K' hK')
-  have hρ0 : 0 ≤ rhobar := (c.params.rho_nonneg _).trans (hρ 0 (Nat.zero_le _))
-  -- the traversals
-  have hcard : ((loopTraversals (S.loopPath hj E) (S.cubeSystem.L ^ K')).card : ℝ) ≤
-      E.perimeterSum * (L : ℝ) ^ (j₀ - K') := by
-    exact_mod_cast S.card_loopTraversals_loopPath_le E hj hK
-  -- the deviation term
-  have hdev : (S.runBounds c x E K').devCoeff * (((S.cubeSystem.L ^ K' : ℕ) : ℝ) ^ 2 *
-      (tailSum c.tailRate 1 * δ)) ≤ c.Cχ * tailSum c.tailRate 1 * rhobar * e /
-        min ((S.parameterSystem x).α₀ K') ((S.parameterSystem x).α₁ K') := by
-    have e1 : (S.runBounds c x E K').devCoeff * (((S.cubeSystem.L ^ K' : ℕ) : ℝ) ^ 2 *
-        (tailSum c.tailRate 1 * δ)) = c.Cχ * tailSum c.tailRate 1 *
-          (c.params.rho ((S.parameterSystem x).coupling K') * (((L : ℝ) ^ K') ^ 2 * δ)) /
-        min ((S.parameterSystem x).α₀ K') ((S.parameterSystem x).α₁ K') := by
-      simp only [runBounds, cubeSystem_L, Nat.cast_pow]
-      ring
-    rw [e1, mul_assoc (c.Cχ * tailSum c.tailRate 1)]
-    refine div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ (by positivity)) hmin.le
-    exact mul_le_mul (hρ K' le_rfl) hδe (by positivity) hρ0
-  -- the wrapping term
-  have hwrap := wrapBound_runBounds_le (S := S) (c := c) (x := x) (E := E)
-    (hK'.trans (Nat.le_add_left _ _)) (by omega) hρ0 fun j hj ↦ hρ j (mem_Icc.1 hj).2
-  -- the cross species
-  have hcross := sum_mul_crossBound_runBounds_le_crossTotal (S := S) (c := c) (E := E) x K'
-    le_rfl hK hL habar hSR hα hα' (g := fun _ ↦ 1) (fun _ _ ↦ zero_le_one)
-    (fun _ _ ↦ one_le_pow₀ one_le_two) h₁ h₂
-  simp only [one_mul] at hcross
-  unfold insertionTotal
-  refine add_le_add (mul_le_mul hcard (add_le_add hdev hwrap) ?_ (by positivity)) hcross
-  exact add_nonneg (mul_nonneg hb.devCoeff (by positivity)) hb.wrapBound
+  have hdev : ((S.cubeSystem.L ^ K' : ℕ) : ℝ) ^ 2 * (tailSum c.tailRate 1 * δ) ≤
+      tailSum c.tailRate 1 * e := by
+    rw [cubeSystem_L, Nat.cast_pow, mul_left_comm]
+    exact mul_le_mul_of_nonneg_left hδe (tailSum_nonneg c.tailRate 1)
+  have h := sum_traversals_add_sum_crossBound_le_insertionTotal hj hK' hK hL
+    ((by positivity : (0 : ℝ) ≤ _).trans hδe) hρ habar hSR hα hα' (fun _ _ ↦ hdev)
+    (g := fun _ ↦ 1) (fun _ _ ↦ zero_le_one) (fun _ _ ↦ one_le_pow₀ one_le_two) h₁ h₂
+  simpa only [sum_const, nsmul_eq_mul, one_mul] using h
 
 end ParameterConstants.TubeSetting
 
@@ -348,39 +381,6 @@ theorem norm_familySum_le_exp_insertionTotal_sub_one
     fun p hp ↦ (le_div_iff₀' hLK).2 (hU p hp)
   refine (h.norm_familySum_le_of_plaqDev_le hΛ (S.runBounds_nonneg c x E hK') hZ hy
     (div_nonneg he hLK.le) hU').trans (sub_le_sub_right (Real.exp_le_exp.2 ?_) 1)
-  exact ParameterConstants.TubeSetting.exponent_runBounds_le_insertionTotal hj hK' hK hL
-    (div_nonneg he hLK.le) (mul_div_cancel₀ e hLK.ne').le hρ habar hSR hα hα' h₁ h₂
-
-/-- **[WL] `lem:term-bound` on `ℓ₀`** (`eq:term-bound`), under the hypotheses of
-`norm_familySum_le_exp_insertionTotal_sub_one`: `|𝒲_{K'}| ≤ |κ| e^{Σ_{j ≤ K'} ε_j} e^{I_*(𝒞)}`,
-where `Σ_{j ≤ K'} ε_j ≤ B_E(𝒞)` (`cor:remainder-sum`). -/
-theorem norm_value_le_exp_insertionTotal
-    (h : F.IsDressed π c.toDressedLoopConstants (S.runBounds c x E K') a hG) (hΛ : 0 < Λ)
-    (hK' : K' ≤ S.k) (hK : K' ≤ j₀) (hL : 3 ≤ L) (hZ : t.label.NoLargeFields) {y : t.Field}
-    (hy : t.integrand y ≠ 0) {e rhobar abar SR : ℝ} (he : 0 ≤ e)
-    (hU : ∀ p ∈ plaquettesMeeting (t.label.Ω K'),
-      ((S.cubeSystem.L : ℝ) ^ K') ^ 2 * (plaqDev (t.backgroundField y) p : ℝ) ≤ e)
-    (hρ : ∀ j ≤ K', c.params.rho ((S.parameterSystem x).coupling j) ≤ rhobar)
-    (habar : 0 ≤ abar) (hSR : 0 ≤ SR)
-    (hα : ∀ j ∈ Icc 1 K', c.params.amplitude (S.parameterSystem x).coupling j ≤ abar)
-    (hα' : ∀ j ∈ Icc 1 K', rAmplitude c.remainder.cstar (2 * PC.p₁ - 14 * PC.r)
-      ((S.parameterSystem x).coupling j) ≤ SR)
-    (h₁ : ∀ m : ℕ, E.loopDist = m →
-      1 ≤ c.remainder.νx / S.cubeSystem.M * ((L : ℝ) ^ (j₀ - K') * m))
-    (h₂ : ∀ m : ℕ, E.loopDist = m →
-      1 ≤ c.ν / (2 * unitConstant Λ * S.cubeSystem.M) * ((L : ℝ) ^ (j₀ - K') * m))
-    (κ₀ : ℂ) :
-    ‖F.value π a hG κ₀ y‖ ≤ ‖κ₀‖ * Real.exp (S.runBounds c x E K').constBound *
-      Real.exp (S.insertionTotal c x E K' e rhobar abar SR) := by
-  have hLK : (0 : ℝ) < ((S.cubeSystem.L : ℝ) ^ K') ^ 2 := by
-    have : (0 : ℝ) < S.cubeSystem.L := by exact_mod_cast S.cubeSystem.L_pos
-    positivity
-  have hU' : ∀ p ∈ plaquettesMeeting (t.label.Ω K'),
-      (plaqDev (t.backgroundField y) p : ℝ) ≤ e / ((S.cubeSystem.L : ℝ) ^ K') ^ 2 :=
-    fun p hp ↦ (le_div_iff₀' hLK).2 (hU p hp)
-  refine (h.norm_value_le_of_plaqDev_le hΛ (S.runBounds_nonneg c x E hK') hZ hy
-    (div_nonneg he hLK.le) hU' κ₀).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_)
-      (mul_nonneg (norm_nonneg _) (Real.exp_pos _).le))
   exact ParameterConstants.TubeSetting.exponent_runBounds_le_insertionTotal hj hK' hK hL
     (div_nonneg he hLK.le) (mul_div_cancel₀ e hLK.ne').le hρ habar hSR hα hα' h₁ h₂
 
