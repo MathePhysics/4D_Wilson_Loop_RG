@@ -835,6 +835,7 @@ public import CoreLean.WilsonLoop.Core.ComplexComparisonExistence
 public import CoreLean.WilsonLoop.Core.ComplexComparisonPair
 public import CoreLean.WilsonLoop.Core.ComplexComparisonRegion
 public import CoreLean.WilsonLoop.Core.ComplexConstraintField
+public import CoreLean.WilsonLoop.Core.ComplexCriticalField
 public import CoreLean.WilsonLoop.Core.ComplexData
 public import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
 public import CoreLean.WilsonLoop.Core.ComplexDerivFamily
@@ -2288,6 +2289,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserBoundaryParams
 public import CoreLean.WilsonLoop.Core.MinimiserCollar
 public import CoreLean.WilsonLoop.Core.MinimiserComparison
 public import CoreLean.WilsonLoop.Core.MinimiserComparisonDefs
+public import CoreLean.WilsonLoop.Core.MinimiserCriticalEquation
 public import CoreLean.WilsonLoop.Core.MinimiserDilation
 public import CoreLean.WilsonLoop.Core.MinimiserExistence
 public import CoreLean.WilsonLoop.Core.MinimiserFamilyOnBonds
