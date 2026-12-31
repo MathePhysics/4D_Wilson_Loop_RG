@@ -78,7 +78,7 @@ theorem IsThirdZone.thirdPairOuter (H : P.IsThirdZone W X Y w n j h ρ θb K b q
     (hr : ∀ᶠ x : ℝ in 𝓝 0, IsGField G ((V x).cast D.size_eq_N0) ∧
       FormsReal (S := D.toSeqDom) G (C.toTorus T) (F x))
     (hfar : ∀ y ∈ Set.Icc (-1 : ℝ) 1, let z := (y : ℂ) * Complex.I
-      ExplicitConditions D.toSeqDom G P.β (fun i ↦ C.toTorus (P.Ω i)) P.j (C.toTorus T) (fun i ↦ ρ.factor .large n i - rs i)
+      ExplicitConditions D.toSeqDom G P.β (fun i ↦ C.toTorus (P.Ω i)) P.j (C.toTorus P.O) (fun i ↦ ρ.factor .large n i - rs i)
         ρ.ρ₀ ρ.ρ₁ P.CJ ((V z).cast D.size_eq_N0)
         (current (aC D.toSeqDom) P.lie ((V z).cast D.size_eq_N0)) (P.U.cast D.size_eq_N0)
         (F z).A (F z).K (F z).ψ (F z).p)
@@ -129,8 +129,8 @@ theorem IsThirdZone.thirdPairOuter (H : P.IsThirdZone W X Y w n j h ρ θb K b q
       have hd (i) (hi : i ≤ P.j) : ρ.factor .large n i - rs i ≤ P.dO i := by
         rw [H.outside, zoneOutside, zoneTarget, ite_eq_right (hjn.not_lt), hjn]
         exact sub_le_sub_left (hrs i ((hi.trans_eq H.scale).trans_eq hjn)) _
-      have h₁ := ExplicitConditions.mono_products (S := D.toSeqDom) (Ω := fun i ↦ C.toTorus (P.Ω i)) (j := P.j) (X' := C.toTorus T) (X := C.toTorus P.O)
-        (d' := fun i ↦ ρ.factor .large n i - rs i) (d := P.dO) (ρ₀' := ρ.ρ₀) (ρ₀ := ρ.ρ₀) (ρ₁' := ρ.ρ₁) (ρ₁ := ρ.ρ₁) P.exponent.1 h0 hanti (C.toScales.toTorus_mono hT)
+      have h₁ := ExplicitConditions.mono_products (S := D.toSeqDom) (Ω := fun i ↦ C.toTorus (P.Ω i)) (j := P.j) (X' := C.toTorus P.O) (X := C.toTorus P.O)
+        (d' := fun i ↦ ρ.factor .large n i - rs i) (d := P.dO) (ρ₀' := ρ.ρ₀) (ρ₀ := ρ.ρ₀) (ρ₁' := ρ.ρ₁) (ρ₁ := ρ.ρ₁) P.exponent.1 h0 hanti subset_rfl
         (fun i hi ↦ mul_le_mul_of_nonneg_right (hd i hi) (hv.ρ₀_nonneg i)) (fun i hi ↦ mul_le_mul_of_nonneg_right (hd i hi) (hv.ρ₁_nonneg i)) P.pos.le (hfar y hy)
       unfold Holds ZoneRep
       rw [entry, Form1.cast_current, ← D.aC_toSeqDom, hA, hL, H.plaquette, H.form]

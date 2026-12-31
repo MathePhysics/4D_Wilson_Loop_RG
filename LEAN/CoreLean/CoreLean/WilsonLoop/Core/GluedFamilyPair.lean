@@ -216,7 +216,8 @@ theorem Inputs.untwisted_on [NeZero N] (H : P.Inputs B) {Y : Finset (Site C.size
   exact ZoneRep.zoneCongr D P.scale hq H.joined_mem e.symm
     (fun _ hb ↦ current_congr_of_eqOnBondsIn _ P.lie e.symm hb)
 
-private theorem zoneCubes (D : DomainSeq C.toScales C.eM he R) (Y : Finset (Site C.size)) :
+/-- Every set of sites is a union of cubes of the side `a_0`. -/
+theorem zoneCubes (D : DomainSeq C.toScales C.eM he R) (Y : Finset (Site C.size)) :
     RetainedSmallField.IsCubeUnion D.toSeqDom (((2 * 0 + 1 : ℕ) : ℝ) * a0 D.toSeqDom)
       (C.toTorus Y) := by
   have h := D.isCubeUnion_toTorus_iff (e' := 0) (Nat.zero_le _) (X := Y)

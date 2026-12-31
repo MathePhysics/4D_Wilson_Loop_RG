@@ -532,6 +532,7 @@ public import CoreLean.WilsonLoop.Core.CentreComparison
 public import CoreLean.WilsonLoop.Core.CentreContinuation
 public import CoreLean.WilsonLoop.Core.CentreCurrent
 public import CoreLean.WilsonLoop.Core.CentreCurrentHold
+public import CoreLean.WilsonLoop.Core.CentreOuterCover
 public import CoreLean.WilsonLoop.Core.CentreOuterFamily
 public import CoreLean.WilsonLoop.Core.CentreOuterHolder
 public import CoreLean.WilsonLoop.Core.CentreOuterRadii
@@ -1163,6 +1164,7 @@ public import CoreLean.WilsonLoop.Core.ExplicitConditions
 public import CoreLean.WilsonLoop.Core.ExplicitConditionsBridge
 public import CoreLean.WilsonLoop.Core.ExplicitConditionsStep
 public import CoreLean.WilsonLoop.Core.ExplicitConditionsTransport
+public import CoreLean.WilsonLoop.Core.ExplicitCover
 public import CoreLean.WilsonLoop.Core.ExplicitExcess
 public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
 public import CoreLean.WilsonLoop.Core.ExplicitLocal
