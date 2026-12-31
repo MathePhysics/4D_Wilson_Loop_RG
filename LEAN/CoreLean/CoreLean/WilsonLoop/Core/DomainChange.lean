@@ -134,7 +134,7 @@ theorem mem_formedSet_changeDomains (hβ : Q'.βd = Q.βd) (hB : Q'.Br = Q.Br) (
     (h : p ∈ formedSet Q ρ 𝓡 s) : (chP p.1, chF p.2) ∈ formedSet Q' ρ 𝓡' s := by
   obtain ⟨⟨r, tw, R, h, hb⟩, he⟩ := h
   refine ⟨⟨_, tw, _, h.changeDomains hβ hB h𝓡, ?_⟩, ?_⟩
-  · refine ⟨?_, hb.regular.real, hb.regular.plaq, hb.regular.current, hb.regular.regular.plaq, hb.regular.regular.current⟩
+  · refine ⟨?_, hb.regular.one_le, hb.regular.real, hb.regular.plaq, hb.regular.current, hb.regular.plaqIn, hb.regular.currentIn⟩
     rw [hβ]
     exact hb.form.changeDomains
   rw [hβ]; exact he.changeDomains
@@ -152,8 +152,8 @@ theorem PairData.HasRoom.changeDomains (hβ : Q'.βd = Q.βd) {n : ℕ} {b : ℝ
 theorem IsRegularIn.changeDomains {τ : ℕ → ℝ} {j : ℕ} {Ω : ℕ → Set (Tor (ellT S.L S.mT))} {Z : Set (Tor (ellT S.L S.mT))} {U : Config N (SequenceAverages.N0 S)}
     (h : IsRegularIn hG S τ j Ω Z U) : IsRegularIn hG (S') τ j Ω Z U := ⟨h.plaq, h.current⟩
 
-theorem IsLayerRegular.changeDomains {α : ℕ → ℝ} {P : PairData S N} (h : IsLayerRegular hG S α P) : IsLayerRegular hG (S') α (chP P) :=
-  ⟨h.real, h.plaq, h.current, h.regular.changeDomains⟩
+theorem IsLayerRegular.changeDomains {K : ℝ} {α : ℕ → ℝ} {P : PairData S N} (h : IsLayerRegular hG S K α P) : IsLayerRegular hG (S') K α (chP P) :=
+  ⟨h.one_le, h.real, h.plaq, h.current, h.plaqIn, h.currentIn⟩
 
 /-- **The roots of a step over two sequences correspond**: the sequence of a critical configuration is one of its own. -/
 theorem changeDomains_mem_stepRoots {α : ℕ → ℝ} (𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S))) (r : Root S N) (h : r ∈ stepRoots hG S α 𝔅) : chR r ∈ stepRoots hG (S') α 𝔅 := by

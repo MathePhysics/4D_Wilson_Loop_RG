@@ -155,7 +155,9 @@ theorem ThresholdStage.exists_gamma_stepWorld {G : GaugeGroup N} [CompactSpace G
     have h2 := T.K₂_ge
     linarith only [h1, h2]
   have hKf : 0 < 8 / 3 + 2 * T.K₂ := by linarith only [hK₂]
-  have hKε : 0 < T.Kε := pos_of_mul_pos_right ((by positivity : 0 < 16 * (T.Kτ * T.Kα) * T.f).trans_le T.Kε_ge) T.cr_pos.le
+  have hKτ₁ : 1 ≤ T.Kτ := T.Kτ_eq ▸ S.roots.2.1
+  have hKreg : 1 ≤ 32 * T.Kτ := by linarith only [hKτ₁]
+  have hKε : 0 < T.Kε := pos_of_mul_pos_right ((by positivity : 0 < 16 * (T.Kτ * T.Kα) * T.f * (32 * T.Kτ)).trans_le T.Kε_ge) T.cr_pos.le
   have hB₃ : 0 < S.K.B₃ := zero_lt_one.trans_le S.B₃_eq
   have hthr : 0 < Z.thr := (Z.walk (F := S.F) (C₁₉ := S.C₁₉) S.c₁₂_pos Z.a₃_pos Z.a₅_pos S.γF_pos.le (RegionAction.one_lt_κp S) one_pos).choose_spec.1
   have hcA := S.cA_pos
@@ -174,8 +176,8 @@ theorem ThresholdStage.exists_gamma_stepWorld {G : GaugeGroup N} [CompactSpace G
   obtain ⟨γ₃, g₃, -, H₃⟩ := exists_gamma_thresholds D hp₀ (K := 5 / 3) (by norm_num) hc11 (b := PolymerGrid.c7 * Real.exp (-3 * (5 / 4 * κ)) / 5) (by positivity)
   obtain ⟨γ₄, g₄, -, H₄⟩ := forSmall_sharp D hp₀ hpq hq₁ (E₀ := 2 * S.E₀) (κ := κ) hcA S.C₁₀_pos hLp (pow_pos hLp e) S.𝔫.q
   obtain ⟨γ₅, g₅, -, H₅⟩ := T.created.exists_gamma_hasNums (N := N) D hp.le hq hq₁
-  obtain ⟨γ₆, g₆, -, H₆⟩ := exists_gamma_radii (D := D) hq0 hq₁ hN S.L_pos hmB S.mB_le (R₁ := 21 * S.R₀.L) (by have h := S.box_lt.le; rwa [← S.L_eq] at h ⊢) (θ := 1 / 2) (β := 1 / 8) (CJ := T.CJ) (Cα := T.Cα) (ϖ := T.cr) (f := T.f) (c := T.cρ)
-    (fR := T.fR) le_rfl (by norm_num) (by norm_num) (by norm_num) T.one_le_CJ T.one_le_Cα hcρ.le T.cr_pos.le T.radii_step T.Cα_le T.one_le_f T.fR_pos T.f_fR T.f_Crm hc₅ hcdl hCrm
+  obtain ⟨γ₆, g₆, -, H₆⟩ := exists_gamma_radii (D := D) hq0 hq₁ hN S.L_pos hmB S.mB_le (R₁ := 21 * S.R₀.L) (by have h := S.box_lt.le; rwa [← S.L_eq] at h ⊢) (θ := 1 / 2) (β := 1 / 8) (CJ := T.CJ) (Cα := T.Cα) (ϖ := T.cr / (32 * T.Kτ)) (Kreg := 32 * T.Kτ) (f := T.f) (c := T.cρ)
+    (fR := T.fR) le_rfl (by norm_num) (by norm_num) (by norm_num) T.one_le_CJ T.one_le_Cα hcρ.le (div_pos T.cr_pos (zero_lt_one.trans_le hKreg)).le hKreg T.radii_step T.Cα_le T.one_le_f T.fR_pos T.f_fR T.f_Crm hc₅ hcdl hCrm
   obtain ⟨γ₇, g₇, H₇⟩ := cascade_factor L (by omega) D.r D.p₀ D.q₁ hp.le
   obtain ⟨γ₈, g₈, -, H₈⟩ := exists_gamma_radii_le D hq0 hq₁ hpq.le
   obtain ⟨γ₉, g₉, -, H₉⟩ := exists_gamma_eps_le D hp hq₁ hpq (η := 1 / T.Kε) (by positivity)
@@ -207,7 +209,7 @@ theorem ThresholdStage.exists_gamma_stepWorld {G : GaugeGroup N} [CompactSpace G
       thr := fun n hn => ⟨by have k := (H₃ γ hγ h₃ hs hn.le).1; linarith only [k], (H₃ γ hγ h₃ hs hn.le).2⟩
       thr_sharp := H₄ γ hγ h₄ hs, created := H₅ γ hγ h₅ hs S.hG
       sets := fun n hn S' h1 h2 => (H₆ γ hγ h₆ hs).2 hn h1 h2 (mul_pos T.cr_pos (div_pos (b₁ _ (min_le_right _ _)).2.2.2.2.1 hf)) (by
-        have k := T.reg_le_ρ₁ (H₆ γ hγ h₆ hs).1 (n + 1)
+        have k := T.regJ_le_ρ₁ (H₆ γ hγ h₆ hs).1 (n + 1)
         rwa [show (T.rad s).ρ₁ (n + 1) = s.α₁ (n + 1) / T.f from congrArg (fun i => s.α₁ i / T.f) (min_eq_left (Nat.succ_le_of_lt hn))] at k)
       γ_half := fun j hj => by
         have k1 := Real.log_le_log (b₁ j hj).1 ((hs.ĝ_le j hj).trans hk')

@@ -25,8 +25,8 @@ namespace CoreLean.WilsonLoop
 
 open RetainedUnit Lattices SeqDom SequenceAverages WalkFamilies
 
-/-- **The radii of the constructions** `ρ_{i,j} = α_{i,j}/f`, `ρ_{2,j} = cρ_{0,j}`, and the numbers `ϖρ_{0,j}` of the regularity of the gauge fields. -/
-def StepNumbers.radii (s : StepNumbers) (k : ℕ) (f c θ β CJ Cα ϖ : ℝ) : StepRadii where
+/-- **The radii of the constructions** `ρ_{i,j} = α_{i,j}/f`, `ρ_{2,j} = cρ_{0,j}`, and the numbers `ϖρ_{0,j}` of the regularity of the gauge fields, with the constant of their currents. -/
+def StepNumbers.radii (s : StepNumbers) (k : ℕ) (f c θ β CJ Cα ϖ Kreg : ℝ) : StepRadii where
   θ := θ
   β := β
   CJ := CJ
@@ -35,6 +35,7 @@ def StepNumbers.radii (s : StepNumbers) (k : ℕ) (f c θ β CJ Cα ϖ : ℝ) : 
   ρ₀ i := s.α₀ (min i k) / f
   ρ₁ i := s.α₁ (min i k) / f
   reg i := ϖ * (s.α₀ (min i k) / f)
+  Kreg := Kreg
 
 /-- A negative power of the logarithm is small. -/
 theorem eventually_neg_power_le {q : ℝ} (hq : q < 0) {τ : ℝ} (hτ : 0 < τ) : ∀ᶠ ℓ : ℝ in atTop, ℓ ^ q ≤ τ := by
@@ -76,13 +77,13 @@ variable (D) in
 /-- **The radii are valid, and the pairs of the constructions lie in the spaces of the new terms** (`eq:step-condition`, `eq:sets-in-spaces`), for small `γ`. The
 margin `t` of the regular roots is at most the radius `ρ₁`. -/
 theorem exists_gamma_radii (hq₀ : 0 ≤ D.q₀) (hq₁ : D.q₁ = D.q₀) {N L mM m₁ R₁ : ℕ} (hN : 1 ≤ N) (hL : 1 ≤ L) (hmM : 1 ≤ mM) (hm₁ : m₁ ≤ mM)
-    (hR₁ : L * (R₁ * L ^ m₁) ≤ L ^ mM) {θ β CJ Cα ϖ f c fR c₅ cdl Crm : ℝ} (hθ : 1 / 2 ≤ θ) (hθ1 : θ < 1) (hβ0 : 0 ≤ β) (hβ : β ≤ 1 / 4) (hCJ : 1 ≤ CJ) (hCα : 1 ≤ Cα)
-    (hc : 0 ≤ c) (hϖ : 0 ≤ ϖ) (hstep : (13 + 3 * (1024 * N)) * CJ * Cα * c ≤ θ * β / 4) (hCαα : D.Cα₀ ≤ Cα * D.Cα₁) (hf : 1 ≤ f) (hfR : 0 < fR) (hff : 4 ≤ f * fR)
+    (hR₁ : L * (R₁ * L ^ m₁) ≤ L ^ mM) {θ β CJ Cα ϖ Kreg f c fR c₅ cdl Crm : ℝ} (hθ : 1 / 2 ≤ θ) (hθ1 : θ < 1) (hβ0 : 0 ≤ β) (hβ : β ≤ 1 / 4) (hCJ : 1 ≤ CJ) (hCα : 1 ≤ Cα)
+    (hc : 0 ≤ c) (hϖ : 0 ≤ ϖ) (hKreg : 1 ≤ Kreg) (hstep : (13 + 3 * (1024 * N)) * CJ * Cα * c ≤ θ * β / 4) (hCαα : D.Cα₀ ≤ Cα * D.Cα₁) (hf : 1 ≤ f) (hfR : 0 < fR) (hff : 4 ≤ f * fR)
     (hfC : 8 * (Crm * D.Cα₁) ≤ f * fR * D.Cα₀) (hc₅ : 0 < c₅) (hcdl : 0 < cdl) (hCrm : 0 < Crm) :
     ∃ γ₅ : ℝ, 0 < γ₅ ∧ γ₅ < 1 ∧ ∀ (γ : ℝ) (hγ : 0 < γ), γ ≤ γ₅ → ∀ {s : StepNumbers} {C : CubeSystem}, s.IsAdmissible { D with γ := γ, γ_pos := hγ } C →
-      (s.radii C.k f c θ β CJ Cα ϖ).IsValid N L ∧ ∀ {n : ℕ}, n < C.k → ∀ {S : SeqDom}, S.L = L → S.mM = mM → ∀ {t : ℕ → ℝ}, 0 < t (n + 1) →
+      (s.radii C.k f c θ β CJ Cα ϖ Kreg).IsValid N L ∧ ∀ {n : ℕ}, n < C.k → ∀ {S : SeqDom}, S.L = L → S.mM = mM → ∀ {t : ℕ → ℝ}, 0 < t (n + 1) →
         t (n + 1) ≤ s.α₁ (n + 1) / f →
-          SetsInSpaces N S n m₁ R₁ c₅ cdl Crm (s.radii C.k f c θ β CJ Cα ϖ) t (fR / 4 * s.α₀ (n + 1)) (fR / 4 * s.α₁ (n + 1)) (c * (s.α₀ n / f) / 2) := by
+          SetsInSpaces N S n m₁ R₁ c₅ cdl Crm (s.radii C.k f c θ β CJ Cα ϖ Kreg) t (fR / 4 * s.α₀ (n + 1)) (fR / 4 * s.α₁ (n + 1)) (c * (s.α₀ n / f) / 2) := by
   have hf1 := hf
   replace hf : 0 < f := zero_lt_one.trans_le hf
   have hC₀ := D.Cα₀_pos
@@ -112,8 +113,8 @@ theorem exists_gamma_radii (hq₀ : 0 ≤ D.q₀) (hq₁ : D.q₁ = D.q₀) {N L
     · rw [mul_assoc]; exact (le_div_iff₀' hC₁).1 h3
   have g₀ := hs.radiusGrowth hγl hC₀.le hq₀ hf hα₀
   have g₁ := hs.radiusGrowth hγl hC₁.le hq₀ hf hα₁
-  have hV : (s.radii C.k f c θ β CJ Cα ϖ).IsValid N L :=
-    { half_le := hθ, lt_one := hθ1, β_nonneg := hβ0, β_le := hβ, one_le_CJ := hCJ, one_le_Cα := hCα, c_nonneg := hc, ρ₀_nonneg := g₀.1, ρ₁_nonneg := g₁.1, reg_nonneg := fun i => mul_nonneg hϖ (g₀.1 i)
+  have hV : (s.radii C.k f c θ β CJ Cα ϖ Kreg).IsValid N L :=
+    { half_le := hθ, lt_one := hθ1, β_nonneg := hβ0, β_le := hβ, one_le_CJ := hCJ, one_le_Cα := hCα, c_nonneg := hc, ρ₀_nonneg := g₀.1, ρ₁_nonneg := g₁.1, reg_nonneg := fun i => mul_nonneg hϖ (g₀.1 i), one_le_Kreg := hKreg
       growth₀ := g₀.2, growth₁ := g₁.2, step := hstep
       ρ₀_le := fun i => by
         obtain ⟨h1, -, -, h2⟩ := hsm _ (min_le_right i C.k)
@@ -142,8 +143,8 @@ theorem exists_gamma_radii (hq₀ : 0 ≤ D.q₀) (hq₁ : D.q₁ = D.q₀) {N L
     have h2 : f * fR * D.Cα₀ * (s.α₀ (n + 1) / D.Cα₀) = f * fR * s.α₀ (n + 1) := by field_simp
     have h3 : 8 * (Crm * D.Cα₁) * (s.α₀ (n + 1) / D.Cα₀) = 8 * (Crm * (D.Cα₁ / D.Cα₀ * s.α₀ (n + 1))) := by ring
     linarith only [h1, h2, h3]
-  have hr1 : (s.radii C.k f c θ β CJ Cα ϖ).ρ₁ (n + 1) = s.α₁ (n + 1) / f := by show s.α₁ (min (n + 1) C.k) / f = _; rw [hmin]
-  have hr0 : (s.radii C.k f c θ β CJ Cα ϖ).ρ₀ (n + 1) = s.α₀ (n + 1) / f := by show s.α₀ (min (n + 1) C.k) / f = _; rw [hmin]
+  have hr1 : (s.radii C.k f c θ β CJ Cα ϖ Kreg).ρ₁ (n + 1) = s.α₁ (n + 1) / f := by show s.α₁ (min (n + 1) C.k) / f = _; rw [hmin]
+  have hr0 : (s.radii C.k f c θ β CJ Cα ϖ Kreg).ρ₀ (n + 1) = s.α₀ (n + 1) / f := by show s.α₀ (min (n + 1) C.k) / f = _; rw [hmin]
   have a1p : 0 < s.α₁ (n + 1) := by rw [a1]; positivity
   have hff' : 1 / f ≤ fR / 4 := by rw [div_le_div_iff₀ hf (by norm_num)]; linarith only [hff]
   exact

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ChainCollars
 public import CoreLean.WilsonLoop.Core.ChainDomainStages
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
 public import CoreLean.WilsonLoop.Core.PieceIdentity
@@ -154,6 +155,8 @@ structure IsPieceGeometry (A : TermPieceChain ℓ G P 𝒳) : Prop where
     (enlargeIter 3 X'.val)
   cells : (C.cells n ℓ.ord_le).IsUnion A.Y₁
   subset : A.Y₁ ⊆ (C.pi n ℓ.ord_le).unionSites (enlarge (pieceBase (fun X : 𝒳 ↦ X.val) A.D))
+  /-- `Y₁ = D_*^⊛` contains the cubes of the finer grid which touch the reading set. -/
+  layer : (C.grid (C.eM - 1 + n) (C.eM_sub_one_add_le ℓ.ord_le)).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites (pieceBase (fun X : 𝒳 ↦ X.val) A.D)) ⊆ A.Y₁
 
 /-- The frames and the bounds on the data at one point of the polydisc (Core,
 `prop:parameter-field`, `def:chain-entries`). -/

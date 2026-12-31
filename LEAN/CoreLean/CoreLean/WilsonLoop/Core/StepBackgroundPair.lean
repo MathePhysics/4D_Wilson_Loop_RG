@@ -111,7 +111,7 @@ theorem isRegularIn_of_isLayerCritical (𝒲 : StepWorld Φ) (hc : IsLayerCritic
       (Site.cast (stepLabel T Ω R Λ).toDomainSeq.size_eq_N0 '' ((stepLabel T Ω R Λ).supportPlus : Set (Site C.size))) U) :
     IsRegularIn Φ.c.hG Φ.D₀.toSeqDom Φ.τr (n + 1) (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω
       (latSupport Φ.D₀.toSeqDom (Site.cast Φ.D₀.size_eq_N0 '' ((stepLabel T Ω R Λ).supportPlus : Set (Site C.size)))) U :=
-  (𝒲.pn.roots_regular _ (selfRoot_of_isLayerCritical 𝒲 hc fun _ hx => ef_mem_latSupport.1 hx)).regular
+  (𝒲.pn.roots_regular _ (selfRoot_of_isLayerCritical 𝒲 hc fun _ hx => ef_mem_latSupport.1 hx)).regularIn (τ := Φ.τr) (fun l _ => 𝒲.classes.valid.reg_nonneg l) fun l _ => 𝒲.pn.Kreg_le l
 
 /-- **The pair of a critical configuration on the support and its current** (`prop:membership-background`) on the support of the new label is joined to real pairs of the constructions with the strict radii. -/
 theorem strict_of_isLayerCritical (𝒲 : StepWorld Φ) (hc : IsLayerCritical Φ.c.hG (stepLabel T Ω R Λ).toDomainSeq.toSeqDom Φ.αr (n + 1)
@@ -132,7 +132,8 @@ theorem strict_of_isLayerCritical (𝒲 : StepWorld Φ) (hc : IsLayerCritical Φ
   have hg := 𝒲.pn.gauges (stepLabel T Ω R Λ) (j := n + 1) le_rfl hk (stepLabel T Ω R Λ).support (fun _ _ => rfl) hreg.real
     ((isRegularIn_of_isLayerCritical 𝒲 hc).mono le_rfl (fun _ _ => subset_rfl) inter_subset_right)
   rw [Finset.inter_self] at hg
-  exact ⟨_, _, strict_selfRoot 𝒲.classes.complex 𝒲.classes.valid hr (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_zero (fun i _ => (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_succ i) hreg.real hUl hreg.regular
+  exact ⟨_, _, strict_selfRoot 𝒲.classes.complex 𝒲.classes.valid hr (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_zero (fun i _ => (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_succ i) hreg.real hUl
+    (hreg.regularIn (τ := Φ.τr) (fun l _ => 𝒲.classes.valid.reg_nonneg l) fun l _ => 𝒲.pn.Kreg_le l)
     (fun l hl => 𝒲.pn.τr_le l (hl.trans hk)) hg, rfl, fun _ _ => rfl, subset_rfl, rfl, rfl, rfl, fun _ _ => rfl⟩
 
 /-- **The pair of a critical configuration on the support at a lower scale** (`prop:membership-background`): at a scale `j ≤ n + 1`, on the part of a set of sites in the support of the new label, the configuration with its own
@@ -159,7 +160,7 @@ theorem strict_below_of_isLayerCritical (𝒲 : StepWorld Φ) (hc : IsLayerCriti
   have hg := 𝒲.pn.gauges (stepLabel T Ω R Λ) hj hjk A (fun _ _ => rfl) hreg.real
     ((isRegularIn_of_isLayerCritical 𝒲 hc).mono hj (fun _ _ => subset_rfl) inter_subset_right)
   have hτ : ∀ l ≤ j, 16 * Φ.ρ.CJ * Φ.τr l ≤ Φ.ρ.ρ₀ l := fun l hl => 𝒲.pn.τr_le l (hl.trans hjk)
-  have hregj := hreg.regular.mono (j' := j) hj (fun _ _ => subset_rfl) subset_rfl
+  have hregj := (hreg.regularIn (τ := Φ.τr) (fun l _ => 𝒲.classes.valid.reg_nonneg l) fun l _ => 𝒲.pn.Kreg_le l).mono (j' := j) hj (fun _ _ => subset_rfl) subset_rfl
   exact ⟨strict_selfRoot_below 𝒲.classes.complex 𝒲.classes.valid hr
       ⟨hj, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_zero, fun i _ => (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_succ i, fun _ _ => subset_rfl, subset_rfl⟩ hreg.real hUl hregj hτ hg,
     fun n' Zs => hasRoom_self 𝒲.classes.complex 𝒲.classes.valid hreg.real hregj hτ n' Zs⟩
@@ -201,7 +202,7 @@ theorem isLayerRegular_fieldStep (hs : StepFrame.IsSplitSetting Φ.c D f T 𝒲.
     (hε : Φ.c.historyTests.newDataConstant T.ε ≤ Φ.c.cubeTest.a₁v) (hεb : Φ.c.historyTests.newDataConstant T.ε ≤ 𝒲.cb) (h0 : n = 0 → Φ.c.historyTests.newDataConstant T.ε ≤ Φ.δd 0)
     {y : t.stepTermField Φ.c f T Ω R Λ} (hy : HasOldField hs.reference y) {X : Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))}
     (hX : ∀ x : Site (SequenceAverages.N0 Φ.D₀.toSeqDom), Φ.D₀.toSeqDom.ef x ∈ X → x ∈ Site.cast (stepLabel T Ω R Λ).toDomainSeq.size_eq_N0 '' ((stepLabel T Ω R Λ).supportPlus : Set (Site C.size))) :
-    IsLayerRegular Φ.c.hG Φ.D₀.toSeqDom (fun l => 1 / 16 * Φ.ρ.reg l)
+    IsLayerRegular Φ.c.hG Φ.D₀.toSeqDom Φ.ρ.Kreg (fun l => 1 / 16 * Φ.ρ.reg l)
       (selfRoot Φ.c.hG Φ.D₀.toSeqDom (n + 1) (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω X ((fieldStep hs.reference y).background.toConfig.cast Φ.D₀.size_eq_N0)).P :=
   𝒲.pn.criticalFields_regular _ (criticalField_of_isLayerCritical 𝒲 (isLayerCritical_fieldStep (Λ := Λ) hs ht hf hR hW hε hεb h0 hy) hX)
 

@@ -44,7 +44,7 @@ theorem trivialData_mem_orbitOver (hComplex : G.carrier ≤ G.complexified) (hn 
   obtain ⟨F, -, hF⟩ := exists_joined_of_real (Q := Q) (ρ := ρ) (c := c) (𝓡 := 𝓡) hComplex hn.valid hn.scale hn.torus hrt (Ω := fun _ => Set.univ)
     ⟨hm, rfl, fun _ _ => subset_rfl, fun _ _ => subset_rfl, subset_univ X⟩ (fun _ _ _ _ => mem_univ _) ⟨rfl, fun _ _ _ _ _ _ => mem_univ _⟩ (fun _ _ => G.carrier.one_mem) rfl hrW
     (fun μ x => current_mem_lie hG (a0 S) (fun _ _ => G.carrier.one_mem) μ x)
-    (isLayerRegular_one (fun l => mul_nonneg (by norm_num) (hn.valid.reg_nonneg l)) rfl)
+    (isLayerRegular_one hn.valid.one_le_Kreg (fun l => mul_nonneg (by norm_num) (hn.valid.reg_nonneg l)) rfl)
     (layerGauges_trivial (zero_le_one.trans Q.one_le_Br) fun _ => mul_nonneg (le_trans (by norm_num) hn.valid.half_le) (hn.valid.ρ₀_nonneg 0)) hrep hn.α₀_le hn.α₁_le
   exact derivedOver_subset_orbitOver ⟨_, F, hF, rfl, fun _ _ => rfl, rfl, _, hrep⟩
 

@@ -192,7 +192,7 @@ theorem exists_stepWorld_of_facts [ConnectedSpace G.carrier] {Z : RegionAction S
       spaces := fun j Ω Ω' h h1 Y a₀ a₁ => layerPairSpace_subset_of_eq (pd S) h h1 Y a₀ a₁
       R24 := fun i hi => (by norm_num : 24 ≤ 50).trans (T.Rm_ge.trans (hF.R_ge i hi))
       classes := T.hasClass hF hα 𝓕 ℓr _ hsize
-      mB := S.mB, RB := 21 * S.R₀.L, r₀R := S.r₀R, γR := S.γR, c₅ := S.c₅, cdl := S.cdl, Crm := S.Crm, newR := S.newR, γR_le := S.γR_le, αR := (T.rad s).reg
+      mB := S.mB, RB := 21 * S.R₀.L, r₀R := S.r₀R, γR := S.γR, c₅ := S.c₅, cdl := S.cdl, Crm := S.Crm, newR := S.newR, γR_le := S.γR_le, αR := T.regJ s
       regularRoots := (T.roots_spec hF hα 𝓕 ℓr _).1, pairs_of := fun j hj _ X q hq => by
         have h1 := (hF.le j hj).2.2.2.1
         have h2 := (hF.le j hj).2.2.2.2

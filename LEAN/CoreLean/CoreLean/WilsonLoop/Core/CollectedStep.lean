@@ -39,7 +39,7 @@ theorem HasSmallMinimisers.mem_orbitOver (G : GaugeGroup N) {hG : G.LieInput} (h
     {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM} (hϱ : P₀.ϱ ≤ ν.layer.ϱb) (hM : 2 * (27 + R₀.L) * R₀.L ^ ν.mc ≤ R₀.L ^ mM)
     (hβd : ν.βd ≤ P₀.βb) {α₀ α₁ : ℝ} {ρ : StepRadii} {r₀ r₁ c : ℝ} {𝓡 𝓡₀ : Set (Root 𝒢.S N)} (hComplex : G.carrier ≤ G.complexified)
     (hn : IsDerivedNumbers 𝒢.S N ρ r₀ r₁ c (n + 1) α₀ α₁) (hr : 0 < ρ.θ * r₀) (hreps : SelfReps 𝒢 α₀ α₁) {ε₃ : ℝ} (hε₃ : 0 < ε₃)
-    (h𝓡 : HasSmallMinimisers 𝒢.Q {r | r ∈ 𝓡₀ ∧ IsLayerRegular hG 𝒢.S (fun i => 1 / 16 * ρ.reg i) r.P} (n + 1) 𝒢.step.lt_k ε₃) :
+    (h𝓡 : HasSmallMinimisers 𝒢.Q {r | r ∈ 𝓡₀ ∧ IsLayerRegular hG 𝒢.S ρ.Kreg (fun i => 1 / 16 * ρ.reg i) r.P} (n + 1) 𝒢.step.lt_k ε₃) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ W, SmallMin hG 𝒢.S 𝒢.Q.P.aV0 (n + 1) 𝒢.step.lt_k ε W → ∀ Z, IsLocDomain 𝒢.S (n + 1) Z →
       (currentPair 𝒢.S hG Z W, restrictSupport 𝒢.S (fineSet 𝒢.S Z) W) ∈ orbitOver 𝒢.Q ρ r₀ r₁ c 𝓡 𝓡₀ (n + 1) α₀ α₁ Z := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, hϱ', hβb⟩ := id 𝒢.numbers.P_eq

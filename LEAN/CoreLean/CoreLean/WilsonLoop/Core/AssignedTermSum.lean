@@ -296,7 +296,7 @@ end Geometry
 theorem canLink_termPiece [ConnectedSpace G.carrier]
     {Φ : StepFrame C G} {P : ROperationParams}
     {A : TermPieceChain t.1.label G P ρ.treated} {u : A.TermPiecePoint}
-    {b : TermPieceReading N C} {L : DensityCouplings N C}
+    {b : A.PieceReading} {L : DensityCouplings N C}
     {F : ScaleForms N C.size} {p : t.1.Pending} {τ : t.1.label.TermIdx}
     {hn : n ≤ Φ.D₀.toSeqDom.k} {r : ℝ}
     {a c d B S : Finset (C.pi n t.1.label.ord_le).Idx}

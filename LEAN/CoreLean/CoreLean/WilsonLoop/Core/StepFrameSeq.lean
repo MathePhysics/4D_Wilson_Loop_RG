@@ -80,7 +80,7 @@ theorem IsCoefficient.withSeq {E : (j : ℕ) → (hj : j ≤ C.k) → RegularFam
 
 /-- The roots over the two reference sequences correspond. -/
 theorem toSeq_mem_roots (Φ : StepFrame C G) (D : DomainSeq C.toScales C.eM C.eM_le_mT Φ.R₁) : ∀ r ∈ Φ.roots, Root.toSeq Φ.D₀ D r ∈ (Φ.withSeq D).roots := fun r hr =>
-  changeDomains_mem_stepRoots (S := Φ.D₀.toSeqDom) (R' := D.toSeqDom.R) (hR' := D.toSeqDom.one_le_R) (Ω' := D.toSeqDom.Ω) (h0 := D.toSeqDom.Ω_zero) (h1 := D.toSeqDom.Ω_succ) (h2 := D.toSeqDom.Ω_top) (h3 := D.toSeqDom.cubes) (h4 := D.toSeqDom.sep) (rootBases Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.nb Φ.ρ.reg Φ.D₀) r hr
+  changeDomains_mem_stepRoots (S := Φ.D₀.toSeqDom) (R' := D.toSeqDom.R) (hR' := D.toSeqDom.one_le_R) (Ω' := D.toSeqDom.Ω) (h0 := D.toSeqDom.Ω_zero) (h1 := D.toSeqDom.Ω_succ) (h2 := D.toSeqDom.Ω_top) (h3 := D.toSeqDom.cubes) (h4 := D.toSeqDom.sep) (rootBases Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.nb Φ.ρ.Kreg Φ.ρ.reg Φ.D₀) r hr
 
 /-- **The open classes of the second family do not depend on the domains of the reference sequence.** -/
 theorem openOver_withSeq (hD : Φ.SeqAgree D) {m : ℕ} (hm : m ≤ C.k) : ((Φ.withSeq D).openOver Rf m : RealPairSets Φ.D₀.toSeqDom N) = Φ.openOver Rf m := by

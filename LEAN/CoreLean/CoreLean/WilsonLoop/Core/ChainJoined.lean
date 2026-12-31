@@ -11,7 +11,7 @@ chain at the real point, and the configuration is its own base, whose form is th
 
 * `ExplicitConditions.isBaseForm`: the first form of the explicit conditions is the form of the base, if the pair is its own base.
 * `PairData.isJoined_of_family`: **a holomorphic family of configurations over one critical gauge field gives a pair which is joined to real pairs**.
-* `StepFrame.isReadPair_of_family`: the condition `StepFrame.IsReadPair` for the terms which read the configuration.
+* `StepFrame.isReadPair_of_family`: the condition `StepFrame.IsReadPair` for the terms which read the configuration, with a pair over the gauge field of the family.
 -/
 
 @[expose] public section
@@ -57,7 +57,7 @@ with forms which satisfy the explicit conditions of the size `s` over one gauge 
 theorem PairData.isJoined_of_family {S : SeqDom} {hG : G.LieInput} {Q : PairSetting hG S} {ρ : StepRadii} {α : ℕ → ℝ}
     (𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S))) (hComplex : G.carrier ≤ G.complexified) (hρ : ρ.IsValid N S.L) {s : PairSize} {j : ℕ}
     {Ω : ℕ → Set (Tor (ellT S.L S.mT))} {X : Set (Tor (ellT S.L S.mT))} {U : Config N (SequenceAverages.N0 S)} (hU : selfRoot hG S j Ω X U ∈ criticalRoots hG S α 𝔅) (h0 : Ω 0 = univ)
-    (hanti : ∀ i < j, Ω (i + 1) ⊆ Ω i) (hUl : IsLayerRegular hG S (fun i => ρ.factor s j i * ρ.reg i) (selfRoot hG S j Ω X U).P) (hg : LayerGauges S G Q.Br Ω j X (fun i => ρ.gaugeFactor s * ρ.ρ₀ i) U) {W : ℂ → Config N (SequenceAverages.N0 S)} {F : ℂ → BaseForms N S}
+    (hanti : ∀ i < j, Ω (i + 1) ⊆ Ω i) (hUl : IsLayerRegular hG S ρ.Kreg (fun i => ρ.factor s j i * ρ.reg i) (selfRoot hG S j Ω X U).P) (hg : LayerGauges S G Q.Br Ω j X (fun i => ρ.gaugeFactor s * ρ.ρ₀ i) U) {W : ℂ → Config N (SequenceAverages.N0 S)} {F : ℂ → BaseForms N S}
     (hW : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ μ x, AnalyticAt ℂ (fun z => (W z μ x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) (hF : ∀ y ∈ Icc (-1 : ℝ) 1, FormsAnalyticAt X F (y * Complex.I))
     (hreal : ∀ᶠ r : ℝ in 𝓝 0, (∀ μ x, W r μ x ∈ G.carrier) ∧ FormsReal G X (F r))
     (hE : ∀ y ∈ Icc (-1 : ℝ) 1, ExplicitConditions S G Q.βd Ω j X (ρ.factor s j) ρ.ρ₀ ρ.ρ₁ ρ.CJ (W (y * Complex.I)) (current (aC S) hG (W (y * Complex.I))) U (F (y * Complex.I)).A (F (y * Complex.I)).K
@@ -80,7 +80,7 @@ variable [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ}
 
 /-- The conditions on the supports and the bases of the roots of a step. -/
 abbrev StepFrame.bases (Φ : StepFrame C G) : RootBases (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT)) (Site (SequenceAverages.N0 Φ.D₀.toSeqDom)) (Config N (SequenceAverages.N0 Φ.D₀.toSeqDom)) :=
-  rootBases Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.nb Φ.ρ.reg Φ.D₀
+  rootBases Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.nb Φ.ρ.Kreg Φ.ρ.reg Φ.D₀
 
 /-- **The configuration of a chain is read by a term** whose set is `X`: the reduction of `prop:chain-membership`(iii) to the explicit conditions and the Hölder bound of the form along the family, the regularity of the gauge field near
 `X` and in the layers, and the room near the anchors. The gauges (E2) follow from the regularity. -/
@@ -88,7 +88,7 @@ theorem StepFrame.isReadPair_of_family {Φ : StepFrame C G} (hΦ : Φ.HasClass) 
     (hjk : j ≤ Φ.D₀.toSeqDom.k) {X : Finset (Site C.size)} {Ω : ℕ → Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))} (hΩ : ∀ l, Ω l = C.toScales.toTorus (ℓ.Ω l))
     {Y : Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))} (hY : Y = C.toScales.toTorus (X ∩ ℓ.support)) {U : Config N (SequenceAverages.N0 Φ.D₀.toSeqDom)}
     (hU : selfRoot Φ.c.hG Φ.D₀.toSeqDom j Ω Y U ∈ criticalRoots Φ.c.hG Φ.D₀.toSeqDom Φ.αr Φ.bases)
-    (hUl : IsLayerRegular Φ.c.hG Φ.D₀.toSeqDom (fun i => Φ.ρ.factor s j i * Φ.ρ.reg i) (selfRoot Φ.c.hG Φ.D₀.toSeqDom j Ω Y U).P)
+    (hUl : IsLayerRegular Φ.c.hG Φ.D₀.toSeqDom Φ.ρ.Kreg (fun i => Φ.ρ.factor s j i * Φ.ρ.reg i) (selfRoot Φ.c.hG Φ.D₀.toSeqDom j Ω Y U).P)
     (hreg : IsRegularIn Φ.c.hG Φ.D₀.toSeqDom Φ.τr j Ω
       (extSet Φ.D₀.toSeqDom (C.toScales.toTorus X) (24 * ((Φ.D₀.toSeqDom.L : ℝ) ^ Φ.D₀.toSeqDom.mM * sp Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.k j)) ∩
         latSupport Φ.D₀.toSeqDom (Site.cast Φ.D₀.size_eq_N0 '' (ℓ.supportPlus : Set (Site C.size)))) U)
@@ -100,7 +100,7 @@ theorem StepFrame.isReadPair_of_family {Φ : StepFrame C G} (hΦ : Φ.HasClass) 
     (hH : ∀ y ∈ Icc (-1 : ℝ) 1, HasHolderBound Φ.D₀.toSeqDom ((1 + Φ.Q₀.βd) / 2) Ω j Y (fun i => Φ.ρ.factor s j i * Φ.ρ.ρ₁ i) U (F (y * Complex.I)).A)
     (h𝔅 : ∀ y ∈ Icc (-1 : ℝ) 1, Φ.bases.holds j Ω Y U (W (y * Complex.I)))
     (hroom : (⟨j, Ω, Y, W Complex.I, current (aC Φ.D₀.toSeqDom) Φ.c.hG (W Complex.I), U⟩ : PairData Φ.D₀.toSeqDom N).HasRoom Φ.Q₀ Φ.ρ n (Φ.ρ.θ * Φ.ρ.β / 8) {z | ∃ q ∈ 𝒬, z ∈ anchorSites Φ.D₀ Φ.Da q})
-    {R : Config N C.size} (hR : ∀ μ x, W Complex.I μ (x.cast Φ.D₀.size_eq_N0) = R μ x) : Φ.IsReadPair ℓ s 𝒬 j X R := by
+    {R : Config N C.size} (hR : ∀ μ x, W Complex.I μ (x.cast Φ.D₀.size_eq_N0) = R μ x) : ∃ P : PairData Φ.D₀.toSeqDom N, Φ.ReadsPairData ℓ s 𝒬 j X R P ∧ P.U = U := by
   have hg : LayerGauges Φ.D₀.toSeqDom G Φ.Q₀.Br Ω j Y (fun i => Φ.ρ.gaugeFactor s * Φ.ρ.ρ₀ i) U := by
     rw [hY]
     exact (hn.gauges ℓ hj hjk X (fun l _ => hΩ l) hUl.real hreg).mono_radii (zero_le_one.trans Φ.Q₀.one_le_Br) fun i _ => mul_le_mul_of_nonneg_right (by cases s with
@@ -114,7 +114,7 @@ theorem StepFrame.isReadPair_of_family {Φ : StepFrame C G} (hΦ : Φ.HasClass) 
     have h2 := Config.cast_apply_cast Φ.D₀.size_eq_N0 R μ (x.cast Φ.D₀.size_eq_N0.symm)
     rw [Site.cast_cast_symm] at h1 h2
     exact h1.trans h2.symm
-  refine ⟨_, rfl, fun l _ => hΩ l, hY, hJ, hreg, hroom, fun b _ => (hR b.1 b.2).symm, fun b _ => ?_⟩
+  refine ⟨_, ⟨rfl, fun l _ => hΩ l, hY, hJ, hreg, hroom, fun b _ => (hR b.1 b.2).symm, fun b _ => ?_⟩, rfl⟩
   change _ = current (aC Φ.D₀.toSeqDom) Φ.c.hG (W Complex.I) b.1 (b.2.cast Φ.D₀.size_eq_N0)
   rw [e, Φ.D₀.aC_toSeqDom]
   exact (current_cast Φ.D₀.size_eq_N0 (C.spacing 0 : ℂ) Φ.c.hG R b.1 b.2).symm

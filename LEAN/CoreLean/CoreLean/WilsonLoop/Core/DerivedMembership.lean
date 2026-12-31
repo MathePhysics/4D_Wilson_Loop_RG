@@ -224,7 +224,7 @@ theorem exists_joined_of_real (hComplex : G.carrier ≤ G.complexified) (hρ : (
     (hN : 4 * (S.L ^ m + 2) < SequenceAverages.N0 S) (hrt : rt ∈ 𝓡₀)
     {Ω : ℕ → Set Torus} {X : Set Torus} (hb : IsBelow rt.P m Ω X) (hint : (rt.P.restrict m Ω X).IsInterior) (hsep : (rt.P.restrict m Ω X).IsSeparated)
     (hU : ∀ μ x, rt.P.U μ x ∈ G.carrier) (hUb : rt.P.Ub = rt.P.U) (hW : rt.W = rt.P.U) (hJ : ∀ μ x, rt.P.J μ x ∈ G.lie)
-    (hreg : IsLayerRegular hG S (fun i => 1 / 16 * ρ.reg i) rt.P)
+    (hreg : IsLayerRegular hG S ρ.Kreg (fun i => 1 / 16 * ρ.reg i) rt.P)
     (hE2 : LayerGauges S G Q.Br Ω m X (fun _ => ρ.θ * r₀) rt.P.U) {α₀ α₁ : ℝ} {A' : XBonds S X → Mat}
     (hrep : PairSpaceRep Q m X α₀ α₁ α₀ (restrictPair S X rt.P.Ub rt.P.J) (restrictSupport S (fineSet S X) rt.P.U) A')
     (hα₀ : α₀ ≤ r₀ / (4 * ρ.CJ)) (hα₁ : α₁ ≤ r₁ / 4) :

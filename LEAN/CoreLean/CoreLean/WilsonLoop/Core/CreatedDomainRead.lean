@@ -56,7 +56,7 @@ theorem joined_trivial (hc : G.carrier ≤ G.complexified) (hρ : ρ.IsValid N S
   have hF : Formed Q ρ 𝓡 (trivialRoot S N k') false ⟨i, fun _ => Set.univ, X, 1, 0, 1⟩ ⟨i, fun _ => Set.univ, X, 1, 0, 1⟩ :=
     .root (r := trivialRoot S N k') (j := i) (Ω := fun _ => Set.univ) (X := X) h𝓡
       ⟨hi, rfl, fun _ _ => subset_rfl, fun _ _ => subset_rfl, Set.subset_univ X⟩
-  refine JoinedToReal.of_real ⟨⟨_, _, _, ⟨hF, hE, baseCurrent_of_explicit hc hρ hE fun μ x _ => ?_⟩, Root.hasBaseForm_zero hρ rfl rfl (isLayerRegular_one (fun l => mul_nonneg (by norm_num) (hρ.reg_nonneg l)) rfl)⟩, h1⟩ (fun μ x => ⟨G.carrier.one_mem, G.zero_mem_lie⟩)
+  refine JoinedToReal.of_real ⟨⟨_, _, _, ⟨hF, hE, baseCurrent_of_explicit hc hρ hE fun μ x _ => ?_⟩, Root.hasBaseForm_zero hρ rfl rfl (isLayerRegular_one hρ.one_le_Kreg (fun l => mul_nonneg (by norm_num) (hρ.reg_nonneg l)) rfl)⟩, h1⟩ (fun μ x => ⟨G.carrier.one_mem, G.zero_mem_lie⟩)
     ⟨fun _ _ _ => G.zero_mem_lie, fun _ _ _ _ _ => G.zero_mem_lie, fun _ _ => G.zero_mem_lie, fun _ _ _ => G.zero_mem_lie, fun _ _ _ => G.zero_mem_lie⟩
   exact (congrFun (congrFun (WilsonLoop.current_one (aC S) hG) μ) x).symm
 

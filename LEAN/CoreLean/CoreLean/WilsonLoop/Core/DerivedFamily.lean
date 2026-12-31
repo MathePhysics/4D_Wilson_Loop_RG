@@ -234,7 +234,7 @@ theorem isMoveBase_of_root {X : Set Torus} (hComplex : G.carrier ≤ G.complexif
     (hn : IsDerivedNumbers S N ρ r₀ r₁ c m α₀ α₁) {rt : Root S N} (hrt : rt ∈ 𝓡₀)
     {Ω : ℕ → Set Torus} (hb : IsBelow rt.P m Ω X) (hint : (rt.P.restrict m Ω X).IsInterior) (hsep : (rt.P.restrict m Ω X).IsSeparated)
     (hU : ∀ μ x, rt.P.U μ x ∈ G.carrier) (hUb : rt.P.Ub = rt.P.U) (hW : rt.W = rt.P.U) (hJ : ∀ μ x, rt.P.J μ x ∈ G.lie)
-    (hreg : IsLayerRegular hG S (fun i => 1 / 16 * ρ.reg i) rt.P)
+    (hreg : IsLayerRegular hG S ρ.Kreg (fun i => 1 / 16 * ρ.reg i) rt.P)
     (hE2 : LayerGauges S G Q.Br Ω m X (fun _ => ρ.θ * r₀) rt.P.U) {A' : XBonds S X → Mat}
     (hrep : PairSpaceRep Q m X α₀ α₁ α₀ (restrictPair S X rt.P.Ub rt.P.J) (restrictSupport S (fineSet S X) rt.P.U) A') :
     IsMoveBase Q ρ r₀ r₁ c 𝓡 𝓡₀ m X (rt.P.restrict m Ω X) := by
@@ -248,7 +248,7 @@ theorem background_mem_arg {X : Set Torus} (hComplex : G.carrier ≤ G.complexif
     (hgr : RepGauge Q m α₀ α₁)
     (htr : ∀ X, IsLocDomain S m X → IsMoveBase Q ρ r₀ r₁ c 𝓡 𝓡₀ m X (trivialData hG m X)) {rt : Root S N} (hrt : rt ∈ 𝓡₀) {U : Cfg}
     (hPb : rt.P.Ub = U) (hPJ : rt.P.J = current (aC S) hG U) (hPU : rt.P.U = U) (hW : rt.W = U) (hU : ∀ μ x, U μ x ∈ G.carrier)
-    (hreg : IsLayerRegular hG S (fun i => 1 / 16 * ρ.reg i) rt.P) {Ω : ℕ → Set Torus}
+    (hreg : IsLayerRegular hG S ρ.Kreg (fun i => 1 / 16 * ρ.reg i) rt.P) {Ω : ℕ → Set Torus}
     (hb : IsBelow rt.P m Ω X) (hint : (rt.P.restrict m Ω X).IsInterior) (hsep : (rt.P.restrict m Ω X).IsSeparated)
     (hE2 : LayerGauges S G Q.Br Ω m X (fun _ => ρ.θ * r₀) U)
     {A' : XBonds S X → Mat} (hrep : PairSpaceRep Q m X α₀ α₁ α₀ (currentPair S hG X U) (restrictSupport S (fineSet S X) U) A') :
@@ -294,7 +294,7 @@ theorem isMoveBase_trivial (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
   exact isMoveBase_of_root (Ω := fun _ => Set.univ) (AverageHolo.carrier_le_complexified G hGc hconn) hn hrt ⟨hm, rfl, fun _ _ => subset_rfl, fun _ _ => subset_rfl, subset_univ X⟩
     (fun _ _ _ _ => mem_univ _) ⟨rfl, fun _ _ _ _ _ _ => mem_univ _⟩ (fun _ _ => G.carrier.one_mem) rfl hrW
     (fun μ x => current_mem_lie hG (a0 S) (fun _ _ => G.carrier.one_mem) μ x)
-    (isLayerRegular_one (fun l => mul_nonneg (by norm_num) (hn.valid.reg_nonneg l)) rfl)
+    (isLayerRegular_one hn.valid.one_le_Kreg (fun l => mul_nonneg (by norm_num) (hn.valid.reg_nonneg l)) rfl)
     (layerGauges_trivial (zero_le_one.trans Q.one_le_Br) fun _ =>
       mul_nonneg (le_trans (by norm_num) hn.valid.half_le) (hn.valid.ρ₀_nonneg 0))
     (trivial_pairSpaceRep G hG hGc hconn R₀ P₀ hP₀ S Q hSL hSame hϱ hMc m X α₀ α₁ hα₀ hα₁)

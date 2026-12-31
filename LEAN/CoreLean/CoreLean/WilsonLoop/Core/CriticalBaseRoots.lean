@@ -78,16 +78,16 @@ theorem HasSupportMovedMinimiser.exists_holds_on_support_of_mem_criticalRoots
       2 * ((L : ℝ) ^ 2 * a) ≤ nb.ε → B * a ≤ nb.τ →
       ∀ {C : CubeSystem}, C.L = L → ϱ ≤ ((27 * C.L ^ C.eM : ℕ) : ℝ) →
       L * K.R₂ * K.M₁ ≤ C.L ^ C.eM → ∀ {R : ℕ} [NeZero R]
-      (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R) {α reg : ℕ → ℝ}
-      (q : Root D₀.toSeqDom N), q ∈ criticalRoots hG D₀.toSeqDom α (rootBases K hr hG nb reg D₀) →
+      (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R) {α : ℕ → ℝ} {Kreg : ℝ} {reg : ℕ → ℝ}
+      (q : Root D₀.toSeqDom N), q ∈ criticalRoots hG D₀.toSeqDom α (rootBases K hr hG nb Kreg reg D₀) →
       (q.P.U ≠ 1 → ∀ l ≤ q.P.j, α l ≤ a) →
-      (rootBases K hr hG nb reg D₀).holds q.P.j q.P.Ω q.P.X q.P.U q.P.U ∨
+      (rootBases K hr hG nb Kreg reg D₀).holds q.P.j q.P.Ω q.P.X q.P.U q.P.U ∨
       ∃ Z : Finset (Site C.size), (∀ x, C.toScales.emb x ∈ q.P.X → x ∈ Z) ∧
         (q.P.U = 1 → Z = Finset.univ) ∧ (1 ≤ q.P.j → q.P.Ω 1 ⊆ C.toScales.toTorus Z) ∧
-        (rootBases K hr hG nb reg D₀).holds q.P.j q.P.Ω (C.toScales.toTorus Z) q.P.U q.P.U := by
+        (rootBases K hr hG nb Kreg reg D₀).holds q.P.j q.P.Ω (C.toScales.toTorus Z) q.P.U q.P.U := by
   obtain ⟨c, B, ϱ, hc, hB, hbase⟩ := hS.exists_isFormedBase_of_isLayerCritical hK hL
   refine ⟨c, B, ϱ, hc, hB, ?_⟩
-  intro nb hKd hϱ hε hη a ha hac hdata hτ C hCL hsize hM R _ D₀ α reg q hq hbound
+  intro nb hKd hϱ hε hη a ha hac hdata hτ C hCL hsize hM R _ D₀ α Kreg reg q hq hbound
   obtain ⟨n, Ω, X, U, rfl, -, -, hq⟩ := hq
   dsimp only [selfRoot] at hbound ⊢
   rcases or_left_comm.1 hq with ⟨-, h, -⟩ | hq
@@ -161,19 +161,19 @@ theorem HasSupportMovedMinimiser.exists_holds_of_mem_criticalRoots
       2 * ((L : ℝ) ^ 2 * a) ≤ nb.ε → B * a ≤ nb.τ →
       ∀ {C : CubeSystem}, C.L = L → ϱ ≤ ((27 * C.L ^ C.eM : ℕ) : ℝ) →
       L * K.R₂ * K.M₁ ≤ C.L ^ C.eM → ∀ {R : ℕ} [NeZero R]
-      (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R) {α reg : ℕ → ℝ}
-      (q : Root D₀.toSeqDom N), q ∈ criticalRoots hG D₀.toSeqDom α (rootBases K hr hG nb reg D₀) →
+      (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R) {α : ℕ → ℝ} {Kreg : ℝ} {reg : ℕ → ℝ}
+      (q : Root D₀.toSeqDom N), q ∈ criticalRoots hG D₀.toSeqDom α (rootBases K hr hG nb Kreg reg D₀) →
       (q.P.U ≠ 1 → (∀ l ≤ q.P.j, α l ≤ a) ∧
         ((∃ X : Finset (Site C.size), q.P.X = C.toScales.toTorus X) ∨
           (1 ≤ q.P.j ∧ q.P.X ⊆ q.P.Ω 1))) →
-      (rootBases K hr hG nb reg D₀).holds q.P.j q.P.Ω q.P.X q.P.U q.P.U := by
+      (rootBases K hr hG nb Kreg reg D₀).holds q.P.j q.P.Ω q.P.X q.P.U q.P.U := by
   obtain ⟨c, B, ϱ, hc, hB, H⟩ := hS.exists_holds_on_support_of_mem_criticalRoots hK hL
   refine ⟨c, B, ϱ, hc, hB, ?_⟩
-  intro nb hKd hϱ hε hη a ha hac hdata hτ C hCL hsize hM R _ D₀ α reg q hq hterm
+  intro nb hKd hϱ hε hη a ha hac hdata hτ C hCL hsize hM R _ D₀ α Kreg reg q hq hterm
   obtain h | ⟨Z, hz, h1, hΩ, hb⟩ := H hKd hϱ hε hη ha hac hdata hτ hCL hsize hM D₀ q hq
     (fun h ↦ (hterm h).1)
   · exact h
-  refine (rootBases K hr hG nb reg D₀).mono hb le_rfl (fun _ _ ↦ Subset.rfl) ?_
+  refine (rootBases K hr hG nb Kreg reg D₀).mono hb le_rfl (fun _ _ ↦ Subset.rfl) ?_
   by_cases hU : q.P.U = 1
   · rw [h1 hU, Scales.toTorus_univ]
     exact subset_univ _

@@ -42,7 +42,8 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- The numbers of the sets of pairs: `θ`, `β`, `C_J`, `C_α`, `c`, and the radii `ρ₀`, `ρ₁`; `ρ_{2,i} = cρ_{0,i}`; and the numbers `reg` of the regularity of the gauge fields in the layers. -/
+/-- The numbers of the sets of pairs: `θ`, `β`, `C_J`, `C_α`, `c`, and the radii `ρ₀`, `ρ₁`; `ρ_{2,i} = cρ_{0,i}`; the numbers `reg` of the regularity of the gauge fields in the layers, and the constant `Kreg` with which their
+currents are bounded by these numbers. -/
 structure StepRadii where
   θ : ℝ
   β : ℝ
@@ -52,6 +53,7 @@ structure StepRadii where
   ρ₀ : ℕ → ℝ
   ρ₁ : ℕ → ℝ
   reg : ℕ → ℝ
+  Kreg : ℝ
 
 namespace StepRadii
 
@@ -70,6 +72,7 @@ structure IsValid (ρ : StepRadii) (N L : ℕ) : Prop where
   ρ₀_nonneg : ∀ i, 0 ≤ ρ.ρ₀ i
   ρ₁_nonneg : ∀ i, 0 ≤ ρ.ρ₁ i
   reg_nonneg : ∀ i, 0 ≤ ρ.reg i
+  one_le_Kreg : 1 ≤ ρ.Kreg
   growth₀ : RadiusGrowth ρ.ρ₀
   growth₁ : RadiusGrowth ρ.ρ₁
   ρ₀_le : ∀ i, ρ.ρ₀ i ≤ ρ.Cα * ρ.ρ₁ i

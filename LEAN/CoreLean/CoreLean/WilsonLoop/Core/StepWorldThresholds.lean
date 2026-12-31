@@ -185,10 +185,10 @@ theorem exists_thresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] [Conne
   have pe : ∀ x y : ℝ, x * (Kτ * (Kα * y)) = x * (Kτ * Kα) * y := fun x y => by ring
   let T : ThresholdStage S D κ₀ b :=
     { E₀c := E₀c, cθ := c₀, ch := min c₀ ch₀, fR := 1, f := f, cρ := cρ, CJ := 1, Cα := Cα, r₀ := r₀, r₁ := r₀, cD := cD, K₁ := K₁, K₂ := K₂, B₀ := B₀, cmv := 1, Kα := Kα, Kτ := Kτ, τ := τ, a₈ := a₈, mv := mv
-      Kε := 16 * (Kτ * Kα) * f / cr, bP := bP, cr := cr, Da := 0, Rm := Rm
+      Kε := 16 * (Kτ * Kα) * f * (32 * Kτ) / cr, bP := bP, cr := cr, Da := 0, Rm := Rm
       E₀c_pos := hE₀c ▸ lt_max_of_lt_left one_pos, cθ_pos := hc₀, ch_pos := lt_min hc₀ hch₀, f_pos := hf0, cρ_pos := hcρ, r₀_pos := hr₀0, r₁_pos := hr₀0, cD_pos := hcD0, one_le_CJ := le_rfl
       valid_const :=
-        { half_le := le_rfl, lt_one := by norm_num, β_nonneg := by norm_num, β_le := by norm_num, one_le_CJ := le_rfl, one_le_Cα := le_rfl, c_nonneg := hcD0.le, ρ₀_nonneg := fun _ => hr₀0.le, ρ₁_nonneg := fun _ => hr₀0.le, reg_nonneg := fun _ => le_rfl
+        { half_le := le_rfl, lt_one := by norm_num, β_nonneg := by norm_num, β_le := by norm_num, one_le_CJ := le_rfl, one_le_Cα := le_rfl, c_nonneg := hcD0.le, ρ₀_nonneg := fun _ => hr₀0.le, ρ₁_nonneg := fun _ => hr₀0.le, reg_nonneg := fun _ => le_rfl, one_le_Kreg := le_rfl
           growth₀ := hgr, growth₁ := hgr, ρ₀_le := fun _ => (one_mul r₀).ge
           step := by show (13 + 3 * (1024 * (N : ℝ))) * 1 * 1 * cD ≤ 1 / 2 * (1 / 8) / 4; rw [← hn₀, hcD]; exact le_of_eq (by field_simp; norm_num)
           small := fun _ => le_of_eq (by show (L : ℝ) ^ 2 * (r₀ + r₀) = 1 / (512 * Real.sqrt N); rw [hr₀]; field_simp; norm_num) }

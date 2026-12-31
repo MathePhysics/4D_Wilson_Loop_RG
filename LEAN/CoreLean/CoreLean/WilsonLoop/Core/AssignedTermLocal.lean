@@ -16,8 +16,8 @@ domain of any linking. Only the extra part of the reading set needs a separate e
 
 @[expose] public section
 
-open Finset
-open scoped Classical Matrix.Norms.L2Operator
+open Finset Filter
+open scoped Classical Matrix.Norms.L2Operator Topology
 
 noncomputable section
 
@@ -98,7 +98,7 @@ section Coefficients
 
 variable [ConnectedSpace G.carrier] {t : CoreTerm C G n}
   {𝒳 : Finset (Finset (C.pi n t.label.ord_le).Idx)}
-  {A : TermPieceChain t.label G P 𝒳} {u : A.TermPiecePoint} {b : TermPieceReading N C}
+  {A : TermPieceChain t.label G P 𝒳} {u : A.TermPiecePoint} {b : A.PieceReading}
   {L : DensityCouplings N C} {F : ScaleForms N C.size} {p : t.Pending} {τ : t.label.TermIdx}
   {hn : n ≤ Φ.D₀.toSeqDom.k} {r : ℝ}
   {a c d B S : Finset (C.pi n t.label.ord_le).Idx}
@@ -283,17 +283,17 @@ theorem assignedShare_fields (X : ρ.treated)
       exact hg.separated hn _ (subset_enlargeIter 3 _ hx') x h (near_refl _ _)
     exact he.symm ▸ hm
 
-/-- Locality at a fixed reading of the third configuration, in the variables of the
-assigned domain. The inner continuation belongs to the data of its component. -/
+/-- Locality in the variables of the assigned domain, for readings which have the same values where the
+third configurations agree; the real pairs from which the values are continued agree in the same sense. The inner continuation belongs to the data of its component. -/
 theorem assignedShare_termPiece_congr [ConnectedSpace G.carrier]
     {A : TermPieceChain t.1.label G P ρ.treated} {u v : A.TermPiecePoint}
-    {b : TermPieceReading N C} {L : DensityCouplings N C}
+    {b b' : A.PieceReading} {L : DensityCouplings N C}
     {F : ScaleForms N C.size} {p : t.1.Pending} {τ : t.1.label.TermIdx}
     {hn : n ≤ Φ.D₀.toSeqDom.k} {r : ℝ}
     {a c d : Finset (C.pi n t.1.label.ord_le).Idx} (he : σ = pieceTriple a c d)
     (hD : A.D = B ∪ S) (hr : 1 < r) (H : u.IsPieceChain r) (H' : v.IsPieceChain r)
     (hT : Φ.ReadsTermPiece t.1 u b L F p τ hn r)
-    (hT' : Φ.ReadsTermPiece t.1 v b L F p τ hn r)
+    (hT' : Φ.ReadsTermPiece t.1 v b' L F p τ hn r) (hv : Φ.PieceValuesAgree t.1 u b L F p τ v b' r)
     (ht : ∀ s ∈ ParamExp.admissibleParams (innerCubes (fun X : ρ.treated ↦ X.val)) ![a, c, d] r,
       u.PieceFrameChange v (A.pieceStages σ 3) s)
     (k : ℕ) (hpair : PairFrame.SamePairOn G (C.spacing 0)
@@ -303,10 +303,13 @@ theorem assignedShare_termPiece_congr [ConnectedSpace G.carrier]
       (A.h𝒳 X hX).FieldsAgree A.hL (u.f X) (v.f X))
     (hi : ∀ X ∈ nearTreated ρ Y, ∀ b ∈ bondsIn ((C.pi n t.1.label.ord_le).unionSites X),
       b ∉ bondsIn (t.1.label.chainOuterRegion P.toOperationParams ρ.treated) →
-        u.inner b.1 b.2 = v.inner b.1 b.2) :
-    Φ.termPiece t.1 u b L F p τ a c d = Φ.termPiece t.1 v b L F p τ a c d := by
+        u.inner b.1 b.2 = v.inner b.1 b.2)
+    (hm : ∀ᶠ x in 𝓝 (0 : ℝ), (b.member x).AgreeOnPiece (b'.member x) (pieceTriple a c d) ∧
+      ∀ s ∈ ParamExp.admissibleParams (innerCubes (fun X : ρ.treated ↦ X.val)) ![a, c, d] r,
+        (b.member x).PieceFrameChange (b'.member x) (A.pieceStages (pieceTriple a c d) 3) s) :
+    Φ.termPiece t.1 u b L F p τ a c d = Φ.termPiece t.1 v b' L F p τ a c d := by
   subst σ
-  refine termPiece_congr hr H H' hT hT' ⟨hpair.mono ?_, ?_, ?_⟩ ht
+  refine termPiece_congr hr H H' hT hT' hv ⟨hpair.mono ?_, ?_, ?_⟩ ht hm
   · refine (unionSites_mono (H.geometry.pieceDomains_subset _).2.2.2.2).trans ?_
     rw [hD]
     exact assignedShare_support hg hR hy k

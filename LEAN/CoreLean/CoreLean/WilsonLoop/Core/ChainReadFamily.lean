@@ -46,7 +46,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : C
 theorem StepFrame.isReadPair_of_isExcessOn {Φ : StepFrame C G} (hΦ : Φ.HasClass) (hn : StepPairNums Φ) {ℓ : Label C n} {𝒬 : Finset (ℕ × Finset (Site C.size))} {j : ℕ} (hj : j ≤ n) (hjk : j ≤ Φ.D₀.toSeqDom.k) (hL : 28 ≤ C.L) (hN : 4 < C.size) (hβd : 0 ≤ Φ.Q₀.βd) {X : Finset (Site C.size)}
     {Ω : ℕ → Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))} {Y : Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))} (hΩ : Ω 0 = Set.univ) (hXY : C.toTorus (X ∩ ℓ.support) ⊆ Y) {U : Config N C.size}
     (hU : selfRoot Φ.c.hG Φ.D₀.toSeqDom j (fun l ↦ C.toTorus (ℓ.Ω l)) (C.toTorus (X ∩ ℓ.support)) (U.cast Φ.D₀.size_eq_N0) ∈ criticalRoots Φ.c.hG Φ.D₀.toSeqDom Φ.αr Φ.bases)
-    (hUl : IsLayerRegular Φ.c.hG Φ.D₀.toSeqDom (fun i ↦ Φ.ρ.factor (readSize n j) j i * Φ.ρ.reg i) (selfRoot Φ.c.hG Φ.D₀.toSeqDom j (fun l ↦ C.toTorus (ℓ.Ω l)) (C.toTorus (X ∩ ℓ.support)) (U.cast Φ.D₀.size_eq_N0)).P)
+    (hUl : IsLayerRegular Φ.c.hG Φ.D₀.toSeqDom Φ.ρ.Kreg (fun i ↦ Φ.ρ.factor (readSize n j) j i * Φ.ρ.reg i) (selfRoot Φ.c.hG Φ.D₀.toSeqDom j (fun l ↦ C.toTorus (ℓ.Ω l)) (C.toTorus (X ∩ ℓ.support)) (U.cast Φ.D₀.size_eq_N0)).P)
     (hreg : IsRegularIn Φ.c.hG Φ.D₀.toSeqDom Φ.τr j (fun l ↦ C.toTorus (ℓ.Ω l))
       (extSet Φ.D₀.toSeqDom (C.toScales.toTorus X) (24 * ((Φ.D₀.toSeqDom.L : ℝ) ^ Φ.D₀.toSeqDom.mM * sp Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.k j)) ∩ latSupport Φ.D₀.toSeqDom (Site.cast Φ.D₀.size_eq_N0 '' (ℓ.supportPlus : Set (Site C.size)))) (U.cast Φ.D₀.size_eq_N0))
     -- the room of the excess
@@ -117,7 +117,7 @@ theorem StepFrame.isReadPair_of_isExcessOn {Φ : StepFrame C G} (hΦ : Φ.HasCla
         rw [ite_eq_right hjn, readSize, ite_eq_right hjn]
         exact le_rfl
   have key : Φ.IsReadPair ℓ (readSize n j) (readRegions n j 𝒬) j X ((W Complex.I).cast Φ.D₀.size_eq_N0.symm) := by
-    refine Φ.isReadPair_of_family hΦ hn hj hjk (fun _ ↦ rfl) rfl hU hUl hreg hWa hEa hEr hE'' (fun y hy ↦ hH y hy _ fun b hb ↦ ?_) (fun y hy ↦ h𝔅 y hy _ fun b hb ↦ hW _ b hb) hroom fun μ x ↦ ?_
+    refine (Φ.isReadPair_of_family hΦ hn hj hjk (fun _ ↦ rfl) rfl hU hUl hreg hWa hEa hEr hE'' (fun y hy ↦ hH y hy _ fun b hb ↦ ?_) (fun y hy ↦ h𝔅 y hy _ fun b hb ↦ hW _ b hb) hroom fun μ x ↦ ?_).imp fun _ h ↦ h.1
     · have hb' : b.2.cast Φ.D₀.size_eq_N0 ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet Φ.D₀.toSeqDom (C.toTorus (X ∩ ℓ.support))) b.1 := (cast_mem_bondsOf_fineSet_iff (Φ.D₀.ef_preimage_toTorus (X ∩ ℓ.support))).2 hb
       exact ⟨(hE'' y hy).form_mem _ _ hb', by
         have h₂ := (hE'' y hy).a0_form_le hv (by exact ℓ.toDomainSeq.toSeqDom.Ω_zero) hb'

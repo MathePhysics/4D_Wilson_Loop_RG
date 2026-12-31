@@ -89,10 +89,24 @@ def consts (s : StepNumbers) (hα : ∀ i ≤ C.k, 0 < s.α₀ i ∧ 0 < s.α₁
   boxSmallness := s₀
 
 /-- The radii of the pairs of the constructions. -/
-abbrev rad (s : StepNumbers) : StepRadii := s.radii C.k T.f T.cρ (1 / 2) (1 / 8) T.CJ T.Cα T.cr
+abbrev rad (s : StepNumbers) : StepRadii := s.radii C.k T.f T.cρ (1 / 2) (1 / 8) T.CJ T.Cα (T.cr / (32 * T.Kτ)) (32 * T.Kτ)
 
-/-- The numbers of the regularity are at most the radii `ρ₁`. -/
-theorem reg_le_ρ₁ {s : StepNumbers} (hv : (T.rad s).IsValid N C.L) (l : ℕ) : (T.rad s).reg l ≤ (T.rad s).ρ₁ l := by
+theorem Kτ_pos : 0 < T.Kτ := T.Kτ_eq ▸ zero_lt_one.trans_le S.roots.2.1
+
+theorem one_le_Kreg : 1 ≤ 32 * T.Kτ := by
+  have h : 1 ≤ T.Kτ := T.Kτ_eq ▸ S.roots.2.1
+  linarith only [h]
+
+/-- The bounds of the currents of the gauge fields of the pairs in the layers, `32K_τ` times the numbers `reg`. -/
+def regJ (s : StepNumbers) (l : ℕ) : ℝ := T.cr * (s.α₀ (min l C.k) / T.f)
+
+theorem Kreg_mul_reg (s : StepNumbers) (l : ℕ) : (T.rad s).Kreg * (T.rad s).reg l = T.regJ s l := by
+  have h : 32 * T.Kτ ≠ 0 := (mul_pos (by norm_num) T.Kτ_pos).ne'
+  show 32 * T.Kτ * (T.cr / (32 * T.Kτ) * (s.α₀ (min l C.k) / T.f)) = T.cr * (s.α₀ (min l C.k) / T.f)
+  rw [← mul_assoc, mul_div_cancel₀ _ h]
+
+/-- The bounds of the currents are at most the radii `ρ₁`. -/
+theorem regJ_le_ρ₁ {s : StepNumbers} (hv : (T.rad s).IsValid N C.L) (l : ℕ) : T.regJ s l ≤ (T.rad s).ρ₁ l := by
   have h1 := mul_le_mul_of_nonneg_left (hv.ρ₀_le l) T.cr_pos.le
   have h2 := mul_le_mul_of_nonneg_right T.cr_Cα (hv.ρ₁_nonneg l)
   change T.cr * (T.rad s).ρ₀ l ≤ T.cr * (T.Cα * (T.rad s).ρ₁ l) at h1
@@ -108,8 +122,8 @@ def spaces (s : StepNumbers) (𝓕 : RelicClasses N C) (nb : BaseNumbers) : Dens
   layerPairs j Ω Y a₀ a₁ := layerPairSpace (pd S) Ω j Y a₀ a₁
   derivedOver j hj := torusOver (.torus C.toScales C.eM C.eM_le_mT 27 C.k le_rfl) hj
     (orbitOver ((pd S).setting.pair.transport (DomainSeq.torus C.toScales C.eM C.eM_le_mT 27 C.k le_rfl).toSeqDom rfl rfl (pd S).setting.pair.mc_le) (T.rad s) T.r₀ T.r₁ T.cD
-      (stepRoots S.hG (DomainSeq.torus C.toScales C.eM C.eM_le_mT 27 C.k le_rfl).toSeqDom (fun l => T.Kα * s.ε (min l C.k)) (rootBases S.K S.hr S.hG nb (T.rad s).reg (.torus C.toScales C.eM C.eM_le_mT 27 C.k le_rfl)))
-      (stepRoots S.hG (DomainSeq.torus C.toScales C.eM C.eM_le_mT 27 C.k le_rfl).toSeqDom (fun l => T.Kα * s.ε (min l C.k)) (rootBases S.K S.hr S.hG nb (T.rad s).reg (.torus C.toScales C.eM C.eM_le_mT 27 C.k le_rfl))) j S.ᾱ₀ S.ᾱ₁)
+      (stepRoots S.hG (DomainSeq.torus C.toScales C.eM C.eM_le_mT 27 C.k le_rfl).toSeqDom (fun l => T.Kα * s.ε (min l C.k)) (rootBases S.K S.hr S.hG nb (T.rad s).Kreg (T.rad s).reg (.torus C.toScales C.eM C.eM_le_mT 27 C.k le_rfl)))
+      (stepRoots S.hG (DomainSeq.torus C.toScales C.eM C.eM_le_mT 27 C.k le_rfl).toSeqDom (fun l => T.Kα * s.ε (min l C.k)) (rootBases S.K S.hr S.hG nb (T.rad s).Kreg (T.rad s).reg (.torus C.toScales C.eM C.eM_le_mT 27 C.k le_rfl))) j S.ᾱ₀ S.ᾱ₁)
   relicFamilies := 𝓕
   relicNumber q := relicCount C s.ĝ q.1
 
@@ -132,7 +146,7 @@ def frame (s : StepNumbers) (hα : ∀ i ≤ C.k, 0 < s.α₀ i ∧ 0 < s.α₁ 
   αr l := T.Kα * s.ε (min l C.k)
   Da := T.Da
   θmv m := T.cmv * s.α₀ (min m C.k)
-  τr := (T.rad s).reg
+  τr := T.regJ s
   K₁ := T.K₁
   K₂ := T.K₂
   δd j := 2 * (C.L : ℝ) ^ 2 * (1 + s.κs) * s.ε j
@@ -175,7 +189,7 @@ structure Facts (s : StepNumbers) : Prop where
   thr_sharp : ∀ n < C.k, 2 ^ 11 * epsHm S.𝔫.cA (2 * S.E₀) ((1 + 2 ^ 11 * ((C.L : ℝ) ^ C.eM) ^ 8 * (3 / 5 * (5 / 3 * s.ϑ n / s.g n)) ^ 2) * (S.𝔫.C₁₀ * (5 / 3 * s.ϑ n) * ((C.L : ℝ) ^ C.eM) ^ S.𝔫.q))
     κ C.L ((C.L : ℝ) ^ C.eM) (3 / 5 * (5 / 3 * s.ϑ n / s.g n)) 0 ≤ PolymerGrid.c7 * Real.exp (-(15 / 4 * κ))
   created : T.created.HasNums s C S.hG
-  sets : ∀ n < C.k, ∀ {S' : SeqDom}, S'.L = C.L → S'.mM = C.eM → SetsInSpaces N S' n S.mB (21 * S.R₀.L) S.c₅ S.cdl S.Crm (T.rad s) (T.rad s).reg
+  sets : ∀ n < C.k, ∀ {S' : SeqDom}, S'.L = C.L → S'.mM = C.eM → SetsInSpaces N S' n S.mB (21 * S.R₀.L) S.c₅ S.cdl S.Crm (T.rad s) (T.regJ s)
     (T.fR / 4 * s.α₀ (n + 1)) (T.fR / 4 * s.α₁ (n + 1)) (T.cρ * (s.α₀ n / T.f) / 2)
   γ_half : ∀ j ≤ C.k, 1 ≤ logInv (s.ĝ j)
   depth : ∀ j n, j ≤ n → n ≤ C.k → ∀ {R : CollectionRadii}, R.ρ₀ j = s.α₀ j / T.f → R.ρ₁ j = s.α₁ j / T.f → R.ρ₂ j = T.cρ * R.ρ₀ j → n - j < R.depth C j →
@@ -377,14 +391,17 @@ theorem αr_pos (l : ℕ) : 0 < T.Kα * s.ε (min l C.k) := mul_pos T.Kα_pos (h
 include hF in
 theorem αr_le (l : ℕ) : T.Kα * s.ε (min l C.k) ≤ T.Kα * T.τ := mul_le_mul_of_nonneg_left (hF.le _ (min_le_right _ _)).2.1 T.Kα_pos.le
 
-theorem Kτ_pos : 0 < T.Kτ := T.Kτ_eq ▸ zero_lt_one.trans_le S.roots.2.1
+include hF in
+/-- The numbers `reg` are positive. -/
+theorem reg_pos (l : ℕ) : 0 < (T.rad s).reg l :=
+  mul_pos (div_pos T.cr_pos (mul_pos (by norm_num) T.Kτ_pos)) (div_pos (hF.pos _ (min_le_right _ _)).2.2.2.2.1 T.f_pos)
 
 include hF in
-/-- The numbers `reg` are positive, and at most `K_τK_ατ`. -/
-theorem reg_pos (l : ℕ) : 0 < (T.rad s).reg l := mul_pos T.cr_pos (div_pos (hF.pos _ (min_le_right _ _)).2.2.2.2.1 T.f_pos)
+/-- The bounds of the currents are positive, and at most `K_τK_ατ`. -/
+theorem regJ_pos (l : ℕ) : 0 < T.regJ s l := mul_pos T.cr_pos (div_pos (hF.pos _ (min_le_right _ _)).2.2.2.2.1 T.f_pos)
 
 include hF in
-theorem reg_le (l : ℕ) : (T.rad s).reg l ≤ T.Kτ * (T.Kα * T.τ) := by
+theorem regJ_le (l : ℕ) : T.regJ s l ≤ T.Kτ * (T.Kα * T.τ) := by
   have h := (hF.pos _ (min_le_right l C.k)).2.2.2.2.1.le
   have h1 : s.α₀ (min l C.k) / T.f ≤ T.τ := (div_le_self h T.one_le_f).trans (hF.le _ (min_le_right l C.k)).2.2.2.1
   exact (mul_le_mul T.cr_le h1 (div_nonneg h T.f_pos.le) (mul_pos T.Kτ_pos T.Kα_pos).le).trans_eq (mul_assoc _ _ _)
@@ -395,13 +412,14 @@ theorem critical_le (l : ℕ) : T.Kτ * (T.Kα * s.ε (min l C.k)) ≤ 1 / 16 * 
   have h0 := (hF.pos _ (min_le_right l C.k)).2.2.1
   have h1 := mul_le_mul_of_nonneg_right T.Kε_ge h0.le
   have h2 := mul_le_mul_of_nonneg_left (hF.ε_le _ (min_le_right l C.k)) T.cr_pos.le
-  show _ ≤ 1 / 16 * (T.cr * (s.α₀ (min l C.k) / T.f))
-  rw [← mul_div_assoc, ← mul_div_assoc, le_div_iff₀ T.f_pos]
+  have h32 : 0 < 32 * T.Kτ := mul_pos (by norm_num) T.Kτ_pos
+  show _ ≤ 1 / 16 * (T.cr / (32 * T.Kτ) * (s.α₀ (min l C.k) / T.f))
+  rw [div_mul_div_comm, ← mul_div_assoc, le_div_iff₀ (mul_pos h32 T.f_pos)]
   linarith only [h1, h2]
 
 include hF in
-/-- The numbers `reg` are small against the radii `ρ₀`. -/
-theorem reg_CJ_le (l : ℕ) : 16 * T.CJ * (T.rad s).reg l ≤ (T.rad s).ρ₀ l := by
+/-- The bounds of the currents are small against the radii `ρ₀`. -/
+theorem regJ_CJ_le (l : ℕ) : 16 * T.CJ * T.regJ s l ≤ (T.rad s).ρ₀ l := by
   have h := mul_le_mul_of_nonneg_right T.cr_CJ (div_pos (hF.pos _ (min_le_right l C.k)).2.2.2.2.1 T.f_pos).le
   show 16 * T.CJ * (T.cr * (s.α₀ (min l C.k) / T.f)) ≤ s.α₀ (min l C.k) / T.f
   linarith only [h]
@@ -409,16 +427,19 @@ theorem reg_CJ_le (l : ℕ) : 16 * T.CJ * (T.rad s).reg l ≤ (T.rad s).ρ₀ l 
 include hF in
 /-- The properties of the roots of the frame. -/
 theorem roots_spec : (HasRegularRoots S.hG ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E).roots (fun j =>
-    (21 * S.R₀.L * C.L ^ S.mB : ℕ) * sp C.L C.k j) (T.rad s).reg) ∧
-    (∀ rt ∈ ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E).roots, IsLayerRegular S.hG E.toSeqDom (T.rad s).reg rt.P) ∧
-    (∀ rt ∈ ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E).criticalFields, IsLayerRegular S.hG E.toSeqDom (fun l => 1 / 16 * (T.rad s).reg l) rt.P) ∧
+    (21 * S.R₀.L * C.L ^ S.mB : ℕ) * sp C.L C.k j) (T.regJ s)) ∧
+    (∀ rt ∈ ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E).roots, IsLayerRegular S.hG E.toSeqDom (T.rad s).Kreg (T.rad s).reg rt.P) ∧
+    (∀ rt ∈ ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E).criticalFields, IsLayerRegular S.hG E.toSeqDom (T.rad s).Kreg (fun l => 1 / 16 * (T.rad s).reg l) rt.P) ∧
     IsRootClass ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E).Q₀ (T.rad s)
         ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E).roots ∅ := by
   obtain ⟨-, -, H⟩ := S.roots
   have hc : ∀ l, S.Kroot * (T.Kα * s.ε (min l C.k)) ≤ 1 / 16 * (T.rad s).reg l := fun l => T.Kτ_eq ▸ T.critical_le hF l
-  obtain ⟨h1, h2, h4, h3⟩ := H E.toSeqDom S.L_eq (T.αr_mono hF) (T.αr_pos hF 0).le ((T.αr_le hF C.k).trans T.root_le) (rootBases S.K S.hr S.hG nb (T.rad s).reg E)
-    fun l => (hc l).trans (mul_le_of_le_one_left (T.reg_pos hF l).le (by norm_num))
-  refine ⟨h1 (R₁ := 21 * S.R₀.L) (m₁ := S.mB) ?_, h2, fun r hr => (h4 r hr).mono fun l _ => hc l, h3 hF.valid fun l _ => T.reg_CJ_le hF l⟩
+  obtain ⟨h1, h2, h4, h3⟩ := H E.toSeqDom S.L_eq (T.αr_mono hF) (T.αr_pos hF 0).le ((T.αr_le hF C.k).trans T.root_le) (rootBases S.K S.hr S.hG nb (T.rad s).Kreg (T.rad s).reg E)
+    T.one_le_Kreg fun l => (hc l).trans (mul_le_of_le_one_left (T.reg_pos hF l).le (by norm_num))
+  have hJ : (fun l => (T.rad s).Kreg * (T.rad s).reg l) = T.regJ s := funext (T.Kreg_mul_reg s)
+  have h0 : ∀ l, 0 ≤ 1 / 16 * (T.rad s).reg l := fun l => mul_nonneg (by norm_num) (T.reg_pos hF l).le
+  refine ⟨hJ ▸ h1 (R₁ := 21 * S.R₀.L) (m₁ := S.mB) ?_, h2, fun r hr => ((h4 r hr).mono fun l _ => hc l).mono_const T.one_le_Kreg fun l _ => h0 l,
+    h3 hF.valid fun l _ => (congrArg (16 * T.CJ * ·) (T.Kreg_mul_reg s l)).trans_le (T.regJ_CJ_le hF l)⟩
   have h5 := S.box_lt
   rw [← S.L_eq] at h5 ⊢
   have h6 : 1 * (21 * C.L * C.L ^ S.mB) ≤ C.L * (21 * C.L * C.L ^ S.mB) := Nat.mul_le_mul_right _ C.L_pos
@@ -433,7 +454,7 @@ theorem classNums (hsize : 20 * C.M * C.L ^ C.k < C.size) : ClassNums
   one_le_eM := by have := S.eMc_le; omega
   size := hsize
   valid := hF.valid
-  valid_const := { T.valid_const with reg_nonneg := fun l => (T.reg_pos hF l).le }
+  valid_const := { T.valid_const with reg_nonneg := fun l => (T.reg_pos hF l).le, one_le_Kreg := T.one_le_Kreg }
   ᾱ₀_pos := S.ᾱ₀_pos
   ᾱ₁_pos := S.ᾱ₁_pos
   ᾱ₀_le := T.ᾱ₀_le
@@ -495,8 +516,8 @@ def pairNums (hk1 : 1 ≤ C.k) : StepPairNums ((T.frame s hα 𝓕 ℓr op s₀ 
       _ ≤ T.fR / 4 * a := (one_mul _).trans_le (hq ha)
       _ = 1 / 4 * (T.fR * a) := by ring
       _ < _ := mul_lt_mul_of_pos_right (by unfold layerFactor; linarith only [w0]) (mul_pos hfR ha)
-  have ht0 := T.reg_pos hF
-  have htle := T.reg_le hF
+  have ht0 := T.regJ_pos hF
+  have htle := T.regJ_le hF
   obtain ⟨hreg, hlay, hcr, hcl⟩ := T.roots_spec hF hα 𝓕 ℓr E
   obtain ⟨n1, n2, n3, n4, n5, n6, n7⟩ := T.rep_le
   have hL0 : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
@@ -518,8 +539,9 @@ def pairNums (hk1 : 1 ≤ C.k) : StepPairNums ((T.frame s hα 𝓕 ℓr op s₀ 
       ρ₂_pos := fun n hn => mul_pos T.cρ_pos (div_pos (hF.pos _ (min_le_right n C.k)).2.2.2.2.1 hf)
       θmv_nonneg := fun m => mul_nonneg T.cmv_pos.le (hF.pos _ (min_le_right m C.k)).2.2.2.2.1.le
       roots_regular := hlay
+      Kreg_le := fun l => (T.Kreg_mul_reg s l).le
       criticalFields_regular := hcr
-      τr_le := fun l _ => T.reg_CJ_le hF l
+      τr_le := fun l _ => T.regJ_CJ_le hF l
       roots_rep := fun rt hrt j Ω X hj hjk hb hint => by
         have hU : ∀ μ x, rt.P.U μ x ∈ G.carrier := fun μ x => by
           have h := (hcl.real_mem rt hrt μ x).1
@@ -565,7 +587,7 @@ def pairNums (hk1 : 1 ≤ C.k) : StepPairNums ((T.frame s hα 𝓕 ℓr op s₀ 
         fun l hl => by
           have hlk := hl.trans hjk
           have h1 : s.α₀ (min (l - 1) C.k) / T.f ≤ s.α₀ (min l C.k) / T.f := div_le_div_of_nonneg_right (hF.mono_α _ _ (min_le_min_right _ (Nat.sub_le _ _)) (min_le_right _ _)).1 hf.le
-          have h3 : S.Cgau * (T.rad s).reg (l - 1) ≤ 1 / 2 * (s.α₀ (min l C.k) / T.f) := by
+          have h3 : S.Cgau * T.regJ s (l - 1) ≤ 1 / 2 * (s.α₀ (min l C.k) / T.f) := by
             have h2 := mul_le_mul_of_nonneg_right T.cr_gau (div_pos (hF.pos _ (min_le_right (l - 1) C.k)).2.2.2.2.1 hf).le
             show S.Cgau * (T.cr * (s.α₀ (min (l - 1) C.k) / T.f)) ≤ _
             linarith only [h1, h2]
@@ -620,7 +642,7 @@ include hF in
 /-- **The numbers of the new `𝐑`-terms.** -/
 def newRNums (_hs : s.IsAdmissible { D with γ := γ, γ_pos := hγ } C) : StepRNumbers
     ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E) S.conn S.R₀ S.P₀ S.good S.𝔫 S.F
-    (2 * S.E₀) S.cloc S.r₀R S.c₅ S.cdl S.Crm S.mB (21 * S.R₀.L) (T.rad s).reg := by
+    (2 * S.E₀) S.cloc S.r₀R S.c₅ S.cdl S.Crm S.mB (21 * S.R₀.L) (T.regJ s) := by
   have hL := S.L_eq
   have hL1 : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
   have hmw : S.𝔫.mw ≤ C.eM := by

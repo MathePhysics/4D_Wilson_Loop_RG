@@ -37,17 +37,21 @@ namespace StepFrame
 
 variable (Φ : StepFrame C G)
 
-/-- **The configuration `R` with its current is read by a term of the scale `j`** with the support `X` and the label `ℓ`: over `X ∩ W` it is the pair `(R, J(R))` of a pair with the domains
+/-- **The configuration `R` with its current is read by a term of the scale `j` through the pair `P`**, with the support `X` and the label `ℓ`: over `X ∩ W` it is the pair `(R, J(R))` of the pair `P` with the domains
 `Ω_l`, `l ≤ j`, of the label, which is joined to real pairs in the set of the size `s`, whose gauge field is regular near `X`, and which leaves the room of a rotation near the anchors of the
 regions `𝒬`. -/
-def IsReadPair (ℓ : Label C n) (s : PairSize) (𝒬 : Finset (ℕ × Finset (Site C.size))) (j : ℕ) (X : Finset (Site C.size)) (R : Config N C.size) : Prop :=
-  ∃ P : PairData Φ.D₀.toSeqDom N, P.j = j ∧ (∀ l ≤ j, P.Ω l = C.toScales.toTorus (ℓ.Ω l)) ∧ P.X = C.toScales.toTorus (X ∩ ℓ.support) ∧ PairData.IsJoined Φ.Q₀ Φ.ρ Φ.roots s P ∧
+abbrev ReadsPairData (ℓ : Label C n) (s : PairSize) (𝒬 : Finset (ℕ × Finset (Site C.size))) (j : ℕ) (X : Finset (Site C.size)) (R : Config N C.size) (P : PairData Φ.D₀.toSeqDom N) : Prop :=
+  P.j = j ∧ (∀ l ≤ j, P.Ω l = C.toScales.toTorus (ℓ.Ω l)) ∧ P.X = C.toScales.toTorus (X ∩ ℓ.support) ∧ PairData.IsJoined Φ.Q₀ Φ.ρ Φ.roots s P ∧
     IsRegularIn Φ.c.hG Φ.D₀.toSeqDom Φ.τr j P.Ω
       (extSet Φ.D₀.toSeqDom (C.toScales.toTorus X) (24 * ((Φ.D₀.toSeqDom.L : ℝ) ^ Φ.D₀.toSeqDom.mM * sp Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.k j)) ∩
         latSupport Φ.D₀.toSeqDom (Site.cast Φ.D₀.size_eq_N0 '' (ℓ.supportPlus : Set (Site C.size)))) P.U ∧
     P.HasRoom Φ.Q₀ Φ.ρ n (Φ.ρ.θ * Φ.ρ.β / 8) {z | ∃ q ∈ 𝒬, z ∈ anchorSites Φ.D₀ Φ.Da q} ∧
     (∀ b ∈ bondsIn (X ∩ ℓ.support), R b.1 b.2 = P.Ub b.1 (b.2.cast Φ.D₀.size_eq_N0)) ∧
     ∀ b ∈ innerBondsIn (X ∩ ℓ.support), current (C.spacing 0 : ℂ) Φ.c.hG R b.1 b.2 = P.J b.1 (b.2.cast Φ.D₀.size_eq_N0)
+
+/-- **The configuration `R` with its current is read by a term of the scale `j`** with the support `X` and the label `ℓ`, through some pair. -/
+def IsReadPair (ℓ : Label C n) (s : PairSize) (𝒬 : Finset (ℕ × Finset (Site C.size))) (j : ℕ) (X : Finset (Site C.size)) (R : Config N C.size) : Prop :=
+  ∃ P : PairData Φ.D₀.toSeqDom N, Φ.ReadsPairData ℓ s 𝒬 j X R P
 
 variable {Φ}
 
@@ -159,7 +163,7 @@ structure ReadsOldTerms (t : CoreTerm C G n) (hn : n ≤ Φ.D₀.toSeqDom.k) (Y�
     Φ.IsReadPair t.label (readSize n (t.familyData Φ.D₀ hn i).j) (readRegions n (t.familyData Φ.D₀ hn i).j (t.familyData Φ.D₀ hn i).regions) (t.familyData Φ.D₀ hn i).j ((t.familyData Φ.D₀ hn i).B.support (t.familyData Φ.D₀ hn i).X) R
   rTerm : ∀ i ∈ t.action.rIdx t.label Φ.D₀ hn, (t.action.R i.1 ((Nat.lt_succ_iff.1 i.1.2).trans hn)).sites i.2 ⊆ Y₁ →
     Φ.IsReadPair t.label (readSize n i.1) ∅ i.1 ((t.action.R i.1 ((Nat.lt_succ_iff.1 i.1.2).trans hn)).sites i.2) R
-  regular : ∀ j (hj : j ≤ n), 1 ≤ j → ∀ X : Finset (C.pi j (hj.trans hn)).Idx, IsConn X → (C.pi j (hj.trans hn)).unionSites X ⊆ t.label.innerΛ j (hj.trans hn) → (C.pi j (hj.trans hn)).unionSites X ⊆ Y₁ →
+  regular : ∀ j (hj : j ≤ n), 1 ≤ j → ∀ X : Finset (C.pi j (hj.trans hn)).Idx, IsConn X → (C.pi j (hj.trans hn)).unionSites X ⊆ t.label.Λ j → (C.pi j (hj.trans hn)).unionSites X ⊆ Y₁ →
     Φ.IsReadPair t.label (readSize n j) ∅ j ((C.pi j (hj.trans hn)).unionSites X) R
 
 /-- **The boundary and relic terms of a fresh density are defined at a configuration which they read**: those of the scales `j ≤ n` by the clause of a density on the smaller sets, and those of the scale

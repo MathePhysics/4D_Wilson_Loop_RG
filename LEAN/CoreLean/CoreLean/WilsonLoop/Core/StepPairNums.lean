@@ -39,9 +39,10 @@ structure StepPairNums (Φ : StepFrame C G) where
   ρ₂_pos : ∀ n < C.k, 0 < Φ.ρ.ρ₂ n
   θmv_nonneg : ∀ m, 0 ≤ Φ.θmv m
   /-- The gauge fields of the roots are regular in the layers, with constants which are small against the radii. -/
-  roots_regular : ∀ r ∈ Φ.roots, IsLayerRegular Φ.c.hG Φ.D₀.toSeqDom Φ.τr r.P
+  roots_regular : ∀ r ∈ Φ.roots, IsLayerRegular Φ.c.hG Φ.D₀.toSeqDom Φ.ρ.Kreg Φ.ρ.reg r.P
+  Kreg_le : ∀ l, Φ.ρ.Kreg * Φ.ρ.reg l ≤ Φ.τr l
   /-- Those of the backgrounds and of the minimal configurations for small data are regular with room for the smallest factor of the layers. -/
-  criticalFields_regular : ∀ r ∈ Φ.criticalFields, IsLayerRegular Φ.c.hG Φ.D₀.toSeqDom (fun l => 1 / 16 * Φ.ρ.reg l) r.P
+  criticalFields_regular : ∀ r ∈ Φ.criticalFields, IsLayerRegular Φ.c.hG Φ.D₀.toSeqDom Φ.ρ.Kreg (fun l => 1 / 16 * Φ.ρ.reg l) r.P
   τr_le : ∀ l ≤ C.k, 16 * Φ.ρ.CJ * Φ.τr l ≤ Φ.ρ.ρ₀ l
   /-- **The gauge fields of the roots are representatives over themselves** on the interior domains of the scales `j ≥ 1` (`lem:regular-membership`, `exists_currentPair_rep`). -/
   roots_rep : ∀ r ∈ Φ.roots, ∀ {j : ℕ} {Ω : ℕ → Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))} {X : Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))}, 1 ≤ j → j ≤ C.k → IsBelow r.P j Ω X →

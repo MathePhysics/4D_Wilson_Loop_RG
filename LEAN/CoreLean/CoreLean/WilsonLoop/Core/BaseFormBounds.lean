@@ -86,12 +86,12 @@ end IsBaseForm
 /-- **The base of a pair** (`def:evaluation-pairs`): the base of the root `r` is `e^{ia₀𝐒}U` on the bonds of the domain of the pair, with the form `𝐒` which the pair carries, and `𝐒` has the bounds of the first form of the explicit conditions for the size `s`, with the Hölder bound of the exponent `(1 + β_d)/2`; and the gauge field `U` is regular in the layers of the label, with the numbers `reg` of the radii and the same factors.  Over a chain both add to the bounds of its argument. -/
 structure Root.HasBaseForm (βd : ℝ) (ρ : StepRadii) (s : PairSize) (r : Root S N) (hG : G.LieInput) (p : PairData S N × BaseForms N S) : Prop where
   form : IsBaseForm G ((1 + βd) / 2) p.1.Ω p.1.j p.1.X (fun i => ρ.factor s p.1.j i * ρ.ρ₁ i) r.W p.1.U p.2.base
-  regular : IsLayerRegular hG S (fun i => ρ.factor s p.1.j i * ρ.reg i) p.1
+  regular : IsLayerRegular hG S ρ.Kreg (fun i => ρ.factor s p.1.j i * ρ.reg i) p.1
 
 variable {hG : G.LieInput} {βd : ℝ} {ρ : StepRadii} {s : PairSize} {r r' : Root S N} {p p' : PairData S N × BaseForms N S}
 
 /-- A root whose base is the gauge field has the form zero.  Its gauge field has to be regular with room for the smallest factor. -/
-theorem Root.hasBaseForm_zero (hρ : ρ.IsValid N S.L) (hW : r.W = p.1.U) (hB : p.2.base = 0) (hreg : IsLayerRegular hG S (fun i => 1 / 16 * ρ.reg i) p.1) : r.HasBaseForm βd ρ s hG p := by
+theorem Root.hasBaseForm_zero (hρ : ρ.IsValid N S.L) (hW : r.W = p.1.U) (hB : p.2.base = 0) (hreg : IsLayerRegular hG S ρ.Kreg (fun i => 1 / 16 * ρ.reg i) p.1) : r.HasBaseForm βd ρ s hG p := by
   refine ⟨?_, hreg.mono fun i hi => mul_le_mul_of_nonneg_right (hρ.factor_mem s hi).1 (hρ.reg_nonneg i)⟩
   rw [hB]
   exact .zero hW fun i hi => hρ.factor_mul_nonneg s hi (hρ.ρ₁_nonneg i)

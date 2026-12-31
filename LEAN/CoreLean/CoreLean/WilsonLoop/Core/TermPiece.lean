@@ -9,16 +9,17 @@ public import CoreLean.WilsonLoop.Core.ThirdPairRead
 # The pieces of a term of the old label
 
 Core, `def:term-pieces`, `lem:term-pieces`(i)–(iii), `prop:r-local-terms`(i)–(iii).
-The three expansions use one reading of the third configuration at a fixed pair. The
-representative and the boundary field are supplied by the reading, including the data of the
-plain chain when needed. The hypotheses on holomorphy and the bound concern the unexpanded
+The three expansions use the readings of the third configurations at a fixed pair
+(`Label.TermPieceChain.PieceReading`). The representative and the boundary field are supplied by the
+reading, including the data of the plain chain when needed; readings of one configuration have the
+same value by continuation from the real pairs (`StepFrame.PieceValuesAgree`). The hypotheses on holomorphy and the bound concern the unexpanded
 term. The statements apply to all six summands of `Label.TermIdx`.
 -/
 
 @[expose] public section
 
-open Finset Metric Function
-open scoped Matrix.Norms.L2Operator
+open Finset Metric Function Filter
+open scoped Matrix.Norms.L2Operator Topology
 
 noncomputable section
 
@@ -146,6 +147,13 @@ The transformation `t` of the third configuration acts on the left. -/
 structure TermPieceReading (N : ℕ) (C : CubeSystem) extends TermPieceRead N C where
   inputRotation : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ := 1
 
+/-- **The readings of the third configurations of a chain** (Core, `def:term-pieces`(iii)). The transformation `t` with `c₁ = R^{t⁻¹}` is formed from the frames, so that the reading depends on the
+domains and on the parameters. The points `member x`, for `x` near zero, are the real pairs from which the pair of the chain is continued: two readings of one configuration have the same value, if the
+configurations agree at these points as well. -/
+structure Label.TermPieceChain.PieceReading (A : TermPieceChain ℓ G P 𝒳) where
+  member : ℝ → A.TermPiecePoint
+  read : ℓ.ChainDomains → (Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) → TermPieceReading N C
+
 /-- Read the boundary families at rotation `w` when `termValue` supplies the identity
 (Core, `def:term-pieces`(iii)). The other families and the supports are unchanged. -/
 def TermAction.withPieceRotation {Q : Type*} (T : TermAction N C Q)
@@ -170,7 +178,7 @@ namespace StepFrame
 
 variable (Φ : StepFrame C G) (t : CoreTerm C G n) {P : ROperationParams}
   {𝒳 : Finset (Finset (C.pi n t.label.ord_le).Idx)}
-  {A : TermPieceChain t.label G P 𝒳} (u : A.TermPiecePoint) (b : TermPieceReading N C)
+  {A : TermPieceChain t.label G P 𝒳} (u : A.TermPiecePoint) (b : A.PieceReading)
   (L : DensityCouplings N C) (F : ScaleForms N C.size) (p : t.Pending) (τ : t.label.TermIdx)
 
 
@@ -178,8 +186,19 @@ variable (Φ : StepFrame C G) (t : CoreTerm C G n) {P : ROperationParams}
 representative is formed by `TermAction.termValue`. -/
 def termPieceFunction (D : t.label.ChainDomains) (s : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) : ℂ :=
   let U := u.pieceThird D s
-  (t.action.withPieceRotation (b.gauge U * b.inputRotation)).termValue L (C.spacing 0)
-    Φ.c.hG (b.pieceRep U) F p (b.boundary U) τ
+  let q := b.read D s
+  (t.action.withPieceRotation (q.gauge U * q.inputRotation)).termValue L (C.spacing 0)
+    Φ.c.hG (q.pieceRep U) F p (q.boundary U) τ
+
+/-- **Two readings have the same values** where the third configurations agree, at the pair and at the real pairs from which it is continued (Core, `def:term-pieces`(iii): the value agrees on the real
+family and hence by continuation). -/
+def PieceValuesAgree (v : A.TermPiecePoint) (b' : A.PieceReading) (r : ℝ) : Prop :=
+  ∀ D, A.IsPieceStage D → ∀ D', A.IsPieceStage D' →
+    ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) r,
+    ∀ s' ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) r,
+      u.pieceThird D s = v.pieceThird D' s' →
+      (∀ᶠ x in 𝓝 (0 : ℝ), (b.member x).pieceThird D s = (b'.member x).pieceThird D' s') →
+      Φ.termPieceFunction t u b L F p τ D s = Φ.termPieceFunction t v b' L F p τ D' s'
 
 /-- The piece on its own four domains (Core, `def:term-pieces`(iii)). -/
 def termPiece (σ₁ σ₂ σ₃ : Finset (C.pi n t.label.ord_le).Idx) : ℂ :=
@@ -190,11 +209,14 @@ def termPiece (σ₁ σ₂ σ₃ : Finset (C.pi n t.label.ord_le).Idx) : ℂ :=
 The terms are read on `D_*`, not on all of `Y₁`: the membership of the pair is known at a
 distance from the boundary of `Y₁` only (Core, `prop:membership-chain`). The analytic input is the holomorphy of the old term on these families. -/
 structure ReadsTermPiece (hn : n ≤ Φ.D₀.toSeqDom.k) (r : ℝ) : Prop where
+  chain : ∀ᶠ x in 𝓝 (0 : ℝ), (b.member x).IsPieceChain r
+  compatible : ∀ᶠ x in 𝓝 (0 : ℝ), ∀ D, A.IsPieceStage D → (b.member x).PieceCompatible D r
+  values : Φ.PieceValuesAgree t u b L F p τ u b r
   reads : ∀ D, A.IsPieceStage D → ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) r,
-    Φ.ReadsOldTerms t hn A.readSites (b.pieceRep (u.pieceThird D s))
+    Φ.ReadsOldTerms t hn A.readSites ((b.read D s).pieceRep (u.pieceThird D s))
   analytic : ∀ D, A.IsPieceStage D →
     (∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) r,
-      Φ.ReadsOldTerms t hn A.readSites (b.pieceRep (u.pieceThird D s))) →
+      Φ.ReadsOldTerms t hn A.readSites ((b.read D s).pieceRep (u.pieceThird D s))) →
     AnalyticOnNhd ℂ (Φ.termPieceFunction t u b L F p τ D) (ball 0 r)
 
 variable {Φ t u b L F p τ}
@@ -225,11 +247,13 @@ variable [ConnectedSpace G.carrier]
 arbitrary frame of the evaluation pair. -/
 theorem sum_termPiece_at_rep {hn : n ≤ Φ.D₀.toSeqDom.k} {r : ℝ} (hr : 1 < r)
     (H : u.IsPieceChain r) (hT : Φ.ReadsTermPiece t u b L F p τ hn r)
-    {U₃ U₂ U₀ : GField G C.size} (hU : u.AtMembers U₃ U₂ U₀) :
+    {U₃ U₂ U₀ : GField G C.size} (hU : u.AtMembers U₃ U₂ U₀)
+    (hm : ∀ᶠ x in 𝓝 (0 : ℝ), ∃ V₃ V₂ V₀ : GField G C.size, (b.member x).AtMembers V₃ V₂ V₀) :
     let S := (innerCubes (fun X : 𝒳 ↦ X.val))ᶜ.powerset
+    let q := b.read (A.pieceStages (fun _ ↦ ∅) 0) 1
     ∑ σ₁ ∈ S, ∑ σ₂ ∈ S, ∑ σ₃ ∈ S, Φ.termPiece t u b L F p τ σ₁ σ₂ σ₃ =
-      (t.action.withPieceRotation (b.gauge U₀.toConfig * b.inputRotation)).termValue L
-        (C.spacing 0) Φ.c.hG (b.pieceRep U₀.toConfig) F p (b.boundary U₀.toConfig) τ := by
+      (t.action.withPieceRotation (q.gauge U₀.toConfig * q.inputRotation)).termValue L
+        (C.spacing 0) Φ.c.hG (q.pieceRep U₀.toConfig) F p (q.boundary U₀.toConfig) τ := by
   let V := Φ.termPieceFunction t u b L F p τ
   let Y := fun (a c d : Finset (C.pi n t.label.ord_le).Idx) ↦ A.pieceStages (pieceTriple a c d)
   have one : (1 : (C.pi n t.label.ord_le).Idx → ℂ) ∈ ball 0 r := one_mem_ball hr
@@ -250,9 +274,11 @@ theorem sum_termPiece_at_rep {hn : n ≤ Φ.D₀.toSeqDom.k} {r : ℝ} (hr : 1 <
         (pieceTriple a c d) (hs 2).2
       have e : Y a c d 2 = Y a c ∅ 2 := by
         simp [Y, pieceStages, pieceDomain_succ, pieceTriple]
-      unfold termPieceFunction
-      rw [he, show A.pieceStages (pieceTriple a c d) 2 = _ from e]
-      rfl
+      have hb := admissibleParams_subset_ball (one_pos.trans hr) hs
+      change Φ.termPieceFunction t u b L F p τ (A.pieceStages (pieceTriple a c d) 3) s = Φ.termPieceFunction t u b L F p τ (A.pieceStages (pieceTriple a c ∅) 2) s
+      rw [show A.pieceStages (pieceTriple a c ∅) 2 = A.pieceStages (pieceTriple a c d) 2 from e.symm]
+      exact hT.values _ ⟨_, _, rfl⟩ _ ⟨_, _, rfl⟩ s hb s hb he
+        (hT.chain.mono fun x Hx ↦ Hx.pieceStage_three hb (pieceTriple a c d) (hs 2).2)
     · have e : ![(1 : (C.pi n t.label.ord_le).Idx → ℂ), 1, 1] = 1 := pieceVec_eta 1
       rw [e]
       have e₀ : Y ∅ ∅ ∅ 0 = A.pieceStages (fun _ ↦ ∅) 0 := by simp [Y, pieceStages]
@@ -281,26 +307,30 @@ theorem sum_termPiece_at_rep {hn : n ≤ Φ.D₀.toSeqDom.k} {r : ℝ} (hr : 1 <
     have he := H.pieceStage_one hU (pieceTriple a ∅ ∅) hx' (pieceVec_mem_ball hx one one)
     have e : Y a ∅ ∅ 0 = Y ∅ ∅ ∅ 0 := by simp [Y, pieceStages]
     rw [← e]
-    unfold V Y termPieceFunction
-    rw [he]
+    exact hT.values _ ⟨_, _, rfl⟩ _ ⟨_, _, rfl⟩ _ (pieceVec_mem_ball hx one one) _
+      (pieceVec_mem_ball hx one one) he ((hT.chain.and hm).mono fun z ⟨Hz, _, _, _, hz⟩ ↦
+        Hz.pieceStage_one hz (pieceTriple a ∅ ∅) hx' (pieceVec_mem_ball hx one one))
   · intro a _ c _ x hx _ y hy hy'
     have he := H.pieceStage_two hU (pieceTriple a c ∅) hy' (pieceVec_mem_ball hx hy one)
     have e : Y a c ∅ 1 = Y a ∅ ∅ 1 := by simp [Y, pieceStages, pieceDomain_succ, pieceTriple]
     rw [← e]
-    unfold V Y termPieceFunction
-    rw [he]
+    exact hT.values _ ⟨_, _, rfl⟩ _ ⟨_, _, rfl⟩ _ (pieceVec_mem_ball hx hy one) _
+      (pieceVec_mem_ball hx hy one) he ((hT.chain.and hm).mono fun z ⟨Hz, _, _, _, hz⟩ ↦
+        Hz.pieceStage_two hz (pieceTriple a c ∅) hy' (pieceVec_mem_ball hx hy one))
 
 /-- **The sum of the pieces at the new background** (Core, `lem:term-pieces`(i)), in the
 normalisation of `TermAction.outsideValue`. -/
 theorem sum_termPiece {hn : n ≤ Φ.D₀.toSeqDom.k} {r : ℝ} (hr : 1 < r)
     (H : u.IsPieceChain r) (hT : Φ.ReadsTermPiece t u b L F p τ hn r)
     {U₃ U₂ U₀ : GField G C.size} (hU : u.AtMembers U₃ U₂ U₀)
-    (hg : b.gauge U₀.toConfig = 1) (hi : b.inputRotation = 1)
-    {h : ScaleForms N C.size} (hb : b.boundary U₀.toConfig = h) :
+    (hm : ∀ᶠ x in 𝓝 (0 : ℝ), ∃ V₃ V₂ V₀ : GField G C.size, (b.member x).AtMembers V₃ V₂ V₀)
+    (hg : (b.read (A.pieceStages (fun _ ↦ ∅) 0) 1).gauge U₀.toConfig = 1)
+    (hi : (b.read (A.pieceStages (fun _ ↦ ∅) 0) 1).inputRotation = 1)
+    {h : ScaleForms N C.size} (hb : (b.read (A.pieceStages (fun _ ↦ ∅) 0) 1).boundary U₀.toConfig = h) :
     let S := (innerCubes (fun X : 𝒳 ↦ X.val))ᶜ.powerset
     ∑ σ₁ ∈ S, ∑ σ₂ ∈ S, ∑ σ₃ ∈ S, Φ.termPiece t u b L F p τ σ₁ σ₂ σ₃ =
       t.action.termValue L (C.spacing 0) Φ.c.hG U₀.toConfig F p h τ := by
-  have hsum := sum_termPiece_at_rep hr H hT hU
+  have hsum := sum_termPiece_at_rep hr H hT hU hm
   simpa only [TermPieceRead.pieceRep, hg, hi, mul_one, TermAction.withPieceRotation_one,
     Config.gauge_one, hb] using hsum
 
@@ -309,20 +339,23 @@ theorem sum_termPiece {hn : n ≤ Φ.D₀.toSeqDom.k} {r : ℝ} (hr : 1 < r)
 `prop:r-local-terms`(i)). Only the indices which count in no body need a chain. -/
 theorem sum_termPiece_outside {hn : n ≤ Φ.D₀.toSeqDom.k} {r : ℝ} (hr : 1 < r)
     (A : t.label.TermIdx → TermPieceChain t.label G P 𝒳)
-    (u : ∀ τ, (A τ).TermPiecePoint) (b : t.label.TermIdx → TermPieceReading N C)
+    (u : ∀ τ, (A τ).TermPiecePoint) (b : ∀ τ, (A τ).PieceReading)
     {U₃ U₂ U₀ : GField G C.size} {h : ScaleForms N C.size}
     (H : ∀ τ ∈ t.action.termIdx t.label, (∀ X ∈ 𝒳, ¬t.action.termSet τ ⊆ t.label.bodyDomain X 0) →
       (u τ).IsPieceChain r ∧ Φ.ReadsTermPiece t (u τ) (b τ) L F p τ hn r ∧
-      (u τ).AtMembers U₃ U₂ U₀ ∧ (b τ).gauge U₀.toConfig = 1 ∧ (b τ).inputRotation = 1 ∧
-        (b τ).boundary U₀.toConfig = h) :
+      (u τ).AtMembers U₃ U₂ U₀ ∧
+      (∀ᶠ x in 𝓝 (0 : ℝ), ∃ V₃ V₂ V₀ : GField G C.size, ((b τ).member x).AtMembers V₃ V₂ V₀) ∧
+      ((b τ).read ((A τ).pieceStages (fun _ ↦ ∅) 0) 1).gauge U₀.toConfig = 1 ∧
+      ((b τ).read ((A τ).pieceStages (fun _ ↦ ∅) 0) 1).inputRotation = 1 ∧
+      ((b τ).read ((A τ).pieceStages (fun _ ↦ ∅) 0) 1).boundary U₀.toConfig = h) :
     let S := (innerCubes (fun X : 𝒳 ↦ X.val))ᶜ.powerset
     (∑ τ ∈ t.action.termIdx t.label with ∀ X ∈ 𝒳, ¬t.action.termSet τ ⊆ t.label.bodyDomain X 0,
       t.action.termValue L (C.spacing 0) Φ.c.hG U₀.toConfig F p h τ) =
     ∑ τ ∈ t.action.termIdx t.label with ∀ X ∈ 𝒳, ¬t.action.termSet τ ⊆ t.label.bodyDomain X 0,
       ∑ a ∈ S, ∑ c ∈ S, ∑ d ∈ S, Φ.termPiece t (u τ) (b τ) L F p τ a c d := by
   refine sum_congr rfl fun τ hτ ↦ ?_
-  obtain ⟨h₁, h₂, h₃, hg, hi, hb⟩ := H τ (mem_filter.1 hτ).1 (mem_filter.1 hτ).2
-  exact (sum_termPiece hr h₁ h₂ h₃ hg hi hb).symm
+  obtain ⟨h₁, h₂, h₃, hm, hg, hi, hb⟩ := H τ (mem_filter.1 hτ).1 (mem_filter.1 hτ).2
+  exact (sum_termPiece hr h₁ h₂ h₃ hm hg hi hb).symm
 
 section Locality
 
@@ -330,20 +363,26 @@ variable {hn : n ≤ Φ.D₀.toSeqDom.k} {r : ℝ}
   {a c d : Finset (C.pi n t.label.ord_le).Idx}
 
 /-- **A piece reads the pair on `Y` and the fields of the components in `Y_ι` only**
-(Core, `lem:term-pieces`(ii)), for fixed reading of the third configuration. -/
-theorem termPiece_congr {v : A.TermPiecePoint} (hr : 1 < r) (H : u.IsPieceChain r)
+(Core, `lem:term-pieces`(ii)), if the two readings have the same values where the third configurations agree. -/
+theorem termPiece_congr {v : A.TermPiecePoint} {b' : A.PieceReading} (hr : 1 < r) (H : u.IsPieceChain r)
     (H' : v.IsPieceChain r) (hT : Φ.ReadsTermPiece t u b L F p τ hn r)
-    (hT' : Φ.ReadsTermPiece t v b L F p τ hn r) (h : u.AgreeOnPiece v (pieceTriple a c d))
+    (hT' : Φ.ReadsTermPiece t v b' L F p τ hn r) (hv : Φ.PieceValuesAgree t u b L F p τ v b' r)
+    (h : u.AgreeOnPiece v (pieceTriple a c d))
     (ht : ∀ s ∈ admissibleParams (innerCubes (fun X : 𝒳 ↦ X.val)) ![a, c, d] r,
-      u.PieceFrameChange v (A.pieceStages (pieceTriple a c d) 3) s) :
-    Φ.termPiece t u b L F p τ a c d = Φ.termPiece t v b L F p τ a c d := by
+      u.PieceFrameChange v (A.pieceStages (pieceTriple a c d) 3) s)
+    (hm : ∀ᶠ x in 𝓝 (0 : ℝ), (b.member x).AgreeOnPiece (b'.member x) (pieceTriple a c d) ∧
+      ∀ s ∈ admissibleParams (innerCubes (fun X : 𝒳 ↦ X.val)) ![a, c, d] r,
+        (b.member x).PieceFrameChange (b'.member x) (A.pieceStages (pieceTriple a c d) 3) s) :
+    Φ.termPiece t u b L F p τ a c d = Φ.termPiece t v b' L F p τ a c d := by
   refine stagesCoeff_congr hr (hT.analyticOnNhd_pieceStages _ 3)
     (hT'.analyticOnNhd_pieceStages _ 3) fun s hs ↦ ?_
-  unfold termPieceFunction
-  rw [h.pieceThird_congr H H' (admissibleParams_subset_ball (one_pos.trans hr) hs) (ht s hs)]
+  have hb := admissibleParams_subset_ball (one_pos.trans hr) hs
+  exact hv _ ⟨_, _, rfl⟩ _ ⟨_, _, rfl⟩ s hb s hb (h.pieceThird_congr H H' hb (ht s hs))
+    ((hm.and (hT.chain.and hT'.chain)).mono fun x hx ↦ hx.1.1.pieceThird_congr hx.2.1 hx.2.2 hb (hx.1.2 s hs))
 
 /-- The two ways to restrict the active parameters, before taking a coefficient. -/
 theorem dependsOnReached_termPieceFunction (hr : 0 < r) (H : u.IsPieceChain r)
+    (hT : Φ.ReadsTermPiece t u b L F p τ hn r)
     (hc : u.PieceCompatible (A.pieceStages (pieceTriple a c d) 3) r)
     (j : Fin 3) {ρ : Finset (C.pi n t.label.ord_le).Idx → Finset (C.pi n t.label.ord_le).Idx}
     (hρ : ∀ S, IsPieceMask S (univ.biUnion (t.label.pieceSources 𝒳))
@@ -352,9 +391,22 @@ theorem dependsOnReached_termPieceFunction (hr : 0 < r) (H : u.IsPieceChain r)
     (hs : s ∈ admissibleParams (innerCubes (fun X : 𝒳 ↦ X.val)) ![a, c, d] r) :
     DependsOnReached ρ (![a, c, d] j ∪ innerCubes (fun X : 𝒳 ↦ X.val)) r fun q ↦
       Φ.termPieceFunction t u b L F p τ (A.pieceStages (pieceTriple a c d) 3) (update s j q) :=
-  H.dependsOnReached_pieceThird hc (admissibleParams_subset_ball hr hs)
-    (fun U ↦ (t.action.withPieceRotation (b.gauge U * b.inputRotation)).termValue L (C.spacing 0)
-    Φ.c.hG (b.pieceRep U) F p (b.boundary U) τ) j hρ
+  fun M hM q hq hq₀ ↦ by
+    have hb := admissibleParams_subset_ball hr hs
+    have hball : q ∈ ball (0 : (C.pi n t.label.ord_le).Idx → ℂ) r := mem_ball_zero_iff.2 ((pi_norm_lt_iff hr).2 hq)
+    have hup : ∀ w ∈ ball (0 : (C.pi n t.label.ord_le).Idx → ℂ) r, update s j w ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) r := by
+      intro w hw
+      rw [mem_ball_zero_iff, pi_norm_lt_iff hr] at hb ⊢
+      intro i
+      by_cases hi : i = j
+      · subst i
+        rw [update_self]
+        exact mem_ball_zero_iff.1 hw
+      rw [update_of_ne hi]
+      exact hb i
+    exact hT.values _ ⟨_, _, rfl⟩ _ ⟨_, _, rfl⟩ _ (hup _ hball) _ (hup _ (piecewise_mem_ball hball (mem_ball_self hr)))
+      (H.dependsOnReached_pieceThird hc hb id j hρ M hM q hq hq₀)
+      ((hT.chain.and hT.compatible).mono fun x hx ↦ hx.1.dependsOnReached_pieceThird (hx.2 _ ⟨_, _, rfl⟩) hb id j hρ M hM q hq hq₀)
 
 /-- **Vanishing of the disconnected pieces** (Core, `lem:term-pieces`(ii)). A nonzero
 coefficient requires, in each expansion, inner cubes joining every outer group to a source
@@ -373,8 +425,8 @@ theorem termPiece_connections_of_ne_zero (hr : 1 < r) (H : u.IsPieceChain r)
   have h₀ := one_pos.trans hr
   exact exists_subset_of_stagesCoeff_ne_zero hr (hT.analyticOnNhd_pieceStages (pieceTriple a c d) 3)
     j (fun s hs ↦ DependsOnReached.inter
-      (dependsOnReached_termPieceFunction h₀ H hc j (fun _ ↦ isPieceMask_sources J) s hs)
-      (dependsOnReached_termPieceFunction h₀ H hc j (fun _ ↦ isPieceMask_domain) s hs) h₀) h
+      (dependsOnReached_termPieceFunction h₀ H hT hc j (fun _ ↦ isPieceMask_sources J) s hs)
+      (dependsOnReached_termPieceFunction h₀ H hT hc j (fun _ ↦ isPieceMask_domain) s hs) h₀) h
 
 /-- A piece is zero when a stage cannot be joined to the admitted sources and the
 preceding domain (Core, `lem:term-pieces`(ii), (iii)). -/
@@ -421,7 +473,7 @@ theorem norm_termPiece_le {κ₁ M : ℝ} (hκ : 1 ≤ κ₁) (H : u.IsPieceChai
     (hc : u.PieceCompatible (A.pieceStages (pieceTriple a c d) 3) (Real.exp κ₁))
     (hM : ∀ s ∈ admissibleParams (innerCubes (fun X : 𝒳 ↦ X.val)) ![a, c, d] (Real.exp κ₁),
       let D := A.pieceStages (pieceTriple a c d) 3
-      Φ.ReadsOldTerms t hn A.readSites (b.pieceRep (u.pieceThird D s)) →
+      Φ.ReadsOldTerms t hn A.readSites ((b.read D s).pieceRep (u.pieceThird D s)) →
         ‖Φ.termPieceFunction t u b L F p τ D s‖ ≤ M) :
     ‖Φ.termPiece t u b L F p τ a c d‖ ≤ M * Real.exp (-(κ₁ - 1) *
       CubeGrid.pieceCount (g := C.pi n t.label.ord_le) (fun X : 𝒳 ↦ X.val)
@@ -438,19 +490,19 @@ theorem norm_termPiece_le {κ₁ M : ℝ} (hκ : 1 ≤ κ₁) (H : u.IsPieceChai
     (hT.analyticOnNhd_pieceStages (pieceTriple a c d) 3)
     (fun s hs ↦ hM s hs (hT.reads _ ⟨pieceTriple a c d, 3, rfl⟩ s
       (admissibleParams_subset_ball h₀ hs)))
-    (fun j ↦ dependsOnReached_termPieceFunction h₀ H hc j
+    (fun j ↦ dependsOnReached_termPieceFunction h₀ H hT hc j
       fun _ ↦ isPieceMask_sources (t.label.pieceSources 𝒳))
 
 omit [ConnectedSpace G.carrier] in
 /-- **Holomorphy along a family** (Core, `lem:term-pieces`(iii)). The reading, including
 the boundary field, may vary with the member of the family. -/
 theorem analyticOnNhd_termPiece {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {U : Set E}
-    (hr : 1 < r) (hU : IsOpen U) (u : E → A.TermPiecePoint) (b : E → TermPieceReading N C)
+    (hr : 1 < r) (hU : IsOpen U) (u : E → A.TermPiecePoint) (b : E → A.PieceReading)
     (hread : ∀ x ∈ U, ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) r,
-      Φ.ReadsOldTerms t hn A.readSites ((b x).pieceRep ((u x).pieceThird
+      Φ.ReadsOldTerms t hn A.readSites (((b x).read (A.pieceStages (pieceTriple a c d) 3) s).pieceRep ((u x).pieceThird
         (A.pieceStages (pieceTriple a c d) 3) s)))
     (hol : (∀ x ∈ U, ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) r,
-      Φ.ReadsOldTerms t hn A.readSites ((b x).pieceRep ((u x).pieceThird
+      Φ.ReadsOldTerms t hn A.readSites (((b x).read (A.pieceStages (pieceTriple a c d) 3) s).pieceRep ((u x).pieceThird
         (A.pieceStages (pieceTriple a c d) 3) s))) →
       AnalyticOnNhd ℂ (fun w : E × (Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) ↦
         Φ.termPieceFunction t (u w.1) (b w.1) L F p τ (A.pieceStages (pieceTriple a c d) 3) w.2)

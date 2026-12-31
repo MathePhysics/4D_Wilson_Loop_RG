@@ -155,7 +155,7 @@ theorem HasSmallMinimisers.mono {hm : m ≤ S.k} {ε : ℝ} (h : HasSmallMinimis
 
 /-- **The minimal configurations for small real data are arguments of the class** at the scales `j ⩽ m` at which they are representatives over
 themselves. -/
-theorem smallMin_mem_baseArgs (hComplex : G.carrier ≤ G.complexified) {hm : m ≤ S.k} {ε : ℝ} (h𝓡 : HasSmallMinimisers Q {r | r ∈ 𝓡₀ ∧ IsLayerRegular hG S (fun i => 1 / 16 * ρ.reg i) r.P} m hm ε)
+theorem smallMin_mem_baseArgs (hComplex : G.carrier ≤ G.complexified) {hm : m ≤ S.k} {ε : ℝ} (h𝓡 : HasSmallMinimisers Q {r | r ∈ 𝓡₀ ∧ IsLayerRegular hG S ρ.Kreg (fun i => 1 / 16 * ρ.reg i) r.P} m hm ε)
     {W : Config N (SequenceAverages.N0 S)} (hW : SmallMin hG S Q.P.aV0 m hm ε W) {j : ℕ} (hj : j ≤ m) (hn : IsDerivedNumbers S N ρ r₀ r₁ c j α₀ α₁)
     {X : Set (Tor (ellT S.L S.mT))} (hE2 : LayerGauges S G Q.Br (fun _ => univ) j X (fun _ => ρ.θ * r₀) W) {A' : XBonds S X → Mat}
     (hrep : PairSpaceRep Q j X α₀ α₁ α₀ (currentPair S hG X W) (restrictSupport S (fineSet S X) W) A') :
