@@ -50,11 +50,11 @@ theorem eventually_mem_lieC (hG : G.LieInput) {f : ℂ → Matrix (Fin N) (Fin N
 
 variable [NeZero N] [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ} {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
 
-/-- **The minimiser over a family of data** (Core, `prop:comparison`(ii), `lem:average-domain`): there are `c > 0` and `ϱ`, depending on `G` and on the numbers of `thm:minimiser` and `thm:background-field` only, with the following property.  Let `V₀` be regular on `W` with the constant `0 < ε ≤ c`, `Z` the centre at `V₀`, and `V(z)` a family of data which on
+/-- **The minimiser over a family of data** (Core, `prop:comparison`(ii), `lem:average-domain`): there are `c > 0`, `ϱ`, and `C`, depending on `G` and on the numbers of `thm:minimiser` and `thm:background-field` only, with the following property.  Let `V₀` be regular on `W` with the constant `0 < ε ≤ c`, `Z` the centre at `V₀`, and `V(z)` a family of data which on
 the segment from `-i` to `i` is a move of `V₀` by at most `η ≤ ε/18` and is holomorphic there, and which has values in `G` at the real `z` near zero.  Then the minimiser `U(z)` about `Z` at `V(z)` is holomorphic on the segment on the bonds in `W`, with values in `G` at the real `z` near zero; and so are its averages `M^i(U(z))` at the bonds which meet `Ω_i`
-and whose blocks lie in `W`. -/
+and whose blocks lie in `W`.  Near the segment `U(z) = (e^{ia₀F(z)}U₀)^{w(z)}` with the field `U₀` of the centre and `F`, `w` holomorphic on the segment, real at the real `z` near zero, and at most `Cε` with the first differences of `F`. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_analytic_centredMinimiser [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) :
-    ∃ c ϱ : ℝ, 0 < c ∧ ∀ {S : Scales}, 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}, K.Fits D → ϱ ≤ ((R * S.L ^ e : ℕ) : ℝ) → L * K.R₂ * K.M₁ ≤ S.L ^ e → 27 ≤ R →
+    ∃ c ϱ C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {S : Scales}, 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}, K.Fits D → ϱ ≤ ((R * S.L ^ e : ℕ) : ℝ) → L * K.R₂ * K.M₁ ≤ S.L ^ e → 27 ≤ R →
       ∀ {heM₁ : K.eM₁ ≤ S.mT + S.k} (W : D.Support K.eM₁ heM₁ K.R₂) {ε : ℝ}, 0 < ε → ε ≤ c → ∀ {V₀ : Data G S} {Z : MinimiserCentre G S}, IsRegularData hr D W.sites V₀ ε → D.IsCentreAt hr hG W.sites K.a₀v K.a₁v Kd ε V₀ Z → ∀ {η : ℝ}, 0 ≤ η → 18 * η ≤ ε →
       ∀ {V : ℂ → ComplexData N S}, letI U := fun z ↦ D.centredMinimiser hG W.sites Z (V z)
       (∀ y ∈ Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ S.k), G.IsMoveOn (D.layerBonds i hi ∩ S.bondsWithin i hi W.sites) (V₀.toComplex i) η (V (y * Complex.I) i)) →
@@ -62,7 +62,9 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_analytic_centredMinimiser [Conn
       (∀ᶠ x : ℝ in 𝓝 0, ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi ∩ S.bondsWithin i hi W.sites, V x i b.1 b.2 ∈ G.carrier) →
       ((∀ y ∈ Icc (-1 : ℝ) 1, ∀ b ∈ bondsIn W.sites, AnalyticAt ℂ (fun z ↦ (U z b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) ∧ ∀ᶠ x : ℝ in 𝓝 0, ∀ b ∈ bondsIn W.sites, U x b.1 b.2 ∈ G.carrier) ∧
         (∀ y ∈ Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ S.k), ∀ b ∈ S.bondsMeeting i hi (D.Ω i), S.bondCells hi b ⊆ W.sites → AnalyticAt ℂ (fun z ↦ (S.complexAverages (U z) i b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) ∧
-        ∀ᶠ x : ℝ in 𝓝 0, ∀ i (hi : i ≤ S.k), ∀ b ∈ S.bondsMeeting i hi (D.Ω i), S.bondCells hi b ⊆ W.sites → S.complexAverages (U x) i b.1 b.2 ∈ G.carrier := by
+        (∀ᶠ x : ℝ in 𝓝 0, ∀ i (hi : i ≤ S.k), ∀ b ∈ S.bondsMeeting i hi (D.Ω i), S.bondCells hi b ⊆ W.sites → S.complexAverages (U x) i b.1 b.2 ∈ G.carrier) ∧
+        ∃ (F : ℂ → Form1 N S.size) (w : ℂ → Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ), (∀ᶠ x : ℝ in 𝓝 0, (∀ μ z, F x μ z ∈ G.lie) ∧ ∀ z, w x z ∈ G.carrier) ∧ ∀ y ∈ Icc (-1 : ℝ) 1, (∀ μ x, AnalyticAt ℂ (fun z ↦ F z μ x) (y * Complex.I)) ∧
+          (∀ x, AnalyticAt ℂ (fun z ↦ (w z x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) ∧ ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), D.IsSmoothLayerMove G W.sites Z.field.toConfig (fun _ ↦ C * ε) (F z) (w z) (U z) := by
   obtain ⟨δ, C₁, C₂, ϱ, c₀, hδ, hC₁, hC₂, hc₀, hmap⟩ := hK.exists_isComparisonMap Kd
   obtain ⟨c₁, C₃, hc₁, hC₃, hconf⟩ := hS.exists_isMovedConfig_centredMinimiser hK
   obtain ⟨c₂, K₃, hc₂, hK₃, havg⟩ := DomainSeq.exists_isMoveOn_complexAverage (N := N) hG L
@@ -75,7 +77,12 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_analytic_centredMinimiser [Conn
   have hr₀ := hr.pos
   obtain ⟨q, hq⟩ : ∃ q, q = (1 + C₃) * Kd.B₆ := ⟨_, rfl⟩
   have hq₀ : 0 ≤ q := by rw [hq]; positivity
-  refine ⟨min (min (min c₀ c₁) (min (1 / 64) r)) (min (min (K.a₁v / Kd.Cd') (min (c₁ / K.B₃) (c₂ / K.B₃))) (min (c₃ / K.B₃) (min (c₁ / (Kd.B₆ + 1)) (c₂ / (q + 1))))), ϱ, by positivity, ?_⟩
+  obtain ⟨C₄, hC₄⟩ : ∃ C₄, C₄ = (1 + C₂) * (C₁ * (8 * summationC1 L (1 / 2) δ)) := ⟨_, rfl⟩
+  have hC₄₀ : 0 ≤ C₄ := by
+    have := summationC1_nonneg L (1 / 2) δ
+    rw [hC₄]
+    positivity
+  refine ⟨min (min (min c₀ c₁) (min (1 / 64) r)) (min (min (K.a₁v / Kd.Cd') (min (c₁ / K.B₃) (c₂ / K.B₃))) (min (c₃ / K.B₃) (min (c₁ / (Kd.B₆ + 1)) (c₂ / (q + 1))))), max ϱ (summationR1 L (1 / 2) δ), C₄, by positivity, hC₄₀, ?_⟩
   intro S hmT e he R _ D hD hϱ hM hR heM₁ W ε hε hεc V₀ Z hV₀ hZ η hη hηε V hV an re
   simp only [le_min_iff] at hεc
   obtain ⟨⟨⟨h₁, h₂⟩, h₃, h₄⟩, ⟨h₅, h₆, h₇⟩, h₈, h₉, h₁₀⟩ := hεc
@@ -84,7 +91,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_analytic_centredMinimiser [Conn
   have hεa : ε ≤ K.a₁v := Kd.le_of_Cd'_mul_le hε.le h₅
   have H := hK.minimiserHyp hD W
   have hZr := hZ.isRegularCentre hS hK hD hM hR hε.le h₅ hV₀
-  obtain ⟨F, w, hF⟩ := hmap hD hϱ W h₁ le_rfl (by positivity : 0 ≤ ε / 9) (by linarith only) hZr (hZ.data_eq ▸ hV₀) hZ.radius_eq hZ.bound_eq
+  obtain ⟨F, w, hF⟩ := hmap hD (le_of_max_le_left hϱ) W h₁ le_rfl (by positivity : 0 ≤ ε / 9) (by linarith only) hZr (hZ.data_eq ▸ hV₀) hZ.radius_eq hZ.bound_eq
   have hreg : SupportField.restrict W.sites Z.field ∈ regularFields D W.sites hG (K.B₃ * ε) := hZ.restrict_field ▸ H.axialMinimiser_mem_regularFields _ hε.le hεa hV₀
   have hdat := hZ.data_eq
   subst hdat
@@ -177,7 +184,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_analytic_centredMinimiser [Conn
     refine ⟨d b (Finset.mem_singleton_self b), ?_⟩
     rw [e, ← hg]
     exact mul_mem (Subgroup.mem_sup_right (expU_mem_complexified hG hB)) (Subgroup.mem_sup_left (Subtype.property _))
-  refine ⟨⟨U_an, U_real⟩, fun y hy i hi b hb hbW ↦ ?_, ?_⟩
+  refine ⟨⟨U_an, U_real⟩, fun y hy i hi b hb hbW ↦ ?_, ?_, fun z ↦ F (ρ z), fun z ↦ w (ρ z), ?_, fun y hy ↦ ⟨fun μ x ↦ ?_, fun x ↦ ?_, ?_⟩⟩
   · have hd := (hav (fun i hi ↦ (hV y hy i hi).mono subset_rfl (by linarith only [hηε, hη])) i hi b hb hbW).1
     simp only [Scales.complexAverages_of_le _ hi]
     exact Scales.IsAverageDefined.analyticAt (U := fun z ↦ D.centredMinimiser hG W.sites Z (V z)) hd fun b' hb' ↦ U_an y hy b' (bondsIn_mono hbW hb')
@@ -191,6 +198,26 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_analytic_centredMinimiser [Conn
     obtain ⟨hd, hs⟩ := hav hm i hi b hb hbW
     rw [Scales.complexAverages_of_le _ hi]
     exact GaugeGroup.mem_carrier_of_mem_sup_of_mem_unitaryGroup hs (hd.mem_unitaryGroup fun b' hb' ↦ G.unitary _ (h₁₁ b' (bondsIn_mono hbW hb')))
+  · filter_upwards [ρ_real] with x h₁₁
+    exact ⟨hF.form_mem _ h₁₁, hF.gauge_mem _ h₁₁⟩
+  · exact AnalyticAt.comp_of_eq (g := fun b' ↦ F b' μ x) (hF.analyticAt_form _ (ρ_near hy).self_of_nhds μ x) (ρ_an hy) rfl
+  · exact AnalyticAt.comp_of_eq (g := fun b' ↦ (w b' x : Matrix (Fin N) (Fin N) ℂ)) (hF.analyticAt_gauge _ (ρ_near hy).self_of_nhds x) (ρ_an hy) rfl
+  · filter_upwards [ρ_near hy, hdata (an y hy) (hV y hy)] with z h₁₁ h₁₂
+    have e₁ : D.centredMinimiser hG W.sites Z (V z) = D.complexAxialMinimiser hG W.sites Z.data Z.field Z.radius Z.bound (retainedBackgroundMovedData (Z.data.toLayer D) (ρ z)) :=
+      congrArg (D.complexAxialMinimiser hG W.sites Z.data Z.field Z.radius Z.bound) (funext fun c ↦ (h₁₂ c).symm)
+    rw [e₁]
+    refine ((hF.isMove _ h₁₁).isSmoothLayerMove.mono subset_rfl fun x _ ↦ ?_).congr (fun c hc ↦ ?_) (.refl _ _)
+    · have hL := hD.L_eq
+      subst hL
+      have h₁₃ := retainedComparisonMoment_le_mul_norm (S := D.toSeqDom) hδ ((le_mul_of_one_le_left (Nat.zero_le _) one_le_two).trans H.two_mul_L_le) (le_of_max_le_right hϱ) (ρ z) (WalkFamilies.blockPoint (x.cast D.size_eq_N0))
+      have h₁₄ : 8 * summationC1 S.L (1 / 2) δ * ‖ρ z‖ ≤ 8 * summationC1 S.L (1 / 2) δ * ε :=
+        mul_le_mul_of_nonneg_left (h₁₁.2.trans (by linarith only [hε])) (mul_nonneg (by norm_num) (summationC1_nonneg S.L (1 / 2) δ))
+      have h₁₅ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (h₁₃.trans h₁₄) hC₁) (by linarith only [hC₂] : 0 ≤ 1 + C₂)
+      refine h₁₅.trans_eq ?_
+      rw [hC₄]
+      ring
+    · have h₁₃ := congrFun hZr.restrict_field ⟨c, hc⟩
+      exact congrArg Subtype.val ((SupportField.extend_of_mem 1 _ hc).trans h₁₃.symm)
 
 end CoreLean.WilsonLoop
 

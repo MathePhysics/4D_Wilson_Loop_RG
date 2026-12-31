@@ -536,6 +536,9 @@ public import CoreLean.WilsonLoop.Core.ChainAtMomentum
 public import CoreLean.WilsonLoop.Core.ChainAtNewBackground
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainAverageStencil
+public import CoreLean.WilsonLoop.Core.ChainBoundaryField
+public import CoreLean.WilsonLoop.Core.ChainBoundaryFieldDecay
+public import CoreLean.WilsonLoop.Core.ChainBoundaryFieldDifference
 public import CoreLean.WilsonLoop.Core.ChainBoxAtTerm
 public import CoreLean.WilsonLoop.Core.ChainBoxAtTermSmall
 public import CoreLean.WilsonLoop.Core.ChainBoxFields
@@ -777,6 +780,8 @@ public import CoreLean.WilsonLoop.Core.ComponentMatch
 public import CoreLean.WilsonLoop.Core.ComponentNearData
 public import CoreLean.WilsonLoop.Core.ComponentRegion
 public import CoreLean.WilsonLoop.Core.ComponentRemainder
+public import CoreLean.WilsonLoop.Core.ComponentRotation
+public import CoreLean.WilsonLoop.Core.ComponentRotationNumbers
 public import CoreLean.WilsonLoop.Core.ComponentSites
 public import CoreLean.WilsonLoop.Core.ComponentSizes
 public import CoreLean.WilsonLoop.Core.ComponentSizesTheorem
@@ -1151,6 +1156,7 @@ public import CoreLean.WilsonLoop.Core.FailedTestPair
 public import CoreLean.WilsonLoop.Core.FailedTestSum
 public import CoreLean.WilsonLoop.Core.FamilyContinuity
 public import CoreLean.WilsonLoop.Core.FamilyInsertions
+public import CoreLean.WilsonLoop.Core.FamilyMoveField
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
 public import CoreLean.WilsonLoop.Core.FamilyPlaces
 public import CoreLean.WilsonLoop.Core.FamilyTorusTotal
@@ -1339,6 +1345,7 @@ public import CoreLean.WilsonLoop.Core.GaugeYAdmissible
 public import CoreLean.WilsonLoop.Core.GaugedMove
 public import CoreLean.WilsonLoop.Core.GaugedMoveAverage
 public import CoreLean.WilsonLoop.Core.GaugedMoveCovariance
+public import CoreLean.WilsonLoop.Core.GaugedMoveFamily
 public import CoreLean.WilsonLoop.Core.GaugedMoveSequences
 public import CoreLean.WilsonLoop.Core.GaussianConditioning
 public import CoreLean.WilsonLoop.Core.GaussianConditioningPi
@@ -1896,6 +1903,7 @@ public import CoreLean.WilsonLoop.Core.LinfDiam
 public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.Core.LinkAverages
 public import CoreLean.WilsonLoop.Core.LinkExtension
+public import CoreLean.WilsonLoop.Core.LinkFamily
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LinkSource
@@ -3348,6 +3356,7 @@ public import CoreLean.WilsonLoop.Core.ThirdInsideRows
 public import CoreLean.WilsonLoop.Core.ThirdInsideSurface
 public import CoreLean.WilsonLoop.Core.ThirdLinkAtTerm
 public import CoreLean.WilsonLoop.Core.ThirdLinkBase
+public import CoreLean.WilsonLoop.Core.ThirdLinkFamily
 public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.ThirdLinkLayers
