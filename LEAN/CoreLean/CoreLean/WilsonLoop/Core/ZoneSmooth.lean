@@ -51,7 +51,8 @@ theorem exists_zoneSmooth [NeZero N] (D : DomainSeq C.toScales C.eM he R)
     (hchart : ZoneLogChart G s) (hv : ρ.IsValid N D.toSeqDom.L)
     (hj : n ≤ C.k) (hN : 8 < SequenceAverages.N0 D.toSeqDom) (hβ : β ∈ Set.Icc 0 1)
     (h0 : Ω 0 = Finset.univ) (ha : ∀ i < n, Ω (i + 1) ⊆ Ω i)
-    (hw : 32 ≤ w) (hh : 2 ≤ C.L ^ h) (hY : siteNbhd X (C.L ^ h + 2) ⊆ Y)
+    (hw : 32 ≤ w) (hh : 2 ≤ C.L ^ h) 
+    (hY : siteNbhd X 2 ⊆ Y ∧ ∀ x ∈ X, ∀ i ≤ n, x ∈ layerOf Ω n X i → siteNbhd {x} (C.L ^ i + 2) ⊆ Y)
     (hfar : ∀ x ∈ X, ∀ i ≤ n, x ∈ layerOf Ω n X i → h < i →
       (∀ y, dinf y x ≤ C.L ^ i + 2 → y ∈ siteNbhd W (5 * w * C.L ^ h + 4 * C.L ^ h)) ∨
       (∀ y, dinf y x ≤ C.L ^ i + 2 → y ∉ siteNbhd W (6 * w * C.L ^ h)))

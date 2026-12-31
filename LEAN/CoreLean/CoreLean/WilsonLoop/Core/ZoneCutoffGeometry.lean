@@ -50,10 +50,11 @@ private theorem zoneExpand {n a b c : ℕ} [NeZero n] {A : Finset (Site n)} {x y
   siteNbhd_mono (Finset.Subset.refl _) h
     (siteNbhd_siteNbhd_subset A a b (mem_siteNbhd.2 ⟨x,hx,hy⟩))
 
-/-- The geometric conditions for joining the forms, with the given domains cut down to `Y`.
+/-- The geometric conditions for joining the forms, with the given domains cut down to `Y`, which contains
+the sites read by the conditions at the sites of `X`.
 At scales above `h` the layer is required to stay on one side of the transition. -/
 theorem ZoneBand.zoneCover (H : ZoneBand C h w r t p W θ χ)
-    {Ω : ℕ → Finset (Site C.size)} (hY : siteNbhd X (C.L ^ h + 2) ⊆ Y)
+    {Ω : ℕ → Finset (Site C.size)} (hY : siteNbhd X 2 ⊆ Y ∧ ∀ x ∈ X, ∀ i ≤ j, x ∈ layerOf Ω j X i → siteNbhd {x} (C.L ^ i + 2) ⊆ Y)
     (hfar : ∀ x ∈ X, ∀ i ≤ j, x ∈ layerOf Ω j X i → h < i →
       (∀ y, dinf y x ≤ C.L ^ i + 2 → y ∈ siteNbhd W (r + 4 * C.L ^ h)) ∨
       (∀ y, dinf y x ≤ C.L ^ i + 2 → y ∉ siteNbhd W t)) :
@@ -82,8 +83,8 @@ theorem ZoneBand.zoneCover (H : ZoneBand C h w r t p W θ χ)
       y ∈ O := by
     rw [dinf_comm] at hd
     exact Finset.mem_sdiff.2 ⟨hy, fun hm ↦ hz (H.inner.eq_one _ (zoneExpand hm hd le_rfl))⟩
-  have around {x y : Site C.size} (hx : x ∈ X) (hd : dinf y x ≤ C.L ^ h + 2) : y ∈ Y :=
-    hY (mem_siteNbhd.2 ⟨_,hx,hd⟩)
+  have around {x y : Site C.size} (hx : x ∈ X) (hd : dinf y x ≤ 2) : y ∈ Y :=
+    hY.1 (mem_siteNbhd.2 ⟨_,hx,hd⟩)
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro x ho hi
     have hx := (Finset.mem_inter.1 hi).2
@@ -91,10 +92,10 @@ theorem ZoneBand.zoneCover (H : ZoneBand C h w r t p W θ χ)
       H.outer.eq_one x hx⟩
   · intro x hx hn y hy
     have hd := nb hy
-    exact inside hn (around hx (by omega)) (by omega)
+    exact inside hn (around hx hd) (by omega)
   · intro x hx hn y hy
     have hd := nb hy
-    exact outside hn (around hx (by omega)) (by omega)
+    exact outside hn (around hx hd) (by omega)
   intro x hx i hi hi'
   have dist (z : Site C.size) (hz : d1 x z ≤ C.L ^ i) : dinf z x ≤ C.L ^ i := by
     rw [dinf_comm]
@@ -105,7 +106,7 @@ theorem ZoneBand.zoneCover (H : ZoneBand C h w r t p W θ χ)
         (hy : y ∈ siteNbhd {x} (C.L ^ i + 2)) : y ∈ Y ∧ dinf y z ≤ 4 * C.L ^ h := by
       have hy' := nb hy
       have hz' := (dinf_le_d1 _ _).trans hz
-      exact ⟨around hx (by omega), (dinf_triangle _ x _).trans (by omega)⟩
+      exact ⟨hY.2 x hx i hi hi' hy, (dinf_triangle _ x _).trans (by omega)⟩
     have hI {z : Site C.size} (hz : d1 x z ≤ C.L ^ i) (hn : θ z ≠ 0) :
         siteNbhd {x} (C.L ^ i + 2) ⊆ I :=
       fun y hy ↦ inside hn (near hz y hy).1 (near hz y hy).2
@@ -121,7 +122,7 @@ theorem ZoneBand.zoneCover (H : ZoneBand C h w r t p W θ χ)
     obtain ⟨v,hv',hv₁⟩ := h₁
     obtain ⟨u,hu,hu₀⟩ := h₀
     exact .inr (.inr ⟨hs, fun _ hy ↦ Finset.mem_inter.2 ⟨hI hu hu₀ hy,hO hv' hv₁ hy⟩⟩)
-  · have sub := (subset_siteNbhd X _).trans hY
+  · have sub := (subset_siteNbhd X _).trans hY.1
     rcases hfar x hx i hi hi' hs with hI | hO
     · exact .inl ⟨fun z hz ↦ H.inner.eq_one z (hI z ((dist z hz).trans (Nat.le_add_right _ _))),
         fun y hy hm ↦ Finset.mem_inter.2 ⟨sub hy, siteNbhd_mono (Finset.Subset.refl _)
