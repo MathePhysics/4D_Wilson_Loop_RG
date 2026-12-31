@@ -328,12 +328,14 @@ structure IsFlowSource (δ ϑ : ℝ) (U : SupportField G 𝔖.X) (A : Form1 N S.
     𝔖.weightedUnitNorm δ (U.extend 1).toConfig A x + 𝔖.dataNorm δ E x ≤ ϑ
 
 /-- **The hypotheses of `lem:collar-flow` on its data** (Core), with the bound `ϑ` for the constants
-`τ₀` and `sup (n_𝒜 + e_E)`. -/
+`τ₀` and `sup (n_𝒜 + e_E)`, and for `a₀(‖𝐒₀‖ + ‖𝒜‖)` on every bond of `Y'^∼`: the product of the two
+exponentials is then the exponential of a form there. -/
 structure IsFlowArgument (ϑ : ℝ) (U : SupportField G 𝔖.X) (Z : MinimiserCentre G S) (τ₀ : ℝ)
     (I : FlowArgument N S) : Prop where
   isFlowBase : 𝔖.IsFlowBase hG ν U Z τ₀ I.toFlowBase
   isFlowSource : 𝔖.IsFlowSource ν.rate ϑ U I.move I.exponent
   le : τ₀ ≤ ϑ
+  norm_le : ∀ b ∈ bondsIn 𝔖.X, S.spacing 0 * (‖I.form b.1 b.2‖ + ‖I.move b.1 b.2‖) ≤ ϑ
 
 /-- **The conclusions of `lem:collar-flow` for a field `𝔶` and a transformation `g`** (Core,
 `eq:flow`, `eq:flow-closeness`), at the data `I`, with `n̄ = n_𝒜 + e_E`, the constant `t` of the
@@ -397,13 +399,12 @@ structure IsCollarFlow (Cfl cg : ℝ) (Cβ : ℝ → ℝ) (U : SupportField G �
           𝔖.dataNorm ν.rate I.exponent x)) * τ +
           Cfl * (𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig I.move x +
             𝔖.dataNorm ν.rate I.exponent x))
-  /-- (i): the second condition of `eq:base` with the constant `C_fl (t + τ'₀ + s)`, where
-  `N(𝐒₀; x) ≤ τ'₀`. -/
+  /-- (i): the second condition of `eq:base` with the constant `C_fl (t + τ₀ + s)`.  The Core has a
+  number `τ'₀ ≤ τ₀` which bounds `𝐒₀` on `Y'` and next to it. -/
   current_le : ∀ s, (∀ x ∈ 𝔖.Y, 𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig I.move x +
       𝔖.dataNorm ν.rate I.exponent x ≤ s) →
-    ∀ τ ≤ τ₀, (∀ x ∈ 𝔖.Y, unitNorm (U.extend 1).toConfig I.form (𝔖.D.spacingAt x) x ≤ τ) →
     ∀ x ∈ 𝔖.Y, 𝔖.D'.spacingAt x ^ 3 * ‖fun μ ↦ current (S.spacing 0 : ℂ) hG
-      (expMul (S.spacing 0 : ℂ) y I.config) μ x‖ ≤ Cfl * (t + τ + s)
+      (expMul (S.spacing 0 : ℂ) y I.config) μ x‖ ≤ Cfl * (t + τ₀ + s)
   /-- (ii), the first bound of `eq:flow-closeness`. -/
   unitNorm_sub_le : ∀ β : ℝ, 0 < β → β ≤ ν.βd → ∀ x ∈ 𝔖.Y,
     unitNorm (U.extend 1).toConfig (y - I.move) (𝔖.D.spacingAt x) x ≤
@@ -496,7 +497,7 @@ theorem isFlowArgument_one {Z : MinimiserCentre G S} (hd : Z.data = 1) (hf : Z.f
         (1 : Data G S).toLayer 𝔖.D' := by
     rw [hd, Scales.complexAverages_one, ← ComplexData.toLayer_toComplex,
       show (1 : Data G S).toComplex = 1 from rfl, ComplexData.piecewise_self]
-  refine ⟨⟨?_, ?_, ?_, fun _ _ ↦ one_mem _, fun _ _ ↦ rfl, fun x _ X ↦ ?_⟩, ⟨?_, ?_, ?_, ?_⟩, hϑ⟩
+  refine ⟨⟨?_, ?_, ?_, fun _ _ ↦ one_mem _, fun _ _ ↦ rfl, fun x _ X ↦ ?_⟩, ⟨?_, ?_, ?_, ?_⟩, hϑ, fun b _ ↦ by simpa using hτ₀.trans hϑ⟩
   · rw [SupportField.toConfig_extend_one_one]
     exact .zero hτ₀ fun x _ ↦ by simpa [current_one, ← Pi.zero_def] using hτ₀
   · obtain ⟨c, hc, H⟩ := DomainSeq.exists_isComplexAxialMinimiserDefined hG S.L

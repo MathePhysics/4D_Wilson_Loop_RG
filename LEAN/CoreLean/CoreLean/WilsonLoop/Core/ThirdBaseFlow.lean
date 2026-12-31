@@ -65,7 +65,7 @@ theorem Label.AreSmallOld.isFormedBase_of_thirdComparison
   have hB : IsBaseRep 𝔖₂ hG nb.βd τ U.toConfig hfl.chainBaseForm
       (expMul (C.spacing 0 : ℂ) y I.config) := by
     rw [hβd]
-    exact (hfl.isBaseRep_chainBaseForm hbase hsrc).congr
+    exact (hfl.isBaseRep_chainBaseForm hsrc).congr
       (SupportField.eqOnBondsIn_toConfig_extend_restrict _ U 1) (.refl _ _)
   have hsub : X ⊆ 𝔖₂.Y := by
     intro x hx

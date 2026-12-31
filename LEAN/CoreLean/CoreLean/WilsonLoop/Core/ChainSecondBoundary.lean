@@ -215,6 +215,12 @@ theorem IsFirstOutput.isBoundedOn
       rw [hF.isFirstConfig.gauge_eq_one x hxY, inv_one, Ad_one]
       linarith only [norm_nonneg X]
 
+end Label.AreSmallOld
+
+namespace Label.AreSmallOld
+
+variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+
 /-- **`lem:boundary-field-second` for the first configuration** (Core): the second field `𝐇₂` of the
 chain, formed at the first configuration `c₃` of `prop:first-configuration` in its frame
 `(W₃, 𝕁_{W₃}, k₃)`, is defined, and near the boundary of `Y₂` the field `𝐇'₂ = Ad_{k₃}⁻¹𝐇₂` is at

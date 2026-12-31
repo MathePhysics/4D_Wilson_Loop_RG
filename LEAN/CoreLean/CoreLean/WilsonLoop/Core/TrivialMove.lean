@@ -68,11 +68,11 @@ theorem exists_trivialMove (hG : G.LieInput) (L : ℕ) (hL28 : 28 ≤ L) (hLo : 
   obtain ⟨c5', B2', m₁, hc5, hB2, HW⟩ := exists_walkMove_form (N := N) G hG G.isClosed_mats G.isConnected_carrier (SeqDom.torus L hLo (by omega)) hL28
   obtain ⟨e₀, H⟩ := exists_boxGauge_on (G := G) hG (L := L) (by omega)
   refine ⟨m₁, e₀, fun e he₀ => ?_⟩
-  obtain ⟨c₁, B, hc₁, hB, Hb⟩ := H e he₀
+  obtain ⟨c₁, B, B', hc₁, hB, -, Hb⟩ := H e he₀
   refine ⟨c₁, B + 1, hc₁, by linarith only [hB], ?_⟩
   intro S hSL he R _ D hR n hn hΩ hmT rM f mw hmw hC γ CD ΩD _ A h126 hc0 hc1 hc2 hc3 hc48 hγ hβ hβ1 hg F α hα hαc c hc hCc x₀ q hq hq' hqS Y hY hbox hF
   have hnk : n ≤ S.k := Nat.le_of_succ_le hn
-  obtain ⟨v, Af, B', h⟩ := Hb hSL D le_rfl hR hnk hq hq' hqS hY hbox hα.le hαc hF
+  obtain ⟨v, Af, h⟩ := Hb hSL D le_rfl hR hnk hq hq' hqS hY hbox hα.le hαc hF
   obtain ⟨Λ, hΛ⟩ : ∃ Λ, Λ = Cubes.box x₀ fun _ ↦ q := ⟨_, rfl⟩
   rw [← hΛ] at h ⊢
   have hfr := h.isBoxFrame (1 / 2) (by norm_num) (by norm_num)

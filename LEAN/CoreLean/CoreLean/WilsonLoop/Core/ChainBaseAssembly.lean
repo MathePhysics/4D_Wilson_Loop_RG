@@ -147,7 +147,7 @@ theorem HasSupportMovedMinimiser.exists_isFormedBase_of_chainAverages
     rw [ha₀, ha₁]
     exact H₁.toMinimiserUniquenessHyp
   have h₀ : 0 ≤ ν.a₀v := ha₀.symm ▸ K.a₀v_pos.le
-  have hrep := (hfl.isBaseRep_chainBaseForm hbase hs).mono hq
+  have hrep := (hfl.isBaseRep_chainBaseForm hs).mono hq
   have hflow : 𝔖₁.IsFlowBase hG ν U Z q ⟨W, hfl.chainBaseForm, v⟩ :=
     ⟨hrep, hdef, hW, hv, hbc, hAd⟩
   have hg := J hD.L_eq 𝔖₁ ν K.B₃ hu H₁.hasCollar h₀ ha.2.2 U Z t q _ hU ht ht'.2.2 hax

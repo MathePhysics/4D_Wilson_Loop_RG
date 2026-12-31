@@ -119,7 +119,6 @@ theorem chainBaseProduct (hB : IsBaseRep 𝔖₁ hG ν.βd τ₀ (V.extend 1).to
 /-- The three estimates on the first setting, including the current estimate of
 `lem:collar-flow`(i). -/
 theorem isBaseRep_chainBaseForm
-    (hB : IsBaseRep 𝔖₁ hG ν.βd τ₀ (V.extend 1).toConfig I.form I.config)
     (hs : 𝔖₁.IsFlowSource ν.rate s V I.move I.exponent) :
     IsBaseRep 𝔖₁ hG ν.βd (max ((1 + Cfl * s) * τ₀ + Cfl * s) (Cfl * (t + τ₀ + s)))
       (V.extend 1).toConfig h.chainBaseForm (expMul (S.spacing 0 : ℂ) y I.config) := by
@@ -127,7 +126,7 @@ theorem isBaseRep_chainBaseForm
   have H (x) (hx : x ∈ 𝔖₁.Y) := (h₁ s hs.norm_le x hx).mono
     (le_max_left _ (Cfl * (t + τ₀ + s)))
   exact ⟨heq, hmem, fun x hx ↦ (H x hx).1, fun x hx ↦
-    (h.current_le s hs.norm_le τ₀ le_rfl hB.unitNorm_le x hx).trans (le_max_right _ _),
+    (h.current_le s hs.norm_le x hx).trans (le_max_right _ _),
     fun x hx ↦ (H x hx).2⟩
 
 /-- The configuration of the link is a base with the same form in every interior
@@ -140,7 +139,7 @@ theorem chainBaseRep
     (hb : ∀ x ∈ 𝔖.Y, 𝔖.D'.spacingAt x ≤ 𝔖₁.D'.spacingAt x) :
     IsBaseRep 𝔖 hG ν.βd (max ((1 + Cfl * s) * τ₀ + Cfl * s) (Cfl * (t + τ₀ + s)))
       (V.extend 1).toConfig h.chainBaseForm (expMul (S.spacing 0 : ℂ) y I.config) := by
-  exact (h.isBaseRep_chainBaseForm hB hs).finer hβ (𝔖.Y_subset_X.trans hX)
+  exact (h.isBaseRep_chainBaseForm hs).finer hβ (𝔖.Y_subset_X.trans hX)
     (hX.trans 𝔖₁.Y_subset_X) ha hb
 
 end LocalisedSetting.IsCollarFlow

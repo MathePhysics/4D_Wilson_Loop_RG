@@ -3,8 +3,10 @@ module
 public import CoreLean.WilsonLoop.Core.AverageRadius
 public import CoreLean.WilsonLoop.Core.BaseStepGauge
 public import CoreLean.WilsonLoop.Core.FrameMinimiser
+public import CoreLean.WilsonLoop.Core.LocalReference
 public import CoreLean.WilsonLoop.Core.LocalTermsTheorem
 public import CoreLean.WilsonLoop.Core.PointFamily
+public import CoreLean.WilsonLoop.Core.SecondLinkRadius
 public import CoreLean.WilsonLoop.Core.SmallSystems
 public import CoreLean.WilsonLoop.Core.StepRadiiOf
 
@@ -44,6 +46,10 @@ structure OperationBase (G : GaugeGroup N) [CompactSpace G.carrier] where
   moved : HasSupportMovedMinimiser Kₘ hr hG Kd
   ha₀ : Kₘ.a₀v ≤ flowGaugeRadius hr hG L
   ha₀' : Kₘ.a₀v ≤ averageRadius hr hG L
+  ha₀'' : Kₘ.a₀v ≤ secondLinkRadius hr hG L
+  /-- The number `C_R` of the reference fields (Core, `lem:local-reference`(i)), which does not depend on the block size `M_c`. -/
+  CR : ℝ
+  href : ∀ eMc : ℕ, L * (Kₘ.R₂ + 1) * Kₘ.M₁ ≤ L ^ eMc → ∃ cR : ℝ, Kₘ.IsLocalReferenceConstants hG eMc cR CR
   /-- The Hölder exponent `β_d` of the evaluation pairs. -/
   βd : ℝ
   hβd : 0 < βd ∧ βd < 1
@@ -93,6 +99,8 @@ structure OperationConstants (G : GaugeGroup N) [CompactSpace G.carrier] (B : Op
   /-- The numbers of the flow are those of the minimiser (Core, `lem:collar-flow`, `lem:chain-link`). -/
   hν : ν.a₀v = B.Kₘ.a₀v ∧ ν.a₁v = B.Kₘ.a₁v ∧ 0 ≤ ν.rate ∧ 0 ≤ ν.bound ∧ ν.βd = B.βd
   hνr : ν.rate = B.rate
+  /-- The polydisc and the bound of the flow are those of the centres (Core, `lem:support-moved-minimiser`, `lem:collar-flow`). -/
+  hνZ : 0 < ν.radius ∧ ν.radius ≤ nb.Kd.Cd * nb.ε ∧ ν.bound = nb.Kd.B₆
   hcol : B.Kₘ.IsCollarFlowConstants B.hr B.hG eMc ν m.ϑcol m.Cfl m.cg m.Cβ
   hlink : B.Kₘ.IsChainLinkConstants B.hr B.hG eMc ν m.ϑcol m.ϑf m.ϑ m.Cl
   hm : 0 ≤ m.cg ∧ 0 ≤ m.Cβ ν.βd ∧ 0 ≤ m.C₂₈

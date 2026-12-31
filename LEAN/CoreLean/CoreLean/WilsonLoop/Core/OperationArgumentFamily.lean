@@ -41,6 +41,18 @@ structure IsArgumentFamily (Cb : ℝ) (𝒟 : Set S.t.1.label.ChainDomains) (Yp 
     (fieldAverage C.toScales B.hr n S.t.1.label.ord_le (S.A.centre.chainOf S.ξ.treated fc).base)
   /-- The chain is formed at the real background of the operation (Core, `prop:chain-real`). -/
   centre : ∀ D ∈ 𝒟, S.A.IsRealCentre K.nb.Kd K.nb.ε D (S.A.centre.chainOf S.ξ.treated fc)
+  /-- The gauge field is regular on the part of the domain in `W⁺ ∪ 𝒵`, on which the first link reads it (Core, `def:chain-base`(i), `lem:local-reference`). -/
+  regular : SupportField.restrict ((C.pi n S.t.1.label.ord_le).unionSites Yp ∩ (S.t.1.label.supportPlus ∪ S.t.1.label.treatedRegion S.ξ.treated)) (S.A.centre.chainOf S.ξ.treated fc).base ∈
+    regularFields (S.A.h𝒳.chainNewSeq S.A.hL) ((C.pi n S.t.1.label.ord_le).unionSites Yp ∩ (S.t.1.label.supportPlus ∪ S.t.1.label.treatedRegion S.ξ.treated)) B.hG (Cb * S.Φ.ρ.ρ₁ n)
+  /-- The gauge field is in the axial gauge of the new sequence (Core, `def:chain-base`(i)). -/
+  axial : ∀ D ∈ 𝒟, ∀ x ∈ (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X, ∀ m < (S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.sc x,
+    (TransportRule.mean C.toScales S.A.𝔫.cubeTest.hr S.A.𝔫.cubeTest.hG).chainStep S.A.𝔫.cubeTest.hr
+      ((SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base).extend 1) m x = 1
+  /-- The fields of the boxes at the centre are the values `V^r_Λ[U]` and `V₀[U]` of the box at the gauge field (Core, `prop:first-configuration`, `prop:second-configuration`). -/
+  boxField : ∀ X ∈ S.ξ.treated, X ⊆ Yp → ∀ b ∈ S.t.1.label.treatedBoxBonds (S.op n) X, S.A.centre.chain.boxField.toConfig b.1 b.2 =
+    S.t.1.label.boxPairBackgroundAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (fieldAverage C.toScales S.A.𝔫.cubeTest.hr n S.t.1.label.ord_le (S.A.centre.chainOf S.ξ.treated fc).base).toConfig b.1 b.2
+  cutReference : ∀ X ∈ S.ξ.treated, X ⊆ Yp → ∀ b ∈ S.t.1.label.treatedBoxBonds (S.op n) X, S.A.centre.chain.cutReference.toComplex n b.1 b.2 =
+    S.t.1.label.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (fieldAverage C.toScales S.A.𝔫.cubeTest.hr n S.t.1.label.ord_le (S.A.centre.chainOf S.ξ.treated fc).base).toConfig n b.1 b.2
   order : p.j = n
   domains : ∀ i, p.Ω i = C.toScales.toTorus ((S.A.h𝒳.chainNewSeq S.A.hL).Ω i)
   /-- The pair is a pair on `Y ∩ W` (Core, `def:label`), with the part of `Y` in the treated components, and it is continued by its gauge field. -/

@@ -30,15 +30,15 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [Conne
 /-- **The gauge of a cube for a field which is regular near the cube** (Core, `prop:landau-variants`). For `m` large there are `c > 0` and `B` with the following property. Let `□` be a cube of side `q ≤ 104 L^m a_n`, and let the points within the distance `22 L^m a_n` of `□` lie in `Y ⊆ Ω_n`. A gauge field which
 is regular on `Y` with a constant `α ≤ c` has on `□` a gauge with the bounds `B α`. -/
 theorem exists_boxGauge_on (hG : G.LieInput) {L : ℕ} (hL : 5 ≤ L) :
-    ∃ m₀ : ℕ, ∀ m : ℕ, m₀ ≤ m → ∃ c B : ℝ, 0 < c ∧ 0 ≤ B ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R), m ≤ e → 27 ≤ R →
+    ∃ m₀ : ℕ, ∀ m : ℕ, m₀ ≤ m → ∃ (c B : ℝ) (B' : ℝ → ℝ), 0 < c ∧ 0 ≤ B ∧ (∀ β, B ≤ B' β) ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R), m ≤ e → 27 ≤ R →
       ∀ {n : ℕ}, n ≤ S.k → ∀ {x₀ : Site S.size} {q : ℕ}, 0 < q → q ≤ 104 * (S.L ^ m * S.L ^ n) → q + S.L ^ n ≤ S.size → ∀ {Y : Finset (Site S.size)}, Y ⊆ D.Ω n →
       (∀ y ∈ Cubes.box x₀ fun _ ↦ q, ∀ z ∉ Y, 22 * (S.L ^ m * S.L ^ n) < dinf y z) →
       ∀ {α : ℝ}, 0 ≤ α → α ≤ c → ∀ {F : GField G S.size}, SupportField.restrict Y F ∈ regularFields D Y hG α →
-      ∃ (v : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A : Form1 N S.size) (B' : ℝ → ℝ), IsSmallBoxGauge S G n (B * α) B' (Cubes.box x₀ fun _ ↦ q) F.toConfig v A := by
-  obtain ⟨m₀, c, B, B', hc, hB, -, H⟩ := exists_boxGauge_of_mem_regularFields (G := G) hG hL
+      ∃ (v : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A : Form1 N S.size), IsSmallBoxGauge S G n (B * α) (fun β ↦ B' β * α) (Cubes.box x₀ fun _ ↦ q) F.toConfig v A := by
+  obtain ⟨m₀, c, B, B', hc, hB, hBB, H⟩ := exists_boxGauge_of_mem_regularFields (G := G) hG hL
   refine ⟨m₀, fun m hm => ?_⟩
   have hLm : (0 : ℝ) < (L : ℝ) ^ m := pow_pos (by exact_mod_cast (by omega : 0 < L)) _
-  refine ⟨c / (L : ℝ) ^ m, B * (L : ℝ) ^ m, div_pos hc hLm, by positivity, ?_⟩
+  refine ⟨c / (L : ℝ) ^ m, B * (L : ℝ) ^ m, fun β ↦ B' β * (L : ℝ) ^ m, div_pos hc hLm, by positivity, fun β ↦ mul_le_mul_of_nonneg_right (hBB β) hLm.le, ?_⟩
   intro S hSL e he R _ D hme hR n hn x₀ q hq hq' hqS Y hY hbox α hα hαc F hF
   subst hSL
   have hmT : m ≤ S.mT := hme.trans he
@@ -76,7 +76,8 @@ theorem exists_boxGauge_on (hG : G.LieInput) {L : ℕ} (hL : 5 ≤ L) :
     congrArg (fun g : G.carrier => (g : (Matrix (Fin N) (Fin N) ℂ)ˣ)) (SupportField.extend_of_mem 1 (SupportField.restrict Y F) (bondsIn_mono hbY hb))
   have e1 : B * (((S.L ^ m : ℕ) : ℝ) * α) = B * (S.L : ℝ) ^ m * α := by push_cast; ring
   rw [e1] at h
-  exact ⟨v, A, _, h.norm_le, h.unitNorm_le, h.norm_Ds2_D1_le, fun β hβ hβ1 => (h.isBoxFrame β hβ hβ1).congr_field hFF⟩
+  have e2 (β : ℝ) : B' β * (((S.L ^ m : ℕ) : ℝ) * α) = B' β * (S.L : ℝ) ^ m * α := by push_cast; ring
+  exact ⟨v, A, h.norm_le, h.unitNorm_le, h.norm_Ds2_D1_le, fun β hβ hβ1 => e2 β ▸ (h.isBoxFrame β hβ hβ1).congr_field hFF⟩
 
 end CoreLean.WilsonLoop
 
