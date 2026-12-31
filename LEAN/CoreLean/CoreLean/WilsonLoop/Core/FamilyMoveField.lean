@@ -12,6 +12,7 @@ then the configurations are a family `IsFamilyMoveOn` before the next link, with
 
 ## Main statements
 
+* `DomainSeq.isComplexMoveOn_of_isBaseRep`: one configuration before the next link.
 * `DomainSeq.isFamilyMoveOn_of_isBaseRep`: **the family before the next link**.
 -/
 
@@ -28,6 +29,52 @@ namespace CoreLean.WilsonLoop
 open Lattices AverageHolo PairConcrete LatticePaths
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
+
+/-- **The configuration `(e^{ia₀𝔶}W₀)^k` before a link** (Core, `eq:second-configuration`, `cor:moved-plaquette`, `lem:product`): the conditions of a gauged move for one member of a family as in `DomainSeq.isFamilyMoveOn_of_isBaseRep`. -/
+theorem DomainSeq.isComplexMoveOn_of_isBaseRep (hG : G.LieInput) {S : Scales} {e e' e₀ : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {he₀ : e₀ ≤ S.mT} {R R' R₀ : ℕ} {𝔖 : LocalisedSetting he R he' R'} {D₀ : DomainSeq S e₀ he₀ R₀} {T : Finset (Site S.size)} {U : GField G S.size} {βd α τ m ρ : ℝ}
+    (hT : T ⊆ 𝔖.Y) (hunit : ∀ x ∈ T, D₀.toDomSeq.sc x ≤ 𝔖.D.toDomSeq.sc x) (hα : 0 ≤ α) (hτ : 0 ≤ τ) (hm : 0 ≤ m) (hτm : τ + m ≤ 1 / 1024) (hρ : α + 20 * (τ + m) ≤ ρ) (hU : D₀.PlaqDevLE T α U) {A y H : Form1 N S.size} {W₀ W : Config N S.size} {k : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hb₁ : IsBaseRep 𝔖 hG βd τ U.toConfig A W₀) (hy₁ : ∀ x ∈ T, unitNorm U.toConfig y (𝔖.D.spacingAt x) x ≤ m) (hy₂ : ∀ b ∈ bondsIn T, y b.1 b.2 ∈ G.lieC) (hH₁ : ∀ b ∈ bondsIn T, H b.1 b.2 ∈ G.lieC ∧ D₀.spacingAt b.2 * ‖H b.1 b.2‖ ≤ ρ)
+    (hk₁ : ∀ x ∈ T, k x ∈ G.complexified ⊔ G.carrier ∧ ∀ X, ‖Ad (k x) X‖ ≤ 2 * ‖X‖ ∧ ‖Ad (k x)⁻¹ X‖ ≤ 2 * ‖X‖) (hW₁ : EqOnBondsIn T W ((expMul (S.spacing 0 : ℂ) y W₀).gauge k)) :
+    ∀ i ≤ S.k, IsComplexMoveOn G ρ ρ (S.spacing i) (T ∩ D₀.Ω i) U (fun μ x ↦ if (μ, x) ∈ bondsIn T then ((S.spacing 0 : ℂ))⁻¹ • psi ((S.spacing 0 : ℂ) • y μ x) ((S.spacing 0 : ℂ) • A μ x) else 0) H k W := by
+  have h₀ := S.spacing_pos 0
+  have h₀' : (S.spacing 0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 h₀.ne'
+  have hs (a : ℝ) (M : Matrix (Fin N) (Fin N) ℂ) (ha : S.spacing 0 ≤ a) {t : ℝ} (h : a * ‖M‖ ≤ t) : ‖(S.spacing 0 : ℂ) • M‖ ≤ t := by
+    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg h₀.le]
+    exact (mul_le_mul_of_nonneg_right ha (norm_nonneg M)).trans h
+  have hle₀ (i) : S.spacing 0 ≤ S.spacing i := S.spacing_monotone (Nat.zero_le i)
+  -- the two forms at a bond, in the unit of the given sequence
+  have hsize (hb : IsBaseRep 𝔖 hG βd τ U.toConfig A W₀) (hz : ∀ x ∈ T, unitNorm U.toConfig y (𝔖.D.spacingAt x) x ≤ m) {b} (hbT : b ∈ bondsIn T) :
+      𝔖.D.spacingAt b.2 * ‖y b.1 b.2‖ ≤ m ∧ 𝔖.D.spacingAt b.2 * ‖A b.1 b.2‖ ≤ τ :=
+    ⟨(mul_norm_le_unitNorm (S.spacing_pos _).le b.1).trans (hz _ (mem_bondsIn.1 hbT).1), (mul_norm_le_unitNorm (S.spacing_pos _).le b.1).trans (hb.unitNorm_le _ (hT (mem_bondsIn.1 hbT).1))⟩
+  have hsmall (hb : IsBaseRep 𝔖 hG βd τ U.toConfig A W₀) (hz : ∀ x ∈ T, unitNorm U.toConfig y (𝔖.D.spacingAt x) x ≤ m) {b} (hbT : b ∈ bondsIn T) :
+      ‖(S.spacing 0 : ℂ) • y b.1 b.2‖ ≤ m ∧ ‖(S.spacing 0 : ℂ) • A b.1 b.2‖ ≤ τ :=
+    ⟨hs _ _ (hle₀ _) (hsize hb hz hbT).1, hs _ _ (hle₀ _) (hsize hb hz hbT).2⟩
+  intro i hi
+  have hTi : T ∩ D₀.Ω i ⊆ T := Finset.inter_subset_left
+  have hsc {x} (hx : x ∈ T ∩ D₀.Ω i) : S.spacing i ≤ D₀.spacingAt x := S.spacing_monotone ((D₀.toDomSeq.mem_iff x _).1 (D₀.mem_toDomSeq_Ω.2 (Finset.mem_inter.1 hx).2))
+  refine ⟨fun q hq ↦ (hU i hi q hq).trans (mul_le_mul_of_nonneg_right (by linarith only [hρ, hτ, hm]) (sq_nonneg _)), fun b hb ↦ ?_, fun b hb ↦ ?_, fun b hb ↦ ?_, fun x hx ↦ (hk₁ x (hTi hx)).1, fun x hx ↦ (hk₁ x (hTi hx)).2⟩
+  all_goals have hbT := bondsIn_mono hTi hb
+  · obtain ⟨h₁, h₂⟩ := hsmall hb₁ hy₁ hbT
+    rw [hW₁ b hbT, Config.gauge, Config.gauge]
+    congr 2
+    rw [moveC, Pi.smul_apply, Pi.smul_apply, ite_eq_left hbT, smul_inv_smul₀ h₀', expU_I_smul_psi (h₁.trans (by linarith only [hτm, hτ])) (h₂.trans (by linarith only [hτm, hm])), mul_assoc]
+    have h₃ := hb₁.eq b (bondsIn_mono (hT.trans 𝔖.Y_subset_X) hbT)
+    rw [expMul, h₃, expMul, mul_smul, mul_smul]
+  · obtain ⟨h₁, h₂⟩ := hsmall hb₁ hy₁ hbT
+    obtain ⟨h₃, h₄⟩ := hsize hb₁ hy₁ hbT
+    have ha := (hsc (mem_bondsIn.1 hb).1).trans (S.spacing_monotone (hunit _ (mem_bondsIn.1 hbT).1))
+    rw [ite_eq_left hbT]
+    refine ⟨(G.lieCSubmodule hG).smul_mem _ (psi_mem_lieC hG ((G.lieCSubmodule hG).smul_mem _ (hy₂ b hbT)) ((G.lieCSubmodule hG).smul_mem _ (hb₁.form_mem b (bondsIn_mono (hT.trans 𝔖.Y_subset_X) hbT))) (h₁.trans_lt (by linarith only [hτm, hτ])) (h₂.trans_lt (by linarith only [hτm, hm]))), ?_⟩
+    have h₅ := norm_psi_le_mul (X := (S.spacing 0 : ℂ) • y b.1 b.2) (Y := (S.spacing 0 : ℂ) • A b.1 b.2) (by linarith only [h₁, h₂, hτm])
+    rw [norm_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg h₀.le, ← mul_add, mul_left_comm] at h₅
+    have h₆ : ‖((S.spacing 0 : ℂ))⁻¹ • psi ((S.spacing 0 : ℂ) • y b.1 b.2) ((S.spacing 0 : ℂ) • A b.1 b.2)‖ ≤ 3 / 2 * (‖y b.1 b.2‖ + ‖A b.1 b.2‖) := by
+      rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg h₀.le, inv_mul_le_iff₀ h₀]
+      exact h₅
+    have h₇ := (mul_le_mul_of_nonneg_left h₆ (S.spacing_pos i).le).trans (mul_le_mul_of_nonneg_right ha (by positivity))
+    rw [mul_left_comm, mul_add] at h₇
+    change _ ≤ 3 / 2 * (𝔖.D.spacingAt b.2 * _ + 𝔖.D.spacingAt b.2 * _) at h₇
+    linarith only [h₇, h₃, h₄, hρ, hα, hτ, hm]
+  · exact ⟨(hH₁ b hbT).1, (mul_le_mul_of_nonneg_right (hsc (mem_bondsIn.1 hb).1) (norm_nonneg _)).trans (hH₁ b hbT).2⟩
 
 /-- **The configurations `(e^{ia₀𝔶(z)}W₀(z))^{k(z)}` before a link** (Core, `eq:second-configuration`, `cor:moved-plaquette`, `lem:product`): let `W₀(z) = e^{ia₀𝐒₀(z)}U` be a base with the constant `τ` near the segment from `-i` to `i`, `N(𝔶(z); x) ≤ m` at the sites of `T`, let the plaquettes of `U` in `T` be at most `α` in the units of the layers of a sequence `D₀` whose
 units on `T` are at most those of the given sequence, and let `𝐒₀`, `𝔶`, `k`, and the form `H` be holomorphic on the segment and real at the real `z` near zero.  Then for `α + 20(τ + m) ≤ ρ` the configurations are a family `IsFamilyMoveOn` with the constant `ρ`. -/
@@ -74,32 +121,8 @@ theorem DomainSeq.isFamilyMoveOn_of_isBaseRep (hG : G.LieInput) {S : Scales} {e 
     have hAb : AnalyticAt ℂ (fun z ↦ (S.spacing 0 : ℂ) • A z b.1 b.2) (t * Complex.I) := (hAa t ht b hb).fun_const_smul (c := (S.spacing 0 : ℂ))
     exact (hψ.comp_of_eq (hyb.prod hAb) rfl).fun_const_smul (c := (S.spacing 0 : ℂ)⁻¹)
   · -- the conditions near the segment
-    filter_upwards [hbase t ht, hy t ht, hH t ht, hk t ht, hW t ht] with z hb₁ ⟨hy₁, hy₂⟩ hH₁ hk₁ hW₁ i hi
-    have hTi : T ∩ D₀.Ω i ⊆ T := Finset.inter_subset_left
-    have hsc {x} (hx : x ∈ T ∩ D₀.Ω i) : S.spacing i ≤ D₀.spacingAt x := S.spacing_monotone ((D₀.toDomSeq.mem_iff x _).1 (D₀.mem_toDomSeq_Ω.2 (Finset.mem_inter.1 hx).2))
-    refine ⟨fun q hq ↦ (hU i hi q hq).trans (mul_le_mul_of_nonneg_right (by linarith only [hρ, hτ, hm]) (sq_nonneg _)), fun b hb ↦ ?_, fun b hb ↦ ?_, fun b hb ↦ ?_, fun x hx ↦ (hk₁ x (hTi hx)).1, fun x hx ↦ (hk₁ x (hTi hx)).2⟩
-    all_goals have hbT := bondsIn_mono hTi hb
-    · obtain ⟨h₁, h₂⟩ := hsmall hb₁ hy₁ hbT
-      rw [hW₁ b hbT, Config.gauge, Config.gauge]
-      congr 2
-      rw [moveC, Pi.smul_apply, Pi.smul_apply, ite_eq_left hbT, smul_inv_smul₀ h₀', expU_I_smul_psi (h₁.trans (by linarith only [hτm, hτ])) (h₂.trans (by linarith only [hτm, hm])), mul_assoc]
-      have h₃ := hb₁.eq b (bondsIn_mono (hT.trans 𝔖.Y_subset_X) hbT)
-      rw [expMul, h₃, expMul, mul_smul, mul_smul]
-    · obtain ⟨h₁, h₂⟩ := hsmall hb₁ hy₁ hbT
-      obtain ⟨h₃, h₄⟩ := hsize hb₁ hy₁ hbT
-      have ha := (hsc (mem_bondsIn.1 hb).1).trans (S.spacing_monotone (hunit _ (mem_bondsIn.1 hbT).1))
-      rw [ite_eq_left hbT]
-      refine ⟨(G.lieCSubmodule hG).smul_mem _ (psi_mem_lieC hG ((G.lieCSubmodule hG).smul_mem _ (hy₂ b hbT)) ((G.lieCSubmodule hG).smul_mem _ (hb₁.form_mem b (bondsIn_mono (hT.trans 𝔖.Y_subset_X) hbT))) (h₁.trans_lt (by linarith only [hτm, hτ])) (h₂.trans_lt (by linarith only [hτm, hm]))), ?_⟩
-      have h₅ := norm_psi_le_mul (X := (S.spacing 0 : ℂ) • y z b.1 b.2) (Y := (S.spacing 0 : ℂ) • A z b.1 b.2) (by linarith only [h₁, h₂, hτm])
-      rw [norm_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg h₀.le, ← mul_add, mul_left_comm] at h₅
-      have h₆ : ‖((S.spacing 0 : ℂ))⁻¹ • psi ((S.spacing 0 : ℂ) • y z b.1 b.2) ((S.spacing 0 : ℂ) • A z b.1 b.2)‖ ≤ 3 / 2 * (‖y z b.1 b.2‖ + ‖A z b.1 b.2‖) := by
-        rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg h₀.le, inv_mul_le_iff₀ h₀]
-        exact h₅
-      have h₇ := (mul_le_mul_of_nonneg_left h₆ (S.spacing_pos i).le).trans (mul_le_mul_of_nonneg_right ha (by positivity))
-      rw [mul_left_comm, mul_add] at h₇
-      change _ ≤ 3 / 2 * (𝔖.D.spacingAt b.2 * _ + 𝔖.D.spacingAt b.2 * _) at h₇
-      linarith only [h₇, h₃, h₄, hρ, hα, hτ, hm]
-    · exact ⟨(hH₁ b hbT).1, (mul_le_mul_of_nonneg_right (hsc (mem_bondsIn.1 hb).1) (norm_nonneg _)).trans (hH₁ b hbT).2⟩
+    filter_upwards [hbase t ht, hy t ht, hH t ht, hk t ht, hW t ht] with z hb₁ ⟨hy₁, hy₂⟩ hH₁ hk₁ hW₁
+    exact DomainSeq.isComplexMoveOn_of_isBaseRep hG (βd := βd) hT hunit hα hτ hm hτm hρ hU hb₁ hy₁ hy₂ hH₁ hk₁ hW₁
   · -- the gauge field at a real parameter
     filter_upwards [hreal, hx.eventually (hbase 0 h0), hx.eventually (hy 0 h0), hx.eventually (hW 0 h0)] with x ⟨hx₁, hx₂⟩ hb₁ ⟨hy₁, _⟩ hW₁
     have hval : ∀ b ∈ bondsIn T, expMul (S.spacing 0 : ℂ) (y x) (W₀ x) b.1 b.2 ∈ G.carrier := fun b hb ↦ by

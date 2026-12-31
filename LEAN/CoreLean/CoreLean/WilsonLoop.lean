@@ -1968,6 +1968,8 @@ public import CoreLean.WilsonLoop.Core.LinearisingLink
 public import CoreLean.WilsonLoop.Core.LinfDiam
 public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.Core.LinkAverages
+public import CoreLean.WilsonLoop.Core.LinkCharts
+public import CoreLean.WilsonLoop.Core.LinkDomains
 public import CoreLean.WilsonLoop.Core.LinkExtension
 public import CoreLean.WilsonLoop.Core.LinkFamily
 public import CoreLean.WilsonLoop.Core.LinkProductBounds
@@ -2774,12 +2776,14 @@ public import CoreLean.WilsonLoop.Core.SecondFamilyPart
 public import CoreLean.WilsonLoop.Core.SecondFamilyPotentials
 public import CoreLean.WilsonLoop.Core.SecondFamilyTrivial
 public import CoreLean.WilsonLoop.Core.SecondGaugeReal
+public import CoreLean.WilsonLoop.Core.SecondLinkCharts
 public import CoreLean.WilsonLoop.Core.SecondOrder
 public import CoreLean.WilsonLoop.Core.SecondOrderDilation
 public import CoreLean.WilsonLoop.Core.SecondOrderLocality
 public import CoreLean.WilsonLoop.Core.SecondOrderReal
 public import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 public import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
+public import CoreLean.WilsonLoop.Core.SecondOutputBounds
 public import CoreLean.WilsonLoop.Core.SecondPairEntry
 public import CoreLean.WilsonLoop.Core.SecondPairExists
 public import CoreLean.WilsonLoop.Core.SecondPairField
@@ -3503,6 +3507,7 @@ public import CoreLean.WilsonLoop.Core.ThirdInsideRows
 public import CoreLean.WilsonLoop.Core.ThirdInsideSurface
 public import CoreLean.WilsonLoop.Core.ThirdLinkAtTerm
 public import CoreLean.WilsonLoop.Core.ThirdLinkBase
+public import CoreLean.WilsonLoop.Core.ThirdLinkCharts
 public import CoreLean.WilsonLoop.Core.ThirdLinkFamily
 public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
