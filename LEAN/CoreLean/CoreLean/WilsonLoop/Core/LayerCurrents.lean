@@ -139,6 +139,20 @@ theorem exists_layer_current (hG : G.LieInput) (hGc : IsClosed G.mats) (L : ℕ)
   rw [hstep, mul_assoc, mul_assoc]
   exact mul_le_mul_of_nonneg_left (hbd.trans (mul_le_mul_of_nonneg_left (hα (Nat.le_succ i)) hC0)) (zero_le_one.trans hL1)
 
+/-- **The constants of the currents of critical gauge fields** (`exists_layer_current`): with plaquettes of at most `α_l ≤ c` in the layers the currents are at most `Cα_l`. -/
+def LayerCurrentHold (hG : G.LieInput) (L : ℕ) (c C : ℝ) : Prop :=
+  ∀ (T : SeqDom), T.L = L → 4 * T.L ≤ T.R * T.L ^ T.mM → ∀ {α : ℕ → ℝ} {m : ℕ} {W : Set (Site (SequenceAverages.N0 T))}
+    {U : Config N (SequenceAverages.N0 T)}, IsLayerCritical hG T α m W U → Monotone α → 0 ≤ α 0 → ∀ l ≤ m, α l ≤ c →
+      (1 ≤ l → ∀ μ x, x ∈ bondsOf (T.toDomSeq.Ω l) μ → ‖current (aC T) hG U μ x‖ ≤ C * α l / sp T.L T.k l ^ 3) ∧
+      ∀ μ x, x ∈ T.toDomSeq.Ω l → IsInteriorBond T W μ x → sp T.L T.k l ^ 3 * ‖current (aC T) hG U μ x‖ ≤ C * α l
+
+omit [NeZero N] in
+theorem LayerCurrentHold.mono {hG : G.LieInput} {L : ℕ} {c C C' : ℝ} (h : LayerCurrentHold hG L c C) (hC : C ≤ C') : LayerCurrentHold hG L c C' := by
+  intro T hT hR α m W U hU hα h0 l hl hc
+  have h1 : C * α l ≤ C' * α l := mul_le_mul_of_nonneg_right hC (h0.trans (hα (Nat.zero_le l)))
+  obtain ⟨h2, h3⟩ := h T hT hR hU hα h0 l hl hc
+  exact ⟨fun hl1 μ x hx => (h2 hl1 μ x hx).trans (div_le_div_of_nonneg_right h1 (pow_pos (Lattices.sp_pos T.Lpos l) 3).le), fun μ x hx hI => (h3 μ x hx hI).trans h1⟩
+
 end CoreLean.WilsonLoop
 
 end

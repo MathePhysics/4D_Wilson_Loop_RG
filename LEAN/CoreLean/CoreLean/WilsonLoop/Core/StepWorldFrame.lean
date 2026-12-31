@@ -432,7 +432,7 @@ theorem roots_spec : (HasRegularRoots S.hG ((T.frame s hα 𝓕 ℓr op s₀ nb)
     (∀ rt ∈ ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E).criticalFields, IsLayerRegular S.hG E.toSeqDom (T.rad s).Kreg (fun l => 1 / 16 * (T.rad s).reg l) rt.P) ∧
     IsRootClass ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E).Q₀ (T.rad s)
         ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E).roots ∅ := by
-  obtain ⟨-, -, H⟩ := S.roots
+  obtain ⟨-, -, -, H⟩ := S.roots
   have hc : ∀ l, S.Kroot * (T.Kα * s.ε (min l C.k)) ≤ 1 / 16 * (T.rad s).reg l := fun l => T.Kτ_eq ▸ T.critical_le hF l
   obtain ⟨h1, h2, h4, h3⟩ := H E.toSeqDom S.L_eq (T.αr_mono hF) (T.αr_pos hF 0).le ((T.αr_le hF C.k).trans T.root_le) (rootBases S.K S.hr S.hG nb (T.rad s).Kreg (T.rad s).reg E)
     T.one_le_Kreg fun l => (hc l).trans (mul_le_of_le_one_left (T.reg_pos hF l).le (by norm_num))

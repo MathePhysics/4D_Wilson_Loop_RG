@@ -67,7 +67,7 @@ theorem StepFrame.torusOver_withSeq {G : GaugeGroup N} [CompactSpace G.carrier] 
 
 /-- **The constants of the roots** (`exists_stepRoots`). -/
 def RootsHold {G : GaugeGroup N} (hG : G.LieInput) (L : ℕ) (c K : ℝ) : Prop :=
-  0 < c ∧ 1 ≤ K ∧ ∀ (S : SeqDom), S.L = L → ∀ {α : ℕ → ℝ}, Monotone α → 0 ≤ α 0 → α S.k ≤ c → ∀ 𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S)), 1 ≤ 𝔅.Kreg → (∀ l, K * α l ≤ 𝔅.reg l) →
+  0 < c ∧ 1 ≤ K ∧ LayerCurrentHold (N := N) hG L c K ∧ ∀ (S : SeqDom), S.L = L → ∀ {α : ℕ → ℝ}, Monotone α → 0 ≤ α 0 → α S.k ≤ c → ∀ 𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S)), 1 ≤ 𝔅.Kreg → (∀ l, K * α l ≤ 𝔅.reg l) →
       (∀ {R₁ m₁ : ℕ}, R₁ * S.L ^ m₁ ≤ 20 * S.L ^ S.mM →
         HasRegularRoots hG (stepRoots (N := N) hG S α 𝔅) (fun j => (R₁ * S.L ^ m₁ : ℕ) * sp S.L S.k j) fun l => 𝔅.Kreg * 𝔅.reg l) ∧
       (∀ r ∈ stepRoots (N := N) hG S α 𝔅, IsLayerRegular hG S 𝔅.Kreg 𝔅.reg r.P) ∧ (∀ r ∈ layerRoots (N := N) hG S α 𝔅, IsLayerRegular hG S 1 (fun l => K * α l) r.P) ∧

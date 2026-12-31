@@ -180,11 +180,11 @@ theorem IsLayerCritical.plaq_start {T : SeqDom} (hRM : 2 * T.L ≤ T.R * T.L ^ T
 
 /-- **The critical gauge fields of the first and the third kind are regular in the layers**, with the constants `Cα_l`, if `α` is nondecreasing and `α_k ≤ c`. -/
 theorem exists_layerRoots_regular (hG : G.LieInput) (hGc : IsClosed G.mats) (L : ℕ) (hL : 3 ≤ L) :
-    ∃ c C : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ (S : SeqDom), S.L = L → ∀ {α : ℕ → ℝ}, Monotone α → 0 ≤ α 0 → α S.k ≤ c → ∀ 𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S)), ∀ r ∈ layerRoots (N := N) hG S α 𝔅,
+    ∃ c C : ℝ, 0 < c ∧ 1 ≤ C ∧ LayerCurrentHold (N := N) hG L c C ∧ ∀ (S : SeqDom), S.L = L → ∀ {α : ℕ → ℝ}, Monotone α → 0 ≤ α 0 → α S.k ≤ c → ∀ 𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S)), ∀ r ∈ layerRoots (N := N) hG S α 𝔅,
       IsLayerRegular hG S 1 (fun l => C * α l) r.P := by
   obtain ⟨c, C, hc, hC, H⟩ := exists_layer_current (N := N) hG hGc L hL
   have hL2 : (1 : ℝ) ≤ (L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ L))
-  refine ⟨c, C + (L : ℝ) ^ 2, hc, hL2.trans (le_add_of_nonneg_left hC), fun S hSL α hα hα0 hαc 𝔅 r hr => ?_⟩
+  refine ⟨c, C + (L : ℝ) ^ 2, hc, hL2.trans (le_add_of_nonneg_left hC), LayerCurrentHold.mono (C := C) H (le_add_of_nonneg_right (sq_nonneg _)), fun S hSL α hα hα0 hαc 𝔅 r hr => ?_⟩
   have hαn : ∀ i, 0 ≤ α i := fun i => hα0.trans (hα (Nat.zero_le i))
   have hsq : ∀ l, 0 ≤ (SequenceAverages.a0 S / sp S.L S.k l) ^ 2 := fun l => sq_nonneg _
   have hs3 : ∀ l, 0 ≤ sp S.L S.k l ^ 3 := fun l => (pow_pos (Lattices.sp_pos S.Lpos l) 3).le
@@ -299,15 +299,15 @@ theorem isRootClass_stepRoots {Q : PairSetting hG S} {ρ : StepRadii} (hc : G.ca
 
 /-- **The properties of the roots of a step** in the form in which the new `𝐑`-terms, the new boundary terms, and the collected terms use them: with numbers `c > 0` and `C ≥ 1`,
 which depend on `L` and the group, the class has the margins of the width `R₁L^{m₁}a_j`, its gauge fields are regular in the layers with the numbers `𝔅.reg` and the constant `𝔅.Kreg ≥ 1` for the currents, those of the first and the third kind with the numbers `Cα_l`, and it has the properties used by the formations, if `α` is
-nondecreasing with `α_k ≤ c` and `Cα_l ≤ 𝔅.reg l`. -/
+nondecreasing with `α_k ≤ c` and `Cα_l ≤ 𝔅.reg l`. The numbers are also constants of the currents of critical gauge fields (`LayerCurrentHold`). -/
 theorem exists_stepRoots (hG : G.LieInput) (hGc : IsClosed G.mats) (hc : G.carrier ≤ G.complexified) (L : ℕ) (hL : 3 ≤ L) :
-    ∃ c C : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ (S : SeqDom), S.L = L → ∀ {α : ℕ → ℝ}, Monotone α → 0 ≤ α 0 → α S.k ≤ c → ∀ 𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S)), 1 ≤ 𝔅.Kreg → (∀ l, C * α l ≤ 𝔅.reg l) →
+    ∃ c C : ℝ, 0 < c ∧ 1 ≤ C ∧ LayerCurrentHold (N := N) hG L c C ∧ ∀ (S : SeqDom), S.L = L → ∀ {α : ℕ → ℝ}, Monotone α → 0 ≤ α 0 → α S.k ≤ c → ∀ 𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S)), 1 ≤ 𝔅.Kreg → (∀ l, C * α l ≤ 𝔅.reg l) →
       (∀ {R₁ m₁ : ℕ}, R₁ * S.L ^ m₁ ≤ 20 * S.L ^ S.mM →
         HasRegularRoots hG (stepRoots (N := N) hG S α 𝔅) (fun j => (R₁ * S.L ^ m₁ : ℕ) * sp S.L S.k j) fun l => 𝔅.Kreg * 𝔅.reg l) ∧
       (∀ r ∈ stepRoots (N := N) hG S α 𝔅, IsLayerRegular hG S 𝔅.Kreg 𝔅.reg r.P) ∧ (∀ r ∈ layerRoots (N := N) hG S α 𝔅, IsLayerRegular hG S 1 (fun l => C * α l) r.P) ∧
       ∀ {Q : PairSetting hG S} {ρ : StepRadii}, ρ.IsValid N S.L → (∀ l ≤ S.k, 16 * ρ.CJ * (𝔅.Kreg * 𝔅.reg l) ≤ ρ.ρ₀ l) → IsRootClass Q ρ (stepRoots hG S α 𝔅) ∅ := by
-  obtain ⟨c, C, hc0, hC, H⟩ := exists_layerRoots_regular (N := N) hG hGc L hL
-  refine ⟨c, C, hc0, hC, fun S hSL α hα hα0 hαc 𝔅 hK hreg => ?_⟩
+  obtain ⟨c, C, hc0, hC, hJ, H⟩ := exists_layerRoots_regular (N := N) hG hGc L hL
+  refine ⟨c, C, hc0, hC, hJ, fun S hSL α hα hα0 hαc 𝔅 hK hreg => ?_⟩
   have hr0 : ∀ l, 0 ≤ C * α l := fun l => mul_nonneg (zero_le_one.trans hC) (hα0.trans (hα (Nat.zero_le l)))
   have h₁ := H S hSL hα hα0 hαc 𝔅
   have h := isLayerRegular_of_mem_stepRoots 𝔅 fun r hr => ((h₁ r hr).mono fun l _ => hreg l).mono_const hK fun l _ => (hr0 l).trans (hreg l)

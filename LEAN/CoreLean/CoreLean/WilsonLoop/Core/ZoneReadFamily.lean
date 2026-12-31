@@ -1,0 +1,285 @@
+module
+
+public import CoreLean.WilsonLoop.Core.CentreBase
+public import CoreLean.WilsonLoop.Core.ThirdPairFamilyInputs
+public import CoreLean.WilsonLoop.Core.ZoneReadGauge
+public import CoreLean.WilsonLoop.Core.ZoneReadSegment
+
+/-!
+# One family over the continued centre
+
+Core `prop:third-pair`, `prop:membership-chain` and `prop:third-pair-base`.
+The two charts represent a single centred minimiser. Read the smoothed
+family on the intersection of the reading set with the support.
+-/
+
+@[expose] public section
+
+open Filter
+open scoped Topology Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop.ZoneSetup
+
+open Lattices SeqDom SequenceAverages Transports LatticePaths LatticeKappa Blocks
+  WalkLocal PairConcrete RetainedSmallField RetainedVariational RetainedGauge PairTerms AverageHolo
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+  {C : CubeSystem} {R : ℕ} [NeZero R] {D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R}
+  {P : ZoneSetup D₀ G} {n w h : ℕ} {ρ : StepRadii}
+  {θb K b q s β M m a : ℝ} {p d : Site C.size → ℝ} {room scale : ℕ → ℝ}
+  {W X Y Y' T : Finset (Site C.size)} {U : Config N C.size}
+  {r : ℝ} {hr : G.IsLogRadius r} {L : ℕ} {K₀ : MinimiserConstants G r L} {nb : BaseNumbers}
+  {ℓ : Label C n} {𝔟 : BoundaryParams C G} {Z : MinimiserCentre G C.toScales}
+
+/-- The numbers used in addition to the zone of `exists_zoneSmooth`.
+Here `a` bounds the two gauge factors, and `m` bounds the comparison
+fields of the inner minimiser. -/
+structure ZoneReadFamilyNumbers (P : ZoneSetup D₀ G)
+    {e : ℕ} {he : e ≤ C.mT} (D : DomainSeq C.toScales e he 27)
+    (ρ : StepRadii) (h : ℕ) (θb K b q : ℝ) (p d : Site C.size → ℝ)
+    (M m a η α : ℝ) (room scale : ℕ → ℝ) : Prop where
+  /-- Inner excess and the two factors on the transition. -/
+  charts : ThirdPairFamilyNumbers P D ρ h θb K b q p d
+  /-- Hölder costs in the old and the reading units. -/
+  holder : ZoneReadNumbers P ρ M room scale
+  /-- Comparison with the constant family at the real data. -/
+  comparison : 0 ≤ m ∧ 2 * relativeCost C.toScales α m ≤ 1 / 4194304
+  /-- Bounds on the two forms in the transition. -/
+  forms : b ≤ q ∧ 2 * q ≤ M
+  /-- The gauge of the inner move. -/
+  inner : b ≤ a
+  /-- The outer gauge relative to its value at zero. -/
+  outer : ∀ x ∈ P.O, let u := (1 + p x) * (1 + 2 * d x) - 1
+    d x ≤ 1 ∧ u < 1 ∧ (u + u) / (1 - u) ≤ a
+  /-- The logarithm of the joining gauge in the base chart. -/
+  log : 2 * (2 * P.c₀ + a) ≤ Classical.choose (exists_zoneReadGaugeLog G) ∧
+    4 * (2 * P.c₀ + a) ≤ η
+  /-- The exponent of the first differences. -/
+  exponent : 0 < α ∧ α < 1
+  /-- The inner part of the reserve in the reading layer. -/
+  layer : ∀ i ≤ P.j, ∀ x ∈ layerOf P.Ω P.j P.X i, x ∈ P.I ∪ P.E →
+    C.spacing i / D.spacingAt x * (320 * relativeCost C.toScales α m) ≤ room i / 2 * ρ.ρ₁ i
+
+/-- The family clauses of `StepFrame.readsOldTerms_of_family`, the
+second kind of critical root and the transformation of `eq:third-pair`.
+Use `exists_centreClass` for `U`, `hU` and `hUl`. -/
+theorem IsThirdZone.zoneReadFamily
+    (H : P.IsThirdZone W (X ∩ ℓ.support) Y' w n n h ρ θb K b q s β ℓ.Ω Z.field.toConfig)
+    (B : P.SmoothBand) (hv : ρ.IsValid N D₀.toSeqDom.L)
+    (hN : 4 * D₀.toSeqDom.L ^ n < SequenceAverages.N0 D₀.toSeqDom)
+    {Ω : ℕ → Set (Tor (ellT D₀.toSeqDom.L D₀.toSeqDom.mT))}
+    {J I O : Set (Tor (ellT D₀.toSeqDom.L D₀.toSeqDom.mT))}
+    (hΩ : ∀ i, Ω i = C.toScales.toTorus (ℓ.Ω i))
+    (hJ : J = C.toScales.toTorus (X ∩ ℓ.support))
+    (hI : I = C.toScales.toTorus P.I) (hO : O = C.toScales.toTorus P.O)
+    (hXY : X ⊆ Y)
+    (hd : ∀ i ≤ n, ∀ x ∈ siteNbhd X (2 + 4 * C.L ^ n),
+      DistGE (minimalDepth C.toScales 𝔟.eMc 𝔟.M₁ i) Yᶜ {x})
+    (hS : HasSupportMovedMinimiser K₀ hr P.lie nb.Kd) (hK : K₀.IsMinimalOrbit hr P.lie)
+    (hD : K₀.Fits (ℓ.labelSeqOn 𝔟 Y)) (hM : L * K₀.R₂ * K₀.M₁ ≤ C.L ^ 𝔟.eMc)
+    (hsize : nb.ϱ ≤ ((27 * C.L ^ 𝔟.eMc : ℕ) : ℝ))
+    {heM₁ : K₀.eM₁ ≤ C.mT + C.k}
+    (S : (ℓ.labelSeqOn 𝔟 Y).Support K₀.eM₁ heM₁ K₀.R₂) (hsites : S.sites = Y ∩ ℓ.supportPlus)
+    (hdata : IsRegularData hr (ℓ.labelSeqOn 𝔟 Y) S.sites Z.data nb.ε)
+    (hZ : (ℓ.labelSeqOn 𝔟 Y).IsCentreAt hr P.lie S.sites K₀.a₀v K₀.a₁v nb.Kd nb.ε Z.data Z)
+    (hε : 0 ≤ nb.ε) (hCd : nb.Kd.Cd' * nb.ε ≤ K₀.a₁v) (hη : 0 ≤ nb.η)
+    (hU : EqOnBondsIn X U Z.field.toConfig)
+    (hUl : IsLayerRegular P.lie D₀.toSeqDom ρ.Kreg (fun i ↦ ρ.factor .large n i * ρ.reg i)
+      (selfRoot P.lie D₀.toSeqDom n Ω J (U.cast D₀.size_eq_N0)).P)
+    (hreg : IsRegularIn P.lie D₀.toSeqDom (fun i ↦ ρ.reg i / 16) n Ω I
+      (Z.field.toConfig.cast D₀.size_eq_N0))
+    (hn : ZoneReadFamilyNumbers P (ℓ.labelSeqOn 𝔟 Y) ρ h θb K b q p d M m a nb.η
+      ((1 + β) / 2) room scale)
+    {V c : ℂ → Config N C.size} {A F : ℂ → Form1 N C.size}
+    {E : ℂ → SecondEntryForms N C.size}
+    {k u k₂ : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    {g v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    {data : ℂ → ComplexData N C.toScales}
+    (hc : ∀ z, c z = (ℓ.labelSeqOn 𝔟 Y).centredMinimiser P.lie S.sites Z (data z))
+    (hmove : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C.k),
+      G.IsMoveOn ((ℓ.labelSeqOn 𝔟 Y).layerBonds i hi ∩ C.bondsWithin i hi S.sites)
+        (Z.data.toComplex i) nb.η (data (y * Complex.I) i))
+    (hT : ∀ x ∈ P.I ∪ P.E, ∀ μ, (μ,x) ∈ bondsIn T)
+    (hi : ∀ y ∈ Set.Icc (-1 : ℝ) 1, (ℓ.labelSeqOn 𝔟 Y).IsCurrentMove P.lie T P.U
+      (fun x ↦ b * oldLayerDecay C.L h ((ℓ.labelSeqOn 𝔟 Y).toDomSeq.sc x))
+      (F (y * Complex.I)) (k (y * Complex.I)) (c (y * Complex.I)))
+    (hrel : ∀ y ∈ Set.Icc (-1 : ℝ) 1, (ℓ.labelSeqOn 𝔟 Y).HasRelativeComparison G S.sites
+      P.U (F (y * Complex.I)) m)
+    (hcube : ∀ i ≤ P.j, ∀ x ∈ layerOf P.Ω P.j P.X i, x ∈ P.I ∪ P.E →
+      (ℓ.labelSeqOn 𝔟 Y).unitCube x ⊆ S.sites ∧ i ≤ (ℓ.labelSeqOn 𝔟 Y).toDomSeq.sc x)
+    (ho : ∀ y ∈ Set.Icc (-1 : ℝ) 1, let z := (y : ℂ) * Complex.I
+      P.Holds P.O P.dO ((V z).gauge g) (A z) (E z) ∧
+      P.Holds P.Z P.dOZ ((V z).gauge g) (A z) (E z) ∧
+      ∀ x ∈ P.E, unitNorm P.U (A z) (C.spacing P.h) x ≤ 2 * q)
+    (hH : ∀ y ∈ Set.Icc (-1 : ℝ) 1, HasHolderBound D₀.toSeqDom ((1 + β) / 2) Ω n O
+      (fun i ↦ (ρ.factor .large n i - room i) * ρ.ρ₁ i) (P.U.cast D₀.size_eq_N0)
+      (Form1.cast D₀.size_eq_N0 (A (y * Complex.I))))
+    (heq : ∀ y ∈ Set.Icc (-1 : ℝ) 1, EqOnBondsIn P.O (c (y * Complex.I))
+      ((V (y * Complex.I)).gauge (u (y * Complex.I))))
+    (hg : ∀ x, g x ∈ G.carrier) (hg₀ : ∀ x ∈ P.O, g x = u 0 x)
+    (hu : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ P.O, ∃ a ∈ G.complexified,
+      ‖(a : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ p x ∧ u (y * Complex.I) x = a * k₂ (y * Complex.I) x)
+    (h₂ : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ P.O, ∃ l ∈ G.lieC,
+      ‖l‖ ≤ d x ∧ k₂ (y * Complex.I) x = expU (Complex.I • l) * v x)
+    (hai : ∀ y ∈ Set.Icc (-1 : ℝ) 1,
+      (∀ μ x, AnalyticAt ℂ (fun z ↦ F z μ x) (y * Complex.I)) ∧
+      ∀ x, AnalyticAt ℂ (fun z ↦ (k z x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I))
+    (hao : ∀ y ∈ Set.Icc (-1 : ℝ) 1,
+      (∀ μ x, AnalyticAt ℂ (fun z ↦ ((V z).gauge g μ x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) ∧
+      (∀ e ∈ bondsIn P.O, AnalyticAt ℂ (fun z ↦ A z e.1 e.2) (y * Complex.I)) ∧
+      SecondEntryForms.IsAnalyticOn P.O (fun z ↦ (E z).offDiag) (y * Complex.I) ∧
+      ∀ x ∈ P.O, AnalyticAt ℂ (fun z ↦ (u z x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I))
+    (hri : ∀ᶠ x : ℝ in 𝓝 0, (∀ μ y, F x μ y ∈ G.lie) ∧ ∀ y, k x y ∈ G.carrier)
+    (hro : ∀ᶠ x : ℝ in 𝓝 0, IsGField G ((V x).gauge g) ∧
+      (∀ e ∈ bondsIn P.O, A x e.1 e.2 ∈ G.lie) ∧ (E x).offDiag.IsRealOn G P.O ∧
+      ∀ y ∈ P.O, u x y ∈ G.carrier) (αr : ℕ → ℝ) :
+    let Q := B.setup
+    let R := fun z ↦ P.thirdPairValues (V z) (A z) (F z) (E z) (k z) (u z) g
+    let t := fun z ↦ Q.readingGauge (R z) (k z) (u z) g
+    let W' := fun z ↦ (Q.joined (R z)).cast D₀.size_eq_N0
+    let F' := fun z ↦ Q.joinedBaseForms (R z)
+    let U' := U.cast D₀.size_eq_N0
+    let 𝔅 := rootBases K₀ hr P.lie nb ρ.Kreg ρ.reg D₀
+    selfRoot P.lie D₀.toSeqDom n Ω J U' ∈ criticalRoots P.lie D₀.toSeqDom αr 𝔅 ∧
+    (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ μ x,
+      AnalyticAt ℂ (fun z ↦ (W' z μ x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) ∧
+    (∀ y ∈ Set.Icc (-1 : ℝ) 1, FormsAnalyticAt (S := D₀.toSeqDom) J F' (y * Complex.I)) ∧
+    (∀ᶠ r : ℝ in 𝓝 0, (∀ μ x, W' r μ x ∈ G.carrier) ∧ FormsReal (S := D₀.toSeqDom) G J (F' r)) ∧
+    (∀ y ∈ Set.Icc (-1 : ℝ) 1, let z := (y : ℂ) * Complex.I
+      ExplicitConditions D₀.toSeqDom G β Ω n J (ρ.factor .large n) ρ.ρ₀ ρ.ρ₁ ρ.CJ (W' z)
+        (current (aC D₀.toSeqDom) P.lie (W' z)) U' (F' z).A (F' z).K (F' z).ψ (F' z).p) ∧
+    (∀ y ∈ Set.Icc (-1 : ℝ) 1, HasHolderBound D₀.toSeqDom ((1 + β) / 2) Ω n J
+      (fun i ↦ ρ.factor .large n i * ρ.ρ₁ i) U' (F' (y * Complex.I)).A) ∧
+    (∀ y ∈ Set.Icc (-1 : ℝ) 1, 𝔅.holds n Ω J U' (W' (y * Complex.I))) ∧
+    (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x, AnalyticAt ℂ
+      (fun z ↦ (t z x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) ∧
+    (∀ᶠ a : ℝ in 𝓝 0, ∀ x, t a x ∈ G.carrier) ∧
+    ∀ e ∈ bondsIn (X ∩ ℓ.support),
+      W' Complex.I e.1 (e.2.cast D₀.size_eq_N0) = ((c Complex.I).gauge (t Complex.I)) e.1 e.2 := by
+  intro Q R t W' F' U' 𝔅
+  have hv' : ρ.IsValid N D₀.toSeqDom.L := hv
+  let D := ℓ.labelSeqOn 𝔟 Y
+  have hE : P.E ⊆ P.O := by rw [H.transition]; exact Finset.inter_subset_left
+  have hreal : IsGField G P.U := H.centre.symm ▸ Z.field.isGField_toConfig
+  have hcont : IsGField G U := (isGField_cast D₀.size_eq_N0).1 hUl.real
+  have hUU : EqOnBondsIn (X ∩ ℓ.support) Z.field.toConfig U :=
+    hU.symm.mono Finset.inter_subset_left
+  have hΩ' (i) : Ω i = C.toScales.toTorus (P.Ω i) := by rw [H.layers, hΩ]
+  have hJ' : J = C.toScales.toTorus P.X := by rw [H.domain,hJ]
+  let inp := H.thirdPairInputs (D' := D) (T := T) (V := V) (c := c)
+    (A := A) (B := F) (F := E) (k := k) (u := u) (k₂ := k₂) (g := g) (v := v)
+    (p := p) (d := d) hv' hn.charts hreal
+    (by rw [H.scale,H.centre,← hI,← funext hΩ']; exact hreg) hT hi ho heq hg
+    (fun x hx ↦ hg₀ x (hE hx)) (fun y hy x hx ↦ hu y hy x (hE hx))
+    (fun y hy x hx ↦ h₂ y hy x (hE hx)) hai
+    (fun y hy ↦ ⟨(hao y hy).1,(hao y hy).2.1,(hao y hy).2.2.1,
+      fun x hx ↦ (hao y hy).2.2.2 x (hE hx)⟩) hri
+    (hro.mono fun _ hx ↦ ⟨hx.1,hx.2.1,hx.2.2.1,fun y hy ↦ hx.2.2.2 y (hE hy)⟩)
+  let seg := H.zoneReadSegment (V := R) (Ω := Ω) (J := J) (U' := U) B hv' hN hΩ hJ
+    hcont hUU inp.1 inp.2.1 inp.2.2.1 inp.2.2.2.1
+  let base := centreBase (ℓ := ℓ) (𝔟 := 𝔟) (X := X) (Y := Y) (U := U) (Z := Z)
+    (Ω := Ω) (J := J) (ρ := ρ) (nb := nb) hS hK D₀ hΩ hJ hXY hd hD hM hsize S hsites
+    hdata hZ hU hε hCd hη hv' αr hUl
+  have inputs (y) (hy : y ∈ Set.Icc (-1 : ℝ) 1) : Q.Inputs (R (y * Complex.I)) :=
+    B.inputs (inp.1 y hy)
+  let gauge := zoneReadGauge (P := Q) (F := R) (k := k) (u := u) (g := g)
+    inputs (fun y hy ↦ by
+      let h := inp.2.1 y hy
+      exact ⟨h.v,h.Ao,h.Ai,h.Fo,h.Fi⟩)
+    (inp.2.2.2.1.mono fun _ hx ↦
+      ⟨hx.2.2.v,hx.2.2.Ao,hx.2.2.Ai,hx.2.2.Fo,hx.2.2.Fi⟩)
+    (fun y hy ↦ (hai y hy).2) (fun y hy ↦ (hao y hy).2.2.2)
+    (hri.mono fun _ hx ↦ hx.2) (hro.mono fun _ hx ↦ hx.2.2.2) hg
+  have hIT : P.I ⊆ T := fun x hx ↦ (mem_bondsIn.1
+    (hT x (Finset.mem_union_left _ hx) 0)).1
+  have identity (y) (hy : y ∈ Set.Icc (-1 : ℝ) 1) :
+      EqOnBondsIn (X ∩ ℓ.support) (Q.joined (R (y * Complex.I)))
+        ((c (y * Complex.I)).gauge (t (y * Complex.I))) := by
+    let z := (y : ℂ) * Complex.I
+    have hin : EqOnBondsIn Q.I (c z) ((R z).Wi.gauge (k z)) := by
+      intro a ha
+      change c z a.1 a.2 = (expMul (C.spacing 0 : ℂ) (F z) P.U).gauge (k z) a.1 a.2
+      rw [(hi y hy).eq_gauge_moveC a (bondsIn_mono hIT ha), Config.gauge,Config.gauge,
+        moveC,Pi.smul_apply,Pi.smul_apply,expMul,mul_smul]
+    let hjoin := (inputs y hy).joined_eq_gauge (c₁ := c z) (W := V z) (k := k z)
+      (w := u z) (h₀ := g) hin (heq y hy) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+    intro a ha
+    have haQ : a ∈ bondsIn Q.X := by change a ∈ bondsIn P.X; rwa [H.domain]
+    rw [hjoin a haQ,Config.gauge,Config.gauge]
+    simp only [t,readingGauge,ite_eq_left (mem_bondsIn.1 haQ).1,ite_eq_left (mem_bondsIn.1 haQ).2,z]
+  have hb (x) (hx : x ∈ T) : b * oldLayerDecay C.L h (D.toDomSeq.sc x) ≤ b := by
+    have h0 : (0 : ℝ) ∈ Set.Icc (-1 : ℝ) 1 := ⟨by norm_num,by norm_num⟩
+    have hpos : 0 ≤ b * oldLayerDecay C.L h (D.toDomSeq.sc x) :=
+      (hi 0 h0).bound_nonneg hx
+    have hL : (1 : ℝ) ≤ C.L := Nat.one_le_cast.2 C.L_pos
+    have hdec : 0 < oldLayerDecay C.L h (D.toDomSeq.sc x) := by unfold oldLayerDecay; positivity
+    exact mul_le_of_le_one_right (nonneg_of_mul_nonneg_left hpos hdec)
+      (by rw [oldLayerDecay, inv_le_one₀ (by positivity)]; exact one_le_pow₀ hL)
+  refine ⟨base.1,seg.1,seg.2.1,seg.2.2.1,seg.2.2.2,?_,?_,gauge.1,gauge.2,?_⟩
+  · intro y hy
+    let z := (y : ℂ) * Complex.I
+    have hsz (x) (hx : x ∈ P.E) :
+        unitNorm P.U (A z) (C.spacing P.h) x ≤ M ∧ unitNorm P.U (F z) (C.spacing P.h) x ≤ M := by
+      have ht (μ) : (μ,x) ∈ bondsIn T := hT x (Finset.mem_union_right _ hx) μ
+      have hxT : x ∈ T := (mem_bondsIn.1 (ht 0)).1
+      let mv := hi y hy
+      have hp : 0 ≤ b * oldLayerDecay C.L h (D.toDomSeq.sc x) := mv.bound_nonneg hxT
+      have ha : 0 ≤ D.spacingAt x := (D.spacingAt_pos x).le
+      refine ⟨((ho y hy).2.2 x hx).trans hn.forms.2,
+        (unitNorm_mono_unit (S := C.toScales) (U := P.U) (c := F z) (x := x)
+          (C.spacing_pos P.h).le (C.spacing_monotone (hn.charts.scale x hx))).trans
+          ((unitNorm_le_add (S := C.toScales) (U := P.U) (c := F z) (x := x) ha hp hp
+            (fun μ ↦ ?_) (fun i ↦ mv.gradient_le i.1 i.2 x (ht i.1))).trans ?_)⟩
+      · exact (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun μ ↦ F z μ x) μ) ha).trans
+          (mv.mul_norm_form_le hxT)
+      · rw [← two_mul]
+        exact (mul_le_mul_of_nonneg_left ((hb x hxT).trans hn.forms.1) (by norm_num)).trans hn.forms.2
+    have nums : ZoneReadNumbers Q ρ M room scale :=
+      ⟨hn.holder.size,hn.holder.reserve,hn.holder.factor,hn.holder.cost⟩
+    have hho : HasHolderBound D₀.toSeqDom ((1 + β) / 2) Ω P.j O
+        (fun i ↦ (ρ.factor .large P.j i - room i) * ρ.ρ₁ i)
+        (P.U.cast D₀.size_eq_N0) (Form1.cast D₀.size_eq_N0 (A z)) := by
+      rw [H.scale]
+      exact hH y hy
+    let res := (inputs y hy).zoneReadHolder (Ω := Ω) (X := J) (O := O)
+      (α := (1 + β) / 2) (ρ := ρ) (M := M) (room := room) (T := scale)
+      (D' := D) (Y := S.sites) (m := m) hΩ' hJ' hO hE B.holder B.small B.active
+      hv' nums hn.exponent.1 hn.exponent.2 rfl hsz (hrel y hy) hD.four_mul_L_le
+      hn.comparison.1 hn.comparison.2 (fun i hi x hx hx' ↦
+        ⟨(hcube i hi x hx hx').1,(hcube i hi x hx hx').2,hn.layer i hi x hx hx'⟩) hho
+    have he : EqOnBondsIn (X ∩ ℓ.support) Q.U U := by
+      change EqOnBondsIn _ P.U U
+      rw [H.centre]
+      exact hUU
+    rw [← H.scale]
+    exact zoneReadCongr (S := D₀.toSeqDom) (Ω := Ω) (J := J) res
+      (zoneReadCastBonds (X := X ∩ ℓ.support) D₀ hJ he)
+  · intro y hy
+    let z := (y : ℂ) * Complex.I
+    refine base.2.2 (V := data z) (W := Q.joined (R z)) (t := t z) (hmove y hy) ?_ ?_
+    · intro x hx
+      have hxQ : x ∈ Q.X := by change x ∈ P.X; rwa [H.domain]
+      have hn0 : 0 ≤ P.c₀ := by
+        rw [H.value]
+        obtain ⟨_,_,_,_,nums,_⟩ : ∃ t p, w ≤ 12 * p ∧
+            ZoneBand C h w (5 * w * C.L ^ h) t p W P.θ P.χ ∧
+            ThirdZoneNumbers C N n n h ρ θb K b q s p ∧ P.I = Y' ∩ siteNbhd W t := H.band
+        exact mul_nonneg (by norm_num) nums.twist.1
+      have hc₁ : P.c₀ ≤ 1 := hn.holder.size.2.2.1.trans
+        (hn.holder.size.2.1.trans (by norm_num))
+      exact (Classical.choose_spec (exists_zoneReadGaugeLog G)).2 (inputs y hy)
+        hn0 hc₁ hn.log.1 hn.log.2 (fun v hv ↦ ⟨(hi y hy).gauge_mem_complexified v,
+          ((hi y hy).norm_gauge_sub_one_le (hIT hv)).trans ((hb v (hIT hv)).trans hn.inner)⟩)
+        (thirdCentreTransition (E := P.O) (w := u) (k := k₂) (g := g) (u := v)
+          (b := p) (d := d) (q := fun _ ↦ a) hg₀ hu h₂ hn.outer y hy) x hxQ
+    · rw [← hc z]
+      exact identity y hy
+  · intro e he
+    have h1 : (1 : ℝ) ∈ Set.Icc (-1 : ℝ) 1 := ⟨by norm_num,le_rfl⟩
+    let h := identity 1 h1 e he
+    simp only [Complex.ofReal_one,one_mul] at h
+    exact (Config.cast_apply_cast D₀.size_eq_N0 (Q.joined (R Complex.I)) e.1 e.2).trans h
+
+end CoreLean.WilsonLoop.ZoneSetup
