@@ -111,7 +111,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_stageConfig [N
     (fun c hc ↦ DomainSeq.centredRows_eq_zero (by
       rw [hW, show (hX.stageCentre hL 𝔫 Z P.depth).data = Z.data from hdata]
       exact hnear _ c.2.1 _ (DomainSeq.mem_layerBonds_lbondSite _ c) (Scales.mem_bondsMeeting.2 (.inl hc))))
-    (fun c hc ↦ DomainSeq.norm_centredRows_le hb₀ (by linarith only [hb₂, Real.log_two_gt_d9]) c (hmove' c.scale c.2.1 _ (DomainSeq.mem_layerBonds_lbondSite _ c) hc)) hT
+    (fun c hc ↦ DomainSeq.norm_centredRows_le hb₀ (by linarith only [hb₂, Real.log_two_gt_d9]) c (hmove' c.scale c.2.1 _ (DomainSeq.mem_layerBonds_lbondSite _ c) (Finset.mem_filter.1 hc).1)) hT
   rw [show hX.pairLabelConfig hL 𝔫 Z W B P.depth = _ from hcfg.symm]
   exact h
 

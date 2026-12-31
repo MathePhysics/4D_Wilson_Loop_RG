@@ -2390,6 +2390,7 @@ public import CoreLean.WilsonLoop.Core.OuterPotentials
 public import CoreLean.WilsonLoop.Core.OuterRadii
 public import CoreLean.WilsonLoop.Core.OuterReality
 public import CoreLean.WilsonLoop.Core.OuterSecondEntry
+public import CoreLean.WilsonLoop.Core.OuterSurfaceData
 public import CoreLean.WilsonLoop.Core.OuterVanishing
 public import CoreLean.WilsonLoop.Core.OuterVariables
 public import CoreLean.WilsonLoop.Core.OuterWeightChain

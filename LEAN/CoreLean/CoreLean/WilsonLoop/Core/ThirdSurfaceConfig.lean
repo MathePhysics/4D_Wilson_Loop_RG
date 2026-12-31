@@ -115,7 +115,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_centredMinimis
       ∀ ⦃V : ComplexData N C.toScales⦄, D.IsCentredMinimiserDefined hG W.sites K.a₀v Z V →
       ∀ ⦃b₀ : ℝ⦄, 0 ≤ b₀ → b₀ ≤ c₀ →
       (∀ c, D.lbondCentre c ∈ ℓ.oldNbhd X (P.oldOrder n) 1 → D.centredRows W.sites Z V c = 0) →
-      (∀ c, D.lbondCentre c ∈ ℓ.oldNbhd X (P.oldOrder n) 3 → ‖D.centredRows W.sites Z V c‖ ≤ b₀) →
+      (∀ c, D.lbondCentre c ∈ ℓ.thirdInsideSites P.toOperationParams X 16 → ‖D.centredRows W.sites Z V c‖ ≤ b₀) →
       ∀ ⦃T : Finset (Site C.size)⦄, (∀ x ∈ T, siteNbhd {x} (15 * C.L ^ P.oldOrder n) ⊆
         ℓ.thirdSurfaceSites P.toOperationParams X 2) →
       ∃ (T₁ : Form1 N C.size) (κ₁ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
@@ -164,7 +164,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_centredMinimis
   obtain ⟨H₁, w₁, hmove₁, hbd₁⟩ := hone rfl hsm.oldOrder_lt hlab hfit
     (hϱ₁.trans hpow) hMc le_rfl W hε (hεc.trans h₁) hreg hcentre.restrict_field
       hcentre.radius_eq hdef hb₀ (mul_nonneg (zero_le_one.trans Kd.one_le_Cd) hε) hzero
-        (fun c hc ↦ hb c (mem_filter.1 hc).1)
+        hb
           (fun c ↦ (norm_le_pi_norm _ c).trans (hdef.layerRows_mem.2.trans hcentre.radius_eq.le))
   obtain ⟨H₂, hH₂, w₂, hEq₂, hbd₂⟩ := htwo hϱ₂ hL hS h𝔱 hsm hfit W hYW hWp hagree hε (hεc.trans h₂)
     hreg hF (haS.trans h₂) hbox hϖ (hϖc.trans h₂) hdat hcentre.restrict_field
@@ -336,7 +336,9 @@ numbers `K`, `Q`, `K_d` only, with the following property.  In the setting of `p
 `ε`, `b₀`, `ϖ` and `a_⋆` at most `c₀`, the third configuration `c₁` is
 `(e^{ia₀T₁})^{κ₁}` on the bonds between the sites whose neighbourhoods of the size `15a_h` lie next to
 the surface, and there `a_h‖T₁‖ + a_h²‖∇T₁‖`, `‖κ₁ - 1‖`, and the modulus of the first differences of
-`T₁` are at most `A (b₀ + ϖ + e^{-κLMR_{h+1}}(C_e ε + ϖ + a_⋆))`. -/
+`T₁` are at most `A (b₀ + ϖ + e^{-κLMR_{h+1}}(C_e ε + ϖ + a_⋆))`.  The number `b₀` bounds the rows of the
+data at the bonds which start in `W_h^{∼3}` at a distance of at least `MR_{h+1}a_{h+1}/16` from its
+complement; the other bonds enter with the exponential factor. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_thirdConfig [NeZero N]
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] {r : ℝ} {L : ℕ}
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
@@ -349,7 +351,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_thirdConfig [N
       𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
       ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ ⦃P : ROperationParams⦄
         ⦃𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
-        ⦃Y₁ : Finset (Site C.size)⦄, (C.pi n ℓ.ord_le).IsUnion Y₁ →
+        ⦃Y₁ : Finset (Site C.size)⦄, (∃ hg, (C.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) →
       ∀ ⦃X⦄, X ∈ 𝒳 → (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁ →
       -- the regular data and the last test
       ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃ε : ℝ⦄, 0 ≤ ε → ε ≤ c₀ →
@@ -373,7 +375,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_thirdConfig [N
           (ℓ.toDomainSeq.linkData (Z.pairLabelData P.toOperationParams 𝒳 A' Y₁) A'.form₁
             (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A')) →
       ∀ ⦃b₀ : ℝ⦄, 0 ≤ b₀ → b₀ ≤ c₀ →
-      (∀ c, (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).lbondCentre c ∈ ℓ.oldNbhd X (P.oldOrder n) 3 →
+      (∀ c, (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).lbondCentre c ∈ ℓ.thirdInsideSites P.toOperationParams X 16 →
         ‖(ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredRows (Y₁ ∩ ℓ.supportPlus)
           (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z)
           (ℓ.toDomainSeq.linkData (Z.pairLabelData P.toOperationParams 𝒳 A' Y₁) A'.form₁
@@ -387,7 +389,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_thirdConfig [N
           (h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A') T₁ κ₁ := by
   obtain ⟨κ, A, Ce, ϱ, c₀, hκ, hA, hCe, hc₀, H⟩ := hK.exists_isSmallMoveOfOne_centredMinimiser hM hQ hβ hβ₁
   refine ⟨κ, A, Ce, ϱ, c₀, hκ, hA, hCe, hc₀, ?_⟩
-  intro eMc hMc hϱ C hL 𝔫 hS h𝔱 n ℓ P 𝒳 h𝒳 Y₁ hY X hX hXY Z ε hε hεc hreg hcentre haS hbox ϖ hϖ hϖc
+  intro eMc hMc hϱ C hL 𝔫 hS h𝔱 n ℓ P 𝒳 h𝒳 Y₁ ⟨hg, hY⟩ X hX hXY Z ε hε hεc hreg hcentre haS hbox ϖ hϖ hϖc
     hdat A' Y₂ Y₃ hdef b₀ hb₀ hb₀c hb T hT
   obtain rfl := hS.L_eq
   obtain rfl := hS.r_eq
@@ -395,7 +397,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_thirdConfig [N
   have hsm := h𝒳 X hX
   obtain ⟨W, hW⟩ := (show 𝔫.toBoundaryParams.IsOfMinimiser K from
     ⟨hS.cubeTest_eq, hMc⟩).exists_support_labelSeqOn_supportPlus (ℓ := ℓ)
-      (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi hY)
+      (hg := hg) hY
   rw [hS.a₀v_eq, hS.a₁v_eq] at hcentre
   rw [hS.a₀v_eq] at hdef
   have hrows : ∀ c, (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).lbondCentre c ∈
