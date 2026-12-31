@@ -1238,6 +1238,8 @@ public import CoreLean.WilsonLoop.Core.FixedPointPair
 public import CoreLean.WilsonLoop.Core.FixedPointPairExists
 public import CoreLean.WilsonLoop.Core.FlatNumbers
 public import CoreLean.WilsonLoop.Core.FlowBaseFamily
+public import CoreLean.WilsonLoop.Core.FlowBaseGauge
+public import CoreLean.WilsonLoop.Core.FlowBaseSegment
 public import CoreLean.WilsonLoop.Core.FlowExcessFamily
 public import CoreLean.WilsonLoop.Core.FluctCoordRadius
 public import CoreLean.WilsonLoop.Core.FluctIntegralCoupling
@@ -1367,6 +1369,7 @@ public import CoreLean.WilsonLoop.Core.GluedFieldAverages
 public import CoreLean.WilsonLoop.Core.GluedFieldRegular
 public import CoreLean.WilsonLoop.Core.GluedFieldStages
 public import CoreLean.WilsonLoop.Core.GluedNearAtPair
+public import CoreLean.WilsonLoop.Core.GluedSecondEntry
 public import CoreLean.WilsonLoop.Core.GluedSidesNear
 public import CoreLean.WilsonLoop.Core.Grid
 public import CoreLean.WilsonLoop.Core.GridCentresTorus
@@ -1989,6 +1992,16 @@ public import CoreLean.WilsonLoop.Core.LumpedActionReal
 public import CoreLean.WilsonLoop.Core.LumpedActionRealFirstOrder
 public import CoreLean.WilsonLoop.Core.LumpedActionSlice
 public import CoreLean.WilsonLoop.Core.LumpedActionWeights
+public import CoreLean.WilsonLoop.Core.LumpedFamilyBoundary
+public import CoreLean.WilsonLoop.Core.LumpedFamilyCell
+public import CoreLean.WilsonLoop.Core.LumpedFamilyDisc
+public import CoreLean.WilsonLoop.Core.LumpedFamilyFar
+public import CoreLean.WilsonLoop.Core.LumpedFamilyGeometry
+public import CoreLean.WilsonLoop.Core.LumpedFamilyR
+public import CoreLean.WilsonLoop.Core.LumpedFamilyReading
+public import CoreLean.WilsonLoop.Core.LumpedFamilyRegular
+public import CoreLean.WilsonLoop.Core.LumpedFamilyRelic
+public import CoreLean.WilsonLoop.Core.LumpedFamilySecond
 public import CoreLean.WilsonLoop.Core.LumpedOscillation
 public import CoreLean.WilsonLoop.Core.LumpedOscillationComponent
 public import CoreLean.WilsonLoop.Core.LumpedOscillationCount
@@ -2006,6 +2019,9 @@ public import CoreLean.WilsonLoop.Core.LumpedRelicBound
 public import CoreLean.WilsonLoop.Core.LumpedRotation
 public import CoreLean.WilsonLoop.Core.LumpedTerm
 public import CoreLean.WilsonLoop.Core.LumpedTermParts
+public import CoreLean.WilsonLoop.Core.LumpedValue
+public import CoreLean.WilsonLoop.Core.LumpedValueLocal
+public import CoreLean.WilsonLoop.Core.LumpedValueRotation
 public import CoreLean.WilsonLoop.Core.MarkedActivity
 public import CoreLean.WilsonLoop.Core.MarkedActivityCases
 public import CoreLean.WilsonLoop.Core.MarkedActivityConstants
@@ -2133,6 +2149,7 @@ public import CoreLean.WilsonLoop.Core.NewRBackground
 public import CoreLean.WilsonLoop.Core.NewRFamily
 public import CoreLean.WilsonLoop.Core.NewTermDefined
 public import CoreLean.WilsonLoop.Core.NewTermVanishing
+public import CoreLean.WilsonLoop.Core.NormalisedLink
 public import CoreLean.WilsonLoop.Core.NormalisedWeight
 public import CoreLean.WilsonLoop.Core.NormsContinuous
 public import CoreLean.WilsonLoop.Core.ObjsIndependence
@@ -2373,12 +2390,18 @@ public import CoreLean.WilsonLoop.Core.PieceExpansion
 public import CoreLean.WilsonLoop.Core.PieceIdentity
 public import CoreLean.WilsonLoop.Core.PieceLinking
 public import CoreLean.WilsonLoop.Core.PieceSymmetry
+public import CoreLean.WilsonLoop.Core.PlainAssemblyAnchor
+public import CoreLean.WilsonLoop.Core.PlainAssemblyBoundary
+public import CoreLean.WilsonLoop.Core.PlainAssemblyDisc
+public import CoreLean.WilsonLoop.Core.PlainAssemblyGauge
 public import CoreLean.WilsonLoop.Core.PlainChainFar
 public import CoreLean.WilsonLoop.Core.PlainChainKept
 public import CoreLean.WilsonLoop.Core.PlainChainPiece
 public import CoreLean.WilsonLoop.Core.PlainChainReading
 public import CoreLean.WilsonLoop.Core.PlainChainRecursion
 public import CoreLean.WilsonLoop.Core.PlainCovariance
+public import CoreLean.WilsonLoop.Core.PlainEvaluation
+public import CoreLean.WilsonLoop.Core.PlainEvaluationGauge
 public import CoreLean.WilsonLoop.Core.PlainOperationChart
 public import CoreLean.WilsonLoop.Core.PlainOperationCut
 public import CoreLean.WilsonLoop.Core.PlainOperationFine
@@ -2628,6 +2651,7 @@ public import CoreLean.WilsonLoop.Core.RetainedTildeNeg
 public import CoreLean.WilsonLoop.Core.RetainedTransportRule
 public import CoreLean.WilsonLoop.Core.RetainedUnitFormTorus
 public import CoreLean.WilsonLoop.Core.RetainedVariationalData
+public import CoreLean.WilsonLoop.Core.RootFlowBase
 public import CoreLean.WilsonLoop.Core.RotatedFamilies
 public import CoreLean.WilsonLoop.Core.RotatedPair
 public import CoreLean.WilsonLoop.Core.RotationTwist
@@ -2744,6 +2768,7 @@ public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
 public import CoreLean.WilsonLoop.Core.SignedPermSequenceAverages
 public import CoreLean.WilsonLoop.Core.SingleMark
 public import CoreLean.WilsonLoop.Core.SingularFactorTwist
+public import CoreLean.WilsonLoop.Core.SiteConditions
 public import CoreLean.WilsonLoop.Core.SiteCutoff
 public import CoreLean.WilsonLoop.Core.SiteDistanceBoundary
 public import CoreLean.WilsonLoop.Core.SiteGraph
@@ -3363,6 +3388,7 @@ public import CoreLean.WilsonLoop.Core.TestsAtMinimiserConstants
 public import CoreLean.WilsonLoop.Core.ThirdConfigDomains
 public import CoreLean.WilsonLoop.Core.ThirdConfigRegular
 public import CoreLean.WilsonLoop.Core.ThirdConstraintClose
+public import CoreLean.WilsonLoop.Core.ThirdExcessFamily
 public import CoreLean.WilsonLoop.Core.ThirdInsideBox
 public import CoreLean.WilsonLoop.Core.ThirdInsideConfig
 public import CoreLean.WilsonLoop.Core.ThirdInsideMove
@@ -3503,6 +3529,7 @@ public import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
 public import CoreLean.WilsonLoop.Core.TowerStencilVertices
 public import CoreLean.WilsonLoop.Core.TowerStepSymbol
 public import CoreLean.WilsonLoop.Core.TowerTranslationFine
+public import CoreLean.WilsonLoop.Core.TransitionGauge
 public import CoreLean.WilsonLoop.Core.TranslatedCubes
 public import CoreLean.WilsonLoop.Core.TranslatedDataOperators
 public import CoreLean.WilsonLoop.Core.TranslationCovariance
