@@ -71,36 +71,15 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_domainFirstField (hc : K.I
     funext b
     simp [SupportField.restrict, SupportField.extend_of_mem 1 _ b.2]
   -- the pair is a regular argument, at the sites of every set with a margin in `Y`
-  have harg {Z : Finset (Site C.size)} (hZ : ∀ x ∈ Z, ∀ y, dinf y x ≤ 2 → y ∈ (C.pi n ℓ.ord_le).unionSites Y) :
+  have harg (Z : Finset (Site C.size)) :
       (h𝒳.chainNewSeq hL).IsRegularArgument hG n βd t α γ₀ Z q (SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y) U₀) A' F := by
     have h := hrep.isRegularArgument (hG := hG) (Z := Z) (t := t) (α := α) (γ₀ := γ₀) (subset_refl ((C.pi n ℓ.ord_le).unionSites Y)) ℓ.ord_le
-      Label.AreSmallOld.chainNewSeq_Ω_succ (by rwa [hUW]) (fun x hx μ ν y hy ↦ ?_) hform hsize
-    · rw [hUW] at h
-      exact h
-    · refine hZ x hx y ?_
-      have hd (y : Site C.size) (ν : Fin 4) : dinf (y + unit C.size ν) y ≤ 1 := dinf_add_unit y ν
-      have h₁ := hd x μ
-      have h₂ := hd x ν
-      have h₃ := (dinf_triangle _ (x + unit C.size μ) x).trans (Nat.add_le_add (hd (x + unit C.size μ) ν) h₁)
-      simp only [plaqCorners, mem_insert, mem_singleton] at hy
-      rcases hy with rfl | rfl | rfl | rfl
-      · simp
-      · omega
-      · omega
-      · exact h₃
-  have hside := C.nine_mul_add_two_le_pi_side hL heMc ℓ.ord_le
-  -- the sites near a union of cubes `V` with `V^∼ ⊆ Y`
-  have hnear {V : Finset (Site C.size)} (hV : (C.pi n ℓ.ord_le).enlargeSites 1 V ⊆ (C.pi n ℓ.ord_le).unionSites Y) {x y w : Site C.size} (hw : w ∈ V) (hxw : dinf x w ≤ 9 * (C.L ^ eMc * C.L ^ n)) (hyx : dinf y x ≤ 2) :
-      y ∈ (C.pi n ℓ.ord_le).unionSites Y := by
-    refine hV ((C.pi n ℓ.ord_le).siteNbhd_subset_enlargeSites 1 _ (mem_siteNbhd.2 ⟨w, hw, ?_⟩))
-    have := dinf_triangle y x w
-    omega
-  have hsh : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y)) ⊆ (C.pi n ℓ.ord_le).unionSites Y := by
-    rw [CubeGrid.enlargeSites_unionSites]
-    exact CubeGrid.unionSites_mono (Cubes.enlargeIter_shrink_subset 1 _)
+      Label.AreSmallOld.chainNewSeq_Ω_succ (by rwa [hUW]) hform hsize
+    rw [hUW] at h
+    exact h
   have hdef₀ : newWalkSeq[h𝒳, hL, E.eW_le_eM].IsCubeFieldDefined E.new (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s₃ (q.frame (C.spacing 0) F ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y))) (Cubes.shrink 1 Y) :=
     hA.isCubeFieldDefined le_rfl hE hs (h𝒳.chainFieldCentre_subset.trans (Label.labelFieldCentre_subset_shrink hY)) (CubeGrid.unionSites_mono (Cubes.enlargeIter_shrink_subset 1 _))
-      (harg fun x hx y hy ↦ hnear hsh hx (by simp) hy)
+      (harg ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y)))
   -- the admissibility reads the configuration on the cubes of the field only
   have hsub : (C.pi n ℓ.ord_le).unionSites (CubeSystem.fieldCubes (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s₃) ⊆ (C.pi n ℓ.ord_le).unionSites Y :=
     CubeGrid.unionSites_mono ((hs.fieldCubes_subset.trans (union_subset (h𝒳.chainFieldCentre_subset.trans (Label.labelFieldCentre_subset_shrink hY)) subset_rfl)).trans (Cubes.shrink_subset 1 Y))
@@ -118,9 +97,7 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_domainFirstField (hc : K.I
         rw [Config.cast_apply_eq, Config.cast_apply_eq]
         exact hV (μ, _) (mem_bondsIn.2 ⟨h₁, h₂⟩), rfl⟩, fun _ _ _ _ _ _ _ ↦ rfl⟩ }
   refine ⟨hdef, ?_⟩
-  have hover₀ := (harg (Z := siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₃) (9 * (C.L ^ eMc * C.L ^ n))) fun x hx y hy ↦ by
-      obtain ⟨w, hw, hxw⟩ := mem_siteNbhd.1 hx
-      exact hnear hY₃Y hw hxw hy).isArgumentOver heMc (Y₃ := Y₃) (Y := Y) hY₃Y ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y))
+  have hover₀ := (harg (siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₃) (9 * (C.L ^ eMc * C.L ^ n)))).isArgumentOver heMc (Y₃ := Y₃) (Y := Y) hY₃Y ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y))
   have hover : h𝒳.IsArgumentOver hL hG eMc Y₃ Y U₀ t α A' (q.frameOver (C.spacing 0) F ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y)) V) :=
     { regular := hover₀.regular
       mem_lieC := hover₀.mem_lieC

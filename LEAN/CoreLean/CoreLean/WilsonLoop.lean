@@ -48,6 +48,7 @@ public import CoreLean.WilsonLoop.Core.AdEquivariant
 public import CoreLean.WilsonLoop.Core.AdPositive
 public import CoreLean.WilsonLoop.Core.AdmissibleDepth
 public import CoreLean.WilsonLoop.Core.AdmissibleDepthBound
+public import CoreLean.WilsonLoop.Core.AdmissibleOldSequence
 public import CoreLean.WilsonLoop.Core.AdmissibleParams
 public import CoreLean.WilsonLoop.Core.AdmissibleStepNumbers
 public import CoreLean.WilsonLoop.Core.AdmissibleSystem

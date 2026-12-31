@@ -100,17 +100,42 @@ theorem DomainSeq.IsRegularArgument.isArgumentOver {G : GaugeGroup N} {hG : G.Li
     h𝒳.IsArgumentOver hL hG eMc Y₃ Y U₀ t α A' (q.frame (C.spacing 0) F X) where
   regular := h.regular
   mem_lieC := h.form_mem
-  norm_le := h.form_le
+  norm_le x hx μ := by
+    have hsub := C.siteNbhd_subset_of_enlargeSites_subset hL heMc hY
+    obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 hx
+    have h₁ := dinf_add_unit x μ
+    have h₂ := dinf_triangle (x + unit C.size μ) x y
+    have hx₀ : x ∈ (C.pi n ℓ.ord_le).unionSites Y :=
+      hsub (mem_siteNbhd.2 ⟨y, hy, by omega⟩)
+    have hx₁ : x + unit C.size μ ∈ (C.pi n ℓ.ord_le).unionSites Y :=
+      hsub (mem_siteNbhd.2 ⟨y, hy, by omega⟩)
+    exact h.form_le x hx μ (mem_bondsIn.2 ⟨hx₀, hx₁⟩)
   norm_gradU_le x hx i := by
     have hsub := C.siteNbhd_subset_of_enlargeSites_subset hL heMc hY
     obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 hx
+    have hcor (μ ν : Fin 4) : plaqCorners x μ ν ⊆ (C.pi n ℓ.ord_le).unionSites Y := by
+      intro z hz
+      have hside := C.nine_mul_add_two_le_pi_side hL heMc ℓ.ord_le
+      refine hY ((C.pi n ℓ.ord_le).siteNbhd_subset_enlargeSites 1 _ (mem_siteNbhd.2 ⟨y, hy, ?_⟩))
+      have hd (y : Site C.size) (ν : Fin 4) : dinf (y + unit C.size ν) y ≤ 1 := dinf_add_unit y ν
+      have h₁ := hd x μ
+      have h₂ := hd x ν
+      have h₃ := (dinf_triangle _ (x + unit C.size μ) x).trans
+        (Nat.add_le_add (hd (x + unit C.size μ) ν) h₁)
+      have h₄ := dinf_triangle z x y
+      simp only [plaqCorners, mem_insert, mem_singleton] at hz
+      rcases hz with rfl | rfl | rfl | rfl
+      · omega
+      · omega
+      · omega
+      · omega
     have hU : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y) U₀.toConfig
         ((SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y) U₀).extend 1).toConfig :=
       fun b hb ↦ by
         simp [GField.toConfig, SupportField.extend_of_mem 1 _ hb, SupportField.restrict]
     rw [gradU, Dfw_congr _ hU _ _ (hsub (mem_siteNbhd.2 ⟨y, hy, by omega⟩))
       (hsub (mem_siteNbhd.2 ⟨y, hy, ?_⟩))]
-    · exact h.grad_le x hx i.1 i.2
+    · exact h.grad_le x hx i.1 i.2 (hcor i.1 i.2)
     · have h₁ := dinf_add_unit x i.1
       have h₂ := dinf_triangle (x + unit C.size i.1) x y
       omega
@@ -272,49 +297,21 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_isBodyFirstDefined
     funext b
     simp [SupportField.restrict, SupportField.extend_of_mem 1 _ (bondsIn_mono hY b.2)]
   -- the pair is a regular argument, at the sites of every set with a margin in `𝖻_X^{∼3}`
-  have harg {Z : Finset (Site C.size)}
-      (hZ : ∀ x ∈ Z, ∀ y, dinf y x ≤ 2 → y ∈ ℓ.bodyDomain X 3) :
+  have harg (Z : Finset (Site C.size)) :
       (h𝒳.chainNewSeq hL).IsRegularArgument hG n Ps.βd t α γ₀ Z (q.restrict hY)
         (SupportField.restrict (ℓ.bodyDomain X 3) U₀) A' F := by
     have := hrep.isRegularArgument (hG := hG) (Z := Z) (t := t) (α := α) (γ₀ := γ₀) hY ℓ.ord_le
-      Label.AreSmallOld.chainNewSeq_Ω_succ (by rwa [hUX]) (fun x hx μ ν y hy ↦ ?_)
+      Label.AreSmallOld.chainNewSeq_Ω_succ (by rwa [hUX])
       (fun m hm ↦ (hform m).trans (hρ₁ m hm)) (fun m hm ↦ (hsize m).trans (hρ₀ m hm))
-    · rwa [hUX] at this
-    · refine hZ x hx y ?_
-      have hd (y : Site C.size) (ν : Fin 4) : dinf (y + unit C.size ν) y ≤ 1 := dinf_add_unit y ν
-      have h₁ := hd x μ
-      have h₂ := hd x ν
-      have h₃ := (dinf_triangle _ (x + unit C.size μ) x).trans
-        (Nat.add_le_add (hd (x + unit C.size μ) ν) h₁)
-      simp only [plaqCorners, mem_insert, mem_singleton] at hy
-      rcases hy with rfl | rfl | rfl | rfl
-      · simp
-      · omega
-      · omega
-      · exact h₃
-  have hside := C.nine_mul_add_two_le_pi_side hL heMc ℓ.ord_le
-  -- the sites near a union of cubes `W` with `W^∼ ⊆ 𝖻_X^{∼3}`
-  have hnear {W : Finset (Site C.size)}
-      (hW : (C.pi n ℓ.ord_le).enlargeSites 1 W ⊆ ℓ.bodyDomain X 3) {x y w : Site C.size}
-      (hw : w ∈ W) (hxw : dinf x w ≤ 9 * (C.L ^ eMc * C.L ^ n)) (hyx : dinf y x ≤ 2) :
-      y ∈ ℓ.bodyDomain X 3 := by
-    refine hW ((C.pi n ℓ.ord_le).siteNbhd_subset_enlargeSites 1 _ (mem_siteNbhd.2 ⟨w, hw, ?_⟩))
-    have := dinf_triangle y x w
-    omega
+    rwa [hUX] at this
   have hY₃ : (C.pi n ℓ.ord_le).enlargeSites 1 (ℓ.bodyDomain X 2) ⊆ ℓ.bodyDomain X 3 :=
     (Label.enlargeSites_bodyDomain (k := 2) (l := 1)).subset
-  have hF : (C.pi n ℓ.ord_le).enlargeSites 1 (ℓ.bodyFieldSites X) ⊆ ℓ.bodyDomain X 3 := by
-    rw [Label.bodyFieldSites, CubeGrid.enlargeSites_unionSites]
-    exact CubeGrid.unionSites_mono (Cubes.enlargeIter_shrink_subset 1 _)
   refine ⟨F, hrep.forms, fun hs ↦ ?_⟩
   have hdef := Label.AreSmallOld.isCubeFieldDefined_bodyFirst hX hA hE hs
-    (harg fun x hx y hy ↦ hnear hF hx (by simp) hy)
+    (harg (ℓ.bodyFieldSites X))
   refine ⟨hdef, ?_⟩
-  have hover := (harg (Z := siteNbhd (ℓ.bodyDomain X 2) (9 * (C.L ^ eMc * C.L ^ n)))
-    fun x hx y hy ↦ by
-      obtain ⟨w, hw, hxw⟩ := mem_siteNbhd.1 hx
-      exact hnear hY₃ hw hxw hy).isArgumentOver heMc (Y₃ := ℓ.bodyCubes X 2)
-        (Y := ℓ.bodyCubes X 3) hY₃ (ℓ.bodyFieldSites X)
+  have hover := (harg (siteNbhd (ℓ.bodyDomain X 2) (9 * (C.L ^ eMc * C.L ^ n)))).isArgumentOver
+    heMc (Y₃ := ℓ.bodyCubes X 2) (Y := ℓ.bodyCubes X 3) hY₃ (ℓ.bodyFieldSites X)
   have heq {X' : Finset (C.pi n ℓ.ord_le).Idx} (hX' : X' ∈ 𝒳) (h : X' ⊆ ℓ.bodyCubes X 3) :
       X' = X := h𝒳.eq_of_subset_bodyCubes hX le_rfl hX' h
   have hbox' := hbox.of_form (Y' := ℓ.bodyCubes X 3) (A' := A')
