@@ -60,8 +60,9 @@ theorem ExplicitConditions.of_isExcessOn_factor (D₀ : DomainSeq C.toScales C.e
     (hρ₁ : ∀ i, 0 ≤ ρ₁ i) (hgr₀ : RadiusGrowth ρ₀) (hgr₁ : RadiusGrowth ρ₁) (hα : ∀ i, ρ₀ i ≤ Cα * ρ₁ i) (hsm₀ : ∀ i, √N * ρ₀ i ≤ 1 / 512) (hsm₁ : ∀ i, ρ₁ i ≤ 1 / 1024)
     (h : ExplicitConditions D₀.toSeqDom G βd Ω n Y (fun m ↦ θ * layerFactor β n m) ρ₀ ρ₁ CJ (Ub.cast D₀.size_eq_N0) (Form1.cast D₀.size_eq_N0 J₀) (U.cast D₀.size_eq_N0) (Form1.cast D₀.size_eq_N0 A') K ψ p)
     (hΩ : Ω 0 = Set.univ) {X : Finset (Site C.size)} (hXY : C.toTorus X ⊆ Y) {ρ : Site C.size → ℝ} {F : SecondEntryForms N C.size} (hF : D.IsExcessOn hG X βd U Ub W₀ ρ 𝔡 F)
-    (hJ₀ : ∀ b ∈ innerBondsIn X, J₀ b.1 b.2 = current (C.spacing 0 : ℂ) hG W₀ b.1 b.2) (hρs : ∀ x ∈ X, ρ x ≤ 1 / 1024) (hd : ∀ {r : ℕ → ℝ}, (∀ i, 0 ≤ r i) → RadiusGrowth r → ∀ {i m : ℕ}, i ≤ j → i ≤ m → ∀ {t : ℝ}, (i = m → t ≤ min (β * θ / 2) ((1 - θ) * (1 - β)) * 2⁻¹ ^ (n - m) * r m) → (i < m → t ≤ min (β * θ / 2) ((1 - θ) * (1 - β)) * r i) →
-      sp D₀.toSeqDom.L D₀.toSeqDom.k i / sp D₀.toSeqDom.L D₀.toSeqDom.k m * (θ * layerFactor β n m * r m) + t ≤ d i * r i) {Ω' : ℕ → Finset (Site C.size)}
+    (hJ₀ : ∀ b ∈ innerBondsIn X, J₀ b.1 b.2 = current (C.spacing 0 : ℂ) hG W₀ b.1 b.2) (hρs : ∀ x ∈ X, ρ x ≤ 1 / 1024) {Ω' : ℕ → Finset (Site C.size)} (hd : ∀ {r : ℕ → ℝ}, (∀ i, 0 ≤ r i) → RadiusGrowth r → ∀ {i m : ℕ}, i ≤ j → i ≤ m →
+      (∃ x ∈ X, x ∈ layerOf Ω' j X i ∧ InLayer D₀.toSeqDom Ω n m (x.cast D₀.size_eq_N0)) → ∀ {t : ℝ}, (i = m → t ≤ min (β * θ / 2) ((1 - θ) * (1 - β)) * 2⁻¹ ^ (n - m) * r m) → (i < m → t ≤ min (β * θ / 2) ((1 - θ) * (1 - β)) * r i) →
+      sp D₀.toSeqDom.L D₀.toSeqDom.k i / sp D₀.toSeqDom.L D₀.toSeqDom.k m * (θ * layerFactor β n m * r m) + t ≤ d i * r i)
     (hlay : ∀ x ∈ X, ∀ i ≤ j, x ∈ layerOf Ω' j X i → ∀ m, InLayer D₀.toSeqDom Ω n m (x.cast D₀.size_eq_N0) → i ≤ D.toDomSeq.sc x ∧ D.toDomSeq.sc x ≤ m ∧
       (i = m → 20 * CJ * Cα * ρ x ≤ min (β * θ / 2) ((1 - θ) * (1 - β)) * 2⁻¹ ^ (n - m) * ρ₀ m) ∧ (i < m → 20 * CJ * Cα * (C.spacing i / D.spacingAt x * ρ x) ≤ min (β * θ / 2) ((1 - θ) * (1 - β)) * ρ₀ i))
     {V : Config N C.size} {J' : Form1 N C.size} (hV : ∀ μ x, V μ x ∈ G.complexified) (hVX : EqOnBondsIn X V (expMul (C.spacing 0 : ℂ) 𝔡 Ub))
@@ -145,8 +146,9 @@ theorem ExplicitConditions.of_isExcessOn_factor (D₀ : DomainSeq C.toScales C.e
       rw [hεX hx, e₃, one_mul]
       exact h₃ e₁)
     have k₂ (e₁ : i < m) := room_of_mul_le hCJ hCα (hε₀ i (x.cast D₀.size_eq_N0)) hκ (hα i) (by rw [hεX hx]; exact h₄ e₁)
-    exact ⟨him, hd hρ₀ hgr₀ hij him (fun e₁ ↦ (k₁ e₁).1) fun e₁ ↦ (k₂ e₁).1, hd hρ₁ hgr₁ hij him (fun e₁ ↦ (k₁ e₁).2.1) fun e₁ ↦ (k₂ e₁).2.1,
-      hd (r := fun i ↦ ρ₀ i / CJ) (fun i ↦ div_nonneg (hρ₀ i) (zero_le_one.trans hCJ)) hgrJ hij him (fun e₁ ↦ (k₁ e₁).2.2) fun e₁ ↦ (k₂ e₁).2.2⟩
+    have hex : ∃ x ∈ X, x ∈ layerOf Ω' j X i ∧ InLayer D₀.toSeqDom Ω n m (x.cast D₀.size_eq_N0) := ⟨x, hx, hi, hm⟩
+    exact ⟨him, hd hρ₀ hgr₀ hij him hex (fun e₁ ↦ (k₁ e₁).1) fun e₁ ↦ (k₂ e₁).1, hd hρ₁ hgr₁ hij him hex (fun e₁ ↦ (k₁ e₁).2.1) fun e₁ ↦ (k₂ e₁).2.1,
+      hd (r := fun i ↦ ρ₀ i / CJ) (fun i ↦ div_nonneg (hρ₀ i) (zero_le_one.trans hCJ)) hgrJ hij him hex (fun e₁ ↦ (k₁ e₁).2.2) fun e₁ ↦ (k₂ e₁).2.2⟩
   · -- `V = e^{ia₀A''}U`
     intro μ y hy
     obtain ⟨x, rfl⟩ := hsite y
@@ -278,7 +280,7 @@ theorem ExplicitConditions.of_isExcessOn (D₀ : DomainSeq C.toScales C.eM hD₀
     (hJ' : ∀ b ∈ innerBondsIn X, J' b.1 b.2 = current (C.spacing 0 : ℂ) hG (expMul (C.spacing 0 : ℂ) 𝔡 Ub) b.1 b.2) :
     ExplicitConditions D₀.toSeqDom G βd (fun l ↦ C.toTorus (Ω' l)) j (C.toTorus X) (fun i ↦ if j < n then θ * layerFactor β j i else layerFactorPlus θ β n i) ρ₀ ρ₁ CJ (V.cast D₀.size_eq_N0) (Form1.cast D₀.size_eq_N0 J')
       (U.cast D₀.size_eq_N0) (Form1.cast D₀.size_eq_N0 (movedForm (C.spacing 0) 𝔡 A')) (K + (F.cast D₀.size_eq_N0).K) ψ (p + (F.cast D₀.size_eq_N0).p) :=
-  .of_isExcessOn_factor D₀ hG hL hN hθ hθ₁ hβ₀ hβ hβd hCJ hCα hρ₀ hρ₁ hgr₀ hgr₁ hα hsm₀ hsm₁ h hΩ hXY hF hJ₀ hρs (fun hr hgr _ _ hij him _ ht ht' ↦ layerFactor_mul_add_le hL hθ hθ₁ hβ₀ hβ hij hjn him hr hgr ht ht') hlay hV hVX hJ'
+  .of_isExcessOn_factor D₀ hG hL hN hθ hθ₁ hβ₀ hβ hβd hCJ hCα hρ₀ hρ₁ hgr₀ hgr₁ hα hsm₀ hsm₁ h hΩ hXY hF hJ₀ hρs (fun hr hgr _ _ hij him _ _ ht ht' ↦ layerFactor_mul_add_le hL hθ hθ₁ hβ₀ hβ hij hjn him hr hgr ht ht') hlay hV hVX hJ'
 
 /-- **The room of a pair with an excess at a lower scale** (Core `prop:membership-chain`, `prop:chain-membership`(iii)): under the hypotheses of `ExplicitConditions.of_isExcessOn`, for a scale `j < n` the explicit conditions hold with the factors `θc_{j,i} - ⅛θβ2^{-(n-i)}`: the room between the
 factors of the scales `j` and `n` is at least twice the room which the excess takes. -/
@@ -295,6 +297,6 @@ theorem ExplicitConditions.of_isExcessOn_room (D₀ : DomainSeq C.toScales C.eM 
     (hJ' : ∀ b ∈ innerBondsIn X, J' b.1 b.2 = current (C.spacing 0 : ℂ) hG (expMul (C.spacing 0 : ℂ) 𝔡 Ub) b.1 b.2) :
     ExplicitConditions D₀.toSeqDom G βd (fun l ↦ C.toTorus (Ω' l)) j (C.toTorus X) (fun i ↦ θ * layerFactor β j i - θ * β / 8 * 2⁻¹ ^ (n - i)) ρ₀ ρ₁ CJ (V.cast D₀.size_eq_N0) (Form1.cast D₀.size_eq_N0 J')
       (U.cast D₀.size_eq_N0) (Form1.cast D₀.size_eq_N0 (movedForm (C.spacing 0) 𝔡 A')) (K + (F.cast D₀.size_eq_N0).K) ψ (p + (F.cast D₀.size_eq_N0).p) :=
-  .of_isExcessOn_factor D₀ hG hL hN hθ hθ₁ hβ₀ hβ hβd hCJ hCα hρ₀ hρ₁ hgr₀ hgr₁ hα hsm₀ hsm₁ h hΩ hXY hF hJ₀ hρs (fun hr hgr _ _ hij him _ ht ht' ↦ layerFactor_mul_add_le_room hL hθ hθ₁ hβ₀ hβ hij hjn him hr hgr ht ht') hlay hV hVX hJ'
+  .of_isExcessOn_factor D₀ hG hL hN hθ hθ₁ hβ₀ hβ hβd hCJ hCα hρ₀ hρ₁ hgr₀ hgr₁ hα hsm₀ hsm₁ h hΩ hXY hF hJ₀ hρs (fun hr hgr _ _ hij him _ _ ht ht' ↦ layerFactor_mul_add_le_room hL hθ hθ₁ hβ₀ hβ hij hjn him hr hgr ht ht') hlay hV hVX hJ'
 
 end CoreLean.WilsonLoop

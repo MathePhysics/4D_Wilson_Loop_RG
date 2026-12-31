@@ -39,33 +39,43 @@ def holderRadiiRoom (θ b : ℝ) (ρ₁ : ℕ → ℝ) (n i m : ℕ) (s : ℝ) :
   (i < m → 32768 * (1 + ρ₁ i) * s ≤
     min (b * θ / 2) ((1 - θ) * (1 - b)) * ρ₁ i)
 
+/-- The bound of the argument in the layer `m`, formed with the unit `a_i`, together with the two added fields is at most `t`. -/
+def holderRadiiTarget (S : Scales) (θ b : ℝ) (ρ₁ : ℕ → ℝ) (n i m : ℕ) (s t : ℝ) : Prop :=
+  s ≤ 1 / 65536 ∧ S.spacing i / S.spacing m * (θ * layerFactor b n m * ρ₁ m) + 32768 * (1 + ρ₁ i) * s ≤ t
+
+/-- The room `eq:excess-hypothesis` gives the target of the scale of the label (`prop:membership-chain`). -/
+theorem holderRadiiRoom.target {e R : ℕ} {he : e ≤ S.mT} [NeZero R] (D : DomainSeq S e he R)
+    {i m n : ℕ} {θ b s : ℝ} {ρ₁ : ℕ → ℝ} (hs : holderRadiiRoom θ b ρ₁ n i m s) (hL : 28 ≤ S.L) (hθ : 0 ≤ θ) (hθ₁ : θ ≤ 1)
+    (hb : 0 ≤ b) (hb₁ : b ≤ 1 / 4) (hρ : ∀ i, 0 ≤ ρ₁ i) (hgr : RadiusGrowth ρ₁) (hin : i ≤ n) (him : i ≤ m) :
+    holderRadiiTarget S θ b ρ₁ n i m s (layerFactorPlus θ b n i * ρ₁ i) := by
+  refine ⟨hs.1, ?_⟩
+  rw [← D.sp_toSeqDom, ← D.sp_toSeqDom m]
+  simpa only [lt_self_iff_false, ite_false] using
+    layerFactor_mul_add_le (S := D.toSeqDom) (θ := θ) (β := b) (n := n) (j := n)
+      (i := i) (m := m) (r := ρ₁) (t := 32768 * (1 + ρ₁ i) * s)
+      hL hθ hθ₁ hb hb₁ hin le_rfl him hρ hgr hs.2.1 hs.2.2
+
 /-- The product estimate with the radii of the layers (`eq:link-product`). -/
 theorem holderRadiiProduct {e R : ℕ} {he : e ≤ S.mT} [NeZero R] (D : DomainSeq S e he R)
-    {i m n : ℕ} {θ b : ℝ} {ρ₁ : ℕ → ℝ} (hL : 28 ≤ S.L) (hθ : 0 ≤ θ) (hθ₁ : θ ≤ 1)
+    {i m n : ℕ} {θ b t : ℝ} {ρ₁ : ℕ → ℝ} (hL : 28 ≤ S.L) (hθ : 0 ≤ θ) (hθ₁ : θ ≤ 1)
     (hb : 0 ≤ b) (hb₁ : b ≤ 1 / 4) (hρ : ∀ i, 0 ≤ ρ₁ i) (hgr : RadiusGrowth ρ₁)
     (hin : i ≤ n) (him : i ≤ m)
     (hU : IsGField G U) (hβ : 0 ≤ β) (hβ₁ : β ≤ 1)
     (hA : IsLinkBound U (S.spacing i) i β x A k)
     (hE : IsLinkBound U (S.spacing i) i β x E l)
-    (hs : holderRadiiRoom θ b ρ₁ n i m (k + l))
+    (hs : holderRadiiTarget S θ b ρ₁ n i m (k + l) t)
     (hB : ∀ y, d1 x y ≤ S.L ^ i → unitNorm U B (S.spacing i) y ≤ 1 / 2048)
     (hz : d1 x z ≤ S.L ^ i) (hγ : IsShortest x z γ)
     (hi : S.spacing m ^ 2 * gradIncrement U B x z γ ≤
       θ * layerFactor b n m * ρ₁ m * ((d1 x z : ℝ) / S.L ^ m) ^ β) :
     S.spacing i ^ 2 * gradIncrement U
       (movedForm (S.spacing 0) A (movedForm (S.spacing 0) E B)) x z γ ≤
-      layerFactorPlus θ b n i * ρ₁ i * ((d1 x z : ℝ) / S.L ^ i) ^ β := by
+      t * ((d1 x z : ℝ) / S.L ^ i) ^ β := by
   let r := S.spacing i / S.spacing m * (θ * layerFactor b n m * ρ₁ m)
   have hc : 0 ≤ layerFactor b n m := layerFactor_nonneg (hb₁.trans (by norm_num)) n m
   have hr : 0 ≤ r := mul_nonneg (div_nonneg (S.spacing_pos i).le (S.spacing_pos m).le)
     (mul_nonneg (mul_nonneg hθ hc) (hρ m))
-  have room : r + 32768 * (1 + ρ₁ i) * (k + l) ≤ layerFactorPlus θ b n i * ρ₁ i := by
-    unfold r
-    rw [← D.sp_toSeqDom, ← D.sp_toSeqDom m]
-    simpa only [lt_self_iff_false, ite_false] using
-      layerFactor_mul_add_le (S := D.toSeqDom) (θ := θ) (β := b) (n := n) (j := n)
-        (i := i) (m := m) (r := ρ₁) (t := 32768 * (1 + ρ₁ i) * (k + l))
-        hL hθ hθ₁ hb hb₁ hin le_rfl him hρ hgr hs.2.1 hs.2.2
+  have room : r + 32768 * (1 + ρ₁ i) * (k + l) ≤ t := hs.2
   have hri : r ≤ ρ₁ i := by
     have hq : S.spacing i / S.spacing m * ρ₁ m ≤ ρ₁ i := by
       rw [← D.sp_toSeqDom, ← D.sp_toSeqDom m]
@@ -106,25 +116,25 @@ private theorem holderRadiiCast {D : SeqDom} {n q : ℕ} [NeZero q]
   subst e
   rfl
 
-/-- The first form of the outer pair on the reading set, at scale
-`n` of `prop:membership-chain`. -/
+/-- The first form of the outer pair on the reading set, at a scale
+`n' ≤ n` of `prop:membership-chain`, with given bounds `t_i`. -/
 theorem holderRadiiBound [NeZero N] {e R : ℕ} {he : e ≤ S.mT} [NeZero R]
-    (D₀ : DomainSeq S e he R) {n : ℕ} {θ b : ℝ} {ρ₁ : ℕ → ℝ}
+    (D₀ : DomainSeq S e he R) {n n' : ℕ} {θ b : ℝ} {ρ₁ t : ℕ → ℝ}
     {Ω Ω' : ℕ → Set (Tor (ellT D₀.toSeqDom.L D₀.toSeqDom.mT))}
     {Y Y' : Set (Tor (ellT D₀.toSeqDom.L D₀.toSeqDom.mT))}
-    (hL : 28 ≤ S.L) (hθ : 0 ≤ θ) (hθ₁ : θ ≤ 1) (hb : 0 ≤ b) (hb₁ : b ≤ 1 / 4)
+    (hn : n' ≤ n) (hL : 28 ≤ S.L) (hθ : 0 ≤ θ) (hθ₁ : θ ≤ 1) (hb : 0 ≤ b) (hb₁ : b ≤ 1 / 4)
     (hρ : ∀ i, 0 ≤ ρ₁ i) (hgr : RadiusGrowth ρ₁)
     (hU : IsGField G U) (hβ : 0 ≤ β) (hβ₁ : β ≤ 1)
     (h0 : Ω 0 = Set.univ) (hY : Y' ⊆ Y)
     (hB : HasHolderBound D₀.toSeqDom β Ω n Y (fun m ↦ θ * layerFactor b n m * ρ₁ m)
       (U.cast D₀.size_eq_N0) (Form1.cast D₀.size_eq_N0 B))
     (hstep : ∀ x : Site S.size, x.cast D₀.size_eq_N0 ∈ RetainedSmallField.fineSet D₀.toSeqDom Y' →
-      ∀ i m, InLayer D₀.toSeqDom Ω' n i (x.cast D₀.size_eq_N0) →
+      ∀ i m, InLayer D₀.toSeqDom Ω' n' i (x.cast D₀.size_eq_N0) →
       InLayer D₀.toSeqDom Ω n m (x.cast D₀.size_eq_N0) →
       i ≤ m ∧ (∀ y, d1 x y ≤ S.L ^ i → unitNorm U B (S.spacing i) y ≤ 1 / 2048) ∧
       ∃ k l : ℝ, IsLinkBound U (S.spacing i) i β x A k ∧
-        IsLinkBound U (S.spacing i) i β x E l ∧ holderRadiiRoom θ b ρ₁ n i m (k + l)) :
-    HasHolderBound D₀.toSeqDom β Ω' n Y' (fun i ↦ layerFactorPlus θ b n i * ρ₁ i)
+        IsLinkBound U (S.spacing i) i β x E l ∧ holderRadiiTarget S θ b ρ₁ n i m (k + l) (t i)) :
+    HasHolderBound D₀.toSeqDom β Ω' n' Y' t
       (U.cast D₀.size_eq_N0) (Form1.cast D₀.size_eq_N0
         (movedForm (S.spacing 0) A (movedForm (S.spacing 0) E B))) := by
   rw [holderRadiiCast (D := D₀.toSeqDom) D₀.size_eq_N0] at hB ⊢
@@ -152,14 +162,14 @@ theorem holderRadiiBound [NeZero N] {e R : ℕ} {he : e ≤ S.mT} [NeZero R]
       (fun y hy κ l ↦ plaqIn_mono _ hfin (hbox y hy κ l)) hne
       (hd.trans (Nat.pow_le_pow_right S.L_pos him)) hγ
     rwa [mul_left_comm, term_le_iff hne D₀.toSeqDom.Lpos] at hq
-  rw [mul_left_comm, term_le_iff hne D₀.toSeqDom.Lpos, mul_comm _ (layerFactorPlus _ _ _ _ * _)]
+  rw [mul_left_comm, term_le_iff hne D₀.toSeqDom.Lpos, mul_comm _ (t i)]
   exact (mul_le_mul_of_nonneg_left (norm_le_pi_norm
     (fun r ↦ Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U
       (movedForm (S.spacing 0) A (movedForm (S.spacing 0) E B)) r z) -
       gradU (S.spacing 0 : ℂ) U (movedForm (S.spacing 0) A (movedForm (S.spacing 0) E B)) r x)
     (μ,ν)) (sq_nonneg _)).trans
-      (holderRadiiProduct (S := S) (n := n) (i := i) (m := m) (ρ₁ := ρ₁) (B := B) D₀
-        hL hθ hθ₁ hb hb₁ hρ hgr hi.le him hU hβ hβ₁ hA hE hs hsize hd hγ hI)
+      (holderRadiiProduct (S := S) (n := n) (i := i) (m := m) (ρ₁ := ρ₁) (t := t i) (B := B) D₀
+        hL hθ hθ₁ hb hb₁ hρ hgr (hi.le.trans hn) him hU hβ hβ₁ hA hE hs hsize hd hγ hI)
 
 /-- The common comparison before change of gauge, and the resulting
 move on the reading bonds (`prop:third-configuration`). -/
@@ -351,11 +361,12 @@ theorem holderRadiiFlow [NeZero N] {e R : ℕ} {he : e ≤ S.mT} [NeZero R]
       (small (he.1 _ hd₀)).trans (by linarith only [hr.1, hk']),
       (small (hb' _ hd₀)).trans (by norm_num)⟩
   · refine holderRadiiBound (S := S) (Ω := Ω) (Ω' := Ω') (Y := Y) (Y' := Y')
-      (n := n) (A := A) (E := E) (B := I.form) (ρ₁ := ρ₁) D₀ hL hθ hθ₁ hb hb₁ hρ hgr
+      (n := n) (n' := n) (t := fun i ↦ layerFactorPlus θ b n i * ρ₁ i) (A := A) (E := E) (B := I.form) (ρ₁ := ρ₁) D₀ le_rfl hL hθ hθ₁ hb hb₁ hρ hgr
       hU hβ.le hβ₁.le h0 hY hB ?_
-    intro x hx
+    intro x hx i m hi hm'
     rw [hY'] at hx
-    exact hstep x ((D₀.ef_cast_mem_toTorus_iff (Y := X) (x := x)).1 hx)
+    obtain ⟨him, hsz, k', l', ha, he, hr⟩ := hstep x ((D₀.ef_cast_mem_toTorus_iff (Y := X) (x := x)).1 hx) i m hi hm'
+    exact ⟨him, hsz, k', l', ha, he, hr.target (D := D₀) hL hθ hθ₁ hb hb₁ hρ hgr hi.le him⟩
 
 end CoreLean.WilsonLoop
 
