@@ -165,12 +165,6 @@ omit hκ
 variable {r : ℝ} {σ : ℕ → Finset (C.pi n ℓ.ord_le).Idx}
   {s t : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ}
 
-/-- The transitions between frames of the same pair are real also when the parameters
-vary within a stage (Core, `lem:second-entry`(i)). -/
-def TermPiecePoint.PieceCompatible (u : A.TermPiecePoint) (D : ℓ.ChainDomains) (r : ℝ) : Prop :=
-  ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r,
-    ∀ t ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, u.PieceTransitions D s D t
-
 /-- The domains on which the three configurations read their fields. At the first stage
 we use the cubes covering the enlargement on the finer grid. -/
 def pieceTarget (A : TermPieceChain ℓ G P 𝒳) (σ : ℕ → Finset (C.pi n ℓ.ord_le).Idx) :
@@ -180,11 +174,12 @@ def pieceTarget (A : TermPieceChain ℓ G P 𝒳) (σ : ℕ → Finset (C.pi n �
 namespace TermPiecePoint.IsPieceChain
 
 variable [ConnectedSpace G.carrier] (H : u.IsPieceChain {A.pieceStages σ 3} r)
-  (hc : u.PieceCompatible (A.pieceStages σ 3) r)
+  (hc : u.PieceCompatible {A.pieceStages σ 3} r)
   (hs : s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r)
   (ht : t ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r)
+  (hsr : ∀ j i, (s j i).im = 0) (htr : ∀ j i, (t j i).im = 0)
 
-include H hc hs ht
+include H hc hs ht hsr htr
 
 /-- Propagation of equality of the first configurations through the second link. -/
 theorem pieceSecond_of_first (hy : s 1 = t 1)
@@ -197,7 +192,7 @@ theorem pieceSecond_of_first (hy : s 1 = t 1)
   exact AreSmallOld.domainSecondConfig_eq H.pos H.pair.outer rfl
     (pieceDomain_mono (by decide : 1 ≤ 2)) Subset.rfl (H.geometry.union_pieceDomain (σ := σ) 2)
     a.frames b.frames (a.small 16 (.inl rfl)) (b.small 1 (.inr rfl))
-    (fun _ _ _ ↦ by simp only [pieceParameters, hy]) ((hc s hs t ht).first h) b.first_mem h
+    (fun _ _ _ ↦ by simp only [pieceParameters, hy]) ((hc _ (Set.mem_singleton _) _ (Set.mem_singleton _) Subset.rfl Subset.rfl s hs t ht hsr htr).first h) b.first_mem h
 
 /-- Propagation of equality of the second configurations through the third link. -/
 theorem pieceThird_of_second (hx : s 0 = t 0)
@@ -211,9 +206,9 @@ theorem pieceThird_of_second (hx : s 0 = t 0)
     (H.geometry.pieceStage_subset (σ := σ)) Subset.rfl H.geometry.cells
     (H.geometry.union_pieceDomain (σ := σ) 1) a.frames b.frames (a.small 16 (.inl rfl))
     (b.small 1 (.inr rfl)) (fun _ _ _ ↦ by simp only [pieceParameters, hx])
-    ((hc s hs t ht).second h) b.second_mem (fun _ _ ↦ rfl) h
+    ((hc _ (Set.mem_singleton _) _ (Set.mem_singleton _) Subset.rfl Subset.rfl s hs t ht hsr htr).second h) b.second_mem (fun _ _ ↦ rfl) h
 
-omit hs ht
+omit hs ht hsr htr
 
 /-- A restriction of the parameters in one field leaves the third configuration unchanged
 when the discarded components miss its sources or its reading domain. -/
@@ -221,7 +216,8 @@ theorem pieceThird_update (j : Fin 3)
     (h : IsPieceMask S (univ.biUnion (ℓ.pieceSources 𝒳)) (A.pieceTarget σ j) Q)
     (hx : ∀ i ∉ S, x i = 0)
     (h₁ : update s j x ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r)
-    (h₂ : update s j (Q.piecewise x 0) ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r) :
+    (h₂ : update s j (Q.piecewise x 0) ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r)
+    (r₁ : ∀ l i, (update s j x l i).im = 0) (r₂ : ∀ l i, (update s j (Q.piecewise x 0) l i).im = 0) :
     u.pieceThird (A.pieceStages σ 3) (update s j x) =
       u.pieceThird (A.pieceStages σ 3) (update s j (Q.piecewise x 0)) := by
   have a := H.defined _ (Set.mem_singleton _)
@@ -230,34 +226,32 @@ theorem pieceThird_update (j : Fin 3)
       intro p
       funext i
       fin_cases i <;> rfl
-    rw [e] at h₁ h₂
+    rw [e] at h₁ h₂ r₁ r₂
     rw [e, e]
     exact pieceThird_mask H.pos rfl H.geometry h hx (a _ h₁) (a _ h₂)
   · have e : ∀ p, update s 1 p = ![s 0, p, s 2] := by
       intro p
       funext i
       fin_cases i <;> rfl
-    rw [e] at h₁ h₂
+    rw [e] at h₁ h₂ r₁ r₂
     rw [e, e]
-    exact H.pieceThird_of_second hc h₁ h₂ rfl
+    exact H.pieceThird_of_second hc h₁ h₂ r₁ r₂ rfl
       (pieceSecond_mask H.pos h hx (a _ h₁) (a _ h₂))
   · have e : ∀ p, update s 2 p = ![s 0, s 1, p] := by
       intro p
       funext i
       fin_cases i <;> rfl
-    rw [e] at h₁ h₂
+    rw [e] at h₁ h₂ r₁ r₂
     rw [e, e]
-    exact H.pieceThird_of_second hc h₁ h₂ rfl (H.pieceSecond_of_first hc h₁ h₂ rfl
+    exact H.pieceThird_of_second hc h₁ h₂ r₁ r₂ rfl (H.pieceSecond_of_first hc h₁ h₂ r₁ r₂ rfl
       (pieceFirst_mask H.pos h hx (a _ h₁) (a _ h₂)))
 
-include hs in
-/-- **Dependence on the active components** (Core, `lem:term-pieces`(ii), (iii)), for any
-reading of the third configuration. -/
-theorem dependsOnReached_pieceThird {α : Type*} (f : Config N C.size → α) (j : Fin 3)
-    {ρ : Finset (C.pi n ℓ.ord_le).Idx → Finset (C.pi n ℓ.ord_le).Idx}
-    (hρ : ∀ M, IsPieceMask M (univ.biUnion (ℓ.pieceSources 𝒳)) (A.pieceTarget σ j) (ρ M)) :
-    DependsOnReached ρ S r fun p ↦ f (u.pieceThird (A.pieceStages σ 3) (update s j p)) := by
-  intro M _ p hp hp₀
+include hs hsr in
+/-- **Dependence on the active components** (Core, `lem:term-pieces`(ii), (iii)): at real parameters, the parameters of one expansion which vanish off `M` enter the third configuration on `ρ(M)` only. -/
+theorem pieceThird_reached (j : Fin 3) {ρ : Finset (C.pi n ℓ.ord_le).Idx → Finset (C.pi n ℓ.ord_le).Idx}
+    (hρ : ∀ M, IsPieceMask M (univ.biUnion (ℓ.pieceSources 𝒳)) (A.pieceTarget σ j) (ρ M)) {M : Finset (C.pi n ℓ.ord_le).Idx} {p : (C.pi n ℓ.ord_le).Idx → ℂ}
+    (hp : ∀ i, ‖p i‖ < r) (hp₀ : ∀ i ∉ M, p i = 0) (hpr : ∀ i, (p i).im = 0) :
+    u.pieceThird (A.pieceStages σ 3) (update s j p) = u.pieceThird (A.pieceStages σ 3) (update s j ((ρ M).piecewise p 0)) := by
   have hr := (norm_nonneg _).trans_lt (mem_ball_zero_iff.1 hs)
   have hball : p ∈ ball (0 : (C.pi n ℓ.ord_le).Idx → ℂ) r :=
     mem_ball_zero_iff.2 ((pi_norm_lt_iff hr).2 hp)
@@ -272,8 +266,20 @@ theorem dependsOnReached_pieceThird {α : Type*} (f : Config N C.size → α) (j
       exact mem_ball_zero_iff.1 hv
     rw [update_of_ne hi]
     exact hs i
-  exact congrArg f (H.pieceThird_update hc j (hρ M) hp₀ (hupdate _ hball)
-    (hupdate _ (piecewise_mem_ball hball (mem_ball_self hr))))
+  have hreal : ∀ v : (C.pi n ℓ.ord_le).Idx → ℂ, (∀ i, (v i).im = 0) → ∀ l i, (update s j v l i).im = 0 := by
+    intro v hv l i
+    by_cases hl : l = j
+    · subst l
+      rw [update_self]
+      exact hv i
+    · rw [update_of_ne hl]
+      exact hsr l i
+  refine H.pieceThird_update hc j (hρ M) hp₀ (hupdate _ hball) (hupdate _ (piecewise_mem_ball hball (mem_ball_self hr))) (hreal p hpr) (hreal _ fun i ↦ ?_)
+  by_cases hi : i ∈ ρ M
+  · rw [Finset.piecewise_eq_of_mem _ _ _ hi]
+    exact hpr i
+  · rw [Finset.piecewise_eq_of_notMem _ _ _ hi]
+    exact Complex.zero_im
 
 end TermPiecePoint.IsPieceChain
 

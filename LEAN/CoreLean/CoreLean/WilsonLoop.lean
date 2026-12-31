@@ -79,6 +79,7 @@ public import CoreLean.WilsonLoop.Core.ArgsAtBackground
 public import CoreLean.WilsonLoop.Core.ArgumentAdmissibleOnCubes
 public import CoreLean.WilsonLoop.Core.ArgumentGaugeBlock
 public import CoreLean.WilsonLoop.Core.ArgumentGaugeBoundary
+public import CoreLean.WilsonLoop.Core.ArgumentGaugeFamily
 public import CoreLean.WilsonLoop.Core.AssignedTerm
 public import CoreLean.WilsonLoop.Core.AssignedTermAssembly
 public import CoreLean.WilsonLoop.Core.AssignedTermBody
@@ -251,6 +252,7 @@ public import CoreLean.WilsonLoop.Core.BlockSeminorm
 public import CoreLean.WilsonLoop.Core.BlockSeminormKinds
 public import CoreLean.WilsonLoop.Core.BlockSizeGrowth
 public import CoreLean.WilsonLoop.Core.BlockStepSymbol
+public import CoreLean.WilsonLoop.Core.BlockTransportLocal
 public import CoreLean.WilsonLoop.Core.BlockWeightedAction
 public import CoreLean.WilsonLoop.Core.BlocksPatches
 public import CoreLean.WilsonLoop.Core.BodyCentreReference
@@ -2137,6 +2139,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserExistence
 public import CoreLean.WilsonLoop.Core.MinimiserFamilyOnBonds
 public import CoreLean.WilsonLoop.Core.MinimiserFamilyPairs
 public import CoreLean.WilsonLoop.Core.MinimiserFloors
+public import CoreLean.WilsonLoop.Core.MinimiserJoint
 public import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
 public import CoreLean.WilsonLoop.Core.MinimiserLocality
 public import CoreLean.WilsonLoop.Core.MinimiserMultiplier

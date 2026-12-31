@@ -195,8 +195,6 @@ structure TermPiecePoint.IsPieceChain (𝒟 : Set ℓ.ChainDomains) (r : ℝ) : 
   pos : 0 < A.κ
   pair : A.E.IsPairFunction
   defined : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, u.IsPieceFrame D s
-  transition : ∀ D ∈ 𝒟, ∀ D' ∈ 𝒟, D.Y₃ ⊆ D'.Y₃ → D.Y₂ ⊆ D'.Y₂ →
-    ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, u.PieceTransitions D s D' s
 
 /-- The hypotheses for fewer stages. -/
 theorem TermPiecePoint.IsPieceChain.mono {u : A.TermPiecePoint} {𝒟 𝒟' : Set ℓ.ChainDomains} {r : ℝ} (H : u.IsPieceChain 𝒟 r) (h : 𝒟' ⊆ 𝒟) : u.IsPieceChain 𝒟' r where
@@ -204,7 +202,16 @@ theorem TermPiecePoint.IsPieceChain.mono {u : A.TermPiecePoint} {𝒟 𝒟' : Se
   pos := H.pos
   pair := H.pair
   defined D hD := H.defined D (h hD)
-  transition D hD D' hD' := H.transition D (h hD) D' (h hD')
+
+/-- **The transitions between the frames of one pair are real at the real parameters** (Core, `def:chain-entries`, `lem:second-entry`(i)), between two of the stages in `𝒟` and within one stage. This is a property of a real
+argument: there the transformations of the frames have values in `G` at the real parameters. At complex parameters they have not. -/
+def TermPiecePoint.PieceCompatible (u : A.TermPiecePoint) (𝒟 : Set ℓ.ChainDomains) (r : ℝ) : Prop :=
+  ∀ D ∈ 𝒟, ∀ D' ∈ 𝒟, D.Y₃ ⊆ D'.Y₃ → D.Y₂ ⊆ D'.Y₂ → ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, ∀ s' ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r,
+    (∀ j i, (s j i).im = 0) → (∀ j i, (s' j i).im = 0) → u.PieceTransitions D s D' s'
+
+/-- The transitions for fewer stages. -/
+theorem TermPiecePoint.PieceCompatible.mono {u : A.TermPiecePoint} {𝒟 𝒟' : Set ℓ.ChainDomains} {r : ℝ} (H : u.PieceCompatible 𝒟 r) (h : 𝒟' ⊆ 𝒟) : u.PieceCompatible 𝒟' r :=
+  fun D hD D' hD' ↦ H D (h hD) D' (h hD')
 
 /-- The identities of `prop:chain-real` on the domains where a member is replaced.
 Off their supports the first two minimisers are continued by the same centre. -/
@@ -306,7 +313,7 @@ theorem TermPiecePoint.IsPieceChain.pieceFirst_eq (h₃ : D.Y₃ = D'.Y₃)
     (CubeGrid.unionSites_mono h₃Y (mem_bondsIn.1 hb).1) b.1
 
 /-- The second configuration when the domain of the first is restricted. -/
-theorem TermPiecePoint.IsPieceChain.pieceSecond_eq (h₂ : D.Y₂ = D'.Y₂) (h₂₃ : D.Y₂ ⊆ D.Y₃)
+theorem TermPiecePoint.IsPieceChain.pieceSecond_eq (Hc : u.PieceCompatible 𝒟 r) (hre : ∀ j i, (s j i).im = 0) (h₂ : D.Y₂ = D'.Y₂) (h₂₃ : D.Y₂ ⊆ D.Y₃)
     (h₃ : D.Y₃ ⊆ D'.Y₃) (hu : IsUnionOfComponents 𝒳 D.Y₃)
     (ht : ∀ i ∈ D.Y₃, (pieceParameters D s).s₂ i = (pieceParameters D' s).s₂ i)
     (hc : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites D.Y₃) (u.pieceFirst D s) (u.pieceFirst D' s)) :
@@ -315,11 +322,11 @@ theorem TermPiecePoint.IsPieceChain.pieceSecond_eq (h₂ : D.Y₂ = D'.Y₂) (h�
   have h' := H.defined D' hD' s hs
   exact AreSmallOld.domainSecondConfig_eq H.pos H.pair.outer h₂ h₂₃ h₃ hu h.frames h'.frames
     (h.small 16 (.inl rfl)) (h'.small 1 (.inr rfl)) (fun i hi _ ↦ ht i hi)
-    ((H.transition D hD D' hD' h₃ (le_of_eq h₂) s hs).first hc) (fun b hb ↦
+    ((Hc D hD D' hD' h₃ (le_of_eq h₂) s hs s hs hre hre).first hc) (fun b hb ↦
       h'.first_mem b (bondsIn_mono (CubeGrid.unionSites_mono h₃) hb)) hc
 
 /-- The third configuration when the domain of the second is restricted. -/
-theorem TermPiecePoint.IsPieceChain.pieceThird_eq (h₁ : D.Y₁ = A.Y₁) (h₁' : D'.Y₁ = A.Y₁)
+theorem TermPiecePoint.IsPieceChain.pieceThird_eq (Hc : u.PieceCompatible 𝒟 r) (hre : ∀ j i, (s j i).im = 0) (h₁ : D.Y₁ = A.Y₁) (h₁' : D'.Y₁ = A.Y₁)
     (h₁₂ : D.Y₁ ⊆ (C.pi n ℓ.ord_le).unionSites D.Y₂)
     (h₂ : D.Y₂ ⊆ D'.Y₂) (h₃ : D.Y₃ ⊆ D'.Y₃) (hu : IsUnionOfComponents 𝒳 D.Y₂)
     (ht : ∀ i ∈ D.Y₂, (pieceParameters D s).s₁ i = (pieceParameters D' s).s₁ i)
@@ -330,7 +337,7 @@ theorem TermPiecePoint.IsPieceChain.pieceThird_eq (h₁ : D.Y₁ = A.Y₁) (h₁
   exact AreSmallOld.domainThirdConfig_eq H.pos H.pair.label A.𝔫.one_le_eMc (h₁.trans h₁'.symm)
     h₁₂ h₂ (h₁.symm ▸ H.geometry.cells) hu h.frames h'.frames (h.small 16 (.inl rfl))
     (h'.small 1 (.inr rfl)) (fun i hi _ ↦ ht i hi)
-    ((H.transition D hD D' hD' h₃ h₂ s hs).second hc) (fun b hb ↦
+    ((Hc D hD D' hD' h₃ h₂ s hs s hs hre hre).second hc) (fun b hb ↦
       h'.second_mem b (bondsIn_mono (CubeGrid.unionSites_mono h₂) hb)) (fun _ _ ↦ rfl) hc
 
 omit hD hD' hs H
@@ -344,20 +351,20 @@ theorem IsPieceGeometry.pieceStage_subset (h : A.IsPieceGeometry) :
 
 namespace TermPiecePoint.IsPieceChain
 
-variable (Ha : u.IsPieceChain A.pieceStageSet r) {U₃ U₂ U₀ : GField G C.size} (hU : u.AtMembers U₃ U₂ U₀)
+variable (Ha : u.IsPieceChain A.pieceStageSet r) (Hc : u.PieceCompatible A.pieceStageSet r) {U₃ U₂ U₀ : GField G C.size} (hU : u.AtMembers U₃ U₂ U₀)
   (σ : ℕ → Finset (C.pi n ℓ.ord_le).Idx)
   {p q : (C.pi n ℓ.ord_le).Idx → ℂ}
   (hp : ∀ i ∉ σ 0 ∪ innerCubes (fun X : 𝒳 ↦ X.val), p i = 0)
   (hq : ∀ i ∉ σ 1 ∪ innerCubes (fun X : 𝒳 ↦ X.val), q i = 0)
 
-include Ha hU hp in
+include Ha Hc hU hp in
 /-- **The second expansion at one** (Core, `lem:term-pieces`(i)). -/
-theorem pieceStage_one (ht : ![p, 1, 1] ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r) :
+theorem pieceStage_one (ht : ![p, 1, 1] ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r) (hre : ∀ j i, ((![p, 1, 1] : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) j i).im = 0) :
     u.pieceThird (A.pieceStages σ 1) ![p, 1, 1] =
       u.pieceThird (A.pieceStages σ 0) ![p, 1, 1] := by
   have d : A.IsPieceStage (A.pieceStages σ 1) := ⟨_, _, rfl⟩
   have e : A.IsPieceStage (A.pieceStages σ 0) := ⟨_, _, rfl⟩
-  refine Ha.pieceThird_eq (𝒟 := A.pieceStageSet) d e ht rfl rfl (Ha.geometry.pieceStage_subset (σ := σ)) (subset_univ _)
+  refine Ha.pieceThird_eq (𝒟 := A.pieceStageSet) d e ht Hc hre rfl rfl (Ha.geometry.pieceStage_subset (σ := σ)) (subset_univ _)
     Subset.rfl (Ha.geometry.union_pieceDomain (σ := σ) 1) (Ha.geometry.pieceCut_eq (σ := σ) 0 hp) ?_
   have h₂ : ∀ B, u.pieceSecond B ![p, 1, 1] = u.pieceSecond B 1 := fun _ ↦ by
     unfold TermPiecePoint.pieceSecond AreSmallOld.domainSecondConfig
@@ -374,19 +381,19 @@ theorem pieceStage_one (ht : ![p, 1, 1] ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_
     (hU.second _ d rfl rfl) (hU.second _ e rfl rfl)
     (hU.second_off _ d rfl rfl) (hU.second_off _ e rfl rfl)
 
-include Ha hU hq in
+include Ha Hc hU hq in
 /-- **The third expansion at one** (Core, `lem:term-pieces`(i)). -/
-theorem pieceStage_two (ht : ![p, q, 1] ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r) :
+theorem pieceStage_two (ht : ![p, q, 1] ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r) (hre : ∀ j i, ((![p, q, 1] : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) j i).im = 0) :
     u.pieceThird (A.pieceStages σ 2) ![p, q, 1] =
       u.pieceThird (A.pieceStages σ 1) ![p, q, 1] := by
   have d : A.IsPieceStage (A.pieceStages σ 2) := ⟨_, _, rfl⟩
   have e : A.IsPieceStage (A.pieceStages σ 1) := ⟨_, _, rfl⟩
-  refine Ha.pieceThird_eq (𝒟 := A.pieceStageSet) d e ht rfl rfl (Ha.geometry.pieceStage_subset (σ := σ)) Subset.rfl (subset_univ _)
+  refine Ha.pieceThird_eq (𝒟 := A.pieceStageSet) d e ht Hc hre rfl rfl (Ha.geometry.pieceStage_subset (σ := σ)) Subset.rfl (subset_univ _)
     (Ha.geometry.union_pieceDomain (σ := σ) 1) (fun _ _ ↦ rfl) ?_
   have h₃ : ∀ B, u.pieceFirst B ![p, q, 1] = u.pieceFirst B 1 := fun _ ↦ by
     unfold TermPiecePoint.pieceFirst AreSmallOld.domainFirstConfig AreSmallOld.domainFirstField
     rfl
-  have hc := Ha.pieceSecond_eq (𝒟 := A.pieceStageSet) d e ht rfl (pieceDomain_mono (by decide : 1 ≤ 2)) (subset_univ _)
+  have hc := Ha.pieceSecond_eq (𝒟 := A.pieceStageSet) d e ht Hc hre rfl (pieceDomain_mono (by decide : 1 ≤ 2)) (subset_univ _)
     (Ha.geometry.union_pieceDomain (σ := σ) 2) (Ha.geometry.pieceCut_eq (σ := σ) 1 hq)
     (by
       rw [h₃, h₃]
@@ -400,18 +407,18 @@ theorem pieceStage_two (ht : ![p, q, 1] ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_
         (hU.first _ d rfl) (hU.first _ e rfl) (hU.first_off _ d rfl) (hU.first_off _ e rfl))
   rw [hc]
 
-include Ha hs in
+include Ha Hc hs in
 /-- **The last coefficient reads the pair on `Y`** (Core, `lem:term-pieces`(i), (ii)). -/
 theorem pieceStage_three
-    (ht : ∀ i ∉ σ 2 ∪ innerCubes (fun X : 𝒳 ↦ X.val), s 2 i = 0) :
+    (ht : ∀ i ∉ σ 2 ∪ innerCubes (fun X : 𝒳 ↦ X.val), s 2 i = 0) (hre : ∀ j i, (s j i).im = 0) :
     u.pieceThird (A.pieceStages σ 3) s = u.pieceThird (A.pieceStages σ 2) s := by
   have d : A.IsPieceStage (A.pieceStages σ 3) := ⟨_, _, rfl⟩
   have e : A.IsPieceStage (A.pieceStages σ 2) := ⟨_, _, rfl⟩
   have hc := Ha.pieceFirst_eq (𝒟 := A.pieceStageSet) d e hs rfl (pieceDomain_mono (by decide : 2 ≤ 3)) (subset_univ _)
     (Ha.geometry.union_pieceDomain (σ := σ) 3) (Ha.geometry.pieceCut_eq (σ := σ) 2 ht)
-  have hc' := Ha.pieceSecond_eq (𝒟 := A.pieceStageSet) d e hs rfl (pieceDomain_mono (by decide : 1 ≤ 2)) Subset.rfl
+  have hc' := Ha.pieceSecond_eq (𝒟 := A.pieceStageSet) d e hs Hc hre rfl (pieceDomain_mono (by decide : 1 ≤ 2)) Subset.rfl
     (Ha.geometry.union_pieceDomain (σ := σ) 2) (fun _ _ ↦ rfl) (by rw [hc])
-  exact Ha.pieceThird_eq (𝒟 := A.pieceStageSet) d e hs rfl rfl (Ha.geometry.pieceStage_subset (σ := σ)) Subset.rfl Subset.rfl
+  exact Ha.pieceThird_eq (𝒟 := A.pieceStageSet) d e hs Hc hre rfl rfl (Ha.geometry.pieceStage_subset (σ := σ)) Subset.rfl Subset.rfl
     (Ha.geometry.union_pieceDomain (σ := σ) 1) (fun _ _ ↦ rfl) (by rw [hc'])
 
 end TermPiecePoint.IsPieceChain

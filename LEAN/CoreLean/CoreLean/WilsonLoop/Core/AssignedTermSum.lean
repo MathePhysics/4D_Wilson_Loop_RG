@@ -300,16 +300,15 @@ theorem canLink_termPiece [ConnectedSpace G.carrier]
     {F : ScaleForms N C.size} {p : t.1.Pending} {τ : t.1.label.TermIdx}
     {hn : n ≤ Φ.D₀.toSeqDom.k} {r : ℝ}
     {a c d B S : Finset (C.pi n t.1.label.ord_le).Idx}
-    (hr : 1 < r) (H : u.IsPieceChain {A.pieceStages (pieceTriple a c d) 3} r) (hT : Φ.ReadsTermPiece t.1 u b L F p τ hn {A.pieceStages (pieceTriple a c d) 3} r)
-    (hc : u.PieceCompatible (A.pieceStages (pieceTriple a c d) 3) r)
+    (hr : 1 < r) (hT : Φ.ReadsTermPiece t.1 u b L F p τ hn {A.pieceStages (pieceTriple a c d) 3} r)
     (hD : A.D = B ∪ S)
     (hg : PieceGeometry (fun X : ρ.treated ↦ X.val) (t.1.label.pieceSources ρ.treated)
       B S (C.R n))
     (hz : Φ.termPiece t.1 u b L F p τ a c d ≠ 0) :
     (AssignedIndex.piece B S (pieceTriple a c d)).CanLink (fun X : ρ.treated ↦ X.val)
       (t.1.label.pieceSources ρ.treated) (C.R n) :=
-  ⟨hg, connected_indexDomain_of_termPiece hr H hT hc hD hg hz,
-    exists_isMinimalJoin_of_termPiece hr H hT hc hz⟩
+  ⟨hg, connected_indexDomain_of_termPiece hr hT hD hg hz,
+    exists_isMinimalJoin_of_termPiece hr hT hz⟩
 
 
 omit [NeZero N]

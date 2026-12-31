@@ -46,7 +46,7 @@ variable {Φ t u b L F p τ}
 /-- **Two readings which are continued from the same values at the real pairs agree** where the third configurations agree at the real pairs (Core, `def:term-pieces`(iii)). -/
 theorem IsPieceContinuation.valuesAgree {R : ℝ → Config N C.size → ℂ} {𝒟 : Set t.label.ChainDomains} {r : ℝ} (h : Φ.IsPieceContinuation t u b L F p τ R 𝒟 r) {v : A.TermPiecePoint} {b' : A.PieceReading}
     (h' : Φ.IsPieceContinuation t v b' L F p τ R 𝒟 r) : Φ.PieceValuesAgree t u b L F p τ v b' 𝒟 r := by
-  intro D hD D' hD' s hs s' hs' _ hx
+  intro D hD D' hD' s hs s' hs' hx
   obtain ⟨V, hV, hV₁, hV₂⟩ := h D hD s hs
   obtain ⟨W, hW, hW₁, hW₂⟩ := h' D' hD' s' hs'
   have h1 : (1 : ℝ) ∈ Set.Icc (-1 : ℝ) 1 := ⟨by norm_num, le_rfl⟩

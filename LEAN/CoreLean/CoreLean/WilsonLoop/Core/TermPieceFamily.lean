@@ -100,7 +100,7 @@ theorem valuesAgree_of_isPieceFamily {L : DensityCouplings N C} (ht : t.IsDensit
     (H : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R, Φ.IsPieceFamily t u b F p Y₁ ρ₀ h₀ D s) {v : A.TermPiecePoint} {b' : A.PieceReading}
     (H' : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R, Φ.IsPieceFamily t v b' F p Y₁ ρ₀ h₀ D s) {τ : t.label.TermIdx}
     (hτ : τ ∈ t.action.termIdx t.label) (hY : t.action.readSupport τ ⊆ Y₁) : Φ.PieceValuesAgree t u b L F p τ v b' 𝒟 R :=
-  fun D hD D' hD' s hs s' hs' _ hx ↦ termPieceFunction_eq_of_isPieceFamily ht hE hEc hFG (H D hD s hs) (H' D' hD' s' hs') hx hτ hY
+  fun D hD D' hD' s hs s' hs' hx ↦ termPieceFunction_eq_of_isPieceFamily ht hE hEc hFG (H D hD s hs) (H' D' hD' s' hs') hx hτ hY
 
 /-- **The value of a term at the third configuration is holomorphic in the parameters**, if near every point `s₀` one reading `b'` with the same real members gives a holomorphic family which the terms read. The reading `b` itself
 is not a holomorphic function of the parameters. -/
@@ -123,7 +123,7 @@ theorem analyticOnNhd_termPieceFunction_of_local (ht : t.IsDensityTerm Φ.c L Φ
 theorem readsTermPiece_of_localFamilies (ht : t.IsDensityTerm Φ.c L Φ.Sp)
     (hE : ∀ (j : ℕ) (hj : j ≤ C.k), 1 ≤ j → j ≤ n → (L.E j hj).IsRegular G (Φ.Sp.regularPairs Φ.c j hj) (E₀ j) κ)
     (hEc : ∀ (j : ℕ) (hj : j ≤ C.k), 1 ≤ j → j ≤ n → (L.Ec j hj).IsRegularAlong G (Φ.Sp.derivedOver j hj) (Ec₀ j) κc) (hFG : ∀ i μ x, F i μ x ∈ G.lie) {𝒟 : Set t.label.ChainDomains} {R : ℝ}
-    {hn : n ≤ Φ.D₀.toSeqDom.k} (hchain : ∀ᶠ x in 𝓝 (0 : ℝ), (b.member x).IsPieceChain 𝒟 R) (hcomp : ∀ᶠ x in 𝓝 (0 : ℝ), ∀ D ∈ 𝒟, (b.member x).PieceCompatible D R)
+    {hn : n ≤ Φ.D₀.toSeqDom.k} (hchain : ∀ᶠ x in 𝓝 (0 : ℝ), (b.member x).IsPieceChain 𝒟 R) (hcomp : ∀ᶠ x in 𝓝 (0 : ℝ), (b.member x).PieceCompatible 𝒟 R)
     (H : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R, Φ.IsPieceFamily t u b F p A.readSites ρ₀ h₀ D s)
     (hread : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R, Φ.ReadsOldTerms t hn A.readSites ((b.read D s).pieceRep (u.pieceThird D s)))
     (Hloc : ∀ D ∈ 𝒟, ∀ s₀ ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R, ∃ b' : A.PieceReading, b'.member = b.member ∧ (∀ᶠ s in 𝓝 s₀, Φ.IsPieceFamily t u b' F p A.readSites ρ₀ h₀ D s) ∧

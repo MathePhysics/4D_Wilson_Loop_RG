@@ -104,9 +104,7 @@ variable [ConnectedSpace G.carrier] {t : CoreTerm C G n}
   {a c d B S : Finset (C.pi n t.label.ord_le).Idx}
 
 /-- Connectivity of the index domain for the actual expansion (Core, `lem:term-pieces`). -/
-theorem connected_indexDomain_of_termPiece (hr : 1 < r) (H : u.IsPieceChain {A.pieceStages (pieceTriple a c d) 3} r)
-    (hT : Φ.ReadsTermPiece t u b L F p τ hn {A.pieceStages (pieceTriple a c d) 3} r)
-    (hc : u.PieceCompatible (A.pieceStages (pieceTriple a c d) 3) r)
+theorem connected_indexDomain_of_termPiece (hr : 1 < r) (hT : Φ.ReadsTermPiece t u b L F p τ hn {A.pieceStages (pieceTriple a c d) 3} r)
     (hD : A.D = B ∪ S)
     (hg : PieceGeometry (fun X : 𝒳 ↦ X.val) (t.label.pieceSources 𝒳) B S (C.R n))
     (hz : Φ.termPiece t u b L F p τ a c d ≠ 0) :
@@ -118,7 +116,7 @@ theorem connected_indexDomain_of_termPiece (hr : 1 < r) (H : u.IsPieceChain {A.p
   refine connected_nearGraph_indexDomain hg.disjoint hd hg.isConn_component ?_
   intro i hi
   let j : Fin 3 := ⟨i, hi⟩
-  obtain ⟨T, ht, hσ⟩ := termPiece_connections_of_ne_zero hr H hT hc hz j
+  obtain ⟨T, ht, hσ⟩ := termPiece_connections_of_ne_zero hr hT hz j
   let σ := pieceTriple a c d
   have he : ![a, c, d] j = σ i := by
     change ![a, c, d] j = σ j
@@ -141,9 +139,7 @@ theorem connected_indexDomain_of_termPiece (hr : 1 < r) (H : u.IsPieceChain {A.p
 
 /-- The shares of an old term at a fixed outer triple sum to its coefficient, including
 when there are no linkings (Core, `cor:assigned-terms`(i)). -/
-theorem sum_assigned_termPiece (hr : 1 < r) (H : u.IsPieceChain {A.pieceStages (pieceTriple a c d) 3} r)
-    (hT : Φ.ReadsTermPiece t u b L F p τ hn {A.pieceStages (pieceTriple a c d) 3} r)
-    (hc : u.PieceCompatible (A.pieceStages (pieceTriple a c d) 3) r)
+theorem sum_assigned_termPiece (hr : 1 < r) (hT : Φ.ReadsTermPiece t u b L F p τ hn {A.pieceStages (pieceTriple a c d) 3} r)
     (hD : A.D = B ∪ S)
     (hg : PieceGeometry (fun X : 𝒳 ↦ X.val) (t.label.pieceSources 𝒳) B S (C.R n)) :
     ∑ Y ∈ domains (C.pi n t.label.ord_le).num,
@@ -152,8 +148,8 @@ theorem sum_assigned_termPiece (hr : 1 < r) (H : u.IsPieceChain {A.pieceStages (
   by_cases hz : Φ.termPiece t u b L F p τ a c d = 0
   · simp [hz]
   rw [← sum_mul, ← Complex.ofReal_sum,
-    hg.sum_assignedShare (connected_indexDomain_of_termPiece hr H hT hc hD hg hz)
-      (exists_isMinimalJoin_of_termPiece hr H hT hc hz), Complex.ofReal_one, one_mul]
+    hg.sum_assignedShare (connected_indexDomain_of_termPiece hr hT hD hg hz)
+      (exists_isMinimalJoin_of_termPiece hr hT hz), Complex.ofReal_one, one_mul]
 
 end Coefficients
 
@@ -291,25 +287,16 @@ theorem assignedShare_termPiece_congr [ConnectedSpace G.carrier]
     {F : ScaleForms N C.size} {p : t.1.Pending} {τ : t.1.label.TermIdx}
     {hn : n ≤ Φ.D₀.toSeqDom.k} {r : ℝ}
     {a c d : Finset (C.pi n t.1.label.ord_le).Idx} (he : σ = pieceTriple a c d)
-    (hD : A.D = B ∪ S) (hr : 1 < r) (H : u.IsPieceChain {A.pieceStages (pieceTriple a c d) 3} r) (H' : v.IsPieceChain {A.pieceStages (pieceTriple a c d) 3} r)
+    (hD : A.D = B ∪ S) (hr : 1 < r)
     (hT : Φ.ReadsTermPiece t.1 u b L F p τ hn {A.pieceStages (pieceTriple a c d) 3} r)
     (hT' : Φ.ReadsTermPiece t.1 v b' L F p τ hn {A.pieceStages (pieceTriple a c d) 3} r) (hv : Φ.PieceValuesAgree t.1 u b L F p τ v b' {A.pieceStages (pieceTriple a c d) 3} r)
-    (ht : ∀ s ∈ ParamExp.admissibleParams (innerCubes (fun X : ρ.treated ↦ X.val)) ![a, c, d] r,
-      u.PieceFrameChange v (A.pieceStages σ 3) s)
-    (k : ℕ) (hpair : PairFrame.SamePairOn G (C.spacing 0)
-      ((restGeometry ρ).support 3 k Y ∪ (C.pi n t.1.label.ord_le).unionSites (enlargeIter 3 S))
-      u.F v.F)
-    (hf : ∀ X (hX : X ∈ ρ.treated), X ∈ nearTreated ρ Y →
-      (A.h𝒳 X hX).FieldsAgree A.hL (u.f X) (v.f X))
-    (hi : ∀ X ∈ nearTreated ρ Y, ∀ b ∈ bondsIn ((C.pi n t.1.label.ord_le).unionSites X),
-      b ∉ bondsIn (t.1.label.chainOuterRegion P.toOperationParams ρ.treated) →
-        u.inner b.1 b.2 = v.inner b.1 b.2)
-    (hm : ∀ᶠ x in 𝓝 (0 : ℝ), (b.member x).AgreeOnPiece (b'.member x) (pieceTriple a c d) ∧
-      ∀ s ∈ ParamExp.admissibleParams (innerCubes (fun X : ρ.treated ↦ X.val)) ![a, c, d] r,
-        (b.member x).PieceFrameChange (b'.member x) (A.pieceStages (pieceTriple a c d) 3) s) :
+    (k : ℕ) (hm : ∀ᶠ x in 𝓝 (0 : ℝ), PairFrame.SamePairOn G (C.spacing 0) ((restGeometry ρ).support 3 k Y ∪ (C.pi n t.1.label.ord_le).unionSites (enlargeIter 3 S)) (b.member x).F (b'.member x).F ∧
+      (∀ X (hX : X ∈ ρ.treated), X ∈ nearTreated ρ Y → (A.h𝒳 X hX).FieldsAgree A.hL ((b.member x).f X) ((b'.member x).f X)) ∧
+      (∀ X ∈ nearTreated ρ Y, ∀ e ∈ bondsIn ((C.pi n t.1.label.ord_le).unionSites X), e ∉ bondsIn (t.1.label.chainOuterRegion P.toOperationParams ρ.treated) → (b.member x).inner e.1 e.2 = (b'.member x).inner e.1 e.2) ∧
+      ∀ s ∈ ParamExp.admissibleParams (innerCubes (fun X : ρ.treated ↦ X.val)) ![a, c, d] r, (∀ j i, (s j i).im = 0) → (b.member x).PieceFrameChange (b'.member x) (A.pieceStages (pieceTriple a c d) 3) s) :
     Φ.termPiece t.1 u b L F p τ a c d = Φ.termPiece t.1 v b' L F p τ a c d := by
   subst σ
-  refine termPiece_congr hr H H' hT hT' hv ⟨hpair.mono ?_, ?_, ?_⟩ ht hm
+  refine termPiece_congr hr hT hT' hv ((hT.chain.and hm).mono fun x ⟨H, hpair, hf, hi, ht⟩ ↦ ⟨⟨hpair.mono ?_, ?_, ?_⟩, ht⟩)
   · refine (unionSites_mono (H.geometry.pieceDomains_subset _).2.2.2.2).trans ?_
     rw [hD]
     exact assignedShare_support hg hR hy k
