@@ -444,12 +444,12 @@ theorem joined_free {X : Set Torus} (hComplex : G.carrier ≤ G.complexified) (h
     (hp : ∀ μ x, IsInteriorBond S (fineSet S X) μ x → sp S.L S.k j ^ 3 * ‖p μ x‖ ≤ ρ.ρ₀ (j + 1) / (2 * (S.L : ℝ) ^ 3 * ρ.CJ))
     (hK : Flat2 S X j Q.βd (ρ.ρ₀ (j + 1) / (4 * (S.L : ℝ) ^ 3 * ρ.CJ)) K) :
     JoinedToReal G (formedSet Q ρ 𝓡 .large)
-      (⟨j + 1, fun _ => Set.univ, X, expMul (aC S) B 1, fun μ x => p μ x + Ds2 (aC S) 1 K μ x, 1⟩, ⟨B, K, 0, p⟩) := by
+      (⟨j + 1, fun _ => Set.univ, X, expMul (aC S) B 1, fun μ x => p μ x + Ds2 (aC S) 1 K μ x, 1⟩, ⟨B, K, 0, p, 0⟩) := by
   have hone : ∀ (μ : Fin 4) (x : Fine), (1 : Cfg) μ x ∈ G.carrier := fun _ _ => G.carrier.one_mem
   have hl : ∀ (M : Mat) (z : ℂ), AnalyticAt ℂ (fun z => matLine M z) z := fun M z => analyticAt_matLine _ analyticAt_id
   have hs : ∀ y ∈ Icc (-1 : ℝ) 1, ((⟨j + 1, fun _ => Set.univ, X, expMul (aC S) (fun μ x => matLine (B μ x) (y * Complex.I)) 1,
       fun μ x => matLine (p μ x) (y * Complex.I) + Ds2 (aC S) 1 (fun μ ν x => matLine (K μ ν x) (y * Complex.I)) μ x, 1⟩ : PairData S N),
-        (⟨fun μ x => matLine (B μ x) (y * Complex.I), fun μ ν x => matLine (K μ ν x) (y * Complex.I), 0, fun μ x => matLine (p μ x) (y * Complex.I)⟩ :
+        (⟨fun μ x => matLine (B μ x) (y * Complex.I), fun μ ν x => matLine (K μ ν x) (y * Complex.I), 0, fun μ x => matLine (p μ x) (y * Complex.I), 0⟩ :
           BaseForms N S)) ∈ formedSet Q ρ 𝓡 .large := fun y hy => by
     obtain ⟨h1, h2⟩ := quint_free (Q := Q) hρ h0 hc hj (fun μ x => matLine_mem hG (hBm μ x) (y * Complex.I)) (fun μ x => matLine_mem hG (hpm μ x) (y * Complex.I))
       (fun μ ν x => matLine_mem hG (hKm μ ν x) (y * Complex.I)) (fun μ ν x => by rw [hKs μ ν x, matLine_neg]) (hB.segment hy)
@@ -457,16 +457,16 @@ theorem joined_free {X : Set Torus} (hComplex : G.carrier ≤ G.complexified) (h
     obtain ⟨R, hR⟩ := formed_free_trivial hρ h𝓡 hk' h1
     have h3 := (h2.of_gauge hComplex (fun i hi => hρ.factor_mul_nonneg .large hi (hρ.ρ₁_nonneg i)) fun _ _ _ => rfl).zero_second fun i hi =>
       hρ.factor_mul_nonneg .large hi (div_nonneg (hρ.ρ₀_nonneg i) (zero_le_one.trans hρ.one_le_CJ))
-    refine ⟨⟨_, _, R, hR, ⟨layerGauges_trivial (zero_le_one.trans Q.one_le_Br) fun l => mul_nonneg zero_le_one (hρ.ρ₀_nonneg l), _, _, _, _, h2⟩, 0, 0, 0, ?_⟩, h2⟩
+    refine ⟨⟨_, _, R, ⟨hR, ⟨layerGauges_trivial (zero_le_one.trans Q.one_le_Br) fun l => mul_nonneg zero_le_one (hρ.ρ₀_nonneg l), _, _, _, _, h2⟩, 0, 0, 0, ?_⟩, Root.hasBaseForm_zero rfl rfl⟩, h2⟩
     show ExplicitConditions S G Q.βd _ _ X _ ρ.ρ₀ ρ.ρ₁ ρ.CJ 1 (current (aC S) hG 1) 1 0 0 0 0
     rw [current_one]
     exact h3
   refine ⟨fun z => ⟨j + 1, fun _ => Set.univ, X, expMul (aC S) (fun μ x => matLine (B μ x) z) 1,
     fun μ x => matLine (p μ x) z + Ds2 (aC S) 1 (fun μ ν x => matLine (K μ ν x) z) μ x, 1⟩,
-    fun z => ⟨fun μ x => matLine (B μ x) z, fun μ ν x => matLine (K μ ν x) z, 0, fun μ x => matLine (p μ x) z⟩, ?_, ?_, fun _ => ⟨rfl, rfl, rfl, rfl⟩,
-    fun y _ => ⟨?_, fun μ x => ?_, ⟨fun _ _ _ => hl _ _, fun _ _ _ _ _ => hl _ _, fun _ _ => analyticAt_const, fun _ _ _ => hl _ _⟩⟩,
+    fun z => ⟨fun μ x => matLine (B μ x) z, fun μ ν x => matLine (K μ ν x) z, 0, fun μ x => matLine (p μ x) z, 0⟩, ?_, ?_, fun _ => ⟨rfl, rfl, rfl, rfl⟩,
+    fun y _ => ⟨?_, fun μ x => ?_, ⟨fun _ _ _ => hl _ _, fun _ _ _ _ _ => hl _ _, fun _ _ => analyticAt_const, fun _ _ _ => hl _ _, fun _ _ _ => analyticAt_const⟩⟩,
     Filter.Eventually.of_forall fun r => ⟨fun μ x => ⟨?_, ?_⟩, ⟨fun _ _ _ => matLine_real hG (hBm _ _) r, fun _ _ _ _ _ => matLine_real hG (hKm _ _ _) r,
-      fun _ _ => G.zero_mem_lie, fun _ _ _ => matLine_real hG (hpm _ _) r⟩⟩, hs⟩
+      fun _ _ => G.zero_mem_lie, fun _ _ _ => matLine_real hG (hpm _ _) r, fun _ _ _ => G.zero_mem_lie⟩⟩, hs⟩
   · simp only [matLine_I hG (hBm _ _), matLine_I hG (hpm _ _), matLine_I hG (hKm _ _ _)]
   · simp only [matLine_I hG (hBm _ _), matLine_I hG (hpm _ _), matLine_I hG (hKm _ _ _)]
   · exact expMul_family_analyticAt (aC S) (fun _ => (1 : Cfg)) (fun z μ x => matLine (B μ x) z) (fun _ _ => analyticAt_const) fun _ _ => hl _ _

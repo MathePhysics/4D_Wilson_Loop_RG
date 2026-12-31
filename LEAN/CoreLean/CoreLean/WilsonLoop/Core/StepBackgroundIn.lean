@@ -123,7 +123,7 @@ theorem mem_regular_derived_fieldStep (hs : StepFrame.IsSplitSetting Φ.c D f T 
       rw [Finset.inter_eq_left.2 hAs] at hg
       refine hg.mono_radii (zero_le_one.trans 𝒲.Br_eq) fun i hi => mul_le_mul_of_nonneg_left ?_ (by linarith only [𝒲.classes.valid.half_le])
       linarith only [𝒲.classes.third₀ i (hi.trans hjk), 𝒲.classes.valid.ρ₀_nonneg i]
-    obtain ⟨F', -, hF'⟩ := exists_joined_of_real (Q := Φ.Q₀) (ρ := Φ.ρ) (r₀ := Φ.r₀) (r₁ := Φ.r₁) (c := Φ.cD) (𝓡 := Φ.roots) 𝒲.classes.complex hnum.valid hnum.scale hnum.torus hr hb hint hsep hreg.real rfl
+    obtain ⟨F', -, hF'⟩ := exists_joined_of_real (Q := Φ.Q₀) (ρ := Φ.ρ) (r₀ := Φ.r₀) (r₁ := Φ.r₁) (c := Φ.cD) (𝓡 := Φ.roots) 𝒲.classes.complex hnum.valid hnum.scale hnum.torus hr hb hint hsep hreg.real rfl rfl
       (fun μ x => current_mem_lie Φ.c.hG (SequenceAverages.a0 Φ.D₀.toSeqDom) hreg.real μ x) hE2 hrep hnum.α₀_le hnum.α₁_le
     exact 𝒲.mem_regular_derived hjk h1 F ⟨_, _, hrep⟩ (derivedOver_subset_orbitOver ⟨_, F', hF', rfl, fun _ _ => rfl, rfl, _, hrep⟩)
   · have e1 : (1 : Config N C.size).cast Φ.D₀.size_eq_N0 = fun _ _ => 1 := Config.cast_one _

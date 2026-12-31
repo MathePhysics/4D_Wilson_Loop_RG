@@ -51,6 +51,8 @@ structure BaseForms (N : ℕ) (S : SeqDom) where
   K : Form2 N (SequenceAverages.N0 S)
   ψ : Form0 N (SequenceAverages.N0 S)
   p : Form1 N (SequenceAverages.N0 S)
+  /-- The form of the base `W = e^{ia₀𝐒}U` of the pair (Core, `def:evaluation-pairs`, `def:chain-base`). -/
+  base : Form1 N (SequenceAverages.N0 S) := 0
 
 /-- The configuration `e^{ia₀A'}U` of the pair. -/
 def BaseForms.cfg (P : BaseForms N S) (U : Config N (SequenceAverages.N0 S)) : Config N (SequenceAverages.N0 S) :=
@@ -113,6 +115,7 @@ def BaseForms.line (P : BaseForms N S) (z : ℂ) : BaseForms N S where
   K := fun μ ν x => matLine (P.K μ ν x) z
   ψ := fun x => matLine (P.ψ x) z
   p := fun μ x => matLine (P.p μ x) z
+  base := P.base
 
 /-- **The numbers of the forms of the base** on `X` at the scale `n`, with the gauge field `U` (`eq:finer-explicit-pair` and the
 five numbers of `eq:local-divergence-size`), are at most `t`. -/

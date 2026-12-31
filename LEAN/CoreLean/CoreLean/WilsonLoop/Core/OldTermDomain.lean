@@ -163,7 +163,7 @@ theorem BaseNums.add_first_last {X : Set (Tor (ellT S.L S.mT))} {n : ℕ} {β t 
     (hV : ∀ μ x, V μ x ∈ G.carrier) {a b : Forms} (ha : ∀ μ x, a μ x ∈ G.lieC) (hb : ∀ μ x, b μ x ∈ G.lieC) {d : ℝ} (hd : 0 ≤ d)
     (had : ∀ μ x, ‖a μ x‖ ≤ d) (hbd : ∀ μ x, ‖b μ x‖ ≤ d) {t' : ℝ}
     (ht : t + (sp S.L S.k n + sp S.L S.k n ^ 2 * (2 * ‖(aC S)⁻¹‖) + sp S.L S.k n ^ 3) * d ≤ t') :
-    BaseNums G S X n β t' V ⟨fun μ x => P.A μ x + a μ x, P.K, P.ψ, fun μ x => P.p μ x + b μ x⟩ := by
+    BaseNums G S X n β t' V ⟨fun μ x => P.A μ x + a μ x, P.K, P.ψ, fun μ x => P.p μ x + b μ x, P.base⟩ := by
   have hsp := Lattices.sp_pos (k := S.k) S.Lpos n
   have k1 := mul_nonneg hsp.le hd
   have k2 : 0 ≤ sp S.L S.k n ^ 2 * (2 * ‖(aC S)⁻¹‖) * d := by positivity
@@ -242,8 +242,8 @@ theorem IsOldTerm.pairFam (h : IsOldTerm G X 𝔇 f ϱ) (hc : G.carrier ≤ G.co
 theorem IsOldTerm.eventually_movesInto (h : IsOldTerm G X 𝔇 f ϱ) (hc : G.carrier ≤ G.complexified) (hV : ∀ μ x, V μ x ∈ G.carrier) {n : ℕ}
     (hN : 2 * (S.L ^ n + 2) < SequenceAverages.N0 S) {T : Type*} [TopologicalSpace T] {A p : T → Forms} {K : Form2 N (SequenceAverages.N0 S)}
     {ψ : Form0 N (SequenceAverages.N0 S)} {t₀ : T} (hA : ContinuousAt A t₀) (hp : ContinuousAt p t₀)
-    (hP : ∀ s, (⟨A s, K, ψ, p s⟩ : BaseForms N S).IsLieC G) {Qj : Prop} {tb : ℝ}
-    (h0 : MovesInto hG X n β t Qj tb V 𝔇 ⟨A t₀, K, ψ, p t₀⟩) : ∀ᶠ s in 𝓝 t₀, MovesInto hG X n β t Qj tb V 𝔇 ⟨A s, K, ψ, p s⟩ := by
+    {B : Forms} (hP : ∀ s, (⟨A s, K, ψ, p s, B⟩ : BaseForms N S).IsLieC G) {Qj : Prop} {tb : ℝ}
+    (h0 : MovesInto hG X n β t Qj tb V 𝔇 ⟨A t₀, K, ψ, p t₀, B⟩) : ∀ᶠ s in 𝓝 t₀, MovesInto hG X n β t Qj tb V 𝔇 ⟨A s, K, ψ, p s, B⟩ := by
   classical
   -- the fields, cut off outside `X`, and the numbers `z` form a compact set
   obtain ⟨cut, hcut⟩ : ∃ cut : Forms → Forms, cut = fun H μ x => if x ∈ bondsOf (fineSet S X) μ then H μ x else 0 := ⟨_, rfl⟩
@@ -285,7 +285,7 @@ theorem IsOldTerm.eventually_movesInto (h : IsOldTerm G X 𝔇 f ϱ) (hc : G.car
   have hpa : ∀ (ℓ : W →L[ℂ] Mat) (w : W), AnalyticAt ℂ (fun w => pr (ℓ w)) w := fun ℓ w =>
     (((G.lieCSubmodule hG).subtypeL.comp ((JacZ.projC hG).comp ℓ))).analyticAt w
   let toF : W → BaseForms N S := fun w => ⟨fun μ x => pr (w.1.1 μ x), fun μ ν x => pr (w.1.2.1 μ ν x), fun x => pr (w.1.2.2.1 x),
-    fun μ x => pr (w.1.2.2.2 μ x)⟩
+    fun μ x => pr (w.1.2.2.2 μ x), 0⟩
   have hF : ∀ w, (toF w).IsLieC G := fun w =>
     ⟨fun _ _ => (JacZ.projC hG _).2, fun _ _ _ => (JacZ.projC hG _).2, fun _ => (JacZ.projC hG _).2, fun _ _ => (JacZ.projC hG _).2⟩
   let Φ : W → Cfg × Forms := fun w => pairMove hG ((toF w).cfg V, (toF w).second V) (projF hG S w.2)
@@ -329,7 +329,7 @@ theorem IsOldTerm.eventually_movesInto (h : IsOldTerm G X 𝔇 f ϱ) (hc : G.car
   have hAl : ∀ s μ x, A s μ x - A t₀ μ x ∈ G.lieC := fun s μ x => (G.lieCSubmodule hG).sub_mem ((hP s).A μ x) ((hP t₀).A μ x)
   have hpl : ∀ s μ x, p s μ x - p t₀ μ x ∈ G.lieC := fun s μ x => (G.lieCSubmodule hG).sub_mem ((hP s).p μ x) ((hP t₀).p μ x)
   obtain ⟨Pg, hPg⟩ : ∃ Pg : T → ℂ → BaseForms N S, ∀ s z, Pg s z = ⟨fun μ x => (Pf z).A μ x + matLine (A s μ x - A t₀ μ x) z, (Pf z).K, (Pf z).ψ,
-      fun μ x => (Pf z).p μ x + matLine (p s μ x - p t₀ μ x) z⟩ := ⟨fun s z => _, fun _ _ => rfl⟩
+      fun μ x => (Pf z).p μ x + matLine (p s μ x - p t₀ μ x) z, (Pf z).base⟩ := ⟨fun s z => _, fun _ _ => rfl⟩
   have hPgl : ∀ s, ∀ z ∈ segNhd ε, (Pg s z).IsLieC G := fun s z hz => by
     have h1 := (hB.nums z hz).isLieC
     rw [hPg]
@@ -338,15 +338,15 @@ theorem IsOldTerm.eventually_movesInto (h : IsOldTerm G X 𝔇 f ϱ) (hc : G.car
   have hPg0 : ∀ z, Pg t₀ z = Pf z := fun z => by
     have e0 : matLine (0 : Mat) z = 0 := by simp [matLine]
     rw [hPg]
-    show BaseForms.mk _ _ _ _ = BaseForms.mk _ _ _ _
+    show BaseForms.mk _ _ _ _ _ = BaseForms.mk _ _ _ _ _
     congr 1
     · funext μ x; rw [sub_self, e0, add_zero]
     · funext μ x; rw [sub_self, e0, add_zero]
   let g : T × (ℂ × Forms) → W := fun s => (((Pg s.1 s.2.1).A, (Pg s.1 s.2.1).K, (Pg s.1 s.2.1).ψ, (Pg s.1 s.2.1).p), s.2.2)
   have hgΦ : ∀ s, ∀ z ∈ segNhd ε, ∀ H, (∀ ν x, H ν x ∈ G.lieC) → Φ (g (s, z, H)) = pairMove hG ((Pg s z).cfg V, (Pg s z).second V) H := fun s z hz H hH => by
     have hl := hPgl s z hz
-    have e : toF (g (s, z, H)) = Pg s z := by
-      show BaseForms.mk _ _ _ _ = BaseForms.mk _ _ _ _
+    have e : toF (g (s, z, H)) = ⟨(Pg s z).A, (Pg s z).K, (Pg s z).ψ, (Pg s z).p, 0⟩ := by
+      show BaseForms.mk _ _ _ _ _ = BaseForms.mk _ _ _ _ _
       congr 1
       · exact funext fun μ => funext fun x => hpr _ (hl.A μ x)
       · exact funext fun μ => funext fun ν => funext fun x => hpr _ (hl.K μ ν x)
@@ -354,6 +354,7 @@ theorem IsOldTerm.eventually_movesInto (h : IsOldTerm G X 𝔇 f ϱ) (hc : G.car
       · exact funext fun μ => funext fun x => hpr _ (hl.p μ x)
     show pairMove hG ((toF (g (s, z, H))).cfg V, (toF (g (s, z, H))).second V) (projF hG S H) = _
     rw [e, projF_of_mem hH]
+    rfl
   have hline : ∀ {M : T × (ℂ × Forms) → Mat} {y : ℂ × Forms}, ContinuousAt M (t₀, y) → ContinuousAt (fun s => matLine (M s) s.2.1) (t₀, y) :=
     fun {M y} hM => by
       have h1 : Continuous fun p : Mat × ℂ => matLine p.1 p.2 := by
@@ -409,7 +410,7 @@ theorem IsOldTerm.eventually_movesInto (h : IsOldTerm G X 𝔇 f ϱ) (hc : G.car
   · simp only [hPg]
     exact (hB.anp z (hKs (hseg hz)) μ x).add (analyticAt_matLine _ analyticAt_id)
   · rw [hPg, hB.at_I]
-    show BaseForms.mk _ _ _ _ = BaseForms.mk _ _ _ _
+    show BaseForms.mk _ _ _ _ _ = BaseForms.mk _ _ _ _ _
     congr 1
     · funext μ x; rw [matLine_I hG (hAl s μ x), add_sub_cancel]
     · funext μ x; rw [matLine_I hG (hpl s μ x), add_sub_cancel]

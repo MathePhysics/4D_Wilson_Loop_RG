@@ -45,7 +45,7 @@ theorem isFreeField_zero (hρ : ρ.IsValid N S.L) (i : ℕ) (X : Set (Tor (ellT 
 /-- **The trivial pair is joined to real pairs** within `𝔈_i(X; ρ)`, by the constant family. -/
 theorem joined_trivial (hc : G.carrier ≤ G.complexified) (hρ : ρ.IsValid N S.L) {𝓡 : Set (Root S N)} {k' : ℕ} (h𝓡 : trivialRoot S N k' ∈ 𝓡) {i : ℕ} (hi : i ≤ k')
     (X : Set (Tor (ellT S.L S.mT))) :
-    JoinedToReal G (formedSet Q ρ 𝓡 .large) (⟨i, fun _ => Set.univ, X, 1, 0, 1⟩, (⟨0, 0, 0, 0⟩ : BaseForms N S)) := by
+    JoinedToReal G (formedSet Q ρ 𝓡 .large) (⟨i, fun _ => Set.univ, X, 1, 0, 1⟩, (⟨0, 0, 0, 0, 0⟩ : BaseForms N S)) := by
   have hCJ : 0 ≤ ρ.CJ := zero_le_one.trans hρ.one_le_CJ
   obtain ⟨hJ0, K, ψ, p, hK⟩ := isOfSize_zero hG Q.βd X (1 : Config N (SequenceAverages.N0 S)) i (div_nonneg (div_nonneg (hρ.ρ₀_nonneg i) hCJ) zero_le_two)
   have h1 := ((isFreeField_zero (Q := Q) hρ i X).explicit_trivial hρ hJ0 hK).zero_second fun l hl =>
@@ -56,8 +56,8 @@ theorem joined_trivial (hc : G.carrier ≤ G.complexified) (hρ : ρ.IsValid N S
   have hF : Formed Q ρ 𝓡 (trivialRoot S N k') false ⟨i, fun _ => Set.univ, X, 1, 0, 1⟩ ⟨i, fun _ => Set.univ, X, 1, 0, 1⟩ :=
     .root (r := trivialRoot S N k') (j := i) (Ω := fun _ => Set.univ) (X := X) h𝓡
       ⟨hi, rfl, fun _ _ => subset_rfl, fun _ _ => subset_rfl, Set.subset_univ X⟩
-  refine JoinedToReal.of_real ⟨⟨_, _, _, hF, hE, baseCurrent_of_explicit hc hρ hE fun μ x _ => ?_⟩, h1⟩ (fun μ x => ⟨G.carrier.one_mem, G.zero_mem_lie⟩)
-    ⟨fun _ _ _ => G.zero_mem_lie, fun _ _ _ _ _ => G.zero_mem_lie, fun _ _ => G.zero_mem_lie, fun _ _ _ => G.zero_mem_lie⟩
+  refine JoinedToReal.of_real ⟨⟨_, _, _, ⟨hF, hE, baseCurrent_of_explicit hc hρ hE fun μ x _ => ?_⟩, Root.hasBaseForm_zero rfl rfl⟩, h1⟩ (fun μ x => ⟨G.carrier.one_mem, G.zero_mem_lie⟩)
+    ⟨fun _ _ _ => G.zero_mem_lie, fun _ _ _ _ _ => G.zero_mem_lie, fun _ _ => G.zero_mem_lie, fun _ _ _ => G.zero_mem_lie, fun _ _ _ => G.zero_mem_lie⟩
   exact (congrFun (congrFun (WilsonLoop.current_one (aC S) hG) μ) x).symm
 
 end

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LocalReferenceProof
 public import CoreLean.WilsonLoop.Core.TreatedBoxFrame
 public import CoreLean.WilsonLoop.Core.WilsonCentreNewBackground
 public import CoreLean.WilsonLoop.Proof.WilsonTailRuns

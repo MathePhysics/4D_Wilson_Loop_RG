@@ -32,7 +32,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {C : CubeSystem} {hD₀ : C.eM 
 
 /-- **The family of the pairs of a chain** (Core, `prop:chain-membership`(iii), `prop:membership-chain`): let the arguments `𝐔(z)` with the currents of their bases `W₀(z)` satisfy on the segment from `-i` to `i` the explicit conditions for the scale `n` on `Y ⊇ X` with the forms `P(z)`, and let `𝔡(z)` be excesses on `X` with the bound `ρ` and the second forms `F(z)`, in the setting of
 `ExplicitConditions.of_isExcessOn`.  Let all of them be holomorphic on the segment and real at the real `z` near zero.  Then there are configurations `W(z)`, equal to `e^{ia₀𝔡(z)}𝐔(z)` on the bonds of `X`, which are holomorphic on the segment, have the holomorphic forms `P(z)` with the excess, real at the real `z` near zero, and satisfy with them and with their currents the explicit
-conditions for the scale `j` on `X` at every point of the segment. -/
+conditions for the scale `j` on `X` at every point of the segment.  For `j < n` these hold with the factors `θc_{j,i} - ⅛θβ2^{-(n-i)}`, which leave the room of a rotation. -/
 theorem exists_family_of_isExcessOn (D₀ : DomainSeq C.toScales C.eM hD₀ R₀) (hG : G.LieInput) {β βd θ CJ Cα : ℝ} {ρ₀ ρ₁ : ℕ → ℝ} {n j : ℕ} {Ω : ℕ → Set (Tor (ellT D₀.toSeqDom.L D₀.toSeqDom.mT))} {Y : Set (Tor (ellT D₀.toSeqDom.L D₀.toSeqDom.mT))} {U : Config N C.size}
     (hL : 28 ≤ C.L) (hN : 4 < C.size) (hθ : 0 ≤ θ) (hθ₁ : θ ≤ 1) (hβ₀ : 0 ≤ β) (hβ : β ≤ 1 / 4) (hβd : 0 ≤ βd) (hCJ : 1 ≤ CJ) (hCα : 1 ≤ Cα) (hρ₀ : ∀ i, 0 ≤ ρ₀ i) (hρ₁ : ∀ i, 0 ≤ ρ₁ i) (hgr₀ : RadiusGrowth ρ₀) (hgr₁ : RadiusGrowth ρ₁) (hα : ∀ i, ρ₀ i ≤ Cα * ρ₁ i)
     (hsm₀ : ∀ i, √N * ρ₀ i ≤ 1 / 512) (hsm₁ : ∀ i, ρ₁ i ≤ 1 / 1024) (hΩ : Ω 0 = Set.univ) {X : Finset (Site C.size)} (hXY : C.toTorus X ⊆ Y) {ρ : Site C.size → ℝ} (hρs : ∀ x ∈ X, ρ x ≤ 1 / 1024) (hjn : j ≤ n) {Ω' : ℕ → Finset (Site C.size)}
@@ -50,8 +50,10 @@ theorem exists_family_of_isExcessOn (D₀ : DomainSeq C.toScales C.eM hD₀ R₀
     ∃ W : ℂ → Config N (SequenceAverages.N0 D₀.toSeqDom), letI E z := (P z).withExcess D₀ (A' z) (𝔡 z) (F z)
       (∀ z, ∀ b ∈ bondsIn X, W z b.1 (b.2.cast D₀.size_eq_N0) = expMul (C.spacing 0 : ℂ) (𝔡 z) (Ub z) b.1 b.2) ∧ (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ μ x, AnalyticAt ℂ (fun z ↦ (W z μ x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) ∧
       (∀ y ∈ Set.Icc (-1 : ℝ) 1, FormsAnalyticAt (S := D₀.toSeqDom) (C.toTorus X) E (y * Complex.I)) ∧ (∀ᶠ x : ℝ in 𝓝 0, (∀ μ y, W x μ y ∈ G.carrier) ∧ FormsReal (S := D₀.toSeqDom) G (C.toTorus X) (E x)) ∧
-      ∀ y ∈ Set.Icc (-1 : ℝ) 1, ExplicitConditions D₀.toSeqDom G βd (fun l ↦ C.toTorus (Ω' l)) j (C.toTorus X) (fun i ↦ if j < n then θ * layerFactor β j i else layerFactorPlus θ β n i) ρ₀ ρ₁ CJ (W (y * Complex.I)) (current (aC D₀.toSeqDom) hG (W (y * Complex.I))) (U.cast D₀.size_eq_N0)
-        (E (y * Complex.I)).A (E (y * Complex.I)).K (E (y * Complex.I)).ψ (E (y * Complex.I)).p := by
+      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ExplicitConditions D₀.toSeqDom G βd (fun l ↦ C.toTorus (Ω' l)) j (C.toTorus X) (fun i ↦ if j < n then θ * layerFactor β j i else layerFactorPlus θ β n i) ρ₀ ρ₁ CJ (W (y * Complex.I)) (current (aC D₀.toSeqDom) hG (W (y * Complex.I))) (U.cast D₀.size_eq_N0)
+        (E (y * Complex.I)).A (E (y * Complex.I)).K (E (y * Complex.I)).ψ (E (y * Complex.I)).p) ∧
+      (j < n → ∀ y ∈ Set.Icc (-1 : ℝ) 1, ExplicitConditions D₀.toSeqDom G βd (fun l ↦ C.toTorus (Ω' l)) j (C.toTorus X) (fun i ↦ θ * layerFactor β j i - θ * β / 8 * 2⁻¹ ^ (n - i)) ρ₀ ρ₁ CJ (W (y * Complex.I)) (current (aC D₀.toSeqDom) hG (W (y * Complex.I))) (U.cast D₀.size_eq_N0)
+        (E (y * Complex.I)).A (E (y * Complex.I)).K (E (y * Complex.I)).ψ (E (y * Complex.I)).p) := by
   classical
   obtain ⟨V, hV⟩ : ∃ V : ℂ → Config N C.size, ∀ z μ x, V z μ x = if (μ, x) ∈ bondsIn X then expMul (C.spacing 0 : ℂ) (𝔡 z) (Ub z) μ x else 1 := ⟨_, fun _ _ _ ↦ rfl⟩
   have hVX (z) : EqOnBondsIn X (V z) (expMul (C.spacing 0 : ℂ) (𝔡 z) (Ub z)) := fun b hb ↦ (hV _ _ _).trans (ite_eq_left hb)
@@ -74,7 +76,16 @@ theorem exists_family_of_isExcessOn (D₀ : DomainSeq C.toScales C.eM hD₀ R₀
     have h₃ : θ * layerFactor β n m * ρ₁ m ≤ 1 / 1024 := (mul_le_of_le_one_left (hρ₁ m) ((mul_le_of_le_one_left (layerFactor_nonneg (by linarith only [hβ]) n m) hθ₁).trans (layerFactor_le_one hβ₀ n m))).trans (hsm₁ m)
     have h₄ := (mul_le_mul_of_nonneg_right (C.spacing_monotone (Nat.zero_le m)) (norm_nonneg (A' (y * Complex.I) b.1 b.2))).trans (h₂.trans h₃)
     linarith only [h₁, h₄]
-  refine ⟨fun z ↦ (V z).cast D₀.size_eq_N0, fun z b hb ↦ ?_, fun y hy μ x ↦ ?_, fun y hy ↦ ?_, ?_, fun y hy ↦ ?_⟩
+  -- the values of the configurations
+  have hVc : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ μ x, V (y * Complex.I) μ x ∈ G.complexified := by
+    intro y hy μ x
+    rw [hV]
+    split_ifs with hb
+    · have h₁ := (h y hy).pair_mem μ (x.cast D₀.size_eq_N0)
+      rw [Config.cast_apply_cast] at h₁
+      exact G.complexified.mul_mem (expU_I_mul_smul_mem_complexified hG _ ((hF y hy).form_mem _ hb)) h₁
+    · exact one_mem _
+  refine ⟨fun z ↦ (V z).cast D₀.size_eq_N0, fun z b hb ↦ ?_, fun y hy μ x ↦ ?_, fun y hy ↦ ?_, ?_, fun y hy ↦ ?_, fun hjn' y hy ↦ ?_⟩
   · exact (Config.cast_apply_cast _ _ _ _).trans (hVX z b hb)
   · obtain ⟨x, rfl⟩ := Site.cast_surjective D₀.size_eq_N0 x
     simp only [Config.cast_apply_cast, hV]
@@ -96,17 +107,16 @@ theorem exists_family_of_isExcessOn (D₀ : DomainSeq C.toScales C.eM hD₀ R₀
     rw [Config.cast_apply_cast, hV]
     split_ifs with hb
     exacts [expMul_apply_mem_carrier (C.spacing 0) (h₁.1 _ hb).2 (h₁.1 _ hb).1, one_mem _]
-  · have key := ExplicitConditions.of_isExcessOn D₀ hG hL hN hθ hθ₁ hβ₀ hβ hβd hCJ hCα hρ₀ hρ₁ hgr₀ hgr₁ hα hsm₀ hsm₁ (hPA _ ▸ h y hy) hΩ hXY (hF y hy) (fun _ _ ↦ rfl) hρs hjn hlay (V := V (y * Complex.I)) (J' := current (C.spacing 0 : ℂ) hG (V (y * Complex.I))) (fun μ x ↦ ?_) (hVX _)
+  · have key := ExplicitConditions.of_isExcessOn D₀ hG hL hN hθ hθ₁ hβ₀ hβ hβd hCJ hCα hρ₀ hρ₁ hgr₀ hgr₁ hα hsm₀ hsm₁ (hPA _ ▸ h y hy) hΩ hXY (hF y hy) (fun _ _ ↦ rfl) hρs hjn hlay (V := V (y * Complex.I)) (J' := current (C.spacing 0 : ℂ) hG (V (y * Complex.I))) (hVc y hy) (hVX _)
       fun b hb ↦ current_congr_of_eqOnBondsIn (C.spacing 0 : ℂ) hG (hVX _) hb
-    · rw [form1_cast_current] at key
-      rw [aC, D₀.a0_toSeqDom]
-      exact key
-    · rw [hV]
-      split_ifs with hb
-      · have h₁ := (h y hy).pair_mem μ (x.cast D₀.size_eq_N0)
-        rw [Config.cast_apply_cast] at h₁
-        exact G.complexified.mul_mem (expU_I_mul_smul_mem_complexified hG _ ((hF y hy).form_mem _ hb)) h₁
-      · exact one_mem _
+    rw [form1_cast_current] at key
+    rw [aC, D₀.a0_toSeqDom]
+    exact key
+  · have key := ExplicitConditions.of_isExcessOn_room D₀ hG hL hN hθ hθ₁ hβ₀ hβ hβd hCJ hCα hρ₀ hρ₁ hgr₀ hgr₁ hα hsm₀ hsm₁ (hPA _ ▸ h y hy) hΩ hXY (hF y hy) (fun _ _ ↦ rfl) hρs hjn' hlay (V := V (y * Complex.I)) (J' := current (C.spacing 0 : ℂ) hG (V (y * Complex.I))) (hVc y hy) (hVX _)
+      fun b hb ↦ current_congr_of_eqOnBondsIn (C.spacing 0 : ℂ) hG (hVX _) hb
+    rw [form1_cast_current] at key
+    rw [aC, D₀.a0_toSeqDom]
+    exact key
 
 end CoreLean.WilsonLoop
 

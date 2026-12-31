@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CentredMinimiserGauge
+public import CoreLean.WilsonLoop.Core.MinimiserBase
 
 /-!
 # The base of a pair of the constructions
@@ -10,10 +11,10 @@ data near regular data, for a sequence of domains and a support which contain th
 
 The minimiser does not depend on the radius and the bound of the centre (`DomainSeq.centredMinimiser_eq_of_radius`).
 
+The condition is defined in `Core/MinimiserBase`.
+
 ## Main statements
 
-* `MinimiserConstants.IsMinimiserBase`: the condition.
-* `MinimiserConstants.IsMinimiserBase.mono`: it passes to smaller labels and larger numbers.
 * `MinimiserConstants.IsMinimiserBase.gauge`: it is invariant under the gauge transformations with values in `G`.
 * `MinimiserConstants.IsMinimiserBase.real`: the gauge field is its own base.
 
@@ -36,27 +37,9 @@ open AverageHolo RetainedVariational SupportField
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
 
-/-- **The configuration `W` is a base over the gauge field `U`** (Core, `def:evaluation-pairs`(i), (ii), `def:chain-base`(iii)) for the label with the domains `Λ_l`, `l ≤ j`, on the set `X`: there are a sequence of domains `D` of a size of at least `ϱ` and a support `T` which contain them, regular data with the constant `ε` whose minimal configuration is `U` up to a
-gauge transformation `u` with values in `G`, and complex data at the distance `η` from them, whose minimiser is `W` up to the transformation `e^{iλ}u`, with `λ` in `𝔤^c` and `‖λ‖ ≤ η`. -/
-def MinimiserConstants.IsMinimiserBase (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput) (Kd : BackgroundFieldNumbers) (S : Scales) (ϱ ε η : ℝ) (j : ℕ) (Λ : ℕ → Finset (Site S.size)) (X : Finset (Site S.size)) (U W : Config N S.size) : Prop :=
-  ∃ (e : ℕ) (he : e ≤ S.mT) (R : ℕ) (_ : NeZero R) (D : DomainSeq S e he R) (heM₁ : K.eM₁ ≤ S.mT + S.k) (T : D.Support K.eM₁ heM₁ K.R₂) (Z : MinimiserCentre G S) (V : ComplexData N S) (g : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (u : Site S.size → G.carrier),
-    (K.Fits D ∧ 27 ≤ R ∧ L * K.R₂ * K.M₁ ≤ S.L ^ e ∧ ϱ ≤ ((R * S.L ^ e : ℕ) : ℝ)) ∧ (∀ l ≤ j, Λ l ⊆ D.Ω l) ∧ X ⊆ T.sites ∧ IsRegularData hr D T.sites Z.data ε ∧ D.IsCentreAt hr hG T.sites K.a₀v K.a₁v Kd ε Z.data Z ∧
-    (∀ i (hi : i ≤ S.k), G.IsMoveOn (D.layerBonds i hi ∩ S.bondsWithin i hi T.sites) (Z.data.toComplex i) η (V i)) ∧ (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ η ∧ g x = expU (Complex.I • l)) ∧
-    EqOnBondsIn X U (Z.field.toConfig.gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) ∧ EqOnBondsIn X W ((D.centredMinimiser hG T.sites Z V).gauge fun x ↦ g x * (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ))
-
 namespace MinimiserConstants.IsMinimiserBase
 
 variable {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {Kd : BackgroundFieldNumbers} {S : Scales} {ϱ ε η η' : ℝ} {j j' : ℕ} {Λ Λ' : ℕ → Finset (Site S.size)} {X X' : Finset (Site S.size)} {U W : Config N S.size}
-
-/-- **A base for a label is one for the labels below it**, with a larger distance. -/
-theorem mono (h : K.IsMinimiserBase hr hG Kd S ϱ ε η j Λ X U W) (hη : η ≤ η') (hj : j' ≤ j) (hΛ : ∀ l ≤ j', Λ' l ⊆ Λ l) (hX : X' ⊆ X) : K.IsMinimiserBase hr hG Kd S ϱ ε η' j' Λ' X' U W := by
-  obtain ⟨e, he, R, hR, D, heM₁, T, Z, V, g, u, hfit, hD, hT, hreg, hZ, hV, hg, hU, hW⟩ := h
-  exact ⟨e, he, R, hR, D, heM₁, T, Z, V, g, u, hfit, fun l hl ↦ (hΛ l hl).trans (hD l (hl.trans hj)), hX.trans hT, hreg, hZ, fun i hi ↦ (hV i hi).mono Subset.rfl hη, fun x ↦ (hg x).imp fun _ h ↦ ⟨h.1, h.2.1.trans hη, h.2.2⟩, fun b hb ↦ hU b (bondsIn_mono hX hb), fun b hb ↦ hW b (bondsIn_mono hX hb)⟩
-
-/-- The condition reads the two configurations on the bonds of the set. -/
-theorem congr {U' W' : Config N S.size} (h : K.IsMinimiserBase hr hG Kd S ϱ ε η j Λ X U W) (hU : EqOnBondsIn X U' U) (hW : EqOnBondsIn X W' W) : K.IsMinimiserBase hr hG Kd S ϱ ε η j Λ X U' W' := by
-  obtain ⟨e, he, R, hR, D, heM₁, T, Z, V, g, u, hfit, hD, hT, hreg, hZ, hV, hg, hU₁, hW₁⟩ := h
-  exact ⟨e, he, R, hR, D, heM₁, T, Z, V, g, u, hfit, hD, hT, hreg, hZ, hV, hg, hU.trans hU₁, hW.trans hW₁⟩
 
 /-- **The condition is invariant under the gauge transformations with values in `G`** which are applied to both configurations. -/
 theorem gauge (h : K.IsMinimiserBase hr hG Kd S ϱ ε η j Λ X U W) (q : Site S.size → G.carrier) : K.IsMinimiserBase hr hG Kd S ϱ ε η j Λ X (U.gauge fun x ↦ (q x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) (W.gauge fun x ↦ (q x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) := by

@@ -112,7 +112,7 @@ theorem CreatedInput.MovesOver.eventually {I : X.CreatedInput O} (hI : I.IsReady
   have hp0 : pf h.coord = P.p := by
     rw [hpf]
     exact (congrArg (P.p + ·) (sub_self _)).trans (add_zero P.p)
-  have hlie : ∀ c, (⟨Af c, P.K, P.ψ, pf c⟩ : BaseForms N 𝒢.S).IsLieC G := fun c => by
+  have hlie : ∀ c, (⟨Af c, P.K, P.ψ, pf c, P.base⟩ : BaseForms N 𝒢.S).IsLieC G := fun c => by
     refine ⟨fun μ x => ?_, hPl.K, hPl.ψ, fun μ x => ?_⟩
     · rw [hAf]
       exact (GaugeGroup.lieCSubmodule hG).add_mem (hPl.A μ x)
@@ -120,7 +120,7 @@ theorem CreatedInput.MovesOver.eventually {I : X.CreatedInput O} (hI : I.IsReady
     · rw [hpf]
       exact (GaugeGroup.lieCSubmodule hG).add_mem (hPl.p μ x)
         ((GaugeGroup.lieCSubmodule hG).sub_mem (PairTerms.formValue_mem (hJm c) μ x) (PairTerms.formValue_mem h.second_mem μ x))
-  have h0 : MovesInto hG i.dom n F.β I.m.ts ((i.1 : ℕ) < n) (I.m.tJ / 4) (X.Ur U) (I.𝔇 i) ⟨Af h.coord, P.K, P.ψ, pf h.coord⟩ := by
+  have h0 : MovesInto hG i.dom n F.β I.m.ts ((i.1 : ℕ) < n) (I.m.tJ / 4) (X.Ur U) (I.𝔇 i) ⟨Af h.coord, P.K, P.ψ, pf h.coord, P.base⟩ := by
     rw [hA0, hp0]
     exact hP
   have hAf' : Continuous Af := by

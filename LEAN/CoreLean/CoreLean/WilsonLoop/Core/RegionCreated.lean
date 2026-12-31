@@ -116,38 +116,38 @@ variable {F : WalkNums} {γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ} {
 
 omit [CompactSpace G.carrier] in
 /-- **The critical configurations over the sequence of a region have the margins of those on the torus.** -/
-theorem hasRegularRoots_region {d τ : ℕ → ℝ} (h : HasRegularRoots hG (stepRoots hG D'.toSeqDom α : Set (Root D'.toSeqDom N)) d τ) :
-    HasRegularRoots hG (stepRoots hG D.toSeqDom α : Set (Root D.toSeqDom N)) d τ := fun r hr {j Ω Y} hj hb hi => by
+theorem hasRegularRoots_region {𝔅 : RootBases (Tor (ellT D'.toSeqDom.L D'.toSeqDom.mT)) (Site (SequenceAverages.N0 D'.toSeqDom)) (Config N (SequenceAverages.N0 D'.toSeqDom))} {d τ : ℕ → ℝ} (h : HasRegularRoots hG (stepRoots hG D'.toSeqDom α 𝔅 : Set (Root D'.toSeqDom N)) d τ) :
+    HasRegularRoots hG (stepRoots hG D.toSeqDom α 𝔅 : Set (Root D.toSeqDom N)) d τ := fun r hr {j Ω Y} hj hb hi => by
   have h1 := changeDomains_mem_stepRoots (S := D.toSeqDom) (R' := D'.toSeqDom.R) (hR' := D'.toSeqDom.one_le_R) (Ω' := D'.toSeqDom.Ω) (h0 := D'.toSeqDom.Ω_zero) (h1 := D'.toSeqDom.Ω_succ) (h2 := D'.toSeqDom.Ω_top)
-    (h3 := D'.toSeqDom.cubes) (h4 := D'.toSeqDom.sep) r hr
+    (h3 := D'.toSeqDom.cubes) (h4 := D'.toSeqDom.sep) 𝔅 r hr
   exact h _ h1 hj ⟨hb.scale, hb.zero, hb.anti, hb.seq, hb.set⟩ hi
 
 omit [CompactSpace G.carrier] in
 /-- **A joined pair over the sequence of the torus is one over the sequence of a region.** -/
-theorem joinedToReal_region (hβ : Q.βd = Q'.βd) (hB : Q.Br = Q'.Br) {ρs : StepRadii} {s : PairSize} {P : PairData D'.toSeqDom N} {F₀ : BaseForms N D'.toSeqDom}
-    (h : JoinedToReal G (formedSet Q' ρs (stepRoots hG D'.toSeqDom α) s) (P, F₀)) :
-    JoinedToReal (S := D.toSeqDom) G (formedSet Q ρs (stepRoots hG D.toSeqDom α) s) (⟨P.j, P.Ω, P.X, P.Ub, P.J, P.U⟩, ⟨F₀.A, F₀.K, F₀.ψ, F₀.p⟩) :=
+theorem joinedToReal_region {𝔅 : RootBases (Tor (ellT D'.toSeqDom.L D'.toSeqDom.mT)) (Site (SequenceAverages.N0 D'.toSeqDom)) (Config N (SequenceAverages.N0 D'.toSeqDom))} (hβ : Q.βd = Q'.βd) (hB : Q.Br = Q'.Br) {ρs : StepRadii} {s : PairSize} {P : PairData D'.toSeqDom N} {F₀ : BaseForms N D'.toSeqDom}
+    (h : JoinedToReal G (formedSet Q' ρs (stepRoots hG D'.toSeqDom α 𝔅) s) (P, F₀)) :
+    JoinedToReal (S := D.toSeqDom) G (formedSet Q ρs (stepRoots hG D.toSeqDom α 𝔅) s) (⟨P.j, P.Ω, P.X, P.Ub, P.J, P.U⟩, ⟨F₀.A, F₀.K, F₀.ψ, F₀.p, F₀.base⟩) :=
   JoinedToReal.changeDomains (S := D'.toSeqDom) (R' := D.toSeqDom.R) (hR' := D.toSeqDom.one_le_R) (Ω' := D.toSeqDom.Ω) (h0 := D.toSeqDom.Ω_zero) (h1 := D.toSeqDom.Ω_succ) (h2 := D.toSeqDom.Ω_top)
-    (h3 := D.toSeqDom.cubes) (h4 := D.toSeqDom.sep) (𝔓' := formedSet Q ρs (stepRoots hG D.toSeqDom α) s)
-    (mem_formedSet_changeDomains (S := D'.toSeqDom) (Q := Q') (Q' := Q) (𝓡 := stepRoots hG D'.toSeqDom α) hβ hB fun r hr => changeDomains_mem_stepRoots r hr) h
+    (h3 := D.toSeqDom.cubes) (h4 := D.toSeqDom.sep) (𝔓' := formedSet Q ρs (stepRoots hG D.toSeqDom α 𝔅) s)
+    (mem_formedSet_changeDomains (S := D'.toSeqDom) (Q := Q') (Q' := Q) (𝓡 := stepRoots hG D'.toSeqDom α 𝔅) hβ hB fun r hr => changeDomains_mem_stepRoots 𝔅 r hr) h
 
 /-- **The restriction of a joined pair to a set of cubes in the region of the step lies in the domain of the new `𝐑`-terms of the step in the region** (`thm:step-density`(iii)). -/
-theorem mem_createdDom_region {m₁ R₁ : ℕ} {r₀ γ₀ c₅ cdl Crm : ℝ} (HJ : FluctStepRead.HasJoinedDomains hG R₀ P₀ m₁ R₁ r₀ γ₀ c₅ cdl Crm)
+theorem mem_createdDom_region {𝔅 : RootBases (Tor (ellT D'.toSeqDom.L D'.toSeqDom.mT)) (Site (SequenceAverages.N0 D'.toSeqDom)) (Config N (SequenceAverages.N0 D'.toSeqDom))} {m₁ R₁ : ℕ} {r₀ γ₀ c₅ cdl Crm : ℝ} (HJ : FluctStepRead.HasJoinedDomains hG R₀ P₀ m₁ R₁ r₀ γ₀ c₅ cdl Crm)
     (P : OldRTerms hG D'.toSeqDom ((hst.toStepGeometry hL Q hQ OD hNt).onRegion Λ hin).step.lt_k.le F.β κ mv.Λ ϱ)
     (hs : X.StepSource O t Bb cΓ) (ν' : X.CreatedNums F κp c₁₂ C₁₉ (OldRTerms.region (D := D) P).T mv Bb t ϱ) (hγ : 𝔫.γ ≤ γ₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
     (hM : 2 * (27 + C.L) * C.L ^ Q.mc ≤ C.L ^ C.eM) (hcl : ∀ j, 1 ≤ j → j ≤ n → IsPairClass G fun X => (𝒞.T j).dom.arg X) (hβ : Q.βd = Q'.βd) (hB : Q.Br = Q'.Br)
     {rg : Fin (n + 1) → CubeGrid (SequenceAverages.N0 D.toSeqDom)} {ρs : StepRadii} {τ : ℕ → ℝ}
-    (hdef : ∀ i ∈ P.T, (P.R i.1).IsDefinedOnJoined (S := D'.toSeqDom) (hj := (Nat.lt_succ_iff.1 i.1.2).trans ((hst.toStepGeometry hL Q hQ OD hNt).onRegion Λ hin).step.lt_k.le) (rg i.1) Q' ρs (stepRoots hG D'.toSeqDom α))
-    (hreg : HasRegularRoots hG (stepRoots hG D'.toSeqDom α : Set (Root D'.toSeqDom N)) (fun j => (R₁ * C.L ^ m₁ : ℕ) * sp C.L C.k j) τ)
+    (hdef : ∀ i ∈ P.T, (P.R i.1).IsDefinedOnJoined (S := D'.toSeqDom) (hj := (Nat.lt_succ_iff.1 i.1.2).trans ((hst.toStepGeometry hL Q hQ OD hNt).onRegion Λ hin).step.lt_k.le) (rg i.1) Q' ρs (stepRoots hG D'.toSeqDom α 𝔅))
+    (hreg : HasRegularRoots hG (stepRoots hG D'.toSeqDom α 𝔅 : Set (Root D'.toSeqDom N)) (fun j => (R₁ * C.L ^ m₁ : ℕ) * sp C.L C.k j) τ)
     {Br a₀ a₁ c₀ c₁ : ℝ} (hBr : 1 ≤ Br) (hBQ : Br ≤ Q.Br) (hR : X.SpaceRadii Br c₀ c₁) (har : 0 < a₀ ∧ 0 < a₁ ∧ a₀ < c₀ ∧ a₁ < c₁) (hset : SetsInSpaces N D'.toSeqDom n m₁ R₁ c₅ cdl Crm ρs τ a₀ a₁ mv.ts)
     (hle : (FluctStep.createdInput (OldRTerms.region (D := D) P) hs ν').RadiiLe Br (2 * c₀) (2 * c₁)) (hA : Real.exp mv.tA - 1 ≤ r₀) (hJ : 4 * max c₁ c₀ < C.L * mv.tJ)
     {Z : Finset (scaleGrid D.toSeqDom (n + 1)).Idx} (hZ : Z ⊆ X.ΛF) {P₁ : PairData D'.toSeqDom N} {F₀ : BaseForms N D'.toSeqDom}
-    (h : JoinedToReal G (formedSet Q' ρs (stepRoots hG D'.toSeqDom α) .large) (P₁, F₀)) (hint : P₁.IsInterior) (hsep : P₁.IsSeparated) (hj : P₁.j = n + 1)
+    (h : JoinedToReal G (formedSet Q' ρs (stepRoots hG D'.toSeqDom α 𝔅) .large) (P₁, F₀)) (hint : P₁.IsInterior) (hsep : P₁.IsSeparated) (hj : P₁.j = n + 1)
     (hPX : P₁.X = gset D.toSeqDom (n + 1) Z)
     (harg : PairArgs (S := D.toSeqDom) OD 𝒞.T (gset D.toSeqDom (n + 1) Z) (restrictPair D.toSeqDom (gset D.toSeqDom (n + 1) Z) P₁.Ub P₁.J)
       (restrictSupport D.toSeqDom (RetainedSmallField.fineSet D.toSeqDom (gset D.toSeqDom (n + 1) Z)) P₁.U)) :
     restrictPair D.toSeqDom (X.gs Z) P₁.Ub P₁.J ∈ FluctStep.createdDom (FluctStep.createdInput (OldRTerms.region (D := D) P) hs ν') Z := by
-  refine HJ X (OldRTerms.region (D := D) P) hs ν' hγ hϱ hM hcl (rg := rg) (ρs := ρs) (t := τ) (𝓡 := stepRoots hG D.toSeqDom α) (fun i hi Y hY P₂ F₂ hP h1 h2 h3 h4 => ?_) (hasRegularRoots_region (D := D) (D' := D') hreg) hBr hBQ hR har
+  refine HJ X (OldRTerms.region (D := D) P) hs ν' hγ hϱ hM hcl (rg := rg) (ρs := ρs) (t := τ) (𝓡 := stepRoots hG D.toSeqDom α 𝔅) (fun i hi Y hY P₂ F₂ hP h1 h2 h3 h4 => ?_) (hasRegularRoots_region (D := D) (D' := D') hreg) hBr hBQ hR har
     ⟨hset.valid, hset.one_le, hset.m₁_le, hset.box, hset.t_pos, hset.ρ₁_pos, hset.layer, hset.derived, hset.t_le, hset.ρ₁_le, hset.a₀_ge, hset.a₁_ge, hset.second, hset.ts_le⟩ hle hA hJ hZ
     (joinedToReal_region (D := D) (D' := D') hβ hB h) hint ⟨hsep.zero, hsep.sep⟩ hj hPX harg
   exact hdef i hi Y hY _ _ (joinedToReal_region (D := D') (D' := D) hβ.symm hB.symm hP) h1 ⟨h2.zero, h2.sep⟩ h3 h4

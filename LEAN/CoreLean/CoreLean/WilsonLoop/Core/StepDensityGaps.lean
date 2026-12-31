@@ -299,7 +299,7 @@ theorem smallMin_mem_openOver (hRf : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n
     rw [hs.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2, 𝒲.numbers.βd_eq]
     exact 𝒲.βd_le
   obtain ⟨ε₃, hε₃, h𝓡⟩ := hasSmallMinimisers_stepRoots G Φ.c.hG G.isClosed_mats 𝒲.connected 𝒲.R₀ 𝒲.P₀ 𝒲.good Φ.D₀.toSeqDom Φ.Q₀ 𝒲.L_eq ((by norm_num : 4 ≤ 28).trans 𝒲.classes.le_L) hs h2 h3 h4
-    (Nat.le_add_left 1 n) hk (α := Φ.αr) fun l hl => 𝒲.αr_pos l (hl.trans hk)
+    (Nat.le_add_left 1 n) hk (α := Φ.αr) (fun l hl => 𝒲.αr_pos l (hl.trans hk)) (rootBases_support_univ Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.nb Φ.D₀ hk)
   obtain ⟨ε, hε, H⟩ := HasSmallMinimisers.mem_orbitOver G G.isClosed_mats 𝒲.connected 𝒲.good (𝒢 := 𝒯.toTorus.geo) 𝒲.ϱ_le (𝒲.L_eq ▸ 𝒲.block_le) 𝒲.βd_le (𝓡 := Φ.roots) (𝓡₀ := Φ.roots)
     𝒲.classes.complex (𝒲.classes.numbers (n + 1) hk) 𝒲.θr₀_pos 𝒯.selfReps hε₃ h𝓡
   exact ⟨ε, hε, fun W hW Z hZ => 𝒲.classes.orbitOver_subset hk (fun j hj h1 h2 => hRf j hj h1 (Nat.lt_succ_iff.1 h2)) Z (H W hW Z hZ)⟩
@@ -364,7 +364,7 @@ theorem Rn_isBounded (hRf : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → Φ.I
     (fun ρ' hρ' => argsSymmetric_of_collected 𝒯.X₁ (𝒲.pot hk) 𝒯.isTorus.OD 𝒯.args₁ (h𝒟 ρ' hρ'))
     (ρs := Φ.ρ) (𝓡 := Φ.roots)
     (fun i hi => by rw [𝒯.old_R i.1]; exact (hRf i.1 _ ((𝒯.old_T i).1 hi).2.2.1 (Nat.lt_succ_iff.1 i.1.2)).defined)
-    𝒲.regularRoots (trivialRoot_mem_stepRoots Φ.c.hG le_rfl) hk₀
+    𝒲.regularRoots (trivialRoot_mem_stepRoots _ Φ.c.hG le_rfl) hk₀
     (fun Z p hp hint hsep hj hX => by
       have h := hcd.pairArgs_of_large 𝒲.classes.le_L 𝒲.classes.valid (fun i hi => 𝒲.classes.third₀ i (hi.trans hk.le)) (fun i hi => 𝒲.classes.third₁ i (hi.trans hk.le))
         𝒯.args₁ 𝒯.OD hp hint hsep hj

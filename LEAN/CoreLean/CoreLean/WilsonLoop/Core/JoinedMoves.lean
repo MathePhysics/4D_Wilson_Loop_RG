@@ -104,6 +104,7 @@ def BaseForms.trim (hG : G.LieInput) (X : Set (Tor (ellT S.L S.mT))) (F : BaseFo
   K := fun μ ν x => if μ ≠ ν ∧ PlaqIn (fineSet S X) μ ν x then toLieC hG ((1 / 2 : ℂ) • (F.K μ ν x - F.K ν μ x)) else 0
   ψ := fun x => if x ∈ fineSet S X then toLieC hG (F.ψ x) else 0
   p := fun μ x => if IsInteriorBond S (fineSet S X) μ x then toLieC hG (F.p μ x) else 0
+  base := F.base
 
 theorem BaseForms.trim_isLieC (F : BaseForms N S) : (F.trim hG X).IsLieC G := by
   have h0 : (0 : Mat) ∈ G.lieC := (G.lieCSubmodule hG).zero_mem
@@ -253,15 +254,16 @@ theorem BaseNums.eventually (hG : G.LieInput) (hV : ∀ μ x, V μ x ∈ G.carri
       show (F z).K ν μ x + (-1 : ℂ) • (F z₀).K ν μ x = -((F z).K μ ν x + (-1 : ℂ) • (F z₀).K μ ν x)
       rw [hsk z μ ν x, hsk z₀ μ ν x, smul_neg, neg_add]) b1 b2 b3 b4
   have h2 := h0.comb hG h1 (c := 1) (by rw [norm_one])
-  have e : (F z₀).comb 1 ((F z).comb (-1) (F z₀)) = F z := by
+  have h3 : BaseNums G S X n β (t + (t' - t)) V { (F z₀).comb 1 ((F z).comb (-1) (F z₀)) with base := (F z).base } := { h2 with }
+  have e : { (F z₀).comb 1 ((F z).comb (-1) (F z₀)) with base := (F z).base } = F z := by
     have e2 : ∀ M M' : Mat, M + (1 : ℂ) • (M' + (-1 : ℂ) • M) = M' := fun M M' => by rw [one_smul, neg_one_smul]; abel
-    show BaseForms.mk _ _ _ _ = BaseForms.mk _ _ _ _
+    show BaseForms.mk _ _ _ _ _ = BaseForms.mk _ _ _ _ _
     congr 1
     · exact funext fun μ => funext fun x => e2 _ _
     · exact funext fun μ => funext fun ν => funext fun x => e2 _ _
     · exact funext fun x => e2 _ _
     · exact funext fun μ => funext fun x => e2 _ _
-  rwa [e, add_sub_cancel] at h2
+  rwa [e, add_sub_cancel] at h3
 
 /-! ### The condition of the chart -/
 
@@ -307,8 +309,13 @@ theorem MovesInto.of_family (ho : IsOldTerm G X 𝔇 f ϱ) (hc : G.carrier ≤ G
           by_cases hx : IsInteriorBond S (fineSet S X) μ x
           · exact (ha'.p μ x hx).eventually_analyticAt.mono fun z hz _ => hz
           · exact Eventually.of_forall fun z hx' => absurd hx' hx
-      filter_upwards [k1, k2, k3, k4] with z m1 m2 m3 m4
-      exact ⟨m1, m2, m3, m4⟩
+      have k5 : ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ μ x, x ∈ bondsOf (fineSet S X) μ → AnalyticAt ℂ (fun z => (Fz z).base μ x) z :=
+        Filter.eventually_all.2 fun μ => Filter.eventually_all.2 fun x => by
+          by_cases hx : x ∈ bondsOf (fineSet S X) μ
+          · exact (ha'.base μ x hx).eventually_analyticAt.mono fun z hz _ => hz
+          · exact Eventually.of_forall fun z hx' => absurd hx' hx
+      filter_upwards [k1, k2, k3, k4, k5] with z m1 m2 m3 m4 m5
+      exact ⟨m1, m2, m3, m4, m5⟩
     have d2 := BaseNums.eventually hG hU hl (fun z => BaseForms.trim_skew _) c1 c2 c3 c4
       (hnum y hy) ht₀
     obtain ⟨f1, f2⟩ := analyticAt_forms V c1 c2 c3 c4
@@ -373,9 +380,9 @@ theorem MovesInto.of_joined (ho : IsOldTerm G X 𝔇 f ϱ) (hc : G.carrier ≤ G
     (fun y hy => by
       have ha := (h2 y hy).2.2
       exact ⟨fun μ x hx => ha.A μ x ⟨hs hx.1, hs hx.2⟩, fun μ ν x hne hx => ha.K μ ν x hne (plaqIn_mono S hs hx),
-        fun x hx => ha.ψ x (hs hx), fun μ x hx => ha.p μ x (WalkFamilies.isInteriorBond_mono hs hx)⟩)
+        fun x hx => ha.ψ x (hs hx), fun μ x hx => ha.p μ x (WalkFamilies.isInteriorBond_mono hs hx), fun μ x hx => ha.base μ x ⟨hs hx.1, hs hx.2⟩⟩)
     (h3.mono fun r hr => ⟨fun μ x hx => hr.2.A μ x ⟨hs hx.1, hs hx.2⟩, fun μ ν x hne hx => hr.2.K μ ν x hne (plaqIn_mono S hs hx),
-      fun x hx => hr.2.ψ x (hs hx), fun μ x hx => hr.2.p μ x (WalkFamilies.isInteriorBond_mono hs hx)⟩) htb (fun y hy => ?_) fun y hy => ?_
+      fun x hx => hr.2.ψ x (hs hx), fun μ x hx => hr.2.p μ x (WalkFamilies.isInteriorBond_mono hs hx), fun μ x hx => hr.2.base μ x ⟨hs hx.1, hs hx.2⟩⟩) htb (fun y hy => ?_) fun y hy => ?_
   · obtain ⟨e1, e2, e3, e4⟩ := h1 (y * Complex.I)
     exact hnum (Pz (y * Complex.I), Fz (y * Complex.I)) (h4 y hy) e1 e2 e3 e4
   · obtain ⟨e1, e2, e3, e4⟩ := h1 (y * Complex.I)

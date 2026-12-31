@@ -43,6 +43,7 @@ def BaseForms.comb (P : BaseForms N S) (c : ℂ) (P' : BaseForms N S) : BaseForm
   K := fun μ ν x => P.K μ ν x + c • P'.K μ ν x
   ψ := fun x => P.ψ x + c • P'.ψ x
   p := fun μ x => P.p μ x + c • P'.p μ x
+  base := P.base
 
 omit [NeZero N] in
 /-- **The numbers of `P + cP'`** are at most the sums of the numbers, for `|c| ≤ 1`. -/
@@ -162,7 +163,7 @@ theorem MovesInto.of_second (h : IsOldTerm G X 𝔇 f ϱ) (hV : ∀ μ x, V μ x
   have hδs : ∀ μ x, IsInteriorBond S (fineSet S X) μ x → δ.second V μ x = 0 := fun μ x hx => by
     rw [hδ, BaseForms.second_comb, hs μ x hx, neg_one_smul, add_neg_cancel]
   have hline : ∀ {M : Mat} (z : ℂ), AnalyticAt ℂ (fun z => (1 : ℂ) • matLine M z) z := fun z => (analyticAt_matLine _ analyticAt_id).fun_const_smul
-  refine ⟨t₁ + 3 * (t' + t₁), ε', fun z => (Pf z).comb 1 (δ.line z), fun hj => ?_, ⟨hε0, fun z hz μ x => (hB.anA z (hseg hz) μ x).add (hline z),
+  refine ⟨t₁ + 3 * (t' + t₁), ε', fun z => { (Pf z).comb 1 (δ.line z) with base := P'.base }, fun hj => ?_, ⟨hε0, fun z hz μ x => (hB.anA z (hseg hz) μ x).add (hline z),
     fun z hz μ ν x => (hB.anK z (hseg hz) μ ν x).add (hline z), fun z hz x => (hB.anψ z (hseg hz) x).add (hline z),
     fun z hz μ x => (hB.anp z (hseg hz) μ x).add (hline z), ?_, fun r hr => ?_, fun z hz => ?_⟩, fun z hz H hH hb => ?_⟩
   · have h1 := ht₁ hj
@@ -170,16 +171,16 @@ theorem MovesInto.of_second (h : IsOldTerm G X 𝔇 f ϱ) (hV : ∀ μ x, V μ x
     linarith only [h1, h2]
   · -- at `z = i`
     have e : δ.line Complex.I = δ := by
-      show BaseForms.mk _ _ _ _ = BaseForms.mk _ _ _ _
+      show BaseForms.mk _ _ _ _ _ = BaseForms.mk _ _ _ _ _
       congr 1
       · exact funext fun μ => funext fun x => matLine_I hG (hδn.A_mem μ x)
       · exact funext fun μ => funext fun ν => funext fun x => matLine_I hG (hδn.K_mem μ ν x)
       · exact funext fun x => matLine_I hG (hδn.ψ_mem x)
       · exact funext fun μ => funext fun x => matLine_I hG (hδn.p_mem μ x)
     have e2 : ∀ M M' : Mat, M + (1 : ℂ) • (M' + (-1 : ℂ) • M) = M' := fun M M' => by rw [one_smul, neg_one_smul]; abel
-    show (Pf Complex.I).comb 1 (δ.line Complex.I) = P'
+    show { (Pf Complex.I).comb 1 (δ.line Complex.I) with base := P'.base } = P'
     rw [hB.at_I, e, hδ]
-    show BaseForms.mk _ _ _ _ = BaseForms.mk _ _ _ _
+    show BaseForms.mk _ _ _ _ _ = BaseForms.mk _ _ _ _ _
     congr 1
     · exact funext fun μ => funext fun x => e2 _ _
     · exact funext fun μ => funext fun ν => funext fun x => e2 _ _
@@ -191,7 +192,7 @@ theorem MovesInto.of_second (h : IsOldTerm G X 𝔇 f ϱ) (hV : ∀ μ x, V μ x
       rw [one_smul]; exact hG.add_mem _ h3 _ (matLine_real hG h4 r)
     exact ⟨fun μ x => h2 (h1.A μ x) (hδn.A_mem μ x), fun μ ν x => h2 (h1.K μ ν x) (hδn.K_mem μ ν x), fun x => h2 (h1.ψ x) (hδn.ψ_mem x),
       fun μ x => h2 (h1.p μ x) (hδn.p_mem μ x)⟩
-  · exact (hB.nums z (hseg hz)).comb hG (hδn.line hG hV (hz2 z hz)) (by rw [norm_one])
+  · exact { (hB.nums z (hseg hz)).comb hG (hδn.line hG hV (hz2 z hz)) (by rw [norm_one]) with }
   · have e1 : ∀ μ, ∀ x ∈ bondsOf (fineSet S X) μ, ((Pf z).comb 1 (δ.line z)).cfg V μ x = (Pf z).cfg V μ x := fun μ x hx => by
       show expU ((Complex.I * aC S) • ((Pf z).A μ x + (1 : ℂ) • matLine (δ.A μ x) z)) * V μ x = expU ((Complex.I * aC S) • (Pf z).A μ x) * V μ x
       rw [hδA μ x hx, matLine_zero_left, smul_zero, add_zero]
@@ -204,7 +205,7 @@ theorem MovesInto.of_second (h : IsOldTerm G X 𝔇 f ϱ) (hV : ∀ μ x, V μ x
 /-! ### Gauge transformations -/
 
 /-- The transforms of the forms. -/
-def BaseForms.gauge (P : BaseForms N S) (u : Fine → (Mat)ˣ) : BaseForms N S := ⟨AdF1 u P.A, AdF2 u P.K, AdF0 u P.ψ, AdF1 u P.p⟩
+def BaseForms.gauge (P : BaseForms N S) (u : Fine → (Mat)ˣ) : BaseForms N S := ⟨AdF1 u P.A, AdF2 u P.K, AdF0 u P.ψ, AdF1 u P.p, AdF1 u P.base⟩
 
 variable {u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
 

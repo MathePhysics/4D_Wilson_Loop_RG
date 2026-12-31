@@ -117,17 +117,17 @@ theorem forSmall_weight (D : ThresholdData) (hp₀ : 0 < D.p₀) (hq₁ : D.q₁
 
 /-- **The common objects of the steps for a small coupling** (see the module documentation), for every reference length `ℓr` of the coefficients and every choice `𝓕` of the classes of families of the relic terms. Their constants
 are those of `ThresholdStage.stepConsts`. The numbers `op` of the operations and the smallness `s₀`
-of the boxes, which the histories read (`def:history` (iii)(c)), are fixed before the step
+of the boxes, which the histories read (`def:history` (iii)(c)), and the numbers `nb` of the condition on the bases of the pairs, are fixed before the step
 (`def:admissible`): the frame carries the given ones. -/
 theorem ThresholdStage.exists_gamma_stepWorld {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier] {L : ℕ} {κ : ℝ} {e : ℕ} {S : ActionStage G L κ e} {D : ThresholdData} {κ₀ b : ℝ} (T : ThresholdStage S D κ₀ b)
     {Z : RegionAction S} (Y : RegionStage T Z) (hp₀ : 1 / 2 < D.p₀) (hq : D.p₀ + 2 < D.q₀) (hqr : D.p₀ + D.r * Real.log 4 / Real.log L + 1 < D.q₀) (hq₁ : D.q₁ = D.q₀) :
     ∃ γ₅ : ℝ, 0 < γ₅ ∧ ∀ (γ : ℝ) (hγ : 0 < γ), γ ≤ γ₅ → ∀ (C : CubeSystem) (s : StepNumbers), s.IsAdmissible { D with γ := γ, γ_pos := hγ } C → C.L = L → C.eM = e → S.eMc ≤ C.eM₂ → (C.L + 9) * C.M₂ ≤ C.M →
       20 * C.M * C.L ^ C.k < C.size → (∀ i ≤ C.k, 516 * C.M * C.R i * C.L ^ i ≤ C.size) → s.κs ≤ 1 / 4 →
         ∀ ℓr : ℝ, (C.M : ℝ) ≤ ℓr ∧ ℓr ≤ Lattices.ellT C.L C.mT → ∀ 𝓕 : RelicClasses N C,
-            ∀ (op : ℕ → ROperationParams) (s₀ : ℝ),
+            ∀ (op : ℕ → ROperationParams) (s₀ : ℝ) (nb : BaseNumbers),
         ∃ (hα : ∀ i ≤ C.k, 0 < s.α₀ i ∧ 0 < s.α₁ i) (Φ : StepFrame C G), Φ.IsFor s κ κ₀ T.E₀c T.cθ
             T.ch ∧ Φ.c.HasMinimiser S.K S.eMc ∧ Φ.ℓr = ℓr ∧ Φ.Sp.relicFamilies = 𝓕 ∧
-          Φ.c.op = op ∧ Φ.c.boxSmallness = s₀ ∧ (∀ q, Φ.Sp.relicNumber q = relicCount C s.ĝ q.1) ∧
+          Φ.c.op = op ∧ Φ.c.boxSmallness = s₀ ∧ Φ.nb = nb ∧ (∀ q, Φ.Sp.relicNumber q = relicCount C s.ĝ q.1) ∧
           ∀ n (hk : n < C.k), Φ.SeqAgree (.torus C.toScales C.eM C.eM_le_mT Φ.R₁ (n + 1) hk) ∧
             ∃ 𝒲 : StepWorld (Φ.withSeq (.torus C.toScales C.eM C.eM_le_mT Φ.R₁ (n + 1) hk)), 𝒲.consts = T.stepConsts C s ((T.collection C s hα).depth C) S.A.Br ∧ StepRegionNums 𝒲 hk b := by
   have hp : 0 < D.p₀ := by linarith only [hp₀]
@@ -193,7 +193,7 @@ theorem ThresholdStage.exists_gamma_stepWorld {G : GaugeGroup N} [CompactSpace G
   refine ⟨min γ₁ (min γ₂ (min γ₃ (min γ₄ (min γ₅ (min γ₆ (min γ₇ (min γ₈ (min γ₉ (min γa (min γb
       (min γc (min γd (min γe (min γf (min γg (min γh (min γi (min γj (Real.exp
       (-(1 / 2))))))))))))))))))))), by positivity, fun γ hγ h C s hs hL he hM₂ hMM hsize hsizeR hκs
-                                          ℓr hℓ 𝓕 op s₀ => ?_⟩
+                                          ℓr hℓ 𝓕 op s₀ nb => ?_⟩
   simp only [le_min_iff] at h
   obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, ha, hb, hc, hd, he', hf', hg', hh, hi, hj, hk'⟩ := h
   subst hL he
@@ -230,8 +230,8 @@ theorem ThresholdStage.exists_gamma_stepWorld {G : GaugeGroup N} [CompactSpace G
       Ec_mono := fun i j hij hj => hs.ĝ_le_of_le hij hj
       ϱ_le := fun j hj => Real.rpow_le_one (b₁ j hj).1.le (hγ1 j hj) (by linarith only [hκ₀])
       collected := Hc γ hγ hc hs, weight := Hd γ hγ hd hs }
-  refine ⟨hα, T.frame s hα 𝓕 ℓr op s₀, T.frame_isFor s hα 𝓕 ℓr, ⟨rfl, rfl⟩, rfl, rfl, rfl, rfl, fun _ => rfl,
-    T.exists_stepWorld_of_facts Y s hα 𝓕 op s₀ hℓ hs hF ?_ hκs hM₂ hMM hsize hsizeR⟩
+  refine ⟨hα, T.frame s hα 𝓕 ℓr op s₀ nb, T.frame_isFor s hα 𝓕 ℓr, ⟨rfl, rfl⟩, rfl, rfl, rfl, rfl, rfl, fun _ => rfl,
+    T.exists_stepWorld_of_facts Y s hα 𝓕 op s₀ nb hℓ hs hF ?_ hκs hM₂ hMM hsize hsizeR⟩
   exact
     { parts := fun n hn => Hh γ hγ hh hs rfl hn rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
       stepParts := Hi γ hγ hi, uncut := ⟨Cu, cu, Hj γ hγ hj⟩

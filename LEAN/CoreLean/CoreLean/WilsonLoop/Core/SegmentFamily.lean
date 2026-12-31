@@ -65,6 +65,7 @@ theorem formsAnalyticAt_withExcess (hXY : C.toTorus X ⊆ Y) {z₀ : ℂ} (hP : 
     refine (hP.p μ _ (WalkFamilies.isInteriorBond_mono hfin hy)).add ?_
     simp only [SecondEntryForms.cast_p_apply_cast]
     exact hF.p _ ((isInteriorBond_fineSet_cast_iff hX).1 hy)
+  · exact fun μ y hy ↦ hP.base μ y ⟨hfin hy.1, hfin hy.2⟩
 
 /-- **The forms of a pair of a chain are real** where the forms of the argument and of the excess are (Core, `prop:chain-membership`(iii)). -/
 theorem formsReal_withExcess (hG : G.LieInput) (hXY : C.toTorus X ⊆ Y) {P : BaseForms N D₀.toSeqDom} {A' 𝔡 : Form1 N C.size} {F : SecondEntryForms N C.size} (hP : FormsReal G Y P) (hA : P.A = Form1.cast D₀.size_eq_N0 A')
@@ -93,5 +94,6 @@ theorem formsReal_withExcess (hG : G.LieInput) (hXY : C.toTorus X ⊆ Y) {P : Ba
     refine hG.add_mem _ (hP.p μ _ (WalkFamilies.isInteriorBond_mono hfin hy)) _ ?_
     rw [SecondEntryForms.cast_p_apply_cast]
     exact hF.p _ ((isInteriorBond_fineSet_cast_iff hX).1 hy)
+  · exact fun μ y hy ↦ hP.base μ y ⟨hfin hy.1, hfin hy.2⟩
 
 end CoreLean.WilsonLoop

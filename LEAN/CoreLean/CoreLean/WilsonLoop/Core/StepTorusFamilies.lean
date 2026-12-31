@@ -177,7 +177,7 @@ theorem StepWorld.exists_gain_torus (𝒲 : StepWorld Φ) (hk : n < C.k) {ϱ : D
   have hO : OpenClassData 𝒯.geo.Q Φ.ρ Φ.r₀ Φ.r₁ Φ.cD Φ.roots Φ.roots (Φ.collected Rf) (n + 1) Φ.c.ᾱ₀ Φ.c.ᾱ₁ := 𝒲.classes.openClassData hk hRf
   obtain ⟨ε₃, hε₃, hmin⟩ : ∃ ε₃ : ℝ, 0 < ε₃ ∧ HasSmallMinimisers 𝒯.geo.Q Φ.roots (n + 1) 𝒯.geo.step.lt_k ε₃ := by
     refine hasSmallMinimisers_stepRoots G Φ.c.hG G.isClosed_mats 𝒲.connected 𝒲.R₀ 𝒲.P₀ 𝒲.good Φ.D₀.toSeqDom Φ.Q₀ 𝒲.L_eq ((by norm_num : 4 ≤ 49).trans (𝒲.L49.trans 𝒲.L_eq.ge)) hs ?_ ?_ ?_
-      (Nat.le_add_left 1 n) hk fun l hl => 𝒲.αr_pos l (hl.trans hk)
+      (Nat.le_add_left 1 n) hk (fun l hl => 𝒲.αr_pos l (hl.trans hk)) (rootBases_support_univ Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.nb Φ.D₀ hk)
     · rw [hs.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, 𝒲.numbers.layer_eq]
       exact 𝒲.ϱ_le
     · rw [𝒲.numbers.mc_eq]

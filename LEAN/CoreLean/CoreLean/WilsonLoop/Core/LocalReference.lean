@@ -28,7 +28,7 @@ states that there are such numbers, and proves the second from it.
   `lem:local-reference` is `Y°^∼`.
 * `CoreLean.WilsonLoop.MinimiserConstants.eventually_exists_isLocalReferenceConstants`:
   **`lem:local-reference`(i)** for `L ≥ 28`, with the numbers `c_R`, `C_R` in the form of the Core
-  (`sorry`: the maintainers' area).
+  (`Core/LocalReferenceProof`).
 * `CoreLean.WilsonLoop.MinimiserConstants.IsLocalReferenceConstants.isReferenceField_restrict`,
   `isReferenceField_axialMinimiser`: **`lem:reference-field`(i)**.
 
@@ -127,9 +127,8 @@ In the Core `c_R = c'₅/(22L³M_c)` and `C_R = 9B'₂L³R₁M₁`, with the num
 depends on `M_c` as well, and neither depends on the torus, the orders `n ≤ k`, the block size `M`,
 the domains or the field.
 
-This proposition is the interface which `lem:local-reference`(i) is to meet: the lemma is in the
-maintainers' area, who own its proof, and `eventually_exists_isLocalReferenceConstants` states that
-there are such numbers.  Of the Core's cases it has those with `n ≥ 1` and `M ≥ L²M_c` for the grid
+This proposition is the interface of `lem:local-reference`(i); by
+`eventually_exists_isLocalReferenceConstants` (`Core/LocalReferenceProof`) there are such numbers.  Of the Core's cases it has those with `n ≥ 1` and `M ≥ L²M_c` for the grid
 `π_n` of the side `M a_n`; the Core allows the grid of the side `(M/L)a_n`, with `M/L ≥ L M_c`, as
 well. -/
 structure IsLocalReferenceConstants [NeZero N] [CompactSpace G.carrier]
@@ -142,32 +141,6 @@ structure IsLocalReferenceConstants [NeZero N] [CompactSpace G.carrier]
     𝔖.IsRefinement K.M₁ n (S.grid (eM + n) heM) Y₀ → (∃ heM₁, 𝔖.IsSupport K.eM₁ heM₁ K.R₂) →
     ∀ {α : ℝ}, 0 ≤ α → α ≤ cR → ∀ {U : SupportField G 𝔖.X}, U ∈ regularFields 𝔖.D 𝔖.X hG α →
     IsReferenceField 𝔖 hG (CR * α) U
-
-/-- **`lem:local-reference`(i)** (Core): for a compact connected group, `L ≥ 28`, and the numbers
-`K` of `thm:minimiser` beyond some thresholds, there are numbers `R₁ ≤ R₂`, `c'₅ > 0` and `B'₂ ≥ 0`
-(in the Core those of `prop:landau-variants`), such that for every block size `M_c = L^{eMc}` with
-the first condition `L(R₂ + 1)M₁ ≤ M_c` of `eq:layer-condition` a regular gauge field is a
-reference field, with `c_R = c'₅/(22L³M_c)` and `C_R = 9B'₂L³R₁M₁`.
-
-The Core assumes `L ≥ 28` from `sec:small-field` on, and `prop:landau-variants` rests on it by
-`thm:landau-gauge` and `thm:landau-operators`.
-
-As in the Core, `C_R` does not depend on `M_c`, and the proof of (i) reads no other condition on
-`M_c`.  The Core fixes `M₁` and `R₁` with `L` and `G`; here `M₁`, as `R₂`, belongs to `K`, and `R₁`,
-`c'₅` and `B'₂` are chosen after `K`.
-
-`sorry`: the maintainers' area, who own the proof; stated here as the interface which the
-configurations of a component use.  The Core's proof: a cube at the scale `a_j` near `Ω_j`, with the
-collar of the width `R₁M₁a_j`, lies in `Ω_{j-1}`, where `eq:local-reference` holds with `L³α` in the
-units of `a_j`.  So `prop:landau-variants` gives the gauges, for the cubes of the units with
-`M' = 3M₁` and for those of the class with `M' ≤ 22M_c`. -/
-theorem eventually_exists_isLocalReferenceConstants [NeZero N] [CompactSpace G.carrier]
-    [ConnectedSpace G.carrier] (hr : G.IsLogRadius r) (hG : G.LieInput) (hL : 28 ≤ L) :
-    ∀ᶠ K in orbitRegime L hr hG, ∃ (R₁ : ℕ) (c₅ B₂ : ℝ), R₁ ≤ K.R₂ ∧ 0 < c₅ ∧ 0 ≤ B₂ ∧
-      ∀ eMc : ℕ, L * (K.R₂ + 1) * K.M₁ ≤ L ^ eMc →
-        K.IsLocalReferenceConstants hG eMc (c₅ / (22 * (L : ℝ) ^ 3 * (L : ℝ) ^ eMc))
-          (9 * B₂ * (L : ℝ) ^ 3 * R₁ * K.M₁) := by
-  sorry
 
 /-! ### `lem:reference-field`(i) -/
 

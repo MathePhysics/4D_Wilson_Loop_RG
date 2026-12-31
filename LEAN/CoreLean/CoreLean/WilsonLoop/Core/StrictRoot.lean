@@ -109,18 +109,18 @@ set `X` with constants of at most `ρ₀/(16C_J)` and has the gauges (E2) there 
 theorem strict_selfRoot_below (hc : G.carrier ≤ G.complexified) (hρ : ρ.IsValid N S.L) {τ : ℕ → ℝ} {m j : ℕ} {Ω Ω' : ℕ → Set (Tor (ellT S.L S.mT))} {X X' : Set (Tor (ellT S.L S.mT))}
     {U : Config N (SequenceAverages.N0 S)} (hr : selfRoot hG S m Ω' X' U ∈ 𝓡) (hb : IsBelow (selfRoot hG S m Ω' X' U).P j Ω X) (hU : ∀ μ x, U μ x ∈ G.carrier)
     (hreg : IsRegularIn hG S τ j Ω X U) (hτ : ∀ l ≤ j, 16 * ρ.CJ * τ l ≤ ρ.ρ₀ l) (hgauge : LayerGauges S G Q.Br Ω j X (fun i => ρ.θ * ρ.ρ₀ i) U) :
-    JoinedToReal G (formedSet Q ρ 𝓡 .strict) (⟨j, Ω, X, U, current (aC S) hG U, U⟩, ⟨0, 0, 0, current (aC S) hG U⟩) := by
+    JoinedToReal G (formedSet Q ρ 𝓡 .strict) (⟨j, Ω, X, U, current (aC S) hG U, U⟩, ⟨0, 0, 0, current (aC S) hG U, 0⟩) := by
   have hE := explicit_self (Q := Q) (s := .strict) hc hρ hU hreg hτ
   have hJ := current_mem_lie hG (SequenceAverages.a0 S) hU
   have hform : Formed Q ρ 𝓡 (selfRoot hG S m Ω' X' U) false ⟨j, Ω, X, U, current (aC S) hG U, U⟩ ⟨j, Ω, X, U, current (aC S) hG U, U⟩ := .root hr hb
-  exact .of_real ⟨⟨_, _, _, ⟨hform, ⟨hgauge, 0, 0, 0, _, hE⟩, ⟨0, 0, _, hE⟩⟩⟩, hE⟩ (fun μ x => ⟨hU μ x, hJ μ x⟩)
-    ⟨fun _ _ _ => G.zero_mem_lie, fun _ _ _ _ _ => G.zero_mem_lie, fun _ _ => G.zero_mem_lie, fun μ x _ => hJ μ x⟩
+  exact .of_real ⟨⟨_, _, _, ⟨hform, ⟨hgauge, 0, 0, 0, _, hE⟩, ⟨0, 0, _, hE⟩⟩, Root.hasBaseForm_zero rfl rfl⟩, hE⟩ (fun μ x => ⟨hU μ x, hJ μ x⟩)
+    ⟨fun _ _ _ => G.zero_mem_lie, fun _ _ _ _ _ => G.zero_mem_lie, fun _ _ => G.zero_mem_lie, fun μ x _ => hJ μ x, fun _ _ _ => G.zero_mem_lie⟩
 
 /-- **The pair of a root with the strict radii** on its own set (`strict_selfRoot_below`). -/
 theorem strict_selfRoot (hc : G.carrier ≤ G.complexified) (hρ : ρ.IsValid N S.L) {τ : ℕ → ℝ} {m : ℕ} {Ω : ℕ → Set (Tor (ellT S.L S.mT))} {X : Set (Tor (ellT S.L S.mT))}
     {U : Config N (SequenceAverages.N0 S)} (hr : selfRoot hG S m Ω X U ∈ 𝓡) (h0 : Ω 0 = univ) (ha : ∀ i < m, Ω (i + 1) ⊆ Ω i) (hU : ∀ μ x, U μ x ∈ G.carrier)
     (hreg : IsRegularIn hG S τ m Ω X U) (hτ : ∀ l ≤ m, 16 * ρ.CJ * τ l ≤ ρ.ρ₀ l) (hgauge : LayerGauges S G Q.Br Ω m X (fun i => ρ.θ * ρ.ρ₀ i) U) :
-    JoinedToReal G (formedSet Q ρ 𝓡 .strict) (⟨m, Ω, X, U, current (aC S) hG U, U⟩, ⟨0, 0, 0, current (aC S) hG U⟩) :=
+    JoinedToReal G (formedSet Q ρ 𝓡 .strict) (⟨m, Ω, X, U, current (aC S) hG U, U⟩, ⟨0, 0, 0, current (aC S) hG U, 0⟩) :=
   strict_selfRoot_below hc hρ hr ⟨le_rfl, h0, ha, fun _ _ => subset_rfl, subset_rfl⟩ hU hreg hτ hgauge
 
 end CoreLean.WilsonLoop

@@ -35,14 +35,14 @@ section Trivial
 variable {S : SeqDom} {G : GaugeGroup N} {hG : G.LieInput} {Q : PairSetting hG S} {ρ : StepRadii} {r₀ r₁ c : ℝ} {𝓡 𝓡₀ : Set (Root S N)} {m k : ℕ} {α₀ α₁ : ℝ}
 
 /-- **The trivial pair is a pair of the constructions** on every set, if the trivial pair on the torus is a root. -/
-theorem trivialData_mem_orbitOver (hComplex : G.carrier ≤ G.complexified) (hn : IsDerivedNumbers S N ρ r₀ r₁ c m α₀ α₁) {rt : Root S N} (hrt : rt ∈ 𝓡₀) (hP : rt.P = trivialData hG k Set.univ)
+theorem trivialData_mem_orbitOver (hComplex : G.carrier ≤ G.complexified) (hn : IsDerivedNumbers S N ρ r₀ r₁ c m α₀ α₁) {rt : Root S N} (hrt : rt ∈ 𝓡₀) (hP : rt.P = trivialData hG k Set.univ) (hrW : rt.W = 1)
     (hm : m ≤ k) (X : Set (Tor (ellT S.L S.mT))) {A' : XBonds S X → Matrix (Fin N) (Fin N) ℂ}
     (hrep : PairSpaceRep Q m X α₀ α₁ α₀ (restrictPair S X (fun _ _ => 1) (current (aC S) hG (fun _ _ => 1))) (restrictSupport S (fineSet S X) (fun _ _ => 1)) A') :
     (restrictPair S X (fun _ _ => 1) (current (aC S) hG (fun _ _ => 1)), restrictSupport S (fineSet S X) (fun _ _ => 1)) ∈ orbitOver Q ρ r₀ r₁ c 𝓡 𝓡₀ m α₀ α₁ X := by
   obtain ⟨P, W, R, WR⟩ := rt
   obtain rfl : P = trivialData hG k Set.univ := hP
   obtain ⟨F, -, hF⟩ := exists_joined_of_real (Q := Q) (ρ := ρ) (c := c) (𝓡 := 𝓡) hComplex hn.valid hn.scale hn.torus hrt (Ω := fun _ => Set.univ)
-    ⟨hm, rfl, fun _ _ => subset_rfl, fun _ _ => subset_rfl, subset_univ X⟩ (fun _ _ _ _ => mem_univ _) ⟨rfl, fun _ _ _ _ _ _ => mem_univ _⟩ (fun _ _ => G.carrier.one_mem) rfl
+    ⟨hm, rfl, fun _ _ => subset_rfl, fun _ _ => subset_rfl, subset_univ X⟩ (fun _ _ _ _ => mem_univ _) ⟨rfl, fun _ _ _ _ _ _ => mem_univ _⟩ (fun _ _ => G.carrier.one_mem) rfl hrW
     (fun μ x => current_mem_lie hG (a0 S) (fun _ _ => G.carrier.one_mem) μ x)
     (layerGauges_trivial (zero_le_one.trans Q.one_le_Br) fun _ => mul_nonneg (le_trans (by norm_num) hn.valid.half_le) (hn.valid.ρ₀_nonneg 0)) hrep hn.α₀_le hn.α₁_le
   exact derivedOver_subset_orbitOver ⟨_, F, hF, rfl, fun _ _ => rfl, rfl, _, hrep⟩
@@ -153,7 +153,7 @@ theorem exists_hasClass (hG : G.LieInput) (hconn : IsConnected (G.carrier : Set 
         have h5 : 20 * C.M * C.L ^ C.k = 20 * (C.M * C.L ^ C.k) := mul_assoc _ _ _
         have h6 := hN.size
         omega }
-  have hroot : ∀ k', k' ≤ C.k → trivialRoot Φ.D₀.toSeqDom N k' ∈ Φ.roots := fun k' hk' => trivialRoot_mem_stepRoots Φ.c.hG hk'
+  have hroot : ∀ k', k' ≤ C.k → trivialRoot Φ.D₀.toSeqDom N k' ∈ Φ.roots := fun k' hk' => trivialRoot_mem_stepRoots _ Φ.c.hG hk'
   have hP : (trivialRoot Φ.D₀.toSeqDom N C.k).P = trivialData Φ.c.hG C.k Set.univ := by
     show (⟨C.k, fun _ => Set.univ, Set.univ, 1, 0, 1⟩ : PairData Φ.D₀.toSeqDom N) = ⟨C.k, fun _ => Set.univ, Set.univ, 1, current (aC Φ.D₀.toSeqDom) Φ.c.hG 1, 1⟩
     rw [current_one]
@@ -166,8 +166,8 @@ theorem exists_hasClass (hG : G.LieInput) (hconn : IsConnected (G.carrier : Set 
   exact
     { complex := hcx, le_L := hN.le_L, valid := hN.valid, numbers := hnum
       repGauge := fun j hj X q U A' h w hw => ⟨_, H₁ Φ.D₀.toSeqDom Φ.Q₀ hL hSame hϱ hMc hj h0.le h1 a₁ b₁ h w hw⟩
-      trivial := fun j hj X => isMoveBase_trivial G Φ.c.hG G.isClosed_mats hconn R₀ P₀ hP₀ (S := Φ.D₀.toSeqDom) hL hSame hϱ hMc (hnum j hj) h0.le h1.le (hroot C.k le_rfl) hP hj X
-      trivial_over := fun j hj X => trivialData_mem_orbitOver hcx (hnum j hj) (hroot C.k le_rfl) hP hj X (hrep j X)
+      trivial := fun j hj X => isMoveBase_trivial G Φ.c.hG G.isClosed_mats hconn R₀ P₀ hP₀ (S := Φ.D₀.toSeqDom) hL hSame hϱ hMc (hnum j hj) h0.le h1.le (hroot C.k le_rfl) hP rfl hj X
+      trivial_over := fun j hj X => trivialData_mem_orbitOver hcx (hnum j hj) (hroot C.k le_rfl) hP rfl hj X (hrep j X)
       trivial_rep := fun j _ X => ⟨_, _, hrep j X⟩
       rootClass := hN.rootClass
       two_le_depth := fun j _ _ => CollectionRadii.two_le_depth j

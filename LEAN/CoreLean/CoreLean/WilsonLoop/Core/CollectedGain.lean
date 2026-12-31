@@ -78,7 +78,7 @@ theorem smallMin_one {m : ℕ} (hm : m ≤ S.k) {a ε : ℝ} (ha : 0 ≤ a) (hε
 /-- **The trivial pair on the torus is a root**, if the roots contain the minimal configurations for small data. -/
 theorem HasSmallMinimisers.trivial_root {m : ℕ} {hm : m ≤ S.k} {ε : ℝ} (h : HasSmallMinimisers Q 𝓡₀ m hm ε) (ha : 0 ≤ Q.P.aV0) (hε : 0 ≤ ε) :
     ∃ rt ∈ 𝓡₀, rt.P = trivialData hG m univ :=
-  h 1 (smallMin_one hm ha hε)
+  (h 1 (smallMin_one hm ha hε)).imp fun _ h => ⟨h.1, h.2.1⟩
 
 end Args
 

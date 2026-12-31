@@ -46,9 +46,9 @@ theorem exists_stepWorld_tori (G : GaugeGroup N) [CompactSpace G.carrier] [Conne
     ∀ (C : CubeSystem) (s : StepNumbers), s.IsAdmissible { D with γ := γ, γ_pos := hγ } C → C.L = L → C.eM = e → C.eM₂ = e₂ → 20 * C.M * C.L ^ C.k < C.size →
       (∀ i ≤ C.k, 516 * C.M * C.R i * C.L ^ i ≤ C.size) → s.κs ≤ 1 / 4 →
     ∀ ℓr : ∀ m, C.mT ≤ m → ℝ, (∀ m h, (C.M : ℝ) ≤ ℓr m h ∧ ℓr m h ≤ Lattices.ellT C.L m) → ∀ 𝓕 : ∀ m h, RelicClasses N (C.onTorus m h),
-    ∀ (op : ℕ → ROperationParams) (s₀ : ℝ),
+    ∀ (op : ℕ → ROperationParams) (s₀ : ℝ) (nb : BaseNumbers),
     ∃ Φ : ∀ m (h : C.mT ≤ m), StepFrame (C.onTorus m h) G, (∀ m h, (Φ m h).IsFor s κ κ₀ E₀c cθ ch ∧ (Φ m h).c.HasMinimiser Kₘ eMc ∧ (Φ m h).ℓr = ℓr m h ∧ (Φ m h).Sp.relicFamilies = 𝓕 m h ∧
-      (Φ m h).c.op = op ∧ (Φ m h).c.boxSmallness = s₀ ∧
+      (Φ m h).c.op = op ∧ (Φ m h).c.boxSmallness = s₀ ∧ (Φ m h).nb = nb ∧
       ∀ q, (Φ m h).Sp.relicNumber q = relicCount (C.onTorus m h) s.ĝ q.1) ∧ ∀ n (hk : n < C.k), ∃ K : StepConsts G, ∀ m h,
         (Φ m h).SeqAgree (.torus (C.onTorus m h).toScales (C.onTorus m h).eM (C.onTorus m h).eM_le_mT (Φ m h).R₁ (n + 1) hk) ∧
         ∃ 𝒲 : StepWorld ((Φ m h).withSeq (.torus (C.onTorus m h).toScales (C.onTorus m h).eM (C.onTorus m h).eM_le_mT (Φ m h).R₁ (n + 1) hk)), 𝒲.consts = K ∧ StepRegionNums 𝒲 hk b := by
@@ -81,7 +81,7 @@ theorem exists_stepWorld_tori (G : GaugeGroup N) [CompactSpace G.carrier] [Conne
   obtain ⟨T, ⟨Y⟩⟩ := exists_thresholdStage Z D hp₀ hq hq₁ hA hκ₀ hb
   obtain ⟨γ₅, hγ₅, H⟩ := T.exists_gamma_stepWorld Y hp₀ hq hqr hq₁
   refine ⟨T.E₀c, T.cθ, T.ch, γ₅, T.E₀c_pos, T.cθ_pos, T.ch_pos, hγ₅, fun γ hγ hle C s hs a1 a2 a3 a4
-      a5 a6 ℓr hℓ 𝓕 op s₀ => ?_⟩
+      a5 a6 ℓr hℓ 𝓕 op s₀ nb => ?_⟩
   have hM : (C.L + 9) * C.M₂ ≤ C.M := by
     have h1 : C.M = R₀.L ^ (e - 2) * (R₀.L * R₀.L) := by
       rw [CubeSystem.M, a1, a2, ← pow_two, ← pow_add, Nat.sub_add_cancel (by omega)]
@@ -93,9 +93,9 @@ theorem exists_stepWorld_tori (G : GaugeGroup N) [CompactSpace G.carrier] [Conne
     Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right C.L_pos (Nat.add_le_add_right h C.k))
   have key := fun m (h : C.mT ≤ m) => H γ hγ hle (C.onTorus m h) s { hs with } a1 a2
       (by change S.eMc ≤ C.eM₂; omega) hM (a4.trans_le (hsize m h)) (fun i hi =>
-      (a5 i hi).trans (hsize m h)) a6 (ℓr m h) (hℓ m h) (𝓕 m h) op s₀
-  choose hα Φ h1 hmin h2 h3 hop hbox h4 h5 using key
-  refine ⟨Φ, fun m h => ⟨h1 m h, ⟨(hmin m h).isSame.trans hSK, (hmin m h).eMc_eq.trans hSe⟩, h2 m h, h3 m h, hop m h, hbox m h, h4 m h⟩, fun n hk =>
+      (a5 i hi).trans (hsize m h)) a6 (ℓr m h) (hℓ m h) (𝓕 m h) op s₀ nb
+  choose hα Φ h1 hmin h2 h3 hop hbox hnb h4 h5 using key
+  refine ⟨Φ, fun m h => ⟨h1 m h, ⟨(hmin m h).isSame.trans hSK, (hmin m h).eMc_eq.trans hSe⟩, h2 m h, h3 m h, hop m h, hbox m h, hnb m h, h4 m h⟩, fun n hk =>
       ⟨T.stepConsts C s ((T.collection C s (hα C.mT le_rfl)).depth C) S.A.Br, fun m h =>
       ⟨(h5 m h n hk).1, ?_⟩⟩⟩
   obtain ⟨𝒲, hc, hN⟩ := (h5 m h n hk).2
@@ -116,9 +116,9 @@ theorem exists_stepWorld (G : GaugeGroup N) [CompactSpace G.carrier] [ConnectedS
     ∃ E₀c cθ ch γ₅ : ℝ, 0 < E₀c ∧ 0 < cθ ∧ 0 < ch ∧ 0 < γ₅ ∧ ∀ (γ : ℝ) (hγ : 0 < γ), γ ≤ γ₅ →
     ∀ (C : CubeSystem) (s : StepNumbers), s.IsAdmissible { D with γ := γ, γ_pos := hγ } C → C.L = L → C.eM = e → C.eM₂ = e₂ → 20 * C.M * C.L ^ C.k < C.size →
       (∀ i ≤ C.k, 516 * C.M * C.R i * C.L ^ i ≤ C.size) → s.κs ≤ 1 / 4 → ∀ 𝓕 : RelicClasses N C,
-    ∀ (op : ℕ → ROperationParams) (s₀ : ℝ),
+    ∀ (op : ℕ → ROperationParams) (s₀ : ℝ) (nb : BaseNumbers),
     ∃ Φ : StepFrame C G, Φ.IsFor s κ κ₀ E₀c cθ ch ∧ Φ.c.HasMinimiser Kₘ eMc ∧ Φ.Sp.relicFamilies = 𝓕 ∧ Φ.c.op = op ∧
-        Φ.c.boxSmallness = s₀ ∧ (∀ q, Φ.Sp.relicNumber q = relicCount C s.ĝ q.1) ∧ ∀ n
+        Φ.c.boxSmallness = s₀ ∧ Φ.nb = nb ∧ (∀ q, Φ.Sp.relicNumber q = relicCount C s.ĝ q.1) ∧ ∀ n
         (hk : n < C.k), Φ.SeqAgree (.torus C.toScales C.eM C.eM_le_mT Φ.R₁ (n + 1) hk) ∧
       ∃ 𝒲 : StepWorld (Φ.withSeq (.torus C.toScales C.eM C.eM_le_mT Φ.R₁ (n + 1) hk)), StepRegionNums 𝒲 hk b := by
   obtain ⟨r, hr, Kₘ, eMc, hKₘ, κ₁, h⟩ := exists_stepWorld_tori G hG hsimple hL hLo
@@ -128,15 +128,15 @@ theorem exists_stepWorld (G : GaugeGroup N) [CompactSpace G.carrier] [ConnectedS
   obtain ⟨e₂, cA, hcA, h⟩ := h e he
   refine ⟨e₂, cA, hcA, fun D h1 h2 h3 h4 h5 b hb => ?_⟩
   obtain ⟨E₀c, cθ, ch, γ₅, k1, k2, k3, k4, h⟩ := h D h1 h2 h3 h4 h5 b hb
-  refine ⟨E₀c, cθ, ch, γ₅, k1, k2, k3, k4, fun γ hγ hle C s hs a1 a2 a3 a4 a5 a6 𝓕 op s₀ => ?_⟩
+  refine ⟨E₀c, cθ, ch, γ₅, k1, k2, k3, k4, fun γ hγ hle C s hs a1 a2 a3 a4 a5 a6 𝓕 op s₀ nb => ?_⟩
   have hℓ : ∀ m, C.mT ≤ m → (C.M : ℝ) ≤ Lattices.ellT C.L m ∧ (Lattices.ellT C.L m : ℝ) ≤ Lattices.ellT C.L m := fun m h => by
     have h1 : ((C.L ^ C.eM : ℕ) : ℝ) ≤ (C.L : ℝ) ^ m := by exact_mod_cast Nat.pow_le_pow_right C.L_pos (C.eM_le_mT.trans h)
     have h2 : (0 : ℝ) ≤ (C.L : ℝ) ^ m := by positivity
     exact ⟨h1.trans (by show _ ≤ 2 * (C.L : ℝ) ^ m; linarith only [h2]), le_rfl⟩
   obtain ⟨Φ, H, H𝒲⟩ := h γ hγ hle C s hs a1 a2 a3 a4 a5 a6 (fun m _ => Lattices.ellT C.L m) hℓ
-      (fun m h => if hm : C.mT = m then by subst hm; exact 𝓕 else fun _ _ => ∅) op s₀
-  obtain ⟨b1, bmin, -, b2, bop, bbox, b3⟩ := H C.mT le_rfl
-  refine ⟨Φ C.mT le_rfl, b1, bmin, b2.trans (dite_eq_left rfl), bop, bbox, b3, fun n hk => ?_⟩
+      (fun m h => if hm : C.mT = m then by subst hm; exact 𝓕 else fun _ _ => ∅) op s₀ nb
+  obtain ⟨b1, bmin, -, b2, bop, bbox, bnb, b3⟩ := H C.mT le_rfl
+  refine ⟨Φ C.mT le_rfl, b1, bmin, b2.trans (dite_eq_left rfl), bop, bbox, bnb, b3, fun n hk => ?_⟩
   obtain ⟨K, hK⟩ := H𝒲 n hk
   obtain ⟨c1, 𝒲, -, c2⟩ := hK C.mT le_rfl
   exact ⟨c1, 𝒲, c2⟩
@@ -263,9 +263,9 @@ theorem step_density (G : GaugeGroup N) [CompactSpace G.carrier] [ConnectedSpace
     ∃ E₀c cθ ch γ₅ : ℝ, 0 < E₀c ∧ 0 < cθ ∧ 0 < ch ∧ 0 < γ₅ ∧ ∀ (γ : ℝ) (hγ : 0 < γ), γ ≤ γ₅ →
     ∀ (C : CubeSystem) (s : StepNumbers), s.IsAdmissible { D with γ := γ, γ_pos := hγ } C → C.L = L → C.eM = e → C.eM₂ = e₂ → 20 * C.M * C.L ^ C.k < C.size →
       (∀ i ≤ C.k, 516 * C.M * C.R i * C.L ^ i ≤ C.size) → s.κs ≤ 1 / 4 → ∀ 𝓕 : RelicClasses N C,
-    ∀ (op : ℕ → ROperationParams) (s₀ : ℝ),
+    ∀ (op : ℕ → ROperationParams) (s₀ : ℝ) (nb : BaseNumbers),
     ∃ Φ : StepFrame C G, Φ.IsFor s κ κ₀ E₀c cθ ch ∧ Φ.c.HasMinimiser Kₘ eMc ∧ Φ.Sp.relicFamilies = 𝓕 ∧ Φ.c.op = op ∧
-        Φ.c.boxSmallness = s₀ ∧ (∀ q, Φ.Sp.relicNumber q = relicCount C s.ĝ q.1) ∧ (∀ Rf,
+        Φ.c.boxSmallness = s₀ ∧ Φ.nb = nb ∧ (∀ q, Φ.Sp.relicNumber q = relicCount C s.ĝ q.1) ∧ (∀ Rf,
         Φ.IsStepDensity Rf (Density.initial (C := C) (G := G) s.g) ∧ Φ.IsSymmetric Rf
         (Density.initial (C := C) (G := G) s.g)) ∧
       ∀ {n : ℕ} (hk : n < C.k) (Rf : ∀ j (hj : j ≤ C.k), RTermFamily N (C.pi j hj)) (ϱ : Density C G n), Φ.IsStepDensity Rf ϱ → Φ.IsSymmetric Rf ϱ →
@@ -278,11 +278,11 @@ theorem step_density (G : GaugeGroup N) [CompactSpace G.carrier] [ConnectedSpace
   refine ⟨e₂, cA, hcA, fun D h1 h2 h3 h4 h5 b hb => ?_⟩
   obtain ⟨E₀c, cθ, ch, γ₅, k1, k2, k3, k4, h⟩ := h D h1 h2 h3 h4 h5 b hb
   refine ⟨E₀c, cθ, ch, min γ₅ (1 / 2), k1, k2, k3, lt_min k4 (by norm_num),
-      fun γ hγ hγ₅ C s hs a1 a2 a3 a4 a5 a6 𝓕 op s₀ => ?_⟩
-  obtain ⟨Φ, hΦ, hmin, hΦ₁, hop, hbox, hΦ₂, H𝒲⟩ := h γ hγ (hγ₅.trans
-      (min_le_left _ _)) C s hs a1 a2 a3 a4 a5 a6 𝓕 op s₀
+      fun γ hγ hγ₅ C s hs a1 a2 a3 a4 a5 a6 𝓕 op s₀ nb => ?_⟩
+  obtain ⟨Φ, hΦ, hmin, hΦ₁, hop, hbox, hnb, hΦ₂, H𝒲⟩ := h γ hγ (hγ₅.trans
+      (min_le_left _ _)) C s hs a1 a2 a3 a4 a5 a6 𝓕 op s₀ nb
   obtain rfl := hΦ.s_eq
-  refine ⟨Φ, hΦ, hmin, hΦ₁, hop, hbox, hΦ₂, fun Rf => ⟨isStepDensity_initial Φ Rf,
+  refine ⟨Φ, hΦ, hmin, hΦ₁, hop, hbox, hnb, hΦ₂, fun Rf => ⟨isStepDensity_initial Φ Rf,
       isSymmetric_initial Φ Rf⟩, fun {n} hk Rf ϱ hϱ hsym hbn => ?_⟩
   -- the threshold of the new scale is positive
   have hε : 0 < Φ.c.ε (n + 1) := by

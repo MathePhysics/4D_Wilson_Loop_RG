@@ -68,7 +68,7 @@ theorem isGoodAt_newLayerRead {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toS
     {rb : BoundaryRadii} {Sb : ℕ → Set (Fin 4 × Site (SequenceAverages.N0 S.seqDom))} {ad : Set (Site (SequenceAverages.N0 S.seqDom) → GLN)} :
     IsGoodAt (S := S.seqDom) (R' := D₀.toSeqDom.R) (hR' := D₀.toSeqDom.one_le_R) (Ω' := D₀.toSeqDom.Ω) (h0 := D₀.toSeqDom.Ω_zero) (h1 := D₀.toSeqDom.Ω_succ) (h2 := D₀.toSeqDom.Ω_top)
       (h3 := D₀.toSeqDom.cubes) (h4 := D₀.toSeqDom.sep) Q (layerRead (ℓn).toDomainSeq Pd (ℓn).Ω (n + 1) (S.termSet k X) A₀ A₁) (S.termSites k X) S.labelSites Rb Yt Ys t₀ ν₁ γ₀ Ωb rb Sb ad P F := by
-  obtain ⟨⟨r, tw, R, hF⟩, hE⟩ := hP.mem
+  obtain ⟨⟨r, tw, R, hF, hB⟩, hE⟩ := hP.mem
   obtain ⟨j, Ω, X', Ub, J, U⟩ := P
   dsimp only at hPj hΩ hPX hreg hE
   subst hPj hPX
@@ -91,7 +91,7 @@ theorem isGoodAt_newLayerRead {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toS
   obtain ⟨K', ψ', q', hq'⟩ := hF.base
   have hg := hgauge U hE.real_mem (hreg.mono le_rfl hsub subset_rfl)
   have hP' : ((⟨n + 1, S.seqDom.Ω, C.toScales.toTorus (S.termSet k X), Ub, J, U⟩ : PairData D₀.toSeqDom N), F) ∈ formedSet Q ρ 𝓡 .large :=
-    ⟨⟨r, tw, _, hF.formed.restrict hb, ⟨⟨hg.box_class, hg.box_top⟩, A', K, ψ, q, key hq⟩, K', ψ', q', key hq'⟩, key hE⟩
+    ⟨⟨r, tw, _, ⟨hF.formed.restrict hb, ⟨⟨hg.box_class, hg.box_top⟩, A', K, ψ, q, key hq⟩, K', ψ', q', key hq'⟩, hB.mono rfl subset_rfl rfl rfl⟩, key hE⟩
   have H := isGoodAt_layerRead (D := (ℓn).toDomainSeq) (P := Pd) (Ωs := (ℓn).Ω) (Y' := S.termSites k X) (W := S.labelSites) (Rb := Rb) (Yt := Yt) (Ys := Ys) (t₀ := t₀) (ν₁ := ν₁) (γ₀ := γ₀)
     (Ωb := Ωb) (rb := rb) (Sb := Sb) (ad := ad) (R' := D₀.toSeqDom.R) (hR' := D₀.toSeqDom.one_le_R) (Ω' := D₀.toSeqDom.Ω) (h0 := D₀.toSeqDom.Ω_zero) (h1 := D₀.toSeqDom.Ω_succ)
     (h2 := D₀.toSeqDom.Ω_top) (h3 := D₀.toSeqDom.cubes) (h4 := D₀.toSeqDom.sep) hle hρ hP' hk hQβ hQB (fun l x => (DomainSeq.ef_mem_toSeqDom_Ω (ℓn).toDomainSeq).trans (by rw [Site.cast_cast_symm]; exact Iff.rfl)) subset_rfl

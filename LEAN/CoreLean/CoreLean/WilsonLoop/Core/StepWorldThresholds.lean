@@ -162,7 +162,7 @@ theorem exists_thresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] [Conne
     exact ((eventually_ge_atTop 50).and ((k _ (by positivity) (div_pos hA₁ hA₀)).and ((k _ hδ₂ (div_pos hA₁ hA₀)).and ((k _ (by positivity) (div_pos hA₁ hA₀)).and (k _ hcR0 hgap))))).exists
   -- the bound of the thresholds
   have hMe : 0 < (L : ℝ) ^ e := by positivity
-  obtain ⟨τ, ⟨t1, t2, t3, t4, t5, t6, t7, t8, t9, t10⟩, ⟨t11, t12, t13, t14, t15, t16, t17, t18, t19, t20⟩, hτ⟩ :=
+  obtain ⟨τ, ⟨t1, t2, t3, t4, t5, t6, t7, t8, t9, t10⟩, ⟨t11, t12, t13, t14, t15, t16, t17, t18, t19, t20⟩, ⟨t21, t22⟩, hτ⟩ :=
     (((eventually_mul_le_nhdsGT 4 hr₀0).and ((eventually_mul_le_nhdsGT 1 (lt_min hᾱ₀ hᾱ₁)).and ((eventually_mul_le_nhdsGT Kα hcroot).and ((eventually_mul_le_nhdsGT (20 * (L : ℝ) ^ 4 * (L : ℝ) ^ e * (Kτ * Kα)) hrep₅).and
       ((eventually_mul_le_nhdsGT ((L : ℝ) ^ e * (2 * (Kτ * Kα))) hrepdl).and ((eventually_mul_le_nhdsGT (Real.sqrt N * (Kτ * Kα)) (by norm_num : (0 : ℝ) < 1 / 512)).and
       ((eventually_mul_le_nhdsGT (Kτ * Kα) (by norm_num : (0 : ℝ) < 1 / 512)).and ((eventually_mul_le_nhdsGT (S.Crep * (2 * (Kτ * Kα))) hᾱ₀).and ((eventually_mul_le_nhdsGT (Kτ * Kα) (lt_min hᾱ₀ hᾱ₁)).and
@@ -171,7 +171,8 @@ theorem exists_thresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] [Conne
       ((eventually_mul_le_nhdsGT (5 / 2 * (L : ℝ) ^ 2) (lt_min (lt_min (lt_min S.K.a₁v_pos hcb) (lt_min S.cr_pos S.cd_pos)) S.cs_pos)).and
       ((eventually_mul_le_nhdsGT S.O.C₁₂ (lt_min hcb (lt_min (by positivity : 0 < a₈ / 8) S.hr.pos))).and ((eventually_mul_le_nhdsGT (5 / 2) (meanTransportConst_pos (G := G) S.hr.pos hLn)).and
       ((eventually_mul_le_nhdsGT 1 S.B.c_bc_pos).and ((eventually_mul_le_nhdsGT (7 / 6 * (1 + 2 * (L : ℝ) ^ 3 * unitConst S.r L) * (8 / 3 + 2 * K₂)) hmv).and
-      ((eventually_mul_le_nhdsGT ((2 + 4 * (L : ℝ) ^ 3 * unitConst S.r L) * (8 / 3 + 2 * K₂)) huf).and (eventually_mul_le_nhdsGT ct (by norm_num : (0 : ℝ) < 1 / 2))))))))))).and self_mem_nhdsWithin)).exists
+      ((eventually_mul_le_nhdsGT ((2 + 4 * (L : ℝ) ^ 3 * unitConst S.r L) * (8 / 3 + 2 * K₂)) huf).and (eventually_mul_le_nhdsGT ct (by norm_num : (0 : ℝ) < 1 / 2))))))))))).and
+    (((eventually_mul_le_nhdsGT ((L : ℝ) ^ e * (Kτ * Kα + 1)) hrepdl).and (eventually_mul_le_nhdsGT (S.Crep * (Kτ * Kα + 1)) hᾱ₀)).and self_mem_nhdsWithin))).exists
   have hτ : 0 < τ := hτ
   rw [one_mul] at t2 t12 t17
   have hτf : 4 * (τ / f) ≤ r₀ := (mul_le_mul_of_nonneg_left (div_le_self hτ.le hf1) (by norm_num)).trans t1
@@ -190,6 +191,7 @@ theorem exists_thresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] [Conne
       ᾱ₀_le := hroom₀.trans (by rw [mul_one]; have h := mul_le_mul_of_nonneg_right hcD4 hr₀0.le; linarith only [h]), ᾱ₁_le := hroom₁, ᾱ_min := (min_le_left _ _).trans hroom₀, κ₀_gt := hκ₀, third₀ := hτf, third₁ := hτf
       fR_pos := one_pos, f_fR := hf2, one_le_f := hf1, one_le_Cα := hCα, radii_step := by rw [← hn₀]; exact hcρs, Cα_le := hCαα, f_Crm := hfC, fR_small := by rw [one_mul]; exact t2, Kτ_eq := hKτ, root_le := t3
       rep_le := ⟨by rw [pe]; exact t4, by rw [← two_mul]; exact le_trans (le_of_eq (by ring)) t5, by rw [pe]; exact t6, by rw [← mul_assoc]; exact t7, by rw [← two_mul]; exact le_trans (le_of_eq (by ring)) t8, by rw [← mul_assoc]; exact t9, by rw [pe]; exact t10⟩
+      explicitRep_le := ⟨le_trans (le_of_eq (by ring)) t21, le_trans (le_of_eq (by ring)) t22⟩
       Kε_ge := le_rfl, cmv_pos := one_pos, cρ_le := hcρ1, E₀c_ge := hE₀c ▸ le_max_right _ _, B₀_ge := hB₀.ge, Kα_pos := hKα0, Kα_ge := hKα.ge, τ_pos := hτ, τ_le_c₈ := t11, τ_small := t12, τ_εmax := t13, τ_data := t14, τ_dev := t15, τ_mean := t16
       τ_cbc := t17, a₈_le := ha₈, A₁_le := hA, K₁_nonneg := hK₁, K₁_le := hK₁1, K₂_ge := hK₂.ge, B₀_pos := hB₀0, Rm_ge := hR50, Rm_tail := R1, Rm_field := R2, Rm_const := R3
       mv_ge := by rw [← mul_assoc]; exact t18, coord := by rw [← mul_assoc]; exact t19, mv_le := m1, mv_lt := m2.trans_lt (half_lt_self hX1)

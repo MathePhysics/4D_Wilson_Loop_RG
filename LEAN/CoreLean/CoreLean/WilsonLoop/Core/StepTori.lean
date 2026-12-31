@@ -155,9 +155,9 @@ theorem step_density_tori (G : GaugeGroup N) [CompactSpace G.carrier] [Connected
     ∀ (C : CubeSystem) (s : StepNumbers), s.IsAdmissible { D with γ := γ, γ_pos := hγ } C → C.L = L → C.eM = e → C.eM₂ = e₂ → 20 * C.M * C.L ^ C.k < C.size →
       (∀ i ≤ C.k, 516 * C.M * C.R i * C.L ^ i ≤ C.size) → s.κs ≤ 1 / 4 →
     ∀ ℓr : ∀ m, C.mT ≤ m → ℝ, (∀ m h, (C.M : ℝ) ≤ ℓr m h ∧ ℓr m h ≤ Lattices.ellT C.L m) → ∀ 𝓕 : ∀ m h, RelicClasses N (C.onTorus m h),
-    ∀ (op : ℕ → ROperationParams) (s₀ : ℝ),
+    ∀ (op : ℕ → ROperationParams) (s₀ : ℝ) (nb : BaseNumbers),
     ∃ Φ : ∀ m (h : C.mT ≤ m), StepFrame (C.onTorus m h) G, (∀ m h, (Φ m h).IsFor s κ κ₀ E₀c cθ ch ∧ (Φ m h).c.HasMinimiser Kₘ eMc ∧ (Φ m h).ℓr = ℓr m h ∧ (Φ m h).Sp.relicFamilies = 𝓕 m h ∧
-      (Φ m h).c.op = op ∧ (Φ m h).c.boxSmallness = s₀ ∧
+      (Φ m h).c.op = op ∧ (Φ m h).c.boxSmallness = s₀ ∧ (Φ m h).nb = nb ∧
       (∀ q, (Φ m h).Sp.relicNumber q = relicCount (C.onTorus m h) s.ĝ q.1) ∧
       ∀ Rf, (Φ m h).IsStepDensity Rf (Density.initial (C := C.onTorus m h) (G := G) s.g) ∧ (Φ m h).IsSymmetric Rf (Density.initial (C := C.onTorus m h) (G := G) s.g)) ∧
       ∀ {n : ℕ} (hk : n < C.k), ∃ K : StepConsts G, ∀ (Rf : ∀ m h j (hj : j ≤ C.k), RTermFamily N ((C.onTorus m h).pi j hj)) (ϱ : ∀ m (h : C.mT ≤ m), Density (C.onTorus m h) G n),
@@ -177,10 +177,10 @@ theorem step_density_tori (G : GaugeGroup N) [CompactSpace G.carrier] [Connected
   refine ⟨e₂, cA, hcA, fun D h1 h2 h3 h4 h5 b hb => ?_⟩
   obtain ⟨E₀c, cθ, ch, γ₅, k1, k2, k3, k4, H⟩ := H D h1 h2 h3 h4 h5 b hb
   refine ⟨E₀c, cθ, ch, min γ₅ (1 / 2), k1, k2, k3, lt_min k4 (by norm_num),
-      fun γ hγ hγ₅ C s hs a1 a2 a3 a4 a5 a6 ℓr hℓ 𝓕 op s₀ => ?_⟩
-  obtain ⟨Φ, hΦ, H𝒲⟩ := H γ hγ (hγ₅.trans (min_le_left _ _)) C s hs a1 a2 a3 a4 a5 a6 ℓr hℓ 𝓕 op s₀
+      fun γ hγ hγ₅ C s hs a1 a2 a3 a4 a5 a6 ℓr hℓ 𝓕 op s₀ nb => ?_⟩
+  obtain ⟨Φ, hΦ, H𝒲⟩ := H γ hγ (hγ₅.trans (min_le_left _ _)) C s hs a1 a2 a3 a4 a5 a6 ℓr hℓ 𝓕 op s₀ nb
   refine ⟨Φ, fun m h => ⟨(hΦ m h).1, (hΦ m h).2.1, (hΦ m h).2.2.1, (hΦ m h).2.2.2.1,
-      (hΦ m h).2.2.2.2.1, (hΦ m h).2.2.2.2.2.1, (hΦ m h).2.2.2.2.2.2, fun Rf => ?_⟩, fun {n} hk => ?_⟩
+      (hΦ m h).2.2.2.2.1, (hΦ m h).2.2.2.2.2.1, (hΦ m h).2.2.2.2.2.2.1, (hΦ m h).2.2.2.2.2.2.2, fun Rf => ?_⟩, fun {n} hk => ?_⟩
   · have e1 := (hΦ m h).1.s_eq
     rw [← e1]
     exact ⟨isStepDensity_initial (C := C.onTorus m h) (Φ m h) Rf, isSymmetric_initial (C := C.onTorus m h) (Φ m h) Rf⟩

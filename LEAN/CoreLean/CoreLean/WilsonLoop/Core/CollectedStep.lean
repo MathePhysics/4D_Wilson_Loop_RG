@@ -50,13 +50,13 @@ theorem HasSmallMinimisers.mem_orbitOver (G : GaugeGroup N) {hG : G.LieInput} (h
   refine ⟨ε, hε, fun W hW Z hZ => ?_⟩
   obtain ⟨W₁, w, hw, rfl, hW₁, hrep⟩ := H W hW
   have hWG : ∀ μ x, W₁ μ x ∈ G.carrier := hW₁.elim fun B' h => h.2.2.1.1
-  obtain ⟨rt, hrt, hP⟩ := h𝓡 W₁ (hW₁.mono (min_le_left _ _))
+  obtain ⟨rt, hrt, hP, hrW⟩ := h𝓡 W₁ (hW₁.mono (min_le_left _ _))
   have hb : IsBelow rt.P (n + 1) (fun _ => univ) Z := by
     rw [hP]
     exact ⟨le_rfl, rfl, fun _ _ => subset_rfl, fun _ _ => subset_rfl, subset_univ Z⟩
   have hR1 : rt.P.restrict (n + 1) (fun _ => univ) Z = ⟨n + 1, fun _ => univ, Z, W₁, current (aC 𝒢.S) hG W₁, W₁⟩ := by rw [hP]; rfl
   obtain ⟨F, -, hF⟩ := exists_joined_of_real (Q := 𝒢.Q) (ρ := ρ) (c := c) (𝓡 := 𝓡) hComplex hn.valid hn.scale hn.torus hrt hb
-    (fun _ _ _ _ => mem_univ _) ⟨rfl, fun _ _ _ _ _ _ => mem_univ _⟩ (by rw [hP]; exact hWG) (by rw [hP])
+    (fun _ _ _ _ => mem_univ _) ⟨rfl, fun _ _ _ _ _ _ => mem_univ _⟩ (by rw [hP]; exact hWG) (by rw [hP]) (by rw [hP]; exact hrW)
     (by rw [hP]; exact fun μ x => current_mem_lie hG (SequenceAverages.a0 𝒢.S) hWG μ x)
     (by rw [hP]; exact hE2 W₁ (hW₁.mono (min_le_right _ _)) (n + 1) le_rfl _ Z) (by rw [hP]; exact hrep (n + 1) (Nat.succ_pos n) le_rfl Z hZ) hn.α₀_le hn.α₁_le
   rw [hR1] at hF

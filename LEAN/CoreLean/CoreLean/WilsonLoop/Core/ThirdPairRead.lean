@@ -148,12 +148,15 @@ theorem IsReadPair.mem_oldTerm (hθ : ∀ m, 0 ≤ Φ.θmv m) {ℓ : Label C n} 
 `j = n`. -/
 def readSize (n j : ℕ) : PairSize := if j < n then .strict else .large
 
+/-- The relic regions near whose anchors the pair of the third configuration leaves the room of a rotation: those of the term if `j < n`, and none if `j = n`, where the terms are defined on the larger set without a condition on a room (`CoreTerm.IsDefinedLast`). -/
+def readRegions (n j : ℕ) (𝒬 : Finset (ℕ × Finset (Site C.size))) : Finset (ℕ × Finset (Site C.size)) := if j < n then 𝒬 else ∅
+
 variable (Φ) in
 /-- **The terms of the old action with their sets in `Y₁` read the configuration `R`** (Core, `prop:chain-membership`(iii), `prop:membership-operation`), where the set of a term is its support if it is a
 boundary term or a relic term, its set `X^{∼w}` if it is an `𝐑`-term, and its domain if it is a regular term. -/
 structure ReadsOldTerms (t : CoreTerm C G n) (hn : n ≤ Φ.D₀.toSeqDom.k) (Y₁ : Finset (Site C.size)) (R : Config N C.size) : Prop where
   boundary : ∀ i ∈ TermAction.bdSet t.label Φ.D₀ hn, (t.familyData Φ.D₀ hn i).B.support (t.familyData Φ.D₀ hn i).X ∩ t.label.support ⊆ Y₁ →
-    Φ.IsReadPair t.label (readSize n (t.familyData Φ.D₀ hn i).j) (t.familyData Φ.D₀ hn i).regions (t.familyData Φ.D₀ hn i).j ((t.familyData Φ.D₀ hn i).B.support (t.familyData Φ.D₀ hn i).X) R
+    Φ.IsReadPair t.label (readSize n (t.familyData Φ.D₀ hn i).j) (readRegions n (t.familyData Φ.D₀ hn i).j (t.familyData Φ.D₀ hn i).regions) (t.familyData Φ.D₀ hn i).j ((t.familyData Φ.D₀ hn i).B.support (t.familyData Φ.D₀ hn i).X) R
   rTerm : ∀ i ∈ t.action.rIdx t.label Φ.D₀ hn, (t.action.R i.1 ((Nat.lt_succ_iff.1 i.1.2).trans hn)).sites i.2 ⊆ Y₁ →
     Φ.IsReadPair t.label (readSize n i.1) ∅ i.1 ((t.action.R i.1 ((Nat.lt_succ_iff.1 i.1.2).trans hn)).sites i.2) R
   regular : ∀ j (hj : j ≤ n), 1 ≤ j → ∀ X : Finset (C.pi j (hj.trans hn)).Idx, IsConn X → (C.pi j (hj.trans hn)).unionSites X ⊆ t.label.innerΛ j (hj.trans hn) → (C.pi j (hj.trans hn)).unionSites X ⊆ Y₁ →
@@ -175,10 +178,10 @@ theorem ReadsOldTerms.mem_boundary {t : CoreTerm C G (n + 1)} {hn : n + 1 ≤ Φ
         ((t.familyData Φ.D₀ hn i).fam Φ.D₀ Φ.c lam).domain (t.familyData Φ.D₀ hn i).X fl p := by
   have h1 := h.boundary i hi hY
   by_cases hj : (t.familyData Φ.D₀ hn i).j < n + 1
-  · rw [readSize, ite_eq_left hj] at h1
+  · rw [readSize, readRegions, ite_eq_left hj, ite_eq_left hj] at h1
     obtain ⟨lam, hlam, hd⟩ := hold i hi
     exact ⟨lam, hlam, fun fl hfl hreal p r b hr hrad hb => h1.mem_oldTerm hθ rfl rfl ((isDefinedAt_iff t Φ.c Φ.D₀ hn Φ.Q₀ Φ.ρ Φ.roots Φ.Da Φ.θmv Φ.τr _ i lam).1 hd) hfl hreal p hr hrad hb⟩
-  · rw [readSize, ite_eq_right hj] at h1
+  · rw [readSize, readRegions, ite_eq_right hj, ite_eq_right hj] at h1
     rcases i with i | q
     · obtain ⟨j, X, hX, rfl⟩ := exists_of_mem_bdSet_inl hi
       obtain rfl : j = Fin.last n := Fin.ext (le_antisymm (Nat.lt_succ_iff.1 j.2) (Nat.le_of_succ_le_succ (not_lt.1 hj)))

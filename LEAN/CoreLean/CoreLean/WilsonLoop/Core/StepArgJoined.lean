@@ -173,7 +173,7 @@ theorem exists_represents_of_formed (hc : G.carrier ≤ G.complexified) (hρ : �
     {u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.carrier) :
     ∃ x : RepArgs N (SequenceAverages.N0 S) i, x.Represents G (aC S) W ((t.gauge u).normal W Rb) ∧ IsStepArg hG S Yt Ys Q.βd t₀ (2 * ν₁) γ₀ x.U x.A x.K x.ψ x.p ∧
       ∀ μ y, y ∈ bondsOf (RetainedSmallField.fineSet S P.X) μ → x.U μ y = P.U.gauge u μ y ∧ x.A μ y = Ad (u y) (F.A μ y) := by
-  obtain ⟨⟨r, tw, R, hF⟩, hE'⟩ := hP
+  obtain ⟨⟨r, tw, R, hF, -⟩, hE'⟩ := hP
   have hE := ExplicitConditions.of_setDomains hE'
   have hd : ∀ l ≤ P.j, ρ.factor s P.j l ≤ 1 := fun l hl => (hρ.factor_mem s hl).2
   have hCJ : 0 ≤ ρ.CJ := by linarith only [hρ.one_le_CJ]

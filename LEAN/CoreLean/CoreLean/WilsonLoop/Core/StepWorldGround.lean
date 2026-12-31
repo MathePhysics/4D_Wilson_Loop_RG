@@ -162,6 +162,7 @@ structure GroundStage {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpac
   (croot Kroot crep₅ crepdl Crep crep cgau Cgau ccls cag : ℝ)
   roots : RootsHold hG R₀.L croot Kroot
   reps : RepHold hG R₀.L P₀ mB (21 * R₀.L) crep₅ crepdl Crep crep
+  explicitReps : ExplicitRepHold hG R₀.L P₀ mB (21 * R₀.L) crep₅ crepdl Crep crep
   margin : MarginGaugesHold hG R₀.L mB (21 * R₀.L) cgau Cgau
   hasClass : ClassHolds R₀.L P₀ ccls
   cag_pos : 0 < cag
@@ -304,7 +305,16 @@ theorem exists_groundStage {G : GaugeGroup N} [CompactSpace G.carrier] [Connecte
   obtain ⟨q, HS⟩ := HS ν v1 v2 v3 v4 v5 v6.ge
   -- the radii of the classes, and the moves
   obtain ⟨croot, Kroot, y1, y2, y3⟩ := exists_stepRoots hG hGc hcc R₀.L R₀.three_le_L
-  obtain ⟨crep₅, crepdl, Crep, crep, y4⟩ := exists_currentPair_rep G hG hGc conn hcc R₀ h28 P₀ hP₀ hSize hBox
+  obtain ⟨crep₅, crepdl, Crep, crep, y4, y4'⟩ : ∃ crep₅ crepdl Crep crep : ℝ, RepHold hG R₀.L P₀ mB (21 * R₀.L) crep₅ crepdl Crep crep ∧ ExplicitRepHold hG R₀.L P₀ mB (21 * R₀.L) crep₅ crepdl Crep crep := by
+    obtain ⟨a₁, a₂, a₃, a₄, h⟩ := exists_currentPair_rep G hG hGc conn hcc R₀ h28 P₀ hP₀ hSize hBox
+    obtain ⟨b₁, b₂, b₃, b₄, h'⟩ := exists_explicit_rep G hG hGc conn hcc R₀ h28 P₀ hP₀ hSize hBox
+    have h : RepHold hG R₀.L P₀ mB (21 * R₀.L) a₁ a₂ a₃ a₄ := h
+    have h' : ExplicitRepHold hG R₀.L P₀ mB (21 * R₀.L) b₁ b₂ b₃ b₄ := h'
+    have p1 := lt_min h.1 h'.1
+    have p2 := lt_min h.2.1 h'.2.1
+    have p4 := lt_min h.2.2.2.1 h'.2.2.2.1
+    exact ⟨min a₁ b₁, min a₂ b₂, max a₃ b₃, min a₄ b₄, h.mono p1 (min_le_left _ _) p2 (min_le_left _ _) (le_max_left _ _) p4 (min_le_left _ _),
+      h'.mono p1 (min_le_right _ _) p2 (min_le_right _ _) (le_max_right _ _) p4 (min_le_right _ _)⟩
   obtain ⟨cgau, Cgau, y5⟩ := Label.exists_layerGauges_of_margin (R₀ := 27) hG h28 R₀.L_odd hSize hBox
   obtain ⟨ccls, y6⟩ := exists_hasClass hG conn R₀ P₀ hP₀ hLh hh hpg
   obtain ⟨cag, y7, y8⟩ := exists_agreeAt G hG hGc conn R₀ P₀ hP₀
@@ -321,7 +331,7 @@ theorem exists_groundStage {G : GaugeGroup N} [CompactSpace G.carrier] [Connecte
       cGam_le := hFa.cGam_le_bound.trans (min_le_left _ _), cGam_F := hFa.cGam'_le.trans (hFa.cGam_le_bound.trans ((min_le_right _ _).trans (min_le_right _ _))), a₆_pos := ha₆, b_pos := hb, C₁₈_pos := hC₁₈
       εBF_pos := hεBF, Ct_pos := hCt, Cs_ge := hCs, reference := ⟨ha, hb', hc, hCt, hCs, hPol, hCov, hInf⟩, stepData := hSD, crl_pos := hcrl, cΓ_pos := hcΓ, cs_pos := hcs, γ₀_pos := hγ₀, ν_β := v1, βd_le := by rw [v1, hβb]; norm_num
       ν_ϱ := v6, ν_pairs := Hν, small := HS
-      croot := croot, Kroot := Kroot, crep₅ := crep₅, crepdl := crepdl, Crep := Crep, crep := crep, cgau := cgau, Cgau := Cgau, ccls := ccls, cag := cag, roots := ⟨y1, y2, y3⟩, reps := y4, margin := y5, hasClass := y6
+      croot := croot, Kroot := Kroot, crep₅ := crep₅, crepdl := crepdl, Crep := Crep, crep := crep, cgau := cgau, Cgau := Cgau, ccls := ccls, cag := cag, roots := ⟨y1, y2, y3⟩, reps := y4, explicitReps := y4', margin := y5, hasClass := y6
       cag_pos := y7, agree := y8, reads := exists_stepRead hGc conn h28 hP₀ hSize hBox hLh hh hpg
       c₀ := min c₀ (min (1 / 2) (r / 2)), C₀ := C₀, Cb := Cb, c5' := c5', B2' := B2', cw := cw, Cw := Cw, mP := mP, mW := mW, md := md, R₂ := R₂w, Nw := Nw
       exp_adm := hexp _ (by omega), exp_parts := hexp _ (by omega), exp_weight := hexp _ (by omega), moves := M.mono hc₀ (min_le_left _ _), c₀_le := (min_le_right _ _).trans (min_le_left _ _)

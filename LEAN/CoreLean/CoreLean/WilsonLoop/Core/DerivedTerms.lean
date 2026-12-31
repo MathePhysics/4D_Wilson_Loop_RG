@@ -262,7 +262,7 @@ theorem JoinedToReal.move_deep (hComplex : G.carrier ≤ G.complexified) (hL : 2
   refine h.move_explicit (Q := Q) (ρ := ρ.const r₀ r₁ c) (n := m) hρ h.mem.separated.zero (fun p' hp' => ⟨_, fun i => layerFactorPlus_le_one
     (by linarith only [hρ.half_le]) hρ.lt_one.le hρ.β_nonneg (by linarith only [hρ.β_le]) _ i, hp'.forms⟩) (by rw [h.mem.set]; exact hX) hA
     fun p' hp' _ e2 _ e4 B φ hB => ?_
-  obtain ⟨r, tw, R, hF⟩ := hp'.formed
+  obtain ⟨r, tw, R, hF, hBf⟩ := hp'.formed
   have hm' : m < p'.1.j := by rw [hp'.scale]; exact hm
   have hX' : X ⊆ p'.1.X := by rw [hp'.set]; exact hX
   rw [← e4] at hB
@@ -283,7 +283,7 @@ theorem JoinedToReal.move_deep (hComplex : G.carrier ≤ G.complexified) (hL : 2
     hρ.growth₀ hρ.growth₁ le_rfl hρ.one_le_CJ hρ.one_le_Cα hρ.c_nonneg hρ.ρ₀_le (hρ.step.trans_eq (sub_zero _).symm) hρ.small hq hB.form_mem hB.form
     hB.fun_mem hB.fun_sup hB.fun_holder
   simp only [zero_mul, sub_zero] at h5
-  exact ⟨⟨r, false, _, h1⟩, (h2.mono hρ (.inr rfl) h1.label.1 h1.label.2).1, h5.mono Q.βd_pos.le h1.label.1 h1.label.2
+  exact ⟨⟨r, false, _, h1, hBf.mono rfl hX' rfl rfl⟩, (h2.mono hρ (.inr rfl) h1.label.1 h1.label.2).1, h5.mono Q.βd_pos.le h1.label.1 h1.label.2
     (fun i _ => hρ.le_large .strict m i) hρ.ρ₀_nonneg hρ.ρ₁_nonneg hCJ, h3, ⟨hp'.separated.zero, fun i hi => hp'.separated.sep i (hi.trans hm')⟩, rfl, rfl⟩
 
 end Move

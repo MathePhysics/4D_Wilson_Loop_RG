@@ -269,9 +269,9 @@ theorem PairFam.IsFormed.movesOver {f : X.PairFam Z} {P : OldRTerms hG 𝒢.S �
     (fun y hy => (hnum y hy).trim hN) fun y hy H hH hb => ?_
   · have ha := h.holo y hy
     exact ⟨fun μ x hx => ha.A μ x ⟨hs' hx.1, hs' hx.2⟩, fun μ ν x hne hx => ha.K μ ν x hne (RetainedSmallField.plaqIn_mono 𝒢.S hs' hx),
-      fun x hx => ha.ψ x (hs' hx), fun μ x hx => ha.p μ x (isInteriorBond_mono hs' hx)⟩
+      fun x hx => ha.ψ x (hs' hx), fun μ x hx => ha.p μ x (isInteriorBond_mono hs' hx), fun μ x hx => ha.base μ x ⟨hs' hx.1, hs' hx.2⟩⟩
   · exact ⟨fun μ x hx => hr.A μ x ⟨hs' hx.1, hs' hx.2⟩, fun μ ν x hne hx => hr.K μ ν x hne (RetainedSmallField.plaqIn_mono 𝒢.S hs' hx),
-      fun x hx => hr.ψ x (hs' hx), fun μ x hx => hr.p μ x (isInteriorBond_mono hs' hx)⟩
+      fun x hx => hr.ψ x (hs' hx), fun μ x hx => hr.p μ x (isInteriorBond_mono hs' hx), fun μ x hx => hr.base μ x ⟨hs' hx.1, hs' hx.2⟩⟩
   · show max a₁ a₀ / 𝒢.S.L < mv.tJ / 4
     have hL : (0 : ℝ) < 𝒢.S.L := by exact_mod_cast 𝒢.S.Lpos
     rw [div_lt_iff₀ hL]
@@ -409,7 +409,7 @@ theorem PairFam.IsFormed.push {f : X.PairFam Z} {P : OldRTerms hG 𝒢.S 𝒢.st
     fun y hy => m.rep_map hGc hconn hP₀ hh hPG H.ϱ_le H.mc_le hZ hBr hR.pos₀ hR.pos₁ hc0 hc1 (hf.rep y hy), fun y hy => ?_, hf.real.mono fun r hr => ?_,
     fun y hy i' hi' hiZ' H' hH' hb' => ?_⟩
   · have ha := hf.holo y hy
-    refine ⟨fun μ' y' hx => ?_, fun μ' ν' y' hne hx => ?_, fun y' hx => ?_, fun μ' y' hx => ?_⟩
+    refine ⟨fun μ' y' hx => ?_, fun μ' ν' y' hne hx => ?_, fun y' hx => ?_, fun μ' y' hx => ?_, fun _ _ _ => analyticAt_const⟩
     · obtain ⟨μ, x, rfl, rfl⟩ := hsurj μ' y'
       rw [show (fun z => ((f.push m hZ).forms z).A (g.σ μ) (g.e x)) = fun z => (f.forms z).A μ x from funext fun z => (hform z).1 μ x]
       exact ha.A μ x ((symm_bond g hfine).1 hx)
@@ -423,7 +423,7 @@ theorem PairFam.IsFormed.push {f : X.PairFam Z} {P : OldRTerms hG 𝒢.S 𝒢.st
     · obtain ⟨μ, x, rfl, rfl⟩ := hsurj μ' y'
       rw [show (fun z => ((f.push m hZ).forms z).p (g.σ μ) (g.e x)) = fun z => (f.forms z).p μ x from funext fun z => (hform z).2.2.2 μ x]
       exact ha.p μ x ((symm_interior g hfine).1 hx)
-  · refine ⟨fun μ' y' hx => ?_, fun μ' ν' y' hne hx => ?_, fun y' hx => ?_, fun μ' y' hx => ?_⟩
+  · refine ⟨fun μ' y' hx => ?_, fun μ' ν' y' hne hx => ?_, fun y' hx => ?_, fun μ' y' hx => ?_, fun _ _ _ => G.zero_mem_lie⟩
     · obtain ⟨μ, x, rfl, rfl⟩ := hsurj μ' y'
       rw [(hform r).1 μ x]
       exact hr.A μ x ((symm_bond g hfine).1 hx)

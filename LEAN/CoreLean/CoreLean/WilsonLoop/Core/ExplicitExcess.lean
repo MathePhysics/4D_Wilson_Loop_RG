@@ -113,6 +113,66 @@ theorem layerFactor_mul_add_le (hL : 28 ≤ S.L) {θ β : ℝ} (hθ : 0 ≤ θ) 
       rw [layerFactorPlus, ← hκ]
       linarith only [h₁, h₅, h₆, h₇, h₈, h₉]
 
+/-- **The layer factors with a room** (Core, `prop:membership-chain`): in `layerFactor_mul_add_le` for a scale `j < n` the factor can be taken `θc_{j,i} - ⅛θβ2^{-(n-i)}`. -/
+theorem layerFactor_mul_add_le_room (hL : 28 ≤ S.L) {θ β : ℝ} (hθ : 0 ≤ θ) (hθ₁ : θ ≤ 1) (hβ₀ : 0 ≤ β) (hβ : β ≤ 1 / 4) {i m : ℕ} (hij : i ≤ j) (hjn : j < n) (him : i ≤ m) {r : ℕ → ℝ} (hr : ∀ i, 0 ≤ r i) (hgr : RadiusGrowth r) {t : ℝ}
+    (ht : i = m → t ≤ min (β * θ / 2) ((1 - θ) * (1 - β)) * 2⁻¹ ^ (n - m) * r m) (ht' : i < m → t ≤ min (β * θ / 2) ((1 - θ) * (1 - β)) * r i) :
+    sp S.L S.k i / sp S.L S.k m * (θ * layerFactor β n m * r m) + t ≤ (θ * layerFactor β j i - θ * β / 8 * 2⁻¹ ^ (n - i)) * r i := by
+  have hi := Lattices.sp_pos (k := S.k) S.Lpos i
+  obtain ⟨κ, hκ⟩ : ∃ κ, κ = min (β * θ / 2) ((1 - θ) * (1 - β)) := ⟨_, rfl⟩
+  have hκ₁ : κ ≤ β * θ / 2 := hκ ▸ min_le_left _ _
+  have hβθ : 0 ≤ β * θ := mul_nonneg hβ₀ hθ
+  rw [← hκ] at ht ht'
+  have hp₀ : (0 : ℝ) ≤ 2⁻¹ ^ (n - i) := by positivity
+  obtain rfl | hlt := him.eq_or_lt
+  · have h₁ := ht rfl
+    rw [div_self hi.ne', one_mul]
+    have hp : (2 : ℝ)⁻¹ ^ (n - i) ≤ 2⁻¹ * 2⁻¹ ^ (j - i) := by
+      rw [← pow_succ']
+      exact pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
+    have h₂ : κ * 2⁻¹ ^ (n - i) ≤ θ * layerFactor β j i - θ * β / 8 * 2⁻¹ ^ (n - i) - θ * layerFactor β n i := by
+      have h₃ := mul_le_mul_of_nonneg_right hκ₁ hp₀
+      have h₄ := mul_le_mul_of_nonneg_left hp hβθ
+      have h₅ := mul_nonneg hβθ hp₀
+      simp only [layerFactor]
+      linarith only [h₃, h₄, h₅]
+    have h₃ := mul_le_mul_of_nonneg_right h₂ (hr i)
+    linarith only [h₁, h₃]
+  · have h₁ := ht' hlt
+    -- the change of the unit against the growth of the radii
+    obtain ⟨s, hs⟩ : ∃ s, m = i + (s + 1) := ⟨m - i - 1, by omega⟩
+    have hL' : (28 : ℝ) ≤ S.L := by exact_mod_cast hL
+    have h₄ : sp S.L S.k i / sp S.L S.k m * r m ≤ 1 / 2 * r i := by
+      have esp : sp S.L S.k m = sp S.L S.k i * (S.L : ℝ) ^ (s + 1) := by
+        rw [hs]; simp only [sp]; rw [pow_add]; ring
+      have h₂ := hgr i m hlt
+      rw [show m - i = s + 1 by omega] at h₂
+      have h₃ : 2 * (2 : ℝ) ^ (s + 1) ≤ (S.L : ℝ) ^ (s + 1) := by
+        have a₁ : (14 : ℝ) ^ (s + 1) * 2 ^ (s + 1) ≤ (S.L : ℝ) ^ (s + 1) := by
+          rw [← mul_pow]; exact pow_le_pow_left₀ (by norm_num) (by linarith only [hL']) _
+        have a₂ : (2 : ℝ) ≤ 14 ^ (s + 1) := le_trans (by norm_num) (le_self_pow₀ (by norm_num : (1 : ℝ) ≤ 14) (by omega))
+        exact (mul_le_mul_of_nonneg_right a₂ (by positivity)).trans a₁
+      rw [esp, div_mul_cancel_left₀ hi.ne', inv_mul_le_iff₀ (by positivity)]
+      have h₅ := mul_le_mul_of_nonneg_right h₃ (hr i)
+      have h₆ : 0 ≤ (2 : ℝ) ^ (s + 1) * r i := mul_nonneg (by positivity) (hr i)
+      linarith only [h₂, h₅, h₆]
+    have hq : 0 ≤ sp S.L S.k i / sp S.L S.k m * r m := mul_nonneg (div_pos hi (Lattices.sp_pos S.Lpos m)).le (hr m)
+    have hc₁ : θ * layerFactor β n m ≤ θ := mul_le_of_le_one_right hθ (layerFactor_le_one hβ₀ n m)
+    have hc₀ : 3 / 4 ≤ layerFactor β j i := by
+      have : 0 ≤ β * 2⁻¹ ^ (j - i) := by positivity
+      simp only [layerFactor]
+      linarith only [this, hβ]
+    have h₅ : sp S.L S.k i / sp S.L S.k m * (θ * layerFactor β n m * r m) ≤ θ * (1 / 2 * r i) := by
+      calc _ = θ * layerFactor β n m * (sp S.L S.k i / sp S.L S.k m * r m) := by ring
+        _ ≤ θ * (sp S.L S.k i / sp S.L S.k m * r m) := mul_le_mul_of_nonneg_right hc₁ hq
+        _ ≤ _ := mul_le_mul_of_nonneg_left h₄ hθ
+    have h₆ : κ ≤ θ * (1 / 8) := hκ₁.trans (by linarith only [mul_le_mul_of_nonneg_right hβ hθ])
+    have h₇ : θ * β / 8 * 2⁻¹ ^ (n - i) ≤ θ * (1 / 32) := by
+      have h₈ : θ * β / 8 * 2⁻¹ ^ (n - i) ≤ θ * β / 8 := mul_le_of_le_one_right (by linarith only [hβθ]) (pow_le_one₀ (by norm_num) (by norm_num))
+      exact h₈.trans (by linarith only [mul_le_mul_of_nonneg_left hβ hθ])
+    have h₈ : θ * (1 / 2) + κ ≤ θ * layerFactor β j i - θ * β / 8 * 2⁻¹ ^ (n - i) := by linarith only [h₆, h₇, mul_le_mul_of_nonneg_left hc₀ hθ, hθ]
+    have h₉ := mul_le_mul_of_nonneg_right h₈ (hr i)
+    linarith only [h₁, h₅, h₉]
+
 /-- **The explicit conditions with an excess** (Core, `prop:membership-chain`, "The layer factors" and "The quantities and their excesses").  Let the pair `(𝐔, 𝐉)` satisfy the explicit conditions for the scale
 `n` on `Y`, for the domains `Ω`, with the factors `d₁`.  Let `X ⊆ Y`, and let `Ω'` be domains with the scale `j` whose layer index `i` at a site of `X` is at most the layer index `m` for `Ω`.  Let `V = e^{ia₀A''}U`
 over the same gauge field `U`, let its plaquettes differ from those of `𝐔` by at most `E₀(i, x)(a₀/a_i)²`, let `A''` with its first differences differ from `A'` by at most `E₁(i, x)` in the unit `a_i`, and let

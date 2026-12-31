@@ -74,14 +74,14 @@ theorem exists_quint_mem_derivedOver (hGc : IsClosed G.mats) (hconn : IsConnecte
     obtain ⟨⟨j', Ω', X', Ub', J', U'⟩, F'⟩ := p'
     dsimp only at e1 e2 e3 e4
     subst e1 e2 e3 e4
-    obtain ⟨⟨r, tw, R, hin⟩, hE⟩ := hp'
+    obtain ⟨⟨r, tw, R, hin, hBf⟩, hE⟩ := hp'
     have key : ∀ {t t' : ℕ → ℝ}, (∀ i ≤ j', t i ≤ t' i) → LayerLe (S := S) (fun _ => Set.univ) (fun _ => Set.univ) j' j' X' t t' := fun {t t'} ht x _ l m hl hm => by
       obtain rfl := (inLayer_le le_rfl (fun _ _ => subset_rfl) (fun _ _ => subset_rfl) hl hm).antisymm (inLayer_le le_rfl (fun _ _ => subset_rfl) (fun _ _ => subset_rfl) hm hl)
       exact ⟨le_rfl, fun k _ T _ hT => hT.trans (ht l hl.le)⟩
     have hf : ∀ i ≤ j', 0 ≤ ρ.factor .large j' i := fun i hi => by linarith only [(hρ.factor_mem .large hi).1]
     have k₀ : ∀ i ≤ j', ρ.factor .large j' i * ρ.ρ₀ i ≤ ρ.factor .large j' i * r₀ := fun i hi => mul_le_mul_of_nonneg_left (hr₀ i hi) (hf i hi)
     exact
-      { formed := ⟨r, tw, _, .third hin ⟨le_rfl, rfl, fun _ _ => subset_rfl, fun _ _ => subset_rfl, subset_rfl⟩⟩
+      { formed := ⟨r, tw, _, .third hin ⟨le_rfl, rfl, fun _ _ => subset_rfl, fun _ _ => subset_rfl, subset_rfl⟩, hBf⟩
         gauges := layerGauges_trivial (zero_le_one.trans Q.one_le_Br) fun _ => mul_nonneg zero_le_one ((h0 0).le.trans (hr₀ 0 (Nat.zero_le _)))
         forms := hE.restrict Q.βd_pos.le rfl subset_rfl (key k₀) (key fun i hi => mul_le_mul_of_nonneg_left (hr₁ i hi) (hf i hi)) (key fun i hi =>
           mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right (hr₀ i hi) hCJ) (hf i hi))

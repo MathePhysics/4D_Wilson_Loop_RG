@@ -93,7 +93,7 @@ theorem StepWorld.exists_oldRTerms (𝒲 : StepWorld Φ) (hk : n < C.k) {ϱ : De
   have h2 := h1.trivTerm (hG := Φ.c.hG) (Q := Φ.Q₀) (ρ := Φ.ρ) (𝓡 := Φ.roots) (Y := i.dom) (j := i.1) (Ω := fun _ => univ) hX h1.sites_subset
     (fun P F hP hj hΩ hPX => (hfam i hi).defined.mem_pairSet (i := i) 𝒲.classes.le_L 𝒲.classes.valid h1 hX rfl (fun _ _ _ _ _ _ => mem_univ _) (fun _ _ _ _ => mem_univ _) P F hP hj hΩ hPX)
     𝒲.classes.complex 𝒲.classes.le_L hM 𝒲.classes.valid 𝒲.rn.ρ₀_pos 𝒲.rn.c_pos ((Nat.succ_le_of_lt hlt).trans hk.le) (k' := C.k)
-    (trivialRoot_mem_stepRoots Φ.c.hG (S := Φ.D₀.toSeqDom) le_rfl) ((Nat.succ_le_of_lt hlt).trans hk.le) rfl fun _ _ => subset_rfl
+    (trivialRoot_mem_stepRoots _ Φ.c.hG (S := Φ.D₀.toSeqDom) le_rfl) ((Nat.succ_le_of_lt hlt).trans hk.le) rfl fun _ _ => subset_rfl
   rw [𝒲.rn.β_eq] at h2
   exact ⟨_, StepRadii.trivWeights_le (S := Φ.D₀.toSeqDom) 𝒲.classes.valid 𝒲.rn.c_pos 𝒲.rn.c_le (lt_min (𝒲.rn.ρ₀_pos _) (𝒲.rn.ρ₀_pos _)) (min_le_left _ _) (min_le_right _ _) (hΛT i hi), h2⟩
 

@@ -137,7 +137,7 @@ theorem openClassData (h : Φ.HasClass) (hn : n ≤ C.k) (hRf : ∀ j (hj : j �
     have hR := hRf i hi hI.1 ((h.lt_of_collected (hm.trans hn) hI).trans_le hm)
     obtain ⟨_, _, hb⟩ := hR.bounded.castGrid Φ.D₀.size_eq_N0 (stepGrid Φ.D₀.toSeqDom hi) rfl
     obtain ⟨𝓒, h𝓒⟩ := h.rootClass
-    exact deep_mem_orbitPairs h.complex h.le_L h.valid hb (h.deep i hI.1 (hI.2.trans_le (hm.trans hn))) h𝓒 (areDeepRoots_stepRoots _ _) hI.2.le hR.defined hp
+    exact deep_mem_orbitPairs h.complex h.le_L h.valid hb (h.deep i hI.1 (hI.2.trans_le (hm.trans hn))) h𝓒 (areDeepRoots_stepRoots _ _ _) hI.2.le hR.defined hp
 
 /-- The class `Φ.openOver` is the class of pairs of the open classes. -/
 theorem mem_termClass_over (h : Φ.HasClass) (hn : n ≤ C.k) (hRf : ∀ j (hj : j ≤ C.k), 1 ≤ j → j < n → Φ.IsRFamily hj (Rf j hj)) {m : ℕ} (hm : m ≤ n)

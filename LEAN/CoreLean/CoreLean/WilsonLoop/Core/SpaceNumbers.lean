@@ -62,7 +62,7 @@ def pairForms (S : SeqDom) (Y : Set (Tor (ellT S.L S.mT))) (A' : XBonds S Y → 
     (ψ : Form0 N (SequenceAverages.N0 S)) (p : Form1 N (SequenceAverages.N0 S)) : BaseForms N S :=
   ⟨formValue S Y A', fun μ ν x => if μ ≠ ν ∧ PlaqIn (RetainedSmallField.fineSet S Y) μ ν x then K μ ν x else 0,
     fun x => if x ∈ RetainedSmallField.fineSet S Y then ψ x else 0,
-    fun μ x => if IsInteriorBond S (RetainedSmallField.fineSet S Y) μ x then p μ x else 0⟩
+    fun μ x => if IsInteriorBond S (RetainedSmallField.fineSet S Y) μ x then p μ x else 0, 0⟩
 
 /-- **The forms of a pair with the conditions (i)–(iii) of the pair space at the scale `n`**, for given forms of its second entry: they give
 the pair on `Y` and have the numbers of the conditions on every subset of `Y`. -/
@@ -83,7 +83,7 @@ theorem PairConditions.pairForms_spec (h : PairConditions Q n Y α₀ α₁ γ�
   obtain ⟨P, hP⟩ : ∃ P : BaseForms N S, P = pairForms S Y A' K ψ p := ⟨_, rfl⟩
   rw [← hP]
   have hP : P = ⟨formValue S Y A', fun μ ν x => if μ ≠ ν ∧ PlaqIn W μ ν x then K μ ν x else 0,
-    fun x => if x ∈ W then ψ x else 0, fun μ x => if IsInteriorBond S W μ x then p μ x else 0⟩ := by rw [hW]; exact hP
+    fun x => if x ∈ W then ψ x else 0, fun μ x => if IsInteriorBond S W μ x then p μ x else 0, 0⟩ := by rw [hW]; exact hP
   have eA : P.A = formValue S Y A' := by rw [hP]
   have eK : ∀ μ ν x, μ ≠ ν → PlaqIn W μ ν x → P.K μ ν x = K μ ν x := fun μ ν x h1 h2 => by rw [hP]; exact ite_eq_left ⟨h1, h2⟩
   have eK0 : ∀ μ ν x, ¬ (μ ≠ ν ∧ PlaqIn W μ ν x) → P.K μ ν x = 0 := fun μ ν x h1 => by rw [hP]; exact ite_eq_right h1

@@ -31,7 +31,8 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : �
 
 /-- **The excess of the third configuration outside `𝒲₂` over a family of pairs** (Core, `prop:chain-excess`, `prop:chain-membership`(iii)): there are constants, depending on `G` and on the numbers of `thm:minimiser` and `thm:background-field` only, with the following property.  Let the regular data of the links and a family `A(z)` of arguments of the chain be as in
 `exists_family_thirdConfig`, and the data of the third link and the second configurations as in `exists_analytic_thirdConfig`.  Let `c₂(z) = (e^{ia₀𝔶(z)}W₀(z))^{k₂(z)}` with the field `𝔶(z)` of the second link, which is a collar flow with the base `W₀(z)`.  Then on every set `X` whose bonds are bonds of `Y₁ ∖ 𝒲₂` there are `𝔡(z)`, `F(z)` and `w(z)`, holomorphic on the segment and real
-at the real `z` near zero, such that `c₁ = (e^{ia₀𝔡}e^{ia₀𝔄}W₀)^w` with the excess `𝔡` at every point of the segment. -/
+at the real `z` near zero, such that `c₁ = (e^{ia₀𝔡}e^{ia₀𝔄}W₀)^w` with the excess `𝔡` at every point of the segment, and `w(z) = p(z)k₂(z)` with
+`p(z)` in `G^c` near `1`. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdExcess [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) :
     ∃ δ C A₀ c ϱ ρ : ℝ, 0 < δ ∧ 0 ≤ C ∧ 1 ≤ A₀ ∧ 0 < c ∧ 0 < ρ ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C' : CubeSystem⦄ (hL : 28 ≤ C'.L) ⦃𝔫 : StageNumbers C' G⦄, 𝔫.MinimiserSetting K hr hG eMc →
       ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C' n⦄ ⦃P : OperationParams⦄ ⦃𝒳 : Finset (Finset (C'.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P 𝒳) ⦃Y₁ Y₂ Y₃ : Finset (Site C'.size)⦄, (∃ hg, (C'.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) → (C'.cells n ℓ.ord_le).IsUnion Y₁ → (∀ X ∈ 𝒳, ((C'.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty → (C'.pi n ℓ.ord_le).unionSites X ⊆ Y₁) → (C'.pi n ℓ.ord_le).IsUnion Y₂ → Y₁ ⊆ Y₂ →
@@ -75,7 +76,8 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdExcess [ConnectedSp
       ∃ (𝔡 : ℂ → Form1 N C'.size) (F : ℂ → SecondEntryForms N C'.size) (w : ℂ → Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
         (∀ v ∈ Set.Icc (-1 : ℝ) 1, (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).IsExcessOn hG X β (V.extend 1).toConfig (expMul (C'.spacing 0 : ℂ) (𝔄 (v * Complex.I)) (I (v * Complex.I)).config) (I (v * Complex.I)).config
           (fun x ↦ 8 * (4 * (C * κ x) + (Cfl + Cβ β) * σ x + ϱd x) + 5125 * N * ((Cfl + Cβ β) * σ x) + 2 * 4 * s x) (𝔡 (v * Complex.I)) (F (v * Complex.I)) ∧
-          EqOnBondsIn X (c₁ (v * Complex.I)) ((expMul (C'.spacing 0 : ℂ) (𝔡 (v * Complex.I)) (expMul (C'.spacing 0 : ℂ) (𝔄 (v * Complex.I)) (I (v * Complex.I)).config)).gauge (w (v * Complex.I)))) ∧
+          EqOnBondsIn X (c₁ (v * Complex.I)) ((expMul (C'.spacing 0 : ℂ) (𝔡 (v * Complex.I)) (expMul (C'.spacing 0 : ℂ) (𝔄 (v * Complex.I)) (I (v * Complex.I)).config)).gauge (w (v * Complex.I))) ∧
+          ∀ x ∈ X, ∃ p ∈ G.complexified, ‖(p : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 2 * (C * κ x) + 128 * η ∧ w (v * Complex.I) x = p * k₂ (v * Complex.I) x) ∧
         (∀ v ∈ Set.Icc (-1 : ℝ) 1, (∀ b ∈ bondsIn X, AnalyticAt ℂ (fun z ↦ 𝔡 z b.1 b.2) (v * Complex.I)) ∧ SecondEntryForms.IsAnalyticOn X F (v * Complex.I) ∧ ∀ x ∈ X, AnalyticAt ℂ (fun z ↦ (w z x : Matrix (Fin N) (Fin N) ℂ)) (v * Complex.I)) ∧
         ∀ᶠ x : ℝ in 𝓝 0, (∀ b ∈ bondsIn X, 𝔡 x b.1 b.2 ∈ G.lie) ∧ (F x).IsRealOn G X ∧ ∀ x' ∈ X, w x x' ∈ G.carrier := by
   obtain ⟨δ, C, A₀, c₁, ϱ₁, hδ, hC, hA, hc₁, hout⟩ := hK.exists_family_thirdConfig hS
@@ -130,11 +132,30 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdExcess [ConnectedSp
   have hreal' : ∀ᶠ x : ℝ in 𝓝 0, (∀ b ∈ bondsIn X, (I x).config b.1 b.2 ∈ G.carrier ∧ 𝔶 x b.1 b.2 ∈ G.lie ∧ H x b.1 b.2 ∈ G.lie ∧ 𝔄 x b.1 b.2 ∈ G.lie) ∧ ∀ x' ∈ X, u x x' ∈ G.carrier := by
     filter_upwards [hre, hreal, hHr] with x e₁ e₂ e₃
     exact ⟨fun b hb ↦ ⟨(e₁.1 b hb).1, (e₁.1 b hb).2.1, e₃.1 _ _, (e₁.1 b hb).2.2⟩, e₂⟩
+  -- the factor of the transformation before `k₂`
+  have hp (v : ℝ) (hv : v ∈ Set.Icc (-1 : ℝ) 1) (x) (hx : x ∈ X) : ∃ p ∈ G.complexified, ‖(p : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 2 * (C * κ x) + 128 * η ∧ k (v * Complex.I) x * u (v * Complex.I) x = p * k₂ (v * Complex.I) x := by
+    obtain ⟨l, hl, hl₁, e⟩ := (hcmp v hv).1 (bc (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).toDomSeq x)
+    have h₁ : ‖(k (v * Complex.I) x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ C * κ x :=
+      (le_add_of_nonneg_left (mul_nonneg (C'.spacing_pos _).le (norm_nonneg _))).trans ((hcmp v hv).2.2.2.size_le x (hXT' hx))
+    have h₂ : ‖(expU (Complex.I • l) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 128 * η := (norm_expU_I_smul_sub_one_le_two_mul (by linarith only [hl₁, hη32])).trans (by linarith only [hl₁])
+    have h₃ : ‖(expU (Complex.I • l) : Matrix (Fin N) (Fin N) ℂ)‖ ≤ 2 := by
+      have h₄ : ‖(expU (Complex.I • l) : Matrix (Fin N) (Fin N) ℂ)‖ ≤ ‖(expU (Complex.I • l) : Matrix (Fin N) (Fin N) ℂ) - 1‖ + ‖(1 : Matrix (Fin N) (Fin N) ℂ)‖ := by simpa only [sub_add_cancel] using norm_add_le ((expU (Complex.I • l) : Matrix (Fin N) (Fin N) ℂ) - 1) 1
+      rw [norm_one] at h₄
+      linarith only [h₂, h₄, hη32]
+    refine ⟨k (v * Complex.I) x * expU (Complex.I • l), mul_mem ((hcmp v hv).2.2.2.gauge_mem_complexified x) (expU_mem_complexified hG hl), ?_, ?_⟩
+    · have e₁ : ((k (v * Complex.I) x * expU (Complex.I • l) : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1 = ((k (v * Complex.I) x : Matrix (Fin N) (Fin N) ℂ) - 1) * (expU (Complex.I • l) : Matrix (Fin N) (Fin N) ℂ) + ((expU (Complex.I • l) : Matrix (Fin N) (Fin N) ℂ) - 1) := by
+        rw [Units.val_mul, sub_mul, one_mul]
+        abel
+      rw [e₁]
+      have h₅ := (norm_mul_le ((k (v * Complex.I) x : Matrix (Fin N) (Fin N) ℂ) - 1) (expU (Complex.I • l) : Matrix (Fin N) (Fin N) ℂ)).trans (mul_le_mul h₁ h₃ (norm_nonneg _) ((norm_nonneg _).trans h₁))
+      exact (norm_add_le _ _).trans (by linarith only [h₅, h₂])
+    · rw [hu, ← e, mul_assoc]
+      rfl
   obtain ⟨𝔡, F, h₁, h₂, h₃⟩ := DomainSeq.exists_family_isExcessOn (D := h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁) (X := X) (T := Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) (r := ϱd) (t := fun x ↦ C * κ x) (s := s) (M := 4) (u := u) (k := k) (H := H) (V₂ := fun z ↦ (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z (A z)).gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge (g z)))
     (c₁ := fun z ↦ h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z (A z))
     hGc hRM ht₀ hV hrate hCfl hCβ hβ hβd hβ₁ hXT hX hD (by norm_num) hσs hσm hτ₀ hκX hϱd (fun x hx ↦ by linarith only [hκX x hx]) hκs hκs' (fun v hv ↦ (hcmp v hv).2.2.2) hfl hbase hV₂ hustab h𝔄 hσ (fun v hv b hb ↦ (han v hv b hb).1)
     (fun v hv b hb ↦ (han v hv b hb).2.1) (fun v hv b _ ↦ (hcmp v hv).2.1 b.1 b.2) (fun v hv b hb ↦ (han v hv b hb).2.2) hua hreal'
-  · refine ⟨𝔡, F, fun z x ↦ k z x * u z x, h₁, fun v hv ↦ ⟨(h₂ v hv).1, (h₂ v hv).2, fun x hx ↦ ?_⟩, ?_⟩
+  · refine ⟨𝔡, F, fun z x ↦ k z x * u z x, fun v hv ↦ ⟨(h₁ v hv).1, (h₁ v hv).2, hp v hv⟩, fun v hv ↦ ⟨(h₂ v hv).1, (h₂ v hv).2, fun x hx ↦ ?_⟩, ?_⟩
     · simp only [Units.val_mul]
       exact ((hcmp v hv).2.2.1 x).fun_mul (hua v hv x hx)
     · filter_upwards [h₃, hreal, hHr] with x e₁ e₂ e₃

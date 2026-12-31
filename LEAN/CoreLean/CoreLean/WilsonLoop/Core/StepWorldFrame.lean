@@ -31,7 +31,7 @@ variable {N : ℕ} [NeZero N]
 namespace ThresholdStage
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {κ : ℝ} {S : ActionStage G C.L κ C.eM} {D : ThresholdData} {κ₀ b : ℝ} (T : ThresholdStage S D κ₀ b)
-  {op : ℕ → ROperationParams} {s₀ : ℝ}
+  {op : ℕ → ROperationParams} {s₀ : ℝ} {nb : BaseNumbers}
 
 /-- The bounds of the background in the layers. -/
 def layerBound (s : StepNumbers) (k m l : ℕ) : ℝ :=
@@ -95,13 +95,13 @@ abbrev rad (s : StepNumbers) : StepRadii := s.radii C.k T.f T.cρ (1 / 2) (1 / 8
 abbrev _root_.CoreLean.WilsonLoop.RelicClasses (N : ℕ) (C : CubeSystem) : Type := (m : ℕ) → (Y : Finset (Site C.size)) → Set (PolydiscFamily (PairOn N Y × (Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) × (Fin m → Form1 N C.size)))
 
 /-- **The spaces of the densities.** -/
-def spaces (s : StepNumbers) (𝓕 : RelicClasses N C) : DensitySpaces N C where
+def spaces (s : StepNumbers) (𝓕 : RelicClasses N C) (nb : BaseNumbers) : DensitySpaces N C where
   pairs j Y a₀ a₁ := pairSpace (pd S) j Y a₀ a₁ a₀
   layerPairs j Ω Y a₀ a₁ := layerPairSpace (pd S) Ω j Y a₀ a₁
   derivedOver j hj := torusOver (.torus C.toScales C.eM C.eM_le_mT 27 C.k le_rfl) hj
     (orbitOver ((pd S).setting.pair.transport (DomainSeq.torus C.toScales C.eM C.eM_le_mT 27 C.k le_rfl).toSeqDom rfl rfl (pd S).setting.pair.mc_le) (T.rad s) T.r₀ T.r₁ T.cD
-      (stepRoots S.hG (DomainSeq.torus C.toScales C.eM C.eM_le_mT 27 C.k le_rfl).toSeqDom fun l => T.Kα * s.ε (min l C.k))
-      (stepRoots S.hG (DomainSeq.torus C.toScales C.eM C.eM_le_mT 27 C.k le_rfl).toSeqDom fun l => T.Kα * s.ε (min l C.k)) j S.ᾱ₀ S.ᾱ₁)
+      (stepRoots S.hG (DomainSeq.torus C.toScales C.eM C.eM_le_mT 27 C.k le_rfl).toSeqDom (fun l => T.Kα * s.ε (min l C.k)) (rootBases S.K S.hr S.hG nb (.torus C.toScales C.eM C.eM_le_mT 27 C.k le_rfl)))
+      (stepRoots S.hG (DomainSeq.torus C.toScales C.eM C.eM_le_mT 27 C.k le_rfl).toSeqDom (fun l => T.Kα * s.ε (min l C.k)) (rootBases S.K S.hr S.hG nb (.torus C.toScales C.eM C.eM_le_mT 27 C.k le_rfl))) j S.ᾱ₀ S.ᾱ₁)
   relicFamilies := 𝓕
   relicNumber q := relicCount C s.ĝ q.1
 
@@ -110,9 +110,9 @@ data `op` of the operations and the number `s₀` of the backgrounds of the boxe
 `def:admissible`, `def:history`(iii)(c)). -/
 def frame (s : StepNumbers) (hα : ∀ i ≤ C.k, 0 < s.α₀ i ∧ 0 < s.α₁ i)
     (𝓕 : RelicClasses N C) (ℓr : ℝ)
-    (op : ℕ → ROperationParams) (s₀ : ℝ) : StepFrame C G where
+    (op : ℕ → ROperationParams) (s₀ : ℝ) (nb : BaseNumbers) : StepFrame C G where
   c := T.consts s hα op s₀
-  Sp := T.spaces s 𝓕
+  Sp := T.spaces s 𝓕 nb
   s := s
   Pd := pd S
   R₁ := 27
@@ -132,12 +132,13 @@ def frame (s : StepNumbers) (hα : ∀ i ≤ C.k, 0 < s.α₀ i ∧ 0 < s.α₁ 
   layNew := layerBound (S := S) s C.k
   ref := S.ref
   ℓr := ℓr
+  nb := nb
 
 theorem pd_spec (S : ActionStage G C.L κ C.eM) : (pd S).setting.pair.P.SameNumbers S.P₀ ∧ (pd S).setting.pair.βd = S.A.βd ∧ (pd S).setting.pair.layer = S.A.layer ∧ (pd S).setting.pair.block = S.A.block ∧
     (pd S).setting.pair.mc = S.A.mc ∧ (pd S).setting.pair.κ₁ = S.A.κ₁ ∧ (pd S).setting.pair.Br = S.A.Br ∧ (pd S).β = 1 / 4 := (exists_pairSpaceParams (C := C) S.L_eq.symm S.good S.A (S.A_eq.2.1 ▸ S.ϱ_eq) S.L49 S.threshold_le).choose_spec
 
 theorem frame_isFor (s : StepNumbers) (hα : ∀ i ≤ C.k, 0 < s.α₀ i ∧ 0 < s.α₁ i)
-    (𝓕 : RelicClasses N C) (ℓr : ℝ) : (T.frame s hα 𝓕 ℓr op s₀).IsFor s κ κ₀ T.E₀c T.cθ T.ch where
+    (𝓕 : RelicClasses N C) (ℓr : ℝ) : (T.frame s hα 𝓕 ℓr op s₀ nb).IsFor s κ κ₀ T.E₀c T.cθ T.ch where
   s_eq := rfl
   κ_eq := rfl
   κs_eq := rfl
@@ -238,7 +239,7 @@ theorem oldTestsNumbers (hα : ∀ i ≤ C.k, 0 < s.α₀ i ∧ 0 < s.α₁ i) (
 /-- **The numbers of the choice of the regions of a step.** -/
 def splitNums (hF : T.Facts s) (hs : s.IsAdmissible { D with γ := γ, γ_pos := hγ } C) (hα : ∀ i ≤ C.k, 0 < s.α₀ i ∧ 0 < s.α₁ i) (𝓕 : RelicClasses N C) (ℓr : ℝ) (hκs : s.κs ≤ 1 / 4) (hM₂ : S.eMc ≤ C.eM₂)
     (hMM : (C.L + 9) * C.M₂ ≤ C.M) (E : DomainSeq C.toScales C.eM C.eM_le_mT 27) {n : ℕ}
-        (hn : n < C.k) : SplitNums ((T.frame s hα 𝓕 ℓr op s₀).withSeq E) S.O S.B (min (min
+        (hn : n < C.k) : SplitNums ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E) S.O S.B (min (min
         (min S.K.a₁v S.cb) (min S.cr S.cd)) S.cs) n := by
   have hA₀ := D.A₀_pos
   have hA₁ := D.A₁_pos
@@ -348,9 +349,9 @@ theorem layerBound_le {m l i : ℕ} (hm : m ≤ C.k) (hli : l ≤ i) (him : i �
 end Numbers
 
 theorem seqAgree (s : StepNumbers) (hα : ∀ i ≤ C.k, 0 < s.α₀ i ∧ 0 < s.α₁ i) (𝓕 : RelicClasses N C)
-    (ℓr : ℝ) (E : DomainSeq C.toScales C.eM C.eM_le_mT 27) : (T.frame s hα 𝓕 ℓr op s₀).SeqAgree E :=
-  ⟨S.ᾱ₀_pos, S.ᾱ₁_pos, fun _ hj => S.agree (T.frame s hα 𝓕 ℓr op s₀).D₀.toSeqDom
-      (T.frame s hα 𝓕 ℓr op s₀).Q₀ S.L_eq rfl (pd_spec S).1 (pd S).setting.layer_ϱb.ge
+    (ℓr : ℝ) (E : DomainSeq C.toScales C.eM C.eM_le_mT 27) : (T.frame s hα 𝓕 ℓr op s₀ nb).SeqAgree E :=
+  ⟨S.ᾱ₀_pos, S.ᾱ₁_pos, fun _ hj => S.agree (T.frame s hα 𝓕 ℓr op s₀ nb).D₀.toSeqDom
+      (T.frame s hα 𝓕 ℓr op s₀ nb).Q₀ S.L_eq rfl (pd_spec S).1 (pd S).setting.layer_ϱb.ge
       ((pd_spec S).2.2.2.2.1.trans S.A_eq.2.2.2.1) _ _ _ _ _ _ _ _ hj⟩
 
 section Roots
@@ -372,14 +373,14 @@ theorem Kτ_pos : 0 < T.Kτ := T.Kτ_eq ▸ zero_lt_one.trans_le S.roots.2.1
 
 include hF in
 /-- The properties of the roots of the frame. -/
-theorem roots_spec : (HasRegularRoots S.hG ((T.frame s hα 𝓕 ℓr op s₀).withSeq E).roots (fun j =>
+theorem roots_spec : (HasRegularRoots S.hG ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E).roots (fun j =>
     (21 * S.R₀.L * C.L ^ S.mB : ℕ) * sp C.L C.k j) fun l => T.Kτ * (T.Kα * s.ε (min l C.k))) ∧
-    (∀ rt ∈ ((T.frame s hα 𝓕 ℓr op s₀).withSeq E).roots, IsLayerRegular S.hG E.toSeqDom (fun l =>
+    (∀ rt ∈ ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E).roots, IsLayerRegular S.hG E.toSeqDom (fun l =>
         T.Kτ * (T.Kα * s.ε (min l C.k))) rt.P) ∧
-    IsRootClass ((T.frame s hα 𝓕 ℓr op s₀).withSeq E).Q₀ (T.rad s)
-        ((T.frame s hα 𝓕 ℓr op s₀).withSeq E).roots ∅ := by
+    IsRootClass ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E).Q₀ (T.rad s)
+        ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E).roots ∅ := by
   obtain ⟨-, -, H⟩ := S.roots
-  obtain ⟨h1, h2, h3⟩ := H E.toSeqDom S.L_eq (T.αr_mono hF) (T.αr_pos hF 0).le ((T.αr_le hF C.k).trans T.root_le)
+  obtain ⟨h1, h2, h3⟩ := H E.toSeqDom S.L_eq (T.αr_mono hF) (T.αr_pos hF 0).le ((T.αr_le hF C.k).trans T.root_le) (rootBases S.K S.hr S.hG nb E)
   rw [T.Kτ_eq]
   refine ⟨h1 (R₁ := 21 * S.R₀.L) (m₁ := S.mB) ?_, h2, h3 hF.valid fun l hl => ?_⟩
   · have h4 := S.box_lt
@@ -394,7 +395,7 @@ theorem roots_spec : (HasRegularRoots S.hG ((T.frame s hα 𝓕 ℓr op s₀).wi
 include hF in
 /-- **The numbers of the class.** -/
 theorem classNums (hsize : 20 * C.M * C.L ^ C.k < C.size) : ClassNums
-    ((T.frame s hα 𝓕 ℓr op s₀).withSeq E) where
+    ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E) where
   le_L := (by norm_num : 28 ≤ 49).trans (S.L49.trans_eq S.L_eq.symm)
   one_le_eM := by have := S.eMc_le; omega
   size := hsize
@@ -437,7 +438,7 @@ theorem classNums (hsize : 20 * C.M * C.L ^ C.k < C.size) : ClassNums
 
 include hF in
 theorem hasClass (hsize : 20 * C.M * C.L ^ C.k < C.size) :
-    ((T.frame s hα 𝓕 ℓr op s₀).withSeq E).HasClass :=
+    ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E).HasClass :=
   S.hasClass.2 _ S.L_eq (pd_spec S).1 (pd S).setting.layer_ϱb.ge (by
     have h := S.block_le
     rwa [← S.A_eq.2.2.2.1, ← (pd_spec S).2.2.2.2.1] at h) (S.ᾱ_class.1.trans (min_le_left _ _))
@@ -445,7 +446,7 @@ theorem hasClass (hsize : 20 * C.M * C.L ^ C.k < C.size) :
 
 include hF in
 /-- **The numbers of the pairs of a step.** -/
-def pairNums (hk1 : 1 ≤ C.k) : StepPairNums ((T.frame s hα 𝓕 ℓr op s₀).withSeq E) := by
+def pairNums (hk1 : 1 ≤ C.k) : StepPairNums ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E) := by
   have hβ : (pd S).β = 1 / 4 := (pd_spec S).2.2.2.2.2.2.2
   have hf := T.f_pos
   have hfR := T.fR_pos
@@ -491,15 +492,44 @@ def pairNums (hk1 : 1 ≤ C.k) : StepPairNums ((T.frame s hα 𝓕 ℓr op s₀)
       roots_rep := fun rt hrt j Ω X hj hjk hb hint => by
         have hU : ∀ μ x, rt.P.U μ x ∈ G.carrier := fun μ x => by
           have h := (hcl.real_mem rt hrt μ x).1
-          obtain ⟨-, e, -⟩ := exists_of_mem_stepRoots hrt
+          obtain ⟨-, e, -⟩ := exists_of_mem_stepRoots _ hrt
           rw [e] at h
           exact h
-        exact S.reps.2.2.2.2 E.toSeqDom ((T.frame s hα 𝓕 ℓr op s₀).withSeq E).Q₀ S.L_eq
+        exact S.reps.2.2.2.2 E.toSeqDom ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E).Q₀ S.L_eq
             (pd_spec S).1 (pd S).setting.layer_ϱb.ge hMc S.mB_le hbox hjk (ht0 j)
           ((mul_le_mul_of_nonneg_left (htle j) (by positivity)).trans n1) ((mul_le_mul_of_nonneg_left (add_le_add (htle j) (htle j)) (by positivity)).trans n2)
           ((mul_le_mul_of_nonneg_left (htle j) (Real.sqrt_nonneg _)).trans n3) ((htle j).trans n4) ((mul_le_mul_of_nonneg_left (add_le_add (htle j) (htle j)) S.reps.2.2.1.le).trans n5)
           ((htle j).trans (n6.trans (min_le_left _ _))) ((htle j).trans (n6.trans (min_le_right _ _))) (S.ᾱ_class.1.trans (min_le_right _ _)) (S.ᾱ_class.2.trans (min_le_right _ _)) hU
           (hreg rt hrt hj hb hint)
+      explicit_rep := fun {s'} {r tw P R F} hj hjk hN hint hE hF' => by
+        have hρ₀ : 0 < s.α₀ (min P.j C.k) / T.f := div_pos (hF.pos _ (min_le_right P.j C.k)).2.2.2.2.1 hf
+        have hρ₁ : 0 < s.α₁ (min P.j C.k) / T.f := div_pos (hF.pos _ (min_le_right P.j C.k)).2.2.2.2.2 hf
+        have b₀ : s.α₀ (min P.j C.k) / T.f ≤ T.τ / T.f := div_le_div_of_nonneg_right (hF.le _ (min_le_right P.j C.k)).2.2.2.1 hf.le
+        have b₁ : s.α₁ (min P.j C.k) / T.f ≤ T.τ / T.f := div_le_div_of_nonneg_right (hF.le _ (min_le_right P.j C.k)).2.2.2.2 hf.le
+        have bτ : T.τ / T.f ≤ T.τ := div_le_self T.τ_pos.le T.one_le_f
+        have bα : T.τ / T.f ≤ min S.ᾱ₀ S.ᾱ₁ := by
+          have h := hq T.τ_pos
+          have h' := mul_pos hfR T.τ_pos
+          linarith only [h, h', T.fR_small]
+        have hd : (T.rad s).factor s' P.j P.j ≤ 1 := by
+          have h1 : (T.rad s).θ ≤ 1 := hF.valid.lt_one.le
+          have h2 : 0 ≤ (T.rad s).θ := by linarith only [hF.valid.half_le]
+          cases s' with
+          | strict => exact mul_le_one₀ h1 (layerFactor_nonneg (hF.valid.β_le.trans (by norm_num)) _ _) (layerFactor_le_one hF.valid.β_nonneg _ _)
+          | large => exact layerFactorPlus_le_one h2 h1 hF.valid.β_nonneg (hF.valid.β_le.trans (by norm_num)) _ _
+        have hs : s.α₁ (min P.j C.k) / T.f ≤ 1 / 512 := by
+          have h1 : (C.L : ℝ) ^ 2 * (s.α₀ (min P.j C.k) / T.f + s.α₁ (min P.j C.k) / T.f) ≤ 1 / (512 * Real.sqrt N) := hF.valid.small P.j
+          have h2 : (1 : ℝ) ≤ (C.L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast C.L_pos)
+          have h3 := le_mul_of_one_le_left (add_pos hρ₀ hρ₁).le h2
+          have h4 : 1 / (512 * Real.sqrt (N : ℝ)) ≤ 1 / 512 := one_div_le_one_div_of_le (by norm_num) (by linarith only [Real.one_le_sqrt.2 (by exact_mod_cast NeZero.one_le : (1 : ℝ) ≤ N)])
+          linarith only [h1, h3, h4, hρ₀]
+        have hc : s.α₀ (min P.j C.k) / T.f / T.CJ ≤ s.α₀ (min P.j C.k) / T.f := div_le_self hρ₀.le T.one_le_CJ
+        have ha := add_le_add (htle P.j) (b₁.trans bτ)
+        exact S.explicitReps.2.2.2.2 E.toSeqDom ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E).Q₀ S.L_eq (pd_spec S).1 (pd S).setting.layer_ϱb.ge hMc S.mB_le hbox hjk hN hint hE hd
+          (div_pos hρ₀ (zero_lt_one.trans_le T.one_le_CJ)).le (ht0 P.j) hρ₁ ((mul_le_mul_of_nonneg_left (htle P.j) (by positivity)).trans n1)
+          ((mul_le_mul_of_nonneg_left ha (by positivity)).trans T.explicitRep_le.1) ((mul_le_mul_of_nonneg_left (htle P.j) (Real.sqrt_nonneg _)).trans n3) hs
+          ((mul_le_mul_of_nonneg_left ha S.explicitReps.2.2.1.le).trans T.explicitRep_le.2) (hc.trans (b₀.trans (bα.trans (min_le_left _ _)))) (b₁.trans (bα.trans (min_le_right _ _)))
+          (S.ᾱ_class.1.trans (min_le_right _ _)) (S.ᾱ_class.2.trans (min_le_right _ _)) (hF'.hasMargin hreg hj hint)
       gauges := fun {n} ℓ {j} hj hjk A {Ω U} hΩ hU hR => S.margin.2.2 ℓ E S.L_eq S.mB_le hbox hk1 hj hjk A hΩ hU hR (fun l _ => (ht0 l).le) (fun l _ => (mul_le_mul_of_nonneg_left (htle _) (by positivity)).trans n7)
         fun l hl => by
           have hlk := hl.trans hjk
@@ -558,7 +588,7 @@ theorem depth_le {n : ℕ} (hn : n < C.k) : ∃ Ns : ℕ, 1 ≤ Ns ∧ (Ns : ℝ
 include hF in
 /-- **The numbers of the new `𝐑`-terms.** -/
 def newRNums (_hs : s.IsAdmissible { D with γ := γ, γ_pos := hγ } C) : StepRNumbers
-    ((T.frame s hα 𝓕 ℓr op s₀).withSeq E) S.conn S.R₀ S.P₀ S.good S.𝔫 S.F
+    ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq E) S.conn S.R₀ S.P₀ S.good S.𝔫 S.F
     (2 * S.E₀) S.cloc S.r₀R S.c₅ S.cdl S.Crm S.mB (21 * S.R₀.L) fun l =>
     T.Kτ * (T.Kα * s.ε (min l C.k)) := by
   have hL := S.L_eq

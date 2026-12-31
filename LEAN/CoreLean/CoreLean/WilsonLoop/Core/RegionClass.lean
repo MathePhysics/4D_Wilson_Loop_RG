@@ -76,7 +76,7 @@ theorem JoinedToReal.isMoveBase_third (hL : 28 ≤ S.L) (hρ : ρ.IsValid N S.L)
   obtain ⟨⟨j', Ω', X', Ub', J', U'⟩, F'⟩ := p'
   dsimp only at e1 e2 e3 e4
   subst e1 e2 e3 e4
-  obtain ⟨⟨r, tw, R, hin⟩, hE⟩ := hp'
+  obtain ⟨⟨r, tw, R, hin, hBf⟩, hE⟩ := hp'
   have hθ : 0 ≤ ρ.θ := by linarith only [hρ.half_le]
   have hCJ := hρ.one_le_CJ
   have hbel := hin.formed.shape.2.1
@@ -106,7 +106,7 @@ theorem JoinedToReal.isMoveBase_third (hL : 28 ≤ S.L) (hρ : ρ.IsValid N S.L)
     linarith only [h1, hr₁ i hi]
   exact
     { root := .third r tw _ ⟨hin.formed.restrict hb, ⟨hmono fun i _ => mul_le_mul_of_nonneg_right hρ.lt_one.le (hρ.ρ₀_nonneg i), A', K, ψ, p,
-          hq₁.mono Q.βd_pos.le hbel.zero hanti (fun i _ => hρ.le_large .strict j i) hρ.ρ₀_nonneg hρ.ρ₁_nonneg (zero_le_one.trans hCJ)⟩, hW⟩
+          hq₁.mono Q.βd_pos.le hbel.zero hanti (fun i _ => hρ.le_large .strict j i) hρ.ρ₀_nonneg hρ.ρ₁_nonneg (zero_le_one.trans hCJ)⟩, hW⟩ (hBf.mono rfl hX rfl rfl)
       gauges := hmono fun i hi => mul_le_mul_of_nonneg_left (by linarith only [hr₀ i hi, hρ.ρ₀_nonneg i]) hθ
       forms := hE₁.restrict Q.βd_pos.le hbel.zero subset_rfl (key k₀) (key k₁) (key fun i hi => by
         rw [← mul_div_assoc, ← mul_div_assoc]

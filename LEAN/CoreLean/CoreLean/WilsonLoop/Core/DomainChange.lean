@@ -48,7 +48,7 @@ def Root.changeDomains (r : Root S N) : Root (S') N :=
   ⟨r.P.changeDomains R' hR' Ω' h0 h1 h2 h3 h4, r.W, r.R.changeDomains R' hR' Ω' h0 h1 h2 h3 h4, r.WR⟩
 
 /-- The forms over the sequence with other domains. -/
-def BaseForms.changeDomains (F : BaseForms N S) : BaseForms N (S') := ⟨F.A, F.K, F.ψ, F.p⟩
+def BaseForms.changeDomains (F : BaseForms N S) : BaseForms N (S') := ⟨F.A, F.K, F.ψ, F.p, F.base⟩
 
 variable {R' hR' Ω' h0 h1 h2 h3 h4}
 
@@ -119,15 +119,15 @@ theorem Formed.InSet.changeDomains (hβ : Q'.βd = Q.βd) (hB : Q'.Br = Q.Br) (h
 theorem JoinedToReal.changeDomains {𝔓 : Set (PairData S N × BaseForms N S)} {𝔓' : Set (PairData (S') N × BaseForms N (S'))} (h𝔓 : ∀ p ∈ 𝔓, (chP p.1, chF p.2) ∈ 𝔓')
     {p : PairData S N × BaseForms N S} (h : JoinedToReal G 𝔓 p) : JoinedToReal G 𝔓' (chP p.1, chF p.2) := by
   obtain ⟨Pz, Fz, e1, e2, hl, ha, hr, hm⟩ := h
-  refine ⟨fun z => chP (Pz z), fun z => chF (Fz z), congrArg _ e1, congrArg _ e2, hl, fun y hy => ?_, hr.mono fun r h => ⟨h.1, ⟨h.2.A, h.2.K, h.2.ψ, h.2.p⟩⟩,
+  refine ⟨fun z => chP (Pz z), fun z => chF (Fz z), congrArg _ e1, congrArg _ e2, hl, fun y hy => ?_, hr.mono fun r h => ⟨h.1, ⟨h.2.A, h.2.K, h.2.ψ, h.2.p, h.2.base⟩⟩,
     fun y hy => h𝔓 _ (hm y hy)⟩
   obtain ⟨a1, a2, a3⟩ := ha y hy
-  exact ⟨a1, a2, ⟨a3.A, a3.K, a3.ψ, a3.p⟩⟩
+  exact ⟨a1, a2, ⟨a3.A, a3.K, a3.ψ, a3.p, a3.base⟩⟩
 
 theorem mem_formedSet_changeDomains (hβ : Q'.βd = Q.βd) (hB : Q'.Br = Q.Br) (h𝓡 : ∀ r ∈ 𝓡, chR r ∈ 𝓡') {s : PairSize} (p : PairData S N × BaseForms N S)
     (h : p ∈ formedSet Q ρ 𝓡 s) : (chP p.1, chF p.2) ∈ formedSet Q' ρ 𝓡' s := by
-  obtain ⟨⟨r, tw, R, h⟩, he⟩ := h
-  refine ⟨⟨_, tw, _, h.changeDomains hβ hB h𝓡⟩, ?_⟩
+  obtain ⟨⟨r, tw, R, h, hb⟩, he⟩ := h
+  refine ⟨⟨_, tw, _, h.changeDomains hβ hB h𝓡, hb⟩, ?_⟩
   rw [hβ]; exact he.changeDomains
 
 theorem PairData.IsJoined.changeDomains (hβ : Q'.βd = Q.βd) (hB : Q'.Br = Q.Br) (h𝓡 : ∀ r ∈ 𝓡, chR r ∈ 𝓡') {s : PairSize} {P : PairData S N}
@@ -144,8 +144,8 @@ theorem IsRegularIn.changeDomains {τ : ℕ → ℝ} {j : ℕ} {Ω : ℕ → Set
     (h : IsRegularIn hG S τ j Ω Z U) : IsRegularIn hG (S') τ j Ω Z U := ⟨h.plaq, h.current⟩
 
 /-- **The roots of a step over two sequences correspond**: the sequence of a critical configuration is one of its own. -/
-theorem changeDomains_mem_stepRoots {α : ℕ → ℝ} (r : Root S N) (h : r ∈ stepRoots hG S α) : chR r ∈ stepRoots hG (S') α := by
-  obtain ⟨⟨m, Ω, X, U, he, hz, hn, H⟩, e, hW, hJ⟩ := h
-  exact ⟨⟨m, Ω, X, U, congrArg chR he, hz, hn, H⟩, congrArg chP e, hW, fun μ x hI => hJ μ x hI⟩
+theorem changeDomains_mem_stepRoots {α : ℕ → ℝ} (𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S))) (r : Root S N) (h : r ∈ stepRoots hG S α 𝔅) : chR r ∈ stepRoots hG (S') α 𝔅 := by
+  obtain ⟨⟨m, Ω, X, U, he, hz, hn, H⟩, e, hW, hJ, hB⟩ := h
+  exact ⟨⟨m, Ω, X, U, congrArg chR he, hz, hn, H⟩, congrArg chP e, hW, fun μ x hI => hJ μ x hI, hB⟩
 
 end CoreLean.WilsonLoop

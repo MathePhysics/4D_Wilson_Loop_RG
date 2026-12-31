@@ -94,10 +94,10 @@ theorem selfRoot_of_isLayerCritical (𝒲 : StepWorld Φ) (hc : IsLayerCritical 
     have h3 : 1 ≤ C.L ^ 𝒲.ν.mc := Nat.one_le_pow _ _ C.L_pos
     have h4 := Nat.mul_le_mul_left (2 * (27 + C.L)) h3
     omega
-  exact criticalRoots_subset_stepRoots ⟨n + 1, _, X, _, rfl, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_zero, fun i _ => (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_succ i,
+  exact criticalRoots_subset_stepRoots _ ⟨n + 1, _, X, _, rfl, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_zero, fun i _ => (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_succ i,
     Or.inr ⟨27, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.one_le_R, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_zero,
       (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_succ, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_top, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.cubes,
-      (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.sep, hRM, fun _ _ => subset_rfl, _, hc, hX⟩⟩
+      (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.sep, hRM, fun _ _ => subset_rfl, _, ⟨rfl, (stepLabel T Ω R Λ).toDomainSeq, _, rfl, rfl, (stepLabel T Ω R Λ).isWideSupport_supportPlus⟩, hc, hX⟩⟩
 
 /-- **A critical configuration on the support is regular in the layers** on the support `W⁺` of the new label. -/
 theorem isRegularIn_of_isLayerCritical (𝒲 : StepWorld Φ) (hc : IsLayerCritical Φ.c.hG (stepLabel T Ω R Λ).toDomainSeq.toSeqDom Φ.αr (n + 1)
@@ -134,7 +134,7 @@ theorem strict_below_of_isLayerCritical (𝒲 : StepWorld Φ) (hc : IsLayerCriti
     JoinedToReal G (formedSet Φ.Q₀ Φ.ρ Φ.roots .strict)
       (⟨j, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω, C.toScales.toTorus (A ∩ (stepLabel T Ω R Λ).support), U,
         _root_.CoreLean.current (aC Φ.D₀.toSeqDom) Φ.c.hG U, U⟩,
-        ⟨0, 0, 0, _root_.CoreLean.current (aC Φ.D₀.toSeqDom) Φ.c.hG U⟩) ∧
+        ⟨0, 0, 0, _root_.CoreLean.current (aC Φ.D₀.toSeqDom) Φ.c.hG U, 0⟩) ∧
       ∀ (n' : ℕ) (Zs : Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))), PairData.HasRoom Φ.Q₀ Φ.ρ n' (Φ.ρ.θ * Φ.ρ.β / 8) Zs
         (⟨j, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω, C.toScales.toTorus (A ∩ (stepLabel T Ω R Λ).support), U,
           _root_.CoreLean.current (aC Φ.D₀.toSeqDom) Φ.c.hG U, U⟩ :
@@ -216,7 +216,7 @@ theorem strict_fieldStep_below (hs : StepFrame.IsSplitSetting Φ.c D f T 𝒲.B 
     JoinedToReal G (formedSet Φ.Q₀ Φ.ρ Φ.roots .strict)
       (⟨j, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω, C.toScales.toTorus (A ∩ (stepLabel T Ω R Λ).support), (fieldStep hs.reference y).background.toConfig.cast Φ.D₀.size_eq_N0,
         _root_.CoreLean.current (aC Φ.D₀.toSeqDom) Φ.c.hG ((fieldStep hs.reference y).background.toConfig.cast Φ.D₀.size_eq_N0), (fieldStep hs.reference y).background.toConfig.cast Φ.D₀.size_eq_N0⟩,
-        ⟨0, 0, 0, _root_.CoreLean.current (aC Φ.D₀.toSeqDom) Φ.c.hG ((fieldStep hs.reference y).background.toConfig.cast Φ.D₀.size_eq_N0)⟩) ∧
+        ⟨0, 0, 0, _root_.CoreLean.current (aC Φ.D₀.toSeqDom) Φ.c.hG ((fieldStep hs.reference y).background.toConfig.cast Φ.D₀.size_eq_N0), 0⟩) ∧
       ∀ (n' : ℕ) (Zs : Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))), PairData.HasRoom Φ.Q₀ Φ.ρ n' (Φ.ρ.θ * Φ.ρ.β / 8) Zs
         (⟨j, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω, C.toScales.toTorus (A ∩ (stepLabel T Ω R Λ).support), (fieldStep hs.reference y).background.toConfig.cast Φ.D₀.size_eq_N0,
           _root_.CoreLean.current (aC Φ.D₀.toSeqDom) Φ.c.hG ((fieldStep hs.reference y).background.toConfig.cast Φ.D₀.size_eq_N0), (fieldStep hs.reference y).background.toConfig.cast Φ.D₀.size_eq_N0⟩ :

@@ -157,7 +157,7 @@ theorem isGoodAt_layerRead (hc : G.carrier ≤ G.complexified) (hρ : ρ.IsValid
     (hα₂ : ∀ l ≤ P'.j, ρ.gaugeFactor s * ρ.ρ₀ l ≤ α₀ l) :
     IsGoodAt Q (layerRead D P Ωs P'.j Z α₀ α₁) Y' W Rb Yt Ys t₀ ν₁ γ₀ Ωb rb Sb ad P' F := by
   intro r f hr hrot hf u hu hur x hx hst hxr hxh hxU
-  obtain ⟨⟨r₀, tw, R₁, hF⟩, hE'⟩ := hP
+  obtain ⟨⟨r₀, tw, R₁, hF, -⟩, hE'⟩ := hP
   have hbel := hF.formed.shape.2.1
   have hCJ := hρ.one_le_CJ
   have hX := D.ef_preimage_toTorus Z

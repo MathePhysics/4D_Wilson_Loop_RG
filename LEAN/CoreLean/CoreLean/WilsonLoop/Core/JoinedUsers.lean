@@ -38,7 +38,7 @@ theorem JoinedToReal.restrict_set (hL : 28 ≤ S.L) (hρ : ρ.IsValid N S.L) {s 
     (h : JoinedToReal G (formedSet Q ρ 𝓡 s) p) {X : Set (Tor (ellT S.L S.mT))} (hX : X ⊆ p.1.X) :
     JoinedToReal G (formedSet Q ρ 𝓡 s) (p.1.restrict p.1.j p.1.Ω X, p.2) := by
   refine h.restrict hX fun p' hp' e1 e2 e3 _ => ?_
-  obtain ⟨⟨r, tw, R, hF⟩, hE⟩ := hp'
+  obtain ⟨⟨r, tw, R, hF, hB⟩, hE⟩ := hp'
   rw [← e1, ← e2]
   rw [← e3] at hX
   have h0 : p'.1.Ω 0 = Set.univ := e2 ▸ hsep.zero
@@ -53,8 +53,8 @@ theorem JoinedToReal.restrict_set (hL : 28 ≤ S.L) (hρ : ρ.IsValid N S.L) {s 
     rwa [hs] at h1
   obtain ⟨hg, A', K, ψ, q, hq⟩ := hF.explicit
   obtain ⟨K', ψ', q', hq'⟩ := hF.base
-  exact ⟨⟨r, tw, _, hF.formed.restrict hb, ⟨⟨fun i hi B hB => (hg.box_class i hi B hB).mono fun z hz => ⟨hz.1, hX hz.2⟩,
-    fun B hB hB' => (hg.box_top B hB hB').mono fun z hz => ⟨hz.1, hX hz.2⟩⟩, A', K, ψ, q, key hq⟩, K', ψ', q', key hq'⟩, key hE⟩
+  exact ⟨⟨r, tw, _, ⟨hF.formed.restrict hb, ⟨⟨fun i hi B hB => (hg.box_class i hi B hB).mono fun z hz => ⟨hz.1, hX hz.2⟩,
+    fun B hB hB' => (hg.box_top B hB hB').mono fun z hz => ⟨hz.1, hX hz.2⟩⟩, A', K, ψ, q, key hq⟩, K', ψ', q', key hq'⟩, hB.mono rfl hX rfl rfl⟩, key hE⟩
 
 /-- **The hypothesis of `prop:r-potentials` on the domain of a term** `(j, X)`: it contains the joined pairs on `X^{∼3}` for a label in whose domain `Ω_j` this set is
 interior. -/

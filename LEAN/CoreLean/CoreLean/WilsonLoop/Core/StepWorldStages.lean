@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ExplicitRepresentative
 public import CoreLean.WilsonLoop.Core.FrameMinimiser
 public import CoreLean.WilsonLoop.Core.StepBoundaryFamily
 public import CoreLean.WilsonLoop.Core.StepRegionPolymers
@@ -66,11 +67,11 @@ theorem StepFrame.torusOver_withSeq {G : GaugeGroup N} [CompactSpace G.carrier] 
 
 /-- **The constants of the roots** (`exists_stepRoots`). -/
 def RootsHold {G : GaugeGroup N} (hG : G.LieInput) (L : ℕ) (c K : ℝ) : Prop :=
-  0 < c ∧ 1 ≤ K ∧ ∀ (S : SeqDom), S.L = L → ∀ {α : ℕ → ℝ}, Monotone α → 0 ≤ α 0 → α S.k ≤ c →
+  0 < c ∧ 1 ≤ K ∧ ∀ (S : SeqDom), S.L = L → ∀ {α : ℕ → ℝ}, Monotone α → 0 ≤ α 0 → α S.k ≤ c → ∀ 𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S)),
       (∀ {R₁ m₁ : ℕ}, R₁ * S.L ^ m₁ ≤ 20 * S.L ^ S.mM →
-        HasRegularRoots hG (stepRoots (N := N) hG S α) (fun j => (R₁ * S.L ^ m₁ : ℕ) * sp S.L S.k j) fun j => K * α j) ∧
-      (∀ r ∈ stepRoots (N := N) hG S α, IsLayerRegular hG S (fun l => K * α l) r.P) ∧
-      ∀ {Q : PairSetting hG S} {ρ : StepRadii}, ρ.IsValid N S.L → (∀ l ≤ S.k, 16 * ρ.CJ * (K * α l) ≤ ρ.ρ₀ l) → IsRootClass Q ρ (stepRoots hG S α) ∅
+        HasRegularRoots hG (stepRoots (N := N) hG S α 𝔅) (fun j => (R₁ * S.L ^ m₁ : ℕ) * sp S.L S.k j) fun j => K * α j) ∧
+      (∀ r ∈ stepRoots (N := N) hG S α 𝔅, IsLayerRegular hG S (fun l => K * α l) r.P) ∧
+      ∀ {Q : PairSetting hG S} {ρ : StepRadii}, ρ.IsValid N S.L → (∀ l ≤ S.k, 16 * ρ.CJ * (K * α l) ≤ ρ.ρ₀ l) → IsRootClass Q ρ (stepRoots hG S α 𝔅) ∅
 
 /-- **The constants of the representatives of the gauge fields over themselves** (`exists_currentPair_rep`). -/
 def RepHold {G : GaugeGroup N} (hG : G.LieInput) (L : ℕ) (P₀ : DerivedConstants hG L) (m₁ R₁ : ℕ) (c₅ cdl Crm c : ℝ) : Prop :=
@@ -81,6 +82,29 @@ def RepHold {G : GaugeGroup N} (hG : G.LieInput) (L : ℕ) (P₀ : DerivedConsta
       Real.sqrt N * t ≤ 1 / 512 → t ≤ 1 / 512 → Crm * (t + t) ≤ α₀ → t ≤ α₀ → t ≤ α₁ → (S.L : ℝ) ^ 2 * α₀ ≤ c → (S.L : ℝ) * α₁ ≤ c →
     ∀ {U : Config N (SequenceAverages.N0 S)}, (∀ μ x, U μ x ∈ G.carrier) → HasMargin hG S j X ((R₁ * S.L ^ m₁ : ℕ) * sp S.L S.k j) t U →
       PairSpaceRep Q j X α₀ α₁ α₀ (currentPair S hG X U) (restrictSupport S (RetainedSmallField.fineSet S X) U) 0
+
+/-- The constants of the representatives may be made smaller, and the factor larger. -/
+theorem RepHold.mono {G : GaugeGroup N} {hG : G.LieInput} {L : ℕ} {P₀ : DerivedConstants hG L} {m₁ R₁ : ℕ} {c₅ cdl Crm c c₅' cdl' Crm' c' : ℝ} (h : RepHold hG L P₀ m₁ R₁ c₅ cdl Crm c)
+    (h₅ : 0 < c₅') (h₅' : c₅' ≤ c₅) (hd : 0 < cdl') (hd' : cdl' ≤ cdl) (hC : Crm ≤ Crm') (hc : 0 < c') (hc' : c' ≤ c) : RepHold hG L P₀ m₁ R₁ c₅' cdl' Crm' c' :=
+  ⟨h₅, hd, h.2.2.1.trans_le hC, hc, fun S Q k1 k2 k3 k4 k5 k6 _ hj _ _ _ _ ht n1 n2 n3 n4 n5 n6 n7 n8 n9 _ hU hm =>
+    h.2.2.2.2 S Q k1 k2 k3 k4 k5 k6 hj ht (n1.trans h₅') (n2.trans hd') n3 n4 ((mul_le_mul_of_nonneg_right hC (add_nonneg ht.le ht.le)).trans n5) n6 n7 (n8.trans hc') (n9.trans hc') hU hm⟩
+
+/-- **The constants of the representatives of the pairs with the explicit conditions** (`exists_explicit_rep`). -/
+def ExplicitRepHold {G : GaugeGroup N} (hG : G.LieInput) (L : ℕ) (P₀ : DerivedConstants hG L) (m₁ R₁ : ℕ) (c₅ cdl Crm c : ℝ) : Prop :=
+  0 < c₅ ∧ 0 < cdl ∧ 0 < Crm ∧ 0 < c ∧
+    ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = L → Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → m₁ ≤ S.mM →
+      S.L * (R₁ * S.L ^ m₁) ≤ S.L ^ S.mM →
+    ∀ {P : PairData S N} {F : BaseForms N S} {d ρ₀ ρ₁ : ℕ → ℝ} {CJ : ℝ}, P.j ≤ S.k → 4 * (S.L ^ P.j + 2) < SequenceAverages.N0 S → P.IsInterior →
+      ExplicitConditions S G Q.βd P.Ω P.j P.X d ρ₀ ρ₁ CJ P.Ub P.J P.U F.A F.K F.ψ F.p → d P.j ≤ 1 → 0 ≤ ρ₀ P.j / CJ →
+    ∀ {t α₀ α₁ : ℝ}, 0 < t → 0 < ρ₁ P.j → 20 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ S.mM * t ≤ c₅ → (S.L : ℝ) ^ S.mM * (t + ρ₁ P.j) ≤ cdl →
+      Real.sqrt N * t ≤ 1 / 512 → ρ₁ P.j ≤ 1 / 512 → Crm * (t + ρ₁ P.j) ≤ α₀ → ρ₀ P.j / CJ ≤ α₀ → ρ₁ P.j ≤ α₁ → (S.L : ℝ) ^ 2 * α₀ ≤ c → (S.L : ℝ) * α₁ ≤ c →
+    HasMargin hG S P.j P.X ((R₁ * S.L ^ m₁ : ℕ) * sp S.L S.k P.j) t P.U →
+      PairSpaceRep Q P.j P.X α₀ α₁ α₀ (innerPair (restrictPair S P.X P.Ub P.J)) (restrictSupport S (RetainedSmallField.fineSet S P.X) P.U) (restrictForm S P.X F.A)
+
+theorem ExplicitRepHold.mono {G : GaugeGroup N} {hG : G.LieInput} {L : ℕ} {P₀ : DerivedConstants hG L} {m₁ R₁ : ℕ} {c₅ cdl Crm c c₅' cdl' Crm' c' : ℝ} (h : ExplicitRepHold hG L P₀ m₁ R₁ c₅ cdl Crm c)
+    (h₅ : 0 < c₅') (h₅' : c₅' ≤ c₅) (hd : 0 < cdl') (hd' : cdl' ≤ cdl) (hC : Crm ≤ Crm') (hc : 0 < c') (hc' : c' ≤ c) : ExplicitRepHold hG L P₀ m₁ R₁ c₅' cdl' Crm' c' :=
+  ⟨h₅, hd, h.2.2.1.trans_le hC, hc, fun S Q k1 k2 k3 k4 k5 k6 _ _ _ _ _ _ hj hN hint hE hd1 hρ₀ _ _ _ ht hρ₁ n1 n2 n3 n4 n5 n6 n7 n8 n9 hm =>
+    h.2.2.2.2 S Q k1 k2 k3 k4 k5 k6 hj hN hint hE hd1 hρ₀ ht hρ₁ (n1.trans h₅') (n2.trans hd') n3 n4 ((mul_le_mul_of_nonneg_right hC (add_nonneg ht.le hρ₁.le)).trans n5) n6 n7 (n8.trans hc') (n9.trans hc') hm⟩
 
 /-- **The constants of the gauges on the margin of a label** (`Label.exists_layerGauges_of_margin`), for the reference sequences of the step. -/
 def MarginGaugesHold {G : GaugeGroup N} (hG : G.LieInput) (L m₁ R₁ : ℕ) (c₀ Cg : ℝ) : Prop :=
@@ -208,6 +232,7 @@ structure ActionStage (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) (κ 
   Crep : ℝ
   crep : ℝ
   reps : RepHold hG R₀.L P₀ mB (21 * R₀.L) crep₅ crepdl Crep crep
+  explicitReps : ExplicitRepHold hG R₀.L P₀ mB (21 * R₀.L) crep₅ crepdl Crep crep
   cgau : ℝ
   Cgau : ℝ
   margin : MarginGaugesHold hG R₀.L mB (21 * R₀.L) cgau Cgau
@@ -308,6 +333,7 @@ structure ThresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ} {
   root_le : Kα * τ ≤ S.croot
   rep_le : 20 * (L : ℝ) ^ 4 * (L : ℝ) ^ e * (Kτ * (Kα * τ)) ≤ S.crep₅ ∧ (L : ℝ) ^ e * (Kτ * (Kα * τ) + Kτ * (Kα * τ)) ≤ S.crepdl ∧ Real.sqrt N * (Kτ * (Kα * τ)) ≤ 1 / 512 ∧
     Kτ * (Kα * τ) ≤ 1 / 512 ∧ S.Crep * (Kτ * (Kα * τ) + Kτ * (Kα * τ)) ≤ S.ᾱ₀ ∧ Kτ * (Kα * τ) ≤ min S.ᾱ₀ S.ᾱ₁ ∧ (L : ℝ) ^ e * (Kτ * (Kα * τ)) ≤ S.cgau
+  explicitRep_le : (L : ℝ) ^ e * (Kτ * (Kα * τ) + τ) ≤ S.crepdl ∧ S.Crep * (Kτ * (Kα * τ) + τ) ≤ S.ᾱ₀
   Kε_ge : max (16 * CJ * (Kτ * Kα) * f) (S.Cgau * (Kτ * Kα) * (2 * f)) ≤ Kε
   cmv_pos : 0 < cmv
   cρ_le : cρ ≤ 1

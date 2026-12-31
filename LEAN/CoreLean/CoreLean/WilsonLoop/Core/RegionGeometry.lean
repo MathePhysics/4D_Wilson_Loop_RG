@@ -171,7 +171,7 @@ theorem background_mem_moveArgs (ht : Φ.IsStepTerm hn₀ Rf D t) (hRf : ∀ j (
       (fieldStep h.split.reference y.1).supportBackground.toConfig.cast Φ.D₀.size_eq_N0, _root_.CoreLean.current (aC Φ.D₀.toSeqDom) Φ.c.hG ((fieldStep h.split.reference y.1).supportBackground.toConfig.cast Φ.D₀.size_eq_N0),
       (fieldStep h.split.reference y.1).supportBackground.toConfig.cast Φ.D₀.size_eq_N0⟩) rfl rfl rfl)
     (by
-      obtain ⟨⟨_, _, _, hin⟩, -⟩ := (hb j (hj.trans (Nat.le_succ n))).mem
+      obtain ⟨⟨_, _, _, hin, -⟩, -⟩ := (hb j (hj.trans (Nat.le_succ n))).mem
       exact hin.explicit.1) (fun i hi => 𝒲.classes.third₀ i (hi.trans (hj.trans hk.le))) fun i hi => 𝒲.classes.third₁ i (hi.trans (hj.trans hk.le))
   exact hO.base_mem hj hB
 

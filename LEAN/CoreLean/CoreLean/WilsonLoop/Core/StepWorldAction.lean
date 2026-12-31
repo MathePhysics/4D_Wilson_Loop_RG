@@ -225,7 +225,7 @@ theorem GroundStage.exists_actionStage {G : GaugeGroup N} [CompactSpace G.carrie
       ᾱ₀ := a₀, ᾱ₁ := a₁, ᾱ₀_pos := ha₀0, ᾱ₁_pos := ha₁0, E₀ := E₀, one_le_E₀ := hE₀1, E' := E', E'_le := hE₀.ge, κ_ge := q2, κ_40 := q3, κ_L := q1
       pots := fun k n => (HV k n).choose, steps := fun k n => by rw [A2, hE']; exact (HV k n).choose_spec.choose_spec, ops := hops, cGam_le := W.cGam_le, γ_le := u6
       ᾱ_le_beta := ⟨ha₀₁.trans x1, x1⟩, ᾱ_le_collected := ⟨ha₀₁.trans x2, x2⟩, pair_le₀ := (hsm x3).1, pair_le₁ := (hsm x3).2, F := W.F
-      croot := W.croot, Kroot := W.Kroot, roots := W.roots, crep₅ := W.crep₅, crepdl := W.crepdl, Crep := W.Crep, crep := W.crep, reps := W.reps, cgau := W.cgau, Cgau := W.Cgau, margin := W.margin
+      croot := W.croot, Kroot := W.Kroot, roots := W.roots, crep₅ := W.crep₅, crepdl := W.crepdl, Crep := W.Crep, crep := W.crep, reps := W.reps, explicitReps := W.explicitReps, cgau := W.cgau, Cgau := W.Cgau, margin := W.margin
       ccls := W.ccls, hasClass := W.hasClass, ᾱ_class := hsm x4, κ_rate := q5, mw_block := w5
       second := fun S n a1 a2 a3 a4 a5 a6 hmw' hC ΩD a7 a8 Wd a9 U b1 b2 b3 b4 =>
         H2 S n a1 a3 a4 a5 a6 (by rw [a1, a2]; exact w10) hmw' hC ΩD a7 a8 _ Wd a9 U cloc hcloc0.le (hcloc1.trans x13) b1 b2 b3 b4

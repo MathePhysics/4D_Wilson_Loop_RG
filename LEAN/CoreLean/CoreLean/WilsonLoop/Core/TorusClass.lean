@@ -48,7 +48,7 @@ theorem OpenClassData.pairArgs_of_large (h : OpenClassData Q ρ r₀ r₁ c 𝓡
   intro j X z hz hX
   obtain ⟨h1, hjn, -⟩ := hz
   have hjP : j < p.1.j := by rw [hj]; exact Nat.lt_succ_of_le hjn
-  obtain ⟨_, _, _, hin⟩ := hp.mem.1
+  obtain ⟨_, _, _, hin, -⟩ := hp.mem.1
   have hB : IsMoveBase Q ρ r₀ r₁ c 𝓡 𝓡₀ j X (p.1.restrict j p.1.Ω X) :=
     JoinedToReal.isMoveBase_third (P := p.1) (F := p.2) hL hρ hp hsep hjP hX
     (hint.restrict hsep.anti hjP.le hX) (hint.layerGauges hL hρ hsep.anti hin.explicit hjP hX)

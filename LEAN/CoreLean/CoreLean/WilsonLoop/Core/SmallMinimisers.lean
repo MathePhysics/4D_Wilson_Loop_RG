@@ -145,7 +145,7 @@ theorem smallMin_layerGauges (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
 /-- **The roots contain the minimal configurations for small real data** at the scale `m`, with their own currents and themselves as the gauge fields, on
 the torus (the roots of the first form of a label whose domains are the torus). -/
 def HasSmallMinimisers {hG : G.LieInput} (Q : PairSetting hG S) (𝓡₀ : Set (Root S N)) (m : ℕ) (hm : m ≤ S.k) (ε : ℝ) : Prop :=
-  ∀ W : Config N (SequenceAverages.N0 S), SmallMin hG S Q.P.aV0 m hm ε W → ∃ rt ∈ 𝓡₀, rt.P = ⟨m, fun _ => univ, univ, W, current (aC S) hG W, W⟩
+  ∀ W : Config N (SequenceAverages.N0 S), SmallMin hG S Q.P.aV0 m hm ε W → ∃ rt ∈ 𝓡₀, rt.P = ⟨m, fun _ => univ, univ, W, current (aC S) hG W, W⟩ ∧ rt.W = W
 
 variable {hG : G.LieInput} {Q : PairSetting hG S} {ρ : StepRadii} {r₀ r₁ c : ℝ} {𝓡 𝓡₀ : Set (Root S N)} {m : ℕ} {α₀ α₁ : ℝ}
 
@@ -157,7 +157,7 @@ theorem smallMin_mem_baseArgs (hComplex : G.carrier ≤ G.complexified) {hm : m 
     (hrep : PairSpaceRep Q j X α₀ α₁ α₀ (currentPair S hG X W) (restrictSupport S (fineSet S X) W) A') :
     (currentPair S hG X W, restrictSupport S (fineSet S X) W) ∈ baseArgs Q ρ r₀ r₁ c 𝓡 𝓡₀ j X := by
   have hWG : ∀ μ x, W μ x ∈ G.carrier := hW.elim fun B' h => h.2.2.1.1
-  obtain ⟨rt, hrt, hP⟩ := h𝓡 W hW
+  obtain ⟨rt, hrt, hP, hrW⟩ := h𝓡 W hW
   have hPb : rt.P.Ub = W := by rw [hP]
   have hPJ : rt.P.J = current (aC S) hG W := by rw [hP]
   have hPU : rt.P.U = W := by rw [hP]
@@ -166,7 +166,7 @@ theorem smallMin_mem_baseArgs (hComplex : G.carrier ≤ G.complexified) {hm : m 
     exact ⟨hj, rfl, fun _ _ => subset_rfl, fun _ _ => subset_rfl, subset_univ X⟩
   have hR1 : rt.P.restrict j (fun _ => univ) X = ⟨j, fun _ => univ, X, W, current (aC S) hG W, W⟩ := by rw [hP]; rfl
   have h := isMoveBase_of_root (𝓡 := 𝓡) hComplex hn hrt hb (by rw [hR1]; exact fun _ _ _ _ => mem_univ _)
-    (by rw [hR1]; exact ⟨rfl, fun _ _ _ _ _ _ => mem_univ _⟩) (by rw [hPU]; exact hWG) (hPb.trans hPU.symm)
+    (by rw [hR1]; exact ⟨rfl, fun _ _ _ _ _ _ => mem_univ _⟩) (by rw [hPU]; exact hWG) (hPb.trans hPU.symm) (hrW.trans hPU.symm)
     (fun μ x => by rw [hPJ]; exact current_mem_lie hG (a0 S) hWG μ x)
     (by rw [hPU]; exact hE2) (by rw [hPb, hPJ, hPU]; exact hrep)
   have h2 := mem_baseArgs (Q := Q) (ρ := ρ) (r₀ := r₀) (r₁ := r₁) (c := c) (𝓡 := 𝓡) (𝓡₀ := 𝓡₀) (m := j) (X := X) (.inl h)

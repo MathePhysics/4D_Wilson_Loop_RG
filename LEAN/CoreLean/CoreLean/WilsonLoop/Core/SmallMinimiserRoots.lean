@@ -80,8 +80,9 @@ theorem zone_minimal_critical (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClos
 theorem hasSmallMinimisers_stepRoots (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) (R₀ : SeqDom)
     (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (S : SeqDom) (Q : PairSetting hG S) (hSL : S.L = R₀.L) (h4 : 4 ≤ S.L) (hSame : Q.P.SameNumbers P₀)
     (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (hβd : Q.βd ≤ Q.P.βb) {m : ℕ} (hm1 : 1 ≤ m) (hm : m ≤ S.k)
-    {α : ℕ → ℝ} (hα : ∀ l ≤ m, 0 < α l) :
-    ∃ ε : ℝ, 0 < ε ∧ HasSmallMinimisers Q (stepRoots hG S α) m hm ε := by
+    {α : ℕ → ℝ} (hα : ∀ l ≤ m, 0 < α l) {𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S))}
+    (h𝔅 : 𝔅.support 27 (fun l => if l ≤ m then univ else ∅) univ) :
+    ∃ ε : ℝ, 0 < ε ∧ HasSmallMinimisers Q (stepRoots hG S α 𝔅) m hm ε := by
   obtain ⟨r₃, hr₃, hcrit⟩ := zone_minimal_critical G hG hGc hconn R₀ P₀ hP₀
   have haV0 : 0 ≤ Q.P.aV0 := by
     have e : Q.P.aV0 = P₀.aV0 := hSame.2.2.2.1
@@ -100,7 +101,7 @@ theorem hasSmallMinimisers_stepRoots (G : GaugeGroup N) (hG : G.LieInput) (hGc :
     rw [e]; exact hP₀.2.2.2.1
   obtain ⟨δ', hδ', hreg⟩ := regularField_of_action_le hG (fullSeq S m hm) haV0'
   obtain ⟨ε₂, hε₂, hact⟩ := exists_dataFibre_action_le G hG hGc hconn R₀ P₀ hP₀ S Q hSL hSame hϱ hM hβd hm1 hm (lt_min hδ hδ')
-  refine ⟨min ε₂ r₃, lt_min hε₂ hr₃, fun W ⟨B, hB, hBn, hW⟩ => ⟨selfRoot hG S m (fun _ => univ) univ W, criticalRoots_subset_stepRoots ?_, rfl⟩⟩
+  refine ⟨min ε₂ r₃, lt_min hε₂ hr₃, fun W ⟨B, hB, hBn, hW⟩ => ⟨selfRoot hG S m (fun _ => univ) univ W, criticalRoots_subset_stepRoots 𝔅 ?_, rfl, rfl⟩⟩
   have hWG : LatticeKappa.IsGField G W := hW.1.1
   -- the action, and the plaquettes
   obtain ⟨W₁, hW₁, hA₁⟩ := hact B hB fun c => (hBn c).trans (min_le_left _ _)
@@ -124,7 +125,7 @@ theorem hasSmallMinimisers_stepRoots (G : GaugeGroup N) (hG : G.LieInput) (hGc :
   have hC₁ : CriticalField (fullSeq S m hm) hG W := critical_full (S := zoneT S Q univ m hm) hG hm hΩ ((supportedCritical_univ_iff (zoneT S Q univ m hm) hG W).1 hC)
   have hC₂ := (supportedCritical_univ_iff (fullSeq S m hm) hG W).2 hC₁
   -- the size of the cubes
-  have hsize : 4 * S.L ≤ S.R * S.L ^ S.mM := by
+  have hsize : 4 * S.L ≤ 27 * S.L ^ S.mM := by
     have h1 : 1 ≤ S.L ^ Q.mc := Nat.one_le_pow _ _ (by omega)
     have h2 : 2 * (27 + S.L) ≤ S.L ^ S.mM := (Nat.le_mul_of_pos_right _ h1).trans hM
     have h3 : 1 < S.mM := by
@@ -136,10 +137,20 @@ theorem hasSmallMinimisers_stepRoots (G : GaugeGroup N) (hG : G.LieInput) (hGc :
     calc 4 * S.L ≤ S.L * S.L := Nat.mul_le_mul_right _ h4
       _ = S.L ^ 2 := (sq _).symm
       _ ≤ S.L ^ S.mM := h5
-      _ ≤ _ := Nat.le_mul_of_pos_left _ S.one_le_R
-  refine ⟨m, fun _ => univ, univ, W, rfl, rfl, fun _ _ => Subset.rfl, Or.inr ⟨S.R, S.one_le_R, (fullSeq S m hm).Ω,
-    (fullSeq S m hm).Ω_zero, (fullSeq S m hm).Ω_succ, (fullSeq S m hm).Ω_top, (fullSeq S m hm).cubes, (fullSeq S m hm).sep, hsize,
-    fun l hl => (ite_eq_left hl : (if l ≤ m then univ else ∅) = univ).ge, univ, ⟨hm, fun _ _ _ _ => mem_univ _, hWG, fun l hl μ ν x _ => (hpl μ ν x).trans (hωl l hl), hC₂⟩, fun x _ => mem_univ x⟩⟩
+      _ ≤ _ := Nat.le_mul_of_pos_left _ (by norm_num)
+  -- the separation is no condition for the torus
+  have hsep : ∀ j, 1 ≤ j → j < S.k → ((fullSeq S m hm).Ω j)ᶜ.Nonempty → ((fullSeq S m hm).Ω (j + 1)).Nonempty →
+      ((27 * S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k j < setDist ((fullSeq S m hm).Ω j)ᶜ ((fullSeq S m hm).Ω (j + 1)) := fun j _ _ h1 h2 => by
+    exfalso
+    have e : ∀ l, (fullSeq S m hm).Ω l = if l ≤ m then univ else ∅ := fun _ => rfl
+    by_cases hj : j ≤ m
+    · rw [e, if_pos hj, Set.compl_univ] at h1
+      exact Set.not_nonempty_empty h1
+    · rw [e, if_neg fun h => hj ((Nat.le_succ j).trans h)] at h2
+      exact Set.not_nonempty_empty h2
+  refine ⟨m, fun _ => univ, univ, W, rfl, rfl, fun _ _ => Subset.rfl, Or.inr ⟨27, by norm_num, (fullSeq S m hm).Ω,
+    (fullSeq S m hm).Ω_zero, (fullSeq S m hm).Ω_succ, (fullSeq S m hm).Ω_top, (fullSeq S m hm).cubes, hsep, hsize,
+    fun l hl => (ite_eq_left hl : (if l ≤ m then univ else ∅) = univ).ge, univ, h𝔅, ⟨hm, fun _ _ _ _ => mem_univ _, hWG, fun l hl μ ν x _ => (hpl μ ν x).trans (hωl l hl), hC₂⟩, fun x _ => mem_univ x⟩⟩
 
 end CoreLean.WilsonLoop
 

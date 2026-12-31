@@ -185,6 +185,7 @@ public import CoreLean.WilsonLoop.Core.BareSymbolsWard
 public import CoreLean.WilsonLoop.Core.BareVertexFamily
 public import CoreLean.WilsonLoop.Core.BaseCurrent
 public import CoreLean.WilsonLoop.Core.BaseNeighbourhoodSites
+public import CoreLean.WilsonLoop.Core.BaseOfMinimiser
 public import CoreLean.WilsonLoop.Core.BaseOfProduct
 public import CoreLean.WilsonLoop.Core.BasePhaseSignedPerm
 public import CoreLean.WilsonLoop.Core.BasePlaquettes
@@ -537,6 +538,11 @@ public import CoreLean.WilsonLoop.Core.ChainAtMomentum
 public import CoreLean.WilsonLoop.Core.ChainAtNewBackground
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainAverageStencil
+public import CoreLean.WilsonLoop.Core.ChainBaseAssembly
+public import CoreLean.WilsonLoop.Core.ChainBaseCurrent
+public import CoreLean.WilsonLoop.Core.ChainBaseFlow
+public import CoreLean.WilsonLoop.Core.ChainBaseLink
+public import CoreLean.WilsonLoop.Core.ChainBaseMinimiser
 public import CoreLean.WilsonLoop.Core.ChainBoundaryField
 public import CoreLean.WilsonLoop.Core.ChainBoundaryFieldDecay
 public import CoreLean.WilsonLoop.Core.ChainBoundaryFieldDifference
@@ -894,6 +900,8 @@ public import CoreLean.WilsonLoop.Core.CreditRunStep
 public import CoreLean.WilsonLoop.Core.CreditStep
 public import CoreLean.WilsonLoop.Core.CriticalActionComparison
 public import CoreLean.WilsonLoop.Core.CriticalBall
+public import CoreLean.WilsonLoop.Core.CriticalBase
+public import CoreLean.WilsonLoop.Core.CriticalBaseRoots
 public import CoreLean.WilsonLoop.Core.CriticalCovariance
 public import CoreLean.WilsonLoop.Core.CriticalCurrent
 public import CoreLean.WilsonLoop.Core.CriticalExistence
@@ -1132,6 +1140,7 @@ public import CoreLean.WilsonLoop.Core.ExpansionFixedPointGrid
 public import CoreLean.WilsonLoop.Core.ExpansionGauged
 public import CoreLean.WilsonLoop.Core.ExpansionMoveSmall
 public import CoreLean.WilsonLoop.Core.ExpansionOfMinimiser
+public import CoreLean.WilsonLoop.Core.ExplicitChangeField
 public import CoreLean.WilsonLoop.Core.ExplicitConditions
 public import CoreLean.WilsonLoop.Core.ExplicitConditionsBridge
 public import CoreLean.WilsonLoop.Core.ExplicitConditionsStep
@@ -1365,10 +1374,16 @@ public import CoreLean.WilsonLoop.Core.GaussianNormalisationReparam
 public import CoreLean.WilsonLoop.Core.GaussianNormalisationSetting
 public import CoreLean.WilsonLoop.Core.GaussianTotal
 public import CoreLean.WilsonLoop.Core.GluedBoxes
+public import CoreLean.WilsonLoop.Core.GluedFamily
+public import CoreLean.WilsonLoop.Core.GluedFamilyForms
+public import CoreLean.WilsonLoop.Core.GluedFamilyPair
+public import CoreLean.WilsonLoop.Core.GluedFamilyRegular
+public import CoreLean.WilsonLoop.Core.GluedFamilyTwist
 public import CoreLean.WilsonLoop.Core.GluedFieldAverages
 public import CoreLean.WilsonLoop.Core.GluedFieldRegular
 public import CoreLean.WilsonLoop.Core.GluedFieldStages
 public import CoreLean.WilsonLoop.Core.GluedNearAtPair
+public import CoreLean.WilsonLoop.Core.GluedPair
 public import CoreLean.WilsonLoop.Core.GluedSecondEntry
 public import CoreLean.WilsonLoop.Core.GluedSidesNear
 public import CoreLean.WilsonLoop.Core.Grid
@@ -1912,6 +1927,7 @@ public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.Core.LinkAverages
 public import CoreLean.WilsonLoop.Core.LinkExtension
 public import CoreLean.WilsonLoop.Core.LinkFamily
+public import CoreLean.WilsonLoop.Core.LinkProductBounds
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LinkSource
@@ -1929,6 +1945,7 @@ public import CoreLean.WilsonLoop.Core.LocalHaarBlocks
 public import CoreLean.WilsonLoop.Core.LocalHaarBlocksRest
 public import CoreLean.WilsonLoop.Core.LocalQuadraticSum
 public import CoreLean.WilsonLoop.Core.LocalReference
+public import CoreLean.WilsonLoop.Core.LocalReferenceProof
 public import CoreLean.WilsonLoop.Core.LocalRegularTerms
 public import CoreLean.WilsonLoop.Core.LocalTermsTheorem
 public import CoreLean.WilsonLoop.Core.Localisation
@@ -2069,6 +2086,8 @@ public import CoreLean.WilsonLoop.Core.MinimalSymbolContinuous
 public import CoreLean.WilsonLoop.Core.MinimalSymbolTaylor
 public import CoreLean.WilsonLoop.Core.MinimalTermCovariance
 public import CoreLean.WilsonLoop.Core.Minimiser
+public import CoreLean.WilsonLoop.Core.MinimiserBase
+public import CoreLean.WilsonLoop.Core.MinimiserBaseForm
 public import CoreLean.WilsonLoop.Core.MinimiserBoundaryParams
 public import CoreLean.WilsonLoop.Core.MinimiserCollar
 public import CoreLean.WilsonLoop.Core.MinimiserComparison
@@ -2617,6 +2636,7 @@ public import CoreLean.WilsonLoop.Core.RegularGaugeParameterReal
 public import CoreLean.WilsonLoop.Core.RegularRealPart
 public import CoreLean.WilsonLoop.Core.RegularStepNearOne
 public import CoreLean.WilsonLoop.Core.RegularSumCovariant
+public import CoreLean.WilsonLoop.Core.RegularTermRead
 public import CoreLean.WilsonLoop.Core.RegularTermsAdd
 public import CoreLean.WilsonLoop.Core.RegularTermsChain
 public import CoreLean.WilsonLoop.Core.RegularTermsChangeLevel
@@ -2685,6 +2705,7 @@ public import CoreLean.WilsonLoop.Core.SecondDiffClass.ContDiff
 public import CoreLean.WilsonLoop.Core.SecondFamilyPart
 public import CoreLean.WilsonLoop.Core.SecondFamilyPotentials
 public import CoreLean.WilsonLoop.Core.SecondFamilyTrivial
+public import CoreLean.WilsonLoop.Core.SecondGaugeReal
 public import CoreLean.WilsonLoop.Core.SecondOrder
 public import CoreLean.WilsonLoop.Core.SecondOrderDilation
 public import CoreLean.WilsonLoop.Core.SecondOrderLocality
@@ -3880,6 +3901,8 @@ public import CoreLean.WilsonLoop.Core.ZetaVanishing
 public import CoreLean.WilsonLoop.Core.ZoneChartMinimiser
 public import CoreLean.WilsonLoop.Core.ZoneChartOrbit
 public import CoreLean.WilsonLoop.Core.ZoneChartSymm
+public import CoreLean.WilsonLoop.Core.ZoneCutoff
+public import CoreLean.WilsonLoop.Core.ZoneCutoffGeometry
 public import CoreLean.WilsonLoop.Core.ZoneFullOrbit
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.Core.ZoneTermSymm

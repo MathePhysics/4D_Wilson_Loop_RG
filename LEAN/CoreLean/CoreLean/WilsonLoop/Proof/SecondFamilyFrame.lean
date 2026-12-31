@@ -95,7 +95,7 @@ theorem StepFrame.exists_norm_sum_secondFamily_le [NeZero N] [CompactSpace G.car
     have hρ1 : ∀ i ≤ (j : ℕ) + 1, 0 ≤ Φ.ρ.ρ₁ i := fun i hi => (hnum i (hi.trans j.2)).1.le
     refine derivedOver_subset_orbitOver (Hmem Φ.D₀.toSeqDom Φ.Q₀ hCL hSame hϱ h27 ((Nat.pow_le_pow_iff_right (show 1 < C.L by omega)).1 ((Nat.le_mul_of_pos_left _ (by omega)).trans hMc)) hMc
       (show m₁ ≤ C.eM by omega) ?_ (show 1 ≤ C.eM by omega) hcl.valid h0 (hΦc ▸ hcρ) (show (j : ℕ) + 1 + 1 ≤ C.k by omega) hd.torus a1
-      (fun i hi => ?_) (fun i hi => ?_) ?_ b2 ?_ a4 ?_ (trivialRoot_mem_stepRoots Φ.c.hG le_rfl) (show (j : ℕ) + 1 + 1 ≤ C.k by omega) ?_ hP)
+      (fun i hi => ?_) (fun i hi => ?_) ?_ b2 ?_ a4 ?_ (trivialRoot_mem_stepRoots _ Φ.c.hG le_rfl) (show (j : ℕ) + 1 + 1 ≤ C.k by omega) ?_ hP)
     · show C.L * (21 * R₀.L * C.L ^ m₁) ≤ C.L ^ C.eM
       rw [← hCL]
       calc C.L * (21 * C.L * C.L ^ m₁) ≤ C.L * (C.L * C.L * C.L ^ m₁) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega)))

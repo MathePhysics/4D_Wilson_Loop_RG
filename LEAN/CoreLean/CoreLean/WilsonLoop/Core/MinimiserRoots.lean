@@ -51,34 +51,45 @@ structure IsLayerRegular (hG : G.LieInput) (S : SeqDom) (α : ℕ → ℝ) (P : 
   current : ∀ l ≤ P.j, 1 ≤ l → ∀ μ x, x ∈ bondsOf (RetainedSmallField.fineSet S (P.Ω l)) μ → ‖CoreLean.current (aC S) hG P.U μ x‖ ≤ α l / sp S.L S.k l ^ 3
   regular : IsRegularIn hG S α P.j P.Ω P.X P.U
 
+/-- **The conditions on the bases of the roots** (`def:evaluation-pairs`(i), (ii)): `support R' Ω' W` says that `W` is a support of the kind asked for in (i) for the sequence `Ω'` with the separation `R'`, and `holds j Ω X U W` that `W` is a base over the gauge field `U` for the label
+`(j, Ω, X)`; a base for a label is one for the labels below it. The torus is `T`, a set of sites of the fine lattice is a `Set F`, and a configuration is an element of `C`, so that the conditions do not depend on the domains of the reference sequence. -/
+structure RootBases (T F C : Type) where
+  support : ℕ → (ℕ → Set T) → Set F → Prop
+  holds : ℕ → (ℕ → Set T) → Set T → C → C → Prop
+  mono : ∀ {j j' : ℕ} {Ω Ω' : ℕ → Set T} {X X' : Set T} {U W : C}, holds j Ω X U W → j' ≤ j → (∀ l ≤ j', Ω' l ⊆ Ω l) → X' ⊆ X → holds j' Ω' X' U W
+
 /-- **The critical gauge fields as roots** (`def:evaluation-pairs`(i)): the gauge field `1`, and the gauge fields which are critical for a sequence of domains on a support containing the domain of the root, with plaquettes
-of at most `α_l(a₀/a_l)²` in the domains `Ω'_l` of this sequence; each with its own current, at a scale `m`, for a nested sequence `Ω_l ⊂ Ω'_l`, `l ≤ m`. -/
-def criticalRoots (hG : G.LieInput) (S : SeqDom) (α : ℕ → ℝ) : Set (Root S N) :=
+of at most `α_l(a₀/a_l)²` in the domains `Ω'_l` of this sequence, where the support is one of the kind `𝔅.support`; each with its own current, at a scale `m`, for a nested sequence `Ω_l ⊂ Ω'_l`, `l ≤ m`. -/
+def criticalRoots (hG : G.LieInput) (S : SeqDom) (α : ℕ → ℝ)
+    (𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S))) : Set (Root S N) :=
   {r | ∃ (m : ℕ) (Ω : ℕ → Set (Tor (ellT S.L S.mT))) (X : Set (Tor (ellT S.L S.mT))) (U : Config N (SequenceAverages.N0 S)),
     r = selfRoot hG S m Ω X U ∧ Ω 0 = univ ∧ (∀ i < m, Ω (i + 1) ⊆ Ω i) ∧ ((m ≤ S.k ∧ U = 1) ∨
       ∃ R' hR' Ω' h0 h1 h2 h3 h4, 4 * S.L ≤ R' * S.L ^ S.mM ∧ (∀ l ≤ m, Ω l ⊆ Ω' l) ∧
-        ∃ W : Set (Site (SequenceAverages.N0 S)), IsLayerCritical hG (setDomains S R' hR' Ω' h0 h1 h2 h3 h4) α m W U ∧ ∀ x, S.ef x ∈ X → x ∈ W)}
+        ∃ W : Set (Site (SequenceAverages.N0 S)), 𝔅.support R' Ω' W ∧ IsLayerCritical hG (setDomains S R' hR' Ω' h0 h1 h2 h3 h4) α m W U ∧ ∀ x, S.ef x ∈ X → x ∈ W)}
 
 /-- **The roots of the pairs of the constructions** (`def:evaluation-pairs`(i), (ii)): the configurations `W` with their own currents at the interior bonds of the domain, over a critical gauge
 field, which is the gauge field and the real point of the root, with the same label. For `W` equal to the gauge field these are the roots of the kind (i); the configurations of a chain are over
-the configuration of the chain at the real point. With a root the class contains its restrictions (`restrict_mem_stepRoots`). -/
-def stepRoots (hG : G.LieInput) (S : SeqDom) (α : ℕ → ℝ) : Set (Root S N) :=
-  {r | r.real ∈ criticalRoots hG S α ∧ r.R = ⟨r.P.j, r.P.Ω, r.P.X, r.R.Ub, r.R.J, r.P.U⟩ ∧ r.P.Ub = r.W ∧
-    ∀ μ x, IsInteriorBond S (RetainedSmallField.fineSet S r.P.X) μ x → r.P.J μ x = CoreLean.current (aC S) hG r.W μ x}
+the configuration of the chain at the real point. A configuration other than the gauge field is a base over it (`𝔅.holds`). With a root the class contains its restrictions (`restrict_mem_stepRoots`). -/
+def stepRoots (hG : G.LieInput) (S : SeqDom) (α : ℕ → ℝ)
+    (𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S))) : Set (Root S N) :=
+  {r | r.real ∈ criticalRoots hG S α 𝔅 ∧ r.R = ⟨r.P.j, r.P.Ω, r.P.X, r.R.Ub, r.R.J, r.P.U⟩ ∧ r.P.Ub = r.W ∧
+    (∀ μ x, IsInteriorBond S (RetainedSmallField.fineSet S r.P.X) μ x → r.P.J μ x = CoreLean.current (aC S) hG r.W μ x) ∧ (r.W = r.P.U ∨ 𝔅.holds r.P.j r.P.Ω r.P.X r.P.U r.W)}
+
+variable (𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S)))
 
 omit [NeZero N] in
 /-- The critical gauge fields are roots. -/
-theorem criticalRoots_subset_stepRoots {α : ℕ → ℝ} : criticalRoots hG S α ⊆ stepRoots hG S α := by
+theorem criticalRoots_subset_stepRoots {α : ℕ → ℝ} : criticalRoots hG S α 𝔅 ⊆ stepRoots hG S α 𝔅 := by
   intro r hr
   have hr' := hr
   obtain ⟨m, Ω, X, U, rfl, -⟩ := hr
-  exact ⟨hr', rfl, rfl, fun _ _ _ => rfl⟩
+  exact ⟨hr', rfl, rfl, fun _ _ _ => rfl, Or.inl rfl⟩
 
 omit [NeZero N] in
 /-- **The critical gauge field of a root**, with the label of the root. -/
-theorem exists_of_mem_stepRoots {α : ℕ → ℝ} {r : Root S N} (hr : r ∈ stepRoots hG S α) :
-    selfRoot hG S r.P.j r.P.Ω r.P.X r.P.U ∈ criticalRoots hG S α ∧ r.R = (selfRoot hG S r.P.j r.P.Ω r.P.X r.P.U).P ∧ r.WR = r.P.U := by
-  obtain ⟨h, e, -, -⟩ := hr
+theorem exists_of_mem_stepRoots {α : ℕ → ℝ} {r : Root S N} (hr : r ∈ stepRoots hG S α 𝔅) :
+    selfRoot hG S r.P.j r.P.Ω r.P.X r.P.U ∈ criticalRoots hG S α 𝔅 ∧ r.R = (selfRoot hG S r.P.j r.P.Ω r.P.X r.P.U).P ∧ r.WR = r.P.U := by
+  obtain ⟨h, e, -, -, -⟩ := hr
   have h' := h
   obtain ⟨m, Ω, X, U, he, -⟩ := h
   have e1 : r.R = ⟨m, Ω, X, U, current (aC S) hG U, U⟩ := congrArg Root.P he
@@ -92,8 +103,8 @@ theorem exists_of_mem_stepRoots {α : ℕ → ℝ} {r : Root S N} (hr : r ∈ st
 
 omit [NeZero N] in
 /-- The trivial pair on the torus is a root. -/
-theorem trivialRoot_mem_stepRoots (hG : G.LieInput) {α : ℕ → ℝ} {k' : ℕ} (hk : k' ≤ S.k) : trivialRoot S N k' ∈ stepRoots hG S α := by
-  refine criticalRoots_subset_stepRoots ⟨k', fun _ => univ, univ, 1, ?_, rfl, fun _ _ => subset_rfl, Or.inl ⟨hk, rfl⟩⟩
+theorem trivialRoot_mem_stepRoots (hG : G.LieInput) {α : ℕ → ℝ} {k' : ℕ} (hk : k' ≤ S.k) : trivialRoot S N k' ∈ stepRoots hG S α 𝔅 := by
+  refine criticalRoots_subset_stepRoots 𝔅 ⟨k', fun _ => univ, univ, 1, ?_, rfl, fun _ _ => subset_rfl, Or.inl ⟨hk, rfl⟩⟩
   unfold selfRoot trivialRoot
   rw [current_one]
 
@@ -105,26 +116,27 @@ theorem IsLayerCritical.mono {T : SeqDom} {α : ℕ → ℝ} {m j : ℕ} (hj : j
 
 omit [NeZero N] in
 /-- **The class of the roots contains the restrictions of its elements** to the labels below them. -/
-theorem restrict_mem_stepRoots {α : ℕ → ℝ} {r : Root S N} (hr : r ∈ stepRoots hG S α) {j : ℕ} {Ω : ℕ → Set (Tor (ellT S.L S.mT))} {X : Set (Tor (ellT S.L S.mT))}
-    (hb : IsBelow r.P j Ω X) : (⟨r.P.restrict j Ω X, r.W, r.R.restrict j Ω X, r.WR⟩ : Root S N) ∈ stepRoots hG S α := by
-  obtain ⟨hc, e, e'⟩ := exists_of_mem_stepRoots hr
-  obtain ⟨-, -, hW, hJ⟩ := hr
-  refine ⟨?_, by rw [e]; rfl, hW, fun μ x hI => hJ μ x (WalkFamilies.isInteriorBond_mono (fun _ hy => hb.set hy) hI)⟩
-  show (⟨r.R.restrict j Ω X, r.WR, r.R.restrict j Ω X, r.WR⟩ : Root S N) ∈ criticalRoots hG S α
+theorem restrict_mem_stepRoots {α : ℕ → ℝ} {r : Root S N} (hr : r ∈ stepRoots hG S α 𝔅) {j : ℕ} {Ω : ℕ → Set (Tor (ellT S.L S.mT))} {X : Set (Tor (ellT S.L S.mT))}
+    (hb : IsBelow r.P j Ω X) : (⟨r.P.restrict j Ω X, r.W, r.R.restrict j Ω X, r.WR⟩ : Root S N) ∈ stepRoots hG S α 𝔅 := by
+  obtain ⟨hc, e, e'⟩ := exists_of_mem_stepRoots 𝔅 hr
+  obtain ⟨-, -, hW, hJ, hB⟩ := hr
+  refine ⟨?_, by rw [e]; rfl, hW, fun μ x hI => hJ μ x (WalkFamilies.isInteriorBond_mono (fun _ hy => hb.set hy) hI),
+    hB.imp_right fun h => 𝔅.mono h hb.scale hb.seq hb.set⟩
+  show (⟨r.R.restrict j Ω X, r.WR, r.R.restrict j Ω X, r.WR⟩ : Root S N) ∈ criticalRoots hG S α 𝔅
   rw [e, e']
   obtain ⟨m, Ω₁, X₁, U, he, -, -, h⟩ := hc
   have e1 := congrArg Root.P he
   injection e1 with a1 a2 a3 a4 a5 a6
   rw [← a1, ← a2, ← a3, ← a6] at h
   refine ⟨j, Ω, X, r.P.U, rfl, hb.zero, hb.anti, ?_⟩
-  rcases h with ⟨hk, h1⟩ | ⟨R', hR', Ω', h0, h1, h2, h3, h4, hRM, hΩ, W, h, hXW⟩
+  rcases h with ⟨hk, h1⟩ | ⟨R', hR', Ω', h0, h1, h2, h3, h4, hRM, hΩ, W, hS, h, hXW⟩
   · exact Or.inl ⟨hb.scale.trans hk, h1⟩
-  · exact Or.inr ⟨R', hR', Ω', h0, h1, h2, h3, h4, hRM, fun l hl => (hb.seq l hl).trans (hΩ l (hl.trans hb.scale)), W, h.mono hb.scale, fun x hx => hXW x (hb.set hx)⟩
+  · exact Or.inr ⟨R', hR', Ω', h0, h1, h2, h3, h4, hRM, fun l hl => (hb.seq l hl).trans (hΩ l (hl.trans hb.scale)), W, hS, h.mono hb.scale, fun x hx => hXW x (hb.set hx)⟩
 
 omit [NeZero N] in
 /-- **The step on the minimisers for the collected terms**: the class is its own class of deep roots. -/
-theorem areDeepRoots_stepRoots {α : ℕ → ℝ} (D j₀ : ℕ) : AreDeepRoots (stepRoots (N := N) hG S α) (stepRoots hG S α) D j₀ :=
-  fun _ hr _ _ _ hb _ _ _ hX _ hj => restrict_mem_stepRoots hr
+theorem areDeepRoots_stepRoots {α : ℕ → ℝ} (D j₀ : ℕ) : AreDeepRoots (stepRoots (N := N) hG S α 𝔅) (stepRoots hG S α 𝔅) D j₀ :=
+  fun _ hr _ _ _ hb _ _ _ hX _ hj => restrict_mem_stepRoots 𝔅 hr
     ⟨(by omega : _ ≤ _ + D).trans hj |>.trans hb.scale, hb.zero, fun i hi => hb.anti i (by omega), fun i hi => hb.seq i (by omega), hX.trans hb.set⟩
 
 /-- **A plaquette of the support which starts in `Ω_l`** is bounded in the unit of `Ω_l`: if it is not contained in `Ω_l`, it is contained in `Ω_{l-1}`. -/
@@ -157,18 +169,18 @@ theorem IsLayerCritical.plaq_start {T : SeqDom} (hRM : 2 * T.L ≤ T.R * T.L ^ T
 
 /-- **The gauge fields of the roots of a step are regular in the layers**, with the constants `Cα_l`, if `α` is nondecreasing and `α_k ≤ c`. -/
 theorem exists_stepRoots_regular (hG : G.LieInput) (hGc : IsClosed G.mats) (L : ℕ) (hL : 3 ≤ L) :
-    ∃ c C : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ (S : SeqDom), S.L = L → ∀ {α : ℕ → ℝ}, Monotone α → 0 ≤ α 0 → α S.k ≤ c → ∀ r ∈ stepRoots (N := N) hG S α,
+    ∃ c C : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ (S : SeqDom), S.L = L → ∀ {α : ℕ → ℝ}, Monotone α → 0 ≤ α 0 → α S.k ≤ c → ∀ 𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S)), ∀ r ∈ stepRoots (N := N) hG S α 𝔅,
       IsLayerRegular hG S (fun l => C * α l) r.P := by
   obtain ⟨c, C, hc, hC, H⟩ := exists_layer_current (N := N) hG hGc L hL
   have hL2 : (1 : ℝ) ≤ (L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ L))
-  refine ⟨c, C + (L : ℝ) ^ 2, hc, hL2.trans (le_add_of_nonneg_left hC), fun S hSL α hα hα0 hαc r hr => ?_⟩
+  refine ⟨c, C + (L : ℝ) ^ 2, hc, hL2.trans (le_add_of_nonneg_left hC), fun S hSL α hα hα0 hαc 𝔅 r hr => ?_⟩
   have hαn : ∀ i, 0 ≤ α i := fun i => hα0.trans (hα (Nat.zero_le i))
   have hsq : ∀ l, 0 ≤ (SequenceAverages.a0 S / sp S.L S.k l) ^ 2 := fun l => sq_nonneg _
   have hs3 : ∀ l, 0 ≤ sp S.L S.k l ^ 3 := fun l => (pow_pos (Lattices.sp_pos S.Lpos l) 3).le
   suffices H' : IsLayerRegular hG S (fun l => (C + (L : ℝ) ^ 2) * α l) (selfRoot hG S r.P.j r.P.Ω r.P.X r.P.U).P from ⟨H'.real, H'.plaq, H'.current, H'.regular⟩
-  obtain ⟨m, Ω, X, U, he, -, -, hr⟩ := (exists_of_mem_stepRoots hr).1
+  obtain ⟨m, Ω, X, U, he, -, -, hr⟩ := (exists_of_mem_stepRoots 𝔅 hr).1
   rw [he]
-  rcases hr with ⟨-, rfl⟩ | ⟨R', hR', Ω', h0, h1, h2, h3, h4, hRM, hΩ, W, h, hXW⟩
+  rcases hr with ⟨-, rfl⟩ | ⟨R', hR', Ω', h0, h1, h2, h3, h4, hRM, hΩ, W, -, h, hXW⟩
   · have hb : ∀ l, 0 ≤ (C + (L : ℝ) ^ 2) * α l := fun l => mul_nonneg (by linarith only [hC, hL2]) (hαn l)
     have hp : ∀ (R : Set (Site (SequenceAverages.N0 S))) l, PlaqBoundHS (1 : Config N (SequenceAverages.N0 S)) R ((C + (L : ℝ) ^ 2) * α l * (SequenceAverages.a0 S / sp S.L S.k l) ^ 2) :=
       fun R l μ ν x _ => by
@@ -214,39 +226,39 @@ theorem hasRegularRoots_of_layerRegular {𝓡 : Set (Root S N)} {α d : ℕ → 
 /-- **What the formations use of the roots** holds for the roots of a step, if their constants are small against the radii: `16C_Jα_l ≤ ρ_{0,l}`. The real point of every root,
 also of a configuration of a chain, is a critical gauge field, so that no root is excepted. -/
 theorem isRootClass_stepRoots {Q : PairSetting hG S} {ρ : StepRadii} (hc : G.carrier ≤ G.complexified) (hρ : ρ.IsValid N S.L) {α β : ℕ → ℝ}
-    (h : ∀ r ∈ stepRoots (N := N) hG S α, IsLayerRegular hG S β r.P) (hβ : ∀ l ≤ S.k, 16 * ρ.CJ * β l ≤ ρ.ρ₀ l) : IsRootClass Q ρ (stepRoots hG S α) ∅ where
+    (h : ∀ r ∈ stepRoots (N := N) hG S α 𝔅, IsLayerRegular hG S β r.P) (hβ : ∀ l ≤ S.k, 16 * ρ.CJ * β l ≤ ρ.ρ₀ l) : IsRootClass Q ρ (stepRoots hG S α 𝔅) ∅ where
   zero := by
     intro r hr
-    obtain ⟨m, Ω, X, U, he, h0, -⟩ := (exists_of_mem_stepRoots hr).1
+    obtain ⟨m, Ω, X, U, he, h0, -⟩ := (exists_of_mem_stepRoots 𝔅 hr).1
     have e1 := congrArg Root.P he
     injection e1 with a1 a2 a3 a4 a5 a6
     rw [a2]; exact h0
   anti := by
     intro r hr
-    obtain ⟨m, Ω, X, U, he, -, ha, -⟩ := (exists_of_mem_stepRoots hr).1
+    obtain ⟨m, Ω, X, U, he, -, ha, -⟩ := (exists_of_mem_stepRoots 𝔅 hr).1
     have e1 := congrArg Root.P he
     injection e1 with a1 a2 a3 a4 a5 a6
     rw [a1, a2]; exact ha
-  current_eq := fun r hr => hr.2.2.2
-  real_pair := fun r hr => by rw [(exists_of_mem_stepRoots hr).2.1]; exact ⟨rfl, rfl, rfl, rfl⟩
+  current_eq := fun r hr => hr.2.2.2.1
+  real_pair := fun r hr => by rw [(exists_of_mem_stepRoots 𝔅 hr).2.1]; exact ⟨rfl, rfl, rfl, rfl⟩
   real_mem := by
     intro r hr μ x
     have hU := (h r hr).real
-    rw [(exists_of_mem_stepRoots hr).2.1]
+    rw [(exists_of_mem_stepRoots 𝔅 hr).2.1]
     exact ⟨hU μ x, current_mem_lie hG (SequenceAverages.a0 S) hU μ x⟩
-  real_root := fun r hr => criticalRoots_subset_stepRoots hr.1
+  real_root := fun r hr => criticalRoots_subset_stepRoots 𝔅 hr.1
   minimiser := by
     intro r hr _ s j Ω₁ X₁ hb hE
     have hreg : IsLayerRegular hG S β (selfRoot hG S r.P.j r.P.Ω r.P.X r.P.U).P := ⟨(h r hr).real, (h r hr).plaq, (h r hr).current, (h r hr).regular⟩
     have hmk : r.P.j ≤ S.k := by
-      obtain ⟨m, Ω, X, U, he, -, -, hr'⟩ := (exists_of_mem_stepRoots hr).1
+      obtain ⟨m, Ω, X, U, he, -, -, hr'⟩ := (exists_of_mem_stepRoots 𝔅 hr).1
       have e1 := congrArg Root.P he
       injection e1 with a1 a2 a3 a4 a5 a6
       rw [a1]
-      rcases hr' with ⟨hk, -⟩ | ⟨R', hR', Ω', h0, h1, h2, h3, h4, -, -, W, h', -⟩
+      rcases hr' with ⟨hk, -⟩ | ⟨R', hR', Ω', h0, h1, h2, h3, h4, -, -, W, -, h', -⟩
       · exact hk
       · exact h'.le
-    rw [(exists_of_mem_stepRoots hr).2.1]
+    rw [(exists_of_mem_stepRoots 𝔅 hr).2.1]
     replace hb : IsBelow (selfRoot hG S r.P.j r.P.Ω r.P.X r.P.U).P j Ω₁ X₁ := ⟨hb.scale, hb.zero, hb.anti, hb.seq, hb.set⟩
     revert hE hreg hmk hb
     generalize r.P.j = m
@@ -277,16 +289,16 @@ theorem isRootClass_stepRoots {Q : PairSetting hG S} {ρ : StepRadii} (hc : G.ca
 which depend on `L` and the group, the class has the margins of the width `R₁L^{m₁}a_j`, its gauge fields are regular in the layers, and it has the properties used by the formations, if `α` is
 nondecreasing with `α_k ≤ c`. -/
 theorem exists_stepRoots (hG : G.LieInput) (hGc : IsClosed G.mats) (hc : G.carrier ≤ G.complexified) (L : ℕ) (hL : 3 ≤ L) :
-    ∃ c C : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ (S : SeqDom), S.L = L → ∀ {α : ℕ → ℝ}, Monotone α → 0 ≤ α 0 → α S.k ≤ c →
+    ∃ c C : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ (S : SeqDom), S.L = L → ∀ {α : ℕ → ℝ}, Monotone α → 0 ≤ α 0 → α S.k ≤ c → ∀ 𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S)),
       (∀ {R₁ m₁ : ℕ}, R₁ * S.L ^ m₁ ≤ 20 * S.L ^ S.mM →
-        HasRegularRoots hG (stepRoots (N := N) hG S α) (fun j => (R₁ * S.L ^ m₁ : ℕ) * sp S.L S.k j) fun j => C * α j) ∧
-      (∀ r ∈ stepRoots (N := N) hG S α, IsLayerRegular hG S (fun l => C * α l) r.P) ∧
-      ∀ {Q : PairSetting hG S} {ρ : StepRadii}, ρ.IsValid N S.L → (∀ l ≤ S.k, 16 * ρ.CJ * (C * α l) ≤ ρ.ρ₀ l) → IsRootClass Q ρ (stepRoots hG S α) ∅ := by
+        HasRegularRoots hG (stepRoots (N := N) hG S α 𝔅) (fun j => (R₁ * S.L ^ m₁ : ℕ) * sp S.L S.k j) fun j => C * α j) ∧
+      (∀ r ∈ stepRoots (N := N) hG S α 𝔅, IsLayerRegular hG S (fun l => C * α l) r.P) ∧
+      ∀ {Q : PairSetting hG S} {ρ : StepRadii}, ρ.IsValid N S.L → (∀ l ≤ S.k, 16 * ρ.CJ * (C * α l) ≤ ρ.ρ₀ l) → IsRootClass Q ρ (stepRoots hG S α 𝔅) ∅ := by
   obtain ⟨c, C, hc0, hC, H⟩ := exists_stepRoots_regular (N := N) hG hGc L hL
-  refine ⟨c, C, hc0, hC, fun S hSL α hα hα0 hαc => ?_⟩
-  have h := H S hSL hα hα0 hαc
+  refine ⟨c, C, hc0, hC, fun S hSL α hα hα0 hαc 𝔅 => ?_⟩
+  have h := H S hSL hα hα0 hαc 𝔅
   refine ⟨fun {R₁ m₁} hR => hasRegularRoots_of_layerRegular h fun j => ?_,
-    h, fun hρ hβ => isRootClass_stepRoots hc hρ h hβ⟩
+    h, fun hρ hβ => isRootClass_stepRoots 𝔅 hc hρ h hβ⟩
   rw [← mul_assoc]
   refine mul_le_mul_of_nonneg_right ?_ (Lattices.sp_pos S.Lpos j).le
   exact_mod_cast hR

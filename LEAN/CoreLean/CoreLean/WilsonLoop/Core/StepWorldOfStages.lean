@@ -131,14 +131,14 @@ structure RegionFacts [ConnectedSpace G.carrier] {Z : RegionAction S} (Y : Regio
 theorem exists_stepWorld_of_facts [ConnectedSpace G.carrier] {Z : RegionAction S}
     (Y : RegionStage T Z) (s : StepNumbers) (hα : ∀ i ≤ C.k,
     0 < s.α₀ i ∧ 0 < s.α₁ i) (𝓕 : RelicClasses N C)
-    (op : ℕ → ROperationParams) (s₀ : ℝ) {ℓr : ℝ} (hℓ : (C.M : ℝ) ≤ ℓr ∧ ℓr ≤ ellT C.L C.mT) {γ : ℝ}
+    (op : ℕ → ROperationParams) (s₀ : ℝ) (nb : BaseNumbers) {ℓr : ℝ} (hℓ : (C.M : ℝ) ≤ ℓr ∧ ℓr ≤ ellT C.L C.mT) {γ : ℝ}
         {hγ : 0 < γ} (hs : s.IsAdmissible { D with γ := γ, γ_pos := hγ } C) (hF : T.Facts s)
         (hY : T.RegionFacts Y s hα γ hγ) (hκs : s.κs ≤ 1 / 4) (hM₂ : S.eMc ≤ C.eM₂) (hMM :
         (C.L + 9) * C.M₂ ≤ C.M) (hsize : 20 * C.M * C.L ^ C.k < C.size) (_hsizeR : ∀ i ≤ C.k,
         516 * C.M * C.R i * C.L ^ i ≤ C.size) :
-    ∀ n (hk : n < C.k), (T.frame s hα 𝓕 ℓr op s₀).SeqAgree
+    ∀ n (hk : n < C.k), (T.frame s hα 𝓕 ℓr op s₀ nb).SeqAgree
         (.torus C.toScales C.eM C.eM_le_mT 27 (n + 1) hk) ∧
-      ∃ 𝒲 : StepWorld ((T.frame s hα 𝓕 ℓr op s₀).withSeq (.torus C.toScales C.eM C.eM_le_mT 27
+      ∃ 𝒲 : StepWorld ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq (.torus C.toScales C.eM C.eM_le_mT 27
           (n + 1) hk)), 𝒲.consts = T.stepConsts C s ((T.collection C s hα).depth C) S.A.Br ∧
           StepRegionNums 𝒲 hk b := by
   have hwide : 10 * C.L ^ C.eM < C.L ^ C.mT := by
@@ -173,7 +173,7 @@ theorem exists_stepWorld_of_facts [ConnectedSpace G.carrier] {Z : RegionAction S
   have hu : 0 < unitConst S.r C.L := unitConst_pos S.hr.1 C.L_pos
   intro n hk
   refine ⟨T.seqAgree s hα 𝓕 ℓr _, ?_⟩
-  let 𝒲 : StepWorld ((T.frame s hα 𝓕 ℓr op s₀).withSeq
+  let 𝒲 : StepWorld ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq
       (.torus C.toScales C.eM C.eM_le_mT 27 (n + 1) hk)) :=
     { R₀ := S.R₀, L_eq := S.L_eq, L49 := S.L49, P₀ := S.P₀, good := S.good, ν := S.ν
       numbers := ⟨(pd_spec S).1, (pd_spec S).2.1.trans S.A_eq.1, (pd_spec S).2.2.1.trans S.A_eq.2.1, (pd_spec S).2.2.2.1.trans S.A_eq.2.2.1, (pd_spec S).2.2.2.2.1.trans S.A_eq.2.2.2.1,
@@ -269,7 +269,7 @@ theorem exists_stepWorld_of_facts [ConnectedSpace G.carrier] {Z : RegionAction S
           refine (mul_le_mul (div_le_self (h0 _ hn).le S.one_le_E₀) h2 (Real.exp_pos _).le (h0 _ hn).le).trans (le_of_eq ?_)
           exact (div_eq_mul_one_div _ _).symm }
   refine ⟨𝒲, (rfl : 𝒲.consts = T.stepConsts C s ((T.collection C s hα).depth C) (pd S).setting.pair.Br).trans (congrArg (T.stepConsts C s ((T.collection C s hα).depth C)) (pd_spec S).2.2.2.2.2.2.1), ⟨?_, ?_, ?_, ?_⟩⟩
-  · have hm : fieldMove ((T.frame s hα 𝓕 ℓr op s₀).withSeq (.torus C.toScales C.eM C.eM_le_mT 27
+  · have hm : fieldMove ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq (.torus C.toScales C.eM C.eM_le_mT 27
       (n + 1) hk)) n ≤ T.mv := by
       refine le_trans ?_ T.mv_ge
       show 7 / 6 * (1 + 2 * (C.L : ℝ) ^ 3 * unitConst S.r C.L) * ((8 / 3 + 2 * T.K₂) * s.ϑ n) ≤ _
@@ -283,9 +283,9 @@ theorem exists_stepWorld_of_facts [ConnectedSpace G.carrier] {Z : RegionAction S
             le_a₁v := hmm.trans m₁, le_curr := (le_div_iff₀' (Real.sqrt_pos.2 hN)).1 (hmm.trans m₂), le_a₀v := (le_div_iff₀' (by positivity)).1 (hmm.trans m₃), le_cb := hmm.trans m₄, le_cd := hmm.trans m₅
             mean := le_trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (add_le_add_right (mul_le_mul_of_nonneg_left hm (by norm_num : (0 : ℝ) ≤ 8)) _) (by positivity)) (Real.sqrt_nonneg _)) T.mv_mean
             weight_le := (hF.weight n hk).trans (eϑ n hk.le).ge }
-  · exact { agree := fun D' j hj => S.agree ((T.frame s hα 𝓕 ℓr op s₀).withSeq
+  · exact { agree := fun D' j hj => S.agree ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq
               (.torus C.toScales C.eM C.eM_le_mT 27 (n + 1) hk)).D₀.toSeqDom
-              ((T.frame s hα 𝓕 ℓr op s₀).withSeq (.torus C.toScales C.eM C.eM_le_mT 27
+              ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq (.torus C.toScales C.eM C.eM_le_mT 27
               (n + 1) hk)).Q₀ S.L_eq rfl (pd_spec S).1 (pd S).setting.layer_ϱb.ge
               ((pd_spec S).2.2.2.2.1.trans S.A_eq.2.2.2.1) _ _ _ _ _ _ _ _ hj, block := S.mw_block,
               second := S.second }

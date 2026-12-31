@@ -103,7 +103,7 @@ theorem StepFrame.exists_norm_sum_rFamily_le [NeZero N] [CompactSpace G.carrier]
       show 2 ^ 31 * Real.sqrt N * (C.L : ℝ) ^ 3 * CJ / (cρ * (cr * Φ.s.ĝ (j + 1))) = _
       field_simp
     have h2 := H C rfl (Nat.pow_le_pow_right C.L_pos (hCe ▸ hm0)) (hCe ▸ hm1) Φ.D₀ hpk (by omega) (Nat.succ_pos j) hjp hϱ hκ hRj.bounded hRj.defined hcl.valid h0 (hΦc ▸ hcρ)
-      (trivialRoot_mem_stepRoots Φ.c.hG le_rfl) (div_nonneg hK0 g2.le) hw hᾱ.le (hCM ▸ hᾱc) (U := U) (b := q) hpl hcu (T := 1 / 64) (by norm_num) (hCM ▸ hᾱT) hᾱ1 le_rfl
+      (trivialRoot_mem_stepRoots _ Φ.c.hG le_rfl) (div_nonneg hK0 g2.le) hw hᾱ.le (hCM ▸ hᾱc) (U := U) (b := q) hpl hcu (T := 1 / 64) (by norm_num) (hCM ▸ hᾱT) hᾱ1 le_rfl
       (s := (s j).filter fun X => b j X = q) fun X hX => by
         obtain ⟨k1, k2⟩ := mem_filter.1 hX
         exact ⟨(hs j X k1).1, k2 ▸ (hs j X k1).2.1, (hmem j X k1).1⟩

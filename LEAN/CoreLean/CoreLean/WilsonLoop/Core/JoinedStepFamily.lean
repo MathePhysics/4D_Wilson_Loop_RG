@@ -57,7 +57,7 @@ theorem JoinedToReal.segment {𝔓 : Set (PairData S N × BaseForms N S)} {p : P
     refine ⟨fun μ x => ha (a1 μ x), fun μ x => ha (a2 μ x), ?_⟩
     show FormsAnalyticAt (Pz (t * Complex.I)).X (fun z => Fz ((t : ℂ) * z)) (y * Complex.I)
     rw [hX]
-    exact ⟨fun μ x hx => ha (a3.A μ x hx), fun μ ν x hne hx => ha (a3.K μ ν x hne hx), fun x hx => ha (a3.ψ x hx), fun μ x hx => ha (a3.p μ x hx)⟩
+    exact ⟨fun μ x hx => ha (a3.A μ x hx), fun μ ν x hne hx => ha (a3.K μ ν x hne hx), fun x hx => ha (a3.ψ x hx), fun μ x hx => ha (a3.p μ x hx), fun μ x hx => ha (a3.base μ x hx)⟩
   · have hc : Filter.Tendsto (fun r : ℝ => t * r) (𝓝 0) (𝓝 0) := by
       have h5 : Continuous fun r : ℝ => t * r := continuous_const.mul continuous_id
       exact (h5.tendsto 0).trans_eq (congrArg 𝓝 (mul_zero t))
@@ -335,12 +335,12 @@ theorem PairFam.exists_of_joined (hR : X.SpaceRadii Br a₀ a₁) {r : ℝ} (hr 
     exact ⟨fun μ x hx => (a3.A μ x hx).congr (Filter.Eventually.of_forall fun z => ((hsp z).1 μ x hx).symm),
       fun μ ν x hne hx => (a3.K μ ν x hne hx).congr (Filter.Eventually.of_forall fun z => ((hsp z).2.1 μ ν x hne hx).symm),
       fun x hx => (a3.ψ x hx).congr (Filter.Eventually.of_forall fun z => ((hsp z).2.2.1 x hx).symm),
-      fun μ x hx => (a3.p μ x hx).congr (Filter.Eventually.of_forall fun z => ((hsp z).2.2.2 μ x hx).symm)⟩
+      fun μ x hx => (a3.p μ x hx).congr (Filter.Eventually.of_forall fun z => ((hsp z).2.2.2 μ x hx).symm), fun _ _ _ => analyticAt_const⟩
   · -- the real parameters
     filter_upwards [h3] with s hs
     obtain ⟨b1, b2, b3, b4⟩ := WilsonLoop.pairForms_restrict 𝒢.S (X.gs Z) (Fz s)
     exact ⟨fun μ x hx => Set.mem_of_eq_of_mem (b1 μ x hx) (hs.2.A μ x hx), fun μ ν x hne hx => Set.mem_of_eq_of_mem (b2 μ ν x hne hx) (hs.2.K μ ν x hne hx),
-      fun x hx => Set.mem_of_eq_of_mem (b3 x hx) (hs.2.ψ x hx), fun μ x hx => Set.mem_of_eq_of_mem (b4 μ x hx) (hs.2.p μ x hx)⟩
+      fun x hx => Set.mem_of_eq_of_mem (b3 x hx) (hs.2.ψ x hx), fun μ x hx => Set.mem_of_eq_of_mem (b4 μ x hx) (hs.2.p μ x hx), fun _ _ _ => G.zero_mem_lie⟩
   · -- the moved pairs
     show (P.R i.1).OrbitMem (rg i.1) i.2 (pairMove hG (pairConfig 𝒢.S (innerPair (restrictPair 𝒢.S (X.gs Z) (Pz (y * Complex.I)).Ub (Pz (y * Complex.I)).J)),
       formValue 𝒢.S (X.gs Z) (innerPair (restrictPair 𝒢.S (X.gs Z) (Pz (y * Complex.I)).Ub (Pz (y * Complex.I)).J)).2) H)
@@ -360,7 +360,7 @@ theorem PairFam.exists_of_joined (hR : X.SpaceRadii Br a₀ a₁) {r : ℝ} (hr 
     obtain ⟨Y, hY⟩ : ∃ Y : Set 𝒢.Tr, Y = gset 𝒢.S i.1 (WilsonLoop.Cubes.enlargeIter (P.R i.1).width i.2) := ⟨_, rfl⟩
     have hYd : Y ⊆ i.dom := hY ▸ gset_mono (WilsonLoop.Cubes.enlargeIter_mono_left (by rcases hB.width_eq with h | h <;> omega) _)
     have hYZ : Y ⊆ X.gs Z := hYd.trans hdom
-    obtain ⟨r₁, tw, R, hin'⟩ := hexp
+    obtain ⟨r₁, tw, R, hin', -⟩ := hexp
     have hgauge := WilsonLoop.PairData.IsInterior.layerGauges (Q := 𝒢.Q) hL hρ (P := ⟨n + 1, Ω', X.gs Z, Ub', J', U'⟩) hint hanti hin'.explicit
       (show (i.1 : ℕ) < n + 1 from i.1.2) hYZ
     have hN4 := RetainedUnit.StepGrid.four_lt 𝒢 𝒢.step.lt_k
@@ -425,7 +425,7 @@ theorem exists_joined_family [CompactSpace G.carrier] (hGc : IsClosed G.mats) (h
   obtain rfl : Ω' = Ω := e2
   obtain rfl : Y' = X.gs Z := e3
   obtain rfl : U' = U := e4
-  obtain ⟨⟨r₁, tw, R, hin⟩, hE⟩ := hp'
+  obtain ⟨⟨r₁, tw, R, hin, -⟩, hE⟩ := hp'
   obtain ⟨V, v1, v2, v3, v4⟩ := hin.formed.hasMargin h𝓡 (Nat.succ_pos n) hint
   have hs := Lattices.sp_pos (k := 𝒢.S.k) 𝒢.S.Lpos (n + 1)
   have hd1 : ρs.factor .large (n + 1) (n + 1) ≤ 1 := (hρ.factor_mem .large le_rfl).2

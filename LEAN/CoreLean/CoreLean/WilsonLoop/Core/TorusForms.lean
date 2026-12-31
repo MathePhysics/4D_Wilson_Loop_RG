@@ -47,10 +47,10 @@ theorem transport_cases (τ : GridMap S S' n X₀) (W : Set (Site (SequenceAvera
   · exact .inr ⟨h.choose, fun f => dite_eq_left h⟩
   · exact .inl fun f => dite_eq_right h
 
-/-- **The forms `(A, K, ψ, p)` transported by a grid map**, zero off the image of `X`. -/
+/-- **The forms `(A, K, ψ, p)` and the form of the base transported by a grid map**, zero off the image of `X`. -/
 def BaseForms.push (τ : GridMap S S' n X₀) (X : Set (Tor (ellT S.L S.mT))) (P : BaseForms N S) : BaseForms N S' :=
   ⟨fun μ => τ.transport (fineSet S X) 0 (P.A (τ.σ.symm μ)), fun μ ν => τ.transport (fineSet S X) 0 (P.K (τ.σ.symm μ) (τ.σ.symm ν)), τ.transport (fineSet S X) 0 P.ψ,
-    fun μ => τ.transport (fineSet S X) 0 (P.p (τ.σ.symm μ))⟩
+    fun μ => τ.transport (fineSet S X) 0 (P.p (τ.σ.symm μ)), fun μ => τ.transport (fineSet S X) 0 (P.base (τ.σ.symm μ))⟩
 
 section Push
 

@@ -39,7 +39,7 @@ theorem JoinedToReal.large {S : SeqDom} {hG : G.LieInput} {Q : PairSetting hG S}
   | large => exact h
   | strict =>
     refine h.restrict (j := p.1.j) (Ω := p.1.Ω) (X := p.1.X) subset_rfl fun p' hp' e1 e2 e3 _ => ?_
-    obtain ⟨⟨r, tw, R, hF⟩, hE⟩ := hp'
+    obtain ⟨⟨r, tw, R, hF, hB⟩, hE⟩ := hp'
     have e : p'.1.restrict p.1.j p.1.Ω p.1.X = p'.1 := by rw [← e1, ← e2, ← e3]; rfl
     have h0 : p'.1.Ω 0 = Set.univ := e2 ▸ hsep.zero
     have hanti : ∀ i < p'.1.j, p'.1.Ω (i + 1) ⊆ p'.1.Ω i := by rw [e1, e2]; exact hsep.anti
@@ -47,7 +47,7 @@ theorem JoinedToReal.large {S : SeqDom} {hG : G.LieInput} {Q : PairSetting hG S}
     have hCJ : 0 ≤ ρ.CJ := by linarith only [hρ.one_le_CJ]
     obtain ⟨K, ψ, q, hq⟩ := hF.base
     rw [e]
-    exact ⟨⟨r, tw, R, hF.formed, hF.explicit.mono hρ (.inr rfl) h0 hanti, K, ψ, q, hq.mono Q.βd_pos.le h0 hanti hm hρ.ρ₀_nonneg hρ.ρ₁_nonneg hCJ⟩,
+    exact ⟨⟨r, tw, R, ⟨hF.formed, hF.explicit.mono hρ (.inr rfl) h0 hanti, K, ψ, q, hq.mono Q.βd_pos.le h0 hanti hm hρ.ρ₀_nonneg hρ.ρ₁_nonneg hCJ⟩, hB⟩,
       hE.mono Q.βd_pos.le h0 hanti hm hρ.ρ₀_nonneg hρ.ρ₁_nonneg hCJ⟩
 
 /-- **A family which is defined at the joined pairs of `𝔈_j(X; ρ)` is defined at those of `𝔈_j(X; θρ)`.** -/
