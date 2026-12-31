@@ -531,6 +531,7 @@ public import CoreLean.WilsonLoop.Core.CentredMinimiserRegular
 public import CoreLean.WilsonLoop.Core.CentredMinimiserRelative
 public import CoreLean.WilsonLoop.Core.CentredMinimiserRestrict
 public import CoreLean.WilsonLoop.Core.CentredMinimiserSlice
+public import CoreLean.WilsonLoop.Core.ChainArgumentFamily
 public import CoreLean.WilsonLoop.Core.ChainAtGaugedBackground
 public import CoreLean.WilsonLoop.Core.ChainAtMomentum
 public import CoreLean.WilsonLoop.Core.ChainAtNewBackground
@@ -616,6 +617,7 @@ public import CoreLean.WilsonLoop.Core.ChainPairSetting
 public import CoreLean.WilsonLoop.Core.ChainPairSource
 public import CoreLean.WilsonLoop.Core.ChainPointwise
 public import CoreLean.WilsonLoop.Core.ChainRate
+public import CoreLean.WilsonLoop.Core.ChainReadFamily
 public import CoreLean.WilsonLoop.Core.ChainReal
 public import CoreLean.WilsonLoop.Core.ChainRealTerm
 public import CoreLean.WilsonLoop.Core.ChainRealThird
@@ -634,6 +636,7 @@ public import CoreLean.WilsonLoop.Core.ChainSecondConfig
 public import CoreLean.WilsonLoop.Core.ChainSecondDefined
 public import CoreLean.WilsonLoop.Core.ChainSecondEntry
 public import CoreLean.WilsonLoop.Core.ChainSecondExists
+public import CoreLean.WilsonLoop.Core.ChainSecondFamily
 public import CoreLean.WilsonLoop.Core.ChainSecondFieldAtBackground
 public import CoreLean.WilsonLoop.Core.ChainSecondFrame
 public import CoreLean.WilsonLoop.Core.ChainSecondHolomorphic
@@ -1116,6 +1119,7 @@ public import CoreLean.WilsonLoop.Core.EvaluationRoots
 public import CoreLean.WilsonLoop.Core.ExactDecomposition
 public import CoreLean.WilsonLoop.Core.ExactDecompositionProof
 public import CoreLean.WilsonLoop.Core.ExcessAtSite
+public import CoreLean.WilsonLoop.Core.ExcessFamily
 public import CoreLean.WilsonLoop.Core.ExpFieldChart
 public import CoreLean.WilsonLoop.Core.ExpFieldCritical
 public import CoreLean.WilsonLoop.Core.ExpFieldPlaquette
@@ -1234,6 +1238,7 @@ public import CoreLean.WilsonLoop.Core.FixedPointPair
 public import CoreLean.WilsonLoop.Core.FixedPointPairExists
 public import CoreLean.WilsonLoop.Core.FlatNumbers
 public import CoreLean.WilsonLoop.Core.FlowBaseFamily
+public import CoreLean.WilsonLoop.Core.FlowExcessFamily
 public import CoreLean.WilsonLoop.Core.FluctCoordRadius
 public import CoreLean.WilsonLoop.Core.FluctIntegralCoupling
 public import CoreLean.WilsonLoop.Core.FluctIntegralSymm
@@ -2374,6 +2379,16 @@ public import CoreLean.WilsonLoop.Core.PlainChainPiece
 public import CoreLean.WilsonLoop.Core.PlainChainReading
 public import CoreLean.WilsonLoop.Core.PlainChainRecursion
 public import CoreLean.WilsonLoop.Core.PlainCovariance
+public import CoreLean.WilsonLoop.Core.PlainOperationChart
+public import CoreLean.WilsonLoop.Core.PlainOperationCut
+public import CoreLean.WilsonLoop.Core.PlainOperationFine
+public import CoreLean.WilsonLoop.Core.PlainOperationFrame
+public import CoreLean.WilsonLoop.Core.PlainOperationHolder
+public import CoreLean.WilsonLoop.Core.PlainOperationLink
+public import CoreLean.WilsonLoop.Core.PlainOperationPatch
+public import CoreLean.WilsonLoop.Core.PlainOperationRows
+public import CoreLean.WilsonLoop.Core.PlainOperationSmall
+public import CoreLean.WilsonLoop.Core.PlainOperationSources
 public import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 public import CoreLean.WilsonLoop.Core.PlaneWaveFibreSumAbove
 public import CoreLean.WilsonLoop.Core.PlaneWaveFormAverage
