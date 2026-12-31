@@ -56,7 +56,7 @@ theorem exists_zoneSmooth [NeZero N] (D : DomainSeq C.toScales C.eM he R)
       (∀ y, dinf y x ≤ C.L ^ i + 2 → y ∉ siteNbhd W (6 * w * C.L ^ h)))
     (hband : ∀ i ≤ n, ∀ x ∈ layerOf Ω n Finset.univ i,
       ∀ y ∈ (Y \ siteNbhd W (5 * w * C.L ^ h)) ∩ siteNbhd W (6 * w * C.L ^ h),
-        dinf x y ≤ C.L ^ i → i ≤ h ∧ q ≤ innerNu ρ K * ρ.ρ₀ i)
+        dinf x y ≤ C.L ^ i → i ≤ h ∧ 2 ^ 22 * q ≤ zoneReserve ρ n i * ρ.ρ₁ i)
     (hn : ∀ p, 2 ≤ p → ThirdZoneNumbers C N n n h ρ θb K b q s p) :
     ∃ P : ZoneSetup D G, P.IsThirdZone W X Y w n n h ρ θb K b q s β Ω U ∧
       P.lie = hG ∧ Nonempty P.SmoothBand := by
@@ -65,7 +65,7 @@ theorem exists_zoneSmooth [NeZero N] (D : DomainSeq C.toScales C.eM he R)
   let E := O ∩ siteNbhd W (r + w * C.L ^ h)
   have heq : r + w * C.L ^ h = 6 * w * C.L ^ h := by unfold r; ring
   have hz : ∀ i ≤ n, ∀ x ∈ layerOf Ω n Finset.univ i,
-      ∀ y ∈ E, dinf x y ≤ C.L ^ i → i ≤ h ∧ q ≤ innerNu ρ K * ρ.ρ₀ i := by
+      ∀ y ∈ E, dinf x y ≤ C.L ^ i → i ≤ h ∧ 2 ^ 22 * q ≤ zoneReserve ρ n i * ρ.ρ₁ i := by
     unfold E
     rw [heq]
     exact hband
@@ -97,7 +97,7 @@ theorem exists_zoneSmooth [NeZero N] (D : DomainSeq C.toScales C.eM he R)
     exact Finset.mem_inter.2 ⟨hu,siteNbhd_mono (Finset.Subset.refl W) hlast
       (siteNbhd_siteNbhd_subset W _ _ (mem_siteNbhd.2 ⟨z,hm,hd⟩))⟩
   have hroom : ZoneRoom C Ω n h O E χ (32 * q) (512 * q) (p : ℝ)⁻¹
-      (fun i ↦ ρ.ρ₁ i / 65536) := by
+      (zoneTwist ρ n) := by
     intro i hi x hx y hy hd
     by_cases hem : ∀ z ∈ O, dinf z y ≤ 2 → χ z = 0
     · exact .inl hem
@@ -106,7 +106,7 @@ theorem exists_zoneSmooth [NeZero N] (D : DomainSeq C.toScales C.eM he R)
     rw [dinf_comm] at hzy
     let hnum := hz i hi x hx y (wide hnz y hy (by omega)) hd
     exact .inr ⟨fun u hu hud ↦ wide hnz u hu ((dinf_triangle u y z).trans (by omega)),
-      (hn p hp2).band i hnum.1 hnum.2⟩
+      zoneTwistBand hnum.1 (hn p hp2).twist.1 hnum.2⟩
   have hthird : P.IsThirdZone W X Y w n n h ρ θb K b q s β Ω U := by
     refine ⟨⟨t,p,hp,B,hn p hp2,rfl⟩, rfl, rfl, Finset.inter_subset_inter (Finset.Subset.refl Y)
       (siteNbhd_mono (Finset.Subset.refl W) ht), ?_, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,

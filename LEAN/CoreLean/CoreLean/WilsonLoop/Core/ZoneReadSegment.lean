@@ -132,7 +132,7 @@ theorem IsThirdZone.zoneReadSegment
       (F z).A (F z).K (F z).ψ L.p := by
     rw [← flux.1, ← flux.2, ← entry, hJ, funext hΩ]
     let e := (H.readFactors (V := Q.joined v) (A := Q.joinedFirst v) (F := Q.joinedSecond v)
-      hv le_rfl (B.inputs (hi y hy)).joined_explicit).1
+      hv (B.inputs (hi y hy)).joined_explicit).1
     rw [ite_eq_right (lt_irrefl n)] at e
     exact e
   have hsecond (μ x) : current (aC D.toSeqDom) P.lie (A z) μ x =

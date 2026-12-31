@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoxPairTrivial
 public import CoreLean.WilsonLoop.Core.CentredMinimiserComparison
+public import CoreLean.WilsonLoop.Core.PlainAssemblyGauge
 public import CoreLean.WilsonLoop.Core.RelativeHolder
 
 /-!
@@ -28,23 +29,20 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
   {L : ℕ} {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
 
 /-- Simultaneous inner move and comparison for the third link.
-The real gauge is supplied by `exists_plainSmallGauge`.
+The small gauge of the centre in the cubes of its layers is `exists_plainSmallGauge`, for blocks of at least `M` units.
 The input rows use `DomainSeq.analyticAt_centredRows`,
 `DomainSeq.eventually_centredRows_mem_rowPolydisc` and
 `Label.AreSmallOld.rowGrowthLE_thirdInside`. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_zoneReadInner
     (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) (hL : 28 ≤ L) :
-    ∃ c ϱ δ C A : ℝ, 0 < c ∧ 0 < δ ∧ 0 ≤ C ∧ 0 ≤ A ∧
+    ∃ c ϱ δ C A : ℝ, ∃ M : ℕ, 0 < c ∧ 0 < δ ∧ 0 ≤ C ∧ 0 ≤ A ∧
     ∀ {S : Scales}, 2 ≤ S.mT → ∀ {e R : ℕ} {he : e ≤ S.mT} [NeZero R]
       {D : DomainSeq S e he R}, K.Fits D → ϱ ≤ ((R * S.L ^ e : ℕ) : ℝ) →
-      L * K.R₂ * K.M₁ ≤ S.L ^ e → 27 ≤ R →
+      L * K.R₂ * K.M₁ ≤ S.L ^ e → 27 ≤ R → M ≤ S.L ^ e →
     ∀ {heM₁ : K.eM₁ ≤ S.mT + S.k} (W : D.Support K.eM₁ heM₁ K.R₂)
       {ε : ℝ}, 0 < ε → ε ≤ c → Kd.Cd' * ε ≤ K.a₁v →
     ∀ {Z : MinimiserCentre G S}, IsRegularData hr D W.sites Z.data ε →
       D.IsCentreAt hr hG W.sites K.a₀v K.a₁v Kd ε Z.data Z →
-    (∀ x, 2 ≤ D.toDomSeq.sc x → HasSmallGauge G (S.spacing 0)
-        ((axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v
-          Z.data).extend 1).toConfig x (S.L ^ D.toDomSeq.sc x)) →
     ∀ {V : ℂ → ComplexData N S} {η : ℝ}, 0 ≤ η → η ≤ 1 / 16 → 18 * η ≤ ε →
       (∀ y ∈ Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ S.k),
         G.IsMoveOn (D.layerBonds i hi ∩ S.bondsWithin i hi W.sites)
@@ -79,11 +77,41 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_zoneReadInner
   let a := 8 * A * summationC1 L (1 / 2) (δ / 2) / 9
   have hn : 0 ≤ summationC1 L (1 / 2) (δ / 2) := summationC1_nonneg _ _ _
   have ha : 0 ≤ a := by unfold a; positivity
-  refine ⟨min c (1 / (32 * ((1 + B) * a + 1))),
-    max ϱ (summationR1 L (1 / 2) (δ / 2)),δ / 2,C,a,
+  obtain ⟨m₀, c₀, B₀, hc₀, hB₀, hgauge⟩ := hK.exists_plainSmallGauge (by omega)
+  let M := max (L ^ m₀) (6 * L)
+  have hM₀ : 0 < M := lt_of_lt_of_le (by omega) (le_max_right _ _)
+  have ha₁ := K.a₁v_pos
+  have hb₃ := K.B₃_pos
+  have hcut : 0 < retainedVectorSchauderGaugeCutoff N := by
+    have : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
+    unfold retainedVectorSchauderGaugeCutoff
+    positivity
+  refine ⟨min (min c (1 / (32 * ((1 + B) * a + 1)))) (min K.a₁v (min (c₀ / (M * K.B₃))
+      (retainedVectorSchauderGaugeCutoff N / ((L : ℝ) ^ 2 * (B₀ * (M * K.B₃)) + 1)))),
+    max ϱ (summationR1 L (1 / 2) (δ / 2)),δ / 2,C,a,M,
     by positivity,half_pos hδ,hC,ha,?_⟩
-  intro S hmT e R he _ D hD hϱ hM hR heM₁ W ε hε hεc hCd Z hdata hZ hbox V η hη
+  intro S hmT e R he _ D hD hϱ hM hR hMe heM₁ W ε hε hεc' hCd Z hdata hZ V η hη
     hη₁ hηε hmove rows han hr'
+  have hεc : ε ≤ min c (1 / (32 * ((1 + B) * a + 1))) := hεc'.trans (min_le_left _ _)
+  obtain ⟨hεa, hε₀, hεcut⟩ := (le_min_iff.1 (hεc'.trans (min_le_right _ _))).imp_right le_min_iff.1
+  have hroom (x) : 16 * S.L ^ D.toDomSeq.sc x ≤ S.size := by
+    have hl : 8 ≤ S.L := by rw [hD.L_eq]; omega
+    have h₀ : 8 ≤ S.L ^ S.mT := hl.trans (Nat.le_self_pow (by omega) _)
+    calc
+      _ ≤ 2 * S.L ^ S.mT * S.L ^ S.k :=
+        Nat.mul_le_mul (by omega) (Nat.pow_le_pow_right S.L_pos (D.toDomSeq.sc_le x))
+      _ = S.size := by rw [mul_assoc, ← pow_add]; rfl
+  have hbox (x : Site S.size) (hj : 2 ≤ D.toDomSeq.sc x) : HasSmallGauge G (S.spacing 0)
+      ((axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v
+        Z.data).extend 1).toConfig x (S.L ^ D.toDomSeq.sc x) := by
+    have hc₁ : M * (K.B₃ * ε) ≤ c₀ := by
+      rw [← mul_assoc]
+      exact (le_div_iff₀' (by positivity)).1 hε₀
+    have hc₂ : (L : ℝ) ^ 2 * (B₀ * (M * (K.B₃ * ε))) ≤ retainedVectorSchauderGaugeCutoff N := by
+      have h := (le_div_iff₀' (by positivity)).1 hεcut
+      rw [add_mul, one_mul, mul_assoc, mul_assoc B₀, mul_assoc (M : ℝ)] at h
+      exact (le_add_of_nonneg_right hε.le).trans h
+    exact hgauge hD hR W (M := M) (le_max_left _ _) (le_max_right _ _) hMe hε.le hεa hc₁ hc₂ hdata x (hroom x) (by omega)
   have hSL : S.L = L := hD.L_eq
   have hsum : summationR1 S.L (1 / 2) (δ / 2) ≤ ((R * S.L ^ e : ℕ) : ℝ) := by
     rw [hSL]
@@ -178,13 +206,6 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_zoneReadInner
       fun c ↦ ((norm_le_pi_norm v c).trans hv.2).trans
         (le_mul_of_one_le_right (by positivity) (Real.one_le_exp (mul_nonneg (half_pos hδ).le
           (D.siteDist_nonneg _ _))))
-    have hroom (x) : 16 * S.L ^ D.toDomSeq.sc x ≤ S.size := by
-      have hl : 8 ≤ S.L := by rw [hSL]; omega
-      have h₀ : 8 ≤ S.L ^ S.mT := hl.trans (Nat.le_self_pow (by omega) _)
-      calc
-        _ ≤ 2 * S.L ^ S.mT * S.L ^ S.k :=
-          Nat.mul_le_mul (by omega) (Nat.pow_le_pow_right S.L_pos (D.toDomSeq.sc_le x))
-        _ = S.size := by rw [mul_assoc, ← pow_add]; rfl
     let h₁ := hmap.isMove zero hz
     let h₂ := hmap.isMove (rows z) (hrows y hy)
     rw [show a * ε = 8 * A * summationC1 L (1 / 2) (δ / 2) * (ε / 9) by unfold a; ring]

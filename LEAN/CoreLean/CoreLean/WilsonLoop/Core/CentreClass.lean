@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CentreContinuation
-public import CoreLean.WilsonLoop.Core.CentreCurrent
+public import CoreLean.WilsonLoop.Core.CentreCurrentHold
 public import CoreLean.WilsonLoop.Core.DensityMargin
 public import CoreLean.WilsonLoop.Core.ThirdCentreRegular
 
@@ -168,11 +168,12 @@ private theorem centreClassTransport (D₀ : DomainSeq C.toScales C.eM C.eM_le_m
 
 /-- The two regularity assertions for reading the old terms, with
 the centre on the reading bonds and the argument outside the enlargement.
-The constants are those of `centreLabelCurrent`. -/
-theorem exists_centreClass [CompactSpace G.carrier] (hG : G.LieInput)
-    (hc : IsClosed G.mats) (hc' : G.carrier ≤ G.complexified)
+The constants `c`, `K` are those of the currents of critical gauge fields, which are part of the
+class of the roots; so `2K ≤ ρ.Kreg` and `6N ≤ ρ.Kreg` in `CentreClassNumbers` are conditions on the class. -/
+theorem LayerCurrentHold.centreClass [CompactSpace G.carrier] {hG : G.LieInput} {c K : ℝ}
+    (hcur : LayerCurrentHold (N := N) hG C.L c K) (hcK : 0 < c ∧ 1 ≤ K) (hc' : G.carrier ≤ G.complexified)
     (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R) (hL : 28 ≤ C.L) :
-    ∃ c K : ℝ, 0 < c ∧ 1 ≤ K ∧ ∀ {n : ℕ} (ℓ : Label C n) (𝔟 : BoundaryParams C G)
+    ∀ {n : ℕ} (ℓ : Label C n) (𝔟 : BoundaryParams C G)
       {X Y I O : Finset (Site C.size)} (grid : CubeGrid C.size),
       grid.side = C.L ^ (C.eM - 1) * C.L ^ n → grid.enlargeSites 1 X ⊆ Y →
       I ⊆ X → O ⊆ Y →
@@ -211,13 +212,6 @@ theorem exists_centreClass [CompactSpace G.carrier] (hG : G.LieInput)
           (W.cast D₀.size_eq_N0) := by
   classical
   have hL' : 28 ≤ D₀.toSeqDom.L := hL
-  let P := centreLabelCurrent hG hc C.L C.three_le_L
-  let c := Classical.choose P
-  let K := Classical.choose (Classical.choose_spec P)
-  have hcK : 0 < c ∧ 1 ≤ K :=
-    ⟨(Classical.choose_spec (Classical.choose_spec P)).1,
-      (Classical.choose_spec (Classical.choose_spec P)).2.1⟩
-  refine ⟨c, K, hcK.1, hcK.2, ?_⟩
   intro n ℓ 𝔟 X Y I O grid hside hen hIX hOY D T r hr a₀ a₁ B ε Kd V Z hmin hcen hdata
     ρ α τ m E hv hn Ω Δ A J hΩ hJ U H g hu hgeom houter hg hl he hH
   have hv' : ρ.IsValid N D₀.toSeqDom.L := hv
@@ -358,9 +352,8 @@ theorem exists_centreClass [CompactSpace G.carrier] (hG : G.LieInput)
     refine ⟨fun μ ν hne ↦ hVpl i hi x hx (hxT (self x)) μ ν
       ((plaqCorners_subset_siteNbhd hne (mem_singleton_self x)
         (mem_plaqCorners_self _ _ _)).trans hxT), fun μ ↦ ?_⟩
-    exact (Classical.choose_spec (Classical.choose_spec P)).2.2 ℓ 𝔟 Y T rfl hRM
-      (α := α) (U := V₁) hcrit hn.envelope.1 hn.envelope.2.1 i hi (hn.envelope.2.2 i hi).1
-      μ x hx (hdepth.2 i hi x hxL)
+    exact hcur.label ℓ 𝔟 Y T rfl hRM (α := α) (U := V₁) hcrit hn.envelope.1 hn.envelope.2.1 (i := i) hi
+      (hn.envelope.2.2 i hi).1 (μ := μ) (x := x) hx (hdepth.2 i hi x hxL)
       (innerBondsIn_mono hxT (mk_mem_innerBondsIn_siteNbhd (mem_singleton_self x) μ))
   let g' := fun x ↦ if x ∈ Y then g x else 1
   have hg' (x) : g' x ∈ G.carrier := by

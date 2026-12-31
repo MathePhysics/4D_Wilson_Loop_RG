@@ -58,15 +58,18 @@ def thirdPairValues (P : ZoneSetup D G) (V : Config N C.size) (A H : Form1 N C.s
     SecondEntryForms.ofP (P.entry P.U) + moveEntryForms C.toScales P.lie H P.U 0 P.U,
     fun x ↦ (k x)⁻¹ * u x * (g x)⁻¹⟩
 
-/-- Read the transferred outer family of `thirdCentreOuter` in the coordinates
-of the annulus of `prop:third-pair`(iii). The off-diagonal projection removes
+/-- Read the transferred outer family of `centreOuterFamily` in the coordinates
+of the annulus of `prop:third-pair`(iii). On the whole outer set it has the factors `c⁺_{n,i}` up to the
+reserve. On a set `T'` around the transition it has moreover the bounds `r₀`, `r₁` in the one unit `a_h`,
+which are small: the unit of the argument is `a_n` there. The off-diagonal projection removes
 the unused diagonal of the two-form before reading the analytic data. -/
 theorem IsThirdZone.thirdPairOuter (H : P.IsThirdZone W X Y w n j h ρ θb K b q s β Ω U)
     {V : ℂ → Config N C.size} {F : ℂ → BaseForms N D.toSeqDom}
-    {r₀ r₁ : ℕ → ℝ}
-    (hT : P.O ⊆ T) (hE : ∀ x ∈ P.E, ∀ μ ν, plaqCorners x μ ν ⊆ T)
+    {r₀ r₁ rs : ℕ → ℝ} {T' : Finset (Site C.size)} (hv : ρ.IsValid N C.L) (hjn : j = n)
+    (hrs : ∀ i ≤ n, zoneReserve ρ n i ≤ rs i)
+    (hT : P.O ⊆ T) (hZ : P.Z ⊆ T') (hE : ∀ x ∈ P.E, ∀ μ ν, plaqCorners x μ ν ⊆ T')
     (hr₀ : r₀ h ≤ q) (hr₁ : r₁ h ≤ q)
-    (hl : ∀ x ∈ P.O, ∀ i ≤ P.j, x ∈ layerOf P.Ω P.j P.O i →
+    (hl : ∀ x ∈ P.Z, ∀ i ≤ P.j, x ∈ layerOf P.Ω P.j P.Z i →
       i ≤ h ∧ C.spacing i / C.spacing h * q ≤ innerNu ρ K * ρ.ρ₀ i)
     (hV : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ μ x, AnalyticAt ℂ
       (fun z ↦ ((V z).cast D.size_eq_N0 μ x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I))
@@ -74,8 +77,13 @@ theorem IsThirdZone.thirdPairOuter (H : P.IsThirdZone W X Y w n j h ρ θb K b q
       FormsAnalyticAt (S := D.toSeqDom) (C.toTorus T) F (y * Complex.I))
     (hr : ∀ᶠ x : ℝ in 𝓝 0, IsGField G ((V x).cast D.size_eq_N0) ∧
       FormsReal (S := D.toSeqDom) G (C.toTorus T) (F x))
+    (hfar : ∀ y ∈ Set.Icc (-1 : ℝ) 1, let z := (y : ℂ) * Complex.I
+      ExplicitConditions D.toSeqDom G P.β (fun i ↦ C.toTorus (P.Ω i)) P.j (C.toTorus T) (fun i ↦ ρ.factor .large n i - rs i)
+        ρ.ρ₀ ρ.ρ₁ P.CJ ((V z).cast D.size_eq_N0)
+        (current (aC D.toSeqDom) P.lie ((V z).cast D.size_eq_N0)) (P.U.cast D.size_eq_N0)
+        (F z).A (F z).K (F z).ψ (F z).p)
     (he : ∀ y ∈ Set.Icc (-1 : ℝ) 1, let z := (y : ℂ) * Complex.I
-      ExplicitConditions D.toSeqDom G P.β (fun _ ↦ Set.univ) h (C.toTorus T) (fun _ ↦ 1)
+      ExplicitConditions D.toSeqDom G P.β (fun _ ↦ Set.univ) h (C.toTorus T') (fun _ ↦ 1)
         r₀ r₁ P.CJ ((V z).cast D.size_eq_N0)
         (current (aC D.toSeqDom) P.lie ((V z).cast D.size_eq_N0)) (P.U.cast D.size_eq_N0)
         (F z).A (F z).K (F z).ψ (F z).p) :
@@ -90,10 +98,7 @@ theorem IsThirdZone.thirdPairOuter (H : P.IsThirdZone W X Y w n j h ρ θb K b q
       (∀ a ∈ bondsIn P.O, AnalyticAt ℂ (fun z ↦ A z a.1 a.2) (y * Complex.I)) ∧
       SecondEntryForms.IsAnalyticOn P.O (fun z ↦ (L z).offDiag) (y * Complex.I)) ∧
     (∀ᶠ x : ℝ in 𝓝 0, IsGField G (V x) ∧ (∀ a ∈ bondsIn P.O, A x a.1 a.2 ∈ G.lie) ∧
-      (L x).offDiag.IsRealOn G P.O) ∧
-    ∀ y ∈ Set.Icc (-1 : ℝ) 1, let z := (y : ℂ) * Complex.I
-      ZoneRep D G P.β (fun _ ↦ Finset.univ) P.h P.O (fun _ ↦ 1)
-        r₀ r₁ P.CJ (V z) (P.entry (V z)) P.U (A z) (L z) := by
+      (L x).offDiag.IsRealOn G P.O) := by
   intro A L
   have hT' := D.ef_preimage_toTorus T
   have hA (z) : Form1.cast D.size_eq_N0 (A z) = (F z).A := by
@@ -116,11 +121,22 @@ theorem IsThirdZone.thirdPairOuter (H : P.IsThirdZone W X Y w n j h ρ θb K b q
     D.ef_cast_mem_toTorus_iff.2 (hT hx)
   have hp {a} (ha : a ∈ innerBondsIn P.O) :=
     isInteriorBond_fineSet_cast hT' (innerBondsIn_mono hT ha)
-  refine ⟨?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · intro y hy z
-    refine H.thirdOuterZone (V := V z) (A := A z) (F := L z) hT hE ?_ hr₀ hr₁ hl
-    rw [entry, Form1.cast_current, ← D.aC_toSeqDom, hA, hL]
-    exact he y hy
+    refine ⟨?_, H.thirdOuterZone (V := V z) (A := A z) (F := L z) hZ hE ?_ hr₀ hr₁ hl⟩
+    · have hanti (i) (hi : i < P.j) : C.toTorus (P.Ω (i + 1)) ⊆ C.toTorus (P.Ω i) := C.toScales.toTorus_mono (P.anti i hi)
+      have h0 : C.toTorus (P.Ω 0) = Set.univ := by rw [P.zero]; exact C.toScales.toTorus_univ
+      have hd (i) (hi : i ≤ P.j) : ρ.factor .large n i - rs i ≤ P.dO i := by
+        rw [H.outside, zoneOutside, zoneTarget, ite_eq_right (hjn.not_lt), hjn]
+        exact sub_le_sub_left (hrs i ((hi.trans_eq H.scale).trans_eq hjn)) _
+      have h₁ := ExplicitConditions.mono_products (S := D.toSeqDom) (Ω := fun i ↦ C.toTorus (P.Ω i)) (j := P.j) (X' := C.toTorus T) (X := C.toTorus P.O)
+        (d' := fun i ↦ ρ.factor .large n i - rs i) (d := P.dO) (ρ₀' := ρ.ρ₀) (ρ₀ := ρ.ρ₀) (ρ₁' := ρ.ρ₁) (ρ₁ := ρ.ρ₁) P.exponent.1 h0 hanti (C.toScales.toTorus_mono hT)
+        (fun i hi ↦ mul_le_mul_of_nonneg_right (hd i hi) (hv.ρ₀_nonneg i)) (fun i hi ↦ mul_le_mul_of_nonneg_right (hd i hi) (hv.ρ₁_nonneg i)) P.pos.le (hfar y hy)
+      unfold Holds ZoneRep
+      rw [entry, Form1.cast_current, ← D.aC_toSeqDom, hA, hL, H.plaquette, H.form]
+      exact h₁
+    · rw [entry, Form1.cast_current, ← D.aC_toSeqDom, hA, hL]
+      exact he y hy
   · intro y hy
     have h := hF y hy
     refine ⟨fun μ x ↦ ?_, fun a ha ↦ ?_, fun x μ ν hx ↦ ?_, fun x hx ↦ ?_, fun a ha ↦ ?_⟩
@@ -155,17 +171,6 @@ theorem IsThirdZone.thirdPairOuter (H : P.IsThirdZone W X Y w n j h ρ θb K b q
     · change (L x).p a.1 a.2 ∈ G.lie
       rw [ep]
       exact h.p _ _ (hp ha)
-  · intro y hy z
-    unfold ZoneRep
-    rw [H.old, entry, Form1.cast_current, ← D.aC_toSeqDom, hA, hL]
-    simp only [C.toScales.toTorus_univ]
-    refine ExplicitConditions.restrict (S := D.toSeqDom) P.exponent.1 rfl
-      (C.toScales.toTorus_mono hT) (he y hy) ?_ ?_ ?_
-    all_goals
-      intro x _ i l hi hl
-      obtain rfl : i = h := hi.le.eq_or_lt.resolve_right (fun hlt ↦ hi.notMem hlt (Set.mem_univ _))
-      obtain rfl : l = i := hl.le.eq_or_lt.resolve_right (fun hlt ↦ hl.notMem hlt (Set.mem_univ _))
-      exact ⟨le_rfl, fun _ _ _ _ h ↦ h⟩
 
 /-- Construct the inputs of `thirdPairSegment` from the conclusions of
 `exists_family_thirdInner`, `thirdOuterZone`, `exists_family_thirdExcess`
@@ -189,7 +194,8 @@ theorem IsThirdZone.thirdPairInputs (H : P.IsThirdZone W X Y w n j h ρ θb K b 
       ∀ x ∈ P.E, unitNorm P.U (A z) (C.spacing P.h) x ≤ 2 * q)
     (heq : ∀ y ∈ Set.Icc (-1 : ℝ) 1, EqOnBondsIn P.O (c (y * Complex.I))
       ((V (y * Complex.I)).gauge (u (y * Complex.I))))
-    (hg : ∀ x, g x ∈ G.carrier) (hg₀ : ∀ x ∈ P.E, g x = u 0 x)
+    (hg : ∀ x, g x ∈ G.carrier)
+    (hg₀ : ∀ x ∈ P.E, ∃ a ∈ G.complexified, ∃ l ∈ G.lieC, ‖(a : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ p x ∧ ‖l‖ ≤ d x ∧ g x = a * expU (Complex.I • l) * v x)
     (hu : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ P.E, ∃ a ∈ G.complexified,
       ‖(a : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ p x ∧ u (y * Complex.I) x = a * k₂ (y * Complex.I) x)
     (h₂ : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ P.E, ∃ l ∈ G.lieC,
@@ -281,7 +287,7 @@ theorem IsThirdZone.thirdPairInputs (H : P.IsThirdZone W X Y w n j h ρ θb K b 
   have inputs (y) (hy : y ∈ Set.Icc (-1 : ℝ) 1) : P.Inputs (L (y * Complex.I)) := by
     obtain ⟨ho₁,ho₂,hle⟩ := ho y hy
     have hi₁ := inner (Finset.Subset.refl P.I) (f := P.d)
-      (fun i ↦ by rw [H.target]; exact le_trans (by norm_num) (nums.target i).1) y hy
+      (fun i ↦ by rw [H.target]; exact le_trans (by norm_num) ((nums.target i).1.trans (innerTarget_le_zoneTarget hv i))) y hy
     have hi₂ := inner P.left (f := P.dZ) (fun i ↦ by rw [H.common]) y hy
     refine inputs_of_currentMove (B := L (y * Complex.I)) (h := g) (k₂ := g)
       (d := fun _ ↦ 0) ho₁ hi₁ ho₂ hi₂ hE (fun x hx ↦ hT x (Finset.mem_union_right _ hx))

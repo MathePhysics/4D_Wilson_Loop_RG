@@ -159,7 +159,8 @@ theorem holderShift_increment (hU : IsGField G U) (hβ : β ≤ 1)
         mul_le_mul_of_nonneg_left he (norm_nonneg t), mul_le_mul_of_nonneg_right ht hw]
   simpa only [gradIncrement, F, one_smul, zero_smul, add_zero] using H
 
-private theorem holderSingle (hU : IsGField G U) (hβ : β ≤ 1)
+/-- The increment of one product: the last factor enters with the coefficient one (`eq:link-product`). -/
+theorem holderSingle (hU : IsGField G U) (hβ : β ≤ 1)
     (hE : IsLinkBound U (S.spacing j) j β x E k) (hs : k < 1 / 256)
     (hb : ∀ y, d1 x y ≤ S.L ^ j → unitNorm U B (S.spacing j) y ≤ 1 / 128)
     (hz : d1 x z ≤ S.L ^ j) (hγ : IsShortest x z γ)

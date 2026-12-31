@@ -64,7 +64,7 @@ structure ZoneReadFamilyNumbers (P : ZoneSetup D₀ G)
 
 /-- The family clauses of `StepFrame.readsOldTerms_of_family`, the
 second kind of critical root and the transformation of `eq:third-pair`.
-Use `exists_centreClass` for `U`, `hU` and `hUl`. -/
+Use `LayerCurrentHold.centreClass` for `U`, `hU` and `hUl`. -/
 theorem IsThirdZone.zoneReadFamily
     (H : P.IsThirdZone W (X ∩ ℓ.support) Y' w n n h ρ θb K b q s β ℓ.Ω Z.field.toConfig)
     (B : P.SmoothBand) (hv : ρ.IsValid N D₀.toSeqDom.L)
@@ -118,7 +118,8 @@ theorem IsThirdZone.zoneReadFamily
       (Form1.cast D₀.size_eq_N0 (A (y * Complex.I))))
     (heq : ∀ y ∈ Set.Icc (-1 : ℝ) 1, EqOnBondsIn P.O (c (y * Complex.I))
       ((V (y * Complex.I)).gauge (u (y * Complex.I))))
-    (hg : ∀ x, g x ∈ G.carrier) (hg₀ : ∀ x ∈ P.O, g x = u 0 x)
+    (hg : ∀ x, g x ∈ G.carrier)
+    (hg₀ : ∀ x ∈ P.O, ∃ a ∈ G.complexified, ∃ l ∈ G.lieC, ‖(a : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ p x ∧ ‖l‖ ≤ d x ∧ g x = a * expU (Complex.I • l) * v x)
     (hu : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ P.O, ∃ a ∈ G.complexified,
       ‖(a : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ p x ∧ u (y * Complex.I) x = a * k₂ (y * Complex.I) x)
     (h₂ : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ P.O, ∃ l ∈ G.lieC,

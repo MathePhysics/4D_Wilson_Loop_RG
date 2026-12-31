@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CentreOuterRadii
 public import CoreLean.WilsonLoop.Core.EvaluationPairs
 public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
 public import CoreLean.WilsonLoop.Core.GluedFamilyPair
@@ -31,6 +32,18 @@ scale. At the last scale we allow a further contraction by `θ`. -/
 def innerTarget (ρ : StepRadii) (n j i : ℕ) :=
   if j < n then ρ.θ * layerFactor ρ.β j i - ρ.θ * ρ.β / 8 * 2⁻¹ ^ (n - i)
   else ρ.θ * layerFactorPlus ρ.θ ρ.β j i
+
+/-- The part of the room of `eq:layer-factor-plus` which is left for the transition between the two representations. -/
+def zoneReserve (ρ : StepRadii) (n i : ℕ) : ℝ := ρ.room * 2⁻¹ ^ (n - i) / 4
+
+/-- The factors of the joined pair: the factors `c⁺_{n,i}` at the last scale. Away from the old region the form of the argument has this size, up to the reserve. -/
+def zoneTarget (ρ : StepRadii) (n j i : ℕ) : ℝ := if j < n then innerTarget ρ n j i else layerFactorPlus ρ.θ ρ.β j i
+
+/-- The factors of the outer representation. -/
+def zoneOutside (ρ : StepRadii) (n j i : ℕ) : ℝ := zoneTarget ρ n j i - zoneReserve ρ n i
+
+/-- The bound of the transition in the layer `i`, which the reserve covers. -/
+def zoneTwist (ρ : StepRadii) (n i : ℕ) : ℝ := zoneReserve ρ n i * ρ.ρ₁ i / 2048
 
 /-- The real centre after paying for the second identity of `eq:third-inside`. -/
 def innerFactor (ρ : StepRadii) (j : ℕ) (θb : ℝ) (i : ℕ) :=
@@ -265,6 +278,78 @@ theorem thirdZoneNumbers [NeZero N] (hv : ρ.IsValid N C.L)
     rw [div_le_iff₀ (by positivity)]
     linarith only [hc]
 
+theorem zoneReserve_mem (hv : ρ.IsValid N C.L) (i : ℕ) : zoneReserve ρ n i ∈ Set.Icc 0 (1 / 32) := by
+  have h₁ : ρ.room ≤ 1 / 8 := (min_le_left _ _).trans (by linarith only [mul_le_of_le_one_right hv.β_nonneg hv.lt_one.le, hv.β_le])
+  have h₂ : ρ.room * 2⁻¹ ^ (n - i) ≤ ρ.room := mul_le_of_le_one_right hv.room_nonneg (pow_le_one₀ (by norm_num) (by norm_num))
+  have h₃ : 0 ≤ ρ.room * 2⁻¹ ^ (n - i) := mul_nonneg hv.room_nonneg (by positivity)
+  unfold zoneReserve
+  exact ⟨by linarith only [h₃], by linarith only [h₁, h₂]⟩
+
+theorem innerTarget_le_zoneTarget (hv : ρ.IsValid N C.L) (i : ℕ) : innerTarget ρ n j i ≤ zoneTarget ρ n j i := by
+  unfold zoneTarget
+  split
+  · exact le_rfl
+  · rename_i h
+    unfold innerTarget
+    rw [ite_eq_right h]
+    exact mul_le_of_le_one_left (layerFactorPlus_nonneg (by linarith only [hv.half_le]) hv.lt_one.le hv.β_nonneg (by linarith only [hv.β_le]) j i) hv.lt_one.le
+
+theorem zoneTarget_le_one {s : ℝ} (hv : ρ.IsValid N C.L) (H : ThirdZoneNumbers C N n j h ρ θb K b q s p) (i : ℕ) : zoneTarget ρ n j i ≤ 1 := by
+  unfold zoneTarget
+  split
+  · exact (H.target i).2
+  · exact layerFactorPlus_le_one (by linarith only [hv.half_le]) hv.lt_one.le hv.β_nonneg (by linarith only [hv.β_le]) j i
+
+/-- The transition is covered by the reserve, outside and on the overlap. -/
+theorem zoneTwistAllowance {s : ℝ} (hv : ρ.IsValid N C.L) (H : ThirdZoneNumbers C N n j h ρ θb K b q s p) :
+    (∀ i, zoneTwist ρ n i ∈ Set.Icc 0 (1 / 2048)) ∧ ZoneAllowance j ρ.ρ₀ ρ.ρ₁ (zoneTwist ρ n) (zoneOutside ρ n j) (zoneTarget ρ n j) ∧
+      ZoneAllowance j ρ.ρ₀ ρ.ρ₁ (zoneTwist ρ n) (fun _ ↦ 1 / 128) (fun _ ↦ 1 / 64) := by
+  have h₀ (i) := zoneReserve_mem (n := n) hv i
+  have h₁ (i) : 3 / 16 ≤ zoneTarget ρ n j i := (H.target i).1.trans (innerTarget_le_zoneTarget hv i)
+  have h₂ (i) := zoneTarget_le_one hv H i
+  have h₃ (i) : 0 ≤ zoneReserve ρ n i * ρ.ρ₁ i := mul_nonneg (h₀ i).1 (hv.ρ₁_nonneg i)
+  have h₄ (i) : zoneReserve ρ n i * ρ.ρ₁ i ≤ 1 / 32 * ρ.ρ₁ i := mul_le_mul_of_nonneg_right (h₀ i).2 (hv.ρ₁_nonneg i)
+  have h₅ (i) : zoneReserve ρ n i * ρ.ρ₁ i ≤ zoneReserve ρ n i := mul_le_of_le_one_right (h₀ i).1 (by linarith only [(H.small i).1.2])
+  have h₆ (i) : zoneOutside ρ n j i ∈ Set.Icc 0 1 := by
+    unfold zoneOutside
+    exact ⟨by linarith only [h₁ i, (h₀ i).2], by linarith only [h₂ i, (h₀ i).1]⟩
+  have h₇ (i) : 0 ≤ zoneTwist ρ n i := div_nonneg (h₃ i) (by norm_num)
+  have h₈ (i) : 2 ^ 9 * zoneTwist ρ n i = zoneReserve ρ n i * ρ.ρ₁ i / 4 := by unfold zoneTwist; ring
+  refine ⟨fun i ↦ ⟨h₇ i, ?_⟩, ⟨h₆, fun i _ ↦ ?_, fun i _ ↦ ?_⟩, H.overlap.factor, fun i hi ↦ ?_, fun i hi ↦ ?_⟩
+  · unfold zoneTwist
+    linarith only [h₅ i, (h₀ i).2]
+  · rw [← mul_assoc]
+    refine mul_le_mul_of_nonneg_right ?_ (hv.ρ₀_nonneg i)
+    have h₉ : 2 ^ 9 * zoneTwist ρ n i * zoneOutside ρ n j i ≤ 2 ^ 9 * zoneTwist ρ n i := mul_le_of_le_one_right (mul_nonneg (by norm_num) (h₇ i)) (h₆ i).2
+    have e : zoneTarget ρ n j i = zoneOutside ρ n j i + zoneReserve ρ n i := by unfold zoneOutside; ring
+    rw [add_mul, one_mul, e]
+    linarith only [h₉, h₈ i, h₅ i, (h₀ i).1]
+  · have e : zoneTarget ρ n j i * ρ.ρ₁ i = zoneOutside ρ n j i * ρ.ρ₁ i + zoneReserve ρ n i * ρ.ρ₁ i := by unfold zoneOutside; ring
+    rw [e, h₈ i]
+    linarith only [h₃ i]
+  · refine (mul_le_mul_of_nonneg_right ?_ (mul_nonneg (by norm_num) (hv.ρ₀_nonneg i))).trans (H.overlap.plaq i hi)
+    have h₉ : zoneTwist ρ n i ≤ ρ.ρ₁ i / 65536 := by unfold zoneTwist; linarith only [h₄ i]
+    linarith only [h₉]
+  · rw [h₈ i]
+    linarith only [h₄ i, hv.ρ₁_nonneg i]
+
+/-- The sizes of the transition in the layers which meet it. -/
+theorem zoneTwistBand {i : ℕ} (hi : i ≤ h) (hq : 0 ≤ q) (hb : 2 ^ 22 * q ≤ zoneReserve ρ n i * ρ.ρ₁ i) :
+    let c := 512 * q + 2 * (p : ℝ)⁻¹ * (512 * q) + (p : ℝ)⁻¹ * (32 * q)
+    32 * q ≤ zoneTwist ρ n i ∧ C.spacing i * c ≤ C.spacing h * zoneTwist ρ n i ∧ C.spacing i ^ 2 * c ≤ C.spacing h ^ 2 * zoneTwist ρ n i := by
+  intro c
+  have h₁ : 2 ^ 11 * q ≤ zoneTwist ρ n i := by unfold zoneTwist; linarith only [hb]
+  have hp : (p : ℝ)⁻¹ ≤ 1 := Nat.cast_inv_le_one p
+  have h₂ : (p : ℝ)⁻¹ * q ≤ q := mul_le_of_le_one_left hq hp
+  have h₃ : c ≤ zoneTwist ρ n i := by
+    have e : c = 512 * q + 1056 * ((p : ℝ)⁻¹ * q) := by unfold c; ring
+    rw [e]
+    linarith only [h₁, h₂, hq]
+  have h₄ : 0 ≤ c := by unfold c; positivity
+  have h₅ : C.spacing i ≤ C.spacing h := C.spacing_monotone hi
+  have h₆ : 0 ≤ C.spacing i := (C.spacing_pos i).le
+  exact ⟨by linarith only [h₁, hq], mul_le_mul h₅ h₃ h₄ (h₆.trans h₅), mul_le_mul (pow_le_pow_left₀ h₆ h₅ 2) h₃ h₄ (by positivity)⟩
+
 /-- The instance of the cut-offs of `exists_zoneBand` for the radii of
 `prop:membership-chain`. Take `r = 5 M_c L^h` and `w = M_c`. The second
 clause of `hband` is in the unit of the gauge itself. -/
@@ -282,7 +367,7 @@ def ZoneBand.thirdZoneSetup {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R]
       (∀ y, dinf y x ≤ C.L ^ i + 2 → y ∉ siteNbhd W t))
     (hband : ∀ i ≤ j, ∀ x ∈ layerOf Ω j Finset.univ i,
       ∀ y ∈ (Y \ siteNbhd W r) ∩ siteNbhd W (r + w * C.L ^ h), dinf x y ≤ C.L ^ i →
-      i ≤ h ∧ q ≤ innerNu ρ K * ρ.ρ₀ i) : ZoneSetup D G where
+      i ≤ h ∧ 2 ^ 22 * q ≤ zoneReserve ρ n i * ρ.ρ₁ i) : ZoneSetup D G where
   lie := hG
   complex := hGc
   U := U
@@ -300,11 +385,11 @@ def ZoneBand.thirdZoneSetup {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R]
   CJ := ρ.CJ
   ρ₀ := ρ.ρ₀
   ρ₁ := ρ.ρ₁
-  d := innerTarget ρ n j
+  d := zoneTarget ρ n j
   dZ := fun _ ↦ 1 / 64
-  dO := fun _ ↦ 1 / 128
+  dO := zoneOutside ρ n j
   dOZ := fun _ ↦ 1 / 128
-  m := fun i ↦ ρ.ρ₁ i / 65536
+  m := zoneTwist ρ n
   c₀ := 32 * q
   c := 512 * q
   κ := (p : ℝ)⁻¹
@@ -320,16 +405,16 @@ def ZoneBand.thirdZoneSetup {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R]
   rad := hv.ρ₀_nonneg
   small i := (H.small i).1
   deriv := mul_nonneg (by norm_num) H.twist.1
-  twist i := ⟨div_nonneg (hv.ρ₁_nonneg i) (by norm_num), by linarith only [(H.small i).1.2]⟩
-  outer := H.outer
-  overlap := H.overlap
-  factors i _ := ⟨le_trans (by norm_num) (H.target i).1, by norm_num⟩
+  twist := (zoneTwistAllowance hv H).1
+  outer := (zoneTwistAllowance hv H).2.1
+  overlap := (zoneTwistAllowance hv H).2.2
+  factors i _ := ⟨le_trans (by norm_num) ((H.target i).1.trans (innerTarget_le_zoneTarget hv i)), by norm_num⟩
   unique i _ := by linarith only [(H.small i).1.2]
-  margin i _ := H.margin i
+  margin i _ := (H.margin i).trans (innerTarget_le_zoneTarget hv i)
   gaugeCut := B.outer.toIsUnitCutoff
   formCut := B.inner.toIsUnitCutoff
   room := B.zoneRoom fun i hi x hx y hy hd ↦
-    H.band i (hband i hi x hx y hy hd).1 (hband i hi x hx y hy hd).2
+    zoneTwistBand (hband i hi x hx y hy hd).1 H.twist.1 (hband i hi x hx y hy hd).2
   common := (B.zoneCover hY hfar).1
   left := Finset.inter_subset_left
   right := Finset.inter_subset_right

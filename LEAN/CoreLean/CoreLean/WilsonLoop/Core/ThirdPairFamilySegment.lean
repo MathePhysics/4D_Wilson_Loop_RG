@@ -36,7 +36,7 @@ the factors of `readSize` and the additional room below the last scale.
 Use `inputs_of_currentMove`, `analyticInputs_of_moves` and
 `realInputs_of_moves` for the two representatives. -/
 theorem IsThirdZone.thirdPairSegment (H : P.IsThirdZone W X Y w n j h ρ θb K b q s β Ω U)
-    (hv : ρ.IsValid N C.L) (hj : j ≤ n)
+    (hv : ρ.IsValid N C.L)
     (hi : ∀ y ∈ Set.Icc (-1 : ℝ) 1, P.Inputs (V (y * Complex.I)))
     (ha : ∀ y ∈ Set.Icc (-1 : ℝ) 1, P.AnalyticInputs V (y * Complex.I))
     (hc : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ μ x,
@@ -55,8 +55,7 @@ theorem IsThirdZone.thirdPairSegment (H : P.IsThirdZone W X Y w n j h ρ θb K b
       FormsReal (S := D.toSeqDom) G (C.toTorus X) (F x)) ∧
     ∀ y ∈ Set.Icc (-1 : ℝ) 1, E (y * Complex.I) (ρ.factor (if j < n then .strict else .large) j) ∧
       (j < n → E (y * Complex.I) (fun i ↦ ρ.θ * layerFactor ρ.β j i -
-        ρ.θ * ρ.β / 8 * 2⁻¹ ^ (n - i))) ∧
-      (j = n → E (y * Complex.I) (fun i ↦ ρ.θ * layerFactorPlus ρ.θ ρ.β n i)) := by
+        ρ.θ * ρ.β / 8 * 2⁻¹ ^ (n - i))) := by
   intro W' F E
   obtain ⟨hW,hF,hreal,hJ⟩ := P.gluedSegment (V := V) hi (fun y hy ↦
     ⟨(ha y hy).v, fun μ x ↦ (hc y hy μ x).1, fun μ x ↦ (hc y hy μ x).2,
@@ -103,7 +102,7 @@ theorem IsThirdZone.thirdPairSegment (H : P.IsThirdZone W X Y w n j h ρ θb K b
       second := fun μ x _ ↦ hsecond μ x
       p_mem := fun μ x hx ↦ by rw [ep μ x hx]; exact hd.p_mem μ x hx
       p_sup := fun i x hx μ hμ ↦ by rw [ep μ x hμ]; exact hd.p_sup i x hx μ hμ }
-  obtain ⟨h₁,h₂,h₃⟩ := H.readFactors hv hj (hi y hy).joined_explicit
-  exact ⟨transfer h₁, fun h ↦ transfer (h₂ h), fun h ↦ transfer (h₃ h)⟩
+  obtain ⟨h₁,h₂⟩ := H.readFactors hv (hi y hy).joined_explicit
+  exact ⟨transfer h₁, fun h ↦ transfer (h₂ h)⟩
 
 end CoreLean.WilsonLoop.ZoneSetup

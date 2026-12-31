@@ -532,6 +532,9 @@ public import CoreLean.WilsonLoop.Core.CentreComparison
 public import CoreLean.WilsonLoop.Core.CentreContinuation
 public import CoreLean.WilsonLoop.Core.CentreCurrent
 public import CoreLean.WilsonLoop.Core.CentreCurrentHold
+public import CoreLean.WilsonLoop.Core.CentreOuterFamily
+public import CoreLean.WilsonLoop.Core.CentreOuterHolder
+public import CoreLean.WilsonLoop.Core.CentreOuterRadii
 public import CoreLean.WilsonLoop.Core.CentredMinimiserCommon
 public import CoreLean.WilsonLoop.Core.CentredMinimiserComparison
 public import CoreLean.WilsonLoop.Core.CentredMinimiserFamily
@@ -3964,6 +3967,7 @@ public import CoreLean.WilsonLoop.Core.ZoneCutoffGeometry
 public import CoreLean.WilsonLoop.Core.ZoneFullOrbit
 public import CoreLean.WilsonLoop.Core.ZoneHolder
 public import CoreLean.WilsonLoop.Core.ZoneHolderCutoff
+public import CoreLean.WilsonLoop.Core.ZonePairOuter
 public import CoreLean.WilsonLoop.Core.ZoneReadFamily
 public import CoreLean.WilsonLoop.Core.ZoneReadGauge
 public import CoreLean.WilsonLoop.Core.ZoneReadHolder

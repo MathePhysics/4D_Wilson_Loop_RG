@@ -49,9 +49,9 @@ structure ZoneSetup.IsThirdZone (P : ZoneSetup D G) (W X Y : Finset (Site C.size
   coefficient : P.CJ = ρ.CJ
   plaquette : P.ρ₀ = ρ.ρ₀
   form : P.ρ₁ = ρ.ρ₁
-  target : P.d = innerTarget ρ n j
+  target : P.d = zoneTarget ρ n j
   common : P.dZ = fun _ ↦ 1 / 64
-  outside : P.dO = fun _ ↦ 1 / 128
+  outside : P.dO = zoneOutside ρ n j
   outsideZ : P.dOZ = fun _ ↦ 1 / 128
   value : P.c₀ = 32 * q
   gradient : P.c = 512 * q
@@ -70,7 +70,7 @@ theorem exists_thirdZone [NeZero N] (D : DomainSeq C.toScales C.eM he R)
     (hΩ : ∀ x ∈ siteNbhd W (6 * w * C.L ^ h + C.L ^ (h + 1)), x ∉ E.Ω (h + 1))
     (hband : ∀ i ≤ j, i ≤ h → ∀ x ∈ layerOf E.Ω j Finset.univ i,
       ∀ y ∈ (Y \ siteNbhd W (5 * w * C.L ^ h)) ∩ siteNbhd W (6 * w * C.L ^ h),
-        dinf x y ≤ C.L ^ i → q ≤ innerNu ρ K * ρ.ρ₀ i)
+        dinf x y ≤ C.L ^ i → 2 ^ 22 * q ≤ zoneReserve ρ n i * ρ.ρ₁ i)
     (hθ : θb ∈ Set.Icc 0 ρ.θ)
     (hl : j < n → ρ.θ * ρ.β / 4 ≤ ρ.θ - θb)
     (hu : ¬j < n → (ρ.θ - θb) / 32 ≤ ρ.θ ^ 2 - θb)
@@ -88,7 +88,7 @@ theorem exists_thirdZone [NeZero N] (D : DomainSeq C.toScales C.eM he R)
     exact hΩ x hx (E.mem_toDomSeq_Ω.1 ((E.toDomSeq.mem_iff x _).2 hlt))
   have hz : ∀ i ≤ j, ∀ x ∈ layerOf E.Ω j Finset.univ i,
       ∀ y ∈ (Y \ siteNbhd W (5 * w * C.L ^ h)) ∩ siteNbhd W (5 * w * C.L ^ h + w * C.L ^ h),
-      dinf x y ≤ C.L ^ i → i ≤ h ∧ q ≤ innerNu ρ K * ρ.ρ₀ i := by
+      dinf x y ≤ C.L ^ i → i ≤ h ∧ 2 ^ 22 * q ≤ zoneReserve ρ n i * ρ.ρ₁ i := by
     rw [heq]
     intro i hi x hx y hy hxy
     have hy' := (Finset.mem_inter.1 hy).2
@@ -147,7 +147,7 @@ theorem innerLayerRoom (H : P.IsThirdZone W X Y w n j h ρ θb K b q s β Ω U)
   have hsize (i) : 0 ≤ d₀ i ∧ d₀ i ≤ d i ∧ d i ≤ 1 := by
     rcases heq with ⟨_,rfl,rfl⟩ | ⟨_,rfl,rfl⟩
     · rw [H.target]
-      exact ⟨(hn.centre i).1, hle i, (hn.target i).2⟩
+      exact ⟨(hn.centre i).1, (hle i).trans (innerTarget_le_zoneTarget hv i), zoneTarget_le_one hv hn i⟩
     · rw [H.common]
       norm_num
   have hsub : Y' ⊆ P.I := by
@@ -166,20 +166,19 @@ theorem innerLayerRoom (H : P.IsThirdZone W X Y w n j h ρ θb K b q s β Ω U)
     rw [H.coefficient, H.plaquette]
     rcases heq with ⟨_,rfl,rfl⟩ | ⟨_,rfl,rfl⟩
     · rw [H.target]
-      exact h₂
+      exact h₂.trans (mul_le_mul_of_nonneg_right (sub_le_sub_right (innerTarget_le_zoneTarget hv i) _) (hv.ρ₀_nonneg i))
     · rw [H.common]
       exact h₃
 
 /-- The factors for `isReadPair_of_family`, keeping the room on all lower
-scales and the contracted estimate on the last one. -/
+scales. -/
 theorem readFactors [NeZero N] (H : P.IsThirdZone W X Y w n j h ρ θb K b q s β Ω U)
-    (hv : ρ.IsValid N C.L) (hj : j ≤ n)
+    (hv : ρ.IsValid N C.L)
     {V : Config N C.size} {A : Form1 N C.size} {F : SecondEntryForms N C.size}
     (hV : P.Holds P.X P.d V A F) :
     let E := fun d ↦ ZoneRep D G β Ω j X d ρ.ρ₀ ρ.ρ₁ ρ.CJ V (P.entry V) U A F
     E (ρ.factor (if j < n then .strict else .large) j) ∧
-    (j < n → E (fun i ↦ ρ.θ * layerFactor ρ.β j i - ρ.θ * ρ.β / 8 * 2⁻¹ ^ (n - i))) ∧
-    (j = n → E (fun i ↦ ρ.θ * layerFactorPlus ρ.θ ρ.β n i)) := by
+    (j < n → E (fun i ↦ ρ.θ * layerFactor ρ.β j i - ρ.θ * ρ.β / 8 * 2⁻¹ ^ (n - i))) := by
   intro E
   have h₀ : (fun i ↦ C.toTorus (Ω i)) 0 = Set.univ := by
     exact (congrArg C.toScales.toTorus ((congrFun H.layers 0).symm.trans P.zero)).trans
@@ -192,66 +191,59 @@ theorem readFactors [NeZero N] (H : P.IsThirdZone W X Y w n j h ρ θb K b q s �
     H.centre] at hV
   have hβ := P.exponent.1.trans_eq H.exponent
   have hpos : 0 ≤ ρ.θ := le_trans (by norm_num) hv.half_le
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_⟩
   · refine ExplicitConditions.mono (S := D.toSeqDom) (j := j)
       (d := ρ.factor (if j < n then .strict else .large) j)
-      (Ω := fun i ↦ C.toTorus (Ω i)) (d' := innerTarget ρ n j) hβ h₀ ha ?_
+      (Ω := fun i ↦ C.toTorus (Ω i)) (d' := zoneTarget ρ n j) hβ h₀ ha ?_
       hv.ρ₀_nonneg hv.ρ₁_nonneg (zero_le_one.trans hv.one_le_CJ) hV
     intro i _
-    unfold innerTarget
+    unfold zoneTarget innerTarget
     split
     · exact sub_le_self _ (mul_nonneg (div_nonneg (mul_nonneg hpos hv.β_nonneg)
         (by norm_num)) (by positivity))
-    · exact mul_le_of_le_one_left (layerFactorPlus_nonneg hpos hv.lt_one.le hv.β_nonneg
-        (hv.β_le.trans (by norm_num)) _ _) hv.lt_one.le
+    · exact le_rfl
   · intro h
-    unfold innerTarget at hV
+    unfold zoneTarget innerTarget at hV
     simp only [ite_eq_left h] at hV
-    exact hV
-  · intro heq
-    have hn : ¬j < n := heq.not_lt
-    rw [← hj.antisymm heq.ge]
-    unfold innerTarget at hV
-    simp only [ite_eq_right hn] at hV
     exact hV
 
 
 /-- Apply the bounds after `thirdOuterField` in the unit `a_h` on a slightly
-larger set. Restriction to the two outer sets uses (b). The two extra fine
-steps give the derivative estimate at every site of the transition. -/
+larger set. Near the old region the form is small in this unit, which gives the bounds on the overlap
+(`prop:third-pair`(iii)). The two extra fine steps give the derivative estimate at every site of the
+transition. Farther away the outer representation has the factors `zoneOutside` only. -/
 theorem thirdOuterZone [NeZero N] (H : P.IsThirdZone W X Y w n j h ρ θb K b q s β Ω U)
     {V : Config N C.size} {A : Form1 N C.size} {F : SecondEntryForms N C.size}
     {T : Finset (Site C.size)} {r₀ r₁ : ℕ → ℝ}
-    (hT : P.O ⊆ T) (hE : ∀ x ∈ P.E, ∀ μ ν, plaqCorners x μ ν ⊆ T)
+    (hT : P.Z ⊆ T) (hE : ∀ x ∈ P.E, ∀ μ ν, plaqCorners x μ ν ⊆ T)
     (hV : ExplicitConditions D.toSeqDom G P.β (fun _ ↦ Set.univ) h (C.toTorus T)
       (fun _ ↦ 1) r₀ r₁ P.CJ (V.cast D.size_eq_N0) (Form1.cast D.size_eq_N0 (P.entry V))
       (P.U.cast D.size_eq_N0) (Form1.cast D.size_eq_N0 A) (F.cast D.size_eq_N0).K
       (F.cast D.size_eq_N0).ψ (F.cast D.size_eq_N0).p)
     (hr₀ : r₀ h ≤ q) (hr₁ : r₁ h ≤ q)
-    (hl : ∀ x ∈ P.O, ∀ i ≤ P.j, x ∈ layerOf P.Ω P.j P.O i →
+    (hl : ∀ x ∈ P.Z, ∀ i ≤ P.j, x ∈ layerOf P.Ω P.j P.Z i →
       i ≤ h ∧ C.spacing i / C.spacing h * q ≤ innerNu ρ K * ρ.ρ₀ i) :
-    P.Holds P.O P.dO V A F ∧ P.Holds P.Z P.dOZ V A F ∧
+    P.Holds P.Z P.dOZ V A F ∧
       ∀ x ∈ P.E, unitNorm P.U A (C.spacing P.h) x ≤ 2 * q := by
   obtain ⟨_,_,_,_,hn,_⟩ := H.band
-  have small {Z : Finset (Site C.size)} (hz : Z ⊆ P.O) :
-      P.Holds Z (fun _ ↦ 1 / 128) V A F := by
+  have small : P.Holds P.Z (fun _ ↦ 1 / 128) V A F := by
     refine ExplicitConditions.thirdZoneRestrict (D := D) (j := P.j)
       (Ω' := fun i ↦ C.toTorus (P.Ω i)) (d' := fun _ ↦ 1 / 128)
       (ρ₀ := P.ρ₀) (ρ₁ := P.ρ₁) hV P.exponent.1 rfl P.pos.le
-      (C.toScales.toTorus_mono (hz.trans hT)) ?_
+      (C.toScales.toTorus_mono hT) ?_
     intro x hx i m hi hm
     have he : m = h := hm.le.eq_or_lt.resolve_right (fun hlt ↦ hm.notMem hlt (Set.mem_univ _))
     subst m
     have hxi := ((D.inLayer_toTorus_iff hx).1 hi).2
-    obtain ⟨hi', hs⟩ := hl x (hz hx) i hi.le (layerOf_mono _ _ hz _ hxi)
+    obtain ⟨hi', hs⟩ := hl x hx i hi.le hxi
     obtain ⟨h₀,h₁⟩ := hn.outerField i q hs
     have hd := (div_pos (C.spacing_pos i) (C.spacing_pos h)).le
     have hq : q ≤ q + 10 * q := le_add_of_nonneg_right (mul_nonneg (by norm_num) hn.twist.1)
     rw [one_mul, one_mul, H.plaquette, H.form]
     exact ⟨hi', (mul_le_mul_of_nonneg_left (hr₀.trans hq) hd).trans h₀,
       (mul_le_mul_of_nonneg_left (hr₁.trans hq) hd).trans h₁⟩
-  rw [H.outside, H.outsideZ, H.old]
-  refine ⟨small (Finset.Subset.refl _), small P.right, ?_⟩
+  rw [H.outsideZ, H.old]
+  refine ⟨small, ?_⟩
   intro x hx
   have hs := unitNorm_thirdZone D hV (hE x hx)
   rw [one_mul] at hs
