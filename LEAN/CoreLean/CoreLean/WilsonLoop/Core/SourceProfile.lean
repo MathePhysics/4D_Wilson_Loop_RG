@@ -134,6 +134,24 @@ theorem exp_mul_sourceProfile_le (hr : 0 < r) (hlog : 16 * Real.log C.L ≤ r * 
 
 end Kernel
 
+/-- The factor of the field of the first link in the source of the second link, for the constant `C_fl` of `lem:collar-flow` (Core) and the block size `L`: the field is read also at the sites next to the support of the first link. -/
+def _root_.CoreLean.WilsonLoop.FlowNumbers.nearFactor (ν : FlowNumbers) (L : ℕ) (Cfl : ℝ) : ℝ :=
+  128 * Real.exp (8 * L * ν.rate) ^ 2 * (1 + Cfl)
+
+theorem _root_.CoreLean.WilsonLoop.FlowNumbers.nearFactor_nonneg {ν : FlowNumbers} {L : ℕ} {Cfl : ℝ} (hCfl : 0 ≤ Cfl) : 0 ≤ ν.nearFactor L Cfl := by
+  unfold FlowNumbers.nearFactor; positivity
+
+/-- The factor contains `32 e^{8Lδ}C_fl` and `64 e^{8Lδ}`, and `e^{8Lδ} ≥ 1`. -/
+theorem _root_.CoreLean.WilsonLoop.FlowNumbers.le_nearFactor {ν : FlowNumbers} {L : ℕ} {Cfl : ℝ} (hδ : 0 ≤ ν.rate) (hCfl : 0 ≤ Cfl) :
+    1 ≤ Real.exp (8 * L * ν.rate) ∧ 32 * (Real.exp (8 * L * ν.rate) * Cfl) ≤ ν.nearFactor L Cfl ∧ 64 * Real.exp (8 * L * ν.rate) ≤ ν.nearFactor L Cfl := by
+  obtain ⟨E, hE⟩ : ∃ E, E = Real.exp (8 * L * ν.rate) := ⟨_, rfl⟩
+  have h₁ : 1 ≤ E := hE ▸ Real.one_le_exp (by positivity)
+  have h₂ : E ≤ E ^ 2 := le_self_pow₀ h₁ two_ne_zero
+  have h₃ : E * Cfl ≤ E ^ 2 * Cfl := mul_le_mul_of_nonneg_right h₂ hCfl
+  have h₄ : 0 ≤ E * Cfl := mul_nonneg (zero_le_one.trans h₁) hCfl
+  rw [FlowNumbers.nearFactor, ← hE]
+  refine ⟨h₁, ?_, ?_⟩ <;> linarith only [h₁, h₂, h₃, h₄]
+
 /-! ### The first link -/
 
 section First
@@ -141,12 +159,17 @@ section First
 variable [NeZero N] [CompactSpace G.carrier] {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {ν : FlowNumbers} {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {Y₁ : Finset (Site C.size)} {Z : ℓ.ChainCentre G}
   {ρ₀ : ℕ → ℝ} {cb : ℝ} {𝔄 : Form1 N C.size} {A : ℓ.ChainArguments N} {J : LinkArgument N C.toScales} {k₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {χ₂ : Site C.size → ℝ} {𝒜 : Form1 N C.size}
 
-/-- **The bound of the first configuration by the profile** (Core, the proof of `prop:chain-excess`, the source `S₃`): at most `8C_fl((1 + C_l)c_b + C_ςe^{r/4}b(y))` times the profile of the layers, where `b` is the decay from the boxes. -/
-theorem HasProfile.firstBound_le (hP : h𝒳.HasProfile hL 𝔫 ν.βd Y Y₂ Y₁ Z ρ₀ cb 𝔄 A J k₂ χ₂ 𝒜) {Cfl Cl e₃ Cς : ℝ} (hCfl : 0 ≤ Cfl) (hCl : 0 ≤ Cl) (hcb : 0 ≤ cb) (he : 0 ≤ e₃) (heς : e₃ ≤ Cς * ρ₀ n) (hr : 0 < ν.rate) (hρ : ∀ i, 0 ≤ ρ₀ i)
+omit [CompactSpace G.carrier] in
+/-- **The sources of the first configuration are bounded by the profile** (Core, the proof of `prop:chain-excess`, the source `S₃`): at most `4((1 + C_l)c_b + C_ςe^{r/4}b(y))` times the profile of the layers, where `b` is the decay from the boxes. -/
+theorem HasProfile.firstSource_le (hP : h𝒳.HasProfile hL 𝔫 ν.βd Y Y₂ Y₁ Z ρ₀ cb 𝔄 A J k₂ χ₂ 𝒜) {Cl e₃ Cς : ℝ} (hCl : 0 ≤ Cl) (hcb : 0 ≤ cb) (he : 0 ≤ e₃) (heς : e₃ ≤ Cς * ρ₀ n) (hr : 0 < ν.rate) (hρ : ∀ i, 0 ≤ ρ₀ i)
     (hprof : ∀ (x y : Site C.size) (d : ℝ), (h𝒳.chainNewSeq hL).siteDist x y ≤ d → Real.exp (-(ν.rate / 8) * d) * h𝒳.layerProfile hL ρ₀ y ≤ 4 * h𝒳.layerProfile hL ρ₀ x)
     (hCς : 0 ≤ Cς) (y : Site C.size) :
-    h𝒳.firstBound hL 𝔫 ν Y Z Cfl Cl e₃ 𝔄 A.form₃ y ≤ 8 * Cfl * ((1 + Cl) * cb + Cς * Real.exp (ν.rate / 4) * ℓ.boxDecay P.toOperationParams 𝒳 (ν.rate / 8) y) * h𝒳.layerProfile hL ρ₀ y := by
-  obtain ⟨𝔖, h𝔖⟩ : ∃ 𝔖, 𝔖 = h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y) := ⟨_, rfl⟩
+    let 𝔖 := h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)
+    𝔖.weightedUnitNorm ν.rate ((SupportField.restrict 𝔖.X Z.base).extend 1).toConfig 𝔄 y + Cl * 𝔖.unitNormOn (𝔖.boundarySites n ((C.pi n ℓ.ord_le).unionSites Y)) ν.rate ((SupportField.restrict 𝔖.X Z.base).extend 1).toConfig A.form₃ y +
+        e₃ * 𝔖.bondDecay ν.rate ℓ.ord_le (C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P.toOperationParams 𝒳 ∩ 𝔖.Y)) y ≤
+      4 * (((1 + Cl) * cb + Cς * Real.exp (ν.rate / 4) * ℓ.boxDecay P.toOperationParams 𝒳 (ν.rate / 8) y) * h𝒳.layerProfile hL ρ₀ y) := by
+  intro 𝔖₀
+  obtain ⟨𝔖, h𝔖⟩ : ∃ 𝔖, 𝔖 = 𝔖₀ := ⟨_, rfl⟩
   have hdist (z : Site C.size) : (h𝒳.chainNewSeq hL).siteDist y z ≤ 𝔖.D'.siteDist y z := by
     subst h𝔖
     exact DomainSeq.siteDist_le_of_Ω_subset (D := h𝒳.chainNewSeq hL) (LocalisedSetting.Ω_subset _) y z
@@ -166,7 +189,7 @@ theorem HasProfile.firstBound_le (hP : h𝒳.HasProfile hL 𝔫 ν.βd Y Y₂ Y�
   have h₁ : 𝔖.weightedUnitNorm ν.rate ((SupportField.restrict 𝔖.X Z.base).extend 1).toConfig 𝔄 y ≤ 4 * cb * h𝒳.layerProfile hL ρ₀ y :=
     (LocalisedSetting.weightedUnitNorm_le_iff hc₀).2 fun z hz ↦ (mul_le_mul_of_nonneg_left (by subst h𝔖; exact hP.move_le z hz) (Real.exp_pos _).le).trans (hker z)
   -- the boundary field
-  have h₂ : 𝔖.unitNormOn (𝔖.boundarySites n 𝔖.Y) ν.rate ((SupportField.restrict 𝔖.X Z.base).extend 1).toConfig A.form₃ y ≤ 4 * cb * h𝒳.layerProfile hL ρ₀ y := by
+  have h₂ : 𝔖.unitNormOn (𝔖.boundarySites n ((C.pi n ℓ.ord_le).unionSites Y)) ν.rate ((SupportField.restrict 𝔖.X Z.base).extend 1).toConfig A.form₃ y ≤ 4 * cb * h𝒳.layerProfile hL ρ₀ y := by
     refine (LocalisedSetting.unitNormOn_le_iff hc₀).2 fun z hz ↦ (mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le).trans (hker z)
     obtain ⟨hz₁, hz₂⟩ := mem_inter.1 hz
     subst h𝔖
@@ -226,11 +249,9 @@ theorem HasProfile.firstBound_le (hP : h𝒳.HasProfile hL 𝔫 ν.βd Y Y₂ Y�
       _ ≤ Cς * Real.exp (ν.rate / 4) * ℓ.boxDecay P.toOperationParams 𝒳 (ν.rate / 8) y * (4 * h𝒳.layerProfile hL ρ₀ y) :=
           mul_le_mul (mul_le_mul_of_nonneg_left hb₁ (mul_nonneg hCς (Real.exp_pos _).le)) hb₂ (mul_nonneg (Real.exp_pos _).le (hρ n)) (mul_nonneg (mul_nonneg hCς (Real.exp_pos _).le) hB₀)
       _ = _ := by ring
-  rw [firstBound, ← h𝔖]
+  rw [← h𝔖]
   have h₄ := mul_le_mul_of_nonneg_left h₂ hCl
-  calc _ ≤ 2 * Cfl * (4 * cb * h𝒳.layerProfile hL ρ₀ y + Cl * (4 * cb * h𝒳.layerProfile hL ρ₀ y) + 4 * (Cς * Real.exp (ν.rate / 4) * ℓ.boxDecay P.toOperationParams 𝒳 (ν.rate / 8) y) * h𝒳.layerProfile hL ρ₀ y) :=
-        mul_le_mul_of_nonneg_left (add_le_add (add_le_add h₁ h₄) h₃) (by linarith only [hCfl])
-    _ = _ := by ring
+  linarith only [h₁, h₃, h₄]
 
 end First
 

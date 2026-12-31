@@ -25,6 +25,47 @@ open Blocks LatticeKappa LatticePaths Transports
 
 variable {N : ℕ} {S : Scales} {G : GaugeGroup N} {U : Config N S.size} {c : Form1 N S.size} {h j n r : ℕ} {β β' ν m M κ : ℝ} {x : Site S.size}
 
+/-- **The bounds in the unit `a₀` from the values** (Core, `eq:unit-norms`): if `a₀‖c‖ ≤ v` at the sites within the distance two of `x`, then in the unit `a₀` the numbers `N(c; ·)` are at most `3v` in the ball of radius one, and the first differences have the Hölder bound `4v` from `x` for every exponent. -/
+theorem IsUnitBoundAt.of_values (hU : IsGField G U) {v : ℝ} (hv : 0 ≤ v) (h : ∀ p, dinf x p ≤ 2 → ∀ i, S.spacing 0 * ‖c i p‖ ≤ v) :
+    IsUnitBoundAt S U c 0 (S.L ^ 0) β x (3 * v) (4 * v) := by
+  have ha₀ : 0 < S.spacing 0 := S.spacing_pos 0
+  have hgrad (p : Site S.size) (hp : dinf x p ≤ 1) (i : Fin 4 × Fin 4) : S.spacing 0 ^ 2 * ‖gradU (S.spacing 0 : ℂ) U c i p‖ ≤ 2 * v := by
+    have h₁ : dinf x (p + unit _ i.1) ≤ 2 := by
+      have k₁ := dinf_triangle x p (p + unit _ i.1)
+      have k₂ := dinf_add_unit p i.1
+      rw [dinf_comm] at k₂
+      omega
+    have h₂ := norm_sub_le (Ad (U i.1 p) (c i.2 (p + unit _ i.1))) (c i.2 p)
+    rw [G.opNorm_Ad (hU i.1 p), norm_Ad_sub_eq] at h₂
+    have h₃ := mul_le_mul_of_nonneg_left h₂ ha₀.le
+    rw [← mul_assoc, ← sq, mul_add] at h₃
+    linarith only [h₃, h _ h₁ i.2, h p (hp.trans one_le_two) i.2]
+  refine ⟨fun p hp ↦ ?_, fun z γ hγ hz ↦ ?_⟩
+  · rw [pow_zero] at hp
+    have hp' : dinf x p ≤ 1 := (dinf_le_d1 x p).trans hp
+    exact (unitNorm_le_add ha₀.le hv (mul_nonneg zero_le_two hv) (h p (hp'.trans one_le_two)) (hgrad p hp')).trans_eq (by ring)
+  · rw [pow_zero] at hz
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hz with h0 | h1
+    · obtain ⟨-, hend, hlen⟩ := hγ
+      rw [h0] at hlen
+      obtain rfl := List.length_eq_zero_iff.1 hlen
+      obtain rfl : x = z := hend
+      have h₁ : gradIncrement U c x x [] = 0 := by
+        rw [gradIncrement, norm_eq_zero]
+        funext i
+        simp [Config.hol, Ad]
+      rw [h₁, mul_zero]
+      positivity
+    · have hz' : dinf x z ≤ 1 := (dinf_le_d1 x z).trans hz
+      rw [h1, pow_zero, Nat.cast_one, div_one, Real.one_rpow, mul_one, gradIncrement, ← le_div_iff₀' (pow_pos ha₀ 2)]
+      refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i ↦ ?_
+      rw [le_div_iff₀' (pow_pos ha₀ 2)]
+      have h₂ := norm_sub_le (Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U c i z)) (gradU (S.spacing 0 : ℂ) U c i x)
+      rw [G.opNorm_Ad (hU.hol_mem γ)] at h₂
+      have h₃ := mul_le_mul_of_nonneg_left h₂ (sq_nonneg (S.spacing 0))
+      rw [mul_add] at h₃
+      linarith only [h₃, hgrad z hz' i, hgrad x ((dinf_self x).trans_le zero_le_one) i]
+
 /-- **The bounds in a ball from the numbers at its centre** (Core, `eq:unit-norms`): if `N(c; x) ≤ ν` in the unit `a_j`, and the first differences have the Hölder bound `ν` from `x` within the distance `r ≤ L^j`, then `N(c; ·) ≤ 5ν` in this ball. -/
 theorem IsUnitBoundAt.of_centre (hU : IsGField G U) (hβ : 0 ≤ β) (hr : r ≤ S.L ^ j) (h₁ : unitNorm U c (S.spacing j) x ≤ ν)
     (h₂ : ∀ z γ, IsShortest x z γ → d1 x z ≤ r → S.spacing j ^ 2 * gradIncrement U c x z γ ≤ ν * ((d1 x z : ℝ) / S.L ^ j) ^ β) : IsUnitBoundAt S U c j r β x (5 * ν) ν := by

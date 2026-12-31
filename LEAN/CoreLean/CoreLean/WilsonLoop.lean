@@ -682,6 +682,7 @@ public import CoreLean.WilsonLoop.Core.ChainSecondTransform
 public import CoreLean.WilsonLoop.Core.ChainSecondTrivial
 public import CoreLean.WilsonLoop.Core.ChainSeqOperatorsOne
 public import CoreLean.WilsonLoop.Core.ChainSequences
+public import CoreLean.WilsonLoop.Core.ChainSettingSupport
 public import CoreLean.WilsonLoop.Core.ChainSourceFrame
 public import CoreLean.WilsonLoop.Core.ChainStepSymm
 public import CoreLean.WilsonLoop.Core.ChainSupports
@@ -1281,10 +1282,12 @@ public import CoreLean.WilsonLoop.Core.FittingSequences
 public import CoreLean.WilsonLoop.Core.FixedPointPair
 public import CoreLean.WilsonLoop.Core.FixedPointPairExists
 public import CoreLean.WilsonLoop.Core.FlatNumbers
+public import CoreLean.WilsonLoop.Core.FlowBaseExtend
 public import CoreLean.WilsonLoop.Core.FlowBaseFamily
 public import CoreLean.WilsonLoop.Core.FlowBaseGauge
 public import CoreLean.WilsonLoop.Core.FlowBaseSegment
 public import CoreLean.WilsonLoop.Core.FlowExcessFamily
+public import CoreLean.WilsonLoop.Core.FlowNeighbours
 public import CoreLean.WilsonLoop.Core.FluctCoordRadius
 public import CoreLean.WilsonLoop.Core.FluctIntegralCoupling
 public import CoreLean.WilsonLoop.Core.FluctIntegralSymm
@@ -3559,6 +3562,7 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkFamily
 public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.ThirdLinkLayers
+public import CoreLean.WilsonLoop.Core.ThirdLinkSupport
 public import CoreLean.WilsonLoop.Core.ThirdOperationFamily
 public import CoreLean.WilsonLoop.Core.ThirdOuterAverages
 public import CoreLean.WilsonLoop.Core.ThirdOuterBoundary

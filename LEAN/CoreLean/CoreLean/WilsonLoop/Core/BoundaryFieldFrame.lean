@@ -226,19 +226,21 @@ variable (hS : h𝒳.IsSourceRegion hL Λ D) (heMc : eMc + 2 ≤ C.eM)
   (h𝔟₀ : ∀ c, 𝔟 c ≠ 0 →
     ∃ X ∈ 𝒳, (c.1.2.2, D.lbondSite c) ∈ C.bondsMeeting c.scale c.2.1 (Λ X)) (hr₀ : 0 ≤ r₀)
   (hU : U.IsGaugeField) (hα : α ≤ 1)
-  (hFU : F.IsOverOn D U α A'
+  {V : Finset (Site C.size)} (hFU : F.IsOverOn D U α A'
     (siteNbhd ((C.pi n ℓ.ord_le).unionSites Y) (9 * (C.L ^ eMc * C.L ^ n)) ∩
-      siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ (9 * (C.L ^ eMc * C.L ^ n))))
+      siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ (9 * (C.L ^ eMc * C.L ^ n)) ∩ V))
+  (hV : D.toDomSeq.sc y ≠ 0 → ∀ x, dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1 → x ∈ V)
   {e' R' : ℕ} {he' : e' ≤ C.mT} (𝔖 : LocalisedSetting he R he' R') (h𝔖 : 𝔖.D = D)
   (hy : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y) (7 * (C.L ^ eMc * C.L ^ n)))
   (hy' : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ (7 * (C.L ^ eMc * C.L ^ n)))
-include hS heMc hY hβ hθ h hF h𝔟 h𝔟₀ hr₀ hU hα hFU h𝔖 hy hy'
+include hS heMc hY hβ hθ h hF h𝔟 h𝔟₀ hr₀ hU hα hFU hV h𝔖 hy hy'
 
 /-- **A field of the chain in a frame near the boundary of its domain** (Core
 `lem:boundary-field-second`, "The bound"): the constraint field `𝔟` lives on the bonds with an end
 in a region of sources and is at most `r₀` in the units.  Then at a site `y` within `7M_c a_n` of
 the domain and of its complement, in the layer `m`, the field `H' = Ad_k⁻¹H` of the frame satisfies
-`N(H'; y) + [H']_β(y) ≤ C e^{112κ - δ₅M} r₀ 4^{-(n-m)}`, `δ₅ = θ/2`. -/
+`N(H'; y) + [H']_β(y) ≤ C e^{112κ - δ₅M} r₀ 4^{-(n-m)}`, `δ₅ = θ/2`.  The configuration of the frame
+is over `U` in a set `V`, which contains the sites near `y` if `y` is not in the layer `0`. -/
 theorem unit_paramCubeField_le (hc₁₂ : 16 * Real.exp (112 * κ) * r₀ ≤ E.c₁₂) :
     unitNorm U (AdF1 F.gauge⁻¹ (D.paramCubeField E A₀ s F 𝔟)) (𝔖.D.spacingAt y) y +
         𝔖.unitHolder E.β U (AdF1 F.gauge⁻¹ (D.paramCubeField E A₀ s F 𝔟)) y ≤
@@ -250,9 +252,10 @@ theorem unit_paramCubeField_le (hc₁₂ : 16 * Real.exp (112 * κ) * r₀ ≤ E
   have hrow := fun c hc ↦ DomainSeq.gaugeRow_mem_and_norm_le hF h𝔟 (c := c) hc
   rw [congrArg (·.spacingAt y) h𝔖, congrArg (·.toDomSeq.sc y) h𝔖]
   refine (𝔖.unit_le_of_yNorm h𝔖 (by omega) (by omega) hU E.hβ hβ hα
-    (fun μ x hx ↦ hFU.config_eq x (hS.mem_boundary hy hy' hx) μ)
-    (fun μ x hx ↦ hFU.norm_le x (hS.mem_boundary hy hy' hx) μ)
-    (fun i x hx ↦ hFU.norm_gradU_le x (hS.mem_boundary hy hy' hx) i) (by positivity)
+    (fun h₀ μ x hx ↦ hFU.config_eq x (mem_inter.2 ⟨hS.mem_boundary hy hy' hx, hV h₀ x hx⟩) μ)
+    (fun h₀ μ x hx ↦ hFU.norm_le x (mem_inter.2 ⟨hS.mem_boundary hy hy' hx, hV h₀ x hx⟩) μ)
+    (fun h₀ i x hx ↦ hFU.norm_gradU_le x (mem_inter.2 ⟨hS.mem_boundary hy hy' hx, hV h₀ x hx⟩) i)
+    (by positivity)
     fun x hx ↦ hS.yNorm_paramCubeField_le hY hθ h (by positivity : 0 ≤ 16 * r₀)
       (fun c hc ↦ (hrow c hc).2) h𝔟₀ hy hy' (C.seven_mul_add_le hL heMc n)
       (.of_isBoundedOn hF h𝔟 zero_le_one hr₀ (by rwa [mul_one])) hx).trans ?_
@@ -284,9 +287,10 @@ theorem unit_paramCubeSourceField_le {𝒩 : Finset (Site C.size)} {q : ℝ} (h�
   have hrow := fun c hc ↦ DomainSeq.gaugeRow_mem_and_norm_le hF h𝔟 (c := c) hc
   rw [congrArg (·.spacingAt y) h𝔖, congrArg (·.toDomSeq.sc y) h𝔖]
   refine (𝔖.unit_le_of_yNorm h𝔖 (by omega) (by omega) hU E.hβ hβ hα
-    (fun μ x hx ↦ hFU.config_eq x (hS.mem_boundary hy hy' hx) μ)
-    (fun μ x hx ↦ hFU.norm_le x (hS.mem_boundary hy hy' hx) μ)
-    (fun i x hx ↦ hFU.norm_gradU_le x (hS.mem_boundary hy hy' hx) i) (by positivity)
+    (fun h₀ μ x hx ↦ hFU.config_eq x (mem_inter.2 ⟨hS.mem_boundary hy hy' hx, hV h₀ x hx⟩) μ)
+    (fun h₀ μ x hx ↦ hFU.norm_le x (mem_inter.2 ⟨hS.mem_boundary hy hy' hx, hV h₀ x hx⟩) μ)
+    (fun h₀ i x hx ↦ hFU.norm_gradU_le x (mem_inter.2 ⟨hS.mem_boundary hy hy' hx, hV h₀ x hx⟩) i)
+    (by positivity)
     fun x hx ↦ hS.yNorm_paramCubeSourceField_le hY hθ h (by positivity : 0 ≤ 16 * r₀)
       (fun c hc ↦ (hrow c hc).2) h𝔟₀ hy hy' (C.seven_mul_add_le hL heMc n)
       (.of_isBoundedOn hF h𝔟 h𝔧 zero_le_one hr₀ (by rwa [one_mul])) hρ h𝔧 h𝒩 hx (hq x hx)).trans ?_

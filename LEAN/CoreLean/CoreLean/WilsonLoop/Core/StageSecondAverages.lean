@@ -27,10 +27,10 @@ theorem exists_bondDeviation_averages_lastStage_le {N : ℕ} [NeZero N] {G : Gau
     ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ {K : MinimiserConstants G r L} {eMc : ℕ} {C : CubeSystem} {𝔫 : StageNumbers C G}, 𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
       ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳) (hL : 28 ≤ C.L) {Y₂ : Finset (Site C.size)}, (C.pi n ℓ.ord_le).unionSites X ⊆ Y₂ →
       (∀ m ≤ n, (C.pi n ℓ.ord_le).unionSites X ⊆ minimalDomain C.toScales 𝔫.toBoundaryParams.eMc 𝔫.toBoundaryParams.M₁ Y₂ m) →
-      (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).MinimiserUniquenessHyp 𝔫.cubeTest.hr (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v K.B₃ →
+      (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).MinimiserUniquenessHyp 𝔫.cubeTest.hr (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v K.B₃ →
       ∀ {W V : Data G C.toScales} {Vn : GField G (C.cellNum n)} {a δ : ℝ}, 0 ≤ a → a ≤ K.a₁v → K.B₃ * a ≤ cs → 0 ≤ δ →
       IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X) W a →
-      IsRegularData 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) V a →
+      IsRegularData 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) V a →
       -- the outer bonds of the localisation to `X`
       (∀ i (hi : i ≤ C.k), ∀ b ∈ ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth).layerBonds i hi, b ∉ ((h𝒳 X hX).stageSeq hL P.depth).layerBonds i hi → b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
         bondDeviation (W i) (Data.averages 𝔫.cubeTest.hr (straightExt C.toScales n ℓ.ord_le Vn) i) b ≤ ENNReal.ofReal δ) →
@@ -40,10 +40,10 @@ theorem exists_bondDeviation_averages_lastStage_le {N : ℕ} [NeZero N] {G : Gau
       (∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).layerBonds i hi, b ∈ C.bondsWithin i hi (ℓ.chainCollar P 𝒳 ∩ (C.pi n ℓ.ord_le).unionSites X) → V i b.1 b.2 = 1) →
       -- the bonds which keep their layer
       (∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi, b ∈ ((h𝒳 X hX).stageSeq hL P.depth).layerBonds i hi →
-        b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) → bondDeviation (W i) (V i) b ≤ ENNReal.ofReal δ) →
+        b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) → bondDeviation (W i) (V i) b ≤ ENNReal.ofReal δ) →
       ∀ {U F : GField G C.size}, restrict (ℓ.componentSupport X) U = axialMinimiser 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X) 𝔫.cubeTest.hG (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v W →
-      restrict (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) F = axialMinimiser 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) 𝔫.cubeTest.hG (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v V →
-      ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi, b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) →
+      restrict (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) F = axialMinimiser 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) 𝔫.cubeTest.hG (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v V →
+      ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi, b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) →
         bondDeviation (Data.averages 𝔫.cubeTest.hr U i) (Data.averages 𝔫.cubeTest.hr F i) b ≤ ENNReal.ofReal (Cs * (K.B₃ * a) + 2 * δ) := by
   obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_bondDeviation_averages_straightExt_le_of_bondDeviation_le hr hG
   refine ⟨Cs, hCs, cs, hcs, ?_⟩
@@ -56,14 +56,14 @@ theorem exists_bondDeviation_averages_lastStage_le {N : ℕ} [NeZero N] {G : Gau
   obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbW
   have hb₁X := (mem_inter.1 h₁).1
   have hb₂X := (mem_inter.1 h₂).1
-  have hW₂ : (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) ⊆ Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) := inter_subset_inter_right hXY
-  have hS₂ : (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) ⊆ ℓ.componentSupport X := fun x hx ↦
+  have hW₂ : (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) ⊆ Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) := inter_subset_inter_right hXY
+  have hS₂ : (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) ⊆ ℓ.componentSupport X := fun x hx ↦
     hX'.mem_componentSupport_of_notMem_oldNbhd (k := 2) (mem_inter.1 hx).1 fun h ↦ mem_compl.1 (mem_inter.1 (mem_inter.1 hx).2).1 (mem_chainNbhd.2 ⟨X, hX, h⟩)
   -- the domains of the two sequences
   have hsub : ∀ i, (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).Ω i ⊆ ℓ.chainCutΩ P 𝒳 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁ i := fun i x hx ↦ by
     have := h𝒳.chainOuterSeq_Ω_subset_chainCutSeq_Ω hL 𝔫.M₁_le 𝔫.eMc_add_two_le i (DomainSeq.localisedSeq_Ω_subset i hx)
     rwa [chainCutSeq_Ω] at this
-  have hmem : ∀ i, ∀ x ∈ (C.pi n ℓ.ord_le).unionSites X, x ∈ Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) → x ∈ ℓ.chainCutΩ P 𝒳 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁ i → x ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).Ω i := fun i x hxX hxY hx ↦ by
+  have hmem : ∀ i, ∀ x ∈ (C.pi n ℓ.ord_le).unionSites X, x ∈ Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) → x ∈ ℓ.chainCutΩ P 𝒳 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁ i → x ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).Ω i := fun i x hxX hxY hx ↦ by
     refine mem_inter.2 ⟨(h𝒳.mem_chainOuterSeq_Ω_iff_mem_chainCutSeq_Ω hL 𝔫.M₁_le 𝔫.eMc_add_two_le (mem_inter.1 (mem_inter.1 hxY).2).1 i).2 (by rwa [chainCutSeq_Ω]), ?_⟩
     rcases le_or_gt i n with hin | hin
     · exact (minimalΩ_of_le hin).ge (hmin i hin hxX)
@@ -126,11 +126,12 @@ theorem exists_bondDeviation_averages_lastStage_le {N : ℕ} [NeZero N] {G : Gau
   -- an outer bond of the localisation: both averages are near those of the straight extension
   have hbΛ : b ∉ C.bondsMeeting j hj (ℓ.treatedBox P X) := fun h ↦ hl (hX'.mem_layerBonds_stageSeq_of_mem_treatedBox hL 𝔫 hbs h)
   have hΛ₁ := not_or.1 (mt Scales.mem_bondsMeeting.2 hbΛ)
-  have hDn : (C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X ⊆ (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) ∩ ((h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).Ω n \ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).Ω (n + 1)) := fun x hx ↦ by
+  have hDn : (C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X ⊆ (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) ∩ ((h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).Ω n \ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).Ω (n + 1)) := fun x hx ↦ by
     obtain ⟨hxX, hxΛ⟩ := mem_sdiff.1 hx
-    have hxW : x ∈ Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) := by
+    have hxW : x ∈ Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) := by
       have h := h𝒳.unionSites_sdiff_chainNbhd_subset hX (k := 0) (by norm_num) (mem_sdiff.2 ⟨hxX, fun h ↦ hxΛ (h𝒳.chainNbhd_two_inter_unionSites_subset_treatedBox hX (mem_inter.2 ⟨h, hxX⟩))⟩)
-      exact mem_inter.2 ⟨hXY hxX, (mem_inter.1 h).2⟩
+      have hO : x ∈ ℓ.chainOuterRegion P 𝒳 := (mem_inter.1 (mem_inter.1 h).2).1
+      exact mem_inter.2 ⟨hXY hxX, mem_inter.2 ⟨hO, h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (k := 0) (by norm_num) (mem_sdiff.2 ⟨(mem_inter.1 h).1, mem_compl.1 hO⟩)⟩⟩
     have hold : x ∈ ℓ.chainOldΩ P 𝒳 n := h𝒳.treatedRegion_sdiff_subset_chainOldΩ (mem_sdiff.2 ⟨unionSites_subset_treatedRegion hX hxX, fun h ↦ hxΛ (h𝒳.treatedBoxRegion_inter_unionSites hX ▸ mem_inter.2 ⟨h, hxX⟩)⟩)
     refine mem_inter.2 ⟨hxW, mem_sdiff.2 ⟨hmem n x hxX hxW (by rwa [chainCutΩ_of_gt hlt]), fun h ↦ ?_⟩⟩
     have h' := chainCutΩ_subset_chainOldΩ _ (hsub _ h)

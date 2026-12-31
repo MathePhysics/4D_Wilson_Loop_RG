@@ -512,15 +512,17 @@ norms" in the proof of `lem:boundary-field-first`): if the block norms of the tr
 the frame `F`, formed with the configuration of the frame, are at most `b` near `y`, then
 `N(Ad_k⁻¹H; y) + [Ad_k⁻¹H]_β(y) ≤ (18 + 25000L⁴) b`, formed with the gauge field `U` of a base,
 for the configuration `e^{ia₀A'}U` of the frame, with `a‖A'‖` and `a²‖∇_U A'‖` at most `α ≤ 1` near
-`y`. -/
+`y`.  At a site `y` of the layer `0` nothing is asked of the configuration of the frame, by
+`LocalisedSetting.unitNorm_add_unitHolder_le_of_sc_eq_zero`. -/
 theorem LocalisedSetting.unit_le_of_yNorm {e' R' : ℕ} {he' : e' ≤ C.mT}
     (𝔖 : LocalisedSetting he R he' R') {D : DomainSeq C.toScales e he R} (h𝔖 : 𝔖.D = D)
     (hL : 2 ≤ C.L) (hR : C.L ≤ R) {U : Config N C.size} {A' H : Form1 N C.size}
     (hU : U.IsGaugeField) {β : ℝ} (hβ₀ : 0 ≤ β) (hβ : β ≤ 1) {α : ℝ} (hα : α ≤ 1)
-    (hV : ∀ μ x, dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1 →
+    (hV : D.toDomSeq.sc y ≠ 0 → ∀ μ x, dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1 →
       F.config μ x = expMul (C.spacing 0 : ℂ) A' U μ x)
-    (hA : ∀ μ x, dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1 → D.spacingAt x * ‖A' μ x‖ ≤ α)
-    (hA' : ∀ i x, dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1 →
+    (hA : D.toDomSeq.sc y ≠ 0 → ∀ μ x, dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1 →
+      D.spacingAt x * ‖A' μ x‖ ≤ α)
+    (hA' : D.toDomSeq.sc y ≠ 0 → ∀ i x, dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1 →
       D.spacingAt x ^ 2 * ‖gradU (C.spacing 0 : ℂ) U A' i x‖ ≤ α) {b : ℝ} (hb : 0 ≤ b)
     (hH : ∀ x : Site C.size, dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1 →
       yNorm (F.config.cast D.size_eq_N0) β
@@ -530,6 +532,14 @@ theorem LocalisedSetting.unit_le_of_yNorm {e' R' : ℕ} {he' : e' ≤ C.mT}
   subst h𝔖
   have hRL : C.L ≤ R * C.L ^ e := hR.trans (Nat.le_mul_of_pos_right _ (Nat.pow_pos C.L_pos))
   simp only [← PairFrame.cast_AdF1_gauge_inv] at hH
+  by_cases h0 : 𝔖.D.toDomSeq.sc y = 0
+  · refine (𝔖.unitNorm_add_unitHolder_le_of_sc_eq_zero (V := F.config) (β := β) (β' := β) hU h0 hb
+      fun x hx ↦ hH x (by rwa [h0, pow_zero])).trans (mul_le_mul_of_nonneg_right ?_ hb)
+    have : (0 : ℝ) ≤ 25000 * (C.L : ℝ) ^ 4 := by positivity
+    linarith
+  replace hV := hV h0
+  replace hA := hA h0
+  replace hA' := hA' h0
   have hself : dinf y y ≤ C.L ^ 𝔖.D.toDomSeq.sc y + 1 := by simp
   rw [add_mul]
   exact add_le_add (𝔖.D.unitNorm_le_of_yNorm hα (fun μ ↦ hV μ y hself) (fun μ ↦ hA μ y hself)
@@ -707,11 +717,11 @@ theorem unit_firstField_le (hY : Cubes.IsUnionOfComponents 𝒳 Y₃)
     (𝔖 : LocalisedSetting (hw.trans C.eM_le_mT) (27 * C.L ^ (C.eM - eW)) he' R')
     (h𝔖 : 𝔖.D = newWalkSeq[h𝒳, hL, hw]) {U : Config N C.size} {A' : Form1 N C.size}
     (hU : U.IsGaugeField) (hβ : E.β ≤ 1) {α : ℝ} (hα : α ≤ 1)
-    (hV : ∀ μ x, dinf y x ≤ C.L ^ newWalkSeq[h𝒳, hL, hw].toDomSeq.sc y + 1 →
+    (hV : newWalkSeq[h𝒳, hL, hw].toDomSeq.sc y ≠ 0 → ∀ μ x, dinf y x ≤ C.L ^ newWalkSeq[h𝒳, hL, hw].toDomSeq.sc y + 1 →
       F.config μ x = expMul (C.spacing 0 : ℂ) A' U μ x)
-    (hA : ∀ μ x, dinf y x ≤ C.L ^ newWalkSeq[h𝒳, hL, hw].toDomSeq.sc y + 1 →
+    (hA : newWalkSeq[h𝒳, hL, hw].toDomSeq.sc y ≠ 0 → ∀ μ x, dinf y x ≤ C.L ^ newWalkSeq[h𝒳, hL, hw].toDomSeq.sc y + 1 →
       newWalkSeq[h𝒳, hL, hw].spacingAt x * ‖A' μ x‖ ≤ α)
-    (hA' : ∀ i x, dinf y x ≤ C.L ^ newWalkSeq[h𝒳, hL, hw].toDomSeq.sc y + 1 →
+    (hA' : newWalkSeq[h𝒳, hL, hw].toDomSeq.sc y ≠ 0 → ∀ i x, dinf y x ≤ C.L ^ newWalkSeq[h𝒳, hL, hw].toDomSeq.sc y + 1 →
       newWalkSeq[h𝒳, hL, hw].spacingAt x ^ 2 * ‖gradU (C.spacing 0 : ℂ) U A' i x‖ ≤ α) :
     unitNorm U (AdF1 F.gauge⁻¹ (h𝒳.firstField hL 𝔫 ϱ s₀ z Y s₃ E F))
         (newWalkSeq[h𝒳, hL, hw].spacingAt y) y +

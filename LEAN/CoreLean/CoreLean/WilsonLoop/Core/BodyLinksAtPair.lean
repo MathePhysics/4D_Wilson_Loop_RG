@@ -160,10 +160,13 @@ theorem IsWilsonPartCentreAt.areBodyCentresRegular {hX : X ∈ 𝒳} {c₉ B₈ 
   have z₂ := h₂.isRegularCentre
   rw [ha₀, ha₁] at z₃ z₂
   refine ⟨?_, ?_, ?_, hfull, hν.trans_eq h₁.bound_eq.symm, ha₀ ▸ hc⟩
-  · rw [inter_eq_left.2 (h𝒳.bodyDomain_subset_chainNewSupport hX (k := 2) (by norm_num))]
+  · have hYe : (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites (ℓ.bodyCubes X 2))).Y =
+        ℓ.bodyDomain X 2 := h𝒳.bodyDomain_inter_linkSupport_union hX (k := 2) (by norm_num)
+    rw [hYe] at z₃
+    rw [inter_eq_left.2 (h𝒳.bodyDomain_subset_chainNewSupport hX (k := 2) (by norm_num))]
     exact z₃
   · rw [inter_chainOuterRegion_inter_eq (P := P) (𝒳 := 𝒳)
-      (h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (k := 1) (by norm_num))]
+      (h𝒳.bodyDomain_sdiff_inter_supportPlus hX (k := 1) (by norm_num))]
     exact z₂
   · obtain ⟨W, hW⟩ := h𝔟.exists_support_labelSeqOn_supportPlus (ℓ := ℓ)
       (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi

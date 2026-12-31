@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BlockGradAtGaugeField
 public import CoreLean.WilsonLoop.Core.L1Dist
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
+public import CoreLean.WilsonLoop.Core.ProductForm
 public import CoreLean.WilsonLoop.Core.ReferenceFieldLemmas
 
 /-!
@@ -71,6 +72,59 @@ theorem DomainSeq.unitNorm_le_of_yNorm (D : DomainSeq S e he R) (hα : α ≤ 1)
   have h₃ := mul_le_mul_of_nonneg_left h₂ (sq_nonneg (D.spacingAt x))
   rw [mul_div_cancel₀ _ (pow_pos (D.spacingAt_pos x) 2).ne'] at h₃
   unfold unitNorm
+  linarith
+
+/-- **The two norms at a site of the layer `0`** (Core `eq:unit-norms`, `lem:boundary-field-first`,
+"The bound"): here the unit is the spacing `a₀`, so that both norms are bounded by the size of `𝐇` at
+the sites within the distance two, and nothing is asked of the configuration `𝐔`. -/
+theorem LocalisedSetting.unitNorm_add_unitHolder_le_of_sc_eq_zero {e' R' : ℕ} {he' : e' ≤ S.mT}
+    (𝔖 : LocalisedSetting he R he' R') (hU : U.IsGaugeField) (h0 : 𝔖.D.toDomSeq.sc x = 0)
+    (hh : 0 ≤ h) (hY : ∀ y : Site S.size, dinf x y ≤ 2 → yNorm (V.cast 𝔖.D.size_eq_N0) β
+      (Form1.cast 𝔖.D.size_eq_N0 H) (blkPt (y.cast 𝔖.D.size_eq_N0)) ≤ h) {β' : ℝ} :
+    unitNorm U H (𝔖.D.spacingAt x) x + 𝔖.unitHolder β' U H x ≤ 7 * h := by
+  have ha : 0 < S.spacing 0 := S.spacing_pos 0
+  have hsp : 𝔖.D.spacingAt x = S.spacing 0 := congrArg S.spacing h0
+  have hstep (y : Site S.size) (μ : Fin 4) : dinf y (y + unit _ μ) ≤ 1 :=
+    (dinf_comm _ _).trans_le (dinf_add_unit y μ)
+  -- the size of the field
+  have h₁ (y : Site S.size) (hy : dinf x y ≤ 2) (ν : Fin 4) : S.spacing 0 * ‖H ν y‖ ≤ h := by
+    have h₂ : 𝔖.D.spacingAt y * ‖fun μ ↦ H μ y‖ ≤ h := by
+      have := (site_le_yNorm (V.cast 𝔖.D.size_eq_N0) β (Form1.cast 𝔖.D.size_eq_N0 H)
+        (y.cast 𝔖.D.size_eq_N0)).1.trans (hY y hy)
+      simpa only [Form1.cast_apply_cast, ← 𝔖.D.spacingAt_eq_vectorBlockSpacing] using this
+    exact (mul_le_mul (S.spacing_monotone (Nat.zero_le _)) (norm_le_pi_norm (fun μ ↦ H μ y) ν)
+      (norm_nonneg _) (𝔖.D.spacingAt_pos y).le).trans h₂
+  -- the size of its covariant differences
+  have h₃ (y : Site S.size) (hy : dinf x y ≤ 1) (i : Fin 4 × Fin 4) :
+      S.spacing 0 ^ 2 * ‖gradU (S.spacing 0 : ℂ) U H i y‖ ≤ 2 * h := by
+    have h₄ := norm_sub_le (Ad (U i.1 y) (H i.2 (y + unit _ i.1))) (H i.2 y)
+    rw [SupportCont.opNorm_Ad_unitary (hU i.1 y), norm_Ad_sub_eq] at h₄
+    have h₅ := mul_le_mul_of_nonneg_left h₄ ha.le
+    rw [← mul_assoc, ← sq, mul_add] at h₅
+    have h₆ := h₁ (y + unit _ i.1)
+      ((dinf_triangle x y _).trans (Nat.add_le_add hy (hstep y i.1))) i.2
+    have h₇ := h₁ y (hy.trans one_le_two) i.2
+    linarith
+  have hx₀ : dinf x x ≤ 1 := (dinf_self x).trans_le zero_le_one
+  have hN : unitNorm U H (𝔖.D.spacingAt x) x ≤ h + 2 * h := by
+    rw [hsp]
+    exact unitNorm_le_add ha.le hh (by positivity) (h₁ x (hx₀.trans one_le_two)) (h₃ x hx₀)
+  have hβ : 𝔖.unitHolder β' U H x ≤ 4 * h := by
+    refine (unitHolder_le_iff (by positivity)).2 fun z _ γ hne hd _ ↦ ?_
+    rw [h0, pow_zero] at hd
+    have hd₁ : d1 x z = 1 := le_antisymm hd (Nat.one_le_iff_ne_zero.2 fun h ↦
+      hne (dinf_eq_zero.1 (Nat.le_zero.1 ((dinf_le_d1 x z).trans h.le))))
+    have hz : dinf x z ≤ 1 := (dinf_le_d1 x z).trans hd
+    rw [h0, hd₁, hsp, pow_zero, Nat.cast_one, div_one, Real.one_rpow, mul_one, gradIncrement,
+      ← le_div_iff₀' (pow_pos ha 2)]
+    refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i ↦ ?_
+    rw [le_div_iff₀' (pow_pos ha 2)]
+    have h₄ := norm_sub_le (Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U H i z))
+      (gradU (S.spacing 0 : ℂ) U H i x)
+    rw [SupportCont.opNorm_Ad_unitary (LatticePaths.hol_isU hU γ)] at h₄
+    have h₅ := mul_le_mul_of_nonneg_left h₄ (sq_nonneg (S.spacing 0))
+    rw [mul_add] at h₅
+    linarith [h₃ z hz i, h₃ x hx₀ i]
   linarith
 
 /-- A term of the quotient `[𝐇]_β(x)` on a lattice of the same size. -/

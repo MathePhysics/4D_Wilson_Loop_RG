@@ -23,6 +23,14 @@ namespace CoreLean.WilsonLoop.Label.AreSmallOld
 open Finset SupportField Lattices Blocks
 open scoped Matrix.Norms.L2Operator
 
+/-- **The hypotheses of `thm:minimiser` hold for the outer part of the cut sequence on a domain**, on the support `Y ∩ (𝒴 ∩ W')` of the second link at a pair (Core, `prop:chain-domains`(i), `def:chain-pair`). -/
+theorem _root_.CoreLean.WilsonLoop.BoundaryParams.IsOfMinimiser.minimiserHyp_outerSeqOn_linkSupport {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {𝔟 : BoundaryParams C G} {K : MinimiserConstants G 𝔟.r C.L} (h : 𝔟.IsOfMinimiser K) (hK : K.IsMinimalOrbit 𝔟.hr 𝔟.hG) (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) {Y : Finset (Site C.size)}
+    (hY : (C.pi n ℓ.ord_le).IsUnion Y) : (h𝒳.outerSeqOn 𝔟 hL Y).MinimiserHyp 𝔟.hr (Y ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) 𝔟.hG 𝔟.a₀v 𝔟.a₁v K.B₃ := by
+  obtain ⟨W, hW⟩ := h.exists_support_toDomainSeq_eq_linkSupport ℓ
+  rw [← hW]
+  exact h.minimiserHyp_localisedSeq_inter hK (h𝒳.chainOuterInterSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le (h.M₁_eq.symm ▸ K.M₁_pos) h.eM₁_le_eM h.R₂_mul_M₁_le W) le_rfl ℓ.ord_le (𝔟.isUnion_grid_of_isUnion_pi hY)
+
 /-- **The averages of the last stage are regular data for the outer sequence** (Core, the proof of `lem:third-exists`): there is `β > 0`, depending on the numbers of the minimisers and on `ϑ`, with the following property. Let `Zc` be the centre of a component `X` with data regular with the constant `2β`, and `Z` that of the chain, whose second configuration has plaquettes of at most `β(a₀/a_j)²`. At one configuration `𝐔` let the data of the last stage be a move of those of `Zc` by at most `β`, and those of the second link a move of its data at the centre by at most `β`; let the reference fields and the fields of the box be small. Then the averages of the last stage at the centre are regular with the constant `ϑ` for the outer sequence localised to `X`, and those of the second configuration at the centre are a move of them by at most `ϑ`. -/
 theorem exists_realAverages_lastStage {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ} {K : MinimiserConstants G r L} (hK : K.IsMinimalOrbit hr hG) {ϑ : ℝ} (hϑ : 0 < ϑ) :
     ∃ β : ℝ, 0 < β ∧ ∀ {eMc : ℕ}, L * K.R₂ * K.M₁ ≤ L ^ eMc → ∀ {C : CubeSystem} {𝔫 : StageNumbers C G}, 𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
@@ -30,19 +38,19 @@ theorem exists_realAverages_lastStage {N : ℕ} [NeZero N] {G : GaugeGroup N} [C
       (∀ m ≤ n, (C.pi n ℓ.ord_le).unionSites X ⊆ minimalDomain C.toScales 𝔫.toBoundaryParams.eMc 𝔫.toBoundaryParams.M₁ Y₂ m) →
       ∀ {Kd : BackgroundFieldNumbers} {ε : ℝ} {Zc : ℓ.RealCentre P X 𝔫.cubeTest.hG} {Z : ℓ.ChainCentre G}, (h𝒳 X hX).IsRegularCentre hL 𝔫 Kd ε Zc →
       IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X) Zc.data (2 * β) →
-      0 ≤ ε → ε ≤ K.a₁v → IsRegularData 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) (h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data ε →
-      restrict (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) Z.field₂ = axialMinimiser 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) 𝔫.cubeTest.hG (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v (h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data →
-      (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).HasSmallPlaquettesOn (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) Z.field₂ β →
+      0 ≤ ε → ε ≤ K.a₁v → IsRegularData 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) (h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data ε →
+      restrict (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) Z.field₂ = axialMinimiser 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) 𝔫.cubeTest.hG (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v (h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data →
+      (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).HasSmallPlaquettesOn (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) Z.field₂ β →
       ∀ {U U₂ : Config N C.size} {H₂ : Form1 N C.size} {W₀ V₀ F : ComplexData N C.toScales} {B' : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ},
       (∀ i (hi : i ≤ C.k), G.IsMoveOn (((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth).layerBonds i hi) (Zc.data.toComplex i) β ((h𝒳 X hX).lastStageData hL 𝔫 (C.complexAverages U n) V₀ B' F i)) →
-      (∀ i (hi : i ≤ C.k), G.IsMoveOn ((h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).layerBonds i hi ∩ C.bondsWithin i hi (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))) ((h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data.toComplex i) β
+      (∀ i (hi : i ≤ C.k), G.IsMoveOn ((h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).layerBonds i hi ∩ C.bondsWithin i hi (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))) ((h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data.toComplex i) β
         (outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].linkData (ℓ.pairCutData P 𝒳 W₀ U) H₂ U₂ i)) →
       (∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBox P X), W₀ n b.1 b.2 = V₀ n b.1 b.2) → (∀ i (hi : i ≤ C.k), i < n → ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi, G.IsMoveOn {b} 1 β (V₀ i)) →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi, B' i b ∈ G.lie ∧ ‖B' i b‖ ≤ β) →
       (∀ (hh : P.oldOrder n ≤ C.k) (b : Fin 4 × Site (C.cellNum (P.oldOrder n))), C.bondCells hh b ⊆ ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 1 → ‖((Zc.data (P.oldOrder n) b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 4 * β) →
-      ∃ V' : Data G C.toScales, IsRegularData 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)) ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) V' ϑ ∧
-        (∀ i (hi : i ≤ C.k), G.IsMoveOn ((h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi ∩ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))) (V'.toComplex i) ϑ (C.complexAverages (Zc.field P.depth).toConfig i)) ∧
-        (∀ i (hi : i ≤ C.k), G.IsMoveOn ((h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi ∩ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))) (V'.toComplex i) ϑ (C.complexAverages Z.field₂.toConfig i)) := by
+      ∃ V' : Data G C.toScales, IsRegularData 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)) ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) V' ϑ ∧
+        (∀ i (hi : i ≤ C.k), G.IsMoveOn ((h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi ∩ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))) (V'.toComplex i) ϑ (C.complexAverages (Zc.field P.depth).toConfig i)) ∧
+        (∀ i (hi : i ≤ C.k), G.IsMoveOn ((h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi ∩ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))) (V'.toComplex i) ϑ (C.complexAverages Z.field₂.toConfig i)) := by
   obtain ⟨Cs, hCs, cs, hcs, Hdev⟩ := exists_bondDeviation_averages_lastStage_le (G := G) hr hG L
   obtain ⟨ca, hca, Hagree⟩ := DomainSeq.exists_averagesAgree_of_mem_regularFields (G := G) hr L
   obtain ⟨r₀, hr₀, hexp⟩ := G.exists_lieC_eq_expU_of_near
@@ -94,8 +102,8 @@ theorem exists_realAverages_lastStage {N : ℕ} [NeZero N] {G : GaugeGroup N} [C
   have h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
   have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX'.isActive.depth_lt.le
   have HU := h𝔫.minimiserHyp_stageLocalSeq hX' hL P.depth
-  have HV := h𝔟.minimiserHyp_outerSeqOn hK h𝒳 hL hY₂
-  have HX := h𝔟.minimiserHyp_outerSeqOn hK h𝒳 hL (CubeGrid.isUnion_unionSites X)
+  have HV := h𝔟.minimiserHyp_outerSeqOn_linkSupport hK h𝒳 hL hY₂
+  have HX := h𝔟.minimiserHyp_outerSeqOn_linkSupport hK h𝒳 hL (CubeGrid.isUnion_unionSites X)
   have haK : a ≤ 𝔫.cubeTest.a₁v := h𝔫.a₁v_eq ▸ h₁
   obtain ⟨V, hVV⟩ : ∃ V : Data G C.toScales, V = (h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data := ⟨_, rfl⟩
   rw [← hVV] at hV hF
@@ -105,36 +113,36 @@ theorem exists_realAverages_lastStage {N : ℕ} [NeZero N] {G : GaugeGroup N} [C
     have h := (hZc.restrict_field P.depth hdepth.le).trans (h𝔫.localMinimiser_eq_axialMinimiser h𝔱 hX' hL P.depth _)
     rwa [hdata] at h
   have hWa := hW.mono ha₂
-  have hS₂ : (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) ⊆ ℓ.componentSupport X := fun x hx ↦ mem_inter.2 ⟨(mem_inter.1 hx).1, (mem_inter.1 (mem_inter.1 hx).2).2⟩
-  have hW₂ : (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) ⊆ Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) := inter_subset_inter_right hXY
+  have hS₂ : (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) ⊆ ℓ.componentSupport X := fun x hx ↦ mem_inter.2 ⟨(mem_inter.1 hx).1, ℓ.linkSupport_subset_supportPlus (mem_inter.1 (mem_inter.1 hx).2).2⟩
+  have hW₂ : (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) ⊆ Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) := inter_subset_inter_right hXY
   have hUm : restrict (ℓ.componentSupport X) (Zc.field P.depth) ∈ constraintSet 𝔫.cubeTest.hr (hX'.stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X) 𝔫.cubeTest.hG (K.B₃ * a) Zc.data := by
     rw [hUr]
     exact HU.toMinimiserUniquenessHyp.axialMinimiser_mem_constraintSet _ ha₀ haK hWa
-  have hFm : restrict (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) Z.field₂ ∈ constraintSet 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) 𝔫.cubeTest.hG (K.B₃ * ε) V := by
+  have hFm : restrict (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) Z.field₂ ∈ constraintSet 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) 𝔫.cubeTest.hG (K.B₃ * ε) V := by
     rw [hF]
     exact HV.toMinimiserUniquenessHyp.axialMinimiser_mem_constraintSet _ hε (h𝔫.a₁v_eq ▸ hεa) hV
   -- the data of the second link are the averages of the second configuration, hence regular with `a`
-  have hFV : ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).layerBonds i hi, (C.cells i hi).centre b.2 ∈ Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) → (C.cells i hi).centre (b.2 + unit _ b.1) ∈ Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) →
+  have hFV : ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).layerBonds i hi, (C.cells i hi).centre b.2 ∈ Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) → (C.cells i hi).centre (b.2 + unit _ b.1) ∈ Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) →
       V i b.1 b.2 = Data.averages 𝔫.cubeTest.hr Z.field₂ i b.1 b.2 := fun i hi b hb h₁ h₂ ↦ by
-    rw [Data.averages_apply_congr_of_restrict_eq (restrict_extend V.background (restrict (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) Z.field₂)).symm hi (HV.containsLayerBlocks i hi b hb h₁ h₂), Data.averages_apply_of_le _ _ hi]
+    rw [Data.averages_apply_congr_of_restrict_eq (restrict_extend V.background (restrict (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) Z.field₂)).symm hi (HV.containsLayerBlocks i hi b hb h₁ h₂), Data.averages_apply_of_le _ _ hi]
     exact (hFm.2 i hi b hb h₁ h₂).symm
-  have hVa : IsRegularData 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) V a := by
-    obtain ⟨S₂, hS₂'⟩ := h𝔟.exists_support_outerSeqOn h𝒳 hL hY₂
-    have hun : (C.toScales.grid 1 (C.one_le_mT.trans le_self_add)).IsUnion (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) := hS₂' ▸ S₂.isUnion_grid_one (by have := K.two_le_eM₁; omega)
+  have hVa : IsRegularData 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) V a := by
+    obtain ⟨S₂, hS₂'⟩ := h𝔟.exists_support_outerSeqOn_linkSupport h𝒳 hL hY₂
+    have hun : (C.toScales.grid 1 (C.one_le_mT.trans le_self_add)).IsUnion (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) := hS₂' ▸ S₂.isUnion_grid_one (by have := K.two_le_eM₁; omega)
     refine (DomainSeq.isRegularData_congr_of_layerBonds HV.two_mul_L_le HV.hasCollar.Ω_one_subset hun hFV).2 ?_
     exact (DomainSeq.HasSmallPlaquettesOn.isRegularData_averages hplaq 𝔫.cubeTest.hr HV.two_mul_L_le (fun _ ↦ subset_rfl) subset_rfl HV.hasCollar hβn h₄).mono ha₃
   -- the averages of the two configurations are the holomorphic ones
   have hΩ₂ (i) : (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).Ω i ⊆ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).Ω i := DomainSeq.localisedSeq_Ω_mono (hle := le_rfl) (hR := le_rfl) (fun _ ↦ subset_rfl) hXY i
   have hcells {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi)
-      (hbW : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))) : C.bondCells hi b ⊆ (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) :=
+      (hbW : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))) : C.bondCells hi b ⊆ (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) :=
     HX.containsLayerBlocks i hi b hb (Scales.mem_bondsWithin.1 hbW).1 (Scales.mem_bondsWithin.1 hbW).2
-  have hagU : (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).AveragesAgree 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) (Zc.field P.depth) :=
+  have hagU : (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).AveragesAgree 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) (Zc.field P.depth) :=
     Hagree rfl (hX'.stageLocalSeq hL 𝔫 P.depth) HU.two_mul_L_le (mul_nonneg hB₃ ha₀) h₃ hUm.1 fun i hi b hb hbW ↦
       ⟨Scales.bondsMeeting_mono (h𝒳.outerSeqOn_Ω_subset_stageLocalSeq hX hL 𝔫 i) (Scales.mem_bondsMeeting.2 ((DomainSeq.mem_layerBonds _).1 hb).1), (hcells hi hb hbW).trans hS₂⟩
-  have hFa : restrict (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) Z.field₂ ∈ regularFields (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) 𝔫.cubeTest.hG (K.B₃ * a) := by
+  have hFa : restrict (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) Z.field₂ ∈ regularFields (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) 𝔫.cubeTest.hG (K.B₃ * a) := by
     rw [hF]
     exact (HV.toMinimiserUniquenessHyp.axialMinimiser_mem_constraintSet _ ha₀ haK hVa).1
-  have hagF : (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).AveragesAgree 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) Z.field₂ :=
+  have hagF : (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).AveragesAgree 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) Z.field₂ :=
     Hagree rfl (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) HV.two_mul_L_le (mul_nonneg hB₃ ha₀) h₃ hFa fun i hi b hb hbW ↦
       ⟨Scales.bondsMeeting_mono (hΩ₂ i) (Scales.mem_bondsMeeting.2 ((DomainSeq.mem_layerBonds _).1 hb).1), (hcells hi hb hbW).trans hW₂⟩
   refine ⟨Data.averages 𝔫.cubeTest.hr (Zc.field P.depth), ?_, fun i hi b hb ↦ ?_, fun i hi b hb ↦ ?_⟩
@@ -166,11 +174,13 @@ theorem exists_realAverages_lastStage {N : ℕ} [NeZero N] {G : GaugeGroup N} [C
   have hcoarse {c : Fin 4 × Site (C.cellNum n)} (hc₁ : (C.cells n ℓ.ord_le).centre c.2 ∈ (C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X) (hc₂ : (C.cells n ℓ.ord_le).centre (c.2 + unit _ c.1) ∈ (C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X) :
       G.IsMoveOn {c} (V n).toConfig β (C.complexAverages U n) := by
     have hbox {x : Site C.size} (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X) : x ∉ ℓ.treatedBoxRegion P 𝒳 := fun h ↦ (mem_sdiff.1 hx).2 (h𝒳.treatedBoxRegion_inter_unionSites hX ▸ mem_inter.2 ⟨h, (mem_sdiff.1 hx).1⟩)
-    have hmem {x : Site C.size} (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X) : x ∈ Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) ∧ x ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).Ω n := by
+    have hmem {x : Site C.size} (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X) : x ∈ Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) ∧ x ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).Ω n := by
       obtain ⟨hxX, hxΛ⟩ := mem_sdiff.1 hx
       have h := h𝒳.unionSites_sdiff_chainNbhd_subset hX (k := 0) (by norm_num) (mem_sdiff.2 ⟨hxX, fun h ↦ hxΛ (h𝒳.chainNbhd_two_inter_unionSites_subset_treatedBox hX (mem_inter.2 ⟨h, hxX⟩))⟩)
       have hold : x ∈ ℓ.chainOldΩ P 𝒳 n := h𝒳.treatedRegion_sdiff_subset_chainOldΩ (mem_sdiff.2 ⟨unionSites_subset_treatedRegion hX hxX, hbox hx⟩)
-      refine ⟨mem_inter.2 ⟨hXY hxX, (mem_inter.1 h).2⟩, mem_inter.2 ⟨(h𝒳.mem_chainOuterSeq_Ω_iff_mem_chainCutSeq_Ω hL 𝔫.M₁_le 𝔫.eMc_add_two_le (mem_inter.1 (mem_inter.1 h).2).1 n).2 ?_, (minimalΩ_of_le le_rfl).ge (hmin n le_rfl hxX)⟩⟩
+      have hO : x ∈ ℓ.chainOuterRegion P 𝒳 := (mem_inter.1 (mem_inter.1 h).2).1
+      have hW : x ∈ ℓ.linkSupport := h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (k := 0) (by norm_num) (mem_sdiff.2 ⟨(mem_inter.1 h).1, mem_compl.1 hO⟩)
+      refine ⟨mem_inter.2 ⟨hXY hxX, mem_inter.2 ⟨hO, hW⟩⟩, mem_inter.2 ⟨(h𝒳.mem_chainOuterSeq_Ω_iff_mem_chainCutSeq_Ω hL 𝔫.M₁_le 𝔫.eMc_add_two_le (mem_inter.1 (mem_inter.1 h).2).1 n).2 ?_, (minimalΩ_of_le le_rfl).ge (hmin n le_rfl hxX)⟩⟩
       rwa [chainCutSeq_Ω, chainCutΩ_of_gt hlt]
     have hcl : c ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).layerBonds n ℓ.ord_le := (DomainSeq.mem_layerBonds _).2 ⟨.inl (hmem hc₁).2, hΩn _, hΩn _⟩
     have hout : c ∈ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].layerBonds n ℓ.ord_le := (DomainSeq.mem_layerBonds _).2 ⟨.inl (DomainSeq.localisedSeq_Ω_subset n (hmem hc₁).2),
@@ -179,7 +189,7 @@ theorem exists_realAverages_lastStage {N : ℕ} [NeZero N] {G : GaugeGroup N} [C
     rw [← hVV] at h
     refine hcongr h ?_
     rw [DomainSeq.linkData_of_mem ℓ.ord_le hout, pairCutData, ComplexData.piecewise_apply_of_notMem ℓ.ord_le fun h ↦ (Scales.mem_bondsMeeting.1 (mem_chainBoxBonds.1 h).2).elim (hbox hc₁) (hbox hc₂), ComplexData.piecewise_apply_of_notMem ℓ.ord_le fun h ↦ (mem_chainCutTrivialBonds.1 h).1.false]
-  have hδ : ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi, b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) →
+  have hδ : ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi, b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) →
       bondDeviation (Data.averages 𝔫.cubeTest.hr (Zc.field P.depth) i) (Data.averages 𝔫.cubeTest.hr Z.field₂ i) b ≤ ENNReal.ofReal (Cs * (K.B₃ * a) + 2 * (36 * β)) := by
     refine Hdev h𝔫 h𝔱 h𝒳 hX hL hXY hmin HV.toMinimiserUniquenessHyp (W := Zc.data) (V := V) (Vn := V n) ha₀ h₁ h₂ (by linarith only [hβn]) hWa hVa (fun i hi b hb hbs hbX ↦ ?_) (fun c hc ↦ ?_) (fun hh b hb ↦ ?_) (fun i hi b hb hbY ↦ ?_) (fun i hi b hb hbs hbW ↦ ?_) hUr hF
     · -- the outer bonds of the localisation to `X`

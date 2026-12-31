@@ -57,11 +57,11 @@ theorem IsSmallOld.pairLabelData_zero_eq_of_mem_layerBonds {X : Finset (C.pi n �
   rw [key _ le_rfl, hX.pairLabelData_of_not_lt hL 𝔫 Z (by have := hX.isActive.depth_lt; have : P.oldOrder n + P.depth = n := Nat.sub_add_cancel this.le; omega)]
 
 /-- **The data of both links on `𝐁₀`** (Core, the proof of `prop:third-configuration`, case (2)): let `X ⊆ Y₁` be a treated component, the data of the label in `X` those of the recursion from the data of the last stage at `V₀` and `B'`, and `b` a bond of
-`𝐁₀` of a layer `i < n` in `(Y₁ ∩ W⁺) ∖ 𝒲₂` which is a bond of the layer `i` of the common sequence and of the label.  Then the datum of the second link on `b` is `1`.  If `V₀(b)` is a move of `1` by at most `ϑ`, `B'(b)` is in `𝔤^c` with
+`𝐁₀` of a layer `i < n` in `(Y₁ ∩ W') ∖ 𝒲₂` which is a bond of the layer `i` of the common sequence and of the label.  Then the datum of the second link on `b` is `1`.  If `V₀(b)` is a move of `1` by at most `ϑ`, `B'(b)` is in `𝔤^c` with
 `‖B'(b)‖ ≤ δ`, and `δ + ϑ ≤ 1/16`, then the datum of the third link on `b` is `e^{iY}` with `Y` in `𝔤^c` and `‖Y‖ ≤ (3/2)(ϑ + δ)`. -/
 theorem AreSmallOld.linkData_boxBonds {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔫 : StageNumbers C G} {hL : 28 ≤ C.L} {Y₁ : Finset (Site C.size)} {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)} {X} (hX : X ∈ 𝒳)
     (hXY : (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁) (hin : i < n) (hb : b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi) (hbℓ : b ∈ ℓ.toDomainSeq.layerBonds i hi)
-    (hbW : b ∈ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))) (hbB : b ∈ (h𝒳 X hX).boxBonds hL i hi) {Z : ℓ.ChainCentre G} {A : ℓ.ChainArguments N} {ZX : ℓ.RealCentre P X 𝔫.cubeTest.hG} {B : StageForms N C n P}
+    (hbW : b ∈ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))) (hbB : b ∈ (h𝒳 X hX).boxBonds hL i hi) {Z : ℓ.ChainCentre G} {A : ℓ.ChainArguments N} {ZX : ℓ.RealCentre P X 𝔫.cubeTest.hG} {B : StageForms N C n P}
     {Vn : Config N (C.cellNum n)} {V₀ F : ComplexData N C.toScales} {B' : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ} (hA : A.labelData X = (h𝒳 X hX).pairLabelData hL 𝔫 ZX ((h𝒳 X hX).lastStageData hL 𝔫 Vn V₀ B' F) B 0)
     {H₁ H₂ : Form1 N C.size} {U₁ U₂ : Config N C.size} {ϑ δ : ℝ} (hV₀ : G.IsMoveOn {b} 1 ϑ (V₀ i)) (hB : B' i b ∈ G.lieC ∧ ‖B' i b‖ ≤ δ) (hs : ϑ + δ ≤ 1 / 16) :
     outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].linkData (ℓ.pairCutData P 𝒳 A.cutReference A.config) H₂ U₂ i b.1 b.2 = 1 ∧
@@ -71,7 +71,7 @@ theorem AreSmallOld.linkData_boxBonds {𝒳 : Finset (Finset (C.pi n ℓ.ord_le)
   have hbXs := (mem_inter.1 (hX'.boxBonds_subset_stageDataBonds hL 𝔫 i hi hbB)).2
   obtain ⟨hx₁, hx₂⟩ := Scales.mem_bondsWithin.1 hbXs
   obtain ⟨hw₁, hw₂⟩ := Scales.mem_bondsWithin.1 hbW
-  have hO {x : Site C.size} (hx : x ∈ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) : x ∈ ℓ.chainOuterRegion P 𝒳 := (mem_inter.1 (mem_inter.1 hx).2).1
+  have hO {x : Site C.size} (hx : x ∈ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) : x ∈ ℓ.chainOuterRegion P 𝒳 := (mem_inter.1 (mem_inter.1 hx).2).1
   -- the bond is a bond of the outer part of the cut sequence
   have hout : b ∈ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].layerBonds i hi := by
     obtain ⟨h₀, -, -⟩ := (DomainSeq.mem_layerBonds _).1 hb

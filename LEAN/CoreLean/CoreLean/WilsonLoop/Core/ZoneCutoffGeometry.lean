@@ -50,19 +50,19 @@ private theorem zoneExpand {n a b c : ℕ} [NeZero n] {A : Finset (Site n)} {x y
   siteNbhd_mono (Finset.Subset.refl _) h
     (siteNbhd_siteNbhd_subset A a b (mem_siteNbhd.2 ⟨x,hx,hy⟩))
 
-/-- The geometric conditions for joining the forms, with the given domains cut down to `Y`, which contains
-the sites read by the conditions at the sites of `X`.
+/-- The geometric conditions for joining the forms, with the given domains cut down to `Y`, which contains `X`
+and, for the sites of `X` near the transition, the sites within the distance `L^i + 2`. Elsewhere only the sites of `X` are read.
 At scales above `h` the layer is required to stay on one side of the transition. -/
 theorem ZoneBand.zoneCover (H : ZoneBand C h w r t p W θ χ)
-    {Ω : ℕ → Finset (Site C.size)} (hY : siteNbhd X 2 ⊆ Y ∧ ∀ x ∈ X, ∀ i ≤ j, x ∈ layerOf Ω j X i → siteNbhd {x} (C.L ^ i + 2) ⊆ Y)
+    {Ω : ℕ → Finset (Site C.size)} (hY : X ⊆ Y ∧ ∀ x ∈ X, x ∈ siteNbhd W t → ∀ i ≤ j, i ≤ h → x ∈ layerOf Ω j X i → siteNbhd {x} (C.L ^ i + 2) ⊆ Y)
     (hfar : ∀ x ∈ X, ∀ i ≤ j, x ∈ layerOf Ω j X i → h < i →
       (∀ y, dinf y x ≤ C.L ^ i + 2 → y ∈ siteNbhd W (r + 4 * C.L ^ h)) ∨
       (∀ y, dinf y x ≤ C.L ^ i + 2 → y ∉ siteNbhd W t)) :
     let I := Y ∩ siteNbhd W t
     let O := Y \ siteNbhd W r
     (∀ x ∈ O, x ∈ I → x ∈ O ∩ siteNbhd W (r + w * C.L ^ h) ∧ χ x = 1) ∧
-    (∀ x ∈ X, θ x ≠ 0 → siteNbhd {x} 2 ⊆ I) ∧
-    (∀ x ∈ X, θ x ≠ 1 → siteNbhd {x} 2 ⊆ O) ∧
+    (∀ x ∈ X, θ x ≠ 0 → siteNbhd {x} 2 ∩ X ⊆ I) ∧
+    (∀ x ∈ X, θ x ≠ 1 → siteNbhd {x} 2 ∩ X ⊆ O) ∧
     ∀ x ∈ X, ∀ i ≤ j, x ∈ layerOf Ω j X i →
       ((∀ z, d1 x z ≤ C.L ^ i → θ z = 1) ∧ ∀ y ∈ X, y ∈ siteNbhd {x} (C.L ^ i + 2) → y ∈ I) ∨
       ((∀ z, d1 x z ≤ C.L ^ i → θ z = 0) ∧ ∀ y ∈ X, y ∈ siteNbhd {x} (C.L ^ i + 2) → y ∈ O) ∨
@@ -83,19 +83,17 @@ theorem ZoneBand.zoneCover (H : ZoneBand C h w r t p W θ χ)
       y ∈ O := by
     rw [dinf_comm] at hd
     exact Finset.mem_sdiff.2 ⟨hy, fun hm ↦ hz (H.inner.eq_one _ (zoneExpand hm hd le_rfl))⟩
-  have around {x y : Site C.size} (hx : x ∈ X) (hd : dinf y x ≤ 2) : y ∈ Y :=
-    hY.1 (mem_siteNbhd.2 ⟨_,hx,hd⟩)
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro x ho hi
     have hx := (Finset.mem_inter.1 hi).2
     exact ⟨Finset.mem_inter.2 ⟨ho, siteNbhd_mono (Finset.Subset.refl _) (by omega) hx⟩,
       H.outer.eq_one x hx⟩
   · intro x hx hn y hy
-    have hd := nb hy
-    exact inside hn (around hx hd) (by omega)
+    have hd := nb (Finset.mem_inter.1 hy).1
+    exact inside hn (hY.1 (Finset.mem_inter.1 hy).2) (by omega)
   · intro x hx hn y hy
-    have hd := nb hy
-    exact outside hn (around hx hd) (by omega)
+    have hd := nb (Finset.mem_inter.1 hy).1
+    exact outside hn (hY.1 (Finset.mem_inter.1 hy).2) (by omega)
   intro x hx i hi hi'
   have dist (z : Site C.size) (hz : d1 x z ≤ C.L ^ i) : dinf z x ≤ C.L ^ i := by
     rw [dinf_comm]
@@ -103,26 +101,26 @@ theorem ZoneBand.zoneCover (H : ZoneBand C h w r t p W θ χ)
   rcases le_or_gt i h with hs | hs
   · have hv := Nat.pow_le_pow_right C.L_pos hs
     have near {z : Site C.size} (hz : d1 x z ≤ C.L ^ i) (y : Site C.size)
-        (hy : y ∈ siteNbhd {x} (C.L ^ i + 2)) : y ∈ Y ∧ dinf y z ≤ 4 * C.L ^ h := by
+        (hy : y ∈ siteNbhd {x} (C.L ^ i + 2)) : dinf y z ≤ 4 * C.L ^ h := by
       have hy' := nb hy
       have hz' := (dinf_le_d1 _ _).trans hz
-      exact ⟨hY.2 x hx i hi hi' hy, (dinf_triangle _ x _).trans (by omega)⟩
-    have hI {z : Site C.size} (hz : d1 x z ≤ C.L ^ i) (hn : θ z ≠ 0) :
-        siteNbhd {x} (C.L ^ i + 2) ⊆ I :=
-      fun y hy ↦ inside hn (near hz y hy).1 (near hz y hy).2
-    have hO {z : Site C.size} (hz : d1 x z ≤ C.L ^ i) (hn : θ z ≠ 1) :
-        siteNbhd {x} (C.L ^ i + 2) ⊆ O :=
-      fun y hy ↦ outside hn (near hz y hy).1 (near hz y hy).2
+      exact (dinf_triangle _ x _).trans (by omega)
+    have hI {z : Site C.size} (hz : d1 x z ≤ C.L ^ i) (hn : θ z ≠ 0) (y : Site C.size) (hy : y ∈ siteNbhd {x} (C.L ^ i + 2)) (hyY : y ∈ Y) : y ∈ I :=
+      inside hn hyY (near hz y hy)
+    have hO {z : Site C.size} (hz : d1 x z ≤ C.L ^ i) (hn : θ z ≠ 1) (y : Site C.size) (hy : y ∈ siteNbhd {x} (C.L ^ i + 2)) (hyY : y ∈ Y) : y ∈ O :=
+      outside hn hyY (near hz y hy)
     have hxx : d1 x x ≤ C.L ^ i := by simp [d1_self]
     by_cases h₁ : ∀ z, d1 x z ≤ C.L ^ i → θ z = 1
-    · exact .inl ⟨h₁, fun _ _ hy ↦ hI hxx (by rw [h₁ x hxx]; norm_num) hy⟩
+    · exact .inl ⟨h₁, fun y hyX hy ↦ hI hxx (by rw [h₁ x hxx]; norm_num) y hy (hY.1 hyX)⟩
     by_cases h₀ : ∀ z, d1 x z ≤ C.L ^ i → θ z = 0
-    · exact .inr (.inl ⟨h₀, fun _ _ hy ↦ hO hxx (by rw [h₀ x hxx]; norm_num) hy⟩)
+    · exact .inr (.inl ⟨h₀, fun y hyX hy ↦ hO hxx (by rw [h₀ x hxx]; norm_num) y hy (hY.1 hyX)⟩)
     push Not at h₁ h₀
     obtain ⟨v,hv',hv₁⟩ := h₁
     obtain ⟨u,hu,hu₀⟩ := h₀
-    exact .inr (.inr ⟨hs, fun _ hy ↦ Finset.mem_inter.2 ⟨hI hu hu₀ hy,hO hv' hv₁ hy⟩⟩)
-  · have sub := (subset_siteNbhd X _).trans hY.1
+    have hxW : x ∈ siteNbhd W t := (Finset.mem_inter.1 (hI hu hu₀ x (subset_siteNbhd _ _ (Finset.mem_singleton_self x)) (hY.1 hx))).2
+    have hball := hY.2 x hx hxW i hi hs hi'
+    exact .inr (.inr ⟨hs, fun y hy ↦ Finset.mem_inter.2 ⟨hI hu hu₀ y hy (hball hy),hO hv' hv₁ y hy (hball hy)⟩⟩)
+  · have sub := hY.1
     rcases hfar x hx i hi hi' hs with hI | hO
     · exact .inl ⟨fun z hz ↦ H.inner.eq_one z (hI z ((dist z hz).trans (Nat.le_add_right _ _))),
         fun y hy hm ↦ Finset.mem_inter.2 ⟨sub hy, siteNbhd_mono (Finset.Subset.refl _)

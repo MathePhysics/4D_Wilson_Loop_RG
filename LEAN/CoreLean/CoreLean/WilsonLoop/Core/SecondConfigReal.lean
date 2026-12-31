@@ -76,26 +76,40 @@ local notation "𝔖₃" =>
 local notation "U₃" => SupportField.restrict (LocalisedSetting.X 𝔖₃) (ChainCentre.base Z)
 
 omit [NeZero N] [CompactSpace G.carrier] in
-/-- `𝔪₃(x) ≤ 2C_fl (2 + C_l) ς` (Core, `eq:first-configuration` with `eq:second-smallness`), if the
-suprema of `𝔄` and `𝐇₃` and the bound `e` of the function `E°` of the first link are at most `ς`. -/
-theorem firstBound_le_mul {ς : ℝ} {H : Form1 N C.size} (hδ : 0 ≤ ν.rate) (hCfl : 0 ≤ Cfl)
+/-- The sources of `𝔪₃` are at most `(2 + C_l) ς` (Core, `eq:first-configuration` with
+`eq:second-smallness`), if the suprema of `𝔄` and `𝐇₃` and the bound `e` of the function `E°` of the
+first link are at most `ς`. -/
+theorem firstSource_le_mul {ς : ℝ} {H : Form1 N C.size} (hδ : 0 ≤ ν.rate)
     (hCl : 0 ≤ Cl) (he : 0 ≤ e) (heς : e ≤ ς) (h₃ : h𝒳.IsSourceBound hL 𝔫 ν Y Z 𝔄 H ς)
     {x : Site C.size} (hx : x ∈ (𝔖₃).Y) :
-    h𝒳.firstBound hL 𝔫 ν Y Z Cfl Cl e 𝔄 H x ≤ 2 * Cfl * (2 + Cl) * ς := by
+    (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x +
+      Cl * (𝔖₃).unitNormOn ((𝔖₃).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y)) ν.rate
+        ((U₃).extend 1).toConfig H x + e * (𝔖₃).bondDecay ν.rate ℓ.ord_le
+          (C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P.toOperationParams 𝒳 ∩ (𝔖₃).Y)) x ≤
+      (2 + Cl) * ς := by
   have h₁ := h₃ x hx
   have h₀ := LocalisedSetting.weightedUnitNorm_nonneg (𝔖 := 𝔖₃) (δ := ν.rate)
     (U := ((U₃).extend 1).toConfig) (c := 𝔄) (x := x)
   have h₀' := LocalisedSetting.unitNormOn_nonneg (𝔖 := 𝔖₃)
-    (T := (𝔖₃).boundarySites n (𝔖₃).Y) (δ := ν.rate) (U := ((U₃).extend 1).toConfig)
+    (T := (𝔖₃).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y)) (δ := ν.rate) (U := ((U₃).extend 1).toConfig)
     (c := H) (x := x)
   have hdec : e * (𝔖₃).bondDecay ν.rate ℓ.ord_le (C.bondsMeeting n ℓ.ord_le
       (ℓ.treatedBoxRegion P.toOperationParams 𝒳 ∩ (𝔖₃).Y)) x ≤ ς :=
     (mul_le_of_le_one_right he (LocalisedSetting.bondDecay_le_one hδ)).trans heς
   have hH := mul_le_mul_of_nonneg_left ((le_add_of_nonneg_left h₀).trans h₁) hCl
+  linarith [(le_add_of_nonneg_right h₀').trans h₁]
+
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- `𝔪₃(x) ≤ 8e^{8Lδ}(1 + C_fl)(2 + C_l) ς` (Core, `eq:first-configuration` with
+`eq:second-smallness`), with the factor of `firstBound`. -/
+theorem firstBound_le_mul {ς : ℝ} {H : Form1 N C.size} (hδ : 0 ≤ ν.rate) (hCfl : 0 ≤ Cfl)
+    (hCl : 0 ≤ Cl) (he : 0 ≤ e) (heς : e ≤ ς) (h₃ : h𝒳.IsSourceBound hL 𝔫 ν Y Z 𝔄 H ς)
+    {x : Site C.size} (hx : x ∈ (𝔖₃).Y) :
+    h𝒳.firstBound hL 𝔫 ν Y Z Cfl Cl e 𝔄 H x ≤ ν.boundFactor C.L Cfl * (2 + Cl) * ς := by
   unfold firstBound
-  rw [mul_assoc (2 * Cfl)]
-  exact mul_le_mul_of_nonneg_left (by linarith [(le_add_of_nonneg_right h₀').trans h₁])
-    (by positivity)
+  rw [mul_assoc (ν.boundFactor C.L Cfl)]
+  exact mul_le_mul_of_nonneg_left (firstSource_le_mul hδ hCl he heς h₃ hx)
+    (FlowNumbers.boundFactor_nonneg hCfl)
 
 /-- **The field `𝔶₃` is small** (Core, `eq:first-configuration` with `eq:second-smallness`):
 `N(𝔶₃; x) ≤ 2C_fl (2 + C_l) ς`, if the suprema of `𝔄` and `𝐇₃` and the bound `e` of the function
@@ -105,7 +119,8 @@ theorem IsFirstConfig.unitNorm_le_mul {B : FlowBase N C.toScales} {k : Site C.si
     (hCfl : 0 ≤ Cfl) (hCl : 0 ≤ Cl) (he : 0 ≤ e) (heς : e ≤ ς)
     (h₃ : h𝒳.IsSourceBound hL 𝔫 ν Y Z 𝔄 A.form₃ ς) {x : Site C.size} (hx : x ∈ (𝔖₃).Y) :
     unitNorm ((U₃).extend 1).toConfig y ((𝔖₃).D.spacingAt x) x ≤ 2 * Cfl * (2 + Cl) * ς :=
-  (h.unitNorm_le x hx).trans (firstBound_le_mul hδ hCfl hCl he heς h₃ hx)
+  (h.isFormBoundAt x hx).1.trans ((mul_le_mul_of_nonneg_left
+    (firstSource_le_mul hδ hCl he heς h₃ hx) (by positivity)).trans_eq (mul_assoc _ _ _).symm)
 
 /-- **The first configuration at real data is a gauge field with small plaquettes** (Core,
 `prop:first-configuration`, `cor:moved-plaquette`): let the reference field be regular with the
@@ -127,7 +142,7 @@ theorem IsFirstConfig.exists_gField {B : FlowBase N C.toScales} {k : Site C.size
   hB.exists_gField_of_eq_gauge hU hm ht htN hτm hW hy hk h.eq_gauge
 
 /-- **The field `𝔶₂` is small** (Core, `eq:second-configuration` with `eq:second-smallness`):
-`N(𝔶₂; x) ≤ 2C_fl (2C_fl (2 + C_l) + 2K + C_l) M ς`, for the constant `K` (`C₂₈`) of the bounds
+`N(𝔶₂; x) ≤ 2C_fl (F(2 + C_l) + 2K + C_l) M ς`, `F = 8e^{8Lδ}(1 + C_fl)`, for the constant `K` (`C₂₈`) of the bounds
 (i), (ii) of `prop:second-configuration`, if the suprema of `𝔄`, `𝐇₃` and `𝐇'₂` and the bound `e` of
 the function `E°` of the first link are at most `ς`. -/
 theorem IsSecondConfig.unitNorm_le_mul {k : Site C.size → GLN}
@@ -138,7 +153,7 @@ theorem IsSecondConfig.unitNorm_le_mul {k : Site C.size → GLN}
     (h₂ : ∀ x ∈ (𝔖₂).Y, (𝔖₂).unitNormOn ((𝔖₂).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y₂))
       ν.rate ((U₂).extend 1).toConfig J.outer x ≤ ς) {x : Site C.size} (hx : x ∈ (𝔖₂).Y) :
     unitNorm ((U₂).extend 1).toConfig y ((𝔖₂).D.spacingAt x) x ≤
-      2 * Cfl * (2 * Cfl * (2 + Cl) + 2 * K + Cl) * (C.M * ς) := by
+      2 * Cfl * (ν.boundFactor C.L Cfl * (2 + Cl) + 2 * K + Cl) * (C.M * ς) := by
   have hς : 0 ≤ ς := he.trans heς
   have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
   have hςM : ς ≤ C.M * ς := le_mul_of_one_le_left hς hM
@@ -149,7 +164,8 @@ theorem IsSecondConfig.unitNorm_le_mul {k : Site C.size → GLN}
       (mul_le_mul_of_nonneg_left hςM hK)
   have hKς : 0 ≤ K * (C.M * ς) := by positivity
   -- the bound of the first configuration
-  have hx₃ : x ∈ (𝔖₃).Y := hY (mem_sdiff.1 hx).1
+  have hx₃ : x ∈ (𝔖₃).Y := mem_inter.2
+    ⟨hY (mem_sdiff.1 (mem_inter.1 hx).1).1, mem_union_left _ (mem_inter.1 hx).2⟩
   have k₁ := firstBound_le_mul (hL := hL) (𝔫 := 𝔫) (Cfl := Cfl) hδ hCfl hCl he heς h₃ hx₃
   -- the sources of the second link
   have k₂ : (𝔖₂).weightedUnitNorm ν.rate ((U₂).extend 1).toConfig J.inner x ≤ K * (C.M * ς) :=
@@ -168,6 +184,7 @@ theorem IsSecondConfig.unitNorm_le_mul {k : Site C.size → GLN}
       · exact (hs.exponent_le_of_lt i hi hlt b hb hbY).trans (hKa hin)
       · exact (hs.exponent_le b hb hbY).trans_eq (mul_assoc _ _ _)
   have k₄ := mul_le_mul_of_nonneg_left ((h₂ x hx).trans hςM) hCl
+  have hF₀ : 0 ≤ ν.boundFactor C.L Cfl := FlowNumbers.boundFactor_nonneg hCfl
   have k₁' := k₁.trans (mul_le_mul_of_nonneg_left hςM (by positivity))
   refine (h.unitNorm_le x hx).trans ?_
   rw [mul_assoc (2 * Cfl)]

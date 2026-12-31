@@ -173,21 +173,21 @@ theorem Inputs.thirdPairHolder (H : P.Inputs B) (hZ : P.Z = P.I ∩ P.O)
     rw [hZ]
     exact mem_bondsIn.2 ⟨Finset.mem_inter.2 ⟨h₁,h₃⟩, Finset.mem_inter.2 ⟨h₂,h₄⟩⟩
   have localBond {a : Fin 4 × Site C.size} {Z : Finset (Site C.size)}
-      (h : siteNbhd {a.2} 2 ⊆ Z) : a ∈ bondsIn Z :=
-    mem_bondsIn.2 ⟨h (subset_siteNbhd _ _ (Finset.mem_singleton_self _)),
-      h (mem_siteNbhd.2 ⟨_, Finset.mem_singleton_self _, (dinf_add_unit _ _).trans (by decide)⟩)⟩
-  have hI {a : Fin 4 × Site C.size} (hx : a.2 ∈ P.X) (ha : a ∈ bondsIn P.I) :
+      (hx : a ∈ bondsIn P.X) (h : siteNbhd {a.2} 2 ∩ P.X ⊆ Z) : a ∈ bondsIn Z :=
+    mem_bondsIn.2 ⟨h (Finset.mem_inter.2 ⟨subset_siteNbhd _ _ (Finset.mem_singleton_self _), (mem_bondsIn.1 hx).1⟩),
+      h (Finset.mem_inter.2 ⟨mem_siteNbhd.2 ⟨_, Finset.mem_singleton_self _, (dinf_add_unit _ _).trans (by decide)⟩, (mem_bondsIn.1 hx).2⟩)⟩
+  have hI {a : Fin 4 × Site C.size} (hx : a ∈ bondsIn P.X) (ha : a ∈ bondsIn P.I) :
       P.joinedFirst B a.1 a.2 = B.Ai a.1 a.2 := by
     unfold joinedFirst
     split_ifs with hz
-    · exact (heq ha (localBond (P.nearO _ hx (by rw [hz]; norm_num)))).symm
+    · exact (heq ha (localBond hx (P.nearO _ (mem_bondsIn.1 hx).1 (by rw [hz]; norm_num)))).symm
     · rfl
-  have hO {a : Fin 4 × Site C.size} (hx : a.2 ∈ P.X) (ha : a ∈ bondsIn P.O) :
+  have hO {a : Fin 4 × Site C.size} (hx : a ∈ bondsIn P.X) (ha : a ∈ bondsIn P.O) :
       P.joinedFirst B a.1 a.2 = P.first B a.1 a.2 := by
     unfold joinedFirst
     split_ifs with hz
     · rfl
-    · exact heq (localBond (P.nearI _ hx hz)) ha
+    · exact heq (localBond hx (P.nearI _ (mem_bondsIn.1 hx).1 hz)) ha
   intro i x hil μ ν z γ hall hne hd hγ
   obtain ⟨x,rfl⟩ := Site.cast_surjective D.size_eq_N0 x
   obtain ⟨z,rfl⟩ := Site.cast_surjective D.size_eq_N0 z
@@ -201,15 +201,15 @@ theorem Inputs.thirdPairHolder (H : P.Inputs B) (hZ : P.Z = P.I ∩ P.O)
   have hmem (y) (hy : d1 x y ≤ d1 x z) := (plaqCorners_subset_iff.1 (hp y hy μ ν)).1
   obtain ⟨hij,hl⟩ := (D.inLayer_toTorus_iff (hmem x hx)).1 hil
   have grad {Z : Finset (Site C.size)} {A : Form1 N C.size}
-      (he : ∀ {a : Fin 4 × Site C.size}, a.2 ∈ P.X → a ∈ bondsIn Z →
+      (he : ∀ {a : Fin 4 × Site C.size}, a ∈ bondsIn P.X → a ∈ bondsIn Z →
         P.joinedFirst B a.1 a.2 = A a.1 a.2)
       (y) (hy : d1 x y ≤ d1 x z) (hp' : plaqCorners y μ ν ⊆ Z) :
       Dfw (C.spacing 0 : ℂ) P.U μ (P.joinedFirst B ν) y =
         Dfw (C.spacing 0 : ℂ) P.U μ (A ν) y := by
     obtain ⟨h₁,h₂,h₃,h₄⟩ := plaqCorners_subset_iff.1 hp'
-    obtain ⟨ha,hb,-⟩ := plaqCorners_subset_iff.1 (hp y hy μ ν)
-    rw [Dfw, Dfw, he (a := (ν,y)) ha (mem_bondsIn.2 ⟨h₁,h₃⟩),
-      he (a := (ν,y + unit _ μ)) hb (mem_bondsIn.2 ⟨h₂,h₄⟩)]
+    obtain ⟨ha,hb,hc,hd'⟩ := plaqCorners_subset_iff.1 (hp y hy μ ν)
+    rw [Dfw, Dfw, he (a := (ν,y)) (mem_bondsIn.2 ⟨ha,hc⟩) (mem_bondsIn.2 ⟨h₁,h₃⟩),
+      he (a := (ν,y + unit _ μ)) (mem_bondsIn.2 ⟨hb,hd'⟩) (mem_bondsIn.2 ⟨h₂,h₄⟩)]
   rw [D.sp_toSeqDom, d1_cast, D.aC_toSeqDom, gradU, Dfw_cast, Dfw_cast]
   by_cases inside : ∀ y, d1 x y ≤ d1 x z → plaqCorners y μ ν ⊆ P.I
   · have hxI := (plaqCorners_subset_iff.1 (inside x hx)).1
@@ -225,9 +225,9 @@ theorem Inputs.thirdPairHolder (H : P.Inputs B) (hZ : P.Z = P.I ∩ P.O)
       have he := (dinf_comm w x).trans_le ((dinf_le_d1 x w).trans (hv.trans hz))
       exact mem_siteNbhd.2 ⟨x,Finset.mem_singleton_self _, (dinf_triangle _ w _).trans (by omega)⟩
     rcases P.cover x (hmem x hx) i hij hl with ⟨h,-⟩ | ⟨h,-⟩ | ⟨-,h⟩
-    · exact absurd (fun v hv ↦ (plaqCorners_subset_siteNbhd_two (S := C.toScales) v μ ν).trans
+    · exact absurd (fun v hv ↦ (Finset.subset_inter (plaqCorners_subset_siteNbhd_two (S := C.toScales) v μ ν) (hp v hv μ ν)).trans
         (P.nearI v (hmem v hv) (by rw [h v (hv.trans hz)]; norm_num))) inside
-    · exact (plaqCorners_subset_siteNbhd_two (S := C.toScales) y κ l).trans
+    · exact (Finset.subset_inter (plaqCorners_subset_siteNbhd_two (S := C.toScales) y κ l) (hp y hy κ l)).trans
         (P.nearO y (hmem y hy) (by rw [h y (hy.trans hz)]; norm_num))
     · exact ((plaqCorners_subset_siteNbhd_two (S := C.toScales) y κ l).trans (near y hy)).trans (h.trans P.right)
   rw [grad hO z le_rfl (out z le_rfl μ ν), grad hO x hx (out x hx μ ν)]

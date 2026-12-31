@@ -8,7 +8,7 @@ public import CoreLean.WilsonLoop.Core.WilsonBodyOuterData
 # The common sequence of the second and the third configuration
 
 Core, `lem:third-sequence`: the refinement of the sequence of the label on `Y₁ ∖ 𝒲₂` has its domains in those of the sequence of the label localised to `Y₁`, and in those of the outer part of the cut sequence localised to a domain `Y₂ ⊇ Y₁`.  These are
-the sequences of the third and of the second configuration of the chain.  On its support `Y₁ ∩ (𝒴 ∩ W⁺)`, which lies in the supports of both, the two configurations are therefore minimisers of one sequence.
+the sequences of the third and of the second configuration of the chain.  On its support `Y₁ ∩ (𝒴 ∩ W')`, which lies in the supports of both, the two configurations are therefore minimisers of one sequence.
 
 * `Label.AreSmallOld.commonSeqOn`: the refinement as a sequence;
 * `Label.AreSmallOld.commonSeqOn_Ω_subset_labelSeqOn`, `Label.AreSmallOld.commonSeqOn_Ω_subset_outerSeqOn`: the two inclusions;
@@ -92,11 +92,11 @@ theorem exists_end_or_mem_bondsWithin_commonSeqOn {Y₁ : Finset (Site C.size)} 
 
 end Label.AreSmallOld
 
-/-- **The support of the refinement** (Core, `lem:third-sequence`, `def:support`): the part of `Y` in `𝒴 ∩ W⁺`, that is `(Y ∩ W⁺) ∖ 𝒲₂`. -/
+/-- **The support of the refinement** (Core, `lem:third-sequence`, `def:support`): the part of `Y` in `𝒴 ∩ W'`, that is `(Y ∩ W') ∖ 𝒲₂`. -/
 theorem BoundaryParams.IsOfMinimiser.exists_support_commonSeqOn [CompactSpace G.carrier] [NeZero N] {C : CubeSystem} {𝔟 : BoundaryParams C G} {K : MinimiserConstants G 𝔟.r C.L} (h : 𝔟.IsOfMinimiser K) {n : ℕ} {ℓ : Label C n}
     {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) {Y : Finset (Site C.size)} {hg : 𝔟.eMc + 1 ≤ C.mT + C.k} (hY : (C.grid (𝔟.eMc + 1) hg).IsUnion Y) :
-    ∃ W : (h𝒳.commonSeqOn 𝔟 hL Y).Support K.eM₁ h.eM₁_le K.R₂, W.sites = Y ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) := by
-  obtain ⟨W₀, hW₀⟩ := h.exists_support_toDomainSeq_eq_supportPlus ℓ
+    ∃ W : (h𝒳.commonSeqOn 𝔟 hL Y).Support K.eM₁ h.eM₁_le K.R₂, W.sites = Y ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) := by
+  obtain ⟨W₀, hW₀⟩ := h.exists_support_toDomainSeq_eq_linkSupport ℓ
   let W : (h𝒳.outerSeqOn 𝔟 hL Y).Support K.eM₁ h.eM₁_le K.R₂ :=
     (h𝒳.chainOuterInterSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le (h.M₁_eq.symm ▸ K.M₁_pos) h.eM₁_le_eM h.R₂_mul_M₁_le W₀).localisedInter hY (h.eM₁_le_eMc.trans (Nat.le_succ _)) (h.M₁_eq.symm ▸ K.M₁_pos) h.R₂_mul_M₁_le
   exact ⟨W.ofΩOneSubset (h𝒳.commonSeqOn_Ω_subset_outerSeqOn 𝔟 hL subset_rfl 1), congrArg (fun W ↦ Y ∩ (ℓ.chainOuterRegion P 𝒳 ∩ W)) hW₀⟩

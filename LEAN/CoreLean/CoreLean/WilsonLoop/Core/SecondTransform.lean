@@ -83,13 +83,7 @@ theorem IsSecondOutput.exists_transform (H : h𝒳.IsSecondOutput hL 𝔫 ν Y Y
   refine ⟨fun x ↦ D.cellGauge g x * k₂ x, fun x hx ↦ mul_mem (G.complexified_le_lieCStabilizer 𝔫.cubeTest.hG (hg _).1) (sup_le G.carrier_le_lieCStabilizer (G.complexified_le_lieCStabilizer 𝔫.cubeTest.hG) (H.secondConfig.gauge_mem x (hT hx))),
     fun x hx hfar Q ↦ ?_, fun b hb ↦ ?_⟩
   · have hxY := hT hx
-    have hbY : bc (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).D'.toDomSeq x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ := by
-      by_contra hc
-      have h₂ := hfar _ hc
-      have h₃ := (dinf_bc_lt (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).D'.toDomSeq x).le.trans (Nat.pow_le_pow_right C.L_pos (sc_secondSetting_le (h𝒳 := h𝒳) (𝔫 := 𝔫) (hL := hL) ((C.pi n ℓ.ord_le).unionSites Y₂) x))
-      change dinf x _ ≤ C.L ^ n at h₃
-      omega
-    obtain ⟨w, hw, hwn, hwe⟩ := H.source.transform _ hbY
+    obtain ⟨w, hw, hwn, hwe⟩ := H.source.transform _ (bc_secondSetting_mem hxY)
     change ‖Ad (D.cellGauge g x * k₂ x)⁻¹ Q‖ ≤ _
     rw [hk₂, boundaryFactor_eq_one H.chainLink hxY hfar, mul_one, hwe, mul_inv_rev, mul_inv_rev, inv_inv, Ad_mul, Ad_mul]
     have e₁ := (H.collarFlow.norm_Ad_le x hxY (Ad (w * h𝒳.secondReference 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y) h₀ v (bc (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).D'.toDomSeq x))⁻¹ (Ad (D.cellGauge g x)⁻¹ Q))).1

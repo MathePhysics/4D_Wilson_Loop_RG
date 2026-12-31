@@ -31,7 +31,7 @@ abbrev setting₂ (S : OperationFamily G K T f c ϖ a C n) := S.A.h𝒳.secondSe
 
 /-- The second configuration along the family. -/
 abbrev config₂ (S : OperationFamily G K T f c ϖ a C n) (z : ℂ) : Config N C.size :=
-  S.A.h𝒳.secondConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.supportPlus ((C.pi S.n S.ℓ.ord_le).unionSites S.D.Y₂) ((C.pi S.n S.ℓ.ord_le).unionSites S.D.Y₃) S.centre (S.args z)
+  S.A.h𝒳.secondConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport ((C.pi S.n S.ℓ.ord_le).unionSites S.D.Y₂) ((C.pi S.n S.ℓ.ord_le).unionSites S.D.Y₃) S.centre (S.args z)
 
 /-- **The second link along the family and at the real centre** (Core, `prop:second-configuration`, `lem:third-exists`). -/
 structure SecondLink (S : OperationFamily G K T f c ϖ a C n) where
@@ -56,11 +56,11 @@ structure SecondLink (S : OperationFamily G K T f c ϖ a C n) where
   υ : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
   g₂ : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
   k₂ : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
-  near : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ Zr S.centre S.ℓ.supportPlus K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς (Bf z) (𝔄 z)
+  near : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ Zr S.centre S.ℓ.linkSupport K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς (Bf z) (𝔄 z)
     (S.args z) h₀ v₀ A₀ θ u₀ (y₃ z) (k₃ z) χ₂ (J z) (h z) (𝒜 z) (E z) (υ z) (y₂ z) (g₂ z) (k₂ z) ∧
     S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ S.centre S.t₀ S.τ₀ S.ς (Bf z) (𝔄 z) (S.args z) (y₃ z) (k₃ z) (J z) ∧
-    -- the argument is the pair, and the base is that of its root, with the form which the pair carries
-    (S.v z).F.pairConfig = expMul (C.spacing 0 : ℂ) (𝔄 z) (J z).config ∧ (J z).form = Form1.cast S.Φ.D₀.size_eq_N0.symm (S.Fz z).base
+    -- the argument is the pair, and the base is that of its root, with the form which the pair carries on its domain
+    (S.v z).F.pairConfig = expMul (C.spacing 0 : ℂ) (𝔄 z) (J z).config ∧ (J z).form = Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ RetainedSmallField.fineSet S.Φ.D₀.toSeqDom S.p.X) (S.Fz z).base)
   centre_le : 0 ≤ Zr.bound ∧ Zr.bound * Zr.radius ≤ flowGaugeRadius B.hr B.hG B.L
   gauge_eq : ∀ z, k₂ z = fun x ↦ h z (SmallFieldBlocks.bc S.setting₂.D'.toDomSeq x) * υ z (SmallFieldBlocks.bc S.setting₂.D'.toDomSeq x) * (g₂ z x)⁻¹
   analytic : ∀ y ∈ Set.Icc (-1 : ℝ) 1, S.setting₂.IsHolomorphicAt (fun z ↦ (⟨(J z).toFlowBase, 𝒜 z, E z⟩ : FlowArgument N C.toScales)) (y * Complex.I) ∧
@@ -82,7 +82,7 @@ structure SecondLink (S : OperationFamily G K T f c ϖ a C n) where
   υc : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
   gc₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
   kc₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
-  output_centre : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ Zr S.centre S.ℓ.supportPlus K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς Bc 0
+  output_centre : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ Zr S.centre S.ℓ.linkSupport K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς Bc 0
     S.centre.arguments h₀ v₀ A₀ θ u₀ yc₃ kc₃ χ₂ Jc hc 𝒜c Ec υc yc₂ gc₂ kc₂
   input_centre : S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ S.centre S.t₀ S.τ₀ S.ς Bc 0 S.centre.arguments yc₃ kc₃ Jc
   gauge_centre : kc₂ = fun x ↦ hc (SmallFieldBlocks.bc S.setting₂.D'.toDomSeq x) * υc (SmallFieldBlocks.bc S.setting₂.D'.toDomSeq x) * (gc₂ x)⁻¹
@@ -91,7 +91,7 @@ structure SecondLink (S : OperationFamily G K T f c ϖ a C n) where
   frame_centre : S.A.h𝒳.HasSecondFrame S.A.hL S.A.𝔫 K.ν S.D.Y₂ S.centre.base K.m.C₄₀ S.t₀ S.τ₀ S.ς v₀ A₀ Bc 𝒜c Ec yc₂ hc
 
 /-- The second link at the members of the family. -/
-theorem SecondLink.output {S : OperationFamily G K T f c ϖ a C n} (L : S.SecondLink) (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ L.Zr S.centre S.ℓ.supportPlus K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς
+theorem SecondLink.output {S : OperationFamily G K T f c ϖ a C n} (L : S.SecondLink) (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ L.Zr S.centre S.ℓ.linkSupport K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς
     (L.Bf (y * Complex.I)) (L.𝔄 (y * Complex.I)) (S.args (y * Complex.I)) L.h₀ L.v₀ L.A₀ L.θ L.u₀ (L.y₃ (y * Complex.I)) (L.k₃ (y * Complex.I)) L.χ₂ (L.J (y * Complex.I)) (L.h (y * Complex.I)) (L.𝒜 (y * Complex.I)) (L.E (y * Complex.I)) (L.υ (y * Complex.I)) (L.y₂ (y * Complex.I))
     (L.g₂ (y * Complex.I)) (L.k₂ (y * Complex.I)) :=
   (L.near y hy).self_of_nhds.1
@@ -99,7 +99,7 @@ theorem SecondLink.output {S : OperationFamily G K T f c ϖ a C n} (L : S.Second
 theorem SecondLink.argument_eq {S : OperationFamily G K T f c ϖ a C n} (L : S.SecondLink) (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) : (S.v (y * Complex.I)).F.pairConfig = expMul (C.spacing 0 : ℂ) (L.𝔄 (y * Complex.I)) (L.J (y * Complex.I)).config :=
   (L.near y hy).self_of_nhds.2.2.1
 
-theorem SecondLink.form_eq {S : OperationFamily G K T f c ϖ a C n} (L : S.SecondLink) (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) : (L.J (y * Complex.I)).form = Form1.cast S.Φ.D₀.size_eq_N0.symm (S.Fz (y * Complex.I)).base :=
+theorem SecondLink.form_eq {S : OperationFamily G K T f c ϖ a C n} (L : S.SecondLink) (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) : (L.J (y * Complex.I)).form = Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ RetainedSmallField.fineSet S.Φ.D₀.toSeqDom S.p.X) (S.Fz (y * Complex.I)).base) :=
   (L.near y hy).self_of_nhds.2.2.2
 
 /-- The second link of an operation exists. -/

@@ -125,11 +125,19 @@ section Inner
 variable {eMc : ℕ} {θ : Site C.size → ℝ} {v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
   {X : Finset (C.pi n ℓ.ord_le).Idx}
 
+/-- The box of a component in `Y` lies in `Y ∩ (W' ∪ 𝒵)`. -/
+theorem treatedBox_subset_inter (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hX : X ∈ 𝒳)
+    (hXY : X ⊆ Y) : ℓ.treatedBox P.toOperationParams X ⊆
+      (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) := fun _ hx ↦
+  have hx' := (h𝒳 X hX).treatedBox_subset_unionSites hx
+  mem_inter.2 ⟨CubeGrid.unionSites_mono hXY hx',
+    mem_union_right _ (mem_treatedRegion.2 ⟨X, hX, hx'⟩)⟩
+
 /-- **The form `𝔞` is holomorphic in `W₃`** (Core, `prop:second-configuration`(iv)) on the bonds of
 the box of a component, for the forms with `W₃^v = e^{ia₀𝔞}` and `a₀‖𝔞‖ < log 2` there. -/
 theorem analyticAt_boxForm (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hX : X ∈ 𝒳) (hXY : X ⊆ Y)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {e₀ : E} {W : E → Config N C.size}
-    {𝔞 : E → Form1 N C.size} (hW : ∀ d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y),
+    {𝔞 : E → Form1 N C.size} (hW : ∀ d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)),
       AnalyticAt ℂ (fun e ↦ (W e d.1 d.2 : Mat)) e₀) {d : Fin 4 × Site C.size}
     (hd : d ∈ bondsIn (ℓ.treatedBox P.toOperationParams X))
     (h : ∀ᶠ e in nhds e₀,
@@ -138,20 +146,19 @@ theorem analyticAt_boxForm (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (h
     AnalyticAt ℂ (fun e ↦ 𝔞 e d.1 d.2) e₀ := by
   refine analyticAt_form_of_eq_moveC (V := fun e ↦ (W e).gauge v) ?_ h
   simp only [Config.gauge, Units.val_mul]
-  exact (analyticAt_const.fun_mul (hW d (bondsIn_mono ((h𝒳 X hX).treatedBox_subset_unionSites.trans
-    (CubeGrid.unionSites_mono hXY)) hd))).fun_mul analyticAt_const
+  exact (analyticAt_const.fun_mul (hW d (bondsIn_mono (h𝒳.treatedBox_subset_inter hX hXY) hd))).fun_mul analyticAt_const
 
 /-- **The form `𝔞` has values in `𝔤` for a gauge field `W₃`** (Core,
 `prop:second-configuration`(iv)), on the bonds of the box of a component. -/
 theorem boxForm_mem_lie (hG : G.LieInput) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hX : X ∈ 𝒳)
     (hXY : X ⊆ Y) (hv : ∀ x, v x ∈ G.carrier) {W : Config N C.size} {𝔞 : Form1 N C.size}
-    (hW : ∀ d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y), W d.1 d.2 ∈ G.carrier)
+    (hW : ∀ d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)),
+      W d.1 d.2 ∈ G.carrier)
     {d : Fin 4 × Site C.size} (hd : d ∈ bondsIn (ℓ.treatedBox P.toOperationParams X))
     (h : W.gauge v d.1 d.2 = moveC 1 (((C.spacing 0 : ℝ) : ℂ) • 𝔞) d.1 d.2 ∧
       C.spacing 0 * ‖𝔞 d.1 d.2‖ < Real.log 2 ∧ 𝔞 d.1 d.2 ∈ G.lieC) : 𝔞 d.1 d.2 ∈ G.lie :=
   form_mem_lie_of_eq_moveC hG h.1 h.2.1 h.2.2 (G.unitary _ (mul_mem (mul_mem (hv _)
-    (hW d (bondsIn_mono ((h𝒳 X hX).treatedBox_subset_unionSites.trans
-      (CubeGrid.unionSites_mono hXY)) hd))) (inv_mem (hv _))))
+    (hW d (bondsIn_mono (h𝒳.treatedBox_subset_inter hX hXY) hd))) (inv_mem (hv _))))
 
 /-- **The form `𝒜°` is holomorphic in `W₃`** (Core, `prop:second-configuration`), for the forms `𝔞`
 with `W₃^v = e^{ia₀𝔞}` and `a₀‖𝔞‖ < log 2` in the boxes. -/
@@ -160,7 +167,7 @@ theorem analyticAt_innerForm (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) 
       (ℓ.chainNbhd P.toOperationParams 𝒳 2) θ) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {e₀ : E} {W : E → Config N C.size} {𝔞 : E → Form1 N C.size}
     (h𝔞 : ∀ e x, (∀ X ∈ 𝒳, X ⊆ Y → x ∉ ℓ.treatedBox P.toOperationParams X) → ∀ μ, 𝔞 e μ x = 0)
-    (hW : ∀ d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y),
+    (hW : ∀ d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)),
       AnalyticAt ℂ (fun e ↦ (W e d.1 d.2 : Mat)) e₀)
     (h : ∀ᶠ e in nhds e₀, ∀ X ∈ 𝒳, X ⊆ Y → ∀ d ∈ bondsIn (ℓ.treatedBox P.toOperationParams X),
       (W e).gauge v d.1 d.2 = moveC 1 (((C.spacing 0 : ℝ) : ℂ) • 𝔞 e) d.1 d.2 ∧
@@ -180,7 +187,8 @@ theorem innerForm_mem_lie (hG : G.LieInput) (h𝒳 : ℓ.AreSmallOld P.toOperati
       (ℓ.chainNbhd P.toOperationParams 𝒳 2) θ) (hv : ∀ x, v x ∈ G.carrier) {W : Config N C.size}
     {𝔞 : Form1 N C.size}
     (h𝔞 : ∀ x, (∀ X ∈ 𝒳, X ⊆ Y → x ∉ ℓ.treatedBox P.toOperationParams X) → ∀ μ, 𝔞 μ x = 0)
-    (hW : ∀ d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y), W d.1 d.2 ∈ G.carrier)
+    (hW : ∀ d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)),
+      W d.1 d.2 ∈ G.carrier)
     (h : ∀ X ∈ 𝒳, X ⊆ Y → ∀ d ∈ bondsIn (ℓ.treatedBox P.toOperationParams X),
       W.gauge v d.1 d.2 = moveC 1 (((C.spacing 0 : ℝ) : ℂ) • 𝔞) d.1 d.2 ∧
         C.spacing 0 * ‖𝔞 d.1 d.2‖ < Real.log 2 ∧ 𝔞 d.1 d.2 ∈ G.lieC) (d : Fin 4 × Site C.size) :
@@ -286,14 +294,14 @@ structure IsSecondExponentDefined (h : Site C.size → GLN) (V₀ : ComplexData 
     (U W : Config N C.size) : Prop where
   isAverageDefined : ∀ i hi,
     ∀ b ∈ (h𝒳.outerSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).layerBonds i hi,
-    b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y \
-      ℓ.chainNbhd P.toOperationParams 𝒳 2) →
+    b ∈ C.bondsWithin i hi
+      (((C.pi n ℓ.ord_le).unionSites Y \ ℓ.chainNbhd P.toOperationParams 𝒳 2) ∩ ℓ.linkSupport) →
     b ∈ C.bondsMeeting i hi (ℓ.chainReducedRegion P.toOperationParams 𝒳) →
       C.IsAverageDefined i hi W b
   norm_sub_one_lt : ∀ i hi,
     ∀ b ∈ (h𝒳.outerSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).layerBonds i hi,
-    b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y \
-      ℓ.chainNbhd P.toOperationParams 𝒳 2) →
+    b ∈ C.bondsWithin i hi
+      (((C.pi n ℓ.ord_le).unionSites Y \ ℓ.chainNbhd P.toOperationParams 𝒳 2) ∩ ℓ.linkSupport) →
     b ∈ C.bondsMeeting i hi (ℓ.chainReducedRegion P.toOperationParams 𝒳) →
       ‖(((ℓ.pairCutData P.toOperationParams 𝒳 V₀ U).transform (fun x ↦ (h x)⁻¹) i b.1 b.2 *
         (C.complexAverages W i b.1 b.2)⁻¹ : GLN) : Mat) - 1‖ < 1
@@ -307,27 +315,31 @@ theorem IsSecondExponentDefined.analyticAt_secondExponent (h1 : 1 ≤ P.oldOrder
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {e₀ : E} {h : E → Site C.size → GLN}
     {V₀ : E → ComplexData N C.toScales} {U W : E → Config N C.size}
     (H : h𝒳.IsSecondExponentDefined Y 𝔟 hL (h e₀) (V₀ e₀) (U e₀) (W e₀))
-    (hh : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y, AnalyticAt ℂ (fun e ↦ (h e x : Mat)) e₀)
+    (hh : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳),
+      AnalyticAt ℂ (fun e ↦ (h e x : Mat)) e₀)
     (hV : ∀ X ∈ 𝒳, X ⊆ Y → ∀ c ∈ ℓ.treatedBoxBonds P X,
       AnalyticAt ℂ (fun e ↦ (V₀ e n c.1 c.2 : Mat)) e₀)
-    (hW : ∀ d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y),
+    (hW : ∀ d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)),
       AnalyticAt ℂ (fun e ↦ (W e d.1 d.2 : Mat)) e₀)
     (hb : b ∈ (h𝒳.outerSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).layerBonds i hi)
-    (hbY : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y \
-      ℓ.chainNbhd P.toOperationParams 𝒳 2)) :
+    (hbY : b ∈ C.bondsWithin i hi
+      (((C.pi n ℓ.ord_le).unionSites Y \ ℓ.chainNbhd P.toOperationParams 𝒳 2) ∩ ℓ.linkSupport)) :
     AnalyticAt ℂ (fun e ↦ ℓ.secondExponent P.toOperationParams 𝒳 (h e) (V₀ e) (U e) (W e) i b.1 b.2)
       e₀ := by
   by_cases hbZ : b ∈ C.bondsMeeting i hi (ℓ.chainReducedRegion P.toOperationParams 𝒳)
   swap
   · simp only [secondExponent_of_notMem hbZ]
     exact analyticAt_const
-  have hbY₂ := Scales.bondsWithin_mono sdiff_subset hbY
+  have hbY₂ : b ∈ C.bondsWithin i hi
+      ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) :=
+    Scales.bondsWithin_mono (inter_subset_inter sdiff_subset subset_union_left) hbY
   have hbY' := Scales.mem_bondsWithin.1 hbY₂
+  have hbY₀ := Scales.bondsWithin_mono inter_subset_left hbY
   have hcut : AnalyticAt ℂ (fun e ↦
       (ℓ.pairCutData P.toOperationParams 𝒳 (V₀ e) (U e) i b.1 b.2 : Mat)) e₀ :=
     pairCutData_induction (V₀ := V₀) (U := U)
-      (p := fun f ↦ AnalyticAt ℂ (fun e ↦ (f e : Mat)) e₀) h1 hn hYc hY analyticAt_const hV hb hbY
-        hbZ
+      (p := fun f ↦ AnalyticAt ℂ (fun e ↦ (f e : Mat)) e₀) h1 hn hYc hY analyticAt_const hV hb
+        hbY₀ hbZ
   simp only [secondExponent_of_mem hbZ]
   refine analyticAt_bondRows
     (V := fun e ↦
@@ -337,7 +349,7 @@ theorem IsSecondExponentDefined.analyticAt_secondExponent (h1 : 1 ≤ P.oldOrder
     exact ((RelativeAverage.inv_analyticAt (hh _ hbY'.1)).fun_mul hcut).fun_mul (hh _ hbY'.2)
   · simp only [Scales.complexAverages_of_le _ hi]
     exact (H.isAverageDefined i hi b hb hbY hbZ).analyticAt fun d hd ↦
-      hW d (bondsIn_mono (mem_bondsMeeting_chainNewSeq_of_outerSeqOn hb hbY₂).2 hd)
+      hW d (bondsIn_mono (bondCells_subset_of_outerSeqOn hb hbY₂) hd)
 
 omit [NeZero N] in
 /-- **The function `E°` has values in `𝔤`** for transformations, reference data and configurations
@@ -346,30 +358,33 @@ theorem IsSecondExponentDefined.secondExponent_mem_lie (h1 : 1 ≤ P.oldOrder n)
     (hn : P.oldOrder n < n) (hYc : Y.Nonempty) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     {h : Site C.size → GLN} {V₀ : ComplexData N C.toScales} {U W : Config N C.size}
     (H : h𝒳.IsSecondExponentDefined Y 𝔟 hL h V₀ U W)
-    (hh : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y, h x ∈ G.carrier)
+    (hh : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳), h x ∈ G.carrier)
     (hV : ∀ X ∈ 𝒳, X ⊆ Y → ∀ c ∈ ℓ.treatedBoxBonds P X, V₀ n c.1 c.2 ∈ G.carrier)
-    (hW : ∀ d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y), W d.1 d.2 ∈ G.carrier)
+    (hW : ∀ d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)), W d.1 d.2 ∈ G.carrier)
     (hb : b ∈ (h𝒳.outerSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).layerBonds i hi)
-    (hbY : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y \
-      ℓ.chainNbhd P.toOperationParams 𝒳 2))
+    (hbY : b ∈ C.bondsWithin i hi
+      (((C.pi n ℓ.ord_le).unionSites Y \ ℓ.chainNbhd P.toOperationParams 𝒳 2) ∩ ℓ.linkSupport))
     (hE : ℓ.secondExponent P.toOperationParams 𝒳 h V₀ U W i b.1 b.2 ∈ G.lieC) :
     ℓ.secondExponent P.toOperationParams 𝒳 h V₀ U W i b.1 b.2 ∈ G.lie := by
   by_cases hbZ : b ∈ C.bondsMeeting i hi (ℓ.chainReducedRegion P.toOperationParams 𝒳)
   swap
   · rw [secondExponent_of_notMem hbZ]
     exact G.zero_mem_lie
-  have hbY₂ := Scales.bondsWithin_mono sdiff_subset hbY
+  have hbY₂ : b ∈ C.bondsWithin i hi
+      ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) :=
+    Scales.bondsWithin_mono (inter_subset_inter sdiff_subset subset_union_left) hbY
   have hbY' := Scales.mem_bondsWithin.1 hbY₂
+  have hbY₀ := Scales.bondsWithin_mono inter_subset_left hbY
   have hcut : ℓ.pairCutData P.toOperationParams 𝒳 V₀ U i b.1 b.2 ∈ G.carrier :=
     pairCutData_induction (ι := Unit) (V₀ := fun _ ↦ V₀) (U := fun _ ↦ U)
-      (p := fun f ↦ f () ∈ G.carrier) h1 hn hYc hY (one_mem _) hV hb hbY hbZ
+      (p := fun f ↦ f () ∈ G.carrier) h1 hn hYc hY (one_mem _) hV hb hbY₀ hbZ
   rw [secondExponent_of_mem hbZ] at hE ⊢
   refine bondRows_mem_lie hE (H.norm_sub_one_lt i hi b hb hbY hbZ) (G.unitary _ ?_) ?_
   · simp only [ComplexData.transform, dite_eq_left hi, inv_inv]
     exact mul_mem (mul_mem (inv_mem (hh _ hbY'.1)) hcut) (hh _ hbY'.2)
   · rw [Scales.complexAverages_of_le _ hi]
     exact (H.isAverageDefined i hi b hb hbY hbZ).mem_unitaryGroup fun d hd ↦
-      G.unitary _ (hW d (bondsIn_mono (mem_bondsMeeting_chainNewSeq_of_outerSeqOn hb hbY₂).2 hd))
+      G.unitary _ (hW d (bondsIn_mono (bondCells_subset_of_outerSeqOn hb hbY₂) hd))
 
 /-- **The function `E°` of the second link is defined for a frame with small constants** (Core, the
 proof of `prop:second-configuration`, "The form of the data", with `lem:average-domain`(ii)): there
@@ -389,11 +404,11 @@ theorem exists_isSecondExponentDefined {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
       (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y) ⊆ Y₃ →
       h𝒳.IsSecondFrame 𝔟 hL Y Y₃ W c₃ U VΛ V₀ θ u₀ k₃ v 𝔞 t δ →
       (∀ x, (∀ X ∈ 𝒳, X ⊆ Y → x ∉ ℓ.treatedBox P.toOperationParams X) → ∀ μ, 𝔞 μ x = 0) →
-      (C.pi n ℓ.ord_le).unionSites Y ⊆ X₀ → 0 ≤ α → α ≤ c →
+      (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) ⊆ X₀ → 0 ≤ α → α ≤ c →
       SupportField.restrict X₀ U₀ ∈ regularFields (h𝒳.chainNewSeq hL) X₀ hG α →
-      EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y) W
+      EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) W
         (expMul (C.spacing 0 : ℂ) A U₀.toConfig) →
-      (∀ d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y), A d.1 d.2 ∈ G.lieC ∧
+      (∀ d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)), A d.1 d.2 ∈ G.lieC ∧
         (h𝒳.chainNewSeq hL).spacingAt d.2 * ‖A d.1 d.2‖ ≤ q) →
       0 ≤ q → 0 ≤ t → 0 ≤ δ → q + t + δ ≤ c →
       h𝒳.IsSecondExponentDefined Y 𝔟 hL (ℓ.secondTransform P.toOperationParams 𝒳 u₀ k₃ v) V₀ U
@@ -409,8 +424,12 @@ theorem exists_isSecondExponentDefined {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
   have hM : 2 * C.L ≤ 27 * C.L ^ C.eM := Nat.mul_le_mul (by norm_num)
     (Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) _)
   refine ⟨fun i hi b hb hbY hbZ ↦ ?_, fun i hi b hb hbY hbZ ↦ ?_⟩
-  · obtain ⟨hb₁, hb₂⟩ := mem_bondsMeeting_chainNewSeq_of_outerSeqOn hb
-      (Scales.bondsWithin_mono sdiff_subset hbY)
+  · have hbT : b ∈ C.bondsWithin i hi
+        ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) :=
+      Scales.bondsWithin_mono (inter_subset_inter sdiff_subset subset_union_left) hbY
+    have hb₁ := (mem_bondsMeeting_chainNewSeq_of_outerSeqOn hb
+      (Scales.bondsWithin_mono inter_subset_left hbT)).1
+    have hb₂ := bondCells_subset_of_outerSeqOn hb hbT
     exact (htwo (S := C.toScales) hCL hmT (h𝒳.chainNewSeq hL) hM hα hαc.1 hU₀ hq ht (by linarith) hA
       (fun d _ ↦ ⟨F.innerForm_mem_lieC hG h𝔞 d.1 d.2,
         (mul_le_mul_of_nonneg_right (spacingAt_chainNewSeq_le _) (norm_nonneg _)).trans
@@ -430,7 +449,8 @@ theorem exists_isSecondExponentDefined {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
       · refine (h₂ heq).trans ?_
         nlinarith
     rw [ComplexData.transform, dite_eq_left hi, h₃ (mem_layerBonds_chainOuterSeq_of_mem_bondsMeeting
-      h1 hn hYc hY hin hb (Scales.bondsWithin_mono sdiff_subset hbY) hbZ),
+      h1 hn hYc hY hin hb
+        (Scales.bondsWithin_mono (inter_subset_left.trans sdiff_subset) hbY) hbZ),
       Scales.complexAverages_of_le _ hi]
     have e : ∀ x y w q : GLN, x⁻¹ * (x * (y * w) * q⁻¹) * q⁻¹⁻¹ * w⁻¹ = y := fun x y w q ↦ by group
     rw [e, expU_val]

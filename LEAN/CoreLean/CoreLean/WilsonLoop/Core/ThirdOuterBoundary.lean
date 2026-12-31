@@ -42,10 +42,10 @@ theorem exists_end_mem_Ω_of_mem_boundaryBonds {Y₁ : Finset (Site C.size)} (hb
   exact hbD ⟨hb'.1.imp ((h𝒳.thirdSetting 𝔟 hL Y₁).Ω_subset i ·) ((h𝒳.thirdSetting 𝔟 hL Y₁).Ω_subset i ·), h.1, h.2⟩
 
 omit [CompactSpace G.carrier] in
-/-- **The sites near a boundary bond of the third link** (Core, the proof of `prop:third-configuration`): the sites of `Y₁` within `a_n` of the blocks of a boundary bond lie in the set `S_∂`. -/
-theorem mem_boundarySites_thirdSetting {Y₁ : Finset (Site C.size)} (he : 1 ≤ 𝔟.eMc) (hn : P.oldOrder n < n) (hYX : ∀ X ∈ 𝒳, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty → (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁)
+/-- **The sites near a boundary bond of the third link** (Core, the proof of `prop:third-configuration`): the sites within `a_n` of the blocks of a boundary bond with both ends in `Y₁` lie within `6M_c a_n` of the complement of `Y₁`, as the set `S_∂` asks. -/
+theorem mem_siteNbhd_compl_thirdSetting {Y₁ : Finset (Site C.size)} (he : 1 ≤ 𝔟.eMc) (hn : P.oldOrder n < n) (hYX : ∀ X ∈ 𝒳, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty → (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁)
     (hb : b ∈ (h𝒳.thirdSetting 𝔟 hL Y₁).boundaryBonds n Y₁ i hi) (hbY : b ∈ C.bondsWithin i hi Y₁) {x z : Site C.size} (hx : x ∈ C.bondCells hi b)
-    (hzx : dinf z x ≤ C.L ^ n) (hz : z ∈ Y₁) : z ∈ (h𝒳.thirdSetting 𝔟 hL Y₁).boundarySites n Y₁ := by
+    (hzx : dinf z x ≤ C.L ^ n) : z ∈ siteNbhd Y₁ᶜ (6 * C.L ^ 𝔟.eMc * C.L ^ n) := by
   have hbD := mem_sdiff.1 (mem_inter.1 hb).1
   have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt (heMc_le := le_rfl) (hR := le_rfl) n.lt_succ_self) hbD.1
   have hLin : C.L ^ i ≤ C.L ^ n := Nat.pow_le_pow_right C.L_pos hin
@@ -80,7 +80,6 @@ theorem mem_boundarySites_thirdSetting {Y₁ : Finset (Site C.size)} (he : 1 ≤
       change 6 * (C.M * C.L ^ n) ≤ _ at h₁
       omega
     exact (Scales.mem_bondsMeeting.1 (mem_inter.1 hb).2).elim (hnot (.inl rfl)) (hnot (.inr rfl))
-  refine mem_inter.2 ⟨mem_inter.2 ⟨(C.pi n ℓ.ord_le).subset_enlargeSites 1 _ hz, subset_siteNbhd _ 1 hz⟩, ?_⟩
   obtain ⟨y, hy, hyY⟩ := (Label.AreSmallOld.exists_end_or_mem_bondsWithin_commonSeqOn h𝒳 𝔟 hL hbD.1 hbD.2).resolve_right fun ⟨_, h⟩ ↦ hfar h
   obtain ⟨w, hw, hyw⟩ := mem_siteNbhd.1 hyY
   have h₁ := C.dinf_centre_le_of_mem_bondCells hx hy

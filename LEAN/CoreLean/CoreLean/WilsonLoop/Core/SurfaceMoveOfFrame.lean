@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BodySecondConfig
 public import CoreLean.WilsonLoop.Core.CutSourceForms
 public import CoreLean.WilsonLoop.Core.SecondPairExists
 
@@ -215,10 +216,10 @@ def surfaceField (Y : Finset (C.pi n ℓ.ord_le).Idx) (θ : Site C.size → ℝ)
 
 variable (ℓ P 𝒳) in
 /-- **The form `𝔞''` of the pair `𝒫'₂`** (Core `lem:cut-source-size`(b)): that of
-`lem:second-pair-frame` on the bonds of `Y ∖ 𝒲₂`, and `0` on the others. -/
+`lem:second-pair-frame` on the bonds of `(Y ∖ 𝒲₂) ∩ W'`, and `0` on the others. -/
 def surfaceForm (Y : Finset (C.pi n ℓ.ord_le).Idx) (θ : Site C.size → ℝ)
     (v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (y S₀ A : Form1 N C.size) : Form1 N C.size :=
-  Form1.ofBondsIn ((C.pi n ℓ.ord_le).unionSites Y \ ℓ.chainNbhd P.toOperationParams 𝒳 2) fun b ↦
+  Form1.ofBondsIn (((C.pi n ℓ.ord_le).unionSites Y \ ℓ.chainNbhd P.toOperationParams 𝒳 2) ∩ ℓ.linkSupport) fun b ↦
     ℓ.secondFrameForm P 𝒳 Y θ v y S₀ A b.1.1 b.1.2
 
 namespace AreSmallOld
@@ -237,6 +238,13 @@ theorem isGField_surfaceField {b tΛ : ℝ}
   unfold surfaceField cutPairConfig
   split_ifs
   exacts [hv.isGField_secondFrameField (GField.isGField_toConfig _) θ' μ x, hU₂ μ x]
+
+omit [NeZero N] in
+/-- **The sites next to `𝒲₂` and outside of it lie in `W'`** (Core, `def:chain-pair`(iv)): they lie in a treated component. -/
+theorem mem_linkSupport_of_near_surfaceSites {P : OperationParams} (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L) {Y : Finset (C.pi n ℓ.ord_le).Idx} {x z : Site C.size} (hx : x ∈ ℓ.surfaceSites P 𝒳 Y 𝔟.eMc)
+    (hz : z ∈ siteNbhd {x} (C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n)) (hzW : z ∉ ℓ.chainNbhd P 𝒳 2) : z ∈ ℓ.linkSupport := by
+  obtain ⟨X, hX, -, hsub⟩ := h𝒳.exists_siteNbhd_subset_unionSites 𝔟 hL (mem_inter.1 hx).2
+  exact h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (k := 0) (by norm_num) (mem_sdiff.2 ⟨unionSites_subset_bodyDomain (hsub hz), hzW⟩)
 
 namespace IsSecondPairFrame
 
@@ -270,17 +278,19 @@ theorem isSurfaceMove (H : h𝒳.IsSecondPairFrame hL 𝔫 Y₂ U v A θ' y B β
       siteNbhd {x} c ⊆ (C.pi n ℓ.ord_le).unionSites Y₂ :=
     (siteNbhd_mono subset_rfl hc).trans
       (h𝒳.siteNbhd_subset_unionSites 𝔫.toBoundaryParams hL hY hx)
+  have hlink {x z : Site C.size} (hx : x ∈ ℓ.surfaceSites P.toOperationParams 𝒳 Y₂ 𝔫.toBoundaryParams.eMc) (hz : z ∈ siteNbhd {x} (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n)) (hzW : z ∉ ℓ.chainNbhd P.toOperationParams 𝒳 2) : z ∈ ℓ.linkSupport :=
+    h𝒳.mem_linkSupport_of_near_surfaceSites 𝔫.toBoundaryParams hL hx hz hzW
   refine isSurfaceMove_ofBondsIn hV (fun b hb hbT ↦ ?_)
-    (fun x hx ↦ sdiff_subset_sdiff (hnb hx (by omega)) subset_rfl)
+    (fun x hx z hz ↦ mem_inter.2 ⟨mem_sdiff.2 ⟨hnb hx (by omega) (mem_sdiff.1 hz).1, (mem_sdiff.1 hz).2⟩, hlink hx (siteNbhd_mono subset_rfl (by omega) (mem_sdiff.1 hz).1) (mem_sdiff.1 hz).2⟩)
     (fun x hx z hz ↦ ?_) (fun b hb hbT ↦ H.field_eq_one b hb (hT hbT)) H.form_mem
     (fun b hb h₁ h₂ ↦ H.form_eq_zero b hb (siteNbhd_mono subset_rfl hM₁ h₁)
       (siteNbhd_mono subset_rfl hM₁ h₂)) hβ hr fun x hx hxT ↦ H.isUnitBoundAt x hx (hT hxT)
   · unfold surfaceField cutPairConfig
     split_ifs with h
     · obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 h
-      refine H.field_eq_one b (mem_bondsIn.2 ⟨mem_sdiff.2 ⟨(mem_inter.1 hbT).1, mem_compl.1 h₁⟩,
-        mem_sdiff.2 ⟨hnb hbT (c := 1) (by omega) (mem_siteNbhd.2 ⟨_, mem_singleton_self _,
-          dinf_add_unit _ _⟩), mem_compl.1 h₂⟩⟩) (hT hbT)
+      have hb₁ : b.2 + unit _ b.1 ∈ siteNbhd {b.2} 1 := mem_siteNbhd.2 ⟨_, mem_singleton_self _, dinf_add_unit _ _⟩
+      refine H.field_eq_one b (mem_bondsIn.2 ⟨mem_inter.2 ⟨mem_sdiff.2 ⟨(mem_inter.1 hbT).1, mem_compl.1 h₁⟩, hlink hbT (mem_siteNbhd.2 ⟨_, mem_singleton_self _, (dinf_self _).trans_le (Nat.zero_le _)⟩) (mem_compl.1 h₁)⟩,
+        mem_inter.2 ⟨mem_sdiff.2 ⟨hnb hbT (c := 1) (by omega) hb₁, mem_compl.1 h₂⟩, hlink hbT (siteNbhd_mono subset_rfl (by omega) hb₁) (mem_compl.1 h₂)⟩⟩) (hT hbT)
     · exact hU₂ b hb
   · obtain ⟨hz₁, hz₂⟩ := mem_inter.1 hz
     exact mem_inter.2 ⟨hnb hx (by omega) hz₁, siteNbhd_mono subset_rfl (by omega) hz₂⟩
@@ -315,14 +325,16 @@ theorem isCutSourceData (H : h𝒳.IsSecondPairFrame hL 𝔫 Y₂ U v A θ' y B 
           U.toConfig B.config y F₀)
       β α (2 * (K * (sh + ς * (C.spacing (P.oldOrder n) / C.spacing n)))) (K * (γ₀ + s₂)) := by
   obtain ⟨hF, hs, -⟩ := H.entry F₀ γ₀ hF₀ hs₀
-  have hD : (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).Y =
-      (C.pi n ℓ.ord_le).unionSites Y₂ ∩ ℓ.chainOuterRegion P.toOperationParams 𝒳 :=
-    sdiff_eq_inter_compl _ _
+  have hD : (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).Y ⊆ ℓ.chainOuterRegion P.toOperationParams 𝒳 :=
+    fun x hx ↦ mem_compl.2 (mem_sdiff.1 (mem_inter.1 hx).1).2
+  have hD' : ℓ.surfaceSites P.toOperationParams 𝒳 Y₂ 𝔫.toBoundaryParams.eMc ∩ ℓ.chainOuterRegion P.toOperationParams 𝒳 ⊆ (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).Y := fun x hx ↦ by
+    obtain ⟨hxS, hxO⟩ := mem_inter.1 hx
+    exact mem_inter.2 ⟨mem_sdiff.2 ⟨(mem_inter.1 hxS).1, mem_compl.1 hxO⟩, h𝒳.mem_linkSupport_of_near_surfaceSites 𝔫.toBoundaryParams hL hxS (subset_siteNbhd _ _ (mem_singleton_self x)) (mem_compl.1 hxO)⟩
   have hUV : EqOnBondsIn
       (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).Y
       (ℓ.secondFrameField P 𝒳 Y₂ θ' v A U.toConfig)
       (ℓ.surfaceField P 𝒳 Y₂ θ' v A U.toConfig U₂) := fun b hb ↦
-    (eqOnBondsIn_cutPairConfig b (bondsIn_mono (hD.le.trans inter_subset_right) hb)).symm
+    (eqOnBondsIn_cutPairConfig b (bondsIn_mono hD hb)).symm
   have hU₂V : (fun μ x ↦ if (μ, x) ∈ bondsIn (ℓ.chainNbhd P.toOperationParams 𝒳 2) then
       ℓ.surfaceField P 𝒳 Y₂ θ' v A U.toConfig U₂ μ x else 1) = U₂ := by
     funext μ x
@@ -330,7 +342,7 @@ theorem isCutSourceData (H : h𝒳.IsSecondPairFrame hL 𝔫 Y₂ U v A θ' y B 
     · exact ite_eq_right fun h' ↦ mem_compl.1 (mem_bondsIn.1 h').1 (mem_bondsIn.1 h).1
     · exact (hU₂ (μ, x) h).symm
   exact ⟨hθ, hθI, hθI', hθd, hU₂V.symm ▸ hcur, H.isSurfaceMove hM₁ hY hV hU₂ hβ hr,
-    hD ▸ hF.congr hUV, hD ▸ hs.congr hUV⟩
+    (hF.congr hUV).restrict hD', (hs.congr hUV).mono hD'⟩
 
 end IsSecondPairFrame
 

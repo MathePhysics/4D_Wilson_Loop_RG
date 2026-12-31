@@ -48,9 +48,9 @@ theorem forSmall_width_mul_radius (T : ThresholdData) {L : ℕ} (hL : 0 < L) {τ
     _ = L * T.Cα₁ * (s.ĝ j * logInv (s.ĝ j) ^ (T.r + T.q₁)) := by rw [hα, Real.rpow_add hℓ]; ring
     _ ≤ τ := (le_div_iff₀' (mul_pos hL₀ hC₁)).1 h₂
 
-/-- **The frame of a pair on the domain of an argument** (Core, `def:chain-entries`): the pair with the forms of its second entry, which are read on `Yp`. -/
+/-- **The frame of a pair on the domain of an argument** (Core, `def:chain-entries`): the pair with the forms of its second entry, which are read on `Y ∩ (W ∪ 𝒵)`. -/
 def OperationSetting.firstFrame (S : OperationSetting G K T f c ϖ a C n) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (p : PairData S.Φ.D₀.toSeqDom N) (F : BaseForms N S.Φ.D₀.toSeqDom) : PairFrame N C.size :=
-  (PairData.onBonds S.Φ.D₀ p ((C.pi n S.t.1.label.ord_le).unionSites Yp)).frameOver (C.spacing 0 : ℂ) (BaseForms.secondForms S.Φ.D₀ F) ((C.pi n S.t.1.label.ord_le).unionSites (shrink 1 Yp)) (p.Ub.cast S.Φ.D₀.size_eq_N0.symm)
+  (PairData.onBonds S.Φ.D₀ p ((C.pi n S.t.1.label.ord_le).unionSites Yp ∩ (S.t.1.label.support ∪ S.t.1.label.treatedRegion S.ξ.treated))).frameOver (C.spacing 0 : ℂ) (BaseForms.secondForms S.Φ.D₀ F) ((C.pi n S.t.1.label.ord_le).unionSites (shrink 1 Yp)) (p.Ub.cast S.Φ.D₀.size_eq_N0.symm)
 
 /-- The configuration of the pair on the lattice of the label is that of `PairData.onBonds` on the bonds of the domain. -/
 theorem PairData.eqOnBondsIn_onBonds {R₀ : ℕ} [NeZero R₀] (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R₀) (p : PairData D₀.toSeqDom N) (Y : Finset (Site C.size)) : EqOnBondsIn Y (p.Ub.cast D₀.size_eq_N0.symm) (PairData.onBonds D₀ p Y).toConfig := fun b hb ↦ by
@@ -58,11 +58,11 @@ theorem PairData.eqOnBondsIn_onBonds {R₀ : ℕ} [NeZero R₀] (D₀ : DomainSe
 
 /-- **The frame describes the pair** (Core, `def:chain-entries`): its configuration is that of the pair, and its second entry is that of the pair at the interior bonds of the cubes which touch no cube outside of `Yp`. -/
 theorem OperationSetting.pair_firstFrame (S : OperationSetting G K T f c ϖ a C n) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (p : PairData S.Φ.D₀.toSeqDom N) (F : BaseForms N S.Φ.D₀.toSeqDom) :
-    p.Ub = (S.firstFrame Yp p F).pairConfig.cast S.Φ.D₀.size_eq_N0 ∧ ∀ b ∈ innerBondsIn ((C.pi n S.t.1.label.ord_le).unionSites (shrink 1 Yp)), p.J b.1 (b.2.cast S.Φ.D₀.size_eq_N0) = (S.firstFrame Yp p F).pairEntry (C.spacing 0 : ℂ) b.1 b.2 := by
-  have hsub : (C.pi n S.t.1.label.ord_le).unionSites (shrink 1 Yp) ⊆ (C.pi n S.t.1.label.ord_le).unionSites Yp := CubeGrid.unionSites_mono (Cubes.shrink_subset 1 Yp)
+    p.Ub = (S.firstFrame Yp p F).pairConfig.cast S.Φ.D₀.size_eq_N0 ∧ ∀ b ∈ innerBondsIn ((C.pi n S.t.1.label.ord_le).unionSites (shrink 1 Yp) ∩ (S.t.1.label.support ∪ S.t.1.label.treatedRegion S.ξ.treated)), p.J b.1 (b.2.cast S.Φ.D₀.size_eq_N0) = (S.firstFrame Yp p F).pairEntry (C.spacing 0 : ℂ) b.1 b.2 := by
+  have hsub : (C.pi n S.t.1.label.ord_le).unionSites (shrink 1 Yp) ∩ (S.t.1.label.support ∪ S.t.1.label.treatedRegion S.ξ.treated) ⊆ ((C.pi n S.t.1.label.ord_le).unionSites Yp ∩ (S.t.1.label.support ∪ S.t.1.label.treatedRegion S.ξ.treated)) := inter_subset_inter_right (CubeGrid.unionSites_mono (Cubes.shrink_subset 1 Yp))
   refine ⟨?_, fun b hb ↦ ?_⟩
   · rw [OperationSetting.firstFrame, PairOn.pairConfig_frameOver, Config.cast_cast, Config.cast_rfl]
-  · rw [OperationSetting.firstFrame, PairOn.pairEntry_frameOver _ _ _ ((PairData.eqOnBondsIn_onBonds S.Φ.D₀ p ((C.pi n S.t.1.label.ord_le).unionSites Yp)).mono hsub) hb]
+  · rw [OperationSetting.firstFrame, PairOn.pairEntry_frameOver _ _ _ inter_subset_left ((PairData.eqOnBondsIn_onBonds S.Φ.D₀ p ((C.pi n S.t.1.label.ord_le).unionSites Yp ∩ (S.t.1.label.support ∪ S.t.1.label.treatedRegion S.ξ.treated))).mono hsub) hb]
     exact (PairData.toForm_onBonds S.Φ.D₀ p (innerBondsIn_mono hsub hb)).symm
 
 /-- **The first field over the pairs of an argument** (Core, `prop:membership-operation`, its first field; `prop:parameter-field`(iii), (vii)): for small couplings the field `𝐇₃` is defined in the frame of every pair of the family, for all parameters of the pieces, and its constraint field is
@@ -90,11 +90,13 @@ theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
   -- the numbers
   obtain ⟨M, hM⟩ : ∃ M : ℝ, M = (B.L : ℝ) ^ K.e := ⟨_, rfl⟩
   have hM₀ : 0 < M := hM ▸ pow_pos (Nat.cast_pos.2 hL₀) _
-  obtain ⟨m, hm⟩ : ∃ m : ℝ, m = min (min (c₁ K) (c₂ K)) (min 1 (min K.Wc.c₁₂ (regAvgSmallConst G B.r B.L))) := ⟨_, rfl⟩
-  have hm₀ : 0 < m := hm ▸ lt_min (lt_min (hc₁ K) (hc₂ K)) (lt_min one_pos (lt_min K.Wc.c₁₂_pos (regAvgSmallConst_pos G B.hr.pos hL₀)))
+  obtain ⟨m, hm⟩ : ∃ m : ℝ, m = min (min (c₁ K) (c₂ K)) (min (1 / 2) (min K.Wc.c₁₂ (regAvgSmallConst G B.r B.L))) := ⟨_, rfl⟩
+  have hm₀ : 0 < m := hm ▸ lt_min (lt_min (hc₁ K) (hc₂ K)) (lt_min one_half_pos (lt_min K.Wc.c₁₂_pos (regAvgSmallConst_pos G B.hr.pos hL₀)))
   have hm₁ : m ≤ c₁ K := hm ▸ (min_le_left _ _).trans (min_le_left _ _)
   have hm₂ : m ≤ c₂ K := hm ▸ (min_le_left _ _).trans (min_le_right _ _)
-  have hm₃ : m ≤ 1 := hm ▸ (min_le_right _ _).trans (min_le_left _ _)
+  have hm₃ : 2 * m ≤ 1 := by
+    have h : m ≤ 1 / 2 := hm ▸ (min_le_right _ _).trans (min_le_left _ _)
+    linarith only [h]
   have hm₄ : m ≤ K.Wc.c₁₂ := hm ▸ (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
   have hm₅ : m ≤ regAvgSmallConst G B.r B.L := hm ▸ (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
   have hK₀ : 0 ≤ K.Kreg := zero_le_one.trans K.hKreg
@@ -148,7 +150,11 @@ theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
   obtain ⟨-, -, -, hY₃, -, hu₃, hu⟩ := hg.outerStageDomains (D := D) hpst
   subst hDY
   obtain ⟨U₀, hU₀⟩ : ∃ U₀ : GField G C.size, U₀ = (S.A.centre.chainOf S.ξ.treated fc).base := ⟨_, rfl⟩
-  have hXP : P.X = C.toScales.toTorus ((C.pi n S.t.1.label.ord_le).unionSites D.Y) := hPX.trans hA.set
+  obtain ⟨T₀, hT₀⟩ : ∃ T₀ : Finset (Site C.size), T₀ = (C.pi n S.t.1.label.ord_le).unionSites D.Y ∩ (S.t.1.label.support ∪ S.t.1.label.treatedRegion S.ξ.treated) := ⟨_, rfl⟩
+  have hXP : P.X = C.toScales.toTorus T₀ := by rw [hT₀]; exact hPX.trans hA.set
+  have hXT {X : Finset (C.pi n S.t.1.label.ord_le).Idx} (hX : X ∈ S.ξ.treated) (hXY : X ⊆ D.Y) : (C.pi n S.t.1.label.ord_le).unionSites X ⊆ T₀ := by
+    rw [hT₀]
+    exact subset_inter (CubeGrid.unionSites_mono hXY) fun x hx ↦ mem_union_right _ (Label.mem_treatedRegion.2 ⟨X, hX, hx⟩)
   have hΩP : ∀ i, P.Ω i = C.toScales.toTorus ((S.A.h𝒳.chainNewSeq S.A.hL).Ω i) := fun i ↦ (congrFun hPΩ i).trans (hA.domains i)
   have hUP : P.U = U₀.toConfig.cast S.Φ.D₀.size_eq_N0 := by rw [hU₀]; exact hPU.trans hA.gauge
   have hN : 4 * S.Φ.D₀.toSeqDom.L ^ P.j < SequenceAverages.N0 S.Φ.D₀.toSeqDom := by
@@ -166,7 +172,7 @@ theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
     (div_le_self (hv.factor_mul_nonneg .strict hi (hv.ρ₀_nonneg i)) hv.one_le_CJ).trans ((mul_le_of_le_one_left (hv.ρ₀_nonneg i) (hfacn hi)).trans (hρ₀ i))
   have hQ₁ : m / Q ≤ m := div_le_self hm₀.le (by linarith only [hQ, hq₁, hq₂, hq₃, hΛ₀])
   -- the gauge field is regular
-  have hregU : SupportField.restrict ((C.pi n S.t.1.label.ord_le).unionSites D.Y) U₀ ∈ regularFields (S.A.h𝒳.chainNewSeq S.A.hL) ((C.pi n S.t.1.label.ord_le).unionSites D.Y) B.hG m := by
+  have hregU : SupportField.restrict T₀ U₀ ∈ regularFields (S.A.h𝒳.chainNewSeq S.A.hL) T₀ B.hG m := by
     refine IsLayerRegular.restrict_mem_regularFields S.Φ.D₀ hbase.regular hXP hΩP hUP (fun i hi ↦ ?_) (fun i hi ↦ hv.factor_mul_nonneg .strict hi (hv.reg_nonneg i)) fun i hi ↦ ?_
     · rw [Label.AreSmallOld.chainNewSeq_Ω, chainNewΩ]
       exact ite_eq_right (not_le.2 (hPj ▸ hi))
@@ -215,7 +221,7 @@ theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
     refine ⟨hPj.ge, ?_, fun h ↦ absurd h (by rw [hPj]; exact lt_irrefl n)⟩
     rw [hΩP n]
     exact S.Φ.D₀.ef_cast_mem_toTorus_iff.2 (S.A.h𝒳.unionSites_subset_chainNewSeq_Ω S.A.hL hX hx)
-  have hT := S.Φ.D₀.ef_preimage_toTorus ((C.pi n S.t.1.label.ord_le).unionSites D.Y)
+  have hT := S.Φ.D₀.ef_preimage_toTorus T₀
   have hfn : S.Φ.ρ.factor .strict P.j n ≤ 1 := (hfac hPj.ge).2
   have hbox : S.t.1.label.IsBoxArgument (S.op n) S.ξ.treated S.A.𝔫 S.A.R B.hr K.c₉ K.B₈ (B.Kd.trivialRadius B.Kₘ.a₁v) B.Kd.B₆ (C₃ K) ε D.Y U₀ (Form1.cast S.Φ.D₀.size_eq_N0.symm F.A) S.A.centre.box := by
     refine ⟨fun X hX hXY ↦ ?_, fun X hX hXY b hb ↦ ?_, fun X hX hXY ↦ by rw [hε, hU₀]; exact hA.box X hX hXY⟩
@@ -224,7 +230,7 @@ theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
         obtain ⟨hlt, hc⟩ := mem_plaquettesIn.1 hq
         have hp := hE.plaq_real n (x.cast S.Φ.D₀.size_eq_N0) (hinl hX (hc (mem_plaqCorners_self x μ ν))) μ ν hlt.ne (by
           rw [hXP]
-          exact (plaqIn_fineSet_cast_iff hT).2 (hc.trans (CubeGrid.unionSites_mono hXY)))
+          exact (plaqIn_fineSet_cast_iff hT).2 (hc.trans (hXT hX hXY)))
         rw [hUP, plaq_cast, S.Φ.D₀.a0_toSeqDom, S.Φ.D₀.sp_toSeqDom] at hp
         rw [coe_plaqDev]
         exact hp.trans (mul_le_mul_of_nonneg_right (mul_le_of_le_one_left (hv.ρ₀_nonneg n) hfn) (sq_nonneg _))
@@ -235,7 +241,7 @@ theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
     · obtain ⟨μ, x⟩ := b
       have hp := hE.form_sup n (x.cast S.Φ.D₀.size_eq_N0) (hinl hX (mem_bondsIn.1 hb).1) μ (by
         rw [hXP]
-        exact (cast_mem_bondsOf_fineSet_iff hT).2 (bondsIn_mono (CubeGrid.unionSites_mono hXY) hb))
+        exact (cast_mem_bondsOf_fineSet_iff hT).2 (bondsIn_mono (hXT hX hXY) hb))
       have hp' : C.spacing n * ‖Form1.cast S.Φ.D₀.size_eq_N0.symm F.A μ x‖ ≤ S.Φ.ρ.ρ₁ n := by
         rw [S.Φ.D₀.sp_toSeqDom] at hp
         rw [Form1.cast_apply_eq]
@@ -270,8 +276,23 @@ theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
       exact ((norm_le_pi_norm (s 2) i).trans (norm_le_pi_norm s 2)).trans_lt (mem_ball_zero_iff.1 hs)
     · rw [show (pieceParameters D s).s₃ i = 0 from Finset.piecewise_eq_of_notMem _ _ _ hi, norm_zero]
       exact Real.exp_pos _
-  have hfin := H K huse S.heMc hu₃ hu hY₃ hadm hm₁ hm₃ hC₁₉ hθ hε₀ h16 h5 hrep (fun i hi ↦ (hform i hi).trans hQ₁) (fun i hi ↦ (hsize i hi).trans hQ₁) hregU hbox hb₁.1 hc₁₂ hpar (PairData.eqOnBondsIn_onBonds S.Φ.D₀ P _)
-  rw [← S.hsize.2] at hfin
+  have hn0 : n ≠ 0 := (Nat.zero_lt_of_lt S.lt).ne'
+  have hroom : (24 + 2 * S.A.E.new.RW) * C.L ^ S.A.E.eW * C.L ≤ C.L ^ C.eM := by
+    rw [hsup.new.RW_eq, hsup.eW_eq, S.hCL]
+    have h₇ : B.L ^ K.eMc * B.L ≤ B.L ^ C.eM := by
+      rw [← pow_succ]
+      exact Nat.pow_le_pow_right hL₀ (((Nat.add_le_add_right S.heMc 1).trans (Nat.le_succ _)).trans C.eM₂_add_two_le)
+    refine le_trans ?_ h₇
+    refine Nat.mul_le_mul_right _ (le_trans ?_ ((Nat.le_mul_of_pos_right _ hL₀).trans hwb))
+    rw [LocalisationWalkConstants.walkBlock]
+    refine Nat.mul_le_mul_right _ (le_trans ?_ (le_max_left _ _))
+    calc 24 + 2 * (200 * B.L) ≤ (20 + 2 * (200 * B.L)) * 2 := by omega
+      _ ≤ (20 + 2 * (200 * B.L)) * B.L := Nat.mul_le_mul_left _ ((by norm_num : 2 ≤ 28).trans B.hL)
+  have hVU : ∀ b' ∈ bondsIn ((C.pi n S.t.1.label.ord_le).unionSites D.Y), b' ∉ bondsIn T₀ → P.Ub.cast S.Φ.D₀.size_eq_N0.symm b'.1 b'.2 = U₀.toConfig b'.1 b'.2 := fun b' _ hb' ↦ by
+    rw [Config.cast_apply_eq, hP, hU₀]
+    exact hA.off (y * Complex.I) b' (hT₀ ▸ hb')
+  have hfin := H K huse S.heMc hu₃ hu hY₃ hadm hm₁ hm₀.le hm₃ hC₁₉ hθ hε₀ h16 h5 hn0 hsup.new_domain hroom hT₀ hrep (fun i hi ↦ (hform i hi).trans hQ₁) (fun i hi ↦ (hsize i hi).trans hQ₁) hregU hbox hb₁.1 hc₁₂ hpar (PairData.eqOnBondsIn_onBonds S.Φ.D₀ P T₀) hVU
+  rw [← S.hsize.2, hT₀] at hfin
   exact hfin
 
 end CoreLean.WilsonLoop

@@ -30,21 +30,21 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 /-- **The factor of `c_b` in the source of the second link** (Core, the proof of `prop:chain-excess`): it depends on `L`, `C_fl`, and `C_l` only. -/
 def OperationConstants.sourceFactor {B : OperationBase G} (K : OperationConstants G B) : ℝ :=
-  4 * (B.L : ℝ) ^ 2 * (2070 * (1 + 8 * K.m.Cfl * (1 + K.m.Cl)) + 4 * (B.L : ℝ) ^ 2 * K.m.Cl)
+  4 * (B.L : ℝ) ^ 2 * (2070 * (1 + K.ν.nearFactor B.L K.m.Cfl * (1 + K.m.Cl)) + 4 * (B.L : ℝ) ^ 2 * K.m.Cl)
 
 /-- The factor of the part which decays with the distance from the boxes. It depends also on `C₂₈`, `C_ς`, and the block size `M = L^e`. -/
 def OperationConstants.boxFactor {B : OperationBase G} (K : OperationConstants G B) : ℝ :=
-  4 * (B.L : ℝ) ^ 2 * (2070 * ((K.m.C₂₈ + 8 * K.m.Cfl * Real.exp (B.rate / 4)) * K.Cς) + 8 * (B.L : ℝ) ^ 2 * (K.m.C₂₈ * (B.L : ℝ) ^ K.e * B.L * K.Cς))
+  4 * (B.L : ℝ) ^ 2 * (2070 * ((K.m.C₂₈ + K.ν.nearFactor B.L K.m.Cfl * Real.exp (B.rate / 4)) * K.Cς) + 8 * (B.L : ℝ) ^ 2 * (K.m.C₂₈ * (B.L : ℝ) ^ K.e * B.L * K.Cς))
 
 theorem OperationConstants.sourceFactor_pos {B : OperationBase G} (K : OperationConstants G B) : 0 < K.sourceFactor := by
   have hL : (0 : ℝ) < B.L := by exact_mod_cast (show 0 < 28 by norm_num).trans_le B.hL
-  have h₁ : 0 ≤ K.m.Cfl := K.hcol.nonneg
+  have h₁ : 0 ≤ K.ν.nearFactor B.L K.m.Cfl := FlowNumbers.nearFactor_nonneg K.hcol.nonneg
   have h₂ : 0 ≤ K.m.Cl := K.hlink.nonneg
   unfold sourceFactor
   positivity
 
 theorem OperationConstants.boxFactor_nonneg {B : OperationBase G} (K : OperationConstants G B) : 0 ≤ K.boxFactor := by
-  have h₁ : 0 ≤ K.m.Cfl := K.hcol.nonneg
+  have h₁ : 0 ≤ K.ν.nearFactor B.L K.m.Cfl := FlowNumbers.nearFactor_nonneg K.hcol.nonneg
   have h₂ : 0 ≤ K.m.C₂₈ := K.hm.2.2
   have h₃ : 0 ≤ K.Cς := K.hCς
   unfold boxFactor
@@ -104,9 +104,9 @@ and a constant times the decay from the boxes. -/
 theorem forSmall_secondSource (B : OperationBase G) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ (L : S.SecondLink) (x : Site C.size),
     (∀ y ∈ Set.Icc (-1 : ℝ) 1, S.setting₂.linkSource K.ν.rate K.ν.βd S.realField (L.flow (y * Complex.I)).move (L.flow (y * Complex.I)).exponent x ≤ S.secondProfile x) ∧
       S.setting₂.linkSource K.ν.rate K.ν.βd S.realField L.𝒜c L.Ec x ≤ S.secondProfile x := by
-  obtain ⟨W, hW⟩ : ∃ W : OperationConstants G B → ℝ, ∀ K, W K = (1 + 8 * K.m.Cfl * (1 + K.m.Cl)) * K.cb + (K.m.C₂₈ + 8 * K.m.Cfl * Real.exp (B.rate / 4)) * K.Cς := ⟨_, fun _ ↦ rfl⟩
+  obtain ⟨W, hW⟩ : ∃ W : OperationConstants G B → ℝ, ∀ K, W K = (1 + K.ν.nearFactor B.L K.m.Cfl * (1 + K.m.Cl)) * K.cb + (K.m.C₂₈ + K.ν.nearFactor B.L K.m.Cfl * Real.exp (B.rate / 4)) * K.Cς := ⟨_, fun _ ↦ rfl⟩
   have hW₀ (K : OperationConstants G B) : 0 ≤ W K := by
-    have h₁ : 0 ≤ K.m.Cfl := K.hcol.nonneg
+    have h₁ : 0 ≤ K.ν.nearFactor B.L K.m.Cfl := FlowNumbers.nearFactor_nonneg K.hcol.nonneg
     have h₂ : 0 ≤ K.m.Cl := K.hlink.nonneg
     have h₃ : 0 ≤ K.m.C₂₈ := K.hm.2.2
     have h₄ : 0 ≤ K.Cς := K.hCς
@@ -122,8 +122,8 @@ theorem forSmall_secondSource (B : OperationBase G) : ForSmallOperations B fun {
     have h' : z ∈ (S.A.h𝒳.chainNewSeq S.A.hL).Ω (n + 1) := (DomainSeq.mem_toDomSeq_Ω (S.A.h𝒳.chainNewSeq S.A.hL)).1 (((S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.mem_iff z (n + 1)).2 (by omega))
     rw [Label.AreSmallOld.chainNewSeq_Ω, chainNewΩ, ite_eq_right (by omega)] at h'
     exact Finset.notMem_empty z h'
-  have hsm (z : Site C.size) : ((1 + 8 * K.m.Cfl * (1 + K.m.Cl)) * K.cb + (K.m.C₂₈ + 8 * K.m.Cfl * Real.exp (K.ν.rate / 4)) * K.Cς) * S.A.h𝒳.layerProfile S.A.hL S.Φ.ρ.ρ₀ z ≤ 1 / 5120 := by
-    rw [K.hνr, ← hW K]
+  have hsm (z : Site C.size) : ((1 + K.ν.nearFactor C.L K.m.Cfl * (1 + K.m.Cl)) * K.cb + (K.m.C₂₈ + K.ν.nearFactor C.L K.m.Cfl * Real.exp (K.ν.rate / 4)) * K.Cς) * S.A.h𝒳.layerProfile S.A.hL S.Φ.ρ.ρ₀ z ≤ 1 / 5120 := by
+    rw [S.hCL, K.hνr, ← hW K]
     have k₁ : S.A.h𝒳.layerProfile S.A.hL S.Φ.ρ.ρ₀ z ≤ 1 / (5120 * (W K + 1)) :=
       (mul_le_of_le_one_left (hρ _) (pow_le_one₀ (by norm_num) (by norm_num))).trans (hsz _ (hsc z)).1.2
     have hW₁ : 0 < W K + 1 := by linarith only [hW₀ K]
@@ -134,7 +134,7 @@ theorem forSmall_secondSource (B : OperationBase G) : ForSmallOperations B fun {
   obtain ⟨-, -, hD₂₃, -, hc₂, -, -⟩ := hg.outerStageDomains (D := S.D) hst
   -- the bound at one member, or at the centre
   have key {𝔄 y₃ 𝒜 y₂ : Form1 N C.size} {A : S.ℓ.ChainArguments N} {Bf : FlowBase N C.toScales} {k₃ h υ g₂ k₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {J : LinkArgument N C.toScales} {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales}
-      (hO : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ L.Zr S.centre S.ℓ.supportPlus K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς Bf 𝔄 A L.h₀ L.v₀ L.A₀ L.θ L.u₀ y₃ k₃ L.χ₂ J h 𝒜 E υ y₂ g₂ k₂)
+      (hO : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ L.Zr S.centre S.ℓ.linkSupport K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς Bf 𝔄 A L.h₀ L.v₀ L.A₀ L.θ L.u₀ y₃ k₃ L.χ₂ J h 𝒜 E υ y₂ g₂ k₂)
       (hI : S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ S.centre S.t₀ S.τ₀ S.ς Bf 𝔄 A y₃ k₃ J)
       (hP : S.A.h𝒳.HasProfile S.A.hL S.A.𝔫 K.ν.βd S.D.Y₃ S.D.Y₂ S.D.Y₁ S.centre S.Φ.ρ.ρ₀ K.cb 𝔄 A J k₂ L.χ₂ 𝒜) :
       S.setting₂.linkSource K.ν.rate K.ν.βd S.realField 𝒜 E x ≤ S.secondProfile x := by

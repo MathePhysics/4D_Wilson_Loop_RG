@@ -166,6 +166,7 @@ smaller radius** (Core), with the same fields. -/
 theorem IsFirstCentre.withRadius (h : h𝒳.IsFirstCentre hL 𝔫 R s ν Y z Zr Z t)
     (hρ : ρ ≤ ν.radius) : h𝒳.IsFirstCentre hL 𝔫 R s { ν with radius := ρ } Y z (Zr.withRadius ρ)
       (Z.withRadius ρ) t where
+  nonneg := h.nonneg
   isReferenceField := h.isReferenceField
   chainStep_eq_one := h.chainStep_eq_one
   isReferenceCentre := h.isReferenceCentre.withRadius hρ

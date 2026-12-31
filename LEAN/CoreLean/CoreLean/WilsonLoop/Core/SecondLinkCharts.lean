@@ -43,11 +43,11 @@ The gauges `q` and `q₃` depend on the transformations `h₀` and `v` of the bo
 theorem exists_isBaseStepChart_secondLink (hG : G.LieInput) (L : ℕ) :
     ∃ c K : ℝ, 0 < c ∧ 1 ≤ K ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {ν : FlowNumbers} {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {Z : ℓ.ChainCentre G}
       (h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)) (v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) {T : Finset (Site C.size)} {α : ℝ}, 1 ≤ 𝔫.toBoundaryParams.eMc → Cubes.IsUnionOfComponents 𝒳 Y₂ →
-      (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆ (C.pi n ℓ.ord_le).unionSites Y → T ⊆ (C.pi n ℓ.ord_le).unionSites Y₂ → T ⊆ ℓ.chainOuterRegion P.toOperationParams 𝒳 → outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].IsBlockUnion T →
+      (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆ (C.pi n ℓ.ord_le).unionSites Y → T ⊆ (C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) → T ⊆ ℓ.chainOuterRegion P.toOperationParams 𝒳 → outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].IsBlockUnion T →
       (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).ContainsLayerBlocks T → 0 ≤ α → outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].PlaqDevLE T α Z.base →
       ∃ q q₃ : Site C.size → G.carrier, ∀ {C₂₈ τ₀ ς δ τ s : ℝ} {B : FlowBase N C.toScales} {y₃ 𝔞 : Form1 N C.size} {k₃ u₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {θ : Site C.size → ℝ} {c₃ : Config N C.size} {A : ℓ.ChainArguments N},
         h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z C₂₈ τ₀ ς B h₀ y₃ k₃ → h𝒳.IsSecondFrame 𝔫.toBoundaryParams hL Y₂ ((C.pi n ℓ.ord_le).unionSites Y) (expMul (C.spacing 0 : ℂ) y₃ B.config) c₃ A.config A.boxField A.cutReference θ u₀ k₃ v 𝔞 τ δ →
-        (∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y, ‖(B.gauge x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ ς) → (∀ b ∈ bondsIn T, A.form₂ b.1 b.2 ∈ G.lieC ∧ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].spacingAt b.2 * ‖A.form₂ b.1 b.2‖ ≤ s) →
+        (∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳), ‖(B.gauge x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ ς) → (∀ b ∈ bondsIn T, A.form₂ b.1 b.2 ∈ G.lieC ∧ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].spacingAt b.2 * ‖A.form₂ b.1 b.2‖ ≤ s) →
         0 ≤ C₂₈ → 0 ≤ ς → 0 ≤ δ → α ≤ s → C.L * (C₂₈ * (τ₀ + ς)) ≤ s → 2 * (C₂₈ * (ς + ς)) ≤ s → 2 * δ ≤ s → s ≤ c →
         ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).layerBonds i hi ∩ C.bondsWithin i hi T,
           (b ∈ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].layerBonds i hi → b ∈ ℓ.chainCutTrivialBonds P.toOperationParams 𝒳 i hi ∨ ∃ W : Config N C.size, IsBaseStepChart (S := C.toScales) hi b Z.base q W s ∧ C.complexAverage i hi W b.1 b.2 = ℓ.pairCutData P.toOperationParams 𝒳 A.cutReference A.config i b.1 b.2) ∧
@@ -90,11 +90,11 @@ theorem exists_isBaseStepChart_secondLink (hG : G.LieInput) (L : ℕ) :
     rcases hy with rfl | rfl
     exacts [.inl h, .inr h]
   -- the transformation of the first link
-  have hk (x) (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y₂) : ∃ w ∈ G.complexified, ‖(w : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ C₂₈ * (ς + ς) ∧ k₃ x = w * (q₃ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
+  have hk (x) (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) : ∃ w ∈ G.complexified, ‖(w : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ C₂₈ * (ς + ς) ∧ k₃ x = w * (q₃ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
     rw [hq₃ x]
-    exact Fr.gauge_eq x hx ς (hγ x (hYY' hx)) (by linarith only [hs₂, hs4, mul_nonneg hC (add_nonneg hς hς)])
+    exact Fr.gauge_eq x hx ς (hγ x (inter_subset_inter_right hYY' hx)) (by linarith only [hs₂, hs4, mul_nonneg hC (add_nonneg hς hς)])
   have hCς : 0 ≤ C₂₈ * (ς + ς) := mul_nonneg hC (add_nonneg hς hς)
-  have hk' (x) (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y₂) : ∃ l ∈ G.lieC, ‖l‖ ≤ s ∧ k₃ x = expU (Complex.I • l) * (q₃ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
+  have hk' (x) (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) : ∃ l ∈ G.lieC, ‖l‖ ≤ s ∧ k₃ x = expU (Complex.I • l) * (q₃ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
     obtain ⟨w, hw, hwn, e⟩ := hk x hx
     obtain ⟨l, hl, hln, e'⟩ := hexp hCς (by linarith only [hs₂, hsr, hCς]) (Subgroup.mem_sup_left hw) hwn
     exact ⟨l, hl, hln.trans hs₂, by rw [e, e']⟩
@@ -123,7 +123,7 @@ theorem exists_isBaseStepChart_secondLink (hG : G.LieInput) (L : ℕ) :
       by_cases hbox : (C.cells i hi).centre y ∈ ℓ.treatedBoxRegion P.toOperationParams 𝒳
       · obtain rfl : i = n := (h𝒳.eq_or_mem_chainCutTrivialBonds_of_chainOuterSeq 𝔫.toBoundaryParams hL hbD (Scales.bondsWithin_mono hTO hb₂) (hends hy hbox)).resolve_right fun h ↦ htr h.2.1
         obtain ⟨X, hX, hxX⟩ := mem_treatedBoxRegion.1 hbox
-        have hXY : X ⊆ Y₂ := hYu.subset_of_mem_unionSites hX ((h𝒳 X hX).treatedBox_subset_unionSites hxX) (hTY hyT)
+        have hXY : X ⊆ Y₂ := hYu.subset_of_mem_unionSites hX ((h𝒳 X hX).treatedBox_subset_unionSites hxX) (mem_inter.1 (hTY hyT)).1
         have hbf := F.isFirstConfigInBox X hX hXY
         obtain ⟨h₁, h₂⟩ := hbf.close y (CubeGrid.mem_pointsIn.2 hxX)
         obtain ⟨l, hl, hln, e⟩ := hexp hδ (by linarith only [hs₃, hsr, hδ]) h₁ h₂
@@ -132,7 +132,7 @@ theorem exists_isBaseStepChart_secondLink (hG : G.LieInput) (L : ℕ) :
       · obtain ⟨l, hl, hln, e⟩ := hk' _ (hTY hyT)
         refine ⟨l, hl, hln, ?_⟩
         beta_reduce
-        rw [hq₂ _ hbox, F.frame_eq_one _ (hTY hyT) hbox, one_mul, e]
+        rw [hq₂ _ hbox, F.frame_eq_one _ (mem_inter.1 (hTY hyT)).1 hbox, one_mul, e]
     · -- the datum is the average
       have hbZ : i = n ∨ b ∉ C.bondsMeeting i hi (ℓ.chainReducedRegion P.toOperationParams 𝒳) := by
         by_contra! h
@@ -174,16 +174,16 @@ the same transformations of the boxes, and let the averages of the fields of the
 theorem exists_isMoveOn_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c K : ℝ, 0 < c ∧ 1 ≤ K ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {ν : FlowNumbers} {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {Z : ℓ.ChainCentre G}
       {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)} {v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {T : Finset (Site C.size)} {α : ℝ}, 𝔫.cubeTest.r = r → 1 ≤ 𝔫.toBoundaryParams.eMc → Cubes.IsUnionOfComponents 𝒳 Y₂ →
-      (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆ (C.pi n ℓ.ord_le).unionSites Y → T ⊆ (C.pi n ℓ.ord_le).unionSites Y₂ → T ⊆ ℓ.chainOuterRegion P.toOperationParams 𝒳 → outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].IsBlockUnion T →
+      (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆ (C.pi n ℓ.ord_le).unionSites Y → T ⊆ (C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) → T ⊆ ℓ.chainOuterRegion P.toOperationParams 𝒳 → outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].IsBlockUnion T →
       (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).ContainsLayerBlocks T → 0 ≤ α → outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].PlaqDevLE T α Z.base →
       (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).AveragesAgree 𝔫.cubeTest.hr T Z.base → (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).AveragesAgree 𝔫.cubeTest.hr T Z.field₃ →
       ∀ {C₂₈ τ₀ ς δ τ s : ℝ} {B Bc : FlowBase N C.toScales} {y₃ yc 𝔞 𝔞c : Form1 N C.size} {k₃ kc u₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {θ : Site C.size → ℝ} {c₃ : Config N C.size} {A : ℓ.ChainArguments N},
         -- the pair
         h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z C₂₈ τ₀ ς B h₀ y₃ k₃ → h𝒳.IsSecondFrame 𝔫.toBoundaryParams hL Y₂ ((C.pi n ℓ.ord_le).unionSites Y) (expMul (C.spacing 0 : ℂ) y₃ B.config) c₃ A.config A.boxField A.cutReference θ u₀ k₃ v 𝔞 τ δ →
-        (∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y, ‖(B.gauge x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ ς) → (∀ b ∈ bondsIn T, A.form₂ b.1 b.2 ∈ G.lieC ∧ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].spacingAt b.2 * ‖A.form₂ b.1 b.2‖ ≤ s) →
+        (∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳), ‖(B.gauge x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ ς) → (∀ b ∈ bondsIn T, A.form₂ b.1 b.2 ∈ G.lieC ∧ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].spacingAt b.2 * ‖A.form₂ b.1 b.2‖ ≤ s) →
         -- the centre
         h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z C₂₈ τ₀ ς Bc h₀ yc kc → h𝒳.IsSecondFrame 𝔫.toBoundaryParams hL Y₂ ((C.pi n ℓ.ord_le).unionSites Y) (expMul (C.spacing 0 : ℂ) yc Bc.config) Z.field₃.toConfig Z.arguments.config Z.arguments.boxField Z.arguments.cutReference θ u₀ kc v 𝔞c τ δ →
-        (∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y, ‖(Bc.gauge x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ ς) →
+        (∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳), ‖(Bc.gauge x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ ς) →
         0 ≤ C₂₈ → 0 ≤ ς → 0 ≤ δ → (C.L : ℝ) ^ 2 * α ≤ c → α ≤ s → C.L * (C₂₈ * (τ₀ + ς)) ≤ s → 2 * (C₂₈ * (ς + ς)) ≤ s → 2 * δ ≤ s → s ≤ c →
         ∀ i (hi : i ≤ C.k), G.IsMoveOn ((h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).layerBonds i hi ∩ C.bondsWithin i hi T) ((h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data.toComplex i) (K * s)
           (outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].linkData (ℓ.pairCutData P.toOperationParams 𝒳 A.cutReference A.config) A.form₂ c₃ i) := by

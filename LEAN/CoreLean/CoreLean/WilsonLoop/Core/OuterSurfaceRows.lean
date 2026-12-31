@@ -234,9 +234,9 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
       exact ((hrefm _ hh hltn b hB).trans B.hG h₄ (by linarith only [hd, hdμ, hμs])).mono subset_rfl (by linarith only [hd, hd₀])
     exact (h₃.of_common B.hG h₁ (by linarith only [hdμ, hμs])).mono subset_rfl (by linarith only [hdb, hd₀])
   have hrows : ∀ c, (S.ℓ.labelSeqOn S.A.𝔫.toBoundaryParams S.D.Y₁).lbondCentre c ∈ S.ℓ.thirdInsideSites S.ops X 16 →
-      ‖(S.ℓ.labelSeqOn S.A.𝔫.toBoundaryParams S.D.Y₁).centredRows (S.D.Y₁ ∩ S.ℓ.supportPlus) (S.ℓ.thirdLink S.ops S.ξ.treated S.A.𝔫.toBoundaryParams S.D.Y₁ S.centre)
+      ‖(S.ℓ.labelSeqOn S.A.𝔫.toBoundaryParams S.D.Y₁).centredRows (S.D.Y₁ ∩ S.ℓ.linkSupport) (S.ℓ.thirdLink S.ops S.ξ.treated S.A.𝔫.toBoundaryParams S.D.Y₁ S.centre)
         (S.ℓ.toDomainSeq.linkData (S.centre.pairLabelData S.ops S.ξ.treated (S.args z) S.D.Y₁) (S.args z).form₁ (S.config₂ z)) c‖ ≤ b₀ := fun c hc ↦
-    S.A.h𝒳.norm_centredRows_inside S.A.hL S.A.𝔫 hX hXY hlab hlabc hb₀₀ (by linarith only [hb₀μ, hμs, Real.log_two_gt_d9]) hmv (S.D.Y₁ ∩ S.ℓ.supportPlus) (S.args z).form₁ (S.config₂ z) c hc
+    S.A.h𝒳.norm_centredRows_inside S.A.hL S.A.𝔫 hX hXY hlab hlabc hb₀₀ (by linarith only [hb₀μ, hμs, Real.log_two_gt_d9]) hmv (S.D.Y₁ ∩ S.ℓ.linkSupport) (S.args z).form₁ (S.config₂ z) c hc
   have hdat : ∀ (hh : (S.op n).oldOrder n ≤ C.k) (b : Fin 4 × Site (C.cellNum ((S.op n).oldOrder n))), C.bondCells hh b ⊆ S.ℓ.oldNbhd X ((S.op n).oldOrder n) 3 \ S.ℓ.oldNbhd X ((S.op n).oldOrder n) 1 →
       ‖(((S.ℓ.thirdLink S.ops S.ξ.treated S.A.𝔫.toBoundaryParams S.D.Y₁ S.centre).data ((S.op n).oldOrder n) b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ b₀ := fun hh b hb ↦ by
     obtain ⟨hbℓ, hb₃, hb₁⟩ := hXs'.mem_layerBonds_inside S.A.hL S.A.𝔫 hb
@@ -246,7 +246,7 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
     have h₂ : 2 * (S.ς * (C.spacing ((S.op n).oldOrder n) / C.spacing n) + K.Cς * a.ε n) = 2 * d := by rw [hd]
     linarith only [h₂, hdb, hd₀]
   -- the third configuration is defined
-  obtain ⟨U₀, Bf, hch, -⟩ := Hch L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.setting₂.X) rfl
+  obtain ⟨U₀, Bf, hch, -⟩ := Hch L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.pairSites₂) rfl
   have hch' := hch y hy
   rw [← hz] at hch'
   have hdef := Hdef hMc ((le_max_right _ _).trans hϱ) S.A.hL hS S.A.h𝒳 hY₁ K.hε.1.le (hεc₀.trans hc₀₂) hreg₁ hcen₁ hch'

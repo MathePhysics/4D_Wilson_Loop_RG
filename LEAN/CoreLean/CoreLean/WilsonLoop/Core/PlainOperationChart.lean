@@ -57,13 +57,14 @@ theorem BoundaryParams.IsOfMinimiser.plainOperationSupports
     let Y₂ := (C.pi n ℓ.ord_le).unionSites J.Y₂
     let Y₁ := ℓ.plainCut 𝒳 J.Y₁
     (∃ W : (h𝒳.newSeqOn 𝔟 hL Y₃).Support K.eM₁ h.eM₁_le K.R₂,
-      W.sites = Y₃ ∩ ℓ.chainNewSupport 𝒳) ∧
+      W.sites = Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) ∧
     (∃ W : (h𝒳.outerSeqOn 𝔟 hL Y₂).Support K.eM₁ h.eM₁_le K.R₂,
-      W.sites = Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) ∧
-    ∃ W : (ℓ.labelSeqOn 𝔟 Y₁).Support K.eM₁ h.eM₁_le K.R₂, W.sites = Y₁ ∩ ℓ.supportPlus := by
+      W.sites = Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) ∧
+    ∃ W : (ℓ.labelSeqOn 𝔟 Y₁).Support K.eM₁ h.eM₁_le K.R₂, W.sites = Y₁ ∩ ℓ.linkSupport := by
   intro Y₃ Y₂ Y₁
-  obtain ⟨W, hW⟩ := h.exists_support_toDomainSeq_eq_supportPlus ℓ
-  obtain ⟨W₃, hW₃⟩ := h.exists_support_chainNewSeq_eq_chainNewSupport h𝒳 hL
+  obtain ⟨W, hW⟩ := h.exists_support_toDomainSeq_eq_linkSupport ℓ
+  obtain ⟨W₃, hW₃⟩ : ∃ W₃ : (h𝒳.chainNewSeq hL).Support K.eM₁ h.eM₁_le K.R₂, W₃.sites = ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳 :=
+    ⟨h𝒳.chainNewUnionSupport hL h.eM₁_le_eM (h.R₂_mul_M₁_le.trans (Nat.pow_le_pow_right C.L_pos 𝔟.eMc_le_eM)) W, congrArg (· ∪ ℓ.treatedRegion 𝒳) hW⟩
   have hM : 0 < 𝔟.M₁ := h.M₁_eq.symm ▸ K.M₁_pos
   have h₁ := h.eM₁_le_eMc.trans (Nat.le_succ _)
   have hcut : (C.grid (𝔟.eMc + 1) hg).IsUnion Y₁ :=
@@ -100,11 +101,11 @@ theorem BoundaryParams.IsOfMinimiser.exists_plainOperationCharts [ConnectedSpace
     IsReferenceField D₂ 𝔟.hG t (SupportField.restrict D₂.X U) →
     ∀ {X₁ : Finset (Site C.size)}, Y₁ ⊆ X₁ →
     SupportField.restrict X₁ U ∈ regularFields ℓ.toDomainSeq X₁ 𝔟.hG t →
-    (h𝒳.newSeqOn 𝔟 hL Y₃).HasPlainChart 𝔟.hr 𝔟.hG (Y₃ ∩ ℓ.chainNewSupport 𝒳)
+    (h𝒳.newSeqOn 𝔟 hL Y₃).HasPlainChart 𝔟.hr 𝔟.hG (Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳))
       U K.a₀v K.a₁v a (Kd.Cd * a) Kd.B₆ δ M M' s ∧
     (h𝒳.outerSeqOn 𝔟 hL Y₂).HasPlainChart 𝔟.hr 𝔟.hG
-      (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) U K.a₀v K.a₁v a (Kd.Cd * a) Kd.B₆ δ M M' s ∧
-    (ℓ.labelSeqOn 𝔟 Y₁).HasPlainChart 𝔟.hr 𝔟.hG (Y₁ ∩ ℓ.supportPlus)
+      (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) U K.a₀v K.a₁v a (Kd.Cd * a) Kd.B₆ δ M M' s ∧
+    (ℓ.labelSeqOn 𝔟 Y₁).HasPlainChart 𝔟.hr 𝔟.hG (Y₁ ∩ ℓ.linkSupport)
       U K.a₀v K.a₁v a (Kd.Cd * a) Kd.B₆ δ M M' s := by
   obtain ⟨δ, M, M', ϱ, c, hδ, hM, hM', hc, hmap⟩ := hK.exists_isComparisonMap Kd
   refine ⟨δ, M, M', ϱ, c, hδ, hM, hM', hc, ?_⟩
@@ -137,9 +138,11 @@ theorem BoundaryParams.IsOfMinimiser.exists_plainOperationCharts [ConnectedSpace
     chart W₂ h₂.mem_regularFields D₂.Ω_subset ?_,
     chart W₁ h₁ (fun i ↦ DomainSeq.localisedSeq_Ω_subset i) ?_⟩
   · rw [hw₃]
-    exact inter_subset_left.trans D₃.Y_subset_X
+    exact D₃.Y_subset_X
   · rw [hw₂]
-    exact inter_subset_left.trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
+    refine Subset.trans (fun x hx ↦ ?_) D₂.Y_subset_X
+    obtain ⟨hxY, hx'⟩ := mem_inter.1 hx
+    exact mem_inter.2 ⟨mem_sdiff.2 ⟨hxY, mem_compl.1 (mem_inter.1 hx').1⟩, (mem_inter.1 hx').2⟩
   · rw [hw₁]
     exact inter_subset_left.trans hx₁
 

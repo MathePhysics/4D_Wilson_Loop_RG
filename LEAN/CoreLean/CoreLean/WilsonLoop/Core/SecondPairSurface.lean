@@ -99,11 +99,11 @@ theorem expU_move_of_mem_treatedBox (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
   have hsub : ℓ.treatedBox P.toOperationParams X ⊆ (C.pi n ℓ.ord_le).unionSites Y₂ :=
     (h𝒳 X hX).treatedBox_subset_unionSites.trans (CubeGrid.unionSites_mono hXY)
   have hsub₂ : ℓ.treatedBox P.toOperationParams X ⊆ (𝔖₂).X :=
-    hsub.trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
-  have hχ₀ : χ b.2 = 0 := hχ.eq_zero _ (hsub₂ hbX) fun h ↦
-    h𝒳.notMem_boundarySites_of_dinf_le (𝔟 := 𝔫.toBoundaryParams) (hL := hL) hY
-      (mem_treatedBoxRegion.2 ⟨X, hX, hbX⟩) (hsub hbX) (z := b.2) (by simp)
-        (mem_inter.2 ⟨mem_inter.2 ⟨hsub₂ hbX, mem_siteNbhd.2 ⟨_, hsub hbX, by simp⟩⟩, h⟩)
+    subset_inter (hsub.trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)) fun _ hz ↦
+      mem_union_right _ (mem_treatedRegion.2 ⟨X, hX, (h𝒳 X hX).treatedBox_subset_unionSites hz⟩)
+  have hχ₀ : χ b.2 = 0 := hχ.eq_zero _ (hsub₂ hbX)
+    (h𝒳.notMem_siteNbhd_compl_of_dinf_le hL 𝔫.toBoundaryParams hY
+      (mem_treatedBoxRegion.2 ⟨X, hX, hbX⟩) (hsub hbX) (z := b.2) (by simp))
   have h₁ := hlink.expU_move b (bondsIn_mono hsub₂ hb)
   rw [hχ₀, Complex.ofReal_zero, zero_smul, smul_zero, expU_zero, one_mul, hJ] at h₁
   rw [h₁]
@@ -146,11 +146,13 @@ private theorem exists_box_isUnitBoundAt (hY : Cubes.IsUnionOfComponents 𝒳 Y�
   have hbox' {z} (hz : dinf x z ≤ C.L ^ h + 2) := hbox z (by rw [mul_assoc]; omega)
   have hxX := hbox' (z := x) (by simp)
   have hsubX := (h𝒳 X hX).treatedBox_subset_unionSites
-  have hXY : X ⊆ Y₂ := hY.subset_of_mem_unionSites hX (hsubX hxX.1) (mem_sdiff.1 hx).1
+  have hXY : X ⊆ Y₂ := hY.subset_of_mem_unionSites hX (hsubX hxX.1) (mem_sdiff.1 (mem_inter.1 hx).1).1
   have hsc : (𝔖₂).D.toDomSeq.sc x = h := h𝒳.sc_chainOldSeq_eq hL hxX.2 fun hx₁ ↦
-    (mem_sdiff.1 hx).2 (chainNbhd_mono one_le_two hx₁)
+    (mem_sdiff.1 (mem_inter.1 hx).1).2 (chainNbhd_mono one_le_two hx₁)
   have hsub₂ : ℓ.treatedBox P.toOperationParams X ⊆ (𝔖₂).X :=
-    (hsubX.trans (CubeGrid.unionSites_mono hXY)).trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
+    subset_inter ((hsubX.trans (CubeGrid.unionSites_mono hXY)).trans
+      ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)) fun _ hz ↦
+        mem_union_right _ (mem_treatedRegion.2 ⟨X, hX, hsubX hz⟩)
   have hXY' : X ⊆ Y := unionSites_subset_unionSites.1 ((unionSites_mono hXY).trans
     ((CubeGrid.subset_enlargeSites _ 1 _).trans hY₂))
   have hin (z) (hz : d1 x z ≤ C.L ^ h) : IsInnerSite (ℓ.treatedBox P.toOperationParams X) z :=
@@ -293,7 +295,7 @@ theorem secondFrameForm_eq_zero_of_mul_norm_le (h1 : 1 ≤ P.oldOrder n) (hn : P
   have hbX : (μ, x) ∈ bondsIn (ℓ.treatedBox P.toOperationParams X) :=
     mem_bondsIn.2 ⟨hxX.1, (hbox (x + unit _ μ) (by have := dinf_self_add_unit x μ; omega)).1⟩
   have hXY := hY.subset_of_mem_unionSites hX ((h𝒳 X hX).treatedBox_subset_unionSites hxX.1)
-    (mem_sdiff.1 hx).1
+    (mem_sdiff.1 (mem_inter.1 hx).1).1
   -- the bond lies in the layer `0` of the sequence of the link, and not of the old sequence
   have hΩ' {z : Site C.size}
       (hz : z ∈ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) 𝔫.toBoundaryParams.M₁) :
@@ -305,12 +307,12 @@ theorem secondFrameForm_eq_zero_of_mul_norm_le (h1 : 1 ≤ P.oldOrder n) (hn : P
         ((dinf_comm w z).trans_le hzw)) hw
   have hΩ : x ∈ (𝔖₂).D.Ω 1 :=
     (𝔖₂).D.Ω_anti h1 (h𝒳.chainCollar_subset_chainOldΩ (mem_chainCollar.2
-      ⟨hxX.2, fun hx₁ ↦ (mem_sdiff.1 hx).2 (chainNbhd_mono one_le_two hx₁)⟩))
+      ⟨hxX.2, fun hx₁ ↦ (mem_sdiff.1 (mem_inter.1 hx).1).2 (chainNbhd_mono one_le_two hx₁)⟩))
   have hlay := DomainSeq.mem_layerBonds_zero_cast_iff.2 ⟨hΩ' hb₁, hΩ' hb₂⟩
   have hwith : (μ, x.cast C.cellNum_zero.symm) ∈ C.bondsWithin 0 (Nat.zero_le _) (𝔖₂).Y :=
     Scales.mem_bondsWithin.2 ⟨by convert hx; exact C.centre_cells_zero_cast x,
       by convert hx'; exact C.centre_cells_zero_cast_add_unit x μ⟩
-  have hxY := (mem_sdiff.1 hx).1
+  have hxY := (mem_sdiff.1 (mem_inter.1 hx).1).1
   have hSb {z : Site C.size} (hz : dinf x z ≤ 1) :
       z ∉ (𝔖₂).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y₂) :=
     h𝒳.notMem_boundarySites_of_dinf_le hY

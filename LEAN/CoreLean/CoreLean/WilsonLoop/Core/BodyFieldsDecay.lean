@@ -169,7 +169,7 @@ theorem spacing_mul_norm_le_of_real_frame (hX : X ∈ 𝒳) (hM : 3 ≤ C.M) {k 
     (h𝔉 : ∀ b ∈ bondsIn (ℓ.bodyDomain X (k + 1) \ (C.pi n ℓ.ord_le).unionSites X),
       𝔉.pairConfig b.1 b.2 ∈ G.carrier) {β δ K : ℝ} {H : Form1 N C.size}
     (hH : ∀ {U : GField G C.size} {V' : Finset (Site C.size)}, 𝔉.IsOverOn D U.toConfig 0 0 V' →
-      (∀ z ∈ ℓ.bodyDomain X k \ ℓ.componentNbhd X 1, ∀ x,
+      (∀ z ∈ ℓ.bodyDomain X k \ ℓ.componentNbhd X 1, D.toDomSeq.sc z ≠ 0 → ∀ x,
         dinf z x ≤ C.L ^ D.toDomSeq.sc z + 1 → x ∈ V') →
       (LocalisedSetting.ofSeq D).UnitDecaysFrom (h𝒳.chainNewSeq hL)
         (ℓ.bodyDomain X k \ ℓ.componentNbhd X 1) (ℓ.treatedRegion 𝒳) β δ K U.toConfig
@@ -196,7 +196,7 @@ theorem spacing_mul_norm_le_of_real_frame (hX : X ∈ 𝒳) (hM : 3 ≤ C.M) {k 
   intro b hb
   exact h𝒳.spacing_mul_norm_le_of_unitDecaysFrom hX h𝒳.chainNewSeq_Ω_succ hD hk hΩ subset_rfl
     (fun x hx ↦ inv_mem (hg x (bodyDomain_mono (Nat.le_succ k) (mem_sdiff.1 hx).1)))
-    (hH hU fun z hz x hx ↦ mem_siteNbhd.2 ⟨z, hz, by
+    (hH hU fun z hz _ x hx ↦ mem_siteNbhd.2 ⟨z, hz, by
       rw [dinf_comm]
       exact hx.trans (Nat.succ_le_succ (Nat.pow_le_pow_right C.L_pos (hsc z)))⟩) hb
 

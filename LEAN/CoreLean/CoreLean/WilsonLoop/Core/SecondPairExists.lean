@@ -155,13 +155,10 @@ variable [CompactSpace G.carrier] {h𝒳 : ℓ.AreSmallOld P.toOperationParams �
 
 /-- **The number `ς` of `eq:second-smallness`** (Core) is at least `t + τ₀ + t_Λ`. -/
 theorem IsSecondArgument.add_le
-    (h : h𝒳.IsSecondArgument hL 𝔫 R s ν Y Y₂ z Zr₂ Z t τ₀ tΛ ϑ e₃ ς B g₀ 𝔄 A k₃)
-    (hY : Y.Nonempty) : t + τ₀ + tΛ + (ϑ + e₃) ≤ ς := by
-  obtain ⟨m₃, m₂, hm₃, hm₂, -, hle⟩ := h.exists_le
-  obtain ⟨x, hx⟩ := CubeGrid.unionSites_nonempty.2 hY
-  have := (add_nonneg LocalisedSetting.weightedUnitNorm_nonneg
-    LocalisedSetting.unitNormOn_nonneg).trans (hm₃ x hx)
-  linarith
+    (h : h𝒳.IsSecondArgument hL 𝔫 R s ν Y Y₂ z Zr₂ Z t τ₀ tΛ ϑ e₃ ς B g₀ 𝔄 A k₃) :
+    t + τ₀ + tΛ + (ϑ + e₃) ≤ ς := by
+  obtain ⟨m₃, m₂, -, hm₃₀, hm₂₀, -, hle⟩ := h.exists_le
+  linarith only [hm₃₀, hm₂₀, hle]
 
 /-- The setting of the first link. -/
 local notation "𝔖₃" =>
@@ -217,7 +214,6 @@ theorem isSecondPairFrame [ConnectedSpace G.carrier] {Wp : Finset (Site C.size)}
   have hYc := hdom.second.nonempty
   have hY := hdom.second.subset_of_nonempty_inter
   have hYY := hdom.enlargeSites_subset
-  have hYne := hdom.first.nonempty
   have heMc := 𝔫.one_le_eMc
   have hB := hA₂.isFlowBase.isBaseRep
   have hB₃ := hA.isFlowBase.isBaseRep
@@ -257,11 +253,9 @@ theorem isSecondPairFrame [ConnectedSpace G.carrier] {Wp : Finset (Site C.size)}
     linarith
   have hKP : 22000000 * (N * P₃) ≤ K := by linarith
   have hKD : 22000000 * (N * D) ≤ K := by linarith
-  -- the numbers of the pair, if the domain is not empty
-  obtain ⟨x₀, hx₀⟩ := CubeGrid.unionSites_nonempty.2 hYne
-  have hτ₀ : 0 ≤ τ₀ := (unitNorm_nonneg (DomainSeq.spacingAt_pos _ _).le).trans
-    (hB₃.unitNorm_le x₀ hx₀)
-  have hle := hA₂.add_le hYne
+  -- the numbers of the pair
+  have hτ₀ : 0 ≤ τ₀ := hA.nonneg
+  have hle := hA₂.add_le
   have num {x} (hx : x ∈ (𝔖₂).Y) : 0 ≤ t ∧
       0 ≤ (𝔖₂).linkSource ν.rate β ((U₂).extend 1).toConfig 𝒜 E x ∧
       (0 ≤ ς ∧ tΛ ≤ ς ∧ τ₀ ≤ C₂₈ * ς ∧ ς ≤ C₂₈ * ς ∧ N * ς ≤ 1 / 200000 ∧
@@ -351,7 +345,7 @@ theorem isSecondPairFrame [ConnectedSpace G.carrier] {Wp : Finset (Site C.size)}
     form_mem := fun b hb ↦ (hpair b hb).2
     field_eq_one := fun b hb hW ↦ secondFrameField_eq_one h𝒳 hL 𝔫.toBoundaryParams.eMc_add_two_le
       hY hv hθ' (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by norm_num)))
-      (bondsIn_mono sdiff_subset hb) hW
+      (bondsIn_mono (inter_subset_left.trans sdiff_subset) hb) hW
     form_eq_zero := fun b hb hb₁ hb₂ ↦ by
       have hx := (mem_bondsIn.1 hb).1
       exact secondFrameForm_eq_zero h1 hn hYc hY hYY hχ harg hlink hfl rfl hv hθ hθ' hM₁ h𝔄

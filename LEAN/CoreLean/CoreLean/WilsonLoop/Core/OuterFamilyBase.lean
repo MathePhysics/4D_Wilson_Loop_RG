@@ -57,22 +57,32 @@ theorem ExplicitConditions.outerArgumentChart {C : CubeSystem} {hD₀ : C.eM ≤
     (hw : EqOnBondsIn (C.bondCells hi d) W Ub)
     (hu : EqOnBondsIn (C.bondCells hi d) V.toConfig U)
     (hcell : ∀ a ∈ bondsIn (C.bondCells hi d),
-      a.2.cast D₀.size_eq_N0 ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet D₀.toSeqDom Y) a.1 ∧
-      ∃ m, InLayer D₀.toSeqDom Ω n m (a.2.cast D₀.size_eq_N0) ∧ i ≤ m + 1) :
+      (a.2.cast D₀.size_eq_N0 ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet D₀.toSeqDom Y) a.1 ∧
+      ∃ m, InLayer D₀.toSeqDom Ω n m (a.2.cast D₀.size_eq_N0) ∧ i ≤ m + 1) ∨ Ub a.1 a.2 = U a.1 a.2) :
     IsBaseStepChart (S := C.toScales) hi d V (fun _ ↦ 1) W
       (C.L * outerArgumentRadius θ b n ρ₁) := by
   have hq : 0 ≤ outerArgumentRadius θ b n ρ₁ := le_max_left _ _
+  -- the form is zero on the bonds on which the argument is the gauge field
+  classical
+  obtain ⟨F₀, hF₀⟩ : ∃ F₀ : Form1 N C.size, ∀ μ x, F₀ μ x = if Ub μ x = U μ x then 0 else F μ x := ⟨_, fun _ _ ↦ rfl⟩
   refine IsBaseStepChart.of_form (S := C.toScales) (hi := hi) (b := d) (U := V)
-    (F := F) (W := W) hG ?_ (by positivity) ?_
+    (F := F₀) (W := W) hG ?_ (by positivity) ?_
   · intro a ha
+    by_cases hau : Ub a.1 a.2 = U a.1 a.2
+    · rw [hw a ha, expMul, hu a ha, hF₀, ite_eq_left hau, hau, smul_zero, expU_zero, one_mul]
+    have hcell' := (hcell a ha).resolve_right hau
     have he : Ub.cast D₀.size_eq_N0 a.1 (a.2.cast D₀.size_eq_N0) =
         expU ((Complex.I * aC D₀.toSeqDom) • Form1.cast D₀.size_eq_N0 F a.1 (a.2.cast D₀.size_eq_N0)) *
-          U.cast D₀.size_eq_N0 a.1 (a.2.cast D₀.size_eq_N0) := h.rep _ _ (hcell a ha).1
+          U.cast D₀.size_eq_N0 a.1 (a.2.cast D₀.size_eq_N0) := h.rep _ _ hcell'.1
     rw [Config.cast_apply_cast, Config.cast_apply_cast, Form1.cast_apply_cast, D₀.aC_toSeqDom] at he
-    rw [hw a ha, expMul, hu a ha]
+    rw [hw a ha, expMul, hu a ha, hF₀, ite_eq_right hau]
     exact he
   intro a ha
-  rcases hcell a ha with ⟨hb, m, hm, him⟩
+  by_cases hau : Ub a.1 a.2 = U a.1 a.2
+  · rw [hF₀, ite_eq_left hau, norm_zero, mul_zero]
+    exact ⟨(G.lieCSubmodule hG).zero_mem, mul_nonneg (Nat.cast_nonneg _) hq⟩
+  rw [hF₀, ite_eq_right hau]
+  rcases (hcell a ha).resolve_right hau with ⟨hb, m, hm, him⟩
   have hf : Form1.cast D₀.size_eq_N0 F a.1 (a.2.cast D₀.size_eq_N0) ∈ G.lieC :=
     h.form_mem _ _ hb
   rw [Form1.cast_apply_cast] at hf
@@ -99,16 +109,16 @@ theorem HasSupportMovedMinimiser.exists_outerBase
         ⦃Y₁ Y₂ Y₃ : Finset (Site C'.size)⦄,
       (∃ hg, (C'.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) →
       ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃Z₀ : MinimiserCentre G C'.toScales⦄ ⦃V₀ : Data G C'.toScales⦄ ⦃ε : ℝ⦄, 0 ≤ ε → ε ≤ c →
-      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.supportPlus)
+      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.linkSupport)
         (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
-      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ ℓ.supportPlus)
+      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ ℓ.linkSupport)
         𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε
         (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data
         (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z) →
       IsRegularData 𝔫.cubeTest.hr (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁)
-        (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) V₀ ε →
+        (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) V₀ ε →
       (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG
-        (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))
+        (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))
         𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε V₀ Z₀ →
       ∀ ⦃A' : ℂ → ℓ.ChainArguments N⦄ ⦃h : Site C'.size → G.carrier⦄ ⦃α θ b s Cfl cg Kg η : ℝ⦄
         ⦃ρ₁ : ℕ → ℝ⦄,
@@ -119,8 +129,8 @@ theorem HasSupportMovedMinimiser.exists_outerBase
       A * (136 + 1539 * B) * t ≤ ε →
     let D := ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁
     let D' := h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁
-    let T := Y₁ ∩ ℓ.supportPlus
-    let T' := Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)
+    let T := Y₁ ∩ ℓ.linkSupport
+    let T' := Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)
     D.AveragesAgree 𝔫.cubeTest.hr T Z.field₂ →
     (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), ∀ b ∈ D.layerBonds i hi ∩ C'.bondsWithin i hi T,
       C'.PlaqLeOnBlocks hi b Z.base α ∧
@@ -128,7 +138,7 @@ theorem HasSupportMovedMinimiser.exists_outerBase
         ∃ u : Site C'.size → G.carrier,
           IsBaseStepChart (S := C'.toScales) hi b Z.base u Z.field₂.toConfig t ∧
           IsBaseStepChart (S := C'.toScales) hi b Z.base u (ℓ.toDomainSeq.gaugedMove (A' (y * Complex.I)).form₁
-            (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z (A' (y * Complex.I)))) t) ∧
+            (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z (A' (y * Complex.I)))) t) ∧
       (b ∈ ℓ.toDomainSeq.layerBonds i hi →
         b ∉ C'.bondsMeeting i hi (ℓ.chainNbhd P (ℓ.componentsIn 𝒳 Y₁) 1) →
         (∀ X ∈ ℓ.componentsIn 𝒳 Y₁, b ∈ C'.bondsWithin i hi (ℓ.componentInterior X) →
@@ -148,9 +158,9 @@ theorem HasSupportMovedMinimiser.exists_outerBase
         ⦃U : Config N C'.size⦄ ⦃W : ℂ → Config N C'.size⦄ ⦃u q : Site C'.size → G.carrier⦄
         ⦃w k₂ : ℂ → Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ⦄,
       (∀ l ≤ n, Λ l ⊆ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).Ω l) →
-      X ⊆ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) →
+      X ⊆ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) →
       EqOnBondsIn X U (Z₀.field.toConfig.gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) →
-      (∀ y ∈ Set.Icc (-1 : ℝ) 1, EqOnBondsIn X (h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z (A' (y * Complex.I))) ((W (y * Complex.I)).gauge (w (y * Complex.I)))) →
+      (∀ y ∈ Set.Icc (-1 : ℝ) 1, EqOnBondsIn X (h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₁ Y₂ Y₃ Z (A' (y * Complex.I))) ((W (y * Complex.I)).gauge (w (y * Complex.I)))) →
       (∀ x ∈ X, q x * u x = h (bc (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).toDomSeq x)) →
       ∀ ⦃κ : Site C'.size → ℝ⦄,
       (∀ x ∈ X, κ x ≤ s) →

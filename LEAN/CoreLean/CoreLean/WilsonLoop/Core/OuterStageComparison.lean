@@ -51,12 +51,12 @@ theorem Label.IsSmallOld.mem_boxBonds_of_centre_mem {N : ℕ} {G : GaugeGroup N}
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-- **The last stage of a component against the second configuration, for an operation** (Core, `prop:third-configuration`): for small couplings the configuration `c^{(N)}_X` is on `X ∩ W⁺` outside `𝒲₂` a smooth move of the second configuration in a gauge `g`, which is `1` beyond `5M_c a_h` of `𝒲₂` and of the size
+/-- **The last stage of a component against the second configuration, for an operation** (Core, `prop:third-configuration`): for small couplings the configuration `c^{(N)}_X` is on `X ∩ W'` outside `𝒲₂` a smooth move of the second configuration in a gauge `g`, which is `1` beyond `5M_c a_h` of `𝒲₂` and of the size
 `D(ε_n + (a_h/a_n)ρ_{0,n})`. The size `κ` of the move is `D(ε_n + ρ_{0,n})` within the component, and in the unit of the label at most `β2^{-(n-i)}ρ_{0,i} + Dε_n`. -/
 theorem forSmall_stageComparison [ConnectedSpace G.carrier] (B : OperationBase G) {β : OperationConstants G B → ℝ} (hβ : ∀ K, 0 < β K) : ∃ D : OperationConstants G B → ℝ, (∀ K, 0 < D K) ∧ ForSmallOperations B fun {K _ _ _ _ a C n} S ↦ S.SecondLink →
     ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ X (hX : X ∈ S.ξ.treated), (C.pi S.n S.ℓ.ord_le).unionSites X ⊆ S.D.Y₁ → ∃ (g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (κ : Site C.size → ℝ) (𝔡 : Form1 N C.size) (k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
       (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ D K * (a.ε n + C.spacing S.old / C.spacing n * S.Φ.ρ.ρ₀ n) ∧ g x = expU (Complex.I • l)) ∧ (∀ x ∉ siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (5 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old)), g x = 1) ∧
-      (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)).IsSmoothLayerMove G ((C.pi S.n S.ℓ.ord_le).unionSites X ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.supportPlus))
+      (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)).IsSmoothLayerMove G ((C.pi S.n S.ℓ.ord_le).unionSites X ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport))
         ((S.config₂ (y * Complex.I)).gauge ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)).cellGauge g)) κ 𝔡 k
         ((S.A.h𝒳 X hX).pairLabelConfig S.A.hL S.A.𝔫 (S.A.centre.label X) ((S.A.h𝒳 X hX).lastStageData S.A.hL S.A.𝔫 (C.complexAverages (S.v (y * Complex.I)).F.pairConfig n)
           (S.ℓ.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (S.v (y * Complex.I)).F.pairConfig n)) ((S.v (y * Complex.I)).f X).box ((S.v (y * Complex.I)).f X).old.toComplex) (((S.v (y * Complex.I)).f X).starForms S.ℓ X) S.ops.depth) ∧
@@ -315,9 +315,9 @@ theorem forSmall_stageComparison [ConnectedSpace G.carrier] (B : OperationBase G
       exact (h₃.of_common B.hG h₁ (by linarith only [hx, hμs])).mono subset_rfl (by linarith only [hnearb i hih hh₁])
   -- the averages of the last stage and of the second link
   obtain ⟨V', hV', hV'₁, hV'₂⟩ := Hav L X hX hXY
-  obtain ⟨U₀, Bf, -, hch, -⟩ := Hch L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.setting₂.X) rfl
-  have hchart : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).layerBonds i hi ∩ C.bondsWithin i hi (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.supportPlus))) ((S.A.h𝒳.secondLink S.A.𝔫.toBoundaryParams S.A.hL S.centre).data.toComplex i) (η K)
-      (outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.ℓ.pairCutData S.ops S.ξ.treated (S.args z).cutReference (S.v z).F.pairConfig) (S.args z).form₂ (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.supportPlus S.Y₃ S.centre (S.args z)) i) := by
+  obtain ⟨U₀, Bf, -, hch, -⟩ := Hch L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.pairSites₂) rfl
+  have hchart : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).layerBonds i hi ∩ C.bondsWithin i hi (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport))) ((S.A.h𝒳.secondLink S.A.𝔫.toBoundaryParams S.A.hL S.centre).data.toComplex i) (η K)
+      (outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.ℓ.pairCutData S.ops S.ξ.treated (S.args z).cutReference (S.v z).F.pairConfig) (S.args z).form₂ (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre (S.args z)) i) := by
     rw [hz]
     exact hch y hy
   have hlast : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((hXs'.stageLocalSeq S.A.hL S.A.𝔫 S.ops.depth).layerBonds i hi) ((S.A.centre.label X).data.toComplex i) (η K) (hXs'.lastStageData S.A.hL S.A.𝔫 (C.complexAverages (S.v z).F.pairConfig n) V₀ ((S.v z).f X).box ((S.v z).f X).old.toComplex i) := fun i hi ↦ by
@@ -414,7 +414,7 @@ theorem forSmall_stageComparison [ConnectedSpace G.carrier] (B : OperationBase G
   obtain ⟨κ, hκ, hκbox, hκrim, hκint⟩ := hwgt X hX
   obtain ⟨D', hD'⟩ : ∃ D', D' = S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X) := ⟨_, rfl⟩
   rw [← hD'] at hcmp hκbox hκrim hκint ⊢
-  obtain ⟨𝔡, k, hmove⟩ : ∃ (𝔡 : Form1 N C.size) (k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ), D'.IsSmoothLayerMove G ((C.pi S.n S.ℓ.ord_le).unionSites X ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.supportPlus)) ((S.config₂ z).gauge (D'.cellGauge g)) (fun x ↦ C₀ * κ x) 𝔡 k
+  obtain ⟨𝔡, k, hmove⟩ : ∃ (𝔡 : Form1 N C.size) (k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ), D'.IsSmoothLayerMove G ((C.pi S.n S.ℓ.ord_le).unionSites X ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) ((S.config₂ z).gauge (D'.cellGauge g)) (fun x ↦ C₀ * κ x) 𝔡 k
       (hXs'.pairLabelConfig S.A.hL S.A.𝔫 (S.A.centre.label X) (hXs'.lastStageData S.A.hL S.A.𝔫 (C.complexAverages (S.v z).F.pairConfig n) V₀ ((S.v z).f X).box ((S.v z).f X).old.toComplex) (((S.v z).f X).starForms S.ℓ X) S.ops.depth) := by
     refine hcmp (κ := κ) (fun x _ ↦ hκ x) fun x hx i hi b hb ↦ ?_
     obtain ⟨hbl, hbW⟩ := mem_inter.1 hb

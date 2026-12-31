@@ -302,7 +302,7 @@ theorem componentAttachments : True := by
   -- (lem:reference-field(i)), and its averages are a regular centre on the smaller sequences
   have _ := @MinimiserConstants.eventually_exists_isLocalReferenceConstants
   have _ := @MinimiserConstants.IsLocalReferenceConstants.isReferenceField_axialMinimiser
-  have _ := @LocalisedSetting.IsRefinement.siteNbhd_subset_X
+  have _ := @DomainSeq.isRefinement_withSets
   have _ := @Label.RChoice.ChainHyp.isRegularCentre_averages_of_support
   -- the conditions of the two configurations on the centre field hold at the new background, given
   -- lem:local-reference(i) and the gauge of the box (prop:first-configuration,

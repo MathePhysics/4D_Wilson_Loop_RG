@@ -12,7 +12,7 @@ condition of `eq:base`.  The second condition is one on the current, which the m
 
 ## Main statements
 
-* `IsBaseForm.exists_isBaseRep`: **the form of the base of a pair is one of a base in the setting of a chain**.
+* `IsBaseForm.isBaseRep`: **the form of the base of a pair is one of a base in the setting of a chain**.
 -/
 
 @[expose] public section
@@ -39,12 +39,13 @@ theorem IsBaseForm.differences_of_cast {S : SeqDom} {β : ℝ} {Ω : ℕ → Set
   exact ⟨h.form_grad, h.form_holder⟩
 
 /-- **The form of the base of a pair is one of a base in the setting of a chain** (Core, `eq:base`, `prop:membership-through`): let the base `W` over the gauge field `U` with values in `G` have on `X₀` the form `B` with the bounds `t_i ≤ t̄` in the layers of a label, and let the units of the given
-sequence of the setting `𝔖` on `X ⊆ X₀` be at most those of the label at the sites of `Y`.  If the current of `W` satisfies the second condition of `eq:base` with `τ ≥ 4t̄`, then `W` is a base with the constant `τ`, and its form is `B` on the bonds of `X`. -/
-theorem IsBaseForm.exists_isBaseRep {S : Scales} {e₀ : ℕ} {he₀ : e₀ ≤ S.mT} {R₀ : ℕ} [NeZero R₀] (D₀ : DomainSeq S e₀ he₀ R₀) {hG : G.LieInput} {βd tb τ : ℝ} (hβ : 0 ≤ (1 + βd) / 2) {Ω : ℕ → Set (Tor (ellT D₀.toSeqDom.L D₀.toSeqDom.mT))} {j : ℕ} {X₀ : Finset (Site S.size)} {t : ℕ → ℝ}
+sequence of the setting `𝔖` be at most those of the label at the sites of `Y`.  Outside `X₀` let `W` be `U`, and let every site of `Y` whose unit cube does not lie in `X₀` be one of the layer zero.  If the current of `W` satisfies the second condition of `eq:base` with `τ ≥ 4t̄`, then `W` is a base
+with the constant `τ`, and its form is `B` on the bonds of `X₀` and zero elsewhere. -/
+theorem IsBaseForm.isBaseRep {S : Scales} {e₀ : ℕ} {he₀ : e₀ ≤ S.mT} {R₀ : ℕ} [NeZero R₀] (D₀ : DomainSeq S e₀ he₀ R₀) {hG : G.LieInput} {βd tb τ : ℝ} (hβ : 0 ≤ (1 + βd) / 2) {Ω : ℕ → Set (Tor (ellT D₀.toSeqDom.L D₀.toSeqDom.mT))} {j : ℕ} {X₀ : Finset (Site S.size)} {t : ℕ → ℝ}
     {W U : Config N S.size} {B : Form1 N S.size} (h : IsBaseForm G ((1 + βd) / 2) Ω j (S.toTorus X₀) t (W.cast D₀.size_eq_N0) (U.cast D₀.size_eq_N0) (Form1.cast D₀.size_eq_N0 B)) (h0 : Ω 0 = Set.univ) (htb : 0 ≤ tb) (ht : ∀ i ≤ j, t i ≤ tb) (hU : IsGField G U)
-    {e e' R R' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} (𝔖 : LocalisedSetting he R he' R') (hX : 𝔖.X ⊆ X₀) (hlay : ∀ x ∈ 𝔖.Y, ∀ i, InLayer D₀.toSeqDom Ω j i (x.cast D₀.size_eq_N0) → 𝔖.D.toDomSeq.sc x ≤ i) (hτ : 4 * tb ≤ τ)
+    {e e' R R' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} (𝔖 : LocalisedSetting he R he' R') (hX : ∀ x ∈ 𝔖.Y, 𝔖.D.toDomSeq.sc x = 0 ∨ 𝔖.D.unitCube x ⊆ X₀) (hoff : ∀ b ∈ bondsIn 𝔖.X, b ∉ bondsIn X₀ → W b.1 b.2 = U b.1 b.2) (hlay : ∀ x ∈ 𝔖.Y, ∀ i, InLayer D₀.toSeqDom Ω j i (x.cast D₀.size_eq_N0) → 𝔖.D.toDomSeq.sc x ≤ i) (hτ : 4 * tb ≤ τ)
     (hJ : ∀ x ∈ 𝔖.Y, 𝔖.D'.spacingAt x ^ 3 * ‖fun μ ↦ current (S.spacing 0 : ℂ) hG W μ x‖ ≤ τ) :
-    ∃ A : Form1 N S.size, (∀ b ∈ bondsIn 𝔖.X, A b.1 b.2 = B b.1 b.2) ∧ IsBaseRep 𝔖 hG βd τ U A W := by
+    IsBaseRep 𝔖 hG βd τ U (fun μ x ↦ if (μ, x) ∈ bondsIn X₀ then B μ x else 0) W := by
   classical
   have hXt := D₀.ef_preimage_toTorus X₀
   obtain ⟨hgrad, hhol⟩ := h.differences_of_cast D₀.size_eq_N0
@@ -54,25 +55,27 @@ theorem IsBaseForm.exists_isBaseRep {S : Scales} {e₀ : ℕ} {he₀ : e₀ ≤ 
   have hlayer (x : Site S.size) : ∃ i, InLayer D₀.toSeqDom Ω j i (x.cast D₀.size_eq_N0) := (exists_inLayer h0 j _).imp fun _ h ↦ h.1
   have hs (i : ℕ) := S.spacing_pos i
   have hAd {V : (Matrix (Fin N) (Fin N) ℂ)ˣ} (hV : (V : Matrix (Fin N) (Fin N) ℂ) ∈ Matrix.unitaryGroup (Fin N) ℂ) (Z : Matrix (Fin N) (Fin N) ℂ) : ‖Ad V Z‖ = ‖Z‖ := RelativeAverage.norm_AdL_apply hV Z
-  -- the values of the form at the bonds of `X`
-  have hval {μ : Fin 4} {x : Site S.size} (hb : (μ, x) ∈ bondsIn 𝔖.X) {i : ℕ} (hi : InLayer D₀.toSeqDom Ω j i (x.cast D₀.size_eq_N0)) : S.spacing i * ‖B μ x‖ ≤ tb := by
-    have h₁ := h.form_sup i _ hi μ ((cast_mem_bondsOf_fineSet_iff hXt).2 (bondsIn_mono hX hb))
+  -- the values of the form at the bonds of `X₀`
+  have hval {μ : Fin 4} {x : Site S.size} (hb : (μ, x) ∈ bondsIn X₀) {i : ℕ} (hi : InLayer D₀.toSeqDom Ω j i (x.cast D₀.size_eq_N0)) : S.spacing i * ‖B μ x‖ ≤ tb := by
+    have h₁ := h.form_sup i _ hi μ ((cast_mem_bondsOf_fineSet_iff hXt).2 hb)
     rw [Form1.cast_apply_cast, D₀.sp_toSeqDom] at h₁
     exact h₁.trans (ht i hi.le)
   -- the form, continued by zero
-  obtain ⟨A, hA⟩ : ∃ A : Form1 N S.size, ∀ μ x, A μ x = if (μ, x) ∈ bondsIn 𝔖.X then B μ x else 0 := ⟨fun μ x ↦ if (μ, x) ∈ bondsIn 𝔖.X then B μ x else 0, fun _ _ ↦ rfl⟩
-  have hAB {μ : Fin 4} {x : Site S.size} (hb : (μ, x) ∈ bondsIn 𝔖.X) : A μ x = B μ x := by rw [hA, ite_eq_left hb]
-  have hgAB {μ ν : Fin 4} {x : Site S.size} (hc : plaqCorners x μ ν ⊆ 𝔖.X) : gradU (S.spacing 0 : ℂ) U A (μ, ν) x = gradU (S.spacing 0 : ℂ) U B (μ, ν) x := by
-    have h₁ : (ν, x) ∈ bondsIn 𝔖.X := mem_bondsIn.2 ⟨hc (by simp [plaqCorners]), hc (by simp [plaqCorners])⟩
-    have h₂ : (ν, x + unit S.size μ) ∈ bondsIn 𝔖.X := mem_bondsIn.2 ⟨hc (by simp [plaqCorners]), hc (by simp [plaqCorners])⟩
+  obtain ⟨A, hA⟩ : ∃ A : Form1 N S.size, A = fun μ x ↦ if (μ, x) ∈ bondsIn X₀ then B μ x else 0 := ⟨_, rfl⟩
+  rw [← hA]
+  have hAB {μ : Fin 4} {x : Site S.size} (hb : (μ, x) ∈ bondsIn X₀) : A μ x = B μ x := by rw [hA]; exact ite_eq_left hb
+  have hA0 {μ : Fin 4} {x : Site S.size} (hb : (μ, x) ∉ bondsIn X₀) : A μ x = 0 := by rw [hA]; exact ite_eq_right hb
+  have hgAB {μ ν : Fin 4} {x : Site S.size} (hc : plaqCorners x μ ν ⊆ X₀) : gradU (S.spacing 0 : ℂ) U A (μ, ν) x = gradU (S.spacing 0 : ℂ) U B (μ, ν) x := by
+    have h₁ : (ν, x) ∈ bondsIn X₀ := mem_bondsIn.2 ⟨hc (by simp [plaqCorners]), hc (by simp [plaqCorners])⟩
+    have h₂ : (ν, x + unit S.size μ) ∈ bondsIn X₀ := mem_bondsIn.2 ⟨hc (by simp [plaqCorners]), hc (by simp [plaqCorners])⟩
     simp only [gradU, Dfw, hAB h₁, hAB h₂]
   -- the first differences in the unit `a₀`, at every site
   have hA₀ (μ : Fin 4) (x : Site S.size) : S.spacing 0 * ‖A μ x‖ ≤ tb := by
-    by_cases hb : (μ, x) ∈ bondsIn 𝔖.X
+    by_cases hb : (μ, x) ∈ bondsIn X₀
     · obtain ⟨i, hi⟩ := hlayer x
       rw [hAB hb]
       exact (mul_le_mul_of_nonneg_right (S.spacing_monotone (Nat.zero_le i)) (norm_nonneg _)).trans (hval hb hi)
-    · rw [hA, ite_eq_right hb, norm_zero, mul_zero]
+    · rw [hA0 hb, norm_zero, mul_zero]
       exact htb
   have hg₀ (q : Fin 4 × Fin 4) (x : Site S.size) : S.spacing 0 ^ 2 * ‖gradU (S.spacing 0 : ℂ) U A q x‖ ≤ 2 * tb := by
     have h₁ : ‖gradU (S.spacing 0 : ℂ) U A q x‖ ≤ (S.spacing 0)⁻¹ * (‖A q.2 (x + unit _ q.1)‖ + ‖A q.2 x‖) := by
@@ -83,37 +86,55 @@ theorem IsBaseForm.exists_isBaseRep {S : Scales} {e₀ : ℕ} {he₀ : e₀ ≤ 
       field_simp [(hs 0).ne']
     linarith only [h₂, hA₀ q.2 (x + unit _ q.1), hA₀ q.2 x]
   -- the corners of the plaquettes at the sites of the unit cube
-  have hcor {x : Site S.size} (hx : x ∈ 𝔖.Y) {z : Site S.size} {l : ℕ} (hz : dinf z x ≤ l) (hl : l + 2 ≤ 2 * S.L ^ 𝔖.D.toDomSeq.sc x) (μ ν : Fin 4) : plaqCorners z μ ν ⊆ 𝔖.X := fun y hy ↦ by
-    refine 𝔖.unitCube_subset x hx ((DomainSeq.mem_unitCube 𝔖.D).2 ?_)
+  have hcor {x : Site S.size} (hx : 𝔖.D.unitCube x ⊆ X₀) {z : Site S.size} {l : ℕ} (hz : dinf z x ≤ l) (hl : l + 2 ≤ 2 * S.L ^ 𝔖.D.toDomSeq.sc x) (μ ν : Fin 4) : plaqCorners z μ ν ⊆ X₀ := fun y hy ↦ by
+    refine hx ((DomainSeq.mem_unitCube 𝔖.D).2 ?_)
     have h₁ (w : Site S.size) (κ : Fin 4) : dinf (w + unit _ κ) x ≤ 1 + dinf w x := (dinf_triangle _ w _).trans (Nat.add_le_add_right (dinf_add_unit w κ) _)
     have h₂ := h₁ z μ
     have h₃ := h₁ z ν
     have h₄ := h₁ (z + unit _ μ) ν
     simp only [plaqCorners, mem_insert, mem_singleton] at hy
     rcases hy with rfl | rfl | rfl | rfl <;> omega
-  have hself {x : Site S.size} (hx : x ∈ 𝔖.Y) (μ ν : Fin 4) : plaqCorners x μ ν ⊆ 𝔖.X := hcor hx (l := 0) (by rw [dinf_self]) (by have := Nat.one_le_pow (𝔖.D.toDomSeq.sc x) S.L S.L_pos; omega) μ ν
-  refine ⟨A, fun b hb ↦ hAB hb, fun b hb ↦ ?_, fun b hb ↦ ?_, fun x hx ↦ ?_, hJ, fun x hx z hz γ hγ hd ↦ ?_⟩
-  · have h₁ := h.rep b.1 _ ((cast_mem_bondsOf_fineSet_iff hXt).2 (bondsIn_mono hX hb))
+  have hself {x : Site S.size} (hx : 𝔖.D.unitCube x ⊆ X₀) (μ ν : Fin 4) : plaqCorners x μ ν ⊆ X₀ := hcor hx (l := 0) (by rw [dinf_self]) (by have := Nat.one_le_pow (𝔖.D.toDomSeq.sc x) S.L S.L_pos; omega) μ ν
+  refine ⟨fun b hb ↦ ?_, fun b hb ↦ ?_, fun x hx ↦ ?_, hJ, fun x hx z hz γ hγ hd ↦ ?_⟩
+  · by_cases hb₀ : b ∈ bondsIn X₀
+    swap
+    · rw [hoff b hb hb₀, expMul, hA0 hb₀, smul_zero, expU_zero, one_mul]
+    have h₁ := h.rep b.1 _ ((cast_mem_bondsOf_fineSet_iff hXt).2 hb₀)
     rw [Config.cast_apply_cast, haC, expMul, Form1.cast_apply_cast, Config.cast_apply_cast] at h₁
-    rw [h₁, expMul, hAB hb]
-  · have h₁ := h.form_mem b.1 _ ((cast_mem_bondsOf_fineSet_iff hXt).2 (bondsIn_mono hX hb))
+    rw [h₁, expMul, hAB hb₀]
+  · by_cases hb₀ : b ∈ bondsIn X₀
+    swap
+    · rw [hA0 hb₀]
+      exact G.lie_subset_lieC G.zero_mem_lie
+    have h₁ := h.form_mem b.1 _ ((cast_mem_bondsOf_fineSet_iff hXt).2 hb₀)
     rw [Form1.cast_apply_cast] at h₁
-    rwa [hAB hb]
+    rwa [hAB hb₀]
   · -- the values and the first differences
     obtain ⟨i, hi⟩ := hlayer x
     have hai : 𝔖.D.spacingAt x ≤ S.spacing i := S.spacing_monotone (hlay x hx i hi)
     have ha := 𝔖.D.spacingAt_pos x
+    rcases hX x hx with h₀ | hc
+    · have e₀ : 𝔖.D.spacingAt x = S.spacing 0 := by rw [DomainSeq.spacingAt, h₀]
+      have h₁ : S.spacing 0 * ‖fun μ ↦ A μ x‖ ≤ tb := by
+        rw [← le_div_iff₀' (hs 0)]
+        exact (pi_norm_le_iff_of_nonneg (div_nonneg htb (hs 0).le)).2 fun μ ↦ (le_div_iff₀' (hs 0)).2 (hA₀ μ x)
+      have h₂ : S.spacing 0 ^ 2 * ‖fun q ↦ gradU (S.spacing 0 : ℂ) U A q x‖ ≤ 2 * tb := by
+        have h₃ : (0 : ℝ) < S.spacing 0 ^ 2 := pow_pos (hs 0) 2
+        rw [← le_div_iff₀' h₃]
+        exact (pi_norm_le_iff_of_nonneg (div_nonneg (by linarith only [htb]) h₃.le)).2 fun q ↦ (le_div_iff₀' h₃).2 (hg₀ q x)
+      rw [unitNorm, e₀]
+      linarith only [h₁, h₂, hτ, htb]
     have h₁ : 𝔖.D.spacingAt x * ‖fun μ ↦ A μ x‖ ≤ tb := by
       rw [← le_div_iff₀' ha]
       refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun μ ↦ (le_div_iff₀' ha).2 ?_
-      have hb : (μ, x) ∈ bondsIn 𝔖.X := mem_bondsIn.2 ⟨hself hx μ μ (by simp [plaqCorners]), hself hx μ μ (by simp [plaqCorners])⟩
+      have hb : (μ, x) ∈ bondsIn X₀ := mem_bondsIn.2 ⟨hself hc μ μ (by simp [plaqCorners]), hself hc μ μ (by simp [plaqCorners])⟩
       rw [hAB hb]
       exact (mul_le_mul_of_nonneg_right hai (norm_nonneg _)).trans (hval hb hi)
     have h₂ : 𝔖.D.spacingAt x ^ 2 * ‖fun q ↦ gradU (S.spacing 0 : ℂ) U A q x‖ ≤ tb := by
       rw [← le_div_iff₀' (by positivity)]
       refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun q ↦ (le_div_iff₀' (by positivity)).2 ?_
-      rw [show q = (q.1, q.2) from rfl, hgAB (hself hx q.1 q.2)]
-      exact (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ ha.le hai 2) (norm_nonneg _)).trans ((hgrad i x hi q.1 q.2 ((plaqIn_fineSet_cast_iff hXt).2 ((hself hx q.1 q.2).trans hX))).trans (ht i hi.le))
+      rw [show q = (q.1, q.2) from rfl, hgAB (hself hc q.1 q.2)]
+      exact (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ ha.le hai 2) (norm_nonneg _)).trans ((hgrad i x hi q.1 q.2 ((plaqIn_fineSet_cast_iff hXt).2 (hself hc q.1 q.2))).trans (ht i hi.le))
     rw [unitNorm]
     linarith only [h₁, h₂, hτ, htb]
   · -- the increments of the first differences
@@ -149,13 +170,14 @@ theorem IsBaseForm.exists_isBaseRep {S : Scales} {e₀ : ℕ} {he₀ : e₀ ≤ 
       have h₄ := mul_le_mul_of_nonneg_left (norm_sub_le (Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U A q z)) (gradU (S.spacing 0 : ℂ) U A q x)) (sq_nonneg (S.spacing 0))
       rw [hAd hU₁, mul_add] at h₄
       exact h₄.trans (by linarith only [hg₀ q z, hg₀ q x, hτ])
-    · have hL₁ : 𝔖.D.toDomSeq.sc x ≠ 0 := h₀.ne'
+    · have hc : 𝔖.D.unitCube x ⊆ X₀ := (hX x hx).resolve_left h₀.ne'
+      have hL₁ : 𝔖.D.toDomSeq.sc x ≠ 0 := h₀.ne'
       have h₁ : 2 ≤ S.L ^ 𝔖.D.toDomSeq.sc x := (Nat.succ_le_of_lt S.one_lt_L).trans (Nat.le_self_pow hL₁ _)
       have h₂ : d1 x z ≤ S.L ^ 𝔖.D.toDomSeq.sc x := hd.trans (Nat.pow_le_pow_right S.L_pos hsc)
-      have hball (y : Site S.size) (hy : d1 x y ≤ d1 x z) (κ l : Fin 4) : plaqCorners y κ l ⊆ 𝔖.X := hcor hx (l := S.L ^ 𝔖.D.toDomSeq.sc x) ((dinf_comm y x).trans_le ((dinf_le_d1 x y).trans (hy.trans h₂))) (by omega) κ l
-      have h₃ : plaqCorners z q.1 q.2 ⊆ 𝔖.X := hball z le_rfl q.1 q.2
-      have h₄ := hhol i x hi q.1 q.2 z γ (fun y hy κ l ↦ (plaqIn_fineSet_cast_iff hXt).2 ((hball y hy κ l).trans hX)) hxz (h₂.trans (Nat.pow_le_pow_right S.L_pos (hlay x hx i hi))) hγ
-      rw [show q = (q.1, q.2) from rfl, hgAB h₃, hgAB (hself hx q.1 q.2)]
+      have hball (y : Site S.size) (hy : d1 x y ≤ d1 x z) (κ l : Fin 4) : plaqCorners y κ l ⊆ X₀ := hcor hc (l := S.L ^ 𝔖.D.toDomSeq.sc x) ((dinf_comm y x).trans_le ((dinf_le_d1 x y).trans (hy.trans h₂))) (by omega) κ l
+      have h₃ : plaqCorners z q.1 q.2 ⊆ X₀ := hball z le_rfl q.1 q.2
+      have h₄ := hhol i x hi q.1 q.2 z γ (fun y hy κ l ↦ (plaqIn_fineSet_cast_iff hXt).2 (hball y hy κ l)) hxz (h₂.trans (Nat.pow_le_pow_right S.L_pos (hlay x hx i hi))) hγ
+      rw [show q = (q.1, q.2) from rfl, hgAB h₃, hgAB (hself hc q.1 q.2)]
       obtain ⟨M, hM⟩ : ∃ M : ℝ, M = ‖Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U B (q.1, q.2) z) - gradU (S.spacing 0 : ℂ) U B (q.1, q.2) x‖ := ⟨_, rfl⟩
       have hM₀ : 0 ≤ M := hM ▸ norm_nonneg _
       rw [← hM] at h₄ ⊢

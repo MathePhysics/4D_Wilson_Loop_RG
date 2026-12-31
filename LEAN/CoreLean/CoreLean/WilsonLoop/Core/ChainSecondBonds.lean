@@ -255,19 +255,19 @@ theorem _root_.CoreLean.WilsonLoop.CubeSystem.bondCells_subset_siteNbhd_six (hL 
 variable {Y : Finset (C.pi n ℓ.ord_le).Idx}
 
 omit [CompactSpace G.carrier] in
-/-- **The boxes in the domain are far from the sites `S_∂` of its boundary** (Core, the proof of
+/-- **The boxes in the domain are far from its complement** (Core, the proof of
 `prop:second-configuration`: "The boxes lie at a distance of at least `6Ma_n` from the complement of
 `Y₂`"). -/
-theorem notMem_boundarySites_of_dinf_le (hY : Cubes.IsUnionOfComponents 𝒳 Y)
+theorem notMem_siteNbhd_compl_of_dinf_le (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
+    (𝔟 : BoundaryParams C G) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     {x z : Site C.size} (hx : x ∈ ℓ.treatedBoxRegion P 𝒳)
     (hxY : x ∈ (C.pi n ℓ.ord_le).unionSites Y) (hxz : Blocks.dinf x z ≤ 2 * C.L ^ n) :
-    z ∉ (h𝒳.secondSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).boundarySites n
-      ((C.pi n ℓ.ord_le).unionSites Y) := fun hz ↦ by
+    z ∉ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ (6 * C.L ^ 𝔟.eMc * C.L ^ n) := fun hz ↦ by
   obtain ⟨X, hX, hxX⟩ := mem_treatedBoxRegion.1 hx
   have hxu := (h𝒳 X hX).treatedBox_subset_unionSites hxX
   have hXY := unionSites_mono (g := C.pi n ℓ.ord_le)
     (hY.subset_of_mem_unionSites hX hxu hxY)
-  obtain ⟨y, hy, hzy⟩ := mem_siteNbhd.1 (mem_inter.1 hz).2
+  obtain ⟨y, hy, hzy⟩ := mem_siteNbhd.1 hz
   have h₁ := (h𝒳 X hX).distGE_treatedBox_compl_inter_Z x hxX y
     (mem_compl.2 fun h ↦ mem_compl.1 hy (hXY (mem_inter.1 h).2))
   have h₂ := 𝔟.sq_mul_le_pi_side hL ℓ.ord_le
@@ -278,6 +278,15 @@ theorem notMem_boundarySites_of_dinf_le (hY : Cubes.IsUnionOfComponents 𝒳 Y)
   rw [mul_assoc] at h₃
   change 6 * (C.M * C.L ^ n) ≤ _ at h₁
   omega
+
+omit [CompactSpace G.carrier] in
+/-- The boxes in the domain are far from the sites `S_∂` of its boundary. -/
+theorem notMem_boundarySites_of_dinf_le (hY : Cubes.IsUnionOfComponents 𝒳 Y)
+    {x z : Site C.size} (hx : x ∈ ℓ.treatedBoxRegion P 𝒳)
+    (hxY : x ∈ (C.pi n ℓ.ord_le).unionSites Y) (hxz : Blocks.dinf x z ≤ 2 * C.L ^ n) :
+    z ∉ (h𝒳.secondSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).boundarySites n
+      ((C.pi n ℓ.ord_le).unionSites Y) := fun hz ↦
+  h𝒳.notMem_siteNbhd_compl_of_dinf_le hL 𝔟 hY hx hxY hxz (mem_inter.1 hz).2
 
 omit [CompactSpace G.carrier] in
 /-- **The boundary bonds of the second link have no end in a box** (Core, the proof of

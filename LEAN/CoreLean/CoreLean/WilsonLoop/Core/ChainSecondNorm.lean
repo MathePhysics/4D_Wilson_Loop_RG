@@ -8,19 +8,13 @@ public import CoreLean.WilsonLoop.Core.SequenceSpacingDistance
 # The field of the first link in the norms of the second
 
 Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), the proof of `prop:second-configuration`, the
-fourth fact: with `𝔪₃(x)` the right side of `eq:first-configuration`,
+fourth fact: with `𝔪₃(x)` the right side of `eq:first-configuration` (`firstBound`),
 `sup_y e^{-δ_⋆ d(x, y)} N(𝔶₃; y) ≤ 𝔪₃(x)` with the distance and the units of the first link, by the
 triangle inequality.  The units of the sequence of the second link are not larger and its weighted
 distance is not smaller, so `n_{𝔶₃}(x) ≤ 𝔪₃(x)` in its norms.
 
-## Main definitions
-
-* `Label.AreSmallOld.firstBound`: `𝔪₃(x)`.
-
 ## Main statements
 
-* `LocalisedSetting.exp_mul_unitNormOn_le`, `LocalisedSetting.exp_mul_bondDecay_le`: the weighted
-  suprema grow at most by the factor `e^{δ d(x, y)}` from one site to another.
 * `Label.AreSmallOld.unitNorm_secondSetting_le_of_d1_le`: a bound of a form for the first link holds
   in the units of the second, within the unit of every site of its domain.
 * `Label.AreSmallOld.IsFirstConfig.weightedUnitNorm_le`: the fourth fact.
@@ -64,38 +58,6 @@ theorem add_unit_mem_X_of_d1_le {x z : Site S.size} (hx : x ∈ 𝔖.Y)
   have h₃ := ((dinf_comm z x).trans_le (dinf_le_d1 x z)).trans hz
   omega
 
-/-- The triangle inequality for the weights `e^{-δ d'(x, y)}` of `eq:unit-norms`. -/
-theorem exp_mul_exp_siteDist_le (hδ : 0 ≤ δ) (x y z : Site S.size) :
-    Real.exp (-δ * 𝔖.D'.siteDist x y) * Real.exp (-δ * 𝔖.D'.siteDist y z) ≤
-      Real.exp (-δ * 𝔖.D'.siteDist x z) := by
-  rw [← Real.exp_add]
-  refine Real.exp_le_exp.2 ?_
-  have := mul_le_mul_of_nonneg_left (𝔖.D'.siteDist_triangle x y z) hδ
-  linarith
-
-/-- A weighted supremum `sup_{z ∈ T} e^{-δ d'(·, z)} N(c; z)` grows at most by the factor
-`e^{δ d'(x, y)}` from one site to another. -/
-theorem exp_mul_unitNormOn_le (hδ : 0 ≤ δ) {T : Finset (Site S.size)} {U : Config N S.size}
-    {c : Form1 N S.size} (x y : Site S.size) :
-    Real.exp (-δ * 𝔖.D'.siteDist x y) * 𝔖.unitNormOn T δ U c y ≤ 𝔖.unitNormOn T δ U c x := by
-  have h := (unitNormOn_le_iff (𝔖 := 𝔖) (T := T) (δ := δ) (U := U) (c := c) (x := x)
-    unitNormOn_nonneg).1 le_rfl
-  rw [← le_div_iff₀' (Real.exp_pos _)]
-  refine (unitNormOn_le_iff (div_nonneg unitNormOn_nonneg (Real.exp_nonneg _))).2 fun z hz ↦ ?_
-  rw [le_div_iff₀' (Real.exp_pos _), ← mul_assoc]
-  exact (mul_le_mul_of_nonneg_right (exp_mul_exp_siteDist_le hδ x y z)
-    (unitNorm_nonneg (𝔖.D.spacingAt_pos z).le)).trans (h z hz)
-
-/-- `sup_{c ∈ T} e^{-δ d'(·, c_-)}` grows at most by the factor `e^{δ d'(x, y)}`. -/
-theorem exp_mul_bondDecay_le (hδ : 0 ≤ δ) {n : ℕ} {hn : n ≤ S.k}
-    {T : Finset (Fin 4 × Site (S.cellNum n))} (x y : Site S.size) :
-    Real.exp (-δ * 𝔖.D'.siteDist x y) * 𝔖.bondDecay δ hn T y ≤ 𝔖.bondDecay δ hn T x := by
-  rw [← le_div_iff₀' (Real.exp_pos _)]
-  refine Real.sSup_le ?_ (div_nonneg bondDecay_nonneg (Real.exp_nonneg _))
-  rintro _ ⟨b, hb, rfl⟩
-  rw [le_div_iff₀' (Real.exp_pos _)]
-  exact (exp_mul_exp_siteDist_le hδ x y _).trans (exp_le_bondDecay hb)
-
 end LocalisedSetting
 
 namespace Label.AreSmallOld
@@ -114,44 +76,7 @@ local notation "𝔖₃" =>
 /-- The restriction of the reference field to `Y₃^∼`. -/
 local notation "U₃" => SupportField.restrict (LocalisedSetting.X 𝔖₃) (ChainCentre.base Z)
 
-/-- **`𝔪₃(x)`, the right side of `eq:first-configuration`** (Core, `prop:second-configuration`),
-formed for the first link, with the fields `𝔄` and `H = 𝐇₃` and the bound `e` of the function
-`E°`. -/
-def firstBound (Cfl Cl e : ℝ) (𝔄 H : Form1 N C.size) (x : Site C.size) : ℝ :=
-  2 * Cfl * ((𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x +
-    Cl * (𝔖₃).unitNormOn ((𝔖₃).boundarySites n (𝔖₃).Y) ν.rate ((U₃).extend 1).toConfig H x +
-      e * (𝔖₃).bondDecay ν.rate ℓ.ord_le
-        (C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P.toOperationParams 𝒳 ∩ (𝔖₃).Y)) x)
-
 variable {h𝒳 hL 𝔫 ν Y Z} {Cfl Cl e : ℝ} {𝔄 H : Form1 N C.size}
-
-omit [CompactSpace G.carrier] [NeZero N] in
-theorem firstBound_nonneg (hCfl : 0 ≤ Cfl) (hCl : 0 ≤ Cl) (he : 0 ≤ e) (x : Site C.size) :
-    0 ≤ h𝒳.firstBound hL 𝔫 ν Y Z Cfl Cl e 𝔄 H x := by
-  have h₁ : 0 ≤ (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x :=
-    LocalisedSetting.weightedUnitNorm_nonneg
-  have h₂ : 0 ≤ (𝔖₃).unitNormOn ((𝔖₃).boundarySites n (𝔖₃).Y) ν.rate ((U₃).extend 1).toConfig H x :=
-    LocalisedSetting.unitNormOn_nonneg
-  have h₃ : 0 ≤ (𝔖₃).bondDecay ν.rate ℓ.ord_le (C.bondsMeeting n ℓ.ord_le
-    (ℓ.treatedBoxRegion P.toOperationParams 𝒳 ∩ (𝔖₃).Y)) x := LocalisedSetting.bondDecay_nonneg
-  unfold firstBound
-  positivity
-
-omit [CompactSpace G.carrier] [NeZero N] in
-/-- `𝔪₃` grows at most by the factor `e^{δ d(x, y)}` from one site to another. -/
-theorem exp_mul_firstBound_le (hδ : 0 ≤ ν.rate) (hCfl : 0 ≤ Cfl) (hCl : 0 ≤ Cl) (he : 0 ≤ e)
-    (x y : Site C.size) : Real.exp (-ν.rate * (𝔖₃).D'.siteDist x y) *
-      h𝒳.firstBound hL 𝔫 ν Y Z Cfl Cl e 𝔄 H y ≤ h𝒳.firstBound hL 𝔫 ν Y Z Cfl Cl e 𝔄 H x := by
-  have h₁ := (𝔖₃).exp_mul_unitNormOn_le hδ (T := (𝔖₃).plusSites) (U := ((U₃).extend 1).toConfig)
-    (c := 𝔄) x y
-  rw [LocalisedSetting.unitNormOn_plusSites, LocalisedSetting.unitNormOn_plusSites] at h₁
-  have h₂ := mul_le_mul_of_nonneg_left ((𝔖₃).exp_mul_unitNormOn_le hδ
-    (T := (𝔖₃).boundarySites n (𝔖₃).Y) (U := ((U₃).extend 1).toConfig) (c := H) x y) hCl
-  have h₃ := mul_le_mul_of_nonneg_left ((𝔖₃).exp_mul_bondDecay_le hδ (hn := ℓ.ord_le)
-    (T := C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P.toOperationParams 𝒳 ∩ (𝔖₃).Y)) x y) he
-  unfold firstBound
-  calc _ = 2 * Cfl * _ := mul_left_comm _ _ _
-    _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
 
 variable {Y₂ : Finset (C.pi n ℓ.ord_le).Idx}
 
@@ -167,13 +92,54 @@ omit [CompactSpace G.carrier] [NeZero N] in
 theorem add_unit_mem_secondSetting_X {x : Site C.size} (hx : x ∈ (𝔖₂).plusSites) (μ : Fin 4) :
     x + unit _ μ ∈ (𝔖₂).X := by
   obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 (mem_inter.1 hx).2
-  refine (C.pi n ℓ.ord_le).siteNbhd_subset_enlargeSites 1 _
-    (mem_siteNbhd.2 ⟨y, (mem_sdiff.1 hy).1, ?_⟩)
-  have h₁ := 𝔫.toBoundaryParams.two_mul_le_pi_side hL ℓ.ord_le
-  have h₂ : 0 < C.L ^ n := pow_pos C.L_pos _
-  have h₃ := (Blocks.dinf_triangle (x + unit _ μ) x y).trans
+  have h₁ : C.L ≤ C.L ^ 𝔫.toBoundaryParams.eMc :=
+    Nat.le_self_pow (Nat.one_le_iff_ne_zero.1 𝔫.one_le_eMc) _
+  have h₂ := (Blocks.dinf_triangle (x + unit _ μ) x y).trans
     (Nat.add_le_add (dinf_add_unit x μ) hxy)
-  omega
+  exact mem_outerSetting_X (h𝒳 := h𝒳) (𝔟 := 𝔫.toBoundaryParams) (hL := hL) (D := h𝒳.chainOldSeq hL)
+    (Y₀ := (C.pi n ℓ.ord_le).unionSites Y₂) (i := 0) hy
+      ((h𝒳.chainOldSeq hL).Ω_zero ▸ mem_univ y) (by rw [pow_zero, mul_one]; omega)
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- The domain of the second link lies in that of the first. -/
+theorem secondSetting_Y_subset_firstSetting_Y
+    (hY₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
+      (C.pi n ℓ.ord_le).unionSites Y) : (𝔖₂).Y ⊆ (𝔖₃).Y := fun _ hx ↦
+  have hx' := mem_inter.1 hx
+  mem_inter.2 ⟨hY₂ ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _ (mem_sdiff.1 hx'.1).1),
+    mem_union_left _ hx'.2⟩
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- The region of the second link lies in that of the first and in `Y₃`. -/
+theorem secondSetting_X_subset_firstSetting_X
+    (hY₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
+      (C.pi n ℓ.ord_le).unionSites Y) : (𝔖₂).X ⊆ (𝔖₃).X :=
+  inter_subset_inter_right (hY₂.trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _))
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- The sites within the unit `a(x)` of a site `x` of the domain of the second link lie in `Y₃` and
+next to the domain of the first link: in the layer `0` the unit is the spacing, and in the others
+the site lies in this domain itself. -/
+theorem mem_firstSetting_plusSites_of_d1_le
+    (hY₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
+      (C.pi n ℓ.ord_le).unionSites Y) {x x' : Site C.size} (hx : x ∈ (𝔖₂).Y)
+    (hd : d1 x x' ≤ C.L ^ (𝔖₂).D.toDomSeq.sc x) :
+    x' ∈ (C.pi n ℓ.ord_le).unionSites Y ∩ (𝔖₃).plusSites := by
+  have hX : x' ∈ (𝔖₂).X := (𝔖₂).mem_X_of_d1_le hx hd
+  have hY : x' ∈ (C.pi n ℓ.ord_le).unionSites Y := hY₂ (mem_inter.1 hX).1
+  have hd' : dinf x' x ≤ C.L ^ (𝔖₂).D.toDomSeq.sc x :=
+    ((dinf_comm x' x).trans_le (dinf_le_d1 x x')).trans hd
+  refine mem_inter.2 ⟨hY, mem_inter.2 ⟨secondSetting_X_subset_firstSetting_X hY₂ hX, ?_⟩⟩
+  rcases Nat.eq_zero_or_pos ((𝔖₂).D.toDomSeq.sc x) with h₀ | h₀
+  · rw [h₀, pow_zero] at hd'
+    exact mem_siteNbhd.2 ⟨x, secondSetting_Y_subset_firstSetting_Y hY₂ hx, hd'⟩
+  · have hxΩ : x ∈ (h𝒳.chainNewSeq hL).Ω ((𝔖₂).D.toDomSeq.sc x) :=
+      chainOldΩ_subset_chainNewΩ _ ((h𝒳.chainOldSeq hL).toDomSeq.mem_sc x)
+    have hxk : (𝔖₂).D.toDomSeq.sc x ≤ C.k := by_contra fun h ↦
+      notMem_empty x ((h𝒳.chainNewSeq hL).Ω_eq_empty _ (not_le.1 h) ▸ hxΩ)
+    exact mem_siteNbhd.2 ⟨x', h𝒳.mem_firstSetting_Y 𝔫.toBoundaryParams hL _ h₀ hxk hxΩ hY
+      (hd'.trans (Nat.le_mul_of_pos_left _ (Nat.pow_pos C.L_pos))),
+        (dinf_self x').trans_le (Nat.zero_le 1)⟩
 
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- A form in the unit of the second link at a site which lies in `Y_2^∼` with its neighbours,
@@ -184,7 +150,7 @@ theorem unitNorm_secondSetting_le_of_mem_X
     (hx : x ∈ (𝔖₂).X) (hx' : ∀ μ, x + unit _ μ ∈ (𝔖₂).X) :
     unitNorm ((U₂).extend 1).toConfig c ((𝔖₂).D.spacingAt x) x ≤
       unitNorm ((U₃).extend 1).toConfig c ((𝔖₃).D.spacingAt x) x := by
-  have hX : (𝔖₂).X ⊆ (𝔖₃).X := hY₂.trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
+  have hX : (𝔖₂).X ⊆ (𝔖₃).X := secondSetting_X_subset_firstSetting_X hY₂
   have hU : EqOnBondsIn (𝔖₂).X ((U₂).extend 1).toConfig ((U₃).extend 1).toConfig :=
     (SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₂).X Z.base 1).trans
       ((SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₃).X Z.base 1).mono hX).symm
@@ -215,7 +181,7 @@ theorem unitNorm_secondSetting_le_of_d1_le
     unitNorm ((U₂).extend 1).toConfig c ((𝔖₂).D.spacingAt x') x' ≤ τ :=
   (unitNorm_secondSetting_le_of_mem_X hY₂ c ((𝔖₂).mem_X_of_d1_le hx hd)
     ((𝔖₂).add_unit_mem_X_of_d1_le hx hd)).trans
-      (hc x' ((𝔖₃).Y_subset_plusSites (hY₂ ((𝔖₂).mem_X_of_d1_le hx hd))))
+      (hc x' (mem_inter.1 (mem_firstSetting_plusSites_of_d1_le hY₂ hx hd)).2)
 
 /-- **The fourth fact about the first configuration** (Core, the proof of
 `prop:second-configuration`): `n_{𝔶₃}(x) ≤ 𝔪₃(x)` in the norms of the second link. -/
@@ -228,8 +194,15 @@ theorem IsFirstConfig.weightedUnitNorm_le {Wp : Finset (Site C.size)} {B : FlowB
       h𝒳.firstBound hL 𝔫 ν Y Z Cfl Cl e 𝔄 A.form₃ x := by
   refine (LocalisedSetting.weightedUnitNorm_le_iff (firstBound_nonneg hCfl hCl he x)).2
     fun y hy ↦ le_trans ?_ (exp_mul_firstBound_le hδ hCfl hCl he x y)
+  -- the neighbours of the domain of the second link lie in `Y₃`, next to the domain of the first
+  have hy₃ : y ∈ (C.pi n ℓ.ord_le).unionSites Y ∩ (𝔖₃).plusSites := by
+    obtain ⟨hyX, hyn⟩ := mem_inter.1 hy
+    obtain ⟨q, hq, hyq⟩ := mem_siteNbhd.1 hyn
+    exact mem_inter.2 ⟨hY₂ (mem_inter.1 hyX).1,
+      mem_inter.2 ⟨secondSetting_X_subset_firstSetting_X hY₂ hyX,
+        mem_siteNbhd.2 ⟨q, secondSetting_Y_subset_firstSetting_Y hY₂ hq, hyq⟩⟩⟩
   refine mul_le_mul (Real.exp_le_exp.2 ?_) ((unitNorm_secondSetting_le hY₂ y₃ hy).trans
-    (hF.unitNorm_le y (hY₂ (mem_inter.1 hy).1))) (unitNorm_nonneg (DomainSeq.spacingAt_pos _ _).le)
+    (hF.unitNorm_le_firstBound y hy₃)) (unitNorm_nonneg (DomainSeq.spacingAt_pos _ _).le)
       (Real.exp_nonneg _)
   have h := mul_le_mul_of_nonneg_left (DomainSeq.siteDist_le_of_Ω_subset
     (D := (𝔖₃).D') (D' := (𝔖₂).D') (outerSeqOn_Ω_subset_newSeqOn_Ω

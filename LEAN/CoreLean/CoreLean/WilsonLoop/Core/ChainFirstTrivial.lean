@@ -57,14 +57,14 @@ theorem exists_isFirstCentre_isFirstArgument_one (hc : K.IsFreeDataConstants hr 
     (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) {ν : FlowNumbers}
     {Y : Finset (C.pi n ℓ.ord_le).Idx}
     (hY : (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).HasCollar
-      ((C.pi n ℓ.ord_le).unionSites Y)) {B₃ : ℝ}
+      (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).Y) {B₃ : ℝ}
     (H : MinimalOrbit 𝔫.cubeTest.hr
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y))
-        ((C.pi n ℓ.ord_le).unionSites Y) 𝔫.cubeTest.hG ν.a₀v ν.a₁v B₃)
+        (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).Y 𝔫.cubeTest.hG ν.a₀v ν.a₁v B₃)
     (ha₀ : 0 ≤ ν.a₀v) (ha₁ : 0 ≤ ν.a₁v) (hρ₀ : 0 ≤ ν.radius)
     (hbase : (h𝒳.newSeqOn 𝔫.toBoundaryParams hL
       ((C.pi n ℓ.ord_le).unionSites Y)).IsSupportBackgroundBase 𝔫.cubeTest.hG
-        ((C.pi n ℓ.ord_le).unionSites Y) ν.a₀v 1 1 ν.radius ν.bound)
+        (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).Y ν.a₀v 1 1 ν.radius ν.bound)
     {ε : ℝ} (hε : 0 < ε) (h16 : B₈ * (C.M : ℝ) ^ 16 * (2 * ε) ≤ c₉)
     (h5 : (C.M : ℝ) ^ 5 * C.R n * (2 * ε) ≤ c₉) (ρ B₆ C₃ : ℝ) {t τ₀ ϑ₁ : ℝ} (ht : 0 ≤ t)
     (hτ₀ : 0 ≤ τ₀) (hϑ₁ : t + τ₀ + 32000 * B₈ * (C.M : ℝ) ^ 7 * ε ≤ ϑ₁) :
@@ -110,6 +110,7 @@ theorem exists_isFirstCentre_isFirstArgument_one (hc : K.IsFreeDataConstants hr 
     (Z := ⟨1, 1, ν.radius, ν.bound⟩) rfl rfl hR hY hbase hρ₀ hτ₀ le_rfl
   refine ⟨fun X ↦ ℓ.boxPairCentreAt P X 𝔫 (R X) c₉ B₈ ρ B₆ ε 1, ?_, ?_⟩
   · exact {
+      nonneg := ht
       isReferenceField := isReferenceField_one _ _ ht
       chainStep_eq_one := fun x _ m hm ↦ by
         change (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG).chainStep _
@@ -127,6 +128,7 @@ theorem exists_isFirstCentre_isFirstArgument_one (hc : K.IsFreeDataConstants hr 
         rw [fieldAverage_one, GField.toConfig_one, hbox X hX]
         rfl }
   · exact {
+      nonneg := hτ₀
       isFlowBase := hflow.isFlowBase
       fluctuation_mem := fun _ _ ↦ hzero
       form_mem := fun _ _ ↦ hzero
@@ -147,7 +149,12 @@ theorem exists_isFirstCentre_isFirstArgument_one (hc : K.IsFreeDataConstants hr 
           rw [fieldAverage_one] }
       boxField_eq := fun X hX _ b _ ↦ by
         rw [Scales.complexAverages_one, Pi.one_apply, hbox X hX]
-      exists_le := ⟨0, fun x _ ↦ by
+      norm_le := fun b _ ↦ by
+        have hB₈ : 1 ≤ B₈ := hc.one_le
+        have h₁ : 0 ≤ 32000 * B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
+        have h₂ : 0 ≤ ϑ₁ := by linarith only [ht, hτ₀, hϑ₁, h₁]
+        simpa using h₂
+      exists_le := ⟨0, le_rfl, fun x _ ↦ by
         rw [← LocalisedSetting.unitNormOn_plusSites, LocalisedSetting.unitNormOn_zero,
           LocalisedSetting.unitNormOn_zero, add_zero], by rwa [add_zero]⟩ }
 

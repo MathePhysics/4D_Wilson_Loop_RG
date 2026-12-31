@@ -207,21 +207,21 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdInside [ConnectedSp
     ∃ c ϱ C ρ δ : ℝ, 0 < δ ∧ 0 < c ∧ 0 ≤ C ∧ 0 < ρ ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C' : CubeSystem⦄ (hL : 28 ≤ C'.L) ⦃𝔫 : StageNumbers C' G⦄, 𝔫.MinimiserSetting K hr hG eMc →
       ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C' n⦄ ⦃P : OperationParams⦄ ⦃𝒳 : Finset (Finset (C'.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P 𝒳) ⦃Y₁ Y₂ Y₃ : Finset (Site C'.size)⦄, (∃ hg, (C'.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) → (C'.cells n ℓ.ord_le).IsUnion Y₁ →
       (∀ X ∈ 𝒳, ((C'.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty → (C'.pi n ℓ.ord_le).unionSites X ⊆ Y₁) →
-      ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃ε : ℝ⦄, 0 < ε → ε ≤ c → IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.supportPlus) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
-      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z) → ∀ ⦃η : ℝ⦄, 0 ≤ η → 18 * η ≤ ε →
-      ∀ ⦃A : ℂ → ℓ.ChainArguments N⦄, letI c₁ := fun z ↦ h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z (A z); letI c₂ := fun z ↦ h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z (A z)
-      (∀ y ∈ Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), G.IsMoveOn ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus)) ((ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data.toComplex i) η
+      ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃ε : ℝ⦄, 0 < ε → ε ≤ c → IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.linkSupport) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
+      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ ℓ.linkSupport) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z) → ∀ ⦃η : ℝ⦄, 0 ≤ η → 18 * η ≤ ε →
+      ∀ ⦃A : ℂ → ℓ.ChainArguments N⦄, letI c₁ := fun z ↦ h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₁ Y₂ Y₃ Z (A z); letI c₂ := fun z ↦ h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z (A z)
+      (∀ y ∈ Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), G.IsMoveOn ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.linkSupport)) ((ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data.toComplex i) η
         (ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 (A (y * Complex.I)) Y₁) (A (y * Complex.I)).form₁ (c₂ (y * Complex.I)) i)) →
-      (∀ y ∈ Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus), b ∈ ℓ.toDomainSeq.layerBonds i hi → AnalyticAt ℂ (fun z ↦ (Z.pairLabelData P 𝒳 (A z) Y₁ i b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) →
-      (∀ᶠ x : ℝ in 𝓝 0, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus), b ∈ ℓ.toDomainSeq.layerBonds i hi → Z.pairLabelData P 𝒳 (A x) Y₁ i b.1 b.2 ∈ G.carrier) →
-      ∀ ⦃U₀ : GField G C'.size⦄ ⦃B : ℂ → Form1 N C'.size⦄ ⦃k : ℂ → Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ⦄, ℓ.toDomainSeq.IsFamilyMoveOn G ρ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) U₀ B (fun z ↦ (A z).form₁) k c₂ →
+      (∀ y ∈ Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.linkSupport), b ∈ ℓ.toDomainSeq.layerBonds i hi → AnalyticAt ℂ (fun z ↦ (Z.pairLabelData P 𝒳 (A z) Y₁ i b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) →
+      (∀ᶠ x : ℝ in 𝓝 0, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.linkSupport), b ∈ ℓ.toDomainSeq.layerBonds i hi → Z.pairLabelData P 𝒳 (A x) Y₁ i b.1 b.2 ∈ G.carrier) →
+      ∀ ⦃U₀ : GField G C'.size⦄ ⦃B : ℂ → Form1 N C'.size⦄ ⦃k : ℂ → Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ⦄, ℓ.toDomainSeq.IsFamilyMoveOn G ρ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) U₀ B (fun z ↦ (A z).form₁) k c₂ →
       ∃ (F : ℂ → Form1 N C'.size) (w : ℂ → Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
         (∀ᶠ x : ℝ in 𝓝 0, (∀ μ z, F x μ z ∈ G.lie) ∧ ∀ z, w x z ∈ G.carrier) ∧
         ∀ y ∈ Icc (-1 : ℝ) 1, (∀ μ x, AnalyticAt ℂ (fun z ↦ F z μ x) (y * Complex.I)) ∧
           (∀ x, AnalyticAt ℂ (fun z ↦ (w z x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) ∧
-          ∀ {X : Finset (Site C'.size)}, X ⊆ Y₁ ∩ ℓ.supportPlus →
+          ∀ {X : Finset (Site C'.size)}, X ⊆ Y₁ ∩ ℓ.linkSupport →
           ∀ {κ : Site C'.size → ℝ}, (∀ x ∈ X, 0 ≤ κ x) →
-          (∀ x ∈ X, (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).RowGrowthLE ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredRows (Y₁ ∩ ℓ.supportPlus) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z)
+          (∀ x ∈ X, (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).RowGrowthLE ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredRows (Y₁ ∩ ℓ.linkSupport) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z)
             (ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 (A (y * Complex.I)) Y₁)
               (A (y * Complex.I)).form₁ (c₂ (y * Complex.I))))
             δ (κ x) (SmallFieldBlocks.bc (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).toDomSeq x)) →
@@ -234,17 +234,17 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdInside [ConnectedSp
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
   have h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
-  obtain ⟨W₁, hW₁⟩ := h𝔟.exists_support_labelSeqOn_supportPlus (ℓ := ℓ) hY₁.choose_spec
+  obtain ⟨W₁, hW₁⟩ := h𝔟.exists_support_labelSeqOn_linkSupport (ℓ := ℓ) hY₁.choose_spec
   have hpow : (C'.L : ℝ) ^ 𝔫.cubeTest.eMc ≤ ((27 * C'.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ) := by exact_mod_cast Nat.le_mul_of_pos_left (C'.L ^ 𝔫.cubeTest.eMc) (by norm_num : 0 < 27)
   have hfit (D : DomainSeq C'.toScales 𝔫.toBoundaryParams.eMc 𝔫.toBoundaryParams.heMc 27) : K.Fits D := h𝔫.fits le_rfl (by norm_num) D
   have H₁ := (hK.minimiserHyp (hfit _) W₁).containsLayerBlocks
   rw [hW₁] at H₁
-  have hT : ℓ.toDomainSeq.IsBlockUnion (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) :=
+  have hT : ℓ.toDomainSeq.IsBlockUnion (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) :=
     (DomainSeq.isBlockUnion_of_isUnion ℓ.ord_le hYu fun x _ ↦ DomainSeq.sc_le_of_notMem (D := ℓ.toDomainSeq) (Finset.eq_empty_iff_forall_notMem.1 (ℓ.Ω_of_lt (n + 1) n.lt_succ_self) x)).inter
-      ((h𝒳.isBlockUnion_chainNbhd (by norm_num)).compl.inter (DomainSeq.isBlockUnion_of_Ω_one_subset ℓ.hasCollar_supportPlus.Ω_one_subset))
+      ((h𝒳.isBlockUnion_chainNbhd (by norm_num)).compl.inter (DomainSeq.isBlockUnion_of_Ω_one_subset (ℓ.hasCollar_linkSupport hL).Ω_one_subset))
   have hLe : 2 * C'.L ≤ 27 * C'.L ^ C'.eM := C'.two_mul_L_le_mul_pow_eM
   -- the blocks of the outer bonds
-  have hout : ∀ i (hi : i ≤ C'.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus), b ∉ ℓ.toDomainSeq.layerBonds i hi → C'.bondCells hi b ⊆ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) ∩ ℓ.toDomainSeq.Ω i := by
+  have hout : ∀ i (hi : i ≤ C'.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.linkSupport), b ∉ ℓ.toDomainSeq.layerBonds i hi → C'.bondCells hi b ⊆ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) ∩ ℓ.toDomainSeq.Ω i := by
     intro i hi b hb hb₀
     obtain ⟨hb₁, hb₂⟩ := Finset.mem_inter.1 hb
     have hcells := H₁ i hi b hb₁ (Scales.mem_bondsWithin.1 hb₂).1 (Scales.mem_bondsWithin.1 hb₂).2
@@ -256,7 +256,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdInside [ConnectedSp
     exacts [.inl hyΩ, .inr hyΩ]
   rw [← hW₁, h𝔫.a₀v_eq, h𝔫.a₁v_eq] at hZ₁
   rw [← hW₁] at hV₁ hm hin hinr hout
-  have key := hlink C'.two_le_mT (hfit _) (hϱ.trans hpow) hMc le_rfl (D₀ := ℓ.toDomainSeq) W₁ hε hεc hV₁ hZ₁ hη hηε (V := fun z ↦ Z.pairLabelData P 𝒳 (A z) Y₁) (H := fun z ↦ (A z).form₁) (W₀ := fun z ↦ h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z (A z)) hm hin hinr hT hout h
+  have key := hlink C'.two_le_mT (hfit _) (hϱ.trans hpow) hMc le_rfl (D₀ := ℓ.toDomainSeq) W₁ hε hεc hV₁ hZ₁ hη hηε (V := fun z ↦ Z.pairLabelData P 𝒳 (A z) Y₁) (H := fun z ↦ (A z).form₁) (W₀ := fun z ↦ h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z (A z)) hm hin hinr hT hout h
   rw [hW₁] at key
   exact key
 
@@ -277,8 +277,8 @@ theorem Label.AreSmallOld.rowGrowthLE_thirdInside
     let D := ℓ.labelSeqOn 𝔫.toBoundaryParams Y
     let Z₁ := ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y Z
     let V := ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 A Y) H U
-    let B := D.centredRows (Y ∩ ℓ.supportPlus) Z₁ V
-    (∀ i (hi : i ≤ C.k), G.IsMoveOn (D.layerBonds i hi ∩ C.bondsWithin i hi (Y ∩ ℓ.supportPlus))
+    let B := D.centredRows (Y ∩ ℓ.linkSupport) Z₁ V
+    (∀ i (hi : i ≤ C.k), G.IsMoveOn (D.layerBonds i hi ∩ C.bondsWithin i hi (Y ∩ ℓ.linkSupport))
       (Z₁.data.toComplex i) η (V i)) →
     (∀ c, D.lbondCentre c ∈ ℓ.oldNbhd X (P.oldOrder n) 3 → ‖B c‖ ≤ b₀) →
     ∀ x ∈ ℓ.thirdInsideSites P X 8, D.RowGrowthLE B δ
@@ -346,24 +346,24 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdInner [ConnectedSpa
     ∃ c ϱ C ρ δ : ℝ, 0 < δ ∧ 0 < c ∧ 0 ≤ C ∧ 0 < ρ ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C' : CubeSystem⦄ (hL : 28 ≤ C'.L) ⦃𝔫 : StageNumbers C' G⦄, 𝔫.MinimiserSetting K hr hG eMc →
       ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C' n⦄ ⦃P : OperationParams⦄ ⦃𝒳 : Finset (Finset (C'.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P 𝒳) ⦃Y₁ Y₂ Y₃ : Finset (Site C'.size)⦄, (∃ hg, (C'.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) → (C'.cells n ℓ.ord_le).IsUnion Y₁ →
       (∀ X ∈ 𝒳, ((C'.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty → (C'.pi n ℓ.ord_le).unionSites X ⊆ Y₁) →
-      ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃ε : ℝ⦄, 0 < ε → ε ≤ c → IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.supportPlus) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
-      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z) → ∀ ⦃η : ℝ⦄, 0 ≤ η → 18 * η ≤ ε →
-      ∀ ⦃A : ℂ → ℓ.ChainArguments N⦄, letI c₁ := fun z ↦ h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z (A z); letI c₂ := fun z ↦ h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z (A z)
-      (∀ y ∈ Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), G.IsMoveOn ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus)) ((ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data.toComplex i) η
+      ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃ε : ℝ⦄, 0 < ε → ε ≤ c → IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.linkSupport) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
+      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ ℓ.linkSupport) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z) → ∀ ⦃η : ℝ⦄, 0 ≤ η → 18 * η ≤ ε →
+      ∀ ⦃A : ℂ → ℓ.ChainArguments N⦄, letI c₁ := fun z ↦ h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₁ Y₂ Y₃ Z (A z); letI c₂ := fun z ↦ h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z (A z)
+      (∀ y ∈ Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), G.IsMoveOn ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.linkSupport)) ((ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data.toComplex i) η
         (ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 (A (y * Complex.I)) Y₁) (A (y * Complex.I)).form₁ (c₂ (y * Complex.I)) i)) →
-      (∀ y ∈ Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus), b ∈ ℓ.toDomainSeq.layerBonds i hi → AnalyticAt ℂ (fun z ↦ (Z.pairLabelData P 𝒳 (A z) Y₁ i b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) →
-      (∀ᶠ x : ℝ in 𝓝 0, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus), b ∈ ℓ.toDomainSeq.layerBonds i hi → Z.pairLabelData P 𝒳 (A x) Y₁ i b.1 b.2 ∈ G.carrier) →
-      ∀ ⦃U₀ : GField G C'.size⦄ ⦃B : ℂ → Form1 N C'.size⦄ ⦃k : ℂ → Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ⦄, ℓ.toDomainSeq.IsFamilyMoveOn G ρ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) U₀ B (fun z ↦ (A z).form₁) k c₂ →
+      (∀ y ∈ Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.linkSupport), b ∈ ℓ.toDomainSeq.layerBonds i hi → AnalyticAt ℂ (fun z ↦ (Z.pairLabelData P 𝒳 (A z) Y₁ i b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) →
+      (∀ᶠ x : ℝ in 𝓝 0, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.linkSupport), b ∈ ℓ.toDomainSeq.layerBonds i hi → Z.pairLabelData P 𝒳 (A x) Y₁ i b.1 b.2 ∈ G.carrier) →
+      ∀ ⦃U₀ : GField G C'.size⦄ ⦃B : ℂ → Form1 N C'.size⦄ ⦃k : ℂ → Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ⦄, ℓ.toDomainSeq.IsFamilyMoveOn G ρ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) U₀ B (fun z ↦ (A z).form₁) k c₂ →
       𝔫.toBoundaryParams.eMc + 2 ≤ C'.eM →
       ∀ {b₀ : ℝ}, 0 ≤ b₀ →
       (∀ y ∈ Icc (-1 : ℝ) 1, ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, ∀ c,
         (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).lbondCentre c ∈ ℓ.oldNbhd X (P.oldOrder n) 3 →
-        ‖(ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredRows (Y₁ ∩ ℓ.supportPlus)
+        ‖(ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredRows (Y₁ ∩ ℓ.linkSupport)
           (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z)
           (ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 (A (y * Complex.I)) Y₁)
             (A (y * Complex.I)).form₁ (c₂ (y * Complex.I))) c‖ ≤ b₀) →
       let D := ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁
-      let T := (Y₁ ∩ ℓ.supportPlus) ∩ siteNbhd (ℓ.chainNbhd P (ℓ.componentsIn 𝒳 Y₁) 2)
+      let T := (Y₁ ∩ ℓ.linkSupport) ∩ siteNbhd (ℓ.chainNbhd P (ℓ.componentsIn 𝒳 Y₁) 2)
         (9 * C'.L ^ 𝔫.toBoundaryParams.eMc * C'.L ^ P.oldOrder n)
       let ω := Real.exp (-(δ * (C'.L * C'.M * C'.R (P.oldOrder n + 1)))) * η
       ∃ (F : ℂ → Form1 N C'.size) (w : ℂ → Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),

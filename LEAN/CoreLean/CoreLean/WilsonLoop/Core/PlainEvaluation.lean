@@ -263,19 +263,19 @@ theorem BoundaryParams.IsOfMinimiser.exists_plainOperationEvaluation [ConnectedS
     let D₂ := h𝒳.outerSeqOn 𝔟 hL Y₂
     let D₁ := ℓ.labelSeqOn 𝔟 Y₁
     let D := ℓ.labelSeqOn 𝔟 J.Y₁
-    let W₃ := Y₃ ∩ ℓ.chainNewSupport 𝒳
-    let W₂ := Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)
-    let W₁ := Y₁ ∩ ℓ.supportPlus
-    let W := J.Y₁ ∩ ℓ.supportPlus
+    let W₃ := Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)
+    let W₂ := Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)
+    let W₁ := Y₁ ∩ ℓ.linkSupport
+    let W := J.Y₁ ∩ ℓ.linkSupport
     let N₃ := h𝒳.chainNewSeq hL
     let N₂ := outerSeq[h𝒳, hL, 𝔟]
     let N₁ := ℓ.toDomainSeq
     let M₃ := h𝒳.plainFirst hL 𝔟 J Zp I.config
     let M₂ := h𝒳.plainSecond hL 𝔟 J Zp I.config
     let M₁ := h𝒳.plainThird hL 𝔟 J Zp I.config
-    let F₃ := h𝒳.firstConfig 𝔟 hL ℓ.supportPlus Y₃ Za I
-    let F₂ := h𝒳.secondConfig 𝔟 hL ℓ.supportPlus Y₂ Y₃ Za I
-    let F₁ := h𝒳.thirdConfig 𝔟 hL ℓ.supportPlus J.Y₁ Y₂ Y₃ Za I
+    let F₃ := h𝒳.firstConfig 𝔟 hL ℓ.linkSupport Y₃ Za I
+    let F₂ := h𝒳.secondConfig 𝔟 hL ℓ.linkSupport Y₂ Y₃ Za I
+    let F₁ := h𝒳.thirdConfig 𝔟 hL ℓ.linkSupport J.Y₁ Y₂ Y₃ Za I
     let V := C.complexAverages I.config
     let V₃ := N₃.linkData V 0 I.config
     let V₂ := N₂.linkData V 0 M₃
@@ -356,7 +356,7 @@ theorem BoundaryParams.IsOfMinimiser.exists_plainOperationEvaluation [ConnectedS
     rwa [hu, hv, Config.gauge_one] at he
   obtain ⟨ht₃, ht₂, ht₁⟩ := h.plainOperationSupports h𝒳 hL J hY
   have ht : ∃ w : D.Support K₀.eM₁ h.eM₁_le K₀.R₂, w.sites = W := by
-    obtain ⟨w, hw⟩ := h.exists_support_toDomainSeq_eq_supportPlus ℓ
+    obtain ⟨w, hw⟩ := h.exists_support_toDomainSeq_eq_linkSupport ℓ
     exact ⟨w.localisedInter hY (h.eM₁_le_eMc.trans (Nat.le_succ _))
       (h.M₁_eq.symm ▸ K₀.M₁_pos) h.R₂_mul_M₁_le, congrArg (J.Y₁ ∩ ·) hw⟩
   have hsub : W₁ ⊆ W := inter_subset_inter sdiff_subset Subset.rfl

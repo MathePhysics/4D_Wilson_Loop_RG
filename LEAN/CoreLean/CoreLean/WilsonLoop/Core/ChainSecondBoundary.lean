@@ -127,22 +127,27 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} 
 
 omit [CompactSpace G.carrier] in
 /-- That a configuration is near the trivial one in the boxes in `Y` depends on its values on the
-bonds of `Y` only. -/
+bonds of the components in `Y` only. -/
 theorem IsFirstConfigNearBoxes.congr {𝔟 : BoundaryParams C G} {Y : Finset (C.pi n ℓ.ord_le).Idx}
     {W₀ : ComplexData N C.toScales} {c c' : Config N C.size} {K p t ϑ : ℝ}
     (h : h𝒳.IsFirstConfigNearBoxes hL 𝔟 Y W₀ c K p t ϑ)
-    (hc : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y) c' c) :
-    h𝒳.IsFirstConfigNearBoxes hL 𝔟 Y W₀ c' K p t ϑ where
-  exists_gauge X hX hXY := by
+    (hc : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) c' c) :
+    h𝒳.IsFirstConfigNearBoxes hL 𝔟 Y W₀ c' K p t ϑ := by
+  have hsub {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳) (hXY : X ⊆ Y) :
+      (C.pi n ℓ.ord_le).unionSites X ⊆
+        (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) :=
+    subset_inter (CubeGrid.unionSites_mono hXY) fun _ hz ↦
+      mem_union_right _ (mem_treatedRegion.2 ⟨X, hX, hz⟩)
+  constructor
+  · intro X hX hXY
     obtain ⟨P', 𝔞, h₁, h₂, h₃⟩ := h.exists_gauge X hX hXY
     exact ⟨P', 𝔞, h₁, h₂, (hc.mono ((h𝒳 X hX).treatedBox_subset_unionSites.trans
-      (CubeGrid.unionSites_mono hXY))).trans h₃⟩
-  exists_datum X hX hXY := by
+      (hsub hX hXY))).trans h₃⟩
+  · intro X hX hXY
     obtain ⟨u, h₁, h₂⟩ := h.exists_datum X hX hXY
     refine ⟨u, h₁, fun b hb hbX ↦ ?_⟩
-    rw [Scales.complexAverages_congr (isUnion_cells_unionSites ℓ Y) hc le_rfl
-      (Scales.bondsWithin_mono (CubeGrid.unionSites_mono hXY)
-        ((h𝒳 X hX).treatedBoxBonds_subset_bondsWithin hbX))]
+    rw [Scales.complexAverages_congr (isUnion_cells_unionSites ℓ X) (hc.mono (hsub hX hXY)) le_rfl
+      ((h𝒳 X hX).treatedBoxBonds_subset_bondsWithin hbX)]
     exact h₂ b hb hbX
 
 variable [NeZero N] {𝔫 : StageNumbers C G} {ν : FlowNumbers}
@@ -152,36 +157,35 @@ variable [NeZero N] {𝔫 : StageNumbers C G} {ν : FlowNumbers}
   {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)}
 
 omit [CompactSpace G.carrier] [NeZero N] in
-/-- **The configuration `W₃ = e^{ia₀𝔶₃}W₀` is `e^{ia₀A₃}U` on `Y₃`, with `N(A₃; ·)` small in the
-units of the outer part of the cut sequence** (Core, "The bound" in the proof of
-`lem:boundary-field-second`), which are at most those of the new sequence. -/
+/-- **The configuration `W₃ = e^{ia₀𝔶₃}W₀` is `e^{ia₀A₃}U` on the domain `Y₃ ∩ (W' ∪ 𝒵)` of the first
+link, with `N(A₃; ·)` small in the units of the outer part of the cut sequence** (Core, "The bound" in
+the proof of `lem:boundary-field-second`), which are at most those of the new sequence. -/
 theorem IsFirstFrame.exists_isOverOn (hK : h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z K τ₀ s B h₀ y₃ k₃)
     {eW : ℕ} (hw : eW ≤ 𝔫.toBoundaryParams.eMc) (J : SecondEntryForms N C.size) :
     ∃ A : Form1 N C.size, (B.pairFrame y₃ k₃ J).IsOverOn
       outerWalkSeq[h𝒳, hL, 𝔫.toBoundaryParams, hw] Z.base.toConfig (K * (τ₀ + s)) A
-        ((C.pi n ℓ.ord_le).unionSites Y) := by
+        (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).Y := by
+  obtain ⟨𝔖, h𝔖⟩ : ∃ 𝔖, 𝔖 = h𝒳.firstSetting 𝔫.toBoundaryParams hL
+    ((C.pi n ℓ.ord_le).unionSites Y) := ⟨_, rfl⟩
   obtain ⟨A, -, hAe, hAb⟩ := hK.exists_form
-  have hYX : (C.pi n ℓ.ord_le).unionSites Y ⊆ (C.pi n ℓ.ord_le).enlargeSites 1
-    ((C.pi n ℓ.ord_le).unionSites Y) := (C.pi n ℓ.ord_le).subset_enlargeSites 1 _
-  have hU := SupportField.eqOnBondsIn_toConfig_extend_restrict
-    ((C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y)) Z.base 1
-  have hnext {x : Site C.size} (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y) (μ : Fin 4) :
-      x + unit _ μ ∈ (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y) := by
-    refine (C.pi n ℓ.ord_le).siteNbhd_subset_enlargeSites 1 _ (mem_siteNbhd.2 ⟨x, hx, ?_⟩)
-    rw [mul_one]
-    exact (dinf_add_unit x μ).trans (C.pi n ℓ.ord_le).side_pos
-  have hbd {x : Site C.size} (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y) :
-      unitNorm Z.base.toConfig A
-        (outerWalkSeq[h𝒳, hL, 𝔫.toBoundaryParams, hw].spacingAt x) x ≤ K * (τ₀ + s) := by
+  rw [← h𝔖] at hAe hAb ⊢
+  have hU : EqOnBondsIn 𝔖.X ((SupportField.restrict 𝔖.X Z.base).extend 1).toConfig
+      Z.base.toConfig := SupportField.eqOnBondsIn_toConfig_extend_restrict 𝔖.X Z.base 1
+  have hYX : 𝔖.Y ⊆ 𝔖.X := LocalisedSetting.Y_subset_X 𝔖
+  have hnext {x : Site C.size} (hx : x ∈ 𝔖.Y) (μ : Fin 4) : x + unit _ μ ∈ 𝔖.X :=
+    𝔖.unitCube_subset x hx (DomainSeq.mem_unitCube_of_dinf_le_succ
+      ((dinf_add_unit x μ).trans (Nat.le_add_left _ _)))
+  have hD : 𝔖.D = h𝒳.chainNewSeq hL := by rw [h𝔖]; rfl
+  have hbd {x : Site C.size} (hx : x ∈ 𝔖.Y) : unitNorm Z.base.toConfig A
+      (outerWalkSeq[h𝒳, hL, 𝔫.toBoundaryParams, hw].spacingAt x) x ≤ K * (τ₀ + s) := by
     refine (unitNorm_mono_unit (DomainSeq.spacingAt_pos _ _).le
       (DomainSeq.spacingAt_le_of_Ω_subset (D := h𝒳.chainNewSeq hL)
         (h𝒳.chainOuterSeq_Ω_subset_chainNewSeq_Ω hL 𝔫.toBoundaryParams.M₁_le
           𝔫.toBoundaryParams.eMc_add_two_le) x)).trans ?_
-    rw [← unitNorm_congr hU (hYX hx) (hnext hx)]
+    rw [← unitNorm_congr hU (hYX hx) (hnext hx), ← hD]
     exact (hAb x hx).1
   refine ⟨A, fun x hx μ ↦ ?_, fun x hx μ ↦ ?_, fun x hx i ↦ ?_⟩
-  · have hb : (μ, x) ∈ bondsIn ((C.pi n ℓ.ord_le).enlargeSites 1
-        ((C.pi n ℓ.ord_le).unionSites Y)) := mem_bondsIn.2 ⟨hYX hx, hnext hx μ⟩
+  · have hb : (μ, x) ∈ bondsIn 𝔖.X := mem_bondsIn.2 ⟨hYX hx, hnext hx μ⟩
     exact (hAe _ hb).trans (hU.expMul _ A _ hb)
   · exact (mul_norm_le_unitNorm (DomainSeq.spacingAt_pos _ _).le μ).trans (hbd hx)
   · exact (sq_mul_norm_gradU_le_unitNorm (DomainSeq.spacingAt_pos _ _).le i).trans (hbd hx)
@@ -201,10 +205,15 @@ theorem IsFirstOutput.isBoundedOn
   refine ⟨fun x hx ↦ ?_, fun x hx X ↦ ?_⟩
   · exact sup_le GaugeGroup.carrier_le_lieCStabilizer
       (GaugeGroup.complexified_le_lieCStabilizer 𝔫.cubeTest.hG)
-      (hF.isFirstConfig.gauge_mem x (hsub hx))
-  · refine (hF.isFirstFrame.norm_Ad_le hx (hF.norm_gauge_sub_one_le x (hsub hx)) hς X).2.trans ?_
-    gcongr
-    norm_num
+      (hF.isFirstConfig.gauge_mem x)
+  · by_cases hxY : x ∈ (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).Y
+    · refine (hF.isFirstFrame.norm_Ad_le (mem_inter.2 ⟨hx, (mem_inter.1 hxY).2⟩)
+        (hF.norm_gauge_sub_one_le x hxY) hς X).2.trans ?_
+      gcongr
+      norm_num
+    · change ‖Ad (k₃ x)⁻¹ X‖ ≤ 16 * ‖X‖
+      rw [hF.isFirstConfig.gauge_eq_one x hxY, inv_one, Ad_one]
+      linarith only [norm_nonneg X]
 
 /-- **`lem:boundary-field-second` for the first configuration** (Core): the second field `𝐇₂` of the
 chain, formed at the first configuration `c₃` of `prop:first-configuration` in its frame
@@ -251,7 +260,7 @@ theorem exists_secondField_boundary_firstConfig {r : ℝ} (hr : G.IsLogRadius r)
       {Zr : MinimiserCentre G C.toScales} {Z : ℓ.ChainCentre G} {Wp : Finset (Site C.size)},
       𝔫.cubeTest.r = r → ℓ.AreConfigDomains 𝒳 Wp Y₂ Y₃ →
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₃)).HasCollar
-        ((C.pi n ℓ.ord_le).unionSites Y₃) →
+        ((C.pi n ℓ.ord_le).unionSites Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) →
       0 ≤ ν.a₀v → 0 ≤ Z.bound → Z.HasSmallPolydisc ν.a₀v a₁ →
       ∀ {Cfl Cl e ϑ t τ₀ β tΛ ς₃ : ℝ} {B : FlowBase N C.toScales} {𝔄 y₃ : Form1 N C.size}
         {A : ℓ.ChainArguments N} {k₃ : Site C.size → GLN}
@@ -327,9 +336,9 @@ theorem exists_secondField_boundary_firstConfig {r : ℝ} (hr : G.IsLogRadius r)
   have hmove : K₁ * (τ₀ + ς₃) ≤ 1 := by
     have := mul_le_mul_of_nonneg_left hτς (zero_le_one.trans hK₁)
     linarith
-  have hN := (hnear hCL hmT hr𝔫 hY.subset_union_treatedRegion hcol ha₀ hBd hsm hZ hF hout hb hW₀ hϑ
-    hτ₀ htΛ htς hϑς hτς htΛς hς₁).congr (hF.isFirstConfig.eq_gauge.symm :
-      EqOnBondsIn _ (B.pairFrame y₃ k₃ J).pairConfig _)
+  have hN := (hnear hCL hmT hr𝔫 hY.inter_union_treatedRegion hcol ha₀ hBd hsm hZ hF hout hb hW₀ hϑ
+    hτ₀ htΛ htς hϑς hτς htΛς hς₁).congr
+      (c' := (B.pairFrame y₃ k₃ J).pairConfig) hF.isFirstConfig.eq_gauge.symm
   obtain ⟨h₁, h₂⟩ := hfield C hCL n ℓ P 𝒳 h𝒳 hL 𝔫.toBoundaryParams Y₂ Y₃
     hY.second.subset_of_nonempty_inter hY.first.subset_of_nonempty_inter eW hw κ E hE₁₉ hEθ hEβ hθM
       A.config A.cutReference (B.pairFrame y₃ k₃ J) ς₃ hς₀ hς₂ hN (hF.isBoundedOn hbdd J)
@@ -337,6 +346,7 @@ theorem exists_secondField_boundary_firstConfig {r : ℝ} (hr : G.IsLogRadius r)
   obtain ⟨A₃, hA₃⟩ := hF.isFirstFrame.exists_isOverOn hw J
   refine ⟨h₁, h₂ Z.base _ A₃ hmove (hA₃.mono ?_)⟩
   -- the neighbourhood of `Y₂` lies in `Y₃`
+  refine inter_subset_inter ?_ subset_union_left
   refine (inter_subset_left.trans (siteNbhd_mono subset_rfl ?_)).trans
     (((C.pi n ℓ.ord_le).siteNbhd_subset_enlargeSites 1 _).trans hY.enlargeSites_subset)
   have h := C.pow_eMc_le_M hL 𝔫.toBoundaryParams.eMc_add_two_le

@@ -52,9 +52,9 @@ theorem Inputs.joined_eq_gauge (H : P.Inputs B) {W c₁ : Config N C.size}
     · exact ite_eq_right hy
   intro b hb
   have hx := (mem_bondsIn.1 hb).1
-  have near {Y : Finset (Site C.size)} (hy : siteNbhd {b.2} 2 ⊆ Y) : b ∈ bondsIn Y :=
-    mem_bondsIn.2 ⟨hy (subset_siteNbhd _ _ (Finset.mem_singleton_self _)),
-      hy (mem_siteNbhd.2 ⟨_, Finset.mem_singleton_self _, (dinf_add_unit _ _).trans (by decide)⟩)⟩
+  have near {Y : Finset (Site C.size)} (hy : siteNbhd {b.2} 2 ∩ P.X ⊆ Y) : b ∈ bondsIn Y :=
+    mem_bondsIn.2 ⟨hy (Finset.mem_inter.2 ⟨subset_siteNbhd _ _ (Finset.mem_singleton_self _), hx⟩),
+      hy (Finset.mem_inter.2 ⟨mem_siteNbhd.2 ⟨_, Finset.mem_singleton_self _, (dinf_add_unit _ _).trans (by decide)⟩, (mem_bondsIn.1 hb).2⟩)⟩
   by_cases hz : P.θ b.2 = 0
   · have hbo := near (P.nearO _ hx (by rw [hz]; norm_num))
     obtain ⟨h₁,h₂⟩ := mem_bondsIn.1 hbo

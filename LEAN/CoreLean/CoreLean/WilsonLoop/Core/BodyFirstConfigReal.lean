@@ -126,10 +126,20 @@ theorem IsFirstConfig.exists_isRealMinimiser_of_isSourceBound
     inter_eq_left.2 (h𝒳.bodyDomain_subset_chainNewSupport hX (by norm_num))
   have h₃ : (C.pi n ℓ.ord_le).enlargeSites 1 (ℓ.bodyDomain X 2) = ℓ.bodyDomain X 3 :=
     Label.enlargeSites_bodyDomain (k := 2) (l := 1)
-  have H := h.exists_isRealMinimiser hν hZ.isReferenceField hB.isBaseRep
+  have H := h.exists_isRealMinimiser hX hν hZ.isReferenceField hB.isBaseRep
     (fun x hx ↦ h.unitNorm_le_mul hδ hCfl hCl he heς hm hx) ht htN hτm
-      (fun b hb ↦ hW b (h₃ ▸ hb)) hy hk
+      (fun b hb ↦ hW b (bondsIn_mono (inter_subset_left.trans h₃.subset) hb)) hy
+        fun x hx ↦ hk x (mem_inter.1 hx).1
   rwa [hsupp] at H
+
+/-- The bound of the sources of a body is nonnegative: its domain is not empty. -/
+theorem IsSourceBound.nonneg_body {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳)
+    {ν : FlowNumbers} {Z : ℓ.ChainCentre G} {𝔄 H : Form1 N C.size} {m : ℝ}
+    (h : h𝒳.IsSourceBound hL 𝔫 ν (ℓ.bodyCubes X 2) Z 𝔄 H m) : 0 ≤ m := by
+  obtain ⟨x, hx⟩ := CubeGrid.unionSites_nonempty.2 (h𝒳.areConfigDomains_bodyCubes hX).first.nonempty
+  exact (add_nonneg LocalisedSetting.weightedUnitNorm_nonneg
+    LocalisedSetting.unitNormOn_nonneg).trans (h x
+      ((h𝒳.bodyDomain_inter_linkSupport_union hX (k := 2) (by norm_num)).symm.subset hx))
 
 /-- A gauge field which is on `𝖻_X^{∼2}` the minimiser about the centre of the first link is there
 the first configuration of the body (Core, `def:chain-pair`(iii)). -/
@@ -245,10 +255,9 @@ theorem Label.AreSmallOld.IsRealFirstArgument.nonneg {C : CubeSystem} {n : ℕ} 
     (h : h𝒳.IsRealFirstArgument hL 𝔫 R ν X 𝒵 f Zr hr c₉ B₈ C₂₄ ρ B₆ a ϑ₁ C₃ t ε ς V H₃)
     (hX : X ∈ 𝒳) (hC₂₄ : 0 ≤ C₂₄) (hB₈ : 0 ≤ B₈) (hε : 0 ≤ ε) : 0 ≤ ς := by
   obtain ⟨β, tΛ, τ₀, m, B, 𝔄, A', hB⟩ := h.exists_base
-  have hne := (h𝒳.areConfigDomains_bodyCubes hX).first.nonempty
-  have ht₀ := h.centre.nonneg hne
-  have hτ₀ := hB.isFirstArgument.nonneg hne
-  have hm₀ := hB.isSourceBound.nonneg hne
+  have ht₀ := h.centre.nonneg
+  have hτ₀ := hB.isFirstArgument.nonneg
+  have hm₀ := hB.isSourceBound.nonneg_body hX
   have he : 0 ≤ (C₂₄ + 32000 * B₈) * (C.M : ℝ) ^ 7 * ε := by positivity
   linarith [hB.tΛ_nonneg, hB.le]
 
@@ -262,13 +271,16 @@ theorem Label.AreSmallOld.exists_isRealFirstArgument_one {C : CubeSystem} {n : �
     (hL : 28 ≤ C.L) {𝔫 : StageNumbers C G} (h𝔫 : 𝔫.UsesMinimiserConstants K hr hG eMc)
     (hM₂ : eMc ≤ C.eM₂) (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) {ν : FlowNumbers}
     {X : Finset (C.pi n ℓ.ord_le).Idx}
-    (hY : (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).HasCollar (ℓ.bodyDomain X 2))
+    (hY : (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).HasCollar
+      (h𝒳.firstSetting 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).Y)
     {B₃ : ℝ} (H : MinimalOrbit 𝔫.cubeTest.hr
-      (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)) (ℓ.bodyDomain X 2) 𝔫.cubeTest.hG
+      (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2))
+        (h𝒳.firstSetting 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).Y 𝔫.cubeTest.hG
         ν.a₀v ν.a₁v B₃)
     (ha₀ : 0 ≤ ν.a₀v) (ha₁ : 0 ≤ ν.a₁v) (hρ₀ : 0 ≤ ν.radius)
     (hbase : (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).IsSupportBackgroundBase
-      𝔫.cubeTest.hG (ℓ.bodyDomain X 2) ν.a₀v 1 1 ν.radius ν.bound)
+      𝔫.cubeTest.hG (h𝒳.firstSetting 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).Y
+        ν.a₀v 1 1 ν.radius ν.bound)
     {ε : ℝ} (hε : 0 < ε) (h16 : B₈ * (C.M : ℝ) ^ 16 * (2 * ε) ≤ c₉)
     (h5 : (C.M : ℝ) ^ 5 * C.R n * (2 * ε) ≤ c₉) (ρ B₆ C₃ : ℝ) {C₂₄ a t ϑ₁ ς : ℝ} (ht : 0 ≤ t)
     (ha : ν.a₀v ≤ a) (hρ : ν.radius ≤ a) (hB : ν.bound * ν.radius ≤ a)
@@ -307,8 +319,8 @@ theorem MinimiserConstants.exists_restrict_mem_regularFields_of_isRealMinimiser_
       ∀ {C : CubeSystem} {𝔫 : StageNumbers C G}, 𝔫.UsesMinimiserConstants K hr hG eMc →
       ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
         {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L}
-        {X : Finset (C.pi n ℓ.ord_le).Idx}
-        {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s t : ℝ}
+        {X : Finset (C.pi n ℓ.ord_le).Idx}, X ∈ 𝒳 →
+      ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s t : ℝ}
         {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
         {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G}
         {Zr : MinimiserCentre G C.toScales},
@@ -325,10 +337,13 @@ theorem MinimiserConstants.exists_restrict_mem_regularFields_of_isRealMinimiser_
   obtain ⟨a, ha, H⟩ :=
     DomainSeq.IsRegularCentre.exists_regular_of_centredMinimiser_eq (N := N) hr hG L
   refine ⟨a, ha, ?_⟩
-  intro K eMc ν hK hMc hν₀ hν₁ hBd C 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 hL X R s t 𝒵 f Zr hZ hsm V F₃ α hF₃ hα hαa hαv
+  intro K eMc ν hK hMc hν₀ hν₁ hBd C 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 hL X hX R s t 𝒵 f Zr hZ hsm V F₃ α hF₃ hα hαa hαv
   have hmT := C.two_le_mT
   have hyp := hK.minimiserHyp_firstSetting h𝔫 hMc h𝒳 hL (ℓ.bodyCubes X 2)
   have hcent := hZ.isRegularCentre
+  have hYe : (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites (ℓ.bodyCubes X 2))).Y =
+      ℓ.bodyDomain X 2 := h𝒳.bodyDomain_inter_linkSupport_union hX (by norm_num)
+  rw [hYe] at hyp hcent
   have hv := h𝔫.a₀v_eq
   have hCL := h𝔫.L_eq
   have hr𝔫 := h𝔫.r_eq
@@ -388,7 +403,7 @@ theorem MinimiserConstants.exists_isFirstConfigNearBoxes_body (hr : G.IsLogRadiu
   have hmT := C.two_le_mT
   have hcol := (hK.minimiserHyp_firstSetting h𝔫 hMc h𝒳 hL (ℓ.bodyCubes X 2)).hasCollar
   have hr𝔫 := h𝔫.r_eq
-  exact H h𝔫.L_eq hmT hr𝔫 (h𝒳.areConfigDomains_bodyCubes hX).subset_union_treatedRegion hcol
+  exact H h𝔫.L_eq hmT hr𝔫 (h𝒳.areConfigDomains_bodyCubes hX).inter_union_treatedRegion hcol
     (hν₀ ▸ K.a₀v_pos.le) (hBd.trans_eq hZ.bound_eq.symm) hsm hZ hF
       (fun X' hX' h ↦ (hA₁.isBoxArgument.outer_eq hX' h).trans (by congr 1; exact hr𝔫.symm))
         (fun X' hX' h ↦ by
@@ -480,9 +495,9 @@ theorem MinimiserConstants.exists_isRealMinimiser_and_isFirstConfigNearBoxes (hr
   have hM₁ : 𝔫.cubeTest.M₁ ≤ C.L ^ 𝔫.toBoundaryParams.eMc :=
     h𝔫.M₁_le (K.eM₁_le_of_mul_le hMc)
   -- the numbers are nonnegative
-  have ht₀ := hZ.nonneg hD.first.nonempty
-  have hτ₀ := hA₁.nonneg hD.first.nonempty
-  have hm₀ := hm.nonneg hD.first.nonempty
+  have ht₀ := hZ.nonneg
+  have hτ₀ := hA₁.nonneg
+  have hm₀ := hm.nonneg_body hX
   have hM := C.one_le_cast_M
   have he₁ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε := by positivity
   have he₂ : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
@@ -510,16 +525,16 @@ theorem MinimiserConstants.exists_isRealMinimiser_and_isFirstConfigNearBoxes (hr
         Zr (𝒵.chainAt (f X)) (by linarith) hZ
           (harg.numbers.bound_mul_radius_reference_le.trans (min_le_left _ _)) χ hχ
   have hF := H τ₀ ς B 𝔄 A' _ hA₁ (fun X' hX' _ b hb ↦
-    Label.AreSmallOld.cutReference_pairArguments hX' hb) m hm (by linarith) (by linarith) 7
+    Label.AreSmallOld.cutReference_pairArguments hX' hb) m hm₀ hm (by linarith) (by linarith) 7
       (.inl rfl)
   -- the first configuration is a real minimiser
   have h₃ : (C.pi n ℓ.ord_le).enlargeSites 1 (ℓ.bodyDomain X 2) = ℓ.bodyDomain X 3 :=
     Label.enlargeSites_bodyDomain (k := 2) (l := 1)
   have hreal' : ∀ b ∈ bondsIn (h𝒳.firstSetting 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).X,
       B.config b.1 b.2 ∈ G.carrier ∧ 𝔄 b.1 b.2 ∈ G.lie ∧ H₃ b.1 b.2 ∈ G.lie := fun b hb ↦
-    hreal b (h₃ ▸ hb)
+    hreal b (bondsIn_mono (inter_subset_left.trans h₃.subset) hb)
   obtain ⟨hy, hk⟩ := hmap.real B 𝔄 H₃ ⟨τ₀, A', _, rfl, hA₁⟩
-    (fun b hb ↦ (hreal' b hb).1) hB.gauge_mem fun b hb ↦ (hreal' b hb).2
+    (fun b hb ↦ (hreal' b hb).1) (fun x hx ↦ hB.gauge_mem x (mem_inter.1 hx).1) fun b hb ↦ (hreal' b hb).2
   have hK₃ς : K₃ * ς ≤ K₃ * (C.M * ς) := by gcongr
   have hK₃ς₀ : 0 ≤ K₃ * ς := by positivity
   have htN : √(N : ℝ) * t ≤ √(N : ℝ) * (C.M * ς) := by
@@ -528,7 +543,7 @@ theorem MinimiserConstants.exists_isRealMinimiser_and_isFirstConfigNearBoxes (hr
   obtain ⟨F₃, hF₃⟩ := hF.isFirstConfig.exists_isRealMinimiser_of_isSourceBound hX
     (hν₀.trans h𝔫.a₀v_eq.symm) hZ hA₁.isFlowBase hδ hCfl hCl (ς := ς) (by positivity)
       (by linarith) (fun x hx ↦ (hm x hx).trans (by linarith)) ht₀ (by linarith) (by linarith)
-        (fun b hb ↦ (hreal b hb).1) hy hk
+        (fun b hb ↦ (hreal b hb).1) hy fun x _ ↦ hk x
   have hΛς : (21 + 20 * K₃) * ς ≤ max (21 + 20 * K₃) K₂ * ς := by
     gcongr
     exact le_max_left _ _
@@ -538,7 +553,8 @@ theorem MinimiserConstants.exists_isRealMinimiser_and_isFirstConfigNearBoxes (hr
   have hnear := (Hnear hK hMc hν₀ hBd h𝔫 hX hZ hsm hA₁ hF
     ⟨β, tΛ, htΛ, by linarith, hB.exists_isBoxFrame⟩ (by positivity) hτ₀ (by linarith)
       (by linarith) (by linarith) hς₂).congr
-        (Label.AreSmallOld.eqOnBondsIn_firstConfig_of_isRealMinimiser hX hF₃).symm
+        ((Label.AreSmallOld.eqOnBondsIn_firstConfig_of_isRealMinimiser hX hF₃).symm.mono
+          inter_subset_left)
   have hK₂ς : K₂ * (C.M * ς) ≤ max (21 + 20 * K₃) K₂ * (C.M * ς) := by
     gcongr
     exact le_max_right _ _

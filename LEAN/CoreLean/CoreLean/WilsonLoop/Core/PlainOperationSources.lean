@@ -297,13 +297,13 @@ walk sequence. No summation over the number of boxes is needed. -/
 theorem plainFirstBound {hw : eW ≤ C.eM}
     {𝔗 : LocalisedSetting (hw.trans C.eM_le_mT) (27 * C.L ^ (C.eM - eW)) he' R'}
     (h𝔗 : 𝔗.D = newWalkSeq[h𝒳, hL, hw])
-    (hF : 𝔗.UnitDecaysFrom (h𝒳.chainNewSeq hL) ((𝔖₃).boundarySites n (𝔖₃).Y)
+    (hF : 𝔗.UnitDecaysFrom (h𝒳.chainNewSeq hL) ((𝔖₃).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y₃))
       (ℓ.treatedRegion 𝒳) β ε L₃ ((U₃).extend 1).toConfig A.form₃)
     (hη : 0 ≤ η) (hδ : η ≤ ν.rate) (hε : η ≤ ε)
     (hL₃ : 0 ≤ L₃) (hC : 0 ≤ Cfl) (hl : 0 ≤ Cl) (he : 0 ≤ e)
     (hd : ∀ v ∈ ℓ.treatedRegion 𝒳, d ≤ (h𝒳.chainNewSeq hL).siteDist x v) :
     h𝒳.firstBound hL 𝔫 ν Y₃ Z Cfl Cl e 𝔄 A.form₃ x ≤
-      2 * Cfl * ((𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x +
+      ν.boundFactor C.L Cfl * ((𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x +
         (Cl * L₃ + e) * Real.exp (-(η * d))) := by
   have hD (i) : (𝔖₃).D'.Ω i ⊆ (h𝒳.chainNewSeq hL).Ω i := (𝔖₃).Ω_subset i
   have hH := hF.plainSource_decay hL₃ subset_rfl (fun y _ ↦ by rw [h𝔗]; rfl)
@@ -314,9 +314,9 @@ theorem plainFirstBound {hw : eW ≤ C.eM}
     refine Real.sSup_le ?_ (Real.exp_nonneg _)
     rintro _ ⟨b, hb, rfl⟩
     exact LocalisedSetting.plainSite_decay hD hη hδ hd
-      (h𝒳.plainBox_centre le_rfl (Scales.bondsMeeting_mono inter_subset_left hb))
+      (h𝒳.plainBox_centre (hi := ℓ.ord_le) (b := b) le_rfl (Scales.bondsMeeting_mono inter_subset_left hb))
   unfold firstBound
-  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  refine mul_le_mul_of_nonneg_left ?_ (FlowNumbers.boundFactor_nonneg hC)
   rw [add_assoc, add_mul, mul_assoc Cl]
   exact add_le_add le_rfl (add_le_add (mul_le_mul_of_nonneg_left hH hl)
     (mul_le_mul_of_nonneg_left hbox he))
@@ -345,7 +345,7 @@ theorem plainSecondBoundary {hw : eW ≤ 𝔫.toBoundaryParams.eMc}
   have hpos : 0 < C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n := by positivity
   exact congrArg C.spacing (sc_outerWalkSeq (h𝒳 := h𝒳) (hL := hL)
     (𝔟 := 𝔫.toBoundaryParams) (hw := hw) hY
-    (siteNbhd_mono subset_rfl (by omega) (mem_inter.mp hy₁).2)
+    (siteNbhd_mono (inter_subset_left.trans sdiff_subset) (by omega) (mem_inter.mp hy₁).2)
     (siteNbhd_mono subset_rfl (by rw [mul_assoc]; omega) hy₂)).symm
 
 /-- The first two fields of the operation against a single decaying
@@ -363,19 +363,20 @@ theorem plainFirstSecond [NeZero N] [CompactSpace G.carrier]
     (hC : 0 ≤ Cfl) (hl : 0 ≤ Cl)
     (hd : ∀ v ∈ ℓ.treatedRegion 𝒳, d ≤ (h𝒳.chainNewSeq hL).siteDist x v)
     (hf : h𝒳.firstBound hL 𝔫 ν Y₃ Z Cfl Cl e 𝔄 A.form₃ x ≤
-      2 * Cfl * ((𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x +
+      ν.boundFactor C.L Cfl * ((𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x +
         (Cl * L₃ + e) * Real.exp (-(η * d))))
     (hs : (𝔖₂).unitNormOn ((𝔖₂).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y₂))
       ν.rate ((U₂).extend 1).toConfig J.outer x ≤ L₂ * Real.exp (-(η * d))) :
     let t := Real.exp (-(η * d))
-    let b := 2 * Cfl * ((𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x +
+    let b := ν.boundFactor C.L Cfl * ((𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x +
       (Cl * L₃ + e) * t)
     unitNorm ((U₃).extend 1).toConfig y₃ ((𝔖₃).D.spacingAt x) x ≤ b ∧
     unitNorm ((U₂).extend 1).toConfig y₂ ((𝔖₂).D.spacingAt x) x ≤
       2 * Cfl * (b + (K * (C.spacing (P.oldOrder n) / C.spacing n) * ς +
         Cl * L₂ + K * C.M * ς) * t) := by
   intro t b
-  refine ⟨(H₃.unitNorm_le x hx₃).trans hf,
+  refine ⟨(H₃.unitNorm_le_firstBound x (mem_inter.2 ⟨(mem_inter.1 hx₃).1,
+      LocalisedSetting.Y_subset_plusSites 𝔖₃ hx₃⟩)).trans hf,
     (H₂.unitNorm_le x hx₂).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))⟩
   have hsum := add_le_add (add_le_add (add_le_add hf (H.plainInner_decay hη hδ hK hς hd))
     (mul_le_mul_of_nonneg_left hs hl)) (H.plainData_decay hη hδ hK hς hd)
@@ -397,33 +398,46 @@ theorem plainThird_subset (hY : Y₁ ⊆ (C.pi n ℓ.ord_le).unionSites Y₃) (i
 
 /-- On the third strip the incoming field is in the units of the
 label. Outside the treated components it is bounded by the second
-field at a site of the second domain. -/
+field at a site of `Y_2^+`, which lies in `Y₂ ∖ 𝒲₂`: in the domain of the
+second link or, outside `W`, next to it. -/
 theorem plainThirdSites
     (hY : siteNbhd Y₁ 1 ⊆ (C.pi n ℓ.ord_le).unionSites Y₂)
     (hx : x ∈ (𝔖₁).plusSites) (hxT : x ∉ ℓ.treatedRegion 𝒳) (F : Form1 N C.size) :
-    x ∈ (𝔖₂).Y ∧ unitNorm ((U₁).extend 1).toConfig F ((𝔖₁).D.spacingAt x) x ≤
+    x ∈ (𝔖₂).plusSites ∧ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ \ ℓ.chainNbhd P.toOperationParams 𝒳 2 ∧
+      unitNorm ((U₁).extend 1).toConfig F ((𝔖₁).D.spacingAt x) x ≤
       unitNorm ((U₂).extend 1).toConfig F ((𝔖₂).D.spacingAt x) x := by
   obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 (mem_inter.1 hx).2
-  have hy₁ : y ∈ Y₁ := (mem_sdiff.1 hy).1
+  have hy₁ : y ∈ Y₁ := (mem_sdiff.1 (mem_inter.1 hy).1).1
   have hx₂ := hY (mem_siteNbhd.2 ⟨y, hy₁, hxy⟩)
   have hnot : x ∉ ℓ.chainNbhd P.toOperationParams 𝒳 2 := fun h ↦ hxT
     (h𝒳.siteNbhd_chainNbhd_subset_treatedRegion hL 𝔫.toBoundaryParams.eMc_add_two_le
       (subset_siteNbhd _ _ h))
-  have hx' : x ∈ (𝔖₂).Y := mem_sdiff.2 ⟨hx₂, hnot⟩
+  have hyS : y ∈ (𝔖₂).Y := mem_inter.2 ⟨mem_sdiff.2
+    ⟨hY (subset_siteNbhd _ 1 hy₁), (mem_sdiff.1 (mem_inter.1 hy).1).2⟩, (mem_inter.1 hy).2⟩
+  have h2 : 2 + 2 * C.M ≤ C.M * C.L := by
+    have hM : C.M * 28 ≤ C.M * C.L := Nat.mul_le_mul_left C.M hL
+    have hM₀ : 0 < C.M := pow_pos C.L_pos _
+    omega
+  have hsup {z : Site C.size} (hz : dinf z y ≤ 2) : z ∈ ℓ.chainNewSupport 𝒳 :=
+    mem_union_left _ (ℓ.mem_supportPlus_of_mem_linkSupport_of_dinf_le (mem_inter.1 hy).2
+      ((Nat.add_le_add_right hz _).trans h2))
+  have hx' : x ∈ (𝔖₂).plusSites := mem_inter.2 ⟨mem_inter.2 ⟨(C.pi n ℓ.ord_le).subset_enlargeSites 1 _ hx₂,
+    hsup (hxy.trans one_le_two)⟩, mem_siteNbhd.2 ⟨y, hyS, hxy⟩⟩
   have hstar (μ) : x + unit _ μ ∈ (𝔖₁).X := by
-    refine (C.pi n ℓ.ord_le).siteNbhd_subset_enlargeSites 1 _
-      (mem_siteNbhd.2 ⟨y, hy₁, ?_⟩)
+    refine mem_inter.2 ⟨(C.pi n ℓ.ord_le).siteNbhd_subset_enlargeSites 1 _
+      (mem_siteNbhd.2 ⟨y, hy₁, ?_⟩), hsup ((dinf_triangle (x + unit _ μ) x y).trans
+        (Nat.add_le_add (dinf_add_unit x μ) hxy))⟩
     have h₁ := 𝔫.toBoundaryParams.two_mul_le_pi_side hL ℓ.ord_le
     have h₂ : 0 < C.L ^ n := pow_pos C.L_pos _
     have h₃ := (dinf_triangle (x + unit _ μ) x y).trans
       (Nat.add_le_add (dinf_add_unit x μ) hxy)
     omega
-  have h₂ := (𝔖₂).Y_subset_plusSites hx'
+  have h₂ := hx'
   rw [unitNorm_congr (SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₁).X Z.base 1)
       (mem_inter.1 hx).1 hstar,
     unitNorm_congr (SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₂).X Z.base 1)
       (mem_inter.1 h₂).1 (add_unit_mem_secondSetting_X h₂)]
-  exact ⟨hx', unitNorm_mono_unit (DomainSeq.spacingAt_pos _ _).le
+  exact ⟨hx', mem_sdiff.2 ⟨hx₂, hnot⟩, unitNorm_mono_unit (DomainSeq.spacingAt_pos _ _).le
     (DomainSeq.spacingAt_le_of_Ω_subset (D' := (𝔖₁).D) (D := (𝔖₂).D) h𝒳.Ω_subset_chainOldΩ x)⟩
 
 /-- The third incoming source. The constant `B` multiplies the decaying
@@ -438,7 +452,8 @@ theorem plainThird_transfer [NeZero N]
     (hMc : 1 ≤ 𝔫.toBoundaryParams.eMc) (hη : 0 ≤ η) (hδ : η ≤ ν.rate)
     (hK : 0 ≤ K) (hB : 0 ≤ B) (hs : 0 ≤ s)
     (hd : ∀ v ∈ ℓ.treatedRegion 𝒳, d ≤ (h𝒳.chainNewSeq hL).siteDist x v)
-    (h₂ : ∀ y ∈ (𝔖₂).Y, ∀ l : ℝ,
+    (h₂ : ∀ y ∈ (𝔖₂).plusSites,
+      y ∈ (C.pi n ℓ.ord_le).unionSites Y₂ \ ℓ.chainNbhd P.toOperationParams 𝒳 2 → ∀ l : ℝ,
       (∀ v ∈ ℓ.treatedRegion 𝒳, l ≤ (h𝒳.chainNewSeq hL).siteDist y v) →
       unitNorm ((U₂).extend 1).toConfig J.fluctuation ((𝔖₂).D.spacingAt y) y ≤
         K * (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 y +
@@ -462,9 +477,9 @@ theorem plainThird_transfer [NeZero N]
       h).trans ((le_add_of_nonneg_left hB).trans ((le_mul_of_one_le_right (by positivity)
         hwt).trans (le_add_of_nonneg_left
           (mul_nonneg hK LocalisedSetting.weightedUnitNorm_nonneg))))
-  obtain ⟨hy₂, hu⟩ := plainThirdSites (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (Z := Z)
+  obtain ⟨hy₂, hy₂', hu⟩ := plainThirdSites (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (Z := Z)
     hY hy hmem J.fluctuation
-  exact hu.trans ((h₂ y hy₂ l hl).trans
+  exact hu.trans ((h₂ y hy₂ hy₂' l hl).trans
     (add_le_add le_rfl (mul_le_mul_of_nonneg_right
       (le_add_of_nonneg_right (by positivity)) (Real.exp_nonneg _))))
 

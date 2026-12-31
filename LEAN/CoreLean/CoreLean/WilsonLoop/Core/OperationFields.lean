@@ -47,7 +47,7 @@ abbrev centre : S.ℓ.ChainCentre G := S.A.centre.chainOf S.ξ.treated (S.v Comp
 abbrev link : MinimiserCentre G C.toScales := S.ℓ.thirdLink (S.op S.n).toOperationParams S.ξ.treated S.A.𝔫.toBoundaryParams S.D.Y₁ S.centre
 /-- The sequence of the third link, and the sites of its support. -/
 abbrev seq := S.ℓ.labelSeqOn S.A.𝔫.toBoundaryParams S.D.Y₁
-abbrev sites : Finset (Site C.size) := S.D.Y₁ ∩ S.ℓ.supportPlus
+abbrev sites : Finset (Site C.size) := S.D.Y₁ ∩ S.ℓ.linkSupport
 /-- The arguments and the third configuration at the parameters of the line. -/
 abbrev args (z : ℂ) : S.ℓ.ChainArguments N := (S.v z).outerPieceArguments S.D (pieceParameterLine S.s z)
 abbrev config (z : ℂ) : Config N C.size := (S.v z).pieceThird S.D (pieceParameterLine S.s z)
@@ -71,7 +71,7 @@ abbrev βm : ℝ := (1 + S.Φ.Q₀.βd) / 2
 theorem third_eq (s : Fin 3 → (C.pi S.n S.ℓ.ord_le).Idx → ℂ) (z : ℂ) :
     (S.v z).pieceThird S.D s = S.seq.centredMinimiser S.A.𝔫.toBoundaryParams.hG S.sites S.link ((S.v z).thirdData S.centre S.D s) := by
   have e : (S.v z).f = (S.v Complex.I).f := (S.hv.fields z).1
-  change S.A.h𝒳.thirdConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.supportPlus S.D.Y₁ _ _ (S.A.centre.chainOf S.ξ.treated (S.v z).f) ((S.v z).outerPieceArguments S.D s) = _
+  change S.A.h𝒳.thirdConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.D.Y₁ _ _ (S.A.centre.chainOf S.ξ.treated (S.v z).f) ((S.v z).outerPieceArguments S.D s) = _
   rw [e]
   rfl
 

@@ -24,8 +24,7 @@ states that there are such numbers, and proves the second from it.
 
 * `CoreLean.WilsonLoop.DomainSeq.isRefinement_localisedSetting`: the sequence localised to a domain
   `Y'` is a refinement of the given sequence on `Y'`.
-* `CoreLean.WilsonLoop.LocalisedSetting.IsRefinement.siteNbhd_subset_X`: the set `N` of
-  `lem:local-reference` is `Y°^∼`.
+* `CoreLean.WilsonLoop.DomainSeq.isRefinement_withSets`: so it is on a part of `Y'`.
 * `CoreLean.WilsonLoop.MinimiserConstants.eventually_exists_isLocalReferenceConstants`:
   **`lem:local-reference`(i)** for `L ≥ 28`, with the numbers `c_R`, `C_R` in the form of the Core
   (`Core/LocalReferenceProof`).
@@ -82,13 +81,20 @@ the remark after (G2): "with `σ = M a_n`"). -/
 theorem DomainSeq.isRefinement_localisedSetting {D : DomainSeq S e he R} {eMc M₁ : ℕ}
     {Y : Finset (Site S.size)} {heMc : eMc ≤ S.mT} {heMc_le : eMc ≤ e} {hR : 27 ≤ R} {n : ℕ}
     {hn : n ≤ S.k} {hD : D.Ω (n + 1) = ∅} {g : CubeGrid S.size} {hg : 2 * S.L ^ n ≤ g.side}
-    (hY : Y ∈ g.nonemptyUnions) :
+    (hY : Y ∈ g.nonemptyUnions) (hgM : S.L ^ eMc * S.L ^ n ≤ g.side) :
     (D.localisedSetting eMc M₁ Y heMc heMc_le hR n hn hD g hg).IsRefinement M₁ n g Y where
   Ω_succ := hD
   mem_unions := hY
   Y_subset := subset_rfl
   Ω_subset_minimalΩ i := inter_subset_right
-  X_eq := rfl
+  mem_X i x hx hxi y hyx := by
+    have hin : i ≤ n := by
+      by_contra! hin
+      exact notMem_empty x (hD ▸ D.Ω_anti (Nat.succ_le_of_lt hin) hxi)
+    refine (siteNbhd_mono subset_rfl ?_).trans (g.siteNbhd_subset_enlargeSites 1 Y)
+      (mem_siteNbhd.2 ⟨x, hx, hyx⟩)
+    rw [mul_one]
+    exact (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right S.L_pos hin)).trans hgM
   exists_grid x _ _ := by
     refine ⟨g, ?_, Y, ?_, fun _ _ ↦ Iff.rfl⟩
     · have hsc : D.toDomSeq.sc x ≤ n := by
@@ -99,13 +105,50 @@ theorem DomainSeq.isRefinement_localisedSetting {D : DomainSeq S e he R} {eMc M�
     · obtain ⟨T, -, rfl⟩ := CubeGrid.mem_nonemptyUnions.1 hY
       exact g.isUnion_unionSites T
 
-/-- **The set `N` of `lem:local-reference` lies in `Y°^∼`** (Core): the sites within a distance `s`
-of `Y°`, at most the side of the grid. -/
-theorem LocalisedSetting.IsRefinement.siteNbhd_subset_X {𝔖 : LocalisedSetting he R he' R'}
-    {M₁ n s : ℕ} {g : CubeGrid S.size} {Y₀ : Finset (Site S.size)}
-    (h : 𝔖.IsRefinement M₁ n g Y₀) (hs : s ≤ g.side) : siteNbhd Y₀ s ⊆ 𝔖.X := by
-  rw [h.X_eq]
-  exact (siteNbhd_mono subset_rfl (by omega)).trans (g.siteNbhd_subset_enlargeSites 1 Y₀)
+/-- **The localised sequence on a part of the domain is a refinement**: for a part `Y₂` of `Y`
+which contains the sites of `Y` within `M_c a_i` of `Ω_i`, `i ≥ 1`, and a set `X₂` which contains the
+sites within `M_c a_i` of `Y₂ ∩ Ω_i`.  In (G1) `σ = a(x)`, as a site with `b(x) < a(x)/L` lies in
+`Ω_1`. -/
+theorem DomainSeq.isRefinement_withSets {D : DomainSeq S e he R} {eMc M₁ : ℕ}
+    {Y : Finset (Site S.size)} {heMc : eMc ≤ S.mT} {heMc_le : eMc ≤ e} {hR : 27 ≤ R} {n : ℕ}
+    {hn : n ≤ S.k} {hD : D.Ω (n + 1) = ∅} {g : CubeGrid S.size} {hg : 2 * S.L ^ n ≤ g.side}
+    (hY : Y ∈ g.nonemptyUnions) (hgn : S.L ^ n ∣ g.side) {Y₂ X₂ : Finset (Site S.size)}
+    {hQ : ∀ x ∈ Y₂, D.unitCube x ⊆ X₂} (hY₂ : Y₂ ⊆ Y)
+    (hmem : ∀ i, 1 ≤ i → ∀ x ∈ D.Ω i, ∀ y ∈ Y, Blocks.dinf y x ≤ S.L ^ eMc * S.L ^ i → y ∈ Y₂)
+    (hX : ∀ i, ∀ x ∈ Y₂, x ∈ D.Ω i → ∀ y, Blocks.dinf y x ≤ S.L ^ eMc * S.L ^ i → y ∈ X₂) :
+    ((D.localisedSetting eMc M₁ Y heMc heMc_le hR n hn hD g hg).withSets Y₂ X₂ hQ).IsRefinement
+      M₁ n g Y where
+  Ω_succ := hD
+  mem_unions := hY
+  Y_subset := hY₂
+  Ω_subset_minimalΩ i := inter_subset_right
+  mem_X := hX
+  exists_grid x hx _ := by
+    obtain ⟨j, hj⟩ : ∃ j, j = D.toDomSeq.sc x := ⟨_, rfl⟩
+    have hxΩ : x ∈ D.Ω j := hj ▸ D.toDomSeq.mem_sc x
+    have hjn : j ≤ n := by
+      by_contra! hin
+      exact notMem_empty x (hD ▸ D.Ω_anti (Nat.succ_le_of_lt hin) hxΩ)
+    have hjk : j ≤ S.mT + S.k := hjn.trans (hn.trans (Nat.le_add_left _ _))
+    have hside : (S.grid j hjk).side = S.L ^ j := S.grid_side j hjk
+    refine ⟨S.grid j hjk, ?_, ?_⟩
+    · change S.L ^ D.toDomSeq.sc x ≤ _
+      rw [hside, ← hj]
+      omega
+    rcases Nat.eq_zero_or_pos j with rfl | hj₁
+    · -- in the layer `0` the grid is that of the sites
+      refine ⟨Y₂, fun y hy z hz ↦ ?_, fun _ _ ↦ Iff.rfl⟩
+      have h₁ : Blocks.dinf z y ≤ (S.grid 0 hjk).side - 1 :=
+        CubeGrid.dinf_le_side_sub_one_of_mem_sites hz (CubeGrid.mem_sites_cubeOf y)
+      rw [hside, pow_zero, Nat.sub_self, Nat.le_zero] at h₁
+      exact (Blocks.dinf_eq_zero.1 h₁).symm ▸ hy
+    · obtain ⟨T, -, rfl⟩ := CubeGrid.mem_nonemptyUnions.1 hY
+      refine ⟨g.unionSites T, (g.isUnion_unionSites T).of_dvd
+        (hside ▸ (pow_dvd_pow S.L hjn).trans hgn), fun z hz ↦ ⟨fun h ↦ hY₂ h, fun h ↦
+          hmem j hj₁ x hxΩ z h ?_⟩⟩
+      have h₁ : S.L ^ j ≤ S.L ^ eMc * S.L ^ j := Nat.le_mul_of_pos_left _ (pow_pos S.L_pos _)
+      rw [hside] at hz
+      omega
 
 /-! ### `lem:local-reference`(i) -/
 
@@ -118,7 +161,7 @@ of `thm:minimiser` and the block size `M_c = L^{eMc}` of the localised sequences
 refinement, with a support as in `def:support`, of the given sequence `{Ω_i}_{i ≤ n}` on a subset
 `Y'` of a nonempty union `Y°` of cubes of `π_n`; the sequence localised to `Y°` is one
 (`DomainSeq.isRefinement_localisedSetting`).  Let `U` be a gauge field on the bonds of
-`N = Y°^∼` (`LocalisedSetting.IsRefinement.siteNbhd_subset_X`) which satisfies `eq:local-reference`
+`N`, the set `X` of the refinement (`LocalisedSetting.IsRefinement.mem_X`), which satisfies `eq:local-reference`
 with a number `α ≤ c_R`: `|U(∂p) - 1| ≤ α(a₀/a_j)²` and `‖J(U)(b)‖ ≤ α a_j⁻³` for the plaquettes and
 the bonds in `Ω_j`.  Then `U` is a reference field with the constant `C_R α`.
 

@@ -311,37 +311,37 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdConfigDecay [Connec
     ∃ δ C Cm Cd A₀ c ϱ : ℝ, 0 < δ ∧ 0 ≤ C ∧ 0 ≤ Cm ∧ 0 ≤ Cd ∧ 1 ≤ A₀ ∧ 0 < c ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C' : CubeSystem⦄ (hL : 28 ≤ C'.L) ⦃𝔫 : StageNumbers C' G⦄, 𝔫.MinimiserSetting K hr hG eMc →
       ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C' n⦄ ⦃P : OperationParams⦄ ⦃𝒳 : Finset (Finset (C'.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P 𝒳) ⦃Y₁ Y₂ Y₃ : Finset (Site C'.size)⦄, (∃ hg, (C'.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) → (C'.pi n ℓ.ord_le).IsUnion Y₂ → Y₁ ⊆ Y₂ →
       -- the real centres
-      ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃ε : ℝ⦄, 0 ≤ ε → ε ≤ c → IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.supportPlus) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
-      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z) →
-      IsRegularData 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) (h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data ε →
-      (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε (h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data (h𝒳.secondLink 𝔫.toBoundaryParams hL Z) →
-      ∀ ⦃V' : Data G C'.toScales⦄, IsRegularData 𝔫.cubeTest.hr (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁) (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) V' ε → ∀ ⦃η η' : ℝ⦄, 0 < η → 0 ≤ η' → A₀ * (η + η') ≤ ε →
-      (∀ i (hi : i ≤ C'.k), G.IsMoveOn ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))) (V'.toComplex i) η' (C'.complexAverages Z.field₁.toConfig i)) →
-      (∀ i (hi : i ≤ C'.k), G.IsMoveOn ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))) (V'.toComplex i) η' (C'.complexAverages Z.field₂.toConfig i)) →
+      ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃ε : ℝ⦄, 0 ≤ ε → ε ≤ c → IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.linkSupport) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
+      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ ℓ.linkSupport) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z) →
+      IsRegularData 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) (h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data ε →
+      (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε (h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data (h𝒳.secondLink 𝔫.toBoundaryParams hL Z) →
+      ∀ ⦃V' : Data G C'.toScales⦄, IsRegularData 𝔫.cubeTest.hr (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁) (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) V' ε → ∀ ⦃η η' : ℝ⦄, 0 < η → 0 ≤ η' → A₀ * (η + η') ≤ ε →
+      (∀ i (hi : i ≤ C'.k), G.IsMoveOn ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))) (V'.toComplex i) η' (C'.complexAverages Z.field₁.toConfig i)) →
+      (∀ i (hi : i ≤ C'.k), G.IsMoveOn ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))) (V'.toComplex i) η' (C'.complexAverages Z.field₂.toConfig i)) →
       -- the links over the family
-      ∀ ⦃A : ℂ → ℓ.ChainArguments N⦄, letI c₁ := fun z ↦ h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z (A z); letI c₂ := fun z ↦ h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z (A z)
-      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), G.IsMoveOn ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus)) ((ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data.toComplex i) η
+      ∀ ⦃A : ℂ → ℓ.ChainArguments N⦄, letI c₁ := fun z ↦ h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₁ Y₂ Y₃ Z (A z); letI c₂ := fun z ↦ h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z (A z)
+      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), G.IsMoveOn ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.linkSupport)) ((ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data.toComplex i) η
         (ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 (A (y * Complex.I)) Y₁) (A (y * Complex.I)).form₁ (c₂ (y * Complex.I)) i)) →
-      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), G.IsMoveOn ((h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).layerBonds i hi ∩ C'.bondsWithin i hi (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))) ((h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data.toComplex i) η
-        (outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].linkData (ℓ.pairCutData P 𝒳 (A (y * Complex.I)).cutReference (A (y * Complex.I)).config) (A (y * Complex.I)).form₂ (h𝒳.firstConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₃ Z (A (y * Complex.I))) i)) →
-      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), AnalyticAt ℂ (fun z ↦ (C'.complexAverages (c₁ z) i b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) →
-      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), AnalyticAt ℂ (fun z ↦ (C'.complexAverages (c₂ z) i b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) →
-      (∀ᶠ x : ℝ in 𝓝 0, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), C'.complexAverages (c₁ x) i b.1 b.2 ∈ G.carrier) →
-      (∀ᶠ x : ℝ in 𝓝 0, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), C'.complexAverages (c₂ x) i b.1 b.2 ∈ G.carrier) →
+      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), G.IsMoveOn ((h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).layerBonds i hi ∩ C'.bondsWithin i hi (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))) ((h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data.toComplex i) η
+        (outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].linkData (ℓ.pairCutData P 𝒳 (A (y * Complex.I)).cutReference (A (y * Complex.I)).config) (A (y * Complex.I)).form₂ (h𝒳.firstConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₃ Z (A (y * Complex.I))) i)) →
+      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), AnalyticAt ℂ (fun z ↦ (C'.complexAverages (c₁ z) i b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) →
+      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), AnalyticAt ℂ (fun z ↦ (C'.complexAverages (c₂ z) i b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) →
+      (∀ᶠ x : ℝ in 𝓝 0, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), C'.complexAverages (c₁ x) i b.1 b.2 ∈ G.carrier) →
+      (∀ᶠ x : ℝ in 𝓝 0, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), C'.complexAverages (c₂ x) i b.1 b.2 ∈ G.carrier) →
       -- the rows at each member
-      ∀ ⦃κ₀ : ∀ i, Fin 4 × Site (C'.cellNum i) → ℝ⦄, (∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), κ₀ i b ≤ 1 / 2 ^ 30) →
-      ∀ ⦃ηg : Site C'.size → ℝ⦄, (∀ x, 0 < ηg x) → (∀ x, ηg x ≤ η) → (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∃ g : Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ ηg x ∧ g x = expU (Complex.I • l)) ∧ ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)),
+      ∀ ⦃κ₀ : ∀ i, Fin 4 × Site (C'.cellNum i) → ℝ⦄, (∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), κ₀ i b ≤ 1 / 2 ^ 30) →
+      ∀ ⦃ηg : Site C'.size → ℝ⦄, (∀ x, 0 < ηg x) → (∀ x, ηg x ≤ η) → (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∃ g : Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ ηg x ∧ g x = expU (Complex.I • l)) ∧ ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)),
         ∃ Y ∈ G.lieC, ‖Y‖ ≤ κ₀ i b ∧ C'.complexAverages (c₁ (y * Complex.I)) i b.1 b.2 = expU (Complex.I • Y) * (C'.complexAverages (c₂ (y * Complex.I))).gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge g) i b.1 b.2) →
       ∀ ⦃κ : Site C'.size → ℝ⦄, (∀ x, 0 < κ x) →
-      (∀ x ∈ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus), ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)),
+      (∀ x ∈ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport), ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)),
         κ₀ i b ≤ κ x * Real.exp (δ * (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).siteDist (SmallFieldBlocks.bc (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).toDomSeq x) ((C'.cells i hi).centre b.2))) →
       -- the comparison
       ∃ (g : ℂ → Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (𝔡 : ℂ → Form1 N C'.size) (k : ℂ → Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
         ((∀ z x, ∃ l ∈ G.lieC, g z x = expU (Complex.I • l)) ∧ (∀ z x, AnalyticAt ℂ (fun z ↦ (g z x : Matrix (Fin N) (Fin N) ℂ)) z) ∧ ∀ (t : ℝ) x, g t x ∈ G.carrier) ∧
         (∀ᶠ t : ℝ in 𝓝 0, (∀ μ x, 𝔡 t μ x ∈ G.lie) ∧ ∀ x, k t x ∈ G.carrier) ∧
         ∀ y ∈ Set.Icc (-1 : ℝ) 1, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ 64 * ηg x ∧ g (y * Complex.I) x = expU (Complex.I • l)) ∧ (∀ μ x, AnalyticAt ℂ (fun z ↦ 𝔡 z μ x) (y * Complex.I)) ∧ (∀ x, AnalyticAt ℂ (fun z ↦ (k z x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) ∧
-          (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).IsCurrentMove hG (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) ((c₂ (y * Complex.I)).gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge (g (y * Complex.I)))) (fun x ↦ C * κ x) (𝔡 (y * Complex.I)) (k (y * Complex.I)) (c₁ (y * Complex.I))
-          ∧ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).HasRelativeDecay G (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))
+          (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).IsCurrentMove hG (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) ((c₂ (y * Complex.I)).gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge (g (y * Complex.I)))) (fun x ↦ C * κ x) (𝔡 (y * Complex.I)) (k (y * Complex.I)) (c₁ (y * Complex.I))
+          ∧ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).HasRelativeDecay G (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))
             ((c₂ (y * Complex.I)).gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge (g (y * Complex.I))))
             (𝔡 (y * Complex.I)) (Cm * ε) (fun x ↦ Cd * κ x) := by
   rcases hK.exists_relative_family_decay hS hlarge with
@@ -353,11 +353,11 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdConfigDecay [Connec
   obtain rfl := h𝔫.eMc_eq
   have h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
   obtain ⟨W₁, hW₁⟩ : ∃ W : (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).Support K.eM₁ h𝔟.eM₁_le K.R₂,
-      W.sites = Y₁ ∩ ℓ.supportPlus := h𝔟.exists_support_labelSeqOn_supportPlus (ℓ := ℓ) hY₁.choose_spec
+      W.sites = Y₁ ∩ ℓ.linkSupport := h𝔟.exists_support_labelSeqOn_linkSupport (ℓ := ℓ) hY₁.choose_spec
   obtain ⟨W₂, hW₂⟩ : ∃ W : (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).Support K.eM₁ h𝔟.eM₁_le K.R₂,
-      W.sites = Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) := h𝔟.exists_support_outerSeqOn h𝒳 hL hY₂
+      W.sites = Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) := h𝔟.exists_support_outerSeqOn_linkSupport h𝒳 hL hY₂
   obtain ⟨W', hW'⟩ : ∃ W : (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).Support K.eM₁ h𝔟.eM₁_le K.R₂,
-      W.sites = Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) := h𝔟.exists_support_commonSeqOn h𝒳 hL hY₁.choose_spec
+      W.sites = Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) := h𝔟.exists_support_commonSeqOn h𝒳 hL hY₁.choose_spec
   have hpow : (C'.L : ℝ) ^ 𝔫.cubeTest.eMc ≤ ((27 * C'.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ) := by exact_mod_cast Nat.le_mul_of_pos_left (C'.L ^ 𝔫.cubeTest.eMc) (by norm_num : 0 < 27)
   have hfit (D : DomainSeq C'.toScales 𝔫.toBoundaryParams.eMc 𝔫.toBoundaryParams.heMc 27) : K.Fits D := h𝔫.fits le_rfl (by norm_num) D
   rw [← hW₁, h𝔫.a₀v_eq, h𝔫.a₁v_eq] at hZ₁
@@ -369,8 +369,8 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdConfigDecay [Connec
     (D₂ := h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (D' := h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁)
     C'.two_le_mT (hfit _) (hϱ₁.trans hpow) hMc le_rfl (hfit _) (hϱ₁.trans hpow) hMc le_rfl (hfit _) (hϱ₁.trans hpow) hMc le_rfl hϱ₁ W₁ W₂ W'
     (by rw [hW', hW₁]; exact inter_subset_inter_left inter_subset_right) (by rw [hW', hW₂]; exact inter_subset_inter_right hY) (h𝒳.commonSeqOn_Ω_subset_labelSeqOn _ hL) (h𝒳.commonSeqOn_Ω_subset_outerSeqOn _ hL hY)
-    hε hεc hV₁ hZ₁ hV₂ hZ₂ hV' hη hη' hAη hη₁ hη₂ (V₁ := fun z ↦ ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 (A z) Y₁) (A z).form₁ (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z (A z)))
-    (V₂ := fun z ↦ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].linkData (ℓ.pairCutData P 𝒳 (A z).cutReference (A z).config) (A z).form₂ (h𝒳.firstConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₃ Z (A z))) hm₁ hm₂
+    hε hεc hV₁ hZ₁ hV₂ hZ₂ hV' hη hη' hAη hη₁ hη₂ (V₁ := fun z ↦ ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 (A z) Y₁) (A z).form₁ (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z (A z)))
+    (V₂ := fun z ↦ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].linkData (ℓ.pairCutData P 𝒳 (A z).cutReference (A z).config) (A z).form₂ (h𝒳.firstConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₃ Z (A z))) hm₁ hm₂
   rw [hW₁, hW₂] at hfam
   exact hfam (κ := κ) (κ₀ := κ₀) an₁ an₂ re₁ re₂ hκ₀ hηg hηg' hex hκ hdom
 
@@ -408,37 +408,37 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdExcessDecay [Connec
     ∃ δ C Cm Cd A₀ c ϱ ρ : ℝ, 0 < δ ∧ 0 ≤ C ∧ 0 ≤ Cm ∧ 0 ≤ Cd ∧ 1 ≤ A₀ ∧ 0 < c ∧ 0 < ρ ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C' : CubeSystem⦄ (hL : 28 ≤ C'.L) ⦃𝔫 : StageNumbers C' G⦄, 𝔫.MinimiserSetting K hr hG eMc →
       ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C' n⦄ ⦃P : OperationParams⦄ ⦃𝒳 : Finset (Finset (C'.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P 𝒳) ⦃Y₁ Y₂ Y₃ : Finset (Site C'.size)⦄, (∃ hg, (C'.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) → (C'.cells n ℓ.ord_le).IsUnion Y₁ → (∀ X ∈ 𝒳, ((C'.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty → (C'.pi n ℓ.ord_le).unionSites X ⊆ Y₁) → (C'.pi n ℓ.ord_le).IsUnion Y₂ → Y₁ ⊆ Y₂ →
       -- the real centres
-      ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃ε : ℝ⦄, 0 < ε → ε ≤ c → IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.supportPlus) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
-      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z) →
-      IsRegularData 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) (h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data ε →
-      (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε (h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data (h𝒳.secondLink 𝔫.toBoundaryParams hL Z) →
-      ∀ ⦃V' : Data G C'.toScales⦄, IsRegularData 𝔫.cubeTest.hr (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁) (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) V' ε → ∀ ⦃η η' : ℝ⦄, 0 < η → 0 ≤ η' → A₀ * (η + η') ≤ ε → 2048 * η ≤ 1 →
-      (∀ i (hi : i ≤ C'.k), G.IsMoveOn ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))) (V'.toComplex i) η' (C'.complexAverages Z.field₁.toConfig i)) →
-      (∀ i (hi : i ≤ C'.k), G.IsMoveOn ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))) (V'.toComplex i) η' (C'.complexAverages Z.field₂.toConfig i)) →
+      ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃ε : ℝ⦄, 0 < ε → ε ≤ c → IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.linkSupport) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
+      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ ℓ.linkSupport) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z) →
+      IsRegularData 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂) (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) (h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data ε →
+      (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε (h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data (h𝒳.secondLink 𝔫.toBoundaryParams hL Z) →
+      ∀ ⦃V' : Data G C'.toScales⦄, IsRegularData 𝔫.cubeTest.hr (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁) (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) V' ε → ∀ ⦃η η' : ℝ⦄, 0 < η → 0 ≤ η' → A₀ * (η + η') ≤ ε → 2048 * η ≤ 1 →
+      (∀ i (hi : i ≤ C'.k), G.IsMoveOn ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))) (V'.toComplex i) η' (C'.complexAverages Z.field₁.toConfig i)) →
+      (∀ i (hi : i ≤ C'.k), G.IsMoveOn ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))) (V'.toComplex i) η' (C'.complexAverages Z.field₂.toConfig i)) →
       -- the links over the family
-      ∀ ⦃A : ℂ → ℓ.ChainArguments N⦄, letI c₁ := fun z ↦ h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z (A z); letI c₂ := fun z ↦ h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z (A z)
-      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), G.IsMoveOn ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus)) ((ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data.toComplex i) η
+      ∀ ⦃A : ℂ → ℓ.ChainArguments N⦄, letI c₁ := fun z ↦ h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₁ Y₂ Y₃ Z (A z); letI c₂ := fun z ↦ h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z (A z)
+      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), G.IsMoveOn ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.linkSupport)) ((ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data.toComplex i) η
         (ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 (A (y * Complex.I)) Y₁) (A (y * Complex.I)).form₁ (c₂ (y * Complex.I)) i)) →
-      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), G.IsMoveOn ((h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).layerBonds i hi ∩ C'.bondsWithin i hi (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))) ((h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data.toComplex i) η
-        (outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].linkData (ℓ.pairCutData P 𝒳 (A (y * Complex.I)).cutReference (A (y * Complex.I)).config) (A (y * Complex.I)).form₂ (h𝒳.firstConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₃ Z (A (y * Complex.I))) i)) →
-      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus), b ∈ ℓ.toDomainSeq.layerBonds i hi → AnalyticAt ℂ (fun z ↦ (Z.pairLabelData P 𝒳 (A z) Y₁ i b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) →
-      (∀ᶠ x : ℝ in 𝓝 0, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus), b ∈ ℓ.toDomainSeq.layerBonds i hi → Z.pairLabelData P 𝒳 (A x) Y₁ i b.1 b.2 ∈ G.carrier) →
-      ∀ ⦃U₀ : GField G C'.size⦄ ⦃B : ℂ → Form1 N C'.size⦄ ⦃k₂ : ℂ → Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ⦄, ℓ.toDomainSeq.IsFamilyMoveOn G ρ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) U₀ B (fun z ↦ (A z).form₁) k₂ c₂ →
+      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), G.IsMoveOn ((h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).layerBonds i hi ∩ C'.bondsWithin i hi (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))) ((h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data.toComplex i) η
+        (outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].linkData (ℓ.pairCutData P 𝒳 (A (y * Complex.I)).cutReference (A (y * Complex.I)).config) (A (y * Complex.I)).form₂ (h𝒳.firstConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₃ Z (A (y * Complex.I))) i)) →
+      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.linkSupport), b ∈ ℓ.toDomainSeq.layerBonds i hi → AnalyticAt ℂ (fun z ↦ (Z.pairLabelData P 𝒳 (A z) Y₁ i b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) →
+      (∀ᶠ x : ℝ in 𝓝 0, ∀ i (hi : i ≤ C'.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.linkSupport), b ∈ ℓ.toDomainSeq.layerBonds i hi → Z.pairLabelData P 𝒳 (A x) Y₁ i b.1 b.2 ∈ G.carrier) →
+      ∀ ⦃U₀ : GField G C'.size⦄ ⦃B : ℂ → Form1 N C'.size⦄ ⦃k₂ : ℂ → Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ⦄, ℓ.toDomainSeq.IsFamilyMoveOn G ρ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) U₀ B (fun z ↦ (A z).form₁) k₂ c₂ →
       -- the rows at each member
-      ∀ ⦃κ₀ : ∀ i, Fin 4 × Site (C'.cellNum i) → ℝ⦄, (∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), κ₀ i b ≤ 1 / 2 ^ 30) →
-      ∀ ⦃ηg : Site C'.size → ℝ⦄, (∀ x, 0 < ηg x) → (∀ x, ηg x ≤ η) → (∀ x, ηg (bc (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).toDomSeq x) ≤ ηg x) → (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∃ g : Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ ηg x ∧ g x = expU (Complex.I • l)) ∧ ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)),
+      ∀ ⦃κ₀ : ∀ i, Fin 4 × Site (C'.cellNum i) → ℝ⦄, (∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), κ₀ i b ≤ 1 / 2 ^ 30) →
+      ∀ ⦃ηg : Site C'.size → ℝ⦄, (∀ x, 0 < ηg x) → (∀ x, ηg x ≤ η) → (∀ x, ηg (bc (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).toDomSeq x) ≤ ηg x) → (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∃ g : Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ ηg x ∧ g x = expU (Complex.I • l)) ∧ ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)),
         ∃ Y ∈ G.lieC, ‖Y‖ ≤ κ₀ i b ∧ C'.complexAverages (c₁ (y * Complex.I)) i b.1 b.2 = expU (Complex.I • Y) * (C'.complexAverages (c₂ (y * Complex.I))).gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge g) i b.1 b.2) →
       ∀ ⦃κ : Site C'.size → ℝ⦄, (∀ x, 0 < κ x) →
-      (∀ x ∈ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus), ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)),
+      (∀ x ∈ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport), ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)),
         κ₀ i b ≤ κ x * Real.exp (δ * (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).siteDist (SmallFieldBlocks.bc (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).toDomSeq x) ((C'.cells i hi).centre b.2))) →
       -- the second link as a collar flow over the base, near a set `X`
       ∀ ⦃e' R' e'' R'' : ℕ⦄ [NeZero R'] ⦃he' : e' ≤ C'.mT⦄ ⦃he'' : e'' ≤ C'.mT⦄ ⦃𝔖 : LocalisedSetting (S := C'.toScales) he'' R'' he' R'⦄ ⦃ν : FlowNumbers⦄ ⦃Cfl cg t₀ τ₀ β : ℝ⦄ ⦃Cβ : ℝ → ℝ⦄ ⦃V : SupportField G 𝔖.X⦄ ⦃Zr : MinimiserCentre G C'.toScales⦄ ⦃σ ϱd s : Site C'.size → ℝ⦄ ⦃X : Finset (Site C'.size)⦄,
-      C'.L ≤ R'' * C'.L ^ e'' → 0 ≤ t₀ → V ∈ regularFields 𝔖.D 𝔖.X hG t₀ → 0 ≤ ν.rate → 0 ≤ Cfl → 0 ≤ Cβ β → 0 < β → β ≤ ν.βd → β ≤ 1 → (∀ x ∈ X, ∀ μ, (μ, x) ∈ bondsIn (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))) →
+      C'.L ≤ R'' * C'.L ^ e'' → 0 ≤ t₀ → V ∈ regularFields 𝔖.D 𝔖.X hG t₀ → 0 ≤ ν.rate → 0 ≤ Cfl → 0 ≤ Cβ β → 0 < β → β ≤ ν.βd → β ≤ 1 → (∀ x ∈ X, ∀ μ, (μ, x) ∈ bondsIn (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))) →
       (∀ x ∈ X, ∀ x', d1 x x' ≤ C'.L ^ 𝔖.D.toDomSeq.sc x → x' ∈ 𝔖.Y) → (∀ x ∈ X, (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).toDomSeq.sc x ≤ 𝔖.D.toDomSeq.sc x) → (∀ x ∈ X, 512 * (C'.L : ℝ) ^ 2 * Real.sqrt N * (t₀ + τ₀ + (Cfl + Cβ β) * σ x) ≤ 1) → (∀ x ∈ X, (Cfl + Cβ β) * σ x ≤ 1 / 8192) → τ₀ ≤ 1 / 4096 →
       (∀ x ∈ X, 4 * (C * κ x) ≤ 1 / 8192) → (∀ x ∈ X, ϱd x ≤ 1 / 8192) → (∀ x ∈ X, C * κ x ≤ s x) → (∀ b ∈ innerBondsIn X, ∀ μ ≠ b.1, C * κ (b.2 - unit _ μ) ≤ s b.2) →
       ∀ ⦃I : ℂ → FlowArgument N C'.toScales⦄ ⦃𝔶 𝔄 : ℂ → Form1 N C'.size⦄ ⦃gf : ℂ → Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ⦄,
       (∀ v ∈ Set.Icc (-1 : ℝ) 1, 𝔖.IsCollarFlow hG ν Cfl cg Cβ V Zr t₀ τ₀ (I (v * Complex.I)) (𝔶 (v * Complex.I)) (gf (v * Complex.I))) → (∀ v ∈ Set.Icc (-1 : ℝ) 1, IsBaseRep 𝔖 hG ν.βd τ₀ (V.extend 1).toConfig (I (v * Complex.I)).form (I (v * Complex.I)).config) →
-      (∀ v ∈ Set.Icc (-1 : ℝ) 1, EqOnBondsIn (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) (c₂ (v * Complex.I)) ((expMul (C'.spacing 0 : ℂ) (𝔶 (v * Complex.I)) (I (v * Complex.I)).config).gauge (k₂ (v * Complex.I)))) →
+      (∀ v ∈ Set.Icc (-1 : ℝ) 1, EqOnBondsIn (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) (c₂ (v * Complex.I)) ((expMul (C'.spacing 0 : ℂ) (𝔶 (v * Complex.I)) (I (v * Complex.I)).config).gauge (k₂ (v * Complex.I)))) →
       (∀ v ∈ Set.Icc (-1 : ℝ) 1, (∀ b ∈ bondsIn X, 𝔄 (v * Complex.I) b.1 b.2 ∈ G.lieC) ∧ ∀ x ∈ X, unitNorm (V.extend 1).toConfig (𝔄 (v * Complex.I)) ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).spacingAt x) x ≤ ϱd x) →
       (∀ v ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ X, ∀ x' ∈ 𝔖.Y, d1 x' x ≤ C'.L ^ 𝔖.D.toDomSeq.sc x → 𝔖.linkSource ν.rate β (V.extend 1).toConfig (I (v * Complex.I)).move (I (v * Complex.I)).exponent x' ≤ σ x) →
       (∀ v ∈ Set.Icc (-1 : ℝ) 1, ∀ b ∈ bondsIn X, AnalyticAt ℂ (fun z ↦ ((I z).config b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) (v * Complex.I) ∧ AnalyticAt ℂ (fun z ↦ 𝔶 z b.1 b.2) (v * Complex.I) ∧ AnalyticAt ℂ (fun z ↦ 𝔄 z b.1 b.2) (v * Complex.I)) →
@@ -448,7 +448,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdExcessDecay [Connec
         (∀ v ∈ Set.Icc (-1 : ℝ) 1, (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).IsExcessOn hG X β (V.extend 1).toConfig (expMul (C'.spacing 0 : ℂ) (𝔄 (v * Complex.I)) (I (v * Complex.I)).config) (I (v * Complex.I)).config
           (fun x ↦ 8 * (4 * (C * κ x) + (Cfl + Cβ β) * σ x + ϱd x) + 5125 * N * ((Cfl + Cβ β) * σ x) + 2 * 4 * s x) (𝔡 (v * Complex.I)) (F (v * Complex.I)) ∧
           EqOnBondsIn X (c₁ (v * Complex.I)) ((expMul (C'.spacing 0 : ℂ) (𝔡 (v * Complex.I)) (expMul (C'.spacing 0 : ℂ) (𝔄 (v * Complex.I)) (I (v * Complex.I)).config)).gauge (w (v * Complex.I))) ∧
-          (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).HasOuterDecay G (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) X
+          (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).HasOuterDecay G (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) X
             (expMul (C'.spacing 0 : ℂ) (𝔶 (v * Complex.I)) (I (v * Complex.I)).config)
             (expMul (C'.spacing 0 : ℂ) (𝔡 (v * Complex.I)) (expMul (C'.spacing 0 : ℂ) (𝔄 (v * Complex.I)) (I (v * Complex.I)).config))
             (Cm * ε) (fun x ↦ Cd * κ x) ∧
@@ -469,28 +469,28 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdExcessDecay [Connec
   rcases hout (eMc := eMc) (C' := C') (𝔫 := 𝔫) (n := n) (ℓ := ℓ) (P := P) (𝒳 := 𝒳)
     (Y₁ := Y₁) (Y₂ := Y₂) (Y₃ := Y₃) (Z := Z) (ε := ε) (η := η) (A := A) (η' := η') (V' := V') (κ₀ := κ₀) (κ := κ) hMc ((le_max_left _ _).trans hϱ) hL h𝔫 h𝒳 hY₁ hY₂ hY hε.le (hεc.trans (min_le_left _ _)) hV₁ hZ₁ hV₂ hZ₂ hV' hη hη' hA₀ hη₁ hη₂ hm₁ hm₂ an₁ an₂ re₁ re₂ hκ₀ hηg hηg' hex hκ hdom with ⟨g, H, k, ⟨-, hga, hgr⟩, hHr, hcmp⟩
   have hGc : G.carrier ≤ G.complexified := carrier_le_complexified G G.isClosed_mats (isConnected_iff_connectedSpace.2 inferInstance)
-  have hXT' : X ⊆ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) := fun x hx ↦ (mem_bondsIn.1 (hXT x hx 0)).1
+  have hXT' : X ⊆ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) := fun x hx ↦ (mem_bondsIn.1 (hXT x hx 0)).1
   have h0 : (0 : ℝ) ∈ Set.Icc (-1 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
   obtain ⟨u, hu⟩ : ∃ u : ℂ → Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, ∀ z x, u z x = (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge (g z) x * k₂ z x := ⟨_, fun _ _ ↦ rfl⟩
   have hua (v : ℝ) (hv : v ∈ Set.Icc (-1 : ℝ) 1) (x) (hx : x ∈ X) : AnalyticAt ℂ (fun z ↦ (u z x : Matrix (Fin N) (Fin N) ℂ)) (v * Complex.I) := by
     simp only [hu, Units.val_mul]
     exact (hga _ _).fun_mul (hfam.analyticAt_gauge v hv x (hXT' hx))
-  have hk₂ (v : ℝ) (hv : v ∈ Set.Icc (-1 : ℝ) 1) (x) (hx : x ∈ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) : k₂ (v * Complex.I) x ∈ G.complexified ⊔ G.carrier ∧ ∀ Y, ‖Ad (k₂ (v * Complex.I) x)⁻¹ Y‖ ≤ 2 * ‖Y‖ := by
-    have hx' : x ∈ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) ∩ ℓ.toDomainSeq.Ω 0 := Finset.mem_inter.2 ⟨hx, by rw [ℓ.toDomainSeq.Ω_zero]; exact Finset.mem_univ _⟩
+  have hk₂ (v : ℝ) (hv : v ∈ Set.Icc (-1 : ℝ) 1) (x) (hx : x ∈ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) : k₂ (v * Complex.I) x ∈ G.complexified ⊔ G.carrier ∧ ∀ Y, ‖Ad (k₂ (v * Complex.I) x)⁻¹ Y‖ ≤ 2 * ‖Y‖ := by
+    have hx' : x ∈ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) ∩ ℓ.toDomainSeq.Ω 0 := Finset.mem_inter.2 ⟨hx, by rw [ℓ.toDomainSeq.Ω_zero]; exact Finset.mem_univ _⟩
     exact ⟨((hfam.isComplexMoveOn v hv).self_of_nhds 0 (Nat.zero_le _)).gauge_mem x hx',
       fun Y ↦ (((hfam.isComplexMoveOn v hv).self_of_nhds 0 (Nat.zero_le _)).gauge_le x hx' Y).2⟩
   have hreal : ∀ᶠ x : ℝ in 𝓝 0, ∀ x' ∈ X, u x x' ∈ G.carrier := hre.mono fun x h x' hx' ↦ by
     rw [hu]
     exact mul_mem (hgr _ _) (h.2 x' hx')
   -- the second configuration after the transformation
-  have hV₂ (v : ℝ) (hv : v ∈ Set.Icc (-1 : ℝ) 1) : EqOnBondsIn (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) ((h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z (A (v * Complex.I))).gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge (g (v * Complex.I))))
+  have hV₂ (v : ℝ) (hv : v ∈ Set.Icc (-1 : ℝ) 1) : EqOnBondsIn (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) ((h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z (A (v * Complex.I))).gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge (g (v * Complex.I))))
       ((expMul (C'.spacing 0 : ℂ) (𝔶 (v * Complex.I)) (I (v * Complex.I)).config).gauge (u (v * Complex.I))) := by
     intro b hb
     specialize hc₂eq v hv b hb
     beta_reduce at hc₂eq
     simp only [Config.gauge, hc₂eq, hu]
     group
-  have hustab (v : ℝ) (hv : v ∈ Set.Icc (-1 : ℝ) 1) : (∀ x ∈ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus), u (v * Complex.I) x ∈ G.lieCStabilizer) ∧ ∀ x ∈ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus), ∀ Y, ‖Ad (u (v * Complex.I) x)⁻¹ Y‖ ≤ 4 * ‖Y‖ := by
+  have hustab (v : ℝ) (hv : v ∈ Set.Icc (-1 : ℝ) 1) : (∀ x ∈ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport), u (v * Complex.I) x ∈ G.lieCStabilizer) ∧ ∀ x ∈ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport), ∀ Y, ‖Ad (u (v * Complex.I) x)⁻¹ Y‖ ≤ 4 * ‖Y‖ := by
     refine ⟨fun x hx ↦ ?_, fun x hx Y ↦ ?_⟩
     · rw [hu]
       rcases (hcmp v hv).1 (bc (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).toDomSeq x) with ⟨l, hl, -, e⟩
@@ -532,8 +532,8 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdExcessDecay [Connec
   rcases DomainSeq.exists_family_isExcessOn
     (S := C'.toScales) (hG := hG) (𝔖 := 𝔖) (ν := ν) (Cfl := Cfl) (cg := cg) (Cβ := Cβ)
     (β := β) (V := V) (Z := Zr) (σ := σ) (t₀ := t₀) (τ₀ := τ₀) (I := I) (y := 𝔶) (𝔄 := 𝔄) (g := gf)
-    (D := h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁) (X := X) (T := Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) (r := ϱd) (t := fun x ↦ C * κ x) (s := s) (M := 4) (u := u) (k := k) (H := H) (V₂ := fun z ↦ (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z (A z)).gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge (g z)))
-    (c₁ := fun z ↦ h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z (A z))
+    (D := h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁) (X := X) (T := Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) (r := ϱd) (t := fun x ↦ C * κ x) (s := s) (M := 4) (u := u) (k := k) (H := H) (V₂ := fun z ↦ (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z (A z)).gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge (g z)))
+    (c₁ := fun z ↦ h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₁ Y₂ Y₃ Z (A z))
     hGc hRM ht₀ hV hrate hCfl hCβ hβ hβd hβ₁ hXT hX hD (by norm_num) hσs hσm hτ₀ hκX hϱd (fun x hx ↦ by linarith only [hκX x hx]) hκs hκs' (fun v hv ↦ (hcmp v hv).2.2.2.1) hfl hbase hV₂ (fun v hv ↦ ⟨(hustab v hv).1, fun x hx ↦ (hustab v hv).2 x (hXT' hx)⟩) h𝔄 hσ (fun v hv b hb ↦ (han v hv b hb).1)
     (fun v hv b hb ↦ (han v hv b hb).2.1) (fun v hv b _ ↦ (hcmp v hv).2.1 b.1 b.2) (fun v hv b hb ↦ (han v hv b hb).2.2) hua hreal' with ⟨𝔡, F, h₁, h₂, h₃⟩
   · refine ⟨𝔡, F, fun z x ↦ k z x * u z x, fun v hv ↦ ⟨(h₁ v hv).1, (h₁ v hv).2,

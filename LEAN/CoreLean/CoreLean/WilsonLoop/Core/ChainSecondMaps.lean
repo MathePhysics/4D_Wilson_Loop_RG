@@ -91,12 +91,30 @@ theorem IsFirstCentre.chainStep_secondSetting_eq_one
   have hsc := ((𝔖₂).D.toDomSeq.mem_iff x (m + 1)).2 hm
   have hmn : m + 1 ≤ n := not_lt.1 fun h ↦
     absurd ((chainOldΩ_of_gt h).subset hsc) (notMem_empty _)
-  have hX := hY₂.trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
+  have hX : (𝔖₂).X ⊆ (𝔖₃).X := secondSetting_X_subset_firstSetting_X hY₂
+  -- the block of `x` in the layer `m + 1` lies in the region of the second link
+  have hside : (C.cells (m + 1) (hmn.trans ℓ.ord_le)).side = C.L ^ (m + 1) := Scales.cells_side (m + 1) (hmn.trans ℓ.ord_le)
+  have hT : (C.cells (m + 1) (hmn.trans ℓ.ord_le)).sites
+      ((C.cells (m + 1) (hmn.trans ℓ.ord_le)).cubeOf x) ⊆ (𝔖₂).X := fun y hy ↦ by
+    have hd : Blocks.dinf y x ≤ C.L ^ 0 * C.L ^ (m + 1) := by
+      have h := CubeGrid.dinf_le_side_sub_one_of_mem_sites hy (CubeGrid.mem_sites_cubeOf x)
+      rw [hside] at h
+      rw [pow_zero, one_mul]
+      exact h.trans (Nat.sub_le _ _)
+    have hyW : y ∈ ℓ.linkSupport := mem_linkSupport_of_mem_Ω (h𝒳.chainOldSeq hL) (by norm_num)
+      h𝒳.chainOldΩ_one.subset (e' := 0) (by have := C.eM₂_add_two_le; omega) (Nat.succ_pos m)
+        (hmn.trans ℓ.ord_le) hsc hd
+    exact mem_inter.2 ⟨((isUnion_enlargeSites _ 1 _).of_dvd ((C.cells_side_dvd_cells _ ℓ.ord_le
+      hmn).trans (C.cells_side_dvd_pi ℓ.ord_le))) x (mem_inter.1 hx).1 hy,
+        mem_union_left _ (ℓ.linkSupport_subset_supportPlus hyW)⟩
   rw [← hZ.chainStep_eq_one x (hX hx) m
     (((𝔖₃).D.toDomSeq.mem_iff x (m + 1)).1 (chainOldΩ_subset_chainNewΩ (m + 1) hsc))]
-  refine TransportRule.chainStep_congr _ _ (hmn.trans ℓ.ord_le) (T := (𝔖₂).X)
-    ((isUnion_enlargeSites _ 1 _).of_dvd ((C.cells_side_dvd_cells _ ℓ.ord_le hmn).trans
-      (C.cells_side_dvd_pi ℓ.ord_le))) (fun μ y hy hy' ↦ ?_) hx
+  refine TransportRule.chainStep_congr _ _ (hmn.trans ℓ.ord_le)
+    (T := (C.cells (m + 1) (hmn.trans ℓ.ord_le)).sites
+      ((C.cells (m + 1) (hmn.trans ℓ.ord_le)).cubeOf x)) (CubeGrid.isUnion_sites _)
+        (fun μ y hy hy' ↦ ?_) (CubeGrid.mem_sites_cubeOf x)
+  replace hy := hT hy
+  replace hy' := hT hy'
   have h₂ := SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₂).X Z.base 1 (μ, y)
     (mem_bondsIn.2 ⟨hy, hy'⟩)
   have h₃ := SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₃).X Z.base 1 (μ, y)
@@ -157,25 +175,23 @@ theorem IsChainLinkConstants.hasChainLink_secondSetting
     ⟨_, Label.AreSmallOld.isSupport_outerSetting (H _) K.M₁_pos (by omega) hMc⟩
 
 /-- **The hypotheses of `thm:minimiser` hold for the new sequence localised to a domain `Y₃` of
-`𝐃_n`, on `Y₃`** (Core, `thm:minimiser`, the remark after `def:localised-sequence`), at the numbers
-of the tests. -/
+`𝐃_n`, on the part `Y₃ ∩ (W' ∪ 𝒵)`** (Core, `thm:minimiser`, the remark after
+`def:localised-sequence`), at the numbers of the tests. -/
 theorem IsMinimalOrbit.minimiserHyp_firstSetting (hK : K.IsMinimalOrbit hr hG)
     (h𝔫 : 𝔫.UsesMinimiserConstants K hr hG eMc) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc)
     (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (Y : Finset (C.pi n ℓ.ord_le).Idx) :
     (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).D'.MinimiserHyp
-      𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites Y) 𝔫.cubeTest.hG K.a₀v K.a₁v K.B₃ := by
+      𝔫.cubeTest.hr
+        (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).Y
+          𝔫.cubeTest.hG K.a₀v K.a₁v K.B₃ := by
   obtain rfl := h𝔫.L_eq
   have he₁ := K.eM₁_le_of_mul_le hMc
   refine 𝔫.toBoundaryParams_induction (p := fun 𝔟 ↦ (h𝒳.firstSetting 𝔟 hL
-    ((C.pi n ℓ.ord_le).unionSites Y)).D'.MinimiserHyp 𝔟.hr ((C.pi n ℓ.ord_le).unionSites Y) 𝔟.hG
-      K.a₀v K.a₁v K.B₃) h𝔫 fun hmT 𝔱 h₁ h₂ ↦ ?_
-  have hu := BoundaryParams.isUnion_grid_of_isUnion_pi
-    ⟨K.cubeTestParams hr hG C eMc hmT, 𝔱, h₁, h₂⟩
-    (CubeGrid.isUnion_unionSites (g := C.pi n ℓ.ord_le) Y)
+    ((C.pi n ℓ.ord_le).unionSites Y)).D'.MinimiserHyp 𝔟.hr (h𝒳.firstSetting 𝔟 hL
+      ((C.pi n ℓ.ord_le).unionSites Y)).Y 𝔟.hG K.a₀v K.a₁v K.B₃) h𝔫 fun hmT 𝔱 h₁ h₂ ↦ ?_
   exact hK.minimiserHyp (K.fits_of_le rfl hmT hMc (by norm_num) le_rfl _)
-    (DomainSeq.localisedSeqSupport (heM₁ := by omega) (heMc_le := by omega) (hR := le_rfl)
-      (hu.of_dvd (Scales.grid_side_dvd _ _ (by change K.eM₁ ≤ eMc + 1; omega))) (fun _ ↦ hu)
-        K.M₁_pos hMc)
+    (Label.AreSmallOld.isSupport_firstSetting (h𝒳 := h𝒳) (hL := hL) (Y := Y)
+      (𝔟 := ⟨K.cubeTestParams hr hG C eMc hmT, 𝔱, h₁, h₂⟩) K.M₁_pos (by omega) hMc).toSupport
 
 /-- **The hypotheses of `thm:minimiser` hold for the refinement of the old sequence on `Y₂ ∖ 𝒲₂`**
 (Core, `lem:second-sequence`), at the numbers of the tests. -/

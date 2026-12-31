@@ -40,7 +40,7 @@ theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q :
       (∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, κ₀ i b ≤ 1 / 2 ^ 30) ∧
       (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∃ g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ ηg x ∧ g x = expU (Complex.I • l)) ∧ ∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, ∃ Y ∈ G.lieC, ‖Y‖ ≤ κ₀ i b ∧ C.complexAverages (S.config₁ (y * Complex.I)) i b.1 b.2 = expU (Complex.I • Y) * (C.complexAverages (S.config₂ (y * Complex.I))).gauge (S.common.cellGauge g) i b.1 b.2) ∧
       (∀ x, 0 < κ x) ∧
-      (∀ x ∈ S.D.Y₁ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.supportPlus), ∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, κ₀ i b ≤ κ x * Real.exp (Q.δ * S.common.siteDist (SmallFieldBlocks.bc S.common.toDomSeq x) ((C.cells i hi).centre b.2))) ∧
+      (∀ x ∈ S.D.Y₁ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport), ∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, κ₀ i b ≤ κ x * Real.exp (Q.δ * S.common.siteDist (SmallFieldBlocks.bc S.common.toDomSeq x) ((C.cells i hi).centre b.2))) ∧
       (∀ x ∈ S.A.outerReadingSet, 512 * (C.L : ℝ) ^ 2 * Real.sqrt N * (S.t₀ + S.τ₀ + (K.m.Cfl + K.m.Cβ K.ν.βd) * σ x) ≤ 1) ∧
       (∀ x ∈ S.A.outerReadingSet, (K.m.Cfl + K.m.Cβ K.ν.βd) * σ x ≤ 1 / 8192) ∧
       (∀ x ∈ S.A.outerReadingSet, 4 * (Q.C₀ * κ x) ≤ 1 / 8192) ∧

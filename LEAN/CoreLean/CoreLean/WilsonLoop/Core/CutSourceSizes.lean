@@ -268,7 +268,7 @@ theorem isFormOf_surfaceSource (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : Boundary
     (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
     (H : IsSurfaceMove G (ℓ.chainNbhd P 𝒳 2) (ℓ.surfaceSites P 𝒳 Y 𝔟.eMc) (P.oldOrder n) β r V A)
     (hF : F.IsFormOf G (C.spacing 0 : ℂ) V
-      ((C.pi n ℓ.ord_le).unionSites Y ∩ ℓ.chainOuterRegion P 𝒳) fun b ↦ J₂ b.1.1 b.1.2)
+      (ℓ.surfaceSites P 𝒳 Y 𝔟.eMc ∩ ℓ.chainOuterRegion P 𝒳) fun b ↦ J₂ b.1.1 b.1.2)
     (hX : X ⊆ (C.pi n ℓ.ord_le).unionSites Y) :
     (SecondEntryForms.surfaceSource 𝔟.hG θ V A F).IsFormOf G (C.spacing 0 : ℂ) V X fun b ↦
       (θ b.1.2 : ℂ) ^ 2 •
@@ -279,14 +279,14 @@ theorem isFormOf_surfaceSource (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : Boundary
     omega
   have h₁ := (H.isFormOf_ofSurfaceMove (hG := 𝔟.hG) hGc subset_rfl).cutoff (X := X)
     (χ := fun x ↦ θ x ^ 2) (J := current (C.spacing 0 : ℂ) 𝔟.hG (expMul (C.spacing 0 : ℂ) A V))
-    𝔟.hG (fun b _ ↦ hGc (H.isGField _ _)) fun x hx hθx ↦ (siteNbhd_mono subset_rfl h2).trans
+    𝔟.hG (fun b _ ↦ hGc (H.isGField _ _)) fun x hx hθx ↦ (inter_subset_left.trans (siteNbhd_mono subset_rfl h2)).trans
       (h𝒳.siteNbhd_subset_surfaceSites 𝔟 hL he hY (hX hx) (by simp [Transports.d1_self])
         (hθ.mem_siteNbhd_of_sq_ne_zero hθx))
   have h₂ := hF.cutoff (X := X) (χ := fun x ↦ θ x * (1 - θ x)) 𝔟.hG
-    (fun b _ ↦ hGc (H.isGField _ _)) fun x hx hθx ↦ (siteNbhd_mono subset_rfl h2).trans (by
+    (fun b _ ↦ hGc (H.isGField _ _)) fun x hx hθx ↦ (inter_subset_left.trans (siteNbhd_mono subset_rfl h2)).trans (by
       have hz := hθ.mem_and_notMem_of_mul_ne_zero hθx
-      exact subset_inter ((h𝒳.siteNbhd_subset_surfaceSites 𝔟 hL he hY (hX hx)
-        (by simp [Transports.d1_self]) hz.1).trans inter_subset_left)
+      exact subset_inter (h𝒳.siteNbhd_subset_surfaceSites 𝔟 hL he hY (hX hx)
+        (by simp [Transports.d1_self]) hz.1)
           (h𝒳.siteNbhd_subset_chainOuterRegion 𝔟 hL he (by simp [Transports.d1_self]) hz.1 hz.2))
   refine cast (congrArg _ (funext fun b ↦ ?_)) (h₁.add 𝔟.hG h₂)
   push_cast
@@ -298,7 +298,7 @@ three parts"), in the units of the old sequence: at most `17(1029Nr + L³α) + 9
 * (a) the current of the configuration `V₀`, which is `V` on the bonds of `𝒲₂` and `1` on the
   others, is at most `αa_j⁻³` at the bonds of the domain `Ω_j`;
 * (b) `r` bounds the form `𝔞` near `𝒲₂` (`IsSurfaceMove`), and `r ≤ (48√N)⁻¹`;
-* (c) the five numbers of the forms of `𝕁'₂` on the domain outside `𝒲₂` are at most `γ`;
+* (c) the five numbers of the forms of `𝕁'₂` next to `𝒲₂` and outside of it are at most `γ`;
 
 and the differences of `θ` are at most `a_h⁻¹`. -/
 theorem isOfUnitSizeOn_surfaceSource (hGc : G.carrier ≤ G.complexified) (he : 1 ≤ 𝔟.eMc)
@@ -312,7 +312,7 @@ theorem isOfUnitSizeOn_surfaceSource (hGc : G.carrier ≤ G.complexified) (he : 
     (hcur : ∀ j, ∀ b ∈ bondsIn (ℓ.chainOldΩ P 𝒳 j),
       C.spacing j ^ 3 * ‖current (C.spacing 0 : ℂ) 𝔟.hG V₀ b.1 b.2‖ ≤ α)
     (hF : F.IsOfUnitSizeOn (h𝒳.chainOldSeq hL) V
-      ((C.pi n ℓ.ord_le).unionSites Y ∩ ℓ.chainOuterRegion P 𝒳) β γ)
+      (ℓ.surfaceSites P 𝒳 Y 𝔟.eMc ∩ ℓ.chainOuterRegion P 𝒳) β γ)
     (hX : X ⊆ (C.pi n ℓ.ord_le).unionSites Y) :
     (SecondEntryForms.surfaceSource 𝔟.hG θ V A F).IsOfUnitSizeOn (h𝒳.chainOldSeq hL) V X β
       (17 * (1029 * N * r + (C.L : ℝ) ^ 3 * α) + 9 * γ) := by
@@ -350,7 +350,7 @@ theorem isOfUnitSizeOn_surfaceSource (hGc : G.carrier ≤ G.complexified) (he : 
       · rw [hV₀' b hbW, H.eq_one b hbW (hnb hd hz (siteNbhd_mono subset_rfl (by omega)
           (mem_bondsIn.1 hb).1))]
   have h₂ := SecondEntryForms.IsOfSizeOn.cutoff (h := P.oldOrder n) (κ := 1) (X := X)
-    (X₀ := (C.pi n ℓ.ord_le).unionSites Y ∩ ℓ.chainOuterRegion P 𝒳) (F := F)
+    (X₀ := ℓ.surfaceSites P 𝒳 Y 𝔟.eMc ∩ ℓ.chainOuterRegion P 𝒳) (F := F)
     (χ := fun x ↦ θ x * (1 - θ x)) (x := x) (j := (h𝒳.chainOldSeq hL).toDomSeq.sc x) hβ₀ hβ₁ hγ
     zero_le_one H.isGField
     (fun z ↦ ⟨mul_nonneg (hθ₀ z).1 (sub_nonneg.2 (hθ₀ z).2), by
@@ -361,11 +361,11 @@ theorem isOfUnitSizeOn_surfaceSource (hGc : G.carrier ≤ G.complexified) (he : 
     (fun z hz hd ↦ by
       have hz := hθ.mem_and_notMem_of_mul_ne_zero hz
       exact (siteNbhd_mono subset_rfl (hpow hd hz.1)).trans (subset_inter
-        ((hnb hd hz.1).trans inter_subset_left)
+        (hnb hd hz.1)
           (h𝒳.siteNbhd_subset_chainOuterRegion 𝔟 hL he hd hz.1 hz.2)))
     fun z hz hd ↦ hF x (by
       have hz := hθ.mem_and_notMem_of_mul_ne_zero hz
-      exact mem_inter.2 ⟨hX hx, h𝒳.siteNbhd_subset_chainOuterRegion 𝔟 hL he hd hz.1 hz.2
+      exact mem_inter.2 ⟨hnb hd hz.1 (subset_siteNbhd _ _ (mem_singleton_self x)), h𝒳.siteNbhd_subset_chainOuterRegion 𝔟 hL he hd hz.1 hz.2
         (subset_siteNbhd _ _ (mem_singleton_self x))⟩)
   exact (h₁.add h₂).mono_const (le_of_eq (by ring))
 

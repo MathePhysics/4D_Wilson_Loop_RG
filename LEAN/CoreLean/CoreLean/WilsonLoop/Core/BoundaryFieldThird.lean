@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BoundaryFieldFirst
 public import CoreLean.WilsonLoop.Core.BoundaryFieldFrame
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
+public import CoreLean.WilsonLoop.Core.ChainSettingSupport
 public import CoreLean.WilsonLoop.Core.LastTestsConditions
 public import CoreLean.WilsonLoop.Core.LastTestsSupports
 public import CoreLean.WilsonLoop.Core.SequenceSiteDistanceBall
@@ -281,7 +282,7 @@ theorem exists_thirdField_boundary (L : ℕ) {K𝔳 : ℝ} (hK𝔳 : 0 ≤ K𝔳
       ∀ (U : GField G C.size) (α : ℝ) (A : Form1 N C.size), α ≤ 1 →
       F.IsOverOn (ℓ.toDomainSeq.reblock eW hw) U.toConfig α A
         (siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₁) (9 * (C.L ^ eMc * C.L ^ n)) ∩
-          siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₁)ᶜ (9 * (C.L ^ eMc * C.L ^ n))) →
+          siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₁)ᶜ (9 * (C.L ^ eMc * C.L ^ n)) ∩ ℓ.linkSupport) →
       ∀ k₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
       (∀ x ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₁) (9 * (C.L ^ eMc * C.L ^ n)),
         x ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₁)ᶜ (9 * (C.L ^ eMc * C.L ^ n)) →
@@ -332,7 +333,9 @@ theorem exists_thirdField_boundary (L : ℕ) {K𝔳 : ℝ} (hK𝔳 : 0 ≤ K𝔳
     rw [unitNorm_congr_form fun μ x hx ↦ hk μ x (hx.trans (Nat.le_add_left _ _)),
       LocalisedSetting.unitHolder_congr_form hk]
     refine (hS.unit_paramCubeSourceField_le heMc hY₁ hEβ hθM hdef (hF.mono hsub)
-      (fun c hc ↦ hrow c (hsub hc)) hrow₀ hr₀ U.isGaugeField_toConfig hα hFU 𝔖 h𝔖 hy hy' hτ h𝔧
+      (fun c hc ↦ hrow c (hsub hc)) hrow₀ hr₀ U.isGaugeField_toConfig hα hFU
+      (fun h₀ x hx ↦ ℓ.mem_linkSupport_of_sc_ne_zero ℓ.toDomainSeq Subset.rfl (by omega)
+        (by omega) (y := y) h₀ hx) 𝔖 h𝔖 hy hy' hτ h𝔧
       (fun v hv ↦ h𝒳.exists_mem_of_mem_cutSourceNbhd hΛ hv)
       (q := C.L * C.M * C.R (P.oldOrder n + 1) / 4) (fun x hx v hv ↦ ?_) ?_).trans ?_
     · have hx' := mem_inter.1 (hS.mem_boundary hy hy' hx)
@@ -402,7 +405,8 @@ theorem Label.AreSmallOld.exists_unit_thirdField_le (L : ℕ) {K𝔳 C₁₉ : �
       ∀ (U : GField G C.size) (α : ℝ) (A : Form1 N C.size), α ≤ 1 →
       F.IsOverOn (ℓ.toDomainSeq.reblock eW hw) U.toConfig α A
         (siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₁) (9 * (C.L ^ 𝔟.eMc * C.L ^ n)) ∩
-          siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₁)ᶜ (9 * (C.L ^ 𝔟.eMc * C.L ^ n))) →
+          siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₁)ᶜ (9 * (C.L ^ 𝔟.eMc * C.L ^ n)) ∩
+          ℓ.linkSupport) →
       ∀ (e' R' : ℕ) (he' : e' ≤ C.mT)
         (𝔖 : LocalisedSetting (hw.trans C.eM_le_mT) (27 * C.L ^ (C.eM - eW)) he' R'),
       𝔖.D = ℓ.toDomainSeq.reblock eW hw →

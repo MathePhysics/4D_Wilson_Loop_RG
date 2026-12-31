@@ -1,8 +1,10 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ChainSettingSupport
 public import CoreLean.WilsonLoop.Core.OldRegionStages
 public import CoreLean.WilsonLoop.Core.ThirdInsideConfig
 public import CoreLean.WilsonLoop.Core.ThirdInsideReal
+public import CoreLean.WilsonLoop.Core.ThirdLinkSupport
 
 /-!
 # The regular third configuration against the configuration of the last test
@@ -154,6 +156,42 @@ theorem mem_layerBonds_depth_of_mem_boxHalfSeq {i : ℕ} {hi : i ≤ C.k}
 
 end Label.IsSmallOld
 
+namespace Label
+
+variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+
+variable (ℓ P X) in
+/-- **The part `Y_h ∩ W'` of the support of `U_{h,1/2}`** in the support of the links (`Label.linkSupport`). -/
+def boxLinkSites : Finset (Site C.size) := ℓ.oldNbhd X (P.oldOrder n) 3 ∩ ℓ.linkSupport
+
+theorem boxLinkSites_subset_boxHalfSites : ℓ.boxLinkSites P X ⊆ ℓ.boxHalfSites P X :=
+  inter_subset_inter_left ℓ.linkSupport_subset_supportPlus
+
+/-- **`Y_h ∩ W'` is a support of the sequence of the box** (Core, `def:support`). -/
+def boxLinkSupport {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
+    {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {𝔫 : StageNumbers C G}
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P.toOperationParams X) :
+    (ℓ.boxHalfSeq P X 𝔫).Support K.eM₁ hS.eM₁_le K.R₂ where
+  sites := ℓ.boxLinkSites P X
+  isUnion := by
+    have hs : ℓ.boxLinkSites P X = ℓ.boxHalfSites P X ∩ ℓ.linkSupport := by
+      ext x
+      simp only [boxLinkSites, boxHalfSites, mem_inter]
+      exact ⟨fun h ↦ ⟨⟨h.1, ℓ.linkSupport_subset_supportPlus h.2⟩, h.2⟩, fun h ↦ ⟨h.1.1, h.2⟩⟩
+    rw [hs]
+    exact (hS.boxHalfSupport hX).isUnion.inter
+      (ℓ.isUnion_linkSupport ((K.eM₁_le_of_mul_le (hS.L_eq ▸ hS.R₂_mul_M₁_le)).trans hS.eMc_le_eM))
+  mem_of_dinf_le := fun x y hy hxy ↦ by
+    have hpow : K.R₂ * C.L ^ K.eM₁ ≤ C.L ^ C.eM := by
+      have h : K.R₂ * L ^ K.eM₁ ≤ C.L ^ eMc := hS.R₂_mul_M₁_le
+      have hLe : C.L ^ K.eM₁ = L ^ K.eM₁ := congrArg (· ^ K.eM₁) hS.L_eq
+      exact ((congrArg (K.R₂ * ·) hLe).trans_le h).trans (Nat.pow_le_pow_right C.L_pos hS.eMc_le_eM)
+    exact mem_inter.2 ⟨(mem_inter.1 ((hS.boxHalfSupport hX).mem_of_dinf_le x y hy hxy)).1,
+      ℓ.mem_linkSupport_of_dinf_le (Nat.one_le_of_lt hX.oldOrder_lt)
+        (DomainSeq.localisedSeq_Ω_subset 1 hy) (hxy.trans (Nat.mul_le_mul_right C.L hpow))⟩
+
+end Label
+
 /-- **A regular minimiser around the old region against the configuration of the last test** (Core, `prop:third-inside`, the second identity of `eq:third-inside`, with the last sentence of `lem:old-region-configuration`): the statement of
 `exists_thirdLink_eq_spacingMove` for every sequence `D` which agrees with that of the last stage on `W_h^{∼3}`, on a support between `Y_h ∩ W⁺` and `W⁺`, and for the minimal configuration `U` in the axial gauge at data which are the field `F` of the term
 at the bonds with an end in `W_h^{∼1}` and within `ϖ` of `1` on the bonds of `T^{(h)}` with their blocks in `W_h^{∼3} \ W_h^{∼1}`. -/
@@ -169,7 +207,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_axialMinimiser_eq_spacingMove_b
         (hsm : ℓ.IsSmallOld P.toOperationParams X) ⦃e : ℕ⦄ ⦃he : e ≤ C.mT⦄ ⦃R : ℕ⦄ [NeZero R]
         ⦃D : DomainSeq C.toScales e he R⦄, K.Fits D →
       ∀ ⦃heM₁ : K.eM₁ ≤ C.mT + C.k⦄ (W : D.Support K.eM₁ heM₁ K.R₂),
-      ℓ.boxHalfSites P X ⊆ W.sites → W.sites ⊆ ℓ.supportPlus →
+      ℓ.boxLinkSites P X ⊆ W.sites →
       D.AgreeIn (hsm.stageLocalSeq hL 𝔫 P.depth) (ℓ.oldNbhd X (P.oldOrder n) 3) →
       ∀ ⦃V₁ F : Data G C.toScales⦄ ⦃ε : ℝ⦄, 0 ≤ ε → ε ≤ c₀ → IsRegularData hr D W.sites V₁ ε →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ D.layerBonds i hi,
@@ -183,11 +221,11 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_axialMinimiser_eq_spacingMove_b
       ∀ ⦃U : SupportField G W.sites⦄,
       U = axialMinimiser hr D W.sites hG (TransportRule.mean C.toScales hr hG) K.a₀v K.a₁v V₁ →
       ∃ (H : Form1 N C.size) (hH : ∀ μ x, H μ x ∈ G.lie) (w : Site C.size → G.carrier),
-        SupportField.restrict (ℓ.boxHalfSites P X) (U.extend 1) =
-          SupportField.restrict (ℓ.boxHalfSites P X)
-            (((ℓ.boxHalfMinimiser P X 𝔫 F).extend 1).spacingMove hH w) ∧
+        SupportField.restrict (ℓ.boxLinkSites P X) (U.extend 1) =
+          SupportField.restrict (ℓ.boxLinkSites P X)
+            (((SupportField.restrict (ℓ.boxLinkSites P X) ((ℓ.boxHalfMinimiser P X 𝔫 F).extend 1)).extend 1).spacingMove hH w) ∧
         ∀ x ∈ ℓ.thirdInsideSites P.toOperationParams X 8,
-          comparisonFieldSize ((ℓ.boxHalfMinimiser P X 𝔫 F).extend 1) H
+          comparisonFieldSize ((SupportField.restrict (ℓ.boxLinkSites P X) ((ℓ.boxHalfMinimiser P X 𝔫 F).extend 1)).extend 1) H
               (C.spacing ((ℓ.boxHalfSeq P X 𝔫).toDomSeq.sc x)) x ≤
             A * ((ϖ + Real.exp (-(κ * (C.L * C.M * C.R (P.oldOrder n + 1)))) * (Cs * ε + ϖ)) *
               oldLayerDecay C.L (P.oldOrder n) ((ℓ.boxHalfSeq P X 𝔫).toDomSeq.sc x)) ∧
@@ -197,7 +235,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_axialMinimiser_eq_spacingMove_b
   have hL₁ := K.one_lt_L
   have hB₃ := K.B₃_nonneg
   obtain ⟨κ, A, ϱ, c, hκ, hA, hc, hca, hmain⟩ := hK.exists_spacingMove_thirdInside hQ
-  obtain ⟨Cs, hCs, cs, hcs, hconf⟩ := exists_isOldRegionConfig_of_agreeIn hr hG
+  obtain ⟨Cs, hCs, cs, hcs, hconf⟩ := exists_averages_eqOnLayers_boxHalfData_of_agreeIn hr hG
   have hCs₀ : 0 ≤ Cs := zero_le_one.trans hCs
   obtain ⟨c₀, ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩, hc₀⟩ : ∃ d : ℝ, (K.B₃ * d ≤ Q.a₀ ∧
       (L : ℝ) ^ 2 * K.B₃ * d ≤ regAvgSmallConst G r L ∧ 2 * ((L : ℝ) ^ 2 * K.B₃) * d ≤ Q.εMax ∧
@@ -220,7 +258,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_axialMinimiser_eq_spacingMove_b
     have := mul_nonneg hCB hc₀.le
     linarith only [h₈, this, hc₀]
   refine ⟨κ, 2 * A, max 1 (Cs * K.B₃), ϱ, c₀, hκ, by positivity, le_max_left _ _, hc₀, ?_⟩
-  rintro eMc hϱ C hL 𝔫 hS h𝔱 n ℓ P X hsm e he R _ D hfitD heM₁ W hYW hWp hagree V₁ F ε hε hεc hreg hF haS hbox ϖ
+  rintro eMc hϱ C hL 𝔫 hS h𝔱 n ℓ P X hsm e he R _ D hfitD heM₁ W hYW hagree V₁ F ε hε hεc hreg hF haS hbox ϖ
     hϖ hϖc hdat U hU
   obtain rfl := hS.L_eq
   obtain rfl := hS.r_eq
@@ -238,30 +276,39 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_axialMinimiser_eq_spacingMove_b
   have hfitS : K.Fits (ℓ.boxHalfSeq P X 𝔫) := hS.fits le_rfl (by norm_num) _
   have hminD := hK.minimiserHyp hfitD W
   have hcolD := W.hasCollar hfitD.two_le_R₂_mul
-  have hminS : (ℓ.boxHalfSeq P X 𝔫).MinimiserHyp hr (ℓ.boxHalfSites P X) hG K.a₀v K.a₁v K.B₃ :=
-    hK.minimiserHyp hfitS (hS.boxHalfSupport hsm)
+  have hminS : (ℓ.boxHalfSeq P X 𝔫).MinimiserHyp hr (ℓ.boxLinkSites P X) hG K.a₀v K.a₁v K.B₃ :=
+    hK.minimiserHyp hfitS (Label.boxLinkSupport hS hsm)
+  have hΩs : ∀ j, (ℓ.boxHalfSeq P X 𝔫).Ω j ⊆ D.Ω j := fun j x hx ↦ by
+    obtain _ | j := j
+    · rw [DomainSeq.Ω_zero]
+      exact mem_univ x
+    have hx₃ : x ∈ ℓ.oldNbhd X (P.oldOrder n) 3 :=
+      DomainSeq.localisedSeq_Ω_one_subset (DomainSeq.Ω_anti _ (Nat.succ_pos j) hx)
+    exact (mem_inter.1 ((hagree _).ge (mem_inter.2 ⟨hsm.boxHalfSeq_Ω_subset hL 𝔫 _ hx, hx₃⟩))).1
   have hcrit := hminD.isCritical_axialMinimiser_of_le (TransportRule.mean C.toScales hr hG) hε hεa
     hreg (hBε.trans h₁)
   have hmem := hminD.axialMinimiser_mem_regularFields (TransportRule.mean C.toScales hr hG) hε hεa hreg
   have hax := hminD.isAxialGaugeOn_axialMinimiser (TransportRule.mean C.toScales hr hG)
     (hreg.mono hεa)
   rw [← hU] at hcrit hmem hax
-  obtain ⟨B, hB, -, hBs⟩ := hconf hL rfl h𝔱 hsm hfitD.two_mul_L_le hcolD hYW hWp hagree (V := F) hcrit hmem hα (hBε.trans h₆)
+  obtain ⟨B, hBn, hBE, hB₀, hBs⟩ := hconf hL rfl h𝔱 hsm (T := ℓ.boxLinkSites P X) hfitD.two_mul_L_le hcolD
+    inter_subset_left hYW (fun x hx hxΩ ↦ mem_inter.2 ⟨hx, ℓ.Ω_one_subset_linkSupport (Nat.one_le_of_lt hsm.oldOrder_lt) hxΩ⟩)
+    hminS.containsLayerBlocks hagree (V := F) hcrit hmem hα (hBε.trans h₆)
     (by rw [h𝔱]; exact hax)
     (fun i hi b hb _ hbW ↦ hF i hi b hb hbW) hϖ hdat
     (hsum.trans h₇)
-  -- its restriction to `Y_h ∩ W⁺` is the minimiser of `{Ω^h_i}` for its averages
-  have hregS : IsRegularData hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
+  -- its restriction to `Y_h ∩ W'` is the minimiser of `{Ω^h_i}` for its averages
+  have hregS : IsRegularData hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxLinkSites P X)
       (Data.averages hr (U.extend 1)) (2 * ((C.L : ℝ) ^ 2 * (K.B₃ * ε))) := by
     rw [hU]
-    exact (hK.isComparisonSetting_axialMinimiser (Q := Q) hfitD hfitS W (hS.boxHalfSupport hsm)
-      hB.Ω_subset hYW (TransportRule.mean C.toScales hr hG) hε hεa (hBε.trans h₁)
+    exact (hK.isComparisonSetting_axialMinimiser (Q := Q) hfitD hfitS W (Label.boxLinkSupport hS hsm)
+      hΩs hYW (TransportRule.mean C.toScales hr hG) hε hεa (hBε.trans h₁)
       (by linarith only [hLε, h₂]) (hLε.trans h₃) hreg).isRegularData
-  have hres : SupportField.restrict (ℓ.boxHalfSites P X) (U.extend 1) = axialMinimiser hr
-      (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X) hG (TransportRule.mean C.toScales hr hG) K.a₀v K.a₁v
+  have hres : SupportField.restrict (ℓ.boxLinkSites P X) (U.extend 1) = axialMinimiser hr
+      (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxLinkSites P X) hG (TransportRule.mean C.toScales hr hG) K.a₀v K.a₁v
         (Data.averages hr (U.extend 1)) :=
     hminD.toMinimiserUniquenessHyp.restrict_eq_axialMinimiser_averages hcolD
-      hminS.toMinimiserUniquenessHyp hminS.hasCollar hYW hB.Ω_subset (hreg.mono hεa)
+      hminS.toMinimiserUniquenessHyp hminS.hasCollar hYW hΩs (hreg.mono hεa)
       ((SupportField.restrict_extend _ _).trans hU) (hregS.mono (hLε.trans h₄))
   have hε' : 0 ≤ 2 * ((C.L : ℝ) ^ 2 * (K.B₃ * ε)) := by positivity
   have hcritS := hminS.isCritical_axialMinimiser_of_le (TransportRule.mean C.toScales hr hG) hε'
@@ -279,14 +326,28 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_axialMinimiser_eq_spacingMove_b
     rw [hS.a₀v_eq, hS.a₁v_eq, h𝔱] at h
     rw [Label.boxHalfMinimiser, hS.a₀v_eq, hS.a₁v_eq, h𝔱]
     exact h
+  -- its restriction is the minimiser on `Y_h ∩ W'`
+  have hUS : SupportField.restrict (ℓ.boxLinkSites P X) ((ℓ.boxHalfMinimiser P X 𝔫 F).extend 1) = axialMinimiser hr
+      (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxLinkSites P X) hG (TransportRule.mean C.toScales hr hG) K.a₀v K.a₁v (ℓ.boxHalfData P X F) := by
+    have hminH : (ℓ.boxHalfSeq P X 𝔫).MinimiserHyp hr (ℓ.boxHalfSites P X) hG K.a₀v K.a₁v K.B₃ :=
+      hK.minimiserHyp hfitS (hS.boxHalfSupport hsm)
+    have h := DomainSeq.extend_axialMinimiser_eq (𝔱 := TransportRule.mean C.toScales hr hG) (W₁ := ℓ.boxLinkSites P X)
+      (W₂ := ℓ.boxHalfSites P X) hfitS.two_mul_L_le Label.boxLinkSites_subset_boxHalfSites
+      (fun x y hy hxy ↦ (Label.boxLinkSupport hS hsm).mem_of_dinf_le x y hy (hxy.trans
+        (Nat.mul_le_mul_right C.L ((by norm_num : 8 ≤ 1 * 10).trans (Nat.mul_le_mul K.R₂_pos K.ten_le_pow_eM₁))))) hminS.minimalOrbit hminH.minimalOrbit hminS.a₁v_nonneg
+      (hbox.1.mono ((haS.trans hcc).trans hca))
+    rw [← SupportField.restrict_extend (ℓ.boxHalfData P X F).background (axialMinimiser hr (ℓ.boxHalfSeq P X 𝔫)
+      (ℓ.boxLinkSites P X) hG (TransportRule.mean C.toScales hr hG) K.a₀v K.a₁v (ℓ.boxHalfData P X F)), h, ← hU₀]
+    exact funext fun b ↦ SupportField.extend_congr _ _ _ (bondsIn_mono Label.boxLinkSites_subset_boxHalfSites b.2)
   have hϱ' : ϱ ≤ ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ) :=
     hϱ.trans (by exact_mod_cast Nat.le_mul_of_pos_left _ (by norm_num : 0 < 27))
   obtain ⟨H, hH, w, hEq, hbd⟩ := hmain rfl hsm.oldOrder_lt (hsm.hasOldLayers_boxHalfSeq hL 𝔫) hfitS
-    hϱ' (hS.boxHalfSupport hsm) P.aStar_pos.le (haS.trans hcc) hbox.1
-    (mul_nonneg zero_le_two hϖ) (by linarith only [hsum, h₈, hc₀]) hB.norm_le hB.eq_zero
+    hϱ' (Label.boxLinkSupport hS hsm) P.aStar_pos.le (haS.trans hcc) (fun j hj p hp hpW ↦ hbox.1 j hj p hp (hpW.trans Label.boxLinkSites_subset_boxHalfSites))
+    (mul_nonneg zero_le_two hϖ) (by linarith only [hsum, h₈, hc₀]) hBn
+    (fun j hj b hb hbW ↦ hB₀ j hj b hb (Scales.mem_bondsMeeting.2 (.inl hbW)))
     (fun j hj b hb hbW ↦ hBs j hj b hb (hsm.mem_layerBonds_depth_of_mem_boxHalfSeq hL 𝔫 hb hbW))
-    hcritS hB.averages_eqOnLayers haxS
-  rw [hU₀]
+    hcritS hBE haxS
+  rw [hUS]
   refine ⟨H, hH, w, hEq, fun x hx ↦ ?_⟩
   obtain ⟨t, ht⟩ : ∃ t, t = Real.exp (-(κ * (C.L * C.M * C.R (P.oldOrder n + 1)))) := ⟨_, rfl⟩
   have ht₀ : 0 ≤ t := ht ▸ Real.exp_nonneg _
@@ -312,10 +373,10 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_axialMinimiser_eq_spacingMove_b
 numbers `K` of `thm:minimiser` and `Q` of `prop:comparison` only, with the following property.
 
 Let `M_c ≥ ϱ`, let `X ⊆ Y₁` be a component of `𝒳`, let the regular data `𝖣₁^r` be regular on
-`Y₁ ∩ W⁺` with a constant `ε ≤ c₀`, with the minimal configuration `c₁^r` in the axial gauge, and let
+`Y₁ ∩ W'` with a constant `ε ≤ c₀`, with the minimal configuration `c₁^r` in the axial gauge, and let
 the data `D_h` formed with the field `F` of the term be regular with the constant `a_⋆ ≤ c₀`.  Let
 `𝖣₁^r` be within `ϖ ≤ c₀` of `1` on the bonds of `T^{(h)}` with their blocks in
-`W_h^{∼3} \ W_h^{∼1}`.  Then `c₁^r = (e^{ia₀H}U_{h,1/2})^w` on `Y_h ∩ W⁺`, with `H` with values in
+`W_h^{∼3} \ W_h^{∼1}`.  Then `c₁^r = (e^{ia₀H}U_{h,1/2})^w` on `Y_h ∩ W'`, with `H` with values in
 `𝔤` and `w` with values in `G`, and at every site `x ∈ Y_h^-` of the layer `j` of `{Ω^h_i}` the left
 side of the second line of `eq:third-inside-bounds` and `‖w(x) - 1‖` are at most
 `A (ϖ + e^{-κLMR_{h+1}}(C_s ε + ϖ)) λ_j`. -/
@@ -333,10 +394,10 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdLink_eq_spacingMove [NeZer
       ∀ ⦃Y₁ : Finset (Site C.size)⦄, (C.pi n ℓ.ord_le).IsUnion Y₁ →
       ∀ ⦃X⦄, X ∈ 𝒳 → (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁ →
       ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃ε : ℝ⦄, 0 ≤ ε → ε ≤ c₀ →
-      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.supportPlus)
+      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.linkSupport)
         (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
       (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG
-        (Y₁ ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε
+        (Y₁ ∩ ℓ.linkSupport) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε
           (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).data
             (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z) →
       P.aStar ≤ c₀ → ℓ.IsBoxHalfRegular P X 𝔫 Z.oldField →
@@ -346,10 +407,10 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdLink_eq_spacingMove [NeZer
           ‖(((ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).data (P.oldOrder n) b.1 b.2 :
             (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ ϖ) →
       ∃ (H : Form1 N C.size) (hH : ∀ μ x, H μ x ∈ G.lie) (w : Site C.size → G.carrier),
-        SupportField.restrict (ℓ.boxHalfSites P X) Z.field₁ = SupportField.restrict (ℓ.boxHalfSites P X)
-          (((ℓ.boxHalfMinimiser P X 𝔫 Z.oldField).extend 1).spacingMove hH w) ∧
+        SupportField.restrict (ℓ.boxLinkSites P X) Z.field₁ = SupportField.restrict (ℓ.boxLinkSites P X)
+          (((SupportField.restrict (ℓ.boxLinkSites P X) ((ℓ.boxHalfMinimiser P X 𝔫 Z.oldField).extend 1)).extend 1).spacingMove hH w) ∧
         ∀ x ∈ ℓ.thirdInsideSites P.toOperationParams X 8,
-          comparisonFieldSize ((ℓ.boxHalfMinimiser P X 𝔫 Z.oldField).extend 1) H
+          comparisonFieldSize ((SupportField.restrict (ℓ.boxLinkSites P X) ((ℓ.boxHalfMinimiser P X 𝔫 Z.oldField).extend 1)).extend 1) H
               (C.spacing ((ℓ.boxHalfSeq P X 𝔫).toDomSeq.sc x)) x ≤
             A * ((ϖ + Real.exp (-(κ * (C.L * C.M * C.R (P.oldOrder n + 1)))) * (Cs * ε + ϖ)) *
               oldLayerDecay C.L (P.oldOrder n) ((ℓ.boxHalfSeq P X 𝔫).toDomSeq.sc x)) ∧
@@ -365,15 +426,15 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdLink_eq_spacingMove [NeZer
   obtain rfl := hS.eMc_eq
   have hsm := h𝒳 X hX
   obtain ⟨W, hW⟩ := (show 𝔫.toBoundaryParams.IsOfMinimiser K from
-    ⟨hS.cubeTest_eq, hMc⟩).exists_support_labelSeqOn_supportPlus (ℓ := ℓ)
+    ⟨hS.cubeTest_eq, hMc⟩).exists_support_labelSeqOn_linkSupport (ℓ := ℓ)
       (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi hY)
-  have hYW : ℓ.boxHalfSites P X ⊆ Y₁ ∩ ℓ.supportPlus :=
+  have hYW : ℓ.boxLinkSites P X ⊆ Y₁ ∩ ℓ.linkSupport :=
     inter_subset_inter_right (hsm.oldNbhd_oldOrder_three_subset_unionSites.trans hXY)
   have hU := hcentre.restrict_field
   rw [hS.a₀v_eq, hS.a₁v_eq] at hU
   rw [← hW] at hYW hreg hU
   obtain ⟨H, hH, w, hEq, hbd⟩ := H hϱ hL hS h𝔱 hsm (hS.fits le_rfl (by norm_num) _) W hYW
-    (hW ▸ inter_subset_right) (hsm.labelSeqOn_agreeIn_depth hL 𝔫 hXY) hε hεc hreg
+    (hsm.labelSeqOn_agreeIn_depth hL 𝔫 hXY) hε hεc hreg
       (fun i hi b hb hbW ↦ h𝒳.thirdLink_data_apply_of_mem_bondsMeeting hL hX hXY hb hbW) haS hbox hϖ
         hϖc hdat hU
   refine ⟨H, hH, w, Eq.trans ?_ hEq, hbd⟩

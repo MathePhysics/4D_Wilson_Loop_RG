@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ChainCutSource
 public import CoreLean.WilsonLoop.Core.ChainCutTrivial
 public import CoreLean.WilsonLoop.Core.ChainFirstSetting
+public import CoreLean.WilsonLoop.Core.ChainOuterDomain
 public import CoreLean.WilsonLoop.Core.ChainPairDomains
 public import CoreLean.WilsonLoop.Core.HoleSetting
 
@@ -139,40 +140,80 @@ theorem subset_and_distGE_or_distGE (h𝒳 : ℓ.AreSmallOld P 𝒳) {Y X : Fins
 
 /-- **A sequence made minimal on `𝒴` up to the order `h` and localised to a domain** (Core,
 `eq:second-sequence` and `eq:third-sequence`): the setting of `sec:chain-estimates` on
-`Y₀ ∖ 𝒲₂`, with fields on `Y₀^∼`, for a sequence of domains inside the old sequence. -/
+`(Y₀ ∖ 𝒲₂) ∩ W'`, with the support `W` of the label, and with fields on `Y₀^∼ ∩ (W⁺ ∪ 𝒵)`, for a
+sequence of domains inside the old sequence. -/
 def outerSetting (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L)
     (D : DomainSeq C.toScales C.eM C.eM_le_mT 27) (hD : ∀ i, D.Ω i ⊆ ℓ.chainOldΩ P 𝒳 i)
     (Y₀ : Finset (Site C.size)) : LocalisedSetting C.eM_le_mT 27 𝔟.heMc 27 :=
-  D.holeSetting 𝔟.eMc 𝔟.M₁ (P.oldOrder n) Y₀ (ℓ.chainNbhd P 𝒳 2)
+  (D.holeSetting 𝔟.eMc 𝔟.M₁ (P.oldOrder n) Y₀ (ℓ.chainNbhd P 𝒳 2)
     (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos 𝔟.eMc_le_eM)) 𝔟.M₁_le 𝔟.eMc_le_eM
     ((P.oldOrder_le n).trans ℓ.ord_le)
     ((h𝒳.distGE_compl_chainOuterRegion hL 𝔟.eMc_add_two_le).mono le_rfl subset_rfl (hD _)) n
     ℓ.ord_le (subset_empty.1 ((hD _).trans_eq (chainOldΩ_of_gt n.lt_succ_self)))
-    (C.pi n ℓ.ord_le) (𝔟.two_mul_le_pi_side hL ℓ.ord_le)
+    (C.pi n ℓ.ord_le) (𝔟.two_mul_le_pi_side hL ℓ.ord_le)).withSets
+      ((Y₀ \ ℓ.chainNbhd P 𝒳 2) ∩ ℓ.linkSupport)
+      ((C.pi n ℓ.ord_le).enlargeSites 1 Y₀ ∩ ℓ.chainNewSupport 𝒳) fun x hx ↦
+        h𝒳.unitCube_subset_linkRegion 𝔟 hL D
+          (subset_empty.1 ((hD _).trans_eq (chainOldΩ_of_gt n.lt_succ_self)))
+          (fun _ hi hik _ hxi _ hyx ↦ mem_union_left _ (mem_linkSupport_of_mem_Ω D (by norm_num)
+            ((hD 1).trans h𝒳.chainOldΩ_one.subset) 𝔟.eMc_add_two_le hi hik hxi hyx))
+          (mem_inter.2 ⟨(mem_sdiff.1 (mem_inter.1 hx).1).1, mem_union_left _ (mem_inter.1 hx).2⟩)
 
 variable {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L}
   {Y : Finset (C.pi n ℓ.ord_le).Idx}
 
 section General
 
+/-- The side `M a_n` of the cubes of `π_n` is at least `12 M_c a_n`. -/
+theorem _root_.CoreLean.WilsonLoop.BoundaryParams.twelve_mul_le_pi_side (𝔟 : BoundaryParams C G)
+    (hL : 28 ≤ C.L) (hn : n ≤ C.k) : 12 * C.L ^ 𝔟.eMc * C.L ^ n ≤ (C.pi n hn).side :=
+  le_trans (by gcongr; norm_num) (𝔟.sq_mul_le_pi_side hL hn)
+
 variable {D : DomainSeq C.toScales C.eM C.eM_le_mT 27} {hD : ∀ i, D.Ω i ⊆ ℓ.chainOldΩ P 𝒳 i}
+
+/-- The support of the setting contains the sites of `Y₀ ∖ 𝒲₂` within `M_c a_i` of `Ω_i`, `i ≥ 1`. -/
+theorem mem_outerSetting_Y {Y₀ : Finset (Site C.size)} {i : ℕ} (hi : 1 ≤ i) (hik : i ≤ C.k)
+    {x : Site C.size} (hx : x ∈ D.Ω i) {y : Site C.size} (hy : y ∈ Y₀ \ ℓ.chainNbhd P 𝒳 2)
+    (hyx : Blocks.dinf y x ≤ C.L ^ 𝔟.eMc * C.L ^ i) :
+    y ∈ (h𝒳.outerSetting 𝔟 hL D hD Y₀).Y :=
+  mem_inter.2 ⟨hy, mem_linkSupport_of_mem_Ω D (by norm_num) ((hD 1).trans h𝒳.chainOldΩ_one.subset)
+    𝔟.eMc_lt_eM hi hik hx hyx⟩
+
+/-- **(G2) for the setting**: the sites within `M_c a_i` of a site of its support in `Ω_i` carry the
+fields. -/
+theorem mem_outerSetting_X {Y₀ : Finset (Site C.size)} {i : ℕ} {x : Site C.size}
+    (hx : x ∈ (h𝒳.outerSetting 𝔟 hL D hD Y₀).Y) (hxi : x ∈ D.Ω i) {y : Site C.size}
+    (hyx : Blocks.dinf y x ≤ C.L ^ 𝔟.eMc * C.L ^ i) :
+    y ∈ (h𝒳.outerSetting 𝔟 hL D hD Y₀).X :=
+  h𝒳.mem_linkRegion D (subset_empty.1 ((hD _).trans_eq (chainOldΩ_of_gt n.lt_succ_self)))
+    𝔟.eMc_le_eM (fun _ hj hjk _ hz _ hwz ↦ mem_union_left _ (mem_linkSupport_of_mem_Ω D (by norm_num)
+      ((hD 1).trans h𝒳.chainOldΩ_one.subset) 𝔟.eMc_lt_eM hj hjk hz hwz))
+    (mem_inter.2 ⟨(mem_sdiff.1 (mem_inter.1 hx).1).1, mem_union_left _ (mem_inter.1 hx).2⟩) hxi hyx
 
 /-- **The conditions of the example after (G2)** (Core, `lem:second-sequence` and
 `lem:third-sequence`): for `1 ≤ h < n`, a domain of `𝐃_n` which contains the components of `𝒳`
 which it meets, and a sequence of domains inside the old sequence, with the same domain of the order
 `h`, the sequence made minimal on `𝒴` and localised is the refinement of the example, with
 `Y° = Y`, `𝒲 = 𝒲₂`. -/
-theorem isHoleRefinement (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Y.Nonempty)
-    (hY : Cubes.IsUnionOfComponents 𝒳 Y)
+theorem isHoleRefinement_holeSetting (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
+    (hYc : Y.Nonempty) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (hDh : D.Ω (P.oldOrder n) = ℓ.chainOldΩ P 𝒳 (P.oldOrder n)) :
-    (h𝒳.outerSetting 𝔟 hL D hD ((C.pi n ℓ.ord_le).unionSites Y)).IsHoleRefinement 𝔟.M₁ n
+    (D.holeSetting 𝔟.eMc 𝔟.M₁ (P.oldOrder n) ((C.pi n ℓ.ord_le).unionSites Y)
+      (ℓ.chainNbhd P 𝒳 2)
+      (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos 𝔟.eMc_le_eM)) 𝔟.M₁_le 𝔟.eMc_le_eM
+      ((P.oldOrder_le n).trans ℓ.ord_le)
+      ((h𝒳.distGE_compl_chainOuterRegion hL 𝔟.eMc_add_two_le).mono le_rfl subset_rfl (hD _)) n
+      ℓ.ord_le (subset_empty.1 ((hD _).trans_eq (chainOldΩ_of_gt n.lt_succ_self)))
+      (C.pi n ℓ.ord_le) (𝔟.two_mul_le_pi_side hL ℓ.ord_le)).IsHoleRefinement 𝔟.M₁ n
       (C.pi n ℓ.ord_le) ((C.pi n ℓ.ord_le).unionSites Y) (P.oldOrder n) (ℓ.chainNbhd P 𝒳 2) := by
   have hk : P.oldOrder n + 1 ≤ C.k := by have := ℓ.ord_le; omega
   have hu : ∀ X ∈ 𝒳, (C.pi (P.oldOrder n + 1) hk).IsUnion (ℓ.oldNbhd X (P.oldOrder n) 2) :=
     fun X hX ↦ (isUnion_oldNbhd (h𝒳 X hX).oldOrder_lt 2).of_dvd (C.pi_side_dvd_r _)
   refine DomainSeq.isHoleRefinement_holeSetting h1 hn (unionSites_mem_nonemptyUnions hYc)
-    ⟨C.pi (P.oldOrder n + 1) hk, ?_, ?_, ?_, ?_, fun x hx hxW ↦ ?_⟩ fun i hi _ ↦
+    ((Nat.le_mul_of_pos_left _ (by norm_num : 0 < 12)).trans
+      ((mul_assoc 12 _ _).symm.trans_le (𝔟.twelve_mul_le_pi_side hL ℓ.ord_le))) ?_ fun i hi _ ↦
       (h𝒳.distGE_chainOldΩ_chainNbhd hL 𝔟.eMc_add_two_le hi).mono le_rfl (hD _) subset_rfl
+  refine ⟨C.pi (P.oldOrder n + 1) hk, ?_, ?_, ?_, ?_, fun x hx hxW ↦ ?_⟩
   · rw [CubeSystem.pi_side]
     exact Nat.mul_dvd_mul (pow_dvd_pow _ 𝔟.eMc_le_eM) (pow_dvd_pow _ (Nat.le_succ _))
   · rw [CubeSystem.pi_side, CubeSystem.pi_side]
@@ -195,12 +236,21 @@ theorem isHoleRefinement (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc 
         exact Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _))) hxW))
     exact mem_sdiff.2 ⟨hDh ▸ h.1, fun h' ↦ h.2 (hD _ h')⟩
 
-/-- The side `M a_n` of the cubes of `π_n` is at least `12 M_c a_n`. -/
-theorem _root_.CoreLean.WilsonLoop.BoundaryParams.twelve_mul_le_pi_side (𝔟 : BoundaryParams C G)
-    (hL : 28 ≤ C.L) (hn : n ≤ C.k) : 12 * C.L ^ 𝔟.eMc * C.L ^ n ≤ (C.pi n hn).side :=
-  le_trans (by gcongr; norm_num) (𝔟.sq_mul_le_pi_side hL hn)
+/-- **The conditions of the example after (G2) on the support `W`** (Core, `lem:second-sequence` and
+`lem:third-sequence`): the refinement of `isHoleRefinement_holeSetting` on `(Y ∖ 𝒲₂) ∩ W'`. -/
+theorem isHoleRefinement (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Y.Nonempty)
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y)
+    (hDh : D.Ω (P.oldOrder n) = ℓ.chainOldΩ P 𝒳 (P.oldOrder n)) :
+    (h𝒳.outerSetting 𝔟 hL D hD ((C.pi n ℓ.ord_le).unionSites Y)).IsHoleRefinement 𝔟.M₁ n
+      (C.pi n ℓ.ord_le) ((C.pi n ℓ.ord_le).unionSites Y) (P.oldOrder n) (ℓ.chainNbhd P 𝒳 2) :=
+  (isHoleRefinement_holeSetting (h𝒳 := h𝒳) (𝔟 := 𝔟) (hL := hL) (hD := hD) h1 hn hYc hY
+    hDh).withSets inter_subset_left
+    (fun i hi x hx y hy hyx ↦ mem_outerSetting_Y (h𝒳 := h𝒳) (𝔟 := 𝔟) (hL := hL) (hD := hD) hi
+      (by_contra fun hik ↦ notMem_empty x (D.Ω_eq_empty i (not_le.1 hik) ▸ hx)) hx hy hyx)
+    fun i x hx hxi y hyx ↦ mem_outerSetting_X (h𝒳 := h𝒳) (𝔟 := 𝔟) (hL := hL) (hD := hD) hx hxi
+      hyx
 
-/-- **`Y ∖ 𝒲₂` is a support** (Core, `lem:second-sequence`, by the example after (G2)), for the
+/-- **`(Y ∖ 𝒲₂) ∩ W'` is a support** (Core, `lem:second-sequence`, by the example after (G2)), for the
 grid `π^{M₁}_0` and the number `R₂` with `R₂ M₁ ≤ M_c`. -/
 theorem isSupport_outerSetting
     (H : (h𝒳.outerSetting 𝔟 hL D hD ((C.pi n ℓ.ord_le).unionSites Y)).IsHoleRefinement 𝔟.M₁ n
@@ -213,7 +263,8 @@ theorem isSupport_outerSetting
       (Nat.le_add_right _ _)))).IsUnion ((C.pi n ℓ.ord_le).unionSites Y) := fun he ↦
     (isUnion_unionSites Y).of_dvd (Scales.grid_side_dvd _ _ (by omega))
   have he : 𝔟.eMc + 1 ≤ C.eM := by have := 𝔟.eMc_add_two_le; omega
-  exact H.isSupport ℓ.ord_le (hu heM₁) (hu he) (h𝒳.isUnion_chainNbhd heM₁ 2)
+  exact H.isSupport ℓ.ord_le (((hu heM₁).sdiff (h𝒳.isUnion_chainNbhd heM₁ 2)).inter
+    (ℓ.isUnion_linkSupport heM₁)) (hu heM₁) (hu he) (h𝒳.isUnion_chainNbhd heM₁ 2)
     (h𝒳.isUnion_chainNbhd he 2) hM₁ hR₂
 
 end General
@@ -236,13 +287,13 @@ theorem secondSetting_D (Y₂ : Finset (Site C.size)) :
 theorem secondSetting_D' (Y₂ : Finset (Site C.size)) :
     (h𝒳.secondSetting 𝔟 hL Y₂).D' = h𝒳.outerSeqOn 𝔟 hL Y₂ := rfl
 
-/-- The domain of the second link is `Y₂ ∖ 𝒲₂`. -/
+/-- The support of the second link is `(Y₂ ∖ 𝒲₂) ∩ W'`. -/
 theorem secondSetting_Y (Y₂ : Finset (Site C.size)) :
-    (h𝒳.secondSetting 𝔟 hL Y₂).Y = Y₂ \ ℓ.chainNbhd P 𝒳 2 := rfl
+    (h𝒳.secondSetting 𝔟 hL Y₂).Y = (Y₂ \ ℓ.chainNbhd P 𝒳 2) ∩ ℓ.linkSupport := rfl
 
-/-- The region of the second link is `Y₂^∼`. -/
-theorem secondSetting_X (Y₂ : Finset (Site C.size)) :
-    (h𝒳.secondSetting 𝔟 hL Y₂).X = (C.pi n ℓ.ord_le).enlargeSites 1 Y₂ := rfl
+/-- The region of the second link is `Y₂^∼ ∩ (W⁺ ∪ 𝒵)`. -/
+theorem secondSetting_X (Y₂ : Finset (Site C.size)) : (h𝒳.secondSetting 𝔟 hL Y₂).X =
+    (C.pi n ℓ.ord_le).enlargeSites 1 Y₂ ∩ ℓ.chainNewSupport 𝒳 := rfl
 
 section Second
 
@@ -265,6 +316,7 @@ theorem isRefinement_secondSetting :
       (C.pi n ℓ.ord_le) ((C.pi n ℓ.ord_le).unionSites Y) :=
   (isHoleRefinement_secondSetting h1 hn hYc hY).isRefinement (by omega) 𝔟.M₁_le
     ℓ.ord_le (𝔟.twelve_mul_le_pi_side hL ℓ.ord_le)
+    (by rw [CubeSystem.pi_side]; exact Nat.dvd_mul_left _ _)
 
 /-- **The boundary bonds of the second link are the outer bonds of the localisation** (Core,
 `lem:second-sequence`, the last statement). -/
@@ -295,17 +347,29 @@ theorem exists_end_or_mem_bondsWithin_secondSetting {i : ℕ} {hi : i ≤ C.k}
   have H := isHoleRefinement_secondSetting (h𝒳 := h𝒳) (𝔟 := 𝔟) (hL := hL) h1 hn hYc hY
   have hbY' := Scales.mem_bondsWithin.1 hbY
   refine (H.exists_end_or_mem_bondsWithin (by omega) 𝔟.M₁_le ℓ.ord_le hb hbD).imp_left
-    fun ⟨y, hy, hyn, hyY⟩ ↦ ?_
+    fun ⟨y, hy, hyΩ, hyn, hyY⟩ ↦ ?_
   have hyY' : (C.cells i hi).centre y ∈ (C.pi n ℓ.ord_le).unionSites Y := by
     rcases hy with rfl | rfl
     exacts [hbY'.1, hbY'.2]
+  -- the end is close to the complement of `Y₂`, so that it is not in `𝒲₂`
+  have hyW : (C.cells i hi).centre y ∉ ℓ.chainNbhd P 𝒳 2 := fun hyW ↦ by
+    obtain ⟨z, hz, hyz⟩ := mem_siteNbhd.1 hyY
+    have h₁ := H.lt_add_of_mem (x := (C.cells i hi).centre y) hyW hz hyY'
+    have h₂ := 𝔟.twelve_mul_le_pi_side hL ℓ.ord_le
+    have h₃ := (C.pi n ℓ.ord_le).side_pos
+    rw [Blocks.dinf_self, Blocks.dinf_comm z] at h₁
+    simp only [mul_assoc] at *
+    omega
+  have hyY₂ : (C.cells i hi).centre y ∈
+      (h𝒳.secondSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).Y :=
+    H.mem_Y (i + 1) (Nat.succ_pos i) _ hyΩ _ (mem_sdiff.2 ⟨hyY', hyW⟩)
+      ((Blocks.dinf_self _).trans_le (Nat.zero_le _))
   refine ⟨(mem_boundaryBonds_secondSetting h1 hn hYc hY hb hbY).1 (mem_inter.2
     ⟨mem_sdiff.2 ⟨hb, hbD⟩, ?_⟩), ?_⟩
   · have key : (C.cells i hi).centre y ∈
         (h𝒳.secondSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).boundarySites n
           ((C.pi n ℓ.ord_le).unionSites Y) :=
-      mem_inter.2 ⟨mem_inter.2 ⟨(C.pi n ℓ.ord_le).subset_enlargeSites 1 _ hyY',
-        subset_siteNbhd _ 1 hyY'⟩, siteNbhd_mono subset_rfl (by gcongr; norm_num) hyY⟩
+      mem_inter.2 ⟨LocalisedSetting.Y_subset_plusSites _ hyY₂, siteNbhd_mono subset_rfl (by gcongr; norm_num) hyY⟩
     rcases hy with rfl | rfl
     exacts [Scales.mem_bondsMeeting.2 (.inl key), Scales.mem_bondsMeeting.2 (.inr key)]
   · have key := mem_sdiff.2 ⟨hyY', hyn⟩

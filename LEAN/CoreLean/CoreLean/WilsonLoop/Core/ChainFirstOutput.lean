@@ -74,7 +74,8 @@ theorem IsFirstArgument.mono [NeZero N] {s t τ₀ ϑ₁ ϑ₁' : ℝ} {Zr : Min
     h𝒳.IsFirstArgument hL 𝔫 R s ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃' t τ₀ ε ϑ₁' B 𝔄 A' A :=
   { h with
     isBoxArgument := h.isBoxArgument.mono hC
-    exists_le := h.exists_le.imp fun _ hm ↦ hm.imp_right (·.trans hϑ) }
+    norm_le := fun b hb ↦ (h.norm_le b hb).trans hϑ
+    exists_le := h.exists_le.imp fun _ hm ↦ hm.imp_right (.imp_right (·.trans hϑ)) }
 
 /-- The triples of the first configuration with a smaller constant `C'₃` and a larger bound `ϑ₁`. -/
 theorem IsFirstAdmissible.mono [NeZero N] {s t ϑ₁ ϑ₁' : ℝ} {Zr : MinimiserCentre G C.toScales}
@@ -92,6 +93,7 @@ theorem IsFirstFrame.mono {Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {K K' τ₀ s 
     (h : h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z K τ₀ s B h₀ y k) (hK : K ≤ K') (hs : 0 ≤ s)
     (hτ₀ : 0 ≤ τ₀) : h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z K' τ₀ s B h₀ y k where
   isFormBoundAt x hx := (h.isFormBoundAt x hx).mono (by gcongr)
+  unitNorm_le x hx := (h.unitNorm_le x hx).trans (by gcongr)
   exists_form := h.exists_form.imp fun A ↦ .imp_right <| .imp_right fun hA x hx ↦
     (hA x hx).mono (by gcongr)
   gauge_eq x hx γ hγ h₁ := by
@@ -163,7 +165,7 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
           (∀ X ∈ 𝒳, X ⊆ Y₂ → ∀ b ∈ ℓ.treatedBoxBonds P X, A.cutReference n b.1 b.2 =
             ℓ.boxPairReferenceAt P X 𝔫 (R X) (c₉ * (C.M : ℝ)⁻¹ ^ 10) (z X)
               (C.complexAverages A.config n) n b.1 b.2) →
-          ∀ m, h𝒳.IsSourceBound hL 𝔫 ν Y Z 𝔄 A.form₃ m →
+          ∀ m, 0 ≤ m → h𝒳.IsSourceBound hL 𝔫 ν Y Z 𝔄 A.form₃ m →
           τ₀ + m + 32000 * B₈ * (C.M : ℝ) ^ 7 * ε ≤ ς → ς ≤ ϑ₁ →
           ∀ p : ℕ, (p = 7 ∨ p = 6 ∧ ∀ X ∈ 𝒳, X ⊆ Y → R X = 1) →
           h𝒳.IsFirstOutput hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y Y₂ z Zr Z Wp Cfl Cl
@@ -174,41 +176,48 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
   refine ⟨a, ha, ?_⟩
   intro K eMc ν Kd c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg Cβ hK hMc haK hν₀ hν₁ hδ hBd hc hfl hl
     hc₁₀ hbox
-  obtain ⟨ϑ₁, hϑ₁, c₁, hc₁, C₃, hC₃, H₁⟩ := hc.exists_isFirstConfig hfl hl
+  obtain ⟨ϑ₁, hϑ₁, c₁, hc₁, C₃, hC₃, H₁⟩ := hc.exists_isFirstConfig hfl hl hMc hδ
   obtain ⟨c₂, hc₂, C₃', hC₃', H₂⟩ := hc.exists_isMoveOn_and_matchedBoxData_eq
   have hCfl := hfl.nonneg
   have hCl := hl.nonneg
   have hB₈ := hc.one_le
-  refine ⟨min ϑ₁ (min (min ϑ 1) (min a c₂)), by have := hl.pos; positivity,
-    min (min c₁ c₂) (5 * c₁₀), by positivity, max C₃ C₃', hC₃.trans (le_max_left _ _),
-    max (32 * (1 + Cl) * (1 + Cfl + |cg|)) Kγ, le_max_of_le_left ?_, ?_⟩
-  · have := abs_nonneg cg
-    nlinarith [mul_nonneg hCl (by positivity : 0 ≤ Cfl + |cg|)]
+  refine ⟨min ϑ₁ (min (min (ϑ / 2) 1) (min a c₂)), lt_min hϑ₁ (lt_min (lt_min (half_pos hl.pos) one_pos) (lt_min ha hc₂)),
+    min (min c₁ c₂) (5 * c₁₀), lt_min (lt_min hc₁ hc₂) (by linarith), max C₃ C₃', hC₃.trans (le_max_left _ _),
+    max (32 * (1 + Cl) * (1 + Cfl + |cg|) * Real.exp (8 * L * ν.rate)) Kγ,
+    le_max_of_le_left (one_le_mul_of_one_le_of_one_le ?_ (Real.one_le_exp (by positivity))), ?_⟩
+  · have h₁ := mul_nonneg hCl (by positivity : 0 ≤ Cfl + |cg|)
+    have h₂ := abs_nonneg cg
+    linarith
   intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp hn hD ε hε h16 h5 h14 R t z Zr Z ht hZ
     hZr χ hχ
   obtain ⟨-, hY₃, -, hYp⟩ := hD
-  have hYc := hY₃.nonempty
   have hY := hY₃.subset_of_nonempty_inter
   simp only [le_min_iff] at ht h16 h5
   obtain ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, hol, H⟩ := H₁ C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y Wp hn hY₃ hYp ε hε
     h16.1.1 h5.1.1 R (Kd.trivialRadius K.a₁v) Kd.B₆ t z Zr Z ht.1 hZ χ hχ
   refine ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, hol.mono fun _ _ _ h ↦
-    h.mono (le_max_left C₃ C₃') (min_le_left _ _), fun τ₀ ς B 𝔄 A' A hA hcut m hm hς hςϑ p hp ↦ ?_⟩
+    h.mono (le_max_left C₃ C₃') (min_le_left _ _), fun τ₀ ς B 𝔄 A' A hA hcut m hm₀ hm hς hςϑ p hp ↦ ?_⟩
   simp only [le_min_iff] at hςϑ
-  have ht₀ := hZ.nonneg hYc
-  have hτ₀ := hA.nonneg hYc
-  have hm₀ := hm.nonneg hYc
+  have ht₀ := hZ.nonneg
+  have hτ₀ := hA.nonneg
   have hM7 : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
   have hς₀ : 0 ≤ ς := by linarith
   have hA₁ := hA.mono (le_max_left C₃ C₃') (min_le_left _ _)
   have hA₂ := hA.isBoxArgument.mono (le_max_right C₃ C₃')
+  have hϑ₀ := hl.pos
+  have hmm : m ≤ min ϑ₁ (min (min (ϑ / 2) 1) (min a c₂)) := by
+    refine le_trans ?_ (le_min hςϑ.1 (le_min (le_min hςϑ.2.1.1 hςϑ.2.1.2) (le_min hςϑ.2.2.1 hςϑ.2.2.2)))
+    linarith
+  have hmϑ : min ϑ₁ (min (min (ϑ / 2) 1) (min a c₂)) ≤ ϑ / 2 :=
+    (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _))
   refine
     { isFirstConfig := (H τ₀ B 𝔄 A' A hA₁ p hp).2.2
       isFirstFrame := (hA.isFirstFrame hY
         (CubeGrid.enlargeSites_unionSites_subset_iff.2 subset_rfl) hCfl hCl hδ hyg hAE
         (H τ₀ B 𝔄 A' A hA₁ 7 (.inl rfl)).2.1
-        (by positivity) (by positivity) hm hm₀ (by linarith) hτ₀ (by linarith) (by linarith)
-          (by linarith) (by linarith)).mono (le_max_left _ _) hς₀ hτ₀
+        (by positivity) (by positivity) hm hA.norm_le hmm (by linarith) hm₀ (by linarith) hτ₀ (by linarith) (by linarith)
+          (by linarith) (by linarith) (F := Real.exp (8 * L * ν.rate))
+            (by rw [h𝔫.L_eq])).mono (le_max_left _ _) hς₀ hτ₀
       isFlowBase := hA.isFlowBase
       norm_gauge_sub_one_le := fun x hx ↦ ?_
       areBoxFieldsDefined := (H τ₀ B 𝔄 A' A hA₁ p hp).1
@@ -224,11 +233,22 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
       hA.isFlowBase (by linarith) x hx).1.trans ?_
     exact mul_le_mul (le_max_right _ _) (by linarith) hτ₀ (by positivity)
   · rw [hA.isBoxArgument.centre_eq X hX hXY]
-    have hmove := (H₂ C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y ε hε h16.1.2 h5.1.2 Z.base t ht₀ ht.2.2.2
-      (restrict_mem_regularFields_of_subset ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
-        hZ.isReferenceField.mem_regularFields) A' hA.move_mem A.config (fun b hb ↦
-          (hA.config_eq_move b hb).trans (by simp only [expMul, moveC, Pi.smul_apply, smul_smul]))
-      R _ _ z hA₂ X hX hXY).1
+    have hreg : SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) Z.base ∈
+        regularFields (h𝒳.chainNewSeq hL)
+          ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) hG t :=
+      restrict_mem_regularFields_of_subset (LocalisedSetting.Y_subset_X
+        (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)))
+          hZ.isReferenceField.mem_regularFields
+    have hA' : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)),
+        A' b.1 b.2 ∈ G.lieC := hA.move_mem
+    have hconf : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳))
+        A.config (moveC Z.base.toConfig ((C.spacing 0 : ℂ) • A')) := fun b hb ↦
+      (hA.config_eq_move b hb).trans (by simp only [expMul, moveC, Pi.smul_apply, smul_smul])
+    -- the averages are read in `W ∪ 𝒵`
+    have hss : (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳) ⊆ (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) :=
+      inter_subset_inter_left (union_subset_union_left ℓ.support_subset_linkSupport)
+    have hmove := (H₂ C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y ε hε h16.1.2 h5.1.2 Z.base t ht₀ ht.2.2.2 (restrict_mem_regularFields_of_subset hss hreg)
+      A' (fun b hb ↦ hA' b (bondsIn_mono hss hb)) A.config (hconf.mono hss) R _ _ z hA₂ X hX hXY).1
     exact hbox C hL 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P X (h𝒳 X hX) ε hε h16.2 h5.2 h14 _
       (hA.isBoxArgument.plaq X hX hXY) (R X) _ (hmove.mono sdiff_subset le_rfl)
 

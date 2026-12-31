@@ -75,7 +75,7 @@ namespace Label.AreSmallOld
 variable [CompactSpace G.carrier]
 
 /-- **The averages of the reference field in the components are the holomorphic ones** (Core,
-`def:average`, `lem:average-domain`(ii)): for a gauge field which is regular on `Y₃^∼` for the new
+`def:average`, `lem:average-domain`(ii)): for a gauge field which is regular on `Y₃ ∩ (W' ∪ 𝒵)` for the new
 sequence, with a constant which is small in terms of `G`, `r` and `L`, on the bonds of `T^{(n)}`
 with both ends in a component `X ⊆ Y₃`. -/
 theorem exists_fieldAverage_eq_complexAverages {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
@@ -83,9 +83,9 @@ theorem exists_fieldAverage_eq_complexAverages {r : ℝ} (hr : G.IsLogRadius r) 
       {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
       (hL : 28 ≤ C.L) {Y : Finset (C.pi n ℓ.ord_le).Idx} {hG : G.LieInput} {t : ℝ}
       {U : GField G C.size}, 0 ≤ t → t ≤ c →
-      SupportField.restrict ((C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y)) U ∈
+      SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) U ∈
         regularFields (h𝒳.chainNewSeq hL)
-          ((C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y)) hG t →
+          ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) hG t →
       ∀ X ∈ 𝒳, X ⊆ Y → ∀ b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X),
         (fieldAverage C.toScales hr n ℓ.ord_le U).toConfig b.1 b.2 =
           C.complexAverages U.toConfig n b.1 b.2 := by
@@ -98,7 +98,8 @@ theorem exists_fieldAverage_eq_complexAverages {r : ℝ} (hr : G.IsLogRadius r) 
     omega) hG ht htc hU rfl U ℓ.ord_le b
     (Scales.mem_bondsMeeting.2 (.inl (h𝒳.unionSites_subset_chainNewSeq_Ω hL hX hb'.1)))
     ((C.bondCells_subset ℓ.ord_le (isUnion_cells_unionSites ℓ X) hb'.1 hb'.2).trans
-      ((CubeGrid.unionSites_mono hXY).trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)))
+      (subset_inter (CubeGrid.unionSites_mono hXY)
+        fun _ hx ↦ mem_union_right _ (mem_treatedRegion.2 ⟨X, hX, hx⟩)))
   rw [SupportField.extend_restrict] at h
   exact h.trans (Scales.complexAverages_of_le _ ℓ.ord_le ▸ rfl)
 
@@ -107,7 +108,8 @@ theorem exists_fieldAverage_eq_complexAverages {r : ℝ} (hr : G.IsLogRadius r) 
 `r` and `L`, such that, if the hypotheses hold at a pair with the base `W₀ = e^{ia₀𝐒₀}U` and the
 constant `t ≤ c` of the reference field, and `N(𝐒₀; x) ≤ τ₀` at the sites of `Y₃^+`, then they hold
 at the pair of `U` and at vanishing fields, with the same base, continued by `U` off the bonds of
-`Y₃^∼`, the move `𝔄 = -𝐒₀` of it, and `A' = 0`. -/
+`Y₃^∼`, the move `𝔄 = -𝐒₀` of it, and `A' = 0`, with the bound `τ₀` of the sources.  The bound of the fields
+on the bonds is `2ϑ₁`, if it is `ϑ₁` at the pair. -/
 theorem exists_isFirstArgument_arguments {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {𝔫 : StageNumbers C G} {n : ℕ} {ℓ : Label C n}
       {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
@@ -125,22 +127,29 @@ theorem exists_isFirstArgument_arguments {r : ℝ} (hr : G.IsLogRadius r) (L : �
           ((C.pi n ℓ.ord_le).unionSites Y)).X Z.base).extend 1).toConfig B.form
             ((h𝒳.firstSetting 𝔫.toBoundaryParams hL
               ((C.pi n ℓ.ord_le).unionSites Y)).D.spacingAt x) x ≤ τ₀) →
-      ∀ {ϑ₂ : ℝ}, t + 2 * τ₀ + 32000 * B₈ * (C.M : ℝ) ^ 7 * ε ≤ ϑ₂ →
-      h𝒳.IsFirstArgument hL 𝔫 R s ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₂
+      ∀ {ϑ₂ : ℝ}, t + 2 * τ₀ + 32000 * B₈ * (C.M : ℝ) ^ 7 * ε ≤ ϑ₂ → 2 * ϑ₁ ≤ ϑ₂ →
+      h𝒳.IsSourceBound hL 𝔫 ν Y Z (-B.form) (Z.arguments).form₃ τ₀ ∧ h𝒳.IsFirstArgument hL 𝔫 R s ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₂
         ⟨expMul (C.spacing 0 : ℂ) B.form Z.base.toConfig, B.form, B.gauge⟩ (-B.form) 0
           Z.arguments := by
   obtain ⟨c, hc, hav⟩ := exists_fieldAverage_eq_complexAverages hr L
   refine ⟨c, hc, ?_⟩
   intro C hCL 𝔫 n ℓ P 𝒳 h𝒳 hL R s ν Y z Zr Z c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A' A hr' ht htc hτ₀ hε hδ
-    hZ hA hS ϑ₂ hle
+    hZ hA hS ϑ₂ hle hϑ
   subst hr'
   set 𝔖 := h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y) with h𝔖
   have hzero := (G.lieCSubmodule 𝔫.cubeTest.hG).zero_mem
   have hbase : EqOnBondsIn 𝔖.X B.config (expMul (C.spacing 0 : ℂ) B.form Z.base.toConfig) :=
     hA.isFlowBase.isBaseRep.eq.trans
       ((SupportField.eqOnBondsIn_toConfig_extend_restrict _ Z.base 1).expMul _ _)
-  refine
-    { isFlowBase := hA.isFlowBase.congr (fun i hi b hb hb₁ hb₂ ↦ ?_) hbase
+  have hsrc : h𝒳.IsSourceBound hL 𝔫 ν Y Z (-B.form) (Z.arguments).form₃ τ₀ := fun x hx ↦ by
+    change _ + 𝔖.unitNormOn _ _ _ 0 x ≤ τ₀
+    rw [LocalisedSetting.unitNormOn_zero, add_zero]
+    exact LocalisedSetting.weightedUnitNorm_le_of_unitNorm_le hδ hτ₀ (fun y hy ↦ by
+      rw [unitNorm_neg]
+      exact hS y hy) x
+  refine ⟨hsrc,
+    { nonneg := hτ₀
+      isFlowBase := hA.isFlowBase.congr (fun i hi b hb hb₁ hb₂ ↦ ?_) hbase
       fluctuation_mem := fun b hb ↦ (G.lieCSubmodule 𝔫.cubeTest.hG).neg_mem
         (hA.isFlowBase.isBaseRep.form_mem b hb)
       form_mem := fun _ _ ↦ hzero
@@ -150,19 +159,29 @@ theorem exists_isFirstArgument_arguments {r : ℝ} (hr : G.IsLogRadius r) (L : �
       isBoxArgument := ⟨hA.isBoxArgument.plaq, fun X hX hXY b hb ↦ by simpa using hε,
         hA.isBoxArgument.centre_eq⟩
       boxField_eq := fun X hX hXY b hb ↦ ?_
-      exists_le := ⟨τ₀, fun x hx ↦ ?_, by linarith⟩ }
-  · have hin := le_of_mem_layerBonds_newSeqOn hb
-    exact C.bondCells_subset hi
-      ((isUnion_cells_unionSites ℓ Y).of_dvd (Scales.grid_side_dvd _ _ hin)) hb₁ hb₂
+      norm_le := fun b hb ↦ ?_
+      exists_le := ⟨τ₀, hτ₀, hsrc, by linarith⟩ }⟩
+  · exact bondCells_subset_firstSetting_Y (h𝒳 := h𝒳) (𝔟 := 𝔫.toBoundaryParams) (hL := hL) hb
+      (Scales.mem_bondsWithin.2 ⟨hb₁, hb₂⟩)
   · refine (hZ.boxField_eq X hX hXY b hb).trans ?_
     refine CubeTestParams.boxPairBackground_apply_congr (fun d hd ↦ ?_)
       ((h𝒳 X hX).bondsMeeting_treatedBox_subset_bondsWithin ℓ.ord_le le_rfl hb)
-    exact hav hCL h𝒳 hL ht htc hZ.isReferenceField.mem_regularFields X hX hXY d (mem_sdiff.1 hd).1
-  · change _ + 𝔖.unitNormOn _ _ _ 0 x ≤ τ₀
-    rw [LocalisedSetting.unitNormOn_zero, add_zero]
-    exact LocalisedSetting.weightedUnitNorm_le_of_unitNorm_le hδ hτ₀ (fun y hy ↦ by
-      rw [unitNorm_neg]
-      exact hS y hy) x
+    have hreg : SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) Z.base ∈
+        regularFields (h𝒳.chainNewSeq hL)
+          ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) 𝔫.cubeTest.hG t :=
+      restrict_mem_regularFields_of_subset (LocalisedSetting.Y_subset_X
+        (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)))
+          hZ.isReferenceField.mem_regularFields
+    exact hav hCL h𝒳 hL ht htc hreg X hX hXY d (mem_sdiff.1 hd).1
+  · have ha : 0 ≤ C.spacing 0 := (C.spacing_pos 0).le
+    have h₁ : C.spacing 0 * (‖B.form b.1 b.2‖ + ‖𝔄 b.1 b.2‖ + ‖A.form₃ b.1 b.2‖) ≤ ϑ₁ :=
+      hA.norm_le b hb
+    have h₂ : 0 ≤ C.spacing 0 * ‖𝔄 b.1 b.2‖ := by positivity
+    have h₃ : 0 ≤ C.spacing 0 * ‖A.form₃ b.1 b.2‖ := by positivity
+    change C.spacing 0 * (‖B.form b.1 b.2‖ + ‖-B.form b.1 b.2‖ +
+      ‖(0 : Matrix (Fin N) (Fin N) ℂ)‖) ≤ ϑ₂
+    rw [norm_neg, norm_zero]
+    linarith only [h₁, h₂, h₃, hϑ]
 
 end Label.AreSmallOld
 

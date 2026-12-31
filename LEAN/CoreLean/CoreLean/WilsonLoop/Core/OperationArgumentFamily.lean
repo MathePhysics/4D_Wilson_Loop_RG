@@ -43,7 +43,12 @@ structure IsArgumentFamily (Cb : ℝ) (𝒟 : Set S.t.1.label.ChainDomains) (Yp 
   centre : ∀ D ∈ 𝒟, S.A.IsRealCentre K.nb.Kd K.nb.ε D (S.A.centre.chainOf S.ξ.treated fc)
   order : p.j = n
   domains : ∀ i, p.Ω i = C.toScales.toTorus ((S.A.h𝒳.chainNewSeq S.A.hL).Ω i)
-  set : p.X = C.toScales.toTorus ((C.pi n S.t.1.label.ord_le).unionSites Yp)
+  /-- The pair is a pair on `Y ∩ W` (Core, `def:label`), with the part of `Y` in the treated components, and it is continued by its gauge field. -/
+  set : p.X = C.toScales.toTorus ((C.pi n S.t.1.label.ord_le).unionSites Yp ∩ (S.t.1.label.support ∪ S.t.1.label.treatedRegion S.ξ.treated))
+  off : ∀ z, ∀ b ∉ bondsIn ((C.pi n S.t.1.label.ord_le).unionSites Yp ∩ (S.t.1.label.support ∪ S.t.1.label.treatedRegion S.ξ.treated)),
+    (Pz z).Ub b.1 (b.2.cast S.Φ.D₀.size_eq_N0) = (S.A.centre.chainOf S.ξ.treated fc).base.toConfig b.1 b.2
+  /-- The domain of the term is not empty (Core, `def:density`). -/
+  nonempty : S.A.D.Nonempty
   gauge : p.U = (S.A.centre.chainOf S.ξ.treated fc).base.toConfig.cast S.Φ.D₀.size_eq_N0
   at_I : Pz Complex.I = p
   fixed : ∀ z, (Pz z).j = p.j ∧ (Pz z).Ω = p.Ω ∧ (Pz z).X = p.X ∧ (Pz z).U = p.U

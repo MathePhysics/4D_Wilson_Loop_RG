@@ -291,7 +291,8 @@ theorem AreSmallOld.isLinkCentre_firstLink (h𝒳 : ℓ.AreSmallOld P.toOperatio
     (hY : Cubes.IsUnionOfComponents 𝒳 Y) {ν : FlowNumbers} {ϑf : ℝ} (hϑf : 0 ≤ ϑf)
     {Z : ℓ.ChainCentre G}
     (hZ : (h𝒳.newSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).IsRegularCentre 𝔟.hr 𝔟.hG
-      ((C.pi n ℓ.ord_le).unionSites Y) ν.a₀v ν.a₁v (h𝒳.firstLink 𝔟 hL Z))
+      (h𝒳.firstSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).Y ν.a₀v ν.a₁v
+      (h𝒳.firstLink 𝔟 hL Z))
     (hρ : ν.radius ≤ Z.radius) (hB₆ : Z.bound = ν.bound)
     {Y₀ : Finset (C.pi n ℓ.ord_le).Idx → GField G (C.cellNum n)}
     {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)}
@@ -326,28 +327,27 @@ theorem AreSmallOld.isLinkCentre_firstLink (h𝒳 : ℓ.AreSmallOld P.toOperatio
     refine ⟨F, fun i hi b hb ↦ ?_, fun i hi b hb hbY ↦ ?_⟩
     · obtain ⟨hb, hbY⟩ := mem_inter.1 hb
       have hin := le_of_mem_layerBonds_newSeqOn hb
-      have hbY' := Scales.mem_bondsWithin.1 hbY
+      have hbY' := (Scales.mem_bondsWithin.1 hbY).1
       have hav : Data.averages 𝔟.hr ((SupportField.restrict
           (h𝒳.firstSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).X Z.base).extend 1) i b.1 b.2 =
             Data.averages 𝔟.hr Z.base i b.1 b.2 := by
-        have hU : (C.cells i hi).IsUnion ((C.pi n ℓ.ord_le).unionSites Y) :=
-          (isUnion_cells_unionSites ℓ Y).of_dvd (Scales.grid_side_dvd _ _ hin)
-        have hsub := (C.bondCells_subset hi hU hbY'.1 hbY'.2).trans
-          ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
+        have hsub := (AreSmallOld.bondCells_subset_firstSetting_Y hb hbY).trans
+          (LocalisedSetting.Y_subset_X _)
         rw [Data.averages_apply_of_le _ _ hi, Data.averages_apply_of_le _ _ hi]
         exact fieldAverage_apply_congr_of_bondCells _ _ hi b fun μ x hx hx' ↦
           SupportField.extend_of_mem 1 (SupportField.restrict _ Z.base)
             (mem_bondsIn.2 ⟨hsub hx, hsub hx'⟩)
       rw [Data.toComplex_apply, Data.toComplex_apply, hav]
       by_cases hbΛ : b ∈ C.bondsMeeting i hi (ℓ.treatedBoxRegion P.toOperationParams 𝒳)
-      · obtain ⟨X, hX, hXY, hbX, -⟩ := h𝒳.exists_mem_bondsWithin hY hin hbΛ hbY'.1
+      · obtain ⟨X, hX, hXY, hbX, -⟩ := h𝒳.exists_mem_bondsWithin hY hin hbΛ (mem_inter.1 hbY').1
         obtain ⟨rfl, -⟩ := mem_layerBonds_of_mem_bondsMeeting_box hX hXY hb hbX
         rw [hFin hX hbX, Data.averages_apply_of_le _ _ hi]
         exact hY₀ X hX hXY b hbX
       · rw [hFout hbΛ]
         exact ⟨0, (G.lieCSubmodule 𝔟.hG).zero_mem, by simpa using hϑf, by simp⟩
     · refine transform_glueTransform (T := fun X y ↦ (h₀ X y : GLN)) hY
-        (fun X hX hXY y hy ↦ congrArg Subtype.val (hh₀ X hX hXY y hy)) hb hbY
+        (fun X hX hXY y hy ↦ congrArg Subtype.val (hh₀ X hX hXY y hy)) hb
+          (Scales.bondsWithin_mono (h𝒳.firstSetting_Y_subset 𝔟 hL _) hbY)
           (fun X hX hXY c hc hcD ↦ ?_) fun hbΛ ↦ ?_
       · have hc' : c ∈ ℓ.chainBoxBonds P.toOperationParams 𝒳 n ℓ.ord_le := mem_chainBoxBonds.2
           ⟨rfl, Scales.bondsMeeting_mono

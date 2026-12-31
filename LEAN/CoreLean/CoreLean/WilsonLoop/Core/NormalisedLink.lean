@@ -187,7 +187,14 @@ theorem exists_linkPureGauge {S : Scales} {e e' R R' : ℕ} {he : e ≤ S.mT} {h
       simp
       linarith only [Real.log_two_gt_d9]))).filter_mono
       nhdsWithin_le_nhds
-  obtain ⟨t, ⟨ht, hlt⟩, ht₀⟩ := ((hsmall.and htH).and
+  have hbond : ∀ᶠ t in (𝓝[>] (0 : ℝ) : Filter ℝ), ∀ b : Fin 4 × Site S.size,
+      S.spacing 0 * ‖Complex.ofReal t • F b.1 b.2‖ < ϑ := by
+    refine eventually_all.2 fun b ↦ ?_
+    have ht : ContinuousAt (fun t : ℝ ↦ S.spacing 0 * ‖Complex.ofReal t • F b.1 b.2‖) 0 := by
+      fun_prop
+    exact (ht.tendsto.eventually (gt_mem_nhds (a := ϑ) (by simpa using hϑ))).filter_mono
+      nhdsWithin_le_nhds
+  obtain ⟨t, ⟨⟨ht, hlt⟩, htb⟩, ht₀⟩ := (((hsmall.and htH).and hbond).and
     (show ∀ᶠ t in (𝓝[>] (0 : ℝ) : Filter ℝ), 0 < t from self_mem_nhdsWithin)).exists
   let v := fun y ↦ expU (Complex.I • ((t : ℂ) • f y))
   let J : LinkArgument N S := ⟨⟨1, 0, 1⟩, (t : ℂ) • F, 0, 0, fun _ _ _ ↦ 0⟩
@@ -195,8 +202,12 @@ theorem exists_linkPureGauge {S : Scales} {e e' R R' : ℕ} {he : e ≤ S.mT} {h
   · have hzero := (G.lieCSubmodule hG).zero_mem
     refine ⟨hbase, fun b _ ↦ (G.lieCSubmodule hG).smul_mem _ (hF b.1 b.2),
       fun _ _ ↦ hzero, fun _ _ ↦ hzero, fun _ _ _ _ _ ↦ hzero, fun _ _ _ ↦ rfl,
-      fun _ _ _ _ _ _ ↦ rfl, ϑ, 0, (add_zero _).le, ?_, le_rfl,
-      fun _ _ _ _ _ ↦ (norm_zero).le⟩
+      fun _ _ _ _ _ _ ↦ rfl, ⟨ϑ, 0, (add_zero _).le, ?_, le_rfl,
+      fun _ _ _ _ _ ↦ (norm_zero).le⟩, fun b _ ↦ by
+        change S.spacing 0 * (‖(0 : Matrix (Fin N) (Fin N) ℂ)‖ + ‖(t : ℂ) • F b.1 b.2‖ +
+          ‖(0 : Matrix (Fin N) (Fin N) ℂ)‖ + ‖(0 : Matrix (Fin N) (Fin N) ℂ)‖) ≤ ϑ
+        rw [norm_zero, zero_add, add_zero, add_zero]
+        exact (htb b).le⟩
     intro y _
     simp only [J, SupportField.toConfig_extend_one_one, ← unitNormOn_plusSites,
       unitNormOn_zero, add_zero]

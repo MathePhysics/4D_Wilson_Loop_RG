@@ -190,7 +190,7 @@ theorem MinimiserConstants.exists_isBodySecondBound [ConnectedSpace G.carrier]
       calc (L : ℝ) ^ 2 * (Λ * ς) = ς * ((L : ℝ) ^ 2 * Λ) := by ring
         _ ≤ _ := by gcongr
     have hsm := harg.numbers.toHasSmallPolydisc.mono (min_le_right a₁ a₂)
-    refine regularFields_mono ?_ (Hreg hK hMc hν₀ hν₁ hBd h𝔫 harg.centre hsm hF₃ (by positivity)
+    refine regularFields_mono ?_ (Hreg hK hMc hν₀ hν₁ hBd h𝔫 hX harg.centre hsm hF₃ (by positivity)
       (hLΛ.trans hς₃) (by linarith))
     calc K.B₃ * (2 * ((L : ℝ) ^ 2 * (Λ * ς))) = K.B₃ * (2 * ((L : ℝ) ^ 2 * Λ)) * ς := by ring
       _ ≤ _ := by

@@ -133,7 +133,7 @@ theorem SiteConditions.glue (hG : G.LieInput) (hβ₀ : 0 ≤ β) (hβ₁ : β �
     obtain rfl := Finset.mem_singleton.1 hv
     obtain rfl := Finset.mem_singleton.1 hv'
     exact mem_siteNbhd.2 ⟨v', Finset.mem_singleton_self v', (dinf_triangle _ _ _).trans ((add_le_add h₁ h₂).trans (by omega))⟩)
-  have hf := SecondEntryForms.IsFormOf.glue (X := siteNbhd {x} 1) (χ := χ) hG hF hF' hUc (fun y hy _ ↦ hY hy) fun y hy _ ↦ hY hy
+  have hf := SecondEntryForms.IsFormOf.glue (X := siteNbhd {x} 1) (χ := χ) hG hF hF' hUc (fun y hy _ ↦ Finset.inter_subset_left.trans (hY hy)) fun y hy _ ↦ Finset.inter_subset_left.trans (hY hy)
   have hx := subset_siteNbhd {x} 1 (Finset.mem_singleton_self x)
   have hZx : siteNbhd {x} 2 ⊆ Z := hY hx
   have hPZ (μ ν : Fin 4) : plaqCorners x μ ν ⊆ Z := (plaqCorners_subset_siteNbhd_two x μ ν).trans hZx

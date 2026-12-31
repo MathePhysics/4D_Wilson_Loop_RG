@@ -34,18 +34,18 @@ theorem HasSupportMovedMinimiser.exists_isMinimiserBase_thirdConfig [ConnectedSp
     ∃ c A ϱ : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C' : CubeSystem⦄ (hL : 28 ≤ C'.L) ⦃𝔫 : StageNumbers C' G⦄, 𝔫.MinimiserSetting K hr hG eMc →
       ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C' n⦄ ⦃P : OperationParams⦄ ⦃𝒳 : Finset (Finset (C'.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P 𝒳) ⦃Y₁ Y₂ Y₃ : Finset (Site C'.size)⦄, (∃ hg, (C'.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) →
       ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃Z₀ : MinimiserCentre G C'.toScales⦄ ⦃V₀ : Data G C'.toScales⦄ ⦃ε : ℝ⦄, 0 ≤ ε → ε ≤ c →
-      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.supportPlus) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
-      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z) →
-      IsRegularData 𝔫.cubeTest.hr (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁) (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) V₀ ε →
-      (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε V₀ Z₀ →
+      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.linkSupport) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
+      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ ℓ.linkSupport) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z) →
+      IsRegularData 𝔫.cubeTest.hr (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁) (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) V₀ ε →
+      (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε V₀ Z₀ →
       ∀ ⦃η η' : ℝ⦄, 0 ≤ η → 0 ≤ η' → A * (η + η') ≤ ε → ∀ ⦃h : Site C'.size → G.carrier⦄,
-      (∀ i (hi : i ≤ C'.k), G.IsMoveOn ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)))
+      (∀ i (hi : i ≤ C'.k), G.IsMoveOn ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)))
         ((V₀.gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge h)).toComplex i) η' (C'.complexAverages Z.field₁.toConfig i)) →
-      ∀ ⦃A' : ℓ.ChainArguments N⦄, (∀ i (hi : i ≤ C'.k), G.IsMoveOn ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus)) ((ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data.toComplex i) η
-        (ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 A' Y₁) A'.form₁ (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A') i)) →
+      ∀ ⦃A' : ℓ.ChainArguments N⦄, (∀ i (hi : i ≤ C'.k), G.IsMoveOn ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.linkSupport)) ((ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data.toComplex i) η
+        (ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 A' Y₁) A'.form₁ (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z A') i)) →
       -- the gauge field, the configuration and its transformation
       ∀ ⦃j : ℕ⦄ ⦃Λ : ℕ → Finset (Site C'.size)⦄ ⦃X : Finset (Site C'.size)⦄ ⦃U W : Config N C'.size⦄ ⦃u q : Site C'.size → G.carrier⦄ ⦃w k₂ : Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ⦄ ⦃a b : ℝ⦄, (∀ l ≤ j, Λ l ⊆ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).Ω l) →
-      X ⊆ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) → EqOnBondsIn X U (Z₀.field.toConfig.gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) → EqOnBondsIn X (h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A') (W.gauge w) →
+      X ⊆ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) → EqOnBondsIn X U (Z₀.field.toConfig.gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) → EqOnBondsIn X (h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₁ Y₂ Y₃ Z A') (W.gauge w) →
       (∀ x ∈ X, q x * u x = h (bc (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).toDomSeq x)) →
       (∀ x ∈ X, ∃ p ∈ G.complexified, ‖(p : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ a ∧ w x = p * k₂ x) → (∀ x ∈ X, ∃ l ∈ G.lieC, ‖l‖ ≤ b ∧ k₂ x = expU (Complex.I • l) * (q x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) → 0 ≤ a → 0 ≤ b → 4 * (a + 4 * b) ≤ η →
       ∀ ⦃ϱ' : ℝ⦄, ϱ' ≤ 27 * (C'.L : ℝ) ^ eMc → K.IsMinimiserBase hr hG Kd C'.toScales ϱ' ε (A * (η + η')) j Λ X U W := by
@@ -57,7 +57,7 @@ theorem HasSupportMovedMinimiser.exists_isMinimiserBase_thirdConfig [ConnectedSp
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
   have h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
-  obtain ⟨W₁, hW₁⟩ := h𝔟.exists_support_labelSeqOn_supportPlus (ℓ := ℓ) hY₁.choose_spec
+  obtain ⟨W₁, hW₁⟩ := h𝔟.exists_support_labelSeqOn_linkSupport (ℓ := ℓ) hY₁.choose_spec
   obtain ⟨W', hW'⟩ := h𝔟.exists_support_commonSeqOn h𝒳 hL hY₁.choose_spec
   have hpow : ((27 * C'.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ) = 27 * (C'.L : ℝ) ^ 𝔫.cubeTest.eMc := by push_cast; rfl
   have hpow₁ : ϱ ≤ ((27 * C'.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ) := by

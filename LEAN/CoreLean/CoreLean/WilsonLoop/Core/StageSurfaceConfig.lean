@@ -105,7 +105,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_stageConfig [N
   have hmove' (i) (hi : i ≤ C.k) (b : Fin 4 × Site (C.cellNum i)) (hb : b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi) (hb₃ : (C.cells i hi).centre b.2 ∈ ℓ.oldNbhd X (P.oldOrder n) 3) : G.IsMoveOn {b} ((hX.stageCentre hL 𝔫 Z P.depth).data.toComplex i) b₀ (hX.pairLabelData hL 𝔫 Z W B P.depth i) := by
     rw [hW, show (hX.stageCentre hL 𝔫 Z P.depth).data = Z.data from hdata]
     exact hmove i hi b hb hb₃
-  have h := H hMc hϱ hL h𝔫 h𝔱 hX W₁ (inter_subset_inter hX.oldNbhd_oldOrder_three_subset_unionSites subset_rfl) inter_subset_right (fun _ ↦ rfl) (hX.hasOldLayers_stageLocalSeq hL 𝔫) (Z := hX.stageCentre hL 𝔫 Z P.depth) (F := F) hε (hεc.trans (min_le_left _ _)) hreg hcentre
+  have h := H hMc hϱ hL h𝔫 h𝔱 hX W₁ (Label.boxLinkSites_subset_boxHalfSites.trans (inter_subset_inter hX.oldNbhd_oldOrder_three_subset_unionSites subset_rfl)) (fun _ ↦ rfl) (hX.hasOldLayers_stageLocalSeq hL 𝔫) (Z := hX.stageCentre hL 𝔫 Z P.depth) (F := F) hε (hεc.trans (min_le_left _ _)) hreg hcentre
     (fun i hi b hb hbW ↦ (congrArg (fun V : Data G C.toScales ↦ V i b.1 b.2) hdata).trans (hF i hi b hb hbW)) (haS.trans (min_le_left _ _)) hbox hϖ (hϖc.trans (min_le_left _ _))
     (fun hh b hb ↦ by rw [show (hX.stageCentre hL 𝔫 Z P.depth).data = Z.data from hdata]; exact hdat hh b hb) hdef' hb₀ hb₁
     (fun c hc ↦ DomainSeq.centredRows_eq_zero (by

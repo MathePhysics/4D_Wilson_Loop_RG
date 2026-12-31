@@ -193,14 +193,16 @@ theorem MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument {r : ℝ}
   obtain ⟨hreal', Hbody⟩ := Hbody hA₁ hA₂ hreal hς.2.1.2
   refine ⟨fun h₁ ↦ ?_, fun {s₁} hs₁ hs₁c hH₁ ↦ ?_⟩
   · obtain ⟨F₃, F₂, hF₃₂⟩ := hreal'
-    have hXX (k : ℕ) := (sdiff_subset (s := ℓ.bodyDomain X k)
-      (t := ℓ.componentNbhd X 1)).trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
+    have hXX (k : ℕ) (hk : k ≤ 3) : ℓ.bodyDomain X k \ ℓ.componentNbhd X 1 ⊆
+        (C.pi n ℓ.ord_le).enlargeSites 1 (ℓ.bodyDomain X k) ∩ ℓ.chainNewSupport 𝒳 :=
+      sdiff_subset.trans (subset_inter ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
+        (h𝒳.bodyDomain_subset_chainNewSupport hX hk))
     exact ⟨F₃, F₂, AreSmallOld.AreBodyConfigsReal.areBodyLinksReal
       ⟨hF₃₂.first.mono (le_max_right _ _), hF₃₂.second.mono (le_max_right _ _)⟩
       (hsm.plaq_nonneg.trans (le_max_left _ _)) hY hq
       (fun m hm ↦ (hbα m hm).trans (le_max_left _ _)) hqF hdef (hqF ▸ hfull)
-      (fun b hb ↦ hreal.form₃_mem b (bondsIn_mono (hXX 2) hb))
-      (fun b hb ↦ hreal.form₂_mem b (bondsIn_mono (hXX 1) hb)) h₁⟩
+      (fun b hb ↦ hreal.form₃_mem b (bondsIn_mono (hXX 2 (by norm_num)) hb))
+      (fun b hb ↦ hreal.form₂_mem b (bondsIn_mono (hXX 1 (by norm_num)) hb)) h₁⟩
   simp only [le_min_iff] at hs₁c
   have hsx := (le_div_iff₀' hC₂₉₀).1 hs₁c.2.2.2
   have hsm₁ := hsm.of_le ((min_le_left _ _).trans (min_le_left d₁ d₂))

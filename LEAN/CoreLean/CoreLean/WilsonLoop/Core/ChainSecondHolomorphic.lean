@@ -151,7 +151,8 @@ structure IsSecondConfigMap
         AnalyticAt ℂ (fun e ↦ (J e).exponent i b.1 b.2) e₀) ∧
       (∀ X ∈ 𝒳, X ⊆ Y₂ → ∀ d ∈ bondsIn (ℓ.treatedBox P.toOperationParams X), AnalyticAt ℂ
         (fun e ↦ ℓ.secondForm P 𝒳 Y₂ v (y₃ (B e) (𝔄 e) (A e).form₃) (B e).form A₀ d.1 d.2) e₀) ∧
-      (∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂, AnalyticAt ℂ (fun e ↦ (h e x : Mat)) e₀) ∧
+      (∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳),
+        AnalyticAt ℂ (fun e ↦ (h e x : Mat)) e₀) ∧
       (∀ b ∈ bondsIn (𝔖₂).X, AnalyticAt ℂ (fun e ↦ y (J e) b.1 b.2) e₀) ∧
       ∀ x ∈ (𝔖₂).Y, AnalyticAt ℂ (fun e ↦ (k (J e) (h e) x : Mat)) e₀
   real : ∀ B g₂ 𝔄 A, p B g₂ 𝔄 A → (∀ b ∈ bondsIn (𝔖₃).X, B.config b.1 b.2 ∈ G.carrier) →
@@ -166,21 +167,10 @@ structure IsSecondConfigMap
         J.exponent i b.1 b.2 ∈ G.lie) ∧
       (∀ X ∈ 𝒳, X ⊆ Y₂ → ∀ d ∈ bondsIn (ℓ.treatedBox P.toOperationParams X),
         ℓ.secondForm P 𝒳 Y₂ v (y₃ B 𝔄 A.form₃) B.form A₀ d.1 d.2 ∈ G.lie) ∧
-      (∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂, h x ∈ G.carrier) ∧
+      (∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳), h x ∈ G.carrier) ∧
       (∀ b ∈ bondsIn (𝔖₂).X, y J b.1 b.2 ∈ G.lie) ∧ ∀ x ∈ (𝔖₂).Y, k J h x ∈ G.carrier
 
 variable {h𝒳 hL 𝔫 R s Y Y₂ z v A₀ θ} {ν : FlowNumbers} {Zr : MinimiserCentre G C.toScales}
-
-omit [NeZero N] [CompactSpace G.carrier] in
-/-- The points of the determining set of the second link at a site of `Y₂` lie in `Y₂`. -/
-theorem bc_secondSetting_mem {𝔟 : BoundaryParams C G} {x : Site C.size}
-    (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y₂) :
-    bc (h𝒳.secondSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y₂)).D'.toDomSeq x ∈
-      (C.pi n ℓ.ord_le).unionSites Y₂ := by
-  refine (DomainSeq.bc_toDomSeq_mem_iff ℓ.ord_le (isUnion_cells_unionSites ℓ Y₂) <|
-    DomainSeq.sc_le_of_notMem ?_).2 hx
-  rw [secondSetting_D', outerSeqOn, DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self]
-  exact notMem_empty _
 
 /-- **The objects of the second configuration are holomorphic, and real at real data** (Core, the
 last sentence of `prop:second-configuration`), in one setting: for the maps `𝔶₃`, `k₃` of the first
@@ -215,13 +205,13 @@ theorem isSecondConfigMap (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc
       h𝒳.IsSecondDefined hL 𝔫 R s Y Y₂ z v A₀ θ B 𝔄 A (y₃ B 𝔄 A.form₃) (k₃ B 𝔄 A.form₃)) :
     h𝒳.IsSecondConfigMap hL 𝔫 R s Y Y₂ z v A₀ θ p y₃ k₃
       (fun J ↦ y ⟨J.toFlowBase, 𝒜 J, E J⟩) (h𝒳.secondGauge hL 𝔫 Y₂ 𝒜 E υ g) := by
-  have hYX₂ : (C.pi n ℓ.ord_le).unionSites Y₂ ⊆ (𝔖₂).X := (C.pi n ℓ.ord_le).subset_enlargeSites 1 _
-  have hXY : (𝔖₂).X ⊆ (𝔖₃).Y := hYY
+  have hYY' := ((C.pi n ℓ.ord_le).subset_enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂)).trans hYY
+  have hTY : (C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) ⊆ (𝔖₃).Y :=
+    inter_subset_inter_right hYY'
+  have hXX : (𝔖₂).X ⊆ (𝔖₃).X := secondSetting_X_subset_firstSetting_X hYY
   have hYX : (𝔖₃).Y ⊆ (𝔖₃).X := (𝔖₃).Y_subset_X
-  have hY₂Y : Y₂ ⊆ Y := CubeGrid.unionSites_subset_unionSites.1 (hYX₂.trans hXY)
-  have hbc {x : Site C.size} (hx : x ∈ (𝔖₂).Y) :
-      bc (𝔖₂).D'.toDomSeq x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ :=
-    bc_secondSetting_mem (mem_sdiff.1 hx).1
+  have hY₂Y : Y₂ ⊆ Y := CubeGrid.unionSites_subset_unionSites.1 hYY'
+  have hbc {x : Site C.size} (hx : x ∈ (𝔖₂).Y) := bc_secondSetting_mem hx
   have h𝔞₀ (B : FlowBase N C.toScales) (y₃ : Form1 N C.size) (x)
       (hx : ∀ X ∈ 𝒳, X ⊆ Y₂ → x ∉ ℓ.treatedBox P.toOperationParams X) (μ) :
       ℓ.secondForm P 𝒳 Y₂ v y₃ B.form A₀ μ x = 0 := secondForm_eq_zero hx μ
@@ -233,7 +223,7 @@ theorem isSecondConfigMap (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc
     obtain ⟨hy₃, hk₃⟩ := hF.holomorphic 𝓔 B 𝔄 (fun e ↦ (A e).form₃) e₀
       (hB.mono fun e he ↦ (hp _ _ _ _ he).1) hW h𝔄 hH₃
     -- the configuration of the pair and its averages in the components
-    have hU (b) (hb : b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y)) :
+    have hU (b) (hb : b ∈ bondsIn (𝔖₃).Y) :
         AnalyticAt ℂ (fun e ↦ ((A e).config b.1 b.2 : Mat)) e₀ :=
       (analyticAt_expMul (h𝔄 b (bondsIn_mono hYX hb)) (hW b (bondsIn_mono hYX hb))).congr
         (hB.mono fun e he ↦ by beta_reduce; rw [(hp _ _ _ _ he).2.2.config_eq])
@@ -243,15 +233,16 @@ theorem isSecondConfigMap (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc
       hD.areBoxFieldsDefined.analyticAt_complexAverages (U := fun e ↦ (A e).config) hU hX
         (hX₂.trans hY₂Y) hb
     -- the objects of the second link
-    have hW₃ (d) (hd : d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y₂)) : AnalyticAt ℂ (fun e ↦
+    have hW₃ (d)
+        (hd : d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳))) : AnalyticAt ℂ (fun e ↦
         (expMul (C.spacing 0 : ℂ) (y₃ (B e) (𝔄 e) (A e).form₃) (B e).config d.1 d.2 : Mat)) e₀ :=
-      have hd := bondsIn_mono (hYX₂.trans (hXY.trans hYX)) hd
+      have hd := bondsIn_mono (hTY.trans hYX) hd
       analyticAt_expMul (hy₃ d hd) (hW d hd)
     have hinner := analyticAt_innerForm (v := v) h𝒳 hL 𝔫.toBoundaryParams.eMc_add_two_le hθ
       (fun e ↦ h𝔞₀ (B e) (y₃ (B e) (𝔄 e) (A e).form₃)) hW₃
         (hB.mono fun e he X hX hX₂ d hd ↦
           ((hp _ _ _ _ he).2.2.form X hX hX₂ d hd).imp_right And.left)
-    have hT (x) (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y₂) :
+    have hT (x) (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) :
         AnalyticAt ℂ (fun e ↦ (ℓ.secondPairTransform P 𝒳 𝔫 R s z v (A e)
           (k₃ (B e) (𝔄 e) (A e).form₃) x : Mat)) e₀ := by
       by_cases hxZ : x ∈ ℓ.chainReducedRegion P.toOperationParams 𝒳
@@ -259,7 +250,7 @@ theorem isSecondConfigMap (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc
         exact analyticAt_const
       · simp only [secondPairTransform, secondTransform, ite_eq_right hxZ, Units.val_mul]
         exact (analyticAt_referenceTransform (U := fun e ↦ (A e).config) h𝒳 hY₂ hD.isBoxPairDefined
-          hav hx).fun_mul (hk₃ x (hXY (hYX₂ hx)))
+          hav (mem_inter.1 hx).1).fun_mul (hk₃ x)
     have hV (X) (hX : X ∈ 𝒳) (hX₂ : X ⊆ Y₂) (c) (hc : c ∈ ℓ.treatedBoxBonds P X) :
         AnalyticAt ℂ (fun e ↦ ((A e).cutReference n c.1 c.2 : Mat)) e₀ :=
       ((hD.isBoxPairDefined X hX hX₂).analyticAt_boxPairReference
@@ -277,9 +268,9 @@ theorem isSecondConfigMap (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc
             (expMul (C.spacing 0 : ℂ) (y₃ (B e) (𝔄 e) (A e).form₃) (B e).config))
         h1 hn hYc hY₂ hT hV (fun d hd ↦ analyticAt_expMul (hinner d) (hW₃ d hd)) hb hbY
     -- the maps of the two lemmata
-    have hW₂ (b) (hb : b ∈ bondsIn (𝔖₂).X) := hW b (bondsIn_mono (hXY.trans hYX) hb)
+    have hW₂ (b) (hb : b ∈ bondsIn (𝔖₂).X) := hW b (bondsIn_mono hXX hb)
     obtain ⟨h𝒜, hE, hυ⟩ := hl.holomorphic 𝓔 _ e₀ (hB.mono fun e he ↦ (hp _ _ _ _ he).2.1)
-      ⟨hW₂, fun b hb ↦ hy₃ b (bondsIn_mono (hXY.trans hYX) hb), fun b _ ↦ hinner b, hH₂, hexp⟩
+      ⟨hW₂, fun b hb ↦ hy₃ b (bondsIn_mono hXX hb), fun b _ ↦ hinner b, hH₂, hexp⟩
     obtain ⟨hy, hg⟩ := hfl.holomorphic 𝓔 (fun e ↦ ⟨LinkArgument.toFlowBase _, 𝒜 _, E _⟩) e₀
       (hB.mono fun e he ↦ (hp _ _ _ _ he).2.1.imp fun τ₀ h ↦
         (hl.isChainLink τ₀ h.1 ϑ le_rfl _ h.2).isFlowArgument) ⟨hW₂, h𝒜, hE⟩
@@ -292,26 +283,27 @@ theorem isSecondConfigMap (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc
     obtain ⟨h₁, ⟨τ₀, hτ₀, hJ⟩, hD⟩ := hp _ _ _ _ hB
     obtain ⟨hy₃, hk₃⟩ := hF.real B 𝔄 A.form₃ h₁ hW hg₀ hF₃
     have hG := 𝔫.cubeTest.hG
-    have hU (b) (hb : b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y)) :
+    have hU (b) (hb : b ∈ bondsIn (𝔖₃).Y) :
         A.config b.1 b.2 ∈ G.carrier := by
       rw [hD.config_eq]
       exact mul_mem ((hF₃ b (bondsIn_mono hYX hb)).1.2 _) (hW b (bondsIn_mono hYX hb))
     have hav (X) (hX : X ∈ 𝒳) (hX₂ : X ⊆ Y₂) (b)
         (hb : b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)) :=
       hD.areBoxFieldsDefined.complexAverages_mem hU hX (hX₂.trans hY₂Y) hb
-    have hW₃ (d) (hd : d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y₂)) :
+    have hW₃ (d)
+        (hd : d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳))) :
         expMul (C.spacing 0 : ℂ) (y₃ B 𝔄 A.form₃) B.config d.1 d.2 ∈ G.carrier :=
-      have hd := bondsIn_mono (hYX₂.trans (hXY.trans hYX)) hd
+      have hd := bondsIn_mono (hTY.trans hYX) hd
       mul_mem ((hy₃ d hd).2 _) (hW d hd)
     have hinner := innerForm_mem_lie hG h𝒳 hL 𝔫.toBoundaryParams.eMc_add_two_le hθ hv
       (h𝔞₀ B (y₃ B 𝔄 A.form₃)) hW₃ hD.form
-    have hT (x) (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y₂) :
+    have hT (x) (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) :
         ℓ.secondPairTransform P 𝒳 𝔫 R s z v A (k₃ B 𝔄 A.form₃) x ∈ G.carrier := by
       rw [secondPairTransform, secondTransform]
       split_ifs
       · exact hv x
-      · exact mul_mem (referenceTransform_mem h𝒳 hY₂ hD.isBoxPairDefined hav hx)
-          (hk₃ x (hXY (hYX₂ hx)))
+      · exact mul_mem (referenceTransform_mem h𝒳 hY₂ hD.isBoxPairDefined hav (mem_inter.1 hx).1)
+          (hk₃ x)
     have hV (X) (hX : X ∈ 𝒳) (hX₂ : X ⊆ Y₂) (c) (hc : c ∈ ℓ.treatedBoxBonds P X) :
         A.cutReference n c.1 c.2 ∈ G.carrier := by
       rw [hD.cutReference_eq X hX hX₂ c hc]
@@ -321,10 +313,10 @@ theorem isSecondConfigMap (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc
         (hbY : b ∈ C.bondsWithin i hi (𝔖₂).Y) :=
       hD.isExponentDefined.secondExponent_mem_lie h1 hn hYc hY₂ hT hV
         (fun d hd ↦ mul_mem ((hinner d).2 _) (hW₃ d hd)) hb hbY (hJ.exponent_mem i hi b hb hbY)
-    have hW₂ (b) (hb : b ∈ bondsIn (𝔖₂).X) := hW b (bondsIn_mono (hXY.trans hYX) hb)
+    have hW₂ (b) (hb : b ∈ bondsIn (𝔖₂).X) := hW b (bondsIn_mono hXX hb)
     obtain ⟨h𝒜, hE, hυ⟩ := hl.real τ₀ hτ₀ ϑ le_rfl _ hJ hW₂
-      (fun b hb ↦ ⟨hy₃ b (bondsIn_mono (hXY.trans hYX) hb), hinner b,
-        GaugeGroup.Ad_mem_lie (inv_mem (hk₃ _ (hXY (mem_bondsIn.1 hb).1))) (hF₂ b hb)⟩) hexp
+      (fun b hb ↦ ⟨hy₃ b (bondsIn_mono hXX hb), hinner b,
+        GaugeGroup.Ad_mem_lie (inv_mem (hk₃ _)) (hF₂ b hb)⟩) hexp
     obtain ⟨hg, hy⟩ := hfl.real τ₀ _ (hl.isChainLink τ₀ hτ₀ ϑ le_rfl _ hJ).isFlowArgument hW₂ hg₂ h𝒜
       hE
     exact ⟨fun b _ ↦ hinner b, hexp, fun X hX hX₂ d hd ↦
@@ -348,7 +340,7 @@ theorem exists_isSecondDefined {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput
         {Zr : MinimiserCentre G C.toScales} {Z : ℓ.ChainCentre G} {Wp : Finset (Site C.size)},
       1 ≤ P.oldOrder n → P.oldOrder n < n → ℓ.AreConfigDomains 𝒳 Wp Y₂ Y →
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).HasCollar
-        ((C.pi n ℓ.ord_le).unionSites Y) →
+        ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) →
       0 ≤ ν.a₀v → 0 ≤ Z.bound → Z.HasSmallPolydisc ν.a₀v a →
       ∀ {Cfl Cl e ϑ τ₀ t β tΛ ς : ℝ} {B : FlowBase N C.toScales} {𝔄 y₃ A₀ : Form1 N C.size}
         {A : ℓ.ChainArguments N} {k₃ v : Site C.size → GLN} {θ : Site C.size → ℝ}
@@ -401,7 +393,8 @@ theorem exists_isSecondDefined {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput
         linarith [Real.log_two_gt_d9]
       isExponentDefined := H₂ hCL hmT 𝔫.one_le_eMc h1 hn hYc hY hY₂ F
         (fun x hx μ ↦ secondForm_eq_zero hx μ)
-        (hYY.trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)) ht htc.2.1 hU.mem_regularFields hAe
+        ((inter_subset_inter_right hYY).trans (LocalisedSetting.Y_subset_X
+          (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)))) ht htc.2.1 hU.mem_regularFields hAe
           hA' (by positivity) (by positivity) (by positivity) (hsum.trans (by linarith)) }
 
 end Label.AreSmallOld

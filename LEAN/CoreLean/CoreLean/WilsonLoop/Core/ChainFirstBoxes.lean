@@ -127,13 +127,16 @@ omit [NeZero N]
 variable {𝔫 : StageNumbers C G} {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {Y : Finset (C.pi n ℓ.ord_le).Idx} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
 
-/-- The blocks of a bond of `T^{(n)}` in a component of the domain lie in the domain. -/
-private theorem bondCells_subset {X : Finset (C.pi n ℓ.ord_le).Idx} (hXY : X ⊆ Y)
+/-- The blocks of a bond of `T^{(n)}` in a treated component of the domain `Y` lie in
+`Y ∩ (W' ∪ 𝒵)`, where the pair is given. -/
+private theorem bondCells_subset {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳) (hXY : X ⊆ Y)
     {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)) :
-    C.bondCells ℓ.ord_le b ⊆ (C.pi n ℓ.ord_le).unionSites Y :=
+    C.bondCells ℓ.ord_le b ⊆
+      (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) :=
   (C.bondCells_subset ℓ.ord_le (isUnion_cells_unionSites ℓ X) (Scales.mem_bondsWithin.1 hb).1
-    (Scales.mem_bondsWithin.1 hb).2).trans (CubeGrid.unionSites_mono hXY)
+    (Scales.mem_bondsWithin.1 hb).2).trans (subset_inter (CubeGrid.unionSites_mono hXY)
+      fun _ hx ↦ mem_union_right _ (mem_treatedRegion.2 ⟨X, hX, hx⟩))
 
 /-! ### Holomorphy -/
 
@@ -144,19 +147,19 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {e₀ : E} {U : 
 
 /-- The averages `M^n(𝐔)` in the components are holomorphic. -/
 theorem analyticAt_complexAverages (H : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y z (U e₀))
-    (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y),
+    (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)),
       AnalyticAt ℂ (fun e ↦ (U e b.1 b.2 : Mat)) e₀) (hX : X ∈ 𝒳) (hXY : X ⊆ Y)
     {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)) :
     AnalyticAt ℂ (fun e ↦ (C.complexAverages (U e) n b.1 b.2 : Mat)) e₀ := by
   simp only [Scales.complexAverages_of_le _ ℓ.ord_le]
   exact (H.isAverageDefined X hX hXY b hb).analyticAt fun d hd ↦
-    hU d (bondsIn_mono (bondCells_subset (ℓ := ℓ) hXY hb) hd)
+    hU d (bondsIn_mono (bondCells_subset (ℓ := ℓ) hX hXY hb) hd)
 
 /-- **The transformation `hd⁻¹` of the boxes is holomorphic in `𝐔`** (Core,
 `prop:first-configuration`, `def:box-pair`), at a site of the domain. -/
 theorem analyticAt_boxTransform (H : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y z (U e₀))
-    (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y),
+    (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)),
       AnalyticAt ℂ (fun e ↦ (U e b.1 b.2 : Mat)) e₀) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
     (hY : Cubes.IsUnionOfComponents 𝒳 Y) {x : Site C.size}
     (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y) :
@@ -175,7 +178,7 @@ theorem analyticAt_boxTransform (H : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y z
 /-- **The data `𝖥^Λ[𝐔]` are holomorphic in `𝐔`** (Core, `def:chain-fields`), on the bonds with an
 end in a box. -/
 theorem analyticAt_matchedBoxData (H : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y z (U e₀))
-    (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y),
+    (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)),
       AnalyticAt ℂ (fun e ↦ (U e b.1 b.2 : Mat)) e₀) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
     (hX : X ∈ 𝒳) (hXY : X ⊆ Y) {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∈ ℓ.treatedBoxBonds P X) :
@@ -189,7 +192,7 @@ theorem analyticAt_matchedBoxData (H : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y
 /-- **The function `E°` of the first link is holomorphic in `𝐔`** (Core,
 `prop:first-configuration`), on the bonds of the layers of the localised sequence in the domain. -/
 theorem analyticAt_firstExponent (H : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y z (U e₀))
-    (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y),
+    (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)),
       AnalyticAt ℂ (fun e ↦ (U e b.1 b.2 : Mat)) e₀) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
     (hY : Cubes.IsUnionOfComponents 𝒳 Y) {hL : 28 ≤ C.L} {𝔟 : BoundaryParams C G} {i : ℕ}
     {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
@@ -216,19 +219,21 @@ variable {U : Config N C.size} {X : Finset (C.pi n ℓ.ord_le).Idx}
 
 /-- The averages `M^n(𝐔)` in the components have values in `G` if `𝐔` has. -/
 theorem complexAverages_mem (H : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y z U)
-    (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y), U b.1 b.2 ∈ G.carrier) (hX : X ∈ 𝒳)
+    (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)),
+      U b.1 b.2 ∈ G.carrier) (hX : X ∈ 𝒳)
     (hXY : X ⊆ Y) {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)) :
     C.complexAverages U n b.1 b.2 ∈ G.carrier := by
   refine GaugeGroup.mem_carrier_of_mem_sup_of_mem_unitaryGroup (H.average_mem X hX hXY b hb) ?_
   rw [Scales.complexAverages_of_le _ ℓ.ord_le]
   exact (H.isAverageDefined X hX hXY b hb).mem_unitaryGroup fun d hd ↦
-    G.unitary _ (hU d (bondsIn_mono (bondCells_subset (ℓ := ℓ) hXY hb) hd))
+    G.unitary _ (hU d (bondsIn_mono (bondCells_subset (ℓ := ℓ) hX hXY hb) hd))
 
 /-- **The transformation `hd⁻¹` of the boxes has values in `G` for a gauge field `𝐔`** (Core, the
 proof of `prop:first-configuration`), at the sites of the domain. -/
 theorem boxTransform_mem (H : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y z U)
-    (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y), U b.1 b.2 ∈ G.carrier)
+    (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)),
+      U b.1 b.2 ∈ G.carrier)
     (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     {x : Site C.size} (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y) :
     ℓ.boxTransform P 𝒳 𝔫 R s z U x ∈ G.carrier :=
@@ -241,7 +246,8 @@ theorem boxTransform_mem (H : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y z U)
 values in `𝔤^c` (Core, `prop:first-configuration`), on the bonds of the layers of the localised
 sequence in the domain. -/
 theorem firstExponent_mem_lie (H : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y z U)
-    (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y), U b.1 b.2 ∈ G.carrier)
+    (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)),
+      U b.1 b.2 ∈ G.carrier)
     (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     {hL : 28 ≤ C.L} {𝔟 : BoundaryParams C G} {i : ℕ} {hi : i ≤ C.k}
     {b : Fin 4 × Site (C.cellNum i)}

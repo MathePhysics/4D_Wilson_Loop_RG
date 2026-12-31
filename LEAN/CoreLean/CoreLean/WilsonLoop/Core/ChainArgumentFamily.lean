@@ -73,13 +73,13 @@ local notation "𝔖₂" => secondSetting h𝒳 (StageNumbers.toBoundaryParams �
 
 /-- **The hypotheses of the first configuration near the segment** (Core, `prop:first-configuration`, `prop:chain-membership`(iii)): let the members of a family have on the segment from `-i` to `i` the hypotheses with the constants `τ₀` and `ϑ₀`, and `2C'₃a_n‖A'‖ ≤ ε₀ < ε`, let the forms be holomorphic, and let the base be a base for the flow with the constant `τ₁`
 near the segment.  Then the members have the hypotheses with the constants `τ₁` and `ϑ₁` near every point of the segment, if `ϑ₀ + (τ₁ - τ₀) < ϑ₁`. -/
-theorem eventually_isFirstArgument (hG : G.LieInput) {r : ℝ} {hr : G.IsLogRadius r} {c₉ B₈ ρ B₆ C₃ t τ₀ τ₁ ε₀ ε ϑ₀ ϑ₁ : ℝ} (hε : ε₀ < ε) (hϑ : ϑ₀ + (τ₁ - τ₀) < ϑ₁) {B : ℂ → FlowBase N C.toScales} {𝔄 A' : ℂ → Form1 N C.size} {A : ℂ → ℓ.ChainArguments N}
+theorem eventually_isFirstArgument (hG : G.LieInput) {r : ℝ} {hr : G.IsLogRadius r} {c₉ B₈ ρ B₆ C₃ t τ₀ τ₁ ε₀ ε ϑ₀ ϑ₁ : ℝ} (hε : ε₀ < ε) (hτ : τ₀ ≤ τ₁) (hϑ : ϑ₀ + (τ₁ - τ₀) < ϑ₁) {B : ℂ → FlowBase N C.toScales} {𝔄 A' : ℂ → Form1 N C.size} {A : ℂ → ℓ.ChainArguments N}
     (h : ∀ y ∈ Icc (-1 : ℝ) 1, h𝒳.IsFirstArgument hL 𝔫 R s ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₀ (B (y * Complex.I)) (𝔄 (y * Complex.I)) (A' (y * Complex.I)) (A (y * Complex.I)))
     (hA' : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ X ∈ 𝒳, X ⊆ Y → ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X), 2 * C₃ * (C.spacing n * ‖A' (y * Complex.I) b.1 b.2‖) ≤ ε₀)
     -- the definitions of the configuration and of the fields of the boxes
     (hconf : ∀ z, (A z).config = expMul (C.spacing 0 : ℂ) (𝔄 z) (B z).config) (hbox : ∀ w, ∀ X ∈ 𝒳, X ⊆ Y → ∀ b ∈ ℓ.treatedBoxBonds P X, (A w).boxField b.1 b.2 = ℓ.boxPairBackgroundAt P X 𝔫 (R X) s (z X) (C.complexAverages (A w).config n) b.1 b.2)
     {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) (hB : ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), (𝔖₃).IsFlowBase 𝔫.cubeTest.hG ν (SupportField.restrict (𝔖₃).X Z.base) Zr τ₁ (B z)) (hBa : ∀ μ x, AnalyticAt ℂ (fun z ↦ ((B z).config μ x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I))
-    (h𝔄 : ∀ μ x, AnalyticAt ℂ (fun z ↦ 𝔄 z μ x) (y * Complex.I)) (hA'a : ∀ μ x, AnalyticAt ℂ (fun z ↦ A' z μ x) (y * Complex.I)) (h₃ : ∀ μ x, AnalyticAt ℂ (fun z ↦ (A z).form₃ μ x) (y * Complex.I)) :
+    (hBf : ∀ μ x, AnalyticAt ℂ (fun z ↦ (B z).form μ x) (y * Complex.I)) (h𝔄 : ∀ μ x, AnalyticAt ℂ (fun z ↦ 𝔄 z μ x) (y * Complex.I)) (hA'a : ∀ μ x, AnalyticAt ℂ (fun z ↦ A' z μ x) (y * Complex.I)) (h₃ : ∀ μ x, AnalyticAt ℂ (fun z ↦ (A z).form₃ μ x) (y * Complex.I)) :
     ∀ᶠ z' in 𝓝 ((y : ℂ) * Complex.I), h𝒳.IsFirstArgument hL 𝔫 R s ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃ t τ₁ ε ϑ₁ (B z') (𝔄 z') (A' z') (A z') := by
   have h0 := h y hy
   -- the values of the forms
@@ -107,13 +107,17 @@ theorem eventually_isFirstArgument (hG : G.LieInput) {r : ℝ} {hr : G.IsLogRadi
       · exact (((((hA'a b.1 b.2).continuousAt.norm.const_mul _).const_mul _).eventually_lt continuousAt_const (hb.trans_lt hε))).mono fun _ h _ ↦ h.le
       · exact .of_forall fun _ h ↦ absurd h hb
   -- the sources
-  obtain ⟨m, hm, hle⟩ := h0.exists_le
+  obtain ⟨m, hm₀, hm, hle⟩ := h0.exists_le
   obtain ⟨q, hq⟩ : ∃ q, q = (ϑ₁ - (ϑ₀ + (τ₁ - τ₀))) / 2 := ⟨_, rfl⟩
   have hq₀ : 0 < q := by rw [hq]; linarith only [hϑ]
   have e₆ := (𝔖₃).eventually_weightedUnitNorm_le_add (U := ((SupportField.restrict (𝔖₃).X Z.base).extend 1).toConfig) (δ := ν.rate) hq₀ h𝔄
-  have e₇ := (𝔖₃).eventually_unitNormOn_le_add (T := (𝔖₃).boundarySites n (𝔖₃).Y) (U := ((SupportField.restrict (𝔖₃).X Z.base).extend 1).toConfig) (δ := ν.rate) hq₀ fun _ _ μ w _ ↦ h₃ μ w
-  filter_upwards [hB, e₁, e₂, e₃, e₄, e₅, e₆, e₇] with z' h₁ h₂ h₄ h₅ h₆ h₇ h₈ h₉
+  have e₇ := (𝔖₃).eventually_unitNormOn_le_add (T := (𝔖₃).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y)) (U := ((SupportField.restrict (𝔖₃).X Z.base).extend 1).toConfig) (δ := ν.rate) hq₀ fun _ _ μ w _ ↦ h₃ μ w
+  -- the fields on the bonds
+  have e₈ : ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ b ∈ bondsIn (𝔖₃).X, C.spacing 0 * (‖(B z).form b.1 b.2‖ + ‖𝔄 z b.1 b.2‖ + ‖(A z).form₃ b.1 b.2‖) ≤ ϑ₁ := (Filter.eventually_all_finset _).2 fun b hb ↦
+    ((continuousAt_const.mul (((hBf b.1 b.2).continuousAt.norm.add (h𝔄 b.1 b.2).continuousAt.norm).add (h₃ b.1 b.2).continuousAt.norm)).eventually_lt continuousAt_const ((h0.norm_le b hb).trans_lt (by linarith only [hτ, hϑ]))).mono fun _ ↦ le_of_lt
+  filter_upwards [hB, e₁, e₂, e₃, e₄, e₅, e₆, e₇, e₈] with z' h₁ h₂ h₄ h₅ h₆ h₇ h₈ h₉ h₁₀
   exact {
+    nonneg := h0.nonneg.trans hτ
     isFlowBase := h₁
     fluctuation_mem := h₂
     form_mem := h₄
@@ -122,7 +126,8 @@ theorem eventually_isFirstArgument (hG : G.LieInput) {r : ℝ} {hr : G.IsLogRadi
     config_eq_move := h₆
     isBoxArgument := ⟨h0.isBoxArgument.plaq, fun X hX hXY b hb ↦ h₇ b (hA' y hy X hX hXY b hb), h0.isBoxArgument.centre_eq⟩
     boxField_eq := hbox z'
-    exists_le := ⟨m + (q + q), fun x hx ↦ (add_le_add (h₈ x) (h₉ x)).trans (by linarith only [hm x hx]), by linarith only [hle, hq]⟩ }
+    norm_le := h₁₀
+    exists_le := ⟨m + (q + q), add_nonneg hm₀ (add_nonneg hq₀.le hq₀.le), fun x hx ↦ (add_le_add (h₈ x) (h₉ x)).trans (by linarith only [hm x hx]), by linarith only [hle, hq]⟩ }
 
 /-- **The hypotheses of the second configuration near the segment** (Core, `prop:second-configuration`, `prop:chain-membership`(iii)): let the members of a family have on the segment from `-i` to `i` the hypotheses with the constants `τ₀` and `ς₀`, let the forms be holomorphic, and the transformation `k₃` of the first configuration at the boundary sites and their neighbours,
 and let the base be a base for the flow with the constant `τ₁` near the segment.  Then the members have the hypotheses with the constants `τ₁` and `ς₁` near every point of the segment, if `ς₀ + (τ₁ - τ₀) < ς₁`. -/
@@ -132,7 +137,7 @@ theorem eventually_isSecondArgument (hG : G.LieInput) {t τ₀ τ₁ tΛ ϑ e₃
     (hcut : ∀ w, ∀ X ∈ 𝒳, X ⊆ Y₂ → ∀ b ∈ ℓ.treatedBoxBonds P X, (A w).cutReference n b.1 b.2 = ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages (A w).config n) n b.1 b.2)
     {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) (hB : ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), (𝔖₂).IsFlowBase 𝔫.cubeTest.hG ν (SupportField.restrict (𝔖₂).X Z.base) Zr₂ τ₁ ⟨(B z).config, (B z).form, g₂ z⟩) (hBf : ∀ μ x, AnalyticAt ℂ (fun z ↦ (B z).form μ x) (y * Complex.I))
     (h𝔄 : ∀ μ x, AnalyticAt ℂ (fun z ↦ 𝔄 z μ x) (y * Complex.I)) (h₃ : ∀ μ x, AnalyticAt ℂ (fun z ↦ (A z).form₃ μ x) (y * Complex.I)) (h₂ : ∀ μ x, AnalyticAt ℂ (fun z ↦ (A z).form₂ μ x) (y * Complex.I))
-    (hk : ∀ x ∈ (𝔖₂).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y₂), ∀ w, (w = x ∨ ∃ ν, w = x + unit _ ν) → AnalyticAt ℂ (fun z ↦ (k₃ z w : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) :
+    (hk : ∀ w, AnalyticAt ℂ (fun z ↦ (k₃ z w : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) :
     ∀ᶠ z' in 𝓝 ((y : ℂ) * Complex.I), h𝒳.IsSecondArgument hL 𝔫 R s ν Y Y₂ z Zr₂ Z t τ₁ tΛ ϑ e₃ ς₁ (B z') (g₂ z') (𝔄 z') (A z') (k₃ z') := by
   have h0 := h y hy
   have e₁ : ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ b ∈ bondsIn (𝔖₂).X, (A z).form₂ b.1 b.2 ∈ G.lieC := (Filter.eventually_all_finset _).2 fun b hb ↦ eventually_mem_lieC hG hy (h₂ b.1 b.2) fun t ht ↦ (h t ht).form_mem b hb
@@ -140,19 +145,23 @@ theorem eventually_isSecondArgument (hG : G.LieInput) {t τ₀ τ₁ tΛ ϑ e₃
   have e₂ : ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ x ∈ (𝔖₃).plusSites, unitNorm ((SupportField.restrict (𝔖₃).X Z.base).extend 1).toConfig (B z).form ((𝔖₃).D.spacingAt x) x ≤ τ₁ := (Filter.eventually_all_finset _).2 fun x hx ↦
     ((LocalisedSetting.continuousAt_unitNorm hBf _ x).eventually_lt continuousAt_const ((h0.unitNorm_form_le x hx).trans_lt hτ)).mono fun _ ↦ le_of_lt
   -- the sources
-  obtain ⟨m₃, m₂, hm₃, hm₂, hm, hle⟩ := h0.exists_le
+  obtain ⟨m₃, m₂, hm₃, hm₃₀, hm₂₀, hm₂, hle⟩ := h0.exists_le
   obtain ⟨q, hq⟩ : ∃ q, q = (ς₁ - (ς₀ + (τ₁ - τ₀))) / 3 := ⟨_, rfl⟩
   have hq₀ : 0 < q := by rw [hq]; linarith only [hς]
   have e₃ := (𝔖₃).eventually_weightedUnitNorm_le_add (U := ((SupportField.restrict (𝔖₃).X Z.base).extend 1).toConfig) (δ := ν.rate) hq₀ h𝔄
-  have e₄ := (𝔖₃).eventually_unitNormOn_le_add (T := (𝔖₃).boundarySites n (𝔖₃).Y) (U := ((SupportField.restrict (𝔖₃).X Z.base).extend 1).toConfig) (δ := ν.rate) hq₀ fun _ _ μ w _ ↦ h₃ μ w
-  have e₅ := (𝔖₂).eventually_unitNormOn_le_add (T := (𝔖₂).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y₂)) (U := ((SupportField.restrict (𝔖₂).X Z.base).extend 1).toConfig) (δ := ν.rate) hq₀ (A := fun z ↦ AdF1 (fun x ↦ (k₃ z x)⁻¹) (A z).form₂) fun x hx μ w hw ↦ analyticAt_Ad_inv (hk x hx w hw) (h₂ μ w)
-  filter_upwards [hB, e₁, e₂, e₃, e₄, e₅] with z' h₁ h₄ h₅ h₆ h₇ h₈
+  have e₄ := (𝔖₃).eventually_unitNormOn_le_add (T := (𝔖₃).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y)) (U := ((SupportField.restrict (𝔖₃).X Z.base).extend 1).toConfig) (δ := ν.rate) hq₀ fun _ _ μ w _ ↦ h₃ μ w
+  have e₅ := (𝔖₂).eventually_unitNormOn_le_add (T := (𝔖₂).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y₂)) (U := ((SupportField.restrict (𝔖₂).X Z.base).extend 1).toConfig) (δ := ν.rate) hq₀ (A := fun z ↦ AdF1 (fun x ↦ (k₃ z x)⁻¹) (A z).form₂) fun x hx μ w hw ↦ analyticAt_Ad_inv (hk w) (h₂ μ w)
+  -- the fields on the bonds
+  have e₆ : ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ b ∈ bondsIn (𝔖₂).X, C.spacing 0 * (‖(B z).form b.1 b.2‖ + ‖𝔄 z b.1 b.2‖ + ‖(A z).form₃ b.1 b.2‖ + ‖AdF1 (fun x ↦ (k₃ z x)⁻¹) (A z).form₂ b.1 b.2‖) ≤ ς₁ := (Filter.eventually_all_finset _).2 fun b hb ↦
+    ((continuousAt_const.mul ((((hBf b.1 b.2).continuousAt.norm.add (h𝔄 b.1 b.2).continuousAt.norm).add (h₃ b.1 b.2).continuousAt.norm).add (analyticAt_Ad_inv (hk b.2) (h₂ b.1 b.2)).continuousAt.norm)).eventually_lt continuousAt_const ((h0.norm_le b hb).trans_lt (by linarith only [hτ, hς]))).mono fun _ ↦ le_of_lt
+  filter_upwards [hB, e₁, e₂, e₃, e₄, e₅, e₆] with z' h₁ h₄ h₅ h₆ h₇ h₈ h₉
   exact {
     isFlowBase := h₁
     unitNorm_form_le := h₅
     form_mem := h₄
     cutReference_eq := hcut z'
-    exists_le := ⟨m₃ + (q + q), m₂ + q, fun x hx ↦ (add_le_add (h₆ x) (h₇ x)).trans (by linarith only [hm₃ x hx]), add_nonneg hm₂ hq₀.le, fun x hx ↦ (h₈ x).trans (by linarith only [hm x hx]), by linarith only [hle, hq]⟩ }
+    exists_le := ⟨m₃ + (q + q), m₂ + q, fun x hx ↦ (add_le_add (h₆ x) (h₇ x)).trans (by linarith only [hm₃ x hx]), add_nonneg hm₃₀ (add_nonneg hq₀.le hq₀.le), add_nonneg hm₂₀ hq₀.le, fun x hx ↦ (h₈ x).trans (by linarith only [hm₂ x hx]), by linarith only [hle, hq]⟩
+    norm_le := h₉ }
 
 end Label.AreSmallOld
 

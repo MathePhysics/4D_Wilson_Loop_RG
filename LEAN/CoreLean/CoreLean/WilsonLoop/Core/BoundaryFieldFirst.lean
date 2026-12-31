@@ -223,17 +223,18 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : �
 open scoped Label
 
 /-- **An argument over a gauge field, on the domains `Y₃^∼ ⊆ Y`** (Core, the hypotheses of
-`lem:boundary-field-first`): the gauge field `U` satisfies `eq:argument-regular` on `Y` with the
-constant `t`, for the new sequence, and the frame `F` has the transformation `1` and the
-configuration `𝐔 = e^{ia₀A'}U` on `Y`, where `A'` has values in `𝔤^c` and `a(x)‖A'(x)‖` and
+`lem:boundary-field-first`): the gauge field `U` satisfies `eq:argument-regular` with the constant
+`t`, for the new sequence, on the part of `Y` in `W ∪ 𝒵`, where a pair of the label is given (Core,
+`def:label`), and the frame `F` has the transformation `1` and the configuration `𝐔 = e^{ia₀A'}U` on
+`Y`, where `A'` has values in `𝔤^c` and is `0` where the pair is continued by `U`; and `a(x)‖A'(x)‖` and
 `a(x)²‖(∇_U A')(x)‖` are at most `n'` near `Y₃`, in the units of the new sequence. -/
 structure Label.AreSmallOld.IsArgumentOver {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
     {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳)
     (hL : 28 ≤ C.L) (hG : G.LieInput) (eMc : ℕ) (Y₃ Y : Finset (C.pi n ℓ.ord_le).Idx)
     (U : GField G C.size) (t n' : ℝ) (A : Form1 N C.size) (F : PairFrame N C.size) : Prop where
-  /-- The gauge field is regular on `Y`. -/
-  regular : SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y) U ∈
-    regularFields (h𝒳.chainNewSeq hL) ((C.pi n ℓ.ord_le).unionSites Y) hG t
+  /-- The gauge field is regular on `Y ∩ (W ∪ 𝒵)`. -/
+  regular : SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳)) U ∈
+    regularFields (h𝒳.chainNewSeq hL) ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳)) hG t
   /-- The form has values in `𝔤^c`. -/
   mem_lieC : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y), A b.1 b.2 ∈ G.lieC
   /-- The form is small near `Y₃`, in the units. -/
@@ -369,7 +370,7 @@ theorem IsArgumentOver.unit_firstField_le {U : GField G C.size} {t n' : ℝ} {A 
       rw [gaugeRow_toGauge_inv hF.gauge_eq, PairFrame.pairConfig_of_gauge_eq_one hF.gauge_eq]
       exact (hrow c (unionSites_fieldCubes_subset h.parameters hc)).2)
     hc₁₂ hy hy' 𝔖 h𝔖 U.isGaugeField_toConfig hβ hn' (A' := A)
-    (fun μ x hx ↦ by
+    (fun _ μ x hx ↦ by
       have hx' := hnear hx
       refine (hF.config_eq (μ, x) (mem_bondsIn.2
         ⟨hsub (siteNbhd_mono subset_rfl (Nat.le_succ _) hx'), hsub ?_⟩)).trans ?_
@@ -377,7 +378,7 @@ theorem IsArgumentOver.unit_firstField_le {U : GField G C.size} {t n' : ℝ} {A 
         exact mem_siteNbhd.2 ⟨q, hq, (dinf_triangle _ x q).trans
           ((Nat.add_le_add (dinf_add_unit x μ) hxq).trans_eq (add_comm _ _))⟩
       · simp only [expMul, moveC, Pi.smul_apply, smul_smul])
-    (fun μ x hx ↦ hF.norm_le x (hnear hx) μ) (fun i x hx ↦ hF.norm_gradU_le x (hnear hx) i)
+    (fun _ μ x hx ↦ hF.norm_le x (hnear hx) μ) (fun _ i x hx ↦ hF.norm_gradU_le x (hnear hx) i)
   rw [h1] at key
   rw [congrArg (·.spacingAt y) h𝔖, congrArg (·.toDomSeq.sc y) h𝔖]
   exact key
@@ -473,8 +474,9 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary
   have heMc : 𝔫.cubeTest.eMc = eMc := by rw [h𝔫.cubeTest_eq]; rfl
   subst hE₁₉ hEθ heMc
   have hr₀ : 0 ≤ 6400 * B₈ * (C.M : ℝ) ^ p * ε := by positivity
-  have hrow := H C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y hY ε hε h16 h5 U t ht htc hF.regular A hF.mem_lieC
-    F.config hF.config_eq R ρ B₆ z hbA p hp hpR eW hw
+  -- the constraint field reads the argument on the part of `Y` in `W ∪ 𝒵`
+  have hrow := H C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y hY ε hε h16 h5 U t ht htc hF.regular A (fun b hb ↦ hF.mem_lieC b (bondsIn_mono inter_subset_left hb))
+    F.config (hF.config_eq.mono inter_subset_left) R ρ B₆ z hbA p hp hpR eW hw
   refine ⟨Label.AreSmallOld.isSmallCubeData_firstFieldRows hF.gauge_eq hdef hr₀ hrow
     (zero_le_one.trans ha) hc₁₂, ?_⟩
   intro e' R' he' 𝔖 h𝔖

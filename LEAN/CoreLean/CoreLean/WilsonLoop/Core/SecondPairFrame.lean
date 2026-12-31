@@ -346,7 +346,7 @@ theorem scaleForm_secondBoxForm_eq_zero_or_isInnerSite
     rw [mul_assoc]
     omega
   refine .inr ⟨h𝒳.sc_chainOldSeq_eq hL (hbox (by simp)).2 fun hx₁ ↦
-    (mem_sdiff.1 hx).2 (chainNbhd_mono one_le_two hx₁), X, hX, hXY,
+    (mem_sdiff.1 (mem_inter.1 hx).1).2 (chainNbhd_mono one_le_two hx₁), X, hX, hXY,
       fun _ ↦ isInnerSite_of_forall_dinf_le fun _ hz ↦ (hbox hz).1⟩
 
 /-- The two kinds of sites of `Y₂ ∖ 𝒲₂` for the field `U'`: on the bonds which leave the sites next

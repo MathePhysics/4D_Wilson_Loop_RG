@@ -69,13 +69,12 @@ theorem exists_isFamilyMoveOn_secondConfig (hG : G.LieInput) {t τ m ρ : ℝ} {
   have hx : Tendsto (fun x : ℝ ↦ (x : ℂ)) (𝓝 0) (𝓝 (((0 : ℝ) : ℂ) * Complex.I)) := by
     rw [Complex.ofReal_zero, zero_mul]
     exact Complex.continuous_ofReal.tendsto' 0 0 Complex.ofReal_zero
-  have hX₂ : (𝔖₂).X ⊆ (𝔖₃).Y := hY.enlargeSites_subset
   -- the maps are holomorphic along the family
   have hol : ∀ y ∈ Icc (-1 : ℝ) 1, (∀ b ∈ bondsIn (𝔖₂).X, AnalyticAt ℂ (fun w ↦ y₂ (J w) b.1 b.2) (y * Complex.I)) ∧ ∀ x ∈ (𝔖₂).Y, AnalyticAt ℂ (fun w ↦ (k₂ (J w) (h w) x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I) := by
     intro y hy
     have k₃a := (hmap₁.holomorphic ℂ B 𝔄 (fun w ↦ (A w).form₃) _ ((hadm y hy).mono fun _ hw ↦ hw.1) (fun b _ ↦ hBc y hy b.1 b.2) (fun b _ ↦ h𝔄 y hy b.1 b.2) fun b _ ↦ h₃ y hy b.1 b.2).2
     have key := hmap₂.holomorphic ℂ B g₂ 𝔄 A _ ((hadm y hy).mono fun _ hw ↦ hw.2) (fun b _ ↦ hBc y hy b.1 b.2) (fun b _ ↦ h𝔄 y hy b.1 b.2) (fun b _ ↦ h₃ y hy b.1 b.2)
-      (fun b hb ↦ analyticAt_Ad_inv (k₃a b.2 (hX₂ (mem_bondsIn.1 hb).1)) (h₂ y hy b.1 b.2)) J h hJ hh
+      (fun b hb ↦ analyticAt_Ad_inv (k₃a b.2) (h₂ y hy b.1 b.2)) J h hJ hh
     exact ⟨key.2.2.2.2.1, key.2.2.2.2.2⟩
   refine ⟨(SupportField.restrict (𝔖₂).X Z.base).extend 1, _, DomainSeq.isFamilyMoveOn_of_isBaseRep hG (𝔖 := 𝔖₂) (βd := ν.βd) (α := t) (τ := τ) (m := m) (A := fun w ↦ (B w).form) (y := fun w ↦ y₂ (J w)) (W₀ := fun w ↦ (B w).config) hT (fun x _ ↦ ?_) ht htN hτ hm hτm hρ (fun j hj p hp ↦ ?_) hbase
     (fun y hy ↦ (hout y hy).mono fun w hw ↦ ⟨hw.2.2.2.1, fun b hb ↦ hw.1 b (bondsIn_mono hTX hb)⟩) hform (fun y hy ↦ (hout y hy).mono fun w hw x hx ↦ ⟨sup_comm G.carrier G.complexified ▸ hw.2.1 x (hT hx), hw.2.2.2.2 x hx⟩) (fun y hy ↦ (hout y hy).mono fun w hw ↦ hw.2.2.1.mono hT)

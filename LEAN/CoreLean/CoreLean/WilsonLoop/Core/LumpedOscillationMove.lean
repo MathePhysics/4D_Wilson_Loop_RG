@@ -117,22 +117,22 @@ theorem exists_move_at_real_point [NeZero N] [ConnectedSpace G.carrier]
         ⦃Y₁ Y₂ Y₃ : Finset (Site C.size)⦄, (C.pi n ℓ.ord_le).IsUnion Y₁ →
       ∀ ⦃X⦄ (hX : X ∈ 𝒳), (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁ →
       ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃ε : ℝ⦄, 0 ≤ ε → ε ≤ c₀ →
-      h𝒳.IsChainCentre 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z →
+      h𝒳.IsChainCentre 𝔫.toBoundaryParams hL ℓ.linkSupport Y₁ Y₂ Y₃ Z →
       let D := ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁
-      let S := Y₁ ∩ ℓ.supportPlus
+      let S := Y₁ ∩ ℓ.linkSupport
       let Z₁ := ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z
       IsRegularData 𝔫.cubeTest.hr D S Z₁.data ε →
       D.IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG S 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε Z₁.data Z₁ →
       ∀ ⦃A : ℓ.ChainArguments N⦄, D.IsCentredMinimiserDefined 𝔫.cubeTest.hG S 𝔫.cubeTest.a₀v Z₁
         (ℓ.toDomainSeq.linkData (Z.pairLabelData P.toOperationParams 𝒳 A Y₁) A.form₁
-          (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A)) →
+          (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z A)) →
       ∀ t d B : ℝ, (∀ i (hi : i ≤ C.k), ∀ b ∈ ((h𝒳 X hX).stageLocalSeq hL 𝔫 0).layerBonds i hi,
         i < P.baseOrder C n → b ∈ C.bondsMeeting i hi (ℓ.treatedBox P.toOperationParams X) →
         ∃ T : Matrix (Fin N) (Fin N) ℂ, ‖T‖ ≤ B * (t * (C.spacing i / C.spacing n) + d) ∧
           A.labelData X i b.1 b.2 = expU (Complex.I • T) * (Z.labelData X).toComplex i b.1 b.2) →
       let b := B * (t * ((C.L : ℝ) ^ P.depth)⁻¹ + d)
       0 ≤ b → b < Real.log 2 →
-      let c₁ := h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z
+      let c₁ := h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₁ Y₂ Y₃ Z
       ∃ H w, IsFormMove G S (C.spacing 0) (c₁ Z.arguments) H w (c₁ A) ∧
         ∀ x ∈ ℓ.thirdInsideSites P.toOperationParams X 8,
           let l := D.toDomSeq.sc x

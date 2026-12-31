@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BodyCentres
 public import CoreLean.WilsonLoop.Core.BodyConfigMove
+public import CoreLean.WilsonLoop.Core.ChainSettingSupport
 public import CoreLean.WilsonLoop.Core.StepDensity
 public import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
 
@@ -44,7 +45,7 @@ theorem centreBase (hS : HasSupportMovedMinimiser K hr hG nb.Kd) (hK : K.IsMinim
     (hD : K.Fits (ℓ.labelSeqOn 𝔟 Y)) (hM : L * K.R₂ * K.M₁ ≤ C.L ^ 𝔟.eMc)
     (hsize : nb.ϱ ≤ ((27 * C.L ^ 𝔟.eMc : ℕ) : ℝ))
     {heM₁ : K.eM₁ ≤ C.mT + C.k}
-    (T : (ℓ.labelSeqOn 𝔟 Y).Support K.eM₁ heM₁ K.R₂) (hT : T.sites = Y ∩ ℓ.supportPlus)
+    (T : (ℓ.labelSeqOn 𝔟 Y).Support K.eM₁ heM₁ K.R₂) (hT : T.sites = Y ∩ ℓ.linkSupport)
     (hdata : IsRegularData hr (ℓ.labelSeqOn 𝔟 Y) T.sites Z.data nb.ε)
     (hZ : (ℓ.labelSeqOn 𝔟 Y).IsCentreAt hr hG T.sites K.a₀v K.a₁v nb.Kd nb.ε Z.data Z)
     (hU : EqOnBondsIn X U Z.field.toConfig)
@@ -67,7 +68,7 @@ theorem centreBase (hS : HasSupportMovedMinimiser K hr hG nb.Kd) (hK : K.IsMinim
   intro B D U'
   have hX : X ∩ ℓ.support ⊆ T.sites := by
     rw [hT]
-    exact inter_subset_inter hXY ℓ.support_subset_supportPlus
+    exact inter_subset_inter hXY ℓ.support_subset_linkSupport
   have hdom (i) (hi : i ≤ n) : Ω i ∩ J ⊆ C.toScales.toTorus (D.Ω i) := by
     rw [hΩ i, hJ]
     change C.toScales.toTorus (ℓ.Ω i) ∩ C.toScales.toTorus (X ∩ ℓ.support) ⊆ C.toScales.toTorus (D.Ω i)

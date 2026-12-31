@@ -215,20 +215,20 @@ private theorem exists_ne_zero_or (χ : Site n → ℝ) (μ : Fin 4) (x : Site n
     (by_contra fun h' ↦ (h.1 _ h').2.1 rfl)).elim fun ν hν ↦ (h.1 _ hν.2).2.2 ν hν.1 rfl
 
 /-- **The forms of `χ𝐉`**: if `F` are forms of `𝐉` on `X₀`, and every site of `X` at which `χ` does
-not vanish has its neighbours within the distance `2` in `X₀`, then `F.cutoff a U χ` are forms of
+not vanish has its neighbours in `X` within the distance `2` in `X₀`, then `F.cutoff a U χ` are forms of
 `χ𝐉` on `X`. -/
 theorem IsFormOf.cutoff (hG : G.LieInput) (hF : F.IsFormOf G a U X₀ fun b ↦ J b.1.1 b.1.2)
     (hU : ∀ b ∈ bondsIn X₀, U b.1 b.2 ∈ G.complexified)
-    (hm : ∀ x ∈ X, χ x ≠ 0 → siteNbhd {x} 2 ⊆ X₀) :
+    (hm : ∀ x ∈ X, χ x ≠ 0 → siteNbhd {x} 2 ∩ X ⊆ X₀) :
     (F.cutoff a U χ).IsFormOf G a U X fun b ↦ (χ b.1.2 : ℂ) • J b.1.1 b.1.2 := by
   have hzero : (0 : Matrix (Fin N) (Fin N) ℂ) ∈ G.lieC := (G.lieCSubmodule hG).zero_mem
   have hK {x : Site n} {μ ν : Fin 4} (hp : plaqCorners x μ ν ⊆ X) (hx : χ x ≠ 0) :
       plaqCorners x μ ν ⊆ X₀ := by
-    have h := hm x (hp (mem_plaqCorners_self _ _ _)) hx
-    refine plaqCorners_subset_of_plaqCell fun z hz ↦ h ?_
-    have := ofs_mem_siteNbhd_of_mem_boxHull (x := x) (x' := x)
-      (fun _ ho ↦ mem_Icc_of_mem_plaqCell ho) (subset_boxHull _ (Or.inl hz))
-    simpa [d1_self] using this
+    have hs : plaqCorners x μ ν ⊆ siteNbhd {x} 2 := plaqCorners_subset_of_plaqCell fun z hz ↦ by
+      have := ofs_mem_siteNbhd_of_mem_boxHull (x := x) (x' := x)
+        (fun _ ho ↦ mem_Icc_of_mem_plaqCell ho) (subset_boxHull _ (Or.inl hz))
+      simpa [d1_self] using this
+    exact (subset_inter hs hp).trans (hm x (hp (mem_plaqCorners_self _ _ _)) hx)
   -- an interior bond of `X` is one of `X₀`, or `χ` vanishes at the site and its neighbours
   have hb₀ {b : Fin 4 × Site n} (hb : b ∈ innerBondsIn X) : b ∈ innerBondsIn X₀ ∨
       χ b.2 = 0 ∧ χ (b.2 + unit n b.1) = 0 ∧ ∀ ν, ν ≠ b.1 → χ (b.2 - unit n ν) = 0 := by
@@ -241,12 +241,15 @@ theorem IsFormOf.cutoff (hG : G.LieInput) (hF : F.IsFormOf G a U X₀ fun b ↦ 
       · exact ⟨hbX.2, by rw [dinf_comm]; exact dinf_add_unit _ _⟩
       · exact ⟨(mem_innerBondsIn.1 hb ν hν).2 (mem_plaqCorners_self _ _ _), by
           rw [dinf_comm]; exact dinf_sub_unit _ _⟩
-    refine innerBondsIn_mono (fun w hw ↦ hm z h'.1 hz ?_)
-      (mk_mem_innerBondsIn_siteNbhd (mem_singleton_self b.2) b.1)
-    obtain ⟨y, hy, hwy⟩ := mem_siteNbhd.1 hw
-    obtain rfl := mem_singleton.1 hy
-    exact mem_siteNbhd.2 ⟨z, mem_singleton_self z,
-      (dinf_triangle _ _ _).trans (add_le_add hwy h'.2)⟩
+    have hs : siteNbhd {b.2} 1 ∩ X ⊆ X₀ := fun w hw ↦ by
+      obtain ⟨y, hy, hwy⟩ := mem_siteNbhd.1 (mem_inter.1 hw).1
+      obtain rfl := mem_singleton.1 hy
+      exact hm z h'.1 hz (mem_inter.2 ⟨mem_siteNbhd.2 ⟨z, mem_singleton_self z,
+        (dinf_triangle _ _ _).trans (add_le_add hwy h'.2)⟩, (mem_inter.1 hw).2⟩)
+    have h₁ := mem_innerBondsIn.1 (mk_mem_innerBondsIn_siteNbhd (mem_singleton_self b.2) b.1)
+    have h₂ := mem_innerBondsIn.1 hb
+    exact mem_innerBondsIn.2 fun ν hν ↦ ⟨(subset_inter (h₁ ν hν).1 (h₂ ν hν).1).trans hs,
+      (subset_inter (h₁ ν hν).2 (h₂ ν hν).2).trans hs⟩
   have heq (b : Fin 4 × Site n) (hb : b ∈ innerBondsIn X) : (χ b.2 : ℂ) • J b.1 b.2 =
       Ds2 a U (F.cutoff a U χ).K b.1 b.2 + D0 a U (F.cutoff a U χ).ψ b.1 b.2 +
         (F.cutoff a U χ).p b.1 b.2 := by
@@ -270,7 +273,7 @@ theorem IsFormOf.cutoff (hG : G.LieInput) (hF : F.IsFormOf G a U X₀ fun b ↦ 
   · by_cases h : χ x = 0
     · simpa [h] using hzero
     · exact (G.lieCSubmodule hG).smul_mem _
-        (hF.ψ_mem x (hm x hx h (subset_siteNbhd _ _ (mem_singleton_self x))))
+        (hF.ψ_mem x (hm x hx h (mem_inter.2 ⟨subset_siteNbhd _ _ (mem_singleton_self x), hx⟩)))
   · rcases hb₀ hb with h | h
     · have hbX := mem_bondsIn.1 (innerBondsIn_subset_bondsIn X₀ h)
       have hlie {c : ℂ} {Z} (hZ : Z ∈ G.lieC) : c • Z ∈ G.lieC :=

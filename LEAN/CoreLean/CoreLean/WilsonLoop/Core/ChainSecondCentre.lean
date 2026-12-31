@@ -53,7 +53,7 @@ namespace DomainSeq
 /-- **The averages of a regular gauge field are the holomorphic averages** (Core, `def:average`,
 `lem:average-domain`(ii)) on the bonds of the layers of a sequence `D'` with both ends in `Y'`, if
 the field is regular on `W` for a sequence `D` with a small constant, and these bonds meet the
-domains of `D` of the same order and have their blocks in `W`. -/
+domains of `D` of the same order and have their blocks in `W'`. -/
 theorem exists_averagesAgree_of_mem_regularFields {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT}
       {R R' : ℕ} (D : DomainSeq S e he R) {D' : DomainSeq S e' he' R'}, 2 * S.L ≤ R * S.L ^ e →
@@ -200,6 +200,20 @@ theorem mem_bondsMeeting_chainNewSeq_of_outerSeqOn
   exact Scales.mem_bondsMeeting.2 h
 
 omit [NeZero N] [CompactSpace G.carrier] in
+/-- The blocks of a bond of a layer of the second link lie in `Y₂ ∩ (W' ∪ 𝒵)`, if its ends do. -/
+theorem bondCells_subset_of_outerSeqOn
+    (hb : b ∈ (h𝒳.outerSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y₂)).layerBonds i hi)
+    (hbY : b ∈ C.bondsWithin i hi
+      ((C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳))) :
+    C.bondCells hi b ⊆
+      (C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) :=
+  subset_inter (mem_bondsMeeting_chainNewSeq_of_outerSeqOn hb
+      (Scales.bondsWithin_mono inter_subset_left hbY)).2
+    ((h𝒳.hasCollar_linkSupport_union hL).bondCells_subset_of_mem_layerBonds C.two_mul_L_le_mul_pow_eM
+      (fun j ↦ ((h𝒳.secondSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y₂)).Ω_subset j).trans
+        (chainOldΩ_subset_chainNewΩ j)) hb (Scales.bondsWithin_mono inter_subset_right hbY))
+
+omit [NeZero N] [CompactSpace G.carrier] in
 /-- The same for the new sequence localised to `Y₃`. -/
 theorem mem_bondsMeeting_newSeqOn_of_outerSeqOn {Y₃ : Finset (Site C.size)}
     (hY : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆ Y₃)
@@ -232,14 +246,13 @@ variable {𝔫 : StageNumbers C G} {R : Finset (C.pi n ℓ.ord_le).Idx → Signe
 `def:chain-pair`), under the hypotheses of `prop:first-configuration` on the centre. -/
 theorem IsFirstCentre.firstConfig_arguments (hZ : h𝒳.IsFirstCentre hL 𝔫 R s ν Y z Zr Z t)
     {Wp : Finset (Site C.size)}
-    (hYp : (C.pi n ℓ.ord_le).unionSites Y ⊆ Wp ∪ ℓ.treatedRegion 𝒳)
+    (hYp : (C.pi n ℓ.ord_le).unionSites Y ∩ (Wp ∪ ℓ.treatedRegion 𝒳) =
+      (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳))
     (hav : (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).AveragesAgree
-      𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites Y) Z.base) :
+      𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) Z.base) :
     h𝒳.firstConfig 𝔫.toBoundaryParams hL Wp ((C.pi n ℓ.ord_le).unionSites Y) Z Z.arguments =
       Z.field₃.toConfig := by
-  have hs : (C.pi n ℓ.ord_le).unionSites Y ∩ (Wp ∪ ℓ.treatedRegion 𝒳) =
-    (C.pi n ℓ.ord_le).unionSites Y := inter_eq_left.2 hYp
-  rw [firstConfig, hs]
+  rw [firstConfig, hYp]
   exact DomainSeq.linkMinimiser_zero hZ.isRegularCentre.isBase rfl hav fun i hi b hb hbY _ ↦
     pairBoxData_toConfig_apply _ (hav i hi b hb hbY)
 
@@ -348,9 +361,11 @@ theorem exists_isLinkCentre_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
         {Zr : MinimiserCentre G C.toScales} {Z : ℓ.ChainCentre G} {t₀ α₃ : ℝ}
         {Wp : Finset (Site C.size)}, ℓ.AreConfigDomains 𝒳 Wp Y₂ Y →
       0 ≤ t₀ → t₀ ≤ c → h𝒳.IsFirstCentre hL 𝔫 R s₀ ν Y z Zr Z t₀ → 0 ≤ α₃ → α₃ ≤ c →
-      SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y) Z.field₃ ∈ regularFields
+      SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳))
+          Z.field₃ ∈ regularFields
         (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y))
-        ((C.pi n ℓ.ord_le).unionSites Y) 𝔫.cubeTest.hG α₃ →
+        ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳))
+          𝔫.cubeTest.hG α₃ →
       (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).D'.IsRegularCentre
         𝔫.cubeTest.hr 𝔫.cubeTest.hG
         (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).Y ν.a₀v ν.a₁v
@@ -358,9 +373,10 @@ theorem exists_isLinkCentre_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
       ∀ {B : FlowBase N C.toScales} {y₃ A 𝔞 : Form1 N C.size} {θ : Site C.size → ℝ}
         {u₀ k₃ v : Site C.size → GLN} {q t δ η ϑf : ℝ}
         {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)},
-      EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y₂) (expMul (C.spacing 0 : ℂ) y₃ B.config)
-        (expMul (C.spacing 0 : ℂ) A Z.base.toConfig) →
-      (∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y₂), A b.1 b.2 ∈ G.lieC ∧
+      EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳))
+        (expMul (C.spacing 0 : ℂ) y₃ B.config) (expMul (C.spacing 0 : ℂ) A Z.base.toConfig) →
+      (∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)),
+        A b.1 b.2 ∈ G.lieC ∧
         (h𝒳.chainNewSeq hL).spacingAt b.2 * ‖A b.1 b.2‖ ≤ q) →
       h𝒳.IsSecondFrame 𝔫.toBoundaryParams hL Y₂ ((C.pi n ℓ.ord_le).unionSites Y)
         (expMul (C.spacing 0 : ℂ) y₃ B.config) (h𝒳.firstConfig 𝔫.toBoundaryParams hL Wp
@@ -368,7 +384,8 @@ theorem exists_isLinkCentre_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
             Z.cutReference.toComplex θ u₀ k₃ v 𝔞 t δ →
       (∀ x, (∀ X ∈ 𝒳, X ⊆ Y₂ → x ∉ ℓ.treatedBox P.toOperationParams X) → ∀ μ, 𝔞 μ x = 0) →
       (∀ x, v x ∈ G.carrier) →
-      (∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂, ∃ w ∈ G.complexified, ‖(w : Mat) - 1‖ ≤ η ∧
+      (∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳),
+        ∃ w ∈ G.complexified, ‖(w : Mat) - 1‖ ≤ η ∧
         ℓ.secondTransform P.toOperationParams 𝒳 u₀ k₃ v x = w * h𝒳.secondReference
           𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y) h₀ v x) →
       0 ≤ q → 0 ≤ t → 0 ≤ δ → 0 ≤ η → q + t + δ + η ≤ c → K * (q + t + δ + η) ≤ ϑf →
@@ -401,32 +418,38 @@ theorem exists_isLinkCentre_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
   obtain ⟨⟨hYc, hY⟩, -, hY₂, hYp⟩ := hD
   have hYY : (C.pi n ℓ.ord_le).unionSites Y₂ ⊆ (C.pi n ℓ.ord_le).unionSites Y :=
     ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans hY₂
-  have hYX := (C.pi n ℓ.ord_le).subset_enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y)
+  have hYX := (h𝒳.firstSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).Y_subset_X
+  have hTT : (C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) ⊆
+      (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) :=
+    inter_subset_inter_right hYY
   have hSY {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
       (hbY : b ∈ C.bondsWithin i hi 𝔖.Y) :
+      b ∈ C.bondsWithin i hi
+        ((C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) :=
+    Scales.bondsWithin_mono (inter_subset_inter sdiff_subset subset_union_left) hbY
+  have hSY₂ {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
+      (hbY : b ∈ C.bondsWithin i hi 𝔖.Y) :
       b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y₂) :=
-    Scales.bondsWithin_mono sdiff_subset hbY
+    Scales.bondsWithin_mono inter_subset_left (hSY hbY)
   have hreg := hZ.isReferenceField.mem_regularFields
   -- the averages of `U` and of the field of the first link
   have hav₃ : (h𝒳.newSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).AveragesAgree 𝔫.cubeTest.hr
-      ((C.pi n ℓ.ord_le).unionSites Y) Z.base :=
+      ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) Z.base :=
     hagree hCL (h𝒳.chainNewSeq hL) hM ht₀ ht₀c.1.1 hreg fun i hi b hb hbY ↦ by
-      have hbY' := Scales.mem_bondsWithin.1 hbY
       refine ⟨Scales.bondsMeeting_mono ((h𝒳.firstSetting 𝔟 hL
         ((C.pi n ℓ.ord_le).unionSites Y)).Ω_subset i)
           (Scales.mem_bondsMeeting.2 ((DomainSeq.mem_layerBonds _).1 hb).1),
-        (C.bondCells_subset hi ((isUnion_cells_unionSites ℓ Y).of_dvd
-          (Scales.grid_side_dvd _ _ (le_of_mem_layerBonds_newSeqOn hb))) hbY'.1 hbY'.2).trans hYX⟩
+        (bondCells_subset_firstSetting_Y (h𝒳 := h𝒳) (𝔟 := 𝔟) (hL := hL) hb hbY).trans hYX⟩
   have hav : (h𝒳.outerSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y₂)).AveragesAgree
       𝔫.cubeTest.hr 𝔖.Y Z.base :=
     hagree hCL (h𝒳.chainNewSeq hL) hM ht₀ ht₀c.1.1 hreg fun i hi b hb hbY ↦
-      (mem_bondsMeeting_chainNewSeq_of_outerSeqOn hb (hSY hbY)).imp_right
-        fun h ↦ h.trans (hYY.trans hYX)
+      ⟨(mem_bondsMeeting_chainNewSeq_of_outerSeqOn hb (hSY₂ hbY)).1,
+        (bondCells_subset_of_outerSeqOn hb (hSY hbY)).trans (hTT.trans hYX)⟩
   have hav₂ : (h𝒳.outerSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y₂)).AveragesAgree
       𝔫.cubeTest.hr 𝔖.Y Z.field₃ :=
     hagree hCL (h𝒳.newSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)) hMc hα₃ hα₃c.1.1 hZ₃
-      fun i hi b hb hbY ↦ ⟨mem_bondsMeeting_newSeqOn_of_outerSeqOn hY₂ hb (hSY hbY),
-        (mem_bondsMeeting_chainNewSeq_of_outerSeqOn hb (hSY hbY)).2.trans hYY⟩
+      fun i hi b hb hbY ↦ ⟨mem_bondsMeeting_newSeqOn_of_outerSeqOn hY₂ hb (hSY₂ hbY),
+        (bondCells_subset_of_outerSeqOn hb (hSY hbY)).trans hTT⟩
   have hcentre := hZ.firstConfig_arguments hYp hav₃
   set W := expMul (C.spacing 0 : ℂ) y₃ B.config with hW
   set J := ℓ.secondLinkArgument P.toOperationParams 𝒳 B y₃ 0 𝔞 θ u₀ k₃ v Z.cutReference.toComplex
@@ -437,16 +460,18 @@ theorem exists_isLinkCentre_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
   have hform (μ x) := F.innerForm_mem_lieC (P := P.toOperationParams) hG h𝔞 μ x
   have hzero := (G.lieCSubmodule hG).zero_mem
   -- the averages of the moves of `U`
-  have hmoves {I : Form1 N C.size} (hI : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y₂),
+  have hmoves {I : Form1 N C.size} (hI : ∀ b ∈ bondsIn
+      ((C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)),
       I b.1 b.2 ∈ G.lieC ∧ (h𝒳.chainNewSeq hL).spacingAt b.2 * ‖I b.1 b.2‖ ≤ t) {i : ℕ}
       {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ 𝔖.D'.layerBonds i hi)
       (hbY : b ∈ C.bondsWithin i hi 𝔖.Y) : ∃ B' ∈ G.lieC, ‖B'‖ ≤ K₂ * σ ∧
         C.complexAverage i hi (expMul (C.spacing 0 : ℂ) I W) b.1 b.2 = expU (Complex.I • B') *
           (fieldAverage C.toScales 𝔫.cubeTest.hr i hi Z.base b.1 b.2 : GLN) := by
-    obtain ⟨hb₁, hb₂⟩ := mem_bondsMeeting_chainNewSeq_of_outerSeqOn hb (hSY hbY)
+    have hb₁ := (mem_bondsMeeting_chainNewSeq_of_outerSeqOn hb (hSY₂ hbY)).1
+    have hb₂ := bondCells_subset_of_outerSeqOn hb (hSY hbY)
     obtain ⟨-, B', h₁, h₂, h₃⟩ := htwo (S := C.toScales) hCL hmT (h𝒳.chainNewSeq hL) hM ht₀
       ht₀c.1.2.1 hreg hq ht (by linarith) hA hI (hWA.expMul (C.spacing 0 : ℂ) I) hi hb₁
-      (hb₂.trans (hYY.trans hYX)) hb₂
+      (hb₂.trans (hTT.trans hYX)) hb₂
     exact ⟨B', h₁, h₂.trans (by gcongr; linarith), h₃⟩
   -- the data of the link at a bond
   have key (i : ℕ) (hi : i ≤ C.k) (b : Fin 4 × Site (C.cellNum i)) (hb : b ∈ 𝔖.D'.layerBonds i hi)
@@ -465,8 +490,7 @@ theorem exists_isLinkCentre_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
       · have h0 : AdF1 (fun x ↦ (k₃ x)⁻¹) (0 : Form1 N C.size) = 0 := by
           funext μ x; simp [AdF1, Ad]
         rw [h0, DomainSeq.gaugedMove_zero, DomainSeq.gaugedMove_zero]
-        exact F.config_eq d (bondsIn_mono
-          (mem_bondsMeeting_chainNewSeq_of_outerSeqOn hb (hSY hbY)).2 hd)
+        exact F.config_eq d (bondsIn_mono (bondCells_subset_of_outerSeqOn hb (hSY hbY)) hd)
     rw [ComplexData.transform, dite_eq_left hi] at hdata
     suffices H : ∃ p ∈ G.complexified, ‖(p : Mat) - 1‖ ≤ K₅ * σ ∧
         𝔖.linkData n ((C.pi n ℓ.ord_le).unionSites Y₂) J i b.1 b.2 =
@@ -549,8 +573,10 @@ theorem exists_isLinkCentre_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
     refine ⟨?_, quotient_mem_and_norm_sub_one_le hρ (hgG _) (hgG _) (Subtype.prop _) hw hw' hp
       (hw₁.trans hηK) (hw₁'.trans hηK) hp₁ (by rw [hp₂, ← hw₂, ← hw₂'])⟩
     rw [Data.toComplex_apply, Data.averages_apply_of_le _ _ hi]
-    have hsub := (mem_bondsMeeting_chainNewSeq_of_outerSeqOn hb (hSY hbY)).2.trans
-      ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
+    have hsub : C.bondCells hi b ⊆ 𝔖.X :=
+      (bondCells_subset_of_outerSeqOn hb (hSY hbY)).trans (inter_subset_inter
+        ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
+          (union_subset_union_left ℓ.linkSupport_subset_supportPlus))
     exact congrArg Subtype.val (fieldAverage_apply_congr_of_bondCells _ _ hi b fun μ x hx hx' ↦
       SupportField.extend_of_mem 1 (SupportField.restrict _ Z.base)
         (mem_bondsIn.2 ⟨hsub hx, hsub hx'⟩))

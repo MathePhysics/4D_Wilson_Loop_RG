@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.BaseStepForms
 public import CoreLean.WilsonLoop.Core.VariationalCovariance
 public import CoreLean.WilsonLoop.Core.PairLayerAverages
 public import CoreLean.WilsonLoop.Core.ComplexAverageGauge
+public import CoreLean.WilsonLoop.Core.ChainSettingSupport
 
 /-!
 # Distances of the data of the third link
@@ -153,8 +154,8 @@ theorem exists_baseStepData (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
       (q : Site C.size → G.carrier) {α t : ℝ}, 0 ≤ α → α ≤ c → 0 ≤ t → t ≤ c →
     let D := ℓ.labelSeqOn 𝔟 Y
     ∀ {e R : ℕ} {he : e ≤ C.mT} (D' : DomainSeq C.toScales e he R),
-    let T := Y ∩ ℓ.supportPlus
-    let T' := Y ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)
+    let T := Y ∩ ℓ.linkSupport
+    let T' := Y ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)
     D.AveragesAgree hr T Z.field₂ →
     (∀ i (hi : i ≤ C.k), ∀ b ∈ D.layerBonds i hi ∩ C.bondsWithin i hi T,
       C.PlaqLeOnBlocks hi b Z.base α ∧

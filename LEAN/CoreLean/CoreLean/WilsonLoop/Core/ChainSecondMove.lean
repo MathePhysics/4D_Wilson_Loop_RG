@@ -193,7 +193,7 @@ local notation "U₂" => SupportField.restrict (LocalisedSetting.X 𝔖₂) (Cha
 theorem notMem_chainNbhd_one_of_mem_plusSites {x : Site C.size} (hx : x ∈ (𝔖₂).plusSites) :
     x ∉ ℓ.chainNbhd P.toOperationParams 𝒳 1 := fun hx₁ ↦ by
   obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 (mem_inter.1 hx).2
-  have h := h𝒳.chainWidth_lt_dinf (q := 1) hx₁ (mem_sdiff.1 hy).2
+  have h := h𝒳.chainWidth_lt_dinf (q := 1) hx₁ (mem_sdiff.1 (mem_inter.1 hy).1).2
   have h' := sixteen_mul_le_chainWidth (n := n) (P := P.toOperationParams) hL
     𝔫.toBoundaryParams.eMc_add_two_le
   have h₀ : 0 < C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n :=
@@ -211,7 +211,9 @@ theorem isUnitBoundAt_of_isFormBoundAt {X : Finset (C.pi n ℓ.ord_le).Idx} (hX 
     IsUnitBoundAt C.toScales Z.base.toConfig c n r ((1 + ν.βd) / 2) x τ τ := by
   have hU₃ := SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₃).X Z.base 1
   have hsub {z} (hz : z ∈ ℓ.treatedBox P.toOperationParams X) : z ∈ (𝔖₃).Y :=
-    CubeGrid.unionSites_mono hXY ((h𝒳 X hX).treatedBox_subset_unionSites hz)
+    mem_inter.2 ⟨CubeGrid.unionSites_mono hXY ((h𝒳 X hX).treatedBox_subset_unionSites hz),
+      mem_union_right _
+        (mem_treatedRegion.2 ⟨X, hX, (h𝒳 X hX).treatedBox_subset_unionSites hz⟩)⟩
   have hsc {z} (hz : z ∈ ℓ.treatedBox P.toOperationParams X) :=
     sc_firstSetting_D_of_mem_treatedBox (h𝒳 := h𝒳) (𝔟 := 𝔫.toBoundaryParams) (hL := hL) hX hXY hz
   have hsc' {z} (hz : z ∈ ℓ.treatedBox P.toOperationParams X) :=
@@ -293,7 +295,9 @@ theorem IsFirstFrame.innerForm_le {K τ₀ s t : ℝ} {B : FlowBase N C.toScales
     have hsub : ℓ.treatedBox P.toOperationParams X ⊆ (C.pi n ℓ.ord_le).unionSites Y₂ :=
       (h𝒳 X hX).treatedBox_subset_unionSites.trans (CubeGrid.unionSites_mono hXY)
     have hsub₂ : ℓ.treatedBox P.toOperationParams X ⊆ (𝔖₂).X :=
-      hsub.trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
+      subset_inter (hsub.trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)) fun _ hz ↦
+        mem_union_right _
+          (mem_treatedRegion.2 ⟨X, hX, (h𝒳 X hX).treatedBox_subset_unionSites hz⟩)
     have hXY' : X ⊆ Y := unionSites_subset_unionSites.1 ((unionSites_mono hXY).trans
       ((CubeGrid.subset_enlargeSites _ 1 _).trans hY₂))
     have hin (z) (hz : d1 x z ≤ C.L ^ h) :

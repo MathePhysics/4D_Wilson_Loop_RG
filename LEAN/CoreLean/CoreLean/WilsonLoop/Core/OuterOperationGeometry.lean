@@ -28,13 +28,15 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
   {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {A : TermPieceChain ℓ G P 𝒳}
 
 /-- The sites which the conditions on the reading domain can read: the ball of the radius `a_i + 4a_0` around every site of the
-reading domain in the domain `Ω_i` of the label. The gluing in `prop:third-pair` reads both representations there. -/
+reading domain in the domain `Ω_i` of the label, inside the support of the pair. The gluing in `prop:third-pair` reads both representations there. -/
 def readingNbhd (A : TermPieceChain ℓ G P 𝒳) : Finset (Site C.size) :=
-  (range (n + 1)).biUnion fun i ↦ siteNbhd (((C.pi n ℓ.ord_le).unionSites (pieceBase (fun B : 𝒳 ↦ B.val) A.D) ∩ ℓ.support) ∩ ℓ.Ω i) (C.L ^ i + 4)
+  ((range (n + 1)).biUnion fun i ↦ siteNbhd (((C.pi n ℓ.ord_le).unionSites (pieceBase (fun B : 𝒳 ↦ B.val) A.D) ∩ ℓ.support) ∩ ℓ.Ω i) (C.L ^ i + 4)) ∩
+    (ℓ.support ∪ ℓ.treatedRegion 𝒳)
 
-theorem mem_readingNbhd {A : TermPieceChain ℓ G P 𝒳} {y : Site C.size} : y ∈ A.readingNbhd ↔ ∃ i ≤ n, ∃ x ∈ (C.pi n ℓ.ord_le).unionSites (pieceBase (fun B : 𝒳 ↦ B.val) A.D),
-    x ∈ ℓ.support ∧ x ∈ ℓ.Ω i ∧ dinf y x ≤ C.L ^ i + 4 := by
-  simp only [readingNbhd, mem_biUnion, mem_range, Nat.lt_succ_iff, mem_siteNbhd, mem_inter, and_assoc]
+theorem mem_readingNbhd {A : TermPieceChain ℓ G P 𝒳} {y : Site C.size} : y ∈ A.readingNbhd ↔ (∃ i ≤ n, ∃ x ∈ (C.pi n ℓ.ord_le).unionSites (pieceBase (fun B : 𝒳 ↦ B.val) A.D),
+    x ∈ ℓ.support ∧ x ∈ ℓ.Ω i ∧ dinf y x ≤ C.L ^ i + 4) ∧ y ∈ ℓ.support ∪ ℓ.treatedRegion 𝒳 := by
+  rw [readingNbhd, mem_inter]
+  simp only [mem_biUnion, mem_range, Nat.lt_succ_iff, mem_siteNbhd, mem_inter, and_assoc]
 
 /-- The part of the reading neighbourhood outside the strip of width `(4M_c + 1)a_h` around the second neighbourhoods, where
 the sequence of the third link has the layers of the label. The overlap in `prop:third-pair` begins at the distance `5M_c a_h`. -/
@@ -62,7 +64,7 @@ theorem IsPieceGeometry.outerReadingMargin (hg : A.IsPieceGeometry)
   apply hg.layer
   apply (C.grid (C.eM - 1 + n) (C.eM_sub_one_add_le ℓ.ord_le)).siteNbhd_subset_enlargeSites
     1 ((C.pi n ℓ.ord_le).unionSites (pieceBase (fun B : 𝒳 ↦ B.val) A.D))
-  obtain ⟨i, hi, x, hx, -, -, hyx⟩ := mem_readingNbhd.1 (mem_sdiff.1 hy).1
+  obtain ⟨i, hi, x, hx, -, -, hyx⟩ := (mem_readingNbhd.1 (mem_sdiff.1 hy).1).1
   refine mem_siteNbhd.2 ⟨x, hx, ?_⟩
   rw [mul_one, Scales.grid_side, pow_add]
   have hin : C.L ^ i ≤ C.L ^ n := Nat.pow_le_pow_right C.L_pos hi

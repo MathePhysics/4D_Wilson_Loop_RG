@@ -148,7 +148,7 @@ theorem forSmall_stageRows [ConnectedSpace G.carrier] (B : OperationBase G) {β 
   simp only [← hP] at hint Hlay ⊢
   -- the domain of the comparison
   obtain ⟨D', hD'⟩ : ∃ D', D' = S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X) := ⟨_, rfl⟩
-  obtain ⟨W, hW⟩ : ∃ W : Finset (Site C.size), W = (C.pi S.n S.ℓ.ord_le).unionSites X ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.supportPlus) := ⟨_, rfl⟩
+  obtain ⟨W, hW⟩ : ∃ W : Finset (Site C.size), W = (C.pi S.n S.ℓ.ord_le).unionSites X ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport) := ⟨_, rfl⟩
   rw [← hD', ← hW] at hmv
   rw [← hD'] at hint
   obtain ⟨gc, hgc⟩ : ∃ gc : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, gc = D'.cellGauge g := ⟨_, rfl⟩
@@ -264,7 +264,7 @@ theorem forSmall_stageRows [ConnectedSpace G.carrier] (B : OperationBase G) {β 
     have hXY₁ : S.ℓ.componentInterior X ⊆ (C.pi S.n S.ℓ.ord_le).unionSites X := componentInterior_subset X
     -- the blocks of the bond
     have hcX : C.bondCells hj b ⊆ S.ℓ.componentInterior X := C.bondCells_subset hj ((isUnion_cells_componentInterior X 1).of_dvd (Scales.cells_side_dvd_cells hj S.ℓ.ord_le hm.le)) hi₁ hi₂
-    have hcs : C.bondCells hj b ⊆ S.ℓ.supportPlus := Label.bondCells_subset_supportPlus hbℓ (Scales.mem_bondsWithin.2 ⟨(mem_inter.1 (mem_inter.1 ho₁).2).2, (mem_inter.1 (mem_inter.1 ho₂).2).2⟩)
+    have hcs : C.bondCells hj b ⊆ S.ℓ.linkSupport := Label.bondCells_subset_linkSupport_of_mem_layerBonds S.A.hL hbℓ (Scales.mem_bondsWithin.2 ⟨(mem_inter.1 (mem_inter.1 ho₁).2).2, (mem_inter.1 (mem_inter.1 ho₂).2).2⟩)
     have hfar (x : Site C.size) (hx : x ∈ C.bondCells hj b) : x ∉ siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (9 * C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old) :=
       S.A.h𝒳.notMem_siteNbhd_of_mem_stageFineBonds S.A.hL he heM hX hm hb hbℓ hx (hXY₁ (hcX hx))
     have hcout (x : Site C.size) (hx : x ∈ C.bondCells hj b) : x ∈ S.ℓ.chainOuterRegion S.ops S.ξ.treated := mem_compl.2 fun h ↦ hfar x hx (subset_siteNbhd _ _ h)
@@ -348,7 +348,7 @@ theorem forSmall_stageRows [ConnectedSpace G.carrier] (B : OperationBase G) {β 
     have hKt : Kr * t ≤ 1 / 64 := by linarith only [hts, hμ₁, ht₀]
     have hδ : K.Cς * a.ε n ≤ 1 / 64 := (hsm hCςK (by rw [hSg]; linarith only [kk₁ K, hD₁K]) hεn).trans hμ₁
     -- the second configuration over the gauge field of the centre
-    obtain ⟨U₀, Bf, -, -, -, -, hfam, -⟩ := Hch L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.setting₂.X) rfl
+    obtain ⟨U₀, Bf, -, -, -, -, hfam, -⟩ := Hch L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.pairSites₂) rfl
     have hbase₀ : IsComplexMoveOn G (ρr / ((B.L : ℝ) + 1) ^ 2) (ρr / ((B.L : ℝ) + 1) ^ 2) (C.spacing (S.old + m - 1)) (C.bondCells hj b) U₀ (Bf z) (S.args z).form₁ (L.k₂ z) (S.config₂ z) := by
       rw [hz]
       exact ((hfam.isComplexMoveOn y hy).self_of_nhds (S.old + m - 1) ((Nat.sub_le _ _).trans hj)).mono hcO le_rfl le_rfl

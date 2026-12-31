@@ -255,12 +255,12 @@ theorem plainLink_product (Y₃ Y₂ : Finset (C.pi n ℓ.ord_le).Idx)
     let D₂ := h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)
     let k₃ := h𝒳.firstTransform hL 𝔫 R s Y₃ z 𝒜₃ E₃ υ₃ g₃ B 𝔄 H₃
     let h := ℓ.secondTransform P.toOperationParams 𝒳 (ℓ.referenceTransform P 𝒳 𝔫 R s z U) k₃ v
-    bc D₃.D'.toDomSeq y = y → bc D₂.D'.toDomSeq y = y →
+    y ∈ D₃.Y → bc D₃.D'.toDomSeq y = y → bc D₂.D'.toDomSeq y = y →
     υ₃ (ℓ.firstLinkArgument P 𝒳 𝔫 R s z B 𝔄 H₃) y = 1 → υ₂ J y = 1 →
     h𝒳.secondGauge hL 𝔫 Y₂ 𝒜₂ E₂ υ₂ g₂ J h y =
       (g₃ (ℓ.firstFlowArgument P 𝒳 𝔫 R s z 𝒜₃ E₃ B 𝔄 H₃) y)⁻¹ *
       (g₂ ⟨J.toFlowBase, 𝒜₂ J, E₂ J⟩ y)⁻¹ := by
-  intro D₃ D₂ k₃ h hb₃ hb₂ hv₃ hv₂
+  intro D₃ D₂ k₃ h hyY hb₃ hb₂ hv₃ hv₂
   have hred : y ∉ ℓ.chainReducedRegion P.toOperationParams 𝒳 := fun h ↦
     hy (h𝒳.treatedBoxRegion_subset_treatedRegion
       (h𝒳.chainReducedRegion_subset_treatedBoxRegion h))
@@ -270,8 +270,8 @@ theorem plainLink_product (Y₃ Y₂ : Finset (C.pi n ℓ.ord_le).Idx)
   rw [hb₂, hv₂, mul_one]
   unfold h secondTransform
   rw [ite_eq_right hred, referenceTransform, glueTransform_of_notMem hout, one_mul]
-  unfold k₃ firstTransform
-  rw [hb₃, hv₃, boxTransform, glueTransform_of_notMem hout, one_mul, one_mul]
+  unfold k₃
+  rw [firstTransform_of_mem hyY, hb₃, hv₃, boxTransform, glueTransform_of_notMem hout, one_mul, one_mul]
 
 end Label.AreSmallOld
 

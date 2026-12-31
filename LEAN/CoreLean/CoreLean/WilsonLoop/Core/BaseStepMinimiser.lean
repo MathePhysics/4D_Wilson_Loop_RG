@@ -41,24 +41,24 @@ theorem HasSupportMovedMinimiser.exists_isMinimiserBase_of_values
         ⦃Y₁ Y₂ Y₃ : Finset (Site C'.size)⦄,
       (∃ hg, (C'.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) →
       ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃Z₀ : MinimiserCentre G C'.toScales⦄ ⦃V₀ : Data G C'.toScales⦄ ⦃ε : ℝ⦄, 0 ≤ ε → ε ≤ c →
-      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.supportPlus)
+      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.linkSupport)
         (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
-      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ ℓ.supportPlus)
+      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ ℓ.linkSupport)
         𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε
         (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data
         (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z) →
       IsRegularData 𝔫.cubeTest.hr (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁)
-        (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) V₀ ε →
+        (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) V₀ ε →
       (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG
-        (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))
+        (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))
         𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε V₀ Z₀ →
       ∀ ⦃A' : ℓ.ChainArguments N⦄ ⦃h : Site C'.size → G.carrier⦄ ⦃α t : ℝ⦄,
       0 ≤ α → α ≤ c → 0 ≤ t → t ≤ c →
       A * (136 + 1539 * B) * t ≤ ε →
     let D := ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁
     let D' := h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁
-    let T := Y₁ ∩ ℓ.supportPlus
-    let T' := Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)
+    let T := Y₁ ∩ ℓ.linkSupport
+    let T' := Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)
     D.AveragesAgree 𝔫.cubeTest.hr T Z.field₂ →
     (∀ i (hi : i ≤ C'.k), ∀ b ∈ D.layerBonds i hi ∩ C'.bondsWithin i hi T,
       C'.PlaqLeOnBlocks hi b Z.base α ∧
@@ -66,7 +66,7 @@ theorem HasSupportMovedMinimiser.exists_isMinimiserBase_of_values
         ∃ u : Site C'.size → G.carrier,
           IsBaseStepChart (S := C'.toScales) hi b Z.base u Z.field₂.toConfig t ∧
           IsBaseStepChart (S := C'.toScales) hi b Z.base u (ℓ.toDomainSeq.gaugedMove A'.form₁
-            (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A')) t) ∧
+            (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z A')) t) ∧
       (b ∈ ℓ.toDomainSeq.layerBonds i hi →
         b ∉ C'.bondsMeeting i hi (ℓ.chainNbhd P (ℓ.componentsIn 𝒳 Y₁) 1) →
         (∀ X ∈ ℓ.componentsIn 𝒳 Y₁, b ∈ C'.bondsWithin i hi (ℓ.componentInterior X) →
@@ -86,9 +86,9 @@ theorem HasSupportMovedMinimiser.exists_isMinimiserBase_of_values
         ⦃U W : Config N C'.size⦄ ⦃u q : Site C'.size → G.carrier⦄
         ⦃w k₂ : Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ⦄,
       (∀ l ≤ j, Λ l ⊆ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).Ω l) →
-      X ⊆ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) →
+      X ⊆ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) →
       EqOnBondsIn X U (Z₀.field.toConfig.gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) →
-      EqOnBondsIn X (h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A') (W.gauge w) →
+      EqOnBondsIn X (h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₁ Y₂ Y₃ Z A') (W.gauge w) →
       (∀ x ∈ X, q x * u x = h (bc (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).toDomSeq x)) →
       ∀ ⦃κ : Site C'.size → ℝ⦄,
       (∀ x ∈ X, κ x ≤ t) →
@@ -110,7 +110,7 @@ theorem HasSupportMovedMinimiser.exists_isMinimiserBase_of_values
   obtain rfl := h𝔫.r_eq
   have hB₀ := zero_le_one.trans hB
   obtain ⟨hm, hm'⟩ := F h𝔫.L_eq h𝒳 𝔫.toBoundaryParams Y₁ Z A'
-    (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A') (D'.cellGauge h)
+    (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z A') (D'.cellGauge h)
     hα (hαc.trans ((min_le_right _ _).trans (min_le_left _ _))) ht
     (htc.trans ((min_le_right _ _).trans (min_le_left _ _))) D' hreal hlabel hcommon
   let a := 2 * t + 128 * (3 * B * t)

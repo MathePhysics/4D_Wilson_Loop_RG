@@ -33,19 +33,19 @@ theorem MinimiserConstants.IsSame.numbers {r r' : ℝ} {L L' : ℕ} {K' : Minimi
   cases h
   exact ⟨rfl, rfl⟩
 
-/-- **The third link at the numbers of the minimiser** (Core, `thm:minimiser`, `def:chain-pair`(ii)): the sequence of the label localised to `Y₁` fits the numbers, `Y₁ ∩ W⁺` is a support, and regular data and their centre are so at these numbers. -/
+/-- **The third link at the numbers of the minimiser** (Core, `thm:minimiser`, `def:chain-pair`(ii)): the sequence of the label localised to `Y₁` fits the numbers, `Y₁ ∩ W'` is a support, and regular data and their centre are so at these numbers. -/
 theorem HistoryTests.MinimiserSetting.thirdLink_setting {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {Kd : BackgroundFieldNumbers} {eMc : ℕ} (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) {C' : CubeSystem} {𝔫 : StageNumbers C' G}
     (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc) {n : ℕ} {ℓ : Label C' n} {P : OperationParams} {𝒳 : Finset (Finset (C'.pi n ℓ.ord_le).Idx)} {Y₁ : Finset (Site C'.size)} (hY₁ : ∃ hg, (C'.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) {Z : ℓ.ChainCentre G} {ε : ℝ}
-    (hV : IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.supportPlus) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε)
-    (hZ : (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z)) :
-    K.Fits (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) ∧ (∃ (heM₁ : K.eM₁ ≤ C'.mT + C'.k) (V : (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).Support K.eM₁ heM₁ K.R₂), V.sites = Y₁ ∩ ℓ.supportPlus) ∧
-      IsRegularData hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.supportPlus) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε ∧
-      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt hr hG (Y₁ ∩ ℓ.supportPlus) K.a₀v K.a₁v Kd ε (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z) := by
+    (hV : IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.linkSupport) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε)
+    (hZ : (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ ℓ.linkSupport) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z)) :
+    K.Fits (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) ∧ (∃ (heM₁ : K.eM₁ ≤ C'.mT + C'.k) (V : (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).Support K.eM₁ heM₁ K.R₂), V.sites = Y₁ ∩ ℓ.linkSupport) ∧
+      IsRegularData hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.linkSupport) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε ∧
+      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt hr hG (Y₁ ∩ ℓ.linkSupport) K.a₀v K.a₁v Kd ε (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z) := by
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
   have h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
-  obtain ⟨W, hW⟩ := h𝔟.exists_support_labelSeqOn_supportPlus (ℓ := ℓ) hY₁.choose_spec
+  obtain ⟨W, hW⟩ := h𝔟.exists_support_labelSeqOn_linkSupport (ℓ := ℓ) hY₁.choose_spec
   rw [h𝔫.a₀v_eq, h𝔫.a₁v_eq] at hZ
   exact ⟨h𝔫.fits le_rfl (by norm_num) _, ⟨h𝔟.eM₁_le, W, hW⟩, hV, hZ⟩
 

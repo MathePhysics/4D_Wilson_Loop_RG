@@ -75,6 +75,8 @@ theorem plainFine_refinement (h₁ : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
       ((C.pi_side_dvd_pi_of_le (Nat.le_succ _) (Nat.le_trans hn ℓ.ord_le)).trans
         (C.pi_side_dvd_r _))
   refine DomainSeq.isHoleRefinement_holeSetting h₁ hn (CubeGrid.domainSites_subset_nonemptyUnions _ hY)
+    ((Nat.le_mul_of_pos_left _ (by norm_num : 0 < 12)).trans
+      ((mul_assoc 12 _ _).symm.trans_le (plainFine_side 𝔟 hL ℓ.ord_le)))
     ⟨C.pi (P.oldOrder n) hh, ?_, ?_, ?_, ?_, ?_⟩ fun i hi _ ↦
       (h𝒳.distGE_chainOldΩ_chainNbhd hL 𝔟.eMc_add_two_le hi).mono
         le_rfl (h𝒳.Ω_subset_chainOldΩ _) subset_rfl
@@ -133,8 +135,10 @@ theorem plainFine_support (h₁ : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
       (C.grid e (he.trans (C.eM_le_mT.trans (Nat.le_add_right _ _)))).IsUnion Y :=
     (CubeGrid.IsUnion.of_mem_domainSites hY).of_dvd (Scales.grid_side_dvd _ _ (by omega))
   have hmc : 𝔟.eMc + 1 ≤ C.eM := by have := 𝔟.eMc_add_two_le; omega
-  exact ⟨H.isRefinement (by omega) 𝔟.M₁_le ℓ.ord_le (plainFine_side 𝔟 hL ℓ.ord_le),
-    H.isSupport ℓ.ord_le (hu he) (hu hmc) (h𝒳.isUnion_chainNbhd he 2)
+  exact ⟨H.isRefinement (by omega) 𝔟.M₁_le ℓ.ord_le (plainFine_side 𝔟 hL ℓ.ord_le) (by
+      rw [CubeSystem.pi_side, CubeSystem.M, ← pow_add]
+      exact pow_dvd_pow C.L (by omega)),
+    H.isSupport ℓ.ord_le ((hu he).sdiff (h𝒳.isUnion_chainNbhd he 2)) (hu he) (hu hmc) (h𝒳.isUnion_chainNbhd he 2)
       (h𝒳.isUnion_chainNbhd hmc 2) hM₁ hR⟩
 
 end CoreLean.WilsonLoop.Label.AreSmallOld

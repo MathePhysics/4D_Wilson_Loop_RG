@@ -217,17 +217,17 @@ theorem TermPiecePoint.PieceCompatible.mono {u : A.TermPiecePoint} {𝒟 𝒟' :
 Off their supports the first two minimisers are continued by the same centre. -/
 structure TermPiecePoint.AtMembers (U₃ U₂ U₁ : GField G C.size) : Prop where
   first : ∀ D, A.IsPieceStage D → D.Y = univ →
-    EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites D.Y₃ ∩ (ℓ.supportPlus ∪ ℓ.treatedRegion 𝒳))
+    EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites D.Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳))
       (u.pieceFirst D 1) U₃.toConfig
   first_off : ∀ D, A.IsPieceStage D → D.Y = univ →
-    ∀ b ∉ bondsIn ((C.pi n ℓ.ord_le).unionSites D.Y₃ ∩ (ℓ.supportPlus ∪ ℓ.treatedRegion 𝒳)),
+    ∀ b ∉ bondsIn ((C.pi n ℓ.ord_le).unionSites D.Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)),
       u.pieceFirst D 1 b.1 b.2 = A.centre.chain.field₃.toConfig b.1 b.2
   second : ∀ D, A.IsPieceStage D → D.Y = univ → D.Y₃ = univ →
     EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites D.Y₂ ∩
-      (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus)) (u.pieceSecond D 1) U₂.toConfig
+      (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.linkSupport)) (u.pieceSecond D 1) U₂.toConfig
   second_off : ∀ D, A.IsPieceStage D → D.Y = univ → D.Y₃ = univ →
     ∀ b ∉ bondsIn ((C.pi n ℓ.ord_le).unionSites D.Y₂ ∩
-      (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus)),
+      (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.linkSupport)),
       u.pieceSecond D 1 b.1 b.2 = A.centre.chain.field₂.toConfig b.1 b.2
   third : u.pieceThird (A.pieceStages (fun _ ↦ ∅) 0) 1 = U₁.toConfig
 
@@ -374,7 +374,7 @@ theorem pieceStage_one (ht : ![p, 1, 1] ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_
   exact eqOnBondsIn_common_continuation
         (X := (C.pi n ℓ.ord_le).unionSites (A.pieceStages σ 1).Y₂)
         (Y := (C.pi n ℓ.ord_le).unionSites (A.pieceStages σ 0).Y₂)
-        (W := ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus) (R := U₂.toConfig)
+        (W := ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.linkSupport) (R := U₂.toConfig)
         (U := u.pieceSecond (A.pieceStages σ 1) 1) (V := u.pieceSecond (A.pieceStages σ 0) 1)
         (Z := A.centre.chain.field₂.toConfig)
         (CubeGrid.unionSites_mono (subset_univ _))
@@ -400,7 +400,7 @@ theorem pieceStage_two (ht : ![p, q, 1] ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_
       exact eqOnBondsIn_common_continuation
         (X := (C.pi n ℓ.ord_le).unionSites (A.pieceStages σ 2).Y₃)
         (Y := (C.pi n ℓ.ord_le).unionSites (A.pieceStages σ 1).Y₃)
-        (W := ℓ.supportPlus ∪ ℓ.treatedRegion 𝒳) (R := U₃.toConfig)
+        (W := ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) (R := U₃.toConfig)
         (U := u.pieceFirst (A.pieceStages σ 2) 1) (V := u.pieceFirst (A.pieceStages σ 1) 1)
         (Z := A.centre.chain.field₃.toConfig)
         (CubeGrid.unionSites_mono (subset_univ _))

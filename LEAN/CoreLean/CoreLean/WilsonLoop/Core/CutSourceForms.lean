@@ -112,7 +112,7 @@ variable [NeZero N]
 
 /-- **The suppositions (a), (b), (c) of `lem:cut-source-size`** (Core), and those on the functions
 `θ` and `θ₁` of `def:chain-fields`, on the cubes of the domain `Y`: the configuration of the pair in
-the frame is `𝖢'₂ = e^{ia₀𝔞}V`, and its second entry off `𝒲₂` is `𝕁'₂`, with forms `F`. -/
+the frame is `𝖢'₂ = e^{ia₀𝔞}V`, and its second entry next to `𝒲₂` and outside of it, where alone the cut-off reads it, is `𝕁'₂`, with forms `F`. -/
 structure IsCutSourceData (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L)
     (Y : Finset (C.pi n ℓ.ord_le).Idx) (θ θ₁ : Site C.size → ℝ) (V : Config N C.size)
     (A J₂ : Form1 N C.size) (F : SecondEntryForms N C.size) (β α r γ : ℝ) : Prop where
@@ -131,10 +131,10 @@ structure IsCutSourceData (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : BoundaryParam
     IsSurfaceMove G (ℓ.chainNbhd P 𝒳 2) (ℓ.surfaceSites P 𝒳 Y 𝔟.eMc) (P.oldOrder n) β r V A
   /-- (c): the forms of `𝕁'₂` over `V`. -/
   isFormOf : F.IsFormOf G (C.spacing 0 : ℂ) V
-    ((C.pi n ℓ.ord_le).unionSites Y ∩ ℓ.chainOuterRegion P 𝒳) fun b ↦ J₂ b.1.1 b.1.2
+    (ℓ.surfaceSites P 𝒳 Y 𝔟.eMc ∩ ℓ.chainOuterRegion P 𝒳) fun b ↦ J₂ b.1.1 b.1.2
   /-- (c): their five numbers, in the units of the old sequence. -/
   isOfUnitSizeOn : F.IsOfUnitSizeOn (h𝒳.chainOldSeq hL) V
-    ((C.pi n ℓ.ord_le).unionSites Y ∩ ℓ.chainOuterRegion P 𝒳) β γ
+    (ℓ.surfaceSites P 𝒳 Y 𝔟.eMc ∩ ℓ.chainOuterRegion P 𝒳) β γ
 
 /-- **The forms of the source `𝔧'` in the frame** (Core, the proof of `lem:cut-source-size`:
 "together, `𝔧' = D^*K + Dψ + p`"), over the configuration `e^{ia₀𝔞}V` on the set `X`: the forms of

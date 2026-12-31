@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ChainAtPair
+public import CoreLean.WilsonLoop.Core.ChainSettingSupport
 public import CoreLean.WilsonLoop.Core.EnlargeSites
 
 /-!
@@ -78,16 +79,19 @@ structure IsConfigDomain (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx))
 
 variable (ℓ) in
 /-- **The domains `Y₂`, `Y₃` of the second and of the first configuration** (Core,
-`def:chain-pair`): both are domains as in `IsConfigDomain`, `Y₂^∼ ⊂ Y₃`, and `Y₃` lies
-in the union of the set `Wp` on which the pair is given (see `Core/ChainAtPair.lean`) and of the
-treated components. -/
+`def:chain-pair`): both are domains as in `IsConfigDomain` and `Y₂^∼ ⊂ Y₃`.  The configurations are
+formed on the parts of the domains in the set `Wp` (see `Core/ChainAtPair.lean`) and in the treated
+components, and the estimates of the links hold on `Y₃ ∩ (W' ∪ 𝒵)`, with the support `W'` of the links
+(`Label.linkSupport`); so the two parts of `Y₃` are the same.  For `Wp = W'` this holds for every domain, and for `Wp = W⁺`
+for a domain in `W' ∪ 𝒵`. -/
 structure AreConfigDomains (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (Wp : Finset (Site C.size))
     (Y₂ Y₃ : Finset (C.pi n ℓ.ord_le).Idx) : Prop where
   second : ℓ.IsConfigDomain 𝒳 Y₂
   first : ℓ.IsConfigDomain 𝒳 Y₃
   enlargeSites_subset : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
     (C.pi n ℓ.ord_le).unionSites Y₃
-  subset_union_treatedRegion : (C.pi n ℓ.ord_le).unionSites Y₃ ⊆ Wp ∪ ℓ.treatedRegion 𝒳
+  inter_union_treatedRegion : (C.pi n ℓ.ord_le).unionSites Y₃ ∩ (Wp ∪ ℓ.treatedRegion 𝒳) =
+    (C.pi n ℓ.ord_le).unionSites Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)
 
 namespace AreConfigDomains
 

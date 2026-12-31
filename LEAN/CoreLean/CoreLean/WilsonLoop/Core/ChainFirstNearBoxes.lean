@@ -101,7 +101,7 @@ theorem exists_norm_mul_inv_gauge_sub_one_le {r : ℝ} (hr : G.IsLogRadius r) (h
       {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
       {ν : FlowNumbers} {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {Z : ℓ.ChainCentre G} {t : ℝ},
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).HasCollar
-        ((C.pi n ℓ.ord_le).unionSites Y) →
+        ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) →
       IsReferenceField (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)) hG t
         (SupportField.restrict _ Z.base) → t ≤ c →
       (∀ x ∈ (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).X,
@@ -137,8 +137,10 @@ theorem exists_norm_mul_inv_gauge_sub_one_le {r : ℝ} (hr : G.IsLogRadius r) (h
   set F : GField G C.size := (SupportField.restrict 𝔖.X Z.base).extend 1 with hF
   have hΛu : (C.cells n ℓ.ord_le).IsUnion (ℓ.treatedBox P.toOperationParams X) :=
     (h𝒳 X hX).isUnion_treatedBox.of_dvd (C.cells_side_dvd_pi ℓ.ord_le)
-  have hΛY : ℓ.treatedBox P.toOperationParams X ⊆ (C.pi n ℓ.ord_le).unionSites Y :=
-    (h𝒳 X hX).treatedBox_subset_unionSites.trans (CubeGrid.unionSites_mono hXY)
+  have hΛZ : ℓ.treatedBox P.toOperationParams X ⊆ ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳 := fun _ hx ↦
+    mem_union_right _ (mem_treatedRegion.2 ⟨X, hX, (h𝒳 X hX).treatedBox_subset_unionSites hx⟩)
+  have hΛY : ℓ.treatedBox P.toOperationParams X ⊆ 𝔖.Y := subset_inter
+    ((h𝒳 X hX).treatedBox_subset_unionSites.trans (CubeGrid.unionSites_mono hXY)) hΛZ
   have hΛX : ℓ.treatedBox P.toOperationParams X ⊆ 𝔖.X := hΛY.trans 𝔖.Y_subset_X
   have ht : 0 ≤ t := (hU.unitGauge x (hΛY hx)).nonneg
   -- the point of `T^{(n)}` with `x` in its block
@@ -184,9 +186,9 @@ theorem exists_norm_mul_inv_gauge_sub_one_le {r : ℝ} (hr : G.IsLogRadius r) (h
     rw [bc, sc_firstSetting_D'_of_mem_treatedBox hX hXY (hyT hz)]
     refine (C.toScales.centre_cubeOf_cells n ℓ.ord_le _).symm.trans (congrArg _ ?_)
     exact CubeGrid.mem_sites.1 hz
-  obtain ⟨w, -, hw, hkw⟩ := hK.gauge_eq x (hΛY₂ hx) γ (hg x hx) (hKs.trans (by norm_num))
-  obtain ⟨w', -, hw', hkw'⟩ := hK.gauge_eq _ (hΛY₂ (hyT hcy)) γ (hg _ (hyT hcy))
-    (hKs.trans (by norm_num))
+  obtain ⟨w, -, hw, hkw⟩ := hK.gauge_eq x (mem_inter.2 ⟨hΛY₂ hx, hΛZ hx⟩) γ (hg x hx) (hKs.trans (by norm_num))
+  obtain ⟨w', -, hw', hkw'⟩ := hK.gauge_eq _ (mem_inter.2 ⟨hΛY₂ (hyT hcy), hΛZ (hyT hcy)⟩) γ
+    (hg _ (hyT hcy)) (hKs.trans (by norm_num))
   rw [hbc (CubeGrid.mem_sites_cubeOf x)] at hkw
   rw [hbc hcy] at hkw'
   have hQ := (hbox.close y hy).2
@@ -254,9 +256,10 @@ theorem exists_referenceData_eq_gauge_complexAverages {r : ℝ} (hr : G.IsLogRad
       {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ} {ν : FlowNumbers}
       {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
       {Zr : MinimiserCentre G C.toScales} {Z : ℓ.ChainCentre G} {Wp : Finset (Site C.size)},
-      (C.pi n ℓ.ord_le).unionSites Y ⊆ Wp ∪ ℓ.treatedRegion 𝒳 →
+      (C.pi n ℓ.ord_le).unionSites Y ∩ (Wp ∪ ℓ.treatedRegion 𝒳) =
+        (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) →
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).HasCollar
-        ((C.pi n ℓ.ord_le).unionSites Y) →
+        ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) →
       0 ≤ ν.a₀v → 0 ≤ Z.bound → Z.HasSmallPolydisc ν.a₀v c →
       ∀ {Cfl Cl e K₁ ϑ t τ₀ ς : ℝ} {B : FlowBase N C.toScales} {𝔄 y₃ : Form1 N C.size}
         {A : ℓ.ChainArguments N} {k₃ : Site C.size → GLN}
@@ -287,9 +290,14 @@ theorem exists_referenceData_eq_gauge_complexAverages {r : ℝ} (hr : G.IsLogRad
   have hbox := hF.boxPair X hX hXY
   have hbL := mem_layerBonds_newSeqOn_of_mem_bondsMeeting_treatedBox (h𝒳 := h𝒳)
     (𝔟 := 𝔫.toBoundaryParams) (hL := hL) hX hXY hb
+  have hs := Scales.mem_bondsWithin.1 (h𝒳.treatedBoxBonds_subset_bondsWithin_shrink hX hXY hb)
+  have hx := Scales.mem_bondsWithin.1
+    ((h𝒳 X hX).isFreeDataRegion.bondsMeeting_subset_bondsWithin hb)
+  have hz : (C.pi n ℓ.ord_le).unionSites X ⊆ ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳 := fun _ h ↦
+    mem_union_right _ (mem_treatedRegion.2 ⟨X, hX, h⟩)
   have hV := hav hCL hmT (CubeGrid.enlargeSites_unionSites_subset_iff.2 Subset.rfl) hYp hcol ha₀
     hBd hsm hF.isFirstConfig n ℓ.ord_le b hbL
-      (h𝒳.treatedBoxBonds_subset_bondsWithin_shrink hX hXY hb)
+      (Scales.mem_bondsWithin.2 ⟨mem_inter.2 ⟨hs.1, hz hx.1⟩, mem_inter.2 ⟨hs.2, hz hx.2⟩⟩)
   rw [pairBoxData_of_mem_treatedBoxBonds hX hb, hF.boxField_eq X hX hXY b hb,
     ← Scales.complexAverages_of_le _ ℓ.ord_le] at hV
   rw [hV]
@@ -342,9 +350,10 @@ theorem exists_isFirstConfigNearBoxes_of_separate_bounds {r : ℝ} (hr : G.IsLog
       {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ} {ν : FlowNumbers}
       {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
       {Zr : MinimiserCentre G C.toScales} {Z : ℓ.ChainCentre G} {Wp : Finset (Site C.size)},
-      𝔫.cubeTest.r = r → (C.pi n ℓ.ord_le).unionSites Y ⊆ Wp ∪ ℓ.treatedRegion 𝒳 →
+      𝔫.cubeTest.r = r → (C.pi n ℓ.ord_le).unionSites Y ∩ (Wp ∪ ℓ.treatedRegion 𝒳) =
+        (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) →
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).HasCollar
-        ((C.pi n ℓ.ord_le).unionSites Y) →
+        ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) →
       0 ≤ ν.a₀v → 0 ≤ Z.bound → Z.HasSmallPolydisc ν.a₀v a →
       ∀ {Cfl Cl e ϑ t τ₀ β tΛ ς : ℝ} {B : FlowBase N C.toScales} {𝔄 y₃ : Form1 N C.size}
         {A : ℓ.ChainArguments N} {k₃ : Site C.size → GLN} {W₀ : ComplexData N C.toScales}
@@ -402,8 +411,11 @@ theorem exists_isFirstConfigNearBoxes_of_separate_bounds {r : ℝ} (hr : G.IsLog
   refine ⟨fun X hX hXY ↦ ?_, fun X hX hXY ↦ ?_⟩
   · -- the transformation `P = k₃v⁻¹`
     have hΛY₂ := h𝒳.treatedBox_subset_unionSites_shrink hX hXY
-    have hΛY : ℓ.treatedBox P.toOperationParams X ⊆ (C.pi n ℓ.ord_le).unionSites Y :=
-      (h𝒳 X hX).treatedBox_subset_unionSites.trans (CubeGrid.unionSites_mono hXY)
+    have hΛY : ℓ.treatedBox P.toOperationParams X ⊆
+        (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).Y := subset_inter
+      ((h𝒳 X hX).treatedBox_subset_unionSites.trans (CubeGrid.unionSites_mono hXY)) fun _ hx ↦
+        mem_union_right _
+          (mem_treatedRegion.2 ⟨X, hX, (h𝒳 X hX).treatedBox_subset_unionSites hx⟩)
     have H := hin hCL hmT hshrink hYp hcol ha₀ hBd (hsm.mono (min_le_left _ _)) hF.isFirstConfig
       hF.isFirstFrame hF.isFlowBase hX hXY hΛY₂ (hF.boxPair X hX hXY) (hF.boxField_eq X hX hXY)
         (hv.isBoxFrame X hX hXY) (hv.exists_eq X hX hXY) (by positivity) hς₀ hτ₀ hϑ htΛ (by
@@ -429,7 +441,7 @@ theorem exists_isFirstConfigNearBoxes_of_separate_bounds {r : ℝ} (hr : G.IsLog
     refine ⟨fun x ↦ k₃ x * (v x)⁻¹, frameForm C.toScales v y₃ B.form A₀,
       fun x hx ↦ ⟨hmem _ ?_ ((hPn x hx).trans_lt (by linarith)), hPn x hx⟩,
       fun b hb ↦ ⟨(H.form_le b hb).1, (H.form_le b hb).2.trans ?_⟩, fun b hb ↦ ?_⟩
-    · exact mul_mem (sup_comm G.carrier G.complexified ▸ hF.isFirstConfig.gauge_mem x (hΛY hx))
+    · exact mul_mem (sup_comm G.carrier G.complexified ▸ hF.isFirstConfig.gauge_mem x)
         (Subgroup.mem_sup_right (inv_mem (hv.gauge_mem x)))
     · calc _ ≤ 4 * (K₁ + 3) * ς := by linarith
         _ ≤ _ := by gcongr
@@ -458,9 +470,10 @@ theorem exists_isFirstConfigNearBoxes {r : ℝ} (hr : G.IsLogRadius r) (hG : G.L
       {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ} {ν : FlowNumbers}
       {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
       {Zr : MinimiserCentre G C.toScales} {Z : ℓ.ChainCentre G} {Wp : Finset (Site C.size)},
-      𝔫.cubeTest.r = r → (C.pi n ℓ.ord_le).unionSites Y ⊆ Wp ∪ ℓ.treatedRegion 𝒳 →
+      𝔫.cubeTest.r = r → (C.pi n ℓ.ord_le).unionSites Y ∩ (Wp ∪ ℓ.treatedRegion 𝒳) =
+        (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) →
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).HasCollar
-        ((C.pi n ℓ.ord_le).unionSites Y) →
+        ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) →
       0 ≤ ν.a₀v → 0 ≤ Z.bound → Z.HasSmallPolydisc ν.a₀v a →
       ∀ {Cfl Cl e ϑ t τ₀ β tΛ ς : ℝ} {B : FlowBase N C.toScales} {𝔄 y₃ : Form1 N C.size}
         {A : ℓ.ChainArguments N} {k₃ : Site C.size → GLN} {W₀ : ComplexData N C.toScales}

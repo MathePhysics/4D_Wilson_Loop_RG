@@ -154,25 +154,27 @@ theorem argumentForm (L : S.SecondLink) {v : ℝ} (hv : v ∈ Set.Icc (-1 : ℝ)
   have hmar := hg.outerStageMargins (D := S.D) hst
   obtain ⟨𝔖, h𝔖⟩ : ∃ 𝔖, 𝔖 = S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃ := ⟨_, rfl⟩
   have h₂₃ : S.Y₂ ⊆ S.Y₃ := ((C.pi S.n S.ℓ.ord_le).subset_enlargeSites 1 S.Y₂).trans hD₂₃
-  have hY₁ {x : Site C.size} (hx : x ∈ S.A.Y₁) : x ∈ 𝔖.Y := h𝔖 ▸ h₂₃ (hD₁₂ hx)
   have hnb {x : Site C.size} (hx : x ∈ S.A.outerReadingSet) (μ : Fin 4) : x ∈ S.outerSites ∧ x + unit _ μ ∈ S.outerSites := by
     have h := mem_bondsIn.1 ((hmar x hx).1 μ)
     rw [← hD₁] at h
     exact h
   have hos {x : Site C.size} (hx : x ∈ S.outerSites) : x ∈ S.A.Y₁ := hD₁ ▸ (mem_inter.1 hx).1
-  have hT {x : Site C.size} (hx : x ∈ S.outerSites) : x ∈ S.setting₂.X := S.setting₂.Y_subset_X (mem_sdiff.2 ⟨hD₁₂ (hos hx), mem_compl.1 (mem_inter.1 (mem_inter.1 hx).2).1⟩)
+  have hY₁ {x : Site C.size} (hx : x ∈ S.outerSites) : x ∈ 𝔖.Y := by
+    rw [h𝔖]
+    exact mem_inter.2 ⟨h₂₃ (hD₁₂ (hos hx)), mem_union_left _ (mem_inter.1 (mem_inter.1 hx).2).2⟩
+  have hT {x : Site C.size} (hx : x ∈ S.outerSites) : x ∈ S.setting₂.X := S.setting₂.Y_subset_X (mem_inter.2 ⟨mem_sdiff.2 ⟨hD₁₂ (hos hx), mem_compl.1 (mem_inter.1 (mem_inter.1 hx).2).1⟩, (mem_inter.1 (mem_inter.1 hx).2).2⟩)
   constructor
   · intro b hb
     have hb' := mem_bondsIn.1 hb
-    exact (L.near v hv).self_of_nhds.2.1.move_mem b (mem_bondsIn.2 ⟨𝔖.Y_subset_X (hY₁ (hos (hnb hb'.1 0).1)) |> (h𝔖 ▸ ·), 𝔖.Y_subset_X (hY₁ (hos (hnb hb'.2 0).1)) |> (h𝔖 ▸ ·)⟩)
+    exact (L.near v hv).self_of_nhds.2.1.move_mem b (mem_bondsIn.2 ⟨𝔖.Y_subset_X (hY₁ (hnb hb'.1 0).1) |> (h𝔖 ▸ ·), 𝔖.Y_subset_X (hY₁ (hnb hb'.2 0).1) |> (h𝔖 ▸ ·)⟩)
   · intro x hx
-    have hxY : x ∈ 𝔖.Y := hY₁ (hos (hnb hx 0).1)
+    have hxY : x ∈ 𝔖.Y := hY₁ (hnb hx 0).1
     have h := (L.profile v hv).move_le x (h𝔖 ▸ 𝔖.Y_subset_plusSites hxY)
     -- the background
     have hU : EqOnBondsIn S.outerSites ((SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).X S.centre.base).extend 1).toConfig S.realField := by
       intro b hb
       have hb' := mem_bondsIn.1 hb
-      have h₁ : b ∈ bondsIn (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).X := mem_bondsIn.2 ⟨h𝔖 ▸ 𝔖.Y_subset_X (hY₁ (hos hb'.1)), h𝔖 ▸ 𝔖.Y_subset_X (hY₁ (hos hb'.2))⟩
+      have h₁ : b ∈ bondsIn (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).X := mem_bondsIn.2 ⟨h𝔖 ▸ 𝔖.Y_subset_X (hY₁ hb'.1), h𝔖 ▸ 𝔖.Y_subset_X (hY₁ hb'.2)⟩
       have h₂ : b ∈ bondsIn S.setting₂.X := mem_bondsIn.2 ⟨hT hb'.1, hT hb'.2⟩
       exact (SupportField.eqOnBondsIn_toConfig_extend_restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).X S.centre.base 1 b h₁).trans (SupportField.eqOnBondsIn_toConfig_extend_restrict S.setting₂.X S.centre.base 1 b h₂).symm
     rw [unitNorm_congr hU (hnb hx 0).1 fun μ ↦ (hnb hx μ).2] at h

@@ -104,17 +104,18 @@ variable [CompactSpace G.carrier] [NeZero N] {hL : 28 ≤ C.L} {𝔫 : StageNumb
   {k₃ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {x : Site C.size}
 
 omit [CompactSpace G.carrier] in
-/-- **`‖Ad_{k₃(x)}^{±1}‖ ≤ 2` on `Y₂`** (Core, the proof of `prop:second-configuration`), where the
+/-- **`‖Ad_{k₃(x)}^{±1}‖ ≤ 2` on `Y₂ ∩ (W' ∪ 𝒵)`** (Core, the proof of `prop:second-configuration`), where the
 transformation of the base is close to `1`. -/
 theorem IsFirstFrame.norm_Ad_le (hK : h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z K τ₀ s B h₀ y₃ k₃)
-    (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y₂) (hγ : ‖(B.gauge x : Mat) - 1‖ ≤ γ)
+    (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳))
+    (hγ : ‖(B.gauge x : Mat) - 1‖ ≤ γ)
     (hs : K * (s + γ) ≤ 1 / 4) (X : Mat) :
     ‖Ad (k₃ x) X‖ ≤ 2 * ‖X‖ ∧ ‖Ad (k₃ x)⁻¹ X‖ ≤ 2 * ‖X‖ := by
   obtain ⟨w, -, hw, hk⟩ := hK.gauge_eq x hx γ hγ (hs.trans (by norm_num))
   rw [hk]
   exact norm_Ad_mul_le_two (hw.trans hs) (h𝒳.glueTransform_mem _) X
 
-/-- **`prop:second-configuration`(iii)** (Core): on `Y₂` the transformation `h` of the second link
+/-- **`prop:second-configuration`(iii)** (Core): on `Y₂ ∩ (W' ∪ 𝒵)` the transformation `h` of the second link
 is `eh₀` with values of `e` in `G^c` and `‖e - 1‖ ≤ 2ϑ + K(s + γ)`, where `ϑ` bounds the
 transformations `u₀[𝐔]` of the boxes and `γ` the transformation of the base at the site. -/
 theorem IsFirstFrame.exists_secondTransform_eq
@@ -124,7 +125,8 @@ theorem IsFirstFrame.exists_secondTransform_eq
     {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {U : Config N C.size}
     (hbox : ∀ X (hX : X ∈ 𝒳), X ⊆ Y₂ → (h𝒳 X hX).BoxPairProperty hL 𝔫 (R X) s₀ (z X)
       (C.complexAverages U n) ϑ) (hϑ : 0 ≤ ϑ) (v : Site C.size → GLN)
-    (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y₂) (hγ : ‖(B.gauge x : Mat) - 1‖ ≤ γ)
+    (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳))
+    (hγ : ‖(B.gauge x : Mat) - 1‖ ≤ γ)
     (hs : K * (s + γ) ≤ 1) :
     ∃ w ∈ G.complexified, ‖(w : Mat) - 1‖ ≤ 2 * ϑ + K * (s + γ) ∧
       ℓ.secondTransform P.toOperationParams 𝒳 (ℓ.referenceTransform P 𝒳 𝔫 R s₀ z U) k₃ v x =
@@ -138,7 +140,7 @@ theorem IsFirstFrame.exists_secondTransform_eq
         ‖(ℓ.referenceTransform P 𝒳 𝔫 R s₀ z U x : Mat) - 1‖ ≤ ϑ :=
       h𝒳.glueTransform_induction (p := fun g ↦ g ∈ G.complexified ∧ ‖(g : Mat) - 1‖ ≤ ϑ)
         ⟨one_mem _, by simpa using hϑ⟩ fun X hX hxX ↦
-          have h := hbox X hX (subset_of_mem_unionSites (ℓ := ℓ) hY hX hxX hx)
+          have h := hbox X hX (subset_of_mem_unionSites (ℓ := ℓ) hY hX hxX (mem_inter.1 hx).1)
           ⟨h.gauge_mem _, h.norm_gauge_sub_one_le _⟩
     refine ⟨_, mul_mem hu hw, ?_, by rw [hk, mul_assoc]⟩
     have hw₂ := norm_le_one_add_of_norm_sub_one_le (R := Mat) (by simp) (hwn.trans hs)

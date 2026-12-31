@@ -177,15 +177,15 @@ structure OperationSetting (G : GaugeGroup N) [CompactSpace G.carrier] {B : Oper
 of its data, with the radius `C_dε` and the bound `B₆`. -/
 structure Label.TermPieceChain.IsRealCentre {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N} [CompactSpace G.carrier] {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (A : TermPieceChain ℓ G P 𝒳) (Kd : BackgroundFieldNumbers) (ε : ℝ)
     (D : ℓ.ChainDomains) (Z : ℓ.ChainCentre G) : Prop where
-  isChainCentre : A.h𝒳.IsChainCentre A.𝔫.toBoundaryParams A.hL ℓ.supportPlus D.Y₁ ((C.pi n ℓ.ord_le).unionSites D.Y₂) ((C.pi n ℓ.ord_le).unionSites D.Y₃) Z
-  regular₃ : IsRegularData A.𝔫.cubeTest.hr (A.h𝒳.newSeqOn A.𝔫.toBoundaryParams A.hL ((C.pi n ℓ.ord_le).unionSites D.Y₃)) ((C.pi n ℓ.ord_le).unionSites D.Y₃ ∩ (ℓ.supportPlus ∪ ℓ.treatedRegion 𝒳)) (A.h𝒳.firstLink A.𝔫.toBoundaryParams A.hL Z).data ε
-  centre₃ : (A.h𝒳.newSeqOn A.𝔫.toBoundaryParams A.hL ((C.pi n ℓ.ord_le).unionSites D.Y₃)).IsCentreAt A.𝔫.cubeTest.hr A.𝔫.cubeTest.hG ((C.pi n ℓ.ord_le).unionSites D.Y₃ ∩ (ℓ.supportPlus ∪ ℓ.treatedRegion 𝒳)) A.𝔫.cubeTest.a₀v A.𝔫.cubeTest.a₁v Kd ε
+  isChainCentre : A.h𝒳.IsChainCentre A.𝔫.toBoundaryParams A.hL ℓ.linkSupport D.Y₁ ((C.pi n ℓ.ord_le).unionSites D.Y₂) ((C.pi n ℓ.ord_le).unionSites D.Y₃) Z
+  regular₃ : IsRegularData A.𝔫.cubeTest.hr (A.h𝒳.newSeqOn A.𝔫.toBoundaryParams A.hL ((C.pi n ℓ.ord_le).unionSites D.Y₃)) ((C.pi n ℓ.ord_le).unionSites D.Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) (A.h𝒳.firstLink A.𝔫.toBoundaryParams A.hL Z).data ε
+  centre₃ : (A.h𝒳.newSeqOn A.𝔫.toBoundaryParams A.hL ((C.pi n ℓ.ord_le).unionSites D.Y₃)).IsCentreAt A.𝔫.cubeTest.hr A.𝔫.cubeTest.hG ((C.pi n ℓ.ord_le).unionSites D.Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) A.𝔫.cubeTest.a₀v A.𝔫.cubeTest.a₁v Kd ε
     (A.h𝒳.firstLink A.𝔫.toBoundaryParams A.hL Z).data (A.h𝒳.firstLink A.𝔫.toBoundaryParams A.hL Z)
-  regular₂ : IsRegularData A.𝔫.cubeTest.hr (A.h𝒳.outerSeqOn A.𝔫.toBoundaryParams A.hL ((C.pi n ℓ.ord_le).unionSites D.Y₂)) ((C.pi n ℓ.ord_le).unionSites D.Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus)) (A.h𝒳.secondLink A.𝔫.toBoundaryParams A.hL Z).data ε
-  centre₂ : (A.h𝒳.outerSeqOn A.𝔫.toBoundaryParams A.hL ((C.pi n ℓ.ord_le).unionSites D.Y₂)).IsCentreAt A.𝔫.cubeTest.hr A.𝔫.cubeTest.hG ((C.pi n ℓ.ord_le).unionSites D.Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus)) A.𝔫.cubeTest.a₀v A.𝔫.cubeTest.a₁v Kd ε
+  regular₂ : IsRegularData A.𝔫.cubeTest.hr (A.h𝒳.outerSeqOn A.𝔫.toBoundaryParams A.hL ((C.pi n ℓ.ord_le).unionSites D.Y₂)) ((C.pi n ℓ.ord_le).unionSites D.Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.linkSupport)) (A.h𝒳.secondLink A.𝔫.toBoundaryParams A.hL Z).data ε
+  centre₂ : (A.h𝒳.outerSeqOn A.𝔫.toBoundaryParams A.hL ((C.pi n ℓ.ord_le).unionSites D.Y₂)).IsCentreAt A.𝔫.cubeTest.hr A.𝔫.cubeTest.hG ((C.pi n ℓ.ord_le).unionSites D.Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.linkSupport)) A.𝔫.cubeTest.a₀v A.𝔫.cubeTest.a₁v Kd ε
     (A.h𝒳.secondLink A.𝔫.toBoundaryParams A.hL Z).data (A.h𝒳.secondLink A.𝔫.toBoundaryParams A.hL Z)
-  regular₁ : IsRegularData A.𝔫.cubeTest.hr (ℓ.labelSeqOn A.𝔫.toBoundaryParams D.Y₁) (D.Y₁ ∩ ℓ.supportPlus) (ℓ.thirdLink P.toOperationParams 𝒳 A.𝔫.toBoundaryParams D.Y₁ Z).data ε
-  centre₁ : (ℓ.labelSeqOn A.𝔫.toBoundaryParams D.Y₁).IsCentreAt A.𝔫.cubeTest.hr A.𝔫.cubeTest.hG (D.Y₁ ∩ ℓ.supportPlus) A.𝔫.cubeTest.a₀v A.𝔫.cubeTest.a₁v Kd ε (ℓ.thirdLink P.toOperationParams 𝒳 A.𝔫.toBoundaryParams D.Y₁ Z).data (ℓ.thirdLink P.toOperationParams 𝒳 A.𝔫.toBoundaryParams D.Y₁ Z)
+  regular₁ : IsRegularData A.𝔫.cubeTest.hr (ℓ.labelSeqOn A.𝔫.toBoundaryParams D.Y₁) (D.Y₁ ∩ ℓ.linkSupport) (ℓ.thirdLink P.toOperationParams 𝒳 A.𝔫.toBoundaryParams D.Y₁ Z).data ε
+  centre₁ : (ℓ.labelSeqOn A.𝔫.toBoundaryParams D.Y₁).IsCentreAt A.𝔫.cubeTest.hr A.𝔫.cubeTest.hG (D.Y₁ ∩ ℓ.linkSupport) A.𝔫.cubeTest.a₀v A.𝔫.cubeTest.a₁v Kd ε (ℓ.thirdLink P.toOperationParams 𝒳 A.𝔫.toBoundaryParams D.Y₁ Z).data (ℓ.thirdLink P.toOperationParams 𝒳 A.𝔫.toBoundaryParams D.Y₁ Z)
 
 /-- **The fields of a treated component at a point of the operation** (Core, `def:box-fluctuation`(iv), (v), `def:label-data`, `def:chain-pair`(i)): the fields are those of the new background, with the old data in the gauge `v` of the boxes, and the centres of
 the stages of the component are those at the new background. Outside this gauge the field of the box is not small. -/
@@ -219,7 +219,9 @@ structure OperationFamily (G : GaugeGroup N) [CompactSpace G.carrier] {B : Opera
   hv : Φ.IsPointFamily A 𝒟 (Real.exp K.κ₁) K.ν K.m (flowGaugeRadius B.hr B.hG B.L) K.cb (fun j ↦ K.Cς * a.ε j) t₀ τ₀ e₃ ς p Pz Fz v
   hpj : p.j = n
   hpΩ : ∀ i, p.Ω i = C.toScales.toTorus ((A.h𝒳.chainNewSeq A.hL).Ω i)
-  hpX : p.X = C.toScales.toTorus ((C.pi n t.1.label.ord_le).unionSites Yp)
+  /-- The pair is a pair on `Y ∩ W` with the treated components in `Y` (Core, `def:label`), and it is continued by its gauge field. -/
+  hpX : p.X = C.toScales.toTorus ((C.pi n t.1.label.ord_le).unionSites Yp ∩ (t.1.label.support ∪ t.1.label.treatedRegion ξ.treated))
+  hpoff : ∀ z, ∀ b ∉ bondsIn ((C.pi n t.1.label.ord_le).unionSites Yp ∩ (t.1.label.support ∪ t.1.label.treatedRegion ξ.treated)), (v z).F.pairConfig b.1 b.2 = (A.centre.chainOf ξ.treated (v Complex.I).f).base.toConfig b.1 b.2
   hpU : p.U = (A.centre.chainOf ξ.treated (v Complex.I).f).base.toConfig.cast Φ.D₀.size_eq_N0
   /-- The real centre is the chain of an operation. -/
   hcentre : ∀ D ∈ 𝒟, A.IsRealCentre K.nb.Kd K.nb.ε D (A.centre.chainOf ξ.treated (v Complex.I).f) ∧

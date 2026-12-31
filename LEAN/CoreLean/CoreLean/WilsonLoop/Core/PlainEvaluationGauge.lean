@@ -94,13 +94,13 @@ on any part of the support outside the treated components. -/
 theorem Label.plainCutSmooth (hL : 28 ≤ C.L) {Y T : Finset (Site C.size)}
     {V U M M' : Config N C.size} {A : Form1 N C.size} {p : Site C.size → ℝ}
     {w : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-    (hT : T ⊆ (Y ∩ ℓ.supportPlus) \ ℓ.treatedRegion 𝒳)
+    (hT : T ⊆ (Y ∩ ℓ.linkSupport) \ ℓ.treatedRegion 𝒳)
     (h : (ℓ.labelSeqOn 𝔟 (ℓ.plainCut 𝒳 Y)).IsSmoothLayerMove G
-      (ℓ.plainCut 𝒳 Y ∩ ℓ.supportPlus) M p A w M')
-    (hp : EqOnBondsIn (ℓ.plainCut 𝒳 Y ∩ ℓ.supportPlus) V M)
-    (ha : EqOnBondsIn (ℓ.plainCut 𝒳 Y ∩ ℓ.supportPlus) U M') :
+      (ℓ.plainCut 𝒳 Y ∩ ℓ.linkSupport) M p A w M')
+    (hp : EqOnBondsIn (ℓ.plainCut 𝒳 Y ∩ ℓ.linkSupport) V M)
+    (ha : EqOnBondsIn (ℓ.plainCut 𝒳 Y ∩ ℓ.linkSupport) U M') :
     (ℓ.labelSeqOn 𝔟 Y).IsSmoothLayerMove G T V p A w U := by
-  have ht : T ⊆ ℓ.plainCut 𝒳 Y ∩ ℓ.supportPlus := by
+  have ht : T ⊆ ℓ.plainCut 𝒳 Y ∩ ℓ.linkSupport := by
     intro x hx
     obtain ⟨hy, hn⟩ := mem_sdiff.1 (hT hx)
     refine mem_inter.2 ⟨?_, (mem_inter.1 hy).2⟩

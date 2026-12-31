@@ -86,13 +86,7 @@ theorem exists_gauge_eq_expU_mul (G : GaugeGroup N) [CompactSpace G.carrier] :
       ∃ l ∈ G.lieC, ‖l‖ ≤ 4 * (C₂₈ * ς + b) ∧ k₂ x = expU (Complex.I • l) * h𝒳.secondReference 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y) h₀ v (bc (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).D'.toDomSeq x) := by
   obtain ⟨r₀, hr₀, H₀⟩ := G.exists_expU_mul_of_near
   refine ⟨r₀, hr₀, fun {C n ℓ P 𝒳 h𝒳 hL 𝔫 ν Y Y₂ Zr₂ Z Wp Cfl Cl er C₂₈ ϑcol ϑf ϑ cg t τ₀ ς Cβ B 𝔄 A₀ y₃ y₂ 𝒜 A h₀ v u₀ k₃ h υ g₂ k₂ θ χ₂ J E} H hk₂ {x} hx hfar {b} hb hs ↦ ?_⟩
-  have hbY : bc (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).D'.toDomSeq x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ := by
-    by_contra hc
-    have h₂ := hfar _ hc
-    have h₃ := (dinf_bc_lt (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).D'.toDomSeq x).le.trans (Nat.pow_le_pow_right C.L_pos (sc_secondSetting_le (h𝒳 := h𝒳) (𝔫 := 𝔫) (hL := hL) ((C.pi n ℓ.ord_le).unionSites Y₂) x))
-    change dinf x _ ≤ C.L ^ n at h₃
-    omega
-  obtain ⟨w, hw, hwn, hwe⟩ := H.source.transform _ hbY
+  obtain ⟨w, hw, hwn, hwe⟩ := H.source.transform _ (bc_secondSetting_mem hx)
   obtain ⟨l, hl, hl₁, he⟩ := H₀ hw (H.collarFlow.gauge_mem x hx) (H.source.reference_mem _) hwn hb hs
   exact ⟨l, hl, hl₁, by rw [hk₂, boundaryFactor_eq_one H.chainLink hx hfar, mul_one, hwe, he]⟩
 

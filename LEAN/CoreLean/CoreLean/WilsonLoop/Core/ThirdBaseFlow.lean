@@ -38,7 +38,7 @@ sequence. The collar flow is that of the second configuration. -/
 theorem Label.AreSmallOld.isFormedBase_of_thirdComparison
     (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L)
     (hMc : 1 ≤ 𝔟.eMc) {Y₁ Y₂ X : Finset (Site C.size)} (hY : Y₁ ⊆ Y₂)
-    (hX : X ⊆ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))
+    (hX : X ⊆ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))
     {j : ℕ} {Λ : ℕ → Finset (Site C.size)}
     (hΛ : ∀ l ≤ j, Λ l ⊆ (h𝒳.commonSeqOn 𝔟 hL Y₁).Ω l)
     {nb : BaseNumbers} {U : GField G C.size} {W c₁ : Config N C.size}
@@ -70,7 +70,7 @@ theorem Label.AreSmallOld.isFormedBase_of_thirdComparison
   have hsub : X ⊆ 𝔖₂.Y := by
     intro x hx
     obtain ⟨hx₁, hx₂⟩ := mem_inter.1 (hX hx)
-    exact mem_sdiff.2 ⟨hY hx₁, mem_compl.1 (mem_inter.1 hx₂).1⟩
+    exact mem_inter.2 ⟨mem_sdiff.2 ⟨hY hx₁, mem_compl.1 (mem_inter.1 hx₂).1⟩, (mem_inter.1 hx₂).2⟩
   have hP : C.L ≤ 27 * C.L ^ C.eM := by have := C.two_mul_L_le_mul_pow_eM; omega
   have hM : 4 * C.L ≤ 27 * C.L ^ 𝔟.eMc := C.mul_L_le_mul_pow (by norm_num) hMc
   obtain ⟨A, hA⟩ := hcomp.exists_thirdBaseRep he U.isGField_toConfig hB hsub hP hM

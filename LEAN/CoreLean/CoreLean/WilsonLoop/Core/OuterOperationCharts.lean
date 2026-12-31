@@ -35,13 +35,13 @@ open OperationFamily
 
 /-- **The charts of the family** (Core, `def:chain-pair`, `lem:third-exists`): the data of the second and the third link are moves of those of the centres, and the second configuration has charts over the gauge field of the centre. -/
 theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ L : S.SecondLink,
-    ∀ Ω : ℕ → Set (Tor (ellT S.Φ.D₀.toSeqDom.L S.Φ.D₀.toSeqDom.mT)), (∀ i, Ω i = C.toScales.toTorus (S.ℓ.Ω i)) → ∀ TX : Set (Tor (ellT S.Φ.D₀.toSeqDom.L S.Φ.D₀.toSeqDom.mT)), TX = C.toScales.toTorus S.setting₂.X → ∃ (U₀ : GField G C.size) (Bf : ℂ → Form1 N C.size),
+    ∀ Ω : ℕ → Set (Tor (ellT S.Φ.D₀.toSeqDom.L S.Φ.D₀.toSeqDom.mT)), (∀ i, Ω i = C.toScales.toTorus (S.ℓ.Ω i)) → ∀ TX : Set (Tor (ellT S.Φ.D₀.toSeqDom.L S.Φ.D₀.toSeqDom.mT)), TX = C.toScales.toTorus S.pairSites₂ → ∃ (U₀ : GField G C.size) (Bf : ℂ → Form1 N C.size),
       (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C.k), G.IsMoveOn (S.seq.layerBonds i hi ∩ C.bondsWithin i hi S.sites) (S.link.data.toComplex i) (ϑ K) (S.ℓ.toDomainSeq.linkData (S.centre.pairLabelData S.ops S.ξ.treated (S.args (y * Complex.I)) S.D.Y₁) (S.args (y * Complex.I)).form₁ (S.config₂ (y * Complex.I)) i)) ∧
-      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C.k), G.IsMoveOn ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).layerBonds i hi ∩ C.bondsWithin i hi (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.supportPlus))) ((S.A.h𝒳.secondLink S.A.𝔫.toBoundaryParams S.A.hL S.centre).data.toComplex i) (ϑ K) (outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.ℓ.pairCutData S.ops S.ξ.treated (S.args (y * Complex.I)).cutReference (S.args (y * Complex.I)).config) (S.args (y * Complex.I)).form₂ (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.supportPlus S.Y₃ S.centre (S.args (y * Complex.I))) i)) ∧
+      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C.k), G.IsMoveOn ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).layerBonds i hi ∩ C.bondsWithin i hi (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport))) ((S.A.h𝒳.secondLink S.A.𝔫.toBoundaryParams S.A.hL S.centre).data.toComplex i) (ϑ K) (outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.ℓ.pairCutData S.ops S.ξ.treated (S.args (y * Complex.I)).cutReference (S.args (y * Complex.I)).config) (S.args (y * Complex.I)).form₂ (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre (S.args (y * Complex.I))) i)) ∧
       (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C.k), ∀ b ∈ S.seq.layerBonds i hi ∩ C.bondsWithin i hi S.sites, b ∈ S.ℓ.toDomainSeq.layerBonds i hi → AnalyticAt ℂ (fun z ↦ (S.centre.pairLabelData S.ops S.ξ.treated (S.args z) S.D.Y₁ i b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) ∧
       (∀ᶠ x : ℝ in 𝓝 0, ∀ i (hi : i ≤ C.k), ∀ b ∈ S.seq.layerBonds i hi ∩ C.bondsWithin i hi S.sites, b ∈ S.ℓ.toDomainSeq.layerBonds i hi → S.centre.pairLabelData S.ops S.ξ.treated (S.args x) S.D.Y₁ i b.1 b.2 ∈ G.carrier) ∧
       (S.ℓ.toDomainSeq.IsFamilyMoveOn G Q.rF S.outerSites U₀ Bf (fun z ↦ (S.args z).form₁) L.k₂ S.config₂) ∧
-      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C.k), ∀ b ∈ S.seq.layerBonds i hi ∩ C.bondsWithin i hi S.sites, C.PlaqLeOnBlocks hi b S.centre.base (ϑ K) ∧ (b ∉ S.ℓ.toDomainSeq.layerBonds i hi → ∃ u : Site C.size → G.carrier, IsBaseStepChart (S := C.toScales) hi b S.centre.base u S.centre.field₂.toConfig (ϑ K) ∧ IsBaseStepChart (S := C.toScales) hi b S.centre.base u (S.ℓ.toDomainSeq.gaugedMove (S.args (y * Complex.I)).form₁ (S.config₂ (y * Complex.I))) (ϑ K)) ∧ (b ∈ S.ℓ.toDomainSeq.layerBonds i hi → b ∉ C.bondsMeeting i hi (S.ℓ.chainNbhd S.ops (S.ℓ.componentsIn S.ξ.treated S.D.Y₁) 1) → (∀ X ∈ S.ℓ.componentsIn S.ξ.treated S.D.Y₁, b ∈ C.bondsWithin i hi (S.ℓ.componentInterior X) → G.IsMoveOn {b} ((S.centre.labelData X).toComplex i) (ϑ K) ((S.args (y * Complex.I)).labelData X i)) ∧ ((∀ X ∈ S.ℓ.componentsIn S.ξ.treated S.D.Y₁, b ∉ C.bondsWithin i hi (S.ℓ.componentInterior X)) → EqOnBondsIn (C.bondCells hi b) (S.args (y * Complex.I)).config (L.argument (y * Complex.I)) ∧ EqOnBondsIn (C.bondCells hi b) S.centre.base.toConfig S.realField ∧ ∀ a ∈ bondsIn (C.bondCells hi b), a.2.cast S.Φ.D₀.size_eq_N0 ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet S.Φ.D₀.toSeqDom TX) a.1 ∧ ∃ m, InLayer S.Φ.D₀.toSeqDom S.p.Ω S.n m (a.2.cast S.Φ.D₀.size_eq_N0) ∧ i ≤ m + 1))) := by
+      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C.k), ∀ b ∈ S.seq.layerBonds i hi ∩ C.bondsWithin i hi S.sites, C.PlaqLeOnBlocks hi b S.centre.base (ϑ K) ∧ (b ∉ S.ℓ.toDomainSeq.layerBonds i hi → ∃ u : Site C.size → G.carrier, IsBaseStepChart (S := C.toScales) hi b S.centre.base u S.centre.field₂.toConfig (ϑ K) ∧ IsBaseStepChart (S := C.toScales) hi b S.centre.base u (S.ℓ.toDomainSeq.gaugedMove (S.args (y * Complex.I)).form₁ (S.config₂ (y * Complex.I))) (ϑ K)) ∧ (b ∈ S.ℓ.toDomainSeq.layerBonds i hi → b ∉ C.bondsMeeting i hi (S.ℓ.chainNbhd S.ops (S.ℓ.componentsIn S.ξ.treated S.D.Y₁) 1) → (∀ X ∈ S.ℓ.componentsIn S.ξ.treated S.D.Y₁, b ∈ C.bondsWithin i hi (S.ℓ.componentInterior X) → G.IsMoveOn {b} ((S.centre.labelData X).toComplex i) (ϑ K) ((S.args (y * Complex.I)).labelData X i)) ∧ ((∀ X ∈ S.ℓ.componentsIn S.ξ.treated S.D.Y₁, b ∉ C.bondsWithin i hi (S.ℓ.componentInterior X)) → EqOnBondsIn (C.bondCells hi b) (S.args (y * Complex.I)).config (L.argument (y * Complex.I)) ∧ EqOnBondsIn (C.bondCells hi b) S.centre.base.toConfig S.realField ∧ ∀ a ∈ bondsIn (C.bondCells hi b), (a.2.cast S.Φ.D₀.size_eq_N0 ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet S.Φ.D₀.toSeqDom TX) a.1 ∧ ∃ m, InLayer S.Φ.D₀.toSeqDom S.p.Ω S.n m (a.2.cast S.Φ.D₀.size_eq_N0) ∧ i ≤ m + 1) ∨ L.argument (y * Complex.I) a.1 a.2 = S.realField a.1 a.2))) := by
   -- the constants
   obtain ⟨c₁, K₁, hc₁, hK₁, H₂⟩ := Label.AreSmallOld.exists_isMoveOn_secondLink B.hr B.hG B.L
   obtain ⟨c₂, K₂, hc₂, hK₂, H₃⟩ := Label.AreSmallOld.exists_isMoveOn_thirdLink B.hr B.hG B.L
@@ -50,7 +50,7 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
   have hK₁' : 0 < K₁ := one_pos.trans_le hK₁
   have hK₂' : 0 < K₂ := one_pos.trans_le hK₂
   have hBL : (0 : ℝ) ≤ B.L := Nat.cast_nonneg _
-  choose D hD hbd using fun K : OperationConstants G B ↦ Label.AreSmallOld.exists_secondOutput_bounds (G := G) (Cfl := K.m.Cfl) (Cl := K.m.Cl) (C₂₈ := K.m.C₂₈) (cg := K.m.cg) K.hcol.nonneg K.hlink.nonneg K.hm.2.2 K.hm.1
+  choose D hD hbd using fun K : OperationConstants G B ↦ Label.AreSmallOld.exists_secondOutput_bounds (G := G) (Cfl := K.m.Cfl) (Cl := K.m.Cl) (C₂₈ := K.m.C₂₈) (cg := K.m.cg) (F := K.ν.boundFactor B.L K.m.Cfl) K.hcol.nonneg K.hlink.nonneg K.hm.2.2 K.hm.1 (FlowNumbers.boundFactor_nonneg K.hcol.nonneg)
   obtain ⟨M, hM₀, hMe⟩ : ∃ M : OperationConstants G B → ℝ, (∀ K, 0 ≤ M K) ∧ ∀ K, M K = (B.L : ℝ) ^ K.e := ⟨_, fun K ↦ pow_nonneg hBL _, fun _ ↦ rfl⟩
   have hD₀ (K) : 0 ≤ D K := zero_le_one.trans (hD K)
   obtain ⟨Λ, hΛ⟩ : ∃ Λ : OperationConstants G B → ℝ, ∀ K, Λ K = 41 + 22 * (D K * M K) + (B.L : ℝ) ^ 2 + 2 * (B.L * K.m.C₂₈) + 4 * K.m.C₂₈ + 2 * (K.m.C₂₈ * M K) + 41 * B.L := ⟨_, fun _ ↦ rfl⟩
@@ -140,10 +140,11 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
   have hY₁₂ : S.D.Y₁ ⊆ S.Y₂ := by rw [hD₁]; exact hD₁₂
   obtain ⟨heMc, G₁, G₂, G₃, G₄, G₅⟩ := h𝔫.linkDomains hM hL S.A.h𝒳 (P := S.ops) (Y₁ := S.D.Y₁) (Y₂ := S.Y₂) hY₁ hYu hYX (CubeGrid.isUnion_unionSites _)
   have hcen := (S.hcentre S.D S.hD).1.isChainCentre
-  have hY₂X : S.Y₂ ⊆ S.setting₂.X := (C.pi n S.ℓ.ord_le).subset_enlargeSites 1 _
-  have hTY : S.outerSites ⊆ S.setting₂.Y := fun _ hz ↦ Finset.mem_sdiff.2 ⟨hY₁₂ (Finset.mem_inter.1 hz).1, Finset.mem_compl.1 (Finset.mem_inter.1 (Finset.mem_inter.1 hz).2).1⟩
+  have hY₂X {x : Site C.size} (hx : x ∈ S.Y₂) (hxW : x ∈ S.ℓ.linkSupport) : x ∈ S.setting₂.X :=
+    Finset.mem_inter.2 ⟨(C.pi n S.ℓ.ord_le).subset_enlargeSites 1 S.Y₂ hx, Finset.mem_union_left _ (S.ℓ.linkSupport_subset_supportPlus hxW)⟩
+  have hTY : S.outerSites ⊆ S.setting₂.Y := fun _ hz ↦ Finset.mem_inter.2 ⟨Finset.mem_sdiff.2 ⟨hY₁₂ (Finset.mem_inter.1 hz).1, Finset.mem_compl.1 (Finset.mem_inter.1 (Finset.mem_inter.1 hz).2).1⟩, (Finset.mem_inter.1 (Finset.mem_inter.1 hz).2).2⟩
   have hTX₂ : S.outerSites ⊆ S.setting₂.X := hTY.trans S.setting₂.Y_subset_X
-  have hSX : S.sites ⊆ S.setting₂.X := Finset.inter_subset_left.trans (hY₁₂.trans hY₂X)
+  have hSX : S.sites ⊆ S.setting₂.X := fun _ hx ↦ hY₂X (hY₁₂ (Finset.mem_inter.1 hx).1) (Finset.mem_inter.1 hx).2
   -- the distance from the complement of `Y₂`
   have hfar (x) (hx : x ∈ S.D.Y₁) : ∀ w ∉ S.Y₂, 6 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n) + 3 * C.L ^ n < dinf x w := by
     rw [hD₁, S.hY₁] at hx
@@ -164,11 +165,11 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
     exact ⟨by linarith only [h₁, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅], by linarith only [h₁, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅], by linarith only [h₁, hτX, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅], by linarith only [hτX, htX, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅], by linarith only [hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅]⟩
   -- the second configuration of a pair and of the centre
   have hsec {B' : FlowBase N C.toScales} {𝔄 : Form1 N C.size} {A : S.ℓ.ChainArguments N} {y₃ 𝒜 y₂ : Form1 N C.size} {k₃ h υ g₂ k₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {J : LinkArgument N C.toScales} {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales}
-      (O : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ L.Zr S.centre S.ℓ.supportPlus K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς B' 𝔄 A L.h₀ L.v₀ L.A₀ L.θ L.u₀ y₃ k₃ L.χ₂ J h 𝒜 E υ y₂ g₂ k₂)
+      (O : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ L.Zr S.centre S.ℓ.linkSupport K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς B' 𝔄 A L.h₀ L.v₀ L.A₀ L.θ L.u₀ y₃ k₃ L.χ₂ J h 𝒜 E υ y₂ g₂ k₂)
       (hk : k₂ = fun x ↦ h (bc S.setting₂.D'.toDomSeq x) * υ (bc S.setting₂.D'.toDomSeq x) * (g₂ x)⁻¹) (I : S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ S.centre S.t₀ S.τ₀ S.ς B' 𝔄 A y₃ k₃ J) :
       (∀ x ∈ S.setting₂.Y, unitNorm S.realField y₂ (S.setting₂.D.spacingAt x) x ≤ m) ∧ ∀ x ∈ S.outerSites, ∃ w ∈ G.complexified ⊔ G.carrier, ‖(w : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ m ∧ k₂ x = w * (q x : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
     obtain ⟨-, -, -, h₁, h₂⟩ := hin I
-    obtain ⟨h₃, h₄⟩ := hbd K O hk I.fluctuation_eq I.norm_second_gauge_le h₁ h₂ hD₂₃ K.hν.2.2.1 he₃.1 he₃.2 hς₀ hςX (by rw [← hm]; exact hm1.2.1)
+    obtain ⟨h₃, h₄⟩ := hbd K (by rw [S.hCL]) O hk I.fluctuation_eq I.norm_second_gauge_le h₁ h₂ hD₂₃ K.hν.2.2.1 he₃.1 he₃.2 hς₀ hςX (by rw [← hm]; exact hm1.2.1)
     rw [← hm] at h₃ h₄
     refine ⟨h₃, fun x hx ↦ ?_⟩
     rw [hq x]
@@ -186,10 +187,10 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
     have := mul_le_mul_of_nonneg_left hts (Real.sqrt_nonneg (N : ℝ))
     linarith only [this, hNs.1]
   have hmove {B' : FlowBase N C.toScales} {𝔄 : Form1 N C.size} {A : S.ℓ.ChainArguments N} {y₃ 𝒜 y₂ : Form1 N C.size} {k₃ h υ g₂ k₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {J : LinkArgument N C.toScales} {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales}
-      (O : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ L.Zr S.centre S.ℓ.supportPlus K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς B' 𝔄 A L.h₀ L.v₀ L.A₀ L.θ L.u₀ y₃ k₃ L.χ₂ J h 𝒜 E υ y₂ g₂ k₂)
+      (O : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ L.Zr S.centre S.ℓ.linkSupport K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς B' 𝔄 A L.h₀ L.v₀ L.A₀ L.θ L.u₀ y₃ k₃ L.χ₂ J h 𝒜 E υ y₂ g₂ k₂)
       (hk : k₂ = fun x ↦ h (bc S.setting₂.D'.toDomSeq x) * υ (bc S.setting₂.D'.toDomSeq x) * (g₂ x)⁻¹) (I : S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ S.centre S.t₀ S.τ₀ S.ς B' 𝔄 A y₃ k₃ J)
       (hF : ∀ b ∈ bondsIn S.outerSites, A.form₁ b.1 b.2 ∈ G.lieC ∧ S.ℓ.toDomainSeq.spacingAt b.2 * ‖A.form₁ b.1 b.2‖ ≤ s) :
-      ∃ F : Form1 N C.size, ∀ j ≤ C.k, IsComplexMoveOn (S := C.toScales) G s s (C.spacing j) (S.outerSites ∩ S.ℓ.toDomainSeq.Ω j) S.centre.base F A.form₁ k₂ (S.A.h𝒳.secondConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.supportPlus S.Y₂ S.Y₃ S.centre A) := by
+      ∃ F : Form1 N C.size, ∀ j ≤ C.k, IsComplexMoveOn (S := C.toScales) G s s (C.spacing j) (S.outerSites ∩ S.ℓ.toDomainSeq.Ω j) S.centre.base F A.form₁ k₂ (S.A.h𝒳.secondConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₂ S.Y₃ S.centre A) := by
     obtain ⟨h₁, h₂⟩ := hsec O hk I
     refine ⟨_, fun j hj ↦ (DomainSeq.isComplexMoveOn_of_isBaseRep B.hG (𝔖 := S.setting₂) (D₀ := S.ℓ.toDomainSeq) (T := S.outerSites) (U := S.base₂.extend 1) (βd := K.ν.βd) (α := S.t₀) (τ := S.τ₀) (m := m) (ρ := s) (A := J.form) (y := y₂) (H := A.form₁) (W₀ := J.config) (k := k₂) hTY (fun _ _ ↦ hsc) ht₀ hτ₀ hm₀ hm1.2.2.1 hm1.2.2.2.1
       (hpl S.ℓ.toDomainSeq hℓΩ hTX₂).2 O.linkArgument.isFlowBase.isBaseRep (fun x hx ↦ h₁ x (hTY hx)) (fun b hb ↦ O.secondConfig.form_mem b (bondsIn_mono hTX₂ hb)) hF (hgauge h₂).1 (O.secondConfig.eq_gauge.mono hTY) j hj).congr_base (hbX.mono (Finset.inter_subset_left.trans hTX₂))⟩
@@ -200,14 +201,14 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
     rw [h0]
     exact Complex.continuous_ofReal.tendsto' (0 : ℝ) (0 : ℂ) Complex.ofReal_zero
   -- the forms of the links
-  have hTB : bondsIn S.outerSites ⊆ bondsIn (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.supportPlus)) := bondsIn_mono (Finset.inter_subset_inter_right hY₁₂)
+  have hTB : bondsIn S.outerSites ⊆ bondsIn (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) := bondsIn_mono (Finset.inter_subset_inter_right hY₁₂)
   obtain ⟨hform, hformr, hform₂⟩ := S.hv.form S.D S.hD S.s S.hs_mem
   -- the transformations and the moves along the family
   have hnear (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) := (L.near y hy).self_of_nhds
   have hF₁ (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) : ∀ b ∈ bondsIn S.outerSites, (S.args (y * Complex.I)).form₁ b.1 b.2 ∈ G.lieC ∧ S.ℓ.toDomainSeq.spacingAt b.2 * ‖(S.args (y * Complex.I)).form₁ b.1 b.2‖ ≤ s :=
     fun b hb ↦ ((hform y hy).2.self_of_nhds b (hTB hb)).imp_right fun h ↦ h.trans hts
-  have hcZ : S.A.h𝒳.secondConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.supportPlus S.Y₂ S.Y₃ S.centre S.centre.arguments = S.centre.field₂.toConfig := Label.AreSmallOld.secondConfig_centre hcen
-  have hcZ₃ : S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.supportPlus S.Y₃ S.centre S.centre.arguments = S.centre.field₃.toConfig := Label.AreSmallOld.firstConfig_centre hcen
+  have hcZ : S.A.h𝒳.secondConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₂ S.Y₃ S.centre S.centre.arguments = S.centre.field₂.toConfig := Label.AreSmallOld.secondConfig_centre hcen
+  have hcZ₃ : S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre S.centre.arguments = S.centre.field₃.toConfig := Label.AreSmallOld.firstConfig_centre hcen
   obtain ⟨Fc, hFc⟩ := hmove L.output_centre L.gauge_centre L.input_centre fun b _ ↦ by
     change (0 : Matrix (Fin N) (Fin N) ℂ) ∈ G.lieC ∧ S.ℓ.toDomainSeq.spacingAt b.2 * ‖(0 : Matrix (Fin N) (Fin N) ℂ)‖ ≤ s
     rw [norm_zero, mul_zero]
@@ -215,7 +216,7 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
   rw [hcZ] at hFc
   have hkc := (hgauge (hsec L.output_centre L.gauge_centre L.input_centre).2).2
   -- the pair over the gauge field on the sites of the third link
-  have hSX₁ : S.sites ⊆ (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).Y := Finset.inter_subset_left.trans (hY₁₂.trans (hY₂X.trans hD₂₃))
+  have hSX₁ : S.sites ⊆ (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).Y := fun _ hx ↦ Finset.mem_inter.2 ⟨hD₂₃ ((C.pi n S.ℓ.ord_le).subset_enlargeSites 1 S.Y₂ (hY₁₂ (Finset.mem_inter.1 hx).1)), Finset.mem_union_left _ (Finset.mem_inter.1 hx).2⟩
   have hU₃ : EqOnBondsIn (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).X ((SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).X S.centre.base).extend 1).toConfig S.centre.base.toConfig := SupportField.eqOnBondsIn_toConfig_extend_restrict _ S.centre.base 1
   have hX₁ : S.sites ⊆ (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).X := hSX₁.trans (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).Y_subset_X
   have hscn {x : Site C.size} : S.ℓ.toDomainSeq.toDomSeq.sc x ≤ (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).D.toDomSeq.sc x :=
@@ -267,24 +268,18 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
       (s := s) (s₀ := 41 * X) (F := F) (Fc := Fc) (F₀ := F₀) (k := L.k₂ (y * Complex.I)) (kc := L.kc₂) (q := q) (c₂ := S.config₂ (y * Complex.I)) (A := S.args (y * Complex.I)) hF (hgauge (hsec O (L.gauge_eq _) I).2).2 hFc hkc hF₀ hF₀'
       (fun X hX i hi b hb ↦ (hlabel y hy X hX i hi b hb).mono subset_rfl hts) hs₀ hsc₂ (hLt.trans hsc₂) (by linarith only [hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅]) i hi
   -- the base of the family is that of the pair
-  have hcast (F : Form1 N (SequenceAverages.N0 S.Φ.D₀.toSeqDom)) (μ : Fin 4) (x : Site C.size) : Form1.cast S.Φ.D₀.size_eq_N0.symm F μ x = F μ (x.cast S.Φ.D₀.size_eq_N0) := by
-    have h := Form1.cast_apply_cast S.Φ.D₀.size_eq_N0.symm F μ (x.cast S.Φ.D₀.size_eq_N0)
-    rwa [Site.cast_cast_symm] at h
-  have hXp : C.toScales.toTorus S.setting₂.X ⊆ S.p.X := by
-    rw [S.hpX, ← (S.h𝒟 S.D S.hD).2]
-    exact C.toScales.toTorus_mono (hD₂₃.trans (((C.pi n S.ℓ.ord_le).subset_enlargeSites 1 _).trans hD₃))
-  have hbp {μ : Fin 4} {x : Site C.size} (h : (μ, x) ∈ bondsIn S.setting₂.X) : x.cast S.Φ.D₀.size_eq_N0 ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet S.Φ.D₀.toSeqDom S.p.X) μ := by
-    have h' := (cast_mem_bondsOf_fineSet_iff (S.Φ.D₀.ef_preimage_toTorus S.setting₂.X)).2 h
-    exact ⟨hXp h'.1, hXp h'.2⟩
   have hJan (t : ℝ) (ht : t ∈ Set.Icc (-1 : ℝ) 1) : ∀ b ∈ bondsIn S.outerSites, AnalyticAt ℂ (fun z ↦ (L.J z).form b.1 b.2) (t * Complex.I) := fun b hb ↦ by
-    refine ((S.hv.analytic t ht).2.2.base b.1 _ (hbp (bondsIn_mono hTX₂ hb))).congr ((L.near t ht).mono fun z hz ↦ ?_)
-    beta_reduce
-    rw [hz.2.2.2, hcast]
+    by_cases h : b.2.cast S.Φ.D₀.size_eq_N0 ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet S.Φ.D₀.toSeqDom S.p.X) b.1
+    · exact ((S.hv.analytic t ht).2.2.base b.1 _ h).congr ((L.near t ht).mono fun z hz ↦ ((congrFun (congrFun hz.2.2.2 b.1) b.2).trans (S.castBase_apply _ h)).symm)
+    · exact (analyticAt_const (v := (0 : Matrix (Fin N) (Fin N) ℂ))).congr ((L.near t ht).mono fun z hz ↦ ((congrFun (congrFun hz.2.2.2 b.1) b.2).trans (S.castBase_apply_of_notMem _ h)).symm)
   have hreal : ∀ᶠ x : ℝ in 𝓝 0, (∀ b ∈ bondsIn S.outerSites, (L.J x).form b.1 b.2 ∈ G.lie ∧ L.y₂ x b.1 b.2 ∈ G.lie ∧ (S.args x).form₁ b.1 b.2 ∈ G.lie) ∧ ∀ x' ∈ S.outerSites, L.k₂ x x' ∈ G.carrier := by
     filter_upwards [hofReal.eventually (L.near 0 hI₀), S.hv.real, hformr, L.real] with x h₁ h₂ h₃ h₄
     refine ⟨fun b hb ↦ ⟨?_, (h₄.1 b (bondsIn_mono hTX₂ hb)).2.1, h₃ b (hTB hb)⟩, fun x' hx' ↦ h₄.2 x' (hTY hx')⟩
-    rw [h₁.2.2.2, hcast]
-    exact h₂.2.base b.1 _ (hbp (bondsIn_mono hTX₂ hb))
+    by_cases h : b.2.cast S.Φ.D₀.size_eq_N0 ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet S.Φ.D₀.toSeqDom S.p.X) b.1
+    · rw [(congrFun (congrFun h₁.2.2.2 b.1) b.2).trans (S.castBase_apply _ h)]
+      exact h₂.2.base b.1 _ h
+    · rw [(congrFun (congrFun h₁.2.2.2 b.1) b.2).trans (S.castBase_apply_of_notMem _ h)]
+      exact G.zero_mem_lie
   -- the second configuration over the gauge field of the centre
   obtain ⟨Bf, hBf⟩ : ∃ Bf : ℂ → Form1 N C.size, S.ℓ.toDomainSeq.IsFamilyMoveOn G s S.outerSites (S.base₂.extend 1) Bf (fun z ↦ (S.args z).form₁) L.k₂ S.config₂ :=
     ⟨_, DomainSeq.isFamilyMoveOn_of_isBaseRep B.hG (𝔖 := S.setting₂) (D₀ := S.ℓ.toDomainSeq) (T := S.outerSites) (U := S.base₂.extend 1) (βd := K.ν.βd) (α := S.t₀) (τ := S.τ₀) (m := m) (ρ := s) hTY (fun _ _ ↦ hsc) ht₀ hNt hτ₀ hm₀ hm1.2.2.1 hm1.2.2.2.1 (hpl S.ℓ.toDomainSeq hℓΩ hTX₂).2
@@ -301,7 +296,7 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
   refine ⟨S.base₂.extend 1, Bf, fun y hy i hi ↦ (hthird y hy i hi).2.mono subset_rfl hsϑ₂, fun y hy i hi ↦ ?_, fun y hy i hi b hb hbℓ ↦ ?_, S.hv.joint_real S.D S.hD S.s S.hs_mem, hBf.mono hsF, fun y hy i hi b hb ↦ ⟨?_, fun hbℓ ↦ ⟨q, ?_, ?_⟩, fun hbℓ _ ↦ ⟨fun X hX hbX ↦ ?_, fun _ ↦ ⟨?_, ?_, ?_⟩⟩⟩⟩
   · -- the second link
     obtain ⟨O, I, -, -⟩ := hnear y hy
-    have hT₂ : S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.supportPlus) ⊆ S.setting₂.X := Finset.inter_subset_left.trans hY₂X
+    have hT₂ : S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport) ⊆ S.setting₂.X := fun _ hx ↦ hY₂X (Finset.mem_inter.1 hx).1 (Finset.mem_inter.1 (Finset.mem_inter.1 hx).2).2
     have hfc := L.output_centre.frame
     rw [hcZ₃] at hfc
     have q₁ : K.m.C₂₈ * S.ς ≤ K.m.C₂₈ * X := mul_le_mul_of_nonneg_left hςX hC₂₈
@@ -313,9 +308,9 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
       have h₁ := mul_le_mul_of_nonneg_left q₂ (Nat.cast_nonneg C.L : (0 : ℝ) ≤ C.L)
       linarith only [h₁, show (C.L : ℝ) * (2 * (K.m.C₂₈ * X)) = 2 * (C.L * (K.m.C₂₈ * X)) by ring]
     have q₄ : K.m.C₂₈ * (C.M * S.ς) ≤ K.m.C₂₈ * (C.M * X) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hςX (Nat.cast_nonneg _)) hC₂₈
-    exact (H₂ (C := C) hCL (n := n) (ℓ := S.ℓ) (P := S.op S.n) (𝒳 := S.ξ.treated) (h𝒳 := S.A.h𝒳) (hL := S.A.hL) (𝔫 := S.A.𝔫) (ν := K.ν) (Y := S.D.Y₃) (Y₂ := S.D.Y₂) (Z := S.centre) (h₀ := L.h₀) (v := L.v₀) (T := S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.supportPlus)) (α := S.t₀)
-      h𝔫.r_eq heMc hYu₂ hD₂₃ Finset.inter_subset_left (Finset.inter_subset_right.trans Finset.inter_subset_left) G₅ G₄ ht₀ (hpl outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams] (S.A.h𝒳.chainOuterSeq_Ω_subset_chainOldΩ S.A.hL S.A.𝔫.toBoundaryParams.M₁_le S.A.𝔫.toBoundaryParams.eMc_add_two_le) hT₂).1 hcen.averages₂ hcen.averages_field₃
-      (s := s) O.firstFrame O.frame I.norm_gauge_le (fun b hb ↦ (hform₂ y hy b hb).imp_right fun h ↦ h.trans hts) L.output_centre.firstFrame hfc L.input_centre.norm_gauge_le hC₂₈ hς₀ (mul_nonneg hC₂₈ (mul_nonneg (Nat.cast_nonneg _) hς₀)) (hLt.trans hsc₁) hts
+    exact (H₂ (C := C) hCL (n := n) (ℓ := S.ℓ) (P := S.op S.n) (𝒳 := S.ξ.treated) (h𝒳 := S.A.h𝒳) (hL := S.A.hL) (𝔫 := S.A.𝔫) (ν := K.ν) (Y := S.D.Y₃) (Y₂ := S.D.Y₂) (Z := S.centre) (h₀ := L.h₀) (v := L.v₀) (T := S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) (α := S.t₀)
+      h𝔫.r_eq heMc hYu₂ hD₂₃ (fun _ hx ↦ Finset.mem_inter.2 ⟨(Finset.mem_inter.1 hx).1, Finset.mem_union_left _ (Finset.mem_inter.1 (Finset.mem_inter.1 hx).2).2⟩) (Finset.inter_subset_right.trans Finset.inter_subset_left) G₅ G₄ ht₀ (hpl outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams] (S.A.h𝒳.chainOuterSeq_Ω_subset_chainOldΩ S.A.hL S.A.𝔫.toBoundaryParams.M₁_le S.A.𝔫.toBoundaryParams.eMc_add_two_le) hT₂).1 hcen.averages₂ hcen.averages_field₃
+      (s := s) O.firstFrame O.frame (fun x hx ↦ I.norm_gauge_le x (Finset.mem_inter.1 hx).1) (fun b hb ↦ (hform₂ y hy b hb).imp_right fun h ↦ h.trans hts) L.output_centre.firstFrame hfc (fun x hx ↦ L.input_centre.norm_gauge_le x (Finset.mem_inter.1 hx).1) hC₂₈ hς₀ (mul_nonneg hC₂₈ (mul_nonneg (Nat.cast_nonneg _) hς₀)) (hLt.trans hsc₁) hts
       (by linarith only [q₃, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅]) (by linarith only [q₁, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅, show K.m.C₂₈ * (S.ς + S.ς) = 2 * (K.m.C₂₈ * S.ς) by ring]) (by linarith only [q₄, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅]) hsc₁ i hi).mono subset_rfl hsϑ₁
   · -- the data of the label are holomorphic
     have h₁ := (S.hv.joint S.D S.hD S.s S.hs_mem y hy i hi b hb).1
@@ -331,7 +326,10 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
   · exact fun d hd ↦ (hbX d (bondsIn_mono (hcells i hi b hb) hd)).symm
   · intro d hd
     have hdX : d ∈ bondsIn S.setting₂.X := bondsIn_mono (hcells i hi b hb) hd
-    refine ⟨(cast_mem_bondsOf_fineSet_iff (hTX ▸ S.Φ.D₀.ef_preimage_toTorus S.setting₂.X)).2 hdX, ?_⟩
+    by_cases hdp : d ∈ bondsIn S.pairSites₂
+    swap
+    · exact Or.inr (SecondLink.argument_eq_realField S L hy hdX hdp)
+    refine Or.inl ⟨(cast_mem_bondsOf_fineSet_iff (hTX ▸ S.Φ.D₀.ef_preimage_toTorus S.pairSites₂)).2 hdp, ?_⟩
     have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds (S.ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hbℓ
     have hp₀ : S.p.Ω 0 = Set.univ := by
       rw [S.hpΩ, DomainSeq.Ω_zero]

@@ -152,10 +152,7 @@ private theorem localReferenceRegion {m R₁ eMc n eM : ℕ} {heMc : eMc ≤ S.m
     have := Nat.le_mul_of_pos_left R₁ S.L_pos
     omega
   rw [pow_add, ← mul_assoc] at hd
-  refine mem_inter.2 ⟨h.siteNbhd_subset_X (s := S.L ^ eMc * S.L ^ j) ?_
-    (mem_siteNbhd.2 ⟨x, h.Y_subset hx, hd.trans (Nat.mul_le_mul_right _ h₁)⟩), ?_⟩
-  · rw [Scales.grid_side, ← pow_add]
-    exact Nat.pow_le_pow_right S.L_pos (Nat.add_le_add hM (DomainSeq.le_of_mem_Ω h.Ω_succ hxj))
+  refine mem_inter.2 ⟨h.mem_X j x hx hxj y (hd.trans (Nat.mul_le_mul_right _ h₁)), ?_⟩
   · have h₂ : (R₁ + 3) * S.L ^ m * S.L ≤ R * S.L ^ e := by
       calc
         _ ≤ 3 * (S.L * (R₁ + 1) * S.L ^ m) := by

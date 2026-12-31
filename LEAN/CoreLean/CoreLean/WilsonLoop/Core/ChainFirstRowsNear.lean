@@ -154,10 +154,13 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_isMoveOn_and_matchedBoxDat
         (hL : 28 ≤ C.L) (Y : Finset (C.pi n ℓ.ord_le).Idx),
       ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
       ∀ (U : GField G C.size) (α : ℝ), 0 ≤ α → α ≤ c →
-      SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y) U ∈
-        regularFields (h𝒳.chainNewSeq hL) ((C.pi n ℓ.ord_le).unionSites Y) hG α →
-      ∀ A : Form1 N C.size, (∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y), A b.1 b.2 ∈ G.lieC) →
-      ∀ W : Config N C.size, EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y) W
+      SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳)) U ∈
+        regularFields (h𝒳.chainNewSeq hL)
+          ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳)) hG α →
+      ∀ A : Form1 N C.size, (∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳)),
+        A b.1 b.2 ∈ G.lieC) →
+      ∀ W : Config N C.size,
+        EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳)) W
         (moveC U.toConfig ((C.spacing 0 : ℂ) • A)) →
       ∀ (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (ρ B₆ : ℝ)
         (z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G),
@@ -187,6 +190,11 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_isMoveOn_and_matchedBoxDat
   set c := min (min c₁ (c₂ / (L : ℝ) ^ 2)) (1 / (12800 * B₈))
   have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
   have hav₀ := h𝔫.L_eq
+  -- the pair is given in the component
+  have hXT : (C.pi n ℓ.ord_le).unionSites X ⊆
+      (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳) :=
+    subset_inter (CubeGrid.unionSites_mono hXY)
+      fun x hx ↦ mem_union_right _ (Label.mem_treatedRegion.2 ⟨X, hX, hx⟩)
   -- the averages of `𝐔` are a small move of those of `U` in the component
   have hXu := Label.isUnion_cells_unionSites ℓ X
   have hεc : ε ≤ c := (le_mul_of_one_le_left hε.le (one_le_pow₀ hM)).trans h16
@@ -200,15 +208,15 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_isMoveOn_and_matchedBoxDat
         have : C.L ≤ C.L ^ C.eM := Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) _
         omega) hα hU U ℓ.ord_le (Scales.mem_bondsMeeting.2
           (.inl (h𝒳.unionSites_subset_chainNewSeq_Ω hL hX h₁.1)))
-        ((C.bondCells_subset ℓ.ord_le hXu h₁.1 h₁.2).trans (CubeGrid.unionSites_mono hXY))
+        ((C.bondCells_subset ℓ.ord_le hXu h₁.1 h₁.2).trans hXT)
       rwa [SupportField.extend_restrict] at this)
     (A := A) (t := ε / (2 * C₃)) (by
       have h₂ : c₂ / (L : ℝ) ^ 2 ≤ c₂ := div_le_self hc₂.le hL1
       exact (div_le_self hε.le (by linarith)).trans (hεc.trans (hm₂.trans h₂)))
-    (fun d hd ↦ ⟨hA d (bondsIn_mono (CubeGrid.unionSites_mono hXY) hd), by
+    (fun d hd ↦ ⟨hA d (bondsIn_mono hXT hd), by
       rw [le_div_iff₀' (by positivity)]
       exact hbA.norm_le X hX hXY d hd⟩) fun d hd ↦
-      hW d (bondsIn_mono (CubeGrid.unionSites_mono hXY) hd)
+      hW d (bondsIn_mono hXT hd)
   have hmove' := hmove.1.mono subset_rfl (ε' := ε) (by
     rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
     nlinarith)
@@ -249,10 +257,13 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_matchedBoxData_eq
         (hL : 28 ≤ C.L) (Y : Finset (C.pi n ℓ.ord_le).Idx),
       ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
       ∀ (U : GField G C.size) (α : ℝ), 0 ≤ α → α ≤ c →
-      SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y) U ∈
-        regularFields (h𝒳.chainNewSeq hL) ((C.pi n ℓ.ord_le).unionSites Y) hG α →
-      ∀ A : Form1 N C.size, (∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y), A b.1 b.2 ∈ G.lieC) →
-      ∀ W : Config N C.size, EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y) W
+      SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳)) U ∈
+        regularFields (h𝒳.chainNewSeq hL)
+          ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳)) hG α →
+      ∀ A : Form1 N C.size, (∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳)),
+        A b.1 b.2 ∈ G.lieC) →
+      ∀ W : Config N C.size,
+        EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳)) W
         (moveC U.toConfig ((C.spacing 0 : ℂ) • A)) →
       ∀ (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (ρ B₆ : ℝ)
         (z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G),
@@ -294,10 +305,13 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_firstFieldRows_le
       Cubes.IsUnionOfComponents 𝒳 Y →
       ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
       ∀ (U : GField G C.size) (α : ℝ), 0 ≤ α → α ≤ c →
-      SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y) U ∈
-        regularFields (h𝒳.chainNewSeq hL) ((C.pi n ℓ.ord_le).unionSites Y) hG α →
-      ∀ A : Form1 N C.size, (∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y), A b.1 b.2 ∈ G.lieC) →
-      ∀ W : Config N C.size, EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y) W
+      SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳)) U ∈
+        regularFields (h𝒳.chainNewSeq hL)
+          ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳)) hG α →
+      ∀ A : Form1 N C.size, (∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳)),
+        A b.1 b.2 ∈ G.lieC) →
+      ∀ W : Config N C.size,
+        EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳)) W
         (moveC U.toConfig ((C.spacing 0 : ℂ) • A)) →
       ∀ (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (ρ B₆ : ℝ)
         (z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G),

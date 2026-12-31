@@ -366,8 +366,8 @@ theorem restrict_chainGluedField_mem_regularFields (hM₁ : 0 < 𝔟.M₁) (hα 
   set Y := ℓ.bodyDomain X k
   set S := Y ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)
   have hS : ∀ {x}, x ∈ Y → x ∈ ℓ.chainOuterRegion P 𝒳 → x ∈ S := fun hx hx' ↦
-    mem_inter.2 ⟨hx, mem_inter.2 ⟨hx', h𝒳.bodyDomain_sdiff_chainNbhd_subset hX hk
-      (mem_sdiff.2 ⟨hx, mem_compl.1 hx'⟩)⟩⟩
+    mem_inter.2 ⟨hx, mem_inter.2 ⟨hx', ℓ.linkSupport_subset_supportPlus (h𝒳.bodyDomain_sdiff_chainNbhd_subset hX hk
+      (mem_sdiff.2 ⟨hx, mem_compl.1 hx'⟩))⟩⟩
   -- the neighbours of a site lie in `𝒴`, or `F₂` is trivial on the bonds between them
   have htriv : ∀ x, siteNbhd {x} 1 ∩ Y ⊆ ℓ.chainOuterRegion P 𝒳 ∨
       ∀ b ∈ bondsIn (siteNbhd {x} 1 ∩ Y), b ∈ bondsIn S → F₂ b.1 b.2 = 1 := fun x ↦ by
@@ -445,8 +445,8 @@ theorem _root_.CoreLean.WilsonLoop.DomainSeq.IsRealMinimiser.chainGluedField_eqO
         (h𝒳.chainInnerField 𝔫.toBoundaryParams hL F).toConfig) :=
   h𝒳.chainGluedField_eqOnBondsIn_cutPairConfig hL <| h.eq.mono fun x hx ↦ by
     obtain ⟨h₁, h₂⟩ := mem_inter.1 hx
-    exact mem_inter.2 ⟨h₁, mem_inter.2 ⟨h₂, h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (by norm_num)
-      (mem_sdiff.2 ⟨h₁, mem_compl.1 h₂⟩)⟩⟩
+    exact mem_inter.2 ⟨h₁, mem_inter.2 ⟨h₂, ℓ.linkSupport_subset_supportPlus (h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (k := 1) (by norm_num)
+      (mem_sdiff.2 ⟨h₁, mem_compl.1 h₂⟩))⟩⟩
 
 end Glued
 

@@ -64,7 +64,7 @@ open SmallFieldBlocks
 variable [NeZero N] [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔫 : StageNumbers C G} {hL : 28 ≤ C.L} {Y₁ Y₂ : Finset (Site C.size)}
 
 /-- **The points of the determining set next to `𝒲₂`**: an end within `5M_c a_h` of `𝒲₂` of a bond of a layer `i < h` of the refinement on `Y₁` is a point of the determining set of the second link. -/
-theorem bc_outerSeqOn_eq_self_of_commonSeqOn (hYX : ∀ X ∈ 𝒳, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty → (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁) {i : ℕ} {hi : i ≤ C.k} (hih : i < P.oldOrder n) {y : Site (C.cellNum i)} (hy : (C.cells i hi).centre y ∉ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).Ω (i + 1)) (hyW : (C.cells i hi).centre y ∈ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)))
+theorem bc_outerSeqOn_eq_self_of_commonSeqOn (hYX : ∀ X ∈ 𝒳, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty → (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁) {i : ℕ} {hi : i ≤ C.k} (hih : i < P.oldOrder n) {y : Site (C.cellNum i)} (hy : (C.cells i hi).centre y ∉ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).Ω (i + 1)) (hyW : (C.cells i hi).centre y ∈ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)))
     (hyn : (C.cells i hi).centre y ∈ (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n)))) : SmallFieldBlocks.bc (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).toDomSeq ((C.cells i hi).centre y) = (C.cells i hi).centre y := by
   obtain ⟨z, hz⟩ : ∃ z, z = (C.cells i hi).centre y := ⟨_, rfl⟩
   rw [← hz] at hy hyW hyn ⊢
@@ -93,38 +93,38 @@ bounds of the kinds of bonds. Outside the interiors of the components and the ne
 theorem exists_rows_thirdConfig (hG : G.LieInput) (hYX : ∀ X ∈ 𝒳, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty → (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁) (hY : Y₁ ⊆ Y₂) {M₁ M₂ : ComplexData N C.toScales} {A : ℓ.ChainArguments N} {Z : ℓ.ChainCentre G} {H₁ H₂ : Form1 N C.size}
     {U₁ U₂ : Config N C.size} {gs gC gb : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {ϑ δ τ t lam : ∀ i, Fin 4 × Site (C.cellNum i) → ℝ} {σ : ℕ → ℝ} {l₀ l₁ l₂ : ℝ}
     -- the averages are the data
-    (hM₁ : ∀ i (hi : i ≤ C.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi, b ∈ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) → M₁ i b.1 b.2 = ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 A Y₁) H₁ U₁ i b.1 b.2)
-    (hM₂ : ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).layerBonds i hi, b ∈ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) → M₂ i b.1 b.2 = outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].linkData (ℓ.pairCutData P 𝒳 A.cutReference A.config) H₂ U₂ i b.1 b.2)
-    (hAd : ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), M₂ i b.1 b.2 ∈ G.complexified ⊔ G.carrier ∧ ∀ X, ‖Ad (M₂ i b.1 b.2) X‖ ≤ 2 * ‖X‖)
+    (hM₁ : ∀ i (hi : i ≤ C.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi, b ∈ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) → M₁ i b.1 b.2 = ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 A Y₁) H₁ U₁ i b.1 b.2)
+    (hM₂ : ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).layerBonds i hi, b ∈ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) → M₂ i b.1 b.2 = outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].linkData (ℓ.pairCutData P 𝒳 A.cutReference A.config) H₂ U₂ i b.1 b.2)
+    (hAd : ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), M₂ i b.1 b.2 ∈ G.complexified ⊔ G.carrier ∧ ∀ X, ‖Ad (M₂ i b.1 b.2) X‖ ≤ 2 * ‖X‖)
     (hl₀ : 0 ≤ l₀) (hl₀₁ : l₀ ≤ l₁) (hl₂ : 0 ≤ l₂) (hl₂₁ : l₂ ≤ l₁) (hls₀ : l₀ ≤ 1 / 3072) (hls₂ : l₂ ≤ 1 / 1536)
     -- the components
     (hlab : ∀ X (hX : X ∈ 𝒳), X ∈ ℓ.componentsIn 𝒳 Y₁ → ∃ (ZX : ℓ.RealCentre P X 𝔫.cubeTest.hG) (V₀ F : ComplexData N C.toScales) (B' : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ) (B : StageForms N C n P),
       A.labelData X = (h𝒳 X hX).pairLabelData hL 𝔫 ZX ((h𝒳 X hX).lastStageData hL 𝔫 (C.complexAverages A.config n) V₀ B' F) B 0 ∧ ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
         (i < n → G.IsMoveOn {b} 1 (ϑ i b) (V₀ i)) ∧ (i = n → A.cutReference i b.1 b.2 = V₀ i b.1 b.2) ∧ 0 ≤ ϑ i b ∧ B' i b ∈ G.lieC ∧ ‖B' i b‖ ≤ δ i b ∧ ϑ i b + δ i b ≤ 1 / 768)
-    (hgC : ∀ z ∈ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), ∃ l ∈ G.lieC, ‖l‖ ≤ l₁ ∧ gC z = expU (Complex.I • l)) (hgC₀ : ∀ z ∈ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), z ∈ (siteNbhd (ℓ.chainNbhd P 𝒳 2) (6 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) → ∃ l ∈ G.lieC, ‖l‖ ≤ l₀ ∧ gC z = expU (Complex.I • l))
+    (hgC : ∀ z ∈ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), ∃ l ∈ G.lieC, ‖l‖ ≤ l₁ ∧ gC z = expU (Complex.I • l)) (hgC₀ : ∀ z ∈ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), z ∈ (siteNbhd (ℓ.chainNbhd P 𝒳 2) (6 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) → ∃ l ∈ G.lieC, ‖l‖ ≤ l₀ ∧ gC z = expU (Complex.I • l))
     (hlam : ∀ i b, 0 ≤ lam i b ∧ lam i b ≤ 1 / 3072)
-    (hgC₁ : ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), b ∈ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].layerBonds i hi → ∀ y, (y = b.2 ∨ y = b.2 + unit _ b.1) → (C.cells i hi).centre y ∈ ℓ.componentInterior X → (C.cells i hi).centre y ∉ (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) →
+    (hgC₁ : ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), b ∈ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].layerBonds i hi → ∀ y, (y = b.2 ∨ y = b.2 + unit _ b.1) → (C.cells i hi).centre y ∈ ℓ.componentInterior X → (C.cells i hi).centre y ∉ (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) →
       SmallFieldBlocks.bc (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).toDomSeq ((C.cells i hi).centre y) = (C.cells i hi).centre y → ∃ l ∈ G.lieC, ‖l‖ ≤ lam i b ∧ gC ((C.cells i hi).centre y) = expU (Complex.I • l))
-    (hstage : ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, ∀ m (hm : P.oldOrder n + m < n), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le ∩ C.bondsWithin (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), b ∈ ℓ.toDomainSeq.layerBonds (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le →
+    (hstage : ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, ∀ m (hm : P.oldOrder n + m < n), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le ∩ C.bondsWithin (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), b ∈ ℓ.toDomainSeq.layerBonds (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le →
       b ∈ C.bondsWithin (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le (ℓ.componentInterior X) → b ∈ ℓ.stageFineBonds P X (P.oldOrder n + m) hm → τ (P.oldOrder n + m) b ≤ 1 / 512 ∧
       ∃ Y₀ ∈ G.lieC, ‖Y₀‖ ≤ τ (P.oldOrder n + m) b ∧ M₁ (P.oldOrder n + m) b.1 b.2 = expU (Complex.I • Y₀) * (M₂ (P.oldOrder n + m)).gauge (fun y ↦ gC ((C.cells (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le).centre y)) b.1 b.2)
     -- next to `𝒲₂`
-    (hgs : ∀ z ∈ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), z ∈ (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) → SmallFieldBlocks.bc (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).toDomSeq z = z → ∃ l ∈ G.lieC, ‖l‖ ≤ l₀ ∧ gs z = expU (Complex.I • l))
-    (hsurf : ∀ i (hi : i ≤ C.k), i < P.oldOrder n → ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), b ∈ C.bondsWithin i hi (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) → ∃ Y₀ ∈ G.lieC, ‖Y₀‖ ≤ σ i ∧ M₁ i b.1 b.2 = expU (Complex.I • Y₀) * (M₂ i).gauge (fun y ↦ gs ((C.cells i hi).centre y)) b.1 b.2)
+    (hgs : ∀ z ∈ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), z ∈ (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) → SmallFieldBlocks.bc (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).toDomSeq z = z → ∃ l ∈ G.lieC, ‖l‖ ≤ l₀ ∧ gs z = expU (Complex.I • l))
+    (hsurf : ∀ i (hi : i ≤ C.k), i < P.oldOrder n → ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), b ∈ C.bondsWithin i hi (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) → ∃ Y₀ ∈ G.lieC, ‖Y₀‖ ≤ σ i ∧ M₁ i b.1 b.2 = expU (Complex.I • Y₀) * (M₂ i).gauge (fun y ↦ gs ((C.cells i hi).centre y)) b.1 b.2)
     -- the boundary bonds
-    (hbd : ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.thirdSetting 𝔫.toBoundaryParams hL Y₁).boundaryBonds n Y₁ i hi, b ∈ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) → (∀ y, (y = b.2 ∨ y = b.2 + unit _ b.1) → ∃ l ∈ G.lieC, ‖l‖ ≤ l₂ ∧ gb ((C.cells i hi).centre y) = expU (Complex.I • l)) ∧
+    (hbd : ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.thirdSetting 𝔫.toBoundaryParams hL Y₁).boundaryBonds n Y₁ i hi, b ∈ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) → (∀ y, (y = b.2 ∨ y = b.2 + unit _ b.1) → ∃ l ∈ G.lieC, ‖l‖ ≤ l₂ ∧ gb ((C.cells i hi).centre y) = expU (Complex.I • l)) ∧
       ∃ Y₀ ∈ G.lieC, ‖Y₀‖ ≤ t i b ∧ M₁ i b.1 b.2 = expU (Complex.I • Y₀) * (M₂ i).gauge (fun y ↦ gb ((C.cells i hi).centre y)) b.1 b.2) :
     ∃ (g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (Yr : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ), (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ l₁ ∧ g x = expU (Complex.I • l)) ∧
       (∀ z, (∀ X ∈ ℓ.componentsIn 𝒳 Y₁, z ∉ ℓ.componentInterior X) → z ∉ siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n)) → ∃ l ∈ G.lieC, ‖l‖ ≤ l₂ ∧ g z = expU (Complex.I • l)) ∧
-      (∀ X ∈ ℓ.componentsIn 𝒳 Y₁, ∀ z ∈ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), z ∈ ℓ.componentInterior X → g z = gC z ∨ z ∈ (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) ∧ ∃ l ∈ G.lieC, ‖l‖ ≤ l₀ ∧ g z = expU (Complex.I • l)) ∧
-      ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), Yr i b ∈ G.lieC ∧ M₁ i b.1 b.2 = expU (Complex.I • Yr i b) * M₂.gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge g) i b.1 b.2 ∧
+      (∀ X ∈ ℓ.componentsIn 𝒳 Y₁, ∀ z ∈ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), z ∈ ℓ.componentInterior X → g z = gC z ∨ z ∈ (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) ∧ ∃ l ∈ G.lieC, ‖l‖ ≤ l₀ ∧ g z = expU (Complex.I • l)) ∧
+      ∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), Yr i b ∈ G.lieC ∧ M₁ i b.1 b.2 = expU (Complex.I • Yr i b) * M₂.gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge g) i b.1 b.2 ∧
         (‖Yr i b‖ ≤ 48 * lam i b ∨ b ∈ C.bondsMeeting i hi (siteNbhd Y₁ᶜ (7 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n))) ∧ ‖Yr i b‖ ≤ 48 * (l₂ + lam i b) ∨ (∃ (X : _) (hX : X ∈ 𝒳), b ∈ (h𝒳 X hX).boxBonds hL i hi) ∧ ϑ i b + δ i b ≤ 1 / 768 ∧ ‖Yr i b‖ ≤ 12 * (ϑ i b + δ i b) + 48 * lam i b + (if i = P.oldOrder n ∧ b ∈ C.bondsMeeting i hi (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) then 48 * l₀ else 0) ∨
           (∃ (X : _) (_ : X ∈ 𝒳) (m : ℕ) (hm : P.oldOrder n + m < n) (e : i = P.oldOrder n + m), (b.1, b.2.cast (congrArg C.cellNum e)) ∈ ℓ.stageFineBonds P X (P.oldOrder n + m) hm) ∧ τ i b ≤ 1 / 512 ∧ ‖Yr i b‖ ≤ 8 * τ i b + (if i = P.oldOrder n ∧ b ∈ C.bondsMeeting i hi (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) then 48 * l₀ else 0) ∨
           i < P.oldOrder n ∧ b ∈ C.bondsWithin i hi (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) ∧ ‖Yr i b‖ ≤ σ i ∨ b ∈ (h𝒳.thirdSetting 𝔫.toBoundaryParams hL Y₁).boundaryBonds n Y₁ i hi ∧ ‖Yr i b‖ ≤ t i b) := by
   classical
   obtain ⟨near, hnear⟩ : ∃ near, near = (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) := ⟨_, rfl⟩
   obtain ⟨rim, hrim⟩ : ∃ rim, rim = (siteNbhd Y₁ᶜ (7 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n))) := ⟨_, rfl⟩
-  obtain ⟨W', hW'⟩ : ∃ W', W' = (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) := ⟨_, rfl⟩
+  obtain ⟨W', hW'⟩ : ∃ W', W' = (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) := ⟨_, rfl⟩
   rw [← hW'] at hgC hgC₀
   have hn₆ : near ⊆ (siteNbhd (ℓ.chainNbhd P 𝒳 2) (6 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) := hnear ▸ siteNbhd_mono subset_rfl (Nat.mul_le_mul_right _ (by norm_num))
   have hWY : W' ⊆ Y₁ := hW' ▸ inter_subset_left
@@ -210,12 +210,11 @@ theorem exists_rows_thirdConfig (hG : G.LieInput) (hYX : ∀ X ∈ 𝒳, ((C.pi 
     suffices h : ∃ Yv : Matrix (Fin N) (Fin N) ℂ, Q i hi b Yv from h.imp fun Yv h _ _ ↦ h
     simp only [hQ]
     obtain ⟨hb, hbW⟩ := mem_inter.1 hbS
-    have hbS' : b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) := hW' ▸ hbS
+    have hbS' : b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) := hW' ▸ hbS
     obtain ⟨-, hbW''⟩ := mem_inter.1 hbS'
     obtain ⟨hw₁, hw₂⟩ := Scales.mem_bondsWithin.1 hbW
     obtain ⟨hMm, hMa⟩ := hAd i hi b hbS'
     obtain ⟨h₀, h₁, h₂⟩ := (DomainSeq.mem_layerBonds _).1 hb
-    have hbO : b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.chainOuterRegion P 𝒳) := Scales.mem_bondsWithin.2 ⟨mem_inter.2 ⟨hWY hw₁, hWO hw₁⟩, mem_inter.2 ⟨hWY hw₂, hWO hw₂⟩⟩
     -- a bond of the label is one of the label localised to `Y₁`
     have hloc (hbℓ : b ∈ ℓ.toDomainSeq.layerBonds i hi) : b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi := by
       obtain ⟨-, k₁, k₂⟩ := (DomainSeq.mem_layerBonds _).1 hbℓ
@@ -239,7 +238,7 @@ theorem exists_rows_thirdConfig (hG : G.LieInput) (hYX : ∀ X ∈ 𝒳, ((C.pi 
           exact (hgC₀ _ hzW (hn₆ h')).imp fun l h ↦ ⟨h.1, h.2.1.trans (le_max_left _ _), h.2.2⟩
       · exact (hgo hout hX hy hzW hz hbc h').imp fun l h ↦ ⟨h.1, h.2.1.trans (le_max_right _ _), h.2.2⟩
     rw [hcell hb]
-    rcases h𝒳.layerBonds_commonSeqOn_cases (𝔫 := 𝔫) (hL := hL) hb hbO with ⟨hbℓ, hbX⟩ | ⟨X, hX, hXY, hbX, hbℓ, hkeep | ⟨m, hm, e, hbf⟩⟩ | ⟨hih, hnw⟩ | hbb
+    rcases h𝒳.layerBonds_commonSeqOn_cases (𝔫 := 𝔫) (hL := hL) hb hbW'' with ⟨hbℓ, hbX⟩ | ⟨X, hX, hXY, hbX, hbℓ, hkeep | ⟨m, hm, e, hbf⟩⟩ | ⟨hih, hnw⟩ | hbb
     · -- off the interiors of the components
       obtain ⟨hlb, hob, hob₂, hnt⟩ := mem_layerBonds_of_mem_commonSeqOn hY hYX hb hbℓ hbW'' hbX
       obtain ⟨d₂, d₁⟩ := linkData_eq_complexAverages (Z := Z) (A := A) (H₁ := H₁) (H₂ := H₂) (U₁ := U₁) (U₂ := U₂) hY hYX hb hbℓ hbW'' hbX

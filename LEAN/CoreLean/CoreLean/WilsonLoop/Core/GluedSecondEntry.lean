@@ -57,7 +57,7 @@ variable [NeZero n] {G : GaugeGroup N} {X X₁ X₂ : Finset (Site n)}
 
 /-- **The glued forms are forms of the second entry** on `X`, if `F` are its forms on `X₁`, which contains the sites within the distance `2` of the sites of `X` at which `χ ≠ 0`, and `F'` are its forms on `X₂`, which contains those of the sites at which `χ ≠ 1`. -/
 theorem IsFormOf.glue (hG : G.LieInput) {J : Form1 N n} (hF : F.IsFormOf G a U X₁ fun b ↦ J b.1.1 b.1.2) (hF' : F'.IsFormOf G a U X₂ fun b ↦ J b.1.1 b.1.2) (hU : ∀ μ x, U μ x ∈ G.complexified)
-    (h₁ : ∀ x ∈ X, χ x ≠ 0 → siteNbhd {x} 2 ⊆ X₁) (h₂ : ∀ x ∈ X, χ x ≠ 1 → siteNbhd {x} 2 ⊆ X₂) : (F.glue F' a U χ).IsFormOf G a U X fun b ↦ J b.1.1 b.1.2 := by
+    (h₁ : ∀ x ∈ X, χ x ≠ 0 → siteNbhd {x} 2 ∩ X ⊆ X₁) (h₂ : ∀ x ∈ X, χ x ≠ 1 → siteNbhd {x} 2 ∩ X ⊆ X₂) : (F.glue F' a U χ).IsFormOf G a U X fun b ↦ J b.1.1 b.1.2 := by
   have k₁ := hF.cutoff hG (fun b _ ↦ hU _ _) h₁
   have k₂ := hF'.cutoff (χ := fun x ↦ 1 - χ x) hG (fun b _ ↦ hU _ _) fun x hx h ↦ h₂ x hx fun e ↦ h (by rw [e, sub_self])
   have k := k₁.add hG k₂
@@ -68,7 +68,7 @@ theorem IsFormOf.glue (hG : G.LieInput) {J : Form1 N n} (hF : F.IsFormOf G a U X
   exact k
 
 /-- The neighbours which the third form of a cut-off at an interior bond reads lie in the set of the forms, if `χ` does not vanish at the site and at all of them. -/
-theorem mem_innerBondsIn_of_cutoff {b : Fin 4 × Site n} (hb : b ∈ innerBondsIn X) (h₁ : ∀ x ∈ X, χ x ≠ 0 → siteNbhd {x} 2 ⊆ X₁) (h : ¬(χ b.2 = 0 ∧ χ (b.2 + unit n b.1) = 0 ∧ ∀ ν, ν ≠ b.1 → χ (b.2 - unit n ν) = 0)) : b ∈ innerBondsIn X₁ := by
+theorem mem_innerBondsIn_of_cutoff {b : Fin 4 × Site n} (hb : b ∈ innerBondsIn X) (h₁ : ∀ x ∈ X, χ x ≠ 0 → siteNbhd {x} 2 ∩ X ⊆ X₁) (h : ¬(χ b.2 = 0 ∧ χ (b.2 + unit n b.1) = 0 ∧ ∀ ν, ν ≠ b.1 → χ (b.2 - unit n ν) = 0)) : b ∈ innerBondsIn X₁ := by
   have hbX := mem_bondsIn.1 (innerBondsIn_subset_bondsIn X hb)
   obtain ⟨z, hz, hzX, hd⟩ : ∃ z, χ z ≠ 0 ∧ z ∈ X ∧ dinf b.2 z ≤ 1 := by
     by_contra! hc
@@ -76,17 +76,20 @@ theorem mem_innerBondsIn_of_cutoff {b : Fin 4 × Site n} (hb : b ∈ innerBondsI
     · exact absurd (hc _ h' hbX.1) (by simp)
     · exact absurd (hc _ h' hbX.2) (by rw [dinf_comm]; exact not_lt.2 (dinf_add_unit _ _))
     · exact absurd (hc _ h' ((mem_innerBondsIn.1 hb ν hν).2 (mem_plaqCorners_self _ _ _))) (by rw [dinf_comm]; exact not_lt.2 (dinf_sub_unit _ _))
-  refine innerBondsIn_mono (fun w hw ↦ h₁ z hzX hz ?_) (mk_mem_innerBondsIn_siteNbhd (mem_singleton_self b.2) b.1)
-  obtain ⟨y, hy, hwy⟩ := mem_siteNbhd.1 hw
-  obtain rfl := mem_singleton.1 hy
-  exact mem_siteNbhd.2 ⟨z, mem_singleton_self z, (dinf_triangle _ _ _).trans (add_le_add hwy hd)⟩
+  have hs : siteNbhd {b.2} 1 ∩ X ⊆ X₁ := fun w hw ↦ by
+    obtain ⟨y, hy, hwy⟩ := mem_siteNbhd.1 (mem_inter.1 hw).1
+    obtain rfl := mem_singleton.1 hy
+    exact h₁ z hzX hz (mem_inter.2 ⟨mem_siteNbhd.2 ⟨z, mem_singleton_self z, (dinf_triangle _ _ _).trans (add_le_add hwy hd)⟩, (mem_inter.1 hw).2⟩)
+  have k₁ := mem_innerBondsIn.1 (mk_mem_innerBondsIn_siteNbhd (mem_singleton_self b.2) b.1)
+  have k₂ := mem_innerBondsIn.1 hb
+  exact mem_innerBondsIn.2 fun ν hν ↦ ⟨(subset_inter (k₁ ν hν).1 (k₂ ν hν).1).trans hs, (subset_inter (k₁ ν hν).2 (k₂ ν hν).2).trans hs⟩
 
 /-- The corners of a plaquette at a site at which `χ` does not vanish. -/
-theorem plaqCorners_subset_of_cutoff {x : Site n} {μ ν : Fin 4} (hp : plaqCorners x μ ν ⊆ X) (h₁ : ∀ x ∈ X, χ x ≠ 0 → siteNbhd {x} 2 ⊆ X₁) (hx : χ x ≠ 0) : plaqCorners x μ ν ⊆ X₁ := by
-  have h := h₁ x (hp (mem_plaqCorners_self _ _ _)) hx
-  refine plaqCorners_subset_of_plaqCell fun z hz ↦ h ?_
-  have := ofs_mem_siteNbhd_of_mem_boxHull (x := x) (x' := x) (fun _ ho ↦ mem_Icc_of_mem_plaqCell ho) (subset_boxHull _ (Or.inl hz))
-  simpa [d1_self] using this
+theorem plaqCorners_subset_of_cutoff {x : Site n} {μ ν : Fin 4} (hp : plaqCorners x μ ν ⊆ X) (h₁ : ∀ x ∈ X, χ x ≠ 0 → siteNbhd {x} 2 ∩ X ⊆ X₁) (hx : χ x ≠ 0) : plaqCorners x μ ν ⊆ X₁ := by
+  have hs : plaqCorners x μ ν ⊆ siteNbhd {x} 2 := plaqCorners_subset_of_plaqCell fun z hz ↦ by
+    have := ofs_mem_siteNbhd_of_mem_boxHull (x := x) (x' := x) (fun _ ho ↦ mem_Icc_of_mem_plaqCell ho) (subset_boxHull _ (Or.inl hz))
+    simpa [d1_self] using this
+  exact (subset_inter hs hp).trans (h₁ x (hp (mem_plaqCorners_self _ _ _)) hx)
 
 end Forms
 
@@ -179,7 +182,7 @@ section Family
 variable [NeZero N] [NeZero n] {X X₁ X₂ : Finset (Site n)}
 
 /-- **The forms of a cut-off are holomorphic** in a parameter if the given forms are. -/
-theorem IsAnalyticOn.cutoff {F : ℂ → SecondEntryForms N n} {z : ℂ} (hF : IsAnalyticOn X₁ F z) (h₁ : ∀ x ∈ X, χ x ≠ 0 → siteNbhd {x} 2 ⊆ X₁) : IsAnalyticOn X (fun z ↦ (F z).cutoff a U χ) z := by
+theorem IsAnalyticOn.cutoff {F : ℂ → SecondEntryForms N n} {z : ℂ} (hF : IsAnalyticOn X₁ F z) (h₁ : ∀ x ∈ X, χ x ≠ 0 → siteNbhd {x} 2 ∩ X ⊆ X₁) : IsAnalyticOn X (fun z ↦ (F z).cutoff a U χ) z := by
   have hsm (c : ℂ) {f : ℂ → Matrix (Fin N) (Fin N) ℂ} (hf : AnalyticAt ℂ f z) : AnalyticAt ℂ (fun w ↦ c • f w) z := (analyticAt_const (v := c)).smul hf
   refine ⟨fun x μ ν hp ↦ ?_, fun x hx ↦ ?_, fun b hb ↦ ?_⟩
   · by_cases hx : χ x = 0
@@ -187,7 +190,7 @@ theorem IsAnalyticOn.cutoff {F : ℂ → SecondEntryForms N n} {z : ℂ} (hF : I
     · exact hsm _ (hF.K x μ ν (plaqCorners_subset_of_cutoff hp h₁ hx))
   · by_cases h : χ x = 0
     · simpa [h] using (analyticAt_const (v := (0 : Matrix (Fin N) (Fin N) ℂ)))
-    · exact hsm _ (hF.ψ x (h₁ x hx h (subset_siteNbhd _ _ (mem_singleton_self x))))
+    · exact hsm _ (hF.ψ x (h₁ x hx h (mem_inter.2 ⟨subset_siteNbhd _ _ (mem_singleton_self x), hx⟩)))
   · by_cases h : χ b.2 = 0 ∧ χ (b.2 + unit n b.1) = 0 ∧ ∀ ν, ν ≠ b.1 → χ (b.2 - unit n ν) = 0
     · refine analyticAt_const.congr (.of_forall fun w ↦ (cutoff_p_eq_zero (F := F w) (a := a) (U := U) h.1 h.2.1 h.2.2).symm)
     · have h' := mem_innerBondsIn_of_cutoff hb h₁ h
@@ -199,12 +202,12 @@ theorem IsAnalyticOn.cutoff {F : ℂ → SecondEntryForms N n} {z : ℂ} (hF : I
       · exact analyticAt_const
 
 /-- **The glued forms are holomorphic** in a parameter if the two given forms are. -/
-theorem IsAnalyticOn.glue {F F' : ℂ → SecondEntryForms N n} {z : ℂ} (hF : IsAnalyticOn X₁ F z) (hF' : IsAnalyticOn X₂ F' z) (h₁ : ∀ x ∈ X, χ x ≠ 0 → siteNbhd {x} 2 ⊆ X₁) (h₂ : ∀ x ∈ X, χ x ≠ 1 → siteNbhd {x} 2 ⊆ X₂) : IsAnalyticOn X (fun z ↦ (F z).glue (F' z) a U χ) z :=
+theorem IsAnalyticOn.glue {F F' : ℂ → SecondEntryForms N n} {z : ℂ} (hF : IsAnalyticOn X₁ F z) (hF' : IsAnalyticOn X₂ F' z) (h₁ : ∀ x ∈ X, χ x ≠ 0 → siteNbhd {x} 2 ∩ X ⊆ X₁) (h₂ : ∀ x ∈ X, χ x ≠ 1 → siteNbhd {x} 2 ∩ X ⊆ X₂) : IsAnalyticOn X (fun z ↦ (F z).glue (F' z) a U χ) z :=
   (hF.cutoff h₁).add (hF'.cutoff (χ := fun x ↦ 1 - χ x) fun x hx h ↦ h₂ x hx fun e ↦ h (by rw [e, sub_self]))
 
 omit [NeZero N] in
 /-- The forms of a cut-off are real over a gauge field if the given forms are. -/
-theorem IsRealOn.cutoff {G : GaugeGroup N} (hG : G.LieInput) {a : ℝ} (hU : ∀ μ x, U μ x ∈ G.carrier) (hF : F.IsRealOn G X₁) (h₁ : ∀ x ∈ X, χ x ≠ 0 → siteNbhd {x} 2 ⊆ X₁) : (F.cutoff (a : ℂ) U χ).IsRealOn G X := by
+theorem IsRealOn.cutoff {G : GaugeGroup N} (hG : G.LieInput) {a : ℝ} (hU : ∀ μ x, U μ x ∈ G.carrier) (hF : F.IsRealOn G X₁) (h₁ : ∀ x ∈ X, χ x ≠ 0 → siteNbhd {x} 2 ∩ X ⊆ X₁) : (F.cutoff (a : ℂ) U χ).IsRealOn G X := by
   have hs {c : ℝ} {Z : Matrix (Fin N) (Fin N) ℂ} (hZ : Z ∈ G.lie) : (c : ℂ) • Z ∈ G.lie := G.smul_mem_lie hZ c
   have hi {Z : Matrix (Fin N) (Fin N) ℂ} (hZ : Z ∈ G.lie) : (a : ℂ)⁻¹ • Z ∈ G.lie := by
     rw [← Complex.ofReal_inv]
@@ -218,7 +221,7 @@ theorem IsRealOn.cutoff {G : GaugeGroup N} (hG : G.LieInput) {a : ℝ} (hU : ∀
     · exact hs (hF.K x μ ν (plaqCorners_subset_of_cutoff hp h₁ hx))
   · by_cases h : χ x = 0
     · simpa [h] using G.zero_mem_lie
-    · exact hs (hF.ψ x (h₁ x hx h (subset_siteNbhd _ _ (mem_singleton_self x))))
+    · exact hs (hF.ψ x (h₁ x hx h (mem_inter.2 ⟨subset_siteNbhd _ _ (mem_singleton_self x), hx⟩)))
   · by_cases h : χ b.2 = 0 ∧ χ (b.2 + unit n b.1) = 0 ∧ ∀ ν, ν ≠ b.1 → χ (b.2 - unit n ν) = 0
     · rw [cutoff_p_eq_zero h.1 h.2.1 h.2.2]
       exact G.zero_mem_lie
@@ -232,7 +235,7 @@ theorem IsRealOn.cutoff {G : GaugeGroup N} (hG : G.LieInput) {a : ℝ} (hU : ∀
       · exact G.zero_mem_lie
 
 /-- **The glued forms are real** over a gauge field if the two given forms are. -/
-theorem IsRealOn.glue {G : GaugeGroup N} (hG : G.LieInput) {a : ℝ} (hU : ∀ μ x, U μ x ∈ G.carrier) (hF : F.IsRealOn G X₁) (hF' : F'.IsRealOn G X₂) (h₁ : ∀ x ∈ X, χ x ≠ 0 → siteNbhd {x} 2 ⊆ X₁) (h₂ : ∀ x ∈ X, χ x ≠ 1 → siteNbhd {x} 2 ⊆ X₂) :
+theorem IsRealOn.glue {G : GaugeGroup N} (hG : G.LieInput) {a : ℝ} (hU : ∀ μ x, U μ x ∈ G.carrier) (hF : F.IsRealOn G X₁) (hF' : F'.IsRealOn G X₂) (h₁ : ∀ x ∈ X, χ x ≠ 0 → siteNbhd {x} 2 ∩ X ⊆ X₁) (h₂ : ∀ x ∈ X, χ x ≠ 1 → siteNbhd {x} 2 ∩ X ⊆ X₂) :
     (F.glue F' (a : ℂ) U χ).IsRealOn G X :=
   (hF.cutoff hG hU h₁).add hG (hF'.cutoff (χ := fun x ↦ 1 - χ x) hG hU fun x hx h ↦ h₂ x hx fun e ↦ h (by rw [e, sub_self]))
 

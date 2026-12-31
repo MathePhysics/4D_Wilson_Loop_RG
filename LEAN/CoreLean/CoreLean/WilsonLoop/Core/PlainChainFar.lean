@@ -74,20 +74,20 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
 def plainFirst : Config N C.size :=
   let D := h𝒳.chainNewSeq hL
   let W := (C.pi n ℓ.ord_le).unionSites Y.Y₃
-  D.plainLink (h𝒳.newSeqOn 𝔟 hL W) 𝔟.hG (W ∩ (ℓ.supportPlus ∪ ℓ.treatedRegion 𝒳))
+  D.plainLink (h𝒳.newSeqOn 𝔟 hL W) 𝔟.hG (W ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳))
     (D.plainCentre 𝔟.hr Z.base Z.base Z.field₃ Z.radius Z.bound) U U
 
 /-- The second plain configuration on the outer part of the cut sequence. -/
 def plainSecond : Config N C.size :=
   let D := outerSeq[h𝒳, hL, 𝔟]
   let W := (C.pi n ℓ.ord_le).unionSites Y.Y₂
-  D.plainLink (h𝒳.outerSeqOn 𝔟 hL W) 𝔟.hG (W ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))
+  D.plainLink (h𝒳.outerSeqOn 𝔟 hL W) 𝔟.hG (W ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))
     (D.plainCentre 𝔟.hr Z.base Z.field₃ Z.field₂ Z.radius Z.bound) U
     (h𝒳.plainFirst hL 𝔟 Y Z U)
 
 /-- The third plain configuration on the localised sequence of the label. -/
 def plainThird : Config N C.size :=
-  ℓ.toDomainSeq.plainLink (ℓ.labelSeqOn 𝔟 Y.Y₁) 𝔟.hG (Y.Y₁ ∩ ℓ.supportPlus)
+  ℓ.toDomainSeq.plainLink (ℓ.labelSeqOn 𝔟 Y.Y₁) 𝔟.hG (Y.Y₁ ∩ ℓ.linkSupport)
     (ℓ.toDomainSeq.plainCentre 𝔟.hr Z.base Z.field₂ Z.field₁ Z.radius Z.bound) U
     (h𝒳.plainSecond hL 𝔟 Y Z U)
 

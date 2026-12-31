@@ -127,24 +127,25 @@ theorem exists_dinf_le_of_notMem (H : 𝔖.IsHoleRefinement M₁ n g Y₀ h W) (
     omega
 
 /-- **The example after (G2) is a refinement** (Core, `sec:chain-estimates`): the sequence
-`Ω'_i = Ω_i ∩ Ω_i(Y°) ∩ Ω_{min{i,h}}(𝒲^c)` satisfies (G1), with `σ = σ_𝒲` next to `𝒲` and with the
-side of `g` next to the complement of `Y°`, if `M ≥ 12M_c`. -/
+`Ω'_i = Ω_i ∩ Ω_i(Y°) ∩ Ω_{min{i,h}}(𝒲^c)` satisfies (G1), if `M ≥ 12M_c`.  Here `σ = a(x)`: a site
+with `b(x) < a(x)/L` lies in `Ω_1`, so that `Y'` is `Y° ∖ 𝒲` near it; next to `𝒲` the unit is at
+most `a_h`, and next to the complement of `Y°` the set `𝒲` is farther than `¼a(x)`. -/
 theorem isRefinement (H : 𝔖.IsHoleRefinement M₁ n g Y₀ h W) (hL : 11 ≤ S.L)
-    (hM₁ : M₁ ≤ S.L ^ e') (hn : n ≤ S.k) (hg : 12 * S.L ^ e' * S.L ^ n ≤ g.side) :
+    (hM₁ : M₁ ≤ S.L ^ e') (hn : n ≤ S.k) (hg : 12 * S.L ^ e' * S.L ^ n ≤ g.side)
+    (hgn : S.L ^ n ∣ g.side) :
     𝔖.IsRefinement M₁ n g Y₀ where
   Ω_succ := H.Ω_succ
   mem_unions := H.mem_unions
-  Y_subset := H.Y_eq ▸ sdiff_subset
+  Y_subset := H.Y_subset.trans sdiff_subset
   Ω_subset_minimalΩ i := by
     rw [H.Ω_eq]
     exact inter_subset_left.trans inter_subset_right
-  X_eq := H.X_eq
+  mem_X := H.mem_X
   exists_grid x hx hlt := by
     have hY₀ : g.IsUnion Y₀ := by
       obtain ⟨Y, -, rfl⟩ := CubeGrid.mem_nonemptyUnions.1 H.mem_unions
       exact g.isUnion_unionSites Y
-    have hxY := H.Y_eq ▸ hx
-    obtain ⟨hx₀, hxW⟩ := mem_sdiff.1 hxY
+    obtain ⟨hx₀, hxW⟩ := mem_sdiff.1 (H.Y_subset hx)
     have hpos : 0 < S.L ^ e' := pow_pos S.L_pos _
     -- the layer of the site in the refinement is lower
     have hsc : 𝔖.D'.toDomSeq.sc x < 𝔖.D.toDomSeq.sc x := by
@@ -154,67 +155,94 @@ theorem isRefinement (H : 𝔖.IsHoleRefinement M₁ n g Y₀ h W) (hL : 11 ≤ 
     have hxΩ : x ∈ 𝔖.D.Ω (𝔖.D.toDomSeq.sc x) := 𝔖.D.toDomSeq.mem_sc x
     have hxΩ' : x ∉ 𝔖.D'.Ω (𝔖.D.toDomSeq.sc x) := fun h' ↦
       hsc.not_ge ((𝔖.D'.toDomSeq.mem_iff x _).1 h')
-    have hjn : 𝔖.D.toDomSeq.sc x ≤ n := by
+    obtain ⟨j, hj⟩ : ∃ j, j = 𝔖.D.toDomSeq.sc x := ⟨_, rfl⟩
+    rw [← hj] at hsc hxΩ hxΩ' ⊢
+    have hj₁ : 1 ≤ j := (Nat.zero_le _).trans_lt hsc
+    have hjn : j ≤ n := by
       by_contra! hin
       exact notMem_empty x (H.Ω_succ ▸ 𝔖.D.Ω_anti (Nat.succ_le_of_lt hin) hxΩ)
-    rcases H.exists_dinf_le_of_notMem hL hM₁ hn hxΩ hxΩ' with ⟨-, z, hz, hzx⟩ | ⟨-, w, hw, hwx⟩
+    have hjk : j ≤ S.mT + S.k := hjn.trans (hn.trans (Nat.le_add_left _ _))
+    have hside : (S.grid j hjk).side = S.L ^ j := S.grid_side j hjk
+    have hY₁ : (S.grid j hjk).IsUnion Y₀ :=
+      hY₀.of_dvd (hside ▸ (pow_dvd_pow S.L hjn).trans hgn)
+    have hmem : ∀ p, 4 * dinf p x ≤ (S.grid j hjk).side → p ∈ Y₀ → p ∉ W → p ∈ 𝔖.Y :=
+      fun p hp hp₀ hpW ↦ H.mem_Y j hj₁ x hxΩ p (mem_sdiff.2 ⟨hp₀, hpW⟩) (by
+        have h₁ : S.L ^ j ≤ S.L ^ e' * S.L ^ j := Nat.le_mul_of_pos_left _ hpos
+        rw [hside] at hp
+        omega)
+    refine ⟨S.grid j hjk, by rw [hside]; omega, ?_⟩
+    rcases H.exists_dinf_le_of_notMem hL hM₁ hn hxΩ hxΩ' with ⟨-, z, hz, hzx⟩ | ⟨hjh, -⟩
     · -- next to the complement of `Y°`
-      refine ⟨g, ?_, Y₀, hY₀, fun p hp ↦ ?_⟩
-      · calc S.L ^ 𝔖.D.toDomSeq.sc x ≤ S.L ^ n := Nat.pow_le_pow_right S.L_pos hjn
-          _ ≤ 12 * S.L ^ e' * S.L ^ n := Nat.le_mul_of_pos_left _ (by positivity)
-          _ ≤ 2 * g.side := by omega
-      · rw [H.Y_eq, mem_sdiff, and_iff_left_iff_imp]
-        intro _ hpW
-        have h₁ := H.lt_add_of_mem (x := x) hpW hz hx₀
-        have h₂ : 3 * (4 * S.L ^ e' * S.L ^ n) ≤ g.side := le_trans (by ring_nf; rfl) hg
-        have hside := g.side_pos
-        rw [dinf_self] at h₁
-        omega
+      refine ⟨Y₀, hY₁, fun p hp ↦ ⟨fun hpY ↦ (mem_sdiff.1 (H.Y_subset hpY)).1, fun hp₀ ↦
+        hmem p hp hp₀ fun hpW ↦ ?_⟩⟩
+      have h₁ := H.lt_add_of_mem (x := x) hpW hz hx₀
+      have h₂ : 3 * (4 * S.L ^ e' * S.L ^ n) ≤ g.side := le_trans (by ring_nf; rfl) hg
+      have h₃ : S.L ^ j ≤ S.L ^ e' * S.L ^ n :=
+        (Nat.pow_le_pow_right S.L_pos hjn).trans (Nat.le_mul_of_pos_left _ hpos)
+      have h₄ := g.side_pos
+      rw [hside] at hp
+      rw [dinf_self] at h₁
+      rw [mul_assoc] at h₂ hzx
+      omega
     · -- next to `𝒲`
-      obtain ⟨gW, h₁, hWu, -, h₂, h₃⟩ := H.exists_grid_of_le hg
-      have h₄ : 3 * (4 * S.L ^ e' * S.L ^ h) ≤ gW.side := le_trans (by ring_nf; rfl) h₁
-      have hside := gW.side_pos
-      have hxh := mem_sdiff.1 (h₃ x hx (mem_siteNbhd.2 ⟨w, hw, by rw [dinf_comm]; omega⟩))
-      have hsch : 𝔖.D.toDomSeq.sc x ≤ h := by
-        by_contra! h'
-        exact hxh.2 (𝔖.D.Ω_anti (Nat.succ_le_of_lt h') hxΩ)
-      refine ⟨gW, ?_, Wᶜ, hWu.compl, fun p hp ↦ ?_⟩
-      · calc S.L ^ 𝔖.D.toDomSeq.sc x ≤ S.L ^ h := Nat.pow_le_pow_right S.L_pos hsch
-          _ ≤ 12 * S.L ^ e' * S.L ^ h := Nat.le_mul_of_pos_left _ (by positivity)
-          _ ≤ 2 * gW.side := by omega
-      · rw [H.Y_eq, mem_sdiff, mem_compl, and_iff_right_iff_imp]
-        intro _
-        by_contra hp₀
-        have h₅ := H.lt_add_of_mem (x := x) hw (mem_compl.2 hp₀) hx₀
-        rw [dinf_self] at h₅
-        omega
+      obtain ⟨gW, h₁, -, -, ⟨Q, rfl, -⟩, -⟩ := H.exists_grid
+      have hW₁ : (S.grid j hjk).IsUnion (gW.unionSites Q) :=
+        (gW.isUnion_unionSites Q).of_dvd
+          (hside ▸ (pow_dvd_pow S.L hjh).trans ((Nat.dvd_mul_left _ _).trans h₁))
+      exact ⟨Y₀ \ gW.unionSites Q, hY₁.sdiff hW₁, fun p hp ↦ ⟨fun hpY ↦ H.Y_subset hpY,
+        fun h' ↦ hmem p hp (mem_sdiff.1 h').1 (mem_sdiff.1 h').2⟩⟩
 
-/-- **`Y° ∖ 𝒲` is a support of the refinement** (Core, the example after (G2)): `Ω'_1` lies in
+/-- **`Y'` is a support of the refinement** (Core, the example after (G2)): `Ω'_1` lies in
 `Ω_1(Y°) ∩ Ω_1(𝒲^c)`, at a distance of at least `M_c a_1 ≥ R₂M₁a₁` from the complements of `Y°` and
-of `𝒲^c`.  The sets `Y°` and `𝒲` are unions of cubes of the grid `π^{M₁}_0` and of side
-`M_c a_1`. -/
+of `𝒲^c`, and `Y'` contains the sites of `Y° ∖ 𝒲` within `M_c a_1` of `Ω_1`.  The sets `Y°` and `𝒲`
+are unions of cubes of the grid of side `M_c a_1`, and `Y'` is one of cubes of `π^{M₁}_0`. -/
 theorem isSupport (H : 𝔖.IsHoleRefinement M₁ n g Y₀ h W) (hn : n ≤ S.k) {eM₁ : ℕ}
     {heM₁ : eM₁ ≤ S.mT + S.k} {R₂ : ℕ} {hg' : e' + 1 ≤ S.mT + S.k}
+    (hY : (S.grid eM₁ heM₁).IsUnion 𝔖.Y)
     (hY₀ : (S.grid eM₁ heM₁).IsUnion Y₀) (hY₁ : (S.grid (e' + 1) hg').IsUnion Y₀)
     (hW₀ : (S.grid eM₁ heM₁).IsUnion W) (hW₁ : (S.grid (e' + 1) hg').IsUnion W) (hM₁ : 0 < M₁)
     (hR₂ : R₂ * S.L ^ eM₁ ≤ S.L ^ e') : 𝔖.IsSupport eM₁ heM₁ R₂ := by
   have hlt := H.lt
   have hΩ := H.Ω_eq 1
   rw [min_eq_left H.one_le] at hΩ
-  exact ⟨((minimalSeqSupport (heMc := he') (hn := hn) hY₀ (fun _ ↦ hY₁) hM₁ hR₂).ofΩOneSubset
-      (hΩ.trans_subset (inter_subset_left.trans inter_subset_right))).inter
-    ((minimalSeqSupport (heMc := he') (hn := (by omega : h ≤ S.k)) hW₀.compl (fun _ ↦ hW₁.compl)
-      hM₁ hR₂).ofΩOneSubset (hΩ.trans_subset inter_subset_right)),
-    (H.Y_eq.trans (sdiff_eq_inter_compl _ _)).symm⟩
+  refine LocalisedSetting.isSupport_iff.2 ⟨hY, fun x y hy hxy ↦ ?_⟩
+  have h₁ : x ∈ Y₀ := (minimalSeqSupport (heMc := he') (hn := hn) hY₀ (fun _ ↦ hY₁) hM₁
+    hR₂).mem_of_dinf_le x y ((hΩ.trans_subset (inter_subset_left.trans inter_subset_right)) hy) hxy
+  have h₂ : x ∈ Wᶜ := (minimalSeqSupport (heMc := he') (hn := (by omega : h ≤ S.k)) hW₀.compl
+    (fun _ ↦ hW₁.compl) hM₁ hR₂).mem_of_dinf_le x y ((hΩ.trans_subset inter_subset_right) hy) hxy
+  refine H.mem_Y 1 le_rfl y (𝔖.Ω_subset 1 hy) x (mem_sdiff.2 ⟨h₁, mem_compl.1 h₂⟩) (hxy.trans ?_)
+  rw [pow_one]
+  exact Nat.mul_le_mul_right _ hR₂
+
+/-- **The refinement on a part of its domain**: for a part `Y₂` of `Y'` which contains the sites of
+`Y'` within `M_c a_i` of `Ω_i`, `i ≥ 1`, and a set `X₂` which contains the sites within `M_c a_i` of
+`Y₂ ∩ Ω_i`. -/
+theorem withSets (H : 𝔖.IsHoleRefinement M₁ n g Y₀ h W) {Y₂ X₂ : Finset (Site S.size)}
+    {hQ : ∀ x ∈ Y₂, 𝔖.D.unitCube x ⊆ X₂} (hY : Y₂ ⊆ 𝔖.Y)
+    (hmem : ∀ i, 1 ≤ i → ∀ x ∈ 𝔖.D.Ω i, ∀ y ∈ 𝔖.Y, dinf y x ≤ S.L ^ e' * S.L ^ i → y ∈ Y₂)
+    (hX : ∀ i, ∀ x ∈ Y₂, x ∈ 𝔖.D.Ω i → ∀ y, dinf y x ≤ S.L ^ e' * S.L ^ i → y ∈ X₂) :
+    (𝔖.withSets Y₂ X₂ hQ).IsHoleRefinement M₁ n g Y₀ h W where
+  one_le := H.one_le
+  lt := H.lt
+  Ω_succ := H.Ω_succ
+  mem_unions := H.mem_unions
+  mem_X := hX
+  Y_subset := hY.trans H.Y_subset
+  mem_Y i hi x hx y hy hyx := hmem i hi x hx y (H.mem_Y i hi x hx y hy hyx) hyx
+  Ω_eq := H.Ω_eq
+  exists_grid := by
+    obtain ⟨gW, h₁, h₂, h₃, h₄, h₅⟩ := H.exists_grid
+    exact ⟨gW, h₁, h₂, h₃, h₄, fun x hx ↦ h₅ x (hY hx)⟩
+  distGE := H.distGE
 
 /-- **The bonds of the refinement which are not bonds of the given sequence** (Core, the proof of
 `lem:second-sequence`, "The bonds"): a bond of a layer `i` of the refinement which is not a bond of
-the same layer of the given sequence has an end outside `Ω_n(Y°)`, within `4M_c a_n` of the
-complement of `Y°`; or `i < h`, and both its ends are within `(4M_c + 1)a_h` of `𝒲`. -/
+the same layer of the given sequence has an end in `Ω_{i+1}` outside `Ω_n(Y°)`, within `4M_c a_n` of
+the complement of `Y°`; or `i < h`, and both its ends are within `(4M_c + 1)a_h` of `𝒲`. -/
 theorem exists_end_or_mem_bondsWithin (H : 𝔖.IsHoleRefinement M₁ n g Y₀ h W) (hL : 11 ≤ S.L)
     (hM₁ : M₁ ≤ S.L ^ e') (hn : n ≤ S.k) {i : ℕ} {hi : i ≤ S.k} {b : Fin 4 × Site (S.cellNum i)}
     (hb : b ∈ 𝔖.D'.layerBonds i hi) (hbD : b ∉ 𝔖.D.layerBonds i hi) :
-    (∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧
+    (∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧ (S.cells i hi).centre y ∈ 𝔖.D.Ω (i + 1) ∧
       (S.cells i hi).centre y ∉ minimalDomain S e' M₁ Y₀ n ∧
       (S.cells i hi).centre y ∈ siteNbhd Y₀ᶜ (4 * S.L ^ e' * S.L ^ n)) ∨
     i < h ∧ b ∈ S.bondsWithin i hi (siteNbhd W ((4 * S.L ^ e' + 1) * S.L ^ h)) := by
@@ -225,7 +253,7 @@ theorem exists_end_or_mem_bondsWithin (H : 𝔖.IsHoleRefinement M₁ n g Y₀ h
     exact hbD ⟨hb.1.imp (𝔖.Ω_subset i ·) (𝔖.Ω_subset i ·),
       fun h₁ ↦ hb.2.1 (h' _ (.inl rfl) h₁), fun h₁ ↦ hb.2.2 (h' _ (.inr rfl) h₁)⟩
   rcases H.exists_dinf_le_of_notMem hL hM₁ hn hyΩ hyΩ' with ⟨h₁, z, hz, hzy⟩ | ⟨hih, w, hw, hwy⟩
-  · exact .inl ⟨y, hy, h₁, mem_siteNbhd.2 ⟨z, hz, (dinf_comm _ _).trans_le hzy⟩⟩
+  · exact .inl ⟨y, hy, hyΩ, h₁, mem_siteNbhd.2 ⟨z, hz, (dinf_comm _ _).trans_le hzy⟩⟩
   · refine .inr ⟨hih, ?_⟩
     have hd := (S.cells i hi).dinf_centre_add_unit_le b.2 b.1
     have hside : (S.cells i hi).side ≤ S.L ^ h := Nat.pow_le_pow_right S.L_pos (by omega)
@@ -273,6 +301,7 @@ variable {D} {hR : 27 * S.L ^ eMc ≤ R * S.L ^ e} {hM₁ : M₁ ≤ S.L ^ eMc} 
 /-- **The setting is that of the example after (G2)** (Core, `sec:chain-estimates`), under the
 conditions of the example on `Y°`, on the cubes of `𝒲` and on the layers of the given sequence. -/
 theorem isHoleRefinement_holeSetting (h1 : 1 ≤ h) (hhn : h < n) (hY₀ : Y₀ ∈ g.nonemptyUnions)
+    (hgM : S.L ^ eMc * S.L ^ n ≤ g.side)
     (hgrid : ∃ gW : CubeGrid S.size, S.L ^ eMc * S.L ^ h ∣ gW.side ∧
       S.L * g.side * S.L ^ h ≤ gW.side * S.L ^ n ∧ gW.side ≤ g.side ∧
       (∃ Q : Finset gW.Idx, gW.unionSites Q = W ∧ ∀ q ∈ Q,
@@ -287,8 +316,16 @@ theorem isHoleRefinement_holeSetting (h1 : 1 ≤ h) (hhn : h < n) (hY₀ : Y₀ 
   lt := hhn
   Ω_succ := hD
   mem_unions := hY₀
-  X_eq := rfl
-  Y_eq := rfl
+  mem_X i x hx hxi y hyx := by
+    have hin : i ≤ n := by
+      by_contra! hin
+      exact notMem_empty x (hD ▸ D.Ω_anti (Nat.succ_le_of_lt hin) hxi)
+    refine (siteNbhd_mono subset_rfl ?_).trans (g.siteNbhd_subset_enlargeSites 1 Y₀)
+      (mem_siteNbhd.2 ⟨x, (mem_sdiff.1 hx).1, hyx⟩)
+    rw [mul_one]
+    exact (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right S.L_pos hin)).trans hgM
+  Y_subset := subset_rfl
+  mem_Y _ _ _ _ _ hy _ := hy
   Ω_eq i := by
     rw [holeSetting_D', localisedSeq_Ω, cutSeq_Ω, holeSetting_D, inter_right_comm]
     congr 1
@@ -305,14 +342,18 @@ theorem isHoleRefinement_holeSetting (h1 : 1 ≤ h) (hhn : h < n) (hY₀ : Y₀ 
 /-- **The boundary bonds of the refinement** (Core, `lem:second-sequence`, the last statement, with
 `lem:chain-link`): a bond of a layer of the refinement with both ends in its support is a boundary
 bond of `lem:chain-link` if and only if it is an outer bond of the localisation, that is, not a bond
-of the same layer of the sequence made minimal on the complement of `𝒲`.  Here `M ≥ 12M_c`. -/
+of the same layer of the sequence made minimal on the complement of `𝒲`.  Here `M ≥ 12M_c`, and the
+support is a part `Y₂` of `Y° ∖ 𝒲` as in `IsHoleRefinement`. -/
 theorem mem_boundaryBonds_holeSetting (hL : 11 ≤ S.L)
-    (H : (D.holeSetting eMc M₁ h Y₀ W hR hM₁ heMc hh hA n hn hD g hg).IsHoleRefinement M₁ n g Y₀ h
-      W) (hg' : 12 * S.L ^ eMc * S.L ^ n ≤ g.side) {i : ℕ} {hi : i ≤ S.k}
+    {Y₂ X₂ : Finset (Site S.size)} {hQ : ∀ x ∈ Y₂, D.unitCube x ⊆ X₂}
+    (H : ((D.holeSetting eMc M₁ h Y₀ W hR hM₁ heMc hh hA n hn hD g hg).withSets Y₂ X₂
+      hQ).IsHoleRefinement M₁ n g Y₀ h W)
+    (hg' : 12 * S.L ^ eMc * S.L ^ n ≤ g.side) {i : ℕ} {hi : i ≤ S.k}
     {b : Fin 4 × Site (S.cellNum i)}
     (hb : b ∈ (D.holeSetting eMc M₁ h Y₀ W hR hM₁ heMc hh hA n hn hD g hg).D'.layerBonds i hi)
     (hbY : b ∈ S.bondsWithin i hi Y₀) :
-    b ∈ (D.holeSetting eMc M₁ h Y₀ W hR hM₁ heMc hh hA n hn hD g hg).boundaryBonds n Y₀ i hi ↔
+    b ∈ ((D.holeSetting eMc M₁ h Y₀ W hR hM₁ heMc hh hA n hn hD g hg).withSets Y₂ X₂
+        hQ).boundaryBonds n Y₀ i hi ↔
       b ∉ (D.cutSeq M₁ Wᶜ ∅ h hR hM₁ heMc hh hA).layerBonds i hi := by
   have hbY' := Scales.mem_bondsWithin.1 hbY
   have hcD : (D.cutSeq M₁ Wᶜ ∅ h hR hM₁ heMc hh hA).Ω (n + 1) = ∅ := by
@@ -374,12 +415,23 @@ theorem mem_boundaryBonds_holeSetting (hL : 11 ≤ S.L)
       exact notMem_empty _ (hcD ▸ DomainSeq.Ω_anti _ (Nat.succ_le_of_lt hin') hyΩ)
     obtain ⟨z, hz, hzy⟩ := exists_dinf_le_four_mul_of_notMem_minimalDomain hL hM₁ hi1 (by omega)
       hyn
-    have hyY : (S.cells i hi).centre y ∈ Y₀ := by
+    have hyY₀ : (S.cells i hi).centre y ∈ Y₀ := by
       rcases hy with rfl | rfl
       exacts [hbY'.1, hbY'.2]
+    -- the end is close to the complement of `Y°`, so that it is not in `𝒲`
+    have hyW : (S.cells i hi).centre y ∉ W := fun hyW ↦ by
+      have h₁ := H.lt_add_of_mem (x := (S.cells i hi).centre y) hyW hz hyY₀
+      have h₂ := g.side_pos
+      rw [dinf_self] at h₁
+      simp only [mul_assoc] at *
+      omega
+    have hyY : (S.cells i hi).centre y ∈ Y₂ :=
+      H.mem_Y (i + 1) (Nat.succ_pos i) _ (cutΩ_subset _ hyΩ) _ (mem_sdiff.2 ⟨hyY₀, hyW⟩)
+        ((dinf_self _).trans_le (Nat.zero_le _))
     have key : (S.cells i hi).centre y ∈
-        (D.holeSetting eMc M₁ h Y₀ W hR hM₁ heMc hh hA n hn hD g hg).boundarySites n Y₀ :=
-      mem_inter.2 ⟨mem_inter.2 ⟨g.subset_enlargeSites 1 Y₀ hyY, subset_siteNbhd Y₀ 1 hyY⟩,
+        ((D.holeSetting eMc M₁ h Y₀ W hR hM₁ heMc hh hA n hn hD g hg).withSets Y₂ X₂
+          hQ).boundarySites n Y₀ :=
+      mem_inter.2 ⟨LocalisedSetting.Y_subset_plusSites _ hyY,
         mem_siteNbhd.2 ⟨z, hz, ((dinf_comm _ _).trans_le hzy).trans (by gcongr; norm_num)⟩⟩
     refine mem_inter.2 ⟨mem_sdiff.2 ⟨hb, fun hbD ↦ ?_⟩, Scales.mem_bondsMeeting.2 ?_⟩
     · have hbD := ((DomainSeq.mem_layerBonds _).1 hbD).2

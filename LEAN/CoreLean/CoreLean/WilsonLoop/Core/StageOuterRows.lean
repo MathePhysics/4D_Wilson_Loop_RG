@@ -57,7 +57,7 @@ theorem bc_outerSeqOn_eq_self (hX : X ∈ 𝒳) {Y₂ : Finset (Site C.size)} (h
 complement of `X` let the averages differ by at most `t`.  Then there are one `g`, equal to `1` beyond `5M_c a_h` of `𝒲₂`, and `Y` with values in `𝔤^c` such that `M₁ = e^{iY}M₂^{g ∘ c'}` on all bonds of the layers in `X ∖ 𝒲₂`, with the bounds of the five kinds of bonds. -/
 theorem exists_rows_stageConfig (hG : G.LieInput) (hX : X ∈ 𝒳) {Y₂ : Finset (Site C.size)} (hY : (C.pi n ℓ.ord_le).unionSites X ⊆ Y₂) {M₁ M₂ W₀ V₀ F : ComplexData N C.toScales} {U U₂ : Config N C.size} {H₂ : Form1 N C.size} {B' : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ}
     {ϑ δ : ∀ i, Fin 4 × Site (C.cellNum i) → ℝ} {gs : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {l₀ t : ℝ} {σ : ℕ → ℝ} :
-    letI D' := h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X); letI W' := (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus)
+    letI D' := h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X); letI W' := (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.linkSupport)
     letI near := siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))
     -- the averages are the data
     (∀ i (hi : i ≤ C.k), ∀ b ∈ ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth).layerBonds i hi, b ∈ C.bondsWithin i hi W' → M₁ i b.1 b.2 = (h𝒳 X hX).lastStageData hL 𝔫 (C.complexAverages U n) V₀ B' F i b.1 b.2) →
@@ -78,7 +78,7 @@ theorem exists_rows_stageConfig (hG : G.LieInput) (hX : X ∈ 𝒳) {Y₂ : Fins
   intro hM₁ hM₂ hbox hl₀ hl₀' hgs hsurf hfar
   classical
   obtain ⟨near, hnear⟩ : ∃ near, near = siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n)) := ⟨_, rfl⟩
-  obtain ⟨W', hW'⟩ : ∃ W', W' = (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus) := ⟨_, rfl⟩
+  obtain ⟨W', hW'⟩ : ∃ W', W' = (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.linkSupport) := ⟨_, rfl⟩
   rw [← hnear, ← hW'] at hgs hsurf
   rw [← hW'] at hM₁ hM₂ hfar ⊢
   rw [← hnear]

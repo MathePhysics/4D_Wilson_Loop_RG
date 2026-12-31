@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BodyConfigMove
 public import CoreLean.WilsonLoop.Core.BodyConfigRows
 public import CoreLean.WilsonLoop.Core.ThirdInsideMove
+public import CoreLean.WilsonLoop.Core.ThirdLinkSupport
 
 /-!
 # The third configuration inside a treated component
@@ -123,9 +124,9 @@ identity of `eq:third-inside` with the first line of `eq:third-inside-bounds`): 
 `thm:background-field` only, with the following property.
 
 Let `M_c ≥ ϱ`, let `X ⊆ Y₁` be a component of `𝒳`, and let the regular data `𝖣₁^r` be regular on
-`Y₁ ∩ W⁺` with a constant `ε ≤ c₀`, with the minimal configuration `c₁^r` in the axial gauge.  Let the
+`Y₁ ∩ W'` with a constant `ε ≤ c₀`, with the minimal configuration `c₁^r` in the axial gauge.  Let the
 third configuration be defined, and let the rows `(1/i) log(𝖣₁(𝖣₁^r)⁻¹)` be at most `b₀` at the bonds
-with the first end in `W_h^{∼3}`.  Then `c₁ = (e^{ia₀H}c₁^r)^w` on `Y₁ ∩ W⁺`, and at every site
+with the first end in `W_h^{∼3}`.  Then `c₁ = (e^{ia₀H}c₁^r)^w` on `Y₁ ∩ W'`, and at every site
 `x ∈ Y_h^-` of the layer `j` the left side of the first line of `eq:third-inside-bounds` and
 `‖w(x) - 1‖` are at most `A₀ (b₀ + e^{-κLMR_{h+1}}C_dε) λ_j`. -/
 theorem _root_.CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_move_thirdConfig [NeZero N]
@@ -140,27 +141,27 @@ theorem _root_.CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_move_thirdCon
         ⦃Y₁ : Finset (Site C.size)⦄, (C.pi n ℓ.ord_le).IsUnion Y₁ →
       ∀ ⦃X⦄, X ∈ 𝒳 → (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁ →
       ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃ε : ℝ⦄, 0 ≤ ε → ε ≤ c₀ →
-      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.supportPlus)
+      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.linkSupport)
         (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
       (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG
-        (Y₁ ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε
+        (Y₁ ∩ ℓ.linkSupport) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε
           (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z) →
       ∀ ⦃A : ℓ.ChainArguments N⦄ ⦃Y₂ Y₃ : Finset (Site C.size)⦄,
       (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentredMinimiserDefined 𝔫.cubeTest.hG
-        (Y₁ ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z)
+        (Y₁ ∩ ℓ.linkSupport) 𝔫.cubeTest.a₀v (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z)
           (ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 A Y₁) A.form₁
-            (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A)) →
+            (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z A)) →
       ∀ ⦃b₀ : ℝ⦄, 0 ≤ b₀ →
       (∀ c, (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).lbondCentre c ∈ ℓ.oldNbhd X (P.oldOrder n) 3 →
-        ‖(ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredRows (Y₁ ∩ ℓ.supportPlus)
+        ‖(ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredRows (Y₁ ∩ ℓ.linkSupport)
           (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z)
           (ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 A Y₁) A.form₁
-            (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A)) c‖ ≤ b₀) →
-      ∃ H w, IsFormMove G (Y₁ ∩ ℓ.supportPlus) (C.spacing 0)
-          ((SupportField.restrict (Y₁ ∩ ℓ.supportPlus) Z.field₁).extend 1).toConfig H w
-          (h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A) ∧
+            (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z A)) c‖ ≤ b₀) →
+      ∃ H w, IsFormMove G (Y₁ ∩ ℓ.linkSupport) (C.spacing 0)
+          ((SupportField.restrict (Y₁ ∩ ℓ.linkSupport) Z.field₁).extend 1).toConfig H w
+          (h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₁ Y₂ Y₃ Z A) ∧
         ∀ x ∈ ℓ.thirdInsideSites P X 8,
-          comparisonFieldSize ((SupportField.restrict (Y₁ ∩ ℓ.supportPlus) Z.field₁).extend 1) H
+          comparisonFieldSize ((SupportField.restrict (Y₁ ∩ ℓ.linkSupport) Z.field₁).extend 1) H
               (C.spacing ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).toDomSeq.sc x)) x ≤
             A₀ * ((b₀ + Real.exp (-(κ * (C.L * C.M * C.R (P.oldOrder n + 1)))) * (Kd.Cd * ε)) *
               oldLayerDecay C.L (P.oldOrder n)
@@ -176,7 +177,7 @@ theorem _root_.CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_move_thirdCon
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
   have h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
-  obtain ⟨W, hW⟩ := h𝔟.exists_support_labelSeqOn_supportPlus (ℓ := ℓ)
+  obtain ⟨W, hW⟩ := h𝔟.exists_support_labelSeqOn_linkSupport (ℓ := ℓ)
     (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi hY)
   have hrad := hcentre.radius_eq
   have hρ₀ : 0 ≤ Kd.Cd * ε := mul_nonneg (zero_le_one.trans Kd.one_le_Cd) hε

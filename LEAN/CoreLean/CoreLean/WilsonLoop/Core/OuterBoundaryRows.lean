@@ -183,7 +183,7 @@ theorem forSmall_boundaryRows [CompactSpace G.carrier] (B : OperationBase G) {β
   have hcellY : C.bondCells hi b ⊆ S.D.Y₁ := Scales.bondCells_subset _ hi (hYu.of_dvd (C.cells_side_dvd_cells hi S.ℓ.ord_le hin)) (Scales.mem_bondsWithin.1 hbY).1 (Scales.mem_bondsWithin.1 hbY).2
   have hcellΩ : C.bondCells hi b ⊆ S.ℓ.toDomainSeq.Ω i := DomainSeq.bondCells_subset_Ω_of_mem_bondsMeeting C.two_mul_L_le_mul_pow_eM hi (Nat.le_succ i) (Label.AreSmallOld.exists_end_mem_Ω_of_mem_boundaryBonds hb)
   have hbdry {x z : Site C.size} (hx : x ∈ C.bondCells hi b) (hzx : dinf z x ≤ C.L ^ n) (hz : z ∈ S.D.Y₁) : z ∈ siteNbhd S.D.Y₁ᶜ (7 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)) := by
-    have h := (mem_inter.1 (Label.AreSmallOld.mem_boundarySites_thirdSetting he hltn hYX hb hbY hx hzx hz)).2
+    have h := Label.AreSmallOld.mem_siteNbhd_compl_thirdSetting he hltn hYX hb hbY hx hzx
     refine siteNbhd_mono subset_rfl ?_ h
     rw [mul_assoc]
     exact Nat.mul_le_mul_right _ (by norm_num)
@@ -196,7 +196,7 @@ theorem forSmall_boundaryRows [CompactSpace G.carrier] (B : OperationBase G) {β
     exacts [C.centre_mem_bondCells_left hi b, C.centre_mem_bondCells_right hi b]
   have hself {x : Site C.size} (hx : x ∈ C.bondCells hi b) : x ∈ siteNbhd S.D.Y₁ᶜ (7 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)) := hbdry hx (by rw [dinf_self]; exact Nat.zero_le _) (hcellY hx)
   have hbL : b ∈ S.seq.layerBonds i hi := S.A.h𝒳.mem_layerBonds_labelSeqOn_of_mem_boundaryBonds S.A.𝔫.toBoundaryParams S.A.hL hYX hb fun y' hy' ↦ ⟨hcellY (hcen hy'), hself (hcen hy')⟩
-  have hcellS : C.bondCells hi b ⊆ S.ℓ.supportPlus := bondCells_subset_supportPlus_of_mem_layerBonds_labelSeqOn hbL hbD.2
+  have hcellS : C.bondCells hi b ⊆ S.ℓ.linkSupport := bondCells_subset_linkSupport_of_mem_layerBonds_labelSeqOn S.A.hL hbL hbD.2
   -- the profile
   have hsc (x : Site C.size) : S.ℓ.toDomainSeq.toDomSeq.sc x ≤ n := S.ℓ.sc_le x
   have hρ₀ : ∀ j, 0 ≤ S.Φ.ρ.ρ₀ j := S.hΦ.valid.ρ₀_nonneg
@@ -228,7 +228,7 @@ theorem forSmall_boundaryRows [CompactSpace G.carrier] (B : OperationBase G) {β
     omega
   -- the form in the unit of the label
   obtain ⟨z₀, hz₀⟩ : ∃ z₀ : ℂ, z₀ = (y : ℂ) * Complex.I := ⟨_, rfl⟩
-  obtain ⟨U₀, Bf, hch₃, -, -, -, hfam, -⟩ := Hch L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.setting₂.X) rfl
+  obtain ⟨U₀, Bf, hch₃, -, -, -, hfam, -⟩ := Hch L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.pairSites₂) rfl
   have hmove := (hfam.isComplexMoveOn y hy).self_of_nhds
   have hdat := hch₃ y hy i hi b (mem_inter.2 ⟨hbL, Scales.bondsWithin_mono (fun x hx ↦ mem_inter.2 ⟨hWY hx, (mem_inter.1 (mem_inter.1 hx).2).2⟩) hbW⟩)
   have hprof := L.profile y hy
@@ -263,14 +263,14 @@ theorem forSmall_boundaryRows [CompactSpace G.carrier] (B : OperationBase G) {β
       rw [S.A.h𝒳.layerProfile_of_mem S.A.hL hxr, labelProfile, hsn, Nat.sub_self, pow_zero, one_mul]
     · rw [Label.AreSmallOld.layerProfile, S.A.h𝒳.sc_chainNewSeq_of_notMem S.A.hL hxr]
       rfl
-  have hT (T : Finset (Site C.size)) (j : ℕ) (hj : j ≤ C.k) (hTS : T ⊆ S.ℓ.supportPlus) (hTY : ∀ x ∈ T, x ∈ S.D.Y₁ ∧ x ∈ siteNbhd S.D.Y₁ᶜ (7 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n))) (hTj : ∀ x ∈ T, j ≤ S.ℓ.toDomainSeq.toDomSeq.sc x)
+  have hT (T : Finset (Site C.size)) (j : ℕ) (hj : j ≤ C.k) (hTS : T ⊆ S.ℓ.linkSupport) (hTY : ∀ x ∈ T, x ∈ S.D.Y₁ ∧ x ∈ siteNbhd S.D.Y₁ᶜ (7 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n))) (hTj : ∀ x ∈ T, j ≤ S.ℓ.toDomainSeq.toDomSeq.sc x)
       (hTP : ∀ x ∈ T, S.labelProfile x ≤ E * (E * S.labelProfile c)) : IsComplexMoveOn G ρ t (C.spacing j) T U₀ (Bf z₀) (S.args z₀).form₁ (L.k₂ z₀) (S.config₂ z₀) := by
     have h := (hmove j hj).mono (T' := T) (fun x hx ↦ mem_inter.2 ⟨mem_inter.2 ⟨(hTY x hx).1, mem_inter.2 ⟨hout (hTY x hx).1 (hTY x hx).2, hTS hx⟩⟩, (S.ℓ.le_sc_iff).1 (hTj x hx)⟩) le_rfl le_rfl
     refine { plaq_le := h.plaq_le, eqOn := h.eqOn, base_le := h.base_le, form_le := fun d hd ↦ ⟨(h.form_le d hd).1, ?_⟩, gauge_mem := h.gauge_mem, gauge_le := h.gauge_le }
     have hx : d.2 ∈ T := (mem_bondsIn.1 hd).1
     obtain ⟨hxY, hxn⟩ := hTY d.2 hx
     obtain ⟨F, hF⟩ : ∃ F : Form1 N C.size, F = AdF1 (fun x ↦ (L.k₂ z₀ x)⁻¹) (S.args z₀).form₁ := ⟨_, rfl⟩
-    have h₁ := hprof.third_le d.2 (mem_sdiff.2 ⟨hY₁₂ hxY, mem_compl.1 (hout hxY hxn)⟩) (subset_siteNbhd _ _ hxY) hxn
+    have h₁ := hprof.third_le d.2 (mem_inter.2 ⟨mem_sdiff.2 ⟨hY₁₂ hxY, mem_compl.1 (hout hxY hxn)⟩, hTS hx⟩) (subset_siteNbhd _ _ hxY) hxn
     rw [← hF, hlay hxY hxn] at h₁
     have h₂ := (le_add_of_nonneg_right LocalisedSetting.unitHolder_nonneg).trans h₁
     have hs₀ : 0 ≤ S.ℓ.toDomainSeq.spacingAt d.2 := (C.spacing_pos _).le
@@ -309,7 +309,7 @@ theorem forSmall_boundaryRows [CompactSpace G.carrier] (B : OperationBase G) {β
           rw [h0, pow_zero, Nat.sub_self] at h
           rw [dinf_eq_zero.1 (Nat.le_zero.1 h)]
           exact hcellS hzb
-        · refine S.ℓ.mem_supportPlus_of_dinf_le (y := x) (S.ℓ.toDomainSeq.Ω_anti h0 (hΩ hx)) ?_
+        · refine S.ℓ.mem_linkSupport_of_dinf_le (h0.trans_le hjn) (y := x) (S.ℓ.toDomainSeq.Ω_anti h0 (hΩ hx)) ?_
           rw [dinf_self]
           exact Nat.zero_le _
       · refine (hstep (x := z) ?_).trans (mul_le_mul_of_nonneg_left (hPb hzb) hE₀.le)

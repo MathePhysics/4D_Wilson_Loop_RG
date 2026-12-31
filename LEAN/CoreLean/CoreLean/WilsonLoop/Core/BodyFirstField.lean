@@ -98,7 +98,7 @@ theorem DomainSeq.IsRegularArgument.isArgumentOver {G : GaugeGroup N} {hG : G.Li
       (siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₃) (9 * (C.L ^ eMc * C.L ^ n))) q
         (SupportField.restrict _ U₀) A' F) (X : Finset (Site C.size)) :
     h𝒳.IsArgumentOver hL hG eMc Y₃ Y U₀ t α A' (q.frame (C.spacing 0) F X) where
-  regular := h.regular
+  regular := SupportField.restrict_mem_regularFields_of_subset (W := (C.pi n ℓ.ord_le).unionSites Y) inter_subset_left h.regular
   mem_lieC := h.form_mem
   norm_le x hx μ := by
     have hsub := C.siteNbhd_subset_of_enlargeSites_subset hL heMc hY

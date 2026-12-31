@@ -103,8 +103,8 @@ theorem IsFirstFrame.unitNorm_secondForm_le {C : CubeSystem} {n : ℕ} {ℓ : La
     ⟨mem_bondsIn.2 ⟨hxX, hbox _ ((h₁ κ).trans one_le_two)⟩, fun μ ↦ mem_bondsIn.2
       ⟨hbox _ ((h₁ μ).trans one_le_two), hbox _ (h₂ μ κ)⟩⟩
   -- the norms of the two forms in the unit `a_n`
-  have hxY := CubeGrid.unionSites_mono (hXY.trans hYY)
-    ((h𝒳 X hX).treatedBox_subset_unionSites hxX)
+  have hxY : x ∈ (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).Y :=
+    h𝒳.treatedBox_subset_inter hX (hXY.trans hYY) hxX
   have hU := SupportField.eqOnBondsIn_toConfig_extend_restrict (h𝒳.firstSetting 𝔫.toBoundaryParams
     hL ((C.pi n ℓ.ord_le).unionSites Y)).X Z.base 1
   have hsc := sc_firstSetting_D_of_mem_treatedBox (h𝒳 := h𝒳) (𝔟 := 𝔫.toBoundaryParams) (hL := hL)
@@ -139,7 +139,8 @@ theorem exists_isLinkCentre_of_isFirstOutput {r : ℝ} (hr : G.IsLogRadius r) (h
         {B₃ : ℝ},
       𝔫.cubeTest.r = r → 1 ≤ P.oldOrder n → P.oldOrder n < n → ℓ.AreConfigDomains 𝒳 Wp Y₂ Y →
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).MinimiserHyp
-        𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites Y) 𝔫.cubeTest.hG ν.a₀v ν.a₁v B₃ →
+        𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳))
+          𝔫.cubeTest.hG ν.a₀v ν.a₁v B₃ →
       0 ≤ ν.a₀v → 0 ≤ Z.bound → Z.HasSmallPolydisc ν.a₀v a →
       ∀ {Cfl Cl e ϑ τ₀ t tΛ ς : ℝ} {B : FlowBase N C.toScales} {𝔄 y₃ A₀ : Form1 N C.size}
         {k₃ v : Site C.size → GLN} {θ : Site C.size → ℝ}
@@ -178,9 +179,11 @@ theorem exists_isLinkCentre_of_isFirstOutput {r : ℝ} (hr : G.IsLogRadius r) (h
     have h₂ : K * ς ≤ K * (C.M * ς) := by gcongr
     linarith
   -- the field of the first link is regular with the constant `a^v_0`
-  have hreg : SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y) Z.field₃ ∈ regularFields
+  have hreg : SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳))
+      Z.field₃ ∈ regularFields
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y))
-      ((C.pi n ℓ.ord_le).unionSites Y) 𝔫.cubeTest.hG ν.a₀v :=
+      ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) 𝔫.cubeTest.hG
+        ν.a₀v :=
     Set.mem_of_eq_of_mem hZ.isRegularCentre.restrict_field
       (hmin.toMinimiserUniquenessHyp.isMinimal_axialMinimiser
         (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG)
@@ -312,7 +315,8 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
           (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
           (hL : 28 ≤ C.L) (Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx) (Wp : Finset (Site C.size)),
         1 ≤ P.oldOrder n → P.oldOrder n < n → ℓ.AreConfigDomains 𝒳 Wp Y₂ Y →
-        (C.pi n ℓ.ord_le).unionSites Y₂ \ ℓ.chainNbhd P.toOperationParams 𝒳 2 ⊆ Wp →
+        ((C.pi n ℓ.ord_le).unionSites Y₂ \ ℓ.chainNbhd P.toOperationParams 𝒳 2) ∩ Wp =
+          ((C.pi n ℓ.ord_le).unionSites Y₂ \ ℓ.chainNbhd P.toOperationParams 𝒳 2) ∩ ℓ.linkSupport →
         ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
         C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c₁₄ →
         ∀ (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (t tΛ : ℝ)
@@ -405,7 +409,7 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   have hN₀ : (0 : ℝ) < N := Nat.cast_pos.2 (NeZero.pos N)
   have hC₂₈ : 1 ≤ max (max K₂ K₃) (24 * K₁) := le_max_of_le_left (le_max_of_le_left hK₂)
   have hC₂₈₀ := zero_lt_one.trans_le hC₂₈
-  refine ⟨min (min ϑ₁ (min ϑcol ϑ)) (min (min a₅ c₇) a₆), by positivity,
+  refine ⟨min (min (ϑ₁ / 2) (min ϑcol ϑ)) (min (min a₅ c₇) a₆), by positivity,
     min (min (min (ϑ₁ / 2) (ϑ / (2 * K₂))) (min (min c₂ (min c₃ c₇))
       (min (c₄ / 2) (1 / (6144 * K₁))))) (1 / (200000 * (N * max (max K₂ K₃) (24 * K₁)))),
     by positivity, c, hc₀, C₃, hC₃, max (max K₂ K₃) (24 * K₁), hC₂₈, ?_, ?_⟩
@@ -426,14 +430,14 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   have hCL := h𝔫.L_eq
   have hmT := C.two_le_mT
   have hn1 : 1 ≤ n := by omega
-  have ht₀ := hZ.nonneg hD.first.nonempty
+  have ht₀ := hZ.nonneg
   have hM := C.one_le_cast_M
   have hB₈ := hc.one_le
   have hM7 : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
   have hϑ₀ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε := by positivity
   -- the maps of the two lemmata, the gauges of the boxes and the cut-off
   obtain ⟨y₁, g₁, 𝒜₁, E₁, υ₁, h₀, hyg₁, hAE₁, hol₁, H₁⟩ := H₁ C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂
-    Wp hn1 hD ε hε h16 h5 h14 R t z Zr Z ht.1.1 hZ
+    Wp hn1 hD ε hε h16 h5 h14 R t z Zr Z (ht.1.1.trans (half_le_self hϑ₁.le)) hZ
       (hsm.bound_mul_radius_reference_le.trans ((min_le_left _ _).trans (min_le_left _ _))) χ₃ hχ₃
   obtain ⟨y₂, g₂, hyg₂⟩ := hfl.hasCollarFlow_secondSetting h𝔫 hMc h𝒳 hL h1 hn hYc₂ hY₂ t ht.1.2.1 _
     hZ₂.isReferenceField Zr₂ hZ₂.isReferenceCentre
@@ -446,13 +450,16 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   rw [← hν₀, ← hν₁] at hmin
   have ha₀ : 0 ≤ ν.a₀v := hν₀ ▸ K.a₀v_pos.le
   have hBd' : 0 ≤ Z.bound := hZ.bound_eq ▸ hBd
-  have hle₁ : min (min ϑ₁ (min ϑcol ϑ)) (min (min a₅ c₇) a₆) ≤ ϑ₁ :=
-    (min_le_left _ _).trans (min_le_left _ _)
+  have hle₁ : min (min (ϑ₁ / 2) (min ϑcol ϑ)) (min (min a₅ c₇) a₆) ≤ ϑ₁ :=
+    ((min_le_left _ _).trans (min_le_left _ _)).trans (half_le_self hϑ₁.le)
+  have hle₂ : 2 * min (min (ϑ₁ / 2) (min ϑcol ϑ)) (min (min a₅ c₇) a₆) ≤ ϑ₁ := by
+    linarith only [(min_le_left (min (ϑ₁ / 2) (min ϑcol ϑ)) (min (min a₅ c₇) a₆)).trans
+      (min_le_left (ϑ₁ / 2) (min ϑcol ϑ))]
   -- the numbers of a pair, and the properties of its first configuration
   have key {τ₀ ς : ℝ} {B : FlowBase N C.toScales} {g₀ : Site C.size → GLN} {𝔄 A' : Form1 N C.size}
       {A : ℓ.ChainArguments N} (hA : h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z hr
         c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t τ₀ ε
-          (min (min ϑ₁ (min ϑcol ϑ)) (min (min a₅ c₇) a₆)) B 𝔄 A' A)
+          (min (min (ϑ₁ / 2) (min ϑcol ϑ)) (min (min a₅ c₇) a₆)) B 𝔄 A' A)
       (hA₂ : h𝒳.IsSecondArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y Y₂ z Zr₂ Z t τ₀ tΛ
         (C₂₄ * (C.M : ℝ) ^ 7 * ε) (32000 * B₈ * (C.M : ℝ) ^ 7 * ε) ς B g₀ 𝔄 A
           (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜₁ E₁ υ₁ g₁ B 𝔄 A.form₃))
@@ -463,13 +470,12 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
             (6400 * B₈ * (C.M : ℝ) ^ p * ε) K₁ (C₂₄ * (C.M : ℝ) ^ 7 * ε) τ₀ ς B 𝔄 A h₀
               (y₁ (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜₁ E₁ B 𝔄 A.form₃))
               (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜₁ E₁ υ₁ g₁ B 𝔄 A.form₃) := by
-    obtain ⟨m₃, m₂, hm₃, hm₂₀, -, hle⟩ := hA₂.exists_le
-    have hτ₀ := hA.nonneg hD.first.nonempty
-    have hm₀ := hm₃.nonneg hD.first.nonempty
+    obtain ⟨m₃, m₂, hm₃, hm₀, hm₂₀, -, hle⟩ := hA₂.exists_le
+    have hτ₀ := hA.nonneg
     have hς₀ : 0 ≤ ς := by linarith
     have hςM : ς ≤ C.M * ς := le_mul_of_one_le_left hς₀ hM
     exact ⟨hτ₀, hς₀, hςM, by linarith, H₁ τ₀ ς B 𝔄 A' A (hA.mono le_rfl hle₁) hA₂.cutReference_eq m₃
-      hm₃ (by linarith) (by linarith)⟩
+      hm₀ hm₃ (by linarith) (by linarith)⟩
   refine ⟨y₁, g₁, 𝒜₁, E₁, υ₁, y₂, g₂, 𝒜₂, E₂, υ₂, h₀, v, A₀, θ, hyg₁, hAE₁, hol₁.mono fun _ _ _ h ↦
     h.mono le_rfl hle₁, hyg₂, hAE₂, hv, hθ, Label.AreSmallOld.isSecondConfigMap h1 hn hYc₂ hY₂ hYY
       hθ hv.gauge_mem hyg₂ hAE₂ hol₁ ?_, ?_⟩
@@ -494,10 +500,10 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   obtain ⟨hτ₀, hς₀, hςM, hle, hF⟩ := key hA hA₂ hς₁
   -- the first configuration at the pair and at the centre
   have hF := hF p hp
-  have hA' := H₅ hCL h𝔫.r_eq ht₀ ht.2.1.1 hτ₀ hε.le hδ hZ hA hA₂.unitNorm_form_le le_rfl
-  obtain ⟨m, hm, hle'⟩ := hA'.exists_le
-  have hF' := H₁ τ₀ (2 * ς) _ _ 0 Z.arguments (hA'.mono le_rfl (by linarith))
-    (fun X hX hXY b hb ↦ (hZ₂.cutReference_eq X hX hXY b hb).trans ?_) m hm (by linarith)
+  obtain ⟨hm, hA'⟩ := H₅ hCL h𝔫.r_eq ht₀ ht.2.1.1 hτ₀ hε.le hδ hZ hA hA₂.unitNorm_form_le
+    (ϑ₂ := ϑ₁) (by linarith) hle₂
+  have hF' := H₁ τ₀ (2 * ς) _ _ 0 Z.arguments hA'
+    (fun X hX hXY b hb ↦ (hZ₂.cutReference_eq X hX hXY b hb).trans ?_) τ₀ hτ₀ hm (by linarith)
       (by linarith) 7 (.inl rfl)
   · -- the numbers
     have hcen := H₄ hCL hmT h𝔫.r_eq h1 hn hD hmin ha₀ hBd' hsm₄
@@ -549,7 +555,13 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
       ((CubeGrid.isUnion_unionSites X).of_dvd (C.cells_side_dvd_pi ℓ.ord_le)) (fun d hd ↦ ?_)
       ((h𝒳 X hX).bondsMeeting_treatedBox_subset_bondsWithin ℓ.ord_le le_rfl hb)
     rw [hav]
-    exact H₆ hCL h𝒳 hL ht₀ ht.2.2 hZ.isReferenceField.mem_regularFields X hX
+    have hreg : SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y ∩
+        (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) Z.base ∈ regularFields (h𝒳.chainNewSeq hL)
+          ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) 𝔫.cubeTest.hG t :=
+      restrict_mem_regularFields_of_subset (LocalisedSetting.Y_subset_X
+        (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)))
+          hZ.isReferenceField.mem_regularFields
+    exact H₆ hCL h𝒳 hL (Y := Y) (hG := 𝔫.cubeTest.hG) (t := t) (U := Z.base) ht₀ ht.2.2 hreg X hX
       (CubeGrid.unionSites_subset_unionSites.1 ((CubeGrid.unionSites_mono hXY).trans
         (((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans hYY))) d (mem_sdiff.1 hd).1
 

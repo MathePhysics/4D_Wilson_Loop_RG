@@ -225,6 +225,7 @@ theorem isFirstCentre
     (hνb : ν.bound = Kd.B₆) (hY₃ : Y₃.Nonempty)
     (hYW : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₃) ⊆
       ℓ.chainNewSupport ρ.treated)
+    (hYs : (C.pi n ℓ.ord_le).unionSites Y₃ ⊆ ℓ.linkSupport ∪ ℓ.treatedRegion ρ.treated)
     {T₂ : Finset (Site C.size)}
     (hZ : ρ.IsNewBackgroundCentre 𝔫.toBoundaryParams hL hρ Kd ε V W₀ VΛ Vn T₂
       ((C.pi n ℓ.ord_le).unionSites Y₃) Z)
@@ -244,34 +245,41 @@ theorem isFirstCentre
   have hsub : (C.pi n ℓ.ord_le).unionSites Y₃ ⊆ ℓ.chainNewSupport ρ.treated :=
     ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans hYW
   have hinter := inter_eq_left.2 hsub
+  have hE : (𝔖₃).Y = (C.pi n ℓ.ord_le).unionSites Y₃ := inter_eq_left.2 hYs
+  have hXE : (𝔖₃).X = (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₃) :=
+    inter_eq_left.2 hYW
   have hun := CubeGrid.isUnion_unionSites (g := C.pi n ℓ.ord_le) Y₃
   have HY := hO.minimiserHyp_newSeqOn hK hρ hL hun
   have hcentre := H.isRegularCentre_averages hK hS h𝔱.transport_eq hε hCd' hZ.restrict_base hun
   rw [hinter] at hcentre hlink HY
   have hsupp : ∃ heM₁, (𝔖₃).IsSupport K'.eM₁ heM₁ K'.R₂ := by
-    refine ⟨_, DomainSeq.isSupport_localisedSetting (heM₁ := hO.eM₁_le) ?_ (fun _ ↦
-      𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi hun) (hO.M₁_eq.symm ▸ K'.M₁_pos)
-        hO.R₂_mul_M₁_le⟩
-    exact hun.of_dvd (Scales.grid_side_dvd _ _ (by have := hO.eM₁_le_eM; omega))
+    exact ⟨_, AreSmallOld.isSupport_firstSetting (h𝒳 := hρ) (hL := hL) (Y := Y₃)
+      (𝔟 := 𝔫.toBoundaryParams) (hO.M₁_eq.symm ▸ K'.M₁_pos) hO.eM₁_le_eM hO.R₂_mul_M₁_le⟩
   have href : (𝔖₃).IsRefinement K'.M₁ n (C.pi n ℓ.ord_le)
       ((C.pi n ℓ.ord_le).unionSites Y₃) := by
     rw [← hO.M₁_eq]
-    exact DomainSeq.isRefinement_localisedSetting (CubeGrid.unionSites_mem_nonemptyUnions hY₃)
+    exact AreSmallOld.isRefinement_firstSetting (h𝒳 := hρ) (𝔟 := 𝔫.toBoundaryParams) (hL := hL)
+      (CubeGrid.unionSites_mem_nonemptyUnions hY₃)
   exact {
     isReferenceField := hR.isReferenceField_restrict rfl (𝔖 := 𝔖₃)
       𝔫.toBoundaryParams.eMc_le_eM le_rfl ℓ.ord_le (Nat.one_le_iff_ne_zero.2 hn)
-      𝔫.toBoundaryParams.eMc_add_two_le href hsupp hYW (fun _ _ _ ↦ inter_subset_left)
-      hα hαc hreg
+      𝔫.toBoundaryParams.eMc_add_two_le href hsupp inter_subset_right
+      (fun _ _ _ ↦ inter_subset_left) hα hαc hreg
+    nonneg := mul_nonneg hR.nonneg hα
     chainStep_eq_one := by
       intro x hx m hm
       rw [← h𝔱.transport_eq]
-      exact H.chainStep_eq_one hK hZ.restrict_base (CubeGrid.isUnion_enlargeSites _ 1 _) hYW hx hm
+      have h := H.chainStep_eq_one hK hZ.restrict_base (CubeGrid.isUnion_enlargeSites _ 1 _) hYW
+        (mem_inter.1 hx).1 hm
+      rw [← hXE] at h
+      exact h
     isReferenceCentre := by
-      refine LocalisedSetting.isReferenceCentre_averages ?_ HY.containsLayerBlocks hνr hνb.symm
-      rw [hν₀, hν₁]
+      refine LocalisedSetting.isReferenceCentre_averages ?_ (by rw [hE]; exact HY.containsLayerBlocks)
+        hνr hνb.symm
+      rw [hν₀, hν₁, hE]
       exact hcentre
     isRegularCentre := by
-      rw [hν₀, hν₁]
+      rw [hν₀, hν₁, hE]
       exact hlink
     radius_le := hνr.trans_eq hZ.radius_eq.symm
     bound_eq := hZ.bound_eq.trans hνb.symm
@@ -297,8 +305,9 @@ theorem isSecondCentre
     (hνb : ν.bound = Kd.B₆) (hY₂ : ℓ.IsConfigDomain ρ.treated Y₂)
     (hYW : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
       ℓ.chainNewSupport ρ.treated)
-    (hYp : (C.pi n ℓ.ord_le).unionSites Y₂ \ ℓ.chainNbhd P.toOperationParams ρ.treated 2 ⊆
-      ℓ.supportPlus) {T₃ : Finset (Site C.size)}
+    (hYp : ((C.pi n ℓ.ord_le).unionSites Y₂ \ ℓ.chainNbhd P.toOperationParams ρ.treated 2) ∩
+      ℓ.supportPlus = ((C.pi n ℓ.ord_le).unionSites Y₂ \
+        ℓ.chainNbhd P.toOperationParams ρ.treated 2) ∩ ℓ.linkSupport) {T₃ : Finset (Site C.size)}
     (hZ : ρ.IsNewBackgroundCentre 𝔫.toBoundaryParams hL hρ Kd ε V W₀ VΛ Vn
       ((C.pi n ℓ.ord_le).unionSites Y₂) T₃ Z)
     (hlink : (hρ.outerSeqOn 𝔫.toBoundaryParams hL
@@ -347,7 +356,7 @@ theorem isSecondCentre
   exact {
     isReferenceField := hR.isReferenceField_restrict rfl (𝔖 := 𝔖₂)
       𝔫.toBoundaryParams.eMc_le_eM le_rfl ℓ.ord_le (by omega)
-      𝔫.toBoundaryParams.eMc_add_two_le (hO.M₁_eq ▸ href) hsupp hYW
+      𝔫.toBoundaryParams.eMc_add_two_le (hO.M₁_eq ▸ href) hsupp inter_subset_right
       (fun i _ _ ↦ inter_subset_left.trans (chainOldΩ_subset_chainNewΩ i))
       hα hαc hreg
     isReferenceCentre := by

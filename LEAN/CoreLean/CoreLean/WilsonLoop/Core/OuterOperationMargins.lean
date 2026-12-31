@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.OuterOperationGeometry
-public import CoreLean.WilsonLoop.Core.SupportPlusNeighbourhood
+public import CoreLean.WilsonLoop.Core.ChainSettingSupport
 public import CoreLean.WilsonLoop.Core.ThirdOuterDomains
 
 /-!
@@ -132,41 +132,33 @@ theorem IsPieceGeometry.outerSecondDomain (hg : A.IsPieceGeometry)
     rw [pow_succ', ← mul_assoc] at hd
     exact (Nat.not_lt_of_ge (hd.trans (Nat.mul_le_mul_right _ hM))) (by omega)
 
-/-- The common cube is contained in the comparison support. At scales
-above one, the separation of the old label keeps the cube in `Ω₁`. -/
-theorem IsPieceGeometry.outerPieceSupport (hg : A.IsPieceGeometry)
-    {x : Site C.size} (hx : x ∈ A.outerReadingSet) :
-    (A.h𝒳.thirdSetting A.𝔫.toBoundaryParams A.hL A.Y₁).D'.unitCube x ⊆
-      A.Y₁ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus) := by
-  let D := (A.h𝒳.thirdSetting A.𝔫.toBoundaryParams A.hL A.Y₁).D'
-  let i := D.toDomSeq.sc x
-  have hxΩ : x ∈ ℓ.Ω i :=
-    (A.h𝒳.thirdSetting A.𝔫.toBoundaryParams A.hL A.Y₁).Ω_subset i (D.toDomSeq.mem_sc x)
-  have hi : i ≤ (A.h𝒳.chainOldSeq A.hL).toDomSeq.sc x :=
-    ((A.h𝒳.chainOldSeq A.hL).toDomSeq.mem_iff x i).1 (A.h𝒳.Ω_subset_chainOldΩ i hxΩ)
-  intro y hy
-  have hd : dinf y x ≤ 2 * C.L ^ i := (D.mem_unitCube (x := x) (z := y)).1 hy
-  have hmem : y ∈ A.Y₁ ∩ ℓ.chainOuterRegion P.toOperationParams 𝒳 :=
-    hg.outerSecondDomain hx (((A.h𝒳.chainOldSeq A.hL).mem_unitCube (x := x) (z := y)).2
-      (hd.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos hi))))
+/-- **A site near an outer reading site lies in `W'`**: the sites within `2 L^j` of a reading site `x`
+of the layer `j` of the old sequence.  For `j ≤ 1` they are within `4L ≤ M` of a site of `W`, or in `Ω₁`;
+at the scales above one the separation of the old sequence keeps them in `Ω₁`. -/
+theorem mem_linkSupport_of_mem_outerReadingSet {x y : Site C.size} (hx : x ∈ A.outerReadingSet)
+    (hd : dinf y x ≤ 2 * C.L ^ (A.h𝒳.chainOldSeq A.hL).toDomSeq.sc x) : y ∈ ℓ.linkSupport := by
+  obtain ⟨i, hi⟩ : ∃ i, i = (A.h𝒳.chainOldSeq A.hL).toDomSeq.sc x := ⟨_, rfl⟩
+  have hxΩ : x ∈ (A.h𝒳.chainOldSeq A.hL).Ω i := hi ▸ (A.h𝒳.chainOldSeq A.hL).toDomSeq.mem_sc x
+  rw [← hi] at hd
   have hL : 28 ≤ C.L := A.hL
-  have he : 1 ≤ C.eM := A.𝔫.one_le_eMc.trans A.𝔫.toBoundaryParams.eMc_le_eM
-  have hM : C.L ≤ C.M := (pow_one C.L).symm.le.trans (Nat.pow_le_pow_right C.L_pos he)
-  refine mem_inter.2 ⟨(mem_inter.1 hmem).1, mem_inter.2 ⟨(mem_inter.1 hmem).2, ?_⟩⟩
+  have he : 2 ≤ C.eM := le_trans (Nat.le_add_left 2 A.𝔫.toBoundaryParams.eMc) A.𝔫.toBoundaryParams.eMc_add_two_le
+  have hM : 4 * C.L ≤ C.M :=
+    (show 4 * C.L ≤ C.L ^ 2 from by rw [sq]; exact Nat.mul_le_mul_right _ (by omega)).trans
+      (Nat.pow_le_pow_right C.L_pos he)
   rcases le_or_gt i 1 with h | h
-  · obtain ⟨l, hl, z, -, hzs, hzΩ, hxz⟩ := mem_readingNbhd.1 (mem_sdiff.1 hx).1
+  · obtain ⟨l, hl, z, -, hzs, hzΩ, hxz⟩ := (mem_readingNbhd.1 (mem_sdiff.1 hx).1).1
     have hdL : dinf y x ≤ 2 * C.L := hd.trans (Nat.mul_le_mul_left _ ((Nat.pow_le_pow_right C.L_pos h).trans_eq (pow_one _)))
     have hyz : dinf y z ≤ 2 * C.L + (C.L ^ l + 4) := (dinf_triangle y x z).trans (Nat.add_le_add hdL hxz)
     rcases le_or_gt l 1 with hl1 | hl1
-    · refine ℓ.mem_supportPlus_of_mem_support_of_dinf_le (x := y) (y := z) hzs (hyz.trans ?_)
+    · refine ℓ.mem_linkSupport_of_dinf_le_of_mem_support (x := y) (y := z) hzs (hyz.trans ?_)
       have hl' : C.L ^ l ≤ C.L := (Nat.pow_le_pow_right C.L_pos hl1).trans_eq (pow_one _)
-      exact (show 2 * C.L + (C.L ^ l + 4) ≤ 4 * C.L by omega).trans (Nat.mul_le_mul_right _ (by omega))
+      omega
     obtain ⟨j, hj⟩ : ∃ j, l = j + 1 := ⟨l - 1, by omega⟩
     have hk : j < C.k := Nat.lt_of_succ_le ((hj.symm.le.trans hl).trans ℓ.ord_le)
     rw [hj] at hzΩ hyz
     have h1 : 1 ≤ C.L ^ j := Nat.one_le_pow _ _ C.L_pos
     have hLj : C.L ≤ C.L * C.L ^ j := Nat.le_mul_of_pos_right _ h1
-    have hML : C.L * C.L ^ j ≤ C.M * C.L ^ j := Nat.mul_le_mul_right _ hM
+    have hML : C.L * C.L ^ j ≤ C.M * C.L ^ j := Nat.mul_le_mul_right _ (by omega)
     have hyΩ : y ∈ ℓ.Ω j := by
       apply (ℓ.toDomainSeq.sep j (by omega) hk).mem_of_dinf_le (x := y) (y := z) (Nat.succ_pos _) hzΩ
       rw [pow_succ'] at hyz
@@ -176,23 +168,40 @@ theorem IsPieceGeometry.outerPieceSupport (hg : A.IsPieceGeometry)
         rw [mul_assoc 27]
         exact Nat.mul_le_mul_right _ (by norm_num)
       exact hyz.trans ((h5.trans h6).trans (Nat.le_succ _))
-    exact ℓ.support_subset_supportPlus (ℓ.Ω_one_subset_support (by omega)
-      (ℓ.toDomainSeq.Ω_anti (i := 1) (j := j) (by omega) hyΩ))
+    exact ℓ.Ω_one_subset_linkSupport (by omega) (ℓ.toDomainSeq.Ω_anti (i := 1) (j := j) (by omega) hyΩ)
   obtain ⟨j, hj⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
   have hin : i ≤ n := by
     by_contra! h'
-    rw [ℓ.Ω_of_lt _ h'] at hxΩ
-    exact notMem_empty _ hxΩ
+    exact notMem_empty _ ((chainOldΩ_of_gt h').subset hxΩ)
   have hk : j < C.k := Nat.lt_of_succ_le ((hj.symm.le.trans hin).trans ℓ.ord_le)
   rw [hj] at hxΩ hd
-  have hyΩ : y ∈ ℓ.Ω j := by
-    apply (ℓ.toDomainSeq.sep j (by omega) hk).mem_of_dinf_le (x := y) (y := x)
+  have hyΩ : y ∈ (A.h𝒳.chainOldSeq A.hL).Ω j := by
+    apply ((A.h𝒳.chainOldSeq A.hL).sep j (by omega) hk).mem_of_dinf_le (x := y) (y := x)
       (Nat.succ_pos _) hxΩ
     rw [pow_succ', ← mul_assoc] at hd
     exact hd.trans ((Nat.mul_le_mul_right _ (show 2 * C.L ≤ 27 * C.M by omega)).trans
       (Nat.le_succ _))
-  exact ℓ.support_subset_supportPlus (ℓ.Ω_one_subset_support (by omega)
-    (ℓ.toDomainSeq.Ω_anti (i := 1) (j := j) (by omega) hyΩ))
+  exact ℓ.Ω_one_subset_linkSupport (by omega) (A.h𝒳.chainOldΩ_one.subset
+    ((A.h𝒳.chainOldSeq A.hL).Ω_anti (i := 1) (j := j) (by omega) hyΩ))
+
+/-- The common cube is contained in the comparison support. -/
+theorem IsPieceGeometry.outerPieceSupport (hg : A.IsPieceGeometry)
+    {x : Site C.size} (hx : x ∈ A.outerReadingSet) :
+    (A.h𝒳.thirdSetting A.𝔫.toBoundaryParams A.hL A.Y₁).D'.unitCube x ⊆
+      A.Y₁ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.linkSupport) := by
+  let D := (A.h𝒳.thirdSetting A.𝔫.toBoundaryParams A.hL A.Y₁).D'
+  let i := D.toDomSeq.sc x
+  have hxΩ : x ∈ ℓ.Ω i :=
+    (A.h𝒳.thirdSetting A.𝔫.toBoundaryParams A.hL A.Y₁).Ω_subset i (D.toDomSeq.mem_sc x)
+  have hi : i ≤ (A.h𝒳.chainOldSeq A.hL).toDomSeq.sc x :=
+    ((A.h𝒳.chainOldSeq A.hL).toDomSeq.mem_iff x i).1 (A.h𝒳.Ω_subset_chainOldΩ i hxΩ)
+  intro y hy
+  have hd : dinf y x ≤ 2 * C.L ^ (A.h𝒳.chainOldSeq A.hL).toDomSeq.sc x :=
+    ((D.mem_unitCube (x := x) (z := y)).1 hy).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos hi))
+  have hmem : y ∈ A.Y₁ ∩ ℓ.chainOuterRegion P.toOperationParams 𝒳 :=
+    hg.outerSecondDomain hx (((A.h𝒳.chainOldSeq A.hL).mem_unitCube (x := x) (z := y)).2 hd)
+  exact mem_inter.2 ⟨(mem_inter.1 hmem).1, mem_inter.2 ⟨(mem_inter.1 hmem).2,
+    mem_linkSupport_of_mem_outerReadingSet (A := A) (x := x) (y := y) hx hd⟩⟩
 
 /-- The margins and the comparison of units used for the second flow
 and the common comparison on every stage (`prop:chain-excess`). -/
@@ -202,7 +211,7 @@ theorem IsPieceGeometry.outerStageMargins (hg : A.IsPieceGeometry)
     let Y₂ := (C.pi n ℓ.ord_le).unionSites D.Y₂
     let 𝔖 := A.h𝒳.secondSetting b A.hL Y₂
     let Dc := A.h𝒳.commonSeqOn b A.hL A.Y₁
-    let T := A.Y₁ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus)
+    let T := A.Y₁ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.linkSupport)
     ∀ x ∈ A.outerReadingSet,
       (∀ μ, (μ, x) ∈ bondsIn T) ∧
       (∀ y, d1 x y ≤ C.L ^ 𝔖.D.toDomSeq.sc x → y ∈ 𝔖.Y) ∧
@@ -211,22 +220,24 @@ theorem IsPieceGeometry.outerStageMargins (hg : A.IsPieceGeometry)
   intro b Y₂ 𝔖 Dc T x hx
   have hsub : A.Y₁ ⊆ Y₂ := (hg.outerStageDomains (D := D) hs).2.1
   have hT : Dc.unitCube x ⊆ T := hg.outerPieceSupport (x := x) hx
-  have hY : A.Y₁ ∩ ℓ.chainOuterRegion P.toOperationParams 𝒳 ⊆ 𝔖.Y := by
-    intro y hy
-    exact mem_sdiff.2 ⟨hsub (mem_inter.1 hy).1, mem_compl.1 (mem_inter.1 hy).2⟩
+  have hY {y : Site C.size} (hy : y ∈ A.Y₁ ∩ ℓ.chainOuterRegion P.toOperationParams 𝒳)
+      (hyW : y ∈ ℓ.linkSupport) : y ∈ 𝔖.Y :=
+    mem_inter.2 ⟨mem_sdiff.2 ⟨hsub (mem_inter.1 hy).1, mem_compl.1 (mem_inter.1 hy).2⟩, hyW⟩
   refine ⟨fun μ ↦ mem_bondsIn.2 ⟨hT (DomainSeq.self_mem_unitCube (D := Dc) x),
     hT (DomainSeq.add_unit_mem_unitCube (D := Dc) (x := x) μ)⟩, ?_, ?_, hT, ?_⟩
   · intro y hy
-    apply hY
-    apply hg.outerSecondDomain (x := x) hx
-    exact DomainSeq.mem_unitCube_of_dinf_le_succ (D := A.h𝒳.chainOldSeq A.hL)
-      (x := x) (z := y) (((dinf_comm y x).trans_le ((dinf_le_d1 x y).trans hy)).trans
-        (Nat.le_succ _))
+    have hd : dinf y x ≤ C.L ^ (A.h𝒳.chainOldSeq A.hL).toDomSeq.sc x :=
+      (dinf_comm y x).trans_le ((dinf_le_d1 x y).trans hy)
+    exact hY (hg.outerSecondDomain (x := x) hx (DomainSeq.mem_unitCube_of_dinf_le_succ
+      (D := A.h𝒳.chainOldSeq A.hL) (x := x) (z := y) (hd.trans (Nat.le_succ _))))
+      (mem_linkSupport_of_mem_outerReadingSet (A := A) (x := x) (y := y) hx
+        (hd.trans (Nat.le_mul_of_pos_left _ two_pos)))
   · exact (𝔖.D'.toDomSeq.mem_iff x _).1
       (A.h𝒳.commonSeqOn_Ω_subset_outerSeqOn (Y := A.Y₁) (Y' := Y₂) b A.hL hsub _
         (Dc.toDomSeq.mem_sc x))
   · exact hT.trans fun _ hy ↦
       hY (mem_inter.2 ⟨(mem_inter.1 hy).1, (mem_inter.1 (mem_inter.1 hy).2).1⟩)
+        (mem_inter.1 (mem_inter.1 hy).2).2
 
 end CoreLean.WilsonLoop.Label.TermPieceChain
 

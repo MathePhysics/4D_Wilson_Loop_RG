@@ -308,15 +308,16 @@ variable {N : ℕ} {C : CubeSystem} {e e' e₁ R R' R₁ : ℕ} {he : e ≤ C.mT
 comparison of the two norms" in the proof of `lem:boundary-field-first`).  Let the transform of `H`
 into the frame `F` decay from `T` at the rate `δ` with the constant `b`, in the norms of the blocks
 at the configuration of the frame.  Let this configuration be `e^{ia₀A'}U` over a gauge field `U`
-near `V`, that is on a set `V'` which contains the sites within `a_m + 1` of every site of `V`, in
-its layer `m`, with `a‖A'‖` and `a²‖∇_U A'‖` at most `α ≤ 1` there.  Then `H' = Ad_k⁻¹H` decays from
+near `V`, that is on a set `V'` which contains the sites within `a_m + 1` of every site of `V` in
+a layer `m ≥ 1`, with `a‖A'‖` and `a²‖∇_U A'‖` at most `α ≤ 1` there.  Then `H' = Ad_k⁻¹H` decays from
 `T` at the sites of `V` with the constant `(18 + 25000L⁴) e^{δ(8L + 2)} b`, also for the weighted
 distance of a sequence with larger domains.  The factor `e^{δ(8L + 2)}` comes from the block norms
 near `z` which `[H']_β(z)` reads: their blocks are at a weighted distance of at most `8L + 2`. -/
 theorem unitDecaysFrom_of_decaysFrom (h𝔖 : 𝔖.D = D) (hD₁ : ∀ i, D.Ω i ⊆ D₁.Ω i) (hL : 2 ≤ C.L)
     (hR : 3 * C.L ≤ R) (hU : U.IsGaugeField) (hβ₀ : 0 ≤ β) (hβ : β ≤ 1) (hα : α ≤ 1)
     (hF : F.IsOverOn D U α A' V')
-    (hV : ∀ z ∈ V, ∀ x, dinf z x ≤ C.L ^ D.toDomSeq.sc z + 1 → x ∈ V') {δ b : ℝ}
+    (hV : ∀ z ∈ V, D.toDomSeq.sc z ≠ 0 →
+      ∀ x, dinf z x ≤ C.L ^ D.toDomSeq.sc z + 1 → x ∈ V') {δ b : ℝ}
     (hb : 0 ≤ b) (h : D.DecaysFrom T (F.config.cast D.size_eq_N0) β δ b
       (AdF1 (F.toGauge D)⁻¹ (Form1.cast D.size_eq_N0 H))) :
     𝔖.UnitDecaysFrom D₁ V T β δ
@@ -324,8 +325,9 @@ theorem unitDecaysFrom_of_decaysFrom (h𝔖 : 𝔖.D = D) (hD₁ : ∀ i, D.Ω i
   intro z hz t ht
   rw [congrArg (·.spacingAt z) h𝔖]
   refine (𝔖.unit_le_of_yNorm h𝔖 hL (by omega) hU hβ₀ hβ hα
-    (fun μ x hx ↦ hF.config_eq x (hV z hz x hx) μ) (fun μ x hx ↦ hF.norm_le x (hV z hz x hx) μ)
-    (fun i x hx ↦ hF.norm_gradU_le x (hV z hz x hx) i)
+    (fun h₀ μ x hx ↦ hF.config_eq x (hV z hz h₀ x hx) μ)
+    (fun h₀ μ x hx ↦ hF.norm_le x (hV z hz h₀ x hx) μ)
+    (fun h₀ i x hx ↦ hF.norm_gradU_le x (hV z hz h₀ x hx) i)
     (b := Real.exp (δ * (8 * C.L + 2)) * b * Real.exp (-(δ * t))) (by positivity)
     fun x hx ↦ ?_).trans_eq (by ring)
   refine (h _ (t - (8 * C.L + 2)) fun v hv ↦ ?_).trans_eq ?_
@@ -377,7 +379,8 @@ section Field
 
 variable (h𝔖 : 𝔖.D = D) (hD₁ : ∀ i, D.Ω i ⊆ D₁.Ω i) (hU : U.IsGaugeField) (hβ : E.β ≤ 1)
   (hα : α ≤ 1) (hF : F.IsOverOn D U α A' V')
-  (hV : ∀ z ∈ V, ∀ x, dinf z x ≤ C.L ^ D.toDomSeq.sc z + 1 → x ∈ V')
+  (hV : ∀ z ∈ V, D.toDomSeq.sc z ≠ 0 →
+      ∀ x, dinf z x ≤ C.L ^ D.toDomSeq.sc z + 1 → x ∈ V')
   (h : D.IsCubeFieldDefined E A₀ s F B) (ha : 1 ≤ a)
   (hT : ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
     (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s) → 𝔟 c ≠ 0 →
@@ -505,7 +508,8 @@ theorem unitDecaysFrom_firstField {hw : eW ≤ C.eM} {𝔫 : StageNumbers C G}
     {𝔖 : LocalisedSetting (hw.trans C.eM_le_mT) (27 * C.L ^ (C.eM - eW)) he' R'}
     (h𝔖 : 𝔖.D = newWalkSeq[h𝒳, hL, hw]) (hU : U.IsGaugeField) (hβ : E.β ≤ 1) (hα : α ≤ 1)
     (hF : F.IsOverOn newWalkSeq[h𝒳, hL, hw] U α A' V')
-    (hV : ∀ z ∈ V, ∀ x, dinf z x ≤ C.L ^ newWalkSeq[h𝒳, hL, hw].toDomSeq.sc z + 1 → x ∈ V')
+    (hV : ∀ z ∈ V, newWalkSeq[h𝒳, hL, hw].toDomSeq.sc z ≠ 0 →
+      ∀ x, dinf z x ≤ C.L ^ newWalkSeq[h𝒳, hL, hw].toDomSeq.sc z + 1 → x ∈ V')
     (h : newWalkSeq[h𝒳, hL, hw].IsCubeFieldDefined E
       (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s F B) (ha : 1 ≤ a)
     (h𝔟 : newWalkSeq[h𝒳, hL, hw].IsSmallCubeData E (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s F
@@ -533,7 +537,8 @@ theorem unitDecaysFrom_secondField {𝔟 : BoundaryParams C G} {hw : eW ≤ 𝔟
       (27 * C.L ^ (𝔟.eMc - eW)) he' R'}
     (h𝔖 : 𝔖.D = outerWalkSeq[h𝒳, hL, 𝔟, hw]) (hU : U.IsGaugeField) (hβ : E.β ≤ 1) (hα : α ≤ 1)
     (hF : F.IsOverOn outerWalkSeq[h𝒳, hL, 𝔟, hw] U α A' V')
-    (hV : ∀ z ∈ V, ∀ x, dinf z x ≤ C.L ^ outerWalkSeq[h𝒳, hL, 𝔟, hw].toDomSeq.sc z + 1 → x ∈ V')
+    (hV : ∀ z ∈ V, outerWalkSeq[h𝒳, hL, 𝔟, hw].toDomSeq.sc z ≠ 0 →
+      ∀ x, dinf z x ≤ C.L ^ outerWalkSeq[h𝒳, hL, 𝔟, hw].toDomSeq.sc z + 1 → x ∈ V')
     (h : outerWalkSeq[h𝒳, hL, 𝔟, hw].IsCubeFieldDefined E
       (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s F B) (ha : 1 ≤ a)
     (h𝔟 : outerWalkSeq[h𝒳, hL, 𝔟, hw].IsSmallCubeData E
@@ -566,7 +571,8 @@ theorem unitDecaysFrom_thirdField [CompactSpace G.carrier] {P : OperationParams}
     {𝔖 : LocalisedSetting (hw.trans C.eM_le_mT) (27 * C.L ^ (C.eM - eW)) he' R'}
     (h𝔖 : 𝔖.D = ℓ.toDomainSeq.reblock eW hw) (hU : U.IsGaugeField) (hβ : E.β ≤ 1) (hα : α ≤ 1)
     (hF : F.IsOverOn (ℓ.toDomainSeq.reblock eW hw) U α A' V')
-    (hV : ∀ z ∈ V, ∀ x, dinf z x ≤ C.L ^ (ℓ.toDomainSeq.reblock eW hw).toDomSeq.sc z + 1 → x ∈ V')
+    (hV : ∀ z ∈ V, (ℓ.toDomainSeq.reblock eW hw).toDomSeq.sc z ≠ 0 →
+      ∀ x, dinf z x ≤ C.L ^ (ℓ.toDomainSeq.reblock eW hw).toDomSeq.sc z + 1 → x ∈ V')
     (h : (ℓ.toDomainSeq.reblock eW hw).IsCubeFieldDefined E (ℓ.labelFieldCentre 𝒳 Y) s F B)
     (ha : 1 ≤ a)
     (h𝔟 : (ℓ.toDomainSeq.reblock eW hw).IsSmallCubeSource E (ℓ.labelFieldCentre 𝒳 Y) s F a

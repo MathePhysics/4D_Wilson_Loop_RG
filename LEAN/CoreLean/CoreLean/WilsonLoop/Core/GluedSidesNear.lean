@@ -176,7 +176,7 @@ theorem unionSites_sdiff_chainNbhd_subset {k : ℕ} (hk : k ≤ 3) :
   obtain ⟨hxX, hx₂⟩ := mem_sdiff.1 hx
   have hxB : x ∈ ℓ.bodyDomain X k := unionSites_subset_bodyDomain hxX
   exact mem_inter.2 ⟨hxB, mem_inter.2 ⟨mem_compl.2 hx₂,
-    h𝒳.bodyDomain_sdiff_chainNbhd_subset hX hk (mem_sdiff.2 ⟨hxB, hx₂⟩)⟩⟩
+    ℓ.linkSupport_subset_supportPlus (h𝒳.bodyDomain_sdiff_chainNbhd_subset hX hk (mem_sdiff.2 ⟨hxB, hx₂⟩))⟩⟩
 
 include h𝒳 hX in
 /-- The part of `𝒲₂` in `X` lies in the box `Λ_X`. -/

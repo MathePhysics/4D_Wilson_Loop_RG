@@ -77,7 +77,7 @@ theorem IsThirdZone.zoneReadFamily {ϱ : ℝ} (hϱ : G.IsLogRadius ϱ)
     (hD : K₀.Fits (ℓ.labelSeqOn 𝔟 Y)) (hM : L * K₀.R₂ * K₀.M₁ ≤ C.L ^ 𝔟.eMc)
     (hsize : nb.ϱ ≤ ((27 * C.L ^ 𝔟.eMc : ℕ) : ℝ))
     {heM₁ : K₀.eM₁ ≤ C.mT + C.k}
-    (S : (ℓ.labelSeqOn 𝔟 Y).Support K₀.eM₁ heM₁ K₀.R₂) (hsites : S.sites = Y ∩ ℓ.supportPlus)
+    (S : (ℓ.labelSeqOn 𝔟 Y).Support K₀.eM₁ heM₁ K₀.R₂) (hsites : S.sites = Y ∩ ℓ.linkSupport)
     (hdata : IsRegularData hr (ℓ.labelSeqOn 𝔟 Y) S.sites Z.data nb.ε)
     (hZ : (ℓ.labelSeqOn 𝔟 Y).IsCentreAt hr P.lie S.sites K₀.a₀v K₀.a₁v nb.Kd nb.ε Z.data Z)
     (hε : 0 ≤ nb.ε) (hCd : nb.Kd.Cd' * nb.ε ≤ K₀.a₁v) (hη : 0 ≤ nb.η)

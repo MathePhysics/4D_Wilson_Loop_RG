@@ -57,7 +57,7 @@ theorem outerStageBoundary (hs : A.IsPieceStage D) {x : Site C.size}
   by_contra! hd
   apply hw
   apply hsub
-  obtain ⟨i, hi, z, hz, -, -, hxz⟩ := mem_readingNbhd.1 (mem_sdiff.1 hx).1
+  obtain ⟨i, hi, z, hz, -, -, hxz⟩ := (mem_readingNbhd.1 (mem_sdiff.1 hx).1).1
   have hin : C.L ^ i ≤ C.L ^ n := Nat.pow_le_pow_right C.L_pos hi
   have h1 : 1 ≤ C.L ^ n := Nat.one_le_pow _ _ C.L_pos
   refine π.siteNbhd_subset_enlargeSites 1 (π.unionSites B) (mem_siteNbhd.2 ⟨z, hz, ?_⟩)
@@ -88,22 +88,22 @@ theorem IsPieceGeometry.outerStageSecond (hg : A.IsPieceGeometry) (hs : A.IsPiec
     let k₂ := fun x ↦ h (bc 𝔖.D'.toDomSeq x) * υ (bc 𝔖.D'.toDomSeq x) * (g₂ x)⁻¹
     let q := fun x ↦ A.h𝒳.secondReference (P := P) b A.hL (π.unionSites D.Y₃) h₀ v
       (bc 𝔖.D'.toDomSeq x)
-    A.h𝒳.IsSecondOutput (P := P) A.hL A.𝔫 ν D.Y₃ D.Y₂ Zr Z ℓ.supportPlus
+    A.h𝒳.IsSecondOutput (P := P) A.hL A.𝔫 ν D.Y₃ D.Y₂ Zr Z ℓ.linkSupport
       Cfl Cl er C₂₈ ϑcol ϑf ϑ cg Cβ t τ₀ ς B 𝔄 (u.outerPieceArguments D s)
       h₀ v A₀ θ u₀ y₃ k₃ χ₂ J h 𝒜 E υ y₂ g₂ k₂ →
     𝔖.IsCollarFlow A.𝔫.cubeTest.hG ν Cfl cg Cβ V Zr t τ₀ I y₂ g₂ ∧
     𝔖.IsFlowBase A.𝔫.cubeTest.hG ν V Zr τ₀ I.toFlowBase ∧
     𝔖.IsFlowSource ν.rate ϑcol V I.move I.exponent ∧
-    EqOnBondsIn (A.Y₁ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus))
+    EqOnBondsIn (A.Y₁ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.linkSupport))
       (u.pieceSecond D s) ((expMul (C.spacing 0 : ℂ) y₂ I.config).gauge k₂) ∧
     (∀ x, q x ∈ G.carrier) ∧
     ∀ x ∈ A.outerReadingSet, ∃ e ∈ G.complexified,
       ‖(e : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ C₂₈ * ς ∧ k₂ x = e * q x * (g₂ x)⁻¹ := by
   intro π b Y₂ Z 𝔖 V I k₂ q H
   have hY : A.Y₁ ⊆ Y₂ := (hg.outerStageDomains (D := D) hs).2.1
-  have hT : A.Y₁ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus) ⊆ 𝔖.Y :=
-    fun _ hz ↦ mem_sdiff.2 ⟨hY (mem_inter.1 hz).1,
-      mem_compl.1 (mem_inter.1 (mem_inter.1 hz).2).1⟩
+  have hT : A.Y₁ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.linkSupport) ⊆ 𝔖.Y :=
+    fun _ hz ↦ mem_inter.2 ⟨mem_sdiff.2 ⟨hY (mem_inter.1 hz).1,
+      mem_compl.1 (mem_inter.1 (mem_inter.1 hz).2).1⟩, (mem_inter.1 (mem_inter.1 hz).2).2⟩
   refine ⟨H.collarFlow, H.chainLink.isFlowArgument.isFlowBase,
     H.chainLink.isFlowArgument.isFlowSource, fun a ha ↦
       H.secondConfig.eq_gauge a (bondsIn_mono hT ha),
@@ -113,9 +113,9 @@ theorem IsPieceGeometry.outerStageSecond (hg : A.IsPieceGeometry) (hs : A.IsPiec
     outerStageBoundary (A := A) (D := D) (x := x) hs hx
   have hxy : x ∈ 𝔖.Y :=
     (hg.outerStageMargins (D := D) hs x hx).2.1 x (by simp [Transports.d1_self])
-  have hbc : bc 𝔖.D'.toDomSeq x ∈ Y₂ :=
-    AreSmallOld.bc_secondSetting_mem (P := P) (h𝒳 := A.h𝒳) (𝔟 := b) (hL := A.hL)
-      (Y₂ := D.Y₂) (x := x) (mem_sdiff.1 hxy).1
+  have hbc : bc 𝔖.D'.toDomSeq x ∈ (C.pi n ℓ.ord_le).unionSites D.Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) :=
+    AreSmallOld.bc_secondSetting_mem (P := P) (h𝒳 := A.h𝒳) (𝔫 := A.𝔫) (hL := A.hL)
+      (Y₂ := D.Y₂) (x := x) hxy
   have htop : 𝔖.D'.Ω (n + 1) = ∅ := by
     change (A.h𝒳.outerSeqOn b A.hL Y₂).Ω (n + 1) = ∅
     rw [AreSmallOld.outerSeqOn, DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n)]

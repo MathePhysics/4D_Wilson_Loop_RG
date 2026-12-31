@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.BoundaryFieldFrame
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
 public import CoreLean.WilsonLoop.Core.ChainOuterBase
+public import CoreLean.WilsonLoop.Core.ChainSettingSupport
 public import CoreLean.WilsonLoop.Core.SecondConstraintBound
 
 /-!
@@ -92,6 +93,21 @@ theorem sc_outerWalkSeq (hY₂ : Cubes.IsUnionOfComponents 𝒳 Y₂) {y : Site 
   exact le_antisymm ((key _).1 le_rfl) ((key _).2 le_rfl)
 
 omit [CompactSpace G.carrier] in
+variable (h𝒳 hL 𝔟 hw) in
+/-- **The sites near a site of a layer `m ≥ 1` at the boundary of a domain lie in the support `W`**:
+there the layers are those of the old sequence, and its region `Ω₁` has the collar of
+`def:support`. -/
+theorem mem_linkSupport_of_sc_outerWalkSeq_ne_zero (hY₂ : Cubes.IsUnionOfComponents 𝒳 Y₂)
+    {y x : Site C.size}
+    (hy : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂) (7 * (C.L ^ 𝔟.eMc * C.L ^ n)))
+    (hy' : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂)ᶜ (7 * (C.L ^ 𝔟.eMc * C.L ^ n)))
+    (h₀ : outerWalkSeq[h𝒳, hL, 𝔟, hw].toDomSeq.sc y ≠ 0)
+    (hx : dinf y x ≤ C.L ^ outerWalkSeq[h𝒳, hL, 𝔟, hw].toDomSeq.sc y + 1) : x ∈ ℓ.linkSupport := by
+  rw [sc_outerWalkSeq (h𝒳 := h𝒳) (hL := hL) (𝔟 := 𝔟) (hw := hw) hY₂ hy hy'] at h₀ hx
+  exact ℓ.mem_linkSupport_of_sc_ne_zero (R := 27) (h𝒳.chainOldSeq hL) (h𝒳.chainOldΩ_one).subset
+    (by omega) (by have := 𝔟.eMc_add_two_le; omega) h₀ hx
+
+omit [CompactSpace G.carrier] in
 /-- The constraint field of `𝐇₂` vanishes on the bonds with no end in a box (Core
 `def:chain-fields`). -/
 theorem exists_mem_bondsMeeting_of_secondFieldRows_ne_zero {W₀ : ComplexData N C.toScales}
@@ -122,7 +138,7 @@ the trivial configuration in the boxes in `Y₃`, with the numbers `C_𝔟Mς₃
 (`Label.AreSmallOld.IsFirstConfigNearBoxes`).  Let `2⁴e^{112κ₁}K_𝔟Mς₃ ≤ c₁₂`.  Then
 
 * the field `𝐇₂` of `eq:chain-fields` is defined, with room for a factor `a ≥ 1` in `c₁₂`;
-* let near the boundary of `Y₂` be `W₃ = e^{ia₀A₃}U` over a gauge field `U`, with `a‖A₃‖` and
+* let near the boundary of `Y₂`, in the support `W`, be `W₃ = e^{ia₀A₃}U` over a gauge field `U`, with `a‖A₃‖` and
   `a²‖∇_U A₃‖` at most one.  At the sites `y` within `7M_c a_n` of `Y₂` and of its complement,
   in the layer `m` of the old sequence, the field `𝐇'₂ = Ad_{k₃}⁻¹𝐇₂` of the frame satisfies
   `N(𝐇'₂; y) + [𝐇'₂]_β(y) ≤ C₃₇ e^{112κ₁ - δ₅M} Mς₃ 4^{-(n-m)}` (`eq:boundary-field-second`,
@@ -164,7 +180,8 @@ theorem exists_secondField_boundary (L : ℕ) {K C𝔟 : ℝ} (hK : 1 ≤ K) (hC
       ∀ (U : GField G C.size) (α : ℝ) (A : Form1 N C.size), α ≤ 1 →
       F.IsOverOn outerWalkSeq[h𝒳, hL, 𝔟, hw] U.toConfig α A
         (siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂) (9 * (C.L ^ 𝔟.eMc * C.L ^ n)) ∩
-          siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂)ᶜ (9 * (C.L ^ 𝔟.eMc * C.L ^ n))) →
+          siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂)ᶜ (9 * (C.L ^ 𝔟.eMc * C.L ^ n)) ∩
+          ℓ.linkSupport) →
       ∀ (e' R' : ℕ) (he' : e' ≤ C.mT)
         (𝔖 : LocalisedSetting (hw.trans (by have := 𝔟.eMc_add_two_le; have := C.eM_le_mT; omega))
           (27 * C.L ^ (𝔟.eMc - eW)) he' R'),
@@ -222,7 +239,8 @@ theorem exists_secondField_boundary (L : ℕ) {K C𝔟 : ℝ} (hK : 1 ≤ K) (hC
         Real.exp (112 * κ - E.θ / 2 * C.M) * C.M * ς₃) := fun y hy hy' ↦
     (hS.unit_paramCubeField_le 𝔟.eMc_add_two_le hY₂ hEβ hθM hdef (hF.mono hsub₁) hrow
       (fun c hc ↦ Label.AreSmallOld.exists_mem_bondsMeeting_of_secondFieldRows_ne_zero hc) hr₀
-      U.isGaugeField_toConfig hα hFU 𝔖 h𝔖 hy hy' ((by
+      U.isGaugeField_toConfig hα hFU
+      (fun h₀ x hx ↦ h𝒳.mem_linkSupport_of_sc_outerWalkSeq_ne_zero hL 𝔟 hw hY₂ hy hy' h₀ hx) 𝔖 h𝔖 hy hy' ((by
         have h₁ : 0 ≤ 16 * Real.exp (112 * κ) * (K₁ * (3 * C𝔟) * (C.M * ς₃)) := by positivity
         nlinarith : _ ≤ _).trans hc₁₂)).trans_eq (by ring)
   have hC₃₇ : 0 ≤ boundaryFieldConst C.L E.C₁₉ E.θ * (K₁ * (3 * C𝔟)) := by

@@ -79,10 +79,10 @@ theorem Inputs.exponentForm_real (H : P.Inputs B) (hv : ∀ x ∈ P.E, B.v x ∈
   · rw [zoneLog, ite_eq_right hx]
     exact G.zero_mem_lie
 
-private theorem zoneNear {b : Fin 4 × Site C.size} (h : siteNbhd {b.2} 2 ⊆ Y) :
+private theorem zoneNear {b : Fin 4 × Site C.size} {X : Finset (Site C.size)} (hb : b ∈ bondsIn X) (h : siteNbhd {b.2} 2 ∩ X ⊆ Y) :
     b ∈ bondsIn Y := mem_bondsIn.2
-  ⟨h (subset_siteNbhd _ _ (Finset.mem_singleton_self _)),
-    h (mem_siteNbhd.2 ⟨_, Finset.mem_singleton_self _, (dinf_add_unit _ _).trans (by decide)⟩)⟩
+  ⟨h (Finset.mem_inter.2 ⟨subset_siteNbhd _ _ (Finset.mem_singleton_self _), (mem_bondsIn.1 hb).1⟩),
+    h (Finset.mem_inter.2 ⟨mem_siteNbhd.2 ⟨_, Finset.mem_singleton_self _, (dinf_add_unit _ _).trans (by decide)⟩, (mem_bondsIn.1 hb).2⟩)⟩
 
 private theorem Inputs.outerSmall (H : P.Inputs B) {b : Fin 4 × Site C.size}
     (hb : b ∈ bondsIn P.O) :
@@ -103,7 +103,7 @@ theorem analyticAt_joinedFirst [NeZero N] (hT : IsOpen T) (hz : z ∈ T)
     (b : Fin 4 × Site C.size) (hb : b ∈ bondsIn P.X) :
     AnalyticAt ℂ (fun t ↦ P.joinedFirst (V t) b.1 b.2) z := by
   by_cases hx : P.θ b.2 = 0
-  · have h := zoneNear (b := b) (P.nearO _ (mem_bondsIn.1 hb).1 (by rw [hx]; norm_num))
+  · have h := zoneNear (b := b) hb (P.nearO _ (mem_bondsIn.1 hb).1 (by rw [hx]; norm_num))
     have hW := Holds.analyticAt_config (P := P) (W := fun t ↦ (V t).Wo) (A := fun t ↦ (V t).Ao)
       (F := fun t ↦ (V t).Fo) hT hz (fun t ht ↦ (H t ht).outer) h (ho b h)
     simp only [joinedFirst, ite_eq_left hx]
@@ -111,7 +111,7 @@ theorem analyticAt_joinedFirst [NeZero N] (hT : IsOpen T) (hz : z ∈ T)
       (u := fun t ↦ P.exponentForm (V t)) (C.spacing_pos 0) hW (ho b h)
       ((H z hz).analyticAt_exponentForm (V := V) hv) ((H z hz).outerSmall h)
   · simp only [joinedFirst, ite_eq_right hx]
-    exact hi _ (zoneNear (P.nearI _ (mem_bondsIn.1 hb).1 hx))
+    exact hi _ (zoneNear hb (P.nearI _ (mem_bondsIn.1 hb).1 hx))
 
 /-- Reality of the first form on every bond. -/
 theorem Inputs.joinedFirst_real [NeZero N] (H : P.Inputs B)
@@ -122,10 +122,10 @@ theorem Inputs.joinedFirst_real [NeZero N] (H : P.Inputs B)
     P.joinedFirst B b.1 b.2 ∈ G.lie := by
   rw [joinedFirst]
   split_ifs with hx
-  · have h := zoneNear (b := b) (P.nearO _ (mem_bondsIn.1 hb).1 (by rw [hx]; norm_num))
+  · have h := zoneNear (b := b) hb (P.nearO _ (mem_bondsIn.1 hb).1 (by rw [hx]; norm_num))
     exact twistedFirst_mem_lie (b := b) P.lie (C.spacing_pos 0)
       (Holds.config_real H.outer h (ho b h)) (ho b h) (H.exponentForm_real hv) (H.outerSmall h)
-  · exact hi _ (zoneNear (P.nearI _ (mem_bondsIn.1 hb).1 hx))
+  · exact hi _ (zoneNear hb (P.nearI _ (mem_bondsIn.1 hb).1 hx))
 
 /-- In the remainder the diagonal is never read. -/
 theorem second_offDiag (P : ZoneSetup D G) (B : Values N C.size) :

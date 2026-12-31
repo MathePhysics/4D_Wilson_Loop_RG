@@ -59,7 +59,7 @@ theorem forSmall_averages_eq [ConnectedSpace G.carrier] (B : OperationBase G) : 
         ∃ V ∈ G.carrier, ∃ X ∈ G.lieC, ‖X‖ ≤ 1 / 100000 ∧ S.ℓ.toDomainSeq.linkData (S.centre.pairLabelData S.ops S.ξ.treated (S.args (y * Complex.I)) S.D.Y₁) (S.args (y * Complex.I)).form₁ (S.config₂ (y * Complex.I)) i b.1 b.2 = expU (Complex.I • X) * V) ∧
       ∀ i (hi : i ≤ C.k), ∀ b ∈ (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).layerBonds i hi, b ∈ C.bondsWithin i hi S.outerSites →
         C.complexAverages (S.config₂ (y * Complex.I)) i b.1 b.2 = outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.ℓ.pairCutData S.ops S.ξ.treated (S.args (y * Complex.I)).cutReference (S.args (y * Complex.I)).config) (S.args (y * Complex.I)).form₂
-          (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.supportPlus S.Y₃ S.centre (S.args (y * Complex.I))) i b.1 b.2 ∧
+          (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre (S.args (y * Complex.I))) i b.1 b.2 ∧
         C.complexAverages (S.config₂ (y * Complex.I)) i b.1 b.2 ∈ G.complexified ⊔ G.carrier ∧ ∀ X, ‖Ad (C.complexAverages (S.config₂ (y * Complex.I)) i b.1 b.2) X‖ ≤ 2 * ‖X‖ := by
   obtain ⟨c₂, ϱ₂, hc₂, Hdef⟩ := HasSupportMovedMinimiser.exists_isCentredMinimiserDefined_thirdLink (hr := B.hr) (hG := B.hG) (Kd := B.Kd) B.moved B.hKₘ
   obtain ⟨c₅, hc₅, Hav⟩ := B.hKₘ.exists_averages_config_eq
@@ -97,20 +97,20 @@ theorem forSmall_averages_eq [ConnectedSpace G.carrier] (B : OperationBase G) : 
   have hb₂ : S.centre.bound = B.Kd.B₆ := hcen₂.bound_eq
   obtain ⟨e₂, e₁⟩ := Hav hMc S.A.hL hS (hS.a₀v_eq.trans_le B.ha₀') S.A.h𝒳 (Y₁ := S.D.Y₁) (Y₂ := S.Y₂) hY₁ hY₂ (Y₃ := S.Y₃) (Z := S.centre) (hB₆.trans_eq hb₂.symm) (hr₂.trans_le hrad) (by rw [hb₂, hr₂]; exact hrad') (A := S.args z)
   -- the links are defined
-  obtain ⟨U₀, Bf, hch, -⟩ := Hch L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.setting₂.X) rfl
-  obtain ⟨U₀', Bf', hch₁, hch₂, -⟩ := Hch' L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.setting₂.X) rfl
+  obtain ⟨U₀, Bf, hch, -⟩ := Hch L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.pairSites₂) rfl
+  obtain ⟨U₀', Bf', hch₁, hch₂, -⟩ := Hch' L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.pairSites₂) rfl
   have hch' := hch y hy
   have hch₁' := hch₁ y hy
   have hch₂' := hch₂ y hy
   rw [← hz] at O hch' hch₁' hch₂' ⊢
   have hdef₁ := Hdef hMc hϱ S.A.hL hS S.A.h𝒳 hY₁ hε₀.le (hεc₀.trans hc₀₂) hreg₁ hcen₁ hch'
   have ha₀ : K.ν.a₀v = S.A.𝔫.cubeTest.a₀v := K.hν.1.trans hS.a₀v_eq.symm
-  have hdef₂ : (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).IsCentredMinimiserDefined S.A.𝔫.cubeTest.hG (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.supportPlus)) S.A.𝔫.cubeTest.a₀v (S.A.h𝒳.secondLink S.A.𝔫.toBoundaryParams S.A.hL S.centre)
-      (outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.ℓ.pairCutData S.ops S.ξ.treated (S.args z).cutReference (S.args z).config) (S.args z).form₂ (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.supportPlus S.Y₃ S.centre (S.args z))) := by
+  have hdef₂ : (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).IsCentredMinimiserDefined S.A.𝔫.cubeTest.hG (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) S.A.𝔫.cubeTest.a₀v (S.A.h𝒳.secondLink S.A.𝔫.toBoundaryParams S.A.hL S.centre)
+      (outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.ℓ.pairCutData S.ops S.ξ.treated (S.args z).cutReference (S.args z).config) (S.args z).form₂ (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre (S.args z))) := by
     rw [← ha₀]
     exact O.secondConfig.isDefined
   have hW₁ : S.outerSites ⊆ S.sites := fun x hx ↦ mem_inter.2 ⟨(mem_inter.1 hx).1, (mem_inter.1 (mem_inter.1 hx).2).2⟩
-  have hW₂ : S.outerSites ⊆ S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.supportPlus) := inter_subset_inter_right hY₁₂
+  have hW₂ : S.outerSites ⊆ S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport) := inter_subset_inter_right hY₁₂
   refine ⟨fun i hi b hb hbW ↦ ⟨e₁ hdef₁ i hi b hb (Scales.bondsWithin_mono hW₁ hbW), ?_⟩, fun i hi b hb hbW ↦ ?_⟩
   · obtain ⟨X, hX, hXn, e⟩ := hch₁' i hi b (mem_inter.2 ⟨hb, Scales.bondsWithin_mono hW₁ hbW⟩)
     exact ⟨S.link.data.toComplex i b.1 b.2, (S.link.data i b.1 b.2).2, X, hX, hXn, e⟩

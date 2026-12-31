@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ChainSettingSupport
 public import CoreLean.WilsonLoop.Core.BoxFrameField
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainSecondBonds
@@ -197,11 +198,13 @@ structure IsSecondFrame (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : BoundaryParams 
     (θ : Site C.size → ℝ) (u₀ k₃ v : Site C.size → GLN) (𝔞 : Form1 N C.size) (t δ : ℝ) :
     Prop where
   isHoleCutoff : IsHoleCutoff C.toScales 𝔟.eMc (P.oldOrder n) (ℓ.chainNbhd P 𝒳 2) θ
-  /-- `c₃ = W₃^{k₃}` on `Y₂`. -/
-  config_eq : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y) c₃ (W.gauge k₃)
+  /-- `c₃ = W₃^{k₃}` on the part of `Y₂` in `W' ∪ 𝒵`, where the configurations are formed. -/
+  config_eq : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) c₃
+    (W.gauge k₃)
   /-- The averages of `c₃` are its data `𝖵^Λ[𝐔]`. -/
   average_eq : ∀ i hi, ∀ b ∈ (h𝒳.newSeqOn 𝔟 hL Y₃).layerBonds i hi,
-    b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y) →
+    b ∈ C.bondsWithin i hi
+      ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) →
     C.complexAverage i hi c₃ b.1 b.2 = ℓ.pairBoxData P 𝒳 VΛ U i b.1 b.2
   /-- `V₀[𝐔](c) = u₀[𝐔](c₋)V^r_Λ[𝐔](c)u₀[𝐔](c₊)⁻¹` on the bonds with an end in a box. -/
   reference_eq : ∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P 𝒳),
@@ -271,14 +274,21 @@ omit [CompactSpace G.carrier] in
 /-- **`eq:first-averages`** (Core, the proof of `prop:second-configuration`): the datum of the first
 link at a bond of its layers in `Y₂` is `k₃(c₋)M^i(W₃)(c)k₃(c₊)⁻¹`. -/
 theorem pairBoxData_eq (hin : i ≤ n) (hb : b ∈ (h𝒳.newSeqOn 𝔟 hL Y₃).layerBonds i hi)
-    (hbY : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y)) :
+    (hbY : b ∈ C.bondsWithin i hi
+      ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳))) :
     ℓ.pairBoxData P 𝒳 VΛ U i b.1 b.2 = k₃ ((C.cells i hi).centre b.2) *
       C.complexAverage i hi W b.1 b.2 * (k₃ ((C.cells i hi).centre (b.2 + unit _ b.1)))⁻¹ := by
   have hU : (C.cells i hi).IsUnion ((C.pi n ℓ.ord_le).unionSites Y) :=
     (isUnion_unionSites Y).of_dvd (Scales.grid_side_dvd _ _ (by omega))
-  have hbY' := Scales.mem_bondsWithin.1 hbY
+  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbY
+  have hcells : C.bondCells hi b ⊆
+      (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) :=
+    subset_inter (C.bondCells_subset hi hU (mem_inter.1 h₁).1 (mem_inter.1 h₂).1)
+      ((h𝒳.hasCollar_linkSupport_union hL).bondCells_subset_of_mem_layerBonds
+        C.two_mul_L_le_mul_pow_eM (DomainSeq.localisedSeq_Ω_subset ·) hb
+          (Scales.mem_bondsWithin.2 ⟨(mem_inter.1 h₁).2, (mem_inter.1 h₂).2⟩))
   rw [← F.average_eq i hi b hb hbY, Scales.complexAverage_congr fun d hd ↦
-    F.config_eq d (bondsIn_mono (C.bondCells_subset hi hU hbY'.1 hbY'.2) hd),
+    F.config_eq d (bondsIn_mono hcells hd),
     Scales.complexAverage_gauge]
   rfl
 
@@ -290,7 +300,8 @@ theorem pairCutData_eq
     (hY₃ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y) ⊆ Y₃)
     (hb : b ∈ outerSeq[h𝒳, hL, 𝔟].layerBonds i hi)
     (hbO : b ∈ C.bondsWithin i hi (ℓ.chainOuterRegion P 𝒳))
-    (hbY : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y))
+    (hbY : b ∈ C.bondsWithin i hi
+      ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)))
     (hbZ : i = n ∨ b ∉ C.bondsMeeting i hi (ℓ.chainReducedRegion P 𝒳)) :
     ℓ.pairCutData P 𝒳 V₀ U i b.1 b.2 =
       (u₀ ((C.cells i hi).centre b.2) * k₃ ((C.cells i hi).centre b.2)) *
@@ -298,7 +309,10 @@ theorem pairCutData_eq
           (u₀ ((C.cells i hi).centre (b.2 + unit _ b.1)) *
             k₃ ((C.cells i hi).centre (b.2 + unit _ b.1)))⁻¹ := by
   have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds (chainOuterSeq_Ω_succ _ _) hb
-  have key := F.pairBoxData_eq hin (mem_layerBonds_newSeqOn_of_chainOuterSeq hY₃ hb hbO hbY hbZ) hbY
+  have hbY₂ : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y) :=
+    Scales.bondsWithin_mono inter_subset_left hbY
+  have key := F.pairBoxData_eq hin (mem_layerBonds_newSeqOn_of_chainOuterSeq hY₃ hb hbO hbY₂ hbZ)
+    hbY
   by_cases hbΛ : b ∈ C.bondsMeeting i hi (ℓ.treatedBoxRegion P 𝒳)
   · obtain rfl : i = n := by
       refine hbZ.elim id fun hbZ ↦ ?_
@@ -307,13 +321,13 @@ theorem pairCutData_eq
     have hb' : b ∈ ℓ.chainBoxBonds P 𝒳 i hi := mem_chainBoxBonds.2 ⟨rfl, hbΛ⟩
     rw [pairBoxData, ComplexData.piecewise_apply_of_mem hi hb', ComplexData.ofLayer,
       Pi.mulSingle_eq_same] at key
-    rw [pairCutData, ComplexData.piecewise_apply_of_mem hi hb', F.reference_eq b hbΛ hbY, key]
+    rw [pairCutData, ComplexData.piecewise_apply_of_mem hi hb', F.reference_eq b hbΛ hbY₂, key]
     group
   · have hb' : b ∉ ℓ.chainBoxBonds P 𝒳 i hi := fun h ↦ hbΛ (mem_chainBoxBonds.1 h).2
     have hb'' : b ∉ ℓ.chainCutTrivialBonds P 𝒳 i hi := fun h ↦ by
       obtain ⟨h₁, h₂, -⟩ := mem_chainCutTrivialBonds.1 h
       exact hbZ.elim h₁.ne fun h ↦ h h₂
-    have hbY' := Scales.mem_bondsWithin.1 hbY
+    have hbY' := Scales.mem_bondsWithin.1 hbY₂
     have hbΛ' := mt Scales.mem_bondsMeeting.2 hbΛ
     push Not at hbΛ'
     rw [pairBoxData, ComplexData.piecewise_apply_of_notMem hi hb'] at key
@@ -365,7 +379,7 @@ omit F in
 following property.  In the setting of the second link, for `1 ≤ h < n`, a domain `Y₂` of `𝐃_n`
 which contains the components of `𝒳` which it meets and `Y_2^∼ ⊂ Y₃`, let the first configuration
 and the boxes be as in `IsSecondFrame` with `t ≤ c` and `δ ≤ c`.  Then at every bond `c` of a layer
-`i` of the localised sequence in `Y₂ ∖ 𝒲₂`
+`i` of the localised sequence in `(Y₂ ∖ 𝒲₂) ∩ W'`
 
 * `E°(c)` lies in `𝔤^c`, and vanishes if `c` is not a bond of the same layer of the old sequence;
 * `‖E°(c)‖ ≤ K t a_i/a_n` for `i < n`, and `‖E°(c)‖ ≤ K δ` for `i = n`;
@@ -383,7 +397,8 @@ theorem exists_secondExponent (hG : G.LieInput) (L : ℕ) :
       h𝒳.IsSecondFrame 𝔟 hL Y Y₃ W c₃ U VΛ V₀ θ u₀ k₃ v 𝔞 t δ → 0 ≤ t → t ≤ c → 0 ≤ δ → δ ≤ c →
       ∀ {i : ℕ} {hi : i ≤ C.k},
       ∀ b ∈ (h𝒳.outerSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).layerBonds i hi,
-        b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y \ ℓ.chainNbhd P 𝒳 2) →
+        b ∈ C.bondsWithin i hi
+          (((C.pi n ℓ.ord_le).unionSites Y \ ℓ.chainNbhd P 𝒳 2) ∩ ℓ.linkSupport) →
       ∀ E, E = ℓ.secondExponent P 𝒳 (ℓ.secondTransform P 𝒳 u₀ k₃ v) V₀ U
         (expMul (C.spacing 0 : ℂ) (innerForm θ v 𝔞) W) i b.1 b.2 →
       E ∈ G.lieC ∧ (b ∉ (h𝒳.chainOldSeq hL).layerBonds i hi → E = 0) ∧
@@ -409,7 +424,11 @@ theorem exists_secondExponent (hG : G.LieInput) (L : ℕ) :
   have ha : 0 ≤ C.spacing i / C.spacing n := (div_pos (C.spacing_pos i) (C.spacing_pos n)).le
   have ha' : C.spacing i / C.spacing n ≤ 1 :=
     (div_le_one (C.spacing_pos n)).2 (C.spacing_monotone hin)
-  have hbYW' := Scales.mem_bondsWithin.1 hbYW
+  have hbYW' := And.intro (mem_inter.1 (Scales.mem_bondsWithin.1 hbYW).1).1
+    (mem_inter.1 (Scales.mem_bondsWithin.1 hbYW).2).1
+  have hbT : b ∈ C.bondsWithin i hi
+      ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) :=
+    Scales.bondsWithin_mono (inter_subset_inter sdiff_subset subset_union_left) hbYW
   have hbY : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y) := Scales.mem_bondsWithin.2
     ⟨(mem_sdiff.1 hbYW'.1).1, (mem_sdiff.1 hbYW'.2).1⟩
   have hbO : b ∈ C.bondsWithin i hi (ℓ.chainOuterRegion P 𝒳) := Scales.mem_bondsWithin.2
@@ -425,7 +444,7 @@ theorem exists_secondExponent (hG : G.LieInput) (L : ℕ) :
     · rw [norm_zero]; positivity
     · have hbZ' := mt Scales.mem_bondsMeeting.2 hbZ
       push Not at hbZ'
-      rw [F.pairCutData_eq hY₃ hbD hbO hbY (.inr hbZ), secondTransform, secondTransform,
+      rw [F.pairCutData_eq hY₃ hbD hbO hbT (.inr hbZ), secondTransform, secondTransform,
         ite_eq_right hbZ'.1, ite_eq_right hbZ'.2, smul_zero, expU_zero, one_mul,
         F.complexAverage_expMul_innerForm hin fun h ↦ hbZ'.1 (Scales.mem_bondsWithin.1 h).1]
   -- the box of the bond
@@ -491,7 +510,7 @@ theorem exists_secondExponent (hG : G.LieInput) (L : ℕ) :
     rwa [inv_inv] at this
   rcases hin.lt_or_eq with hlt | rfl
   · -- the bonds of the layers `i < n` with an end in `𝒵''`
-    obtain ⟨hbZ', hbT⟩ := mem_bondsWithin_chainReducedRegion_of_lt hlt hbD hbO hbZ
+    obtain ⟨hbZ', hbc⟩ := mem_bondsWithin_chainReducedRegion_of_lt hlt hbD hbO hbZ
     have hbZ'' := Scales.mem_bondsWithin.1 hbZ'
     have hθ (x) : 1 - θ x ∈ Set.Icc (0 : ℝ) 1 := by
       have := F.isHoleCutoff.mem_Icc x
@@ -503,7 +522,7 @@ theorem exists_secondExponent (hG : G.LieInput) (L : ℕ) :
         (v ((C.cells i hi).centre b.2))⁻¹ * (C.complexAverage i hi
           (moveC 1 (((C.spacing 0 : ℝ) : ℂ) • fun μ x ↦ ((1 - θ x : ℝ) : ℂ) • 𝔞 μ x)) b.1 b.2)⁻¹ *
           v ((C.cells i hi).centre b.2) := by
-      rw [ComplexData.transform, dite_eq_left hi, pairCutData_of_mem_chainCutTrivialBonds hbT,
+      rw [ComplexData.transform, dite_eq_left hi, pairCutData_of_mem_chainCutTrivialBonds hbc,
         F.complexAverage_expMul_innerForm_of_subset hX hXY hcells, secondTransform, secondTransform,
         ite_eq_left hbZ''.1, ite_eq_left hbZ''.2]
       group
@@ -535,7 +554,7 @@ theorem exists_secondExponent (hG : G.LieInput) (L : ℕ) :
       nlinarith
   · -- the bonds of the layer `n` with an end in `𝒵''`: only one end lies there
     have hbn := notMem_bondsWithin_chainReducedRegion_self hbD
-    have hcut := F.pairCutData_eq hY₃ hbD hbO hbY (.inl rfl)
+    have hcut := F.pairCutData_eq hY₃ hbD hbO hbT (.inl rfl)
     have hinner := F.complexAverage_expMul_innerForm le_rfl hbn
     obtain ⟨hQ₁, hQ₂⟩ := (F.isFirstConfigInBox X hX hXY).close b.2 (mem_pointsIn.2 hbX'.1)
     obtain ⟨hR₁, hR₂⟩ :=
@@ -597,7 +616,7 @@ theorem exists_secondExponent (hG : G.LieInput) (L : ℕ) :
 omit [NeZero N] [CompactSpace G.carrier] in
 /-- **The data of the second configuration are those of a link** (Core, the proof of
 `prop:second-configuration`, "The form of the data"): `𝖣₂ = h𝖥h⁻¹` at a bond of a layer of the
-localised sequence in `Y₂ ∖ 𝒲₂`, `𝖥` the data `eq:link-data` of `Label.secondLinkArgument`, if this
+localised sequence in `(Y₂ ∖ 𝒲₂) ∩ W'`, `𝖥` the data `eq:link-data` of `Label.secondLinkArgument`, if this
 holds for `𝖵^c[𝐔]` at the inner bonds (`exists_secondExponent`) and, at the outer ones, the gauged
 move of the old sequence is covariant under `k₃` on the blocks of the bond
 (`lem:gauged-covariance`). -/
@@ -605,7 +624,8 @@ theorem linkData_eq_transform {B : FlowBase N C.toScales} {y₃ H₂ : Form1 N C
     (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Y.Nonempty)
     (hY : Cubes.IsUnionOfComponents 𝒳 Y) (hW : W = expMul (C.spacing 0 : ℂ) y₃ B.config)
     (hb : b ∈ (h𝒳.outerSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).layerBonds i hi)
-    (hbYW : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y \ ℓ.chainNbhd P 𝒳 2))
+    (hbYW : b ∈ C.bondsWithin i hi
+      (((C.pi n ℓ.ord_le).unionSites Y \ ℓ.chainNbhd P 𝒳 2) ∩ ℓ.linkSupport))
     (hinner : b ∈ outerSeq[h𝒳, hL, 𝔟].layerBonds i hi → ℓ.pairCutData P 𝒳 V₀ U i b.1 b.2 =
       ℓ.secondTransform P 𝒳 u₀ k₃ v ((C.cells i hi).centre b.2) *
         (expU (Complex.I • ℓ.secondExponent P 𝒳 (ℓ.secondTransform P 𝒳 u₀ k₃ v) V₀ U
@@ -624,7 +644,8 @@ theorem linkData_eq_transform {B : FlowBase N C.toScales} {y₃ H₂ : Form1 N C
   subst hW
   have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds
     (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
-  have hbYW' := Scales.mem_bondsWithin.1 hbYW
+  have hbYW' := And.intro (mem_inter.1 (Scales.mem_bondsWithin.1 hbYW).1).1
+    (mem_inter.1 (Scales.mem_bondsWithin.1 hbYW).2).1
   have hbY : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y) := Scales.mem_bondsWithin.2
     ⟨(mem_sdiff.1 hbYW'.1).1, (mem_sdiff.1 hbYW'.2).1⟩
   have hiff := mem_boundaryBonds_secondSetting h1 hn hYc hY hb hbY

@@ -137,7 +137,7 @@ theorem forSmall_linkData (B : OperationBase G) : ForSmallOperations B fun {K _ 
   -- the data near the family
   intro y hy
   obtain ⟨L⟩ := S.nonempty_secondLink
-  obtain ⟨-, -, hmv, -⟩ := hcha L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.setting₂.X) rfl
+  obtain ⟨-, -, hmv, -⟩ := hcha L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.pairSites₂) rfl
   obtain ⟨l, hl⟩ : ∃ l : (Fin 3 → (C.pi S.n S.ℓ.ord_le).Idx → ℂ) × ℂ → (Fin 3 → (C.pi S.n S.ℓ.ord_le).Idx → ℂ) × ℂ, ∀ q, l q = (pieceParameterLine q.1 q.2, q.2) := ⟨_, fun _ ↦ rfl⟩
   have hlc : Continuous l := by
     rw [funext hl]

@@ -66,11 +66,11 @@ theorem TermPiecePoint.outerPieceConfig (u : A.TermPiecePoint)
     let π := C.pi n ℓ.ord_le
     let Z := A.centre.chainOf 𝒳 u.f
     let B := u.outerPieceArguments D (pieceParameterLine s Complex.I)
-    A.h𝒳.firstConfig A.𝔫.toBoundaryParams A.hL ℓ.supportPlus (π.unionSites D.Y₃) Z B =
+    A.h𝒳.firstConfig A.𝔫.toBoundaryParams A.hL ℓ.linkSupport (π.unionSites D.Y₃) Z B =
         u.pieceFirst D s ∧
-    A.h𝒳.secondConfig A.𝔫.toBoundaryParams A.hL ℓ.supportPlus
+    A.h𝒳.secondConfig A.𝔫.toBoundaryParams A.hL ℓ.linkSupport
         (π.unionSites D.Y₂) (π.unionSites D.Y₃) Z B = u.pieceSecond D s ∧
-    A.h𝒳.thirdConfig A.𝔫.toBoundaryParams A.hL ℓ.supportPlus D.Y₁
+    A.h𝒳.thirdConfig A.𝔫.toBoundaryParams A.hL ℓ.linkSupport D.Y₁
         (π.unionSites D.Y₂) (π.unionSites D.Y₃) Z B = u.pieceThird D s := by
   have hs : pieceParameterLine s Complex.I = s :=
     funext fun j ↦ funext fun a ↦ Complex.re_add_im (s j a)

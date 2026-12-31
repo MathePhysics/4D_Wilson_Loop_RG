@@ -35,9 +35,9 @@ variable {C : CubeSystem} {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R]
 variable [NeZero N]
 
 private theorem segmentBond {b : Fin 4 × Site C.size} {Y : Finset (Site C.size)}
-    (h : siteNbhd {b.2} 2 ⊆ Y) : b ∈ bondsIn Y :=
-  mem_bondsIn.2 ⟨h (subset_siteNbhd _ _ (Finset.mem_singleton_self _)),
-    h (mem_siteNbhd.2 ⟨_, Finset.mem_singleton_self _, (dinf_add_unit _ _).trans (by decide)⟩)⟩
+    {X : Finset (Site C.size)} (hb : b ∈ bondsIn X) (h : siteNbhd {b.2} 2 ∩ X ⊆ Y) : b ∈ bondsIn Y :=
+  mem_bondsIn.2 ⟨h (Finset.mem_inter.2 ⟨subset_siteNbhd _ _ (Finset.mem_singleton_self _), (mem_bondsIn.1 hb).1⟩),
+    h (Finset.mem_inter.2 ⟨mem_siteNbhd.2 ⟨_, Finset.mem_singleton_self _, (dinf_add_unit _ _).trans (by decide)⟩, (mem_bondsIn.1 hb).2⟩)⟩
 
 /-- The two logarithms at an outer bond of `eq:third-pair`. -/
 private def segmentTwist (P : ZoneSetup D G) (B : Values N C.size)
@@ -91,13 +91,13 @@ theorem joinedAt (H : P.Inputs (V z))
   · intro b hb
     have hx := (mem_bondsIn.1 hb).1
     by_cases he : P.θ b.2 = 0
-    · have hbo := segmentBond (b := b) (P.nearO _ hx (by rw [he]; norm_num))
+    · have hbo := segmentBond (b := b) hb (P.nearO _ hx (by rw [he]; norm_num))
       simp only [joinedFirst, ite_eq_left he]
       exact analyticAt_twistedFirst (b := b) (W := fun t ↦ (V t).Wo) (A := fun t ↦ (V t).Ao)
         (u := fun t ↦ P.exponentForm (V t)) (C.spacing_pos 0) (ho _ _) (hAo b hbo)
         hu (segmentSmall H hbo)
     · simp only [joinedFirst, ite_eq_right he]
-      exact hAi b (segmentBond (P.nearI _ hx he))
+      exact hAi b (segmentBond hb (P.nearI _ hx he))
   · intro b hb
     have hJ := analyticAt_current (U := fun t ↦ (V t).Wo) (C.spacing 0 : ℂ) P.lie ho
     exact analyticAt_twistedSecond_p (u := fun t ↦ P.exponentForm (V t))
@@ -164,10 +164,10 @@ theorem joinedNear (H : P.Inputs (V 0))
   · intro b hb
     rw [joinedFirst]
     split_ifs with hz
-    · have hbo := segmentBond (b := b) (P.nearO _ (mem_bondsIn.1 hb).1 (by rw [hz]; norm_num))
+    · have hbo := segmentBond (b := b) hb (P.nearO _ (mem_bondsIn.1 hb).1 (by rw [hz]; norm_num))
       exact twistedFirst_mem_lie (b := b) P.lie (C.spacing_pos 0)
         (hWo _ _) (hAo' b hbo) hl (hsmall b hbo)
-    · exact hAi' b (segmentBond (P.nearI _ (mem_bondsIn.1 hb).1 hz))
+    · exact hAi' b (segmentBond hb (P.nearI _ (mem_bondsIn.1 hb).1 hz))
   · intro b hb
     exact twistedSecond_p_mem_lie (J := P.entry (V x).Wo) (F := (V x).Fo.offDiag)
       P.lie (C.spacing 0) hU hb hl (current_mem_lie_of_isGField P.lie rfl hWo _ _) hK hψ
@@ -191,12 +191,12 @@ def joinedBaseForms (P : ZoneSetup D G) (B : Values N C.size) : BaseForms N D.to
 
 omit [NeZero N] in
 private theorem segmentPlaq {x : Site C.size} {Y : Finset (Site C.size)}
-    (h : siteNbhd {x} 2 ⊆ Y) (μ ν : Fin 4) : plaqCorners x μ ν ⊆ Y := by
-  have near {y} (hy : dinf y x ≤ 2) : y ∈ Y :=
-    h (mem_siteNbhd.2 ⟨x, Finset.mem_singleton_self _, hy⟩)
-  exact plaqCorners_subset_iff.2 ⟨near (by simp), near ((dinf_add_unit _ _).trans (by decide)),
+    {X : Finset (Site C.size)} {μ ν : Fin 4} (hp : plaqCorners x μ ν ⊆ X) (h : siteNbhd {x} 2 ∩ X ⊆ Y) : plaqCorners x μ ν ⊆ Y := by
+  have near {y} (hy : dinf y x ≤ 2) : y ∈ siteNbhd {x} 2 :=
+    mem_siteNbhd.2 ⟨x, Finset.mem_singleton_self _, hy⟩
+  exact (Finset.subset_inter (plaqCorners_subset_iff.2 ⟨near (by simp), near ((dinf_add_unit _ _).trans (by decide)),
     near ((dinf_add_unit _ _).trans (by decide)), near ((dinf_triangle _ (x + unit _ μ) _).trans
-      (Nat.add_le_add (dinf_add_unit _ _) (dinf_add_unit _ _)))⟩
+      (Nat.add_le_add (dinf_add_unit _ _) (dinf_add_unit _ _)))⟩) hp).trans h
 
 omit [NeZero N] in
 private theorem segmentMix {s : ℝ} {f g : ℂ → Matrix (Fin N) (Fin N) ℂ}
@@ -280,18 +280,19 @@ theorem gluedSegment
     have hK' (μ ν x) (_ : μ ≠ ν) (hx : PlaqIn (fineSet D.toSeqDom (C.toTorus P.X)) μ ν x) :
         AnalyticAt ℂ (fun t ↦ (F t).K μ ν x) z := by
       obtain ⟨x,rfl⟩ := hsite x
-      have hx' := (plaqCorners_subset_iff.1 ((plaqIn_fineSet_cast_iff hX).1 hx)).1
+      have hp := (plaqIn_fineSet_cast_iff hX).1 hx
+      have hx' := (plaqCorners_subset_iff.1 hp).1
       simp only [F, joinedBaseForms, SecondEntryForms.cast_K_apply_cast]
       exact segmentMix (s := P.θ x) (f := fun t ↦ (V t).Fi.offDiag.K μ ν x)
         (g := fun t ↦ (P.second (V t)).offDiag.K μ ν x)
-        (fun hs ↦ hKi _ _ _ (segmentPlaq (P.nearI x hx' hs) μ ν))
-        (fun hs ↦ hKo _ _ _ (segmentPlaq (P.nearO x hx' hs) μ ν))
+        (fun hs ↦ hKi _ _ _ (segmentPlaq hp (P.nearI x hx' hs)))
+        (fun hs ↦ hKo _ _ _ (segmentPlaq hp (P.nearO x hx' hs)))
     have hψ' (x) (hx : x ∈ fineSet D.toSeqDom (C.toTorus P.X)) :
         AnalyticAt ℂ (fun t ↦ (F t).ψ x) z := by
       obtain ⟨x,rfl⟩ := hsite x
       have hx' := D.ef_cast_mem_toTorus_iff.1 hx
       simp only [F, joinedBaseForms, SecondEntryForms.cast_ψ_apply_cast]
-      have hmem := subset_siteNbhd _ 2 (Finset.mem_singleton_self x)
+      have hmem := Finset.mem_inter.2 ⟨subset_siteNbhd _ 2 (Finset.mem_singleton_self x), hx'⟩
       exact segmentMix (s := P.θ x) (f := fun t ↦ (V t).Fi.ψ x)
         (g := fun t ↦ (P.second (V t)).ψ x)
         (fun hs ↦ hψi x (P.nearI x hx' hs hmem)) (fun hs ↦ hψo x (P.nearO x hx' hs hmem))
@@ -335,16 +336,17 @@ theorem gluedSegment
     have hK' (μ ν x) (_ : μ ≠ ν) (hx : PlaqIn (fineSet D.toSeqDom (C.toTorus P.X)) μ ν x) :
         (F t).K μ ν x ∈ G.lie := by
       obtain ⟨x,rfl⟩ := hsite x
-      have hx' := (plaqCorners_subset_iff.1 ((plaqIn_fineSet_cast_iff hX).1 hx)).1
+      have hp := (plaqIn_fineSet_cast_iff hX).1 hx
+      have hx' := (plaqCorners_subset_iff.1 hp).1
       simp only [F, joinedBaseForms, SecondEntryForms.cast_K_apply_cast]
       exact segmentMixReal P.lie (s := P.θ x)
-        (fun hs ↦ hKi _ _ _ (segmentPlaq (P.nearI x hx' hs) μ ν))
-        (fun hs ↦ hKo _ _ _ (segmentPlaq (P.nearO x hx' hs) μ ν))
+        (fun hs ↦ hKi _ _ _ (segmentPlaq hp (P.nearI x hx' hs)))
+        (fun hs ↦ hKo _ _ _ (segmentPlaq hp (P.nearO x hx' hs)))
     have hψ' (x) (hx : x ∈ fineSet D.toSeqDom (C.toTorus P.X)) : (F t).ψ x ∈ G.lie := by
       obtain ⟨x,rfl⟩ := hsite x
       have hx' := D.ef_cast_mem_toTorus_iff.1 hx
       simp only [F, joinedBaseForms, SecondEntryForms.cast_ψ_apply_cast]
-      have hmem := subset_siteNbhd _ 2 (Finset.mem_singleton_self x)
+      have hmem := Finset.mem_inter.2 ⟨subset_siteNbhd _ 2 (Finset.mem_singleton_self x), hx'⟩
       exact segmentMixReal P.lie (s := P.θ x) (fun hs ↦ hψi x (P.nearI x hx' hs hmem))
         (fun hs ↦ hψo x (P.nearO x hx' hs hmem))
     refine ⟨hWr,hA',hK',hψ',?_,hA'⟩

@@ -126,14 +126,14 @@ theorem exists_isSecondCentre_isSecondArgument_one {𝔫 : StageNumbers C G}
     (hYc : Y₂.Nonempty) (hY₂ : Cubes.IsUnionOfComponents 𝒳 Y₂) (hYY : Y₂ ⊆ Y)
     (hbase₃ : (h𝒳.newSeqOn 𝔫.toBoundaryParams hL
       ((C.pi n ℓ.ord_le).unionSites Y)).IsSupportBackgroundBase 𝔫.cubeTest.hG
-        ((C.pi n ℓ.ord_le).unionSites Y) ν.a₀v 1 1 ν.radius ν.bound)
+        (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).Y ν.a₀v 1 1 ν.radius ν.bound)
     (hbase₂ : (h𝒳.secondSetting 𝔫.toBoundaryParams hL
       ((C.pi n ℓ.ord_le).unionSites Y₂)).D'.IsSupportBackgroundBase 𝔫.cubeTest.hG
         (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).Y
           ν.a₀v 1 1 ν.radius ν.bound)
     {ε : ℝ} (hε : 0 < ε) (h16 : B₈ * (C.M : ℝ) ^ 16 * (2 * ε) ≤ c₉)
     (h5 : (C.M : ℝ) ^ 5 * C.R n * (2 * ε) ≤ c₉) (ρ B₆ C₃ : ℝ) {t τ₀ tΛ ϑ e₃ ϑ₁ ς : ℝ} (ht : 0 ≤ t)
-    (hτ₀ : 0 ≤ τ₀) (htΛ : 0 ≤ tΛ) (hϑ₁ : t + τ₀ + 32000 * B₈ * (C.M : ℝ) ^ 7 * ε ≤ ϑ₁)
+    (hτ₀ : 0 ≤ τ₀) (htΛ : 0 ≤ tΛ) (hϑe : 0 ≤ ϑ + e₃) (hϑ₁ : t + τ₀ + 32000 * B₈ * (C.M : ℝ) ^ 7 * ε ≤ ϑ₁)
     (hς : t + τ₀ + tΛ + (ϑ + e₃) ≤ ς) :
     ∃ z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G,
       h𝒳.IsFirstCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z ⟨1, 1, ν.radius, ν.bound⟩
@@ -146,6 +146,7 @@ theorem exists_isSecondCentre_isSecondArgument_one {𝔫 : StageNumbers C G}
         (.trivial ℓ G ν) t τ₀ tΛ ϑ e₃ ς ⟨1, 0, 1⟩ 1 0 ⟨1, 1, 1, fun _ ↦ 1, 0, 0, 0⟩ k₃ := by
   have ha₀ : 0 ≤ ν.a₀v := hν₀ ▸ K.a₀v_pos.le
   have ha₁ : 0 ≤ ν.a₁v := hν₁ ▸ K.a₁v_pos.le
+  have hς₀ : 0 ≤ ς := by linarith only [ht, hτ₀, htΛ, hϑe, hς]
   have H₃ := hS.isMinimalOrbit.minimiserHyp_firstSetting hS.toUsesMinimiserConstants
     (hS.L_eq ▸ hS.R₂_mul_M₁_le) h𝒳 hL Y
   have H₂ := hS.isMinimalOrbit.minimiserHyp_secondSetting hS.toUsesMinimiserConstants
@@ -197,9 +198,12 @@ theorem exists_isSecondCentre_isSecondArgument_one {𝔫 : StageNumbers C G}
         rw [Scales.complexAverages_one, Pi.one_apply, hbox X hX hXY]
       exists_le := ⟨0, 0, fun x _ ↦ by
         rw [← LocalisedSetting.unitNormOn_plusSites, LocalisedSetting.unitNormOn_zero,
-          LocalisedSetting.unitNormOn_zero, add_zero], le_rfl, fun x _ ↦ by
+          LocalisedSetting.unitNormOn_zero, add_zero], le_rfl, le_rfl, fun x _ ↦ by
         rw [show AdF1 (fun x ↦ (k₃ x)⁻¹) (0 : Form1 N C.size) = 0 by funext μ x; simp [AdF1, Ad],
-          LocalisedSetting.unitNormOn_zero], by simpa using hς⟩ }
+          LocalisedSetting.unitNormOn_zero], by simpa using hς⟩
+      norm_le := fun b _ ↦ by
+        rw [show AdF1 (fun x ↦ (k₃ x)⁻¹) (0 : Form1 N C.size) = 0 by funext μ x; simp [AdF1, Ad]]
+        simpa using hς₀ }
 
 end Label.AreSmallOld
 

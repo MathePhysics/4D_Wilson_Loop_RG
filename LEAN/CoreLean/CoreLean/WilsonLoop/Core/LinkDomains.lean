@@ -32,16 +32,16 @@ theorem HistoryTests.MinimiserSetting.linkDomains {eMc : ℕ} (hMc : L * K.R₂ 
     (hY₁ : ∃ hg, (C'.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) (hYu : (C'.cells n ℓ.ord_le).IsUnion Y₁) (hYX : ∀ X ∈ 𝒳, ((C'.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty → (C'.pi n ℓ.ord_le).unionSites X ⊆ Y₁) (hY₂ : (C'.pi n ℓ.ord_le).IsUnion Y₂) :
     1 ≤ 𝔫.toBoundaryParams.eMc ∧
       -- the third link
-      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).ContainsLayerBlocks (Y₁ ∩ ℓ.supportPlus) ∧ ℓ.toDomainSeq.IsBlockUnion (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) ∧
-      (∀ i (hi : i ≤ C'.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus), b ∉ ℓ.toDomainSeq.layerBonds i hi → C'.bondCells hi b ⊆ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) ∩ ℓ.toDomainSeq.Ω i) ∧
+      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).ContainsLayerBlocks (Y₁ ∩ ℓ.linkSupport) ∧ ℓ.toDomainSeq.IsBlockUnion (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) ∧
+      (∀ i (hi : i ≤ C'.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ ℓ.linkSupport), b ∉ ℓ.toDomainSeq.layerBonds i hi → C'.bondCells hi b ⊆ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) ∩ ℓ.toDomainSeq.Ω i) ∧
       -- the second link
-      (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).ContainsLayerBlocks (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) ∧ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].IsBlockUnion (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) := by
+      (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).ContainsLayerBlocks (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) ∧ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].IsBlockUnion (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) := by
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
   have h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
-  obtain ⟨W₁, hW₁⟩ := h𝔟.exists_support_labelSeqOn_supportPlus (ℓ := ℓ) hY₁.choose_spec
-  obtain ⟨W₂, hW₂⟩ := h𝔟.exists_support_outerSeqOn h𝒳 hL (Y := Y₂) hY₂
+  obtain ⟨W₁, hW₁⟩ := h𝔟.exists_support_labelSeqOn_linkSupport (ℓ := ℓ) hY₁.choose_spec
+  obtain ⟨W₂, hW₂⟩ := h𝔟.exists_support_outerSeqOn_linkSupport h𝒳 hL (Y := Y₂) hY₂
   have hfit (D : DomainSeq C'.toScales 𝔫.toBoundaryParams.eMc 𝔫.toBoundaryParams.heMc 27) : K.Fits D := h𝔫.fits le_rfl (by norm_num) D
   have H₁ := (h𝔫.isMinimalOrbit.minimiserHyp (hfit _) W₁).containsLayerBlocks
   have H₂ := (h𝔫.isMinimalOrbit.minimiserHyp (hfit _) W₂).containsLayerBlocks
@@ -56,7 +56,7 @@ theorem HistoryTests.MinimiserSetting.linkDomains {eMc : ℕ} (hMc : L * K.R₂ 
     have h₃ : 28 * 2 ≤ C'.L * (K.R₂ * K.M₁) := Nat.mul_le_mul hL K.two_le_R₂_mul_M₁
     omega
   · exact (DomainSeq.isBlockUnion_of_isUnion ℓ.ord_le hYu fun x _ ↦ DomainSeq.sc_le_of_notMem (D := ℓ.toDomainSeq) (Finset.eq_empty_iff_forall_notMem.1 (ℓ.Ω_of_lt (n + 1) n.lt_succ_self) x)).inter
-      ((h𝒳.isBlockUnion_chainNbhd (by norm_num)).compl.inter (DomainSeq.isBlockUnion_of_Ω_one_subset ℓ.hasCollar_supportPlus.Ω_one_subset))
+      ((h𝒳.isBlockUnion_chainNbhd (by norm_num)).compl.inter (DomainSeq.isBlockUnion_of_Ω_one_subset (ℓ.hasCollar_linkSupport hL).Ω_one_subset))
   · obtain ⟨hb₁, hb₂⟩ := Finset.mem_inter.1 hb
     have hcells := H₁ i hi b hb₁ (Scales.mem_bondsWithin.1 hb₂).1 (Scales.mem_bondsWithin.1 hb₂).2
     have hcY := hcells.trans Finset.inter_subset_left
@@ -65,7 +65,7 @@ theorem HistoryTests.MinimiserSetting.linkDomains {eMc : ℕ} (hMc : L * K.R₂ 
     refine DomainSeq.bondCells_subset_Ω_of_mem_bondsMeeting hLe hi (Nat.le_succ i) (Scales.mem_bondsMeeting.2 ?_)
     rcases hy with rfl | rfl
     exacts [.inl hyΩ, .inr hyΩ]
-  · have hcol := h𝒳.hasCollar_chainOuterInterPlus (𝔟 := 𝔫.toBoundaryParams) (hL := hL) h𝔟
+  · have hcol := h𝒳.hasCollar_chainOuterInterSupport (𝔟 := 𝔫.toBoundaryParams) (hL := hL) h𝔟
     have hc₂ : (C'.cells n ℓ.ord_le).IsUnion Y₂ := hY₂.of_dvd (Scales.grid_side_dvd _ _ (by omega))
     exact (DomainSeq.isBlockUnion_of_isUnion ℓ.ord_le hc₂ fun x _ ↦ DomainSeq.sc_le_of_notMem (D := outerSeq[h𝒳, hL, 𝔫.toBoundaryParams]) (Finset.eq_empty_iff_forall_notMem.1 (h𝒳.chainOuterSeq_Ω_succ (hL := hL) (hM₁ := 𝔫.toBoundaryParams.M₁_le) (heMc := 𝔫.toBoundaryParams.eMc_add_two_le)) x)).inter
       (DomainSeq.isBlockUnion_of_Ω_one_subset hcol.Ω_one_subset)

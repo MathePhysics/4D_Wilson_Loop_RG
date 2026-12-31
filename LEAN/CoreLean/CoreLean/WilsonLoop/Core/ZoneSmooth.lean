@@ -52,7 +52,7 @@ theorem exists_zoneSmooth [NeZero N] (D : DomainSeq C.toScales C.eM he R)
     (hj : n ≤ C.k) (hN : 8 < SequenceAverages.N0 D.toSeqDom) (hβ : β ∈ Set.Icc 0 1)
     (h0 : Ω 0 = Finset.univ) (ha : ∀ i < n, Ω (i + 1) ⊆ Ω i)
     (hw : 32 ≤ w) (hh : 2 ≤ C.L ^ h) 
-    (hY : siteNbhd X 2 ⊆ Y ∧ ∀ x ∈ X, ∀ i ≤ n, x ∈ layerOf Ω n X i → siteNbhd {x} (C.L ^ i + 2) ⊆ Y)
+    (hY : X ⊆ Y ∧ ∀ x ∈ X, x ∈ siteNbhd W (6 * w * C.L ^ h) → ∀ i ≤ n, i ≤ h → x ∈ layerOf Ω n X i → siteNbhd {x} (C.L ^ i + 2) ⊆ Y)
     (hfar : ∀ x ∈ X, ∀ i ≤ n, x ∈ layerOf Ω n X i → h < i →
       (∀ y, dinf y x ≤ C.L ^ i + 2 → y ∈ siteNbhd W (5 * w * C.L ^ h + 4 * C.L ^ h)) ∨
       (∀ y, dinf y x ≤ C.L ^ i + 2 → y ∉ siteNbhd W (6 * w * C.L ^ h)))
@@ -91,7 +91,7 @@ theorem exists_zoneSmooth [NeZero N] (D : DomainSeq C.toScales C.eM he R)
     fun x hx i hi hl hi' ↦ (hfar x hx i hi hl hi').imp_right fun hfar' y hy hmem ↦
       hfar' y hy (siteNbhd_mono (Finset.Subset.refl W) ht hmem)
   let P := B.thirdZoneSetup (n := n) (j := n) (Ω := Ω) (X := X) (Y := Y) (ρ := ρ)
-    D hG hc U hchart hv (hn p hp2) h0 ha hj hN hβ hY hf hz hh
+    D hG hc U hchart hv (hn p hp2) h0 ha hj hN hβ ⟨hY.1, fun x hx hxW ↦ hY.2 x hx (siteNbhd_mono (Finset.Subset.refl W) ht hxW)⟩ hf hz hh
   have wide {z} (hz' : χ z ≠ 0) (u) (hu : u ∈ O) (hd : dinf u z ≤ 4 * C.L ^ h) :
       u ∈ E := by
     have hm : z ∈ siteNbhd W (t + 3 * (p * C.L ^ h)) :=

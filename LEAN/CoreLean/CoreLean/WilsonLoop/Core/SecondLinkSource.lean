@@ -95,11 +95,11 @@ theorem HasProfile.linkSource_le (hP : h𝒳.HasProfile hL 𝔫 ν.βd Y Y₂ Y�
     (hCfl : 0 ≤ Cfl) (hCl : 0 ≤ Cl) (hcb : 0 ≤ cb) (hK : 0 ≤ K) (hCς : 0 ≤ Cς) (he : 0 ≤ e₃) (heς : e₃ ≤ Cς * ρ₀ n) (hς₀ : 0 ≤ ς) (hς : ς ≤ Cς * ρ₀ n) (hr : 0 < ν.rate) (hlog : 16 * Real.log C.L ≤ ν.rate * (27 * (C.L : ℝ) ^ C.eM))
     (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1) (hρ : ∀ i, 0 ≤ ρ₀ i)
     (hprof : ∀ (x y : Site C.size) (d : ℝ), (h𝒳.chainNewSeq hL).siteDist x y ≤ d → Real.exp (-(ν.rate / 8) * d) * h𝒳.layerProfile hL ρ₀ y ≤ 4 * h𝒳.layerProfile hL ρ₀ x)
-    (hsm : ∀ y, ((1 + 8 * Cfl * (1 + Cl)) * cb + (K + 8 * Cfl * Real.exp (ν.rate / 4)) * Cς) * h𝒳.layerProfile hL ρ₀ y ≤ 1 / 5120) (x : Site C.size) :
+    (hsm : ∀ y, ((1 + ν.nearFactor C.L Cfl * (1 + Cl)) * cb + (K + ν.nearFactor C.L Cfl * Real.exp (ν.rate / 4)) * Cς) * h𝒳.layerProfile hL ρ₀ y ≤ 1 / 5120) (x : Site C.size) :
     let 𝔖 := h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)
     let U := ((SupportField.restrict 𝔖.X Z.base).extend 1).toConfig
-    𝔖.linkSource ν.rate ν.βd U 𝒜 E x ≤ h𝒳.sourceProfile hL ρ₀ (ν.rate / 8) (4 * (C.L : ℝ) ^ 2 * (2070 * ((1 + 8 * Cfl * (1 + Cl)) * cb) + 4 * (C.L : ℝ) ^ 2 * (Cl * cb)))
-      (4 * (C.L : ℝ) ^ 2 * (2070 * ((K + 8 * Cfl * Real.exp (ν.rate / 4)) * Cς) + 8 * (C.L : ℝ) ^ 2 * (K * C.M * C.L * Cς))) x := by
+    𝔖.linkSource ν.rate ν.βd U 𝒜 E x ≤ h𝒳.sourceProfile hL ρ₀ (ν.rate / 8) (4 * (C.L : ℝ) ^ 2 * (2070 * ((1 + ν.nearFactor C.L Cfl * (1 + Cl)) * cb) + 4 * (C.L : ℝ) ^ 2 * (Cl * cb)))
+      (4 * (C.L : ℝ) ^ 2 * (2070 * ((K + ν.nearFactor C.L Cfl * Real.exp (ν.rate / 4)) * Cς) + 8 * (C.L : ℝ) ^ 2 * (K * C.M * C.L * Cς))) x := by
   intro 𝔖 U
   have hL₀ : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
   have hLn : 0 < C.L ^ n := pow_pos C.L_pos n
@@ -113,12 +113,12 @@ theorem HasProfile.linkSource_le (hP : h𝒳.HasProfile hL 𝔫 ν.βd Y Y₂ Y�
   have hL₂ : 0 ≤ 4 * (C.L : ℝ) ^ 2 := by positivity
   have hs₁ : 3 * ν.rate / 8 ≤ ν.rate := by linarith only [hr]
   have hs₂ : 3 * ν.rate / 8 ≤ ν.rate / 2 := by linarith only [hr]
-  have ha₁ : 0 ≤ 2070 * ((1 + 8 * Cfl * (1 + Cl)) * cb) :=
-    mul_nonneg (by norm_num) (mul_nonneg (add_nonneg zero_le_one (mul_nonneg (by linarith only [hCfl]) (by linarith only [hCl]))) hcb)
-  have hb₁ : 0 ≤ 2070 * ((K + 8 * Cfl * Real.exp (ν.rate / 4)) * Cς) :=
-    mul_nonneg (by norm_num) (mul_nonneg (add_nonneg hK (mul_nonneg (by linarith only [hCfl]) (Real.exp_pos _).le)) hCς)
+  have ha₁ : 0 ≤ 2070 * ((1 + ν.nearFactor C.L Cfl * (1 + Cl)) * cb) :=
+    mul_nonneg (by norm_num) (mul_nonneg (add_nonneg zero_le_one (mul_nonneg (FlowNumbers.nearFactor_nonneg hCfl) (by linarith only [hCl]))) hcb)
+  have hb₁ : 0 ≤ 2070 * ((K + ν.nearFactor C.L Cfl * Real.exp (ν.rate / 4)) * Cς) :=
+    mul_nonneg (by norm_num) (mul_nonneg (add_nonneg hK (mul_nonneg (FlowNumbers.nearFactor_nonneg hCfl) (Real.exp_pos _).le)) hCς)
   -- the field `𝒜`
-  have h₁ : 𝔖.holderUnitNorm ν.rate ν.βd U 𝒜 x ≤ 4 * (C.L : ℝ) ^ 2 * h𝒳.sourceProfile hL ρ₀ (ν.rate / 8) (2070 * ((1 + 8 * Cfl * (1 + Cl)) * cb)) (2070 * ((K + 8 * Cfl * Real.exp (ν.rate / 4)) * Cς)) x := by
+  have h₁ : 𝔖.holderUnitNorm ν.rate ν.βd U 𝒜 x ≤ 4 * (C.L : ℝ) ^ 2 * h𝒳.sourceProfile hL ρ₀ (ν.rate / 8) (2070 * ((1 + ν.nearFactor C.L Cfl * (1 + Cl)) * cb)) (2070 * ((K + ν.nearFactor C.L Cfl * Real.exp (ν.rate / 4)) * Cς)) x := by
     refine Real.sSup_le (fun t ht ↦ ?_) (mul_nonneg hL₂ (hsp ha₁ hb₁ x))
     obtain ⟨y, hy, rfl⟩ := ht
     exact (mul_le_mul_of_nonneg_left (hP.unitNorm_add_unitHolder_le hJ hF hS hY₂ hc hCfl hCl hcb hK hCς he heς hς hr hβ hρ hprof hsm hy) (Real.exp_pos _).le).trans (hker ha₁ hb₁ hs₂ x y)
@@ -135,18 +135,8 @@ theorem HasProfile.linkSource_le (hP : h𝒳.HasProfile hL 𝔫 ν.βd Y Y₂ Y�
       Nat.mul_le_mul_right _ (Nat.pow_le_pow_right C.L_pos ((Nat.le_add_right _ 2).trans 𝔫.toBoundaryParams.eMc_add_two_le))
     have hMc₁ : 1 ≤ C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n := Nat.mul_pos (pow_pos C.L_pos _) hLn
     rw [mul_assoc] at hy₂
-    have hbox : y ∉ ℓ.treatedBoxRegion P.toOperationParams 𝒳 := h𝒳.notMem_treatedBoxRegion_of_near hc (by omega) hyY hy₂
-    obtain ⟨y', hy', hyy'⟩ := mem_siteNbhd.1 hyY
-    obtain ⟨w, hw, hyw⟩ := mem_siteNbhd.1 hy₂
-    have hbox' : y' ∉ ℓ.treatedBoxRegion P.toOperationParams 𝒳 := by
-      refine h𝒳.notMem_treatedBoxRegion_of_near (m := 7 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n)) hc (by omega) (mem_siteNbhd.2 ⟨y', hy', by rw [Blocks.dinf_self]; exact Nat.zero_le 1⟩) (mem_siteNbhd.2 ⟨w, hw, ?_⟩)
-      have k := Blocks.dinf_triangle y' y w
-      rw [Blocks.dinf_comm y' y] at k
-      omega
-    have hyp : y ∈ 𝔖.plusSites := by
-      refine mem_inter.2 ⟨hyX, mem_siteNbhd.2 ⟨y', mem_sdiff.2 ⟨hy', fun h ↦ hbox' ?_⟩, hyy'⟩⟩
-      exact h𝒳.chainReducedRegion_subset_treatedBoxRegion (h𝒳.chainNbhd_three_subset_chainReducedRegion (chainNbhd_mono (by norm_num) h))
-    refine (le_add_of_nonneg_right LocalisedSetting.unitHolder_nonneg).trans ((hP.second_le y hyp (siteNbhd_mono Subset.rfl (by omega) hy₂)).trans (le_of_eq ?_))
+    have hbox : y ∉ ℓ.treatedBoxRegion P.toOperationParams 𝒳 := h𝒳.notMem_treatedBoxRegion_of_near hc (by omega) (siteNbhd_mono (inter_subset_left.trans sdiff_subset) le_rfl hyY) hy₂
+    refine (le_add_of_nonneg_right LocalisedSetting.unitHolder_nonneg).trans ((hP.second_le y hy₁ (siteNbhd_mono Subset.rfl (by omega) hy₂)).trans (le_of_eq ?_))
     rw [sourceProfile, h𝒳.spacingAt_eq_of_notMem_treatedBoxRegion hL hbox, div_self ((h𝒳.chainNewSeq hL).spacingAt_pos y).ne', zero_mul, add_zero, mul_one]
   -- the function `E` of the link
   have ha₂ : 0 ≤ 4 * (C.L : ℝ) ^ 2 * (Cl * cb) := mul_nonneg hL₂ (mul_nonneg hCl hcb)

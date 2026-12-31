@@ -138,7 +138,7 @@ theorem exists_isSecondFrame {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
       {Wp : Finset (Site C.size)},
       ℓ.AreConfigDomains 𝒳 Wp Y₂ Y →
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).HasCollar
-        ((C.pi n ℓ.ord_le).unionSites Y) →
+        ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) →
       0 ≤ ν.a₀v → 0 ≤ Z.bound → Z.HasSmallPolydisc ν.a₀v c →
       ∀ {Cfl Cl e K τ₀ s ϑ β t : ℝ} {B : FlowBase N C.toScales} {𝔄 y₃ A' : Form1 N C.size}
         {A : ℓ.ChainArguments N} {k₃ v : Site C.size → GLN} {θ : Site C.size → ℝ}
@@ -174,8 +174,8 @@ theorem exists_isSecondFrame {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans hY₂
   refine
     { isHoleCutoff := hθ
-      config_eq := fun b hb ↦ hF.eq_gauge b (bondsIn_mono hYY hb)
-      average_eq := haver hCL hmT hY₂ hD.subset_union_treatedRegion hcol ha₀ hBd
+      config_eq := fun b hb ↦ hF.eq_gauge b (bondsIn_mono (inter_subset_inter_right hYY) hb)
+      average_eq := haver hCL hmT hY₂ hD.inter_union_treatedRegion hcol ha₀ hBd
         (hsm.mono (min_le_left _ _)) hF
       reference_eq := fun b hb hbY ↦ ?_
       frame_eq_one := fun x hx hxΛ ↦ ?_
@@ -189,7 +189,7 @@ theorem exists_isSecondFrame {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     rfl
   · refine h𝒳.glueTransform_of_notMem_box (fun X hX _ y hy ↦ ?_) hxΛ
     exact ite_eq_right fun h ↦ hy (mem_pointsIn.2 h)
-  · exact (hinBox hCL hmT hY₂ hD.subset_union_treatedRegion hcol ha₀ hBd
+  · exact (hinBox hCL hmT hY₂ hD.inter_union_treatedRegion hcol ha₀ hBd
       (hsm.mono (min_le_right _ _)) hF hK hB hX
       (CubeGrid.unionSites_subset_unionSites.1 ((CubeGrid.unionSites_mono hXY).trans hYY))
       ((h𝒳 X hX).treatedBox_subset_unionSites.trans (CubeGrid.unionSites_mono hXY))

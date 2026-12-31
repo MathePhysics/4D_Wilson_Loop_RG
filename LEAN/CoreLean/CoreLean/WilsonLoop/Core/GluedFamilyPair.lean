@@ -90,8 +90,8 @@ structure ZoneSetup (D : DomainSeq C.toScales C.eM he R) (G : GaugeGroup N) wher
   common : ∀ x ∈ O, x ∈ I → x ∈ E ∧ χ x = 1
   left : Z ⊆ I
   right : Z ⊆ O
-  nearI : ∀ x ∈ X, θ x ≠ 0 → siteNbhd {x} 2 ⊆ I
-  nearO : ∀ x ∈ X, θ x ≠ 1 → siteNbhd {x} 2 ⊆ O
+  nearI : ∀ x ∈ X, θ x ≠ 0 → siteNbhd {x} 2 ∩ X ⊆ I
+  nearO : ∀ x ∈ X, θ x ≠ 1 → siteNbhd {x} 2 ∩ X ⊆ O
   cover : ∀ x ∈ X, ∀ i ≤ j, x ∈ layerOf Ω j X i →
     ((∀ z, d1 x z ≤ C.L ^ i → θ z = 1) ∧ ∀ y ∈ X, y ∈ siteNbhd {x} (C.L ^ i + 2) → y ∈ I) ∨
     ((∀ z, d1 x z ≤ C.L ^ i → θ z = 0) ∧ ∀ y ∈ X, y ∈ siteNbhd {x} (C.L ^ i + 2) → y ∈ O) ∨

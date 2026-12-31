@@ -545,10 +545,15 @@ section Refinements
 variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ}
 
 /-- **A refinement of the given sequence on `Y'`** (Core, the paragraph of (G1) and (G2)), for a
-nonempty union `Y°` of cubes of the grid `g` (`π_n` in the Core), whose enlargement `Y°^∼` carries the fields.  The
+nonempty union `Y°` of cubes of the grid `g` (`π_n` in the Core).  The
 block size `M_c = L^{e'}` and the separation of the refinement are those of the type of `𝔖.D'`, and
 `M₁` is the distance of the first domain of a minimal sequence from the complement.  In (G1) the
-cube of the points `p` with `|p - x|_∞ ≤ ¼σ` consists of the sites `z` with `4|z - x|_∞ ≤ σ`. -/
+cube of the points `p` with `|p - x|_∞ ≤ ¼σ` consists of the sites `z` with `4|z - x|_∞ ≤ σ`.
+
+In (G2) the Core supposes that `Y°^∼` lies in the support of the term and carries the fields.  A
+domain of a piece of a term can leave the support; then `Y'` is a part of `Y°`, and the set `X`
+which carries the fields is a part of `Y°^∼`.  So (G2) is stated here by what the proofs read: with
+a site `x` of `Y' ∩ Ω_i` the set `X` contains the sites within `M_c a_i` of `x`. -/
 structure LocalisedSetting.IsRefinement (𝔖 : LocalisedSetting he R he' R') (M₁ n : ℕ)
     (g : CubeGrid S.size) (Y₀ : Finset (Site S.size)) : Prop where
   /-- The given sequence is `{Ω_i}_{i ≤ n}`. -/
@@ -560,13 +565,14 @@ structure LocalisedSetting.IsRefinement (𝔖 : LocalisedSetting he R he' R') (M
   exists_grid : ∀ x ∈ 𝔖.Y, 𝔖.D'.spacingAt x < 𝔖.D.spacingAt x / S.L →
     ∃ gσ : CubeGrid S.size, S.L ^ 𝔖.D.toDomSeq.sc x ≤ 2 * gσ.side ∧
       ∃ T, gσ.IsUnion T ∧ ∀ z, 4 * dinf z x ≤ gσ.side → (z ∈ 𝔖.Y ↔ z ∈ T)
-  /-- (G2). -/
-  X_eq : 𝔖.X = g.enlargeSites 1 Y₀
+  /-- (G2): the sites within `M_c a_i` of a site of `Y' ∩ Ω_i` carry the fields. -/
+  mem_X : ∀ i, ∀ x ∈ 𝔖.Y, x ∈ 𝔖.D.Ω i → ∀ y, dinf y x ≤ S.L ^ e' * S.L ^ i → y ∈ 𝔖.X
 
 /-- **The refinement on `Y° ∖ 𝒲`** (Core, the example after (G2)): the sequence
 `Ω'_i = Ω_i ∩ Ω_i(Y°) ∩ Ω_{min{i,h}}(𝒲^c)` on `Y' = Y° ∖ 𝒲`, for a nonempty union `Y°` of cubes of `π_n`, where `g`
 is `π_n`, of side `M a_n`, `1 ≤ h < n`, and `𝒲` is a union of cubes of a grid of side `σ_𝒲`, at
-least `L M a_h` and at most `M a_n`. -/
+least `L M a_h` and at most `M a_n`.  The set `Y'` is `Y° ∖ 𝒲`, or its part in a set which contains
+the sites within `M_c a_i` of `Ω_i` for `i ≥ 1`, as the support of a label does. -/
 structure LocalisedSetting.IsHoleRefinement (𝔖 : LocalisedSetting he R he' R') (M₁ n : ℕ)
     (g : CubeGrid S.size) (Y₀ : Finset (Site S.size)) (h : ℕ) (W : Finset (Site S.size)) :
     Prop where
@@ -575,8 +581,10 @@ structure LocalisedSetting.IsHoleRefinement (𝔖 : LocalisedSetting he R he' R'
   /-- The given sequence is `{Ω_i}_{i ≤ n}`. -/
   Ω_succ : 𝔖.D.Ω (n + 1) = ∅
   mem_unions : Y₀ ∈ g.nonemptyUnions
-  X_eq : 𝔖.X = g.enlargeSites 1 Y₀
-  Y_eq : 𝔖.Y = Y₀ \ W
+  /-- (G2). -/
+  mem_X : ∀ i, ∀ x ∈ 𝔖.Y, x ∈ 𝔖.D.Ω i → ∀ y, dinf y x ≤ S.L ^ e' * S.L ^ i → y ∈ 𝔖.X
+  Y_subset : 𝔖.Y ⊆ Y₀ \ W
+  mem_Y : ∀ i, 1 ≤ i → ∀ x ∈ 𝔖.D.Ω i, ∀ y ∈ Y₀ \ W, dinf y x ≤ S.L ^ e' * S.L ^ i → y ∈ 𝔖.Y
   Ω_eq : ∀ i, 𝔖.D'.Ω i = 𝔖.D.Ω i ∩ minimalΩ S e' M₁ Y₀ n i ∩ minimalΩ S e' M₁ Wᶜ h (min i h)
   /-- The conditions on the cubes of `𝒲` and on the layers of the given sequence near `𝒲`. -/
   exists_grid : ∃ gW : CubeGrid S.size, S.L ^ e' * S.L ^ h ∣ gW.side ∧
@@ -682,10 +690,11 @@ section Link
 variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ}
   (𝔖 : LocalisedSetting he R he' R') (M₁ n : ℕ) (Y₀ : Finset (Site S.size))
 
-/-- **The set `S_∂`** (Core, before `eq:boundary-norm`), for the domain `Y°`: the sites of `Y°^+` at
-a distance of at most `6M_c a_n` from the complement of `Y°`. -/
+/-- **The set `S_∂`** (Core, before `eq:boundary-norm`), for the domain `Y°`: the sites of `Y'^+` at
+a distance of at most `6M_c a_n` from the complement of `Y°`.  The Core has `Y°^+` in the place of
+`Y'^+`; the bonds of the layers in `Y'` read the boundary field on `Y'^+` only. -/
 def boundarySites : Finset (Site S.size) :=
-  (𝔖.X ∩ siteNbhd Y₀ 1) ∩ siteNbhd Y₀ᶜ (6 * S.L ^ e' * S.L ^ n)
+  𝔖.plusSites ∩ siteNbhd Y₀ᶜ (6 * S.L ^ e' * S.L ^ n)
 
 /-- **The boundary bonds** (Core, `lem:chain-link`): the bonds of a layer of the localised sequence
 which are not bonds of the same layer of the given sequence and have an end in `S_∂`. -/
@@ -722,8 +731,9 @@ structure IsLinkExponent (G : GaugeGroup N) (E : LayerValues Mat S) (s : ℝ) : 
 
 /-- **The hypotheses of `lem:chain-link` on its data** (Core): the base satisfies the hypothesis of
 `lem:collar-flow`, `𝒜°` vanishes on the bonds with an end in `S_∂`, `E°` vanishes on every bond that
-is not a bond of the same layer of the given sequence, and
-`sup (n_𝔄 + n_{𝒜°} + n^∂_𝐇) + ‖E°‖_∞ ≤ s`. -/
+is not a bond of the same layer of the given sequence,
+`sup (n_𝔄 + n_{𝒜°} + n^∂_𝐇) + ‖E°‖_∞ ≤ s`, and `a₀(‖𝐒₀‖ + ‖𝔄‖ + ‖𝒜°‖ + ‖𝐇‖) ≤ s` on every bond of
+`Y°^∼`. -/
 structure IsLinkArgument (U : SupportField G 𝔖.X) (Z : MinimiserCentre G S) (τ₀ s : ℝ)
     (J : LinkArgument N S) : Prop where
   isFlowBase : 𝔖.IsFlowBase hG ν U Z τ₀ J.toFlowBase
@@ -742,6 +752,10 @@ structure IsLinkArgument (U : SupportField G 𝔖.X) (Z : MinimiserCentre G S) (
         𝔖.unitNormOn (𝔖.boundarySites n Y₀) ν.rate (U.extend 1).toConfig J.outer x ≤ s₁) ∧
     0 ≤ s₂ ∧ ∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y →
       ‖J.exponent i b.1 b.2‖ ≤ s₂
+  /-- The fields are small on every bond, so that the logarithm which defines `𝒜` exists.  The Core
+  has `χ𝐇` in place of `𝐇`. -/
+  norm_le : ∀ b ∈ bondsIn 𝔖.X, S.spacing 0 * (‖J.form b.1 b.2‖ + ‖J.fluctuation b.1 b.2‖ +
+    ‖J.inner b.1 b.2‖ + ‖J.outer b.1 b.2‖) ≤ s
 
 /-- **The regular data of a link** (Core, `lem:chain-link` and `lem:minimiser-function`(iv)): a
 centre whose data are `h₀𝖥^rh₀⁻¹`, with values of `h₀` in `G` and data `𝖥^r` within `ϑ_f` of the
@@ -773,6 +787,11 @@ structure IsChainLink (ϑcol ϑf ϑ Cl : ℝ) (U : SupportField G 𝔖.X) (Z : M
     expU ((Complex.I * (S.spacing 0 : ℂ)) • (χ b.2 : ℂ) • J.outer b.1 b.2) *
       expU ((Complex.I * (S.spacing 0 : ℂ)) • J.inner b.1 b.2) *
         expU ((Complex.I * (S.spacing 0 : ℂ)) • J.fluctuation b.1 b.2)
+  /-- `𝒜` is defined by the logarithm near `1`, which is at most four times the sum of the three
+  fields (Core, `lem:product`). -/
+  norm_move_le : ∀ b ∈ bondsIn 𝔖.X, S.spacing 0 * ‖A b.1 b.2‖ ≤
+    4 * (S.spacing 0 * (‖(χ b.2 : ℂ) • J.outer b.1 b.2‖ + ‖J.inner b.1 b.2‖ +
+      ‖J.fluctuation b.1 b.2‖))
   /-- The first bound of `eq:link-bounds`. -/
   weightedUnitNorm_le : ∀ x ∈ 𝔖.Y, 𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig A x ≤
     2 * (𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.fluctuation x +
@@ -883,8 +902,9 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : �
 `ϑ_col` of `lem:collar-flow` and the number `ϑ_f` of `lem:minimiser-function`, for the transport
 rule `m`, the numbers `K` of `thm:minimiser`, the block size `M_c = L^{eMc}` of the localised
 sequences, and the numbers `ν`.  The localised sequence is that of a nonempty union `Y°` of cubes of `π_n`
-(`localised`), or the refinement on `Y° ∖ 𝒲` of the example after (G2) (`hole`), with a support as
-in `def:support`; and `M ≥ 12M_c`. -/
+(`localised`), or the refinement on `Y° ∖ 𝒲` of the example after (G2) (`hole`), on a part `Y'` of
+`Y°` or of `Y° ∖ 𝒲` which is a support as in `def:support` and contains the sites within `M_c a_i` of
+`Ω_i`, `i ≥ 1`; and `M ≥ 12M_c`. -/
 structure MinimiserConstants.IsChainLinkConstants (eMc : ℕ) (ν : FlowNumbers) (ϑcol ϑf ϑ Cl : ℝ) :
     Prop where
   pos : 0 < ϑ
@@ -895,9 +915,14 @@ structure MinimiserConstants.IsChainLinkConstants (eMc : ℕ) (ν : FlowNumbers)
     (hn : n ≤ S.k), 1 ≤ n → ∀ (hD : D.Ω (n + 1) = ∅) (eM : ℕ) (heM : eM + n ≤ S.mT + S.k),
     eMc + 2 ≤ eM → 12 * S.L ^ eMc ≤ S.L ^ eM →
     ∀ (hg : 2 * S.L ^ n ≤ (S.grid (eM + n) heM).side),
-    ∀ Y₀ ∈ (S.grid (eM + n) heM).nonemptyUnions,
-    (D.localisedSetting eMc K.M₁ Y₀ heMc heMc_le hR n hn hD (S.grid (eM + n) heM) hg).HasChainLink
-      K.M₁ n Y₀ hr hG ν ϑcol ϑf ϑ Cl
+    ∀ Y₀ ∈ (S.grid (eM + n) heM).nonemptyUnions, ∀ (Y X : Finset (Site S.size))
+      (hQ : ∀ x ∈ Y, D.unitCube x ⊆ X), Y ⊆ Y₀ →
+    (∀ i, 1 ≤ i → ∀ x ∈ D.Ω i, ∀ y ∈ Y₀, dinf y x ≤ S.L ^ eMc * S.L ^ i → y ∈ Y) →
+    (∀ i, ∀ x ∈ Y, x ∈ D.Ω i → ∀ y, dinf y x ≤ S.L ^ eMc * S.L ^ i → y ∈ X) →
+    (∃ heM₁, ((D.localisedSetting eMc K.M₁ Y₀ heMc heMc_le hR n hn hD (S.grid (eM + n) heM)
+      hg).withSets Y X hQ).IsSupport K.eM₁ heM₁ K.R₂) →
+    ((D.localisedSetting eMc K.M₁ Y₀ heMc heMc_le hR n hn hD (S.grid (eM + n) heM) hg).withSets
+      Y X hQ).HasChainLink K.M₁ n Y₀ hr hG ν ϑcol ϑf ϑ Cl
   hole : ∀ {S : Scales}, S.L = L → ∀ {e R : ℕ} [NeZero R] {he : e ≤ S.mT} {heMc : eMc ≤ S.mT}
     (𝔖 : LocalisedSetting he R heMc 27), eMc ≤ e → 27 ≤ R → ∀ n ≤ S.k, 1 ≤ n →
     ∀ (eM : ℕ) (heM : eM + n ≤ S.mT + S.k), eMc + 2 ≤ eM → 12 * S.L ^ eMc ≤ S.L ^ eM → ∀ Y₀ h W,

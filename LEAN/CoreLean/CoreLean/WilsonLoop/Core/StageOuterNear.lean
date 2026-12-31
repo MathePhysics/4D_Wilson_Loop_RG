@@ -124,7 +124,7 @@ theorem exists_near_secondConfig (hG : G.LieInput) (L : ℕ) (cg : ℝ) :
     have hz₃ : z ∈ ℓ.oldNbhd X (P.oldOrder n) 3 := (h𝒳.mem_chainNbhd_iff_of_mem_unionSites hX (by norm_num) hzX).1 (h𝒳.siteNbhd_chainNbhd_subset_chainNbhd hL 𝔫.eMc_add_two_le (siteNbhd_mono subset_rfl (Nat.mul_le_mul_right _ (by norm_num : 5 ≤ 9)) hzn))
     have hzR : z ∈ ℓ.chainReducedRegion P.toOperationParams 𝒳 := h𝒳.chainNbhd_three_subset_chainReducedRegion (mem_chainNbhd.2 ⟨X, hX, hz₃⟩)
     have hbc' : bc (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).D'.toDomSeq z = z := hbc
-    obtain ⟨l, hl, hln, e⟩ := H₂ hX hXY hY hlink hflow hv (h := h) (k₂ := k₂) (κ₁ := κ₁) (mem_sdiff.2 ⟨hXs hzX, hzO⟩) hz₃ hbc' (hh z hzR) (by rw [hk, hbc']) (hsurf.gauge_mem _ hT) (hsurf.norm_sub_one_le _ hT) hq (hsq.trans (min_le_right _ _))
+    obtain ⟨l, hl, hln, e⟩ := H₂ hX hXY hY hlink hflow hv (h := h) (k₂ := k₂) (κ₁ := κ₁) (mem_inter.2 ⟨mem_sdiff.2 ⟨hXs hzX, hzO⟩, h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (k := 0) (by norm_num) (mem_sdiff.2 ⟨unionSites_subset_bodyDomain (hzX), hzO⟩)⟩) hz₃ hbc' (hh z hzR) (by rw [hk, hbc']) (hsurf.gauge_mem _ hT) (hsurf.norm_sub_one_le _ hT) hq (hsq.trans (min_le_right _ _))
       fun x hx e ↦ hsrc x hx (e ▸ hzn)
     have hs : 0 ≤ s := (norm_nonneg _).trans (hsurf.norm_sub_one_le _ hT)
     exact ⟨l, hl, hln.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (add_nonneg hs hq)), e⟩
@@ -146,7 +146,7 @@ theorem exists_near_secondConfig (hG : G.LieInput) (L : ℕ) (cg : ℝ) :
       refine mem_siteNbhd.2 ⟨w, hw, ?_⟩
       rw [mul_assoc]
       omega
-    obtain ⟨l, hl, hln, e⟩ := H₁ hCL hsec hJ hfr hsurf hsm hfm hm (hmc.trans (min_le_left _ _)) hi hih.le b (fun x hx ↦ mem_sdiff.2 ⟨mem_inter.2 ⟨hcX hx, hcn hx⟩, mem_compl.1 (hcO hx)⟩) (fun x hx ↦ mem_sdiff.2 ⟨hXs (hcX hx), mem_compl.1 (hcO hx)⟩) hcn
+    obtain ⟨l, hl, hln, e⟩ := H₁ hCL hsec hJ hfr hsurf hsm hfm hm (hmc.trans (min_le_left _ _)) hi hih.le b (fun x hx ↦ mem_sdiff.2 ⟨mem_inter.2 ⟨hcX hx, hcn hx⟩, mem_compl.1 (hcO hx)⟩) (fun x hx ↦ mem_inter.2 ⟨mem_sdiff.2 ⟨hXs (hcX hx), mem_compl.1 (hcO hx)⟩, h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (k := 0) (by norm_num) (mem_sdiff.2 ⟨unionSites_subset_bodyDomain (hcX hx), mem_compl.1 (hcO hx)⟩)⟩) hcn
     exact ⟨l, hl, hln.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (mul_nonneg (div_nonneg (C.spacing_pos _).le (C.spacing_pos _).le) hm)), e⟩
 
 end AreSmallOld

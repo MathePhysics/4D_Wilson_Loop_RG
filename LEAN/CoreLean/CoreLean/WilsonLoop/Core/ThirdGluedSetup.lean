@@ -66,7 +66,7 @@ theorem exists_thirdZone [NeZero N] (D : DomainSeq C.toScales C.eM he R)
     (hchart : ZoneLogChart G s) (hv : ρ.IsValid N C.L)
     (hj : j ≤ C.k) (hN : 8 < SequenceAverages.N0 D.toSeqDom) (hβ : β ∈ Set.Icc 0 1)
     (hw : 24 ≤ w) 
-    (hY : siteNbhd X 2 ⊆ Y ∧ ∀ x ∈ X, ∀ i ≤ j, x ∈ layerOf E.Ω j X i → siteNbhd {x} (C.L ^ i + 2) ⊆ Y)
+    (hY : X ⊆ Y ∧ ∀ x ∈ X, x ∈ siteNbhd W (6 * w * C.L ^ h) → ∀ i ≤ j, i ≤ h → x ∈ layerOf E.Ω j X i → siteNbhd {x} (C.L ^ i + 2) ⊆ Y)
     (hX : X ⊆ siteNbhd W (6 * w * C.L ^ h + C.L ^ (h + 1)))
     (hΩ : ∀ x ∈ siteNbhd W (6 * w * C.L ^ h + C.L ^ (h + 1)), x ∉ E.Ω (h + 1))
     (hband : ∀ i ≤ j, ∀ x ∈ layerOf E.Ω j Finset.univ i,
@@ -87,8 +87,13 @@ theorem exists_thirdZone [NeZero N] (D : DomainSeq C.toScales C.eM he R)
       E.toDomSeq.sc x ≤ h := by
     by_contra! hlt
     exact hΩ x hx (E.mem_toDomSeq_Ω.1 ((E.toDomSeq.mem_iff x _).2 hlt))
+  have ht : t ≤ 6 * w * C.L ^ h := by
+    have hlast := B.last
+    rw [heq] at hlast
+    omega
   let P := B.thirdZoneSetup D hG hGc U hchart hv H E.Ω_zero
-    (fun _ _ ↦ E.Ω_anti (Nat.le_succ _)) hj hN hβ hY
+    (fun _ _ ↦ E.Ω_anti (Nat.le_succ _)) hj hN hβ
+    ⟨hY.1, fun x hx hxW ↦ hY.2 x hx (siteNbhd_mono (Finset.Subset.refl W) ht hxW)⟩
     (fun _ hx _ hi hx' hlt ↦ absurd hlt (not_lt.2
       ((E.le_sc_of_mem_layerOf hi hx').trans (hsc (hX hx))))) (by rw [heq]; exact hband) hh
   refine ⟨P, ⟨t,p,hp,B,H,rfl⟩, rfl, rfl, ?_, ?_, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,

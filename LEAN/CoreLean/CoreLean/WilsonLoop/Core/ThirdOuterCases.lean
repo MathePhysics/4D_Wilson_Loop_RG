@@ -65,7 +65,7 @@ variable [CompactSpace G.carrier] {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx
 /-- **The four kinds of bonds** (Core, the proof of `prop:third-configuration`, "The bonds"): a bond of the layer `i` of the refinement on `Y₁ ∖ 𝒲₂` is a bond of the layer `i` of the label off the interiors of the components in `Y₁`; or it is one in the interior of a component `X`, where it is a bond of the last stage, and of the
 sequence of the second link localised to `X`, or `i = h + m` and it belongs to `𝖻(D_i)`; or `i < h` and it lies within `(4M_c + 1)a_h` of `𝒲₂`; or it is a boundary bond of `Y₁`. -/
 theorem layerBonds_commonSeqOn_cases {Y₁ : Finset (Site C.size)} (hb : b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi)
-    (hbW : b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.chainOuterRegion P 𝒳)) :
+    (hbW : b ∈ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))) :
     (b ∈ ℓ.toDomainSeq.layerBonds i hi ∧ ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, b ∉ C.bondsWithin i hi (ℓ.componentInterior X)) ∨
       (∃ (X : Finset (C.pi n ℓ.ord_le).Idx) (hX : X ∈ 𝒳), X ∈ ℓ.componentsIn 𝒳 Y₁ ∧ b ∈ C.bondsWithin i hi (ℓ.componentInterior X) ∧ b ∈ ℓ.toDomainSeq.layerBonds i hi ∧
         (b ∈ ((h𝒳 X hX).stageSeq hL P.depth).layerBonds i hi ∧ b ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi ∨
@@ -98,11 +98,13 @@ theorem layerBonds_commonSeqOn_cases {Y₁ : Finset (Site C.size)} (hb : b ∈ (
     · refine .inr (.inr (.inr (mem_inter.2 ⟨mem_sdiff.2 ⟨hb, hbℓ⟩, ?_⟩)))
       obtain ⟨hw₁, hw₂⟩ := Scales.mem_bondsWithin.1 hbW
       have hyb : (C.cells i hi).centre y ∈ (h𝒳.thirdSetting 𝔫.toBoundaryParams hL Y₁).boundarySites n Y₁ := by
-        have hyY₁ : (C.cells i hi).centre y ∈ Y₁ := by
+        have hyY₁ : (C.cells i hi).centre y ∈ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport) := by
           rcases hy with rfl | rfl
-          exacts [(mem_inter.1 hw₁).1, (mem_inter.1 hw₂).1]
-        refine mem_inter.2 ⟨mem_inter.2 ⟨?_, subset_siteNbhd _ _ hyY₁⟩, siteNbhd_mono subset_rfl (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by norm_num))) hyY⟩
-        exact CubeGrid.subset_enlargeSites _ 1 _ hyY₁
+          exacts [hw₁, hw₂]
+        obtain ⟨h₁, h₂⟩ := mem_inter.1 hyY₁
+        obtain ⟨h₃, h₄⟩ := mem_inter.1 h₂
+        have hyS : (C.cells i hi).centre y ∈ (h𝒳.thirdSetting 𝔫.toBoundaryParams hL Y₁).Y := mem_inter.2 ⟨mem_sdiff.2 ⟨h₁, mem_compl.1 h₃⟩, h₄⟩
+        exact mem_inter.2 ⟨LocalisedSetting.Y_subset_plusSites (h𝒳.thirdSetting 𝔫.toBoundaryParams hL Y₁) hyS, siteNbhd_mono subset_rfl (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by norm_num))) hyY⟩
       rcases hy with rfl | rfl
       exacts [Scales.mem_bondsMeeting.2 (.inl hyb), Scales.mem_bondsMeeting.2 (.inr hyb)]
     · refine .inr (.inr (.inl ⟨hih, Scales.bondsWithin_mono (siteNbhd_mono subset_rfl ?_) hbn⟩))

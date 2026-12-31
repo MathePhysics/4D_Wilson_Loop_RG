@@ -103,7 +103,8 @@ variable [NeZero N]
 /-- **The data of the second configuration satisfy the hypotheses of `lem:chain-link`** (Core, the
 proof of `prop:second-configuration`), in the setting of the refinement on `Y₂ ∖ 𝒲₂`, for a base of
 this setting with the configuration `W₀`: with the bound `s₁` of `n_{𝔶₃} + n_{𝒜°} + n^∂_{𝐇'₂}` and
-the bound `s₂` of `E°`, which is `0` off the layers of the old sequence. -/
+the bound `s₂` of `E°`, which is `0` off the layers of the old sequence, if the four fields are at most
+`(s₁ + s₂)/a₀` on every bond. -/
 theorem IsSecondFrame.isLinkArgument (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     {hG : G.LieInput} {ν : FlowNumbers}
     (h𝔞 : ∀ x, (∀ X ∈ 𝒳, X ⊆ Y → x ∉ ℓ.treatedBox P X) → ∀ μ, 𝔞 μ x = 0)
@@ -118,7 +119,9 @@ theorem IsSecondFrame.isLinkArgument (hY : Cubes.IsUnionOfComponents 𝒳 Y)
         (𝔖₂).unitNormOn ((𝔖₂).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y)) ν.rate
           (U₂.extend 1).toConfig (AdF1 (fun x ↦ (k₃ x)⁻¹) H₂) x ≤ s₁) (hs₂ : 0 ≤ s₂)
     (hE : (𝔖₂).IsLinkExponent G (ℓ.secondExponent P 𝒳 (ℓ.secondTransform P 𝒳 u₀ k₃ v) V₀ U
-      (expMul (C.spacing 0 : ℂ) (innerForm θ v 𝔞) W)) s₂) :
+      (expMul (C.spacing 0 : ℂ) (innerForm θ v 𝔞) W)) s₂)
+    (hb : ∀ b ∈ bondsIn (𝔖₂).X, C.spacing 0 * (‖B.form b.1 b.2‖ + ‖y₃ b.1 b.2‖ +
+      ‖innerForm θ v 𝔞 b.1 b.2‖ + ‖AdF1 (fun x ↦ (k₃ x)⁻¹) H₂ b.1 b.2‖) ≤ s₁ + s₂) :
     (𝔖₂).IsLinkArgument n ((C.pi n ℓ.ord_le).unionSites Y) hG ν U₂ Zr τ₀ (s₁ + s₂)
       (ℓ.secondLinkArgument P 𝒳 B y₃ H₂ 𝔞 θ u₀ k₃ v V₀ U) := by
   subst hW
@@ -130,7 +133,8 @@ theorem IsSecondFrame.isLinkArgument (hY : Cubes.IsUnionOfComponents 𝒳 Y)
       exponent_mem := hE.mem
       inner_eq_zero := fun b _ hbS ↦ innerForm_eq_zero_of_mem_boundarySites hY h𝔞 hbS
       exponent_eq_zero := hE.eq_zero
-      exists_le := ⟨s₁, s₂, le_rfl, hs₁, hs₂, hE.norm_le⟩ }
+      exists_le := ⟨s₁, s₂, le_rfl, hs₁, hs₂, hE.norm_le⟩
+      norm_le := hb }
   have hle : G.carrier ⊔ G.complexified ≤ G.lieCStabilizer :=
     sup_le G.carrier_le_lieCStabilizer (GaugeGroup.complexified_le_lieCStabilizer hG)
   exact G.Ad_mem_lieC_of_mem_lieCStabilizer (inv_mem (hle (hk _ (mem_bondsIn.1 hb).1))) (hH b hb)

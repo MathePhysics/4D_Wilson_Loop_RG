@@ -31,9 +31,9 @@ open OperationFamily
 
 /-- **The plaquettes of the second configuration at the real centre** (Core, the proof of `lem:third-exists`): they are at most `ϑ(a₀/a_j)²` in the domains of the sequence of the second link, for every `ϑ > 0` which is chosen before the couplings. -/
 theorem forSmall_centrePlaquettes (B : OperationBase G) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ S.SecondLink →
-    (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).HasSmallPlaquettesOn (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.supportPlus)) S.centre.field₂ (ϑ K) := by
+    (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).HasSmallPlaquettesOn (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) S.centre.field₂ (ϑ K) := by
   have hBL : (0 : ℝ) ≤ B.L := Nat.cast_nonneg _
-  choose D hD hbd using fun K : OperationConstants G B ↦ Label.AreSmallOld.exists_secondOutput_bounds (G := G) (Cfl := K.m.Cfl) (Cl := K.m.Cl) (C₂₈ := K.m.C₂₈) (cg := K.m.cg) K.hcol.nonneg K.hlink.nonneg K.hm.2.2 K.hm.1
+  choose D hD hbd using fun K : OperationConstants G B ↦ Label.AreSmallOld.exists_secondOutput_bounds (G := G) (Cfl := K.m.Cfl) (Cl := K.m.Cl) (C₂₈ := K.m.C₂₈) (cg := K.m.cg) (F := K.ν.boundFactor B.L K.m.Cfl) K.hcol.nonneg K.hlink.nonneg K.hm.2.2 K.hm.1 (FlowNumbers.boundFactor_nonneg K.hcol.nonneg)
   obtain ⟨M, hM₀, hMe⟩ : ∃ M : OperationConstants G B → ℝ, (∀ K, 0 ≤ M K) ∧ ∀ K, M K = (B.L : ℝ) ^ K.e := ⟨_, fun K ↦ pow_nonneg hBL _, fun _ ↦ rfl⟩
   have hD₀ (K) : 0 ≤ D K := zero_le_one.trans (hD K)
   obtain ⟨Λ, hΛ⟩ : ∃ Λ : OperationConstants G B → ℝ, ∀ K, Λ K = 21 + 20 * (D K * M K) := ⟨_, fun _ ↦ rfl⟩
@@ -92,12 +92,12 @@ theorem forSmall_centrePlaquettes (B : OperationBase G) {ϑ : OperationConstants
   have hpst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
   obtain ⟨-, -, hD₂₃, -, -, -, -⟩ := hg.outerStageDomains (D := S.D) hpst
   have hcen := (S.hcentre S.D S.hD).1.isChainCentre
-  have hTY : S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.supportPlus) ⊆ S.setting₂.Y := fun _ hz ↦ Finset.mem_sdiff.2 ⟨(Finset.mem_inter.1 hz).1, Finset.mem_compl.1 (Finset.mem_inter.1 (Finset.mem_inter.1 hz).2).1⟩
+  have hTY : S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport) ⊆ S.setting₂.Y := fun _ hz ↦ Finset.mem_inter.2 ⟨Finset.mem_sdiff.2 ⟨(Finset.mem_inter.1 hz).1, Finset.mem_compl.1 (Finset.mem_inter.1 (Finset.mem_inter.1 hz).2).1⟩, (Finset.mem_inter.1 (Finset.mem_inter.1 hz).2).2⟩
   have hY₂ : ∀ x ∈ S.setting₂.Y, unitNorm S.realField L.yc₂ (S.setting₂.D.spacingAt x) x ≤ m := by
     rw [hm]
-    exact (hbd K O L.gauge_centre I.fluctuation_eq I.norm_second_gauge_le (fun x hx ↦ (h₃ x hx).trans (by linarith only [h₂₀, hle, ht₀, hτ₀, hςX])) (fun x hx ↦ (h₂ x hx).trans (by linarith only [h₃₀, hle, ht₀, hτ₀, hςX])) hD₂₃ K.hν.2.2.1 he₃.1 he₃.2 hς₀ hςX
+    exact (hbd K (by rw [S.hCL]) O L.gauge_centre I.fluctuation_eq I.norm_second_gauge_le (fun x hx ↦ (h₃ x hx).trans (by linarith only [h₂₀, hle, ht₀, hτ₀, hςX])) (fun x hx ↦ (h₂ x hx).trans (by linarith only [h₃₀, hle, ht₀, hτ₀, hςX])) hD₂₃ K.hν.2.2.1 he₃.1 he₃.2 hς₀ hςX
       (by rw [← hm]; linarith only [hNs.2, hsum, hX₀, hm₀])).1
-  have hcZ : S.A.h𝒳.secondConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.supportPlus S.Y₂ S.Y₃ S.centre S.centre.arguments = S.centre.field₂.toConfig := Label.AreSmallOld.secondConfig_centre hcen
+  have hcZ : S.A.h𝒳.secondConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₂ S.Y₃ S.centre S.centre.arguments = S.centre.field₂.toConfig := Label.AreSmallOld.secondConfig_centre hcen
   have heq : EqOnBondsIn S.setting₂.Y S.centre.field₂.toConfig ((expMul (C.spacing 0 : ℂ) L.yc₂ L.Jc.config).gauge L.kc₂) := by
     rw [← hcZ]
     exact O.secondConfig.eq_gauge
@@ -117,10 +117,10 @@ theorem forSmall_centrePlaquettes (B : OperationBase G) {ϑ : OperationConstants
 /-- **The averages of the last stage are real data of the outer sequence** (Core, the proof of `lem:third-exists`): at every treated component `X` in `Y₁` there are data `V'` with values in `G`, regular with the constant `ϑ` for the outer part of the cut sequence localised to `X`, of which the averages of the last stage and those of the second configuration at the real centre are moves of at most `ϑ` on the bonds of the layers. -/
 theorem forSmall_stageAverages (B : OperationBase G) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ S.SecondLink →
     ∀ (X : Finset (C.pi S.n S.ℓ.ord_le).Idx), X ∈ S.ξ.treated → (C.pi S.n S.ℓ.ord_le).unionSites X ⊆ S.D.Y₁ → ∃ V' : Data G C.toScales,
-      IsRegularData S.A.𝔫.cubeTest.hr (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)) ((C.pi S.n S.ℓ.ord_le).unionSites X ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.supportPlus)) V' (ϑ K) ∧
-      (∀ i (hi : i ≤ C.k), G.IsMoveOn ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)).layerBonds i hi ∩ C.bondsWithin i hi ((C.pi S.n S.ℓ.ord_le).unionSites X ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.supportPlus)))
+      IsRegularData S.A.𝔫.cubeTest.hr (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)) ((C.pi S.n S.ℓ.ord_le).unionSites X ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) V' (ϑ K) ∧
+      (∀ i (hi : i ≤ C.k), G.IsMoveOn ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)).layerBonds i hi ∩ C.bondsWithin i hi ((C.pi S.n S.ℓ.ord_le).unionSites X ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)))
         (V'.toComplex i) (ϑ K) (C.complexAverages ((S.A.centre.label X).field S.ops.depth).toConfig i)) ∧
-      (∀ i (hi : i ≤ C.k), G.IsMoveOn ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)).layerBonds i hi ∩ C.bondsWithin i hi ((C.pi S.n S.ℓ.ord_le).unionSites X ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.supportPlus)))
+      (∀ i (hi : i ≤ C.k), G.IsMoveOn ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)).layerBonds i hi ∩ C.bondsWithin i hi ((C.pi S.n S.ℓ.ord_le).unionSites X ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)))
         (V'.toComplex i) (ϑ K) (C.complexAverages S.centre.field₂.toConfig i)) := by
   choose β hβ₀ Hav using fun K : OperationConstants G B ↦ Label.AreSmallOld.exists_realAverages_lastStage (G := G) (hr := B.hr) (hG := B.hG) (K := B.Kₘ) B.hKₘ (hϑ K)
   have ht₀ : ForSmallOperations B fun {K _ _ _ _ _ _ _} S ↦ S.t₀ ≤ β K ∧ S.aStar ≤ β K :=
@@ -169,9 +169,9 @@ theorem forSmall_stageAverages (B : OperationBase G) {ϑ : OperationConstants G 
   have hlast : ∀ i (hi : i ≤ C.k), G.IsMoveOn (((S.A.h𝒳 X hX).stageLocalSeq S.A.hL S.A.𝔫 S.ops.depth).layerBonds i hi) ((S.A.centre.label X).data.toComplex i) (β K) ((S.A.h𝒳 X hX).lastStageData S.A.hL S.A.𝔫 (C.complexAverages (S.v z).F.pairConfig n) V₀ ((S.v z).f X).box ((S.v z).f X).old.toComplex i) := fun i hi ↦ by
     rw [hV₀]
     exact (hcomp.last_move i hi).mono subset_rfl ht
-  obtain ⟨U₀, Bf, -, hch, -⟩ := Hch L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.setting₂.X) rfl
-  have hchart : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).layerBonds i hi ∩ C.bondsWithin i hi (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.supportPlus))) ((S.A.h𝒳.secondLink S.A.𝔫.toBoundaryParams S.A.hL S.centre).data.toComplex i) (β K)
-      (outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.ℓ.pairCutData S.ops S.ξ.treated (S.args z).cutReference (S.v z).F.pairConfig) (S.args z).form₂ (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.supportPlus S.Y₃ S.centre (S.args z)) i) := by
+  obtain ⟨U₀, Bf, -, hch, -⟩ := Hch L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.pairSites₂) rfl
+  have hchart : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).layerBonds i hi ∩ C.bondsWithin i hi (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport))) ((S.A.h𝒳.secondLink S.A.𝔫.toBoundaryParams S.A.hL S.centre).data.toComplex i) (β K)
+      (outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.ℓ.pairCutData S.ops S.ξ.treated (S.args z).cutReference (S.v z).F.pairConfig) (S.args z).form₂ (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre (S.args z)) i) := by
     rw [hz]
     exact hch 0 hy
   have hglue : ∀ b ∈ C.bondsMeeting n S.ℓ.ord_le (S.ℓ.treatedBox S.ops X), (S.args z).cutReference n b.1 b.2 = V₀ n b.1 b.2 := fun b hb ↦ by
@@ -183,7 +183,7 @@ theorem forSmall_stageAverages (B : OperationBase G) {ϑ : OperationConstants G 
     rw [hV₀]
     exact (hcomp.reference_move i hi hin b hb).mono subset_rfl (hratio hin.le)
   exact Hav K hMc hS h𝔱 S.A.h𝒳 hX S.A.hL (Y₂ := S.Y₂) (CubeGrid.isUnion_unionSites _) (hXY₁.trans hD₁₂) hmin (Kd := K.nb.Kd) (ε := K.nb.ε) (Zc := S.A.centre.label X) (Z := S.centre) hcomp.regularCentre hreg K.hε.1.le hε₁ hreg₂ hcen₂.restrict_field (Hplaq L)
-    (U := (S.v z).F.pairConfig) (U₂ := S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.supportPlus S.Y₃ S.centre (S.args z)) (H₂ := (S.args z).form₂) (W₀ := (S.args z).cutReference) (V₀ := V₀) (F := ((S.v z).f X).old.toComplex) (B' := ((S.v z).f X).box)
+    (U := (S.v z).F.pairConfig) (U₂ := S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre (S.args z)) (H₂ := (S.args z).form₂) (W₀ := (S.args z).cutReference) (V₀ := V₀) (F := ((S.v z).f X).old.toComplex) (B' := ((S.v z).f X).box)
     hlast hchart hglue hrefm (fun i hi b hb ↦ ⟨(hcomp.box_le i hi b hb).1, (hcomp.box_le i hi b hb).2.trans hεβ⟩) fun hh b hb ↦ (hcomp.centre_le S.old hh S.lt b (Label.IsSmallOld.mem_layerBonds_and_mem_boxBonds_of_mem_bondsWithin_sdiff (S.A.h𝒳 X hX) S.A.hL S.A.𝔫 (hh := hh) (b := b)
       (Scales.mem_bondsWithin.2 ⟨hb (C.centre_mem_bondCells_left hh b), hb (C.centre_mem_bondCells_right hh b)⟩)).2).trans (by linarith only [hratio S.lt.le, hεβ])
 

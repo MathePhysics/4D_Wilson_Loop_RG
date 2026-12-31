@@ -31,9 +31,9 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} 
 /-- **A bond of the common sequence and of the label off the components is a bond of the layers of both links** (Core, the proof of `prop:third-configuration`): it is a bond of the layer `i` of the sequence of the label localised to `Y₁`, of the outer
 part of the cut sequence, and of the latter localised to `Y₂ ⊇ Y₁`, and it has no end in `Λ_𝒳`. -/
 theorem mem_layerBonds_of_mem_commonSeqOn (hY : Y₁ ⊆ Y₂) (hYX : ∀ X ∈ 𝒳, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty → (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁) (hb : b ∈ (h𝒳.commonSeqOn 𝔟 hL Y₁).layerBonds i hi)
-    (hbℓ : b ∈ ℓ.toDomainSeq.layerBonds i hi) (hbW : b ∈ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))) (hbX : ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, b ∉ C.bondsWithin i hi (ℓ.componentInterior X)) :
+    (hbℓ : b ∈ ℓ.toDomainSeq.layerBonds i hi) (hbW : b ∈ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))) (hbX : ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, b ∉ C.bondsWithin i hi (ℓ.componentInterior X)) :
     b ∈ (ℓ.labelSeqOn 𝔟 Y₁).layerBonds i hi ∧ b ∈ outerSeq[h𝒳, hL, 𝔟].layerBonds i hi ∧ b ∈ (h𝒳.outerSeqOn 𝔟 hL Y₂).layerBonds i hi ∧ b ∉ C.bondsMeeting i hi (ℓ.treatedBoxRegion P 𝒳) := by
-  obtain ⟨hold, -, hbox, -⟩ := h𝒳.mem_layerBonds_of_notMem_componentInterior hL hYX hbℓ (Scales.bondsWithin_mono (fun x hx ↦ mem_inter.2 ⟨(mem_inter.1 hx).1, mem_union_left _ (mem_inter.1 (mem_inter.1 hx).2).2⟩) hbW) hbX
+  obtain ⟨hold, -, hbox, -⟩ := h𝒳.mem_layerBonds_of_notMem_componentInterior hL hYX hbℓ (Scales.bondsWithin_mono (fun x hx ↦ mem_inter.2 ⟨(mem_inter.1 hx).1, mem_union_left _ (ℓ.linkSupport_subset_supportPlus (mem_inter.1 (mem_inter.1 hx).2).2)⟩) hbW) hbX
   obtain ⟨h₀, -, -⟩ := (DomainSeq.mem_layerBonds _).1 hb
   obtain ⟨-, h₁, h₂⟩ := (DomainSeq.mem_layerBonds _).1 hbℓ
   obtain ⟨-, h₃, h₄⟩ := (DomainSeq.mem_layerBonds _).1 hold
@@ -48,7 +48,7 @@ theorem mem_layerBonds_of_mem_commonSeqOn (hY : Y₁ ⊆ Y₂) (hYX : ∀ X ∈ 
 
 /-- **The data of both links off the components** (Core, the proof of `prop:third-configuration`, case (1)): on a bond as in `mem_layerBonds_of_mem_commonSeqOn` the data of the second link and of the third link are the average of the argument. -/
 theorem linkData_eq_complexAverages (hY : Y₁ ⊆ Y₂) (hYX : ∀ X ∈ 𝒳, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty → (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁) (hb : b ∈ (h𝒳.commonSeqOn 𝔟 hL Y₁).layerBonds i hi)
-    (hbℓ : b ∈ ℓ.toDomainSeq.layerBonds i hi) (hbW : b ∈ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))) (hbX : ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, b ∉ C.bondsWithin i hi (ℓ.componentInterior X)) {Z : ℓ.ChainCentre G}
+    (hbℓ : b ∈ ℓ.toDomainSeq.layerBonds i hi) (hbW : b ∈ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport))) (hbX : ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, b ∉ C.bondsWithin i hi (ℓ.componentInterior X)) {Z : ℓ.ChainCentre G}
     {A : ℓ.ChainArguments N} {H₁ H₂ : Form1 N C.size} {U₁ U₂ : Config N C.size} :
     outerSeq[h𝒳, hL, 𝔟].linkData (ℓ.pairCutData P 𝒳 A.cutReference A.config) H₂ U₂ i b.1 b.2 = C.complexAverages A.config i b.1 b.2 ∧
       ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 A Y₁) H₁ U₁ i b.1 b.2 = C.complexAverages A.config i b.1 b.2 := by
@@ -59,7 +59,7 @@ theorem linkData_eq_complexAverages (hY : Y₁ ⊆ Y₂) (hYX : ∀ X ∈ 𝒳, 
     · exact fun h ↦ hbox (mem_chainBoxBonds.1 h).2
   · rw [DomainSeq.linkData_of_mem hi hbℓ]
     refine gluedLabelData_of_notMem (fun h ↦ ?_) hbX
-    have hend {x : Site C.size} (hx : x ∈ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) (hx' : x ∈ ℓ.chainNbhd P (ℓ.componentsIn 𝒳 Y₁) 1) : False := by
+    have hend {x : Site C.size} (hx : x ∈ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)) (hx' : x ∈ ℓ.chainNbhd P (ℓ.componentsIn 𝒳 Y₁) 1) : False := by
       obtain ⟨X, hX, hxX⟩ := mem_chainNbhd.1 hx'
       exact mem_compl.1 (mem_inter.1 (mem_inter.1 hx).2).1 (mem_chainNbhd.2 ⟨X, (mem_componentsIn.1 hX).1, oldNbhd_mono (by norm_num) hxX⟩)
     exact (Scales.mem_bondsMeeting.1 h).elim (hend (Scales.mem_bondsWithin.1 hbW).1) (hend (Scales.mem_bondsWithin.1 hbW).2)

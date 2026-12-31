@@ -153,7 +153,8 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
   have hN : 0 < √(N : ℝ) := Real.sqrt_pos.2 (Nat.cast_pos.2 (NeZero.pos N))
   -- the constants of the bounds of the fields `𝔶₃` and `𝔶₂`
   set K₃ := 2 * Cfl * (2 + Cl) with hK₃
-  set K₂ := 2 * Cfl * (2 * Cfl * (2 + Cl) + 2 * C₂₈ + Cl) with hK₂
+  set K₂ := 2 * Cfl * (ν.boundFactor L Cfl * (2 + Cl) + 2 * C₂₈ + Cl) with hK₂
+  have hbF : 0 ≤ ν.boundFactor L Cfl := FlowNumbers.boundFactor_nonneg hCfl
   have hK₃₀ : 0 ≤ K₃ := by positivity
   have hK₂₀ : 0 ≤ K₂ := by positivity
   set Λ := 21 + 20 * (K₃ + K₂) with hΛ
@@ -174,7 +175,7 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
     (ℓ.bodyDomain X 1)).exists_isBoundaryCutoff (by omega) hM₁ hMc1 ℓ.ord_le (ℓ.bodyDomain X 1)
   obtain ⟨y₁, g₁, 𝒜₁, E₁, υ₁, y₂, g₂, 𝒜₂, E₂, υ₂, h₀, v, A₀, θ, -, -, hmap, -, -, -, -, hmap₂, H⟩ :=
     H C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL (ℓ.bodyCubes X 2) (ℓ.bodyCubes X 1) ℓ.supportPlus h1
-      (h𝒳 X hX).oldOrder_lt hD (h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (by norm_num)) ε hε h16 h5
+      (h𝒳 X hX).oldOrder_lt hD (h𝒳.bodyDomain_sdiff_inter_supportPlus hX (by norm_num)) ε hε h16 h5
         h14 R t tΛ 𝒵.box Zr Zr₂ (𝒵.chainAt (f X)) ht htΛ hZ hZ₂ hsm χ₃ χ₂ hχ₃ hχ₂
   refine ⟨_, _, hmap, ?_⟩
   intro τ₀ ς B g 𝔄 A' U H₁ H₂ H₃ hA₁ hA₂ hreal hς
@@ -182,10 +183,9 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
   obtain ⟨hς₄, hςc, hςN⟩ := hς
   rw [le_div_iff₀ hΛ₀] at hςc hςN
   -- the numbers are nonnegative
-  obtain ⟨m₃, m₂, hm₃, hm₂₀, hm₂, hle⟩ := hA₂.exists_le
-  have ht₀ := hZ.nonneg hD.first.nonempty
-  have hτ₀ := hA₁.nonneg hD.first.nonempty
-  have hm₃₀ := hm₃.nonneg hD.first.nonempty
+  obtain ⟨m₃, m₂, hm₃, hm₃₀, hm₂₀, hm₂, hle⟩ := hA₂.exists_le
+  have ht₀ := hZ.nonneg
+  have hτ₀ := hA₁.nonneg
   have hM := C.one_le_cast_M
   have he₁ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε := by positivity
   have he₂ : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
@@ -198,13 +198,14 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
   obtain ⟨hy₁, hk₁⟩ := hmap.real B 𝔄 H₃ ⟨τ₀, A', _, rfl, hA₁⟩ hreal.config_mem hreal.gauge_mem hform
   obtain ⟨-, -, -, -, hy, hk⟩ := hmap₂.real B g 𝔄 _ ⟨τ₀, ς, A', hA₁, hA₂, hς₄⟩ hreal.config_mem
     hreal.gauge_mem hreal.second_gauge_mem hform hreal.form₂_mem _ _ rfl rfl
-  have hXX := bondsIn_mono (hD.enlargeSites_subset.trans
-    ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _))
+  have hXX := bondsIn_mono (secondSetting_X_subset_firstSetting_X (h𝒳 := h𝒳) (hL := hL)
+    (𝔫 := 𝔫) hD.enlargeSites_subset)
   -- the bounds of `𝔶₃` and `𝔶₂`
   have hm₃ς := fun x hx ↦ (hm₃ x hx).trans (by linarith : m₃ ≤ ς)
   have hn₃ := fun x hx ↦ (out.firstConfig.unitNorm_le_mul (x := x) hδ hCfl hCl (by positivity)
     (by linarith) hm₃ς hx).trans (mul_le_mul_of_nonneg_left hςM hK₃₀)
-  have hn₂ := fun x hx ↦ out.secondConfig.unitNorm_le_mul (x := x) out.source
+  have hn₂ : ∀ x ∈ (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites (ℓ.bodyCubes X 1))).Y, _ ≤ K₂ * (C.M * ς) :=
+    fun x hx ↦ h𝔫.L_eq ▸ out.secondConfig.unitNorm_le_mul (x := x) out.source
     (CubeGrid.unionSites_mono hD.second_subset_first) hδ hCfl hCl (zero_le_one.trans hC₂₈)
       (by positivity) (by linarith) hm₃ς (fun x hx ↦ (hm₂ x hx).trans (by linarith)) hx
   have h₂₀ := mul_nonneg hK₂₀ hMς₀
@@ -216,8 +217,8 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
     have h' := (le_div_iff₀ (by positivity)).1 (h.trans hςN)
     linarith
   have ha₀ := hν₀.trans h𝔫.a₀v_eq.symm
-  obtain ⟨F₃, hF₃⟩ := out.firstConfig.exists_isRealMinimiser ha₀ hZ.isReferenceField
-    hA₁.isFlowBase.isBaseRep hn₃ ht₀ htN (by linarith) hreal.config_mem hy₁ hk₁
+  obtain ⟨F₃, hF₃⟩ := out.firstConfig.exists_isRealMinimiser hX ha₀ hZ.isReferenceField
+    hA₁.isFlowBase.isBaseRep hn₃ ht₀ htN (by linarith) hreal.config_mem hy₁ fun x _ ↦ hk₁ x
   obtain ⟨F₂, hF₂⟩ := out.secondConfig.exists_isRealMinimiser hX ha₀ hZ₂.isReferenceField
     hA₂.isFlowBase.isBaseRep hn₂ ht₀ htN (by linarith) (fun b hb ↦ hreal.config_mem b (hXX hb)) hy
       hk
@@ -322,11 +323,17 @@ theorem exists_isBodyDataNear_of_isSecondArgument {r : ℝ} (hr : G.IsLogRadius 
   have h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
   have hcentre := hZ₂.isRegularCentre
   rw [hν₀, hν₁, ← h𝔫.a₀v_eq, ← h𝔫.a₁v_eq] at hcentre
+  have hcentre' : (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 1)).IsRegularCentre
+      𝔫.cubeTest.hr 𝔫.cubeTest.hG
+        (ℓ.bodyDomain X 1 ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus))
+          𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v (h𝒳.secondLink 𝔫.toBoundaryParams hL (𝒵.chainAt (f X))) := by
+    rw [inter_chainOuterRegion_inter_eq (P := P) (𝒳 := 𝒳)
+      (h𝒳.bodyDomain_sdiff_inter_supportPlus hX (k := 1) (by norm_num))]
+    exact hcentre
   rw [hν₀, ← h𝔫.a₀v_eq] at hsm
   have hα : 2 * ((C.L : ℝ) ^ 2 * (C₂₉ * (C.M * ς))) = C.M * ς * Λ := by rw [hΛ]; ring
   have hα₀ : 0 ≤ (C.L : ℝ) ^ 2 * (C₂₉ * (C.M * ς)) := by positivity
-  refine H' rfl rfl h𝔟 hK hX (inter_chainOuterRegion_inter_eq (P := P) (𝒳 := 𝒳)
-    (h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (k := 1) (by norm_num)) ▸ hcentre)
+  refine H' rfl rfl h𝔟 hK hX hcentre'
       (hZ.bound_eq ▸ hBd) (hsm.toHasSmallPolydisc.mono (min_le_right _ _)) hF.second (by positivity)
         (by linarith) (by rw [h𝔫.a₁v_eq]; linarith) ?_ hs₁ (hs₁c.trans (min_le_right _ _)) hH₁ hAv
           ?_ ((mul_le_mul_of_nonneg_right (le_max_right _ _) hs₁).trans hε's)

@@ -352,7 +352,7 @@ def ZoneBand.thirdZoneSetup {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R]
     (B : ZoneBand C h w r t p W θ χ)
     (hΩ : Ω 0 = Finset.univ) (ha : ∀ i < j, Ω (i + 1) ⊆ Ω i)
     (hj : j ≤ C.k) (hN : 8 < SequenceAverages.N0 D.toSeqDom) (hβ : β ∈ Set.Icc 0 1)
-    {X : Finset (Site C.size)} (hY : siteNbhd X 2 ⊆ Y ∧ ∀ x ∈ X, ∀ i ≤ j, x ∈ layerOf Ω j X i → siteNbhd {x} (C.L ^ i + 2) ⊆ Y)
+    {X : Finset (Site C.size)} (hY : X ⊆ Y ∧ ∀ x ∈ X, x ∈ siteNbhd W t → ∀ i ≤ j, i ≤ h → x ∈ layerOf Ω j X i → siteNbhd {x} (C.L ^ i + 2) ⊆ Y)
     (hfar : ∀ x ∈ X, ∀ i ≤ j, x ∈ layerOf Ω j X i → h < i →
       (∀ y, dinf y x ≤ C.L ^ i + 2 → y ∈ siteNbhd W (r + 4 * C.L ^ h)) ∨
       (∀ y, dinf y x ≤ C.L ^ i + 2 → y ∉ siteNbhd W t))

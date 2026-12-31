@@ -316,7 +316,7 @@ theorem forSmall_rowBounds [ConnectedSpace G.carrier] (B : OperationBase G) {β 
   have hAd : ∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, C.complexAverages (S.config₂ z) i b.1 b.2 ∈ G.complexified ⊔ G.carrier ∧ ∀ X, ‖Ad (C.complexAverages (S.config₂ z) i b.1 b.2) X‖ ≤ 2 * ‖X‖ := by
     intro i hi b hb
     obtain ⟨hbS, hbW⟩ := mem_inter.1 hb
-    have hbW' : b ∈ C.bondsWithin i hi (S.D.Y₁ ∩ S.ℓ.chainOuterRegion S.ops S.ξ.treated) := Scales.bondsWithin_mono (inter_subset_inter_left inter_subset_left) hbW
+    have hbW' : b ∈ C.bondsWithin i hi (S.D.Y₁ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) := hbW
     rcases S.A.h𝒳.layerBonds_commonSeqOn_cases (𝔫 := S.A.𝔫) (hL := S.A.hL) (Y₁ := S.D.Y₁) hbS hbW' with ⟨hbℓ, hbX⟩ | ⟨X, hX, hXc, hbX, hbℓ, ⟨hbN, hbo⟩ | ⟨m, hm, e, hbf⟩⟩ | ⟨hih, hbn⟩ | hbb
     · exact (hav₂ i hi b (S.A.h𝒳.mem_layerBonds_of_mem_commonSeqOn (𝔟 := S.A.𝔫.toBoundaryParams) (hL := S.A.hL) hY₁₂ hYX hbS hbℓ hbW hbX).2.2.1 hbW).2
     · obtain ⟨-, hXY'⟩ := mem_componentsIn.1 hXc
@@ -339,7 +339,7 @@ theorem forSmall_rowBounds [ConnectedSpace G.carrier] (B : OperationBase G) {β 
       exact (hav₂ i hi b hbo hbW).2
     · exact (hbdr i hi b hbb hbW).2.1
   -- the comparison
-  obtain ⟨g, Yr, hg₁, hg₂, hg₃, hrow⟩ := S.A.h𝒳.exists_rows_thirdConfig (𝔫 := S.A.𝔫) (hL := S.A.hL) (Y₁ := S.D.Y₁) (Y₂ := S.Y₂) (Z := S.centre) (A := S.args z) (H₁ := (S.args z).form₁) (H₂ := (S.args z).form₂) (U₁ := S.config₂ z) (U₂ := S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.supportPlus S.Y₃ S.centre (S.args z))
+  obtain ⟨g, Yr, hg₁, hg₂, hg₃, hrow⟩ := S.A.h𝒳.exists_rows_thirdConfig (𝔫 := S.A.𝔫) (hL := S.A.hL) (Y₁ := S.D.Y₁) (Y₂ := S.Y₂) (Z := S.centre) (A := S.args z) (H₁ := (S.args z).form₁) (H₂ := (S.args z).form₂) (U₁ := S.config₂ z) (U₂ := S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre (S.args z))
     (M₁ := C.complexAverages (S.config₁ z)) (M₂ := C.complexAverages (S.config₂ z)) (gs := gs) (gC := gC) (gb := fun _ ↦ 1) (ϑ := fun i _ ↦ S.ς * (C.spacing i / C.spacing n)) (δ := fun _ _ ↦ K.Cς * ε) (τ := fun i _ ↦ βs K * P i + Dt K * ε) (t := t) (lam := lam) (σ := fun i ↦ βs K * P i + Du K * ε) (l₀ := l₀) (l₁ := l₁) (l₂ := 0)
     B.hG hYX hY₁₂ (fun i hi b hb hbW ↦ (hav₁ i hi b hb hbW).1) (fun i hi b hb hbW ↦ (hav₂ i hi b hb hbW).1) hAd hl₀₀ hl₀₁ le_rfl (hl₀₀.trans hl₀₁) (hl₀₁.trans (hl₁s.trans (by norm_num))) (by norm_num) hlab
     (fun x _ ↦ by

@@ -168,7 +168,7 @@ variable [NeZero N]
 `prop:second-configuration`, the third of the four facts of "The first configuration on `Y₂`"):
 there is `c > 0`, depending on `G`, `r` and `L` only, such that, if `a^v_0` and the polydisc of the
 centre are small in terms of `c`, the average `M^i(c₃)` is the datum `𝖵^Λ[𝐔]` of the first
-configuration on the bonds of the layers of the new sequence with both ends in `Y₂`, for every set
+configuration on the bonds of the layers of the new sequence with both ends in `Y₂ ∩ (W' ∪ 𝒵)`, for every set
 `Y₂` of cubes with `Y_2^∼ ⊂ Y₃`. -/
 theorem exists_complexAverage_firstConfig_eq {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     (L : ℕ) :
@@ -179,16 +179,18 @@ theorem exists_complexAverage_firstConfig_eq {r : ℝ} (hr : G.IsLogRadius r) (h
       {Wp : Finset (Site C.size)},
       (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
         (C.pi n ℓ.ord_le).unionSites Y →
-      (C.pi n ℓ.ord_le).unionSites Y ⊆ Wp ∪ ℓ.treatedRegion 𝒳 →
+      (C.pi n ℓ.ord_le).unionSites Y ∩ (Wp ∪ ℓ.treatedRegion 𝒳) =
+        (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) →
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).HasCollar
-        ((C.pi n ℓ.ord_le).unionSites Y) →
+        ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) →
       0 ≤ ν.a₀v → 0 ≤ Z.bound → Z.HasSmallPolydisc ν.a₀v c →
       ∀ {Cfl Cl e : ℝ} {B : FlowBase N C.toScales} {𝔄 y₃ : Form1 N C.size}
         {A : ℓ.ChainArguments N} {k₃ : Site C.size → GLN},
       h𝒳.IsFirstConfig hL 𝔫 ν Y Z Wp Cfl Cl e B 𝔄 A y₃ k₃ →
       ∀ (i : ℕ) (hi : i ≤ C.k),
       ∀ b ∈ (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).layerBonds i hi,
-      b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y₂) →
+      b ∈ C.bondsWithin i hi
+        ((C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) →
       C.complexAverage i hi (h𝒳.firstConfig 𝔫.toBoundaryParams hL Wp
         ((C.pi n ℓ.ord_le).unionSites Y) Z A) b.1 b.2 =
           ℓ.pairBoxData P.toOperationParams 𝒳 A.boxField A.config i b.1 b.2 := by
@@ -198,24 +200,22 @@ theorem exists_complexAverage_firstConfig_eq {r : ℝ} (hr : G.IsLogRadius r) (h
     i hi b hb hbY
   have hYY : (C.pi n ℓ.ord_le).unionSites Y₂ ⊆ (C.pi n ℓ.ord_le).unionSites Y :=
     ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans hY₂
-  have hin := le_of_mem_layerBonds_newSeqOn hb
   have hbY' := Scales.mem_bondsWithin.1 hbY
-  have hU : (C.cells i hi).IsUnion ((C.pi n ℓ.ord_le).unionSites Y) :=
-    (isUnion_unionSites Y).of_dvd (Scales.grid_side_dvd _ _ (by omega))
   have hdef := hF.isDefined
   have hsupp : (C.pi n ℓ.ord_le).unionSites Y ∩ (Wp ∪ ℓ.treatedRegion 𝒳) =
-    (C.pi n ℓ.ord_le).unionSites Y := inter_eq_left.2 hYp
+    (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).Y := hYp
   have h := hav (S := C.toScales) hCL hmT
     (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y))
     (Nat.mul_le_mul (by norm_num) (Nat.le_self_pow (Nat.one_le_iff_ne_zero.1 𝔫.one_le_eMc) _)) _
     hcol ν.a₀v (h𝒳.firstLink 𝔫.toBoundaryParams hL Z) ha₀ hsm.a₀v_le hBd hsm.radius_le
     hsm.bound_mul_radius_le _ (hsupp ▸ hdef)
-    i hi b hb (C.bondCells_subset hi hU (hYY hbY'.1) (hYY hbY'.2))
+    i hi b hb (bondCells_subset_firstSetting_Y (h𝒳 := h𝒳) (𝔟 := 𝔫.toBoundaryParams) (hL := hL)
+      hb (Scales.bondsWithin_mono (inter_subset_inter_right hYY) hbY))
   rw [Scales.complexAverages_of_le _ hi, DomainSeq.linkData_of_mem hi (by
     by_contra hbD
     exact centre_notMem_of_mem_boundaryBonds_firstSetting hY₂
-      ((mem_boundaryBonds_firstSetting hb (Scales.bondsWithin_mono hYY hbY)).2 hbD) (.inl rfl)
-        hbY'.1)] at h
+      ((mem_boundaryBonds_firstSetting hb (Scales.bondsWithin_mono (inter_subset_left.trans hYY)
+        hbY)).2 hbD) (.inl rfl) (mem_inter.1 hbY'.1).1)] at h
   rw [firstConfig, hsupp, DomainSeq.linkMinimiser_eq_minimiserAt]
   exact h
 
@@ -246,9 +246,10 @@ theorem exists_isFirstConfigInBox {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieIn
       {Wp : Finset (Site C.size)},
       (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
         (C.pi n ℓ.ord_le).unionSites Y →
-      (C.pi n ℓ.ord_le).unionSites Y ⊆ Wp ∪ ℓ.treatedRegion 𝒳 →
+      (C.pi n ℓ.ord_le).unionSites Y ∩ (Wp ∪ ℓ.treatedRegion 𝒳) =
+        (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) →
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).HasCollar
-        ((C.pi n ℓ.ord_le).unionSites Y) →
+        ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) →
       0 ≤ ν.a₀v → 0 ≤ Z.bound → Z.HasSmallPolydisc ν.a₀v c →
       ∀ {Cfl Cl e K τ₀ s ϑ β t : ℝ} {B : FlowBase N C.toScales} {𝔄 y₃ A' : Form1 N C.size}
         {A : ℓ.ChainArguments N} {k₃ v : Site C.size → GLN}
@@ -283,8 +284,13 @@ theorem exists_isFirstConfigInBox {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieIn
   have hσ₁ : σ ≤ 1 / 4096 := hσM.trans hsmall.2.2
   have hYY : (C.pi n ℓ.ord_le).unionSites Y₂ ⊆ (C.pi n ℓ.ord_le).unionSites Y :=
     ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans hY₂
-  have hYX := (C.pi n ℓ.ord_le).subset_enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y)
+  have hYX := (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).Y_subset_X
   have hΛX := (h𝒳 X hX).treatedBox_subset_unionSites
+  have hΛZ : ℓ.treatedBox P.toOperationParams X ⊆ ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳 := fun _ hx ↦
+    mem_union_right _ (mem_treatedRegion.2 ⟨X, hX, hΛX hx⟩)
+  have hΛT : ℓ.treatedBox P.toOperationParams X ⊆
+      (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).Y :=
+    subset_inter (hΛY₂.trans hYY) hΛZ
   -- the field in the box
   have hform {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn (ℓ.treatedBox P.toOperationParams X)) :
       (expMul (C.spacing 0 : ℂ) y₃ B.config).gauge v b.1 b.2 =
@@ -292,8 +298,8 @@ theorem exists_isFirstConfigInBox {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieIn
         frameForm C.toScales v y₃ B.form A' b.1 b.2 ∈ G.lieC ∧
         C.spacing n * ‖frameForm C.toScales v y₃ B.form A' b.1 b.2‖ ≤ 4 * (K * s + τ₀ + t) := by
     have hbX := mem_bondsIn.1 hb
-    have hbY := hYY (hΛY₂ hbX.1)
-    have hbX₃ := bondsIn_mono ((hΛY₂.trans hYY).trans hYX) hb
+    have hbY := hΛT hbX.1
+    have hbX₃ := bondsIn_mono (hΛT.trans hYX) hb
     have hsp := congrArg C.toScales.spacing (sc_firstSetting_D_of_mem_treatedBox (h𝒳 := h𝒳)
       (𝔟 := 𝔫.toBoundaryParams) (hL := hL) hX hXY hbX.1)
     have h₁ := (mul_norm_le_unitNorm (DomainSeq.spacingAt_pos _ _).le b.1).trans
@@ -319,7 +325,7 @@ theorem exists_isFirstConfigInBox {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieIn
     · rw [h𝒳.referenceTransform_centre hX hyX]
       exact Subgroup.mem_sup_left (hbox.gauge_mem y)
     · exact sup_comm G.carrier G.complexified ▸
-        hF.gauge_mem _ (hYY (hΛY₂ (mem_pointsIn.1 hy)))
+        hF.gauge_mem _
   · -- the lemma on the gauges of a box, normalised at the point `y₀`
     obtain ⟨y₀, hy₀, hvy₀⟩ := hvy
     have hy₀X := hΛX (mem_pointsIn.1 hy₀)
@@ -339,7 +345,7 @@ theorem exists_isFirstConfigInBox {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieIn
               ((C.pi n ℓ.ord_le).unionSites Y) Z A) (by positivity) (by positivity) ?_
       (by linarith) (fun b hb ↦ (hform hb).2)
       (fun b hb ↦ (hform hb).1.trans (moveC_one_smul_apply _ _ _ _).symm)
-      (fun b hb ↦ hF.eq_gauge b (bondsIn_mono (hΛY₂.trans hYY) hb)) (fun b hb ↦ ?_) y₀ hy₀
+      (fun b hb ↦ hF.eq_gauge b (bondsIn_mono hΛT hb)) (fun b hb ↦ ?_) y₀ hy₀
       ?_ y hy).trans ?_
     · have h : 8 * ϑ + 4 * (K * s + τ₀ + t) ≤ 8 * σ := by linarith
       have := mul_le_mul_of_nonneg_left h (zero_le_one.trans hM)
@@ -349,7 +355,7 @@ theorem exists_isFirstConfigInBox {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieIn
       have hbL := mem_layerBonds_newSeqOn_of_mem_bondsMeeting_treatedBox (h𝒳 := h𝒳)
         (𝔟 := 𝔫.toBoundaryParams) (hL := hL) hX hXY hbX
       have h := haver hCL hmT hY₂ hYp hcol ha₀ hBd (hsm.mono (min_le_left _ _)) hF n ℓ.ord_le b hbL
-        (Scales.bondsWithin_mono hΛY₂ hb)
+        (Scales.bondsWithin_mono (subset_inter hΛY₂ hΛZ) hb)
       rw [pairBoxData_of_mem_treatedBoxBonds hX hbX, hboxF b hbX,
         ← Scales.complexAverages_of_le _ ℓ.ord_le] at h
       rw [h]
@@ -361,9 +367,10 @@ theorem exists_isFirstConfigInBox {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieIn
           ((C.pi n ℓ.ord_le).unionSites Y)).D'.toDomSeq ((C.cells n ℓ.ord_le).centre y₀) =
             (C.cells n ℓ.ord_le).centre y₀ := bc_firstSetting_centre hX hXY hy₀
       have hg : B.gauge ((C.cells n ℓ.ord_le).centre y₀) = 1 := by
-        have := hB.gauge_bc _ (hYY (hΛY₂ (mem_pointsIn.1 hy₀)))
+        have := hB.gauge_bc _ (hΛT (mem_pointsIn.1 hy₀))
         rwa [hc₀] at this
-      obtain ⟨w, -, hw, hkw⟩ := hK.gauge_eq _ (hΛY₂ (mem_pointsIn.1 hy₀)) 0
+      obtain ⟨w, -, hw, hkw⟩ := hK.gauge_eq _ (mem_inter.2 ⟨hΛY₂ (mem_pointsIn.1 hy₀),
+        hΛZ (mem_pointsIn.1 hy₀)⟩) 0
         (by rw [hg]; simp) (by linarith)
       rw [hvy₀, hkw, hc₀, h𝒳.glueTransform_of_mem hX hy₀X]
       have he : (h₀ X ((C.cells n ℓ.ord_le).cubeOf ((C.cells n ℓ.ord_le).centre y₀)) : GLN) =

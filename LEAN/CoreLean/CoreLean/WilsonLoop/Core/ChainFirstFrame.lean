@@ -114,7 +114,7 @@ local notation "U₃" => SupportField.restrict (LocalisedSetting.X 𝔖₃) (Cha
 transformation `k₃` over the base `B`, the constant `τ₀` of the base and the number `s` of the first
 link: `𝔶₃` satisfies the first and the third condition of `eq:base` with the constant `K s`, the
 configuration `e^{ia₀𝔶₃}W₀` is `e^{ia₀A}U` with a form `A` which satisfies them with the constant
-`K (τ₀ + s)`, and `k₃(x) = w h₀₃(y)` at the sites `x` of `Y₂`, `y` the point of the determining set
+`K (τ₀ + s)`, and `k₃(x) = w h₀₃(y)` at the sites `x` of `Y₂ ∩ (W' ∪ 𝒵)`, `y` the point of the determining set
 with `x` in its block, where `‖w - 1‖ ≤ K (s + γ)` if `‖g₀(x) - 1‖ ≤ γ` for the transformation `g₀`
 of the base. -/
 structure IsFirstFrame (K τ₀ s : ℝ) (B : FlowBase N C.toScales)
@@ -122,12 +122,16 @@ structure IsFirstFrame (K τ₀ s : ℝ) (B : FlowBase N C.toScales)
     (y : Form1 N C.size) (k : Site C.size → GLN) : Prop where
   isFormBoundAt : ∀ x ∈ (𝔖₃).Y,
     (𝔖₃).IsFormBoundAt ν.βd ((U₃).extend 1).toConfig y x x (K * s)
+  /-- The norm also at the sites of `Y₃` next to the support of the link, where the second link
+  reads the field. -/
+  unitNorm_le : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y ∩ (𝔖₃).plusSites,
+    unitNorm ((U₃).extend 1).toConfig y ((𝔖₃).D.spacingAt x) x ≤ K * s
   exists_form : ∃ A : Form1 N C.size, (∀ b ∈ bondsIn (𝔖₃).X, A b.1 b.2 ∈ G.lieC) ∧
     EqOnBondsIn (𝔖₃).X (expMul (C.spacing 0 : ℂ) y B.config)
       (expMul (C.spacing 0 : ℂ) A ((U₃).extend 1).toConfig) ∧
     ∀ x ∈ (𝔖₃).Y, (𝔖₃).IsFormBoundAt ν.βd ((U₃).extend 1).toConfig A x x (K * (τ₀ + s))
   /-- `eq:second-frame-factor`, without the factor `u₀[𝐔]`. -/
-  gauge_eq : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂, ∀ γ, ‖(B.gauge x : Mat) - 1‖ ≤ γ →
+  gauge_eq : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳), ∀ γ, ‖(B.gauge x : Mat) - 1‖ ≤ γ →
     K * (s + γ) ≤ 1 → ∃ w ∈ G.complexified, ‖(w : Mat) - 1‖ ≤ K * (s + γ) ∧
       k x = w * ℓ.glueTransform 𝒳 (fun X y ↦ (h₀ X y : GLN)) (bc (𝔖₃).D'.toDomSeq x)
 
@@ -141,7 +145,8 @@ theorem IsFirstFrame.mono_domain {Y₂' : Finset (C.pi n ℓ.ord_le).Idx} {K τ�
     {y : Form1 N C.size} {k : Site C.size → GLN}
     (h : h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z K τ₀ s B h₀ y k) (hY : Y₂' ⊆ Y₂) :
     h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂' Z K τ₀ s B h₀ y k :=
-  { h with gauge_eq := fun x hx ↦ h.gauge_eq x (CubeGrid.unionSites_mono hY hx) }
+  { h with gauge_eq := fun x hx ↦ h.gauge_eq x (inter_subset_inter_right
+    (CubeGrid.unionSites_mono hY) hx) }
 
 variable {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {Zr : MinimiserCentre G C.toScales}
@@ -150,7 +155,7 @@ variable {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
 first two facts of "The first configuration on `Y₂`"), for the field and the transformation of
 `IsFirstArgument.isFirstConfig`: the numbers `n_𝒜 + e_E` of the first link are at most
 `2(1 + C_l)s'`, `s'` a bound of `n_𝔄 + n^∂_{𝐇₃} + e + 2s₃`, so that the bounds are those of
-`lem:collar-flow`; and in `Y₂` the function `υ₃` is `1` and the spacing is the unit. -/
+`lem:collar-flow`, with a factor `F ≥ e^{8Lδ_⋆}` for the sites next to the support; and in `Y₂` the function `υ₃` is `1` and the spacing is the unit. -/
 theorem IsFirstArgument.isFirstFrame (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (hY₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
       (C.pi n ℓ.ord_le).unionSites Y) {r : ℝ} {hr : G.IsLogRadius r}
@@ -165,18 +170,22 @@ theorem IsFirstArgument.isFirstFrame (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     {υ : LinkArgument N C.toScales → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hCfl : 0 ≤ Cfl)
     (hCl : 0 ≤ Cl) (hδ : 0 ≤ ν.rate)
     (hfl : (𝔖₃).IsCollarFlowMap 𝔫.cubeTest.hG ν ϑcol Cfl cg Cβ U₃ Zr t y g)
-    (hl : (𝔖₃).IsChainLinkMap n (𝔖₃).Y 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl U₃ Zr χ 𝒜 E υ)
+    (hl : (𝔖₃).IsChainLinkMap n ((C.pi n ℓ.ord_le).unionSites Y) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl U₃ Zr χ 𝒜 E υ)
     {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)}
     (hB : ℓ.IsFirstBoxes P 𝒳 𝔫 R s Y z Z A.config e s₃ h₀) (he : 0 ≤ e) (hs₃ : 0 ≤ s₃)
     (hm : ∀ x ∈ (𝔖₃).Y, (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x +
-      (𝔖₃).unitNormOn ((𝔖₃).boundarySites n (𝔖₃).Y) ν.rate ((U₃).extend 1).toConfig
-        A.form₃ x ≤ m) (hm₀ : 0 ≤ m) (hτ₀ : τ₀ ≤ ϑ) (hτ₀' : 0 ≤ τ₀) (hτ₁ : τ₀ ≤ 1) {s' : ℝ}
-    (hle : m + e + 2 * s₃ ≤ s') (hs' : s' ≤ ϑ) (hs₁ : s' ≤ 1) :
-    h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z (32 * (1 + Cl) * (1 + Cfl + |cg|)) τ₀ s' B h₀
+      (𝔖₃).unitNormOn ((𝔖₃).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y)) ν.rate ((U₃).extend 1).toConfig
+        A.form₃ x ≤ m) {m' : ℝ}
+    (hb : ∀ b ∈ bondsIn (𝔖₃).X, C.spacing 0 * (‖B.form b.1 b.2‖ + ‖𝔄 b.1 b.2‖ +
+      ‖A.form₃ b.1 b.2‖) ≤ m') (hmm : m ≤ m') (hmϑ : m' + e ≤ ϑ) (hm₀ : 0 ≤ m) (hτ₀ : τ₀ ≤ ϑ) (hτ₀' : 0 ≤ τ₀) (hτ₁ : τ₀ ≤ 1) {s' : ℝ}
+    (hle : m + e + 2 * s₃ ≤ s') (hs' : s' ≤ ϑ) (hs₁ : s' ≤ 1) {F : ℝ}
+    (hF₀ : Real.exp (8 * C.L * ν.rate) ≤ F) :
+    h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z (32 * (1 + Cl) * (1 + Cfl + |cg|) * F) τ₀ s' B h₀
       (y (ℓ.firstFlowArgument P 𝒳 𝔫 R s z 𝒜 E B 𝔄 A.form₃))
       (h𝒳.firstTransform hL 𝔫 R s Y z 𝒜 E υ g B 𝔄 A.form₃) := by
-  have hJ := isLinkArgument_firstLinkArgument hY hA he hB.exponent hm
-  have hL' := hl.isChainLink τ₀ hτ₀ (m + e) (by linarith) _ hJ
+  have hJ := isLinkArgument_firstLinkArgument hY hA he hB.exponent (m := m')
+    (fun x hx ↦ (hm x hx).trans hmm) hb
+  have hL' := hl.isChainLink τ₀ hτ₀ (m' + e) hmϑ _ hJ
   have hF := hfl.isCollarFlow τ₀ _ hL'.isFlowArgument
   have hs₀ : 0 ≤ s' := by linarith
   have hc₀ : 0 ≤ |cg| := abs_nonneg cg
@@ -204,7 +213,7 @@ theorem IsFirstArgument.isFirstFrame (hY : Cubes.IsUnionOfComponents 𝒳 Y)
       linarith
     have h₅ : (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig
         (ℓ.firstLinkArgument P 𝒳 𝔫 R s z B 𝔄 A.form₃).fluctuation x +
-        (𝔖₃).unitNormOn ((𝔖₃).boundarySites n (𝔖₃).Y) ν.rate ((U₃).extend 1).toConfig
+        (𝔖₃).unitNormOn ((𝔖₃).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y)) ν.rate ((U₃).extend 1).toConfig
           (ℓ.firstLinkArgument P 𝒳 𝔫 R s z B 𝔄 A.form₃).outer x ≤ m := hm x hx
     have h₆ : 0 ≤ (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig
         (ℓ.firstLinkArgument P 𝒳 𝔫 R s z B 𝔄 A.form₃).fluctuation x :=
@@ -215,7 +224,7 @@ theorem IsFirstArgument.isFirstFrame (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     rw [h₃] at h₁
     set a := (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig
         (ℓ.firstLinkArgument P 𝒳 𝔫 R s z B 𝔄 A.form₃).fluctuation x
-    set d := (𝔖₃).unitNormOn ((𝔖₃).boundarySites n (𝔖₃).Y) ν.rate ((U₃).extend 1).toConfig
+    set d := (𝔖₃).unitNormOn ((𝔖₃).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y)) ν.rate ((U₃).extend 1).toConfig
           (ℓ.firstLinkArgument P 𝒳 𝔫 R s z B 𝔄 A.form₃).outer x
     have h₇ : (1 + Cl) * (a + d) ≤ (1 + Cl) * m := by gcongr
     have h₈ : (1 + Cl) * (m + e) ≤ (1 + Cl) * s' := by gcongr; linarith
@@ -228,23 +237,68 @@ theorem IsFirstArgument.isFirstFrame (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     have : 0 ≤ (1 + Cl) * s' * Cfl := by positivity
     rw [hq]
     linarith
+  have hF₁ : 1 ≤ F := (Real.one_le_exp (by positivity)).trans hF₀
+  have hlift {w : ℝ} (hw : 0 ≤ w) : 32 * (1 + Cl) * (1 + Cfl + |cg|) * w ≤
+      32 * (1 + Cl) * (1 + Cfl + |cg|) * F * w :=
+    mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (by positivity) hF₁) hw
   refine ⟨fun x hx ↦ (hF.isFormBoundAt x hx).mono
-    ((mul_le_mul_of_nonneg_left (hn x hx) hCfl).trans hK₁), ?_, fun x hx γ hγ hγ' ↦ ?_⟩
+    ((mul_le_mul_of_nonneg_left (hn x hx) hCfl).trans (hK₁.trans (hlift hs₀))), fun x hx ↦ ?_, ?_,
+      fun x hx γ hγ hγ' ↦ ?_⟩
+  · obtain ⟨hxu, hxp⟩ := mem_inter.1 hx
+    by_cases hxY : x ∈ (𝔖₃).Y
+    · exact (hF.isFormBoundAt x hxY).1.trans
+        ((mul_le_mul_of_nonneg_left (hn x hxY) hCfl).trans (hK₁.trans (hlift hs₀)))
+    · obtain ⟨x₀, hx₀, hd⟩ := mem_siteNbhd.1 (mem_inter.1 hxp).2
+      have hsc : (𝔖₃).D.toDomSeq.sc x = 0 := by
+        by_contra h
+        exact hxY (h𝒳.mem_firstSetting_Y_of_mem_Ω 𝔫.toBoundaryParams hL _ le_rfl
+          (((h𝒳.chainNewSeq hL).toDomSeq.mem_iff x 1).2 (Nat.one_le_iff_ne_zero.2 h)) hxu)
+      have hL₁ : C.L ≤ C.L ^ 𝔫.toBoundaryParams.eMc :=
+        Nat.le_self_pow (Nat.one_le_iff_ne_zero.1 𝔫.one_le_eMc) _
+      have h := hF.unitNorm_le_boundFactor_mul (q := fun _ ↦ (1 + Cl) * s') hδ hCfl (by omega)
+        (fun _ ↦ by positivity)
+        (fun w w' ↦ mul_le_of_le_one_left (by positivity) (Real.exp_le_one_iff.2 (by
+          have := mul_nonneg hδ ((𝔖₃).D'.siteDist_nonneg w w')
+          linarith)))
+        (fun w hw ↦ (le_add_of_nonneg_right LocalisedSetting.dataNorm_nonneg).trans
+          ((hn w hw).trans_eq (by rw [hq]; ring)))
+        (fun w hw ↦ (hF.isFormBoundAt w hw).1.trans
+          ((mul_le_mul_of_nonneg_left (hn w hw) hCfl).trans_eq (by rw [hq]; ring)))
+        hx₀ hd hxY hsc fun w hw ↦ h𝒳.mem_firstSetting_X 𝔫.toBoundaryParams hL _ (i := 0) hx₀
+          ((h𝒳.chainNewSeq hL).Ω_zero ▸ mem_univ x₀) (by rw [pow_zero, mul_one]; omega)
+      refine h.trans ?_
+      rw [FlowNumbers.boundFactor]
+      have h₁ : 0 ≤ (1 + Cfl) * ((1 + Cl) * s') := by positivity
+      have h₂ := mul_le_mul_of_nonneg_left hF₀ h₁
+      have h₃ : 0 ≤ (1 + Cfl) * ((1 + Cl) * s') * F := by positivity
+      have h₄ : 0 ≤ |cg| * ((1 + Cl) * s') * F := by positivity
+      linarith
   · obtain ⟨A₃, hA₃, hAe, hAb, -⟩ := hF.exists_form
-    refine ⟨A₃, hA₃, hAe, fun x hx ↦ (hAb q hn x hx).mono ?_⟩
+    refine ⟨A₃, hA₃, hAe, fun x hx ↦ (hAb q hn x hx).mono
+      (le_trans ?_ (hlift (add_nonneg hτ₀' hs₀)))⟩
     have : Cfl * q * τ₀ ≤ Cfl * q := mul_le_of_le_one_right (by positivity) hτ₁
     have : 0 ≤ τ₀ * (Cl + (1 + Cl) * (Cfl + |cg|)) := by positivity
     have : 0 ≤ (1 + Cl) * s' * (1 + |cg|) := by positivity
     have : 0 ≤ (1 + Cl) * s' * Cfl := by positivity
     rw [hq] at *
     linarith
-  · have hxY : x ∈ (𝔖₃).Y := hY₂ ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _ hx)
+  · have hsγ : 0 ≤ s' + γ := add_nonneg hs₀ ((norm_nonneg _).trans hγ)
+    replace hγ' := (hlift hsγ).trans hγ'
+    refine Exists.imp (fun _ ↦ .imp_right (.imp_left (·.trans (hlift hsγ))))
+      (?_ : ∃ w ∈ G.complexified,
+        ‖(w : Mat) - 1‖ ≤ 32 * (1 + Cl) * (1 + Cfl + |cg|) * (s' + γ) ∧
+          h𝒳.firstTransform hL 𝔫 R s Y z 𝒜 E υ g B 𝔄 A.form₃ x =
+            w * ℓ.glueTransform 𝒳 (fun X y ↦ (h₀ X y : GLN)) (bc (𝔖₃).D'.toDomSeq x))
+    obtain ⟨hx, hxW⟩ := mem_inter.1 hx
+    have hxY : x ∈ (𝔖₃).Y :=
+      mem_inter.2 ⟨hY₂ ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _ hx), hxW⟩
     have hbx : bc (𝔖₃).D'.toDomSeq x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ :=
       (bc_firstSetting_mem_iff (isUnion_cells_unionSites ℓ Y₂)).2 hx
     -- the factor of the boxes, and the function `υ₃`
     obtain ⟨hT₁, hT₂⟩ := h𝒳.boxTransform_mul_inv_mem hY hs₃ (by linarith) hB.transform
       ((bc_firstSetting_mem_iff (h𝒳 := h𝒳) (hL := hL) (𝔟 := 𝔫.toBoundaryParams)
-        (Y₃ := (C.pi n ℓ.ord_le).unionSites Y) (isUnion_cells_unionSites ℓ Y)).2 hxY)
+        (Y₃ := (C.pi n ℓ.ord_le).unionSites Y) (isUnion_cells_unionSites ℓ Y)).2
+          (mem_inter.1 hxY).1)
     have hυ := hL'.factor_eq_one x hxY fun i hi b hb ↦
       ⟨fun h ↦ centre_notMem_of_mem_boundaryBonds_firstSetting hY₂ hb (.inl rfl) (h ▸ hbx),
         fun h ↦ centre_notMem_of_mem_boundaryBonds_firstSetting hY₂ hb (.inr rfl) (h ▸ hbx)⟩
@@ -290,7 +344,7 @@ theorem IsFirstArgument.isFirstFrame (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     · refine (Units.norm_mul_inv_sub_one_le _ _ hT₂ hg₂ (by linarith)).trans ?_
       rw [div_le_iff₀ (by linarith)]
       nlinarith
-    · rw [firstTransform, ← hy₀, ← hA.config_eq, hυ]
+    · rw [firstTransform_of_mem hxY, ← hy₀, ← hA.config_eq, hυ]
       exact (fun a b c ↦ by group :
         ∀ a b c : GLN, a * 1 * c⁻¹ = a * b⁻¹ * (b * c * b⁻¹)⁻¹ * b) _ _ _
 

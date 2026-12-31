@@ -48,15 +48,15 @@ theorem AreSmallOld.exists_plainCutRows (hG : G.LieInput) (L : ℕ) :
     0 ≤ s → s ≤ 1 / 4 → 0 ≤ A → 0 ≤ η →
     let D := ℓ.labelSeqOn 𝔟 (ℓ.plainCut 𝒳 J.Y₁)
     let D₀ := h𝒳.chainNewSeq hL
-    let W := ℓ.plainCut 𝒳 J.Y₁ ∩ ℓ.supportPlus
+    let W := ℓ.plainCut 𝒳 J.Y₁ ∩ ℓ.linkSupport
     let Y₂ := (C.pi n ℓ.ord_le).unionSites J.Y₂
     let Y₃ := (C.pi n ℓ.ord_le).unionSites J.Y₃
     let U₁ := h𝒳.plainSecond hL 𝔟 J Zp I.config
-    let U₂ := h𝒳.secondConfig 𝔟 hL ℓ.supportPlus Y₂ Y₃ Za I
+    let U₂ := h𝒳.secondConfig 𝔟 hL ℓ.linkSupport Y₂ Y₃ Za I
     let V₁ := ℓ.plainCutDatum 𝔟 J.Y₁ (C.complexAverages I.config) 0 U₁
       (h𝒳.plainThird hL 𝔟 J Zp I.config)
     let V₂ := ℓ.plainCutDatum 𝔟 J.Y₁ (Za.pairLabelData P 𝒳 I J.Y₁) I.form₁ U₂
-      (h𝒳.thirdConfig 𝔟 hL ℓ.supportPlus J.Y₁ Y₂ Y₃ Za I)
+      (h𝒳.thirdConfig 𝔟 hL ℓ.linkSupport J.Y₁ Y₂ Y₃ Za I)
     (∀ i (hi : i ≤ C.k), G.IsMoveOn (D.layerBonds i hi ∩ C.bondsWithin i hi W)
       (Z.data.toComplex i) s (V₁ i)) →
     (∀ i (hi : i ≤ C.k), G.IsMoveOn (D.layerBonds i hi ∩ C.bondsWithin i hi W)
