@@ -2988,6 +2988,8 @@ public import CoreLean.WilsonLoop.Core.SecondDifferencesAtBase
 public import CoreLean.WilsonLoop.Core.SecondFamilyPart
 public import CoreLean.WilsonLoop.Core.SecondFamilyPotentials
 public import CoreLean.WilsonLoop.Core.SecondFamilyTrivial
+public import CoreLean.WilsonLoop.Core.SecondFormBound
+public import CoreLean.WilsonLoop.Core.SecondFormSeen
 public import CoreLean.WilsonLoop.Core.SecondGaugeReal
 public import CoreLean.WilsonLoop.Core.SecondLinkCharts
 public import CoreLean.WilsonLoop.Core.SecondLinkRadius
