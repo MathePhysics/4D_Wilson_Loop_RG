@@ -98,6 +98,13 @@ structure OperationConstants (G : GaugeGroup N) [CompactSpace G.carrier] (B : Op
   hm : 0 ≤ m.cg ∧ 0 ≤ m.Cβ ν.βd ∧ 0 ≤ m.C₂₈
   hC₄₀ : 0 ≤ m.C₄₀
 
+/-- **The numbers of the walks of the parameter fields fit** (Core, `def:block-size`, `prop:parameter-field`, `lem:argument-admissible`): the block size of the walks is above the cutoff `w₀`, the radius of the second entries is below the thresholds of the walks, and
+the block size `M_c` is one for them. -/
+structure OperationConstants.AreWalkNumbers {G : GaugeGroup N} [CompactSpace G.carrier] {B : OperationBase G} (K : OperationConstants G B) (w₀ : ℕ) : Prop where
+  cutoff : w₀ ≤ K.Wc.w
+  radius : K.γw ≤ K.Wc.γ₀ ∧ K.γw * Real.exp (112 * K.κ₁) ≤ K.Wc.c₁₂
+  blockSize : (K.Wc.data 0).IsBlockSize 1 (B.L ^ K.eMc)
+
 /-- The constants before the choice of `C₂₈`, `C₄₀`, and `C_ς`, which are chosen last, at least as large as a number which depends on the others (Core, `prop:second-configuration`). -/
 def OperationConstants.sourceFree {G : GaugeGroup N} [CompactSpace G.carrier] {B : OperationBase G} (K : OperationConstants G B) : OperationConstants G B :=
   { K with
@@ -180,6 +187,18 @@ structure Label.TermPieceChain.IsRealCentre {C : CubeSystem} {n : ℕ} {ℓ : La
   regular₁ : IsRegularData A.𝔫.cubeTest.hr (ℓ.labelSeqOn A.𝔫.toBoundaryParams D.Y₁) (D.Y₁ ∩ ℓ.supportPlus) (ℓ.thirdLink P.toOperationParams 𝒳 A.𝔫.toBoundaryParams D.Y₁ Z).data ε
   centre₁ : (ℓ.labelSeqOn A.𝔫.toBoundaryParams D.Y₁).IsCentreAt A.𝔫.cubeTest.hr A.𝔫.cubeTest.hG (D.Y₁ ∩ ℓ.supportPlus) A.𝔫.cubeTest.a₀v A.𝔫.cubeTest.a₁v Kd ε (ℓ.thirdLink P.toOperationParams 𝒳 A.𝔫.toBoundaryParams D.Y₁ Z).data (ℓ.thirdLink P.toOperationParams 𝒳 A.𝔫.toBoundaryParams D.Y₁ Z)
 
+/-- **The fields of a treated component at a point of the operation** (Core, `def:box-fluctuation`(iv), (v), `def:label-data`, `def:chain-pair`(i)): the fields are those of the new background, with the old data in the gauge `v` of the boxes, and the centres of
+the stages of the component are those at the new background. Outside this gauge the field of the box is not small. -/
+structure OperationSetting.IsComponentPoint {G : GaugeGroup N} [CompactSpace G.carrier] {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} (S : OperationSetting G K T f c ϖ a C n)
+    {X : Finset (C.pi n S.t.1.label.ord_le).Idx} (hX : X ∈ S.ξ.treated) (x : S.t.1.Field) (V : GField G (C.cellNum n)) (v : Site C.size → G.carrier) (φ : ComponentFields C n (S.op n).toOperationParams G) : Prop where
+  point : S.Φ.IsOperationPoint S.A.hL S.op S.μs S.t S.A.R S.ξ x V
+  gauge : RChoice.IsGaugeOfBoxes (P := S.op n) (ρ := S.ξ) S.A.h𝒳 S.A.hL S.A.𝔫 S.A.R S.A.size S.A.centre.box (S.t.1.data x) (fun _ ↦ S.t.1.outerVariables x) v
+  fields_eq : φ = (S.A.h𝒳 X hX).newBackgroundFields (P := S.op n) S.A.hL S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) ((S.t.1.data x).gauge v) (S.Φ.operationBackground S.A.hL S.t S.ξ x V)
+  label : (S.A.h𝒳 X hX).IsLabelDataCentre (P := S.op n) S.A.hL S.A.𝔫 ((S.t.1.data x).gauge v) ((S.t.1.data x).gauge v) (C.complexAverages (S.Φ.operationBackground S.A.hL S.t S.ξ x V).toConfig n)
+    (S.t.1.label.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (S.Φ.operationBackground S.A.hL S.t S.ξ x V).toConfig n)) (S.A.centre.label X)
+  labelRadius : (S.A.centre.label X).radius = K.nb.Kd.Cd * K.nb.ε ∧ (S.A.centre.label X).bound = K.nb.Kd.B₆
+  labelData_eq : S.A.centre.chain.labelData X = (S.A.h𝒳 X hX).realLabelData S.A.hL S.A.𝔫 (S.A.centre.label X).data (S.A.centre.label X).coord 0
+
 /-- **The points of the chain of an operation of the order `n` over a family of pairs** (Core, `prop:chain-membership`(iii)), with a stage `D` and parameters `s` in the polydisc. -/
 structure OperationFamily (G : GaugeGroup N) [CompactSpace G.carrier] {B : OperationBase G} (K : OperationConstants G B) (T : ThresholdData) (f c ϖ : ℝ) (a : StepNumbers) (C : CubeSystem) (n : ℕ) extends OperationSetting G K T f c ϖ a C n where
   /-- The points over the family of the argument, for the stages with the domain of the pair. -/
@@ -204,8 +223,7 @@ structure OperationFamily (G : GaugeGroup N) [CompactSpace G.carrier] {B : Opera
   hpU : p.U = (A.centre.chainOf ξ.treated (v Complex.I).f).base.toConfig.cast Φ.D₀.size_eq_N0
   /-- The real centre is the chain of an operation. -/
   hcentre : ∀ D ∈ 𝒟, A.IsRealCentre K.nb.Kd K.nb.ε D (A.centre.chainOf ξ.treated (v Complex.I).f) ∧
-    ∀ B (hB : B ∈ ξ.treated), B ⊆ D.Y₂ → ∃ x V, Φ.IsOperationPoint A.hL op μs t A.R ξ x V ∧
-      (v Complex.I).f B = (A.h𝒳 B hB).newBackgroundFields (P := op n) A.hL A.𝔫 (A.R B) A.size (A.centre.box B) (t.1.data x) (Φ.operationBackground A.hL t ξ x V)
+    ∀ X (hX : X ∈ ξ.treated), X ⊆ D.Y₂ → ∃ x V w, toOperationSetting.IsComponentPoint hX x V w ((v Complex.I).f X)
   /-- The stage and the parameters. -/
   D : t.1.label.ChainDomains
   hD : D ∈ 𝒟

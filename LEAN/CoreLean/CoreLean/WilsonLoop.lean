@@ -1131,6 +1131,7 @@ public import CoreLean.WilsonLoop.Core.DomainChangeClasses
 public import CoreLean.WilsonLoop.Core.DomainChangeFamily
 public import CoreLean.WilsonLoop.Core.DomainComplexAverages
 public import CoreLean.WilsonLoop.Core.DomainEvaluationPairs
+public import CoreLean.WilsonLoop.Core.DomainFirstField
 public import CoreLean.WilsonLoop.Core.DomainPlaquettes
 public import CoreLean.WilsonLoop.Core.DomainSites
 public import CoreLean.WilsonLoop.Core.DomainSum
@@ -1731,6 +1732,7 @@ public import CoreLean.WilsonLoop.Core.LayerPotentials
 public import CoreLean.WilsonLoop.Core.LayerRegion
 public import CoreLean.WilsonLoop.Core.LayerRegular
 public import CoreLean.WilsonLoop.Core.LayerRegularData
+public import CoreLean.WilsonLoop.Core.LayerRegularFields
 public import CoreLean.WilsonLoop.Core.LayerRows
 public import CoreLean.WilsonLoop.Core.LayerRowsFamily
 public import CoreLean.WilsonLoop.Core.LayerRowsTranslation
@@ -2347,6 +2349,7 @@ public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
 public import CoreLean.WilsonLoop.Core.OperationLayerRatio
 public import CoreLean.WilsonLoop.Core.OperationLinkData
 public import CoreLean.WilsonLoop.Core.OperationLocality
+public import CoreLean.WilsonLoop.Core.OperationPieceGeometry
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
 public import CoreLean.WilsonLoop.Core.OperationRelicSupport
 public import CoreLean.WilsonLoop.Core.OperationSecondLink
