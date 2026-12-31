@@ -26,7 +26,7 @@ relation for any two grids and transports the combinatorics of unions of cubes a
 ## Main statements
 
 * `blockPreimage_union`, `blockPreimage_sdiff`: the preimage under the blocking commutes with the
-  operations on sets.
+  operations on sets; `blockPreimage_subset_blockPreimage_iff`: it reflects the inclusion.
 * `CubeGrid.IsLift.size_eq`, `CubeGrid.IsLift.odd`: `n' = s n` and `s` is odd.
 * `CubeGrid.IsLift.cubeOf`: the cube of `g'` of a site is the cube of `g` of its block;
   `CubeGrid.IsLift.blockSite_centre_cubeEquiv`: the block of the centre of a cube of `g'` is the
@@ -38,15 +38,20 @@ relation for any two grids and transports the combinatorics of unions of cubes a
   `CubeGrid.IsLift.sites_eq_blockPreimage_iff`: the cube of `g'` which is the preimage of a cube of
   `g` is its lift.
 * `CubeGrid.IsLift.parent_cubeEquiv`, `.refine_map`, `.cover_map`, `.meet_map`: the nesting of two
-  grids is that of their lifts.
+  grids is that of their lifts; `CubeGrid.IsLift.shrinkSites_blockPreimage`,
+  `CubeGrid.IsLift.box_cubeEquiv`, `CubeGrid.IsLift.unionSites_biUnion_map`: `S^{∼-d}`, the boxes
+  of cubes and the unions of families commute with the lift.
 * `Cubes.enlarge_map_castEquiv`, `Cubes.shrink_map_castEquiv`, `Cubes.fill_map_castEquiv`,
-  `Cubes.cascadeLimit_map_castEquiv`, `Cubes.components_map_castEquiv`: the operations on unions
-  of cubes of `def:localisation` and `def:step-regions`(vi) are read from the indices only, so they
-  commute with the transport of the indices.
+  `Cubes.cascadeLimit_map_castEquiv`, `Cubes.components_map_castEquiv`,
+  `Cubes.touchComponents_map_castEquiv`, `Cubes.box_cast`: the operations on unions of cubes of
+  `def:localisation` and `def:step-regions`(vi), and the boxes, are read from the indices only, so
+  they commute with the transport of the indices.
 * `CubeSystem.IsShift.R_succ`: the cube sizes `R_{j+1}` of run B are those `R_j` of run A.
 * `CubeSystem.IsShift.isLift_grid`, `.isLift_pi`, `.isLift_r`, `.isLift_s`, `.isLift_m`,
   `.isLift_cells`: the grids of run B at the scale `j + 1` are the lifts of those of run A at the
-  scale `j`.
+  scale `j`; `CubeSystem.IsShift.blockPreimage_subset_blockPreimage_iff`,
+  `CubeSystem.IsShift.blockPreimage_inj`: the preimage under the blocking of run B onto run A
+  reflects the inclusion and the equality.
 
 ## Implementation notes
 
@@ -88,6 +93,11 @@ theorem blockPreimage_sdiff (s : ℕ) (Y Y' : Finset (Site m)) :
     blockPreimage s n (Y \ Y') = blockPreimage s n Y \ blockPreimage s n Y' := by
   ext x
   simp
+
+/-- **The preimage under the blocking reflects the inclusion**: the blocking is onto. -/
+theorem blockPreimage_subset_blockPreimage_iff {s : ℕ} (h : s * m = n) (hs : Odd s)
+    {Y Y' : Finset (Site m)} : blockPreimage s n Y ⊆ blockPreimage s n Y' ↔ Y ⊆ Y' :=
+  CubeGrid.unionSites_subset_unionSites (g := CubeGrid.ofMul s m hs h)
 
 end Blocking
 
@@ -140,6 +150,21 @@ theorem components_map_castEquiv (h : m = m') (X : Finset (Fin 4 → ZMod m)) :
       (components X).map (Site.castEquiv h).finsetCongr.toEmbedding := by
   subst h
   ext
+  simp
+
+omit [NeZero m] in
+/-- The components for the touching commute with the transport of the indices. -/
+theorem touchComponents_map_castEquiv (h : m = m') (X : Finset (Fin 4 → ZMod m)) :
+    touchComponents (X.map (Site.castEquiv h).toEmbedding) =
+      (touchComponents X).map (Site.castEquiv h).finsetCongr.toEmbedding := by
+  subst h
+  ext
+  simp
+
+/-- A box commutes with the transport of the indices. -/
+theorem box_cast (h : m = m') (c : Fin 4 → ZMod m) (l : Fin 4 → ℕ) :
+    box (Site.cast h c) l = (box c l).map (Site.castEquiv h).toEmbedding := by
+  subst h
   simp
 
 /-- The filling of `def:step-regions`(vi) commutes with the transport of the indices. -/
@@ -323,6 +348,29 @@ theorem meet_map (hg : IsLift s g g') (hG : IsLift s G G') (Y : Finset g.Idx) :
     meet g' G' (Y.map hg.cubeEquiv.toEmbedding) = (meet g G Y).map hG.cubeEquiv.toEmbedding := by
   rw [meet, meet, Cubes.enlarge_map_castEquiv, cover_map hg hG]
 
+/-- **`S^{∼-d}` commutes with the lift**: the cubes of the lift in the preimage of `S` are the
+lifts of the cubes in `S` (`IsLift.inner_blockPreimage`). -/
+theorem shrinkSites_blockPreimage (h : IsLift s g g') (S : Finset (Site n)) (d : ℕ) :
+    g'.shrinkSites (blockPreimage s n' S) d = blockPreimage s n' (g.shrinkSites S d) := by
+  rw [shrinkSites, shrinkSites, h.inner_blockPreimage, Cubes.shrink_map_castEquiv,
+    h.unionSites_map]
+
+/-- **The union of the lifts of a family of unions of cubes is the preimage of its union.** -/
+theorem unionSites_biUnion_map (h : IsLift s g g') (𝒳 : Finset (Finset g.Idx)) :
+    g'.unionSites ((𝒳.map h.cubeEquiv.finsetCongr.toEmbedding).biUnion id) =
+      blockPreimage s n' (g.unionSites (𝒳.biUnion id)) := by
+  ext x
+  simp only [mem_unionSites, mem_blockPreimage, h.cubeOf, mem_biUnion, id, mem_map_equiv]
+  refine ⟨fun ⟨X, hX, hx⟩ ↦ ⟨_, hX, ?_⟩, fun ⟨X, hX, hx⟩ ↦ ⟨h.cubeEquiv.finsetCongr X, ?_, ?_⟩⟩
+  · simpa [Equiv.finsetCongr_symm, mem_map_equiv] using hx
+  · rwa [Equiv.symm_apply_apply]
+  · simpa [mem_map_equiv] using hx
+
+/-- The lift of a box of cubes is the box of the lifts. -/
+theorem box_cubeEquiv (h : IsLift s g g') (c : g.Idx) (l : Fin 4 → ℕ) :
+    Cubes.box (h.cubeEquiv c) l = (Cubes.box c l).map h.cubeEquiv.toEmbedding :=
+  Cubes.box_cast _ c l
+
 end IsLift
 
 end CubeGrid
@@ -375,6 +423,18 @@ theorem IsShift.isLift_m (hC : C.IsShift C') (hj : j ≤ C.k) (hj' : j + 1 ≤ C
 theorem IsShift.isLift_cells (hC : C.IsShift C') (hj : j ≤ C.k) (hj' : j + 1 ≤ C'.k) :
     CubeGrid.IsLift C.L (C.cells j hj) (C'.cells (j + 1) hj') :=
   hC.isLift_grid _ _ rfl
+
+/-- **The preimage under the blocking of the lattice of run B onto that of run A reflects the
+inclusion.** -/
+theorem IsShift.blockPreimage_subset_blockPreimage_iff (hC : C.IsShift C')
+    {Y Y' : Finset (Site C.size)} :
+    blockPreimage C.L C'.size Y ⊆ blockPreimage C.L C'.size Y' ↔ Y ⊆ Y' :=
+  WilsonLoop.blockPreimage_subset_blockPreimage_iff hC.size_eq.symm C.odd_L
+
+/-- **The preimage under the blocking of the lattice of run B onto that of run A is injective.** -/
+theorem IsShift.blockPreimage_inj (hC : C.IsShift C') {Y Y' : Finset (Site C.size)} :
+    blockPreimage C.L C'.size Y = blockPreimage C.L C'.size Y' ↔ Y = Y' :=
+  (blockPreimage_injective hC.size_eq.symm C.odd_L).eq_iff
 
 end CubeSystem
 

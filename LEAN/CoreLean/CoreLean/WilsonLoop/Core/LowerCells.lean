@@ -132,6 +132,18 @@ theorem centre_notMem_Ω {i : ℕ} (hi : ℓ.cellLayer hj Q < i) :
   · exact hi.not_ge (ℓ.le_topLayer hin (by simpa using hmem))
   · simp [ℓ.Ω_of_lt i hin] at hmem
 
+/-- The index `i(□)` is `i` if and only if the centre of the cell lies in the layer
+`Ω_i \ Ω_{i+1}`. -/
+theorem cellLayer_eq_iff {i : ℕ} :
+    ℓ.cellLayer hj Q = i ↔ (C.pi j hj).centre Q ∈ ℓ.Ω i \ ℓ.Ω (i + 1) := by
+  refine ⟨?_, fun h ↦ ?_⟩
+  · rintro rfl
+    exact mem_sdiff.2 ⟨centre_mem_Ω_cellLayer, centre_notMem_Ω (Nat.lt_succ_self _)⟩
+  · obtain ⟨hx, hx'⟩ := mem_sdiff.1 h
+    exact le_antisymm
+      (Nat.le_of_not_gt fun h ↦ hx' (ℓ.toDomainSeq.Ω_anti h centre_mem_Ω_cellLayer))
+      (Nat.le_of_not_gt fun h ↦ centre_notMem_Ω h hx)
+
 theorem mem_nearDomains : X ∈ ℓ.nearDomains hj Q z ↔ Cubes.IsConn X ∧
     (C.cells j hj).centre z ∈ (C.pi j hj).unionSites X ∧ (C.pi j hj).unionSites X ⊆ ℓ.Λ j ∧
       (C.pi j hj).linSize X ≤ ℓ.cellReach hj Q := by

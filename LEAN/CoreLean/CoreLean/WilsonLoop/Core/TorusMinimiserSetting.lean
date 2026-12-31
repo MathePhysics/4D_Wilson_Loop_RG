@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.MeanChainsRegular
-public import CoreLean.WilsonLoop.Core.MeanTransportBridge
+public import CoreLean.WilsonLoop.Core.TorusBackgroundRegion
 public import CoreLean.WilsonLoop.Core.ZeroCoupling
 
 /-!
@@ -15,17 +14,19 @@ near `0` none of them matters: the two minimal configurations are equal, not onl
 
 ## Main statements
 
-* `DomainSeq.MeanChains.isAxialGauge_mean_congr`: on the common domain of the averages and of the
-  mean transports of two log radii, the axial gauges of the two mean rules are the same.
+* `eventuallyEq_torus_stepBackgroundField`: the backgrounds of a torus for two settings have the
+  same germ at the trivial data.
 * `eventuallyEq_torusMovedMinimiser`: the minimal configurations of a torus for two settings have
   the same germ at `B = 0`.
 
 ## Implementation notes
 
-The two minimisers lie in one orbit of `𝒢_𝐁` (`eventually_torus_stepBackgroundField_gauge`).  Both
-are in the axial gauge of the mean rule of their own log radius, and both are regular with an
-arbitrarily small constant, so that the two rules agree on them; in one orbit there is one field in
-the axial gauge (`gauge_eq_self_of_isAxialGauge`, `lem:axial-representative`).
+Near the trivial data the layer data are regular with a common bound of the two sets of numbers
+(`MinimiserConstants.exists_isCommonBound`), and there the two backgrounds are equal
+(`torus_stepBackgroundField_eq_of_isRegularData`, `Core/TorusBackgroundRegion.lean`): they lie in
+one orbit of `𝒢_𝐁`, both are in the axial gauge of the mean rule of their own log radius and
+regular enough for the two rules to agree on them, and an orbit has one field in the axial gauge
+(`lem:axial-representative`).
 
 ## References
 
@@ -45,17 +46,6 @@ namespace CoreLean.WilsonLoop
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {hG : G.LieInput}
   {r r' : ℝ} {hr : G.IsLogRadius r} {hr' : G.IsLogRadius r'} {S : Scales}
 
-omit [NeZero N] in
-/-- **The axial gauges of the mean rules of two log radii agree** where the averages and the
-transports along the chains are defined for both (Core `def:axial-gauge`): both are the axial
-equations of the holomorphic averages, which do not contain the radius. -/
-theorem DomainSeq.MeanChains.isAxialGauge_mean_congr {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-    [NeZero R] {D : DomainSeq S e he R} {F : GField G S.size} (h : D.MeanChains hr F)
-    (h' : D.MeanChains hr' F) :
-    D.IsAxialGauge (TransportRule.mean S hr hG) hr F ↔
-      D.IsAxialGauge (TransportRule.mean S hr' hG) hr' F :=
-  h.isAxialGauge_iff_axialOnBlock.trans h'.isAxialGauge_iff_axialOnBlock.symm
-
 open MinimiserConstants
 
 variable {L : ℕ} {K : MinimiserConstants G r L} {K' : MinimiserConstants G r' L}
@@ -73,34 +63,9 @@ theorem eventuallyEq_torus_stepBackgroundField {p : ℕ} {hp : p ≤ S.k}
     fun W ↦
       stepBackgroundField hr' (DomainSeq.torus S e' he' R' p hp) univ hG
         (TransportRule.mean S hr' hG) K'.a₀v K'.a₁v (Data.ofLayer p W) := by
-  have hα : 0 < min K.a₀v K'.a₀v := lt_min K.a₀v_pos K'.a₀v_pos
-  filter_upwards [eventually_torus_stepBackgroundField_gauge H H' hK hK'
-      (TransportRule.mean S hr hG) (TransportRule.mean S hr' hG),
-    H.eventually_torus_axialMinimiser hK (TransportRule.mean S hr hG) hα,
-    H'.eventually_torus_axialMinimiser hK' (TransportRule.mean S hr' hG) hα] with W horb h h'
-  obtain ⟨u, hu, hgauge⟩ := horb
-  obtain ⟨hV, -, -⟩ := h
-  obtain ⟨hV', -, hreg'⟩ := h'
-  let D := DomainSeq.torus S e he R p hp
-  -- the second field is regular on the first sequence, whose domains are the same
-  have hreg : SupportField.restrict univ (stepBackgroundField hr'
-      (DomainSeq.torus S e' he' R' p hp) univ hG (TransportRule.mean S hr' hG) K'.a₀v K'.a₁v
-      (Data.ofLayer p W)) ∈ regularFields D univ hG (min K.a₀v K'.a₀v) := by
-    rw [stepBackgroundField, SupportField.restrict_extend]
-    exact hreg'
-  have hax := isAxialGaugeOn_axialMinimiser (𝔱 := TransportRule.mean S hr hG) hK.two_mul_L_le
-    DomainSeq.containsLayerBlocks_univ DomainSeq.containsΩOneBonds_univ (H.minimalOrbit_univ hK)
-    K.a₁v_pos.le hV
-  have hax' := (isAxialGaugeOn_axialMinimiser (𝔱 := TransportRule.mean S hr' hG)
-    hK'.two_mul_L_le DomainSeq.containsLayerBlocks_univ DomainSeq.containsΩOneBonds_univ
-    (H'.minimalOrbit_univ hK') K'.a₁v_pos.le hV').of_Ω_subset (D' := D) fun _ ↦ subset_rfl
-  have hc := D.meanChains_of_restrict_mem_regularFields (hr := hr) (subset_univ _) hα.le
-    ((min_le_left _ _).trans hK.a₀v_le_regAvgSmallConst) hreg
-  have hc' := D.meanChains_of_restrict_mem_regularFields (hr := hr') (subset_univ _) hα.le
-    ((min_le_right _ _).trans hK'.a₀v_le_regAvgSmallConst) hreg
-  have hax'' := (hc.isAxialGauge_mean_congr hc').2 hax'
-  rw [hgauge] at hax'' ⊢
-  exact (DomainSeq.gauge_eq_self_of_isAxialGauge hu hax hax'').symm
+  obtain ⟨ε, hε, hKK⟩ := exists_isCommonBound K K'
+  exact (DomainSeq.eventually_isRegularData_torus_ofLayer_one hr hε).mono fun W hW ↦
+    torus_stepBackgroundField_eq_of_isRegularData H H' hK hK' hKK hW
 
 /-- **The minimal configurations `U_{n+1}(e^{iB})` of a torus have the same germ at `B = 0` in all
 settings** (Core `def:polarisation`, `thm:minimiser`(i), (ii), `lem:axial-representative`): they

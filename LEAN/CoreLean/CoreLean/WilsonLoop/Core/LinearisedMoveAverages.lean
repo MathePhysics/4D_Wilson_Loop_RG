@@ -244,7 +244,8 @@ theorem exists_Qseq_fderiv_eq_zero (hG : G.LieInput) (hGc : IsClosed G.mats) {L 
     refine (H S hSL hmM hRM X hWide W hWeq U hU α hα hαε hP Ω r hr φ w hφ hφlie V₀ hdata b hb c
       hc).unique ?_
     refine (hasDerivAt_const (0 : ℝ) (constraintField S .mean
-      (layerData S (supportedConfigValue S W U)) (layerData S (supportedConfigValue S W U)) c)).congr_of_eventuallyEq
+      (layerData S (supportedConfigValue S W U)) (layerData S (supportedConfigValue S W U))
+        c)).congr_of_eventuallyEq
         (Eventually.of_forall fun t ↦ critical_regular_constraint_local S _ _ _ c fun c' hc' ↦ ?_)
     simp [retainedBackgroundMovedData, hread c' hc']
   -- the complex rows

@@ -10,9 +10,9 @@ The sum of the family of order zero of a step on a torus, in the coordinates of 
 
 ## Main definitions
 
-* `FluctStep.ZeroIdentity`: the sum of a family at the background of a step is
-  `log ∫ e^{-⟨A, ΓA⟩/2} dA - (N/2) log(2π/γ_r) + Σ_c 𝗓_c`, with `N` the real dimension of the free
-  fields.
+* `FluctStep.zeroTotal`: the number `log ∫ e^{-⟨A, ΓA⟩/2} dA - (N/2) log(2π/γ_r) + Σ_c 𝗓_c` of a
+  step, with `N` the real dimension of the free fields.
+* `FluctStep.ZeroIdentity`: the sum of a family at the background of a step is `zeroTotal`.
 * `FluctStep.ZeroOrderStep`: the local clauses, the agreement in a region and the identity, for the
   family of one step.
 
@@ -124,6 +124,22 @@ structure ZeroIdentity (E : TermFamily (N := N) 𝒢.S) : Prop where
       ((Module.finrank ℝ (VR hG) * X.nBonds : ℕ) : ℝ) / 2 * Real.log (2 * Real.pi / 𝔫.F.γr) : ℝ) :
         ℂ) +
       ∑ c : Bd 𝒢.S (n + 1), JacF.zJ hG X.avg (X.bot c) c.1 (hS 𝒢.S)
+
+/-- **The value of the order-zero sum at the background of a step** ([WL]
+`eq:zero-coupling-family` in the coordinates of the step, before its comparison with `Z^{(n)}`):
+`log ∫ e^{-⟨A, ΓA⟩/2} dA - (N/2) log(2π/γ_r) + Σ_c 𝗓_c`, the right side of `ZeroIdentity.total`.
+It is a number of the step alone, with no family. -/
+def zeroTotal : ℂ :=
+  ((Real.log X.gauss -
+      ((Module.finrank ℝ (VR hG) * X.nBonds : ℕ) : ℝ) / 2 * Real.log (2 * Real.pi / 𝔫.F.γr) : ℝ) :
+        ℂ) +
+    ∑ c : Bd 𝒢.S (n + 1), JacF.zJ hG X.avg (X.bot c) c.1 (hS 𝒢.S)
+
+variable {X} in
+/-- A family with the order-zero identity sums to `zeroTotal` at the background of the step. -/
+theorem ZeroIdentity.total_eq_zeroTotal {E : TermFamily (N := N) 𝒢.S} (h : X.ZeroIdentity E) :
+    ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) E 𝒢.D.U z = X.zeroTotal :=
+  h.total
 
 /-- The order-zero counterpart of Core `thm:small-field-step`(i)–(iii), for the same step.
 The identity uses this one family at every other choice of data on the torus. -/

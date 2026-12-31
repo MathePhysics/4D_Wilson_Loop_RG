@@ -26,7 +26,8 @@ choice (`Label.rLabel`, the text after `lem:r-integrals`).
 
 * `Label.SmallOldChoice`: the choices of an operation which may treat the small and old
   components of a set `S`; a finite type, equivalent to the pairs
-  `𝒳₁ ⊆ 𝒳` of subsets of `S` (`Label.SmallOldChoice.equivSigma`).
+  `𝒳₁ ⊆ 𝒳` of subsets of `S` (`Label.SmallOldChoice.equivSigma`); `Label.SmallOldChoice.ofSubset`:
+  the choice of such a pair.
 * `CoreTerm.rOperationTerm`: the part `(𝒳, 𝒳₁)` of `𝐑` on a term `τ_t`, a labelled term.
 * `CoreTerm.rOperationMeasure`: `∑_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}`, the operation on one term.
 * `Density.rOperation`: the expansion `𝐑ϱ` (`def:r-operation`(iv)).
@@ -135,6 +136,30 @@ theorem ext {ρ ρ' : ℓ.SmallOldChoice P S} (h : ρ.choice.treated = ρ'.choic
 theorem treated_subset (ρ : ℓ.SmallOldChoice P S) : ρ.choice.treated ⊆ S :=
   ρ.choice.subset_treatable.trans ρ.treatable_eq.subset
 
+/-- **The choice which treats the components of `𝒳 ⊆ S`, of which those of `𝒳₁ ⊆ 𝒳` are of the
+first class** (Core, `def:r-operation`(iv)), for an operation which may treat small and old
+components `S`. -/
+def ofSubset (hS : S ⊆ ℓ.smallOldComponents P) {𝒳 𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+    (h𝒳 : 𝒳 ⊆ S) (h₁ : 𝒳₁ ⊆ 𝒳) : ℓ.SmallOldChoice P S where
+  choice := .ofSmallOld P S 𝒳 𝒳₁ (fun _ hX ↦ mem_smallOldComponents.1 (hS (h𝒳 hX))) h𝒳 h₁
+  treatsSmallOld := RChoice.treatsSmallOld_ofSmallOld P _ _ _ _ _ _
+  treatable_eq := rfl
+
+section ofSubset
+
+variable {hS : S ⊆ ℓ.smallOldComponents P} {𝒳 𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+  {h𝒳 : 𝒳 ⊆ S} {h₁ : 𝒳₁ ⊆ 𝒳}
+
+@[simp]
+theorem treated_ofSubset : (ofSubset hS h𝒳 h₁).choice.treated = 𝒳 :=
+  rfl
+
+@[simp]
+theorem first_ofSubset : (ofSubset hS h𝒳 h₁).choice.first = 𝒳₁ :=
+  rfl
+
+end ofSubset
+
 /-- **The choices of an operation which may treat the small and old components of `S` are the pairs
 `𝒳₁ ⊆ 𝒳` of subsets of `S`** (Core, `def:r-operation`(iv)). -/
 @[simps]
@@ -142,12 +167,7 @@ def equivSigma (hS : S ⊆ ℓ.smallOldComponents P) :
     ℓ.SmallOldChoice P S ≃ S.powerset.sigma fun 𝒳 ↦ 𝒳.powerset where
   toFun ρ := ⟨⟨ρ.choice.treated, ρ.choice.first⟩,
     mem_sigma.2 ⟨mem_powerset.2 ρ.treated_subset, mem_powerset.2 ρ.choice.first_subset⟩⟩
-  invFun p :=
-    { choice := RChoice.ofSmallOld P S p.1.1 p.1.2
-        (fun _ hX ↦ mem_smallOldComponents.1 (hS (mem_powerset.1 (mem_sigma.1 p.2).1 hX)))
-        (mem_powerset.1 (mem_sigma.1 p.2).1) (mem_powerset.1 (mem_sigma.1 p.2).2)
-      treatsSmallOld := RChoice.treatsSmallOld_ofSmallOld P _ _ _ _ _ _
-      treatable_eq := rfl }
+  invFun p := ofSubset hS (mem_powerset.1 (mem_sigma.1 p.2).1) (mem_powerset.1 (mem_sigma.1 p.2).2)
   left_inv _ := SmallOldChoice.ext rfl rfl
   right_inv _ := rfl
 

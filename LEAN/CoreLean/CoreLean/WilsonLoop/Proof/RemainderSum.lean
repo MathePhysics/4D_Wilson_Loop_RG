@@ -35,9 +35,8 @@ The bound `F(c) B ḡ P_q(𝒞)`, of the form of `eq:nonvanishing-quantities`, f
 * `ParameterConstants.TubeSetting.exists_constBound_runBounds_le_perimeterSum_mul_of_le`:
   **[WL] `cor:remainder-sum`**.
 * `ParameterConstants.TubeSetting.exists_constBound_runBounds_le_sq_mul_log`: its form with the
-  rate `ḡ² (1 + log ḡ⁻²)^{6p₀}`, the size of `𝔞̄` in `eq:amplitude-bound`.
-* `ParameterConstants.TubeSetting.exists_constBound_runBounds_le`: the linear form, a rate of
-  `B_E(𝒞)` in `eq:nonvanishing-quantities`.
+  rate `ḡ² (1 + log ḡ⁻²)^{6p₀}`, the size of `𝔞̄` in `eq:amplitude-bound`, a rate of `B_E(𝒞)` in
+  `eq:nonvanishing-quantities`.
 
 ## Implementation notes
 
@@ -338,6 +337,13 @@ namespace ParameterConstants.TubeSetting
 
 variable {L : ℕ} {PC : ParameterConstants L}
 
+/-- The period at step `j` in terms of the period at step `k` ([WL] `lem:cross-wrapping`). -/
+theorem cellNum_eq_cellNum_mul_pow (S : PC.TubeSetting) {j k : ℕ} (hjk : j ≤ k)
+    (hk : k ≤ S.mT + S.k) :
+    S.cubeSystem.cellNum j = S.cubeSystem.cellNum k * L ^ (k - j) := by
+  change 2 * L ^ (S.mT + S.k - j) = 2 * L ^ (S.mT + S.k - k) * L ^ (k - j)
+  rw [mul_assoc, ← pow_add, show S.mT + S.k - k + (k - j) = S.mT + S.k - j by omega]
+
 /-- The lattice of the order `j ≤ j₀` has at least `L^{j₀ - j}` sites per side. -/
 theorem pow_sub_le_cellNum (S : PC.TubeSetting) {j j₀ : ℕ} (hj₀ : j₀ ≤ S.mT + S.k) :
     L ^ (j₀ - j) ≤ S.cubeSystem.cellNum j :=
@@ -369,7 +375,7 @@ theorem isScaled_stepRemainderData (S : PC.TubeSetting) {Λ : ℝ}
       le_margin := by
         have : ((L ^ (j₀ - j) : ℕ) : ℝ) ≤ S.cubeSystem.cellNum j :=
           Nat.cast_le.2 (S.pow_sub_le_cellNum hj₀)
-        simp only [stepRemainderData]
+        simp only [stepRemainderData, Scales.torusMargin]
         push_cast at this
         gcongr
       blockSize_eq := by simp [stepRemainderData, CubeSystem.M]
@@ -487,34 +493,6 @@ theorem exists_constBound_runBounds_le_sq_mul_log (hPC : PC.toConstructionExpone
   refine ⟨(hamp c.params hc.params_le.cτ_eq.symm).2.2, hR.trans ?_⟩
   gcongr
   exact le_mul_of_one_le_right (by positivity) (Real.one_le_rpow (by linarith) hp)
-
-/-- **The rate of `B_E(𝒞)` in [WL] `eq:nonvanishing-quantities`, in the linear form**
-`Σ_{1 ≤ j ≤ n} ε_j(𝒞, T) ≤ F(c) B ḡ P_q(𝒞)`, a corollary of `cor:remainder-sum`
-(`exists_constBound_runBounds_le_perimeterSum_mul_of_le`) and of the linear bound
-`exists_run_amplitudes_le` of the amplitudes.  The quantifiers and the factor `F(c)` are those of
-`exists_constBound_runBounds_le_sq_mul_log`, which has the better power of `ḡ`;
-`eq:nonvanishing-quantities` asks for a function of `ḡ` which tends to `0`. -/
-theorem exists_constBound_runBounds_le (hPC : PC.toConstructionExponents.IsStageZero) {Λ : ℝ}
-    (hΛ : 0 < Λ) (c₁ : DressedRunConstants Λ PC.A₁ PC.p₀) :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ c : DressedRunConstants Λ PC.A₁ PC.p₀, c₁ ≤ c →
-      ∀ (S : PC.TubeSetting) {x : ℕ → ℝ}, S.tube.IsHistory S.K S.k x →
-      ∀ {j₀ : ℕ}, j₀ ≤ S.mT + S.k → ∀ {n : ℕ}, n ≤ S.k → n ≤ j₀ →
-      ∀ E : Ensemble (S.cubeSystem.cellNum j₀) G,
-        (S.runBounds c x E n).constBound ≤
-          c.remainderFactor * (B * S.tube.gbar) * E.perimeterSum := by
-  obtain ⟨A, hA0, hA⟩ := exists_run_amplitudes_le hPC c₁.params.cτ_pos c₁.remainder.cstar_pos
-  obtain ⟨B, hB0, hB⟩ := exists_constBound_runBounds_le_remainderFactor_mul (G := G) hΛ c₁
-  refine ⟨B * A, by positivity, fun c hc S x hx j₀ hj₀ n hn hnj E ↦ ?_⟩
-  have hg := S.tube.gbar_pos
-  refine (hB c hc S x hj₀ hnj E (v := A * S.tube.gbar) (by positivity) fun j hj ↦ ?_).trans_eq
-    (by ring)
-  obtain ⟨hamp, hR⟩ := hA S hx hn j (mem_Icc.1 hj).2
-  rw [hc.remainder_le.cstar_eq] at hR
-  have hu : A * S.ref n ≤ A * S.tube.gbar := by
-    gcongr
-    exact S.tube.ref_le_gbar _
-  have hCρ := c.params.Cρ_nonneg
-  exact ⟨(hamp c.params hc.params_le.cτ_eq.symm).2.trans (by gcongr), hR.trans hu⟩
 
 end ParameterConstants.TubeSetting
 

@@ -82,6 +82,7 @@ def constCurvatureForm (a : ℝ) (x₀ : Site n) :
 
 variable (a : ℝ) (x₀ : Site n) (F : Fin 4 → Fin 4 → Matrix (Fin N) (Fin N) ℂ)
 
+@[simp]
 theorem constCurvatureForm_apply (ν : Fin 4) (x : Site n) :
     constCurvatureForm a x₀ F ν x =
       (2 : ℂ)⁻¹ • ∑ κ, ((a * ((x κ - x₀ κ).valMinAbs : ℝ) : ℝ) : ℂ) • F κ ν :=
@@ -90,7 +91,7 @@ theorem constCurvatureForm_apply (ν : Fin 4) (x : Site n) :
 /-- The affine field vanishes at its centre. -/
 @[simp]
 theorem constCurvatureForm_self (ν : Fin 4) : constCurvatureForm a x₀ F ν x₀ = 0 := by
-  simp [constCurvatureForm_apply]
+  simp
 
 variable {a x₀ F} in
 /-- The affine field of a family of elements of `𝔤` has its values in `𝔤`. -/
@@ -98,7 +99,7 @@ theorem constCurvatureForm_mem_lie {G : GaugeGroup N} (hG : G.LieInput) (hF : �
     (ν : Fin 4) (x : Site n) : constCurvatureForm a x₀ F ν x ∈ G.lie := by
   have h := G.smul_mem_lie ((G.lieSubmodule hG).sum_mem fun κ (_ : κ ∈ univ) ↦
     G.smul_mem_lie (hF κ ν) (a * ((x κ - x₀ κ).valMinAbs : ℝ))) 2⁻¹
-  simpa [constCurvatureForm_apply] using h
+  simpa using h
 
 /-! ### The sum of a cell -/
 

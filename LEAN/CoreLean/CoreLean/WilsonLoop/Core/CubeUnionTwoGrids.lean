@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CollectedFamily
+public import CoreLean.WilsonLoop.Core.ContractedLayers
 
 /-!
 # Unions of cubes in a grid and in a coarser one
@@ -18,6 +19,8 @@ them if `b side_G ≤ a side_g`.
   and `X` is determined by its cubes in `g`.
 * `CubeGrid.cover_refine`, `CubeGrid.IsUnion.refine_cover`: the cubes of `G` with a cube in a union
   of cubes, for unions of cubes of `G`.
+* `CubeGrid.meet_refine`: the cubes of `G` which meet the refinement of a union `X` of its cubes
+  form `X^∼`.
 * `CubeGrid.unionSites_enlargeIter_refine_subset`, `CubeGrid.unionSites_enlargeIter_subset_refine`:
   the comparison of the enlargements.
 
@@ -32,7 +35,7 @@ open Finset
 
 namespace CoreLean.WilsonLoop.CubeGrid
 
-open Cubes
+open Blocks Cubes
 
 variable {n : ℕ} [NeZero n] {g G : CubeGrid n}
 
@@ -62,6 +65,54 @@ theorem cover_refine (h : g.side ∣ G.side) (X : Finset G.Idx) : cover g G (ref
   refine (cover_subset_iff.2 Subset.rfl).antisymm fun Q hQ ↦ ?_
   obtain ⟨c, rfl⟩ := parent_surjective h Q
   exact mem_cover.2 ⟨c, mem_refine.2 hQ, rfl⟩
+
+/-- **The cubes of a coarser grid which meet the refinement of a union of its cubes**: for nested
+grids, `(X^{(g)})' = X^∼`, the cubes of `G` touching a cube of `X` (Core `def:step-regions`, where
+`X'` is the set of the cubes which *meet* `X`, closed cubes).  A cube `Q` touching `P ∈ X` contains
+the cube of `g` at its corner next to `P`, which touches the cube of `g` at the corner of `P` next
+to `Q`.
+
+This is `CubeGrid.meet_cover` (`Core/StepComponentPieces.lean`) for `H = G`, proved here directly
+so that the geometry of two grids does not import the components of a step. -/
+theorem meet_refine (h : g.side ∣ G.side) (X : Finset G.Idx) :
+    meet g G (refine g G X) = enlarge X := by
+  ext Q
+  constructor
+  · intro hQ
+    obtain ⟨q, rfl, c, hc, hcq⟩ := mem_meet.1 hQ
+    exact mem_enlarge.2 ⟨_, mem_refine.1 hc, Touch.parent h hcq⟩
+  · intro hQ
+    obtain ⟨P, hP, hPQ⟩ := mem_enlarge.1 hQ
+    obtain ⟨δ, hδ, rfl⟩ := near_iff_exists_int.1 hPQ
+    obtain ⟨a, ha⟩ := odd_div_side h
+    have hmul : (2 * a + 1) * G.num = g.num := ha ▸ div_side_mul_num h
+    have h1 : ∀ μ, (δ μ).natAbs ≤ 1 := fun μ ↦ by
+      have := hδ μ
+      rw [Nat.cast_one, abs_le] at this
+      omega
+    set c : g.Idx := fun μ ↦ blockCtr (2 * a + 1) (P μ) + ((δ μ * a : ℤ) : ZMod g.num)
+    have hc : parent g G c = P := by
+      refine funext fun μ ↦ ?_
+      rw [parent, ha, ← cd_sub_blockCtr_le_iff_eq hmul (odd_two_mul_add_one a),
+        show (2 * a + 1 - 1) / 2 = a by omega]
+      refine le_of_eq_of_le (congrArg cd (add_sub_cancel_left _ _)) ((cd_intCast_le _).trans ?_)
+      rw [Int.natAbs_mul, Int.natAbs_natCast]
+      exact (Nat.mul_le_mul_right a (h1 μ)).trans_eq (one_mul a)
+    obtain ⟨q, hq, hqc⟩ := (exists_parent_eq_near_iff h (P + fun μ ↦ (δ μ : ZMod G.num)) c 1).2
+      fun μ ↦ by
+        rw [ha, show (2 * a + 1 - 1) / 2 = a by omega, Pi.add_apply, blockCtr_add hmul,
+          blockCtr_eq_intCast hmul (t := δ μ) rfl]
+        have e : c μ - (blockCtr (2 * a + 1) (P μ) +
+            ((((2 * a + 1 : ℕ) : ℤ) * δ μ : ℤ) : ZMod g.num)) =
+            ((-(δ μ * (a + 1)) : ℤ) : ZMod g.num) := by
+          simp only [c]
+          push_cast
+          ring
+        rw [e]
+        refine (cd_intCast_le _).trans ?_
+        rw [Int.natAbs_neg, Int.natAbs_mul]
+        exact (Nat.mul_le_mul_right _ (h1 μ)).trans_eq (by omega)
+    exact mem_meet.2 ⟨q, hq, c, mem_refine.2 (hc ▸ hP), hqc.symm⟩
 
 /-- A union of cubes of the finer grid which is a union of cubes of the coarser one consists of the
 cubes in the cubes of the coarser grid which meet it. -/

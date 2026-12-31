@@ -17,26 +17,35 @@ the terms of two runs is a statement about their labels alone, in two halves:
 
 * every label of run A has a shift among the labels of run B (`StoppingTerms.HasShiftedLabels`):
   the first half of `lem:matched-decomposition`, Supplement `S-lem:matched-terms` at the order `K'`;
-* every label of run B with no large field at the extra step is the shift of a label of run A
-  (`StoppingTerms.HasUnshiftedLabels`): the last sentence of `lem:matched-decomposition`, in
-  contrapositive, **tentatively** (`StoppingTerms.Matching`, Core `lem:relic-reach`(i)).
+  it gives the matching (`StoppingTerms.Matching.ofLabels`);
+* every label of run B with no large field at the scale `e` of run B is the shift of a label of
+  run A (`StoppingTerms.HasUnshiftedLabels A B e`). This is the coverage condition
+  `StoppingTerms.Matching.Covers` for the label version of `lem:matched-decomposition`.
+
+The second half is false at `e = 1` for these labels. A treatment of the second class can erase
+the large field at the extra step while preserving its history in a relic
+(Supplement `S-def:matched-terms`(iii)). For a construction one can take `e` one more than the
+largest depth of the operations of run B (`ZeroCouplingSetting.WLConstruction.hasUnshiftedLabels`).
 
 ## Main definitions
 
-* `StoppingTerms.HasShiftedLabels A B`, `StoppingTerms.HasUnshiftedLabels A B`: the two halves.
+* `StoppingTerms.HasShiftedLabels A B`, `StoppingTerms.HasUnshiftedLabels A B e`: the two halves.
 
 ## Main statements
 
-* `StoppingTerms.Matching.hasShiftedLabels`, `StoppingTerms.Matching.hasUnshiftedLabels`: a
-  matching gives both halves.
-* `StoppingTerms.nonempty_matching_iff`: when the cube system of run B is a shift of that of run A
-  and the labels of each run determine its terms, there is a matching iff both halves hold.
+* `StoppingTerms.Matching.hasShiftedLabels`, `StoppingTerms.Matching.Covers.hasUnshiftedLabels`:
+  a matching gives the first half, and the second when it covers the labels.
+* `StoppingTerms.Matching.ofLabels`, `StoppingTerms.Matching.covers_ofLabels`: when the cube system
+  of run B is a shift of that of run A and the labels of run A determine its terms, the shifts
+  of the labels are a matching, which covers the labels of the second half.
+* `StoppingTerms.exists_covers_iff`: there is a matching which covers the terms without large
+  fields at the scale `e ≥ 1` iff both halves hold.
 
 ## References
 
 * [WL] `sec:matched-decomposition`, `lem:matched-decomposition`.
 * Supplement `S-def:matched-terms`, `S-lem:matched-terms`.
-* Core `lem:relic-reach`.
+* Core `lem:relic-reach`, `lem:operation-gluing`, `thm:r-operation`.
 -/
 
 @[expose] public section
@@ -60,37 +69,44 @@ variable {W W' : ℂ} {L K' : ℕ} (A : StoppingTerms W L K') (B : StoppingTerms
 def HasShiftedLabels : Prop :=
   ∀ ℓ, ∃ ℓ', (A.label ℓ).AgreeShifted (B.label ℓ') ∧ (B.label ℓ').Z 1 = ∅
 
-/-- **Every label of run B with no large field at the extra step is the shift of a label of run
-A** ([WL] `lem:matched-decomposition`, last sentence, in contrapositive: "every other term of run B
-has a component of its region of large fields at the stopping step which contains a region born at
-the shared scale `0`").  **Tentative**: an operation sets `Λ_j ∪ 𝒵` at the scales `j < n`
-(Core `lem:relic-reach`(i)), so that a term of run B whose extra step was not trivial may have
-`Z^B_1 = ∅` at the stopping step (see `StoppingTerms.Matching`). -/
-def HasUnshiftedLabels : Prop :=
-  ∀ ℓ', (B.label ℓ').Z 1 = ∅ → ∃ ℓ, (A.label ℓ).AgreeShifted (B.label ℓ')
+/-- **Every label of run B with no large field at the scale `e` is the shift of a label of
+run A.** In [WL] `lem:matched-decomposition`, every unmatched term has a component at the
+stopping step which "descends from a region born at the shared scale `0`". This is birth by
+descent through relics (Supplement `S-def:matched-terms`(iii)).
+
+The assertion for labels is false at `e = 1` (`StoppingTerms.Matching.Covers`). For a
+construction it holds at `e` one more than the largest depth of run B's operations
+(`ZeroCouplingSetting.WLConstruction.hasUnshiftedLabels`). -/
+def HasUnshiftedLabels (e : ℕ) : Prop :=
+  ∀ ℓ', (B.label ℓ').Z e = ∅ → ∃ ℓ, (A.label ℓ).AgreeShifted (B.label ℓ')
 
 variable {A B}
+
+/-- The second half for a scale gives it for every larger scale (`Label.Z_mono`). -/
+theorem HasUnshiftedLabels.mono {e e' : ℕ} (h : A.HasUnshiftedLabels B e) (he : e ≤ e') :
+    A.HasUnshiftedLabels B e' :=
+  fun ℓ' hℓ' ↦ h ℓ' (Finset.subset_empty.1 (((B.label ℓ').Z_mono he).trans hℓ'.subset))
 
 /-- A matching shifts every label of run A to a label of run B. -/
 theorem Matching.hasShiftedLabels (M : A.Matching B) : A.HasShiftedLabels B :=
   fun ℓ ↦ ⟨M ℓ, M.label_agree ℓ, M.Z_one_eq_empty ℓ⟩
 
-/-- A matching has every label of run B with no large field at the extra step in its range. -/
-theorem Matching.hasUnshiftedLabels (M : A.Matching B) : A.HasUnshiftedLabels B := fun ℓ' h ↦
-  let ⟨ℓ, hℓ⟩ := M.mem_range_of_Z_one_eq_empty ℓ' h
+/-- A matching which covers the terms of run B without large fields at the scale `e` has every
+label of run B without large fields there in its range. -/
+theorem Matching.Covers.hasUnshiftedLabels {M : A.Matching B} {e : ℕ} (h : M.Covers e) :
+    A.HasUnshiftedLabels B e := fun ℓ' h' ↦
+  let ⟨ℓ, hℓ⟩ := h ℓ' h'
   ⟨ℓ, hℓ ▸ M.label_agree ℓ⟩
 
 /-- **The matching of the terms of two runs from their labels** ([WL]
 `lem:matched-decomposition`): if the cube system of run B is a shift of that of run A
-(`lem:shared-parameters`(i)) and the labels of each run determine its terms, the term of run B
-whose label is the shift of the label of a term of run A (`HasShiftedLabels`) is a matching once
-every label of run B with no large field at the extra step is such a shift
-(`HasUnshiftedLabels`).  It is injective because the label of run A is fixed by that of run B
+(`lem:shared-parameters`(i)) and the labels of run A determine its terms, the term of run B whose
+label is the shift of the label of a term of run A (`HasShiftedLabels`) is a matching.  It is
+injective because the label of run A is fixed by that of run B
 (`Label.AgreeShifted.left_unique`), and sends `ℓ₀` to `ℓ₀` because the shift of a label without
 large fields has none (`Label.AgreeShifted.Z_eq_empty`). -/
 def Matching.ofLabels (hC : A.cubeSystem.IsShift B.cubeSystem) (hA : Function.Injective A.label)
-    (hB : Function.Injective B.label) (h : A.HasShiftedLabels B) (h' : A.HasUnshiftedLabels B) :
-    A.Matching B where
+    (h : A.HasShiftedLabels B) : A.Matching B where
   toFun ℓ := (h ℓ).choose
   injective' ℓ₁ ℓ₂ h₁₂ := hA <| Label.AgreeShifted.left_unique hC (h ℓ₁).choose_spec.1 <| by
     simp only at h₁₂
@@ -99,20 +115,29 @@ def Matching.ofLabels (hC : A.cubeSystem.IsShift B.cubeSystem) (hA : Function.In
   map_trivialTerm' := (B.Z_eq_empty_iff _).1 <| (h A.trivialTerm).choose_spec.1.Z_eq_empty
     (h A.trivialTerm).choose_spec.2 ((A.Z_eq_empty_iff _).2 rfl)
   Z_one_eq_empty' ℓ := (h ℓ).choose_spec.2
-  mem_range_of_Z_one_eq_empty' ℓ' h₁ :=
-    let ⟨ℓ, hℓ⟩ := h' ℓ' h₁
-    ⟨ℓ, hB <| (h ℓ).choose_spec.1.right_unique hℓ (h ℓ).choose_spec.2 h₁⟩
 
-/-- **There is a matching of the terms of two runs iff the labels of each run are the shifts of
-those of the other** ([WL] `lem:matched-decomposition`, Supplement `S-lem:matched-terms`), when the
-cube system of run B is a shift of that of run A and the labels of each run determine its terms
-(as for the runs of a construction,
-`ZeroCouplingSetting.WLConstruction.label_stoppingTerms_injective`). -/
-theorem nonempty_matching_iff (hC : A.cubeSystem.IsShift B.cubeSystem)
-    (hA : Function.Injective A.label) (hB : Function.Injective B.label) :
-    Nonempty (A.Matching B) ↔ A.HasShiftedLabels B ∧ A.HasUnshiftedLabels B :=
-  ⟨fun ⟨M⟩ ↦ ⟨M.hasShiftedLabels, M.hasUnshiftedLabels⟩,
-    fun h ↦ ⟨.ofLabels hC hA hB h.1 h.2⟩⟩
+/-- **The matching from the labels covers the labels of the second half** when the labels of run B
+determine its terms: a label of run B without large fields at the scale `e ≥ 1` has none at the
+extra step, and the shift of a label of run A with this property is unique
+(`Label.AgreeShifted.right_unique`). -/
+theorem Matching.covers_ofLabels (hC : A.cubeSystem.IsShift B.cubeSystem)
+    (hA : Function.Injective A.label) (hB : Function.Injective B.label) (h : A.HasShiftedLabels B)
+    {e : ℕ} (he : 1 ≤ e) (h' : A.HasUnshiftedLabels B e) : (Matching.ofLabels hC hA h).Covers e :=
+  fun ℓ' h₁ ↦
+    let ⟨ℓ, hℓ⟩ := h' ℓ' h₁
+    ⟨ℓ, hB <| (h ℓ).choose_spec.1.right_unique hℓ (h ℓ).choose_spec.2
+      (Finset.subset_empty.1 (((B.label ℓ').Z_mono he).trans h₁.subset))⟩
+
+/-- **There is a matching of the terms of two runs which covers the terms of run B without large
+fields at the scale `e ≥ 1` iff the labels of each run are the shifts of those of the other**
+([WL] `lem:matched-decomposition`, Supplement `S-lem:matched-terms`), when the cube system of run B
+is a shift of that of run A and the labels of each run determine its terms (as for the runs of a
+construction, `ZeroCouplingSetting.WLConstruction.label_stoppingTerms_injective`). -/
+theorem exists_covers_iff (hC : A.cubeSystem.IsShift B.cubeSystem)
+    (hA : Function.Injective A.label) (hB : Function.Injective B.label) {e : ℕ} (he : 1 ≤ e) :
+    (∃ M : A.Matching B, M.Covers e) ↔ A.HasShiftedLabels B ∧ A.HasUnshiftedLabels B e :=
+  ⟨fun ⟨M, hM⟩ ↦ ⟨M.hasShiftedLabels, hM.hasUnshiftedLabels⟩,
+    fun h ↦ ⟨.ofLabels hC hA h.1, Matching.covers_ofLabels hC hA hB h.1 he h.2⟩⟩
 
 end StoppingTerms
 

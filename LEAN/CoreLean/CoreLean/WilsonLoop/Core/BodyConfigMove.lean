@@ -25,6 +25,8 @@ Nothing is assumed on `c₂`, `c₃` and the forms but that `c₁` is defined.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.BoundaryParams.IsOfMinimiser.exists_support_labelSeqOn_supportPlus`: the
+  support `𝖻_X ∩ W⁺` of `c₁`.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isSmoothLayerMove_bodyConfig`: the move.
 
 ## References
@@ -45,7 +47,9 @@ namespace CoreLean.WilsonLoop
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-- The support of the label localised to `Y` at the third link. -/
+/-- **The support `Y ∩ W⁺` of the sequence of the label localised to a domain `Y`** (Core,
+`def:chain-pair`(v), `def:support`), in the numbers of `thm:minimiser`: the part in `Y` of the
+support `W⁺` of the label (`BoundaryParams.IsOfMinimiser.minimiserHyp_labelSeqOn`). -/
 theorem BoundaryParams.IsOfMinimiser.exists_support_labelSeqOn_supportPlus
     {C : CubeSystem} {𝔟 : BoundaryParams C G} {K : MinimiserConstants G 𝔟.r C.L}
     (h : 𝔟.IsOfMinimiser K) {n : ℕ} {ℓ : Label C n} {Y : Finset (Site C.size)}
@@ -150,7 +154,8 @@ theorem HasSupportMovedMinimiser.exists_isSmoothLayerMove_bodyConfig [ConnectedS
   obtain rfl := h𝔫.eMc_eq
   have h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
   obtain ⟨W, hW⟩ := h𝔟.exists_support_labelSeqOn_supportPlus (ℓ := ℓ)
-    (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (Label.isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0)))
+    (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi
+      (Label.isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0)))
   have hrad := hcentre.radius_eq
   have hρ₀ : 0 ≤ Kd.Cd * εs := mul_nonneg (zero_le_one.trans Kd.one_le_Cd) hεs
   have hrows (c) := (norm_le_pi_norm _ c).trans (hdef.layerRows_mem.2.trans hrad.le)

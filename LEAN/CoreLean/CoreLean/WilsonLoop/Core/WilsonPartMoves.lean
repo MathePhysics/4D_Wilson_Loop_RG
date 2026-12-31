@@ -258,9 +258,9 @@ theorem HasWilsonPartMoves.areWilsonPartMoves {t : ℝ} (ht : t ≤ 1 / 32) {U�
 
 /-- **A centre of `c₁` exists where its data are regular** (Core, `def:chain-pair`(ii)): let `𝒵` be
 centres of the body at `U`, and `Z` data of a chain over `U` with the data of the label in `X` at
-`U`.  If the regular data of `c₁` for `Z` are regular with the constant `ε_⋆`, then with a
-continuation of their minimal configuration as the field of the chain one gets centres with that of
-`c₁`.  The other centres do not change. -/
+`U`.  If the regular data of `c₁` for `Z` are regular with the constant `ε_⋆`, then with their
+minimal configuration, continued off `𝖻_X ∩ W⁺` by the field of the centre of the label, as the
+field of the chain one gets centres with that of `c₁`.  The other centres do not change. -/
 theorem IsWilsonCentreAt.exists_isWilsonPartCentreAt {r : ℝ} {L : ℕ}
     {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers} {c₉ B₈ ε εs : ℝ}
     {U : GField G C.size} (h : h𝒳.IsWilsonCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε U)

@@ -188,10 +188,10 @@ of the level, with the data `M^{j+1} U` and the constant `ε`.
 step for them, and it lies in `𝔘(ρ) ⊆ 𝔘(B₃ ε)`.  The identity of `thm:small-field-step`(iii) is
 stated for the data of a step with `B₃ ε ≤ c_loc`: with `ε = 2ρ` this is a further upper bound
 for `ρ`. -/
-theorem ZeroCouplingSetting.eventually_exists_stepData_of_mem_chainRegularLevel {L : ℕ}
+theorem ZeroCouplingSetting.eventually_exists_stepData_of_mem_chainRegularLevel_blockRegime {L : ℕ}
     [Nontrivial (LieSpace G.lieInput_of_compactSpace)] {aV0 aV1 B₃ εBF : ℝ}
     (hData : StepDataExist G.lieInput_of_compactSpace L aV0 aV1 B₃ εBF) (hB₃ : 1 ≤ B₃) :
-    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∃ c > (0 : ℝ), ∀ ρ ε : ℝ, 0 ≤ ρ → 2 * ρ ≤ ε →
+    ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ c > (0 : ℝ), ∀ ρ ε : ℝ, 0 ≤ ρ → 2 * ρ ≤ ε →
       ε ≤ c → ∀ (n m j : ℕ) (hj : j ≤ n),
       ∀ U ∈ P.chainRegularLevel n m ρ (j + 1) (Nat.succ_le_succ hj),
       ∃ D : StepData G.lieInput_of_compactSpace (P.levelSeqDom n m j hj) aV0 aV1 B₃ εBF,
@@ -206,7 +206,7 @@ theorem ZeroCouplingSetting.eventually_exists_stepData_of_mem_chainRegularLevel 
   have haV0 : 0 < aV0 := hData.aV0_pos hL.1 (by omega)
   obtain ⟨m₀, c, hc, h⟩ :=
     DomainSeq.IsStepSetting.exists_stepData_of_stepDataExist hData haV0 hB₃0
-  filter_upwards [eventually_le_pow_e G L (L ^ (m₀ + 1))] with P hMc
+  filter_upwards [eventually_le_pow_e_blockRegime G L (L ^ (m₀ + 1))] with P hMc
   have h3 := P.three_le_L
   have he : m₀ + 1 ≤ P.e := (Nat.pow_le_pow_iff_right (by omega : 1 < L)).1 hMc
   have hb := P.K.B₃_pos
@@ -260,6 +260,20 @@ theorem ZeroCouplingSetting.eventually_exists_stepData_of_mem_chainRegularLevel 
     P.K.a₀v_pos.le P.K.a₀v_le_regAvgSmallConst hρε (hε.trans (min_le_left _ _)) hεa
   rw [hUb] at key
   exact key hreg
+
+/-- Restrict the block estimate for Core `def:step-setting` to `regime`. -/
+theorem ZeroCouplingSetting.eventually_exists_stepData_of_mem_chainRegularLevel {L : ℕ}
+    [Nontrivial (LieSpace G.lieInput_of_compactSpace)] {aV0 aV1 B₃ εBF : ℝ}
+    (hData : StepDataExist G.lieInput_of_compactSpace L aV0 aV1 B₃ εBF) (hB₃ : 1 ≤ B₃) :
+    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∃ c > (0 : ℝ), ∀ ρ ε : ℝ, 0 ≤ ρ → 2 * ρ ≤ ε →
+      ε ≤ c → ∀ (n m j : ℕ) (hj : j ≤ n),
+      ∀ U ∈ P.chainRegularLevel n m ρ (j + 1) (Nat.succ_le_succ hj),
+      ∃ D : StepData G.lieInput_of_compactSpace (P.levelSeqDom n m j hj) aV0 aV1 B₃ εBF,
+        D.V = (Data.ofLayer (j + 1) (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1)
+          (Nat.succ_le_succ hj) U)).toLayer (P.levelTorus n m j hj) ∧
+        D.ε₁ = ε ∧ D.U = U.toConfig.cast (P.size_eq_N0_levelSeqDom hj) :=
+  (eventually_exists_stepData_of_mem_chainRegularLevel_blockRegime hData hB₃).filter_mono
+    (regime_le_blockRegime G L)
 
 end WilsonLoop
 

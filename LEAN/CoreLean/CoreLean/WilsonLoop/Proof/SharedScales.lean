@@ -13,11 +13,11 @@ of the step `k` of run A.  Matched terms have the same labels at the shared scal
 (Supplement `S-lem:matched-terms`, `Label.AgreeShifted`, `Core/LabelShift.lean`), and the extra
 step of run B is trivial on them, `Z^B_1 = ∅`.
 
-This file shows that each of two such labels determines the other, and that their birth scales
-(Supplement `S-def:matched-terms`(iii), `Label.birthScale`) and their young labels ([WL]
-`eq:young-old`, `Label.IsYoung`) agree, the scales of run B being shifted by one: the history of a
-component of run A is, shifted by one scale, the history of the corresponding part of the region of
-run B.
+Each of two such labels determines the other. The birth scales read from the labels
+(`Label.birthScale`) and their tests for young pairs ([WL] `eq:young-old`, `Label.IsYoung`)
+agree after shifting run B's scales by one. The comparison uses the regions recorded in
+the labels. Supplement `S-def:matched-terms`(iii) also follows the history through relics
+of the second class, which can retain an earlier birth.
 
 ## Main statements
 
@@ -79,10 +79,10 @@ end Components
 
 variable {C C' : CubeSystem} {ord : ℕ} {ℓA : Label C ord} {ℓB : Label C' (ord + 1)}
 
-/-- **The birth scale at the shared scales** (Supplement `S-def:matched-terms`(iii)): if the
-extra step of run B is trivial, `Z^B_1 = ∅`, the preimage under the blocking of a nonempty set of
-sites of run A is born one scale later in run B, at the same shared scale.  It is to be used in the
-comparison of the young pairs ([WL] `thm:lf-comparison` and `sec:cauchy-proof`,
+/-- **Birth scales read from the two labels** ([WL] `eq:young-old`). If `Z^B_1 = ∅`,
+the preimage of a nonempty set of sites under blocking is born one scale later in run B,
+at the same shared scale as in run A. This is used in the comparison of young pairs
+([WL] `thm:lf-comparison` and `sec:cauchy-proof`,
 `StoppingTerms.Matching.YoungPairBound`), where the history volumes and the attached weights of
 matched components are compared scale by scale. -/
 theorem AgreeShifted.birthScale_blockPreimage (h : ℓA.AgreeShifted ℓB) (hC : C.IsShift C')

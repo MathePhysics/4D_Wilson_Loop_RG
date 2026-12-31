@@ -26,6 +26,9 @@ a rate, and forms the quantities of the stopping step whose `B_E(𝒞)` is such 
 ## Main statements
 
 * `Ensemble.repConst_data`, `Ensemble.perimeterSum_data`.
+* `RGConstruction.StoppingQuantities.ofRates_remainderSum`,
+  `RGConstruction.StoppingQuantities.ofRates_insertionTotal`: `B_E(𝒞)` and `I(𝒞)` of the
+  quantities.
 * `isStoppingRate_logPowerRate`: a monotone factor and `B |ḡ^k (1 + log ḡ⁻²)^p|` are a factor and
   a rate.
 
@@ -134,6 +137,7 @@ variable [CompactSpace G.carrier] {L : ℕ} [NeZero L] {rg : RGConstruction G L}
 `I(𝒞) = F_I(c_𝒞) h_I(ḡ) P_q(𝒞) + 2 B_E(𝒞)`, the rate `h_y` of the leading words with its threshold
 `m_G`, and no bound of the terms with large fields (`δ̄_LF = 0`).  The number `2 B_E(𝒞)` in `I(𝒞)`
 is that of `ZeroCouplingSetting.WLConstruction.HasTrivialTermBounds`. -/
+@[simps remainderSum insertionTotal]
 def ofRates {FE hE FI hI hy : ℝ → ℝ} (HE : IsStoppingRate FE hE) (HI : IsStoppingRate FI hI)
     (hy_nonneg : ∀ g, 0 ≤ hy g) (hy_tendsto : Tendsto hy (𝓝[>] 0) (𝓝 0)) {mG : ℝ} (hmG : 0 < mG) :
     rg.StoppingQuantities Λstar mT q where

@@ -185,6 +185,7 @@ public import CoreLean.WilsonLoop.Core.LayerLiftTrivial
 public import CoreLean.WilsonLoop.Core.LinearisedMoveAverages
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRestriction
+public import CoreLean.WilsonLoop.Core.WilsonLocalReal
 public import CoreLean.WilsonLoop.Core.LocalReference
 public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains

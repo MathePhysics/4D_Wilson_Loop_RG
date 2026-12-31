@@ -1,10 +1,15 @@
 module
 
 public import CoreLean.NearActionAnalytic
+public import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
 public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.EvaluationRoots
+public import CoreLean.WilsonLoop.Core.FormPullback
 public import CoreLean.WilsonLoop.Core.PairCurrentAnalytic
+public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 public import CoreLean.WilsonLoop.Core.SpaceStabilityII
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
 
 /-!
 # The pairs of small fields lie in the spaces of pairs — Core `lem:cell-energy`
@@ -30,9 +35,15 @@ everything, also on the torus and the scale.
   pairs** for small `A` with values in `𝔤^c`.
 * `eventually_ofCurrent_zoneE_mem_pairSpace`: the pairs of the minimal configurations of a chart
   lie in the space for data near the trivial data.
-* `RegularFamily.IsRegular.analyticAt_term_expMul`,
-  `RegularFamily.IsRegular.analyticAt_cellSum_expMul`: the terms and the sum of a cell are
-  holomorphic at `s = 0` along the line `s ↦ e^{i a₀ s A}`.
+* `eventually_ofCurrent_act_zoneE_mem_pairSpace`: the same for their images under the symmetries of
+  the lattice.
+* `RegularFamily.IsRegular.analyticAt_term_expMul_comp`,
+  `RegularFamily.IsRegular.analyticAt_cellSum_expMul_comp`: the terms and the sum of a cell are
+  holomorphic at `e^{i a₀ A(w)}` for a holomorphic family `A` of small fields of finitely many
+  complex variables; `RegularFamily.IsRegular.analyticAt_term_expMul`,
+  `RegularFamily.IsRegular.analyticAt_cellSum_expMul` are the lines `s ↦ e^{i a₀ s A}`.
+* `RegularFamily.IsRegular.cellEnergy_eq_iteratedDeriv`: the energy of a cell is the second
+  derivative in the complex parameter.
 
 ## References
 
@@ -157,18 +168,34 @@ theorem eventually_ofCurrent_expMul_mem_pairSpace (hP₀ : P₀.Good)
   exact pairSpace_mono (min_le_left _ _) (min_le_left _ _) (min_le_left _ _) <|
     H P rfl hP hL hj X h₀.le h₁.le (min_le_right _ _) (min_le_right _ _) hAl hA
 
-/-- **The pairs of the minimal configurations lie in the spaces of pairs near the trivial data**
-(Core `lem:cell-energy`, "The kernel of the cell"; `prop:near-derivatives`(v)): for a chart of
-the minimal configurations of a sequence and `B` near `0` with values in `𝔤^c`, the pair of
-`U_j(e^{iB})` on `X` lies in `𝔘^c_j(X; α₀, α₁)`. -/
-theorem eventually_ofCurrent_zoneE_mem_pairSpace (hP₀ : P₀.Good)
+omit [NeZero N] in
+/-- **The image of `e^{iaA}` under a symmetry of the lattice is `e^{i a hA}`**, with the action
+`LatticeSymm.fieldEquiv` on the fields. -/
+theorem LatticeSymm.act_inv_expMul_one {n : ℕ} [NeZero n] (h : LatticeSymm n) (a : ℂ)
+    (A : Form1 N n) : AverageHolo.act h⁻¹.bond (expMul a A 1) =
+      expMul a
+        (fun μ x ↦ h.fieldEquiv (Matrix (Fin N) (Fin N) ℂ) (fun b ↦ A b.1 b.2) (μ, x)) 1 := by
+  funext μ x
+  change _ = expU ((Complex.I * a) • h.fieldEquiv (Matrix (Fin N) (Fin N) ℂ) _ (μ, x)) * 1
+  rw [h⁻¹.act_bond_apply _ (μ, x), LatticeSymm.imageBond_inv, LatticeSymm.sign_inv,
+    LatticeSymm.fieldEquiv_apply, LatticeSymm.bondSign]
+  by_cases hs : h.sign (h.perm.symm μ)
+  · simp [expMul, hs]
+  · simp [expMul, hs, expU_neg]
+
+/-- **The images of the minimal configurations under the symmetries of the lattice lie in the spaces
+of pairs near the trivial data** (Core `lem:cell-energy`, "The kernel of the cell"): for a chart of
+the minimal configurations of a sequence, a symmetry `h` of the lattice and `B` near `0` with values
+in `𝔤^c`, the pair of `h⁻¹ U_j(e^{iB})` on `X` lies in `𝔘^c_j(X; α₀, α₁)`.  Near the trivial field
+the spaces contain all small fields, so their covariance is not needed. -/
+theorem eventually_ofCurrent_act_zoneE_mem_pairSpace (hP₀ : P₀.Good)
     (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L) {j : ℕ} (hj : j ≤ C.k)
     {Z : Set (Tor (Lattices.ellT C.seqDom.L C.seqDom.mT))} {m : ℕ} {hm : m ≤ C.seqDom.k}
-    (c : ZoneChart C.seqDom P.setting.pair Z m hm) (X : Finset (Site C.size)) {α₀ α₁ : ℝ}
-    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) :
+    (c : ZoneChart C.seqDom P.setting.pair Z m hm) (h : LatticeSymm C.size)
+    (X : Finset (Site C.size)) {α₀ α₁ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) :
     ∀ᶠ B in 𝓝 (0 : LBond (zoneT C.seqDom P.setting.pair Z m hm) → G.lieCSubmodule P.setting.hG),
-      PairOn.ofCurrent (C.spacing 0 : ℂ) P.setting.hG X
-          ((zoneE c (dataL P.setting.hG _ B)).cast C.size_eq_N0.symm) ∈
+      PairOn.ofCurrent (C.spacing 0 : ℂ) P.setting.hG X (AverageHolo.act h⁻¹.bond
+          ((zoneE c (dataL P.setting.hG _ B)).cast C.size_eq_N0.symm)) ∈
         pairSpace P j X α₀ α₁ α₀ := by
   have hr : 0 < P.setting.consts.C_d * cubeEps C.seqDom P.setting.pair := by
     have := P.setting.consts.one_le_C_d
@@ -187,17 +214,73 @@ theorem eventually_ofCurrent_zoneE_mem_pairSpace (hP₀ : P₀.Good)
     refine tendsto_pi_nhds.2 fun μ ↦ tendsto_pi_nhds.2 fun x ↦ ?_
     simp only [zoneForm, Form1.cast_apply_eq]
     exact tendsto_pi_nhds.1 (tendsto_pi_nhds.1 h μ) _
-  filter_upwards [hlim.eventually
+  -- and so does its image under `h`
+  have hact : Tendsto (fun A : Form1 N C.size ↦ (fun μ x ↦
+      h.fieldEquiv (Matrix (Fin N) (Fin N) ℂ) (fun b ↦ A b.1 b.2) (μ, x) : Form1 N C.size))
+      (𝓝 0) (𝓝 0) := by
+    refine Continuous.tendsto' ?_ _ _ ?_
+    · exact continuous_pi fun μ ↦ continuous_pi fun x ↦ (continuous_apply (μ, x)).comp
+        ((h.fieldEquiv _).continuous.comp (by fun_prop))
+    · funext μ x
+      exact congrFun (map_zero (h.fieldEquiv (Matrix (Fin N) (Fin N) ℂ))) (μ, x)
+  filter_upwards [(hact.comp hlim).eventually
     (eventually_ofCurrent_expMul_mem_pairSpace hP₀ hP hL hj X hα₀ hα₁),
     Metric.ball_mem_nhds 0 hr] with B hB hBr
-  rw [ofCurrent_zoneE_eq_trivial_move, PairOn.trivial_move_eq_ofCurrent]
-  exact hB fun μ x ↦ zoneForm_mem_lieC c (B := dataL P.setting.hG _ B) (fun b ↦ (B b).2)
-    ((norm_dataL P.setting.hG _ B).trans_lt (by simpa using hBr)) μ x
+  rw [cast_zoneE_eq_expMul, h.act_inv_expMul_one]
+  refine hB fun μ x ↦ ?_
+  have hmem := zoneForm_mem_lieC c (B := dataL P.setting.hG _ B) (fun b ↦ (B b).2)
+    ((norm_dataL P.setting.hG _ B).trans_lt (by simpa using hBr))
+  simp only [Function.comp_apply, LatticeSymm.fieldEquiv_apply]
+  exact (G.lieCSubmodule P.setting.hG).smul_of_tower_mem _ (hmem _ _)
+
+/-- **The pairs of the minimal configurations lie in the spaces of pairs near the trivial data**
+(Core `lem:cell-energy`, "The kernel of the cell"; `prop:near-derivatives`(v)): for a chart of
+the minimal configurations of a sequence and `B` near `0` with values in `𝔤^c`, the pair of
+`U_j(e^{iB})` on `X` lies in `𝔘^c_j(X; α₀, α₁)`. -/
+theorem eventually_ofCurrent_zoneE_mem_pairSpace (hP₀ : P₀.Good)
+    (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L) {j : ℕ} (hj : j ≤ C.k)
+    {Z : Set (Tor (Lattices.ellT C.seqDom.L C.seqDom.mT))} {m : ℕ} {hm : m ≤ C.seqDom.k}
+    (c : ZoneChart C.seqDom P.setting.pair Z m hm) (X : Finset (Site C.size)) {α₀ α₁ : ℝ}
+    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) :
+    ∀ᶠ B in 𝓝 (0 : LBond (zoneT C.seqDom P.setting.pair Z m hm) → G.lieCSubmodule P.setting.hG),
+      PairOn.ofCurrent (C.spacing 0 : ℂ) P.setting.hG X
+          ((zoneE c (dataL P.setting.hG _ B)).cast C.size_eq_N0.symm) ∈
+        pairSpace P j X α₀ α₁ α₀ := by
+  simpa only [inv_one, LatticeSymm.act_one] using
+    eventually_ofCurrent_act_zoneE_mem_pairSpace hP₀ hP hL hj c 1 X hα₀ hα₁
 
 namespace RegularFamily
 
 variable {j : ℕ} {hj : j ≤ C.k} {E : RegularFamily N (C.pi j hj) (C.cells j hj)}
   {α₀ α₁ E₀ κ : ℝ}
+
+/-- **A regular term is holomorphic at a holomorphic family of small fields** (Core
+`def:regular-terms`(i), `lem:cell-energy`): for a family `w ↦ A w` of fields with values in `𝔤^c`,
+holomorphic at `v` with `A v = 0`, the term at the pair of `e^{i a₀ A w}` is holomorphic at `v`. -/
+theorem IsRegular.analyticAt_term_expMul_comp {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+    [FiniteDimensional ℂ V]
+    (hE : E.IsRegular G (fun X ↦ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀) E₀ κ)
+    (hP₀ : P₀.Good) (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L) (hα₀ : 0 < α₀)
+    (hα₁ : 0 < α₁) {X : Finset (C.pi j hj).Idx} (hX : X ∈ Cubes.domains (C.pi j hj).num)
+    {z : (C.cells j hj).Idx} (hz : z ∈ (C.cells j hj).pointsIn ((C.pi j hj).unionSites X))
+    {A : V → Form1 N C.size} {v : V} (hA : AnalyticAt ℂ A v)
+    (hA₀ : A v = 0) (hmem : ∀ w μ x, A w μ x ∈ G.lieC) :
+    AnalyticAt ℂ (fun w ↦ E X (PairOn.ofCurrent (C.spacing 0 : ℂ) P.setting.hG
+      ((C.pi j hj).unionSites X) (expMul (C.spacing 0 : ℂ) (A w) 1)) z) v := by
+  have hU : ∀ w, ∀ μ x, expMul (C.spacing 0 : ℂ) (A w) 1 μ x ∈ G.complexified := fun w ↦
+    expMul_mem_complexified P.setting.hG (fun _ _ ↦ G.complexified.one_mem) (hmem w)
+  have hlim : Tendsto A (𝓝 v) (𝓝 0) := hA₀ ▸ hA.continuousAt.tendsto
+  have hnear := (hlim.eventually (eventually_ofCurrent_expMul_mem_pairSpace hP₀ hP hL hj
+    ((C.pi j hj).unionSites X) hα₀ hα₁)).and hA.eventually_analyticAt
+  obtain ⟨W, hW, hWo, hWv⟩ := eventually_nhds_iff.1 hnear
+  refine ((hE.holomorphicNear X hX z hz).holomorphicOn.differentiableOn_comp (U := W)
+    (fun w hw ↦ ?_) fun w hw ↦ ⟨(hW w hw).1 (hmem w),
+      PairOn.memComplexified_ofCurrent _ _ (hU w)⟩).analyticAt_of_finiteDimensional
+      (hWo.mem_nhds hWv)
+  have hAw (μ : Fin 4) (x : Site C.size) : AnalyticAt ℂ (fun w ↦ A w μ x) w :=
+    analyticAt_pi_iff.1 (analyticAt_pi_iff.1 (hW w hw).2 μ) x
+  exact (PairOn.analyticAt_toAmbient_ofCurrent _ _ _ (expMul_family_analyticAt _ (fun _ ↦ 1)
+    A (fun _ _ ↦ analyticAt_const) hAw)).differentiableAt.differentiableWithinAt
 
 /-- **A regular term is holomorphic at the trivial field along the line `s ↦ e^{i a₀ s A}`**, for
 a field `A` with values in `𝔤^c` (Core `def:regular-terms`(i), `lem:cell-energy`). -/
@@ -208,23 +291,34 @@ theorem IsRegular.analyticAt_term_expMul
     {z : (C.cells j hj).Idx} (hz : z ∈ (C.cells j hj).pointsIn ((C.pi j hj).unionSites X))
     {A : Form1 N C.size} (hA : ∀ μ x, A μ x ∈ G.lieC) :
     AnalyticAt ℂ (fun s : ℂ ↦ E X (PairOn.ofCurrent (C.spacing 0 : ℂ) P.setting.hG
-      ((C.pi j hj).unionSites X) (expMul (C.spacing 0 : ℂ) (s • A) 1)) z) 0 := by
-  have hsA : ∀ s : ℂ, ∀ μ x, (s • A) μ x ∈ G.lieC := fun s μ x ↦
-    (G.lieCSubmodule P.setting.hG).smul_mem s (hA μ x)
-  have hU : ∀ s : ℂ, ∀ μ x, expMul (C.spacing 0 : ℂ) (s • A) 1 μ x ∈ G.complexified := fun s ↦
-    expMul_mem_complexified P.setting.hG (fun _ _ ↦ G.complexified.one_mem) (hsA s)
-  have hlim : Tendsto (fun s : ℂ ↦ s • A) (𝓝 0) (𝓝 0) := by
-    have h : Continuous fun s : ℂ ↦ s • A := by fun_prop
-    simpa using h.tendsto 0
-  have hmem := (hlim.eventually (eventually_ofCurrent_expMul_mem_pairSpace hP₀ hP hL hj
-    ((C.pi j hj).unionSites X) hα₀ hα₁)).mono fun s hs ↦ hs (hsA s)
-  obtain ⟨V, hV, hVo, hV0⟩ := eventually_nhds_iff.1 hmem
-  refine ((hE.holomorphicNear X hX z hz).holomorphicOn.differentiableOn_comp (U := V)
-    (fun s _ ↦ ?_) fun s hs ↦ ⟨hV s hs, PairOn.memComplexified_ofCurrent _ _ (hU s)⟩).analyticAt
-      (hVo.mem_nhds hV0)
-  exact (PairOn.analyticAt_toAmbient_ofCurrent _ _ _ (expMul_family_analyticAt _ (fun _ ↦ 1)
-    (fun s : ℂ ↦ s • A) (fun _ _ ↦ analyticAt_const)
-    fun μ x ↦ analyticAt_id.smul analyticAt_const)).differentiableAt.differentiableWithinAt
+      ((C.pi j hj).unionSites X) (expMul (C.spacing 0 : ℂ) (s • A) 1)) z) 0 :=
+  hE.analyticAt_term_expMul_comp hP₀ hP hL hα₀ hα₁ hX hz
+    (analyticAt_id.smul analyticAt_const) (zero_smul _ _)
+    fun s μ x ↦ (G.lieCSubmodule P.setting.hG).smul_mem s (hA μ x)
+
+/-- **The sum of a cell is holomorphic at a holomorphic family of small fields** (Core
+`lem:cell-energy`): for a family `w ↦ A w` of fields with values in `𝔤^c`, holomorphic at `v`
+with `A v = 0`, the sum of a cell at `e^{i a₀ A w}` is holomorphic at `v`. -/
+theorem IsRegular.analyticAt_cellSum_expMul_comp {V : Type*} [NormedAddCommGroup V]
+    [NormedSpace ℂ V] [FiniteDimensional ℂ V]
+    (hE : E.IsRegular G (fun X ↦ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀) E₀ κ)
+    (hP₀ : P₀.Good) (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L) (hα₀ : 0 < α₀)
+    (hα₁ : 0 < α₁) (β : ℝ) (Q S : Finset (Site C.size)) {A : V → Form1 N C.size} {v : V}
+    (hA : AnalyticAt ℂ A v) (hA₀ : A v = 0)
+    (hmem : ∀ w μ x, A w μ x ∈ G.lieC) :
+    AnalyticAt ℂ (fun w ↦ E.cellSum (C.spacing 0) P.setting.hG β Q S
+      (expMul (C.spacing 0 : ℂ) (A w) 1)) v := by
+  refine Finset.analyticAt_fun_sum _ fun z _ ↦ AnalyticAt.sub
+    (Finset.analyticAt_fun_sum _ fun X hX ↦ ?_) (analyticAt_const.mul <|
+      Finset.analyticAt_fun_sum _ fun x _ ↦ Finset.analyticAt_fun_sum _ fun μ _ ↦
+        Finset.analyticAt_fun_sum _ fun ν _ ↦ ?_)
+  · obtain ⟨hX, hz, -⟩ := Finset.mem_filter.1 hX
+    exact hE.analyticAt_term_expMul_comp hP₀ hP hL hα₀ hα₁ hX hz hA hA₀ hmem
+  · split_ifs
+    · exact analyticAt_const.mul <| AnalyticAt.comp
+        (g := fun A : Form1 N C.size ↦ actionTerm (expMul (C.spacing 0 : ℂ) A 1) μ ν x)
+        (analyticAt_actionTerm_expMul _ _ _ _ _ _) hA
+    · exact analyticAt_const
 
 /-- **The sum of a cell is holomorphic at the trivial field along the line `s ↦ e^{i a₀ s A}`**
 (Core `lem:cell-energy`): the energy `𝔈_□(F̂)` is the second derivative of a holomorphic
@@ -235,19 +329,27 @@ theorem IsRegular.analyticAt_cellSum_expMul
     (hα₁ : 0 < α₁) (β : ℝ) (Q S : Finset (Site C.size)) {A : Form1 N C.size}
     (hA : ∀ μ x, A μ x ∈ G.lieC) :
     AnalyticAt ℂ (fun s : ℂ ↦ E.cellSum (C.spacing 0) P.setting.hG β Q S
-      (expMul (C.spacing 0 : ℂ) (s • A) 1)) 0 := by
-  refine Finset.analyticAt_fun_sum _ fun z _ ↦ AnalyticAt.sub
-    (Finset.analyticAt_fun_sum _ fun X hX ↦ ?_) (analyticAt_const.mul <|
-      Finset.analyticAt_fun_sum _ fun x _ ↦ Finset.analyticAt_fun_sum _ fun μ _ ↦
-        Finset.analyticAt_fun_sum _ fun ν _ ↦ ?_)
-  · obtain ⟨hX, hz, -⟩ := Finset.mem_filter.1 hX
-    exact hE.analyticAt_term_expMul hP₀ hP hL hα₀ hα₁ hX hz hA
-  · split_ifs
-    · exact analyticAt_const.mul <| AnalyticAt.comp
-        (g := fun A : Form1 N C.size ↦ actionTerm (expMul (C.spacing 0 : ℂ) A 1) μ ν x)
-        (f := fun s : ℂ ↦ s • A) (analyticAt_actionTerm_expMul _ _ _ _ _ _)
-        (analyticAt_id.smul analyticAt_const)
-    · exact analyticAt_const
+      (expMul (C.spacing 0 : ℂ) (s • A) 1)) 0 :=
+  hE.analyticAt_cellSum_expMul_comp hP₀ hP hL hα₀ hα₁ β Q S
+    (analyticAt_id.smul analyticAt_const) (zero_smul _ _)
+    fun s μ x ↦ (G.lieCSubmodule P.setting.hG).smul_mem s (hA μ x)
+
+/-- **The energy of an affine field in a cell is a complex derivative** (Core `lem:cell-energy`,
+`eq:cell-energy`): it is defined with the real parameter `s` of the line `s ↦ e^{i a₀ s L^{F̂}}`,
+and is the second derivative in the complex parameter. -/
+theorem IsRegular.cellEnergy_eq_iteratedDeriv
+    (hE : E.IsRegular G (fun X ↦ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀) E₀ κ)
+    (hP₀ : P₀.Good) (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L) (hα₀ : 0 < α₀)
+    (hα₁ : 0 < α₁) (β : ℝ) (Q S : Finset (Site C.size)) (x₀ : Site C.size)
+    {F : Fin 4 → Fin 4 → Matrix (Fin N) (Fin N) ℂ} (hF : ∀ κ' ν, F κ' ν ∈ G.lie) :
+    E.cellEnergy (C.spacing 0) P.setting.hG β Q S x₀ F =
+      iteratedDeriv 2 (fun s : ℂ ↦ E.cellSum (C.spacing 0) P.setting.hG β Q S
+        (expMul (C.spacing 0 : ℂ) (s • constCurvatureForm (C.spacing 0) x₀ F) 1)) 0 := by
+  have h := hE.analyticAt_cellSum_expMul hP₀ hP hL hα₀ hα₁ β Q S fun μ x ↦
+    GaugeGroup.lie_subset_lieC (constCurvatureForm_mem_lie (a := C.spacing 0) (x₀ := x₀)
+      P.setting.hG hF μ x)
+  rw [← Complex.ofReal_zero] at h
+  rw [cellEnergy, h.contDiffAt.iteratedDeriv_comp_ofReal, Complex.ofReal_zero]
 
 end RegularFamily
 

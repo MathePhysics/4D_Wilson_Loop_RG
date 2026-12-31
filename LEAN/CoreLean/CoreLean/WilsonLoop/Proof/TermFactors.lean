@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.LinkExpansion
-public import CoreLean.WilsonLoop.Proof.PreGroupingTerms
+public import CoreLean.WilsonLoop.Proof.PreGroupingRegrouping
 
 /-!
 # The numerical factors of a term of the step — [WL] `def:groups-of-step`, `prop:regrouping`
@@ -33,9 +33,11 @@ factors of the groups (`PreGroupingTerm.hasSum_regrouping_termFactor_mul`).
   vacuum occurrence is incompatible.
 * `TermConstituent.constituentFactor u v φ s a`, `TermConstituent.termFactor u v φ s`: the
   numerical factor of a constituent in a set of constituents, and the factor of the set.
+* `TermConstituent.numericalFactor` specializes `termFactor` to the vacuum activities and old form.
 
 ## Main statements
 
+* `TermConstituent.vacuumCount_le` bounds the count by nine times the cluster size.
 * `TermConstituent.vacuumCount_sup`: in a merge family, `s(𝒞)` is the same in the union as in the
   group of the carrier.
 * `TermConstituent.termFactor_sup`, `TermConstituent.termFactor_sup_of_isGroupFamily`: **the
@@ -89,7 +91,46 @@ open scoped Classical in
 constituents: the number of its marked polymers with which the cluster `𝒞` is incompatible. -/
 def vacuumCount (s : Finset (TermConstituent γ hk hk'))
     (𝒞 : Multiset (Finset (C.pi (k + 1) hk').Idx)) : ℕ :=
-  #{M ∈ s.toRight | ∃ Z ∈ 𝒞, PolymerGrid.NotSim Z M.polymer}
+  #{M ∈ s.toRight | Cubes.ClusterNotSim 𝒞 M.polymer}
+
+omit [DecidableEq κ] in
+open scoped Classical in
+/-- The vacuum count is the cardinality of the incompatible marked constituents. -/
+theorem vacuumCount_eq_card_filter (s : Finset (TermConstituent γ hk hk'))
+    (𝒞 : Multiset (Finset (C.pi (k + 1) hk').Idx)) :
+    vacuumCount s 𝒞 = #{M ∈ s.toRight | Cubes.ClusterNotSim 𝒞 M.polymer} :=
+  rfl
+
+omit [DecidableEq κ] in
+open _root_.CoreLean.PolymerGrid in
+/-- Distinct admissible marked polymers have distinct witnesses in the closed wall
+neighbourhood of the cluster support ([WL] `lem:group-weight`). -/
+theorem vacuumCount_le
+    {R : TermGroup C γ hk → TermGroup C γ hk → Prop}
+    {s : Finset (TermConstituent γ hk hk')}
+    (hs : (s : Set (TermConstituent γ hk hk')).Pairwise (Admissible R))
+    (Γ : Multiset (Finset (C.pi (k + 1) hk').Idx)) :
+    vacuumCount s Γ ≤ 9 * (Γ.map card).sum := by
+  classical
+  rw [vacuumCount_eq_card_filter]
+  have hcard : #Γ.sup ≤ (Γ.map card).sum := by
+    induction Γ using Multiset.induction_on with
+    | empty => simp
+    | cons Z Γ ih =>
+      rw [Multiset.sup_cons, Multiset.map_cons, Multiset.sum_cons]
+      exact (card_union_le _ _).trans (Nat.add_le_add_left ih _)
+  refine le_trans ?_ ((card_nbhd Γ.sup).trans (Nat.mul_le_mul_left 9 hcard))
+  let U := s.toRight.filter fun M ↦ Cubes.ClusterNotSim Γ M.polymer
+  have witness (M : U) : ∃ c ∈ M.1.polymer, c ∈ nbhd Γ.sup := by
+    obtain ⟨Z, hZ, hi⟩ := (mem_filter.1 M.2).2
+    exact exists_mem_nbhd (notSim_comm.1 (hi.mono (Multiset.le_sup hZ) Subset.rfl))
+  choose c hc hc' using witness
+  refine card_le_card_of_injective (f := fun M : U ↦ ⟨c M, hc' M⟩) ?_
+  intro M M' e
+  have he : c M = c M' := congrArg Subtype.val e
+  exact Subtype.ext (eq_of_not_disjoint_polymer hs
+    (mem_toRight.1 (mem_filter.1 M.2).1) (mem_toRight.1 (mem_filter.1 M'.2).1)
+    (not_disjoint_iff.2 ⟨_, hc M, he.symm ▸ hc M'⟩))
 
 variable {K : Type*} [Field K]
   (u : Finset (Finset (C.pi (k + 1) hk').Idx) × Multiset (Finset (C.pi (k + 1) hk').Idx) → K)
@@ -112,6 +153,15 @@ def constituentFactor (s : Finset (TermConstituent γ hk hk')) : TermConstituent
 the factors of its constituents (`constituentFactor`). -/
 def termFactor (s : Finset (TermConstituent γ hk hk')) : K :=
   ∏ a ∈ s, constituentFactor u v φ s a
+
+/-- Numerical factor of a set of constituents for the vacuum activities `H` at the
+configuration and `R` at the reference data ([WL] `eq:pre-grouping`, `def:groups-of-step`).
+This is for terms without collar occurrences or exterior tensors (`sec:new-region`). -/
+def numericalFactor {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
+    (F : DressedLoopForm t γ (d := d)) {P : Finset (Finset (C.pi (k + 1) hk').Idx)}
+    (H R : P → ℂ) (s : Finset (TermConstituent γ t.label.ord_le hk')) : ℂ :=
+  termFactor (linkFactor (Cubes.clusterWeight P H) (Cubes.clusterWeight P R))
+    (vacuumOccurrenceFactor (Cubes.clusterWeight P R)) F.clusterNumber s
 
 omit [DecidableEq κ] in
 /-- The term without constituents has the factor `1`. -/

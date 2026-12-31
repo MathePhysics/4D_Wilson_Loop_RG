@@ -636,6 +636,43 @@ theorem regime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L) :
     let ⟨P, _, hP⟩ := exists_minimiserThresholds_regime G hL h49 default hi i.2
     ⟨P, hP⟩
 
+variable (G L)
+
+/-- The block sizes tend to infinity with no restriction on the minimiser constants.
+This allows the numbers of a fixed step in [WL] `lem:infinite-volume` (Core
+`thm:minimiser`, `thm:small-field-step`) as the exponent varies. -/
+def blockRegime : Filter (ZeroCouplingSetting G L) :=
+  comap (fun P ↦ L ^ P.e) atTop
+
+/-- Every block bound in [WL] `eq:beta-definition` also holds in the joint regime. -/
+theorem regime_le_blockRegime : regime G L ≤ blockRegime G L :=
+  inf_le_right
+
+/-- The block bounds of [WL] `lem:infinite-volume` form a basis. -/
+theorem hasBasis_blockRegime :
+    (blockRegime G L).HasBasis (fun _ : ℕ ↦ True) fun Mc ↦ {P | Mc ≤ L ^ P.e} :=
+  atTop_basis.comap _
+
+variable {G L}
+
+/-- Uniformity in the minimiser constants in [WL] `lem:infinite-volume`. -/
+theorem eventually_blockRegime_iff {Q : ZeroCouplingSetting G L → Prop} :
+    (∀ᶠ P in blockRegime G L, Q P) ↔ ∃ Mc : ℕ, ∀ P : ZeroCouplingSetting G L, Mc ≤ L ^ P.e → Q P :=
+  (hasBasis_blockRegime G L).eventually_iff.trans
+    ⟨fun ⟨Mc, _, h⟩ ↦ ⟨Mc, fun _ h' ↦ h h'⟩, fun ⟨Mc, h⟩ ↦ ⟨Mc, trivial, fun P h' ↦ h P h'⟩⟩
+
+variable (G L) in
+/-- Any fixed block bound eventually holds in the chain of [WL] `eq:beta-definition`. -/
+theorem eventually_le_pow_e_blockRegime (Mc : ℕ) : ∀ᶠ P in blockRegime G L, Mc ≤ L ^ P.e :=
+  eventually_blockRegime_iff.2 ⟨Mc, fun _ h ↦ h⟩
+
+variable (G) in
+/-- Arbitrarily large blocks exist in the chain of [WL] `eq:beta-definition`. -/
+theorem blockRegime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L) :
+    (blockRegime G L).NeBot := by
+  have := regime_neBot G hL h49
+  exact neBot_of_le (regime_le_blockRegime G L)
+
 /-- **`U_{j+1}(e^{i0}) = 1` at every level of the tori of the chain**
 (Core, `def:polarisation`, `eq:moved-minimiser` at `B = 0` with `U_0 = id`;
 `torusMovedMinimiser_zero`): the sequences of the torus fit the numbers of the setting

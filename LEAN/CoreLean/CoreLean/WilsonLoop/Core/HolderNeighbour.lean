@@ -13,7 +13,8 @@ a pair of sites is counted in the layer of its first site (`def:evaluation-pairs
 
 ## Main statements
 
-* `HolderBoundOn.norm_Ad_val_sub_le`: the Hölder bound for the two ends of a bond.
+* `HolderBoundOn.norm_Ad_val_sub_le_mul_rpow`, `HolderBoundOn.norm_Ad_val_sub_le`: the Hölder bound
+  for the two ends of a bond, with the factor `(1/s)^β` and without it.
 * `SecondEntryForms.IsOfSizeOn.norm_Ad_val_K_sub_le`, `.norm_Ad_val_ψ_sub_le`: its cases for `K` and
   `ψ`, for any configuration.
 * `SecondEntryForms.IsOfSizeOn.sq_mul_norm_K_sub_unit_le`, `.sq_mul_norm_ψ_add_unit_le`:
@@ -40,17 +41,27 @@ open Blocks Transports LatticePaths
 variable {N n : ℕ} [NeZero n]
 
 /-- **The Hölder bound for the two ends of a bond** (Core `eq:holder` at `|x - x'|₁ = 1`): the
-transported difference is at most the constant, for an exponent `β ≥ 0`. -/
+transported difference is at most `c (1/s)^β` at the scale `s ≥ 1`. -/
+theorem HolderBoundOn.norm_Ad_val_sub_le_mul_rpow {U : Config N n} {X T : Finset (Site n)} {s : ℕ}
+    {ι : Type*} {cell : ι → Set (Fin 4 → ℤ)} {f : ι → Form0 N n} {c β : ℝ}
+    (h : HolderBoundOn U X T s cell f c β) (hs : 1 ≤ s) (hn : 2 < n)
+    (i : ι) (b : Bond n) (hb : b.site ∈ T) (hb' : b.plus ∈ X)
+    (hX : ∀ z ∈ boxHull (cell i ∪ (displacement b.site b.plus +ᵥ cell i)), ofs b.site z ∈ X) :
+    ‖Ad (U.val b) (f i b.plus) - f i b.site‖ ≤ c * (1 / s : ℝ) ^ β := by
+  have h1 := d1_site_plus hn b
+  have := h i b.site b.plus [b] hb hb' ⟨⟨rfl, trivial⟩, rfl, by simp [h1]⟩ (by omega) (by omega) hX
+  rwa [Config.hol, List.map_singleton, List.prod_singleton, h1, Nat.cast_one] at this
+
+/-- **The Hölder bound for the two ends of a bond, at any scale**: the transported difference is at
+most the constant, for an exponent `β ≥ 0` (`HolderBoundOn.norm_Ad_val_sub_le_mul_rpow`). -/
 theorem HolderBoundOn.norm_Ad_val_sub_le {U : Config N n} {X T : Finset (Site n)} {s : ℕ}
     {ι : Type*} {cell : ι → Set (Fin 4 → ℤ)} {f : ι → Form0 N n} {c β : ℝ}
     (h : HolderBoundOn U X T s cell f c β) (hβ : 0 ≤ β) (hc : 0 ≤ c) (hs : 1 ≤ s) (hn : 2 < n)
     (i : ι) (b : Bond n) (hb : b.site ∈ T) (hb' : b.plus ∈ X)
     (hX : ∀ z ∈ boxHull (cell i ∪ (displacement b.site b.plus +ᵥ cell i)), ofs b.site z ∈ X) :
     ‖Ad (U.val b) (f i b.plus) - f i b.site‖ ≤ c := by
-  have h1 := d1_site_plus hn b
-  have := h i b.site b.plus [b] hb hb' ⟨⟨rfl, trivial⟩, rfl, by simp [h1]⟩ (by omega) (by omega) hX
-  rw [Config.hol, List.map_singleton, List.prod_singleton, h1, Nat.cast_one] at this
-  refine this.trans (mul_le_of_le_one_right hc (Real.rpow_le_one (by positivity) ?_ hβ))
+  refine (h.norm_Ad_val_sub_le_mul_rpow hs hn i b hb hb' hX).trans
+    (mul_le_of_le_one_right hc (Real.rpow_le_one (by positivity) ?_ hβ))
   exact div_le_one_of_le₀ (by exact_mod_cast hs) (by positivity)
 
 /-- The plaquette `p_{μν}(x)` lies in `X`, if its cell at `x` does. -/

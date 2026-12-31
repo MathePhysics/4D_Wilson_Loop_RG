@@ -16,7 +16,8 @@ running couplings and step coefficients.
 
 * `CoreLean.WilsonLoop.StoppingCouplingBound`: a positive nonincreasing bound `γ_♯(c)` on the
   coupling of the stopping scale, with the pointwise order, minimum and maximum, and the constant
-  bounds `StoppingCouplingBound.const`.
+  bounds `StoppingCouplingBound.const`; `StoppingCouplingBound.exists_forall_of_eventually_nhdsGT`
+  makes one from a condition which holds at small couplings.
 * `CoreLean.WilsonLoop.Parameters`: the constants `M = L^m`, `r`, `b ≤ b'`, `C_W`, `γ₀`, and
   the bound `γ_♯` on the coupling of the stopping scale.
 * `CoreLean.WilsonLoop.Parameters.constants`: the constants of Theorem 1.5.
@@ -146,6 +147,28 @@ theorem inf_apply (γs γs' : StoppingCouplingBound) (c : ℝ) : (γs ⊓ γs') 
 
 theorem sup_apply (γs γs' : StoppingCouplingBound) (c : ℝ) : (γs ⊔ γs') c = γs c ⊔ γs' c :=
   rfl
+
+/-! ### A bound from a condition at small couplings -/
+
+open Filter Topology in
+/-- **A bound below which a condition holds** ([WL] `sec:cauchy-proof`: the requirements of the
+second kind "hold for `γ_q` small, depending on `c`"): for a condition `p c g` on the couplings
+`g > 0` which holds at all small couplings for every `c ≥ 0`, and which weakens as `c` decreases,
+there is a bound `γ_♯` such that `p c g` holds at every `c ≥ 0` and every `0 < g ≤ γ_♯(c)`.
+The bound at `c` is the least of the thresholds of the integers up to `⌈c⌉`, hence nonincreasing. -/
+theorem exists_forall_of_eventually_nhdsGT {p : ℝ → ℝ → Prop}
+    (hanti : ∀ c c', 0 ≤ c → c ≤ c' → ∀ g, 0 < g → p c' g → p c g)
+    (hev : ∀ c, 0 ≤ c → ∀ᶠ g in 𝓝[>] 0, p c g) :
+    ∃ γs : StoppingCouplingBound, ∀ c, 0 ≤ c → ∀ g, 0 < g → g ≤ γs c → p c g := by
+  have hδ (n : ℕ) : ∃ δ : ℝ, 0 < δ ∧ ∀ g, 0 < g → g ≤ δ → p n g := by
+    obtain ⟨u, hu, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 (hev n n.cast_nonneg)
+    exact ⟨u / 2, half_pos hu, fun g hg hgδ ↦ hsub ⟨hg, by linarith⟩⟩
+  choose δ hδpos hδ using hδ
+  set f : ℝ → ℝ := fun c ↦ (Finset.range (⌈c⌉₊ + 1)).inf' Finset.nonempty_range_add_one δ
+  refine ⟨⟨f, fun c _ ↦ (Finset.lt_inf'_iff _).2 fun n _ ↦ hδpos n, fun c _ c' _ hcc' ↦
+    Finset.inf'_mono _ (Finset.range_subset_range.2 (by gcongr)) _⟩,
+    fun c hc g hg hgc ↦ hanti c _ hc (Nat.le_ceil c) g hg (hδ _ g hg (hgc.trans ?_))⟩
+  exact Finset.inf'_le _ (Finset.self_mem_range_succ _)
 
 end StoppingCouplingBound
 

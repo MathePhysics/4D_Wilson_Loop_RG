@@ -439,7 +439,7 @@ theorem MinimiserConstants.exists_isRealBodyChain {r : ℝ} (hr : G.IsLogRadius 
   have E₃ := h𝔟.minimiserHyp_newSeqOn hK h𝒳 hL (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 3))
   have E₂ := h𝔟.minimiserHyp_newSeqOn hK h𝒳 hL (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 2))
   have E₁ := h𝔟.minimiserHyp_outerSeqOn hK h𝒳 hL (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 1))
-  have E₀ := h𝔟.minimiserHyp_labelSeqOn (ℓ := ℓ) hK
+  have E₀ := h𝔟.minimiserHyp_labelSeqOn hK (ℓ := ℓ)
     (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi
       (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0)))
   -- the sets `𝖻_X^{∼k} ∖ X^{∼-2}` lie in the last domains
@@ -512,7 +512,8 @@ theorem MinimiserConstants.exists_isRealBodyChain {r : ℝ} (hr : G.IsLogRadius 
       h𝒳.bodyData hL 𝔫 R s X 𝒵 f F.toConfig H₁ H₂ H₃ i b.1 b.2 = V₁ i b.1 b.2 := by
     have hbW := Scales.bondsWithin_mono (subset_inter sdiff_subset
       (((h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)).trans
-        (ℓ.Ω_self_subset_supportPlus (Nat.one_le_of_lt (h𝒳 X hX).oldOrder_lt)))) hbT
+        ((ℓ.toDomainSeq.Ω_anti (Nat.one_le_of_lt (h𝒳 X hX).oldOrder_lt)).trans
+          ℓ.hasCollar_supportPlus.Ω_one_subset))) hbT
     obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbW
     exact (Heq rfl hmT E₀.toMinimiserUniquenessHyp E₀.hasCollar hs₁.1.2 hempty₀ hZ.third
       hZ.bound_nonneg hs₂.1.2 hs₃.1.2 hl.third (hW.body_eq.mono inter_subset_left)

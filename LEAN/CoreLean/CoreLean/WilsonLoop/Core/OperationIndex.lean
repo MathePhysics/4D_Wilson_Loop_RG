@@ -19,6 +19,8 @@ first class, and its orientation `r_X`.
 * `CoreLean.WilsonLoop.Label.operationAnswers`: the answers of a component for a choice.
 * `CoreLean.WilsonLoop.Density.OperationMarks`: the marks of an operation joined to the marks of the
   indices; `Density.HistoryMark`: marks which carry those of the steps and of the operations.
+* `Density.OperationMarks.PlainAt`, `Density.OperationMarks.PlainOn`: indices without marks of an
+  operation at the order `n`, or at the orders in a set.
 * `CoreLean.WilsonLoop.Label.operationIndex`: the index of the new term.
 
 ## Main statements
@@ -185,6 +187,19 @@ index of a term of a fresh density of the order `n`. -/
 def Density.OperationMarks.PlainAt {C : CubeSystem} {n : ℕ} {hn : n ≤ C.k} {A : Type} {a₀ : A}
     (m : OperationMarks A a₀) (𝔥 : C.HistorySlot n hn → A) : Prop :=
   ∀ q : C.HistorySlot n hn, (q.1 : ℕ) + 1 = n → 𝔥 q ∈ m.plain
+
+/-- **An index without marks of an operation at the orders in `O`** (Core, `def:local-density`):
+the operations of these orders have neither treated nor left a component of the term.  At `O = {n}`
+it is `PlainAt` (`plainOn_singleton_iff`). -/
+def Density.OperationMarks.PlainOn {C : CubeSystem} {n : ℕ} {hn : n ≤ C.k} {A : Type} {a₀ : A}
+    (m : OperationMarks A a₀) (O : Set ℕ) (𝔥 : C.HistorySlot n hn → A) : Prop :=
+  ∀ q : C.HistorySlot n hn, (q.1 : ℕ) + 1 ∈ O → 𝔥 q ∈ m.plain
+
+/-- An index is without marks of an operation at the order `n` alone iff it is `PlainAt`. -/
+theorem Density.OperationMarks.plainOn_singleton_iff {C : CubeSystem} {n : ℕ} {hn : n ≤ C.k}
+    {A : Type} {a₀ : A} {m : OperationMarks A a₀} {𝔥 : C.HistorySlot n hn → A} :
+    m.PlainOn {n} 𝔥 ↔ m.PlainAt 𝔥 :=
+  Iff.rfl
 
 namespace Label
 

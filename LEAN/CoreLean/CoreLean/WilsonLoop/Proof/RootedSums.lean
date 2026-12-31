@@ -2,6 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.Proof.CubeSets
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.ENNRealFiberwise
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Exp
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Indicator
 
 /-!
 # The rooted sums of the member vertices
@@ -48,6 +50,8 @@ at most `6 Λ L M (t + 3)⁵` (`IsStepLoops.card_traversalsMeetingSites_le` of
   and weights bounded at the traversals.
 * `DressedLoopForm.IsDressed.tsum_stepNorm_cubeSet_le`,
   `DressedLoopForm.IsDressed.tsum_productionSize_cubeSet_le`: [WL] `prop:rooted-sums`(i).
+* `DressedLoopForm.supWeight_le_oldSum`, `DressedLoopForm.stepNorm_ne_top`: every group of the
+  term contributes to `𝖤_k`, so that a finite `𝖤_k` bounds its norm.
 * `CoreLean.WilsonLoop.TermGroup.four_mul_cubeSize_add_le`: [WL] `eq:member-share`.
 * `DressedLoopForm.IsDressed.tsum_memberWeight_cubeSet_le`: [WL] `prop:rooted-sums`(ii), from (i)
   and `lem:cube-set-sizes`(i).
@@ -56,9 +60,12 @@ at most `6 Λ L M (t + 3)⁵` (`IsStepLoops.card_traversalsMeetingSites_le` of
 
 [WL] writes `Λ̄` for the largest chord–arc constant of the loops and `Λ_*` for the bound of the
 construction, with `Λ̄ u_⋆ ≥ Λ_*`.  Here the loops are read with the chord–arc bound `Λ` of the
-constants of the class (`IsStepLoops … Λ …`), so that `Λ̄ = Λ_* = Λ`, and `u_⋆ = 1` by the
-definition of the size (`InsertionGroup.size`); then `c_r = ν / (11664 Λ)` is half the extent rate
-`ν_e = ν / (2 C_box Λ)`.
+constants of the class (`IsStepLoops … Λ …`), so that `Λ̄ = Λ_* = Λ`.  The unit constant `u_⋆` is a
+parameter `ustar ≥ 1` of the statements about groups, which assume
+`#_j(X_W) + n_j(W)/M ≤ u_⋆ σ(W)` for the size `σ(W)` of the group (`TaggedGroup.size`); the
+statements about the class take [WL]'s `u_⋆ = unitConstant Λ` of the clause
+`DressedLoopForm.IsDressed.geomSize_le`.  Then `c_r = ν / (11664 Λ u_⋆)` is at most half the
+extent rate `ν_e = ν / (2 C_box Λ)`, with equality at `u_⋆ = 1`.
 
 ## References
 
@@ -78,64 +85,72 @@ namespace CoreLean.WilsonLoop
 /-! ### The constants of the count -/
 
 /-- **The rate of the rooted sums** `c_r = ν / (11664 Λ̄ u_⋆)` ([WL] `eq:count-constants`), with
-`u_⋆ = 1` and `Λ̄ = Λ`. -/
-def rootRate (ν Λ : ℝ) : ℝ := ν / (11664 * Λ)
+`Λ̄ = Λ` and the unit constant `u_⋆ = ustar`. -/
+def rootRate (ν Λ ustar : ℝ) : ℝ := ν / (11664 * Λ * ustar)
 
-/-- **The count of the traversals near a cube** ([WL] `eq:count-constants`), with `u_⋆ = 1` and
-`Λ̄ = Λ`: `K_box = 6 Λ̄ L M Σ_{t ≥ 0} (t + 3)⁵ e^{-c_r (t - 2Λ̄)_+}`. -/
-def boxCount (ν Λ : ℝ) (L M : ℕ) : ℝ :=
-  6 * Λ * L * M * ∑' t : ℕ, ((t : ℝ) + 3) ^ 5 * Real.exp (-(rootRate ν Λ * max ((t : ℝ) - 2 * Λ) 0))
+/-- **The count of the traversals near a cube** ([WL] `eq:count-constants`), with `Λ̄ = Λ` and
+`u_⋆ = ustar`: `K_box = 6 Λ̄ L M Σ_{t ≥ 0} (t + 3)⁵ e^{-c_r (t - 2Λ̄)_+}`. -/
+def boxCount (ν Λ ustar : ℝ) (L M : ℕ) : ℝ :=
+  6 * Λ * L * M *
+    ∑' t : ℕ, ((t : ℝ) + 3) ^ 5 * Real.exp (-(rootRate ν Λ ustar * max ((t : ℝ) - 2 * Λ) 0))
 
-/-- `c_r` is half the extent rate `ν_e = ν / (2 C_box Λ)`. -/
-theorem two_mul_rootRate (ν Λ : ℝ) : 2 * rootRate ν Λ = extentRate ν Λ := by
-  rw [rootRate, extentRate, boxConstant]
-  push_cast
-  ring
+/-- `c_r` is at most half the extent rate `ν_e = ν / (2 C_box Λ)`, for `u_⋆ ≥ 1` ([WL], the proof
+of `prop:rooted-sums`(i): `½ ν_e = ν / (11664 Λ_*) ≥ c_r` as `Λ̄ u_⋆ ≥ Λ_*`). -/
+theorem two_mul_rootRate_le {ν Λ ustar : ℝ} (hν : 0 ≤ ν) (hΛ : 0 ≤ Λ) (hu : 1 ≤ ustar) :
+    2 * rootRate ν Λ ustar ≤ extentRate ν Λ := by
+  rcases hΛ.eq_or_lt with rfl | hΛ
+  · simp [rootRate, extentRate]
+  calc 2 * rootRate ν Λ ustar = extentRate ν Λ / ustar := by
+        rw [rootRate, extentRate, boxConstant]
+        push_cast
+        field_simp
+        ring
+    _ ≤ extentRate ν Λ := div_le_self (div_nonneg hν (by positivity)) hu
 
-/-- **The series of `K_box` converges**, for `ν > 0` and `Λ > 0`: its terms are at most
+/-- **The series of `K_box` converges**, for `ν > 0`, `Λ > 0` and `u_⋆ > 0`: its terms are at most
 `e^{c_r (2Λ + 3)} (t + 3)⁵ e^{-c_r (t + 3)}`. -/
-theorem summable_boxCount {ν Λ : ℝ} (hν : 0 < ν) (hΛ : 0 < Λ) :
+theorem summable_boxCount {ν Λ ustar : ℝ} (hν : 0 < ν) (hΛ : 0 < Λ) (hu : 0 < ustar) :
     Summable fun t : ℕ ↦
-      ((t : ℝ) + 3) ^ 5 * Real.exp (-(rootRate ν Λ * max ((t : ℝ) - 2 * Λ) 0)) := by
-  have hr : 0 < rootRate ν Λ := div_pos hν (by positivity)
-  have hs := ((Real.summable_pow_mul_exp_neg_nat_mul 5 hr).comp_injective
-    (add_left_injective 3)).mul_right (Real.exp (rootRate ν Λ * (2 * Λ + 3)))
-  refine hs.of_nonneg_of_le (fun _ ↦ by positivity) fun t ↦ ?_
-  simp only [Function.comp_apply, Nat.cast_add, Nat.cast_ofNat, mul_assoc, ← Real.exp_add]
-  gcongr
-  nlinarith [le_max_left ((t : ℝ) - 2 * Λ) 0]
+      ((t : ℝ) + 3) ^ 5 * Real.exp (-(rootRate ν Λ ustar * max ((t : ℝ) - 2 * Λ) 0)) := by
+  exact Real.summable_pow_mul_exp_neg_mul_max_sub 5 (by norm_num : (0 : ℝ) ≤ 3) (2 * Λ)
+    (div_pos hν (by positivity))
 
 /-- `K_box ≥ 0`, for `Λ ≥ 0`. -/
-theorem boxCount_nonneg (ν : ℝ) {Λ : ℝ} (hΛ : 0 ≤ Λ) (L M : ℕ) : 0 ≤ boxCount ν Λ L M :=
+theorem boxCount_nonneg (ν : ℝ) {Λ : ℝ} (hΛ : 0 ≤ Λ) (ustar : ℝ) (L M : ℕ) :
+    0 ≤ boxCount ν Λ ustar L M :=
   mul_nonneg (by positivity) (tsum_nonneg fun _ ↦ by positivity)
 
 /-- **The weights of the size and of the extent pay for the distance** ([WL] `prop:rooted-sums`(i),
-its proof): if `t ≤ max (e + 1, 2 Λ (σ + 1))`, then `c_r (t - 2 Λ)_+ + (ν/16) σ ≤ λ_c ν σ + ν_e e`,
-for `ν > 0`, `Λ ≥ 1/2` and `σ, e ≥ 0`.  In the first case `(t - 2 Λ)_+ ≤ e` and `c_r = ν_e / 2`;
-in the second `(t - 2 Λ)_+ ≤ 2 Λ σ` and `2 Λ c_r = ν / 5832`, with `1/16 + 1/5832 ≤ λ_c`. -/
-theorem rootRate_mul_add_le {ν Λ σ e t : ℝ} (hν : 0 < ν) (hΛ : 1 ≤ 2 * Λ) (hσ : 0 ≤ σ)
-    (he : 0 ≤ e) (ht : t ≤ max (e + 1) (2 * Λ * (σ + 1))) :
-    rootRate ν Λ * max (t - 2 * Λ) 0 + ν / 16 * σ ≤
+its proof): if `t ≤ max (e + 1, 2 Λ (u_⋆ σ + 1))`, then
+`c_r (t - 2 Λ)_+ + (ν/16) σ ≤ λ_c ν σ + ν_e e`, for `ν > 0`, `Λ ≥ 1/2`, `u_⋆ ≥ 1` and `σ, e ≥ 0`.
+In the first case `(t - 2 Λ)_+ ≤ e` and `c_r ≤ ν_e / 2`; in the second `(t - 2 Λ)_+ ≤ 2 Λ u_⋆ σ`
+and `2 Λ u_⋆ c_r = ν / 5832`, with `1/16 + 1/5832 ≤ λ_c`. -/
+theorem rootRate_mul_add_le {ν Λ ustar σ e t : ℝ} (hν : 0 < ν) (hΛ : 1 ≤ 2 * Λ) (hu : 1 ≤ ustar)
+    (hσ : 0 ≤ σ) (he : 0 ≤ e) (ht : t ≤ max (e + 1) (2 * Λ * (ustar * σ + 1))) :
+    rootRate ν Λ ustar * max (t - 2 * Λ) 0 + ν / 16 * σ ≤
       supSizeRate * ν * σ + extentRate ν Λ * e := by
   have hΛ0 : 0 < Λ := by linarith
-  have hr : 0 ≤ rootRate ν Λ := (div_pos hν (by positivity)).le
-  have hmax : max (t - 2 * Λ) 0 ≤ e + 2 * Λ * σ := by
+  have hu0 : 0 < ustar := by linarith
+  have hr : 0 ≤ rootRate ν Λ ustar := (div_pos hν (by positivity)).le
+  have huσ : 0 ≤ ustar * σ := by positivity
+  have hmax : max (t - 2 * Λ) 0 ≤ e + 2 * Λ * (ustar * σ) := by
     refine max_le ?_ (by positivity)
     rcases le_max_iff.1 ht with h | h <;> nlinarith
-  have h2Λ : rootRate ν Λ * (2 * Λ) = ν / 5832 := by
+  have h2Λ : rootRate ν Λ ustar * (2 * Λ * ustar) = ν / 5832 := by
     rw [rootRate]
     field_simp
     ring
-  have hext := two_mul_rootRate ν Λ
-  have hre : 0 ≤ rootRate ν Λ * e := mul_nonneg hr he
+  have hext := two_mul_rootRate_le hν.le hΛ0.le hu
+  have hre : 0 ≤ rootRate ν Λ ustar * e := mul_nonneg hr he
   have hνσ : 0 ≤ ν * σ := mul_nonneg hν.le hσ
-  calc rootRate ν Λ * max (t - 2 * Λ) 0 + ν / 16 * σ
-      ≤ rootRate ν Λ * (e + 2 * Λ * σ) + ν / 16 * σ := by gcongr
-    _ = rootRate ν Λ * e + (1 / 5832 + 1 / 16) * (ν * σ) := by
-        rw [mul_add, show rootRate ν Λ * (2 * Λ * σ) = rootRate ν Λ * (2 * Λ) * σ by ring, h2Λ]
+  calc rootRate ν Λ ustar * max (t - 2 * Λ) 0 + ν / 16 * σ
+      ≤ rootRate ν Λ ustar * (e + 2 * Λ * (ustar * σ)) + ν / 16 * σ := by gcongr
+    _ = rootRate ν Λ ustar * e + (1 / 5832 + 1 / 16) * (ν * σ) := by
+        rw [mul_add, show rootRate ν Λ ustar * (2 * Λ * (ustar * σ)) =
+          rootRate ν Λ ustar * (2 * Λ * ustar) * σ by ring, h2Λ]
         ring
     _ ≤ _ := by
-        rw [supSizeRate, ← hext]
+        rw [supSizeRate]
         nlinarith
 
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {Λ : ℝ} {k : ℕ} {t : CoreTerm C G k}
@@ -144,35 +159,42 @@ variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {Λ : ℝ} {k : ℕ} {t :
 
 /-! ### The share of a member vertex -/
 
-/-- **[WL] `eq:member-share`**: for a group `W` of the step `k` with a touch-connected domain,
-`4 ν s(W) + 2 b(W) ≤ 6 ν s(W) ≤ 1/60 + (ν/32) σ(W)`, with `b(W) = ν |K(W)|`, by
-`lem:cube-set-sizes`(i) and the first two conditions of `eq:count-conditions`,
-`ν ≤ 1 / (1.2 · 10⁶ Λ̄)` and `L ≥ 6 · 10⁶ Λ̄ u_⋆`. -/
+/-- **[WL] `eq:member-share`**: for a group `W` of the step `k` with a touch-connected domain and
+`#_j(X_W) + n_j(W)/M ≤ u_⋆ σ(W)`, `4 ν s(W) + 2 b(W) ≤ 6 ν s(W) ≤ 1/60 + (ν/32) σ(W)`, with
+`b(W) = ν |K(W)|`, by `lem:cube-set-sizes`(i) and the first two conditions of
+`eq:count-conditions`, `ν ≤ 1 / (1.2 · 10⁶ Λ̄)` and `L ≥ 6 · 10⁶ Λ̄ u_⋆`. -/
 theorem TermGroup.four_mul_cubeSize_add_le [Finite κ] {hk : k ≤ C.k} (W : TermGroup C γ hk)
     (hk' : k + 1 ≤ C.k) {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
-    (hX : Cubes.IsTouchConn W.2.domain)
-    {ν : ℝ} (hν0 : 0 ≤ ν) (hν : ν ≤ 1 / (1.2 * 10 ^ 6 * Λ)) (hL : 6 * 10 ^ 6 * Λ ≤ C.L) :
+    (hX : Cubes.IsTouchConn W.2.domain) {ustar : ℝ} (hu : 1 ≤ ustar)
+    (hσ : W.2.geomSize C.M ≤ ustar * W.2.size) {ν : ℝ} (hν0 : 0 ≤ ν)
+    (hν : ν ≤ 1 / (1.2 * 10 ^ 6 * Λ))
+    (hL : 6 * 10 ^ 6 * Λ * ustar ≤ C.L) :
     4 * ν * W.cubeSize (C.pi (k + 1) hk') (C.L ^ (k + 1)) Λ +
-        2 * (ν * #(W.cubeSet (C.pi (k + 1) hk') Λ)) ≤ 1 / 60 + ν / 32 * W.2.size C.M := by
+        2 * (ν * #(W.cubeSet (C.pi (k + 1) hk') Λ)) ≤ 1 / 60 + ν / 32 * W.2.size := by
   set g := C.pi (k + 1) hk'
-  set σ := W.2.size C.M
+  set σ := W.2.size
   set s := W.cubeSize g (C.L ^ (k + 1)) Λ
-  have : Nonempty κ := ⟨W.2.loops_nonempty.choose⟩
+  have := W.2.nonempty_index
   have hΛ0 : (0 : ℝ) < Λ := by linarith [hγ.two_le]
-  have hL0 : (0 : ℝ) < C.L := by linarith
-  have hs : s ≤ 3000 * Λ + 3 * 10 ^ 4 * Λ * σ / C.L := W.cubeSize_le hk' hγ hX (by linarith)
+  have hσ0 := W.2.size_pos
+  have hL0 : (0 : ℝ) < C.L := by nlinarith
+  have hs : s ≤ 3000 * Λ + 3 * 10 ^ 4 * Λ * W.2.geomSize C.M / C.L :=
+    W.cubeSize_le hk' hγ hX (by nlinarith)
   have hK : (#(W.cubeSet g Λ) : ℝ) ≤ s := le_add_of_nonneg_right (by positivity)
   have hνΛ : ν * Λ ≤ 1 / (1.2 * 10 ^ 6) := by
     rwa [le_div_iff₀ (by positivity), mul_comm (1.2 * 10 ^ 6 : ℝ), ← mul_assoc,
       ← le_div_iff₀ (by norm_num)] at hν
-  have hΛL : Λ / C.L ≤ 1 / (6 * 10 ^ 6) := by
+  have hΛL : Λ * ustar / C.L ≤ 1 / (6 * 10 ^ 6) := by
     rw [div_le_div_iff₀ hL0 (by norm_num)]
     linarith
-  have hνσ : 0 ≤ ν * σ := mul_nonneg hν0 (by linarith [W.2.one_le_size C.M])
-  have h2 : ν * σ * (Λ / C.L) ≤ ν * σ * (1 / (6 * 10 ^ 6)) := mul_le_mul_of_nonneg_left hΛL hνσ
-  have h1 : ν * s ≤ 3000 * (ν * Λ) + 3 * 10 ^ 4 * (ν * σ * (Λ / C.L)) :=
-    calc ν * s ≤ ν * (3000 * Λ + 3 * 10 ^ 4 * Λ * σ / C.L) := mul_le_mul_of_nonneg_left hs hν0
+  have hνσ : 0 ≤ ν * σ := mul_nonneg hν0 hσ0.le
+  have h2 : ν * σ * (Λ * ustar / C.L) ≤ ν * σ * (1 / (6 * 10 ^ 6)) :=
+    mul_le_mul_of_nonneg_left hΛL hνσ
+  have h1 : ν * s ≤ 3000 * (ν * Λ) + 3 * 10 ^ 4 * (ν * σ * (Λ * ustar / C.L)) :=
+    calc ν * s ≤ ν * (3000 * Λ + 3 * 10 ^ 4 * Λ * (ustar * σ) / C.L) := by
+          gcongr
+          exact hs.trans (by gcongr)
       _ = _ := by ring
   have hK' : ν * #(W.cubeSet g Λ) ≤ ν * s := mul_le_mul_of_nonneg_left hK hν0
   linarith
@@ -295,20 +317,20 @@ its shell `t`, sum to at most `K_box`, since the shell `t` holds at most `6 Λ L
 (`IsStepLoops.card_traversalsMeetingSites_siteNbhd_le`). -/
 theorem IsStepLoops.sum_nearShell_le_boxCount [Fintype κ] [Nonempty κ] (hk' : k + 1 ≤ C.k)
     {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
-    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M)) (hL : 2 ≤ C.L) {ν : ℝ}
-    (hν : 0 < ν) (Δ : (C.pi (k + 1) hk').Idx) (R : ℕ) :
+    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M)) (hL : 2 ≤ C.L) {ν ustar : ℝ}
+    (hν : 0 < ν) (hu : 0 < ustar) (Δ : (C.pi (k + 1) hk').Idx) (R : ℕ) :
     ∑ 𝔫 ∈ traversalsNear γ hk' Δ R, ENNReal.ofReal (Real.exp
-      (-(rootRate ν Λ * max ((nearShell γ hk' Δ 𝔫 : ℝ) - 2 * Λ) 0))) ≤
-        ENNReal.ofReal (boxCount ν Λ C.L C.M) := by
+      (-(rootRate ν Λ ustar * max ((nearShell γ hk' Δ 𝔫 : ℝ) - 2 * Λ) 0))) ≤
+        ENNReal.ofReal (boxCount ν Λ ustar C.L C.M) := by
   have hΛ := hγ.two_le
   set φ : ℕ → ℝ≥0∞ := fun t ↦
-    ENNReal.ofReal (Real.exp (-(rootRate ν Λ * max ((t : ℝ) - 2 * Λ) 0)))
+    ENNReal.ofReal (Real.exp (-(rootRate ν Λ ustar * max ((t : ℝ) - 2 * Λ) 0)))
   refine (sum_comp_le_tsum _ (nearShell γ hk' Δ) φ
     (fun t ↦ #(traversalsNear γ hk' Δ t)) fun t ↦ ?_).trans ?_
   · refine Nat.cast_le.2 (card_le_card fun 𝔫 h𝔫 ↦ ?_)
     obtain ⟨h𝔫R, rfl⟩ := mem_filter.1 h𝔫
     exact Nat.sInf_mem (s := {t | 𝔫 ∈ traversalsNear γ hk' Δ t}) ⟨R, h𝔫R⟩
-  have hsum := summable_boxCount hν (by linarith : (0 : ℝ) < Λ)
+  have hsum := summable_boxCount hν (by linarith : (0 : ℝ) < Λ) hu
   rw [boxCount, ENNReal.ofReal_mul (by positivity),
     ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ by positivity) hsum, ← ENNReal.tsum_mul_left]
   refine tsum_le_tsum fun r ↦ ?_
@@ -316,10 +338,12 @@ theorem IsStepLoops.sum_nearShell_le_boxCount [Fintype κ] [Nonempty κ] (hk' : 
     ← ENNReal.ofReal_mul (by positivity)]
   refine ENNReal.ofReal_le_ofReal ?_
   have hb := IsStepLoops.card_traversalsMeetingSites_siteNbhd_le hk' hγ hL Δ r
-  have he : 0 ≤ Real.exp (-(rootRate ν Λ * max ((r : ℝ) - 2 * Λ) 0)) := (Real.exp_pos _).le
-  calc (#(traversalsNear γ hk' Δ r) : ℝ) * Real.exp (-(rootRate ν Λ * max ((r : ℝ) - 2 * Λ) 0))
+  have he : 0 ≤ Real.exp (-(rootRate ν Λ ustar * max ((r : ℝ) - 2 * Λ) 0)) :=
+    (Real.exp_pos _).le
+  calc (#(traversalsNear γ hk' Δ r) : ℝ) *
+        Real.exp (-(rootRate ν Λ ustar * max ((r : ℝ) - 2 * Λ) 0))
       ≤ 6 * Λ * C.L * C.M * ((r : ℝ) + 3) ^ 5 *
-          Real.exp (-(rootRate ν Λ * max ((r : ℝ) - 2 * Λ) 0)) :=
+          Real.exp (-(rootRate ν Λ ustar * max ((r : ℝ) - 2 * Λ) 0)) :=
         mul_le_mul_of_nonneg_right hb he
     _ = _ := by ring
 
@@ -328,22 +352,23 @@ namespace TermGroup
 open scoped ENNReal
 
 /-- **A group at a cube is charged to a traversal near the cube** ([WL] `prop:rooted-sums`(i), its
-proof): a group `W` of the step `k` at a cube `Δ` of `π_{k+1}`, with a touch-connected domain, has a
-traversal `𝔫` of the step `k` in an interval, near `Δ`, such that the weight of its size and its
-extent pays for the shell `t` of `𝔫`:
+proof): a group `W` of the step `k` at a cube `Δ` of `π_{k+1}`, with a touch-connected domain and
+`#_j(X_W) + n_j(W)/M ≤ u_⋆ σ(W)`, `u_⋆ ≥ 1`, has a traversal `𝔫` of the step `k` in an interval,
+near `Δ`, such that the weight of its size and its extent pays for the shell `t` of `𝔫`:
 `e^{(ν/16) σ(W)} ≤ e^{-c_r (t - 2 Λ)_+} e^{λ_c ν σ(W) + ν_e ext(W)}`.  The traversal is that of
-`exists_traversal_near_of_mem_cubeSet`, within `max(ext(W) M + 1, 2 Λ (σ(W) + 1) M)` of `Δ`, and the
-inequality is `rootRate_mul_add_le`. -/
+`exists_traversal_near_of_mem_cubeSet`, within `max(ext(W) M + 1, 2 Λ (u_⋆ σ(W) + 1) M)` of `Δ`,
+and the inequality is `rootRate_mul_add_le`. -/
 theorem exists_mem_traversalsNear_exp_le [Fintype κ] {hk : k ≤ C.k} (hk' : k + 1 ≤ C.k)
     {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M)) (hL : 81 * Λ ≤ C.L)
-    {ν : ℝ} (hν : 0 < ν) {W : TermGroup C γ hk} (hX : Cubes.IsTouchConn W.2.domain)
+    {ν ustar : ℝ} (hν : 0 < ν) (hu : 1 ≤ ustar) {W : TermGroup C γ hk}
+    (hX : Cubes.IsTouchConn W.2.domain) (hσ : W.2.geomSize C.M ≤ ustar * W.2.size)
     {Δ : (C.pi (k + 1) hk').Idx} (hΔ : Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ) :
     ∃ 𝔫 ∈ traversalsNear γ hk' Δ C.size, 𝔫 ∈ W.2.traversalsAt (C.L ^ k) ∧
-      Real.exp (ν / 16 * W.2.size C.M) ≤
-        Real.exp (-(rootRate ν Λ * max ((nearShell γ hk' Δ 𝔫 : ℝ) - 2 * Λ) 0)) *
-          Real.exp (supSizeRate * ν * W.2.size C.M + extentRate ν Λ * W.extent) := by
-  have : Nonempty κ := ⟨W.2.loops_nonempty.choose⟩
+      Real.exp (ν / 16 * W.2.size) ≤
+        Real.exp (-(rootRate ν Λ ustar * max ((nearShell γ hk' Δ 𝔫 : ℝ) - 2 * Λ) 0)) *
+          Real.exp (supSizeRate * ν * W.2.size + extentRate ν Λ * W.extent) := by
+  have := W.2.nonempty_index
   have hΛ := hγ.two_le
   set U := C.M * C.L ^ k
   have hU : 0 < U := Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
@@ -362,32 +387,34 @@ theorem exists_mem_traversalsNear_exp_le [Fintype κ] {hk : k ≤ C.k} (hk' : k 
     exact Nat.sub_le_sub_right (Nat.mul_le_mul_right _ (by omega)) _
   rw [← Real.exp_add]
   refine Real.exp_le_exp.2 ?_
-  -- the shell of `𝔫` is at most `max(ext(W) + 1, 2 Λ (σ(W) + 1))`
-  have hσ := W.2.one_le_size C.M
+  -- the shell of `𝔫` is at most `max(ext(W) + 1, 2 Λ (u_⋆ σ(W) + 1))`
   have hext : 0 ≤ W.extent := InsertionGroup.extent_nonneg _ _ _
   have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne'
   have hUR : (0 : ℝ) < U := by exact_mod_cast hU
   have hshell : ((nearShell γ hk' Δ 𝔫 : ℕ) : ℝ) ≤
-      max (W.extent + 1) (2 * Λ * (W.2.size C.M + 1)) := by
+      max (W.extent + 1) (2 * Λ * (ustar * W.2.size + 1)) := by
     have h1 : ((nearShell γ hk' Δ 𝔫 : ℕ) : ℝ) ≤ ((d / U : ℕ) : ℝ) := by
       exact_mod_cast Nat.sInf_le hball
     refine h1.trans (Nat.cast_div_le.trans ?_)
     rw [div_le_iff₀ hUR]
     refine hxy.trans ?_
-    have hmax : max (W.extent * C.M + 1) (2 * Λ * (W.2.size C.M + 1) * C.M) ≤
-        C.M * max (W.extent + 1) (2 * Λ * (W.2.size C.M + 1)) := by
+    have hmax : max (W.extent * C.M + 1) (2 * Λ * (W.2.geomSize C.M + 1) * C.M) ≤
+        C.M * max (W.extent + 1) (2 * Λ * (ustar * W.2.size + 1)) := by
       rw [mul_max_of_nonneg _ _ (by positivity)]
-      exact max_le_max (by nlinarith) (by linarith)
-    calc max (W.extent * C.M + 1) (2 * Λ * (W.2.size C.M + 1) * C.M) * C.L ^ k
-        ≤ C.M * max (W.extent + 1) (2 * Λ * (W.2.size C.M + 1)) * C.L ^ k := by gcongr
+      refine max_le_max (by nlinarith) ?_
+      have : 2 * Λ * (W.2.geomSize C.M + 1) ≤ 2 * Λ * (ustar * W.2.size + 1) := by gcongr
+      nlinarith
+    calc max (W.extent * C.M + 1) (2 * Λ * (W.2.geomSize C.M + 1) * C.M) * C.L ^ k
+        ≤ C.M * max (W.extent + 1) (2 * Λ * (ustar * W.2.size + 1)) * C.L ^ k := by gcongr
       _ = _ := by simp only [U]; push_cast; ring
-  linarith [rootRate_mul_add_le hν (by linarith) (by linarith) hext hshell]
+  linarith [rootRate_mul_add_le hν (by linarith) hu W.2.size_nonneg hext hshell]
 
 /-- **[WL] `prop:rooted-sums`(i), from the traversals to the cubes**: for a set `S` of groups of
-the step `k` with touch-connected domains, the loops of the step `k + 1` (`IsStepLoops`, with
-`L ≥ 81 Λ`), weights `u ≥ 0` and `ν > 0`, if at every traversal `𝔫` of the step `k` the groups of
-`S` with `𝔫` in an interval satisfy `Σ_{W ∋ 𝔫} e^{λ_c ν σ(W) + ν_e ext(W)} u(W) ≤ B`, then at every
-cube `Δ` of `π_{k+1}` the groups of `S` at `Δ` satisfy `Σ_{W at Δ} e^{(ν/16) σ(W)} u(W) ≤ K_box B`.
+the step `k` with touch-connected domains and `#_j(X_W) + n_j(W)/M ≤ u_⋆ σ(W)`, `u_⋆ ≥ 1`, the
+loops of the step `k + 1` (`IsStepLoops`, with `L ≥ 81 Λ`), weights `u ≥ 0` and `ν > 0`, if at
+every traversal `𝔫` of the step `k` the groups of `S` with `𝔫` in an interval satisfy
+`Σ_{W ∋ 𝔫} e^{λ_c ν σ(W) + ν_e ext(W)} u(W) ≤ B`, then at every cube `Δ` of `π_{k+1}` the groups
+of `S` at `Δ` satisfy `Σ_{W at Δ} e^{(ν/16) σ(W)} u(W) ≤ K_box B`.
 
 A group at `Δ` is charged to a traversal `𝔫` of the step `k` in one of its intervals, near `Δ`,
 with the weight `e^{-c_r (t - 2 Λ)_+}` of the shell `t` of `𝔫`
@@ -396,55 +423,48 @@ with the weight `e^{-c_r (t - 2 Λ)_+}` of the shell `t` of `𝔫`
 theorem tsum_cubeSet_le [Finite κ] {hk : k ≤ C.k} (hk' : k + 1 ≤ C.k) {m : ℕ} [NeZero m]
     {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M)) (hL : 81 * Λ ≤ C.L)
-    {ν : ℝ} (hν : 0 < ν) {S : Set (TermGroup C γ hk)}
-    (hS : ∀ W ∈ S, Cubes.IsTouchConn W.2.domain) (u : TermGroup C γ hk → ℝ≥0∞) {B : ℝ≥0∞}
+    {ν ustar : ℝ} (hν : 0 < ν) (hu : 1 ≤ ustar) {S : Set (TermGroup C γ hk)}
+    (hS : ∀ W ∈ S, Cubes.IsTouchConn W.2.domain)
+    (hσS : ∀ W ∈ S, W.2.geomSize C.M ≤ ustar * W.2.size) (u : TermGroup C γ hk → ℝ≥0∞)
+    {B : ℝ≥0∞}
     (hB : ∀ 𝔫 : κ × ℕ, ∑' W, {W | W ∈ S ∧ 𝔫 ∈ W.2.traversalsAt (C.L ^ k)}.indicator
-      (fun W ↦ ENNReal.ofReal (Real.exp (supSizeRate * ν * W.2.size C.M +
+      (fun W ↦ ENNReal.ofReal (Real.exp (supSizeRate * ν * W.2.size +
         extentRate ν Λ * W.extent)) * u W) W ≤ B)
     (Δ : (C.pi (k + 1) hk').Idx) :
     ∑' W, {W | W ∈ S ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
-      (fun W ↦ ENNReal.ofReal (Real.exp (ν / 16 * W.2.size C.M)) * u W) W ≤
-        ENNReal.ofReal (boxCount ν Λ C.L C.M) * B := by
+      (fun W ↦ ENNReal.ofReal (Real.exp (ν / 16 * W.2.size)) * u W) W ≤
+        ENNReal.ofReal (boxCount ν Λ ustar C.L C.M) * B := by
   classical
   have := Fintype.ofFinite κ
   -- without loops there are no groups
   rcases isEmpty_or_nonempty κ with hκ | hκ
-  · have : IsEmpty (TermGroup C γ hk) := ⟨fun W ↦ hκ.false W.2.loops_nonempty.choose⟩
-    simp
+  · simp
   have hL2 : 2 ≤ C.L := by
     have : (2 : ℝ) ≤ C.L := by linarith [hγ.two_le]
     exact_mod_cast this
   set V := traversalsNear γ hk' Δ C.size
   set φ : κ × ℕ → ℝ≥0∞ := fun 𝔫 ↦ ENNReal.ofReal (Real.exp
-    (-(rootRate ν Λ * max ((nearShell γ hk' Δ 𝔫 : ℝ) - 2 * Λ) 0)))
+    (-(rootRate ν Λ ustar * max ((nearShell γ hk' Δ 𝔫 : ℝ) - 2 * Λ) 0)))
   set w : TermGroup C γ hk → ℝ≥0∞ := fun W ↦ ENNReal.ofReal (Real.exp (supSizeRate * ν *
-    W.2.size C.M + extentRate ν Λ * W.extent)) * u W
+    W.2.size + extentRate ν Λ * W.extent)) * u W
   set A : κ × ℕ → Set (TermGroup C γ hk) := fun 𝔫 ↦
     {W | W ∈ S ∧ 𝔫 ∈ W.2.traversalsAt (C.L ^ k)}
-  -- each group at `Δ` is charged to a traversal of one of its intervals near `Δ`
-  have hpt : ∀ W, {W | W ∈ S ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
-      (fun W ↦ ENNReal.ofReal (Real.exp (ν / 16 * W.2.size C.M)) * u W) W ≤
-        ∑ 𝔫 ∈ V, φ 𝔫 * (A 𝔫).indicator w W := by
-    intro W
-    by_cases hW : W ∈ {W | W ∈ S ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}
-    swap
-    · rw [Set.indicator_of_notMem hW]
-      exact zero_le
-    rw [Set.indicator_of_mem hW]
-    obtain ⟨𝔫, hV, h𝔫, hle⟩ := exists_mem_traversalsNear_exp_le hk' hγ hL hν (hS W hW.1) hW.2
-    refine le_trans ?_ (single_le_sum (f := fun 𝔫 ↦ φ 𝔫 * (A 𝔫).indicator w W)
-      (fun _ _ ↦ zero_le) hV)
-    rw [Set.indicator_of_mem (show W ∈ A 𝔫 from ⟨hW.1, h𝔫⟩)]
-    simp only [φ, w]
-    rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
-    exact mul_le_mul_left (ENNReal.ofReal_le_ofReal hle) _
-  calc ∑' W, _ ≤ ∑' W, ∑ 𝔫 ∈ V, φ 𝔫 * (A 𝔫).indicator w W := tsum_le_tsum hpt
+  calc ∑' W, {W | W ∈ S ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
+        (fun W ↦ ENNReal.ofReal (Real.exp (ν / 16 * W.2.size)) * u W) W
+      ≤ ∑ 𝔫 ∈ V, ∑' W, (A 𝔫).indicator (fun W ↦ φ 𝔫 * w W) W := by
+        -- each group at `Δ` is charged to a traversal of one of its intervals near `Δ`
+        refine ENNReal.tsum_indicator_le_sum_tsum_indicator fun W hW ↦ ?_
+        obtain ⟨𝔫, hV, h𝔫, hle⟩ := exists_mem_traversalsNear_exp_le hk' hγ hL hν hu (hS W hW.1)
+          (hσS W hW.1) hW.2
+        refine ⟨𝔫, hV, ⟨hW.1, h𝔫⟩, ?_⟩
+        simp only [φ, w]
+        rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
+        exact mul_le_mul_left (ENNReal.ofReal_le_ofReal hle) _
     _ = ∑ 𝔫 ∈ V, φ 𝔫 * ∑' W, (A 𝔫).indicator w W := by
-        rw [Summable.tsum_finsetSum fun _ _ ↦ CompleteLattice.summable]
-        simp_rw [ENNReal.tsum_mul_left]
+        simp_rw [Set.indicator_mul_right _ (fun _ ↦ φ _), ENNReal.tsum_mul_left]
     _ ≤ ∑ 𝔫 ∈ V, φ 𝔫 * B := sum_le_sum fun 𝔫 _ ↦ mul_le_mul' le_rfl (hB 𝔫)
     _ = (∑ 𝔫 ∈ V, φ 𝔫) * B := (sum_mul _ _ _).symm
-    _ ≤ _ := mul_le_mul' (hγ.sum_nearShell_le_boxCount hk' hL2 hν Δ C.size) le_rfl
+    _ ≤ _ := mul_le_mul' (hγ.sum_nearShell_le_boxCount hk' hL2 hν (by linarith) Δ C.size) le_rfl
 
 end TermGroup
 
@@ -465,7 +485,7 @@ theorem deviationGroups_subset_groupsAt (𝔫 : κ × ℕ) : F.deviationGroups �
 /-- **The weighted supremum of a group** `e^{θ(W) + λ_c ν σ(W) + ν_e ext(W)} ‖Y_W‖_{(k)}`, the
 summand of `eq:sup-clause` and of `eq:old-sum`. -/
 def supWeight (c : DressedLoopConstants Λ) (W : TermGroup C γ t.label.ord_le) : ℝ≥0∞ :=
-  ENNReal.ofReal (Real.exp (F.θ W + supSizeRate * c.ν * W.2.size C.M +
+  ENNReal.ofReal (Real.exp (F.θ W + supSizeRate * c.ν * W.2.size +
     extentRate c.ν Λ * W.extent)) * F.stepNorm W
 
 /-- **The old sum** `𝖤_k = sup_𝔫 Σ_{W ∋ 𝔫} e^{θ(W) + λ_c ν σ(W) + ν_e ext(W)} ‖Y_W‖_{(k)}` ([WL]
@@ -478,6 +498,27 @@ theorem tsum_supWeight_le_oldSum (c : DressedLoopConstants Λ) (𝔫 : κ × ℕ
     ∑' W, (F.groupsAt 𝔫).indicator (F.supWeight c) W ≤ F.oldSum c :=
   le_iSup (fun 𝔫 ↦ ∑' W, (F.groupsAt 𝔫).indicator (F.supWeight c) W) 𝔫
 
+/-- **A group of the form contributes to the old sum** `𝖤_k` ([WL] `eq:old-sum`): it has a
+traversal of the step `k` in an interval, and its weighted supremum is one of the summands at that
+traversal. -/
+theorem supWeight_le_oldSum (c : DressedLoopConstants Λ) {W : TermGroup C γ t.label.ord_le}
+    (hW : W ∈ F.groups) : F.supWeight c W ≤ F.oldSum c := by
+  obtain ⟨𝔫, h𝔫⟩ : (W.2.traversalsAt (C.L ^ k)).Nonempty := W.2.places_nonempty.image _
+  calc F.supWeight c W = (F.groupsAt 𝔫).indicator (F.supWeight c) W :=
+        (Set.indicator_of_mem (show W ∈ F.groupsAt 𝔫 from ⟨hW, h𝔫⟩) _).symm
+    _ ≤ ∑' W, (F.groupsAt 𝔫).indicator (F.supWeight c) W := le_tsum _ W
+    _ ≤ F.oldSum c := F.tsum_supWeight_le_oldSum c 𝔫
+
+/-- **A finite old sum bounds the norms of the groups** ([WL] `eq:old-sum`): the norm
+`‖Y_W‖_{(k)}` of a group of the form is finite when `𝖤_k` is. -/
+theorem stepNorm_ne_top {c : DressedLoopConstants Λ} (hE : F.oldSum c ≠ ⊤)
+    {W : TermGroup C γ t.label.ord_le} (hW : W ∈ F.groups) : F.stepNorm W ≠ ⊤ := by
+  have h := ne_top_of_le_ne_top hE (F.supWeight_le_oldSum c hW)
+  rw [supWeight, Ne, ENNReal.mul_eq_top] at h
+  have hexp : ENNReal.ofReal (Real.exp (F.θ W + supSizeRate * c.ν * W.2.size +
+      extentRate c.ν Λ * W.extent)) ≠ 0 := ENNReal.ofReal_pos.2 (Real.exp_pos _) |>.ne'
+  exact fun h' ↦ h (.inl ⟨hexp, h'⟩)
+
 /-! ### The weights of the member vertices -/
 
 /-- **The weight of a member vertex** `w(W) = act(W) e^{4 ν s(W)}` ([WL] `eq:vertex-weights`),
@@ -488,6 +529,12 @@ def memberWeight (c : DressedLoopConstants Λ) (hk' : k + 1 ≤ C.k)
     (W : TermGroup C γ t.label.ord_le) : ℝ≥0∞ :=
   ENNReal.ofReal (Real.exp (4 * c.ν * W.cubeSize (C.pi (k + 1) hk') (C.L ^ (k + 1)) Λ)) *
     F.stepNorm W
+
+/-- The weight of a member vertex is finite when the old sum is ([WL] `eq:vertex-weights`). -/
+theorem memberWeight_ne_top {c : DressedLoopConstants Λ} (hk' : k + 1 ≤ C.k)
+    (hE : F.oldSum c ≠ ⊤) {W : TermGroup C γ t.label.ord_le} (hW : W ∈ F.groups) :
+    F.memberWeight c hk' W ≠ ⊤ :=
+  ENNReal.mul_ne_top ENNReal.ofReal_ne_top (F.stepNorm_ne_top hE hW)
 
 /-! ### `prop:rooted-sums`(i)–(ii) -/
 
@@ -508,10 +555,14 @@ theorem tsum_stepNorm_cubeSet_le (h : F.IsDressed π c b a hG) (hk' : k + 1 ≤ 
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
     (hL : 81 * Λ ≤ C.L) (Δ : (C.pi (k + 1) hk').Idx) :
     ∑' W, {W | W ∈ F.groups ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
-      (fun W ↦ ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size C.M)) * F.stepNorm W) W ≤
-        ENNReal.ofReal (boxCount c.ν Λ C.L C.M) * F.oldSum c := by
-  refine TermGroup.tsum_cubeSet_le hk' hγ hL c.ν_pos (fun W hW ↦ h.isConnected_domain W hW)
-    F.stepNorm (fun 𝔫 ↦ le_trans (tsum_le_tsum fun W ↦ ?_) (F.tsum_supWeight_le_oldSum c 𝔫)) Δ
+      (fun W ↦ ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size)) * F.stepNorm W) W ≤
+        ENNReal.ofReal (boxCount c.ν Λ (unitConstant Λ) C.L C.M) * F.oldSum c := by
+  -- without loops there are no groups
+  rcases isEmpty_or_nonempty κ with hκ | hκ
+  · simp
+  refine TermGroup.tsum_cubeSet_le hk' hγ hL c.ν_pos (one_le_unitConstant (by linarith [hγ.two_le]))
+    (fun W hW ↦ h.isConnected_domain W hW) (fun W hW ↦ h.geomSize_le W hW) F.stepNorm
+    (fun 𝔫 ↦ le_trans (tsum_le_tsum fun W ↦ ?_) (F.tsum_supWeight_le_oldSum c 𝔫)) Δ
   by_cases hW : W ∈ F.groupsAt 𝔫
   · have hW' : W ∈ {W | W ∈ F.groups ∧ 𝔫 ∈ W.2.traversalsAt (C.L ^ k)} := hW
     rw [Set.indicator_of_mem hW', Set.indicator_of_mem hW, supWeight]
@@ -532,21 +583,19 @@ theorem tsum_productionSize_cubeSet_le (h : F.IsDressed π c b a hG)
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
     (hL : 81 * Λ ≤ C.L) (Δ : (C.pi (k + 1) hk').Idx) :
     ∑' W, {W | W ∈ F.groups ∧ (W.1 : ℕ) + 1 = k ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
-      (fun W ↦ ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size C.M)) * F.productionSize W) W ≤
-        ENNReal.ofReal (boxCount c.ν Λ C.L C.M * b.productionBound) := by
+      (fun W ↦ ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size)) * F.productionSize W) W ≤
+        ENNReal.ofReal (boxCount c.ν Λ (unitConstant Λ) C.L C.M * b.productionBound) := by
   -- without loops there are no groups
   rcases isEmpty_or_nonempty κ with hκ | hκ
-  · have : IsEmpty (TermGroup C γ t.label.ord_le) :=
-      ⟨fun W ↦ hκ.false W.2.loops_nonempty.choose⟩
-    simp
+  · simp
   have hset : {W : TermGroup C γ t.label.ord_le | W ∈ F.groups ∧ (W.1 : ℕ) + 1 = k ∧
       Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ} = {W | W ∈ {W : TermGroup C γ t.label.ord_le |
         W ∈ F.groups ∧ (W.1 : ℕ) + 1 = k} ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ} :=
     Set.ext fun _ ↦ and_assoc.symm
-  rw [hset, ENNReal.ofReal_mul (boxCount_nonneg _ (by linarith [hγ.two_le]) _ _)]
-  refine TermGroup.tsum_cubeSet_le hk' hγ hL c.ν_pos
+  rw [hset, ENNReal.ofReal_mul (boxCount_nonneg _ (by linarith [hγ.two_le]) _ _ _)]
+  refine TermGroup.tsum_cubeSet_le hk' hγ hL c.ν_pos (one_le_unitConstant (by linarith [hγ.two_le]))
     (S := {W | W ∈ F.groups ∧ (W.1 : ℕ) + 1 = k}) (fun W hW ↦ h.isConnected_domain W hW.1)
-    F.productionSize (fun 𝔫 ↦ le_trans (tsum_le_tsum fun W ↦ ?_)
+    (fun W hW ↦ h.geomSize_le W hW.1) F.productionSize (fun 𝔫 ↦ le_trans (tsum_le_tsum fun W ↦ ?_)
       (h.tsum_productionWeight_le hZ (.inl 𝔫))) Δ
   by_cases hW : W ∈ {W : TermGroup C γ t.label.ord_le | W ∈ {W : TermGroup C γ t.label.ord_le |
       W ∈ F.groups ∧ (W.1 : ℕ) + 1 = k} ∧ 𝔫 ∈ W.2.traversalsAt (C.L ^ k)}
@@ -556,9 +605,9 @@ theorem tsum_productionSize_cubeSet_le (h : F.IsDressed π c b a hG)
     refine mul_le_mul_left (ENNReal.ofReal_le_ofReal ?_) _
     have hℓ : (1 : ℝ) ≤ W.2.domain.card := by exact_mod_cast W.2.domain_nonempty.card_pos
     have hθ := h.θ_nonneg W hW1
-    have hσ : supSizeRate * c.ν * W.2.size C.M ≤ c.ν * W.2.size C.M := by
+    have hσ : supSizeRate * c.ν * W.2.size ≤ c.ν * W.2.size := by
       have := c.ν_pos
-      have := W.2.one_le_size C.M
+      have := W.2.one_le_size
       rw [supSizeRate]
       nlinarith
     refine (Real.exp_le_exp.2 ?_).trans (le_mul_of_one_le_right (Real.exp_pos _).le hℓ)
@@ -569,19 +618,23 @@ theorem tsum_productionSize_cubeSet_le (h : F.IsDressed π c b a hG)
 
 /-- **The weight of a member vertex at its cubes** ([WL] `prop:rooted-sums`(ii), its proof):
 `w(W) e^{2 b(W)} ≤ e^{1/60} e^{(ν/16) σ(W)} ‖Y_W‖_{(k)}`, by `eq:member-share`
-(`TermGroup.four_mul_cubeSize_add_le`), under the first two conditions of `eq:count-conditions`. -/
+(`TermGroup.four_mul_cubeSize_add_le`), under the first two conditions of `eq:count-conditions`,
+with [WL]'s unit constant `u_⋆ = unitConstant Λ` of the clause `geomSize_le`. -/
 theorem memberWeight_mul_le (h : F.IsDressed π c b a hG) (hk' : k + 1 ≤ C.k)
     {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
-    (hν : c.ν ≤ 1 / (1.2 * 10 ^ 6 * Λ)) (hL : 6 * 10 ^ 6 * Λ ≤ C.L) {W} (hW : W ∈ F.groups) :
+    (hν : c.ν ≤ 1 / (1.2 * 10 ^ 6 * Λ)) (hL : 6 * 10 ^ 6 * Λ * unitConstant Λ ≤ C.L) {W}
+    (hW : W ∈ F.groups) :
     F.memberWeight c hk' W *
         ENNReal.ofReal (Real.exp (2 * (c.ν * #(W.cubeSet (C.pi (k + 1) hk') Λ)))) ≤
       ENNReal.ofReal (Real.exp (1 / 60)) *
-        (ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size C.M)) * F.stepNorm W) := by
-  have hexp := W.four_mul_cubeSize_add_le hk' hγ (h.isConnected_domain W hW) c.ν_pos.le hν hL
-  have hσ : c.ν / 32 * W.2.size C.M ≤ c.ν / 16 * W.2.size C.M := by
+        (ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size)) * F.stepNorm W) := by
+  have := W.2.nonempty_index
+  have hexp := W.four_mul_cubeSize_add_le hk' hγ (h.isConnected_domain W hW)
+    (one_le_unitConstant (by linarith [hγ.two_le])) (h.geomSize_le W hW) c.ν_pos.le hν hL
+  have hσ : c.ν / 32 * W.2.size ≤ c.ν / 16 * W.2.size := by
     have := c.ν_pos
-    have := W.2.one_le_size C.M
+    have := W.2.one_le_size
     gcongr
     norm_num
   rw [memberWeight, mul_right_comm, ← ENNReal.ofReal_mul (by positivity),
@@ -591,20 +644,24 @@ theorem memberWeight_mul_le (h : F.IsDressed π c b a hG) (hk' : k + 1 ≤ C.k)
 
 /-- **[WL] `prop:rooted-sums`(ii)**: the member vertices at a cube `Δ` of `π_{k+1}` satisfy
 `Σ_{W at Δ} w(W) e^{2 b(W)} ≤ e^{1/60} K_box 𝖤_k`, under the first two conditions of
-`eq:count-conditions`, `ν ≤ 1 / (1.2 · 10⁶ Λ̄)` and `L ≥ 6 · 10⁶ Λ̄ u_⋆`. -/
+`eq:count-conditions`, `ν ≤ 1 / (1.2 · 10⁶ Λ̄)` and `L ≥ 6 · 10⁶ Λ̄ u_⋆`, with [WL]'s unit constant
+`u_⋆ = unitConstant Λ`. -/
 theorem tsum_memberWeight_cubeSet_le (h : F.IsDressed π c b a hG) (hk' : k + 1 ≤ C.k)
     {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
-    (hν : c.ν ≤ 1 / (1.2 * 10 ^ 6 * Λ)) (hL : 6 * 10 ^ 6 * Λ ≤ C.L)
+    (hν : c.ν ≤ 1 / (1.2 * 10 ^ 6 * Λ)) (hL : 6 * 10 ^ 6 * Λ * unitConstant Λ ≤ C.L)
     (Δ : (C.pi (k + 1) hk').Idx) :
     ∑' W, {W | W ∈ F.groups ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
       (fun W ↦ F.memberWeight c hk' W *
         ENNReal.ofReal (Real.exp (2 * (c.ν * #(W.cubeSet (C.pi (k + 1) hk') Λ))))) W ≤
         ENNReal.ofReal (Real.exp (1 / 60)) *
-          (ENNReal.ofReal (boxCount c.ν Λ C.L C.M) * F.oldSum c) := by
+          (ENNReal.ofReal (boxCount c.ν Λ (unitConstant Λ) C.L C.M) * F.oldSum c) := by
+  -- without loops there are no groups
+  rcases isEmpty_or_nonempty κ with hκ | hκ
+  · simp
   calc _ ≤ ∑' W, {W | W ∈ F.groups ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
         (fun W ↦ ENNReal.ofReal (Real.exp (1 / 60)) *
-          (ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size C.M)) * F.stepNorm W)) W := by
+          (ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size)) * F.stepNorm W)) W := by
         refine tsum_le_tsum fun W ↦ ?_
         by_cases hW : W ∈ {W | W ∈ F.groups ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}
         · rw [Set.indicator_of_mem hW, Set.indicator_of_mem hW]
@@ -612,7 +669,7 @@ theorem tsum_memberWeight_cubeSet_le (h : F.IsDressed π c b a hG) (hk' : k + 1 
         · rw [Set.indicator_of_notMem hW, Set.indicator_of_notMem hW]
     _ = ENNReal.ofReal (Real.exp (1 / 60)) * ∑' W,
         {W | W ∈ F.groups ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
-          (fun W ↦ ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size C.M)) * F.stepNorm W) W := by
+          (fun W ↦ ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size)) * F.stepNorm W) W := by
         rw [← ENNReal.tsum_mul_left]
         congr 1
         ext W
@@ -624,7 +681,8 @@ theorem tsum_memberWeight_cubeSet_le (h : F.IsDressed π c b a hG) (hk' : k + 1 
           have : 1 / (1.2 * 10 ^ 6 * Λ) ≤ 0 :=
             div_nonpos_of_nonneg_of_nonpos zero_le_one (by nlinarith)
           linarith [c.ν_pos]
-        exact h.tsum_stepNorm_cubeSet_le hk' hγ (by linarith) Δ
+        have hu := one_le_unitConstant (by linarith [hγ.two_le] : (1 : ℝ) ≤ Λ)
+        exact h.tsum_stepNorm_cubeSet_le hk' hγ (by nlinarith) Δ
 
 end IsDressed
 

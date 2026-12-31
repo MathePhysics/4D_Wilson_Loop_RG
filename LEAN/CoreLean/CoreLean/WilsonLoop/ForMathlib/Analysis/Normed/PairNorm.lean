@@ -271,9 +271,8 @@ theorem pairNorm_tsum_le {f g : ι → F}
 theorem lp.pairNorm_tsum_le {S T : Type*} {e : S → T}
     {f : ι → lp (fun _ : S ↦ E) ∞} {g : ι → lp (fun _ : T ↦ E) ∞}
     (hb : Summable b) (h : ∀ i, lp.pairNorm 𝕜 R e (f i, g i) ≤ b i) :
-    lp.pairNorm 𝕜 R e (∑' i, f i, ∑' i, g i) ≤ ∑' i, b i := by
-  unfold lp.pairNorm at h ⊢
-  exact pairSeminorm_tsum_le (lp.continuous_funLeftₗ 𝕜 e (E := E)) hb h
+    lp.pairNorm 𝕜 R e (∑' i, f i, ∑' i, g i) ≤ ∑' i, b i :=
+  pairSeminorm_tsum_le (lp.continuous_funLeftₗ 𝕜 e (E := E)) hb h
 
 end Majorant
 
@@ -300,11 +299,12 @@ theorem pairNorm_tsum_mul_pow_le [CompleteSpace 𝕜] (a : ℕ → 𝕜) {x y : 
       (by simpa only [FormalMultilinearSeries.ofScalars_norm])
 
 /-- A scalar monomial acts pointwise on bounded functions ([WL] `lem:pair-norm`(ii)). -/
-theorem FormalMultilinearSeries.ofScalars_mapBounded {U : Type*} (a : ℕ → 𝕜) (n : ℕ)
+@[simp]
+theorem ContinuousMultilinearMap.mapBounded_ofScalars {U : Type*} (a : ℕ → 𝕜) (n : ℕ)
     (u : lp (fun _ : U ↦ 𝕜) ∞) :
-    (ofScalars 𝕜 a n).mapBounded (fun _ ↦ u) = a n • u ^ n := by
+    (FormalMultilinearSeries.ofScalars 𝕜 a n).mapBounded (fun _ ↦ u) = a n • u ^ n := by
   ext t
-  simp only [ContinuousMultilinearMap.mapBounded_apply, ofScalars_apply_eq,
+  simp only [mapBounded_apply, FormalMultilinearSeries.ofScalars_apply_eq,
     lp.coeFn_smul, lp.infty_coeFn_pow, Pi.smul_apply, Pi.pow_apply]
 
 /-- The power series estimate of [WL] `lem:pair-norm`(ii) for bounded functions.
@@ -315,7 +315,7 @@ theorem lp.pairNorm_tsum_mul_pow_le [CompleteSpace 𝕜] {S T : Type*} (a : ℕ 
     lp.pairNorm 𝕜 R e (∑' n, a n • f ^ n, ∑' n, a n • g ^ n) ≤
       ∑' n, ‖a n‖ * lp.pairNorm 𝕜 R e (f, g) ^ n := by
   refine lp.pairNorm_tsum_le h fun n ↦ ?_
-  simpa only [FormalMultilinearSeries.ofScalars_mapBounded,
+  simpa only [ContinuousMultilinearMap.mapBounded_ofScalars,
     FormalMultilinearSeries.ofScalars_norm, prod_const, card_univ,
     Fintype.card_fin] using
     (FormalMultilinearSeries.ofScalars 𝕜 a n).lp_pairNorm_le R e (fun _ ↦ f) (fun _ ↦ g)

@@ -14,6 +14,8 @@ A Mathlib candidate, for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
 ## Main statements
 
 * `SimpleGraph.reachableIn_image_iff`: walks inside a set and inside its image.
+* `SimpleGraph.Iso.induceComapImage`, `SimpleGraph.connected_induce_comap_iff`: the graph induced
+  on a set by the pull-back along an injective map is isomorphic to the graph induced on its image.
 * `SimpleGraph.part_componentsIn_image`, `SimpleGraph.parts_componentsIn_image`: the components of
   the image.
 * `SimpleGraph.touchingPart_image`: the touching part of the images.
@@ -41,6 +43,25 @@ theorem reachableIn_image_iff {s : Set V} :
   refine ⟨fun h ↦ ?_, fun h ↦ h.map_iso e⟩
   have := h.map_iso e.symm
   simpa [Set.image_image] using this
+
+section Comap
+
+variable {α β : Type*} {Γ : SimpleGraph β} {f : α → β}
+
+/-- **The graph induced on a set by the pull-back along an injective map is the graph induced on
+its image.** -/
+noncomputable def Iso.induceComapImage (hf : Function.Injective f) (s : Set α) :
+    (Γ.comap f).induce s ≃g Γ.induce (f '' s) where
+  toEquiv := Equiv.Set.image f s hf
+  map_rel_iff' := Iff.rfl
+
+/-- **The graph induced on a set by the pull-back along an injective map is connected iff the graph
+induced on its image is.** -/
+theorem connected_induce_comap_iff (hf : Function.Injective f) {s : Set α} :
+    ((Γ.comap f).induce s).Connected ↔ (Γ.induce (f '' s)).Connected :=
+  (Iso.induceComapImage hf s).connected_iff
+
+end Comap
 
 variable [DecidableEq V] [DecidableEq V'] {s t : Finset V}
 

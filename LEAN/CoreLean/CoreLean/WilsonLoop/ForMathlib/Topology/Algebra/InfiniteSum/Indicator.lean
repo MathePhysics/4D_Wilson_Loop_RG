@@ -13,6 +13,8 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Real
   `ENNReal.ofReal B`, `B ≥ 0`, its sum is at most `B`.  Sums of
   weights are bounded in `ℝ≥0∞`, where no summability is needed, and read in `ℝ` where a statement
   (the condition of Kotecký and Preiss) asks for a convergent real series.
+* `ENNReal.tsum_indicator_le_sum_tsum_indicator`: the union bound with majorants in `ℝ≥0∞`, where
+  it needs no summability (the real version is `summable_and_tsum_indicator_le_sum`).
 
 Mathlib candidates, for `Mathlib/Topology/Algebra/InfiniteSum/Basic.lean` and
 `Mathlib/Topology/Algebra/InfiniteSum/ENNReal.lean`.
@@ -42,3 +44,20 @@ theorem ENNReal.tsum_le_of_tsum_ofReal_le {α : Type*} {f : α → ℝ} (hf : �
   refine (ENNReal.ofReal_le_ofReal_iff hB).1 ?_
   rwa [ENNReal.ofReal_tsum_of_nonneg hf
     (summable_of_tsum_ofReal_ne_top hf (h.trans_lt ENNReal.ofReal_lt_top).ne)]
+
+/-- **The union bound for series in `ℝ≥0∞`, with majorants**: if every point `a` of `A` lies in a
+set `u i`, `i ∈ s`, with `f a ≤ g i a`, then the sum of `f` over `A` is at most the sum over `i ∈ s`
+of the sums of `g i` over `u i`.  The real version, which needs summability, is
+`summable_and_tsum_indicator_le_sum`. -/
+theorem ENNReal.tsum_indicator_le_sum_tsum_indicator {α ι : Type*} {A : Set α} {u : ι → Set α}
+    {s : Finset ι} {f : α → ℝ≥0∞} {g : ι → α → ℝ≥0∞}
+    (hcov : ∀ a ∈ A, ∃ i ∈ s, a ∈ u i ∧ f a ≤ g i a) :
+    ∑' a, A.indicator f a ≤ ∑ i ∈ s, ∑' a, (u i).indicator (g i) a := by
+  rw [← Summable.tsum_finsetSum fun _ _ ↦ CompleteLattice.summable]
+  refine tsum_le_tsum fun a ↦ ?_
+  by_cases ha : a ∈ A
+  · obtain ⟨i, hi, hai, hfg⟩ := hcov a ha
+    rw [Set.indicator_of_mem ha]
+    refine hfg.trans (le_of_eq_of_le ?_ (Finset.single_le_sum (fun _ _ ↦ zero_le) hi))
+    exact (Set.indicator_of_mem hai _).symm
+  · simp [Set.indicator_of_notMem ha]

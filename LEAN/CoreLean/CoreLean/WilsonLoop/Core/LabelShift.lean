@@ -46,7 +46,7 @@ This file states these relations for the cube systems and the labels of the Core
   sizes (`blockIdx` is), and its properties use the equation.
 * The extra step of run B is not part of `Label.AgreeShifted`: the matched terms are those whose
   extra step is trivial, and [WL] `lem:matched-decomposition` characterises them by the labels
-  (`StoppingTerms.Matching.Z_one_eq_empty`, `StoppingTerms.Matching.mem_range_of_Z_one_eq_empty`).
+  (`StoppingTerms.Matching.Z_one_eq_empty`, `StoppingTerms.Matching.Covers`).
 * The exponent `e_R(0)` of run B, of its extra step, is not determined by run A and is left free
   in `CubeSystem.IsShift`; `CubeSystem.succ` takes `e_R(0)` of run A.
 

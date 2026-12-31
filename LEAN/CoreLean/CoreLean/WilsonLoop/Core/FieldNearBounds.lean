@@ -55,7 +55,11 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 function `𝐀 ↦ 𝐄(X, (e^{i a₀ 𝐀}, J(e^{i a₀ 𝐀})), y)` of the proof): for every point `y` of `T^{(j)}`,
 every domain `X ∋ y` and every field `𝐀` with values in `𝔤^c` whose first three numbers of
 `eq:shift-domain` on `X` at the scale `j` are at most `ρ` (`xNorm`), the term is holomorphic at `𝐀`,
-at most `E₀ e^{−κ d_j(X)}`, and invariant under the gauge transformations with values in `G`. -/
+at most `E₀ e^{−κ d_j(X)}`, and invariant under the gauge transformations with values in `G`.
+
+The Core reads this function on the fields with `R D^* 𝐀 = 0` only.  Here the facts are asked of all
+fields of the size `ρ`; a family of regular terms has them
+(`exists_hasFieldBounds_toTermFamily`). -/
 structure HasFieldBounds (Q : PairSetting hG S) (hj : j ≤ S.k) (E : TermFamily (N := N) S)
     (ρ E₀ κ : ℝ) : Prop where
   /-- The terms are holomorphic in the field. -/

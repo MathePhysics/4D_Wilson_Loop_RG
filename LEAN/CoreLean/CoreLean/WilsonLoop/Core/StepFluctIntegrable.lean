@@ -409,23 +409,47 @@ theorem eventually_measurable_bddAbove_stepRemainder :
 
 /-- **The moved exponents of the steps are Borel at the regular configurations** (Core,
 `thm:small-field-step`(iii) at the earlier steps, `def:regular-terms`: the old terms are analytic
-on the spaces of pairs), in the regime: there is `α₀ > 0` such that for every regular constant
+on the spaces of pairs), in `blockRegime`: there is `α₀ > 0` such that for every regular constant
 `0 < α ≤ α₀` there is a threshold `ε > 0` for which, for all couplings `g_j > 0`, all coefficients
 `β_j` and all cut-offs `χ_j` of thresholds `t_j ≤ ε`, on every torus of the chain, at every level
 `j + 1 ≤ n + 1` and every regular configuration `U` of the level
 `j + 1`, the moved exponent `𝐏 + E_j(U_j(A))` is Borel on the set `g_j ‖A(b)‖ ≤ t_j`.
 
 For a connected group the averages of the regular configurations form a chain of data for the
-measurability of the old action (`eventually_isOldActionMeasurableChain_chainRegularData`), along
-which the moved exponent is Borel
+measurability of the old action
+(`eventually_isOldActionMeasurableChain_chainRegularData_blockRegime`), along which the moved
+exponent is Borel
 (`IsOldActionMeasurableChain.measurable_domRestrict_torusMovedExponent`): the old action is a sum
 of the logarithms of the step functionals of the earlier levels at the averages, Gaussian integrals
 against a Borel family of forms (`Measurable.integral_gaussianOfForm`), Borel by induction on the
 levels.
 
 The group is connected, as in the Core (`sec:group`): the moves of the fluctuations keep the
-regular configurations regular (`eventually_mapsTo_chainRegularLevel`) and `Γ` is continuous
-(`exists_continuousOn_unitRealForm_torus`) for a connected group. -/
+regular configurations regular (`eventually_mapsTo_chainRegularLevel_blockRegime`) and `Γ` is
+continuous (`exists_continuousOn_unitRealForm_torus`) for a connected group. -/
+theorem eventually_measurable_chainMovedExponent_blockRegime [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.blockRegime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
+      ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ j, 0 < g j) →
+      (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
+      ∀ n m : ℕ,
+      ∀ j (hj : j + 1 ≤ (P.chainScales n m).k), ∀ U ∈ P.chainRegularLevel n m α (j + 1) hj,
+        Measurable ((fluctDomain G.lieInput_of_compactSpace (g j) (t j)).domRestrict
+          (torusMovedExponent P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj (g j)
+            (torusOldAction P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+              Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v g β χ j)
+            (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U))) := by
+  filter_upwards [eventually_isOldActionMeasurableChain_chainRegularData_blockRegime]
+    with P ⟨α₀, hα₀, h⟩
+  refine ⟨α₀, hα₀, fun α hα hαα₀ ↦ ?_⟩
+  obtain ⟨ε, hε, hεa, h⟩ := h α hα hαα₀
+  refine ⟨ε, hε, fun g β χ t hg hχ n m j hj U hU ↦ ?_⟩
+  exact (h g t (fun j ↦ (hg j).le) (fun j ↦ (hχ j).2) n m).measurable_domRestrict_torusMovedExponent
+    (fun j _ ↦ (hg j).le)
+    (fun j _ ↦ ⟨(hχ j).1.pos.le, (hχ j).2.trans hεa⟩)
+    (fun j _ ↦ (hχ j).1) (hj := hj.trans le_rfl) (P.fieldAverage_mem_chainRegularData hU)
+
+/-- Restrict the block estimate for Core `eq:fluctuation-weight` to `regime`. -/
 theorem eventually_measurable_chainMovedExponent [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
       ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ j, 0 < g j) →
@@ -437,29 +461,22 @@ theorem eventually_measurable_chainMovedExponent [ConnectedSpace G.carrier] :
             Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj (g j)
             (torusOldAction P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
               Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v g β χ j)
-            (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U))) := by
-  filter_upwards [eventually_isOldActionMeasurableChain_chainRegularData] with P ⟨α₀, hα₀, h⟩
-  refine ⟨α₀, hα₀, fun α hα hαα₀ ↦ ?_⟩
-  obtain ⟨ε, hε, hεa, h⟩ := h α hα hαα₀
-  refine ⟨ε, hε, fun g β χ t hg hχ n m j hj U hU ↦ ?_⟩
-  exact (h g t (fun j ↦ (hg j).le) (fun j ↦ (hχ j).2) n m).measurable_domRestrict_torusMovedExponent
-    (fun j _ ↦ (hg j).le)
-    (fun j _ ↦ ⟨(hχ j).1.pos.le, (hχ j).2.trans hεa⟩)
-    (fun j _ ↦ (hχ j).1) (hj := hj.trans le_rfl) (P.fieldAverage_mem_chainRegularData hU)
+            (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U))) :=
+  eventually_measurable_chainMovedExponent_blockRegime.filter_mono (regime_le_blockRegime G L)
 
 /-- **The regular configurations of the levels form a chain for the old action** (Core,
 `thm:small-field-step`(iii), `def:pair-space`, `prop:space-stability`(ii), `thm:unit-lattice`(i),
-`lem:jacobian-factor`), in the regime: there is `α₀ > 0` such that for every regular constant
+`lem:jacobian-factor`), in `blockRegime`: there is `α₀ > 0` such that for every regular constant
 `0 < α ≤ α₀` there is a threshold `ε > 0` for which, for all couplings `g_j > 0`, all coefficients
 `β_j` and all cut-offs `χ_j` of thresholds `t_j ≤ ε`, on every torus of the chain, the regular
 configurations of the levels with the constant `α` (`chainRegularLevel`) form a chain up to the
 level `n + 1` (`IsOldActionChain`).
 
 It is `exists_isOldActionChain_torusRegularLevel`, the moves keeping the configurations regular
-(`eventually_mapsTo_chainRegularLevel`) and the moved exponents being Borel
-(`eventually_measurable_chainMovedExponent`). -/
-theorem eventually_isOldActionChain_chainRegularLevel [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
+(`eventually_mapsTo_chainRegularLevel_blockRegime`) and the moved exponents being Borel
+(`eventually_measurable_chainMovedExponent_blockRegime`). -/
+theorem eventually_isOldActionChain_chainRegularLevel_blockRegime [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.blockRegime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
       ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ j, 0 < g j) →
       (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
       ∀ n m : ℕ,
@@ -468,8 +485,9 @@ theorem eventually_isOldActionChain_chainRegularLevel [ConnectedSpace G.carrier]
           (P.succ_le_k_chainScales n m)
           fun j ↦ ⋃ hj : j ≤ (P.chainScales n m).k, P.chainRegularLevel n m α j hj := by
   obtain ⟨Mc, hchain⟩ := exists_isOldActionChain_torusRegularLevel G L
-  filter_upwards [eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩,
-    eventually_mapsTo_chainRegularLevel, eventually_measurable_chainMovedExponent]
+  filter_upwards [eventually_le_pow_e_blockRegime G L Mc,
+    eventually_mapsTo_chainRegularLevel_blockRegime,
+    eventually_measurable_chainMovedExponent_blockRegime]
     with P hMc ⟨α₁, hα₁, hmaps⟩ ⟨α₂, hα₂, hmeas⟩
   obtain ⟨a, ha, ε₀, hε₀, hchain⟩ := hchain P.isLogRadius
   have hM : (0 : ℝ) < ((L ^ P.e : ℕ) : ℝ) := by exact_mod_cast pow_pos P.odd_L.pos _
@@ -491,6 +509,18 @@ theorem eventually_isOldActionChain_chainRegularLevel [ConnectedSpace G.carrier]
     (fun j _ ↦ hg j) (fun j _ ↦ ⟨(hχ j).1.pos.le, (ht j).1⟩)
     (fun j hj U hU A hA ↦ hmaps n m j _ (g j) (t j) (hg j).le (ht j).2.1 U hU A hA)
     (fun j hj U hU ↦ hmeas g β χ t hg (fun j ↦ ⟨(hχ j).1, (ht j).2.2⟩) n m j _ U hU)
+
+/-- Restrict the block estimate for Core `def:old-terms` to `regime`. -/
+theorem eventually_isOldActionChain_chainRegularLevel [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
+      ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ j, 0 < g j) →
+      (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
+      ∀ n m : ℕ,
+        IsOldActionChain P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+          Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (n + 1) g β χ t
+          (P.succ_le_k_chainScales n m)
+          fun j ↦ ⋃ hj : j ≤ (P.chainScales n m).k, P.chainRegularLevel n m α j hj :=
+  eventually_isOldActionChain_chainRegularLevel_blockRegime.filter_mono (regime_le_blockRegime G L)
 
 /-- **The chains of configurations for the old action exist near the trivial data** (Core,
 `thm:small-field-step`(iii), `def:pair-space`, `prop:space-stability`(ii), `thm:unit-lattice`(i),

@@ -26,10 +26,9 @@ the background as a hypothesis.  On the chain of a run the hypothesis is supplie
 * `insertionBound_le_of_plaqDev_le`, `sum_insertionBound_le_of_plaqDev_le`: without large-field
   regions the right side of `eq:insertion-bound` is at most `C_χ ρ̃_k L^{2k} S_w δ` plus the
   wrapping term, at a traversal and summed over the traversals of the step.
-* `DressedLoopForm.IsDressed.norm_familySum_le_of_plaqDev_le`,
-  `DressedLoopForm.IsDressed.norm_value_le_of_plaqDev_le`: the class-level form of
-  **[WL] `lem:term-bound` on `ℓ₀`** (before `eq:insertion-total`) for a
-  dressed loop of the class, with the exponent
+* `DressedLoopForm.IsDressed.norm_familySum_le_of_plaqDev_le`: the class-level form of
+  **[WL] `lem:term-bound` on `ℓ₀`** (before `eq:insertion-total`) for a dressed loop of the class,
+  the sum over the nonempty families, with the exponent
   `P [C_χ ρ̃_k L^{2k} S_w δ + (wrapping term)] + Σ_{j ≤ k} A^×_j`, `P` the number of the
   traversals of the step.
 
@@ -153,25 +152,6 @@ theorem norm_familySum_le_of_plaqDev_le (h : F.IsDressed π c b a hG) (hΛ : 0 <
       ∑ j ∈ Icc 1 k, b.crossBound j) - 1 :=
   (h.norm_familySum_le_of_noLargeFields hZ hy).trans (sub_le_sub_right (Real.exp_le_exp.2
     (add_le_add_left (sum_insertionBound_le_of_plaqDev_le c hΛ hb hZ γ hδ hU) _)) 1)
-
-/-- **The class-level form of [WL] `lem:term-bound` on `ℓ₀`** (before `eq:insertion-total`), for
-a dressed loop of the class on the term without
-large-field regions whose background has plaquettes of deviation at most `δ` at a field `y` of
-the support: `|𝒲_k| ≤ |κ| e^{Σ_{j ≤ k} ε_j} e^I` (`eq:term-bound`), with
-`I = P [C_χ ρ̃_k L^{2k} S_w δ + (wrapping term)] + Σ_{1 ≤ j ≤ k} A^×_j` and `P` the number of the
-traversals of the step. -/
-theorem norm_value_le_of_plaqDev_le (h : F.IsDressed π c b a hG) (hΛ : 0 < Λ)
-    (hb : b.Nonneg) (hZ : t.label.NoLargeFields) {y : t.Field} (hy : t.integrand y ≠ 0)
-    {δ : ℝ} (hδ : 0 ≤ δ)
-    (hU : ∀ p ∈ plaquettesMeeting (t.label.Ω k), (plaqDev (t.backgroundField y) p : ℝ) ≤ δ)
-    (κ₀ : ℂ) :
-    ‖F.value π a hG κ₀ y‖ ≤ ‖κ₀‖ * Real.exp b.constBound *
-      Real.exp ((loopTraversals γ (C.L ^ k)).card *
-          (b.devCoeff * (((C.L ^ k : ℕ) : ℝ) ^ 2 * (tailSum c.tailRate 1 * δ)) + b.wrapBound) +
-        ∑ j ∈ Icc 1 k, b.crossBound j) :=
-  (h.norm_value_le_of_noLargeFields hZ hy κ₀).trans (mul_le_mul_of_nonneg_left
-    (Real.exp_le_exp.2 (add_le_add_left (sum_insertionBound_le_of_plaqDev_le c hΛ hb hZ γ hδ hU) _))
-    (mul_nonneg (norm_nonneg _) (Real.exp_pos _).le))
 
 end DressedLoopForm.IsDressed
 

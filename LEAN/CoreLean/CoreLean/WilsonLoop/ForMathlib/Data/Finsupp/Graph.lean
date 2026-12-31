@@ -68,6 +68,10 @@ coordinates, the graph of a finitely supported function (`Finsupp.graphEquiv`). 
 def IsGraph (s : Finset (α × M)) : Prop :=
   (∀ p ∈ s, p.2 ≠ 0) ∧ (s : Set (α × M)).Pairwise fun p q ↦ p.1 ≠ q.1
 
+/-- The empty set is a graph, that of the zero function. -/
+@[simp] theorem isGraph_empty : IsGraph (∅ : Finset (α × M)) :=
+  ⟨by simp, by simp⟩
+
 /-- The graph of a finitely supported function is a graph. -/
 theorem isGraph_graph (f : α →₀ M) : IsGraph f.graph := by
   refine ⟨fun p hp ↦ (mem_graph_iff.1 hp).2, fun p hp q hq hpq h ↦ hpq ?_⟩

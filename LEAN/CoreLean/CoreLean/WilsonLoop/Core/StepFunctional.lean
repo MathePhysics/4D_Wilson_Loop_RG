@@ -389,8 +389,8 @@ every setting, not only in the regime, and for every compact group; it is stated
 for uniformity with the other statements about the steps.  This is what makes the old action read
 through the averages (`torusOldAction`) the total of the old terms, which are gauge invariant, at
 the configurations `U_{n+1}` and `U_n(A)`. -/
-theorem eventually_torusBackground_fieldAverage_mem_orbit :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ n m : ℕ,
+theorem eventually_torusBackground_fieldAverage_mem_orbit_blockRegime :
+    ∀ᶠ P in ZeroCouplingSetting.blockRegime G L, ∃ ε > (0 : ℝ), ∀ n m : ℕ,
       ∀ (p : ℕ) (hp : p ≤ n + 1) (j : ℕ) (hj : j ≤ p), 1 ≤ j →
         ∀ W : GField G ((P.chainScales n m).cellNum p),
           IsRegularData P.isLogRadius (DomainSeq.torus (P.chainScales n m) P.e
@@ -426,6 +426,32 @@ theorem eventually_torusBackground_fieldAverage_mem_orbit :
   exact restrict_torusBackground_fieldAverage_mem_orbit hRM.two_mul_L_le _ hj
     hj1 (hK _ _) (hK _ _) (by positivity) (by positivity) (div_le_self ha₁.le (by linarith))
     h2.le (by change _ ≤ regAvgSmallConst G P.r L; nlinarith) hW
+
+/-- Restrict the block estimate for Core `prop:comparison` to `regime`. -/
+theorem eventually_torusBackground_fieldAverage_mem_orbit :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ n m : ℕ,
+      ∀ (p : ℕ) (hp : p ≤ n + 1) (j : ℕ) (hj : j ≤ p), 1 ≤ j →
+        ∀ W : GField G ((P.chainScales n m).cellNum p),
+          IsRegularData P.isLogRadius (DomainSeq.torus (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R p (hp.trans (P.succ_le_k_chainScales n m)))
+            Finset.univ (Data.ofLayer p W) ε →
+          SupportField.restrict Finset.univ
+              (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m)
+                P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j
+                ((hj.trans hp).trans (P.succ_le_k_chainScales n m))
+                (fieldAverage (P.chainScales n m) P.isLogRadius j
+                  ((hj.trans hp).trans (P.succ_le_k_chainScales n m))
+                  (torusBackground P.isLogRadius G.lieInput_of_compactSpace
+                    (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v p
+                    (hp.trans (P.succ_le_k_chainScales n m)) W))) ∈
+            MulAction.orbit ((DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain
+                P.R j ((hj.trans hp).trans (P.succ_le_k_chainScales n m))).detGauges G)
+              (SupportField.restrict Finset.univ
+                (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m)
+                  P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v p
+                  (hp.trans (P.succ_le_k_chainScales n m)) W)) :=
+  eventually_torusBackground_fieldAverage_mem_orbit_blockRegime.filter_mono
+    (regime_le_blockRegime G L)
 
 end ZeroCouplingSetting
 

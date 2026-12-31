@@ -1,0 +1,142 @@
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
+public import CoreLean.WilsonLoop.Proof.StepRemainder
+
+/-!
+# The production constant at small coupling
+
+## Main definitions and statements
+
+* `oldRootedTotal` is the contribution of the old members and occurrences.
+* `sizeBoundTotal` is the bracket in the ordinary size bound.
+* `productionConstant` is the constant of the production clause.
+* `eventually_sizeBoundTotal_le` leaves half of this constant for the operation.
+* `ClassParameterConstants.eventually_productionBound_le` applies it uniformly
+  below a small coupling threshold.
+
+## Implementation notes
+
+The threshold is uniform in all steps with both small parameters bounded by `δ`.
+The estimate uses the ratio of consecutive amplitudes and allows `ρ = 0`.
+
+## References
+
+[WL] `eq:rooted-totals`, `eq:size-bound-new`, `eq:size-constant`,
+`eq:rho-ratio`, `cor:production-bound`.
+-/
+
+@[expose] public section
+
+open Filter Topology
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+/-- The total `E_o` for old members and occurrences in [WL] `eq:rooted-totals`,
+with box count `K`, production constant `CS'` and old sum `E`. -/
+def oldRootedTotal (K CS' E ρ : ℝ) : ℝ :=
+  Real.exp (1 / 60) * K * E + 6 * K * CS' * ρ
+
+/-- The four contributions in [WL] `eq:size-bound-new`, with `A = Eα`, `B = Eβ`, `O = Eo`. -/
+def sizeBoundTotal (ν A B O : ℝ) : ℝ :=
+  A + B + 2 / ν * (A + B + O) * O + 2 / ν * (B + O) * A
+
+/-- Counting every polymer as a free root saves the last, nonnegative term in
+[WL] `eq:size-bound-new`. Taking `A = Eα + E'α` gives the bracket of `eq:collar-count`
+for groups modelled by `StepGroup`. The count with collar occurrences, exterior
+tensors and suprema over outer fields and the collar space remains open. -/
+theorem le_sizeBoundTotal {ν A B O : ℝ} (hν : 0 ≤ ν) (hA : 0 ≤ A) (hBO : 0 ≤ B + O) :
+    A + B + 2 * (A + B + O) / ν * O ≤ sizeBoundTotal ν A B O := by
+  rw [sizeBoundTotal, div_mul_eq_mul_div (2 : ℝ) ν (A + B + O)]
+  exact le_add_of_nonneg_right (by positivity)
+
+/-- [WL] `eq:size-constant`. The factor six includes both the subtraction and the
+passage from cubes to traversals. -/
+def productionConstant (ν β₀ Cα : ℝ) : ℝ :=
+  6 * Real.exp (2 * ν) / ν * (1 + β₀) ^ 6 * Cα
+
+/-- Nonnegativity of the constant in [WL] `eq:size-constant`. -/
+theorem productionConstant_nonneg {ν Cα : ℝ} (β₀ : ℝ) (hν : 0 ≤ ν) (hα : 0 ≤ Cα) :
+    0 ≤ productionConstant ν β₀ Cα := by
+  unfold productionConstant
+  positivity
+
+/-- [WL] `cor:production-bound` bounds the right side of `eq:size-bound` by
+`(3/2) C_{S'} ρ_{k+1}`, leaving `(1/2) C_{S'} ρ_{k+1}` for the operation.
+Use any sufficiently small common upper bound `δ` for `ρ` and `ϖ`. Here `K` is the box
+count and `E` is the old sum. -/
+theorem eventually_sizeBoundTotal_le {ν Cα Cβ CE K : ℝ} (β₀ : ℝ)
+    (hν : 0 < ν) (hα : 0 < Cα) (hβ : 0 ≤ Cβ) (hCE : 0 ≤ CE) (hK : 0 ≤ K) :
+    ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ ρ ρ' ϖ E : ℝ, 0 ≤ ρ → ρ ≤ δ → 0 ≤ ϖ → ϖ ≤ δ →
+      0 ≤ E → E ≤ CE * ρ → ρ ≤ (1 + β₀) ^ 6 * ρ' →
+      6 * Real.exp (2 * ν) / ν * sizeBoundTotal ν (Cα * ρ) (Cβ * ϖ * E)
+        (oldRootedTotal K (productionConstant ν β₀ Cα) E ρ) ≤
+      3 / 2 * productionConstant ν β₀ Cα * ρ' := by
+  let O := Real.exp (1 / 60) * K * CE + 6 * K * productionConstant ν β₀ Cα
+  let B := fun δ : ℝ ↦ Cβ * δ * CE
+  let f := fun δ : ℝ ↦ Cα + B δ + 2 / ν * (Cα + B δ + O) * O * δ +
+    2 / ν * (B δ + O) * Cα * δ
+  have hC := productionConstant_nonneg β₀ hν.le hα.le
+  have hO : 0 ≤ O := by unfold O; positivity
+  have hf : Tendsto f (𝓝[>] 0) (𝓝 (f 0)) := by
+    apply Continuous.continuousWithinAt
+    unfold f B
+    fun_prop
+  have hf0 : f 0 < 3 / 2 * Cα := by
+    simp only [f, B, mul_zero, zero_mul, add_zero]
+    linarith
+  filter_upwards [hf.eventually_lt_const hf0]
+    with δ hδ ρ ρ' ϖ E hρ hρδ hϖ hϖδ hE hEρ hratio
+  have hδ0 := hρ.trans hρδ
+  have hB : 0 ≤ B δ := by unfold B; positivity
+  have hβ' : Cβ * ϖ * E ≤ B δ * ρ := by
+    unfold B
+    rw [mul_assoc (Cβ * δ)]
+    gcongr
+  have hO' : oldRootedTotal K (productionConstant ν β₀ Cα) E ρ ≤ O * ρ := by
+    unfold oldRootedTotal O
+    rw [add_mul, mul_assoc (Real.exp _ * K)]
+    gcongr
+  have hmain : sizeBoundTotal ν (Cα * ρ) (B δ * ρ) (O * ρ) ≤ f δ * ρ := by
+    calc
+      _ = (Cα + B δ + 2 / ν * (Cα + B δ + O) * O * ρ +
+          2 / ν * (B δ + O) * Cα * ρ) * ρ := by unfold sizeBoundTotal; ring
+      _ ≤ _ := by unfold f; gcongr
+  calc
+    _ ≤ 6 * Real.exp (2 * ν) / ν * sizeBoundTotal ν (Cα * ρ) (B δ * ρ) (O * ρ) := by
+      have : 0 ≤ oldRootedTotal K (productionConstant ν β₀ Cα) E ρ := by
+        unfold oldRootedTotal
+        positivity
+      unfold sizeBoundTotal
+      gcongr
+    _ ≤ 6 * Real.exp (2 * ν) / ν * (3 / 2 * Cα * ((1 + β₀) ^ 6 * ρ')) := by
+      refine mul_le_mul_of_nonneg_left (hmain.trans ?_) (by positivity)
+      exact mul_le_mul hδ.le hratio hρ (by positivity)
+    _ = _ := by unfold productionConstant; ring
+
+/-- [WL] `cor:production-bound` uniformly for `g, ĝ ≤ γq`. The power saving for
+`ϖ` from `eq:expansion-condition` is written as a bound by `Cϖ / (log ĝ⁻²)^p`.
+The next amplitude `ρ'` enters only through `eq:rho-ratio`. -/
+theorem ClassParameterConstants.eventually_productionBound_le {A₁ p₀ : ℝ}
+    (P : ClassParameterConstants A₁ p₀) {ν Cα Cβ CE K p : ℝ} (β₀ Cϖ : ℝ)
+    (hν : 0 < ν) (hα : 0 < Cα) (hβ : 0 ≤ Cβ) (hCE : 0 ≤ CE) (hK : 0 ≤ K)
+    (hp : 0 < p) :
+    ∀ᶠ γq in 𝓝[>] (0 : ℝ), ∀ g ĝ ρ' ϖ E : ℝ, 0 < g → g ≤ γq → 0 < ĝ → ĝ ≤ γq →
+      0 ≤ ϖ → ϖ ≤ Cϖ / cutoffRadius 1 p ĝ → 0 ≤ E → E ≤ CE * P.rho g →
+      P.rho g ≤ (1 + β₀) ^ 6 * ρ' →
+      6 * Real.exp (2 * ν) / ν * sizeBoundTotal ν (Cα * P.rho g) (Cβ * ϖ * E)
+        (oldRootedTotal K (productionConstant ν β₀ Cα) E (P.rho g)) ≤
+      3 / 2 * productionConstant ν β₀ Cα * ρ' := by
+  have hpos : ∀ᶠ δ in 𝓝[>] (0 : ℝ), 0 < δ := self_mem_nhdsWithin
+  obtain ⟨δ, hδ, hsmall⟩ := (hpos.and (eventually_sizeBoundTotal_le β₀ hν hα hβ hCE hK)).exists
+  have hw : Tendsto (fun g ↦ Cϖ / cutoffRadius 1 p g) (𝓝[>] 0) (𝓝 0) :=
+    tendsto_const_nhds.div_atTop (tendsto_cutoffRadius_atTop one_pos hp)
+  filter_upwards [eventually_nhdsGT_forall_le.2 (P.tendsto_rho.eventually_le_const hδ),
+    eventually_nhdsGT_forall_le.2 (hw.eventually_le_const hδ)]
+    with γq hρ hw' g ĝ ρ' ϖ E hg hgq hĝ hĝq hϖ hϖ' hE hE' hratio
+  exact hsmall _ _ _ _ (P.rho_nonneg _) (hρ g hg hgq) hϖ (hϖ'.trans (hw' ĝ hĝ hĝq))
+    hE hE' hratio
+
+end CoreLean.WilsonLoop

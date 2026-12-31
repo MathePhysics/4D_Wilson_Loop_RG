@@ -214,7 +214,9 @@ theorem continuedResponseOperator_eq_responseOperator {f : Forms} (hf : P₁ f =
   change responseOperator hG ΩD V J (cut f) - cut f + f = _
   rw [hc, sub_add_cancel]
 
-private theorem piF1_dirichletG1 (f : Forms) : P₁ (F₁ f) = F₁ f :=
+/-- The Dirichlet operator `G₁` of Core `eq:response-operator` takes values supported
+on the bonds of the domain. -/
+theorem piF1_dirichletG1 (f : Forms) : P₁ (F₁ f) = F₁ f :=
   P_cinv (piF1_idem hG _) f
 
 /-- Off the bonds of `Y'` the continuation in Core `eq:response-operator` is the input. -/

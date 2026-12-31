@@ -63,7 +63,11 @@ structure TrivialTermBound (B I : ℝ) : Prop where
 /-- **[WL] `lem:term-bound` on the terms with large fields** (`eq:term-bound`, with the weights
 `ω_A(X) = e^{C_w P(X)}` of `eq:attached-weight`): on the support of every term `ℓ ≠ ℓ₀`,
 `|Ŵ_ℓ| ≤ e^{B + I} ∏_{X ∈ Z(ℓ)} e^{C_w P(X)}`, the second factor being the history factor
-`historyWeight C_w ℓ`. -/
+`historyWeight C_w ℓ`.
+
+The volume `P(X)` is read from the label (`StoppingTerms.historyVolume`) and is at most that of
+[WL], which continues through the components of the second class. It stands on the larger side
+here, so that for a term with such a component this bound asks more than [WL] `lem:term-bound`. -/
 def LargeFieldTermBound (B I Cw : ℝ) : Prop :=
   ∀ ℓ, ℓ ≠ T.trivialTerm → ∀ x, (T.expansion.term ℓ).integrand x ≠ 0 →
     ‖T.dressedLoop ℓ x‖ ≤ Real.exp (B + I) * T.historyWeight Cw ℓ

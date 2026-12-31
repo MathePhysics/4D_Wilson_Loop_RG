@@ -575,7 +575,10 @@ The stage invariance asks nothing at the orders at which no component can be sma
 the group of the label with which the term is invariant
 (`GaugeAction.IsRunInvariant.isStagesGaugeInvariant`): the terms of `F_{n+1} T ϱ^h_n` have one
 (`Density.exists_isRunInvariant_stepOptComponentForm`, `exists_isRunInvariant_historyForm`).
-The Core has the maps from `lem:stage-invariance`(ii). -/
+The Core has the maps from `lem:stage-invariance`(ii).
+
+`StepFrame.Run.HasRIntegralsSteps` states the same hypotheses for a run of the Core; it replaces
+this one once the concrete run is retired. -/
 def HasRIntegralsSteps : Prop :=
   ∀ n (hn : n < S.k), (∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) →
     (𝔇.fresh (S.historyForm 𝔇 β x n hn.le) hn (historyCoeff β x n)).IsRIntegralsSetting

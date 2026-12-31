@@ -161,13 +161,13 @@ construction once the objects it speaks of are defined; the Lean which exists fo
 6. `thm:stopping-identity`: `W_K = Σ_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ` over the terms at the stopping step `K'`, a
    convex combination (from items 2, 4 and 5).  Lean: the weights of an expansion of a measure into
    terms sum to one, `TermExpansion.hasSum_weight`, and the expectation is their convex
-   combination of the term expectations, `TermExpansion.hasSum_weight_smul_expect`.  In the
-   remaining statement it is the field `StoppingTerms.eq_tsum` of the labelled terms of the run,
-   **proved** for them (`TubeSetting.stoppingTerms`, used in
+   combination of the term expectations, `TermExpansion.hasSum_weight_smul_expect` (**proved**;
+   the route does not use it, `stoppingAttachments` cites it).  In the remaining statement the
+   identity is the field `StoppingTerms.eq_tsum` of the labelled terms of the run, **proved** for
+   them (`TubeSetting.stoppingTerms`, used in
    `ZeroCouplingSetting.WLConstruction.StoppingTermEstimates`), whose number is `W_K(𝒞)`
-   (**proved**, `ZeroCouplingSetting.WLConstruction.hasStoppingValue`);
-   the convex combination read off
-   from them is `StoppingTerms.toStoppingCombination` (**proved**).
+   (**proved**, `ZeroCouplingSetting.WLConstruction.hasStoppingValue`); the convex combination
+   read off from them is `StoppingTerms.toStoppingCombination` (**proved**).
 7. `thm:uniform-bound` with `eq:remainder-bound`, from `cor:background-stopping`, `lem:term-bound`
    and `prop:large-field-weight`.  Lean: its last step, `eq:uniform-bound-split`, is
    `TermExpansion.norm_tsum_weight_smul_le` (from `norm_tsum_weights_le`); `lem:term-bound` and
@@ -178,8 +178,11 @@ construction once the objects it speaks of are defined; the Lean which exists fo
    `RGConstruction.UniformBound`.  The components of the terms, their history volumes
    (`eq:history-quantities`) and their attached weights (`eq:attached-weight`) are defined from
    the labels of the terms (`Label.historyVolume`, `StoppingTerms.attachedWeight`); costs of at most
-   `w L⁴ (M R_n)⁴` per cube give at most `e^{w P(X)}`,
-   `Label.attachedWeight_le_exp_mul_historyVolume` (**proved**, `Proof/HistoryVolume.lean`).
+   `w L⁴ (M R_n)⁴` per cube of side `M R_n` add at most `w V` to the exponent, with the total
+   history volume `V = Σ_X P(X)`, `Label.attachedExponent_le_mul_historyVolume` (**proved**,
+   `Proof/HistoryVolume.lean`), which gives the local terms of the exponent on the terms with
+   large fields, `DressedLoopForm.IsDressed.re_exponent_le_add_mul_historyVolume` (**proved**,
+   `Proof/LargeFieldTermBound.lean`).
 8. `thm:cauchy` (`RGConstruction.CutoffComparison`; in the remaining statement, the matched
    labelled terms of two runs `RGConstruction.HasTwoRunTermBounds` from which it follows), by two
    runs on common lattices

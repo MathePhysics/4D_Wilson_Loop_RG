@@ -35,13 +35,13 @@ from them, with the constants `C_P = 2`, `C_w` and `B_h = 2 C_w + 4` of [WL] `ap
 
 ## Main statements
 
-The second statement is proved from its two parts, the term `ℓ₀` and the terms with large fields
-(`Proof/StoppingTermParts.lean`), and the third from the bounds of the masses of the terms
-(`exists_eventually_hasLargeFieldMassBound_of_hasDensities`, `Proof/LargeFieldMass.lean`); these
-inputs are not yet proved.  The first statement is proved
-(`ZeroCouplingSetting.WLConstruction.hasStoppingValue`, `Proof/RunRIntegrals.lean`).  The proofs
-of the open statements record the proved infrastructure built for each, so that the dependency
-graph shows it until the steps that use it are stated.
+The first statement is proved (`ZeroCouplingSetting.WLConstruction.hasStoppingValue`,
+`Proof/RunRIntegrals.lean`).  The second is proved from its two parts, the term `ℓ₀` and the terms
+with large fields (`Proof/StoppingTermParts.lean`), which rest on the statements not yet proved
+named there (`thm:inductive-step` term by term, and the bound of the regular groups summed over
+the traversals of the stopping step).  The third is proved from the bounds of the masses of the
+terms (`exists_eventually_hasLargeFieldMassBound_of_hasDensities`, `Proof/LargeFieldMass.lean`),
+which rest on statements not yet proved.
 
 * `exists_eventually_hasStoppingValue_of_hasDensities`: [WL] `eq:two-integrals` at the stopping
   step.
@@ -112,7 +112,7 @@ theorem exists_eventually_hasStoppingValue_of_hasDensities (G : GaugeGroup N)
 
 /-- **[WL] `lem:term-bound` with the quantities of `eq:nonvanishing-quantities` and the bound of
 the leading words on `ℓ₀`, for every construction with the densities of the Core.**  For a simple
-group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the constants such that
+group, every `Λ_* ≥ 2` and every `L ≥ L₀(Λ_*)` there is a threshold of the constants such that
 for all constants with the conditions of [WL] beyond it there is a constant `C_w ≥ 1` of the
 attached weights (`eq:attached-weight`: `C_w = C_fam + 1`, `C_fam` the constant of
 `eq:carry-product`) such that every construction of [WL] with these constants, a small bound
@@ -129,11 +129,12 @@ diameter with `h_y(ḡ) P_q(Cᵢ)² ≤ m_G`, `|∏ᵢ f^{(i)} - 1| ≤ ∑ᵢ c
 
 [WL] states `lem:term-bound` with `B_E(𝒞)`, `I_*(𝒞)` and bounds them in
 `eq:nonvanishing-quantities`; the statement has both, with the quantities existential, as in
-`RGConstruction.StoppingQuantities`. -/
+`RGConstruction.StoppingQuantities`.  Its proof does not use that `L` is odd, which [WL] assumes
+throughout, and the statement is without it (it keeps the connectedness of `G`, which the
+inductive step uses). -/
 theorem exists_eventually_hasStoppingTermBounds_of_hasDensities (G : GaugeGroup N)
-    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
-    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L) :
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ)
+    [NeZero L] (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∃ Cw : ℝ, 1 ≤ Cw ∧
       P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
@@ -141,8 +142,8 @@ theorem exists_eventually_hasStoppingTermBounds_of_hasDensities (G : GaugeGroup 
   -- [WL] proves `lem:term-bound` on `ℓ₀` and on the other terms separately; the constant `C_w` is
   -- that of the terms with large fields.
   have := hsimple.neZero
-  refine ((eventually_hasTrivialTermBounds_of_hasDensities G hsimple Λstar L hΛ hOdd hL).and
-    (exists_eventually_hasLargeFieldTermBounds_of_hasDensities G hsimple Λstar L hΛ hOdd hL)).mono
+  refine ((eventually_hasTrivialTermBounds_of_hasDensities G hsimple Λstar L hΛ hL).and
+    (exists_eventually_hasLargeFieldTermBounds_of_hasDensities G hsimple Λstar L hΛ hL)).mono
       ?_
   rintro P T C eMc O Hc K - ⟨h, Cw, hCw, hLF⟩
   exact ⟨Cw, hCw, (h.and hLF).mono fun w _ hw ↦

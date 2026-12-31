@@ -10,7 +10,8 @@ Inserting the link and vacuum expansions into `eq:pre-grouping`, [WL]
 (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`, `sec:groups-of-step`) lets one
 marked polymer *carry* each link `λ = (T, 𝒞)`, a member of `T`, with the weight `1 / #T`, and each
 vacuum occurrence `𝒞`, one of the `s(𝒞)` marked polymers with which it is incompatible, with the
-weight `1 / s(𝒞)`: "we retain the choice in the index; the weights add up to one".  A term
+weight `1 / s(𝒞)` ("with equal weights of sum one", "retaining each choice and its weight in the
+index").  A term
 (`PreGroupingTerm`) records its links and vacuum occurrences with their carriers.  This file
 proves that the carriers of a valid term are the graphs of a choice of a carrier for each link and
 each vacuum occurrence (`PreGroupingTerm.IsValid.links_mem_choiceGraphs`,
@@ -52,6 +53,8 @@ open Finset
 noncomputable section
 
 namespace CoreLean.WilsonLoop
+
+open ClusterIncidence
 
 section Step
 
@@ -141,7 +144,6 @@ theorem vacuumCount_toConstituents :
     incCount_eq_card]
   refine congrArg card (ext fun M ↦ ?_)
   simp only [mem_filter, Function.comp_apply, Function.Embedding.coeFn_mk, marked_polymer]
-  rfl
 
 variable {Inc R : TermGroup C γ hk → TermGroup C γ hk → Prop}
   {IsOld : Multiset (TermGroup C γ hk) → Prop}
@@ -206,8 +208,39 @@ variable {K : Type*} [Field K] [CharZero K]
   (u : Finset (Finset (C.pi (k + 1) hk').Idx) × Multiset (Finset (C.pi (k + 1) hk').Idx) → K)
   (v : ℕ → Multiset (Finset (C.pi (k + 1) hk').Idx) → K) (φ : Multiset (TermGroup C γ hk) → K)
 
-/-- **The choices of the carriers have weights of sum one** ([WL] `sec:groups-of-step`, "we
-retain the choice in the index"): the sum of the numerical factors (`TermConstituent.termFactor`,
+/-- **The choices of the carriers have weights of sum one**, for given links and vacuum
+occurrences: if `t`, carried in any way by a choice of a member of `T` for each link
+`(T, 𝒞) ∈ ls` and of a marked polymer incompatible with `𝒞` for each `𝒞 ∈ vs`, is valid, the sum of
+the numerical factors over these choices is the product of the factors of the old occurrences of
+`t`, of `u_λ` over `ls` and of `v_𝒞(s(𝒞))` over `vs` (`IsValid.sum_termFactor_withCarriers`). -/
+theorem sum_termFactor_withCarriers_eq {ls : Finset (Finset (Finset (C.pi (k + 1) hk').Idx) ×
+      Multiset (Finset (C.pi (k + 1) hk').Idx))}
+    {vs : Finset (Multiset (Finset (C.pi (k + 1) hk').Idx))}
+    (hv : ∀ L ∈ ls.choiceGraphs Prod.fst, ∀ O ∈ vs.choiceGraphs t.vacuumCarriers,
+      (t.withCarriers L O).IsValid Inc R IsOld IsVac)
+    (hT : ∀ l ∈ ls, (Prod.fst l).Nonempty) (hs : ∀ 𝒞 ∈ vs, (t.vacuumCarriers 𝒞).Nonempty) :
+    ∑ L ∈ ls.choiceGraphs Prod.fst, ∑ O ∈ vs.choiceGraphs t.vacuumCarriers,
+        TermConstituent.termFactor u v φ (t.withCarriers L O).toConstituents =
+      (∏ o ∈ t.occurrences, (-φ o.1) ^ o.2 / o.2.factorial) *
+        ((∏ l ∈ ls, u l) * ∏ 𝒞 ∈ vs, v (incCount Cubes.ClusterNotSim t.polymers 𝒞) 𝒞) := by
+  calc _ = ∑ L ∈ ls.choiceGraphs Prod.fst, ∑ O ∈ vs.choiceGraphs t.vacuumCarriers,
+        (∏ o ∈ t.occurrences, (-φ o.1) ^ o.2 / o.2.factorial) *
+          ((∏ l ∈ L, u l.2 / #(Prod.fst l.2)) *
+            ∏ o ∈ O, v (incCount Cubes.ClusterNotSim t.polymers o.2) o.2 /
+              #(t.vacuumCarriers o.2)) := by
+        refine sum_congr rfl fun L hL ↦ sum_congr rfl fun O hO ↦ ?_
+        rw [(hv L hL O hO).termFactor_toConstituents]
+        simp only [vacuumCount_toConstituents, withCarriers_occurrences, withCarriers_links,
+          withCarriers_vacuum, withCarriers_polymers, card_vacuumCarriers]
+    _ = _ := by
+        rw [← sum_choiceGraphs_prod_div_card u hT,
+          ← sum_choiceGraphs_prod_div_card (fun 𝒞 ↦ v (incCount Cubes.ClusterNotSim t.polymers 𝒞) 𝒞)
+            hs, sum_mul_sum, mul_sum]
+        simp only [mul_sum]
+
+/-- **The choices of the carriers have weights of sum one** ([WL] `sec:groups-of-step`: a link is
+carried "by a member of `T`, with weight `1/#T` for each choice", a vacuum occurrence "with equal
+weights of sum one"): the sum of the numerical factors (`TermConstituent.termFactor`,
 with the weights `1 / #T` and `1 / s(𝒞)`) of a valid term over all choices of the carriers of its
 links and vacuum occurrences is the product of the factors of its old occurrences, of the factors
 `u_λ` of its links (`eq:link-expansion`) and of the factors `v_𝒞(s(𝒞))` of its vacuum
@@ -219,26 +252,12 @@ theorem IsValid.sum_termFactor_withCarriers (ht : t.IsValid Inc R IsOld IsVac) :
       (∏ o ∈ t.occurrences, (-φ o.1) ^ o.2 / o.2.factorial) *
         ((∏ l ∈ t.linkSet, u l) *
           ∏ 𝒞 ∈ t.vacuumSet, v (incCount Cubes.ClusterNotSim t.polymers 𝒞) 𝒞) := by
-  have hT : ∀ l ∈ t.linkSet, (Prod.fst l).Nonempty := fun l hl ↦ by
-    obtain ⟨l', hl', rfl⟩ := mem_image.1 hl
+  refine sum_termFactor_withCarriers_eq u v φ (fun L hL O hO ↦ ht.withCarriers hL hO)
+    (fun l hl ↦ ?_) fun 𝒞 h𝒞 ↦ ?_
+  · obtain ⟨l', hl', rfl⟩ := mem_image.1 hl
     exact ⟨_, ht.carrier_mem_links l' hl'⟩
-  have hs : ∀ 𝒞 ∈ t.vacuumSet, (t.vacuumCarriers 𝒞).Nonempty := fun 𝒞 h𝒞 ↦ by
-    obtain ⟨o, ho, rfl⟩ := mem_image.1 h𝒞
+  · obtain ⟨o, ho, rfl⟩ := mem_image.1 h𝒞
     exact ⟨_, mem_vacuumCarriers.2 (ht.carrier_mem_vacuum o ho)⟩
-  calc _ = ∑ L ∈ t.linkSet.choiceGraphs Prod.fst, ∑ O ∈ t.vacuumSet.choiceGraphs t.vacuumCarriers,
-        (∏ o ∈ t.occurrences, (-φ o.1) ^ o.2 / o.2.factorial) *
-          ((∏ l ∈ L, u l.2 / #(Prod.fst l.2)) *
-            ∏ o ∈ O, v (incCount Cubes.ClusterNotSim t.polymers o.2) o.2 /
-              #(t.vacuumCarriers o.2)) := by
-        refine sum_congr rfl fun L hL ↦ sum_congr rfl fun O hO ↦ ?_
-        rw [(ht.withCarriers hL hO).termFactor_toConstituents]
-        simp only [vacuumCount_toConstituents, withCarriers_occurrences, withCarriers_links,
-          withCarriers_vacuum, withCarriers_polymers, card_vacuumCarriers]
-    _ = _ := by
-        rw [← sum_choiceGraphs_prod_div_card u hT,
-          ← sum_choiceGraphs_prod_div_card (fun 𝒞 ↦ v (incCount Cubes.ClusterNotSim t.polymers 𝒞) 𝒞)
-            hs, sum_mul_sum, mul_sum]
-        simp only [mul_sum]
 
 end PreGroupingTerm
 

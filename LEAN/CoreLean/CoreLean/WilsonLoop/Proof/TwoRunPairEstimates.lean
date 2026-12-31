@@ -88,9 +88,10 @@ with `lem:soft-shells`); with `b = C_w + 1` these are estimates at the rate `C a
 terms `λ_K + b^{(S)}_K` being at most `C ρ^K`
 (`Ensemble.leadingWordRate_add_stoppingShellRate_le`).
 
-**Tentative** as `HasPairBounds` is (Core `lem:relic-reach`(i)): the labelled terms are those of
-the runs as Lean defines them, in which a term of run B whose region born at the extra step was
-treated by a later operation is merged into the matched term of its label. -/
+As in `HasPairBounds`, Lean groups terms in the first indexing of the Core
+(`lem:operation-gluing`) by label. If a later treatment gives a term of run B the label of a
+matched term, the estimates apply to the merged term, including the contribution from the
+nontrivial extra step. -/
 def HasPairEstimates (Λstar b : ℝ) : Prop :=
   ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
     (E : Ensemble (2 * L ^ (mT + q)) G), E.Admissible Λstar →

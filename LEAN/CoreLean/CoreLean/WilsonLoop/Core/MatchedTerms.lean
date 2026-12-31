@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.FreeDataRegion
 public import CoreLean.WilsonLoop.Core.InactiveOperation
 public import CoreLean.WilsonLoop.Core.LabelShift
-public import CoreLean.WilsonLoop.Core.MarkedOldComponents
+public import CoreLean.WilsonLoop.Core.OperationLift
 public import CoreLean.WilsonLoop.Core.StepComponents
 public import CoreLean.WilsonLoop.Core.StepLift
 public import CoreLean.WilsonLoop.Core.TrivialTerm
@@ -27,9 +27,6 @@ shared scales), and shows that the step and the operation keep it.
 
 ## Main definitions
 
-* `CubeSystem.HistorySlot.IsShift q q'`: the slot `q'` of run B is the slot `q` of run A at the
-  next scale, with the preimage of its cube under the blocking.
-* `CubeSystem.MarksAgreeShifted 𝔥 𝔥'`: two indices agree at the shared scales.
 * `Density.AreMatched 𝔥 𝔥' t t'`: the term `t` of a density of run A and the term `t'` of a density
   of run B are matched.
 * `Label.SmallOldChoice.empty`: the choice of an operation which treats no component.
@@ -42,15 +39,20 @@ shared scales), and shows that the step and the operation keep it.
   `h` no component is small and old (a small and old component meets `Z_h`,
   `Label.IsSmallOld.inter_Z_nonempty`); `Label.smallOldComponents_eq_empty_of_not_isActive`.
 * `Label.SmallOldChoice.rLabel_eq_self`, `Label.operationIndex_of_eq_empty`: an operation which may
-  treat no component keeps the label and the index.
+  treat no component keeps the label and the index; for the terms of `𝐑ϱ`,
+  `Density.label_term_rCoreMeanOn_of_eq_empty`, `Density.rCoreMeanOnIndex_of_eq_empty`.
 * `Label.AgreeShifted.exists_stepTermIndex`: **Supplement `S-lem:matched-terms` for a step**: the
   choices of the step of run A at a shared scale are choices of the step of run B, through the
   lifts of the grids (`Core/StepLift.lean`).
 * `Label.AgreeShifted.exists_operation_of_isActive`: **Supplement `S-lem:matched-terms` for an
-  active operation** (`sorry`).
+  active operation**, by the transport of the choices along the lifts of the cubes
+  (`Core/OperationLift.lean`).
 * `Density.areMatched_of_ord_eq_zero`, `Density.exists_label_term_stepOpt_eq_top`,
   `Density.exists_label_term_rCoreMeanOn_eq_top`: the terms of `ϱ^A_0` are matched with the term of
   `ϱ^B_1` of the trivial extra step.
+* `Density.AreMatched.markedOldComponents_eq_empty`, `Density.AreMatched.rCoreMeanOn_of_eq_empty`:
+  where the operation of run A is not active, neither operation treats a component of matched
+  terms, and both keep them matched.
 * `Density.exists_areMatched_stepOpt`, `Density.exists_areMatched_rCoreMeanOn`: the step and the
   operation keep matched terms.
 
@@ -93,27 +95,7 @@ namespace WilsonLoop
 
 namespace CubeSystem
 
-variable {C C' : CubeSystem} {n : ℕ} {hn : n ≤ C.k} {hn' : n + 1 ≤ C'.k}
-
-/-- **The slot `q'` of run B is the slot `q` of run A at the shared scale** (Core
-`def:local-density`; Supplement `S-def:matched-terms`(i)): its scale is one higher, and its cube is
-the preimage of that of `q` under the blocking. -/
-def HistorySlot.IsShift (q : C.HistorySlot n hn) (q' : C'.HistorySlot (n + 1) hn') : Prop :=
-  (q'.1 : ℕ) = q.1 + 1 ∧ q'.sites = blockPreimage C.L C'.size q.sites
-
-/-- **Two indices agree at the shared scales** (Supplement `S-def:matched-terms`(i): the choices at
-every shared scale `j ≥ 1` are the same): the index `𝔥'` of run B has at a slot the mark of the
-index `𝔥` of run A at the slot of which it is the shift.  The marks of run B at the scale of its
-extra step are free. -/
-def MarksAgreeShifted {A : Type*} (𝔥 : C.HistorySlot n hn → A)
-    (𝔥' : C'.HistorySlot (n + 1) hn' → A) : Prop :=
-  ∀ q q', HistorySlot.IsShift q q' → 𝔥' q' = 𝔥 q
-
-/-- At the order `0` there are no slots of run A. -/
-theorem marksAgreeShifted_zero {A : Type*} {h0 : 0 ≤ C.k} {h1 : 0 + 1 ≤ C'.k}
-    (𝔥 : C.HistorySlot 0 h0 → A) (𝔥' : C'.HistorySlot (0 + 1) h1 → A) :
-    MarksAgreeShifted 𝔥 𝔥' :=
-  fun q _ _ ↦ q.1.elim0
+variable {C C' : CubeSystem} {n : ℕ}
 
 /-- **The marks of a step keep the agreement**, if the answers of the cubes of the new scale agree
 (Core `def:local-density`; `Label.StepTermIndex.index`). -/
@@ -221,6 +203,17 @@ namespace Label
 
 variable {C C' : CubeSystem} {n : ℕ} {ℓ : Label C n} {ℓ' : Label C' (n + 1)}
 
+/-- **An index of run A and its lift have the same answers at corresponding cubes** of `𝗌_{n+1}`
+and `𝗌_{n+2}`: the only cube of run B whose sites are the preimage of those of a cube of run A is
+its lift (`CubeGrid.IsLift.sites_eq_blockPreimage_iff`, `StepTermIndex.answers_lift`). -/
+theorem StepTermIndex.answers_lift_of_sites_eq (hC : C.IsShift C') (h : ℓ.AgreeShifted ℓ')
+    (hZ : ℓ'.Z 1 = ∅) (hk : n < C.k) (hk' : n + 1 < C'.k) (p : ℓ.StepTermIndex hk) :
+    ∀ b b', (C'.s (n + 1 + 1) hk').sites b' =
+      blockPreimage C.L C'.size ((C.s (n + 1) hk).sites b) →
+        (p.lift hC h hZ hk hk').answers b' = p.answers b := fun b _ hb ↦ by
+  obtain rfl := ((hC.isLift_s (j := n + 1) hk hk').sites_eq_blockPreimage_iff).1 hb
+  exact p.answers_lift hC h hZ hk hk' b
+
 /-- **Supplement `S-lem:matched-terms` for a step**: the choices of the step of run A to the order
 `n + 1` are choices of the step of run B to the order `n + 2`, at the same shared scale, for labels
 which agree at the shared scales, run B without large fields at its extra step.  The step reads
@@ -235,37 +228,37 @@ theorem AgreeShifted.exists_stepTermIndex (hC : C.IsShift C')
     ∃ p' : ℓ'.StepTermIndex hk',
       (ℓ.step p.choice hLR).AgreeShifted (ℓ'.step p'.choice (hC.lt_eight_mul_L_mul_R_succ hLR)) ∧
       ∀ b b', (C'.s (n + 1 + 1) hk').sites b' =
-        blockPreimage C.L C'.size ((C.s (n + 1) hk).sites b) → p'.answers b' = p.answers b := by
-  refine ⟨p.lift hC h hZ hk hk', p.agreeShifted_step_lift hC h hZ hk hk' hLR _, fun b b' hb ↦ ?_⟩
-  obtain rfl := ((hC.isLift_s (j := n + 1) hk hk').sites_eq_blockPreimage_iff).1 hb
-  exact p.answers_lift hC h hZ hk hk' b
+        blockPreimage C.L C'.size ((C.s (n + 1) hk).sites b) → p'.answers b' = p.answers b :=
+  ⟨p.lift hC h hZ hk hk', p.agreeShifted_step_lift hC h hZ hk hk' hLR _,
+    p.answers_lift_of_sites_eq hC h hZ hk hk'⟩
 
 /-- **Supplement `S-lem:matched-terms` for an operation at an active order**: for labels which agree
-at the shared scales, run B without large fields at its extra step, and indices which agree there,
-the choices of an operation of run A at an order where it is active are choices of the operation
-with the same data of run B at the next order.  The operation reads the components of `Z_n`, the
-grids `π_j`, `𝗋_j` of the scales `h ≤ j ≤ n` and the depth and the width of the data (Core
-`def:treated-components`(i)–(iii), (v)), and the marks of the earlier operations at these scales
-(the condition (iv)), which correspond in the two runs: the old order of run B is `h + 1 ≥ 2`.  So
-the preimages of the small and old components of run A are those of run B, and the preimages of the
-treated components `𝒳₁ ⊆ 𝒳`, with the orientations of run A, form the preimage of the new label
-(Core, the new label after `lem:r-integrals`) and the new marks of run A.
-
-`sorry`: the correspondence of the components and of the conditions (i)–(v) under the blocking is
-to be built. -/
+at the shared scales and indices which agree there, the choices of an operation of run A at an order
+where it is active are choices of the operation with the same data of run B at the next order.  The
+operation reads the components of `Z_n`, the grids `π_j`, `𝗋_j` of the scales `h ≤ j ≤ n` and the
+depth and the width of the data (Core `def:treated-components`(i)–(iii), (v)), and the marks of the
+earlier operations at these scales (the condition (iv)), which correspond in the two runs: the old
+order of run B is `h + 1 ≥ 2`.  So the preimages of the small and old components of run A are those
+of run B, and the preimages of the treated components `𝒳₁ ⊆ 𝒳`, with the orientations of run A,
+form the preimage of the new label (Core, the new label after `lem:r-integrals`) and the new marks
+of run A.  The choice of run B is the transport `Label.AgreeShifted.operationChoiceEquiv`
+(`Core/OperationLift.lean`), a bijection: `exists_operation_of_isActive_of_succ` is the converse. -/
 theorem AgreeShifted.exists_operation_of_isActive (hC : C.IsShift C')
-    (h : ℓ.AgreeShifted ℓ') (hZ : ℓ'.Z 1 = ∅) {hn : n ≤ C.k} {hn' : n + 1 ≤ C'.k} {A : Type}
+    (h : ℓ.AgreeShifted ℓ') {hn : n ≤ C.k} {hn' : n + 1 ≤ C'.k} {A : Type}
     {a₀ : A} (m : Density.OperationMarks A a₀) {𝔥 : C.HistorySlot n hn → A}
     {𝔥' : C'.HistorySlot (n + 1) hn' → A} (h𝔥 : CubeSystem.MarksAgreeShifted 𝔥 𝔥')
     {P P' : OperationParams} (hP : P' = P) (ha : P.IsActive C n) (hLR : 27 < C.L * C.R n)
-    (hLR' : 27 < C'.L * C'.R (n + 1))
     (p : ℓ.Orientations (ℓ.markedOldComponents m P 𝔥) ×
       ℓ.SmallOldChoice P (ℓ.markedOldComponents m P 𝔥)) :
     ∃ p' : ℓ'.Orientations (ℓ'.markedOldComponents m P' 𝔥') ×
         ℓ'.SmallOldChoice P' (ℓ'.markedOldComponents m P' 𝔥'),
-      (ℓ.rLabel p.2.choice hLR).AgreeShifted (ℓ'.rLabel p'.2.choice hLR') ∧
+      (ℓ.rLabel p.2.choice hLR).AgreeShifted
+          (ℓ'.rLabel p'.2.choice (hC.lt_L_mul_R_succ hLR)) ∧
         CubeSystem.MarksAgreeShifted (ℓ.operationIndex m 𝔥 p) (ℓ'.operationIndex m 𝔥' p') := by
-  sorry
+  subst hP
+  exact ⟨h.operationChoiceEquiv hC ha h𝔥 p,
+    h.agreeShifted_rLabel_operationChoiceEquiv hC ha h𝔥 p hLR,
+    h.marksAgreeShifted_operationIndex_operationChoiceEquiv hC ha h𝔥 p⟩
 
 end Label
 
@@ -327,6 +320,81 @@ theorem exists_label_term_rCoreMeanOn_eq_top {ϱ : Density C G n} {hn : n ≤ C.
     ∃ p, ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).label = Label.top C n hn :=
   ⟨⟨⟨t, hJ t⟩, fun _ ↦ 1, default⟩, label_term_rCoreMeanOn_of_eq_top D S hL 𝔫 s c 𝔱 ht _ _⟩
 
+section Empty
+
+variable {ϱ : Density C G n} {P : ROperationParams} {F : ∀ i, (ϱ.term i).ComponentForm}
+  {J : Set ϱ.Index} {D : ∀ i : J, (F i).ROperationData P} {S : ϱ.ComponentSets} {hL : 28 ≤ C.L}
+  {𝔫 : StageNumbers C G} {s : ℝ} {c : DensityConstants C G} {𝔱 : TransportRule G C.toScales}
+  {i : ϱ.Index}
+
+/-- **An operation which may treat no component of a term keeps its label**
+(`Label.SmallOldChoice.rLabel_eq_self`), whatever the orientations and the choices. -/
+theorem label_term_rCoreMeanOn_of_eq_empty (hS : S i = ∅) (hi : i ∈ J)
+    (p : (ϱ.term i).label.Orientations (S i) ×
+      (ϱ.term i).label.SmallOldChoice P.toOperationParams (S i)) :
+    ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term ⟨⟨i, hi⟩, p⟩).label = (ϱ.term i).label := by
+  rw [HistoryIndexing.label_term_rCoreMeanOn, Label.SmallOldChoice.rLabel_eq_self hS]
+
+/-- **An operation which may treat no component of a term keeps its index**
+(`Label.operationIndex_of_eq_empty`), whatever the orientations and the choices. -/
+theorem rCoreMeanOnIndex_of_eq_empty {hn : n ≤ C.k} {A : Type} {a₀ : A} {m : OperationMarks A a₀}
+    {𝔥 : ϱ.Index → C.HistorySlot n hn → A} (hS : S i = ∅) (hi : i ∈ J)
+    (p : (ϱ.term i).label.Orientations (S i) ×
+      (ϱ.term i).label.SmallOldChoice P.toOperationParams (S i)) :
+    rCoreMeanOnIndex D S hL 𝔫 s c 𝔱 m 𝔥 ⟨⟨i, hi⟩, p⟩ = 𝔥 i :=
+  Label.operationIndex_of_eq_empty m (𝔥 i) hS p
+
+end Empty
+
+/-- **Matched terms stay matched under operations which may treat no component of them**: the
+operations keep their labels and their marks (`label_term_rCoreMeanOn_of_eq_empty`,
+`rCoreMeanOnIndex_of_eq_empty`), whatever the orientations and the choices. -/
+theorem AreMatched.rCoreMeanOn_of_eq_empty {ϱ : Density C G n} {ϱ' : Density C' G (n + 1)}
+    {hn : n ≤ C.k} {hn' : n + 1 ≤ C'.k} {𝔥 : ϱ.TermMarks hn} {𝔥' : ϱ'.TermMarks hn'}
+    {i : ϱ.Index} {i' : ϱ'.Index} (hm : AreMatched 𝔥 𝔥' i i') {P P' : ROperationParams}
+    {F : ∀ i, (ϱ.term i).ComponentForm} {F' : ∀ i, (ϱ'.term i).ComponentForm}
+    {J : Set ϱ.Index} {J' : Set ϱ'.Index} (D : ∀ i : J, (F i).ROperationData P)
+    (D' : ∀ i : J', (F' i).ROperationData P') {S : ϱ.ComponentSets} {S' : ϱ'.ComponentSets}
+    (hL : 28 ≤ C.L) (hL' : 28 ≤ C'.L) (𝔫 : StageNumbers C G) (𝔫' : StageNumbers C' G)
+    (s s' : ℝ) (c : DensityConstants C G) (c' : DensityConstants C' G)
+    (𝔱 : TransportRule G C.toScales) (𝔱' : TransportRule G C'.toScales) (hS : S i = ∅)
+    (hS' : S' i' = ∅) (hi : i ∈ J) (hi' : i' ∈ J')
+    (p : (ϱ.term i).label.Orientations (S i) ×
+      (ϱ.term i).label.SmallOldChoice P.toOperationParams (S i))
+    (p' : (ϱ'.term i').label.Orientations (S' i') ×
+      (ϱ'.term i').label.SmallOldChoice P'.toOperationParams (S' i')) :
+    AreMatched (rCoreMeanOnIndex D S hL 𝔫 s c 𝔱 .historyMark 𝔥)
+      (rCoreMeanOnIndex D' S' hL' 𝔫' s' c' 𝔱' .historyMark 𝔥') ⟨⟨i, hi⟩, p⟩ ⟨⟨i', hi'⟩, p'⟩ where
+  agreeShifted := by
+    rw [label_term_rCoreMeanOn_of_eq_empty hS, label_term_rCoreMeanOn_of_eq_empty hS']
+    exact hm.agreeShifted
+  Z_one := by
+    rw [label_term_rCoreMeanOn_of_eq_empty hS']
+    exact hm.Z_one
+  marks := by
+    rw [rCoreMeanOnIndex_of_eq_empty hS, rCoreMeanOnIndex_of_eq_empty hS']
+    exact hm.marks
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **Where the operation of run A is not active, neither operation may treat a component of
+matched terms**: run A has no small and old component, and the operation of run B is either not
+active or of the old order `1`, where a label without large fields at the extra step has none
+(`Label.smallOldComponents_eq_empty_of_Z_oldOrder_eq_empty`). -/
+theorem AreMatched.markedOldComponents_eq_empty {ϱ : Density C G n} {ϱ' : Density C' G (n + 1)}
+    {hn : n ≤ C.k} {hn' : n + 1 ≤ C'.k} {𝔥 : ϱ.TermMarks hn} {𝔥' : ϱ'.TermMarks hn'}
+    {i : ϱ.Index} {i' : ϱ'.Index} (hm : AreMatched 𝔥 𝔥' i i') {P P' : ROperationParams}
+    (hP' : ¬P.IsActive C n → P'.IsActive C' (n + 1) → P'.oldOrder (n + 1) = 1)
+    (ha : ¬P.IsActive C n) :
+    ϱ.markedOldComponents .historyMark P.toOperationParams 𝔥 i = ∅ ∧
+      ϱ'.markedOldComponents .historyMark P'.toOperationParams 𝔥' i' = ∅ := by
+  refine ⟨subset_empty.1 ((markedOldComponents_subset i).trans
+    (Label.smallOldComponents_eq_empty_of_not_isActive ha).subset), ?_⟩
+  refine subset_empty.1 ((markedOldComponents_subset i').trans (subset_empty.2 ?_))
+  by_cases ha' : P'.IsActive C' (n + 1)
+  · exact Label.smallOldComponents_eq_empty_of_Z_oldOrder_eq_empty
+      (by rw [hP' ha ha']; exact hm.Z_one)
+  · exact Label.smallOldComponents_eq_empty_of_not_isActive ha'
+
 variable (hC : C.IsShift C')
 include hC
 
@@ -357,10 +425,9 @@ orders): if every term of `ϱ` (run A, order `n`) is matched with a term of `ϱ'
 `n + 1`), every term of `𝐑ϱ` is matched with a term of `𝐑ϱ'`, for operations which act on the
 small and old components with the condition (iv) (`markedOldComponents`) and which drop no term of
 run B.  The data of the two operations are the same where that of run A is active
-(`Label.AgreeShifted.exists_operation_of_isActive`); where it is not, run A treats no component,
-and the operation of run B is either not active or of the old order `1`, where a label without large
-fields at the extra step has no small and old component
-(`Label.smallOldComponents_eq_empty_of_Z_oldOrder_eq_empty`): it treats no component either. -/
+(`Label.AgreeShifted.exists_operation_of_isActive`); where it is not, neither operation may treat a
+component (`AreMatched.markedOldComponents_eq_empty`), and both keep the labels and the marks
+(`AreMatched.rCoreMeanOn_of_eq_empty`). -/
 theorem exists_areMatched_rCoreMeanOn {ϱ : Density C G n} {ϱ' : Density C' G (n + 1)}
     {hn : n ≤ C.k} {hn' : n + 1 ≤ C'.k} {𝔥 : ϱ.TermMarks hn} {𝔥' : ϱ'.TermMarks hn'}
     (h : ∀ t, ∃ t', AreMatched 𝔥 𝔥' t t') {P P' : ROperationParams}
@@ -384,28 +451,13 @@ theorem exists_areMatched_rCoreMeanOn {ϱ : Density C G n} {ϱ' : Density C' G (
   have hLR := C.lt_L_mul_R_of_le_L hL n
   have hLR' := C'.lt_L_mul_R_of_le_L hL' (n + 1)
   by_cases ha : P.IsActive C n
-  · obtain ⟨p', hp', hmk⟩ := hm.agreeShifted.exists_operation_of_isActive hC hm.Z_one
-      .historyMark hm.marks (hP ha) ha hLR hLR' (r, ρ)
+  · obtain ⟨p', hp', hmk⟩ := hm.agreeShifted.exists_operation_of_isActive hC
+      .historyMark hm.marks (hP ha) ha hLR (r, ρ)
     exact ⟨⟨⟨i', hJ' i'⟩, p'⟩, hp',
       subset_empty.1 ((Label.rLabel_Z_subset p'.2.choice hLR' 1).trans hm.Z_one.subset), hmk⟩
-  have hS : ϱ.markedOldComponents .historyMark P.toOperationParams 𝔥 i = ∅ :=
-    subset_empty.1 ((markedOldComponents_subset i).trans
-      (Label.smallOldComponents_eq_empty_of_not_isActive ha).subset)
-  have hS' : ϱ'.markedOldComponents .historyMark P'.toOperationParams 𝔥' i' = ∅ := by
-    refine subset_empty.1 ((markedOldComponents_subset i').trans (subset_empty.2 ?_))
-    by_cases ha' : P'.IsActive C' (n + 1)
-    · exact Label.smallOldComponents_eq_empty_of_Z_oldOrder_eq_empty
-        (by rw [hP' ha ha']; exact hm.Z_one)
-    · exact Label.smallOldComponents_eq_empty_of_not_isActive ha'
-  refine ⟨⟨⟨i', hJ' i'⟩, fun _ ↦ 1, default⟩, ?_, ?_, ?_⟩
-  · rw [HistoryIndexing.label_term_rCoreMeanOn, HistoryIndexing.label_term_rCoreMeanOn,
-      Label.SmallOldChoice.rLabel_eq_self hS, Label.SmallOldChoice.rLabel_eq_self hS']
-    exact hm.agreeShifted
-  · rw [HistoryIndexing.label_term_rCoreMeanOn, Label.SmallOldChoice.rLabel_eq_self hS']
-    exact hm.Z_one
-  · simp only [rCoreMeanOnIndex]
-    rw [Label.operationIndex_of_eq_empty _ _ hS, Label.operationIndex_of_eq_empty _ _ hS']
-    exact hm.marks
+  obtain ⟨hS, hS'⟩ := hm.markedOldComponents_eq_empty hP' ha
+  exact ⟨⟨⟨i', hJ' i'⟩, fun _ ↦ 1, default⟩, hm.rCoreMeanOn_of_eq_empty D D' hL hL' 𝔫 𝔫' s s' c
+    c' 𝔱 𝔱' hS hS' hi _ (r, ρ) _⟩
 
 end Density
 

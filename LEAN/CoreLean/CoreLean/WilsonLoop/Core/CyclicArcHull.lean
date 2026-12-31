@@ -44,6 +44,9 @@ positions (`CoreLean.WilsonLoop.CyclicArc`), and on the places `(c, p)` of sever
 * `CyclicArc.start_gapAfter`, `CyclicArc.pos_len_gapAfter`: the gap begins right after the end of
   `a` and ends right before the start of `b` ([WL] `lem:group-covering`(ii): the added arc "begins
   at an end of `p`, ends at an end of `p'`").
+* `CyclicArc.disjoint_positions_iff`, `CyclicArc.len_gapAfter_add_len`: two nonempty arcs are
+  disjoint iff, read from the start of the one, the other begins after its end and ends within one
+  turn; the gap is then the offset of the starts less the length of the first arc.
 * `CyclicArc.shorterGap_comm`, `CyclicArc.arcGap_comm`: the added arc does not depend on the order
   of the pair.
 * `CyclicArc.len_shorterGap_lt`, `CyclicArc.card_arcGap_lt`: the added arc is shorter than the
@@ -332,6 +335,38 @@ theorem len_shorterGap :
 
 variable {a b}
 
+/-- **Two nonempty arcs are disjoint iff, read from the start of `a`, the arc `b` begins after the
+end of `a` and ends within one turn.** -/
+theorem disjoint_positions_iff (ha : 0 < a.len) (hb : 0 < b.len) :
+    Disjoint a.positions b.positions ↔
+      a.len ≤ ((b.start - a.start : Fin P) : ℕ) ∧
+        ((b.start - a.start : Fin P) : ℕ) + b.len ≤ P := by
+  have : NeZero P := ⟨a.start.pos.ne'⟩
+  constructor
+  · intro h
+    have h₁ : a.len ≤ ((b.start - a.start : Fin P) : ℕ) := not_lt.1 fun hlt ↦
+      disjoint_left.1 h (mem_positions_iff_val_sub_lt.2 hlt) (start_mem_positions hb)
+    have h₂ : b.len ≤ ((a.start - b.start : Fin P) : ℕ) := not_lt.1 fun hlt ↦
+      disjoint_left.1 h (start_mem_positions ha) (mem_positions_iff_val_sub_lt.2 hlt)
+    have hrev : ((a.start - b.start : Fin P) : ℕ) = P - ((b.start - a.start : Fin P) : ℕ) := by
+      rw [← neg_sub b.start a.start, Fin.val_neg', Nat.mod_eq_of_lt (by omega)]
+    omega
+  · rintro ⟨h₁, h₂⟩
+    refine disjoint_left.2 fun x hxa hxb ↦ ?_
+    rw [mem_positions_iff_val_sub_lt] at hxa hxb
+    rw [← sub_add_sub_cancel x b.start a.start, Fin.val_add, Nat.mod_eq_of_lt (by omega)] at hxa
+    omega
+
+/-- **The gap from `a` to `b` is the offset of the start of `b` less the length of `a`**, if `b`
+begins after the end of `a`. -/
+theorem len_gapAfter_add_len (h : a.len ≤ ((b.start - a.start : Fin P) : ℕ)) :
+    (gapAfter a b).len + a.len = ((b.start - a.start : Fin P) : ℕ) := by
+  have : NeZero P := ⟨a.start.pos.ne'⟩
+  have hlen : ((a.len : Fin P) : ℕ) = a.len := by
+    rw [Fin.val_natCast, Nat.mod_eq_of_lt (h.trans_lt (Fin.is_lt _))]
+  rw [len_gapAfter, pos_eq_add, sub_add_eq_sub_sub,
+    (Fin.coe_sub_iff_le).2 (Fin.le_iff_val_le_val.2 (hlen.trans_le h)), hlen, Nat.sub_add_cancel h]
+
 /-- **The gap from `a` to `b` is shorter than the forward distance from any position of `a` to
 any position of `b`**, for disjoint arcs: going forward from `u ∈ a` to `v ∈ b` one runs through
 the rest of `a`, the whole gap, and the beginning of `b`. -/
@@ -339,41 +374,14 @@ theorem len_gapAfter_lt_val_sub (hab : Disjoint a.positions b.positions) {u v : 
     (hu : u ∈ a.positions) (hv : v ∈ b.positions) :
     (gapAfter a b).len < ((v - u : Fin P) : ℕ) := by
   have : NeZero P := ⟨a.start.pos.ne'⟩
-  have hu' := mem_positions_iff_val_sub_lt.1 hu
-  have hv' := mem_positions_iff_val_sub_lt.1 hv
-  have ha0 := len_pos_of_mem hu
-  set β := ((b.start - a.start : Fin P) : ℕ) with hβdef
-  have hbβ : b.start = a.start + (β : Fin P) := by
-    rw [hβdef, Fin.cast_val_eq_self, add_sub_cancel]
-  -- the start of `b` lies after the end of `a`
-  have hβ : a.len ≤ β := by
-    by_contra h
-    exact disjoint_left.1 hab (mem_positions_iff_val_sub_lt.2 (by omega))
-      (start_mem_positions (len_pos_of_mem hv))
-  have hβP : β < P := Fin.is_lt _
-  -- `b` does not run past the start of `a`
-  set j := ((v - b.start : Fin P) : ℕ) with hjdef
-  have hj : β + j < P := by
-    by_contra h
-    have hmem : b.pos (P - β) ∈ b.positions := pos_mem_positions (by omega)
-    have heq : b.pos (P - β) = a.start := by
-      rw [pos_eq_add, hbβ, add_assoc, ← Nat.cast_add, Nat.add_sub_cancel' hβP.le,
-        Fin.natCast_self, add_zero]
-    exact disjoint_left.1 hab (heq ▸ start_mem_positions ha0) hmem
-  have hvα : ((v - a.start : Fin P) : ℕ) = β + j := by
-    have : v - a.start = ((β + j : ℕ) : Fin P) := by
-      rw [Nat.cast_add, hjdef, hβdef, Fin.cast_val_eq_self, Fin.cast_val_eq_self]
-      abel
-    rw [this, Fin.val_natCast, Nat.mod_eq_of_lt hj]
-  have hgap : (gapAfter a b).len = β - a.len := by
-    have : b.start - a.pos a.len = (b.start - a.start) - (a.len : Fin P) := by
-      rw [pos_eq_add, sub_add_eq_sub_sub]
-    have hlen : ((a.len : Fin P) : ℕ) = a.len := by
-      rw [Fin.val_natCast, Nat.mod_eq_of_lt (by omega)]
-    rw [len_gapAfter, this, (Fin.coe_sub_iff_le).2 (Fin.le_iff_val_le_val.2 (by omega)), hlen]
-  have hvu : ((v - u : Fin P) : ℕ) = β + j - ((u - a.start : Fin P) : ℕ) := by
-    rw [← sub_sub_sub_cancel_right v u a.start,
-      (Fin.coe_sub_iff_le).2 (Fin.le_iff_val_le_val.2 (by omega)), hvα]
+  obtain ⟨h₁, h₂⟩ := (disjoint_positions_iff (len_pos_of_mem hu) (len_pos_of_mem hv)).1 hab
+  have hgap := len_gapAfter_add_len h₁
+  rw [mem_positions_iff_val_sub_lt] at hu hv
+  have hva : ((v - a.start : Fin P) : ℕ) =
+      ((v - b.start : Fin P) : ℕ) + ((b.start - a.start : Fin P) : ℕ) := by
+    rw [← sub_add_sub_cancel v b.start a.start, Fin.val_add, Nat.mod_eq_of_lt (by omega)]
+  rw [← sub_sub_sub_cancel_right v u a.start,
+    (Fin.coe_sub_iff_le).2 (Fin.le_iff_val_le_val.2 (by omega)), hva]
   omega
 
 /-- **The shorter gap between two disjoint arcs is shorter than the cyclic distance between any

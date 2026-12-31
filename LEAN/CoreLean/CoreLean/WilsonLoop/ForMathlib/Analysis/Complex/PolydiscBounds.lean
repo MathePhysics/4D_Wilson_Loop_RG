@@ -9,6 +9,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 
 ## Main statements
 
+* `LinearMap.norm_apply_le_sum_of_single` bounds the image of a vector by the sum of the bounds
+  of the images of its coordinates.
 * `ContinuousLinearMap.norm_apply_le_mul_sqrt_card_of_single` bounds the image of
   a vector in terms of the Euclidean norm of the coordinate bounds.
 * `ContinuousLinearMap.opNorm_le_sum_norm_comp_single` bounds the operator norm
@@ -38,6 +40,15 @@ open Metric
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {E : ι → Type*} {F : Type*} {C : ℝ}
 
+/-- Sum bounds for the images of the individual coordinates of a vector, for a linear map which
+need not be continuous. -/
+theorem LinearMap.norm_apply_le_sum_of_single {R : Type*} [Semiring R]
+    [∀ i, AddCommMonoid (E i)] [∀ i, Module R (E i)] [SeminormedAddCommGroup F] [Module R F]
+    (L : (∀ i, E i) →ₗ[R] F) {v : ∀ i, E i} {u : ι → ℝ}
+    (h : ∀ i, ‖L (Pi.single i (v i))‖ ≤ u i) : ‖L v‖ ≤ ∑ i, u i := by
+  rw [← Finset.univ_sum_single v, map_sum]
+  exact norm_sum_le_of_le _ fun i _ ↦ h i
+
 namespace ContinuousLinearMap
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [∀ i, SeminormedAddCommGroup (E i)]
@@ -46,9 +57,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [∀ i, SeminormedAddComm
 
 /-- Sum bounds for the images of the individual coordinates of a vector. -/
 theorem norm_apply_le_sum_of_single {v : ∀ i, E i} {u : ι → ℝ}
-    (h : ∀ i, ‖L (Pi.single i (v i))‖ ≤ u i) : ‖L v‖ ≤ ∑ i, u i := by
-  rw [← L.sum_comp_single 𝕜 E v]
-  exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ h i)
+    (h : ∀ i, ‖L (Pi.single i (v i))‖ ≤ u i) : ‖L v‖ ≤ ∑ i, u i :=
+  L.toLinearMap.norm_apply_le_sum_of_single h
 
 /-- Cauchy–Schwarz bounds the image of a vector by the Euclidean norm of
 its coordinate bounds times the square root of the number of coordinates. -/

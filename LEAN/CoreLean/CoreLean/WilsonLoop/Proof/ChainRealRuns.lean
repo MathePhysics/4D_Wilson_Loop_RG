@@ -116,7 +116,7 @@ def HasChainRealTerms (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
 
 /-- **`prop:chain-real` along the runs, for the bound `α₁` of the third link** (Core): there are
 `c > 0` and `A ≥ 1`, depending on `G`, `r_G` and `L`, with the following property.  Let run data
-have the numbers of the chain for these constants (`HasChainNumbers`), with `C'_d ≥ 15N`, and let
+have the numbers of the chain for these constants (`HasChainNumbers`), and let
 `prop:chain-regular` hold at the terms of the run with a factor `C₀ ≥ 2B₃`
 (`PreCouplingConstants.eventually_exists_isWLRun_hasChainRegularTerms` gives such run data).  Then
 `prop:chain-real` holds at the terms for every bound `α₁ ≥ 0` of the third link which has the bounds
@@ -125,7 +125,7 @@ which is not a part of `prop:chain-regular`; it is `exists_hasThirdLinkBounds`. 
 theorem exists_hasChainRealTerms {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c₀ A : ℝ, 0 < c₀ ∧ 1 ≤ A ∧ ∀ {PC : ParameterConstants L} {S : PC.TubeSetting}
       {𝔇 : RunData S.cubeSystem G} {Kd : BackgroundFieldNumbers} {Kc : CriticalExpansionNumbers}
-      {c a B₃ Cϑ Cp Cα C₀ C₁ : ℝ} {α₁ : ℕ → ℝ}, 𝔇.c.r = r → 15 * N ≤ Kd.Cd' →
+      {c a B₃ Cϑ Cp Cα C₀ C₁ : ℝ} {α₁ : ℕ → ℝ}, 𝔇.c.r = r →
       2 * 𝔇.c.minimiser.B₃ ≤ C₀ → S.HasChainNumbers 𝔇 Kd Kc c₀ A c a C₁ →
       S.HasChainRegularTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀ →
       (∀ n ≤ S.k, 0 ≤ α₁ n) →
@@ -135,7 +135,7 @@ theorem exists_hasChainRealTerms {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
       S.HasChainRealTerms 𝔇 Kd Kc B₃ Cϑ Cp Cα C₀ α₁ := by
   obtain ⟨c₀, A, hc₀, hA, H⟩ := Label.RChoice.exists_isChainRealTerm hr L
   refine ⟨c₀, A, hc₀, hA, ?_⟩
-  intro PC S 𝔇 Kd Kc c a B₃ Cϑ Cp Cα C₀ C₁ α₁ hr' hCd hC₀ hN hreg hα₁ hnum hthird β x hx n hn t ht ρ
+  intro PC S 𝔇 Kd Kc c a B₃ Cϑ Cp Cα C₀ C₁ α₁ hr' hC₀ hN hreg hα₁ hnum hthird β x hx n hn t ht ρ
     hρ R T y hy
   obtain ⟨z, v, W₀, h⟩ := hreg β x hx hn t ht hρ hy
   obtain ⟨PN, hPN⟩ := hN.exists_isChainCentreNumbers

@@ -242,6 +242,50 @@ theorem eventually_wlRegime_iff {Q : ZeroCouplingSetting G L → Prop} :
       fun ⟨T, α, hα, Mc, B, h⟩ ↦ ⟨((T, (α, Mc)), B), hα,
         fun P ⟨h₁, ⟨h₂, h₃⟩, h₄⟩ ↦ h P h₁ h₂ h₃ h₄⟩⟩
 
+variable (G L)
+
+/-- The order of choices in [WL] `app:constants`, stages 2 and 3, with the uniform
+block bound expressed using `blockRegime`. -/
+def wlBlockRegime : Filter (ZeroCouplingSetting G L) :=
+  minimiserThresholds G L ⊓ blockRegime G L ⊓ largeBlock G L
+
+/-- The block formulation of [WL] `app:constants` follows from the joint regime. -/
+theorem wlRegime_le_wlBlockRegime : wlRegime G L ≤ wlBlockRegime G L :=
+  inf_le_inf (inf_le_inf le_rfl (regime_le_blockRegime G L)) le_rfl
+
+/-- The basis of [WL] `app:constants` without a separate bound on `a^v_1`. -/
+theorem hasBasis_wlBlockRegime :
+    (wlBlockRegime G L).HasBasis
+      (fun _ : ((ℝ → MinimiserThresholds) × ℕ) × ((Σ r, MinimiserConstants G r L) → ℕ) ↦ True)
+      fun i ↦ {P | (i.1.1 P.r).Holds P.K ∧ i.1.2 ≤ L ^ P.e ∧ i.2 ⟨P.r, P.K⟩ ≤ P.e} :=
+  (((hasBasis_minimiserThresholds G L).inf (hasBasis_blockRegime G L)).inf
+    (hasBasis_largeBlock G L)).congr (fun _ ↦ by simp)
+      fun _ _ ↦ Set.ext fun _ ↦ and_assoc
+
+variable {G L}
+
+/-- The thresholds in [WL] `app:constants` suffice without a separate bound on `a^v_1`. -/
+theorem eventually_wlBlockRegime_iff {Q : ZeroCouplingSetting G L → Prop} :
+    (∀ᶠ P in wlBlockRegime G L, Q P) ↔ ∃ (T : ℝ → MinimiserThresholds) (Mc : ℕ)
+      (B : (Σ r, MinimiserConstants G r L) → ℕ), ∀ P : ZeroCouplingSetting G L,
+        (T P.r).Holds P.K → Mc ≤ L ^ P.e → B ⟨P.r, P.K⟩ ≤ P.e → Q P :=
+  (hasBasis_wlBlockRegime G L).eventually_iff.trans
+    ⟨fun ⟨i, _, h⟩ ↦ ⟨i.1.1, i.1.2, i.2, fun _ h₁ h₂ h₃ ↦ h ⟨h₁, h₂, h₃⟩⟩,
+      fun ⟨T, Mc, B, h⟩ ↦ ⟨((T, Mc), B), trivial, fun P ⟨h₁, h₂, h₃⟩ ↦ h P h₁ h₂ h₃⟩⟩
+
+variable (G L) in
+/-- At stage 2 of [WL] `app:constants`, the ceiling on `a^v_0` already controls
+`2 B₃ a^v_1` by Core `thm:minimiser`. -/
+theorem wlRegime_eq_wlBlockRegime : wlRegime G L = wlBlockRegime G L := by
+  refine le_antisymm (wlRegime_le_wlBlockRegime G L) ?_
+  intro s hs
+  obtain ⟨T, α, hα, Mc, B, h⟩ := eventually_wlRegime_iff.1 (eventually_mem_set.2 hs)
+  let U : MinimiserThresholds := ⟨0, 0, fun _ _ ↦ α, fun _ _ ↦ hα⟩
+  refine eventually_mem_set.1 (eventually_wlBlockRegime_iff.2
+    ⟨fun r ↦ T r ⊔ U, Mc, B, fun P hP ↦ ?_⟩)
+  obtain ⟨hT, hU⟩ := MinimiserThresholds.holds_sup.1 hP
+  exact h P hT (P.K.two_mul_B₃_mul_a₁v_le.trans hU.a₀v_le)
+
 /-- **The numbers `eM₁`, `R₂`, `a^v_0` are eventually beyond given thresholds** (Core
 `thm:minimiser`, "Constants"), which may depend on the log radius. -/
 theorem eventually_minimiserThresholds (T : ℝ → MinimiserThresholds) :

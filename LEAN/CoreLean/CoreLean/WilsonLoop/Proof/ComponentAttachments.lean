@@ -1,6 +1,18 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ArgumentGaugeBlock
+public import CoreLean.WilsonLoop.Core.ChainOuterWeight
+public import CoreLean.WilsonLoop.Core.ComponentRotation
+public import CoreLean.WilsonLoop.Core.LabelActionStages
+public import CoreLean.WilsonLoop.Core.LabelTerms
+public import CoreLean.WilsonLoop.Core.OldRegionAction
 public import CoreLean.WilsonLoop.Core.LocalReferenceProof
+public import CoreLean.WilsonLoop.Core.PlainChainFar
+public import CoreLean.WilsonLoop.Core.SecondClassDensitySmall
+public import CoreLean.WilsonLoop.Core.StageVolume
+public import CoreLean.WilsonLoop.Core.StepNumbersAdmissible
+public import CoreLean.WilsonLoop.Core.TreatedMass
+public import CoreLean.WilsonLoop.Core.WilsonLastStage
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -97,13 +109,10 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.isInnerRegular
   have _ := @MinimiserConstants.exists_forall_eventually_isInnerConstant
   have _ := @Label.RChoice.thirdLinkHyp_chainOldData
-  -- def:component-measure: the measure of a treated component, the masses of its factors, its
+  -- def:component-measure: the measure of a treated component, the mass of its old region, its
   -- support, the integral over the disjoint union of the signed permutations, the integrals over
   -- the old fields which are formed with it, its outer variables in the new terms of a step, and
   -- its factors of the indicator of the region of a step
-  have _ := @Label.IsSmallOld.boxVariableMeasure_univ_le_one
-  have _ := @Label.stageVariableMeasure_univ
-  have _ := @Label.cplVariableMeasure_le
   have _ := @Label.OldRegionFields.measure_le
   have _ := @Label.OldRegionFields.ofComponentForm
   have _ := @Label.extendsIn_step
@@ -119,6 +128,14 @@ theorem componentAttachments : True := by
   have _ := @Label.IsSmallOld.measurePreserving_treatedVariablesEquivSigma
   have _ := @Label.IsSmallOld.treatedVariablesEquiv_apply
   have _ := @Label.OldRegionFields.sameFields_ofComponentForm
+  -- prop:lumped-real, lem:component-cost: the mass `m_X` of the outer variables (upstream's
+  -- TreatedMass and ChainOuterWeight)
+  have _ := @Label.IsSmallOld.lintegral_exp_fluctVariableMeasure_le
+  have _ := @StepFrame.UntreatedChain.leastMass_outerGauss_le
+  -- lem:component-cost, "The stages and the box": the density of the stages and the number of
+  -- their coordinates (upstream's StageVolume)
+  have _ := @MinimiserConstants.IsStageNumbers.exists_stageChainWeight_mul_volume_le
+  have _ := @Label.IsSmallOld.card_stageStarBonds_le
   have _ := @Label.ExtendsIn.symm
   have _ := @Label.regionsOfCubes_top
   -- lem:local-density-seeds: the admissible families of small and old components over a term of a
@@ -162,6 +179,11 @@ theorem componentAttachments : True := by
   have _ := @Label.numberAt_step_last
   have _ := @Label.numberAt_rLabel
   have _ := @Label.sum_relicShare
+  -- lem:component-cost: the numbers of a cube for two pairs of regions at small couplings, and the
+  -- bound of `log z(g_j, ε_j)` along an admissible system (upstream's StepNumbersAdmissible)
+  have _ := @exists_eventually_abs_stepConstantAt_sub_le
+  have _ := @exists_abs_log_gaugeNormalisation_le_min
+  have _ := @exists_eventually_abs_log_gaugeNormalisation_le
   have _ := @Density.HistoryIndexing.HasSmallFieldTerm.initial
   have _ := @Density.HistoryIndexing.HasSmallFieldTerm.step
   have _ := @Density.HistoryIndexing.HasSmallFieldTerm.operation
@@ -279,9 +301,18 @@ theorem componentAttachments : True := by
   have _ := @responseRemainder_hessian_cut
   have _ := @responseRemainder_two_cut
   have _ := @RsD_Gp_cut
-  -- lem:wilson-tail at a real pair, for the local part with the inner coupling and with a bound
-  -- uniform in `n`, for prop:lumped-real; and for the local part with the coupling of the label
-  have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds
+  -- the action along the stages of the label at a real pair (step (1) of the local part of
+  -- prop:lumped-real)
+  have _ := @Label.IsSmallOld.exists_action_realLabelConfig_le
+  -- the last stage and the background of the box near the complement of a component (step (5) of
+  -- the local part of prop:lumped-real)
+  have _ := @MinimiserConstants.exists_abs_lastStage_sub_le
+  -- the actions of the old region (steps (2) and (6)), its error at small couplings, and the
+  -- inequality of the local part from the six steps
+  have _ := @Label.IsSmallOld.norm_weightedAction_sub_le
+  have _ := @AdmissibleConstants.exists_oldRegionActionBound_le
+  have _ := @Label.IsSmallOld.re_localWilsonPartInner_le
+  -- lem:wilson-tail at a real pair, with a bound uniform in `n`, for prop:lumped-real
   have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_labelConfig_le
   -- its hypotheses hold at the new background of the terms of the runs, for small couplings
   -- (lem:component-hypotheses(ii)), with the value of the Wilson part (lem:wilson-part), and all
@@ -387,6 +418,9 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.thirdField_eq_of_cutPair
   -- the Wilson part depends on the pair on `𝖻_X^3` only (lem:wilson-part, first statement)
   have _ := @Label.AreSmallOld.wilsonPartOf_congr
+  -- the terms of the effective action of a label, one by one: the action, the sum of the terms and
+  -- the number (the text after def:lower-cells; upstream's LabelTerms)
+  have _ := @TermAction.eval_eq_sum_termValue.{0}
   -- the fields with parameters vanish off the cubes on which they are formed (def:chain-fields)
   have _ := @DomainSeq.paramCubeField_apply_eq_zero
   have _ := @DomainSeq.paramCubeSourceField_apply_eq_zero
@@ -471,6 +505,8 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.IsSecondConfig.gauge_mem_complexified
   -- lem:wilson-tail(5): the outer collar of the component, uniformly in the scale
   have _ := @MinimiserConstants.exists_norm_wilsonCollar_sub_le_pow
+  -- and its form with the count `𝒩_𝖻` in any layers
+  have _ := @MinimiserConstants.exists_norm_wilsonCollar_sub_le
   -- the counts of the sites of a component in the units of the localised layers are not bounded in
   -- the order `n` (`lem:wilson-tail`, `cor:label-data-orders`), for which the collar is separate
   have _ := @Label.IsSmallOld.pow_three_le_wilsonCount
@@ -690,6 +726,23 @@ theorem componentAttachments : True := by
   -- The suppositions (b), (c) of the lemma from lem:second-pair-frame.
   have _ := @Label.AreSmallOld.isGField_surfaceField
   have _ := @Label.AreSmallOld.IsSecondPairFrame.isCutSourceData
+  -- The plain chain (def:plain-chain): the regular data of a plain link and its configurations
+  -- (upstream's PlainChainFar).
+  have _ := @DomainSeq.plainCentre
+  have _ := @DomainSeq.plainLink
+  have _ := @Label.AreSmallOld.plainFirst
+  -- The rotation to the gauge of the argument (lem:argument-gauge): its bound inside a block
+  -- (eq:argument-inside), real and holomorphic, and the bound for the fluctuation fields (ii)
+  -- (upstream's ArgumentGaugeBlock).
+  have _ := @argumentGauge_inside
+  have _ := @argumentRotation_real
+  have _ := @argumentRotation_analytic.{0}
+  have _ := @argumentRotation_ad
+  -- lem:component-rotation: eq:component-rotation, the estimate at a relic anchor and the rotation
+  -- clause of def:other-terms (upstream's ComponentRotation).
+  have _ := @ComponentRotation.component_rotation
+  have _ := @ComponentRotation.anchorBound_product
+  have _ := @ComponentRotation.isRotation_component
   trivial
 
 end CoreLean.WilsonLoop

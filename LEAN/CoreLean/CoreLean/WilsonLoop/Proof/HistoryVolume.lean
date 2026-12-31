@@ -3,30 +3,30 @@ module
 public import CoreLean.WilsonLoop.Core.Label
 
 /-!
-# The history of a component of a label: history volume, attached weight, birth scale
+# The history of a component of a label: history volume, attached exponent, birth scale
 
-[WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`) measures a component `X` of
-the region of large fields `Z_{K'}` of a labelled term at the stopping step by its *history*, the
-parts `Z_n ∩ X` of the regions of large fields of the earlier scales `n ≤ K'`:
+[WL] `eq:history-quantities` follows a component `X` of `Z_{K'}` back through the relics
+of treatments of the second class. This file studies the quantities visible in a single
+label, using the sets `Z_n ∩ X` at the earlier scales `n ≤ K'`.
 
 * the *history volume* `P(X) = ∑_{n ≤ K'} L⁴ |Z_n ∩ X|_n` (`eq:history-quantities`), with
   `|Y|_n` the number of the points of the lattice `T^{(n)}` in `Y`;
-* the *attached weight* `ω_A(X) = exp(∑_{n ≤ K'} C_{A,n} #_n(Z_n ∩ X))`, with `#_n(Y)` the number
-  of the cubes of side `M R_n` (of the grid `𝗋_n`) in `Y`: the costs of the history collected per
-  cube with constants `C_{A,n}`.  [WL] `eq:attached-weight` takes `ω_A(X) = e^{C_w P(X)}`, with
-  `C_w = C_fam + 1`; this is the weight with `C_{A,n} = C_w L⁴ (M R_n)⁴` when the sets `Z_n ∩ X`
-  are unions of cubes of `𝗋_n`, and every weight with `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` is at most it;
-* the *birth scale* `b(X)`, the least scale at which the region of large fields meets `X`
-  (Supplement `S-def:matched-terms`(iii), [WL] `eq:young-old`), from which a matched pair is
-  *young* or *old*.
+* the *attached exponent* `∑_{n ≤ K'} C_{A,n} #_n(Z_n ∩ X)`, with `#_n(Y)` the number of the cubes
+  of side `M R_n` (of the grid `𝗋_n`) in `Y`: the costs of the history collected per cube with
+  constants `C_{A,n}`.  [WL] `eq:attached-weight` takes `ω_A(X) = e^{C_w P(X)}`, with
+  `C_w = C_fam + 1`, and the proof of `lem:term-bound` bounds the costs of the local terms per
+  cube in this way: every exponent with `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` is at most `C_w P(X)`, with
+  equality when `C_{A,n} = C_w L⁴ (M R_n)⁴` and the sets `Z_n ∩ X` are unions of cubes of `𝗋_n`;
+* the *birth scale* read from the label, the least scale at which its region of large fields
+  meets a nonempty `X`. This gives the label criterion for young pairs ([WL] `eq:young-old`).
 
 This file defines these quantities for the labels of the Core (`CoreLean.WilsonLoop.Label`,
 Core `def:label`), whose regions of large fields `Label.Z` increase with the scale, and proves
-what [WL] reads off from them: `1 ≤ ω_A(X) ≤ e^{C_w P(X)}` if `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` (the end
-of the proof of `lem:term-bound`), and the count of `cor:unmatched-old`: a component whose history
-begins at the scale `b` meets the region of large fields at every scale from `b` to the stopping
-step, so that its history volume is at least the number `K' + 1 - b` of these scales (indeed at
-least `L⁴ M⁴` times it).
+what [WL] reads off from them: `∑_n C_{A,n} #_n(Z_n ∩ X) ≤ C_w P(X)` if
+`C_{A,n} ≤ C_w L⁴ (M R_n)⁴` (the end of the proof of `lem:term-bound`), and the count of
+`cor:unmatched-old`: a component whose history begins at the scale `b` meets the region of large
+fields at every scale from `b` to the stopping step, so that its history volume is at least the
+number `K' + 1 - b` of these scales (indeed at least `L⁴ M⁴` times it).
 
 ## Main definitions
 
@@ -35,20 +35,25 @@ least `L⁴ M⁴` times it).
 * `CoreLean.WilsonLoop.CubeSystem.rCubeCount`: `#_n(Y)`, the number of the cubes of `𝗋_n` in a set.
 * `CoreLean.WilsonLoop.Label.historyVolume`: the history volume `P(X)` ([WL]
   `eq:history-quantities`).
-* `CoreLean.WilsonLoop.Label.attachedExponent`, `CoreLean.WilsonLoop.Label.attachedWeight`: the
-  exponent `∑_n C_{A,n} #_n(Z_n ∩ X)` and the weight `ω_A(X)` ([WL] `eq:attached-weight`), for
-  given constants `C_{A,n}`.
-* `CoreLean.WilsonLoop.Label.birthScale`: the birth scale `b(X)` (Supplement
-  `S-def:matched-terms`(iii)).
+* `CoreLean.WilsonLoop.Label.attachedExponent`: the exponent `∑_n C_{A,n} #_n(Z_n ∩ X)` of the
+  costs per cube ([WL] `eq:attached-weight`, `lem:term-bound`), for given constants `C_{A,n}`.
+* `CoreLean.WilsonLoop.Label.birthScale` reads the first scale meeting `X` from the label.
 * `CoreLean.WilsonLoop.Label.IsYoung`: every component of the region of large fields at the order
   of the label is born at a scale `≥ j` ([WL] `eq:young-old`).
 
 ## Main statements
 
-* `Label.one_le_attachedWeight`, `Label.attachedWeight_le_exp_mul_historyVolume`: `1 ≤ ω_A(X)`,
-  and `ω_A(X) ≤ e^{C_w P(X)}` if `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` (the proof of [WL] `lem:term-bound`).
+* `CubeSystem.rCubeCount_mul_le_pointCount`, `CubeSystem.rCubeCount_mul_eq_pointCount`:
+  `#_n(Y) (M R_n)⁴ ≤ |Y|_n`, with equality for a union of cubes of `𝗋_n`.
+* `Label.attachedExponent_le_mul_historyVolume`: `∑_n C_{A,n} #_n(Z_n ∩ X) ≤ C_w P(X)` if
+  `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` (the proof of [WL] `lem:term-bound`).
 * `Scales.pointCount_biUnion`, `Label.historyVolume_biUnion`: `|Y|_n` and the history volume are
   additive over disjoint sets.
+* `Label.biUnion_largeComponents`, `Label.pairwiseDisjoint_unionSites_largeComponents`: the
+  components of the region of large fields at the order cover it, and are pairwise disjoint.
+* `Label.historyVolume_inter_Z`, `Label.historyVolume_Z`: the history volume sees only the region
+  of large fields at the order of the label, so that the history volume of that region is the
+  history volume of the whole torus.
 * `Label.nonempty_inter_Z_iff`: a nonempty set meets the region of large fields exactly at the
   scales from its birth scale on, since the regions grow.
 * `Label.mul_le_historyVolume`, `Label.sub_birthScale_le_historyVolume`: **the count of [WL]
@@ -67,11 +72,16 @@ least `L⁴ M⁴` times it).
   `eq:cross-bound`, with `#_n(Z_n)` "the number of its cubes of side `M R_n`") counts the cubes of
   which a region consists; for the labels of the construction, which have confined relic regions
   (`Label.ConfinedRelics`, a field of `StoppingTerms`), `Z_n` is a union of cubes of `𝗋_n` for
-  `1 ≤ n` (`Label.ConfinedRelics.isUnion_r_Z`), and the two counts agree.  The bound
-  `ω_A(X) ≤ e^{C_w P(X)}` uses only `#_n(Y) (M R_n)⁴ ≤ |Y|_n`
+  `1 ≤ n` (`Label.ConfinedRelics.isUnion_r_Z`), and the two counts agree
+  (`CubeSystem.rCubeCount_mul_eq_pointCount`: `#_n(Z_n) (M R_n)⁴ = |Z_n|_n`).  The bound
+  `∑_n C_{A,n} #_n(Z_n ∩ X) ≤ C_w P(X)` uses only `#_n(Y) (M R_n)⁴ ≤ |Y|_n`
   (`CubeSystem.rCubeCount_mul_le_pointCount`), which holds for the inner count of every set.
-* The birth scale is an infimum over all scales; it is the source's least scale for every
-  nonempty set, because `Z_n = 𝕋` above the order of the label.
+* For every nonempty set the infimum in `Label.birthScale` is attained, since `Z_n = 𝕋` above
+  the order of the label. Supplement `S-def:matched-terms`(iii) takes the least shared scale
+  in the component's history, the minimum of the predecessor births at a merger. A treatment
+  of the first class ends the history. A treatment of the second class continues it through
+  the relic even when the new label erases earlier regions. The label can then give a later
+  birth and a smaller volume (see `TermGenealogy.historyVolume_label_le_historyVolume`).
 
 ## References
 
@@ -155,6 +165,20 @@ theorem rCubeCount_of_le {n : ℕ} (hn : n ≤ C.k) (Y : Finset (Site C.size)) :
     C.rCubeCount n Y = #((C.r n hn).inner Y) := by
   simp [rCubeCount, hn]
 
+/-- For a union of cubes of `𝗋_n`, the count in [WL] `eq:history-quantities` uses exactly
+the covering cubes of Core `eq:summed-step`. -/
+theorem cubeCount_eq_card_cover {n : ℕ} (hn : n ≤ C.k) {X : Finset (C.pi n hn).Idx}
+    (hX : (C.r n hn).IsUnion ((C.pi n hn).unionSites X)) :
+    C.rCubeCount n ((C.pi n hn).unionSites X) =
+      #(CubeGrid.cover (C.pi n hn) (C.r n hn) X) := by
+  have hdvd := C.pi_side_dvd_r hn
+  rw [rCubeCount_of_le hn]
+  apply congrArg Finset.card
+  apply Subset.antisymm
+  · rw [← CubeGrid.unionSites_subset_unionSites, hX.unionSites_inner]
+    exact CubeGrid.unionSites_subset_cover hdvd X
+  · rw [CubeGrid.cover_subset_iff_unionSites hdvd, hX.unionSites_inner]
+
 @[simp]
 theorem rCubeCount_empty (n : ℕ) : C.rCubeCount n ∅ = 0 := by
   unfold rCubeCount
@@ -180,6 +204,13 @@ theorem rCubeCount_mul_le_pointCount (n : ℕ) (Y : Finset (Site C.size)) :
     rwa [r_side, Scales.cells_side, Nat.mul_div_cancel _ (pow_pos C.L_pos n)] at this
   · simp
 
+/-- **A union of cubes of side `M R_n` contains `(M R_n)⁴` points of `T^{(n)}` per cube**:
+`#_n(Y) (M R_n)⁴ = |Y|_n` (`rCubeCount_mul_le_pointCount` for general sets). -/
+theorem rCubeCount_mul_eq_pointCount {n : ℕ} (hn : n ≤ C.k) {Y : Finset (Site C.size)}
+    (hY : (C.r n hn).IsUnion Y) : C.rCubeCount n Y * (C.M * C.R n) ^ 4 = C.pointCount n Y := by
+  rw [rCubeCount_of_le hn, Scales.pointCount_of_le hn, hY.card_pointsIn (cells_side_dvd_r hn),
+    r_side, Scales.cells_side, Nat.mul_div_cancel _ (pow_pos C.L_pos n)]
+
 /-- **A nonempty union of cubes of `π_n` contains at least `M⁴` points of `T^{(n)}`**: a cube of
 `π_n`, of side `M a_n`, contains `M⁴` of them. -/
 theorem pow_four_le_pointCount {n : ℕ} (hn : n ≤ C.k) {Y : Finset (Site C.size)}
@@ -190,6 +221,31 @@ theorem pow_four_le_pointCount {n : ℕ} (hn : n ≤ C.k) {Y : Finset (Site C.si
 
 end CubeSystem
 
+/-! ### The components cover the region of large fields -/
+
+namespace Label
+
+variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
+
+/-- The components of the region of large fields at the order of the label cover it. -/
+theorem biUnion_largeComponents :
+    ℓ.largeComponents.biUnion (C.pi ord ℓ.ord_le).unionSites = ℓ.Z ord := by
+  ext x
+  refine ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
+  · obtain ⟨X, hX, hx⟩ := mem_biUnion.1 hx
+    exact unionSites_subset_Z_of_mem_largeComponents hX hx
+  · obtain ⟨X, hX, hxX⟩ := Cubes.exists_mem_touchComponents
+      ((ℓ.mem_largeCubes).2 (ℓ.isUnion_Z le_rfl x hx))
+    exact mem_biUnion.2 ⟨X, hX, CubeGrid.mem_unionSites.2 hxX⟩
+
+/-- The sets of the components of the region of large fields are pairwise disjoint. -/
+theorem pairwiseDisjoint_unionSites_largeComponents :
+    (ℓ.largeComponents : Set (Finset (C.pi ord ℓ.ord_le).Idx)).PairwiseDisjoint
+      (C.pi ord ℓ.ord_le).unionSites :=
+  fun _ hX _ hY h ↦ disjoint_unionSites_of_mem_largeComponents hX hY h
+
+end Label
+
 /-! ### The history volume and the attached weight -/
 
 namespace Label
@@ -199,21 +255,49 @@ variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
 /-- **The history volume** `P(X) = ∑_{n ≤ ord} L⁴ |Z_n ∩ X|_n` of a set `X` of fine sites ([WL]
 `eq:history-quantities`, for `X` a component of the region of large fields at the stopping step
 `ord = K'`): the points of the regions of large fields of the earlier scales in `X`, each point of
-the scale `n` weighted by `L⁴`. -/
+the scale `n` weighted by `L⁴`.
+
+The regions `Z_n` are those of the label `ℓ`.  An operation which puts a component in the second
+class removes it from the regions of the earlier orders of the label, whereas the volume of [WL]
+continues through such a component.  So this number is at most that of [WL], which is defined by
+descent, for the terms of a sequence of densities (`TermGenealogy.historyVolume`), and is not
+determined by the label. -/
 def historyVolume (X : Finset (Site C.size)) : ℕ :=
   ∑ n ∈ range (ord + 1), C.L ^ 4 * C.pointCount n (ℓ.Z n ∩ X)
 
-/-- The exponent `∑_{n ≤ ord} C_{A,n} #_n(Z_n ∩ X)` of the attached weight ([WL]
-`eq:attached-weight`), for given constants `C_{A,n} = c n`. -/
+/-- The positive orders in the label volume of [WL] `eq:history-quantities`.
+The order zero region is empty. -/
+theorem historyVolume_eq_sum_range_succ (X : Finset (Site C.size)) :
+    ℓ.historyVolume X =
+      ∑ j ∈ range ord, C.L ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1) ∩ X) := by
+  rw [historyVolume, sum_range_succ', ℓ.Z_zero, empty_inter, Scales.pointCount_empty,
+    mul_zero, add_zero]
+
+/-- The label volume of [WL] `eq:history-quantities` indexed as in Core `def:local-density`. -/
+theorem historyVolume_eq_sum_fin_succ (X : Finset (Site C.size)) :
+    ℓ.historyVolume X =
+      ∑ j : Fin ord, C.L ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1) ∩ X) := by
+  rw [historyVolume_eq_sum_range_succ, Fin.sum_univ_eq_sum_range
+    (fun j ↦ C.L ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1) ∩ X))]
+
+/-- Summing an estimate per order in [WL] `eq:constant-difference` costs at most the
+corresponding multiple of the total label volume. -/
+theorem norm_sum_le_mul_historyVolume {E : Type*} [SeminormedAddCommGroup E] {f : Fin ord → E}
+    {b : ℝ} (hf : ∀ j : Fin ord,
+      ‖f j‖ ≤ b * (C.L : ℝ) ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1))) :
+    ‖∑ j, f j‖ ≤ b * ℓ.historyVolume univ := by
+  rw [historyVolume_eq_sum_fin_succ, Nat.cast_sum, mul_sum]
+  refine (norm_sum_le _ _).trans (sum_le_sum fun j _ ↦ ?_)
+  rw [inter_univ, Nat.cast_mul, Nat.cast_pow, ← mul_assoc]
+  exact hf j
+
+/-- **The costs per cube in the proof of [WL] `eq:term-bound` for `ℓ ≠ ℓ₀`.**  For a set `X` of
+fine sites, the costs `C_{A,n} = c n` per cube of side `M R_n` in the large-field regions,
+`∑_{n ≤ ord} C_{A,n} #_n(Z_n ∩ X)`.  It is at most `C_w P(X)`, the exponent of the weight
+`ω_A(X) = e^{C_w P(X)}` of `eq:attached-weight`, if `C_{A,n} ≤ C_w L⁴ (M R_n)⁴`
+(`attachedExponent_le_mul_historyVolume`). -/
 def attachedExponent (c : ℕ → ℝ) (X : Finset (Site C.size)) : ℝ :=
   ∑ n ∈ range (ord + 1), c n * C.rCubeCount n (ℓ.Z n ∩ X)
-
-/-- **The costs per cube in the proof of [WL] `eq:term-bound` for `ℓ ≠ ℓ₀`.**  For a set `X` of fine
-sites, collect the costs `C_{A,n} = c n` per cube of side `M R_n` in the large-field regions as
-`exp(∑_{n ≤ ord} C_{A,n} #_n(Z_n ∩ X))`.  The bound by `ω_A(X) = e^{C_w P(X)}` of
-`eq:attached-weight` is `attachedWeight_le_exp_mul_historyVolume`. -/
-noncomputable def attachedWeight (c : ℕ → ℝ) (X : Finset (Site C.size)) : ℝ :=
-  Real.exp (ℓ.attachedExponent c X)
 
 variable {ℓ}
 
@@ -237,14 +321,19 @@ theorem historyVolume_biUnion {ι : Type*} {s : Finset ι} {f : ι → Finset (S
 theorem historyVolume_empty : ℓ.historyVolume ∅ = 0 := by
   simp [historyVolume]
 
-theorem attachedWeight_pos (c : ℕ → ℝ) (X : Finset (Site C.size)) : 0 < ℓ.attachedWeight c X :=
-  Real.exp_pos _
+/-- **Only the region of large fields at the order counts**: the regions of the earlier scales lie
+in it (`Label.Z_mono`). -/
+theorem historyVolume_inter_Z (X : Finset (Site C.size)) :
+    ℓ.historyVolume (X ∩ ℓ.Z ord) = ℓ.historyVolume X := by
+  refine sum_congr rfl fun n hn ↦ ?_
+  rw [← inter_assoc, inter_right_comm,
+    inter_eq_left.2 (ℓ.Z_mono (Nat.lt_succ_iff.1 (mem_range.1 hn)))]
 
-/-- Nonnegative costs `C_{A,n}` give a product at least one in the proof of [WL] `eq:term-bound`
-for `ℓ ≠ ℓ₀` (`lem:term-bound`, “The other terms”). -/
-theorem one_le_attachedWeight {c : ℕ → ℝ} (hc : ∀ n, 0 ≤ c n) (X : Finset (Site C.size)) :
-    1 ≤ ℓ.attachedWeight c X :=
-  Real.one_le_exp (sum_nonneg fun n _ ↦ mul_nonneg (hc n) (Nat.cast_nonneg _))
+variable (ℓ) in
+/-- **The history volume of the region of large fields** at the order of the label is that of the
+whole torus, the total history volume `V` of Supplement `S-eq:carry-bound`. -/
+theorem historyVolume_Z : ℓ.historyVolume (ℓ.Z ord) = ℓ.historyVolume univ := by
+  rw [← historyVolume_inter_Z univ, univ_inter]
 
 /-- **`∑_n C_{A,n} #_n(Z_n ∩ X) ≤ w P(X)` if `C_{A,n} ≤ w L⁴ (M R_n)⁴`** for `n ≤ ord` and a number
 `w ≥ 0` (the end of the proof of [WL] `lem:term-bound`, with `w = C_w`): each cube of side `M R_n`
@@ -264,14 +353,6 @@ theorem attachedExponent_le_mul_historyVolume {c : ℕ → ℝ} {w : ℝ} (hw : 
     _ ≤ w * (C.L ^ 4 * C.pointCount n (ℓ.Z n ∩ X)) := by gcongr
     _ = w * ((C.L ^ 4 * C.pointCount n (ℓ.Z n ∩ X) : ℕ) : ℝ) := by push_cast; ring
 
-/-- **`ω_A(X) ≤ e^{w P(X)}` if `C_{A,n} ≤ w L⁴ (M R_n)⁴`** for `n ≤ ord` and `w ≥ 0` (the end of
-the proof of [WL] `lem:term-bound`: the attached weight is at most `e^{C_w P(X)}`, the weight of
-`eq:attached-weight`). -/
-theorem attachedWeight_le_exp_mul_historyVolume {c : ℕ → ℝ} {w : ℝ} (hw : 0 ≤ w)
-    (hc : ∀ n ≤ ord, c n ≤ w * (C.L ^ 4 * (C.M * C.R n) ^ 4)) (X : Finset (Site C.size)) :
-    ℓ.attachedWeight c X ≤ Real.exp (w * ℓ.historyVolume X) :=
-  Real.exp_le_exp.2 (attachedExponent_le_mul_historyVolume hw hc X)
-
 end Label
 
 /-! ### The birth scale and the count of the scales of a history -/
@@ -280,9 +361,9 @@ namespace Label
 
 variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
 
-/-- **The birth scale** `b(X)` of a set `X` of fine sites (Supplement `S-def:matched-terms`(iii),
-[WL] `eq:young-old`): the least scale at which the region of large fields of the label meets `X`.
--/
+/-- **Birth scale read from a label** ([WL] `eq:young-old`). For nonempty `X` this is the
+least scale at which the label's large-field region meets `X`. The birth by descent of
+Supplement `S-def:matched-terms`(iii) can be earlier when a relic retains the history. -/
 noncomputable def birthScale (X : Finset (Site C.size)) : ℕ :=
   sInf {n | (ℓ.Z n ∩ X).Nonempty}
 

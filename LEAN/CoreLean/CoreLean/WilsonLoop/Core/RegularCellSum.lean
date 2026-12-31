@@ -1,12 +1,19 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoundaryWeight
 public import CoreLean.WilsonLoop.Core.CellEnergy
+public import CoreLean.WilsonLoop.Core.CellSumBounds
 public import CoreLean.WilsonLoop.Core.OldRegionAction
 public import CoreLean.WilsonLoop.Core.RegularValueCells
 public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 
 /-!
 # From cell estimates and a boundary action to the regular sum
+
+## Main definitions
+
+* `DensityCouplings.HasBoundaryActionBound` bounds the action of every
+  `CubeSystem.IsBoundaryWeight` by the counts of the layers.
 
 ## Main statements
 
@@ -41,15 +48,13 @@ and at sites at least `a_j` from the complement (Core `eq:base-point-partition`,
 `sec:regular-values`). -/
 theorem CubeSystem.exists_weightedAction_eq_sum_add (hφ : C.IsRegionCutoff j hj Ω φ)
     (U : Config N C.size) :
-    ∃ ψ : Site C.size → ℝ, (∀ x, |ψ x| ≤ 1) ∧
-      (∀ x ∉ (C.r j hj).enlargeSites 1 Ω, ψ x = 0) ∧
-      (∀ x ∈ Ω, (∀ y ∉ Ω, C.L ^ j ≤ dinf x y) → ψ x = 0) ∧
+    ∃ ψ : Site C.size → ℝ, C.IsBoundaryWeight j hj Ω ψ ∧
       weightedAction φ U =
         (∑ z ∈ (C.cells j hj).pointsIn Ω, weightedAction ((C.cells j hj).hat z) U) +
           weightedAction ψ U := by
   let c := C.cells j hj
   have hsum : ∀ x, ∑ z, c.hat z x = 1 := sum_hat (C.toScales.two_le_cellNum j)
-  refine ⟨φ - ∑ z ∈ c.pointsIn Ω, c.hat z, ?_, ?_, ?_, ?_⟩
+  refine ⟨φ - ∑ z ∈ c.pointsIn Ω, c.hat z, ⟨?_, ?_, ?_⟩, ?_⟩
   · intro x
     rw [Pi.sub_apply, Finset.sum_apply, abs_le]
     have hlo : 0 ≤ ∑ z ∈ c.pointsIn Ω, c.hat z x := sum_nonneg fun _ _ ↦ hat_nonneg _ _
@@ -83,18 +88,15 @@ theorem RegularFamily.cellSum_sub_cellSum_one {m : ℕ} [NeZero m] {π c : CubeG
         β * weightedAction (c.hat z) U) := by
   rw [cellSum, cellSum, ← sum_sub_distrib]
   refine sum_congr rfl fun z _ ↦ ?_
-  have h : weightedAction (c.hat z) (1 : Config N m) = 0 := by
-    simp [weightedAction, plaquetteAction]
-  rw [h, mul_zero, sub_zero, sub_right_comm]
+  rw [weightedAction_trivial, mul_zero, sub_zero, sub_right_comm]
 
-/-- The bound needed for the remainder of the counterterm by base points
-(Core `sec:regular-values`, “The counterterm by base points”). -/
+/-- **The counterterm by base points** (Core `sec:regular-values`).
+For `1 ≤ j ≤ n` and every remainder weight `ψ` of a value region `Ω`,
+`|β_j A(ψ,U)| ≤ B ∑_{i=j}^n (L^{-(i-j)} #(Γ_i ∩ Ω) + N_i(Ω^∼ ∖ Ω))`. -/
 def DensityCouplings.HasBoundaryActionBound (D : DensityCouplings N C)
     (ℓ : Label C n) (U : Config N C.size) (B : ℝ) : Prop :=
   ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → ∀ Ω, ℓ.IsValueRegion j hj Ω →
-    ∀ ψ : Site C.size → ℝ, (∀ x, |ψ x| ≤ 1) →
-      (∀ x ∉ (C.r j hj).enlargeSites 1 Ω, ψ x = 0) →
-      (∀ x ∈ Ω, (∀ y ∉ Ω, C.L ^ j ≤ dinf x y) → ψ x = 0) →
+    ∀ ψ : Site C.size → ℝ, C.IsBoundaryWeight j hj Ω ψ →
       ‖(D.β j : ℂ) * weightedAction ψ U‖ ≤
         B * ∑ i ∈ univ.filter fun i : Fin (n + 1) ↦ j ≤ i,
           (((C.L : ℝ) ^ (i.val - j))⁻¹ *
@@ -114,9 +116,9 @@ theorem DensityCouplings.hasRegularValues_of_cellSum {D : DensityCouplings N C} 
           B * (C.M : ℝ) ^ 4 * ((C.L : ℝ) ^ (i - j))⁻¹ ^ (4 + β')) :
     D.HasRegularValues ℓ a hG (B + B') β' U := by
   intro j hj hj₁ hjn Ω φ hΩ hφ
-  obtain ⟨ψ, hψ, hout, hin, he⟩ := CubeSystem.exists_weightedAction_eq_sum_add hφ U
+  obtain ⟨ψ, hψ, he⟩ := CubeSystem.exists_weightedAction_eq_sum_add hφ U
   rw [he, mul_add, ← sub_sub, mul_sum, ← sum_sub_distrib, add_mul]
-  refine (norm_sub_le _ _).trans (add_le_add ?_ ((hr j hj hj₁ hjn Ω hΩ ψ hψ hout hin).trans ?_))
+  refine (norm_sub_le _ _).trans (add_le_add ?_ ((hr j hj hj₁ hjn Ω hΩ ψ hψ).trans ?_))
   · refine (hΩ.norm_sum_pointsIn_le hs hj₁ _ (B := B) (β' := β') ?_).trans
       (mul_le_mul_of_nonneg_left (sum_le_sum fun _ _ ↦ le_add_of_nonneg_right
         (Nat.cast_nonneg _)) hB)

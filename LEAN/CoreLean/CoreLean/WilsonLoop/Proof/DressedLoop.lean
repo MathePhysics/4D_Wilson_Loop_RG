@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.CovariantInsertion
 public import CoreLean.WilsonLoop.Core.FamilyInsertions
 public import CoreLean.WilsonLoop.Core.LabelNoLargeFields
 public import CoreLean.WilsonLoop.Core.OuterVariables
+public import CoreLean.WilsonLoop.Core.TaggedGroups
 public import CoreLean.WilsonLoop.Core.TouchConnected
 public import CoreLean.WilsonLoop.Proof.DressedLoopBounds
 
@@ -30,7 +31,7 @@ species of the groups and the class are in `Proof/DressedLoopClass.lean`.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.CubeSystem.groupGrid`, `CoreLean.WilsonLoop.TermGroup`: the grid `π_{j+1}`
-  of the step `j + 1 ≤ k`, and a group made at one of the steps `1, …, k` (`InsertionGroup`).
+  of the step `j + 1 ≤ k`, and a group made at one of the steps `1, …, k` (`TaggedGroup`).
 * `CoreLean.WilsonLoop.GField.leadingWord`: the product `Π_c χ_c(U(γ_c))` of the leading words at
   a gauge field.
 * `CoreTerm.loopTransport`, `CoreTerm.leadingWord`: the transports `π_c(U_k(b))` of the background
@@ -40,6 +41,7 @@ species of the groups and the class are in `Proof/DressedLoopClass.lean`.
   the constant `E_const,k`, the local terms and the numbers `c_W` subtracted at the production.
 * `DressedLoopForm.madeGroups`, `DressedLoopForm.referenceGas`: the groups made at the step `k`,
   and the reference gas of the step, their hard-core gas with the activities `c_W`.
+* `DressedLoopForm.regularGroups`: the groups which are not attached.
 * `DressedLoopForm.clusterNumber`, `DressedLoopForm.IsReferenceCluster`: the numbers `φ_k(Γ)` of
   the multisets of groups of the term, the cluster weights of the reference gas (`0` on the
   multisets which are not clusters of it), and its clusters.
@@ -65,13 +67,15 @@ species of the groups and the class are in `Proof/DressedLoopClass.lean`.
 
 ## Implementation notes
 
-* **The groups** are the `TermGroup`s, groups `InsertionGroup (π_{j+1}) γ` made at the steps
+* **The groups** are the `TermGroup`s, groups `TaggedGroup (π_{j+1}) γ ℕ` made at the steps
   `j + 1 ∈ {1, …, k}` (at the step `0` no group is made), with the loops `γ_c` read on the fine
-  lattice.  The groups of a term are a set of them; a family is a finite subset with pairwise
-  compatible members whose intervals are disjoint (`IsInsertionFamily`).  The dependence set is
-  `X^+_W`, the closed `ℓ^∞`-neighbourhood of radius `8M` of the domain (`dependenceSet`), and the
-  size `σ(W)` that of the step at which `W` was made (`InsertionGroup.size` on the grid of that
-  step, with the block size `M`).
+  lattice: a geometry (`InsertionGroup`), a tag which tells apart the groups of equal geometry (in
+  [WL] they differ by their constituents, `def:groups-of-step`), and the size `σ(W) ≥ 1`, data
+  fixed at the step at which `W` was made (`TaggedGroup.size`; the class bounds the geometric
+  count `#_j(X_W) + n_j(W)/M` by `u_⋆ σ(W)`).  The groups of a term are a set of them; a family is
+  a finite subset with pairwise compatible members whose intervals are disjoint
+  (`IsInsertionFamily`).  The dependence set is `X^+_W`, the closed `ℓ^∞`-neighbourhood of radius
+  `8M` of the domain (`dependenceSet`).
 * **The reference gas.**  The interactions read the numbers `φ_k(Γ)` of the multisets `Γ` of
   groups of the term.  As in [WL] (`sec:reference-gas`, `eq:interaction-ratio`:
   `Q_k(D) = S^{∘,[D]}/S^∘ = exp(-Σ_{Γ ≁ D} Φ^∘(Γ))`), they are the cluster weights
@@ -121,10 +125,11 @@ abbrev CubeSystem.groupGrid (C : CubeSystem) {k : ℕ} (hk : k ≤ C.k) (j : Fin
 
 variable (C) in
 /-- **A group of a term of the order `k`** ([WL] `sec:dressed-loops`(a)): a group
-`InsertionGroup (π_{j+1}) γ` made at one of the steps `j + 1 = 1, …, k`, on the loops `γ` read on
-the fine lattice. -/
+`TaggedGroup (π_{j+1}) γ ℕ` made at one of the steps `j + 1 = 1, …, k`, on the loops `γ` read on
+the fine lattice: its geometry (`InsertionGroup`), a tag in `ℕ` which tells apart the groups of
+equal geometry, and its size `σ(W) ≥ 1`. -/
 abbrev TermGroup {κ : Type*} (γ : κ → List (Bond C.size)) {k : ℕ} (hk : k ≤ C.k) : Type _ :=
-  Σ j : Fin k, InsertionGroup (C.groupGrid hk j) γ
+  Σ j : Fin k, TaggedGroup (C.groupGrid hk j) γ ℕ
 
 /-- **The fine length `L^j` of a traversal of the step of a group**, for a group made at the step
 `j = W.1 + 1`. -/
@@ -204,7 +209,7 @@ structure DressedLoopForm where
   constant : ℂ
   /-- The local terms `e^{(j)}_X` of the step `j + 1`, indexed by the clusters `X` of its reference
   gas ([WL] (e), (iv)). -/
-  localTerm : (j : Fin k) → Multiset (InsertionGroup (C.groupGrid t.label.ord_le j) γ) → ℂ
+  localTerm : (j : Fin k) → Multiset (TaggedGroup (C.groupGrid t.label.ord_le j) γ ℕ) → ℂ
   /-- The attached groups ([WL] (ii): the groups attached to a large-field region or to its
   boundary layer, and the cross groups one of whose constituents is attached); the others are the
   *regular* groups. -/
@@ -267,6 +272,18 @@ theorem mem_madeGroups {W : TermGroup C γ t.label.ord_le} :
   Iff.rfl
 
 theorem madeGroups_subset : F.madeGroups ⊆ F.groups := fun _ h ↦ h.1
+
+/-- **The regular groups** ([WL] (ii), `prop:old-regions`): the groups of the term which are not
+attached (`attached`). -/
+def regularGroups : Set (TermGroup C γ t.label.ord_le) :=
+  {W | W ∈ F.groups ∧ W ∉ F.attached}
+
+@[simp]
+theorem mem_regularGroups {W : TermGroup C γ t.label.ord_le} :
+    W ∈ F.regularGroups ↔ W ∈ F.groups ∧ W ∉ F.attached :=
+  Iff.rfl
+
+theorem regularGroups_subset : F.regularGroups ⊆ F.groups := fun _ h ↦ h.1
 
 /-- **The reference gas of the step `k`** ([WL] `sec:reference-gas`, `prop:rooted-sums`(iii)): the
 hard-core gas of the groups made at the step `k`, with the incompatibility of the groups and the
@@ -340,11 +357,18 @@ def IsFamily (𝔅 : Finset (TermGroup C γ t.label.ord_le)) : Prop :=
 theorem isFamily_empty : F.IsFamily ∅ :=
   ⟨by simp, isInsertionFamily_empty⟩
 
+/-- A subset of a family is a family. -/
+theorem IsFamily.mono {F : DressedLoopForm t γ (d := d)}
+    {𝔅 𝔅' : Finset (TermGroup C γ t.label.ord_le)} (h : F.IsFamily 𝔅) (h' : 𝔅' ⊆ 𝔅) :
+    F.IsFamily 𝔅' :=
+  ⟨(Finset.coe_subset.2 h').trans h.1, Set.Pairwise.mono (Finset.coe_subset.2 h') h.2⟩
+
 /-- The intervals of the members of a family are a family of arcs (`IsArcFamily`). -/
 theorem IsFamily.isArcFamily {F : DressedLoopForm t γ (d := d)}
     {𝔅 : Finset (TermGroup C γ t.label.ord_le)} (h : F.IsFamily 𝔅) :
     IsArcFamily (fun W ↦ W.2.intervals) 𝔅 :=
-  h.2.isArcFamily
+  IsInsertionFamily.isArcFamily_geom (fun W : TermGroup C γ t.label.ord_le ↦ W.2.toInsertionGroup)
+    h.2
 
 /-- **The insertions at a field of the term** ([WL] (b), (iii)): `Y_W` at the pair
 `(U|_{X^+_W}, J(U)|_{X^+_W})` of the background `U` of the term, with its current at the spacing

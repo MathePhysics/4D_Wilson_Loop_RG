@@ -448,11 +448,11 @@ theorem exists_support_bodyOuterSeq [NeZero N] {hr : G.IsLogRadius r} {L : ℕ}
 /-- **The full configuration against the third link in the body off the inner part** (Core,
 `prop:lumped-real`, the number `ω'_T`; `lem:wilson-tail`(4)).  Let `U` be the minimiser for data
 `V₁` on the new sequence localised to `𝖻_X^{∼2}`, and `U'` the one for data `V` on the sequence of
-the label localised to `𝖻_X`, both in the axial gauge.  Let the data agree on the bonds of
-`T^{(n)}` in `𝖻_X ∖ X^{∼-2}`.  On the outer bonds, those of the layers `i < n` of the second
-sequence in this set, let `V_i` be within `b_out` of the averages of `U`.  Let `w` be a weight with
-values in `[0, 1]` of plaquettes based in `E`, with corners in the last domain `Ω_n(𝖻_X)` at the
-distance `½ M R_n a_n` from `X^{∼-2}`.  Then
+the label localised to `𝖻_X`, on its support `𝖻_X ∩ W⁺`, both in the axial gauge.  Let the data
+agree on the bonds of `T^{(n)}` in `𝖻_X ∖ X^{∼-2}`.  On the outer bonds, those of the layers
+`i < n` of the second sequence in this set, let `V_i` be within `b_out` of the averages of `U`.
+Let `w` be a weight with values in `[0, 1]` of plaquettes based in `E`, with corners in the last
+domain `Ω_n(𝖻_X)` at the distance `½ M R_n a_n` from `X^{∼-2}`.  Then
 
 `g⁻² |A(w, U) - A(w, U')| ≤ A g⁻² ∑_{x ∈ E} (a₀/a_n)⁴ (a_⋆² e^{-δ₂MR_n/8} + a_⋆ b_out)`.
 
@@ -530,16 +530,18 @@ theorem exists_norm_wilsonBodyOuter_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG
   let Y := (T.freeSeqSupport (heM₁ := he') K.R₂_pos hM₁ hMc hM₂
     (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 2))).ofΩOneSubset
       (D := B) (DomainSeq.localisedSeq_Ω_subset_minimalSeq 1)
-  let Y' := hnum.supportPlusOn (𝔟 := 𝔟) ℓ (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0)) he'
+  let Y' := hnum.supportPlusOn ℓ (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0)) he'
   have hZB : Z ⊆ ℓ.bodyDomain X 0 := sdiff_subset
-  have hZB₂ := hZB.trans (bodyDomain_mono (Nat.zero_le 2))
+  -- the region lies in `Ω_n`, hence in `W⁺`
   have hZB' : Z ⊆ Y'.sites := subset_inter hZB ((hs.bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)).trans
     ((ℓ.toDomainSeq.Ω_anti (Nat.one_le_of_lt hn)).trans ℓ.hasCollar_supportPlus.Ω_one_subset))
+  have hZB₂ := hZB.trans (bodyDomain_mono (Nat.zero_le 2))
   have hS := hs.isBodySeq_labelSeqOn 𝔟 (Nat.zero_le 3)
   have hSB (i) : S.Ω i ⊆ B.Ω i :=
     AreSmallOld.labelSeqOn_Ω_subset_newSeqOn (bodyDomain_mono (Nat.zero_le 2)) i
   obtain ⟨R, hR, href⟩ := K.exists_support_bodyOuterSeq rfl hL hMc hM₁ (by omega) hS
-    (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n)) hSB Y Y' hZB₂ hZB' hU.1.2 hU'.1.2 htop hout
+    (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n)) hSB Y Y' hZB₂ hZB' hU.1.2 hU'.1.2 htop
+    hout
   let Pl := univ.filter fun p : Site C.size × Fin 4 × Fin 4 ↦ p.2.1 < p.2.2 ∧ w p ≠ 0
   have hp (p) (h : p ∈ Pl) := hw p (mem_filter.1 h).2.1 (mem_filter.1 h).2.2
   have hd (p) (h : p ∈ Pl) (z) (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) :=
