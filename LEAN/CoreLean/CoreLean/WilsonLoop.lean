@@ -56,6 +56,8 @@ public import CoreLean.WilsonLoop.Core.AdmissibleSystem
 public import CoreLean.WilsonLoop.Core.AdmissibleSystemOfNumbers
 public import CoreLean.WilsonLoop.Core.AffineFieldAtSite
 public import CoreLean.WilsonLoop.Core.AffinePartVanishing
+public import CoreLean.WilsonLoop.Core.AffineRemainder
+public import CoreLean.WilsonLoop.Core.AffineResponse
 public import CoreLean.WilsonLoop.Core.AffineTermsSeen
 public import CoreLean.WilsonLoop.Core.AliasField
 public import CoreLean.WilsonLoop.Core.AliasForm
@@ -793,6 +795,7 @@ public import CoreLean.WilsonLoop.Core.Collar
 public import CoreLean.WilsonLoop.Core.CollarCount
 public import CoreLean.WilsonLoop.Core.CollarFlow
 public import CoreLean.WilsonLoop.Core.CollarLayers
+public import CoreLean.WilsonLoop.Core.CollarResponse
 public import CoreLean.WilsonLoop.Core.CollarStageAction
 public import CoreLean.WilsonLoop.Core.CollectedBound
 public import CoreLean.WilsonLoop.Core.CollectedClass
@@ -2934,10 +2937,14 @@ public import CoreLean.WilsonLoop.Core.RepQuadruple
 public import CoreLean.WilsonLoop.Core.ReplayedTerms
 public import CoreLean.WilsonLoop.Core.ReplayedTermsBirth
 public import CoreLean.WilsonLoop.Core.ReplayedTermsOperation
+public import CoreLean.WilsonLoop.Core.ResponseAtSite
 public import CoreLean.WilsonLoop.Core.ResponseBounds
 public import CoreLean.WilsonLoop.Core.ResponseDecay
+public import CoreLean.WilsonLoop.Core.ResponseExchange
 public import CoreLean.WilsonLoop.Core.ResponseIdentity
+public import CoreLean.WilsonLoop.Core.ResponseNearSite
 public import CoreLean.WilsonLoop.Core.ResponseOperator
+public import CoreLean.WilsonLoop.Core.ResponseSplit
 public import CoreLean.WilsonLoop.Core.ResummedTermUnion
 public import CoreLean.WilsonLoop.Core.RetainedDerivedCharts
 public import CoreLean.WilsonLoop.Core.RetainedLayerInverse
