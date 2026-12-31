@@ -52,10 +52,10 @@ theorem DomainSeq.centredRows_eq_zero {c : LBond D.toSeqDom} (h : V c.scale c.1.
     · exact ComplexData.piecewise_apply_of_notMem (B := fun i hi ↦ S.bondsWithin i hi W) c.2.1 hW
   simp only [centredRows, WilsonLoop.layerRows, e, mul_inv_cancel, Average.logU_one, smul_zero]
 
-/-- The rows of data which are a move of those of the centre by at most `t < log 2` are at most `t`. -/
-theorem DomainSeq.norm_centredRows_le {t : ℝ} (ht : 0 ≤ t) (ht₂ : t < Real.log 2) (h : ∀ i (hi : i ≤ S.k), G.IsMoveOn (D.layerBonds i hi) (Z.data.toComplex i) t (V i)) (c : LBond D.toSeqDom) : ‖D.centredRows W Z V c‖ ≤ t := by
+/-- The row of data at a bond at which they are a move of those of the centre by at most `t < log 2` is at most `t`. -/
+theorem DomainSeq.norm_centredRows_le {t : ℝ} (ht : 0 ≤ t) (ht₂ : t < Real.log 2) (c : LBond D.toSeqDom) (h : G.IsMoveOn {(c.1.2.2, D.lbondSite c)} (Z.data.toComplex c.scale) t (V c.scale)) : ‖D.centredRows W Z V c‖ ≤ t := by
   by_cases hW : ((c.1.2.2, D.lbondSite c) : Fin 4 × Site (S.cellNum c.scale)) ∈ S.bondsWithin c.scale c.2.1 W
-  · obtain ⟨B, -, hB, e⟩ := h _ c.2.1 _ (D.mem_layerBonds_lbondSite c)
+  · obtain ⟨B, -, hB, e⟩ := h _ (Finset.mem_singleton_self (c.1.2.2, D.lbondSite c))
     have e' : (ComplexData.piecewise (fun i hi ↦ S.bondsWithin i hi W) V Z.data.toComplex).toLayer D c = expU (Complex.I • B) * Z.data.toLayer D c := (ComplexData.piecewise_apply_of_mem (B := fun i hi ↦ S.bondsWithin i hi W) c.2.1 hW).trans e
     exact (congrArg norm (layerRows_eq_of_eq_expU_mul (hB.trans_lt ht₂) e')).trans_le hB
   · have e' : (ComplexData.piecewise (fun i hi ↦ S.bondsWithin i hi W) V Z.data.toComplex).toLayer D c = Z.data.toLayer D c := ComplexData.piecewise_apply_of_notMem (B := fun i hi ↦ S.bondsWithin i hi W) c.2.1 hW
@@ -65,7 +65,7 @@ end Rows
 
 /-- **The last stage next to the surface is a small move of `1`** (Core, `prop:third-inside`, `def:label-data`(ii), `prop:third-configuration`): for `0 < β < 1` there are `κ > 0`, `A ≥ 0`, `C_e ≥ 0`, `ϱ` and `c₀ > 0`, depending on `β` and on the numbers of `thm:minimiser`, `thm:background-field` and
 `prop:comparison` only, with the following property.  Let `Z` be a regular centre of a component `X` with the constant `ε`, whose data are the field `F` of the label on the bonds with an end in `W_h^{∼1}`, let `F` pass the test of the half box, and let the data of the centre be within `ϖ` of `1` on the bonds
-of the scale `h` in `W_h^{∼3} ∖ W_h^{∼1}`.  Let the data `W` of the last stage be a move of those of the centre by at most `b₀`, equal to them on the bonds with an end in `W_h^{∼1}`.  Then `c^{(N)}_X = (e^{ia₀T₁})^{κ₁}` on the bonds in `T`, next to the surface of `W_h^{∼2}`, with `T₁` and `κ₁ - 1` of the size
+of the scale `h` in `W_h^{∼3} ∖ W_h^{∼1}`.  Let the data `W` of the last stage be a move of those of the centre by at most `b₀` on the bonds with the first end in `W_h^{∼3}`, equal to them on the bonds with an end in `W_h^{∼1}`.  Then `c^{(N)}_X = (e^{ia₀T₁})^{κ₁}` on the bonds in `T`, next to the surface of `W_h^{∼2}`, with `T₁` and `κ₁ - 1` of the size
 `A(b₀ + ϖ + e^{-κLMR_{h+1}}(C_eε + ϖ + a_⋆))`. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_stageConfig [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {Kd : BackgroundFieldNumbers}
     (hK : K.IsMinimalOrbit hr hG) (hM : HasSupportMovedMinimiser K hr hG Kd) {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) {β : ℝ} (hβ : 0 < β) (hβ₁ : β < 1) :
@@ -75,7 +75,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_stageConfig [N
       ∀ ⦃ϖ : ℝ⦄, 0 ≤ ϖ → ϖ ≤ c₀ → (∀ (hh : P.oldOrder n ≤ C.k) (b : Fin 4 × Site (C.cellNum (P.oldOrder n))), C.bondCells hh b ⊆ ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 1 →
         ‖((Z.data (P.oldOrder n) b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ ϖ) →
       ∀ ⦃W : ComplexData N C.toScales⦄ ⦃B : StageForms N C n P.toOperationParams⦄, hX.IsLabelDataDefined hL 𝔫 Z W B → ∀ ⦃b₀ : ℝ⦄, 0 ≤ b₀ → b₀ ≤ c₀ →
-      (∀ i (hi : i ≤ C.k), G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi) (Z.data.toComplex i) b₀ (W i)) →
+      (∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi, (C.cells i hi).centre b.2 ∈ ℓ.oldNbhd X (P.oldOrder n) 3 → G.IsMoveOn {b} (Z.data.toComplex i) b₀ (W i)) →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi, b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → W i b.1 b.2 = Z.data.toComplex i b.1 b.2) →
       ∀ ⦃T : Finset (Site C.size)⦄, (∀ x ∈ T, siteNbhd {x} (15 * C.L ^ P.oldOrder n) ⊆ ℓ.thirdSurfaceSites P.toOperationParams X 2) →
       ∃ (T₁ : Form1 N C.size) (κ₁ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
@@ -102,16 +102,16 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_stageConfig [N
     change 2 * C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc
     exact Nat.mul_le_mul (by norm_num) (Nat.le_self_pow (by have := 𝔫.one_le_eMc; omega) _))
   rw [h𝔫.a₀v_eq] at hdef'
-  have hmove' (i) (hi : i ≤ C.k) : G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi) ((hX.stageCentre hL 𝔫 Z P.depth).data.toComplex i) b₀ (hX.pairLabelData hL 𝔫 Z W B P.depth i) := by
+  have hmove' (i) (hi : i ≤ C.k) (b : Fin 4 × Site (C.cellNum i)) (hb : b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi) (hb₃ : (C.cells i hi).centre b.2 ∈ ℓ.oldNbhd X (P.oldOrder n) 3) : G.IsMoveOn {b} ((hX.stageCentre hL 𝔫 Z P.depth).data.toComplex i) b₀ (hX.pairLabelData hL 𝔫 Z W B P.depth i) := by
     rw [hW, show (hX.stageCentre hL 𝔫 Z P.depth).data = Z.data from hdata]
-    exact hmove i hi
+    exact hmove i hi b hb hb₃
   have h := H hMc hϱ hL h𝔫 h𝔱 hX W₁ (inter_subset_inter hX.oldNbhd_oldOrder_three_subset_unionSites subset_rfl) inter_subset_right (fun _ ↦ rfl) (hX.hasOldLayers_stageLocalSeq hL 𝔫) (Z := hX.stageCentre hL 𝔫 Z P.depth) (F := F) hε (hεc.trans (min_le_left _ _)) hreg hcentre
     (fun i hi b hb hbW ↦ (congrArg (fun V : Data G C.toScales ↦ V i b.1 b.2) hdata).trans (hF i hi b hb hbW)) (haS.trans (min_le_left _ _)) hbox hϖ (hϖc.trans (min_le_left _ _))
     (fun hh b hb ↦ by rw [show (hX.stageCentre hL 𝔫 Z P.depth).data = Z.data from hdata]; exact hdat hh b hb) hdef' hb₀ hb₁
     (fun c hc ↦ DomainSeq.centredRows_eq_zero (by
       rw [hW, show (hX.stageCentre hL 𝔫 Z P.depth).data = Z.data from hdata]
       exact hnear _ c.2.1 _ (DomainSeq.mem_layerBonds_lbondSite _ c) (Scales.mem_bondsMeeting.2 (.inl hc))))
-    (fun c _ ↦ DomainSeq.norm_centredRows_le hb₀ (by linarith [Real.log_two_gt_d9]) hmove' c) hT
+    (fun c hc ↦ DomainSeq.norm_centredRows_le hb₀ (by linarith only [hb₂, Real.log_two_gt_d9]) c (hmove' c.scale c.2.1 _ (DomainSeq.mem_layerBonds_lbondSite _ c) hc)) hT
   rw [show hX.pairLabelConfig hL 𝔫 Z W B P.depth = _ from hcfg.symm]
   exact h
 

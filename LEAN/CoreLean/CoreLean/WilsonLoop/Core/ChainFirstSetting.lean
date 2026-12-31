@@ -64,7 +64,32 @@ variable [NeZero N] {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.
 
 /-- **The bound of the field of a link** (Core, after `eq:link-bounds`): for the field `𝔶` of
 `lem:collar-flow` at the form `𝒜` and the function `E` of `lem:chain-link`,
-`N(𝔶; x) ≤ 2C_fl(n_𝔄(x) + n_{𝒜°}(x) + C_l n^∂_𝐇(x) + e_{E°}(x))`. -/
+`N(𝔶; x) ≤ 2C_fl(n_𝔄(x) + n_{𝒜°}(x) + C_l n^∂_𝐇(x) + e_{E°}(x))`, and the increments of the first
+differences of `𝔶` at `x` have the same bound (the first two bounds of `eq:flow`). -/
+theorem IsChainLink.isFormBoundAt {ϑcol ϑf ϑ Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ} {U : SupportField G 𝔖.X}
+    {Z : MinimiserCentre G S} {χ : Site S.size → ℝ} {t τ₀ s : ℝ} {J : LinkArgument N S}
+    {A y : Form1 N S.size} {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) S}
+    {υ g : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (h : 𝔖.IsChainLink n Y₀ hr hG ν ϑcol ϑf ϑ Cl U Z χ τ₀ s J A E υ) (hCfl : 0 ≤ Cfl)
+    (hfl : 𝔖.IsCollarFlow hG ν Cfl cg Cβ U Z t τ₀ ⟨J.toFlowBase, A, E⟩ y g) {x : Site S.size}
+    (hx : x ∈ 𝔖.Y) :
+    𝔖.IsFormBoundAt ν.βd (U.extend 1).toConfig y x x
+      (2 * Cfl * (𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.fluctuation x +
+        𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.inner x +
+          Cl * 𝔖.unitNormOn (𝔖.boundarySites n Y₀) ν.rate (U.extend 1).toConfig J.outer x +
+            𝔖.dataNorm ν.rate J.exponent x)) := by
+  refine (hfl.isFormBoundAt x hx).mono ?_
+  have h₁ := h.weightedUnitNorm_le x hx
+  have h₂ := h.dataNorm_le x hx
+  calc _ ≤ Cfl * (2 * (𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.fluctuation x +
+        𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.inner x) +
+        Cl * 𝔖.unitNormOn (𝔖.boundarySites n Y₀) ν.rate (U.extend 1).toConfig J.outer x +
+        (2 * 𝔖.dataNorm ν.rate J.exponent x +
+          Cl * 𝔖.unitNormOn (𝔖.boundarySites n Y₀) ν.rate (U.extend 1).toConfig J.outer x)) :=
+        mul_le_mul_of_nonneg_left (add_le_add h₁ h₂) hCfl
+    _ = _ := by ring
+
+/-- The first of the two bounds of `IsChainLink.isFormBoundAt`. -/
 theorem IsChainLink.unitNorm_le {ϑcol ϑf ϑ Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ} {U : SupportField G 𝔖.X}
     {Z : MinimiserCentre G S} {χ : Site S.size → ℝ} {t τ₀ s : ℝ} {J : LinkArgument N S}
     {A y : Form1 N S.size} {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) S}
@@ -76,17 +101,8 @@ theorem IsChainLink.unitNorm_le {ϑcol ϑf ϑ Cl Cfl cg : ℝ} {Cβ : ℝ → �
       2 * Cfl * (𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.fluctuation x +
         𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.inner x +
           Cl * 𝔖.unitNormOn (𝔖.boundarySites n Y₀) ν.rate (U.extend 1).toConfig J.outer x +
-            𝔖.dataNorm ν.rate J.exponent x) := by
-  refine (hfl.isFormBoundAt x hx).1.trans ?_
-  have h₁ := h.weightedUnitNorm_le x hx
-  have h₂ := h.dataNorm_le x hx
-  calc _ ≤ Cfl * (2 * (𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.fluctuation x +
-        𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.inner x) +
-        Cl * 𝔖.unitNormOn (𝔖.boundarySites n Y₀) ν.rate (U.extend 1).toConfig J.outer x +
-        (2 * 𝔖.dataNorm ν.rate J.exponent x +
-          Cl * 𝔖.unitNormOn (𝔖.boundarySites n Y₀) ν.rate (U.extend 1).toConfig J.outer x)) :=
-        mul_le_mul_of_nonneg_left (add_le_add h₁ h₂) hCfl
-    _ = _ := by ring
+            𝔖.dataNorm ν.rate J.exponent x) :=
+  (h.isFormBoundAt hCfl hfl hx).1
 
 end Link
 

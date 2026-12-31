@@ -375,6 +375,7 @@ public import CoreLean.WilsonLoop.Core.BoxCrossingLoop
 public import CoreLean.WilsonLoop.Core.BoxCrossingTorus
 public import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
 public import CoreLean.WilsonLoop.Core.BoxCutoffs
+public import CoreLean.WilsonLoop.Core.BoxDecay
 public import CoreLean.WilsonLoop.Core.BoxDenominator
 public import CoreLean.WilsonLoop.Core.BoxDenominatorDefs
 public import CoreLean.WilsonLoop.Core.BoxDenominatorExtension
@@ -3746,6 +3747,7 @@ public import CoreLean.WilsonLoop.Core.UnitBondGamma
 public import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
 public import CoreLean.WilsonLoop.Core.UnitBondProjOne
 public import CoreLean.WilsonLoop.Core.UnitBound
+public import CoreLean.WilsonLoop.Core.UnitBoundCentre
 public import CoreLean.WilsonLoop.Core.UnitBprime
 public import CoreLean.WilsonLoop.Core.UnitCentralMapAnalytic
 public import CoreLean.WilsonLoop.Core.UnitCentralMapStencil

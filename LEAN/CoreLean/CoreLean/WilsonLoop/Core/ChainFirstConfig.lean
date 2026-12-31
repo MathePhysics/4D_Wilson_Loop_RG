@@ -153,6 +153,13 @@ structure IsFirstConfig (Wp : Finset (Site C.size)) (Cfl Cl e : ℝ) (B : FlowBa
       Cl * (𝔖₃).unitNormOn ((𝔖₃).boundarySites n (𝔖₃).Y) ν.rate ((U₃).extend 1).toConfig
         A.form₃ x + e * (𝔖₃).bondDecay ν.rate ℓ.ord_le
           (C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P.toOperationParams 𝒳 ∩ (𝔖₃).Y)) x)
+  /-- The increments of the first differences of `𝔶₃` at a site have the bound of `𝔶₃` at this site (Core,
+  `eq:link-field-holder` for the first link). -/
+  isFormBoundAt : ∀ x ∈ (𝔖₃).Y, (𝔖₃).IsFormBoundAt ν.βd ((U₃).extend 1).toConfig y x x
+    (2 * Cfl * ((𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x +
+      Cl * (𝔖₃).unitNormOn ((𝔖₃).boundarySites n (𝔖₃).Y) ν.rate ((U₃).extend 1).toConfig
+        A.form₃ x + e * (𝔖₃).bondDecay ν.rate ℓ.ord_le
+          (C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P.toOperationParams 𝒳 ∩ (𝔖₃).Y)) x))
 
 variable (ℓ P 𝒳) in
 /-- **The boxes at the pair, for the first configuration** (Core, the proof of
@@ -356,7 +363,22 @@ theorem IsFirstArgument.isFirstConfig (hY : Cubes.IsUnionOfComponents 𝒳 Y)
       let ⟨E, _, _, h₂, h⟩ := hE X hX hXY b hb
       ⟨E, h₂, h⟩) hb hbY
   obtain ⟨hdef, hlink⟩ := hL'.link _ _ _ _ _ hc hT₀ hle hdata
-  refine ⟨hsupp.symm ▸ hdef, hF.form_mem, fun x hx ↦ ?_, ?_, fun x hx ↦ ?_⟩
+  have hbound (x : Site C.size) (hx : x ∈ (𝔖₃).Y) : (𝔖₃).IsFormBoundAt ν.βd ((U₃).extend 1).toConfig
+      (y (ℓ.firstFlowArgument P 𝒳 𝔫 R s z 𝒜 E B 𝔄 A.form₃)) x x
+      (2 * Cfl * ((𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x +
+      Cl * (𝔖₃).unitNormOn ((𝔖₃).boundarySites n (𝔖₃).Y) ν.rate ((U₃).extend 1).toConfig
+        A.form₃ x + e * (𝔖₃).bondDecay ν.rate ℓ.ord_le
+          (C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P.toOperationParams 𝒳 ∩ (𝔖₃).Y)) x)) := by
+    refine (hL'.isFormBoundAt hCfl hF hx).mono ?_
+    have h₀ : (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig
+        (ℓ.firstLinkArgument P 𝒳 𝔫 R s z B 𝔄 A.form₃).inner x = 0 :=
+      LocalisedSetting.unitNormOn_zero
+    rw [h₀, add_zero]
+    refine mul_le_mul_of_nonneg_left (add_le_add_right ?_ _) (by positivity)
+    refine LocalisedSetting.dataNorm_le_mul_bondDecay he fun i hi b hb hbY ↦ ?_
+    rcases firstExponent_eq_zero_or hY (hA.config_eq ▸ hE) hb hbY with h | h
+    exacts [.inl h, .inr ⟨h.2.1, h.2.2.2⟩]
+  refine ⟨hsupp.symm ▸ hdef, hF.form_mem, fun x hx ↦ ?_, ?_, fun x hx ↦ (hbound x hx).1, hbound⟩
   · have h₁ := Subgroup.mul_mem _ (Subgroup.mem_sup_right (hT₀ x hx).1)
       (Subgroup.mem_sup_left (T := G.complexified) (hc.gauge_mem x hx))
     rw [inv_mul_cancel_right, hA.config_eq] at h₁
@@ -367,15 +389,6 @@ theorem IsFirstArgument.isFirstConfig (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     rw [firstConfig, hsupp, DomainSeq.linkMinimiser_eq_minimiserAt]
     rw [hA.config_eq] at h ⊢
     exact h
-  · refine (hL'.unitNorm_le hCfl hF hx).trans ?_
-    have h₀ : (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig
-        (ℓ.firstLinkArgument P 𝒳 𝔫 R s z B 𝔄 A.form₃).inner x = 0 :=
-      LocalisedSetting.unitNormOn_zero
-    rw [h₀, add_zero]
-    refine mul_le_mul_of_nonneg_left (add_le_add_right ?_ _) (by positivity)
-    refine LocalisedSetting.dataNorm_le_mul_bondDecay he fun i hi b hb hbY ↦ ?_
-    rcases firstExponent_eq_zero_or hY (hA.config_eq ▸ hE) hb hbY with h | h
-    exacts [.inl h, .inr ⟨h.2.1, h.2.2.2⟩]
 
 end Label.AreSmallOld
 

@@ -33,7 +33,7 @@ theorem Data.toComplex_gauge_one {S : Scales} (V : Data G S) {i : ℕ} (hi : i �
   simp only [Config.gauge, OneMemClass.coe_one, one_mul, inv_one, mul_one]
 
 /-- **The last stage of a component against the second configuration outside `𝒲₂`** (Core, `prop:third-configuration`, `def:label-data`(ii)): there are constants, depending on the numbers of `thm:minimiser`, `thm:background-field`, `prop:comparison` and on `c_g` only, with the following property.  Let the regular data of the last
-stage, of the second link and of their common refinement be regular with a constant `ε ≤ c`, with averages within `η'` of each other, and let the data of both configurations be moves of the regular data by at most `η`.  Let the data of the last stage be `𝖵^{(N)}_X[𝐔]`, with `V₀` within `ϑ` of `1` and `B'` at most `δ_b` on `𝐁₀`.
+stage, of the second link and of their common refinement be regular with a constant `ε ≤ c`, with averages within `η'` of each other, and let the data of both configurations be moves of the regular data by at most `η`.  Let the data of the last stage be `𝖵^{(N)}_X[𝐔]`, with `V₀` within `ϑ` of `1` and `B'` at most `δ_b` on `𝐁₀`, and let them be a move of the data of the centre by at most `b₀` on the bonds with the first end in `W_h^{∼3}`.
 Let the sources of the second link be at most `q` and the size of its frame at most `m` next to `𝒲₂`, and let `s ≤ m` be the size of the move of `1` which the last stage is there.  Then there is `g`, within `K₀(s + q)` of `1` and equal to `1` beyond `5M_c a_h` of `𝒲₂`, such that `c^{(N)}_X` is on `(X ∩ W⁺) ∖ 𝒲₂` a smooth move of `c₂^{g ∘ c'}` of
 the size `C₀κ(x)` for every function `κ` for which `κ(x)e^{δd'(x,b)}` dominates the bounds of the bonds `b`. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_stageConfig_outer [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) (cg : ℝ) :
@@ -53,6 +53,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_stageConfig_outer [ConnectedSpa
       -- the data of the last stage at the pair
       ∀ ⦃A' : ℓ.ChainArguments N⦄ ⦃V₀ F' : ComplexData N C'.toScales⦄ ⦃B' : ∀ i, Fin 4 × Site (C'.cellNum i) → Matrix (Fin N) (Fin N) ℂ⦄ ⦃Bc : StageForms N C' n P.toOperationParams⦄, (h𝒳 X hX).IsLabelDataDefined hL 𝔫 Zc ((h𝒳 X hX).lastStageData hL 𝔫 (C'.complexAverages A'.config n) V₀ B' F') Bc →
       (∀ i (hi : i ≤ C'.k), G.IsMoveOn (((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth).layerBonds i hi) (Zc.data.toComplex i) η (((h𝒳 X hX).lastStageData hL 𝔫 (C'.complexAverages A'.config n) V₀ B' F') i)) →
+      ∀ ⦃b₀ : ℝ⦄, 0 ≤ b₀ → b₀ ≤ c → (∀ i (hi : i ≤ C'.k), ∀ b ∈ ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth).layerBonds i hi, (C'.cells i hi).centre b.2 ∈ ℓ.oldNbhd X (P.oldOrder n) 3 → G.IsMoveOn {b} (Zc.data.toComplex i) b₀ (((h𝒳 X hX).lastStageData hL 𝔫 (C'.complexAverages A'.config n) V₀ B' F') i)) →
       (∀ i (hi : i ≤ C'.k), ∀ b ∈ ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth).layerBonds i hi, b ∈ C'.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → ((h𝒳 X hX).lastStageData hL 𝔫 (C'.complexAverages A'.config n) V₀ B' F') i b.1 b.2 = Zc.data.toComplex i b.1 b.2) →
       ∀ ⦃ϑ δb : ∀ i, Fin 4 × Site (C'.cellNum i) → ℝ⦄, (∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi, (i < n → G.IsMoveOn {b} 1 (ϑ i b) (V₀ i)) ∧ (i = n → A'.cutReference i b.1 b.2 = V₀ i b.1 b.2) ∧ 0 ≤ ϑ i b ∧ B' i b ∈ G.lieC ∧ ‖B' i b‖ ≤ δb i b ∧ ϑ i b + δb i b ≤ 1 / 160) →
       -- the second link at the pair
@@ -63,14 +64,14 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_stageConfig_outer [ConnectedSpa
       (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C'.pi n ℓ.ord_le).unionSites Y₂)).IsChainLink n ((C'.pi n ℓ.ord_le).unionSites Y₂) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑl Cl (SupportField.restrict _ Z.base) Zr₂ χ₂ τ₀ ϑl J 𝒜 E υ →
       (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C'.pi n ℓ.ord_le).unionSites Y₂)).IsCollarFlow 𝔫.cubeTest.hG ν Cfl cg Cβ (SupportField.restrict _ Z.base) Zr₂ t τ₀ ⟨J.toFlowBase, 𝒜, E⟩ y₂ g₂ → (∀ x, v x ∈ G.carrier) → (∀ x ∈ ℓ.chainReducedRegion P.toOperationParams 𝒳, h x = v x) →
       (∀ x, k₂ x = h (SmallFieldBlocks.bc (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C'.pi n ℓ.ord_le).unionSites Y₂)).D'.toDomSeq x) * υ (SmallFieldBlocks.bc (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C'.pi n ℓ.ord_le).unionSites Y₂)).D'.toDomSeq x) * (g₂ x)⁻¹) →
-      (A₁ * (η + ϖ + Real.exp (-(κ₀ * (C'.L * C'.M * C'.R (P.oldOrder n + 1)))) * (Ce * ε + ϖ + P.aStar))) ≤ m → Kf * (sh + ς * (C'.spacing (P.oldOrder n) / C'.spacing n)) ≤ m → m ≤ c → 0 ≤ q → (A₁ * (η + ϖ + Real.exp (-(κ₀ * (C'.L * C'.M * C'.R (P.oldOrder n + 1)))) * (Ce * ε + ϖ + P.aStar))) + q ≤ c → K₀ * ((A₁ * (η + ϖ + Real.exp (-(κ₀ * (C'.L * C'.M * C'.R (P.oldOrder n + 1)))) * (Ce * ε + ϖ + P.aStar))) + q) ≤ η →
+      (A₁ * (b₀ + ϖ + Real.exp (-(κ₀ * (C'.L * C'.M * C'.R (P.oldOrder n + 1)))) * (Ce * ε + ϖ + P.aStar))) ≤ m → Kf * (sh + ς * (C'.spacing (P.oldOrder n) / C'.spacing n)) ≤ m → m ≤ c → 0 ≤ q → (A₁ * (b₀ + ϖ + Real.exp (-(κ₀ * (C'.L * C'.M * C'.R (P.oldOrder n + 1)))) * (Ce * ε + ϖ + P.aStar))) + q ≤ c → K₀ * ((A₁ * (b₀ + ϖ + Real.exp (-(κ₀ * (C'.L * C'.M * C'.R (P.oldOrder n + 1)))) * (Ce * ε + ϖ + P.aStar))) + q) ≤ η →
       (∀ x ∈ (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C'.pi n ℓ.ord_le).unionSites Y₂)).Y, SmallFieldBlocks.bc (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C'.pi n ℓ.ord_le).unionSites Y₂)).D'.toDomSeq x ∈ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) (5 * (C'.L ^ 𝔫.toBoundaryParams.eMc * C'.L ^ P.oldOrder n)) →
         (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C'.pi n ℓ.ord_le).unionSites Y₂)).weightedUnitNorm ν.rate ((SupportField.restrict (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C'.pi n ℓ.ord_le).unionSites Y₂)).X Z.base).extend 1).toConfig 𝒜 x + (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C'.pi n ℓ.ord_le).unionSites Y₂)).dataNorm ν.rate E x ≤ q) →
       -- the comparison
-      ∃ g : Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ K₀ * ((A₁ * (η + ϖ + Real.exp (-(κ₀ * (C'.L * C'.M * C'.R (P.oldOrder n + 1)))) * (Ce * ε + ϖ + P.aStar))) + q) ∧ g x = expU (Complex.I • l)) ∧ (∀ x ∉ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) (5 * (C'.L ^ 𝔫.toBoundaryParams.eMc * C'.L ^ P.oldOrder n)), g x = 1) ∧
+      ∃ g : Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ K₀ * ((A₁ * (b₀ + ϖ + Real.exp (-(κ₀ * (C'.L * C'.M * C'.R (P.oldOrder n + 1)))) * (Ce * ε + ϖ + P.aStar))) + q) ∧ g x = expU (Complex.I • l)) ∧ (∀ x ∉ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) (5 * (C'.L ^ 𝔫.toBoundaryParams.eMc * C'.L ^ P.oldOrder n)), g x = 1) ∧
         ∀ ⦃κ : Site C'.size → ℝ⦄, (∀ x ∈ W', 0 ≤ κ x) →
         (∀ x ∈ W', ∀ i (hi : i ≤ C'.k), ∀ b ∈ D'.layerBonds i hi ∩ C'.bondsWithin i hi W', letI w := κ x * Real.exp (δ * D'.siteDist (SmallFieldBlocks.bc D'.toDomSeq x) ((C'.cells i hi).centre b.2))
-          (b ∈ (h𝒳 X hX).boxBonds hL i hi → i < n → 5 * (ϑ i b + δb i b) + (if i = P.oldOrder n ∧ b ∈ C'.bondsMeeting i hi (siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) (5 * (C'.L ^ 𝔫.toBoundaryParams.eMc * C'.L ^ P.oldOrder n))) then 6 * (K₀ * ((A₁ * (η + ϖ + Real.exp (-(κ₀ * (C'.L * C'.M * C'.R (P.oldOrder n + 1)))) * (Ce * ε + ϖ + P.aStar))) + q)) else 0) ≤ w) ∧
+          (b ∈ (h𝒳 X hX).boxBonds hL i hi → i < n → 5 * (ϑ i b + δb i b) + (if i = P.oldOrder n ∧ b ∈ C'.bondsMeeting i hi (siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) (5 * (C'.L ^ 𝔫.toBoundaryParams.eMc * C'.L ^ P.oldOrder n))) then 6 * (K₀ * ((A₁ * (b₀ + ϖ + Real.exp (-(κ₀ * (C'.L * C'.M * C'.R (P.oldOrder n + 1)))) * (Ce * ε + ϖ + P.aStar))) + q)) else 0) ≤ w) ∧
           (b ∈ (h𝒳 X hX).boxBonds hL i hi → i = n → δb i b ≤ w) ∧ (i < P.oldOrder n → b ∈ C'.bondsWithin i hi (siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) (5 * (C'.L ^ 𝔫.toBoundaryParams.eMc * C'.L ^ P.oldOrder n))) → K₀ * (C'.spacing i / C'.spacing (P.oldOrder n) * m) ≤ w) ∧ ((∃ y ∉ (C'.pi n ℓ.ord_le).unionSites X, 2 * dinf ((C'.cells i hi).centre b.2) y < C'.M * C'.R n * C'.L ^ n ∨ 2 * dinf ((C'.cells i hi).centre (b.2 + unit _ b.1)) y < C'.M * C'.R n * C'.L ^ n) → 3 * (A * (η + η')) ≤ w)) →
         ∃ (𝔡 : Form1 N C'.size) (k : Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ), D'.IsSmoothLayerMove G W' ((h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus ((C'.pi n ℓ.ord_le).unionSites Y₂) ((C'.pi n ℓ.ord_le).unionSites Y) Z A').gauge (D'.cellGauge g)) (fun x ↦ C₀ * κ x) 𝔡 k ((h𝒳 X hX).pairLabelConfig hL 𝔫 Zc ((h𝒳 X hX).lastStageData hL 𝔫 (C'.complexAverages A'.config n) V₀ B' F') Bc P.depth) := by
   obtain ⟨δ, C₀, A₂, c₁, ϱ₁, hδ, hC₀, hA₂, hc₁, Hrel⟩ := hK.exists_relative_stageConfig hS
@@ -84,11 +85,11 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_stageConfig_outer [ConnectedSpa
   obtain ⟨cr, hcr⟩ : ∃ cr, cr = min c₃ c₄ := ⟨_, rfl⟩
   have hcr₀ : 0 < cr := hcr ▸ lt_min hc₃ hc₄
   refine ⟨δ, C₀, max A₂ A₃, K₀, κ₀, A₁, Ce, min (min (min c₁ c₂) (min cr c₅)) (min (min c₆ (1 / 256)) (min (min (cr / Kd.Cd) (cr / (Kd.B₆ * Kd.Cd + 1))) (1 / (256 * (K₀ + 1))))), max ϱ₁ (max ϱ₂ ϱ₃), hδ, hC₀, hA₂.trans (le_max_left _ _), hK₀, hκ₀, hA₁, hCe, by positivity, ?_⟩
-  intro eMc hMc hϱ C' hL 𝔫 h𝔫 h𝔱 ha₀ n ℓ P 𝒳 h𝒳 X Y Y₂ hX hXY hY Z Zc ε hε hεc hZc hV₂ hZ₂ V' hV' η η' hη hηc hη' hAη hAηc hη₁ hη₂ F hF haS hbox ϖ hϖ hϖc hdat A' V₀ F' B' Bc hdef hmove hnear ϑ δb hB₀ hm₂ ν Zr₂ χ₂ θ J B 𝔄 A₀ 𝒜 y₂ E Cfl Cl e ϑcol ϑf ϑl β Kf t τ₀ ς s₂ sh q m Cβ
+  intro eMc hMc hϱ C' hL 𝔫 h𝔫 h𝔱 ha₀ n ℓ P 𝒳 h𝒳 X Y Y₂ hX hXY hY Z Zc ε hε hεc hZc hV₂ hZ₂ V' hV' η η' hη hηc hη' hAη hAηc hη₁ hη₂ F hF haS hbox ϖ hϖ hϖc hdat A' V₀ F' B' Bc hdef hmove b₀ hb₀ hb₀c hmove₀ hnear ϑ δb hB₀ hm₂ ν Zr₂ χ₂ θ J B 𝔄 A₀ 𝒜 y₂ E Cfl Cl e ϑcol ϑf ϑl β Kf t τ₀ ς s₂ sh q m Cβ
     υ g₂ h k₂ v hν hsec hJ hfr hlink hflow hv hh hk hsm hfm hmc hq hsq hKη hsrc
-  simp only [le_min_iff] at hεc ha₀ hηc hAηc haS hϖc hmc hsq
+  simp only [le_min_iff] at hεc ha₀ hb₀c hηc hAηc haS hϖc hmc hsq
   obtain ⟨⟨⟨hε₁, hε₂⟩, -, hε₅⟩, -, ⟨hε₆, hε₇⟩, -⟩ := hεc
-  obtain ⟨s, hs⟩ : ∃ s, s = (A₁ * (η + ϖ + Real.exp (-(κ₀ * (C'.L * C'.M * C'.R (P.oldOrder n + 1)))) * (Ce * ε + ϖ + P.aStar))) := ⟨_, rfl⟩
+  obtain ⟨s, hs⟩ : ∃ s, s = (A₁ * (b₀ + ϖ + Real.exp (-(κ₀ * (C'.L * C'.M * C'.R (P.oldOrder n + 1)))) * (Ce * ε + ϖ + P.aStar))) := ⟨_, rfl⟩
   rw [← hs] at hsm hsq hKη ⊢
   have hs₀ : 0 ≤ s := by
     have haS₀ := P.aStar_pos.le
@@ -118,7 +119,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_stageConfig_outer [ConnectedSpa
   have e₁ := Hav₁ hL h𝔫 (ha₀.1.2.1.trans hcr₃) (h𝒳 X hX) (Z := Zc) (hB₆.trans_eq hZc.bound_eq.symm) (hZc.radius_eq.trans_le (hrad.trans hcr₃)) (by rw [hZc.bound_eq, hZc.radius_eq]; exact hrad'.trans hcr₃) hdef
   have e₂ := (Hav₂ hMc hL h𝔫 (ha₀.1.2.1.trans hcr₄) h𝒳 ⟨_, 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (isUnion_unionSites Y₂)⟩ (isUnion_unionSites Y₂) (Y₃ := (C'.pi n ℓ.ord_le).unionSites Y) (Z := Z) (hB₆.trans_eq hb₂.symm) (hr₂.trans_le (hrad.trans hcr₄)) (by rw [hb₂, hr₂]; exact hrad'.trans hcr₄) (A := A')).1 (hν ▸ hsec.isDefined)
   -- the last stage next to the surface
-  obtain ⟨T₁, κ₁, hsurf⟩ := Hone hMc ((le_max_right _ _).trans ((le_max_right _ _).trans hϱ)) hL h𝔫 h𝔱 (h𝒳 X hX) hε hε₅ hZc hF haS.1.2.2 hbox hϖ hϖc.1.2.2 hdat hdef hη hηc.1.2.2 hmove hnear
+  obtain ⟨T₁, κ₁, hsurf⟩ := Hone hMc ((le_max_right _ _).trans ((le_max_right _ _).trans hϱ)) hL h𝔫 h𝔱 (h𝒳 X hX) hε hε₅ hZc hF haS.1.2.2 hbox hϖ hϖc.1.2.2 hdat hdef hb₀ hb₀c.1.2.2 hmove₀ hnear
     (T := ((C'.pi n ℓ.ord_le).unionSites X ∩ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) (9 * C'.L ^ 𝔫.toBoundaryParams.eMc * C'.L ^ P.oldOrder n)) \ ℓ.chainNbhd P.toOperationParams 𝒳 2) fun x hx ↦ by
       obtain ⟨hx₁, hxO⟩ := mem_sdiff.1 hx
       obtain ⟨hxX, hxn⟩ := mem_inter.1 hx₁
