@@ -216,7 +216,7 @@ theorem exists_hasWilsonBodyOuterBound_of_isRealThirdField (hr : G.IsLogRadius r
   change SupportField.restrict _ 𝒵.chain.base ∈ _ at hreg
   rw [hbase] at hreg
   obtain ⟨Φ, hΦ, Hf⟩ := Hf hS hSM hg₃ hδM h𝔫 h𝔱 hX hκ hE hEA hY hU
-    (hZ.isFirstCentre.nonneg (h𝒳.areConfigDomains_bodyCubes hX).first.isConn.nonempty) htc
+    (hZ.isFirstCentre.nonneg (h𝒳.areConfigDomains_bodyCubes hX).first.nonempty) htc
       (restrict_mem_regularFields_of_subset
         (Label.enlargeSites_bodyDomain (ℓ := ℓ) (X := X) (k := 2) (l := 1)).ge hreg)
       (hZ.isBoxArgument (Real.sqrt_nonneg _) h𝔫.toUsesMinimiserConstants 0) hβd hq hρ₀ hρ₁ hF

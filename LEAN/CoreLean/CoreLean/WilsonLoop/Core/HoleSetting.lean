@@ -133,7 +133,7 @@ theorem isRefinement (H : 𝔖.IsHoleRefinement M₁ n g Y₀ h W) (hL : 11 ≤ 
     (hM₁ : M₁ ≤ S.L ^ e') (hn : n ≤ S.k) (hg : 12 * S.L ^ e' * S.L ^ n ≤ g.side) :
     𝔖.IsRefinement M₁ n g Y₀ where
   Ω_succ := H.Ω_succ
-  mem_domainSites := H.mem_domainSites
+  mem_unions := H.mem_unions
   Y_subset := H.Y_eq ▸ sdiff_subset
   Ω_subset_minimalΩ i := by
     rw [H.Ω_eq]
@@ -141,7 +141,7 @@ theorem isRefinement (H : 𝔖.IsHoleRefinement M₁ n g Y₀ h W) (hL : 11 ≤ 
   X_eq := H.X_eq
   exists_grid x hx hlt := by
     have hY₀ : g.IsUnion Y₀ := by
-      obtain ⟨Y, -, rfl⟩ := CubeGrid.mem_domainSites.1 H.mem_domainSites
+      obtain ⟨Y, -, rfl⟩ := CubeGrid.mem_nonemptyUnions.1 H.mem_unions
       exact g.isUnion_unionSites Y
     have hxY := H.Y_eq ▸ hx
     obtain ⟨hx₀, hxW⟩ := mem_sdiff.1 hxY
@@ -272,7 +272,7 @@ variable {D} {hR : 27 * S.L ^ eMc ≤ R * S.L ^ e} {hM₁ : M₁ ≤ S.L ^ eMc} 
 
 /-- **The setting is that of the example after (G2)** (Core, `sec:chain-estimates`), under the
 conditions of the example on `Y°`, on the cubes of `𝒲` and on the layers of the given sequence. -/
-theorem isHoleRefinement_holeSetting (h1 : 1 ≤ h) (hhn : h < n) (hY₀ : Y₀ ∈ g.domainSites)
+theorem isHoleRefinement_holeSetting (h1 : 1 ≤ h) (hhn : h < n) (hY₀ : Y₀ ∈ g.nonemptyUnions)
     (hgrid : ∃ gW : CubeGrid S.size, S.L ^ eMc * S.L ^ h ∣ gW.side ∧
       S.L * g.side * S.L ^ h ≤ gW.side * S.L ^ n ∧ gW.side ≤ g.side ∧
       (∃ Q : Finset gW.Idx, gW.unionSites Q = W ∧ ∀ q ∈ Q,
@@ -286,7 +286,7 @@ theorem isHoleRefinement_holeSetting (h1 : 1 ≤ h) (hhn : h < n) (hY₀ : Y₀ 
   one_le := h1
   lt := hhn
   Ω_succ := hD
-  mem_domainSites := hY₀
+  mem_unions := hY₀
   X_eq := rfl
   Y_eq := rfl
   Ω_eq i := by

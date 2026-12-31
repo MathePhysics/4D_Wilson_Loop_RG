@@ -222,7 +222,7 @@ theorem isFirstCentre
     (hε : 2 * ((C.L : ℝ) ^ 2 * (K'.B₃ * ε₁)) ≤ ε)
     (hCd' : Kd.Cd' * ε ≤ 𝔫.cubeTest.a₁v)
     (hν₀ : ν.a₀v = 𝔫.cubeTest.a₀v) (hν₁ : ν.a₁v = 𝔫.cubeTest.a₁v) (hνr : ν.radius ≤ Kd.Cd * ε)
-    (hνb : ν.bound = Kd.B₆) (hY₃ : Cubes.IsConn Y₃)
+    (hνb : ν.bound = Kd.B₆) (hY₃ : Y₃.Nonempty)
     (hYW : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₃) ⊆
       ℓ.chainNewSupport ρ.treated)
     {T₂ : Finset (Site C.size)}
@@ -256,7 +256,7 @@ theorem isFirstCentre
   have href : (𝔖₃).IsRefinement K'.M₁ n (C.pi n ℓ.ord_le)
       ((C.pi n ℓ.ord_le).unionSites Y₃) := by
     rw [← hO.M₁_eq]
-    exact DomainSeq.isRefinement_localisedSetting (CubeGrid.unionSites_mem_domainSites.2 hY₃)
+    exact DomainSeq.isRefinement_localisedSetting (CubeGrid.unionSites_mem_nonemptyUnions hY₃)
   exact {
     isReferenceField := hR.isReferenceField_restrict rfl (𝔖 := 𝔖₃)
       𝔫.toBoundaryParams.eMc_le_eM le_rfl ℓ.ord_le (Nat.one_le_iff_ne_zero.2 hn)
@@ -321,9 +321,9 @@ theorem isSecondCentre
   have hun := CubeGrid.isUnion_unionSites (g := C.pi n ℓ.ord_le) Y₂
   have HY := hO.minimiserHyp_outerSeqOn hK hρ hL hun
   have href := AreSmallOld.isRefinement_secondSetting (h𝒳 := hρ) (𝔟 := 𝔫.toBoundaryParams)
-    (hL := hL) h1 hn hY₂.isConn hY₂.subset_of_nonempty_inter
+    (hL := hL) h1 hn hY₂.nonempty hY₂.subset_of_nonempty_inter
   have hhole := AreSmallOld.isHoleRefinement_secondSetting (h𝒳 := hρ) (𝔟 := 𝔫.toBoundaryParams)
-    (hL := hL) h1 hn hY₂.isConn hY₂.subset_of_nonempty_inter
+    (hL := hL) h1 hn hY₂.nonempty hY₂.subset_of_nonempty_inter
   have hM₁ : 0 < 𝔫.toBoundaryParams.M₁ := hO.M₁_eq.symm ▸ K'.M₁_pos
   have hsupp : ∃ heM₁, (𝔖₂).IsSupport K'.eM₁ heM₁ K'.R₂ :=
     ⟨_, AreSmallOld.isSupport_outerSetting hhole hM₁ hO.eM₁_le_eM hO.R₂_mul_M₁_le⟩

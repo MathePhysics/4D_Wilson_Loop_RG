@@ -401,12 +401,12 @@ variable {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius 
   {𝔫 : StageNumbers C G} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
   {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
 
-/-- `lem:collar-flow` (Core) for the new sequence and a domain `Y₃` of `𝐃_n`, at the numbers of the
+/-- `lem:collar-flow` (Core) for the new sequence and a nonempty union `Y₃` of cubes of `π_n`, at the numbers of the
 tests. -/
 theorem IsCollarFlowConstants.hasCollarFlow_firstSetting
     (h : K.IsCollarFlowConstants hr hG eMc ν ϑ Cfl cg Cβ)
     (h𝔫 : 𝔫.UsesMinimiserConstants K hr hG eMc) (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
-    (hn : 1 ≤ n) {Y₃ : Finset (Site C.size)} (hY₃ : Y₃ ∈ (C.pi n ℓ.ord_le).domainSites) :
+    (hn : 1 ≤ n) {Y₃ : Finset (Site C.size)} (hY₃ : Y₃ ∈ (C.pi n ℓ.ord_le).nonemptyUnions) :
     (h𝒳.firstSetting 𝔫.toBoundaryParams hL Y₃).HasCollarFlow 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑ Cfl cg
       Cβ := by
   refine 𝔫.toBoundaryParams_induction (p := fun 𝔟 ↦ (h𝒳.firstSetting 𝔟 hL Y₃).HasCollarFlow
@@ -414,12 +414,12 @@ theorem IsCollarFlowConstants.hasCollarFlow_firstSetting
   exact h.localised h𝔫.L_eq (h𝒳.chainNewSeq hL) hmT _ le_rfl n ℓ.ord_le hn _ C.eM _ (by omega) _ Y₃
     hY₃
 
-/-- `lem:chain-link` (Core) for the new sequence and a domain `Y₃` of `𝐃_n`, at the numbers of the
+/-- `lem:chain-link` (Core) for the new sequence and a nonempty union `Y₃` of cubes of `π_n`, at the numbers of the
 tests. -/
 theorem IsChainLinkConstants.hasChainLink_firstSetting
     (h : K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑ Cl)
     (h𝔫 : 𝔫.UsesMinimiserConstants K hr hG eMc) (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
-    (hn : 1 ≤ n) {Y₃ : Finset (Site C.size)} (hY₃ : Y₃ ∈ (C.pi n ℓ.ord_le).domainSites) :
+    (hn : 1 ≤ n) {Y₃ : Finset (Site C.size)} (hY₃ : Y₃ ∈ (C.pi n ℓ.ord_le).nonemptyUnions) :
     (h𝒳.firstSetting 𝔫.toBoundaryParams hL Y₃).HasChainLink 𝔫.cubeTest.M₁ n Y₃ 𝔫.cubeTest.hr
       𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl := by
   have hside := 𝔫.toBoundaryParams.sq_mul_le_pi_side hL ℓ.ord_le
@@ -494,7 +494,7 @@ theorem IsFreeDataConstants.exists_isFirstConfig {c₉ B₈ : ℝ}
     min c₁ (min c₂ c₃), by positivity, C₃, hC₃, ?_⟩
   intro C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y Wp hn ⟨hYc, hY⟩ hYp ε hε h16 h5 R ρ B₆ t z Zr Z ht hZ χ hχ
   simp only [le_min_iff] at ht h16 h5
-  have hYd : (C.pi n ℓ.ord_le).unionSites Y ∈ (C.pi n ℓ.ord_le).domainSites := ⟨Y, hYc, rfl⟩
+  have hYd : (C.pi n ℓ.ord_le).unionSites Y ∈ (C.pi n ℓ.ord_le).nonemptyUnions := ⟨Y, hYc, rfl⟩
   obtain ⟨y, g, hyg⟩ := hfl.hasCollarFlow_firstSetting h𝔫 h𝒳 hL hn hYd t ht.2.1 _
     hZ.isReferenceField Zr hZ.isReferenceCentre
   obtain ⟨𝒜, E, υ, hAE⟩ := hl.hasChainLink_firstSetting h𝔫 h𝒳 hL hn hYd t ht.1.1 _
@@ -528,9 +528,9 @@ theorem IsFreeDataConstants.exists_isFirstConfig {c₉ B₈ : ℝ}
   obtain ⟨m, hm, hle⟩ := hA.exists_le
   simp only [le_min_iff] at hle
   have hM := C.one_le_cast_M
-  have ht₀ := hZ.nonneg hYc.nonempty
-  have hτ₀ := hA.nonneg hYc.nonempty
-  have hm₀ := hm.nonneg hYc.nonempty
+  have ht₀ := hZ.nonneg hYc
+  have hτ₀ := hA.nonneg hYc
+  have hm₀ := hm.nonneg hYc
   have hM7 : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
   have hMp : 6400 * B₈ * (C.M : ℝ) ^ p * ε ≤ 6400 * (B₈ * (C.M : ℝ) ^ 7 * ε) := by
     rw [mul_assoc, mul_assoc, mul_assoc B₈]

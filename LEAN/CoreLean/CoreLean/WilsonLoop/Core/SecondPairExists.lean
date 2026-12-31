@@ -214,10 +214,10 @@ theorem isSecondPairFrame [ConnectedSpace G.carrier] {Wp : Finset (Site C.size)}
         (𝔖₂).linkSource ν.rate β ((U₂).extend 1).toConfig 𝒜 E x ≤ sh) :
     h𝒳.IsSecondPairFrame hL 𝔫 Y₂ Z.base v A₀ θ' y₂ B β K t τ₀ ς s₂ sh := by
   subst hJ
-  have hYc := hdom.second.isConn
+  have hYc := hdom.second.nonempty
   have hY := hdom.second.subset_of_nonempty_inter
   have hYY := hdom.enlargeSites_subset
-  have hYne := hdom.first.isConn.nonempty
+  have hYne := hdom.first.nonempty
   have heMc := 𝔫.one_le_eMc
   have hB := hA₂.isFlowBase.isBaseRep
   have hB₃ := hA.isFlowBase.isBaseRep

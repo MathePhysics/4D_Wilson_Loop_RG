@@ -151,7 +151,7 @@ theorem exists_isFirstCentre_isSecondCentre {r : ℝ} (hr : G.IsLogRadius r) (L 
     ((mul_le_mul_of_nonneg_right (le_max_left _ _) hsum).trans hAε) hε hZ
   refine ⟨fun hα hαc hreg ↦ ⟨Hc.isFirstCentre hK hN.hasSupportMovedMinimiser h𝔱
     (Nat.ne_zero_of_lt (hρ X hX).oldOrder_lt) hR hε₂ hε hν₀ hν₁ hνr hνb
-    (hρ.isConfigDomain_bodyCubes hX (by norm_num)).isConn
+    (hρ.isConfigDomain_bodyCubes hX (by norm_num)).nonempty
     (enlargeSites_bodyDomain.subset.trans (hρ.bodyDomain_subset_chainNewSupport hX le_rfl)) hZ
     h₃.isRegularCentre (fun X' hX' _ b hb ↦ ?_) hα hαc hreg, fun {tΛ} hframe ↦
     Hc.isSecondCentre hK hN.hasSupportMovedMinimiser h𝔱 (hρ X hX).isActive.one_le_oldOrder

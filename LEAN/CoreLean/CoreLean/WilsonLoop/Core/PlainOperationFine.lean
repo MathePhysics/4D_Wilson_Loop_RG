@@ -74,7 +74,7 @@ theorem plainFine_refinement (h₁ : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
     fun X hX ↦ (isUnion_oldNbhd (h𝒳 X hX).oldOrder_lt 2).of_dvd
       ((C.pi_side_dvd_pi_of_le (Nat.le_succ _) (Nat.le_trans hn ℓ.ord_le)).trans
         (C.pi_side_dvd_r _))
-  refine DomainSeq.isHoleRefinement_holeSetting h₁ hn hY
+  refine DomainSeq.isHoleRefinement_holeSetting h₁ hn (CubeGrid.domainSites_subset_nonemptyUnions _ hY)
     ⟨C.pi (P.oldOrder n) hh, ?_, ?_, ?_, ?_, ?_⟩ fun i hi _ ↦
       (h𝒳.distGE_chainOldΩ_chainNbhd hL 𝔟.eMc_add_two_le hi).mono
         le_rfl (h𝒳.Ω_subset_chainOldΩ _) subset_rfl

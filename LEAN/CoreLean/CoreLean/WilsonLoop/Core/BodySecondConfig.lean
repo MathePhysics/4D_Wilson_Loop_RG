@@ -51,10 +51,11 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
 include h𝒳 hX
 
 /-- **The domains of the body are domains of the chain** (Core, `def:chain-pair`,
-`def:wilson-part`): they are connected and contain the components with which they share a cube. -/
+`def:wilson-part`): they are nonempty and contain the components with which they share a cube. -/
 theorem isConfigDomain_bodyCubes {k : ℕ} (hk : k ≤ 3) :
     ℓ.IsConfigDomain 𝒳 (ℓ.bodyCubes X k) where
-  isConn := by
+  nonempty := by
+    refine Cubes.IsConn.nonempty ?_
     rw [bodyCubes, componentNbhd, ← (h𝒳 X hX).unionSites_cover, CubeGrid.enlargeSites_unionSites,
       ← CubeGrid.unionSites_refine (C.pi_side_dvd_r ℓ.ord_le), CubeGrid.meeting_unionSites]
     exact (CubeGrid.IsConn.refine (C.pi_side_dvd_r ℓ.ord_le)

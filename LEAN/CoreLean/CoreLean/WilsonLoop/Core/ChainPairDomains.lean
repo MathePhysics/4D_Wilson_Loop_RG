@@ -69,11 +69,11 @@ namespace Label
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
 
 variable (ℓ) in
-/-- **The domain of a configuration of the chain** (Core, `def:chain-pair`): a connected
-union of cubes of `π_n` which contains every component of `𝒳` with which it shares a cube. -/
+/-- **The domain of a configuration of the chain** (Core, `def:chain-pair`): a nonempty
+union of cubes of `π_n`, not necessarily connected, which contains every component of `𝒳` with which it shares a cube. -/
 structure IsConfigDomain (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx))
     (Y : Finset (C.pi n ℓ.ord_le).Idx) : Prop where
-  isConn : Cubes.IsConn Y
+  nonempty : Y.Nonempty
   subset_of_nonempty_inter : Cubes.IsUnionOfComponents 𝒳 Y
 
 variable (ℓ) in

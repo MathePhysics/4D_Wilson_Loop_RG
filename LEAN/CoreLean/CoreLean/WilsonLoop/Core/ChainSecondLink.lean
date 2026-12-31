@@ -377,7 +377,7 @@ theorem exists_secondExponent (hG : G.LieInput) (L : ℕ) :
       {Y : Finset (C.pi n ℓ.ord_le).Idx} {Y₃ : Finset (Site C.size)} {W c₃ U : Config N C.size}
       {VΛ : Config N (C.cellNum n)} {V₀ : ComplexData N C.toScales} {θ : Site C.size → ℝ}
       {u₀ k₃ v : Site C.size → GLN} {𝔞 : Form1 N C.size} {t δ : ℝ},
-      1 ≤ 𝔟.eMc → 1 ≤ P.oldOrder n → P.oldOrder n < n → Cubes.IsConn Y →
+      1 ≤ 𝔟.eMc → 1 ≤ P.oldOrder n → P.oldOrder n < n → Y.Nonempty →
       Cubes.IsUnionOfComponents 𝒳 Y →
       (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y) ⊆ Y₃ →
       h𝒳.IsSecondFrame 𝔟 hL Y Y₃ W c₃ U VΛ V₀ θ u₀ k₃ v 𝔞 t δ → 0 ≤ t → t ≤ c → 0 ≤ δ → δ ≤ c →
@@ -602,7 +602,7 @@ holds for `𝖵^c[𝐔]` at the inner bonds (`exists_secondExponent`) and, at th
 move of the old sequence is covariant under `k₃` on the blocks of the bond
 (`lem:gauged-covariance`). -/
 theorem linkData_eq_transform {B : FlowBase N C.toScales} {y₃ H₂ : Form1 N C.size}
-    (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Cubes.IsConn Y)
+    (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Y.Nonempty)
     (hY : Cubes.IsUnionOfComponents 𝒳 Y) (hW : W = expMul (C.spacing 0 : ℂ) y₃ B.config)
     (hb : b ∈ (h𝒳.outerSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).layerBonds i hi)
     (hbYW : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y \ ℓ.chainNbhd P 𝒳 2))

@@ -251,7 +251,7 @@ omit [NeZero N] in
 /-- The data `𝖵^c[𝐔]` on the bonds of the layers of the second link with an end in `𝒵''` (Core, the
 proof of `prop:second-configuration`): they are `1` on the layers `i < n`, and the reference data
 of the boxes on the layer `n`.  In the form of an induction principle for families. -/
-theorem pairCutData_induction (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Cubes.IsConn Y)
+theorem pairCutData_induction (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Y.Nonempty)
     (hY : Cubes.IsUnionOfComponents 𝒳 Y) {ι : Type*} {V₀ : ι → ComplexData N C.toScales}
     {U : ι → Config N C.size} {p : (ι → GLN) → Prop} (hp : p fun _ ↦ 1)
     (hV : ∀ X ∈ 𝒳, X ⊆ Y → ∀ c ∈ ℓ.treatedBoxBonds P X, p fun e ↦ V₀ e n c.1 c.2)
@@ -303,7 +303,7 @@ omit [NeZero N] in
 and the configuration `W` (Core, `prop:second-configuration`), on the bonds of the layers in
 `Y₂ ∖ 𝒲₂`. -/
 theorem IsSecondExponentDefined.analyticAt_secondExponent (h1 : 1 ≤ P.oldOrder n)
-    (hn : P.oldOrder n < n) (hYc : Cubes.IsConn Y) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
+    (hn : P.oldOrder n < n) (hYc : Y.Nonempty) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {e₀ : E} {h : E → Site C.size → GLN}
     {V₀ : E → ComplexData N C.toScales} {U W : E → Config N C.size}
     (H : h𝒳.IsSecondExponentDefined Y 𝔟 hL (h e₀) (V₀ e₀) (U e₀) (W e₀))
@@ -343,7 +343,7 @@ omit [NeZero N] in
 /-- **The function `E°` has values in `𝔤`** for transformations, reference data and configurations
 with values in `G`, where it has values in `𝔤^c` (Core, `prop:second-configuration`). -/
 theorem IsSecondExponentDefined.secondExponent_mem_lie (h1 : 1 ≤ P.oldOrder n)
-    (hn : P.oldOrder n < n) (hYc : Cubes.IsConn Y) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
+    (hn : P.oldOrder n < n) (hYc : Y.Nonempty) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     {h : Site C.size → GLN} {V₀ : ComplexData N C.toScales} {U W : Config N C.size}
     (H : h𝒳.IsSecondExponentDefined Y 𝔟 hL h V₀ U W)
     (hh : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y, h x ∈ G.carrier)
@@ -384,7 +384,7 @@ theorem exists_isSecondExponentDefined {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
       {W c₃ U : Config N C.size} {VΛ : Config N (C.cellNum n)} {V₀ : ComplexData N C.toScales}
       {θ : Site C.size → ℝ} {u₀ k₃ v : Site C.size → GLN} {𝔞 A : Form1 N C.size}
       {U₀ : GField G C.size} {t δ α q : ℝ},
-      1 ≤ 𝔟.eMc → 1 ≤ P.oldOrder n → P.oldOrder n < n → Cubes.IsConn Y →
+      1 ≤ 𝔟.eMc → 1 ≤ P.oldOrder n → P.oldOrder n < n → Y.Nonempty →
       Cubes.IsUnionOfComponents 𝒳 Y →
       (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y) ⊆ Y₃ →
       h𝒳.IsSecondFrame 𝔟 hL Y Y₃ W c₃ U VΛ V₀ θ u₀ k₃ v 𝔞 t δ →

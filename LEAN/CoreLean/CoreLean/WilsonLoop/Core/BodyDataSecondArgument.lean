@@ -183,9 +183,9 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
   rw [le_div_iff₀ hΛ₀] at hςc hςN
   -- the numbers are nonnegative
   obtain ⟨m₃, m₂, hm₃, hm₂₀, hm₂, hle⟩ := hA₂.exists_le
-  have ht₀ := hZ.nonneg hD.first.isConn.nonempty
-  have hτ₀ := hA₁.nonneg hD.first.isConn.nonempty
-  have hm₃₀ := hm₃.nonneg hD.first.isConn.nonempty
+  have ht₀ := hZ.nonneg hD.first.nonempty
+  have hτ₀ := hA₁.nonneg hD.first.nonempty
+  have hm₃₀ := hm₃.nonneg hD.first.nonempty
   have hM := C.one_le_cast_M
   have he₁ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε := by positivity
   have he₂ : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity

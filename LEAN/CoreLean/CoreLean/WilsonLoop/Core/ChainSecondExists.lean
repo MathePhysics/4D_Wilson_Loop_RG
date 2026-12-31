@@ -414,7 +414,7 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
       _ = 1 := by field_simp
   intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp h1 hn hD hYp₂ ε hε h16 h5 h14 R t tΛ
     z Zr Zr₂ Z ht htΛ hZ hZ₂ hsm χ₃ χ₂ hχ₃ hχ₂
-  have hYc₂ := hD.second.isConn
+  have hYc₂ := hD.second.nonempty
   have hY₂ := hD.second.subset_of_nonempty_inter
   have hYY := hD.enlargeSites_subset
   have hsm' := hsm.toHasSmallPolydisc
@@ -426,7 +426,7 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   have hCL := h𝔫.L_eq
   have hmT := C.two_le_mT
   have hn1 : 1 ≤ n := by omega
-  have ht₀ := hZ.nonneg hD.first.isConn.nonempty
+  have ht₀ := hZ.nonneg hD.first.nonempty
   have hM := C.one_le_cast_M
   have hB₈ := hc.one_le
   have hM7 : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
@@ -464,8 +464,8 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
               (y₁ (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜₁ E₁ B 𝔄 A.form₃))
               (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜₁ E₁ υ₁ g₁ B 𝔄 A.form₃) := by
     obtain ⟨m₃, m₂, hm₃, hm₂₀, -, hle⟩ := hA₂.exists_le
-    have hτ₀ := hA.nonneg hD.first.isConn.nonempty
-    have hm₀ := hm₃.nonneg hD.first.isConn.nonempty
+    have hτ₀ := hA.nonneg hD.first.nonempty
+    have hm₀ := hm₃.nonneg hD.first.nonempty
     have hς₀ : 0 ≤ ς := by linarith
     have hςM : ς ≤ C.M * ς := le_mul_of_one_le_left hς₀ hM
     exact ⟨hτ₀, hς₀, hςM, by linarith, H₁ τ₀ ς B 𝔄 A' A (hA.mono le_rfl hle₁) hA₂.cutReference_eq m₃

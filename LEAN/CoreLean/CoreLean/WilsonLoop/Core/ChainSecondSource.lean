@@ -256,7 +256,7 @@ theorem exists_gaugedMove_firstConfig_eq (G : GaugeGroup N) [CompactSpace G.carr
       {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
       {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {ν : FlowNumbers}
       {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {Z : ℓ.ChainCentre G},
-      1 ≤ P.oldOrder n → P.oldOrder n < n → Cubes.IsConn Y₂ →
+      1 ≤ P.oldOrder n → P.oldOrder n < n → Y₂.Nonempty →
       (C.pi n ℓ.ord_le).unionSites Y₂ ⊆ (C.pi n ℓ.ord_le).unionSites Y →
       Cubes.IsUnionOfComponents 𝒳 Y₂ →
       ∀ {K τ₀ s t γ : ℝ} {B : FlowBase N C.toScales} {y₃ H₂ : Form1 N C.size}
@@ -366,7 +366,7 @@ theorem exists_isSecondSource {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   simp only [le_min_iff] at hς
   obtain ⟨⟨hς₁, hς₂⟩, ⟨hς₃, hς₄⟩, hς₅, hς₆⟩ := hς
   rw [le_div_iff₀ (by positivity)] at hς₂ hς₄ hς₅ hς₆
-  have hYc := hD.second.isConn
+  have hYc := hD.second.nonempty
   have hY := hD.second.subset_of_nonempty_inter
   have hY₂ := hD.enlargeSites_subset
   obtain ⟨m₃, m₂, hm₃, hm₂₀, hm₂, hle⟩ := hA.exists_le
@@ -374,7 +374,7 @@ theorem exists_isSecondSource {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   have hYY : (C.pi n ℓ.ord_le).unionSites Y₂ ⊆ (C.pi n ℓ.ord_le).unionSites Y :=
     ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans hY₂
   have hYX := (C.pi n ℓ.ord_le).subset_enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y)
-  obtain ⟨x₀, hx₀⟩ := CubeGrid.unionSites_nonempty.2 hYc.nonempty
+  obtain ⟨x₀, hx₀⟩ := CubeGrid.unionSites_nonempty.2 hYc
   have hm₃₀ : 0 ≤ m₃ := (add_nonneg LocalisedSetting.weightedUnitNorm_nonneg
     LocalisedSetting.unitNormOn_nonneg).trans (hm₃ x₀ (hYY hx₀))
   have hς₀ : 0 ≤ ς := by linarith

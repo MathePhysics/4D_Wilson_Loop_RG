@@ -309,7 +309,7 @@ omit [CompactSpace G.carrier] in
 sequence** (Core, the proof of `prop:second-configuration`): it has an end in a box, and no box is
 near a boundary bond. -/
 theorem mem_layerBonds_chainOuterSeq_of_mem_bondsMeeting (h1 : 1 ≤ P.oldOrder n)
-    (hn : P.oldOrder n < n) (hYc : Cubes.IsConn Y) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
+    (hn : P.oldOrder n < n) (hYc : Y.Nonempty) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (hin : i ≤ n) (hb : b ∈ (h𝒳.outerSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).layerBonds i hi)
     (hbY : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y))
     (hbZ : b ∈ C.bondsMeeting i hi (ℓ.chainReducedRegion P 𝒳)) :

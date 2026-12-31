@@ -265,7 +265,7 @@ the layer `0` of the old sequence does not reach `𝒲₂`), and `E₂ = E°` aw
 domain.  Hence `𝔶₂ = 𝒜₂` by `lem:collar-flow`, and since `θ_∂ = θ_♭ = 1` there, the product of the
 four factors of `expU_frameForm_scaleForm` is trivial. -/
 theorem secondFrameForm_eq_zero_of_mul_norm_le (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
-    (hYc : Cubes.IsConn Y₂) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
+    (hYc : Y₂.Nonempty) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
     (hχ : (𝔖₂).IsBoundaryCutoff 𝔫.toBoundaryParams.M₁ n ((C.pi n ℓ.ord_le).unionSites Y₂) χ)
     (harg : (𝔖₂).IsLinkArgument n ((C.pi n ℓ.ord_le).unionSites Y₂) hG ν U₂ Zr τ₀ s J)
     (hlink : (𝔖₂).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₂) hr hG ν ϑcol ϑf ϑ Cl U₂ Zr χ τ₀ s
@@ -334,7 +334,7 @@ theorem secondFrameForm_eq_zero_of_mul_norm_le (h1 : 1 ≤ P.oldOrder n) (hn : P
 /-- The global bounds on the first frame and the sources imply the four bond bounds
 for vanishing at the surface (Core, `lem:second-pair-frame`(i)). -/
 theorem secondFrameForm_eq_zero (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
-    (hYc : Cubes.IsConn Y₂) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
+    (hYc : Y₂.Nonempty) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
     (hY₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
       (C.pi n ℓ.ord_le).unionSites Y)
     (hχ : (𝔖₂).IsBoundaryCutoff 𝔫.toBoundaryParams.M₁ n ((C.pi n ℓ.ord_le).unionSites Y₂) χ)

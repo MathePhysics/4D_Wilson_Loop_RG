@@ -187,7 +187,7 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
   intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp hn hD ε hε h16 h5 h14 R t z Zr Z ht hZ
     hZr χ hχ
   obtain ⟨-, hY₃, -, hYp⟩ := hD
-  have hYc := hY₃.isConn
+  have hYc := hY₃.nonempty
   have hY := hY₃.subset_of_nonempty_inter
   simp only [le_min_iff] at ht h16 h5
   obtain ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, hol, H⟩ := H₁ C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y Wp hn hY₃ hYp ε hε
@@ -195,9 +195,9 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
   refine ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, hol.mono fun _ _ _ h ↦
     h.mono (le_max_left C₃ C₃') (min_le_left _ _), fun τ₀ ς B 𝔄 A' A hA hcut m hm hς hςϑ p hp ↦ ?_⟩
   simp only [le_min_iff] at hςϑ
-  have ht₀ := hZ.nonneg hYc.nonempty
-  have hτ₀ := hA.nonneg hYc.nonempty
-  have hm₀ := hm.nonneg hYc.nonempty
+  have ht₀ := hZ.nonneg hYc
+  have hτ₀ := hA.nonneg hYc
+  have hm₀ := hm.nonneg hYc
   have hM7 : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
   have hς₀ : 0 ≤ ς := by linarith
   have hA₁ := hA.mono (le_max_left C₃ C₃') (min_le_left _ _)

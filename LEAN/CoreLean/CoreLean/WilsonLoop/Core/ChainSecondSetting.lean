@@ -162,7 +162,7 @@ variable {D : DomainSeq C.toScales C.eM C.eM_le_mT 27} {hD : ∀ i, D.Ω i ⊆ �
 which it meets, and a sequence of domains inside the old sequence, with the same domain of the order
 `h`, the sequence made minimal on `𝒴` and localised is the refinement of the example, with
 `Y° = Y`, `𝒲 = 𝒲₂`. -/
-theorem isHoleRefinement (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Cubes.IsConn Y)
+theorem isHoleRefinement (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Y.Nonempty)
     (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (hDh : D.Ω (P.oldOrder n) = ℓ.chainOldΩ P 𝒳 (P.oldOrder n)) :
     (h𝒳.outerSetting 𝔟 hL D hD ((C.pi n ℓ.ord_le).unionSites Y)).IsHoleRefinement 𝔟.M₁ n
@@ -170,7 +170,7 @@ theorem isHoleRefinement (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc 
   have hk : P.oldOrder n + 1 ≤ C.k := by have := ℓ.ord_le; omega
   have hu : ∀ X ∈ 𝒳, (C.pi (P.oldOrder n + 1) hk).IsUnion (ℓ.oldNbhd X (P.oldOrder n) 2) :=
     fun X hX ↦ (isUnion_oldNbhd (h𝒳 X hX).oldOrder_lt 2).of_dvd (C.pi_side_dvd_r _)
-  refine DomainSeq.isHoleRefinement_holeSetting h1 hn (unionSites_mem_domainSites.2 hYc)
+  refine DomainSeq.isHoleRefinement_holeSetting h1 hn (unionSites_mem_nonemptyUnions hYc)
     ⟨C.pi (P.oldOrder n + 1) hk, ?_, ?_, ?_, ?_, fun x hx hxW ↦ ?_⟩ fun i hi _ ↦
       (h𝒳.distGE_chainOldΩ_chainNbhd hL 𝔟.eMc_add_two_le hi).mono le_rfl (hD _) subset_rfl
   · rw [CubeSystem.pi_side]
@@ -246,7 +246,7 @@ theorem secondSetting_X (Y₂ : Finset (Site C.size)) :
 
 section Second
 
-variable (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Cubes.IsConn Y)
+variable (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Y.Nonempty)
   (hY : Cubes.IsUnionOfComponents 𝒳 Y)
 include h1 hn hYc hY
 
@@ -327,7 +327,7 @@ def thirdSetting (Y₁ : Finset (Site C.size)) : LocalisedSetting C.eM_le_mT 27 
 the bonds, are `LocalisedSetting.IsHoleRefinement.isRefinement` and
 `LocalisedSetting.IsHoleRefinement.exists_end_or_mem_bondsWithin`. -/
 theorem isHoleRefinement_thirdSetting (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
-    (hYc : Cubes.IsConn Y) (hY : Cubes.IsUnionOfComponents 𝒳 Y) :
+    (hYc : Y.Nonempty) (hY : Cubes.IsUnionOfComponents 𝒳 Y) :
     (h𝒳.thirdSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).IsHoleRefinement 𝔟.M₁ n
       (C.pi n ℓ.ord_le) ((C.pi n ℓ.ord_le).unionSites Y) (P.oldOrder n) (ℓ.chainNbhd P 𝒳 2) :=
   isHoleRefinement h1 hn hYc hY (chainOldΩ_of_le_oldOrder le_rfl).symm

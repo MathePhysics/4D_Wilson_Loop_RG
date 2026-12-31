@@ -525,12 +525,27 @@ end LocalisedSetting
 
 /-! ### The refinements of the given sequence -/
 
+/-- **The nonempty unions of cubes of a grid.** The domains of `𝐃_j` are the connected ones among them. The estimates on the links of a chain do not use that a domain is connected, and the domains of the pieces of a term need not be. -/
+def CubeGrid.nonemptyUnions {n : ℕ} [NeZero n] (g : CubeGrid n) : Set (Finset (Site n)) :=
+  g.unionSites '' {Y | Y.Nonempty}
+
+theorem CubeGrid.mem_nonemptyUnions {n : ℕ} [NeZero n] {g : CubeGrid n} {X : Finset (Site n)} : X ∈ g.nonemptyUnions ↔ ∃ Y : Finset g.Idx, Y.Nonempty ∧ g.unionSites Y = X :=
+  Iff.rfl
+
+theorem CubeGrid.unionSites_mem_nonemptyUnions {n : ℕ} [NeZero n] {g : CubeGrid n} {Y : Finset g.Idx} (hY : Y.Nonempty) : g.unionSites Y ∈ g.nonemptyUnions :=
+  ⟨Y, hY, rfl⟩
+
+/-- A domain is a nonempty union of cubes. -/
+theorem CubeGrid.domainSites_subset_nonemptyUnions {n : ℕ} [NeZero n] (g : CubeGrid n) : g.domainSites ⊆ g.nonemptyUnions := by
+  rintro _ ⟨Y, hY, rfl⟩
+  exact ⟨Y, Cubes.IsConn.nonempty hY, rfl⟩
+
 section Refinements
 
 variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ}
 
 /-- **A refinement of the given sequence on `Y'`** (Core, the paragraph of (G1) and (G2)), for a
-domain `Y°` of the grid `g` (`π_n` in the Core), whose enlargement `Y°^∼` carries the fields.  The
+nonempty union `Y°` of cubes of the grid `g` (`π_n` in the Core), whose enlargement `Y°^∼` carries the fields.  The
 block size `M_c = L^{e'}` and the separation of the refinement are those of the type of `𝔖.D'`, and
 `M₁` is the distance of the first domain of a minimal sequence from the complement.  In (G1) the
 cube of the points `p` with `|p - x|_∞ ≤ ¼σ` consists of the sites `z` with `4|z - x|_∞ ≤ σ`. -/
@@ -538,7 +553,7 @@ structure LocalisedSetting.IsRefinement (𝔖 : LocalisedSetting he R he' R') (M
     (g : CubeGrid S.size) (Y₀ : Finset (Site S.size)) : Prop where
   /-- The given sequence is `{Ω_i}_{i ≤ n}`. -/
   Ω_succ : 𝔖.D.Ω (n + 1) = ∅
-  mem_domainSites : Y₀ ∈ g.domainSites
+  mem_unions : Y₀ ∈ g.nonemptyUnions
   Y_subset : 𝔖.Y ⊆ Y₀
   Ω_subset_minimalΩ : ∀ i, 𝔖.D'.Ω i ⊆ minimalΩ S e' M₁ Y₀ n i
   /-- (G1). -/
@@ -549,7 +564,7 @@ structure LocalisedSetting.IsRefinement (𝔖 : LocalisedSetting he R he' R') (M
   X_eq : 𝔖.X = g.enlargeSites 1 Y₀
 
 /-- **The refinement on `Y° ∖ 𝒲`** (Core, the example after (G2)): the sequence
-`Ω'_i = Ω_i ∩ Ω_i(Y°) ∩ Ω_{min{i,h}}(𝒲^c)` on `Y' = Y° ∖ 𝒲`, for a domain `Y°` of `𝐃_n`, where `g`
+`Ω'_i = Ω_i ∩ Ω_i(Y°) ∩ Ω_{min{i,h}}(𝒲^c)` on `Y' = Y° ∖ 𝒲`, for a nonempty union `Y°` of cubes of `π_n`, where `g`
 is `π_n`, of side `M a_n`, `1 ≤ h < n`, and `𝒲` is a union of cubes of a grid of side `σ_𝒲`, at
 least `L M a_h` and at most `M a_n`. -/
 structure LocalisedSetting.IsHoleRefinement (𝔖 : LocalisedSetting he R he' R') (M₁ n : ℕ)
@@ -559,7 +574,7 @@ structure LocalisedSetting.IsHoleRefinement (𝔖 : LocalisedSetting he R he' R'
   lt : h < n
   /-- The given sequence is `{Ω_i}_{i ≤ n}`. -/
   Ω_succ : 𝔖.D.Ω (n + 1) = ∅
-  mem_domainSites : Y₀ ∈ g.domainSites
+  mem_unions : Y₀ ∈ g.nonemptyUnions
   X_eq : 𝔖.X = g.enlargeSites 1 Y₀
   Y_eq : 𝔖.Y = Y₀ \ W
   Ω_eq : ∀ i, 𝔖.D'.Ω i = 𝔖.D.Ω i ∩ minimalΩ S e' M₁ Y₀ n i ∩ minimalΩ S e' M₁ Wᶜ h (min i h)
@@ -599,10 +614,10 @@ block size `M_c = L^{eMc}` of the localised sequences, and the numbers `ν`.  Th
 `{Ω_i}_{i ≤ n}`, `1 ≤ n ≤ k`, has a block size `L^e ≥ M_c` and a separation `R ≥ 27`.  The setting
 is
 
-* that of the text (`localised`): `Y'` is a connected union of cubes of `π_n` or of the grid of side
+* that of the text (`localised`): `Y'` is a nonempty union of cubes of `π_n` or of the grid of side
   `(M/L)a_n`, and the fields are given on `Y'^∼`, for the same grid.  Its side is `L^{eg}a_n` with
   `L^{eg} ≥ L M_c`, since `M ≥ L² M_c`; every such grid is the finer grid of a block size `M`;
-* or a refinement on `Y' ⊆ Y°` for a domain `Y°` of `𝐃_n` (`refinement`), with a support as in
+* or a refinement on `Y' ⊆ Y°` for a nonempty union `Y°` of cubes of `π_n` (`refinement`), with a support as in
   `def:support` ("Lemmata […] hold for a refinement as they do for the sequence localised to a
   domain"). -/
 structure MinimiserConstants.IsCollarFlowConstants (eMc : ℕ) (ν : FlowNumbers) (ϑ Cfl cg : ℝ)
@@ -613,7 +628,7 @@ structure MinimiserConstants.IsCollarFlowConstants (eMc : ℕ) (ν : FlowNumbers
     (heMc : eMc ≤ S.mT) (heMc_le : eMc ≤ e) (hR : 27 ≤ R) (n : ℕ) (hn : n ≤ S.k), 1 ≤ n →
     ∀ (hD : D.Ω (n + 1) = ∅) (eg : ℕ) (heg : eg + n ≤ S.mT + S.k), eMc + 1 ≤ eg →
     ∀ (hg : 2 * S.L ^ n ≤ (S.grid (eg + n) heg).side),
-    ∀ Y ∈ (S.grid (eg + n) heg).domainSites,
+    ∀ Y ∈ (S.grid (eg + n) heg).nonemptyUnions,
     (D.localisedSetting eMc K.M₁ Y heMc heMc_le hR n hn hD (S.grid (eg + n) heg) hg).HasCollarFlow
       hr hG ν ϑ Cfl cg Cβ
   refinement : ∀ {S : Scales}, S.L = L → ∀ {e R : ℕ} {he : e ≤ S.mT} {heMc : eMc ≤ S.mT}
@@ -867,7 +882,7 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : �
 /-- **The numbers `ϑ_l` and `C_l` of `lem:chain-link`** (Core, a link of a chain), with the number
 `ϑ_col` of `lem:collar-flow` and the number `ϑ_f` of `lem:minimiser-function`, for the transport
 rule `m`, the numbers `K` of `thm:minimiser`, the block size `M_c = L^{eMc}` of the localised
-sequences, and the numbers `ν`.  The localised sequence is that of a domain `Y°` of `𝐃_n`
+sequences, and the numbers `ν`.  The localised sequence is that of a nonempty union `Y°` of cubes of `π_n`
 (`localised`), or the refinement on `Y° ∖ 𝒲` of the example after (G2) (`hole`), with a support as
 in `def:support`; and `M ≥ 12M_c`. -/
 structure MinimiserConstants.IsChainLinkConstants (eMc : ℕ) (ν : FlowNumbers) (ϑcol ϑf ϑ Cl : ℝ) :
@@ -880,7 +895,7 @@ structure MinimiserConstants.IsChainLinkConstants (eMc : ℕ) (ν : FlowNumbers)
     (hn : n ≤ S.k), 1 ≤ n → ∀ (hD : D.Ω (n + 1) = ∅) (eM : ℕ) (heM : eM + n ≤ S.mT + S.k),
     eMc + 2 ≤ eM → 12 * S.L ^ eMc ≤ S.L ^ eM →
     ∀ (hg : 2 * S.L ^ n ≤ (S.grid (eM + n) heM).side),
-    ∀ Y₀ ∈ (S.grid (eM + n) heM).domainSites,
+    ∀ Y₀ ∈ (S.grid (eM + n) heM).nonemptyUnions,
     (D.localisedSetting eMc K.M₁ Y₀ heMc heMc_le hR n hn hD (S.grid (eM + n) heM) hg).HasChainLink
       K.M₁ n Y₀ hr hG ν ϑcol ϑf ϑ Cl
   hole : ∀ {S : Scales}, S.L = L → ∀ {e R : ℕ} [NeZero R] {he : e ≤ S.mT} {heMc : eMc ≤ S.mT}

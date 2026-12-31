@@ -245,7 +245,7 @@ theorem Label.AreSmallOld.IsRealFirstArgument.nonneg {C : CubeSystem} {n : ℕ} 
     (h : h𝒳.IsRealFirstArgument hL 𝔫 R ν X 𝒵 f Zr hr c₉ B₈ C₂₄ ρ B₆ a ϑ₁ C₃ t ε ς V H₃)
     (hX : X ∈ 𝒳) (hC₂₄ : 0 ≤ C₂₄) (hB₈ : 0 ≤ B₈) (hε : 0 ≤ ε) : 0 ≤ ς := by
   obtain ⟨β, tΛ, τ₀, m, B, 𝔄, A', hB⟩ := h.exists_base
-  have hne := (h𝒳.areConfigDomains_bodyCubes hX).first.isConn.nonempty
+  have hne := (h𝒳.areConfigDomains_bodyCubes hX).first.nonempty
   have ht₀ := h.centre.nonneg hne
   have hτ₀ := hB.isFirstArgument.nonneg hne
   have hm₀ := hB.isSourceBound.nonneg hne
@@ -480,9 +480,9 @@ theorem MinimiserConstants.exists_isRealMinimiser_and_isFirstConfigNearBoxes (hr
   have hM₁ : 𝔫.cubeTest.M₁ ≤ C.L ^ 𝔫.toBoundaryParams.eMc :=
     h𝔫.M₁_le (K.eM₁_le_of_mul_le hMc)
   -- the numbers are nonnegative
-  have ht₀ := hZ.nonneg hD.first.isConn.nonempty
-  have hτ₀ := hA₁.nonneg hD.first.isConn.nonempty
-  have hm₀ := hm.nonneg hD.first.isConn.nonempty
+  have ht₀ := hZ.nonneg hD.first.nonempty
+  have hτ₀ := hA₁.nonneg hD.first.nonempty
+  have hm₀ := hm.nonneg hD.first.nonempty
   have hM := C.one_le_cast_M
   have he₁ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε := by positivity
   have he₂ : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity

@@ -51,7 +51,7 @@ variable {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔟 : BoundaryParams C G} {hL : 28 �
 the set `S_∂`, and not in `𝒲₂`. -/
 theorem mem_boundarySites_of_mem_boundaryBonds (he : 1 ≤ 𝔟.eMc) (h1 : 1 ≤ P.oldOrder n)
     (hn : P.oldOrder n < n)
-    (hYc : Cubes.IsConn Y) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
+    (hYc : Y.Nonempty) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (hb : b ∈ (h𝒳.secondSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).boundaryBonds n
       ((C.pi n ℓ.ord_le).unionSites Y) i hi)
     (hbY : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y)) {x z : Site C.size}
@@ -127,7 +127,7 @@ theorem exists_gaugedMove_eq_gauge_of_mem_boundaryBonds (G : GaugeGroup N) [Comp
       {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔟 : BoundaryParams C G}
       {hL : 28 ≤ C.L} {Y : Finset (C.pi n ℓ.ord_le).Idx}, 1 ≤ 𝔟.eMc → 1 ≤ P.oldOrder n →
       P.oldOrder n < n →
-      Cubes.IsConn Y → Cubes.IsUnionOfComponents 𝒳 Y →
+      Y.Nonempty → Cubes.IsUnionOfComponents 𝒳 Y →
       ∀ {hG : G.LieInput} {t δ : ℝ} {U : SupportField G
         (h𝒳.secondSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).X} {A H : Form1 N C.size}
         {k : Site C.size → GLN} {c W : Config N C.size},

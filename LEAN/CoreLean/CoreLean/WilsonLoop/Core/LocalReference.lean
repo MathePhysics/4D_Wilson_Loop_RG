@@ -77,15 +77,15 @@ theorem restrict_mem_regularFields_of_inter_subset {G : GaugeGroup N} {D : Domai
 
 /-! ### The localised sequence is a refinement -/
 
-/-- **The sequence localised to a domain `Y'` is a refinement of the given sequence on `Y'`** (Core,
+/-- **The sequence localised to a nonempty union `Y'` of cubes is a refinement of the given sequence on `Y'`** (Core,
 the remark after (G2): "with `σ = M a_n`"). -/
 theorem DomainSeq.isRefinement_localisedSetting {D : DomainSeq S e he R} {eMc M₁ : ℕ}
     {Y : Finset (Site S.size)} {heMc : eMc ≤ S.mT} {heMc_le : eMc ≤ e} {hR : 27 ≤ R} {n : ℕ}
     {hn : n ≤ S.k} {hD : D.Ω (n + 1) = ∅} {g : CubeGrid S.size} {hg : 2 * S.L ^ n ≤ g.side}
-    (hY : Y ∈ g.domainSites) :
+    (hY : Y ∈ g.nonemptyUnions) :
     (D.localisedSetting eMc M₁ Y heMc heMc_le hR n hn hD g hg).IsRefinement M₁ n g Y where
   Ω_succ := hD
-  mem_domainSites := hY
+  mem_unions := hY
   Y_subset := subset_rfl
   Ω_subset_minimalΩ i := inter_subset_right
   X_eq := rfl
@@ -96,7 +96,7 @@ theorem DomainSeq.isRefinement_localisedSetting {D : DomainSeq S e he R} {eMc M�
         exact notMem_empty x (hD ▸ D.Ω_anti (Nat.succ_le_of_lt h) (D.toDomSeq.mem_sc x))
       calc S.L ^ D.toDomSeq.sc x ≤ S.L ^ n := Nat.pow_le_pow_right S.L_pos hsc
         _ ≤ 2 * g.side := by omega
-    · obtain ⟨T, -, rfl⟩ := CubeGrid.mem_domainSites.1 hY
+    · obtain ⟨T, -, rfl⟩ := CubeGrid.mem_nonemptyUnions.1 hY
       exact g.isUnion_unionSites T
 
 /-- **The set `N` of `lem:local-reference` lies in `Y°^∼`** (Core): the sites within a distance `s`
@@ -116,7 +116,7 @@ variable {G : GaugeGroup N} {r : ℝ} {L : ℕ}
 /-- **`lem:local-reference`(i) holds with the numbers `c_R` and `C_R`** (Core), for the numbers `K`
 of `thm:minimiser` and the block size `M_c = L^{eMc}` of the localised sequences.  Let `𝔖` be a
 refinement, with a support as in `def:support`, of the given sequence `{Ω_i}_{i ≤ n}` on a subset
-`Y'` of a domain `Y°` of `𝐃_n`; the sequence localised to `Y°` is one
+`Y'` of a nonempty union `Y°` of cubes of `π_n`; the sequence localised to `Y°` is one
 (`DomainSeq.isRefinement_localisedSetting`).  Let `U` be a gauge field on the bonds of
 `N = Y°^∼` (`LocalisedSetting.IsRefinement.siteNbhd_subset_X`) which satisfies `eq:local-reference`
 with a number `α ≤ c_R`: `|U(∂p) - 1| ≤ α(a₀/a_j)²` and `‖J(U)(b)‖ ≤ α a_j⁻³` for the plaquettes and

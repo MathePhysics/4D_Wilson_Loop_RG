@@ -123,7 +123,7 @@ theorem exists_isSecondCentre_isSecondArgument_one {𝔫 : StageNumbers C G}
     (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) {ν : FlowNumbers}
     (hν₀ : ν.a₀v = K.a₀v) (hν₁ : ν.a₁v = K.a₁v) (hρ₀ : 0 ≤ ν.radius)
     {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
-    (hYc : Cubes.IsConn Y₂) (hY₂ : Cubes.IsUnionOfComponents 𝒳 Y₂) (hYY : Y₂ ⊆ Y)
+    (hYc : Y₂.Nonempty) (hY₂ : Cubes.IsUnionOfComponents 𝒳 Y₂) (hYY : Y₂ ⊆ Y)
     (hbase₃ : (h𝒳.newSeqOn 𝔫.toBoundaryParams hL
       ((C.pi n ℓ.ord_le).unionSites Y)).IsSupportBackgroundBase 𝔫.cubeTest.hG
         ((C.pi n ℓ.ord_le).unionSites Y) ν.a₀v 1 1 ν.radius ν.bound)

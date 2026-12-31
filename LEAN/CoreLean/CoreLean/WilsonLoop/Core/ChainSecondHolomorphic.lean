@@ -187,7 +187,7 @@ last sentence of `prop:second-configuration`), in one setting: for the maps `�
 configuration, the maps `𝔶`, `g` of `lem:collar-flow` and `𝒜`, `E`, `υ` of `lem:chain-link` for the
 second link, and the pairs at which the first configuration is one of `IsFirstConfigMap`, the data
 of the second link satisfy the hypotheses of `lem:chain-link` and its objects are defined. -/
-theorem isSecondConfigMap (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Cubes.IsConn Y₂)
+theorem isSecondConfigMap (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc : Y₂.Nonempty)
     (hY₂ : Cubes.IsUnionOfComponents 𝒳 Y₂)
     (hYY : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
       (C.pi n ℓ.ord_le).unionSites Y)
@@ -377,7 +377,7 @@ theorem exists_isSecondDefined {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput
   have hς₀ : 0 ≤ ς := hτ₀.trans hτς
   have hςM : ς ≤ C.M * ς := le_mul_of_one_le_left hς₀ hM
   have hKς : K * ς ≤ K * (C.M * ς) := by gcongr
-  have hYc := hD.second.isConn
+  have hYc := hD.second.nonempty
   have hY := hD.second.subset_of_nonempty_inter
   have hY₂ := hD.enlargeSites_subset
   obtain ⟨F, -⟩ := H₁ hCL hmT hD hcol ha₀ hBd hsm hF hv hθ hϑ hτ₀ htΛ hϑς hτς htΛς
