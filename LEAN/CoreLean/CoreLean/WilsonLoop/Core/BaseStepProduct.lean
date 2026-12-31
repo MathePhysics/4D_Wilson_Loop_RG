@@ -118,8 +118,8 @@ theorem holderShift_unit (hU : IsGField G U)
 Only the two unperturbed increments enter the coefficient of the error. -/
 theorem holderShift_increment (hU : IsGField G U) (hβ : β ≤ 1)
     (hE : IsLinkBound U (S.spacing j) j β x E k) (hs : k < 1 / 256)
-    (hp : ∀ y, d1 x y ≤ S.L ^ j → unitNorm U P (S.spacing j) y ≤ 1 / 256)
-    (hb : ∀ y, d1 x y ≤ S.L ^ j → unitNorm U B (S.spacing j) y ≤ 1 / 128)
+    (hp : ∀ y, d1 x y ≤ d1 x z → unitNorm U P (S.spacing j) y ≤ 1 / 256)
+    (hb : ∀ y, d1 x y ≤ d1 x z → unitNorm U B (S.spacing j) y ≤ 1 / 128)
     (hz : d1 x z ≤ S.L ^ j) (hγ : IsShortest x z γ)
     (hi : S.spacing j ^ 2 * gradIncrement U P x z γ +
       S.spacing j ^ 2 * gradIncrement U B x z γ ≤ h * ((d1 x z : ℝ) / S.L ^ j) ^ β) :
@@ -141,11 +141,11 @@ theorem holderShift_increment (hU : IsGField G U) (hβ : β ≤ 1)
   have H := holderSchwarz (f := fun t ↦ fun i ↦
     Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U (F t) i z) - gradU (S.spacing 0 : ℂ) U (F t) i x)
     (sq_pos_of_pos ha) hk hs (M := (1 + 20 * h) * ω) fun t ht ↦ by
-      have d (y) (hy : d1 x y ≤ S.L ^ j) := holderDisc hU (hp y hy) (hb y hy) (hE.1 y hy) ht
+      have d (y) (hy : d1 x y ≤ d1 x z) := holderDisc hU (hp y hy) (hb y hy) (hE.1 y (hy.trans hz)) ht
       refine ⟨analyticAt_pi_iff.2 fun i ↦
-        ((analyticAt_const.mul ((d z hz).2.2 i)).mul analyticAt_const).sub ((d x hx).2.2 i), ?_⟩
+        ((analyticAt_const.mul ((d z le_rfl).2.2 i)).mul analyticAt_const).sub ((d x (by simp [d1_self])).2.2 i), ?_⟩
       refine (sq_mul_gradIncrement_movedForm_le hU (S.spacing_monotone (Nat.zero_le j))
-        le_rfl hγ (fun y hy ↦ (d y (hy.trans hz)).1) (fun y hy ↦ hb y (hy.trans hz))).trans ?_
+        le_rfl hγ (fun y hy ↦ (d y hy).1) hb).trans ?_
       have hadd : gradIncrement U (P + t • E) x z γ ≤
           gradIncrement U P x z γ + ‖t‖ * gradIncrement U E x z γ := by
         simp only [gradIncrement, gradU_add_smul, Ad_add, Ad_smul, add_sub_add_comm, ← smul_sub]
@@ -162,7 +162,7 @@ theorem holderShift_increment (hU : IsGField G U) (hβ : β ≤ 1)
 /-- The increment of one product: the last factor enters with the coefficient one (`eq:link-product`). -/
 theorem holderSingle (hU : IsGField G U) (hβ : β ≤ 1)
     (hE : IsLinkBound U (S.spacing j) j β x E k) (hs : k < 1 / 256)
-    (hb : ∀ y, d1 x y ≤ S.L ^ j → unitNorm U B (S.spacing j) y ≤ 1 / 128)
+    (hb : ∀ y, d1 x y ≤ d1 x z → unitNorm U B (S.spacing j) y ≤ 1 / 128)
     (hz : d1 x z ≤ S.L ^ j) (hγ : IsShortest x z γ)
     (hi : S.spacing j ^ 2 * gradIncrement U B x z γ ≤ h * ((d1 x z : ℝ) / S.L ^ j) ^ β) :
     S.spacing j ^ 2 * gradIncrement U (movedForm (S.spacing 0) E B) x z γ ≤
@@ -171,7 +171,7 @@ theorem holderSingle (hU : IsGField G U) (hβ : β ≤ 1)
     (h := h) (by simpa using hi)
   have ha := S.spacing_monotone (Nat.zero_le j)
   have h₀ := S.spacing_pos 0
-  have aux (y) (hy : d1 x y ≤ S.L ^ j) (i : Fin 4 × Fin 4) :
+  have aux (y) (hy : d1 x y ≤ d1 x z) (i : Fin 4 × Fin 4) :
       gradU (S.spacing 0 : ℂ) U (movedForm (S.spacing 0) 0 B) i y =
         gradU (S.spacing 0 : ℂ) U B i y := by
     have eq (p) (hp : S.spacing j * ‖B i.2 p‖ ≤ unitNorm U B (S.spacing j) y) :
@@ -185,7 +185,7 @@ theorem holderSingle (hU : IsGField G U) (hβ : β ≤ 1)
     unfold gradU Dfw
     rw [eq _ (mul_norm_add_unit_le hU ha _ _), eq _ (mul_norm_le_unitNorm (S.spacing_pos j).le _)]
   have e : gradIncrement U (movedForm (S.spacing 0) 0 B) x z γ = gradIncrement U B x z γ := by
-    simp only [gradIncrement, aux z hz, aux x (by simp [d1_self])]
+    simp only [gradIncrement, aux z le_rfl, aux x (by simp [d1_self])]
   rw [zero_add, e, ← mul_assoc (512 * k)] at H
   rw [add_mul]
   exact H.trans (add_le_add_left hi _)
@@ -207,11 +207,11 @@ theorem holderProduct (hU : IsGField G U) (hβ : β ≤ 1)
   have hk := (unitNorm_nonneg ha.le).trans (hA.1 x hx)
   have hl := (unitNorm_nonneg ha.le).trans (hE.1 x hx)
   have h₁ := holderSingle hU hβ hE (by linarith only [hk, hs])
-    (fun y hy ↦ (hB y hy).trans (by norm_num)) hz hγ hb
+    (fun y hy ↦ (hB y (hy.trans hz)).trans (by norm_num)) hz hγ hb
   have h₂ := holderSingle hU hβ hA (by linarith only [hl, hs]) (fun y hy ↦
     (unitNorm_movedForm_le hU (S.spacing_monotone (Nat.zero_le j))
-      ((hE.1 y hy).trans (by linarith only [hk, hs])) ((hB y hy).trans (by norm_num))).trans
-        (by linarith only [hE.1 y hy, hB y hy, hk, hs])) hz hγ h₁
+      ((hE.1 y (hy.trans hz)).trans (by linarith only [hk, hs])) ((hB y (hy.trans hz)).trans (by norm_num))).trans
+        (by linarith only [hE.1 y (hy.trans hz), hB y (hy.trans hz), hk, hs])) hz hγ h₁
   refine h₂.trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
   have hl' : 512 * l * (1 + 20 * h) ≤ 1 + h := by
     linarith only [hh, mul_le_mul_of_nonneg_right (show l ≤ 1 / 65536 by linarith only [hk, hs])

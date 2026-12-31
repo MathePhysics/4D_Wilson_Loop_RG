@@ -1165,6 +1165,7 @@ public import CoreLean.WilsonLoop.Core.ExplicitConditionsStep
 public import CoreLean.WilsonLoop.Core.ExplicitConditionsTransport
 public import CoreLean.WilsonLoop.Core.ExplicitExcess
 public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
+public import CoreLean.WilsonLoop.Core.ExplicitLocal
 public import CoreLean.WilsonLoop.Core.ExplicitMove
 public import CoreLean.WilsonLoop.Core.ExplicitRepresentative
 public import CoreLean.WilsonLoop.Core.ExplicitRestrict

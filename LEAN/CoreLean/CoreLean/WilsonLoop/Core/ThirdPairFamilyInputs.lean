@@ -67,9 +67,9 @@ theorem IsThirdZone.thirdPairOuter (H : P.IsThirdZone W X Y w n j h ρ θb K b q
     {V : ℂ → Config N C.size} {F : ℂ → BaseForms N D.toSeqDom}
     {r₀ r₁ rs : ℕ → ℝ} {T' : Finset (Site C.size)} (hv : ρ.IsValid N C.L) (hjn : j = n)
     (hrs : ∀ i ≤ n, zoneReserve ρ n i ≤ rs i)
-    (hT : P.O ⊆ T) (hZ : P.Z ⊆ T') (hE : ∀ x ∈ P.E, ∀ μ ν, plaqCorners x μ ν ⊆ T')
+    (hT : P.O ⊆ T) (hZ : P.E ⊆ T') (hE : ∀ x ∈ P.E, ∀ μ ν, plaqCorners x μ ν ⊆ T')
     (hr₀ : r₀ h ≤ q) (hr₁ : r₁ h ≤ q)
-    (hl : ∀ x ∈ P.Z, ∀ i ≤ P.j, x ∈ layerOf P.Ω P.j P.Z i →
+    (hl : ∀ x ∈ P.E, ∀ i ≤ P.j, x ∈ layerOf P.Ω P.j P.E i →
       i ≤ h ∧ C.spacing i / C.spacing h * q ≤ innerNu ρ K * ρ.ρ₀ i)
     (hV : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ μ x, AnalyticAt ℂ
       (fun z ↦ ((V z).cast D.size_eq_N0 μ x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I))
@@ -91,7 +91,7 @@ theorem IsThirdZone.thirdPairOuter (H : P.IsThirdZone W X Y w n j h ρ θb K b q
     let L := fun z ↦ (⟨(F z).K, (F z).ψ, (F z).p⟩ :
       SecondEntryForms N (SequenceAverages.N0 D.toSeqDom)).cast D.size_eq_N0.symm
     (∀ y ∈ Set.Icc (-1 : ℝ) 1, let z := (y : ℂ) * Complex.I
-      P.Holds P.O P.dO (V z) (A z) (L z) ∧ P.Holds P.Z P.dOZ (V z) (A z) (L z) ∧
+      P.Holds P.O P.dO (V z) (A z) (L z) ∧ P.Holds P.E P.dOZ (V z) (A z) (L z) ∧
       ∀ x ∈ P.E, unitNorm P.U (A z) (C.spacing P.h) x ≤ 2 * q) ∧
     (∀ y ∈ Set.Icc (-1 : ℝ) 1,
       (∀ μ x, AnalyticAt ℂ (fun z ↦ (V z μ x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) ∧
@@ -190,7 +190,7 @@ theorem IsThirdZone.thirdPairInputs (H : P.IsThirdZone W X Y w n j h ρ θb K b 
       (B (y * Complex.I)) (k (y * Complex.I)) (c (y * Complex.I)))
     (ho : ∀ y ∈ Set.Icc (-1 : ℝ) 1, let z := (y : ℂ) * Complex.I
       P.Holds P.O P.dO ((V z).gauge g) (A z) (F z) ∧
-      P.Holds P.Z P.dOZ ((V z).gauge g) (A z) (F z) ∧
+      P.Holds P.E P.dOZ ((V z).gauge g) (A z) (F z) ∧
       ∀ x ∈ P.E, unitNorm P.U (A z) (C.spacing P.h) x ≤ 2 * q)
     (heq : ∀ y ∈ Set.Icc (-1 : ℝ) 1, EqOnBondsIn P.O (c (y * Complex.I))
       ((V (y * Complex.I)).gauge (u (y * Complex.I))))

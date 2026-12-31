@@ -33,6 +33,7 @@ structure ZoneSetup.SmoothBand (P : ZoneSetup D G) where
   small : 0 < 2 * P.κ ∧ 2 * P.κ ≤ 1
   cut : IsUnitCutoff C.toScales P.h P.κ χ
   room : ZoneRoom C P.Ω P.j P.h P.O P.E χ P.c₀ P.c P.κ P.m
+  near : ZoneNear C P.Ω P.j P.O P.E χ
   common : ∀ x ∈ P.O, x ∈ P.I → x ∈ P.E ∧ χ x = 1
   active : ∀ i ≤ P.j, ∀ x ∈ layerOf P.Ω P.j Finset.univ i,
     ∀ y ∈ P.O, dinf x y ≤ C.L ^ i → ∀ z ∈ P.O, dinf z y ≤ 2 → χ z ≠ 0 →
@@ -40,7 +41,7 @@ structure ZoneSetup.SmoothBand (P : ZoneSetup D G) where
 
 /-- The zone with the smoothed transition of `prop:third-pair`. -/
 def ZoneSetup.SmoothBand.setup {P : ZoneSetup D G} (B : P.SmoothBand) : ZoneSetup D G :=
-  { P with χ := B.χ, gaugeCut := B.cut, room := B.room, common := B.common }
+  { P with χ := B.χ, gaugeCut := B.cut, room := B.room, near := B.near, common := B.common }
 
 /-- The smoothed band at the scale of the label. The two geometric
 conditions are those of `ZoneBand.thirdZoneSetup`. The last four units
@@ -56,7 +57,7 @@ theorem exists_zoneSmooth [NeZero N] (D : DomainSeq C.toScales C.eM he R)
       (∀ y, dinf y x ≤ C.L ^ i + 2 → y ∉ siteNbhd W (6 * w * C.L ^ h)))
     (hband : ∀ i ≤ n, ∀ x ∈ layerOf Ω n Finset.univ i,
       ∀ y ∈ (Y \ siteNbhd W (5 * w * C.L ^ h)) ∩ siteNbhd W (6 * w * C.L ^ h),
-        dinf x y ≤ C.L ^ i → i ≤ h ∧ 2 ^ 22 * q ≤ zoneReserve ρ n i * ρ.ρ₁ i)
+        dinf x y ≤ C.L ^ i + 2 → i ≤ h ∧ 2 ^ 29 * q ≤ ρ.ρ₁ i)
     (hn : ∀ p, 2 ≤ p → ThirdZoneNumbers C N n n h ρ θb K b q s p) :
     ∃ P : ZoneSetup D G, P.IsThirdZone W X Y w n n h ρ θb K b q s β Ω U ∧
       P.lie = hG ∧ Nonempty P.SmoothBand := by
@@ -65,7 +66,7 @@ theorem exists_zoneSmooth [NeZero N] (D : DomainSeq C.toScales C.eM he R)
   let E := O ∩ siteNbhd W (r + w * C.L ^ h)
   have heq : r + w * C.L ^ h = 6 * w * C.L ^ h := by unfold r; ring
   have hz : ∀ i ≤ n, ∀ x ∈ layerOf Ω n Finset.univ i,
-      ∀ y ∈ E, dinf x y ≤ C.L ^ i → i ≤ h ∧ 2 ^ 22 * q ≤ zoneReserve ρ n i * ρ.ρ₁ i := by
+      ∀ y ∈ E, dinf x y ≤ C.L ^ i + 2 → i ≤ h ∧ 2 ^ 29 * q ≤ ρ.ρ₁ i := by
     unfold E
     rw [heq]
     exact hband
@@ -89,7 +90,7 @@ theorem exists_zoneSmooth [NeZero N] (D : DomainSeq C.toScales C.eM he R)
     fun x hx i hi hl hi' ↦ (hfar x hx i hi hl hi').imp_right fun hfar' y hy hmem ↦
       hfar' y hy (siteNbhd_mono (Finset.Subset.refl W) ht hmem)
   let P := B.thirdZoneSetup (n := n) (j := n) (Ω := Ω) (X := X) (Y := Y) (ρ := ρ)
-    D hG hc U hchart hv (hn p hp2) h0 ha hj hN hβ hY hf hz
+    D hG hc U hchart hv (hn p hp2) h0 ha hj hN hβ hY hf hz hh
   have wide {z} (hz' : χ z ≠ 0) (u) (hu : u ∈ O) (hd : dinf u z ≤ 4 * C.L ^ h) :
       u ∈ E := by
     have hm : z ∈ siteNbhd W (t + 3 * (p * C.L ^ h)) :=
@@ -97,14 +98,14 @@ theorem exists_zoneSmooth [NeZero N] (D : DomainSeq C.toScales C.eM he R)
     exact Finset.mem_inter.2 ⟨hu,siteNbhd_mono (Finset.Subset.refl W) hlast
       (siteNbhd_siteNbhd_subset W _ _ (mem_siteNbhd.2 ⟨z,hm,hd⟩))⟩
   have hroom : ZoneRoom C Ω n h O E χ (32 * q) (512 * q) (p : ℝ)⁻¹
-      (zoneTwist ρ n) := by
+      (zoneTwist ρ) := by
     intro i hi x hx y hy hd
     by_cases hem : ∀ z ∈ O, dinf z y ≤ 2 → χ z = 0
     · exact .inl hem
     push Not at hem
     obtain ⟨z,_,hzy,hnz⟩ : ∃ z ∈ O, dinf z y ≤ 2 ∧ χ z ≠ 0 := hem
     rw [dinf_comm] at hzy
-    let hnum := hz i hi x hx y (wide hnz y hy (by omega)) hd
+    let hnum := hz i hi x hx y (wide hnz y hy (by omega)) (hd.trans (Nat.le_add_right _ _))
     exact .inr ⟨fun u hu hud ↦ wide hnz u hu ((dinf_triangle u y z).trans (by omega)),
       zoneTwistBand hnum.1 (hn p hp2).twist.1 hnum.2⟩
   have hthird : P.IsThirdZone W X Y w n n h ρ θb K b q s β Ω U := by
@@ -114,16 +115,18 @@ theorem exists_zoneSmooth [NeZero N] (D : DomainSeq C.toScales C.eM he R)
     rw [← heq]
     rfl
   have hκ : (2 : ℝ) ≤ p := by exact_mod_cast hp2
-  refine ⟨P,hthird,rfl,⟨⟨χ,hχ,⟨?_,?_⟩,hcut,hroom,?_,?_⟩⟩⟩
+  refine ⟨P,hthird,rfl,⟨⟨χ,hχ,⟨?_,?_⟩,hcut,hroom,?_,?_,?_⟩⟩⟩
   · change 0 < 2 * (p : ℝ)⁻¹
     positivity
   · change 2 * (p : ℝ)⁻¹ ≤ 1
     rw [← div_eq_mul_inv,div_le_one (by positivity)]
     exact hκ
+  · exact ZoneNear.of_support (Ω := Ω) (j := n) (X := O) (W := W) (s := t + 3 * (p * C.L ^ h)) (t := r + w * C.L ^ h) hh
+      (fun z hz' ↦ Classical.byContradiction fun he ↦ hz' (hzero z he)) hlast (fun i hi x hx y hy hd ↦ (hz i hi x hx y hy hd).1)
   · exact fun x hx hi ↦ ⟨(P.common x hx hi).1,hone _ (Finset.mem_inter.1 hi).2⟩
   intro i hi x hx y hy hxy z _ hzy hnz
   rw [dinf_comm] at hzy
-  have hl : i ≤ h := (hz i hi x hx y (wide hnz y hy (by omega)) hxy).1
+  have hl : i ≤ h := (hz i hi x hx y (wide hnz y hy (by omega)) (hxy.trans (Nat.le_add_right _ _))).1
   have hpw : C.L ^ i ≤ C.L ^ h := Nat.pow_le_pow_right C.L_pos hl
   refine ⟨hl,fun u hu hxu ↦ wide hnz u hu ?_⟩
   rw [dinf_comm] at hxu

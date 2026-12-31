@@ -61,16 +61,16 @@ structure ZoneSetup.IsThirdZone (P : ZoneSetup D G) (W X Y : Finset (Site C.size
 neighbourhoods. The gauge bound is required without rescaling only on
 layers which meet the expanded annulus. -/
 theorem exists_thirdZone [NeZero N] (D : DomainSeq C.toScales C.eM he R)
-    (E : DomainSeq C.toScales e he' R') (hRM : C.L ≤ R' * C.L ^ e)
+    (E : DomainSeq C.toScales e he' R') (hh : 2 ≤ C.L ^ h)
     (hG : G.LieInput) (hGc : G.carrier ≤ G.complexified) (U : Config N C.size)
     (hchart : ZoneLogChart G s) (hv : ρ.IsValid N C.L)
     (hj : j ≤ C.k) (hN : 8 < SequenceAverages.N0 D.toSeqDom) (hβ : β ∈ Set.Icc 0 1)
     (hw : 24 ≤ w) (hY : siteNbhd X (C.L ^ h + 2) ⊆ Y)
     (hX : X ⊆ siteNbhd W (6 * w * C.L ^ h + C.L ^ (h + 1)))
     (hΩ : ∀ x ∈ siteNbhd W (6 * w * C.L ^ h + C.L ^ (h + 1)), x ∉ E.Ω (h + 1))
-    (hband : ∀ i ≤ j, i ≤ h → ∀ x ∈ layerOf E.Ω j Finset.univ i,
+    (hband : ∀ i ≤ j, ∀ x ∈ layerOf E.Ω j Finset.univ i,
       ∀ y ∈ (Y \ siteNbhd W (5 * w * C.L ^ h)) ∩ siteNbhd W (6 * w * C.L ^ h),
-        dinf x y ≤ C.L ^ i → 2 ^ 22 * q ≤ zoneReserve ρ n i * ρ.ρ₁ i)
+        dinf x y ≤ C.L ^ i + 2 → i ≤ h ∧ 2 ^ 29 * q ≤ ρ.ρ₁ i)
     (hθ : θb ∈ Set.Icc 0 ρ.θ)
     (hl : j < n → ρ.θ * ρ.β / 4 ≤ ρ.θ - θb)
     (hu : ¬j < n → (ρ.θ - θb) / 32 ≤ ρ.θ ^ 2 - θb)
@@ -86,26 +86,10 @@ theorem exists_thirdZone [NeZero N] (D : DomainSeq C.toScales C.eM he R)
       E.toDomSeq.sc x ≤ h := by
     by_contra! hlt
     exact hΩ x hx (E.mem_toDomSeq_Ω.1 ((E.toDomSeq.mem_iff x _).2 hlt))
-  have hz : ∀ i ≤ j, ∀ x ∈ layerOf E.Ω j Finset.univ i,
-      ∀ y ∈ (Y \ siteNbhd W (5 * w * C.L ^ h)) ∩ siteNbhd W (5 * w * C.L ^ h + w * C.L ^ h),
-      dinf x y ≤ C.L ^ i → i ≤ h ∧ 2 ^ 22 * q ≤ zoneReserve ρ n i * ρ.ρ₁ i := by
-    rw [heq]
-    intro i hi x hx y hy hxy
-    have hy' := (Finset.mem_inter.1 hy).2
-    have hx' := E.le_sc_of_mem_layerOf hi hx
-    have hsy := hsc (siteNbhd_mono (Finset.Subset.refl W) (Nat.le_add_right _ _) hy')
-    have hle : E.toDomSeq.sc x ≤ E.toDomSeq.sc y + 1 := by
-      apply E.toDomSeq.sc_le_succ_of_dinf_le_pow (by rw [E.toDomSeq_RM]; exact_mod_cast hRM)
-      rw [dinf_comm]
-      exact hxy.trans (Nat.pow_le_pow_right C.L_pos hx')
-    have hxy' := hxy.trans (Nat.pow_le_pow_right C.L_pos (show i ≤ h + 1 by omega))
-    have hi' := hx'.trans (hsc (siteNbhd_siteNbhd_subset _ _ _
-      (mem_siteNbhd.2 ⟨y,hy',hxy'⟩)))
-    exact ⟨hi', hband i hi hi' x hx y hy hxy⟩
   let P := B.thirdZoneSetup D hG hGc U hchart hv H E.Ω_zero
     (fun _ _ ↦ E.Ω_anti (Nat.le_succ _)) hj hN hβ hY
     (fun _ hx _ hi hx' hlt ↦ absurd hlt (not_lt.2
-      ((E.le_sc_of_mem_layerOf hi hx').trans (hsc (hX hx))))) hz
+      ((E.le_sc_of_mem_layerOf hi hx').trans (hsc (hX hx))))) (by rw [heq]; exact hband) hh
   refine ⟨P, ⟨t,p,hp,B,H,rfl⟩, rfl, rfl, ?_, ?_, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
     rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
   · have hlast := B.last
@@ -215,18 +199,18 @@ transition. Farther away the outer representation has the factors `zoneOutside` 
 theorem thirdOuterZone [NeZero N] (H : P.IsThirdZone W X Y w n j h ρ θb K b q s β Ω U)
     {V : Config N C.size} {A : Form1 N C.size} {F : SecondEntryForms N C.size}
     {T : Finset (Site C.size)} {r₀ r₁ : ℕ → ℝ}
-    (hT : P.Z ⊆ T) (hE : ∀ x ∈ P.E, ∀ μ ν, plaqCorners x μ ν ⊆ T)
+    (hT : P.E ⊆ T) (hE : ∀ x ∈ P.E, ∀ μ ν, plaqCorners x μ ν ⊆ T)
     (hV : ExplicitConditions D.toSeqDom G P.β (fun _ ↦ Set.univ) h (C.toTorus T)
       (fun _ ↦ 1) r₀ r₁ P.CJ (V.cast D.size_eq_N0) (Form1.cast D.size_eq_N0 (P.entry V))
       (P.U.cast D.size_eq_N0) (Form1.cast D.size_eq_N0 A) (F.cast D.size_eq_N0).K
       (F.cast D.size_eq_N0).ψ (F.cast D.size_eq_N0).p)
     (hr₀ : r₀ h ≤ q) (hr₁ : r₁ h ≤ q)
-    (hl : ∀ x ∈ P.Z, ∀ i ≤ P.j, x ∈ layerOf P.Ω P.j P.Z i →
+    (hl : ∀ x ∈ P.E, ∀ i ≤ P.j, x ∈ layerOf P.Ω P.j P.E i →
       i ≤ h ∧ C.spacing i / C.spacing h * q ≤ innerNu ρ K * ρ.ρ₀ i) :
-    P.Holds P.Z P.dOZ V A F ∧
+    P.Holds P.E P.dOZ V A F ∧
       ∀ x ∈ P.E, unitNorm P.U A (C.spacing P.h) x ≤ 2 * q := by
   obtain ⟨_,_,_,_,hn,_⟩ := H.band
-  have small : P.Holds P.Z (fun _ ↦ 1 / 128) V A F := by
+  have small : P.Holds P.E (fun _ ↦ 1 / 128) V A F := by
     refine ExplicitConditions.thirdZoneRestrict (D := D) (j := P.j)
       (Ω' := fun i ↦ C.toTorus (P.Ω i)) (d' := fun _ ↦ 1 / 128)
       (ρ₀ := P.ρ₀) (ρ₁ := P.ρ₁) hV P.exponent.1 rfl P.pos.le

@@ -38,7 +38,7 @@ omit [NeZero N] in
 cut-off of their transition. -/
 theorem SmoothBand.inputs (B : P.SmoothBand) {v : Values N C.size} (h : P.Inputs v) :
     B.setup.Inputs v :=
-  ⟨h.outer,h.inner,h.outerZ,h.innerZ,h.gauge,h.close,h.bounds⟩
+  ⟨h.outer,h.inner,h.outerE,h.innerZ,h.gauge,h.close,h.bounds⟩
 
 omit [NeZero N] in
 /-- The continuation changes no transport used in a Hölder quotient. -/

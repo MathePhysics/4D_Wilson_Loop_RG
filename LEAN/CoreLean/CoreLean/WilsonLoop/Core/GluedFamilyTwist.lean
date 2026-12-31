@@ -54,6 +54,26 @@ def ZoneRoom (C : CubeSystem) (Ω : ℕ → Finset (Site C.size)) (j h : ℕ)
       C.spacing i * (c + 2 * κ * c + κ * c₀) ≤ C.spacing h * m i ∧
       C.spacing i ^ 2 * (c + 2 * κ * c + κ * c₀) ≤ C.spacing h ^ 2 * m i)
 
+/-- Near a site of `X` the cut-off `χ` vanishes, or the sites read by the conditions at this site lie in the zone `E`. -/
+def ZoneNear (C : CubeSystem) (Ω : ℕ → Finset (Site C.size)) (j : ℕ) (X E : Finset (Site C.size)) (χ : Site C.size → ℝ) : Prop :=
+  ∀ i ≤ j, ∀ x ∈ layerOf Ω j Finset.univ i, x ∈ X → (∀ z ∈ X, dinf x z ≤ C.L ^ i + 2 → χ z = 0) ∨ ∀ z ∈ X, dinf x z ≤ C.L ^ i + 2 → z ∈ E
+
+/-- The zone contains the sites near the support of the cut-off, if the layers which meet it have at most the scale `h` and the support has the distance `4a_h` from its boundary. -/
+theorem ZoneNear.of_support {Ω : ℕ → Finset (Site C.size)} {j h s t : ℕ} {X W : Finset (Site C.size)} {χ : Site C.size → ℝ} (hh : 2 ≤ C.L ^ h)
+    (hs : ∀ z, χ z ≠ 0 → z ∈ siteNbhd W s) (ht : s + 4 * C.L ^ h ≤ t)
+    (hb : ∀ i ≤ j, ∀ x ∈ layerOf Ω j Finset.univ i, ∀ y ∈ X ∩ siteNbhd W t, dinf x y ≤ C.L ^ i + 2 → i ≤ h) : ZoneNear C Ω j X (X ∩ siteNbhd W t) χ := by
+  intro i hi x hx _
+  by_cases h₀ : ∀ z ∈ X, dinf x z ≤ C.L ^ i + 2 → χ z = 0
+  · exact .inl h₀
+  push Not at h₀
+  obtain ⟨z, hz, hxz, hn⟩ : ∃ z ∈ X, dinf x z ≤ C.L ^ i + 2 ∧ χ z ≠ 0 := h₀
+  have hzs : z ∈ siteNbhd W s := hs z hn
+  have hih : i ≤ h := hb i hi x hx z (Finset.mem_inter.2 ⟨hz, siteNbhd_mono (Finset.Subset.refl W) (show s ≤ t by omega) hzs⟩) hxz
+  have hpow : C.L ^ i ≤ C.L ^ h := Nat.pow_le_pow_right C.L_pos hih
+  refine .inr fun u hu hxu ↦ Finset.mem_inter.2 ⟨hu, siteNbhd_mono (Finset.Subset.refl W) ht (siteNbhd_siteNbhd_subset W _ _ (mem_siteNbhd.2 ⟨z, hzs, ?_⟩))⟩
+  rw [dinf_comm] at hxu
+  exact (dinf_triangle u x z).trans (by omega)
+
 private theorem zoneGrad {n n' : ℕ} (e : n = n') (a : ℂ) (U : Config N n) (l : Form0 N n)
     (μ ν : Fin 4) (x : Site n) :
     gradU a (U.cast e) (D0 a (U.cast e) (Form0.castₗ e l)) (μ,ν) (x.cast e) =

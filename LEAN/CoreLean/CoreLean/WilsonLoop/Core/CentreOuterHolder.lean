@@ -80,7 +80,7 @@ private theorem gradIncrement_movedForm_neg {a : ℝ} (hU : IsGField G U) (ha : 
 
 /-- **The Hölder bound over another centre, at a site**: over `e^{ia₀H}U` the form `log(e^{ia₀A}e^{-ia₀H})` has the bound of `A` over `U` plus a multiple of the bound of `H`. -/
 theorem sq_mul_gradIncrement_changeCentre_le [NeZero N] (hU : IsGField G U) (hβ : β ≤ 1) (hH : IsLinkBound U (S.spacing j) j β x H l) (hl : l < 1 / 256) (hh : 0 ≤ h)
-    (hA : ∀ y, d1 x y ≤ S.L ^ j → unitNorm U A (S.spacing j) y ≤ 1 / 128) (hz : d1 x z ≤ S.L ^ j) (hγ : IsShortest x z γ)
+    (hA : ∀ y, d1 x y ≤ d1 x z → unitNorm U A (S.spacing j) y ≤ 1 / 128) (hz : d1 x z ≤ S.L ^ j) (hγ : IsShortest x z γ)
     (hi : S.spacing j ^ 2 * gradIncrement U A x z γ ≤ h * ((d1 x z : ℝ) / S.L ^ j) ^ β) :
     S.spacing j ^ 2 * gradIncrement (expMul (S.spacing 0 : ℂ) H U) (movedForm (S.spacing 0) A (-H)) x z γ ≤ (h + 600 * l * (1 + 20 * h)) * ((d1 x z : ℝ) / S.L ^ j) ^ β := by
   have ha : S.spacing 0 ≤ S.spacing j := S.spacing_monotone (Nat.zero_le j)
@@ -91,10 +91,10 @@ theorem sq_mul_gradIncrement_changeCentre_le [NeZero N] (hU : IsGField G U) (hβ
   obtain ⟨W, hW⟩ : ∃ W : ℝ, W = ((d1 x z : ℝ) / S.L ^ j) ^ β := ⟨_, rfl⟩
   have hW₀ : 0 ≤ W := by rw [hW]; positivity
   have h₁ : S.spacing j ^ 2 * gradIncrement U (movedForm (S.spacing 0) A (-H)) x z γ ≤ (h + 512 * l * (1 + 20 * h)) * W := by
-    rw [gradIncrement_movedForm_neg hU ha ((hA x hx).trans (by norm_num)) ((hA z hz).trans (by norm_num)) ((hH.1 x hx).trans (by linarith only [hl])) ((hH.1 z hz).trans (by linarith only [hl])), hW]
+    rw [gradIncrement_movedForm_neg hU ha ((hA x (by simp [d1_self])).trans (by norm_num)) ((hA z le_rfl).trans (by norm_num)) ((hH.1 x hx).trans (by linarith only [hl])) ((hH.1 z hz).trans (by linarith only [hl])), hW]
     exact holderSingle (E := H) (B := -A) (h := h) (k := l) hU hβ hH hl (fun y hy => by rw [unitNorm_neg]; exact hA y hy) hz hγ (by rwa [gradIncrement_neg])
   have hm (p : Site S.size) (hp : d1 x p ≤ d1 x z) : unitNorm U (movedForm (S.spacing 0) A (-H)) (S.spacing j) p ≤ 1 / 32 := by
-    have hA' := hA p (hp.trans hz)
+    have hA' := hA p hp
     have hH' : unitNorm U (-H) (S.spacing j) p ≤ l := by rw [unitNorm_neg]; exact hH.1 p (hp.trans hz)
     refine (unitNorm_movedForm_le_one_add_mul (S := S) (s := 1 / 128) hU ha (by norm_num) hA' (hH'.trans (by linarith only [hl]))).trans ?_
     linarith only [hA', hH', hl]
@@ -124,7 +124,7 @@ theorem centreOuterHolder [NeZero N] {C : CubeSystem} {R : ℕ} [NeZero R] {he :
     {A H : Form1 N C.size} {h l : ℕ → ℝ} (hU : IsGField G U) (hg : ∀ x, g x ∈ G.carrier) (hβ : β ≤ 1)
     (heq : EqOnBondsIn O (U₁.gauge g⁻¹) (expMul (C.spacing 0 : ℂ) H U)) (hh : ∀ i, 0 ≤ h i) (hl : ∀ i ≤ n, l i < 1 / 256)
     (hs : ∀ i ≤ n, ∀ x ∈ O, InLayer D.toSeqDom Ω n i (Site.cast D.size_eq_N0 x) →
-      IsLinkBound U (C.spacing i) i β x H (l i) ∧ ∀ y, d1 x y ≤ C.L ^ i → unitNorm U A (C.spacing i) y ≤ 1 / 128)
+      IsLinkBound U (C.spacing i) i β x H (l i) ∧ ∀ y, d1 x y ≤ C.L ^ i → (∀ κ l, plaqCorners y κ l ⊆ O) → unitNorm U A (C.spacing i) y ≤ 1 / 128)
     (hA : HasHolderBound D.toSeqDom β Ω n Y h (U.cast D.size_eq_N0) (Form1.cast D.size_eq_N0 A)) :
     HasHolderBound D.toSeqDom β Ω n Y (fun i ↦ h i + 600 * l i * (1 + 20 * h i)) (U₁.cast D.size_eq_N0)
       (Form1.cast D.size_eq_N0 (AdF1 g (movedForm (C.spacing 0) A (-H)))) := by
@@ -140,17 +140,18 @@ theorem centreOuterHolder [NeZero N] {C : CubeSystem} {R : ℕ} [NeZero R] {he :
   have hb := fun jk : Fin 4 × Fin 4 => hA i x hil jk.1 jk.2 z γ hall hne hd hγ
   simp only [D.sp_toSeqDom, D.aC_toSeqDom] at hb ⊢
   have ha : 0 < C.spacing i := C.spacing_pos i
-  have hxO : x ∈ O := by
-    have hx := (hall x (by simp [d1_self]) μ ν)
+  have hcor (y : Site C.size) (hy : d1 x y ≤ d1 x z) (κ l : Fin 4) : plaqCorners y κ l ⊆ O := by
+    have hx := hall y hy κ l
     rw [hY] at hx
-    exact (plaqCorners_subset_iff.1 ((plaqIn_fineSet_cast_iff (D.ef_preimage_toTorus O)).1 hx)).1
+    exact (plaqIn_fineSet_cast_iff (D.ef_preimage_toTorus O)).1 hx
+  have hxO : x ∈ O := (plaqCorners_subset_iff.1 (hcor x (by simp [d1_self]) μ ν)).1
   obtain ⟨hH, hAs⟩ := hs i hil.le x hxO hil
   have hi : C.spacing i ^ 2 * gradIncrement U A x z γ ≤ h i * ((d1 x z : ℝ) / C.L ^ i) ^ β := by
     rw [gradIncrement, ← le_div_iff₀' (sq_pos_of_pos ha)]
     refine (pi_norm_le_iff_of_nonneg (div_nonneg (mul_nonneg (hh i) (by positivity)) (sq_nonneg _))).2 fun jk => (le_div_iff₀' (sq_pos_of_pos ha)).2 ?_
     rw [mul_comm (h i)]
     exact hb jk
-  have key := sq_mul_gradIncrement_changeCentre_le (S := C.toScales) (j := i) (h := h i) (l := l i) hU hβ hH (hl i hil.le) (hh i) hAs hd hγ hi
+  have key := sq_mul_gradIncrement_changeCentre_le (S := C.toScales) (j := i) (h := h i) (l := l i) hU hβ hH (hl i hil.le) (hh i) (fun y hy ↦ hAs y (hy.trans hd) (hcor y hy)) hd hγ hi
   rw [← hV, ← gradIncrement_gauge (u := g) (U := V) (c := movedForm (C.spacing 0) A (-H)) (G.unitary _ (hg x)) hγ, mul_comm (h i + _)] at key
   exact (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun jk ↦ Ad ((V.gauge g).hol γ) (gradU (C.spacing 0 : ℂ) (V.gauge g) (AdF1 g (movedForm (C.spacing 0) A (-H))) jk z) -
     gradU (C.spacing 0 : ℂ) (V.gauge g) (AdF1 g (movedForm (C.spacing 0) A (-H))) jk x) (μ, ν)) (sq_nonneg _)).trans key

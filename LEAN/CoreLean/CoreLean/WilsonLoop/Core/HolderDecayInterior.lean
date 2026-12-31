@@ -150,7 +150,7 @@ theorem holderRelative [NeZero N] [NeZero R] {V : GField G S.size}
   · intro z hz γ hγ
     have h := a.2 z hz γ hγ
     rw [← sq] at h
-    have H := holderShift_increment V.isGField_toConfig hβ₁.le b hs' small neg hz hγ
+    have H := holderShift_increment V.isGField_toConfig hβ₁.le b hs' (fun y hy ↦ small y (hy.trans hz)) (fun y hy ↦ neg y (hy.trans hz)) hz hγ
       (h := 2 * holderDecayCost S β m) (by
         rw [gradIncrement_neg, mul_assoc (2 : ℝ), two_mul]
         exact add_le_add h h)

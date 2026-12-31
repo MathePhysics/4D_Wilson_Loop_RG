@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CurrentLocality
+public import CoreLean.WilsonLoop.Core.ExplicitLocal
 public import CoreLean.WilsonLoop.Core.GluedFamilyForms
 public import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
 
@@ -34,7 +35,8 @@ structure ZoneAllowance (j : ℕ) (ρ₀ ρ₁ m d d' : ℕ → ℝ) : Prop wher
   form : ∀ i ≤ j, d i * ρ₁ i + 2 ^ 9 * m i ≤ d' i * ρ₁ i
 
 /-- Fixed domains and bounds of `prop:membership-chain`. The logarithm is known on `E`,
-the outer and inner representations on `O` and `I`, and the smaller bounds on `Z`.
+the outer and inner representations on `O` and `I`, the smaller bounds of the outer one on `E`, and those of the
+inner one on `Z`. The transition is charged to the smaller bounds only: where it is not one, the sites which are read lie in `E`.
 The cut-offs of the gauge and forms are `χ` and `θ` respectively. -/
 structure ZoneSetup (D : DomainSeq C.toScales C.eM he R) (G : GaugeGroup N) where
   lie : G.LieInput
@@ -75,7 +77,7 @@ structure ZoneSetup (D : DomainSeq C.toScales C.eM he R) (G : GaugeGroup N) wher
   small : ∀ i, ρ₁ i ∈ Set.Icc 0 (1 / 64)
   deriv : 0 ≤ c
   twist : ∀ i, m i ∈ Set.Icc 0 (1 / 2048)
-  outer : ZoneAllowance j ρ₀ ρ₁ m dO d
+  outer : ZoneAllowance j ρ₀ ρ₁ (fun _ ↦ 0) dO d
   overlap : ZoneAllowance j ρ₀ ρ₁ m dOZ dZ
   factors : ∀ i ≤ j, 0 ≤ d i ∧ 0 ≤ dZ i
   unique : ∀ i ≤ j, dZ i * ρ₁ i ≤ 1 / 8
@@ -83,6 +85,8 @@ structure ZoneSetup (D : DomainSeq C.toScales C.eM he R) (G : GaugeGroup N) wher
   gaugeCut : IsUnitCutoff C.toScales h κ χ
   formCut : IsUnitCutoff C.toScales h k θ
   room : ZoneRoom C Ω j h O E χ c₀ c κ m
+  zone : E ⊆ O
+  near : ZoneNear C Ω j O E χ
   common : ∀ x ∈ O, x ∈ I → x ∈ E ∧ χ x = 1
   left : Z ⊆ I
   right : Z ⊆ O
@@ -134,7 +138,7 @@ abbrev Holds (Y : Finset (Site C.size)) (d : ℕ → ℝ) (W : Config N C.size)
 structure Inputs : Prop where
   outer : P.Holds P.O P.dO B.Wo B.Ao B.Fo
   inner : P.Holds P.I P.d B.Wi B.Ai B.Fi
-  outerZ : P.Holds P.Z P.dOZ B.Wo B.Ao B.Fo
+  outerE : P.Holds P.E P.dOZ B.Wo B.Ao B.Fo
   innerZ : P.Holds P.Z P.dZ B.Wi B.Ai B.Fi
   gauge : EqOnBondsIn P.E B.Wi (B.Wo.gauge B.v)
   close : ∀ x ∈ P.E, B.v x ∈ G.complexified ∧ ‖(B.v x : Matrix (Fin N) (Fin N) ℂ) - 1‖ < P.r
@@ -222,22 +226,67 @@ private theorem zoneCubes (D : DomainSeq C.toScales C.eM he R) (Y : Finset (Site
   simp only [mul_zero, zero_add, Nat.cast_one, one_mul]
   exact k
 
-/-- The transformed representation with the prescribed bounds on either outer set. -/
+/-- The transformed representation on a set where the cut-off logarithm has the size `m`. -/
 theorem Inputs.outerHolds [NeZero N] (H : P.Inputs B) {Y : Finset (Site C.size)}
-    {d d' : ℕ → ℝ} (hY : Y = P.O ∨ Y = P.Z)
-    (hq : P.Holds Y d B.Wo B.Ao B.Fo) (hd : ZoneAllowance P.j P.ρ₀ P.ρ₁ P.m d d') :
+    {d d' m : ℕ → ℝ} (hy : Y ⊆ P.O) (hm : ∀ i, m i ∈ Set.Icc 0 (1 / 2048))
+    (hs : TwistSize (S := D.toSeqDom) (C.toTorus Y) (fun i ↦ C.toTorus (P.Ω i)) P.j
+      (P.U.cast D.size_eq_N0) (Form0.castₗ D.size_eq_N0 (P.exponentForm B)) m)
+    (hq : P.Holds Y d B.Wo B.Ao B.Fo) (hd : ZoneAllowance P.j P.ρ₀ P.ρ₁ m d d') :
     P.Holds Y d' (P.joined B) (P.first B) (P.second B) := by
   have ht := zoneCubes D Y
-  have hy : Y ⊆ P.O := by rcases hY with rfl | rfl; exacts [Finset.Subset.refl _, P.right]
   have k := ZoneRep.zoneTwist D P.lie P.complex (k := 0) ht P.size P.exponent.1 P.exponent.2
-    P.zero P.anti P.scale hd.factor P.rad P.small P.pos hq H.exponent_mem P.twist
-    (H.twistSize hy) hd.plaq hd.form
+    P.zero P.anti P.scale hd.factor P.rad P.small P.pos hq H.exponent_mem hm hs hd.plaq hd.form
   have e := H.joined_outer.symm.mono hy
   refine ZoneRep.zoneCongr D P.scale k H.joined_mem e ?_
   intro b hb
   have h := current_congr_of_eqOnBondsIn (C.spacing 0 : ℂ) P.lie e hb
   rw [current_gauge _ P.lie _ H.transition_mem] at h
   exact h
+
+/-- The conditions on a smaller set and with larger factors. -/
+theorem Holds.weaken [NeZero N] {Y Y' : Finset (Site C.size)} {d d' : ℕ → ℝ} {W : Config N C.size}
+    {A : Form1 N C.size} {F : SecondEntryForms N C.size} (h : P.Holds Y d W A F) (hY : Y' ⊆ Y)
+    (hd : ∀ i ≤ P.j, d i ≤ d' i) : P.Holds Y' d' W A F := by
+  have h₀ : C.toTorus (P.Ω 0) = Set.univ := by rw [P.zero]; exact C.toTorus_univ
+  have hanti : ∀ i < P.j, C.toTorus (P.Ω (i + 1)) ⊆ C.toTorus (P.Ω i) := fun i hi ↦ C.toTorus_mono (P.anti i hi)
+  have key {u v : ℕ → ℝ} (hu : ∀ i ≤ P.j, u i ≤ v i) :
+      LayerLe (S := D.toSeqDom) (fun i ↦ C.toTorus (P.Ω i)) (fun i ↦ C.toTorus (P.Ω i)) P.j P.j (C.toTorus Y') u v := by
+    intro x _ i k hi hk
+    obtain rfl := (inLayer_le (S := D.toSeqDom) (Ω' := fun i ↦ C.toTorus (P.Ω i)) (Ω := fun i ↦ C.toTorus (P.Ω i)) (j := P.j) le_rfl hanti (fun _ _ ↦ subset_rfl) hi hk).antisymm
+      (inLayer_le (S := D.toSeqDom) (Ω' := fun i ↦ C.toTorus (P.Ω i)) (Ω := fun i ↦ C.toTorus (P.Ω i)) (j := P.j) le_rfl hanti (fun _ _ ↦ subset_rfl) hk hi)
+    exact ⟨le_rfl, fun _ _ _ _ h ↦ h.trans (hu i hi.le)⟩
+  exact ExplicitConditions.restrict (S := D.toSeqDom) (Ω' := fun i ↦ C.toTorus (P.Ω i)) (Ω := fun i ↦ C.toTorus (P.Ω i)) (X' := C.toTorus Y) (X := C.toTorus Y') (d' := d) (d := d')
+    (ρ₀' := P.ρ₀) (ρ₀ := P.ρ₀) (ρ₁' := P.ρ₁) (ρ₁ := P.ρ₁) P.exponent.1 h₀ (C.toTorus_mono hY) h
+    (key fun i hi ↦ mul_le_mul_of_nonneg_right (hd i hi) (P.rad i)) (key fun i hi ↦ mul_le_mul_of_nonneg_right (hd i hi) (P.small i).1)
+    (key fun i hi ↦ mul_le_mul_of_nonneg_right (hd i hi) (div_nonneg (P.rad i) P.pos.le))
+
+/-- The outer representation of the configuration on `O`: near every site either the cut-off
+vanishes, or the smaller bounds on `E` pay for the transition. -/
+theorem Inputs.outerRegion [NeZero N] (H : P.Inputs B) :
+    P.Holds P.O P.d (P.joined B) (P.first B) (P.second B) := by
+  have hE : P.Holds P.E P.dZ (P.joined B) (P.first B) (P.second B) :=
+    H.outerHolds (Y := P.E) (d := P.dOZ) (d' := P.dZ) (m := P.m) P.zone P.twist (H.twistSize P.zone) H.outerE P.overlap
+  have hU : IsGField G P.U := fun μ x ↦ by
+    have t := H.outer.real_mem μ (x.cast D.size_eq_N0)
+    rwa [Config.cast_apply_cast] at t
+  refine ExplicitConditions.of_near (X := P.O) (Ω := P.Ω) (d := P.d) (ρ₀ := P.ρ₀) (ρ₁ := P.ρ₁) (W := P.joined B) (U := P.U) (J := P.entry (P.joined B)) (A := P.first B) (F := P.second B)
+    D P.zero P.rad (fun i ↦ (P.small i).1) P.pos hU H.joined_mem fun x hx i hi hl ↦ ?_
+  have hball (y : Site C.size) (hy : y ∈ siteNbhd {x} (C.L ^ i + 2)) : dinf x y ≤ C.L ^ i + 2 := by
+    obtain ⟨w, hw, hw'⟩ := mem_siteNbhd.1 hy
+    obtain rfl := Finset.mem_singleton.1 hw
+    rwa [dinf_comm]
+  rcases P.near i hi x (layerOf_mono _ _ (Finset.subset_univ _) _ hl) hx with h₀ | h₀
+  · obtain ⟨Y, hY⟩ : ∃ Y : Finset (Site C.size), Y = P.O ∩ siteNbhd {x} (C.L ^ i + 2) := ⟨_, rfl⟩
+    have hYO : Y ⊆ P.O := by rw [hY]; exact Finset.inter_subset_left
+    have hroom : ZoneRoom C P.Ω P.j P.h Y P.E P.χ P.c₀ P.c P.κ (fun _ ↦ 0) := fun _ _ _ _ _ _ _ ↦ .inl fun z hz _ ↦ by
+      rw [hY] at hz
+      exact h₀ z (Finset.mem_inter.1 hz).1 (hball z (Finset.mem_inter.1 hz).2)
+    refine ⟨Y, P.d, fun y hy hy' ↦ by rw [hY]; exact Finset.mem_inter.2 ⟨hy, hy'⟩, fun l hl' ↦ (P.factors l hl').1, le_rfl, ?_⟩
+    exact H.outerHolds (Y := Y) (d := P.dO) (d' := P.d) (m := fun _ ↦ 0) hYO (fun _ ↦ ⟨le_rfl, by norm_num⟩)
+      (hroom.twistSize (Y := Y) D P.gaugeCut P.deriv (fun _ ↦ le_rfl) H.bounds (Finset.Subset.refl Y)) (Holds.weaken H.outer hYO fun _ _ ↦ le_rfl) P.outer
+  · refine ⟨P.E, P.dZ, fun y hy hy' ↦ h₀ y hy (hball y hy'), fun l hl' ↦ (P.factors l hl').2, ?_, hE⟩
+    have hk : 0 ≤ P.k * P.dZ i := mul_nonneg P.formCut.nonneg (P.factors i hi).2
+    linarith only [P.margin i hi, hk, (P.factors i hi).2]
 
 /-- The two representations of the same configuration, with the two bounds in the overlap. -/
 theorem Inputs.pieces [NeZero N] (H : P.Inputs B) :
@@ -250,8 +299,9 @@ theorem Inputs.pieces [NeZero N] (H : P.Inputs B) :
     have e := (P.joined_inner B).symm.mono hy
     exact ZoneRep.zoneCongr D P.scale hq H.joined_mem e
       (fun _ hb ↦ current_congr_of_eqOnBondsIn _ P.lie e hb)
-  exact ⟨inner (Finset.Subset.refl _) H.inner, H.outerHolds (.inl rfl) H.outer P.outer,
-    inner P.left H.innerZ, H.outerHolds (.inr rfl) H.outerZ P.overlap⟩
+  have hZ : P.Z ⊆ P.E := fun x hx ↦ (P.common x (P.right hx) (P.left hx)).1
+  exact ⟨inner (Finset.Subset.refl _) H.inner, H.outerRegion, inner P.left H.innerZ,
+    Holds.weaken (H.outerHolds (Y := P.E) (d := P.dOZ) (d' := P.dZ) (m := P.m) P.zone P.twist (H.twistSize P.zone) H.outerE P.overlap) hZ fun _ _ ↦ le_rfl⟩
 
 end ZoneSetup
 

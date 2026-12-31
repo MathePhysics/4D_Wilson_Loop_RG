@@ -70,10 +70,10 @@ theorem IsThirdZone.zoneReadFamily
     (B : P.SmoothBand) (hv : ρ.IsValid N D₀.toSeqDom.L)
     (hN : 4 * D₀.toSeqDom.L ^ n < SequenceAverages.N0 D₀.toSeqDom)
     {Ω : ℕ → Set (Tor (ellT D₀.toSeqDom.L D₀.toSeqDom.mT))}
-    {J I O : Set (Tor (ellT D₀.toSeqDom.L D₀.toSeqDom.mT))}
+    {J I O OE : Set (Tor (ellT D₀.toSeqDom.L D₀.toSeqDom.mT))}
     (hΩ : ∀ i, Ω i = C.toScales.toTorus (ℓ.Ω i))
     (hJ : J = C.toScales.toTorus (X ∩ ℓ.support))
-    (hI : I = C.toScales.toTorus P.I) (hO : O = C.toScales.toTorus P.O)
+    (hI : I = C.toScales.toTorus P.I) (hO : O = C.toScales.toTorus P.O) (hOE : OE = C.toScales.toTorus P.E)
     (hXY : X ⊆ Y)
     (hd : ∀ i ≤ n, ∀ x ∈ siteNbhd X (2 + 4 * C.L ^ n),
       DistGE (minimalDepth C.toScales 𝔟.eMc 𝔟.M₁ i) Yᶜ {x})
@@ -111,11 +111,14 @@ theorem IsThirdZone.zoneReadFamily
       (ℓ.labelSeqOn 𝔟 Y).unitCube x ⊆ S.sites ∧ i ≤ (ℓ.labelSeqOn 𝔟 Y).toDomSeq.sc x)
     (ho : ∀ y ∈ Set.Icc (-1 : ℝ) 1, let z := (y : ℂ) * Complex.I
       P.Holds P.O P.dO ((V z).gauge g) (A z) (E z) ∧
-      P.Holds P.Z P.dOZ ((V z).gauge g) (A z) (E z) ∧
+      P.Holds P.E P.dOZ ((V z).gauge g) (A z) (E z) ∧
       ∀ x ∈ P.E, unitNorm P.U (A z) (C.spacing P.h) x ≤ 2 * q)
     (hH : ∀ y ∈ Set.Icc (-1 : ℝ) 1, HasHolderBound D₀.toSeqDom ((1 + β) / 2) Ω n O
-      (fun i ↦ (ρ.factor .large n i - room i) * ρ.ρ₁ i) (P.U.cast D₀.size_eq_N0)
-      (Form1.cast D₀.size_eq_N0 (A (y * Complex.I))))
+        (fun i ↦ ρ.factor .large n i * ρ.ρ₁ i) (P.U.cast D₀.size_eq_N0)
+        (Form1.cast D₀.size_eq_N0 (A (y * Complex.I))) ∧
+      HasHolderBound D₀.toSeqDom ((1 + β) / 2) Ω n OE
+        (fun i ↦ (ρ.factor .large n i - room i) * ρ.ρ₁ i) (P.U.cast D₀.size_eq_N0)
+        (Form1.cast D₀.size_eq_N0 (A (y * Complex.I))))
     (heq : ∀ y ∈ Set.Icc (-1 : ℝ) 1, EqOnBondsIn P.O (c (y * Complex.I))
       ((V (y * Complex.I)).gauge (u (y * Complex.I))))
     (hg : ∀ x, g x ∈ G.carrier)
@@ -240,16 +243,19 @@ theorem IsThirdZone.zoneReadFamily
     have nums : ZoneReadNumbers Q ρ M room scale :=
       ⟨hn.holder.size,hn.holder.reserve,hn.holder.factor,hn.holder.cost⟩
     have hho : HasHolderBound D₀.toSeqDom ((1 + β) / 2) Ω P.j O
-        (fun i ↦ (ρ.factor .large P.j i - room i) * ρ.ρ₁ i)
-        (P.U.cast D₀.size_eq_N0) (Form1.cast D₀.size_eq_N0 (A z)) := by
+          (fun i ↦ ρ.factor .large P.j i * ρ.ρ₁ i)
+          (P.U.cast D₀.size_eq_N0) (Form1.cast D₀.size_eq_N0 (A z)) ∧
+        HasHolderBound D₀.toSeqDom ((1 + β) / 2) Ω P.j OE
+          (fun i ↦ (ρ.factor .large P.j i - room i) * ρ.ρ₁ i)
+          (P.U.cast D₀.size_eq_N0) (Form1.cast D₀.size_eq_N0 (A z)) := by
       rw [H.scale]
       exact hH y hy
-    let res := (inputs y hy).zoneReadHolder (Ω := Ω) (X := J) (O := O)
+    let res := (inputs y hy).zoneReadHolder (Ω := Ω) (X := J) (O := O) (V := OE)
       (α := (1 + β) / 2) (ρ := ρ) (M := M) (room := room) (T := scale)
-      (D' := D) (Y := S.sites) (m := m) hΩ' hJ' hO hE B.holder B.small B.active
+      (D' := D) (Y := S.sites) (m := m) hΩ' hJ' hO hOE hE B.holder B.small B.active
       hv' nums hn.exponent.1 hn.exponent.2 rfl hsz (hrel y hy) hD.four_mul_L_le
       hn.comparison.1 hn.comparison.2 (fun i hi x hx hx' ↦
-        ⟨(hcube i hi x hx hx').1,(hcube i hi x hx hx').2,hn.layer i hi x hx hx'⟩) hho
+        ⟨(hcube i hi x hx hx').1,(hcube i hi x hx hx').2,hn.layer i hi x hx hx'⟩) hho.1 hho.2
     have he : EqOnBondsIn (X ∩ ℓ.support) Q.U U := by
       change EqOnBondsIn _ P.U U
       rw [H.centre]

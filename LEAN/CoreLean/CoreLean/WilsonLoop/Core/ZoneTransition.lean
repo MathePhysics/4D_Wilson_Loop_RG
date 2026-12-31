@@ -36,7 +36,7 @@ pointwise inputs of `gluedFamily` on the transition zone of `prop:third-pair`(ii
 Here `W` is the outer configuration before the fixed real transformation. -/
 theorem inputs_of_moves {W c₁ : Config N C.size} {m : ℝ}
     (ho : P.Holds P.O P.dO B.Wo B.Ao B.Fo) (hi : P.Holds P.I P.d B.Wi B.Ai B.Fi)
-    (hoZ : P.Holds P.Z P.dOZ B.Wo B.Ao B.Fo) (hiZ : P.Holds P.Z P.dZ B.Wi B.Ai B.Fi)
+    (hoZ : P.Holds P.E P.dOZ B.Wo B.Ao B.Fo) (hiZ : P.Holds P.Z P.dZ B.Wi B.Ai B.Fi)
     (hU : IsGField G P.U)
     (hAo : EqOnBondsIn P.E B.Wo (expMul (C.spacing 0 : ℂ) B.Ao P.U))
     (hAi : EqOnBondsIn P.E B.Wi (expMul (C.spacing 0 : ℂ) B.Ai P.U))
@@ -109,7 +109,7 @@ been applied in `B.Wo`. Its bounds are read after the change of gauge field. -/
 theorem inputs_of_currentMove {e R' : ℕ} {he' : e ≤ C.mT}
     {D' : DomainSeq C.toScales e he' R'} {T : Finset (Site C.size)} {W c₁ : Config N C.size} {m : ℝ}
     (ho : P.Holds P.O P.dO B.Wo B.Ao B.Fo) (hi : P.Holds P.I P.d B.Wi B.Ai B.Fi)
-    (hoZ : P.Holds P.Z P.dOZ B.Wo B.Ao B.Fo) (hiZ : P.Holds P.Z P.dZ B.Wi B.Ai B.Fi)
+    (hoZ : P.Holds P.E P.dOZ B.Wo B.Ao B.Fo) (hiZ : P.Holds P.Z P.dZ B.Wi B.Ai B.Fi)
     (hE : P.E ⊆ P.O)
     (hT : ∀ x ∈ P.E, ∀ μ, (μ, x) ∈ bondsIn T)
     (hsc : ∀ x ∈ P.E, P.h ≤ D'.toDomSeq.sc x)

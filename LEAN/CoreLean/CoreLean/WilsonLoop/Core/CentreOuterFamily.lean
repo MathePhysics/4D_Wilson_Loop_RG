@@ -61,7 +61,7 @@ theorem centreOuterFamily (D₀ : DomainSeq C.toScales C.eM he₀ R₀) (hG : G.
       (current (aC D₀.toSeqDom) hG (W (y * Complex.I))) (U.cast D₀.size_eq_N0) (F (y * Complex.I)).A (F (y * Complex.I)).K (F (y * Complex.I)).ψ (F (y * Complex.I)).p)
     (hEH : ∀ y ∈ Set.Icc (-1 : ℝ) 1, HasHolderBound D₀.toSeqDom β' Ω n Y (fun i ↦ (ρ.narrow σ).factor .large n i * (ρ.narrow σ).ρ₁ i) (U.cast D₀.size_eq_N0) (F (y * Complex.I)).A)
     (hA : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ X, ∀ i, InLayer D₀.toSeqDom Ω n i (x.cast D₀.size_eq_N0) →
-      ∀ x', d1 x x' ≤ C.L ^ i → unitNorm U (Form1.cast D₀.size_eq_N0.symm (F (y * Complex.I)).A) (C.spacing i) x' ≤ 1 / 128) :
+      ∀ x', d1 x x' ≤ C.L ^ i → (∀ κ l, plaqCorners x' κ l ⊆ X) → unitNorm U (Form1.cast D₀.size_eq_N0.symm (F (y * Complex.I)).A) (C.spacing i) x' ≤ 1 / 128) :
     let h₀ := fun x ↦ g (Site.cast D₀.size_eq_N0.symm x)
     let W' := fun z ↦ (W z).gauge h₀
     let F' := fun z ↦ (F z).thirdChanged (U.cast D₀.size_eq_N0) ((U₁.gauge g⁻¹).cast D₀.size_eq_N0) (Form1.cast D₀.size_eq_N0 H) h₀
@@ -92,7 +92,7 @@ theorem centreOuterFamily (D₀ : DomainSeq C.toScales C.eM he₀ R₀) (hG : G.
       rw [Form1.cast_apply_eq, Form1.cast_apply_eq, Site.cast_cast_symm]
     have hh : ∀ i, 0 ≤ (ρ.narrow σ).factor .large n i * (ρ.narrow σ).ρ₁ i := fun i => mul_nonneg (layerFactorPlus_nonneg (θ := (ρ.narrow σ).θ) (β := (ρ.narrow σ).β) (by linarith only [hv.half_le]) hv.lt_one.le hv.β_nonneg (by linarith only [hv.β_le]) n i) (hv.ρ₁_nonneg i)
     have key := centreOuterHolder (β := β') (n := n) (O := X) (U := U) (U₁ := U₁) (g := g) (A := A) (H := H) (h := fun i ↦ (ρ.narrow σ).factor .large n i * (ρ.narrow σ).ρ₁ i) (l := l) D₀ rfl hU hg hβ' hm hh
-      (fun i hi => (hq.size i hi).2.2) (fun i hi x hx hxi => ⟨hlb x hx i hxi, fun x' hx' => hAdef ▸ hA y hy x hx i hxi x' hx'⟩) (hA' ▸ hEH y hy)
+      (fun i hi => (hq.size i hi).2.2) (fun i hi x hx hxi => ⟨hlb x hx i hxi, fun x' hx' hc => hAdef ▸ hA y hy x hx i hxi x' hx' hc⟩) (hA' ▸ hEH y hy)
     have hform : (F' (y * Complex.I)).A = Form1.cast D₀.size_eq_N0 (AdF1 g (movedForm (C.spacing 0) A (-H))) := by
       change AdF1 h₀ (movedForm (a0 D₀.toSeqDom) (F (y * Complex.I)).A (-(Form1.cast D₀.size_eq_N0 H))) = _
       rw [hA', D₀.a0_toSeqDom]
