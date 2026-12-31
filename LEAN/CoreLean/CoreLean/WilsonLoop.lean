@@ -1167,9 +1167,11 @@ public import CoreLean.WilsonLoop.Core.ExplicitConditionsStep
 public import CoreLean.WilsonLoop.Core.ExplicitConditionsTransport
 public import CoreLean.WilsonLoop.Core.ExplicitCover
 public import CoreLean.WilsonLoop.Core.ExplicitExcess
+public import CoreLean.WilsonLoop.Core.ExplicitFamilyOpen
 public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
 public import CoreLean.WilsonLoop.Core.ExplicitLocal
 public import CoreLean.WilsonLoop.Core.ExplicitMove
+public import CoreLean.WilsonLoop.Core.ExplicitOpen
 public import CoreLean.WilsonLoop.Core.ExplicitRepresentative
 public import CoreLean.WilsonLoop.Core.ExplicitRestrict
 public import CoreLean.WilsonLoop.Core.ExplicitStep
@@ -3499,6 +3501,7 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkFamily
 public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.ThirdLinkLayers
+public import CoreLean.WilsonLoop.Core.ThirdOperationFamily
 public import CoreLean.WilsonLoop.Core.ThirdOuterAverages
 public import CoreLean.WilsonLoop.Core.ThirdOuterBoundary
 public import CoreLean.WilsonLoop.Core.ThirdOuterBox
