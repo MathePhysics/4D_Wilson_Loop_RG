@@ -104,24 +104,26 @@ theorem PairData.move_zero (P : PairData S N) (j : ℕ) (Ω : ℕ → Set (Tor (
   show (⟨j, Ω, X, MovedPlaquette.move P.Ub 0 (SequenceAverages.a0 S), movedSecond S hG P.Ub P.J 0 0, P.U⟩ : PairData S N) = _
   rw [e0, e2]
 
-/-- **The pair of a root with the strict radii at a scale `j ≤ m`** (`prop:membership-background`): a gauge field `U` of the class of the roots, which is regular in the layers of the smaller domains on the
+/-- **The pair of a root with the strict radii at a scale `j ≤ m`** (`prop:membership-background`): a gauge field `U` of the class of the roots, which is regular in the layers with the numbers `reg/16`, and in those of the smaller domains on the
 set `X` with constants of at most `ρ₀/(16C_J)` and has the gauges (E2) there with the radii `θρ₀`, gives with its own current a pair which is joined to real pairs within `𝔈_j(X; θρ)`. -/
 theorem strict_selfRoot_below (hc : G.carrier ≤ G.complexified) (hρ : ρ.IsValid N S.L) {τ : ℕ → ℝ} {m j : ℕ} {Ω Ω' : ℕ → Set (Tor (ellT S.L S.mT))} {X X' : Set (Tor (ellT S.L S.mT))}
     {U : Config N (SequenceAverages.N0 S)} (hr : selfRoot hG S m Ω' X' U ∈ 𝓡) (hb : IsBelow (selfRoot hG S m Ω' X' U).P j Ω X) (hU : ∀ μ x, U μ x ∈ G.carrier)
+    (hUl : IsLayerRegular hG S (fun i => 1 / 16 * ρ.reg i) (selfRoot hG S m Ω' X' U).P)
     (hreg : IsRegularIn hG S τ j Ω X U) (hτ : ∀ l ≤ j, 16 * ρ.CJ * τ l ≤ ρ.ρ₀ l) (hgauge : LayerGauges S G Q.Br Ω j X (fun i => ρ.θ * ρ.ρ₀ i) U) :
     JoinedToReal G (formedSet Q ρ 𝓡 .strict) (⟨j, Ω, X, U, current (aC S) hG U, U⟩, ⟨0, 0, 0, current (aC S) hG U, 0⟩) := by
   have hE := explicit_self (Q := Q) (s := .strict) hc hρ hU hreg hτ
   have hJ := current_mem_lie hG (SequenceAverages.a0 S) hU
   have hform : Formed Q ρ 𝓡 (selfRoot hG S m Ω' X' U) false ⟨j, Ω, X, U, current (aC S) hG U, U⟩ ⟨j, Ω, X, U, current (aC S) hG U, U⟩ := .root hr hb
-  exact .of_real ⟨⟨_, _, _, ⟨hform, ⟨hgauge, 0, 0, 0, _, hE⟩, ⟨0, 0, _, hE⟩⟩, Root.hasBaseForm_zero rfl rfl⟩, hE⟩ (fun μ x => ⟨hU μ x, hJ μ x⟩)
+  exact .of_real ⟨⟨_, _, _, ⟨hform, ⟨hgauge, 0, 0, 0, _, hE⟩, ⟨0, 0, _, hE⟩⟩, Root.hasBaseForm_zero hρ rfl rfl (hUl.restrict hb)⟩, hE⟩ (fun μ x => ⟨hU μ x, hJ μ x⟩)
     ⟨fun _ _ _ => G.zero_mem_lie, fun _ _ _ _ _ => G.zero_mem_lie, fun _ _ => G.zero_mem_lie, fun μ x _ => hJ μ x, fun _ _ _ => G.zero_mem_lie⟩
 
 /-- **The pair of a root with the strict radii** on its own set (`strict_selfRoot_below`). -/
 theorem strict_selfRoot (hc : G.carrier ≤ G.complexified) (hρ : ρ.IsValid N S.L) {τ : ℕ → ℝ} {m : ℕ} {Ω : ℕ → Set (Tor (ellT S.L S.mT))} {X : Set (Tor (ellT S.L S.mT))}
     {U : Config N (SequenceAverages.N0 S)} (hr : selfRoot hG S m Ω X U ∈ 𝓡) (h0 : Ω 0 = univ) (ha : ∀ i < m, Ω (i + 1) ⊆ Ω i) (hU : ∀ μ x, U μ x ∈ G.carrier)
+    (hUl : IsLayerRegular hG S (fun i => 1 / 16 * ρ.reg i) (selfRoot hG S m Ω X U).P)
     (hreg : IsRegularIn hG S τ m Ω X U) (hτ : ∀ l ≤ m, 16 * ρ.CJ * τ l ≤ ρ.ρ₀ l) (hgauge : LayerGauges S G Q.Br Ω m X (fun i => ρ.θ * ρ.ρ₀ i) U) :
     JoinedToReal G (formedSet Q ρ 𝓡 .strict) (⟨m, Ω, X, U, current (aC S) hG U, U⟩, ⟨0, 0, 0, current (aC S) hG U, 0⟩) :=
-  strict_selfRoot_below hc hρ hr ⟨le_rfl, h0, ha, fun _ _ => subset_rfl, subset_rfl⟩ hU hreg hτ hgauge
+  strict_selfRoot_below hc hρ hr ⟨le_rfl, h0, ha, fun _ _ => subset_rfl, subset_rfl⟩ hU hUl hreg hτ hgauge
 
 end CoreLean.WilsonLoop
 

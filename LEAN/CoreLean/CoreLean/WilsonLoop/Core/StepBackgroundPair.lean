@@ -84,20 +84,27 @@ section General
 
 variable {U : Config N (SequenceAverages.N0 Φ.D₀.toSeqDom)}
 
-/-- **A critical configuration on the support is a root** at the scale `n + 1`, on every set whose sites lie in `W⁺`. -/
-theorem selfRoot_of_isLayerCritical (𝒲 : StepWorld Φ) (hc : IsLayerCritical Φ.c.hG (stepLabel T Ω R Λ).toDomainSeq.toSeqDom Φ.αr (n + 1)
+/-- **A critical configuration on the support is a critical field of the step** at the scale `n + 1`, on every set whose sites lie in `W⁺`. -/
+theorem criticalField_of_isLayerCritical (𝒲 : StepWorld Φ) (hc : IsLayerCritical Φ.c.hG (stepLabel T Ω R Λ).toDomainSeq.toSeqDom Φ.αr (n + 1)
       (Site.cast (stepLabel T Ω R Λ).toDomainSeq.size_eq_N0 '' ((stepLabel T Ω R Λ).supportPlus : Set (Site C.size))) U) {X : Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))}
     (hX : ∀ x : Site (SequenceAverages.N0 Φ.D₀.toSeqDom), Φ.D₀.toSeqDom.ef x ∈ X → x ∈ Site.cast (stepLabel T Ω R Λ).toDomainSeq.size_eq_N0 '' ((stepLabel T Ω R Λ).supportPlus : Set (Site C.size))) :
-    selfRoot Φ.c.hG Φ.D₀.toSeqDom (n + 1) (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω X U ∈ Φ.roots := by
+    selfRoot Φ.c.hG Φ.D₀.toSeqDom (n + 1) (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω X U ∈ Φ.criticalFields := by
   have hRM : 4 * C.L ≤ 27 * C.L ^ C.eM := by
     have h2 := 𝒲.block_le
     have h3 : 1 ≤ C.L ^ 𝒲.ν.mc := Nat.one_le_pow _ _ C.L_pos
     have h4 := Nat.mul_le_mul_left (2 * (27 + C.L)) h3
     omega
-  exact criticalRoots_subset_stepRoots _ ⟨n + 1, _, X, _, rfl, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_zero, fun i _ => (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_succ i,
+  exact ⟨n + 1, _, X, _, rfl, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_zero, fun i _ => (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_succ i,
     Or.inr ⟨27, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.one_le_R, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_zero,
       (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_succ, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_top, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.cubes,
       (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.sep, hRM, fun _ _ => subset_rfl, _, ⟨rfl, (stepLabel T Ω R Λ).toDomainSeq, _, rfl, rfl, (stepLabel T Ω R Λ).isWideSupport_supportPlus⟩, hc, hX⟩⟩
+
+/-- A critical configuration on the support is a root at the scale `n + 1`, on every set whose sites lie in `W⁺`. -/
+theorem selfRoot_of_isLayerCritical (𝒲 : StepWorld Φ) (hc : IsLayerCritical Φ.c.hG (stepLabel T Ω R Λ).toDomainSeq.toSeqDom Φ.αr (n + 1)
+      (Site.cast (stepLabel T Ω R Λ).toDomainSeq.size_eq_N0 '' ((stepLabel T Ω R Λ).supportPlus : Set (Site C.size))) U) {X : Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))}
+    (hX : ∀ x : Site (SequenceAverages.N0 Φ.D₀.toSeqDom), Φ.D₀.toSeqDom.ef x ∈ X → x ∈ Site.cast (stepLabel T Ω R Λ).toDomainSeq.size_eq_N0 '' ((stepLabel T Ω R Λ).supportPlus : Set (Site C.size))) :
+    selfRoot Φ.c.hG Φ.D₀.toSeqDom (n + 1) (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω X U ∈ Φ.roots :=
+  Φ.criticalFields_subset_roots (criticalField_of_isLayerCritical 𝒲 hc hX)
 
 /-- **A critical configuration on the support is regular in the layers** on the support `W⁺` of the new label. -/
 theorem isRegularIn_of_isLayerCritical (𝒲 : StepWorld Φ) (hc : IsLayerCritical Φ.c.hG (stepLabel T Ω R Λ).toDomainSeq.toSeqDom Φ.αr (n + 1)
@@ -120,11 +127,12 @@ theorem strict_of_isLayerCritical (𝒲 : StepWorld Φ) (hc : IsLayerCritical Φ
     rw [Φ.D₀.ef_preimage_toTorus] at h1
     exact Set.image_mono (Finset.coe_subset.2 (stepLabel T Ω R Λ).support_subset_supportPlus) h1
   have hr := selfRoot_of_isLayerCritical 𝒲 hc hX
+  have hUl := 𝒲.pn.criticalFields_regular _ (criticalField_of_isLayerCritical 𝒲 hc hX)
   have hreg := 𝒲.pn.roots_regular _ hr
   have hg := 𝒲.pn.gauges (stepLabel T Ω R Λ) (j := n + 1) le_rfl hk (stepLabel T Ω R Λ).support (fun _ _ => rfl) hreg.real
     ((isRegularIn_of_isLayerCritical 𝒲 hc).mono le_rfl (fun _ _ => subset_rfl) inter_subset_right)
   rw [Finset.inter_self] at hg
-  exact ⟨_, _, strict_selfRoot 𝒲.classes.complex 𝒲.classes.valid hr (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_zero (fun i _ => (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_succ i) hreg.real hreg.regular
+  exact ⟨_, _, strict_selfRoot 𝒲.classes.complex 𝒲.classes.valid hr (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_zero (fun i _ => (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_succ i) hreg.real hUl hreg.regular
     (fun l hl => 𝒲.pn.τr_le l (hl.trans hk)) hg, rfl, fun _ _ => rfl, subset_rfl, rfl, rfl, rfl, fun _ _ => rfl⟩
 
 /-- **The pair of a critical configuration on the support at a lower scale** (`prop:membership-background`): at a scale `j ≤ n + 1`, on the part of a set of sites in the support of the new label, the configuration with its own
@@ -145,6 +153,7 @@ theorem strict_below_of_isLayerCritical (𝒲 : StepWorld Φ) (hc : IsLayerCriti
     rw [Φ.D₀.ef_preimage_toTorus] at h1
     exact Set.image_mono (Finset.coe_subset.2 (Finset.inter_subset_right.trans (stepLabel T Ω R Λ).support_subset_supportPlus)) h1
   have hr := selfRoot_of_isLayerCritical 𝒲 hc hX
+  have hUl := 𝒲.pn.criticalFields_regular _ (criticalField_of_isLayerCritical 𝒲 hc hX)
   have hreg := 𝒲.pn.roots_regular _ hr
   have hjk : j ≤ C.k := hj.trans hk
   have hg := 𝒲.pn.gauges (stepLabel T Ω R Λ) hj hjk A (fun _ _ => rfl) hreg.real
@@ -152,7 +161,7 @@ theorem strict_below_of_isLayerCritical (𝒲 : StepWorld Φ) (hc : IsLayerCriti
   have hτ : ∀ l ≤ j, 16 * Φ.ρ.CJ * Φ.τr l ≤ Φ.ρ.ρ₀ l := fun l hl => 𝒲.pn.τr_le l (hl.trans hjk)
   have hregj := hreg.regular.mono (j' := j) hj (fun _ _ => subset_rfl) subset_rfl
   exact ⟨strict_selfRoot_below 𝒲.classes.complex 𝒲.classes.valid hr
-      ⟨hj, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_zero, fun i _ => (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_succ i, fun _ _ => subset_rfl, subset_rfl⟩ hreg.real hregj hτ hg,
+      ⟨hj, (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_zero, fun i _ => (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω_succ i, fun _ _ => subset_rfl, subset_rfl⟩ hreg.real hUl hregj hτ hg,
     fun n' Zs => hasRoom_self 𝒲.classes.complex 𝒲.classes.valid hreg.real hregj hτ n' Zs⟩
 
 end General
@@ -185,6 +194,16 @@ theorem selfRoot_fieldStep (hs : StepFrame.IsSplitSetting Φ.c D f T 𝒲.B t') 
     (hX : ∀ x : Site (SequenceAverages.N0 Φ.D₀.toSeqDom), Φ.D₀.toSeqDom.ef x ∈ X → x ∈ Site.cast (stepLabel T Ω R Λ).toDomainSeq.size_eq_N0 '' ((stepLabel T Ω R Λ).supportPlus : Set (Site C.size))) :
     selfRoot Φ.c.hG Φ.D₀.toSeqDom (n + 1) (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω X ((fieldStep hs.reference y).background.toConfig.cast Φ.D₀.size_eq_N0) ∈ Φ.roots :=
   selfRoot_of_isLayerCritical 𝒲 (isLayerCritical_fieldStep (Λ := Λ) hs ht hf hR hW hε hεb h0 hy) hX
+
+/-- **The background of the step is regular in the layers with room** for the smallest factor. -/
+theorem isLayerRegular_fieldStep (hs : StepFrame.IsSplitSetting Φ.c D f T 𝒲.B t') {hn₀ : n ≤ Φ.D₀.toSeqDom.k} (ht : Φ.IsStepTerm hn₀ Rf D t)
+    (hf : f.StateLocal) (hR : R ⊆ t.label.regionInnerCubes Ω) (hW : (stepLabel T Ω R Λ).supportPlus ⊆ (T.W Ω).sites)
+    (hε : Φ.c.historyTests.newDataConstant T.ε ≤ Φ.c.cubeTest.a₁v) (hεb : Φ.c.historyTests.newDataConstant T.ε ≤ 𝒲.cb) (h0 : n = 0 → Φ.c.historyTests.newDataConstant T.ε ≤ Φ.δd 0)
+    {y : t.stepTermField Φ.c f T Ω R Λ} (hy : HasOldField hs.reference y) {X : Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))}
+    (hX : ∀ x : Site (SequenceAverages.N0 Φ.D₀.toSeqDom), Φ.D₀.toSeqDom.ef x ∈ X → x ∈ Site.cast (stepLabel T Ω R Λ).toDomainSeq.size_eq_N0 '' ((stepLabel T Ω R Λ).supportPlus : Set (Site C.size))) :
+    IsLayerRegular Φ.c.hG Φ.D₀.toSeqDom (fun l => 1 / 16 * Φ.ρ.reg l)
+      (selfRoot Φ.c.hG Φ.D₀.toSeqDom (n + 1) (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω X ((fieldStep hs.reference y).background.toConfig.cast Φ.D₀.size_eq_N0)).P :=
+  𝒲.pn.criticalFields_regular _ (criticalField_of_isLayerCritical 𝒲 (isLayerCritical_fieldStep (Λ := Λ) hs ht hf hR hW hε hεb h0 hy) hX)
 
 /-- **The background of the step is regular in the layers** on the support `W⁺` of the new label. -/
 theorem isRegularIn_fieldStep (hs : StepFrame.IsSplitSetting Φ.c D f T 𝒲.B t') {hn₀ : n ≤ Φ.D₀.toSeqDom.k} (ht : Φ.IsStepTerm hn₀ Rf D t)

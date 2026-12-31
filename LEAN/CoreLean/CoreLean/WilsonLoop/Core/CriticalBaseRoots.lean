@@ -69,7 +69,8 @@ theorem HasSupportMovedMinimiser.exists_isFormedBase_of_isLayerCritical
 
 /-- **A base on a support containing all the sites of a critical root**
 (Core, `lem:layer-base`, `def:evaluation-pairs`(i)). The root can have an arbitrary
-region. At positive order the support also contains the entire first domain. -/
+region. At positive order the support also contains the entire first domain. A root of the second kind,
+which is a base over itself by definition, is one on its own region only. -/
 theorem HasSupportMovedMinimiser.exists_holds_on_support_of_mem_criticalRoots
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) (hL : 3 ≤ L) :
     ∃ c B ϱ : ℝ, 0 < c ∧ 0 ≤ B ∧ ∀ {nb : BaseNumbers}, nb.Kd = Kd → nb.ϱ ≤ ϱ →
@@ -77,17 +78,21 @@ theorem HasSupportMovedMinimiser.exists_holds_on_support_of_mem_criticalRoots
       2 * ((L : ℝ) ^ 2 * a) ≤ nb.ε → B * a ≤ nb.τ →
       ∀ {C : CubeSystem}, C.L = L → ϱ ≤ ((27 * C.L ^ C.eM : ℕ) : ℝ) →
       L * K.R₂ * K.M₁ ≤ C.L ^ C.eM → ∀ {R : ℕ} [NeZero R]
-      (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R) {α : ℕ → ℝ}
-      (q : Root D₀.toSeqDom N), q ∈ criticalRoots hG D₀.toSeqDom α (rootBases K hr hG nb D₀) →
+      (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R) {α reg : ℕ → ℝ}
+      (q : Root D₀.toSeqDom N), q ∈ criticalRoots hG D₀.toSeqDom α (rootBases K hr hG nb reg D₀) →
       (q.P.U ≠ 1 → ∀ l ≤ q.P.j, α l ≤ a) →
+      (rootBases K hr hG nb reg D₀).holds q.P.j q.P.Ω q.P.X q.P.U q.P.U ∨
       ∃ Z : Finset (Site C.size), (∀ x, C.toScales.emb x ∈ q.P.X → x ∈ Z) ∧
         (q.P.U = 1 → Z = Finset.univ) ∧ (1 ≤ q.P.j → q.P.Ω 1 ⊆ C.toScales.toTorus Z) ∧
-        (rootBases K hr hG nb D₀).holds q.P.j q.P.Ω (C.toScales.toTorus Z) q.P.U q.P.U := by
+        (rootBases K hr hG nb reg D₀).holds q.P.j q.P.Ω (C.toScales.toTorus Z) q.P.U q.P.U := by
   obtain ⟨c, B, ϱ, hc, hB, hbase⟩ := hS.exists_isFormedBase_of_isLayerCritical hK hL
   refine ⟨c, B, ϱ, hc, hB, ?_⟩
-  intro nb hKd hϱ hε hη a ha hac hdata hτ C hCL hsize hM R _ D₀ α q hq hbound
+  intro nb hKd hϱ hε hη a ha hac hdata hτ C hCL hsize hM R _ D₀ α reg q hq hbound
   obtain ⟨n, Ω, X, U, rfl, -, -, hq⟩ := hq
   dsimp only [selfRoot] at hbound ⊢
+  rcases or_left_comm.1 hq with ⟨-, h, -⟩ | hq
+  · exact Or.inl h
+  refine Or.inr ?_
   have hm : K.R₂ * K.M₁ ≤ C.L ^ C.eM := by
     rw [mul_assoc] at hM
     exact (Nat.le_mul_of_pos_left _ K.L_pos).trans hM
@@ -106,7 +111,7 @@ theorem HasSupportMovedMinimiser.exists_holds_on_support_of_mem_criticalRoots
       hd.eM₁_le.trans (C.eM_le_mT.trans (Nat.le_add_right _ _))
     let T := DomainSeq.Support.univ D K.eM₁ hi K.R₂
     refine ⟨Finset.univ, fun _ _ ↦ Finset.mem_univ _, fun _ ↦ rfl, ?_,
-      D.Ω, Finset.univ, fun l hl ↦ ?_, Subset.rfl, ?_⟩
+      D.Ω, Finset.univ, fun l hl ↦ Set.inter_subset_left.trans ?_, Subset.rfl, ?_⟩
     · intro _
       rw [Scales.toTorus_univ]
       exact subset_univ _
@@ -115,7 +120,7 @@ theorem HasSupportMovedMinimiser.exists_holds_on_support_of_mem_criticalRoots
       exact subset_univ _
     · rw [Config.cast_one]
       refine hbase hKd hϱ hε hη ha hac hdata hτ C.two_le_mT hd hsize hM le_rfl T
-        (α := fun _ ↦ 0) ?_ (fun _ _ ↦ ha)
+        (α := fun _ ↦ 0) ?_ (fun _ _ ↦ ha) |>.1
       rw [Config.cast_one]
       refine ⟨hn, T.supportCollar hd.two_le_R₂_mul, fun _ _ ↦ G.carrier.one_mem,
         fun l _ μ ν x _ ↦ ?_, baseOne_critical _ _ _⟩
@@ -131,14 +136,15 @@ theorem HasSupportMovedMinimiser.exists_holds_on_support_of_mem_criticalRoots
     rw [pow_succ]
     exact Nat.mul_le_mul_right _ (by simpa only [MinimiserConstants.M₁_def, hCL] using hm)
   obtain ⟨T, ht⟩ := hwide K.eM₁ K.R₂ hi (hd.eM₁_le.trans (Nat.le_succ _)) hwidth
-  refine ⟨T.sites, ?_, fun heq ↦ (hU heq).elim, ?_, D.Ω, T.sites, hΩ, Subset.rfl, ?_⟩
+  refine ⟨T.sites, ?_, fun heq ↦ (hU heq).elim, ?_, D.Ω, T.sites,
+    fun l hl ↦ Set.inter_subset_left.trans (hΩ l hl), Subset.rfl, ?_⟩
   · intro y hy
     rw [ht]
     have hy' : D₀.toSeqDom.ef (y.cast D₀.size_eq_N0) ∈ X := by
       rwa [D₀.ef_eq_emb, Site.cast_symm_cast]
     exact Site.cast_mem_image_cast.1 (hX _ hy')
   · exact fun h₁ ↦ (hΩ 1 h₁).trans (Scales.toTorus_mono T.Ω_one_subset)
-  · refine hbase hKd hϱ hε hη ha hac hdata hτ C.two_le_mT hd hsize hM le_rfl T ?_ hα
+  · refine hbase hKd hϱ hε hη ha hac hdata hτ C.two_le_mT hd hsize hM le_rfl T ?_ hα |>.1
     rw [ht, Config.cast_cast]
     exact hcrit
 
@@ -155,18 +161,19 @@ theorem HasSupportMovedMinimiser.exists_holds_of_mem_criticalRoots
       2 * ((L : ℝ) ^ 2 * a) ≤ nb.ε → B * a ≤ nb.τ →
       ∀ {C : CubeSystem}, C.L = L → ϱ ≤ ((27 * C.L ^ C.eM : ℕ) : ℝ) →
       L * K.R₂ * K.M₁ ≤ C.L ^ C.eM → ∀ {R : ℕ} [NeZero R]
-      (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R) {α : ℕ → ℝ}
-      (q : Root D₀.toSeqDom N), q ∈ criticalRoots hG D₀.toSeqDom α (rootBases K hr hG nb D₀) →
+      (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R) {α reg : ℕ → ℝ}
+      (q : Root D₀.toSeqDom N), q ∈ criticalRoots hG D₀.toSeqDom α (rootBases K hr hG nb reg D₀) →
       (q.P.U ≠ 1 → (∀ l ≤ q.P.j, α l ≤ a) ∧
         ((∃ X : Finset (Site C.size), q.P.X = C.toScales.toTorus X) ∨
           (1 ≤ q.P.j ∧ q.P.X ⊆ q.P.Ω 1))) →
-      (rootBases K hr hG nb D₀).holds q.P.j q.P.Ω q.P.X q.P.U q.P.U := by
+      (rootBases K hr hG nb reg D₀).holds q.P.j q.P.Ω q.P.X q.P.U q.P.U := by
   obtain ⟨c, B, ϱ, hc, hB, H⟩ := hS.exists_holds_on_support_of_mem_criticalRoots hK hL
   refine ⟨c, B, ϱ, hc, hB, ?_⟩
-  intro nb hKd hϱ hε hη a ha hac hdata hτ C hCL hsize hM R _ D₀ α q hq hterm
-  obtain ⟨Z, hz, h1, hΩ, hb⟩ := H hKd hϱ hε hη ha hac hdata hτ hCL hsize hM D₀ q hq
+  intro nb hKd hϱ hε hη a ha hac hdata hτ C hCL hsize hM R _ D₀ α reg q hq hterm
+  obtain h | ⟨Z, hz, h1, hΩ, hb⟩ := H hKd hϱ hε hη ha hac hdata hτ hCL hsize hM D₀ q hq
     (fun h ↦ (hterm h).1)
-  refine (rootBases K hr hG nb D₀).mono hb le_rfl (fun _ _ ↦ Subset.rfl) ?_
+  · exact h
+  refine (rootBases K hr hG nb reg D₀).mono hb le_rfl (fun _ _ ↦ Subset.rfl) ?_
   by_cases hU : q.P.U = 1
   · rw [h1 hU, Scales.toTorus_univ]
     exact subset_univ _

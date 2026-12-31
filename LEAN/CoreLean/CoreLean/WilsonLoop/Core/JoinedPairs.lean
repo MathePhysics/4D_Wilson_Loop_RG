@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BaseFormBounds
 public import CoreLean.WilsonLoop.Core.Formations
 public import CoreLean.WilsonLoop.Core.RealForms
 
@@ -379,31 +380,19 @@ theorem JoinedToReal.move_explicit {𝔓 𝔓' : Set (PairData S N × BaseForms 
 
 /-! ### The sets of the constructions -/
 
-/-- **The form of the base of a pair** (`def:evaluation-pairs`): the base of the root `r` is `e^{ia₀𝐒}U` on the bonds of the domain of the pair, with the form `𝐒` which the pair carries, and `a₀‖𝐒‖ ≤ 1/8`, so that `𝐒` is determined by the base. -/
-def Root.HasBaseForm (r : Root S N) (p : PairData S N × BaseForms N S) : Prop :=
-  ∀ μ, ∀ x ∈ bondsOf (fineSet S p.1.X) μ, r.W μ x = expMul (aC S) p.2.base p.1.U μ x ∧ SequenceAverages.a0 S * ‖p.2.base μ x‖ ≤ 1 / 8
-
-omit [NeZero N] in
-/-- The equation for the base passes to every pair on a smaller domain with the same gauge field, the same form of the base, and a root with the same base. -/
-theorem Root.HasBaseForm.mono {r r' : Root S N} {p p' : PairData S N × BaseForms N S} (h : r.HasBaseForm p) (hW : r'.W = r.W) (hX : p'.1.X ⊆ p.1.X) (hU : p'.1.U = p.1.U)
-    (hB : p'.2.base = p.2.base) : r'.HasBaseForm p' := fun μ x hx => by
-  rw [hW, hU, hB]
-  exact h μ x ⟨hX hx.1, hX hx.2⟩
-
-omit [NeZero N] in
-/-- A root whose base is the gauge field has the form zero. -/
-theorem Root.hasBaseForm_zero {r : Root S N} {p : PairData S N × BaseForms N S} (hW : r.W = p.1.U) (hB : p.2.base = 0) : r.HasBaseForm p := fun μ x _ => by
-  rw [hW, hB, expMul_zero']
-  exact ⟨rfl, by simp only [Pi.zero_apply, norm_zero, mul_zero]; norm_num⟩
-
 /-- **The sets `𝔈_j(X; θρ)` and `𝔈_j(X; ρ)` with the forms of the explicit conditions.** -/
 def formedSet (Q : PairSetting hG S) (ρ : StepRadii) (𝓡 : Set (Root S N)) (s : PairSize) : Set (PairData S N × BaseForms N S) :=
-  {p | (∃ r tw R, Formed.InSet Q ρ 𝓡 s r tw p.1 R ∧ r.HasBaseForm p) ∧
+  {p | (∃ r tw R, Formed.InSet Q ρ 𝓡 s r tw p.1 R ∧ r.HasBaseForm Q.βd ρ s hG p) ∧
     ExplicitConditions S G Q.βd p.1.Ω p.1.j p.1.X (ρ.factor s p.1.j) ρ.ρ₀ ρ.ρ₁ ρ.CJ p.1.Ub p.1.J p.1.U p.2.A p.2.K p.2.ψ p.2.p}
 
 /-- **A pair is joined to real pairs** within `𝔈_j(X; θρ)` or `𝔈_j(X; ρ)`, with some forms of the explicit conditions. -/
 def PairData.IsJoined (Q : PairSetting hG S) (ρ : StepRadii) (𝓡 : Set (Root S N)) (s : PairSize) (P : PairData S N) : Prop :=
   ∃ F, JoinedToReal G (formedSet Q ρ 𝓡 s) (P, F)
+
+omit [NeZero N] in
+/-- The domains of a separated sequence decrease. -/
+theorem PairData.IsSeparated.anti {P : PairData S N} (h : P.IsSeparated) : ∀ i < P.j, P.Ω (i + 1) ⊆ P.Ω i := fun i hi y hy =>
+  h.sep i hi y hy y (by rw [dist_self]; exact mul_nonneg (by norm_num) (Lattices.sp_pos (k := S.k) S.Lpos _).le)
 
 /-- **`lem:step-pairs`(i) for joined pairs**: a move leads from the pairs of `𝔈_{n+1}(·; ρ)` to those of `𝔈_j(X; θρ)`. -/
 theorem JoinedToReal.move_formedSet {Q : PairSetting hG S} {ρ : StepRadii} {𝓡 : Set (Root S N)} {p : PairData S N × BaseForms N S}
@@ -420,7 +409,7 @@ theorem JoinedToReal.move_formedSet {Q : PairSetting hG S} {ρ : StepRadii} {�
   have hj' : p'.1.j = n + 1 := e1.trans hPj
   have hb' : IsBelow p'.1 j Ω X := ⟨hb.scale.trans_eq e1.symm, hb.zero, hb.anti, by rw [e2]; exact hb.seq, by rw [e3]; exact hb.set⟩
   rw [← e4] at hB hE2
-  refine ⟨⟨r, false, _, hP'.1.move hc hL hM hρ hsep' hn hj' hjn hb' hE2 hB, hP'.2.mono rfl hb'.set rfl rfl⟩, ?_⟩
+  refine ⟨⟨r, false, _, hP'.1.move hc hL hM hρ hsep' hn hj' hjn hb' hE2 hB, hP'.2.lower Q.βd_pos.le hL hρ hsep'.zero hsep'.anti (lt_of_le_of_lt hjn (hj'.symm ▸ Nat.lt_succ_self n)) hb'.seq hb'.set rfl rfl rfl⟩, ?_⟩
   rw [hj'] at hq
   have h5 := explicitConditions_step hG hc Q hL hM (Nat.le_of_succ_le hn) hjn hsep'.zero hb.zero (fun i hi => hsep'.sep i (by omega)) hb'.seq hb'.set hρ.half_le
     hρ.lt_one.le hρ.β_nonneg hρ.β_le hρ.ρ₀_nonneg hρ.ρ₁_nonneg hρ.growth₀ hρ.growth₁ le_rfl hρ.one_le_CJ hρ.one_le_Cα hρ.c_nonneg hρ.ρ₀_le

@@ -116,7 +116,7 @@ structure RegionFacts [ConnectedSpace G.carrier] {Z : RegionAction S} (Y : Regio
   uncut : ∃ Cu cu : ℝ, UncutTermsHold.{0, 0} S.hG S.K S.eMc Cu cu D S.𝔫.F C.eM S.𝔫.mw S.𝔫.γ S.𝔫.CD κ T.K₂ Y.Crr Y.cR Y.β T.ch Y.c₂ γ hγ
   radii : ∀ n < C.k, ∀ {A : ℝ}, A = s.α₀ (n + 1) + s.α₁ (n + 1) → (0 < Y.k₁ * A ∧ 0 < A ∧ Y.k₁ * A ≤ Y.k₃ * A) ∧
     (0 ≤ 5 / 4 * s.turnRadius C.k T.cθ (n + 1) ∧ 5 / 4 * s.turnRadius C.k T.cθ (n + 1) < s.turnRadius C.k (2 * T.cθ) (n + 1) ∧ ∀ m, 1 ≤ m → m ≤ n + 1 → s.turnRadius C.k T.cθ m ≤ 5 / 4 * s.turnRadius C.k T.cθ (n + 1)) ∧
-    (∀ l ≤ n + 1, T.Kτ * T.Kα * s.ε l ≤ Y.k₁ * A ∧ s.α₁ l / T.f ≤ A ∧ s.α₀ l / T.f / T.CJ ≤ Y.k₃ * A) ∧ Y.k₁ * A + (2 * A + A) + (Y.k₃ * A + A) ≤ Y.a
+    (∀ l ≤ n + 1, T.cr * (s.α₀ l / T.f) ≤ Y.k₁ * A ∧ s.α₁ l / T.f ≤ A ∧ s.α₀ l / T.f / T.CJ ≤ Y.k₃ * A) ∧ Y.k₁ * A + (2 * A + A) + (Y.k₃ * A + A) ≤ Y.a
   move : ∀ (op : ℕ → ROperationParams) (s₀ : ℝ), ∀ n < C.k, ∀ S' : SeqDom, S'.L = C.L →
     StepMoveNums (T.consts s hα op s₀) n Z.c₀ Z.C₀ (2 * Y.ct * s.α₀ n) (nearFactor S' n S.F
         (4 * Label.reach C n)) fun m => T.cmv * s.α₀ (min m C.k)
@@ -192,7 +192,7 @@ theorem exists_stepWorld_of_facts [ConnectedSpace G.carrier] {Z : RegionAction S
       spaces := fun j Ω Ω' h h1 Y a₀ a₁ => layerPairSpace_subset_of_eq (pd S) h h1 Y a₀ a₁
       R24 := fun i hi => (by norm_num : 24 ≤ 50).trans (T.Rm_ge.trans (hF.R_ge i hi))
       classes := T.hasClass hF hα 𝓕 ℓr _ hsize
-      mB := S.mB, RB := 21 * S.R₀.L, r₀R := S.r₀R, γR := S.γR, c₅ := S.c₅, cdl := S.cdl, Crm := S.Crm, newR := S.newR, γR_le := S.γR_le, αR := fun l => T.Kτ * (T.Kα * s.ε (min l C.k))
+      mB := S.mB, RB := 21 * S.R₀.L, r₀R := S.r₀R, γR := S.γR, c₅ := S.c₅, cdl := S.cdl, Crm := S.Crm, newR := S.newR, γR_le := S.γR_le, αR := (T.rad s).reg
       regularRoots := (T.roots_spec hF hα 𝓕 ℓr _).1, pairs_of := fun j hj _ X q hq => by
         have h1 := (hF.le j hj).2.2.2.1
         have h2 := (hF.le j hj).2.2.2.2
@@ -347,8 +347,8 @@ theorem exists_stepWorld_of_facts [ConnectedSpace G.carrier] {Z : RegionAction S
               Crr_ge := le_trans (Real.exp_le_exp.2 (by linarith only [])) Y.Crr_ge
               θ₀_nonneg := r4, θ₀_lt := r5, ε_pos := r2, rotation_le := fun m h1 _ h2 => r6 m h1 h2
               τr_le := fun l hl => by
-                show T.Kτ * (T.Kα * s.ε (min l C.k)) ≤ _
-                rw [min_eq_left (hl.trans hk), ← mul_assoc]; exact (r7 l hl).1
+                show T.cr * (s.α₀ (min l C.k) / T.f) ≤ _
+                rw [min_eq_left (hl.trans hk)]; exact (r7 l hl).1
               ρ₁_le := fun l hl => by
                 show s.α₁ (min l C.k) / T.f ≤ _
                 rw [min_eq_left (hl.trans hk)]; exact (r7 l hl).2.1

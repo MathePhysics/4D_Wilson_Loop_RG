@@ -283,7 +283,7 @@ theorem JoinedToReal.move_deep (hComplex : G.carrier ≤ G.complexified) (hL : 2
     hρ.growth₀ hρ.growth₁ le_rfl hρ.one_le_CJ hρ.one_le_Cα hρ.c_nonneg hρ.ρ₀_le (hρ.step.trans_eq (sub_zero _).symm) hρ.small hq hB.form_mem hB.form
     hB.fun_mem hB.fun_sup hB.fun_holder
   simp only [zero_mul, sub_zero] at h5
-  exact ⟨⟨r, false, _, h1, hBf.mono rfl hX' rfl rfl⟩, (h2.mono hρ (.inr rfl) h1.label.1 h1.label.2).1, h5.mono Q.βd_pos.le h1.label.1 h1.label.2
+  exact ⟨⟨r, false, _, h1, (hBf.lower (p' := (p'.1.move hG m p'.1.Ω X B φ, p'.2.move hG p'.1.Ub p'.1.U B φ)) Q.βd_pos.le hL hρ hF.label.1 hF.label.2 hm' (fun _ _ => subset_rfl) hX' rfl rfl rfl).large Q.βd_pos.le hρ h1.label.1 h1.label.2⟩, (h2.mono hρ (.inr rfl) h1.label.1 h1.label.2).1, h5.mono Q.βd_pos.le h1.label.1 h1.label.2
     (fun i _ => hρ.le_large .strict m i) hρ.ρ₀_nonneg hρ.ρ₁_nonneg hCJ, h3, ⟨hp'.separated.zero, fun i hi => hp'.separated.sep i (hi.trans hm')⟩, rfl, rfl⟩
 
 end Move

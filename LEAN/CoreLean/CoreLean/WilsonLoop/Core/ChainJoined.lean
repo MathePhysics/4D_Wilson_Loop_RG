@@ -9,7 +9,7 @@ public import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 Core, `def:evaluation-pairs`(ii), `lem:real-point`, `prop:chain-membership`(iii): the configuration of a chain at a complex pair, with its own current, is a pair over the critical gauge field of the
 chain at the real point, and the configuration is its own base, whose form is the form of the pair. The chain is holomorphic along the family which joins its argument to a real one, so that the explicit conditions along this family are all that has to be proved.
 
-* `ExplicitConditions.hasBaseForm`: the first form of the explicit conditions is the form of the base, if the pair is its own base.
+* `ExplicitConditions.isBaseForm`: the first form of the explicit conditions is the form of the base, if the pair is its own base.
 * `PairData.isJoined_of_family`: **a holomorphic family of configurations over one critical gauge field gives a pair which is joined to real pairs**.
 * `StepFrame.isReadPair_of_family`: the condition `StepFrame.IsReadPair` for the terms which read the configuration.
 -/
@@ -29,13 +29,16 @@ open Cubes CubeGrid CoreTerm
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 
-/-- **A pair which is its own base has the form of the explicit conditions as the form of the base**: `W₀ = 𝐔 = e^{ia₀𝐀}U`, and `a₀‖𝐀‖ ≤ 1/8` by the bound of the form in the layers. -/
-theorem ExplicitConditions.hasBaseForm {S : SeqDom} {ρ : StepRadii} (hρ : ρ.IsValid N S.L) {βd : ℝ} {s : PairSize} {j : ℕ} {Ω : ℕ → Set (Tor (ellT S.L S.mT))} {X : Set (Tor (ellT S.L S.mT))}
-    {r : Root S N} {p : PairData S N × BaseForms N S} {J A : Form1 N (SequenceAverages.N0 S)} {K : Form2 N (SequenceAverages.N0 S)} {ψ : Form0 N (SequenceAverages.N0 S)} {q : Form1 N (SequenceAverages.N0 S)} (h0 : Ω 0 = univ)
-    (h : ExplicitConditions S G βd Ω j X (ρ.factor s j) ρ.ρ₀ ρ.ρ₁ ρ.CJ r.W J p.1.U A K ψ q) (hX : p.1.X = X) (hA : p.2.base = A) : r.HasBaseForm p := fun μ x hx => by
-  rw [hX] at hx
-  rw [hA]
-  refine ⟨h.rep μ x hx, ?_⟩
+/-- **A pair which is its own base has the form of the explicit conditions as the form of the base**: `W₀ = 𝐔 = e^{ia₀𝐀}U`. The bounds of the values and of the first differences are those of the explicit conditions; the Hölder bound of the first differences is a condition of its own. -/
+theorem ExplicitConditions.isBaseForm {S : SeqDom} {ρ₀ ρ₁ d : ℕ → ℝ} {CJ βd β : ℝ} {j : ℕ} {Ω : ℕ → Set (Tor (ellT S.L S.mT))} {X : Set (Tor (ellT S.L S.mT))} {W U : Config N (SequenceAverages.N0 S)}
+    {J A : Form1 N (SequenceAverages.N0 S)} {K : Form2 N (SequenceAverages.N0 S)} {ψ : Form0 N (SequenceAverages.N0 S)} {q : Form1 N (SequenceAverages.N0 S)}
+    (h : ExplicitConditions S G βd Ω j X d ρ₀ ρ₁ CJ W J U A K ψ q) (hH : HasHolderBound S β Ω j X (fun i => d i * ρ₁ i) U A) : IsBaseForm G β Ω j X (fun i => d i * ρ₁ i) W U A :=
+  ⟨h.rep, h.form_mem, h.form_sup, h.form_grad, hH⟩
+
+/-- **The form of the explicit conditions is small**: `a₀‖𝐀‖ ≤ 1/8` by the bound of the form in the layers, so that it is determined by the configuration. -/
+theorem ExplicitConditions.a0_form_le {S : SeqDom} {ρ : StepRadii} (hρ : ρ.IsValid N S.L) {βd : ℝ} {s : PairSize} {j : ℕ} {Ω : ℕ → Set (Tor (ellT S.L S.mT))} {X : Set (Tor (ellT S.L S.mT))}
+    {W U : Config N (SequenceAverages.N0 S)} {J A : Form1 N (SequenceAverages.N0 S)} {K : Form2 N (SequenceAverages.N0 S)} {ψ : Form0 N (SequenceAverages.N0 S)} {q : Form1 N (SequenceAverages.N0 S)} (h0 : Ω 0 = univ)
+    (h : ExplicitConditions S G βd Ω j X (ρ.factor s j) ρ.ρ₀ ρ.ρ₁ ρ.CJ W J U A K ψ q) {μ : Fin 4} {x : Site (SequenceAverages.N0 S)} (hx : x ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet S X) μ) : SequenceAverages.a0 S * ‖A μ x‖ ≤ 1 / 8 := by
   obtain ⟨i, hi, -⟩ := exists_inLayer h0 j x
   have hd : ρ.factor s j i ≤ 1 := by
     have hθ : 0 ≤ ρ.θ := by linarith only [hρ.half_le]
@@ -50,15 +53,16 @@ theorem ExplicitConditions.hasBaseForm {S : SeqDom} {ρ : StepRadii} (hρ : ρ.I
   exact (mul_le_mul_of_nonneg_right (a0_le_sp i) (norm_nonneg _)).trans ((h.form_sup i x hi μ hx).trans ((mul_le_of_le_one_left (hρ.ρ₁_nonneg i) hd).trans hρ₁))
 
 /-- **The pair of a chain is joined to real pairs** (`def:evaluation-pairs`(ii)): the configurations `W_z`, holomorphic along the segment from `-i` to `i` and real near `0`, with their own currents and
-with forms which satisfy the explicit conditions of the size `s` over one gauge field `U`, critical for a sequence of domains which contains the label, if every `W_z` on the segment satisfies the condition on a base. -/
+with forms which satisfy the explicit conditions of the size `s` over one gauge field `U`, critical for a sequence of domains which contains the label, if every `W_z` on the segment satisfies the condition on a base, the first differences of its form have the Hölder bound of a base, and `U` is regular in the layers with the factors of the size `s`. -/
 theorem PairData.isJoined_of_family {S : SeqDom} {hG : G.LieInput} {Q : PairSetting hG S} {ρ : StepRadii} {α : ℕ → ℝ}
     (𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S))) (hComplex : G.carrier ≤ G.complexified) (hρ : ρ.IsValid N S.L) {s : PairSize} {j : ℕ}
     {Ω : ℕ → Set (Tor (ellT S.L S.mT))} {X : Set (Tor (ellT S.L S.mT))} {U : Config N (SequenceAverages.N0 S)} (hU : selfRoot hG S j Ω X U ∈ criticalRoots hG S α 𝔅) (h0 : Ω 0 = univ)
-    (hanti : ∀ i < j, Ω (i + 1) ⊆ Ω i) (hg : LayerGauges S G Q.Br Ω j X (fun i => ρ.gaugeFactor s * ρ.ρ₀ i) U) {W : ℂ → Config N (SequenceAverages.N0 S)} {F : ℂ → BaseForms N S}
+    (hanti : ∀ i < j, Ω (i + 1) ⊆ Ω i) (hUl : IsLayerRegular hG S (fun i => ρ.factor s j i * ρ.reg i) (selfRoot hG S j Ω X U).P) (hg : LayerGauges S G Q.Br Ω j X (fun i => ρ.gaugeFactor s * ρ.ρ₀ i) U) {W : ℂ → Config N (SequenceAverages.N0 S)} {F : ℂ → BaseForms N S}
     (hW : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ μ x, AnalyticAt ℂ (fun z => (W z μ x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) (hF : ∀ y ∈ Icc (-1 : ℝ) 1, FormsAnalyticAt X F (y * Complex.I))
     (hreal : ∀ᶠ r : ℝ in 𝓝 0, (∀ μ x, W r μ x ∈ G.carrier) ∧ FormsReal G X (F r))
     (hE : ∀ y ∈ Icc (-1 : ℝ) 1, ExplicitConditions S G Q.βd Ω j X (ρ.factor s j) ρ.ρ₀ ρ.ρ₁ ρ.CJ (W (y * Complex.I)) (current (aC S) hG (W (y * Complex.I))) U (F (y * Complex.I)).A (F (y * Complex.I)).K
       (F (y * Complex.I)).ψ (F (y * Complex.I)).p)
+    (hH : ∀ y ∈ Icc (-1 : ℝ) 1, HasHolderBound S ((1 + Q.βd) / 2) Ω j X (fun i => ρ.factor s j i * ρ.ρ₁ i) U (F (y * Complex.I)).A)
     (h𝔅 : ∀ y ∈ Icc (-1 : ℝ) 1, 𝔅.holds j Ω X U (W (y * Complex.I))) :
     PairData.IsJoined Q ρ (stepRoots hG S α 𝔅) s ⟨j, Ω, X, W Complex.I, current (aC S) hG (W Complex.I), U⟩ := by
   refine ⟨⟨(F Complex.I).A, (F Complex.I).K, (F Complex.I).ψ, (F Complex.I).p, (F Complex.I).A⟩, fun z => ⟨j, Ω, X, W z, current (aC S) hG (W z), U⟩,
@@ -70,20 +74,21 @@ theorem PairData.isJoined_of_family {S : SeqDom} {hG : G.LieInput} {Q : PairSett
     let r : Root S N := ⟨⟨j, Ω, X, W (y * Complex.I), current (aC S) hG (W (y * Complex.I)), U⟩, W (y * Complex.I), ⟨j, Ω, X, U, current (aC S) hG U, U⟩, U⟩
     have hr : r ∈ stepRoots hG S α 𝔅 := ⟨hU, rfl, rfl, fun _ _ _ => rfl, .inr (h𝔅 y hy)⟩
     have hx : r.P.IsExplicit Q ρ s := ⟨hg, _, _, _, _, hE y hy⟩
-    exact ⟨⟨r, false, r.R, ⟨.root hr ⟨le_rfl, h0, hanti, fun _ _ => subset_rfl, subset_rfl⟩, hx, baseCurrent_of_explicit hComplex hρ hx fun _ _ _ => rfl⟩, ExplicitConditions.hasBaseForm hρ h0 (hE y hy) rfl rfl⟩, hE y hy⟩
+    exact ⟨⟨r, false, r.R, ⟨.root hr ⟨le_rfl, h0, hanti, fun _ _ => subset_rfl, subset_rfl⟩, hx, baseCurrent_of_explicit hComplex hρ hx fun _ _ _ => rfl⟩, ⟨(hE y hy).isBaseForm (hH y hy), hUl.below le_rfl (fun _ _ => subset_rfl) subset_rfl rfl fun _ _ => le_rfl⟩⟩, hE y hy⟩
 
 variable [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ}
 
 /-- The conditions on the supports and the bases of the roots of a step. -/
 abbrev StepFrame.bases (Φ : StepFrame C G) : RootBases (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT)) (Site (SequenceAverages.N0 Φ.D₀.toSeqDom)) (Config N (SequenceAverages.N0 Φ.D₀.toSeqDom)) :=
-  rootBases Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.nb Φ.D₀
+  rootBases Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.nb Φ.ρ.reg Φ.D₀
 
-/-- **The configuration of a chain is read by a term** whose set is `X`: the reduction of `prop:chain-membership`(iii) to the explicit conditions along the family, the regularity of the gauge field near
-`X`, and the room near the anchors. The gauges (E2) follow from the regularity. -/
+/-- **The configuration of a chain is read by a term** whose set is `X`: the reduction of `prop:chain-membership`(iii) to the explicit conditions and the Hölder bound of the form along the family, the regularity of the gauge field near
+`X` and in the layers, and the room near the anchors. The gauges (E2) follow from the regularity. -/
 theorem StepFrame.isReadPair_of_family {Φ : StepFrame C G} (hΦ : Φ.HasClass) (hn : StepPairNums Φ) {ℓ : Label C n} {s : PairSize} {𝒬 : Finset (ℕ × Finset (Site C.size))} {j : ℕ} (hj : j ≤ n)
     (hjk : j ≤ Φ.D₀.toSeqDom.k) {X : Finset (Site C.size)} {Ω : ℕ → Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))} (hΩ : ∀ l, Ω l = C.toScales.toTorus (ℓ.Ω l))
     {Y : Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))} (hY : Y = C.toScales.toTorus (X ∩ ℓ.support)) {U : Config N (SequenceAverages.N0 Φ.D₀.toSeqDom)}
-    (hU : selfRoot Φ.c.hG Φ.D₀.toSeqDom j Ω Y U ∈ criticalRoots Φ.c.hG Φ.D₀.toSeqDom Φ.αr Φ.bases) (hUr : ∀ μ x, U μ x ∈ G.carrier)
+    (hU : selfRoot Φ.c.hG Φ.D₀.toSeqDom j Ω Y U ∈ criticalRoots Φ.c.hG Φ.D₀.toSeqDom Φ.αr Φ.bases)
+    (hUl : IsLayerRegular Φ.c.hG Φ.D₀.toSeqDom (fun i => Φ.ρ.factor s j i * Φ.ρ.reg i) (selfRoot Φ.c.hG Φ.D₀.toSeqDom j Ω Y U).P)
     (hreg : IsRegularIn Φ.c.hG Φ.D₀.toSeqDom Φ.τr j Ω
       (extSet Φ.D₀.toSeqDom (C.toScales.toTorus X) (24 * ((Φ.D₀.toSeqDom.L : ℝ) ^ Φ.D₀.toSeqDom.mM * sp Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.k j)) ∩
         latSupport Φ.D₀.toSeqDom (Site.cast Φ.D₀.size_eq_N0 '' (ℓ.supportPlus : Set (Site C.size)))) U)
@@ -92,17 +97,18 @@ theorem StepFrame.isReadPair_of_family {Φ : StepFrame C G} (hΦ : Φ.HasClass) 
     (hreal : ∀ᶠ r : ℝ in 𝓝 0, (∀ μ x, W r μ x ∈ G.carrier) ∧ FormsReal G Y (F r))
     (hE : ∀ y ∈ Icc (-1 : ℝ) 1, ExplicitConditions Φ.D₀.toSeqDom G Φ.Q₀.βd Ω j Y (Φ.ρ.factor s j) Φ.ρ.ρ₀ Φ.ρ.ρ₁ Φ.ρ.CJ (W (y * Complex.I)) (current (aC Φ.D₀.toSeqDom) Φ.c.hG (W (y * Complex.I))) U
       (F (y * Complex.I)).A (F (y * Complex.I)).K (F (y * Complex.I)).ψ (F (y * Complex.I)).p)
+    (hH : ∀ y ∈ Icc (-1 : ℝ) 1, HasHolderBound Φ.D₀.toSeqDom ((1 + Φ.Q₀.βd) / 2) Ω j Y (fun i => Φ.ρ.factor s j i * Φ.ρ.ρ₁ i) U (F (y * Complex.I)).A)
     (h𝔅 : ∀ y ∈ Icc (-1 : ℝ) 1, Φ.bases.holds j Ω Y U (W (y * Complex.I)))
     (hroom : (⟨j, Ω, Y, W Complex.I, current (aC Φ.D₀.toSeqDom) Φ.c.hG (W Complex.I), U⟩ : PairData Φ.D₀.toSeqDom N).HasRoom Φ.Q₀ Φ.ρ n (Φ.ρ.θ * Φ.ρ.β / 8) {z | ∃ q ∈ 𝒬, z ∈ anchorSites Φ.D₀ Φ.Da q})
     {R : Config N C.size} (hR : ∀ μ x, W Complex.I μ (x.cast Φ.D₀.size_eq_N0) = R μ x) : Φ.IsReadPair ℓ s 𝒬 j X R := by
   have hg : LayerGauges Φ.D₀.toSeqDom G Φ.Q₀.Br Ω j Y (fun i => Φ.ρ.gaugeFactor s * Φ.ρ.ρ₀ i) U := by
     rw [hY]
-    exact (hn.gauges ℓ hj hjk X (fun l _ => hΩ l) hUr hreg).mono_radii (zero_le_one.trans Φ.Q₀.one_le_Br) fun i _ => mul_le_mul_of_nonneg_right (by cases s with
+    exact (hn.gauges ℓ hj hjk X (fun l _ => hΩ l) hUl.real hreg).mono_radii (zero_le_one.trans Φ.Q₀.one_le_Br) fun i _ => mul_le_mul_of_nonneg_right (by cases s with
       | strict => exact le_rfl
       | large => exact hΦ.valid.lt_one.le) (hΦ.valid.ρ₀_nonneg i)
   have h0 : Ω 0 = univ := (hΩ 0).trans ℓ.toDomainSeq.toSeqDom.Ω_zero
   have h1 : ∀ i < j, Ω (i + 1) ⊆ Ω i := fun i _ => ((hΩ (i + 1)).trans_subset (ℓ.toDomainSeq.toSeqDom.Ω_succ i)).trans_eq (hΩ i).symm
-  have hJ := PairData.isJoined_of_family Φ.bases (Q := Φ.Q₀) (ρ := Φ.ρ) (α := Φ.αr) (s := s) hΦ.complex hΦ.valid hU h0 h1 hg hW hF hreal hE h𝔅
+  have hJ := PairData.isJoined_of_family Φ.bases (Q := Φ.Q₀) (ρ := Φ.ρ) (α := Φ.αr) (s := s) hΦ.complex hΦ.valid hU h0 h1 hUl hg hW hF hreal hE hH h𝔅
   have e : W Complex.I = R.cast Φ.D₀.size_eq_N0 := funext fun μ => funext fun x => by
     have h1 := hR μ (x.cast Φ.D₀.size_eq_N0.symm)
     have h2 := Config.cast_apply_cast Φ.D₀.size_eq_N0 R μ (x.cast Φ.D₀.size_eq_N0.symm)

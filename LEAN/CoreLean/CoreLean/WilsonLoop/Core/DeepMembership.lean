@@ -99,6 +99,34 @@ theorem DeepFormed.label (h : DeepFormed Q ρ r₀ r₁ c 𝓡 𝓡₀ r tw P R)
   cases h with
   | root _ hb | third _ hb | moved _ _ _ _ _ hb _ | free _ _ _ _ hb _ | movedThird _ _ hb _ => exact ⟨hb.zero, hb.anti⟩
 
+/-- An interior domain lies in the domains of all scales up to its own. -/
+theorem PairData.IsInterior.subset_Ω (hint : P.IsInterior) (hanti : ∀ i < P.j, P.Ω (i + 1) ⊆ P.Ω i) {i : ℕ} (hi : i ≤ P.j) : P.X ⊆ P.Ω i := by
+  have hself : ∀ x ∈ P.X, x ∈ P.Ω P.j := fun x hx => hint x hx x (by
+    rw [dist_self]; have := Lattices.sp_pos (k := S.k) S.Lpos P.j; positivity)
+  have hsub : ∀ {i}, i ≤ P.j → P.Ω P.j ⊆ P.Ω i := fun {i} hi => by
+    have : ∀ t, i + t ≤ P.j → P.Ω (i + t) ⊆ P.Ω i := fun t => by
+      induction t with
+      | zero => exact fun _ => subset_rfl
+      | succ t ih => exact fun ht => (hanti (i + t) (by omega)).trans (ih (by omega))
+    have h := this (P.j - i) (by omega)
+    rwa [show i + (P.j - i) = P.j by omega] at h
+  exact fun x hx => hsub hi (hself x hx)
+
+/-- **The comparison of the layers on an interior domain**: all its sites lie in the one layer of the scale of the pair. -/
+theorem layerLe_const (hρ : ρ.IsValid N S.L) (hanti : ∀ i < P.j, P.Ω (i + 1) ⊆ P.Ω i) (hint : P.IsInterior) {t : ℝ} (ht : 0 ≤ t) :
+    LayerLe P.Ω (fun _ => Set.univ) P.j P.j P.X (fun i => (ρ.const r₀ r₁ c).factor .large P.j i * t) fun _ => 1 * t := by
+  intro x hx l m hl hm
+  have el : l = P.j := by
+    by_contra hc
+    exact hl.notMem (by have := hl.le; omega) (Set.mem_univ _)
+  have em : m = P.j := by
+    by_contra hc
+    have hlt : m < P.j := by have := hm.le; omega
+    exact hm.notMem hlt (hint.subset_Ω hanti (by omega) hx)
+  subst el
+  rw [em]
+  exact ⟨le_rfl, fun k _ T _ hT => hT.trans (mul_le_mul_of_nonneg_right (hρ.factor_mem .large le_rfl).2 ht)⟩
+
 /-- **The explicit conditions for given forms** of the restriction, by `lem:deep-restriction`. -/
 theorem ExplicitConditions.deep_interior {βd : ℝ} (hβd : 0 ≤ βd) (hρ : ρ.IsValid N S.L) (hD : IsDeepRadii S ρ r₀ r₁ c D j₀)
     (h0 : P.Ω 0 = Set.univ) (hanti : ∀ i < P.j, P.Ω (i + 1) ⊆ P.Ω i) (hint : P.IsInterior) {j : ℕ} {X : Set Torus}
@@ -113,31 +141,9 @@ theorem ExplicitConditions.deep_interior {βd : ℝ} (hβd : 0 ≤ βd) (hρ : �
     div_le_div_of_nonneg_left ht (by positivity) (pow_le_pow_right₀ hL1 (by omega))
   have h₀ := (hpow hD.r₀_nonneg).trans (hD.le₀.trans (mul_le_mul_of_nonneg_left (hD.mono₀ hj) hθ))
   have h₁ := (hpow hD.r₁_nonneg).trans (hD.le₁.trans (mul_le_mul_of_nonneg_left (hD.mono₁ hj) hθ))
-  have hself : ∀ x ∈ P.X, x ∈ P.Ω P.j := fun x hx => hint x hx x (by
-    rw [dist_self]; have := Lattices.sp_pos (k := S.k) S.Lpos P.j; positivity)
-  have hsub : ∀ {i}, i ≤ P.j → P.Ω P.j ⊆ P.Ω i := fun {i} hi => by
-    have : ∀ t, i + t ≤ P.j → P.Ω (i + t) ⊆ P.Ω i := fun t => by
-      induction t with
-      | zero => exact fun _ => subset_rfl
-      | succ t ih => exact fun ht => (hanti (i + t) (by omega)).trans (ih (by omega))
-    have h := this (P.j - i) (by omega)
-    rwa [show i + (P.j - i) = P.j by omega] at h
-  -- all sites of the domain lie in the one layer of the index `m`
-  have key : ∀ {t : ℝ}, 0 ≤ t → LayerLe P.Ω (fun _ => Set.univ) P.j P.j P.X (fun i => (ρ.const r₀ r₁ c).factor .large P.j i * t) fun _ => 1 * t :=
-    fun {t} ht x hx l m hl hm => by
-      have el : l = P.j := by
-        by_contra hc
-        exact hl.notMem (by have := hl.le; omega) (Set.mem_univ _)
-      have em : m = P.j := by
-        by_contra hc
-        have hlt : m < P.j := by have := hm.le; omega
-        exact hm.notMem hlt (hsub (by omega) (hself _ hx))
-      subst el
-      rw [em]
-      exact ⟨le_rfl, fun k _ T _ hT => hT.trans (mul_le_mul_of_nonneg_right (hρ.factor_mem .large le_rfl).2 ht)⟩
   have hq' := hq.restrict hβd (Ω := fun _ => Set.univ) (j := P.j) (d := fun _ => 1) (ρ₀ := fun _ => r₀) (ρ₁ := fun _ => r₁) h0
-    subset_rfl (key hD.r₀_nonneg) (key hD.r₁_nonneg) (key (div_nonneg hD.r₀_nonneg (by linarith only [hρ.one_le_CJ] : 0 ≤ ρ.CJ)))
-  exact hq'.deep hβd hρ.one_le_CJ hjm (fun i hi => hanti i (by omega)) hX (fun x hx => hsub hjm.le (hself x (hX hx))) hD.r₀_nonneg hD.r₁_nonneg h₀ h₁
+    subset_rfl (layerLe_const hρ hanti hint hD.r₀_nonneg) (layerLe_const hρ hanti hint hD.r₁_nonneg) (layerLe_const hρ hanti hint (div_nonneg hD.r₀_nonneg (by linarith only [hρ.one_le_CJ] : 0 ≤ ρ.CJ)))
+  exact hq'.deep hβd hρ.one_le_CJ hjm (fun i hi => hanti i (by omega)) hX (hX.trans (hint.subset_Ω hanti hjm.le)) hD.r₀_nonneg hD.r₁_nonneg h₀ h₁
 
 /-- **The explicit conditions** of the restriction, by `lem:deep-restriction`. -/
 theorem PairData.IsExplicit.deep (hL : 28 ≤ S.L) (hρ : ρ.IsValid N S.L) (hD : IsDeepRadii S ρ r₀ r₁ c D j₀)

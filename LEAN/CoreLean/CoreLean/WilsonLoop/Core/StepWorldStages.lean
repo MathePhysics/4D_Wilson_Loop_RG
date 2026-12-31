@@ -67,11 +67,11 @@ theorem StepFrame.torusOver_withSeq {G : GaugeGroup N} [CompactSpace G.carrier] 
 
 /-- **The constants of the roots** (`exists_stepRoots`). -/
 def RootsHold {G : GaugeGroup N} (hG : G.LieInput) (L : ℕ) (c K : ℝ) : Prop :=
-  0 < c ∧ 1 ≤ K ∧ ∀ (S : SeqDom), S.L = L → ∀ {α : ℕ → ℝ}, Monotone α → 0 ≤ α 0 → α S.k ≤ c → ∀ 𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S)),
+  0 < c ∧ 1 ≤ K ∧ ∀ (S : SeqDom), S.L = L → ∀ {α : ℕ → ℝ}, Monotone α → 0 ≤ α 0 → α S.k ≤ c → ∀ 𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S)), (∀ l, K * α l ≤ 𝔅.reg l) →
       (∀ {R₁ m₁ : ℕ}, R₁ * S.L ^ m₁ ≤ 20 * S.L ^ S.mM →
-        HasRegularRoots hG (stepRoots (N := N) hG S α 𝔅) (fun j => (R₁ * S.L ^ m₁ : ℕ) * sp S.L S.k j) fun j => K * α j) ∧
-      (∀ r ∈ stepRoots (N := N) hG S α 𝔅, IsLayerRegular hG S (fun l => K * α l) r.P) ∧
-      ∀ {Q : PairSetting hG S} {ρ : StepRadii}, ρ.IsValid N S.L → (∀ l ≤ S.k, 16 * ρ.CJ * (K * α l) ≤ ρ.ρ₀ l) → IsRootClass Q ρ (stepRoots hG S α 𝔅) ∅
+        HasRegularRoots hG (stepRoots (N := N) hG S α 𝔅) (fun j => (R₁ * S.L ^ m₁ : ℕ) * sp S.L S.k j) 𝔅.reg) ∧
+      (∀ r ∈ stepRoots (N := N) hG S α 𝔅, IsLayerRegular hG S 𝔅.reg r.P) ∧ (∀ r ∈ layerRoots (N := N) hG S α 𝔅, IsLayerRegular hG S (fun l => K * α l) r.P) ∧
+      ∀ {Q : PairSetting hG S} {ρ : StepRadii}, ρ.IsValid N S.L → (∀ l ≤ S.k, 16 * ρ.CJ * 𝔅.reg l ≤ ρ.ρ₀ l) → IsRootClass Q ρ (stepRoots hG S α 𝔅) ∅
 
 /-- **The constants of the representatives of the gauge fields over themselves** (`exists_currentPair_rep`). -/
 def RepHold {G : GaugeGroup N} (hG : G.LieInput) (L : ℕ) (P₀ : DerivedConstants hG L) (m₁ R₁ : ℕ) (c₅ cdl Crm c : ℝ) : Prop :=
@@ -302,7 +302,7 @@ structure ActionStage (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) (κ 
 
 /-- **The constants which depend on the thresholds**, chosen before `γ`. -/
 structure ThresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ} {κ : ℝ} {e : ℕ} (S : ActionStage G L κ e) (D : ThresholdData) (κ₀ b : ℝ) where
-  (E₀c cθ ch fR f cρ CJ Cα r₀ r₁ cD K₁ K₂ B₀ cmv Kα Kτ τ a₈ mv Kε bP : ℝ)
+  (E₀c cθ ch fR f cρ CJ Cα r₀ r₁ cD K₁ K₂ B₀ cmv Kα Kτ τ a₈ mv Kε bP cr : ℝ)
   (Da Rm : ℕ)
   E₀c_pos : 0 < E₀c
   cθ_pos : 0 < cθ
@@ -314,7 +314,7 @@ structure ThresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ} {
   cD_pos : 0 < cD
   one_le_CJ : 1 ≤ CJ
   -- the radii of the constructions
-  valid_const : (⟨1 / 2, 1 / 8, CJ, 1, cD, fun _ => r₀, fun _ => r₁⟩ : StepRadii).IsValid N L
+  valid_const : (⟨1 / 2, 1 / 8, CJ, 1, cD, fun _ => r₀, fun _ => r₁, 0⟩ : StepRadii).IsValid N L
   ᾱ₀_le : S.ᾱ₀ ≤ r₀ / (4 * CJ)
   ᾱ₁_le : S.ᾱ₁ ≤ r₁ / 4
   ᾱ_min : min S.ᾱ₀ S.ᾱ₁ ≤ cD * r₀
@@ -334,7 +334,14 @@ structure ThresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ} {
   rep_le : 20 * (L : ℝ) ^ 4 * (L : ℝ) ^ e * (Kτ * (Kα * τ)) ≤ S.crep₅ ∧ (L : ℝ) ^ e * (Kτ * (Kα * τ) + Kτ * (Kα * τ)) ≤ S.crepdl ∧ Real.sqrt N * (Kτ * (Kα * τ)) ≤ 1 / 512 ∧
     Kτ * (Kα * τ) ≤ 1 / 512 ∧ S.Crep * (Kτ * (Kα * τ) + Kτ * (Kα * τ)) ≤ S.ᾱ₀ ∧ Kτ * (Kα * τ) ≤ min S.ᾱ₀ S.ᾱ₁ ∧ (L : ℝ) ^ e * (Kτ * (Kα * τ)) ≤ S.cgau
   explicitRep_le : (L : ℝ) ^ e * (Kτ * (Kα * τ) + τ) ≤ S.crepdl ∧ S.Crep * (Kτ * (Kα * τ) + τ) ≤ S.ᾱ₀
-  Kε_ge : max (16 * CJ * (Kτ * Kα) * f) (S.Cgau * (Kτ * Kα) * (2 * f)) ≤ Kε
+  -- the regularity `crρ₀` of the gauge fields of the pairs, and that of the critical fields against it
+  cr_pos : 0 < cr
+  cr_CJ : 16 * CJ * cr ≤ 1
+  cr_gau : S.Cgau * cr ≤ 1 / 2
+  cr_Cα : Cα * cr ≤ 1
+  cr_le : cr ≤ Kτ * Kα
+  cr_k₁ : cr ≤ Kτ * Kα * (D.A₀ / D.Cα₀)
+  Kε_ge : 16 * (Kτ * Kα) * f ≤ cr * Kε
   cmv_pos : 0 < cmv
   cρ_le : cρ ≤ 1
   -- the constants of the density

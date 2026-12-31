@@ -457,7 +457,7 @@ theorem joined_free {X : Set Torus} (hComplex : G.carrier ≤ G.complexified) (h
     obtain ⟨R, hR⟩ := formed_free_trivial hρ h𝓡 hk' h1
     have h3 := (h2.of_gauge hComplex (fun i hi => hρ.factor_mul_nonneg .large hi (hρ.ρ₁_nonneg i)) fun _ _ _ => rfl).zero_second fun i hi =>
       hρ.factor_mul_nonneg .large hi (div_nonneg (hρ.ρ₀_nonneg i) (zero_le_one.trans hρ.one_le_CJ))
-    refine ⟨⟨_, _, R, ⟨hR, ⟨layerGauges_trivial (zero_le_one.trans Q.one_le_Br) fun l => mul_nonneg zero_le_one (hρ.ρ₀_nonneg l), _, _, _, _, h2⟩, 0, 0, 0, ?_⟩, Root.hasBaseForm_zero rfl rfl⟩, h2⟩
+    refine ⟨⟨_, _, R, ⟨hR, ⟨layerGauges_trivial (zero_le_one.trans Q.one_le_Br) fun l => mul_nonneg zero_le_one (hρ.ρ₀_nonneg l), _, _, _, _, h2⟩, 0, 0, 0, ?_⟩, Root.hasBaseForm_zero hρ rfl rfl (isLayerRegular_one (fun l => mul_nonneg (by norm_num) (hρ.reg_nonneg l)) rfl)⟩, h2⟩
     show ExplicitConditions S G Q.βd _ _ X _ ρ.ρ₀ ρ.ρ₁ ρ.CJ 1 (current (aC S) hG 1) 1 0 0 0 0
     rw [current_one]
     exact h3

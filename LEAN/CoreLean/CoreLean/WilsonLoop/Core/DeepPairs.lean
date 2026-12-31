@@ -35,7 +35,7 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 /-- **The pair `p.1` belongs to `𝔈°_m(X; ρ̄)` with the forms `p.2`**, on an interior domain. -/
 structure IsDeepPair (Q : PairSetting hG S) (ρ : StepRadii) (r₀ r₁ c : ℝ) (𝓡 𝓡₀ : Set (Root S N)) (m : ℕ) (X : Set (Tor (ellT S.L S.mT)))
     (p : PairData S N × BaseForms N S) : Prop where
-  formed : ∃ r tw R, DeepFormed Q ρ r₀ r₁ c 𝓡 𝓡₀ r tw p.1 R ∧ r.HasBaseForm p
+  formed : ∃ r tw R, DeepFormed Q ρ r₀ r₁ c 𝓡 𝓡₀ r tw p.1 R ∧ r.HasBaseForm Q.βd (ρ.const r₀ r₁ c) .large hG p
   gauges : LayerGauges S G Q.Br p.1.Ω p.1.j p.1.X (fun i => (ρ.const r₀ r₁ c).gaugeFactor .large * (ρ.const r₀ r₁ c).ρ₀ i) p.1.U
   forms : ExplicitConditions S G Q.βd p.1.Ω p.1.j p.1.X ((ρ.const r₀ r₁ c).factor .large p.1.j) (ρ.const r₀ r₁ c).ρ₀ (ρ.const r₀ r₁ c).ρ₁
     (ρ.const r₀ r₁ c).CJ p.1.Ub p.1.J p.1.U p.2.A p.2.K p.2.ψ p.2.p
@@ -60,7 +60,7 @@ theorem JoinedToReal.restrict_formedSet (hComplex : G.carrier ≤ G.complexified
   have hjD' : j + Dj ≤ p'.1.j := by rw [hp'.scale]; exact hjD
   obtain ⟨r', hW, -, hin⟩ := hF.restrict_inSet hComplex hL hρ hD h𝓡 h𝓡₀ hp'.explicit hp'.interior hY' hj hjD'
   rw [← e2]
-  exact ⟨⟨r', tw, _, hin, hB.mono hW hY' rfl rfl⟩, hp'.forms.deep_interior Q.βd_pos.le hρ hD hF.label.1 hF.label.2 hp'.interior hY' hj hjD'⟩
+  exact ⟨⟨r', tw, _, hin, hB.deep Q.βd_pos.le hρ hD hF.label.1 hF.label.2 hp'.interior hY' hj hjD' hW⟩, hp'.forms.deep_interior Q.βd_pos.le hρ hD hF.label.1 hF.label.2 hp'.interior hY' hj hjD'⟩
 
 /-! ### Pairs on an interior domain -/
 

@@ -175,16 +175,17 @@ theorem StepWorld.exists_gain_torus (𝒲 : StepWorld Φ) (hk : n < C.k) {ϱ : D
   -- the open classes
   have hRf : ∀ j (hj : j ≤ C.k), 1 ≤ j → j < n + 1 → Φ.IsRFamily hj (Rf j hj) := fun j hj h1 h2 => h.rFamilies j hj h1 (Nat.lt_succ_iff.1 h2)
   have hO : OpenClassData 𝒯.geo.Q Φ.ρ Φ.r₀ Φ.r₁ Φ.cD Φ.roots Φ.roots (Φ.collected Rf) (n + 1) Φ.c.ᾱ₀ Φ.c.ᾱ₁ := 𝒲.classes.openClassData hk hRf
-  obtain ⟨ε₃, hε₃, hmin⟩ : ∃ ε₃ : ℝ, 0 < ε₃ ∧ HasSmallMinimisers 𝒯.geo.Q Φ.roots (n + 1) 𝒯.geo.step.lt_k ε₃ := by
-    refine hasSmallMinimisers_stepRoots G Φ.c.hG G.isClosed_mats 𝒲.connected 𝒲.R₀ 𝒲.P₀ 𝒲.good Φ.D₀.toSeqDom Φ.Q₀ 𝒲.L_eq ((by norm_num : 4 ≤ 49).trans (𝒲.L49.trans 𝒲.L_eq.ge)) hs ?_ ?_ ?_
-      (Nat.le_add_left 1 n) hk (fun l hl => 𝒲.αr_pos l (hl.trans hk)) (rootBases_support_univ Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.nb Φ.D₀ hk)
+  obtain ⟨ε₃, hε₃, hmin⟩ : ∃ ε₃ : ℝ, 0 < ε₃ ∧ HasSmallMinimisers 𝒯.geo.Q Φ.criticalFields (n + 1) 𝒯.geo.step.lt_k ε₃ := by
+    refine hasSmallMinimisers_layerRoots G Φ.c.hG G.isClosed_mats 𝒲.connected 𝒲.R₀ 𝒲.P₀ 𝒲.good Φ.D₀.toSeqDom Φ.Q₀ 𝒲.L_eq ((by norm_num : 4 ≤ 49).trans (𝒲.L49.trans 𝒲.L_eq.ge)) hs ?_ ?_ ?_
+      (Nat.le_add_left 1 n) hk (fun l hl => 𝒲.αr_pos l (hl.trans hk)) (rootBases_support_univ Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.nb Φ.ρ.reg Φ.D₀ hk)
     · rw [hs.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, 𝒲.numbers.layer_eq]
       exact 𝒲.ϱ_le
     · rw [𝒲.numbers.mc_eq]
       exact 𝒲.block_le
     · rw [hs.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2, 𝒲.numbers.βd_eq]
       exact 𝒲.βd_le
-  have h𝔠 : IsStepClass 𝒯.geo hO.termClass := hO.isStepClass G G.isClosed_mats 𝒲.connected 𝒲.good 𝒲.ϱ_le hM 𝒲.βd_le 𝒲.θr₀_pos hself hε₃ hmin
+  have h𝔠 : IsStepClass 𝒯.geo hO.termClass := hO.isStepClass G G.isClosed_mats 𝒲.connected 𝒲.good 𝒲.ϱ_le hM 𝒲.βd_le 𝒲.θr₀_pos hself hε₃
+    (hmin.mono fun r hr => ⟨Φ.criticalFields_subset_roots hr, 𝒲.pn.criticalFields_regular r hr⟩)
   -- the second family
   obtain ⟨a, ha, ha1, hEa, haE⟩ := 𝒲.gain_le n hk
   have haE₀ : 0 ≤ a * Φ.c.E₀ := (mul_pos ha 𝒲.E₀_pos).le

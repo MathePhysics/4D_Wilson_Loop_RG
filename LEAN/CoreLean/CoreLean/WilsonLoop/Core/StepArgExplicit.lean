@@ -15,7 +15,6 @@ Core, `cor:step-argument-admissible` and `cor:support-argument-admissible`: the 
 regular on a margin about the sets on which the step forms its fields. The conditions on the forms are used in `Z` only.
 
 * `inLayer_sc`: a site lies in the layer of its index for the sequence of the step.
-* `IsRegularIn`: the plaquettes and the currents of a gauge field on a set are bounded in the units of the layers.
 * `SitesIn`: the sites of a set and the boxes of two sites in it lie in a second set; the points between the sites do not matter.
 * `IsStepArg.of_explicit`: `ExplicitConditions` on `Z`, with a form which vanishes at the other bonds, and the regularity of the gauge field on `Yt` give `IsStepArg` on `Yt`
   and on `Ys ⊂ Z`, with `n' = 2 max d_iρ_{1,i}` and `γ₀ = max d_iρ_{0,i}/C_J`.
@@ -44,21 +43,6 @@ theorem inLayer_sc {j : ℕ} (hemp : ∀ i, j < i → S.Ω i = ∅) (x : Site (S
     exact h1
   mem := S.mem_toDomSeq_Ω.mp (S.toDomSeq.mem_sc x)
   notMem _ hx := S.toDomSeq.not_mem_sc_succ x (S.mem_toDomSeq_Ω.mpr hx)
-
-/-- **The gauge field is regular on the set `Z`** in the units of the layers of the sequence `Ω`, with the constants `τ_l`: the plaquettes of `Z` and the currents at the interior
-bonds of `Z` are bounded in the unit of every domain `Ω_l`, `l ≤ j`, which contains their first site. -/
-structure IsRegularIn (hG : G.LieInput) (S : SeqDom) (τ : ℕ → ℝ) (j : ℕ) (Ω : ℕ → Set (Tor (ellT S.L S.mT))) (Z : Set (Tor (ellT S.L S.mT)))
-    (U : Config N (SequenceAverages.N0 S)) : Prop where
-  plaq : ∀ l ≤ j, ∀ μ ν x, μ ≠ ν → S.ef x ∈ Ω l → PlaqIn (RetainedSmallField.fineSet S Z) μ ν x →
-    hs ((CoreLean.plaq U μ ν x : Mat) - 1) ≤ τ l * (SequenceAverages.a0 S / sp S.L S.k l) ^ 2
-  current : ∀ l ≤ j, ∀ μ x, S.ef x ∈ Ω l → IsInteriorBond S (RetainedSmallField.fineSet S Z) μ x → sp S.L S.k l ^ 3 * ‖CoreLean.current (PairConcrete.aC S) hG U μ x‖ ≤ τ l
-
-omit [NeZero N] in
-/-- The bounds hold on smaller sets, at lower scales, and for smaller domains. -/
-theorem IsRegularIn.mono {τ : ℕ → ℝ} {j j' : ℕ} {Ω Ω' : ℕ → Set (Tor (ellT S.L S.mT))} {Z Z' : Set (Tor (ellT S.L S.mT))} {U : Config N (SequenceAverages.N0 S)}
-    (h : IsRegularIn hG S τ j Ω Z U) (hj : j' ≤ j) (hΩ : ∀ l ≤ j', Ω' l ⊆ Ω l) (hZ : Z' ⊆ Z) : IsRegularIn hG S τ j' Ω' Z' U :=
-  ⟨fun l hl μ ν x hμ hx hP => h.plaq l (hl.trans hj) μ ν x hμ (hΩ l hl hx) (RetainedSmallField.plaqIn_mono S (preimage_mono hZ) hP),
-    fun l hl μ x hx hI => h.current l (hl.trans hj) μ x (hΩ l hl hx) (WalkFamilies.isInteriorBond_mono (preimage_mono hZ) hI)⟩
 
 /-- **The sites of `A` and the boxes of two sites in `A` lie in `Z`.** The bounds of an argument on a set `A` of the torus read these only; for a set of cubes cut to the sites of a support
 the points between the sites are not controlled. -/

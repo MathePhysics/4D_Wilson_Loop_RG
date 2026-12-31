@@ -90,8 +90,11 @@ theorem isGoodAt_newLayerRead {R₁ : ℕ} [NeZero R₁] {D₀ : DomainSeq C.toS
   obtain ⟨-, A', K, ψ, q, hq⟩ := hF.explicit
   obtain ⟨K', ψ', q', hq'⟩ := hF.base
   have hg := hgauge U hE.real_mem (hreg.mono le_rfl hsub subset_rfl)
+  have hB' : r.HasBaseForm Q.βd ρ .large hG ((⟨n + 1, S.seqDom.Ω, C.toScales.toTorus (S.termSet k X), Ub, J, U⟩ : PairData D₀.toSeqDom N), F) := by
+    have h1 := hB.scale (r' := r) (p' := ((⟨n + 1, S.seqDom.Ω, C.toScales.toTorus (S.termSet k X), Ub, J, U⟩ : PairData D₀.toSeqDom N), F)) Q.βd_pos.le h28 hρ hz hanti le_rfl hsub subset_rfl rfl rfl rfl
+    rwa [hs] at h1
   have hP' : ((⟨n + 1, S.seqDom.Ω, C.toScales.toTorus (S.termSet k X), Ub, J, U⟩ : PairData D₀.toSeqDom N), F) ∈ formedSet Q ρ 𝓡 .large :=
-    ⟨⟨r, tw, _, ⟨hF.formed.restrict hb, ⟨⟨hg.box_class, hg.box_top⟩, A', K, ψ, q, key hq⟩, K', ψ', q', key hq'⟩, hB.mono rfl subset_rfl rfl rfl⟩, key hE⟩
+    ⟨⟨r, tw, _, ⟨hF.formed.restrict hb, ⟨⟨hg.box_class, hg.box_top⟩, A', K, ψ, q, key hq⟩, K', ψ', q', key hq'⟩, hB'⟩, key hE⟩
   have H := isGoodAt_layerRead (D := (ℓn).toDomainSeq) (P := Pd) (Ωs := (ℓn).Ω) (Y' := S.termSites k X) (W := S.labelSites) (Rb := Rb) (Yt := Yt) (Ys := Ys) (t₀ := t₀) (ν₁ := ν₁) (γ₀ := γ₀)
     (Ωb := Ωb) (rb := rb) (Sb := Sb) (ad := ad) (R' := D₀.toSeqDom.R) (hR' := D₀.toSeqDom.one_le_R) (Ω' := D₀.toSeqDom.Ω) (h0 := D₀.toSeqDom.Ω_zero) (h1 := D₀.toSeqDom.Ω_succ)
     (h2 := D₀.toSeqDom.Ω_top) (h3 := D₀.toSeqDom.cubes) (h4 := D₀.toSeqDom.sep) hle hρ hP' hk hQβ hQB (fun l x => (DomainSeq.ef_mem_toSeqDom_Ω (ℓn).toDomainSeq).trans (by rw [Site.cast_cast_symm]; exact Iff.rfl)) subset_rfl

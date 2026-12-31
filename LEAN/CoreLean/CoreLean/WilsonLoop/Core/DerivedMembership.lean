@@ -154,17 +154,12 @@ theorem IsOfSize.congr_interior {βd : ℝ} {X : Set Torus} {U : Cfg} {j : ℕ} 
 
 variable {𝓡 𝓡₀ : Set (Root S N)} {rt : Root S N} {tw : Bool}
 
-omit [NeZero N] in
-/-- The domains of a separated sequence decrease. -/
-theorem PairData.IsSeparated.anti {P : PairData S N} (h : P.IsSeparated) : ∀ i < P.j, P.Ω (i + 1) ⊆ P.Ω i := fun i hi y hy =>
-  h.sep i hi y hy y (by rw [dist_self]; exact mul_nonneg (by norm_num) (Lattices.sp_pos (k := S.k) S.Lpos _).le)
-
 /-- **The bases of the moves of `lem:minimiser-moves`** on a domain `X̂` of the scale `m`: a root of the first two forms, or a pair of the sets with the
 radii `ρ`, a root of the third form. -/
 inductive IsMoveRoot {hG : G.LieInput} (Q : PairSetting hG S) (ρ : StepRadii) (r₀ r₁ c : ℝ) (𝓡 𝓡₀ : Set (Root S N)) (P : PairData S N) (F : BaseForms N S) : Prop
-  | root (rt : Root S N) : rt ∈ 𝓡₀ → IsBelow rt.P P.j P.Ω P.X → P = rt.P.restrict P.j P.Ω P.X → P.IsExplicit Q (ρ.const r₀ r₁ c) .large → rt.HasBaseForm (P, F) →
+  | root (rt : Root S N) : rt ∈ 𝓡₀ → IsBelow rt.P P.j P.Ω P.X → P = rt.P.restrict P.j P.Ω P.X → P.IsExplicit Q (ρ.const r₀ r₁ c) .large → rt.HasBaseForm Q.βd (ρ.const r₀ r₁ c) .large hG (P, F) →
       IsMoveRoot Q ρ r₀ r₁ c 𝓡 𝓡₀ P F
-  | third (rt : Root S N) (tw : Bool) (R : PairData S N) : Formed.InSet Q ρ 𝓡 .large rt tw P R → rt.HasBaseForm (P, F) → IsMoveRoot Q ρ r₀ r₁ c 𝓡 𝓡₀ P F
+  | third (rt : Root S N) (tw : Bool) (R : PairData S N) : Formed.InSet Q ρ 𝓡 .large rt tw P R → rt.HasBaseForm Q.βd (ρ.const r₀ r₁ c) .large hG (P, F) → IsMoveRoot Q ρ r₀ r₁ c 𝓡 𝓡₀ P F
 
 /-- **The pair `p.1` with the forms `p.2` is a base of moves at its own scale `m`** on the interior domain `X`: its numbers are at most a fourth of the radii, and its
 gauge field satisfies (E2) with the number `θ`. -/
@@ -199,9 +194,9 @@ theorem JoinedToReal.move_root (hComplex : G.carrier ≤ G.complexified) (hL : 2
   have hE : (P.move hG P.j P.Ω P.X B φ).IsExplicit Q (ρ.const r₀ r₁ c) .strict := ⟨hp'.gauges, _, _, _, _, hf⟩
   have hb : IsBelow P P.j P.Ω P.X := ⟨le_rfl, hsep.zero, hsep.anti, fun _ _ => subset_rfl, subset_rfl⟩
   -- the moved pair is formed
-  have hform : ∃ rt tw R, DeepFormed Q ρ r₀ r₁ c 𝓡 𝓡₀ rt tw (P.move hG P.j P.Ω P.X B φ) R ∧ rt.HasBaseForm (P.move hG P.j P.Ω P.X B φ, F.move hG P.Ub P.U B φ) := by
+  have hform : ∃ rt tw R, DeepFormed Q ρ r₀ r₁ c 𝓡 𝓡₀ rt tw (P.move hG P.j P.Ω P.X B φ) R ∧ rt.HasBaseForm Q.βd (ρ.const r₀ r₁ c) .large hG (P.move hG P.j P.Ω P.X B φ, F.move hG P.Ub P.U B φ) := by
     cases hp'.root with
-    | third rt tw R h hBf => exact ⟨rt, false, _, .movedThird h hint hb hB, hBf.mono rfl subset_rfl rfl rfl⟩
+    | third rt tw R h hBf => exact ⟨rt, false, _, .movedThird h hint hb hB, hBf.form, hBf.regular.below le_rfl (fun _ _ => subset_rfl) subset_rfl rfl fun _ _ => le_rfl⟩
     | root rt hrt hbr hPe hPE hBf =>
       have hPe : P = rt.P.restrict P.j P.Ω P.X := hPe
       have eUb : P.Ub = rt.P.Ub := (congrArg PairData.Ub hPe).trans rfl
@@ -219,7 +214,7 @@ theorem JoinedToReal.move_root (hComplex : G.carrier ≤ G.complexified) (hL : 2
           P.move hG P.j P.Ω P.X B φ := by
         rw [← eUb, ← eU]
         rfl
-      exact ⟨rt, false, _, h8 ▸ h7, hBf.mono rfl subset_rfl rfl rfl⟩
+      exact ⟨rt, false, _, h8 ▸ h7, hBf.form, hBf.regular.below le_rfl (fun _ _ => subset_rfl) subset_rfl rfl fun _ _ => le_rfl⟩
   exact ⟨hform, (PairData.IsExplicit.mono (P := P.move hG P.j P.Ω P.X B φ) hρ (.inr rfl) hsep.zero hsep.anti hE).1, hf.mono Q.βd_pos.le hsep.zero hsep.anti (fun i _ => hρ.le_large .strict P.j i) hρ.ρ₀_nonneg hρ.ρ₁_nonneg
     (by linarith only [hρ.one_le_CJ]), hint, ⟨hsep.zero, hsep.sep⟩, rfl, rfl⟩
 
@@ -229,6 +224,7 @@ theorem exists_joined_of_real (hComplex : G.carrier ≤ G.complexified) (hρ : (
     (hN : 4 * (S.L ^ m + 2) < SequenceAverages.N0 S) (hrt : rt ∈ 𝓡₀)
     {Ω : ℕ → Set Torus} {X : Set Torus} (hb : IsBelow rt.P m Ω X) (hint : (rt.P.restrict m Ω X).IsInterior) (hsep : (rt.P.restrict m Ω X).IsSeparated)
     (hU : ∀ μ x, rt.P.U μ x ∈ G.carrier) (hUb : rt.P.Ub = rt.P.U) (hW : rt.W = rt.P.U) (hJ : ∀ μ x, rt.P.J μ x ∈ G.lie)
+    (hreg : IsLayerRegular hG S (fun i => 1 / 16 * ρ.reg i) rt.P)
     (hE2 : LayerGauges S G Q.Br Ω m X (fun _ => ρ.θ * r₀) rt.P.U) {α₀ α₁ : ℝ} {A' : XBonds S X → Mat}
     (hrep : PairSpaceRep Q m X α₀ α₁ α₀ (restrictPair S X rt.P.Ub rt.P.J) (restrictSupport S (fineSet S X) rt.P.U) A')
     (hα₀ : α₀ ≤ r₀ / (4 * ρ.CJ)) (hα₁ : α₁ ≤ r₁ / 4) :
@@ -271,8 +267,8 @@ theorem exists_joined_of_real (hComplex : G.carrier ≤ G.complexified) (hρ : (
   have hF : FormsReal G X (⟨0, fun μ ν y => matLine (K μ ν y) 0, fun y => matLine (ψ y) 0, fun μ y => matLine (p μ y) 0, 0⟩ : BaseForms N S) :=
     ⟨fun _ _ _ => G.zero_mem_lie, fun μ ν x hne hx => hz (h1.K_mem μ ν x hne hx), fun x hx => hz (h1.ψ_mem x hx), fun μ x hx => hz (h1.p_mem μ x hx), fun _ _ _ => G.zero_mem_lie⟩
   exact ⟨⟨0, fun μ ν y => matLine (K μ ν y) 0, fun y => matLine (ψ y) 0, fun μ y => matLine (p μ y) 0, 0⟩,
-    .of_real ⟨.root rt hrt hb rfl hE (Root.hasBaseForm_zero hW rfl), hE2, h4, hint, hsep, rfl, rfl⟩ hreal hF,
-    .of_real ⟨⟨rt, false, _, .root hrt hb, Root.hasBaseForm_zero hW rfl⟩, hE.1, h5, hint, hsep, rfl, rfl⟩ hreal hF⟩
+    .of_real ⟨.root rt hrt hb rfl hE (Root.hasBaseForm_zero hρ hW rfl (hreg.restrict hb)), hE2, h4, hint, hsep, rfl, rfl⟩ hreal hF,
+    .of_real ⟨⟨rt, false, _, .root hrt hb, Root.hasBaseForm_zero hρ hW rfl (hreg.restrict hb)⟩, hE.1, h5, hint, hsep, rfl, rfl⟩ hreal hF⟩
 
 /-- **`lem:minimiser-moves`(ii), (iii), (iv)**: let `P = (𝐔, 𝐉)` be a pair which is joined within the bases of the moves on the interior domain `X̂` of the scale `m`,
 and which is a representative of `𝔘^c_m(X̂; α₀/2, α₁/2)`. Let the numbers `eq:shift-domain` of `𝐀` and `ψ'` be at most

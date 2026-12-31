@@ -149,15 +149,19 @@ def HasSmallMinimisers {hG : G.LieInput} (Q : PairSetting hG S) (𝓡₀ : Set (
 
 variable {hG : G.LieInput} {Q : PairSetting hG S} {ρ : StepRadii} {r₀ r₁ c : ℝ} {𝓡 𝓡₀ : Set (Root S N)} {m : ℕ} {α₀ α₁ : ℝ}
 
+/-- A larger class of roots contains them as well. -/
+theorem HasSmallMinimisers.mono {hm : m ≤ S.k} {ε : ℝ} (h : HasSmallMinimisers Q 𝓡₀ m hm ε) (h𝓡 : ∀ r ∈ 𝓡₀, r ∈ 𝓡) : HasSmallMinimisers Q 𝓡 m hm ε :=
+  fun W hW => (h W hW).imp fun _ h => ⟨h𝓡 _ h.1, h.2⟩
+
 /-- **The minimal configurations for small real data are arguments of the class** at the scales `j ⩽ m` at which they are representatives over
 themselves. -/
-theorem smallMin_mem_baseArgs (hComplex : G.carrier ≤ G.complexified) {hm : m ≤ S.k} {ε : ℝ} (h𝓡 : HasSmallMinimisers Q 𝓡₀ m hm ε)
+theorem smallMin_mem_baseArgs (hComplex : G.carrier ≤ G.complexified) {hm : m ≤ S.k} {ε : ℝ} (h𝓡 : HasSmallMinimisers Q {r | r ∈ 𝓡₀ ∧ IsLayerRegular hG S (fun i => 1 / 16 * ρ.reg i) r.P} m hm ε)
     {W : Config N (SequenceAverages.N0 S)} (hW : SmallMin hG S Q.P.aV0 m hm ε W) {j : ℕ} (hj : j ≤ m) (hn : IsDerivedNumbers S N ρ r₀ r₁ c j α₀ α₁)
     {X : Set (Tor (ellT S.L S.mT))} (hE2 : LayerGauges S G Q.Br (fun _ => univ) j X (fun _ => ρ.θ * r₀) W) {A' : XBonds S X → Mat}
     (hrep : PairSpaceRep Q j X α₀ α₁ α₀ (currentPair S hG X W) (restrictSupport S (fineSet S X) W) A') :
     (currentPair S hG X W, restrictSupport S (fineSet S X) W) ∈ baseArgs Q ρ r₀ r₁ c 𝓡 𝓡₀ j X := by
   have hWG : ∀ μ x, W μ x ∈ G.carrier := hW.elim fun B' h => h.2.2.1.1
-  obtain ⟨rt, hrt, hP, hrW⟩ := h𝓡 W hW
+  obtain ⟨rt, ⟨hrt, hreg⟩, hP, hrW⟩ := h𝓡 W hW
   have hPb : rt.P.Ub = W := by rw [hP]
   have hPJ : rt.P.J = current (aC S) hG W := by rw [hP]
   have hPU : rt.P.U = W := by rw [hP]
@@ -167,7 +171,7 @@ theorem smallMin_mem_baseArgs (hComplex : G.carrier ≤ G.complexified) {hm : m 
   have hR1 : rt.P.restrict j (fun _ => univ) X = ⟨j, fun _ => univ, X, W, current (aC S) hG W, W⟩ := by rw [hP]; rfl
   have h := isMoveBase_of_root (𝓡 := 𝓡) hComplex hn hrt hb (by rw [hR1]; exact fun _ _ _ _ => mem_univ _)
     (by rw [hR1]; exact ⟨rfl, fun _ _ _ _ _ _ => mem_univ _⟩) (by rw [hPU]; exact hWG) (hPb.trans hPU.symm) (hrW.trans hPU.symm)
-    (fun μ x => by rw [hPJ]; exact current_mem_lie hG (a0 S) hWG μ x)
+    (fun μ x => by rw [hPJ]; exact current_mem_lie hG (a0 S) hWG μ x) hreg
     (by rw [hPU]; exact hE2) (by rw [hPb, hPJ, hPU]; exact hrep)
   have h2 := mem_baseArgs (Q := Q) (ρ := ρ) (r₀ := r₀) (r₁ := r₁) (c := c) (𝓡 := 𝓡) (𝓡₀ := 𝓡₀) (m := j) (X := X) (.inl h)
   have e1 : (rt.P.restrict j (fun _ => univ) X).Ub = W := hPb

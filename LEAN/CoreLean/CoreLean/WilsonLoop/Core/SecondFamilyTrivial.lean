@@ -81,7 +81,8 @@ theorem exists_quint_mem_derivedOver (hGc : IsClosed G.mats) (hconn : IsConnecte
     have hf : ∀ i ≤ j', 0 ≤ ρ.factor .large j' i := fun i hi => by linarith only [(hρ.factor_mem .large hi).1]
     have k₀ : ∀ i ≤ j', ρ.factor .large j' i * ρ.ρ₀ i ≤ ρ.factor .large j' i * r₀ := fun i hi => mul_le_mul_of_nonneg_left (hr₀ i hi) (hf i hi)
     exact
-      { formed := ⟨r, tw, _, .third hin ⟨le_rfl, rfl, fun _ _ => subset_rfl, fun _ _ => subset_rfl, subset_rfl⟩, hBf⟩
+      { formed := ⟨r, tw, _, .third hin ⟨le_rfl, rfl, fun _ _ => subset_rfl, fun _ _ => subset_rfl, subset_rfl⟩,
+          hBf.form.restrict (by linarith only [Q.βd_pos]) rfl subset_rfl (key fun i hi => mul_le_mul_of_nonneg_left (hr₁ i hi) (hf i hi)), hBf.regular.below le_rfl (fun _ _ => subset_rfl) subset_rfl rfl fun _ _ => le_rfl⟩
         gauges := layerGauges_trivial (zero_le_one.trans Q.one_le_Br) fun _ => mul_nonneg zero_le_one ((h0 0).le.trans (hr₀ 0 (Nat.zero_le _)))
         forms := hE.restrict Q.βd_pos.le rfl subset_rfl (key k₀) (key fun i hi => mul_le_mul_of_nonneg_left (hr₁ i hi) (hf i hi)) (key fun i hi =>
           mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right (hr₀ i hi) hCJ) (hf i hi))

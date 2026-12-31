@@ -15,7 +15,7 @@ constructions. They are critical for the sequence whose domains are the torus, b
 at most that of a configuration near `1` with the same data.
 
 * `zone_minimal_critical`: a minimal configuration of the torus for small data is critical.
-* `hasSmallMinimisers_stepRoots`: **`HasSmallMinimisers` for the class `stepRoots`.**
+* `hasSmallMinimisers_layerRoots`: **`HasSmallMinimisers` for the critical fields `layerRoots`.**
 -/
 
 open Set Topology Metric
@@ -76,13 +76,13 @@ theorem zone_minimal_critical (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClos
   obtain ⟨U₁, -, -, hiff, hcrit⟩ := horb
   exact hcrit _ hU
 
-/-- **The minimal configurations for small data are roots of a step** (`stepRoots`), for every positive sequence of constants. -/
-theorem hasSmallMinimisers_stepRoots (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) (R₀ : SeqDom)
+/-- **The minimal configurations for small data are critical roots of a step** (`layerRoots`), for every positive sequence of constants. -/
+theorem hasSmallMinimisers_layerRoots (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) (R₀ : SeqDom)
     (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (S : SeqDom) (Q : PairSetting hG S) (hSL : S.L = R₀.L) (h4 : 4 ≤ S.L) (hSame : Q.P.SameNumbers P₀)
     (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (hβd : Q.βd ≤ Q.P.βb) {m : ℕ} (hm1 : 1 ≤ m) (hm : m ≤ S.k)
     {α : ℕ → ℝ} (hα : ∀ l ≤ m, 0 < α l) {𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S))}
     (h𝔅 : 𝔅.support 27 (fun l => if l ≤ m then univ else ∅) univ) :
-    ∃ ε : ℝ, 0 < ε ∧ HasSmallMinimisers Q (stepRoots hG S α 𝔅) m hm ε := by
+    ∃ ε : ℝ, 0 < ε ∧ HasSmallMinimisers Q (layerRoots hG S α 𝔅) m hm ε := by
   obtain ⟨r₃, hr₃, hcrit⟩ := zone_minimal_critical G hG hGc hconn R₀ P₀ hP₀
   have haV0 : 0 ≤ Q.P.aV0 := by
     have e : Q.P.aV0 = P₀.aV0 := hSame.2.2.2.1
@@ -101,7 +101,7 @@ theorem hasSmallMinimisers_stepRoots (G : GaugeGroup N) (hG : G.LieInput) (hGc :
     rw [e]; exact hP₀.2.2.2.1
   obtain ⟨δ', hδ', hreg⟩ := regularField_of_action_le hG (fullSeq S m hm) haV0'
   obtain ⟨ε₂, hε₂, hact⟩ := exists_dataFibre_action_le G hG hGc hconn R₀ P₀ hP₀ S Q hSL hSame hϱ hM hβd hm1 hm (lt_min hδ hδ')
-  refine ⟨min ε₂ r₃, lt_min hε₂ hr₃, fun W ⟨B, hB, hBn, hW⟩ => ⟨selfRoot hG S m (fun _ => univ) univ W, criticalRoots_subset_stepRoots 𝔅 ?_, rfl, rfl⟩⟩
+  refine ⟨min ε₂ r₃, lt_min hε₂ hr₃, fun W ⟨B, hB, hBn, hW⟩ => ⟨selfRoot hG S m (fun _ => univ) univ W, ?_, rfl, rfl⟩⟩
   have hWG : LatticeKappa.IsGField G W := hW.1.1
   -- the action, and the plaquettes
   obtain ⟨W₁, hW₁, hA₁⟩ := hact B hB fun c => (hBn c).trans (min_le_left _ _)

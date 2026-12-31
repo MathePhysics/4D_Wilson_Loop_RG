@@ -47,7 +47,7 @@ theorem JoinedToReal.large {S : SeqDom} {hG : G.LieInput} {Q : PairSetting hG S}
     have hCJ : 0 ≤ ρ.CJ := by linarith only [hρ.one_le_CJ]
     obtain ⟨K, ψ, q, hq⟩ := hF.base
     rw [e]
-    exact ⟨⟨r, tw, R, ⟨hF.formed, hF.explicit.mono hρ (.inr rfl) h0 hanti, K, ψ, q, hq.mono Q.βd_pos.le h0 hanti hm hρ.ρ₀_nonneg hρ.ρ₁_nonneg hCJ⟩, hB⟩,
+    exact ⟨⟨r, tw, R, ⟨hF.formed, hF.explicit.mono hρ (.inr rfl) h0 hanti, K, ψ, q, hq.mono Q.βd_pos.le h0 hanti hm hρ.ρ₀_nonneg hρ.ρ₁_nonneg hCJ⟩, hB.large Q.βd_pos.le hρ h0 hanti⟩,
       hE.mono Q.βd_pos.le h0 hanti hm hρ.ρ₀_nonneg hρ.ρ₁_nonneg hCJ⟩
 
 /-- **A family which is defined at the joined pairs of `𝔈_j(X; ρ)` is defined at those of `𝔈_j(X; θρ)`.** -/

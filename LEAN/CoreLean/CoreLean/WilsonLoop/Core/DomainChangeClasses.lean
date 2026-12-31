@@ -129,7 +129,7 @@ theorem DeepFormed.changeDomains {r₀ r₁ c : ℝ} (h𝓡 : ∀ r ∈ 𝓡, ch
 theorem IsDeepPair.changeDomains {r₀ r₁ c : ℝ} (h𝓡 : ∀ r ∈ 𝓡, chR r ∈ 𝓡') (h𝓡₀ : ∀ r ∈ 𝓡₀, chR r ∈ 𝓡₀') {m : ℕ} {X : Set (Tor (ellT S.L S.mT))}
     {p : PairData S N × BaseForms N S} (h : IsDeepPair Q ρ r₀ r₁ c 𝓡 𝓡₀ m X p) : IsDeepPair (chQ Q) ρ r₀ r₁ c 𝓡' 𝓡₀' m X (chP p.1, chF p.2) := by
   obtain ⟨⟨r, tw, R, hf, hB⟩, hg, he, hi, hs, hj, hX⟩ := h
-  exact ⟨⟨_, tw, _, hf.changeDomains h𝓡 h𝓡₀, hB⟩, hg.changeDomains, he.changeDomains, hi, ⟨hs.zero, hs.sep⟩, hj, hX⟩
+  exact ⟨⟨_, tw, _, hf.changeDomains h𝓡 h𝓡₀, hB.form.changeDomains, hB.regular.changeDomains⟩, hg.changeDomains, he.changeDomains, hi, ⟨hs.zero, hs.sep⟩, hj, hX⟩
 
 /-- **The class of the pairs of a second family is contained in that over another sequence.** -/
 theorem mem_orbitOver_changeDomains {r₀ r₁ c : ℝ} (h𝓡 : ∀ r ∈ 𝓡, chR r ∈ 𝓡') (h𝓡₀ : ∀ r ∈ 𝓡₀, chR r ∈ 𝓡₀') {m : ℕ} {α₀ α₁ : ℝ} {X : Set (Tor (ellT S.L S.mT))}

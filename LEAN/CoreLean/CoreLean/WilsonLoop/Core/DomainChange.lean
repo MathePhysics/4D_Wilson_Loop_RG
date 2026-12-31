@@ -124,10 +124,19 @@ theorem JoinedToReal.changeDomains {𝔓 : Set (PairData S N × BaseForms N S)} 
   obtain ⟨a1, a2, a3⟩ := ha y hy
   exact ⟨a1, a2, ⟨a3.A, a3.K, a3.ψ, a3.p, a3.base⟩⟩
 
+/-- The form of a base over two sequences corresponds. -/
+theorem IsBaseForm.changeDomains {β : ℝ} {Ω : ℕ → Set (Tor (ellT S.L S.mT))} {j : ℕ} {X : Set (Tor (ellT S.L S.mT))} {t : ℕ → ℝ} {W U : Config N (SequenceAverages.N0 S)} {B : Form1 N (SequenceAverages.N0 S)}
+    (h : IsBaseForm (S := S) G β Ω j X t W U B) : IsBaseForm (S := S') G β Ω j X t W U B :=
+  ⟨h.rep, h.form_mem, fun i x hx => h.form_sup i x ⟨hx.le, hx.mem, hx.notMem⟩, fun i x hx => h.form_grad i x ⟨hx.le, hx.mem, hx.notMem⟩,
+    fun i x hx => h.form_holder i x ⟨hx.le, hx.mem, hx.notMem⟩⟩
+
 theorem mem_formedSet_changeDomains (hβ : Q'.βd = Q.βd) (hB : Q'.Br = Q.Br) (h𝓡 : ∀ r ∈ 𝓡, chR r ∈ 𝓡') {s : PairSize} (p : PairData S N × BaseForms N S)
     (h : p ∈ formedSet Q ρ 𝓡 s) : (chP p.1, chF p.2) ∈ formedSet Q' ρ 𝓡' s := by
   obtain ⟨⟨r, tw, R, h, hb⟩, he⟩ := h
-  refine ⟨⟨_, tw, _, h.changeDomains hβ hB h𝓡, hb⟩, ?_⟩
+  refine ⟨⟨_, tw, _, h.changeDomains hβ hB h𝓡, ?_⟩, ?_⟩
+  · refine ⟨?_, hb.regular.real, hb.regular.plaq, hb.regular.current, hb.regular.regular.plaq, hb.regular.regular.current⟩
+    rw [hβ]
+    exact hb.form.changeDomains
   rw [hβ]; exact he.changeDomains
 
 theorem PairData.IsJoined.changeDomains (hβ : Q'.βd = Q.βd) (hB : Q'.Br = Q.Br) (h𝓡 : ∀ r ∈ 𝓡, chR r ∈ 𝓡') {s : PairSize} {P : PairData S N}
@@ -143,9 +152,12 @@ theorem PairData.HasRoom.changeDomains (hβ : Q'.βd = Q.βd) {n : ℕ} {b : ℝ
 theorem IsRegularIn.changeDomains {τ : ℕ → ℝ} {j : ℕ} {Ω : ℕ → Set (Tor (ellT S.L S.mT))} {Z : Set (Tor (ellT S.L S.mT))} {U : Config N (SequenceAverages.N0 S)}
     (h : IsRegularIn hG S τ j Ω Z U) : IsRegularIn hG (S') τ j Ω Z U := ⟨h.plaq, h.current⟩
 
+theorem IsLayerRegular.changeDomains {α : ℕ → ℝ} {P : PairData S N} (h : IsLayerRegular hG S α P) : IsLayerRegular hG (S') α (chP P) :=
+  ⟨h.real, h.plaq, h.current, h.regular.changeDomains⟩
+
 /-- **The roots of a step over two sequences correspond**: the sequence of a critical configuration is one of its own. -/
 theorem changeDomains_mem_stepRoots {α : ℕ → ℝ} (𝔅 : RootBases (Tor (ellT S.L S.mT)) (Site (SequenceAverages.N0 S)) (Config N (SequenceAverages.N0 S))) (r : Root S N) (h : r ∈ stepRoots hG S α 𝔅) : chR r ∈ stepRoots hG (S') α 𝔅 := by
   obtain ⟨⟨m, Ω, X, U, he, hz, hn, H⟩, e, hW, hJ, hB⟩ := h
-  exact ⟨⟨m, Ω, X, U, congrArg chR he, hz, hn, H⟩, congrArg chP e, hW, fun μ x hI => hJ μ x hI, hB⟩
+  exact ⟨⟨m, Ω, X, U, congrArg chR he, hz, hn, H.imp_right (Or.imp_left fun h => ⟨h.1, h.2.1, h.2.2.changeDomains⟩)⟩, congrArg chP e, hW, fun μ x hI => hJ μ x hI, hB⟩
 
 end CoreLean.WilsonLoop

@@ -193,6 +193,17 @@ theorem ExplicitConditions.mono {βd : ℝ} (hβ0 : 0 ≤ βd) {Ω : ℕ → Set
     exact ⟨le_rfl, fun k _ T _ hT => hT.trans (mul_le_mul_of_nonneg_right (hd l hl.le) (ht l))⟩
   exact hq.restrict hβ0 h0 subset_rfl (key hρ₀) (key hρ₁) (key (t := fun i => ρ₀ i / CJ) fun i => div_nonneg (hρ₀ i) hCJ)
 
+/-- **The factors of two scales `j ≤ g`** at the same layer. -/
+theorem StepRadii.IsValid.factor_le_lower {ρ : StepRadii} (hρ : ρ.IsValid N S.L) (s : PairSize) {g j l : ℕ} (hjg : j ≤ g) (hl : l ≤ j) : ρ.factor s g l ≤ ρ.factor (lowerSize g j s) j l := by
+  unfold lowerSize
+  split_ifs with hj
+  · obtain ⟨n, rfl⟩ : ∃ n, g = n + 1 := ⟨g - 1, by omega⟩
+    have h1 := (layer_sum_le hρ.half_le hρ.lt_one.le hρ.β_nonneg hρ.β_le hl (show j ≤ n by omega)).1
+    have h2 : 0 ≤ ρ.θ * ρ.β / 4 * 2⁻¹ ^ (n - l) := by
+      have := mul_nonneg (show 0 ≤ ρ.θ by linarith only [hρ.half_le]) hρ.β_nonneg; positivity
+    exact (hρ.le_large s _ _).trans (show layerFactorPlus ρ.θ ρ.β (n + 1) l ≤ ρ.θ * layerFactor ρ.β j l by linarith only [h1, h2])
+  · rw [show g = j by omega]
+
 /-- **The comparison of the factors of two scales `j ≤ g`** for nested sequences of domains. -/
 theorem layerLe_factor (hL : 28 ≤ S.L) {ρ : StepRadii} (hρ : ρ.IsValid N S.L) (s : PairSize) {g j : ℕ} (hjg : j ≤ g)
     {Ω' Ω : ℕ → Set Torus} (h0 : Ω' 0 = Set.univ) (hanti : ∀ i < g, Ω' (i + 1) ⊆ Ω' i) (hΩ : ∀ i ≤ j, Ω i ⊆ Ω' i) (X : Set Torus) {r : ℕ → ℝ}
@@ -202,15 +213,7 @@ theorem layerLe_factor (hL : 28 ≤ S.L) {ρ : StepRadii} (hρ : ρ.IsValid N S.
   refine ⟨hlm, fun k hk T hT0 hT => ?_⟩
   rcases hlm.eq_or_lt with rfl | hlt
   · -- the same layer
-    refine hT.trans (mul_le_mul_of_nonneg_right ?_ (hr l))
-    unfold lowerSize
-    split_ifs with hj
-    · obtain ⟨n, rfl⟩ : ∃ n, g = n + 1 := ⟨g - 1, by omega⟩
-      have h1 := (layer_sum_le hρ.half_le hρ.lt_one.le hρ.β_nonneg hρ.β_le hl.le (show j ≤ n by omega)).1
-      have h2 : 0 ≤ ρ.θ * ρ.β / 4 * 2⁻¹ ^ (n - l) := by
-        have := mul_nonneg (show 0 ≤ ρ.θ by linarith only [hρ.half_le]) hρ.β_nonneg; positivity
-      exact (hρ.le_large s _ _).trans (show layerFactorPlus ρ.θ ρ.β (n + 1) l ≤ ρ.θ * layerFactor ρ.β j l by linarith only [h1, h2])
-    · rw [show g = j by omega]
+    exact hT.trans (mul_le_mul_of_nonneg_right (hρ.factor_le_lower s hjg hl.le) (hr l))
   · have h1 := quantity_lower hL hlt hr hgr hk hT0 (hT.trans (mul_le_of_le_one_left (hr m) (hρ.factor_mem s hm.le).2))
     exact h1.trans (mul_le_mul_of_nonneg_right (hρ.factor_mem _ hl.le).1 (hr l))
 
@@ -231,6 +234,37 @@ theorem ExplicitConditions.restrict_scale (hL : 28 ≤ S.L) {βd : ℝ} (hβ0 : 
 
 /-! ### A domain of a much finer scale -/
 
+/-- **The comparison of the layers on a deep domain** (`lem:deep-restriction`): for a domain in `Ω_j`, a number which is at most `r` in the unit `a_m` of the whole torus is at most `θu_j` in the unit `a_j`, if `r/L^{m-j} ≤ θu_j`. -/
+theorem layerLe_deep {ρ : StepRadii} {j m : ℕ} (hjm : j < m) {Ω : ℕ → Set Torus} (hanti : ∀ i < j, Ω (i + 1) ⊆ Ω i) {X : Set Torus} (hXΩ : X ⊆ Ω j) {r t : ℝ} (hr : 0 ≤ r)
+    (hrt : r / (S.L : ℝ) ^ (m - j) ≤ ρ.θ * t) {u : ℕ → ℝ} (hu : u j = t) : LayerLe (fun _ => Set.univ) Ω m j X (fun _ => 1 * r) fun i => ρ.factor .strict j i * u i := by
+  have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
+  have hq0 : (0 : ℝ) < (S.L : ℝ) ^ (m - j) := pow_pos (by linarith only [hL1]) _
+  intro x hxX l m' hl hm
+  have hm' : m' = m := by
+    by_contra hc
+    exact hm.notMem (by have := hm.le; omega) (Set.mem_univ _)
+  have hlj : l = j := by
+    by_contra hc
+    have hsub : ∀ t, l + 1 + t ≤ j → Ω (l + 1 + t) ⊆ Ω (l + 1) := fun t => by
+      induction t with
+      | zero => exact fun _ => subset_rfl
+      | succ t ih => exact fun ht => (hanti (l + 1 + t) (by omega)).trans (ih (by omega))
+    have hlj : l < j := by have := hl.le; omega
+    refine hl.notMem hlj (hsub (j - (l + 1)) (by omega) ?_)
+    rw [show l + 1 + (j - (l + 1)) = j by omega]
+    exact hXΩ hxX
+  subst hm' hlj
+  refine ⟨hjm.le, fun k hk T hT0 hT => ?_⟩
+  have esp : sp S.L S.k m' = sp S.L S.k l * (S.L : ℝ) ^ (m' - l) := by
+    simp only [sp]; rw [show (S.L : ℝ) ^ m' = (S.L : ℝ) ^ l * (S.L : ℝ) ^ (m' - l) by rw [← pow_add]; congr 1; omega]; ring
+  have hsl := Lattices.sp_pos (k := S.k) S.Lpos l
+  have h4 : (S.L : ℝ) ^ (m' - l) ≤ ((S.L : ℝ) ^ (m' - l)) ^ k := le_self_pow₀ (one_le_pow₀ hL1) (by omega)
+  have h5 : (S.L : ℝ) ^ (m' - l) * (sp S.L S.k l ^ k * T) ≤ r :=
+    (mul_le_mul_of_nonneg_right h4 (by positivity)).trans ((le_of_eq (by rw [esp, mul_pow]; ring)).trans (hT.trans_eq (one_mul r)))
+  show _ ≤ ρ.θ * layerFactor ρ.β l l * u l
+  rw [layerFactor_self, mul_one, hu]
+  exact ((le_div_iff₀' hq0).2 h5).trans hrt
+
 /-- **`lem:deep-restriction`, (E1), (E3), (E4)**: a pair on `X ⊂ Ω_j` whose quantities in the one unit `a_m`, `m > j`, are at most the fixed
 numbers `r̄₀`, `r̄₁`, `r̄₀/C_J` satisfies the conditions for scale `j` with the radii `θρ`, if `L^{-(m-j)}r̄₀ ≤ θρ_{0,j}` and
 `L^{-(m-j)}r̄₁ ≤ θρ_{1,j}`. The hypothesis is stated as the explicit conditions for the sequence whose domains are all the torus. -/
@@ -240,37 +274,9 @@ theorem ExplicitConditions.deep {βd : ℝ} (hβ0 : 0 ≤ βd) {ρ : StepRadii} 
     {A' : Forms} {K : Form2 N (SequenceAverages.N0 S)} {ψ : Form0 N (SequenceAverages.N0 S)} {p : Forms}
     (hq : ExplicitConditions S G βd (fun _ => Set.univ) m X' (fun _ => 1) (fun _ => r₀) (fun _ => r₁) ρ.CJ Ub J U A' K ψ p) :
     ExplicitConditions S G βd Ω j X (ρ.factor .strict j) ρ.ρ₀ ρ.ρ₁ ρ.CJ Ub J U A' K ψ p := by
-  have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have hCJ0 : 0 < ρ.CJ := by linarith only [hCJ]
-  have hq0 : (0 : ℝ) < (S.L : ℝ) ^ (m - j) := pow_pos (by linarith only [hL1]) _
-  have key : ∀ {r t : ℝ}, 0 ≤ r → r / (S.L : ℝ) ^ (m - j) ≤ ρ.θ * t → ∀ {u : ℕ → ℝ}, u j = t →
-      LayerLe (fun _ => Set.univ) Ω m j X (fun _ => 1 * r) fun i => ρ.factor .strict j i * u i := fun {r t} hr hrt {u} hu x hxX l m' hl hm => by
-    have hm' : m' = m := by
-      by_contra hc
-      exact hm.notMem (by have := hm.le; omega) (Set.mem_univ _)
-    have hlj : l = j := by
-      by_contra hc
-      have hsub : ∀ t, l + 1 + t ≤ j → Ω (l + 1 + t) ⊆ Ω (l + 1) := fun t => by
-        induction t with
-        | zero => exact fun _ => subset_rfl
-        | succ t ih => exact fun ht => (hanti (l + 1 + t) (by omega)).trans (ih (by omega))
-      have hlj : l < j := by have := hl.le; omega
-      refine hl.notMem hlj (hsub (j - (l + 1)) (by omega) ?_)
-      rw [show l + 1 + (j - (l + 1)) = j by omega]
-      exact hXΩ hxX
-    subst hm' hlj
-    refine ⟨hjm.le, fun k hk T hT0 hT => ?_⟩
-    have esp : sp S.L S.k m' = sp S.L S.k l * (S.L : ℝ) ^ (m' - l) := by
-      simp only [sp]; rw [show (S.L : ℝ) ^ m' = (S.L : ℝ) ^ l * (S.L : ℝ) ^ (m' - l) by rw [← pow_add]; congr 1; omega]; ring
-    have hsl := Lattices.sp_pos (k := S.k) S.Lpos l
-    have h4 : (S.L : ℝ) ^ (m' - l) ≤ ((S.L : ℝ) ^ (m' - l)) ^ k := le_self_pow₀ (one_le_pow₀ hL1) (by omega)
-    have h5 : (S.L : ℝ) ^ (m' - l) * (sp S.L S.k l ^ k * T) ≤ r :=
-      (mul_le_mul_of_nonneg_right h4 (by positivity)).trans ((le_of_eq (by rw [esp, mul_pow]; ring)).trans (hT.trans_eq (one_mul r)))
-    show _ ≤ ρ.θ * layerFactor ρ.β l l * u l
-    rw [layerFactor_self, mul_one, hu]
-    exact ((le_div_iff₀' hq0).2 h5).trans hrt
-  refine hq.restrict hβ0 rfl hX (key hr₀ h₀ rfl) (key hr₁ h₁ rfl) ?_
-  refine key (r := r₀ / ρ.CJ) (t := ρ.ρ₀ j / ρ.CJ) (u := fun i => ρ.ρ₀ i / ρ.CJ) (div_nonneg hr₀ hCJ0.le) ?_ rfl
+  refine hq.restrict hβ0 rfl hX (layerLe_deep hjm hanti hXΩ hr₀ h₀ rfl) (layerLe_deep hjm hanti hXΩ hr₁ h₁ rfl) ?_
+  refine layerLe_deep hjm hanti hXΩ (r := r₀ / ρ.CJ) (t := ρ.ρ₀ j / ρ.CJ) (u := fun i => ρ.ρ₀ i / ρ.CJ) (div_nonneg hr₀ hCJ0.le) ?_ rfl
   rw [div_right_comm, mul_div_assoc']
   exact div_le_div_of_nonneg_right h₀ hCJ0.le
 

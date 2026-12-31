@@ -76,9 +76,9 @@ namespace EvaluationRadii
 /-- **Our radii as upstream's numbers of the sets of pairs** (Core `def:evaluation-pairs`,
 `prop:membership-step`): `θ`, `C_J`, `ρ₀`, `ρ₁` of `R`, with the exponent `β` of the factors and the
 numbers `C_α`, `c` of `prop:membership-step`.  Upstream's radius of the fields of the moves is
-`c ρ₀` (`StepRadii.ρ₂`); ours is the free radius `R.ρ₂`. -/
+`c ρ₀` (`StepRadii.ρ₂`); ours is the free radius `R.ρ₂`. The numbers of the regularity are not used here. -/
 def toStepRadii (R : EvaluationRadii) (β Cα c : ℝ) : StepRadii :=
-  ⟨R.θ, β, R.CJ, Cα, c, R.ρ₀, R.ρ₁⟩
+  ⟨R.θ, β, R.CJ, Cα, c, R.ρ₀, R.ρ₁, 0⟩
 
 variable (R : EvaluationRadii) (β Cα c : ℝ)
 

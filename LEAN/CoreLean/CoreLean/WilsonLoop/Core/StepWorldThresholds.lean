@@ -122,6 +122,10 @@ theorem exists_thresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] [Conne
   have hKα0 : 0 < Kα := by rw [hKα]; positivity
   obtain ⟨k₁, hk₁⟩ : ∃ k₁, k₁ = Kτ * Kα * (D.A₀ / D.Cα₀) := ⟨_, rfl⟩
   have hk₁0 : 0 < k₁ := by rw [hk₁]; positivity
+  -- the regularity of the gauge fields
+  obtain ⟨cr, hcr, r1, r2, r3, r4, r5⟩ : ∃ cr : ℝ, 0 < cr ∧ cr ≤ 1 / 16 ∧ cr ≤ 1 / (2 * (|S.Cgau| + 1)) ∧ cr ≤ 1 / Cα ∧ cr ≤ Kτ * Kα ∧ cr ≤ k₁ := by
+    refine ⟨min (1 / 16) (min (1 / (2 * (|S.Cgau| + 1))) (min (1 / Cα) (min (Kτ * Kα) k₁))), by positivity, ?_⟩
+    simp only [min_le_iff, le_refl, true_or, or_true, and_self]
   -- the numbers of the terms of `P(X)`
   obtain ⟨cR, hcR⟩ : ∃ cR, cR = S.𝔫.F.δI / 256 := ⟨_, rfl⟩
   have hcR0 : 0 < cR := by rw [hcR]; positivity
@@ -181,10 +185,10 @@ theorem exists_thresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] [Conne
   have pe : ∀ x y : ℝ, x * (Kτ * (Kα * y)) = x * (Kτ * Kα) * y := fun x y => by ring
   let T : ThresholdStage S D κ₀ b :=
     { E₀c := E₀c, cθ := c₀, ch := min c₀ ch₀, fR := 1, f := f, cρ := cρ, CJ := 1, Cα := Cα, r₀ := r₀, r₁ := r₀, cD := cD, K₁ := K₁, K₂ := K₂, B₀ := B₀, cmv := 1, Kα := Kα, Kτ := Kτ, τ := τ, a₈ := a₈, mv := mv
-      Kε := max (16 * 1 * (Kτ * Kα) * f) (S.Cgau * (Kτ * Kα) * (2 * f)), bP := bP, Da := 0, Rm := Rm
+      Kε := 16 * (Kτ * Kα) * f / cr, bP := bP, cr := cr, Da := 0, Rm := Rm
       E₀c_pos := hE₀c ▸ lt_max_of_lt_left one_pos, cθ_pos := hc₀, ch_pos := lt_min hc₀ hch₀, f_pos := hf0, cρ_pos := hcρ, r₀_pos := hr₀0, r₁_pos := hr₀0, cD_pos := hcD0, one_le_CJ := le_rfl
       valid_const :=
-        { half_le := le_rfl, lt_one := by norm_num, β_nonneg := by norm_num, β_le := by norm_num, one_le_CJ := le_rfl, one_le_Cα := le_rfl, c_nonneg := hcD0.le, ρ₀_nonneg := fun _ => hr₀0.le, ρ₁_nonneg := fun _ => hr₀0.le
+        { half_le := le_rfl, lt_one := by norm_num, β_nonneg := by norm_num, β_le := by norm_num, one_le_CJ := le_rfl, one_le_Cα := le_rfl, c_nonneg := hcD0.le, ρ₀_nonneg := fun _ => hr₀0.le, ρ₁_nonneg := fun _ => hr₀0.le, reg_nonneg := fun _ => le_rfl
           growth₀ := hgr, growth₁ := hgr, ρ₀_le := fun _ => (one_mul r₀).ge
           step := by show (13 + 3 * (1024 * (N : ℝ))) * 1 * 1 * cD ≤ 1 / 2 * (1 / 8) / 4; rw [← hn₀, hcD]; exact le_of_eq (by field_simp; norm_num)
           small := fun _ => le_of_eq (by show (L : ℝ) ^ 2 * (r₀ + r₀) = 1 / (512 * Real.sqrt N); rw [hr₀]; field_simp; norm_num) }
@@ -192,7 +196,12 @@ theorem exists_thresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] [Conne
       fR_pos := one_pos, f_fR := hf2, one_le_f := hf1, one_le_Cα := hCα, radii_step := by rw [← hn₀]; exact hcρs, Cα_le := hCαα, f_Crm := hfC, fR_small := by rw [one_mul]; exact t2, Kτ_eq := hKτ, root_le := t3
       rep_le := ⟨by rw [pe]; exact t4, by rw [← two_mul]; exact le_trans (le_of_eq (by ring)) t5, by rw [pe]; exact t6, by rw [← mul_assoc]; exact t7, by rw [← two_mul]; exact le_trans (le_of_eq (by ring)) t8, by rw [← mul_assoc]; exact t9, by rw [pe]; exact t10⟩
       explicitRep_le := ⟨le_trans (le_of_eq (by ring)) t21, le_trans (le_of_eq (by ring)) t22⟩
-      Kε_ge := le_rfl, cmv_pos := one_pos, cρ_le := hcρ1, E₀c_ge := hE₀c ▸ le_max_right _ _, B₀_ge := hB₀.ge, Kα_pos := hKα0, Kα_ge := hKα.ge, τ_pos := hτ, τ_le_c₈ := t11, τ_small := t12, τ_εmax := t13, τ_data := t14, τ_dev := t15, τ_mean := t16
+      cr_pos := hcr, cr_CJ := by linarith only [r1], cr_Cα := (le_div_iff₀' hCα0).1 r3, cr_le := r4, cr_k₁ := r5.trans hk₁.le
+      cr_gau := by
+        have h1 := (le_div_iff₀' (by positivity)).1 r2
+        have h2 := mul_le_mul_of_nonneg_right (le_abs_self S.Cgau) hcr.le
+        linarith only [h1, h2, hcr]
+      Kε_ge := (mul_div_cancel₀ _ hcr.ne').ge, cmv_pos := one_pos, cρ_le := hcρ1, E₀c_ge := hE₀c ▸ le_max_right _ _, B₀_ge := hB₀.ge, Kα_pos := hKα0, Kα_ge := hKα.ge, τ_pos := hτ, τ_le_c₈ := t11, τ_small := t12, τ_εmax := t13, τ_data := t14, τ_dev := t15, τ_mean := t16
       τ_cbc := t17, a₈_le := ha₈, A₁_le := hA, K₁_nonneg := hK₁, K₁_le := hK₁1, K₂_ge := hK₂.ge, B₀_pos := hB₀0, Rm_ge := hR50, Rm_tail := R1, Rm_field := R2, Rm_const := R3
       mv_ge := by rw [← mul_assoc]; exact t18, coord := by rw [← mul_assoc]; exact t19, mv_le := m1, mv_lt := m2.trans_lt (half_lt_self hX1)
       mv_data := (add_le_add Z.cs_data m3).trans (add_halves _).le

@@ -52,7 +52,8 @@ theorem JoinedToReal.isDeepPair_third (hL : 28 ≤ S.L) (hρ : ρ.IsValid N S.L)
     exact ⟨le_rfl, fun k _ T _ hT => hT.trans (ht l hl.le)⟩
   have hf : ∀ i ≤ P.j, 0 ≤ ρ.factor .large P.j i := fun i hi => by linarith only [(hρ.factor_mem .large hi).1]
   exact
-    { formed := ⟨r, tw, _, .third hin hb, hBf⟩
+    { formed := ⟨r, tw, _, .third hin hb,
+          hBf.form.restrict (by linarith only [Q.βd_pos]) hsep.zero subset_rfl (key fun i hi => mul_le_mul_of_nonneg_left (hr₁ i hi) (hf i hi)), hBf.regular.below le_rfl (fun _ _ => subset_rfl) subset_rfl rfl fun _ _ => le_rfl⟩
       gauges := ⟨fun i hi B hB => (hin.explicit.1.box_class i hi B hB).mono_const (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hr₀ i hi.le) zero_le_one) (hBr B i)),
         fun B hB hB' => (hin.explicit.1.box_top B hB hB').mono_const (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hr₀ _ le_rfl) zero_le_one) (hBr B _))⟩
       forms := hE.restrict Q.βd_pos.le hsep.zero subset_rfl (key fun i hi => mul_le_mul_of_nonneg_left (hr₀ i hi) (hf i hi)) (key fun i hi => mul_le_mul_of_nonneg_left (hr₁ i hi) (hf i hi))

@@ -102,10 +102,12 @@ theorem mem_regular_derived_fieldStep (hs : StepFrame.IsSplitSetting Φ.c D f T 
       PairOn.ofCurrent (aC Φ.D₀.toSeqDom) Φ.c.hG ((C.pi j hjk).unionSites F) V ∈ Φ.Sp.derived j hjk F := by
   obtain rfl | rfl := hV
   · have hAs : (C.pi j hjk).unionSites F ⊆ (stepLabel T Ω R Λ).support := hF.trans ((stepLabel T Ω R Λ).Λ_subset_support h1 hj)
-    have hr := selfRoot_fieldStep (Λ := Λ) hs ht hf hR hW hε hεb h0 hy (X := C.toTorus ((C.pi j hjk).unionSites F)) fun x hx => by
+    have hXs : ∀ x : Site (SequenceAverages.N0 Φ.D₀.toSeqDom), Φ.D₀.toSeqDom.ef x ∈ C.toTorus ((C.pi j hjk).unionSites F) → x ∈ Site.cast (stepLabel T Ω R Λ).toDomainSeq.size_eq_N0 '' ((stepLabel T Ω R Λ).supportPlus : Set (Site C.size)) := fun x hx => by
       have h2 : x ∈ Φ.D₀.toSeqDom.ef ⁻¹' C.toScales.toTorus ((C.pi j hjk).unionSites F) := hx
       rw [Φ.D₀.ef_preimage_toTorus] at h2
       exact Set.image_mono (Finset.coe_subset.2 (hAs.trans (stepLabel T Ω R Λ).support_subset_supportPlus)) h2
+    have hr := selfRoot_fieldStep (Λ := Λ) hs ht hf hR hW hε hεb h0 hy hXs
+    have hUl := isLayerRegular_fieldStep (Λ := Λ) hs ht hf hR hW hε hεb h0 hy hXs
     have hreg := 𝒲.pn.roots_regular _ hr
     have hb : IsBelow (selfRoot Φ.c.hG Φ.D₀.toSeqDom (n + 1) (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω (C.toTorus ((C.pi j hjk).unionSites F))
         ((fieldStep hs.reference y).background.toConfig.cast Φ.D₀.size_eq_N0)).P j (stepLabel T Ω R Λ).toDomainSeq.toSeqDom.Ω (C.toTorus ((C.pi j hjk).unionSites F)) :=
@@ -124,7 +126,7 @@ theorem mem_regular_derived_fieldStep (hs : StepFrame.IsSplitSetting Φ.c D f T 
       refine hg.mono_radii (zero_le_one.trans 𝒲.Br_eq) fun i hi => mul_le_mul_of_nonneg_left ?_ (by linarith only [𝒲.classes.valid.half_le])
       linarith only [𝒲.classes.third₀ i (hi.trans hjk), 𝒲.classes.valid.ρ₀_nonneg i]
     obtain ⟨F', -, hF'⟩ := exists_joined_of_real (Q := Φ.Q₀) (ρ := Φ.ρ) (r₀ := Φ.r₀) (r₁ := Φ.r₁) (c := Φ.cD) (𝓡 := Φ.roots) 𝒲.classes.complex hnum.valid hnum.scale hnum.torus hr hb hint hsep hreg.real rfl rfl
-      (fun μ x => current_mem_lie Φ.c.hG (SequenceAverages.a0 Φ.D₀.toSeqDom) hreg.real μ x) hE2 hrep hnum.α₀_le hnum.α₁_le
+      (fun μ x => current_mem_lie Φ.c.hG (SequenceAverages.a0 Φ.D₀.toSeqDom) hreg.real μ x) hUl hE2 hrep hnum.α₀_le hnum.α₁_le
     exact 𝒲.mem_regular_derived hjk h1 F ⟨_, _, hrep⟩ (derivedOver_subset_orbitOver ⟨_, F', hF', rfl, fun _ _ => rfl, rfl, _, hrep⟩)
   · have e1 : (1 : Config N C.size).cast Φ.D₀.size_eq_N0 = fun _ _ => 1 := Config.cast_one _
     refine 𝒲.mem_regular_derived hjk h1 F ?_ ?_
