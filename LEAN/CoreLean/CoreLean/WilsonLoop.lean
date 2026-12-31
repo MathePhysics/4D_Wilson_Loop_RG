@@ -1180,6 +1180,7 @@ public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
 public import CoreLean.WilsonLoop.Core.ExplicitLocal
 public import CoreLean.WilsonLoop.Core.ExplicitMove
 public import CoreLean.WilsonLoop.Core.ExplicitOpen
+public import CoreLean.WilsonLoop.Core.ExplicitPairRep
 public import CoreLean.WilsonLoop.Core.ExplicitRepresentative
 public import CoreLean.WilsonLoop.Core.ExplicitRestrict
 public import CoreLean.WilsonLoop.Core.ExplicitStep
@@ -2327,6 +2328,7 @@ public import CoreLean.WilsonLoop.Core.OpenDomains
 public import CoreLean.WilsonLoop.Core.OpenMove
 public import CoreLean.WilsonLoop.Core.OpenRead
 public import CoreLean.WilsonLoop.Core.OpenStepClass
+public import CoreLean.WilsonLoop.Core.OperationArgumentFamily
 public import CoreLean.WilsonLoop.Core.OperationAverageFailure
 public import CoreLean.WilsonLoop.Core.OperationBareDensity
 public import CoreLean.WilsonLoop.Core.OperationChain
@@ -2341,6 +2343,7 @@ public import CoreLean.WilsonLoop.Core.OperationFailures
 public import CoreLean.WilsonLoop.Core.OperationFamily
 public import CoreLean.WilsonLoop.Core.OperationFieldAtTerm
 public import CoreLean.WilsonLoop.Core.OperationFields
+public import CoreLean.WilsonLoop.Core.OperationFirstField
 public import CoreLean.WilsonLoop.Core.OperationGauge
 public import CoreLean.WilsonLoop.Core.OperationGaugeAction
 public import CoreLean.WilsonLoop.Core.OperationGluing

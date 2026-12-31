@@ -1,0 +1,266 @@
+module
+
+public import CoreLean.WilsonLoop.Core.DomainFirstField
+public import CoreLean.WilsonLoop.Core.ExplicitPairRep
+public import CoreLean.WilsonLoop.Core.LayerRegularFields
+public import CoreLean.WilsonLoop.Core.OperationArgumentFamily
+public import CoreLean.WilsonLoop.Core.OperationPieceGeometry
+public import CoreLean.WilsonLoop.Core.OuterOperationMargins
+public import CoreLean.WilsonLoop.Core.StepRelativeRate
+
+/-!
+# The first field of the chain of an operation
+
+Core, `prop:membership-operation` (its first field), `prop:parameter-field`(iii), (vii): over a family of pairs from the real pairs to the argument of an operation the field `𝐇₃` is defined, with a small constraint field, in the frame of the pair.
+
+* `OperationSetting.firstFrame`: the frame of a pair on the domain of the argument.
+* `forSmall_firstField`: the clauses `first` and `first_small` of `Label.AreSmallOld.IsDomainDefined` for small couplings.
+-/
+
+@[expose] public section
+
+open Finset Metric Function Filter
+open scoped Matrix.Norms.L2Operator Topology
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+open Cubes Label Label.TermPieceChain Lattices SeqDom PairConcrete SequenceAverages Blocks
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ}
+
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **The width of the collars against the radius of the forms**: for small couplings `R_jα_{1,j}` is at most `τ` (Core, `def:admissible`: `R_j ≤ Lℓ_j^r`, and the radius is `ĝ_j` times a power of `ℓ_j`). -/
+theorem forSmall_width_mul_radius (T : ThresholdData) {L : ℕ} (hL : 0 < L) {τ : ℝ} (hτ : 0 < τ) : ForSmall T fun a C ↦ C.L = L → ∀ j ≤ C.k, (C.R j : ℝ) * a.α₁ j ≤ τ := by
+  have hL₀ : (0 : ℝ) < L := Nat.cast_pos.2 hL
+  have hC₁ : 0 < T.Cα₁ := T.Cα₁_pos
+  obtain ⟨γ₅, hγ₅, hγ₁, H⟩ := exists_gamma_of_eventually ((eventually_ge_atTop (1 : ℝ)).and (eventually_radius_le (T.r + T.q₁) (div_pos hτ (mul_pos hL₀ hC₁))))
+  refine ⟨γ₅, hγ₅, hγ₁, fun γ hγ hγ5 {s C} hs hCL j hj ↦ ?_⟩
+  have hx : 0 < s.ĝ j := hs.ĝ_pos j hj
+  obtain ⟨h₁, h₂⟩ := H (s.ĝ j) hx ((hs.ĝ_le j hj).trans hγ5)
+  have hR : (C.R j : ℝ) ≤ C.L * logInv (s.ĝ j) ^ T.r := hs.R_le hj h₁
+  have hα : s.α₁ j = T.Cα₁ * s.ĝ j * logInv (s.ĝ j) ^ T.q₁ := hs.α₁_eq j hj
+  have hℓ : 0 < logInv (s.ĝ j) := one_pos.trans_le h₁
+  rw [← eq_exp_logInv hx] at h₂
+  rw [hCL] at hR
+  calc (C.R j : ℝ) * s.α₁ j ≤ L * logInv (s.ĝ j) ^ T.r * s.α₁ j := mul_le_mul_of_nonneg_right hR (by rw [hα]; exact mul_nonneg (mul_nonneg hC₁.le hx.le) (Real.rpow_nonneg hℓ.le _))
+    _ = L * T.Cα₁ * (s.ĝ j * logInv (s.ĝ j) ^ (T.r + T.q₁)) := by rw [hα, Real.rpow_add hℓ]; ring
+    _ ≤ τ := (le_div_iff₀' (mul_pos hL₀ hC₁)).1 h₂
+
+/-- **The frame of a pair on the domain of an argument** (Core, `def:chain-entries`): the pair on the bonds of `Yp` with the forms of its second entry. -/
+def OperationSetting.firstFrame (S : OperationSetting G K T f c ϖ a C n) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (p : PairData S.Φ.D₀.toSeqDom N) (F : BaseForms N S.Φ.D₀.toSeqDom) : PairFrame N C.size :=
+  (PairData.onBonds S.Φ.D₀ p ((C.pi n S.t.1.label.ord_le).unionSites Yp)).frame (C.spacing 0 : ℂ) (BaseForms.secondForms S.Φ.D₀ F) ((C.pi n S.t.1.label.ord_le).unionSites (shrink 1 Yp))
+
+/-- **The first field over the pairs of an argument** (Core, `prop:membership-operation`, its first field; `prop:parameter-field`(iii), (vii)): for small couplings the field `𝐇₃` is defined in the frame of every pair of the family, for all parameters of the pieces, and its constraint field is
+small for the factors `16` and `1`. The families of the operators have the Hölder exponent `1/2`, so that the exponent `β_d` of the pairs is at least `1/2`. The numbers `A₀` are those of `lem:argument-admissible`(ii). -/
+theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : 1 / 2 ≤ B.βd) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) :
+    ∃ (w₀ m₀ : ℕ) (e₀ : OperationConstants G B → ℕ) (Cr : OperationConstants G B → ℝ), ∀ K : OperationConstants G B, K.AreWalkNumbers w₀ → m₀ ≤ K.eMc → e₀ K.sizeFree ≤ K.e → ∀ Cb : ℝ, Cr K ≤ Cb → ∃ f₀ c₀ : ℝ, 1 ≤ f₀ ∧ 0 < c₀ ∧
+      ∀ (T : ThresholdData) (f c ϖ : ℝ), f₀ ≤ f → 0 < c → c ≤ c₀ → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ →
+        ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationSetting G K T f c ϖ a C n) (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G)
+          (p : PairData S.Φ.D₀.toSeqDom N) (Pz : ℂ → PairData S.Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom), S.IsArgumentFamily Cb 𝒟 Yp fc p Pz Fz →
+          ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁), ∀ b : ℝ, b = 16 ∨ b = 1 →
+            newWalkSeq[S.A.h𝒳, S.A.hL, S.A.E.eW_le_eM].IsCubeFieldDefined S.A.E.new (S.t.1.label.chainFieldCentre (S.op n).toOperationParams S.ξ.treated D.Y) (pieceParameters D s).s₃ (S.firstFrame Yp (Pz (y * Complex.I)) (Fz (y * Complex.I))) (shrink 1 D.Y) ∧
+            newWalkSeq[S.A.h𝒳, S.A.hL, S.A.E.eW_le_eM].IsSmallCubeData S.A.E.new (S.t.1.label.chainFieldCentre (S.op n).toOperationParams S.ξ.treated D.Y) (pieceParameters D s).s₃ (S.firstFrame Yp (Pz (y * Complex.I)) (Fz (y * Complex.I))) b
+              (S.A.h𝒳.firstFieldRows S.A.hL S.A.𝔫 S.A.R S.A.size S.A.centre.box S.A.E.eW_le_eM (S.firstFrame Yp (Pz (y * Complex.I)) (Fz (y * Complex.I))).pairConfig) := by
+  have hL₀ : 0 < B.L := (by norm_num : 0 < 28).trans_le B.hL
+  have HK (K : OperationConstants G B) := K.hfree.exists_domainFirstField (hr := B.hr) (hG := B.hG) hA₀
+  choose c₁ hc₁ C₃ hC₃ H using HK
+  have HS (K : OperationConstants G B) : ∃ c > (0 : ℝ), ∀ t α γ₀ : ℝ, t ≤ c → α ≤ c → γ₀ ≤ c → A₀.IsSmall B.L (200 * B.L) K.Wc.w (min K.Wc.cE (1 / 48)) K.γw t α γ₀ :=
+    A₀.exists_isSmall hL₀ (200 * B.L) K.Wc.w (lt_min K.Wc.cE_pos (by norm_num)) K.hγw
+  choose c₂ hc₂ H₂ using HS
+  refine ⟨A₀.m₁ + 4, 0, fun K ↦ ⌈16 / K.Wc.δ⌉₊, fun K ↦ max (2 * K.Cα) (2 * C₃ K), fun K hW _ he Cb hCb ↦ ⟨1, 1, le_rfl, one_pos, fun T f c ϖ hf _ _ hϖ h₁ h₂ h₃ ↦ ?_⟩⟩
+  have hCbα : 2 * K.Cα ≤ Cb := (le_max_left _ _).trans hCb
+  have hCb₃ : 2 * C₃ K ≤ Cb := (le_max_right _ _).trans hCb
+  have hCb₀ : 0 < Cb := by linarith only [hCbα, K.hCα]
+  have hf₀ : 0 < f := one_pos.trans_le hf
+  -- the numbers
+  obtain ⟨M, hM⟩ : ∃ M : ℝ, M = (B.L : ℝ) ^ K.e := ⟨_, rfl⟩
+  have hM₀ : 0 < M := hM ▸ pow_pos (Nat.cast_pos.2 hL₀) _
+  obtain ⟨m, hm⟩ : ∃ m : ℝ, m = min (min (c₁ K) (c₂ K)) (min 1 (min K.Wc.c₁₂ (regAvgSmallConst G B.r B.L))) := ⟨_, rfl⟩
+  have hm₀ : 0 < m := hm ▸ lt_min (lt_min (hc₁ K) (hc₂ K)) (lt_min one_pos (lt_min K.Wc.c₁₂_pos (regAvgSmallConst_pos G B.hr.pos hL₀)))
+  have hm₁ : m ≤ c₁ K := hm ▸ (min_le_left _ _).trans (min_le_left _ _)
+  have hm₂ : m ≤ c₂ K := hm ▸ (min_le_left _ _).trans (min_le_right _ _)
+  have hm₃ : m ≤ 1 := hm ▸ (min_le_right _ _).trans (min_le_left _ _)
+  have hm₄ : m ≤ K.Wc.c₁₂ := hm ▸ (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hm₅ : m ≤ regAvgSmallConst G B.r B.L := hm ▸ (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+  have hK₀ : 0 ≤ K.Kreg := zero_le_one.trans K.hKreg
+  obtain ⟨Λ, hΛ⟩ : ∃ Λ : ℝ, Λ = 16 * Real.exp (112 * K.κ₁) * (6400 * |K.B₈| * M ^ 7 * Cb) := ⟨_, rfl⟩
+  have hΛ₀ : 0 ≤ Λ := by rw [hΛ]; positivity
+  obtain ⟨Q, hQ⟩ : ∃ Q : ℝ, Q = 1 + K.Kreg * ϖ + M ^ 16 * Cb + M ^ 5 * Cb + Λ := ⟨_, rfl⟩
+  have hq₁ : 0 ≤ K.Kreg * ϖ := mul_nonneg hK₀ hϖ.le
+  have hq₂ : 0 ≤ M ^ 16 * Cb := by positivity
+  have hq₃ : 0 ≤ M ^ 5 * Cb := by positivity
+  have hQ₀ : 0 < Q := by linarith only [hQ, hq₁, hq₂, hq₃, hΛ₀]
+  have hτ : 0 < m / Q := div_pos hm₀ hQ₀
+  have hle {x e : ℝ} (hx : x ≤ m / Q) (he₀ : 0 ≤ e) (he : e ≤ Q) : e * x ≤ m :=
+    (mul_le_mul_of_nonneg_left hx he₀).trans ((mul_le_mul_of_nonneg_right he hτ.le).trans (mul_div_cancel₀ m hQ₀.ne').le)
+  refine ((forSmall_basic T (by linarith only [h₁]) (by linarith only [h₁, h₂]) h₃ hτ 8).and (forSmall_width_mul_radius T hL₀ hτ)).mono fun a C hnum n S 𝒟 Yp fc p Pz Fz hA y hy D hD s hs b hb ↦ ?_
+  obtain ⟨⟨hpos, hsm, -, -, hR⟩, hwid⟩ := hnum
+  have hn : n ≤ C.k := S.t.1.label.ord_le
+  have hCM : (C.M : ℝ) = M := by rw [hM, CubeSystem.M, S.hCL, S.hCe]; push_cast; rfl
+  obtain ⟨P, hP⟩ : ∃ P, P = Pz (y * Complex.I) := ⟨_, rfl⟩
+  obtain ⟨F, hF⟩ : ∃ F, F = Fz (y * Complex.I) := ⟨_, rfl⟩
+  obtain ⟨hPj, hPΩ, hPX, hPU⟩ := hA.fixed (y * Complex.I)
+  obtain ⟨⟨ro, tw, Ro, hin, hbase⟩, hE⟩ := hA.mem y hy
+  rw [← hP] at hPj hPΩ hPX hPU
+  rw [← hP, ← hF] at hE hbase ⊢
+  rw [← hP] at hin
+  replace hPj : P.j = n := hPj.trans hA.order
+  have hv : S.Φ.ρ.IsValid N S.Φ.D₀.toSeqDom.L := S.hΦ.valid
+  -- the radii
+  have hρ₀ (i : ℕ) : S.Φ.ρ.ρ₀ i ≤ m / Q := by
+    rw [S.hρ]
+    exact (div_le_self (hpos (min i C.k) (min_le_right _ _)).2.2.2.2.1.le hf).trans (hsm (min i C.k) (min_le_right _ _)).2.2.2.1
+  have hρ₁ (i : ℕ) : S.Φ.ρ.ρ₁ i ≤ m / Q := by
+    rw [S.hρ]
+    exact (div_le_self (hpos (min i C.k) (min_le_right _ _)).2.2.2.2.2.le hf).trans (hsm (min i C.k) (min_le_right _ _)).2.2.2.2
+  have hρ₁n : 0 < S.Φ.ρ.ρ₁ n := by
+    rw [S.hρ]
+    exact div_pos (hpos (min n C.k) (min_le_right _ _)).2.2.2.2.2 hf₀
+  have hRρ : (C.R n : ℝ) * S.Φ.ρ.ρ₁ n ≤ m / Q := by
+    rw [S.hρ]
+    change (C.R n : ℝ) * (a.α₁ (min n C.k) / f) ≤ m / Q
+    rw [min_eq_left hn, ← mul_div_assoc]
+    exact (div_le_self (mul_nonneg (Nat.cast_nonneg _) (hpos n hn).2.2.2.2.2.le) hf).trans (hwid S.hCL n hn)
+  have hreg (i : ℕ) : S.Φ.ρ.reg i = ϖ * S.Φ.ρ.ρ₀ i := by rw [S.hρ]; rfl
+  have hKr : S.Φ.ρ.Kreg = K.Kreg := by rw [S.hρ]; rfl
+  have hCα : S.Φ.ρ.Cα = K.Cα := by rw [S.hρ]; rfl
+  have hfac {i : ℕ} (hi : i ≤ P.j) : 0 ≤ S.Φ.ρ.factor .strict P.j i ∧ S.Φ.ρ.factor .strict P.j i ≤ 1 := ⟨(by norm_num : (0 : ℝ) ≤ 1 / 16).trans (hv.factor_mem .strict hi).1, (hv.factor_mem .strict hi).2⟩
+  have hfacn {i : ℕ} (hi : i ≤ n) : S.Φ.ρ.factor .strict n i ≤ 1 := (hv.factor_mem .strict hi).2
+  -- the domains
+  have hpst : S.A.IsPieceStage D := (hA.stage D hD).1
+  have hDY : D.Y = Yp := (hA.stage D hD).2
+  have hg : S.A.IsPieceGeometry := S.isPieceGeometry (hR n hn)
+  obtain ⟨-, -, -, hY₃, -, hu₃, hu⟩ := hg.outerStageDomains (D := D) hpst
+  subst hDY
+  obtain ⟨U₀, hU₀⟩ : ∃ U₀ : GField G C.size, U₀ = (S.A.centre.chainOf S.ξ.treated fc).base := ⟨_, rfl⟩
+  have hXP : P.X = C.toScales.toTorus ((C.pi n S.t.1.label.ord_le).unionSites D.Y) := hPX.trans hA.set
+  have hΩP : ∀ i, P.Ω i = C.toScales.toTorus ((S.A.h𝒳.chainNewSeq S.A.hL).Ω i) := fun i ↦ (congrFun hPΩ i).trans (hA.domains i)
+  have hUP : P.U = U₀.toConfig.cast S.Φ.D₀.size_eq_N0 := by rw [hU₀]; exact hPU.trans hA.gauge
+  have hN : 4 * S.Φ.D₀.toSeqDom.L ^ P.j < SequenceAverages.N0 S.Φ.D₀.toSeqDom := by
+    rw [hPj]
+    exact S.Φ.D₀.size_eq_N0 ▸ C.four_mul_pow_lt_size hn
+  -- the pair on the lattice of the label
+  have hbd : (LayerBounds.explicit S.Φ.ρ.ρ₀ S.Φ.ρ.ρ₁ S.Φ.ρ.CJ (S.Φ.ρ.factor .strict P.j) (S.Φ.ρ.gaugeFactor .strict)).NonnegUpTo P.j := fun i hi ↦
+    ⟨hv.factor_mul_nonneg .strict hi (hv.ρ₀_nonneg i), div_nonneg (hv.factor_mul_nonneg .strict hi (hv.ρ₀_nonneg i)) (zero_le_one.trans hv.one_le_CJ),
+      mul_nonneg ((by norm_num : (0 : ℝ) ≤ 1 / 2).trans hv.half_le) (hv.ρ₀_nonneg i), hv.factor_mul_nonneg .strict hi (hv.ρ₁_nonneg i)⟩
+  have hrep := ExplicitConditions.isLayerPairRep_onBonds S.Φ.D₀ B.hG G.carrier_le_complexified hE hin.explicit.1 hbd hN (funext hΩP) hXP hUP
+  rw [hPj] at hrep
+  have hform (i : ℕ) (hi : i ≤ n) : (LayerBounds.explicit S.Φ.ρ.ρ₀ S.Φ.ρ.ρ₁ S.Φ.ρ.CJ (S.Φ.ρ.factor .strict n) (S.Φ.ρ.gaugeFactor .strict)).form i ≤ m / Q :=
+    (mul_le_of_le_one_left (hv.ρ₁_nonneg i) (hfacn hi)).trans (hρ₁ i)
+  have hsize (i : ℕ) (hi : i ≤ n) : (LayerBounds.explicit S.Φ.ρ.ρ₀ S.Φ.ρ.ρ₁ S.Φ.ρ.CJ (S.Φ.ρ.factor .strict n) (S.Φ.ρ.gaugeFactor .strict)).size i ≤ m / Q :=
+    (div_le_self (hv.factor_mul_nonneg .strict hi (hv.ρ₀_nonneg i)) hv.one_le_CJ).trans ((mul_le_of_le_one_left (hv.ρ₀_nonneg i) (hfacn hi)).trans (hρ₀ i))
+  have hQ₁ : m / Q ≤ m := div_le_self hm₀.le (by linarith only [hQ, hq₁, hq₂, hq₃, hΛ₀])
+  -- the gauge field is regular
+  have hregU : SupportField.restrict ((C.pi n S.t.1.label.ord_le).unionSites D.Y) U₀ ∈ regularFields (S.A.h𝒳.chainNewSeq S.A.hL) ((C.pi n S.t.1.label.ord_le).unionSites D.Y) B.hG m := by
+    refine IsLayerRegular.restrict_mem_regularFields S.Φ.D₀ hbase.regular hXP hΩP hUP (fun i hi ↦ ?_) (fun i hi ↦ hv.factor_mul_nonneg .strict hi (hv.reg_nonneg i)) fun i hi ↦ ?_
+    · rw [Label.AreSmallOld.chainNewSeq_Ω, chainNewΩ]
+      exact ite_eq_right (not_le.2 (hPj ▸ hi))
+    · rw [hKr, hreg i]
+      calc K.Kreg * (S.Φ.ρ.factor .strict P.j i * (ϖ * S.Φ.ρ.ρ₀ i)) ≤ K.Kreg * (ϖ * S.Φ.ρ.ρ₀ i) :=
+            mul_le_mul_of_nonneg_left (mul_le_of_le_one_left (mul_nonneg hϖ.le (hv.ρ₀_nonneg i)) (hfac hi).2) hK₀
+        _ = K.Kreg * ϖ * S.Φ.ρ.ρ₀ i := (mul_assoc _ _ _).symm
+        _ ≤ m := hle (hρ₀ i) hq₁ (by linarith only [hQ, hq₂, hq₃, hΛ₀])
+  -- the operators admit the argument
+  have hsup : S.A.E.IsSupplied K.Wc K.γw := S.hE
+  have hwb : K.Wc.walkBlock * B.L ≤ B.L ^ K.eMc := K.Wc.walkBlock_mul_le hW.blockSize
+  have hcm : B.L ^ K.eMc ≤ C.L ^ C.eM := by
+    rw [S.hCL]
+    exact Nat.pow_le_pow_right hL₀ (S.heMc.trans ((Nat.le_add_right _ 2).trans C.eM₂_add_two_le))
+  have hwalk : A₀.IsWalkFor (S.A.h𝒳.chainNewSeq S.A.hL) n (200 * B.L) S.A.E.eW := by
+    refine ⟨S.A.E.eW_le_eM, hn, Label.AreSmallOld.chainNewSeq_Ω_succ, hA.torus, ?_, ?_⟩
+    · rw [hsup.eW_eq]
+      change (20 + 2 * (200 * B.L)) * C.L * C.L ^ K.Wc.w ≤ C.L ^ C.eM
+      refine le_trans ?_ ((Nat.le_mul_of_pos_right _ hL₀).trans (hwb.trans hcm))
+      rw [S.hCL, LocalisationWalkConstants.walkBlock]
+      exact Nat.mul_le_mul_right _ (le_max_left _ _)
+    · rw [hsup.eW_eq]
+      change 6 * C.L * (21 * C.L) * C.L ^ A₀.m₁ ≤ C.L ^ K.Wc.w
+      rw [S.hCL]
+      calc 6 * B.L * (21 * B.L) * B.L ^ A₀.m₁ = 126 * (B.L ^ 2 * B.L ^ A₀.m₁) := by ring
+        _ ≤ B.L ^ 2 * (B.L ^ 2 * B.L ^ A₀.m₁) := Nat.mul_le_mul_right _ ((by norm_num : 126 ≤ 28 ^ 2).trans (Nat.pow_le_pow_left B.hL 2))
+        _ = B.L ^ (A₀.m₁ + 4) := by ring
+        _ ≤ B.L ^ K.Wc.w := Nat.pow_le_pow_right hL₀ hW.cutoff
+  have hβQ : S.Φ.Q₀.βd = B.βd := S.hβd.symm.trans K.hν.2.2.2.2
+  have hadm : A₀.AdmitsArguments (S.A.h𝒳.chainNewSeq S.A.hL) S.A.E.new S.Φ.Q₀.βd m m m := by
+    refine ArgumentNumbers.admitsArguments_of_isSupplied (K := A₀) hsup.new hwalk K.hγw (hβQ ▸ hβ) (hβQ ▸ B.hβd.2) hm₀.le hm₀.le ?_
+    rw [show C.toScales.L = B.L from S.hCL, hsup.eW_eq]
+    exact H₂ K m m m hm₂ hm₂ hm₂
+  have hC₁₉ : 0 ≤ S.A.E.new.C₁₉ := by rw [hsup.new.C₁₉_eq]; exact K.Wc.C₁₉_nonneg
+  have hθ : 2 ≤ S.A.E.new.θ / 2 * C.M := by
+    rw [hsup.new.θ_eq, hCM]
+    have h₄ : 16 / K.Wc.δ ≤ M := by
+      have h₅ : (K.e : ℝ) ≤ M := by rw [hM]; exact_mod_cast (Nat.lt_pow_self ((by norm_num : 1 < 28).trans_le B.hL)).le
+      exact (Nat.le_ceil _).trans ((Nat.cast_le.2 he).trans h₅)
+    have h₆ : 16 ≤ M * K.Wc.δ := (div_le_iff₀ K.Wc.δ_pos).1 h₄
+    linarith only [h₆]
+  -- the boxes
+  obtain ⟨ε, hε⟩ : ∃ ε : ℝ, ε = Cb * S.Φ.ρ.ρ₁ n := ⟨_, rfl⟩
+  have hε₀ : 0 < ε := hε ▸ mul_pos hCb₀ hρ₁n
+  have hinl {x : Site C.size} {X : Finset (C.pi n S.t.1.label.ord_le).Idx} (hX : X ∈ S.ξ.treated) (hx : x ∈ (C.pi n S.t.1.label.ord_le).unionSites X) : InLayer S.Φ.D₀.toSeqDom P.Ω P.j n (x.cast S.Φ.D₀.size_eq_N0) := by
+    refine ⟨hPj.ge, ?_, fun h ↦ absurd h (by rw [hPj]; exact lt_irrefl n)⟩
+    rw [hΩP n]
+    exact S.Φ.D₀.ef_cast_mem_toTorus_iff.2 (S.A.h𝒳.unionSites_subset_chainNewSeq_Ω S.A.hL hX hx)
+  have hT := S.Φ.D₀.ef_preimage_toTorus ((C.pi n S.t.1.label.ord_le).unionSites D.Y)
+  have hfn : S.Φ.ρ.factor .strict P.j n ≤ 1 := (hfac hPj.ge).2
+  have hbox : S.t.1.label.IsBoxArgument (S.op n) S.ξ.treated S.A.𝔫 S.A.R B.hr K.c₉ K.B₈ (B.Kd.trivialRadius B.Kₘ.a₁v) B.Kd.B₆ (C₃ K) ε D.Y U₀ (Form1.cast S.Φ.D₀.size_eq_N0.symm F.A) S.A.centre.box := by
+    refine ⟨fun X hX hXY ↦ ?_, fun X hX hXY b hb ↦ ?_, fun X hX hXY ↦ by rw [hε, hU₀]; exact hA.box X hX hXY⟩
+    · refine (Scales.plaqSmallOn_fieldAverage (S := C.toScales) B.hr hn (isUnion_cells_unionSites S.t.1.label X) (hv.ρ₀_nonneg n) ((hρ₀ n).trans (hQ₁.trans (S.hCL ▸ hm₅))) fun q hq ↦ ?_).mono ?_
+      · obtain ⟨x, μ, ν⟩ := q
+        obtain ⟨hlt, hc⟩ := mem_plaquettesIn.1 hq
+        have hp := hE.plaq_real n (x.cast S.Φ.D₀.size_eq_N0) (hinl hX (hc (mem_plaqCorners_self x μ ν))) μ ν hlt.ne (by
+          rw [hXP]
+          exact (plaqIn_fineSet_cast_iff hT).2 (hc.trans (CubeGrid.unionSites_mono hXY)))
+        rw [hUP, plaq_cast, S.Φ.D₀.a0_toSeqDom, S.Φ.D₀.sp_toSeqDom] at hp
+        rw [coe_plaqDev]
+        exact hp.trans (mul_le_mul_of_nonneg_right (mul_le_of_le_one_left (hv.ρ₀_nonneg n) hfn) (sq_nonneg _))
+      · have h₄ : S.Φ.ρ.ρ₀ n ≤ K.Cα * S.Φ.ρ.ρ₁ n := hCα ▸ hv.ρ₀_le n
+        have h₅ : 2 * K.Cα * S.Φ.ρ.ρ₁ n ≤ Cb * S.Φ.ρ.ρ₁ n := mul_le_mul_of_nonneg_right hCbα hρ₁n.le
+        rw [hε]
+        linarith only [h₄, h₅]
+    · obtain ⟨μ, x⟩ := b
+      have hp := hE.form_sup n (x.cast S.Φ.D₀.size_eq_N0) (hinl hX (mem_bondsIn.1 hb).1) μ (by
+        rw [hXP]
+        exact (cast_mem_bondsOf_fineSet_iff hT).2 (bondsIn_mono (CubeGrid.unionSites_mono hXY) hb))
+      have hp' : C.spacing n * ‖Form1.cast S.Φ.D₀.size_eq_N0.symm F.A μ x‖ ≤ S.Φ.ρ.ρ₁ n := by
+        rw [S.Φ.D₀.sp_toSeqDom] at hp
+        rw [Form1.cast_apply_eq]
+        exact hp.trans (mul_le_of_le_one_left hρ₁n.le hfn)
+      rw [hε]
+      exact (mul_le_mul_of_nonneg_left hp' (by linarith only [hC₃ K])).trans (mul_le_mul_of_nonneg_right hCb₃ hρ₁n.le)
+  have huse : S.A.𝔫.UsesMinimiserConstants B.Kₘ B.hr B.hG K.eMc := by
+    rw [S.h𝔫]
+    exact S.hmin.usesMinimiserConstants B.hr B.hG
+  have h16 : (C.M : ℝ) ^ 16 * ε ≤ c₁ K := by
+    rw [hCM, hε, ← mul_assoc]
+    exact (hle (hρ₁ n) hq₂ (by linarith only [hQ, hq₁, hq₃, hΛ₀])).trans hm₁
+  have h5 : (C.M : ℝ) ^ 5 * C.R n * ε ≤ c₁ K := by
+    rw [hCM, hε, show M ^ 5 * (C.R n : ℝ) * (Cb * S.Φ.ρ.ρ₁ n) = M ^ 5 * Cb * ((C.R n : ℝ) * S.Φ.ρ.ρ₁ n) by ring]
+    exact (hle hRρ hq₃ (by linarith only [hQ, hq₁, hq₂, hΛ₀])).trans hm₁
+  have hb₁ : 1 ≤ b ∧ b ≤ 16 := by rcases hb with rfl | rfl <;> norm_num
+  have hc₁₂ : b * Real.exp (112 * S.A.κ) * (6400 * K.B₈ * (C.M : ℝ) ^ 7 * ε) ≤ S.A.E.new.c₁₂ := by
+    rw [hsup.new.c₁₂_eq, S.hκ, hCM, hε]
+    refine le_trans ?_ ((hle (hρ₁ n) hΛ₀ (by linarith only [hQ, hq₁, hq₂, hq₃])).trans hm₄)
+    have h₄ : 6400 * K.B₈ * M ^ 7 * (Cb * S.Φ.ρ.ρ₁ n) ≤ 6400 * |K.B₈| * M ^ 7 * (Cb * S.Φ.ρ.ρ₁ n) :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (le_abs_self K.B₈) (by norm_num)) (by positivity)) (mul_nonneg hCb₀.le hρ₁n.le)
+    have h₅ : 0 ≤ 6400 * |K.B₈| * M ^ 7 * (Cb * S.Φ.ρ.ρ₁ n) := mul_nonneg (by positivity) (mul_nonneg hCb₀.le hρ₁n.le)
+    calc b * Real.exp (112 * K.κ₁) * (6400 * K.B₈ * M ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) ≤ b * Real.exp (112 * K.κ₁) * (6400 * |K.B₈| * M ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) :=
+          mul_le_mul_of_nonneg_left h₄ (mul_nonneg (zero_le_one.trans hb₁.1) (Real.exp_pos _).le)
+      _ ≤ 16 * Real.exp (112 * K.κ₁) * (6400 * |K.B₈| * M ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hb₁.2 (Real.exp_pos _).le) h₅
+      _ = Λ * S.Φ.ρ.ρ₁ n := by rw [hΛ]; ring
+  have hpar : CubeSystem.IsCubeParameters S.A.κ (S.t.1.label.chainFieldCentre (S.op n).toOperationParams S.ξ.treated D.Y) (shrink 1 D.Y) (pieceParameters D s).s₃ := by
+    refine ⟨fun i hi _ ↦ Finset.piecewise_eq_of_notMem _ _ _ hi, fun i _ ↦ ?_⟩
+    rw [S.hκ]
+    by_cases hi : i ∈ shrink 1 D.Y
+    · rw [show (pieceParameters D s).s₃ i = s 2 i from Finset.piecewise_eq_of_mem _ _ _ hi]
+      exact ((norm_le_pi_norm (s 2) i).trans (norm_le_pi_norm s 2)).trans_lt (mem_ball_zero_iff.1 hs)
+    · rw [show (pieceParameters D s).s₃ i = 0 from Finset.piecewise_eq_of_notMem _ _ _ hi, norm_zero]
+      exact Real.exp_pos _
+  have hfin := H K huse S.heMc hu₃ hu hY₃ hadm hm₁ hm₃ hC₁₉ hθ hε₀ h16 h5 hrep (fun i hi ↦ (hform i hi).trans hQ₁) (fun i hi ↦ (hsize i hi).trans hQ₁) hregU hbox hb₁.1 hc₁₂ hpar
+  rw [← S.hsize.2] at hfin
+  exact hfin
+
+end CoreLean.WilsonLoop
+
+end
