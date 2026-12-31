@@ -35,17 +35,17 @@ variable (Φ : StepFrame C G) (t : CoreTerm C G n) {P : ROperationParams} {𝒳 
   (L : DensityCouplings N C) (F : ScaleForms N C.size) (p : t.Pending) (τ : t.label.TermIdx)
 
 /-- **The values of the readings are continued from the real pairs** (Core, `def:term-pieces`(iii)): for all domains and parameters the value is that at `i` of a function which is holomorphic on the segment
-from `-i` to `i` and which, at real parameters `x` near `0`, is the value `R x` of the third configuration of the real pair `b.member x`. The number `R x U` is the value of the term at the configuration
+from `-i` to `i` and which, at real parameters `x` near `0`, is the value `R x` of the third configuration of the real pair `b.member x` at the real parameters of the line through `s`. The number `R x U` is the value of the term at the configuration
 `U`, its rotation, and its boundary fields; by the invariance of the term under transformations with values in `G` it does not depend on the frame. -/
-def IsPieceContinuation (R : ℝ → Config N C.size → ℂ) (r : ℝ) : Prop :=
-  ∀ D, A.IsPieceStage D → ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) r, ∃ V : ℂ → ℂ, (∀ y ∈ Set.Icc (-1 : ℝ) 1, AnalyticAt ℂ V (y * Complex.I)) ∧
-    V Complex.I = Φ.termPieceFunction t u b L F p τ D s ∧ ∀ᶠ x : ℝ in 𝓝 0, V x = R x ((b.member x).pieceThird D s)
+def IsPieceContinuation (R : ℝ → Config N C.size → ℂ) (𝒟 : Set t.label.ChainDomains) (r : ℝ) : Prop :=
+  ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) r, ∃ V : ℂ → ℂ, (∀ y ∈ Set.Icc (-1 : ℝ) 1, AnalyticAt ℂ V (y * Complex.I)) ∧
+    V Complex.I = Φ.termPieceFunction t u b L F p τ D s ∧ ∀ᶠ x : ℝ in 𝓝 0, V x = R x ((b.member x).pieceThird D (pieceParameterLine s x))
 
 variable {Φ t u b L F p τ}
 
 /-- **Two readings which are continued from the same values at the real pairs agree** where the third configurations agree at the real pairs (Core, `def:term-pieces`(iii)). -/
-theorem IsPieceContinuation.valuesAgree {R : ℝ → Config N C.size → ℂ} {r : ℝ} (h : Φ.IsPieceContinuation t u b L F p τ R r) {v : A.TermPiecePoint} {b' : A.PieceReading}
-    (h' : Φ.IsPieceContinuation t v b' L F p τ R r) : Φ.PieceValuesAgree t u b L F p τ v b' r := by
+theorem IsPieceContinuation.valuesAgree {R : ℝ → Config N C.size → ℂ} {𝒟 : Set t.label.ChainDomains} {r : ℝ} (h : Φ.IsPieceContinuation t u b L F p τ R 𝒟 r) {v : A.TermPiecePoint} {b' : A.PieceReading}
+    (h' : Φ.IsPieceContinuation t v b' L F p τ R 𝒟 r) : Φ.PieceValuesAgree t u b L F p τ v b' 𝒟 r := by
   intro D hD D' hD' s hs s' hs' _ hx
   obtain ⟨V, hV, hV₁, hV₂⟩ := h D hD s hs
   obtain ⟨W, hW, hW₁, hW₂⟩ := h' D' hD' s' hs'
@@ -60,7 +60,7 @@ theorem IsPieceContinuation.valuesAgree {R : ℝ → Config N C.size → ℂ} {r
   exact smul_left_injective ℂ (one_ne_zero (α := Matrix (Fin N) (Fin N) ℂ)) key
 
 /-- **The clause on the values in `ReadsTermPiece`** for one pair. -/
-theorem IsPieceContinuation.values {R : ℝ → Config N C.size → ℂ} {r : ℝ} (h : Φ.IsPieceContinuation t u b L F p τ R r) : Φ.PieceValuesAgree t u b L F p τ u b r := h.valuesAgree h
+theorem IsPieceContinuation.values {R : ℝ → Config N C.size → ℂ} {𝒟 : Set t.label.ChainDomains} {r : ℝ} (h : Φ.IsPieceContinuation t u b L F p τ R 𝒟 r) : Φ.PieceValuesAgree t u b L F p τ u b 𝒟 r := h.valuesAgree h
 
 end StepFrame
 

@@ -92,7 +92,7 @@ theorem pieceLabelData {B : Finset (Site C.size)}
     (h.fields X hX (pieceComponent (A := A) (σ := σ) hX
       (CubeGrid.unionSites_subset_unionSites.1 (hXY.trans hB))))
 
-variable [ConnectedSpace G.carrier] {r : ℝ} (H : u.IsPieceChain r) (H' : v.IsPieceChain r)
+variable [ConnectedSpace G.carrier] {r : ℝ} (H : u.IsPieceChain {A.pieceStages σ 3} r) (H' : v.IsPieceChain {A.pieceStages σ 3} r)
   (hs : s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r)
   (ht : u.PieceFrameChange v (A.pieceStages σ 3) s)
 
@@ -101,8 +101,8 @@ include H H' hs
 /-- The first configuration agrees. -/
 theorem pieceFirst_congr :
     u.pieceFirst (A.pieceStages σ 3) s = v.pieceFirst (A.pieceStages σ 3) s := by
-  have a := H.defined _ ⟨σ, 3, rfl⟩ s hs
-  have b := H'.defined _ ⟨σ, 3, rfl⟩ s hs
+  have a := H.defined _ (Set.mem_singleton _) s hs
+  have b := H'.defined _ (Set.mem_singleton _) s hs
   have hY := H.geometry.union_pieceDomain (σ := σ) 3
   have h₃ : (A.pieceStages σ 3).Y₃ ⊆ (A.pieceStages σ 3).Y :=
     pieceDomain_mono (by decide : 2 ≤ 3)
@@ -126,8 +126,8 @@ include ht
 theorem pieceFirst_samePair :
     PairFrame.SamePairOn G (C.spacing 0) ((C.pi n ℓ.ord_le).unionSites (A.pieceStages σ 3).Y₃)
       (u.pieceFrames (A.pieceStages σ 3) s).first (v.pieceFrames (A.pieceStages σ 3) s).first := by
-  have a := (H.defined _ ⟨σ, 3, rfl⟩ s hs).frames
-  have b := (H'.defined _ ⟨σ, 3, rfl⟩ s hs).frames
+  have a := (H.defined _ (Set.mem_singleton _) s hs).frames
+  have b := (H'.defined _ (Set.mem_singleton _) s hs).frames
   have hc := h.pieceFirst_congr H H' hs
   unfold pieceFirst at hc
   refine ⟨a.first_config.trans (EqOnBondsIn.trans ?_ b.first_config.symm), fun e he ↦
@@ -136,8 +136,8 @@ theorem pieceFirst_samePair :
 /-- The second configuration agrees. -/
 theorem pieceSecond_congr :
     u.pieceSecond (A.pieceStages σ 3) s = v.pieceSecond (A.pieceStages σ 3) s := by
-  have a := H.defined _ ⟨σ, 3, rfl⟩ s hs
-  have b := H'.defined _ ⟨σ, 3, rfl⟩ s hs
+  have a := H.defined _ (Set.mem_singleton _) s hs
+  have b := H'.defined _ (Set.mem_singleton _) s hs
   have hY := H.geometry.union_pieceDomain (σ := σ) 3
   have h₃ : (A.pieceStages σ 3).Y₃ ⊆ (A.pieceStages σ 3).Y :=
     pieceDomain_mono (by decide : 2 ≤ 3)
@@ -167,8 +167,8 @@ theorem pieceSecond_congr :
 theorem pieceSecond_samePair :
     PairFrame.SamePairOn G (C.spacing 0) ((C.pi n ℓ.ord_le).unionSites (A.pieceStages σ 3).Y₂)
       (u.pieceFrames (A.pieceStages σ 3) s).second (v.pieceFrames (A.pieceStages σ 3) s).second := by
-  have a := (H.defined _ ⟨σ, 3, rfl⟩ s hs).frames
-  have b := (H'.defined _ ⟨σ, 3, rfl⟩ s hs).frames
+  have a := (H.defined _ (Set.mem_singleton _) s hs).frames
+  have b := (H'.defined _ (Set.mem_singleton _) s hs).frames
   have hc := h.pieceSecond_congr H H' hs ht
   have h₂ : (A.pieceStages σ 3).Y₂ ⊆ (A.pieceStages σ 3).Y :=
     pieceDomain_mono (by decide : 1 ≤ 3)
@@ -193,8 +193,8 @@ theorem pieceThirdField_congr {x : Site C.size}
         (pieceParameters (A.pieceStages σ 3) s) (u.pieceFrames (A.pieceStages σ 3) s) μ x =
       A.h𝒳.domainThirdField A.hL A.𝔫 A.R A.size (A.pieceStages σ 3) A.centre A.E v.F v.f
         (pieceParameters (A.pieceStages σ 3) s) (v.pieceFrames (A.pieceStages σ 3) s) μ x := by
-  have a := (H.defined _ ⟨σ, 3, rfl⟩ s hs).small 16 (.inl rfl)
-  have b := H'.defined _ ⟨σ, 3, rfl⟩ s hs
+  have a := (H.defined _ (Set.mem_singleton _) s hs).small 16 (.inl rfl)
+  have b := H'.defined _ (Set.mem_singleton _) s hs
   have b' := b.small 1 (.inr rfl)
   have h₂ : (A.pieceStages σ 3).Y₂ ⊆ (A.pieceStages σ 3).Y :=
     pieceDomain_mono (by decide : 1 ≤ 3)

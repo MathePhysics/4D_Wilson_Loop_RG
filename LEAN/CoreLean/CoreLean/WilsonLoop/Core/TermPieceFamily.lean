@@ -33,7 +33,7 @@ variable (Φ : StepFrame C G) (t : CoreTerm C G n) {P : ROperationParams} {𝒳 
   (F : ScaleForms N C.size) (p : t.Pending)
 
 /-- **A family from the real pairs to the reading at the domains `D` and the parameters `s`** (Core, `prop:chain-membership`(iii)). On an open set which contains the segment from `-i` to `i` the terms
-read a holomorphic family of configurations, rotations, and boundary fields. At `i` it is the reading. At the real parameters `x` near `0` it is the transform, by one gauge transformation with values in
+read a holomorphic family of configurations, rotations, and boundary fields. At `i` it is the reading. At the real points `x` near `0`, where the parameters are the real ones `pieceParameterLine s x`, it is the transform, by one gauge transformation with values in
 `G`, of the third configuration of the real pair `b.member x`, of the rotation `ρ₀ x` of the argument, and of the boundary fields `h₀ x` at this configuration. -/
 def IsPieceFamily (Y₁ : Finset (Site C.size)) (ρ₀ : ℝ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (h₀ : ℝ → Config N C.size → ScaleForms N C.size) (D : t.label.ChainDomains)
     (s : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) : Prop :=
@@ -41,9 +41,9 @@ def IsPieceFamily (Y₁ : Finset (Site C.size)) (ρ₀ : ℝ → Site C.size →
     IsOpen S ∧ (∀ y ∈ Set.Icc (-1 : ℝ) 1, (y : ℂ) * Complex.I ∈ S) ∧ t.ReadsAlong Φ.c Φ.Sp Y₁ S W r h F p ∧
     W Complex.I = (b.read D s).pieceRep (u.pieceThird D s) ∧ r Complex.I = (b.read D s).gauge (u.pieceThird D s) * (b.read D s).inputRotation ∧
     h Complex.I = (b.read D s).boundary (u.pieceThird D s) ∧
-    ∀ᶠ x : ℝ in 𝓝 0, (∀ μ y, (b.member x).pieceThird D s μ y ∈ G.carrier) ∧ (∀ y, ρ₀ x y ∈ G.carrier) ∧ (∀ i μ y, h x i μ y ∈ G.lie) ∧
-      ∃ g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ y, g y ∈ G.carrier) ∧ W x = ((b.member x).pieceThird D s).gauge g ∧ r x = g * ρ₀ x ∧
-        ∀ i μ y, (μ, y) ∈ t.formation.boundaryBonds i → h x i μ y = Ad (g y) (h₀ x ((b.member x).pieceThird D s) i μ y)
+    ∀ᶠ x : ℝ in 𝓝 0, (∀ μ y, (b.member x).pieceThird D (pieceParameterLine s x) μ y ∈ G.carrier) ∧ (∀ y, ρ₀ x y ∈ G.carrier) ∧ (∀ i μ y, h x i μ y ∈ G.lie) ∧
+      ∃ g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ y, g y ∈ G.carrier) ∧ W x = ((b.member x).pieceThird D (pieceParameterLine s x)).gauge g ∧ r x = g * ρ₀ x ∧
+        ∀ i μ y, (μ, y) ∈ t.formation.boundaryBonds i → h x i μ y = Ad (g y) (h₀ x ((b.member x).pieceThird D (pieceParameterLine s x)) i μ y)
 
 variable {Φ t u b F p}
 
@@ -51,10 +51,10 @@ variable {Φ t u b F p}
 theorem valuesAgree_of_isPieceFamily {L : DensityCouplings N C} (ht : t.IsDensityTerm Φ.c L Φ.Sp) {E₀ Ec₀ : ℕ → ℝ} {κ κc : ℝ}
     (hE : ∀ (j : ℕ) (hj : j ≤ C.k), 1 ≤ j → j ≤ n → (L.E j hj).IsRegular G (Φ.Sp.regularPairs Φ.c j hj) (E₀ j) κ)
     (hEc : ∀ (j : ℕ) (hj : j ≤ C.k), 1 ≤ j → j ≤ n → (L.Ec j hj).IsRegularAlong G (Φ.Sp.derivedOver j hj) (Ec₀ j) κc) (hFG : ∀ i μ x, F i μ x ∈ G.lie) {Y₁ : Finset (Site C.size)}
-    {ρ₀ : ℝ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {h₀ : ℝ → Config N C.size → ScaleForms N C.size} {R : ℝ}
-    (H : ∀ D, A.IsPieceStage D → ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R, Φ.IsPieceFamily t u b F p Y₁ ρ₀ h₀ D s) {v : A.TermPiecePoint} {b' : A.PieceReading}
-    (H' : ∀ D, A.IsPieceStage D → ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R, Φ.IsPieceFamily t v b' F p Y₁ ρ₀ h₀ D s) {τ : t.label.TermIdx}
-    (hτ : τ ∈ t.action.termIdx t.label) (hY : t.action.readSupport τ ⊆ Y₁) : Φ.PieceValuesAgree t u b L F p τ v b' R := by
+    {ρ₀ : ℝ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {h₀ : ℝ → Config N C.size → ScaleForms N C.size} {𝒟 : Set t.label.ChainDomains} {R : ℝ}
+    (H : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R, Φ.IsPieceFamily t u b F p Y₁ ρ₀ h₀ D s) {v : A.TermPiecePoint} {b' : A.PieceReading}
+    (H' : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R, Φ.IsPieceFamily t v b' F p Y₁ ρ₀ h₀ D s) {τ : t.label.TermIdx}
+    (hτ : τ ∈ t.action.termIdx t.label) (hY : t.action.readSupport τ ⊆ Y₁) : Φ.PieceValuesAgree t u b L F p τ v b' 𝒟 R := by
   intro D hD D' hD' s hs s' hs' _ hx
   obtain ⟨S, W, r, h, hS, hseg, hread, e1, e2, e3, hreal⟩ := H D hD s hs
   obtain ⟨S', W', r', h', hS', hseg', hread', e1', e2', e3', hreal'⟩ := H' D' hD' s' hs'
@@ -102,15 +102,15 @@ theorem analyticOnNhd_termPieceFunction {L : DensityCouplings N C} (ht : t.IsDen
 from the two families, that from the real pairs and that in the parameters. -/
 theorem readsTermPiece_of_families {L : DensityCouplings N C} (ht : t.IsDensityTerm Φ.c L Φ.Sp) {E₀ Ec₀ : ℕ → ℝ} {κ κc : ℝ}
     (hE : ∀ (j : ℕ) (hj : j ≤ C.k), 1 ≤ j → j ≤ n → (L.E j hj).IsRegular G (Φ.Sp.regularPairs Φ.c j hj) (E₀ j) κ)
-    (hEc : ∀ (j : ℕ) (hj : j ≤ C.k), 1 ≤ j → j ≤ n → (L.Ec j hj).IsRegularAlong G (Φ.Sp.derivedOver j hj) (Ec₀ j) κc) (hFG : ∀ i μ x, F i μ x ∈ G.lie) {R : ℝ}
-    {hn : n ≤ Φ.D₀.toSeqDom.k} (hchain : ∀ᶠ x in 𝓝 (0 : ℝ), (b.member x).IsPieceChain R)
-    (hcomp : ∀ᶠ x in 𝓝 (0 : ℝ), ∀ D, A.IsPieceStage D → (b.member x).PieceCompatible D R)
+    (hEc : ∀ (j : ℕ) (hj : j ≤ C.k), 1 ≤ j → j ≤ n → (L.Ec j hj).IsRegularAlong G (Φ.Sp.derivedOver j hj) (Ec₀ j) κc) (hFG : ∀ i μ x, F i μ x ∈ G.lie) {𝒟 : Set t.label.ChainDomains} {R : ℝ}
+    {hn : n ≤ Φ.D₀.toSeqDom.k} (hchain : ∀ᶠ x in 𝓝 (0 : ℝ), (b.member x).IsPieceChain 𝒟 R)
+    (hcomp : ∀ᶠ x in 𝓝 (0 : ℝ), ∀ D ∈ 𝒟, (b.member x).PieceCompatible D R)
     {ρ₀ : ℝ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {h₀ : ℝ → Config N C.size → ScaleForms N C.size}
-    (H : ∀ D, A.IsPieceStage D → ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R, Φ.IsPieceFamily t u b F p A.readSites ρ₀ h₀ D s)
-    (hread : ∀ D, A.IsPieceStage D → ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R, Φ.ReadsOldTerms t hn A.readSites ((b.read D s).pieceRep (u.pieceThird D s)))
-    (Hs : ∀ D, A.IsPieceStage D → t.ReadsAlong Φ.c Φ.Sp A.readSites (ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R) (fun s => (b.read D s).pieceRep (u.pieceThird D s))
+    (H : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R, Φ.IsPieceFamily t u b F p A.readSites ρ₀ h₀ D s)
+    (hread : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R, Φ.ReadsOldTerms t hn A.readSites ((b.read D s).pieceRep (u.pieceThird D s)))
+    (Hs : ∀ D ∈ 𝒟, t.ReadsAlong Φ.c Φ.Sp A.readSites (ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R) (fun s => (b.read D s).pieceRep (u.pieceThird D s))
       (fun s => (b.read D s).gauge (u.pieceThird D s) * (b.read D s).inputRotation) (fun s => (b.read D s).boundary (u.pieceThird D s)) F p) {τ : t.label.TermIdx}
-    (hτ : τ ∈ t.action.termIdx t.label) (hY : t.action.readSupport τ ⊆ A.readSites) : Φ.ReadsTermPiece t u b L F p τ hn R where
+    (hτ : τ ∈ t.action.termIdx t.label) (hY : t.action.readSupport τ ⊆ A.readSites) : Φ.ReadsTermPiece t u b L F p τ hn 𝒟 R where
   chain := hchain
   compatible := hcomp
   values := valuesAgree_of_isPieceFamily ht hE hEc hFG H H hτ hY

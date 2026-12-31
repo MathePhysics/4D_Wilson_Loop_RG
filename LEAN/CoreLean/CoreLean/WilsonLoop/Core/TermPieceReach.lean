@@ -179,7 +179,7 @@ def pieceTarget (A : TermPieceChain ℓ G P 𝒳) (σ : ℕ → Finset (C.pi n �
 
 namespace TermPiecePoint.IsPieceChain
 
-variable [ConnectedSpace G.carrier] (H : u.IsPieceChain r)
+variable [ConnectedSpace G.carrier] (H : u.IsPieceChain {A.pieceStages σ 3} r)
   (hc : u.PieceCompatible (A.pieceStages σ 3) r)
   (hs : s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r)
   (ht : t ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r)
@@ -190,8 +190,8 @@ include H hc hs ht
 theorem pieceSecond_of_first (hy : s 1 = t 1)
     (he : u.pieceFirst (A.pieceStages σ 3) s = u.pieceFirst (A.pieceStages σ 3) t) :
     u.pieceSecond (A.pieceStages σ 3) s = u.pieceSecond (A.pieceStages σ 3) t := by
-  have a := H.defined _ ⟨σ, 3, rfl⟩ s hs
-  have b := H.defined _ ⟨σ, 3, rfl⟩ t ht
+  have a := H.defined _ (Set.mem_singleton _) s hs
+  have b := H.defined _ (Set.mem_singleton _) t ht
   have h : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites (A.pieceStages σ 3).Y₃)
       (u.pieceFirst (A.pieceStages σ 3) s) (u.pieceFirst (A.pieceStages σ 3) t) := by rw [he]
   exact AreSmallOld.domainSecondConfig_eq H.pos H.pair.outer rfl
@@ -203,8 +203,8 @@ theorem pieceSecond_of_first (hy : s 1 = t 1)
 theorem pieceThird_of_second (hx : s 0 = t 0)
     (he : u.pieceSecond (A.pieceStages σ 3) s = u.pieceSecond (A.pieceStages σ 3) t) :
     u.pieceThird (A.pieceStages σ 3) s = u.pieceThird (A.pieceStages σ 3) t := by
-  have a := H.defined _ ⟨σ, 3, rfl⟩ s hs
-  have b := H.defined _ ⟨σ, 3, rfl⟩ t ht
+  have a := H.defined _ (Set.mem_singleton _) s hs
+  have b := H.defined _ (Set.mem_singleton _) t ht
   have h : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites (A.pieceStages σ 3).Y₂)
       (u.pieceSecond (A.pieceStages σ 3) s) (u.pieceSecond (A.pieceStages σ 3) t) := by rw [he]
   exact AreSmallOld.domainThirdConfig_eq H.pos H.pair.label A.𝔫.one_le_eMc rfl
@@ -224,7 +224,7 @@ theorem pieceThird_update (j : Fin 3)
     (h₂ : update s j (Q.piecewise x 0) ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r) :
     u.pieceThird (A.pieceStages σ 3) (update s j x) =
       u.pieceThird (A.pieceStages σ 3) (update s j (Q.piecewise x 0)) := by
-  have a := H.defined _ ⟨σ, 3, rfl⟩
+  have a := H.defined _ (Set.mem_singleton _)
   obtain rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 := by fin_cases j <;> decide
   · have e : ∀ p, update s 0 p = ![p, s 1, s 2] := by
       intro p

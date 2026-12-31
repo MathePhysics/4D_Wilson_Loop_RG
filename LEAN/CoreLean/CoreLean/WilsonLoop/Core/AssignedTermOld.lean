@@ -97,7 +97,7 @@ theorem sum_assigned_old_outside {r : ℝ} (hr : 1 < r)
     (u : ∀ τ, (A τ).TermPiecePoint) (b : ∀ τ, (A τ).PieceReading)
     {U₃ U₂ U₀ : GField G C.size} {h : ScaleForms N C.size}
     (H : ∀ τ ∈ t.action.termIdx t.label, (∀ X ∈ 𝒳, ¬t.action.termSet τ ⊆ t.label.bodyDomain X 0) →
-      (u τ).IsPieceChain r ∧ Φ.ReadsTermPiece t (u τ) (b τ) L F p τ hn r ∧
+      (u τ).IsPieceChain (A τ).pieceStageSet r ∧ Φ.ReadsTermPiece t (u τ) (b τ) L F p τ hn (A τ).pieceStageSet r ∧
       (u τ).AtMembers U₃ U₂ U₀ ∧
       (∀ᶠ x in 𝓝 (0 : ℝ), ∃ V₃ V₂ V₀ : GField G C.size, ((b τ).member x).AtMembers V₃ V₂ V₀) ∧
       ((b τ).read ((A τ).pieceStages (fun _ ↦ ∅) 0) 1).gauge U₀.toConfig = 1 ∧
@@ -131,7 +131,7 @@ theorem sum_assigned_old_outside {r : ℝ} (hr : 1 < r)
   rw [sum_comm]
   refine sum_congr rfl fun c hcx ↦ ?_
   rw [sum_comm]
-  exact sum_congr rfl fun d hd ↦ sum_assigned_termPiece hr hu hT (hc a ha c hcx d hd)
+  exact sum_congr rfl fun d hd ↦ sum_assigned_termPiece hr (hu.mono (Set.singleton_subset_iff.2 ⟨pieceTriple a c d, 3, rfl⟩)) (hT.mono (Set.singleton_subset_iff.2 ⟨pieceTriple a c d, 3, rfl⟩)) (hc a ha c hcx d hd)
     (hD.trans (t.action.assignedBase_union_extra τ).symm) hgeom
 
 /-- **The estimate for an old summand from the unexpanded term on the polydisc**.
@@ -141,7 +141,7 @@ theorem norm_assigned_old_piece {A : TermPieceChain t.label G P 𝒳}
     {a c d Y : Finset (C.pi n t.label.ord_le).Idx} {k₁ kT k M w : ℝ}
     (hM : 0 ≤ M) (hk : 0 ≤ k + 3) (hT : k + kappaC + 4 ≤ kT) (hw : 0 ≤ w)
     (h₁ : 420 * (k + 3) + 2 * w ≤ k₁ - 1) (hκ : 1 ≤ k₁)
-    (H : u.IsPieceChain (Real.exp k₁)) (ht : Φ.ReadsTermPiece t u b L F p τ hn (Real.exp k₁))
+    (H : u.IsPieceChain {A.pieceStages (pieceTriple a c d) 3} (Real.exp k₁)) (ht : Φ.ReadsTermPiece t u b L F p τ hn {A.pieceStages (pieceTriple a c d) 3} (Real.exp k₁))
     (hc : u.PieceCompatible (A.pieceStages (pieceTriple a c d) 3) (Real.exp k₁))
     (hD : A.D = t.action.pieceReadingSet τ)
     (hg : PieceGeometry (fun X : 𝒳 ↦ X.val) (t.label.pieceSources 𝒳)

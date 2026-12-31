@@ -104,8 +104,8 @@ variable [ConnectedSpace G.carrier] {t : CoreTerm C G n}
   {a c d B S : Finset (C.pi n t.label.ord_le).Idx}
 
 /-- Connectivity of the index domain for the actual expansion (Core, `lem:term-pieces`). -/
-theorem connected_indexDomain_of_termPiece (hr : 1 < r) (H : u.IsPieceChain r)
-    (hT : Φ.ReadsTermPiece t u b L F p τ hn r)
+theorem connected_indexDomain_of_termPiece (hr : 1 < r) (H : u.IsPieceChain {A.pieceStages (pieceTriple a c d) 3} r)
+    (hT : Φ.ReadsTermPiece t u b L F p τ hn {A.pieceStages (pieceTriple a c d) 3} r)
     (hc : u.PieceCompatible (A.pieceStages (pieceTriple a c d) 3) r)
     (hD : A.D = B ∪ S)
     (hg : PieceGeometry (fun X : 𝒳 ↦ X.val) (t.label.pieceSources 𝒳) B S (C.R n))
@@ -141,8 +141,8 @@ theorem connected_indexDomain_of_termPiece (hr : 1 < r) (H : u.IsPieceChain r)
 
 /-- The shares of an old term at a fixed outer triple sum to its coefficient, including
 when there are no linkings (Core, `cor:assigned-terms`(i)). -/
-theorem sum_assigned_termPiece (hr : 1 < r) (H : u.IsPieceChain r)
-    (hT : Φ.ReadsTermPiece t u b L F p τ hn r)
+theorem sum_assigned_termPiece (hr : 1 < r) (H : u.IsPieceChain {A.pieceStages (pieceTriple a c d) 3} r)
+    (hT : Φ.ReadsTermPiece t u b L F p τ hn {A.pieceStages (pieceTriple a c d) 3} r)
     (hc : u.PieceCompatible (A.pieceStages (pieceTriple a c d) 3) r)
     (hD : A.D = B ∪ S)
     (hg : PieceGeometry (fun X : 𝒳 ↦ X.val) (t.label.pieceSources 𝒳) B S (C.R n)) :
@@ -291,9 +291,9 @@ theorem assignedShare_termPiece_congr [ConnectedSpace G.carrier]
     {F : ScaleForms N C.size} {p : t.1.Pending} {τ : t.1.label.TermIdx}
     {hn : n ≤ Φ.D₀.toSeqDom.k} {r : ℝ}
     {a c d : Finset (C.pi n t.1.label.ord_le).Idx} (he : σ = pieceTriple a c d)
-    (hD : A.D = B ∪ S) (hr : 1 < r) (H : u.IsPieceChain r) (H' : v.IsPieceChain r)
-    (hT : Φ.ReadsTermPiece t.1 u b L F p τ hn r)
-    (hT' : Φ.ReadsTermPiece t.1 v b' L F p τ hn r) (hv : Φ.PieceValuesAgree t.1 u b L F p τ v b' r)
+    (hD : A.D = B ∪ S) (hr : 1 < r) (H : u.IsPieceChain {A.pieceStages (pieceTriple a c d) 3} r) (H' : v.IsPieceChain {A.pieceStages (pieceTriple a c d) 3} r)
+    (hT : Φ.ReadsTermPiece t.1 u b L F p τ hn {A.pieceStages (pieceTriple a c d) 3} r)
+    (hT' : Φ.ReadsTermPiece t.1 v b' L F p τ hn {A.pieceStages (pieceTriple a c d) 3} r) (hv : Φ.PieceValuesAgree t.1 u b L F p τ v b' {A.pieceStages (pieceTriple a c d) 3} r)
     (ht : ∀ s ∈ ParamExp.admissibleParams (innerCubes (fun X : ρ.treated ↦ X.val)) ![a, c, d] r,
       u.PieceFrameChange v (A.pieceStages σ 3) s)
     (k : ℕ) (hpair : PairFrame.SamePairOn G (C.spacing 0)
