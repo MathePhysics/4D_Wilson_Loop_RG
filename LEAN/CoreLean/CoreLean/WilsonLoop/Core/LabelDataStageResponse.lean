@@ -122,7 +122,8 @@ theorem HasSupportMovedMinimiser.exists_pairLabelConfig_zero_eq_of_forall_lt {eM
       ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X),
         hX.pairLabelConfig hL 𝔫 Z W B.toForms 0 b.1 b.2 =
           hX.pairLabelConfig hL 𝔫 Z W B.toForms m b.1 b.2 := by
-  obtain ⟨Kc, c₀, hKc, hc₀, H⟩ := hS.exists_pairLabelConfig_eq_succ hMc
+  obtain ⟨Kc, c₀, hKc, hc₀, H⟩ := hS.exists_pairLabelConfig_eq_succ
+  replace H := @H eMc hMc
   refine ⟨Kc, c₀, hKc, hc₀, fun a ha hac ↦ ?_⟩
   obtain ⟨c, hc, H⟩ := H a ha hac
   refine ⟨c, hc, ?_⟩
@@ -270,7 +271,8 @@ theorem HasSupportMovedMinimiser.exists_isStageMovePair_pairLabelData [Connected
   obtain ⟨C₃, hC₃⟩ : ∃ C₃ : ℝ, C₃ = 2 * (1 + 2 * L ^ 3 * unitConst r L) := ⟨_, rfl⟩
   refine ⟨max C₂ C₃, ϱ, hC₂.trans (le_max_left _ _), fun {eMc} hMc hϱ ↦ ?_⟩
   obtain ⟨Kc₁, c₁, hKc₁, hc₁, hrow⟩ := hrow hMc hϱ
-  obtain ⟨Kc₂, Cgm, c₂, hKc₂, -, hc₂, hmove⟩ := hS.exists_isMovedStage hMc
+  obtain ⟨Kc₂, Cgm, c₂, hKc₂, -, hc₂, hmove⟩ := hS.exists_isMovedStage
+  replace hmove := @hmove eMc hMc
   obtain ⟨Kc₃, c₃, hKc₃, hc₃, hconf⟩ := hS.exists_pairLabelConfig_zero_eq_of_forall_lt hMc
   refine ⟨max Kc₁ (max Kc₂ Kc₃), min c₁ (min c₂ c₃),
     hKc₁.trans (le_max_left _ _), by positivity, fun a ha hac ↦ ?_⟩

@@ -223,9 +223,9 @@ At data with values in `G` this is `exists_realLabelConfig_eq_succ`, by
 `HasSupportMovedMinimiser.exists_pairLabelData_eq_of_isMoveOn`; both sides are holomorphic in the
 rows of `W`. -/
 theorem HasSupportMovedMinimiser.exists_pairLabelConfig_eq_succ {K : MinimiserConstants G r L}
-    {hr : G.IsLogRadius r} {hG : G.LieInput} {Kd : BackgroundFieldNumbers} {eMc : ℕ}
-    (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) :
-    ∃ Kc c₀ : ℝ, 1 ≤ Kc ∧ 0 < c₀ ∧ ∀ a : ℝ, 0 < a → 2 * a ≤ c₀ →
+    {hr : G.IsLogRadius r} {hG : G.LieInput} {Kd : BackgroundFieldNumbers}
+    (hS : HasSupportMovedMinimiser K hr hG Kd) :
+    ∃ Kc c₀ : ℝ, 1 ≤ Kc ∧ 0 < c₀ ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ∀ a : ℝ, 0 < a → 2 * a ≤ c₀ →
       ∃ c : ℝ, 0 < c ∧ ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G},
       𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
       ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
@@ -240,14 +240,16 @@ theorem HasSupportMovedMinimiser.exists_pairLabelConfig_eq_succ {K : MinimiserCo
       ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X),
         hX.pairLabelConfig hL 𝔫 Z W B.toForms m b.1 b.2 =
           hX.pairLabelConfig hL 𝔫 Z W B.toForms (m + 1) b.1 b.2 := by
-  obtain ⟨Kc, Cgm, c₁, hKc, -, hc₁, hrec⟩ := hS.exists_isMovedStage hMc
-  obtain ⟨c₂, A, hc₂, hA, hreal⟩ := hS.exists_pairLabelData_eq_of_isMoveOn hMc
+  obtain ⟨Kc, Cgm, c₁, hKc, -, hc₁, hrec⟩ := hS.exists_isMovedStage
+  obtain ⟨c₂, A, hc₂, hA, hreal⟩ := hS.exists_pairLabelData_eq_of_isMoveOn
   obtain ⟨c₃, hc₃, hzero⟩ := exists_realLabelConfig_eq_succ hr hG L
   have hA₀ : 0 < A := by linarith
   have hB₃ := K.B₃_pos
   have ha₁ := K.a₁v_pos
   refine ⟨Kc, min c₁ (min (c₂ / 2) (min (K.a₁v / A) (c₃ / (K.B₃ * A)))), hKc, by positivity,
-    fun a ha hac ↦ ?_⟩
+    fun eMc hMc a ha hac ↦ ?_⟩
+  replace hrec := @hrec eMc hMc
+  replace hreal := @hreal eMc hMc
   simp only [le_min_iff] at hac
   obtain ⟨ha₁', ha₂, ha₃, ha₄⟩ := hac
   rw [le_div_iff₀' hA₀] at ha₃
@@ -310,9 +312,9 @@ theorem HasSupportMovedMinimiser.exists_pairLabelConfig_eq_succ {K : MinimiserCo
 setting is that of `HasSupportMovedMinimiser.exists_pairLabelConfig_eq_succ`, with the coordinates
 of the centre at most `y`, as those at which the data are formed vanish. -/
 theorem HasSupportMovedMinimiser.exists_pairLabelConfig_zero_eq {K : MinimiserConstants G r L}
-    {hr : G.IsLogRadius r} {hG : G.LieInput} {Kd : BackgroundFieldNumbers} {eMc : ℕ}
-    (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) :
-    ∃ Kc c₀ : ℝ, 1 ≤ Kc ∧ 0 < c₀ ∧ ∀ a : ℝ, 0 < a → 2 * a ≤ c₀ →
+    {hr : G.IsLogRadius r} {hG : G.LieInput} {Kd : BackgroundFieldNumbers}
+    (hS : HasSupportMovedMinimiser K hr hG Kd) :
+    ∃ Kc c₀ : ℝ, 1 ≤ Kc ∧ 0 < c₀ ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ∀ a : ℝ, 0 < a → 2 * a ≤ c₀ →
       ∃ c : ℝ, 0 < c ∧ ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G},
       𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
       ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
@@ -325,8 +327,9 @@ theorem HasSupportMovedMinimiser.exists_pairLabelConfig_zero_eq {K : MinimiserCo
       ∀ m ≤ P.depth, ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X),
         hX.pairLabelConfig hL 𝔫 Z W (fun _ _ ↦ 0) m b.1 b.2 =
           hX.pairMinimiser hL 𝔫 Z P.depth W b.1 b.2 := by
-  obtain ⟨Kc, c₀, hKc, hc₀, H⟩ := hS.exists_pairLabelConfig_eq_succ hMc
-  refine ⟨Kc, c₀, hKc, hc₀, fun a ha hac ↦ ?_⟩
+  obtain ⟨Kc, c₀, hKc, hc₀, H⟩ := hS.exists_pairLabelConfig_eq_succ
+  refine ⟨Kc, c₀, hKc, hc₀, fun eMc hMc a ha hac ↦ ?_⟩
+  replace H := @H eMc hMc
   obtain ⟨c, hc, H⟩ := H a ha hac
   refine ⟨min c c₀, lt_min hc hc₀, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX Z hZ y hy hyc hZc W hW m hm b hb

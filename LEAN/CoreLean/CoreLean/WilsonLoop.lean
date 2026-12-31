@@ -104,6 +104,7 @@ public import CoreLean.WilsonLoop.Core.AverageNearOne
 public import CoreLean.WilsonLoop.Core.AverageOrderMoved
 public import CoreLean.WilsonLoop.Core.AveragePlaquetteEnergy
 public import CoreLean.WilsonLoop.Core.AveragePlaquettes
+public import CoreLean.WilsonLoop.Core.AverageRadius
 public import CoreLean.WilsonLoop.Core.AverageRowContinuity
 public import CoreLean.WilsonLoop.Core.AverageStencil
 public import CoreLean.WilsonLoop.Core.AverageTranslation
@@ -2920,6 +2921,7 @@ public import CoreLean.WilsonLoop.Core.StageAction
 public import CoreLean.WilsonLoop.Core.StageActionSupport
 public import CoreLean.WilsonLoop.Core.StageAverageGauge
 public import CoreLean.WilsonLoop.Core.StageBallAction
+public import CoreLean.WilsonLoop.Core.StageBondCells
 public import CoreLean.WilsonLoop.Core.StageBondRow
 public import CoreLean.WilsonLoop.Core.StageBoundaryData
 public import CoreLean.WilsonLoop.Core.StageBoundaryDeviation
@@ -2979,8 +2981,10 @@ public import CoreLean.WilsonLoop.Core.StageOuterRows
 public import CoreLean.WilsonLoop.Core.StageOuterVariables
 public import CoreLean.WilsonLoop.Core.StageReadBonds
 public import CoreLean.WilsonLoop.Core.StageReadLayerBonds
+public import CoreLean.WilsonLoop.Core.StageRealAverages
 public import CoreLean.WilsonLoop.Core.StageReferenceContinuity
 public import CoreLean.WilsonLoop.Core.StageRegularStep
+public import CoreLean.WilsonLoop.Core.StageSecondAverages
 public import CoreLean.WilsonLoop.Core.StageStepComparison
 public import CoreLean.WilsonLoop.Core.StageSumReal
 public import CoreLean.WilsonLoop.Core.StageSurfaceConfig

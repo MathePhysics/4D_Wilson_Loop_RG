@@ -154,8 +154,8 @@ following property.  Let `Z` be a real centre whose data are regular with the co
 minimiser of the stage is defined at `V`, and it is `(e^{ia₀ℋ}c^{(m)}_{X,r})^w` with `a_i‖ℋ‖` and
 `a_i²‖∇ℋ‖` at most `B₆ b` on the layer `i`, and `w` in `G^c` within `C_gm B₆ b` of `1`. -/
 theorem HasSupportMovedMinimiser.exists_isMovedConfig_pairMinimiser
-    (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) :
-    ∃ c Cgm : ℝ, 0 < c ∧ 1 ≤ Cgm ∧ ∀ {C : CubeSystem} {𝔫 : StageNumbers C G},
+    (hS : HasSupportMovedMinimiser K hr hG Kd) :
+    ∃ c Cgm : ℝ, 0 < c ∧ 1 ≤ Cgm ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ∀ {C : CubeSystem} {𝔫 : StageNumbers C G},
       𝔫.MinimiserSetting K hr hG eMc → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams}
       {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : ℓ.IsSmallOld P X} {hL : 28 ≤ C.L} {a : ℝ}, 0 ≤ a →
       Kd.Cd' * a ≤ K.a₁v → K.B₃ * a ≤ c → ∀ {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG},
@@ -171,7 +171,7 @@ theorem HasSupportMovedMinimiser.exists_isMovedConfig_pairMinimiser
   obtain ⟨c, Cgm, hc, hCgm, H₁⟩ :=
     DomainSeq.exists_isMovedConfig_complexAxialMinimiser (N := N) hG L
   refine ⟨c, Cgm, hc, hCgm, ?_⟩
-  intro C 𝔫 h𝔫 n ℓ P X hX hL a ha haK hac Z hZ m hm V b hb hbr hbc hBb hV
+  intro eMc hMc C 𝔫 h𝔫 n ℓ P X hX hL a ha haK hac Z hZ m hm V b hb hbr hbc hBb hV
   have H := h𝔫.minimiserHyp_stageLocalSeq hX hL m
   have ha₁ : a ≤ K.a₁v := by nlinarith [Kd.one_le_Cd, Kd.one_add_four_mul_Cd_le]
   have hreg := h𝔫.realLabelConfig_mem_regularFields ha ha₁ (hZ.isRegularData m hm)

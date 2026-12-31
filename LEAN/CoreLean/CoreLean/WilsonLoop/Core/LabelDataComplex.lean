@@ -193,9 +193,8 @@ data `W` of the last stage be a move of those of the centre by at most `y > 0`, 
 `A` in `𝔤^c` and within `y` of those of the centre.  If `K_⋄^N y ≤ c_⋄`, the objects of
 `def:label-data` are defined at `W` and `A`, and for every `m ≤ N` the stage `m` is a move of the
 stage `m` of the centre with the bound `K_⋄^{N-m} y`. -/
-theorem HasSupportMovedMinimiser.exists_isMovedStage (hS : HasSupportMovedMinimiser K hr hG Kd)
-    (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) :
-    ∃ Kc Cgm c₀ : ℝ, 1 ≤ Kc ∧ 1 ≤ Cgm ∧ 0 < c₀ ∧ ∀ a : ℝ, 0 < a → 2 * a ≤ c₀ →
+theorem HasSupportMovedMinimiser.exists_isMovedStage (hS : HasSupportMovedMinimiser K hr hG Kd) :
+    ∃ Kc Cgm c₀ : ℝ, 1 ≤ Kc ∧ 1 ≤ Cgm ∧ 0 < c₀ ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ∀ a : ℝ, 0 < a → 2 * a ≤ c₀ →
       ∃ c : ℝ, 0 < c ∧ ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G},
       𝔫.MinimiserSetting K hr hG eMc → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams}
         {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : ℓ.IsSmallOld P X}
@@ -208,14 +207,16 @@ theorem HasSupportMovedMinimiser.exists_isMovedStage (hS : HasSupportMovedMinimi
       (∀ m hm μ x, A m hm μ x ∈ G.lieC) → (∀ m hm, ‖A m hm - Z.coord.toForms m hm‖ ≤ y) →
         hX.IsLabelDataDefined hL 𝔫 Z W A ∧
         ∀ m ≤ P.depth, hX.IsMovedStage hL 𝔫 Z W A Kd.B₆ Cgm m (Kc ^ (P.depth - m) * y) := by
-  obtain ⟨c₂, Cgm, hc₂, hCgm, hconf⟩ := hS.exists_isMovedConfig_pairMinimiser hMc
-  obtain ⟨Kc, c₃, hKc, hc₃, hstep⟩ := hS.exists_isMoveOn_pairLabelData_of_lt hMc
+  obtain ⟨c₂, Cgm, hc₂, hCgm, hconf⟩ := hS.exists_isMovedConfig_pairMinimiser
+  obtain ⟨Kc, c₃, hKc, hc₃, hstep⟩ := hS.exists_isMoveOn_pairLabelData_of_lt
   have hB₃ : 0 < K.B₃ := zero_lt_one.trans_le K.one_le_B₃
   have hCd : 0 < Kd.Cd := zero_lt_one.trans_le Kd.one_le_Cd
   have hCd' : 0 < Kd.Cd' := by linarith [Kd.one_add_four_mul_Cd_le]
   have hB₆ : 0 < Kd.B₆ + 1 := by linarith [Kd.B₆_nonneg]
   refine ⟨Kc, Cgm, min c₃ (min (K.a₁v / Kd.Cd') (c₂ / K.B₃)),
-    hKc, hCgm, by have := K.a₁v_pos; positivity, fun a ha ha₀ ↦ ?_⟩
+    hKc, hCgm, by have := K.a₁v_pos; positivity, fun eMc hMc a ha ha₀ ↦ ?_⟩
+  replace hconf := @hconf eMc hMc
+  replace hstep := @hstep eMc hMc
   refine ⟨min (Kd.Cd * (2 * a)) (min c₃ (min c₂ (c₂ / (Kd.B₆ + 1)))), by positivity, ?_⟩
   intro C hL 𝔫 hset n ℓ P X hX Z hZ hZc y hy hyc W A hW hA hAZ
   simp only [le_min_iff] at ha₀ hyc
@@ -295,7 +296,8 @@ theorem HasSupportMovedMinimiser.exists_labelData_complex (hS : HasSupportMovedM
         ∀ m ≤ P.depth, hX.IsMovedStage hL 𝔫 Z (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V Vn B F) A
           Kd.B₆ Cgm m (Kc ^ (P.depth + 1 - m) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc)) := by
   obtain ⟨c₁, hc₁, hlast⟩ := hbox.exists_isMoveOn_lastStageData hC₂₄
-  obtain ⟨Kc, Cgm, c₂, hKc, hCgm, hc₂, hrec⟩ := hS.exists_isMovedStage hMc
+  obtain ⟨Kc, Cgm, c₂, hKc, hCgm, hc₂, hrec⟩ := hS.exists_isMovedStage
+  replace hrec := @hrec eMc hMc
   refine ⟨max 32 Kc, Cgm, min (min c₁ c₁₄) c₂, hKc.trans (le_max_right _ _), hCgm,
     by positivity, fun a ha ha₀ ↦ ?_⟩
   obtain ⟨c, hc, hrec⟩ := hrec a ha (ha₀.trans (min_le_right _ _))

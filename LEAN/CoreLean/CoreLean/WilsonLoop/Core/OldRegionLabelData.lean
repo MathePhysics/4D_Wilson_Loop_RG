@@ -252,7 +252,8 @@ theorem HasSupportMovedMinimiser.exists_labelDataFamily_zero_eq
           hX.labelConfigFamily hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F.toComplex m
             (0, x) b.1 b.2 = (hX.realLabelConfig hL 𝔫 W B m ⟨b, hb⟩ : GLN) := by
   obtain ⟨Kc, Cgm, c₂, hKc, -, hc₂, hdata⟩ := hS.exists_labelData_complex hK hMc hc₁₄ hC₂₄ hbox
-  obtain ⟨c₃, A, hc₃, -, hreal⟩ := hS.exists_pairLabelData_eq_of_isMoveOn hMc
+  obtain ⟨c₃, A, hc₃, -, hreal⟩ := hS.exists_pairLabelData_eq_of_isMoveOn
+  replace hreal := @hreal eMc hMc
   obtain ⟨a₁, δ, ha₁, hδ, hreg⟩ := hS.exists_isRegularData_realLabelData hK hMc hc hb hQ
   refine ⟨Kc, min a₁ (min (c₂ / 2) (c₃ / 2)), δ, hKc, by positivity, hδ, fun a ha haa ↦ ?_⟩
   simp only [le_min_iff] at haa

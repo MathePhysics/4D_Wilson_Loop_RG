@@ -61,9 +61,9 @@ theorem HasSupportMovedMinimiser.exists_crude_secondConfig [ConnectedSpace G.car
 
 /-- **The third configuration as a move of the second one** (Core, `prop:third-configuration` with `eq:chain-excess`): there are constants, depending on the numbers of `thm:minimiser` and `thm:background-field` only, with the following property.  Let the regular data of the second and of the third link and of their common refinement be regular
 with a constant `ε ≤ c`, with averages within `η'` of each other, and let the data of `c₁` and `c₂` be moves of the regular data by at most `η`.  Let the kinds of bonds of `exists_rows_thirdConfig` have the bounds which are named there.  Then there is `g`, within `η` of `1`, such that `c₁` is on `Y₁ ∖ 𝒲₂` a smooth move with the bound of the currents (`IsCurrentMove`) of
-`c₂^{g ∘ c'}` of the size `C₀κ(x)`, for every function `κ` for which `κ(x)e^{δd'(x,b)}` dominates the bounds of the bonds `b`; and the averages of `c₁` are `e^{iY}` times those of `c₂^{g ∘ c'}` with `‖Y(b)‖` at most every bound which dominates those of the kinds of `b`. -/
+`c₂^{g ∘ c'}` of the size `C₀κ(x)`, for every function `κ` for which `κ(x)e^{δd'(x,b)}` dominates the bounds of the bonds `b`; and the averages of `c₁` are `e^{iY}` times those of `c₂^{g ∘ c'}` with `‖Y(b)‖` at most every bound which dominates those of the kinds of `b`. Outside the interiors of the components and the neighbourhood of `𝒲₂` the transformation `g` is within `l₂` of `1`. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_thirdConfig_outer [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) :
-    ∃ δ₀ C₀ A₀ c ϱ : ℝ, 0 < δ₀ ∧ 0 ≤ C₀ ∧ 1 ≤ A₀ ∧ 0 < c ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C : CubeSystem⦄ (hL : 28 ≤ C.L) ⦃𝔫 : StageNumbers C G⦄, 𝔫.MinimiserSetting K hr hG eMc → 𝔫.cubeTest.a₀v ≤ c →
+    ∃ δ₀ C₀ A₀ c ϱ : ℝ, 0 < δ₀ ∧ 0 ≤ C₀ ∧ 1 ≤ A₀ ∧ 0 < c ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C : CubeSystem⦄ (hL : 28 ≤ C.L) ⦃𝔫 : StageNumbers C G⦄, 𝔫.MinimiserSetting K hr hG eMc → 𝔫.cubeTest.a₀v ≤ averageRadius hr hG L →
       ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ ⦃P : OperationParams⦄ ⦃𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P 𝒳) ⦃Y₁ Y₂ Y₃ : Finset (Site C.size)⦄, (∃ hg, (C.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) →
       (∀ X ∈ 𝒳, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty → (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁) → (C.pi n ℓ.ord_le).IsUnion Y₂ → Y₁ ⊆ Y₂ →
       -- the real centres
@@ -104,6 +104,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdConfig_outer [ConnectedSpa
       (∀ i < P.oldOrder n, σ i ≤ 1 / 16) → (∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.thirdSetting 𝔫.toBoundaryParams hL Y₁).boundaryBonds n Y₁ i hi, t i b ≤ 1 / 16) →
       -- the comparison
       ∃ g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ η ∧ g x = expU (Complex.I • l)) ∧
+        (∀ z, (∀ X ∈ ℓ.componentsIn 𝒳 Y₁, z ∉ ℓ.componentInterior X) → z ∉ siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n)) → ∃ l ∈ G.lieC, ‖l‖ ≤ l₂ ∧ g z = expU (Complex.I • l)) ∧
         -- the rows
         (∀ ⦃κ₀ : ∀ i, Fin 4 × Site (C.cellNum i) → ℝ⦄, (∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), 0 ≤ κ₀ i b ∧
           (b ∈ C.bondsMeeting i hi (siteNbhd Y₁ᶜ (7 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n))) → 48 * l₂ ≤ κ₀ i b) ∧ ((∃ (X : _) (hX : X ∈ 𝒳), b ∈ (h𝒳 X hX).boxBonds hL i hi) → 12 * (ϑ i b + δ i b) + (if i = P.oldOrder n ∧ b ∈ C.bondsMeeting i hi (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) then 48 * l₀ else 0) ≤ κ₀ i b) ∧
@@ -123,7 +124,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdConfig_outer [ConnectedSpa
   have hB₆ := Kd.B₆_nonneg
   refine ⟨δ₀, C₀, max A₂ A₃, min (min c₃ c₄) (min c₅ (min (c₅ / Kd.Cd) (c₅ / (Kd.B₆ * Kd.Cd + 1)))), max ϱ₁ ϱ₂, hδ₀, hC₀, hA₂.trans (le_max_left _ _), by positivity, ?_⟩
   intro eMc hMc hϱ C hL 𝔫 h𝔫 ha₀ n ℓ P 𝒳 h𝒳 Y₁ Y₂ Y₃ hY₁ hYX hY₂ hY Z ε hε hεc hV₁ hZ₁ hV₂ hZ₂ V' hV' η η' hη hη' hAη hAη' hη₁ hη₂ A hdef₁ hdef₂ hm₁ hm₂ gs gC gb ϑ δ τ t σ l₀ l₂ hl₀ hl₀₁ hl₂ hl₂₁ hls₀ hls₂ hlab hgC hgC₀ hgC₁ hstage hgs hsurf hbd hσ ht
-  simp only [le_min_iff] at hεc ha₀
+  simp only [le_min_iff] at hεc
   obtain ⟨⟨hε₁, hε₂⟩, -, hε₃, hε₄⟩ := hεc
   have hsum : 0 ≤ η + η' := add_nonneg hη hη'
   have hA₂η : A₂ * (η + η') ≤ ε := (mul_le_mul_of_nonneg_right (le_max_left _ _) hsum).trans hAη
@@ -135,11 +136,11 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdConfig_outer [ConnectedSpa
     linarith only [hε₄, hε]
   have hr₂ : Z.radius = Kd.Cd * ε := hZ₂.radius_eq
   have hb₂ : Z.bound = Kd.B₆ := hZ₂.bound_eq
-  obtain ⟨e₂, e₁⟩ := Hav hMc hL h𝔫 ha₀.2.1 h𝒳 hY₁ hY₂ (Y₃ := Y₃) (Z := Z) (hB₆.trans_eq hb₂.symm) (hr₂.trans_le hrad) (by rw [hb₂, hr₂]; exact hrad') (A := A)
+  obtain ⟨e₂, e₁⟩ := Hav hMc hL h𝔫 ha₀ h𝒳 hY₁ hY₂ (Y₃ := Y₃) (Z := Z) (hB₆.trans_eq hb₂.symm) (hr₂.trans_le hrad) (by rw [hb₂, hr₂]; exact hrad') (A := A)
   -- the averages of `c₂` are near data in `G`
   have hcr := Hcr hMc ((le_max_right _ _).trans hϱ) hL h𝔫 h𝒳 (Y₃ := Y₃) hY₁ hY₂ hY hε hε₂ hV₂ hZ₂ hV' hη hη' (hA₃η.trans hAη) hη₂ hm₂
-  obtain ⟨g, Yr, hg, hrow⟩ := h𝒳.exists_rows_thirdConfig (𝔫 := 𝔫) (hL := hL) (Y₂ := Y₂) (Z := Z) (A := A) (H₁ := A.form₁) (H₂ := A.form₂) (U₁ := h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A) (U₂ := h𝒳.firstConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₃ Z A) (gs := gs) (gC := gC) (gb := gb) (ϑ := ϑ) (δ := δ) (τ := τ) (t := t)
-    (σ := σ) (l₀ := l₀) (l₁ := η) (l₂ := l₂) (M₁ := C.complexAverages (h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A)) (M₂ := C.complexAverages (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A)) hG hYX hY
+  obtain ⟨g, Yr, hg, hgo, -, hrow⟩ := h𝒳.exists_rows_thirdConfig (𝔫 := 𝔫) (hL := hL) (Y₂ := Y₂) (Z := Z) (A := A) (H₁ := A.form₁) (H₂ := A.form₂) (U₁ := h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A) (U₂ := h𝒳.firstConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₃ Z A) (gs := gs) (gC := gC) (gb := gb) (ϑ := ϑ) (δ := δ) (τ := τ) (t := t)
+    (σ := σ) (lam := fun _ _ ↦ 0) (l₀ := l₀) (l₁ := η) (l₂ := l₂) (M₁ := C.complexAverages (h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A)) (M₂ := C.complexAverages (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A)) hG hYX hY
     (fun i hi b hb hbW ↦ e₁ hdef₁ i hi b hb (Scales.bondsWithin_mono (inter_subset_inter_left inter_subset_right) hbW)) (fun i hi b hb hbW ↦ e₂ hdef₂ i hi b hb (Scales.bondsWithin_mono (inter_subset_inter_right hY) hbW))
     (fun i hi b hb ↦ by
       obtain ⟨T, hT, hTn, e⟩ := hcr i hi b hb
@@ -149,14 +150,17 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdConfig_outer [ConnectedSpa
       refine ⟨mul_mem (Subgroup.mem_sup_left (expU_mem_complexified hG hT)) (Subgroup.mem_sup_right hreal), fun X ↦ (norm_Ad_mul_le_two (G := G) ?_ hreal X).1⟩
       have := norm_expU_I_smul_sub_one_le_two_mul (hTn'.trans (by norm_num))
       linarith only [this, hTn'])
-    hl₀ hl₀₁ hl₂ hl₂₁ hls₀ hls₂ hlab hgC hgC₀ hgC₁ hstage hgs hsurf hbd
-  refine ⟨g, hg, fun κ₀ hκ₀ i hi b hb ↦ ?_, fun κ hκ hdom ↦ ?_⟩
+    hl₀ hl₀₁ hl₂ hl₂₁ hls₀ hls₂ hlab hgC hgC₀ (fun _ _ ↦ ⟨le_rfl, by norm_num⟩) (fun X hX i hi b hb _ y hy hyX hyn hbc ↦ ⟨0, (G.lieCSubmodule hG).zero_mem, norm_zero.le, by
+      obtain ⟨hw₁, hw₂⟩ := Scales.mem_bondsWithin.1 (mem_inter.1 hb).2
+      rw [smul_zero, expU_zero]
+      exact hgC₁ X (mem_componentsIn.1 hX).1 hX _ (by rcases hy with rfl | rfl <;> assumption) hyX hyn hbc⟩) hstage hgs hsurf hbd
+  simp only [mul_zero, add_zero] at hrow
+  refine ⟨g, hg, hgo, fun κ₀ hκ₀ i hi b hb ↦ ?_, fun κ hκ hdom ↦ ?_⟩
   · obtain ⟨hYl, e, hk⟩ := hrow i hi b hb
     obtain ⟨d₀, d₁, d₂, d₃, d₄, d₅⟩ := hκ₀ i hi b hb
     refine ⟨Yr i b, hYl, ?_, e⟩
     rcases hk with h0 | ⟨hb', hy⟩ | ⟨hB, -, hy⟩ | ⟨hB, -, hy⟩ | ⟨hih, hbn, hy⟩ | ⟨hbb, hy⟩
-    · rw [h0, norm_zero]
-      exact d₀
+    · exact h0.trans d₀
     · exact hy.trans (d₁ hb')
     · exact hy.trans (d₂ hB)
     · exact hy.trans (d₃ hB)
@@ -175,8 +179,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdConfig_outer [ConnectedSpa
     · norm_num
   refine key (fun i hi b hb ↦ ⟨?_, (hrow i hi b hb).2.1⟩) fun x hx i hi b hb ↦ ?_
   · rcases (hrow i hi b hb).2.2 with h0 | ⟨-, hy⟩ | ⟨-, h₆, hy⟩ | ⟨-, h₆, hy⟩ | ⟨hih, -, hy⟩ | ⟨hbb, hy⟩
-    · rw [h0, norm_zero]
-      norm_num
+    · exact h0.trans (by norm_num)
     · linarith only [hy, hls₂]
     · have := hite (p := i = P.oldOrder n ∧ b ∈ C.bondsMeeting i hi (siteNbhd (ℓ.chainNbhd P 𝒳 2) (5 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))))
       linarith only [hy, h₆, this]
@@ -186,7 +189,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdConfig_outer [ConnectedSpa
     · exact hy.trans (ht i hi b hbb)
   · obtain ⟨d₁, d₂, d₃, d₄, d₅⟩ := hdom x hx i hi b hb
     rcases (hrow i hi b hb).2.2 with h0 | ⟨hb', hy⟩ | ⟨hB, -, hy⟩ | ⟨hB, -, hy⟩ | ⟨hih, hbn, hy⟩ | ⟨hbb, hy⟩
-    · rw [h0, norm_zero]
+    · refine h0.trans ?_
       exact mul_nonneg (hκ x hx) (Real.exp_pos _).le
     · exact hy.trans (d₁ hb')
     · exact hy.trans (d₂ hB)

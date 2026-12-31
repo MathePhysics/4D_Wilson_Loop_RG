@@ -36,11 +36,11 @@ theorem Data.toComplex_gauge_one {S : Scales} (V : Data G S) {i : ℕ} (hi : i �
 stage, of the second link and of their common refinement be regular with a constant `ε ≤ c`, with averages within `η'` of each other, and let the data of both configurations be moves of the regular data by at most `η`.  Let the data of the last stage be `𝖵^{(N)}_X[𝐔]`, with `V₀` within `ϑ` of `1` and `B'` at most `δ_b` on `𝐁₀`, and let them be a move of the data of the centre by at most `b₀` on the bonds with the first end in `W_h^{∼3}`.
 Let the sources of the second link be at most `q` and the size of its frame at most `m` next to `𝒲₂`, and let `s ≤ m` be the size of the move of `1` which the last stage is there.  Then there is `g`, within `K₀(s + q)` of `1` and equal to `1` beyond `5M_c a_h` of `𝒲₂`, such that `c^{(N)}_X` is on `(X ∩ W⁺) ∖ 𝒲₂` a smooth move of `c₂^{g ∘ c'}` of
 the size `C₀κ(x)` for every function `κ` for which `κ(x)e^{δd'(x,b)}` dominates the bounds of the bonds `b`. -/
-theorem MinimiserConstants.IsMinimalOrbit.exists_stageConfig_outer [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) (cg : ℝ) :
-    ∃ δ C₀ A K₀ κ₀ A₁ Ce c ϱ : ℝ, 0 < δ ∧ 0 ≤ C₀ ∧ 1 ≤ A ∧ 0 ≤ K₀ ∧ 0 < κ₀ ∧ 0 ≤ A₁ ∧ 0 ≤ Ce ∧ 0 < c ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C' : CubeSystem⦄ (hL : 28 ≤ C'.L) ⦃𝔫 : StageNumbers C' G⦄, 𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports → 𝔫.cubeTest.a₀v ≤ c →
+theorem MinimiserConstants.IsMinimalOrbit.exists_stageConfig_outer [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
+    ∃ δ C₀ A κ₀ A₁ Ce c₀ ϱ : ℝ, 0 < δ ∧ 0 ≤ C₀ ∧ 1 ≤ A ∧ 0 < κ₀ ∧ 0 ≤ A₁ ∧ 0 ≤ Ce ∧ 0 < c₀ ∧ ∀ cg : ℝ, ∃ K₀ c : ℝ, 0 ≤ K₀ ∧ 0 < c ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C' : CubeSystem⦄ (hL : 28 ≤ C'.L) ⦃𝔫 : StageNumbers C' G⦄, 𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports → 𝔫.cubeTest.a₀v ≤ averageRadius hr hG L →
       ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C' n⦄ ⦃P : ROperationParams⦄ ⦃𝒳 : Finset (Finset (C'.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) ⦃X Y Y₂ : Finset (C'.pi n ℓ.ord_le).Idx⦄ (hX : X ∈ 𝒳), X ⊆ Y₂ → Cubes.IsUnionOfComponents 𝒳 Y₂ →
       -- the real centres
-      ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃Zc : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG⦄ ⦃ε : ℝ⦄, 0 ≤ ε → ε ≤ c → (h𝒳 X hX).IsRegularCentre hL 𝔫 Kd ε Zc →
+      ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃Zc : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG⦄ ⦃ε : ℝ⦄, 0 ≤ ε → ε ≤ c₀ → (h𝒳 X hX).IsRegularCentre hL 𝔫 Kd ε Zc →
       IsRegularData 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C'.pi n ℓ.ord_le).unionSites Y₂)) ((C'.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus)) (h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data ε →
       (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C'.pi n ℓ.ord_le).unionSites Y₂)).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG ((C'.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus)) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε (h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data (h𝒳.secondLink 𝔫.toBoundaryParams hL Z) →
       ∀ ⦃V' : Data G C'.toScales⦄, letI D' := h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C'.pi n ℓ.ord_le).unionSites X); letI W' := (C'.pi n ℓ.ord_le).unionSites X ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus)
@@ -79,16 +79,17 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_stageConfig_outer [ConnectedSpa
   obtain ⟨c₃, hc₃, Hav₁⟩ := hK.exists_averages_stageConfig_eq
   obtain ⟨c₄, hc₄, Hav₂⟩ := hK.exists_averages_config_eq
   obtain ⟨κ₀, A₁, Ce, ϱ₃, c₅, hκ₀, hA₁, hCe, hc₅, Hone⟩ := hK.exists_isSmallMoveOfOne_stageConfig hS hQ (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
-  obtain ⟨c₆, K₀, hc₆, hK₀, Hnear⟩ := Label.AreSmallOld.exists_near_secondConfig (G := G) hG L cg
   have hCd : 0 < Kd.Cd := zero_lt_one.trans_le Kd.one_le_Cd
   have hB₆ := Kd.B₆_nonneg
   obtain ⟨cr, hcr⟩ : ∃ cr, cr = min c₃ c₄ := ⟨_, rfl⟩
   have hcr₀ : 0 < cr := hcr ▸ lt_min hc₃ hc₄
-  refine ⟨δ, C₀, max A₂ A₃, K₀, κ₀, A₁, Ce, min (min (min c₁ c₂) (min cr c₅)) (min (min c₆ (1 / 256)) (min (min (cr / Kd.Cd) (cr / (Kd.B₆ * Kd.Cd + 1))) (1 / (256 * (K₀ + 1))))), max ϱ₁ (max ϱ₂ ϱ₃), hδ, hC₀, hA₂.trans (le_max_left _ _), hK₀, hκ₀, hA₁, hCe, by positivity, ?_⟩
+  refine ⟨δ, C₀, max A₂ A₃, κ₀, A₁, Ce, min (min (min c₁ c₂) c₅) (min (cr / Kd.Cd) (cr / (Kd.B₆ * Kd.Cd + 1))), max ϱ₁ (max ϱ₂ ϱ₃), hδ, hC₀, hA₂.trans (le_max_left _ _), hκ₀, hA₁, hCe, by positivity, fun cg ↦ ?_⟩
+  obtain ⟨c₆, K₀, hc₆, hK₀, Hnear⟩ := Label.AreSmallOld.exists_near_secondConfig (G := G) hG L cg
+  refine ⟨K₀, min (min (min c₁ c₂) (min cr c₅)) (min (min c₆ (1 / 256)) (min (min (cr / Kd.Cd) (cr / (Kd.B₆ * Kd.Cd + 1))) (1 / (256 * (K₀ + 1))))), hK₀, by positivity, ?_⟩
   intro eMc hMc hϱ C' hL 𝔫 h𝔫 h𝔱 ha₀ n ℓ P 𝒳 h𝒳 X Y Y₂ hX hXY hY Z Zc ε hε hεc hZc hV₂ hZ₂ V' hV' η η' hη hηc hη' hAη hAηc hη₁ hη₂ F hF haS hbox ϖ hϖ hϖc hdat A' V₀ F' B' Bc hdef hmove b₀ hb₀ hb₀c hmove₀ hnear ϑ δb hB₀ hm₂ ν Zr₂ χ₂ θ J B 𝔄 A₀ 𝒜 y₂ E Cfl Cl e ϑcol ϑf ϑl β Kf t τ₀ ς s₂ sh q m Cβ
     υ g₂ h k₂ v hν hsec hJ hfr hlink hflow hv hh hk hsm hfm hmc hq hsq hKη hsrc
-  simp only [le_min_iff] at hεc ha₀ hb₀c hηc hAηc haS hϖc hmc hsq
-  obtain ⟨⟨⟨hε₁, hε₂⟩, -, hε₅⟩, -, ⟨hε₆, hε₇⟩, -⟩ := hεc
+  simp only [le_min_iff] at hεc hb₀c hηc hAηc haS hϖc hmc hsq
+  obtain ⟨⟨⟨hε₁, hε₂⟩, hε₅⟩, hε₆, hε₇⟩ := hεc
   obtain ⟨s, hs⟩ : ∃ s, s = (A₁ * (b₀ + ϖ + Real.exp (-(κ₀ * (C'.L * C'.M * C'.R (P.oldOrder n + 1)))) * (Ce * ε + ϖ + P.aStar))) := ⟨_, rfl⟩
   rw [← hs] at hsm hsq hKη ⊢
   have hs₀ : 0 ≤ s := by
@@ -116,8 +117,8 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_stageConfig_outer [ConnectedSpa
     rw [hW, hdata]
     exact (hmove i hi).mono inter_subset_left le_rfl
   -- the averages are the data
-  have e₁ := Hav₁ hL h𝔫 (ha₀.1.2.1.trans hcr₃) (h𝒳 X hX) (Z := Zc) (hB₆.trans_eq hZc.bound_eq.symm) (hZc.radius_eq.trans_le (hrad.trans hcr₃)) (by rw [hZc.bound_eq, hZc.radius_eq]; exact hrad'.trans hcr₃) hdef
-  have e₂ := (Hav₂ hMc hL h𝔫 (ha₀.1.2.1.trans hcr₄) h𝒳 ⟨_, 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (isUnion_unionSites Y₂)⟩ (isUnion_unionSites Y₂) (Y₃ := (C'.pi n ℓ.ord_le).unionSites Y) (Z := Z) (hB₆.trans_eq hb₂.symm) (hr₂.trans_le (hrad.trans hcr₄)) (by rw [hb₂, hr₂]; exact hrad'.trans hcr₄) (A := A')).1 (hν ▸ hsec.isDefined)
+  have e₁ := Hav₁ hL h𝔫 ha₀ (h𝒳 X hX) (Z := Zc) (hB₆.trans_eq hZc.bound_eq.symm) (hZc.radius_eq.trans_le (hrad.trans hcr₃)) (by rw [hZc.bound_eq, hZc.radius_eq]; exact hrad'.trans hcr₃) hdef
+  have e₂ := (Hav₂ hMc hL h𝔫 ha₀ h𝒳 ⟨_, 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (isUnion_unionSites Y₂)⟩ (isUnion_unionSites Y₂) (Y₃ := (C'.pi n ℓ.ord_le).unionSites Y) (Z := Z) (hB₆.trans_eq hb₂.symm) (hr₂.trans_le (hrad.trans hcr₄)) (by rw [hb₂, hr₂]; exact hrad'.trans hcr₄) (A := A')).1 (hν ▸ hsec.isDefined)
   -- the last stage next to the surface
   obtain ⟨T₁, κ₁, hsurf⟩ := Hone hMc ((le_max_right _ _).trans ((le_max_right _ _).trans hϱ)) hL h𝔫 h𝔱 (h𝒳 X hX) hε hε₅ hZc hF haS.1.2.2 hbox hϖ hϖc.1.2.2 hdat hdef hb₀ hb₀c.1.2.2 hmove₀ hnear
     (T := ((C'.pi n ℓ.ord_le).unionSites X ∩ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) (9 * C'.L ^ 𝔫.toBoundaryParams.eMc * C'.L ^ P.oldOrder n)) \ ℓ.chainNbhd P.toOperationParams 𝒳 2) fun x hx ↦ by

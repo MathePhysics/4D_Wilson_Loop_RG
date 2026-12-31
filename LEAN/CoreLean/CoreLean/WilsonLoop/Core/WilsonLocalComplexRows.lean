@@ -503,7 +503,8 @@ theorem HasSupportMovedMinimiser.exists_pairLabelData_zero_eq [ConnectedSpace G.
             hX.pairLabelData hL 𝔫 Z Z.data.toComplex (fun _ _ ↦ 0) m i b.1 b.2 := by
   obtain ⟨C₁, ϱ, c₁, hC₁, hc₁, havg⟩ := hS.exists_complexAverage_pairMinimiser_eq hK
   refine ⟨C₁, ϱ, hC₁, fun {eMc} hMc hϱ ↦ ?_⟩
-  obtain ⟨Kc, c₂, hKc, hc₂, hzero⟩ := hS.exists_pairLabelConfig_zero_eq hMc
+  obtain ⟨Kc, c₂, hKc, hc₂, hzero⟩ := hS.exists_pairLabelConfig_zero_eq
+  replace hzero := @hzero eMc hMc
   have hCd' : 0 < Kd.Cd' := by linarith [Kd.one_add_four_mul_Cd_le, Kd.one_le_Cd]
   have ha₁v := K.a₁v_pos
   refine ⟨Kc, min c₂ (min c₁ (K.a₁v / Kd.Cd')), hKc, by positivity, fun a ha hac ↦ ?_⟩

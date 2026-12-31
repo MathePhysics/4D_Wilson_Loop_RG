@@ -29,12 +29,12 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : �
 /-- **The averages of the last stage are its data** (Core, `def:label-data`(ii), the proof of `prop:third-configuration`): there is `c > 0`, depending on `G`, `r` and `L` only, with the following property.  Let the numbers of the centre be at most `c`, and let the data of the label in the component be
 defined.  Then the average of `c^{(N)}_X` at a bond of a layer of its sequence with both ends in `X ∩ W⁺` is the datum there. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_averages_stageConfig_eq (hK : K.IsMinimalOrbit hr hG) :
-    ∃ c : ℝ, 0 < c ∧ ∀ ⦃eMc : ℕ⦄ ⦃C : CubeSystem⦄ (hL : 28 ≤ C.L) ⦃𝔫 : StageNumbers C G⦄, 𝔫.MinimiserSetting K hr hG eMc → 𝔫.cubeTest.a₀v ≤ c →
+    ∃ c : ℝ, 0 < c ∧ ∀ ⦃eMc : ℕ⦄ ⦃C : CubeSystem⦄ (hL : 28 ≤ C.L) ⦃𝔫 : StageNumbers C G⦄, 𝔫.MinimiserSetting K hr hG eMc → 𝔫.cubeTest.a₀v ≤ averageRadius hr hG L →
       ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ ⦃P : OperationParams⦄ ⦃X : Finset (C.pi n ℓ.ord_le).Idx⦄ (hX : ℓ.IsSmallOld P X) ⦃Z : ℓ.RealCentre P X 𝔫.cubeTest.hG⦄, 0 ≤ Z.bound → Z.radius ≤ c → Z.bound * Z.radius ≤ c →
       ∀ ⦃W : ComplexData N C.toScales⦄ ⦃B : StageForms N C n P⦄, hX.IsLabelDataDefined hL 𝔫 Z W B → ∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi, b ∈ C.bondsWithin i hi (ℓ.componentSupport X) →
         C.complexAverages (hX.pairLabelConfig hL 𝔫 Z W B P.depth) i b.1 b.2 = W i b.1 b.2 := by
-  obtain ⟨c, hc, hav⟩ := DomainSeq.exists_complexAverages_minimiserAt_eq (G := G) hr hG L
-  refine ⟨c, hc, ?_⟩
+  obtain ⟨hc, hav⟩ := (DomainSeq.exists_complexAverages_minimiserAt_eq (G := G) hr hG L).choose_spec
+  refine ⟨averageRadius hr hG L, hc, ?_⟩
   intro eMc C hL 𝔫 h𝔫 ha₀ n ℓ P X hX Z hB hρ hBρ W B hdef i hi b hb hbW
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq

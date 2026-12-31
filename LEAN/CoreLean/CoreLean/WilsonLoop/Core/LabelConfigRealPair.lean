@@ -226,7 +226,8 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelStagesAt
   obtain ⟨Kc, Cgm, c₁, hKc, -, hc₁, Hcomplex⟩ :=
     hS.exists_labelData_complex hK hMc hc₁₄ hC₂₄ hbox
   obtain ⟨a₂, δ, CX, ha₂, hδ, -, Hreal⟩ := hS.exists_realLabelData hK hMc hc hb hQ
-  obtain ⟨c₃, A, hc₃, -, Hrec⟩ := hS.exists_pairLabelData_eq_of_isMoveOn hMc
+  obtain ⟨c₃, A, hc₃, -, Hrec⟩ := hS.exists_pairLabelData_eq_of_isMoveOn
+  replace Hrec := @Hrec eMc hMc
   obtain ⟨e₄, x₄, he₄, he₄', he₄'', hx₄, Hbox⟩ :=
     hS.exists_pairBoxConfig_move_eq hL28 hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox
   obtain ⟨e₅, he₅, -, Hz⟩ := hS.exists_isBoxPairCentreAt hL28 hK hMc hc hb

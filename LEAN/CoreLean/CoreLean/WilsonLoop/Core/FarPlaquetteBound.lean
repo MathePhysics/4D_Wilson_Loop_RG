@@ -95,7 +95,8 @@ theorem HasSupportMovedMinimiser.exists_lumpedAction_zero_eq_and_norm_le
           (C.spacing 0 / C.spacing ((hX.boxHoleSeq hL 𝔫).toDomSeq.sc p.1)) ^ 4 := by
   obtain ⟨c₁, hc₁, hlast⟩ := hbox.exists_isMoveOn_of_isPairCentre hc₁₄ hC₂₄
   obtain ⟨Kc, c₂, hKc, hc₂, hconf⟩ := hS.exists_plaquetteActionOn_pairLabelConfig_zero_eq hMc
-  obtain ⟨c₃, Cg, hc₃, -, hmin⟩ := hS.exists_isMovedConfig_pairMinimiser hMc
+  obtain ⟨c₃, Cg, hc₃, -, hmin⟩ := hS.exists_isMovedConfig_pairMinimiser
+  replace hmin := @hmin eMc hMc
   have hB₆ := Kd.B₆_nonneg
   have hB₃ := K.B₃_pos
   have ha₁ := K.a₁v_pos

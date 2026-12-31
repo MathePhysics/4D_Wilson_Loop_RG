@@ -168,8 +168,10 @@ theorem HasSupportMovedMinimiser.exists_hasFDerivAt_action_pairLabelConfig {K : 
       HasFDerivAt (fun A : ℓ.ComplexStageCoordinates P X 𝔫.cubeTest.hG ↦
         plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) 1
           (hX.pairLabelConfig hL 𝔫 Z W A.toForms 0)) (0 : _ →L[ℂ] ℂ) 0 := by
-  obtain ⟨Kc, Cgm, c₁, hKc, -, hc₁, hrec⟩ := hS.exists_isMovedStage hMc
-  obtain ⟨c₂, A₀, hc₂, hA₀, hreal⟩ := hS.exists_pairLabelData_eq_of_isMoveOn hMc
+  obtain ⟨Kc, Cgm, c₁, hKc, -, hc₁, hrec⟩ := hS.exists_isMovedStage
+  replace hrec := @hrec eMc hMc
+  obtain ⟨c₂, A₀, hc₂, hA₀, hreal⟩ := hS.exists_pairLabelData_eq_of_isMoveOn
+  replace hreal := @hreal eMc hMc
   obtain ⟨c₃, hc₃, hmin⟩ := Label.IsSmallOld.exists_isLocalMin_action_realLabelConfig hr hG L
   have hA₀' : 0 < A₀ := by linarith
   have hB₃ := K.B₃_pos

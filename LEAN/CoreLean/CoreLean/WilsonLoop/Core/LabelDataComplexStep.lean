@@ -110,8 +110,8 @@ most `b`, where `0 < b`, `b ≤ C_d a` and `b ≤ c`, and let the coordinates `g
 `j = h + m` be in `𝔤^c` and within `b` of those of the centre.  Then the step `eq:label-data` is
 defined at `c^{(m+1)}_X`, and `𝖵^{(m)}_X` is a move of the data of the centre by at most `K₀ b`. -/
 theorem HasSupportMovedMinimiser.exists_isMoveOn_pairLabelData_of_lt
-    (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) :
-    ∃ K₀ c : ℝ, 1 ≤ K₀ ∧ 0 < c ∧ ∀ {C : CubeSystem} {𝔫 : StageNumbers C G},
+    (hS : HasSupportMovedMinimiser K hr hG Kd) :
+    ∃ K₀ c : ℝ, 1 ≤ K₀ ∧ 0 < c ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ∀ {C : CubeSystem} {𝔫 : StageNumbers C G},
       𝔫.MinimiserSetting K hr hG eMc → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams}
       {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : ℓ.IsSmallOld P X} {hL : 28 ≤ C.L} {a : ℝ}, 0 ≤ a →
       a ≤ c → ∀ {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG}, hX.IsRegularCentre hL 𝔫 Kd a Z →
@@ -129,11 +129,11 @@ theorem HasSupportMovedMinimiser.exists_isMoveOn_pairLabelData_of_lt
         (hX.pairLabelData hL 𝔫 Z W A m i) := by
   by_cases hLo : Odd L
   swap
-  · exact ⟨1, 1, le_rfl, one_pos, fun {C 𝔫} h𝔫 ↦ absurd (h𝔫.L_eq ▸ C.odd_L) hLo⟩
+  · exact ⟨1, 1, le_rfl, one_pos, fun _ _ {C 𝔫} h𝔫 ↦ absurd (h𝔫.L_eq ▸ C.odd_L) hLo⟩
   have hρ : 0 < unitNearRadius r L / 2 := by
     have := unitFixedRadius_pos hr.pos hLo.pos
     linarith [three_mul_unitFixedRadius_le_unitNearRadius (r := r) hLo.pos]
-  obtain ⟨c₁, Cgm, hc₁, hCgm, hconf⟩ := hS.exists_isMovedConfig_pairMinimiser hMc
+  obtain ⟨c₁, Cgm, hc₁, hCgm, hconf⟩ := hS.exists_isMovedConfig_pairMinimiser
   obtain ⟨c₂, hc₂, hcent⟩ := Label.IsSmallOld.exists_pairLabelData_eq K hr hG
   obtain ⟨c₃, hc₃, hnear⟩ := DomainSeq.exists_isNearTrivialWith_complexAverage (N := N) hG L hρ
   obtain ⟨c₄, K₄, hc₄, hK₄, havg⟩ := DomainSeq.exists_isMoveOn_complexAverage (N := N) hG L
@@ -148,7 +148,8 @@ theorem HasSupportMovedMinimiser.exists_isMoveOn_pairLabelData_of_lt
   refine ⟨K₅ * (K₄ * q), min (min (K.a₁v / Kd.Cd') (min c₁ (min c₃ c₄) / K.B₃))
     (min (min c₂ c₅) (min (min c₁ c₄ / q) (c₅ / (K₄ * q)))),
     one_le_mul_of_one_le_of_one_le hK₅ hQ, by have := K.a₁v_pos; positivity, ?_⟩
-  intro C 𝔫 h𝔫 n ℓ P X hX hL a ha hac Z hZ hZc m hm W A b hb hbr hbc hV hA hAb
+  intro eMc hMc C 𝔫 h𝔫 n ℓ P X hX hL a ha hac Z hZ hZc m hm W A b hb hbr hbc hV hA hAb
+  replace hconf := @hconf eMc hMc
   have hb₀ := hb
   simp only [le_min_iff] at hac hbc hZc
   obtain ⟨⟨haK, haB⟩, ⟨ha₂, -⟩, -⟩ := hac

@@ -141,8 +141,8 @@ of those of the centre by at most `η`, `2η ≤ a`.  Then these are at every st
 in `G` of the recursion from `V` and `B`, which are regular with the constant `A a`, and the
 configurations `c^{(m)}_X` are on the bonds in `X` the minimal configurations with values in `G`. -/
 theorem HasSupportMovedMinimiser.exists_pairLabelData_eq_of_isMoveOn
-    (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) :
-    ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {C : CubeSystem} {𝔫 : StageNumbers C G},
+    (hS : HasSupportMovedMinimiser K hr hG Kd) :
+    ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ∀ {C : CubeSystem} {𝔫 : StageNumbers C G},
       𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
       ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
       {hX : ℓ.IsSmallOld P X} {hL : 28 ≤ C.L} {a : ℝ}, 0 ≤ a → a ≤ c →
@@ -169,7 +169,7 @@ theorem HasSupportMovedMinimiser.exists_pairLabelData_eq_of_isMoveOn
     ?_, hA, ?_⟩
   · have := K.a₁v_pos
     positivity
-  intro C 𝔫 h𝔫 h𝔱 n ℓ P X hX hL a ha hac Z hZ V B hB η hη hηa hmove
+  intro eMc hMc C 𝔫 h𝔫 h𝔱 n ℓ P X hX hL a ha hac Z hZ V B hB η hη hηa hmove
   simp only [le_min_iff] at hac hB
   obtain ⟨⟨hac₁, hac₂⟩, ⟨hac₃, hac₄⟩, hac₅, hac₆⟩ := hac
   rw [le_div_iff₀' hA₀] at hac₃ hac₄

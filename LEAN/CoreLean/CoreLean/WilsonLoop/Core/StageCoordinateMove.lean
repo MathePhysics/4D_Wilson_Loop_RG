@@ -71,7 +71,8 @@ theorem HasSupportMovedMinimiser.exists_isMoveOn_pairLabelData_zero (hS : HasSup
         {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG}, hX.IsRegularCentre hL 𝔫 Kd (2 * a) Z → (∀ m hm, Z.coord.toForms m hm = 0) → ∀ {y : ℝ}, 0 < y → Kc ^ P.depth * y ≤ c → ∀ {W : ComplexData N C.toScales},
       (∀ i (hi : i ≤ C.k), G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi) (Z.data.toComplex i) y (W i)) → ∀ {A : Label.StageForms N C n P} {δ : ℝ}, 0 ≤ δ → 2 * δ ≤ y → (∀ m hm μ x, A m hm μ x ∈ G.lieC) → (∀ m hm, ‖A m hm‖ ≤ δ) →
       ∀ m ≤ P.depth, ∀ i (hi : i ≤ C.k), G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds i hi) (hX.pairLabelData hL 𝔫 Z W (fun _ _ ↦ 0) m i) (δ / y) (hX.pairLabelData hL 𝔫 Z W A m i) := by
-  obtain ⟨Kc, Cgm, c₀, hKc, -, hc₀, H⟩ := hS.exists_isMovedStage hMc
+  obtain ⟨Kc, Cgm, c₀, hKc, -, hc₀, H⟩ := hS.exists_isMovedStage
+  replace H := @H eMc hMc
   refine ⟨Kc, c₀, hKc, hc₀, fun a ha hac ↦ ?_⟩
   obtain ⟨c, hc, H⟩ := H a ha hac
   refine ⟨min c (1 / 64), by positivity, ?_⟩

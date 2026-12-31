@@ -158,7 +158,8 @@ theorem HasSupportMovedMinimiser.exists_norm_lumpedAction_collar_sub_le
   obtain ⟨C₁, δ, ϱ, c₀, hC₁, hδ, hc₀, H⟩ := hS.exists_norm_action_collar_sub_le hK
   refine ⟨C₁ * (5 / 2), δ, ϱ, by positivity, hδ, ?_⟩
   intro eMc hMc hϱ c₉ B₈ c₁₀ c₁₄ C₂₄ hc₁₄ hC₂₄ hbox
-  obtain ⟨Kc₁, Cgm, c₁, hKc₁, -, hc₁, hstage⟩ := hS.exists_isMovedStage hMc
+  obtain ⟨Kc₁, Cgm, c₁, hKc₁, -, hc₁, hstage⟩ := hS.exists_isMovedStage
+  replace hstage := @hstage eMc hMc
   obtain ⟨Kc₂, c₂, hKc₂, hc₂, hana⟩ := hS.exists_analyticOnNhd_lumpedAction hK hMc hc₁₄ hC₂₄ hbox
   obtain ⟨c₃, hc₃, hlast⟩ := hbox.exists_isMoveOn_of_isPairCentre hc₁₄ hC₂₄
   obtain ⟨Kc, hKc⟩ : ∃ Kc, Kc = max 32 (max Kc₁ Kc₂) := ⟨_, rfl⟩

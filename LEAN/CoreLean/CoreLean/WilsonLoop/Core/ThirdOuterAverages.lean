@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AverageRadius
 public import CoreLean.WilsonLoop.Core.CentredMinimiserRegular
 public import CoreLean.WilsonLoop.Core.ThirdOuterMove
 
@@ -29,7 +30,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : �
 `c`.  If the second configuration is defined, its average at a bond of a layer of its sequence in its support is the datum of the second link: `𝖵^c[𝐔]` on the bonds of the outer part, and the average of the gauged move of `c₃` on the outer bonds.
 If the third configuration is defined, its average at such a bond of its sequence is the datum of the third link: `𝖵^{(0)}[𝐔]` on the bonds of the label, and the average of the gauged move of `c₂` on the outer bonds. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_averages_config_eq (hK : K.IsMinimalOrbit hr hG) :
-    ∃ c : ℝ, 0 < c ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ∀ ⦃C : CubeSystem⦄ (hL : 28 ≤ C.L) ⦃𝔫 : StageNumbers C G⦄, 𝔫.MinimiserSetting K hr hG eMc → 𝔫.cubeTest.a₀v ≤ c →
+    ∃ c : ℝ, 0 < c ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ∀ ⦃C : CubeSystem⦄ (hL : 28 ≤ C.L) ⦃𝔫 : StageNumbers C G⦄, 𝔫.MinimiserSetting K hr hG eMc → 𝔫.cubeTest.a₀v ≤ averageRadius hr hG L →
       ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ ⦃P : OperationParams⦄ ⦃𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P 𝒳) ⦃Y₁ Y₂ Y₃ : Finset (Site C.size)⦄, (∃ hg, (C.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) → (C.pi n ℓ.ord_le).IsUnion Y₂ →
       ∀ ⦃Z : ℓ.ChainCentre G⦄, 0 ≤ Z.bound → Z.radius ≤ c → Z.bound * Z.radius ≤ c → ∀ ⦃A : ℓ.ChainArguments N⦄,
       ((h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).IsCentredMinimiserDefined 𝔫.cubeTest.hG (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) 𝔫.cubeTest.a₀v (h𝒳.secondLink 𝔫.toBoundaryParams hL Z)
@@ -42,8 +43,8 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_averages_config_eq (hK : K.IsMi
         ∀ i (hi : i ≤ C.k), ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi, b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus) →
           C.complexAverages (h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A) i b.1 b.2 =
             ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 A Y₁) A.form₁ (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A) i b.1 b.2) := by
-  obtain ⟨c, hc, hav⟩ := DomainSeq.exists_complexAverages_minimiserAt_eq (G := G) hr hG L
-  refine ⟨c, hc, ?_⟩
+  obtain ⟨hc, hav⟩ := (DomainSeq.exists_complexAverages_minimiserAt_eq (G := G) hr hG L).choose_spec
+  refine ⟨averageRadius hr hG L, hc, ?_⟩
   intro eMc hMc C hL 𝔫 h𝔫 ha₀ n ℓ P 𝒳 h𝒳 Y₁ Y₂ Y₃ hY₁ hY₂ Z hB hρ hBρ A
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
