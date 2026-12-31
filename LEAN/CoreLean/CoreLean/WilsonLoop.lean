@@ -767,6 +767,7 @@ public import CoreLean.WilsonLoop.Core.ComplexGaussianBound
 public import CoreLean.WilsonLoop.Core.ComplexGaussianContinuous
 public import CoreLean.WilsonLoop.Core.ComplexGaussianCutoff
 public import CoreLean.WilsonLoop.Core.ComplexGaussianHolomorphic
+public import CoreLean.WilsonLoop.Core.ComplexGroupSegment
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserAverages
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserDefined
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserMove
@@ -2185,6 +2186,7 @@ public import CoreLean.WilsonLoop.Core.MovedRebase
 public import CoreLean.WilsonLoop.Core.MovedRebaseMin
 public import CoreLean.WilsonLoop.Core.MovedTransport
 public import CoreLean.WilsonLoop.Core.MultiscaleBridge
+public import CoreLean.WilsonLoop.Core.NearGroup
 public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.NearPairChart
 public import CoreLean.WilsonLoop.Core.NearPairExpansion

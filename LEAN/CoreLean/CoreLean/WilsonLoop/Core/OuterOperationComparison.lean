@@ -53,7 +53,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdScaled [ConnectedSp
       ∀ ⦃U₀ : GField G C'.size⦄ ⦃B : ℂ → Form1 N C'.size⦄ ⦃k₂ : ℂ → Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ⦄, ℓ.toDomainSeq.IsFamilyMoveOn G ρ (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) U₀ B (fun z ↦ (A z).form₁) k₂ c₂ →
       -- the rows at each member
       ∀ ⦃κ₀ : ∀ i, Fin 4 × Site (C'.cellNum i) → ℝ⦄, (∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), κ₀ i b ≤ 1 / 2 ^ 30) →
-      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∃ g : Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ η ∧ g x = expU (Complex.I • l)) ∧ ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)),
+      ∀ ⦃ηg : Site C'.size → ℝ⦄, (∀ x, 0 < ηg x) → (∀ x, ηg x ≤ η) → (∀ x, ηg (bc (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).toDomSeq x) ≤ ηg x) → (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∃ g : Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ ηg x ∧ g x = expU (Complex.I • l)) ∧ ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)),
         ∃ Y ∈ G.lieC, ‖Y‖ ≤ κ₀ i b ∧ C'.complexAverages (c₁ (y * Complex.I)) i b.1 b.2 = expU (Complex.I • Y) * (C'.complexAverages (c₂ (y * Complex.I))).gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge g) i b.1 b.2) →
       ∀ ⦃κ : Site C'.size → ℝ⦄, (∀ x, 0 < κ x) →
       (∀ x ∈ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus), ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)),
@@ -82,13 +82,13 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdScaled [ConnectedSp
             (expMul (C'.spacing 0 : ℂ) (𝔶 (v * Complex.I)) (I (v * Complex.I)).config)
             (expMul (C'.spacing 0 : ℂ) (𝔡 (v * Complex.I)) (expMul (C'.spacing 0 : ℂ) (𝔄 (v * Complex.I)) (I (v * Complex.I)).config))
             (Cm * ε) (fun x ↦ Cd * κ x) ∧
-          ∀ x ∈ X, ∃ p ∈ G.complexified, ‖(p : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 2 * (C * κ x) + 128 * η ∧ w (v * Complex.I) x = p * k₂ (v * Complex.I) x) ∧
+          ∀ x ∈ X, ∃ p ∈ G.complexified, ‖(p : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 2 * (C * κ x) + 128 * ηg x ∧ w (v * Complex.I) x = p * k₂ (v * Complex.I) x) ∧
         (∀ v ∈ Set.Icc (-1 : ℝ) 1, (∀ b ∈ bondsIn X, AnalyticAt ℂ (fun z ↦ 𝔡 z b.1 b.2) (v * Complex.I)) ∧ SecondEntryForms.IsAnalyticOn X F (v * Complex.I) ∧ ∀ x ∈ X, AnalyticAt ℂ (fun z ↦ (w z x : Matrix (Fin N) (Fin N) ℂ)) (v * Complex.I)) ∧
         ∀ᶠ x : ℝ in 𝓝 0, (∀ b ∈ bondsIn X, 𝔡 x b.1 b.2 ∈ G.lie) ∧ (F x).IsRealOn G X ∧ ∀ x' ∈ X, w x x' ∈ G.carrier := by
   rcases hK.exists_family_thirdConfigDecay hS hlarge with ⟨δ, C, Cm, Cd, A₀, c₁, ϱ₁, hδ, hC, hCm, hCd, hA, hc₁, hout⟩
   rcases hK.exists_analytic_thirdConfig hS with ⟨c₂, ϱ₂, C₂, ρ, hc₂, hC₂, hρ, hlink⟩
   refine ⟨δ, C, Cm, Cd, max A₀ 18, min c₁ c₂, max ϱ₁ ϱ₂, ρ, hδ, hC, hCm, hCd, hA.trans (le_max_left _ _), lt_min hc₁ hc₂, hρ, ?_⟩
-  intro eMc hMc hϱ C' hL 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 Y₁ Y₂ Y₃ hY₁ hY₁c hsat hY₂ hY Z ε hε hεc hV₁ hZ₁ hV₂ hZ₂ V' hV' η η' hη hη' hAη hη32 hη₁ hη₂ A hm₁ hm₂ hDa hDr U₀ B k₂ hfam κ₀ hκ₀ hex κ hκ hdom e' R' e'' R'' _ he' he'' 𝔖 ν Cfl cg t₀ τ₀ β Cβ V Zr σ ϱd s X
+  intro eMc hMc hϱ C' hL 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 Y₁ Y₂ Y₃ hY₁ hY₁c hsat hY₂ hY Z ε hε hεc hV₁ hZ₁ hV₂ hZ₂ V' hV' η η' hη hη' hAη hη32 hη₁ hη₂ A hm₁ hm₂ hDa hDr U₀ B k₂ hfam κ₀ hκ₀ ηg hηg hηg' hηb hex κ hκ hdom e' R' e'' R'' _ he' he'' 𝔖 ν Cfl cg t₀ τ₀ β Cβ V Zr σ ϱd s X
     hRM ht₀ hV hrate hCfl hβ hβd hβ₁ hXT hX hD hσs hσm hτ₀ hκX hϱd hκs hκs' I 𝔶 𝔄 gf hfl hbase hc₂eq h𝔄 hσ han hre
   have hsum : 0 ≤ η + η' := by linarith only [hη, hη']
   have hA₀ : A₀ * (η + η') ≤ ε := (mul_le_mul_of_nonneg_right (le_max_left _ _) hsum).trans hAη
@@ -97,7 +97,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdScaled [ConnectedSp
   rcases hlink (eMc := eMc) (C' := C') (𝔫 := 𝔫) (n := n) (ℓ := ℓ) (P := P) (𝒳 := 𝒳)
     (Y₁ := Y₁) (Y₂ := Y₂) (Y₃ := Y₃) (Z := Z) (ε := ε) (η := η) (A := A) (U₀ := U₀) (B := B) (k := k₂) hMc ((le_max_right _ _).trans hϱ) hL h𝔫 h𝒳 hY₁ hY₁c hsat hε (hεc.trans (min_le_right _ _)) hV₁ hZ₁ hη.le h18 hm₁ hDa hDr hfam with ⟨⟨an₁, an₂, re₁, re₂⟩, -, -⟩
   rcases hout (eMc := eMc) (C' := C') (𝔫 := 𝔫) (n := n) (ℓ := ℓ) (P := P) (𝒳 := 𝒳)
-    (Y₁ := Y₁) (Y₂ := Y₂) (Y₃ := Y₃) (Z := Z) (ε := ε) (η := η) (A := A) (η' := η') (V' := V') (κ₀ := κ₀) (κ := κ) hMc ((le_max_left _ _).trans hϱ) hL h𝔫 h𝒳 hY₁ hY₂ hY hε.le (hεc.trans (min_le_left _ _)) hV₁ hZ₁ hV₂ hZ₂ hV' hη hη' hA₀ hη₁ hη₂ hm₁ hm₂ an₁ an₂ re₁ re₂ hκ₀ hex hκ hdom with ⟨g, H, k, ⟨-, hga, hgr⟩, hHr, hcmp⟩
+    (Y₁ := Y₁) (Y₂ := Y₂) (Y₃ := Y₃) (Z := Z) (ε := ε) (η := η) (A := A) (η' := η') (V' := V') (κ₀ := κ₀) (κ := κ) hMc ((le_max_left _ _).trans hϱ) hL h𝔫 h𝒳 hY₁ hY₂ hY hε.le (hεc.trans (min_le_left _ _)) hV₁ hZ₁ hV₂ hZ₂ hV' hη hη' hA₀ hη₁ hη₂ hm₁ hm₂ an₁ an₂ re₁ re₂ hκ₀ hηg hηg' hex hκ hdom with ⟨g, H, k, ⟨-, hga, hgr⟩, hHr, hcmp⟩
   have hGc : G.carrier ≤ G.complexified := carrier_le_complexified G G.isClosed_mats (isConnected_iff_connectedSpace.2 inferInstance)
   have hXT' : X ⊆ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) := fun x hx ↦ (mem_bondsIn.1 (hXT x hx 0)).1
   have h0 : (0 : ℝ) ∈ Set.Icc (-1 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
@@ -133,21 +133,22 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdScaled [ConnectedSp
         rw [hu, ← e]
         rfl
       rw [h₄, mul_inv_rev, Ad_mul, ← expU_I_smul_neg]
-      have h₅ : ‖Ad (expU (Complex.I • -l)) Y‖ ≤ 2 * ‖Y‖ := norm_Ad_expU_I_le (X := -l) (by rw [norm_neg]; linarith only [hl, hη32]) Y
+      have h₅ : ‖Ad (expU (Complex.I • -l)) Y‖ ≤ 2 * ‖Y‖ := norm_Ad_expU_I_le (X := -l) (by rw [norm_neg]; linarith only [hl, hηg' (bc (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).toDomSeq x), hη32]) Y
       exact ((hk₂ v hv x hx).2 _).trans (by linarith only [h₅])
   have hreal' : ∀ᶠ x : ℝ in 𝓝 0, (∀ b ∈ bondsIn X, (I x).config b.1 b.2 ∈ G.carrier ∧ 𝔶 x b.1 b.2 ∈ G.lie ∧ H x b.1 b.2 ∈ G.lie ∧ 𝔄 x b.1 b.2 ∈ G.lie) ∧ ∀ x' ∈ X, u x x' ∈ G.carrier := by
     filter_upwards [hre, hreal, hHr] with x e₁ e₂ e₃
     exact ⟨fun b hb ↦ ⟨(e₁.1 b hb).1, (e₁.1 b hb).2.1, e₃.1 _ _, (e₁.1 b hb).2.2⟩, e₂⟩
   -- the factor of the transformation before `k₂`
-  have hp (v : ℝ) (hv : v ∈ Set.Icc (-1 : ℝ) 1) (x : Site C'.size) (hx : x ∈ X) : ∃ p ∈ G.complexified, ‖(p : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 2 * (C * κ x) + 128 * η ∧ k (v * Complex.I) x * u (v * Complex.I) x = p * k₂ (v * Complex.I) x := by
+  have hηb' (x : Site C'.size) : 2048 * ηg x ≤ 1 := (mul_le_mul_of_nonneg_left (hηg' x) (by norm_num)).trans hη32
+  have hp (v : ℝ) (hv : v ∈ Set.Icc (-1 : ℝ) 1) (x : Site C'.size) (hx : x ∈ X) : ∃ p ∈ G.complexified, ‖(p : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 2 * (C * κ x) + 128 * ηg x ∧ k (v * Complex.I) x * u (v * Complex.I) x = p * k₂ (v * Complex.I) x := by
     rcases (hcmp v hv).1 (bc (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).toDomSeq x) with ⟨l, hl, hl₁, e⟩
     have h₁ : ‖(k (v * Complex.I) x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ C * κ x :=
       (le_add_of_nonneg_left (mul_nonneg (C'.spacing_pos _).le (norm_nonneg _))).trans ((hcmp v hv).2.2.2.1.size_le x (hXT' hx))
-    have h₂ : ‖(expU (Complex.I • l) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 128 * η := (norm_expU_I_smul_sub_one_le_two_mul (by linarith only [hl₁, hη32])).trans (by linarith only [hl₁])
+    have h₂ : ‖(expU (Complex.I • l) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 128 * ηg x := (norm_expU_I_smul_sub_one_le_two_mul (by linarith only [hl₁, hηb x, hηb' x])).trans (by linarith only [hl₁, hηb x])
     have h₃ : ‖(expU (Complex.I • l) : Matrix (Fin N) (Fin N) ℂ)‖ ≤ 2 := by
       have h₄ : ‖(expU (Complex.I • l) : Matrix (Fin N) (Fin N) ℂ)‖ ≤ ‖(expU (Complex.I • l) : Matrix (Fin N) (Fin N) ℂ) - 1‖ + ‖(1 : Matrix (Fin N) (Fin N) ℂ)‖ := by simpa only [sub_add_cancel] using norm_add_le ((expU (Complex.I • l) : Matrix (Fin N) (Fin N) ℂ) - 1) 1
       rw [norm_one] at h₄
-      linarith only [h₂, h₄, hη32]
+      linarith only [h₂, h₄, hηb' x]
     refine ⟨k (v * Complex.I) x * expU (Complex.I • l), mul_mem ((hcmp v hv).2.2.2.1.gauge_mem_complexified x) (expU_mem_complexified hG hl), ?_, ?_⟩
     · have e₁ : ((k (v * Complex.I) x * expU (Complex.I • l) : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1 = ((k (v * Complex.I) x : Matrix (Fin N) (Fin N) ℂ) - 1) * (expU (Complex.I • l) : Matrix (Fin N) (Fin N) ℂ) + ((expU (Complex.I • l) : Matrix (Fin N) (Fin N) ℂ) - 1) := by
         rw [Units.val_mul, sub_mul, one_mul]

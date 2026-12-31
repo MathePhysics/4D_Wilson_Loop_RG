@@ -150,4 +150,12 @@ theorem exists_flowGauge (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
 
 end CoreLean.WilsonLoop.LocalisedSetting
 
+namespace CoreLean.WilsonLoop
+
+/-- The bound of `a₀ᵛ` with which the transformation of a collar flow is estimated (`LocalisedSetting.exists_flowGauge`). It depends on `G` and `L` only. -/
+def flowGaugeRadius {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) : ℝ :=
+  (LocalisedSetting.exists_flowGauge hr hG L).choose
+
+end CoreLean.WilsonLoop
+
 end

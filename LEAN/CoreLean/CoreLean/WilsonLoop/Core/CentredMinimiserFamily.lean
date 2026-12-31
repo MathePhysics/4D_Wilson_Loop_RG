@@ -179,7 +179,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_relative_family_of_common [Conn
   have h64 : A' * (η + η') ≤ 1 / 2 ^ 12 := by linarith only [h₁, h₂, h₃, hs, hc₃]
   obtain ⟨l, l_an, l_mem, l_real, hl⟩ := exists_holomorphic_gauge_of_moves (V := Site S.size) (ι := ι) hG (s := fun b ↦ SmallFieldBlocks.bc D'.toDomSeq ((S.cells b.1.1 (hle b)).centre b.1.2.2))
     (t := fun b ↦ SmallFieldBlocks.bc D'.toDomSeq ((S.cells b.1.1 (hle b)).centre (b.1.2.2 + unit _ b.1.2.1))) (M₁ := fun z b ↦ S.complexAverages (U₁ z) b.1.1 b.1.2.1 b.1.2.2) (M₂ := fun z b ↦ S.complexAverages (U₂ z) b.1.1 b.1.2.1 b.1.2.2)
-    (U₁ := fun b ↦ V'.toComplex b.1.1 b.1.2.1 b.1.2.2) (U₂ := fun b ↦ V'.toComplex b.1.1 b.1.2.1 b.1.2.2) (κ := fun b ↦ κ₀ b.1.1 b.1.2) (η := η) (ε := ε') (fun b ↦ (V' _ _ _).2) (fun b ↦ (V' _ _ _).2)
+    (U₁ := fun b ↦ V'.toComplex b.1.1 b.1.2.1 b.1.2.2) (U₂ := fun b ↦ V'.toComplex b.1.1 b.1.2.1 b.1.2.2) (κ := fun b ↦ κ₀ b.1.1 b.1.2) (η := fun _ ↦ η) (ε := ε') (fun b ↦ (V' _ _ _).2) (fun b ↦ (V' _ _ _).2)
     (fun y hy b ↦ an₁ y hy _ (hle b) _ b.2) (fun y hy b ↦ an₂ y hy _ (hle b) _ b.2) (re₁.mono fun x h b ↦ h _ (hle b) _ b.2) (re₂.mono fun x h b ↦ h _ (hle b) _ b.2)
     (fun y hy b ↦ by
       obtain ⟨T, hT, hTn, e⟩ := mv₁ hy _ (hle b) _ b.2
@@ -187,7 +187,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_relative_family_of_common [Conn
     (fun y hy b ↦ by
       obtain ⟨T, hT, hTn, e⟩ := mv₂ hy _ (hle b) _ b.2
       exact ⟨T, hT, hTn.trans h64, e⟩)
-    (fun b ↦ hκ₀ _ (hle b) _ b.2) hη (by linarith only [h₁, h₂, h₃, hη', hη, hc₃]) hε'₀ (fun y hy ↦ by
+    (fun b ↦ hκ₀ _ (hle b) _ b.2) (fun _ ↦ hη) (fun _ ↦ by linarith only [h₁, h₂, h₃, hη', hη, hc₃]) hε'₀ (fun y hy ↦ by
       obtain ⟨g, hg, hrow⟩ := hex y hy
       choose l hl hln hle' using hg
       refine ⟨l, fun x ↦ ⟨hl x, hln x⟩, fun b ↦ ?_⟩

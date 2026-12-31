@@ -194,15 +194,7 @@ theorem Inputs.zoneReadHolder (H : P.Inputs B)
     (hWi : B.Wi = expMul (C.spacing 0 : ℂ) B.Ai P.U)
     (hsize : ∀ y ∈ P.E, unitNorm P.U B.Ao (C.spacing P.h) y ≤ M ∧
       unitNorm P.U B.Ai (C.spacing P.h) y ≤ M)
-    {e R' : ℕ} {he' : e ≤ C.mT} [NeZero R'] {D' : DomainSeq C.toScales e he' R'}
-    {Y : Finset (Site C.size)} {m : ℝ}
-    (hrel : D'.HasRelativeComparison G Y P.U B.Ai m)
-    (hRM : 4 * C.L ≤ R' * C.L ^ e) (hm : 0 ≤ m)
-    (hs : 2 * relativeCost C.toScales α m ≤ 1 / 4194304)
-    (hi : ∀ i ≤ P.j, ∀ x ∈ layerOf P.Ω P.j P.X i, x ∈ P.I ∪ P.E →
-      D'.unitCube x ⊆ Y ∧ i ≤ D'.toDomSeq.sc x ∧
-      C.spacing i / D'.spacingAt x * (320 * relativeCost C.toScales α m) ≤
-        room i / 2 * ρ.ρ₁ i)
+    (hi : ∀ i ≤ P.j, ∀ x ∈ layerOf P.Ω P.j P.X i, x ∈ P.I ∪ P.E → IsLinkBound P.U (C.spacing i) i α x B.Ai (room i / 2 * ρ.ρ₁ i))
     (ho : HasHolderBound D.toSeqDom α Ω P.j O (fun i ↦ ρ.factor .large P.j i * ρ.ρ₁ i)
       (P.U.cast D.size_eq_N0) (Form1.cast D.size_eq_N0 B.Ao))
     (hoE : HasHolderBound D.toSeqDom α Ω P.j V
@@ -230,11 +222,7 @@ theorem Inputs.zoneReadHolder (H : P.Inputs B)
   have hin (hxi : x ∈ P.I ∪ P.E) :
       C.spacing i ^ 2 * ‖Ad (P.U.hol γ) (gradU (C.spacing 0 : ℂ) P.U B.Ai (μ,ν) z) -
         gradU (C.spacing 0 : ℂ) P.U B.Ai (μ,ν) x‖ ≤ ω * (room i / 2 * ρ.ρ₁ i) := by
-    let h := hi i hij x hl hxi
-    let link := thirdPairInnerBound (D' := D') (T := Y) (U := P.U) (A := B.Ai)
-      (i := i) (x := x) (α := α) (t := room i / 2 * ρ.ρ₁ i)
-      hrel hRM hm hα hα₁ hs hU h.1 h.2.1 h.2.2
-    let hle := link.2 z hd γ hγ
+    have hle := (hi i hij x hl hxi).2 z hd γ hγ
     rw [← sq, mul_comm (room i / 2 * ρ.ρ₁ i)] at hle
     exact (mul_le_mul_of_nonneg_left (norm_le_pi_norm
       (fun r ↦ Ad (P.U.hol γ) (gradU (C.spacing 0 : ℂ) P.U B.Ai r z) -

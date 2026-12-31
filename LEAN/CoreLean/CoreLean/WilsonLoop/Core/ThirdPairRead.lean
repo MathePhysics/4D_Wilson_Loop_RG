@@ -167,12 +167,12 @@ structure ReadsOldTerms (t : CoreTerm C G n) (hn : n ≤ Φ.D₀.toSeqDom.k) (Y�
     Φ.IsReadPair t.label (readSize n j) ∅ j ((C.pi j (hj.trans hn)).unionSites X) R
 
 /-- **The boundary and relic terms of a fresh density are defined at a configuration which they read**: those of the scales `j ≤ n` by the clause of a density on the smaller sets, and those of the scale
-`n + 1` by the clause of a fresh density on the larger sets. The relic regions of a fresh density have scales `m ≤ n`. -/
+`n + 1` by the clause of a fresh density on the larger sets, with the margin `1`. The relic regions of a fresh density have scales `m ≤ n`. -/
 theorem ReadsOldTerms.mem_boundary {t : CoreTerm C G (n + 1)} {hn : n + 1 ≤ Φ.D₀.toSeqDom.k} {Y₁ : Finset (Site C.size)} {R : Config N C.size} (h : Φ.ReadsOldTerms t hn Y₁ R) (hθ : ∀ m, 0 ≤ Φ.θmv m)
     (hold : t.IsDefinedOnMoves Φ.c Φ.D₀ hn Φ.Q₀ Φ.ρ Φ.roots Φ.Da Φ.θmv Φ.τr (Φ.fluct t.formation)) (hlast : t.IsDefinedLast Φ.c Φ.D₀ hn Φ.Q₀ Φ.ρ Φ.roots Φ.τr (Φ.fluct t.formation))
     (hrel : ∀ q ∈ t.label.relics, q.1 ≤ n) {i : FinerIdx (S := Φ.D₀.toSeqDom) hn ⊕ {r // r ∈ t.label.relics}} (hi : i ∈ TermAction.bdSet t.label Φ.D₀ hn)
     (hY : (t.familyData Φ.D₀ hn i).B.support (t.familyData Φ.D₀ hn i).X ∩ t.label.support ⊆ Y₁) :
-    ∃ lam : ℝ, (lam = 7 / 8 ∨ lam = 1) ∧ ∀ fl ∈ Φ.fluct t.formation, (∀ l μ x, fl l μ x ∈ G.lie) → ∀ (p : t.Pending) (r : Site (SequenceAverages.N0 Φ.D₀.toSeqDom) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+    ∃ lam : ℝ, (lam = 7 / 8 ∨ lam = 1) ∧ ((t.familyData Φ.D₀ hn i).j = n + 1 → lam = 1) ∧ ∀ fl ∈ Φ.fluct t.formation, (∀ l μ x, fl l μ x ∈ G.lie) → ∀ (p : t.Pending) (r : Site (SequenceAverages.N0 Φ.D₀.toSeqDom) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
       (b : Fin (t.familyData Φ.D₀ hn i).j → Form1 N (SequenceAverages.N0 Φ.D₀.toSeqDom)),
       IsRotation G ((t.familyData Φ.D₀ hn i).lay Φ.D₀) ⟨Φ.c.rotationRadius, lam, Φ.c.boundaryFieldRadius⟩ (t.familyData Φ.D₀ hn i).j (((t.familyData Φ.D₀ hn i).fam Φ.D₀ Φ.c lam).support (t.familyData Φ.D₀ hn i).X) r →
       r ∈ (t.familyData Φ.D₀ hn i).rot Φ.D₀ Φ.c lam →
@@ -184,12 +184,12 @@ theorem ReadsOldTerms.mem_boundary {t : CoreTerm C G (n + 1)} {hn : n + 1 ≤ Φ
   by_cases hj : (t.familyData Φ.D₀ hn i).j < n + 1
   · rw [readSize, readRegions, ite_eq_left hj, ite_eq_left hj] at h1
     obtain ⟨lam, hlam, hd⟩ := hold i hi
-    exact ⟨lam, hlam, fun fl hfl hreal p r b hr hrad hb => h1.mem_oldTerm hθ rfl rfl ((isDefinedAt_iff t Φ.c Φ.D₀ hn Φ.Q₀ Φ.ρ Φ.roots Φ.Da Φ.θmv Φ.τr _ i lam).1 hd) hfl hreal p hr hrad hb⟩
+    exact ⟨lam, hlam, fun h ↦ absurd h hj.ne, fun fl hfl hreal p r b hr hrad hb => h1.mem_oldTerm hθ rfl rfl ((isDefinedAt_iff t Φ.c Φ.D₀ hn Φ.Q₀ Φ.ρ Φ.roots Φ.Da Φ.θmv Φ.τr _ i lam).1 hd) hfl hreal p hr hrad hb⟩
   · rw [readSize, readRegions, ite_eq_right hj, ite_eq_right hj] at h1
     rcases i with i | q
     · obtain ⟨j, X, hX, rfl⟩ := exists_of_mem_bdSet_inl hi
       obtain rfl : j = Fin.last n := Fin.ext (le_antisymm (Nat.lt_succ_iff.1 j.2) (Nat.le_of_succ_le_succ (not_lt.1 hj)))
-      exact ⟨1, .inr rfl, fun fl hfl hreal p r b hr hrad hb => h1.mem_boundaryTerm rfl rfl (hlast X hX) hfl hreal p hr hrad hb⟩
+      exact ⟨1, .inr rfl, fun _ ↦ rfl, fun fl hfl hreal p r b hr hrad hb => h1.mem_boundaryTerm rfl rfl (hlast X hX) hfl hreal p hr hrad hb⟩
     · exact absurd (Nat.lt_succ_of_le (hrel q.1 q.2)) hj
 
 end StepFrame

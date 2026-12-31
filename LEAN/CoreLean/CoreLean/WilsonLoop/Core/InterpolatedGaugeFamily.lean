@@ -40,11 +40,11 @@ theorem Ad_expU_I_smul_mul (hG : G.LieInput) {B : Matrix (Fin N) (Fin N) ℂ} {U
 
 omit [Fintype V] in
 /-- **A continuous choice on the segment.** -/
-theorem exists_continuous_bondGauge (hG : G.LieInput) {s t : ι → V} {B₁ B₂ : ℝ → ι → Matrix (Fin N) (Fin N) ℂ} {U₁ U₂ : ι → (Matrix (Fin N) (Fin N) ℂ)ˣ} {κ : ι → ℝ} {η δ : ℝ} (hU₂ : ∀ e, U₂ e ∈ G.carrier)
+theorem exists_continuous_bondGauge (hG : G.LieInput) {s t : ι → V} {B₁ B₂ : ℝ → ι → Matrix (Fin N) (Fin N) ℂ} {U₁ U₂ : ι → (Matrix (Fin N) (Fin N) ℂ)ˣ} {κ : ι → ℝ} {η : V → ℝ} {δ : ℝ} (hU₂ : ∀ e, U₂ e ∈ G.carrier)
     (hB₁ : ContinuousOn B₁ (Icc (-1) 1)) (hB₂ : ContinuousOn B₂ (Icc (-1) 1)) (mB₁ : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ e, B₁ y e ∈ G.lieC ∧ ‖B₁ y e‖ ≤ 1 / 2 ^ 12) (mB₂ : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ e, B₂ y e ∈ G.lieC ∧ ‖B₂ y e‖ ≤ 1 / 2 ^ 12)
-    (hκ : ∀ e, κ e ≤ 1 / 2 ^ 30) (hη : η ≤ 1 / 2 ^ 20) (hδ₀ : 0 < δ) (hδ : δ ≤ 1 / 2 ^ 30)
-    (hex : ∀ y ∈ Icc (-1 : ℝ) 1, ∃ l : V → Matrix (Fin N) (Fin N) ℂ, (∀ v, l v ∈ G.lieC ∧ ‖l v‖ ≤ η) ∧ ∀ e, IsBondGauge G (κ e) (expU (Complex.I • B₁ y e) * U₁ e) (expU (Complex.I • B₂ y e) * U₂ e) (l (s e)) (l (t e))) :
-    ∃ l : ℝ → V → Matrix (Fin N) (Fin N) ℂ, (∀ v, Continuous fun y ↦ l y v) ∧ (∀ y v, l y v ∈ G.lieC ∧ ‖l y v‖ ≤ 8 * η) ∧
+    (hκ : ∀ e, κ e ≤ 1 / 2 ^ 30) (hη : ∀ v, η v ≤ 1 / 2 ^ 20) (hδ₀ : 0 < δ) (hδ : δ ≤ 1 / 2 ^ 30)
+    (hex : ∀ y ∈ Icc (-1 : ℝ) 1, ∃ l : V → Matrix (Fin N) (Fin N) ℂ, (∀ v, l v ∈ G.lieC ∧ ‖l v‖ ≤ η v) ∧ ∀ e, IsBondGauge G (κ e) (expU (Complex.I • B₁ y e) * U₁ e) (expU (Complex.I • B₂ y e) * U₂ e) (l (s e)) (l (t e))) :
+    ∃ l : ℝ → V → Matrix (Fin N) (Fin N) ℂ, (∀ v, Continuous fun y ↦ l y v) ∧ (∀ y v, l y v ∈ G.lieC ∧ ‖l y v‖ ≤ 8 * η v) ∧
       ∀ y ∈ Icc (-1 : ℝ) 1, ∀ e, IsBondGauge G (74 * (3 * κ e + 40 * δ)) (expU (Complex.I • B₁ y e) * U₁ e) (expU (Complex.I • B₂ y e) * U₂ e) (l y (s e)) (l y (t e)) := by
   -- the modulus of continuity of the data, and a grid
   obtain ⟨r₁, hr₁, H₁⟩ := Metric.uniformContinuousOn_iff.1 (isCompact_Icc.uniformContinuousOn_of_continuous hB₁) (δ / 2) (by positivity)
@@ -65,7 +65,7 @@ theorem exists_continuous_bondGauge (hG : G.LieInput) {s t : ι → V} {B₁ B�
     constructor <;> linarith only [h₁, h₂, h₃]
   have hgs (j : ℕ) : g (j + 1) = g j + 2 / n₀ := by rw [hg, hg]; push_cast; ring
   choose! L hL hL' using hex
-  have hη₀ (j : ℕ) (v : V) (hj : j ≤ n₀) : 0 ≤ η := (norm_nonneg _).trans (hL _ (hgI hj) v).2
+  have hη₀ (j : ℕ) (v : V) (hj : j ≤ n₀) : 0 ≤ η v := (norm_nonneg _).trans (hL _ (hgI hj) v).2
   -- a transformation which is good at a point of the grid is good next to it
   have hmove {B : ℝ → ι → Matrix (Fin N) (Fin N) ℂ} {U : ι → (Matrix (Fin N) (Fin N) ℂ)ˣ} (mB : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ e, B y e ∈ G.lieC ∧ ‖B y e‖ ≤ 1 / 2 ^ 12) {y y' : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) (hy' : y' ∈ Icc (-1 : ℝ) 1)
       (hd : dist (B y) (B y') < δ / 2) (e : ι) : ∃ T ∈ G.lieC, ‖T‖ ≤ δ ∧ expU (Complex.I • B y e) * U e = expU (Complex.I • T) * (expU (Complex.I • B y' e) * U e) := by
@@ -90,10 +90,10 @@ theorem exists_continuous_bondGauge (hG : G.LieInput) {s t : ι → V} {B₁ B�
     have ht := hL _ hj' (t e)
     have h0 (X : Matrix (Fin N) (Fin N) ℂ) : ‖X - X‖ ≤ δ := by rw [sub_self, norm_zero]; exact hδ₀.le
     rw [e₁, e₂]
-    exact (hL' _ hj' e).change hG ad.1 ad.2 ((hκ e).trans (by norm_num)) (hδ.trans (by norm_num)) hs.1 hs.1 ht.1 ht.1 hT₁ hT₂ (hs.2.trans (hη.trans (by norm_num))) (hs.2.trans (hη.trans (by norm_num))) (ht.2.trans (hη.trans (by norm_num)))
-      (ht.2.trans (hη.trans (by norm_num))) nT₁ nT₂ (h0 _) (h0 _)
+    exact (hL' _ hj' e).change hG ad.1 ad.2 ((hκ e).trans (by norm_num)) (hδ.trans (by norm_num)) hs.1 hs.1 ht.1 ht.1 hT₁ hT₂ (hs.2.trans ((hη _).trans (by norm_num))) (hs.2.trans ((hη _).trans (by norm_num))) (ht.2.trans ((hη _).trans (by norm_num)))
+      (ht.2.trans ((hη _).trans (by norm_num))) nT₁ nT₂ (h0 _) (h0 _)
   -- the bounds of the interpolation of two transformations
-  have hint {a a' : Matrix (Fin N) (Fin N) ℂ} (ha : a ∈ G.lieC ∧ ‖a‖ ≤ η) (ha' : a' ∈ G.lieC ∧ ‖a'‖ ≤ η) {c : ℝ} (hc : c ∈ Icc (0 : ℝ) 1) : psi a ((c : ℂ) • psi (-a) a') ∈ G.lieC ∧ ‖psi a ((c : ℂ) • psi (-a) a')‖ ≤ 8 * η := by
+  have hint {η : ℝ} (hη : η ≤ 1 / 2 ^ 20) {a a' : Matrix (Fin N) (Fin N) ℂ} (ha : a ∈ G.lieC ∧ ‖a‖ ≤ η) (ha' : a' ∈ G.lieC ∧ ‖a'‖ ≤ η) {c : ℝ} (hc : c ∈ Icc (0 : ℝ) 1) : psi a ((c : ℂ) • psi (-a) a') ∈ G.lieC ∧ ‖psi a ((c : ℂ) • psi (-a) a')‖ ≤ 8 * η := by
     have n₀ : ‖-a‖ ≤ η := by rw [norm_neg]; exact ha.2
     have h₁ : ‖psi (-a) a'‖ ≤ 4 * η := by
       have h₂ := norm_psi_le_two_mul_add (X := -a) (Y := a') (by linarith only [n₀, hη]) (by linarith only [ha'.2, hη])
@@ -105,7 +105,7 @@ theorem exists_continuous_bondGauge (hG : G.LieInput) {s t : ι → V} {B₁ B�
     exact ⟨psi_mem hG ha.1 ((GaugeGroup.lieCSubmodule hG).smul_mem _ (psi_mem hG ((GaugeGroup.lieCSubmodule hG).neg_mem ha.1) ha'.1 (by linarith only [n₀, ha'.2, hη]))) (by linarith only [ha.2, h₃, hη]),
       (norm_psi_le_mul (by linarith only [ha.2, h₃, hη])).trans (by linarith only [ha.2, h₃, h₀])⟩
   -- the path up to a point of the grid
-  have key : ∀ j ≤ n₀, ∃ l : ℝ → V → Matrix (Fin N) (Fin N) ℂ, (∀ v, Continuous fun y ↦ l y v) ∧ (∀ y v, l y v ∈ G.lieC ∧ ‖l y v‖ ≤ 8 * η) ∧ (∀ y, g j ≤ y → l y = L (g j)) ∧
+  have key : ∀ j ≤ n₀, ∃ l : ℝ → V → Matrix (Fin N) (Fin N) ℂ, (∀ v, Continuous fun y ↦ l y v) ∧ (∀ y v, l y v ∈ G.lieC ∧ ‖l y v‖ ≤ 8 * η v) ∧ (∀ y, g j ≤ y → l y = L (g j)) ∧
       ∀ y ∈ Icc (-1 : ℝ) 1, y ≤ g j → ∀ e, IsBondGauge G (74 * (3 * κ e + 40 * δ)) (expU (Complex.I • B₁ y e) * U₁ e) (expU (Complex.I • B₂ y e) * U₂ e) (l y (s e)) (l y (t e)) := by
     intro j
     induction j with
@@ -140,34 +140,34 @@ theorem exists_continuous_bondGauge (hG : G.LieInput) {s t : ι → V} {B₁ B�
         rw [hχ, min_eq_left h₁, max_eq_right zero_le_one]
       have Lj := hL _ (hgI hj')
       have Lj' := hL _ (hgI hj)
-      have new {y : ℝ} (hy : g j ≤ y) (v : V) := hint (Lj v) (Lj' v) (χI y)
+      have new {y : ℝ} (hy : g j ≤ y) (v : V) := hint (hη v) (Lj v) (Lj' v) (χI y)
       refine ⟨fun y v ↦ psi (l y v) ((χ y : ℂ) • psi (-L (g j) v) (L (g (j + 1)) v)), fun v ↦ ?_, fun y v ↦ ?_, fun y hy ↦ funext fun v ↦ ?_, fun y hy hyj e ↦ ?_⟩
       · refine continuous_iff_continuousAt.2 fun y ↦ ?_
-        have hn₀ : ‖-L (g j) v‖ ≤ η := by rw [norm_neg]; exact (Lj v).2
-        have h₁ : ‖(χ y : ℂ) • psi (-L (g j) v) (L (g (j + 1)) v)‖ ≤ 3 * η := by
+        have hn₀ : ‖-L (g j) v‖ ≤ η v := by rw [norm_neg]; exact (Lj v).2
+        have h₁ : ‖(χ y : ℂ) • psi (-L (g j) v) (L (g (j + 1)) v)‖ ≤ 3 * η v := by
           rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (χI y).1]
-          exact (mul_le_of_le_one_left (norm_nonneg _) (χI y).2).trans ((norm_psi_le_mul (by linarith only [hn₀, (Lj' v).2, hη])).trans (by linarith only [hn₀, (Lj' v).2]))
+          exact (mul_le_of_le_one_left (norm_nonneg _) (χI y).2).trans ((norm_psi_le_mul (by linarith only [hn₀, (Lj' v).2, hη v])).trans (by linarith only [hn₀, (Lj' v).2]))
         have h₂ : (l y v, (χ y : ℂ) • psi (-L (g j) v) (L (g (j + 1)) v)) ∈ {w : Matrix (Fin N) (Fin N) ℂ × Matrix (Fin N) (Fin N) ℂ | ‖w.1‖ + ‖w.2‖ < Real.log 2} := by
           simp only [Set.mem_ofPred_eq]
-          linarith only [(lb y v).2, h₁, hη, Real.log_two_gt_d9]
+          linarith only [(lb y v).2, h₁, hη v, Real.log_two_gt_d9]
         exact ContinuousAt.comp (f := fun y ↦ (l y v, (χ y : ℂ) • psi (-L (g j) v) (L (g (j + 1)) v))) (analyticOnNhd_psi _ h₂).continuousAt ((lc v).continuousAt.prodMk ((Complex.continuous_ofReal.comp χc).continuousAt.smul continuousAt_const))
       · rcases le_total y (g j) with hy | hy
         · simp only [χ0 hy, Complex.ofReal_zero, zero_smul]
-          rw [psi_zero_right (by linarith only [(lb y v).2, hη])]
+          rw [psi_zero_right (by linarith only [(lb y v).2, hη v])]
           exact lb y v
         · simp only [lr y hy]
           exact new hy v
       · have hy' : g j ≤ y := by rw [hgs] at hy; linarith only [hy, hh]
-        have hn₀ : ‖-L (g j) v‖ ≤ η := by rw [norm_neg]; exact (Lj v).2
-        have h₁ : ‖psi (-L (g j) v) (L (g (j + 1)) v)‖ ≤ 3 * η := (norm_psi_le_mul (by linarith only [hn₀, (Lj' v).2, hη])).trans (by linarith only [hn₀, (Lj' v).2])
+        have hn₀ : ‖-L (g j) v‖ ≤ η v := by rw [norm_neg]; exact (Lj v).2
+        have h₁ : ‖psi (-L (g j) v) (L (g (j + 1)) v)‖ ≤ 3 * η v := (norm_psi_le_mul (by linarith only [hn₀, (Lj' v).2, hη v])).trans (by linarith only [hn₀, (Lj' v).2])
         have h₂ := (new hy' v).2
         simp only [lr y hy', χ1 hy, Complex.ofReal_one, one_smul] at h₂ ⊢
-        refine eq_of_expU_I_smul_eq_of_small (by linarith only [h₂, hη]) (by linarith only [(Lj' v).2, hη]) ?_
-        rw [expU_I_smul_psi (by linarith only [(Lj v).2, hη]) (by linarith only [h₁, hη]), expU_I_smul_psi (by linarith only [hn₀, hη]) (by linarith only [(Lj' v).2, hη]), expU_I_smul_neg]
+        refine eq_of_expU_I_smul_eq_of_small (by linarith only [h₂, hη v]) (by linarith only [(Lj' v).2, hη v]) ?_
+        rw [expU_I_smul_psi (by linarith only [(Lj v).2, hη v]) (by linarith only [h₁, hη v]), expU_I_smul_psi (by linarith only [hn₀, hη v]) (by linarith only [(Lj' v).2, hη v]), expU_I_smul_neg]
         group
       · rcases le_total y (g j) with hy₀ | hy₀
         · simp only [χ0 hy₀, Complex.ofReal_zero, zero_smul]
-          rw [psi_zero_right (by linarith only [(lb y (s e)).2, hη]), psi_zero_right (by linarith only [(lb y (t e)).2, hη])]
+          rw [psi_zero_right (by linarith only [(lb y (s e)).2, hη (s e)]), psi_zero_right (by linarith only [(lb y (t e)).2, hη (t e)])]
           exact lg y hy hy₀ e
         · simp only [lr y hy₀]
           rw [hgs] at hyj
@@ -178,7 +178,7 @@ theorem exists_continuous_bondGauge (hG : G.LieInput) {s t : ι → V} {B₁ B�
             rw [Real.dist_eq, hgs, abs_of_nonpos (by linarith only [hyj])]
             linarith only [hy₀, hstep]
           have ad := Ad_expU_I_smul_mul hG (mB₂ _ hy e).1 ((mB₂ _ hy e).2.trans (by norm_num)) (hU₂ e)
-          exact (hnear hj' hy d₁ e).interpolate hG (hnear hj hy d₂ e) ad.1 ad.2 (by linarith only [hκ e, hδ]) (hη.trans (by norm_num)) (Lj _).1 (Lj' _).1 (Lj _).1 (Lj' _).1 (Lj _).2 (Lj' _).2 (Lj _).2 (Lj' _).2 (χI y)
+          exact (hnear hj' hy d₁ e).interpolate hG (hnear hj hy d₂ e) ad.1 ad.2 (by linarith only [hκ e, hδ]) (η := 1 / 2 ^ 20) (by norm_num) (Lj _).1 (Lj' _).1 (Lj _).1 (Lj' _).1 ((Lj _).2.trans (hη _)) ((Lj' _).2.trans (hη _)) ((Lj _).2.trans (hη _)) ((Lj' _).2.trans (hη _)) (χI y)
   obtain ⟨l, lc, lb, -, lg⟩ := key n₀ le_rfl
   refine ⟨l, lc, lb, fun y hy ↦ lg y hy ?_⟩
   have h₂ : (n₀ : ℝ) * (2 / n₀) = 2 := by field_simp
@@ -200,35 +200,40 @@ theorem conjTranspose_bernsteinSum (n : ℕ) (c : Fin (n + 1) → Matrix (Fin N)
   simp only [bernsteinSum, Matrix.conjTranspose_sum, Matrix.conjTranspose_smul, Complex.star_def, map_mul, map_pow, map_sub, map_one, map_natCast]
 
 /-- **The holomorphic choice** (Core, `prop:chain-membership`(iii)).  Let `M₁(y) = e^{iB₁(y)}U₁` and `M₂(y) = e^{iB₂(y)}U₂`, `-1 ≤ y ≤ 1`, be continuous families of data with real `U₁`, `U₂`, which are symmetric, `B(-y) = B(y)^*`, as the values at `iy` of holomorphic functions which are real at real
-parameters.  If for every `y` some `e^{il}`, `‖l‖ ≤ η`, carries `M₂(y)` to `M₁(y)` up to `κ`, then there is one function `l(z)`, holomorphic on the plane, with values in `𝔤^c` and with values in `𝔤` at real `z`, for which `e^{il(iy)}` does so up to `49284κ + ε`. -/
-theorem exists_holomorphic_bondGauge (hG : G.LieInput) {s t : ι → V} {B₁ B₂ : ℝ → ι → Matrix (Fin N) (Fin N) ℂ} {U₁ U₂ : ι → (Matrix (Fin N) (Fin N) ℂ)ˣ} {κ : ι → ℝ} {η ε : ℝ} (hU₁ : ∀ e, U₁ e ∈ G.carrier) (hU₂ : ∀ e, U₂ e ∈ G.carrier)
+parameters.  If for every `y` some `e^{il}`, `‖l(v)‖ ≤ η(v)`, carries `M₂(y)` to `M₁(y)` up to `κ`, then there is one function `l(z)`, holomorphic on the plane, with values in `𝔤^c` and with values in `𝔤` at real `z`, for which `e^{il(iy)}` does so up to `49284κ + ε`. -/
+theorem exists_holomorphic_bondGauge (hG : G.LieInput) {s t : ι → V} {B₁ B₂ : ℝ → ι → Matrix (Fin N) (Fin N) ℂ} {U₁ U₂ : ι → (Matrix (Fin N) (Fin N) ℂ)ˣ} {κ : ι → ℝ} {η : V → ℝ} {ε : ℝ} (hU₁ : ∀ e, U₁ e ∈ G.carrier) (hU₂ : ∀ e, U₂ e ∈ G.carrier)
     (hB₁ : ContinuousOn B₁ (Icc (-1) 1)) (hB₂ : ContinuousOn B₂ (Icc (-1) 1)) (mB₁ : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ e, B₁ y e ∈ G.lieC ∧ ‖B₁ y e‖ ≤ 1 / 2 ^ 12) (mB₂ : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ e, B₂ y e ∈ G.lieC ∧ ‖B₂ y e‖ ≤ 1 / 2 ^ 12)
-    (sB₁ : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ e, B₁ (-y) e = (B₁ y e).conjTranspose) (sB₂ : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ e, B₂ (-y) e = (B₂ y e).conjTranspose) (hκ : ∀ e, κ e ≤ 1 / 2 ^ 30) (hη₀ : 0 < η) (hη : η ≤ 1 / 2 ^ 20) (hε : 0 < ε)
-    (hex : ∀ y ∈ Icc (-1 : ℝ) 1, ∃ l : V → Matrix (Fin N) (Fin N) ℂ, (∀ v, l v ∈ G.lieC ∧ ‖l v‖ ≤ η) ∧ ∀ e, IsBondGauge G (κ e) (expU (Complex.I • B₁ y e) * U₁ e) (expU (Complex.I • B₂ y e) * U₂ e) (l (s e)) (l (t e))) :
+    (sB₁ : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ e, B₁ (-y) e = (B₁ y e).conjTranspose) (sB₂ : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ e, B₂ (-y) e = (B₂ y e).conjTranspose) (hκ : ∀ e, κ e ≤ 1 / 2 ^ 30) (hη₀ : ∀ v, 0 < η v) (hη : ∀ v, η v ≤ 1 / 2 ^ 20) (hε : 0 < ε)
+    (hex : ∀ y ∈ Icc (-1 : ℝ) 1, ∃ l : V → Matrix (Fin N) (Fin N) ℂ, (∀ v, l v ∈ G.lieC ∧ ‖l v‖ ≤ η v) ∧ ∀ e, IsBondGauge G (κ e) (expU (Complex.I • B₁ y e) * U₁ e) (expU (Complex.I • B₂ y e) * U₂ e) (l (s e)) (l (t e))) :
     ∃ l : ℂ → V → Matrix (Fin N) (Fin N) ℂ, (∀ v, Differentiable ℂ fun z ↦ l z v) ∧ (∀ z v, l z v ∈ G.lieC) ∧ (∀ (r : ℝ) v, l r v ∈ G.lie) ∧
-      ∀ y ∈ Icc (-1 : ℝ) 1, (∀ v, ‖l (y * Complex.I) v‖ ≤ 64 * η) ∧ ∀ e, IsBondGauge G (49284 * κ e + ε) (expU (Complex.I • B₁ y e) * U₁ e) (expU (Complex.I • B₂ y e) * U₂ e) (l (y * Complex.I) (s e)) (l (y * Complex.I) (t e)) := by
-  obtain ⟨δ, hδ⟩ : ∃ δ, δ = min (min (1 / 2 ^ 30) η) (ε / 2 ^ 20) := ⟨_, rfl⟩
+      ∀ y ∈ Icc (-1 : ℝ) 1, (∀ v, ‖l (y * Complex.I) v‖ ≤ 64 * η v) ∧ ∀ e, IsBondGauge G (49284 * κ e + ε) (expU (Complex.I • B₁ y e) * U₁ e) (expU (Complex.I • B₂ y e) * U₂ e) (l (y * Complex.I) (s e)) (l (y * Complex.I) (t e)) := by
+  obtain ⟨ηm, hηm₀, hηm⟩ : ∃ ηm : ℝ, 0 < ηm ∧ ∀ v, ηm ≤ η v := by
+    rcases isEmpty_or_nonempty V with hV | hV
+    · exact ⟨1, one_pos, fun v ↦ isEmptyElim v⟩
+    · obtain ⟨v₀, hv₀⟩ := Finite.exists_min η
+      exact ⟨η v₀, hη₀ v₀, hv₀⟩
+  obtain ⟨δ, hδ⟩ : ∃ δ, δ = min (min (1 / 2 ^ 30) ηm) (ε / 2 ^ 20) := ⟨_, rfl⟩
   have hδ₀ : 0 < δ := by rw [hδ]; positivity
   have hδ₁ : δ ≤ 1 / 2 ^ 30 := hδ.trans_le ((min_le_left _ _).trans (min_le_left _ _))
-  have hδ₂ : δ ≤ η := hδ.trans_le ((min_le_left _ _).trans (min_le_right _ _))
+  have hδ₂ (v : V) : δ ≤ η v := (hδ.trans_le ((min_le_left _ _).trans (min_le_right _ _))).trans (hηm v)
   have hδ₃ : δ ≤ ε / 2 ^ 20 := hδ.trans_le (min_le_right _ _)
   obtain ⟨l₀, lc, lb, lg⟩ := exists_continuous_bondGauge hG (s := s) (t := t) (U₁ := U₁) (κ := κ) hU₂ hB₁ hB₂ mB₁ mB₂ hκ hη hδ₀ hδ₁ hex
   have hneg {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) : -y ∈ Icc (-1 : ℝ) 1 := ⟨by linarith only [hy.2], by linarith only [hy.1]⟩
   -- the symmetric path
   obtain ⟨S, hS⟩ : ∃ S : ℝ → V → Matrix (Fin N) (Fin N) ℂ, ∀ y v, S y v = psi (l₀ y v) (((1 / 2 : ℝ) : ℂ) • psi (-l₀ y v) (l₀ (-y) v).conjTranspose) := ⟨_, fun _ _ ↦ rfl⟩
-  have lb' (y : ℝ) (v : V) : (l₀ (-y) v).conjTranspose ∈ G.lieC ∧ ‖(l₀ (-y) v).conjTranspose‖ ≤ 8 * η := ⟨GaugeGroup.conjTranspose_mem_lieC (lb _ v).1, by rw [Matrix.l2_opNorm_conjTranspose]; exact (lb _ v).2⟩
-  have ln (y : ℝ) (v : V) : ‖-l₀ y v‖ ≤ 8 * η := by rw [norm_neg]; exact (lb y v).2
-  have hq (y : ℝ) (v : V) : ‖psi (-l₀ y v) (l₀ (-y) v).conjTranspose‖ ≤ 24 * η := (norm_psi_le_mul (by linarith only [ln y v, (lb' y v).2, hη])).trans (by linarith only [ln y v, (lb' y v).2])
-  have hq' (y : ℝ) (v : V) : ‖((1 / 2 : ℝ) : ℂ) • psi (-l₀ y v) (l₀ (-y) v).conjTranspose‖ ≤ 12 * η := by
+  have lb' (y : ℝ) (v : V) : (l₀ (-y) v).conjTranspose ∈ G.lieC ∧ ‖(l₀ (-y) v).conjTranspose‖ ≤ 8 * η v := ⟨GaugeGroup.conjTranspose_mem_lieC (lb _ v).1, by rw [Matrix.l2_opNorm_conjTranspose]; exact (lb _ v).2⟩
+  have ln (y : ℝ) (v : V) : ‖-l₀ y v‖ ≤ 8 * η v := by rw [norm_neg]; exact (lb y v).2
+  have hq (y : ℝ) (v : V) : ‖psi (-l₀ y v) (l₀ (-y) v).conjTranspose‖ ≤ 24 * η v := (norm_psi_le_mul (by linarith only [ln y v, (lb' y v).2, hη v])).trans (by linarith only [ln y v, (lb' y v).2])
+  have hq' (y : ℝ) (v : V) : ‖((1 / 2 : ℝ) : ℂ) • psi (-l₀ y v) (l₀ (-y) v).conjTranspose‖ ≤ 12 * η v := by
     rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (by norm_num)]
     linarith only [hq y v]
-  have hSb (y : ℝ) (v : V) : S y v ∈ G.lieC ∧ ‖S y v‖ ≤ 30 * η := by
+  have hSb (y : ℝ) (v : V) : S y v ∈ G.lieC ∧ ‖S y v‖ ≤ 30 * η v := by
     rw [hS]
-    exact ⟨psi_mem hG (lb y v).1 ((GaugeGroup.lieCSubmodule hG).smul_mem _ (psi_mem hG ((GaugeGroup.lieCSubmodule hG).neg_mem (lb y v).1) (lb' y v).1 (by linarith only [ln y v, (lb' y v).2, hη]))) (by linarith only [(lb y v).2, hq' y v, hη]),
-      (norm_psi_le_mul (by linarith only [(lb y v).2, hq' y v, hη])).trans (by linarith only [(lb y v).2, hq' y v])⟩
+    exact ⟨psi_mem hG (lb y v).1 ((GaugeGroup.lieCSubmodule hG).smul_mem _ (psi_mem hG ((GaugeGroup.lieCSubmodule hG).neg_mem (lb y v).1) (lb' y v).1 (by linarith only [ln y v, (lb' y v).2, hη v]))) (by linarith only [(lb y v).2, hq' y v, hη v]),
+      (norm_psi_le_mul (by linarith only [(lb y v).2, hq' y v, hη v])).trans (by linarith only [(lb y v).2, hq' y v])⟩
   have hSs (y : ℝ) (v : V) : (S (-y) v).conjTranspose = S y v := by
     rw [hS, hS, neg_neg]
-    exact conjTranspose_midpoint ((lb y v).2.trans (by linarith only [hη])) ((lb (-y) v).2.trans (by linarith only [hη]))
+    exact conjTranspose_midpoint ((lb y v).2.trans (by linarith only [hη v])) ((lb (-y) v).2.trans (by linarith only [hη v]))
   have hψ {f h : ℝ → Matrix (Fin N) (Fin N) ℂ} (hf : Continuous f) (hh : Continuous h) (hb : ∀ y, ‖f y‖ + ‖h y‖ < 1 / 2) : Continuous fun y ↦ psi (f y) (h y) := by
     refine continuous_iff_continuousAt.2 fun y ↦ ?_
     have h₂ : (f y, h y) ∈ {w : Matrix (Fin N) (Fin N) ℂ × Matrix (Fin N) (Fin N) ℂ | ‖w.1‖ + ‖w.2‖ < Real.log 2} := by
@@ -239,14 +244,15 @@ theorem exists_holomorphic_bondGauge (hG : G.LieInput) {s t : ι → V} {B₁ B�
     simp only [hS]
     have h₁ : Continuous fun y ↦ -l₀ y v := (lc v).neg
     have h₂ : Continuous fun y ↦ (l₀ (-y) v).conjTranspose := ((lc v).comp continuous_neg).matrix_conjTranspose
-    have h₃ : Continuous fun y ↦ ((1 / 2 : ℝ) : ℂ) • psi (-l₀ y v) (l₀ (-y) v).conjTranspose := (hψ h₁ h₂ fun y ↦ by linarith only [ln y v, (lb' y v).2, hη]).const_smul ((1 / 2 : ℝ) : ℂ)
-    exact hψ (lc v) h₃ fun y ↦ by linarith only [(lb y v).2, hq' y v, hη]
+    have h₃ : Continuous fun y ↦ ((1 / 2 : ℝ) : ℂ) • psi (-l₀ y v) (l₀ (-y) v).conjTranspose := (hψ h₁ h₂ fun y ↦ by linarith only [ln y v, (lb' y v).2, hη v]).const_smul ((1 / 2 : ℝ) : ℂ)
+    exact hψ (lc v) h₃ fun y ↦ by linarith only [(lb y v).2, hq' y v, hη v]
   have hSg {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) (e : ι) : IsBondGauge G (74 * (74 * (3 * κ e + 40 * δ))) (expU (Complex.I • B₁ y e) * U₁ e) (expU (Complex.I • B₂ y e) * U₂ e) (S y (s e)) (S y (t e)) := by
     have h₁ := (lg (-y) (hneg hy) e).conj
     rw [conjU_mul, conjU_mul, conjU_expU, conjU_expU, conjU_of_unitary (G.unitary _ (hU₁ e)), conjU_of_unitary (G.unitary _ (hU₂ e)), ← sB₁ _ (hneg hy), ← sB₂ _ (hneg hy), neg_neg] at h₁
     have ad := Ad_expU_I_smul_mul hG (mB₂ _ hy e).1 ((mB₂ _ hy e).2.trans (by norm_num)) (hU₂ e)
     rw [hS, hS]
-    exact (lg y hy e).interpolate hG h₁ ad.1 ad.2 (by linarith only [hκ e, hδ₁]) (η := 8 * η) (by linarith only [hη]) (lb _ _).1 (lb' _ _).1 (lb _ _).1 (lb' _ _).1 (lb _ _).2 (lb' _ _).2 (lb _ _).2 (lb' _ _).2 ⟨by norm_num, by norm_num⟩
+    exact (lg y hy e).interpolate hG h₁ ad.1 ad.2 (by linarith only [hκ e, hδ₁]) (η := 8 * (1 / 2 ^ 20)) (by norm_num) (lb _ _).1 (lb' _ _).1 (lb _ _).1 (lb' _ _).1 ((lb _ _).2.trans (mul_le_mul_of_nonneg_left (hη _) (by norm_num))) ((lb' _ _).2.trans (mul_le_mul_of_nonneg_left (hη _) (by norm_num)))
+      ((lb _ _).2.trans (mul_le_mul_of_nonneg_left (hη _) (by norm_num))) ((lb' _ _).2.trans (mul_le_mul_of_nonneg_left (hη _) (by norm_num))) ⟨by norm_num, by norm_num⟩
   -- the approximation by polynomials
   obtain ⟨F, hF⟩ : ∃ F : C(I, V → Matrix (Fin N) (Fin N) ℂ), ∀ x v, F x v = S (2 * (x : ℝ) - 1) v :=
     ⟨⟨fun x v ↦ S (2 * (x : ℝ) - 1) v, continuous_pi fun v ↦ (hSc v).comp (by fun_prop)⟩, fun _ _ ↦ rfl⟩
@@ -298,11 +304,11 @@ theorem exists_holomorphic_bondGauge (hG : G.LieInput) {s t : ι → V} {B₁ B�
       ring
     rw [hl, h₁]
     exact (GaugeGroup.lieC_parts hG (bernsteinSum_mem_lieC hG (c_mem v) _)).1
-  · linarith only [norm_le_norm_add_norm_sub' (l (y * Complex.I) v) (S y v), hlS hy v, (hSb y v).2, hδ₂, hη₀]
+  · linarith only [norm_le_norm_add_norm_sub' (l (y * Complex.I) v) (S y v), hlS hy v, (hSb y v).2, hδ₂ v, hη₀ v]
   · have ad := Ad_expU_I_smul_mul hG (mB₂ _ hy e).1 ((mB₂ _ hy e).2.trans (by norm_num)) (hU₂ e)
     have h0 : ‖(0 : Matrix (Fin N) (Fin N) ℂ)‖ ≤ δ := by rw [norm_zero]; exact hδ₀.le
-    have nl (v : V) : ‖l (y * Complex.I) v‖ ≤ 1 / 2 ^ 12 := by linarith only [norm_le_norm_add_norm_sub' (l (y * Complex.I) v) (S y v), hlS hy v, (hSb y v).2, hδ₂, hη, hη₀]
-    have nS (v : V) : ‖S y v‖ ≤ 1 / 2 ^ 12 := (hSb y v).2.trans (by linarith only [hη])
+    have nl (v : V) : ‖l (y * Complex.I) v‖ ≤ 1 / 2 ^ 12 := by linarith only [norm_le_norm_add_norm_sub' (l (y * Complex.I) v) (S y v), hlS hy v, (hSb y v).2, hδ₂ v, hη v, hη₀ v]
+    have nS (v : V) : ‖S y v‖ ≤ 1 / 2 ^ 12 := (hSb y v).2.trans (by linarith only [hη v])
     have h₁ := (hSg hy e).change hG ad.1 ad.2 (T₁ := 0) (T₂ := 0) (by linarith only [hκ e, hδ₁]) (hδ₁.trans (by norm_num)) (hSb _ _).1 (l_mem _ (s e)) (hSb _ _).1 (l_mem _ (t e)) (GaugeGroup.lieCSubmodule hG).zero_mem (GaugeGroup.lieCSubmodule hG).zero_mem (nS _) (nl _) (nS _) (nl _) h0 h0 (hlS hy _) (hlS hy _)
     rw [smul_zero, expU_zero, one_mul, one_mul] at h₁
     exact h₁.mono (by linarith only [hδ₃, hε])

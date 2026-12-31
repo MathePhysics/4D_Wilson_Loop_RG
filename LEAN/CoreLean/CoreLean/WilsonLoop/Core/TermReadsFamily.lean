@@ -33,15 +33,18 @@ namespace StepFrame
 
 variable (Φ : StepFrame C G)
 
-/-- **The rotation and the boundary field are admissible for the boundary term** of the scale `j + 1` and the domain `X` with the margin `7/8` (Core, `def:other-terms`(ii), `eq:rotation-bound`,
+/-- The margin with which a boundary term of the scale `j` of a density of the order `n` is defined: `1` for the terms of the last step, `7/8` for the older ones (Core, `def:other-terms`(ii)). -/
+def readMargin (n j : ℕ) : ℝ := if j = n then 1 else 7 / 8
+
+/-- **The rotation and the boundary field are admissible for the boundary term** of the scale `j + 1` and the domain `X` with the margin of its scale (Core, `def:other-terms`(ii), `eq:rotation-bound`,
 `eq:anchor-rotation`, `eq:boundary-field-bound`): the rotation is `1` off the support of the label and close to `1` at the anchors of the relic regions near `X`. -/
 structure IsReadRotation (t : CoreTerm C G n) (j : Fin n) (X : Finset (C.pi (j + 1) (t.label.succ_le_k j)).Idx) (r : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (h : Fin (j + 1) → Form1 N C.size) :
     Prop where
   off : ∀ x ∉ t.label.support, r x = 1
-  rotation : IsRotation G (t.label.rotationLayers (j + 1) (t.label.succ_le_k j)) ⟨Φ.c.rotationRadius, 7 / 8, Φ.c.boundaryFieldRadius⟩ (j + 1) ((t.bFamily j).support X ∩ t.label.support) r
+  rotation : IsRotation G (t.label.rotationLayers (j + 1) (t.label.succ_le_k j)) ⟨Φ.c.rotationRadius, readMargin n (j + 1), Φ.c.boundaryFieldRadius⟩ (j + 1) ((t.bFamily j).support X ∩ t.label.support) r
   anchor : ∀ q ∈ t.label.nearRelics (j + 1) ((C.pi (j + 1) (t.label.succ_le_k j)).unionSites (Cubes.enlargeIter (t.bFamily j).width X)), ∀ y ∈ C.relicAnchors q, y ∈ t.label.support →
-    AnchorBound (r y) (7 / 8 * (C.anchorConst * Φ.c.collection.ρ₂ q.1) * 2⁻¹ ^ (j + 1 - q.1))
-  field : IsBoundaryField G ⟨Φ.c.rotationRadius, 7 / 8, Φ.c.boundaryFieldRadius⟩ (j + 1)
+    AnchorBound (r y) (readMargin n (j + 1) * (C.anchorConst * Φ.c.collection.ρ₂ q.1) * 2⁻¹ ^ (j + 1 - q.1))
+  field : IsBoundaryField G ⟨Φ.c.rotationRadius, readMargin n (j + 1), Φ.c.boundaryFieldRadius⟩ (j + 1)
     (((t.label.boundaryGeometry (j + 1) (t.label.succ_le_k j)).cut t.label.support).boundaryBondsIn t.formation.boundaryBonds ((t.bFamily j).support X ∩ t.label.support)) h
 
 variable {Φ}
@@ -59,8 +62,15 @@ theorem ReadsOldTerms.mem_boundaryDomain {t : CoreTerm C G (n + 1)} {hn : n + 1 
     rw [hidef]
     exact Finset.inl_mem_disjSum.2 (Finset.mem_sigma.2 ⟨Finset.mem_univ _, hX⟩)
   subst hidef
-  obtain ⟨lam, hlam, H⟩ := h.mem_boundary hθ hold hlast hrel hi hY
-  have hl : 7 / 8 ≤ lam := by rcases hlam with e | e <;> rw [e] <;> norm_num
+  obtain ⟨lam, hlam, hlam₁, H⟩ := h.mem_boundary hθ hold hlast hrel hi hY
+  have hl : readMargin (n + 1) (j + 1) ≤ lam := by
+    unfold readMargin
+    split_ifs with hj
+    · exact (hlam₁ hj).ge
+    · rcases hlam with e | e <;> rw [e] <;> norm_num
+  have hl₀ : 0 < readMargin (n + 1) (j + 1) := by
+    unfold readMargin
+    split_ifs <;> norm_num
   obtain ⟨ρ, hB, -, -, e1, e2⟩ := ht.boundary j
   have hv := hB.toIsBoundaryShape.radii_valid
   have h1 : ∀ i, 1 ≤ i → i ≤ (j : ℕ) + 1 → 0 ≤ Φ.c.rotationRadius i := fun i h1 h2 => e1 ▸ (hv.rotation_mem i h1 h2).1.le
@@ -72,7 +82,8 @@ theorem ReadsOldTerms.mem_boundaryDomain {t : CoreTerm C G (n + 1)} {hn : n + 1 
       have h3 := hr.anchor q hq y hy hyW
       have h4 : 0 ≤ C.anchorConst * Φ.c.collection.ρ₂ q.1 * 2⁻¹ ^ ((j : ℕ) + 1 - q.1) := by
         have h5 := (norm_nonneg _).trans h3.1
-        linarith only [h5, mul_assoc (7 / 8 : ℝ) (C.anchorConst * Φ.c.collection.ρ₂ q.1) (2⁻¹ ^ ((j : ℕ) + 1 - q.1))]
+        rw [mul_assoc] at h5
+        exact nonneg_of_mul_nonneg_right h5 hl₀
       change AnchorBound (r ((y.cast Φ.D₀.size_eq_N0).cast Φ.D₀.size_eq_N0.symm)) (lam * (C.anchorConst * Φ.c.collection.ρ₂ q.1) * 2⁻¹ ^ ((j : ℕ) + 1 - q.1))
       rw [Site.cast_cast_symm]
       refine h3.mono ?_

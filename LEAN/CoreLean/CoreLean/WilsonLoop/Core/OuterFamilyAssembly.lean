@@ -239,7 +239,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_outerFamily [ConnectedSpace G.c
     (I := I) (𝔶 := 𝔶) (𝔄 := 𝔄) (gf := gf)
     hMc ((le_max_left _ _).trans hϱ) hL h𝔫 h𝒳 hY₁ hY₁c hsat hY₂ hY hε
     (hεc.trans (min_le_left _ _)) hV₁ hZ₁ hV₂ hZ₂ hV' hη hη' hAη hη32 hη₁ hη₂
-    hm₁ hm₂ hDa hDr hfam hκ₀ hex hκ hdom hRM ht₀ hV.mem_regularFields hrate hCfl hCβ hβd le_rfl
+    hm₁ hm₂ hDa hDr hfam hκ₀ (ηg := fun _ ↦ η) (fun _ ↦ hη) (fun _ ↦ le_rfl) (fun _ ↦ le_rfl) hex hκ hdom hRM ht₀ hV.mem_regularFields hrate hCfl hCβ hβd le_rfl
     hβd₁.le hXT hX (fun x hx ↦ (hD x hx).trans (𝔖.sc_le x)) hσs hσm hτ₀
     hκX hϱd hκs hκs' hfl (fun y hy ↦ (hbase y hy).isBaseRep) hc₂eq h𝔄 hσ han hre with ⟨𝔡, F, w, hmove, ha, hreal'⟩
   have hUb (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) (b) (hb : b ∈ bondsIn X) :

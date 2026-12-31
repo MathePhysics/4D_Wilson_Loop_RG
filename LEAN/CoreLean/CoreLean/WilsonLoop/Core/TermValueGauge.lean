@@ -29,6 +29,10 @@ namespace CoreTerm
 
 variable {t : CoreTerm C G n} {c : DensityConstants C G} {Sp : DensitySpaces N C}
 
+/-- The bonds of the sets `𝖲_i` with both ends in `Y`, at which the terms with the support in `Y` read the boundary fields. -/
+def readBonds (t : CoreTerm C G n) (Y : Finset (Site C.size)) (i : ℕ) : Set (Fin 4 × Site C.size) :=
+  (t.label.boundaryGeometry n t.label.ord_le).boundaryBondsIn t.formation.boundaryBonds Y i
+
 /-- **The values of an old term at two real readings are equal** if the configuration, the rotation, and the boundary fields of the second are the transforms of those of the first by one gauge
 transformation with values in `G` (Core, `def:term-pieces`(iii)). -/
 theorem ReadsAlong.termValue_eq_of_gauge {Dc : DensityCouplings N C} (ht : t.IsDensityTerm c Dc Sp) {E₀ Ec₀ : ℕ → ℝ} {κ κc : ℝ}
@@ -39,7 +43,7 @@ theorem ReadsAlong.termValue_eq_of_gauge {Dc : DensityCouplings N C} (ht : t.IsD
     (H : t.ReadsAlong c Sp Y₁ S U r h F p) (H' : t.ReadsAlong c Sp Y₁ S' U' r' h' F p) {v : V} (hv : v ∈ S) {v' : V'} (hv' : v' ∈ S')
     (hUG : ∀ μ x, U v μ x ∈ G.carrier) (hrG : ∀ x, r v x ∈ G.carrier) (hhG : ∀ i μ x, h v i μ x ∈ G.lie) (hFG : ∀ i μ x, F i μ x ∈ G.lie)
     {w : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hw : ∀ x, w x ∈ G.carrier) (hU : U' v' = (U v).gauge w) (hr : r' v' = w * r v)
-    (hh : ∀ i μ x, (μ, x) ∈ t.formation.boundaryBonds i → h' v' i μ x = Ad (w x) (h v i μ x)) {τ : t.label.TermIdx} (hτ : τ ∈ t.action.termIdx t.label) (hY : t.action.readSupport τ ⊆ Y₁) :
+    (hh : ∀ i μ x, (μ, x) ∈ t.readBonds Y₁ i → h' v' i μ x = Ad (w x) (h v i μ x)) {τ : t.label.TermIdx} (hτ : τ ∈ t.action.termIdx t.label) (hY : t.action.readSupport τ ⊆ Y₁) :
     (t.action.withPieceRotation (r' v')).termValue Dc (C.spacing 0 : ℂ) c.hG (U' v') F p (h' v') τ =
       (t.action.withPieceRotation (r v)).termValue Dc (C.spacing 0 : ℂ) c.hG (U v) F p (h v) τ := by
   have hpair : ∀ X : Finset (Site C.size), PairOn.ofCurrent (C.spacing 0 : ℂ) c.hG X (U' v') = (PairOn.ofCurrent (C.spacing 0 : ℂ) c.hG X (U v)).gauge w := fun X => by
@@ -98,7 +102,7 @@ theorem ReadsAlong.termValue_eq_of_gauge {Dc : DensityCouplings N C} (ht : t.IsD
     have hm' := H'.boundary j X hτ.2 hY v' hv'
     rw [hpair, hr] at hm'
     obtain ⟨hd, he⟩ := hB.toIsBoundaryShape.boundary_local X hτ.2 F p ((PairOn.ofCurrent (C.spacing 0 : ℂ) c.hG ((t.bFamily j).support X) (U v)).gauge w) (w * r v)
-      (fun i : Fin (j + 1) => h' v' (i + 1)) (adForms w fun i : Fin (j + 1) => h v (i + 1)) fun i μ x hx => hh (i + 1) μ x hx.1
+      (fun i : Fin (j + 1) => h' v' (i + 1)) (adForms w fun i : Fin (j + 1) => h v (i + 1)) fun i μ x hx => hh (i + 1) μ x ⟨hx.1, hY hx.2.1, hY hx.2.2⟩
     have h1 := hB.toIsBoundaryShape.gauge_invariant X hτ.2 F p _ hm ⟨hreal _, hFG, hrG, fun i => hhG (i + 1)⟩ w hw (hd.1 hm')
     have h2 : t.bFamily j X (PairOn.ofCurrent (C.spacing 0 : ℂ) c.hG ((t.bFamily j).support X) (U' v')) F p (r' v') (fun i : Fin (j + 1) => h' v' (i + 1)) =
         t.bFamily j X (PairOn.ofCurrent (C.spacing 0 : ℂ) c.hG ((t.bFamily j).support X) (U v)) F p (r v) (fun i : Fin (j + 1) => h v (i + 1)) := by

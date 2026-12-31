@@ -49,14 +49,14 @@ theorem conjU_eq_on_segment {M : ℂ → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hM : �
 variable {V ι : Type*} [Fintype V] [Fintype ι]
 
 /-- **The holomorphic gauge transformation between two families of data** (Core, `prop:chain-membership`(iii)).  Let `M₁(z)` and `M₂(z)` be data on finitely many bonds, holomorphic along the segment from `-i` to `i`, real at the real `z` near zero, and moves of data `U₁`, `U₂` with values in `G` by at most
-`2^{-12}` on the segment.  If at every point of the segment some `e^{il}`, `‖l‖ ≤ η`, carries `M₂` to `M₁` up to `κ`, then one holomorphic function `l(z)` with values in `𝔤` at real `z` does so up to `49284κ + ε`. -/
-theorem exists_holomorphic_gauge_of_moves (hG : G.LieInput) {s t : ι → V} {M₁ M₂ : ℂ → ι → (Matrix (Fin N) (Fin N) ℂ)ˣ} {U₁ U₂ : ι → (Matrix (Fin N) (Fin N) ℂ)ˣ} {κ : ι → ℝ} {η ε : ℝ} (hU₁ : ∀ e, U₁ e ∈ G.carrier) (hU₂ : ∀ e, U₂ e ∈ G.carrier)
+`2^{-12}` on the segment.  If at every point of the segment some `e^{il}`, `‖l(v)‖ ≤ η(v)`, carries `M₂` to `M₁` up to `κ`, then one holomorphic function `l(z)` with values in `𝔤` at real `z` does so up to `49284κ + ε`. -/
+theorem exists_holomorphic_gauge_of_moves (hG : G.LieInput) {s t : ι → V} {M₁ M₂ : ℂ → ι → (Matrix (Fin N) (Fin N) ℂ)ˣ} {U₁ U₂ : ι → (Matrix (Fin N) (Fin N) ℂ)ˣ} {κ : ι → ℝ} {η : V → ℝ} {ε : ℝ} (hU₁ : ∀ e, U₁ e ∈ G.carrier) (hU₂ : ∀ e, U₂ e ∈ G.carrier)
     (hM₁ : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ e, AnalyticAt ℂ (fun z ↦ (M₁ z e : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) (hM₂ : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ e, AnalyticAt ℂ (fun z ↦ (M₂ z e : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I))
     (hr₁ : ∀ᶠ r : ℝ in 𝓝 0, ∀ e, M₁ r e ∈ G.carrier) (hr₂ : ∀ᶠ r : ℝ in 𝓝 0, ∀ e, M₂ r e ∈ G.carrier) (hm₁ : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ e, ∃ T ∈ G.lieC, ‖T‖ ≤ 1 / 2 ^ 12 ∧ M₁ (y * Complex.I) e = expU (Complex.I • T) * U₁ e)
-    (hm₂ : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ e, ∃ T ∈ G.lieC, ‖T‖ ≤ 1 / 2 ^ 12 ∧ M₂ (y * Complex.I) e = expU (Complex.I • T) * U₂ e) (hκ : ∀ e, κ e ≤ 1 / 2 ^ 30) (hη₀ : 0 < η) (hη : η ≤ 1 / 2 ^ 20) (hε : 0 < ε)
-    (hex : ∀ y ∈ Icc (-1 : ℝ) 1, ∃ l : V → Matrix (Fin N) (Fin N) ℂ, (∀ v, l v ∈ G.lieC ∧ ‖l v‖ ≤ η) ∧ ∀ e, IsBondGauge G (κ e) (M₁ (y * Complex.I) e) (M₂ (y * Complex.I) e) (l (s e)) (l (t e))) :
+    (hm₂ : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ e, ∃ T ∈ G.lieC, ‖T‖ ≤ 1 / 2 ^ 12 ∧ M₂ (y * Complex.I) e = expU (Complex.I • T) * U₂ e) (hκ : ∀ e, κ e ≤ 1 / 2 ^ 30) (hη₀ : ∀ v, 0 < η v) (hη : ∀ v, η v ≤ 1 / 2 ^ 20) (hε : 0 < ε)
+    (hex : ∀ y ∈ Icc (-1 : ℝ) 1, ∃ l : V → Matrix (Fin N) (Fin N) ℂ, (∀ v, l v ∈ G.lieC ∧ ‖l v‖ ≤ η v) ∧ ∀ e, IsBondGauge G (κ e) (M₁ (y * Complex.I) e) (M₂ (y * Complex.I) e) (l (s e)) (l (t e))) :
     ∃ l : ℂ → V → Matrix (Fin N) (Fin N) ℂ, (∀ v, Differentiable ℂ fun z ↦ l z v) ∧ (∀ z v, l z v ∈ G.lieC) ∧ (∀ (r : ℝ) v, l r v ∈ G.lie) ∧
-      ∀ y ∈ Icc (-1 : ℝ) 1, (∀ v, ‖l (y * Complex.I) v‖ ≤ 64 * η) ∧ ∀ e, IsBondGauge G (49284 * κ e + ε) (M₁ (y * Complex.I) e) (M₂ (y * Complex.I) e) (l (y * Complex.I) (s e)) (l (y * Complex.I) (t e)) := by
+      ∀ y ∈ Icc (-1 : ℝ) 1, (∀ v, ‖l (y * Complex.I) v‖ ≤ 64 * η v) ∧ ∀ e, IsBondGauge G (49284 * κ e + ε) (M₁ (y * Complex.I) e) (M₂ (y * Complex.I) e) (l (y * Complex.I) (s e)) (l (y * Complex.I) (t e)) := by
   have hneg {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) : -y ∈ Icc (-1 : ℝ) 1 := ⟨by linarith only [hy.2], by linarith only [hy.1]⟩
   -- the logarithms of a family
   have key {M : ℂ → ι → (Matrix (Fin N) (Fin N) ℂ)ˣ} {U : ι → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hU : ∀ e, U e ∈ G.carrier) (hM : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ e, AnalyticAt ℂ (fun z ↦ (M z e : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) (hr : ∀ᶠ r : ℝ in 𝓝 0, ∀ e, M r e ∈ G.carrier)

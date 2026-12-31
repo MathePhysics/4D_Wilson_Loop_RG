@@ -35,7 +35,7 @@ def readingGauge (P : ZoneSetup D G) (B : Values N C.size)
   if x ∈ P.X then P.joinedGauge B k u g x else 1
 
 omit [NeZero N] in
-private theorem zoneReadOutside {x : Site C.size} (hx : x ∈ P.X) (hi : x ∉ P.I) :
+theorem zoneReadOutside {x : Site C.size} (hx : x ∈ P.X) (hi : x ∉ P.I) :
     x ∈ P.O := by
   have hz : P.θ x = 0 := Classical.byContradiction fun h ↦ hi
     (P.nearI x hx h (subset_siteNbhd _ _ (Finset.mem_singleton_self x)))

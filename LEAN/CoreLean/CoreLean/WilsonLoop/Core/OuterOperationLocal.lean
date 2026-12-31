@@ -54,7 +54,7 @@ scale of the label (`prop:chain-membership`(iii)). The transformation
 `w` relates it to the third configuration for the gluing in `prop:third-pair`.
 The excess is returned as well: near the old region it gives the bounds in the unit `a_h` (`OuterFamilyNear.lean`). -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_outerFamilyOn [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) (hlarge : 28 ≤ L) :
-    ∃ δ C Cm Cd A₀ c ϱ rF Am Bm cG Kg : ℝ, 0 < δ ∧ 0 ≤ C ∧ 0 ≤ Cm ∧ 0 ≤ Cd ∧ 1 ≤ A₀ ∧ 0 < c ∧ 0 < rF ∧ 1 ≤ Am ∧ 1 ≤ Bm ∧ 0 < cG ∧ 0 < Kg ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C' : CubeSystem⦄ (hL : 28 ≤ C'.L) ⦃𝔫 : StageNumbers C' G⦄, 𝔫.MinimiserSetting K hr hG eMc →
+    ∃ δ C Cm Cd A₀ c ϱ rF Am Bm Kg : ℝ, 0 < δ ∧ 0 ≤ C ∧ 0 ≤ Cm ∧ 0 ≤ Cd ∧ 1 ≤ A₀ ∧ 0 < c ∧ 0 < rF ∧ 1 ≤ Am ∧ 1 ≤ Bm ∧ 0 < Kg ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C' : CubeSystem⦄ (hL : 28 ≤ C'.L) ⦃𝔫 : StageNumbers C' G⦄, 𝔫.MinimiserSetting K hr hG eMc →
       ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C' n⦄ ⦃P : OperationParams⦄ ⦃𝒳 : Finset (Finset (C'.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P 𝒳) ⦃Y₁ Y₂ Y₃ : Finset (Site C'.size)⦄, (∃ hg, (C'.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) → (C'.cells n ℓ.ord_le).IsUnion Y₁ → (∀ X ∈ 𝒳, ((C'.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty → (C'.pi n ℓ.ord_le).unionSites X ⊆ Y₁) → (C'.pi n ℓ.ord_le).IsUnion Y₂ → Y₁ ⊆ Y₂ →
       -- the real centres
       ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃ε : ℝ⦄, 0 < ε → ε ≤ c → IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.supportPlus) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
@@ -75,7 +75,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_outerFamilyOn [ConnectedSpace G
       ∀ ⦃U₀ : GField G C'.size⦄ ⦃B : ℂ → Form1 N C'.size⦄ ⦃k₂ : ℂ → Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ⦄, ℓ.toDomainSeq.IsFamilyMoveOn G rF (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) U₀ B (fun z ↦ (A z).form₁) k₂ c₂ →
       -- the rows at each member
       ∀ ⦃κ₀ : ∀ i, Fin 4 × Site (C'.cellNum i) → ℝ⦄, (∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)), κ₀ i b ≤ 1 / 2 ^ 30) →
-      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∃ g : Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ η ∧ g x = expU (Complex.I • l)) ∧ ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)),
+      ∀ ⦃ηg : Site C'.size → ℝ⦄, (∀ x, 0 < ηg x) → (∀ x, ηg x ≤ η) → (∀ x, ηg (bc (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).toDomSeq x) ≤ ηg x) → (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∃ g : Site C'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ ηg x ∧ g x = expU (Complex.I • l)) ∧ ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)),
         ∃ Y ∈ G.lieC, ‖Y‖ ≤ κ₀ i b ∧ C'.complexAverages (c₁ (y * Complex.I)) i b.1 b.2 = expU (Complex.I • Y) * (C'.complexAverages (c₂ (y * Complex.I))).gauge ((h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).cellGauge g) i b.1 b.2) →
       ∀ ⦃κ : Site C'.size → ℝ⦄, (∀ x, 0 < κ x) →
       (∀ x ∈ Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus), ∀ i (hi : i ≤ C'.k), ∀ b ∈ (h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁).layerBonds i hi ∩ C'.bondsWithin i hi (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)),
@@ -148,11 +148,11 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_outerFamilyOn [ConnectedSpace G
       η ≤ s₀ → 0 ≤ α → α ≤ c → t ≤ c → Am * (136 + 1539 * Bm) * t ≤ ε →
       -- The reference centre of the second flow and the bounds of its sources
       𝔖.D'.MinimiserUniquenessHyp hr 𝔖.Y hG ν.a₀v ν.a₁v B₃ → 𝔖.D'.HasCollar 𝔖.Y →
-      0 ≤ ν.a₀v → ν.a₀v ≤ cG → t₀ ≤ cG →
+      0 ≤ ν.a₀v → ν.a₀v ≤ flowGaugeRadius hr hG L → t₀ ≤ flowGaugeRadius hr hG L →
       (∀ x ∈ 𝔖.X, ∀ m < 𝔖.D.toDomSeq.sc x,
         (TransportRule.mean C'.toScales hr hG).chainStep hr (V.extend 1) m x = 1) →
-      𝔖.IsReferenceCentre hr hG ν V Zr → 0 ≤ Zr.bound → Zr.bound * Zr.radius ≤ cG →
-      q₀ ≤ cG → 0 ≤ cg → cg * s₀ ≤ 1 → Kg * q₀ ≤ 1 →
+      𝔖.IsReferenceCentre hr hG ν V Zr → 0 ≤ Zr.bound → Zr.bound * Zr.radius ≤ flowGaugeRadius hr hG L →
+      q₀ ≤ flowGaugeRadius hr hG L → 0 ≤ cg → cg * s₀ ≤ 1 → Kg * q₀ ≤ 1 →
       (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ 𝔖.Y, ∀ μ,
         𝔖.D'.spacingAt x * ‖(I (y * Complex.I)).form μ x‖ ≤ q₀) →
       (∀ y ∈ Set.Icc (-1 : ℝ) 1,
@@ -204,6 +204,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_outerFamilyOn [ConnectedSpace G
         ∀ y ∈ Set.Icc (-1 : ℝ) 1, let z := (y : ℂ) * Complex.I;
           let W' := (W z).cast D₀.size_eq_N0.symm;
           EqOnBondsIn X (c₁ z) (W'.gauge (w z)) ∧
+          (∀ x ∈ X, ∃ p ∈ G.complexified, ‖(p : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 2 * (C * κ x) + 128 * ηg x ∧ w z x = p * k₂ z x) ∧
           ExplicitConditions D₀.toSeqDom G ν.βd Ω' n Y' (ρ.factor .large n)
             ρ.ρ₀ ρ.ρ₁ ρ.CJ (W z) (current (aC D₀.toSeqDom) hG (W z))
             (U.cast D₀.size_eq_N0) (F z).A (F z).K (F z).ψ (F z).p ∧
@@ -225,12 +226,12 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_outerFamilyOn [ConnectedSpace G
   rcases hK.exists_family_thirdScaled hS hlarge with
     ⟨δ, C, Cm, Cd, A₀, c₁, ϱ₁, rF, hδ, hC, hCm, hCd, hA₀, hc₁, hrF, hout⟩
   rcases hS.exists_outerBase hK with ⟨c₂, Am, Bm, ϱ₂, hc₂, hAm, hBm, hmin⟩
-  rcases LocalisedSetting.exists_flowGauge hr hG L with ⟨cG,Kg,hcG,hKg,hgauge⟩
-  refine ⟨δ, C, Cm, Cd, A₀, min c₁ (min c₂ (1 / 512)), max ϱ₁ ϱ₂, rF, Am, Bm, cG, Kg, hδ, hC, hCm, hCd,
-    hA₀, lt_min hc₁ (lt_min hc₂ (by norm_num)), hrF, hAm, hBm, hcG, hKg, ?_⟩
+  rcases (LocalisedSetting.exists_flowGauge hr hG L).choose_spec with ⟨Kg,hcG,hKg,hgauge⟩
+  refine ⟨δ, C, Cm, Cd, A₀, min c₁ (min c₂ (1 / 512)), max ϱ₁ ϱ₂, rF, Am, Bm, Kg, hδ, hC, hCm, hCd,
+    hA₀, lt_min hc₁ (lt_min hc₂ (by norm_num)), hrF, hAm, hBm, hKg, ?_⟩
   intro eMc hMc hϱ C' hL 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 Y₁ Y₂ Y₃ hY₁ hY₁c hsat hY₂ hY Z ε hε hεc
     hV₁ hZ₁ hV₂ hZ₂ V' hV' η η' hη hη' hAη hη32 hη₁ hη₂ A hm₁ hm₂ hDa hDr U₀ B k₂
-    hfam κ₀ hκ₀ hex κ hκ hdom e' R' e'' R'' _ he' he'' 𝔖 ν Cfl cg t₀ τ₀ Cβ V Zr σ ϱd s X
+    hfam κ₀ hκ₀ ηg hηg hηg' hηb hex κ hκ hdom e' R' e'' R'' _ he' he'' 𝔖 ν Cfl cg t₀ τ₀ Cβ V Zr σ ϱd s X
     hRM ht₀ hV hrate hCfl hCβ hβd hβd₁ hXT hX hD hσs hσm hτ₀ hκX hϱd hκs hκs'
     I 𝔶 𝔄 gf hfl hbase hc₂eq h𝔄 hσ han hre hD₀ R₀ _ D₀ ρ Ω Ω' Y Y' Λ hρ hN h0 h0'
     hΩ' hY' hXY U Ub D' T' β rX A' P₀ hPA harg hHB hPa hPr hMc' hT hmargin hsmall
@@ -252,7 +253,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_outerFamilyOn [ConnectedSpace G
     (I := I) (𝔶 := 𝔶) (𝔄 := 𝔄) (gf := gf)
     hMc ((le_max_left _ _).trans hϱ) hL h𝔫 h𝒳 hY₁ hY₁c hsat hY₂ hY hε
     (hεc.trans (min_le_left _ _)) hV₁ hZ₁ hV₂ hZ₂ hV' hη hη' hAη hη32 hη₁ hη₂
-    hm₁ hm₂ hDa hDr hfam hκ₀ hex hκ hdom hRM ht₀ hV.mem_regularFields hrate hCfl hβd le_rfl
+    hm₁ hm₂ hDa hDr hfam hκ₀ hηg hηg' hηb hex hκ hdom hRM ht₀ hV.mem_regularFields hrate hCfl hβd le_rfl
     hβd₁.le hXT hX (fun x hx ↦ (hD x hx).trans (𝔖.sc_le x)) hσs hσm hτ₀
     hκX hϱd hκs hκs' hfl (fun y hy ↦ (hbase y hy).isBaseRep) hc₂eq h𝔄 hσ han hre with ⟨𝔡, F, w, hmove, ha, hreal'⟩
   have hUb (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) (b : Fin 4 × Site C'.size) (hb : b ∈ bondsIn X) :
@@ -317,7 +318,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_outerFamilyOn [ConnectedSpace G
         (F := A' (y * Complex.I)) (θ := ρ.θ) (b := ρ.β) (ρ₀ := ρ.ρ₀) (ρ₁ := ρ.ρ₁)
         (Ω := Ω) (Y := Y) D₀ hG harg hw hu hcell)
     hcommon hav (fun _ _ ↦ Finset.Subset.refl _) (fun x hx ↦ (mem_bondsIn.1 (hXT x hx 0)).1)
-    hU hconf hq hκt (fun y hy ↦ (hmove y hy).2.2.2) (fun y hy x hx ↦ by
+    hU hconf hq hκt (fun y hy x hx ↦ (hmove y hy).2.2.2 x hx |>.imp fun p hp ↦ ⟨hp.1, hp.2.1.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left (hηg' x) (by norm_num))), hp.2.2⟩) (fun y hy x hx ↦ by
       have hx' : x ∈ 𝔖.Y := hX x hx x (by simp [d1_self])
       rcases hg y hy x hx with ⟨e, he, hen, ek⟩
       exact ⟨e, he, gf (y * Complex.I) x, (hfl y hy).gauge_mem x hx', hen,
@@ -330,7 +331,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_outerFamilyOn [ConnectedSpace G
   · filter_upwards [hEr, hreal'] with x hx hx'
     exact ⟨hx.1, hx.2, hx'.2.2⟩
   intro y hy z Wz
-  refine ⟨hconf y hy, hE y hy, ?_⟩
+  refine ⟨hconf y hy, (hmove y hy).2.2.2, hE y hy, ?_⟩
   rw [← and_assoc]
   refine ⟨?_, ⟨𝔡 z, F z, rfl, fun b hb ↦ ?_, (hmove y hy).1⟩, hmin y hy⟩
   swap
