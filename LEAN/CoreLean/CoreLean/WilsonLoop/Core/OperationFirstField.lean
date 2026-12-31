@@ -48,9 +48,22 @@ theorem forSmall_width_mul_radius (T : ThresholdData) {L : ℕ} (hL : 0 < L) {τ
     _ = L * T.Cα₁ * (s.ĝ j * logInv (s.ĝ j) ^ (T.r + T.q₁)) := by rw [hα, Real.rpow_add hℓ]; ring
     _ ≤ τ := (le_div_iff₀' (mul_pos hL₀ hC₁)).1 h₂
 
-/-- **The frame of a pair on the domain of an argument** (Core, `def:chain-entries`): the pair on the bonds of `Yp` with the forms of its second entry. -/
+/-- **The frame of a pair on the domain of an argument** (Core, `def:chain-entries`): the pair with the forms of its second entry, which are read on `Yp`. -/
 def OperationSetting.firstFrame (S : OperationSetting G K T f c ϖ a C n) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (p : PairData S.Φ.D₀.toSeqDom N) (F : BaseForms N S.Φ.D₀.toSeqDom) : PairFrame N C.size :=
-  (PairData.onBonds S.Φ.D₀ p ((C.pi n S.t.1.label.ord_le).unionSites Yp)).frame (C.spacing 0 : ℂ) (BaseForms.secondForms S.Φ.D₀ F) ((C.pi n S.t.1.label.ord_le).unionSites (shrink 1 Yp))
+  (PairData.onBonds S.Φ.D₀ p ((C.pi n S.t.1.label.ord_le).unionSites Yp)).frameOver (C.spacing 0 : ℂ) (BaseForms.secondForms S.Φ.D₀ F) ((C.pi n S.t.1.label.ord_le).unionSites (shrink 1 Yp)) (p.Ub.cast S.Φ.D₀.size_eq_N0.symm)
+
+/-- The configuration of the pair on the lattice of the label is that of `PairData.onBonds` on the bonds of the domain. -/
+theorem PairData.eqOnBondsIn_onBonds {R₀ : ℕ} [NeZero R₀] (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R₀) (p : PairData D₀.toSeqDom N) (Y : Finset (Site C.size)) : EqOnBondsIn Y (p.Ub.cast D₀.size_eq_N0.symm) (PairData.onBonds D₀ p Y).toConfig := fun b hb ↦ by
+  rw [PairData.toConfig_onBonds D₀ p hb, Config.cast_apply_eq]
+
+/-- **The frame describes the pair** (Core, `def:chain-entries`): its configuration is that of the pair, and its second entry is that of the pair at the interior bonds of the cubes which touch no cube outside of `Yp`. -/
+theorem OperationSetting.pair_firstFrame (S : OperationSetting G K T f c ϖ a C n) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (p : PairData S.Φ.D₀.toSeqDom N) (F : BaseForms N S.Φ.D₀.toSeqDom) :
+    p.Ub = (S.firstFrame Yp p F).pairConfig.cast S.Φ.D₀.size_eq_N0 ∧ ∀ b ∈ innerBondsIn ((C.pi n S.t.1.label.ord_le).unionSites (shrink 1 Yp)), p.J b.1 (b.2.cast S.Φ.D₀.size_eq_N0) = (S.firstFrame Yp p F).pairEntry (C.spacing 0 : ℂ) b.1 b.2 := by
+  have hsub : (C.pi n S.t.1.label.ord_le).unionSites (shrink 1 Yp) ⊆ (C.pi n S.t.1.label.ord_le).unionSites Yp := CubeGrid.unionSites_mono (Cubes.shrink_subset 1 Yp)
+  refine ⟨?_, fun b hb ↦ ?_⟩
+  · rw [OperationSetting.firstFrame, PairOn.pairConfig_frameOver, Config.cast_cast, Config.cast_rfl]
+  · rw [OperationSetting.firstFrame, PairOn.pairEntry_frameOver _ _ _ ((PairData.eqOnBondsIn_onBonds S.Φ.D₀ p ((C.pi n S.t.1.label.ord_le).unionSites Yp)).mono hsub) hb]
+    exact (PairData.toForm_onBonds S.Φ.D₀ p (innerBondsIn_mono hsub hb)).symm
 
 /-- **The first field over the pairs of an argument** (Core, `prop:membership-operation`, its first field; `prop:parameter-field`(iii), (vii)): for small couplings the field `𝐇₃` is defined in the frame of every pair of the family, for all parameters of the pieces, and its constraint field is
 small for the factors `16` and `1`. The families of the operators have the Hölder exponent `1/2`, so that the exponent `β_d` of the pairs is at least `1/2`. The numbers `A₀` are those of `lem:argument-admissible`(ii). -/
@@ -257,7 +270,7 @@ theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
       exact ((norm_le_pi_norm (s 2) i).trans (norm_le_pi_norm s 2)).trans_lt (mem_ball_zero_iff.1 hs)
     · rw [show (pieceParameters D s).s₃ i = 0 from Finset.piecewise_eq_of_notMem _ _ _ hi, norm_zero]
       exact Real.exp_pos _
-  have hfin := H K huse S.heMc hu₃ hu hY₃ hadm hm₁ hm₃ hC₁₉ hθ hε₀ h16 h5 hrep (fun i hi ↦ (hform i hi).trans hQ₁) (fun i hi ↦ (hsize i hi).trans hQ₁) hregU hbox hb₁.1 hc₁₂ hpar
+  have hfin := H K huse S.heMc hu₃ hu hY₃ hadm hm₁ hm₃ hC₁₉ hθ hε₀ h16 h5 hrep (fun i hi ↦ (hform i hi).trans hQ₁) (fun i hi ↦ (hsize i hi).trans hQ₁) hregU hbox hb₁.1 hc₁₂ hpar (PairData.eqOnBondsIn_onBonds S.Φ.D₀ P _)
   rw [← S.hsize.2] at hfin
   exact hfin
 

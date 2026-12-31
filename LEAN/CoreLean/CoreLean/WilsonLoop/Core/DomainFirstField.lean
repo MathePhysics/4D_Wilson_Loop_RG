@@ -25,8 +25,28 @@ open scoped Label
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {c₉ B₈ : ℝ}
 
+/-- **The frame of a pair with a configuration given on the whole lattice** (Core, `def:chain-entries`): the forms are those of `PairOn.frame`, and the configuration is `V`, which in the uses is that of the pair on the bonds of its domain. -/
+def PairOn.frameOver {m : ℕ} [NeZero m] {W : Finset (Site m)} (q : PairOn N W) (a : ℂ) (F : SecondEntryForms N m) (X : Finset (Site m)) (V : Config N m) : PairFrame N m :=
+  { q.frame a F X with config := V }
+
+/-- The configuration of the frame is the given one. -/
+theorem PairOn.pairConfig_frameOver {m : ℕ} [NeZero m] {W : Finset (Site m)} (q : PairOn N W) (a : ℂ) (F : SecondEntryForms N m) (X : Finset (Site m)) (V : Config N m) : (q.frameOver a F X V).pairConfig = V :=
+  PairFrame.pairConfig_of_gauge_eq_one rfl
+
+/-- **The second entry of the frame is that of the pair at the interior bonds of `X`**, if the configuration is that of the pair on the bonds of `X`. -/
+theorem PairOn.pairEntry_frameOver {m : ℕ} [NeZero m] {W : Finset (Site m)} (q : PairOn N W) (a : ℂ) (F : SecondEntryForms N m) {X : Finset (Site m)} {V : Config N m} (hV : EqOnBondsIn X V q.toConfig) {b : Fin 4 × Site m} (hb : b ∈ innerBondsIn X) :
+    (q.frameOver a F X V).pairEntry a b.1 b.2 = q.toForm b.1 b.2 := by
+  have h₁ : q.toForm b.1 b.2 = ((F.restrictCells W).withConfig a q.toConfig X fun b ↦ q.toForm b.1.1 b.1.2).secondEntry a q.toConfig b.1 b.2 :=
+    SecondEntryForms.apply_eq_secondEntry_withConfig (F := F.restrictCells W) (a := a) (U := q.toConfig) (J := fun b : bondsIn X ↦ q.toForm b.1.1 b.1.2) hb
+  have h₂ : (q.frameOver a F X V).pairEntry a b.1 b.2 = ((F.restrictCells W).withConfig a q.toConfig X fun b ↦ q.toForm b.1.1 b.1.2).secondEntry a V b.1 b.2 := by
+    change Ad (1 : (Matrix (Fin N) (Fin N) ℂ)ˣ) (((F.restrictCells W).withConfig a q.toConfig X fun b ↦ q.toForm b.1.1 b.1.2).secondEntry a V b.1 b.2) = _
+    simp only [Ad, Units.val_one, inv_one, one_mul, mul_one]
+  rw [h₁, h₂]
+  simp only [SecondEntryForms.secondEntry, Pi.add_apply]
+  rw [Ds2_congr a hV _ hb, D0_congr a hV _ (innerBondsIn_subset_bondsIn X hb)]
+
 /-- **The field `𝐇₃` of a chain on a domain `Y` is defined, with small data** (Core, `prop:membership-operation`, its first field): `Y` and `Y₃` with `Y₃^∼ ⊆ Y` contain every component of `𝒳` which they meet, the pair `q` on `Y` has the representative `(U₀, A', F)` on the layers of the
-new sequence, with the bounds `α` of the form and `γ₀` of the second entry, `U₀` is regular on `Y` with the constant `t`, and the boxes in `Y` are those at `U₀` and `ε`. Then in the frame of the pair the field is defined for all parameters on the cubes of `Y⁻`, and `a e^{112κ}‖𝔟‖ ≤ c₁₂`. -/
+new sequence, with the bounds `α` of the form and `γ₀` of the second entry, `U₀` is regular on `Y` with the constant `t`, and the boxes in `Y` are those at `U₀` and `ε`. Then in the frame of the pair, with any configuration `V` which is that of the pair on the bonds of `Y`, the field is defined for all parameters on the cubes of `Y⁻`, and `a e^{112κ}‖𝔟‖ ≤ c₁₂`. -/
 theorem MinimiserConstants.IsFreeDataConstants.exists_domainFirstField (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) {A : ArgumentNumbers} (hA : A.Supplies hG L) :
     ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), ∀ {C : CubeSystem} {𝔫 : StageNumbers C G}, 𝔫.UsesMinimiserConstants K hr hG eMc → eMc ≤ C.eM₂ →
       ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {Y₃ Y : Finset (C.pi n ℓ.ord_le).Idx},
@@ -38,13 +58,13 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_domainFirstField (hc : K.I
       SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y) U₀ ∈ regularFields (h𝒳.chainNewSeq hL) ((C.pi n ℓ.ord_le).unionSites Y) hG t →
       ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {ρ B₆ : ℝ} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}, ℓ.IsBoxArgument P 𝒳 𝔫 R hr c₉ B₈ ρ B₆ C₃ ε Y U₀ A' z →
       ∀ {a : ℝ}, 1 ≤ a → a * Real.exp (112 * κ) * (6400 * B₈ * (C.M : ℝ) ^ 7 * ε) ≤ E.new.c₁₂ →
-      ∀ {s₃ : (C.pi n ℓ.ord_le).Idx → ℂ}, CubeSystem.IsCubeParameters κ (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) (Cubes.shrink 1 Y) s₃ →
-        newWalkSeq[h𝒳, hL, E.eW_le_eM].IsCubeFieldDefined E.new (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s₃ (q.frame (C.spacing 0) F ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y))) (Cubes.shrink 1 Y) ∧
-        newWalkSeq[h𝒳, hL, E.eW_le_eM].IsSmallCubeData E.new (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s₃ (q.frame (C.spacing 0) F ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y))) a
-          (h𝒳.firstFieldRows hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z E.eW_le_eM (q.frame (C.spacing 0) F ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y))).pairConfig) := by
+      ∀ {s₃ : (C.pi n ℓ.ord_le).Idx → ℂ}, CubeSystem.IsCubeParameters κ (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) (Cubes.shrink 1 Y) s₃ → ∀ {V : Config N C.size}, EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y) V q.toConfig →
+        newWalkSeq[h𝒳, hL, E.eW_le_eM].IsCubeFieldDefined E.new (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s₃ (q.frameOver (C.spacing 0) F ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y)) V) (Cubes.shrink 1 Y) ∧
+        newWalkSeq[h𝒳, hL, E.eW_le_eM].IsSmallCubeData E.new (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s₃ (q.frameOver (C.spacing 0) F ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y)) V) a
+          (h𝒳.firstFieldRows hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z E.eW_le_eM (q.frameOver (C.spacing 0) F ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y)) V).pairConfig) := by
   obtain ⟨c, hc₀, C₃, hC₃, H⟩ := hc.exists_firstField_boundary
   refine ⟨c, hc₀, C₃, hC₃, ?_⟩
-  intro C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y₃ Y hY₃ hY hY₃Y κ E βd Br t α γ₀ hE htc hα1 hC₁₉ hθ ε hε h16 h5 bd q U₀ A' F hrep hform hsize hreg R ρ B₆ z hbox a ha hc₁₂ s₃ hs
+  intro C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y₃ Y hY₃ hY hY₃Y κ E βd Br t α γ₀ hE htc hα1 hC₁₉ hθ ε hε h16 h5 bd q U₀ A' F hrep hform hsize hreg R ρ B₆ z hbox a ha hc₁₂ s₃ hs V hV
   obtain rfl := h𝔫.L_eq
   have heMc : eMc + 2 ≤ C.eM := (Nat.add_le_add_right hM₂ 2).trans C.eM₂_add_two_le
   have hUW : SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y) ((SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y) U₀).extend 1) = SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y) U₀ := by
@@ -78,13 +98,36 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_domainFirstField (hc : K.I
   have hsh : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y)) ⊆ (C.pi n ℓ.ord_le).unionSites Y := by
     rw [CubeGrid.enlargeSites_unionSites]
     exact CubeGrid.unionSites_mono (Cubes.enlargeIter_shrink_subset 1 _)
-  have hdef : newWalkSeq[h𝒳, hL, E.eW_le_eM].IsCubeFieldDefined E.new (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s₃ (q.frame (C.spacing 0) F ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y))) (Cubes.shrink 1 Y) :=
+  have hdef₀ : newWalkSeq[h𝒳, hL, E.eW_le_eM].IsCubeFieldDefined E.new (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s₃ (q.frame (C.spacing 0) F ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y))) (Cubes.shrink 1 Y) :=
     hA.isCubeFieldDefined le_rfl hE hs (h𝒳.chainFieldCentre_subset.trans (Label.labelFieldCentre_subset_shrink hY)) (CubeGrid.unionSites_mono (Cubes.enlargeIter_shrink_subset 1 _))
       (harg fun x hx y hy ↦ hnear hsh hx (by simp) hy)
+  -- the admissibility reads the configuration on the cubes of the field only
+  have hsub : (C.pi n ℓ.ord_le).unionSites (CubeSystem.fieldCubes (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s₃) ⊆ (C.pi n ℓ.ord_le).unionSites Y :=
+    CubeGrid.unionSites_mono ((hs.fieldCubes_subset.trans (union_subset (h𝒳.chainFieldCentre_subset.trans (Label.labelFieldCentre_subset_shrink hY)) subset_rfl)).trans (Cubes.shrink_subset 1 Y))
+  have hdef : newWalkSeq[h𝒳, hL, E.eW_le_eM].IsCubeFieldDefined E.new (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s₃ (q.frameOver (C.spacing 0) F ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y)) V) (Cubes.shrink 1 Y) :=
+    { parameters := hs
+      K_mem := hdef₀.K_mem
+      ψ_mem := hdef₀.ψ_mem
+      p_mem := hdef₀.p_mem
+      skew := hdef₀.skew
+      adm := WalkFamilies.admissible_QXT_eqOn _ _ _ _ _ _ hdef₀.adm ⟨fun _ _ ↦ rfl, fun μ x hx hx' ↦ ⟨by
+        have h₁ : x.cast (DomainSeq.size_eq_N0 newWalkSeq[h𝒳, hL, E.eW_le_eM]).symm ∈ (C.pi n ℓ.ord_le).unionSites Y := hsub hx
+        have h₂ : (x + unit _ μ).cast (DomainSeq.size_eq_N0 newWalkSeq[h𝒳, hL, E.eW_le_eM]).symm ∈ (C.pi n ℓ.ord_le).unionSites Y := hsub hx'
+        rw [Site.cast_add_unit] at h₂
+        change V.cast (DomainSeq.size_eq_N0 newWalkSeq[h𝒳, hL, E.eW_le_eM]) μ x = q.toConfig.cast (DomainSeq.size_eq_N0 newWalkSeq[h𝒳, hL, E.eW_le_eM]) μ x
+        rw [Config.cast_apply_eq, Config.cast_apply_eq]
+        exact hV (μ, _) (mem_bondsIn.2 ⟨h₁, h₂⟩), rfl⟩, fun _ _ _ _ _ _ _ ↦ rfl⟩ }
   refine ⟨hdef, ?_⟩
-  have hover := (harg (Z := siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₃) (9 * (C.L ^ eMc * C.L ^ n))) fun x hx y hy ↦ by
+  have hover₀ := (harg (Z := siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₃) (9 * (C.L ^ eMc * C.L ^ n))) fun x hx y hy ↦ by
       obtain ⟨w, hw, hxw⟩ := mem_siteNbhd.1 hx
       exact hnear hY₃Y hw hxw hy).isArgumentOver heMc (Y₃ := Y₃) (Y := Y) hY₃Y ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y))
+  have hover : h𝒳.IsArgumentOver hL hG eMc Y₃ Y U₀ t α A' (q.frameOver (C.spacing 0) F ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y)) V) :=
+    { regular := hover₀.regular
+      mem_lieC := hover₀.mem_lieC
+      norm_le := hover₀.norm_le
+      norm_gradU_le := hover₀.norm_gradU_le
+      gauge_eq := rfl
+      config_eq := fun b hb ↦ (hV b hb).trans (hover₀.config_eq b hb) }
   exact (H _ _ hC₁₉ |>.choose_spec.2 C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y₃ Y hY₃ hY hY₃Y _ _ κ E.new rfl rfl (hE.β_le.trans hE.βd_lt_one.le) hθ ε hε h16 h5 U₀ t α A' _ hover hE.t_nonneg htc hα1 _
     hdef R ρ B₆ z hbox 7 (by norm_num) (fun h ↦ absurd h (by norm_num)) a ha hc₁₂).1
 

@@ -138,8 +138,8 @@ structure StepFrame.IsPointFamily (Φ : StepFrame C G) (A : TermPieceChain ℓ G
     FormsAnalyticAt p.X Fz (y * Complex.I)
   real : ∀ᶠ x : ℝ in 𝓝 0, (Pz x).IsReal G ∧ FormsReal G p.X (Fz x)
   mem : ∀ y ∈ Set.Icc (-1 : ℝ) 1, (Pz (y * Complex.I), Fz (y * Complex.I)) ∈ formedSet Φ.Q₀ Φ.ρ Φ.roots .strict
-  /-- The points of the chain: their pairs, and the fields of the components, which do not depend on the member. -/
-  pair : ∀ z, (Pz z).Ub = (v z).F.pairConfig.cast Φ.D₀.size_eq_N0 ∧ (Pz z).J = Form1.cast Φ.D₀.size_eq_N0 ((v z).F.pairEntry (C.spacing 0 : ℂ))
+  /-- The points of the chain: their pairs, and the fields of the components, which do not depend on the member. The second entry is read at the interior bonds of the cubes which touch no cube outside of the domain only. -/
+  pair : ∀ z, (Pz z).Ub = (v z).F.pairConfig.cast Φ.D₀.size_eq_N0 ∧ ∀ D ∈ 𝒟, ∀ b ∈ innerBondsIn ((C.pi n ℓ.ord_le).unionSites (shrink 1 D.Y)), (Pz z).J b.1 (b.2.cast Φ.D₀.size_eq_N0) = (v z).F.pairEntry (C.spacing 0 : ℂ) b.1 b.2
   fields : ∀ z, (v z).f = (v Complex.I).f ∧ (v z).inner = (v Complex.I).inner
   chain : ∀ y ∈ Set.Icc (-1 : ℝ) 1, (v (y * Complex.I)).IsPieceChain 𝒟 r
   chain_real : ∀ᶠ x : ℝ in 𝓝 0, (v x).IsPieceChain 𝒟 r
