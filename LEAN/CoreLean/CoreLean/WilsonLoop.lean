@@ -198,6 +198,9 @@ public import CoreLean.WilsonLoop.Core.BareSymbolsWard
 public import CoreLean.WilsonLoop.Core.BareVertexFamily
 public import CoreLean.WilsonLoop.Core.BaseCurrent
 public import CoreLean.WilsonLoop.Core.BaseCurrentFamily
+public import CoreLean.WilsonLoop.Core.BaseCurrentHolder
+public import CoreLean.WilsonLoop.Core.BaseCurrentSeen
+public import CoreLean.WilsonLoop.Core.BaseCurrentUnit
 public import CoreLean.WilsonLoop.Core.BaseFormBounds
 public import CoreLean.WilsonLoop.Core.BaseFormSetting
 public import CoreLean.WilsonLoop.Core.BaseNeighbourhoodSites
@@ -1371,6 +1374,7 @@ public import CoreLean.WilsonLoop.Core.FinerSecondOrder
 public import CoreLean.WilsonLoop.Core.FinerSum
 public import CoreLean.WilsonLoop.Core.FinerTerm
 public import CoreLean.WilsonLoop.Core.FirstFixedPoint
+public import CoreLean.WilsonLoop.Core.FirstFormBound
 public import CoreLean.WilsonLoop.Core.FirstOrderEnergy
 public import CoreLean.WilsonLoop.Core.FirstOrderRealPair
 public import CoreLean.WilsonLoop.Core.FirstStepLayer
@@ -1502,6 +1506,7 @@ public import CoreLean.WilsonLoop.Core.GaugeParameterOne
 public import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
 public import CoreLean.WilsonLoop.Core.GaugeTree
 public import CoreLean.WilsonLoop.Core.GaugeTreeBound
+public import CoreLean.WilsonLoop.Core.GaugeVertexSources
 public import CoreLean.WilsonLoop.Core.GaugeWard
 public import CoreLean.WilsonLoop.Core.GaugeYAdmissible
 public import CoreLean.WilsonLoop.Core.GaugedMove
