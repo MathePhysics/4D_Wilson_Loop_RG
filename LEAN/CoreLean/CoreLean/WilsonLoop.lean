@@ -159,6 +159,7 @@ public import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 public import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
 public import CoreLean.WilsonLoop.Core.BackgroundFieldDecay
 public import CoreLean.WilsonLoop.Core.BackgroundFieldFirstOrder
+public import CoreLean.WilsonLoop.Core.BackgroundFieldLift
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNormContinuation
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNumbers
@@ -1522,6 +1523,7 @@ public import CoreLean.WilsonLoop.Core.GaugeYAdmissible
 public import CoreLean.WilsonLoop.Core.GaugedMove
 public import CoreLean.WilsonLoop.Core.GaugedMoveAverage
 public import CoreLean.WilsonLoop.Core.GaugedMoveCovariance
+public import CoreLean.WilsonLoop.Core.GaugedMoveDerivative
 public import CoreLean.WilsonLoop.Core.GaugedMoveFamily
 public import CoreLean.WilsonLoop.Core.GaugedMoveSequences
 public import CoreLean.WilsonLoop.Core.GaussianConditioning
