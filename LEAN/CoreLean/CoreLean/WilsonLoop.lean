@@ -664,6 +664,7 @@ public import CoreLean.WilsonLoop.Core.ChainCutRegular
 public import CoreLean.WilsonLoop.Core.ChainCutRegularData
 public import CoreLean.WilsonLoop.Core.ChainCutSource
 public import CoreLean.WilsonLoop.Core.ChainCutTrivial
+public import CoreLean.WilsonLoop.Core.ChainCutoffBounds
 public import CoreLean.WilsonLoop.Core.ChainCutoffs
 public import CoreLean.WilsonLoop.Core.ChainDomainChange
 public import CoreLean.WilsonLoop.Core.ChainDomainStages
@@ -1629,6 +1630,7 @@ public import CoreLean.WilsonLoop.Core.GluedNearAtPair
 public import CoreLean.WilsonLoop.Core.GluedPair
 public import CoreLean.WilsonLoop.Core.GluedPairArgument
 public import CoreLean.WilsonLoop.Core.GluedPairField
+public import CoreLean.WilsonLoop.Core.GluedPairFrame
 public import CoreLean.WilsonLoop.Core.GluedPairSource
 public import CoreLean.WilsonLoop.Core.GluedSecondEntry
 public import CoreLean.WilsonLoop.Core.GluedSidesNear
@@ -1716,6 +1718,7 @@ public import CoreLean.WilsonLoop.Core.InnerAtBackground
 public import CoreLean.WilsonLoop.Core.InnerBackground
 public import CoreLean.WilsonLoop.Core.InnerCentre
 public import CoreLean.WilsonLoop.Core.InnerCentreReal
+public import CoreLean.WilsonLoop.Core.InnerConfigOfRegular
 public import CoreLean.WilsonLoop.Core.InnerCutoff
 public import CoreLean.WilsonLoop.Core.InnerExponent
 public import CoreLean.WilsonLoop.Core.InnerFamily

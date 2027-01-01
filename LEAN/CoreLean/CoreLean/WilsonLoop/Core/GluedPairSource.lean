@@ -90,10 +90,20 @@ omit [NeZero N] in
 /-- **The pair of the frame is the transform of the pair at which the source has bounded forms** (Core, the proof of `lem:cut-source-size`, "The source in the frame"), on a set `X` of sites of `Y₂`, for a bounded transformation: near the surface the configuration is `e^{ia₀𝔞}` with `a_h‖𝔞‖ ≤ r`, so that the
 averages below the contributing bonds lie in the charts of the group mean, if `r` is small. -/
 theorem isSourceFrame_of_isCutSourceData {a₁ : ℝ} (hch : HasGaugeCharts G C.L 16 a₁) (ha₁ : 0 ≤ a₁) (he : 1 ≤ 𝔟.eMc) (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) {θ θ₁ : Site C.size → ℝ} {V : Config N C.size} {A J₂ J' : Form1 N C.size} {F₂ : SecondEntryForms N C.size} {β α r γ : ℝ}
-    (hr : 0 ≤ r) (hra : r ≤ a₁) (H : h𝒳.IsCutSourceData 𝔟 hL Y₂ θ θ₁ V A J₂ F₂ β α r γ) {F : PairFrame N C.size} (hF : F.IsBoundedOn G ((C.pi n ℓ.ord_le).unionSites Y₂)) (hconf : F.config = expMul (C.spacing 0 : ℂ) A V) {X : Finset (Site C.size)} (hX : X ⊆ (C.pi n ℓ.ord_le).unionSites Y₂)
+    (hr : 0 ≤ r) (hra : r ≤ a₁) (H : h𝒳.IsCutSourceData 𝔟 hL Y₂ θ θ₁ V A J₂ F₂ β α r γ) {F : PairFrame N C.size} (hF : F.IsBoundedOn G ((C.pi n ℓ.ord_le).unionSites Y₂)) (hconf : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.chainNbhd P 𝒳 2)) F.config (expMul (C.spacing 0 : ℂ) A V)) {X : Finset (Site C.size)} (hX : X ⊆ (C.pi n ℓ.ord_le).unionSites Y₂)
     (hJ : ∀ x ∈ X, ∀ μ, F.pairEntry (C.spacing 0 : ℂ) μ x = Ad (F.gauge x) (J' μ x)) :
     h𝒳.IsSourceFrame 𝔟 hL X F.pairConfig (F.pairEntry (C.spacing 0 : ℂ)) F.gauge (expMul (C.spacing 0 : ℂ) A V) J' where
-  config_eq := fun _ _ _ _ _ ↦ by rw [PairFrame.pairConfig, hconf]
+  config_eq := fun x hx hxW b hb ↦ by
+    obtain ⟨hb₁, hb₂⟩ := mem_bondsIn.1 hb
+    have hxS : x ∈ ℓ.surfaceSites P 𝒳 Y₂ 𝔟.eMc := mem_inter.2 ⟨hX hx, hxW⟩
+    have hsub : ∀ z ∈ siteNbhd {x} (C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n), z ∈ ((C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.chainNbhd P 𝒳 2)) := fun z hz ↦ by
+      refine mem_inter.2 ⟨h𝒳.siteNbhd_subset_unionSites 𝔟 hL hY hxS hz, ?_⟩
+      by_cases hzW : z ∈ ℓ.chainNbhd P 𝒳 2
+      · exact mem_union_right _ hzW
+      · exact mem_union_left _ (h𝒳.mem_linkSupport_of_near_surfaceSites 𝔟 hL hxS hz hzW)
+    have h₁ : F.config b.1 b.2 = expMul (C.spacing 0 : ℂ) A V b.1 b.2 := hconf b (mem_bondsIn.2 ⟨hsub _ hb₁, hsub _ hb₂⟩)
+    change F.gauge b.2 * F.config b.1 b.2 * (F.gauge (b.2 + unit _ b.1))⁻¹ = F.gauge b.2 * expMul (C.spacing 0 : ℂ) A V b.1 b.2 * (F.gauge (b.2 + unit _ b.1))⁻¹
+    rw [h₁]
   entry_eq := fun x hx _ μ ↦ hJ x hx μ
   mem_lieCStabilizer := fun x hx hxW z hz ↦ hF.mem_lieCStabilizer z (h𝒳.siteNbhd_subset_unionSites 𝔟 hL hY (mem_inter.2 ⟨hX hx, hxW⟩) hz)
   chart := fun c hc x hx hxc ↦ by
@@ -108,13 +118,13 @@ theorem isSourceFrame_of_isCutSourceData {a₁ : ℝ} (hch : HasGaugeCharts G C.
 end AreSmallOld
 
 /-- **The source of the third field decays away from the old region** (Core, `lem:cut-source-size`), with a constant `C₃₉` and a bound `r₁` which depend on `L` and `G` only: let the source data of the lemma hold in the frame with numbers `α`, `r ≤ r₁`, `γ`, let the frame have the configuration
-`e^{ia₀𝔞}V` and the second entry `Ad_k(θJ' + (1 - θ)𝕁'₂)`, with a bounded transformation `k`, and let the third field be defined in it. Then the source term of the third field at the pair of the frame decays from `N_𝒲` with the number `9C₁₉'e^{16κ₁}C₃₉(α + r + γ)`. -/
+`e^{ia₀𝔞}V` on the bonds of `Y₂` with both ends in `W' ∪ 𝒲₂` and the second entry `Ad_k(θJ' + (1 - θ)𝕁'₂)`, with a bounded transformation `k`, and let the third field be defined in it. Then the source term of the third field at the pair of the frame decays from `N_𝒲` with the number `9C₁₉'e^{16κ₁}C₃₉(α + r + γ)`. -/
 theorem exists_decaysFrom_pairSource (G : GaugeGroup N) [CompactSpace G.carrier] [ConnectedSpace G.carrier] {L : ℕ} (hL₃ : 3 ≤ L) :
     ∃ C₃₉ r₁ : ℝ, 0 ≤ C₃₉ ∧ 0 < r₁ ∧ ∀ {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {Y₂ : Finset (C.pi n ℓ.ord_le).Idx} (_ : C.L = L) {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L} (_ : 1 ≤ 𝔟.eMc)
       (_ : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) {κ : ℝ} {E : ChainFamilies h𝒳 hL 𝔟 κ} (_ : E.label.ReadsCurrent) (_ : E.label.ΩD = ℓ.supportDomain) (_ : 1 ≤ E.label.RW) (_ : (24 + 2 * E.label.RW) * C.L ^ E.eW * C.L ≤ C.L ^ C.eM) (_ : E.label.β ≤ 1)
       {s : (C.pi n ℓ.ord_le).Idx → ℂ} {F : PairFrame N C.size} (_ : (ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).IsCubeFieldDefined E.label (ℓ.labelFieldCentre 𝒳 Y₂) s F (Cubes.shrink 1 Y₂)) (_ : F.IsBoundedOn G ((C.pi n ℓ.ord_le).unionSites Y₂))
       {θ θ₁ : Site C.size → ℝ} {V : Config N C.size} {A J₂ : Form1 N C.size} {F₂ : SecondEntryForms N C.size} {α r γ : ℝ} (_ : 0 ≤ α) (_ : 0 ≤ r) (_ : 0 ≤ γ) (_ : r ≤ r₁) (_ : h𝒳.IsCutSourceData 𝔟 hL Y₂ θ θ₁ V A J₂ F₂ E.label.β α r γ)
-      (_ : F.config = expMul (C.spacing 0 : ℂ) A V)
+      (_ : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.chainNbhd P 𝒳 2)) F.config (expMul (C.spacing 0 : ℂ) A V))
       (_ : ∀ b ∈ innerBondsIn ((C.pi n ℓ.ord_le).unionSites Y₂ ∩ ℓ.linkSupport), F.pairEntry (C.spacing 0 : ℂ) b.1 b.2 = Ad (F.gauge b.2) ((θ b.2 : ℂ) • current (C.spacing 0 : ℂ) 𝔟.hG (expMul (C.spacing 0 : ℂ) A V) b.1 b.2 + (1 - θ b.2 : ℂ) • J₂ b.1 b.2)),
       (ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).DecaysFrom (ℓ.cutSourceNbhd P 𝒳) (F.config.cast (ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).size_eq_N0) E.label.β (E.label.θ / 2) (E.label.sourceConst * Real.exp (16 * κ) * (9 * (C₃₉ * (α + r + γ))))
         ((ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).cubeForce E.label (ℓ.labelFieldCentre 𝒳 Y₂) s F (h𝒳.pairSource 𝔟 hL θ θ₁ F.pairConfig (F.pairEntry (C.spacing 0 : ℂ)))) := by
@@ -143,7 +153,8 @@ theorem exists_decaysFrom_pairSource (G : GaugeGroup N) [CompactSpace G.carrier]
     (J' := fun μ x ↦ (θ x : ℂ) • current (C.spacing 0 : ℂ) 𝔟.hG (expMul (C.spacing 0 : ℂ) A V) μ x + (1 - θ x : ℂ) • J₂ μ x) fun x hx μ ↦ hentry (μ, x) (hinner x hx μ)
   have hsize := (hforms hlift hCμ hCL (h𝒳 := h𝒳) (𝔟 := 𝔟) (hL := hL) he hY hXY hXW E.label.hβ hβ hα hr hγ (hr₁.trans ((min_le_right _ _).trans (min_le_left _ _))) (hr₁.trans (min_le_left _ _)) H).of_Ω_subset
     (D' := ℓ.toDomainSeq.reblock E.eW E.eW_le_eM) E.label.hβ fun i ↦ h𝒳.Ω_subset_chainOldΩ i
-  rw [← hconf] at hsize
+  have hconf' : EqOnBondsIn (ℓ.fieldSites (ℓ.labelFieldCentre 𝒳 Y₂) s) F.config (expMul (C.spacing 0 : ℂ) A V) := fun b hb ↦ hconf b (bondsIn_mono (fun x hx ↦ mem_inter.2 ⟨hXY hx, mem_union_left _ (hXW hx)⟩) hb)
+  replace hsize := hsize.congr (U' := F.config) fun b hb ↦ (hconf' b hb).symm
   have hwM : 3 * C.L ^ E.eW ≤ C.M := by
     have h₁ : 1 * 3 ≤ C.L * (24 + 2 * E.label.RW) := Nat.mul_le_mul C.L_pos (by omega)
     have h₂ := Nat.mul_le_mul_right (C.L ^ E.eW) h₁
@@ -152,8 +163,10 @@ theorem exists_decaysFrom_pairSource (G : GaugeGroup N) [CompactSpace G.carrier]
   refine h𝒳.decaysFrom_cubeForce_cutSourceNbhd hL 𝔟.eMc_le_eM E.eW_le_eM hwM hread hY hsh hdef (mul_nonneg hconst (by positivity)) (AreSmallOld.containsWalkCubes_linkSupport E hΩD hRW hroom _ s) hXf (fun b hb ↦ ?_) hsize
     fun x _ hx ↦ AreSmallOld.cutSourceForms_eq_zero he H.isChainCut hx
   have hbX : b.2 ∈ ℓ.fieldSites (ℓ.labelFieldCentre 𝒳 Y₂) s := (mem_bondsIn.1 (innerBondsIn_subset_bondsIn _ hb)).1
-  rw [AdF1, hsrc.pairSource_apply H.isChainCut he hbX b.1, hconf]
-  exact (Ad_inv_Ad (F.gauge b.2) _).trans (AreSmallOld.secondEntry_cutSourceForms hb)
+  rw [AdF1, hsrc.pairSource_apply H.isChainCut he hbX b.1]
+  refine (Ad_inv_Ad (F.gauge b.2) _).trans ((AreSmallOld.secondEntry_cutSourceForms (F := F₂) (b := b) hb).trans ?_)
+  simp only [SecondEntryForms.secondEntry, Pi.add_apply]
+  rw [Ds2_congr (C.spacing 0 : ℂ) hconf' _ hb, D0_congr (C.spacing 0 : ℂ) hconf' _ (innerBondsIn_subset_bondsIn _ hb)]
 
 end Label
 
