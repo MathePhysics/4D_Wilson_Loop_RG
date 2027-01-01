@@ -700,6 +700,7 @@ public import CoreLean.WilsonLoop.Core.ChainLandauOperatorsOne
 public import CoreLean.WilsonLoop.Core.ChainLiftSource
 public import CoreLean.WilsonLoop.Core.ChainLink
 public import CoreLean.WilsonLoop.Core.ChainLinkMap
+public import CoreLean.WilsonLoop.Core.ChainLinkTheorem
 public import CoreLean.WilsonLoop.Core.ChainLocality
 public import CoreLean.WilsonLoop.Core.ChainMatchedRegular
 public import CoreLean.WilsonLoop.Core.ChainMembers
