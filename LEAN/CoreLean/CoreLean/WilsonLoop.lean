@@ -944,6 +944,7 @@ public import CoreLean.WilsonLoop.Core.ComponentMassBound
 public import CoreLean.WilsonLoop.Core.ComponentMassLocal
 public import CoreLean.WilsonLoop.Core.ComponentMatch
 public import CoreLean.WilsonLoop.Core.ComponentNearData
+public import CoreLean.WilsonLoop.Core.ComponentRealData
 public import CoreLean.WilsonLoop.Core.ComponentRegion
 public import CoreLean.WilsonLoop.Core.ComponentRemainder
 public import CoreLean.WilsonLoop.Core.ComponentRotation
@@ -1911,6 +1912,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataOrdersSum
 public import CoreLean.WilsonLoop.Core.LabelDataReal
 public import CoreLean.WilsonLoop.Core.LabelDataRealExists
 public import CoreLean.WilsonLoop.Core.LabelDataRegular
+public import CoreLean.WilsonLoop.Core.LabelDataSmall
 public import CoreLean.WilsonLoop.Core.LabelDataStageResponse
 public import CoreLean.WilsonLoop.Core.LabelDataStages
 public import CoreLean.WilsonLoop.Core.LabelDataStep
@@ -2734,6 +2736,7 @@ public import CoreLean.WilsonLoop.Core.OperationBoxPair
 public import CoreLean.WilsonLoop.Core.OperationBoxReal
 public import CoreLean.WilsonLoop.Core.OperationBoxesDefined
 public import CoreLean.WilsonLoop.Core.OperationChain
+public import CoreLean.WilsonLoop.Core.OperationComponentBound
 public import CoreLean.WilsonLoop.Core.OperationConstraintHolomorphic
 public import CoreLean.WilsonLoop.Core.OperationCouplings
 public import CoreLean.WilsonLoop.Core.OperationExpansion

@@ -160,22 +160,33 @@ theorem HistoryTests.MinimiserSetting.bondCells_subset_of_mem_stageFineBonds_of_
 /-- **The data of a component against the data at the coordinates zero, with a sum over the stages** (Core, `lem:label-data-complex`, `prop:wilson-local-complex`, Step 1): there are `K_⋄ ≥ 1` and `c₀ > 0`, and for every `a > 0` with `2a ≤ c₀` numbers `c_⋄ > 0` and `K₁ ≥ 0`, depending on the numbers of `thm:minimiser` and `thm:background-field` only, with the following
 property.  Let the data of the component at the centre be regular with the constant `2a` at every stage and its coordinates at most `y`, let the data `W` of the last stage be a move of those of the centre by at most `y`, `K_⋄^N y ≤ c_⋄`, and let the coordinates `B` be at most `δ ≤ y`.  Then the data of each stage at the coordinates `B` are a move of
 those at the coordinates zero by at most `K₁Nδ`.  The coordinates are introduced one stage at a time, from the last one: at coordinates which vanish below the stage `k` the configurations of the stages below `k` are that of the stage `k`. -/
-theorem HasSupportMovedMinimiser.exists_isMoveOn_pairLabelData_coordZero {eMc : ℕ} (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) :
-    ∃ Kc c₀ : ℝ, 1 ≤ Kc ∧ 0 < c₀ ∧ ∀ a : ℝ, 0 < a → 2 * a ≤ c₀ → ∃ c K₁ : ℝ, 0 < c ∧ 0 ≤ K₁ ∧ ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}, 𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
+theorem HasSupportMovedMinimiser.exists_isMoveOn_pairLabelData_coordZero (hS : HasSupportMovedMinimiser K hr hG Kd) :
+    ∃ Kc c₀ : ℝ, 1 ≤ Kc ∧ 0 < c₀ ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ∀ a : ℝ, 0 < a → 2 * a ≤ c₀ → ∃ c K₁ : ℝ, 0 < c ∧ 0 ≤ K₁ ∧ ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}, 𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
       ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : ℓ.IsSmallOld P X} {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG}, hX.IsRegularCentre hL 𝔫 Kd (2 * a) Z → ∀ {y : ℝ}, 0 < y → Kc ^ P.depth * y ≤ c → (∀ m hm, ‖Z.coord.toForms m hm‖ ≤ y) → ∀ {W : ComplexData N C.toScales},
       (∀ i (hi : i ≤ C.k), G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi) (Z.data.toComplex i) y (W i)) → ∀ {B : ℓ.StageCoordinates P X 𝔫.cubeTest.hG} {δ : ℝ}, 0 ≤ δ → δ ≤ y → (∀ m hm, ‖B.toForms m hm‖ ≤ δ) →
       ∀ m ≤ P.depth, ∀ i (hi : i ≤ C.k), G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds i hi) (hX.pairLabelData hL 𝔫 Z W (fun _ _ ↦ 0) m i) (K₁ * P.depth * δ) (hX.pairLabelData hL 𝔫 Z W B.toForms m i) := by
   obtain ⟨Kc₁, Cgm, c₁, hKc₁, -, hc₁, hmove⟩ := hS.exists_isMovedStage
-  replace hmove := @hmove eMc hMc
-  obtain ⟨Kc₂, c₂, hKc₂, hc₂, hconf⟩ := hS.exists_pairLabelConfig_zero_eq_of_forall_lt hMc
+  obtain ⟨Kc₂, c₂, hKc₂, hc₂, hsucc⟩ := hS.exists_pairLabelConfig_eq_succ
   obtain ⟨c₃, hc₃, hav⟩ := hS.exists_isMoveOn_complexAverage_pairMinimiser
   obtain ⟨C₃, hC₃⟩ : ∃ C₃ : ℝ, C₃ = max (2 * (1 + 2 * L ^ 3 * unitConst r L)) 1 := ⟨_, rfl⟩
   have hC₃₀ : 0 < C₃ := hC₃ ▸ zero_lt_one.trans_le (le_max_right _ _)
-  refine ⟨max Kc₁ Kc₂, min c₁ (min c₂ c₃), hKc₁.trans (le_max_left _ _), by positivity, fun a ha hac ↦ ?_⟩
+  refine ⟨max Kc₁ Kc₂, min c₁ (min c₂ c₃), hKc₁.trans (le_max_left _ _), by positivity, fun eMc hMc a ha hac ↦ ?_⟩
+  replace hmove := @hmove eMc hMc
   obtain ⟨hac₁, hac⟩ := le_min_iff.1 hac
   obtain ⟨hac₂, hac₃⟩ := le_min_iff.1 hac
   obtain ⟨c₁', hc₁', hmove⟩ := hmove a ha hac₁
-  obtain ⟨c₂', hc₂', hconf⟩ := hconf a ha hac₂
+  obtain ⟨c₂', hc₂', hsucc⟩ := @hsucc eMc hMc a ha hac₂
+  -- at coordinates which vanish below the stage `m` the configuration of the stage zero is that of the stage `m`
+  have hconf : ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}, 𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : ℓ.IsSmallOld P X} {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG},
+      hX.IsRegularCentre hL 𝔫 Kd (2 * a) Z → (∀ m hm, ‖Z.coord.toForms m hm‖ ≤ c₂) → ∀ {y : ℝ}, 0 < y → Kc₂ ^ P.depth * y ≤ c₂' → ∀ {W : ComplexData N C.toScales}, (∀ i (hi : i ≤ C.k), G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi) (Z.data.toComplex i) y (W i)) →
+      ∀ {B : ℓ.StageCoordinates P X 𝔫.cubeTest.hG}, (∀ m hm, ‖B.toForms m hm - Z.coord.toForms m hm‖ ≤ y) → ∀ {m : ℕ}, P.oldOrder n + m ≤ n → (∀ k hk, k < m → B k hk = 0) → ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X),
+        hX.pairLabelConfig hL 𝔫 Z W B.toForms 0 b.1 b.2 = hX.pairLabelConfig hL 𝔫 Z W B.toForms m b.1 b.2 := by
+    intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX Z hZ hZc y hy hyc W hW B hB m hm hBm b hb
+    induction m with
+    | zero => rfl
+    | succ m ih =>
+      rw [ih (by omega) fun k hk hkm ↦ hBm k hk (by omega)]
+      exact hsucc h𝔫 h𝔱 hZ hZc hy hyc hW hB (by omega) (hBm m (by omega) (Nat.lt_succ_self m)) b hb
   obtain ⟨c₃', hc₃', hav⟩ := hav (2 * a) (by positivity) hac₃
   replace hav := @hav eMc hMc
   obtain ⟨K₂, hK₂⟩ : ∃ K₂ : ℝ, K₂ = 4 * C₃ + 4 * C₃ / c₃' := ⟨_, rfl⟩
