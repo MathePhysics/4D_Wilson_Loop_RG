@@ -284,7 +284,7 @@ theorem _root_.CoreLean.WilsonLoop.LocalisationWalkConstants.AdmitsBackground.of
     (hWp : IsWalkSupport Q n W.w (200 * L) ΩD Wp) {U : Config N (SequenceAverages.N0 Q)} {α γ : ℝ}
     (hα : 0 ≤ α) (hαc : α ≤ c) (hU : LatticeKappa.IsGField G U)
     (hUb : RetainedBaseFieldBounds (S := Q) hG Wp U α) (hγ : (L : ℝ) ^ 3 * α < γ) :
-    WalkConfig G (retainedBaseReblock Q W.w hw hC) ΩD W.aw U ∧
+    IsWalkGaugeField G (retainedBaseReblock Q W.w hw hC) ΩD W.aw U ∧
       WalkFamilies.Admissible hD (200 * L)
         (QXT (hM := hM) (hR := hR) G W.ccube W.cE (50 * L) γ (1/2)) Set.univ
         (Quad.ofPair U (current (aC (retainedBaseReblock Q W.w hw hC)) hG U)) := by
@@ -318,7 +318,7 @@ theorem _root_.CoreLean.WilsonLoop.LocalisationWalkConstants.AdmitsBackground.of
       T'.IsWide ΩD → ∀ {Wp : Set (Site (SequenceAverages.N0 T'))},
       IsWalkSupport T' n W.w (200 * L) ΩD Wp → ∀ {U : Config N (SequenceAverages.N0 T')},
       LatticeKappa.IsGField G U → RetainedBaseFieldBounds (S := T') hG Wp U α →
-      WalkConfig G T' ΩD W.aw U ∧ WalkFamilies.Admissible hD (200 * L)
+      IsWalkGaugeField G T' ΩD W.aw U ∧ WalkFamilies.Admissible hD (200 * L)
         (QXT (hM := hM') (hR := hR') G W.ccube W.cE (50 * L) γ (1/2)) Set.univ
         (Quad.ofPair U (current (aC T') hG U)) := by
     rintro _ rfl hM' hR' ΩD hD hwide Wp hWp U hU hUb
@@ -450,7 +450,7 @@ theorem _root_.CoreLean.WilsonLoop.LocalisationWalkConstants.AdmitsBackground.is
   exact ⟨hdef hU' hadmU,
     hdef (fun μ x ↦ AverageHolo.carrier_le_complexified G G.isClosed_mats G.isConnected_carrier
       (hVG μ x)) hadmV,
-    hE.expandsAt _ hadmV hcfg (fun _ _ _ ↦ neg_zero.symm)
+    hE.expandsAt _ hadmV (Quad.conj_ofPair hVG fun μ x ↦ current_mem_lie hG _ hVG μ x) hcfg (fun _ _ _ ↦ neg_zero.symm)
       (fun _ ↦ (G.lieCSubmodule hG).zero_mem), hUV, hZin'⟩
 
 /-! ### The numbers -/

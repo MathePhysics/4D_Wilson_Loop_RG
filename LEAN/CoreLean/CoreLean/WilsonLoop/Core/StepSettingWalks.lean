@@ -172,7 +172,7 @@ theorem IsStepSetting.walkConfig_admissible_stepBackground_reblock [NeZero N]
     let U := (D.stepBackground hr hG 𝔱 a₀v a₁v V).cast
       (D.reblock (e - 1) (Nat.sub_le e 1)).size_eq_N0
     ∀ (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R) (hD : GridDirichlet T hM hR Set.univ),
-      WalkConfig G T Set.univ W.aw U ∧
+      IsWalkGaugeField G T Set.univ W.aw U ∧
       WalkFamilies.Admissible hD (200 * L)
         (QXT (hM := hM) (hR := hR) G W.ccube W.cE (50 * L) γ (1 / 2)) Set.univ
         (Quad.ofPair U (current (PairConcrete.aC T) hG U)) := by

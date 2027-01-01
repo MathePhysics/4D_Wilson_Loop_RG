@@ -49,8 +49,8 @@ open Lattices WalkLocal WalkFamilies RetainedUnit RetainedGauge WalkBridge
 variable {N L : ℕ} [NeZero N] {G : GaugeGroup N}
 
 /-- **The background is admissible for the walks** (Core `lem:background-admissible`): at regularity
-`α` small enough, the quadruple `(U, 0, 0, J(U))` is admissible and the configuration is small for
-the walk expansion.  The walks have a wide Dirichlet domain `Ω_D`, and the configuration is regular
+`α` small enough, the quadruple `(U, 0, 0, J(U))` is admissible and the configuration is a regular
+gauge field for the walk expansion.  The walks have a wide Dirichlet domain `Ω_D`, and the configuration is regular
 on a set `W_p` which contains the sites that they read (`WalkFamilies.IsWalkSupport`).  The order
 satisfies `n ≤ k`; of the conditions on a step (`IsWalkStep`) only those on the sizes are asked.
 For a step on the torus see `AdmitsBackground.univ`. -/
@@ -67,7 +67,7 @@ def LocalisationWalkConstants.AdmitsBackground (W : LocalisationWalkConstants L)
     ∀ (U : Config N (SequenceAverages.N0 S)) {α γ : ℝ},
     0 ≤ α → α ≤ c → LatticeKappa.IsGField G U → RetainedBaseFieldBounds (S := S) hG Wp U α →
     (L : ℝ) ^ 3 * α < γ →
-    WalkConfig G T ΩD W.aw U ∧
+    IsWalkGaugeField G T ΩD W.aw U ∧
     WalkFamilies.Admissible hD (200 * L)
       (QXT (hM := hM) (hR := hR) G W.ccube W.cE (50 * L) γ (1/2)) Set.univ
       (Quad.ofPair U (current (PairConcrete.aC T) hG U))
@@ -82,7 +82,7 @@ theorem LocalisationWalkConstants.AdmitsBackground.univ {W : LocalisationWalkCon
     ∀ (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R) (hD : GridDirichlet T hM hR Set.univ)
       (U : Config N (SequenceAverages.N0 S)) {α γ : ℝ},
     0 ≤ α → α ≤ c → RegularField S hG U α → (L : ℝ) ^ 3 * α < γ →
-    WalkConfig G T Set.univ W.aw U ∧
+    IsWalkGaugeField G T Set.univ W.aw U ∧
     WalkFamilies.Admissible hD (200 * L)
       (QXT (hM := hM) (hR := hR) G W.ccube W.cE (50 * L) γ (1/2)) Set.univ
       (Quad.ofPair U (current (PairConcrete.aC T) hG U)) :=
@@ -126,8 +126,8 @@ theorem exists_admitsBackground [CompactSpace G.carrier] [ConnectedSpace G.carri
       ∃ c : ℝ, 0 < c ∧ W.AdmitsBackground hG c := by
   obtain ⟨c₅', B', m', hc', _, hadm⟩ :=
     background_admissible G hG G.isClosed_mats G.isConnected_carrier R₀ hL
-  obtain ⟨c₅, B, m, hc, _, hwalk⟩ :=
-    walkConfig_background G hG G.isClosed_mats G.isConnected_carrier R₀
+  obtain ⟨c₅, B, m, hc, hB, hwalk⟩ :=
+    regWide_background G hG G.isClosed_mats G.isConnected_carrier R₀
   obtain ⟨w, hw⟩ := pow_unbounded_of_one_lt (6 * R₀.L * (21 * R₀.L) * R₀.L ^ max m' m)
     (show 1 < R₀.L by omega)
   refine ⟨max w m, fun W hW ↦ ?_⟩
@@ -154,11 +154,11 @@ theorem exists_admitsBackground [CompactSpace G.carrier] [ConnectedSpace G.carri
     exact_mod_cast Nat.mul_le_mul_right (S.L ^ W.w) h₁
   obtain ⟨h₁, h₂, h₃, h₄⟩ := hsmall α hα ha
   have : Fact (S.IsWide ΩD) := ⟨hWide⟩
-  refine ⟨hwalk S n hSL W.w (200 * R₀.L) hmw (retained_base_cells hmw)
-    ((le_max_right _ _).trans hW) (h126 m (le_max_right _ _)) hRM ΩD Wp hsupp U α
-    W.aw hα hU hbd ?_ ?_, ?_⟩
+  refine ⟨⟨hU, B * ((S.L : ℝ) ^ 3 * α), by positivity, hwalk S n hSL W.w (200 * R₀.L) hmw (retained_base_cells hmw)
+    ((le_max_right _ _).trans hW) (h126 m (le_max_right _ _)) hRM ΩD Wp hsupp U α hα hU hbd ?_, ?_⟩, ?_⟩
   · rw [hSL]; exact h₃
-  · rw [hSL]; exact h₄
+  · change (S.L : ℝ) ^ W.w * (B * ((S.L : ℝ) ^ 3 * α)) ≤ W.aw
+    rw [hSL]; exact h₄
   exact (hadm S n hSL hnk h10 W.w (200 * R₀.L) hmw hsz (h126 m' (le_max_left _ _))
     (retained_base_cells hmw) hM hR hD W.ccube W.cE W.cE W.cE γ (1/2) (50 * R₀.L) le_rfl le_rfl
     W.cE_le Wp hsupp U α hα hU hbd

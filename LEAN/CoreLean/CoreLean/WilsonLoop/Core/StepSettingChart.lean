@@ -151,7 +151,7 @@ theorem LocalisationWalkConstants.Supplies.exists_localisationChart [ConnectedSp
   obtain ⟨hu, hadm⟩ := hset.walkConfig_admissible_stepBackground_reblock hL hn hLMc 𝔱 ha hb hc
     hγb hw hM hR hD
   have hreg := hset.regularField_stepBackground_reblock hLMc 𝔱 (Nat.sub_le e 1)
-  have hJ := current_lieC_of_G (hG := hG) g.T G.isClosed_mats G.isConnected_carrier hreg.1
+  have hJ := current_mem_lie hG (SequenceAverages.a0 g.T) hreg.1
   obtain ⟨X, hθ, hc₁₂, hC, hΦ, hexp, hΩD⟩ := hf hs hw hest g.hmn (zero_le_one.trans hκ) hγ hγ₀ hγc
     hM hR hD _ _ hJ hu hadm
   exact ⟨hw.trans (Nat.sub_le e 1), { toStepLocalisationGrid := g, toParameterFieldData := X },
