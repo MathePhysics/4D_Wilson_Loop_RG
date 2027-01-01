@@ -211,6 +211,7 @@ public import CoreLean.WilsonLoop.Core.BaseCurrentFamily
 public import CoreLean.WilsonLoop.Core.BaseCurrentHolder
 public import CoreLean.WilsonLoop.Core.BaseCurrentSeen
 public import CoreLean.WilsonLoop.Core.BaseCurrentUnit
+public import CoreLean.WilsonLoop.Core.BaseDataChart
 public import CoreLean.WilsonLoop.Core.BaseFormBounds
 public import CoreLean.WilsonLoop.Core.BaseFormSetting
 public import CoreLean.WilsonLoop.Core.BaseNeighbourhoodSites
@@ -1415,7 +1416,10 @@ public import CoreLean.WilsonLoop.Core.FlowExcessFamily
 public import CoreLean.WilsonLoop.Core.FlowNeighbours
 public import CoreLean.WilsonLoop.Core.FlowStep
 public import CoreLean.WilsonLoop.Core.FlowStepCurve
+public import CoreLean.WilsonLoop.Core.FlowStepData
 public import CoreLean.WilsonLoop.Core.FlowStepDatum
+public import CoreLean.WilsonLoop.Core.FlowStepEquation
+public import CoreLean.WilsonLoop.Core.FlowStepForms
 public import CoreLean.WilsonLoop.Core.FlowStepLift
 public import CoreLean.WilsonLoop.Core.FlowSteps
 public import CoreLean.WilsonLoop.Core.FluctCoordRadius
@@ -2897,6 +2901,7 @@ public import CoreLean.WilsonLoop.Core.ReblockInvariance
 public import CoreLean.WilsonLoop.Core.ReblockedFamilies
 public import CoreLean.WilsonLoop.Core.ReducedRegions
 public import CoreLean.WilsonLoop.Core.ReferenceBondStencil
+public import CoreLean.WilsonLoop.Core.ReferenceCentreAverages
 public import CoreLean.WilsonLoop.Core.ReferenceCentreRegular
 public import CoreLean.WilsonLoop.Core.ReferenceField
 public import CoreLean.WilsonLoop.Core.ReferenceFieldLemmas
@@ -3509,6 +3514,7 @@ public import CoreLean.WilsonLoop.Core.StepNewPolymers
 public import CoreLean.WilsonLoop.Core.StepNullSets
 public import CoreLean.WilsonLoop.Core.StepNumbersAdmissible
 public import CoreLean.WilsonLoop.Core.StepNumbersBound
+public import CoreLean.WilsonLoop.Core.StepOfCurve
 public import CoreLean.WilsonLoop.Core.StepOldBackground
 public import CoreLean.WilsonLoop.Core.StepOldCompetitor
 public import CoreLean.WilsonLoop.Core.StepOldData
@@ -3536,6 +3542,7 @@ public import CoreLean.WilsonLoop.Core.StepPartsSystems
 public import CoreLean.WilsonLoop.Core.StepPending
 public import CoreLean.WilsonLoop.Core.StepPlaquettes
 public import CoreLean.WilsonLoop.Core.StepPoint
+public import CoreLean.WilsonLoop.Core.StepPointBounds
 public import CoreLean.WilsonLoop.Core.StepPointNeBot
 public import CoreLean.WilsonLoop.Core.StepPolymerBounds
 public import CoreLean.WilsonLoop.Core.StepPolymerGamma

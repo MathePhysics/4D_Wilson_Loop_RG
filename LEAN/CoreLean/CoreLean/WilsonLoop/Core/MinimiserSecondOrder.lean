@@ -95,8 +95,8 @@ open Lattices SequenceAverages SequenceIndex SequenceOperators PairConcrete Walk
 in the proof of `lem:collar-flow`).  For numbers `K` of the minimiser with a large block size there is a
 threshold `ϑ > 0` with the following property.  Let `U` be a reference field with a constant `t ≤ ϑ` and
 `Z` its centre, and let the data `𝖣_σ`, `|σ| < ϱ`, be holomorphic in `σ` and within `ϑ` of those of the
-centre.  Then on the bonds of `Y'` the minimiser `U_{Y'}(𝖣_σ)` is holomorphic in `σ`, its norm is at
-most `3`, and for `2|h| ≤ ϱ` it differs at `h` from its first-order expansion at `0` by at most
+centre.  Then on the bonds of `Y'` the minimiser `U_{Y'}(𝖣_σ)` is holomorphic in `σ`, it has its values in
+`G^c`, its norm and that of its inverse are at most `3`, and for `2|h| ≤ ϱ` it differs at `h` from its first-order expansion at `0` by at most
 `16 (|h|/ϱ)²`. -/
 theorem exists_norm_minimiserAt_sub_le {N : ℕ} [NeZero N] {G : GaugeGroup N}
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
@@ -120,8 +120,10 @@ theorem exists_norm_minimiserAt_sub_le {N : ℕ} [NeZero N] {G : GaugeGroup N}
       ∀ b ∈ bondsIn 𝔖.Y,
         DifferentiableOn ℂ (fun σ ↦ (𝔖.D'.minimiserAt hG 𝔖.Y Z (V σ) b.1 b.2 :
           Matrix (Fin N) (Fin N) ℂ)) (ball 0 ϱ) ∧
-        (∀ σ ∈ ball (0 : ℂ) ϱ, ‖(𝔖.D'.minimiserAt hG 𝔖.Y Z (V σ) b.1 b.2 :
-          Matrix (Fin N) (Fin N) ℂ)‖ ≤ 3) ∧
+        (∀ σ ∈ ball (0 : ℂ) ϱ, 𝔖.D'.minimiserAt hG 𝔖.Y Z (V σ) b.1 b.2 ∈ G.complexified ∧
+          ‖(𝔖.D'.minimiserAt hG 𝔖.Y Z (V σ) b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)‖ ≤ 3 ∧
+          ‖(((𝔖.D'.minimiserAt hG 𝔖.Y Z (V σ) b.1 b.2)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+            Matrix (Fin N) (Fin N) ℂ)‖ ≤ 3) ∧
         ∀ {c' : Matrix (Fin N) (Fin N) ℂ}, HasDerivAt (fun σ ↦ (𝔖.D'.minimiserAt hG 𝔖.Y Z (V σ)
           b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) c' 0 → ∀ {h : ℂ}, 2 * ‖h‖ ≤ ϱ →
           ‖(𝔖.D'.minimiserAt hG 𝔖.Y Z (V h) b.1 b.2 : Matrix (Fin N) (Fin N) ℂ) -
@@ -281,7 +283,9 @@ theorem exists_norm_minimiserAt_sub_le {N : ℕ} [NeZero N] {G : GaugeGroup N}
     simp only [Function.comp_apply, add_sub_cancel]
   -- the minimiser is bounded
   have hbdd : ∀ σ ∈ ball (0 : ℂ) ϱ, ‖(𝔖.D'.minimiserAt hG 𝔖.Y Z (V σ) b.1 b.2 :
-      Matrix (Fin N) (Fin N) ℂ)‖ ≤ 3 := by
+      Matrix (Fin N) (Fin N) ℂ)‖ ≤ 3 ∧
+      ‖(((𝔖.D'.minimiserAt hG 𝔖.Y Z (V σ) b.1 b.2)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+        Matrix (Fin N) (Fin N) ℂ)‖ ≤ 3 := by
     intro σ hσ
     rw [hmin σ hσ b hb]
     obtain ⟨k₁, -, -⟩ := hrows σ hσ
@@ -360,6 +364,9 @@ theorem exists_norm_minimiserAt_sub_le {N : ℕ} [NeZero N] {G : GaugeGroup N}
     -- the moved configuration
     have hmv : ‖((expU (Complex.I • (aC (𝔖.D'.reblock m₁ he₁').toSeqDom • 𝒜) b.1 (b.2.cast hsz)) *
         F.toConfig.cast hsz b.1 (b.2.cast hsz) : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+          Matrix (Fin N) (Fin N) ℂ)‖ ≤ 2 ∧
+      ‖(((expU (Complex.I • (aC (𝔖.D'.reblock m₁ he₁').toSeqDom • 𝒜) b.1 (b.2.cast hsz)) *
+        F.toConfig.cast hsz b.1 (b.2.cast hsz))⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
           Matrix (Fin N) (Fin N) ℂ)‖ ≤ 2 := by
       have hA : ‖Complex.I • (aC (𝔖.D'.reblock m₁ he₁').toSeqDom • 𝒜) b.1 (b.2.cast hsz)‖ ≤
           1 / 4 := by
@@ -373,32 +380,58 @@ theorem exists_norm_minimiserAt_sub_le {N : ℕ} [NeZero N] {G : GaugeGroup N}
           ring
         rw [norm_smul, Complex.norm_I, one_mul, Pi.smul_apply, Pi.smul_apply, norm_smul, e₀]
         exact h.trans ht₁₄
-      exact (norm_expU_mul_le_two (G := G) hA (hFG b.1 (b.2.cast hsz))).1
-    have hw₁ := RetainedSmallField.norm_le_one_add_of_sub (hw b.2)
-    have hw₂ := RetainedSmallField.norm_inv_le_of_sub (by norm_num) (hw (b.2 + unit _ b.1))
-    have hval : (gaugedConfig (𝔖.D'.reblock m₁ he₁').toSeqDom (F.toConfig.cast hsz)
-        (aC (𝔖.D'.reblock m₁ he₁').toSeqDom • 𝒜) b.1 (b.2.cast hsz) :
-          Matrix (Fin N) (Fin N) ℂ) =
+      exact norm_expU_mul_le_two (G := G) hA (hFG b.1 (b.2.cast hsz))
+    have hprod {w w' M : (Matrix (Fin N) (Fin N) ℂ)ˣ}
+        (h₁ : ‖(w : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 1 / 8)
+        (h₂ : ‖(w' : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 1 / 8)
+        (hM : ‖(M : Matrix (Fin N) (Fin N) ℂ)‖ ≤ 2) :
+        ‖((w * M * w'⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ)‖ ≤ 3 := by
+      have hw₁ := RetainedSmallField.norm_le_one_add_of_sub h₁
+      have hw₂ := RetainedSmallField.norm_inv_le_of_sub (by norm_num) h₂
+      rw [Units.val_mul, Units.val_mul]
+      refine (norm_mul_le _ _).trans ((mul_le_mul (norm_mul_le _ _) hw₂ (norm_nonneg _)
+        (by positivity)).trans ?_)
+      have h := mul_le_mul hw₁ hM (norm_nonneg _) (by norm_num)
+      have h' := mul_le_mul_of_nonneg_right h (by norm_num : (0 : ℝ) ≤ (1 - 1 / 8)⁻¹)
+      refine h'.trans ?_
+      norm_num
+    have hval : gaugedConfig (𝔖.D'.reblock m₁ he₁').toSeqDom (F.toConfig.cast hsz)
+        (aC (𝔖.D'.reblock m₁ he₁').toSeqDom • 𝒜) b.1 (b.2.cast hsz) =
+        gaugedTransform (𝔖.D'.reblock m₁ he₁').toSeqDom (F.toConfig.cast hsz)
+          (aC (𝔖.D'.reblock m₁ he₁').toSeqDom • 𝒜) (b.2.cast hsz) *
+        (expU (Complex.I • (aC (𝔖.D'.reblock m₁ he₁').toSeqDom • 𝒜) b.1 (b.2.cast hsz)) *
+          F.toConfig.cast hsz b.1 (b.2.cast hsz)) *
         (gaugedTransform (𝔖.D'.reblock m₁ he₁').toSeqDom (F.toConfig.cast hsz)
-          (aC (𝔖.D'.reblock m₁ he₁').toSeqDom • 𝒜) (b.2.cast hsz) : Matrix (Fin N) (Fin N) ℂ) *
-        ((expU (Complex.I • (aC (𝔖.D'.reblock m₁ he₁').toSeqDom • 𝒜) b.1 (b.2.cast hsz)) *
-          F.toConfig.cast hsz b.1 (b.2.cast hsz) : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-            Matrix (Fin N) (Fin N) ℂ) *
-        ((gaugedTransform (𝔖.D'.reblock m₁ he₁').toSeqDom (F.toConfig.cast hsz)
-          (aC (𝔖.D'.reblock m₁ he₁').toSeqDom • 𝒜) ((b.2 + unit _ b.1).cast hsz))⁻¹ :
-            (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
+          (aC (𝔖.D'.reblock m₁ he₁').toSeqDom • 𝒜) ((b.2 + unit _ b.1).cast hsz))⁻¹ := by
       rw [Site.cast_add_unit]
-      simp only [gaugedConfig, Config.gauge, AverageHolo.moveC, Units.val_mul]
-    refine le_of_eq_of_le (congrArg norm hval) ?_
-    refine (norm_mul_le _ _).trans ((mul_le_mul (norm_mul_le _ _) hw₂ (norm_nonneg _)
-      (by positivity)).trans ?_)
-    have h := mul_le_mul hw₁ hmv (norm_nonneg _) (by norm_num)
-    have h' := mul_le_mul_of_nonneg_right h (by norm_num : (0 : ℝ) ≤ (1 - 1 / 8)⁻¹)
-    refine h'.trans ?_
-    norm_num
-  refine ⟨hholo, hbdd, fun {c'} hc' {h} hh ↦ ?_⟩
+      simp only [gaugedConfig, Config.gauge, AverageHolo.moveC]
+    refine ⟨le_of_eq_of_le (congrArg (fun u : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦
+      ‖(u : Matrix (Fin N) (Fin N) ℂ)‖) hval) (hprod (hw b.2) (hw (b.2 + unit _ b.1)) hmv.1), ?_⟩
+    refine le_of_eq_of_le (congrArg (fun u : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦
+      ‖((u⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ)‖) hval) ?_
+    rw [mul_inv_rev, mul_inv_rev, inv_inv, ← mul_assoc]
+    exact hprod (hw (b.2 + unit _ b.1)) (hw b.2) hmv.2
+  -- the minimiser has its values in the complexified group
+  have hmemc : ∀ σ ∈ ball (0 : ℂ) ϱ, 𝔖.D'.minimiserAt hG 𝔖.Y Z (V σ) b.1 b.2 ∈ G.complexified := by
+    intro σ hσ
+    rw [hmin σ hσ b hb]
+    obtain ⟨k₁, -, -⟩ := hrows σ hσ
+    have h𝒜l (μ : Fin 4) (x : Site (SequenceAverages.N0 (𝔖.D'.reblock m₁ he₁').toSeqDom)) :
+        𝔖.D'.cutBackgroundField hG 𝔖.Y Z.data F (Kd.Cd * a) Kd.B₆
+          (𝔖.D'.centredRows 𝔖.Y Z (V σ)) μ x ∈ G.lieC := QLieC.piF1_mem hG _ _ μ x
+    have hFG : LatticeKappa.IsGField G (F.toConfig.cast hsz) := by
+      rw [← GField.toConfig_cast]; exact GField.isGField_toConfig _
+    have hch := (hcont (𝔖.D'.centredRows 𝔖.Y Z (V σ))
+      ⟨k₁.1, k₁.2.trans ((by linarith only [h₄, hs] : ϑ ≤ s).trans hsr')⟩).2.1
+    have hw := hch.mem h𝒜l
+    have hV₁ := RetainedSmallField.moveC_mem_complexified (G := G) G.carrier_le_complexified
+      (F.toConfig.cast hsz) hFG (aC (𝔖.D'.reblock m₁ he₁').toSeqDom •
+        𝔖.D'.cutBackgroundField hG 𝔖.Y Z.data F (Kd.Cd * a) Kd.B₆ (𝔖.D'.centredRows 𝔖.Y Z (V σ)))
+      (fun μ x ↦ (GaugeGroup.lieCSubmodule hG).smul_mem _ (h𝒜l μ x)) b.1 (b.2.cast hsz)
+    exact G.complexified.mul_mem (G.complexified.mul_mem (hw _) hV₁) (G.complexified.inv_mem (hw _))
+  refine ⟨hholo, fun σ hσ ↦ ⟨hmemc σ hσ, hbdd σ hσ⟩, fun {c'} hc' {h} hh ↦ ?_⟩
   have key := norm_sub_sub_smul_le_of_ball (f := fun σ ↦ (𝔖.D'.minimiserAt hG 𝔖.Y Z (V σ) b.1 b.2 :
-    Matrix (Fin N) (Fin N) ℂ)) hϱ hholo hbdd hc' hh
+    Matrix (Fin N) (Fin N) ℂ)) hϱ hholo (fun σ hσ ↦ (hbdd σ hσ).1) hc' hh
   refine key.trans_eq ?_
   ring
 
