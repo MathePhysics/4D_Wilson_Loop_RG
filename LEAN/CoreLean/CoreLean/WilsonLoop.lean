@@ -926,6 +926,7 @@ public import CoreLean.WilsonLoop.Core.ComponentWalkQuad
 public import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
 public import CoreLean.WilsonLoop.Core.ComponentWeightBound
 public import CoreLean.WilsonLoop.Core.ComponentWeightLower
+public import CoreLean.WilsonLoop.Core.CompositeLiftVariation
 public import CoreLean.WilsonLoop.Core.CompressedDrazin
 public import CoreLean.WilsonLoop.Core.CompressedDrazinAnalytic
 public import CoreLean.WilsonLoop.Core.CompressedDrazinDeriv
@@ -1322,6 +1323,8 @@ public import CoreLean.WilsonLoop.Core.FaceAverage
 public import CoreLean.WilsonLoop.Core.FaceCorrection
 public import CoreLean.WilsonLoop.Core.FaceField
 public import CoreLean.WilsonLoop.Core.FaceLift
+public import CoreLean.WilsonLoop.Core.FaceLiftNearOne
+public import CoreLean.WilsonLoop.Core.FaceLiftVariation
 public import CoreLean.WilsonLoop.Core.FaceSpread
 public import CoreLean.WilsonLoop.Core.FaceStencil
 public import CoreLean.WilsonLoop.Core.FaceWeight
@@ -2178,6 +2181,11 @@ public import CoreLean.WilsonLoop.Core.LieFormExtendByZero
 public import CoreLean.WilsonLoop.Core.LieValuedAverages
 public import CoreLean.WilsonLoop.Core.LiftAtSite
 public import CoreLean.WilsonLoop.Core.LiftCovariance
+public import CoreLean.WilsonLoop.Core.LiftEstimate
+public import CoreLean.WilsonLoop.Core.LiftGauge
+public import CoreLean.WilsonLoop.Core.LiftLevels
+public import CoreLean.WilsonLoop.Core.LiftPairing
+public import CoreLean.WilsonLoop.Core.LiftVariation
 public import CoreLean.WilsonLoop.Core.LinearAverageOne
 public import CoreLean.WilsonLoop.Core.LinearGauge
 public import CoreLean.WilsonLoop.Core.LinearGaugeField
