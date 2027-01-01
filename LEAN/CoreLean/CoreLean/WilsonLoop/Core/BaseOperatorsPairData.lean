@@ -13,6 +13,7 @@ continuations.  Its hypotheses are the existence of the operators at both pairs,
 ## Main statements
 
 * `CoreLean.WilsonLoop.HasBaseOperators.continuationPairData`.
+* `CoreLean.WilsonLoop.HasBaseOperators.analyticAt_dirichletH1`: the lift `H₁` is holomorphic in the pair.
 
 ## References
 
@@ -40,5 +41,13 @@ theorem HasBaseOperators.continuationPairData (h : HasBaseOperators hG C S ΩD U
   obtain ⟨α₀, a, hchart⟩ := h.chart
   exact ⟨⟨hU, hπ, hc, b₀.unit, bπ.unit, bc.unit, hchart.scalarAverage, hchart.vectorAverage⟩, h₁,
     b₁.unit⟩
+
+/-- **The lift `H₁` at a base is holomorphic in the pair** (Core, `prop:pair-operators`(i)). -/
+theorem HasBaseOperators.analyticAt_dirichletH1 (h : HasBaseOperators hG C S ΩD U X J α₁ β γ)
+    (ν : BlockFormDirichlet.retainedLayerBonds S ΩD → Matrix (Fin N) (Fin N) ℂ) :
+    AnalyticAt ℂ (fun q : Form1 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) ↦
+      dirichletH1 hG ΩD (AverageHolo.moveC U (truncD S (S.ef ⁻¹' ΩD) q.1)) q.2
+        (BlockFormDirichlet.extendLayerData S ν)) (X, J) :=
+  (h.pair.1.2.2.2.2.2.1 ν).2.1
 
 end CoreLean.WilsonLoop
