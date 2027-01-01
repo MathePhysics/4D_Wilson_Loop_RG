@@ -108,6 +108,7 @@ public import CoreLean.WilsonLoop.Core.AverageChainRule
 public import CoreLean.WilsonLoop.Core.AverageCovariance
 public import CoreLean.WilsonLoop.Core.AverageCurvature
 public import CoreLean.WilsonLoop.Core.AverageDefinedGauge
+public import CoreLean.WilsonLoop.Core.AverageDerivative
 public import CoreLean.WilsonLoop.Core.AverageDomain
 public import CoreLean.WilsonLoop.Core.AverageGaugeField
 public import CoreLean.WilsonLoop.Core.AverageLatticeSymm
@@ -943,8 +944,12 @@ public import CoreLean.WilsonLoop.Core.ConstituentPotHolo
 public import CoreLean.WilsonLoop.Core.ConstituentPotTransform
 public import CoreLean.WilsonLoop.Core.ConstituentPotentials
 public import CoreLean.WilsonLoop.Core.ConstrainedMinimiserVertices
+public import CoreLean.WilsonLoop.Core.ConstraintFieldAverage
+public import CoreLean.WilsonLoop.Core.ConstraintFieldCurve
 public import CoreLean.WilsonLoop.Core.ConstraintFieldDerivative
 public import CoreLean.WilsonLoop.Core.ConstraintFieldGauge
+public import CoreLean.WilsonLoop.Core.ConstraintFieldGaugedMove
+public import CoreLean.WilsonLoop.Core.ConstraintFieldNear
 public import CoreLean.WilsonLoop.Core.ConstraintFieldPair
 public import CoreLean.WilsonLoop.Core.ConstraintFirstOrder
 public import CoreLean.WilsonLoop.Core.ConstraintJacobian
