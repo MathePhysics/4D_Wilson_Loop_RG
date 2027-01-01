@@ -2593,6 +2593,7 @@ public import CoreLean.WilsonLoop.Core.OpenMove
 public import CoreLean.WilsonLoop.Core.OpenRead
 public import CoreLean.WilsonLoop.Core.OpenStepClass
 public import CoreLean.WilsonLoop.Core.OperationArgumentFamily
+public import CoreLean.WilsonLoop.Core.OperationArgumentLinks
 public import CoreLean.WilsonLoop.Core.OperationAverageFailure
 public import CoreLean.WilsonLoop.Core.OperationBareDensity
 public import CoreLean.WilsonLoop.Core.OperationBaseCurrent
